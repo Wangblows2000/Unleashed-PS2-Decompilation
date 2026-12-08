@@ -110,7 +110,7 @@ static mutex_t g_mx = MUTEX_INITIALIZER;
 static condvar_t g_cv = COND_INITIALIZER;
 static semaphore_t g_wake = SEM_INITIALIZER(0);
 static kthread_t *g_thr;
-typedef struct { uint32_t starts, native, misses, errors, ends, fallbacks; uint64_t work_us; } adxt_dc_stats_t;
+typedef struct { uint32_t starts, native, misses, errors, ends, fallbacks; uint64_t work_us; uint32_t nofile; } adxt_dc_stats_t;
 adxt_dc_stats_t adxt_dc_stats;
 
 static const char *kname(int k) { return k == K_AIXP ? "AIXP" : "ADXT"; }
@@ -277,6 +277,10 @@ static int start_native(U h, int kind, ADXF f, int afs, U a1, U a2, const char *
     adxt_dc_stats.starts++;
     mutex_unlock(&g_mx);
     wake();
+    /* one line per request (BGM / jingle / voice changes: rare): a start that never reaches "go" (kept paused,
+     * stopped while opening) is still visible in the serial log */
+    printf("AICA-ADXT: %s %s request t=%llu ms%s\n", kname(kind), name, (unsigned long long)timer_ms_gettime64(),
+           (kind == K_ADXT ? B8(h, ADXT_PAUSE) : S32(h, AIXP_PAUSE)) ? " paused" : "");
     return 1;
 }
 static void native_stop(U h, int destroy) {
@@ -330,7 +334,11 @@ static int native_query(U h, int ready, int *v) {     /* 1: native handle, *v = 
 static U start_fname(int kind, U h, U fname, U a2) {
     const char *fn = (const char *)(uintptr_t)fname;
     ADXF f = ADXF_Open(fn, NULL);
-    if (!f) return 0;                                  /* original path reports it (error / ERROR status) */
+    if (!f) {                                          /* original path reports it (error / ERROR status) */
+        adxt_dc_stats.nofile++;
+        printf("AICA MISS stream %s %s: not on disc, original start\n", kname(kind), fn);
+        return 0;
+    }
     if (kind == K_ADXT) CALL(__real_func_006AB8B8, h, 0, 0); else CALL(__real_func_006B16B8, h, 0, 0);   /* start stops first */
     if (start_native(h, kind, f, 0, fname, a2, fn)) return 1;
     ADXF_Close(f);
@@ -339,7 +347,11 @@ static U start_fname(int kind, U h, U fname, U a2) {
 static U start_afs(int kind, U h, U ptid, U fid) {
     char name[32];
     ADXF f = ADXF_OpenAfs((int32_t)ptid, (int32_t)fid);
-    if (!f) return 0;
+    if (!f) {
+        adxt_dc_stats.nofile++;
+        printf("AICA MISS stream %s afs %ld/%ld: no AFS entry, original start\n", kname(kind), (long)(int32_t)ptid, (long)(int32_t)fid);
+        return 0;
+    }
     if (kind == K_ADXT) CALL(__real_func_006AB8B8, h, 0, 0); else CALL(__real_func_006B16B8, h, 0, 0);
     snprintf(name, sizeof name, "afs %ld/%ld", (long)(int32_t)ptid, (long)(int32_t)fid);
     if (start_native(h, kind, f, 1, ptid, fid, name)) return 1;
@@ -399,9 +411,12 @@ U __wrap_func_006B2E70(SIG) { U r = __real_func_006B2E70(ARGS); if (peek(a0)) wa
 
 void adxt_dc_stats_print(const char *tag) {
     adxt_dc_stats_t *t = &adxt_dc_stats;
-    printf("AICA-ADXT %s: starts %lu native %lu miss %lu fallback %lu error %lu ended %lu worker %lu ms\n", tag ? tag : "",
-           (unsigned long)t->starts, (unsigned long)t->native, (unsigned long)t->misses, (unsigned long)t->fallbacks,
-           (unsigned long)t->errors, (unsigned long)t->ends, (unsigned long)(t->work_us / 1000));
+    int play = 0;                                      /* no g_mx: also called from the watchdog dump */
+    for (int i = 0; i < NSLOT; i++) play += g_slot[i].h && g_slot[i].ph == PH_PLAY;
+    printf("AICA-ADXT %s: starts %lu native %lu miss %lu nofile %lu fallback %lu error %lu ended %lu playing %d worker %lu ms\n",
+           tag ? tag : "", (unsigned long)t->starts, (unsigned long)t->native, (unsigned long)t->misses,
+           (unsigned long)t->nofile, (unsigned long)t->fallbacks, (unsigned long)t->errors, (unsigned long)t->ends, play,
+           (unsigned long)(t->work_us / 1000));
 }
 int adxt_dc_slot_of(U h) {   /* test / debug: native slot bound to h, -1 if none */
     mutex_lock(&g_mx);

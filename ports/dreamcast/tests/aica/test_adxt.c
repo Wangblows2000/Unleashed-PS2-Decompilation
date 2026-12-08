@@ -79,8 +79,17 @@ static ADXF fopen_idx(int i) {
     for (int k = 0; k < 8; k++) if (!fobj[k].used) { fobj[k].used = 1; fobj[k].file = i; fobj[k].pos = 0; return &fobj[k]; }
     return NULL;
 }
+static int path_eq(const char *a, const char *b) {   /* '\\' == '/', case-insensitive: as cri_adxf_dc.c open_path */
+    for (;; a++, b++) {
+        int x = *a == '\\' ? '/' : *a, y = *b == '\\' ? '/' : *b;
+        if (x >= 'a' && x <= 'z') x -= 32;
+        if (y >= 'a' && y <= 'z') y -= 32;
+        if (x != y) return 0;
+        if (!x) return 1;
+    }
+}
 ADXF ADXF_Open(const char *fname, void *atr) {
-    for (int i = 0; i < (int)(sizeof disc / sizeof disc[0]); i++) if (!strcasecmp(fname, disc[i].name)) return fopen_idx(i);
+    for (int i = 0; i < (int)(sizeof disc / sizeof disc[0]); i++) if (path_eq(fname, disc[i].name)) return fopen_idx(i);
     return NULL;
 }
 ADXF ADXF_OpenAfs(int32_t ptid, int32_t flid) { return ptid == 0 && flid >= 0 && flid < 4 ? fopen_idx(flid) : NULL; }
@@ -135,7 +144,7 @@ int main(int argc, char **argv) {
     /* A: ADXPlayer pattern - SetOutVol, Pause(1), StartFname, poll IsReadyPlayStart, Pause(0); loop; pause; volume; Stop */
     EV("A SetOutVol 0"); W(__wrap_func_006AC710, HA, 0, 0);
     EV("A Pause 1"); W(__wrap_func_006AD750, HA, 1, 0);
-    EV("A StartFname MENU"); W(__wrap_func_006AE8C8, HA, "ADX\\SYS\\MENU.ADX", 0);
+    EV("A StartFname MENU"); W(__wrap_func_006AE8C8, HA, "ADX\\SYS/MENU.ADX", 0);   /* as built by 0x2C2E70: "%s%s" of "ADX\\" + table name */
     poll();
     for (int f = 0; f < 300 && last_ready[0] != 1; f++) { thd_sleep(16); poll(); }
     frames(30);                                       /* ready + paused: no output yet */
@@ -206,9 +215,15 @@ int main(int argc, char **argv) {
     EV("G ADXT_Finish"); W(__wrap_func_006A4168, 0, 0, 0);
     EV("G after ADXT_Finish slot A %d", adxt_dc_slot_of(HA));
     frames(30);
+    /* H: a name that is not on the disc (ADXPlayer pattern): AICA MISS "not on disc", the original start runs */
+    EV("H StartFname TITLE (not on this disc)"); rs = real_starts;
+    W(__wrap_func_006AD750, HA, 1, 0); W(__wrap_func_006AE8C8, HA, "ADX\\SYS/TITLE.ADX", 0);
+    frames(5);
+    EV("H real starts %d slot %d", real_starts - rs, adxt_dc_slot_of(HA));
+    W(__wrap_func_006AB8B8, HA, 0, 0); W(__wrap_func_006AD750, HA, 0, 0);
     EV("G end");
     uint64_t wall = timer_us_gettime64() - t0;
-    extern struct { uint32_t starts, native, misses, errors, ends, fallbacks; uint64_t work_us; } adxt_dc_stats;
+    extern struct { uint32_t starts, native, misses, errors, ends, fallbacks; uint64_t work_us; uint32_t nofile; } adxt_dc_stats;
     adxt_dc_stats_print("end");
     uint64_t busy = adxt_dc_stats.work_us - sleep_us;
     printf("ADXT-T: wall_us=%llu worker_us=%llu (disc wait %llu excluded) sh4_pct_x100=%llu reads=%d sct=%d refills=%lu dma=%lu loops=%lu pitch_sw=%lu real_starts=%d\n",

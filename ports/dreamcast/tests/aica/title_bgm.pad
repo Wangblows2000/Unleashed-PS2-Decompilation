@@ -1,0 +1,11 @@
+# In-game audio check: boot -> MTitle, then hold the title so its BGM plays (audio.wav + serial).
+# MTitle state 0 (func_00216440) starts SYS/TITLE.ADX (BGM id 0x3F) and SYS/TITLE_FX.ADX (0x40) through
+# func_002C0BE0; the ADXT shim (src/aica/cri_adxt_dc.c) logs "AICA-ADXT: ADXT <name> go" or "AICA MISS stream".
+#   python3 tools/input/run_script.py tests/aica/title_bgm.pad build-aica/gdi_b12/disc.gdi --ram32 --out build-aica/run_title
+include ../input/game/common/boot_to_title.pad
+mark title: BGM window (20 s, below the 34.5 s attract timeout)
+wait 300
+png title_bgm_5s
+wait 900
+png title_bgm_20s
+end

@@ -1,0 +1,59 @@
+--- a/tools/mips2c.py	2026-12-08 12:06:07.834299905 +0000
++++ b/tools/mips2c.py	2026-12-08 12:06:07.842300046 +0000
+@@ -600,28 +600,41 @@
+     track(mn, o)
+     return r
+ 
++def f0_use(mn, ops):
++    """'r': the instruction reads f0; 'w': it writes f0 without reading it; None: neither."""
++    if mn == 'c1' and ops:   # undecoded sqrt.s fd, ft
++        imm = num(ops[0])
++        if (imm >> 16) & 31 == 0: return 'r'
++        if (imm >> 6) & 31 == 0: return 'w'
++        return None
++    fo = [o for o in ops if re.fullmatch(r'\$?f\d+', o)]
++    if not fo: return None
++    writes = mn not in ('swc1', 'mfc1') and not mn.startswith('c.') and not mn.endswith('a.s')
++    reads = fo[1:] if writes else fo
++    if mn in ('madda.s', 'mula.s', 'adda.s', 'msuba.s', 'suba.s'): reads = fo
++    if 'f0' in [F(x) for x in reads]: return 'r'
++    if writes and F(fo[0]) == 'f0': return 'w'
++    return None
++
+ def f0_read_after(body, i):
+     """True if f0 is read after the call at body[i] before being written (float return). Labels do not end the
+     scan (docs/ABI_AUDIT.md section 11): MW keeps nothing in f0 across a call, so an f0 read after a join point on
+-    the call's path is its result; a jump-table function labels every instruction, its delay slots included."""
++    the call's path is its result; a jump-table function labels every instruction, its delay slots included.
++    The scan ends at the next branch / jump / call, but that instruction's delay slot runs before it takes effect:
++    `jalr t9; nop; jal func_001EC4E0; mov.s $f12, $f0` hands the first call's f0 to the second (MAutoSave FAB60,
++    the card-access message timer: dt read as the stale 0.0 -> timer never ran out, AUTO_LOAD hung)."""
+     k = i + 1
+     while k < len(body) and body[k][0] == 'label': k += 1   # delay slot
+-    for kind, mn, ops in body[k + 1:k + 40]:
++    for j in range(k + 1, min(len(body), k + 40)):
++        kind, mn, ops = body[j]
+         if kind == 'label': continue
+         if kind != 'ins': return False
+-        if mn in BRANCH: return False
+-        if mn == 'c1' and ops:   # undecoded sqrt.s fd, ft
+-            imm = num(ops[0])
+-            if (imm >> 16) & 31 == 0: return True
+-            if (imm >> 6) & 31 == 0: return False
+-            continue
+-        fo = [o for o in ops if re.fullmatch(r'\$?f\d+', o)]
+-        if not fo: continue
+-        writes = mn not in ('swc1', 'mfc1') and not mn.startswith('c.') and not mn.endswith('a.s')
+-        reads = fo[1:] if writes else fo
+-        if mn in ('madda.s', 'mula.s', 'adda.s', 'msuba.s', 'suba.s'): reads = fo
+-        if 'f0' in [F(x) for x in reads]: return True
+-        if writes and F(fo[0]) == 'f0': return False
++        if mn in BRANCH:
++            d = j + 1
++            while d < len(body) and body[d][0] == 'label': d += 1
++            return d < len(body) and body[d][0] == 'ins' and body[d][1] not in BRANCH and f0_use(body[d][1], body[d][2]) == 'r'
++        u = f0_use(mn, ops)
++        if u: return u == 'r'
+     return False
+ 
+ def f0_pass_after(body, i):

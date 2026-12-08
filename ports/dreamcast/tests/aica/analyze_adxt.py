@@ -8,7 +8,8 @@ compared with the AST files decoded exactly as the AICA decodes them (tests/aica
   B  non-looping stream: plays to its end, PLAYEND reported when the output ends
   C  AIX (layers 2+1): track 1 muted then unmuted (SetTrVol), loop seam, loop switch off -> plays to the end
   D  original file (fallback): no native output;  E  Destroy while playing -> silence;  F  Stop while opening
-  G  AIXP_Finish / ADXT_Finish while playing: native slots released before the original destroys the objects"""
+  G  AIXP_Finish / ADXT_Finish while playing: native slots released before the original destroys the objects
+  H  a name not on the disc: AICA MISS "not on disc", original start; every native start logs one request line"""
 import sys, os, re
 import numpy as np
 src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'analyze_ast.py')).read().split('\nLOCK =')[0]
@@ -188,5 +189,16 @@ check(ga and ga.group(1) == '-1' and 'real ADXT_Finish destroys all: native slot
 tGa, tGe = t_of('G ADXT_Finish'), t_of('G end')
 check(len(go) == 6 and peak(M(go[4]) + S(500), M(t_of('G AIXP_Finish'))) > 256, 'G: both streams started (%d key-ons in the run)' % len(go))
 check(peak(M(tGa) + S(25), M(tGe)) < 64, 'silent after the last Finish: peak %.0f' % peak(M(tGa) + S(25), M(tGe)))
+
+# ---------------- H + request log ----------------
+print('H: name not on the disc; one request line per native start')
+hr = re.search(r'H real starts (\d+) slot (-?\d+)', ser)
+check('AICA MISS stream ADXT ADX\\SYS/TITLE.ADX: not on disc, original start' in ser and 'real ADXT_StartFname(ADX\\SYS/TITLE.ADX)' in ser
+      and hr and hr.group(1) == '1' and hr.group(2) == '-1', 'missing file: AICA MISS "not on disc", original start issued, no native slot')
+req = re.findall(r'AICA-ADXT: (ADXT|AIXP) (.*?) request t=(\d+) ms( paused)?', ser)
+check(len(req) == 8 and req[0][1] == 'ADX\\SYS/MENU.ADX' and req[0][3] == ' paused' and req[1][3] == '',
+      'request lines: %d (A..G native starts = 8), A "ADX\\SYS/MENU.ADX" (game path form) paused, B unpaused' % len(req))
+st = re.search(r'AICA-ADXT end: starts (\d+) native (\d+) miss (\d+) nofile (\d+) .* playing (\d+)', ser)
+check(st and st.group(4) == '1' and st.group(5) == '0', 'stats: nofile 1, nothing playing at the end (%s)' % (st.group(0) if st else 'missing'))
 print('%d checks failed' % len(fails) if fails else 'all checks passed')
 sys.exit(1 if fails else 0)

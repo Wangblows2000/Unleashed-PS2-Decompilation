@@ -173,3 +173,48 @@ samples = park advance 620.7 (28.2 ms of audio); at three check points the audio
 reported (+0.05..+0.60 samples, corr 0.99997-1.00000); source stall 4 s: one underrun park 3.11 s in, silent while
 parked (clock crawl 172 samples/s), resumes on data; close while playing silent 50 ms later, channels returned.
 P3: non-AST1 file -> ERROR + `AICA MISS movie`.
+
+## In-game audio check (b12 b6719391, 2026-12-08, EMULATOR)
+**Runs.** (1) Lead boot, no input: `build-snap/b12_audio.wav` + `serial_b12_cold_mmu.txt` (ADXFTRACE=1, 3600 fields).
+(2) `tests/aica/title_bgm.pad` (input harness: boot_to_title + 20 s on the title) on a copy of the same image
+(`build-aica/gdi_b12`, fresh VMU), stopped at field 3505: the game never left AUTO_LOAD. Analysis:
+`python3 tests/aica/analyze_game_audio.py RUN_DIR` (events, L/R correlation, silences, mode marks from input.log).
+(3) Verification boot of b14 (private copy `build-aica/gdi`, `FLYCAST_FULLMMU=1 RAM32=1`, 3600 fields, 283 s wall,
+`build-aica/run_b14`): same requests, SEs at 8.87, 10.26, 11.66 (x3, 1 s apart), 14.70 s (loud, peak 20267), tail to
+15.16 s, then silent to 60.1 s; last frame = CAUTION "Checking memory card (PS2) in MEMORY CARD slot 1" (the dialog
+whose 0.5 s timer never runs out, VMU workstream). Audio requests stop exactly where that dialog starts.
+**Game phase.** Mode word 0x0087099C: 12 MAttract at field 532 (8.9 s), 18 AUTO_LOAD (MAutoSave, factory
+func_000D8640 case 18) at field 595 (9.9 s), still 18 at field 3505 with Cross tapped every 30 fields. MAutoSave
+state machine (func_00482370): state 1 loads sound archive 0x1273 (AFS 4723 se_system_menu.dat), state 2 waits for it
+(func_000FD610), sets the output mode (func_00482AC0 -> func_002C2780), state 3 polls the save manager
+(func_00364F90 / func_00365270 states 5, 6) = memory-card dialog. No BGM call anywhere in MAutoSave.
+**Requested.** 14 AFS opens: ui_loading (0, 4198), adventure.nut (1842 x2), static_se (3), sonic_icon (1, 4199),
+se_system_menu.dat (4723), ui_file_select (4217), SaveMain .fco (4229), ui_caution_window (12), CautionMessage .fco
+(4218), ui_usual (4781), ui_mainframe (4712). No named ADXF_Open (no ADX/AIX file), no ADXT/AIXP start, PS2RNA
+objects 1-5 created and idle, DTX 42 calls (setup only, unchanged between dumps). SE side: SNDF 41 -> 78 calls
+(bank loads f1 2 -> 6), SFSV batches 24 -> 381 (run 1) / 438 (run 2), sdr VoiceTrans 7 -> 12.
+**Played.** Run 1: three SEs, mono-centred (L/R corr 1.000): 9.156 s (0.81 s, peak 2103), 11.524 s (same SE),
+13.321 s (0.46 s, peak 20267); silence 13.8 .. 60.1 s. Run 2: the same plus one at 13.27 s (first Cross).
+**Verdict.** The silence is correct PS2 behaviour for this phase: the game waits in the AUTO_LOAD memory-card dialog,
+which plays SEs only. Not a stream / loop / key-on / volume / channel problem: no stream was requested. The open port
+issue is outside audio: AUTO_LOAD does not advance on Cross (fresh VMU; the VMU workstream's run build-vmu/run_g1 on
+its own VMU image waited at the same step), so b12 never reaches MTitle and the title BGM is not exercised yet.
+**Title BGM path (PS2 code, for the next check).** MTitle state 0 (func_00216440): func_002C0BE0(mgr, 0x3F) SYS/TITLE.ADX
+and (mgr, 0x40) SYS/TITLE_FX.ADX (table D_00762310, 0x2C-byte entries, type 0 -> player func_002C0890(o, 0)); gate
+func_002C0B10 = option byte 0x12; func_002C38C0 skips a name already playing (strcmp at +0x194); ADXPlayer slot 15
+(0x2C2E70): SetOutVol, Pause(1), sprintf("%s%s", "ADX\\", name) -> ADXT_StartFname("ADX\SYS/TITLE.ADX"); slot 6
+IsReadyPlayStart, slot 20 Pause(0), slot 18 Stop + Pause(0). On the b12 GDI, /ADX/SYS/TITLE.ADX is AST1 (2 ch, loop,
+32000 Hz, 3,067,400 B), TITLE_FX.ADX 190,464 B; dc_disc_open maps '\' and '/'.
+**Diagnostics gap fixed** (`build-aica/ingame_audio.patch`): a named start whose file did not open fell through to
+the original start with no log, and nothing was logged before key-on, so "stream never started" and "never
+requested" looked the same. Now: `AICA-ADXT: <ADXT|AIXP> <name> request t=.. ms [paused]` per start,
+`AICA MISS stream <kind> <name>: not on disc, original start` (AFS: `no AFS entry`), and the watchdog dumps
+(dc_rna_stats) add `AICA-ADXT wd: starts .. native .. miss .. nofile .. playing ..` and `AICA-SE wd: keyon ..
+keyoff .. waves .. voice-trans .. miss-blocks ..`. test_adxt phase A now starts the exact string the game builds
+("ADX\SYS/MENU.ADX", in-memory ADXF compares paths like open_path), phase H (name not on the disc) + request-line
+and stats checks: `analyze_adxt.py build-aica/run_adxt4 build-aica/adx`, 34/34 checks pass (EMULATOR; 8 request
+lines, A paused / B unpaused, `starts 8 native 6 miss 1 nofile 1 fallback 1 error 0 ended 2 playing 0`, worker 861 ms
+in 35.5 s; all A-G numbers as before: play 69.3-70.6 dB, seams 71.0-72.4 dB, SetOutVol -200 -> -19.94 dB).
+Shared channel pool note: AST streams and PS2RNA objects both allocate AICA channels 48..63 (16); RNA takes its
+channels on first play and keeps them until Destroy. In b12 no RNA object ever played (Sofdec uses aica_movie, every
+ADX/AIX is AST1), so all 16 are free for streams.

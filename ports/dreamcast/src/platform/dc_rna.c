@@ -27,6 +27,7 @@
 #include <string.h>
 #include <stdint.h>
 #include "dc_rna.h"
+#include "aica/aica_sd.h"
 
 /* SE path (src/aica/): weak, so this file links whether or not the lead has added src/aica to the build */
 extern void aica_sd_init(void) __attribute__((weak));
@@ -351,9 +352,18 @@ int dc_rna_setdma(const uint32_t *d, uint32_t count) {
     }
     return any;
 }
+/* watchdog dump (dc_mips_rt.c): every audio path in one place -- PS2RNA PCM objects, ADXT/AIXP streams (AST1 shim),
+ * SNDF SE voices. Weak: test ELFs link this file without src/aica. */
+extern void adxt_dc_stats_print(const char *tag) __attribute__((weak));
+#pragma weak aica_sd_stats
 void dc_rna_stats(void) {
     for (int i = 0; i < MAXOBJ; i++) if (obj[i].used)
         printf("RNA obj %d: nch %d %s sfreq %u vol %u underruns %u held %u/%u\n", i + 1, obj[i].nch, obj[i].playing ? "PLAYING" : "idle",
                (unsigned)obj[i].sfreq, (unsigned)obj[i].vol, (unsigned)obj[i].underrun, (unsigned)rmt[obj[i].rmt[0]].held,
                (unsigned)rmt[obj[i].rmt[1]].held);
+    if (adxt_dc_stats_print) adxt_dc_stats_print("wd");
+    if (&aica_sd_stats)
+        printf("AICA-SE wd: keyon %lu keyoff %lu waves %lu voice-trans %lu B miss-blocks %lu\n",
+               (unsigned long)aica_sd_stats.keyon, (unsigned long)aica_sd_stats.keyoff, (unsigned long)aica_sd_stats.waves,
+               (unsigned long)aica_sd_stats.trans_bytes, (unsigned long)aica_sd_stats.miss_blocks);
 }
