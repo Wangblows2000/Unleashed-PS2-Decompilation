@@ -94,6 +94,22 @@ proto 52 fns 0 (9,481); all three 177 fns 0 (32,119); negative controls zext 27 
 the narrowing made dead) are counted apart (mips2c_codesize.md). run_softfp.sh (cmp32, all three): 24.6 M
 comparisons, RN and RZ, 0 mismatches; run_argsp.sh PASS (cmp32, named, all three); run_argsp_native.sh PASS.
 
+Round 4 (indirect-call target sets; src/prof/patches/mips2c_codesize.md "Round 4"): target sets alone narrow
+nothing. Every vtable-slot union and the callback union is FULL: union members really read t3/f19, overlay code
+reaches the full row, and variadic spills count as reads. argmask_clobber.patch (in the tree since 1ffa222b) closes
+two soundness gaps the FULL unions hid: MI secondary vtables, and the 11 MWo3 overlays as code (43 of 56 slots hold
+overlay methods). Default mode: 29 rows wider, 0 narrower. It also adds two opt-ins:
+- ARGMASK_CLOBBER=1: MIPS caller-saved convention, semantic delta documented; lead decision.
+- ARGMASK_FIXED: natively linked functions read only their prototype row; exact.
+Measured against the b6 baseline masks (308-unit sample, 143,687 B), with argmask_tail.patch (rows for the 59 `j`
+targets outside funcaddrs, which bin2asm translates as functions; exact):
+- FIXED: 7,602 of 35,868 direct 8+8 sites narrowed; sample -2,076 B (-1.44 %), about -0.10 MiB of the translated
+  text. m2cdiff 14,700 runs, 0 mismatches.
+- CLOBBER + FIXED: 9,577 sites; -8,216 B (-5.71 %), about -0.42 MiB. m2cdiff with S1 poison 27,300 runs, 0
+  mismatches; without poison 3 functions differ (the semantic delta).
+- Negative control FAIL as required (3,369). Indirect (jalr) sites stay 8+8: per-site receiver classes would be
+  needed.
+
 ## Patches / proposals (src/prof/patches/)
 - softfp_abi.md: P0 correctness, translated soft-float loses the high word of every double (fixed by the lead for b5;
   b5 follow-up section: prototypes, RZ, SH-4 numbers, move conditions).
@@ -107,6 +123,10 @@ comparisons, RN and RZ, 0 mismatches; run_argsp.sh PASS (cmp32, named, all three
 - dc_gs_pvr_view_convert.patch, dc_ps2timer.patch: exact hot-path fixes (tables above).
 - diagnostics.md: serial logging 16.4 % and per-syscall stack check 5.4 % of the boot window.
 - mips2c_codesize.md: code-size wins.
+- argmask_clobber.patch (argmask + test_rules section 14; applied as 1ffa222b): overlay / secondary-vtable soundness,
+  ARGMASK_CLOBBER and ARGMASK_FIXED opt-ins (round 4 above).
+- argmask_tail.patch (argmask + test_rules section 14, against the tree after 1ffa222b): rows for tail-call
+  entries; exact. With FIXED it is what makes the FIXED proof pass (round 4).
 - mips2c_cmp32.patch, mips2c_named.patch (mips2c, each against the tree), argmask_proto.patch (gamelink + test_rules,
   stacked on argsp_native.patch; all four rebased on the tree of 2026-12-08 06:57; plain-tree variant
   build-sh4/tp/proto7/argmask_proto_tree.patch): round 3 code size, table above. mips2c_sxhi.patch dropped (+12 B).

@@ -218,3 +218,20 @@ in 35.5 s; all A-G numbers as before: play 69.3-70.6 dB, seams 71.0-72.4 dB, Set
 Shared channel pool note: AST streams and PS2RNA objects both allocate AICA channels 48..63 (16); RNA takes its
 channels on first play and keeps them until Destroy. In b12 no RNA object ever played (Sofdec uses aica_movie, every
 ADX/AIX is AST1), so all 16 are free for streams.
+
+## Title check attempt (b15 816492b4, 2026-12-08, EMULATOR): title not reached
+**Run.** `FLYCAST_FULLMMU=1 python3 tools/input/run_script.py tests/aica/title_bgm.pad build-aica/gdi/disc.gdi --ram32
+--out build-aica/run_title --wall 3000 --png-every 600 --opt reicast_device_port1_slot1=None` (private b15 copy).
+Harness notes: COLD builds need `FLYCAST_FULLMMU=1` (without it the PS2 data window reads zeros, `psmem path[0]
+(null)`, and boot dies in static init: `GAME: null computed call` after func_0010D210's jump table); the harness
+frontend attaches a blank VMU unless `reicast_device_port1_slot1=None`, which gives "no system data, create?" ->
+slot-select loop instead of the no-card dialog the lead boot shows.
+**Flow.** MAttract (12) field 492 -> AUTO_LOAD (18) field 532 -> "No memory card ... continue without saving?" (left =
+Yes, A) -> second confirm "continue without saving? Autosave has been disabled." (A) -> mode 12 at field 3298 (24 A
+taps over 708 fields). Then AFS 2265 load_etc/movie_Subtitle_time_ms00.one opened at T 53.2 s and the main thread
+never returns to the frame loop: last picture change field 3316 (black from then on), GS-PVR frame counter stops at
+840, START tapped every 30 fields to field 9771 with no effect, watchdog samples all in ee-gcc libc (newlib mprec /
+strtod 0x67EB10-0x680138, soft-double fp-bit 0x6886C8-0x6891E0), 110 s+ of emulated time.
+**Audio.** No `AICA-ADXT: ... request` line (title never reached; `AICA-ADXT wd: starts 0`), `AICA-SE wd: keyon 6`.
+SEs: 8.96, 11.72 (logos, mono), 14.38, 24.51, 34.40, 47.27 (dialog, mono, peak ~20k), 42.20 and 49.88 s (1.52 s, stereo,
+L/R corr -0.32 / -0.58: dialog accept); silent 51.4 .. 165.6 s = the hang. Title BGM still unverified in-game.

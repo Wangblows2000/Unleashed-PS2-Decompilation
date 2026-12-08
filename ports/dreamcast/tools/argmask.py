@@ -562,13 +562,23 @@ def main():
         if a in excl: continue
         wd = ','.join(r for r in ARGI[:ni] if r in wide[a]) or '-'
         lines.append(f'func_{a:08X} {ni} {nf} {inargs(k, a)} {wd}' + (' w' if a in wret else '') + '\n')
+    # tail-call entries: bin2asm ends a function at a `j` that leaves it forward (find_end: tail call out of the
+    # function) and gamelink generates func_<t> on demand, so a `j` target outside the inventory can be a separate
+    # translated function. Without a row it is defined and called with 8+8. Every such target gets its node's
+    # liveness as row (the callers' rows already flow through it; a target that stays a label in its function is an
+    # unused name). Columns 4-6 keep the row-less behaviour: publishes dc_mips_argsp, no 64-bit argument or return.
+    tails = sorted({t for mn, ops, t in dec[:N] if mn == 'j' and t is not None and B.BASE <= t < TEXT_END
+                    and t not in fset and t not in excl})
+    for t in tails:
+        ni, nf = counts(live[ix(t)])
+        lines.append(f'func_{t:08X} {ni} {nf} 1 -\n')
     txt = ''.join(lines)
     if not os.path.exists(out) or open(out).read() != txt: open(out, 'w').write(txt)
     print(f'argmask: {sum(1 for a in addrs if wide[a])} functions take 64-bit register arguments; {len(wret & set(addrs))} return 64-bit v0')
     print(f'argmask: {len(addrs)} functions, avg {si / len(addrs):.2f} int + {sf / len(addrs):.2f} float args (was 8+8), '
           f'{full} all-live; jalr unknown/vtable {nt[0]}/{nt[1]}, jr table/other {nt[2]}/{nt[3]}; {len(starts)} vtables; '
           f'{len(ovl)} overlays ({total - OVB} nodes): {len(slotn)} of {nslot} vtable slots reach overlay code, {len(tnodes)} overlay entries address-taken'
-          + ('; ARGMASK_CLOBBER' if CLOBBER else '') + (f'; {len(fixed)} fixed rows' if fixed else ''))
+          + ('; ARGMASK_CLOBBER' if CLOBBER else '') + (f'; {len(fixed)} fixed rows' if fixed else '') + (f'; {len(tails)} tail-call entries' if tails else ''))
 
 if __name__ == '__main__':
     main()

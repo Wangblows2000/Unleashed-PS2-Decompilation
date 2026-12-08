@@ -266,6 +266,7 @@ def main(argv):
     t0 = time.time()
     with open(os.path.join(out, 'stdout.txt'), 'w') as so, open(os.path.join(out, 'stderr.txt'), 'w') as se:
         env = dict(os.environ, FLYCAST_SERIAL_CONSOLE='1')
+        env.setdefault('FLYCAST_FULLMMU', '1')   # COLD=1 builds need real TLB misses (tools/run_flycast.sh)
         try: rc = subprocess.run(cmd, stdout=so, stderr=se, env=env, timeout=tmo).returncode
         except subprocess.TimeoutExpired: rc = 'timeout'
     fd.close()

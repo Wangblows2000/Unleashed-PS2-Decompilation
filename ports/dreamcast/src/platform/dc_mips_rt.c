@@ -187,8 +187,13 @@ static void *wd_thread(void *p) {
             uint32_t i = dc_trace_i; char b[200]; int m = snprintf(b, sizeof b, "WD trace:");
             for (int k = 1; k <= 8; k++) m += snprintf(b + m, sizeof b - m, " %08lx", (unsigned long)dc_trace[(i - k) & 31]);
             m += snprintf(b + m, sizeof b - m, " | stk:");
-            const uint32_t *sp = (const uint32_t *)wd_target->context.r[15];
-            for (int k = 0, n = 0; k < 512 && n < 8; k++) {
+            /* the saved sp is only walked when it is a word-aligned P1 RAM address (a thread that never ran or a
+             * corrupt context has r15 = 0 / garbage: reading it from this thread faulted at va 0, b15 + options.pad) */
+            uint32_t sv = wd_target->context.r[15];
+            const uint32_t *sp = (const uint32_t *)sv;
+            int nw = (arch_valid_address(sv) && !(sv & 3)) ? (int)((_arch_mem_top - sv) / 4) : 0;
+            if (!nw) m += snprintf(b + m, sizeof b - m, " (sp %08lx not walked)", (unsigned long)sv);
+            for (int k = 0, n = 0; k < 512 && k < nw && n < 8; k++) {
                 uint32_t w = sp[k];
                 if (w > 0x8C010000u && w < 0x8C010000u + (8u << 20) && !(w & 1)) { m += snprintf(b + m, sizeof b - m, " %08lx", (unsigned long)w); n++; }
             }

@@ -3,6 +3,9 @@
 # Full framebuffer emulation is always on (accurate VRAM framebuffer: closest to real-hardware cost; required for benchmarking).
 # RAM32=1: 32 MiB RAM-mod console (DEV ONLY: lets boot proceed while the stock 16 MiB budget is worked on;
 # the shipped target is the stock 16 MiB Dreamcast, see docs/MEMORY_HEAPS.md)
+# FLYCAST_FULLMMU defaults to 1: COLD=1 builds (the default since b10) page .cold through real TLB misses; without
+# full MMU emulation P0 code and the PS2 data window read as garbage / zeros. FLYCAST_FULLMMU=0 for COLD=0 ELFs.
+export FLYCAST_FULLMMU=${FLYCAST_FULLMMU:-1}
 F=${FLYCAST_DIR:-$HOME/Downloads/saturncast-linux-x64/flycast}
 O=${OUT:-build/run}; rm -rf "$O"; mkdir -p "$O/system/dc"
 # at most FLYCAST_SLOTS (default 2) emulators machine-wide; each capped at 1400 MiB (tools/memguard.sh)

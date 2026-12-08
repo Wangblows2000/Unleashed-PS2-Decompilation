@@ -1,0 +1,51 @@
+--- a/tools/argmask.py
++++ b/tools/argmask.py
+@@ -562,13 +562,23 @@
+         if a in excl: continue
+         wd = ','.join(r for r in ARGI[:ni] if r in wide[a]) or '-'
+         lines.append(f'func_{a:08X} {ni} {nf} {inargs(k, a)} {wd}' + (' w' if a in wret else '') + '\n')
++    # tail-call entries: bin2asm ends a function at a `j` that leaves it forward (find_end: tail call out of the
++    # function) and gamelink generates func_<t> on demand, so a `j` target outside the inventory can be a separate
++    # translated function. Without a row it is defined and called with 8+8. Every such target gets its node's
++    # liveness as row (the callers' rows already flow through it; a target that stays a label in its function is an
++    # unused name). Columns 4-6 keep the row-less behaviour: publishes dc_mips_argsp, no 64-bit argument or return.
++    tails = sorted({t for mn, ops, t in dec[:N] if mn == 'j' and t is not None and B.BASE <= t < TEXT_END
++                    and t not in fset and t not in excl})
++    for t in tails:
++        ni, nf = counts(live[ix(t)])
++        lines.append(f'func_{t:08X} {ni} {nf} 1 -\n')
+     txt = ''.join(lines)
+     if not os.path.exists(out) or open(out).read() != txt: open(out, 'w').write(txt)
+     print(f'argmask: {sum(1 for a in addrs if wide[a])} functions take 64-bit register arguments; {len(wret & set(addrs))} return 64-bit v0')
+     print(f'argmask: {len(addrs)} functions, avg {si / len(addrs):.2f} int + {sf / len(addrs):.2f} float args (was 8+8), '
+           f'{full} all-live; jalr unknown/vtable {nt[0]}/{nt[1]}, jr table/other {nt[2]}/{nt[3]}; {len(starts)} vtables; '
+           f'{len(ovl)} overlays ({total - OVB} nodes): {len(slotn)} of {nslot} vtable slots reach overlay code, {len(tnodes)} overlay entries address-taken'
+-          + ('; ARGMASK_CLOBBER' if CLOBBER else '') + (f'; {len(fixed)} fixed rows' if fixed else ''))
++          + ('; ARGMASK_CLOBBER' if CLOBBER else '') + (f'; {len(fixed)} fixed rows' if fixed else '') + (f'; {len(tails)} tail-call entries' if tails else ''))
+ 
+ if __name__ == '__main__':
+     main()
+--- a/tests/translator/test_rules.py
++++ b/tests/translator/test_rules.py
+@@ -467,7 +467,8 @@
+      Q: [r3(0x21, 'v0', 'a0', 'zero'), JR, NOP], RR: [r3(0x21, 'v0', 't0', 'zero'), JR, NOP],
+      **{B0 + 0x240 + 0x20 * k: [i(0x23, 'v0', 'a0', 0), i(0x23, 't9', 'v0', 8 + 4 * k), (R['t9'] << 21) | (31 << 11) | 9, NOP, JR, NOP]
+         for k in range(3)},   # V, V2, V3: vcalls of slots 0, 1, 2
+-     B0 + 0x2A0: [jal(0x140040), NOP, JR, NOP]}   # F4: calls overlay code OVF directly
++     B0 + 0x2A0: [jal(0x140040), NOP, JR, NOP],   # F4: calls overlay code OVF directly
++     B0 + 0x2B0: [(2 << 26) | ((B0 + 0xC8) >> 2), NOP, (2 << 26) | ((B0 + 0x2B8) >> 2), NOP]}   # T: tail call into P+8 (reads a1); j to a label
+ img = bytearray(0x340)
+ for a, ws in F.items():
+     for k, x in enumerate(ws): struct.pack_into('<I', img, a - B0 + 4 * k, x)
+@@ -513,6 +514,11 @@
+               (c.get('00100080'), c.get('001000C0'), c.get('00100180')) == ((5, 0), (1, 0), (1, 0)), str((c.get('00100080'), c.get('001000C0'), c.get('00100180'))))
+         check('argmask clobber: callee rows unchanged (H t3, Q a0, secondary slot t0)', (c.get('00100140'), c.get('001001C0'), c.get('00100200')) == ((8, 0), (1, 0), (5, 0)))
+     else: print('info argmask: ARGMASK_CLOBBER not in the file under test (default-mode checks only)')
++    if '001000C8' in d:   # the file under test emits tail-call entries
++        check('argmask tail: a j out of its function to a non-inventory address gets that node\'s row (P+8 reads a1); caller agrees',
++              (d.get('001000C8'), d.get('001002B0')) == ((2, 0), (2, 0)), str((d.get('001000C8'), d.get('001002B0'))))
++        check('argmask tail: a j target that stays a label gets its node row too (unused name; self loop reads nothing)', d.get('001002B8') == (0, 0), str(d.get('001002B8')))
++    else: print('info argmask: tail-call entries not in the file under test')
+     f = rows['0f']
+     if f != d:   # the file under test has ARGMASK_FIXED
+         check('argmask fixed: a natively defined callee reads only its row (H 1 0: caller F1 and slot-1 vcall V2 read a0)',

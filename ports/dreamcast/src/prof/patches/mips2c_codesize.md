@@ -193,6 +193,92 @@ Dropped: mips2c_sxhi.patch (hi/lo pseudo-registers in the sign-extension dataflo
 
 ### What is left in 8+8 marshalling (next lever, not in these patches)
 After the three patches 28,162 of the 35,120 8+8 sites remain: callees linked as translations whose original MIPS
-body reaches an unknown jalr ("everything live" in argmask.py). Narrowing those needs indirect-call target sets
-(vtable slot unions are already used; function-pointer tables are not). On the 77-unit subset the full 8+8 list
-costs up to 33.7 %, so this is the largest remaining construct.
+body reaches an unknown jalr ("everything live" in argmask.py). Round 4 below: target sets alone do not narrow them.
+
+## Round 4 (2026-12-08): indirect-call target sets, argmask_clobber.patch
+Measured on the build's call sites (build-sh4/ind/sites.tsv: 35,868 direct 8+8 sites of the b10 build;
+build-sh4/ind/impact.py counts the sites a variant's rows narrow). Work files: build-sh4/ind/, build-sh4/tp/s1/.
+
+### Finding: target sets cannot narrow a union that is FULL for other reasons
+- argmask.py lets a call keep every register, so a register a LATER callee reads flows back over every earlier call.
+  Every vtable-slot union and the callback union is FULL (0xffff), also with the full-row seeds, syscalls and
+  variadic spills removed (0xdfff). Witnesses (BFS, build-sh4/ind/am_diag.log): union members that really read t3
+  (0x001F30F0 `jr ra; daddu v0,t3,zero` in slots 0 and 5; overlay methods `daddu t0,t3,zero`, `sw a2,0x420(t3)`
+  at entry), overlay code reaching an unresolved target (full row), variadic spills (`swc1 f19` in 0x006DE668).
+- Bounds (unsound variants, measurement only): indirect calls read nothing 33,868 sites narrowed; vtable slots read
+  nothing 11,867; callbacks read nothing 9,393; tree 870. A real target set is a union over its members, and one
+  wide member (an 8-argument method, an entry that reads t3) makes it FULL: per-site sets need the receiver's class
+  (type inference at the call site), not a better table scan.
+- The ABI agent's tools were reused, not duplicated: tools/audit/jalr_wide.py (wide indirect targets, class 3, already
+  integrated as mips_resolve_w at 4,826 sites; its MI secondary-vtable rule is reused here) and
+  tools/audit/argmask_exact.py (audit liveness: return-edge clobber, exact delay slots, per-syscall counts, no
+  indirect / no full rows, variadic spills not reads; NOT sound for narrowing). Its in-memory patch anchors still
+  match exactly once in the patched argmask.py (checked).
+
+### The patch: src/prof/patches/argmask_clobber.patch (tools/argmask.py + test_rules section 14)
+Applied to the tree by the lead in 1ffa222b (default mode active from b13; both opt-ins off).
+Default mode (soundness; rows only get wider):
+- MI secondary vtables ({rtti, -this_delta, slots}) join the slot unions (slots below the primary nslot).
+- The 11 MWo3 overlays ($UNLEASHED_GAME/PS2ROOT/BIN) are analysed as code (529,392 nodes; no rows of their own): a
+  main call into an overlay region reaches every overlay whose text holds the address; overlay classes' vtables in the
+  main data and in overlay data put overlay code in 43 of the 56 slots; overlay data words (jump tables excluded),
+  lui/addiu pairs and static-initialiser tables make 17,896 overlay entries address-taken; main functions only an
+  overlay holds become address-taken / slot members. The tree misses all of this: today harmless only because the
+  unions are FULL, unsound as soon as any narrowing makes them precise.
+- vs build/game/argmask.txt: 29 rows wider, 0 narrower (8+8 rows 14,992 -> 15,019).
+ARGMASK_CLOBBER=1 (opt-in, lead decision; needs the overlay BINs):
+- MIPS convention: a call's return edge drops the caller-saved argument registers the callee may write (transitive
+  may-def; slot / callback / overlay targets: all), except registers the function's own code reads after the call
+  or after later calls (the translation keeps every register over a call). Exact delay slots, syscall a0-a3 t0,
+  adjacent ldl/ldr (lwl/lwr) pair = definition.
+- Semantic delta: a register the caller did not write since a call that may write it is no longer passed to later
+  callees. In the original that value is the callee's leftover, never an argument MWCC set up; a callee that
+  provably preserves it (hand-written asm relying on a leaf) keeps it live.
+- Result with the overlays analysed soundly: 8+8 rows 13,901, 1,638 of 35,868 sites narrowed. Without the overlay
+  entries (the unsound first version) it was 18,513 sites, -13.2 % sample: the overlay vtables are what keep the
+  unions FULL, together with the wide members above.
+ARGMASK_FIXED=<file of `func_X ni nf`> (opt-in): functions the link defines natively (gamelink's native-prototype rows
+and SDK alias rows) are fixed liveness nodes: what runs there reads exactly that row of the translated register file
+(its own calls are native), so callers stop inheriting the MIPS body's liveness. Exact, no semantic delta.
+Tail-call entries, src/prof/patches/argmask_tail.patch (argmask + test_rules section 14, against the tree after
+1ffa222b; default on, no flag): bin2asm ends a function at a `j` that leaves it forward and gamelink generates the
+target on demand, so 59 `j` targets outside funcaddrs were translated functions without a row (8+8 definition and
+calls). Each gets its node's liveness as its row (columns 4-6 as row-less: dc_mips_argsp published, no 64-bit arg /
+return). Found by the first all3-fix harness run: func_006FC098 (4 -> 0 under FIXED) tail-calls func_006FC0B0, whose
+row-less stub recorded a0-a3 (299 mismatches, all there). No fixed entry is reachable by fall-through or branch
+(checked over the 1,918 rows), so FIXED's cut entry node is exact.
+Results (b6 baseline masks argmask_proto_b6 / argmask_b6_eff, fixed rows build-sh4/ind/fixed_b6.txt = 1,918 b6
+proto + SDK rows, funcaddrs snapshot; sample = 308 units, all3 143,687 B):
+| variant (tree argmask + tail) | 8+8 rows | direct 8+8 sites narrowed (of 35,868) | sample .text |
+|---|---|---|---|
+| default + FIXED | 12,649 | 7,602 | 141,611 B, -2,076 B (-1.44 %) |
+| ARGMASK_CLOBBER=1 + FIXED | 10,985 | 9,577 | 135,471 B, -8,216 B (-5.71 %) |
+Scaled to the ~7.29 MiB translated text: about -0.10 MiB (FIXED) / -0.42 MiB (CLOBBER + FIXED). The tail rows alone:
+14 more sites, -64 B (FIXED without tail: 7,588 sites, -2,012 B). Work files build-sh4/ind/chain_fix4.sh, am_fix2 /
+am_s1fix2, eff_*2, csz/fix2, csz/s1fix2.
+
+### Proofs
+- test_rules section 14 (real argmask.main() on a synthetic image + MWo3 overlay; ARGMASK_PY= selects the file):
+  patched 92 ok, 0 failures; the tree argmask fails the 4 soundness checks (secondary vtable, overlay-only main
+  slot member, overlay slot entry, main call into an overlay).
+- test_rules section 14 with argmask_tail.patch: 94 ok, 0 failures (tree argmask: 92 ok, tail checks reported as
+  not present).
+- m2cdiff (tests/asm_c/run_m2cdiff.sh, A = build-sh4/csz4/all3, callee view = min(all3 view, new eff) + new rows;
+  logs build-sh4/m2cdiff/*2.log):
+  - all3-fix2 (default + FIXED + tail, exact, no poison): 49 functions x 300 seeds, 14,700 runs per variant,
+    10,461 byte-exact, 0 mismatches: PASS.
+  - all3-fixneg2 (negative control: fix2 rows min the unsound no-indirect rows): 3,369 mismatches: FAIL as required.
+  - all3-s1fix2 (CLOBBER + FIXED + tail, M2CDIFF_S1=1 poison): 91 functions x 300 seeds, 27,300 runs, 18,424
+    byte-exact, 0 mismatches: PASS. self-s1fix2 (A vs A): 0 mismatches.
+  - all3-s1fix2 without poison: 363 of 4,550 runs differ in 3 functions (0x00106580, 0x00269120, 0x002A5500): the
+    documented S1 semantic delta (callee leftovers no longer passed on). FAIL, as expected.
+  - Earlier run before the tail rows: the one s1fix mismatch outside func_006FC098 (func_0052FB50 seed 143, time-cap
+    vs ok, no calls in the function) is the 250 ms ITIMER_VIRTUAL cap; 3 reruns: 0 mismatches.
+
+### Next
+- Lead decision: argmask_tail.patch (exact, default). ARGMASK_FIXED in gamelink (exact). ARGMASK_CLOBBER (semantic
+  delta above).
+- Gamelink integration of ARGMASK_FIXED: the proto rows exist only after the closure; feed the previous build's rows
+  (warm start) and re-check them after the closure (proto_guard), rerunning argmask when one fails.
+- Per-site receiver classes (RTTI base lists {rtti, (base, offset)...} give the hierarchy; the call site's class needs
+  type propagation from constructors / vptr loads) to split the slot unions.

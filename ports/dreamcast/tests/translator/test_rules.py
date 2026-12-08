@@ -467,7 +467,8 @@ F = {B0: [jal(G), NOP, jal(H), NOP, JR, NOP],                                   
      Q: [r3(0x21, 'v0', 'a0', 'zero'), JR, NOP], RR: [r3(0x21, 'v0', 't0', 'zero'), JR, NOP],
      **{B0 + 0x240 + 0x20 * k: [i(0x23, 'v0', 'a0', 0), i(0x23, 't9', 'v0', 8 + 4 * k), (R['t9'] << 21) | (31 << 11) | 9, NOP, JR, NOP]
         for k in range(3)},   # V, V2, V3: vcalls of slots 0, 1, 2
-     B0 + 0x2A0: [jal(0x140040), NOP, JR, NOP]}   # F4: calls overlay code OVF directly
+     B0 + 0x2A0: [jal(0x140040), NOP, JR, NOP],   # F4: calls overlay code OVF directly
+     B0 + 0x2B0: [(2 << 26) | ((B0 + 0xC8) >> 2), NOP, (2 << 26) | ((B0 + 0x2B8) >> 2), NOP]}   # T: tail call into P+8 (reads a1); j to a label
 img = bytearray(0x340)
 for a, ws in F.items():
     for k, x in enumerate(ws): struct.pack_into('<I', img, a - B0 + 4 * k, x)
@@ -513,6 +514,11 @@ if os.path.exists(vpy):
               (c.get('00100080'), c.get('001000C0'), c.get('00100180')) == ((5, 0), (1, 0), (1, 0)), str((c.get('00100080'), c.get('001000C0'), c.get('00100180'))))
         check('argmask clobber: callee rows unchanged (H t3, Q a0, secondary slot t0)', (c.get('00100140'), c.get('001001C0'), c.get('00100200')) == ((8, 0), (1, 0), (5, 0)))
     else: print('info argmask: ARGMASK_CLOBBER not in the file under test (default-mode checks only)')
+    if '001000C8' in d:   # the file under test emits tail-call entries
+        check('argmask tail: a j out of its function to a non-inventory address gets that node\'s row (P+8 reads a1); caller agrees',
+              (d.get('001000C8'), d.get('001002B0')) == ((2, 0), (2, 0)), str((d.get('001000C8'), d.get('001002B0'))))
+        check('argmask tail: a j target that stays a label gets its node row too (unused name; self loop reads nothing)', d.get('001002B8') == (0, 0), str(d.get('001002B8')))
+    else: print('info argmask: tail-call entries not in the file under test')
     f = rows['0f']
     if f != d:   # the file under test has ARGMASK_FIXED
         check('argmask fixed: a natively defined callee reads only its row (H 1 0: caller F1 and slot-1 vcall V2 read a0)',
