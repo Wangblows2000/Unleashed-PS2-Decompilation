@@ -9,6 +9,11 @@ Native Dreamcast hardware does the work (PVR2, AICA, DMA, Maple/VMU, GD-ROM); th
 primary objective: profile before optimising, record baseline and result, and never claim acceleration because code exists
 or a build passes. End-to-end operation with measured numbers is the deliverable.
 
+## Assets: build time only (user directive 2026-12-08)
+No runtime texture/audio/model conversion. Every conversion runs in the build pipeline (incremental, deterministic) into
+the final in-memory DC format; slimmer DC-native formats are allowed if the game's own calls and its parsing of original
+layouts keep working. A runtime miss is a build-coverage bug (dev builds log `<AREA> MISS <id>`), never counted as done.
+
 ## Ownership (strict)
 - Edit only the files your brief assigns. Read anything.
 - The lead agent is the single integration owner of `Makefile`, `tools/gamelink.py`, `tools/mips2c.py`, `tools/mwabi.py`,
@@ -31,10 +36,12 @@ or a build passes. End-to-end operation with measured numbers is the deliverable
   flycast without it. Output: `serial.txt`, `*.png` (look at them), `audio.wav`, `frames.csv`, `stderr.txt`.
   Emulator timings are not real-hardware timings. Label them as emulator numbers, and list what needs physical-DC checks.
 - At most 2 parallel compile jobs and one emulator instance at a time per agent. No cloud resources.
-- Memory (7.6 GB laptop; 2026-12-07 swap-thrash freeze): run every compile/test/tool command through
-  `tools/memguard.sh <MiB> <cmd...>` (e.g. `tools/memguard.sh 1200 make -C tests/<area>`). It caps the job and shares the
-  dcport.slice cap (5.6 GB) with all port jobs, so a runaway gets OOM-killed instead of freezing the machine.
-  `tools/run_flycast.sh` already does this and allows 2 emulators machine-wide (it waits for a free slot).
+- Memory (7.6 GB laptop; swap-thrash freezes 2026-12-07 and 2026-12-08): run every compile/test/tool command through
+  `tools/memguard.sh <MiB> <cmd...>` (e.g. `tools/memguard.sh 1200 make -C tests/<area>`). All port jobs share the
+  dcport.slice cap (4.4 GB). A whole-game link needs ~1.1 GB and is EXCLUSIVE machine-wide: memguard auto-detects it
+  (objs.list, game_r.o, Makefile.game, game.mk, link_game, unleashed.elf) or set `MEMGUARD_EXCL=gamelink`; it waits for
+  the lock. Use 1500 MiB for a game link. Do not start game links you do not need (one relink per change batch).
+  `tools/run_flycast.sh` already uses memguard and allows 2 emulators machine-wide (it waits for a free slot).
 
 ## Git
 No state-changing git commands (no commit/add/checkout/stash/reset/branch). The lead commits integrated work.
