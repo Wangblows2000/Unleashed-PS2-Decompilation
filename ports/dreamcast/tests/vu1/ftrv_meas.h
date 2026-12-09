@@ -57,21 +57,21 @@ static __attribute__((noinline)) void fm_begin(const hist_t *h) {
 #define FM_MAX(a, b) do { if ((b) > (a)) (a) = (b); } while (0)
 static __attribute__((noinline)) void fm_vert(const float *K, const float px, const float py, const float pz, const float u, const float t) {
     const float v[4] = { px, py, pz, 1.0f };
-    const float g0 = K[28], h0 = K[29], g1 = K[30], h1 = K[31], g3 = K[32], h3 = K[33];
+    const float g0 = K[29], h0 = K[30], g1 = K[31], h1 = K[32], g3 = K[33], h3 = K[34];
     float ce[4], S[4], E[4];
     const unsigned rm = _mm_getcsr();
     _mm_setcsr(rm | 0x6000u);             /* the SH-4 kernel's mode (meshrun runs in RZ + FTZ + DAZ already) */
     for (int i = 0; i < 4; i++) {
-        const float *M = &K[2 + 4 * i];
+        const float M[4] = { K[KMVP(i, 0)], K[KMVP(i, 1)], K[KMVP(i, 2)], K[KMVP(i, 3)] };
         ce[i] = ((M[0] * px + M[1] * py) + M[2] * pz) + M[3];
         S[i] = (float)(fabs((double)M[0] * px) + fabs((double)M[1] * py) + fabs((double)M[2] * pz) + fabs((double)M[3]));
         E[i] = S[i] * 7.62939453125e-06f;   /* 2^-17 */
     }
     const float qe = 1.0f / ce[3];
-    const float xe = ce[0] * K[23] * qe + K[24], ye = ce[1] * K[25] * qe + K[26], we = ce[3] * K[27];
-    const float ze = ce[2] * K[34] * qe + K[35];
-    const float se = (u * K[19] + K[20]) * qe, te = (t * K[21] + K[22]) * qe;
-    const float fe = vmin(vmax(K[37] + K[36] * qe, 0.0f), 255.0f);
+    const float xe = ce[0] * K[24] * qe + K[25], ye = ce[1] * K[26] * qe + K[27], we = ce[3] * K[28];
+    const float ze = ce[2] * K[35] * qe + K[36];
+    const float se = (u * K[20] + K[21]) * qe, te = (t * K[22] + K[23]) * qe;
+    const float fe = vmin(vmax(K[38] + K[37] * qe, 0.0f), 255.0f);
     const int be = g0 < xe && g1 < ye && g3 < we && xe < h0 && ye < h1 && we < h3;
     const float cs = -fm.cs;
     float cze = (fm.ea0 - fm.eb0) * (ye - fm.eb1); cze = cze - (xe - fm.eb0) * (fm.ea1 - fm.eb1);
@@ -80,25 +80,25 @@ static __attribute__((noinline)) void fm_vert(const float *K, const float px, co
         fm_stat_t *st = &fm.t[k];
         float cm[4];
         for (int i = 0; i < 4; i++) {
-            const float M[4] = { K[2 + 4 * i], K[3 + 4 * i], K[4 + 4 * i], K[5 + 4 * i] };
+            const float M[4] = { K[KMVP(i, 0)], K[KMVP(i, 1)], K[KMVP(i, 2)], K[KMVP(i, 3)] };
             cm[i] = fm_model(k, M, v);
             const double d = fabs((double)cm[i] - ce[i]);
             if (d > E[i]) st->unsound++;
             if (S[i] > 0) FM_MAX(st->ratio, d / (S[i] * 1.1920928955078125e-07));
         }
         const float qm = 1.0f / cm[3];
-        const float xm = cm[0] * K[23] * qm + K[24], ym = cm[1] * K[25] * qm + K[26], wm = cm[3] * K[27];
-        const float zm = cm[2] * K[34] * qm + K[35];
-        const float sm = (u * K[19] + K[20]) * qm, tm = (t * K[21] + K[22]) * qm;
-        const float fmg = vmin(vmax(K[37] + K[36] * qm, 0.0f), 255.0f);
+        const float xm = cm[0] * K[24] * qm + K[25], ym = cm[1] * K[26] * qm + K[27], wm = cm[3] * K[28];
+        const float zm = cm[2] * K[35] * qm + K[36];
+        const float sm = (u * K[20] + K[21]) * qm, tm = (t * K[22] + K[23]) * qm;
+        const float fmg = vmin(vmax(K[38] + K[37] * qm, 0.0f), 255.0f);
         const int bm = g0 < xm && g1 < ym && g3 < wm && xm < h0 && ym < h1 && wm < h3;
         float czm = (fm.ma0[k] - fm.mb0[k]) * (ym - fm.mb1[k]); czm = czm - (xm - fm.mb0[k]) * (fm.ma1[k] - fm.mb1[k]);
         const int adm = czm * cs >= FMIN_N;
         /* the runtime gate, from model values only: screen bound e = |s| |q| (E0 + |c0 q| E3) (+1 % and 2^-20 px slack) */
         const double aq = fabs((double)qm);
-        const double ex = (fabs((double)K[23]) * aq * (E[0] + fabs((double)cm[0] * qm) * E[3])) * 1.01 + 1e-6;
-        const double ey = (fabs((double)K[25]) * aq * (E[1] + fabs((double)cm[1] * qm) * E[3])) * 1.01 + 1e-6;
-        const double ew = fabs((double)K[27]) * E[3] * 1.01 + 1e-6;
+        const double ex = (fabs((double)K[24]) * aq * (E[0] + fabs((double)cm[0] * qm) * E[3])) * 1.01 + 1e-6;
+        const double ey = (fabs((double)K[26]) * aq * (E[1] + fabs((double)cm[1] * qm) * E[3])) * 1.01 + 1e-6;
+        const double ew = fabs((double)K[28]) * E[3] * 1.01 + 1e-6;
         const int ub = fabs((double)xm - g0) <= ex || fabs((double)h0 - xm) <= ex || fabs((double)ym - g1) <= ey ||
                        fabs((double)h1 - ym) <= ey || fabs((double)wm - g3) <= ew || fabs((double)h3 - wm) <= ew;
         const double e = ex > ey ? ex : ey;

@@ -25,6 +25,11 @@ the vtables holding the function; entry registers past a0 still held and read by
 forwarded; a row unless every decomp member call passes that many integer arguments (0x201E30 -> 0x1EFD40: b22
 vector::at abort). Units linked under another symbol (SYMBOL: / C++-named) are analysed through their single extern "C"
 definition (--no-named: skip them).
+Section 27 (`fwd-def:` rows): argument registers the original writes after its last call and passes by leaving them,
+dropped by the decomp's matching calls (counted as GCC passes them after mwabi):
+InvokeTargetByIdWithFileLine 0x10BBF0 `o->v1()` for `o->v1(p)` (b23-b24 stage-load fault, tea 0x74E02F86).
+Every decomp call to the target must be short, with at least as many decomp calls as original ones; candidates verified
+as temporaries are listed in tools/audit/fwd_def_fp.txt.
 usage: ~/src/venv/bin/python tools/audit/fwd_scan.py [OUT.txt] [--force-bin] [--no-named]   (from ports/dreamcast; reads build/game only)"""
 import os, sys, re, struct, bisect, collections
 PORT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -61,11 +66,12 @@ for a in range(TEXT_END & ~3, DATA_END - 8, 4):
     if (w(a + 4) == 0 or (w(a + 4) >= 0xFFFF0000 and not w(a + 4) & 3 and TEXT_END <= w(a) < DATA_END)) and w(a + 8) in fset:
         starts.add(a)
 slot = collections.defaultdict(int)
+slot_t = collections.defaultdict(set)   # slot -> every target (section 27)
 vt_of = collections.defaultdict(set)   # function -> vtables (start addresses) holding it: targets of a vcall on `this`
 for v in starts:
     k = 0
     while v + 8 + 4 * k < DATA_END and w(v + 8 + 4 * k) in fset:
-        slot[k] |= rows.get(w(v + 8 + 4 * k), FULL); vt_of[w(v + 8 + 4 * k)].add(v); k += 1
+        slot[k] |= rows.get(w(v + 8 + 4 * k), FULL); vt_of[w(v + 8 + 4 * k)].add(v); slot_t[k].add(w(v + 8 + 4 * k)); k += 1
 
 units = {}
 for l in open(os.path.join('build', 'game', 'units.list')):
@@ -76,6 +82,7 @@ def native(path):
     try: return not re.search(r'^extern "C" asm ', open(path, errors='replace').read(), re.M)
     except OSError: return False
 
+DEFMODE = [False]
 this_sites = []   # (function, site, vslotN, entry registers past a0 still held): MW vcalls on `this` (section 25)
 def proto_named(path, a):
     """(ni, nf) of a unit linked under another symbol (SYMBOL: Class_vfuncN, C++-named units): the instance block's
@@ -118,11 +125,13 @@ def member_call_args(path, a):
 def analyse(a, end, declared):
     n = (end - a) // 4
     dec = [A.decode(a + 4 * i) for i in range(n)]
-    st = [None] * (n + 1); st[0] = FULL; work = [0]; sites = []
+    st = [None] * (n + 1); st[0] = 0 if DEFMODE[0] else FULL; work = [0]; sites = []
     def flow(i, s):
         if 0 <= i < n and (st[i] is None or st[i] & s != st[i]):
             st[i] = s if st[i] is None else st[i] & s; work.append(i)
-    def defs(i, s): return s & ~A.use_def(dec[i][0], dec[i][1])[1]
+    def defs(i, s):   # entry pass: registers still holding their entry value; DEFMODE (section 27): registers written since
+        u = A.use_def(dec[i][0], dec[i][1])[1]   # the last call (a call leaves a0-t3 / f12-f19 undefined)
+        return (s | u) & FULL if DEFMODE[0] else s & ~u
     def defn(i, r, lim=16):
         for k in range(i - 1, max(-1, i - lim), -1):
             mn, ops, t = dec[k]
@@ -175,8 +184,9 @@ def analyse(a, end, declared):
         return [w(tb + 4 * e) for e in range(bound)]
     final = [False]   # sites are recorded only in the pass over the converged states
     def site(i, s, kind, need, tgt, this=False):
-        f = s & need & ~declared
+        f = s & ~declared if DEFMODE[0] else s & need & ~declared
         if f and final[0]: sites.append((a + 4 * i, kind, tgt, f))
+        if DEFMODE[0]: return
         if this and final[0] and s & ~1: this_sites.append((a, a + 4 * i, tgt, s & ~1))   # entry registers past a0 held
     def step(i):
         s = st[i]; mn, ops, t = dec[i]
@@ -213,7 +223,7 @@ def analyse(a, end, declared):
         if st[i] is not None: step(i)
     return sites
 
-res = []; skipped = collections.Counter(); nfun = 0; named = 0
+res = []; def_sites = []; skipped = collections.Counter(); nfun = 0; named = 0
 NAMED = '--no-named' not in sys.argv   # units linked under another symbol (SYMBOL: / C++-named one-function units): section 25
 for a, path in sorted(units.items()):
     if not (B.BASE <= a < TEXT_END) or not native(path): continue
@@ -225,6 +235,9 @@ for a, path in sorted(units.items()):
     nfun += 1
     for pc, kind, tgt, f in analyse(a, end, bit_prefix(*pr)):
         res.append((a, path.split('/src/')[-1], pr, pc, kind, tgt, f))
+    DEFMODE[0] = True
+    for pc, kind, tgt, f in analyse(a, end, 0): def_sites.append((a, end, pc, kind, tgt, f))
+    DEFMODE[0] = False
 # Caller side: a forwarded register carries data only where some caller of the function sets it for the call. For each
 # jal F in the main text, the argument registers written in the straight-line code before the call (delay slot included,
 # back to a label / branch / call, 24 instructions) and not read again before it are the ones that caller passes (MWCC
@@ -291,12 +304,120 @@ with open(OUT, 'a') as fo:
             fo.write(f'this-vcall func_{a:08X} {units[a].split("/src/")[-1]} {pc:08X} {tgt} {"/".join("%X" % x for x in tg[:6])} '
                      f'{",".join(rr)} {n if n is not None else "?"}\n')
 print(f'fwd_scan: section 25 this-vcall forwarders: {len(fthis)} functions')
+# Section 27: an argument register the original WRITES in the function (after its last call: a load, a computed value)
+# and passes by leaving it in place, where the decomp call omits that argument. MWCC emits no dead definitions; the
+# matched decomp often reuses the register for the next call (`if (p) o->v1(p)` written `o->v1()`): GCC then passes
+# whatever it last put there (InvokeTargetByIdWithFileLine 0x10BBF0: r5 = the receiver's vtable 0x84E970 -> message
+# dispatch 0x10C1A0 reads the vtable as the message -> TLB miss at 0x74E02F86 = code bytes of slot 0x1CFC10).
+# Pairing: the decomp body shows at least as many matching calls as the original makes (calls hidden in inline helpers
+# leave the pairing unknown) and EVERY one of them passes fewer integer arguments than the register needs. Callee
+# reads: exact original reads (direct) or the union of the exact reads of every vtable's slot N (vcall). Decomp
+# argument counts as GCC passes them after mwabi: a non-scalar return adds the hidden pointer, an explicit `p->~T()`
+# of a virtual destructor or `delete p` passes this + the MW flag (-1 / 1). The vslot union over-approximates (it reads a1 for some class
+# where the receiver's class does not): candidates verified as temporaries by hand are in tools/audit/fwd_def_fp.txt
+# (one reason each) and are reported as `def-arg-fp`, not as force_bin rows.
+IR8 = ['a0', 'a1', 'a2', 'a3', 't0', 't1', 't2', 't3']
+SCALAR_RET = re.compile(r'\*|&|\b(?:void|int|s32|u32|s16|u16|s8|u8|s64|u64|f32|f64|float|double|bool|char|short|long|'
+                        r'unsigned|signed|size_t|BOOL|Bool)\b')
+def ret_is_struct(rt, tx):
+    rt = re.sub(r'"C"|\b(?:virtual|static|inline|extern|const|volatile)\b', '', rt).strip()
+    if not rt or SCALAR_RET.search(rt): return False
+    nm_ = re.findall(r'\w+', rt)
+    if not nm_: return False
+    nm_ = nm_[-1]
+    return not (re.search(r'\benum\s+%s\b' % nm_, tx) or re.search(r'typedef\s+(?:[\w\s]*\b(?:int|s32|u32|s16|u16|s8|u8|char|'
+                r'short|long|float|f32|bool|enum\b[^;]*))\s*\b%s\s*;' % nm_, tx))
+def decl_ret(name, tx):
+    for m in re.finditer(r'(?:^|[;{}\n])\s*([\w\s\*&:<>,"]*?)\b%s\s*\(' % re.escape(name), tx):
+        rt = m.group(1).strip()
+        if rt and not re.search(r'\b(?:return|if|while|for|switch)\b|=', rt): return rt
+    return None
+DEF_FP = {}
+_fp = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fwd_def_fp.txt')
+if os.path.exists(_fp):
+    for l in open(_fp):
+        m = re.match(r'([0-9A-F]{8})\s+(\S.*)', l)
+        if m: DEF_FP[int(m.group(1), 16)] = m.group(2)
+def unit_block(path, a):
+    try: tx = open(path, errors='replace').read()
+    except OSError: return ''
+    m = re.search(r'SLUS_218\.46 0x%08X\b' % a, tx)
+    if m:
+        nx = re.search(r'/\* SLUS_218\.46 0x[0-9A-F]{8}', tx[m.end():]); tx = tx[m.end(): m.end() + nx.start() if nx else len(tx)]
+    return re.sub(r'/\*.*?\*/|//[^\n]*', ' ', tx, flags=re.S)
+def def_body(tx, a):
+    ms = list(re.finditer(r'extern\s+"C"\s+[\w\s\*&]+?\b(\w+)\s*\(([^()]*)\)\s*\{', tx))
+    ms = [x for x in ms if x.group(1) == 'func_%08X' % a] or (ms if len(ms) == 1 else [])
+    if not ms: return None
+    i = j = ms[0].end(); d = 1
+    while j < len(tx) and d: d += {'{': 1, '}': -1}.get(tx[j], 0); j += 1
+    return tx[i:j]
+def call_args(b, k):
+    d = 1; c = 0; nz = False
+    while k < len(b) and d:
+        ch = b[k]
+        if ch in '([{': d += 1
+        elif ch in ')]}': d -= 1
+        elif ch == ',' and d == 1: c += 1
+        if d and not ch.isspace(): nz = True
+        k += 1
+    return c + 1 if nz else 0
+def defined_names(t_):
+    s = {f'func_{t_:08X}'}
+    if t_ in units:
+        try: s |= set(re.findall(r'extern\s+"C"\s+(?:asm\s+)?[\w\s\*&]*?\b(\w+)\s*\([^()]*\)\s*\{', open(units[t_], errors='replace').read()))
+        except OSError: pass
+    return s
+fdef = collections.defaultdict(list)
+for a, end, pc, kind, tgt, f in def_sites:
+    if kind not in ('direct', 'direct-tail', 'computed'): continue
+    if tgt.startswith('func_'): need = EXACT.get(int(tgt[5:], 16), 0)
+    elif tgt.startswith('vslot'):
+        need = 0
+        for x in slot_t.get(int(tgt[5:]), ()): need |= EXACT.get(x, 0)
+    else: continue
+    x = f & need & 0xFE
+    if not x: continue
+    ws = [w(q) for q in range(a, end, 4)]
+    tx = unit_block(units[a], a); b = def_body(tx, a)
+    if not b: continue
+    if tgt.startswith('func_'):
+        tt = int(tgt[5:], 16)
+        norig = sum(1 for y in ws if y >> 26 in (2, 3) and (y & 0x3FFFFFF) << 2 == tt)
+        ar = []
+        for nm_ in defined_names(tt):
+            rt = decl_ret(nm_, tx); h = 1 if rt and ret_is_struct(rt, tx) else 0
+            ar += [call_args(b, m.end()) + h for m in re.finditer(r'\b%s\s*\(' % re.escape(nm_), b)]
+    else:
+        norig = sum(1 for y in ws if y >> 26 == 0 and y & 0x3F == 9); ar = []
+        for m in re.finditer(r'(?:->|\.)\s*(~?)(\w+)\s*\(', b):
+            if m.group(1):   # explicit destructor: slot call with the MW flag only when the destructor is virtual (mwabi)
+                ar.append(2 if re.search(r'\bvirtual\s+~\s*%s\b' % re.escape(m.group(2)), tx) else 1); continue
+            rt = decl_ret(m.group(2), tx); ar.append(call_args(b, m.end()) + 1 + (1 if rt and ret_is_struct(rt, tx) else 0))
+        ar += [2 for m in re.finditer(r'\bdelete\b(?!\s*\[)', b)]
+    if not ar or len(ar) < norig: continue
+    drop = x & ~((1 << max(ar)) - 1)
+    if drop: fdef[a].append((pc, tgt, [r for i, r in enumerate(IR8) if drop >> i & 1], max(ar)))
+with open(OUT, 'a') as fo:
+    fo.write('# section 27 defined-register forwarders: func site callee dropped-registers decomp-call-int-args\n')
+    for a in sorted(fdef):
+        for pc, tgt, rr, n in fdef[a]:
+            fo.write(f'def-arg{"-fp" if a in DEF_FP else ""} func_{a:08X} {units[a].split("/src/")[-1]} {pc:08X} {tgt} '
+                     f'{",".join(rr)} {n}\n')
+print(f'fwd_scan: section 27 defined-register candidates: {len(fdef)} functions, {sum(1 for a in fdef if a in DEF_FP)} '
+      f'verified temporaries (fwd_def_fp.txt), {sum(1 for a in fdef if a not in DEF_FP)} rows; stale fp entries: '
+      f'{sorted("%08X" % a for a in DEF_FP if a not in fdef)}')
 if '--force-bin' in sys.argv:
     for a in sorted(fthis):
         s = fthis[a][0]
         print(f'{a:08X}  fwd-this: vcall on this at 0x{s[0]:06X} ({s[1]} -> {",".join("%X" % x for x in s[2][:3])}) forwards '
               f'{",".join(s[3])} (read by the original slot target); the decomp member call passes '
               f'{s[4] if s[4] is not None else "?"} ({units[a].split("/src/")[-1]}): GCC reuses it')
+    for a in sorted(fdef):
+        if a in fthis or a in DEF_FP: continue
+        s = fdef[a][0]
+        print(f'{a:08X}  fwd-def: call at 0x{s[0]:06X} ({s[1]}) passes {",".join(s[2])} written by the original (read by the '
+              f'callee); the decomp call passes {s[3]} ({units[a].split("/src/")[-1]}): GCC reuses it')
     fb = collections.defaultdict(list)
     for a, p, pr, pc, kind, tgt, f in res:
         if kind == 'computed' and ncall[a] and f & setby[a]: fb[a].append((pc, tgt, regs(f & setby[a])))

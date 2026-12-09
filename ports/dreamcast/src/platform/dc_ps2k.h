@@ -25,4 +25,11 @@ uint32_t dc_vblank_count(void);
 /* Run translated fn(arg) on the interrupt dispatcher thread (interrupt context for the game), e.g. a SIF RPC end
  * function whose call completed on a platform worker thread. Safe from any thread; FIFO order. */
 void dc_ps2k_post_call(uint32_t mips_fn, uint32_t arg);
+/* EE scheduling (dc_ps2k_thread.c, docs/ABI_AUDIT.md section 31): a deferred preemption is applied by the token
+ * holder at a poll point (EE syscall return, EI); dc_ee_run_k / dc_ee_run_di = holder's kthread and EIE = 0 flag. */
+extern volatile int dc_ps2k_pending;
+struct kthread;
+extern struct kthread *volatile dc_ee_run_k;
+extern volatile int dc_ee_run_di;
+void dc_ps2k_thread_poll(void);
 #endif

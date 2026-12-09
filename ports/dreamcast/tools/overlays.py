@@ -90,6 +90,30 @@ def flow_end(o, addr, cap):
         a += 4
     return cap
 
+CALLEE_SAVED = {16, 17, 18, 19, 20, 21, 22, 23, 28, 29, 30}
+def formed_targets(o):
+    """own-text addresses the overlay's code forms: lui r, hi .. addiu/ori r', r, lo (register-tracked, the pair need
+    not be adjacent; a write of r or a call (caller-saved r) drops it). Same constant rule as tools/mips2c.py folding."""
+    sys.path.insert(0, HERE)
+    from gamelink import mips_dest
+    hi = {}; out = set()
+    for a in range(o.cstart, o.cend, 4):
+        w = o.w(a); op = w >> 26; rs = (w >> 21) & 31; rt = (w >> 16) & 31; imm = w & 0xFFFF
+        if op == 0x0F: hi[rt] = imm << 16; continue
+        if op in (0x09, 0x0D) and rs in hi:
+            c = (hi[rs] + (imm if op == 0x0D else (imm - 0x10000 if imm & 0x8000 else imm))) & 0xFFFFFFFF
+            if o.cstart <= c < o.cend and not c & 3: out.add(c)
+        if op == 0x03 or (op == 0 and w & 0x3F == 0x09): hi = {r: v for r, v in hi.items() if r in CALLEE_SAVED}
+        hi.pop(mips_dest(w), None)
+    return out
+
+def pointer_words(o):
+    """words of the overlay's data part and of the main data window [0x6FF200, ..) (vtables of overlay classes) that point
+    into its text"""
+    out = {o.w(a) for a in range(o.cend, o.fend - 3, 4) if o.cstart <= o.w(a) < o.cend}
+    out |= {mw(a) for a in range(0x006FF200, BASE + 0x7A2C00, 4) if o.cstart <= mw(a) < o.cend}   # main data, not text
+    return out
+
 def discover(o, inv, mainset):
     """-> (funcs {start: end}, info). Starts: inventory + jal targets + code pointers in data + sinit; gaps swept linearly."""
     inside = lambda a: o.cstart <= a < o.cend and not a & 3
@@ -125,6 +149,15 @@ def discover(o, inv, mainset):
         return p < o.cstart or (term(o.w(p)) and t >= p + 8) or (p - 4 >= o.cstart and term(o.w(p - 4)))
     main_t = {t for t in MAIN_CALLS if inside(t)}
     jal_t |= {t for t in main_t if boundary(t)}
+    # entries reached only through a pointer: own-text addresses the overlay's code forms (lui + addiu/ori) and code
+    # pointers in its data part / the main data window that open a frame (`addiu sp, sp, -N`: never a case label), after
+    # a function end. The linear sweep runs through an indirect tail-call stub (`lw v0, 0(a1); jr v0` is no `jr ra`),
+    # so the function behind it was inside the stub's extent and missing from fn_tab (b28 0x3C: ENM_NIGH 0x8E6690,
+    # formed 170 times, `computed call to overlay code 008e6690, not resident`; the same stub + function in every
+    # overlay; ENM_DAY 0x8D9500 behind `jr t9`, reached from its data only)
+    opens = lambda t: o.w(t) >> 16 == 0x27BD and o.w(t) & 0x8000
+    ptr_t = formed_targets(o) | {t for t in pointer_words(o) if inside(t) and opens(t)}
+    jal_t |= {t for t in ptr_t if inside(t) and boundary(t)}
     hard = sorted(jal_t)   # pointer words may be jump-table case labels (mid-function): never entry evidence by themselves
     invset = {x for x, _ in inv}; funcs = {}; info = {'swept': 0, 'nested': 0, 'data_funcs': 0,
                                                        'main_targets_mid': sorted(main_t - jal_t)}

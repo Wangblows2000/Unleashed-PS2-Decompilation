@@ -42,7 +42,22 @@ argmask.txt re-translates every asm unit (~60 s) but recompiles only units whose
   12. weak/COMDAT linkage merged same-named inline helpers across decomp TUs (8 different inline `inst()` singletons:
       0xD8640 wrote its mode id 0xC into TMainTask root[0] 0x877148 -> task walk 0xE48A0 ran through low memory)
       -> DECOMP_FLAGS += -fno-weak (66 multiply-defined weak symbols become TU-local).
-  CURRENT (2026-12-09 01:30): b20-b22 built; b22 in test. Boot tests (snapshots build-snap/unleashed_b2N.elf +
+  CURRENT (2026-12-09 08:00, b34): stage loads reach the last MActionSonic state (7) with 0 faults on 0x18 / 0x12 / 0x3C;
+  title_idle + title_bgm PASS (b34). Fixed b25-b34, all level-agnostic: fwd-def call sites (b25; trimmed to 3 verified rows
+  b26, 39 functions native again); walked gimmick table 0x7BFE10 + Squirrel {name,fn} holes (gamelink walked_tables,
+  b26); every linked function in multi-instance units gets its game_funcs entry (614 raw data pointers, b27); fn tables
+  with NULL holes (CRI cvFs +0x60) + mips2c lui/addiu fold window 64 (b28); overlay entries from formed addresses /
+  frame-opening data pointers (9 functions in 8 overlays, ENM_NIGH 0x8E6690, b30); EE preemption: native KOS waits are
+  EE interrupt windows, mutex waits hand the token to the owner (CRI server threads 3/4 starved at state 7, b33,
+  tests/audit/eesched); ANON demand heap with overlay images carved from the pool (b34). Audits that fail the build
+  class: tests/audit/{datafn,fnaddr,ovlfn,eesched}. Watchdog keeps reporting every 30 s past 120 s (threads, ps2k
+  state, cold pager). PVR/VU1: strip batching (b31) + 2-bone skin pairs (b33): vstress objects 86.7 -> 82.8 ms, exact.
+  REMAINING STAGE BLOCKER: .cold paging thrash after state 7 (~100 pages cycling through 16 frames, ~20 page-ins/s,
+  ~40-54 ms each; hot.txt was measured on boot/title only). SH-4 agent: union stage hot set (DR/0x12/0x3C) ->
+  src/mem/hot.txt, gate = DR reaches CHN.AIX. OPEN REGRESSION: tests/vmu/game/b19_save.pad times out at step 54
+  (OK on "create game data" does nothing) since b27/b28 (b26 PASS); ABI agent bisecting (addr_map / fn_table_holes /
+  fold window). Emulator slot count: count distinct --out dirs of running flycast-headless (pgrep -f self-matches).
+  EARLIER (2026-12-09 01:30): b20-b22 built; b22 in test. Boot tests (snapshots build-snap/unleashed_b2N.elf +
   build-snap/b2N_gdi): title_idle + title_bgm PASS on b20, b21, b22; VMU save + reload after restart PASS on b21
   (SELECT FILE shows the saved DATA:1 with portrait/date; b19_reload.pad Options exit now retries B). Stage bench
   (user standing test after the established ones, docs/STAGE_BENCH.md): `tests/stage/stage_pad.py ID` pokes CGameSetting

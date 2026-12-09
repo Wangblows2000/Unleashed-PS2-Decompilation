@@ -1,0 +1,68 @@
+--- a/ports/dreamcast/tools/mips2c.py
++++ b/ports/dreamcast/tools/mips2c.py
+@@ -107,6 +107,12 @@
+ SAVED = {'s0', 's1', 's2', 's3', 's4', 's5', 's6', 's7', 'fp', 'gp', 'sp'}
+ BRANCH = {'b', 'beq', 'bne', 'beqz', 'bnez', 'blez', 'bgtz', 'bltz', 'bgez', 'beql', 'bnel', 'blezl', 'bgtzl',
+           'bltzl', 'bgezl', 'bc1t', 'bc1f', 'bc1tl', 'bc1fl', 'j', 'jal', 'jalr', 'jr', 'bc0f', 'bc0t', 'bc0fl', 'bc0tl'}
++# lui .. addiu/ori distance (body entries) over which a function address is folded to &func_X. The lone-lui test
++# (forward) and fold_addr (backward) MUST use the same span: with 10 vs 12, a pair 14-20 apart (EE scheduling
++# hoists the lui of struct-init callbacks: func_00583120 lui a1 @583124 .. addiu @583164 -> 0x583450) made the lui
++# "lone" (&func_00580000, an SH-4 address) and the addiu then added 0x3450 to it: a wild SH-4 callback pointer,
++# and the real target stayed unlinked (docs/ABI_AUDIT.md section 29)
++FOLD_WIN = 64
+ 
+ # ---------------- 32-bit compares on sign-extended registers (MIPS2C_CMP32, default on) ----------------
+ # Every EE 32-bit operation leaves its result sign-extended (bits 63..32 = bit 31). On two such values a 64-bit compare
+@@ -823,7 +829,7 @@
+         k, mn, ops = body[i]
+         if mn not in ('addiu', 'ori') or not FUNCS or len(ops) != 3: return None
+         base = ops[1]; prev = None; j = i - 1
+-        while j >= max(0, i - 12):
++        while j >= max(0, i - FOLD_WIN):
+             b = body[j]
+             if b[0] != 'ins': break
+             if b[1] in BRANCH:
+@@ -899,7 +905,7 @@
+         if mn == 'lui' and FUNCS and ((num(ops[1]) & 0xFFFF) << 16) in FUNCS:
+             # a lone lui can build a 64 KiB-aligned function address: valid if no addiu/ori completes it
+             v = (num(ops[1]) & 0xFFFF) << 16; lone = True
+-            for k2, m2, o2 in body[i + 1:i + 10]:
++            for k2, m2, o2 in body[i + 1:i + 1 + FOLD_WIN]:
+                 if k2 != 'ins': break
+                 if m2 in ('addiu', 'ori', 'daddiu') and len(o2) == 3 and o2[1] == ops[0]: lone = False; break
+                 if o2 and o2[0] == ops[0] and m2 not in ('sw', 'sd', 'sb', 'sh', 'sq') and not m2.startswith('b'): break
+--- a/ports/dreamcast/tests/translator/test_rules.py
++++ b/ports/dreamcast/tests/translator/test_rules.py
+@@ -62,6 +62,32 @@
+ finally:
+     shutil.rmtree(tmp)
+ 
++# 2b. mips2c fold window (docs/ABI_AUDIT.md section 29): EE scheduling hoists a callback's lui 14-20 instructions above
++# its addiu (func_00583120). The lone-lui test and fold_addr span the same FOLD_WIN: the pair folds to &func_X, and the
++# lui is not taken for the 64 KiB-aligned function at its high half (SH-4 address + low half = wild pointer)
++FILL = ''.join(f'    sw zero, 0x{0x20 + 4 * k:X}(sp)\n' for k in range(15))
++ASM2 = '''#include "common.h"
++extern "C" asm void t_far(void) {
++    addiu sp, sp, -0x60
++    lui a1, 0x58
++''' + FILL + '''    addiu a1, a1, 0x3450
++    sw a1, 0x10(sp)
++    jr ra
++    addiu sp, sp, 0x60
++}
++'''
++tmp = tempfile.mkdtemp()
++try:
++    src = os.path.join(tmp, 't_far_00100000.cpp'); dst = os.path.join(tmp, 'out.cpp')
++    open(src, 'w').write(ASM2)
++    mips2c.FUNCS = {0x00583450, 0x00580000}
++    mips2c.translate_file(src, dst)
++    out = open(dst).read()
++    check('fold_addr across 16 instructions (lui a1 .. addiu a1): &func_00583450', '&func_00583450;' in out)
++    check('lone-lui test sees the far addiu: no &func_00580000', '&func_00580000;' not in out)
++finally:
++    shutil.rmtree(tmp)
++
+ # 3. decomp compile flags: a missing return on an error path must return, not fall into other code
+ CXX = shutil.which('sh-elf-g++')
+ if CXX:

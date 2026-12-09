@@ -11,9 +11,24 @@
  * ready queues (priority, then FIFO sequence) and hands the token over at every scheduling point, exactly where
  * the EE kernel would reschedule. Consequences / differences vs. the PS2:
  *  - Preemption by a higher priority thread made ready from interrupt context (i-variants called inside a KOS
- *    IRQ, or from a non-EE KOS thread) is deferred (pending) until the running EE thread's next syscall of this
- *    group or until dc_ps2k_thread_poll() is called by the interrupt dispatcher after handlers run. If the EE is
- *    idle (cur == 0) the woken thread is dispatched immediately from any context.
+ *    IRQ, or from a non-EE KOS thread such as the INTC dispatcher) is applied at the EE's interrupt-return
+ *    equivalents (docs/ABI_AUDIT.md section 31). The token holder executing code is never interrupted at an
+ *    arbitrary pc (it may hold KOS locks: malloc, pager); the wake sets `pending` and the holder yields at its
+ *    next poll point: any EE syscall (ps2_syscall), EI (ps2_ei), a native (KOS) wait, or a mutex release.
+ *    While the holder is BLOCKED in a native wait (cold page-in, disc / DMA / RPC wait: nwait) it executes no
+ *    game code, so a wake preempts it at once (an interrupt window), unless its EE interrupts are disabled
+ *    (DI: ps2_di tracks EIE of the holder). It takes the token back at the wait's end (gate), as a preempted EE
+ *    thread resumes. A holder that blocks on a KOS mutex gives the token up for the wait and its EE priority is
+ *    inherited by the EE thread holding the mutex (KOS mutexes do not exist on the EE; without this a mutex
+ *    owner waiting for the token deadlocks). A mutex wait inside DI / DisableDispatch (mlost) lets only the mutex's
+ *    EE owners run (transitively), never other EE game code, and the waiter resumes first after the release.
+ *    Terminate / SuspendThread of a thread preempted inside native code (it may hold KOS locks) is deferred to
+ *    its next poll point (zap / dsusp; ReferThreadStatus already reports the new state).
+ *    Non-mutex native waits keep the token (lower priorities never run
+ *    where the EE would not run them); they are signalled only by IRQs, timeouts or non-EE KOS threads
+ *    (tools/audit/native_waits.py enforces it), so they cannot wait for a token-less EE thread.
+ *    If the EE is idle (cur == 0) the woken thread is dispatched immediately from any context.
+ *    Residual: pure game code that loops without a syscall, EI, native wait or page fault is not preempted.
  *  - Stacks: ThreadParam.stack is ignored (KOS allocates). Size = 4 * stack_size clamped to [64K, 512K] because
  *    translated C frames are larger than MIPS ones.
  *  - gp_reg is not loaded (translated code addresses globals absolutely).
@@ -29,8 +44,10 @@
 #include <kos.h>
 #include <kos/thread.h>
 #include <kos/sem.h>
+#include <kos/mutex.h>
 #include <arch/irq.h>
 #include <string.h>
+#include <errno.h>
 
 #define MAX_THR  64
 #define MAX_SEMA 128
@@ -58,11 +75,24 @@ static struct {
     int wakeups, wait_type, wait_id;
     int64_t wseq;                        /* semaphore wait order */
     int32_t wake_ret;
+    int nwait;                           /* kthread blocked in a native KOS wait (dc_ps2k_nblock_begin..end) */
+    void *nmutex;                        /* ... on this KOS mutex: not selectable, EE priority inherited by the owner */
+    int mlost;                           /* lost the token to a mutex wait with EE interrupts / dispatch disabled: first */
+    int nat;                             /* inside native code at a non-clean point (native wait, gate wait in a hook) */
+    int zap, dsusp;                      /* Terminate / SuspendThread while nat: applied at its next poll point */
+    int di;                              /* EE interrupts disabled (EIE = 0) while not holding the token */
+    uint32_t sv_argsp, sv_hi[4], sv_sa;  /* translated-call globals across a native wait (another EE thread may run) */
 } thr[MAX_THR];
 static struct { int used; int32_t count, max, init; uint32_t attr, option; } sema[MAX_SEMA];
 
 static int cur;                          /* thread id holding the EE CPU token, 0 = EE idle */
-static int inited, dispatch_off, pending;
+static int inited, dispatch_off;
+#define pending dc_ps2k_pending
+volatile int dc_ps2k_pending;            /* deferred preemption / zap: the holder runs dc_ps2k_thread_poll at a poll point */
+kthread_t *volatile dc_ee_run_k;         /* thr[cur].k: ps2_di / ps2_ei track the holder's EIE in dc_ee_run_di */
+volatile int dc_ee_run_di;
+static int n_mutex_wait, n_mlost, n_defer;   /* threads with nmutex / mlost / zap|dsusp: pick() and hooks skip at 0 */
+#define deferred(i) (thr[i].zap || thr[i].dsusp)
 static int64_t back_seq, front_seq, wait_seq;
 /* One past the highest thread slot ever allocated (slots never shrink it): the table scans stop there. Slots at or
  * above it were never used (static zero-init), so every scan's result is unchanged; pick() runs at every scheduling
@@ -78,6 +108,7 @@ static void ee_init(void) {
     thr[1].used = 1; thr[1].status = TH_RUN; thr[1].k = thd_get_current(); thr[1].prio = thr[1].init_prio = 0;
     sem_init(&thr[1].gate, 0);
     cur = 1;
+    dc_ee_run_k = thr[1].k; dc_ee_run_di = 0;
 }
 static int less(int a, int b) {
     if (thr[a].prio != thr[b].prio) return thr[a].prio < thr[b].prio;
@@ -85,8 +116,40 @@ static int less(int a, int b) {
 }
 static int pick(void) {
     int best = 0;
+    if (!n_mutex_wait && !n_mlost) {
+        for (int i = 1; i < thr_hi; i++)
+            if (thr[i].used && (thr[i].status == TH_RUN || thr[i].status == TH_READY) && (!best || less(i, best))) best = i;
+        return best;
+    }
+    /* a native mutex wait is in progress: waiters are not selectable, the mutex owner inherits their priority
+     * (transitively), and a thread that lost the token with EIE / dispatch disabled comes first */
+    int eff[MAX_THR];
+    for (int i = 1; i < thr_hi; i++) eff[i] = thr[i].mlost ? -1 : thr[i].prio;
+    for (int pass = 0, ch = 1; ch && pass < thr_hi; pass++) {
+        ch = 0;
+        for (int i = 1; i < thr_hi; i++) {
+            if (!thr[i].used || !thr[i].nmutex) continue;
+            kthread_t *h = ((mutex_t *)thr[i].nmutex)->holder;
+            if (h) for (int j = 1; j < thr_hi; j++)
+                if (thr[j].used && thr[j].k == h && eff[i] < eff[j]) { eff[j] = eff[i]; ch = 1; }
+        }
+    }
+    /* a thread waiting for a mutex with EIE / dispatch disabled (mlost): only it and the EE owners of the mutexes it
+     * waits for (transitively) may run, so no other EE thread runs game code inside its critical section; with a
+     * non-EE owner the EE stays idle until the release */
+    char ok[MAX_THR];
+    for (int i = 1; i < thr_hi; i++) ok[i] = !n_mlost || thr[i].mlost;
+    for (int pass = 0, ch = n_mlost; ch && pass < thr_hi; pass++) {
+        ch = 0;
+        for (int i = 1; i < thr_hi; i++) {
+            if (!ok[i] || !thr[i].used || !thr[i].nmutex) continue;
+            kthread_t *h = ((mutex_t *)thr[i].nmutex)->holder;
+            if (h) for (int j = 1; j < thr_hi; j++) if (!ok[j] && thr[j].used && thr[j].k == h) { ok[j] = 1; ch = 1; }
+        }
+    }
     for (int i = 1; i < thr_hi; i++)
-        if (thr[i].used && (thr[i].status == TH_RUN || thr[i].status == TH_READY) && (!best || less(i, best))) best = i;
+        if (ok[i] && thr[i].used && (thr[i].status == TH_RUN || thr[i].status == TH_READY) && !thr[i].nmutex
+            && (!best || eff[i] < eff[best] || (eff[i] == eff[best] && thr[i].seq < thr[best].seq))) best = i;
     return best;
 }
 /* Caller's EE id if it holds the token in thread context, else 0. */
@@ -97,16 +160,34 @@ static int holder(void) {
 /* Reschedule (irqs disabled). me = calling EE thread id or 0. Returns 1 if the caller must wait on its gate. */
 static int sched_locked(int me) {
     int best;
-    if (cur && thr[cur].status == TH_RUN && dispatch_off) return 0;
+    if (cur && thr[cur].status == TH_RUN && dispatch_off && !n_mlost && !thr[cur].nmutex) return 0;
     best = pick();
-    if (best == cur) return 0;
+    if (best == cur) { pending = cur && deferred(cur); return 0; }
     if (cur && thr[cur].status == TH_RUN) {
-        if (me != cur) { pending = 1; return 0; }     /* cannot preempt from foreign context: deferred */
-        thr[cur].status = TH_READY; thr[cur].seq = --front_seq;   /* preempted thread heads its level */
+        /* from foreign context the holder is preempted only while blocked in a native wait (it runs no game code)
+         * with EE interrupts enabled; otherwise deferred to its next poll point */
+        if (me != cur && (!thr[cur].nwait || (dc_ee_run_di && !thr[cur].nmutex))) { pending = 1; return 0; }
+        thr[cur].status = TH_READY;
+        /* preempted thread heads its level, unless an equal-priority thread won on queue order: Rotate /
+         * ChangeThreadPriority moved cur to the back of its level, and heading it again undid the rotation (the
+         * old code switched back at the next scheduling point) */
+        if (!best || thr[best].prio != thr[cur].prio || thr[best].seq > thr[cur].seq) {
+            int64_t sq = thr[cur].seq;
+            thr[cur].seq = --front_seq;
+            if ((n_mutex_wait || n_mlost) && best && pick() != best) thr[cur].seq = sq;   /* inherited priorities: equal */
+        }
     }
+    if (cur) thr[cur].di = dc_ee_run_di;     /* EIE is part of the EE thread context */
     cur = best;
-    if (best) { thr[best].status = TH_RUN; sem_signal(&thr[best].gate); }
-    pending = 0;
+    dc_ee_run_k = best ? thr[best].k : NULL; dc_ee_run_di = best ? thr[best].di : 0;
+    int was_mlost = 0;
+    if (best) {
+        thr[best].status = TH_RUN;
+        if (thr[best].mlost) { thr[best].mlost = 0; n_mlost--; was_mlost = 1; }
+        if (!thr[best].nwait) sem_signal(&thr[best].gate);   /* blocked in a native wait: takes it at the wait's end */
+    }
+    pending = best && deferred(best);
+    if (was_mlost) { int b2 = pick(); pending |= b2 && b2 != best; }   /* won by mlost precedence, not by priority */
     return me && me != cur;
 }
 /* Reschedule from a state change and block if the token moved on. */
@@ -116,13 +197,24 @@ static void resched(int me) {
     irq_restore(old);
     if (w) sem_wait(&thr[me].gate);
 }
-void dc_ps2k_thread_poll(void) {   /* interrupt dispatcher hook: apply deferred preemption (thread context only) */
+static void zap_exit(int me);
+static void dsusp_apply(int me);
+/* Poll point (EE syscall, EI, thread syscall): apply deferred preemption in the holder's own context. */
+void dc_ps2k_thread_poll(void) {
     if (!inited || !pending) return;
     int me = holder();
-    if (me) resched(me);
+    if (!me) return;
+    if (thr[me].zap) zap_exit(me);
+    if (thr[me].dsusp) dsusp_apply(me);
+    while (pending && !dc_ee_run_di && !dispatch_off && holder() == me) resched(me);   /* a wake may land while we
+                                                                                       * return from the gate */
 }
 int dc_ps2k_cur_thread(void) { return cur; }
 
+static void clear_zap(int i) {   /* irqs disabled */
+    if (thr[i].zap) { thr[i].zap = 0; n_defer--; }
+    if (thr[i].dsusp) { thr[i].dsusp = 0; n_defer--; }
+}
 static void make_ready(int i) { thr[i].status = TH_READY; thr[i].seq = ++back_seq; }
 /* A wait ended for thread i with result r (irqs disabled). */
 static void wake_wait(int i, int32_t r) {
@@ -134,13 +226,28 @@ static int semvalid(uint32_t id) { return id >= 1 && id < MAX_SEMA && sema[id].u
 
 static void *thr_stk[MAX_THR]; static size_t thr_stk_sz[MAX_THR];
 void dc_ps2k_stack_report(void) { dc_stack_report(); }
+/* Hang diagnosis (watchdog late report): every EE thread's status / wait / kthread pc, and the semaphores it waits on. */
+void dc_ps2k_state_report(void) {
+    printf("ps2k: cur %d dispatch_off %d pending %d\n", cur, dispatch_off, pending);
+    for (int i = 1; i < thr_hi; i++) {
+        if (!thr[i].used) continue;
+        printf("ps2k: thr %d st %02x prio %d func %08lx wait %d/%d wake %d nwait %d%s%s%s di %d k %p pc %08lx pr %08lx", i,
+               thr[i].status, thr[i].prio, (unsigned long)thr[i].func, thr[i].wait_type, thr[i].wait_id, thr[i].wakeups,
+               thr[i].nwait, thr[i].nmutex ? " mutex" : "", thr[i].mlost ? " mlost" : "", thr[i].zap ? " zap" : thr[i].dsusp ? " dsusp" : "",
+               i == cur ? dc_ee_run_di : thr[i].di, (void *)thr[i].k,
+               thr[i].k ? (unsigned long)thr[i].k->context.pc : 0ul, thr[i].k ? (unsigned long)thr[i].k->context.pr : 0ul);
+        if (thr[i].wait_type == TW_SEMA && semvalid((uint32_t)thr[i].wait_id))
+            printf(" sema count %ld max %ld", (long)sema[thr[i].wait_id].count, (long)sema[thr[i].wait_id].max);
+        printf("\n");
+    }
+}
 static void *thread_entry(void *p) {
     int id = (int)(uintptr_t)p;
     sem_wait(&thr[id].gate);               /* wait for the EE CPU token */
     CALL1(mips_resolve(thr[id].func), thr[id].arg);
     /* returning from the entry function = ExitThread (crt0 return stub) */
     int old = irq_disable();
-    thr[id].status = TH_DORMANT; thr[id].wakeups = 0; thr[id].k = NULL;
+    thr[id].status = TH_DORMANT; thr[id].wakeups = 0; thr[id].k = NULL; clear_zap(id);
     sched_locked(id);
     irq_restore(old);
     thd_exit(0);
@@ -149,7 +256,7 @@ static uint32_t thread_exit(int del) {
     int me = holder();
     if (!me) dc_ps2k_fatal("ExitThread from non-EE thread", 0x23);
     int old = irq_disable();
-    thr[me].status = TH_DORMANT; thr[me].wakeups = 0; thr[me].wait_type = TW_NONE;
+    thr[me].status = TH_DORMANT; thr[me].wakeups = 0; thr[me].wait_type = TW_NONE; clear_zap(me);
     if (del && me != 1) thr[me].used = 0;
     if (me != 1) thr[me].k = NULL;
     sched_locked(me);
@@ -158,6 +265,24 @@ static uint32_t thread_exit(int del) {
     thd_exit(0);
 }
 static void remove_k(kthread_t *k) { if (k) thd_destroy(k); }
+/* TerminateThread of a thread inside a native wait: it may hold KOS locks there (pager, disc queue), so its kthread
+ * cannot be destroyed; it runs on to its next poll point as the token holder and exits there. */
+static void zap_exit(int me) {
+    int old = irq_disable();
+    clear_zap(me);
+    thr[me].status = TH_DORMANT; thr[me].wakeups = 0; thr[me].wait_type = TW_NONE; thr[me].k = NULL;
+    sched_locked(me);
+    irq_restore(old);
+    thd_exit(0);
+}
+static void dsusp_apply(int me) {   /* deferred SuspendThread, at a clean point */
+    int old = irq_disable();
+    thr[me].dsusp = 0; n_defer--;
+    thr[me].status = TH_SUSPEND;
+    int w = sched_locked(me);
+    irq_restore(old);
+    if (w) sem_wait(&thr[me].gate);
+}
 
 /* Zombie KOS threads from iTerminateThread in interrupt context are destroyed here (thread context). */
 static kthread_t *zombie[MAX_THR];
@@ -214,17 +339,17 @@ static uint32_t thread_call(int n, int32_t num, const uint32_t *a, int *ok) {
     }
     case 0x21: {   /* DeleteThread(id): only DORMANT */
         int id = (int)a0;
-        if (id < 2 || !tvalid(id) || thr[id].status != TH_DORMANT) return (uint32_t)-1;
+        if (id < 2 || !tvalid(id) || thr[id].status != TH_DORMANT || thr[id].zap) return (uint32_t)-1;
         thr[id].used = 0;
         return (uint32_t)id;
     }
     case 0x22: {   /* StartThread(id, arg) */
         int id = (int)a0;
-        if (id < 2 || !tvalid(id) || thr[id].status != TH_DORMANT) return (uint32_t)-1;
+        if (id < 2 || !tvalid(id) || thr[id].status != TH_DORMANT || thr[id].zap) return (uint32_t)-1;
         size_t ss = (size_t)thr[id].stack_size * 4;
         if (ss < 0x10000) ss = 0x10000;
         if (ss > 0x80000) ss = 0x80000;
-        thr[id].arg = a1; thr[id].prio = thr[id].init_prio; thr[id].wakeups = 0; thr[id].wait_type = TW_NONE;
+        thr[id].arg = a1; thr[id].prio = thr[id].init_prio; thr[id].wakeups = 0; thr[id].wait_type = TW_NONE; thr[id].di = 0;
         sem_destroy(&thr[id].gate); sem_init(&thr[id].gate, 0);
         /* own stack with a canary-filled bottom: translated frames are far larger than the EE ones, so overflow
          * (which silently corrupts neighbouring KOS heap blocks, e.g. other threads' saved contexts) is detected */
@@ -253,6 +378,12 @@ static uint32_t thread_call(int n, int32_t num, const uint32_t *a, int *ok) {
         int id = (int)a0;
         if (id < 2 || !tvalid(id) || thr[id].status == TH_DORMANT || id == cur) return (uint32_t)-1;
         old = irq_disable();
+        if (thr[id].nat || thr[id].zap) {   /* inside native code (may hold KOS locks): deferred (zap_exit) */
+            if (thr[id].dsusp) { thr[id].dsusp = 0; n_defer--; }
+            if (!thr[id].zap) { thr[id].zap = 1; n_defer++; }
+            irq_restore(old);
+            return (uint32_t)id;
+        }
         kthread_t *k = thr[id].k;
         thr[id].status = TH_DORMANT; thr[id].wakeups = 0; thr[id].wait_type = TW_NONE; thr[id].k = NULL;
         if (irq_inside_int()) { if (k && nzombie < MAX_THR) zombie[nzombie++] = k; k = NULL; }
@@ -304,15 +435,16 @@ static uint32_t thread_call(int n, int32_t num, const uint32_t *a, int *ok) {
         int id = a0 ? (int)a0 : cur;
         ps2_thread_status *st = (ps2_thread_status *)(uintptr_t)a1;
         if (!tvalid(id)) return (uint32_t)-1;
+        int32_t ts = thr[id].zap ? TH_DORMANT : thr[id].dsusp ? TH_SUSPEND : thr[id].status;   /* deferred terminate / suspend */
         if (st) {
-            st->p.status = thr[id].status; st->p.func = thr[id].func; st->p.stack = thr[id].stack;
+            st->p.status = ts; st->p.func = thr[id].func; st->p.stack = thr[id].stack;
             st->p.stack_size = (int32_t)thr[id].stack_size; st->p.gp = thr[id].gp;
             st->p.init_prio = (uint32_t)thr[id].init_prio; st->p.cur_prio = (uint32_t)thr[id].prio;
             st->p.attr = thr[id].attr; st->p.option = thr[id].option;
             st->wait_type = (uint32_t)thr[id].wait_type; st->wait_id = (uint32_t)thr[id].wait_id;
             st->wakeup_count = (uint32_t)thr[id].wakeups;
         }
-        return (uint32_t)thr[id].status;
+        return (uint32_t)ts;
     }
     case 0x32: {   /* SleepThread */
         me = holder();
@@ -344,18 +476,33 @@ static uint32_t thread_call(int n, int32_t num, const uint32_t *a, int *ok) {
     }
     case 0x37: case 0x38: {   /* SuspendThread / i */
         int id = (int)a0;
-        if (!tvalid(id) || id == cur) return (uint32_t)-1;
+        if (!tvalid(id) || id == cur || thr[id].zap) return (uint32_t)-1;
         old = irq_disable();
+        if (thr[id].nat && thr[id].status == TH_READY) {   /* preempted inside native code (KOS locks): deferred */
+            int r = thr[id].dsusp ? -1 : id;
+            if (!thr[id].dsusp) { thr[id].dsusp = 1; n_defer++; }
+            irq_restore(old);
+            return (uint32_t)r;
+        }
         if (thr[id].status == TH_READY) thr[id].status = TH_SUSPEND;
         else if (thr[id].status == TH_WAIT) thr[id].status = TH_WAITSUSPEND;
         else { irq_restore(old); return (uint32_t)-1; }
+        me = holder(); w = pending ? sched_locked(me) : 0;   /* the suspended thread may have been the pending one */
         irq_restore(old);
+        if (w) sem_wait(&thr[me].gate);
         return (uint32_t)id;
     }
     case 0x39: case 0x3A: {   /* ResumeThread / i */
         int id = (int)a0;
         if (!tvalid(id)) return (uint32_t)-1;
         old = irq_disable();
+        if (thr[id].dsusp) {   /* not yet applied: cancelled */
+            thr[id].dsusp = 0; n_defer--;
+            me = holder(); w = pending ? sched_locked(me) : 0;
+            irq_restore(old);
+            if (w) sem_wait(&thr[me].gate);
+            return (uint32_t)id;
+        }
         if (thr[id].status == TH_SUSPEND) make_ready(id);
         else if (thr[id].status == TH_WAITSUSPEND) thr[id].status = TH_WAIT;
         else { irq_restore(old); return (uint32_t)-1; }
@@ -444,10 +591,87 @@ static uint32_t thread_call(int n, int32_t num, const uint32_t *a, int *ok) {
 int dc_ps2k_thread(int n, int32_t num, const uint32_t *a, uint32_t *ret) {
     int ok = 1;
     if (!((n >= 0x20 && n <= 0x3C && n != 0x3B) || (n >= 0x40 && n <= 0x49))) return 0;
+    if (n_defer) { int me = holder(); if (me && thr[me].zap) zap_exit(me); if (me && thr[me].dsusp) dsusp_apply(me); }
     *ret = thread_call(n, num, a, &ok);
     if (ok) {
         reap();
         if (pending) dc_ps2k_thread_poll();
     }
     return ok;
+}
+
+/* ---- native (KOS) waits of EE threads: docs/ABI_AUDIT.md section 31 ----
+ * Every KOS block goes through genwait_wait (sem / cond / mutex / thd_sleep / DMA waits), linked with
+ * -Wl,--wrap=genwait_wait,--wrap=mutex_unlock (Makefile GAME_WRAPS). Only the token holder's waits do anything.
+ * begin runs with irqs disabled inside the KOS primitive and never blocks; end may wait on the gate, after the
+ * primitive's own wait, which every KOS primitive tolerates (sem: the unit was handed over / the timeout path
+ * re-counts; mutex: the lock loop re-checks the holder; cond: re-locks the mutex afterwards). */
+extern volatile uint32_t dc_wide_hi[4] __attribute__((weak));   /* wide_ind.c (game link only) */
+extern uint32_t dc_ee_sa __attribute__((weak));                 /* dc_mips_rt.c: EE SA register */
+static int mutex_msg(const char *m) { return m && !strncmp(m, "mutex_lock", 10); }   /* KOS mutex.c genwait message */
+int dc_ps2k_nblock_begin(void *obj, const char *msg) {
+    if (!inited) return 0;
+    int old = irq_disable();
+    int me = holder();
+    if (me) {
+        thr[me].nwait = thr[me].nat = 1;
+        thr[me].sv_argsp = dc_mips_argsp;
+        if (dc_wide_hi) for (int k = 0; k < 4; k++) thr[me].sv_hi[k] = dc_wide_hi[k];
+        if (&dc_ee_sa) thr[me].sv_sa = dc_ee_sa;
+        if (mutex_msg(msg)) {
+            thr[me].nmutex = obj; n_mutex_wait++;
+            if ((dc_ee_run_di || dispatch_off) && !thr[me].mlost) { thr[me].mlost = 1; n_mlost++; }
+            sched_locked(me);                        /* the owner (or the best other thread) takes the token */
+        } else if (pending && !dc_ee_run_di) sched_locked(me);   /* interrupt window: deferred preemption now */
+    }
+    irq_restore(old);
+    return me;
+}
+void dc_ps2k_nblock_end(int me) {
+    if (!me) return;
+    int old = irq_disable();
+    thr[me].nwait = 0;
+    if (thr[me].nmutex) { thr[me].nmutex = 0; n_mutex_wait--; }
+    int lost = cur != me;
+    if (lost) sched_locked(0);                       /* foreign: may hand it back now (signals our gate) or defer */
+    irq_restore(old);
+    if (lost) sem_wait(&thr[me].gate);
+    /* a wake that landed between the hand-back and our return from the gate is applied here (no game code ran) */
+    while (pending && !dc_ee_run_di && !dispatch_off && !deferred(me) && holder() == me) resched(me);
+    thr[me].nat = 0;
+    dc_mips_argsp = thr[me].sv_argsp;
+    if (dc_wide_hi) for (int k = 0; k < 4; k++) dc_wide_hi[k] = thr[me].sv_hi[k];
+    if (&dc_ee_sa) dc_ee_sa = thr[me].sv_sa;
+}
+/* After a mutex release: waiters KOS woke become selectable again; the releasing holder applies a pending preemption
+ * at once unless it runs with irqs masked (inside a KOS primitive such as cond_wait, or EE DI): then it stays deferred. */
+void dc_ps2k_mutex_unlocked(void *m) {
+    int old = irq_disable(), w = 0, me;
+    for (int i = 1; i < thr_hi; i++)
+        if (thr[i].used && thr[i].nmutex == m && (!thr[i].k || thr[i].k->state != STATE_WAIT || thr[i].k->wait_obj != m)) {
+            thr[i].nmutex = 0; n_mutex_wait--;
+        }
+    me = holder();
+    if (me && !(old & 0xF0) && !dc_ee_run_di) w = sched_locked(me); else sched_locked(0);
+    irq_restore(old);
+    if (w) {
+        int pn = thr[me].nat;
+        thr[me].nat = 1;                             /* parked inside native code (possibly under outer locks) */
+        sem_wait(&thr[me].gate);
+        while (pending && !dc_ee_run_di && !dispatch_off && !deferred(me) && holder() == me) resched(me);
+        thr[me].nat = pn;
+    }
+}
+extern int __real_genwait_wait(void *obj, const char *mesg, unsigned int timeout) __attribute__((weak));
+int __wrap_genwait_wait(void *obj, const char *mesg, unsigned int timeout) {
+    int me = dc_ps2k_nblock_begin(obj, mesg);
+    int r = __real_genwait_wait(obj, mesg, timeout);
+    if (me) { int e = errno; dc_ps2k_nblock_end(me); errno = e; }
+    return r;
+}
+extern int __real_mutex_unlock(mutex_t *m) __attribute__((weak));
+int __wrap_mutex_unlock(mutex_t *m) {
+    int r = __real_mutex_unlock(m);
+    if (n_mutex_wait | pending) dc_ps2k_mutex_unlocked(m);   /* also a poll point for a deferred preemption */
+    return r;
 }

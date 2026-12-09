@@ -36,4 +36,6 @@
 - Unknown formats: som, fco/fte, nep, mop, set, dat, spac.
 
 ## Known issues
+- Stage gameplay crawls after load (b34): .cold paging thrash; stage hot set in progress (SH-4).
+- VMU save from SELECT FILE stopped starting since b27/b28 (b19_save step 54); ABI bisecting.
 - `unleashedps2/PS2ROOT` is incomplete; use `~/Desktop/game`.

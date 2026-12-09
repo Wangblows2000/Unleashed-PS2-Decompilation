@@ -62,6 +62,32 @@ try:
 finally:
     shutil.rmtree(tmp)
 
+# 2b. mips2c fold window (docs/ABI_AUDIT.md section 29): EE scheduling hoists a callback's lui 14-20 instructions above
+# its addiu (func_00583120). The lone-lui test and fold_addr span the same FOLD_WIN: the pair folds to &func_X, and the
+# lui is not taken for the 64 KiB-aligned function at its high half (SH-4 address + low half = wild pointer)
+FILL = ''.join(f'    sw zero, 0x{0x20 + 4 * k:X}(sp)\n' for k in range(15))
+ASM2 = '''#include "common.h"
+extern "C" asm void t_far(void) {
+    addiu sp, sp, -0x60
+    lui a1, 0x58
+''' + FILL + '''    addiu a1, a1, 0x3450
+    sw a1, 0x10(sp)
+    jr ra
+    addiu sp, sp, 0x60
+}
+'''
+tmp = tempfile.mkdtemp()
+try:
+    src = os.path.join(tmp, 't_far_00100000.cpp'); dst = os.path.join(tmp, 'out.cpp')
+    open(src, 'w').write(ASM2)
+    mips2c.FUNCS = {0x00583450, 0x00580000}
+    mips2c.translate_file(src, dst)
+    out = open(dst).read()
+    check('fold_addr across 16 instructions (lui a1 .. addiu a1): &func_00583450', '&func_00583450;' in out)
+    check('lone-lui test sees the far addiu: no &func_00580000', '&func_00580000;' not in out)
+finally:
+    shutil.rmtree(tmp)
+
 # 3. decomp compile flags: a missing return on an error path must return, not fall into other code
 CXX = shutil.which('sh-elf-g++')
 if CXX:

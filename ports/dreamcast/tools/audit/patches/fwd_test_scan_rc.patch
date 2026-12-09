@@ -1,0 +1,17 @@
+diff -ru a/ports/dreamcast/tests/audit/fwd/run.py b/ports/dreamcast/tests/audit/fwd/run.py
+--- a/ports/dreamcast/tests/audit/fwd/run.py	2026-12-09 04:10:59.635253556 +0000
++++ b/ports/dreamcast/tests/audit/fwd/run.py	2026-12-09 04:10:59.667253445 +0000
+@@ -175,6 +175,13 @@
+ # 5c force_bin_fwd.patch rows (non-tail computed forwarders) = tools/audit/fwd_scan.py --force-bin on the current build;
+ # rows the build already translates from the binary drop out of the scan (it reads natively linked units only)
+ r = subprocess.run([sys.executable, 'tools/audit/fwd_scan.py', os.path.join(O, 'fwd_scan.txt'), '--force-bin'], capture_output=True, text=True)
++# every row check below compares against this scan: a scan that fails (or runs on inputs a link is rewriting) fails them
++# all at once, so report it on its own with its stderr and the input ages
++_ins = [os.path.join('build', 'game', f) for f in ('units.list', 'funcaddrs.txt')] + [os.path.join('build', 'unleashed.elf')]
++_age = {f: os.path.getmtime(f) for f in _ins if os.path.exists(f)}
++check('fwd_scan runs (exit 0) on a finished build (build/game/units.list, funcaddrs.txt not newer than build/unleashed.elf)',
++      r.returncode == 0 and len(_age) == 3 and max(_age[f] for f in _ins[:2]) <= _age[_ins[2]] + 5,
++      f'exit {r.returncode}; ' + ' '.join(f'{os.path.basename(f)}={int(v)}' for f, v in _age.items()) + '; ' + r.stderr[-300:])
+ scan = set(re.findall(r'(?m)^([0-9A-F]{8})  fwd:', r.stdout)); listed = set(re.findall(r'(?m)^([0-9A-F]{8})  fwd:', FB))
+ # 5d force_bin_fwd_direct.patch rows (section 21b: direct calls, callee's exact original reads) = fwd_scan fwd-direct rows
+ scand = set(re.findall(r'(?m)^([0-9A-F]{8})  fwd-direct:', r.stdout)); listedd = set(re.findall(r'(?m)^([0-9A-F]{8})  fwd-direct:', FB))

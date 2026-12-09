@@ -13,7 +13,9 @@
  *   M tmo addr[,off..] op v  wait until a 32-bit word of emulated RAM compares op (== != >= <= & !& in) with v (in:
  *                            bit `word` of v is set, i.e. the word is one of a set of small ids); addr is
  *                            a PS2 virtual address (game data, translated with the "UTLB n va X pa Y SIZE" and
- *                            "psmem: mapped N KiB at 0xVA (phys 0xPA)" lines the port prints; the PS2 malloc heap
+ *                            "psmem: mapped N KiB at 0xVA (phys 0xPA)" lines the port prints; demand-backed (ANON)
+ *                            PS2 memory through its live page table ("vmem: anon table" lines, in_anon_pa; an
+ *                            untouched page is unmapped); the PS2 malloc heap
  *                            from 0xA00000 with the "psmem: heap" line, in_heap_pa; the EE uncached views
  *                            0x2xxxxxxx / 0x3xxxxxxx read as the cached address) or a DC address (0x0C/0x8C/0xAC...);
  *                            each ,off dereferences: v = word(v + off)
@@ -48,6 +50,10 @@ static uint8_t *g_ram; static size_t g_ram_n;
 typedef struct { uint32_t chain[8]; int nchain; char name[32]; uint32_t last; int have; } in_trace;
 static in_trace g_tr[16]; static int g_ntr; static FILE *g_trlog, *g_sflog;
 static uint32_t g_heap_va, g_heap_len;   /* PS2 heap from the psmem line (W/T addressing) */
+/* ANON (src/mem/dc_vmem.c): "vmem: anon table va V size S shift K apt A" -- the region's page table (one physical
+ * frame address per 1 << K bytes, 0 = not backed yet) at DC address A, read from the RAM snapshot at lookup time */
+typedef struct { uint32_t va, size, shift, apt; } in_anon;
+static in_anon g_anon[8]; static int g_nanon;
 
 static void inlogf(const char *fmt, ...) {
     va_list ap; va_start(ap, fmt);
@@ -99,6 +105,11 @@ static void in_serial_line(const char *s) {
         uint32_t sz = !strcmp(unit, "1M") ? 1u << 20 : !strcmp(unit, "64K") ? 1u << 16 : !strcmp(unit, "4K") ? 1u << 12 : 1u << 10;
         in_map_add((int)n, va, pa, sz);
     } else if (sscanf(s, "psmem: mapped %u KiB at %x (phys %x)", &kb, &va, &pa) == 3) in_map_add(-1, va, pa, kb << 10);
+    else if (sscanf(s, "vmem: anon table va %x size %x shift %u apt %x", &va, &kb, &n, &pa) == 4 && n >= 10 && n <= 20) {
+        int i;
+        for (i = 0; i < g_nanon && g_anon[i].va != va; i++) ;
+        if (i < 8) { g_anon[i].va = va; g_anon[i].size = kb; g_anon[i].shift = n; g_anon[i].apt = pa & 0x1FFFFFFFu; if (i == g_nanon) g_nanon++; }
+    }
     else if (sscanf(s, "psmem: heap %u MiB (1 reclaimed from the text page) + %u x 64 KiB at PS2 %x", &n, &kb, &va) == 3) {
         g_heap_va = va; g_heap_len = (n << 20) + (kb << 16);
     }
@@ -113,10 +124,26 @@ static int in_heap_pa(uint32_t a, uint32_t *pa) {
     *pa = a - g_heap_va < 0x100000u ? wpa + (a - g_heap_va) : wpa + wsz + (a - g_heap_va - 0x100000u);
     return 1;
 }
+static int in_anon_pa(uint32_t a, uint32_t *pa) {   /* -1: not ANON, 0: ANON page not backed, 1: *pa */
+    for (int i = 0; i < g_nanon; i++) {
+        const in_anon *r = &g_anon[i];
+        if (a < r->va || a - r->va >= r->size) continue;
+        uint32_t e = r->apt + ((a - r->va) >> r->shift) * 4, w;
+        if (!g_ram || e < 0x0C000000u || (size_t)(e - 0x0C000000u) + 4 > g_ram_n) return 0;
+        memcpy(&w, g_ram + (e - 0x0C000000u), 4);
+        if (!w) return 0;
+        *pa = (w & 0x1FFFFFFFu) + ((a - r->va) & ((1u << r->shift) - 1));
+        return 1;
+    }
+    return -1;
+}
 static int in_ram_off(uint32_t a, uint32_t *off) {   /* emulated address -> offset into g_ram; 0 = unmapped */
     uint32_t pa = 0; int ok = 0;
     if ((a >> 28) == 2 || (a >> 28) == 3) a &= 0x0FFFFFFFu;   /* EE uncached / uncached-accelerated views */
-    if (a >= 0x0C000000u && (a & 0x1FFFFFFFu) >= 0x0C000000u && (a & 0x1FFFFFFFu) < 0x10000000u) { pa = a & 0x1FFFFFFFu; ok = 1; }
+    int an = (a >> 28) ? -1 : in_anon_pa(a, &pa);   /* ANON: the live page table, before the startup UTLB dump */
+    if (an == 0) return 0;
+    if (an > 0) ok = 1;
+    else if (a >= 0x0C000000u && (a & 0x1FFFFFFFu) >= 0x0C000000u && (a & 0x1FFFFFFFu) < 0x10000000u) { pa = a & 0x1FFFFFFFu; ok = 1; }
     else for (int i = g_nmap - 1; i >= 0; i--)   /* UTLB entries first (newest dump), then psmem lines */
         if (a >= g_map[i].va && a - g_map[i].va < g_map[i].size) { pa = g_map[i].pa + (a - g_map[i].va); ok = 1; break; }
     if (!ok) ok = in_heap_pa(a, &pa);

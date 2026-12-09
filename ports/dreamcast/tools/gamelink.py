@@ -1015,6 +1015,65 @@ def data_addrs(elf, inv_sorted, a, cache):
     cache[a] = out; cache[('L', a)] = loads
     return out
 
+def walked_tables(elf, inv_sorted, a, cache):
+    """Record arrays the ORIGINAL MIPS function at a walks with a pointer: (c, S) for a data address c formed
+    (lui + addiu/ori) into register r where the function also advances r by `addiu r, r, S` (8 <= S <= 0x100).
+    E.g. func_001F84C0 walks the gimmick type table 0x7BFE10 (145 records x 0x54, factory pointers at +0x48..+0x50)."""
+    import struct, bisect, collections
+    if a in cache: return cache[a]
+    k = bisect.bisect_right(inv_sorted, a); end = min(inv_sorted[k] if k < len(inv_sorted) else a + 0x4000, a + 0x4000)
+    hi = {}; formed = collections.defaultdict(set); step = collections.defaultdict(set)
+    for pc in range(a, end, 4):
+        off = pc - 0xD0000 + 0x200
+        if off + 4 > len(elf): break
+        w = struct.unpack_from('<I', elf, off)[0]; op = w >> 26; rs = (w >> 21) & 31; rt = (w >> 16) & 31; imm = w & 0xFFFF
+        simm = imm - 0x10000 if imm & 0x8000 else imm
+        if op == 0x0F: hi[rt] = imm << 16; continue
+        if op == 0x09 and rs == rt and rs not in hi and 8 <= simm <= 0x100 and not simm & 3: step[rt].add(simm)
+        if op in (0x09, 0x0D) and rs in hi: formed[rt].add((hi[rs] + (imm if op == 0x0D else simm)) & 0xFFFFFFFF)
+        hi.pop(mips_dest(w), None)
+    out = sorted((c, s) for r in formed for c in formed[r] for s in step.get(r, ()))
+    cache[a] = out
+    return out
+
+def strided_run(img, c, s, starts):
+    """Function starts at a fixed offset of >= 3 consecutive records of stride s from c (one record's offsets)."""
+    import struct
+    def W(x): return struct.unpack_from('<I', img, x - 0x00600000)[0] if 0x00600000 <= x <= 0x00600000 + len(img) - 4 else None
+    out = []
+    if not 0x00600000 <= c < 0x00600000 + len(img) or c & 3: return out
+    for k in range(0, s, 4):
+        if W(c + k) not in starts or W(c + k + s) not in starts or W(c + k + 2 * s) not in starts: continue
+        i = 0
+        while W(c + k + s * i) in starts: out.append(W(c + k + s * i)); i += 1
+    return out
+
+FN_TABLE_HOLE = 16   # NULL words a function table may hold between two entries
+def fn_table_runs(img, starts, base=0x00600000):
+    """Function-pointer tables in the data image: [lo, hi) runs holding >= 2 function starts (TEXT_LO and up), where
+    up to FN_TABLE_HOLE NULL words between two starts do not end the run. CRI device interfaces leave unsupported
+    operations NULL: DVCI 0x791278 {.., 0, 0x6B9DC0 (+0x38), 0, 0x6B96B0 (+0x40), 7 x 0, 0x6B9F58 (+0x60)} and MFCI
+    0x796EA0 (+0x60 0x6BE640 after 9 NULLs); the linked cvFs dispatcher func_006B6D98 calls handle->dev->+0x60, so
+    stopping at the first NULL left those entries raw MIPS addresses (docs/ABI_AUDIT.md section 29). MW abstract
+    vtables (pure virtual = 0) follow the same shape. Returns (lo list, hi list), sorted; hi is past the last start."""
+    import struct
+    n_img = base + len(img) - 3
+    def W(x): return struct.unpack_from('<I', img, x - base)[0]
+    def isf(w): return w >= TEXT_LO and w in starts
+    lo, hi = [], []
+    o = base
+    while o < n_img:
+        st = o; n = 0; end = o
+        while o < n_img:
+            if isf(W(o)): o += 4; n += 1; end = o; continue
+            z = o
+            while n and z < n_img and z - o < 4 * FN_TABLE_HOLE and W(z) == 0: z += 4
+            if z > o and z < n_img and isf(W(z)): o = z; continue
+            break
+        if n >= 2: lo.append(st); hi.append(end)
+        o = max(end, st + 4)
+    return lo, hi
+
 _INVSET = {}
 def inv_sorted_set(inv_sorted):
     k = id(inv_sorted)
@@ -1176,14 +1235,9 @@ def main(roots):
     # a pool compiles the units of pending symbols ahead of it. Each unit is built once (futures keyed by unit).
     pool = UnitPool(JOBS); unit_addr = {}; linked_units = []   # (path, inst) -> address its build was given
     import bisect
-    inv_sorted2 = sorted(inv); builds_in = {}; dref_cache = {}; inv_set2 = set(inv)
-    run_lo, run_hi = [], []   # function-pointer tables in the data window: [lo, hi) runs of >= 2 starts (game + library)
-    o = 0x00600000; n_img = 0x00600000 + len(img) - 3
-    while o < n_img:
-        st = o
-        while o < n_img and (lambda w: w >= TEXT_LO and w in inv_set2)(struct.unpack_from('<I', img, o - 0x00600000)[0]): o += 4
-        if o - st >= 8: run_lo.append(st); run_hi.append(o)
-        o = max(o, st + 4)
+    inv_sorted2 = sorted(inv); builds_in = {}; dref_cache = {}; walk_cache = {}; inv_set2 = set(inv)
+    # function-pointer tables in the data window: [lo, hi) runs of >= 2 starts (game + library), NULL holes included
+    run_lo, run_hi = fn_table_runs(img, inv_set2)
     for ia, v in built:
         k = bisect.bisect_right(inv_sorted2, ia) - 1
         if k >= 0: builds_in.setdefault(inv_sorted2[k], set()).add(v)
@@ -1402,7 +1456,15 @@ def main(roots):
                     addr_sym.setdefault(a, ts[0])
                     if re.match(r'^func_[0-9A-F]{8}$', s): aliases[s] = ts[0]
             for x in sorted(dd):
-                if addr_of(x, names) == a: addr_sym.setdefault(a, x)
+                b = addr_of(x, names)
+                if b == a: addr_sym.setdefault(a, x)
+                # every OTHER original function this object defines under its own name (multi-instance family files
+                # compiled as one unit, SYMBOL-named instances): without the address -> name entry fnptr.c leaves data
+                # words that point at it raw (b25 0x3C: vtable 0x8510F0 slot 1 = 0x255A30, linked as
+                # CMessageProcess_..._MsgResetForRestartStageBeforeSet_vfunc01, reached message dispatch 0x10C1A0 as
+                # a MIPS address; 681 such functions in b25). force_bin / bin2asm addresses keep their translation.
+                elif (b is not None and TEXT_LO <= b < TEXT_END and b not in force_bin and b not in bin_fallback
+                      and x in tsyms(obj)): addr_sym.setdefault(b, x)
                 cv = mwmangle.convert(x) if x.startswith('_Z') else None
                 if cv and cv[0] in names: defmw.setdefault(names[cv[0]], (x, cv[1]))
             if '/families/' in path and inst is None:
@@ -1456,14 +1518,21 @@ def main(roots):
                 if 0x00600000 <= c < 0x00600000 + len(img) - 3 and not c & 3:
                     w = struct.unpack_from('<I', img, c - 0x00600000)[0]
                     if w in inv_set2 and w not in sdk: want.append(f'func_{w:08X}')
+            # record arrays this function walks with a pointer (formed base, `addiu r, r, stride`): every function
+            # start at a fixed record offset (gimmick factory table 0x7BFE10 walked by func_001F84C0: b25 Dragon Road
+            # called the unlinked GIM_SONIC_SPRING factory 0x3FD670 through its raw MIPS address)
+            for c, s in walked_tables(elf, inv_sorted2, a, walk_cache):
+                want += [f'func_{x:08X}' for x in strided_run(img, c, s, inv_set2) if x not in sdk]
             for c in data_addrs(elf, inv_sorted2, a, dref_cache):
                 # {name, function, ...} record arrays (Squirrel SQRegFunction: name, f, nparams, typemask; 16-byte
                 # stride, zero-terminated), e.g. the thread delegate 0x75A680 {"call", 0x120810}: link every entry
                 o = c
                 while 0x00600000 <= o and o + 16 <= 0x00600000 + len(img) and not c & 3:
                     nm_, fn_ = struct.unpack_from('<II', img, o - 0x00600000)
-                    if not (0x00600000 <= nm_ < 0x00600000 + len(img) and fn_ in inv_set2): break
-                    if fn_ not in sdk: want.append(f'func_{fn_:08X}')
+                    # an entry whose function is code but not an inventory start (sqstd base lib "dummy" 0x11C880,
+                    # `jr ra; v0 = 0` after a tail call) does not end the array: "collectgarbage" 0x11C890 follows it
+                    if not (0x00600000 <= nm_ < 0x00600000 + len(img) and (fn_ in inv_set2 or (o != c and is_code(fn_)))): break
+                    if fn_ in inv_set2 and fn_ not in sdk: want.append(f'func_{fn_:08X}')
                     o += 16
                 # whole function tables (runs of >= 2 consecutive library function starts, e.g. CRI SJ interface
                 # 0x7A099C) at or up to 256 bytes after the formed address, or containing it
@@ -1471,7 +1540,8 @@ def main(roots):
                 while k >= 0 and run_hi[k] > c - 4 and run_lo[k] >= c - 0x1000:
                     if run_lo[k] <= c + 0x100 and run_hi[k] > c:
                         for o in range(run_lo[k], run_hi[k], 4):
-                            want.append(f'func_{struct.unpack_from("<I", img, o - 0x00600000)[0]:08X}')
+                            w = struct.unpack_from("<I", img, o - 0x00600000)[0]
+                            if w: want.append(f'func_{w:08X}')   # a NULL hole is no function
                     k -= 1
                 for o in range(c & ~3, (c & ~3) + 32, 4):
                     if 0x00600000 <= o < 0x00600000 + len(img) - 3:

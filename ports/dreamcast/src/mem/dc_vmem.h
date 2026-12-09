@@ -9,6 +9,15 @@
  *    replacement. SYNC fill runs inside the miss exception (RAM copy / decompression); THREAD fill runs in the
  *    faulting thread's context (the miss redirects the thread to a pager entry, which may block on GD-ROM I/O, then
  *    a trap restores the complete original register context and the access is retried).
+ *  - ANON: no backing store, RW. A page is zero-filled when it is first touched (CPU miss, read or write, in the
+ *    exception; or dc_vm_phys, for DMA) and then stays for good: never evicted, never released (stale data may be
+ *    read later, docs/MEMORY_FIT.md 11.1). Frames come from the anon pool in touch order. Grain 64 KiB: one 64 KiB
+ *    frame per touched page, 64 KiB UTLB entries. Grain 1 MiB (pool large enough, e.g. RAM32): the first touch of a
+ *    1 MiB-aligned group takes a whole 1 MiB frame (zero-filled at once) and maps it with one 1 MiB entry, the UTLB
+ *    reach of a DIRECT region. Views of the same memory (EE uncached aliases) share the page table (dc_vm_add_alias).
+ *    Out of frames is fatal (address reported). Zero fill: movca.l (P1, no memory read) + ocbwb, the lines stay
+ *    clean (no later write-back can overwrite data a DMA engine stores); backed for DMA (dc_vm_phys): + ocbp, no line
+ *    stays cached, so a CPU read after the DMA sees the engine's data even without a purge by the driver.
  *
  * Rules:
  *  - Exception context: miss handlers touch only P1/P2 memory; SYNC fill callbacks must not touch P0 addresses, block,
@@ -43,6 +52,22 @@ int dc_vm_init(void *frame_pool, unsigned nframes);   /* pool: nframes x 64 KiB,
                                                        * (no paged page resident yet). Turns the MMU on if it is off. */
 int dc_vm_add_direct(uint32_t va, uint32_t phys, uint32_t size, int pgsz, int prot, int cached);
 int dc_vm_add_paged(uint32_t va, uint32_t size, dc_vm_fill_fn sync_fill, dc_vm_fill_fn thread_fill, void *arg);
+/* ANON: pool = P1 memory, aligned to the grain (DC_VM_64K or DC_VM_1M), bytes a multiple of it; once, before the
+ * first ANON region. Region: va and size aligned to the grain's page (64 KiB; with grain 1 MiB a partial group at
+ * either end is mapped with 64 KiB entries inside its 1 MiB frame). Returns the region id, -1 on error. */
+int dc_vm_anon_pool(void *pool, uint32_t bytes, int grain);
+int dc_vm_add_anon(uint32_t va, uint32_t size);
+void *dc_vm_anon_carve(uint32_t bytes);   /* platform block (64 KiB aligned, P1) from the ANON pool's untouched top: the
+                                          * overlay loader's SH-4 images; NULL = no pool or no room (use the KOS heap) */
+int dc_vm_anon_uncarve(void *p);          /* 1 = p came from dc_vm_anon_carve and is back in the pool; 0 = not a carve block */
+int dc_vm_add_anon4k(uint32_t va, uint32_t size);     /* ANON region of 4 KiB pages and UTLB entries (sparse ranges; pool
+                                                       * grain 64 KiB only): 4 KiB slots of the pool's 64 KiB frames, picked
+                                                       * with the VA's cache colour (bits 13:12) */
+int dc_vm_add_alias(uint32_t va, int region);          /* another view of ANON region `region` (same size and pages) */
+void dc_vm_anon_report(void);                          /* "vmem: anon ..." line: pages, frames, zero-fill time, misses */
+int dc_vm_anon_peek(uint32_t va, uint32_t *pa);        /* diagnostics that scan memory without backing it: -1 = va is not
+                                                        * ANON (read it directly), 0 = ANON page not backed (all zero),
+                                                        * 1 = backed, *pa = physical address of va */
 void dc_vm_flush(void);                                /* drop all dynamic UTLB entries (not the wired ones) */
 
 /* Threads that must never block in a page-in, matched by KOS thread label (max 4; e.g. "gdrom" = dc_disc reader). */
@@ -61,6 +86,9 @@ extern dc_vm_fatal_t dc_vm_last_fatal;
 typedef struct {
     uint32_t miss_direct, miss_paged_resident, pageins_sync, pageins_thread, evictions, fatal;
     uint64_t sync_fill_ns, thread_fill_ns;
+    uint32_t miss_anon, anon_pages, anon_frames_used, anon_frames, anon_dma_backed;   /* ANON: 64 KiB pages backed */
+    uint32_t anon_4k_pages;                                                           /* ANON: 4 KiB pages backed */
+    uint64_t anon_zero_ns;
 } dc_vm_stats_t;
 extern dc_vm_stats_t dc_vm_stats;
 

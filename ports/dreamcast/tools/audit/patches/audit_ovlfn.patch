@@ -1,0 +1,249 @@
+--- /dev/null
++++ b/ports/dreamcast/tools/audit/ovl_fnset.py
+@@ -0,0 +1,96 @@
++#!/usr/bin/env python3
++"""Overlay code addresses outside the overlay's function set (ABI audit section 30).
++
++dc_overlay.c resolves an overlay code address (computed call, own_tab / main_tab patch) only through the overlay's
++fn_tab, i.e. build/overlays/fn_<NAME>.txt, and mips2c folds a formed address to &func_X only when X is in that set.
++b28 0x3C: `GAME: computed call to overlay code 008e6690, not resident`. ENM_NIGH 0x8E6690 is a function that its code
++forms 170 times (lui/addiu), but it sits right behind an indirect tail-call stub (0x8E6680: `lw v0, 0(a1); jr v0`).
++The discovery sweep ran through the stub's `jr v0` and took 0x8E6690 as part of the stub, so it never got an entry.
++
++Per overlay (MWo3 BINs in $UNLEASHED_GAME/PS2ROOT/BIN, manifest build/overlays/manifest.json), every address into its
++own text is classified when it is not a start in fn_<NAME>.txt:
++  FAIL jal        target of a jal in the overlay's text
++  FAIL formed     formed by the overlay's code (lui + addiu/ori, register-tracked; a write or a call (caller-saved)
++                  drops the register)
++  FAIL frame      code pointer in the overlay's data part or in the main data window whose target opens a frame
++                  (`addiu sp, sp, -N`: a function, never a case label)
++  WARN pointer    other data code pointer that does not lie inside a function dispatching through a register (`jr r`,
++                  r != ra): not a switch case label
++  note label      data code pointer inside a function with a register jr (switch case label, translated with it)
++Main-window pointers are judged per overlay of their region (ENM_DAY / ENM_NIGH share 0x8CEA00): a FAIL frame only when
++the target opens a frame in THIS overlay at a function end (after jr / j + delay slot, NULL padding skipped), as
++tools/overlays.py boundary(). Output build-abi/ovl_fnset/report.txt; exit status 1 on a FAIL row.
++usage: ~/src/venv/bin/python tools/audit/ovl_fnset.py [--ovl DIR (default build/overlays)]"""
++import os, sys, json, struct, bisect, collections, importlib.util
++PORT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
++REPO = os.path.dirname(os.path.dirname(PORT))
++os.chdir(PORT)
++sys.path.insert(0, os.path.join(PORT, 'tools'))
++_argv = sys.argv; sys.argv = ['gamelink.py']
++spec = importlib.util.spec_from_file_location('gamelink_audit', os.path.join('tools', 'gamelink.py'))
++G = importlib.util.module_from_spec(spec); spec.loader.exec_module(G)
++sys.argv = _argv
++OD = sys.argv[sys.argv.index('--ovl') + 1] if '--ovl' in sys.argv else os.path.join('build', 'overlays')
++BIN = os.path.join(os.path.expanduser(os.environ.get('UNLEASHED_GAME', '~/Desktop/game')), 'PS2ROOT', 'BIN')
++ELF = open(os.path.join(REPO, 'orig', 'SLUS_218.46'), 'rb').read()
++def mw(a): return struct.unpack_from('<I', ELF, 0x200 + a - 0xD0000)[0]
++MAIN_WIN = (0x006FF200, 0x000D0000 + 0x7A2C00)   # main data words (past the main text) in the SLUS file image
++CALLEE_SAVED = {16, 17, 18, 19, 20, 21, 22, 23, 28, 29, 30}
++
++def audit(name, o):
++    b = open(os.path.join(BIN, name + '.BIN'), 'rb').read(); L = o['load']; cs = L + 0x40; ce = cs + o['text']; fe = L + len(b)
++    def W(a): return struct.unpack_from('<I', b, a - L)[0]
++    fs = sorted(int(l, 16) for l in open(os.path.join(OD, f'fn_{name}.txt')) if l.strip()); FS = set(fs)
++    inside = lambda t: cs <= t < ce and not t & 3
++    opens = lambda t: W(t) >> 16 == 0x27BD and W(t) & 0x8000
++    def boundary(t):   # tools/overlays.py discover(): a function end right before t
++        p = t - 4
++        while p > t - 36 and p >= cs and W(p) == 0: p -= 4
++        term = lambda x: x >> 26 == 2 or (x >> 26 == 0 and x & 0x3F == 8 and not (x >> 11) & 0x3FF)
++        return p < cs or (term(W(p)) and t >= p + 8) or (p - 4 >= cs and term(W(p - 4)))
++    jrfn = {}
++    def has_jr(f):
++        if f not in jrfn:
++            k = bisect.bisect_right(fs, f); e = fs[k] if k < len(fs) else ce
++            jrfn[f] = any((lambda w: w & 0xFC1FFFFF == 8 and (w >> 21) & 31 != 31)(W(a)) for a in range(f, min(e, ce), 4))
++        return jrfn[f]
++    rows = collections.defaultdict(list); hi = {}; formed = {}
++    for a in range(cs, ce, 4):
++        w = W(a); op = w >> 26; rs = (w >> 21) & 31; rt = (w >> 16) & 31; imm = w & 0xFFFF
++        if op == 0x03:
++            t = ((a + 4) & 0xF0000000) | ((w & 0x3FFFFFF) << 2)
++            if inside(t) and t not in FS: rows['FAIL jal'].append(f'{t:08X}  jal at {a:08X}')
++        if op == 0x0F: hi[rt] = imm << 16; continue
++        if op in (0x09, 0x0D) and rs in hi:
++            c = (hi[rs] + (imm if op == 0x0D else (imm - 0x10000 if imm & 0x8000 else imm))) & 0xFFFFFFFF
++            if inside(c) and c not in FS: formed.setdefault(c, []).append(a)
++        if op == 0x03 or (op == 0 and w & 0x3F == 0x09): hi = {r: v for r, v in hi.items() if r in CALLEE_SAVED}
++        hi.pop(G.mips_dest(w), None)
++    for c, at in sorted(formed.items()):
++        rows['FAIL formed'].append(f'{c:08X}  formed at {at[0]:08X}' + (f' (+{len(at) - 1} more sites)' if len(at) > 1 else ''))
++    ptrs = [(a, W(a)) for a in range(ce, fe - 3, 4) if inside(W(a))]
++    ptrs += [(a, mw(a)) for a in range(*MAIN_WIN, 4) if inside(mw(a)) and boundary(mw(a))]
++    for a, t in ptrs:
++        if t in FS: continue
++        where = f'{"data" if a >= L else "main"} {a:08X}'
++        if opens(t) and (a >= L or boundary(t)): rows['FAIL frame'].append(f'{t:08X}  pointer at {where}'); continue
++        k = bisect.bisect_right(fs, t) - 1
++        if k >= 0 and has_jr(fs[k]): rows['note label'].append(f'{t:08X}  pointer at {where}, in func_{fs[k]:08X}')
++        else: rows['WARN pointer'].append(f'{t:08X}  pointer at {where}')
++    return rows
++
++if __name__ == '__main__':
++    man = json.load(open(os.path.join(OD, 'manifest.json')))['overlays']
++    out = []; tot = collections.Counter()
++    for name in sorted(man):
++        rows = audit(name, man[name])
++        for k in ('FAIL jal', 'FAIL formed', 'FAIL frame', 'WARN pointer', 'note label'):
++            rs = sorted(set(rows[k])); tot[k] += len(rs)
++            out.append(f'# {name} {k}: {len(rs)}\n' + ''.join(f'{k.split()[0]} {name} {r}\n' for r in rs))
++    os.makedirs(os.path.join('build-abi', 'ovl_fnset'), exist_ok=True)
++    open(os.path.join('build-abi', 'ovl_fnset', 'report.txt'), 'w').write(''.join(out))
++    nf = tot['FAIL jal'] + tot['FAIL formed'] + tot['FAIL frame']
++    print(f'ovl_fnset: {len(man)} overlays; outside the function set: jal {tot["FAIL jal"]}, formed {tot["FAIL formed"]}, '
++          f'frame {tot["FAIL frame"]} (FAIL), pointer {tot["WARN pointer"]} (WARN), case labels {tot["note label"]} '
++          f'-> build-abi/ovl_fnset/report.txt')
++    sys.exit(1 if nf else 0)
+--- /dev/null
++++ b/ports/dreamcast/tests/audit/ovlfn/run.py
+@@ -0,0 +1,77 @@
++#!/usr/bin/env python3
++"""ABI audit section 30: overlay functions reached only through a pointer, missing from the overlay's function set.
++  1 patch state: tools/audit/patches/overlays_ptr_entries.patch integrated in tools/overlays.py or applies to it
++  2 BIN evidence (b28 0x3C `computed call to overlay code 008e6690, not resident`): ENM_NIGH 0x8E6680 is an indirect
++    tail-call stub (lw v0,0(a1); jr v0), 0x8E6690 opens a frame (addiu sp,sp,-0x40) and is formed by
++    lui a0,0x8E / addiu a0,a0,0x6690 at 0x8E6740 / 0x8E6748
++  3 the patched discover(): ENM_NIGH gains 0x8E6690, ENM_DAY gains 0x8D9500 and 0x8DF200; no start is lost and no
++    other function changes its extent
++  4 tools/audit/ovl_fnset.py on the current build/overlays: rule in effect (0x8E6690 in fn_ENM_NIGH.txt) -> no FAIL
++    row; else FAIL formed 008E6690 among them
++Exit status 0 = all checks pass."""
++import os, sys, re, struct, subprocess, tempfile, shutil, importlib.util, json
++PORT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
++os.chdir(PORT)
++sys.path.insert(0, os.path.join(PORT, 'tests', 'audit')); sys.path.insert(0, os.path.join(PORT, 'tools'))
++import patchstate as PS
++FAILS = []
++def check(name, ok, detail=''):
++    print(('ok   ' if ok else 'FAIL ') + name + (f'  ({str(detail)[:400]})' if detail and not ok else ''))
++    if not ok: FAILS.append(name)
++BIN = os.path.join(os.path.expanduser(os.environ.get('UNLEASHED_GAME', '~/Desktop/game')), 'PS2ROOT', 'BIN')
++
++# 1
++PATCH = os.path.join('tools', 'audit', 'patches', 'overlays_ptr_entries.patch')
++REL = os.path.join('tools', 'overlays.py')
++td = tempfile.mkdtemp(prefix='ovlfn')
++try:
++    # the patched overlays.py runs from a copy of tools/ (it imports gamelink and reads ../../orig relative to itself)
++    # mirror: repo top level and port root as symlinks, tools/ as a directory of symlinks
++    rp = os.path.dirname(os.path.dirname(PORT)); pd = os.path.join(td, 'ports', 'dreamcast'); tools = os.path.join(pd, 'tools')
++    os.makedirs(tools)
++    for f in os.listdir(rp):
++        if f != 'ports': os.symlink(os.path.join(rp, f), os.path.join(td, f))
++    for f in os.listdir(PORT):
++        if f != 'tools': os.symlink(os.path.join(PORT, f), os.path.join(pd, f))
++    for f in os.listdir('tools'): os.symlink(os.path.abspath(os.path.join('tools', f)), os.path.join(tools, f))
++    os.remove(os.path.join(tools, 'overlays.py')); shutil.copy(REL, os.path.join(tools, 'overlays.py'))
++    if PS.integrated(PATCH)[0]: check('overlays_ptr_entries.patch integrated (tools/overlays.py)', True)
++    else:
++        r = subprocess.run(['patch', '-p1', '-s', '-d', td, '-i', os.path.abspath(PATCH)], capture_output=True, text=True)
++        check('overlays_ptr_entries.patch applies to the current tools/overlays.py', r.returncode == 0, r.stdout + r.stderr)
++
++    # 2
++    b = open(os.path.join(BIN, 'ENM_NIGH.BIN'), 'rb').read(); L = 0x8CEA00
++    W = lambda a: struct.unpack_from('<I', b, a - L)[0]
++    check('ENM_NIGH 0x8E6680 stub (lw v0,0(a1); jr v0), 0x8E6690 addiu sp,sp,-0x40, formed by lui a0,0x8E; addiu a0,a0,0x6690 '
++          '@0x8E6740/0x8E6748', [W(0x8E6680), W(0x8E6684), W(0x8E6690), W(0x8E6740), W(0x8E6748)]
++          == [0x8CA20000, 0x00400008, 0x27BDFFC0, 0x3C04008E, 0x24846690])
++
++    # 3
++    def load(path, name):
++        spec = importlib.util.spec_from_file_location(name, path); m = importlib.util.module_from_spec(spec)
++        spec.loader.exec_module(m); return m
++    old = load(os.path.abspath(REL), 'overlays_old'); new = load(os.path.join(tools, 'overlays.py'), 'overlays_new')
++    inv = old.inventory(); ms = old.main_starts(os.path.join('build', 'game', 'funcaddrs.txt'))
++    for n, want in (('ENM_NIGH', {0x8E6690}), ('ENM_DAY', {0x8D9500, 0x8DF200})):
++        f1, _ = old.discover(old.Ovl(n, BIN), inv[n], ms); f2, _ = new.discover(new.Ovl(n, BIN), inv[n], ms)
++        add = set(f2) - set(f1); lost = set(f1) - set(f2); moved = [a for a in f1 if a in f2 and f1[a] != f2[a]]
++        if want <= set(f1): check(f'{n}: discover already has {sorted(hex(x) for x in want)} (rule in the tree)', not lost and not moved)
++        else: check(f'{n}: patched discover adds {sorted(hex(x) for x in add)}, loses {len(lost)}, moves {len(moved)} extents',
++                    add == want and not lost and not moved)
++finally:
++    shutil.rmtree(td, ignore_errors=True)
++
++# 4
++fn = open(os.path.join('build', 'overlays', 'fn_ENM_NIGH.txt')).read()
++rule_in = re.search(r'(?m)^008E6690$', fn) is not None
++r = subprocess.run([sys.executable, os.path.join('tools', 'audit', 'ovl_fnset.py')], capture_output=True, text=True)
++RP = os.path.join('build-abi', 'ovl_fnset', 'report.txt'); rep = open(RP).read() if os.path.exists(RP) else ''
++nf = len(re.findall(r'(?m)^FAIL ', rep))
++check(f'ovl_fnset ran ({r.stdout.strip()[:220]})', r.returncode in (0, 1) and rep != '', r.stderr[-300:])
++check(f'overlay pointers outside the function sets ({"rule in effect" if rule_in else "pre-rule build"}): {nf} FAIL rows',
++      nf == 0 if rule_in else re.search(r'(?m)^FAIL ENM_NIGH 008E6690  formed at ', rep) is not None,
++      '\n'.join(l for l in rep.splitlines() if l.startswith('FAIL'))[:400])
++check('ovl_fnset exit status matches the FAIL rows', r.returncode == (1 if nf else 0))
++print(f'ovlfn test: {len(FAILS)} failures' + (': ' + '; '.join(FAILS) if FAILS else ''))
++sys.exit(1 if FAILS else 0)
+--- a/ports/dreamcast/tests/audit/test_audit.py
++++ b/ports/dreamcast/tests/audit/test_audit.py
+@@ -542,6 +542,12 @@
+ check('fnaddr test: holed function tables (CRI cvFs +0x60) and far lui/addiu pairs (func_00583120) are linked and folded',
+       r.returncode == 0 and 'fnaddr test: 0 failures' in r.stdout,
+       '\n'.join(l for l in r.stdout.splitlines() if l.startswith('FAIL')) or r.stderr[-300:])
++# 30. overlay functions reached only through a pointer (docs/ABI_AUDIT.md section 30): overlays_ptr_entries.patch,
++# ENM_NIGH 0x8E6690 evidence (b28 0x3C `computed call to overlay code 008e6690, not resident`), ovl_fnset report
++r = subprocess.run([sys.executable, os.path.join(PORT, 'tests', 'audit', 'ovlfn', 'run.py')], capture_output=True, text=True)
++check('ovlfn test: overlay code pointers (formed, data, main data) are starts of the overlay function set (ENM_NIGH 0x8E6690)',
++      r.returncode == 0 and 'ovlfn test: 0 failures' in r.stdout,
++      '\n'.join(l for l in r.stdout.splitlines() if l.startswith('FAIL')) or r.stderr[-300:])
+ 
+ # patch state from the code content (tests/audit/patchstate.py): the eediv / layout / stackarg tests skip patch(1) when the
+ # lead has integrated a patch (combined mwret.cc: hunk context of one patch goes stale when another lands)
+--- a/ports/dreamcast/docs/ABI_AUDIT.md
++++ b/ports/dreamcast/docs/ABI_AUDIT.md
+@@ -74,6 +74,7 @@
+ | 28b | Linked but unmapped: a SYMBOL-named instance of a multi-instance family unit is linked under its own name, but game_funcs has no address entry for it, so fnptr.c leaves vtable/data words raw | b25 0x3C: `FAULT pc 00255A30 pr func_0010C1A0`: vtable 0x8510F0 slot 1 = 0x255A30 (CMessageProcess_..._MsgResetForRestartStageBeforeSet_vfunc01) entered the handler map D_00880270 raw; b26: 614 such data words | `gamelink_addr_map.patch` + data_fnptr `unmapped` / `chain` FAIL classes |
+ | 29 | Function table with NULL holes: gamelink's whole-table rule stopped at the first NULL word, so entries after it stayed raw MIPS addresses | CRI cvFs device interfaces DVCI 0x791278 / MFCI 0x796EA0: +0x60 (0x6B9F58 / 0x6BE640) unlinked, called by the linked dispatcher func_006B6D98 (`handle->dev->+0x60`) | `gamelink_fn_table_holes.patch` + data_fnptr `table` FAIL class |
+ | 29b | Split lui/addiu function address: mips2c folded pairs at most 12 entries apart, and its lone-lui test looked only 9 ahead, so a far pair became `&func_XXXX0000 + lo` (wild SH-4 pointer) and the target was never linked | func_00583120 (lui a1 @0x583124 .. addiu @0x583164 -> 0x583450), 0x5840F0, 0x5F5A70, 0x601B90: 6 unlinked callbacks; 0x3D2BD0 / 0x43FC20 passed CVector_Destruct raw; 6 overlay chunks (ENM_DAY / ENM_NIGH included) | `mips2c_fold_window.patch` + `tools/audit/code_fnaddr.py` |
++| 30 | Overlay function reached only through a pointer, sitting right after an indirect tail-call stub: the discovery sweep ran through the stub's `jr v0` (not `jr ra`), so the function had no fn_tab entry | b28 0x3C: `GAME: computed call to overlay code 008e6690, not resident` (ENM_NIGH 0x8E6690 behind stub 0x8E6680 `lw v0,0(a1); jr v0`, formed 170 times); the same stub + function in 8 of 11 overlays, ENM_DAY 0x8D9500 behind `jr t9` | `overlays_ptr_entries.patch` + `tools/audit/ovl_fnset.py` |
+ 
+ ### 1. Pass-through and shape (`passthru_exact.py`, `sitecls.py` -> `build-abi/passthru_exact.tsv`, `.txt`)
+ For each linked decomp call: GCC slots passed vs slots the callee reads (translated: argmask_exact; decomp: declaration).
+@@ -1832,3 +1833,44 @@
+   - the patched rule's runs over both +0x60 entries, with the old rule shown to miss them;
+   - the patched translation of func_00583120;
+   - data_fnptr and code_fnaddr against the rule in effect in the current fnptr.c (0x6B9F58 / 0x583450 in game_funcs).
++
++## 30. Overlay functions reached only through a pointer (`overlays_ptr_entries.patch`, `tools/audit/ovl_fnset.py`, `tests/audit/ovlfn/run.py`, 2026-12-09)
++
++b28 0x3C (ENM_NIGH resident, 2951 functions, 0 unresolved) halts with `GAME: computed call to overlay code 008e6690,
++not resident (caller mips_resolve)`. 0x8E6690 is a real function: it opens a frame (`addiu sp,sp,-0x40`) and the
++overlay's own code forms its address 170 times (`lui a0,0x8E; addiu a0,a0,0x6690`, a callback argument).
++- It sits right after 0x8E6680, an indirect tail-call stub (`lw v0,0(a1); jr v0; nop; nop`).
++- tools/overlays.py discover() ends a function only at `jr ra` or an outward `j`. A register `jr` may be a switch, so
++  the sweep took 0x8E6680 .. 0x8E6720 as one function.
++- Entries inside an extent get their own copy only for jal targets and boundary main-call targets. Pointer words were
++  deliberately never entry evidence (they may be case labels), and formed addresses were not considered at all.
++- So 0x8E6690 had no fn_tab entry. mips2c could not fold the formed address (not in FUNCS), and the raw MIPS address
++  reached mips_resolve, which found nothing.
++- The same stub and function exist in 8 of the 11 overlays: BEETLE 0x98D390, DRAGOON 0x992680, ENM_DAY 0x8DF200,
++  ENM_NIGH 0x8E6690, GAIA_1ST 0x98C3B0, GAIA_2ND 0x992400, LANCER 0x993BE0, MORAY 0x99E550.
++- ENM_DAY 0x8D9500 follows a vtable tail call (`lw t9,0x70(t9); jr t9`). Only its data part points to it.
++
++Not the wrong overlay and not a mid-function target: 0x8E6690 is in ENM_NIGH's text, at a function end (padding after
++`jr v0`), with a prologue.
++
++Fix (`overlays_ptr_entries.patch`): two more kinds of entry evidence, each kept only after a function end (the same
++`boundary()` test that main-call targets pass).
++- Own-text addresses the overlay's code forms with lui + addiu/ori. Register-tracked: a write or a call
++  (caller-saved) drops the register.
++- Code pointers in the overlay's data part or the main data window [0x6FF200, ..) whose target opens a frame. A case
++  label never opens a frame.
++- Such entries get their own function, through the existing nested-entry copy.
++- Measured over all 11 overlays (old vs new discover, identical inputs): exactly the 9 functions above are added; no
++  start is lost and no extent changes.
++- With the new starts in FUNCS, mips2c folds the 170 ENM_NIGH sites to `&func_008E6690`.
++
++`tools/audit/ovl_fnset.py` checks every address into an overlay's own text against fn_<NAME>.txt.
++- Classes:
++  - FAIL jal / formed / frame: a jal target, a formed address, or a frame-opening data pointer.
++  - WARN pointer: a data pointer outside any function that dispatches through a register.
++  - note label: a switch case label.
++- b28 overlays: FAIL formed 8, frame 2 (the 9 functions; BEETLE's is also pointed to from main data), WARN 30,
++  labels 478.
++- With the patched discover: FAIL 0.
++- The 30 WARN rows are main-data words equal to padding addresses (nop after `jr ra`). No overlay of the region has
++  them as a start; they look like code-range ends (e.g. 0x862BD0 -> ENM_NIGH 0x93DF28, between functions).

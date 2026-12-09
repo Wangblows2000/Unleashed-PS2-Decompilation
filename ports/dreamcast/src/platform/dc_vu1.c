@@ -626,11 +626,12 @@ int dc_vu1_vifcode(uint32_t code, const uint32_t *data, uint32_t avail) {
     uint32_t cmd = (code >> 24) & 0x7F, num = (code >> 16) & 0xFF, imm = code & 0xFFFF;
     if (cmd >= 0x60) {
         uint32_t vl = cmd & 3, vn = (cmd >> 2) & 3, n = num ? num : 256, cl = vif.cl, wl = vif.wl ? vif.wl : 1;
-        if (vl == 0 && vn && !vif.mode && cl >= wl && (cl == wl || wl == 1) && !((cmd & 0x10) && vif.mask)) {
-            /* mesh entry (every V2 / V3 / V4-32 UNPACK of the game's Ninja draw: STMOD 0, no write mask in effect, STCYCL
-             * n/n or n/1) with full data and no wrap past qword 1023: unpack()'s stores without its setup -- element i to
-             * addr + i * st, missing lanes 0; same memory, stats and constant-cache test (tests/vu1/unpack_eq.c) */
-            const uint32_t words = n * (vn + 1), st = cl == wl ? 1 : cl;
+        if (vl <= 1 && vn && !vif.mode && cl >= wl && (cl == wl || wl == 1) && !((cmd & 0x10) && vif.mask)) {
+            /* mesh entry (every V2 / V3 / V4-32 and V2 / V3 / V4-16 UNPACK of the game's Ninja draw: STMOD 0, no write mask
+             * in effect, STCYCL n/n or n/1) with full data and no wrap past qword 1023: unpack()'s stores without its setup
+             * -- element i to addr + i * st, missing lanes 0, 16-bit fields sign- or (USN) zero-extended; same memory,
+             * stats and constant-cache test (tests/vu1/unpack_eq.c) */
+            const uint32_t words = vl ? (n * (vn + 1) + 1) >> 1 : n * (vn + 1), st = cl == wl ? 1 : cl;
             uint32_t addr = imm & 0x3FF;
             if (imm & 0x8000) addr = (addr + vif.tops_cur) & 0x3FF;
             const uint32_t last = addr + (n - 1) * st;
@@ -641,7 +642,21 @@ int dc_vu1_vifcode(uint32_t code, const uint32_t *data, uint32_t avail) {
                 dc_vu1_stats.unpack++;
                 uint32_t *q = dc_vu1.mem[addr].u;
                 const uint32_t *w = data, sw = 4 * st;
-                if (vn == 3) {
+                if (vl) {                                 /* 16-bit fields (V2-16 uv, V3-16 normals of the scene) */
+                    typedef int16_t __attribute__((may_alias)) s16a;
+                    typedef uint16_t __attribute__((may_alias)) u16a;
+                    if (imm & 0x4000) {
+                        const u16a *h = (const u16a *)data;
+                        if (vn == 1) for (; n; n--, h += 2, q += sw) { const uint32_t a = h[0], b = h[1]; q[0] = a; q[1] = b; q[2] = 0; q[3] = 0; }
+                        else if (vn == 2) for (; n; n--, h += 3, q += sw) { const uint32_t a = h[0], b = h[1], c = h[2]; q[0] = a; q[1] = b; q[2] = c; q[3] = 0; }
+                        else for (; n; n--, h += 4, q += sw) { const uint32_t a = h[0], b = h[1], c = h[2], d = h[3]; q[0] = a; q[1] = b; q[2] = c; q[3] = d; }
+                    } else {
+                        const s16a *h = (const s16a *)data;
+                        if (vn == 1) for (; n; n--, h += 2, q += sw) { const int32_t a = h[0], b = h[1]; q[0] = (uint32_t)a; q[1] = (uint32_t)b; q[2] = 0; q[3] = 0; }
+                        else if (vn == 2) for (; n; n--, h += 3, q += sw) { const int32_t a = h[0], b = h[1], c = h[2]; q[0] = (uint32_t)a; q[1] = (uint32_t)b; q[2] = (uint32_t)c; q[3] = 0; }
+                        else for (; n; n--, h += 4, q += sw) { const int32_t a = h[0], b = h[1], c = h[2], d = h[3]; q[0] = (uint32_t)a; q[1] = (uint32_t)b; q[2] = (uint32_t)c; q[3] = (uint32_t)d; }
+                    }
+                } else if (vn == 3) {
                     if (st == 1) qcopy(q, w, n);
                     else for (; n; n--, w += 4, q += sw) { const uint32_t a = w[0], b = w[1], c = w[2], d = w[3]; q[0] = a; q[1] = b; q[2] = c; q[3] = d; }
                 } else {

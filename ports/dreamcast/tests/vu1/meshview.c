@@ -187,6 +187,35 @@ static uint32_t ta_patch_prmode(vmc_t *v, uint32_t i, int tex) {   /* PRMODE TME
     return o;
 }
 #endif
+
+#ifdef MV_IL
+/* forced interleaving (strip batch test, meshview TA compare, DC_VU1_TA_SBATCH): after every MV_IL-th VU1 run, with a batch possibly open,
+ * GS traffic through the game's entry points: a flat triangle (GIF PACKED RGBAQ + XYZ2), every 3rd time an unbind,
+ * every 61st a flip (MV_IL_FLIP); the output must equal the same run with -DDC_VU1_TA_SBATCH=0 */
+static uint64_t il_pk[2 * 8] __attribute__((aligned(32)));
+static uint32_t il_n;
+static void il_hook(void) {
+    if (++il_n % MV_IL) return;
+    const uint32_t k = il_n / MV_IL, x0 = (2048 - 320 + 8 + (k & 63)) * 16, y0 = (2048 - 224 + 8) * 16;
+    il_pk[0] = 3 | (1ull << 15) | (1ull << 46) | (3ull << 47) | (2ull << 60); il_pk[1] = 0x51;   /* NLOOP 3, EOP, PRE, TRI */
+    il_pk[2] = 200 | (60ull << 32); il_pk[3] = 30 | (128ull << 32);                                /* RGBAQ */
+    for (int i = 0; i < 3; i++) {
+        il_pk[4 + 2 * i] = (x0 + (i == 1) * 160) | ((uint64_t)(y0 + (i == 2) * 160) << 32);
+        il_pk[5 + 2 * i] = 0x100000u;                                                               /* Z */
+    }
+    il_pk[2] = 200 | (60ull << 32);
+    {   /* PACKED order RGBAQ, XYZ2 per loop: rebuild as 3 x (RGBAQ, XYZ2) */
+        static uint64_t q[2 * 7] __attribute__((aligned(32)));
+        q[0] = il_pk[0]; q[1] = il_pk[1];
+        for (int i = 0; i < 3; i++) { q[2 + 4 * i] = il_pk[2]; q[3 + 4 * i] = il_pk[3]; q[4 + 4 * i] = il_pk[4 + 2 * i]; q[5 + 4 * i] = il_pk[5 + 2 * i]; }
+        dc_gs_gif_stream(q, 7);
+    }
+    if (k % 3 == 0) dc_gs_pvr_unbind(0x3F00);
+#ifdef MV_IL_FLIP
+    if (k % 61 == 0) dc_gs_pvr_flip();
+#endif
+}
+#endif
 static uint32_t prog_calls(void) { uint32_t c = 0; for (int k = 0; k < DC_VU1_MAXPROG; k++) c += dc_vu1_prog_calls[k]; return c; }
 
 int main(int argc, char **argv) {
@@ -284,6 +313,9 @@ int main(int argc, char **argv) {
                (unsigned long)((tall[nv] - prof[nv][0] - prof[nv][1] - prof[nv][2]) / 1000));
 #endif
 
+#ifdef MV_IL
+    vmc_vu_hook = il_hook;
+#endif
 #ifdef MV_TACMP
     {   /* 3. direct TA path vs GS parser: pool words, depth fit, VU1 state */
         static dc_vu1_t snap0 __attribute__((aligned(32))), after __attribute__((aligned(32)));
@@ -294,13 +326,24 @@ int main(int argc, char **argv) {
                 const uint32_t o = ta_patch_prmode(&v, i, tex);
                 uint32_t nd = 0, ne = 0, dir = 0, kick = 0; int32_t first = -1; float za[2], zb[2]; int zok[2]; int vdiff = 0;
                 memcpy(&snap0, &dc_vu1, sizeof snap0);
-                for (int dm = -1; dm < 2; dm++) {   /* -1: warm-up through the parser: both runs start from its depth fit */
+                /* -2, -1: warm-up through the parser, twice: the compared runs must start from the same gs_pvr state. Besides the
+                 * depth fit, a frame carries GS registers from the previous run (PRIM, ST / Q of its last vertex), which the
+                 * MV_IL injections read (PACKED RGBAQ keeps Q; PRMODECONT 0 makes them textured STQ, so they sample the fit
+                 * with that Q). One warm-up starts from the previous mesh's end state, so the parser run would start from
+                 * f(prev) and the direct run from f(f(prev)); after two the state is the mesh's own fixed point. */
+                for (int dm = -2; dm < 2; dm++) {
                     memcpy(&dc_vu1, &snap0, sizeof snap0);
                     dc_vu1_ta_on = dm > 0;
+#ifdef MV_IL
+                    il_n = 0;                 /* the same injection points in every run of the mesh */
+#endif
                     if (dm < 0) { begin_frame(); vmc_kick(&v, i, VMC_PATH_VIF); present(); present(); continue; }
                     unsigned d0 = dc_vu1_stats.ta_direct, x0 = dc_vu1_stats.xgkick;
                     begin_frame();
                     vmc_kick(&v, i, VMC_PATH_VIF);
+#if DC_VU1_TA_SBATCH
+                    if (dc_vu1_ta_sopen) dc_vu1_ta_close();   /* as the next GS entry would (gs_pvr.c hooks) */
+#endif
                     ne = ta_grab(ta_cap, dm, &nd, &first);
                     if (dm) {
                         uint32_t ce = 0, ch = 0, cd = 0; const uint32_t hh = ta_canon(&ce, &ch, &cd);

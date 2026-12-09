@@ -43,5 +43,6 @@ static inline uint32_t *vmc_stream(const vmc_t *v, uint32_t si, uint32_t *nwords
 /* Upload what the game would before drawing mesh i (library once, program if changed, constants), then the mesh.
  * Returns 0, or -1 for an unknown VIF code (VMC_PATH_VIF) / no DMA support. */
 int vmc_kick(vmc_t *v, uint32_t i, int path);
+extern void (*vmc_vu_hook)(void);                           /* tests: called after every MSCAL / MSCALF / MSCNT */
 int vmc_feed_vif(const uint32_t *w, uint32_t nwords);       /* one VIF1 stream to dc_vu1_vifcode (VMC_PATH_VIF) */
 #endif

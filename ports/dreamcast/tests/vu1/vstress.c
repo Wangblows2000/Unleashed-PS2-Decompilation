@@ -119,6 +119,35 @@ static void mesh_state(int tex, int tr) {   /* the material state the game sets 
     cur_tex = tex; cur_tr = tr; f_binds++;
 }
 
+
+#ifdef STRESS_IL
+/* forced interleaving (strip batch test, DC_VU1_TA_SBATCH): after every STRESS_IL-th VU1 run, with a batch possibly open,
+ * GS traffic through the game's entry points: a flat triangle (GIF PACKED RGBAQ + XYZ2), every 3rd time an unbind,
+ * every 61st a flip (STRESS_IL_FLIP); the output must equal the same run with -DDC_VU1_TA_SBATCH=0 */
+static uint64_t il_pk[2 * 8] __attribute__((aligned(32)));
+static uint32_t il_n;
+static void il_hook(void) {
+    if (++il_n % STRESS_IL) return;
+    const uint32_t k = il_n / STRESS_IL, x0 = (2048 - 320 + 8 + (k & 63)) * 16, y0 = (2048 - 224 + 8) * 16;
+    il_pk[0] = 3 | (1ull << 15) | (1ull << 46) | (3ull << 47) | (2ull << 60); il_pk[1] = 0x51;   /* NLOOP 3, EOP, PRE, TRI */
+    il_pk[2] = 200 | (60ull << 32); il_pk[3] = 30 | (128ull << 32);                                /* RGBAQ */
+    for (int i = 0; i < 3; i++) {
+        il_pk[4 + 2 * i] = (x0 + (i == 1) * 160) | ((uint64_t)(y0 + (i == 2) * 160) << 32);
+        il_pk[5 + 2 * i] = 0x100000u;                                                               /* Z */
+    }
+    il_pk[2] = 200 | (60ull << 32);
+    {   /* PACKED order RGBAQ, XYZ2 per loop: rebuild as 3 x (RGBAQ, XYZ2) */
+        static uint64_t q[2 * 7] __attribute__((aligned(32)));
+        q[0] = il_pk[0]; q[1] = il_pk[1];
+        for (int i = 0; i < 3; i++) { q[2 + 4 * i] = il_pk[2]; q[3 + 4 * i] = il_pk[3]; q[4 + 4 * i] = il_pk[4 + 2 * i]; q[5 + 4 * i] = il_pk[5 + 2 * i]; }
+        dc_gs_gif_stream(q, 7);
+    }
+    if (k % 3 == 0) dc_gs_pvr_unbind(0x3F00);
+#ifdef STRESS_IL_FLIP
+    if (k % 61 == 0) dc_gs_pvr_flip();
+#endif
+}
+#endif
 /* ---------------- scene (vscene.h): one mesh */
 static uint32_t f_verts, f_mesh, f_cull, f_kick_err;
 static uint64_t f_kick_ns, f_state_ns;
@@ -190,6 +219,9 @@ int main(int argc, char **argv) {
     if (mr < 0) { printf("VSTRESS: model %s missing\n", mname[-1 - mr]); return 1; }
     printf("VSTRESS: corpus %u meshes %u streams %u B, %u textures (%u B leaves), %u vertices per model set\n", (unsigned)VMC.h->nmesh,
            (unsigned)VMC.h->nstream, (unsigned)VMC.h->total, (unsigned)ntex, (unsigned)H[13], (unsigned)tot);
+#ifdef STRESS_IL
+    vmc_vu_hook = il_hook;
+#endif
     static acc_t A[NPHASE];
     uint64_t tprev = timer_ns_gettime64();
     for (uint32_t frame = 0; frame < NPHASE * PHASE_FRAMES; frame++) {

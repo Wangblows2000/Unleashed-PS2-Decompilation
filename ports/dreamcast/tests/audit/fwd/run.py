@@ -39,10 +39,13 @@ PATCH = os.path.join('tools', 'audit', 'patches', 'argmask_forwarder.patch')
 PATCH2 = os.path.join('tools', 'audit', 'patches', 'force_bin_fwd.patch')
 PATCH3 = os.path.join('tools', 'audit', 'patches', 'force_bin_fwd_direct.patch')
 PATCH4 = os.path.join('tools', 'audit', 'patches', 'force_bin_fwd_this.patch')
-integ = PS.integrated(PATCH)[0]; integ2 = PS.integrated(PATCH2)[0]; integ3 = PS.integrated(PATCH3)[0]; integ4 = PS.integrated(PATCH4)[0]
+PATCH5 = os.path.join('tools', 'audit', 'patches', 'force_bin_fwd_def.patch')
+PATCH6 = os.path.join('tools', 'audit', 'patches', 'force_bin_fwd_def_trim.patch')
+integ = PS.integrated(PATCH)[0]; integ2 = PS.integrated(PATCH2)[0]; integ3 = PS.integrated(PATCH3)[0]; integ4 = PS.integrated(PATCH4)[0]; integ6 = PS.integrated(PATCH6)[0]; integ5 = integ6 or PS.integrated(PATCH5)[0]   # the trim removes most of PATCH5's rows
 td = tempfile.mkdtemp(prefix='fwdp')
 for pp, rel, ok in ((PATCH, 'tools/gamelink.py', integ), (PATCH2, 'src/game/force_bin.txt', integ2),
-                    (PATCH3, 'src/game/force_bin.txt', integ3), (PATCH4, 'src/game/force_bin.txt', integ4)):
+                    (PATCH3, 'src/game/force_bin.txt', integ3), (PATCH4, 'src/game/force_bin.txt', integ4),
+                    (PATCH5, 'src/game/force_bin.txt', integ5), (PATCH6, 'src/game/force_bin.txt', integ6)):
     dst = os.path.join(td, 'ports', 'dreamcast', rel); os.makedirs(os.path.dirname(dst), exist_ok=True)
     if not os.path.exists(dst): shutil.copy(rel, dst)
     if ok: check(f'{os.path.basename(pp)} integrated ({rel})', True); continue
@@ -172,6 +175,13 @@ if os.path.isdir(M2C):
 # 5c force_bin_fwd.patch rows (non-tail computed forwarders) = tools/audit/fwd_scan.py --force-bin on the current build;
 # rows the build already translates from the binary drop out of the scan (it reads natively linked units only)
 r = subprocess.run([sys.executable, 'tools/audit/fwd_scan.py', os.path.join(O, 'fwd_scan.txt'), '--force-bin'], capture_output=True, text=True)
+# every row check below compares against this scan: a scan that fails (or runs on inputs a link is rewriting) fails them
+# all at once, so report it on its own with its stderr and the input ages
+_ins = [os.path.join('build', 'game', f) for f in ('units.list', 'funcaddrs.txt')] + [os.path.join('build', 'unleashed.elf')]
+_age = {f: os.path.getmtime(f) for f in _ins if os.path.exists(f)}
+check('fwd_scan runs (exit 0) on a finished build (build/game/units.list, funcaddrs.txt not newer than build/unleashed.elf)',
+      r.returncode == 0 and len(_age) == 3 and max(_age[f] for f in _ins[:2]) <= _age[_ins[2]] + 5,
+      f'exit {r.returncode}; ' + ' '.join(f'{os.path.basename(f)}={int(v)}' for f, v in _age.items()) + '; ' + r.stderr[-300:])
 scan = set(re.findall(r'(?m)^([0-9A-F]{8})  fwd:', r.stdout)); listed = set(re.findall(r'(?m)^([0-9A-F]{8})  fwd:', FB))
 # 5d force_bin_fwd_direct.patch rows (section 21b: direct calls, callee's exact original reads) = fwd_scan fwd-direct rows
 scand = set(re.findall(r'(?m)^([0-9A-F]{8})  fwd-direct:', r.stdout)); listedd = set(re.findall(r'(?m)^([0-9A-F]{8})  fwd-direct:', FB))
@@ -191,6 +201,41 @@ check('0x201E30 forwards its a1 to vslot 9 (lw t9,0x2C(vtable); jalr; a1 untouch
       [w(0x201E40 + 4 * k) for k in range(6)] == [0x0080882D, 0x8C990000, 0x8F39002C, 0x0320F809, 0x00A0802D, 0xAE300014]
       and w(0x850280 + 8 + 4 * 9) == 0x1EFD40 and 0xAE70002C in [w(0x1EFD40 + 4 * k) for k in range(20)]
       and w(0x1EFE18) == 0xAE300024, [hex(w(0x201E40 + 4 * k)) for k in range(6)])
+# 5f force_bin_fwd_def.patch (+ _trim) rows (section 27: argument registers the original writes and leaves for the call, dropped by
+# the decomp's only matching call) = fwd_scan fwd-def rows; evidence for the b23-b24 stage-load fault (tea 0x74E02F86)
+scanf = set(re.findall(r'(?m)^([0-9A-F]{8})  fwd-def:', r.stdout)); listedf = set(re.findall(r'(?m)^([0-9A-F]{8})  fwd-def:', FB))
+gonef = {x for x in listedf - scanf if '/bin2asm/' in units.get(int(x, 16), '/bin2asm/')}
+check(f'force_bin.txt section 27 rows ({len(listedf)}) = fwd_scan fwd-def ({len(scanf)} still native, {len(gonef)} translated)',
+      r.returncode == 0 and scanf <= listedf and listedf - scanf == gonef and '0010BBF0' in listedf, (sorted(scanf - listedf), sorted(listedf - scanf - gonef)))
+# 5g refinement (fwd_def_refine.patch / force_bin_fwd_def_trim.patch): candidates verified as temporaries are listed in
+# tools/audit/fwd_def_fp.txt with a reason, reported as def-arg-fp, and are not force_bin rows; every entry is either a
+# current candidate or a translated function (rows of the first, unrefined section 27 until the trim reaches a build)
+FP = {}
+for l in open(os.path.join('tools', 'audit', 'fwd_def_fp.txt')):
+    m = re.match(r'([0-9A-F]{8})\s+(\S.*)', l)
+    if m: FP[m.group(1)] = m.group(2)
+ST = open(os.path.join(O, 'fwd_scan.txt')).read()
+fpc = set(re.findall(r'(?m)^def-arg-fp func_([0-9A-F]{8}) ', ST))
+stale = {x for x in FP if x not in fpc and '/bin2asm/' not in units.get(int(x, 16), '/bin2asm/')}
+check(f'fwd_def_fp.txt: {len(FP)} verified temporaries, each with a reason, none a force_bin row; {len(fpc)} current '
+      f'candidates, the rest translated (no stale entry)',
+      len(FP) >= 30 and all(len(v) > 15 for v in FP.values()) and not (set(FP) & listedf) and not stale and not (fpc - set(FP))
+      and '0010BBF0' not in FP, (sorted(stale), sorted(set(FP) & listedf)))
+# the refined arity: SLUS evidence that the removed rows' registers are the mwabi flag / hidden return pointer
+# 0x474600..: lw t9,0(a0); lw t9,8(t9); jalr t9; addiu a1,zero,1 (delete flag 1); 0x4D4FB4: addiu a0,sp,0x20 (hidden
+# CVector return) before jal 0x0DB420 with a1/a2 = the two operands
+check('removed-row evidence: 0x474608 slot-0 call passes the MW delete flag (addiu a1,zero,1 in the delay slot); 0x4D4FBC '
+      'jal 0x0DB420 passes a0 = the hidden CVector return (addiu a0,sp,0x20), a1/a2 = the operands',
+      [w(x) for x in (0x474600, 0x474604, 0x474608, 0x47460C)] == [0x8C990000, 0x8F390008, 0x0320F809, 0x24050001]
+      and w(0x4D4FB4) == 0x27A40020 and w(0x4D4FBC) == 0x0C036D08)
+# 0x10BBF0: lw a1,0(s0) (p = *out, tested, then the vcall argument) ... lw t9,0x28(v0); lw t9,0xC(t9); jalr t9; daddu a0,v0
+# (a1 untouched); vtable 0x84E970 slot 1 = thunk 0x1CFC10 (j 0x1BC360; addiu a0,a0,-0x20) -> jal 0x1BC3A0 -> jal 0x10C1A0
+# with a1 = the message (daddu a1,s1 in the delay slot)
+check('0x10BBF0 passes p = *out (lw a1,0(s0)) untouched to vslot 1 of the object at +0x28; vtable 0x84E970 slot 1 = 0x1CFC10 '
+      '(-> 0x1BC360 -> 0x1BC3A0 -> message dispatch 0x10C1A0, a1 = the message)',
+      [w(x) for x in (0x10BC2C, 0x10BC48, 0x10BC4C, 0x10BC50, 0x10BC54)] == [0x8E050000, 0x8C590028, 0x8F39000C, 0x0320F809, 0x0040202D]
+      and w(0x84E97C) == 0x1CFC10 and w(0x1CFC10) == 0x0806F0D8 and w(0x1CFC14) == 0x2484FFE0 and w(0x1BC36C) == 0x0C06F0E8
+      and w(0x1BC440) == 0x0C043068 and w(0x1BC444) == 0x0220282D)
 gone = {x for x in listed - scan if '/bin2asm/' in units.get(int(x, 16), '/bin2asm/')}
 check(f'force_bin.txt section 21 rows ({len(listed)}) = fwd_scan --force-bin ({len(scan)} still native, {len(gone)} translated)',
       r.returncode == 0 and scan <= listed and listed - scan == gone and len(listed) >= 11, (sorted(scan - listed), sorted(listed - scan - gone), r.stderr[-200:]))

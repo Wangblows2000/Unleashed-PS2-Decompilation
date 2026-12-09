@@ -56,6 +56,16 @@
 #include "pvr_ta.h"
 #include "gs_pvr_ext.h"
 #include "dc_vu1_ta.h"
+/* VU1 strip batch (dc_vu1_ta.h DC_VU1_TA_SBATCH): the kernel keeps a batch open across VU program runs, with entries
+ * behind k->d not committed yet.  Every external entry that can touch the GS state, the TA pool or the counters ends
+ * it first (gs_pvr_vu_* excepted: the kernel's own calls).  Weak fallbacks for builds without the kernel side. */
+#ifdef DC_VU1_TA_SBATCH
+__attribute__((weak)) volatile uint32_t dc_vu1_ta_sopen;
+__attribute__((weak)) void dc_vu1_ta_close(void) { }
+#define VU_SCLOSE() do { if (__builtin_expect(dc_vu1_ta_sopen != 0, 0)) dc_vu1_ta_close(); } while (0)
+#else
+#define VU_SCLOSE() ((void)0)
+#endif
 #include "pvr_hash.h"
 #include "pvrtex.h"
 #include "../dma/dc_dma.h"
@@ -413,6 +423,7 @@ static const pvtx_rec_t *pk_find(uint64_t h, uint32_t usize, uint8_t *nr, const 
     return NULL;
 }
 int gs_pvr_attach_pack(const void *pack, uint32_t bytes) {
+    VU_SCLOSE();
     const pvtx_hdr_t *h = (const pvtx_hdr_t *)pack;
     if (!pack || ((uintptr_t)pack & 31) || bytes < sizeof *h || h->magic != PVTX_MAGIC || h->version != PVTX_VERSION ||
         h->rec_off + (uint64_t)h->nrec * sizeof(pvtx_rec_t) > bytes || (uint64_t)h->data_off + h->data_size > bytes || (h->data_off & 31)) {
@@ -428,6 +439,7 @@ int gs_pvr_attach_pack(const void *pack, uint32_t bytes) {
 }
 static void upl_release(int i);
 int gs_pvr_detach_pack(const void *pack) {
+    VU_SCLOSE();
     for (int p = 0; p < npk; p++) {
         if (pks[p].base != pack) continue;
         const pvtx_rec_t *r0 = pks[p].rec, *r1 = r0 + pks[p].n;
@@ -1041,6 +1053,7 @@ int dc_gs_pvr_bind_dt(uint32_t tbp0, uint32_t blocks, const dc_tex *t) { return 
  * and scaled by us/vs into the DC texture: a picture that fills a different part of the DC texture than of the GS
  * texture (movies: 320x176 of 512x256 on DC for the 512x360 picture of a 512x512 GS texture). */
 int dc_gs_pvr_bind_dt_uv(uint32_t tbp0, uint32_t blocks, const dc_tex *t, float us, float vs) {
+    VU_SCLOSE();
     dc_gs_pvr_unbind(tbp0);
     view_t *v = NULL;
     for (int i = 0; i < nviews; i++) if (views[i].upl < 0 && !views[i].dt) { v = &views[i]; break; }
@@ -1054,6 +1067,7 @@ int dc_gs_pvr_bind_dt_uv(uint32_t tbp0, uint32_t blocks, const dc_tex *t, float 
     return 0;
 }
 void dc_gs_pvr_unbind(uint32_t tbp0) {
+    VU_SCLOSE();
     DT_EACH(i) if (views[i].tbp0 == tbp0) { view_unindex(&views[i]); memset(&views[i], 0, sizeof views[i]); views[i].upl = -1; }
     dirty = 1;
 }
@@ -2031,7 +2045,7 @@ static uint64_t vu_t0;                              /* begin -> end: S.build_ns 
 /* begin -> (next ->) end: the depth-fit extremes merged so far (zc as the parser would leave it at the open packet's
  * end, zfit_batch deferred to end), the vertex count; batch (DC_VU1_TA_BATCH): the open fan batch's tag words and
  * whether a packet drew (list_ready done). */
-static struct { uint32_t t0, t1, t2, t3, nv; int on, drawn, npos; float qlo, zlo, qhi, zhi; } vb;
+static struct { uint32_t t0, t1, t2, t3, nv; int on, fan, drawn, npos; float qlo, zlo, qhi, zhi; } vb;
 /* Merges the packet's depth-fit samples (k: its extremes) into a base state (n: has samples, extremes) like
  * packed_fast (strict compares from the base extremes), into k.  0: zfit_batch would solve from the merged
  * extremes and fail on b (the hazard: an intermediate per-vertex solve could succeed). */
@@ -2088,18 +2102,21 @@ int gs_pvr_vu_begin(const uint32_t *tag, dc_vu1_ta_t *k) {
 #ifdef DC_VU1_TA_FAN
     k->fan = (uint32_t)fan;
 #endif
-    vb.on = fan;   /* strip: end reads k (its merged extremes) and n; the batch state is the fan's */
-    if (fan) {
-        vb.nv = n; vb.npos = k->npos != 0;
-        if (vb.npos) { vb.qlo = k->qlo; vb.zlo = k->zlo; vb.qhi = k->qhi; vb.zhi = k->zhi; }
-        vb.drawn = k->ndraw != 0;
-        vb.t0 = tag[0] & ~0x7FFFu; vb.t1 = w1; vb.t2 = tag[2]; vb.t3 = tag[3];
-    }
+    vb.on = 1; vb.fan = fan; vb.nv = n; vb.npos = k->npos != 0;   /* the batch (strip or fan) opened by this packet */
+    if (vb.npos) { vb.qlo = k->qlo; vb.zlo = k->zlo; vb.qhi = k->qhi; vb.zhi = k->zhi; }
+    vb.drawn = k->ndraw != 0;
+    vb.t0 = tag[0] & ~0x7FFFu; vb.t1 = w1; vb.t2 = tag[2]; vb.t3 = tag[3];
     return 1;
 }
 #ifdef DC_VU1_TA_BATCH
-/* The next fan packet of a VU1 batch, after begin (or next) returned 1 and before end: the kernel has overwritten
- * k's per-packet scan fields (npos, qlo, zlo, qhi, zhi, amin, ndraw) with this packet's; ntri / nput keep summing.
+/* The next packet of a VU1 batch (fans, or strips with the same tag), after begin (or next) returned 1 and before end:
+ * the kernel has overwritten k's per-packet scan fields (npos, qlo, zlo, qhi, zhi, amin, ndraw) with this packet's;
+ * ntri / nput keep summing; for strips pre / last are still the previous packet's (its open strip is closed here).
+ * Strips: the parser at the tag does prim_reset (strip_end: EOL on the open strip's last entry; history dropped) and
+ * the same-PRIM write changes nothing; the first vertex then goes through fast_ready with a clean state (list_ready
+ * unless the header is in the segment, packed_fast grows a full chunk): next does those, after every check, so a
+ * refusal leaves the previous packet open for end (and the PRIM write of the following begin closes it as before).
+ * The depth fit and the rest as for fans below.
  * What the parser does at this packet when nothing came between: the same tag's PRIM write is prim_reset only (no
  * state change: the fan's triangles are closed strips, its history is restarted), each drawn vertex an emit_tri
  * under the same state and header.  So: the same tag, a clean state, the alpha pre-check and room as begin, the
@@ -2110,7 +2127,8 @@ int gs_pvr_vu_begin(const uint32_t *tag, dc_vu1_ta_t *k) {
  * An NLOOP 0 packet (the clipper's empty polygon) joins as a no-op (1): dc_gs_gif_stream skips an NLOOP 0 tag without
  * writing PRIM (as the GS: PRE applies only with NLOOP > 0; its gif.* scratch is rewritten at the next tag), so it
  * changes nothing the parser keeps.  end's gif / n stay those of the last joined packet WITH vertices (registers and
- * history come from it; the kernel may as well skip the call for n = 0).  n = 1, 2 (not produced by the clipper): 0. */
+ * history come from it; the kernel may as well skip the call for n = 0).  n = 1, 2 (not produced by the clipper): 0.
+ * Fans: what follows. */
 int gs_pvr_vu_next(const uint32_t *tag, dc_vu1_ta_t *k) {
     const uint32_t n = tag[0] & 0x7FFF;
     if (!n && vb.on) { VSC(n_ok); return 1; }   /* NLOOP 0: the parser skips the tag */
@@ -2123,14 +2141,21 @@ int gs_pvr_vu_next(const uint32_t *tag, dc_vu1_ta_t *k) {
 #endif
     const int l = cur.list;
     ta_commit(l, (uint32_t)(k->d - ta_wp[l]) / 8);
-    for (int i = 0; i < TA_NLISTS; i++) if (!ta_avail(i, 3 * n + 16)) { VSC(n_ref); return 0; }
+    const uint32_t room = vb.fan ? 3 * n + 16 : 2 * n + 16;   /* as begin */
+    for (int i = 0; i < TA_NLISTS; i++) if (!ta_avail(i, room)) { VSC(n_ref); return 0; }
     if (k->npos) {
         const float q0 = k->qlo, z0 = k->zlo, q1 = k->qhi, z1 = k->zhi;
         int ok = vb.npos ? vu_zmerge(k, 1, vb.qlo, vb.zlo, vb.qhi, vb.zhi) : vu_zmerge(k, zc.n, zc.qlo, zc.zlo, zc.qhi, zc.zhi);
         if (!ok) { k->qlo = q0; k->zlo = z0; k->qhi = q1; k->zhi = z1; VSC(n_ref); return 0; }
         vb.npos = 1; vb.qlo = k->qlo; vb.zlo = k->zlo; vb.qhi = k->qhi; vb.zhi = k->zhi;
     }
-    if (!vb.drawn && k->ndraw) { list_ready(0); vb.drawn = 1; }   /* the batch's first emit_tri */
+    if (vb.fan) { if (!vb.drawn && k->ndraw) { list_ready(0); vb.drawn = 1; } }   /* the batch's first emit_tri */
+    else {   /* strip: the tag's PRIM write (prim_reset: strip_end closes the previous packet's open strip), then the
+              * first vertex as begin with a clean state (fast_ready: list_ready unless the header is in; packed_fast) */
+        if (k->pre == 3 && k->last) k->last[0] = PVR_CMD_VERTEX_EOL;
+        if (!(cur_seg >= 0 && seg_scn[cur_seg] == tg[cur.tgt].open && lserial[l] == cur.serial)) list_ready(0);
+        if (!ta_room(l)) ta_grow(l);
+    }
     k->d = ta_wp[l]; k->dend = ta_we[l];
     vb.nv += n; VSC(n_ok);
     return 1;
@@ -2176,8 +2201,9 @@ void gs_pvr_vu_end(dc_vu1_ta_t *k, const uint32_t *gif, uint32_t n) {
 #endif
     {
         vu_last_regs(gif, n);
-        if (fk.mode == 2 && k->npos) zfit_batch(k->qlo, k->zlo, k->qhi, k->zhi);   /* begin merged k with zc */
-        S.verts += k->nput; S.fastv += n; S.prims += k->ntri; frame_prims += k->ntri;   /* fastv: every vertex */
+        if (fk.mode == 2 && vb.npos) zfit_batch(vb.qlo, vb.zlo, vb.qhi, vb.zhi);   /* the batch's merged extremes */
+        S.verts += k->nput; S.fastv += vb.nv; S.prims += k->ntri; frame_prims += k->ntri;   /* fastv: every vertex */
+        vb.on = 0;
         vn = 3; vq_list = l;
         if (k->pre == 3) { strip_open = 1; strip_last = k->last; vq_end = ta_cnt[l]; }   /* history: last 3 entries */
         else {   /* unsent prefix = the last two GS vertices (vq[0] is never read by a strip: shifted out first) */
@@ -2208,6 +2234,7 @@ static void gif_list(unsigned reg, uint64_t w) {
 }
 
 void dc_gs_gif_stream(const uint64_t *p, uint32_t qwc) {
+    VU_SCLOSE();
     uint64_t t0 = timer_ns_gettime64();
     while (qwc) {
         if (!gif.left) {
@@ -2269,6 +2296,7 @@ void dc_gs_gif_stream(const uint64_t *p, uint32_t qwc) {
 /* ---------------- frame / scene ---------------- */
 #define U_(x) ((unsigned)(x))
 void dc_gs_pvr_report(void) {
+    VU_SCLOSE();
     pvr_stats_t st; pvr_get_stats(&st);
     printf("GS-PVR: frames %u prims %u verts %u (fast %u, %u us) | entries op %u pt %u tr %u ovf %u | scenes %u (rtt %u, bgcopy %u, flat bg %u, clear-only %u) promoted %u zfit %u | "
            "drop off-target %u no-tex %u | upl %u (%u B) conv %u (%u B, %u us) baked %u hits %u pal new %u hit %u | "
@@ -2448,6 +2476,7 @@ static void pool_short(int l, uint32_t need) {
 }
 
 void dc_gs_pvr_flip(void) {
+    VU_SCLOSE();
 #ifdef DC_FPU_DETECT
     {   /* game frame: re-arm FPU traps after a native fallback, per-site summary every 600 flips (src/fpu); same hook
          * as src/platform/dc_gs_pvr.c */
@@ -2555,6 +2584,7 @@ static void disp_log(uint32_t a, const uint64_t *gspriv) {
 #define GS_PVR_DISPFB_TICK 1
 #endif
 void dc_gs_pvr_priv_write(uint32_t a, const uint64_t *gspriv) {
+    VU_SCLOSE();
     uint32_t off = a & 0x1FF8;
 #if GS_PVR_DISPLOG
     disp_log(a, gspriv);
@@ -2593,12 +2623,13 @@ int dc_gs_pvr_init(void) {
 }
 
 /* ---------------- extension interface (gs_pvr_ext.h) ---------------- */
-void gs_pvr_set_tex_budget(uint32_t bytes) { tex_budget = bytes; }
+void gs_pvr_set_tex_budget(uint32_t bytes) { VU_SCLOSE(); tex_budget = bytes; }
 void gs_pvr_vram_usage(gs_pvr_vram_t *u) {
+    VU_SCLOSE();
     u->tex = vram_tex; u->tex_peak = vram_tex_peak; u->rtt = vram_rtt; u->rtt_peak = vram_rtt_peak;
     u->deferred = vram_zq; u->free = (uint32_t)pvr_mem_available(); u->evictions = S.evict;
     u->pal_units_used = 0;
     uint32_t r = retired();
     for (int i = 0; i < 64; i++) if (unit_last[i] > r) u->pal_units_used++;
 }
-void gs_pvr_zfit(float *a, float *b, int *ok) { *a = zc.a; *b = zc.b; *ok = zc.ok; }
+void gs_pvr_zfit(float *a, float *b, int *ok) { VU_SCLOSE(); *a = zc.a; *b = zc.b; *ok = zc.ok; }

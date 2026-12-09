@@ -107,6 +107,12 @@ def decode_word(w):
 SAVED = {'s0', 's1', 's2', 's3', 's4', 's5', 's6', 's7', 'fp', 'gp', 'sp'}
 BRANCH = {'b', 'beq', 'bne', 'beqz', 'bnez', 'blez', 'bgtz', 'bltz', 'bgez', 'beql', 'bnel', 'blezl', 'bgtzl',
           'bltzl', 'bgezl', 'bc1t', 'bc1f', 'bc1tl', 'bc1fl', 'j', 'jal', 'jalr', 'jr', 'bc0f', 'bc0t', 'bc0fl', 'bc0tl'}
+# lui .. addiu/ori distance (body entries) over which a function address is folded to &func_X. The lone-lui test
+# (forward) and fold_addr (backward) MUST use the same span: with 10 vs 12, a pair 14-20 apart (EE scheduling
+# hoists the lui of struct-init callbacks: func_00583120 lui a1 @583124 .. addiu @583164 -> 0x583450) made the lui
+# "lone" (&func_00580000, an SH-4 address) and the addiu then added 0x3450 to it: a wild SH-4 callback pointer,
+# and the real target stayed unlinked (docs/ABI_AUDIT.md section 29)
+FOLD_WIN = 64
 
 # ---------------- 32-bit compares on sign-extended registers (MIPS2C_CMP32, default on) ----------------
 # Every EE 32-bit operation leaves its result sign-extended (bits 63..32 = bit 31). On two such values a 64-bit compare
@@ -823,7 +829,7 @@ def translate_func(name, body, decls, ret_float):
         k, mn, ops = body[i]
         if mn not in ('addiu', 'ori') or not FUNCS or len(ops) != 3: return None
         base = ops[1]; prev = None; j = i - 1
-        while j >= max(0, i - 12):
+        while j >= max(0, i - FOLD_WIN):
             b = body[j]
             if b[0] != 'ins': break
             if b[1] in BRANCH:
@@ -899,7 +905,7 @@ def translate_func(name, body, decls, ret_float):
         if mn == 'lui' and FUNCS and ((num(ops[1]) & 0xFFFF) << 16) in FUNCS:
             # a lone lui can build a 64 KiB-aligned function address: valid if no addiu/ori completes it
             v = (num(ops[1]) & 0xFFFF) << 16; lone = True
-            for k2, m2, o2 in body[i + 1:i + 10]:
+            for k2, m2, o2 in body[i + 1:i + 1 + FOLD_WIN]:
                 if k2 != 'ins': break
                 if m2 in ('addiu', 'ori', 'daddiu') and len(o2) == 3 and o2[1] == ops[0]: lone = False; break
                 if o2 and o2[0] == ops[0] and m2 not in ('sw', 'sd', 'sb', 'sh', 'sq') and not m2.startswith('b'): break

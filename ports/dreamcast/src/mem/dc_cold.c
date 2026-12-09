@@ -185,9 +185,15 @@ static void heap_census(int force) {
     static uint8_t nz[1024], ever[1024];   /* ever: page non-zero at any sample (union = pages a demand-backed heap needs) */
     uint32_t ne = 0;
     for (uint32_t p = lo, k = 0; p < hi && k < sizeof nz; p += 0x10000, k++) {
-        const volatile uint32_t *w = (const volatile uint32_t *)(uintptr_t)p; unsigned i = 0;
-        while (i < 0x4000 && !w[i]) i++;
-        nz[k] = i < 0x4000; n += nz[k]; ever[k] |= nz[k]; ne += ever[k];
+        unsigned any = 0;
+        for (uint32_t q = p; q < p + 0x10000 && !any; q += 0x1000) {   /* ANON pages: read the backed ones from P1 only */
+            uint32_t pa = 0; int b = dc_vm_anon_peek(q, &pa);
+            if (!b) continue;
+            const volatile uint32_t *w = (const volatile uint32_t *)(uintptr_t)(b < 0 ? q : pa | 0x80000000u); unsigned i = 0;
+            while (i < 0x400 && !w[i]) i++;
+            any = i < 0x400;
+        }
+        nz[k] = any; n += nz[k]; ever[k] |= nz[k]; ne += ever[k];
     }
     if (n > heap_hw) heap_hw = n;
     if (!force && n == heap_last) return;
@@ -203,6 +209,7 @@ static void heap_census(int force) {
         printf(" %d:%lu/%lu/%lu", h, (unsigned long)c, (unsigned long)e, (unsigned long)t);
     }
     printf("\n");
+    dc_vm_anon_report();   /* ANON (demand-backed PS2 memory): pages backed, zero-fill time, misses */
 }
 static void *reporter(void *a) {
     (void)a;

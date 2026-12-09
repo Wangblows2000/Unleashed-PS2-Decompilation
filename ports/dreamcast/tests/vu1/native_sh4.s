@@ -2,51 +2,54 @@
 ! fog, backface (ADC), XYZF2, prelit colour copy.  Float operations in the VU program's order (RZ set by dc_vu1_run).
 ! int vu1n_p2_<v>(vu1n_p2_t *a): 0 = batch written, 1 = a vertex is outside the guard band (nothing but the GIF
 ! area and the skin records written: the caller runs the translated program).  a: K, in, rec, out, n, M, -, -,
-! h[8] (a0 a1 a2 b0 b1 b2 cs q).  rec (skinned, 32 B / vertex): A, B bone rows (C), P, N written here (exact variants:
+! h[8] (a0 a1 a2 b0 b1 b2 cs q).  rec (skinned, 32 B / vertex, 8-byte aligned): A, B bone rows (C), N, P; N written here (exact variants:
 ! the skin of each vertex in the XF bank, so a guard-band exit wastes no later vertex) or by the C pass (FTRV variants).
-! K (floats): 0 2^-12, 1 MAXF bits, 2-17 MVP lane-major (lane i: M0i M1i M2i M3i), then in order of use:
-!   18 FMIN, 19 s25x, 20 s24x, 21 s25y, 22 s24y, 23 s26x, 24 s27x, 25 s26y, 26 s27y, 27 s26w,
-!   28 g0, 29 h0, 30 g1, 31 h1, 32 g3, 33 h3, 34 s26z, 35 s27z, 36 s25w, 37 s24w, 38 255, 39 16, 40 FMIN, 41 2^31
+! K (floats, 8-byte aligned; pairs at even indices are read as FMOV.D pairs, FPSCR.SZ = 1 around them, FR2n = the
+!   lower address): 0 2^-12, 1 MAXF bits, 2 FMIN (Q), 3 -, 4-19 MVP in lane pairs (x y, then z w; per pair M0 M0' M1
+!   M1' M2 M2' M3 M3'), then in order of use: 20 s25x, 21 s24x, 22 s25y, 23 s24y, 24 s26x, 25 s27x, 26 s26y, 27 s27y,
+!   28 s26w, 29 g0, 30 h0, 31 g1, 32 h1, 33 g3, 34 h3, 35 s26z, 36 s27z, 37 s25w, 38 s24w, 39 255, 40 16, 41 FMIN,
+!   42 2^31
 ! Registers: fr0-3 clip / screen x y z w, fr4-8 temporaries (fr8 = 16.0), fr9 Q, fr11 b1, fr12 b0, fr13 a1, fr14 a0,
 !   fr15 cull sign; r5 K, r4 K cursor start, r6 in (48 B / vertex), r7 out (48 B), r8 count, r9 rec (32 B), r10 a2 bits,
 !   r11 b2 bits, r12 K cursor, r13 0x8000, r14 0x3F800000.
-! ---- skin helpers (XF bank, after frchg): fr0-2 pos xyz, fr3 w, fr4-6 normal, fr7 1 - w, fr8-10 P, fr11-13 N,
-! fr14 blended bone element b, fr15 temporary; r1 bone A rows, r2 bone B rows (2-bone).  Operations as skin_c().
-.macro SKB s
+! ---- skin helpers (XF bank, after frchg, FPSCR.SZ = 1: FMOV.D pairs, no register moves but pair moves):
+! fr0 1 2 3 pos x y z w, fr4 5 6 normal x y z, fr7 1 - w (2-bone); r1 bone A rows, r2 bone B rows (2-bone).  Per
+! row (16 B of each bone) two pair loads: elements 0 1 (one blended pair, copied for the normal) and 2 (+ the unused
+! w); the last use of a position / normal component takes element 2's product in place, so P2 / N2 stay in fr0 / fr4
+! and the other pair of each row's loads is free again.  P0 P1 in dr8, N0 N1 in dr10, P2 fr0, N2 fr4; temporaries
+! dr12 dr14.  Operations as skin_c(): b = A * (1 - w) + B * w, P = ((b0 x + b1 y) + b2 z) + b3, N likewise.
+! SKP: blend lane a0 (and a1) of the pair loaded at r1 (into da) with the one at r2 (into db); 1-bone: A only.
+.macro SKP s, da, a0, a1, db, b0, b1, two
+	fmov	@r1+,\da
 .if \s == 2
-	fmov.s	@r1+,fr14
-	fmul	fr7,fr14
-	fmov.s	@r2+,fr15
-	fmul	fr3,fr15
-	fadd	fr15,fr14
-.else
-	fmov.s	@r1+,fr14
+	fmov	@r2+,\db
+	fmul	fr7,\a0
+	fmul	fr3,\b0
+	fadd	\b0,\a0
+  .if \two
+	fmul	fr7,\a1
+	fmul	fr3,\b1
+	fadd	\b1,\a1
+  .endif
 .endif
 .endm
-.macro SKR0 s, p, n
-	SKB	\s
-	fmov	fr14,\p
-	fmul	fr0,\p
-	fmov	fr14,\n
-	fmul	fr4,\n
-.endm
-.macro SKR s, p, n, c, cn
-	SKB	\s
-	fmov	fr14,fr15
-	fmul	\c,fr15
-	fadd	fr15,\p
+! SKROW: row 1 / 2 with position component c and normal component cn (both dead after it)
+.macro SKROW s, c, cn
+	SKP	\s, dr12, fr12, fr13, dr14, fr14, fr15, 1
+	fmov	dr12,dr14
+	fmul	\c,fr12
+	fmul	\c,fr13
 	fmul	\cn,fr14
-	fadd	fr14,\n
-.endm
-.macro SKR3 s, p
-	SKB	\s
-	fadd	fr14,\p
-.endm
-.macro SKNEXT s
-	add	#4,r1
-.if \s == 2
-	add	#4,r2
-.endif
+	fmul	\cn,fr15
+	fadd	fr12,fr8
+	fadd	fr13,fr9
+	fadd	fr14,fr10
+	fadd	fr15,fr11
+	SKP	\s, dr12, fr12, fr13, dr14, fr14, fr15, 0
+	fmul	fr12,\c
+	fmul	fr12,\cn
+	fadd	\c,fr0
+	fadd	\cn,fr4
 .endm
 ! ---- library-mode helpers (lib 1): GBF one guard-band lane into r3 (the sign flags of VF16 - s and s - VF17, both
 ! set = inside: the sign bits ANDed, as pass2_c's vsgn), SATI the saturating FTOI4 of fr4 (fr10 2^31, fr5 -2^31) to r0
@@ -152,69 +155,65 @@
 	sts	fpul,r14
 	mov	r5,r4
   .if \ftrv
-	add	#72,r4
+	add	#80,r4
   .else
-	add	#8,r4
+	add	#16,r4
   .endif
 .endif
 .Lloop\@:
 .if \lib
 	mov	r5,r12
-	add	#8,r12
+	add	#16,r12
 .else
 	mov	r4,r12
 .endif
 .if \skin && (\ftrv == 0)
-	! ---- skin (XF bank): rec P = M * (pos, 1), N = M3x3 * n
+	! ---- skin (XF bank, SZ = 1 from here to the end of the clip transform): N (Nx Ny, Nz) to the record (rec + 8;
+	! rec + 20 gets a dead lane), P straight into the FR bank's fr4-6 (pair moves): no record round trip for P
 	mov.l	@r9,r1
   .if \skin == 2
 	mov.l	@(4,r9),r2
   .endif
 	mov	r6,r3
 	frchg
-	fmov.s	@r3+,fr0
-	fmov.s	@r3+,fr1
-	fmov.s	@r3+,fr2
+	fschg
+	fmov	@r3+,dr0
+	fmov	@r3+,dr2
+	fmov	@r3+,dr4
+	fmov	@r3,dr6
   .if \skin == 2
-	fmov.s	@r3+,fr3
 	fldi1	fr7
 	fsub	fr3,fr7
-  .else
-	add	#4,r3
   .endif
-	fmov.s	@r3+,fr4
-	fmov.s	@r3+,fr5
-	fmov.s	@r3,fr6
-	SKR0	\skin, fr8, fr11
-	SKR0	\skin, fr9, fr12
-	SKR0	\skin, fr10, fr13
-	SKNEXT	\skin
-	SKR	\skin, fr8, fr11, fr1, fr5
-	SKR	\skin, fr9, fr12, fr1, fr5
-	SKR	\skin, fr10, fr13, fr1, fr5
-	SKNEXT	\skin
-	SKR	\skin, fr8, fr11, fr2, fr6
-	SKR	\skin, fr9, fr12, fr2, fr6
-	SKR	\skin, fr10, fr13, fr2, fr6
-	SKNEXT	\skin
-	SKR3	\skin, fr8
-	SKR3	\skin, fr9
-	SKR3	\skin, fr10
+	SKP	\skin, dr8, fr8, fr9, dr10, fr10, fr11, 1
+	fmov	dr8,dr10
+	fmul	fr0,fr8
+	fmul	fr0,fr9
+	fmul	fr4,fr10
+	fmul	fr4,fr11
+	SKP	\skin, dr12, fr12, fr13, dr14, fr14, fr15, 0
+	fmul	fr12,fr0
+	fmul	fr12,fr4
+	SKROW	\skin, fr1, fr5
+	SKROW	\skin, fr2, fr6
+	SKP	\skin, dr12, fr12, fr13, dr14, fr14, fr15, 1
+	fadd	fr12,fr8
+	fadd	fr13,fr9
+	SKP	\skin, dr12, fr12, fr13, dr14, fr14, fr15, 0
+	fadd	fr12,fr0
 	mov	r9,r3
-	add	#32,r3
-	fmov.s	fr13,@-r3
-	fmov.s	fr12,@-r3
-	fmov.s	fr11,@-r3
-	fmov.s	fr10,@-r3
-	fmov.s	fr9,@-r3
-	fmov.s	fr8,@-r3
+	add	#16,r3
+	fmov	dr4,@r3
+	fmov	dr10,@-r3
+	fmov	dr8,xd4
+	fmov	dr0,xd6
 	frchg
 .endif
 	! ---- clip = MVP * (pos, 1)
 .if \ftrv
   .if \skin
 	mov	r9,r1
-	add	#8,r1
+	add	#20,r1
 	fmov.s	@r1+,fr0
 	fmov.s	@r1+,fr1
 	fmov.s	@r1,fr2
@@ -227,35 +226,57 @@
 	fldi1	fr3
 	ftrv	xmtrx,fv0
 .else
-  .if \skin
-	mov	r9,r1
-	add	#8,r1
-	fmov.s	@r1+,fr4
-	fmov.s	@r1+,fr5
-	fmov.s	@r1,fr6
-  .else
+  .if \skin == 0
 	mov	r6,r1
 	fmov.s	@r1+,fr4
 	fmov.s	@r1+,fr5
 	fmov.s	@r1,fr6
   .endif
-  .irp c, fr0, fr1, fr2, fr3
-	fmov.s	@r12+,\c
-	fmul	fr4,\c
-	fmov.s	@r12+,fr7
-	fmul	fr5,fr7
-	fadd	fr7,\c
-	fmov.s	@r12+,fr7
-	fmul	fr6,fr7
-	fadd	fr7,\c
-	fmov.s	@r12+,fr7
-	fadd	fr7,\c
-  .endr
+	! lanes in pairs (x y into DR0, z w into DR2; DR8 the next coefficient pair), per lane the same operations
+	! in the same order as one lane at a time: c = M0 * x, c += M1 * y, c += M2 * z, c += M3 (skinned: SZ = 1 and
+	! fr4-6 = P already, from the skin)
+  .if \skin == 0
+	fschg
+  .endif
+	fmov	@r12+,dr0
+	fmul	fr4,fr0
+	fmul	fr4,fr1
+	fmov	@r12+,dr8
+	fmul	fr5,fr8
+	fmul	fr5,fr9
+	fadd	fr8,fr0
+	fadd	fr9,fr1
+	fmov	@r12+,dr8
+	fmul	fr6,fr8
+	fmul	fr6,fr9
+	fadd	fr8,fr0
+	fadd	fr9,fr1
+	fmov	@r12+,dr8
+	fadd	fr8,fr0
+	fadd	fr9,fr1
+	fmov	@r12+,dr2
+	fmul	fr4,fr2
+	fmul	fr4,fr3
+	fmov	@r12+,dr8
+	fmul	fr5,fr8
+	fmul	fr5,fr9
+	fadd	fr8,fr2
+	fadd	fr9,fr3
+	fmov	@r12+,dr8
+	fmul	fr6,fr8
+	fmul	fr6,fr9
+	fadd	fr8,fr2
+	fadd	fr9,fr3
+	fmov	@r12+,dr8
+	fadd	fr8,fr2
+	fadd	fr9,fr3
+	fschg
 .endif
 	! ---- Q = 1 / clip.w (VU DIV: |w| < FMIN -> +-MAXF)
 	fmov	fr3,fr8
 	fabs	fr8
-	fmov.s	@r12+,fr9
+	mov	#8,r0
+	fmov.s	@(r0,r5),fr9
 	fcmp/gt	fr8,fr9
 	bf	7f
 	mov	#4,r0
@@ -288,16 +309,16 @@
 	fmul	fr7,fr4
 	fmul	fr7,fr5
 .endif
-	fmov.s	@r12+,fr7
-	fmul	fr7,fr4
-	fmov.s	@r12+,fr7
+	fschg
+	fmov	@r12+,dr6
+	fmul	fr6,fr4
 	fadd	fr7,fr4
 	fmul	fr9,fr4
-	fmov.s	@r12+,fr7
-	fmul	fr7,fr5
-	fmov.s	@r12+,fr7
+	fmov	@r12+,dr6
+	fmul	fr6,fr5
 	fadd	fr7,fr5
 	fmul	fr9,fr5
+	fschg
 	mov	r7,r1
 	add	#12,r1
 	fmov.s	fr9,@-r1
@@ -340,49 +361,11 @@
 	shll2	r3
 	shll2	r3
 	add	r3,r4
-.else
-	! ---- screen x y w, guard band VF16 < s < VF17 on x y w
-	fmov.s	@r12+,fr7
-	fmul	fr7,fr0
-	fmul	fr9,fr0
-	fmov.s	@r12+,fr7
-	fadd	fr7,fr0
-	fmov.s	@r12+,fr7
-	fmul	fr7,fr1
-	fmul	fr9,fr1
-	fmov.s	@r12+,fr7
-	fadd	fr7,fr1
-	fmov.s	@r12+,fr7
-	fmul	fr7,fr3
-	fmov.s	@r12+,fr7
-	fcmp/gt	fr7,fr0
-	bf	1f
-	fmov.s	@r12+,fr7
-	fcmp/gt	fr0,fr7
-	bf	1f
-	fmov.s	@r12+,fr7
-	fcmp/gt	fr7,fr1
-	bf	1f
-	fmov.s	@r12+,fr7
-	fcmp/gt	fr1,fr7
-	bf	1f
-	fmov.s	@r12+,fr7
-	fcmp/gt	fr7,fr3
-	bf	1f
-	fmov.s	@r12+,fr7
-	fcmp/gt	fr3,fr7
-	bt	2f
-1:	bra	.Lfail\@
-	nop
-2:
-.endif
 	! ---- screen z, fog = clamp(VF24.w + VF25.w * Q, 0, 255)
 	fmov.s	@r12+,fr7
 	fmul	fr7,fr2
-.if \lib
 	mov	#8,r0
 	fmov.s	fr2,@(r0,r14)
-.endif
 	fmul	fr9,fr2
 	fmov.s	@r12+,fr7
 	fadd	fr7,fr2
@@ -402,6 +385,60 @@
 	fmul	fr8,fr4
 	ftrc	fr4,fpul
 	sts	fpul,r3
+.else
+	! ---- screen x y w, guard band VF16 < s < VF17 on x y w; screen z, fog = VF24.w + VF25.w * Q: the constants as
+	! FMOV.D pairs into DR6 (DR4 for the last), the operations as one constant at a time (FPSCR.SZ = 1 throughout)
+	fschg
+	fmov	@r12+,dr6
+	fmul	fr6,fr0
+	fmul	fr9,fr0
+	fadd	fr7,fr0
+	fmov	@r12+,dr6
+	fmul	fr6,fr1
+	fmul	fr9,fr1
+	fadd	fr7,fr1
+	fmov	@r12+,dr6
+	fmul	fr6,fr3
+	fcmp/gt	fr7,fr0
+	bf	1f
+	fmov	@r12+,dr6
+	fcmp/gt	fr0,fr6
+	bf	1f
+	fcmp/gt	fr7,fr1
+	bf	1f
+	fmov	@r12+,dr6
+	fcmp/gt	fr1,fr6
+	bf	1f
+	fcmp/gt	fr7,fr3
+	bf	1f
+	fmov	@r12+,dr6
+	fcmp/gt	fr3,fr6
+	bt	2f
+1:	fschg
+	bra	.Lfail\@
+	nop
+2:
+	fmul	fr7,fr2
+	fmul	fr9,fr2
+	fmov	@r12+,dr6
+	fadd	fr6,fr2
+	fmul	fr9,fr7
+	fmov	@r12+,dr4
+	fadd	fr4,fr7
+	fschg
+	! ---- fog = clamp(fr7, 0, 255) (fr5 = 255)
+	fldi0	fr4
+	fcmp/gt	fr4,fr7
+	bt	3f
+	fmov	fr4,fr7
+3:	fcmp/gt	fr7,fr5
+	bt	4f
+	fmov	fr5,fr7
+4:	fmov.s	@r12+,fr8
+	fmul	fr8,fr7
+	ftrc	fr7,fpul
+	sts	fpul,r3
+.endif
 	! ---- backface: t = ((a0 - b0) * (y - b1) - (x - b0) * (a1 - b1)) * cullsign, ADC when t >= FMIN
 	fneg	fr15
 	fmov	fr14,fr4
@@ -542,16 +579,39 @@
 ! ---- pass 3 (lit programs): colour = clamp(C * max(L * (n, 1), 0)), RGBAQ = FTOI0.
 ! int vu1n_p3_<v>(vu1n_p3_t *a): a = { K3, normals (in + 16, 48 B / vertex; skinned: rec N, 32 B, unnormalised:
 ! normalised here as the program's skin pass), out (RGBAQ of vertex 0, 48 B / vertex), n, a3 }.
-! K3: 0 2^-12, 1 cap rgb (VF18.y), 2 cap a (VF18.z), 3 FMIN, 4 MAXF, 5-20 L lane-major, 21-36 C lane-major.
-! fr0-3 l, fr4-6 n, fr7-8 temporaries, fr9 0, fr10 cap rgb, fr11 cap a; r1 K cursor, r2 count, r5 K3, r6 n, r7 out.
+! K3: 0 2^-12, 1 cap rgb (VF18.y), 2 cap a (VF18.z), 3 FMIN, 4 MAXF, 5 -, 6-21 L, 22-37 C (8-byte aligned; per matrix
+! lanes 0 1 interleaved per coefficient (L0.0 L0.1 L1.0 L1.1 ...), then lane 2's four, then lane 3's: FMOV.D pairs).
+! fr0-3 l, fr4-6 n, fr7-8 temporaries, fr9 0, fr10 cap rgb, fr11 cap a, fr12-15 pair temporaries (saved); r1 K
+! cursor, r2 count, r5 K3, r6 n, r7 out.
 ! k3 variants (kc_build's kc.k3: L lane 3 = (+-0, +-0, +-0, 1), C lane 3 = (+-0, +-0, +-0, normal or 0), C3 rgb normal
 ! or 0; every lit batch of the game): l3 = 1 for any finite n, so C3 * l3 = C3 and the alpha lane is the constant a3
 ! (its FTOI0, r4): l lane 3, four multiplies and the alpha lane are not computed; the same values as the general variant.
+.macro P3LC c
+	fcmp/gt	fr9,\c
+	bt	1f
+	fmov	fr9,\c
+1:
+.endm
+.macro P3CC r, cap, off
+	fcmp/gt	\r,\cap
+	bt	2f
+	fmov	\cap,\r
+2:	fcmp/gt	fr9,\r
+	bt	3f
+	fmov	fr9,\r
+3:	ftrc	\r,fpul
+	sts	fpul,r0
+	mov.l	r0,@(\off,r7)
+.endm
 .macro VU1N_P3 name, itofn, skin, k3
 	.text
 	.align 5
 	.global \name
 \name:
+	fmov.s	fr12,@-r15
+	fmov.s	fr13,@-r15
+	fmov.s	fr14,@-r15
+	fmov.s	fr15,@-r15
 	mov.l	@r4,r5
 	mov.l	@(4,r4),r6
 	mov.l	@(8,r4),r7
@@ -566,7 +626,7 @@
 	fldi0	fr9
 .Lloop\@:
 	mov	r5,r1
-	add	#20,r1
+	add	#24,r1
 .if \skin
 	mov	r6,r3
 	fmov.s	@r3+,fr4
@@ -615,91 +675,152 @@
 	float	fpul,fr6
 	fmul	fr7,fr6
 .endif
+  ! L lanes 0 and 1 as FMOV.D pairs (coefficient k of both lanes), lane 2 (then 3) as two pairs (coefficients 0 1,
+  ! 2 3); FPSCR.SZ = 1 for the sums (only fmul / fadd / pair loads), the clamps after it.  Per lane the same operations
+  ! in the same order as one lane at a time: l = L0 * n0, l += L1 * n1, l += L2 * n2, l += L3; c likewise over l.
   .if \k3
-  .irp c, fr0, fr1, fr2
-	fmov.s	@r1+,\c
-	fmul	fr4,\c
-	fmov.s	@r1+,fr7
-	fmul	fr5,fr7
-	fadd	fr7,\c
-	fmov.s	@r1+,fr7
-	fmul	fr6,fr7
-	fadd	fr7,\c
-	fmov.s	@r1+,fr7
-	fadd	fr7,\c
-	fcmp/gt	fr9,\c
-	bt	1f
-	fmov	fr9,\c
-1:
-  .endr
+	fschg
+	fmov	@r1+,dr0
+	fmul	fr4,fr0
+	fmul	fr4,fr1
+	fmov	@r1+,dr12
+	fmul	fr5,fr12
+	fmul	fr5,fr13
+	fadd	fr12,fr0
+	fadd	fr13,fr1
+	fmov	@r1+,dr12
+	fmul	fr6,fr12
+	fmul	fr6,fr13
+	fadd	fr12,fr0
+	fadd	fr13,fr1
+	fmov	@r1+,dr12
+	fadd	fr12,fr0
+	fadd	fr13,fr1
+	fmov	@r1+,dr2
+	fmul	fr4,fr2
+	fmul	fr5,fr3
+	fadd	fr3,fr2
+	fmov	@r1+,dr12
+	fmul	fr6,fr12
+	fadd	fr12,fr2
+	fadd	fr13,fr2
+	fschg
+	P3LC	fr0
+	P3LC	fr1
+	P3LC	fr2
 	add	#16,r1
-  .irp j, 0, 4, 8
-	fmov.s	@r1+,fr7
-	fmul	fr0,fr7
-	fmov.s	@r1+,fr8
-	fmul	fr1,fr8
-	fadd	fr8,fr7
-	fmov.s	@r1+,fr8
-	fmul	fr2,fr8
-	fadd	fr8,fr7
-	fmov.s	@r1+,fr8
-	fadd	fr8,fr7
-	fcmp/gt	fr7,fr10
-	bt	2f
-	fmov	fr10,fr7
-2:	fcmp/gt	fr9,fr7
-	bt	3f
-	fmov	fr9,fr7
-3:	ftrc	fr7,fpul
-	sts	fpul,r0
-	mov.l	r0,@(\j,r7)
-  .endr
+	fschg
+	fmov	@r1+,dr12
+	fmul	fr0,fr12
+	fmul	fr0,fr13
+	fmov	@r1+,dr14
+	fmul	fr1,fr14
+	fmul	fr1,fr15
+	fadd	fr14,fr12
+	fadd	fr15,fr13
+	fmov	@r1+,dr14
+	fmul	fr2,fr14
+	fmul	fr2,fr15
+	fadd	fr14,fr12
+	fadd	fr15,fr13
+	fmov	@r1+,dr14
+	fadd	fr14,fr12
+	fadd	fr15,fr13
+	fmov	@r1+,dr6
+	fmul	fr0,fr6
+	fmul	fr1,fr7
+	fadd	fr7,fr6
+	fmov	@r1+,dr14
+	fmul	fr2,fr14
+	fadd	fr14,fr6
+	fadd	fr15,fr6
+	fschg
+	P3CC	fr12, fr10, 0
+	P3CC	fr13, fr10, 4
+	P3CC	fr6, fr10, 8
 	mov.l	r4,@(12,r7)
   .else
-  .irp c, fr0, fr1, fr2, fr3
-	fmov.s	@r1+,\c
-	fmul	fr4,\c
-	fmov.s	@r1+,fr7
-	fmul	fr5,fr7
-	fadd	fr7,\c
-	fmov.s	@r1+,fr7
-	fmul	fr6,fr7
-	fadd	fr7,\c
-	fmov.s	@r1+,fr7
-	fadd	fr7,\c
-	fcmp/gt	fr9,\c
-	bt	1f
-	fmov	fr9,\c
-1:
-  .endr
-  .irp j, 0, 4, 8, 12
-	fmov.s	@r1+,fr7
-	fmul	fr0,fr7
-	fmov.s	@r1+,fr8
-	fmul	fr1,fr8
-	fadd	fr8,fr7
-	fmov.s	@r1+,fr8
-	fmul	fr2,fr8
-	fadd	fr8,fr7
-	fmov.s	@r1+,fr8
-	fmul	fr3,fr8
-	fadd	fr8,fr7
-    .if \j == 12
-	fcmp/gt	fr7,fr11
-	bt	2f
-	fmov	fr11,fr7
-    .else
-	fcmp/gt	fr7,fr10
-	bt	2f
-	fmov	fr10,fr7
-    .endif
-2:	fcmp/gt	fr9,fr7
-	bt	3f
-	fmov	fr9,fr7
-3:	ftrc	fr7,fpul
-	sts	fpul,r0
-	mov.l	r0,@(\j,r7)
-  .endr
+	fschg
+	fmov	@r1+,dr0
+	fmul	fr4,fr0
+	fmul	fr4,fr1
+	fmov	@r1+,dr12
+	fmul	fr5,fr12
+	fmul	fr5,fr13
+	fadd	fr12,fr0
+	fadd	fr13,fr1
+	fmov	@r1+,dr12
+	fmul	fr6,fr12
+	fmul	fr6,fr13
+	fadd	fr12,fr0
+	fadd	fr13,fr1
+	fmov	@r1+,dr12
+	fadd	fr12,fr0
+	fadd	fr13,fr1
+	fmov	@r1+,dr2
+	fmul	fr4,fr2
+	fmul	fr5,fr3
+	fadd	fr3,fr2
+	fmov	@r1+,dr12
+	fmul	fr6,fr12
+	fadd	fr12,fr2
+	fadd	fr13,fr2
+	fmov	@r1+,dr12
+	fmul	fr4,fr12
+	fmul	fr5,fr13
+	fadd	fr13,fr12
+	fmov	@r1+,dr14
+	fmul	fr6,fr14
+	fadd	fr14,fr12
+	fadd	fr15,fr12
+	fschg
+	fmov	fr12,fr3
+	P3LC	fr0
+	P3LC	fr1
+	P3LC	fr2
+	P3LC	fr3
+	fschg
+	fmov	@r1+,dr12
+	fmul	fr0,fr12
+	fmul	fr0,fr13
+	fmov	@r1+,dr14
+	fmul	fr1,fr14
+	fmul	fr1,fr15
+	fadd	fr14,fr12
+	fadd	fr15,fr13
+	fmov	@r1+,dr14
+	fmul	fr2,fr14
+	fmul	fr2,fr15
+	fadd	fr14,fr12
+	fadd	fr15,fr13
+	fmov	@r1+,dr14
+	fmul	fr3,fr14
+	fmul	fr3,fr15
+	fadd	fr14,fr12
+	fadd	fr15,fr13
+	fmov	@r1+,dr6
+	fmul	fr0,fr6
+	fmul	fr1,fr7
+	fadd	fr7,fr6
+	fmov	@r1+,dr14
+	fmul	fr2,fr14
+	fadd	fr14,fr6
+	fmul	fr3,fr15
+	fadd	fr15,fr6
+	fmov	@r1+,dr4
+	fmul	fr0,fr4
+	fmul	fr1,fr5
+	fadd	fr5,fr4
+	fmov	@r1+,dr14
+	fmul	fr2,fr14
+	fadd	fr14,fr4
+	fmul	fr3,fr15
+	fadd	fr15,fr4
+	fschg
+	P3CC	fr12, fr10, 0
+	P3CC	fr13, fr10, 4
+	P3CC	fr6, fr10, 8
+	P3CC	fr4, fr11, 12
   .endif
 	add	#48,r7
 	dt	r2
@@ -707,6 +828,10 @@
 	bra	.Lloop\@
 	nop
 .Ldone\@:
+	fmov.s	@r15+,fr15
+	fmov.s	@r15+,fr14
+	fmov.s	@r15+,fr13
+	fmov.s	@r15+,fr12
 	rts
 	mov	#0,r0
 .endm

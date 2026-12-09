@@ -1029,6 +1029,145 @@ build were running.
   - Self-test: tests/mem/anon_heap_selftest.pad reads the MTitle object on the heap through D_00872CAC
     (+0x84 == 60.0f, +0x80 idle counter >= 600).
 
+**Integration suite** (2026-12-09; b19 objects + the patch sources; FULLMMU, RAM32; private harness copy with
+harness_anon_table.patch; build-mem/anon_suite.sh; emulator numbers).
+
+| build | pad | result |
+|---|---|---|
+| anon 1 MiB | anon_heap_selftest | PASS: MTitle at 0x00B0E580 on the heap, +0x84 == 60.0f, counter >= 600 at field 5020 |
+| anon 1 MiB, stock harness | anon_heap_selftest | FAIL as expected at the first heap read ("last unmapped 0x00b0e580") |
+| a64 (64 KiB) | anon_heap_selftest | PASS |
+| a64 (64 KiB) | title_bgm (map lines, earlier link) | PASS 183/183 |
+| anon 1 MiB | title_idle | PASS |
+| anon 1 MiB | title_bgm | PASS |
+| anon 1 MiB | b19_save | FAIL at step 21: the create-system-data dialog never draws. **Not ANON:** the non-ANON base from the same objects fails identically. The pad came with the b20-b22 VMU fixes, which these b19 objects lack. |
+| anon 1 MiB | b19_reload | not meaningful without a save |
+
+**RAM vs the physical layout** (same objects, title_bgm, RAM32):
+- **PS2 memory taken from KOS.**
+  - Base: window 4 MiB + heap 21 MiB + 3 x 64 KiB.
+  - ANON 1 MiB: data page 1 MiB + pool 23,552 KiB.
+  - About the same total. The pool covers all of [0x800000, EndOfHeap) up front, so RAM32 gains no free KOS heap
+    from the grain alone.
+- **KOS headroom.**
+  - Lowest "arena free" at thread start: base 93 KiB, ANON 1 MiB 1,115 KiB, a64 79 KiB.
+  - Peak "kos heap used": base 27,160 KiB, ANON 1 MiB 26,969 KiB.
+- **Pool use at the end of the flow.**
+  - 1 MiB grain: 320 of 368 frames (3 MiB never touched).
+  - 64 KiB grain: 206 of 371 frames (10.3 MiB never touched).
+- **The real gain.** The 64 KiB grain needs about 13.2 MiB of frames where the PS2 layout reserves 24 MiB. That
+  saving is only realised by a pool sized below the full range, which is the stock 16 MiB path. Since b29
+  (section 16.1) RAM32 also runs at 64 KiB grain, because the pool now includes the overlay room.
+
+## 16. Stock 16 MiB: where b25/b28 + ANON stops, the budget, and ranked savings (2026-12-09; emulator)
+
+### 16.1 Overlay images come out of the ANON pool (b26 regression, fixed for b29)
+
+- **The b26 failure.** With ANON, the pool takes all of the KOS heap except PSHEAP_RESERVE_ANON (1.5 MiB).
+  dc_overlay.c allocated each SH-4 overlay image from the KOS heap: ENM_DAY 1,022,240 B, ENM_NIGH 1,401,632 B,
+  bosses up to 283,232 B (MORAY). Every stage with enemies halted ("OVL: BIN/ENM_DAY.SH4: no memory for 1022240 B",
+  then "GAME: MISSING overlay image"). The title and VMU pads load no overlay, so the section 15 suite did not see it.
+- **Fix** (psmem_anon.patch, b29):
+  - dc_vmem: `dc_vm_anon_carve` / `dc_vm_anon_uncarve`. Platform blocks (64 KiB aligned, P1) are taken from the
+    top of the pool, in the part ANON's bump pointer has not reached. Allocation is first fit; free blocks merge;
+    a free lowest block goes back to ANON in whole grains. ANON's limit (`abytes`, the "of N frames" figure)
+    drops while blocks are out. So overlays and PS2 pages share one budget, and there is no reserve to guess.
+  - dc_overlay.c: images are carved first, and fall back to KOS memalign (non-ANON builds are unchanged).
+  - dc_psmem.c: the pool is sized for the range plus PSMEM_OVL_ROOM (2 MiB; the largest pair resident at once is
+    ENM_NIGH + MORAY = 27 frames). Grain 1 MiB is picked only when the pool covers both. RAM32 (26.2 MiB free)
+    therefore runs at 64 KiB grain; section 15 measured that grain through SELECT FILE.
+- **Tests.**
+  - `make -C tests/mem anon`: 64 KiB grain 23/23, 1 MiB grain 20/20 (adds carve, carve_too_big, uncarve).
+  - Host stress of the carve list: 200,000 random carve/uncarve pairs per grain, sized like ENM and boss
+    images, with ANON growing underneath. The zone stays contiguous and is fully returned at the end.
+- **Gate** (build-mem/suite2.sh, FULLMMU, RAM32, private harness; stage pads from
+  `tests/stage/stage_pad.py ID --load-only`; pass = ms_state 7 and no FAULT line):
+
+| objects | pad | result |
+|---|---|---|
+| b28 + ANON | stage_0x3C (ENM_NIGH) | image carved at 0x8ddf0000; **ms_state 7 at field 6568, 0 FAULT**. Then halts on `GAME: computed call to overlay code 008e6690, not resident`, which the non-ANON b28 run (build-stage/run_b28_0x3C, state 7 at 6578) shows identically |
+| b28 + ANON | stage_0x18 (ENM_DAY) | image carved at 0x8de50000; **ms_state 7 at field 6501, 0 FAULT**. Then no stage music within 9,000 fields; the non-ANON b28 Dragon Road run (build-stage/run_b28, state 7 at 6526) stalls the same way |
+| b28 + ANON | title_idle, title_bgm, anon_heap_selftest | PASS, PASS, PASS (pool 24,832 KiB at 64 KiB grain) |
+| b28 + ANON | b19_save | FAIL at step 54: the OK press on "create game data in this file?" starts no save. **Not ANON:** non-ANON b28 objects (build-mem/snap28) fail identically. b26 passed this pad, so it is a b27/b28 regression |
+| b25 + ANON | stage_0x18, stage_0x3C | ms_state 7 at 6469 / 6536, images carved. Their FAULTs (pc 003fd670, pc 00255a30) match the non-ANON b25 runs exactly |
+
+### 16.2 Where it stops at 16 MiB (no --ram32; title_bgm.pad)
+
+| build | result |
+|---|---|
+| b25, physical PS2 block (tree) | `psmem: heap 6 MiB` (free before 11,070 KiB), then **HEAP EXHAUSTED: STATIC cannot satisfy 0x2FF00** in config 0 (boot). Never reaches the title |
+| b25 + ANON (64 KiB grain) | Boots, config 0 complete, **config 1 (MTitle) load**: `dc_vmem: FATAL out of ANON frames` at va 0x01650000 (TEMP), field ~490. Pool 8,448 KiB = 132 frames (free before 10,036 KiB, reserve 1,536) |
+| b25 + ANON + heap-free release (16.4 item 1 prototype) | Same point (va 0x016C02D0): 10 frames released, high water 81 before config 1, then 132 used during the MTitle load |
+
+### 16.3 Budget at 16 MiB (b25 + ANON, measured)
+
+| item | KiB | source |
+|---|---:|---|
+| system area + KOS main stack | 128 | |
+| ELF image to `_end` | 4,001 | .text 2,183 (hot game functions 1,171; KOS, libs, platform 1,003), .rodata 420, .data 146 (`sndfi_img` 130), .bss 1,233 |
+| cold frames (DC_COLD_FRAMES 16) | 1,024 | |
+| PS2 window data page [0x700000,0x800000) DIRECT | 1,024 | data, 354 of 371 4 KiB pages non-zero (section 14) |
+| platform KOS heap at SELECT FILE | ~1,050 | census below, production only |
+| PSHEAP_RESERVE_ANON headroom left | ~540 | 1,536 reserved; arena free fell to 126 KiB after the 5 EE threads |
+| **ANON pool** | **8,448** | **132 frames of 64 KiB**: PS2 window bss/data above 0x800000, the PS2 heap, and the overlay images (16.1) |
+
+**What the pool must hold** (census link of b25 + ANON at 64 KiB grain, RAM32, title_bgm.pad to SELECT FILE: PASS):
+- At SELECT FILE: **184 frames (11,776 KiB)**. That is 16 image/bss pages above 0x800000 + 168 heap pages.
+  The 16 MiB pool is **52 frames (3,328 KiB) short** for the title alone.
+- Live PS2 heap at SELECT FILE (walk of the game's free lists): STATIC 4,078 KiB of 4,400, TEMP 4,082 of
+  11,389, TEMP_SMALL 216. About 8.4 MB live, so even perfect packing needs about 147 frames with the image pages.
+- Pages wholly inside free blocks but still backed (`freescan`): 47 frames (3,008 KiB) at SELECT FILE, and 71
+  (4,544 KiB) at the MTitle peak. These are frames ANON keeps after the game freed the data.
+- Stage (no ANON stage run without faults before b28; lower bound from HEAP_ALLOC lines of the b24 0x3C run):
+  config 2 adds 50 heap pages over the title's union. Add the overlay images (ENM_NIGH + boss: up to 27 frames).
+  So the stage needs roughly 260 frames against 132.
+
+**Platform KOS heap by caller at SELECT FILE** (census, live bytes):
+- EE thread stacks (dc_ps2k_thread, 5 x 64 KiB): 327,680.
+- KOS thread stacks (thd_create_ex): 262,144. That includes 2 diagnostic threads of the census build.
+- IOP_sysmem_4 (SNDFI AllocSysMemory): 204,800.
+- dc_mips_rt resolve_slow table: 99,328.
+- fs_iso9660 cache: 65,536.
+- cri_adxf sector table: 38,264.
+- cri_adxt worker: 32,768.
+- aica_ast: 34,312.
+- kthread structs: 23,040.
+- maple: 16,384.
+- Smaller items: ~25,000.
+- The SE staging (sndf heap_ptr) is already released after upload: live 4,096, peak 200,704.
+
+**Stack high water** (painted stacks, stage 0x3C run):
+- EE threads 2-5: 188 / 3,192 / 2,932 / 772 B of 64 KiB each.
+- KOS threads: adxf 1,120 of 16 KiB, aica-adxt 808 of 16 KiB, gdrom 328 of 8 KiB, iop 316 / 316 / 760 of 16 KiB,
+  iop-timer 212 of 8 KiB, the 32 KiB default-stack threads at most 1,276.
+
+### 16.4 Ranked savings (exact sizes; frames = KiB / 64)
+
+| # | measure | saves | owner / gate |
+|---|---|---:|---|
+| 1 | **Give ANON frames back when the game frees heap data.** Wrap the two block-heap frees (func_000D57A0, func_000D56E0) and release the 64 KiB pages wholly inside the freed payload (`dc_vm_anon_release`, frame free list). Prototype: build-mem/wip2 (dc_heaprel.c). Guard: only blocks inside their descriptor's current region, which skips the section 11.1 post-switch frees. | up to 47-71 frames (3.0-4.5 MiB) at the title; more across stage loads | memory (me). The prototype alone released only 10 frames before the 16 MiB title FATAL: config 0 -> 1 leaves its data in pages the new layout calls free without any free call. Next step: at func_000D61D0, release the free-interior pages of heaps 2-11 while pinning pages that hold a block still allocated before the switch (the 11.1 holders) |
+| 2 | Boot-only hot code to .cold (coldsplit input = title + gameplay re-arm hits) | up to 893 KiB (b18 boot figure; resident game .text is 1,171 KiB) | memory + lead link; needs one b28 re-arm run |
+| 3 | DC_COLD_FRAMES 16 -> 8 | 512 KiB | memory; page-in rate in gameplay |
+| 4 | EE thread stacks: clamp 4 x PS2 size to [8 KiB, 512 KiB] instead of [64 KiB, ...] (threads 2-6: 8, 16, 16, 32, 8 KiB) | 240 KiB | platform (dc_ps2k_thread.c); high water <= 3.2 KiB measured |
+| 5 | RELEASE=1 drops dc_adx.o (264,372 B .bss + 2,184 B) and showcase.o (3,557 B) | 264 KiB | lead (already in `make dist`) |
+| 6 | KOS thread stacks sized to high water + margin (8 KiB default for the 32 KiB threads, 4 KiB for iop/adxf/aica-adxt/gdrom/iop-timer) | ~150 KiB | platform/AICA owners |
+| 7 | IOP emulation: SNDFI AllocSysMemory 204,800 B, `sndfi_img` 133,360 B .data | up to 330 KiB | AICA |
+| 8 | PVR `ta_pool` 262,144 B .bss sized to the measured peak | up to 200 KiB | PVR |
+| 9 | Overlay MIPS text not loaded into ANON (dc_overlay_load reads header + data only; the text is never executed or read) | ENM_DAY 6 frames (384 KiB), ENM_NIGH 10 (640 KiB); stages only | memory/overlays |
+| 10 | Overlay SH-4 images paged from disc through dc_vmem like .cold (fixed link address, cold frame pool) instead of resident | up to 1,369 KiB (ENM_NIGH) + 277 (boss), minus page frames; stages only | overlays + memory |
+| 11 | cri_adxf ring NZSLOT 4 -> 2 (`g_ring` 131,072 B) | 64 KiB | platform; ADXF wait under load |
+| 12 | fs_iso9660 init skipped (nothing opens /cd) | 64 KiB | platform (main.c KOS_INIT_FLAGS) |
+| 13 | dc_mips_rt resolve table 99,328 B as build-time .rodata or a smaller hash | up to ~50 KiB | platform |
+| 14 | GS-PVR `upl` 69,632 B + `views` 35,328 B, AICA `wv` 65,536 B sized to peaks | up to ~100 KiB | PVR / AICA |
+| 15 | One shared dcache_purge_all buffer (`buffer.5`, `buffer.8`: 2 x 16,384 B) | 16 KiB | bss_trim.patch item 1 |
+| 16 | PSHEAP_RESERVE_ANON 1,536 -> 1,152 KiB (production growth ~1,050 KiB at SELECT FILE) | 384 KiB | memory; only with stage-run headroom data |
+
+- **For the title (deficit 52 frames, 3,328 KiB):** items 2-8 and 11-15 total about 2,900 KiB (45 frames). Item 1 at
+  its title figure (47+ frames) closes the gap with margin.
+- **For stages (roughly 128 frames short):** item 1 must work across mode switches (switch-time release), and
+  items 9-10 together cover up to 2.3 MiB.
+- **Without items 1 and 10, stock 16 MiB cannot run a stage.**
+
 ## Needs physical hardware
 
 - UTLB/ITLB miss cost: the emulator gives 4.2 µs per soft miss including a flush.

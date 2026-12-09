@@ -506,7 +506,7 @@ check('ovl test: overlay patches, loader + FILEIO "3100" evidence, DCO1 images, 
 # 21. implicit argument forwarding (docs/ABI_AUDIT.md section 21): argmask_forwarder + force_bin_fwd patches, trampoline +
 # registration evidence, ind_forwarder keeps exactly 0x1084F0 / 0x108500, mips2c loadMem passes the size with the rule
 r = subprocess.run([sys.executable, os.path.join(PORT, 'tests', 'audit', 'fwd', 'run.py')], capture_output=True, text=True)
-check('fwd test: register forwarders translated from the binary + 11 non-tail computed + 4 direct + 2 this-vcall forwarders (HEAP_ALLOC BAD 0x125A300; b22 vector::at abort)',
+check('fwd test: register forwarders translated from the binary + 11 non-tail computed + 4 direct + 2 this-vcall + 3 defined-register forwarders (+ 32 verified temporaries) (HEAP_ALLOC BAD 0x125A300; b22 vector::at; b23-b24 tea 0x74E02F86)',
       r.returncode == 0 and 'fwd test: 0 failures' in r.stdout,
       '\n'.join(l for l in r.stdout.splitlines() if l.startswith('FAIL')) or r.stderr[-300:])
 
@@ -528,6 +528,31 @@ check('afsone test: size-0 one. entries keep a zero slot (FD750 child count 0x20
 r = subprocess.run([sys.executable, os.path.join(PORT, 'tests', 'audit', 'xargs', 'run.py')], capture_output=True, text=True)
 check('xargs test: stack-arg callees called by a non-func_ name go through dc_xargs.c (0x22D450 args 9-10)',
       r.returncode == 0 and 'xargs test: 0 failures' in r.stdout,
+      '\n'.join(l for l in r.stdout.splitlines() if l.startswith('FAIL')) or r.stderr[-300:])
+# 28. data-window code pointers the link closure misses (docs/ABI_AUDIT.md section 28): gamelink_walked_tables.patch
+# (record arrays walked by a pointer), 0x1F84C0 / GIM_SONIC_SPRING evidence, data_fnptr.py report (b25 FAULT pc 003fd670)
+r = subprocess.run([sys.executable, os.path.join(PORT, 'tests', 'audit', 'datafn', 'run.py')], capture_output=True, text=True)
+check('datafn test: walked record arrays link their function pointers (gimmick table 0x7BFE10, 0x3FD670)',
+      r.returncode == 0 and 'datafn test: 0 failures' in r.stdout,
+      '\n'.join(l for l in r.stdout.splitlines() if l.startswith('FAIL')) or r.stderr[-300:])
+# 29. function addresses behind a NULL hole (data) or a split lui/addiu (code) (docs/ABI_AUDIT.md section 29):
+# gamelink_fn_table_holes.patch, mips2c_fold_window.patch, CRI DVCI/MFCI +0x60 and func_00583120 evidence, data_fnptr
+# FAIL table / code_fnaddr reports
+r = subprocess.run([sys.executable, os.path.join(PORT, 'tests', 'audit', 'fnaddr', 'run.py')], capture_output=True, text=True)
+check('fnaddr test: holed function tables (CRI cvFs +0x60) and far lui/addiu pairs (func_00583120) are linked and folded',
+      r.returncode == 0 and 'fnaddr test: 0 failures' in r.stdout,
+      '\n'.join(l for l in r.stdout.splitlines() if l.startswith('FAIL')) or r.stderr[-300:])
+# 30. overlay functions reached only through a pointer (docs/ABI_AUDIT.md section 30): overlays_ptr_entries.patch,
+# ENM_NIGH 0x8E6690 evidence (b28 0x3C `computed call to overlay code 008e6690, not resident`), ovl_fnset report
+r = subprocess.run([sys.executable, os.path.join(PORT, 'tests', 'audit', 'ovlfn', 'run.py')], capture_output=True, text=True)
+check('ovlfn test: overlay code pointers (formed, data, main data) are starts of the overlay function set (ENM_NIGH 0x8E6690)',
+      r.returncode == 0 and 'ovlfn test: 0 failures' in r.stdout,
+      '\n'.join(l for l in r.stdout.splitlines() if l.startswith('FAIL')) or r.stderr[-300:])
+# 31. EE preemption across native waits (docs/ABI_AUDIT.md section 31): ee_preempt.patch, host model of
+# dc_ps2k_thread.c (b29 DR hang: CRI server threads 3/4 woken by the INTC dispatcher starve), native_waits table
+r = subprocess.run([sys.executable, os.path.join(PORT, 'tests', 'audit', 'eesched', 'run.py'), '--quick'], capture_output=True, text=True)
+check('eesched test: wakes from IRQ / dispatcher preempt at poll points and native waits; no pending outlives a poll point (b29)',
+      r.returncode == 0 and 'eesched test: 0 failures' in r.stdout,
       '\n'.join(l for l in r.stdout.splitlines() if l.startswith('FAIL')) or r.stderr[-300:])
 
 # patch state from the code content (tests/audit/patchstate.py): the eediv / layout / stackarg tests skip patch(1) when the

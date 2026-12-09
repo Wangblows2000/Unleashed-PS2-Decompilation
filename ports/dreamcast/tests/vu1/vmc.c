@@ -14,6 +14,7 @@ int vmc_open(vmc_t *v, const void *blob, uint32_t size) {
     return 0;
 }
 
+void (*vmc_vu_hook)(void);
 int vmc_feed_vif(const uint32_t *w, uint32_t n) {
     while (n) {
         uint32_t code = *w++, cmd = (code >> 24) & 0x7F, imm = code & 0xFFFF; n--;
@@ -28,6 +29,7 @@ int vmc_feed_vif(const uint32_t *w, uint32_t n) {
         int r = dc_vu1_vifcode(code, w, n);
         if (r < 0 || (uint32_t)r > n) return -1;
         w += r; n -= (uint32_t)r;
+        if (vmc_vu_hook && (cmd == 0x14 || cmd == 0x15 || cmd == 0x17)) vmc_vu_hook();   /* tests: after each VU1 run */
     }
     return 0;
 }

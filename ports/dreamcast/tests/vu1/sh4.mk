@@ -132,7 +132,7 @@ $(MV)/native_sh4.o: $(VU1_SRC)/dc_vu1_native_sh4.c
 $(MV)/native_f.o: $(VU1_SRC)/dc_vu1_native.c $(VU1_SRC)/dc_vu1.h $(VU1_SRC)/dc_vu1_rt.h
 	@mkdir -p $(MV)
 	kos-cc $(MVCFL) -ffp-contract=off -DDC_VU1N_FTRV=1 -c $< -o $@
-$(MV)/vmc.o: tests/vu1/vmc.c tests/vu1/vmc.h $(VU1_SRC)/dc_vu1.h
+$(MV)/vmc.o: $(dir $(MVSRC))vmc.c $(dir $(MVSRC))vmc.h $(VU1_SRC)/dc_vu1.h
 	@mkdir -p $(MV)
 	kos-cc $(MVCFL) -c $< -o $@
 # corpus.o / corpus_close.o (a pattern stem cannot be empty: one static pattern rule for both)

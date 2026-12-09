@@ -1,0 +1,20 @@
+diff -ru a/ports/dreamcast/tools/gamelink.py b/ports/dreamcast/tools/gamelink.py
+--- a/ports/dreamcast/tools/gamelink.py	2026-12-09 04:48:26.652530416 +0000
++++ b/ports/dreamcast/tools/gamelink.py	2026-12-09 04:48:26.684531161 +0000
+@@ -1435,7 +1435,15 @@
+                     addr_sym.setdefault(a, ts[0])
+                     if re.match(r'^func_[0-9A-F]{8}$', s): aliases[s] = ts[0]
+             for x in sorted(dd):
+-                if addr_of(x, names) == a: addr_sym.setdefault(a, x)
++                b = addr_of(x, names)
++                if b == a: addr_sym.setdefault(a, x)
++                # every OTHER original function this object defines under its own name (multi-instance family files
++                # compiled as one unit, SYMBOL-named instances): without the address -> name entry fnptr.c leaves data
++                # words that point at it raw (b25 0x3C: vtable 0x8510F0 slot 1 = 0x255A30, linked as
++                # CMessageProcess_..._MsgResetForRestartStageBeforeSet_vfunc01, reached message dispatch 0x10C1A0 as
++                # a MIPS address; 681 such functions in b25). force_bin / bin2asm addresses keep their translation.
++                elif (b is not None and TEXT_LO <= b < TEXT_END and b not in force_bin and b not in bin_fallback
++                      and x in tsyms(obj)): addr_sym.setdefault(b, x)
+                 cv = mwmangle.convert(x) if x.startswith('_Z') else None
+                 if cv and cv[0] in names: defmw.setdefault(names[cv[0]], (x, cv[1]))
+             if '/families/' in path and inst is None:

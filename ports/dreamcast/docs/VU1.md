@@ -722,6 +722,47 @@ Exactness evidence (flycast):
   per frame), piece kicks 23.4 -> 13.1 us (6.0 -> 3.4 ms), the clipper's polygon kicks 9.6 -> 6.8 ms; objects phase
   strip begin 3,048 -> 2,760 ns, end 1,264 -> 1,117 ns, kick stage 26.4 -> 24.9 ms (b20: 24.5). flycast timing is
   deterministic: the same ELF twice gives identical frame times in every phase (run_vs_b0 / run_vs_b0r).
+- Strip batches (`DC_VU1_TA_SBATCH`, 2026-12-09; src/pvr side build-pvr/strip_batch.patch): consecutive strip packets
+  with identical tag words share one begin / end, across VU1 program runs. The parser at such a tag does prim_reset
+  only (EOL on the open strip, history dropped), which `gs_pvr_vu_next` replays. Kernel side (dc_vu1_native.c):
+  - `kick` passes batch mode; the first strip packet: begin, convert, the batch stays open (`fb_k`,
+    `dc_vu1_ta_sopen` = `fb_open`); a later one: the scan, `gs_pvr_vu_next(tag, k)` with k->pre / last still the
+    previous packet's, then `ta_conv(k, g, n, 1)` (nput / ntri summed; last / pre / pfx this packet's); refused: end,
+    then begin as before.
+  - end needs only the last vertex's 12 words: `fb_keep` copies them per packet (48 B), end gets (copy, 1), so a close
+    after the packet's VU buffer is reused reads the right words.
+  - Closes: gs_pvr.c calls `dc_vu1_ta_close()` at every external entry except gs_pvr_vu_* (dc_gs_gif_stream: XGKICK,
+    DIRECT, PATH3; flip, privileged writes, bind / unbind, attach / detach, report, zfit, budget); the kernel closes
+    before its own XGKICKs (`kick`, `kick_fan` fallbacks, lib_emit's empty kicks) and at lib_path entry. sopen is
+    cleared before end. `-DDC_VU1_TA_SBATCH=0`: per-packet begin / end as before (tests).
+  - Tests: `vmc_vu_hook` (tests/vu1/vmc.c) runs after every MSCAL / MSCALF / MSCNT; vstress `-DSTRESS_IL=n
+    [-DSTRESS_IL_FLIP]` and meshview `-DMV_IL=n` inject GS traffic there (a flat triangle through dc_gs_gif_stream,
+    every 3rd an unbind, every 61st a flip), i.e. while a batch is open; meshview closes the batch after each kick
+    before reading the pool (as the next GS entry would).
+- Checks (flycast): meshview `cd` / `cdx` (`-DMV_ALLMESH`, build-vu1/pv10/t1): 0 differing words, raw pool hashes and
+  pixels equal to the unbatched build (pv9/t1), meshcheck 0 / 114. Interleaved (`-DMV_IL=3`, pv10/t2 vs t3 with
+  SBATCH=0): raw pool hashes equal in all 228 cases. Both showed mesh 32 textured with 4 words direct vs parser (the
+  clear sprite's z): a meshview start-state artifact, not gs_pvr. A frame carries the depth fit and GS registers (PRIM,
+  the last ST / Q) from the run before; the injected PACKED RGBAQ triangle (textured STQ under the mesh's PRMODE)
+  samples the fit with that Q, so one parser warm-up left the parser run and the direct run on different fits.
+  meshview now warms up twice (dm -2, -1; src/pvr's build-pvr/il/meshview_il_gate.patch): MV_IL=3 with SBATCH 0 / 1,
+  and with MV_IL_FLIP, 0 differing words, 0 meshes (build-pvr/il/run_w2-w4).
+  vstress SBATCH=1 vs 0: counts and GS-PVR identical in every phase, also interleaved with flips (`-DSTRESS_IL=7
+  -DSTRESS_IL_FLIP`, phases 0-3; build-vu1/pv10/run_il1 vs run_il0).
+- Objects phase profile (build-vu1/pv10/run_sp10): 1,758 of 1,841 strip packets per frame join (83 begins); next
+  1.8 us per packet against begin 2.76 + end 1.12 us; kick stage 24.9 -> 22.7 ms (the per-packet copy was a memcpy
+  call then: inline now).
+
+| Phase (flycast vstress, same gs_pvr.c) | SBATCH=0 (pv10/run_vs_o) | SBATCH=1 (pv10/run_vs_t) | Change |
+|---|---|---|---|
+| objects+characters | 86.7 ms | 83.8 ms | -3.4 % |
+| terrain only | 54.8 ms | 54.7 ms | -0.1 % |
+| 1x | 141.4 ms | 138.2 ms | -2.2 % |
+| 2x | 287.0 ms | 280.8 ms | -2.2 % |
+| 4x | 590.9 ms | 577.8 ms | -2.2 % |
+| 1x high camera | 149.0 ms | 145.9 ms | -2.1 % |
+| 1x GS parser | 155.8 ms | 155.6 ms | -0.1 % |
+
 - last.png direct vs parser (`_` vs `u`, `x` vs `xu`): 0 differing pixels for Sonic and stg174, untextured and textured
   (`x`: 64x64 RGB565 checker bound at TEX0, MV_TBP). Also 0 against HEAD's phase-1 build.
 
@@ -887,7 +928,7 @@ The four suggested cuts, against the kernels:
   0-255, Z saturation, the guard band) and changes results.
 - Vertices in registers: within a pass every vertex stays in registers. Between passes it goes through the GIF packet,
   which is the program's output and is written anyway. The constants are reloaded (40 + 35 loads per vertex); a load
-  beside an FP op costs ~3.8 ns on flycast, so keeping them in the XF bank or loading FMOV.D pairs saves < 0.1 us.
+  beside an FP op costs ~3.8 ns on flycast, so keeping them in the XF bank or loading FMOV.D pairs saves < 0.1 us (pairs: done, exact cut 3).
 - Store queues: pass 4 fills the TA pool with movca.l (no read before the write). Store queues straight to the TA FIFO
   replace the PVR side's pool-to-FIFO step, so they belong with the gs_pvr_vu interface.
 
@@ -897,6 +938,39 @@ Exact cuts:
 2. Pass 3 k3 variants (`vu1n_p3k_*`, "Native kernels"): no l3 lane, no C3 * l3 multiplies, alpha a stored constant:
    740 -> 590 ns/v. Every lit batch of the scene qualifies (host count: 280,000 of 280,000).
 Tried and dropped: pass 4's entry conversion inlined in the open-strip loop (421 -> 418 ns/v, +340 bytes).
+3. Constant pair loads (2026-12-09, build-vu1/pv8): kc_build lays K2 / K3 out so pass 2 and pass 3 read their
+   constants as FMOV.D pairs (FPSCR.SZ = 1 only around pair loads and FP arithmetic; register moves and clamps run
+   with SZ = 0). K2: MVP in lane pairs (KMVP), the scalars in order of use from index 20, every pair 8-byte aligned;
+   K3: L at 6, C at 22, lanes 0 / 1 interleaved per coefficient, then lane 2, then lane 3 (K3P); pass 3 saves and uses
+   fr12-15 as pair temporaries. Same operations in the same order per lane (only the lanes' interleaving and the
+   load width change). Per vertex: pass 2 (L) 40 -> 22 constant loads, pass 3 k3 24 -> 12. Profile
+   (build-vu1/pv7/run_spc7 -> pv8/run_sp8b): pass 2 1,121 -> 1,053 ns/v, pass 3 589 -> 514 ns/v; ~3.8 ns per load
+   saved, as the cost model says. Gate: meshcheck 114 meshes 0 mismatches, meshview TA compare 0 differing words, raw
+   TA hashes and pixels equal to pv7 (pv8/t1); the general pass-3 variants (test flag `-DDC_VU1N_NOK3` forces them;
+   no game batch uses them) give the same TA words (pv8/t2). The 2-bone skin rows: exact cut 4. Host: meshrun -N on the close corpus (with and without
+   NOK3) and the vstress scene (375,040 runs) 0 mismatching runs, gif_close identical. Non-profile vstress
+   (build-vu1/pv7/run_vs_t -> pv8/run_vs_t; counts and GS-PVR identical): objects 91.5 -> 87.9 ms, terrain 54.5 ->
+   54.6, 1x 146.1 -> 142.4, 2x 296.8 -> 288.9, 4x 610.3 -> 594.8, high camera 154.1 -> 150.1, GS parser 160.8 ->
+   157.1 ms.
+
+4. Skin pairs (2026-12-09, build-vu1/pv11): the skin in pass 2 (`vu1n_p2_S2` / `S1`, XF bank) runs with
+   FPSCR.SZ = 1 from its first load to the end of the clip transform. Position, normal and each bone row (two
+   pairs: elements 0 1, then 2 and the unused w) are FMOV.D loads; elements 0 1 are blended as a pair, copied with
+   one pair move for the normal, and multiplied in place; element 2's product goes into the position / normal
+   component at its last use, so P2 / N2 stay in fr0 / fr4 and dr12 / dr14 are free again for the next row (P0 P1
+   dr8, N0 N1 dr10). Same operations on the same operands in the same order per element as skin_c (the products and
+   sums only commuted). P is no longer written to the record: two pair moves (`fmov dr8,xd4`, `fmov dr0,xd6`) put it
+   in the FR bank's fr4-6 for the clip transform (no store and reload; every C reader of P runs skin_c first: the
+   library path, the C passes). skrec_t is now A, B, N, P, 8-byte aligned, so N goes out as two pair stores (rec + 8,
+   + 16; + 20 gets a dead lane); pass 3 reads N through the same pointer; the FTRV variants read P at rec + 20.
+   S2 per vertex: 184 -> 151 instructions from the skin to Q's divide, 34 -> 20 loads, 6 -> 2 stores.
+   Gates: meshview `d` / `dx` (normal corpus: 159 S2 and 238 S1 batches, fallback 0)
+   and `cd` / `cdx` (build-vu1/pv11/t1): meshcheck 0 / 114 against the translation, TA compare 0 differing words,
+   raw TA hashes and pixels equal to pv10/t1 in all 228 cases each. Host meshrun -N: corpus / corpus_close GIF equal
+   to the reference, scene 375,040 runs 0 mismatching. meshview `d` native ns/v: 51e3322a 2,534 -> 2,490,
+   3c86d23c 2,359 -> 2,296. vstress (build-vu1/pv10/run_vs_t -> pv11/run_vs_t; counts and GS-PVR identical in every
+   phase): objects 83.8 -> 82.8 ms, terrain 54.7 -> 54.7, 1x 138.2 -> 137.3, 2x 280.8 -> 278.8, 4x 577.8 -> 574.1,
+   high camera 145.9 -> 144.9, GS parser 155.6 -> 154.4 ms.
 
 Frames, non-profile build, the same tree (b19 + vu1_ta_amin; logs build-vu1/pv/run_vs_tree, run_vs_pv2). Vertex,
 batch, packet, TA and flush counts are identical; kick errors and evictions 0:

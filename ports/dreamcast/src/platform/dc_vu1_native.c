@@ -62,8 +62,9 @@ AI int gb_ok(float g) {
 
 /* skinned vertex: bone rows (51e3322a: M = A * (1 - pos.w) + B * pos.w, A = bone[uv.w], B = bone[uv.z]; 3c86d23c:
  * M = A = bone[pos.w]), then P = M * (pos, 1) (xyz: the program's P.w is never read) and the unnormalised N = M3x3 * n.
- * 32 bytes on SH-4 (assembly offsets: A 0, B 4, P 8, N 20). */
-typedef struct { const float *A, *B; float P[3], N[3]; } skrec_t;
+ * 32 bytes on SH-4, 8-byte aligned (assembly offsets: A 0, B 4, N 8, P 20; the assembly pass 2 stores N as FMOV.D
+ * pairs and leaves P unwritten (lane 20 gets a dead value): it keeps P in registers; every C reader of P runs skin_c). */
+typedef struct __attribute__((aligned(8))) { const float *A, *B; float N[3], P[3]; } skrec_t;
 #ifdef DC_VU_SH4
 typedef char skrec_size_check[sizeof(skrec_t) == 32 ? 1 : -1];
 #endif
@@ -120,19 +121,26 @@ int vu1n_p3k_L(vu1n_p3_t *a); int vu1n_p3k_LI(vu1n_p3_t *a); int vu1n_p3k_S(vu1n
 /* Constant cache: the pass-2 / pass-3 constants and the precheck result, reused while dc_vu1_kgen (dc_vu1.c: translated
  * runs, reset, EE access, UNPACK into 218-219 / 730-731 / 1016-1019; here: a packet over them) and the kernel are
  * unchanged.  The guard band's lower limits (VF16: the register, or the qword at VI6 on a cont entry) are read and
- * checked per batch into K2 28 / 30 / 32.
- * K2: 0 2^-12, 1 MAXF bits, 2-17 MVP lane-major (lane i: M0i M1i M2i M3i), 18 FMIN, 19 s25x, 20 s24x, 21 s25y, 22 s24y,
- *     23 s26x, 24 s27x, 25 s26y, 26 s27y, 27 s26w, 28 g0, 29 h0, 30 g1, 31 h1, 32 g3, 33 h3, 34 s26z, 35 s27z, 36 s25w,
- *     37 s24w, 38 255, 39 16, 40 FMIN, 41 2^31
- * K3: 0 2^-12, 1 cap rgb (VF18.y), 2 cap a (VF18.z), 3 FMIN, 4 MAXF, 5-20 L lane-major, 21-36 C lane-major
+ * checked per batch into K2 29 / 31 / 33.
+ * K2 (laid out for the assembly's FMOV.D pair loads: every pair at an 8-byte boundary, in the order pass 2 uses them):
+ *     0 2^-12, 1 MAXF bits, 2 FMIN (Q), 3 -, 4-19 MVP in lane pairs (x y, then z w; per pair M0 M0' M1 M1' M2 M2' M3
+ *     M3': K[4 + 8p + 2j + l] = coefficient j of lane 2p + l), 20 s25x, 21 s24x, 22 s25y, 23 s24y, 24 s26x, 25 s27x,
+ *     26 s26y, 27 s27y, 28 s26w, 29 g0, 30 h0, 31 g1, 32 h1, 33 g3, 34 h3, 35 s26z, 36 s27z, 37 s25w, 38 s24w, 39 255,
+ *     40 16, 41 FMIN, 42 2^31
+ * K3: 0 2^-12, 1 cap rgb (VF18.y), 2 cap a (VF18.z), 3 FMIN, 4 MAXF, 5 -, 6-21 L, 22-37 C, each matrix laid out for
+ *     the assembly's FMOV.D pair loads (K3P): lanes 0 and 1 interleaved per coefficient, then lane 2, then lane 3
  * k3: L lane 3 = (+-0, +-0, +-0, 1.0), C lane 3 = (+-0, +-0, +-0, c), c and the rgb lanes' C3 normal or zero (every lit
  *     batch of the game: the light matrix's ambient row, alpha from VF12.w): for any finite normal l3 = max(+-0 + 1.0, 0)
  *     = 1, C3 * l3 = C3 exactly, the alpha lane is (+-0 sums) + c, clamped as pass 3 clamps it: a3 = its FTOI0.  The
  *     assembly k3 variants use that (same values, fewer operations); inputs with exponent 255 are the documented VU
  *     difference either way (docs/VU1.md "Float"). */
+#define K3P(i, k) ((i) < 2 ? 2 * (k) + (i) : 4 * (i) + (k))  /* K3 L / C block: coefficient k of lane i */
+#define KL(i, k) (6 + K3P(i, k))
+#define KC(i, k) (22 + K3P(i, k))
+#define KMVP(i, j) (4 + 8 * ((i) >> 1) + 2 * (j) + ((i) & 1))   /* K2: coefficient j (x y z 1) of clip lane i */
 static struct {
-    float K2[42] __attribute__((aligned(32)));
-    float K3[37] __attribute__((aligned(32)));
+    float K2[43] __attribute__((aligned(32)));
+    float K3[38] __attribute__((aligned(32)));
     uint32_t gen, key, a3; int ok, k3;
 } kc = { .gen = ~0u };
 static void kc_build(const dc_vu1_t *v, const int fl) {
@@ -148,25 +156,30 @@ static void kc_build(const dc_vu1_t *v, const int fl) {
     kc.ok = gb_ok(h0) && gb_ok(h1) && gb_ok(h3) && v->vf[0][3] == 1.0f
             && ((fl & K_PRELIT) || (capc < 1073741824.0f && capa < 1073741824.0f));
     K[0] = 0.000244140625f; K[1] = vu_u2f(VU_MAXF_BITS);
-    for (int i = 0; i < 4; i++) { K[2 + 4 * i] = M[i]; K[3 + 4 * i] = M[4 + i]; K[4 + 4 * i] = M[8 + i]; K[5 + 4 * i] = M[12 + i]; }
-    K[18] = FMIN_N; K[19] = f25[0]; K[20] = f24[0]; K[21] = f25[1]; K[22] = f24[1];
-    K[23] = f26[0]; K[24] = f27[0]; K[25] = f26[1]; K[26] = f27[1]; K[27] = f26[3];
-    K[29] = h0; K[31] = h1; K[33] = h3;
-    K[34] = f26[2]; K[35] = f27[2]; K[36] = f25[3]; K[37] = f24[3]; K[38] = 255.0f; K[39] = 16.0f; K[40] = FMIN_N;
-    K[41] = 2147483648.0f;
-    K3[0] = 0.000244140625f; K3[1] = capc; K3[2] = capa; K3[3] = FMIN_N; K3[4] = vu_u2f(VU_MAXF_BITS);
+    K[2] = FMIN_N; K[3] = 0.0f;
+    for (int i = 0; i < 4; i++) for (int j = 0; j < 4; j++) K[KMVP(i, j)] = M[4 * j + i];
+    K[20] = f25[0]; K[21] = f24[0]; K[22] = f25[1]; K[23] = f24[1];
+    K[24] = f26[0]; K[25] = f27[0]; K[26] = f26[1]; K[27] = f27[1]; K[28] = f26[3];
+    K[30] = h0; K[32] = h1; K[34] = h3;
+    K[35] = f26[2]; K[36] = f27[2]; K[37] = f25[3]; K[38] = f24[3]; K[39] = 255.0f; K[40] = 16.0f; K[41] = FMIN_N;
+    K[42] = 2147483648.0f;
+    K3[0] = 0.000244140625f; K3[1] = capc; K3[2] = capa; K3[3] = FMIN_N; K3[4] = vu_u2f(VU_MAXF_BITS); K3[5] = 0.0f;
     for (int i = 0; i < 4; i++)
-        for (int k = 0; k < 4; k++) { K3[5 + 4 * i + k] = L[4 * k + i]; K3[21 + 4 * i + k] = C[4 * k + i]; }
+        for (int k = 0; k < 4; k++) { K3[KL(i, k)] = L[4 * k + i]; K3[KC(i, k)] = C[4 * k + i]; }
     {
-        uint32_t u[37];
+        uint32_t u[38];
         memcpy(u, K3, sizeof u);
 #define K3_Z(i) (!(u[i] & 0x7FFFFFFFu))                            /* +-0 */
 #define K3_NZ(i) (K3_Z(i) || (u[i] & 0x7F800000u))                 /* +-0 or normal (exponent 255: documented) */
-        kc.k3 = K3_Z(17) && K3_Z(18) && K3_Z(19) && u[20] == 0x3F800000u && K3_NZ(24) && K3_NZ(28) && K3_NZ(32)
-                && K3_Z(33) && K3_Z(34) && K3_Z(35) && K3_NZ(36);
+        kc.k3 = K3_Z(KL(3, 0)) && K3_Z(KL(3, 1)) && K3_Z(KL(3, 2)) && u[KL(3, 3)] == 0x3F800000u
+                && K3_NZ(KC(0, 3)) && K3_NZ(KC(1, 3)) && K3_NZ(KC(2, 3))
+                && K3_Z(KC(3, 0)) && K3_Z(KC(3, 1)) && K3_Z(KC(3, 2)) && K3_NZ(KC(3, 3));
 #undef K3_Z
 #undef K3_NZ
-        float a = K3[36];                                          /* pass 3's alpha clamps: min cap a, max 0, FTOI0 */
+#ifdef DC_VU1N_NOK3                                                 /* test builds: the general pass-3 variants */
+        kc.k3 = 0;
+#endif
+        float a = K3[KC(3, 3)];                                        /* pass 3's alpha clamps: min cap a, max 0, FTOI0 */
         if (!(capa > a)) a = capa;
         if (!(a > 0.0f)) a = 0.0f;
         kc.a3 = kc.k3 ? (uint32_t)(int32_t)a : 0;
@@ -259,8 +272,9 @@ typedef char ta_off_check[(offsetof(dc_vu1_ta_t, kx) == 8 && offsetof(dc_vu1_ta_
                            && offsetof(dc_vu1_ta_t, pfx) == 128) ? 1 : -1];
 #endif
 /* the packet's n vertices (g: first vertex qword) into the TA pool */
-static void ta_conv(dc_vu1_ta_t *k, const uint32_t *g, uint32_t n) {
-    k->last = NULL; k->nput = 0;
+static void ta_conv(dc_vu1_ta_t *k, const uint32_t *g, uint32_t n, const int sum) {   /* sum: a joined strip packet */
+    k->last = NULL;
+    if (!sum) { k->nput = 0; k->ntri = 0; }
 #if defined(DC_VU_SH4) && DC_VU1N_ASM
     uint32_t (*const fn)(dc_vu1_ta_t *, const uint32_t *, uint32_t, uint32_t) = k->mode ? vu1n_ta_s : vu1n_ta_z;
     for (uint32_t i = 2; i < n;) {
@@ -278,7 +292,7 @@ static void ta_conv(dc_vu1_ta_t *k, const uint32_t *g, uint32_t n) {
     for (uint32_t i = 2; i < n; i++) ta_step(k, &d, &dend, g + 12 * i, i);
     k->d = d;
 #endif
-    k->ntri = k->ndraw;
+    k->ntri += k->ndraw;
     k->pre = TA_ADC(g + 12 * (n - 1)) ? 2 : 3;
     if (k->pre == 2) { ta_vert(k, g + 12 * (n - 2), k->pfx[0]); ta_vert(k, g + 12 * (n - 1), k->pfx[1]); }   /* unsent prefix */
 }
@@ -310,8 +324,24 @@ static void ta_fan(dc_vu1_ta_t *k, const uint32_t *g, const uint32_t n) {
  * sums; fb_g / fb_n the last packet (still in VU memory at the close: pieces and fans alternate two buffers) */
 static dc_vu1_ta_t fb_k __attribute__((aligned(32)));
 static const uint32_t *fb_g;
+#if DC_VU1_TA_SBATCH
+#define fb_open dc_vu1_ta_sopen
+volatile uint32_t dc_vu1_ta_sopen;
+static uint32_t fb_n;
+#else
 static uint32_t fb_n, fb_open;
-static int fb_end(void *p) { (void)p; SP_T(t8); gs_pvr_vu_end(&fb_k, fb_g, fb_n); fb_open = 0; SP_ACC(27, t8); return 0; }
+#endif
+static int fb_end(void *p) { (void)p; SP_T(t8); fb_open = 0; gs_pvr_vu_end(&fb_k, fb_g, fb_n); SP_ACC(27, t8); return 0; }
+#if DC_VU1_TA_SBATCH
+/* a strip batch may close after its last packet's VU buffer is reused: end reads only the last vertex's words, kept
+ * here (gs_pvr_vu_end(k, copy, 1); pre / last / pfx are in fb_k) */
+static uint32_t fb_last[12] __attribute__((aligned(8)));
+AI void fb_keep(const uint32_t *g, const uint32_t n) {    /* VU memory: the vertex is 16-byte aligned */
+    const uint32_t *w = g + 12 * (n - 1);
+    for (int i = 0; i < 12; i += 4) { const uint32_t a = w[i], b = w[i + 1], c = w[i + 2], d = w[i + 3]; fb_last[i] = a; fb_last[i + 1] = b; fb_last[i + 2] = c; fb_last[i + 3] = d; }
+    fb_g = fb_last; fb_n = 1;
+}
+#endif
 typedef struct { dc_vu1_ta_t *k; const uint32_t *tag, *g; uint32_t n, batch; } ta_arg_t;
 static int ta_run(void *p) {      /* caller FPSCR: scan, begin, convert, end; 0 = not taken */
     const ta_arg_t *a = (const ta_arg_t *)p;
@@ -343,7 +373,11 @@ static int ta_run(void *p) {      /* caller FPSCR: scan, begin, convert, end; 0 
     if (__builtin_expect(fo, 0)) {                /* k == &fb_k: a batch-mode fan (other kicks close the batch first) */
         if (gs_pvr_vu_next(a->tag, k)) {
             SP_ACC(28, t6); SP_T(t7);
-            ta_fan(k, g, n); fb_g = g; fb_n = n;
+#if DC_VU1_TA_SBATCH
+            if (!k->fan) { ta_conv(k, g, n, 1); fb_keep(g, n); }   /* strip batch: pre / last / pfx this packet's, sums kept */
+            else
+#endif
+            { ta_fan(k, g, n); fb_g = g; fb_n = n; }
             SP_ACC(7 + sf, t7);
             return 1;
         }
@@ -356,7 +390,12 @@ static int ta_run(void *p) {      /* caller FPSCR: scan, begin, convert, end; 0 
         k->nput = 0; k->ntri = 0; k->nvtx = 0;
         ta_fan(k, g, n);
         if (a->batch && gs_pvr_vu_next) { fb_g = g; fb_n = n; fb_open = 1; SP_ACC(7 + sf, t7); return 1; }
-    } else ta_conv(k, g, n);
+    } else {
+        ta_conv(k, g, n, 0);
+#if DC_VU1_TA_SBATCH
+        if (a->batch) { fb_keep(g, n); fb_open = 1; SP_ACC(7 + sf, t7); return 1; }   /* end at the close */
+#endif
+    }
     SP_ACC(7 + sf, t7); SP_T(t8);
     gs_pvr_vu_end(k, g, n);
     SP_ACC(8 + sf, t8);
@@ -408,7 +447,7 @@ AI uint32_t vsgn(float d) { return vu_f2u(d) >> 31; }               /* MAC sign 
 AI uint32_t pass2_c(const float *K, const dc_vq_t *in, const skrec_t *rec, dc_vq_t *o0, const uint32_t n, hist_t *h,
                     const int fl, const int lib, float (*cq)[4]) {
     const int skin = fl & (K_SKIN2 | K_SKIN1);
-    const float g0 = K[28], h0 = K[29], g1 = K[30], h1 = K[31], g3 = K[32], h3 = K[33];
+    const float g0 = K[29], h0 = K[30], g1 = K[31], h1 = K[32], g3 = K[33], h3 = K[34];
     float q = h->q, cs = h->cs, a0 = h->a0, a1 = h->a1, a2 = h->a2, b0 = h->b0, b1 = h->b1, b2 = h->b2;
     uint32_t gsum = 0;
     dc_vq_t *o = o0;
@@ -419,25 +458,25 @@ AI uint32_t pass2_c(const float *K, const dc_vq_t *in, const skrec_t *rec, dc_vq
         if (skin) { px = rec[i].P[0]; py = rec[i].P[1]; pz = rec[i].P[2]; }
         else { px = p[0].f[0]; py = p[0].f[1]; pz = p[0].f[2]; }
         /* ((M0 x + M1 y) + M2 z) + M3 (times VF0.w = 1) per lane */
-        const float c0 = ((K[2] * px + K[3] * py) + K[4] * pz) + K[5];
-        const float c1 = ((K[6] * px + K[7] * py) + K[8] * pz) + K[9];
-        const float c2 = ((K[10] * px + K[11] * py) + K[12] * pz) + K[13];
-        const float c3 = ((K[14] * px + K[15] * py) + K[16] * pz) + K[17];
+        const float c0 = ((K[KMVP(0, 0)] * px + K[KMVP(0, 1)] * py) + K[KMVP(0, 2)] * pz) + K[KMVP(0, 3)];
+        const float c1 = ((K[KMVP(1, 0)] * px + K[KMVP(1, 1)] * py) + K[KMVP(1, 2)] * pz) + K[KMVP(1, 3)];
+        const float c2 = ((K[KMVP(2, 0)] * px + K[KMVP(2, 1)] * py) + K[KMVP(2, 2)] * pz) + K[KMVP(2, 3)];
+        const float c3 = ((K[KMVP(3, 0)] * px + K[KMVP(3, 1)] * py) + K[KMVP(3, 2)] * pz) + K[KMVP(3, 3)];
         q = rcp(c3);
         float u = p[2].f[0], t = p[2].f[1];
         if (fl & K_ITOF_UV) { u = itof12(u); t = itof12(t); }
-        o[0].f[0] = (u * K[19] + K[20]) * q; o[0].f[1] = (t * K[21] + K[22]) * q; o[0].f[2] = q;
+        o[0].f[0] = (u * K[20] + K[21]) * q; o[0].f[1] = (t * K[22] + K[23]) * q; o[0].f[2] = q;
         o[0].u[3] = (fl & K_SKIN2) ? 0x3F800000u : p[2].u[3];   /* the 2-bone pass rewrites uv as (u, v, -, 1) */
         if (fl & K_PRELIT) cpq(&o[1], &p[1]);
         /* screen; guard band (the program: sign flags of VF16 - s and s - VF17 on x, y, w; all set = inside) */
-        const float x = c0 * K[23] * q + K[24], y = c1 * K[25] * q + K[26], w = c3 * K[27];
+        const float x = c0 * K[24] * q + K[25], y = c1 * K[26] * q + K[27], w = c3 * K[28];
         FM_VERT(K, px, py, pz, u, t);
         if (lib) {
             gsum += (vsgn(g0 - x) & vsgn(x - h0)) << 7 | (vsgn(g1 - y) & vsgn(y - h1)) << 6 | (vsgn(g3 - w) & vsgn(w - h3)) << 4;
-            cq[i][0] = c0 * K[23]; cq[i][1] = c1 * K[25]; cq[i][2] = c2 * K[34]; cq[i][3] = w;
+            cq[i][0] = c0 * K[24]; cq[i][1] = c1 * K[26]; cq[i][2] = c2 * K[35]; cq[i][3] = w;
         } else if (!(g0 < x && g1 < y && g3 < w && x < h0 && y < h1 && w < h3)) { FM_END(1); return 1; }   /* library path */
-        const float z = c2 * K[34] * q + K[35];
-        const float fog = vmin(vmax(K[37] + K[36] * q, 0.0f), 255.0f);
+        const float z = c2 * K[35] * q + K[36];
+        const float fog = vmin(vmax(K[38] + K[37] * q, 0.0f), 255.0f);
         /* backface: MAC Z/S of cross.z * cullsign; neither set (positive normal) -> ADC */
         cs = -cs;
         float cz = (a0 - b0) * (y - b1); cz = cz - (x - b0) * (a1 - b1);
@@ -456,7 +495,7 @@ AI uint32_t pass2_c(const float *K, const dc_vq_t *in, const skrec_t *rec, dc_vq
 /* pass 3: colour = clamp(C (VF9-12) * max(L * (n, 1), 0)) */
 AI void pass3_c(const float *K3, const dc_vq_t *in, const skrec_t *rec, dc_vq_t *o0, const uint32_t n, const int fl) {
     const int skin = fl & (K_SKIN2 | K_SKIN1);
-    const float capc = K3[1], capa = K3[2], *L = &K3[5], *C = &K3[21];   /* lane-major: L[4i + k] = L_k.lane i */
+    const float capc = K3[1], capa = K3[2];
     dc_vq_t *o = o0 + 1;
     for (uint32_t i = 0; i < n; i++, o += 3) {
         float nx, ny, nz;
@@ -465,14 +504,14 @@ AI void pass3_c(const float *K3, const dc_vq_t *in, const skrec_t *rec, dc_vq_t 
             nx = N[0] * qn; ny = N[1] * qn; nz = N[2] * qn;
         } else { const float *pn = in[3 * i + 1].f; nx = pn[0]; ny = pn[1]; nz = pn[2]; }
         if (fl & K_ITOF_N) { nx = itof12(nx); ny = itof12(ny); nz = itof12(nz); }
-        const float l0 = vmax(((L[0] * nx + L[1] * ny) + L[2] * nz) + L[3], 0.0f);
-        const float l1 = vmax(((L[4] * nx + L[5] * ny) + L[6] * nz) + L[7], 0.0f);
-        const float l2 = vmax(((L[8] * nx + L[9] * ny) + L[10] * nz) + L[11], 0.0f);
-        const float l3 = vmax(((L[12] * nx + L[13] * ny) + L[14] * nz) + L[15], 0.0f);
-        const float k0 = ((C[0] * l0 + C[1] * l1) + C[2] * l2) + C[3] * l3;
-        const float k1 = ((C[4] * l0 + C[5] * l1) + C[6] * l2) + C[7] * l3;
-        const float k2 = ((C[8] * l0 + C[9] * l1) + C[10] * l2) + C[11] * l3;
-        const float k3 = ((C[12] * l0 + C[13] * l1) + C[14] * l2) + C[15] * l3;
+        const float l0 = vmax(((K3[KL(0, 0)] * nx + K3[KL(0, 1)] * ny) + K3[KL(0, 2)] * nz) + K3[KL(0, 3)], 0.0f);
+        const float l1 = vmax(((K3[KL(1, 0)] * nx + K3[KL(1, 1)] * ny) + K3[KL(1, 2)] * nz) + K3[KL(1, 3)], 0.0f);
+        const float l2 = vmax(((K3[KL(2, 0)] * nx + K3[KL(2, 1)] * ny) + K3[KL(2, 2)] * nz) + K3[KL(2, 3)], 0.0f);
+        const float l3 = vmax(((K3[KL(3, 0)] * nx + K3[KL(3, 1)] * ny) + K3[KL(3, 2)] * nz) + K3[KL(3, 3)], 0.0f);
+        const float k0 = ((K3[KC(0, 0)] * l0 + K3[KC(0, 1)] * l1) + K3[KC(0, 2)] * l2) + K3[KC(0, 3)] * l3;
+        const float k1 = ((K3[KC(1, 0)] * l0 + K3[KC(1, 1)] * l1) + K3[KC(1, 2)] * l2) + K3[KC(1, 3)] * l3;
+        const float k2 = ((K3[KC(2, 0)] * l0 + K3[KC(2, 1)] * l1) + K3[KC(2, 2)] * l2) + K3[KC(2, 3)] * l3;
+        const float k3 = ((K3[KC(3, 0)] * l0 + K3[KC(3, 1)] * l1) + K3[KC(3, 2)] * l2) + K3[KC(3, 3)] * l3;
         o->u[0] = (uint32_t)(int32_t)vmax(vmin(k0, capc), 0.0f);
         o->u[1] = (uint32_t)(int32_t)vmax(vmin(k1, capc), 0.0f);
         o->u[2] = (uint32_t)(int32_t)vmax(vmin(k2, capc), 0.0f);
@@ -492,25 +531,34 @@ AI void pass3(const float *K3, const dc_vq_t *in, const skrec_t *rec, dc_vq_t *o
 #endif
 }
 
+/* ends the open VU1 batch (fans of lib_emit, or strips: DC_VU1_TA_SBATCH) before anything else reaches the GS */
+AI void fan_close(void) {
+#if DC_VU1_TA
+    if (fb_open) dc_vu1_caller_fp(fb_end, NULL);
+#endif
+}
+#if DC_VU1_TA_SBATCH
+void dc_vu1_ta_close(void) { fan_close(); }
+#endif
 /* a GIF packet of the batch (tag at qword ta, n PACKED ST / RGBAQ / XYZF2 vertices): direct TA or XGKICK */
 static void kick(dc_vu1_t *v, const uint32_t ta, const uint32_t n) {
 #if DC_VU1_TA
+#if DC_VU1_TA_SBATCH
+    if (dc_vu1_ta_on && gs_pvr_vu_begin && ta_direct(v, ta, n, gs_pvr_vu_next != 0)) return;   /* strip batch */
+#else
     if (dc_vu1_ta_on && gs_pvr_vu_begin && ta_direct(v, ta, n, 0)) return;
 #endif
-    (void)n; dc_vu1_xgkick(v, ta);
+#endif
+    (void)n; fan_close(); dc_vu1_xgkick(v, ta);
 }
 /* the clipper's polygon (fan): may join the open batch; fan_close ends the batch before anything else reaches the GS */
 static void kick_fan(dc_vu1_t *v, const uint32_t ta, const uint32_t n) {
 #if DC_VU1_TA
     if (dc_vu1_ta_on && gs_pvr_vu_begin && ta_direct(v, ta, n, 1)) return;
 #endif
-    (void)n; dc_vu1_xgkick(v, ta);
+    (void)n; fan_close(); dc_vu1_xgkick(v, ta);
 }
-AI void fan_close(void) {
-#if DC_VU1_TA
-    if (fb_open) dc_vu1_caller_fp(fb_end, NULL);
-#endif
-}
+
 /* [lo, hi] (qwords) holds a constant the kernels cache (218-219, 730-731, 1016-1019) */
 AI int kc_hit(const uint32_t lo, const uint32_t hi) { return hi >= 218 && (lo <= 219 || (lo <= 731 && hi >= 730) || hi >= 1016); }
 
@@ -948,7 +996,7 @@ static int lib_emit(dc_vu1_t *v, const uint32_t top, const uint32_t n, const uin
     }
     m[top + 110].u[0] = P & 0xFFFF;
     if (gsum && front) m[top + 110].u[1] = (n - 2) & 0xFFFF;
-    if (!(gsum && front && n >= 3)) { m[P].u[0] = 0x8000; dc_vu1_xgkick(v, P); return 2; }
+    if (!(gsum && front && n >= 3)) { m[P].u[0] = 0x8000; fan_close(), dc_vu1_xgkick(v, P); return 2; }
     lib_t L;
     L.g = g; L.cq = cq; L.oc = oc; L.tag = m[P]; vset(L.f16, f16); L.I = *ii; L.Q = *q;
     L.top = top; L.n = n; L.ret = ret; L.p4 = top + 224; L.np = 0;
@@ -995,7 +1043,7 @@ static int lib_emit(dc_vu1_t *v, const uint32_t top, const uint32_t n, const uin
             cp3(&m[L.p4], &g[3 * n - 3]); cnt++;
             cpq(&m[pt], &L.tag); m[pt].u[0] = cnt | 0x8000;
             { SP_T(t23); kick(v, pt, cnt); SP_ACC(23, t23); }
-        } else { m[P].u[0] = 0x8000; dc_vu1_xgkick(v, P); }
+        } else { m[P].u[0] = 0x8000; fan_close(), dc_vu1_xgkick(v, P); }
         LP_ADD(3, tk);
     }
     /* the triangle loop's registers (a clip call restores VF9-31; VF15.y = mem[220].y after the last one) */
@@ -1045,6 +1093,9 @@ static __attribute__((noinline)) int lib_path(dc_vu1_t *v, const uint32_t top, c
                                               const uint32_t cont, const skrec_t *rec, const hist_t *h0) {
     dc_vq_t *m = v->mem;
     if (top > 528) return 1;                                      /* the library's scratch up to TOP+495 */
+#if DC_VU1_TA_SBATCH
+    fan_close();                                                  /* an open strip batch ends before the library */
+#endif
     const float *K = kc.K2, *K3 = kc.K3;
     const dc_vq_t *in = &m[top + 2];
     dc_vq_t *const o0 = &m[top + 113];
@@ -1061,7 +1112,7 @@ static __attribute__((noinline)) int lib_path(dc_vu1_t *v, const uint32_t top, c
     SP_ACC(21, t21);
     LP_ADD(0, t0);
     if ((m[top + 112].u[0] & 0x7FFF) != n) return 1;             /* the library walks the tag's NLOOP */
-    const float f16n[4] = { K[28], K[30], h.cs, K[32] };          /* VF16 at the JALR */
+    const float f16n[4] = { K[29], K[31], h.cs, K[33] };          /* VF16 at the JALR */
     float ii = vu_u2f(0x437F0000u);
     LP_T0(t1);
     SP_T(t22);
@@ -1098,7 +1149,7 @@ AI int batch(dc_vu1_t *v, uint32_t pc, const uint32_t first, const uint32_t cont
     if (kc.gen != dc_vu1_kgen || kc.key != (uint32_t)fl) { kc_build(v, fl); kc.gen = dc_vu1_kgen; kc.key = (uint32_t)fl; }
     const float g0 = f16[0], g1 = f16[1], g3 = f16[3];
     if (!(kc.ok && gb_ok(g0) && gb_ok(g1) && gb_ok(g3))) return 1;
-    kc.K2[28] = g0; kc.K2[30] = g1; kc.K2[32] = g3;
+    kc.K2[29] = g0; kc.K2[31] = g1; kc.K2[33] = g3;
     const float *K = kc.K2, *K3 = kc.K3;
     /* cull history: VF28 = previous screen xyz, VF29 = the one before; cullsign VF16.z; Q */
     hist_t h = { v->vf[28][0], v->vf[28][1], v->vf[28][2], v->vf[29][0], v->vf[29][1], v->vf[29][2], f16[2], v->q };
@@ -1154,7 +1205,7 @@ AI int batch(dc_vu1_t *v, uint32_t pc, const uint32_t first, const uint32_t cont
     SP_ACC(4, t4); SP_T(t9);
     if (kc_hit(top + 112, top + 112 + 3 * n)) dc_vu1_kgen++;     /* the packet overwrote a cached constant qword */
     /* registers the program leaves that later runs read */
-    v->vf[16][0] = K[28]; v->vf[16][1] = K[30]; v->vf[16][2] = h.cs; v->vf[16][3] = K[32];
+    v->vf[16][0] = K[29]; v->vf[16][1] = K[31]; v->vf[16][2] = h.cs; v->vf[16][3] = K[33];
     v->vf[28][0] = h.a0; v->vf[28][1] = h.a1; v->vf[28][2] = h.a2;
     v->vf[29][0] = h.b0; v->vf[29][1] = h.b1; v->vf[29][2] = h.b2;
     v->q = h.q;

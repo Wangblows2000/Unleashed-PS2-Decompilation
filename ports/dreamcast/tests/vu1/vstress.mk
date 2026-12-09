@@ -39,7 +39,7 @@ $(O)/%.o: $(SRC)/%.c
 $(O)/%_p.o: $(SRC)/%.c
 	@mkdir -p $(O)
 	kos-cc $(CF) -DDC_VU1_PROF -MMD -c $< -o $@
-$(O)/vmc.o: $(ROOT)/tests/vu1/vmc.c
+$(O)/vmc.o: $(HERE)/vmc.c
 	@mkdir -p $(O)
 	kos-cc $(CF) -MMD -c $< -o $@
 $(O)/vstress$(V).o: $(HERE)/vstress.c $(HERE)/vstress.mk

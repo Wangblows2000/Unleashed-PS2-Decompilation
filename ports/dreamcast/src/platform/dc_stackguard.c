@@ -62,8 +62,12 @@ void dc_stack_guard_main(void) {
         if (he < brk) he = brk;
         if (he < lo) {
             extern uint32_t dc_vm_phys(uint32_t va, uint32_t *run) __attribute__((weak));
+            extern int dc_vm_anon_peek(uint32_t va, uint32_t *pa) __attribute__((weak));
             extern uint32_t dc_psheap_end(void);
-            uint32_t run = 0, last = dc_psheap_end() - 4, pa = dc_vm_phys ? dc_vm_phys(last, &run) : 0xFFFFFFFFu;
+            uint32_t run = 0, last = dc_psheap_end() - 4, pa = 0xFFFFFFFFu;
+            int ab = dc_vm_anon_peek ? dc_vm_anon_peek(last, &pa) : -1;   /* ANON heap: peek, never back the page */
+            if (ab < 0) pa = dc_vm_phys ? dc_vm_phys(last, &run) : 0xFFFFFFFFu;
+            else if (!ab) pa = 0xFFFFFFFFu;
             dc_stack_register(he, lo, "htop", 0, 1); htop_lo = he;
             printf("STK htop [%08lx,%08lx) guarded above kos brk %08lx; PS2 heap last word %08lx -> phys %08lx (heap phys end %08lx)\n",
                    (unsigned long)he, (unsigned long)lo, (unsigned long)brk, (unsigned long)last, (unsigned long)pa,

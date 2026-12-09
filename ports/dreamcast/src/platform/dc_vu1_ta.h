@@ -34,6 +34,9 @@
 #define DC_VU1_TA_AMIN 1             /* dc_vu1_ta_t has amin */
 #define DC_VU1_TA_FAN 1              /* dc_vu1_ta_t has fan: gs_pvr_vu_begin takes triangle fans (the clipper's polygons) */
 #define DC_VU1_TA_BATCH 1            /* dc_vu1_ta_t has nvtx, gs_pvr_vu_next: one begin / end for a run of fan packets */
+#ifndef DC_VU1_TA_SBATCH
+#define DC_VU1_TA_SBATCH 1           /* gs_pvr_vu_next also joins strip packets (same tag words); tests: -DDC_VU1_TA_SBATCH=0 */
+#endif
 
 typedef struct dc_vu1_ta {
     /* gs_pvr_vu_begin -> kernel */
@@ -71,6 +74,18 @@ void gs_pvr_vu_end(dc_vu1_ta_t *k, const uint32_t *gif, uint32_t n);   /* gif: f
  * clipper's polygons of one lib_emit).  begin for the first packet; for each further packet the kernel puts that
  * packet's scan (npos, qlo, zlo, qhi, zhi, ndraw, amin) into k and calls gs_pvr_vu_next(tag, k) before writing its
  * entries: 1 = go on (room made, d / dend current), 0 = not this packet (the kernel ends the batch, then tries begin).
- * The kernel sums nput, ntri and nvtx over the batch and calls gs_pvr_vu_end once with the last packet (gif, n). */
+ * The kernel sums nput, ntri and nvtx over the batch and calls gs_pvr_vu_end once with the last packet (gif, n).
+ * Strip batches (DC_VU1_TA_SBATCH): the same for triangle-strip packets with identical tag words (k->fan 0).  When
+ * next is called, k->pre / k->last must still be the previous packet's (next closes its open strip: EOL); the
+ * kernel then converts the packet as for begin (k->last, pre, pfx: this packet's) and keeps summing nput / ntri.
+ * end once, with the last joined packet's gif / n and its pre / last / pfx.  For a strip batch end reads only the
+ * last vertex's 12 words (gif + 12 (n - 1)): when the packet may be gone from VU memory at the close, pass a copy of
+ * those words with n = 1. */
 int gs_pvr_vu_next(const uint32_t *tag, dc_vu1_ta_t *k);
+#ifdef DC_VU1_TA_SBATCH
+/* dc_vu1_native.c: a strip batch is open (entries behind k->d uncommitted); dc_vu1_ta_close ends it (gs_pvr_vu_end).
+ * gs_pvr.c calls it at every external entry except gs_pvr_vu_* (weak no-op fallbacks there for builds without it). */
+extern volatile uint32_t dc_vu1_ta_sopen;
+void dc_vu1_ta_close(void);
+#endif
 #endif

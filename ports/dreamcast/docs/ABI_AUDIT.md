@@ -69,6 +69,13 @@ arity, varargs spills not reads): 1.73 int + 0.06 float args per function on ave
 | 24 | Abort message (section 24): 318 of the 319 abort() sites print their MSL message with fprintf(stderr) 0x67D008 first; the DC build has no PS2 stderr, so dc_game_abort could not say which check failed | b22 Dragon Road abort: only the caller and stack were known (the message was found by hand: 0x7C3180 "vector::at index out of range") | `abort_msg.patch` (`--wrap func_0067D008` keeps the last stderr/stdout format; dc_game_abort / dc_game_exit print it) |
 | 25 | Implicit forward into a vcall on `this` (section 25): the original calls `this->vslotN` with a declared parameter left in its register (MWCC); the decomp member call omits it (`self->unk_v9()`) and GCC reuses the register | b22 stages 0x18 / 0x12 / 0x3C: abort() in vector::at 0x1FF6F0, index = the CRigidBody vtable 0x850280: CPhysicsUnit_vfunc03 0x201E30 passed r5 = the vtable to SetCollisionFilter 0x1EFD40 (rb+0x2C filter info); the broadphase pair filter 583770 -> 1F30B0 -> 1EF830 -> 1FF1D0 looks it up at hkWorld addEntity | `force_bin_fwd_this.patch` (00201E30, 001EFFC0; fwd_scan section-25 rule, now also over units linked under SYMBOL names) |
 | 26 | Stack-argument callee called by another name (section 26): xargs.h routed decomp calls of translated stack-arg functions through dc_xargs.c by `func_X` names only; a callee linked under its SYMBOL name is called by that name | static (named-unit sweep after section 25): std_exception_Destruct7_0022D050 -> CForwardPathControllerSingleOffset_Construct 0x22D450, 10 integer args; args 9-10 (Mtx*, void*) read from a stale dc_mips_argsp | `xargs_named.patch` (xargs.h define for the name, XARGS(func_0022D450), gamelink XARGS_NAMES takes any `#define NAME X__gcc`) |
+| 27 | Implicit argument written by the original (section 27): the original writes an argument register after its last call (`lw a1,0(s0)`: p = *out, tested, then passed) and leaves it for the call; the decomp's matching call omits it (`o->v1()` for `o->v1(p)`) | b23 / b24 stages 0x18 / 0x12 / 0x3C at load (fields 12072 / 10785 / 9434): `FAULT evt 0040 pc func_0010C6C0 tea 0x74E02F86`: InvokeTargetByIdWithFileLine 0x10BBF0 passed r5 = the receiver's vtable 0x84E970 as the message; message dispatch 0x10C1A0 -> 0x539B80 read **(msg+0xC) = code bytes of slot 0x1CFC10 | `force_bin_fwd_def.patch` (41 functions) refined by `fwd_def_refine.patch` + `force_bin_fwd_def_trim.patch` (3 rows; 32 verified temporaries in tools/audit/fwd_def_fp.txt) |
+| 28 | Data-window code pointer to an unlinked function: a record array walked by a pointer (formed base, `addiu r,r,0x54`) holds factory pointers whose targets the closure never pulled in; fnptr.c leaves the raw MIPS word | b25 Dragon Road field 11942: `FAULT pc 003fd670 tea 003fd670` in func_001F8480 (record +0x4C of GIM_SONIC_SPRING, table 0x7BFE10 walked by func_001F84C0) | `gamelink_walked_tables.patch` (closure rule) + `tools/audit/data_fnptr.py` (report; FAIL on walked tables) |
+| 28b | Linked but unmapped: a SYMBOL-named instance of a multi-instance family unit is linked under its own name, but game_funcs has no address entry for it, so fnptr.c leaves vtable/data words raw | b25 0x3C: `FAULT pc 00255A30 pr func_0010C1A0`: vtable 0x8510F0 slot 1 = 0x255A30 (CMessageProcess_..._MsgResetForRestartStageBeforeSet_vfunc01) entered the handler map D_00880270 raw; b26: 614 such data words | `gamelink_addr_map.patch` + data_fnptr `unmapped` / `chain` FAIL classes |
+| 29 | Function table with NULL holes: gamelink's whole-table rule stopped at the first NULL word, so entries after it stayed raw MIPS addresses | CRI cvFs device interfaces DVCI 0x791278 / MFCI 0x796EA0: +0x60 (0x6B9F58 / 0x6BE640) unlinked, called by the linked dispatcher func_006B6D98 (`handle->dev->+0x60`) | `gamelink_fn_table_holes.patch` + data_fnptr `table` FAIL class |
+| 29b | Split lui/addiu function address: mips2c folded pairs at most 12 entries apart, and its lone-lui test looked only 9 ahead, so a far pair became `&func_XXXX0000 + lo` (wild SH-4 pointer) and the target was never linked | func_00583120 (lui a1 @0x583124 .. addiu @0x583164 -> 0x583450), 0x5840F0, 0x5F5A70, 0x601B90: 6 unlinked callbacks; 0x3D2BD0 / 0x43FC20 passed CVector_Destruct raw; 6 overlay chunks (ENM_DAY / ENM_NIGH included) | `mips2c_fold_window.patch` + `tools/audit/code_fnaddr.py` |
+| 30 | Overlay function reached only through a pointer, sitting right after an indirect tail-call stub: the discovery sweep ran through the stub's `jr v0` (not `jr ra`), so the function had no fn_tab entry | b28 0x3C: `GAME: computed call to overlay code 008e6690, not resident` (ENM_NIGH 0x8E6690 behind stub 0x8E6680 `lw v0,0(a1); jr v0`, formed 170 times); the same stub + function in 8 of 11 overlays, ENM_DAY 0x8D9500 behind `jr t9` | `overlays_ptr_entries.patch` + `tools/audit/ovl_fnset.py` |
+| 31 | EE preemption lost behind native waits: a wake from IRQ / INTC-dispatcher context only set `pending`, applied at the holder's next EE syscall; the holder (main) sat in KOS waits (cold pager, disc) and slow game code, so READY higher-priority threads never ran | b29 Dragon Road hangs at ms_state 7: `ps2k: cur 1 dispatch_off 0 pending 1`, thr 3 (func_006A5028, prio 16) / thr 4 (func_006A5130, prio 18) READY forever | `ee_preempt.patch` + `tests/audit/eesched` (host model) + `tools/audit/native_waits.py` |
 
 ### 1. Pass-through and shape (`passthru_exact.py`, `sitecls.py` -> `build-abi/passthru_exact.tsv`, `.txt`)
 For each linked decomp call: GCC slots passed vs slots the callee reads (translated: argmask_exact; decomp: declaration).
@@ -1592,3 +1599,342 @@ gamelink's XARGS_NAMES now takes every `#define NAME X__gcc`.
 The test sweeps 52 translated callees with exact ni = 8, the stack column set, and a read of the caller's outgoing area.
 6 of them have native decomp callers. Every name a caller's source uses for such a callee must be routed through
 xargs.h and dc_xargs.c.
+
+
+## 27. Implicit argument written by the original (`force_bin_fwd_def.patch`, `tests/audit/fwd/run.py` 5f, 2026-12-09)
+
+b23 Dragon Road, b24 0x12 and 0x3C all fault during the NOW LOADING phase with the same line,
+`FAULT: evt 0040 pc 4029d866 (func_0010C6C0) pr 4004e734 (func_0010C1A0) tea 74e02f86`. The RAM dump at the fault
+(build-abi/load23, run_script `dump`) gives the chain:
+- The SH stack slot of the key k (10C1A0's local) holds 0x74E02F86. k = **(msg + 0xC) (0x539B80).
+- The message pointer is 0x84E970: the secondary vtable (offset -0x20) of the receiver. msg+0xC is that vtable's
+  slot 1 = 0x40556C7C (the DC code of func_001CFC10), and its first word is the SH-4 code `mov.l r8,@-r15;
+  add #-32,r4` = 0x74E02F86. That is why the tea is identical on every stage: it is a code word, not data.
+- Stack return addresses: 0x1CFC10 (thunk, a0 -= 0x20) -> 0x1BC360 -> 0x1BC3A0 (ProcessMessage) -> 0x10C1A0
+  (handler map D_00880270, keyed by message type name) -> 0x10C6C0 (map find, strcmp) faults.
+- The native caller is InvokeTargetByIdWithFileLine 0x10BBF0. The original does `lw a1,0(s0)` (p = *out), tests p,
+  fills p[0..2], and calls `o->vslot1` with a1 = p untouched. The decomp writes `return o->v1();`, so GCC loads the
+  vtable into r5 and the receiver gets its own vtable as the message.
+
+This is a third forwarding class. Sections 21 / 25 track entry registers; here the register is written in the
+function after its last call.
+
+New rule (fwd_scan section 27): a second must-analysis tracks argument registers written since the last call
+(DEFMODE; a call leaves a0-t3 / f12-f19 undefined). At a call:
+- Candidates are the written registers past a0 that the callee reads (exact reads for a direct call; for a vcall,
+  the union of the exact reads of every vtable's slot N).
+- A candidate is a row (`fwd-def:`) when the decomp's matching call passes fewer integer arguments.
+- Pairing must be unambiguous: one original call to the target (one jalr) and one decomp call (one member call).
+- Struct-by-value returns are skipped: mwabi handles the hidden pointer, and textual arity is off by one there.
+
+Result: 41 functions, all to force_bin.txt. Some are conservative: the slot union reads a1 where the actual class
+may not (e.g. SQ Release). A force_bin row runs the exact original, so a false positive costs only native speed.
+
+Not rows: sites whose pairing is ambiguous (multiple calls). The textual-arity probes over all sites were too noisy
+(inline helpers outside the body, ldr/ldl pairs counted as reads), so this rule stays at unique pairings.
+
+### 27b. Refinement and multi-call pairing (`fwd_def_refine.patch`, `force_bin_fwd_def_trim.patch`, fwd test 5g)
+
+The first rule over-flagged. Hand review of all 41 rows plus the multi-call sites it skipped found three problems:
+- Arity was counted before mwabi. An explicit virtual `p->~T()` and `delete p` reach GCC as slot calls with this +
+  the MW flag (-1 / 1), and a non-scalar return adds the hidden pointer in a0 (declarations inside `extern "C" { }`
+  blocks were missed). The rule now counts arguments as GCC passes them. That drops 17 rows, e.g. 0x474608, where a1 = 1
+  is the delete flag mwabi passes, and 0x4D4FBC, where a0 = the hidden CVector return.
+- The vslot union over-approximates. "Written since the last call" includes temporaries MWCC leaves in a1-t0. The
+  survivors were checked one by one and 32 are temporaries. Each is listed with a reason in tools/audit/fwd_def_fp.txt
+  and reported as `def-arg-fp`:
+  - SQRefCounted::Release() idiom (no parameters);
+  - SQCollectable::Mark(chain) (one parameter, passed);
+  - MW destructor flag;
+  - own-vtable slots whose exact reads are a0 only (FadeAdaptor 0xD33E0 / 0xD3380, CSonicEffectInvincible 0x483E40);
+  - the D_00872CAC slot-10 getter (7 of its 15 call sites reach it with a1 clobbered);
+  - address bases.
+- Multi-call sites are now paired by count. The decomp body must show at least as many matching calls as the original
+  makes (inline helpers hide calls otherwise), and every one must be short.
+
+Rows kept:
+- 0x10BBF0 (confirmed by the fault).
+- 0x3B39B0 (a1 = flag byte; receiver class unknown).
+- 0x2862A0 (case 4 `o->x->v0()` while a1 = p: a deleter functor may take p). New, from the multi-call pairing.
+Unverified sites stay rows: a false row only costs native speed.
+
+Hand-checked and excluded by the count rule (inline helpers hide the call): shared_ptr dispose (0x164CD0, 0x278190),
+the allocator `v3(size, file, line)` sites (0x219810, 0x284F30, all arguments passed), the delete-flag sites
+(0x22D050, 0x2C06B0, 0x3998C0) and the 0x18EAC0 UnkSharedPtr v51 (hidden return).
+
+## 28. Data-window code pointers outside the link closure (`gamelink_walked_tables.patch`, `tools/audit/data_fnptr.py`, `tests/audit/datafn/run.py`, 2026-12-09)
+
+b25 Dragon Road faults at field 11942 with `FAULT pc 003fd670 tea 003fd670`:
+- func_001F8480 calls `o->f(a0)` with f at record +0x4C, where o = func_001F84C0(id).
+- func_001F84C0 walks the gimmick type table 0x7BFE10 (145 records x 0x54, `lui v0,0x7C; addiu v0,v0,-0x1F0` ...
+  `addiu v0,v0,0x54; slti v1,a2,0x91`).
+- Record 0x7C0C80 "GIM_SONIC_SPRING" holds the factories 0x3FD5F0 / 0x3FD670 / 0x3FD6B0. None of them is linked.
+- fnptr.c rewrites only words whose target is linked, so the raw MIPS address stayed and the call jumped to it.
+
+Nothing names the table's entries:
+- No code or data word holds an address inside it. Only the base is formed, then walked.
+- The closure's data rules cover 32 bytes after a formed address (library range only), {name, fn} 16-byte arrays and
+  runs of consecutive starts within 256 bytes. None reaches record 44.
+- Following every game-range data word costs ~2 MB of code (gamelink note), so that rule stays off.
+
+Rule (gamelink, per scanned address, iterated with the closure):
+- When the original function forms a data address c into register r and advances r by `addiu r, r, S`
+  (8 <= S <= 0x100), it walks an array of S-byte records.
+- Every function start at a fixed record offset that holds in >= 3 consecutive records is linked.
+- On b25 this adds 200 functions (199 gimmick factories plus one vtable-adjacent slot), about 84 KB of MIPS with
+  their jal closure.
+- Larger strides (0x380, 0xC38) are object sizes, not tables, and are excluded.
+
+Check `tools/audit/data_fnptr.py` classifies every data-window word equal to an unlinked inventory start (frame
+fragments skipped, as fnptr.c does):
+- FAIL `walked`: inside such a table walked by linked code. b25: 200 rows, including 0x7C0CCC -> 0x3FD670.
+- WARN `addressed`: within 0x100 bytes after an address linked code forms. b25: 2 rows, 0x75A304 -> 0x11C890 and
+  0x85D778 -> 0x53CEA0, for review.
+  - 0x75A304 is sqstd base lib "collectgarbage" 0x11C890. The {name, fn} walk stopped at the entry before it,
+    "dummy" 0x11C880 (`jr ra; v0 = 0` after a tail call, not an inventory start). The same patch lets the walk pass
+    a code entry that is not an inventory start; dummy itself stays unlinked.
+- note `vtable`: 647 slots of classes no linked code constructs.
+- note `jumptable`: the addressing function's own switch.
+- note `other`: 208 words that no linked code addresses.
+
+The datafn test expects the 0x3FD670 FAIL row before a link with the rule, and no FAIL row after it.
+
+Not covered: pointers reached only through data-to-data chains, and overlay data images (the patcher rewrites the main
+data window).
+
+### 28b. Linked but unmapped functions; data chains; overlays (`gamelink_addr_map.patch`, data_fnptr / datafn update)
+
+b25 0x3C faults at `pc 00255A30, pr func_0010C1A0` (message dispatch): the handler map D_00880270 holds a raw MIPS
+handler. It is not a data-to-data chain:
+- func_00243A80 (CEvilSonic message table builder, linked) stores vtable 0x8510F0 = {0x7C90D8, 0, 0x2547F0, 0x255A30}.
+- 0x255A30 is LINKED: ptmf_invoke_base20.cpp is one unit with 453 instances, and the b25 ELF defines
+  `_CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgResetForRestartStageBeforeSet_vfunc01`.
+- gamelink records an address -> symbol entry (game_funcs, fnptr.c) only for the address a unit was built for. The
+  other instances are linked but unmapped, so data words pointing at them stay raw.
+- On b26 (walked-table rule linked) data_fnptr finds 614 such words (FAIL `unmapped`). Most are vtable slots of
+  message-handler classes; b25 reported them as `note vtable`.
+
+Fix (`gamelink_addr_map.patch`): when a unit is linked, every text symbol it defines whose name maps to an original
+address (gamelink index: func_X, SYMBOL names) gets an address entry. force_bin / bin2asm addresses are skipped.
+No code is added: the functions are already linked. The cost is about 600 game_funcs entries and fnptr patches, 8 bytes each.
+
+Size of the walked-table rule (section 28), measured b25 -> b26 ELF (b26 also carries the ANON set): .cold +65.5 KB,
+.text +2.0 KB, .rodata +6.2 KB, total +116 KB.
+
+Data-to-data chains: data_fnptr follows pointers from every address linked code forms, through data, depth 1-3,
+0x40 bytes per object. Any unlinked function start found is FAIL `chain`. b25 and b26: 0 rows.
+
+Overlays: no MWo3 overlay data part holds a main-code pointer.
+- In all 11 BINs, the only words equal to a main function start are 4 per ENM overlay, and they sit in the text part.
+- overlays.py already roots and patches any such pointer (own_tab kind m) through game_funcs. The address-map fix
+  covers the unmapped case there too.
+- b25 serial: ENM_DAY / ENM_NIGH report 0 unresolved patches.
+
+The datafn test reads which rules the current fnptr.c was linked with (0x3FD670 / 0x255A30 in game_funcs). It
+expects the matching FAIL rows to be gone, or the known rows to be present before the link, and never a chain row.
+
+## 29. Function addresses behind a NULL hole or a split lui/addiu (`gamelink_fn_table_holes.patch`, `mips2c_fold_window.patch`, `tools/audit/code_fnaddr.py`, `tests/audit/fnaddr/run.py`, 2026-12-09)
+
+Review of the b27 data_fnptr notes (1 WARN, 33 `vtable`, 208 `other`) for classes the static scans miss.
+
+Overlays and Squirrel: no row is reachable that way.
+- No overlay text forms a main-data address within 0x400 before any note row (1955 overlay-formed main addresses
+  checked), and no overlay data word points into a note region.
+- Squirrel bindings: no note row sits next to a C-string pointer (an unwalked {name, fn} table).
+- Script-bound native classes are constructed by code that forms the function addresses (sq_newclosure, class
+  registration). That path is the mips2c fold, see 29b.
+
+Real rows (both fixed by the patch below):
+- 0x7912D8 -> 0x6B9F58: CRI DVCI interface 0x791278, entry +0x60.
+- 0x796F00 -> 0x6BE640: MFCI interface 0x796EA0, entry +0x60.
+- The tables are CRI cvFs device interfaces, returned by func_006B93D8 / func_006BDDB0 (both linked).
+- Unsupported operations are NULL: DVCI has 7 NULL words before +0x60, MFCI has 9.
+- The linked dispatchers func_006B6D98 and func_006B6B38 call `dev->+0x60` (ioctl codes 0x12D / 0x12E, and 0x64).
+- gamelink's whole-table rule ended a table at the first NULL, so these entries stayed raw MIPS addresses. The first
+  cvFs ioctl on a CD or memory file handle would fault.
+- The +0x38 / +0x40 entries (and all of HTCI 0x792108) are called only by unlinked dispatchers today. The same rule
+  links them; they cost little.
+
+Fix (`gamelink_fn_table_holes.patch`):
+- `fn_table_runs` lets up to FN_TABLE_HOLE = 16 NULL words sit between two function starts in a table.
+- The whole-table consumer skips the NULL words.
+- With HOLE = 0 the result is exactly the old run list (2567 runs).
+- Measured on b27 (one closure level): 11 new functions, 1632 MIPS bytes. They are the 7 CRI entries plus 4
+  abstract-vtable slots (next paragraph).
+
+Benign rows, with evidence:
+- WARN 0x85D778 -> 0x53CEA0 and the MW vtable notes 0x84A26C, 0x84A4D4, 0x84F4E0, 0x85034C, 0x850450, 0x8505AC,
+  0x851F5C: each target is a slot after a pure-virtual 0 in an abstract class's vtable.
+  - 0x85D760 is hkaSkeletalAnimation: slot +0x14 = 0, +0x18 = 0x53CEA0. The only derived vtable, 0x85D7A0,
+    overrides +0x18 with 0x53D9F0.
+  - Each target word occurs exactly once in the data image, so no concrete vtable inherits it. No code calls it with
+    `jal`.
+  - The storers of each abstract vtable (ctors and dtors, 11 for 0x85D760) make no virtual call at that slot offset.
+    The one hit, func_00281F80 at +0xC, calls through 0x851F30, not 0x851F50.
+  - So the slot runs only while the vptr is the abstract one, inside construction, and nothing calls it there. The
+    holed-table rule links 0x53CEA0, 0xD8EE0, 0xE36E0 and 0x2292D0 anyway, at 352 bytes.
+- 0x75CFE8 -> 0x1F25E0: an MW pointer-to-member constant {0, -1, fn} at 0x75CFE0. No code forms it or points to it.
+  func_001EE3F0 / func_001EE180 copy only 15 words (to 0x75CFDC) from 0x75CFA0.
+- 0x839480..0x8394BC (16 rows) and 0x836C50/54: tables of unlinked CRI code. Their only storers (func_006F47C0,
+  func_006D4B00) are unlinked.
+- `other`: 82 rows are gimmick table field +0x50 (records 15+).
+  - The table's only base former is func_001F84C0, called only by func_001F8480, which calls +0x4C only.
+    func_001F84C0 itself reads +0x0 / +0x4 / +0x44.
+  - The remaining 126 rows are library data (0x77Cxxx, 0x82Bxxx, 0x836xxx-0x839xxx). Their nearest formers are all
+    unlinked library functions, and chain FAIL = 0.
+
+data_fnptr now has a FAIL `table` class (same rule as gamelink; a local copy, so it judges any tree).
+- `note jumptable` also requires a register `jr` in the forming function. Without that check, CRI interface getters
+  near their tables were taken for switch users.
+- On b27: FAIL table 11 (the 11 above), WARN 0, vtable 23, jumptable 37, other 208.
+
+### 29b. Split lui/addiu function addresses in translated code (`mips2c_fold_window.patch`, `tools/audit/code_fnaddr.py`)
+
+The coordinator asked about classes constructed through script bindings. That led to a check of code-formed function
+addresses in linked translated code.
+
+mips2c folds `lui r,hi .. addiu r',r,lo` into `&func_X`, but only within fixed windows:
+- fold_addr walked back 12 body entries;
+- the lone-lui test (`lui` alone builds a 64 KiB-aligned function address) looked 9 ahead.
+
+EE scheduling hoists callback luis further than that. In func_00583120 the `lui a1,0x58` at 0x583124 is 16
+instructions above `addiu a1,a1,0x3450`. mips2c then:
+1. emitted `r_a1 = &func_00580000` (the lui looked lone);
+2. added 0x3450 to that SH-4 address, a wild callback pointer stored at 0x20(sp);
+3. never referenced func_00583450, so it stayed unlinked.
+
+Affected on b27, all main and overlay units (old vs new mips2c, identical inputs):
+- Main units:
+  - 0x583120: 0x583450, 0x583480.
+  - 0x5840F0: 0x5840C0, with the same `&func_00580000` misfold.
+  - 0x5F5A70: 0x5F5B80.
+  - 0x601B90: 0x601C80 and 0x6020B0, plus linked 0x601140 / 0x6013F0 left raw.
+  - 0x3D2BD0 and 0x43FC20: CVector_Destruct 0xDB3D0 passed raw.
+  - 0x83A330: 0xFEBA0.
+- 6 overlay chunks: BEETLE_009, ENM_DAY_055, ENM_NIGH_001, GAIA_1ST_005, LANCER_011, RAYBIRD_000. These are own
+  overlay functions left raw.
+- Every other unit translates byte-identical.
+
+Fix: one span, FOLD_WIN = 64, for both walks. The backward walk still stops at labels, branches and any writer of the
+base. The lone test can only grow more conservative, since a found completion means no lone fold.
+
+`tools/audit/code_fnaddr.py` checks every lui/addiu|ori pair in the original code of each linked translated function
+that forms a function start (register-tracked, not adjacency):
+- FAIL: the unit has no `&func_X` and the target is unlinked.
+- WARN: the target is linked, so a translated jalr resolves it through game_funcs.
+- b27: FAIL 6, WARN 58. With the patched mips2c: FAIL 0, WARN 54.
+- The WARN rows have a label between lui and addiu. All-address jump-table units such as func_000D08A0 label every
+  instruction, so mips2c correctly does not fold there.
+
+Tests:
+- tests/translator/test_rules.py 2b: a synthetic 16-instruction pair.
+- tests/audit/fnaddr/run.py:
+  - patch states;
+  - SLUS words of DVCI / MFCI / func_006B6D98 / func_00583120;
+  - the patched rule's runs over both +0x60 entries, with the old rule shown to miss them;
+  - the patched translation of func_00583120;
+  - data_fnptr and code_fnaddr against the rule in effect in the current fnptr.c (0x6B9F58 / 0x583450 in game_funcs).
+
+## 30. Overlay functions reached only through a pointer (`overlays_ptr_entries.patch`, `tools/audit/ovl_fnset.py`, `tests/audit/ovlfn/run.py`, 2026-12-09)
+
+b28 0x3C (ENM_NIGH resident, 2951 functions, 0 unresolved) halts with `GAME: computed call to overlay code 008e6690,
+not resident (caller mips_resolve)`. 0x8E6690 is a real function: it opens a frame (`addiu sp,sp,-0x40`) and the
+overlay's own code forms its address 170 times (`lui a0,0x8E; addiu a0,a0,0x6690`, a callback argument).
+- It sits right after 0x8E6680, an indirect tail-call stub (`lw v0,0(a1); jr v0; nop; nop`).
+- tools/overlays.py discover() ends a function only at `jr ra` or an outward `j`. A register `jr` may be a switch, so
+  the sweep took 0x8E6680 .. 0x8E6720 as one function.
+- Entries inside an extent get their own copy only for jal targets and boundary main-call targets. Pointer words were
+  deliberately never entry evidence (they may be case labels), and formed addresses were not considered at all.
+- So 0x8E6690 had no fn_tab entry. mips2c could not fold the formed address (not in FUNCS), and the raw MIPS address
+  reached mips_resolve, which found nothing.
+- The same stub and function exist in 8 of the 11 overlays: BEETLE 0x98D390, DRAGOON 0x992680, ENM_DAY 0x8DF200,
+  ENM_NIGH 0x8E6690, GAIA_1ST 0x98C3B0, GAIA_2ND 0x992400, LANCER 0x993BE0, MORAY 0x99E550.
+- ENM_DAY 0x8D9500 follows a vtable tail call (`lw t9,0x70(t9); jr t9`). Only its data part points to it.
+
+Not the wrong overlay and not a mid-function target: 0x8E6690 is in ENM_NIGH's text, at a function end (padding after
+`jr v0`), with a prologue.
+
+Fix (`overlays_ptr_entries.patch`): two more kinds of entry evidence, each kept only after a function end (the same
+`boundary()` test that main-call targets pass).
+- Own-text addresses the overlay's code forms with lui + addiu/ori. Register-tracked: a write or a call
+  (caller-saved) drops the register.
+- Code pointers in the overlay's data part or the main data window [0x6FF200, ..) whose target opens a frame. A case
+  label never opens a frame.
+- Such entries get their own function, through the existing nested-entry copy.
+- Measured over all 11 overlays (old vs new discover, identical inputs): exactly the 9 functions above are added; no
+  start is lost and no extent changes.
+- With the new starts in FUNCS, mips2c folds the 170 ENM_NIGH sites to `&func_008E6690`.
+
+`tools/audit/ovl_fnset.py` checks every address into an overlay's own text against fn_<NAME>.txt.
+- Classes:
+  - FAIL jal / formed / frame: a jal target, a formed address, or a frame-opening data pointer.
+  - WARN pointer: a data pointer outside any function that dispatches through a register.
+  - note label: a switch case label.
+- b28 overlays: FAIL formed 8, frame 2 (the 9 functions; BEETLE's is also pointed to from main data), WARN 30,
+  labels 478.
+- With the patched discover: FAIL 0.
+- The 30 WARN rows are main-data words equal to padding addresses (nop after `jr ra`). No overlay of the region has
+  them as a start; they look like code-range ends (e.g. 0x862BD0 -> ENM_NIGH 0x93DF28, between functions).
+
+## 31. EE preemption across native waits (`ee_preempt.patch`, `tests/audit/eesched/run.py`, `tools/audit/native_waits.py`, 2026-12-09)
+
+b29 Dragon Road hangs at ms_state 7. Late dumps: `ps2k: cur 1 dispatch_off 0 pending 1`; thr 3 (func_006A5028, prio
+16) and thr 4 (func_006A5130, prio 18) READY, never dispatched.
+- Wakers: both are CRI server thread bodies, woken by func_006A5480 (WakeupThread after ReferThreadStatus says
+  WAIT / WAITSUSPEND) <- 0x6A4DE8 <- callbacks 0x6A4ED0 / 0x6A4EF8, registered through func_006C4F70 (slots 6 / 7,
+  table 0x8BC880) and run by the INTC dispatcher (dc_ps2k_intc.c, a prio-1 KOS thread: foreign context).
+- dc_ps2k_thread.c: a wake from IRQ / foreign context sets `pending` only; the holder applied it at its next EE
+  syscall. Main (thr 1) spent the time in native KOS waits (pager_entry -> dc_cold -> dc_disc_wait cond_wait_timed,
+  holding pager_mtx) and syscall-free game code. A native block is no EE scheduling point, so on the EE the woken
+  servers (higher priority) would have run at the next interrupt return; here they never did.
+
+Options (the token holder must never be stopped at an arbitrary pc: it may hold KOS locks: malloc, pager_mtx):
+- (a) safe-pc trampoline / game-text range table: an IRQ would redirect the holder when its pc is in game text. Needs
+  a full context save + resume path and a text table covering .text, .cold (0x40000000) and overlays, and still
+  cannot tell whether a native caller up the stack holds a lock. Main was blocked in KOS, not spinning, so it would
+  not have fixed b29. Not implemented.
+- (b) INTC dispatcher return: subsumed. The dispatcher's wake preempts a holder blocked in a native wait at once
+  (below), and a running holder takes it at its next poll point.
+- (c) EE syscalls / SDK entries: kept (ps2_syscall return), plus EI (ps2_ei).
+- (d) chosen: a native wait of the holder is an EE interrupt window, as the EE's own interrupt return.
+  - `--wrap genwait_wait` (every KOS sem / cond / mutex / genwait block goes through it): a holder that blocks with a
+    wake pending, or that a wake reaches while blocked, gives the token up; it takes it back at the wait's end through
+    its gate, like a preempted EE thread. dc_mips_argsp / dc_wide_hi / dc_ee_sa are saved and restored around it.
+  - Unless the holder's EE interrupts are off: ps2_di / ps2_ei track EIE of the holder (dc_ee_run_di); EI is a poll
+    point. DisableDispatchThread likewise defers.
+  - Non-mutex native waits keep the token (no lower priority runs where the EE would not). Deadlock-free only if no
+    such wait depends on an EE thread waiting for the token: every one must be signalled by an IRQ, a timeout or a
+    non-EE KOS thread. `tools/audit/native_waits.py` enforces it against `tools/audit/native_waits.txt` (15 sites
+    today; an unclassified site FAILs).
+  - Mutex waits (`mutex_lock*`, an EE mutex owner may need the token): the token goes to the best READY thread, and
+    the waiter's priority is inherited (transitively) by the EE thread owning the mutex. `--wrap mutex_unlock` makes
+    a release a poll point. Inside DI / DisableDispatch (mlost) only the mutex's EE owners may run, never other game
+    code, and the waiter gets the token back first.
+  - Terminate / SuspendThread of a thread preempted inside native code (it may hold KOS locks, or be parked in a
+    hook) is deferred to its next poll point (zap / dsusp); ReferThreadStatus reports the new state at once.
+  - Also fixed: a preempted holder always went to the front of its queue, undoing Rotate / ChangeThreadPriority
+    order (it now keeps its place when the new holder is an equal-priority thread queued ahead of it).
+
+Cost (sh-elf-gcc -O2): ps2_di +7 instructions (load dc_ee_run_k, compare, store), ps2_ei +9 (plus the poll call when
+`pending`); ps2_syscall one load + branch; the mutex_unlock wrapper one load + branch when no mutex wait / pending
+exists; pick() takes the inheritance path only while a native mutex wait exists. dc_ps2k_thread.o text 6108 -> 10519 B,
+bss +2836 B. DI / EI call rates in game were not measured.
+
+Test (`tests/audit/eesched/run.py`, test_audit row 31): harness.c runs dc_ps2k_thread.c on the host against a
+ucontext coroutine model of KOS (sem / mutex / genwait / irq semantics as in kernel/thread/*.c, the wraps as linked).
+- Scenarios b29 (main loops in pager / disc waits, the dispatcher wakes two servers), pager, di, zap, cond, plus a
+  randomized mix (sleep / wake / sema / priority / rotate / suspend / terminate / DI sections / mutex sections / native
+  IO) over 24 seeds x 300k steps.
+- Checks: only the holder executes game code; one RUN thread; `pending` set => a better thread is selectable, and a
+  better selectable thread with `pending` 0 is a FAIL (lost preemption); no pending outlives a poll point with EIE on;
+  DI holds across native waits; registers survive; liveness.
+- The unpatched module must reproduce the b29 starvation (it does). Also runs native_waits.py.
+- If ee_preempt.patch is not integrated the test applies it to a temporary copy; when integrated it reverse-applies it
+  for the unpatched build.
+
+Residuals:
+- Pure game code looping with no syscall, EI, native wait or page fault is still not preempted (would need (a)).
+- TerminateThread of a thread inside native code returns at once but the thread exits at its next poll point.
+- ee_init binds EE thread 1 to the first caller: the first EE kernel call must come from KOS main (it does: crt0).
+- b29 rerun: expect thr 3 / 4 to run during main's pager / disc waits; `ps2k:` state lines now show nwait / mutex /
+  mlost / zap / di per thread.

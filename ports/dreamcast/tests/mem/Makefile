@@ -115,3 +115,23 @@ $(B)/eitest.elf: $(B)/obj/eitest.o
 	kos-cc -o $@ $^
 $(B)/eitest_old.elf: $(B)/obj/eitest_old.o
 	kos-cc -o $@ $^
+
+# ANON regions (demand-backed, zero-fill on first touch; src/mem/psmem_anon.patch, docs/MEMORY_FIT.md section 14),
+# grain 64 KiB and 1 MiB. VMEM_SRC: the dc_vmem under test (default: the tree's; a private copy: make -C tests/mem
+# anon VMEM_SRC=$(B)/wip3/dc_vmem.c). FLYCAST_FULLMMU=1.
+VMEM_SRC ?= $(PORT)/src/mem/dc_vmem.c
+$(B)/obj/dc_vmem_anon.o: $(VMEM_SRC) $(dir $(VMEM_SRC))dc_vmem.h
+	@mkdir -p $(B)/obj
+	kos-cc $(CFLAGS_T) -I$(dir $(VMEM_SRC)) -c $< -o $@
+$(B)/obj/anontest.o: anontest.c $(dir $(VMEM_SRC))dc_vmem.h
+	@mkdir -p $(B)/obj
+	kos-cc $(CFLAGS_T) -I$(dir $(VMEM_SRC)) -c $< -o $@
+$(B)/obj/anontest_1m.o: anontest.c $(dir $(VMEM_SRC))dc_vmem.h
+	@mkdir -p $(B)/obj
+	kos-cc $(CFLAGS_T) -I$(dir $(VMEM_SRC)) -DGRAIN_1M -c $< -o $@
+$(B)/anontest.elf: $(B)/obj/anontest.o $(B)/obj/dc_vmem_anon.o
+	kos-cc -o $@ $^
+$(B)/anontest_1m.elf: $(B)/obj/anontest_1m.o $(B)/obj/dc_vmem_anon.o
+	kos-cc -o $@ $^
+anon: $(B)/anontest.elf $(B)/anontest_1m.elf
+.PHONY: anon

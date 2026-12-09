@@ -29,7 +29,10 @@ uint32_t ps2_syscall(int32_t num, uint32_t a0, uint32_t a1, uint32_t a2, uint32_
 #endif
     int n = num < 0 ? -num : num;
     uint32_t a[6] = { a0, a1, a2, a3, t0, 0 }, r;
-    if (dc_ps2k_intc(n, num, a, &r) || dc_ps2k_thread(n, num, a, &r) || dc_ps2k_sys(n, num, a, &r)) return r;
+    if (dc_ps2k_intc(n, num, a, &r) || dc_ps2k_thread(n, num, a, &r) || dc_ps2k_sys(n, num, a, &r)) {
+        if (dc_ps2k_pending) dc_ps2k_thread_poll();   /* EE reschedules on syscall return: deferred preemption */
+        return r;
+    }
     dc_ps2k_fatal("unknown", num);
     return 0;
 }
@@ -46,8 +49,13 @@ uint32_t ps2_syscall(int32_t num, uint32_t a0, uint32_t a1, uint32_t a2, uint32_
  * a cold page-in there is fatal (docs/MEMORY_FIT.md section 13, tests/mem/eitest.c). */
 static inline int sr_masked(void) { uint32_t sr; __asm__ volatile("stc sr, %0" : "=r"(sr)); return (sr & 0xF0u) != 0; }
 uint32_t ps2_cop0_status(void) { return sr_masked() ? 0x00000001u : 0x00010001u; }
-void ps2_di(void) { (void)irq_disable(); }
-void ps2_ei(void) { irq_enable(); }
+/* The token holder's EIE is also tracked in dc_ee_run_di (dc_ps2k_thread.c): its native waits inside DI are not
+ * interrupt windows, and EI is a poll point (the EE takes a pending interrupt right after EI). */
+void ps2_di(void) { (void)irq_disable(); if (thd_current == dc_ee_run_k) dc_ee_run_di = 1; }
+void ps2_ei(void) {
+    irq_enable();
+    if (thd_current == dc_ee_run_k) { dc_ee_run_di = 0; if (dc_ps2k_pending) dc_ps2k_thread_poll(); }
+}
 void ps2_cop0_set_status(uint32_t v) { if (v & 0x10000u) ps2_ei(); else ps2_di(); }
 /* COP0 Count: EE counts at the CPU clock (294.912 MHz). Derived from the KOS ns timer. */
 uint32_t ps2_cop0_count(void) { return (uint32_t)(timer_ns_gettime64() * 294912ull / 1000000ull); }

@@ -4,6 +4,7 @@
 #include "../mem/dc_vmem.h"
 #include "../mem/dc_cold.h"
 #include <arch/arch.h>
+#include <arch/cache.h>
 #include <malloc.h>
 #include <string.h>
 #include <stdio.h>
@@ -27,6 +28,105 @@ uint32_t dc_psheap_end(void) { return DC_PSMEM_HI + dc_psheap_mb * (1u << 20) + 
 #define PS2_HEAP_END 0x01F30000u   /* original EndOfHeap: 32 MiB EE RAM minus the 0xD0000 main stack (crt0) */
 #define UTLB_STATIC_MAX 62  /* SH-4 UTLB has 64 entries; KOS mmu_page_map_static does not bound-check */
 
+#if !defined(DC_WATCH_ADDR) && !defined(DC_PSMEM_PHYS)
+/* Demand-backed PS2 memory (default; docs/MEMORY_FIT.md sections 11.5 and 14). PS2 virtual layout, in the EE views
+ * 0, 0x20000000 (uncached) and 0x30000000 (uncached accelerated):
+ *   [0x6FF000,0x700000)  4 KiB text_page_data (DIRECT); the MIPS text below it faults
+ *   [0x700000,0x800000)  window page 1 of the image (DIRECT, one 1 MiB block)
+ *   [0x800000,EndOfHeap) dc_vmem ANON: the rest of the window (image data to 0x872C00, bss, overlay regions) and the
+ *                        whole original malloc heap at its PS2 size. Physical frames only for touched pages,
+ *                        zero-filled on first touch, never released (the original code reads stale heap data after
+ *                        a config switch, section 11.1).
+ * The game's sbrk always gets the full PS2 block (EndOfHeap 0x01F30000), so every heap keeps its PS2 base and size in
+ * every config on any RAM size. The pool is the KOS heap left after PSHEAP_RESERVE_ANON; grain 1 MiB when it covers
+ * the whole region in 1 MiB groups (RAM32: same UTLB reach as the old DIRECT block), else 64 KiB.
+ * DC_PSMEM_PHYS=1 builds the previous layout (window + heap as one physical block). */
+#define ANON_LO 0x00800000u
+#define PSHEAP_RESERVE_ANON (1536u << 10)   /* KOS growth after psmem init: 1.1 MiB measured (section 14) */
+/* The overlay loader's SH-4 images come out of the pool too (dc_vm_anon_carve, src/platform/dc_overlay.c), not out of
+ * the reserve: the largest pair resident at once is ENM_NIGH 1,401,632 B + MORAY 283,232 B (tools/overlays.py image)
+ * = 27 frames of 64 KiB. Grain 1 MiB is picked only when the pool covers the whole range AND that room. */
+#define PSMEM_OVL_ROOM (2u << 20)
+volatile uint32_t dc_psmem_anon_grain = 0xFF;   /* 0xFF = pick; 16 / 20 force 64 KiB / 1 MiB (.data: tests patch the ELF) */
+/* grain 64 KiB only: 4 KiB pages (dc_vm_add_anon4k) for 1 = the window bss [0x870000,0x8D0000) (sparse, section 14
+ * item 8); 2 = the whole ANON range (measurement: the 4 KiB lower bound of touched memory and its UTLB miss cost) */
+volatile uint32_t dc_psmem_anon_4k __attribute__((section(".data"))) = 0;   /* .data: tests patch the ELF */
+static int psmem_anon(const dc_disc_file *f) {
+    const uint32_t mb = 1u << 20, win = DC_PSMEM_HI - DC_PSMEM_LO, need = PS2_HEAP_END - ANON_LO;
+    const uint32_t need_g = (need + mb - 1) & ~(mb - 1);
+    static const uint32_t views[3] = { 0, 0x20000000u, 0x30000000u };
+    uint8_t *data, *pool = NULL, *img;
+    uint32_t bytes, v, lo4 = 0, hi4 = 0, seg[3][2], sva[3], n4;
+    int grain, id[3], nid = 0, k;
+    {   /* COLD=1: the dc_cold frame pool is taken first (src/mem/dc_cold.c) */
+        extern int dc_cold_prealloc(unsigned nframes) __attribute__((weak));
+        if (dc_cold_prealloc && dc_cold_prealloc(DC_COLD_FRAMES) != 0) printf("psmem: no memory for the dc_cold frame pool\n");
+    }
+    if (!(data = memalign(mb, mb))) { printf("psmem: no memory for the window data page\n"); return -1; }
+    struct mallinfo mi = mallinfo();
+    uintptr_t brk = (uintptr_t)sbrk(0);
+    uint32_t freeb = (uint32_t)(_arch_mem_top - (brk | 0x80000000u)) + (uint32_t)mi.fordblks;
+    uint32_t avail = freeb > PSHEAP_RESERVE_ANON ? freeb - PSHEAP_RESERVE_ANON : 0;
+    grain = dc_psmem_anon_grain == 16 ? DC_VM_64K : dc_psmem_anon_grain == 20 ? DC_VM_1M
+          : avail >= need_g + PSMEM_OVL_ROOM ? DC_VM_1M : DC_VM_64K;   /* memalign slack: the loop below drops groups that do not fit */
+    if (grain == DC_VM_1M)
+        for (bytes = need_g + PSMEM_OVL_ROOM; bytes >= win + mb && !(pool = memalign(mb, bytes)); bytes -= mb) ;
+    else
+        for (bytes = avail < need + PSMEM_OVL_ROOM ? avail & ~0xFFFFu : need + PSMEM_OVL_ROOM; bytes >= win + 0x10000u && !(pool = memalign(0x10000u, bytes)); bytes -= 0x10000u) ;
+    if (!pool) { printf("psmem: no memory for the ANON pool (%u KiB available)\n", (unsigned)(avail >> 10)); return -1; }
+    dc_psheap_mem = pool; dc_psheap_phys_end = (uintptr_t)pool + bytes;
+    dc_psheap_mb = (PS2_HEAP_END - DC_PSMEM_HI) >> 20; dc_psheap_tail = ((PS2_HEAP_END - DC_PSMEM_HI) & (mb - 1)) >> 16;
+    /* the image is inflated into the END of the pool: frames are handed out from the start, and zero-filled then */
+    img = pool + bytes - win;
+    long got = dc_disc_read_file_z(f, img, win);
+    if (got < 0) { printf("psmem: read failed\n"); return -1; }
+    mmu_init_basic();
+    if (grain == DC_VM_64K && dc_psmem_anon_4k == 1) { lo4 = 0x00870000u; hi4 = 0x008D0000u; }
+    if (grain == DC_VM_64K && dc_psmem_anon_4k == 2) { lo4 = ANON_LO; hi4 = PS2_HEAP_END; }
+    seg[0][0] = ANON_LO; seg[0][1] = lo4 ? lo4 : PS2_HEAP_END;   /* 64 KiB | 4 KiB | 64 KiB, empty ones skipped */
+    seg[1][0] = lo4; seg[1][1] = hi4; seg[2][0] = hi4 ? hi4 : PS2_HEAP_END; seg[2][1] = PS2_HEAP_END;
+    if (dc_vm_init(NULL, 0) != 0 || dc_vm_anon_pool(pool, bytes, grain) != 0) { printf("psmem: ANON pool setup failed\n"); return -1; }
+    for (k = 0; k < 3; k++) {
+        if (seg[k][1] <= seg[k][0]) continue;
+        sva[nid] = seg[k][0];
+        if ((id[nid++] = k == 1 ? dc_vm_add_anon4k(seg[k][0], seg[k][1] - seg[k][0]) : dc_vm_add_anon(seg[k][0], seg[k][1] - seg[k][0])) < 0) {
+            printf("psmem: ANON region setup failed\n"); return -1;
+        }
+    }
+    n4 = hi4 - lo4;
+    memcpy(data, img + (0x00700000u - DC_PSMEM_LO), mb);
+    memcpy(text_page_data, img + (TEXT_PAGE_DATA - DC_PSMEM_LO), sizeof text_page_data);
+    dcache_wback_range((uintptr_t)data, mb);
+    {   /* image data above ANON_LO: back exactly the pages that hold non-zero bytes (checked per 4 KiB) */
+        uint32_t a, nimg = 0, end = DC_PSMEM_LO + (uint32_t)got;
+        for (a = ANON_LO; a < end; a += 0x1000u) {
+            const uint32_t *s = (const uint32_t *)(img + (a - DC_PSMEM_LO)), n = end - a < 0x1000u ? end - a : 0x1000u;
+            uint32_t w, run;
+            for (w = 0; w < n / 4 && !s[w]; w++) ;
+            if (w == n / 4) continue;
+            uint8_t *d = (uint8_t *)(uintptr_t)(dc_vm_phys(a, &run) | 0x80000000u);
+            memcpy(d, s, n);
+            dcache_wback_range((uintptr_t)d, n);
+            nimg++;
+        }
+        for (v = 0; v < 3; v++) {
+            int bad = dc_vm_add_direct(views[v] | 0x00700000u, (uintptr_t)data & 0x1FFFFFFFu, mb, DC_VM_1M, DC_VM_RW, 1) != 0
+                   || dc_vm_add_direct(views[v] | TEXT_PAGE_DATA, (uintptr_t)text_page_data & 0x1FFFFFFFu, 0x1000, DC_VM_4K, DC_VM_RW, 1) != 0;
+            for (k = 0; v && k < nid; k++) bad |= dc_vm_add_alias(views[v] | sva[k], id[k]) < 0;
+            if (bad) { printf("psmem: TLB region setup failed\n"); return -1; }
+        }
+        printf("psmem: ANON [%#x,%#x) %u KiB virtual, pool %u KiB (grain %u KiB, 4 KiB pages [%#x,%#x) %u KiB, image %u KiB),"
+               " window page 1 + text page DIRECT; free before %u KiB, reserve %u KiB\n", (unsigned)ANON_LO, (unsigned)PS2_HEAP_END,
+               (unsigned)(need >> 10), (unsigned)(bytes >> 10), grain == DC_VM_1M ? 1024u : 64u, (unsigned)lo4, (unsigned)hi4,
+               (unsigned)(n4 >> 10), (unsigned)(nimg * 4), (unsigned)(freeb >> 10), (unsigned)(PSHEAP_RESERVE_ANON >> 10));
+    }
+    /* the DIRECT parts (tools/input addressing); ANON pages: "vmem: anon table" lines (dc_vmem.c) */
+    printf("psmem: mapped %u KiB at %#x (phys %p)\n", 4u, (unsigned)TEXT_PAGE_DATA, (void *)text_page_data);
+    printf("psmem: mapped %u KiB at %#x (phys %p)\n", (unsigned)(mb >> 10), 0x00700000u, (void *)data);
+    return 0;
+}
+#endif
+
 int dc_psmem_init(const char *disc_path) {
     const uint32_t size = DC_PSMEM_HI - DC_PSMEM_LO, mb = 1u << 20;
     dc_disc_file f;
@@ -39,6 +139,16 @@ int dc_psmem_init(const char *disc_path) {
     /* One 1 MiB-aligned block: data window, then the original malloc heap (n x 1 MiB + t x 64 KiB pages).
      * A single allocation pays the 1 MiB alignment slack once. The game's own sbrk (0x658960) grows the pointer
      * at 0x77BF64 from _end (0x9A6980) up to EndOfHeap(); heap pointers stay original PS2 addresses. */
+#if !defined(DC_WATCH_ADDR) && !defined(DC_PSMEM_PHYS)
+    if (psmem_anon(&f) != 0) return -1;
+    mem = dc_psheap_mem; (void)mb;   /* final line: the ANON pool */
+    {   /* EE scratchpad RAM (16 KiB at 0x70000000, CPU- and DMA-addressable): game packet code may build in it */
+        static uint8_t spr[0x4000] __attribute__((aligned(0x4000)));
+        if (dc_vm_add_direct(0x70000000u, (uintptr_t)spr & 0x1FFFFFFFu, 0x4000, DC_VM_4K, DC_VM_RW, 1) != 0) {
+            printf("psmem: scratchpad map failed\n"); return -1;
+        }
+    }
+#else
     {
 #ifndef DC_WATCH_ADDR
         {   /* COLD=1: the dc_cold frame pool is taken first, the PS2 heap gets what is left (src/mem/dc_cold.c) */
@@ -159,11 +269,16 @@ int dc_psmem_init(const char *disc_path) {
             }
     }
 #endif
+#endif
     {   /* PS2 code pointers in the data (vtables etc.) -> SH-4 functions; table generated by tools/gamelink.py */
         extern const struct { uint32_t at; void (*fn)(void); } game_fnptr[];
         for (i = 0; game_fnptr[i].at; i++) if (game_fnptr[i].at >= TEXT_PAGE_DATA) *(volatile uint32_t *)game_fnptr[i].at = (uint32_t)game_fnptr[i].fn;
         printf("psmem: %u code pointers patched\n", (unsigned)i);
     }
+#if defined(DC_WATCH_ADDR) || defined(DC_PSMEM_PHYS)   /* ANON: psmem_anon printed the DIRECT parts */
     printf("psmem: mapped %u KiB at %#x (phys %p)\n", (unsigned)(size >> 10), (unsigned)DC_PSMEM_LO, mem);
+#else
+    (void)mem; (void)size;
+#endif
     return 0;
 }

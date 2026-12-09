@@ -1,0 +1,1335 @@
+--- a/src/platform/dc_vu1_native.c
++++ b/src/platform/dc_vu1_native.c
+@@ -120,19 +120,26 @@
+ /* Constant cache: the pass-2 / pass-3 constants and the precheck result, reused while dc_vu1_kgen (dc_vu1.c: translated
+  * runs, reset, EE access, UNPACK into 218-219 / 730-731 / 1016-1019; here: a packet over them) and the kernel are
+  * unchanged.  The guard band's lower limits (VF16: the register, or the qword at VI6 on a cont entry) are read and
+- * checked per batch into K2 28 / 30 / 32.
+- * K2: 0 2^-12, 1 MAXF bits, 2-17 MVP lane-major (lane i: M0i M1i M2i M3i), 18 FMIN, 19 s25x, 20 s24x, 21 s25y, 22 s24y,
+- *     23 s26x, 24 s27x, 25 s26y, 26 s27y, 27 s26w, 28 g0, 29 h0, 30 g1, 31 h1, 32 g3, 33 h3, 34 s26z, 35 s27z, 36 s25w,
+- *     37 s24w, 38 255, 39 16, 40 FMIN, 41 2^31
+- * K3: 0 2^-12, 1 cap rgb (VF18.y), 2 cap a (VF18.z), 3 FMIN, 4 MAXF, 5-20 L lane-major, 21-36 C lane-major
++ * checked per batch into K2 29 / 31 / 33.
++ * K2 (laid out for the assembly's FMOV.D pair loads: every pair at an 8-byte boundary, in the order pass 2 uses them):
++ *     0 2^-12, 1 MAXF bits, 2 FMIN (Q), 3 -, 4-19 MVP in lane pairs (x y, then z w; per pair M0 M0' M1 M1' M2 M2' M3
++ *     M3': K[4 + 8p + 2j + l] = coefficient j of lane 2p + l), 20 s25x, 21 s24x, 22 s25y, 23 s24y, 24 s26x, 25 s27x,
++ *     26 s26y, 27 s27y, 28 s26w, 29 g0, 30 h0, 31 g1, 32 h1, 33 g3, 34 h3, 35 s26z, 36 s27z, 37 s25w, 38 s24w, 39 255,
++ *     40 16, 41 FMIN, 42 2^31
++ * K3: 0 2^-12, 1 cap rgb (VF18.y), 2 cap a (VF18.z), 3 FMIN, 4 MAXF, 5 -, 6-21 L, 22-37 C, each matrix laid out for
++ *     the assembly's FMOV.D pair loads (K3P): lanes 0 and 1 interleaved per coefficient, then lane 2, then lane 3
+  * k3: L lane 3 = (+-0, +-0, +-0, 1.0), C lane 3 = (+-0, +-0, +-0, c), c and the rgb lanes' C3 normal or zero (every lit
+  *     batch of the game: the light matrix's ambient row, alpha from VF12.w): for any finite normal l3 = max(+-0 + 1.0, 0)
+  *     = 1, C3 * l3 = C3 exactly, the alpha lane is (+-0 sums) + c, clamped as pass 3 clamps it: a3 = its FTOI0.  The
+  *     assembly k3 variants use that (same values, fewer operations); inputs with exponent 255 are the documented VU
+  *     difference either way (docs/VU1.md "Float"). */
++#define K3P(i, k) ((i) < 2 ? 2 * (k) + (i) : 4 * (i) + (k))  /* K3 L / C block: coefficient k of lane i */
++#define KL(i, k) (6 + K3P(i, k))
++#define KC(i, k) (22 + K3P(i, k))
++#define KMVP(i, j) (4 + 8 * ((i) >> 1) + 2 * (j) + ((i) & 1))   /* K2: coefficient j (x y z 1) of clip lane i */
+ static struct {
+-    float K2[42] __attribute__((aligned(32)));
+-    float K3[37] __attribute__((aligned(32)));
++    float K2[43] __attribute__((aligned(32)));
++    float K3[38] __attribute__((aligned(32)));
+     uint32_t gen, key, a3; int ok, k3;
+ } kc = { .gen = ~0u };
+ static void kc_build(const dc_vu1_t *v, const int fl) {
+@@ -148,25 +155,30 @@
+     kc.ok = gb_ok(h0) && gb_ok(h1) && gb_ok(h3) && v->vf[0][3] == 1.0f
+             && ((fl & K_PRELIT) || (capc < 1073741824.0f && capa < 1073741824.0f));
+     K[0] = 0.000244140625f; K[1] = vu_u2f(VU_MAXF_BITS);
+-    for (int i = 0; i < 4; i++) { K[2 + 4 * i] = M[i]; K[3 + 4 * i] = M[4 + i]; K[4 + 4 * i] = M[8 + i]; K[5 + 4 * i] = M[12 + i]; }
+-    K[18] = FMIN_N; K[19] = f25[0]; K[20] = f24[0]; K[21] = f25[1]; K[22] = f24[1];
+-    K[23] = f26[0]; K[24] = f27[0]; K[25] = f26[1]; K[26] = f27[1]; K[27] = f26[3];
+-    K[29] = h0; K[31] = h1; K[33] = h3;
+-    K[34] = f26[2]; K[35] = f27[2]; K[36] = f25[3]; K[37] = f24[3]; K[38] = 255.0f; K[39] = 16.0f; K[40] = FMIN_N;
+-    K[41] = 2147483648.0f;
+-    K3[0] = 0.000244140625f; K3[1] = capc; K3[2] = capa; K3[3] = FMIN_N; K3[4] = vu_u2f(VU_MAXF_BITS);
++    K[2] = FMIN_N; K[3] = 0.0f;
++    for (int i = 0; i < 4; i++) for (int j = 0; j < 4; j++) K[KMVP(i, j)] = M[4 * j + i];
++    K[20] = f25[0]; K[21] = f24[0]; K[22] = f25[1]; K[23] = f24[1];
++    K[24] = f26[0]; K[25] = f27[0]; K[26] = f26[1]; K[27] = f27[1]; K[28] = f26[3];
++    K[30] = h0; K[32] = h1; K[34] = h3;
++    K[35] = f26[2]; K[36] = f27[2]; K[37] = f25[3]; K[38] = f24[3]; K[39] = 255.0f; K[40] = 16.0f; K[41] = FMIN_N;
++    K[42] = 2147483648.0f;
++    K3[0] = 0.000244140625f; K3[1] = capc; K3[2] = capa; K3[3] = FMIN_N; K3[4] = vu_u2f(VU_MAXF_BITS); K3[5] = 0.0f;
+     for (int i = 0; i < 4; i++)
+-        for (int k = 0; k < 4; k++) { K3[5 + 4 * i + k] = L[4 * k + i]; K3[21 + 4 * i + k] = C[4 * k + i]; }
++        for (int k = 0; k < 4; k++) { K3[KL(i, k)] = L[4 * k + i]; K3[KC(i, k)] = C[4 * k + i]; }
+     {
+-        uint32_t u[37];
++        uint32_t u[38];
+         memcpy(u, K3, sizeof u);
+ #define K3_Z(i) (!(u[i] & 0x7FFFFFFFu))                            /* +-0 */
+ #define K3_NZ(i) (K3_Z(i) || (u[i] & 0x7F800000u))                 /* +-0 or normal (exponent 255: documented) */
+-        kc.k3 = K3_Z(17) && K3_Z(18) && K3_Z(19) && u[20] == 0x3F800000u && K3_NZ(24) && K3_NZ(28) && K3_NZ(32)
+-                && K3_Z(33) && K3_Z(34) && K3_Z(35) && K3_NZ(36);
++        kc.k3 = K3_Z(KL(3, 0)) && K3_Z(KL(3, 1)) && K3_Z(KL(3, 2)) && u[KL(3, 3)] == 0x3F800000u
++                && K3_NZ(KC(0, 3)) && K3_NZ(KC(1, 3)) && K3_NZ(KC(2, 3))
++                && K3_Z(KC(3, 0)) && K3_Z(KC(3, 1)) && K3_Z(KC(3, 2)) && K3_NZ(KC(3, 3));
+ #undef K3_Z
+ #undef K3_NZ
+-        float a = K3[36];                                          /* pass 3's alpha clamps: min cap a, max 0, FTOI0 */
++#ifdef DC_VU1N_NOK3                                                 /* test builds: the general pass-3 variants */
++        kc.k3 = 0;
++#endif
++        float a = K3[KC(3, 3)];                                        /* pass 3's alpha clamps: min cap a, max 0, FTOI0 */
+         if (!(capa > a)) a = capa;
+         if (!(a > 0.0f)) a = 0.0f;
+         kc.a3 = kc.k3 ? (uint32_t)(int32_t)a : 0;
+@@ -408,7 +420,7 @@
+ AI uint32_t pass2_c(const float *K, const dc_vq_t *in, const skrec_t *rec, dc_vq_t *o0, const uint32_t n, hist_t *h,
+                     const int fl, const int lib, float (*cq)[4]) {
+     const int skin = fl & (K_SKIN2 | K_SKIN1);
+-    const float g0 = K[28], h0 = K[29], g1 = K[30], h1 = K[31], g3 = K[32], h3 = K[33];
++    const float g0 = K[29], h0 = K[30], g1 = K[31], h1 = K[32], g3 = K[33], h3 = K[34];
+     float q = h->q, cs = h->cs, a0 = h->a0, a1 = h->a1, a2 = h->a2, b0 = h->b0, b1 = h->b1, b2 = h->b2;
+     uint32_t gsum = 0;
+     dc_vq_t *o = o0;
+@@ -419,25 +431,25 @@
+         if (skin) { px = rec[i].P[0]; py = rec[i].P[1]; pz = rec[i].P[2]; }
+         else { px = p[0].f[0]; py = p[0].f[1]; pz = p[0].f[2]; }
+         /* ((M0 x + M1 y) + M2 z) + M3 (times VF0.w = 1) per lane */
+-        const float c0 = ((K[2] * px + K[3] * py) + K[4] * pz) + K[5];
+-        const float c1 = ((K[6] * px + K[7] * py) + K[8] * pz) + K[9];
+-        const float c2 = ((K[10] * px + K[11] * py) + K[12] * pz) + K[13];
+-        const float c3 = ((K[14] * px + K[15] * py) + K[16] * pz) + K[17];
++        const float c0 = ((K[KMVP(0, 0)] * px + K[KMVP(0, 1)] * py) + K[KMVP(0, 2)] * pz) + K[KMVP(0, 3)];
++        const float c1 = ((K[KMVP(1, 0)] * px + K[KMVP(1, 1)] * py) + K[KMVP(1, 2)] * pz) + K[KMVP(1, 3)];
++        const float c2 = ((K[KMVP(2, 0)] * px + K[KMVP(2, 1)] * py) + K[KMVP(2, 2)] * pz) + K[KMVP(2, 3)];
++        const float c3 = ((K[KMVP(3, 0)] * px + K[KMVP(3, 1)] * py) + K[KMVP(3, 2)] * pz) + K[KMVP(3, 3)];
+         q = rcp(c3);
+         float u = p[2].f[0], t = p[2].f[1];
+         if (fl & K_ITOF_UV) { u = itof12(u); t = itof12(t); }
+-        o[0].f[0] = (u * K[19] + K[20]) * q; o[0].f[1] = (t * K[21] + K[22]) * q; o[0].f[2] = q;
++        o[0].f[0] = (u * K[20] + K[21]) * q; o[0].f[1] = (t * K[22] + K[23]) * q; o[0].f[2] = q;
+         o[0].u[3] = (fl & K_SKIN2) ? 0x3F800000u : p[2].u[3];   /* the 2-bone pass rewrites uv as (u, v, -, 1) */
+         if (fl & K_PRELIT) cpq(&o[1], &p[1]);
+         /* screen; guard band (the program: sign flags of VF16 - s and s - VF17 on x, y, w; all set = inside) */
+-        const float x = c0 * K[23] * q + K[24], y = c1 * K[25] * q + K[26], w = c3 * K[27];
++        const float x = c0 * K[24] * q + K[25], y = c1 * K[26] * q + K[27], w = c3 * K[28];
+         FM_VERT(K, px, py, pz, u, t);
+         if (lib) {
+             gsum += (vsgn(g0 - x) & vsgn(x - h0)) << 7 | (vsgn(g1 - y) & vsgn(y - h1)) << 6 | (vsgn(g3 - w) & vsgn(w - h3)) << 4;
+-            cq[i][0] = c0 * K[23]; cq[i][1] = c1 * K[25]; cq[i][2] = c2 * K[34]; cq[i][3] = w;
++            cq[i][0] = c0 * K[24]; cq[i][1] = c1 * K[26]; cq[i][2] = c2 * K[35]; cq[i][3] = w;
+         } else if (!(g0 < x && g1 < y && g3 < w && x < h0 && y < h1 && w < h3)) { FM_END(1); return 1; }   /* library path */
+-        const float z = c2 * K[34] * q + K[35];
+-        const float fog = vmin(vmax(K[37] + K[36] * q, 0.0f), 255.0f);
++        const float z = c2 * K[35] * q + K[36];
++        const float fog = vmin(vmax(K[38] + K[37] * q, 0.0f), 255.0f);
+         /* backface: MAC Z/S of cross.z * cullsign; neither set (positive normal) -> ADC */
+         cs = -cs;
+         float cz = (a0 - b0) * (y - b1); cz = cz - (x - b0) * (a1 - b1);
+@@ -456,7 +468,7 @@
+ /* pass 3: colour = clamp(C (VF9-12) * max(L * (n, 1), 0)) */
+ AI void pass3_c(const float *K3, const dc_vq_t *in, const skrec_t *rec, dc_vq_t *o0, const uint32_t n, const int fl) {
+     const int skin = fl & (K_SKIN2 | K_SKIN1);
+-    const float capc = K3[1], capa = K3[2], *L = &K3[5], *C = &K3[21];   /* lane-major: L[4i + k] = L_k.lane i */
++    const float capc = K3[1], capa = K3[2];
+     dc_vq_t *o = o0 + 1;
+     for (uint32_t i = 0; i < n; i++, o += 3) {
+         float nx, ny, nz;
+@@ -465,14 +477,14 @@
+             nx = N[0] * qn; ny = N[1] * qn; nz = N[2] * qn;
+         } else { const float *pn = in[3 * i + 1].f; nx = pn[0]; ny = pn[1]; nz = pn[2]; }
+         if (fl & K_ITOF_N) { nx = itof12(nx); ny = itof12(ny); nz = itof12(nz); }
+-        const float l0 = vmax(((L[0] * nx + L[1] * ny) + L[2] * nz) + L[3], 0.0f);
+-        const float l1 = vmax(((L[4] * nx + L[5] * ny) + L[6] * nz) + L[7], 0.0f);
+-        const float l2 = vmax(((L[8] * nx + L[9] * ny) + L[10] * nz) + L[11], 0.0f);
+-        const float l3 = vmax(((L[12] * nx + L[13] * ny) + L[14] * nz) + L[15], 0.0f);
+-        const float k0 = ((C[0] * l0 + C[1] * l1) + C[2] * l2) + C[3] * l3;
+-        const float k1 = ((C[4] * l0 + C[5] * l1) + C[6] * l2) + C[7] * l3;
+-        const float k2 = ((C[8] * l0 + C[9] * l1) + C[10] * l2) + C[11] * l3;
+-        const float k3 = ((C[12] * l0 + C[13] * l1) + C[14] * l2) + C[15] * l3;
++        const float l0 = vmax(((K3[KL(0, 0)] * nx + K3[KL(0, 1)] * ny) + K3[KL(0, 2)] * nz) + K3[KL(0, 3)], 0.0f);
++        const float l1 = vmax(((K3[KL(1, 0)] * nx + K3[KL(1, 1)] * ny) + K3[KL(1, 2)] * nz) + K3[KL(1, 3)], 0.0f);
++        const float l2 = vmax(((K3[KL(2, 0)] * nx + K3[KL(2, 1)] * ny) + K3[KL(2, 2)] * nz) + K3[KL(2, 3)], 0.0f);
++        const float l3 = vmax(((K3[KL(3, 0)] * nx + K3[KL(3, 1)] * ny) + K3[KL(3, 2)] * nz) + K3[KL(3, 3)], 0.0f);
++        const float k0 = ((K3[KC(0, 0)] * l0 + K3[KC(0, 1)] * l1) + K3[KC(0, 2)] * l2) + K3[KC(0, 3)] * l3;
++        const float k1 = ((K3[KC(1, 0)] * l0 + K3[KC(1, 1)] * l1) + K3[KC(1, 2)] * l2) + K3[KC(1, 3)] * l3;
++        const float k2 = ((K3[KC(2, 0)] * l0 + K3[KC(2, 1)] * l1) + K3[KC(2, 2)] * l2) + K3[KC(2, 3)] * l3;
++        const float k3 = ((K3[KC(3, 0)] * l0 + K3[KC(3, 1)] * l1) + K3[KC(3, 2)] * l2) + K3[KC(3, 3)] * l3;
+         o->u[0] = (uint32_t)(int32_t)vmax(vmin(k0, capc), 0.0f);
+         o->u[1] = (uint32_t)(int32_t)vmax(vmin(k1, capc), 0.0f);
+         o->u[2] = (uint32_t)(int32_t)vmax(vmin(k2, capc), 0.0f);
+@@ -1061,7 +1073,7 @@
+     SP_ACC(21, t21);
+     LP_ADD(0, t0);
+     if ((m[top + 112].u[0] & 0x7FFF) != n) return 1;             /* the library walks the tag's NLOOP */
+-    const float f16n[4] = { K[28], K[30], h.cs, K[32] };          /* VF16 at the JALR */
++    const float f16n[4] = { K[29], K[31], h.cs, K[33] };          /* VF16 at the JALR */
+     float ii = vu_u2f(0x437F0000u);
+     LP_T0(t1);
+     SP_T(t22);
+@@ -1098,7 +1110,7 @@
+     if (kc.gen != dc_vu1_kgen || kc.key != (uint32_t)fl) { kc_build(v, fl); kc.gen = dc_vu1_kgen; kc.key = (uint32_t)fl; }
+     const float g0 = f16[0], g1 = f16[1], g3 = f16[3];
+     if (!(kc.ok && gb_ok(g0) && gb_ok(g1) && gb_ok(g3))) return 1;
+-    kc.K2[28] = g0; kc.K2[30] = g1; kc.K2[32] = g3;
++    kc.K2[29] = g0; kc.K2[31] = g1; kc.K2[33] = g3;
+     const float *K = kc.K2, *K3 = kc.K3;
+     /* cull history: VF28 = previous screen xyz, VF29 = the one before; cullsign VF16.z; Q */
+     hist_t h = { v->vf[28][0], v->vf[28][1], v->vf[28][2], v->vf[29][0], v->vf[29][1], v->vf[29][2], f16[2], v->q };
+@@ -1154,7 +1166,7 @@
+     SP_ACC(4, t4); SP_T(t9);
+     if (kc_hit(top + 112, top + 112 + 3 * n)) dc_vu1_kgen++;     /* the packet overwrote a cached constant qword */
+     /* registers the program leaves that later runs read */
+-    v->vf[16][0] = K[28]; v->vf[16][1] = K[30]; v->vf[16][2] = h.cs; v->vf[16][3] = K[32];
++    v->vf[16][0] = K[29]; v->vf[16][1] = K[31]; v->vf[16][2] = h.cs; v->vf[16][3] = K[33];
+     v->vf[28][0] = h.a0; v->vf[28][1] = h.a1; v->vf[28][2] = h.a2;
+     v->vf[29][0] = h.b0; v->vf[29][1] = h.b1; v->vf[29][2] = h.b2;
+     v->q = h.q;
+--- a/src/platform/dc_vu1_native_sh4.c
++++ b/src/platform/dc_vu1_native_sh4.c
+@@ -7,9 +7,11 @@
+  * area and the skin records written: the caller runs the translated program).  a: K, in, rec, out, n, M, -, -,
+  * h[8] (a0 a1 a2 b0 b1 b2 cs q).  rec (skinned, 32 B / vertex): A, B bone rows (C), P, N written here (exact variants:
+  * the skin of each vertex in the XF bank, so a guard-band exit wastes no later vertex) or by the C pass (FTRV variants).
+- * K (floats): 0 2^-12, 1 MAXF bits, 2-17 MVP lane-major (lane i: M0i M1i M2i M3i), then in order of use:
+- *   18 FMIN, 19 s25x, 20 s24x, 21 s25y, 22 s24y, 23 s26x, 24 s27x, 25 s26y, 26 s27y, 27 s26w,
+- *   28 g0, 29 h0, 30 g1, 31 h1, 32 g3, 33 h3, 34 s26z, 35 s27z, 36 s25w, 37 s24w, 38 255, 39 16, 40 FMIN, 41 2^31
++ * K (floats, 8-byte aligned; pairs at even indices are read as FMOV.D pairs, FPSCR.SZ = 1 around them, FR2n = the
++ *   lower address): 0 2^-12, 1 MAXF bits, 2 FMIN (Q), 3 -, 4-19 MVP in lane pairs (x y, then z w; per pair M0 M0' M1
++ *   M1' M2 M2' M3 M3'), then in order of use: 20 s25x, 21 s24x, 22 s25y, 23 s24y, 24 s26x, 25 s27x, 26 s26y, 27 s27y,
++ *   28 s26w, 29 g0, 30 h0, 31 g1, 32 h1, 33 g3, 34 h3, 35 s26z, 36 s27z, 37 s25w, 38 s24w, 39 255, 40 16, 41 FMIN,
++ *   42 2^31
+  * Registers: fr0-3 clip / screen x y z w, fr4-8 temporaries (fr8 = 16.0), fr9 Q, fr11 b1, fr12 b0, fr13 a1, fr14 a0,
+  *   fr15 cull sign; r5 K, r4 K cursor start, r6 in (48 B / vertex), r7 out (48 B), r8 count, r9 rec (32 B), r10 a2 bits,
+  *   r11 b2 bits, r12 K cursor, r13 0x8000, r14 0x3F800000.
+@@ -158,15 +160,15 @@
+     "	sts	fpul,r14\n"
+     "	mov	r5,r4\n"
+     "  .if \\ftrv\n"
+-    "	add	#72,r4\n"
++    "	add	#80,r4\n"
+     "  .else\n"
+-    "	add	#8,r4\n"
++    "	add	#16,r4\n"
+     "  .endif\n"
+     ".endif\n"
+     ".Lloop\\@:\n"
+     ".if \\lib\n"
+     "	mov	r5,r12\n"
+-    "	add	#8,r12\n"
++    "	add	#16,r12\n"
+     ".else\n"
+     "	mov	r4,r12\n"
+     ".endif\n"
+@@ -245,23 +247,48 @@
+     "	fmov.s	@r1+,fr5\n"
+     "	fmov.s	@r1,fr6\n"
+     "  .endif\n"
+-    "  .irp c, fr0, fr1, fr2, fr3\n"
+-    "	fmov.s	@r12+,\\c\n"
+-    "	fmul	fr4,\\c\n"
+-    "	fmov.s	@r12+,fr7\n"
+-    "	fmul	fr5,fr7\n"
+-    "	fadd	fr7,\\c\n"
+-    "	fmov.s	@r12+,fr7\n"
+-    "	fmul	fr6,fr7\n"
+-    "	fadd	fr7,\\c\n"
+-    "	fmov.s	@r12+,fr7\n"
+-    "	fadd	fr7,\\c\n"
+-    "  .endr\n"
++    "	! lanes in pairs (x y into DR0, z w into DR2; DR8 the next coefficient pair), per lane the same operations\n"
++    "	! in the same order as one lane at a time: c = M0 * x, c += M1 * y, c += M2 * z, c += M3\n"
++    "	fschg\n"
++    "	fmov	@r12+,dr0\n"
++    "	fmul	fr4,fr0\n"
++    "	fmul	fr4,fr1\n"
++    "	fmov	@r12+,dr8\n"
++    "	fmul	fr5,fr8\n"
++    "	fmul	fr5,fr9\n"
++    "	fadd	fr8,fr0\n"
++    "	fadd	fr9,fr1\n"
++    "	fmov	@r12+,dr8\n"
++    "	fmul	fr6,fr8\n"
++    "	fmul	fr6,fr9\n"
++    "	fadd	fr8,fr0\n"
++    "	fadd	fr9,fr1\n"
++    "	fmov	@r12+,dr8\n"
++    "	fadd	fr8,fr0\n"
++    "	fadd	fr9,fr1\n"
++    "	fmov	@r12+,dr2\n"
++    "	fmul	fr4,fr2\n"
++    "	fmul	fr4,fr3\n"
++    "	fmov	@r12+,dr8\n"
++    "	fmul	fr5,fr8\n"
++    "	fmul	fr5,fr9\n"
++    "	fadd	fr8,fr2\n"
++    "	fadd	fr9,fr3\n"
++    "	fmov	@r12+,dr8\n"
++    "	fmul	fr6,fr8\n"
++    "	fmul	fr6,fr9\n"
++    "	fadd	fr8,fr2\n"
++    "	fadd	fr9,fr3\n"
++    "	fmov	@r12+,dr8\n"
++    "	fadd	fr8,fr2\n"
++    "	fadd	fr9,fr3\n"
++    "	fschg\n"
+     ".endif\n"
+     "	! ---- Q = 1 / clip.w (VU DIV: |w| < FMIN -> +-MAXF)\n"
+     "	fmov	fr3,fr8\n"
+     "	fabs	fr8\n"
+-    "	fmov.s	@r12+,fr9\n"
++    "	mov	#8,r0\n"
++    "	fmov.s	@(r0,r5),fr9\n"
+     "	fcmp/gt	fr8,fr9\n"
+     "	bf	7f\n"
+     "	mov	#4,r0\n"
+@@ -294,16 +321,16 @@
+     "	fmul	fr7,fr4\n"
+     "	fmul	fr7,fr5\n"
+     ".endif\n"
+-    "	fmov.s	@r12+,fr7\n"
+-    "	fmul	fr7,fr4\n"
+-    "	fmov.s	@r12+,fr7\n"
++    "	fschg\n"
++    "	fmov	@r12+,dr6\n"
++    "	fmul	fr6,fr4\n"
+     "	fadd	fr7,fr4\n"
+     "	fmul	fr9,fr4\n"
+-    "	fmov.s	@r12+,fr7\n"
+-    "	fmul	fr7,fr5\n"
+-    "	fmov.s	@r12+,fr7\n"
++    "	fmov	@r12+,dr6\n"
++    "	fmul	fr6,fr5\n"
+     "	fadd	fr7,fr5\n"
+     "	fmul	fr9,fr5\n"
++    "	fschg\n"
+     "	mov	r7,r1\n"
+     "	add	#12,r1\n"
+     "	fmov.s	fr9,@-r1\n"
+@@ -346,49 +373,11 @@
+     "	shll2	r3\n"
+     "	shll2	r3\n"
+     "	add	r3,r4\n"
+-    ".else\n"
+-    "	! ---- screen x y w, guard band VF16 < s < VF17 on x y w\n"
+-    "	fmov.s	@r12+,fr7\n"
+-    "	fmul	fr7,fr0\n"
+-    "	fmul	fr9,fr0\n"
+-    "	fmov.s	@r12+,fr7\n"
+-    "	fadd	fr7,fr0\n"
+-    "	fmov.s	@r12+,fr7\n"
+-    "	fmul	fr7,fr1\n"
+-    "	fmul	fr9,fr1\n"
+-    "	fmov.s	@r12+,fr7\n"
+-    "	fadd	fr7,fr1\n"
+-    "	fmov.s	@r12+,fr7\n"
+-    "	fmul	fr7,fr3\n"
+-    "	fmov.s	@r12+,fr7\n"
+-    "	fcmp/gt	fr7,fr0\n"
+-    "	bf	1f\n"
+-    "	fmov.s	@r12+,fr7\n"
+-    "	fcmp/gt	fr0,fr7\n"
+-    "	bf	1f\n"
+-    "	fmov.s	@r12+,fr7\n"
+-    "	fcmp/gt	fr7,fr1\n"
+-    "	bf	1f\n"
+-    "	fmov.s	@r12+,fr7\n"
+-    "	fcmp/gt	fr1,fr7\n"
+-    "	bf	1f\n"
+-    "	fmov.s	@r12+,fr7\n"
+-    "	fcmp/gt	fr7,fr3\n"
+-    "	bf	1f\n"
+-    "	fmov.s	@r12+,fr7\n"
+-    "	fcmp/gt	fr3,fr7\n"
+-    "	bt	2f\n"
+-    "1:	bra	.Lfail\\@\n"
+-    "	nop\n"
+-    "2:\n"
+-    ".endif\n"
+     "	! ---- screen z, fog = clamp(VF24.w + VF25.w * Q, 0, 255)\n"
+     "	fmov.s	@r12+,fr7\n"
+     "	fmul	fr7,fr2\n"
+-    ".if \\lib\n"
+     "	mov	#8,r0\n"
+     "	fmov.s	fr2,@(r0,r14)\n"
+-    ".endif\n"
+     "	fmul	fr9,fr2\n"
+     "	fmov.s	@r12+,fr7\n"
+     "	fadd	fr7,fr2\n"
+@@ -408,6 +397,60 @@
+     "	fmul	fr8,fr4\n"
+     "	ftrc	fr4,fpul\n"
+     "	sts	fpul,r3\n"
++    ".else\n"
++    "	! ---- screen x y w, guard band VF16 < s < VF17 on x y w; screen z, fog = VF24.w + VF25.w * Q: the constants as\n"
++    "	! FMOV.D pairs into DR6 (DR4 for the last), the operations as one constant at a time (FPSCR.SZ = 1 throughout)\n"
++    "	fschg\n"
++    "	fmov	@r12+,dr6\n"
++    "	fmul	fr6,fr0\n"
++    "	fmul	fr9,fr0\n"
++    "	fadd	fr7,fr0\n"
++    "	fmov	@r12+,dr6\n"
++    "	fmul	fr6,fr1\n"
++    "	fmul	fr9,fr1\n"
++    "	fadd	fr7,fr1\n"
++    "	fmov	@r12+,dr6\n"
++    "	fmul	fr6,fr3\n"
++    "	fcmp/gt	fr7,fr0\n"
++    "	bf	1f\n"
++    "	fmov	@r12+,dr6\n"
++    "	fcmp/gt	fr0,fr6\n"
++    "	bf	1f\n"
++    "	fcmp/gt	fr7,fr1\n"
++    "	bf	1f\n"
++    "	fmov	@r12+,dr6\n"
++    "	fcmp/gt	fr1,fr6\n"
++    "	bf	1f\n"
++    "	fcmp/gt	fr7,fr3\n"
++    "	bf	1f\n"
++    "	fmov	@r12+,dr6\n"
++    "	fcmp/gt	fr3,fr6\n"
++    "	bt	2f\n"
++    "1:	fschg\n"
++    "	bra	.Lfail\\@\n"
++    "	nop\n"
++    "2:\n"
++    "	fmul	fr7,fr2\n"
++    "	fmul	fr9,fr2\n"
++    "	fmov	@r12+,dr6\n"
++    "	fadd	fr6,fr2\n"
++    "	fmul	fr9,fr7\n"
++    "	fmov	@r12+,dr4\n"
++    "	fadd	fr4,fr7\n"
++    "	fschg\n"
++    "	! ---- fog = clamp(fr7, 0, 255) (fr5 = 255)\n"
++    "	fldi0	fr4\n"
++    "	fcmp/gt	fr4,fr7\n"
++    "	bt	3f\n"
++    "	fmov	fr4,fr7\n"
++    "3:	fcmp/gt	fr7,fr5\n"
++    "	bt	4f\n"
++    "	fmov	fr5,fr7\n"
++    "4:	fmov.s	@r12+,fr8\n"
++    "	fmul	fr8,fr7\n"
++    "	ftrc	fr7,fpul\n"
++    "	sts	fpul,r3\n"
++    ".endif\n"
+     "	! ---- backface: t = ((a0 - b0) * (y - b1) - (x - b0) * (a1 - b1)) * cullsign, ADC when t >= FMIN\n"
+     "	fneg	fr15\n"
+     "	fmov	fr14,fr4\n"
+@@ -548,16 +591,39 @@
+     "! ---- pass 3 (lit programs): colour = clamp(C * max(L * (n, 1), 0)), RGBAQ = FTOI0.\n"
+     "! int vu1n_p3_<v>(vu1n_p3_t *a): a = { K3, normals (in + 16, 48 B / vertex; skinned: rec N, 32 B, unnormalised:\n"
+     "! normalised here as the program's skin pass), out (RGBAQ of vertex 0, 48 B / vertex), n, a3 }.\n"
+-    "! K3: 0 2^-12, 1 cap rgb (VF18.y), 2 cap a (VF18.z), 3 FMIN, 4 MAXF, 5-20 L lane-major, 21-36 C lane-major.\n"
+-    "! fr0-3 l, fr4-6 n, fr7-8 temporaries, fr9 0, fr10 cap rgb, fr11 cap a; r1 K cursor, r2 count, r5 K3, r6 n, r7 out.\n"
++    "! K3: 0 2^-12, 1 cap rgb (VF18.y), 2 cap a (VF18.z), 3 FMIN, 4 MAXF, 5 -, 6-21 L, 22-37 C (8-byte aligned; per matrix\n"
++    "! lanes 0 1 interleaved per coefficient (L0.0 L0.1 L1.0 L1.1 ...), then lane 2's four, then lane 3's: FMOV.D pairs).\n"
++    "! fr0-3 l, fr4-6 n, fr7-8 temporaries, fr9 0, fr10 cap rgb, fr11 cap a, fr12-15 pair temporaries (saved); r1 K\n"
++    "! cursor, r2 count, r5 K3, r6 n, r7 out.\n"
+     "! k3 variants (kc_build's kc.k3: L lane 3 = (+-0, +-0, +-0, 1), C lane 3 = (+-0, +-0, +-0, normal or 0), C3 rgb normal\n"
+     "! or 0; every lit batch of the game): l3 = 1 for any finite n, so C3 * l3 = C3 and the alpha lane is the constant a3\n"
+     "! (its FTOI0, r4): l lane 3, four multiplies and the alpha lane are not computed; the same values as the general variant.\n"
++    ".macro P3LC c\n"
++    "	fcmp/gt	fr9,\\c\n"
++    "	bt	1f\n"
++    "	fmov	fr9,\\c\n"
++    "1:\n"
++    ".endm\n"
++    ".macro P3CC r, cap, off\n"
++    "	fcmp/gt	\\r,\\cap\n"
++    "	bt	2f\n"
++    "	fmov	\\cap,\\r\n"
++    "2:	fcmp/gt	fr9,\\r\n"
++    "	bt	3f\n"
++    "	fmov	fr9,\\r\n"
++    "3:	ftrc	\\r,fpul\n"
++    "	sts	fpul,r0\n"
++    "	mov.l	r0,@(\\off,r7)\n"
++    ".endm\n"
+     ".macro VU1N_P3 name, itofn, skin, k3\n"
+     "	.text\n"
+     "	.align 5\n"
+     "	.global \\name\n"
+     "\\name:\n"
++    "	fmov.s	fr12,@-r15\n"
++    "	fmov.s	fr13,@-r15\n"
++    "	fmov.s	fr14,@-r15\n"
++    "	fmov.s	fr15,@-r15\n"
+     "	mov.l	@r4,r5\n"
+     "	mov.l	@(4,r4),r6\n"
+     "	mov.l	@(8,r4),r7\n"
+@@ -572,7 +638,7 @@
+     "	fldi0	fr9\n"
+     ".Lloop\\@:\n"
+     "	mov	r5,r1\n"
+-    "	add	#20,r1\n"
++    "	add	#24,r1\n"
+     ".if \\skin\n"
+     "	mov	r6,r3\n"
+     "	fmov.s	@r3+,fr4\n"
+@@ -621,91 +687,152 @@
+     "	float	fpul,fr6\n"
+     "	fmul	fr7,fr6\n"
+     ".endif\n"
++    "  ! L lanes 0 and 1 as FMOV.D pairs (coefficient k of both lanes), lane 2 (then 3) as two pairs (coefficients 0 1,\n"
++    "  ! 2 3); FPSCR.SZ = 1 for the sums (only fmul / fadd / pair loads), the clamps after it.  Per lane the same operations\n"
++    "  ! in the same order as one lane at a time: l = L0 * n0, l += L1 * n1, l += L2 * n2, l += L3; c likewise over l.\n"
+     "  .if \\k3\n"
+-    "  .irp c, fr0, fr1, fr2\n"
+-    "	fmov.s	@r1+,\\c\n"
+-    "	fmul	fr4,\\c\n"
+-    "	fmov.s	@r1+,fr7\n"
+-    "	fmul	fr5,fr7\n"
+-    "	fadd	fr7,\\c\n"
+-    "	fmov.s	@r1+,fr7\n"
+-    "	fmul	fr6,fr7\n"
+-    "	fadd	fr7,\\c\n"
+-    "	fmov.s	@r1+,fr7\n"
+-    "	fadd	fr7,\\c\n"
+-    "	fcmp/gt	fr9,\\c\n"
+-    "	bt	1f\n"
+-    "	fmov	fr9,\\c\n"
+-    "1:\n"
+-    "  .endr\n"
++    "	fschg\n"
++    "	fmov	@r1+,dr0\n"
++    "	fmul	fr4,fr0\n"
++    "	fmul	fr4,fr1\n"
++    "	fmov	@r1+,dr12\n"
++    "	fmul	fr5,fr12\n"
++    "	fmul	fr5,fr13\n"
++    "	fadd	fr12,fr0\n"
++    "	fadd	fr13,fr1\n"
++    "	fmov	@r1+,dr12\n"
++    "	fmul	fr6,fr12\n"
++    "	fmul	fr6,fr13\n"
++    "	fadd	fr12,fr0\n"
++    "	fadd	fr13,fr1\n"
++    "	fmov	@r1+,dr12\n"
++    "	fadd	fr12,fr0\n"
++    "	fadd	fr13,fr1\n"
++    "	fmov	@r1+,dr2\n"
++    "	fmul	fr4,fr2\n"
++    "	fmul	fr5,fr3\n"
++    "	fadd	fr3,fr2\n"
++    "	fmov	@r1+,dr12\n"
++    "	fmul	fr6,fr12\n"
++    "	fadd	fr12,fr2\n"
++    "	fadd	fr13,fr2\n"
++    "	fschg\n"
++    "	P3LC	fr0\n"
++    "	P3LC	fr1\n"
++    "	P3LC	fr2\n"
+     "	add	#16,r1\n"
+-    "  .irp j, 0, 4, 8\n"
+-    "	fmov.s	@r1+,fr7\n"
+-    "	fmul	fr0,fr7\n"
+-    "	fmov.s	@r1+,fr8\n"
+-    "	fmul	fr1,fr8\n"
+-    "	fadd	fr8,fr7\n"
+-    "	fmov.s	@r1+,fr8\n"
+-    "	fmul	fr2,fr8\n"
+-    "	fadd	fr8,fr7\n"
+-    "	fmov.s	@r1+,fr8\n"
+-    "	fadd	fr8,fr7\n"
+-    "	fcmp/gt	fr7,fr10\n"
+-    "	bt	2f\n"
+-    "	fmov	fr10,fr7\n"
+-    "2:	fcmp/gt	fr9,fr7\n"
+-    "	bt	3f\n"
+-    "	fmov	fr9,fr7\n"
+-    "3:	ftrc	fr7,fpul\n"
+-    "	sts	fpul,r0\n"
+-    "	mov.l	r0,@(\\j,r7)\n"
+-    "  .endr\n"
++    "	fschg\n"
++    "	fmov	@r1+,dr12\n"
++    "	fmul	fr0,fr12\n"
++    "	fmul	fr0,fr13\n"
++    "	fmov	@r1+,dr14\n"
++    "	fmul	fr1,fr14\n"
++    "	fmul	fr1,fr15\n"
++    "	fadd	fr14,fr12\n"
++    "	fadd	fr15,fr13\n"
++    "	fmov	@r1+,dr14\n"
++    "	fmul	fr2,fr14\n"
++    "	fmul	fr2,fr15\n"
++    "	fadd	fr14,fr12\n"
++    "	fadd	fr15,fr13\n"
++    "	fmov	@r1+,dr14\n"
++    "	fadd	fr14,fr12\n"
++    "	fadd	fr15,fr13\n"
++    "	fmov	@r1+,dr6\n"
++    "	fmul	fr0,fr6\n"
++    "	fmul	fr1,fr7\n"
++    "	fadd	fr7,fr6\n"
++    "	fmov	@r1+,dr14\n"
++    "	fmul	fr2,fr14\n"
++    "	fadd	fr14,fr6\n"
++    "	fadd	fr15,fr6\n"
++    "	fschg\n"
++    "	P3CC	fr12, fr10, 0\n"
++    "	P3CC	fr13, fr10, 4\n"
++    "	P3CC	fr6, fr10, 8\n"
+     "	mov.l	r4,@(12,r7)\n"
+     "  .else\n"
+-    "  .irp c, fr0, fr1, fr2, fr3\n"
+-    "	fmov.s	@r1+,\\c\n"
+-    "	fmul	fr4,\\c\n"
+-    "	fmov.s	@r1+,fr7\n"
+-    "	fmul	fr5,fr7\n"
+-    "	fadd	fr7,\\c\n"
+-    "	fmov.s	@r1+,fr7\n"
+-    "	fmul	fr6,fr7\n"
+-    "	fadd	fr7,\\c\n"
+-    "	fmov.s	@r1+,fr7\n"
+-    "	fadd	fr7,\\c\n"
+-    "	fcmp/gt	fr9,\\c\n"
+-    "	bt	1f\n"
+-    "	fmov	fr9,\\c\n"
+-    "1:\n"
+-    "  .endr\n"
+-    "  .irp j, 0, 4, 8, 12\n"
+-    "	fmov.s	@r1+,fr7\n"
+-    "	fmul	fr0,fr7\n"
+-    "	fmov.s	@r1+,fr8\n"
+-    "	fmul	fr1,fr8\n"
+-    "	fadd	fr8,fr7\n"
+-    "	fmov.s	@r1+,fr8\n"
+-    "	fmul	fr2,fr8\n"
+-    "	fadd	fr8,fr7\n"
+-    "	fmov.s	@r1+,fr8\n"
+-    "	fmul	fr3,fr8\n"
+-    "	fadd	fr8,fr7\n"
+-    "    .if \\j == 12\n"
+-    "	fcmp/gt	fr7,fr11\n"
+-    "	bt	2f\n"
+-    "	fmov	fr11,fr7\n"
+-    "    .else\n"
+-    "	fcmp/gt	fr7,fr10\n"
+-    "	bt	2f\n"
+-    "	fmov	fr10,fr7\n"
+-    "    .endif\n"
+-    "2:	fcmp/gt	fr9,fr7\n"
+-    "	bt	3f\n"
+-    "	fmov	fr9,fr7\n"
+-    "3:	ftrc	fr7,fpul\n"
+-    "	sts	fpul,r0\n"
+-    "	mov.l	r0,@(\\j,r7)\n"
+-    "  .endr\n"
++    "	fschg\n"
++    "	fmov	@r1+,dr0\n"
++    "	fmul	fr4,fr0\n"
++    "	fmul	fr4,fr1\n"
++    "	fmov	@r1+,dr12\n"
++    "	fmul	fr5,fr12\n"
++    "	fmul	fr5,fr13\n"
++    "	fadd	fr12,fr0\n"
++    "	fadd	fr13,fr1\n"
++    "	fmov	@r1+,dr12\n"
++    "	fmul	fr6,fr12\n"
++    "	fmul	fr6,fr13\n"
++    "	fadd	fr12,fr0\n"
++    "	fadd	fr13,fr1\n"
++    "	fmov	@r1+,dr12\n"
++    "	fadd	fr12,fr0\n"
++    "	fadd	fr13,fr1\n"
++    "	fmov	@r1+,dr2\n"
++    "	fmul	fr4,fr2\n"
++    "	fmul	fr5,fr3\n"
++    "	fadd	fr3,fr2\n"
++    "	fmov	@r1+,dr12\n"
++    "	fmul	fr6,fr12\n"
++    "	fadd	fr12,fr2\n"
++    "	fadd	fr13,fr2\n"
++    "	fmov	@r1+,dr12\n"
++    "	fmul	fr4,fr12\n"
++    "	fmul	fr5,fr13\n"
++    "	fadd	fr13,fr12\n"
++    "	fmov	@r1+,dr14\n"
++    "	fmul	fr6,fr14\n"
++    "	fadd	fr14,fr12\n"
++    "	fadd	fr15,fr12\n"
++    "	fschg\n"
++    "	fmov	fr12,fr3\n"
++    "	P3LC	fr0\n"
++    "	P3LC	fr1\n"
++    "	P3LC	fr2\n"
++    "	P3LC	fr3\n"
++    "	fschg\n"
++    "	fmov	@r1+,dr12\n"
++    "	fmul	fr0,fr12\n"
++    "	fmul	fr0,fr13\n"
++    "	fmov	@r1+,dr14\n"
++    "	fmul	fr1,fr14\n"
++    "	fmul	fr1,fr15\n"
++    "	fadd	fr14,fr12\n"
++    "	fadd	fr15,fr13\n"
++    "	fmov	@r1+,dr14\n"
++    "	fmul	fr2,fr14\n"
++    "	fmul	fr2,fr15\n"
++    "	fadd	fr14,fr12\n"
++    "	fadd	fr15,fr13\n"
++    "	fmov	@r1+,dr14\n"
++    "	fmul	fr3,fr14\n"
++    "	fmul	fr3,fr15\n"
++    "	fadd	fr14,fr12\n"
++    "	fadd	fr15,fr13\n"
++    "	fmov	@r1+,dr6\n"
++    "	fmul	fr0,fr6\n"
++    "	fmul	fr1,fr7\n"
++    "	fadd	fr7,fr6\n"
++    "	fmov	@r1+,dr14\n"
++    "	fmul	fr2,fr14\n"
++    "	fadd	fr14,fr6\n"
++    "	fmul	fr3,fr15\n"
++    "	fadd	fr15,fr6\n"
++    "	fmov	@r1+,dr4\n"
++    "	fmul	fr0,fr4\n"
++    "	fmul	fr1,fr5\n"
++    "	fadd	fr5,fr4\n"
++    "	fmov	@r1+,dr14\n"
++    "	fmul	fr2,fr14\n"
++    "	fadd	fr14,fr4\n"
++    "	fmul	fr3,fr15\n"
++    "	fadd	fr15,fr4\n"
++    "	fschg\n"
++    "	P3CC	fr12, fr10, 0\n"
++    "	P3CC	fr13, fr10, 4\n"
++    "	P3CC	fr6, fr10, 8\n"
++    "	P3CC	fr4, fr11, 12\n"
+     "  .endif\n"
+     "	add	#48,r7\n"
+     "	dt	r2\n"
+@@ -713,6 +840,10 @@
+     "	bra	.Lloop\\@\n"
+     "	nop\n"
+     ".Ldone\\@:\n"
++    "	fmov.s	@r15+,fr15\n"
++    "	fmov.s	@r15+,fr14\n"
++    "	fmov.s	@r15+,fr13\n"
++    "	fmov.s	@r15+,fr12\n"
+     "	rts\n"
+     "	mov	#0,r0\n"
+     ".endm\n"
+--- a/tests/vu1/native_sh4.s
++++ b/tests/vu1/native_sh4.s
+@@ -4,9 +4,11 @@
+ ! area and the skin records written: the caller runs the translated program).  a: K, in, rec, out, n, M, -, -,
+ ! h[8] (a0 a1 a2 b0 b1 b2 cs q).  rec (skinned, 32 B / vertex): A, B bone rows (C), P, N written here (exact variants:
+ ! the skin of each vertex in the XF bank, so a guard-band exit wastes no later vertex) or by the C pass (FTRV variants).
+-! K (floats): 0 2^-12, 1 MAXF bits, 2-17 MVP lane-major (lane i: M0i M1i M2i M3i), then in order of use:
+-!   18 FMIN, 19 s25x, 20 s24x, 21 s25y, 22 s24y, 23 s26x, 24 s27x, 25 s26y, 26 s27y, 27 s26w,
+-!   28 g0, 29 h0, 30 g1, 31 h1, 32 g3, 33 h3, 34 s26z, 35 s27z, 36 s25w, 37 s24w, 38 255, 39 16, 40 FMIN, 41 2^31
++! K (floats, 8-byte aligned; pairs at even indices are read as FMOV.D pairs, FPSCR.SZ = 1 around them, FR2n = the
++!   lower address): 0 2^-12, 1 MAXF bits, 2 FMIN (Q), 3 -, 4-19 MVP in lane pairs (x y, then z w; per pair M0 M0' M1
++!   M1' M2 M2' M3 M3'), then in order of use: 20 s25x, 21 s24x, 22 s25y, 23 s24y, 24 s26x, 25 s27x, 26 s26y, 27 s27y,
++!   28 s26w, 29 g0, 30 h0, 31 g1, 32 h1, 33 g3, 34 h3, 35 s26z, 36 s27z, 37 s25w, 38 s24w, 39 255, 40 16, 41 FMIN,
++!   42 2^31
+ ! Registers: fr0-3 clip / screen x y z w, fr4-8 temporaries (fr8 = 16.0), fr9 Q, fr11 b1, fr12 b0, fr13 a1, fr14 a0,
+ !   fr15 cull sign; r5 K, r4 K cursor start, r6 in (48 B / vertex), r7 out (48 B), r8 count, r9 rec (32 B), r10 a2 bits,
+ !   r11 b2 bits, r12 K cursor, r13 0x8000, r14 0x3F800000.
+@@ -152,15 +154,15 @@
+ 	sts	fpul,r14
+ 	mov	r5,r4
+   .if \ftrv
+-	add	#72,r4
++	add	#80,r4
+   .else
+-	add	#8,r4
++	add	#16,r4
+   .endif
+ .endif
+ .Lloop\@:
+ .if \lib
+ 	mov	r5,r12
+-	add	#8,r12
++	add	#16,r12
+ .else
+ 	mov	r4,r12
+ .endif
+@@ -239,23 +241,48 @@
+ 	fmov.s	@r1+,fr5
+ 	fmov.s	@r1,fr6
+   .endif
+-  .irp c, fr0, fr1, fr2, fr3
+-	fmov.s	@r12+,\c
+-	fmul	fr4,\c
+-	fmov.s	@r12+,fr7
+-	fmul	fr5,fr7
+-	fadd	fr7,\c
+-	fmov.s	@r12+,fr7
+-	fmul	fr6,fr7
+-	fadd	fr7,\c
+-	fmov.s	@r12+,fr7
+-	fadd	fr7,\c
+-  .endr
++	! lanes in pairs (x y into DR0, z w into DR2; DR8 the next coefficient pair), per lane the same operations
++	! in the same order as one lane at a time: c = M0 * x, c += M1 * y, c += M2 * z, c += M3
++	fschg
++	fmov	@r12+,dr0
++	fmul	fr4,fr0
++	fmul	fr4,fr1
++	fmov	@r12+,dr8
++	fmul	fr5,fr8
++	fmul	fr5,fr9
++	fadd	fr8,fr0
++	fadd	fr9,fr1
++	fmov	@r12+,dr8
++	fmul	fr6,fr8
++	fmul	fr6,fr9
++	fadd	fr8,fr0
++	fadd	fr9,fr1
++	fmov	@r12+,dr8
++	fadd	fr8,fr0
++	fadd	fr9,fr1
++	fmov	@r12+,dr2
++	fmul	fr4,fr2
++	fmul	fr4,fr3
++	fmov	@r12+,dr8
++	fmul	fr5,fr8
++	fmul	fr5,fr9
++	fadd	fr8,fr2
++	fadd	fr9,fr3
++	fmov	@r12+,dr8
++	fmul	fr6,fr8
++	fmul	fr6,fr9
++	fadd	fr8,fr2
++	fadd	fr9,fr3
++	fmov	@r12+,dr8
++	fadd	fr8,fr2
++	fadd	fr9,fr3
++	fschg
+ .endif
+ 	! ---- Q = 1 / clip.w (VU DIV: |w| < FMIN -> +-MAXF)
+ 	fmov	fr3,fr8
+ 	fabs	fr8
+-	fmov.s	@r12+,fr9
++	mov	#8,r0
++	fmov.s	@(r0,r5),fr9
+ 	fcmp/gt	fr8,fr9
+ 	bf	7f
+ 	mov	#4,r0
+@@ -288,16 +315,16 @@
+ 	fmul	fr7,fr4
+ 	fmul	fr7,fr5
+ .endif
+-	fmov.s	@r12+,fr7
+-	fmul	fr7,fr4
+-	fmov.s	@r12+,fr7
++	fschg
++	fmov	@r12+,dr6
++	fmul	fr6,fr4
+ 	fadd	fr7,fr4
+ 	fmul	fr9,fr4
+-	fmov.s	@r12+,fr7
+-	fmul	fr7,fr5
+-	fmov.s	@r12+,fr7
++	fmov	@r12+,dr6
++	fmul	fr6,fr5
+ 	fadd	fr7,fr5
+ 	fmul	fr9,fr5
++	fschg
+ 	mov	r7,r1
+ 	add	#12,r1
+ 	fmov.s	fr9,@-r1
+@@ -340,49 +367,11 @@
+ 	shll2	r3
+ 	shll2	r3
+ 	add	r3,r4
+-.else
+-	! ---- screen x y w, guard band VF16 < s < VF17 on x y w
+-	fmov.s	@r12+,fr7
+-	fmul	fr7,fr0
+-	fmul	fr9,fr0
+-	fmov.s	@r12+,fr7
+-	fadd	fr7,fr0
+-	fmov.s	@r12+,fr7
+-	fmul	fr7,fr1
+-	fmul	fr9,fr1
+-	fmov.s	@r12+,fr7
+-	fadd	fr7,fr1
+-	fmov.s	@r12+,fr7
+-	fmul	fr7,fr3
+-	fmov.s	@r12+,fr7
+-	fcmp/gt	fr7,fr0
+-	bf	1f
+-	fmov.s	@r12+,fr7
+-	fcmp/gt	fr0,fr7
+-	bf	1f
+-	fmov.s	@r12+,fr7
+-	fcmp/gt	fr7,fr1
+-	bf	1f
+-	fmov.s	@r12+,fr7
+-	fcmp/gt	fr1,fr7
+-	bf	1f
+-	fmov.s	@r12+,fr7
+-	fcmp/gt	fr7,fr3
+-	bf	1f
+-	fmov.s	@r12+,fr7
+-	fcmp/gt	fr3,fr7
+-	bt	2f
+-1:	bra	.Lfail\@
+-	nop
+-2:
+-.endif
+ 	! ---- screen z, fog = clamp(VF24.w + VF25.w * Q, 0, 255)
+ 	fmov.s	@r12+,fr7
+ 	fmul	fr7,fr2
+-.if \lib
+ 	mov	#8,r0
+ 	fmov.s	fr2,@(r0,r14)
+-.endif
+ 	fmul	fr9,fr2
+ 	fmov.s	@r12+,fr7
+ 	fadd	fr7,fr2
+@@ -402,6 +391,60 @@
+ 	fmul	fr8,fr4
+ 	ftrc	fr4,fpul
+ 	sts	fpul,r3
++.else
++	! ---- screen x y w, guard band VF16 < s < VF17 on x y w; screen z, fog = VF24.w + VF25.w * Q: the constants as
++	! FMOV.D pairs into DR6 (DR4 for the last), the operations as one constant at a time (FPSCR.SZ = 1 throughout)
++	fschg
++	fmov	@r12+,dr6
++	fmul	fr6,fr0
++	fmul	fr9,fr0
++	fadd	fr7,fr0
++	fmov	@r12+,dr6
++	fmul	fr6,fr1
++	fmul	fr9,fr1
++	fadd	fr7,fr1
++	fmov	@r12+,dr6
++	fmul	fr6,fr3
++	fcmp/gt	fr7,fr0
++	bf	1f
++	fmov	@r12+,dr6
++	fcmp/gt	fr0,fr6
++	bf	1f
++	fcmp/gt	fr7,fr1
++	bf	1f
++	fmov	@r12+,dr6
++	fcmp/gt	fr1,fr6
++	bf	1f
++	fcmp/gt	fr7,fr3
++	bf	1f
++	fmov	@r12+,dr6
++	fcmp/gt	fr3,fr6
++	bt	2f
++1:	fschg
++	bra	.Lfail\@
++	nop
++2:
++	fmul	fr7,fr2
++	fmul	fr9,fr2
++	fmov	@r12+,dr6
++	fadd	fr6,fr2
++	fmul	fr9,fr7
++	fmov	@r12+,dr4
++	fadd	fr4,fr7
++	fschg
++	! ---- fog = clamp(fr7, 0, 255) (fr5 = 255)
++	fldi0	fr4
++	fcmp/gt	fr4,fr7
++	bt	3f
++	fmov	fr4,fr7
++3:	fcmp/gt	fr7,fr5
++	bt	4f
++	fmov	fr5,fr7
++4:	fmov.s	@r12+,fr8
++	fmul	fr8,fr7
++	ftrc	fr7,fpul
++	sts	fpul,r3
++.endif
+ 	! ---- backface: t = ((a0 - b0) * (y - b1) - (x - b0) * (a1 - b1)) * cullsign, ADC when t >= FMIN
+ 	fneg	fr15
+ 	fmov	fr14,fr4
+@@ -542,16 +585,39 @@
+ ! ---- pass 3 (lit programs): colour = clamp(C * max(L * (n, 1), 0)), RGBAQ = FTOI0.
+ ! int vu1n_p3_<v>(vu1n_p3_t *a): a = { K3, normals (in + 16, 48 B / vertex; skinned: rec N, 32 B, unnormalised:
+ ! normalised here as the program's skin pass), out (RGBAQ of vertex 0, 48 B / vertex), n, a3 }.
+-! K3: 0 2^-12, 1 cap rgb (VF18.y), 2 cap a (VF18.z), 3 FMIN, 4 MAXF, 5-20 L lane-major, 21-36 C lane-major.
+-! fr0-3 l, fr4-6 n, fr7-8 temporaries, fr9 0, fr10 cap rgb, fr11 cap a; r1 K cursor, r2 count, r5 K3, r6 n, r7 out.
++! K3: 0 2^-12, 1 cap rgb (VF18.y), 2 cap a (VF18.z), 3 FMIN, 4 MAXF, 5 -, 6-21 L, 22-37 C (8-byte aligned; per matrix
++! lanes 0 1 interleaved per coefficient (L0.0 L0.1 L1.0 L1.1 ...), then lane 2's four, then lane 3's: FMOV.D pairs).
++! fr0-3 l, fr4-6 n, fr7-8 temporaries, fr9 0, fr10 cap rgb, fr11 cap a, fr12-15 pair temporaries (saved); r1 K
++! cursor, r2 count, r5 K3, r6 n, r7 out.
+ ! k3 variants (kc_build's kc.k3: L lane 3 = (+-0, +-0, +-0, 1), C lane 3 = (+-0, +-0, +-0, normal or 0), C3 rgb normal
+ ! or 0; every lit batch of the game): l3 = 1 for any finite n, so C3 * l3 = C3 and the alpha lane is the constant a3
+ ! (its FTOI0, r4): l lane 3, four multiplies and the alpha lane are not computed; the same values as the general variant.
++.macro P3LC c
++	fcmp/gt	fr9,\c
++	bt	1f
++	fmov	fr9,\c
++1:
++.endm
++.macro P3CC r, cap, off
++	fcmp/gt	\r,\cap
++	bt	2f
++	fmov	\cap,\r
++2:	fcmp/gt	fr9,\r
++	bt	3f
++	fmov	fr9,\r
++3:	ftrc	\r,fpul
++	sts	fpul,r0
++	mov.l	r0,@(\off,r7)
++.endm
+ .macro VU1N_P3 name, itofn, skin, k3
+ 	.text
+ 	.align 5
+ 	.global \name
+ \name:
++	fmov.s	fr12,@-r15
++	fmov.s	fr13,@-r15
++	fmov.s	fr14,@-r15
++	fmov.s	fr15,@-r15
+ 	mov.l	@r4,r5
+ 	mov.l	@(4,r4),r6
+ 	mov.l	@(8,r4),r7
+@@ -566,7 +632,7 @@
+ 	fldi0	fr9
+ .Lloop\@:
+ 	mov	r5,r1
+-	add	#20,r1
++	add	#24,r1
+ .if \skin
+ 	mov	r6,r3
+ 	fmov.s	@r3+,fr4
+@@ -615,91 +681,152 @@
+ 	float	fpul,fr6
+ 	fmul	fr7,fr6
+ .endif
++  ! L lanes 0 and 1 as FMOV.D pairs (coefficient k of both lanes), lane 2 (then 3) as two pairs (coefficients 0 1,
++  ! 2 3); FPSCR.SZ = 1 for the sums (only fmul / fadd / pair loads), the clamps after it.  Per lane the same operations
++  ! in the same order as one lane at a time: l = L0 * n0, l += L1 * n1, l += L2 * n2, l += L3; c likewise over l.
+   .if \k3
+-  .irp c, fr0, fr1, fr2
+-	fmov.s	@r1+,\c
+-	fmul	fr4,\c
+-	fmov.s	@r1+,fr7
+-	fmul	fr5,fr7
+-	fadd	fr7,\c
+-	fmov.s	@r1+,fr7
+-	fmul	fr6,fr7
+-	fadd	fr7,\c
+-	fmov.s	@r1+,fr7
+-	fadd	fr7,\c
+-	fcmp/gt	fr9,\c
+-	bt	1f
+-	fmov	fr9,\c
+-1:
+-  .endr
++	fschg
++	fmov	@r1+,dr0
++	fmul	fr4,fr0
++	fmul	fr4,fr1
++	fmov	@r1+,dr12
++	fmul	fr5,fr12
++	fmul	fr5,fr13
++	fadd	fr12,fr0
++	fadd	fr13,fr1
++	fmov	@r1+,dr12
++	fmul	fr6,fr12
++	fmul	fr6,fr13
++	fadd	fr12,fr0
++	fadd	fr13,fr1
++	fmov	@r1+,dr12
++	fadd	fr12,fr0
++	fadd	fr13,fr1
++	fmov	@r1+,dr2
++	fmul	fr4,fr2
++	fmul	fr5,fr3
++	fadd	fr3,fr2
++	fmov	@r1+,dr12
++	fmul	fr6,fr12
++	fadd	fr12,fr2
++	fadd	fr13,fr2
++	fschg
++	P3LC	fr0
++	P3LC	fr1
++	P3LC	fr2
+ 	add	#16,r1
+-  .irp j, 0, 4, 8
+-	fmov.s	@r1+,fr7
+-	fmul	fr0,fr7
+-	fmov.s	@r1+,fr8
+-	fmul	fr1,fr8
+-	fadd	fr8,fr7
+-	fmov.s	@r1+,fr8
+-	fmul	fr2,fr8
+-	fadd	fr8,fr7
+-	fmov.s	@r1+,fr8
+-	fadd	fr8,fr7
+-	fcmp/gt	fr7,fr10
+-	bt	2f
+-	fmov	fr10,fr7
+-2:	fcmp/gt	fr9,fr7
+-	bt	3f
+-	fmov	fr9,fr7
+-3:	ftrc	fr7,fpul
+-	sts	fpul,r0
+-	mov.l	r0,@(\j,r7)
+-  .endr
++	fschg
++	fmov	@r1+,dr12
++	fmul	fr0,fr12
++	fmul	fr0,fr13
++	fmov	@r1+,dr14
++	fmul	fr1,fr14
++	fmul	fr1,fr15
++	fadd	fr14,fr12
++	fadd	fr15,fr13
++	fmov	@r1+,dr14
++	fmul	fr2,fr14
++	fmul	fr2,fr15
++	fadd	fr14,fr12
++	fadd	fr15,fr13
++	fmov	@r1+,dr14
++	fadd	fr14,fr12
++	fadd	fr15,fr13
++	fmov	@r1+,dr6
++	fmul	fr0,fr6
++	fmul	fr1,fr7
++	fadd	fr7,fr6
++	fmov	@r1+,dr14
++	fmul	fr2,fr14
++	fadd	fr14,fr6
++	fadd	fr15,fr6
++	fschg
++	P3CC	fr12, fr10, 0
++	P3CC	fr13, fr10, 4
++	P3CC	fr6, fr10, 8
+ 	mov.l	r4,@(12,r7)
+   .else
+-  .irp c, fr0, fr1, fr2, fr3
+-	fmov.s	@r1+,\c
+-	fmul	fr4,\c
+-	fmov.s	@r1+,fr7
+-	fmul	fr5,fr7
+-	fadd	fr7,\c
+-	fmov.s	@r1+,fr7
+-	fmul	fr6,fr7
+-	fadd	fr7,\c
+-	fmov.s	@r1+,fr7
+-	fadd	fr7,\c
+-	fcmp/gt	fr9,\c
+-	bt	1f
+-	fmov	fr9,\c
+-1:
+-  .endr
+-  .irp j, 0, 4, 8, 12
+-	fmov.s	@r1+,fr7
+-	fmul	fr0,fr7
+-	fmov.s	@r1+,fr8
+-	fmul	fr1,fr8
+-	fadd	fr8,fr7
+-	fmov.s	@r1+,fr8
+-	fmul	fr2,fr8
+-	fadd	fr8,fr7
+-	fmov.s	@r1+,fr8
+-	fmul	fr3,fr8
+-	fadd	fr8,fr7
+-    .if \j == 12
+-	fcmp/gt	fr7,fr11
+-	bt	2f
+-	fmov	fr11,fr7
+-    .else
+-	fcmp/gt	fr7,fr10
+-	bt	2f
+-	fmov	fr10,fr7
+-    .endif
+-2:	fcmp/gt	fr9,fr7
+-	bt	3f
+-	fmov	fr9,fr7
+-3:	ftrc	fr7,fpul
+-	sts	fpul,r0
+-	mov.l	r0,@(\j,r7)
+-  .endr
++	fschg
++	fmov	@r1+,dr0
++	fmul	fr4,fr0
++	fmul	fr4,fr1
++	fmov	@r1+,dr12
++	fmul	fr5,fr12
++	fmul	fr5,fr13
++	fadd	fr12,fr0
++	fadd	fr13,fr1
++	fmov	@r1+,dr12
++	fmul	fr6,fr12
++	fmul	fr6,fr13
++	fadd	fr12,fr0
++	fadd	fr13,fr1
++	fmov	@r1+,dr12
++	fadd	fr12,fr0
++	fadd	fr13,fr1
++	fmov	@r1+,dr2
++	fmul	fr4,fr2
++	fmul	fr5,fr3
++	fadd	fr3,fr2
++	fmov	@r1+,dr12
++	fmul	fr6,fr12
++	fadd	fr12,fr2
++	fadd	fr13,fr2
++	fmov	@r1+,dr12
++	fmul	fr4,fr12
++	fmul	fr5,fr13
++	fadd	fr13,fr12
++	fmov	@r1+,dr14
++	fmul	fr6,fr14
++	fadd	fr14,fr12
++	fadd	fr15,fr12
++	fschg
++	fmov	fr12,fr3
++	P3LC	fr0
++	P3LC	fr1
++	P3LC	fr2
++	P3LC	fr3
++	fschg
++	fmov	@r1+,dr12
++	fmul	fr0,fr12
++	fmul	fr0,fr13
++	fmov	@r1+,dr14
++	fmul	fr1,fr14
++	fmul	fr1,fr15
++	fadd	fr14,fr12
++	fadd	fr15,fr13
++	fmov	@r1+,dr14
++	fmul	fr2,fr14
++	fmul	fr2,fr15
++	fadd	fr14,fr12
++	fadd	fr15,fr13
++	fmov	@r1+,dr14
++	fmul	fr3,fr14
++	fmul	fr3,fr15
++	fadd	fr14,fr12
++	fadd	fr15,fr13
++	fmov	@r1+,dr6
++	fmul	fr0,fr6
++	fmul	fr1,fr7
++	fadd	fr7,fr6
++	fmov	@r1+,dr14
++	fmul	fr2,fr14
++	fadd	fr14,fr6
++	fmul	fr3,fr15
++	fadd	fr15,fr6
++	fmov	@r1+,dr4
++	fmul	fr0,fr4
++	fmul	fr1,fr5
++	fadd	fr5,fr4
++	fmov	@r1+,dr14
++	fmul	fr2,fr14
++	fadd	fr14,fr4
++	fmul	fr3,fr15
++	fadd	fr15,fr4
++	fschg
++	P3CC	fr12, fr10, 0
++	P3CC	fr13, fr10, 4
++	P3CC	fr6, fr10, 8
++	P3CC	fr4, fr11, 12
+   .endif
+ 	add	#48,r7
+ 	dt	r2
+@@ -707,6 +834,10 @@
+ 	bra	.Lloop\@
+ 	nop
+ .Ldone\@:
++	fmov.s	@r15+,fr15
++	fmov.s	@r15+,fr14
++	fmov.s	@r15+,fr13
++	fmov.s	@r15+,fr12
+ 	rts
+ 	mov	#0,r0
+ .endm
+--- a/tests/vu1/ftrv_meas.h
++++ b/tests/vu1/ftrv_meas.h
+@@ -57,21 +57,21 @@
+ #define FM_MAX(a, b) do { if ((b) > (a)) (a) = (b); } while (0)
+ static __attribute__((noinline)) void fm_vert(const float *K, const float px, const float py, const float pz, const float u, const float t) {
+     const float v[4] = { px, py, pz, 1.0f };
+-    const float g0 = K[28], h0 = K[29], g1 = K[30], h1 = K[31], g3 = K[32], h3 = K[33];
++    const float g0 = K[29], h0 = K[30], g1 = K[31], h1 = K[32], g3 = K[33], h3 = K[34];
+     float ce[4], S[4], E[4];
+     const unsigned rm = _mm_getcsr();
+     _mm_setcsr(rm | 0x6000u);             /* the SH-4 kernel's mode (meshrun runs in RZ + FTZ + DAZ already) */
+     for (int i = 0; i < 4; i++) {
+-        const float *M = &K[2 + 4 * i];
++        const float M[4] = { K[KMVP(i, 0)], K[KMVP(i, 1)], K[KMVP(i, 2)], K[KMVP(i, 3)] };
+         ce[i] = ((M[0] * px + M[1] * py) + M[2] * pz) + M[3];
+         S[i] = (float)(fabs((double)M[0] * px) + fabs((double)M[1] * py) + fabs((double)M[2] * pz) + fabs((double)M[3]));
+         E[i] = S[i] * 7.62939453125e-06f;   /* 2^-17 */
+     }
+     const float qe = 1.0f / ce[3];
+-    const float xe = ce[0] * K[23] * qe + K[24], ye = ce[1] * K[25] * qe + K[26], we = ce[3] * K[27];
+-    const float ze = ce[2] * K[34] * qe + K[35];
+-    const float se = (u * K[19] + K[20]) * qe, te = (t * K[21] + K[22]) * qe;
+-    const float fe = vmin(vmax(K[37] + K[36] * qe, 0.0f), 255.0f);
++    const float xe = ce[0] * K[24] * qe + K[25], ye = ce[1] * K[26] * qe + K[27], we = ce[3] * K[28];
++    const float ze = ce[2] * K[35] * qe + K[36];
++    const float se = (u * K[20] + K[21]) * qe, te = (t * K[22] + K[23]) * qe;
++    const float fe = vmin(vmax(K[38] + K[37] * qe, 0.0f), 255.0f);
+     const int be = g0 < xe && g1 < ye && g3 < we && xe < h0 && ye < h1 && we < h3;
+     const float cs = -fm.cs;
+     float cze = (fm.ea0 - fm.eb0) * (ye - fm.eb1); cze = cze - (xe - fm.eb0) * (fm.ea1 - fm.eb1);
+@@ -80,25 +80,25 @@
+         fm_stat_t *st = &fm.t[k];
+         float cm[4];
+         for (int i = 0; i < 4; i++) {
+-            const float M[4] = { K[2 + 4 * i], K[3 + 4 * i], K[4 + 4 * i], K[5 + 4 * i] };
++            const float M[4] = { K[KMVP(i, 0)], K[KMVP(i, 1)], K[KMVP(i, 2)], K[KMVP(i, 3)] };
+             cm[i] = fm_model(k, M, v);
+             const double d = fabs((double)cm[i] - ce[i]);
+             if (d > E[i]) st->unsound++;
+             if (S[i] > 0) FM_MAX(st->ratio, d / (S[i] * 1.1920928955078125e-07));
+         }
+         const float qm = 1.0f / cm[3];
+-        const float xm = cm[0] * K[23] * qm + K[24], ym = cm[1] * K[25] * qm + K[26], wm = cm[3] * K[27];
+-        const float zm = cm[2] * K[34] * qm + K[35];
+-        const float sm = (u * K[19] + K[20]) * qm, tm = (t * K[21] + K[22]) * qm;
+-        const float fmg = vmin(vmax(K[37] + K[36] * qm, 0.0f), 255.0f);
++        const float xm = cm[0] * K[24] * qm + K[25], ym = cm[1] * K[26] * qm + K[27], wm = cm[3] * K[28];
++        const float zm = cm[2] * K[35] * qm + K[36];
++        const float sm = (u * K[20] + K[21]) * qm, tm = (t * K[22] + K[23]) * qm;
++        const float fmg = vmin(vmax(K[38] + K[37] * qm, 0.0f), 255.0f);
+         const int bm = g0 < xm && g1 < ym && g3 < wm && xm < h0 && ym < h1 && wm < h3;
+         float czm = (fm.ma0[k] - fm.mb0[k]) * (ym - fm.mb1[k]); czm = czm - (xm - fm.mb0[k]) * (fm.ma1[k] - fm.mb1[k]);
+         const int adm = czm * cs >= FMIN_N;
+         /* the runtime gate, from model values only: screen bound e = |s| |q| (E0 + |c0 q| E3) (+1 % and 2^-20 px slack) */
+         const double aq = fabs((double)qm);
+-        const double ex = (fabs((double)K[23]) * aq * (E[0] + fabs((double)cm[0] * qm) * E[3])) * 1.01 + 1e-6;
+-        const double ey = (fabs((double)K[25]) * aq * (E[1] + fabs((double)cm[1] * qm) * E[3])) * 1.01 + 1e-6;
+-        const double ew = fabs((double)K[27]) * E[3] * 1.01 + 1e-6;
++        const double ex = (fabs((double)K[24]) * aq * (E[0] + fabs((double)cm[0] * qm) * E[3])) * 1.01 + 1e-6;
++        const double ey = (fabs((double)K[26]) * aq * (E[1] + fabs((double)cm[1] * qm) * E[3])) * 1.01 + 1e-6;
++        const double ew = fabs((double)K[28]) * E[3] * 1.01 + 1e-6;
+         const int ub = fabs((double)xm - g0) <= ex || fabs((double)h0 - xm) <= ex || fabs((double)ym - g1) <= ey ||
+                        fabs((double)h1 - ym) <= ey || fabs((double)wm - g3) <= ew || fabs((double)h3 - wm) <= ew;
+         const double e = ex > ey ? ex : ey;
+--- a/docs/VU1.md
++++ b/docs/VU1.md
+@@ -887,7 +887,7 @@
+   0-255, Z saturation, the guard band) and changes results.
+ - Vertices in registers: within a pass every vertex stays in registers. Between passes it goes through the GIF packet,
+   which is the program's output and is written anyway. The constants are reloaded (40 + 35 loads per vertex); a load
+-  beside an FP op costs ~3.8 ns on flycast, so keeping them in the XF bank or loading FMOV.D pairs saves < 0.1 us.
++  beside an FP op costs ~3.8 ns on flycast, so keeping them in the XF bank or loading FMOV.D pairs saves < 0.1 us (pairs: done, exact cut 3).
+ - Store queues: pass 4 fills the TA pool with movca.l (no read before the write). Store queues straight to the TA FIFO
+   replace the PVR side's pool-to-FIFO step, so they belong with the gs_pvr_vu interface.
+ 
+@@ -897,6 +897,21 @@
+ 2. Pass 3 k3 variants (`vu1n_p3k_*`, "Native kernels"): no l3 lane, no C3 * l3 multiplies, alpha a stored constant:
+    740 -> 590 ns/v. Every lit batch of the scene qualifies (host count: 280,000 of 280,000).
+ Tried and dropped: pass 4's entry conversion inlined in the open-strip loop (421 -> 418 ns/v, +340 bytes).
++3. Constant pair loads (2026-12-09, build-vu1/pv8): kc_build lays K2 / K3 out so pass 2 and pass 3 read their
++   constants as FMOV.D pairs (FPSCR.SZ = 1 only around pair loads and FP arithmetic; register moves and clamps run
++   with SZ = 0). K2: MVP in lane pairs (KMVP), the scalars in order of use from index 20, every pair 8-byte aligned;
++   K3: L at 6, C at 22, lanes 0 / 1 interleaved per coefficient, then lane 2, then lane 3 (K3P); pass 3 saves and uses
++   fr12-15 as pair temporaries. Same operations in the same order per lane (only the lanes' interleaving and the
++   load width change). Per vertex: pass 2 (L) 40 -> 22 constant loads, pass 3 k3 24 -> 12. Profile
++   (build-vu1/pv7/run_spc7 -> pv8/run_sp8b): pass 2 1,121 -> 1,053 ns/v, pass 3 589 -> 514 ns/v; ~3.8 ns per load
++   saved, as the cost model says. Gate: meshcheck 114 meshes 0 mismatches, meshview TA compare 0 differing words, raw
++   TA hashes and pixels equal to pv7 (pv8/t1); the general pass-3 variants (test flag `-DDC_VU1N_NOK3` forces them;
++   no game batch uses them) give the same TA words (pv8/t2). The 2-bone skin rows (16 column loads per vertex) would
++   need two free register pairs in the XF bank; not done. Host: meshrun -N on the close corpus (with and without
++   NOK3) and the vstress scene (375,040 runs) 0 mismatching runs, gif_close identical. Non-profile vstress
++   (build-vu1/pv7/run_vs_t -> pv8/run_vs_t; counts and GS-PVR identical): objects 91.5 -> 87.9 ms, terrain 54.5 ->
++   54.6, 1x 146.1 -> 142.4, 2x 296.8 -> 288.9, 4x 610.3 -> 594.8, high camera 154.1 -> 150.1, GS parser 160.8 ->
++   157.1 ms.
+ 
+ Frames, non-profile build, the same tree (b19 + vu1_ta_amin; logs build-vu1/pv/run_vs_tree, run_vs_pv2). Vertex,
+ batch, packet, TA and flush counts are identical; kick errors and evictions 0:

@@ -204,11 +204,26 @@ static int wd_thd_cb(kthread_t *t, void *u) {   /* every thread: label, state, s
 }
 static void *wd_thread(void *p) {
     (void)p;
-    for (int n = 0; n < 120; n++) {
+    for (int n = 0, late = 0; ; n++) {
         thd_sleep(1000);
 #ifdef DC_VU1_PROF
         dc_vu1_prof_report();                         /* make VU1PROF=1: "VU1PROF:" lines, the last second (dc_vu1.c) */
 #endif
+        if (n >= 120) {   /* past the first 2 min (stage loads run longer): every 30 s, main pc + newest entries + every
+                           * thread's state and the PS2 thread report, capped at 60 reports (30 min) */
+            if (n % 30 || late >= 60) continue;
+            late++;
+            extern volatile uint32_t dc_trace[32]; extern volatile uint32_t dc_trace_i;
+            uint32_t i = dc_trace_i;
+            printf("WD late %d s: main pc %08lx pr %08lx trace %lu:", n, (unsigned long)wd_target->context.pc,
+                   (unsigned long)wd_target->context.pr, (unsigned long)i);
+            for (int k = 1; k <= 8; k++) printf(" %08lx", (unsigned long)dc_trace[(i - k) & 31]);
+            printf("\n");
+            thd_each(wd_thd_cb, 0);
+            { extern void dc_ps2k_state_report(void); dc_ps2k_state_report(); }
+            { extern void dc_cold_stats(void) __attribute__((weak)); if (dc_cold_stats) dc_cold_stats(); }
+            continue;
+        }
         { extern void dc_stack_check_all(const char *); dc_stack_check_all("watchdog"); }
         /* serial volume: the per-second report (WD: main / trace / regs, ~300 B of polled 115200-baud output) only
          * every 10 s; the one-shot hang dumps at 5/6/20/21 s stay. The stack check above still runs every second. */
@@ -281,9 +296,6 @@ static void *wd_thread(void *p) {
             }
         }
     }
-#ifdef DC_VU1_PROF
-    for (;;) { thd_sleep(1000); dc_vu1_prof_report(); }   /* the VU1 profile continues past the watchdog's 120 s */
-#endif
     return 0;
 }
 #ifdef DC_WATCH_ADDR

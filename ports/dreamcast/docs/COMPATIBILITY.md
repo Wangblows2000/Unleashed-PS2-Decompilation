@@ -147,6 +147,12 @@ GCC destructors lack the flag/delete/vptr stores, so slot-called destructors nee
 | Thread scheduler scan bound (dc_ps2k_thread.c thr_hi) | Optimised (platform) | pick()/sema scans stop at the highest slot ever allocated; exact (6 seeds x 200k calls identical, mutant diverges). AUTO_LOAD 0.49 -> 0.35 ms/f. b22. |
 | Movie display UVs / A/V sync, IOP buffer release (src/movie, src/aica) | Fixed (platform) | Movie quad UVs fixed; measured A/V lag 105 ms constant, drift -0.27 ms/min; IOP buffers released. b21. |
 | VMU icon + capacity (vmu_card.c, assets/tools/vmuicon) | Modified (platform) | Chip LCD emblem and VMS icon from game art at build time; save/reload across restart verified (b21, b22 boots). |
+| Data code pointers (gamelink walked tables, addr map, NULL-holed fn tables) | Fixed (link closure) | Pointers in walked record tables, every linked symbol of multi-instance units, and tables with NULL holes are linked and rewritten; tests/audit/datafn + fnaddr fail the class (0 rows b28+). |
+| mips2c lui/addiu fold window | Fixed (translator) | Address halves up to 64 instructions apart fold to &func (was 12/9: wild callback pointers, 13 units). test_rules 2b. |
+| Overlay function discovery (tools/overlays.py) | Fixed (build) | Entries from in-overlay formed addresses and frame-opening data pointers (stub + function extents); 9 functions in 8 overlays; tests/audit/ovlfn. |
+| EE scheduling: preemption at native waits (dc_ps2k_thread.c) | Modified (platform) | Native KOS waits are EE interrupt windows (pending preemption applied, token handed on mutex waits with priority inheritance); DI respected. Host model tests/audit/eesched 0 failures; b33 DR: CRI server threads run. Residual: pure syscall-free game spin is not preempted. |
+| PS2 heap ANON demand paging + overlay carve (dc_psmem/dc_vmem/dc_overlay) | Modified (platform) | Overlay SH-4 images carved from the ANON pool top (KOS memalign fallback); tests/mem anon 23/23 + 20/20. |
+| VU1 strip batching + skin pairs (dc_vu1_native*, gs_pvr.c) | Optimised (platform) | Exact TA words on meshview/vstress gates; objects phase 86.7 -> 82.8 ms (flycast). |
 
 ## Outstanding
 - Standalone syntax passing does not validate struct layouts; shared headers still needed before linking.

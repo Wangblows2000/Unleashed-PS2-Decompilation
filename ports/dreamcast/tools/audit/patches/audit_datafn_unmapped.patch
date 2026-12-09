@@ -1,0 +1,217 @@
+diff -ru qa/ports/dreamcast/docs/ABI_AUDIT.md qb/ports/dreamcast/docs/ABI_AUDIT.md
+--- a/ports/dreamcast/docs/ABI_AUDIT.md	2026-12-09 04:52:55.778421606 +0000
++++ b/ports/dreamcast/docs/ABI_AUDIT.md	2026-12-09 04:52:55.790421855 +0000
+@@ -71,6 +71,7 @@
+ | 26 | Stack-argument callee called by another name (section 26): xargs.h routed decomp calls of translated stack-arg functions through dc_xargs.c by `func_X` names only; a callee linked under its SYMBOL name is called by that name | static (named-unit sweep after section 25): std_exception_Destruct7_0022D050 -> CForwardPathControllerSingleOffset_Construct 0x22D450, 10 integer args; args 9-10 (Mtx*, void*) read from a stale dc_mips_argsp | `xargs_named.patch` (xargs.h define for the name, XARGS(func_0022D450), gamelink XARGS_NAMES takes any `#define NAME X__gcc`) |
+ | 27 | Implicit argument written by the original (section 27): the original writes an argument register after its last call (`lw a1,0(s0)`: p = *out, tested, then passed) and leaves it for the call; the decomp's matching call omits it (`o->v1()` for `o->v1(p)`) | b23 / b24 stages 0x18 / 0x12 / 0x3C at load (fields 12072 / 10785 / 9434): `FAULT evt 0040 pc func_0010C6C0 tea 0x74E02F86`: InvokeTargetByIdWithFileLine 0x10BBF0 passed r5 = the receiver's vtable 0x84E970 as the message; message dispatch 0x10C1A0 -> 0x539B80 read **(msg+0xC) = code bytes of slot 0x1CFC10 | `force_bin_fwd_def.patch` (41 functions) refined by `fwd_def_refine.patch` + `force_bin_fwd_def_trim.patch` (3 rows; 32 verified temporaries in tools/audit/fwd_def_fp.txt) |
+ | 28 | Data-window code pointer to an unlinked function: a record array walked by a pointer (formed base, `addiu r,r,0x54`) holds factory pointers whose targets the closure never pulled in; fnptr.c leaves the raw MIPS word | b25 Dragon Road field 11942: `FAULT pc 003fd670 tea 003fd670` in func_001F8480 (record +0x4C of GIM_SONIC_SPRING, table 0x7BFE10 walked by func_001F84C0) | `gamelink_walked_tables.patch` (closure rule) + `tools/audit/data_fnptr.py` (report; FAIL on walked tables) |
++| 28b | Linked but unmapped: a SYMBOL-named instance of a multi-instance family unit is linked under its own name, but game_funcs has no address entry for it, so fnptr.c leaves vtable/data words raw | b25 0x3C: `FAULT pc 00255A30 pr func_0010C1A0`: vtable 0x8510F0 slot 1 = 0x255A30 (CMessageProcess_..._MsgResetForRestartStageBeforeSet_vfunc01) entered the handler map D_00880270 raw; b26: 614 such data words | `gamelink_addr_map.patch` + data_fnptr `unmapped` / `chain` FAIL classes |
+ 
+ ### 1. Pass-through and shape (`passthru_exact.py`, `sitecls.py` -> `build-abi/passthru_exact.tsv`, `.txt`)
+ For each linked decomp call: GCC slots passed vs slots the callee reads (translated: argmask_exact; decomp: declaration).
+@@ -1696,3 +1697,34 @@
+ 
+ Not covered: pointers reached only through data-to-data chains, and overlay data images (the patcher rewrites the main
+ data window).
++
++### 28b. Linked but unmapped functions; data chains; overlays (`gamelink_addr_map.patch`, data_fnptr / datafn update)
++
++b25 0x3C faults at `pc 00255A30, pr func_0010C1A0` (message dispatch): the handler map D_00880270 holds a raw MIPS
++handler. It is not a data-to-data chain:
++- func_00243A80 (CEvilSonic message table builder, linked) stores vtable 0x8510F0 = {0x7C90D8, 0, 0x2547F0, 0x255A30}.
++- 0x255A30 is LINKED: ptmf_invoke_base20.cpp is one unit with 453 instances, and the b25 ELF defines
++  `_CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgResetForRestartStageBeforeSet_vfunc01`.
++- gamelink records an address -> symbol entry (game_funcs, fnptr.c) only for the address a unit was built for. The
++  other instances are linked but unmapped, so data words pointing at them stay raw.
++- On b26 (walked-table rule linked) data_fnptr finds 614 such words (FAIL `unmapped`). Most are vtable slots of
++  message-handler classes; b25 reported them as `note vtable`.
++
++Fix (`gamelink_addr_map.patch`): when a unit is linked, every text symbol it defines whose name maps to an original
++address (gamelink index: func_X, SYMBOL names) gets an address entry. force_bin / bin2asm addresses are skipped.
++No code is added: the functions are already linked. The cost is about 600 game_funcs entries and fnptr patches, 8 bytes each.
++
++Size of the walked-table rule (section 28), measured b25 -> b26 ELF (b26 also carries the ANON set): .cold +65.5 KB,
++.text +2.0 KB, .rodata +6.2 KB, total +116 KB.
++
++Data-to-data chains: data_fnptr follows pointers from every address linked code forms, through data, depth 1-3,
++0x40 bytes per object. Any unlinked function start found is FAIL `chain`. b25 and b26: 0 rows.
++
++Overlays: no MWo3 overlay data part holds a main-code pointer.
++- In all 11 BINs, the only words equal to a main function start are 4 per ENM overlay, and they sit in the text part.
++- overlays.py already roots and patches any such pointer (own_tab kind m) through game_funcs. The address-map fix
++  covers the unmapped case there too.
++- b25 serial: ENM_DAY / ENM_NIGH report 0 unresolved patches.
++
++The datafn test reads which rules the current fnptr.c was linked with (0x3FD670 / 0x255A30 in game_funcs). It
++expects the matching FAIL rows to be gone, or the known rows to be present before the link, and never a chain row.
+diff -ru qa/ports/dreamcast/tests/audit/datafn/run.py qb/ports/dreamcast/tests/audit/datafn/run.py
+--- a/ports/dreamcast/tests/audit/datafn/run.py	2026-12-09 04:52:55.774421523 +0000
++++ b/ports/dreamcast/tests/audit/datafn/run.py	2026-12-09 04:52:55.790421855 +0000
+@@ -5,8 +5,13 @@
+     v0,v0,-0x1F0 ... addiu v0,v0,0x54; slti v1,a2,0x91); func_001F8480 calls through record +0x4C (lw v0,0x4C(v0);
+     jalr v0); record GIM_SONIC_SPRING 0x7C0C80 holds 0x3FD5F0 / 0x3FD670 / 0x3FD6B0 at +0x48..+0x50
+   3 the patched gamelink rule: walked_tables(0x1F84C0) has (0x7BFE10, 0x54); strided_run reaches 0x3FD670
+-  4 tools/audit/data_fnptr.py on the current build: before a link with the rule, its FAIL rows include
+-    0x7C0CCC -> 0x3FD670; after one (fnptr.c newer than an integrated gamelink.py) there is no FAIL row
++  4 tools/audit/patches/gamelink_addr_map.patch (every linked SYMBOL-named instance gets its game_funcs entry)
++    integrated or applies; b25 0x3C evidence: func_00243A80 stores vtable 0x8510F0 (lui v1,0x85; addiu v1,v1,0x10F0;
++    sw v1,0(v0)) = {rtti 0x7C90D8, 0, 0x2547F0, 0x255A30}; 0x255A30 is the SYMBOL-named instance
++    CMessageProcess_CMessageCallImp_CEvilSonic_Message_MsgResetForRestartStageBeforeSet_vfunc01 of ptmf_invoke_base20.cpp
++  5 tools/audit/data_fnptr.py on the current build, per rule in effect in its fnptr.c: walked rule linked (0x3FD670 in
++    game_funcs) -> no walked FAIL, else 0x7C0CCC -> 0x3FD670 among them; address map in effect (0x255A30 in game_funcs)
++    -> no unmapped FAIL, else 0x8510FC -> 0x255A30 among them; never a chain FAIL (data-to-data, depth 1-3)
+ Exit status 0 = all checks pass."""
+ import os, sys, re, struct, subprocess, tempfile, shutil, importlib.util
+ PORT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+@@ -59,16 +64,39 @@
+ shutil.rmtree(td, ignore_errors=True)
+ 
+ # 4
+-r = subprocess.run([sys.executable, os.path.join('tools', 'audit', 'data_fnptr.py')], capture_output=True, text=True)
+-rep = open(os.path.join('build-abi', 'data_fnptr', 'report.txt')).read() if os.path.exists(os.path.join('build-abi', 'data_fnptr', 'report.txt')) else ''
+-nfail = len(re.findall(r'(?m)^FAIL ', rep))
+-post = integ and os.path.getmtime(os.path.join('build', 'game', 'fnptr.c')) > os.path.getmtime(os.path.join('tools', 'gamelink.py'))
+-if post:
+-    check(f'data_fnptr on a build linked with the rule: no walked-table pointer to an unlinked function ({nfail} FAIL rows)',
+-          r.returncode == 0 and nfail == 0, r.stdout + r.stderr[-300:])
++PATCH2 = os.path.join('tools', 'audit', 'patches', 'gamelink_addr_map.patch')
++integ2 = PS.integrated(PATCH2)[0]
++if integ2: check('gamelink_addr_map.patch integrated (tools/gamelink.py)', True)
+ else:
+-    check(f'data_fnptr pre-link: FAIL rows ({nfail}) include 0x7C0CCC -> 0x3FD670 (the b25 fault; they go once the rule links)',
+-          r.returncode == 1 and re.search(r'(?m)^FAIL 007C0CCC -> 003FD670 ', rep) is not None, r.stdout + r.stderr[-300:])
++    td2 = tempfile.mkdtemp(prefix='datafn2')
++    dst2 = os.path.join(td2, 'ports', 'dreamcast', 'tools', 'gamelink.py'); os.makedirs(os.path.dirname(dst2))
++    shutil.copy(os.path.join('tools', 'gamelink.py'), dst2)
++    r = subprocess.run(['patch', '-p1', '-s', '-d', td2, '-i', os.path.abspath(PATCH2)], capture_output=True, text=True)
++    check('gamelink_addr_map.patch applies to the current tools/gamelink.py', r.returncode == 0, r.stdout + r.stderr)
++    shutil.rmtree(td2, ignore_errors=True)
++FAM = open(os.path.join(REPO, 'src', 'families', 'ptmf_invoke_base20.cpp')).read()
++check('func_00243A80 stores vtable 0x8510F0 = {0x7C90D8, 0, 0x2547F0, 0x255A30}; 0x255A30 = SYMBOL-named family instance',
++      [w(0x244738), w(0x244740), w(0x244748)] == [0x3C030085, 0x246310F0, 0xAC430000]
++      and [d(0x8510F0 + 4 * k) for k in range(4)] == [0x7C90D8, 0, 0x2547F0, 0x255A30]
++      and re.search(r'SLUS_218\.46 0x00255A30 .*\n(?:.*\n){0,6}// SYMBOL: CMessageProcess_CMessageCallImp_CEvilSonic_Message_'
++                    r'MsgResetForRestartStageBeforeSet_vfunc01', FAM) is not None)
++
++# 5
++r = subprocess.run([sys.executable, os.path.join('tools', 'audit', 'data_fnptr.py')], capture_output=True, text=True)
++RP = os.path.join('build-abi', 'data_fnptr', 'report.txt')
++rep = open(RP).read() if os.path.exists(RP) else ''
++fnc = open(os.path.join('build', 'game', 'fnptr.c')).read().split('game_funcs[]')[-1]
++walked_in, map_in = '{0x003FD670u,' in fnc, '{0x00255A30u,' in fnc
++nw = len(re.findall(r'(?m)^FAIL 0\S+ -> \S+  table ', rep)); nu = len(re.findall(r'(?m)^FAIL \S+ -> \S+  linked as ', rep))
++nc = len(re.findall(r'(?m)^FAIL \S+ -> \S+  depth ', rep))
++check(f'data_fnptr ran ({r.stdout.strip()[:200]})', r.returncode in (0, 1) and rep != '', r.stderr[-300:])
++check(f'walked tables ({"rule linked" if walked_in else "pre-rule build"}): {nw} FAIL rows',
++      nw == 0 if walked_in else re.search(r'(?m)^FAIL 007C0CCC -> 003FD670 ', rep) is not None)
++check(f'unmapped linked functions ({"address map in effect" if map_in else "pre-map build"}): {nu} FAIL rows',
++      nu == 0 if map_in else re.search(r'(?m)^FAIL 008510FC -> 00255A30 ', rep) is not None)
++check(f'data-to-data chains (depth 1-3 from linked-code addresses): {nc} FAIL rows', nc == 0,
++      '\n'.join(l for l in rep.splitlines() if ' depth ' in l)[:400])
++check('exit status matches the FAIL rows', r.returncode == (1 if nw + nu + nc else 0))
+ print(r.stdout.strip())
+ print(f'datafn test: {len(FAILS)} failures' + (': ' + '; '.join(FAILS) if FAILS else ''))
+ sys.exit(1 if FAILS else 0)
+diff -ru qa/ports/dreamcast/tools/audit/data_fnptr.py qb/ports/dreamcast/tools/audit/data_fnptr.py
+--- a/ports/dreamcast/tools/audit/data_fnptr.py	2026-12-09 04:52:55.770421440 +0000
++++ b/ports/dreamcast/tools/audit/data_fnptr.py	2026-12-09 04:52:55.786421772 +0000
+@@ -9,8 +9,13 @@
+ 
+ Every word in the data window [0x6FF200, 0x9A6980) equal to an inventory function start (build/game/funcaddrs.txt)
+ and absent from game_funcs (build/game/fnptr.c) is classified:
++  FAIL unmapped   the target IS linked (a text symbol of build/unleashed.elf names its address: SYMBOL-named instance
++                  of a multi-instance family unit) but game_funcs has no entry, so fnptr.c leaves the word raw (b25 0x3C:
++                  vtable 0x8510F0 slot 1 -> 0x255A30, message dispatch 0x10C1A0 faulted at pc 00255A30)
+   FAIL walked     inside a record array a LINKED function walks with a pointer (formed base + `addiu r, r, S`,
+                   8 <= S <= 0x100, >= 3 consecutive records hold a function start at that offset): reachable data
++  FAIL chain      reached from an address a LINKED function forms through data pointers (depth 1-3, 0x40 bytes per
++                  object): a record held by pointer in another record
+   WARN addressed  within 0x100 bytes after a data address a LINKED function forms (lui+addiu/ori, gp-relative,
+                   base+offset loads/stores): a hook or record field the closure policy does not follow (game range)
+   note vtable     slot of an MW vtable {rtti | 0, 0 | -offset, ...} (a class no linked code constructs)
+@@ -18,7 +23,7 @@
+   note other      no linked code addresses it (vtables of unlinked classes, tables of unlinked code)
+ Frame fragments (first `addiu sp` positive: shared tails, never callback targets) are skipped, as fnptr.c does.
+ Output build-abi/data_fnptr/report.txt; exit status 1 when a FAIL row exists.
+-usage: ~/src/venv/bin/python tools/audit/data_fnptr.py [--gamelink PATH]"""
++usage: ~/src/venv/bin/python tools/audit/data_fnptr.py [--gamelink PATH] [--elf MAIN_ELF (default build/unleashed.elf)]"""
+ import os, sys, re, struct, bisect, collections, importlib.util
+ PORT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+ REPO = os.path.dirname(os.path.dirname(PORT))
+@@ -38,6 +43,23 @@
+ fn = open(os.path.join('build', 'game', 'fnptr.c')).read()
+ linked = {int(x, 16) for x in re.findall(r'\{0x([0-9A-F]{8})u, \w+\},', fn.split('game_funcs[]')[1])}
+ 
++def elf_linked():
++    """Original addresses of the text symbols build/unleashed.elf defines (func_X, sym_X, SYMBOL / C++ names via the
++    gamelink index): the functions that are linked, whether or not game_funcs maps them."""
++    import subprocess
++    elf = sys.argv[sys.argv.index('--elf') + 1] if '--elf' in sys.argv else os.path.join('build', 'unleashed.elf')
++    if not os.path.exists(elf): raise SystemExit(f'data_fnptr: {elf} missing (a link in progress?)')
++    r = subprocess.run(['sh-elf-nm', elf], capture_output=True, text=True)
++    if r.returncode: raise SystemExit(f'data_fnptr: sh-elf-nm {elf} failed (source env.sh): ' + r.stderr[-200:])
++    _, names, _ = G.index()
++    out = {}
++    for l in r.stdout.splitlines():
++        f = l.split()
++        if len(f) == 3 and f[1] in 'Tt' and f[2].startswith('_'):
++            b = G.addr_of(f[2][1:], names)
++            if b is not None and 0xD0000 <= b < TEXT_END: out.setdefault(b, f[2][1:])
++    return out
++
+ def is_fragment(a):   # same rule as tools/gamelink.py (fnptr.c): first addiu sp is positive
+     if not 0x000D0000 <= a < 0x006FF200: return False
+     for k in range(512):
+@@ -82,6 +104,7 @@
+     return h1 is not None and (h1 == 0 or h1 >= 0xFFFF0000) and h0 is not None and (h0 == 0 or LO <= h0 < 0x00A00000)
+ 
+ if __name__ == '__main__':
++    named = elf_linked()
+     walked = {}; near = []; dcache = {}
+     for a in sorted(x for x in linked if 0xD0000 <= x < 0x6FF200):
+         for c, s in walked_tables(a):
+@@ -89,13 +112,30 @@
+         for c in G.data_addrs(ELF, starts, a, dcache):
+             if LO <= c < LO + len(IMG): near.append((c, a))
+     near.sort(); nk = [c for c, _ in near]
++    chain = {}   # data words reached through data pointers from formed addresses (depth 1-3, 0x40-byte objects)
++    for c, a in near:
++        front = [(c, 0)]; seen = set()
++        while front:
++            p, dep = front.pop()
++            if p in seen or dep > 3: continue
++            seen.add(p)
++            for o in range(p, p + 0x40, 4):
++                x = W(o)
++                if x is None: break
++                if dep and x in S: chain.setdefault(o, (a, c, dep))
++                elif x and LO <= x < LO + len(IMG) and not x & 3 and x not in seen: front.append((x, dep + 1))
+     rows = collections.defaultdict(list)
+     for at in range(TEXT_END, LO + len(IMG) - 3, 4):
+         t = W(at)
+         if t not in S or t in linked or not G.in_code(t) or t == TEXT_END or is_fragment(t): continue
++        if t in named:
++            rows['FAIL unmapped'].append(f'{at:08X} -> {t:08X}  linked as {named[t]} but not in game_funcs'); continue
+         if at in walked:
+             a, c, s = walked[at]; rows['FAIL walked'].append(f'{at:08X} -> {t:08X}  table 0x{c:06X} stride 0x{s:X} walked by func_{a:08X}')
+             continue
++        if at in chain:
++            a, c, dep = chain[at]; rows['FAIL chain'].append(f'{at:08X} -> {t:08X}  depth {dep} from 0x{c:06X} formed by func_{a:08X}')
++            continue
+         if in_vtable(at): rows['note vtable'].append(f'{at:08X} -> {t:08X}'); continue
+         k = bisect.bisect_right(nk, at) - 1
+         if k >= 0 and at - nk[k] < 0x100 and near[k][1] <= t < near[k][1] + 0x4000:   # its own switch jump table
+@@ -105,9 +145,10 @@
+         else: rows['note other'].append(f'{at:08X} -> {t:08X}')
+     os.makedirs(os.path.join('build-abi', 'data_fnptr'), exist_ok=True)
+     with open(os.path.join('build-abi', 'data_fnptr', 'report.txt'), 'w') as f:
+-        for k in ('FAIL walked', 'WARN addressed', 'note vtable', 'note jumptable', 'note other'):
++        for k in ('FAIL unmapped', 'FAIL walked', 'FAIL chain', 'WARN addressed', 'note vtable', 'note jumptable', 'note other'):
+             f.write(f'# {k}: {len(rows[k])}\n' + ''.join(f'{k.split()[0]} {r}\n' for r in rows[k]))
+-    print(f'data_fnptr: linked {len(linked)}; unlinked data-window code pointers: walked {len(rows["FAIL walked"])} (FAIL), '
++    print(f'data_fnptr: game_funcs {len(linked)}, ELF-named {len(named)}; data-window code pointers left raw: unmapped '
++          f'{len(rows["FAIL unmapped"])} (FAIL), walked {len(rows["FAIL walked"])} (FAIL), chain {len(rows["FAIL chain"])} (FAIL), '
+           f'addressed {len(rows["WARN addressed"])} (WARN), vtable slots {len(rows["note vtable"])}, other {len(rows["note other"])} '
+           f'-> build-abi/data_fnptr/report.txt')
+-    sys.exit(1 if rows['FAIL walked'] else 0)
++    sys.exit(1 if rows['FAIL walked'] or rows['FAIL unmapped'] or rows['FAIL chain'] else 0)

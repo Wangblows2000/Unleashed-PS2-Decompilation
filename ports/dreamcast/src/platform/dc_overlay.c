@@ -10,6 +10,7 @@
 #include <arch/arch.h>
 #include "dc_overlay.h"
 #include "dc_disc.h"
+#include "../mem/dc_vmem.h"   /* dc_vm_anon_carve: SH-4 images out of the ANON pool */
 
 extern int32_t func_0053B900(const char *path, char *buf);              /* original: open/size/read/close, returns bytes read */
 extern void func_00539FB0(void *lo, void *hi, int a, int b);            /* original: run static-initialiser table [lo,hi) */
@@ -105,11 +106,19 @@ __asm__(
 "1:	.long	_dc_ovl_thunk_target\n"
 "	.text\n");
 
+/* SH-4 image memory: ANON builds carve it out of the PS2 memory pool (src/mem/dc_vmem.c dc_vm_anon_carve; the pool
+ * holds nearly all of the KOS heap, so a 1.0-1.4 MiB image does not fit in what KOS keeps), else the KOS heap. */
+static uint8_t *img_alloc(uint32_t size) {
+    uint8_t *p = dc_vm_anon_carve(size);
+    return p ? p : memalign(32, size);
+}
+static void img_free(uint8_t *p) { if (p && !dc_vm_anon_uncarve(p)) free(p); }
+
 static void detach(int r) {
     const dc_ovl_desc *d = res[r].d;
     if (!d) return;
     for (unsigned i = 0; i < d->nmain; i++) *(volatile uint32_t *)d->mainp[i].at = d->mainp[i].target;   /* back to PS2 addresses */
-    res[r].d = 0; free(res[r].img); res[r].img = 0; res[r].size = 0;
+    res[r].d = 0; img_free(res[r].img); res[r].img = 0; res[r].size = 0;
 }
 
 /* BIN/<NAME>.SH4 (name from the MWo3 header +0x20, e.g. "ENM_DAY.BIN") -> relocated image; 0 ok */
@@ -123,21 +132,21 @@ static int load_image(const char *mwo3, uint32_t id, uint32_t load, int r) {
     if (dc_disc_read_bytes(&f, 0, sizeof h, &h) || h.magic != DC_OVL_MAGIC || h.id != id || h.load != load
         || DC_OVL_HDR + h.blob + h.nreloc * 4 > f.size) { printf("OVL: %s: bad header\n", path); return -1; }
     uint32_t size = h.blob + h.bss;
-    uint8_t *img = memalign(32, size);
+    uint8_t *img = img_alloc(size);
     uint32_t *rel = malloc(h.nreloc * 4 + 4);
-    if (!img || !rel) { printf("OVL: %s: no memory for %lu B\n", path, (unsigned long)size); free(img); free(rel); return -1; }
+    if (!img || !rel) { printf("OVL: %s: no memory for %lu B\n", path, (unsigned long)size); img_free(img); free(rel); return -1; }
     if (dc_disc_read_bytes(&f, DC_OVL_HDR, h.blob, img) || dc_disc_read_bytes(&f, h.reloc_off, h.nreloc * 4, rel)) {
-        printf("OVL: %s: read error\n", path); free(img); free(rel); return -1;
+        printf("OVL: %s: read error\n", path); img_free(img); free(rel); return -1;
     }
     uint32_t s = 0;
     for (uint32_t i = 0; i < h.blob / 4; i++) s += ((uint32_t *)img)[i];
-    if (s != h.sum32) { printf("OVL: %s: checksum %08lx != %08lx\n", path, (unsigned long)s, (unsigned long)h.sum32); free(img); free(rel); return -1; }
+    if (s != h.sum32) { printf("OVL: %s: checksum %08lx != %08lx\n", path, (unsigned long)s, (unsigned long)h.sum32); img_free(img); free(rel); return -1; }
     for (uint32_t i = 0; i < h.nreloc; i++) *(uint32_t *)(img + rel[i]) += (uint32_t)(uintptr_t)img;   /* linked at 0 */
     free(rel);
     memset(img + h.blob, 0, h.bss);
     dcache_wback_range((uintptr_t)img, size); icache_sync_range((uintptr_t)img, h.blob);
     const dc_ovl_desc *d = (const dc_ovl_desc *)img;
-    if (d->id != id || d->load != load) { printf("OVL: %s: descriptor mismatch\n", path); free(img); return -1; }
+    if (d->id != id || d->load != load) { printf("OVL: %s: descriptor mismatch\n", path); img_free(img); return -1; }
     res[r].d = d; res[r].img = img; res[r].size = size;
     printf("OVL: %s SH-4 image at %p: %lu B code/data + %lu B bss, %u functions, %lu relocations\n", d->name, img,
            (unsigned long)h.blob, (unsigned long)h.bss, d->nfn, (unsigned long)h.nreloc);

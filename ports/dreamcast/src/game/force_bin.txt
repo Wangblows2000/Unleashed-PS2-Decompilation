@@ -339,3 +339,13 @@
 # that register: CPhysicsUnit_vfunc03 passed the vtable pointer as the collision filter index (vector::at abort, b22).
 001EFFC0  fwd-this: vcall on this at 0x1EFFE8 (vslot2 -> 1EFFB0,1F0C10,649AE0) forwards a1 (read by the original slot target); the decomp member call passes ? (gameplay/s3_func_001EFFC0.cpp): GCC reuses it
 00201E30  fwd-this: vcall on this at 0x201E4C (vslot9 -> 1EFD40,1FAF80,1FBF60) forwards a1 (read by the original slot target); the decomp member call passes 1 (families/w19_vcall_then_store_s9.cpp): GCC reuses it
+# ABI audit section 27 (tools/audit/fwd_scan.py --force-bin, fwd-def): decomp functions whose original WRITES an argument
+# register after its last call (a load, a computed value) and passes it by leaving it in place, where the decomp's only
+# matching call omits that argument; GCC passes whatever it last put there. InvokeTargetByIdWithFileLine 0x10BBF0
+# (`o->v1()` for `o->v1(p)`: r5 = the receiver's vtable 0x84E970 -> message dispatch 0x10C1A0 -> TLB miss 0x74E02F86,
+# the stage-load fault of 0x18 / 0x12 / 0x3C on b23-b24).
+# Refined (fwd_def_refine.patch): decomp arity counted after mwabi (hidden struct return, MW dtor flag) and calls
+# paired by count; candidates verified as temporaries live in tools/audit/fwd_def_fp.txt (39 of the 41 first rows removed).
+0010BBF0  fwd-def: call at 0x10BC50 (vslot1) passes a1 written by the original (read by the callee); the decomp call passes 1 (gameplay/InvokeTargetByIdWithFileLine_0010BBF0.cpp): GCC reuses it
+003B39B0  fwd-def: call at 0x3B3A50 (vslot3) passes a1 written by the original (read by the callee); the decomp call passes 1 (gameplay/s12i_func_003B39B0.cpp): GCC reuses it
+002862A0  fwd-def: call at 0x28635C (vslot0) passes a2 written by the original (read by the callee); the decomp call passes 2 (gameplay/p4_func_002862A0.cpp): GCC reuses it
