@@ -93,6 +93,10 @@ GAME_WRAPS = func_000D61D0 Heap_Alloc $(if $(filter 1,$(DIAG)),func_00670B98 Sta
 WATCH_WRAPS = memcpy memmove memset strcpy strncpy strcat sprintf func_0067EB10 func_0067EBC0 ADXF_ReadNw func_000E48A0
 GAME_WRAPS += $(if $(WATCH),$(WATCH_WRAPS))
 GAME_WRAPS += sqrtf   # EE sqrt.s = sqrt(|x|): src/platform/dc_ee_math.c (docs/ABI_AUDIT.md class 5)
+GAME_WRAPS += func_0067D008   # fprintf: dc_heapcfg.c keeps the last stderr message for dc_game_abort (docs/ABI_AUDIT.md section 24)
+# console: the interrupt-driven SCIF writer (src/platform/dc_dbgio.c) puts its queued text on the line before the CPU
+# stops taking interrupts for good (abort / assert / panic / LoadExecPS2 reboot)
+GAME_WRAPS += arch_abort arch_reboot
 # func_00504520's payload cache copies GS-payload bytes; a native PVN1 leaf is longer: src/pvr/gs_pvr.c sizes the copy
 # to the leaf (docs/PVR.md "Payload cache"; without it baked / PAL4 leaves upload heap bytes: title screen garbage)
 GAME_WRAPS += func_005041B0

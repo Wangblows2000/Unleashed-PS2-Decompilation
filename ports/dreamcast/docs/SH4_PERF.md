@@ -267,6 +267,27 @@ targets outside funcaddrs, which bin2asm translates as functions; exact):
   every call; mutant without the thr_hi update diverges at call 83. AUTO_LOAD (b19+memo+sgown+dc_dbgio vs + ps2kt,
   frame windows, fields 550-2500): dc_ps2k_thread 0.49 -> 0.35 ms/frame (295 -> 212 samples). The rest is time
   under irq_disable outside the scans (sem_signal, deferred interrupts land on irq_restore).
+- dbgio async (2026-12-09; src/platform/dc_dbgio.c + tools/audit/patches/dbgio_async.patch): b21 profile (title_bgm.pad,
+  build-sh4/prof/b21/{autoload,title}.txt) top non-PVR SH-4 function = the console writer: KOS scif_write 3.29 ms/f
+  in AUTO_LOAD (~40 KB of console text in 31 s at 115200, 87 us per byte busy-waited on the printing thread), 0.47
+  in title; b22's polled dc_dbgio moves it to put_byte. Now an 8 KB ring: writers copy in under irq_disable and
+  return, the SCIF TXI interrupt (TDFE, priority 2) refills the FIFO in the background; bytes, order and xlat as
+  KOS. TEND cleared in the masked step that queues bytes (no wedge, as before). Synchronous (on the line before
+  returning) with interrupts masked / inside an interrupt, before init and after dc_dbgio_sync: atexit, dc_halt
+  (main.c) and -Wl,--wrap=arch_abort/arch_reboot (abort, assert, panics, LoadExecPS2 reboot). dc_prof's dump flushes
+  before restoring the baud rate. Host test tests/asm_c/test_dbgio.sh (dc_dbgio.c included in a model of flycast's
+  SCIF + interrupt delivery; 8 KB and 256-byte rings; thread / masked / nested interrupt-context writes, idles,
+  flushes, every byte checked as it leaves the shift register, dead-transmitter bounds, exit sync): 6 seeds x 20k
+  calls x 2 rings OK; mutants no-TEND-clear, no-sync-in-interrupt, no-TIE each FAIL. Flycast:
+  tests/asm_c/dbgio/run.sh adds an abort tail (6.4 KB queued then abort()): complete with the wrap, cut without it.
+  Measured (b21 snapshot relinked: + polled dc_dbgio = b22 baseline vs + async; inject end mode, 120-frame windows,
+  build-sh4/dbgq/{pol,async}_{autoload,title}.txt): AUTO_LOAD (fields 550-2450) kos class 4.46 -> 1.25 ms/f
+  (put_byte 2.80 + dc_scif_flush 0.44 -> dc_scif_write_buffer 0.01); title (MTitle span) kos 1.62 -> 0.97, idle
+  0.69 -> 1.68 ms/f, non-idle 19.9 -> 19.5 ms/f; boot to the AUTO_LOAD dialog 516 -> 471 fields. TXI handler time
+  is a profiler blind spot (inside an ISR): ~one interrupt per 8 bytes, ~5000 in AUTO_LOAD. Console text: same line
+  set apart from timing-dependent counters; in the polled run report lines were cut by a profiler dump mid-line
+  (byte-level interleaving between threads; symbolize "bad lines" 35), whole in the async run (bad lines 1: a write
+  that fits the ring is contiguous).
 - m2cdiff_gen.py: parameter types ignore top-level qualifiers (b18's `volatile u32 t0_` stack-argument guard broke
   the run-wrapper declarations).
 

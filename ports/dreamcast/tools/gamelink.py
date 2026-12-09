@@ -24,7 +24,7 @@ os.environ.setdefault('MWRET_LAYOUT_EXT', os.path.join(PORT, 'src', 'game', 'lay
 # mips2c build variables (Makefile TRACE / ARGSP): their output depends on them, so translated units key on this file
 os.environ.setdefault('MIPS2C_TRACE', '1'); os.environ.setdefault('MIPS2C_ARGSP', 'sel')
 M2C_CFG = os.path.join(PORT, 'build', 'game', 'mips2c_cfg.txt')
-XARGS_NAMES = re.findall(r'^#define (func_[0-9A-F]{8}) ', open(XARGS_H).read(), re.M)
+XARGS_NAMES = re.findall(r'^#define (\w+) \w+__gcc\b', open(XARGS_H).read(), re.M)   # func_X or the name a unit is linked under (ABI audit section 26)
 DECOMP_FLAGS = ['-fsanitize=unreachable', '-fsanitize-trap=unreachable', '-fno-weak']   # -fno-weak: decomp TUs redeclare same-named inline helpers/classes with file-specific bodies and
 # layouts (e.g. 8 different inline inst() singletons); weak/COMDAT linkage merged them across files (0xD8640 wrote a mode id
 # into the TMainTask root list). Each TU keeps its own copy, as MW inlined them per function.   # decomp units only (see compile()); in rewrite.stamp

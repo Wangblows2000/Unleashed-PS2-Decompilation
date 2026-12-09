@@ -506,7 +506,7 @@ check('ovl test: overlay patches, loader + FILEIO "3100" evidence, DCO1 images, 
 # 21. implicit argument forwarding (docs/ABI_AUDIT.md section 21): argmask_forwarder + force_bin_fwd patches, trampoline +
 # registration evidence, ind_forwarder keeps exactly 0x1084F0 / 0x108500, mips2c loadMem passes the size with the rule
 r = subprocess.run([sys.executable, os.path.join(PORT, 'tests', 'audit', 'fwd', 'run.py')], capture_output=True, text=True)
-check('fwd test: register forwarders translated from the binary + 11 non-tail computed + 4 direct forwarders (HEAP_ALLOC BAD 0x125A300)',
+check('fwd test: register forwarders translated from the binary + 11 non-tail computed + 4 direct + 2 this-vcall forwarders (HEAP_ALLOC BAD 0x125A300; b22 vector::at abort)',
       r.returncode == 0 and 'fwd test: 0 failures' in r.stdout,
       '\n'.join(l for l in r.stdout.splitlines() if l.startswith('FAIL')) or r.stderr[-300:])
 
@@ -522,6 +522,12 @@ check('abort test: abort 0x67B560 / Exit 0x662B58 -> dc_game_abort / dc_game_exi
 r = subprocess.run([sys.executable, os.path.join(PORT, 'tests', 'audit', 'afsone', 'run.py')], capture_output=True, text=True)
 check('afsone test: size-0 one. entries keep a zero slot (FD750 child count 0x20202065 -> new(0x8585916C))',
       r.returncode == 0 and 'afsone test: 0 failures' in r.stdout,
+      '\n'.join(l for l in r.stdout.splitlines() if l.startswith('FAIL')) or r.stderr[-300:])
+# 26. stack-argument callees called by another name (docs/ABI_AUDIT.md section 26): xargs_named.patch, 0x22D450 evidence,
+# sweep of every translated stack-arg callee called from native decomp
+r = subprocess.run([sys.executable, os.path.join(PORT, 'tests', 'audit', 'xargs', 'run.py')], capture_output=True, text=True)
+check('xargs test: stack-arg callees called by a non-func_ name go through dc_xargs.c (0x22D450 args 9-10)',
+      r.returncode == 0 and 'xargs test: 0 failures' in r.stdout,
       '\n'.join(l for l in r.stdout.splitlines() if l.startswith('FAIL')) or r.stderr[-300:])
 
 # patch state from the code content (tests/audit/patchstate.py): the eediv / layout / stackarg tests skip patch(1) when the

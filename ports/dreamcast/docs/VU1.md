@@ -697,6 +697,31 @@ Exactness evidence (flycast):
   equal canonical hashes in all 228 cases). But vstress with real states differs beyond headers: S.verts 8-28 fewer
   for equal prims, PT headers in phase 3 3,738 -> 6,991 per frame, also in the parser-only phase. Parked at 0 (src/pvr
   owner) until a frame-locked compare explains it.
+- Build memo (src/pvr build-pvr/build_memo.patch + vu_trim.patch, 2026-12-09; replaces PRIMSW): a type-only PRIM write
+  still does what SETR does (prim_reset, dirty, a new serial and header at the next kick), but build_state reuses the
+  last build when nothing else changed, replaying its side effects, so the TA words stay the same and only the state
+  computation goes. vu_trim moves the fan / batch bookkeeping out of the strip begin / end and compiles the VS counters
+  out (`-DGS_PVR_VUSTATS`). Kernel (this patch): `ta_direct` always inline again (the second caller `kick_fan` had
+  made it a call), one `fb_open` load per packet, no `nvtx` store for strips (gs_pvr.c keeps its own sum).
+- Checks (flycast): meshview `cd` / `cdx` with `-DMV_ALLMESH`, gs_pvr.c with `GS_PVR_MEMO=0` vs memo + trim
+  (build-vu1/pv7/m0 vs t1): the raw pool hash (`MESHVIEW: tacanon ... raw`, every entry word) equal in all 228 mesh /
+  texture cases, 0 differing pixels in every field, TA compare 0 differing words, meshcheck 0 / 114. vstress: counts
+  and GS-PVR lines identical in every phase (build-vu1/pv6/run_vs_b0 vs build-vu1/pv7/run_vs_t).
+
+| Phase (flycast vstress) | batched, b23 (pv6/run_vs_b0) | + memo + trim (pv7/run_vs_t) | Change |
+|---|---|---|---|
+| objects+characters | 93.1 ms | 91.5 ms | -1.7 % |
+| terrain only | 60.1 ms | 54.5 ms | -9.2 % |
+| 1x | 153.6 ms | 146.1 ms | -4.8 % |
+| 2x | 311.3 ms | 296.8 ms | -4.7 % |
+| 4x | 639.7 ms | 610.3 ms | -4.6 % |
+| 1x high camera | 161.8 ms | 154.1 ms | -4.8 % |
+| 1x GS parser | 166.8 ms | 160.8 ms | -3.6 % |
+
+  Stage profile (build-vu1/pv6/run_spc6c -> build-vu1/pv7/run_spc7): terrain fan begin 17.1 -> 5.6 us (4.1 -> 1.4 ms
+  per frame), piece kicks 23.4 -> 13.1 us (6.0 -> 3.4 ms), the clipper's polygon kicks 9.6 -> 6.8 ms; objects phase
+  strip begin 3,048 -> 2,760 ns, end 1,264 -> 1,117 ns, kick stage 26.4 -> 24.9 ms (b20: 24.5). flycast timing is
+  deterministic: the same ELF twice gives identical frame times in every phase (run_vs_b0 / run_vs_b0r).
 - last.png direct vs parser (`_` vs `u`, `x` vs `xu`): 0 differing pixels for Sonic and stg174, untextured and textured
   (`x`: 64x64 RGB565 checker bound at TEX0, MV_TBP). Also 0 against HEAD's phase-1 build.
 

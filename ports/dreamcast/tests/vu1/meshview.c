@@ -157,8 +157,14 @@ static uint32_t ta_grab(uint32_t *dst, int cmp, uint32_t *ndiff, int32_t *first)
 /* the pool as the PVR sees it: per list, a control entry (not a vertex, command bits 31-29 != 7) equal in all 8 words
  * to the list's previous control entry is dropped (a duplicate header changes no PVR state); FNV-1a over the rest.
  * Two encodings with the same canonical hash differ only by duplicate headers (PRIMSW compare, docs/VU1.md) */
+static uint32_t ta_raw;                /* ta_canon: FNV-1a over every entry word (raw encoding) */
 static uint32_t ta_canon(uint32_t *nent, uint32_t *nhdr, uint32_t *ndup) {
-    uint32_t h = 2166136261u;
+    uint32_t h = 2166136261u, r = 2166136261u;
+    for (int l = 0; l < 3; l++) {
+        for (uint32_t j = 0; j < ta_cnt[l]; j++) { const uint32_t *e = ta_entry(l, j); for (int k = 0; k < 8; k++) { r ^= e[k]; r *= 16777619u; } }
+        r ^= 0xA5A5A5A5u + (uint32_t)l; r *= 16777619u;
+    }
+    ta_raw = r;
     for (int l = 0; l < 3; l++) {
         const uint32_t *prev = NULL;
         for (uint32_t j = 0; j < ta_cnt[l]; j++) {
@@ -298,8 +304,8 @@ int main(int argc, char **argv) {
                     ne = ta_grab(ta_cap, dm, &nd, &first);
                     if (dm) {
                         uint32_t ce = 0, ch = 0, cd = 0; const uint32_t hh = ta_canon(&ce, &ch, &cd);
-                        printf("MESHVIEW: tacanon mesh %u %s entries %u headers %u dup %u canon %08x\n", (unsigned)i,
-                               tex ? "textured" : "untextured", (unsigned)ce, (unsigned)ch, (unsigned)cd, (unsigned)hh);
+                        printf("MESHVIEW: tacanon mesh %u %s entries %u headers %u dup %u canon %08x raw %08x\n", (unsigned)i,
+                               tex ? "textured" : "untextured", (unsigned)ce, (unsigned)ch, (unsigned)cd, (unsigned)hh, (unsigned)ta_raw);
                     }
                     gs_pvr_zfit(&za[dm], &zb[dm], &zok[dm]);
                     if (dm) { dir = dc_vu1_stats.ta_direct - d0; kick = dc_vu1_stats.xgkick - x0; vdiff = memcmp(&after, &dc_vu1, sizeof after) != 0; }

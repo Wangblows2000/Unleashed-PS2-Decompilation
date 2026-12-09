@@ -1,0 +1,31 @@
+diff -ru a/ports/dreamcast/src/game/include/xargs.h b/ports/dreamcast/src/game/include/xargs.h
+--- a/ports/dreamcast/src/game/include/xargs.h	2026-12-09 02:00:26.371124417 +0000
++++ b/ports/dreamcast/src/game/include/xargs.h	2026-12-09 02:00:26.415124966 +0000
+@@ -10,3 +10,7 @@
+ #define func_005076B0 func_005076B0__gcc
+ #define func_0051D070 func_0051D070__gcc
+ #define func_005388B0 func_005388B0__gcc
++/* Translated callees linked under another symbol are called by that name (docs/ABI_AUDIT.md section 26):
++ * std_exception_Destruct7_0022D050 passes 10 integer args to CForwardPathControllerSingleOffset_Construct 0x22D450
++ * (asm unit; args 9-10 = Mtx* m, void* s read from 0xB0 / 0xB8 (sp) of its 0xB0 frame). */
++#define CForwardPathControllerSingleOffset_Construct func_0022D450__gcc
+diff -ru a/ports/dreamcast/src/platform/dc_xargs.c b/ports/dreamcast/src/platform/dc_xargs.c
+--- a/ports/dreamcast/src/platform/dc_xargs.c	2026-12-09 02:00:26.375124466 +0000
++++ b/ports/dreamcast/src/platform/dc_xargs.c	2026-12-09 02:00:26.415124966 +0000
+@@ -32,3 +32,4 @@
+ XARGS(func_005076B0)
+ XARGS(func_0051D070)
+ XARGS(func_005388B0)
++XARGS(func_0022D450)   /* CForwardPathControllerSingleOffset_Construct: decomp callers use that name (xargs.h) */
+diff -ru a/ports/dreamcast/tools/gamelink.py b/ports/dreamcast/tools/gamelink.py
+--- a/ports/dreamcast/tools/gamelink.py	2026-12-09 02:00:26.383124566 +0000
++++ b/ports/dreamcast/tools/gamelink.py	2026-12-09 02:00:26.415124966 +0000
+@@ -24,7 +24,7 @@
+ # mips2c build variables (Makefile TRACE / ARGSP): their output depends on them, so translated units key on this file
+ os.environ.setdefault('MIPS2C_TRACE', '1'); os.environ.setdefault('MIPS2C_ARGSP', 'sel')
+ M2C_CFG = os.path.join(PORT, 'build', 'game', 'mips2c_cfg.txt')
+-XARGS_NAMES = re.findall(r'^#define (func_[0-9A-F]{8}) ', open(XARGS_H).read(), re.M)
++XARGS_NAMES = re.findall(r'^#define (\w+) \w+__gcc\b', open(XARGS_H).read(), re.M)   # func_X or the name a unit is linked under (ABI audit section 26)
+ DECOMP_FLAGS = ['-fsanitize=unreachable', '-fsanitize-trap=unreachable', '-fno-weak']   # -fno-weak: decomp TUs redeclare same-named inline helpers/classes with file-specific bodies and
+ # layouts (e.g. 8 different inline inst() singletons); weak/COMDAT linkage merged them across files (0xD8640 wrote a mode id
+ # into the TMainTask root list). Each TU keeps its own copy, as MW inlined them per function.   # decomp units only (see compile()); in rewrite.stamp

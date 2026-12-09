@@ -26,6 +26,7 @@ tools/memguard.sh 1500 ~/src/venv/bin/python tests/audit/pmf/run.py      # secti
 OVL_OUT=build-abi/ovl/out tools/memguard.sh 1500 ~/src/venv/bin/python tests/audit/ovl/run.py   # section 20 code overlays + FILEIO, 0 failures
 ~/src/venv/bin/python tests/audit/fwd/run.py   # section 21 implicit argument forwarding (0x125A300), 0 failures
 ~/src/venv/bin/python tests/audit/abort/run.py # section 22 game termination (stg031 mtc0 in InitTLB), 0 failures
+~/src/venv/bin/python tests/audit/xargs/run.py # section 26 stack-arg callees called by a non-func_ name, 0 failures
 ~/src/venv/bin/python tests/audit/afsone/run.py # section 23 zero-length one. entries (0x8585916C), 0 failures
 ~/src/venv/bin/python tools/audit/bad_stack.py SERIAL [ELF]   # resolve HEAP_ALLOC BAD / abort / exit stack lines
 ```
@@ -65,6 +66,9 @@ arity, varargs spills not reads): 1.73 int + 0.06 float args per function on ave
 | 21 | Implicit argument forwarding (section 21): decomp C/C++ that matches the original bytes but calls a computed target with fewer arguments than the original forwards from its own entry registers (`void func_00108500() { D_00870A30(); }`); native-prototype narrowing then cut the forwarder's mask | b19+ovl / b20: the particle allocator trampolines 0x108500 (new) / 0x1084F0 (delete) narrowed 8 8 -> 0 0; 5 translated new callers pass no size, 1 delete caller no pointer; hit: `HEAP_ALLOC BAD: size 0x125A300` (stg041) / 0x125A680 (stg031) / 0x11AA040 (stg131) = TEMP_SMALL free block - 0x260, r4 left by func_000DCD20 in loadMem 0x100530, MActionSonic load sub-state 5 | `argmask_forwarder.patch` (gamelink `ind_forwarder` -> force_bin: 18 computed-tail forwarders translated from the binary), `force_bin_fwd.patch` (11 non-tail computed forwarders, `tools/audit/fwd_scan.py`), `force_bin_fwd_direct.patch` (21b: 4 direct forwarders, exact callee reads) |
 | 22 | Game termination (section 22): the game ends only through EE newlib abort() 0x67B560 / _exit 0xD0218 / Exit 0x662B58; translated, Exit runs the PS2 TLB reset 0x662A98 -> 0x661F00 -> InitTLB 0x661F40 (mtc0) | b20+fwd stg031 (0x12): halt `PS2 instruction 'mtc0' in func_00661F40` at field 6918, after state 7 and the AREA allocations; the requester and the MSL fprintf(stderr) text are lost | `game_abort.patch` (sdk_map: abort -> `dc_game_abort`, Exit -> `dc_game_exit`, in dc_heapcfg.c: print caller + stack code words, halt) |
 | 23 | Zero-length one. container entries (section 23): build_dc_afs.rebuild() gave a size-0 entry no slot, so its offset is the next entry's data; the original walker 0xFD750 reads every *.one child's count whatever the size | stg131 (0x3C) ms_load 3 and Dragon Road 2nd load cycle: `HEAP_ALLOC BAD TEMP 0x8585916C` = new(0x20202065 * 44 + 16), count = "e   " of "space   "; b21 stack new <- FD750+0x134 <- FD750 <- FD610 <- E9260; 75 walks in 4783 containers (e.g. AFS 772 stage_effect.one) | `afs_zero_entry.patch` (assets/tools/build_dc_afs.py: 32 zero bytes per size-0 entry, the original layout); AFS rebuild |
+| 24 | Abort message (section 24): 318 of the 319 abort() sites print their MSL message with fprintf(stderr) 0x67D008 first; the DC build has no PS2 stderr, so dc_game_abort could not say which check failed | b22 Dragon Road abort: only the caller and stack were known (the message was found by hand: 0x7C3180 "vector::at index out of range") | `abort_msg.patch` (`--wrap func_0067D008` keeps the last stderr/stdout format; dc_game_abort / dc_game_exit print it) |
+| 25 | Implicit forward into a vcall on `this` (section 25): the original calls `this->vslotN` with a declared parameter left in its register (MWCC); the decomp member call omits it (`self->unk_v9()`) and GCC reuses the register | b22 stages 0x18 / 0x12 / 0x3C: abort() in vector::at 0x1FF6F0, index = the CRigidBody vtable 0x850280: CPhysicsUnit_vfunc03 0x201E30 passed r5 = the vtable to SetCollisionFilter 0x1EFD40 (rb+0x2C filter info); the broadphase pair filter 583770 -> 1F30B0 -> 1EF830 -> 1FF1D0 looks it up at hkWorld addEntity | `force_bin_fwd_this.patch` (00201E30, 001EFFC0; fwd_scan section-25 rule, now also over units linked under SYMBOL names) |
+| 26 | Stack-argument callee called by another name (section 26): xargs.h routed decomp calls of translated stack-arg functions through dc_xargs.c by `func_X` names only; a callee linked under its SYMBOL name is called by that name | static (named-unit sweep after section 25): std_exception_Destruct7_0022D050 -> CForwardPathControllerSingleOffset_Construct 0x22D450, 10 integer args; args 9-10 (Mtx*, void*) read from a stale dc_mips_argsp | `xargs_named.patch` (xargs.h define for the name, XARGS(func_0022D450), gamelink XARGS_NAMES takes any `#define NAME X__gcc`) |
 
 ### 1. Pass-through and shape (`passthru_exact.py`, `sitecls.py` -> `build-abi/passthru_exact.tsv`, `.txt`)
 For each linked decomp call: GCC slots passed vs slots the callee reads (translated: argmask_exact; decomp: declaration).
@@ -1515,3 +1519,76 @@ no top-level kind changed.
 - after integration and an AFS rebuild, the built DC AFS walks with 0 bad headers.
 - after the AFS rebuild, afs_layout reports nothing but the `.fco` / `.fte` substitutions (section 6).
 
+
+
+## 24. Abort message (`abort_msg.patch`, `tests/audit/abort/run.py` section 5, 2026-12-09)
+
+318 of the 319 jal sites of abort() 0x67B560 follow a jal of fprintf 0x67D008, with the MSL message on stderr
+(`_impure_ptr` 0x77F760: reent + 0xC = stderr, + 8 = stdout). The patch wraps fprintf (`GAME_WRAPS += func_0067D008`). The
+wrapper keeps the last format pointer written to stderr or stdout, then calls the translated original. dc_game_abort and
+dc_game_exit print it as `GAME: last stderr message (fprintf 0x67D008, fmt at 0x...): "..."`. The format is printed
+unformatted (it is a constant PS2 string). The test checks the call-site count, the 0x7C3180 string, the patch applying
+to the tree, and that the patched dc_heapcfg.c compiles with -Wall -Werror and defines `__wrap_func_0067D008`.
+
+## 25. Implicit forward into a vcall on `this` (`force_bin_fwd_this.patch`, `tests/audit/fwd/run.py` 5e, 2026-12-09)
+
+b22: stages 0x18, 0x12 and 0x3C abort at load with the same chain. func_001FF6F0 is vector::at of the collision-filter
+table D_00872F90 (gp-0x4FE0), with 32-byte {group mask, collide mask} entries. It is called by 1FF1D0 <- 1EF830 <-
+1F30B0 <- thunk 1F32E0 <- broadphase pair filter 583770 <- 5E6B40 (hkWorld addEntity 5EEF60, from the CRigidBody
+vtable slot 0x1EFA70). The words after 5E6B40 in the stack line are stale stack contents, not frames.
+
+In the Dragon Road RAM dump at the halt (run_script `dump`, build-abi/abort22) the table is healthy: n = 39. Two
+hkCollidables have m_collisionFilterInfo (collidable+0x1C, hkTypedBroadPhaseHandle +8) = 0x00850280, which is the
+vtable of their owning CRigidBody (hkWorldObject userData). That CRigidBody has +0x24 = 0x850280 and +0x14 = 0x26.
+
+The writer is CPhysicsUnit_vfunc03 0x201E30 (families/w19_vcall_then_store_s9.cpp). Its original code is
+`daddu s1,a0; lw t9,0(a0); lw t9,0x2C(t9); jalr t9; daddu s0,a1; sw s0,0x14(s1)`. It calls vtable slot 9
+(SetCollisionFilter 0x1EFD40: rb+0x2C = a1, this+0x24 = a1) with a1 untouched. The decomp writes `self->unk_v9()`;
+the GCC object loads the vtable into r5 (`mov.l @r4,r5`) and jumps with it.
+
+Section 21 never saw this:
+- fwd_scan skipped every unit linked under a non-func_ SYMBOL (CPhysicsUnit_vfunc03) as "no scalar extern C prototype";
+- its rules flag only registers outside the declared prototype, and a1 is declared here.
+
+New rule (fwd_scan section 25):
+- Units linked under another symbol are analysed too, through the instance block's single extern "C" definition
+  (`--no-named` turns this off). This adds no rows to the section-21/21b rules.
+- An MW vcall counts as a call on `this` when the vtable is loaded from 0(a0) with the entry a0, or from an s-register
+  whose every definition copies the entry a0.
+- Its targets are slot N of the vtables that hold the function itself.
+- Registers past a0 that still hold their entry value and are read by one target's exact original are forwarded. A
+  register is a row (`fwd-this:`) unless every member call of the decomp body passes that many integer arguments.
+
+Result: 2 functions, 0x201E30 and 0x1EFFC0 (`s->v2()` with a1 forwarded to slot-2 targets 1F0C10 / 649AE0). They go
+to force_bin.txt.
+
+Not rows (checked): declared-forward candidates at direct calls and at non-`this` vcalls. The direct ones are
+hidden-return CVector calls and member calls (textual arity is off by one). For non-`this` vcalls the class is unknown,
+and the union over every vtable slot gives false positives.
+
+Better long-term home: emit the forwarded register at the native call (mwabi / gamelink), so the unit stays native.
+That needs the member-call rewrite to add an argument to the decomp's virtual declaration. Two units do not justify
+it; force_bin is exact.
+
+
+## 26. Named-unit blind spots in the other rules (`xargs_named.patch`, `tests/audit/xargs/run.py`, 2026-12-09)
+
+Section 25 was missed because fwd_scan keyed on `func_XXXXXXXX` definitions. The same sweep over the other rules:
+- PROTO_MASKS narrowing (`native_proto`, func_ names only): named units keep their full argmask row. This is
+  conservative (callers pass more registers): perf only, no defect.
+- 64-bit return flag (`native_ret64`, func_ name plus every name at the address): 4 native `w` rows, 0 named 64-bit
+  definitions.
+- ind_forwarder, argsp_reader, bin_fallback, custom_delete: keyed by address, so they cover named units.
+- fwd_scan sections 21 / 21b over the named units: no new rows (section 25).
+- xargs (stack arguments 9+) is a DEFECT. xargs.h #define-renames `func_X` to `func_X__gcc`, and gamelink force-includes
+  it only where a unit names a `func_X`. std_exception_Destruct7_0022D050 calls the translated asm unit 0x22D450 as
+  `CForwardPathControllerSingleOffset_Construct(p, a, b, ad, an, bd, bn, f, m, s)`: 10 integer arguments. The original
+  stores args 9-10 at 0(sp) / 8(sp); the callee (0xB0 frame) reads 0xB0(sp) / 0xB8(sp). GCC put them in stack words 4-5
+  and never set dc_mips_argsp, so the callee read m / s from a stale slot area.
+
+The patch adds `#define CForwardPathControllerSingleOffset_Construct func_0022D450__gcc` and `XARGS(func_0022D450)`.
+gamelink's XARGS_NAMES now takes every `#define NAME X__gcc`.
+
+The test sweeps 52 translated callees with exact ni = 8, the stack column set, and a read of the caller's outgoing area.
+6 of them have native decomp callers. Every name a caller's source uses for such a callee must be routed through
+xargs.h and dc_xargs.c.

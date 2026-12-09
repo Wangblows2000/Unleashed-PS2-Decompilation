@@ -1,0 +1,13 @@
+diff -ru a/ports/dreamcast/src/game/force_bin.txt b/ports/dreamcast/src/game/force_bin.txt
+--- a/ports/dreamcast/src/game/force_bin.txt	2026-12-09 01:45:20.328371618 +0000
++++ b/ports/dreamcast/src/game/force_bin.txt	2026-12-09 01:45:20.340371853 +0000
+@@ -333,3 +333,9 @@
+ 0024B5B0  fwd-direct: call at 0x24B5C8 to func_002745D0 forwards f12 (read by the original callee; vtable/pointer callers), beyond the decomp prototype (gameplay/h4_func_0024B5B0.cpp): GCC drops it
+ 003228E0  fwd-direct: call at 0x3228F4 to func_00238880 forwards a1,f12,f13 (read by the original callee; vtable/pointer callers), beyond the decomp prototype (families/w4_member_call_or_zero_f32.cpp): GCC drops it
+ 00490430  fwd-direct: tail call at 0x490430 to func_001FA490 forwards a1 (read by the original callee; vtable/pointer callers), beyond the decomp prototype (families/w2_tail_call_member_addr.cpp): GCC drops it
++# ABI audit section 25 (tools/audit/fwd_scan.py --force-bin, fwd-this): decomp functions whose original makes an MW
++# virtual call on `this` with an incoming argument register (past a0) left untouched, read by the original slot target
++# in the function's own vtable(s). The decomp member call passes only `this` (+ its written arguments), so GCC reuses
++# that register: CPhysicsUnit_vfunc03 passed the vtable pointer as the collision filter index (vector::at abort, b22).
++001EFFC0  fwd-this: vcall on this at 0x1EFFE8 (vslot2 -> 1EFFB0,1F0C10,649AE0) forwards a1 (read by the original slot target); the decomp member call passes ? (gameplay/s3_func_001EFFC0.cpp): GCC reuses it
++00201E30  fwd-this: vcall on this at 0x201E4C (vslot9 -> 1EFD40,1FAF80,1FBF60) forwards a1 (read by the original slot target); the decomp member call passes 1 (families/w19_vcall_then_store_s9.cpp): GCC reuses it

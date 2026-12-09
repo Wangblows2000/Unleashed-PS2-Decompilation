@@ -1,0 +1,99 @@
+--- a/src/pvr/gs_pvr.c
++++ b/src/pvr/gs_pvr.c
+@@ -2011,7 +2011,7 @@
+ /* Merges the packet's depth-fit samples (k: its extremes) into a base state (n: has samples, extremes) like
+  * packed_fast (strict compares from the base extremes), into k.  0: zfit_batch would solve from the merged
+  * extremes and fail on b (the hazard: an intermediate per-vertex solve could succeed). */
+-static int vu_zmerge(dc_vu1_ta_t *k, int bn, float bqlo, float bzlo, float bqhi, float bzhi) {
++static inline __attribute__((always_inline)) int vu_zmerge(dc_vu1_ta_t *k, int bn, float bqlo, float bzlo, float bqhi, float bzhi) {
+     float qlo = bn ? bqlo : 3.0e38f, zlo = bzlo, qhi = bn ? bqhi : -3.0e38f, zhi = bzhi;
+     if (k->qlo < qlo) { qlo = k->qlo; zlo = k->zlo; }
+     if (k->qhi > qhi) { qhi = k->qhi; zhi = k->zhi; }
+@@ -2064,10 +2064,13 @@
+ #ifdef DC_VU1_TA_FAN
+     k->fan = (uint32_t)fan;
+ #endif
+-    vb.nv = n; vb.npos = k->npos != 0;
+-    if (vb.npos) { vb.qlo = k->qlo; vb.zlo = k->zlo; vb.qhi = k->qhi; vb.zhi = k->zhi; }
+-    vb.on = fan; vb.drawn = k->ndraw != 0;
+-    vb.t0 = tag[0] & ~0x7FFFu; vb.t1 = w1; vb.t2 = tag[2]; vb.t3 = tag[3];
++    vb.on = fan;   /* strip: end reads k (its merged extremes) and n; the batch state is the fan's */
++    if (fan) {
++        vb.nv = n; vb.npos = k->npos != 0;
++        if (vb.npos) { vb.qlo = k->qlo; vb.zlo = k->zlo; vb.qhi = k->qhi; vb.zhi = k->zhi; }
++        vb.drawn = k->ndraw != 0;
++        vb.t0 = tag[0] & ~0x7FFFu; vb.t1 = w1; vb.t2 = tag[2]; vb.t3 = tag[3];
++    }
+     return 1;
+ }
+ #ifdef DC_VU1_TA_BATCH
+@@ -2116,36 +2119,47 @@
+     k->d = d; k->dend = ta_we[l];
+     return d;
+ }
+-void gs_pvr_vu_end(dc_vu1_ta_t *k, const uint32_t *gif, uint32_t n) {
+-    const int l = cur.list;
+-    ta_commit(l, (uint32_t)(k->d - ta_wp[l]) / 8);
+-#ifdef DC_VU1_TA_FAN
+-    if (k->fan) {   /* fan history (vertex_kick case 5): v0, v[n-2], v[n-1], converted as the parser converts them; the
+-                     * packet's depth-fit samples are merged below (zfit_batch), so none here */
+-        const int zt = cur.ztest; cur.ztest = 0;
+-        for (int j = 0; j < 3; j++) {
+-            const uint32_t *v = gif + 12 * (j ? n - 3 + j : 0);
+-            gs.s = u2f(v[0]); gs.t = u2f(v[1]); gs.q = u2f(v[2]);
+-            gs.r = v[4] & 255; gs.g = v[5] & 255; gs.b = v[6] & 255; gs.a = v[7] & 255;
+-            conv_vertex(&vq[j], v[8] & 0xFFFF, v[9] & 0xFFFF, (v[10] >> 4) & 0xFFFFFF, (v[11] >> 4) & 255);
+-        }
+-        cur.ztest = zt;
+-    }
+-#endif
+-    const uint32_t *w = gif + 12 * (n - 1);          /* last vertex: GS registers as the parser leaves them */
++static inline void vu_last_regs(const uint32_t *gif, uint32_t n) {   /* last vertex: GS registers as the parser leaves them */
++    const uint32_t *w = gif + 12 * (n - 1);
+     gs.s = u2f(w[0]); gs.t = u2f(w[1]); gs.q = u2f(w[2]);
+     gs.r = w[4] & 255; gs.g = w[5] & 255; gs.b = w[6] & 255; gs.a = w[7] & 255; gs.fog = (w[11] >> 4) & 255;
++}
++#ifdef DC_VU1_TA_FAN
++/* Fan end, out of line (the strip end keeps a small frame): fan history (vertex_kick case 5) v0, v[n-2], v[n-1],
++ * converted as the parser converts them; the batch's depth-fit samples are merged in vb (zfit_batch), so none here. */
++static void __attribute__((noinline)) vu_fan_end(dc_vu1_ta_t *k, const uint32_t *gif, uint32_t n, int l) {
++    const int zt = cur.ztest; cur.ztest = 0;
++    for (int j = 0; j < 3; j++) {
++        const uint32_t *v = gif + 12 * (j ? n - 3 + j : 0);
++        gs.s = u2f(v[0]); gs.t = u2f(v[1]); gs.q = u2f(v[2]);
++        gs.r = v[4] & 255; gs.g = v[5] & 255; gs.b = v[6] & 255; gs.a = v[7] & 255;
++        conv_vertex(&vq[j], v[8] & 0xFFFF, v[9] & 0xFFFF, (v[10] >> 4) & 0xFFFFFF, (v[11] >> 4) & 255);
++    }
++    cur.ztest = zt;
++    vu_last_regs(gif, n);
+     if (fk.mode == 2 && vb.npos) zfit_batch(vb.qlo, vb.zlo, vb.qhi, vb.zhi);   /* the batch's merged extremes */
+     S.verts += k->nput; S.fastv += vb.nv; S.prims += k->ntri; frame_prims += k->ntri;   /* fastv: every vertex */
+     vb.on = 0;
+     vn = 3; vq_list = l;
++    strip_open = 0; strip_last = NULL; vq_end = 0;
++}
++#endif
++void gs_pvr_vu_end(dc_vu1_ta_t *k, const uint32_t *gif, uint32_t n) {
++    const int l = cur.list;
++    ta_commit(l, (uint32_t)(k->d - ta_wp[l]) / 8);
+ #ifdef DC_VU1_TA_FAN
+-    if (k->fan) { strip_open = 0; strip_last = NULL; vq_end = 0; } else
++    if (k->fan) vu_fan_end(k, gif, n, l); else
+ #endif
+-    if (k->pre == 3) { strip_open = 1; strip_last = k->last; vq_end = ta_cnt[l]; }   /* history: last 3 entries */
+-    else {   /* unsent prefix = the last two GS vertices (vq[0] is never read by a strip: shifted out first) */
+-        strip_open = 0; strip_last = NULL; vq_end = 0;
+-        memcpy(&vq[0], &k->pfx[0][1], sizeof(pv_t)); memcpy(&vq[1], &k->pfx[0][1], sizeof(pv_t)); memcpy(&vq[2], &k->pfx[1][1], sizeof(pv_t));
++    {
++        vu_last_regs(gif, n);
++        if (fk.mode == 2 && k->npos) zfit_batch(k->qlo, k->zlo, k->qhi, k->zhi);   /* begin merged k with zc */
++        S.verts += k->nput; S.fastv += n; S.prims += k->ntri; frame_prims += k->ntri;   /* fastv: every vertex */
++        vn = 3; vq_list = l;
++        if (k->pre == 3) { strip_open = 1; strip_last = k->last; vq_end = ta_cnt[l]; }   /* history: last 3 entries */
++        else {   /* unsent prefix = the last two GS vertices (vq[0] is never read by a strip: shifted out first) */
++            strip_open = 0; strip_last = NULL; vq_end = 0;
++            memcpy(&vq[0], &k->pfx[0][1], sizeof(pv_t)); memcpy(&vq[1], &k->pfx[0][1], sizeof(pv_t)); memcpy(&vq[2], &k->pfx[1][1], sizeof(pv_t));
++        }
+     }
+     S.build_ns += timer_ns_gettime64() - vu_t0;
+ }

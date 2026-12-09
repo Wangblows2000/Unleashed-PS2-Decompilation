@@ -1,0 +1,112 @@
+--- a/src/platform/dc_vu1_native.c
++++ b/src/platform/dc_vu1_native.c
+@@ -317,7 +317,8 @@
+     const ta_arg_t *a = (const ta_arg_t *)p;
+     dc_vu1_ta_t *k = a->k;
+     const uint32_t n = a->n, *g = a->g;
+-    if (fb_open && !n) return 1;                  /* NLOOP 0 (an empty clipper polygon): the parser skips the tag before
++    const uint32_t fo = fb_open;
++    if (__builtin_expect(fo && !n, 0)) return 1;  /* NLOOP 0 (an empty clipper polygon): the parser skips the tag before
+                                                    * PRE / PRIM (dc_gs_gif_stream), so it is a no-op inside the batch;
+                                                    * fb_g / fb_n stay on the last packet with vertices */
+     SP_T(t5);
+@@ -339,7 +340,7 @@
+     const int sf = ((a->tag[1] >> 15) & 7) == 5 ? 19 : 0;   /* stage profile: fans in stages 24-27 */
+     (void)sf;
+     SP_ACC(5 + sf, t5); SP_T(t6);
+-    if (fb_open) {                                /* k == &fb_k: a batch-mode fan (other kicks close the batch first) */
++    if (__builtin_expect(fo, 0)) {                /* k == &fb_k: a batch-mode fan (other kicks close the batch first) */
+         if (gs_pvr_vu_next(a->tag, k)) {
+             SP_ACC(28, t6); SP_T(t7);
+             ta_fan(k, g, n); fb_g = g; fb_n = n;
+@@ -355,14 +356,14 @@
+         k->nput = 0; k->ntri = 0; k->nvtx = 0;
+         ta_fan(k, g, n);
+         if (a->batch && gs_pvr_vu_next) { fb_g = g; fb_n = n; fb_open = 1; SP_ACC(7 + sf, t7); return 1; }
+-    } else { ta_conv(k, g, n); k->nvtx = n; }
++    } else ta_conv(k, g, n);
+     SP_ACC(7 + sf, t7); SP_T(t8);
+     gs_pvr_vu_end(k, g, n);
+     SP_ACC(8 + sf, t8);
+     return 1;
+ }
+ /* 1 = the packet at qword ta (tag, n vertices) went to the TA pool directly */
+-static int ta_direct(dc_vu1_t *v, uint32_t ta, uint32_t n, uint32_t batch) {
++AI int ta_direct(dc_vu1_t *v, uint32_t ta, uint32_t n, uint32_t batch) {   /* inline: one copy per kick kind */
+     dc_vu1_ta_t k __attribute__((aligned(32)));
+     const ta_arg_t a = { batch ? &fb_k : &k, v->mem[ta].u, v->mem[ta + 1].u, n, batch };
+     if (!dc_vu1_caller_fp(ta_run, (void *)&a)) return 0;
+--- a/src/platform/dc_vu1_ta.h
++++ b/src/platform/dc_vu1_ta.h
+@@ -60,7 +60,7 @@
+                                       * one 3-entry strip with EOL (the parser's vertex_kick case 5 / emit_tri);
+                                       * ntri = ndraw, pre = 0, last = NULL */
+     uint32_t pfx[2][8] __attribute__((aligned(32)));   /* pre == 2: the unsent prefix (entry words) */
+-    uint32_t nvtx;                   /* kernel -> gs_pvr_vu_end: GS vertices of all the batch's packets (S.fastv; offset 192) */
++    uint32_t nvtx;                   /* kernel: GS vertices of a fan batch's packets (offset 192; gs_pvr.c keeps its own sum) */
+ } dc_vu1_ta_t;
+ 
+ /* gs_pvr.c */
+--- a/tests/vu1/meshview.c
++++ b/tests/vu1/meshview.c
+@@ -157,8 +157,14 @@
+ /* the pool as the PVR sees it: per list, a control entry (not a vertex, command bits 31-29 != 7) equal in all 8 words
+  * to the list's previous control entry is dropped (a duplicate header changes no PVR state); FNV-1a over the rest.
+  * Two encodings with the same canonical hash differ only by duplicate headers (PRIMSW compare, docs/VU1.md) */
++static uint32_t ta_raw;                /* ta_canon: FNV-1a over every entry word (raw encoding) */
+ static uint32_t ta_canon(uint32_t *nent, uint32_t *nhdr, uint32_t *ndup) {
+-    uint32_t h = 2166136261u;
++    uint32_t h = 2166136261u, r = 2166136261u;
++    for (int l = 0; l < 3; l++) {
++        for (uint32_t j = 0; j < ta_cnt[l]; j++) { const uint32_t *e = ta_entry(l, j); for (int k = 0; k < 8; k++) { r ^= e[k]; r *= 16777619u; } }
++        r ^= 0xA5A5A5A5u + (uint32_t)l; r *= 16777619u;
++    }
++    ta_raw = r;
+     for (int l = 0; l < 3; l++) {
+         const uint32_t *prev = NULL;
+         for (uint32_t j = 0; j < ta_cnt[l]; j++) {
+@@ -298,8 +304,8 @@
+                     ne = ta_grab(ta_cap, dm, &nd, &first);
+                     if (dm) {
+                         uint32_t ce = 0, ch = 0, cd = 0; const uint32_t hh = ta_canon(&ce, &ch, &cd);
+-                        printf("MESHVIEW: tacanon mesh %u %s entries %u headers %u dup %u canon %08x\n", (unsigned)i,
+-                               tex ? "textured" : "untextured", (unsigned)ce, (unsigned)ch, (unsigned)cd, (unsigned)hh);
++                        printf("MESHVIEW: tacanon mesh %u %s entries %u headers %u dup %u canon %08x raw %08x\n", (unsigned)i,
++                               tex ? "textured" : "untextured", (unsigned)ce, (unsigned)ch, (unsigned)cd, (unsigned)hh, (unsigned)ta_raw);
+                     }
+                     gs_pvr_zfit(&za[dm], &zb[dm], &zok[dm]);
+                     if (dm) { dir = dc_vu1_stats.ta_direct - d0; kick = dc_vu1_stats.xgkick - x0; vdiff = memcmp(&after, &dc_vu1, sizeof after) != 0; }
+--- a/docs/VU1.md
++++ b/docs/VU1.md
+@@ -697,6 +697,31 @@
+   equal canonical hashes in all 228 cases). But vstress with real states differs beyond headers: S.verts 8-28 fewer
+   for equal prims, PT headers in phase 3 3,738 -> 6,991 per frame, also in the parser-only phase. Parked at 0 (src/pvr
+   owner) until a frame-locked compare explains it.
++- Build memo (src/pvr build-pvr/build_memo.patch + vu_trim.patch, 2026-12-09; replaces PRIMSW): a type-only PRIM write
++  still does what SETR does (prim_reset, dirty, a new serial and header at the next kick), but build_state reuses the
++  last build when nothing else changed, replaying its side effects, so the TA words stay the same and only the state
++  computation goes. vu_trim moves the fan / batch bookkeeping out of the strip begin / end and compiles the VS counters
++  out (`-DGS_PVR_VUSTATS`). Kernel (this patch): `ta_direct` always inline again (the second caller `kick_fan` had
++  made it a call), one `fb_open` load per packet, no `nvtx` store for strips (gs_pvr.c keeps its own sum).
++- Checks (flycast): meshview `cd` / `cdx` with `-DMV_ALLMESH`, gs_pvr.c with `GS_PVR_MEMO=0` vs memo + trim
++  (build-vu1/pv7/m0 vs t1): the raw pool hash (`MESHVIEW: tacanon ... raw`, every entry word) equal in all 228 mesh /
++  texture cases, 0 differing pixels in every field, TA compare 0 differing words, meshcheck 0 / 114. vstress: counts
++  and GS-PVR lines identical in every phase (build-vu1/pv6/run_vs_b0 vs build-vu1/pv7/run_vs_t).
++
++| Phase (flycast vstress) | batched, b23 (pv6/run_vs_b0) | + memo + trim (pv7/run_vs_t) | Change |
++|---|---|---|---|
++| objects+characters | 93.1 ms | 91.5 ms | -1.7 % |
++| terrain only | 60.1 ms | 54.5 ms | -9.2 % |
++| 1x | 153.6 ms | 146.1 ms | -4.8 % |
++| 2x | 311.3 ms | 296.8 ms | -4.7 % |
++| 4x | 639.7 ms | 610.3 ms | -4.6 % |
++| 1x high camera | 161.8 ms | 154.1 ms | -4.8 % |
++| 1x GS parser | 166.8 ms | 160.8 ms | -3.6 % |
++
++  Stage profile (build-vu1/pv6/run_spc6c -> build-vu1/pv7/run_spc7): terrain fan begin 17.1 -> 5.6 us (4.1 -> 1.4 ms
++  per frame), piece kicks 23.4 -> 13.1 us (6.0 -> 3.4 ms), the clipper's polygon kicks 9.6 -> 6.8 ms; objects phase
++  strip begin 3,048 -> 2,760 ns, end 1,264 -> 1,117 ns, kick stage 26.4 -> 24.9 ms (b20: 24.5). flycast timing is
++  deterministic: the same ELF twice gives identical frame times in every phase (run_vs_b0 / run_vs_b0r).
+ - last.png direct vs parser (`_` vs `u`, `x` vs `xu`): 0 differing pixels for Sonic and stg174, untextured and textured
+   (`x`: 64x64 RGB565 checker bound at TEX0, MV_TBP). Also 0 against HEAD's phase-1 build.
+ 

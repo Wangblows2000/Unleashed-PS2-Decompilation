@@ -57,6 +57,13 @@ argmask.txt re-translates every asm unit (~60 s) but recompiles only units whose
   (AREA1/AREA2 allocated) and then abort in the game's own "vector::at index out of range" check (func_001FF6F0 <-
   001FF1D0 <- 001EF830 <- 001F30B0 <- 001F32E0 <- 00583770 <- 005E6B40), the same chain on all three stages; ABI agent
   investigating (translator path vs converted set/collision data vs stubbed platform state).
+  b23 (2026-12-09 02:00): root cause = MW vcall on `this` forwarding an untouched a1 (CPhysicsUnit_vfunc03 0x201E30 ->
+  SetCollisionFilter got the vtable pointer as filter index); force_bin rows 201E30/1EFFC0 (fwd_scan section 25). Also
+  async dc_dbgio (TXI ring + exit sync wraps), abort_msg, VU1/PVR fan batching, vram_precheck. b24: build_memo +
+  vu_trim + vu1_ta_memo (terrain -9%, TA words identical), xargs_named (10-arg named call 0x22D450). Boots: b23 title
+  PASS; b24 title_idle, title_bgm, VMU save + reload PASS. Dragon Road on b23: no abort, MActionSonic reaches state 7
+  (field 6443), NOW LOADING persists (main thread busy, no STG BGM request) then FAULT evt 0040 pc func_0010C6C0 (.cold)
+  tea 74e02f86 at field 12072 (ABI agent). 0x12/0x3C on b24 in test.
   b20: overlays (tools/overlays.py DCO1, ENM_DAY resident), FILEIO "3100", leaf_copy (texture garbage fixed), t4_plan
   buttons. b21: forwarders, heap BAD stack scan, scan_index (title 29.7 -> 22.7 ms/f), VU1 asm clipper + fans,
   resolve memo, own-stack guard, movie UVs/A-V sync, IOP buffers, VMU icon. b22: afs_zero_entry, game_abort,

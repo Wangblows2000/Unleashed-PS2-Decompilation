@@ -119,11 +119,20 @@ void ta_scene(pvr_ptr_t rtt, uint32_t rw, uint32_t rh, uint32_t stride, const ta
     for (int l = 0; l < TA_NLISTS; l++) ta_send_list(l, seg, nseg, 0);
     ta_close();
 }
+/* Released chunks (list streaming) are handed out again in ascending pool order (free list kept sorted descending,
+ * ta_grow pops the end): a list growing after a spill gets adjacent chunks, so send_range keeps long runs (few large
+ * DMA transfers; >= DC_DMA_WBACK_ALL_MIN one whole-cache writeback instead of one OCBWB per 32 bytes). Unsorted, the
+ * LIFO handed them out in descending order: every chunk its own 4 KiB transfer (stress stg061: 324 transfers/frame
+ * instead of ~31, +7 ms of per-line cache writeback). */
 void ta_release(int l) {
     if (ta_wp[l]) {
         uint32_t incur = (uint32_t)(ta_wp[l] - (ta_we[l] - 8 * TA_CHUNK)) >> 3;   /* entries in the current chunk */
         uint32_t nch = (ta_cnt[l] - incur) / TA_CHUNK + 1;
-        for (uint32_t k = 0; k < nch; k++) ta_freec[ta_nfree++] = ta_chunk[l][k];
+        for (uint32_t k = 0; k < nch; k++) {
+            uint16_t c = ta_chunk[l][k]; uint32_t j = ta_nfree++;
+            while (j && ta_freec[j - 1] < c) { ta_freec[j] = ta_freec[j - 1]; j--; }
+            ta_freec[j] = c;
+        }
     }
     ta_cnt[l] = 0; ta_wp[l] = ta_we[l] = NULL;
 }

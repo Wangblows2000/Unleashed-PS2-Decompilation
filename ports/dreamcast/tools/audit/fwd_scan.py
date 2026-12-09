@@ -20,7 +20,12 @@ Direct calls: argmask_eff rows are conservative (8 8 for most translated callees
 the callee's EXACT original reads (build-abi/argmask_exact.txt, tools/audit/argmask_exact.py) include a forwarded
 register (`reads=` column). Exact-confirmed direct / direct-tail sites with verdict DATA or indirect (vtable / pointer
 callers: their arguments cannot be read statically) are force_bin rows too (`fwd-direct:`).
-usage: ~/src/venv/bin/python tools/audit/fwd_scan.py [OUT.txt] [--force-bin]   (from ports/dreamcast; reads build/game only)"""
+Section 25 (`fwd-this:` rows): MW vcalls on `this` (vtable from 0(entry a0) or an s-register copy of it) reach slot N of
+the vtables holding the function; entry registers past a0 still held and read by one target's exact original are
+forwarded; a row unless every decomp member call passes that many integer arguments (0x201E30 -> 0x1EFD40: b22
+vector::at abort). Units linked under another symbol (SYMBOL: / C++-named) are analysed through their single extern "C"
+definition (--no-named: skip them).
+usage: ~/src/venv/bin/python tools/audit/fwd_scan.py [OUT.txt] [--force-bin] [--no-named]   (from ports/dreamcast; reads build/game only)"""
 import os, sys, re, struct, bisect, collections
 PORT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 os.chdir(PORT); sys.path.insert(0, os.path.join(PORT, 'tools'))
@@ -56,10 +61,11 @@ for a in range(TEXT_END & ~3, DATA_END - 8, 4):
     if (w(a + 4) == 0 or (w(a + 4) >= 0xFFFF0000 and not w(a + 4) & 3 and TEXT_END <= w(a) < DATA_END)) and w(a + 8) in fset:
         starts.add(a)
 slot = collections.defaultdict(int)
+vt_of = collections.defaultdict(set)   # function -> vtables (start addresses) holding it: targets of a vcall on `this`
 for v in starts:
     k = 0
     while v + 8 + 4 * k < DATA_END and w(v + 8 + 4 * k) in fset:
-        slot[k] |= rows.get(w(v + 8 + 4 * k), FULL); k += 1
+        slot[k] |= rows.get(w(v + 8 + 4 * k), FULL); vt_of[w(v + 8 + 4 * k)].add(v); k += 1
 
 units = {}
 for l in open(os.path.join('build', 'game', 'units.list')):
@@ -70,6 +76,45 @@ def native(path):
     try: return not re.search(r'^extern "C" asm ', open(path, errors='replace').read(), re.M)
     except OSError: return False
 
+this_sites = []   # (function, site, vslotN, entry registers past a0 still held): MW vcalls on `this` (section 25)
+def proto_named(path, a):
+    """(ni, nf) of a unit linked under another symbol (SYMBOL: Class_vfuncN, C++-named units): the instance block's
+    single extern "C" definition. None when it is not one scalar extern "C" definition."""
+    try: t = open(path, errors='replace').read()
+    except OSError: return None
+    m = re.search(r'SLUS_218\.46 0x%08X\b' % a, t)
+    if m:
+        nx = re.search(r'/\* SLUS_218\.46 0x[0-9A-F]{8}', t[m.end():]); t = t[m.end(): m.end() + nx.start() if nx else len(t)]
+    t = re.sub(r'/\*.*?\*/|//[^\n]*', ' ', t, flags=re.S)
+    ms = list(re.finditer(r'extern\s+"C"\s+([\w\s\*&]+?)\b(\w+)\s*\(([^()]*)\)\s*\{', t))
+    if len(ms) != 1: return None
+    return G.scalar_proto(ms[0].group(1), ms[0].group(3))
+def member_call_args(path, a):
+    """Integer argument registers the decomp source's member calls pass (this + arguments), when all member calls
+    (`->f(` / `.f(`) of the function body pass the same number; None when unknown."""
+    try: t = open(path, errors='replace').read()
+    except OSError: return None
+    m = re.search(r'SLUS_218\.46 0x%08X\b' % a, t)
+    if m:
+        nx = re.search(r'/\* SLUS_218\.46 0x[0-9A-F]{8}', t[m.end():]); t = t[m.end(): m.end() + nx.start() if nx else len(t)]
+    t = re.sub(r'/\*.*?\*/|//[^\n]*', ' ', t, flags=re.S)
+    ms = [x for x in re.finditer(r'extern\s+"C"\s+[\w\s\*&]+?\b(\w+)\s*\(([^()]*)\)\s*\{', t)]
+    ms = [x for x in ms if x.group(1) == 'func_%08X' % a] or (ms if len(ms) == 1 else [])
+    if not ms: return None
+    i = j = ms[0].end(); d = 1
+    while j < len(t) and d: d += {'{': 1, '}': -1}.get(t[j], 0); j += 1
+    b = t[i:j]; n = set()
+    for c in re.finditer(r'(?:->|\.)\s*~?\w+\s*\(', b):
+        k = c.end(); d = 1; commas = 0; body = False
+        while k < len(b) and d:
+            ch = b[k]
+            if ch in '([{': d += 1
+            elif ch in ')]}': d -= 1
+            elif ch == ',' and d == 1: commas += 1
+            if d and not ch.isspace(): body = True
+            k += 1
+        n.add(1 + (commas + 1 if body else 0))
+    return n.pop() if len(n) == 1 else None
 def analyse(a, end, declared):
     n = (end - a) // 4
     dec = [A.decode(a + 4 * i) for i in range(n)]
@@ -91,6 +136,30 @@ def analyse(a, end, declared):
         if not m or A.M.num(m.group(1)) < 8 or (A.M.num(m.group(1)) - 8) % 4: return None
         k2 = defn(k, m.group(2))
         return (A.M.num(m.group(1)) - 8) // 4 if k2 is not None and dec[k2][0] == 'lw' else None
+    def on_this(i, r):   # vcall whose object is the function's own entry a0 (`this`): lw Y,k(a0) with a0 unchanged
+        k = defn(i, r)
+        if k is None: return False
+        m = re.fullmatch(r'(-?(?:0x[0-9A-Fa-f]+|\d+))\((\w+)\)', dec[k][1][1]) if dec[k][0] == 'lw' else None
+        k2 = defn(k, m.group(2)) if m else None
+        if k2 is None or dec[k2][0] != 'lw': return False
+        m2 = re.fullmatch(r'(-?(?:0x[0-9A-Fa-f]+|\d+))\((\w+)\)', dec[k2][1][1])
+        if not m2 or A.M.num(m2.group(1)) != 0: return False
+        o = m2.group(2)
+        if o == 'a0': return bool(st[k2] is not None and st[k2] & A.BIT['a0'])
+        return o in this_regs()
+    tr = []
+    def this_regs():   # s0-s8 whose every definition (prologue / epilogue stack loads aside) copies the entry a0
+        if not tr:
+            ok = {f's{k}' for k in range(9)}; seen = set()
+            for k in range(n):
+                mn, ops, _ = dec[k]
+                if not ops or A.toks(ops[0])[0][:1] != [ops[0]] or ops[0] not in ok or mn in A.STORE or mn in A.COND: continue
+                if mn in ('lq', 'ld', 'lw') and ops[1].endswith('(sp)'): continue
+                if mn in ('daddu', 'addu', 'or') and len(ops) == 3 and sorted(ops[1:]) == ['a0', 'zero'] and st[k] is not None and st[k] & A.BIT['a0']:
+                    seen.add(ops[0]); continue
+                ok.discard(ops[0])
+            tr.append(ok & seen)
+        return tr[0]
     def jtable(i, r):
         k = defn(i, r)
         if k is None or dec[k][0] != 'lw': return None
@@ -105,9 +174,10 @@ def analyse(a, end, declared):
         if not TEXT_END <= tb < DATA_END: return None
         return [w(tb + 4 * e) for e in range(bound)]
     final = [False]   # sites are recorded only in the pass over the converged states
-    def site(i, s, kind, need, tgt):
+    def site(i, s, kind, need, tgt, this=False):
         f = s & need & ~declared
         if f and final[0]: sites.append((a + 4 * i, kind, tgt, f))
+        if this and final[0] and s & ~1: this_sites.append((a, a + 4 * i, tgt, s & ~1))   # entry registers past a0 held
     def step(i):
         s = st[i]; mn, ops, t = dec[i]
         likely = mn.endswith('l') and mn in A.COND
@@ -117,7 +187,8 @@ def analyse(a, end, declared):
                 site(i, sd, 'direct', rows.get(t, 0), f'func_{t:08X}'); flow(i + 2, sd & ~FULL)
             elif mn == 'jalr':
                 r = A.toks(ops[-1])[0][0]; sl = vslot(i, r)
-                site(i, sd, 'computed', slot.get(sl, FULL) if sl is not None else FULL, f'vslot{sl}' if sl is not None else 'callback')
+                site(i, sd, 'computed', slot.get(sl, FULL) if sl is not None else FULL, f'vslot{sl}' if sl is not None else 'callback',
+                     sl is not None and on_this(i, r))
                 flow(i + 2, sd & ~FULL)
             elif mn == 'jr':
                 r = A.toks(ops[0])[0][0]; tb = jtable(i, r)
@@ -126,7 +197,8 @@ def analyse(a, end, declared):
                         if a <= x < end: flow((x - a) // 4, sd)
                 else:
                     sl = vslot(i, r)
-                    site(i, sd, 'tail-computed', slot.get(sl, FULL) if sl is not None else FULL, f'vslot{sl}' if sl is not None else 'callback')
+                    site(i, sd, 'tail-computed', slot.get(sl, FULL) if sl is not None else FULL, f'vslot{sl}' if sl is not None else 'callback',
+                         sl is not None and on_this(i, r))
             elif mn == 'j' or mn == 'b':
                 if a <= t < end: flow((t - a) // 4, sd)
                 else: site(i, sd, 'direct-tail', rows.get(t, 0), f'func_{t:08X}')
@@ -141,12 +213,15 @@ def analyse(a, end, declared):
         if st[i] is not None: step(i)
     return sites
 
-res = []; skipped = collections.Counter(); nfun = 0
+res = []; skipped = collections.Counter(); nfun = 0; named = 0
+NAMED = '--no-named' not in sys.argv   # units linked under another symbol (SYMBOL: / C++-named one-function units): section 25
 for a, path in sorted(units.items()):
     if not (B.BASE <= a < TEXT_END) or not native(path): continue
     k = bisect.bisect_right(fa, a); end = fa[k] if k < len(fa) else a + 4
     pr = G.native_proto(path, a)
-    if pr is None: skipped['no scalar extern "C" prototype'] += 1; continue
+    if pr is None and NAMED: pr = proto_named(path, a); named += pr is not None
+    if pr is None:
+        skipped['no scalar extern "C" prototype'] += 1; continue
     nfun += 1
     for pc, kind, tgt, f in analyse(a, end, bit_prefix(*pr)):
         res.append((a, path.split('/src/')[-1], pr, pc, kind, tgt, f))
@@ -195,7 +270,33 @@ with open(OUT, 'w') as fo:
 print(f'fwd_scan: {nfun} native decomp functions (skipped {dict(skipped)}); implicit-forwarding functions by kind '
       '(DATA / junk / indirect): ' + ', '.join(f'{k} {len(cls[k]["DATA"])}/{len(cls[k]["junk"])}/{len(cls[k]["indirect"])}'
                                                for k in ('tail-computed', 'computed', 'direct', 'direct-tail')) + f' -> {OUT}')
+# Section 25: an MW vcall on `this` reaches a slot of the function's own vtable(s) (or a derived class's: the vtables
+# holding the function). Entry registers past a0 still held at the call and read by the EXACT original of one of
+# those slot targets carry the caller's data (MWCC forwards them by not touching them); the decomp source's member
+# call passes only `this` + its written arguments, and GCC reuses the rest (CPhysicsUnit_vfunc03 0x201E30:
+# `self->unk_v9()`, r5 = the vtable pointer -> SetCollisionFilter 0x1EFD40 stores it as the filter index).
+fthis = collections.defaultdict(list)
+for a, pc, tgt, held in this_sites:
+    sl = int(tgt[5:]); tg = sorted({w(v + 8 + 4 * sl) for v in vt_of.get(a, ()) if v + 8 + 4 * sl < DATA_END and w(v + 8 + 4 * sl) in fset})
+    rd = 0
+    for x in tg: rd |= EXACT.get(x, rows.get(x, FULL))
+    x = held & rd & 0xFF
+    n = member_call_args(units[a], a)
+    drop = x & ~((1 << n) - 1) if n is not None else x
+    if drop: fthis[a].append((pc, tgt, tg, regs(drop), n))
+with open(OUT, 'a') as fo:
+    fo.write('# section 25 this-vcall forwarders: func site vslot targets dropped-registers native-int-args\n')
+    for a in sorted(fthis):
+        for pc, tgt, tg, rr, n in fthis[a]:
+            fo.write(f'this-vcall func_{a:08X} {units[a].split("/src/")[-1]} {pc:08X} {tgt} {"/".join("%X" % x for x in tg[:6])} '
+                     f'{",".join(rr)} {n if n is not None else "?"}\n')
+print(f'fwd_scan: section 25 this-vcall forwarders: {len(fthis)} functions')
 if '--force-bin' in sys.argv:
+    for a in sorted(fthis):
+        s = fthis[a][0]
+        print(f'{a:08X}  fwd-this: vcall on this at 0x{s[0]:06X} ({s[1]} -> {",".join("%X" % x for x in s[2][:3])}) forwards '
+              f'{",".join(s[3])} (read by the original slot target); the decomp member call passes '
+              f'{s[4] if s[4] is not None else "?"} ({units[a].split("/src/")[-1]}): GCC reuses it')
     fb = collections.defaultdict(list)
     for a, p, pr, pc, kind, tgt, f in res:
         if kind == 'computed' and ncall[a] and f & setby[a]: fb[a].append((pc, tgt, regs(f & setby[a])))

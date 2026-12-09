@@ -1,0 +1,214 @@
+--- a/src/pvr/gs_pvr.c
++++ b/src/pvr/gs_pvr.c
+@@ -97,9 +97,13 @@
+ } S;
+ /* VU1 direct path counters (report line GS-PVR VU): begin refusals by reason, accepted begins, dirty at begin, next(),
+  * PRIM writes that change only the primitive type (bits 0-2) and of those the ones kept without a rebuild (PRIMSW) */
+-static struct { unsigned r_tag, r_room, r_zhaz, r_off, r_amin, b_strip, b_fan, d_strip, d_fan, n_ok, n_ref, primty, primsw; } VS;
+-#ifndef GS_PVR_PRIMSW
+-#define GS_PVR_PRIMSW 0   /* 1: a PRIM write changing only the type keeps the built state (build_state reads no type bit) */
++#ifdef GS_PVR_VUSTATS
++static struct { unsigned r_tag, r_room, r_zhaz, r_off, r_amin, b_strip, b_fan, d_strip, d_fan, n_ok, n_ref, primty, memo; } VS;
++#define VSC(x) (VS.x++)
++#define VSA(x, n) (VS.x += (n))
++#else
++#define VSC(x) ((void)0)
++#define VSA(x, n) ((void)0)
+ #endif
+ static uint64_t l2l_last;   /* BITBLTBUF of the last local->local transfer (ignored; display log) */
+ gs_pvr_stats_t gs_pvr_stats;
+@@ -171,7 +175,7 @@
+ /* ---------------- prepared vertex / draw state ---------------- */
+ typedef struct { float x, y, z, u, v; uint32_t argb, oargb; } pv_t;
+ static struct {
+-    int ok, list, textured, stq, decal, fge, tgt, ztest, promoted;
++    int ok, list, textured, stq, decal, fge, tgt, ztest, promoted, rtt;   /* rtt: samples a render target */
+     pvr_poly_hdr_t hdr;
+     uint32_t clip[8]; int clip_en;
+     float scx0, scy0, scx1, scy1;   /* scissor in PVR pixels */
+@@ -180,7 +184,10 @@
+     uint32_t serial;
+     uint32_t avmin;                 /* alpha test moved to OP: lowest GS vertex alpha that keeps it unfailable (0: none) */
+ } cur;
+-static int dirty = 1;
++static int dirty = 1;               /* 1: draw state to rebuild; 2: only the PRIM type changed (build memo) */
++#ifndef GS_PVR_MEMO
++#define GS_PVR_MEMO 1
++#endif
+ static int pt_lock;                 /* a vertex below cur.avmin: the state stays PT until a draw register changes */
+ static uint32_t serial_ctr = 1;
+ static uint32_t frame_prims;
+@@ -252,7 +259,9 @@
+     switch (psm) { case 0: return 32; case 1: return 24; case 2: case 10: return 16; case 0x13: return 8; case 0x14: return 4; }
+     return 0;
+ }
++static uint32_t bs_epoch;
+ static void view_drop_vram(view_t *v) {
++    bs_epoch++;
+     if (!v->dt && !v->borrow && v->vram) { vfree(v->vram, v->bytes, v->last_used); vram_tex -= v->bytes; }
+     v->vram = NULL; v->bytes = 0; v->borrow = 0;
+ }
+@@ -307,6 +316,7 @@
+ }
+ 
+ static void upl_release(int i) {
++    bs_epoch++;
+     upl_t *U = &upl[i];
+     uint32_t stamp = U->vstamp;
+     while (U->vhead) {   /* its views, ascending index (view_free unlinks the head) */
+@@ -1314,13 +1324,46 @@
+     if (ch) zfit_solve();
+ }
+ 
+-/* ---------------- state build ---------------- */
++/* ---------------- state build ----------------
++ * Build memo (GS_PVR_MEMO): dirty == 2 means the only change since the last build is the PRIM type (gs_write 0x00:
++ * a piece / fan switch of the VU1 clipper, PRIM 4 <-> 5).  build_state reads PRIM bits 3-10 only, so a rebuild then
++ * gives the same cur (header, list, fk, avmin) as the last build when nothing else it reads changed: those inputs are
++ * registers (any other change sets dirty = 1), the upload / view / palette tables (uploads and binds set dirty = 1;
++ * VRAM released from views bumps bs_epoch), pt_lock (the type-only path is taken without one; a build with one is not
++ * memoised), the target's open scene flags for 2D order promotion (compared) and frame_no (the flip sets dirty = 1).
++ * Render-target textures (scene seals) are not memoised.  The replay keeps cur and does what the build does besides:
++ * new serial (so list_ready writes the same header words again), T->dstates, the counters, fk_build. */
++static struct { uint32_t epoch; int ok; int open; uint8_t trs, pts; unsigned hits, palhit, t4, ptop, ptkeep, prom; } bm;
++static void build_full(void);
+ static void build_state(void) {
++    if (dirty == 2 && bm.ok && bm.epoch == bs_epoch && !pt_lock) {
++        tgt_t *T = &tg[cur.tgt];
++        const int o = T->open;
++        if (o == bm.open && (o < 0 || (scn[o].tr_seen == bm.trs && scn[o].pt_seen == bm.pts))) {
++            dirty = 0; cur.serial = ++serial_ctr; T->dstates++;
++            S.hits += bm.hits; S.pal_hit += bm.palhit; S.t4baked += bm.t4; S.pt_op += bm.ptop; S.pt_keep += bm.ptkeep;
++            S.promoted += bm.prom;
++            fk_build(); VSC(memo);
++            return;
++        }
++    }
++    const unsigned h0 = S.hits, p0 = S.pal_hit, t40 = S.t4baked, o0 = S.pt_op, k0 = S.pt_keep, r0 = S.promoted;
++    const int lk = pt_lock;
++    bm.ok = 0;
++    build_full();
++    if (!GS_PVR_MEMO || !cur.ok || lk || cur.rtt) return;
++    tgt_t *T = &tg[cur.tgt];
++    bm.ok = 1; bm.epoch = bs_epoch; bm.open = T->open;
++    bm.trs = T->open >= 0 ? scn[T->open].tr_seen : 0; bm.pts = T->open >= 0 ? scn[T->open].pt_seen : 0;
++    bm.hits = S.hits - h0; bm.palhit = S.pal_hit - p0; bm.t4 = S.t4baked - t40; bm.ptop = S.pt_op - o0; bm.ptkeep = S.pt_keep - k0;
++    bm.prom = S.promoted - r0;
++}
++static void build_full(void) {
+     uint64_t pa = gs.prmodecont ? gs.prim : gs.prmode;
+     int c = (gs.prim >> 9) & 1, tme = (pa >> 4) & 1, fge = (pa >> 5) & 1, abe = (pa >> 6) & 1, fst = (pa >> 8) & 1;
+     uint64_t fr = gs.frame[c], zb = gs.zbuf[c], te = gs.test[c], t0 = gs.tex0[c];
+     unsigned fbw = (fr >> 16) & 0x3F, fbp = fr & 0x1FF, fpsm = (fr >> 24) & 0x3F;
+-    dirty = 0; cur.ok = 1; cur.serial = ++serial_ctr; cur.promoted = 0; cur.avmin = 0;
++    dirty = 0; cur.ok = 1; cur.serial = ++serial_ctr; cur.promoted = 0; cur.avmin = 0; cur.rtt = 0;
+     unsigned atst = (te >> 1) & 7, ate = te & 1, ztst = (te >> 17) & 3, zte = (te >> 16) & 1;
+     if (ate && atst == 0) { cur.ok = 0; return; }                      /* alpha test NEVER */
+     if (!fbw) { cur.ok = 0; return; }
+@@ -1352,7 +1395,7 @@
+         uint32_t ox, oy;
+         int si = tgt_lookup_tex(tbp0, &ox, &oy);
+         if (si >= 0) {   /* texture is a render target */
+-            TT = &tg[si];
++            TT = &tg[si]; cur.rtt = 1;
+             if (!(psm == 0 || psm == 1) || !(TT->psm == 0 || TT->psm == 1)) {
+                 if (!((psm == 2 || psm == 10) && (TT->psm == 2 || TT->psm == 10))) {
+                     warn_once(26, "render target sampled with a different PSM (palette/channel tricks) unsupported");
+@@ -1675,11 +1718,10 @@
+     int c;
+     switch (reg) {
+     case 0x00: prim_reset();
+-        if (((gs.prim ^ v) & 0x7F8) == 0 && ((gs.prim ^ v) & 7)) {   /* only the type changes */
+-            VS.primty++;
+-            /* build_state reads PRIM bits 3-10 only (and PRMODE), so the built state and its list header stay valid;
+-             * SETR's side effect kept: a PT lock (vertex alpha below avmin) is released by a draw register change */
+-            if (GS_PVR_PRIMSW && !pt_lock) { gs.prim = v & 0x7FF; VS.primsw++; break; }
++        /* only the type (bits 0-2) changes, no PT lock: SETR's effect (dirty, rebuild, new serial and header) with
++         * dirty = 2, which lets build_state replay the state it built last (it reads no type bit; build memo) */
++        if (GS_PVR_MEMO && ((gs.prim ^ v) & 0x7F8) == 0 && ((gs.prim ^ v) & 7) && !pt_lock) {
++            VSC(primty); gs.prim = v & 0x7FF; if (!dirty) dirty = 2; break;
+         }
+         SETR(gs.prim, v & 0x7FF); break;   /* same PRIM again: restart only, keep state/header */
+     case 0x01: gs.r = v & 255; gs.g = (v >> 8) & 255; gs.b = (v >> 16) & 255; gs.a = (v >> 24) & 255;
+@@ -1987,24 +2029,24 @@
+     const int fan = 0;
+ #endif
+     if (!GS_PVR_FAST || gif.left || n < 3 || !((tag[0] >> 15) & 1) || ((w1 >> 26) & 3) || (w1 >> 28) != 3 || (tag[2] & 0xFFF) != 0x412
+-        || !((w1 >> 14) & 1) || (((w1 >> 15) & 7) != 4 && !fan)) { VS.r_tag++; return 0; }
++        || !((w1 >> 14) & 1) || (((w1 >> 15) & 7) != 4 && !fan)) { VSC(r_tag); return 0; }
+     const uint32_t room = fan ? 3 * n + 16 : 2 * n + 16;   /* entries: strip <= 1.5 n + 2, fan 3 (n - 2); header */
+-    for (int l = 0; l < TA_NLISTS; l++) if (!ta_avail(l, room)) { VS.r_room++; return 0; }
+-    if (k->npos && !vu_zmerge(k, zc.n, zc.qlo, zc.zlo, zc.qhi, zc.zhi)) { VS.r_zhaz++; return 0; }   /* depth-fit samples */
++    for (int l = 0; l < TA_NLISTS; l++) if (!ta_avail(l, room)) { VSC(r_room); return 0; }
++    if (k->npos && !vu_zmerge(k, zc.n, zc.qlo, zc.zlo, zc.qhi, zc.zhi)) { VSC(r_zhaz); return 0; }   /* depth-fit samples */
+     gs_write(0x00, (w1 >> 15) & 0x7FF);             /* the tag's PRIM (PRE) */
+     const int ds = dirty;
+     if (ds) { strip_end(); build_state(); }         /* the first vertex_kick */
+-    if (fan) VS.d_fan += ds; else VS.d_strip += ds;
+-    if (!cur.ok) { VS.r_off++; return 0; }          /* parser: off-target vertices (state already built: same) */
++    if (fan) VSA(d_fan, ds != 0); else VSA(d_strip, ds != 0);
++    if (!cur.ok) { VSC(r_off); return 0; }          /* parser: off-target vertices (state already built: same) */
+     /* OP-moved alpha test and a vertex below avmin: the parser (PT lock). The kernel writes the packet's vertices
+      * after this call (pass 4), so their alpha comes from the kernel's pre-scan (k->amin, dc_vu1_ta.h
+      * DC_VU1_TA_AMIN); without it the packet goes to the parser whenever the state depends on vertex alpha. */
+ #ifdef DC_VU1_TA_AMIN
+-    if (cur.avmin && k->amin < cur.avmin) { VS.r_amin++; return 0; }
++    if (cur.avmin && k->amin < cur.avmin) { VSC(r_amin); return 0; }
+ #else
+-    if (cur.avmin) { VS.r_amin++; return 0; }
++    if (cur.avmin) { VSC(r_amin); return 0; }
+ #endif
+-    if (fan) VS.b_fan++; else VS.b_strip++;
++    if (fan) VSC(b_fan); else VSC(b_strip);
+     const int l = cur.list;
+     const int hdr = cur_seg >= 0 && seg_scn[cur_seg] == tg[cur.tgt].open && lserial[l] == cur.serial;
+     /* list_ready where the parser calls it: fast_ready at the first vertex (clean state, no header), else the first
+@@ -2044,26 +2086,26 @@
+  * history come from it; the kernel may as well skip the call for n = 0).  n = 1, 2 (not produced by the clipper): 0. */
+ int gs_pvr_vu_next(const uint32_t *tag, dc_vu1_ta_t *k) {
+     const uint32_t n = tag[0] & 0x7FFF;
+-    if (!n && vb.on) { VS.n_ok++; return 1; }   /* NLOOP 0: the parser skips the tag */
++    if (!n && vb.on) { VSC(n_ok); return 1; }   /* NLOOP 0: the parser skips the tag */
+     if (!vb.on || n < 3 || (tag[0] & ~0x7FFFu) != vb.t0 || tag[1] != vb.t1 || tag[2] != vb.t2 || tag[3] != vb.t3
+-        || dirty || gif.left || !cur.ok) { VS.n_ref++; return 0; }
++        || dirty || gif.left || !cur.ok) { VSC(n_ref); return 0; }
+ #ifdef DC_VU1_TA_AMIN
+-    if (cur.avmin && k->amin < cur.avmin) { VS.n_ref++; return 0; }
++    if (cur.avmin && k->amin < cur.avmin) { VSC(n_ref); return 0; }
+ #else
+-    if (cur.avmin) { VS.n_ref++; return 0; }
++    if (cur.avmin) { VSC(n_ref); return 0; }
+ #endif
+     const int l = cur.list;
+     ta_commit(l, (uint32_t)(k->d - ta_wp[l]) / 8);
+-    for (int i = 0; i < TA_NLISTS; i++) if (!ta_avail(i, 3 * n + 16)) { VS.n_ref++; return 0; }
++    for (int i = 0; i < TA_NLISTS; i++) if (!ta_avail(i, 3 * n + 16)) { VSC(n_ref); return 0; }
+     if (k->npos) {
+         const float q0 = k->qlo, z0 = k->zlo, q1 = k->qhi, z1 = k->zhi;
+         int ok = vb.npos ? vu_zmerge(k, 1, vb.qlo, vb.zlo, vb.qhi, vb.zhi) : vu_zmerge(k, zc.n, zc.qlo, zc.zlo, zc.qhi, zc.zhi);
+-        if (!ok) { k->qlo = q0; k->zlo = z0; k->qhi = q1; k->zhi = z1; VS.n_ref++; return 0; }
++        if (!ok) { k->qlo = q0; k->zlo = z0; k->qhi = q1; k->zhi = z1; VSC(n_ref); return 0; }
+         vb.npos = 1; vb.qlo = k->qlo; vb.zlo = k->zlo; vb.qhi = k->qhi; vb.zhi = k->zhi;
+     }
+     if (!vb.drawn && k->ndraw) { list_ready(0); vb.drawn = 1; }   /* the batch's first emit_tri */
+     k->d = ta_wp[l]; k->dend = ta_we[l];
+-    vb.nv += n; VS.n_ok++;
++    vb.nv += n; VSC(n_ok);
+     return 1;
+ }
+ #endif
+@@ -2211,10 +2253,12 @@
+            U_(TA_NCHUNKS * TA_CHUNK * 32 / 1024), U_(ta_last.chunks * TA_CHUNK * 32 / 1024), U_(ta_peak * TA_CHUNK * 32 / 1024),
+            S.flush_scn, S.flush_pool, S.flush_split, S.spills, S.strm_scenes, S.strm_kib, S.present, U_(ta_last.scene_peak), U_(DC_GS_PVR_VBUF), S.zq_wait, S.zq_force, S.flush_vram,
+            S.pt_op, S.pt_keep, S.pt_lock, S.t4baked, S.dispfb_w, S.dispfb_chg, S.dispfb_tick, S.flip_empty, S.l2l);
++#ifdef GS_PVR_VUSTATS
+     printf("GS-PVR VU: begin refused tag %u room %u zhazard %u off-target %u amin %u | begin strip %u fan %u, dirty at begin "
+-           "strip %u fan %u | next joined %u refused %u | PRIM type-only writes %u kept %u (PRIMSW %d)\n",
++           "strip %u fan %u | next joined %u refused %u | PRIM type-only writes %u, states replayed %u\n",
+            VS.r_tag, VS.r_room, VS.r_zhaz, VS.r_off, VS.r_amin, VS.b_strip, VS.b_fan, VS.d_strip, VS.d_fan, VS.n_ok, VS.n_ref,
+-           VS.primty, VS.primsw, GS_PVR_PRIMSW);
++           VS.primty, VS.memo);
++#endif
+ }
+ 
+ static int scene_cmp_order(const void *a, const void *b) { return scn[*(const int *)a].order - scn[*(const int *)b].order; }

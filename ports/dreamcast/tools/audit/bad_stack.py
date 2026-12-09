@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Resolve a `HEAP_ALLOC BAD stack:` serial line (dc_heapcfg.c; up to 24 code-address words, innermost first)
+"""Resolve the last `HEAP_ALLOC BAD stack:` / `GAME: abort stack:` / `GAME: exit stack:` serial line (dc_heapcfg.c; up to 24 code-address words, innermost first)
 to PS2 functions, and classify each one for the bad-size hunt (docs/ABI_AUDIT.md section 21).
 
 Per word: SH-4 symbol + offset, PS2 address, unit (native decomp / asm / bin2asm), argmask_eff vs exact original
@@ -12,9 +12,9 @@ REPO = os.path.dirname(os.path.dirname(PORT))
 serial, elf = sys.argv[1], (sys.argv[2] if len(sys.argv) > 2 else 'build/unleashed.elf')
 words = []
 for l in open(serial, errors='replace'):
-    if 'HEAP_ALLOC BAD' in l and 'stack' in l.split('HEAP_ALLOC BAD', 1)[1][:12]:
-        words = [int(x, 16) for x in re.findall(r'\b(?:0x)?([0-9a-fA-F]{8})\b', l.split(':', 1)[1])]
-if not words: sys.exit('no "HEAP_ALLOC BAD stack:" line in ' + serial)
+    m = re.search(r'(HEAP_ALLOC BAD stack|GAME: abort stack|GAME: exit stack):', l)
+    if m: words = [int(x, 16) for x in re.findall(r'\b(?:0x)?([0-9a-fA-F]{8})\b', l[m.end():])]
+if not words: sys.exit('no HEAP_ALLOC BAD / GAME: abort / GAME: exit stack line in ' + serial)
 nm = subprocess.run(['sh-elf-nm', '-n', elf], capture_output=True, text=True).stdout
 syms = sorted((int(p[0], 16), p[2]) for p in (l.split() for l in nm.splitlines()) if len(p) == 3 and p[1] in 'tTwW')
 sa = [s[0] for s in syms]

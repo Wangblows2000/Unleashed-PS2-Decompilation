@@ -993,6 +993,7 @@ build were running.
 |---|---|---:|---|---:|---:|---:|---:|---:|---:|---:|
 | base (physical 21 MiB block) | 183/183 PASS | 11,057 | none | 193/345 pages = 12,352 KiB | 21 MiB up front | - | - | 231 (56 pages) | 4,680 | 399 s |
 | anon (1 MiB grain) | 183/183 PASS | 11,059 | none | 193/345 = 12,352 KiB | 307 pages = 19,648 KiB | 85.3 ms (277 µs per 64 KiB) | 1,348 | 231 (56 pages) | 4,680 | 533 s |
+| a64 (64 KiB grain), map lines in the report | 183/183 PASS | 11,211 | none | 193/345 = 12,352 KiB | 206 pages = 13,184 KiB | 55.0 ms (267 µs per 64 KiB) | 4,052 | 233 (56 pages) | 4,471 | 704 s |
 
 - **Cost per touched page (1 MiB grain).** Zero fill is 277 µs per 64 KiB, about 4.4 ms per 1 MiB group.
   - 1,348 anon misses: 307 backings and about 1,040 UTLB refills of backed groups, at about 4.3 µs each (unit
@@ -1000,6 +1001,33 @@ build were running.
   - In total, about 90 ms over 184.5 emulated seconds.
 - Same end state as base: SELECT FILE, the same heap content, and the same cold page-ins.
 - The 1 MiB grain backs 7.1 MiB more than the non-zero pages, because whole groups get backed.
+- The 64 KiB grain backs 13.2 MiB for the same 12.35 MiB of non-zero heap. That is 6.4 MiB less than the 1 MiB grain.
+
+**The 64 KiB "hang" was a harness read, not the port (2026-12-09).** Every 64 KiB boot timed out at step 11
+(`wait_mode attract`). The game kept rendering the title and never got the input that would move it on.
+- **Isolating it.** These variants (b19 objects) all failed:
+  - a64g: 64 KiB grain backing whole 1 MiB groups.
+  - a64r: a 4 MiB KOS reserve.
+  - a1m64: the passing 1 MiB layout and pool, with only the UTLB entries 64 KiB.
+  - Bisection over 1 MiB VA groups: every failing mask included group 0x800000.
+  - The 1 MiB control from the same link passed.
+- **Ruled out by the reload-miss ring** (510 sampled misses on backed pages, with pc/sr/r15/pr): 0 with SR.BL=1,
+  0 inside gUSA sequences, all ordinary thread-context instructions.
+- **Cause.** tools/input/input_engine.c reads PS2 addresses through two sources:
+  - The one-time UTLB dump. At 1 MiB grain, entry 0 happened to map 0x800000-0x8FFFFF. At 64 KiB it maps only
+    0x800000-0x80FFFF.
+  - The line "psmem: mapped 4096 KiB at 0x600000 (phys pool)", which is wrong under ANON.
+
+  So the mode word 0x0087099C read the wrong RAM. With correct map lines, a64 passes 183/183 (row above).
+- **Fix.**
+  - psmem_anon.patch prints "vmem: anon table va V size S shift K apt A" for each ANON region. In ANON mode it
+    prints only the true DIRECT "psmem: mapped" lines (0x6FF000 4 KiB, 0x700000 1 MiB).
+  - src/mem/harness_anon_table.patch (tools/input/input_engine.c, in_anon_pa) reads the live page table from the
+    RAM snapshot at each lookup. An unbacked page reads as unmapped.
+  - Without the harness patch, any ANON build's wait_mem on PS2 data is right only by luck. That includes the
+    1 MiB grain: heap addresses above 0xA00000 had no mapping at all.
+  - Self-test: tests/mem/anon_heap_selftest.pad reads the MTitle object on the heap through D_00872CAC
+    (+0x84 == 60.0f, +0x80 idle counter >= 600).
 
 ## Needs physical hardware
 

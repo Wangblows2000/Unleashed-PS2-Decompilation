@@ -24,6 +24,7 @@ KOS_INIT_FLAGS(INIT_DEFAULT);
  * line of the log (tools/run_flycast.sh stops on "UNLEASHED-DC: exit"); a warm re-entry (arch_abort) halts in main. */
 static void dc_halt(const char *why) {
     printf("UNLEASHED-DC: exit -> halted (%s)\n", why); fflush(stdout);
+    { extern void dc_dbgio_sync(void); dc_dbgio_sync(); }   /* queued console text onto the line (dc_dbgio.c) */
     irq_disable();
     for (;;) __asm__ volatile("sleep");
 }

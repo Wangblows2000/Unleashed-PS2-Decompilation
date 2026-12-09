@@ -38,10 +38,11 @@ PATCH = os.path.join('tools', 'audit', 'patches', 'argmask_forwarder.patch')
 # 1 patch state; GL = gamelink text carrying the rule (tree when integrated, else the patched temp copy)
 PATCH2 = os.path.join('tools', 'audit', 'patches', 'force_bin_fwd.patch')
 PATCH3 = os.path.join('tools', 'audit', 'patches', 'force_bin_fwd_direct.patch')
-integ = PS.integrated(PATCH)[0]; integ2 = PS.integrated(PATCH2)[0]; integ3 = PS.integrated(PATCH3)[0]
+PATCH4 = os.path.join('tools', 'audit', 'patches', 'force_bin_fwd_this.patch')
+integ = PS.integrated(PATCH)[0]; integ2 = PS.integrated(PATCH2)[0]; integ3 = PS.integrated(PATCH3)[0]; integ4 = PS.integrated(PATCH4)[0]
 td = tempfile.mkdtemp(prefix='fwdp')
 for pp, rel, ok in ((PATCH, 'tools/gamelink.py', integ), (PATCH2, 'src/game/force_bin.txt', integ2),
-                    (PATCH3, 'src/game/force_bin.txt', integ3)):
+                    (PATCH3, 'src/game/force_bin.txt', integ3), (PATCH4, 'src/game/force_bin.txt', integ4)):
     dst = os.path.join(td, 'ports', 'dreamcast', rel); os.makedirs(os.path.dirname(dst), exist_ok=True)
     if not os.path.exists(dst): shutil.copy(rel, dst)
     if ok: check(f'{os.path.basename(pp)} integrated ({rel})', True); continue
@@ -177,6 +178,19 @@ scand = set(re.findall(r'(?m)^([0-9A-F]{8})  fwd-direct:', r.stdout)); listedd =
 goned = {x for x in listedd - scand if '/bin2asm/' in units.get(int(x, 16), '/bin2asm/')}
 check(f'force_bin.txt section 21b rows ({len(listedd)}) = fwd_scan fwd-direct ({len(scand)} still native, {len(goned)} translated)',
       r.returncode == 0 and scand <= listedd and listedd - scand == goned and len(listedd) >= 4, (sorted(scand - listedd), sorted(listedd - scand - goned)))
+# 5e force_bin_fwd_this.patch rows (section 25: MW vcalls on `this` forwarding a declared register the member call
+# drops) = fwd_scan fwd-this rows; evidence for the b22 vector::at abort (CPhysicsUnit_vfunc03 0x201E30)
+scant = set(re.findall(r'(?m)^([0-9A-F]{8})  fwd-this:', r.stdout)); listedt = set(re.findall(r'(?m)^([0-9A-F]{8})  fwd-this:', FB))
+gonet = {x for x in listedt - scant if '/bin2asm/' in units.get(int(x, 16), '/bin2asm/')}
+check(f'force_bin.txt section 25 rows ({len(listedt)}) = fwd_scan fwd-this ({len(scant)} still native, {len(gonet)} translated)',
+      r.returncode == 0 and scant <= listedt and listedt - scant == gonet and {'00201E30', '001EFFC0'} <= listedt, (sorted(scant - listedt), sorted(listedt - scant - gonet)))
+# 0x201E30: daddu s1,a0 / lw t9,0(a0) / lw t9,0x2C(t9) / jalr t9 / daddu s0,a1 (a1 untouched for the vcall) / sw s0,0x14(s1)
+# 0x1EFD40 (vslot 9 of CRigidBody vtable 0x850280): sw s0(=a1),0x2C(s3=this->rb) and sw s0,0x24(s1): the filter index
+check('0x201E30 forwards its a1 to vslot 9 (lw t9,0x2C(vtable); jalr; a1 untouched) and stores it at +0x14; vtable 0x850280 slot 9 = '
+      '0x1EFD40 storing a1 at rb+0x2C (collision filter info) and this+0x24',
+      [w(0x201E40 + 4 * k) for k in range(6)] == [0x0080882D, 0x8C990000, 0x8F39002C, 0x0320F809, 0x00A0802D, 0xAE300014]
+      and w(0x850280 + 8 + 4 * 9) == 0x1EFD40 and 0xAE70002C in [w(0x1EFD40 + 4 * k) for k in range(20)]
+      and w(0x1EFE18) == 0xAE300024, [hex(w(0x201E40 + 4 * k)) for k in range(6)])
 gone = {x for x in listed - scan if '/bin2asm/' in units.get(int(x, 16), '/bin2asm/')}
 check(f'force_bin.txt section 21 rows ({len(listed)}) = fwd_scan --force-bin ({len(scan)} still native, {len(gone)} translated)',
       r.returncode == 0 and scan <= listed and listed - scan == gone and len(listed) >= 11, (sorted(scan - listed), sorted(listed - scan - gone), r.stderr[-200:]))

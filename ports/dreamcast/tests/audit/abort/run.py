@@ -11,7 +11,7 @@ platform functions that print the caller + stack code words and halt.
   3 the patched dc_heapcfg.c compiles (kos-cc) and defines dc_game_abort / dc_game_exit; sdk_map rows parse (gamelink format)
   4 integrated + linked ELF newer than the patch: the aliases resolve (no translated func_0067B560 / func_00662B58 body)
 Exit status 0 = all checks pass."""
-import os, sys, re, struct, subprocess, tempfile, shutil
+import os, sys, re, struct, subprocess, tempfile, shutil, collections
 PORT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))); os.chdir(PORT)
 REPO = os.path.dirname(os.path.dirname(PORT))
 sys.path.insert(0, os.path.join(PORT, 'tests', 'audit'))
@@ -80,5 +80,29 @@ if integ and os.path.exists(E) and os.path.getmtime(E) > os.path.getmtime(PATCH)
     check('linked ELF: abort / Exit (where linked) are aliases of dc_game_abort / dc_game_exit, no translated body',
           ok and '_func_0067B560' in sym, {k: sym.get(k) for k in ('_func_0067B560', '_dc_game_abort', '_func_00662B58', '_dc_game_exit')})
 else: print('info: section 4 skipped (patch not integrated or ELF older than the patch)')
+# 5 abort_msg.patch: --wrap fprintf 0x67D008 keeps the last stderr / stdout message for dc_game_abort
+P2 = os.path.join('tools', 'audit', 'patches', 'abort_msg.patch')
+integ2 = PS.integrated(P2)[0]
+td = tempfile.mkdtemp(prefix='abortm')
+for rel in ('Makefile', 'src/platform/dc_heapcfg.c'):
+    dst = os.path.join(td, 'ports', 'dreamcast', rel); os.makedirs(os.path.dirname(dst), exist_ok=True); shutil.copy(rel, dst)
+if integ2: check('abort_msg.patch integrated', True)
+else:
+    r = subprocess.run(['patch', '-p1', '-s', '-d', td, '-i', os.path.abspath(P2)], capture_output=True, text=True)
+    check('abort_msg.patch applies to the current tree', r.returncode == 0, r.stdout + r.stderr)
+pre = collections.Counter()
+for pc in jals.get(0x67B560, []):
+    prev = next((((w(q) & 0x3FFFFFF) << 2) for q in range(pc - 4, pc - 40, -4) if w(q) >> 26 == 3), None)
+    pre[prev] += 1
+check(f'abort call sites preceded by fprintf 0x67D008: {pre[0x67D008]} of {na}', pre[0x67D008] >= na - 2)
+S = B[0x200 + 0x7C3180 - 0xD0000:][:40].split(b'\0')[0]
+check(f'0x7C3180 = {S!r} (the func_001FF6F0 vector::at message)', S == b'vector::at index out of range')
+obj = os.path.join(td, 'h.o')
+r = subprocess.run(['kos-cc', '-Isrc', '-Wall', '-Werror', '-c', os.path.join(td, 'ports', 'dreamcast', 'src', 'platform', 'dc_heapcfg.c'), '-o', obj], capture_output=True, text=True)
+nm = subprocess.run(['sh-elf-nm', obj], capture_output=True, text=True).stdout if r.returncode == 0 else ''
+mk = open(os.path.join(td, 'ports', 'dreamcast', 'Makefile')).read()
+check('patched dc_heapcfg.c compiles and defines __wrap_func_0067D008; Makefile GAME_WRAPS has func_0067D008',
+      r.returncode == 0 and ' T ___wrap_func_0067D008' in nm and re.search(r'(?m)^GAME_WRAPS \+= func_0067D008\b', mk) is not None, r.stderr[-300:])
+shutil.rmtree(td, ignore_errors=True)
 print(f'abort test: {len(FAILS)} failures')
 sys.exit(1 if FAILS else 0)

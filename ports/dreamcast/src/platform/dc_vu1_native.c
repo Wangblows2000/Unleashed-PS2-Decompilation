@@ -317,7 +317,8 @@ static int ta_run(void *p) {      /* caller FPSCR: scan, begin, convert, end; 0 
     const ta_arg_t *a = (const ta_arg_t *)p;
     dc_vu1_ta_t *k = a->k;
     const uint32_t n = a->n, *g = a->g;
-    if (fb_open && !n) return 1;                  /* NLOOP 0 (an empty clipper polygon): the parser skips the tag before
+    const uint32_t fo = fb_open;
+    if (__builtin_expect(fo && !n, 0)) return 1;  /* NLOOP 0 (an empty clipper polygon): the parser skips the tag before
                                                    * PRE / PRIM (dc_gs_gif_stream), so it is a no-op inside the batch;
                                                    * fb_g / fb_n stay on the last packet with vertices */
     SP_T(t5);
@@ -339,7 +340,7 @@ static int ta_run(void *p) {      /* caller FPSCR: scan, begin, convert, end; 0 
     const int sf = ((a->tag[1] >> 15) & 7) == 5 ? 19 : 0;   /* stage profile: fans in stages 24-27 */
     (void)sf;
     SP_ACC(5 + sf, t5); SP_T(t6);
-    if (fb_open) {                                /* k == &fb_k: a batch-mode fan (other kicks close the batch first) */
+    if (__builtin_expect(fo, 0)) {                /* k == &fb_k: a batch-mode fan (other kicks close the batch first) */
         if (gs_pvr_vu_next(a->tag, k)) {
             SP_ACC(28, t6); SP_T(t7);
             ta_fan(k, g, n); fb_g = g; fb_n = n;
@@ -355,14 +356,14 @@ static int ta_run(void *p) {      /* caller FPSCR: scan, begin, convert, end; 0 
         k->nput = 0; k->ntri = 0; k->nvtx = 0;
         ta_fan(k, g, n);
         if (a->batch && gs_pvr_vu_next) { fb_g = g; fb_n = n; fb_open = 1; SP_ACC(7 + sf, t7); return 1; }
-    } else { ta_conv(k, g, n); k->nvtx = n; }
+    } else ta_conv(k, g, n);
     SP_ACC(7 + sf, t7); SP_T(t8);
     gs_pvr_vu_end(k, g, n);
     SP_ACC(8 + sf, t8);
     return 1;
 }
 /* 1 = the packet at qword ta (tag, n vertices) went to the TA pool directly */
-static int ta_direct(dc_vu1_t *v, uint32_t ta, uint32_t n, uint32_t batch) {
+AI int ta_direct(dc_vu1_t *v, uint32_t ta, uint32_t n, uint32_t batch) {   /* inline: one copy per kick kind */
     dc_vu1_ta_t k __attribute__((aligned(32)));
     const ta_arg_t a = { batch ? &fb_k : &k, v->mem[ta].u, v->mem[ta + 1].u, n, batch };
     if (!dc_vu1_caller_fp(ta_run, (void *)&a)) return 0;

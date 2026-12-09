@@ -692,6 +692,14 @@ Screenshots (`build-pvr/stress/run_<run>/ram_<phase>006.png`; game data, git-ign
   before), counts `dstates` and replays the counter deltas, then `fk_build`. TA words are unchanged. States built
   under `pt_lock` or sampling a render target are not recorded. Every other register change rebuilds as before.
   The VS per-begin counters are compiled only with `-DGS_PVR_VUSTATS`.
+- `vu_trim.patch` (on top of the memo): strip `gs_pvr_vu_begin` skips the fan batch bookkeeping and inlines
+  `vu_zmerge`. The fan end is out of line (`vu_fan_end`), so the strip end saves 3 registers instead of 8 (375 -> 267
+  SH-4 instructions).
+- A/B, VU1 agent (`build-vu1/pv7`, emulator): memo + trim vs `GS_PVR_MEMO=0`.
+  - Exact: meshview 0cd / 0cdx with all meshes, raw pool hash equal in all 228 cases, 0 differing pixels, meshcheck
+    0 / 114. vstress b23 vs memo + trim: counts and GS-PVR lines identical in every phase.
+  - vstress terrain 60.1 -> 54.5 ms, objects 93.1 -> 91.5 ms, 1x 153.6 -> 146.1 ms, 4x 639.7 -> 610.3 ms.
+  - SPROF: terrain fan begin 17.1 -> 5.6 us; phase 0 strip begin 3,048 -> 2,760 ns, strip end 1,264 -> 1,117 ns.
 
 ## Open issues
 - Stress stg031 band (resolved 2026-12-09, harness fault, not the backend): `tests/stress` accepted screen

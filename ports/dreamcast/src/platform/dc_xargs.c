@@ -32,3 +32,4 @@ XARGS(func_002C4CE0)
 XARGS(func_005076B0)
 XARGS(func_0051D070)
 XARGS(func_005388B0)
+XARGS(func_0022D450)   /* CForwardPathControllerSingleOffset_Construct: decomp callers use that name (xargs.h) */

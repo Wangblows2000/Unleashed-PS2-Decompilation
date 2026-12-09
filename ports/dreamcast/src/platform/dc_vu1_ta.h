@@ -60,7 +60,7 @@ typedef struct dc_vu1_ta {
                                       * one 3-entry strip with EOL (the parser's vertex_kick case 5 / emit_tri);
                                       * ntri = ndraw, pre = 0, last = NULL */
     uint32_t pfx[2][8] __attribute__((aligned(32)));   /* pre == 2: the unsent prefix (entry words) */
-    uint32_t nvtx;                   /* kernel -> gs_pvr_vu_end: GS vertices of all the batch's packets (S.fastv; offset 192) */
+    uint32_t nvtx;                   /* kernel: GS vertices of a fan batch's packets (offset 192; gs_pvr.c keeps its own sum) */
 } dc_vu1_ta_t;
 
 /* gs_pvr.c */
