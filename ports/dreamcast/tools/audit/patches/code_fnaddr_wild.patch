@@ -1,0 +1,294 @@
+--- a/ports/dreamcast/tools/audit/code_fnaddr.py
++++ b/ports/dreamcast/tools/audit/code_fnaddr.py
+@@ -14,10 +14,16 @@
+   FAIL raw        the unit holds no &func_X and the target is NOT linked: a call through the value faults at the
+                   raw MIPS address (nothing can resolve it)
+   WARN raw        the unit holds no &func_X, the target is linked: a translated jalr resolves the raw address through
+-                  game_funcs, a native callee would not. mips2c leaves these raw on purpose when a label sits between
+-                  lui and addiu (an all-address jump-table unit labels every instruction: func_000D08A0)
+-Output build-abi/code_fnaddr/report.txt; exit status 1 when a FAIL row exists.
+-usage: ~/src/venv/bin/python tools/audit/code_fnaddr.py [--dir build/game/mips2c]"""
++                  game_funcs, a native callee would not
++  FAIL wild       (section 33) a value the unit emits as `&func_X` (SH-4 address) is, in the original code, the base of
++                  a further offset: `lui r, hi` (hi<<16 a function start, emitted as the lone-lui &func_X) or a folded
++                  lui+addiu function address, then addiu/ori/daddiu r', r, lo / a load or store off(r) with a non-zero
++                  offset. The translated unit computes `&func_X + off`: a wild SH-4 pointer (func_00190900 passed
++                  &func_002C0000 + 0x2570 as a dtor to __register_global_object; func_006FEE60 addressed data at
++                  &func_00840000 - 0x60C0). mips2c (lui_states) emits &func_X only for a value that is the function
++                  address on every use, so any row is a translator regression
++Output build-abi/code_fnaddr/report.txt (--out: another file); exit status 1 when a FAIL row exists.
++usage: ~/src/venv/bin/python tools/audit/code_fnaddr.py [--dir build/game/mips2c] [--out report.txt]"""
+ import os, sys, re, struct, bisect, importlib.util
+ PORT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+ REPO = os.path.dirname(os.path.dirname(PORT))
+@@ -28,6 +34,7 @@
+ G = importlib.util.module_from_spec(spec); spec.loader.exec_module(G)
+ sys.argv = _argv
+ D = sys.argv[sys.argv.index('--dir') + 1] if '--dir' in sys.argv else os.path.join('build', 'game', 'mips2c')
++OUT = sys.argv[sys.argv.index('--out') + 1] if '--out' in sys.argv else os.path.join('build-abi', 'code_fnaddr', 'report.txt')
+ ELF = open(os.path.join(REPO, 'orig', 'SLUS_218.46'), 'rb').read()
+ def welf(a): return struct.unpack_from('<I', ELF, 0x200 + a - 0xD0000)[0]
+ starts = sorted({int(l.split()[0].replace('func_', ''), 16) for l in open(os.path.join('build', 'game', 'funcaddrs.txt')) if l.strip()})
+@@ -53,6 +60,37 @@
+         hi.pop(G.mips_dest(w), None)
+     return out
+ 
++CALLEE_SAVED = set(range(16, 24)) | {28, 29, 30}
++def wild(a):
++    """(pc, base value, offset, origin pc) where a register holding a lui function start or a lui+addiu|ori folded
++    function start is the base of a non-zero offset (linear register tracking over the original function)"""
++    k = bisect.bisect_right(starts, a); end = min(starts[k] if k < len(starts) else a + 0x4000, a + 0x10000)
++    val = {}; out = []; call = False
++    for pc in range(a, end, 4):
++        if not 0xD0000 <= pc < 0x6FF200: break
++        if call:   # past a call's delay slot: only s0-s7, fp, gp, sp survive
++            for r in list(val):
++                if r not in CALLEE_SAVED: del val[r]
++        w = welf(pc); op = w >> 26; rs = (w >> 21) & 31; rt = (w >> 16) & 31; imm = w & 0xFFFF
++        sim = imm - 0x10000 if imm & 0x8000 else imm
++        call = op == 0x03 or (op == 0 and w & 0x3F == 0x09)   # jal / jalr
++        if op == 0x0F:
++            val[rt] = ((imm << 16), pc, True); continue
++        if rs in val and rs:
++            v, opc, is_lui = val[rs]
++            lo = imm if op == 0x0D else sim
++            if op in (0x09, 0x0D, 0x19) and lo:   # addiu / ori / daddiu
++                c = (v + lo) & 0xFFFFFFFF
++                if v in S: out.append((pc, v, lo, opc))
++                d = G.mips_dest(w)
++                if is_lui and op != 0x19 and c in S and d:   # a fold: d holds &func_c from here
++                    val[d] = (c, pc, False); continue
++            elif (0x20 <= op <= 0x3F) and sim and v in S:   # load / store off(rs)
++                out.append((pc, v, sim, opc))
++        d = G.mips_dest(w)
++        if d is not None: val.pop(d, None)
++    return out
++
+ if __name__ == '__main__':
+     rows = []; n_units = n_pairs = 0
+     for f in sorted(os.listdir(D)):
+@@ -61,17 +99,21 @@
+         for m in DEF.finditer(txt):
+             a = addr(m.group(1))
+             if a is None or a not in linked or not 0xD0000 <= a < 0x6FF200: continue   # overlays: own images
++            for pc, v, lo, opc in wild(a):
++                n_pairs += 1
++                if f'&func_{v:08X};' in txt:
++                    rows.append(f'FAIL wild {m.group(1)} pc {pc:08X} (base from {opc:08X}) -> &func_{v:08X} {lo:+#x}  {f}')
+             for pc, c, lpc in pairs(a):
+                 n_pairs += 1
+                 if f'&func_{c:08X};' not in txt:
+-                    rows.append(('WARN' if c in linked else 'FAIL') + ' ' + f'{m.group(1)} pc {pc:08X} (lui {lpc:08X}, {(pc - lpc) // 4} insns) -> func_{c:08X} '
++                    rows.append(('WARN raw' if c in linked else 'FAIL raw') + ' ' + f'{m.group(1)} pc {pc:08X} (lui {lpc:08X}, {(pc - lpc) // 4} insns) -> func_{c:08X} '
+                                 f'{"linked" if c in linked else "UNLINKED"}  {f}')
+-    os.makedirs(os.path.join('build-abi', 'code_fnaddr'), exist_ok=True)
+-    with open(os.path.join('build-abi', 'code_fnaddr', 'report.txt'), 'w') as fo:
+-        for k in ('FAIL', 'WARN'):
++    os.makedirs(os.path.dirname(os.path.abspath(OUT)), exist_ok=True)
++    with open(OUT, 'w') as fo:
++        for k in ('FAIL wild', 'FAIL raw', 'WARN raw'):
+             sel = [r for r in rows if r.startswith(k)]
+-            fo.write(f'# {k} raw: {len(sel)}\n' + ''.join(r + '\n' for r in sel))
+-    nf = sum(r.startswith('FAIL') for r in rows)
+-    print(f'code_fnaddr: {n_units} units, {n_pairs} function-address pairs, raw: unlinked target {nf} (FAIL), '
+-          f'linked target {len(rows) - nf} (WARN) -> build-abi/code_fnaddr/report.txt')
++            fo.write(f'# {k}: {len(sel)}\n' + ''.join(r + '\n' for r in sel))
++    nf = sum(r.startswith('FAIL') for r in rows); nw = sum(r.startswith('FAIL wild') for r in rows)
++    print(f'code_fnaddr: {n_units} units, {n_pairs} function-address pairs, &func_X + offset: {nw} (FAIL), raw: unlinked '
++          f'target {nf - nw} (FAIL), linked target {len(rows) - nf} (WARN) -> {OUT}')
+     sys.exit(1 if nf else 0)
+--- a/ports/dreamcast/tests/audit/fnaddr/run.py
++++ b/ports/dreamcast/tests/audit/fnaddr/run.py
+@@ -2,7 +2,8 @@
+ """ABI audit section 29: function addresses the link closure misses behind a NULL hole (data) or a split lui/addiu
+ (code).
+   1 patch state: tools/audit/patches/gamelink_fn_table_holes.patch and mips2c_fold_window.patch integrated in
+-    tools/gamelink.py / tools/mips2c.py, or apply to them
++    tools/gamelink.py / tools/mips2c.py, or apply to them (mips2c_fold_window.patch: superseded once
++    mips2c_lui_flow.patch is integrated, section 33)
+   2 SLUS evidence, tables: CRI DVCI interface 0x791278 (func_006B93D8: lui v0,0x79; addiu v0,v0,0x1278) holds 0x6B9F58
+     at +0x60 after 7 NULL words; MFCI 0x796EA0 (func_006BDDB0) holds 0x6BE640 at +0x60 after 9 NULL words; the cvFs
+     dispatcher func_006B6D98 calls handle->dev->+0x60 (lw v0,0(s1); lw v0,0x60(v0); jalr v0)
+@@ -13,8 +14,17 @@
+     without &func_00580000 (the lone-lui misfold: SH-4 address + 0x3450)
+   6 tools/audit/data_fnptr.py on the current build: table rule in effect (0x6B9F58 in game_funcs) -> no FAIL table
+     row, else 0x7912D8 -> 0x6B9F58 among them
+-  7 tools/audit/code_fnaddr.py on the current build: fold rule in effect (0x583450 in game_funcs) -> no FAIL row,
+-    else func_00583450 among them
++  7 tools/audit/code_fnaddr.py on the current build: fold rule in effect (0x583450 in game_funcs) -> no FAIL raw
++    row, else func_00583450 among them
++  8 section 33 (tools/audit/patches/mips2c_lui_flow.patch: lui values over the control flow, jump tables read):
++    a SLUS evidence: func_00190900 lui a1,0x2C @0x190940 .. addiu a1,a1,0x2570 @0x19094C (A-labels between: the
++      unit has a jump table, sltiu at,s2,0x36 @0x190978, jr v1 @0x190998, table 0x7B19B0 -> 0x1909A0..)
++    b the patched mips2c translates asm_func_00190900 with &func_002C2570 and no &func_002C0000, func_006FEE60
++      with no &func_00840000 (data at 0x839F40), func_005F23E0 (hkpWorld ctor, table base built before a loop)
++      with &func_00582DD0 and no &func_00580000
++    c code_fnaddr on those patched translations: 0 FAIL wild rows
++    d the current build: rule in effect (build/game/mips2c/asm_func_00190900.cpp holds &func_002C2570) -> 0 FAIL
++      wild rows in the report of 7, else the func_00190900 -> &func_002C0000 +0x2570 row among them
+ Exit status 0 = all checks pass."""
+ import os, sys, re, struct, subprocess, tempfile, shutil, importlib.util
+ PORT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+@@ -48,8 +58,12 @@
+     finally: shutil.rmtree(td, ignore_errors=True)
+ P_TAB = os.path.join('tools', 'audit', 'patches', 'gamelink_fn_table_holes.patch')
+ P_FOLD = os.path.join('tools', 'audit', 'patches', 'mips2c_fold_window.patch')
++P_FLOW = os.path.join('tools', 'audit', 'patches', 'mips2c_lui_flow.patch')
+ GL_TXT = patched_text(P_TAB, os.path.join('tools', 'gamelink.py'))
+-M2C_TXT = patched_text(P_FOLD, os.path.join('tools', 'mips2c.py'))
++M2C_FLOW = patched_text(P_FLOW, os.path.join('tools', 'mips2c.py'))
++if PS.integrated(P_FLOW)[0]:   # section 33 replaces the FOLD_WIN walks of section 29: check 5 runs on that mips2c
++    check(f'{os.path.basename(P_FOLD)} superseded by {os.path.basename(P_FLOW)} (integrated)', True); M2C_TXT = M2C_FLOW
++else: M2C_TXT = patched_text(P_FOLD, os.path.join('tools', 'mips2c.py'))
+ 
+ # 2
+ check('func_006B93D8 forms DVCI 0x791278 (lui v0,0x79; addiu v0,v0,0x1278); func_006BDDB0 forms MFCI 0x796EA0 '
+@@ -90,6 +104,7 @@
+         mp = os.path.join(td, 'mips2c_patched.py'); open(mp, 'w').write(M2C_TXT)
+         spec = importlib.util.spec_from_file_location('mips2c_patched', mp); M = importlib.util.module_from_spec(spec)
+         spec.loader.exec_module(M)
++        if hasattr(M, '_SLUS'): M._SLUS[0] = ELF
+         M.FUNCS = S; out = os.path.join(td, 'out.cpp'); M.translate_file(ASM, out); t = open(out).read()
+         check('patched mips2c: func_00583120 folds &func_00583450 / &func_00583480, no lone &func_00580000',
+               '&func_00583450;' in t and '&func_00583480;' in t and '&func_00580000;' not in t)
+@@ -110,11 +125,45 @@
+ # 7
+ r = subprocess.run([sys.executable, os.path.join('tools', 'audit', 'code_fnaddr.py')], capture_output=True, text=True)
+ RP = os.path.join('build-abi', 'code_fnaddr', 'report.txt'); rep = open(RP).read() if os.path.exists(RP) else ''
+-nf = len(re.findall(r'(?m)^FAIL ', rep))
++nf = len(re.findall(r'(?m)^FAIL (raw )?func_', rep)); nall = len(re.findall(r'(?m)^FAIL ', rep))
+ check(f'code_fnaddr ran ({r.stdout.strip()[:220]})', r.returncode in (0, 1) and rep != '', r.stderr[-300:])
+-check(f'split lui/addiu function addresses ({"fold rule in effect" if fold_in else "pre-rule build"}): {nf} FAIL rows',
+-      nf == 0 if fold_in else re.search(r'(?m)^FAIL func_00583120 .*-> func_00583450 UNLINKED', rep) is not None,
++check(f'split lui/addiu function addresses ({"fold rule in effect" if fold_in else "pre-rule build"}): {nf} FAIL raw rows',
++      nf == 0 if fold_in else re.search(r'(?m)^FAIL (raw )?func_00583120 .*-> func_00583450 UNLINKED', rep) is not None,
+       '\n'.join(l for l in rep.splitlines() if l.startswith('FAIL'))[:400])
+-check('code_fnaddr exit status matches the FAIL rows', r.returncode == (1 if nf else 0))
++check('code_fnaddr exit status matches the FAIL rows', r.returncode == (1 if nall else 0))
++REP7 = rep
++
++# 8
++check('func_00190900: lui a1,0x2C @0x190940 .. addiu a1,a1,0x2570 @0x19094C; sltiu at,s2,0x36; jr v1 @0x190998; '
++      'table 0x7B19B0 -> 0x1909A0',
++      [w(0x190940), w(0x19094C), w(0x190978), w(0x190998), w(0x7B19B0)] == [0x3C05002C, 0x24A52570, 0x2E410036, 0x00600008, 0x1909A0])
++U8 = {os.path.join(REPO, 'src', 'asm', 'asm_func_00190900.cpp'): (['&func_002C2570;'], ['&func_002C0000;']),
++      os.path.join('build', 'game', 'bin2asm', 'asm', 'func_006FEE60.cpp'): ([], ['&func_00840000;']),
++      os.path.join('build', 'game', 'bin2asm', 'asm', 'func_005F23E0.cpp'): (['&func_00582DD0;'], ['&func_00580000;'])}
++if all(os.path.exists(p) for p in U8):
++    td = tempfile.mkdtemp(prefix='fnaddr_flow')
++    try:
++        mp = os.path.join(td, 'mips2c_flow.py'); open(mp, 'w').write(M2C_FLOW)
++        spec = importlib.util.spec_from_file_location('mips2c_flow', mp); M = importlib.util.module_from_spec(spec)
++        spec.loader.exec_module(M)
++        if hasattr(M, '_SLUS'): M._SLUS[0] = ELF   # the module copy cannot find orig/ from the temp dir
++        M.FUNCS = S; od = os.path.join(td, 'out'); os.makedirs(od)
++        for p, (want, never) in U8.items():
++            out = os.path.join(od, os.path.basename(p)); M.translate_file(p, out); t = open(out).read()
++            check(f'patched mips2c: {os.path.basename(p)} holds {want or "-"}, never {never}',
++                  all(x in t for x in want) and not any(x in t for x in never))
++        r = subprocess.run([sys.executable, os.path.join('tools', 'audit', 'code_fnaddr.py'), '--dir', od,
++                            '--out', os.path.join(td, 'rep.txt')], capture_output=True, text=True)
++        rp = open(os.path.join(td, 'rep.txt')).read() if os.path.exists(os.path.join(td, 'rep.txt')) else ''
++        check(f'code_fnaddr on the patched translations: 0 FAIL wild ({r.stdout.strip()[:160]})',
++              rp != '' and '# FAIL wild: 0' in rp, r.stderr[-300:] + rp[:300])
++    finally: shutil.rmtree(td, ignore_errors=True)
++else: print('skip section 33 translations (no build/game/bin2asm/asm)')
++built = os.path.join('build', 'game', 'mips2c', 'asm_func_00190900.cpp')
++flow_in = os.path.exists(built) and '&func_002C2570;' in open(built).read()
++nw = len(re.findall(r'(?m)^FAIL wild ', REP7))
++check(f'&func_X + offset ({"lui flow rule built" if flow_in else "pre-rule build"}): {nw} FAIL wild rows',
++      nw == 0 if flow_in else re.search(r'(?m)^FAIL wild func_00190900 .*-> &func_002C0000 \+0x2570', REP7) is not None,
++      '\n'.join(l for l in REP7.splitlines() if l.startswith('FAIL wild'))[:400])
+ print(f'fnaddr test: {len(FAILS)} failures' + (': ' + '; '.join(FAILS) if FAILS else ''))
+ sys.exit(1 if FAILS else 0)
+--- a/ports/dreamcast/tests/audit/test_audit.py
++++ b/ports/dreamcast/tests/audit/test_audit.py
+@@ -537,9 +537,10 @@
+       '\n'.join(l for l in r.stdout.splitlines() if l.startswith('FAIL')) or r.stderr[-300:])
+ # 29. function addresses behind a NULL hole (data) or a split lui/addiu (code) (docs/ABI_AUDIT.md section 29):
+ # gamelink_fn_table_holes.patch, mips2c_fold_window.patch, CRI DVCI/MFCI +0x60 and func_00583120 evidence, data_fnptr
+-# FAIL table / code_fnaddr reports
++# FAIL table / code_fnaddr reports; section 33: mips2c_lui_flow.patch (no `&func_X + offset`), FAIL wild rows
+ r = subprocess.run([sys.executable, os.path.join(PORT, 'tests', 'audit', 'fnaddr', 'run.py')], capture_output=True, text=True)
+-check('fnaddr test: holed function tables (CRI cvFs +0x60) and far lui/addiu pairs (func_00583120) are linked and folded',
++check('fnaddr test: holed function tables (CRI cvFs +0x60) and far lui/addiu pairs (func_00583120) are linked and folded; '
++      'no &func_X + offset (func_00190900 dtor, func_006FEE60 data)',
+       r.returncode == 0 and 'fnaddr test: 0 failures' in r.stdout,
+       '\n'.join(l for l in r.stdout.splitlines() if l.startswith('FAIL')) or r.stderr[-300:])
+ # 30. overlay functions reached only through a pointer (docs/ABI_AUDIT.md section 30): overlays_ptr_entries.patch,
+--- a/ports/dreamcast/docs/ABI_AUDIT.md
++++ b/ports/dreamcast/docs/ABI_AUDIT.md
+@@ -1990,3 +1990,73 @@
+ - 0x0FC220 is a section 27 candidate but a verified temporary (fwd_def_fp.txt). Its `delete p` sits in the inline
+   ~W10OwnPtr, outside the function body, so the arity count misses it. The a1 = 1 in the original is the MW delete
+   flag, and the native code passes `mov #1,r5`.
++
++## 33. lui-built addresses over the control flow: never `&func_X + offset` (`mips2c_lui_flow.patch`, `tools/audit/code_fnaddr.py` FAIL wild, `tests/audit/fnaddr/run.py` 8, `tests/translator/test_rules.py` 2c, 2026-12-09)
++
++Symptom: wild SH-4 pointers built as `&func_X + off`. A `lui r, hi` whose value hi<<16 is a 64 KiB-aligned function
++start was emitted as `&func_X` (the lone-lui rule) whenever no completing addiu/ori was found within FOLD_WIN straight-
++line entries; a completing addiu the window missed then added its low half to the SH-4 address. 28 sites in 14 units
++of the b35 translation (code_fnaddr FAIL wild rows on build/game/mips2c), e.g.:
++- func_00190900: `lui a1,0x2C` @0x190940 .. `addiu a1,a1,0x2570` @0x19094C -> `&func_002C0000 + 0x2570` passed as the
++  dtor to __register_global_object (func_00539F80); 20 such sites in 10 units (TItemGet_VFunc03, func_004C65A0,
++  asm_m08_* / asm_m09_* / asm_v11_*, func_00442980).
++- func_006FE9E0 / func_006FEE60: `lui 0x84` then loads / addiu at -0x60C0 / -0x6070 / -0x6088 / -0x60A0: data at
++  0x839F40.. addressed as `&func_00840000 - 0x60C0`.
++- func_0038CF30 (`&func_00240000 - 0x4670`), func_005F23E0 hkpWorld ctor (`&func_00580000 + 0x2DD0`, the real
++  target func_00582DD0 unlinked from that site).
++
++Why FOLD_WIN = 64 still missed them: not the distance (all pairs are 3-16 instructions apart) but labels.
++- A function with a computed `jr` (jump table) gets a synthetic label A<addr> on every instruction (any address may
++  be a case target). The forward lone-lui scan and the backward fold walk both stopped at the first label, so in a
++  jump-table function no lui/addiu pair 2+ instructions apart was ever folded, and every 64 KiB-aligned lui was lone.
++  This is the 0x2C2570 family and func_005F23E0.
++- Real branch labels between the halves (a loop reusing the base: func_006FEE60) did the same.
++- A lui shared by several addiu: not a cause by itself (the lone test only needs one), but a shared base behind a
++  label falls in the cases above.
++
++Rule (mips2c `lui_states`, `jt_target_labels`): `&func_X` is emitted only for a value that IS the function address.
++- Facts (reg, hi) = "register holds exactly the lui value hi<<16", carried through register copies (move / addu /
++  daddu / or with zero), killed by any other write; a call kills caller-saved registers.
++- Must-dataflow over the function's control flow: fold_addr turns addiu/ori into `&func_X` when the base holds the
++  same lui value on every path, at any distance and across labels. The pre-branch copy of a delay slot uses its
++  branch's state, also when another branch targets the slot (it was never folded before).
++- May-dataflow: a lui is emitted as the lone `&func_X` only when no path carries its value (in any register) into an
++  arithmetic or addressing use (addiu/ori/daddiu operand, load/store base, any ALU operand). Otherwise the raw value.
++- Computed `jr R` (R != ra): the jump table is read from the original binary (lw R,off(x) <- addu x,idx4,base <-
++  sll idx4,idx,2, bound sltiu _,idx,N before the sll or between it and the addu, base lui/addiu found by a backward
++  definition walk, every entry an instruction of this function). The jr then reaches exactly those labels; the
++  other A-labels are straight-line code. A table that is not recognised (233 of 341 computed-jr functions: tail
++  calls through a pointer, other shapes) keeps the old meaning: every label is a jr target (conservative).
++- Unreached code (a second entry of an inventory-merged body, dead code after an unconditional branch) starts with
++  no facts, as the old linear walk saw it. FOLD_WIN is gone.
++
++Effect on the b35 sources (all 11762 asm units re-translated with gamelink's environment, byte-compared with
++build/game/mips2c): 28 units change, every other unit is byte-identical. The changed lines are only:
++- 28 lone `&func_XXXX0000` -> raw `(hi << 16)` (0x2C x20, 0x84 x4, 0x24 x2, 0x22, 0x58);
++- 61 raw `(u32)r + lo` completing a lui -> `&func_X` (0x2C2570 x20, 0x0D02D0 x9, 0x4F9220 x6, 0x0E16E0 x6, 0x2AF400 x4,
++  0x683380 x3, 0x683110 x3, 0x5E5160 x2, 0x0E4CE0 x2, 0x0D4640 x2, 0x68BAF0, 0x582DD0, 0x23B990): each is exactly
++  lui hi<<16 + lo of the original;
++- the matching extern declarations.
++Units: the 14 wild units plus asm_func_0050BE30 / 0050CB80, asm_m09_func_0036C300, asm_m10_func_0046A5B0,
++asm_v01_func_000D4810, asm_v13_func_0036F910, GimSonicShrineRobo_vfunc03, func_000D08A0, func_0041D3F0,
++func_00478B00, func_005E51C0, func_00685300, func_0068C148, t125_func_004FAB60 (WARN raw rows that now fold).
++
++code_fnaddr (tools/audit/code_fnaddr.py):
++- New FAIL wild class: a register holding a lui function start, or a lui+addiu|ori folded function start, is the
++  base of a non-zero offset (addiu/ori/daddiu, load/store) in the original code (linear register tracking, a call
++  ends caller-saved registers), and the unit emits that `&func_X`. Any row is a translator regression.
++- Report sections `# FAIL wild`, `# FAIL raw`, `# WARN raw`; `--out` writes the report elsewhere.
++- b35 build/game/mips2c: FAIL wild 28, FAIL raw 0, WARN raw 54. Patched translation: FAIL wild 0, FAIL raw 0,
++  WARN raw 2 (func_0068BAF0: the pair at 0x68BB64 belongs to func_0068C148's unit, which now folds it; func_0033FCD0
++  t125: the decomp source unit does not hold the SLUS pair `lui a1,0x51; addiu a1,a1,-0x6E40`; both pre-existing
++  scanner/unit mismatches).
++
++Tests:
++- test_rules 2c: jump-table function with the table in a synthetic SLUS image (lui / addiu across A-labels fold to
++  &func_002C2570, no &func_002C0000); table unreadable (pair stays raw, no &func_002C0000); lui as a data base behind
++  a label (no &func_00840000); copy then addiu (&func_00582DD0); a true lone lui stays &func_00580000. All but the
++  last fail on the pre-patch mips2c.
++- fnaddr 8: SLUS evidence for func_00190900; the patched mips2c on asm_func_00190900 / func_006FEE60 /
++  func_005F23E0; code_fnaddr on those translations 0 FAIL wild; the current build 0 FAIL wild once built with the
++  rule, else the func_00190900 -> &func_002C0000 +0x2570 row present. fnaddr 1/5: mips2c_fold_window.patch is
++  superseded once this patch is integrated.

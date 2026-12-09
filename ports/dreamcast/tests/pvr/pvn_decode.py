@@ -52,7 +52,8 @@ def argb_rgba(t):
 def tex_rgba(rec, clut=None):
     """level-0 RGBA (h, w, 4) of a TEX record; clut = ARGB8888 entries (uint32 array) for PAL4/PAL8"""
     kind, psm, tw, th, fl, fmt, d = rec[:7]
-    w, h = 1 << tw, 1 << th
+    su, sv = pvrtex.ns_of(fmt) if kind == pvrtex.K_TEX else (0, 0)   # texture diet: data at the reduced size
+    w, h = (1 << tw) >> su, (1 << th) >> sv
     tz = pvrtex.twid(w, h)                       # raster position -> twiddled index
     pfmt = fmt >> 27 & 7
     if fmt & pvrtex.F_VQ:

@@ -4,16 +4,17 @@
  * random quadwords, state changes while a strip restart is pending. Per frame the TA lists (OP / PT / TR, every
  * 32-byte entry in list order) are hashed before the flip and printed as "PVRADC: frame ...". Every build must print
  * the same lines:
- *   pvrtest_adc.elf       release vertex paths (fast path on)
- *   pvrtest_adc_ref.elf   GS_PVR_FAST=0: generic path only (vertex_kick), the reference
- *   pvrtest_adc_c8.elf    fast path with 8-entry pool chunks (room ends inside strips and restart prefixes)
- * Textures come from the runtime converter (GS_PVR_DEV_CONVERT) in all builds; it does not touch the vertex paths. */
+ *   pvrtest_adc.elf       the shipping vertex paths
+ *   pvrtest_adc_c8.elf    same with 8-entry pool chunks (room ends inside strips and restart prefixes)
+ * The reference, tests/pvr/adc_ref.txt, is the generic path's output (vertex_kick only), recorded when the fast path
+ * could still be compiled out. The one texture comes from a build-time pack (dump_xfers adc -> pvrtex.py). */
 #include <kos.h>
 #include <stdio.h>
 #include <string.h>
 #include "dc_gs_pvr.h"
 #include "gs_pvr_ext.h"
 #include "pvr_ta.h"
+#include "pvrtex.h"
 
 KOS_INIT_FLAGS(INIT_DEFAULT);
 
@@ -135,6 +136,8 @@ static uint32_t hash_lists(uint32_t *n) {
 int main(int argc, char **argv) {
     (void)argc; (void)argv;
     dc_gs_pvr_init();
+    extern const uint8_t adc_pack[], adc_pack_end[];
+    if (gs_pvr_attach_pack(adc_pack, (uint32_t)(adc_pack_end - adc_pack))) printf("PVRADC: pack rejected\n");
     gspriv[0x80 >> 3] = (2559ull << 32) | (447ull << 44) | (3ull << 23);
     dc_gs_pvr_priv_write(0x12000080, gspriv);
     upload_tex();

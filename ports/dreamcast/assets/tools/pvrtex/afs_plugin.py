@@ -82,5 +82,6 @@ def conv_nep(b, name):
 
 _classes()   # once, in build_dc_afs's main process (the worker processes are forked after the plugin is loaded)
 _TAG = hashlib.sha1(repr((sorted(pvrtex.VQ_GATE.items()), pvrtex.CLASS_VERSION, sorted(btn_shas()),
-                          sorted(pvrtex.FORCE_VQ), sorted(pvrtex.FORCE_T4BAKE))).encode() + b'pvn1-v1').hexdigest()[:8]
+                          sorted(pvrtex.FORCE_VQ), sorted(pvrtex.FORCE_T4BAKE))).encode() + b'pvn1-v1'
+                   + repr((sorted(pvrtex.DIET.items()), pvrtex.DIET_X3, pvrtex.DIET_X3_BYTES)).encode() + b'diet-v2').hexdigest()[:8]
 CONVERTERS = {'.svr': ('pvn1-svr-' + _TAG, conv_svr), '.nep': ('pvn1-nep2-' + _TAG, conv_nep)}   # nep2: chunks rewritten

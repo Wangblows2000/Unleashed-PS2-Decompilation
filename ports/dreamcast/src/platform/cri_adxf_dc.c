@@ -22,7 +22,10 @@
  *    covers the first ZSLOT_SCT sectors when the shared prefetch buffer is free (see open prefetch); what it
  *    read is used as the start of the stream (no sector is read twice).
  * Differences vs CRI: buffers need not be 64-byte aligned (CRI returns -3; DMA needs 32, others bounce);
- * partial reads of a DCZ1 entry inflate the whole entry once into a heap cache (zcache). */
+ * partial reads of a DCZ1 entry inflate the whole entry once into a heap cache (zcache).
+ * 'DCZ2' SKIP segments (src 0xFFFFFFFF, zlen 0; build_dc_afs.py SPLIT, today the SE bank wave data that src/aica/sndf.c
+ * serves from SEBANK.BIN): bytes the game never reads. They are not written into the caller's buffer at all, so its
+ * demand-backed (ANON) pages stay unbacked; a partial-read cache gets zeros there (the logical content). */
 #define ADXF_DC_ASYNC_API
 #include "cri_adxf_dc.h"
 #include "dc_inflate.h"
@@ -39,6 +42,7 @@
 #ifdef _arch_dreamcast
 #include "dc_disc.h"
 #include <kos/thread.h>
+#include "../mem/dc_vmem.h"   /* dc_vm_note_file: finished reads make covered ANON pages CLEAN (docs/MEMORY_FIT.md section 17) */
 #include <kos/mutex.h>
 #include <kos/cond.h>
 #include <kos/sem.h>
@@ -158,6 +162,9 @@ static void finish(ADXF f, int st) {
     if (dt > adxf_stats.job_max_us) adxf_stats.job_max_us = dt;
     if (st == ADXF_STAT_ERROR) adxf_stats.errors++;
     TRACE("ADXF T %u done %p st %d sct %u %u us\n", (unsigned)(now_us() / 1000), (void *)f, st, (unsigned)f->jsct, (unsigned)dt);
+#ifdef _arch_dreamcast
+    if (st == ADXF_STAT_READEND && f->jbuf) dc_vm_note_file((uint32_t)(uintptr_t)f->jbuf, f->jsct * ADXF_SCT_SIZE);
+#endif
     __asm__ volatile("" ::: "memory");             /* data and counters before the status (single CPU: compiler order) */
     f->stat = st;
 #ifdef _arch_dreamcast
@@ -265,8 +272,8 @@ static int zrefill(void *user, const uint8_t **p, size_t *n) {
 }
 
 /* Inflates the entry into dst (capacity >= size_byte). 0 ok. */
-static int inflate_segments(ADXF f, uint8_t *dst);
-static int inflate_entry(ADXF f, uint8_t *dst) {
+static int inflate_segments(ADXF f, uint8_t *dst, int zero_skips);
+static int inflate_entry(ADXF f, uint8_t *dst, int zero_skips) {
     ZSRC z;
     long r;
     uint64_t t0 = now_us();
@@ -275,7 +282,7 @@ static int inflate_entry(ADXF f, uint8_t *dst) {
     /* boot read-ahead part B (g_pf sectors >= ZSLOT_SCT) must have landed before DCZ1 or DCZ2 use the head */
     if (f->pf_sct > ZSLOT_SCT && f->ra_b && dc_disc_wait(&g_ra_req[1])) f->pf_sct = ZSLOT_SCT;   /* B failed: ring */
 #endif
-    if (f->seg) return inflate_segments(f, dst);
+    if (f->seg) return inflate_segments(f, dst, zero_skips);
     memset(&z, 0, sizeof z);
     z.f = f; z.total = 16 + f->zsize; z.first = 1;
     z.s0 = 1; z.head = HDR(f);
@@ -301,6 +308,8 @@ static int inflate_entry(ADXF f, uint8_t *dst) {
  * read-ahead in g_pf) serve the start of the first span, so no sector is read twice and the first span continues
  * sequentially. Pure copy semantics: the inflated bytes are exactly the original container. */
 #define SEG_GAP (64 * 1024)
+#define SEG_SKIP 0xFFFFFFFFu                   /* src of a SKIP segment: nothing stored, nothing written */
+static uint64_t g_skip_bytes;                  /* bytes left unwritten by SKIP segments (ADXF_DcStatsPrint) */
 typedef struct {
     ADXF f;
     uint32_t sct0, nsct, nchunks, cur, next;   /* span: absolute AFS sectors [sct0, sct0 + nsct), ring chunks */
@@ -360,7 +369,7 @@ static int rrefill(void *user, const uint8_t **p, size_t *n) {
     *n = ce - z->pos; z->pos = ce;
     return 0;
 }
-static int inflate_segments(ADXF f, uint8_t *dst) {
+static int inflate_segments(ADXF f, uint8_t *dst, int zero_skips) {
     const uint8_t *h = f->pf_sct ? g_pf : HDR(f);
     uint32_t hn = f->pf_sct ? f->pf_sct : 1;            /* entry sectors [0, hn) in memory */
     uint8_t *hb_buf = 0;
@@ -376,6 +385,13 @@ static int inflate_segments(ADXF f, uint8_t *dst) {
     }
     while (k < ns && !rc) {                             /* one span: segments within SEG_GAP of each other */
         RSRC z;
+        if (rd32(h + 16 + 16 * k + 8) == SEG_SKIP) {    /* SKIP (sorted last): no disc read, no store */
+            uint32_t oo = rd32(h + 16 + 16 * k), rl = rd32(h + 16 + 16 * k + 4);
+            if (oo + rl > f->size_byte || oo + rl < oo || rd32(h + 16 + 16 * k + 12)) { rc = -1; break; }
+            if (zero_skips) memset(dst + oo, 0, rl);
+            done += rl; g_skip_bytes += rl; k++;
+            continue;
+        }
         uint32_t j = k, end = rd32(h + 16 + 16 * k + 8) + rd32(h + 16 + 16 * k + 12);
         while (j + 1 < ns && rd32(h + 16 + 16 * (j + 1) + 8) <= end + SEG_GAP) {
             uint32_t e = rd32(h + 16 + 16 * (j + 1) + 8) + rd32(h + 16 + 16 * (j + 1) + 12);
@@ -419,7 +435,7 @@ static void run_z(ADXF f) {                            /* worker (DC) / caller (
     if (!f->zcache && off == 0 && want >= f->size_byte) {
         /* common case: whole-file read straight into the caller's buffer */
         int32_t pt = f->no_ra ? -1 : f->ptid, fl = f->flid;   /* f may be closed and reused after finish() */
-        if (inflate_entry(f, f->jbuf)) { finish(f, f->cancel ? ADXF_STAT_STOP : ADXF_STAT_ERROR); return; }
+        if (inflate_entry(f, f->jbuf, 0)) { finish(f, f->cancel ? ADXF_STAT_STOP : ADXF_STAT_ERROR); return; }
         memset(f->jbuf + f->size_byte, 0, want - f->size_byte);
         finish(f, f->cancel ? ADXF_STAT_STOP : ADXF_STAT_READEND);
         if (pt >= 0) ra_kick(pt, fl);                   /* drive idle now: next file's head during the game's gap */
@@ -427,7 +443,7 @@ static void run_z(ADXF f) {                            /* worker (DC) / caller (
     } else {
         uint32_t n;
         if (!f->zcache) {
-            if (!(f->zcache = (uint8_t *)malloc(f->size_byte)) || inflate_entry(f, f->zcache)) {
+            if (!(f->zcache = (uint8_t *)malloc(f->size_byte)) || inflate_entry(f, f->zcache, 1)) {
                 if (!f->zcache) printf("ADXF: no memory for %u-byte partial-read cache\n", (unsigned)f->size_byte);
                 free(f->zcache); f->zcache = 0; finish(f, f->cancel ? ADXF_STAT_STOP : ADXF_STAT_ERROR); return;
             }
@@ -856,9 +872,9 @@ int32_t ADXF_DcReadSync(ADXF f, int32_t nsct, void *buf) {
 void ADXF_DcStatsPrint(const char *tag) {
     ADXF_DcStats *s = &adxf_stats;
     printf("ADXF %s: opens %u reads %u (%u sct) jobs %u errors %u | job total %u ms max %u ms | inflate %u ms (disc wait %u) %u -> %u KiB"
-           " | caller blocked %u ms (open waits %u) boosts %u prefetch hits %u read-ahead %u/%u\n", tag ? tag : "", (unsigned)s->opens, (unsigned)s->reads,
+           " | caller blocked %u ms (open waits %u) boosts %u prefetch hits %u read-ahead %u/%u | skip %u KiB\n", tag ? tag : "", (unsigned)s->opens, (unsigned)s->reads,
            (unsigned)s->read_sct, (unsigned)s->jobs, (unsigned)s->errors, (unsigned)(s->job_us / 1000),
            (unsigned)(s->job_max_us / 1000), (unsigned)(s->inflate_us / 1000), (unsigned)(s->zwait_us / 1000), (unsigned)(s->zin_bytes >> 10),
            (unsigned)(s->zout_bytes >> 10), (unsigned)(s->blocked_us / 1000), (unsigned)s->open_waits, (unsigned)s->boosts, (unsigned)s->pf_hits,
-           (unsigned)s->ra_hits, (unsigned)s->ra_issued);
+           (unsigned)s->ra_hits, (unsigned)s->ra_issued, (unsigned)(g_skip_bytes >> 10));
 }

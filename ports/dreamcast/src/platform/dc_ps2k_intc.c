@@ -219,6 +219,7 @@ static void *intc_thread(void *p) {
         fire_timers();
         dc_mips_argsp = saved_argsp;
         for (int k = 0; k < 4; k++) dc_wide_hi[k] = saved_hi[k];
+        dc_ps2k_async_check();   /* handlers' wakes already kicked; also a deferred one the holder left itself */
         uint64_t d = next_deadline();
         if (!d) { sem_wait(&intc_wake); continue; }
         uint64_t t = now_ns();
@@ -270,6 +271,7 @@ void dc_ps2k_istat_write(uint32_t v) {   /* write 1 to clear */
 static void vblank_irq(uint32_t code, void *data) {
     (void)code; (void)data;
     vblank_count++;
+    dc_ps2k_async_check();   /* EE interrupt return: a holder spinning in game code with a preemption pending yields */
     if (vblank_count <= vbs_acked) { intc_stat |= 0x8; return; }   /* VBLANK_START already acknowledged by the game */
     /* kernel VBLANK_START work (SetVSyncFlag): *flag = 1, *csr = GS CSR, ONE-SHOT, done here in interrupt context as
      * the EE kernel does at interrupt entry -- before the interrupted code runs another instruction. Deferred to the

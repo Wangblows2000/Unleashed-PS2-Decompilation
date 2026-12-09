@@ -64,7 +64,10 @@ def main():
            # nonsquare small-codebook VQ: T4 baked by the T4 plan (FORCE_T4BAKE) to ARGB4444 VQ with graded alpha (the
            # b19 ui_fs_11 case: 128x64, 80-entry codebook), and a tall T8 VQ
            (mk('t4_bake_vq_128x64', 9, 0x68, 128, 64, rng, graded=True), 'ui', 0),
-           (mk('t8_vq_64x128', 9, 0x6C, 64, 128, rng), 'world', 0)]
+           (mk('t8_vq_64x128', 9, 0x6C, 64, 128, rng), 'world', 0),
+           # texture diet (pvrtex.DIET): a T8 whose VQ form at 128x128 beats the full-size one (reduced VQ record:
+           # codebook offset from the reduced size); ct16_512_band above takes the 1/3 tier (one axis 1/4)
+           (mk('t8_diet_256', 9, 0x6C, 256, 256, rng), 'world', 0)]
     import hashlib
     pvrtex.FORCE_T4BAKE = frozenset(hashlib.sha1(b).hexdigest() for (name, b), cls, emb in tex if name.startswith('t4_bake'))
     blob, rows, pk = bytearray(), [], pvrtex.Pack(os.path.join(od, 'inl_pack.data.tmp'))

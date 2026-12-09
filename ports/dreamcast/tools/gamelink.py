@@ -228,13 +228,6 @@ def index():
                 t = open(p, errors='replace').read(); per = '#if FAMILY_INSTANCE' in t
                 for k, mm in enumerate(MARK_RE.finditer(t)):
                     by_addr.setdefault(int(mm.group(1), 16), []).append((p, k if per else None))
-    # Dreamcast-side C replacements for asm fallbacks (src/game/asm_c/<name>_<ADDR>.cpp): behaviourally equivalent C
-    # for hot / frequently debugged MIPS-only functions. They take priority over the decomp unit for their address;
-    # the decomp tree (MW-matching PS2 build) stays untouched.
-    oc = os.path.join(PORT, 'src', 'game', 'asm_c')
-    for f in sorted(os.listdir(oc)) if os.path.isdir(oc) and os.environ.get('ASM_C') == '1' else ():   # opt-in (make ASM_C=1)
-        m = ADDR_RE.search(f)
-        if m: by_addr.setdefault(int(m.group(1), 16), []).insert(0, (os.path.join(oc, f), None))
     names = {}
     for l in open(os.path.join(REPO, 'config', 'symbols.txt')):
         m = re.match(r'\s*(\w+)\s*=\s*0x([0-9A-Fa-f]+)', l)

@@ -42,7 +42,19 @@ uint32_t dc_psheap_end(void) { return DC_PSMEM_HI + dc_psheap_mb * (1u << 20) + 
  * the whole region in 1 MiB groups (RAM32: same UTLB reach as the old DIRECT block), else 64 KiB.
  * DC_PSMEM_PHYS=1 builds the previous layout (window + heap as one physical block). */
 #define ANON_LO 0x00800000u
-#define PSHEAP_RESERVE_ANON (1536u << 10)   /* KOS growth after psmem init: 1.1 MiB measured (section 14) */
+/* KOS heap left for growth after psmem init: the cold frames (DC_COLD_FRAMES x 64 KiB, dc_cold_init), the EE and KOS
+ * thread stacks, IOP/SNDFI, ADXF. Measured (b34 + heap release + 8 KiB EE stack floor, release profile, 16 MiB;
+ * docs/MEMORY_FIT.md section 16.5): with 896 KiB the KOS free low is 220 KiB through SELECT FILE; stage loads take
+ * about 130 KiB more than the title (RAM32 stage 0x18). The overlay images are carved from the pool, not from here.
+ * -D overrides it for budget experiments. */
+#ifndef PSHEAP_RESERVE_ANON
+#ifdef DC_RELEASE
+#define PSHEAP_RESERVE_ANON (896u << 10)
+#else   /* dev profile: showcase, self-tests, profiler and diagnostics take KOS heap too. 896 KiB starved the IOP sound
+         * buffer (192 KiB SDR VoiceTrans staging, "is not IOP memory"), so stage loads waited forever (b37-b38). */
+#define PSHEAP_RESERVE_ANON (1536u << 10)
+#endif
+#endif
 /* The overlay loader's SH-4 images come out of the pool too (dc_vm_anon_carve, src/platform/dc_overlay.c), not out of
  * the reserve: the largest pair resident at once is ENM_NIGH 1,401,632 B + MORAY 283,232 B (tools/overlays.py image)
  * = 27 frames of 64 KiB. Grain 1 MiB is picked only when the pool covers the whole range AND that room. */

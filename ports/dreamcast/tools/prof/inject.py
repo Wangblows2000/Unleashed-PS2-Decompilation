@@ -1,8 +1,12 @@
 #!/usr/bin/env python3
 """Add the SH-4 sampling profiler (src/prof/dc_prof.c) to an already linked game ELF, without relinking the game.
 
-usage: inject.py IN.elf OUT.elf [--hz 997] [--period 10000] [--frames N]
-(--frames N: a window every N rendered frames instead of every --period ms)
+usage: inject.py IN.elf OUT.elf [--hz 997] [--period 10000] [--frames N] [--trace]
+(--frames N: a window every N rendered frames instead of every --period ms; --trace: also sample the translated-entry
+ring dc_trace (TRACE=1 builds) at every tick: "PROF C" lines = MIPS function entries seen per window, tools/prof/
+tracehot.py; DC_PROF_SRC=path: compile that dc_prof.c instead of src/prof/dc_prof.c; DC_PROF_CFLAGS: extra defines, e.g.
+"-DDC_PROF_PC_BITS=12 -DDC_PROF_PR_BITS=11 -DDC_PROF_TR_BITS=12" = 88 KiB of tables instead of 384 KiB, for runs
+where the KOS heap has little to spare: stage loads on RAM32 fail the 1 MB ENM_DAY overlay allocation otherwise)
 
 KOS's arch_main() clears [__bss_start, end) and calls main(). The linker leaves an alignment gap between the end of
 .data/.got (__bss_start) and the start of the .bss section (2**14 aligned); nothing lives there. The profiler is
@@ -67,7 +71,8 @@ def main():
     tmp = tempfile.mkdtemp(dir=os.path.dirname(os.path.abspath(dst)))
     obj = os.path.join(tmp, 'dc_prof_inj.o')
     sh('kos-cc', '-Os', '-Wall', '-DDC_PROF_INJECT', '-DDC_PROF_HZ=%d' % hz, '-DDC_PROF_PERIOD=%d' % period, '-DDC_PROF_FRAMES=%d' % frames,
-       '-I' + os.path.join(PORT, 'src'), '-c', os.path.join(PORT, 'src/prof/dc_prof.c'), '-o', obj)
+       *(['-DDC_PROF_TRACE'] if '--trace' in a else []), *os.environ.get('DC_PROF_CFLAGS', '').split(),
+       '-I' + os.path.join(PORT, 'src'), '-c', os.environ.get('DC_PROF_SRC') or os.path.join(PORT, 'src/prof/dc_prof.c'), '-o', obj)
     # resolve the object's undefined symbols to IN.elf's addresses (absolute definitions; ld -R would also merge the
     # executable's e_flags and refuse the object)
     undef = [l.split()[-1] for l in sh('sh-elf-nm', '-u', obj).splitlines() if l.strip()]

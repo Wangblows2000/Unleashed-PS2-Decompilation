@@ -3,7 +3,7 @@
 # its end (m_NNN, 380 s), then MAttract goes on to the title. b19+: the converse sequence 20 s in no longer faults
 # (0x351C90 PMF thunk linked). Full-movie A/V drift: tests/movie/av_sync.py RUN M0_01.M1V M0_01.AST --prefix m_,
 # and the player's own "MOVIE SYNC" (every 10 s) / "MOVIE END" lines.
-#   FLYCAST_FULLMMU=1 python3 tools/input/run_script.py tests/movie/opening_full.pad <MOVIES=1 GDI> --ram32
+#   FLYCAST_FULLMMU=1 python3 tools/input/run_script.py tests/movie/opening_full.pad <MOVIES=1 GDI>
 #     --out build-aica/run_open --wall 6000 --opt reicast_device_port1_slot1=None
 set timeout 3600
 expect_absent "HEAP EXHAUSTED"

@@ -1,24 +1,21 @@
 #!/usr/bin/env python3
 """Host test: the PSMT4 / PSMT8 swizzle maps (assets/tools/svr.py map4 / map8, used by the build-time converter
-assets/tools/pvrtex and the buttons plugin; the GS_PVR_DEV_CONVERT copies in src/pvr/gs_pvr.c) against an exact GS
-local-memory model built from the GS manual block / column tables.
+assets/tools/pvrtex and the buttons plugin) against an exact GS local-memory model built from the GS manual block / column tables.
 
 The game uploads PSMT4 textures of >= 128x128 as PSMCT32 (w/2, h/4) and PSMT8 of >= 128x64 as PSMCT32 (w/2, h/2), in
 raster order, DBW = upload width / 64; it samples them as PSMT4 / PSMT8 with TBW = w / 64. A map gives, per texel in
 raster order, the nibble (T4) / byte (T8) index into the uploaded data.
 
-usage: test_swizzle.py [--svr-py DIR] [--gs-pvr FILE] [SVR ...]
+usage: test_swizzle.py [--svr-py DIR] [SVR ...]
   --svr-py DIR   directory holding the svr.py under test (default assets/tools)
-  --gs-pvr FILE  also compile map8 / map4 out of this gs_pvr.c (host gcc) and check them (default src/pvr/gs_pvr.c)
   SVR ...        also decode these .svr files with svr.decode and compare with the exact model (game data, optional)
 Exit status 0 when every check passes."""
-import argparse, os, re, subprocess, sys, tempfile
+import argparse, os, sys
 import numpy as np
 
 PORT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 ap = argparse.ArgumentParser()
 ap.add_argument('--svr-py', default=os.path.join(PORT, 'assets/tools'))
-ap.add_argument('--gs-pvr', default=os.path.join(PORT, 'src/pvr/gs_pvr.c'))
 ap.add_argument('svr', nargs='*')
 a = ap.parse_args()
 sys.path.insert(0, a.svr_py)
@@ -98,29 +95,6 @@ bad4 = [(w, h) for w, h in SIZES4 if not np.array_equal(svr.map4(w, h), exact4(w
 bad8 = [(w, h) for w, h in SIZES8 if not np.array_equal(svr.map8(w, h), exact8(w, h))]
 check(not bad4, 'svr.map4 == GS model for %d PSMT4 sizes 128..1024 (wrong: %s)' % (len(SIZES4), bad4))
 check(not bad8, 'svr.map8 == GS model for %d PSMT8 sizes 128..1024 x 64..1024 (wrong: %s)' % (len(SIZES8), bad8))
-
-# the GS_PVR_DEV_CONVERT copies in gs_pvr.c (static inline map8 / map4), compiled for the host
-if a.gs_pvr and os.path.exists(a.gs_pvr):
-    src = open(a.gs_pvr).read()
-    fns = [re.search(r'static inline uint32_t %s\(.*?\n}\n' % n, src, re.S) for n in ('map8', 'map4')]
-    if not all(fns): check(False, 'map8 / map4 found in %s' % a.gs_pvr)
-    else:
-        sig4 = re.match(r'static inline uint32_t map4\(([^)]*)\)', fns[1].group(0)).group(1).count(',') + 1
-        prog = '#include <stdint.h>\n#include <stdio.h>\n#include <stdlib.h>\n' + fns[0].group(0) + fns[1].group(0) + r'''
-int main(int c, char **v) { uint32_t w = atoi(v[2]), h = atoi(v[3]);
-    for (uint32_t y = 0; y < h; y++) for (uint32_t x = 0; x < w; x++)
-        printf("%u\n", v[1][0] == '8' ? map8(x, y, w) : map4(x, y, w''' + (', h' if sig4 == 4 else '') + ''')); return 0; }
-'''
-        with tempfile.TemporaryDirectory() as d:
-            open(os.path.join(d, 'm.c'), 'w').write(prog)
-            subprocess.check_call(['gcc', '-O1', '-o', os.path.join(d, 'm'), os.path.join(d, 'm.c')])
-            def cmap(bits, w, h):
-                out = subprocess.run([os.path.join(d, 'm'), str(bits), str(w), str(h)], capture_output=True, text=True).stdout
-                return np.array(out.split(), np.int64)
-            b4 = [(w, h) for w, h in SIZES4 if w * h <= 512 * 512 and not np.array_equal(cmap(4, w, h), exact4(w, h))]
-            b8 = [(w, h) for w, h in SIZES8 if w * h <= 512 * 512 and not np.array_equal(cmap(8, w, h), exact8(w, h))]
-            check(not b4, 'gs_pvr.c map4 == GS model (wrong: %s)' % b4)
-            check(not b8, 'gs_pvr.c map8 == GS model (wrong: %s)' % b8)
 
 # real assets: svr.decode == the exact model's decode
 for p in a.svr:

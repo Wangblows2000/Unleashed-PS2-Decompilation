@@ -1,7 +1,7 @@
 # Gameplay smoke (unverified until a stage loads): from a fresh boot to the first playable mode, then the controls the
 # game reads in a stage: left stick run, Cross jump, Square boost, L1/R1 (triggers) quick step, Start pause/resume.
 # Watch the PNGs and input.log; vibration events (rumble lines) are expected on boost/damage if vibration is on.
-#   python3 tools/input/run_script.py tests/input/game/gameplay_smoke.pad build-snap/gdi/disc.gdi --ram32
+#   python3 tools/input/run_script.py tests/input/game/gameplay_smoke.pad build-snap/gdi/disc.gdi
 include common/boot_to_title.pad
 press CROSS
 press_until CROSS mode adventure|world|actionsonic every 30 timeout 3600

@@ -135,3 +135,10 @@ $(B)/anontest_1m.elf: $(B)/obj/anontest_1m.o $(B)/obj/dc_vmem_anon.o
 	kos-cc -o $@ $^
 anon: $(B)/anontest.elf $(B)/anontest_1m.elf
 .PHONY: anon
+# host test of src/mem/dc_heaprel.c (game heap -> ANON frame release; docs/MEMORY_FIT.md section 16.5)
+$(B)/heaprel_host: heaprel_host.c $(PORT)/src/mem/dc_heaprel.c $(PORT)/src/mem/dc_vmem.h
+	@mkdir -p $(dir $@)
+	gcc -O1 -Wall -Wno-deprecated-declarations -o $@ $<
+heaprel_host: $(B)/heaprel_host
+	$(B)/heaprel_host
+.PHONY: heaprel_host

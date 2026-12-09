@@ -10,8 +10,9 @@ WATCH  ?=
 # GS->PVR backend v2 (src/pvr, docs/PVR.md) replaces src/platform/dc_gs_pvr.c (same API, dc_gs_pvr.h); its TA and
 # texture DMA use the shared queue of src/dma/dc_dma.c (already in SRCS below).
 SRCS    = $(filter-out src/platform/dc_gs_pvr.c $(if $(filter 1,$(DIAG)),,src/platform/dc_diag_cd.c),$(wildcard src/*.c src/platform/*.c src/mem/*.c)) \
-          src/pvr/gs_pvr.c src/pvr/pvr_ta.c
+          src/pvr/gs_pvr.c src/pvr/pvr_ta.c src/pvr/dc_gfx_policy.c
 SRCS   += src/dma/dc_dma.c   # dc_disc: GD-ROM DMA straight into PS2-mapped memory (weak refs; docs/GDROM.md)
+SRCS   += src/prof/dc_hud.c   # runtime perf line, L+R trigger + Y toggles it (src/prof/dc_hud.c)
 SRCS   += $(if $(FPUDETECT),src/fpu/dc_fpu_ee.c)   # dev: EE float-semantics trap detector (docs/ABI_AUDIT.md)
 SRCS   += $(wildcard src/aica/*.c)   # AICA audio (docs/AICA.md)
 SRCS   += src/movie/m1v_dec.c src/movie/dc_movie.c src/movie/dc_mwsfd.c   # CRI Sofdec replacement (docs/MOVIE.md; sdk_map.txt MWSFD block)
@@ -20,39 +21,33 @@ SRCS   += src/movie/m1v_dec.c src/movie/dc_movie.c src/movie/dc_mwsfd.c   # CRI 
 #   tools/prof/symbolize.py, docs/SH4_PERF.md). Optional PROF_HZ (default 997). Not for release.
 PROF   ?= 0
 SRCS   += $(if $(filter 1,$(PROF)),src/prof/dc_prof.c)
-# RELEASE=1 (make dist): -DDC_RELEASE compiles out main.c's self-tests and boot diagnostics; the showcase is not linked.
-RELEASE ?= 0
-SRCS   := $(filter-out $(if $(filter 1,$(RELEASE)),src/showcase.c src/platform/dc_adx.c src/prof/dc_prof.c),$(SRCS))   # dc_adx: showcase-only player (256 KiB bss)
+# One profile (stock 16 MiB; the dev profile was removed 2026-12-09: +11 frames, no longer fits): -DDC_RELEASE compiles
+# out main.c's self-tests and boot diagnostics; the showcase and its dc_adx player (256 KiB bss) are not linked.
+SRCS   := $(filter-out src/showcase.c src/platform/dc_adx.c,$(SRCS))
 OBJS    = $(patsubst src/%.c,build/obj/%.o,$(SRCS)) build/aica/sndfi_gen.o build/vmu/vmuicon_gen.o
-KOS_CFLAGS += -Isrc -Wall $(if $(filter 1,$(DIAG)),-DDC_DIAG=1) $(if $(WATCH),-DDC_WATCH_ADDR=$(WATCH)u) $(if $(DBGRING),-DDC_DBGRING) $(if $(SQCHECK),-DDC_SQCHECK) $(if $(WDDUMP),-DDC_WD_DUMP=$(WDDUMP)u) $(if $(PAD),-DDC_PAD -DDC_PAD_STR='"$(PAD)"') $(if $(FPUDETECT),-DDC_FPU_DETECT) $(if $(filter 1,$(RELEASE)),-DDC_RELEASE) $(if $(DEVHEAP),-DDC_DEVHEAP) $(if $(ADXFTRACE),-DDC_ADXF_TRACE)
+KOS_CFLAGS += -Isrc -Wall $(if $(filter 1,$(DIAG)),-DDC_DIAG=1) $(if $(WATCH),-DDC_WATCH_ADDR=$(WATCH)u) $(if $(DBGRING),-DDC_DBGRING) $(if $(SQCHECK),-DDC_SQCHECK) $(if $(WDDUMP),-DDC_WD_DUMP=$(WDDUMP)u) $(if $(PAD),-DDC_PAD -DDC_PAD_STR='"$(PAD)"') $(if $(FPUDETECT),-DDC_FPU_DETECT) -DDC_RELEASE $(if $(DEVHEAP),-DDC_DEVHEAP) $(if $(ADXFTRACE),-DDC_ADXF_TRACE)
 
-# Build-variable stamp: changing DIAG/WATCH/SQCHECK/ASM_C/... rebuilds what they affect (platform objects, game link).
-# ASM_C=1: link the hand-written C replacements in src/game/asm_c/ (opt-in until they pass a boot; see HANDOFF).
+# Build-variable stamp: changing DIAG/WATCH/SQCHECK/TRACE/... rebuilds what they affect (platform objects, game link).
 # TRACE=0: translated functions skip the per-entry dc_trace store (dc_trace_dump in fault reports then shows nothing
-# useful); dev default 1. ARGSP=all: publish dc_mips_argsp before every translated call (default sel: only before
-# calls whose callee may read incoming stack args; src/prof/patches/mips2c_codesize.md).
-# COLD (default 1 since b10): with it the PS2 heap keeps its original extent (EndOfHeap 0x01F30000, DIRECT dc_vmem regions)
+# useful); default 0 since 2026-12-09 (the shipped setting; TRACE=1 is a debugging instrument). dc_mips_argsp is published
+# only before calls whose callee may read incoming stack args (MIPS2C_ARGSP=sel; src/prof/patches/mips2c_codesize.md).
+# .cold paging (always on since 2026-12-09; default since b10): the PS2 heap keeps its original extent (EndOfHeap 0x01F30000, DIRECT dc_vmem regions)
 # and every heap config gets its PS2 TEMP size; boots need real TLB misses (flycast: FLYCAST_FULLMMU=1, as `make run`).
-COLD ?= 1
-TRACE  ?= 1
-ARGSP  ?= sel
+TRACE  ?= 0
 export MIPS2C_TRACE = $(TRACE)
-export MIPS2C_ARGSP = $(ARGSP)
-CONFIG_VARS = DIAG=$(DIAG) WATCH=$(WATCH) DBGRING=$(DBGRING) SQCHECK=$(SQCHECK) WDDUMP=$(WDDUMP) PAD=$(PAD) ASM_C=$(ASM_C) FPUDETECT=$(FPUDETECT) TRACE=$(TRACE) ARGSP=$(ARGSP) DEVHEAP=$(DEVHEAP) RELEASE=$(RELEASE) ADXFTRACE=$(ADXFTRACE) COLD=$(COLD) VU1PROF=$(VU1PROF) GSDISP=$(GSDISP) PROF=$(PROF) PROF_HZ=$(PROF_HZ) PROF_PERIOD=$(PROF_PERIOD) PROF_FRAMES=$(PROF_FRAMES)
+export MIPS2C_ARGSP = sel
+CONFIG_VARS = DIAG=$(DIAG) WATCH=$(WATCH) DBGRING=$(DBGRING) SQCHECK=$(SQCHECK) WDDUMP=$(WDDUMP) PAD=$(PAD) FPUDETECT=$(FPUDETECT) TRACE=$(TRACE) DEVHEAP=$(DEVHEAP) ADXFTRACE=$(ADXFTRACE) VU1PROF=$(VU1PROF) GSDISP=$(GSDISP) PROF=$(PROF) PROF_HZ=$(PROF_HZ) PROF_PERIOD=$(PROF_PERIOD) PROF_FRAMES=$(PROF_FRAMES)
 ifneq ($(MAKECMDGOALS),dist)   # make dist: only its inner make (release variables) writes the stamps
 $(shell mkdir -p build; echo '$(CONFIG_VARS)' | cmp -s - build/config.stamp || echo '$(CONFIG_VARS)' > build/config.stamp)
 endif
-export ASM_C
 
 all: $(TARGET)
 
-# PVRTEX=1 (default): release backend, no runtime texture conversion; textures come from the PVN1 native AFS leaves
-# (assets/tools/integration_afs_full.patch). An upload without a record is logged as PVRTEX MISS (build-coverage bug).
-# PVRTEX=0 (development): the runtime converter is compiled in again and converts such uploads (docs/PVR.md).
-PVRTEX ?= 1
+# GS -> PVR backend: no runtime texture conversion; textures come from the PVN1 native AFS leaves (build-time
+# converter assets/tools/pvrtex). An upload without a record is logged as PVRTEX MISS (build-coverage bug).
 # GSDISP=N (dev): src/pvr/gs_pvr.c display log ("GS-DISP:" lines: DISPFB/DISPLAY values and render targets of the
 #   first N DISPFB writes); off by default (serial volume, docs/SH4_PERF.md)
-build/obj/pvr/%.o: KOS_CFLAGS += -Isrc/pvr -Isrc/platform $(if $(filter 1,$(PVRTEX)),,-DGS_PVR_DEV_CONVERT) $(if $(GSDISP),-DDC_GSDISP_LOG=$(GSDISP))
+build/obj/pvr/%.o: KOS_CFLAGS += -Isrc/pvr -Isrc/platform $(if $(GSDISP),-DDC_GSDISP_LOG=$(GSDISP))
 
 build/obj/platform/dc_vu1.o build/obj/platform/dc_vu1_native.o build/obj/platform/dc_mips_rt.o: KOS_CFLAGS += $(if $(filter 1,$(VU1PROF)),-DDC_VU1_PROF)
 build/obj/%.o: src/%.c build/config.stamp
@@ -97,6 +92,10 @@ GAME_WRAPS += func_0067D008   # fprintf: dc_heapcfg.c keeps the last stderr mess
 # console: the interrupt-driven SCIF writer (src/platform/dc_dbgio.c) puts its queued text on the line before the CPU
 # stops taking interrupts for good (abort / assert / panic / LoadExecPS2 reboot)
 GAME_WRAPS += arch_abort arch_reboot
+# graphics policy (src/pvr/dc_gfx_policy.h): the displayer draw dispatch 0x000D28B0 (syms.ld aliases func_000D28B0 to
+# it) decides particle / decoration draws per owner class (fixed policy)
+GAME_WRAPS += DisplayerBase_vfunc01
+GAME_WRAPS += func_000D57A0 func_000D56E0 func_000D5680   # game heap frees -> ANON frames (src/mem/dc_heaprel.c)
 # EE scheduling across KOS waits (src/platform/dc_ps2k_thread.c, docs/ABI_AUDIT.md section 31): a token holder that
 # blocks in KOS (cold page-in, disc / DMA / RPC wait) is an EE interrupt window; a mutex wait hands the token on
 GAME_WRAPS += genwait_wait mutex_unlock
@@ -115,7 +114,7 @@ GAME_WRAPS += $(if $(SQCHECK),func_0014B650 func_0014B7D0 func_00122000 func_003
 # Variables gamelink (or mips2c under it) reads: only these re-run it. A new variable that reaches gamelink, exported
 # ones included, goes here too. DIAG/WATCH/SQCHECK/FPUDETECT/DBGRING/WDDUMP/PAD change platform objects and the link
 # line (GAME_WRAPS), never the game objects (docs/BUILD_PERF.md).
-GAME_VARS = GAME_ROOTS=$(GAME_ROOTS) ASM_C=$(ASM_C) GAMELINK_BIN2ASM=$(GAMELINK_BIN2ASM) TRACE=$(TRACE) ARGSP=$(ARGSP)
+GAME_VARS = GAME_ROOTS=$(GAME_ROOTS) GAMELINK_BIN2ASM=$(GAMELINK_BIN2ASM) TRACE=$(TRACE)
 ifneq ($(MAKECMDGOALS),dist)   # make dist: only its inner make (release variables) writes the stamps
 $(shell mkdir -p build; echo '$(GAME_VARS)' | cmp -s - build/game.stamp || echo '$(GAME_VARS)' > build/game.stamp)
 endif
@@ -157,7 +156,7 @@ build/obj/vu1/%.o: build/vu1/gen/%.c src/platform/dc_vu1_rt.h src/platform/dc_vu
 	@mkdir -p $(dir $@)
 	kos-cc $(VU_CFLAGS) -c $< -o $@
 
-# COLD=1 (16 MiB build, docs/MEMORY_FIT.md): game objects outside the measured hot set (src/mem/hot.txt, from
+# .cold paging (16 MiB, docs/MEMORY_FIT.md): game objects outside the measured hot set (src/mem/hot.txt, from
 # tests/mem/covreport.py --hot) and the never-paged set (src/mem/pinned.txt, tests/mem/pinned.py: interrupt
 # handlers, code that may run with interrupts masked) are linked at VMA 0x40000000 (.cold) and paged from COLD.BIN
 # by src/mem/dc_cold.c.
@@ -165,12 +164,10 @@ build/obj/vu1/%.o: build/vu1/gen/%.c src/platform/dc_vu1_rt.h src/platform/dc_vu
 # docs/MEMORY_FIT.md section 12). A DEFLATE page saves disc space and costs an inflate on every page-in; a stored
 # page is read straight into the frame (plain speed). COLD_SAVING (bytes, K/M = 10^3/10^6): compress the pages
 # paged in least, by the page-ins per cold function measured in game boots (COLD_TEMP, coldpack.py --temp-export),
-# until COLD_SAVING is saved; the rest stay stored. Empty: every page that shrinks. COLDPACK=0: the plain image.
-COLDPACK ?= 1
+# until COLD_SAVING is saved; the rest stay stored. Empty: every page that shrinks.
 COLD_SAVING ?= 3.5M
 COLD_TEMP ?= src/mem/cold_temp.txt
-COLDPACK_ARGS = $(if $(filter 0,$(COLDPACK)),--raw,$(if $(COLD_SAVING),--target-saving $(COLD_SAVING) $(addprefix --temp ,$(wildcard $(COLD_TEMP)))))
-ifeq ($(COLD),1)
+COLDPACK_ARGS = $(if $(COLD_SAVING),--target-saving $(COLD_SAVING) $(addprefix --temp ,$(wildcard $(COLD_TEMP))))
 # Pinned set (never paged, tests/mem/pinned.py, docs/MEMORY_FIT.md section 8) from the current link, never a stale
 # list. build/pinned.txt starts as a copy of src/mem/pinned.txt. After every link, PINCHECK runs the link's own
 # analysis (PS2 closure cached in build/pinned_ps2.pkl: ~8 s unless pinned.py, the inventory or the linked function
@@ -179,21 +176,26 @@ ifeq ($(COLD),1)
 # objects, so the second link converges; a second miss fails the build and removes the ELF.
 build/pinned.txt: | src/mem/pinned.txt
 	cp src/mem/pinned.txt $@
-COLDSPLIT = python3 tests/mem/coldsplit.py build/game/objs.list src/mem/hot.txt build/cold.ld --objdir build/obj/vu1 --pinned build/pinned.txt
+COLDSPLIT = python3 tests/mem/coldsplit.py build/game/objs.list build/hot_eff.txt build/cold.ld --objdir build/obj/vu1 --pinned build/pinned.txt --order src/mem/cold_order.txt
 PINCHECK  = python3 tests/mem/pinned.py $@ build/pinned.txt --cache build/pinned_ps2.pkl --report build/pinned.tsv --verify
-build/cold.ld: build/game/objs.list src/mem/hot.txt build/pinned.txt tests/mem/coldsplit.py
+# hot set actually used: src/mem/hot.txt minus src/mem/demote.txt (boot-only resident code, docs/MEMORY_FIT.md section 17)
+build/hot_eff.txt: src/mem/hot.txt src/mem/demote.txt
+	grep -vxFf src/mem/demote.txt src/mem/hot.txt > $@ || true
+build/cold.ld: build/game/objs.list build/hot_eff.txt build/pinned.txt tests/mem/coldsplit.py src/mem/cold_order.txt
 	$(COLDSPLIT)
 COLD_LD  = build/cold.ld
 COLD_LDF = KOS_LDFLAGS="$(subst $(KOS_BASE)/utils/ldscripts/shlelf.xc,$(abspath build/cold.ld),$(KOS_LDFLAGS))"
-endif
-# COLD=1 keeps the relocations in the ELF (--emit-relocs; not in 1ST_READ.BIN or COLD.BIN): PINCHECK follows the SH-4
+# The link keeps the relocations in the ELF (--emit-relocs; not in 1ST_READ.BIN or COLD.BIN): PINCHECK follows the SH-4
 # references of pinned functions through them (a word scan would match float constants in the .cold range)
 EMIT_RELOCS = -Wl,--emit-relocs
-GAME_LINK = $(COLD_LDF) kos-c++ -o $@ $(OBJS) $(VU1_OBJS) $(VU0_OBJS) @build/game/objs.list build/game/stubs.o build/game/fnptr.o build/game/wide_ind.o build/game/syms.ld $(foreach w,$(GAME_WRAPS),-Wl,--wrap=$(w)) $(if $(filter 1,$(COLD)),$(EMIT_RELOCS))
-$(TARGET): $(OBJS) $(VU1_OBJS) $(VU0_OBJS) build/game/objs.list build/game/stubs.o build/config.stamp $(COLD_LD)   # GAME_WRAPS
+# GAMETEXT: markers around the game objects: every resident game object's text lies between them (input-file order),
+# the range dc_ps2k_thread.c preempts asynchronously (docs/ABI_AUDIT.md section 34; .cold: coldsplit.py __cold_game_end)
+GAMETEXT = build/obj/gametext/dc_gametext_begin.o build/obj/gametext/dc_gametext_end.o
+GAME_LINK = $(COLD_LDF) kos-c++ -o $@ $(OBJS) $(VU1_OBJS) $(VU0_OBJS) $(word 1,$(GAMETEXT)) @build/game/objs.list $(word 2,$(GAMETEXT)) build/game/stubs.o build/game/fnptr.o build/game/wide_ind.o build/game/syms.ld $(foreach w,$(GAME_WRAPS),-Wl,--wrap=$(w)) $(EMIT_RELOCS)
+$(TARGET): $(OBJS) $(VU1_OBJS) $(VU0_OBJS) $(GAMETEXT) build/game/objs.list build/game/stubs.o build/config.stamp $(COLD_LD)   # GAME_WRAPS
 	$(GAME_LINK)
-	$(if $(filter 1,$(COLD)),$(PINCHECK) || { [ $$? = 3 ] && $(COLDSPLIT) && $(GAME_LINK) && $(PINCHECK); } || { rm -f $@; false; })
-	$(if $(filter 1,$(COLD)),python3 src/mem/tools/coldpack.py $@ $(DISC)/COLD.BIN $(COLDPACK_ARGS),rm -f $(DISC)/COLD.BIN)
+	$(PINCHECK) || { [ $$? = 3 ] && $(COLDSPLIT) && $(GAME_LINK) && $(PINCHECK); } || { rm -f $@; false; }
+	python3 src/mem/tools/coldpack.py $@ $(DISC)/COLD.BIN $(COLDPACK_ARGS)
 
 clean:
 	rm -rf build
@@ -206,6 +208,12 @@ GAME ?= $(HOME)/Desktop/game
 build/test_adxf: tests/test_adxf.c src/platform/cri_adxf_dc.c src/platform/cri_adxf_dc.h src/platform/dc_inflate.c
 	@mkdir -p build
 	cc -O2 -Wall -Isrc/platform tests/test_adxf.c src/platform/cri_adxf_dc.c src/platform/dc_inflate.c -o $@
+# SE bank pack host test: DCZ2 SKIP segments never written, partial reads zero them, pack bytes == converted SPU parts
+build/test_sebank: tests/aica/host_sebank.c src/aica/sebank.c src/aica/sebank.h src/platform/cri_adxf_dc.c src/platform/dc_inflate.c
+	cc -O2 -Wall -Isrc/platform -Isrc/aica tests/aica/host_sebank.c src/platform/cri_adxf_dc.c src/platform/dc_inflate.c src/aica/sebank.c -o $@
+test_sebank: build/test_sebank $(ST)/aica
+	python3 tests/aica/mk_sebank_test.py build/test_sebank.d 3 4723 3050 && build/test_sebank build/test_sebank.d 3 4723 3050
+.PHONY: test_sebank
 test: build/test_adxf
 	build/test_adxf $(GAME)/PS2ROOT assets/extracted/oneps2/raw
 .PHONY: test
@@ -289,6 +297,8 @@ $(ST)/t4plan: $(ST)/extract $(ST)/buttons $(A)/tools/pvrtex/t4_plan.py $(PVRTEX_
 	PVRTEX_OUT=$(PVRTEX_OUT) $(PY) $(A)/tools/pvrtex/t4_plan.py $(A) $(PVRTEX_OUT)/t4_plan.tsv && touch $@
 $(ST)/ramplan: $(ST)/extract $(ST)/t4plan $(ST)/buttons $(ST)/vmutext $(BTN)/afs_plugin.py $(VMT)/afs_plugin.py $(A)/tools/build_dc_afs.py $(A)/tools/pvrtex/ram_plan.py $(PVRTEX_DEPS)
 	PVRTEX_OUT=$(PVRTEX_OUT) $(PY) $(A)/tools/pvrtex/ram_plan.py $(A) --jobs 2 --plugin $(A)/tools/pvrtex/afs_plugin.py --plugin $(VMT)/afs_plugin.py --plugin $(BTN)/afs_plugin.py && touch $@
+# The AICA plugin also splits every SE bank: its wave data (SPU part) goes to $(DISC)/SEBANK.BIN, written by the same run
+# (plugin PACK); the AFS leaf keeps a stub and DCZ2 SKIP segments the reader never writes (docs/AICA.md "SE bank pack").
 $(ST)/afs: $(ST)/extract $(ST)/t4plan $(ST)/buttons $(ST)/vmutext $(ST)/aica $(ST)/ramplan $(BTN)/afs_plugin.py $(VMT)/afs_plugin.py $(A)/tools/build_dc_afs.py $(PVRTEX_DEPS) src/aica/tools/afs_plugin_aica.py
 	@mkdir -p $(DISC)
 	PVRTEX_OUT=$(PVRTEX_OUT) $(PY) $(A)/tools/build_dc_afs.py $(A) $(DISC)/ONEPS2.AFS $(AFS_FLAGS) $(AFS_PLUGINS) && touch $@
@@ -358,14 +368,14 @@ build/gdi/disc.gdi: $(TARGET) $(ASSET_DEPS) $(ST)/ovl tools/make_gdi.py tools/va
 	@touch $@
 gdi: build/gdi/disc.gdi
 run: gdi
-	$(if $(filter 1,$(COLD)),FLYCAST_FULLMMU=1 )tools/run_flycast.sh build/gdi/disc.gdi 1800
+	FLYCAST_FULLMMU=1 tools/run_flycast.sh build/gdi/disc.gdi 1800
 # Scripted controller (tools/input, docs/INPUT_TEST.md): drives the game through the Maple bus like a player, with a VMU
 # in A1 and a vibration pack in A2, and checks serial markers. Exit status = pass/fail; output build-input/run_<name>/.
-#   make play [SCRIPT=tests/input/game/options.pad] [RAM32=0]     make input-regress (title, options, new game)
+#   make play [SCRIPT=tests/input/game/options.pad]     make input-regress (title, options, new game)
 #   make input-padtest: DS2 semantics of the pad path (src/platform/dc_rpc_pad.c) on a test ELF, stock pad and full
 #   controller (Z/C/D -> Select/L2/R2); no game build needed
 SCRIPT ?= tests/input/game/title_menu.pad
-INPUT_RUN = python3 tools/input/run_script.py $(1) build/gdi/disc.gdi $(if $(filter 0,$(RAM32)),,--ram32)
+INPUT_RUN = python3 tools/input/run_script.py $(1) build/gdi/disc.gdi   # stock 16 MiB only (2026-12-09)
 play: gdi
 	$(call INPUT_RUN,$(SCRIPT))
 input-regress: gdi
@@ -377,14 +387,18 @@ input-padtest:
 	python3 tools/input/run_script.py tests/input/padtest.pad build-input/padtest.elf
 	python3 tools/input/run_script.py tests/input/padtest_full.pad build-input/padtest.elf --out build-input/run_padtest_full
 .PHONY: play input-regress input-padtest
-# Distributable: release profile (DC_RELEASE main.c, TRACE=0: no per-entry trace store in translated code, every dev
+# Distributable: the one profile (DC_RELEASE main.c, TRACE=0: no per-entry trace store in translated code, every dev
 # switch off), movies included, compact track 3 (no padding to the end of the high-density area), category size report,
 # whole-file content check, 700 MB cap (decimal, CD-R safe). Output build/dist/. Builds in build/ like a dev build: the
 # next dev build re-keys the TRACE-dependent mips2c objects (object-store hits once both sets were built).
-DIST_VARS = RELEASE=1 TRACE=0 MOVIES=1 DIAG=0 WATCH= DBGRING= SQCHECK= WDDUMP= PAD= FPUDETECT= DEVHEAP= ADXFTRACE= VU1PROF=
+DIST_VARS = TRACE=0 MOVIES=1 DIAG=0 WATCH= DBGRING= SQCHECK= WDDUMP= PAD= FPUDETECT= DEVHEAP= ADXFTRACE= VU1PROF=
 dist:
 	$(MAKE) $(DIST_VARS) $(TARGET) assets $(ST)/ovl
 	python3 tools/make_gdi.py $(TARGET) $(DISC) build/dist --layout compact
 	python3 -I assets/tools/disc_budget.py $(DISC) --boot build/dist/1ST_READ.BIN
 	python3 tools/validate_gdi.py build/dist $(DISC) --full --cap 700000000
 .PHONY: assets gdi run dist test_vu0
+# CD-R self-boot DiscJuggler image of the same content as the GDI (tools/make_cdi.py; cdi4dc at $CDI4DC). Output build/unleashed.cdi.
+cdi: $(TARGET) assets $(ST)/ovl tools/make_cdi.py
+	tools/memguard.sh 1500 python3 tools/make_cdi.py $(TARGET) $(DISC) build/unleashed.cdi $(GDI_EXCL)
+.PHONY: cdi

@@ -228,6 +228,45 @@ runtime.
    rebuilds only the leaves it touches. Warm caches: 177-235 s (2 jobs, host under load). Residual per entry: `PVRTEX_OUT/ram_plan.txt`;
    check a built AFS with `tests/pvr/ram_delta.py ASSETS ONEPS2.AFS [--detail IDS]` (exit 1 while any entry is larger).
 
+## Graphics policy (simplification switches, `src/pvr/dc_gfx_policy.h`)
+User directive (2026-12-09): simplify graphics for playability and performance through central switches, with the
+original paths kept behind them. One decision point per category; nothing touches collision, physics, gameplay logic or
+hit detection. Defaults first; FULL = original. `-DDC_GFX_ORIGINAL` (KOS_CFLAGS) or `dc_gfx_set()` (run time, applied at
+the next presented frame) restores everything. Report: `GFX:` lines after each `GS-PVR:` report (decisions; displayer
+draws; owner-class histogram `vptr:draws`, to map further classes from `analysis/naming/class_map.tsv`).
+
+| Category | Decision point | Rule | Switch |
+|---|---|---|---|
+| Shadow | `gs_pvr.c` `gfx_class` (build_full) | offscreen target (not screen-class) whose first non-clear draw is untextured geometry = SHADOW (silhouette pass; a blur of it stays SHADOW). Its draws are not recorded (no scene, no RTT); a draw that samples it (the ground projection) gets a 64x64 ARGB4444 radial blob over the target's extent, with the game's geometry, UVs, depth test and order, TR SRCALPHA/INVSRCALPHA, alpha `blob_alpha` (0x50), no depth write | BLOB / OFF / FULL |
+| Post-processing | same | offscreen target fed from a render target = POSTFX (reduction / blur / glare buffers); draws into it, draws sampling it, and a screen target sampled into itself are dropped. The present copy (screen target -> another screen target, the game's FBP 0 -> FBP 0x70 copy) is never touched | OFF / FULL |
+| Particles | game draw dispatch `DisplayerBase_vfunc01` 0x000D28B0 (`ld --wrap`, `dc_gfx_policy.c`) | owner (displayer +0x28) with vptr (+0x1C) NepsTask 0x00850EF0: THIN draws every effect while the previous frame drew at most `part_keep_below` (4) of them (lone hit / ring / damage cues), else 1 in `part_keep_1_in` (3) by a stable per-instance hash; simulation (NepsTask_vfunc03) runs unchanged. Spawn: the game's own live-effect cap `D_008714B4` (200; read only by the spawn func_002AF480, never written by the game) is set once per presented frame to `part_cap` (64) under THIN, 0 under OFF, the game's value under FULL; at the cap the game kills its oldest killable effect (node flag b2 == 1) or refuses the spawn with -1, its own heap-low path | THIN / OFF / FULL |
+| Decoration | same dispatch | owner vptr in the decor table (GimCommonDecoration 0x00859CD0): draw skipped; its update and the collision it sets up (func_00461570) run unchanged | CULL / FULL |
+
+Evidence: `tests/pvr/pvrtest_gfx.c` (game-shaped shadow + bloom passes; flycast, deterministic, PNG per mode): FULL 5 scenes
+/ 4 RTT / 2 capture copies per frame, defaults 2 scenes / 1 RTT / 0 copies, OFF 2 / 1 / 0, FULL again restores 5 / 4 / 2.
+vstress (no offscreen targets): identical prims / verts, frame time within 0.05 %. Dragon Road on b39 (plain vs policy GDI, same pad):
+both stop presenting after MActionSonic state 7 (no stage frames, no CHN.AIX); title 34.7 vs 34.8 ms/frame, 401 vs 400
+prims/frame, 2 scenes / 1 RTT per frame in both; no policy decision fires before gameplay. Open: the classes are inferred from GS
+target shapes; confirm on stage frames that the character shadow pass is an offscreen silhouette (docs above: White
+Sonic) and which displayer owners the stages draw (`GFX: draw owners`); effect-id keep list for particles (spawn
+func_002AF780 ids) not wired.
+
+Main RAM behind the skipped features (2026-12-09, for the 16 MiB fit, docs/MEMORY_FIT.md 16):
+- Shadow and post-processing targets have no main-RAM storage in this backend: every render target is VRAM (RTT,
+  RGB565), and the PS2 game keeps them in GS memory, not in EE RAM. Skipping them saves VRAM (the RTT of each
+  dropped target) and TA pool entries, not main RAM. The blob texture is built in an 8 KiB temporary that is freed.
+- Particles are the one main-RAM lever: new effects allocate from game heap 5 (PARTICLE; `HeapStack_Push(5)` only in
+  func_002AF480 and NepsTask_vfunc03). PS2 sizes: 0x400 in config 0, 1,000 KiB in configs 1 and 2, 1,600 KiB in
+  config 3; the spawn refuses below 100 KiB total free, so effects can use up to 900 / 1,500 KiB. With demand-backed
+  PS2 memory only touched pages cost RAM, so the spawn cap bounds it. Drawing fewer effects alone saves nothing, so the
+  cap is the policy's RAM switch. Meter: `GFX: particles cap ...` line (most effects drawn in a frame; heap 5 used /
+  peak since the layout switch / smallest largest-free block, same arithmetic as func_000D6420 / func_000D63F0,
+  read-only), per GS-PVR report.
+- `ta_pool` (256 KiB .bss, MEMORY_FIT 16.4 item 8): vstress (stg061 real assets, no offscreen targets, so no policy
+  decision) fills all 256 KiB in every phase and flushes mid-frame from 1x on, so the pool cannot shrink without more
+  flushes; the policy lowers the stage load (dropped shadow / postfx / particle prims never enter the pool), to be
+  measured with the `TA pool ... peak` figure once a stage runs at 16 MiB.
+
 ## Hardware ledger
 | PS2 operation | Replacement | DC hardware | Status | Differences | Evidence |
 |---|---|---|---|---|---|

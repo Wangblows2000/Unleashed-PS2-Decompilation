@@ -1,0 +1,28 @@
+EE thread stacks: 4 x the PS2 size clamped to [8 KiB, 512 KiB] instead of [64 KiB, 512 KiB] (docs/MEMORY_FIT.md
+section 16.4 item 4): 240 KiB of KOS heap with the 5 game threads. Measured high water <= 3,192 B (stage).
+  git apply ports/dreamcast/src/mem/ee_stack_clamp.patch
+--- a/ports/dreamcast/src/platform/dc_ps2k_thread.c
++++ b/ports/dreamcast/src/platform/dc_ps2k_thread.c
+@@ -29,8 +29,11 @@
+  *    (tools/audit/native_waits.py enforces it), so they cannot wait for a token-less EE thread.
+  *    If the EE is idle (cur == 0) the woken thread is dispatched immediately from any context.
+  *    Residual: pure game code that loops without a syscall, EI, native wait or page fault is not preempted.
+- *  - Stacks: ThreadParam.stack is ignored (KOS allocates). Size = 4 * stack_size clamped to [64K, 512K] because
+- *    translated C frames are larger than MIPS ones.
++ *  - Stacks: ThreadParam.stack is ignored (KOS allocates). Size = 4 * stack_size clamped to [8K, 512K] because
++ *    translated C frames are larger than MIPS ones. Measured high water (b28, Dragon Road stage, stackguard STK
++ *    lines; emulator): thread 2 (PS2 2 KiB) 188 B, 3 (4 KiB) 3,192 B, 4 (4 KiB) 2,888 B, 5 (8 KiB) 772 B,
++ *    6 (2 KiB) 808 B, i.e. at most 0.78 x the PS2 size; 4 x leaves 5x margin. The old 64 KiB floor cost 240 KiB of
++ *    KOS heap (docs/MEMORY_FIT.md section 16.4 item 4); overflow is still caught by the canary bottom.
+  *  - gp_reg is not loaded (translated code addresses globals absolutely).
+  *  - ExitThread on the main thread parks it forever (KOS main cannot be torn down).
+  *  - Blocking calls (Sleep/WaitSema) made from a KOS thread that is not an EE thread are fatal (no fake success).
+@@ -347,7 +350,7 @@
+         int id = (int)a0;
+         if (id < 2 || !tvalid(id) || thr[id].status != TH_DORMANT || thr[id].zap) return (uint32_t)-1;
+         size_t ss = (size_t)thr[id].stack_size * 4;
+-        if (ss < 0x10000) ss = 0x10000;
++        if (ss < 0x2000) ss = 0x2000;
+         if (ss > 0x80000) ss = 0x80000;
+         thr[id].arg = a1; thr[id].prio = thr[id].init_prio; thr[id].wakeups = 0; thr[id].wait_type = TW_NONE; thr[id].di = 0;
+         sem_destroy(&thr[id].gate); sem_init(&thr[id].gate, 0);

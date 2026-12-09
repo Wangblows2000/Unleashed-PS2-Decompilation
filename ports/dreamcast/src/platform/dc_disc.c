@@ -26,6 +26,7 @@
 #include <kos/sem.h>
 #include <kos/timer.h>
 #include <arch/cache.h>
+#include <arch/irq.h>
 
 dc_disc_stats_t dc_disc_stats;
 uint32_t dc_disc_sim_kbps, dc_disc_sim_seek_us;
@@ -58,10 +59,132 @@ static int dma_ok(const void *buf) {
     return dc_disc_use_dma && !(a & 31) && a >= 0x80000000u && a < 0xC0000000u;
 }
 
+/* ---- I/O accounting (always on; docs/GDROM.md "I/O accounting") ----
+ * flycast transfers at about 1.8 MB/s and models no seek time; a real drive seeks for about 70 ms + 130 ms x
+ * sqrt(distance / 360,000 sectors) whenever a command does not continue the previous one, plus about 2 ms per
+ * command. Every drive command is counted per class (the opened file whose extent holds the LBA) with that projected
+ * hardware time. One "[io]" line every IO_PERIOD_MS of activity (deltas), and one "[io] load" summary per burst of
+ * non-stream reads (a burst ends after IO_GAP_MS without one: a game transition = one load burst). Reader thread only
+ * (every command is issued there, or by a done() handler running on it), so no lock. */
+enum { IOC_OTHER, IOC_AFS, IOC_SEBANK, IOC_COLD, IOC_STREAM, IOC_PSDATA, IOC_OVL, IOC_N };
+static const char *const ioc_name[IOC_N] = { "other", "afs", "sebank", "cold", "stream", "psdata", "ovl" };
+typedef struct { uint32_t cmds, sct, seeks; uint64_t proj_us, seek_us, emu_us; } io_acc;
+static io_acc g_io[IOC_N], g_io_per[IOC_N], g_io_burst[IOC_N];   /* totals; at the last [io] line; at burst start */
+#define IO_EXT 32
+static struct { uint32_t lba, end; uint8_t cls; } g_ext[IO_EXT];
+static int g_next_ext;
+static uint32_t g_hd = 0xFFFFFFFFu;             /* drive head model: LBA after the previous command */
+static uint64_t g_io_last_line, g_burst_t0, g_burst_last;
+static int g_burst;
+#define IO_PERIOD_MS 5000u
+#define IO_GAP_MS    1000u
+static int io_class_of_path(const char *p) {
+    char u[64]; size_t i, n = strlen(p);
+    const char *e;
+    if (n > sizeof u - 1) p += n - (sizeof u - 1), n = sizeof u - 1;
+    for (i = 0; i <= n; i++) u[i] = (char)toupper((unsigned char)p[i]);
+    e = strrchr(u, '.');
+    if (strstr(u, "ONEPS2.AFS")) return IOC_AFS;
+    if (strstr(u, "SEBANK.BIN")) return IOC_SEBANK;
+    if (strstr(u, "COLD.BIN")) return IOC_COLD;
+    if (strstr(u, "PSDATA.BIN")) return IOC_PSDATA;
+    if (strstr(u, "OVL") || (e && !strcmp(e, ".OVL"))) return IOC_OVL;
+    if (e && (!strcmp(e, ".ADX") || !strcmp(e, ".AIX") || !strcmp(e, ".AHX") || !strcmp(e, ".SFD") || !strcmp(e, ".AST")))
+        return IOC_STREAM;
+    return IOC_OTHER;
+}
+static void io_note_file(const char *path, uint32_t lba, uint32_t size) {   /* dc_disc_open: remember the extent */
+    int i, c = io_class_of_path(path);
+    uint32_t end = lba + (size + 2047) / 2048;
+    if (c == IOC_OTHER) return;
+    for (i = 0; i < g_next_ext; i++) if (g_ext[i].lba == lba) return;
+    irq_mask_t o = irq_disable();                                 /* callers on any thread; the reader reads */
+    if (g_next_ext < IO_EXT) {
+        g_ext[g_next_ext].lba = lba; g_ext[g_next_ext].end = end; g_ext[g_next_ext].cls = (uint8_t)c;
+        g_next_ext++;
+    }
+    irq_restore(o);
+}
+static int io_class(uint32_t lba) {
+    for (int i = 0; i < g_next_ext; i++) if (lba >= g_ext[i].lba && lba < g_ext[i].end) return g_ext[i].cls;
+    return IOC_OTHER;
+}
+static uint32_t isqrt(uint32_t x) { uint32_t r = 0, b = 1u << 30; while (b > x) b >>= 2;
+    while (b) { if (x >= r + b) { x -= r + b; r = (r >> 1) + b; } else r >>= 1; b >>= 2; } return r; }
+static uint32_t io_seek_us(uint32_t from, uint32_t to) {          /* 70 ms + 130 ms * sqrt(d / 360000) */
+    uint32_t d = from > to ? from - to : to - from;
+    return 70000u + (uint32_t)(130000ull * isqrt(d) / 600u);
+}
+static void io_fmt(char *b, size_t bn, const io_acc *a, const io_acc *base) {   /* per-class deltas, non-zero only */
+    size_t o = 0;
+    b[0] = 0;
+    for (int c = 0; c < IOC_N && o < bn; c++) {
+        uint32_t cm = a[c].cmds - base[c].cmds;
+        if (!cm) continue;
+        o += (size_t)snprintf(b + o, bn - o, " | %s %u cmd %u sct %u seek %u ms", ioc_name[c], (unsigned)cm,
+                              (unsigned)(a[c].sct - base[c].sct), (unsigned)(a[c].seeks - base[c].seeks),
+                              (unsigned)((a[c].proj_us - base[c].proj_us) / 1000));
+    }
+}
+static void io_sum(const io_acc *a, const io_acc *base, uint32_t *cm, uint32_t *sk, uint32_t *sc, uint64_t *pj, uint64_t *sj, uint64_t *em) {
+    *cm = *sk = *sc = 0; *pj = *sj = *em = 0;
+    for (int c = 0; c < IOC_N; c++) {
+        *cm += a[c].cmds - base[c].cmds; *sk += a[c].seeks - base[c].seeks; *sc += a[c].sct - base[c].sct;
+        *pj += a[c].proj_us - base[c].proj_us; *sj += a[c].seek_us - base[c].seek_us; *em += a[c].emu_us - base[c].emu_us;
+    }
+}
+static void io_burst_end(void) {
+    char b[400];
+    uint32_t cm, sk, sc; uint64_t pj, sj, em;
+    io_sum(g_io, g_io_burst, &cm, &sk, &sc, &pj, &sj, &em);
+    io_fmt(b, sizeof b, g_io, g_io_burst);
+    printf("[io] load t=%u..%u ms (%u ms): %u cmd %u sct (%u KiB) %u seek, projected HW %u ms (seek %u, transfer+cmd %u), emulator drive %u ms%s\n",
+           (unsigned)g_burst_t0, (unsigned)g_burst_last, (unsigned)(g_burst_last - g_burst_t0), (unsigned)cm, (unsigned)sc,
+           (unsigned)(sc * 2u), (unsigned)sk, (unsigned)(pj / 1000), (unsigned)(sj / 1000), (unsigned)((pj - sj) / 1000),
+           (unsigned)(em / 1000), b);
+    g_burst = 0;
+}
+static void io_tick(uint64_t now_ms) {                            /* reader thread: periodic line, burst end */
+    if (g_burst && now_ms - g_burst_last >= IO_GAP_MS) io_burst_end();
+    if (now_ms - g_io_last_line >= IO_PERIOD_MS) {
+        uint32_t cm, sk, sc; uint64_t pj, sj, em;
+        io_sum(g_io, g_io_per, &cm, &sk, &sc, &pj, &sj, &em);
+        if (cm) {
+            char b[400];
+            io_fmt(b, sizeof b, g_io, g_io_per);
+            printf("[io] t=%u ms +%u ms: %u cmd %u sct %u seek, projected HW %u ms (seek %u), emulator drive %u ms%s\n",
+                   (unsigned)now_ms, (unsigned)(now_ms - g_io_last_line), (unsigned)cm, (unsigned)sc, (unsigned)sk,
+                   (unsigned)(pj / 1000), (unsigned)(sj / 1000), (unsigned)(em / 1000), b);
+            memcpy(g_io_per, g_io, sizeof g_io);
+        }
+        g_io_last_line = now_ms;
+    }
+}
+static void io_account(uint32_t lba, uint32_t n, uint64_t emu_us) {
+    int c = io_class(lba);
+    io_acc *a = &g_io[c];
+    uint64_t now = timer_ms_gettime64();
+    uint32_t sk = lba != g_hd ? (g_hd == 0xFFFFFFFFu ? 70000u : io_seek_us(g_hd, lba)) : 0;
+    a->cmds++; a->sct += n; a->emu_us += emu_us;
+    if (sk) { a->seeks++; a->seek_us += sk; }
+    a->proj_us += sk + 2000u + (uint64_t)n * 2048u * 1000000u / 1800000u;
+    g_hd = lba + n;
+    if (c != IOC_STREAM) {
+        if (!g_burst) { g_burst = 1; g_burst_t0 = now; memcpy(g_io_burst, g_io, sizeof g_io);
+                        g_io_burst[c].cmds--; g_io_burst[c].sct -= n; g_io_burst[c].emu_us -= emu_us;   /* include this one */
+                        if (sk) { g_io_burst[c].seeks--; g_io_burst[c].seek_us -= sk; }
+                        g_io_burst[c].proj_us -= sk + 2000u + (uint64_t)n * 2048u * 1000000u / 1800000u; }
+        g_burst_last = now;
+    }
+    io_tick(now);
+}
+
 static int cmd_read(uint32_t lba, uint32_t n, void *buf, int dma) {
     int r = -1, tries;
     for (tries = 0; tries <= RETRIES; tries++) {
+        uint64_t t0 = timer_us_gettime64();
         r = dma ? cdrom_read_sectors_ex(buf, lba + 150, n, true) : cdrom_read_sectors(buf, lba + 150, n);  /* FAD = LBA + 150 */
+        io_account(lba, n, timer_us_gettime64() - t0);
         if (r == ERR_OK) return 0;
         dc_disc_stats.retries++;
         printf("DISC: read lba %u x%u %s failed (%d), try %d\n", (unsigned)lba, (unsigned)n, dma ? "dma" : "pio", r, tries + 1);
@@ -145,7 +268,7 @@ static void *reader(void *arg) {
         dc_disc_req *r;
         int32_t st;
         g_phase = 0;
-        sem_wait(&g_qsem);
+        if (sem_wait_timed(&g_qsem, 250) < 0) { io_tick(timer_ms_gettime64()); continue; }   /* idle: burst end, [io] */
         mutex_lock(&g_q);
         r = g_head;
         if (r) { g_head = r->next; if (!g_head) g_tail = 0; r->next = 0; }
@@ -347,11 +470,15 @@ int dc_disc_init(void) {
     cd_toc_t toc;
     uint32_t lba = 45000;
     static uint8_t pvd[2048] __attribute__((aligned(32)));
-    int i;
+    int i, hd, found = 0;
     cdrom_reinit();
-    if (cdrom_read_toc(&toc, true) == 0) {
+    /* GD-ROM: high-density TOC, track 3 at LBA 45000. CD-R (multisession self-boot, tools/make_cdi.py): the drive has no
+     * high-density area, so use the low-density TOC; its last CTRL=4 track is session 2 (data, LBA 11702). */
+    for (hd = 1; hd >= 0 && !found; hd--) {
+        if (cdrom_read_toc(&toc, hd) != 0) continue;
+        if (TOC_TRACK(toc.first) < 1 || TOC_TRACK(toc.last) > 99 || TOC_TRACK(toc.first) > TOC_TRACK(toc.last)) continue;
         for (i = TOC_TRACK(toc.last); i >= TOC_TRACK(toc.first); i--)
-            if (TOC_CTRL(toc.entry[i - 1]) == 4) { lba = TOC_LBA(toc.entry[i - 1]) - 150; break; }
+            if (TOC_CTRL(toc.entry[i - 1]) == 4) { lba = TOC_LBA(toc.entry[i - 1]) - 150; found = 1; break; }
     }
     start_reader();
     if (dc_disc_read_lba(lba + 16, 1, pvd) || memcmp(pvd, "\001CD001", 6)) return -1;
@@ -374,6 +501,7 @@ static int namecmp(const uint8_t *rec, const char *name, size_t len) {
 int dc_disc_open(const char *path, dc_disc_file *out) {
     uint32_t lba = g_root_lba, size = g_root_size;
     uint8_t sec[2048];
+    const char *p0 = path;
     while (*path == '/' || *path == '\\') path++;
     while (*path) {
         const char *e = path;
@@ -395,6 +523,7 @@ int dc_disc_open(const char *path, dc_disc_file *out) {
         while (*path == '/' || *path == '\\') path++;
     }
     out->lba = lba; out->size = size;
+    io_note_file(p0, lba, size);
     return 0;
 }
 

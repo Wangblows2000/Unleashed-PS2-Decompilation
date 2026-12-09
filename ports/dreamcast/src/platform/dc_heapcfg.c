@@ -118,6 +118,8 @@ uint32_t __wrap_func_000D61D0(uint32_t cfg, uint32_t a1, uint32_t a2, uint32_t a
         saved = 1;
     }
     if (cfg < NCFG) fit(cfg);
+    extern void dc_heaprel_switch(uint32_t cfg) __attribute__((weak));
+    if (dc_heaprel_switch) dc_heaprel_switch(cfg);   /* ANON frames of the old layout's free pages (src/mem/dc_heaprel.c) */
     uint32_t r = __real_func_000D61D0(cfg, a1, a2, a3, t0, t1, t2, t3, f12, f13, f14, f15, f16, f17, f18, f19);
     uint32_t base = W32(HEAP_BLOCK_BASE), end = base + W32(HEAP_BLOCK_SIZE);
     for (int i = 0; i < NHEAP; i++) {

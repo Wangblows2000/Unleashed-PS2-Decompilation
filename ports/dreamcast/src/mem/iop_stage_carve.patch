@@ -1,0 +1,67 @@
+--- a/src/aica/sndf.c
++++ b/src/aica/sndf.c
+@@ -12,6 +12,7 @@
+ #include "iop_rt.h"
+ #include "iop_env.h"
+ #include "aica_sd.h"
++#include "../mem/dc_vmem.h"   /* dc_vm_anon_carve: IOP staging windows out of the ANON pool */
+ 
+ static int up;
+ static void *iop_or_heap(uint32_t a, uint32_t n, int create);
+@@ -70,15 +71,35 @@
+  * windows keyed by IOP address. */
+ #define HEAP_LO 0x00100000u
+ #define HEAP_HI 0x00200000u
+-static struct { uint32_t a, n; uint8_t *p; } win[8];
++static struct { uint32_t a, n; uint8_t *p; uint8_t carved; } win[8];
++/* Staging windows of 32 KiB and more (the 192 KiB SE bank buffer) come out of the ANON pool, not the KOS heap: the
++ * pool owns all KOS heap but PSHEAP_RESERVE_ANON, so a 192 KiB malloc failed at 16 MiB ("Out of memory ... diff
++ * 196608", "VoiceTrans source ... is not IOP memory", no SE bank and stage loads that never reach CHN.AIX). The frames
++ * are charged to the pool only while the window exists (freed with the IOP heap block, after the upload). */
++static void *stage_alloc(uint32_t n, uint8_t *carved) {
++    void *p = n >= 0x8000u ? dc_vm_anon_carve(n) : NULL;
++    *carved = p != NULL;
++    return p ? p : memalign(32, n);
++}
++static void stage_free(void *p, uint8_t carved) { if (carved) dc_vm_anon_uncarve(p); else free(p); }
+ static void *heap_ptr(uint32_t a, uint32_t n, int create) {
+     if (a < HEAP_LO || a + n > HEAP_HI) return NULL;
+     for (int i = 0; i < 8; i++) if (win[i].p && a >= win[i].a && a + n <= win[i].a + win[i].n) return win[i].p + (a - win[i].a);
+     if (!create) return NULL;
+     for (int i = 0; i < 8; i++) if (win[i].p && a >= win[i].a && a < win[i].a + win[i].n) {   /* grow */
+         uint32_t nn = a + n - win[i].a;
+-        uint8_t *q = realloc(win[i].p, nn);
+-        if (!q) return NULL;
++        uint8_t *q;
++        uint8_t cv = win[i].carved;
++        if (cv) {   /* a carve block cannot grow: new block, copy, old one back to the pool */
++            if (!(q = stage_alloc(nn, &cv))) return NULL;
++            memcpy(q, win[i].p, win[i].n);
++            stage_free(win[i].p, win[i].carved);
++        } else if (nn >= 0x8000u) {
++            if (!(q = stage_alloc(nn, &cv))) return NULL;
++            memcpy(q, win[i].p, win[i].n);
++            free(win[i].p);
++        } else if (!(q = realloc(win[i].p, nn))) return NULL;
++        win[i].carved = cv;
+         printf("SNDF: IOP heap staging window %#lx grows %lu -> %lu B\n", (unsigned long)win[i].a, (unsigned long)win[i].n, (unsigned long)nn);
+         win[i].p = q; win[i].n = nn;
+         return q + (a - win[i].a);
+@@ -86,7 +107,7 @@
+     for (int i = 0; i < 8; i++) if (!win[i].p) {
+         uint32_t nn = (n + 0xFFFu) & ~0xFFFu;   /* 4 KiB granules (was 64 KiB minimum: 0x180000 holds 32 B) */
+         if (a + nn > HEAP_HI) nn = HEAP_HI - a;
+-        if (!(win[i].p = memalign(32, nn))) return NULL;
++        if (!(win[i].p = stage_alloc(nn, &win[i].carved))) return NULL;
+         win[i].a = a; win[i].n = nn;
+         printf("SNDF: IOP heap staging window %#lx %lu B (first transfer %lu B)\n", (unsigned long)a, (unsigned long)nn, (unsigned long)n);
+         return win[i].p;
+@@ -105,7 +126,7 @@
+     for (int i = 0; i < 8; i++) if (win[i].p && win[i].a >= a && win[i].a - a < n) {
+         printf("SNDF: IOP heap %#lx +%lu freed: staging window %#lx %lu B released\n", (unsigned long)a, (unsigned long)n,
+                (unsigned long)win[i].a, (unsigned long)win[i].n);
+-        free(win[i].p); win[i].p = NULL; win[i].a = win[i].n = 0;
++        stage_free(win[i].p, win[i].carved); win[i].p = NULL; win[i].a = win[i].n = 0; win[i].carved = 0;
+     }
+     iop_sysmem_report("IOP heap free");
+     iop_unlock();

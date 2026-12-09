@@ -1,7 +1,7 @@
 # Options: every row, value change + cancel + apply, exit through the options auto-save (mode 20) back to the title.
 # Rows: 0 language (6 values), 2 sound (3), 3 vibration (2); the cursor skips row 1. Cross opens a row's window,
 # Up/Down changes the value, Cross applies, Circle cancels / leaves the list. A changed setting -> MAutoSave (20).
-#   python3 tools/input/run_script.py tests/input/game/options.pad build-snap/gdi/disc.gdi --ram32
+#   python3 tools/input/run_script.py tests/input/game/options.pad build-snap/gdi/disc.gdi
 include common/boot_to_title.pad
 press DOWN
 wait 20

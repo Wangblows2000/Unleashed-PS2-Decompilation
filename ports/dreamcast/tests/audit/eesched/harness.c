@@ -4,7 +4,7 @@
  * dispatcher's timer, i-variant wakes from IRQ) run between coroutine slices. KOS sem / mutex / genwait follow
  * kernel/thread/{sem,mutex,genwait}.c, calling __wrap_genwait_wait / __wrap_mutex_unlock as the game link does.
  *
- * usage: harness <scenario> [seed] [steps]   scenarios: random b29 pager di zap cond
+ * usage: harness <scenario> [seed] [steps]   scenarios: random b29 pager di zap cond spin
  * Checks (FAIL lines), after every scheduler step and inside the scripts:
  *   excl   only the token holder (cur) executes game code; it is never blocked in a native wait while doing so
  *   token  at most one RUN thread (= cur); cur == 0 only if nothing is selectable; cur never waits on its own gate
@@ -16,6 +16,11 @@
  *   regs   dc_mips_argsp / dc_wide_hi / dc_ee_sa survive a native wait during which other EE threads ran
  *   live   no deadlock: some EE thread progresses whenever one is selectable (window of LIVE steps)
  *   mutex  no other EE thread runs game code while a DI'd holder waits for a KOS mutex (only the mutex's EE owners)
+ *   async  (section 34) a holder preempted by KOS inside game code (game() yield) with `pending`, EE interrupts and
+ *          dispatch enabled is redirected (dc_host_async_inject) by every vblank check (IRQ) and dispatcher pass;
+ *          it runs dc_ps2k_async_run when it resumes, as the SH-4 async_entry does
+ * NOASYNC (-DNOASYNC): the patched module with every redirect refused (dc_host_async_inject returns 0), i.e. without
+ * asynchronous preemption; the spin scenario must hang there (b36 title).
  * ORIG (-DORIG): the unpatched module; only the b29 scenario is meaningful (it shows the starvation).
  * Debug: EETRACE=<step> prints every scheduler step from <step> on (thread states, mutex owners); EEDUMP=1 dumps the
  * module state at the end. Built and run by run.py (compile line there). */
@@ -49,7 +54,7 @@ int __real_mutex_unlock(mutex_t *m);
 /* ---------------- KOS model ---------------- */
 #define MAXCO 64
 #define STK (256 * 1024)
-typedef struct { kthread_t k; ucontext_t uc; char *stk; int alive, sr; void *(*fn)(void *); void *arg; } co_t;
+typedef struct { kthread_t k; ucontext_t uc; char *stk; int alive, sr, gamepc, ainj; void *(*fn)(void *); void *arg; } co_t;
 static co_t CO[MAXCO];
 static int nco, cur_co = -1;
 static ucontext_t sched_uc;
@@ -180,14 +185,54 @@ static void polled(int me, const char *where) {   /* after a poll point */
     (void)me; (void)where;
 #endif
 }
+static long cov_pre, cov_mutex, cov_inh, cov_zap, cov_mlost, cov_didefer, cov_async;
 static void game(int me) {
     holds(me, "game");
     prog[me]++; last_prog = step;
+    co_t *c = &CO[thd_current->co];
+    c->gamepc = 1;                           /* a KOS preemption here interrupts game code (pc in game text) */
     kyield();
+    c->gamepc = 0;
+#if !defined(ORIG) && !defined(NOASYNC)
+    if (c->ainj) {                           /* redirected while preempted: async_entry runs before the game resumes */
+        c->ainj = 0; cov_async++;
+        uint32_t t = 0xA5A50000u | (uint32_t)me;
+        dc_mips_argsp = t; dc_wide_hi[1] = t ^ 0x77; dc_ee_sa = t ^ 0x99;
+        dc_ps2k_async_run(me);
+        CHECK(dc_mips_argsp == t && dc_wide_hi[1] == (t ^ 0x77) && dc_ee_sa == (t ^ 0x99), "async: thread %d translated-call globals not restored", me);
+        polled(me, "async preemption");
+    }
+#endif
     holds(me, "game after preemption");
 }
+#if !defined(ORIG)
+int dc_host_async_inject(int id, kthread_t *k) {   /* SH-4: saved pc in game text and SR.IMASK 0 */
+    (void)id;
+#ifdef NOASYNC
+    return 0;
+#endif
+    co_t *c = &CO[k->co];
+    if (!c->gamepc || (c->sr & 0xF0) || c->ainj) return 0;
+    c->ainj = 1;
+    return 1;
+}
+#endif
+static void async_check(int irq) {       /* the vblank IRQ / dispatcher pass: dc_ps2k_async_check, then the check */
+#if !defined(ORIG) && !defined(NOASYNC)
+    int s = stub_sr, si = stub_irq;
+    if (irq) stub_irq = 1;
+    dc_ps2k_async_check();
+    stub_irq = si; stub_sr = s;
+    if (inited && pending && cur && thr[cur].k && thr[cur].status == TH_RUN && !dc_ee_run_di && !dispatch_off && !thr[cur].nat
+        && !thr[cur].nwait && (irq || thr[cur].k != thd_current)) {
+        co_t *c = &CO[thr[cur].k->co];
+        CHECK(!c->gamepc || c->ainj, "async: holder %d preempted in game code kept `pending` through a %s check", cur, irq ? "vblank" : "dispatcher");
+    }
+#else
+    (void)irq;
+#endif
+}
 static uint32_t tagc;
-static long cov_pre, cov_mutex, cov_inh, cov_zap, cov_mlost, cov_didefer;
 static void native_io(int me) {
     uint32_t t = ((uint32_t)me << 24) | (++tagc & 0xFFFFFF);
     dc_mips_argsp = t; dc_wide_hi[0] = t ^ 0x11; dc_wide_hi[3] = t ^ 0x33; dc_ee_sa = t ^ 0x55;
@@ -206,6 +251,30 @@ static void native_io(int me) {
     }
     polled(me, "native wait");
 }
+#ifndef ORIG
+/* pure platform I/O bracketed by dc_ps2k_io_begin / end (ABI_AUDIT section 36): other EE threads may run game code
+ * meanwhile (not inside DI / DisableDispatch: then the token stays), the caller resumes holding the token, its
+ * translated-call globals intact, at a poll point */
+static long cov_io;
+static void io_section(int me) {
+    uint32_t t = ((uint32_t)me << 24) | (++tagc & 0xFFFFFF);
+    dc_mips_argsp = t; dc_wide_hi[0] = t ^ 0x11; dc_ee_sa = t ^ 0x55;
+    long others = 0; for (int i = 1; i <= nth; i++) if (i != me) others += prog[i];
+    int di = ee_di() || dispatch_off;
+    int ck = dc_ps2k_io_begin();
+    CHECK(di ? ck == 0 : ck == me, "io: thread %d io_begin returned %d (di %d)", me, ck, di);
+    CHECK(di || cur != me, "io: thread %d kept the token in an I/O section", me);
+    sem_wait(&io_sem[me]);                   /* the I/O (a native wait while not holding the token) */
+    dc_ps2k_io_end(ck);
+    holds(me, "after io section");
+    CHECK(dc_mips_argsp == t && dc_wide_hi[0] == (t ^ 0x11) && dc_ee_sa == (t ^ 0x55),
+          "thread %d: translated-call globals not restored after an io section", me);
+    long o2 = 0; for (int i = 1; i <= nth; i++) if (i != me) o2 += prog[i];
+    if (o2 != others) cov_io++;
+    if (di) CHECK(o2 == others, "thread %d: other EE threads ran game code during its io section inside DI", me);
+    polled(me, "io section");
+}
+#endif
 static void mutex_section(int me, int x, int io) {
     mutex_lock(&M[x]);
     holds(me, "after mutex_lock");
@@ -236,12 +305,21 @@ static void random_script(int me) {
         unsigned op = rnd(100);
         lastop[me] = (int)op;
         if (op < 30) game(me);
+#ifndef ORIG
+        else if (op < 36) native_io(me);
+        else if (op < 40) io_section(me);
+#else
         else if (op < 40) native_io(me);
+#endif
         else if (op < 46) mutex_section(me, (int)rnd(2), (int)rnd(2));
         else if (op < 51) {
             ps2_di(); game(me);
             unsigned k = rnd(3);
+#ifndef ORIG
+            if (k == 1) { if (rnd(2)) native_io(me); else io_section(me); }
+#else
             if (k == 1) native_io(me);
+#endif
             else if (k == 2) { long o = 0; for (int i = 1; i <= nth; i++) if (i != me) o += prog[i];
                 mutex_section(me, (int)rnd(2), 0);   /* a mutex wait inside DI hands the token to the owner only (mlost) */
                 long o2 = 0; for (int i = 1; i <= nth; i++) if (i != me) o2 += prog[i];
@@ -328,6 +406,36 @@ static void cond_main(int me) {
     }
 }
 static void cond_server(int me) { for (;;) { game(me); mutex_section(me, 0, 0); sys(0x32, 0, 0); } }
+/* spin (b36 title_idle): S = thread 3 (prio 8; b36: thread 2) runs func_006A4F38, `while (!flag) counter++` with no syscall, EI or
+ * native wait; it entered from native code (a page-in / disc wait) during which H suspended it (deferred: dsusp).
+ * H = thread 2 (prio 4; b36: thread 6, prio 0) is woken by the INTC dispatcher and suspends S; main (24) runs only while S is suspended,
+ * sets the flag and resumes S. Without asynchronous preemption main never runs again. */
+static volatile int spin_flag;
+static long spin_rounds, spin_susp;
+static void spin_s(int me) {
+    for (;;) {
+        if (rnd(2)) native_io(me);           /* back from native code: a Suspend issued meanwhile is deferred */
+        while (!spin_flag) game(me);
+        spin_flag = 0; spin_rounds++;
+        sys(0x32, 0, 0);
+    }
+}
+static void spin_h(int me) {
+    for (;;) {
+        sys(0x32, 0, 0);
+        game(me);
+        if (sys(0x30, 3, 0) != TH_SUSPEND && sys(0x30, 3, 0) != TH_WAITSUSPEND && sys(0x37, 3, 0) == 3) spin_susp++;
+    }
+}
+static void spin_main(int me) {
+    for (;;) {
+        game(me);
+        uint32_t st = sys(0x30, 3, 0);
+        if (st == TH_SUSPEND || st == TH_WAITSUSPEND) { spin_flag = 1; sys(0x39, 3, 0); }
+        if (st == TH_WAIT && rnd(4) == 0) sys(0x33, 3, 0);
+        if (rnd(8) == 0) native_io(me);
+    }
+}
 
 static uint32_t mips_body(uint32_t a, uint32_t b, uint32_t c, uint32_t d, uint32_t e, uint32_t f, uint32_t g, uint32_t h,
                           float f0, float f1, float f2, float f3, float f4, float f5, float f6, float f7) {
@@ -339,6 +447,7 @@ static uint32_t mips_body(uint32_t a, uint32_t b, uint32_t c, uint32_t d, uint32
     else if (!strcmp(scen, "pager")) pager_server(me);
     else if (!strcmp(scen, "zap")) { if (me == 3) zap_victim(me); else zap_killer(me); }
     else if (!strcmp(scen, "cond")) cond_server(me);
+    else if (!strcmp(scen, "spin")) { if (me == 3) spin_s(me); else spin_h(me); }
     return 0;
 }
 static void *main_thread(void *p) {   /* EE thread 1 = KOS main */
@@ -352,6 +461,7 @@ static void *main_thread(void *p) {   /* EE thread 1 = KOS main */
     else if (!strcmp(scen, "di")) { create(16); di_main(1); }
     else if (!strcmp(scen, "zap")) { create(8); create(16); zap_victim(1); }
     else if (!strcmp(scen, "cond")) { create(16); cond_main(1); }
+    else if (!strcmp(scen, "spin")) { create(4); create(8); spin_main(1); }
     return 0;
 }
 static void *dispatcher(void *p) {    /* INTC dispatcher: top-priority KOS thread running handlers (foreign context) */
@@ -367,8 +477,10 @@ static void *dispatcher(void *p) {    /* INTC dispatcher: top-priority KOS threa
                 else if (op < 7) sys(-0x43, (uint32_t)ee_sema[rnd(3)], 0);
                 else if (op < 9) sys(-0x3A, (uint32_t)rid(), 0);
                 else { int x = (int)rnd(2); mutex_lock(&M[x]); WRAP_UNLOCK(&M[x]); }
-            } else for (int t = 2; t <= nth; t++) if (sys(-0x31, (uint32_t)t, 0) == TH_WAIT) sys(-0x34, (uint32_t)t, 0);   /* CRI 0x6A5480: wake if waiting */
+            } else if (!strcmp(scen, "spin")) { if (sys(-0x31, 2, 0) == TH_WAIT) sys(-0x34, 2, 0); }   /* vblank handler wakes H */
+            else for (int t = 2; t <= nth; t++) if (sys(-0x31, (uint32_t)t, 0) == TH_WAIT) sys(-0x34, (uint32_t)t, 0);   /* CRI 0x6A5480: wake if waiting */
         }
+        async_check(0);
     }
     return 0;
 }
@@ -411,7 +523,7 @@ int main(int argc, char **argv) {
     co_new(worker, 0, "gdrom");
     for (step = 0; step < steps; step++) {
         unsigned e = rnd(100);
-        if (e < 8) irq_signal(&disp_sem);                         /* vblank / alarm: dispatcher runs handlers */
+        if (e < 8) { async_check(1); irq_signal(&disp_sem); }    /* vblank (dc_ps2k_async_check in the IRQ) / alarm: dispatcher runs handlers */
         else if (e < 30) { int i = (int)rnd((unsigned)(nth + 1)); if (blocked_on(&io_sem[i])) irq_signal(&io_sem[i]); }   /* IO done */
         else if (e < 32 && inited && !strcmp(scen, "random")) irq_call(-0x34, (uint32_t)(1 + rnd((unsigned)nth)));   /* i-wake inside a KOS IRQ */
         else if (e < 34 && !strcmp(scen, "random")) irq_signal(&work_sem);
@@ -477,14 +589,30 @@ int main(int argc, char **argv) {
 #endif
     }
     if (!strcmp(scen, "pager")) CHECK(prog[1] > 100 && prog[2] > 0 && prog[3] > 0, "pager: a thread made no progress");
+    if (!strcmp(scen, "spin")) {
+        int ok = prog[1] > 100 && prog[2] > 50 && spin_rounds > 20;   /* main and H keep running; S keeps finishing rounds */
+#ifdef NOASYNC
+        printf("\neesched spin noasync: main / H %s (main %ld H %ld S rounds %ld suspends %ld, pending %d)\n", ok ? "ran" : "starved",
+               prog[1], prog[2], spin_rounds, spin_susp, pending);
+        return ok ? 1 : 0;   /* the module without async preemption must reproduce the b36 hang */
+#else
+        CHECK(ok, "spin: the spinning holder starved main / H (main %ld H %ld S rounds %ld suspends %ld async %ld pending %d)",
+              prog[1], prog[2], spin_rounds, spin_susp, cov_async, pending);
+#endif
+    }
     if (!strcmp(scen, "di")) CHECK(di_viol == 0 && prog[2] > 0, "di: %ld DI sections interleaved, server progress %ld", di_viol, prog[2]);
 #ifndef ORIG
     if (!strcmp(scen, "zap")) CHECK(zap_done && thr[3].status == TH_DORMANT && !thr[3].zap, "zap: terminated thread did not exit (done %d status %x zap %d)", zap_done, thr[3].status, thr[3].zap);
     if (!strcmp(scen, "cond")) CHECK(cond_ok > 0, "cond: the masked-release case never occurred");
 #endif
     (void)zap_seen;
-    printf("\neesched %s: coverage: preempted-in-native-wait %ld, mutex-wait steps %ld, inherited %ld, zap %ld, mlost %ld, DI-deferred %ld",
-           scen, cov_pre, cov_mutex, cov_inh, cov_zap, cov_mlost, cov_didefer);
+#ifndef ORIG
+    long cio = cov_io;
+#else
+    long cio = 0;
+#endif
+    printf("\neesched %s: coverage: preempted-in-native-wait %ld, mutex-wait steps %ld, inherited %ld, zap %ld, mlost %ld, DI-deferred %ld, async %ld, io-section %ld",
+           scen, cov_pre, cov_mutex, cov_inh, cov_zap, cov_mlost, cov_didefer, cov_async, cio);
     printf("\neesched %s: %d failures\n", scen, FAILS);
     return FAILS ? 1 : 0;
 }

@@ -7,8 +7,14 @@
 #   tools/prof/relink.sh snap DIR            copy build/{obj,game objs,cold.ld,aica/sndfi_gen.o,vmu/*.o,config.stamp} to DIR
 #   tools/prof/relink.sh link DIR OUT.elf [OVERRIDE_DIR]   (OVERRIDE_DIR/game/obj/<path>.o: game objects likewise)
 #        OVERRIDE_DIR/<path>.o replaces DIR/obj/<path>.o (e.g. OVERRIDE_DIR/platform/dc_stackguard.o); writes OUT.elf
-#        and, for COLD=1 snapshots, OUT.cold (the .cold section = the disc's COLD.BIN of this ELF)
-#        Every input must exist in the snapshot or OVERRIDE_DIR (checked before linking).
+#        and, for .cold snapshots, OUT.cold (the .cold section = the disc's COLD.BIN of this ELF)
+#        Every input must exist in the snapshot or OVERRIDE_DIR (checked before linking). RELINK_EXTRA="a.o b.o": objects
+#        added to the link line (a new source file measured on an older snapshot). RELINK_COLD_LD=file: link with that
+#        hot/cold split (coldsplit.py output for DIR/game/objs.snap.list) instead of DIR/cold.ld.
+#        Game-text markers (Makefile GAMETEXT, b37+: obj/gametext/dc_gametext_{begin,end}.o) go around @objs.list as
+#        in GAME_LINK; RELINK_GT="begin.o end.o" supplies them for an older snapshot. RELINK_SRC=dir: a src tree whose
+#        globs match the snapshot (default: the port's src/; a link-line object missing from the snapshot whose source
+#        is newer than the snapshot is skipped).
 # Whole-game link: run under  MEMGUARD_EXCL=gamelink tools/memguard.sh 2500 tools/prof/relink.sh link ...
 set -e
 cd "$(dirname "$0")/../.."
@@ -40,8 +46,8 @@ link)
   # saved (e.g. `git show <build commit>:ports/dreamcast/Makefile`); the tree's only as a last resort
   MK=${RELINK_MAKEFILE:-$D/Makefile}; [ -f "$MK" ] || MK=Makefile
   echo "relink: link line from $MK"
-  ln -s "$P/src" "$T/src"; cp "$MK" "$T/Makefile"
-  printf '\nprint-link:\n\t@echo "OBJS=$(OBJS)"; echo "VU1=$(VU1_OBJS)"; echo "VU0=$(VU0_OBJS)"; echo "WRAPS=$(GAME_WRAPS)"; echo "LDF=$(KOS_LDFLAGS)"\n' >> "$T/Makefile"
+  ln -s "${RELINK_SRC:-$P/src}" "$T/src"; cp "$MK" "$T/Makefile"
+  printf '\nprint-link:\n\t@echo "OBJS=$(OBJS)"; echo "VU1=$(VU1_OBJS)"; echo "VU0=$(VU0_OBJS)"; echo "WRAPS=$(GAME_WRAPS)"; echo "LDF=$(KOS_LDFLAGS)"; echo "GT=$(GAMETEXT)"\n' >> "$T/Makefile"
   VARS=$(cat "$D/config.stamp")
   # shellcheck disable=SC2086
   make -s -C "$T" -f Makefile $VARS print-link > "$T/vars.txt"
@@ -49,16 +55,23 @@ link)
   OBJS=""; for o in $(get OBJS) $(get VU1) $(get VU0); do
     r=${o#build/obj/}
     if [ "$r" != "$o" ] && [ -n "$OV" ] && [ -f "$OV/$r" ]; then OBJS="$OBJS $OV/$r"; echo "relink: override $r"
+    elif [ "$r" != "$o" ] && [ ! -f "$D/obj/$r" ] && [ "$P/src/${r%.o}.c" -nt "$D/lead.elf" ]; then
+      # the Makefile wildcards the live src/: a source file added after the snapshot is not part of its build
+      echo "relink: skip $r (src/${r%.o}.c is newer than the snapshot)"
     elif [ "$r" != "$o" ]; then OBJS="$OBJS $D/obj/$r"
     else OBJS="$OBJS $D/${o#build/}"; fi
   done
+  # RELINK_EXTRA: objects added to the link (a new platform file measured against an older snapshot)
+  for o in ${RELINK_EXTRA:-}; do OBJS="$OBJS $o"; echo "relink: extra $o"; done
   for o in $OBJS; do [ -f "$o" ] || { echo "relink: missing input $o (snapshot older than the link line?)" >&2; exit 1; }; done
   WR=""; for w in $(get WRAPS); do WR="$WR -Wl,--wrap=$w"; done
   LDF=$(get LDF)
   # cold.ld names game and VU1 objects by path (ld opens a named file that is not already an input): point them at
   # the snapshot, or ld loads build/'s copies as well (multiple definitions)
-  if grep -q 'COLD=1' "$D/config.stamp"; then
-    sed "s#\"$P/build/game/obj/#\"$P/$D/game/obj/#; s#\"build/obj/vu1/#\"$D/obj/vu1/#" "$D/cold.ld" > "$T/cold.ld"
+  if [ -f "$D/cold.ld" ]; then
+    # RELINK_COLD_LD: another split of the same objects (tests/mem/coldsplit.py on DIR/game/objs.snap.list, e.g. a
+    # changed hot list) instead of the snapshot's cold.ld
+    sed "s#\"$P/build/game/obj/#\"$P/$D/game/obj/#; s#\"build/obj/vu1/#\"$D/obj/vu1/#" "${RELINK_COLD_LD:-$D/cold.ld}" > "$T/cold.ld"
     if grep -q "\"$P/build/\|\"build/" "$T/cold.ld"; then echo "relink: cold.ld rewrite incomplete" >&2; exit 1; fi
     LDF=$(echo "$LDF" | sed "s#$KOS_BASE/utils/ldscripts/shlelf.xc#$T/cold.ld#")
   fi
@@ -83,10 +96,17 @@ print('relink: %d game objects overridden' % len(rel))
 EOF
     GL="$T/objs.list"
   fi
+  # game-text markers around the game objects (GAME_LINK: $(word 1,$(GAMETEXT)) @objs.list $(word 2,$(GAMETEXT)))
+  GT=${RELINK_GT:-}
+  if [ -z "$GT" ]; then for o in $(get GT); do r=${o#build/obj/}
+    if [ -n "$OV" ] && [ -f "$OV/$r" ]; then GT="$GT $OV/$r"; else GT="$GT $D/obj/$r"; fi; done; fi
+  for o in $GT; do [ -f "$o" ] || { echo "relink: missing game-text marker $o" >&2; exit 1; }; done
+  [ -n "$GT" ] && echo "relink: game-text markers$GT"
   # shellcheck disable=SC2086
-  KOS_LDFLAGS="$LDF" kos-c++ -o "$OUT" $OBJS @"$GL" "$D/game/stubs.o" "$D/game/fnptr.o" \
+  set -- $GT
+  KOS_LDFLAGS="$LDF" kos-c++ -o "$OUT" $OBJS ${1:-} @"$GL" ${2:-} "$D/game/stubs.o" "$D/game/fnptr.o" \
     "$D/game/wide_ind.o" "$D/game/syms.ld" $WR
-  if grep -q 'COLD=1' "$D/config.stamp"; then sh-elf-objcopy -O binary -j .cold "$OUT" "${OUT%.elf}.cold"; fi
+  if [ -f "$D/cold.ld" ]; then sh-elf-objcopy -O binary -j .cold "$OUT" "${OUT%.elf}.cold"; fi
   rm -rf "$T"
   echo "relink: $OUT"
   ;;

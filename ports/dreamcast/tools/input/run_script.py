@@ -6,12 +6,12 @@ usage: run_script.py SCRIPT CONTENT(.gdi|.elf) [--out DIR] [--fields N] [--wall 
                      [--compile-only]
   --out DIR      output directory (default build-input/run_<script name>); wiped first
   --system DIR   keep the flycast system dir (VMU image vmu_save_A1.bin) here between runs; default OUT/system (fresh)
-  --ram32        32 MiB RAM-mod console (the game currently needs it; tools/run_flycast.sh RAM32=1)
+  --ram32        DISABLED (2026-12-09): every run uses the stock 16 MiB console
 Exit status: 0 pass, 1 fail, 2 usage / infrastructure error. Output in OUT: serial.txt, input.log, input.steps,
 harness.txt, frames.csv, audio.wav, PNGs, result.txt.
 
 Emulator: one instance per call, through tools/memguard.sh (FLYCAST_MEM MiB, default 1400) and the same machine-wide
-emulator slots as tools/run_flycast.sh (FLYCAST_SLOTS, default 2); framebuffer emulation always on; analogue stick and
+emulator slots as tools/run_flycast.sh (FLYCAST_SLOTS, default 4); framebuffer emulation always on; analogue stick and
 trigger deadzones 0% so script values reach the game exactly. Frontend: build-input/flycast-headless-input
 (tools/input/mkfrontend.py; built here if missing or older than its sources: a host tool, not part of the game build).
 
@@ -62,6 +62,10 @@ MODE_ADDR = 0x0087099C
 DEVICES = {'stock': 0x001, 'twin': 0x201, 'arcade': 0x401, 'full': 0xA01}
 
 class ScriptError(Exception): pass
+
+SEG_MAX = 7200   # user 2026-12-09: in-game testing lasts no longer than 2 minutes a segment: every wait / press_until
+                 # step is capped at 7200 fields (2 emulated minutes); a step that needs longer fails the run
+def seg(t): return min(int(t), SEG_MAX)
 
 def parse_arg(rest):
     """TEXT, "TEXT" or /RE/ followed by optional words -> (kind, text, remaining words)"""
@@ -147,11 +151,11 @@ class Compiler:
         elif c == 'wait_serial':
             k, t, more = parse_arg(rest)
             if k == 'r': re.compile(t)
-            self.out.append('S %d %s %s' % (int(more[0]) if more else self.timeout, k, t))
+            self.out.append('S %d %s %s' % (seg(int(more[0]) if more else self.timeout), k, t))
         elif c == 'wait_rumble':
-            self.out.append('R %d %d %d %d' % (int(a[3]) if len(a) > 3 else self.timeout, int(a[0]), int(a[1]), int(a[2])))
-        elif c == 'wait_mem': self.out.append(self.mem_step(a, int(a[3]) if len(a) > 3 else self.timeout))
-        elif c == 'wait_mode': self.out.append(self.mode_step(a[0], int(a[1]) if len(a) > 1 else self.timeout))
+            self.out.append('R %d %d %d %d' % (seg(int(a[3]) if len(a) > 3 else self.timeout), int(a[0]), int(a[1]), int(a[2])))
+        elif c == 'wait_mem': self.out.append(self.mem_step(a, seg(int(a[3]) if len(a) > 3 else self.timeout)))
+        elif c == 'wait_mode': self.out.append(self.mode_step(a[0], seg(int(a[1]) if len(a) > 1 else self.timeout)))
         elif c == 'press_until':
             kinds = ('mode', 'serial', 'mem')
             ki = next((i for i, x in enumerate(a) if x.lower() in kinds), None)
@@ -172,7 +176,7 @@ class Compiler:
                 k, t, more = parse_arg(crest)
                 if k == 'r': re.compile(t)
                 sub = 'S 0 %s %s' % (k, t)
-            self.out.append('U %d %d %x %s' % (tmo, every, m, sub))
+            self.out.append('U %d %d %x %s' % (seg(tmo), every, m, sub))
         elif c == 'png':
             if not re.fullmatch(r'[A-Za-z0-9_.-]+', a[0]): raise ScriptError('png name: letters, digits, _ . -')
             self.out.append('P ' + a[0])
@@ -227,9 +231,12 @@ def main(argv):
     core_opts, ram32, compile_only, i = [], False, False, 2
     while i < len(argv):
         a = argv[i]
-        if a == '--ram32': ram32 = True
+        if a == '--ram32':   # user rule 2026-12-09: stock 16 MiB only; no 32 MiB runs of any kind
+            print('run_script: --ram32 is disabled: all testing runs on the stock 16 MiB Dreamcast', file=sys.stderr); return 2
         elif a == '--compile-only': compile_only = True
-        elif a == '--opt': core_opts.append(argv[i + 1]); i += 1
+        elif a == '--opt':
+            if '32mb' in argv[i + 1]: print('run_script: 32 MiB core option refused (stock 16 MiB only)', file=sys.stderr); return 2
+            core_opts.append(argv[i + 1]); i += 1
         elif a in opt: opt[a] = argv[i + 1]; i += 1
         else: print('unknown option', a); return 2
         i += 1
@@ -270,10 +277,12 @@ def main(argv):
     tmo = int(opt['--tmo'] or int(float(opt['--wall'])) + 120)
     # the machine-wide emulator slots of tools/run_flycast.sh
     # (FIFO: queue dcport-flycast.q/<prio><ns>.<pid>, only the oldest live waiter takes a slot; FLYCAST_PRIO=0 first)
-    lockdir = os.environ.get('XDG_RUNTIME_DIR', '/tmp'); slots = int(os.environ.get('FLYCAST_SLOTS', '2')); fd = None; told = False
+    lockdir = os.environ.get('XDG_RUNTIME_DIR', '/tmp'); slots = int(os.environ.get('FLYCAST_SLOTS', '4')); fd = None; told = False
     qd = os.path.join(lockdir, 'dcport-flycast.q'); os.makedirs(qd, exist_ok=True)
     me = '%s%d.%d' % (os.environ.get('FLYCAST_PRIO', '1'), time.time_ns(), os.getpid()); open(os.path.join(qd, me), 'w').close()
     while fd is None:
+        try: slots = int(open(os.path.join(lockdir, 'dcport-flycast.slots')).read())   # live override (raise / lower caps
+        except (OSError, ValueError): pass                                              # without restarting waiters)
         head = None
         for f in sorted(os.listdir(qd)):
             try: os.kill(int(f.rsplit('.', 1)[1]), 0); head = f; break
@@ -296,9 +305,27 @@ def main(argv):
     t0 = time.time()
     with open(os.path.join(out, 'stdout.txt'), 'w') as so, open(os.path.join(out, 'stderr.txt'), 'w') as se:
         env = dict(os.environ, FLYCAST_SERIAL_CONSOLE='1')
-        env.setdefault('FLYCAST_FULLMMU', '1')   # COLD=1 builds need real TLB misses (tools/run_flycast.sh)
-        try: rc = subprocess.run(cmd, stdout=so, stderr=se, env=env, timeout=tmo).returncode
-        except subprocess.TimeoutExpired: rc = 'timeout'
+        env.setdefault('FLYCAST_FULLMMU', '1')   # forced full MMU (tools/run_flycast.sh); 0 = stock Flycast 2.7 behaviour
+        if env['FLYCAST_FULLMMU'] == '0': del env['FLYCAST_FULLMMU']   # the core only tests that the variable exists
+        # Early stop: a run whose serial already matched an expect_absent pattern has failed; it is stopped GRACE s after
+        # the first hit (follow-on diagnostics still land) instead of burning its whole wall limit (a stage hang cost
+        # 15-90 min of a shared emulator slot). RUN_SCRIPT_NO_ABORT=1 keeps the old behaviour.
+        p = subprocess.Popen(cmd, stdout=so, stderr=se, env=env)
+        sp, pos, hit_t, rc = os.path.join(out, 'serial.txt'), 0, None, None
+        absent = [] if os.environ.get('RUN_SCRIPT_NO_ABORT') == '1' else comp.absent
+        grace = float(os.environ.get('RUN_SCRIPT_ABORT_GRACE', '30'))
+        while rc is None:
+            try: rc = p.wait(timeout=5)
+            except subprocess.TimeoutExpired: pass
+            if rc is not None: break
+            if time.time() - t0 > tmo: p.kill(); p.wait(); rc = 'timeout'; break
+            if hit_t is None and absent and os.path.exists(sp):
+                with open(sp, 'rb') as f:
+                    f.seek(pos); chunk = f.read(); cut = chunk.rfind(b'\n') + 1; pos += cut
+                for line in chunk[:cut].decode('latin-1').splitlines():
+                    if any(matches(k, t, line) for k, t, _ in absent):
+                        hit_t = time.time(); print('early stop: %r (expect_absent), stopping in %.0f s' % (line[:120], grace), file=sys.stderr); break
+            if hit_t is not None and time.time() - hit_t > grace: p.terminate()
     fd.close()
     wall = time.time() - t0
     h = {}

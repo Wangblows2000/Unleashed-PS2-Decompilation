@@ -6,7 +6,7 @@ GAME ?= $(HOME)/Desktop/game
 X := $(P)/assets/extracted/oneps2/unpacked
 IRX := $(GAME)/PS2ROOT/MODULES/SNDFI.IRX
 CF := $(KOS_CFLAGS) -I$(P)/src -Wall -O2 -fno-strict-aliasing
-AICA_SRC := iop_env iop_libsd vag_adpcm aica_sd sndf
+AICA_SRC := iop_env iop_libsd vag_adpcm aica_sd sndf sebank
 AICA_OBJ := $(addprefix $(B)/obj/,$(addsuffix .o,$(AICA_SRC))) $(B)/obj/sndfi_gen.o
 
 all: $(B)/test_sndf.elf $(B)/test_sndf_conv.elf $(B)/test_sndf_conv_cpu.elf $(B)/test_ast.elf $(B)/test_ast_odd.elf $(B)/test_adxt.elf $(B)/test_movie.elf

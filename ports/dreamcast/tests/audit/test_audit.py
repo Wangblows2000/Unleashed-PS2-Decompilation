@@ -537,9 +537,10 @@ check('datafn test: walked record arrays link their function pointers (gimmick t
       '\n'.join(l for l in r.stdout.splitlines() if l.startswith('FAIL')) or r.stderr[-300:])
 # 29. function addresses behind a NULL hole (data) or a split lui/addiu (code) (docs/ABI_AUDIT.md section 29):
 # gamelink_fn_table_holes.patch, mips2c_fold_window.patch, CRI DVCI/MFCI +0x60 and func_00583120 evidence, data_fnptr
-# FAIL table / code_fnaddr reports
+# FAIL table / code_fnaddr reports; section 33: mips2c_lui_flow.patch (no `&func_X + offset`), FAIL wild rows
 r = subprocess.run([sys.executable, os.path.join(PORT, 'tests', 'audit', 'fnaddr', 'run.py')], capture_output=True, text=True)
-check('fnaddr test: holed function tables (CRI cvFs +0x60) and far lui/addiu pairs (func_00583120) are linked and folded',
+check('fnaddr test: holed function tables (CRI cvFs +0x60) and far lui/addiu pairs (func_00583120) are linked and folded; '
+      'no &func_X + offset (func_00190900 dtor, func_006FEE60 data)',
       r.returncode == 0 and 'fnaddr test: 0 failures' in r.stdout,
       '\n'.join(l for l in r.stdout.splitlines() if l.startswith('FAIL')) or r.stderr[-300:])
 # 30. overlay functions reached only through a pointer (docs/ABI_AUDIT.md section 30): overlays_ptr_entries.patch,
@@ -550,8 +551,10 @@ check('ovlfn test: overlay code pointers (formed, data, main data) are starts of
       '\n'.join(l for l in r.stdout.splitlines() if l.startswith('FAIL')) or r.stderr[-300:])
 # 31. EE preemption across native waits (docs/ABI_AUDIT.md section 31): ee_preempt.patch, host model of
 # dc_ps2k_thread.c (b29 DR hang: CRI server threads 3/4 woken by the INTC dispatcher starve), native_waits table
+# 34. asynchronous preemption of a holder in game code (ee_async_preempt.patch; b36 title_idle / title_bgm hang: thread 2
+# spinning in func_006A4F38 with a deferred SuspendThread): spin scenario, hangs without it, async coverage in every run
 r = subprocess.run([sys.executable, os.path.join(PORT, 'tests', 'audit', 'eesched', 'run.py'), '--quick'], capture_output=True, text=True)
-check('eesched test: wakes from IRQ / dispatcher preempt at poll points and native waits; no pending outlives a poll point (b29)',
+check('eesched test: wakes from IRQ / dispatcher preempt at poll points, native waits and asynchronously in game code; no pending outlives a poll point (b29) or a vblank in game code (b36)',
       r.returncode == 0 and 'eesched test: 0 failures' in r.stdout,
       '\n'.join(l for l in r.stdout.splitlines() if l.startswith('FAIL')) or r.stderr[-300:])
 

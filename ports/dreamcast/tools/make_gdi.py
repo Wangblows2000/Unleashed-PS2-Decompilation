@@ -13,7 +13,7 @@ GD-ROM layout (as used by GDIBuilder images that boot on GD-EMU/Flycast):
            --layout compact: 1ST_READ.BIN follows the data and the track file ends there (smallest image; the
            distributable form).
 Track-3 order: system area, PVD (16), terminator (17), L/M path tables, directories (breadth first), data files
-(path order, ONEPS2.AFS last because it changes most often), 1ST_READ.BIN. File names are ISO9660 'NAME.EXT;1'
+(path order, then SEBANK.BIN, COLD.BIN, ONEPS2.AFS: rebuilt most often, read together in gameplay), 1ST_READ.BIN. File names are ISO9660 'NAME.EXT;1'
 (upper case, as dc_disc.c and the boot ROM read the primary directory); no Joliet/RockRidge.
 Deterministic: fixed timestamps (--date), makeip -d, sorted names, no host data in the image. Same inputs give
 the same image bytes whether built from scratch or updated.
@@ -33,7 +33,11 @@ SEC = 2048
 KOS = os.environ.get('KOS_BASE', '/opt/toolchains/kos')
 OBJCOPY = '/opt/toolchains/sh-elf/bin/sh-elf-objcopy'
 BOOT = '1ST_READ.BIN'
-TAIL = ['ONEPS2.AFS']          # most frequently rebuilt data file(s): placed last so others keep their extents
+# Placed last, in this order: the most frequently rebuilt data files (others keep their extents), and the files read
+# during gameplay kept together: COLD.BIN page-ins and SEBANK.BIN wave fetches interleave with ONEPS2.AFS reads, so
+# they sit right before it (a real drive seeks ~70 ms + 130 ms x sqrt(distance / 360,000 sectors); PS2_MOV, hundreds
+# of MB in a release image, would otherwise lie between COLD.BIN and the AFS; docs/GDROM.md "I/O accounting")
+TAIL = ['SEBANK.BIN', 'COLD.BIN', 'ONEPS2.AFS']
 STATE = '.make_gdi_state.json'
 STATE_VER = 1
 DCHARS = set(b'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_')

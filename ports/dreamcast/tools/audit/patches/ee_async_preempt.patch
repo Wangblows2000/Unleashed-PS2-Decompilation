@@ -1,0 +1,233 @@
+--- a/ports/dreamcast/Makefile
++++ b/ports/dreamcast/Makefile
+@@ -190,8 +190,11 @@
+ # COLD=1 keeps the relocations in the ELF (--emit-relocs; not in 1ST_READ.BIN or COLD.BIN): PINCHECK follows the SH-4
+ # references of pinned functions through them (a word scan would match float constants in the .cold range)
+ EMIT_RELOCS = -Wl,--emit-relocs
+-GAME_LINK = $(COLD_LDF) kos-c++ -o $@ $(OBJS) $(VU1_OBJS) $(VU0_OBJS) @build/game/objs.list build/game/stubs.o build/game/fnptr.o build/game/wide_ind.o build/game/syms.ld $(foreach w,$(GAME_WRAPS),-Wl,--wrap=$(w)) $(if $(filter 1,$(COLD)),$(EMIT_RELOCS))
+-$(TARGET): $(OBJS) $(VU1_OBJS) $(VU0_OBJS) build/game/objs.list build/game/stubs.o build/config.stamp $(COLD_LD)   # GAME_WRAPS
++# GAMETEXT: markers around the game objects: every resident game object's text lies between them (input-file order),
++# the range dc_ps2k_thread.c preempts asynchronously (docs/ABI_AUDIT.md section 34; .cold: coldsplit.py __cold_game_end)
++GAMETEXT = build/obj/gametext/dc_gametext_begin.o build/obj/gametext/dc_gametext_end.o
++GAME_LINK = $(COLD_LDF) kos-c++ -o $@ $(OBJS) $(VU1_OBJS) $(VU0_OBJS) $(word 1,$(GAMETEXT)) @build/game/objs.list $(word 2,$(GAMETEXT)) build/game/stubs.o build/game/fnptr.o build/game/wide_ind.o build/game/syms.ld $(foreach w,$(GAME_WRAPS),-Wl,--wrap=$(w)) $(if $(filter 1,$(COLD)),$(EMIT_RELOCS))
++$(TARGET): $(OBJS) $(VU1_OBJS) $(VU0_OBJS) $(GAMETEXT) build/game/objs.list build/game/stubs.o build/config.stamp $(COLD_LD)   # GAME_WRAPS
+ 	$(GAME_LINK)
+ 	$(if $(filter 1,$(COLD)),$(PINCHECK) || { [ $$? = 3 ] && $(COLDSPLIT) && $(GAME_LINK) && $(PINCHECK); } || { rm -f $@; false; })
+ 	$(if $(filter 1,$(COLD)),python3 src/mem/tools/coldpack.py $@ $(DISC)/COLD.BIN $(COLDPACK_ARGS),rm -f $(DISC)/COLD.BIN)
+--- a/ports/dreamcast/src/gametext/dc_gametext_begin.c
++++ b/ports/dreamcast/src/gametext/dc_gametext_begin.c
+@@ -0,0 +1,6 @@
++/* Game-code range marker (docs/ABI_AUDIT.md section 34). Linked right BEFORE @build/game/objs.list (Makefile
++ * GAME_LINK): the linker script's `*(.text .stub .text.* ...)` places input sections in input-file order, so every
++ * resident game object's text lies in [dc_gametext_begin, dc_gametext_end); platform objects come before, stubs.o /
++ * fnptr.o / wide_ind.o and the libraries after. Cold game objects are in .cold [__cold_start, __cold_game_end)
++ * (tests/mem/coldsplit.py). dc_ps2k_thread.c preempts a token holder asynchronously only at a pc in these ranges. */
++__asm__(".text\n\t.balign 4\n\t.globl _dc_gametext_begin\n_dc_gametext_begin:\n");
+--- a/ports/dreamcast/src/gametext/dc_gametext_end.c
++++ b/ports/dreamcast/src/gametext/dc_gametext_end.c
+@@ -0,0 +1,3 @@
++/* Game-code range marker (docs/ABI_AUDIT.md section 34): linked right AFTER @build/game/objs.list (see
++ * dc_gametext_begin.c). */
++__asm__(".text\n\t.balign 4\n\t.globl _dc_gametext_end\n_dc_gametext_end:\n");
+--- a/ports/dreamcast/src/platform/dc_ps2k.h
++++ b/ports/dreamcast/src/platform/dc_ps2k.h
+@@ -32,4 +32,8 @@
+ extern struct kthread *volatile dc_ee_run_k;
+ extern volatile int dc_ee_run_di;
+ void dc_ps2k_thread_poll(void);
++/* Asynchronous preemption of the holder in game code (docs/ABI_AUDIT.md section 34): check from IRQ / foreign context
++ * (vblank IRQ, INTC dispatcher); run by the redirected holder itself. */
++void dc_ps2k_async_check(void);
++void dc_ps2k_async_run(int me);
+ #endif
+--- a/ports/dreamcast/src/platform/dc_ps2k_intc.c
++++ b/ports/dreamcast/src/platform/dc_ps2k_intc.c
+@@ -219,6 +219,7 @@
+         fire_timers();
+         dc_mips_argsp = saved_argsp;
+         for (int k = 0; k < 4; k++) dc_wide_hi[k] = saved_hi[k];
++        dc_ps2k_async_check();   /* handlers' wakes already kicked; also a deferred one the holder left itself */
+         uint64_t d = next_deadline();
+         if (!d) { sem_wait(&intc_wake); continue; }
+         uint64_t t = now_ns();
+@@ -270,6 +271,7 @@
+ static void vblank_irq(uint32_t code, void *data) {
+     (void)code; (void)data;
+     vblank_count++;
++    dc_ps2k_async_check();   /* EE interrupt return: a holder spinning in game code with a preemption pending yields */
+     if (vblank_count <= vbs_acked) { intc_stat |= 0x8; return; }   /* VBLANK_START already acknowledged by the game */
+     /* kernel VBLANK_START work (SetVSyncFlag): *flag = 1, *csr = GS CSR, ONE-SHOT, done here in interrupt context as
+      * the EE kernel does at interrupt entry -- before the interrupted code runs another instruction. Deferred to the
+--- a/ports/dreamcast/src/platform/dc_ps2k_thread.c
++++ b/ports/dreamcast/src/platform/dc_ps2k_thread.c
+@@ -28,7 +28,16 @@
+  *    where the EE would not run them); they are signalled only by IRQs, timeouts or non-EE KOS threads
+  *    (tools/audit/native_waits.py enforces it), so they cannot wait for a token-less EE thread.
+  *    If the EE is idle (cur == 0) the woken thread is dispatched immediately from any context.
+- *    Residual: pure game code that loops without a syscall, EI, native wait or page fault is not preempted.
++ *    A holder interrupted while executing GAME code (pc in the game objects' text: dc_gametext_begin..end,
++ *    .cold up to __cold_game_end, overlay images) with SR.IMASK 0, EE interrupts and dispatch enabled is
++ *    preempted asynchronously, as by the EE's interrupt return (docs/ABI_AUDIT.md section 34): a KOS IRQ or the
++ *    dispatcher that leaves `pending` set redirects the holder's saved context to async_entry (signal-style: the
++ *    whole irq_context_t is copied below its sp, restored by trapa EE_ASYNC_TRAP), which runs the poll and
++ *    resumes. Game code holds no KOS lock itself; native code never calls game code under a KOS mutex (audit in
++ *    section 34). Checked from every scheduler pass that leaves `pending` from a foreign / IRQ context and at
++ *    every DC vblank (dc_ps2k_async_check), so a deferred Suspend / Terminate (dsusp / zap) or a wake that found
++ *    the holder in game code takes effect within one vblank even when it spins without a syscall (b36 title:
++ *    thread 2 func_006A4F38 `while (!*(u64*)0x784D98) func_006A4F20();` with SuspendThread deferred).
+  *  - Stacks: ThreadParam.stack is ignored (KOS allocates). Size = 4 * stack_size clamped to [8K, 512K] because
+  *    translated C frames are larger than MIPS ones. Measured high water (b28, Dragon Road stage, stackguard STK
+  *    lines; emulator): thread 2 (PS2 2 KiB) 188 B, 3 (4 KiB) 3,192 B, 4 (4 KiB) 2,888 B, 5 (8 KiB) 772 B,
+@@ -51,6 +60,15 @@
+ #include <arch/irq.h>
+ #include <string.h>
+ #include <errno.h>
++#ifdef DC_EESCHED_HOST
++int dc_host_async_inject(int id, kthread_t *k);   /* tests/audit/eesched/harness.c: the coroutine model's redirect */
++#else
++#define EE_ASYNC_TRAP 0xCA                        /* async_entry's resume trap (dc_vmem.c's pager resume uses 0xC9) */
++static void async_trap(irq_t code, irq_context_t *ctx, void *data);
++static uint32_t async_fpscr;                      /* C-level FPSCR (thread context at ee_init) for async_entry */
++#endif
++extern volatile uint32_t dc_wide_hi[4] __attribute__((weak));   /* wide_ind.c (game link only) */
++extern uint32_t dc_ee_sa __attribute__((weak));                 /* dc_mips_rt.c: EE SA register */
+ 
+ #define MAX_THR  64
+ #define MAX_SEMA 128
+@@ -112,6 +130,10 @@
+     sem_init(&thr[1].gate, 0);
+     cur = 1;
+     dc_ee_run_k = thr[1].k; dc_ee_run_di = 0;
++#ifndef DC_EESCHED_HOST
++    async_fpscr = __builtin_sh_get_fpscr();
++    irq_set_handler(IRQ_TRAP_CODE(EE_ASYNC_TRAP), async_trap, NULL);
++#endif
+ }
+ static int less(int a, int b) {
+     if (thr[a].prio != thr[b].prio) return thr[a].prio < thr[b].prio;
+@@ -161,7 +183,14 @@
+     return cur;
+ }
+ /* Reschedule (irqs disabled). me = calling EE thread id or 0. Returns 1 if the caller must wait on its gate. */
++static void async_kick(void);
++static int sched_locked0(int me);
+ static int sched_locked(int me) {
++    int w = sched_locked0(me);
++    if (pending && !w) async_kick();   /* left pending from a foreign / IRQ context: preempt the holder in game code */
++    return w;
++}
++static int sched_locked0(int me) {
+     int best;
+     if (cur && thr[cur].status == TH_RUN && dispatch_off && !n_mlost && !thr[cur].nmutex) return 0;
+     best = pick();
+@@ -214,6 +243,80 @@
+ }
+ int dc_ps2k_cur_thread(void) { return cur; }
+ 
++/* ---- asynchronous preemption of a holder executing game code (docs/ABI_AUDIT.md section 34) ---- */
++static unsigned async_n;                 /* redirects (state report) */
++/* The redirected holder, in its own thread context at a clean point (game code: no KOS lock held, nat 0). Like
++ * dc_ps2k_thread_poll, plus the translated-call globals and errno of the interrupted game code (another EE thread
++ * may run before it resumes). */
++void dc_ps2k_async_run(int me) {
++    uint32_t argsp = dc_mips_argsp, hi[4] = {0, 0, 0, 0}, sa = 0;
++    if (dc_wide_hi) for (int k = 0; k < 4; k++) hi[k] = dc_wide_hi[k];
++    if (&dc_ee_sa) sa = dc_ee_sa;
++    int e = errno;
++    if (holder() == me) {
++        if (thr[me].zap) zap_exit(me);
++        if (thr[me].dsusp) dsusp_apply(me);
++        while (pending && !dc_ee_run_di && !dispatch_off && holder() == me) resched(me);
++    }
++    dc_mips_argsp = argsp;
++    if (dc_wide_hi) for (int k = 0; k < 4; k++) dc_wide_hi[k] = hi[k];
++    if (&dc_ee_sa) dc_ee_sa = sa;
++    errno = e;
++}
++#ifndef DC_EESCHED_HOST
++extern char dc_gametext_begin[] __attribute__((weak)), dc_gametext_end[] __attribute__((weak));   /* src/gametext */
++extern char __cold_start[] __attribute__((weak)), __cold_game_end[] __attribute__((weak));   /* coldsplit.py */
++int dc_overlay_contains(uint32_t a) __attribute__((weak));
++static int game_pc(uint32_t pc) {
++    uintptr_t b = (uintptr_t)dc_gametext_begin, e = (uintptr_t)dc_gametext_end;
++    if (b && e && pc >= b && pc < e) return 1;
++    b = (uintptr_t)__cold_start; e = (uintptr_t)__cold_game_end;
++    if (b && e && pc >= b && pc < e) return 1;
++    return dc_overlay_contains ? dc_overlay_contains(pc) : 0;
++}
++static void async_entry(irq_context_t *save, int me) __attribute__((noreturn, used));
++static void async_entry(irq_context_t *save, int me) {
++    dc_ps2k_async_run(me);
++    register irq_context_t *a4 __asm__("r4") = save;
++    __asm__ volatile("trapa %1" :: "r"(a4), "i"(EE_ASYNC_TRAP) : "memory");
++    for (;;) ;
++}
++static void async_trap(irq_t code, irq_context_t *ctx, void *data) {   /* the interrupted game context, whole */
++    (void)code; (void)data;
++    memcpy(ctx, (const void *)(uintptr_t)ctx->r[4], sizeof *ctx);
++}
++/* irqs disabled; k is not executing (foreign thread) or is the interrupted thread of this IRQ: its full register
++ * state is k->context (entry.s saves it there; a voluntary switch stores pc = pr, inside KOS, never game text) */
++static int async_inject(int id, kthread_t *k) {
++    irq_context_t *c = &k->context;
++    if ((c->sr & 0x100000F0u) || !game_pc(c->pc)) return 0;   /* SR.BL / IMASK set, or not game code */
++    uint32_t save = (c->r[15] - (uint32_t)sizeof *c - 32u) & ~31u;   /* below the game sp: SH has no red zone */
++    memcpy((void *)(uintptr_t)save, c, sizeof *c);
++    c->pc = (uint32_t)(uintptr_t)async_entry; c->pr = 0;
++    c->r[4] = save; c->r[5] = (uint32_t)id;
++    c->r[15] = save - 16u;
++    c->fpscr = async_fpscr;
++    return 1;
++}
++#else
++#define async_inject dc_host_async_inject
++#endif
++/* irqs disabled */
++static void async_kick(void) {
++    if (!pending || !cur || thr[cur].status != TH_RUN || !thr[cur].k) return;
++    if (dc_ee_run_di || dispatch_off || thr[cur].nat || thr[cur].nwait) return;
++    if (!irq_inside_int() && thd_get_current() == thr[cur].k) return;   /* the holder itself: its own poll points */
++    if (async_inject(cur, thr[cur].k)) async_n++;
++}
++/* KOS vblank IRQ and the INTC dispatcher loop: a pending preemption / deferred Suspend or Terminate the holder left
++ * itself (returning from native code into a game loop) reaches it within one vblank */
++void dc_ps2k_async_check(void) {
++    if (!inited || !pending) return;
++    int old = irq_disable();
++    async_kick();
++    irq_restore(old);
++}
++
+ static void clear_zap(int i) {   /* irqs disabled */
+     if (thr[i].zap) { thr[i].zap = 0; n_defer--; }
+     if (thr[i].dsusp) { thr[i].dsusp = 0; n_defer--; }
+@@ -231,7 +334,7 @@
+ void dc_ps2k_stack_report(void) { dc_stack_report(); }
+ /* Hang diagnosis (watchdog late report): every EE thread's status / wait / kthread pc, and the semaphores it waits on. */
+ void dc_ps2k_state_report(void) {
+-    printf("ps2k: cur %d dispatch_off %d pending %d\n", cur, dispatch_off, pending);
++    printf("ps2k: cur %d dispatch_off %d pending %d async %u\n", cur, dispatch_off, pending, async_n);
+     for (int i = 1; i < thr_hi; i++) {
+         if (!thr[i].used) continue;
+         printf("ps2k: thr %d st %02x prio %d func %08lx wait %d/%d wake %d nwait %d%s%s%s di %d k %p pc %08lx pr %08lx", i,
+@@ -609,8 +712,6 @@
+  * begin runs with irqs disabled inside the KOS primitive and never blocks; end may wait on the gate, after the
+  * primitive's own wait, which every KOS primitive tolerates (sem: the unit was handed over / the timeout path
+  * re-counts; mutex: the lock loop re-checks the holder; cond: re-locks the mutex afterwards). */
+-extern volatile uint32_t dc_wide_hi[4] __attribute__((weak));   /* wide_ind.c (game link only) */
+-extern uint32_t dc_ee_sa __attribute__((weak));                 /* dc_mips_rt.c: EE SA register */
+ static int mutex_msg(const char *m) { return m && !strncmp(m, "mutex_lock", 10); }   /* KOS mutex.c genwait message */
+ int dc_ps2k_nblock_begin(void *obj, const char *msg) {
+     if (!inited) return 0;
+--- a/ports/dreamcast/tests/mem/coldsplit.py
++++ b/ports/dreamcast/tests/mem/coldsplit.py
+@@ -82,6 +82,9 @@
+     body = ['  /* coldsplit.py: %d objects + %d sections cold (%d bytes), %d bytes hot */' % (len(cold_files), len(cold_secs), cold_b, hot_b),
+             '  .cold 0x%08x : AT(0x%08x)' % (VMA, VMA), '  {', '    __cold_start = .;']
+     body += ['    %s(.text)' % q(f) for f in cold_files]
++    # game objects first, then the function-sections objects (VU1): [__cold_start, __cold_game_end) is game code only
++    # (asynchronous EE preemption range, src/platform/dc_ps2k_thread.c, docs/ABI_AUDIT.md section 34)
++    body += ['    __cold_game_end = .;']
+     body += ['    %s(%s)' % (q(f), s) for f, s in cold_secs]
+     body += ['    . = ALIGN(0x10000);', '    __cold_end = .;', '  }', '  . = LOAD_OFFSET;']
+     src = open(ldscript).read()

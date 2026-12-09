@@ -2,12 +2,14 @@
 """Hot/cold code split for the 16 MiB build (docs/MEMORY_FIT.md): writes a linker script that places cold game code
 in a .cold output section at VMA 0x40000000 (demand-paged from disc by src/mem/dc_cold.c).
 
-usage: coldsplit.py OBJS_LIST HOT.txt OUT.ld [--ldscript KOS.xc] [--objdir DIR ...] [--keep NAMES.txt ...]
+usage: coldsplit.py OBJS_LIST HOT.txt OUT.ld [--ldscript KOS.xc] [--objdir DIR ...] [--keep NAMES.txt ...] [--order ORDER.txt]
                     [--sizes OUT.tsv] [--pinned PINNED.txt | --no-pinned]
   OBJS_LIST  game objects (gamelink objs.list): candidates for .cold
   --objdir   more candidate objects (e.g. build/obj/vu1: function-sections, split per .text.<fn> section)
   HOT.txt    function names that must stay resident (covreport.py --hot output, one per line)
   --keep     more resident names
+  --order    co-access order (tests/mem/coldorder.py make): cold objects defining a listed name are placed first in .cold in
+             list order (each phase's working set packs into few 64 KiB pages); unlisted objects keep the objs.list order
   --pinned   never-paged set (tests/mem/pinned.py: interrupt handlers + code that may run with interrupts masked);
              default src/mem/pinned.txt, always applied unless --no-pinned
 Unit of placement: a game object (one translated function per file, plain .text) is cold unless it defines a hot
@@ -51,6 +53,7 @@ def main():
         return vals if multi else (vals[0] if vals else None)
     ldscript = opt('--ldscript') or os.path.join(os.environ.get('KOS_BASE', '/opt/toolchains/kos'), 'utils/ldscripts/shlelf.xc')
     objdirs = opt('--objdir', True); keeps = opt('--keep', True); sizes_out = opt('--sizes')
+    order_f = opt('--order')
     nopin = '--no-pinned' in a
     if nopin: a.remove('--no-pinned')
     pinned = opt('--pinned') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'src', 'mem', 'pinned.txt')
@@ -72,6 +75,14 @@ def main():
         sz = sum(s for _, s in d)
         if not d or any(n in hot for n, _ in d): hot_b += sz
         else: cold_files.append(f); cold_b += sz
+    if order_f:
+        rank = {}
+        for i, l in enumerate(open(order_f)):
+            if l.strip(): rank.setdefault(l.strip(), i)
+        big = 1 << 30
+        key = {f: min((rank[n] for n, _ in defs.get(f, []) if n in rank), default=big) for f in cold_files}
+        cold_files.sort(key=lambda f: key[f])      # stable: unlisted objects keep the objs.list order
+        print('coldsplit: --order %s: %d of %d cold objects placed by co-access order' % (order_f, sum(1 for f in cold_files if key[f] != big), len(cold_files)))
     cold_secs = []
     for f in fs_files:
         for sec, sz in text_sections(f):
@@ -82,6 +93,9 @@ def main():
     body = ['  /* coldsplit.py: %d objects + %d sections cold (%d bytes), %d bytes hot */' % (len(cold_files), len(cold_secs), cold_b, hot_b),
             '  .cold 0x%08x : AT(0x%08x)' % (VMA, VMA), '  {', '    __cold_start = .;']
     body += ['    %s(.text)' % q(f) for f in cold_files]
+    # game objects first, then the function-sections objects (VU1): [__cold_start, __cold_game_end) is game code only
+    # (asynchronous EE preemption range, src/platform/dc_ps2k_thread.c, docs/ABI_AUDIT.md section 34)
+    body += ['    __cold_game_end = .;']
     body += ['    %s(%s)' % (q(f), s) for f, s in cold_secs]
     body += ['    . = ALIGN(0x10000);', '    __cold_end = .;', '  }', '  . = LOAD_OFFSET;']
     src = open(ldscript).read()

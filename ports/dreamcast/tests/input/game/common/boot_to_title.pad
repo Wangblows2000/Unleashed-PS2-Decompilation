@@ -1,5 +1,5 @@
 # Boot -> MTitle (mode 9) with its menu running. Included by the other game scripts; runs alone too:
-#   python3 tools/input/run_script.py tests/input/game/common/boot_to_title.pad build-snap/gdi/disc.gdi --ram32
+#   python3 tools/input/run_script.py tests/input/game/common/boot_to_title.pad build-snap/gdi/disc.gdi
 # Flow (decomp, docs/INPUT_TEST.md "Game flow"): MAttract (12) pass 1 = caution strap (timers only) -> AUTO_LOAD (18)
 # -> MAttract pass 2 = SEGA logo movie, Sonic Team logo, opening movie (Start skips it) -> MTitle (9).
 # Never hold Cross+Triangle in pass 1: that chord opens the boot screen-mode menu (mode 31).

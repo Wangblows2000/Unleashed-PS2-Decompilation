@@ -282,3 +282,17 @@ Reading the table:
   DCZ1 -> DCZ2: worst-case set 8254 -> 9193 ms, stage set 7979 -> 7943 ms; drive model (ASSUMED) 15332 -> 21589 ms
   and 12648 -> 13814 ms (one seek per shared group).
 - Game boot with the merged file: every non-watchdog serial line equal to the run before the patch (DCZ1 path).
+
+## I/O accounting and the hardware seek model (`[io]` lines, 2026-12-09)
+
+flycast transfers at about 1.8 MB/s and models no seek time, so emulator load times hide the real drive's dominant
+cost. dc_disc.c counts every drive command (always on, no switch) on the reader thread:
+- class = the opened file whose extent holds the LBA (`dc_disc_open` records it): afs (ONEPS2.AFS), sebank, cold
+  (COLD.BIN page-ins), stream (.ADX/.AIX/.AHX/.SFD/.AST), psdata, ovl, other (ISO directory, IOP files);
+- seek = a command whose LBA does not continue the previous command (drive head model);
+- projected hardware time per command: 2 ms + sectors x 2048 / 1.8 MB/s, plus for a seek
+  70 ms + 130 ms x sqrt(distance / 360,000 sectors) (the coordinator's model of a real GD-ROM).
+Output: `[io] t=.. ms +.. ms: N cmd N sct N seek, projected HW N ms (seek N), emulator drive N ms | class ...` at most
+every 5 s while there is drive activity (deltas), and one `[io] load t=a..b ms (..): ...` summary per load burst
+(non-stream commands with no gap of 1 s or more; a game transition is one burst). Stream commands inside a burst are
+listed in its breakdown, since every stream refill during a load costs two seeks on hardware.

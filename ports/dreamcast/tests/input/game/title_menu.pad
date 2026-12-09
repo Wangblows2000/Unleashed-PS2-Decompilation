@@ -1,6 +1,6 @@
 # Title menu: cursor movement both ways, then Options. 2 items: index_01 Start Game (cursor starts here), index_02
 # Options; Up/Down toggle, Cross/Start confirm, no cancel. Idle timeout 34.5 s -> attract, so keep moving.
-#   python3 tools/input/run_script.py tests/input/game/title_menu.pad build-snap/gdi/disc.gdi --ram32
+#   python3 tools/input/run_script.py tests/input/game/title_menu.pad build-snap/gdi/disc.gdi
 include common/boot_to_title.pad
 press DOWN
 wait 20

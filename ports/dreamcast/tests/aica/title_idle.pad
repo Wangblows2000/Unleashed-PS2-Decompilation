@@ -6,7 +6,7 @@
 # 60/D_008709A8 updates per second, func_002167B0/func_00216890) -> MAttract (func_002C1FC0(mgr, 0x3C): 60-frame
 # fade). The limit counts game updates, so in emulated time it scales with the port's frame rate (b18: TITLE.ADX go
 # -> close 54 s, title entry -> mode 12 after 3611 fields).
-#   FLYCAST_FULLMMU=1 python3 tools/input/run_script.py tests/aica/title_idle.pad <GDI> --ram32 --out build-aica/run_idle
+#   FLYCAST_FULLMMU=1 python3 tools/input/run_script.py tests/aica/title_idle.pad <GDI> --out build-aica/run_idle
 #     --wall 3000 --png-every 600 --opt reicast_device_port1_slot1=None
 # Do not leave the second attract running: ~20 s into the opening-movie dummy the original code makes a computed call
 # to 0x00351C90 (from func_00356A00 CConverse_SqDispatch), not linked in b18 -> reset -> the reboot faults.
@@ -17,6 +17,9 @@
 # Buttons are Dreamcast names: the game's prompts read "(A) Accept" = DC A (CROSS alias, src/platform/dc_rpc_pad.c).
 set timeout 3600
 expect_absent "HEAP EXHAUSTED"
+expect_absent "is not IOP memory"
+expect_absent "FATAL out of ANON frames"
+expect_absent "zram: full"
 expect_absent "psmem: static TLB map failed"
 expect_absent /^GAME: MISSING/
 expect_absent /^GAME: computed call to PS2 code .* not linked/

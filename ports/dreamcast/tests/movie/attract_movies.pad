@@ -6,7 +6,7 @@
 # movie audio in audio.wav). The player logs "MOVIE: texture ..." (UV map), "MOVIE SYNC" every 10 s of movie time and
 # "MOVIE END" (frames, A/V offset statistics).
 #   MOVIES=1 GDI (real M1V + AST) or MOVIES=0 GDI (dummies: no "MOVIE MISS ....AST" expected).
-#   FLYCAST_FULLMMU=1 python3 tools/input/run_script.py tests/movie/attract_movies.pad <GDI> --ram32 --out build-aica/run_mv
+#   FLYCAST_FULLMMU=1 python3 tools/input/run_script.py tests/movie/attract_movies.pad <GDI> --out build-aica/run_mv
 #     --wall 3000 --opt reicast_device_port1_slot1=None
 # b18: ~20 s into the attract's M0_01 the original code makes a computed call to the unlinked 0x00351C90
 # (func_00356A00 CConverse_SqDispatch; ABI workstream) -> reset: the capture stops at ~18 s, START skips the movie

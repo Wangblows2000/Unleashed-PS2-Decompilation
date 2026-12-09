@@ -39,7 +39,8 @@ parameters stay ABI-compatible with universal-signature callers (computed calls,
 are ignored and stack args keep their positions because the list is a prefix.
 
 usage: argmask.py OUT.txt SDK_MAP.txt FUNCADDRS.txt   (needs rabbitizer: ~/src/venv/bin/python)
-OUT lines: <func> <n_int 0-8> <n_float 0-8> <reads incoming stack args 0/1> <64-bit int args, e.g. a1,a3 or -> [w = 64-bit v0 return]. Functions replaced through sdk_map are
+OUT lines: <func> <n_int 0-8> <n_float 0-8> <reads incoming stack args 0/1> <64-bit int args, e.g. a1,a3 or -> [w = 64-bit v0 return
+| k = keeps v0: the original never writes v0 on any path, its calls included (docs/ABI_AUDIT.md section 35)]. Functions replaced through sdk_map are
 analysed (their original reads count for callers' liveness) but omitted, so call sites keep the universal signature.
 The file is rewritten only when its content changes (mtime-based rebuilds stay incremental).
 """
@@ -556,6 +557,45 @@ def main():
         for a in list(wret):
             for g in retfrom.get(a, ()):
                 if g not in wret: wret.add(g); changed = True
+    # ---- v0 keepers (column 6 'k', docs/ABI_AUDIT.md section 35). The EE leaves v0 alone across a call to code that never
+    # writes it (hand-written VU0 leaves such as func_005B6DE8: callers keep a pointer in v0 over the jal); the
+    # translated call assigns `r_v0 = callee()` and a translated callee returns its own (zeroed) r_v0. A function keeps
+    # v0 when no instruction of its extent writes v0 (syscall: its result), it has no indirect call / non-table computed
+    # jump, every call or jump out of its extent (and a fall-through past its end) reaches keepers only, and no target
+    # leaves the main text (overlays, unknown code). Greatest fixed point (recursion without a v0 write keeps v0).
+    def wv0(mn, ops):
+        if mn in ('syscall', '?'): return True
+        if mn == 'mtc1' or mn in STORE or mn in COND or mn in ('b', 'j', 'jal', 'jr', 'jalr') or mn.startswith('c.') \
+                or (mn.startswith('v') and mn != 'vnop') or (mn in TWO_SRC and len(ops) == 2) or not ops: return False
+        d, ismem = toks(ops[0]); return not ismem and 'v0' in d
+    nfn = len(addrs)
+    def fkv(x): return bisect.bisect_right(addrs, x) - 1
+    vown = [False] * nfn; vcal = [set() for _ in range(nfn)]
+    for k, a in enumerate(addrs):
+        end = addrs[k + 1] if k + 1 < nfn else TEXT_END
+        for n in range(ix(a), ix(end)):
+            mn, ops, t = dec[n]
+            if wv0(mn, ops) or n in jkey: vown[k] = True; break
+            if t is not None and (mn == 'jal' or not a <= t < end):
+                if tgt_ok(t) and fkv(t) >= 0: vcal[k].add(fkv(t))
+                else: vown[k] = True; break
+            if mn == 'jr' and ops and toks(ops[0])[0][0] != 'ra' and n + 1 < N:   # jump table: targets outside the extent
+                for x in succ[n + 1]:
+                    xa = B.BASE + 4 * x
+                    if x >= N or not tgt_ok(xa): vown[k] = True
+                    elif not a <= xa < end: vcal[k].add(fkv(xa))
+        if not vown[k] and end < TEXT_END:   # the extent does not end in an unconditional jump: falls into the next
+            e2 = ix(end) - 1
+            while e2 > ix(a) and dec[e2][0] == 'nop': e2 -= 1   # alignment padding after the last delay slot
+            lm = dec[e2 - 1][0] if e2 - 1 >= ix(a) else '?'
+            if lm not in ('j', 'jr', 'b'): vcal[k].add(k + 1)
+    vkeep = {k for k in range(nfn) if not vown[k]}
+    changed = True
+    while changed:
+        changed = False
+        for k in list(vkeep):
+            if any(c not in vkeep for c in vcal[k]): vkeep.discard(k); changed = True
+    keepv0 = {addrs[k] for k in vkeep} - wret
     def counts(m):
         return (max([i + 1 for i in range(8) if m >> i & 1] + [0]), max([i + 1 for i in range(8) if m >> (8 + i) & 1] + [0]))
     lines = []; si = sf = full = 0
@@ -563,7 +603,7 @@ def main():
         ni, nf = counts(live[ix(a)]); si += ni; sf += nf; full += live[ix(a)] == FULL
         if a in excl: continue
         wd = ','.join(r for r in ARGI[:ni] if r in wide[a]) or '-'
-        lines.append(f'func_{a:08X} {ni} {nf} {inargs(k, a)} {wd}' + (' w' if a in wret else '') + '\n')
+        lines.append(f'func_{a:08X} {ni} {nf} {inargs(k, a)} {wd}' + (' w' if a in wret else ' k' if a in keepv0 else '') + '\n')
     # tail-call entries: bin2asm ends a function at a `j` that leaves it forward (find_end: tail call out of the
     # function) and gamelink generates func_<t> on demand, so a `j` target outside the inventory can be a separate
     # translated function. Without a row it is defined and called with 8+8. Every such target gets its node's
@@ -576,7 +616,8 @@ def main():
         lines.append(f'func_{t:08X} {ni} {nf} 1 -\n')
     txt = ''.join(lines)
     if not os.path.exists(out) or open(out).read() != txt: open(out, 'w').write(txt)
-    print(f'argmask: {sum(1 for a in addrs if wide[a])} functions take 64-bit register arguments; {len(wret & set(addrs))} return 64-bit v0')
+    print(f'argmask: {sum(1 for a in addrs if wide[a])} functions take 64-bit register arguments; {len(wret & set(addrs))} return 64-bit v0; '
+          f'{len(keepv0 - excl)} keep v0')
     print(f'argmask: {len(addrs)} functions, avg {si / len(addrs):.2f} int + {sf / len(addrs):.2f} float args (was 8+8), '
           f'{full} all-live; jalr unknown/vtable {nt[0]}/{nt[1]}, jr table/other {nt[2]}/{nt[3]}; {len(starts)} vtables; '
           f'{len(ovl)} overlays ({total - OVB} nodes): {len(slotn)} of {nslot} vtable slots reach overlay code, {len(tnodes)} overlay entries address-taken'

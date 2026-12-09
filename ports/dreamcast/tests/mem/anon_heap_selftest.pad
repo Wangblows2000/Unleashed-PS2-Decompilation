@@ -4,7 +4,7 @@
 # (func_002167B0, D_008709A8 = 1.0 -> 0x42700000), +0x80 = s32 idle counter (+1 per update in state 3, compared with
 # +0x84 x 24.5 by func_00216890). Without the page-table lookup the heap read is unmapped or wrong RAM and the steps
 # time out. Run (FULLMMU, ANON ELF, 1 MiB and 64 KiB grain):
-#   FLYCAST_FULLMMU=1 python3 tools/input/run_script.py tests/mem/anon_heap_selftest.pad GDI --ram32 --out OUT
+#   FLYCAST_FULLMMU=1 python3 tools/input/run_script.py tests/mem/anon_heap_selftest.pad GDI --out OUT
 set timeout 3600
 expect_absent "HEAP EXHAUSTED"
 expect_absent /^GAME: MISSING/

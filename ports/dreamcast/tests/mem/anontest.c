@@ -141,6 +141,25 @@ int main(int argc, char **argv) {
         CHECK("uncarve", (!c1 || dc_vm_anon_uncarve(c1) == 1) && dc_vm_anon_uncarve(pool) == 0 && dc_vm_stats.anon_frames == fr0,
               "frames %lu (was %lu)", (unsigned long)dc_vm_stats.anon_frames, (unsigned long)fr0);
     }
+    /* release (game heap free, src/mem/dc_heaprel.c): whole 64 KiB pages go back, read zero, the frame is reused */
+    {
+        uint32_t va = VA + 20 * PG, u0, r0 = dc_vm_stats.anon_released, pa0 = 0, pa1 = 0;
+        wr(va + 0x10, 0xFEEDu);
+        int bk = dc_vm_anon_peek(va, &pa0);
+        u0 = dc_vm_stats.anon_frames_used;
+        int part = dc_vm_anon_release(va + 4, PG), n = dc_vm_anon_release(va, PG);
+#ifdef GRAIN_1M
+        (void)bk; (void)u0; (void)r0; (void)pa1;
+        CHECK("release_1m_noop", part == 0 && n == 0 && rd(va + 0x10) == 0xFEEDu, "part %d n %d", part, n);
+#else
+        uint32_t u1 = dc_vm_stats.anon_frames_used, z = rd(va + 0x10);
+        dc_vm_anon_peek(va, &pa1);
+        CHECK("release", bk == 1 && part == 0 && n == 1 && u1 == u0 - 1 && dc_vm_stats.anon_released == r0 + 1,
+              "bk %d part %d n %d used %lu -> %lu", bk, part, n, (unsigned long)u0, (unsigned long)u1);
+        CHECK("release_zero_reuse", z == 0 && pa1 == pa0 && dc_vm_stats.anon_frames_used == u0 && rd(ALIAS + 20 * PG + 0x10) == 0,
+              "val %08lx pa %08lx -> %08lx", (unsigned long)z, (unsigned long)pa0, (unsigned long)pa1);
+#endif
+    }
     /* exhaustion: fatal NOFRAME reported with the address (test hook skips the access) */
     dc_vm_fatal_hook = hook;
     uint32_t used = dc_vm_stats.anon_frames_used;

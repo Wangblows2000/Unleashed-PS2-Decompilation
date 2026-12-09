@@ -41,6 +41,7 @@ static mutex_t zlock = MUTEX_INITIALIZER;
 static dc_disc_req zq[ZB_SCT];              /* the chain of the current page-in (zlock) */
 static uint32_t zq_n, zq_next, zchunk = DC_COLD_CHUNK, zspan_lo, zspan_hi;
 static uint64_t z_wait_ns, z_fill_ns;       /* compressed page-ins: time blocked on the disc, total */
+static uint64_t s_wait_ns;                  /* stored page-ins: time in the read (submit to completion) */
 static uint32_t z_pageins, z_stored, z_sct, z_sct_raw, z_reqs, z_bad;
 static struct { const char *label; uint32_t n; } by_thread[8];   /* page-ins per faulting thread (KOS label) */
 
@@ -60,6 +61,9 @@ static uint32_t distinct;
 #ifdef DC_COLD_REPORT
 static uint16_t pin_temp[sizeof seen * 8];             /* page-ins per page (test builds): "cold: temp" rows for
                                                          * coldpack.py --temp (which pages to keep stored) */
+#endif
+#ifdef DC_VM_FAULTLOG
+static struct { uint32_t va, n; } flog[1024];
 #endif
 static int cold_read(uint32_t sct, uint32_t nsct, void *buf) {
     dc_disc_req r;
@@ -131,7 +135,9 @@ static int cold_fill(void *dst, uint32_t va, uint32_t len, void *arg) {
         uint32_t nreq = 1;
         if (zl & DCC_STORED) {                     /* stored page: sector-aligned, straight into the frame */
             nsct = ((zl & ~DCC_STORED) + 2047) / 2048;
+            uint64_t t1 = timer_ns_gettime64();
             rc = cold_read(zo / 2048, nsct, dst);
+            s_wait_ns += timer_ns_gettime64() - t1;
             z_stored++;
         } else {
             nsct = (zo % 2048 + zl + 2047) / 2048;
@@ -162,6 +168,16 @@ static int cold_fill(void *dst, uint32_t va, uint32_t len, void *arg) {
         if (nsct * 2048 < len) memset((char *)dst + nsct * 2048, 0, len - nsct * 2048);
     }
     pageins++;
+#ifdef DC_VM_FAULTLOG
+    {   /* test builds: page-ins per faulting address (the cold function entered, or a return / literal inside one) */
+        extern volatile uint32_t dc_vm_fault_va;
+        uint32_t a = dc_vm_fault_va, h = (a * 2654435761u) >> 22, k;
+        for (k = 0; k < 16; k++, h = (h + 1) & 1023) {
+            if (flog[h].va == a) { flog[h].n++; break; }
+            if (!flog[h].n) { flog[h].va = a; flog[h].n = 1; break; }
+        }
+    }
+#endif
     {   uint32_t pg = off / DC_VM_FRAME;   /* distinct pages ever loaded = cold working set beyond the hot list */
         if (pg < sizeof seen * 8 && !(seen[pg >> 3] & (1u << (pg & 7)))) { seen[pg >> 3] |= (uint8_t)(1u << (pg & 7)); distinct++; }
 #ifdef DC_COLD_REPORT
@@ -210,6 +226,8 @@ static void heap_census(int force) {
     }
     printf("\n");
     dc_vm_anon_report();   /* ANON (demand-backed PS2 memory): pages backed, zero-fill time, misses */
+    extern void dc_heaprel_report(void) __attribute__((weak));
+    if (dc_heaprel_report) dc_heaprel_report();   /* game heap -> ANON frame release (src/mem/dc_heaprel.c) */
 }
 static void *reporter(void *a) {
     (void)a;
@@ -222,6 +240,28 @@ static void *reporter(void *a) {
     return NULL;
 }
 #endif
+
+uint32_t dc_cold_pageins(void) { return pageins; }   /* dc_hud: page-ins since boot */
+
+/* Always on: one line every 2 s while page-ins happen ("cold: rate 3.5 pi/s (7 in 2.0 s, total 412, fill 21934 ms)"), so
+ * every serial log shows the paging rate of each phase (steady phases should print nothing). */
+static void *rate_reporter(void *a) {
+    (void)a;
+    uint32_t last = 0;
+    uint64_t t0 = timer_ms_gettime64();
+    for (;;) {
+        thd_sleep(2000);
+        uint32_t n = pageins; uint64_t t1 = timer_ms_gettime64();
+        if (n != last) {
+            uint32_t d = n - last, ms = (uint32_t)(t1 - t0);
+            printf("cold: rate %lu.%lu pi/s (%lu in %lu ms, total %lu, fill %lu ms)\n", (unsigned long)(d * 1000 / ms), (unsigned long)(d * 10000 / ms % 10),
+                   (unsigned long)d, (unsigned long)ms, (unsigned long)n, (unsigned long)(z_fill_ns / 1000000));
+            last = n;
+        }
+        t0 = t1;
+    }
+    return NULL;
+}
 
 /* dc_psmem sizes the PS2 heap from the free KOS heap: it calls this first (weak ref), so the frame pool is taken
  * before the heap and the KOS reserve stays intact (a pool allocated after the heap fails on 16 MiB: the heap's
@@ -296,6 +336,7 @@ int dc_cold_init(const char *path, unsigned nframes) {
 #ifdef DC_COLD_REPORT
     thd_create(1, reporter, NULL);                       /* detached, default priority */
 #endif
+    thd_create(1, rate_reporter, NULL);
     printf("cold: .cold %#lx..%#lx (%lu KiB) paged from %s (%s, %lu KiB), %u x 64 KiB frames\n", (unsigned long)cold_lo,
            (unsigned long)cold_hi, (unsigned long)((cold_hi - cold_lo) >> 10), path,
            ztab ? "DCC1 deflate pages" : "plain image", (unsigned long)(cold_file.size >> 10), nframes);
@@ -320,11 +361,22 @@ void dc_cold_stats(void) {
         }
     }
 #endif
+#ifdef DC_VM_FAULTLOG
+    {   char line[200]; int k = 0;
+        for (int i = 0; i < 1024; i++) if (flog[i].n) {
+            if (!k) k = snprintf(line, sizeof line, "cold: faults");
+            k += snprintf(line + k, sizeof line - (size_t)k, " %lx:%lu", (unsigned long)flog[i].va, (unsigned long)flog[i].n);
+            if (k > 160) { printf("%s\n", line); k = 0; }
+        }
+        if (k) printf("%s\n", line);
+    }
+#endif
     if (ztab && z_pageins)
-        printf("cold: DCC1 pageins %lu (%lu stored): sectors %lu (plain image %lu) in %lu requests of <= %lu, fill %lu us = %lu us per page-in, of it disc wait %lu us, %lu corrupt\n",
+        printf("cold: DCC1 pageins %lu (%lu stored): sectors %lu (plain image %lu) in %lu requests of <= %lu, fill %lu us = %lu us per page-in, of it disc wait %lu us (compressed %lu, stored %lu), %lu corrupt\n",
                (unsigned long)z_pageins, (unsigned long)z_stored, (unsigned long)z_sct, (unsigned long)z_sct_raw,
                (unsigned long)z_reqs, (unsigned long)zchunk, (unsigned long)(z_fill_ns / 1000),
-               (unsigned long)(z_fill_ns / 1000 / z_pageins), (unsigned long)(z_wait_ns / 1000), (unsigned long)z_bad);
+               (unsigned long)(z_fill_ns / 1000 / z_pageins), (unsigned long)((z_wait_ns + s_wait_ns) / 1000),
+               (unsigned long)(z_wait_ns / 1000), (unsigned long)(s_wait_ns / 1000), (unsigned long)z_bad);
 #ifdef DC_COLD_REPORT
     heap_census(1);
 #endif

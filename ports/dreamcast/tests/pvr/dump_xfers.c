@@ -1,4 +1,4 @@
-/* Host program: writes the test's GS IMAGE transfers (tests/pvr/testtex.h) as a transfer list for
+/* Host program: writes the test's GS IMAGE transfers (tests/pvr/testtex.h; 'adc': pvrtest_adc.c's) as a transfer list for
  * assets/tools/pvrtex/pvrtex.py (format: see cmd_xfers there), so the test ELF gets a build-time texture pack. */
 #include <stdio.h>
 #include <stdint.h>
@@ -24,8 +24,12 @@ static void up(uint32_t dbp, uint32_t dbw, uint32_t dpsm, uint32_t w, uint32_t h
 #define PVRTEST_PALS 1
 #include "testtex.h"
 int main(int argc, char **argv) {
-    if (argc != 2 || !(F = fopen(argv[1], "wb"))) { fprintf(stderr, "usage: dump_xfers OUT.bin\n"); return 1; }
-    gen_textures();
+    if (argc < 2 || argc > 3 || !(F = fopen(argv[1], "wb"))) { fprintf(stderr, "usage: dump_xfers OUT.bin [adc]\n"); return 1; }
+    if (argc == 3 && !strcmp(argv[2], "adc")) {   /* pvrtest_adc.c upload_tex: one 16x16 CT32 texture */
+        static uint32_t tex[16 * 16];
+        for (int i = 0; i < 256; i++) tex[i] = 0x80000000u | (i * 0x010203u);
+        up(14336, 1, 0, 16, 16, tex, sizeof tex, 0, 0, 4, 4, -1);
+    } else gen_textures();
     fclose(F);
     printf("dump_xfers: %d transfers -> %s\n", n, argv[1]);
     return 0;

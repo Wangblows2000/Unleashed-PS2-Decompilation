@@ -59,11 +59,17 @@ int dc_vm_anon_pool(void *pool, uint32_t bytes, int grain);
 int dc_vm_add_anon(uint32_t va, uint32_t size);
 void *dc_vm_anon_carve(uint32_t bytes);   /* platform block (64 KiB aligned, P1) from the ANON pool's untouched top: the
                                           * overlay loader's SH-4 images; NULL = no pool or no room (use the KOS heap) */
+int dc_vm_anon_release(uint32_t va, uint32_t size);   /* frames of the backed 64 KiB pages wholly inside the range back
+                                                         * to the pool (game heap; src/mem/dc_heaprel.c); returns the count */
 int dc_vm_anon_uncarve(void *p);          /* 1 = p came from dc_vm_anon_carve and is back in the pool; 0 = not a carve block */
 int dc_vm_add_anon4k(uint32_t va, uint32_t size);     /* ANON region of 4 KiB pages and UTLB entries (sparse ranges; pool
                                                        * grain 64 KiB only): 4 KiB slots of the pool's 64 KiB frames, picked
                                                        * with the VA's cache colour (bits 13:12) */
 int dc_vm_add_alias(uint32_t va, int region);          /* another view of ANON region `region` (same size and pages) */
+void dc_vm_note_file(uint32_t va, uint32_t len);   /* a file read into [va, va+len) finished: wholly covered ANON 64 KiB pages become CLEAN (D=0 tracking) */
+void dc_vm_note_consumed(uint32_t va, uint32_t len);   /* VRAM upload read [va, va+len): CLEAN pages inside become TEX (census class) */
+void dc_vm_zram_report(void);                       /* one "zram:" stats line (compressed ANON store) */
+void dc_vm_census(const char *tag);                 /* one "census" line: backed pages by class (other / clean / dirtied), per MiB */
 void dc_vm_anon_report(void);                          /* "vmem: anon ..." line: pages, frames, zero-fill time, misses */
 int dc_vm_anon_peek(uint32_t va, uint32_t *pa);        /* diagnostics that scan memory without backing it: -1 = va is not
                                                         * ANON (read it directly), 0 = ANON page not backed (all zero),
@@ -87,6 +93,7 @@ typedef struct {
     uint32_t miss_direct, miss_paged_resident, pageins_sync, pageins_thread, evictions, fatal;
     uint64_t sync_fill_ns, thread_fill_ns;
     uint32_t miss_anon, anon_pages, anon_frames_used, anon_frames, anon_dma_backed;   /* ANON: 64 KiB pages backed */
+    uint32_t anon_released, anon_frames_hw;   /* ANON: frames given back by dc_vm_anon_release; high water of frames in use */
     uint32_t anon_4k_pages;                                                           /* ANON: 4 KiB pages backed */
     uint64_t anon_zero_ns;
 } dc_vm_stats_t;

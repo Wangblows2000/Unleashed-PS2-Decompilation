@@ -2,7 +2,7 @@
 # data -> "create system data?" -> A -> SYS saved -> attract -> title -> Start Game -> SELECT FILE -> DATA:1 (NO DATA)
 # -> A until a game-data save is committed ("VMU: close ... -> 0" after the SYS one) -> the game goes on.
 # Reload after a reboot: b19_reload.pad on the same --system DIR. LCD: --opt reicast_vmu1_screen_display=enabled
-#   FLYCAST_FULLMMU=1 python3 tools/input/run_script.py tests/vmu/game/b19_save.pad GDI --ram32 --system DIR --out OUT
+#   FLYCAST_FULLMMU=1 python3 tools/input/run_script.py tests/vmu/game/b19_save.pad GDI --system DIR --out OUT
 #     --wall 3000 --png-every 600 --opt reicast_vmu1_screen_display=enabled --opt reicast_vmu1_screen_size_mult=2x
 set timeout 3600
 expect_absent "HEAP EXHAUSTED"

@@ -54,11 +54,46 @@ static void frame_counts(uint32_t *fr, uint32_t *vb) {
 
 static inline uint32_t hash(uint32_t x, unsigned bits) { return (x * 2654435761u) >> (32 - bits); }
 
+#ifdef DC_PROF_TRACE
+/* Translated-entry sampling (TRACE=1 builds): every translated function stores its MIPS address in the 32-entry ring
+ * dc_trace[dc_trace_i++ & 31] (mips2c.py). Each tick adds the entries written since the previous tick (at most the
+ * 32 still in the ring) to a per-window count table: a function called often is seen in most windows, one called
+ * rarely may be missed. The sets of a run's windows = the code a phase keeps executing (tools/prof/tracehot.py:
+ * resident-code candidates for the COLD=1 split). Entries torn by the interrupted store are dropped by the reader
+ * (not a function start). */
+extern volatile uint32_t dc_trace[32] __attribute__((weak));
+extern volatile uint32_t dc_trace_i __attribute__((weak));
+#ifndef DC_PROF_TR_BITS
+#define DC_PROF_TR_BITS 13          /* 8192 distinct functions per window (64 KiB) */
+#endif
+#define NTR (1u << DC_PROF_TR_BITS)
+static pc_ent *trs;
+static uint32_t tr_last;
+static volatile uint32_t n_tr, n_tr_dropped;
+static inline void tr_sample(void) {
+    if (!trs || !&dc_trace_i) return;
+    uint32_t i = dc_trace_i, j = i - tr_last > 32 ? i - 32 : tr_last;
+    for (; j != i; j++) {
+        uint32_t a = dc_trace[j & 31], h = hash(a >> 2, DC_PROF_TR_BITS), k;
+        n_tr++;
+        for (k = 0; k < PROBES; k++, h = (h + 1) & (NTR - 1)) {
+            if (trs[h].pc == a) { trs[h].n++; break; }
+            if (!trs[h].n) { trs[h].pc = a; trs[h].n = 1; break; }
+        }
+        if (k == PROBES) n_tr_dropped++;
+    }
+    tr_last = i;
+}
+#endif
+
 static void prof_isr(irq_t src, irq_context_t *cx, void *data) {
     (void)src; (void)data;
     TMU_TCR1 = TMU_TCR1 & ~TCR_UNF;   /* ack the underflow */
     n_ticks++;
     if (paused) { n_paused++; return; }
+#ifdef DC_PROF_TRACE
+    tr_sample();
+#endif
     uint32_t pc = cx->pc, pr = cx->pr;
     n_samples++;
     uint32_t h = hash(pc >> 1, DC_PROF_PC_BITS), k;
@@ -177,6 +212,17 @@ void dc_prof_dump(const char *tag, int reset) {
         if (++cnt == 8) { flush_line(); cnt = 0; }
     }
     flush_line();
+#ifdef DC_PROF_TRACE
+    if (trs) {
+        snprintf(b, sizeof b, "PROF CN %lu %lu\n", (unsigned long)n_tr, (unsigned long)n_tr_dropped); put(b);
+        cnt = 0;
+        for (unsigned i = 0; i < NTR; i++) if (trs[i].n) {
+            begin("PROF C"); add_hex(trs[i].pc); add_hex(trs[i].n);
+            if (++cnt == 12) { flush_line(); cnt = 0; }
+        }
+        flush_line();
+    }
+#endif
     snprintf(b, sizeof b, "PROF E %lu\n", (unsigned long)seq);
     put(b);
 #if DC_PROF_FASTSER
@@ -188,6 +234,9 @@ void dc_prof_dump(const char *tag, int reset) {
         memset(pcs, 0, NPC * sizeof *pcs); memset(prs, 0, NPR * sizeof *prs); memset(thds, 0, NTHD * sizeof *thds);
         n_samples = n_dropped = n_paused = 0;
         n_ticks = 0;   /* the dump itself is outside every window */
+#ifdef DC_PROF_TRACE
+        if (trs) { memset(trs, 0, NTR * sizeof *trs); n_tr = n_tr_dropped = 0; tr_last = &dc_trace_i ? dc_trace_i : 0; }
+#endif
         irq_restore(old);
     }
     seq++;
@@ -217,6 +266,10 @@ void dc_prof_start_frames(unsigned hz, unsigned period_ms, unsigned frames) {
     if (!prs) prs = malloc(NPR * sizeof *prs);
     if (!thds) thds = malloc(NTHD * sizeof *thds);
     if (!pcs || !prs || !thds) { put("PROF start: no memory\n"); return; }
+#ifdef DC_PROF_TRACE
+    if (!trs && (trs = malloc(NTR * sizeof *trs))) memset(trs, 0, NTR * sizeof *trs);
+    if (!trs) put("PROF start: no memory for the trace table\n");
+#endif
     memset(pcs, 0, NPC * sizeof *pcs); memset(prs, 0, NPR * sizeof *prs); memset(thds, 0, NTHD * sizeof *thds);
     n_samples = n_dropped = n_paused = n_ticks = 0; seq = 0; paused = 0;
     running = 1;

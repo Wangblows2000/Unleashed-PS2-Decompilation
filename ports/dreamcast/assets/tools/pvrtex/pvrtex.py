@@ -235,12 +235,13 @@ def t4_indices(raw, dpsm, rrw, rrh, w, h):
     p = np.frombuffer(nat, np.uint8); t = np.empty(w * h, np.uint8); t[0::2] = p & 15; t[1::2] = p >> 4
     return t[twid(w, h)]                                      # raster order
 
-def t8_baked(raw, dpsm, rrw, rrh, w, h, clut_raw, clut_dpsm, vq_cache, vq_psnr, bits=8):
-    """(fmt, flags, data, note) of a T8 view (bits 4: T4) with its CLUT applied at build time."""
+def t8_baked(raw, dpsm, rrw, rrh, w, h, clut_raw, clut_dpsm, vq_cache, vq_psnr, bits=8, sh=(0, 0), x3=False):
+    """(fmt, flags, data, note) of a T8 view (bits 4: T4) with its CLUT applied at build time (sh, x3: texture diet)."""
     idx = (t8_indices if bits == 8 else t4_indices)(raw, dpsm, rrw, rrh, w, h)
     if idx is None: return None, 0, None, 'unsupported upload/TEX0 PSM'
     pal = np.frombuffer(clut_entries(clut_raw, clut_dpsm, 256 if bits == 8 else 16), '<u4').astype(np.uint32)
     argb = pal[idx]
+    red = diet_direct(argb, w, h, sh, vq_cache, vq_psnr, True, x3) if any(sh) else None
     al = argb >> 24
     kind = 0 if (al == 255).all() else 2 if ((al > 0) & (al < 255)).any() else 1
     lv = alevel(al) << FL_AMIN_SHIFT
@@ -249,9 +250,11 @@ def t8_baked(raw, dpsm, rrw, rrh, w, h, clut_raw, clut_dpsm, vq_cache, vq_psnr, 
     if vq_cache and w * h >= 64 * 64:
         r = vq_encode(argb, w, h, vq_cache)
         if r and r[2] >= vq_psnr and len(r[1]) < len(exact):
-            return r[0], FL_BAKED | FL_VQ | lv | (0 if r[0] >> 27 & 7 == 1 else 1 if r[0] >> 27 & 7 == 0 else 2), r[1], 'vq %.1f dB' % r[2]
+            full = r[0], FL_BAKED | FL_VQ | lv | (0 if r[0] >> 27 & 7 == 1 else 1 if r[0] >> 27 & 7 == 0 else 2), r[1], 'vq %.1f dB' % r[2]
+            return red if red and len(red[2]) < len(full[2]) else full   # diet: only when it is smaller than the VQ form
         note = 'vq %.1f dB rejected' % r[2] if r else 'vq failed'
     else: note = ''
+    if red: return red
     return (F_RGB565, F_ARGB1555, F_ARGB4444)[kind], FL_BAKED | lv | kind, exact, note
 
 # ---------------------------------------------------------------- transfers of one SVR
@@ -327,7 +330,116 @@ class Pack:
 
 CLUT_DROPPED = 0xFFFFFFFE   # aux of a KNOWN record standing for a CLUT transfer whose entries are never read
 
-def convert_transfers(xf, vq_cache=None, vq_psnr=VQ_PSNR, t8_pal=False, t4_bake=False):
+# ---------------------------------------------------------------- texture diet (16 MiB: stage file buffers + VRAM)
+# Fixed build policy (docs/PVR.md "Texture diet"; the record format change makes it part of the afs_plugin cache tag).
+# A level-0 TEX view of class 'world' whose larger side is >= 128, or of class 'fx' (.nep particles) >= 64, is stored
+# at half size per side. A 'world' view whose half-size form still holds >= DIET_X3_BYTES of data (the most expensive
+# stage textures: 16-bit 256x128 and up) goes to the 1/3 tier: one axis halved, the other quartered (1/8 of the
+# texels, about (1/3)^2), the quartered axis being the one whose loss is smaller (box-reconstruction error).
+# Shifts are lowered until both sides stay >= 8. The record's fmt bits 0-1 / 2-3 (FMT_NS) carry the U / V shift; the
+# game still uploads the original transfer sizes and draws with its TEX0 TW/TH: src/pvr/gs_pvr.c keeps the UVs
+# normalized to TW/TH and sizes the PVR texture from the record (pvrtex.h PVTX_FMT_NS), so a reduced texture maps
+# exactly like the original. Filter: box, colour weighted by alpha (no dark fringes); binary-alpha sources stay binary
+# (alpha >= 0.5 kept), so alpha-tested cut-outs keep their outline and their 1555 / PT form.
+# Formats at the reduced size: direct and baked views -> 16-bit or VQ (class gate VQ_GATE, also for direct CT32 /
+# CT16 / CT24 views, which are 16-bit otherwise; a full-size VQ form that is smaller wins); PAL4 stays PAL4 (indices
+# chosen per block as the palette entry closest to the block average, with the SVR's own CLUT). UI, button prompts
+# ('ui', 'btn') and characters ('chr') are never reduced; PAL8 views never.
+FMT_NS = 15
+DIET = {'world': 128, 'fx': 64}
+DIET_X3 = 'world'
+DIET_X3_BYTES = 16384
+
+def ns_bits(s): return s[0] | s[1] << 2
+def ns_of(fmt): return fmt & 3, (fmt >> 2) & 3
+
+def diet_shift(cls, w, h):
+    '''(u, v) reduction shifts of a level-0 view (w, h) of class cls ((0, 0): stored at full size)'''
+    if cls not in DIET or max(w, h) < DIET[cls]: return (0, 0)
+    return (1 if w >= 16 else 0, 1 if h >= 16 else 0)
+
+def untwid16(fmt, nat, w, h):
+    '''twiddled 16-bit PVR texels -> ARGB8888 raster (exact expansion of the stored bits)'''
+    v = np.frombuffer(nat, '<u2').astype(np.uint32)[twid(w, h)]
+    pf = (fmt >> 27) & 7
+    if pf == 1: a, r, g, b = np.full_like(v, 255), ((v >> 11) & 31) * 255 // 31, ((v >> 5) & 63) * 255 // 63, (v & 31) * 255 // 31
+    elif pf == 0: a, r, g, b = (v >> 15) * 255, ((v >> 10) & 31) * 255 // 31, ((v >> 5) & 31) * 255 // 31, (v & 31) * 255 // 31
+    else: a, r, g, b = (v >> 12) * 17, ((v >> 8) & 15) * 17, ((v >> 4) & 15) * 17, (v & 15) * 17
+    return (a << 24) | (r << 16) | (g << 8) | b
+
+def _planes(argb):
+    return np.stack([(argb >> 24) & 255, (argb >> 16) & 255, (argb >> 8) & 255, argb & 255], -1).astype(np.float64)
+
+def box_down(argb, w, h, s):
+    '''ARGB8888 raster (w, h) -> (w >> su, h >> sv): alpha-weighted box filter; binary alpha stays binary'''
+    fu, fv = 1 << s[0], 1 << s[1]; nw, nh = w >> s[0], h >> s[1]
+    c = _planes(argb).reshape(nh, fv, nw, fu, 4)
+    a = c[..., 0]; wsum = a.sum((1, 3))
+    rgb = np.where(wsum[..., None] > 0, (c[..., 1:] * a[..., None]).sum((1, 3)) / np.maximum(wsum, 1)[..., None],
+                   c[..., 1:].mean((1, 3)))
+    am = a.mean((1, 3))
+    al0 = (argb >> 24) & 255
+    if ((al0 == 0) | (al0 == 255)).all(): am = np.where(am >= 127.5, 255.0, 0.0)
+    o = np.concatenate([am[..., None], rgb], -1)
+    o = np.clip(np.rint(o), 0, 255).astype(np.uint32).reshape(-1, 4)
+    return (o[:, 0] << 24) | (o[:, 1] << 16) | (o[:, 2] << 8) | o[:, 3]
+
+def x3_shift(argb, w, h):
+    '''1/3 tier: (1, 2) or (2, 1), whichever box reconstruction (premultiplied RGBA) is closer to the source'''
+    best = None
+    for s in ((1, 2), (2, 1)):
+        if (w >> s[0]) < 8 or (h >> s[1]) < 8: continue
+        up = box_down(argb, w, h, s).reshape(h >> s[1], w >> s[0]).repeat(1 << s[1], 0).repeat(1 << s[0], 1).ravel()
+        p, q = _planes(argb), _planes(up)
+        p[:, 1:] *= p[:, :1] / 255.0; q[:, 1:] *= q[:, :1] / 255.0
+        e = ((p - q) ** 2).mean()
+        if best is None or e < best[0]: best = (e, s)
+    return best and best[1]
+
+def argb_kind(argb):
+    al = argb >> 24
+    return 0 if (al == 255).all() else 2 if ((al > 0) & (al < 255)).any() else 1
+
+def _direct(argb, w, h, s, vq_cache, vq_psnr, baked):
+    small = box_down(argb, w, h, s); nw, nh = w >> s[0], h >> s[1]
+    kind = argb_kind(small); lv = alevel(small >> 24) << FL_AMIN_SHIFT
+    out = np.zeros(nw * nh, np.uint16); out[twid(nw, nh)] = pack16(kind, small)
+    exact = out.tobytes(); bk = FL_BAKED if baked else 0; tag = 'diet %dx%d' % (nw, nh)
+    if vq_cache and nw * nh >= 64 * 64:
+        r = vq_encode(small, nw, nh, vq_cache)
+        if r and r[2] >= vq_psnr and len(r[1]) < len(exact):
+            pf = r[0] >> 27 & 7
+            return r[0] | ns_bits(s), bk | FL_VQ | lv | (0 if pf == 1 else 1 if pf == 0 else 2), r[1], '%s vq %.1f dB' % (tag, r[2])
+    return (F_RGB565, F_ARGB1555, F_ARGB4444)[kind] | ns_bits(s), bk | lv | kind, exact, tag
+
+def diet_direct(argb, w, h, s, vq_cache, vq_psnr, baked, x3):
+    '''ARGB raster (w, h) -> (fmt, flags, data, note) at the diet size: 16-bit by alpha content, or VQ when it passes the
+    gate and is smaller (fmt carries the shifts in FMT_NS); x3: the 1/3 tier when the half-size data is expensive'''
+    r = _direct(argb, w, h, s, vq_cache, vq_psnr, baked)
+    if x3 and len(r[2]) >= DIET_X3_BYTES:
+        s3 = x3_shift(argb, w, h)
+        if s3:
+            r3 = _direct(argb, w, h, s3, vq_cache, vq_psnr, baked)
+            if len(r3[2]) < len(r[2]): r = r3
+    return r
+
+def diet_pal4(nat, w, h, s, clut_raw, clut_dpsm, x3):
+    '''PAL4 twiddled indices (w, h) -> ((u, v) shifts, indices at the diet size): per block, the palette entry closest
+    (RGBA) to the block's alpha-weighted average under the SVR's own CLUT; x3 as diet_direct'''
+    p = np.frombuffer(nat, np.uint8); t = np.empty(w * h, np.uint8); t[0::2] = p & 15; t[1::2] = p >> 4
+    idx = t[twid(w, h)]
+    pal = np.frombuffer(clut_entries(clut_raw, clut_dpsm, 16), '<u4').astype(np.uint32)
+    argb = pal[idx]
+    if x3 and (w >> s[0]) * (h >> s[1]) // 2 >= DIET_X3_BYTES: s = x3_shift(argb, w, h) or s
+    avg = box_down(argb, w, h, s)
+    pc = np.stack([(pal >> 24) & 255, (pal >> 16) & 255, (pal >> 8) & 255, pal & 255], -1).astype(np.int64)
+    ac = np.stack([(avg >> 24) & 255, (avg >> 16) & 255, (avg >> 8) & 255, avg & 255], -1).astype(np.int64)
+    ni = ((ac[:, None, :] - pc[None, :, :]) ** 2).sum(-1).argmin(1).astype(np.uint8)
+    nw, nh = w >> s[0], h >> s[1]
+    out = np.zeros(nw * nh, np.uint8); out[twid(nw, nh)] = ni
+    return s, (out[0::2] | (out[1::2] << 4)).astype(np.uint8).tobytes()
+
+def convert_transfers(xf, vq_cache=None, vq_psnr=VQ_PSNR, t8_pal=False, t4_bake=False, cls=None):
     """[(role, bytes, dpsm, rrw, rrh, view[, clut transfer index])] -> records
     (h, usize, kind, psm, tw, th, flags, fmt, data, aux) + notes. A T8 view is baked with the CLUT given by index
     (default: the last CLUT transfer before it, the SVR pairing); t8_pal: kept as PAL8 instead (exact, 1 B/texel like
@@ -336,7 +448,8 @@ def convert_transfers(xf, vq_cache=None, vq_psnr=VQ_PSNR, t8_pal=False, t4_bake=
     the backend always binds T8 through the baked record and pairs it by the CLUT transfer's identity (gs_pvr.c
     view_load), never reading the entries (1 KiB less per T8 leaf in RAM).
     t4_bake: T4 views are baked like T8 (palette RAM overflow plan, FORCE_T4BAKE); else PAL4 (aux = PAL4_MASK | used
-    index mask). Every view record carries its lowest texel alpha level in flags bits 6-7 (FL_AMIN_SHIFT)."""
+    index mask). Every view record carries its lowest texel alpha level in flags bits 6-7 (FL_AMIN_SHIFT).
+    cls: texture class for the diet (DIET, diet_shift; None = full size); a reduced record has fmt & FMT_NS = shifts."""
     recs, notes, first, last_clut = [], [], None, None
     paired, t4 = set(), not t4_bake and any(t[5] and t[5][0] == 0x14 for t in xf)
     for n, t in enumerate(xf):
@@ -350,16 +463,18 @@ def convert_transfers(xf, vq_cache=None, vq_psnr=VQ_PSNR, t8_pal=False, t4_bake=
             w, hh = 1 << tw, 1 << th
             nch = int(role.split('/')[1]) if '/' in role else 1
             flags, aux = 0, 0
+            sh = diet_shift(cls, w, hh) if cls and not (psm == 0x13 and t8_pal) else (0, 0)
+            x3 = cls == DIET_X3
             if (psm == 0x13 and not t8_pal) or (psm == 0x14 and t4_bake):
                 ci = t[6] if len(t) > 6 and t[6] is not None else last_clut
                 if ci is None: fmt, nat, note = None, None, 'T%d without CLUT' % (8 if psm == 0x13 else 4)
                 else:
                     c = xf[ci]
                     fmt, flags, nat, note = t8_baked(raw, dpsm, rrw, rrh, w, hh, c[1], c[2], vq_cache, vq_psnr,
-                                                     8 if psm == 0x13 else 4)
+                                                     8 if psm == 0x13 else 4, sh, x3)
                     aux = phash(c[1]) & 0xFFFFFFFF
                     if fmt is not None: paired.add(ci)
-                    if note.startswith('vq ') and 'rejected' not in note: notes.append('%s: %s' % (role, note))
+                    if note.startswith(('vq ', 'diet')) and 'rejected' not in note: notes.append('%s: %s' % (role, note))
             else:
                 full, frows = raw, rrh
                 if nch > 1:   # banded level: the bands are consecutive in GS memory; the record holds the whole level
@@ -368,7 +483,13 @@ def convert_transfers(xf, vq_cache=None, vq_psnr=VQ_PSNR, t8_pal=False, t4_bake=
                 fmt, kind, nat = view_native(full, dpsm, rrw, frows, psm, w, hh, info)
                 note = kind if fmt is None else ''
                 flags = kind | info.get('alevel', 0) << FL_AMIN_SHIFT if fmt is not None else 0
-                if fmt == F_PAL4:   # used palette indices: the backend checks the bound CLUT's alpha over them
+                if any(sh) and fmt == F_PAL4 and last_clut is not None:   # diet: PAL4 at the reduced size (SVR's own CLUT)
+                    s2, nat = diet_pal4(nat, w, hh, sh, xf[last_clut][1], xf[last_clut][2], x3); fmt |= ns_bits(s2)
+                    notes.append('%s: diet %dx%d pal4' % (role, w >> s2[0], hh >> s2[1]))
+                elif any(sh) and fmt in (F_RGB565, F_ARGB1555, F_ARGB4444):
+                    fmt, flags, nat, note = diet_direct(untwid16(fmt, nat, w, hh), w, hh, sh, vq_cache, vq_psnr, False, x3)
+                    notes.append('%s: %s' % (role, note)); note = ''
+                if fmt is not None and fmt & ~FMT_NS == F_PAL4:   # used palette indices: the backend checks the bound CLUT's alpha over them
                     p = np.frombuffer(nat, np.uint8); u = np.union1d(np.unique(p & 15), np.unique(p >> 4))
                     aux = PAL4_MASK | int(sum(1 << int(i) for i in u))
             if fmt is None: notes.append('%s: %s' % (role, note)); recs.append((h, len(raw), K_KNOWN, psm, tw, th, 0, 0, b'', 0xFFFFFFFF))
@@ -421,13 +542,13 @@ def path_class(path):
     if stem.startswith(CHR_PREFIX): return 'chr'
     return 'world'
 
-def native_block(b, vq_cache, vq_psnr, blk_pos, t8_pal=False, t4_bake=False):
+def native_block(b, vq_cache, vq_psnr, blk_pos, t8_pal=False, t4_bake=False, cls=None):
     """SVR bytes -> (o, span, block, check, recs, notes): o = payload offset in b, span = original payload bytes,
     block = pvn_blk_t + records + src offsets + data, laid out for a block at leaf offset blk_pos (data 32-aligned)."""
     offs = []
     xf = svr_transfers(b, offs)
     pf, df, w, h, o, ln = svr.header(b)
-    recs, notes = convert_transfers(xf, vq_cache, vq_psnr, t8_pal, t4_bake)
+    recs, notes = convert_transfers(xf, vq_cache, vq_psnr, t8_pal, t4_bake, cls)
     if not any(r[2] == K_TEX for r in recs): raise ValueError('no texture record: ' + '; '.join(notes))
     n = len(recs)
     hdr_len = 16 + 36 * n
@@ -458,7 +579,8 @@ def leaf_svr(b, vq_cache, cls='world'):
     Class 'btn' (button prompts, never VQ): T8 stays PAL8 (exact, PS2 size in RAM; baked 16-bit would double it)."""
     pf, df, w, h, o, ln = svr.header(b)
     o2, span, block, check, recs, notes = native_block(b, *vq_args(b, vq_cache, cls), o + 16, t8_pal=cls == 'btn',
-                                                       t4_bake=cls != 'btn' and hashlib.sha1(b).hexdigest() in FORCE_T4BAKE)
+                                                       t4_bake=cls != 'btn' and hashlib.sha1(b).hexdigest() in FORCE_T4BAKE,
+                                                       cls=cls)
     return b[:o] + stub(check, 16, span) + block
 
 def embedded_svrs(b):
@@ -484,7 +606,7 @@ def leaf_embedded(b, vq_cache, cls='fx'):
         try:
             sub = b[g:g + n]
             pos = base + len(tail)
-            o, span, block, check, recs, notes = native_block(sub, *vq_args(sub, vq_cache, cls), pos)
+            o, span, block, check, recs, notes = native_block(sub, *vq_args(sub, vq_cache, cls), pos, cls=cls)
         except Exception:
             continue
         so = g + o
@@ -521,7 +643,8 @@ def leaf_nep(b, vq_cache, cls='fx'):
             d = b[p + hs:p + hs + ds]
             try:
                 o = svr.header(d)[4]
-                o2, span, block, check, recs, notes = native_block(d, *vq_args(d, vq_cache, cls), len(out) + hs + o + 16)
+                o2, span, block, check, recs, notes = native_block(d, *vq_args(d, vq_cache, cls), len(out) + hs + o + 16,
+                                                                   cls=cls)
                 nd = d[:o] + stub(check, 16, span) + block
                 hdr = bytearray(b[p:p + hs]); tot = hs + len(nd) + (-(hs + len(nd)) % 32)
                 struct.pack_into('<II', hdr, 8, len(nd), tot)

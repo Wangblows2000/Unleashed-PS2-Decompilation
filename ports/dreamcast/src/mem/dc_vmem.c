@@ -1,11 +1,14 @@
 /* dc_vmem: software-refilled SH-4 TLB + demand-paged regions. Contract and rules: dc_vmem.h. */
 #include "dc_vmem.h"
+#include "dc_zram.h"
 #include <kos.h>
 #include <arch/irq.h>
 #include <arch/cache.h>
 #include <arch/mmu.h>
 #include <arch/timer.h>
 #include <string.h>
+#include <malloc.h>
+#include <unistd.h>
 
 #define PTEH   (*(volatile uint32_t *)0xFF000000u)
 #define PTEL   (*(volatile uint32_t *)0xFF000004u)
@@ -16,6 +19,8 @@
 #define NFAULT 8
 #define NONE   0xFFFFu
 enum { K_DIRECT, K_PAGED, K_ANON };
+enum { PST_NONE, PST_CLEAN, PST_DIRTIED, PST_TEX };   /* CLEAN: filled by a file read and not stored to since (UTLB D=0); DIRTIED: it was;
+                                              * TEX: CLEAN and its bytes were consumed by a VRAM texture upload (dc_vm_note_consumed) */
 
 typedef struct {
     uint32_t va, size, pa;
@@ -24,6 +29,8 @@ typedef struct {
     void *arg;
     uint16_t *pt;                       /* PAGED: frame index per page, NONE = not resident */
     uint32_t *apt;                      /* ANON: physical address per page, 0 = not backed (shared by aliases) */
+    uint8_t *pst;                       /* ANON 64 KiB: page state PST_*, shared by aliases (file-read tracking, section 17) */
+    uint16_t *czh;                      /* ANON 64 KiB: compressed-store handle (dc_zram.h), 0 = none; shared by aliases */
 } region_t;
 typedef struct { int16_t region; uint8_t ref, busy; uint32_t page; } frame_t;
 typedef struct { irq_context_t ctx; uint32_t va; int16_t region; volatile uint8_t used; } fault_t;
@@ -50,18 +57,71 @@ static int nsub;
 static struct { uint32_t off, size; uint8_t used; } cv[NCARVE];   /* cv[0] lowest; offsets from apool */
 static int ncv;
 static uint32_t atop, carved;
+/* released 64 KiB frames (dc_vm_anon_release: src/mem/dc_heaprel.c), reused before the bump pointer */
+static uint32_t *afree, nafree;
+/* Loose carve blocks: runs of adjacent released frames taken out of the free list when the zone above the bump pointer
+ * has no room (after a mode switch the bump pointer sits at the title's high water while most frames are free, so a
+ * 1 MiB overlay image found no contiguous top: "OVL: BIN/ENM_DAY.SH4: no memory" at 16 MiB). dc_vm_anon_uncarve
+ * puts the frames back on the free list. */
+#define NLOOSE 8
+#define LOOSE_SCAN 1024
+static struct { uint32_t f, size; } lb[NLOOSE];   /* f = P1 address of the first frame; size 0 = unused */
+static uint32_t lscan[LOOSE_SCAN];
+static void anon_used_update(void) {
+    dc_vm_stats.anon_frames_used = (aused >> 16) - nafree;
+    if (dc_vm_stats.anon_frames_used > dc_vm_stats.anon_frames_hw) dc_vm_stats.anon_frames_hw = dc_vm_stats.anon_frames_used;
+}
+/* ---- compressed store state (dc_zram.h): per pool frame owner / reference bit / DMA pin stamp ---- */
+#define NOWN 0xFFFFFFFFu
+#define PIN_MS 3000u                    /* a page handed to dc_vm_phys (DMA / P1 copy) is not evicted for this long */
+static uint32_t *fown;                  /* (region index << 16) | page, NOWN = not an evictable 64 KiB ANON page */
+static uint8_t *fref;
+static uint32_t *fpin;
+static uint8_t *zscratch;               /* 32 KiB compress output (half of a frame taken from the pool at setup) */
+static unsigned zn, zhand;              /* frames tracked, clock hand */
+static struct { uint32_t stored, zero, restored, refused, full, bytes, pcur, zcur, hw_pcur, restore_win;
+                uint64_t cns, dns, win_ns, max_rest, max_recl; uint32_t kfree_low; } zs;
+static inline unsigned fidx(uint32_t f) { return ((f & 0x1FFFFFFFu) - ((uint32_t)(uintptr_t)apool & 0x1FFFFFFFu)) >> 16; }
+static uint32_t now_ms(void) { return (uint32_t)(timer_ns_gettime64() / 1000000u); }
+static uint32_t zr_reclaim(void);
+static int zr_store(unsigned i, int conv);
+static uint32_t now_ms(void);
+static void zr_drop(uint16_t h) {                        /* free a compressed copy (slot, or the zero marker) */
+    if (h == DC_ZR_ZERO) { zs.zcur--; return; }
+    uint32_t len = *(uint32_t *)dc_zr_ptr(h);
+    zs.bytes -= len; zs.pcur--;
+    uint32_t zf = dc_zr_free(h);
+    if (zf) afree[nafree++] = zf | 0x80000000u;
+}
+static uint32_t anon_frame_raw(void) {                   /* one 64 KiB frame (P1), 0 when the pool is exhausted */
+    uint32_t f;
+    if (nafree) f = afree[--nafree];
+    else {
+        if (aused + DC_VM_FRAME > abytes) return 0;
+        f = (uint32_t)(uintptr_t)apool + aused;
+        aused += DC_VM_FRAME;
+    }
+    if (fown) fown[fidx(f)] = NOWN;
+    return f;
+}
+static uint32_t anon_frame(void) {                      /* a frame; the coldest ANON page goes to the compressed store when the pool is empty */
+    uint32_t f = anon_frame_raw();
+    if (!f && fown) f = zr_reclaim();
+    return f;
+}
 dc_vm_stats_t dc_vm_stats;
 extern void cache_write_ccr(uint32_t clear, uint32_t set);   /* KOS cache.s: CCR write from P2 */
 
 static inline uint32_t pg_bytes(int sz) { return sz == DC_VM_1K ? 1u << 10 : sz == DC_VM_4K ? 4u << 10 : sz == DC_VM_64K ? 64u << 10 : 1u << 20; }
 
-static void ldtlb(uint32_t va_page, uint32_t pa, int sz, int pr, int c) {
+static void ldtlb_d(uint32_t va_page, uint32_t pa, int sz, int pr, int c, int d) {
     PTEH = (va_page & 0xFFFFFC00u) | (PTEH & 0xFFu);
     PTEL = (pa & 0x1FFFFC00u) | 0x100u | ((uint32_t)(sz & 2) << 6) | ((uint32_t)pr << 5) | ((uint32_t)(sz & 1) << 4)
-         | ((uint32_t)c << 3) | 0x4u /* D: no initial-write exception */ | 0x2u /* SH: shared, ASID ignored */;
+         | ((uint32_t)c << 3) | ((uint32_t)d << 2) /* D=1: no initial-write exception */ | 0x2u /* SH: shared, ASID ignored */;
     PTEA = 0;
     __asm__ volatile("ldtlb\n\tnop" ::: "memory");
 }
+static void ldtlb(uint32_t va_page, uint32_t pa, int sz, int pr, int c) { ldtlb_d(va_page, pa, sz, pr, c, 1); }
 
 /* Drop every dynamic translation, keep the wired entries (index >= MMUCR.URB: KOS static maps, SQ): read them,
  * MMUCR.TI (invalidates the whole UTLB + ITLB), write them back. Used on eviction instead of an associative
@@ -109,6 +169,7 @@ static void zero_lines(uint32_t p1, uint32_t bytes, int purge) {
         else __asm__ volatile("ocbwb @%0" :: "r"(a) : "memory");
     }
 }
+static uint32_t zr_restore(region_t *r, uint32_t off, int purge);
 /* back the page (and, grain 1 MiB, its whole group) holding off = va - r->va; IRQs off or exception context.
  * Returns the physical address of the 64 KiB page, 0 when the pool is exhausted. */
 static uint32_t anon_back(region_t *r, uint32_t off, int purge) {
@@ -121,10 +182,10 @@ static uint32_t anon_back(region_t *r, uint32_t off, int purge) {
         for (int i = 0; i < nsub && !f; i++)
             for (uint32_t k = c; k < 16; k += 4) if (!(sub[i].used & (1u << k))) { sub[i].used |= 1u << k; f = sub[i].f + (k << 12); break; }
         if (!f) {
-            if (nsub >= NSUB || aused + DC_VM_FRAME > abytes) return 0;
-            sub[nsub].f = (uint32_t)(uintptr_t)apool + aused; sub[nsub].used = 1u << c; f = sub[nsub].f + (c << 12); nsub++;
-            aused += DC_VM_FRAME;
-            dc_vm_stats.anon_frames_used = aused >> 16;
+            uint32_t fr64;
+            if (nsub >= NSUB || !(fr64 = anon_frame())) return 0;
+            sub[nsub].f = fr64; sub[nsub].used = 1u << c; f = sub[nsub].f + (c << 12); nsub++;
+            anon_used_update();
         }
         zero_lines(f, 4096, purge);
         r->apt[page] = f & 0x1FFFFFFFu;
@@ -132,31 +193,191 @@ static uint32_t anon_back(region_t *r, uint32_t off, int purge) {
         dc_vm_stats.anon_zero_ns += timer_ns_gettime64() - t0;
         return r->apt[page];
     }
-    if (aused + agrain > abytes) return 0;
-    uint32_t f = (uint32_t)(uintptr_t)apool + aused;
-    aused += agrain;
+    uint32_t f;
+    if (r->pst) r->pst[page] = PST_NONE;
+    if (r->czh && r->czh[page]) return zr_restore(r, off, purge);
+    if (agrain == DC_VM_FRAME) { if (!(f = anon_frame())) return 0; if (fown) fown[fidx(f)] = ((uint32_t)(r - reg) << 16) | page; }
+    else {
+        if (aused + agrain > abytes) return 0;
+        f = (uint32_t)(uintptr_t)apool + aused;
+        aused += agrain;
+    }
     zero_lines(f, agrain, purge);
+    if (fown) fref[fidx(f)] = 1;
     uint32_t first = agrain == DC_VM_FRAME ? page : (off & ~0xFFFFFu) >> 16, n = agrain >> 16, np = r->size >> 16;
     for (uint32_t k = 0; k < n; k++)                     /* grain 1 MiB: the group's pages inside the region */
         if (first + k < np) { r->apt[first + k] = (f & 0x1FFFFFFFu) + k * DC_VM_FRAME; dc_vm_stats.anon_pages++; }
-    dc_vm_stats.anon_frames_used = aused >> 16;
+    anon_used_update();
     dc_vm_stats.anon_zero_ns += timer_ns_gettime64() - t0;
     return r->apt[page];
+}
+
+/* ---- compressed store: evict (compress) the coldest page, restore on touch. IRQs off or exception context. ----
+ * Victim: clock over the pool frames that back a 64 KiB ANON page. A frame whose reference bit is set (UTLB entry loaded
+ * since the last sweep) gets a second chance; the sweep then flushes the UTLB so live pages re-set the bit on their next
+ * touch. Never evicted: frames with no owner (carved blocks, the scratch, 4 KiB-region sub frames, zframes), pages that
+ * dc_vm_phys handed out in the last PIN_MS (DMA / P1 copies run without the MMU), pages that do not compress to
+ * DC_ZR_MAXLEN. */
+static uint32_t zr_restore(region_t *r, uint32_t off, int purge) {
+    uint32_t page = off >> 16, f = anon_frame();
+    if (!f) return 0;
+    uint64_t t0 = timer_ns_gettime64();
+    uint16_t h = r->czh[page];
+    if (h == DC_ZR_ZERO) zero_lines(f, DC_VM_FRAME, purge);
+    else {
+        uint8_t *sp = dc_zr_ptr(h);
+        dc_lz_decompress(sp + 4, *(uint32_t *)sp, (uint8_t *)(uintptr_t)f);
+        if (purge) for (uint32_t a = f; a < f + DC_VM_FRAME; a += 32) __asm__ volatile("ocbp @%0" :: "r"(a) : "memory");
+    }
+    zr_drop(h);
+    r->czh[page] = 0;
+    r->apt[page] = f & 0x1FFFFFFFu;
+    fown[fidx(f)] = ((uint32_t)(r - reg) << 16) | page; fref[fidx(f)] = 1;
+    { uint64_t d = timer_ns_gettime64() - t0; zs.dns += d; if (d > zs.max_rest) zs.max_rest = d; }
+    zs.restored++; zs.restore_win++;
+    dc_vm_stats.anon_pages++;
+    anon_used_update();
+    return r->apt[page];
+}
+/* compress frame i into the store; 1 = done (frame freed or turned into a zframe), 0 = page not compressible */
+static int zr_store(unsigned i, int conv) {
+    uint32_t own = fown[i], page = own & 0xFFFFu;
+    region_t *r = &reg[own >> 16];
+    uint32_t f = (uint32_t)(uintptr_t)apool + (i << 16);
+    const uint32_t *w = (const uint32_t *)f;
+    uint64_t t0 = timer_ns_gettime64();
+    uint32_t k = 0;
+    while (k < DC_VM_FRAME / 4 && !w[k]) k++;
+    uint16_t h = 0; uint8_t *sp = NULL; uint32_t len = 0;
+    if (k == DC_VM_FRAME / 4) { h = DC_ZR_ZERO; zs.zcur++; zs.zero++; }
+    else {
+        len = dc_lz_compress((const uint8_t *)f, zscratch + 4, DC_ZR_MAXLEN);
+        if (!len) { zs.refused++; zs.cns += timer_ns_gettime64() - t0; return 0; }
+        *(uint32_t *)zscratch = len;
+        if (dc_zr_slot(len + 4, &h, &sp)) { memcpy(sp, zscratch, len + 4); fown[i] = NOWN; r->apt[page] = 0; afree[nafree++] = f | 0x80000000u; }
+        else {
+            if (!conv) return -1;                             /* caller wants the frame itself back: no slot yet */
+            dc_zr_addframe(f, len + 4, &h, &sp);
+            if (!h) { zs.refused++; return 0; }
+            memcpy(sp, zscratch, len + 4);
+            fown[i] = NOWN; r->apt[page] = 0;               /* the frame itself is now a zframe */
+        }
+        zs.bytes += len; zs.pcur++;
+    }
+    if (h == DC_ZR_ZERO) { fown[i] = NOWN; r->apt[page] = 0; afree[nafree++] = f | 0x80000000u; }
+    r->czh[page] = h;
+    if (r->pst) r->pst[page] = PST_NONE;
+    dc_vm_stats.anon_pages--;
+    zs.stored++; zs.cns += timer_ns_gettime64() - t0;
+    if (zs.pcur + zs.zcur > zs.hw_pcur) zs.hw_pcur = zs.pcur + zs.zcur;
+    return 1;
+}
+static uint32_t zr_reclaim(void) {
+    int o = irq_disable();
+    uint64_t rt0 = timer_ns_gettime64();
+    uint32_t out = 0, now = now_ms();
+    int cleared = 0, changed = 0;
+    for (unsigned k = 0; k < zn * 3 && !out; k++) {
+        unsigned i = zhand;
+        zhand = zhand + 1 == zn ? 0 : zhand + 1;
+        if (fown[i] == NOWN) continue;
+        if ((uint32_t)(now - fpin[i]) < PIN_MS && fpin[i]) continue;
+        if (fref[i]) { fref[i] = 0; cleared = 1; continue; }
+        if (zr_store(i, 1) <= 0) { fref[i] = 1; continue; }        /* incompressible: skip it for one more sweep */
+        changed = 1;
+        if (nafree) out = afree[--nafree];
+    }
+    if (changed || cleared) tlb_flush_dyn();
+    if (out) fown[fidx(out)] = NOWN;
+    else { zs.full++; printf("zram: full (pages %lu zero %lu, %lu KiB packed, %lu zframes, %lu refused)\n", (unsigned long)zs.pcur, (unsigned long)zs.zcur,
+                             (unsigned long)(zs.bytes >> 10), (unsigned long)dc_zr_frames(), (unsigned long)zs.refused); }
+    { uint64_t d = timer_ns_gettime64() - rt0; if (d > zs.max_recl) zs.max_recl = d; }
+    irq_restore(o);
+    return out;
+}
+void dc_vm_zram_report(void) {
+    if (!fown) return;
+    uint64_t now = timer_ns_gettime64();
+    uint32_t dt_ms = (uint32_t)((now - zs.win_ns) / 1000000u);
+    uint32_t pages = zs.pcur + zs.zcur, ratio = zs.bytes ? (uint32_t)((uint64_t)zs.pcur * 65536u * 100u / zs.bytes) : 0;
+    printf("zram: pages %lu (zero %lu, hw %lu) packed %lu KiB in %lu zframes ratio %lu.%02lux; stored %lu restored %lu (%lu in last %lu ms) refused %lu full %lu;"
+           " compress %lu us avg, decompress %lu us avg\n", (unsigned long)pages, (unsigned long)zs.zcur, (unsigned long)zs.hw_pcur,
+           (unsigned long)(zs.bytes >> 10), (unsigned long)dc_zr_frames(), (unsigned long)(ratio / 100), (unsigned long)(ratio % 100),
+           (unsigned long)zs.stored, (unsigned long)zs.restored, (unsigned long)zs.restore_win, (unsigned long)dt_ms,
+           (unsigned long)zs.refused, (unsigned long)zs.full,
+           (unsigned long)(zs.stored ? zs.cns / 1000 / zs.stored : 0), (unsigned long)(zs.restored ? zs.dns / 1000 / zs.restored : 0));
+    {   /* KOS side: free = unclaimed sbrk space + malloc free bytes (the SE bounce / IOP staging / stacks are in used) */
+        struct mallinfo mi = mallinfo();
+        uint32_t kfree = (uint32_t)(_arch_mem_top - ((uintptr_t)sbrk(0) | 0x80000000u)) + (uint32_t)mi.fordblks;
+        if (!zs.kfree_low || kfree < zs.kfree_low) zs.kfree_low = kfree;
+        printf("zram: frames free %lu of %lu (bump %lu, free list %lu, high water %lu used), max fault service: restore %lu us reclaim %lu us; KOS heap free %lu KiB low %lu KiB used %lu KiB\n",
+               (unsigned long)((abytes - aused) / DC_VM_FRAME + nafree), (unsigned long)(dc_vm_stats.anon_frames), (unsigned long)((abytes - aused) / DC_VM_FRAME),
+               (unsigned long)nafree, (unsigned long)dc_vm_stats.anon_frames_hw, (unsigned long)(zs.max_rest / 1000), (unsigned long)(zs.max_recl / 1000),
+               (unsigned long)(kfree >> 10), (unsigned long)(zs.kfree_low >> 10), (unsigned long)(mi.uordblks >> 10));
+    }
+    zs.restore_win = 0; zs.win_ns = now;
 }
 /* TLB entry for a backed ANON page: 1 MiB when the region's grain is 1 MiB and the whole group lies inside it */
 static void anon_load(region_t *r, uint32_t off) {
     uint32_t g = off & ~0xFFFFFu;
+    if (fref && r->ashift == 16) fref[fidx(r->apt[off >> 16])] = 1;
     if (r->ashift == 12) ldtlb(r->va + (off & ~0xFFFu), r->apt[off >> 12], DC_VM_4K, DC_VM_RW, r->cached);
     else if (agrain == (1u << 20) && g + (1u << 20) <= r->size && !((r->va + g) & 0xFFFFFu))
         ldtlb(r->va + g, r->apt[g >> 16], DC_VM_1M, DC_VM_RW, r->cached);
     else
-        ldtlb(r->va + (off & ~0xFFFFu), r->apt[off >> 16], DC_VM_64K, DC_VM_RW, r->cached);
+        ldtlb_d(r->va + (off & ~0xFFFFu), r->apt[off >> 16], DC_VM_64K, DC_VM_RW, r->cached, !(r->pst && (r->pst[off >> 16] == PST_CLEAN || r->pst[off >> 16] == PST_TEX)));
+}
+/* Give back the frames of the backed 64 KiB pages that lie wholly inside [va, va+size) (64 KiB grain regions only;
+ * 4 KiB and 1 MiB-grain regions are left alone). The pages read as zero again on their next touch. Caller: the game
+ * heap release (src/mem/dc_heaprel.c) for memory the game's allocator holds as free and no allocated block covers.
+ * Cache: a frame and every VA page it backs are 64 KiB aligned, so a line of the old mapping has the same operand
+ * cache index and physical tag as the P1 zero fill of the next use (movca.l overwrites it; no synonym). */
+int dc_vm_anon_release(uint32_t va, uint32_t size) {
+    region_t *r = find(va);
+    if (!afree || agrain != DC_VM_FRAME || !r || r->kind != K_ANON || r->ashift != 16 || !size) return 0;
+    uint32_t lo = (va - r->va + 0xFFFFu) & ~0xFFFFu, hi = va - r->va + size;
+    if (hi > r->size || hi < size) hi = r->size;
+    hi &= ~0xFFFFu;
+    int n = 0, o = irq_disable();
+    for (uint32_t off = lo; off < hi; off += DC_VM_FRAME) {
+        uint32_t f = r->apt[off >> 16];
+        if (r->czh && r->czh[off >> 16]) {                /* compressed copy: drop it */
+            zr_drop(r->czh[off >> 16]);
+            r->czh[off >> 16] = 0;
+            continue;
+        }
+        if (!f) continue;
+        r->apt[off >> 16] = 0;
+        if (r->pst) r->pst[off >> 16] = PST_NONE;
+        if (fown) fown[fidx(f)] = NOWN;
+        afree[nafree++] = f | 0x80000000u;
+        n++;
+    }
+    if (n) {
+        tlb_flush_dyn();
+        dc_vm_stats.anon_pages -= n; dc_vm_stats.anon_released += n;
+        anon_used_update();
+    }
+    irq_restore(o);
+    return n;
 }
 int dc_vm_anon_pool(void *p, uint32_t bytes, int grain) {
     uint32_t g = grain == DC_VM_1M ? 1u << 20 : DC_VM_FRAME;
     if (apool || !p || ((uintptr_t)p & (g - 1)) || !bytes || (bytes & (g - 1))) return -1;
+    if (g == DC_VM_FRAME && !(afree = malloc((bytes >> 16) * sizeof *afree))) return -1;
     apool = p; abytes = bytes; atop = bytes; aused = 0; agrain = g; ncv = 0; carved = 0;
     dc_vm_stats.anon_frames = bytes >> 16;
+    if (g == DC_VM_FRAME && bytes >= 4 * DC_VM_FRAME && (fown = malloc((bytes >> 16) * 4))) {
+        zn = bytes >> 16;
+        fref = calloc(zn, 1); fpin = calloc(zn, 4);
+        if (!fref || !fpin) { free(fown); free(fref); free(fpin); fown = NULL; fref = NULL; fpin = NULL; }
+        else {
+            memset(fown, 0xFF, zn * 4);
+            zscratch = (uint8_t *)(uintptr_t)anon_frame_raw();       /* 64 KiB: 32 KiB compress output */
+            zs.win_ns = timer_ns_gettime64();
+            printf("zram: enabled, %u frames tracked, scratch %08lx\n", zn, (unsigned long)(uintptr_t)zscratch);
+        }
+    }
     return 0;
 }
 /* A block of at least `bytes` (64 KiB multiple, 64 KiB aligned, P1) from the ANON pool, NULL when the pool has no
@@ -180,6 +401,30 @@ void *dc_vm_anon_carve(uint32_t bytes) {
     if (!ret) {
         uint32_t low = ncv && !cv[0].used ? cv[0].size : 0;   /* a free lowest block grows instead of a new one */
         uint32_t grow = (n - low + agrain - 1) & ~(agrain - 1);
+        for (int k = 0; agrain == DC_VM_FRAME && k < (int)nafree && aused + grow > abytes; k++)   /* released frames at the */
+            if ((afree[k] & 0x1FFFFFFFu) == (((uint32_t)(uintptr_t)apool + aused - DC_VM_FRAME) & 0x1FFFFFFFu)) {   /* bump top */
+                afree[k] = afree[--nafree]; aused -= DC_VM_FRAME; k = -1;   /* go back below the bump pointer */
+            }
+        if (fown && agrain == DC_VM_FRAME && aused + grow > abytes) {   /* compressed store: free the frames below the bump pointer */
+            int moved = 0;
+            for (int guard = 0; aused + grow > abytes && aused >= DC_VM_FRAME && guard < 96; guard++) {
+                uint32_t tf = (uint32_t)(uintptr_t)apool + aused - DC_VM_FRAME;
+                unsigned ti = fidx(tf), k;
+                for (k = 0; k < nafree; k++) if ((afree[k] & 0x1FFFFFFFu) == (tf & 0x1FFFFFFFu)) break;
+                if (k < nafree) { afree[k] = afree[--nafree]; aused -= DC_VM_FRAME; continue; }
+                if (fown[ti] == NOWN || (fpin[ti] && (uint32_t)(now_ms() - fpin[ti]) < PIN_MS)) break;   /* zframe / sub frame / DMA page */
+                int rc = zr_store(ti, 0);
+                if (rc < 0) {                                /* no slot: another cold page makes a zframe first */
+                    uint32_t x = zr_reclaim();
+                    if (!x) break;
+                    afree[nafree++] = x | 0x80000000u;
+                    rc = zr_store(ti, 0);
+                }
+                if (rc <= 0) break;
+                moved = 1;
+            }
+            if (moved) { tlb_flush_dyn(); anon_used_update(); }
+        }
         if (aused + grow <= abytes && (low || ncv < NCARVE)) {
             abytes -= grow;
             if (low) { cv[0].off = abytes; cv[0].size = low + grow; }
@@ -191,6 +436,30 @@ void *dc_vm_anon_carve(uint32_t bytes) {
             } else { cv[0].used = 1; ret = apool + cv[0].off; got = cv[0].size; }   /* ...or all of it */
         }
     }
+    if (!ret && agrain == DC_VM_FRAME && afree && nafree && nafree <= LOOSE_SCAN) {
+        uint32_t k = n >> 16, m = nafree;
+        int slot = -1;
+        for (int i = 0; i < NLOOSE && slot < 0; i++) if (!lb[i].size) slot = i;
+        if (slot >= 0 && m >= k) {
+            for (uint32_t i = 0; i < m; i++) {            /* insertion sort of the free frames' addresses */
+                uint32_t v = afree[i], j = i;
+                while (j && lscan[j - 1] > v) { lscan[j] = lscan[j - 1]; j--; }
+                lscan[j] = v;
+            }
+            for (uint32_t i = 0, run = 1; i < m; i++) {
+                run = i && lscan[i] == lscan[i - 1] + DC_VM_FRAME ? run + 1 : 1;
+                if (run >= k) {
+                    uint32_t lo = lscan[i] - (k - 1) * DC_VM_FRAME, w = 0;
+                    for (uint32_t q = 0; q < nafree; q++) if (afree[q] < lo || afree[q] >= lo + n) afree[w++] = afree[q];
+                    nafree = w;
+                    lb[slot].f = lo; lb[slot].size = n;
+                    ret = (void *)(uintptr_t)lo; got = n;
+                    anon_used_update();
+                    break;
+                }
+            }
+        }
+    }
     if (ret) {
         carved += got;
         dc_vm_stats.anon_frames = abytes >> 16;
@@ -199,6 +468,14 @@ void *dc_vm_anon_carve(uint32_t bytes) {
     return ret;
 }
 int dc_vm_anon_uncarve(void *p) {
+    for (int i = 0; i < NLOOSE; i++) if (lb[i].size && (uintptr_t)p == lb[i].f) {
+        int o = irq_disable();
+        for (uint32_t off = 0; off < lb[i].size; off += DC_VM_FRAME) afree[nafree++] = lb[i].f + off;
+        carved -= lb[i].size; lb[i].size = 0;
+        anon_used_update();
+        irq_restore(o);
+        return 1;
+    }
     if (!apool || (uint8_t *)p < apool || (uint8_t *)p >= apool + atop) return 0;
     uint32_t off = (uint32_t)((uint8_t *)p - apool);
     int o = irq_disable(), i;
@@ -228,9 +505,11 @@ int dc_vm_add_anon(uint32_t va, uint32_t size) {
     if (nreg >= NREG || !apool || (va & 0xFFFFu) || !size || (size & 0xFFFFu)) return -1;
     uint32_t *apt = calloc(size >> 16, sizeof *apt);
     if (!apt) return -1;
+    uint8_t *pst = agrain == DC_VM_FRAME ? calloc(size >> 16, 1) : NULL;   /* NULL = no tracking (1 MiB grain) */
+    uint16_t *czh = agrain == DC_VM_FRAME ? calloc(size >> 16, 2) : NULL;
     region_t *r = &reg[nreg];
     memset(r, 0, sizeof *r);
-    r->va = va; r->size = size; r->kind = K_ANON; r->pgsz = DC_VM_64K; r->prot = DC_VM_RW; r->cached = 1; r->apt = apt;
+    r->va = va; r->size = size; r->kind = K_ANON; r->pgsz = DC_VM_64K; r->prot = DC_VM_RW; r->cached = 1; r->apt = apt; r->pst = pst; r->czh = czh;
     r->ashift = 16;
     /* test harness (tools/input/input_engine.c in_anon_pa): reads PS2 data through this live page table */
     printf("vmem: anon table va %08lx size %08lx shift %u apt %08lx\n", (unsigned long)va, (unsigned long)size, 16u,
@@ -271,12 +550,16 @@ void dc_vm_anon_report(void) {
     uint32_t p = dc_vm_stats.anon_pages;
     uint32_t p4 = dc_vm_stats.anon_4k_pages, kib = p * 64 + p4 * 4;
     printf("vmem: anon %lu pages backed (%lu KiB; %lu of them 4 KiB pages) in %lu of %lu frames (grain %lu KiB), dma-backed %lu,"
-           " zero fill %lu us (%lu us per 64 KiB); misses: anon %lu direct %lu paged-resident %lu; carved %lu KiB in %d blocks\n",
+           " zero fill %lu us (%lu us per 64 KiB); misses: anon %lu direct %lu paged-resident %lu; carved %lu KiB in %d blocks;"
+           " released %lu, frames high water %lu\n",
            (unsigned long)(p + p4), (unsigned long)kib, (unsigned long)p4, (unsigned long)dc_vm_stats.anon_frames_used,
            (unsigned long)dc_vm_stats.anon_frames, (unsigned long)(agrain >> 10), (unsigned long)dc_vm_stats.anon_dma_backed,
            (unsigned long)(dc_vm_stats.anon_zero_ns / 1000), (unsigned long)(kib ? dc_vm_stats.anon_zero_ns / 1000 * 64 / kib : 0),
            (unsigned long)dc_vm_stats.miss_anon, (unsigned long)dc_vm_stats.miss_direct,
-           (unsigned long)dc_vm_stats.miss_paged_resident, (unsigned long)(carved >> 10), ncv);
+           (unsigned long)dc_vm_stats.miss_paged_resident, (unsigned long)(carved >> 10), ncv,
+           (unsigned long)dc_vm_stats.anon_released, (unsigned long)dc_vm_stats.anon_frames_hw);
+    dc_vm_zram_report();
+    dc_vm_census("report");
 }
 
 /* clock replacement; frames being filled by a thread are skipped */
@@ -333,17 +616,18 @@ uint32_t dc_vm_phys(uint32_t va, uint32_t *run) {
         int o = irq_disable();
         uint32_t had = r->apt[page], pa = anon_back(r, off, 1);
         if (!had && pa) dc_vm_stats.anon_dma_backed++;
+        if (pa && fpin && sh == 16) fpin[fidx(pa)] = now_ms() | 1u;       /* DMA / P1 copy: not evictable for PIN_MS */
+        if (pa && run) {                                 /* extend over following backed, physically adjacent pages */
+            uint32_t n = pg - (off & (pg - 1));
+            for (uint32_t q = page + 1; q < np && r->apt[q] == pa + (q - page) * pg; q++) { n += pg; if (fpin && sh == 16) fpin[fidx(r->apt[q])] = now_ms() | 1u; }
+            *run = n;
+        }
         irq_restore(o);
         if (!pa) {
             dc_vm_stats.fatal++;
             dbglog(DBG_DEAD, "dc_vmem: FATAL out of ANON frames (DMA to %08lx, thread '%s')\n", (unsigned long)va,
                    thd_current ? thd_current->label : "?");
             arch_abort();
-        }
-        if (run) {                                       /* extend over following backed, physically adjacent pages */
-            uint32_t n = pg - (off & (pg - 1));
-            for (uint32_t q = page + 1; q < np && r->apt[q] == pa + (q - page) * pg; q++) n += pg;
-            *run = n;
         }
         return pa + (off & (pg - 1));
     }
@@ -364,6 +648,8 @@ int dc_vm_resident(uint32_t va) {
 
 /* Unserviceable fault: report and stop (or let a test hook repair the context). Returns 1 if the hook repaired it
  * (the caller returns from the exception), never returns otherwise. */
+void dc_vm_census(const char *tag);
+void dc_vm_zram_report(void);
 static int fatal_r(int reason, const char *why, uint32_t va, irq_context_t *ctx) {
     dc_vm_stats.fatal++;
     dc_vm_fatal_t *f = &dc_vm_last_fatal;
@@ -371,6 +657,7 @@ static int fatal_r(int reason, const char *why, uint32_t va, irq_context_t *ctx)
     f->pc = ctx->pc; f->pr = ctx->pr; f->sr = ctx->sr;
     f->thread = thd_current ? thd_current->label : "?";
     if (dc_vm_fatal_hook && dc_vm_fatal_hook(f, ctx)) return 1;
+    if (reason == DC_VM_F_NOFRAME) { dc_vm_zram_report(); dc_vm_census("fatal"); }
     dbglog(DBG_DEAD, "dc_vmem: FATAL %s: va %08lx page %08lx pc %08lx pr %08lx sr %08lx thread '%s'\n", why,
            (unsigned long)va, (unsigned long)f->page, (unsigned long)ctx->pc, (unsigned long)ctx->pr,
            (unsigned long)ctx->sr, f->thread);
@@ -383,10 +670,16 @@ static int fatal_r(int reason, const char *why, uint32_t va, irq_context_t *ctx)
 static void fatal(const char *why, uint32_t va, irq_context_t *ctx) { fatal_r(DC_VM_F_FILL, why, va, ctx); }
 
 /* thread context: page-in that may block, then resume the original context through a trap */
+#ifdef DC_VM_FAULTLOG
+volatile uint32_t dc_vm_fault_va;       /* test builds: faulting address of the thread fill in progress (dc_cold) */
+#endif
 static void pager_entry(fault_t *f) {
     region_t *r = &reg[f->region];
     uint32_t page = (f->va - r->va) / DC_VM_FRAME;
     mutex_lock(&pager_mtx);
+#ifdef DC_VM_FAULTLOG
+    dc_vm_fault_va = f->va;
+#endif
     if (r->pt[page] == NONE) {
         int o = irq_disable();
         unsigned i = pick_victim();
@@ -477,6 +770,87 @@ static void miss(irq_t code, irq_context_t *ctx, void *data) {
     ldtlb(r->va + page * DC_VM_FRAME, ((uintptr_t)pool + v * DC_VM_FRAME) & 0x1FFFFFFFu, DC_VM_64K, DC_VM_RO, 1);
 }
 
+
+/* ---- file-read tracking and census (docs/MEMORY_FIT.md section 17) ----
+ * dc_vm_note_file(va, len): the loader (cri_adxf_dc.c) finished a file read into [va, va+len). Every backed 64 KiB ANON
+ * page wholly inside the range is CLEAN: its UTLB entry is loaded with D=0, so the first store raises an initial-page-
+ * write exception (iwrite) that marks it DIRTIED. CLEAN pages hold exactly what the file gave, so a pager could drop and
+ * refill them. The census counts the classes; nothing is evicted here. */
+uint32_t dc_vm_clean_notes, dc_vm_dirtied;
+void dc_vm_note_file(uint32_t va, uint32_t len) {
+    region_t *r = find(va);
+    if (!r || r->kind != K_ANON || !r->pst || r->ashift != 16 || !len) return;
+    uint32_t lo = (va - r->va + 0xFFFFu) & ~0xFFFFu, hi = va - r->va + len;
+    if (hi > r->size) hi = r->size;
+    hi &= ~0xFFFFu;
+    int n = 0, o = irq_disable();
+    for (uint32_t off = lo; off < hi; off += DC_VM_FRAME)
+        if (r->apt[off >> 16] && r->pst[off >> 16] != PST_CLEAN) { r->pst[off >> 16] = PST_CLEAN; n++; }
+    if (n) { tlb_flush_dyn(); dc_vm_clean_notes += n; }
+    irq_restore(o);
+}
+/* dc_vm_note_consumed(va, len): the GS emulation loaded [va, va+len) into VRAM (native texture leaf) and will not read it
+ * again except for the 64-byte fingerprint at its ends; backed pages wholly inside become TEX (D=0 from the next miss on; a later store makes them DIRTIED). Census class only. */
+uint32_t dc_vm_tex_notes;
+void dc_vm_note_consumed(uint32_t va, uint32_t len) {
+    region_t *r = find(va);
+    if (!r || r->kind != K_ANON || !r->pst || r->ashift != 16 || !len) return;
+    uint32_t lo = (va - r->va + 0xFFFFu) & ~0xFFFFu, hi = va - r->va + len;
+    if (hi > r->size) hi = r->size;
+    hi &= ~0xFFFFu;
+    for (uint32_t off = lo; off < hi; off += DC_VM_FRAME)
+        if (r->apt[off >> 16] && (r->pst[off >> 16] == PST_CLEAN || r->pst[off >> 16] == PST_NONE)) { r->pst[off >> 16] = PST_TEX; dc_vm_tex_notes++; }
+}
+static void iwrite(irq_t code, irq_context_t *ctx, void *data) {
+    (void)code; (void)data;
+    uint32_t va = TEA;
+    region_t *r = find(va);
+    if (!r || r->kind != K_ANON || !r->pst || r->ashift != 16) { fatal_r(DC_VM_F_OUTSIDE, "initial page write outside tracked ANON", va, ctx); return; }
+    uint32_t off = va - r->va;
+    if (r->pst[off >> 16] == PST_CLEAN || r->pst[off >> 16] == PST_TEX) { r->pst[off >> 16] = PST_DIRTIED; dc_vm_dirtied++; }
+    tlb_flush_dyn();                                     /* drops the D=0 entry; the retry misses and reloads with D=1 */
+}
+/* "census <tag>: ..." one line: backed 64 KiB pages by class, and per 1 MiB of PS2 address space: clean/dirtied/other */
+void dc_vm_census(const char *tag) {
+    unsigned tot[4] = {0, 0, 0, 0}, mb[32][4];
+    memset(mb, 0, sizeof mb);
+    for (int i = 0; i < nreg; i++) {
+        region_t *r = &reg[i];
+        if (r->kind != K_ANON || r->ashift != 16 || !r->pst || (r->va >> 20) < 8) continue;
+        int dup = 0;
+        for (int k = 0; k < i; k++) if (reg[k].apt == r->apt) dup = 1;
+        if (dup) continue;
+        for (uint32_t pg = 0; pg < r->size >> 16; pg++) if (r->apt[pg]) {
+            unsigned c = r->pst[pg], m = ((r->va + (pg << 16)) >> 20) - 8;
+            tot[c]++; if (m < 32) mb[m][c]++;
+        }
+    }
+    printf("census %s: backed %u = other %u + clean %u + tex %u + dirtied %u (frames in use %lu, clean notes %lu, dirtied %lu) MiB(o/c/d/t):",
+           tag, tot[0] + tot[1] + tot[2] + tot[3], tot[0], tot[1], tot[3], tot[2], (unsigned long)dc_vm_stats.anon_frames_used,
+           (unsigned long)dc_vm_clean_notes, (unsigned long)dc_vm_dirtied);
+    for (int m = 0; m < 24; m++) if (mb[m][0] + mb[m][1] + mb[m][2] + mb[m][3]) printf(" %d:%u/%u/%u/%u", m + 8, mb[m][0], mb[m][1], mb[m][2], mb[m][3]);
+    printf("\n");
+    /* per PS2 heap (descriptors D_00877280: +0 base, +4 size), backed pages: other/clean/tex/dirtied */
+    static const char *const hn[12] = { "HSM", "STATIC", "MESSAGE", "PLAYER", "CSD", "PARTICLE", "AREA1", "AREA2", "AREA3", "AREA4", "TEMP_SMALL", "TEMP" };
+    printf("census %s heaps:", tag);
+    for (int h = 0; h < 12; h++) {
+        uint32_t d[2] = {0, 0};
+        for (int k = 0; k < 2; k++) { uint32_t pa; if (dc_vm_anon_peek(0x877280u + h * 0x30 + k * 4, &pa) == 1) d[k] = *(volatile uint32_t *)(0x80000000u | pa); }
+        unsigned c[4] = {0, 0, 0, 0};
+        for (int i = 0; i < nreg && d[1]; i++) {
+            region_t *r = &reg[i];
+            int dup = 0;
+            for (int k = 0; k < i; k++) if (reg[k].apt == r->apt) dup = 1;
+            if (dup || r->kind != K_ANON || r->ashift != 16 || !r->pst) continue;
+            for (uint32_t pg = 0; pg < r->size >> 16; pg++) {
+                uint32_t pv = r->va + (pg << 16);
+                if (r->apt[pg] && pv + 0xFFFFu >= d[0] && pv < d[0] + d[1]) c[r->pst[pg]]++;
+            }
+        }
+        if (c[0] + c[1] + c[2] + c[3]) printf(" %s %u/%u/%u/%u", hn[h], c[0], c[1], c[3], c[2]);
+    }
+    printf("\n");
+}
 int dc_vm_init(void *frame_pool, unsigned nframes) {
     static frame_t frames[256];
     static int inited;
@@ -498,6 +872,7 @@ int dc_vm_init(void *frame_pool, unsigned nframes) {
     prev_w = irq_get_handler(EXC_DTLB_MISS_WRITE);
     irq_set_handler(EXC_ITLB_MISS, miss, NULL);
     irq_set_handler(EXC_DTLB_MISS_WRITE, miss, NULL);
+    irq_set_handler(EXC_INITIAL_PAGE_WRITE, iwrite, NULL);
     irq_set_handler(IRQ_TRAP_CODE(VM_RESUME_TRAP), resume_trap, NULL);
     irq_restore(o);
     return 0;

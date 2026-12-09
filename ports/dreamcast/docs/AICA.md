@@ -310,3 +310,21 @@ attract with both movies, title, Start Game -> SELECT FILE).**
   **7,968 B** written (5,472 B of words changed) through SELECT FILE. Left at 204,800 B: stage SE banks are loaded in
   gameplay, which no build reaches yet; `IOP: sysmem ... written up to N` is printed at every IOP heap free, so the
   first gameplay run gives the bound (candidate saving up to ~196 KiB).
+
+## SE bank pack (SEBANK.BIN; 2026-12-09, stock 16 MiB)
+SE wave data (each bank's SPU part, pre-converted AICA blocks) no longer passes through EE memory. Build:
+`afs_plugin_aica.py` SPLIT moves every distinct SPU part into `$(DISC)/SEBANK.BIN` (60 parts, 2048-aligned, index by
+SHA-1 prefix). The bank leaf keeps its size, header and IOP part. A 32-byte stub `DCSB` follows the IOP part (in its
+>= 128 B zero padding), and `[iop + 32, total)` is a DCZ2 SKIP segment (src 0xFFFFFFFF). `cri_adxf_dc.c` never writes
+that segment, so its ANON pages stay unbacked; a partial-read cache gets zeros. Runtime (`sndf.c`): the IOP-part SetDma
+of a bank arms it from the stub. SetDma's from the SPU part copy nothing; they record the staging range as pack bytes.
+rSdVoiceTrans of such a range reads the pack in 64 KiB pieces into one bounce buffer (64 KiB ANON carve, only while a
+bank loads) and uploads each piece. No 192 KiB staging window is created. EE-side proof: the bank is loaded only via
+func_002C4C60 -> func_006971E8 (synchronous; 0x697120 async variant has no callers). The loader reads header words
++0xC/+0x10/+0x18/+0x1C, SyncDCache's the bank (KOS purge-all at >= 39,936 B, per-line below: small banks back their
+pages) and SetDma's the IOP part; 0x698AC0 moves the SPU part. Nothing else reads it.
+Frames saved (64 KiB pages wholly inside skip ranges, 51 bank entries): DR space.bin 11-12, stages 10-20; bank headers
+keep the frames of small banks. Logs: `SEBANK: SEBANK.BIN 60 SE bank wave parts`, one `SEBANK: bank <key> wave N B
+from the pack, t=..` per bank (VoiceTrans count, reads, disc/sound-RAM us, max VoiceTrans), `skip N KiB` in the ADXF
+stats line; `AICA MISS se-bank` = a bank without stub or not in the pack (build bug). Host test: `make test_sebank`.
+Disc: +12.1 MB pack, AFS shrinks by the parts' compressed size (ratio 0.8): about +2.4 MB net.

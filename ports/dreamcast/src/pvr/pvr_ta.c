@@ -47,9 +47,7 @@ uint32_t *ta_grow(int l) {
 /* TA ranges >= TA_DMA_MIN bytes go through the shared DMA queue (src/dma: SH-4 DMAC ch2, FIFO with texture uploads);
  * smaller ones by store queues. Queued TA transfers reach the TA in submission order, so consecutive DMA ranges are
  * not waited for; anything written to the TA by the CPU (SQ range, pvr_list_finish) first waits for the last one. */
-#ifndef TA_DMA_MIN
 #define TA_DMA_MIN 4096u
-#endif
 static dc_dma_ticket ta_pending;
 static void ta_sync(void) {
     if (ta_pending) { uint64_t t = timer_ns_gettime64(); dc_dma_wait(DC_DMA_PVR, ta_pending); ta_pending = 0; ta_cur.dmawait_ns += timer_ns_gettime64() - t; }

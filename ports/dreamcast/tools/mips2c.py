@@ -107,12 +107,6 @@ def decode_word(w):
 SAVED = {'s0', 's1', 's2', 's3', 's4', 's5', 's6', 's7', 'fp', 'gp', 'sp'}
 BRANCH = {'b', 'beq', 'bne', 'beqz', 'bnez', 'blez', 'bgtz', 'bltz', 'bgez', 'beql', 'bnel', 'blezl', 'bgtzl',
           'bltzl', 'bgezl', 'bc1t', 'bc1f', 'bc1tl', 'bc1fl', 'j', 'jal', 'jalr', 'jr', 'bc0f', 'bc0t', 'bc0fl', 'bc0tl'}
-# lui .. addiu/ori distance (body entries) over which a function address is folded to &func_X. The lone-lui test
-# (forward) and fold_addr (backward) MUST use the same span: with 10 vs 12, a pair 14-20 apart (EE scheduling
-# hoists the lui of struct-init callbacks: func_00583120 lui a1 @583124 .. addiu @583164 -> 0x583450) made the lui
-# "lone" (&func_00580000, an SH-4 address) and the addiu then added 0x3450 to it: a wild SH-4 callback pointer,
-# and the real target stayed unlinked (docs/ABI_AUDIT.md section 29)
-FOLD_WIN = 64
 
 # ---------------- 32-bit compares on sign-extended registers (MIPS2C_CMP32, default on) ----------------
 # Every EE 32-bit operation leaves its result sign-extended (bits 63..32 = bit 31). On two such values a 64-bit compare
@@ -224,6 +218,192 @@ def sx_states(body, entry, call_v0):
             if d < n and body[d][0] == 'label': d += 1
             if d < n: use[d] &= st[i]; ran[d] = True
     return [use[i] if ran[i] else 0 for i in range(n)]
+
+# ---------------- lui-built addresses over the control flow (docs/ABI_AUDIT.md section 33) ----------------
+# A `lui r, hi` whose value hi<<16 is a function start was emitted as `&func_X` (SH-4 address) when no addiu/ori
+# completed it within a straight-line window. A completing addiu behind a label (every instruction of a jump-table
+# function is labelled A<addr>) or past the window then added its offset to the SH-4 address: `&func_002C0000 + 0x2570`
+# (a wild dtor pointer for __register_global_object), `&func_00840000 - 0x60C0` (a data address). Rule: `&func_X` is
+# emitted only for a value that IS the function address. Folding (addiu/ori -> &func_X) uses a must-dataflow of
+# "register holds exactly lui hi" over the function's control flow; a lui is emitted as &func_X only when no path
+# from it reaches an arithmetic / addressing use of that register (may-dataflow). Computed jumps reach the jump-table
+# targets read from the original binary; when a table is not recognised, every label (as before).
+CALL_KILL = [r for r in REGS if r not in SAVED]                # not preserved across a call
+LUI_MAYBE_ONLY = {'movz', 'movn'}                             # conditional write: may keep the old value
+LUI_NOWRITE = SX_NOWRITE | SX_DIV | set(SX_MT) | {'ctc1', 'dmtc1'}
+LUI_TWO_SRC = {'mult', 'multu', 'mult1', 'multu1', 'madd', 'maddu', 'madd1', 'maddu1'}
+LUI_OK_USE = SX_NOWRITE | {'beq', 'bne', 'beql', 'bnel', 'beqz', 'bnez', 'beqzl', 'bnezl', 'jalr', 'jr', 'jal', 'j'}
+_SLUS = [None]
+def slus_word(a):
+    """word of the original main binary at address a (jump tables), None outside it"""
+    if _SLUS[0] is None:
+        p = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'orig', 'SLUS_218.46')
+        _SLUS[0] = open(p, 'rb').read() if os.path.exists(p) else b''
+    o = 0x200 + a - 0xD0000
+    if not _SLUS[0] or a & 3 or a < 0xD0000 or o + 4 > len(_SLUS[0]): return None
+    return int.from_bytes(_SLUS[0][o:o + 4], 'little')
+
+def jt_target_labels(body, addr_of):
+    """computed `jr R` (R != ra) -> body indices of the labels its jump table can reach; None when some computed jr
+    is not a recognised table: lw R,off(x) <- addu x,idx4,base <- sll idx4,idx,2 (sltiu _,idx,N bound) and
+    lui/addiu base, every entry (original binary) an instruction of this function. Definitions are found by a
+    backward walk in body order (the base may be built once before a loop: func_005F23E0; the bound check may sit at
+    the function entry: asm_m08_func_00327F90)."""
+    lab = {}
+    for k, b in enumerate(body):
+        if b[0] == 'label' and k + 1 < len(body):
+            a = addr_of.get(k + 1)
+            if a is not None: lab.setdefault(a, k)
+    def writes(b, r):
+        if b[0] != 'ins' or not b[2]: return False
+        if b[1] in ('jal', 'jalr', 'bal', 'bgezal', 'bltzal'): return r == 'ra'
+        return b[1] not in SX_NOWRITE and b[1] not in BRANCH and b[2][0].strip() == r
+    def last_def(r, i):
+        for j in range(i - 1, -1, -1):
+            if writes(body[j], r): return j
+        return None
+    out = set()
+    for i, b in enumerate(body):
+        if b[0] != 'ins' or b[1] != 'jr' or not b[2] or b[2][0] == 'ra': continue
+        k = last_def(b[2][0].strip(), i)
+        if k is None or body[k][1] != 'lw' or len(body[k][2]) != 2: return None
+        m = re.fullmatch(r'(-?(?:0x[0-9A-Fa-f]+|\d+))?\((\w+)\)', body[k][2][1].strip())
+        if not m: return None
+        off = num(m.group(1)) if m.group(1) else 0
+        a = last_def(m.group(2), k)
+        if a is None or body[a][1] not in ('addu', 'daddu') or len(body[a][2]) != 3: return None
+        tb = bound = None
+        for r in (x.strip() for x in body[a][2][1:]):
+            d = last_def(r, a)
+            if d is None: return None
+            mn, ops = body[d][1], [x.strip() for x in body[d][2]]
+            if mn == 'sll' and len(ops) == 3 and num(ops[2]) == 2:
+                idx = ops[1]
+                # the bound check on idx: before the sll (walking back), or scheduled between the sll and the addu
+                # (func_00190900), each walk ending where idx is written
+                for rng in (range(d - 1, -1, -1), range(d + 1, a)):
+                    for j in rng:
+                        bj = body[j]
+                        if bj[0] == 'ins' and bj[1] == 'sltiu' and len(bj[2]) == 3 and bj[2][1].strip() == idx:
+                            bound = num(bj[2][2]); break
+                        if writes(bj, idx): break
+                    if bound: break
+            elif mn == 'addiu' and len(ops) == 3:
+                h = last_def(ops[1], d)
+                if h is None or body[h][1] != 'lui': return None
+                tb = ((num(body[h][2][1]) & 0xFFFF) << 16) + num(ops[2])
+        if tb is None or not bound or bound > 4096: return None
+        tb = (tb + off) & 0xFFFFFFFF
+        for e in range(bound):
+            t = slus_word(tb + 4 * e)
+            if t is None or t not in lab: return None
+            out.add(lab[t])
+    return out
+
+def lui_move(mn, o):
+    """register copy (move / addu / daddu / or with zero) -> (dst, src), else None"""
+    o = [x.strip() for x in o]
+    if mn == 'move' and len(o) == 2: return o[0], o[1]
+    if mn in ('addu', 'daddu', 'or') and len(o) == 3 and 'zero' in o[1:] and o[1] != o[2]:
+        return o[0], o[2] if o[1] == 'zero' else o[1]
+    return None
+
+def lui_states(body, jt, may):
+    """-> (per body index fact bit set, {(reg, hi): bit}); fact (r, hi) = register r holds the lui value hi<<16 (set
+    by a lui, carried by register copies) on every path (may=False) / on some path (may=True), as the instruction
+    executes (itself or as a delay slot), and per index the state on entry to the instruction alone (a branch: the
+    state its delay slot's pre-branch copy runs in). A call ends the facts of caller-saved registers (must) / of v0,
+    v1 (may)."""
+    facts = {}
+    for b in body:
+        if b[0] == 'ins' and b[1] == 'lui' and len(b[2]) == 2 and sx_bit(b[2][0]):
+            facts.setdefault((b[2][0].strip(), num(b[2][1]) & 0xFFFF), len(facts))
+    if not facts: return [0] * len(body), facts, [0] * len(body)
+    mv = [m for b in body if b[0] == 'ins' and (m := lui_move(b[1], b[2])) and sx_bit(m[0])]
+    grow = True
+    while grow:   # copies of a lui value into other registers
+        grow = False
+        for d, r in mv:
+            for (r2, h) in list(facts):
+                if r2 == r and (d, h) not in facts: facts[(d, h)] = len(facts); grow = True
+    rmask = {}
+    for (r, h), x in facts.items(): rmask[r] = rmask.get(r, 0) | (1 << x)
+    def kill(S, r, maybe):
+        r = r.strip()
+        return S & ~rmask.get(r, 0) if (not may or not maybe) else S
+    def step(S, mn, o):
+        if mn == 'lui' and len(o) == 2 and (o[0].strip(), num(o[1]) & 0xFFFF) in facts:
+            return (S & ~rmask[o[0].strip()]) | (1 << facts[(o[0].strip(), num(o[1]) & 0xFFFF)])
+        m = lui_move(mn, o)
+        if m and m[0] in rmask:
+            T = S & ~rmask[m[0]]
+            for (r2, h), x in facts.items():
+                if r2 == m[1] and S >> x & 1: T |= 1 << facts[(m[0], h)]
+            return T
+        if mn == 'syscall': return kill(kill(S, 'v0', False), 'v1', False)
+        if not o or mn in LUI_NOWRITE or (mn in LUI_TWO_SRC and len(o) == 2): return S
+        return kill(S, o[0], mn in LUI_MAYBE_ONLY)
+    n = len(body); lab = {b[1]: k for k, b in enumerate(body) if b[0] == 'label'}
+    jt_labels = sorted(jt) if jt is not None else [k for L, k in lab.items() if re.fullmatch(r'[LA]([0-9A-F]{8})', L)]
+    meet = (lambda a, b: a | b) if may else (lambda a, b: a & b)
+    st = [None] * n; work = [0] if n else []
+    if n: st[0] = 0
+    likely = ('beql', 'bnel', 'blezl', 'bgtzl', 'bltzl', 'bgezl', 'bc1tl', 'bc1fl', 'bc0tl', 'bc0fl')
+    def succ(i, S):
+        out = []; k, mn, ops = body[i]
+        fl = lambda q, X: out.append((q, X)) if q < n else None
+        if k == 'label': fl(i + 1, S); return out
+        if mn not in BRANCH: fl(i + 1, step(S, mn, ops)); return out
+        d = i + 1
+        if d < n and body[d][0] == 'label': d += 1
+        ds = body[d] if d < n else ('ins', 'nop', [])
+        Sd = step(S, ds[1], ds[2]) if ds[0] == 'ins' else S
+        nxt = d + 1
+        if mn in ('jal', 'jalr'):
+            for r in (CALL_KILL if not may else ('v0', 'v1')): Sd = kill(Sd, r, False)
+            fl(nxt, Sd)
+        elif mn == 'jr':
+            if ops[0] != 'ra':
+                for k2 in jt_labels: fl(k2, Sd)
+        elif mn == 'j':
+            if ops[0] in lab: fl(lab[ops[0]], Sd)
+        else:
+            t = ops[-1].strip() if ops else None
+            if t in lab: fl(lab[t], Sd)
+            if mn != 'b': fl(nxt, S if mn in likely else Sd)
+        return out
+    def run():
+        while work:
+            i = work.pop()
+            for q, S in succ(i, st[i]):
+                m = S if st[q] is None else meet(st[q], S)
+                if m != st[q]: st[q] = m; work.append(q)
+    run()
+    slot = set()   # delay slots: executed in their branch's state (below), never entries of their own
+    for i, b in enumerate(body):
+        if b[0] == 'ins' and b[1] in BRANCH:
+            d = i + 1
+            if d < n and body[d][0] == 'label': d += 1
+            slot.add(d)
+    for i in range(n):   # code not reached from the entry (a second entry point of an inventory-merged body, dead code
+        if st[i] is None and i not in slot:   # after an unconditional branch): its own entry with no facts
+            st[i] = 0; work.append(i); run()
+    use = [None] * n
+    for i in range(n):
+        if st[i] is None or body[i][0] != 'ins': continue
+        use[i] = st[i] if use[i] is None else meet(use[i], st[i])
+        if body[i][1] in BRANCH:
+            d = i + 1
+            if d < n and body[d][0] == 'label': d += 1
+            if d < n: use[d] = st[i] if use[d] is None else meet(use[d], st[i])
+    return [u or 0 for u in use], facts, [x or 0 for x in st]
+
+def lui_bad_use(mn, o, r):
+    """the instruction uses register r as more than a whole value (operand of arithmetic / an address base)"""
+    for x in o[1:] if (o and mn not in SX_NOWRITE and mn not in LUI_OK_USE) else []:
+        if x.strip() == r and not (mn in ('daddu', 'addu', 'or') and len(o) == 3 and 'zero' in (o[1].strip(), o[2].strip())):
+            return True
+    return any(re.fullmatch(r'(-?(?:0x[0-9A-Fa-f]+|\d+))?\(%s\)' % r, x.strip()) for x in o)
 
 def R32(r): return '0u' if r.strip() == 'zero' else f'(u32){R(r)}'
 def S32(r): return '0' if r.strip() == 'zero' else f'(s32){R(r)}'
@@ -510,9 +690,9 @@ def vu0(mn, o):
     if mn == 'vcallmsr': return 'dc_vu0_callmsr();'
     if mn == 'lqc2':
         r, _ = vreg(o[0]); d = f'{VF}[{r}]' if r else 'dc_vu0_sink'
-        return f'memcpy({d}, (void*)({mem(o[1])} & ~15u), 16);'
+        return f'dc_vu0_lq({d}, {mem(o[1])});'   # build-zam: inline aligned 16-byte copy (a memcpy(,,16) of an unknown-alignment pointer was a libc call at -Os)
     if mn == 'sqc2':
-        r, _ = vreg(o[0]); return f'memcpy((void*)({mem(o[1])} & ~15u), {VF}[{r}], 16);'
+        r, _ = vreg(o[0]); return f'dc_vu0_sq({mem(o[1])}, {VF}[{r}]);'
     if mn in ('qmtc2.ni', 'qmtc2', 'qmtc2.i'):
         r, _ = vreg(o[1]); d = f'{VF}[{r}]' if r else 'dc_vu0_sink'
         q = '((u64)0)' if o[0] == 'zero' else f'q_{o[0]}'
@@ -728,13 +908,14 @@ def translate_func(name, body, decls, ret_float):
     # computed jumps (jump tables): any instruction may be a target -> label every instruction address
     m0 = re.fullmatch(r'func_([0-9A-F]{8})', name) or (SRC_ADDR and re.fullmatch(r'([0-9A-F]{8})', SRC_ADDR))
     # named functions (e.g. SQVM_Execute) take their address from the source file name (single-function files)
+    addr_of = None   # body index -> original address (jump-table functions: jt_target_labels)
     if m0 and any(b[0] == 'ins' and b[1] == 'jr' and b[2] and b[2][0] != 'ra' for b in body):
-        addr = int(m0.group(1), 16); nb2 = []; have = {b[1] for b in body if b[0] == 'label'}
+        addr = int(m0.group(1), 16); nb2 = []; have = {b[1] for b in body if b[0] == 'label'}; addr_of = {}
         for b in body:
             if b[0] in ('ins', 'word'):
                 if f'L{addr:08X}' not in have and (not nb2 or nb2[-1] != ('label', f'L{addr:08X}', [])):
                     nb2.append(('label', f'A{addr:08X}', []))
-                addr += 4
+                addr_of[len(nb2)] = addr; addr += 4
             nb2.append(b)
         body = nb2
     out = []; labels = [b[1] for b in body if b[0] == 'label']; KNOWN.clear()
@@ -762,6 +943,7 @@ def translate_func(name, body, decls, ret_float):
     def call_v0(i):   # v0 after the call at body[i] (sx_states): mirrors call() below
         indirect = body[i][1] == 'jalr'; tgt = None if indirect else body[i][2][0]
         if f0_read_after(body, i) or (ret_float and f0_pass_after(body, i)): return None   # f0 result, v0 unchanged
+        if not indirect and tgt in KEEPV0 and tgt not in PTMF: return None   # callee never writes v0: unchanged
         return True if not indirect and tgt in PTMF else not (not indirect and tgt in WRET)
     def call(tgt, i, indirect=False):
         # f0 result: read after the call, or handed back by an f32 function (tail `j`, `jal .. jr ra` with f0 intact)
@@ -774,6 +956,7 @@ def translate_func(name, body, decls, ret_float):
             return f'dc_mips_argsp = (u32)r_sp; r_v0 = (u64)(s64)(s32){fn}((u32)r_t9, ARGS);'
         mk = None if indirect else MASKS.get(tgt)
         wr = not indirect and not fl and tgt in WRET   # 64-bit v0 (argmask column 6): keep the upper half
+        kv = not indirect and not fl and tgt in KEEPV0   # callee never writes v0 (column 6 'k'): r_v0 stays the caller's
         if wr: rt = 'u64'
         if mk or (not indirect and tgt in WIDE):
             ni, nf = (mk[0], mk[1]) if mk else (8, 8)
@@ -791,6 +974,7 @@ def translate_func(name, body, decls, ret_float):
             sp = '' if ARGSP_SEL and mk and mk[2] == 0 and NAME2F.get(tgt, tgt) not in XARGS else 'dc_mips_argsp = (u32)r_sp; '
             if fl: return f'{sp}f0 = {fn}({args});'
             if wr: return f'{sp}r_v0 = {fn}({args});'
+            if kv: return f'{sp}{fn}({args});'
             return f'{sp}r_v0 = (u64)(s64)(s32){fn}({args});'
         fn = f'((MIPS_FN_{"F" if fl else "I"})({resolver(i) if indirect else "&" + tgt}))'
         if not indirect: calls.add(tgt)
@@ -799,6 +983,7 @@ def translate_func(name, body, decls, ret_float):
         # EE EABI: arguments 9+ live at the caller's sp+0.. ; publish the caller sp so a callee that reads its
         # incoming argument area (translated: copies it at entry; native: reads it) sees the real values
         if fl: return f'dc_mips_argsp = (u32)r_sp; f0 = {fn}({args});'
+        if kv: return f'dc_mips_argsp = (u32)r_sp; {fn}({args});'
         return f'dc_mips_argsp = (u32)r_sp; r_v0 = (u64)(s64)(s32){fn}({args});'
     def resolver(i):
         """Resolve expression for the indirect call at body[i] (jalr / jr). Slot = `lw R, 8+4N(Y)` defining the jump
@@ -822,29 +1007,30 @@ def translate_func(name, body, decls, ret_float):
         fn = f'((MIPS_FN_{"F" if ret_float else "I"})({resolver(i)}))'
         if ret_float: return f'dc_mips_argsp = (u32)r_sp; f0 = {fn}(ARGS);'
         return f'dc_mips_argsp = (u32)r_sp; r_v0 = (u64)(s64)(s32){fn}(ARGS);'
-    def fold_addr(i, slot=False):
-        """addiu/ori completing a lui-built function address -> `&func_X` (SH-4 address, not the MIPS one).
-        The lui is found by a backward walk over straight-line code: a delay slot looks past its own branch
-        (the slot runs before the transfer); a callee-saved register survives a jal/jalr. Labels end the walk."""
+    def fold_addr(i, slot=False, S=None):
+        """addiu/ori completing a lui-built function address -> `&func_X` (SH-4 address, not the MIPS one): the base
+        register holds the same lui value on every path reaching body[i] (lui_states, must). S: the state to use
+        instead (the pre-branch copy of a delay slot runs in its branch's state, also when another branch targets
+        the slot). Not a function start (data / mid-function address): stays the raw value."""
         k, mn, ops = body[i]
         if mn not in ('addiu', 'ori') or not FUNCS or len(ops) != 3: return None
-        base = ops[1]; prev = None; j = i - 1
-        while j >= max(0, i - FOLD_WIN):
-            b = body[j]
-            if b[0] != 'ins': break
-            if b[1] in BRANCH:
-                if base == 'ra' or (b[1] == 'jalr' and b[2] and b[2][0] == base): break
-                if not ((slot and j == i - 1) or (b[1] in ('jal', 'jalr') and base in SAVED)): break
-            elif b[2] and b[2][0] == base and b[1] not in ('sw', 'sd', 'sb', 'sh', 'sq', 'swc1', 'swl', 'swr', 'sdl', 'sdr'):
-                prev = b; break
-            j -= 1
-        if not (prev and prev[1] == 'lui'): return None
-        v = ((num(prev[2][1]) & 0xFFFF) << 16) + (num(ops[2]) if mn == 'addiu' else num(ops[2]) & 0xFFFF)
+        S = LUI_MUST[i] if S is None else S
+        base = ops[1].strip(); his = [h for (r, h), x in LUI_FACTS.items() if r == base and S >> x & 1]
+        if len(his) != 1: return None
+        v = (his[0] << 16) + (num(ops[2]) if mn == 'addiu' else num(ops[2]) & 0xFFFF)
         v &= 0xFFFFFFFF
         if v not in FUNCS: return None
         f = f'func_{v:08X}'; calls.add(f)
         return f'{R(ops[0])} = (u64)(s64)(s32)(u32)(uintptr_t)&{f};'
     sxs = sx_states(body, SX_ALL & ~sum(sx_bit(r) for r in WIDE.get(name, ())), call_v0) if CMP32 else [0] * len(body)
+    jt = jt_target_labels(body, addr_of) if addr_of is not None else None
+    LUI_MUST, LUI_FACTS, LUI_AT = lui_states(body, jt, False) if FUNCS else ([0] * len(body), {}, [0] * len(body))
+    LUI_MAY, _, _ = lui_states(body, jt, True) if FUNCS else ([0] * len(body), {}, [0] * len(body))
+    LUI_BAD = set()   # lui values some path carries (in any register) into an arithmetic / addressing use: a lui of
+    for j, b in enumerate(body):   # such a value is never emitted as &func_X
+        if b[0] == 'ins' and LUI_MAY[j]:
+            for (r, h), x in LUI_FACTS.items():
+                if LUI_MAY[j] >> x & 1 and lui_bad_use(b[1], b[2], r): LUI_BAD.add(h)
     i = 0; bz_end = {}   # body index -> label closing a byte-clear loop (bzero_loop)
     while i < len(body):
         if i in bz_end: out.append(f'{bz_end.pop(i)}:;')
@@ -866,7 +1052,7 @@ def translate_func(name, body, decls, ret_float):
                 ds_label = ds[1]; ds = body[i + 2] if i + 2 < len(body) else ('ins', 'nop', [])
             if ds[0] != 'ins' or ds[1] in BRANCH: raise Unsupported('delay slot')
             dpos = i + 2 if ds_label else i + 1; SX_NOW = sxs[dpos] if dpos < len(body) else 0
-            dss = (None if ds_label else fold_addr(i + 1, True)) or simple(ds[1], ds[2])
+            dss = fold_addr(dpos, True, LUI_AT[i]) or simple(ds[1], ds[2])   # this copy runs in the branch's state
             SX_NOW = sxs[i]
             likely = mn in ('beql', 'bnel', 'blezl', 'bgtzl', 'bltzl', 'bgezl', 'bc1tl', 'bc1fl', 'bc0tl', 'bc0fl')
             if mn == 'jal':
@@ -904,12 +1090,8 @@ def translate_func(name, body, decls, ret_float):
             KNOWN.clear(); i += 2; continue   # control flow: constants no longer known
         if mn == 'lui' and FUNCS and ((num(ops[1]) & 0xFFFF) << 16) in FUNCS:
             # a lone lui can build a 64 KiB-aligned function address: valid if no addiu/ori completes it
-            v = (num(ops[1]) & 0xFFFF) << 16; lone = True
-            for k2, m2, o2 in body[i + 1:i + 1 + FOLD_WIN]:
-                if k2 != 'ins': break
-                if m2 in ('addiu', 'ori', 'daddiu') and len(o2) == 3 and o2[1] == ops[0]: lone = False; break
-                if o2 and o2[0] == ops[0] and m2 not in ('sw', 'sd', 'sb', 'sh', 'sq') and not m2.startswith('b'): break
-            if lone:
+            v = (num(ops[1]) & 0xFFFF) << 16
+            if (ops[0].strip(), num(ops[1]) & 0xFFFF) in LUI_FACTS and num(ops[1]) & 0xFFFF not in LUI_BAD:
                 f = f'func_{v:08X}'; calls.add(f)
                 out.append(f'{R(ops[0])} = (u64)(s64)(s32)(u32)(uintptr_t)&{f};'); KNOWN.pop(ops[0], None); i += 1; continue
         fa = fold_addr(i)
@@ -992,6 +1174,8 @@ static inline __attribute__((always_inline)) f32 dc_ee_rsqrtf(f32 a, f32 b) {
     return dc_ee_sat(a / sqrtf(fabsf(b)));
 }
 extern "C" f32 dc_vu0_vf[32][4]; extern "C" f32 dc_vu0_acc[4]; extern "C" f32 dc_vu0_q, dc_vu0_i; extern "C" u32 dc_vu0_vi[32]; extern "C" f32 dc_vu0_sink[4];
+static inline __attribute__((always_inline)) void dc_vu0_lq(f32 *d, u32 ea) { const f32 *s = (const f32*)(ea & ~15u); f32 a = s[0], b = s[1], c = s[2], e = s[3]; d[0] = a; d[1] = b; d[2] = c; d[3] = e; }
+static inline __attribute__((always_inline)) void dc_vu0_sq(u32 ea, const f32 *s) { f32 *d = (f32*)(ea & ~15u); f32 a = s[0], b = s[1], c = s[2], e = s[3]; d[0] = a; d[1] = b; d[2] = c; d[3] = e; }
 extern "C" void dc_hw_w8(u32, u64); extern "C" void dc_hw_w16(u32, u64); extern "C" void dc_hw_w32(u32, u64); extern "C" void dc_hw_w64(u32, u64);
 extern "C" void dc_hw_w128(u32, u64, u64); extern "C" u32 dc_hw_r8(u32); extern "C" u32 dc_hw_r16(u32); extern "C" u32 dc_hw_r32(u32);
 extern "C" u64 dc_hw_r64(u32); extern "C" u64 dc_hw_r128(u32, u64 *);   /* PS2 hardware registers (dc_ps2hw.c) */
@@ -1018,6 +1202,8 @@ ARGSP_SEL = False   # MIPS2C_ARGSP=sel (gamelink default): publish dc_mips_argsp
 XARGS = set()    # src/game/include/xargs.h names (translated callees with stack args called through GCC-ABI entries)
 NAME2F = {}      # config/symbols.txt name -> func_XXXXXXXX (mask rows are keyed by address names)
 WRET = set()     # functions returning a 64-bit v0 (argmask.py column 6 'w'; fp-bit doubles, src/prof/patches/softfp_abi.md)
+KEEPV0 = set()   # functions that never write v0 in the original (argmask.py column 6 'k', docs/ABI_AUDIT.md section 35):
+                 # a direct call / tail jump to one leaves the caller's r_v0 as it is (the EE keeps v0 over such a call)
 BZERO = True     # MWCC byte-clear loops -> memset (bzero_loop); MIPS2C_BZERO=0 keeps the loops
 FRET = set()     # functions returning float in f0 (src/game/fret.txt, tools/audit/ret_abi.py): defined with an f32 return
 
@@ -1070,24 +1256,26 @@ def load_tables():
                 if m and f'func_{int(m.group(2), 16):08X}' in FRET: FRET.add(m.group(1))
     mf = os.environ.get('MIPS2C_MASKS')
     if mf and os.path.exists(mf):
-        MASKS.clear(); WIDE.clear(); WRET.clear()
+        MASKS.clear(); WIDE.clear(); WRET.clear(); KEEPV0.clear()
         for l in open(mf):
             p = l.split()
             if len(p) >= 4: MASKS[p[0]] = (int(p[1]), int(p[2]), int(p[3]))
             if len(p) >= 5 and p[4] != '-': WIDE[p[0]] = set(p[4].split(','))
             if len(p) >= 6 and p[5] == 'w': WRET.add(p[0])
+            if len(p) >= 6 and p[5] == 'k': KEEPV0.add(p[0])
         # named functions (asm refers to config/symbols.txt names, e.g. `jal sq_pushobject` = func_0011AAD0): the row
         # of the address applies to the name (MIPS2C_NAMED=0: only WIDE / WRET, i.e. named callees and named definitions
         # keep the universal 8+8 list and always publish dc_mips_argsp)
         sy = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'config', 'symbols.txt')
         named = os.environ.get('MIPS2C_NAMED', '1') != '0'
-        if (WIDE or WRET or named) and os.path.exists(sy):
+        if (WIDE or WRET or KEEPV0 or named) and os.path.exists(sy):
             for l in open(sy):
                 m = re.match(r'\s*(\w+)\s*=\s*0x([0-9A-Fa-f]+)\s*;', l)
                 if named and m and f'func_{int(m.group(2), 16):08X}' in MASKS and m.group(1) not in MASKS:
                     MASKS[m.group(1)] = MASKS[f'func_{int(m.group(2), 16):08X}']
                 if m and f'func_{int(m.group(2), 16):08X}' in WIDE: WIDE[m.group(1)] = WIDE[f'func_{int(m.group(2), 16):08X}']
                 if m and f'func_{int(m.group(2), 16):08X}' in WRET: WRET.add(m.group(1))
+                if m and f'func_{int(m.group(2), 16):08X}' in KEEPV0: KEEPV0.add(m.group(1))
 
 def translate_file(src, dst, float_ret=frozenset()):
     """One source file -> one generated C++ unit. Per-file state is reset, so in-process use (gamelink worker pool)

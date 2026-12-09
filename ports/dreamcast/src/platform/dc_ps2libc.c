@@ -57,10 +57,21 @@ uint32_t dc_ps2_sbrk(uint32_t incr) {
  * reads the range afterwards sees memory. */
 #include <arch/cache.h>
 void dc_dcache_purge_range(uintptr_t start, size_t count);   /* dc_ps2k_sys.c: one copy of the KOS purge buffer */
+int dc_vm_anon_peek(uint32_t va, uint32_t *pa);   /* src/mem/dc_vmem.c: -1 not ANON, 0 ANON not backed, 1 backed */
 static void dc_dcache_range(uint32_t lo, uint32_t hi) {
+    uint32_t end, pe, pa;
     lo &= ~31u;
     if (hi < lo) return;
-    dc_dcache_purge_range((uintptr_t)lo, (size_t)(hi - lo + 64u));
+    end = hi + 64u;
+    /* Purge page by page and skip demand-backed (ANON) pages that are not backed: they hold no cache lines, and a
+     * purge would touch them, which backs them with a frame. Stubbed SE-bank wave regions (src/aica/sebank.c) are
+     * never written, so the game's SyncDCache over a small bank (< 39,936 B, line by line) must not back them. */
+    while (lo < end) {
+        pe = (lo | 0xFFFu) + 1u;
+        if (pe > end || pe == 0) pe = end;
+        if (dc_vm_anon_peek(lo, &pa) != 0) dc_dcache_purge_range((uintptr_t)lo, (size_t)(pe - lo));
+        lo = pe;
+    }
 }
 uint32_t dc_ps2_dcache_wbinv(uint32_t lo, uint32_t hi) { dc_dcache_range(lo, hi); return 0; }
 uint32_t dc_ps2_dcache_inv(uint32_t lo, uint32_t hi) { dc_dcache_range(lo, hi); return 0; }

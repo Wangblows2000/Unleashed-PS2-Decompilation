@@ -28,9 +28,21 @@
  *    where the EE would not run them); they are signalled only by IRQs, timeouts or non-EE KOS threads
  *    (tools/audit/native_waits.py enforces it), so they cannot wait for a token-less EE thread.
  *    If the EE is idle (cur == 0) the woken thread is dispatched immediately from any context.
- *    Residual: pure game code that loops without a syscall, EI, native wait or page fault is not preempted.
- *  - Stacks: ThreadParam.stack is ignored (KOS allocates). Size = 4 * stack_size clamped to [64K, 512K] because
- *    translated C frames are larger than MIPS ones.
+ *    A holder interrupted while executing GAME code (pc in the game objects' text: dc_gametext_begin..end,
+ *    .cold up to __cold_game_end, overlay images) with SR.IMASK 0, EE interrupts and dispatch enabled is
+ *    preempted asynchronously, as by the EE's interrupt return (docs/ABI_AUDIT.md section 34): a KOS IRQ or the
+ *    dispatcher that leaves `pending` set redirects the holder's saved context to async_entry (signal-style: the
+ *    whole irq_context_t is copied below its sp, restored by trapa EE_ASYNC_TRAP), which runs the poll and
+ *    resumes. Game code holds no KOS lock itself; native code never calls game code under a KOS mutex (audit in
+ *    section 34). Checked from every scheduler pass that leaves `pending` from a foreign / IRQ context and at
+ *    every DC vblank (dc_ps2k_async_check), so a deferred Suspend / Terminate (dsusp / zap) or a wake that found
+ *    the holder in game code takes effect within one vblank even when it spins without a syscall (b36 title:
+ *    thread 2 func_006A4F38 `while (!*(u64*)0x784D98) func_006A4F20();` with SuspendThread deferred).
+ *  - Stacks: ThreadParam.stack is ignored (KOS allocates). Size = 4 * stack_size clamped to [8K, 512K] because
+ *    translated C frames are larger than MIPS ones. Measured high water (b28, Dragon Road stage, stackguard STK
+ *    lines; emulator): thread 2 (PS2 2 KiB) 188 B, 3 (4 KiB) 3,192 B, 4 (4 KiB) 2,888 B, 5 (8 KiB) 772 B,
+ *    6 (2 KiB) 808 B, i.e. at most 0.78 x the PS2 size; 4 x leaves 5x margin. The old 64 KiB floor cost 240 KiB of
+ *    KOS heap (docs/MEMORY_FIT.md section 16.4 item 4); overflow is still caught by the canary bottom.
  *  - gp_reg is not loaded (translated code addresses globals absolutely).
  *  - ExitThread on the main thread parks it forever (KOS main cannot be torn down).
  *  - Blocking calls (Sleep/WaitSema) made from a KOS thread that is not an EE thread are fatal (no fake success).
@@ -48,6 +60,15 @@
 #include <arch/irq.h>
 #include <string.h>
 #include <errno.h>
+#ifdef DC_EESCHED_HOST
+int dc_host_async_inject(int id, kthread_t *k);   /* tests/audit/eesched/harness.c: the coroutine model's redirect */
+#else
+#define EE_ASYNC_TRAP 0xCA                        /* async_entry's resume trap (dc_vmem.c's pager resume uses 0xC9) */
+static void async_trap(irq_t code, irq_context_t *ctx, void *data);
+static uint32_t async_fpscr;                      /* C-level FPSCR (thread context at ee_init) for async_entry */
+#endif
+extern volatile uint32_t dc_wide_hi[4] __attribute__((weak));   /* wide_ind.c (game link only) */
+extern uint32_t dc_ee_sa __attribute__((weak));                 /* dc_mips_rt.c: EE SA register */
 
 #define MAX_THR  64
 #define MAX_SEMA 128
@@ -80,6 +101,7 @@ static struct {
     int mlost;                           /* lost the token to a mutex wait with EE interrupts / dispatch disabled: first */
     int nat;                             /* inside native code at a non-clean point (native wait, gate wait in a hook) */
     int zap, dsusp;                      /* Terminate / SuspendThread while nat: applied at its next poll point */
+    int nio;                             /* in pure platform I/O (dc_ps2k_io_begin..end): token given away, not selectable */
     int di;                              /* EE interrupts disabled (EIE = 0) while not holding the token */
     uint32_t sv_argsp, sv_hi[4], sv_sa;  /* translated-call globals across a native wait (another EE thread may run) */
 } thr[MAX_THR];
@@ -109,6 +131,10 @@ static void ee_init(void) {
     sem_init(&thr[1].gate, 0);
     cur = 1;
     dc_ee_run_k = thr[1].k; dc_ee_run_di = 0;
+#ifndef DC_EESCHED_HOST
+    async_fpscr = __builtin_sh_get_fpscr();
+    irq_set_handler(IRQ_TRAP_CODE(EE_ASYNC_TRAP), async_trap, NULL);
+#endif
 }
 static int less(int a, int b) {
     if (thr[a].prio != thr[b].prio) return thr[a].prio < thr[b].prio;
@@ -118,7 +144,7 @@ static int pick(void) {
     int best = 0;
     if (!n_mutex_wait && !n_mlost) {
         for (int i = 1; i < thr_hi; i++)
-            if (thr[i].used && (thr[i].status == TH_RUN || thr[i].status == TH_READY) && (!best || less(i, best))) best = i;
+            if (thr[i].used && (thr[i].status == TH_RUN || thr[i].status == TH_READY) && !thr[i].nio && (!best || less(i, best))) best = i;
         return best;
     }
     /* a native mutex wait is in progress: waiters are not selectable, the mutex owner inherits their priority
@@ -148,7 +174,7 @@ static int pick(void) {
         }
     }
     for (int i = 1; i < thr_hi; i++)
-        if (ok[i] && thr[i].used && (thr[i].status == TH_RUN || thr[i].status == TH_READY) && !thr[i].nmutex
+        if (ok[i] && thr[i].used && (thr[i].status == TH_RUN || thr[i].status == TH_READY) && !thr[i].nmutex && !thr[i].nio
             && (!best || eff[i] < eff[best] || (eff[i] == eff[best] && thr[i].seq < thr[best].seq))) best = i;
     return best;
 }
@@ -158,7 +184,14 @@ static int holder(void) {
     return cur;
 }
 /* Reschedule (irqs disabled). me = calling EE thread id or 0. Returns 1 if the caller must wait on its gate. */
+static void async_kick(void);
+static int sched_locked0(int me);
 static int sched_locked(int me) {
+    int w = sched_locked0(me);
+    if (pending && !w) async_kick();   /* left pending from a foreign / IRQ context: preempt the holder in game code */
+    return w;
+}
+static int sched_locked0(int me) {
     int best;
     if (cur && thr[cur].status == TH_RUN && dispatch_off && !n_mlost && !thr[cur].nmutex) return 0;
     best = pick();
@@ -211,6 +244,80 @@ void dc_ps2k_thread_poll(void) {
 }
 int dc_ps2k_cur_thread(void) { return cur; }
 
+/* ---- asynchronous preemption of a holder executing game code (docs/ABI_AUDIT.md section 34) ---- */
+static unsigned async_n;                 /* redirects (state report) */
+/* The redirected holder, in its own thread context at a clean point (game code: no KOS lock held, nat 0). Like
+ * dc_ps2k_thread_poll, plus the translated-call globals and errno of the interrupted game code (another EE thread
+ * may run before it resumes). */
+void dc_ps2k_async_run(int me) {
+    uint32_t argsp = dc_mips_argsp, hi[4] = {0, 0, 0, 0}, sa = 0;
+    if (dc_wide_hi) for (int k = 0; k < 4; k++) hi[k] = dc_wide_hi[k];
+    if (&dc_ee_sa) sa = dc_ee_sa;
+    int e = errno;
+    if (holder() == me) {
+        if (thr[me].zap) zap_exit(me);
+        if (thr[me].dsusp) dsusp_apply(me);
+        while (pending && !dc_ee_run_di && !dispatch_off && holder() == me) resched(me);
+    }
+    dc_mips_argsp = argsp;
+    if (dc_wide_hi) for (int k = 0; k < 4; k++) dc_wide_hi[k] = hi[k];
+    if (&dc_ee_sa) dc_ee_sa = sa;
+    errno = e;
+}
+#ifndef DC_EESCHED_HOST
+extern char dc_gametext_begin[] __attribute__((weak)), dc_gametext_end[] __attribute__((weak));   /* src/gametext */
+extern char __cold_start[] __attribute__((weak)), __cold_game_end[] __attribute__((weak));   /* coldsplit.py */
+int dc_overlay_contains(uint32_t a) __attribute__((weak));
+static int game_pc(uint32_t pc) {
+    uintptr_t b = (uintptr_t)dc_gametext_begin, e = (uintptr_t)dc_gametext_end;
+    if (b && e && pc >= b && pc < e) return 1;
+    b = (uintptr_t)__cold_start; e = (uintptr_t)__cold_game_end;
+    if (b && e && pc >= b && pc < e) return 1;
+    return dc_overlay_contains ? dc_overlay_contains(pc) : 0;
+}
+static void async_entry(irq_context_t *save, int me) __attribute__((noreturn, used));
+static void async_entry(irq_context_t *save, int me) {
+    dc_ps2k_async_run(me);
+    register irq_context_t *a4 __asm__("r4") = save;
+    __asm__ volatile("trapa %1" :: "r"(a4), "i"(EE_ASYNC_TRAP) : "memory");
+    for (;;) ;
+}
+static void async_trap(irq_t code, irq_context_t *ctx, void *data) {   /* the interrupted game context, whole */
+    (void)code; (void)data;
+    memcpy(ctx, (const void *)(uintptr_t)ctx->r[4], sizeof *ctx);
+}
+/* irqs disabled; k is not executing (foreign thread) or is the interrupted thread of this IRQ: its full register
+ * state is k->context (entry.s saves it there; a voluntary switch stores pc = pr, inside KOS, never game text) */
+static int async_inject(int id, kthread_t *k) {
+    irq_context_t *c = &k->context;
+    if ((c->sr & 0x100000F0u) || !game_pc(c->pc)) return 0;   /* SR.BL / IMASK set, or not game code */
+    uint32_t save = (c->r[15] - (uint32_t)sizeof *c - 32u) & ~31u;   /* below the game sp: SH has no red zone */
+    memcpy((void *)(uintptr_t)save, c, sizeof *c);
+    c->pc = (uint32_t)(uintptr_t)async_entry; c->pr = 0;
+    c->r[4] = save; c->r[5] = (uint32_t)id;
+    c->r[15] = save - 16u;
+    c->fpscr = async_fpscr;
+    return 1;
+}
+#else
+#define async_inject dc_host_async_inject
+#endif
+/* irqs disabled */
+static void async_kick(void) {
+    if (!pending || !cur || thr[cur].status != TH_RUN || !thr[cur].k) return;
+    if (dc_ee_run_di || dispatch_off || thr[cur].nat || thr[cur].nwait) return;
+    if (!irq_inside_int() && thd_get_current() == thr[cur].k) return;   /* the holder itself: its own poll points */
+    if (async_inject(cur, thr[cur].k)) async_n++;
+}
+/* KOS vblank IRQ and the INTC dispatcher loop: a pending preemption / deferred Suspend or Terminate the holder left
+ * itself (returning from native code into a game loop) reaches it within one vblank */
+void dc_ps2k_async_check(void) {
+    if (!inited || !pending) return;
+    int old = irq_disable();
+    async_kick();
+    irq_restore(old);
+}
+
 static void clear_zap(int i) {   /* irqs disabled */
     if (thr[i].zap) { thr[i].zap = 0; n_defer--; }
     if (thr[i].dsusp) { thr[i].dsusp = 0; n_defer--; }
@@ -228,7 +335,7 @@ static void *thr_stk[MAX_THR]; static size_t thr_stk_sz[MAX_THR];
 void dc_ps2k_stack_report(void) { dc_stack_report(); }
 /* Hang diagnosis (watchdog late report): every EE thread's status / wait / kthread pc, and the semaphores it waits on. */
 void dc_ps2k_state_report(void) {
-    printf("ps2k: cur %d dispatch_off %d pending %d\n", cur, dispatch_off, pending);
+    printf("ps2k: cur %d dispatch_off %d pending %d async %u\n", cur, dispatch_off, pending, async_n);
     for (int i = 1; i < thr_hi; i++) {
         if (!thr[i].used) continue;
         printf("ps2k: thr %d st %02x prio %d func %08lx wait %d/%d wake %d nwait %d%s%s%s di %d k %p pc %08lx pr %08lx", i,
@@ -347,7 +454,7 @@ static uint32_t thread_call(int n, int32_t num, const uint32_t *a, int *ok) {
         int id = (int)a0;
         if (id < 2 || !tvalid(id) || thr[id].status != TH_DORMANT || thr[id].zap) return (uint32_t)-1;
         size_t ss = (size_t)thr[id].stack_size * 4;
-        if (ss < 0x10000) ss = 0x10000;
+        if (ss < 0x2000) ss = 0x2000;
         if (ss > 0x80000) ss = 0x80000;
         thr[id].arg = a1; thr[id].prio = thr[id].init_prio; thr[id].wakeups = 0; thr[id].wait_type = TW_NONE; thr[id].di = 0;
         sem_destroy(&thr[id].gate); sem_init(&thr[id].gate, 0);
@@ -606,8 +713,6 @@ int dc_ps2k_thread(int n, int32_t num, const uint32_t *a, uint32_t *ret) {
  * begin runs with irqs disabled inside the KOS primitive and never blocks; end may wait on the gate, after the
  * primitive's own wait, which every KOS primitive tolerates (sem: the unit was handed over / the timeout path
  * re-counts; mutex: the lock loop re-checks the holder; cond: re-locks the mutex afterwards). */
-extern volatile uint32_t dc_wide_hi[4] __attribute__((weak));   /* wide_ind.c (game link only) */
-extern uint32_t dc_ee_sa __attribute__((weak));                 /* dc_mips_rt.c: EE SA register */
 static int mutex_msg(const char *m) { return m && !strncmp(m, "mutex_lock", 10); }   /* KOS mutex.c genwait message */
 int dc_ps2k_nblock_begin(void *obj, const char *msg) {
     if (!inited) return 0;
@@ -661,6 +766,41 @@ void dc_ps2k_mutex_unlocked(void *m) {
         while (pending && !dc_ee_run_di && !dispatch_off && !deferred(me) && holder() == me) resched(me);
         thr[me].nat = pn;
     }
+}
+/* ---- pure platform I/O of an EE thread (docs/ABI_AUDIT.md section 36) ----
+ * On the PS2 a game I/O request (sound RPC, CD read) puts the EE thread to sleep in the kernel until the IOP answers,
+ * and the other EE threads (lower priorities included) run meanwhile. Here native code serves the request in the
+ * caller (disc reads, inflate, sound RAM upload), so for that time the token goes to the best other ready EE thread:
+ * io_begin is a blocking EE wait, io_end the wakeup (the caller takes the token back at its priority, through its gate,
+ * like a woken EE thread). Only outside DI / DisableDispatch (where the EE would not switch either). The bracketed
+ * code must run no game code and must not hold a KOS mutex that game code or another EE thread can take. */
+int dc_ps2k_io_begin(void) {
+    if (!inited) return 0;
+    int old = irq_disable();
+    int me = holder();
+    if (me && !dc_ee_run_di && !dispatch_off && !thr[me].nio && !thr[me].nwait) {
+        thr[me].nio = thr[me].nat = 1;
+        thr[me].sv_argsp = dc_mips_argsp;
+        if (dc_wide_hi) for (int k = 0; k < 4; k++) thr[me].sv_hi[k] = dc_wide_hi[k];
+        if (&dc_ee_sa) thr[me].sv_sa = dc_ee_sa;
+        sched_locked(me);                            /* the best other ready thread, or EE idle */
+    } else me = 0;
+    irq_restore(old);
+    return me;
+}
+void dc_ps2k_io_end(int me) {
+    if (!me) return;
+    int old = irq_disable();
+    thr[me].nio = 0;
+    int lost = cur != me;
+    if (lost) sched_locked(0);                       /* EE idle: ours now; a running holder: deferred to its poll point */
+    irq_restore(old);
+    if (lost) sem_wait(&thr[me].gate);
+    while (pending && !dc_ee_run_di && !dispatch_off && !deferred(me) && holder() == me) resched(me);
+    thr[me].nat = 0;
+    dc_mips_argsp = thr[me].sv_argsp;
+    if (dc_wide_hi) for (int k = 0; k < 4; k++) dc_wide_hi[k] = thr[me].sv_hi[k];
+    if (&dc_ee_sa) dc_ee_sa = thr[me].sv_sa;
 }
 extern int __real_genwait_wait(void *obj, const char *mesg, unsigned int timeout) __attribute__((weak));
 int __wrap_genwait_wait(void *obj, const char *mesg, unsigned int timeout) {

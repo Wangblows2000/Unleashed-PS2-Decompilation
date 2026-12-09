@@ -1,14 +1,16 @@
 #!/bin/sh
 # run_flycast.sh <image.gdi|elf> [fields] [until-serial-text]  -> build/run/{serial.txt,last.png,...}
 # Full framebuffer emulation is always on (accurate VRAM framebuffer: closest to real-hardware cost; required for benchmarking).
-# RAM32=1: 32 MiB RAM-mod console (DEV ONLY: lets boot proceed while the stock 16 MiB budget is worked on;
-# the shipped target is the stock 16 MiB Dreamcast, see docs/MEMORY_HEAPS.md)
-# FLYCAST_FULLMMU defaults to 1: COLD=1 builds (the default since b10) page .cold through real TLB misses; without
-# full MMU emulation P0 code and the PS2 data window read as garbage / zeros. FLYCAST_FULLMMU=0 for COLD=0 ELFs.
+# Stock 16 MiB console only (2026-12-09: RAM32=1 / the 32 MiB RAM mod is refused; see docs/MEMORY_HEAPS.md)
+# FLYCAST_FULLMMU defaults to 1 (forces the core's full MMU). FLYCAST_FULLMMU=0 runs stock Flycast 2.7 behaviour (the
+# core only tests that the variable exists, so 0 unsets it): full MMU from the first non-store-queue LDTLB, which
+# dc_mmucheck.c issues at boot together with the TTB guard. Older builds without dc_mmucheck need FLYCAST_FULLMMU=1.
+[ "${RAM32:-0}" = 1 ] && { echo "run_flycast.sh: RAM32=1 is disabled: stock 16 MiB only" >&2; exit 2; }
 export FLYCAST_FULLMMU=${FLYCAST_FULLMMU:-1}
+[ "$FLYCAST_FULLMMU" = 0 ] && unset FLYCAST_FULLMMU
 F=${FLYCAST_DIR:-$HOME/Downloads/saturncast-linux-x64/flycast}
 O=${OUT:-build/run}; rm -rf "$O"; mkdir -p "$O/system/dc"
-# at most FLYCAST_SLOTS (default 2) emulators machine-wide; each capped at 1400 MiB (tools/memguard.sh)
+# at most FLYCAST_SLOTS (default 4; user 2026-12-09: less conservative, then "add an additional emulator") emulators machine-wide; each capped at 1400 MiB (tools/memguard.sh)
 # Slots are granted in FIFO order (queue $L.q/<prio><ns>.<pid>; only the oldest live waiter may take a slot), so a
 # waiter cannot be starved by later runs. FLYCAST_PRIO=0 (lead integration boots) sorts before the default 1. A waiter
 # is identified by its pid suffix, so the queue can be reordered by renaming entries.
@@ -20,7 +22,7 @@ while [ -z "$slot" ]; do
     if kill -0 "${f##*.}" 2>/dev/null; then head=$f; break; fi; rm -f "$Q/$f"
   done
   if [ "${head##*.}" = "$$" ]; then
-    for i in $(seq 0 $(( ${FLYCAST_SLOTS:-2} - 1 ))); do
+    for i in $(seq 0 $(( ${FLYCAST_SLOTS:-4} - 1 ))); do
       exec 9>"$L.$i"; if flock -n 9; then slot=$i; break; fi; exec 9>&-
     done
   fi

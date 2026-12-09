@@ -32,4 +32,13 @@ struct kthread;
 extern struct kthread *volatile dc_ee_run_k;
 extern volatile int dc_ee_run_di;
 void dc_ps2k_thread_poll(void);
+/* Asynchronous preemption of the holder in game code (docs/ABI_AUDIT.md section 34): check from IRQ / foreign context
+ * (vblank IRQ, INTC dispatcher); run by the redirected holder itself. */
+void dc_ps2k_async_check(void);
+void dc_ps2k_async_run(int me);
+/* Pure platform I/O of an EE thread (docs/ABI_AUDIT.md section 36): the token goes to the other EE threads meanwhile, as
+ * an EE thread sleeps in the kernel during an IOP request. Returns a cookie for io_end (0: nothing was released). Weak
+ * references from modules that also link into host tests. */
+int dc_ps2k_io_begin(void);
+void dc_ps2k_io_end(int me);
 #endif

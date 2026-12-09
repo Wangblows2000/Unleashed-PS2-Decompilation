@@ -43,6 +43,11 @@
 enum { PVTX_TEX = 1, PVTX_CLUT = 2, PVTX_KNOWN = 3 };
 enum { PVTX_FL_KIND = 3, PVTX_FL_BAKED = 4, PVTX_FL_VQ = 8, PVTX_FL_BANDS = 0x30, PVTX_FL_AMIN = 0xC0, PVTX_FL_AMIN_SHIFT = 6 };
 #define PVTX_PAL4_MASK 0x10000u
+/* TEX fmt bits 0-1 / 2-3 (the PVR address field, never part of the format): build-time size reduction (texture diet,
+ * assets/tools/pvrtex/pvrtex.py DIET) along U / V. The data is ((1 << tw) >> u) x ((1 << th) >> v) texels; the game's
+ * TEX0 TW/TH, its UVs and its upload sizes are unchanged, so the view keeps TW/TH for UV normalization and only the
+ * PVR texture (size bits, VQ codebook offset) uses the reduced size. 0 = full size. */
+#define PVTX_FMT_NS 15u
 /* KIND: alpha 0 opaque / 1 binary / 2 graded. BANDS (>> 4): extra row bands of a level the game sends as separate
  * transfers (>= 0x7FFF1 bytes); the record holds the whole level, each extra band is a KNOWN record with
  * aux = this record's hlo, uploaded to the blocks following the previous band. */
@@ -72,7 +77,6 @@ typedef struct {
     uint32_t miss, miss_view, miss_clut; /* uploads used as texture/CLUT without a record; view/CLUT mismatch */
     uint32_t pal_steal, pal_full;      /* palette units reused before retirement / no unit available */
     uint32_t dma, sq;                  /* native uploads by DMA (>= 4 KiB) / store queues */
-    uint32_t verify_ok, verify_bad;    /* GS_PVR_VERIFY: record == runtime converter output */
     uint64_t hash_ns, upload_ns, upload_bytes;
     uint32_t inl, inl_bytes;           /* transfers identified from native leaves (PVN1) / their bytes (never read) */
     uint32_t inl_stub, inl_bad;        /* stubs validated (hash) / stub or sequence rejected (falls back to hashing) */

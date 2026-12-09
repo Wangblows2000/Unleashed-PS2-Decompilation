@@ -62,9 +62,9 @@ try:
 finally:
     shutil.rmtree(tmp)
 
-# 2b. mips2c fold window (docs/ABI_AUDIT.md section 29): EE scheduling hoists a callback's lui 14-20 instructions above
-# its addiu (func_00583120). The lone-lui test and fold_addr span the same FOLD_WIN: the pair folds to &func_X, and the
-# lui is not taken for the 64 KiB-aligned function at its high half (SH-4 address + low half = wild pointer)
+# 2b. mips2c far fold (docs/ABI_AUDIT.md sections 29, 33): EE scheduling hoists a callback's lui 14-20 instructions above
+# its addiu (func_00583120). The pair folds to &func_X, and the lui is not taken for the 64 KiB-aligned function at its
+# high half (SH-4 address + low half = wild pointer)
 FILL = ''.join(f'    sw zero, 0x{0x20 + 4 * k:X}(sp)\n' for k in range(15))
 ASM2 = '''#include "common.h"
 extern "C" asm void t_far(void) {
@@ -87,6 +87,82 @@ try:
     check('lone-lui test sees the far addiu: no &func_00580000', '&func_00580000;' not in out)
 finally:
     shutil.rmtree(tmp)
+
+# 2c. lui-built addresses over the control flow (docs/ABI_AUDIT.md section 33): `&func_X` only for a value that IS the
+# function address. A jump-table function labels every instruction (A<addr>); a lui in a case block and its addiu
+# behind such a label folded to nothing and the lui became &func_002C0000, the addiu adding 0x2570 to that SH-4
+# address (func_00190900: a wild dtor for __register_global_object). The table (read from the original binary)
+# tells which labels a computed jr reaches; the others are straight-line code.
+JT = """#include "common.h"
+extern "C" asm void t_jt(void) {
+    sltiu at, a0, 0x2
+    beqz at, L0010003C
+    sll v1, a0, 2
+    lui v0, 0x10
+    addiu v0, v0, 0x100
+    addu v1, v1, v0
+    lw v1, 0x0(v1)
+    jr v1
+    nop
+    nop
+    lui a1, 0x2C
+    addiu a0, zero, 0x1
+    addiu a1, a1, 0x2570
+    jr ra
+    nop
+L0010003C:
+    jr ra
+    nop
+}
+"""
+def m2c(name, asm, funcs, slus=None):
+    tmp = tempfile.mkdtemp(); keep = mips2c._SLUS[0]
+    try:
+        src = os.path.join(tmp, name); dst = os.path.join(tmp, 'out.cpp'); open(src, 'w').write(asm)
+        mips2c.FUNCS = funcs
+        if slus is not None: mips2c._SLUS[0] = slus
+        mips2c.translate_file(src, dst); return open(dst).read()
+    finally:
+        mips2c._SLUS[0] = keep; shutil.rmtree(tmp)
+img = bytearray(0x200 + 0x100108 - 0xD0000)   # SLUS layout: file offset 0x200 + a - 0xD0000
+struct.pack_into('<II', img, 0x200 + 0x100100 - 0xD0000, 0x100028, 0x10003C)   # cases: 0x100028, 0x10003C
+out = m2c('t_jt_00100000.cpp', JT, {0x002C2570, 0x002C0000}, bytes(img))
+check('jump table read: lui / addiu across A-labels fold to &func_002C2570', '&func_002C2570;' in out)
+check('jump table read: no lone &func_002C0000 (SH-4 address + 0x2570)', '&func_002C0000;' not in out)
+out = m2c('t_jt_00100000.cpp', JT, {0x002C2570, 0x002C0000}, b'')
+check('table unreadable (every label a jr target): no &func_002C0000, the pair stays raw',
+      '&func_002C0000;' not in out and '&func_002C2570;' not in out and '+ 9584' in out)
+out = m2c('t_data_00100000.cpp', """#include "common.h"
+extern "C" asm void t_data(void) {
+    lui v0, 0x84
+L00100004:
+    lw v1, -0x60C0(v0)
+    bnez v1, L00100004
+    nop
+    jr ra
+    nop
+}
+""", {0x00840000})
+check('lui used as a data base behind a label (func_006FEE60: 0x84 << 16 - 0x60C0): no &func_00840000',
+      '&func_00840000;' not in out)
+out = m2c('t_move_00100000.cpp', """#include "common.h"
+extern "C" asm void t_move(void) {
+    lui s0, 0x58
+    daddu a1, s0, zero
+    jr ra
+    addiu a1, a1, 0x2DD0
+}
+""", {0x00582DD0, 0x00580000})
+check('lui value copied (daddu a1, s0, zero) then addiu: &func_00582DD0, no &func_00580000',
+      '&func_00582DD0;' in out and '&func_00580000;' not in out)
+out = m2c('t_lone_00100000.cpp', """#include "common.h"
+extern "C" asm void t_lone(void) {
+    lui a0, 0x58
+    jr ra
+    nop
+}
+""", {0x00580000})
+check('a lui that IS the function address (no offset use) stays &func_00580000', '&func_00580000;' in out)
 
 # 3. decomp compile flags: a missing return on an error path must return, not fall into other code
 CXX = shutil.which('sh-elf-g++')

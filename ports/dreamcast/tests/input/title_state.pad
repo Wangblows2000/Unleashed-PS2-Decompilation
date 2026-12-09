@@ -7,7 +7,7 @@
 # (Start Game / Options) is drawn from 600 (b18 run build-aica/run_ts, captures every 60 updates; ~39 updates/s on
 # b18, so 600 updates = 15-16 s of emulated time and 10 s on PS2). Scripts wait for +0x80 >= 660, then one START
 # must leave mode 9 (Start Game).
-#   FLYCAST_FULLMMU=1 python3 tools/input/run_script.py tests/input/title_state.pad <GDI> --ram32 --out build-input/run_ts
+#   FLYCAST_FULLMMU=1 python3 tools/input/run_script.py tests/input/title_state.pad <GDI> --out build-input/run_ts
 #     --wall 3000 --opt reicast_device_port1_slot1=None
 set timeout 3600
 expect_absent "HEAP EXHAUSTED"

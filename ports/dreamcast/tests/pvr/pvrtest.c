@@ -438,12 +438,11 @@ int main(int argc, char **argv) {
             dc_gs_pvr_report();
             const gs_pvr_tex_stats_t *T = &gs_pvr_tex_stats;
             printf("PVRTEST: pvrtex frame %d: xfers %u (%u B) hash %u ns/KiB | tex %u clut %u | native upload %u (%u B) %u us avg, dma %u sq %u | "
-                   "MISS %u (view %u clut %u) pal steal %u full %u | verify ok %u bad %u\n",
+                   "MISS %u (view %u clut %u) pal steal %u full %u\n",
                    frame, (unsigned)T->xfers, (unsigned)T->xfer_bytes, (unsigned)(T->xfer_bytes ? T->hash_ns * 1024 / T->xfer_bytes : 0),
                    (unsigned)T->tex_hit, (unsigned)T->clut_hit, (unsigned)T->tex_hit, (unsigned)T->upload_bytes,
                    (unsigned)(T->tex_hit ? T->upload_ns / T->tex_hit / 1000 : 0), (unsigned)T->dma, (unsigned)T->sq,
-                   (unsigned)T->miss, (unsigned)T->miss_view, (unsigned)T->miss_clut, (unsigned)T->pal_steal, (unsigned)T->pal_full,
-                   (unsigned)T->verify_ok, (unsigned)T->verify_bad);
+                   (unsigned)T->miss, (unsigned)T->miss_view, (unsigned)T->miss_clut, (unsigned)T->pal_steal, (unsigned)T->pal_full);
         }
         if (frame == 61) printf("PVRTEST: scene ready\n");
     }

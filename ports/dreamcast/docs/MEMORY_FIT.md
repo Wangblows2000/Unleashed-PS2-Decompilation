@@ -1168,6 +1168,107 @@ harness_anon_table.patch; build-mem/anon_suite.sh; emulator numbers).
   items 9-10 together cover up to 2.3 MiB.
 - **Without items 1 and 10, stock 16 MiB cannot run a stage.**
 
+## 17. 16 MiB architecture (2026-12-09; stock 16 MiB only; no new RAM32 run)
+
+Status of the measurements: title/SELECT FILE numbers are from 16 MiB runs of b37/b38/b39 objects (release profile, `build-mem/m37`,
+`m38`, `m39`). The stage numbers (state 7, gameplay) are the last RAM32 reports (b35 + ANON + heap release, `build-mem/suite2_cov35*`)
+taken before RAM32 was banned. Nothing at 16 MiB reaches state 7 yet, so no 16 MiB stage figure exists; the 16 MiB stage runs end in
+`dc_vmem: FATAL out of ANON frames` and give lower bounds only.
+
+### 17.1 Budget (KiB; 1 frame = 64 KiB)
+
+| consumer | title / SELECT FILE | stage load peak (state 7) | gameplay steady (DR, to timeout) | source |
+|---|---:|---:|---:|---|
+| total RAM | 16,384 | 16,384 | 16,384 | |
+| system area + KOS main stack | 128 | 128 | 128 | |
+| ELF image, release, tree hot set minus demote list (`.text` 1,731 + `.rodata` 433 + `.data` 145 + `.bss` 959) | 3,268 | 3,268 | 3,268 | m39 trd.elf, `size -A` |
+| same, dev profile, tree hot set (`.text` 2,193, `.bss` 1,224) | 3,995 | 3,995 | 3,995 | b39 lead.elf; dev-only extra 727 |
+| resident game `.text` (hot set 1.50 MB tree; 1.01 MB minus demote list; 2.33 MB SH-4 set h; about 2.6 MB set k) | 1,465 / 988 | same | same | coldsplit |
+| cold frames (DC_COLD_FRAMES 16) | 1,024 | 1,024 | 1,024 | stage code working set 95 distinct pages (SH-4) |
+| PS2 window data page [0x700000,0x800000) DIRECT | 1,024 | 1,024 | 1,024 | PSDATA.BIN |
+| KOS heap, platform live at SELECT FILE (EE stacks, KOS stacks, IOP, ADXF, aica, maple, kthreads) | about 1,050 | +130 | | section 16.3 (b25) + b34 note |
+| PSHEAP_RESERVE_ANON (KOS growth headroom; low water 153 free at SELECT FILE, tree) | 896 | 896 | 896 | m37 run |
+| **ANON pool** (what is left: free before - reserve) | **9,408 (147 frames) tree; 9,856 (154) tree minus demote list** | same | same | `psmem: ANON` line |
+| ANON frames used (high water), RELEASE=1 | **145** | **230 (14,720 KiB)** | 230 | title 16 MiB runs; stage RAM32 b35 |
+| of which overlay image carve (ENM_DAY 1,023,680 B; ENM_NIGH 1,401,632 B + boss up to 283,232 B) | 0 | 16 (ENM_DAY) to 27 | same | `carved` in the vmem line |
+| of which PS2 heaps (non-zero 64 KiB pages: STATIC / TEMP_SMALL / TEMP / PLAYER / PARTICLE / AREA1 / AREA2 / other) | 37 / 14 / 79 / 5 / 6 / 14 / 3 / 8 | 37 / 17 / 123 / 4-9 / 4-6 / 11-14 / 12-14 / 8 | same | `heapscan` pages, now/high water |
+| of which image/bss pages above 0x800000 | 16 | 16 | 16 | section 16.3 |
+| deficit at the stage: demand 230 vs pool 154 | | **76 frames (4.9 MiB)**, 99 with a 10% margin | | |
+
+Heap size against peak (PS2 size, section 3): STATIC 4,400 KiB, peak 37 pages (2,368 KiB, 54%); TEMP about 14.2 MB in cfg 1, peak 123 pages
+(7,872 KiB, 55%), 179 pages ever touched; TEMP_SMALL 1.8-2.0 MB, peak 17-21 pages; AREA1/AREA2 14 pages each at DR/0x12. TEMP is half of
+the stage demand. Its biggest allocations (stage 0x3C, `HEAP_ALLOC`): 2.9 MB, 2.0 MB, 1.8 MB, 1.5 MB, 1.2 MB, 1.1 MB, 1.0 MB single
+requests from the file loaders (callers 0x8c09fdb6: 9.1 MB in total, 0x8c09da98: 5.1 MB); 24 MB of TEMP requests churn through the heap
+during one load.
+
+Platform consumers (static, from `nm -S`): `ta_pool` 256, `sndfi_img` 130, `g_ring` 128, `upl` 68, `wv` 64, `g_pf` 64, `views` 34, `g_hdr` 32.
+KOS heap: EE stacks 5 x 8-32 KiB (after the 8 KiB floor), KOS thread stacks 262, IOP SNDFI AllocSysMemory 200, `resolve_slow` table 97,
+fs_iso9660 cache 64, adxf sector table 37, adxt worker 32, aica_ast 34. SDR VoiceTrans staging 192 KiB is transient: it now comes from
+the ANON pool (`iop_stage_carve.patch`; the 896 KiB reserve could not hold it: "Out of memory ... diff 196608", "is not IOP memory").
+Dev-only: `dc_adx` 264 KiB bss + 2 KiB, showcase 3.5 KiB, self-tests and boot diagnostics, profiler, the 1,536 KiB dev reserve.
+
+### 17.2 Where the 76 frames can come from
+
+| # | item | frames | status / confidence |
+|---|---|---:|---|
+| 1 | demote list (boot-only game code, 1,380 functions, 478,870 B) from the tree hot set | +7.3 | **measured**: pool 147 -> 154; title_bgm PASS, 0 FAULT; coverage over title, VMU save/reload, DR, 0x12, 0x3C |
+| 2 | IOP staging window and IOP heap blocks from the ANON pool, not the KOS heap | 0 net (fixes "not IOP memory") | **measured**: 0 `is not IOP memory`, 0 `Out of memory` in the title run |
+| 3 | overlay image carve from free frames when the zone above the bump pointer is gone (`carve_loose.patch`) | 0 net (fixes "OVL: ENM_DAY.SH4: no memory") | **measured**: ENM_DAY carved at 0x8cb80000 at 16 MiB |
+| 4 | overlay SH-4 images demand-paged from disc like `.cold` (no resident image; 1 MiB virtual window, shared frames) | +12 (ENM_DAY), +17 (ENM_NIGH) | designed (section 16.4 item 10); cost: page-ins per enemy-code first use |
+| 5 | platform `.bss`/stack trims (ta_pool to peak 200, sndfi/IOP 330, g_ring 64, stacks 150, iso9660 64, upl/wv/views 100, resolve table 50, buffers 16) | +15 (960 KiB) | estimates from section 16.4; owners: PVR, AICA, platform |
+| 6 | **file-backed clean-page eviction (page cache)**: a TEMP page that was filled only by a file read and never written since is dropped under frame pressure and refilled from disc on the next touch | up to 40-60 | **not measured**; needs the census below |
+| 7 | resident code vs cold frames (SH-4 sets): each 64 KiB of resident hot code costs one frame | -6 (set k over the demoted tree set) | SH-4 stage thrash data decides |
+| | sum of 1-5 | +34 | gap left 42, with margin 65 |
+
+Items 1-5 do not close the gap. Without item 6 (or an equivalent data-level cut of about 45-65 frames), stock 16 MiB cannot hold the stage
+at state 7. This is the central finding.
+
+### 17.3 Chosen design
+
+1. **Pressure instead of FATAL.** `dc_vm_anon_frame()` finds no free frame: today FATAL. New order: (a) free list, (b) bump pointer,
+   (c) evict a clean file-backed frame, (d) FATAL with a census of what holds the frames.
+2. **File-backed extents.** The loader read path (`dc_disc.c` / `cri_adxf_dc.c`, the one place where file bytes enter PS2 memory) records
+   `{va, len, file id, file offset}` for every read that lands in an ANON region. A 64 KiB frame is *clean* when it lies wholly inside
+   such extents (it may span several reads) and has never been written since the read. Texture leaves (native PVR records, uploaded
+   to VRAM at transfer time and never read again except for the 64-byte fingerprint), model/animation payload read-only after load,
+   and `.one`/`.fco` file buffers qualify. Pointer-patched data does not (it is written, so dirty).
+3. **Write detection.** Clean frames are mapped read-only: the UTLB entry has D=0, the first store takes the initial-page-write
+   exception, the handler clears the clean bit and sets D. Instruction cost: one exception per page per load.
+4. **Eviction policy.** Clock over the clean list; a reference bit comes from the soft TLB misses `dc_vmem` already takes (the
+   UTLB holds 64 entries, so every working page re-misses); evicted frames keep their extent record so a later touch refills them: the
+   miss handler reads the pieces back through the existing page-in path of `dc_cold` (GD-ROM chained read, DCC1 not needed). Cost per
+   refill measured for `.cold`: 33 ms emulator, hardware unmeasured.
+5. **Refill needs random access, and the disc has none.** Every ONEPS2.AFS entry on the DC disc is a DCZ1 deflate stream (583 DCZ2
+   segment lists, `cri_adxf_dc.c`); re-inflating one 64 KiB page would mean inflating the entry from its start (up to several MB).
+   Build-time fix, same idea as `.cold` DCC1: a new entry type (DCZ3) of independently deflated blocks of 64 KiB inflated size plus a
+   block index, written by `build_dc_afs.py`; the reader inflates sequential reads exactly as today and refills a single page with one
+   chained GD-ROM read plus one block inflate (21.7 ms in the emulator for 64 KiB). The loader records `{va, len, entry id, inflated offset}`
+   in the extent list, so frames are refilled from the entry's inflated offsets. Entries read stored (not deflated) refill directly.
+6. **Pinned classes.** Frames under DMA (8 dma-backed), code, stacks, and extents the loader cannot refill (transformed after the read; the
+   loader must say so) are never clean.
+7. **Overlay images (item 4)** use the same refill path with a fixed link address.
+
+### 17.4 What is measured before building item 6 (first implementation step, no new design needed)
+
+- A census at the FATAL point and at each mode switch: ANON frames by class (clean file-backed, dirty, unknown, DMA, overlay, other),
+  per heap. Printed by `dc_vm_anon_report`; one line per class. It runs at 16 MiB up to the FATAL, and needs no stage to finish.
+- Decision rule: if clean frames at the FATAL point are under 40 frames, item 6 cannot close the gap and the data side needs build-time
+  slimming (native texture leaves out of the .one files, separate pack streamed at upload; asset/GS owners) before more code.
+
+### 17.5 Savings versus need, margin
+
+- Need at stage: 230 frames (b35 hot set, ENM_DAY carved). Pool after items 1-5: 154 + 34 = 188. Remaining 42; target margin 10% = 23.
+- Required from item 6 (and any data-level cut): 65 frames. Target total pool-equivalent 253 against demand 230.
+
+### 17.6 Regression safeguards (every pad)
+
+- `expect_absent "HEAP EXHAUSTED"`, `"FATAL out of ANON frames"`, `"Out of memory"`, `"is not IOP memory"`, `"no memory for"`, `/^FAULT:/`.
+- Peak/low-water lines kept in the release build: `psmem: ANON` (pool), `heaprel: kos free ... (low N)`, `vmem: anon ... frames high water`,
+  the new census line; a pad step `expect_present` on the margin line and a threshold in the gate script (pool high water <= pool - 10%).
+- `tests/mem` host test for the loose carve and the clean-page list (random read/write/evict sequences with a model).
+- Every gate (title_idle, title_bgm, options, b19_save/reload, DR to CHN.AIX plus 30 s, 0x12/0x3C) runs at stock 16 MiB with the report
+  build; the release profile keeps the same counters, the dev profile must fit in the same pool.
+
 ## Needs physical hardware
 
 - UTLB/ITLB miss cost: the emulator gives 4.2 µs per soft miss including a flush.

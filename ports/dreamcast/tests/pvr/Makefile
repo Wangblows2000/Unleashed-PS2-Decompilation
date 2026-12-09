@@ -2,11 +2,9 @@
 #   . ./env.sh && tools/memguard.sh 1200 make -C tests/pvr -j2
 #   OUT=build-pvr/run WALL=60 TMO=100 tools/run_flycast.sh build-pvr/pvrtest.elf 450 'PVRTEST: never'
 #   python3 tests/pvr/check.py build-pvr/run/last.png          (12 pixel probes, exit 1 on failure)
-# Variants (all must pass check.py):
-#   pvrtest.elf          release backend (no runtime texture converter) + build-time pack of the test's transfers
+# Variants (all must pass check.py; textures always come from build-time records, there is no runtime converter):
+#   pvrtest.elf          backend + build-time pack of the test's transfers
 #   pvrtest_pressure.elf same + 24 KiB texture budget (LRU eviction / re-upload every frame) + CLUT copies
-#   pvrtest_dev.elf      GS_PVR_DEV_CONVERT + GS_PVR_VERIFY: every record compared with the runtime converter output
-#   pvrtest_conv.elf     GS_PVR_DEV_CONVERT without pack: the old runtime conversion (baseline measurements)
 #   pvrtest_flush.elf    release backend with a 48-entry TA pool of 8-entry chunks and a 1-scene table: every frame
 #                        of the test scene is submitted in several mid-frame batches (batch_flush on both limits),
 #                        strips cross pool chunks; no benchmarks. Same check.py probes:
@@ -32,11 +30,10 @@ HAVE_SVR := $(if $(SVR_FILES),1,)
 PVRSRC ?= $(ROOT)/src/pvr
 CFLAGS := $(KOS_CFLAGS) -Wall -Wextra -Wno-unused-parameter -I$(PVRSRC) -I$(ROOT)/src/pvr -I$(ROOT)/src/platform -I$(B) $(if $(HAVE_SVR),-DHAVE_SVR)
 PVRTEX := python3 -I $(ROOT)/assets/tools/pvrtex/pvrtex.py
-DEV  := -DGS_PVR_DEV_CONVERT
 SVRH := $(if $(HAVE_SVR),$(B)/svr_data.h)
 
-all: $(B)/pvrtest.elf $(B)/pvrtest_pressure.elf $(B)/pvrtest_dev.elf $(B)/pvrtest_conv.elf $(B)/pvrtest_inl.elf $(B)/pvrtest_flush.elf \
-     $(B)/pvrtest_adc.elf $(B)/pvrtest_adc_ref.elf $(B)/pvrtest_adc_c8.elf $(B)/pvrtest_disp.elf $(B)/pvrtest_scan.elf
+all: $(B)/pvrtest.elf $(B)/pvrtest_pressure.elf $(B)/pvrtest_inl.elf $(B)/pvrtest_flush.elf \
+     $(B)/pvrtest_adc.elf $(B)/pvrtest_adc_c8.elf $(B)/pvrtest_disp.elf $(B)/pvrtest_gfx.elf
 
 $(B)/svr_data.h: $(ROOT)/tests/pvr/mk_svr.py $(SVR_FILES)
 	@mkdir -p $(B)
@@ -53,17 +50,20 @@ $(B)/obj/pack.o: $(B)/pvrtex_test.bin
 	@mkdir -p $(dir $@)
 	printf '\t.section .rodata\n\t.balign 32\n\t.global _pvrtest_pack, _pvrtest_pack_end\n_pvrtest_pack:\n\t.incbin "%s"\n_pvrtest_pack_end:\n' $< > $(B)/obj/pack.S
 	kos-cc -c $(B)/obj/pack.S -o $@
+# the ADC test's one texture (dump_xfers adc)
+$(B)/adc_xfers.bin: $(B)/dump_xfers
+	$< $@ adc
+$(B)/pvrtex_adc.bin: $(B)/adc_xfers.bin $(ROOT)/assets/tools/pvrtex/pvrtex.py $(ROOT)/assets/tools/pvrtex/pvrhash.c $(ROOT)/src/pvr/pvr_hash.h
+	$(PVRTEX) xfers $< $@
+$(B)/obj/adc_pack.o: $(B)/pvrtex_adc.bin
+	@mkdir -p $(dir $@)
+	printf '\t.section .rodata\n\t.balign 32\n\t.global _adc_pack, _adc_pack_end\n_adc_pack:\n\t.incbin "%s"\n_adc_pack_end:\n' $< > $(B)/obj/adc_pack.S
+	kos-cc -c $(B)/obj/adc_pack.S -o $@
 
-# ---- objects: backend in three configurations, test in four
+# ---- objects: backend as shipped and with small TA pool / scene tables (flush, adc_c8); tests
 $(B)/obj/rel/%.o: $(PVRSRC)/%.c
 	@mkdir -p $(dir $@)
 	kos-cc $(CFLAGS) -MMD -c $< -o $@
-$(B)/obj/dev/%.o: $(PVRSRC)/%.c
-	@mkdir -p $(dir $@)
-	kos-cc $(CFLAGS) $(DEV) -DGS_PVR_VERIFY -MMD -c $< -o $@
-$(B)/obj/conv/%.o: $(PVRSRC)/%.c
-	@mkdir -p $(dir $@)
-	kos-cc $(CFLAGS) $(DEV) -MMD -c $< -o $@
 FLUSH := -DTA_CHUNK_SHIFT=3 -DTA_POOL_ENTRIES=48 -DSCN_MAX=1
 $(B)/obj/flush/%.o: $(PVRSRC)/%.c $(ROOT)/tests/pvr/Makefile
 	@mkdir -p $(dir $@)
@@ -76,50 +76,32 @@ $(B)/obj/t_%.o: $(ROOT)/tests/pvr/pvrtest.c $(ROOT)/tests/pvr/testtex.h $(SVRH) 
 	kos-cc $(CFLAGS) $(TFLAGS_$*) -MMD -c $< -o $@
 TFLAGS_rel      := -DPVRTEST_PACK
 TFLAGS_pressure := -DPVRTEST_PACK -DPVRTEST_PRESSURE=24576 -DPVRTEST_PALS
-TFLAGS_dev      := -DPVRTEST_PACK -DPVRTEST_PRESSURE=24576 -DPVRTEST_PALS
-TFLAGS_conv     :=
 TFLAGS_flush    := -DPVRTEST_PACK -DPVRTEST_NOBENCH $(FLUSH)
 
 $(B)/pvrtest.elf: $(B)/obj/t_rel.o $(B)/obj/rel/gs_pvr.o $(B)/obj/rel/pvr_ta.o $(B)/obj/dma.o $(B)/obj/pack.o
 	kos-cc -o $@ $^ -lm
 $(B)/pvrtest_pressure.elf: $(B)/obj/t_pressure.o $(B)/obj/rel/gs_pvr.o $(B)/obj/rel/pvr_ta.o $(B)/obj/dma.o $(B)/obj/pack.o
 	kos-cc -o $@ $^ -lm
-$(B)/pvrtest_dev.elf: $(B)/obj/t_dev.o $(B)/obj/dev/gs_pvr.o $(B)/obj/rel/pvr_ta.o $(B)/obj/dma.o $(B)/obj/pack.o
-	kos-cc -o $@ $^ -lm
-$(B)/pvrtest_conv.elf: $(B)/obj/t_conv.o $(B)/obj/conv/gs_pvr.o $(B)/obj/rel/pvr_ta.o $(B)/obj/dma.o
-	kos-cc -o $@ $^ -lm
 $(B)/pvrtest_flush.elf: $(B)/obj/t_flush.o $(B)/obj/flush/gs_pvr.o $(B)/obj/flush/pvr_ta.o $(B)/obj/dma.o $(B)/obj/pack.o
 	kos-cc -o $@ $^ -lm
 
-# ---- ADC equivalence (pvrtest_adc.c): every build prints the same PVRADC lines (TA list hashes per frame)
-#   for v in adc adc_ref adc_c8; do OUT=build-pvr/run_$v WALL=60 TMO=100 tools/run_flycast.sh build-pvr/pvrtest_$v.elf 200 'PVRADC: done'; done
-#   grep -h '^PVRADC: frame' build-pvr/run_adc*/serial.txt | sort | uniq -c   (each line 3 times)
-ADCFL_adc    := $(DEV)
-ADCFL_adcref := $(DEV) -DGS_PVR_FAST=0
-ADCFL_adcc8  := $(DEV) -DTA_CHUNK_SHIFT=3
-$(B)/obj/adc/%.o: $(PVRSRC)/%.c $(ROOT)/tests/pvr/Makefile
-	@mkdir -p $(dir $@)
-	kos-cc $(CFLAGS) $(ADCFL_adc) -MMD -c $< -o $@
-$(B)/obj/adcref/%.o: $(PVRSRC)/%.c $(ROOT)/tests/pvr/Makefile
-	@mkdir -p $(dir $@)
-	kos-cc $(CFLAGS) $(ADCFL_adcref) -MMD -c $< -o $@
+# ---- ADC equivalence (pvrtest_adc.c): every build prints the TA list hashes per frame of tests/pvr/adc_ref.txt (the
+#   generic vertex path's output, recorded when the fast path could still be switched off)
+#   for v in adc adc_c8; do OUT=build-pvr/run_$v WALL=60 TMO=100 tools/run_flycast.sh build-pvr/pvrtest_$v.elf 200 'PVRADC: done'; done
+#   for v in adc adc_c8; do grep '^PVRADC: frame' build-pvr/run_$v/serial.txt | diff - tests/pvr/adc_ref.txt && echo $v ok; done
+ADCFL_adcc8  := -DTA_CHUNK_SHIFT=3
 $(B)/obj/adcc8/%.o: $(PVRSRC)/%.c $(ROOT)/tests/pvr/Makefile
 	@mkdir -p $(dir $@)
 	kos-cc $(CFLAGS) $(ADCFL_adcc8) -MMD -c $< -o $@
 $(B)/obj/adc_t_adc.o: $(ROOT)/tests/pvr/pvrtest_adc.c $(ROOT)/tests/pvr/Makefile
 	@mkdir -p $(dir $@)
-	kos-cc $(CFLAGS) $(ADCFL_adc) -MMD -c $< -o $@
-$(B)/obj/adc_t_adcref.o: $(ROOT)/tests/pvr/pvrtest_adc.c $(ROOT)/tests/pvr/Makefile
-	@mkdir -p $(dir $@)
-	kos-cc $(CFLAGS) $(ADCFL_adcref) -MMD -c $< -o $@
+	kos-cc $(CFLAGS) -MMD -c $< -o $@
 $(B)/obj/adc_t_adcc8.o: $(ROOT)/tests/pvr/pvrtest_adc.c $(ROOT)/tests/pvr/Makefile
 	@mkdir -p $(dir $@)
 	kos-cc $(CFLAGS) $(ADCFL_adcc8) -MMD -c $< -o $@
-$(B)/pvrtest_adc.elf: $(B)/obj/adc_t_adc.o $(B)/obj/adc/gs_pvr.o $(B)/obj/adc/pvr_ta.o $(B)/obj/dma.o
+$(B)/pvrtest_adc.elf: $(B)/obj/adc_t_adc.o $(B)/obj/rel/gs_pvr.o $(B)/obj/rel/pvr_ta.o $(B)/obj/dma.o $(B)/obj/adc_pack.o
 	kos-cc -o $@ $^ -lm
-$(B)/pvrtest_adc_ref.elf: $(B)/obj/adc_t_adcref.o $(B)/obj/adcref/gs_pvr.o $(B)/obj/adc/pvr_ta.o $(B)/obj/dma.o
-	kos-cc -o $@ $^ -lm
-$(B)/pvrtest_adc_c8.elf: $(B)/obj/adc_t_adcc8.o $(B)/obj/adcc8/gs_pvr.o $(B)/obj/adcc8/pvr_ta.o $(B)/obj/dma.o
+$(B)/pvrtest_adc_c8.elf: $(B)/obj/adc_t_adcc8.o $(B)/obj/adcc8/gs_pvr.o $(B)/obj/adcc8/pvr_ta.o $(B)/obj/dma.o $(B)/obj/adc_pack.o
 	kos-cc -o $@ $^ -lm
 
 # ---- present rule (pvrtest_disp.c): DISPFB rewritten with the same FBP every frame (front buffer, offscreen + copy)
@@ -127,8 +109,17 @@ $(B)/pvrtest_adc_c8.elf: $(B)/obj/adc_t_adcc8.o $(B)/obj/adcc8/gs_pvr.o $(B)/obj
 #   python3 tests/pvr/check_disp.py build-pvr/run_disp
 $(B)/obj/disp_t.o: $(ROOT)/tests/pvr/pvrtest_disp.c $(ROOT)/tests/pvr/Makefile
 	@mkdir -p $(dir $@)
-	kos-cc $(CFLAGS) $(ADCFL_adc) -MMD -c $< -o $@
-$(B)/pvrtest_disp.elf: $(B)/obj/disp_t.o $(B)/obj/adc/gs_pvr.o $(B)/obj/adc/pvr_ta.o $(B)/obj/dma.o
+	kos-cc $(CFLAGS) -MMD -c $< -o $@
+$(B)/pvrtest_disp.elf: $(B)/obj/disp_t.o $(B)/obj/rel/gs_pvr.o $(B)/obj/rel/pvr_ta.o $(B)/obj/dma.o
+	kos-cc -o $@ $^ -lm
+
+# ---- graphics policy (pvrtest_gfx.c, src/pvr/dc_gfx_policy.h): shadow / post-processing render-target classes
+#   (shadow -> blob, postfx dropped); PNG at field 300
+#   OUT=build-pvr/run_gfx WALL=120 TMO=200 tools/run_flycast.sh build-pvr/pvrtest_gfx.elf 600 'PVRGFX: done'
+$(B)/obj/gfx_t.o: $(ROOT)/tests/pvr/pvrtest_gfx.c $(ROOT)/tests/pvr/Makefile
+	@mkdir -p $(dir $@)
+	kos-cc $(CFLAGS) -MMD -c $< -o $@
+$(B)/pvrtest_gfx.elf: $(B)/obj/gfx_t.o $(B)/obj/rel/gs_pvr.o $(B)/obj/rel/pvr_ta.o $(B)/obj/dma.o
 	kos-cc -o $@ $^ -lm
 
 # ---- native leaves
@@ -144,16 +135,8 @@ $(B)/obj/t_inl.o: $(ROOT)/tests/pvr/pvrtest_inl.c $(INL)/stamp
 	kos-cc $(CFLAGS) -I$(INL) -MMD -c $< -o $@
 $(B)/pvrtest_inl.elf: $(B)/obj/t_inl.o $(B)/obj/rel/gs_pvr.o $(B)/obj/rel/pvr_ta.o $(B)/obj/dma.o $(B)/obj/inl_blob.o
 	kos-cc -o $@ $^ -lm
-# upload / view tables (gs_pvr.c compiled into the test, GS_PVR_DEV_CONVERT): digests must match between backend
-# versions (check_scan.py RUN_A RUN_B); time per upload start and per view_get with the tables full
-$(B)/obj/t_scan.o: $(ROOT)/tests/pvr/pvrtest_scan.c $(PVRSRC)/gs_pvr.c
-	@mkdir -p $(dir $@)
-	kos-cc $(CFLAGS) $(DEV) -MMD -c $< -o $@
-$(B)/pvrtest_scan.elf: $(B)/obj/t_scan.o $(B)/obj/rel/pvr_ta.o $(B)/obj/dma.o
-	kos-cc -o $@ $^ -lm
-
 clean:
-	rm -rf $(B)/obj $(B)/pvrtest*.elf $(B)/svr_data.h $(B)/dump_xfers $(B)/test_xfers.bin $(B)/pvrtex_test.bin $(B)/inl
+	rm -rf $(B)/obj $(B)/pvrtest*.elf $(B)/svr_data.h $(B)/dump_xfers $(B)/test_xfers.bin $(B)/pvrtex_test.bin $(B)/adc_xfers.bin $(B)/pvrtex_adc.bin $(B)/inl
 
 $(B)/obj/%.d: ;   # dependency files are only read (no implicit rule may try to "remake" them)
 -include $(wildcard $(B)/obj/*.d $(B)/obj/*/*.d)

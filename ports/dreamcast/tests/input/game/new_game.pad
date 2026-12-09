@@ -1,7 +1,7 @@
 # New game on a fresh VMU: Start Game -> MScenario -> (flag 0x14 == 0: no save yet) MAdventure (6), or MSaveMain (17)
 # with the file select when a save exists. Then cutscenes (Start skips) into the first playable mode, and the game's
 # first save to the VMU. Run with a fresh system dir (the default) so the VMU starts empty.
-#   python3 tools/input/run_script.py tests/input/game/new_game.pad build-snap/gdi/disc.gdi --ram32
+#   python3 tools/input/run_script.py tests/input/game/new_game.pad build-snap/gdi/disc.gdi
 include common/boot_to_title.pad
 press CROSS
 wait_mode savemain|adventure 2400

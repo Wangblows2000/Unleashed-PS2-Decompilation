@@ -1990,3 +1990,175 @@ require them:
 - 0x0FC220 is a section 27 candidate but a verified temporary (fwd_def_fp.txt). Its `delete p` sits in the inline
   ~W10OwnPtr, outside the function body, so the arity count misses it. The a1 = 1 in the original is the MW delete
   flag, and the native code passes `mov #1,r5`.
+
+## 33. lui-built addresses over the control flow: never `&func_X + offset` (`mips2c_lui_flow.patch`, `tools/audit/code_fnaddr.py` FAIL wild, `tests/audit/fnaddr/run.py` 8, `tests/translator/test_rules.py` 2c, 2026-12-09)
+
+Symptom: wild SH-4 pointers built as `&func_X + off`. A `lui r, hi` whose value hi<<16 is a 64 KiB-aligned function
+start was emitted as `&func_X` (the lone-lui rule) whenever no completing addiu/ori was found within FOLD_WIN straight-
+line entries; a completing addiu the window missed then added its low half to the SH-4 address. 28 sites in 14 units
+of the b35 translation (code_fnaddr FAIL wild rows on build/game/mips2c), e.g.:
+- func_00190900: `lui a1,0x2C` @0x190940 .. `addiu a1,a1,0x2570` @0x19094C -> `&func_002C0000 + 0x2570` passed as the
+  dtor to __register_global_object (func_00539F80); 20 such sites in 10 units (TItemGet_VFunc03, func_004C65A0,
+  asm_m08_* / asm_m09_* / asm_v11_*, func_00442980).
+- func_006FE9E0 / func_006FEE60: `lui 0x84` then loads / addiu at -0x60C0 / -0x6070 / -0x6088 / -0x60A0: data at
+  0x839F40.. addressed as `&func_00840000 - 0x60C0`.
+- func_0038CF30 (`&func_00240000 - 0x4670`), func_005F23E0 hkpWorld ctor (`&func_00580000 + 0x2DD0`, the real
+  target func_00582DD0 unlinked from that site).
+
+Why FOLD_WIN = 64 still missed them: not the distance (all pairs are 3-16 instructions apart) but labels.
+- A function with a computed `jr` (jump table) gets a synthetic label A<addr> on every instruction (any address may
+  be a case target). The forward lone-lui scan and the backward fold walk both stopped at the first label, so in a
+  jump-table function no lui/addiu pair 2+ instructions apart was ever folded, and every 64 KiB-aligned lui was lone.
+  This is the 0x2C2570 family and func_005F23E0.
+- Real branch labels between the halves (a loop reusing the base: func_006FEE60) did the same.
+- A lui shared by several addiu: not a cause by itself (the lone test only needs one), but a shared base behind a
+  label falls in the cases above.
+
+Rule (mips2c `lui_states`, `jt_target_labels`): `&func_X` is emitted only for a value that IS the function address.
+- Facts (reg, hi) = "register holds exactly the lui value hi<<16", carried through register copies (move / addu /
+  daddu / or with zero), killed by any other write; a call kills caller-saved registers.
+- Must-dataflow over the function's control flow: fold_addr turns addiu/ori into `&func_X` when the base holds the
+  same lui value on every path, at any distance and across labels. The pre-branch copy of a delay slot uses its
+  branch's state, also when another branch targets the slot (it was never folded before).
+- May-dataflow: a lui is emitted as the lone `&func_X` only when no path carries its value (in any register) into an
+  arithmetic or addressing use (addiu/ori/daddiu operand, load/store base, any ALU operand). Otherwise the raw value.
+- Computed `jr R` (R != ra): the jump table is read from the original binary (lw R,off(x) <- addu x,idx4,base <-
+  sll idx4,idx,2, bound sltiu _,idx,N before the sll or between it and the addu, base lui/addiu found by a backward
+  definition walk, every entry an instruction of this function). The jr then reaches exactly those labels; the
+  other A-labels are straight-line code. A table that is not recognised (233 of 341 computed-jr functions: tail
+  calls through a pointer, other shapes) keeps the old meaning: every label is a jr target (conservative).
+- Unreached code (a second entry of an inventory-merged body, dead code after an unconditional branch) starts with
+  no facts, as the old linear walk saw it. FOLD_WIN is gone.
+
+Effect on the b35 sources (all 11762 asm units re-translated with gamelink's environment, byte-compared with
+build/game/mips2c): 28 units change, every other unit is byte-identical. The changed lines are only:
+- 28 lone `&func_XXXX0000` -> raw `(hi << 16)` (0x2C x20, 0x84 x4, 0x24 x2, 0x22, 0x58);
+- 61 raw `(u32)r + lo` completing a lui -> `&func_X` (0x2C2570 x20, 0x0D02D0 x9, 0x4F9220 x6, 0x0E16E0 x6, 0x2AF400 x4,
+  0x683380 x3, 0x683110 x3, 0x5E5160 x2, 0x0E4CE0 x2, 0x0D4640 x2, 0x68BAF0, 0x582DD0, 0x23B990): each is exactly
+  lui hi<<16 + lo of the original;
+- the matching extern declarations.
+Units: the 14 wild units plus asm_func_0050BE30 / 0050CB80, asm_m09_func_0036C300, asm_m10_func_0046A5B0,
+asm_v01_func_000D4810, asm_v13_func_0036F910, GimSonicShrineRobo_vfunc03, func_000D08A0, func_0041D3F0,
+func_00478B00, func_005E51C0, func_00685300, func_0068C148, t125_func_004FAB60 (WARN raw rows that now fold).
+
+code_fnaddr (tools/audit/code_fnaddr.py):
+- New FAIL wild class: a register holding a lui function start, or a lui+addiu|ori folded function start, is the
+  base of a non-zero offset (addiu/ori/daddiu, load/store) in the original code (linear register tracking, a call
+  ends caller-saved registers), and the unit emits that `&func_X`. Any row is a translator regression.
+- Report sections `# FAIL wild`, `# FAIL raw`, `# WARN raw`; `--out` writes the report elsewhere.
+- b35 build/game/mips2c: FAIL wild 28, FAIL raw 0, WARN raw 54. Patched translation: FAIL wild 0, FAIL raw 0,
+  WARN raw 2 (func_0068BAF0: the pair at 0x68BB64 belongs to func_0068C148's unit, which now folds it; func_0033FCD0
+  t125: the decomp source unit does not hold the SLUS pair `lui a1,0x51; addiu a1,a1,-0x6E40`; both pre-existing
+  scanner/unit mismatches).
+
+Tests:
+- test_rules 2c: jump-table function with the table in a synthetic SLUS image (lui / addiu across A-labels fold to
+  &func_002C2570, no &func_002C0000); table unreadable (pair stays raw, no &func_002C0000); lui as a data base behind
+  a label (no &func_00840000); copy then addiu (&func_00582DD0); a true lone lui stays &func_00580000. All but the
+  last fail on the pre-patch mips2c.
+- fnaddr 8: SLUS evidence for func_00190900; the patched mips2c on asm_func_00190900 / func_006FEE60 /
+  func_005F23E0; code_fnaddr on those translations 0 FAIL wild; the current build 0 FAIL wild once built with the
+  rule, else the func_00190900 -> &func_002C0000 +0x2570 row present. fnaddr 1/5: mips2c_fold_window.patch is
+  superseded once this patch is integrated.
+
+## 34. Asynchronous EE preemption of a holder in game code (`ee_async_preempt.patch`, `tests/audit/eesched/run.py` spin, 2026-12-09)
+
+Symptom: b36 title_idle and title_bgm hang at about field 4500 (b35 passed both). State report:
+`ps2k: cur 2 ... pending 1`; thread 2 RUN, prio 8, func_006A4F38, flag dsusp, nwait 0, pc inside
+006A4F38 / 006A4F20; threads 1, 3, 4 READY, 5 WAITSUSPEND, 6 SLEEP (prio 0).
+- func_006A4F38 is a CRI idle loop: `while (!*(u64 *)0x784D98) func_006A4F20();`. There is no syscall, EI, native
+  wait or page fault in the loop.
+- The game SuspendThreads thread 2 while it is preempted inside native code (nat). Section 31 defers that (dsusp:
+  the thread may hold a KOS lock) to its next poll point.
+- Thread 2 takes the token back, returns into the loop, and never reaches a poll point: the section 31 residual
+  ("pure game code that loops without a syscall ... is not preempted"). The b36 layout shift made the timing
+  deterministic. On the PS2 the interrupt return preempts the spinner.
+
+Fix: preempt the holder asynchronously, as the EE's interrupt return does, but only at a game-code pc.
+- **Game-code ranges.** `src/gametext/dc_gametext_{begin,end}.c` are linked right before and after
+  `@build/game/objs.list` (Makefile GAME_LINK). The KOS script places `*(.text .stub .text.* ...)` input sections
+  in input-file order, so every resident game object lies in [dc_gametext_begin, dc_gametext_end). coldsplit.py
+  writes `__cold_game_end` after the cold game objects and before the VU1 sections: [__cold_start,
+  __cold_game_end). Overlays count through `dc_overlay_contains` (weak). Platform objects come before, and
+  stubs / fnptr / wide_ind / libraries after, so native code is never matched.
+- **Kick** (`async_kick`, irqs disabled). It needs `pending`, a holder in TH_RUN that is not DI (dc_ee_run_di),
+  dispatch enabled, and not nat or nwait. The caller must be an IRQ, or a KOS thread other than the holder.
+  - It runs after every scheduler pass that leaves `pending` (sched_locked wrapper: wakes from IRQ or the
+    dispatcher).
+  - It runs at every DC vblank (`dc_ps2k_async_check` in vblank_irq) and every INTC dispatcher pass, so a deferred
+    dsusp / zap or pending state the holder carried back into game code is applied within one vblank.
+- **Inject** (SH-4). The holder's saved `irq_context_t` (KOS saves the full set there on an IRQ: r0-r15, both FP
+  banks, fpscr, fpul, mach, macl, pr, gbr, sr, pc) is used only when its pc is in a game range and SR.BL / IMASK
+  are clear.
+  - A voluntary KOS switch saves pc = pr, a KOS address, so it is never in game text.
+  - The context is copied below the holder's r15, 32-byte aligned (SH has no red zone). The saved pc becomes
+    `async_entry`, with r4 = the copy, r5 = the thread id, r15 below the copy, pr = 0, and fpscr = the C-level
+    FPSCR from ee_init.
+- **Run** (`dc_ps2k_async_run`, the holder's own thread, a clean point: game code holds no KOS lock). It saves
+  dc_mips_argsp, dc_wide_hi, dc_ee_sa and errno. If it still holds the token it applies zap, then dsusp, and then
+  calls resched while `pending` (and not DI / dispatch-off). Then it restores the globals.
+- **Resume.** `trapa #0xCA` (dc_vmem's pager uses 0xC9). The handler copies the whole saved context back over the
+  trap context, and the rte resumes the interrupted game instruction with every register intact.
+- **Re-entry.** async_entry and the poll are native code, so the pc test refuses a second injection until the
+  game resumes. A second kick before the holder runs sees pc = async_entry and does nothing. No per-thread flag is
+  needed.
+- **Stack.** sizeof(irq_context_t) plus about 0x60 bytes of alignment and pad, plus the poll frame, all on the
+  holder's own stack. The EE floor is 8 KiB after ee_stack_clamp (measured high water at most 3,192 B), and the
+  canary bottom still catches overflow.
+
+Claim checked: native code never calls game code under a KOS mutex. KOS mutex users: cri_adxt_dc.c (g_mx),
+cri_adxf_dc.c, dc_disc.c, dc_rpc_mc.c, dc_rpc_pad.c, iop_env.c (iop_mtx), dc_cold.c (zlock), dc_vmem.c (pager_mtx).
+- Every lock region calls only native code: KOS / AICA / lookup helpers, printf, cond_wait.
+- cri_adxt_dc.c's `__real_func_*` calls (fallback, start) are made after `mutex_unlock(&g_mx)`, as its header
+  says ("no __real_ call is made while holding it").
+- dc_vmem releases pager_mtx before resuming the faulting game code.
+- Callers into game code (dc_ps2k_intc.c dispatcher: irq_disable regions only; dc_sifrpc.c end_func;
+  dc_ptmf.c; dc_mips_rt.c; thread_entry; main.c, dc_mwsfd.c, gs_pvr.c, dc_ps2libc.c, dc_overlay.c, dc_heapcfg.c,
+  dc_watchsw.c) hold no KOS mutex at the call.
+- So a holder at a game pc holds no KOS lock. The one exception class, native code calling back into game code
+  under a mutex, does not exist; if it is added, section 31's mutex-owner inheritance covers the waiters.
+
+nblock_end question (apply dsusp / zap at the end of a native wait when it is the thread's outermost native
+frame): not done.
+- nblock_end cannot tell whether an outer native frame holds a lock: a pager_mtx fault inside a native wrapper.
+- The asynchronous kick applies the deferred dsusp / zap within one vblank of the thread's return to game code,
+  which is the same point the EE would reach.
+
+Model (`tests/audit/eesched/harness.c`).
+- `game()` marks the coroutine as preempted in game code. The vblank IRQ event and each dispatcher pass call
+  dc_ps2k_async_check. The host injection (`dc_host_async_inject`, under DC_EESCHED_HOST) marks the coroutine,
+  which runs dc_ps2k_async_run before game code resumes (translated-call globals checked).
+- Invariant `async`: after a check, a holder preempted in game code with `pending` (EE interrupts and dispatch
+  enabled) has been redirected.
+- Scenario `spin`. S (prio 8) spins `while (!flag) game()` with no poll point and sometimes enters through a native
+  wait, so the Suspend is deferred (dsusp). H (prio 4) is woken by the dispatcher and SuspendThreads S. Main
+  (prio 24) runs only while S is suspended; it sets the flag and resumes S.
+  - NOASYNC (same module, every injection refused) reproduces the b36 starvation: main 0, H 6, S rounds 0, pending
+    1, cur = S.
+  - Patched: 0 failures over 3 seeds (main / H / S all progress, about 3,000 async redirects per 150,000 steps).
+- Random / b29 / pager / di / zap / cond: 0 failures, async coverage > 0 in all of them.
+
+Test infrastructure fix. Since ee_stack_clamp (and the later Makefile wraps), `ee_preempt.patch` no longer
+reverse-applies to the live tree, so run.py (and test_audit's row) failed. The unpatched reference is now frozen in
+`tests/audit/eesched/orig/`: git c80f29fd with ee_preempt.patch reverse-applied.
+
+## 35. v0 kept across a call to a function that never writes it (`tools/argmask.py` column 6 `k`, `tools/mips2c.py` KEEPV0)
+
+Symptom. Stage 0x12 (Spagonia day) faulted about 600 fields into gameplay. The fault was a write TLB miss at va 0 in
+func_005B3F70 at MIPS 0x5B4418, `sw t0,0(v0)`. The loop sets `v0 = s1 + 12`, then calls func_005B6DE8 (a
+hand-written VU0 leaf that adds a vec3), then stores through v0. The callee never writes v0, so on the EE v0 survives
+the call. The translation emitted `r_v0 = func_005B6DE8(...)`. The translated callee returns its own zero-initialised
+r_v0, so the caller's pointer became 0.
+
+Fix (generic). argmask marks a function `k` (keeps v0) when no instruction of its extent writes v0 and every call,
+jump or fall-through out of it reaches only `k` functions (greatest fixed point). Overlays, unknown targets, syscall,
+jalr and non-table computed jr disqualify it. `k` is exclusive with `w`. mips2c emits a direct jal or tail j to a `k`
+callee without `r_v0 =`, and sx_states treats v0 as unchanged. b38: 709 functions keep v0. The outregs audit
+(`tools/audit/outregs.py`) finds 5 call sites that read v0 after such a call, in func_0043A6B0, func_005AA050,
+func_005B2E90, func_005B3F70 and func_005B5738.
+
+Inverse case (a callee returns a result in a register other than v0/v1/f0 that the caller reads). outregs finds
+12 candidate sites. 11 of them name a register the callee itself never writes: they are artefacts of unknown control
+flow. The one real write is func_0053B540 -> func_0053A210 a0: a register-context save that ends in a jal with no
+return. It is not a call-return contract, so no change. Residual: an indirect jalr to a `k` function still assigns
+r_v0, because the target is unknown statically.
