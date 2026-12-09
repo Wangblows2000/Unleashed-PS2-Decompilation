@@ -39,3 +39,4 @@
 # address bases / compared values
 00168500  i.p->val->v1(): a1 = the list node pointer (base of lw a0,8(a1))
 004E1A90  self->v6(self, e, 7): a1-a3 set in the call window (daddu a2,a3 / daddu a1,a0 / addiu a3,7); t0 = an earlier temp
+000FC220  delete p (inline ~W10OwnPtr, outside the function body): a1 = MW delete flag 1 (addiu a1,zero,1 in the delay slot); mwabi passes r5 = #1 natively

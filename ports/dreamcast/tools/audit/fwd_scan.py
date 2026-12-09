@@ -145,17 +145,18 @@ def analyse(a, end, declared):
         if not m or A.M.num(m.group(1)) < 8 or (A.M.num(m.group(1)) - 8) % 4: return None
         k2 = defn(k, m.group(2))
         return (A.M.num(m.group(1)) - 8) // 4 if k2 is not None and dec[k2][0] == 'lw' else None
-    def on_this(i, r):   # vcall whose object is the function's own entry a0 (`this`): lw Y,k(a0) with a0 unchanged
-        k = defn(i, r)
-        if k is None: return False
+    def on_this(i, r):   # vcall whose object is the function's own entry a0 (`this`): lw Y,K(a0) with a0 unchanged;
+        k = defn(i, r)    # -> the vptr offset K (MW puts the vptr after the first virtual class's data members), else None
+        if k is None: return None
         m = re.fullmatch(r'(-?(?:0x[0-9A-Fa-f]+|\d+))\((\w+)\)', dec[k][1][1]) if dec[k][0] == 'lw' else None
         k2 = defn(k, m.group(2)) if m else None
-        if k2 is None or dec[k2][0] != 'lw': return False
+        if k2 is None or dec[k2][0] != 'lw': return None
         m2 = re.fullmatch(r'(-?(?:0x[0-9A-Fa-f]+|\d+))\((\w+)\)', dec[k2][1][1])
-        if not m2 or A.M.num(m2.group(1)) != 0: return False
+        if not m2 or A.M.num(m2.group(1)) < 0 or A.M.num(m2.group(1)) & 3: return None
         o = m2.group(2)
-        if o == 'a0': return bool(st[k2] is not None and st[k2] & A.BIT['a0'])
-        return o in this_regs()
+        if o == 'a0': ok = bool(st[k2] is not None and st[k2] & A.BIT['a0'])
+        else: ok = o in this_regs()
+        return A.M.num(m2.group(1)) if ok else None
     tr = []
     def this_regs():   # s0-s8 whose every definition (prologue / epilogue stack loads aside) copies the entry a0
         if not tr:
@@ -183,11 +184,11 @@ def analyse(a, end, declared):
         if not TEXT_END <= tb < DATA_END: return None
         return [w(tb + 4 * e) for e in range(bound)]
     final = [False]   # sites are recorded only in the pass over the converged states
-    def site(i, s, kind, need, tgt, this=False):
+    def site(i, s, kind, need, tgt, this=None):
         f = s & ~declared if DEFMODE[0] else s & need & ~declared
         if f and final[0]: sites.append((a + 4 * i, kind, tgt, f))
         if DEFMODE[0]: return
-        if this and final[0] and s & ~1: this_sites.append((a, a + 4 * i, tgt, s & ~1))   # entry registers past a0 held
+        if this is not None and final[0] and s & ~1: this_sites.append((a, a + 4 * i, tgt, s & ~1, this))   # entry registers past a0 held
     def step(i):
         s = st[i]; mn, ops, t = dec[i]
         likely = mn.endswith('l') and mn in A.COND
@@ -198,7 +199,7 @@ def analyse(a, end, declared):
             elif mn == 'jalr':
                 r = A.toks(ops[-1])[0][0]; sl = vslot(i, r)
                 site(i, sd, 'computed', slot.get(sl, FULL) if sl is not None else FULL, f'vslot{sl}' if sl is not None else 'callback',
-                     sl is not None and on_this(i, r))
+                     on_this(i, r) if sl is not None else None)
                 flow(i + 2, sd & ~FULL)
             elif mn == 'jr':
                 r = A.toks(ops[0])[0][0]; tb = jtable(i, r)
@@ -208,7 +209,7 @@ def analyse(a, end, declared):
                 else:
                     sl = vslot(i, r)
                     site(i, sd, 'tail-computed', slot.get(sl, FULL) if sl is not None else FULL, f'vslot{sl}' if sl is not None else 'callback',
-                         sl is not None and on_this(i, r))
+                         on_this(i, r) if sl is not None else None)
             elif mn == 'j' or mn == 'b':
                 if a <= t < end: flow((t - a) // 4, sd)
                 else: site(i, sd, 'direct-tail', rows.get(t, 0), f'func_{t:08X}')
@@ -288,20 +289,42 @@ print(f'fwd_scan: {nfun} native decomp functions (skipped {dict(skipped)}); impl
 # those slot targets carry the caller's data (MWCC forwards them by not touching them); the decomp source's member
 # call passes only `this` + its written arguments, and GCC reuses the rest (CPhysicsUnit_vfunc03 0x201E30:
 # `self->unk_v9()`, r5 = the vtable pointer -> SetCollisionFilter 0x1EFD40 stores it as the filter index).
+# The vptr need not be at offset 0: MW places it after the data members of the first class that declares a virtual
+# (NeParticle::Model, vptr at +0x24). A vcall through `lw Y,K(this)` with K != 0 reaches the function's own vtables only
+# where their constructors install them at that offset (`lui/addiu vt; sw vt,K(obj)`), so the targets are restricted to
+# those vtables (none known: no row). func_000FFD20 `if (o->f10) o->v4(); else if (o->f18) o->v5();` forwards a1-a3 to
+# NeParticle::Model::vfunc05 0xFF6E0 (color*, uv*, n); the decomp's `self->v5()` let GCC pass r6 = 5 (the slot index it
+# had loaded for dc_mw_null_slot): DR (stage hot-set build c.elf) faulted reading 0x00000005 in vfunc05.
+VPTR_AT = collections.defaultdict(set)   # vtable -> offsets its constructors store it at
+_W = [w(x) for x in range(B.BASE, TEXT_END, 4)]
+for _i, _x in enumerate(_W):
+    if _x >> 26 != 0xF: continue   # lui rt,hi
+    _rt = (_x >> 16) & 31
+    for _j in range(_i + 1, min(len(_W), _i + 12)):
+        _y = _W[_j]
+        if _y >> 26 == 9 and (_y >> 21) & 31 == _rt:   # addiu rd,rt,lo
+            _v = (((_x & 0xFFFF) << 16) + ((_y & 0xFFFF) ^ 0x8000) - 0x8000) & 0xFFFFFFFF
+            if _v in starts:
+                for _k in range(_j + 1, min(len(_W), _j + 12)):
+                    _z = _W[_k]
+                    if _z >> 26 == 0x2B and (_z >> 16) & 31 == (_y >> 16) & 31: VPTR_AT[_v].add(_z & 0xFFFF); break
+            break
+del _W
 fthis = collections.defaultdict(list)
-for a, pc, tgt, held in this_sites:
-    sl = int(tgt[5:]); tg = sorted({w(v + 8 + 4 * sl) for v in vt_of.get(a, ()) if v + 8 + 4 * sl < DATA_END and w(v + 8 + 4 * sl) in fset})
+for a, pc, tgt, held, K in this_sites:
+    sl = int(tgt[5:]); vts = [v for v in vt_of.get(a, ()) if K == 0 or K in VPTR_AT.get(v, ())]
+    tg = sorted({w(v + 8 + 4 * sl) for v in vts if v + 8 + 4 * sl < DATA_END and w(v + 8 + 4 * sl) in fset})
     rd = 0
     for x in tg: rd |= EXACT.get(x, rows.get(x, FULL))
     x = held & rd & 0xFF
     n = member_call_args(units[a], a)
     drop = x & ~((1 << n) - 1) if n is not None else x
-    if drop: fthis[a].append((pc, tgt, tg, regs(drop), n))
+    if drop: fthis[a].append((pc, tgt, tg, regs(drop), n, K))
 with open(OUT, 'a') as fo:
     fo.write('# section 25 this-vcall forwarders: func site vslot targets dropped-registers native-int-args\n')
     for a in sorted(fthis):
-        for pc, tgt, tg, rr, n in fthis[a]:
-            fo.write(f'this-vcall func_{a:08X} {units[a].split("/src/")[-1]} {pc:08X} {tgt} {"/".join("%X" % x for x in tg[:6])} '
+        for pc, tgt, tg, rr, n, K in fthis[a]:
+            fo.write(f'this-vcall{"@%X" % K if K else ""} func_{a:08X} {units[a].split("/src/")[-1]} {pc:08X} {tgt} {"/".join("%X" % x for x in tg[:6])} '
                      f'{",".join(rr)} {n if n is not None else "?"}\n')
 print(f'fwd_scan: section 25 this-vcall forwarders: {len(fthis)} functions')
 # Section 27: an argument register the original WRITES in the function (after its last call: a load, a computed value)
@@ -410,7 +433,7 @@ print(f'fwd_scan: section 27 defined-register candidates: {len(fdef)} functions,
 if '--force-bin' in sys.argv:
     for a in sorted(fthis):
         s = fthis[a][0]
-        print(f'{a:08X}  fwd-this: vcall on this at 0x{s[0]:06X} ({s[1]} -> {",".join("%X" % x for x in s[2][:3])}) forwards '
+        print(f'{a:08X}  fwd-this: vcall on this{"+0x%X" % s[5] if s[5] else ""} at 0x{s[0]:06X} ({s[1]} -> {",".join("%X" % x for x in s[2][:3])}) forwards '
               f'{",".join(s[3])} (read by the original slot target); the decomp member call passes '
               f'{s[4] if s[4] is not None else "?"} ({units[a].split("/src/")[-1]}): GCC reuses it')
     for a in sorted(fdef):

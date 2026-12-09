@@ -506,7 +506,7 @@ check('ovl test: overlay patches, loader + FILEIO "3100" evidence, DCO1 images, 
 # 21. implicit argument forwarding (docs/ABI_AUDIT.md section 21): argmask_forwarder + force_bin_fwd patches, trampoline +
 # registration evidence, ind_forwarder keeps exactly 0x1084F0 / 0x108500, mips2c loadMem passes the size with the rule
 r = subprocess.run([sys.executable, os.path.join(PORT, 'tests', 'audit', 'fwd', 'run.py')], capture_output=True, text=True)
-check('fwd test: register forwarders translated from the binary + 11 non-tail computed + 4 direct + 2 this-vcall + 3 defined-register forwarders (+ 32 verified temporaries) (HEAP_ALLOC BAD 0x125A300; b22 vector::at; b23-b24 tea 0x74E02F86)',
+check('fwd test: register forwarders translated from the binary + 11 non-tail computed + 4 direct + 3 this-vcall (vptr at any this+K: DR NeParticle vfunc05 va 0x5) + 3 defined-register forwarders (+ 32 verified temporaries) (HEAP_ALLOC BAD 0x125A300; b22 vector::at; b23-b24 tea 0x74E02F86)',
       r.returncode == 0 and 'fwd test: 0 failures' in r.stdout,
       '\n'.join(l for l in r.stdout.splitlines() if l.startswith('FAIL')) or r.stderr[-300:])
 

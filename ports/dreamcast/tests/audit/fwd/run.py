@@ -41,11 +41,14 @@ PATCH3 = os.path.join('tools', 'audit', 'patches', 'force_bin_fwd_direct.patch')
 PATCH4 = os.path.join('tools', 'audit', 'patches', 'force_bin_fwd_this.patch')
 PATCH5 = os.path.join('tools', 'audit', 'patches', 'force_bin_fwd_def.patch')
 PATCH6 = os.path.join('tools', 'audit', 'patches', 'force_bin_fwd_def_trim.patch')
+PATCH7 = os.path.join('tools', 'audit', 'patches', 'force_bin_fwd_b34.patch')   # section 25, vptr at this+K
 integ = PS.integrated(PATCH)[0]; integ2 = PS.integrated(PATCH2)[0]; integ3 = PS.integrated(PATCH3)[0]; integ4 = PS.integrated(PATCH4)[0]; integ6 = PS.integrated(PATCH6)[0]; integ5 = integ6 or PS.integrated(PATCH5)[0]   # the trim removes most of PATCH5's rows
+integ7 = PS.integrated(PATCH7)[0]
 td = tempfile.mkdtemp(prefix='fwdp')
 for pp, rel, ok in ((PATCH, 'tools/gamelink.py', integ), (PATCH2, 'src/game/force_bin.txt', integ2),
                     (PATCH3, 'src/game/force_bin.txt', integ3), (PATCH4, 'src/game/force_bin.txt', integ4),
-                    (PATCH5, 'src/game/force_bin.txt', integ5), (PATCH6, 'src/game/force_bin.txt', integ6)):
+                    (PATCH5, 'src/game/force_bin.txt', integ5), (PATCH6, 'src/game/force_bin.txt', integ6),
+                    (PATCH7, 'src/game/force_bin.txt', integ7)):
     dst = os.path.join(td, 'ports', 'dreamcast', rel); os.makedirs(os.path.dirname(dst), exist_ok=True)
     if not os.path.exists(dst): shutil.copy(rel, dst)
     if ok: check(f'{os.path.basename(pp)} integrated ({rel})', True); continue
@@ -193,7 +196,30 @@ check(f'force_bin.txt section 21b rows ({len(listedd)}) = fwd_scan fwd-direct ({
 scant = set(re.findall(r'(?m)^([0-9A-F]{8})  fwd-this:', r.stdout)); listedt = set(re.findall(r'(?m)^([0-9A-F]{8})  fwd-this:', FB))
 gonet = {x for x in listedt - scant if '/bin2asm/' in units.get(int(x, 16), '/bin2asm/')}
 check(f'force_bin.txt section 25 rows ({len(listedt)}) = fwd_scan fwd-this ({len(scant)} still native, {len(gonet)} translated)',
-      r.returncode == 0 and scant <= listedt and listedt - scant == gonet and {'00201E30', '001EFFC0'} <= listedt, (sorted(scant - listedt), sorted(listedt - scant - gonet)))
+      r.returncode == 0 and scant <= listedt and listedt - scant == gonet and {'00201E30', '001EFFC0', '000FFD20'} <= listedt, (sorted(scant - listedt), sorted(listedt - scant - gonet)))
+# 0xFFD20 (vptr at +0x24, section 25 with K != 0): lw t9,0x24(a0); lw t9,0x18|0x1C(t9); jalr t9 with a1-a3 untouched
+# (whole function: no write of a1-t3); NeParticle::Model vtable 0x84ADA0 slots 4/5 = 0xFFB30 / 0xFF6E0, installed at
+# +0x24 by its constructor 0x1006F0 (lui v0,0x85; addiu v0,v0,-0x5260; sw v0,0x24(a0)); vfunc05 copies a1-a3 to s2/s1/a0
+# (daddu s2,a1 / daddu s1,a2 / daddu a0,a3) and reads 0(s1) on the type 3/4 paths (lwc1 f0,0(s1))
+ffd = [w(0xFFD20 + 4 * k) for k in range(20)]
+check('0xFFD20 forwards a1-a3 to vslot 4/5 of the vptr at this+0x24 (NeParticle::Model 0x84ADA0, ctor 0x1006F0 sw at +0x24; '
+      'slot 5 = vfunc05 0xFF6E0 reading a1-a3)',
+      ffd[5:8] == [0x8C990024, 0x8F390018, 0x0320F809] and ffd[13:16] == [0x8C990024, 0x8F39001C, 0x0320F809]
+      and not any(((x >> 26) in (0x09, 0x0F, 0x23) and 5 <= (x >> 16) & 31 <= 11) or (x >> 26 == 0 and 5 <= (x >> 11) & 31 <= 11) for x in ffd)
+      and [w(0x84ADA0 + 8 + 4 * k) for k in (4, 5)] == [0xFFB30, 0xFF6E0]
+      and [w(0x1006F0), w(0x1006F8), w(0x1006FC)] == [0x3C020085, 0x2442ADA0, 0xAC820024]
+      and [w(0xFF6E0 + 4 * k) for k in (6, 7, 8)] == [0x00A0902D, 0x00C0882D, 0x00E0202D], [hex(x) for x in ffd])
+# SH-4 (pre-fix evidence, the SH-4 agent's stage hot-set build): native _func_000FFD20 loads r6 = 5 (the slot index for
+# dc_mw_null_slot, delay slot of bf.s) and calls slot 5 with it: vfunc05 reads 0(r6) -> TLB miss va 0x00000005
+CE = os.path.join('build-sh4', 'stage', 'c.elf')
+if os.path.exists(CE) and shutil.which('sh-elf-objdump'):
+    nm = subprocess.run(['sh-elf-nm', CE], capture_output=True, text=True).stdout
+    m = re.search(r'(?m)^([0-9a-f]{8}) T _func_000FFD20$', nm)
+    if m:
+        a0 = int(m.group(1), 16)
+        dis = subprocess.run(['sh-elf-objdump', '-d', CE, f'--start-address={a0:#x}', f'--stop-address={a0 + 0x40:#x}'], capture_output=True, text=True).stdout
+        print('info: build-sh4/stage/c.elf _func_000FFD20 ' + ('native: r6 = #5 before the slot-5 call (pre-fix defect)' if re.search(r'mov\s+#5,r6', dis) else
+              'translated / no #5 in r6'))
 # 0x201E30: daddu s1,a0 / lw t9,0(a0) / lw t9,0x2C(t9) / jalr t9 / daddu s0,a1 (a1 untouched for the vcall) / sw s0,0x14(s1)
 # 0x1EFD40 (vslot 9 of CRigidBody vtable 0x850280): sw s0(=a1),0x2C(s3=this->rb) and sw s0,0x24(s1): the filter index
 check('0x201E30 forwards its a1 to vslot 9 (lw t9,0x2C(vtable); jalr; a1 untouched) and stores it at +0x14; vtable 0x850280 slot 9 = '

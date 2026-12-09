@@ -1,0 +1,243 @@
+--- a/ports/dreamcast/tools/audit/fwd_scan.py	2026-12-09 08:52:19.952375644 +0000
++++ b/ports/dreamcast/tools/audit/fwd_scan.py	2026-12-09 08:52:44.336753958 +0000
+@@ -145,17 +145,18 @@
+         if not m or A.M.num(m.group(1)) < 8 or (A.M.num(m.group(1)) - 8) % 4: return None
+         k2 = defn(k, m.group(2))
+         return (A.M.num(m.group(1)) - 8) // 4 if k2 is not None and dec[k2][0] == 'lw' else None
+-    def on_this(i, r):   # vcall whose object is the function's own entry a0 (`this`): lw Y,k(a0) with a0 unchanged
+-        k = defn(i, r)
+-        if k is None: return False
++    def on_this(i, r):   # vcall whose object is the function's own entry a0 (`this`): lw Y,K(a0) with a0 unchanged;
++        k = defn(i, r)    # -> the vptr offset K (MW puts the vptr after the first virtual class's data members), else None
++        if k is None: return None
+         m = re.fullmatch(r'(-?(?:0x[0-9A-Fa-f]+|\d+))\((\w+)\)', dec[k][1][1]) if dec[k][0] == 'lw' else None
+         k2 = defn(k, m.group(2)) if m else None
+-        if k2 is None or dec[k2][0] != 'lw': return False
++        if k2 is None or dec[k2][0] != 'lw': return None
+         m2 = re.fullmatch(r'(-?(?:0x[0-9A-Fa-f]+|\d+))\((\w+)\)', dec[k2][1][1])
+-        if not m2 or A.M.num(m2.group(1)) != 0: return False
++        if not m2 or A.M.num(m2.group(1)) < 0 or A.M.num(m2.group(1)) & 3: return None
+         o = m2.group(2)
+-        if o == 'a0': return bool(st[k2] is not None and st[k2] & A.BIT['a0'])
+-        return o in this_regs()
++        if o == 'a0': ok = bool(st[k2] is not None and st[k2] & A.BIT['a0'])
++        else: ok = o in this_regs()
++        return A.M.num(m2.group(1)) if ok else None
+     tr = []
+     def this_regs():   # s0-s8 whose every definition (prologue / epilogue stack loads aside) copies the entry a0
+         if not tr:
+@@ -183,11 +184,11 @@
+         if not TEXT_END <= tb < DATA_END: return None
+         return [w(tb + 4 * e) for e in range(bound)]
+     final = [False]   # sites are recorded only in the pass over the converged states
+-    def site(i, s, kind, need, tgt, this=False):
++    def site(i, s, kind, need, tgt, this=None):
+         f = s & ~declared if DEFMODE[0] else s & need & ~declared
+         if f and final[0]: sites.append((a + 4 * i, kind, tgt, f))
+         if DEFMODE[0]: return
+-        if this and final[0] and s & ~1: this_sites.append((a, a + 4 * i, tgt, s & ~1))   # entry registers past a0 held
++        if this is not None and final[0] and s & ~1: this_sites.append((a, a + 4 * i, tgt, s & ~1, this))   # entry registers past a0 held
+     def step(i):
+         s = st[i]; mn, ops, t = dec[i]
+         likely = mn.endswith('l') and mn in A.COND
+@@ -198,7 +199,7 @@
+             elif mn == 'jalr':
+                 r = A.toks(ops[-1])[0][0]; sl = vslot(i, r)
+                 site(i, sd, 'computed', slot.get(sl, FULL) if sl is not None else FULL, f'vslot{sl}' if sl is not None else 'callback',
+-                     sl is not None and on_this(i, r))
++                     on_this(i, r) if sl is not None else None)
+                 flow(i + 2, sd & ~FULL)
+             elif mn == 'jr':
+                 r = A.toks(ops[0])[0][0]; tb = jtable(i, r)
+@@ -208,7 +209,7 @@
+                 else:
+                     sl = vslot(i, r)
+                     site(i, sd, 'tail-computed', slot.get(sl, FULL) if sl is not None else FULL, f'vslot{sl}' if sl is not None else 'callback',
+-                         sl is not None and on_this(i, r))
++                         on_this(i, r) if sl is not None else None)
+             elif mn == 'j' or mn == 'b':
+                 if a <= t < end: flow((t - a) // 4, sd)
+                 else: site(i, sd, 'direct-tail', rows.get(t, 0), f'func_{t:08X}')
+@@ -288,20 +289,42 @@
+ # those slot targets carry the caller's data (MWCC forwards them by not touching them); the decomp source's member
+ # call passes only `this` + its written arguments, and GCC reuses the rest (CPhysicsUnit_vfunc03 0x201E30:
+ # `self->unk_v9()`, r5 = the vtable pointer -> SetCollisionFilter 0x1EFD40 stores it as the filter index).
++# The vptr need not be at offset 0: MW places it after the data members of the first class that declares a virtual
++# (NeParticle::Model, vptr at +0x24). A vcall through `lw Y,K(this)` with K != 0 reaches the function's own vtables only
++# where their constructors install them at that offset (`lui/addiu vt; sw vt,K(obj)`), so the targets are restricted to
++# those vtables (none known: no row). func_000FFD20 `if (o->f10) o->v4(); else if (o->f18) o->v5();` forwards a1-a3 to
++# NeParticle::Model::vfunc05 0xFF6E0 (color*, uv*, n); the decomp's `self->v5()` let GCC pass r6 = 5 (the slot index it
++# had loaded for dc_mw_null_slot): DR (stage hot-set build c.elf) faulted reading 0x00000005 in vfunc05.
++VPTR_AT = collections.defaultdict(set)   # vtable -> offsets its constructors store it at
++_W = [w(x) for x in range(B.BASE, TEXT_END, 4)]
++for _i, _x in enumerate(_W):
++    if _x >> 26 != 0xF: continue   # lui rt,hi
++    _rt = (_x >> 16) & 31
++    for _j in range(_i + 1, min(len(_W), _i + 12)):
++        _y = _W[_j]
++        if _y >> 26 == 9 and (_y >> 21) & 31 == _rt:   # addiu rd,rt,lo
++            _v = (((_x & 0xFFFF) << 16) + ((_y & 0xFFFF) ^ 0x8000) - 0x8000) & 0xFFFFFFFF
++            if _v in starts:
++                for _k in range(_j + 1, min(len(_W), _j + 12)):
++                    _z = _W[_k]
++                    if _z >> 26 == 0x2B and (_z >> 16) & 31 == (_y >> 16) & 31: VPTR_AT[_v].add(_z & 0xFFFF); break
++            break
++del _W
+ fthis = collections.defaultdict(list)
+-for a, pc, tgt, held in this_sites:
+-    sl = int(tgt[5:]); tg = sorted({w(v + 8 + 4 * sl) for v in vt_of.get(a, ()) if v + 8 + 4 * sl < DATA_END and w(v + 8 + 4 * sl) in fset})
++for a, pc, tgt, held, K in this_sites:
++    sl = int(tgt[5:]); vts = [v for v in vt_of.get(a, ()) if K == 0 or K in VPTR_AT.get(v, ())]
++    tg = sorted({w(v + 8 + 4 * sl) for v in vts if v + 8 + 4 * sl < DATA_END and w(v + 8 + 4 * sl) in fset})
+     rd = 0
+     for x in tg: rd |= EXACT.get(x, rows.get(x, FULL))
+     x = held & rd & 0xFF
+     n = member_call_args(units[a], a)
+     drop = x & ~((1 << n) - 1) if n is not None else x
+-    if drop: fthis[a].append((pc, tgt, tg, regs(drop), n))
++    if drop: fthis[a].append((pc, tgt, tg, regs(drop), n, K))
+ with open(OUT, 'a') as fo:
+     fo.write('# section 25 this-vcall forwarders: func site vslot targets dropped-registers native-int-args\n')
+     for a in sorted(fthis):
+-        for pc, tgt, tg, rr, n in fthis[a]:
+-            fo.write(f'this-vcall func_{a:08X} {units[a].split("/src/")[-1]} {pc:08X} {tgt} {"/".join("%X" % x for x in tg[:6])} '
++        for pc, tgt, tg, rr, n, K in fthis[a]:
++            fo.write(f'this-vcall{"@%X" % K if K else ""} func_{a:08X} {units[a].split("/src/")[-1]} {pc:08X} {tgt} {"/".join("%X" % x for x in tg[:6])} '
+                      f'{",".join(rr)} {n if n is not None else "?"}\n')
+ print(f'fwd_scan: section 25 this-vcall forwarders: {len(fthis)} functions')
+ # Section 27: an argument register the original WRITES in the function (after its last call: a load, a computed value)
+@@ -410,7 +433,7 @@
+ if '--force-bin' in sys.argv:
+     for a in sorted(fthis):
+         s = fthis[a][0]
+-        print(f'{a:08X}  fwd-this: vcall on this at 0x{s[0]:06X} ({s[1]} -> {",".join("%X" % x for x in s[2][:3])}) forwards '
++        print(f'{a:08X}  fwd-this: vcall on this{"+0x%X" % s[5] if s[5] else ""} at 0x{s[0]:06X} ({s[1]} -> {",".join("%X" % x for x in s[2][:3])}) forwards '
+               f'{",".join(s[3])} (read by the original slot target); the decomp member call passes '
+               f'{s[4] if s[4] is not None else "?"} ({units[a].split("/src/")[-1]}): GCC reuses it')
+     for a in sorted(fdef):
+--- a/ports/dreamcast/tools/audit/fwd_def_fp.txt	2026-12-09 09:01:27.681097259 +0000
++++ b/ports/dreamcast/tools/audit/fwd_def_fp.txt	2026-12-09 09:01:27.717097842 +0000
+@@ -39,3 +39,4 @@
+ # address bases / compared values
+ 00168500  i.p->val->v1(): a1 = the list node pointer (base of lw a0,8(a1))
+ 004E1A90  self->v6(self, e, 7): a1-a3 set in the call window (daddu a2,a3 / daddu a1,a0 / addiu a3,7); t0 = an earlier temp
++000FC220  delete p (inline ~W10OwnPtr, outside the function body): a1 = MW delete flag 1 (addiu a1,zero,1 in the delay slot); mwabi passes r5 = #1 natively
+--- a/ports/dreamcast/tests/audit/fwd/run.py	2026-12-09 08:52:19.988376201 +0000
++++ b/ports/dreamcast/tests/audit/fwd/run.py	2026-12-09 09:01:27.717097842 +0000
+@@ -41,11 +41,14 @@
+ PATCH4 = os.path.join('tools', 'audit', 'patches', 'force_bin_fwd_this.patch')
+ PATCH5 = os.path.join('tools', 'audit', 'patches', 'force_bin_fwd_def.patch')
+ PATCH6 = os.path.join('tools', 'audit', 'patches', 'force_bin_fwd_def_trim.patch')
++PATCH7 = os.path.join('tools', 'audit', 'patches', 'force_bin_fwd_b34.patch')   # section 25, vptr at this+K
+ integ = PS.integrated(PATCH)[0]; integ2 = PS.integrated(PATCH2)[0]; integ3 = PS.integrated(PATCH3)[0]; integ4 = PS.integrated(PATCH4)[0]; integ6 = PS.integrated(PATCH6)[0]; integ5 = integ6 or PS.integrated(PATCH5)[0]   # the trim removes most of PATCH5's rows
++integ7 = PS.integrated(PATCH7)[0]
+ td = tempfile.mkdtemp(prefix='fwdp')
+ for pp, rel, ok in ((PATCH, 'tools/gamelink.py', integ), (PATCH2, 'src/game/force_bin.txt', integ2),
+                     (PATCH3, 'src/game/force_bin.txt', integ3), (PATCH4, 'src/game/force_bin.txt', integ4),
+-                    (PATCH5, 'src/game/force_bin.txt', integ5), (PATCH6, 'src/game/force_bin.txt', integ6)):
++                    (PATCH5, 'src/game/force_bin.txt', integ5), (PATCH6, 'src/game/force_bin.txt', integ6),
++                    (PATCH7, 'src/game/force_bin.txt', integ7)):
+     dst = os.path.join(td, 'ports', 'dreamcast', rel); os.makedirs(os.path.dirname(dst), exist_ok=True)
+     if not os.path.exists(dst): shutil.copy(rel, dst)
+     if ok: check(f'{os.path.basename(pp)} integrated ({rel})', True); continue
+@@ -193,7 +196,30 @@
+ scant = set(re.findall(r'(?m)^([0-9A-F]{8})  fwd-this:', r.stdout)); listedt = set(re.findall(r'(?m)^([0-9A-F]{8})  fwd-this:', FB))
+ gonet = {x for x in listedt - scant if '/bin2asm/' in units.get(int(x, 16), '/bin2asm/')}
+ check(f'force_bin.txt section 25 rows ({len(listedt)}) = fwd_scan fwd-this ({len(scant)} still native, {len(gonet)} translated)',
+-      r.returncode == 0 and scant <= listedt and listedt - scant == gonet and {'00201E30', '001EFFC0'} <= listedt, (sorted(scant - listedt), sorted(listedt - scant - gonet)))
++      r.returncode == 0 and scant <= listedt and listedt - scant == gonet and {'00201E30', '001EFFC0', '000FFD20'} <= listedt, (sorted(scant - listedt), sorted(listedt - scant - gonet)))
++# 0xFFD20 (vptr at +0x24, section 25 with K != 0): lw t9,0x24(a0); lw t9,0x18|0x1C(t9); jalr t9 with a1-a3 untouched
++# (whole function: no write of a1-t3); NeParticle::Model vtable 0x84ADA0 slots 4/5 = 0xFFB30 / 0xFF6E0, installed at
++# +0x24 by its constructor 0x1006F0 (lui v0,0x85; addiu v0,v0,-0x5260; sw v0,0x24(a0)); vfunc05 copies a1-a3 to s2/s1/a0
++# (daddu s2,a1 / daddu s1,a2 / daddu a0,a3) and reads 0(s1) on the type 3/4 paths (lwc1 f0,0(s1))
++ffd = [w(0xFFD20 + 4 * k) for k in range(20)]
++check('0xFFD20 forwards a1-a3 to vslot 4/5 of the vptr at this+0x24 (NeParticle::Model 0x84ADA0, ctor 0x1006F0 sw at +0x24; '
++      'slot 5 = vfunc05 0xFF6E0 reading a1-a3)',
++      ffd[5:8] == [0x8C990024, 0x8F390018, 0x0320F809] and ffd[13:16] == [0x8C990024, 0x8F39001C, 0x0320F809]
++      and not any(((x >> 26) in (0x09, 0x0F, 0x23) and 5 <= (x >> 16) & 31 <= 11) or (x >> 26 == 0 and 5 <= (x >> 11) & 31 <= 11) for x in ffd)
++      and [w(0x84ADA0 + 8 + 4 * k) for k in (4, 5)] == [0xFFB30, 0xFF6E0]
++      and [w(0x1006F0), w(0x1006F8), w(0x1006FC)] == [0x3C020085, 0x2442ADA0, 0xAC820024]
++      and [w(0xFF6E0 + 4 * k) for k in (6, 7, 8)] == [0x00A0902D, 0x00C0882D, 0x00E0202D], [hex(x) for x in ffd])
++# SH-4 (pre-fix evidence, the SH-4 agent's stage hot-set build): native _func_000FFD20 loads r6 = 5 (the slot index for
++# dc_mw_null_slot, delay slot of bf.s) and calls slot 5 with it: vfunc05 reads 0(r6) -> TLB miss va 0x00000005
++CE = os.path.join('build-sh4', 'stage', 'c.elf')
++if os.path.exists(CE) and shutil.which('sh-elf-objdump'):
++    nm = subprocess.run(['sh-elf-nm', CE], capture_output=True, text=True).stdout
++    m = re.search(r'(?m)^([0-9a-f]{8}) T _func_000FFD20$', nm)
++    if m:
++        a0 = int(m.group(1), 16)
++        dis = subprocess.run(['sh-elf-objdump', '-d', CE, f'--start-address={a0:#x}', f'--stop-address={a0 + 0x40:#x}'], capture_output=True, text=True).stdout
++        print('info: build-sh4/stage/c.elf _func_000FFD20 ' + ('native: r6 = #5 before the slot-5 call (pre-fix defect)' if re.search(r'mov\s+#5,r6', dis) else
++              'translated / no #5 in r6'))
+ # 0x201E30: daddu s1,a0 / lw t9,0(a0) / lw t9,0x2C(t9) / jalr t9 / daddu s0,a1 (a1 untouched for the vcall) / sw s0,0x14(s1)
+ # 0x1EFD40 (vslot 9 of CRigidBody vtable 0x850280): sw s0(=a1),0x2C(s3=this->rb) and sw s0,0x24(s1): the filter index
+ check('0x201E30 forwards its a1 to vslot 9 (lw t9,0x2C(vtable); jalr; a1 untouched) and stores it at +0x14; vtable 0x850280 slot 9 = '
+--- a/ports/dreamcast/tests/audit/test_audit.py	2026-12-09 08:52:19.972375954 +0000
++++ b/ports/dreamcast/tests/audit/test_audit.py	2026-12-09 08:56:24.472219299 +0000
+@@ -506,7 +506,7 @@
+ # 21. implicit argument forwarding (docs/ABI_AUDIT.md section 21): argmask_forwarder + force_bin_fwd patches, trampoline +
+ # registration evidence, ind_forwarder keeps exactly 0x1084F0 / 0x108500, mips2c loadMem passes the size with the rule
+ r = subprocess.run([sys.executable, os.path.join(PORT, 'tests', 'audit', 'fwd', 'run.py')], capture_output=True, text=True)
+-check('fwd test: register forwarders translated from the binary + 11 non-tail computed + 4 direct + 2 this-vcall + 3 defined-register forwarders (+ 32 verified temporaries) (HEAP_ALLOC BAD 0x125A300; b22 vector::at; b23-b24 tea 0x74E02F86)',
++check('fwd test: register forwarders translated from the binary + 11 non-tail computed + 4 direct + 3 this-vcall (vptr at any this+K: DR NeParticle vfunc05 va 0x5) + 3 defined-register forwarders (+ 32 verified temporaries) (HEAP_ALLOC BAD 0x125A300; b22 vector::at; b23-b24 tea 0x74E02F86)',
+       r.returncode == 0 and 'fwd test: 0 failures' in r.stdout,
+       '\n'.join(l for l in r.stdout.splitlines() if l.startswith('FAIL')) or r.stderr[-300:])
+ 
+--- a/ports/dreamcast/docs/ABI_AUDIT.md	2026-12-09 08:52:20.000376388 +0000
++++ b/ports/dreamcast/docs/ABI_AUDIT.md	2026-12-09 09:01:38.573274068 +0000
+@@ -1938,3 +1938,55 @@
+ - ee_init binds EE thread 1 to the first caller: the first EE kernel call must come from KOS main (it does: crt0).
+ - b29 rerun: expect thr 3 / 4 to run during main's pager / disc waits; `ps2k:` state lines now show nwait / mutex /
+   mlost / zap / di per thread.
++
++## 32. vcall on `this` through a vptr at this+K (`fwd_this_vptr.patch`, `force_bin_fwd_b34.patch`, `tests/audit/fwd/run.py` 5e, 2026-12-09)
++
++The stage hot-set build (b34 objects, build-sh4/stage/c.elf) reaches Dragon Road gameplay. At field 8344 it faults:
++`TLB miss va 00000005` in NeParticle_Model_vfunc05 0xFF6E0, pc 4001be8e, `fmov @r12,fr6` with r12 = 5.
++
++vfunc05 is a vertex-fill method. It takes `(this, color*, uv*, n)`: a1 -> s2, a2 -> s1, a3 -> a0. Its type-3/4 paths
++read `lwc1 f0,0(s1)`, so the uv pointer arrived as 5.
++
++The caller is func_000FFD20 (gameplay/h4_func_000FFD20.cpp, matched). It is slot 8 of NeParticle::Model (vtable
++0x84ADA0) and of a derived class (0x84A3A0). Original code:
++- `lw v1,0x10(a0)` / `lw v1,0x18(a0)`;
++- `lw t9,0x24(a0); lw t9,0x18|0x1C(t9); jalr t9`;
++- nothing writes a1-t3. The caller's (color, uv, n) pass through to slot 4 / 5.
++
++The decomp writes `self->v4()` / `self->v5()`. In the GCC object (`_func_000FFD20`), r5 holds the vptr and r6 the slot
++index for dc_mw_null_slot: `mov #5,r6` sits in the bf.s delay slot. vfunc05 therefore gets uv = 5.
++
++Section 25 already covers this shape, but only for a vptr at offset 0. MW places the vptr after the data members of
++the first class that declares a virtual function. NeParticle::Model's constructor 0x1006F0 stores 0x84ADA0 at +0x24.
++The FFD20 rows were classed "computed / indirect" (vtable callers only), which no rule flags.
++
++Rule change (fwd_scan.py, section 25):
++- `on_this` returns the vptr offset K for `lw Y,K(this)`, with the same entry-a0 / s-register-copy test.
++- For K != 0, the targets are slot N of those vtables holding the function whose constructors install them at K.
++  VPTR_AT is built from `lui/addiu vt; sw vt,K(obj)` within 12 words; 2261 of 2401 vtables have a known offset.
++  If no vtable is known at K, there is no row.
++- K = 0 is unchanged.
++
++Result on the b34 build/game: one new row, 0x0FFD20. Slot 4 -> 0xFFB30 reads a1-t0 and slot 5 -> 0xFF6E0 reads a1-a3
++(exact reads); the decomp member calls pass 1. The row goes to force_bin.txt, so the function is translated from the
++binary and mips2c forwards a0-t3 / f12-f19 explicitly.
++
++Test (fwd/run.py 5e) checks:
++- the row;
++- the FFD20 words: two vptr+0x24 vcalls and no write of a1-t3;
++- vtable slots 4/5;
++- the constructor store at +0x24;
++- vfunc05's a1-a3 copies;
++- info line: the c.elf pre-fix `mov #5,r6`.
++
++Not covered: the "computed / indirect" vcalls on a non-`this` object (390 functions). Their receiver class is unknown
++statically, and every slot union is FULL.
++
++The same b34 scan also brought the earlier rules up to date. force_bin_fwd_b34.patch carries those rows too, and test 5d/5f
++require them:
++- 14 section-21b rows (`fwd-direct:`), all w20 Gim*/Obj* constructor families plus GimSonicSpring2_Construct 0x42BB60.
++  Example: 0x419060 `jal 0x41B470; daddu s0,a0` leaves a1 alone, and the base constructor 0x41B470 keeps it
++  (`daddu s0,a1`). The callers set a1, and the decomp wrapper declares only `this`.
++- 0x0FC220 is a section 27 candidate but a verified temporary (fwd_def_fp.txt). Its `delete p` sits in the inline
++  ~W10OwnPtr, outside the function body, so the arity count misses it. The a1 = 1 in the original is the MW delete
++  flag, and the native code passes `mov #1,r5`.

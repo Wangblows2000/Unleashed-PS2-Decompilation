@@ -1938,3 +1938,55 @@ Residuals:
 - ee_init binds EE thread 1 to the first caller: the first EE kernel call must come from KOS main (it does: crt0).
 - b29 rerun: expect thr 3 / 4 to run during main's pager / disc waits; `ps2k:` state lines now show nwait / mutex /
   mlost / zap / di per thread.
+
+## 32. vcall on `this` through a vptr at this+K (`fwd_this_vptr.patch`, `force_bin_fwd_b34.patch`, `tests/audit/fwd/run.py` 5e, 2026-12-09)
+
+The stage hot-set build (b34 objects, build-sh4/stage/c.elf) reaches Dragon Road gameplay. At field 8344 it faults:
+`TLB miss va 00000005` in NeParticle_Model_vfunc05 0xFF6E0, pc 4001be8e, `fmov @r12,fr6` with r12 = 5.
+
+vfunc05 is a vertex-fill method. It takes `(this, color*, uv*, n)`: a1 -> s2, a2 -> s1, a3 -> a0. Its type-3/4 paths
+read `lwc1 f0,0(s1)`, so the uv pointer arrived as 5.
+
+The caller is func_000FFD20 (gameplay/h4_func_000FFD20.cpp, matched). It is slot 8 of NeParticle::Model (vtable
+0x84ADA0) and of a derived class (0x84A3A0). Original code:
+- `lw v1,0x10(a0)` / `lw v1,0x18(a0)`;
+- `lw t9,0x24(a0); lw t9,0x18|0x1C(t9); jalr t9`;
+- nothing writes a1-t3. The caller's (color, uv, n) pass through to slot 4 / 5.
+
+The decomp writes `self->v4()` / `self->v5()`. In the GCC object (`_func_000FFD20`), r5 holds the vptr and r6 the slot
+index for dc_mw_null_slot: `mov #5,r6` sits in the bf.s delay slot. vfunc05 therefore gets uv = 5.
+
+Section 25 already covers this shape, but only for a vptr at offset 0. MW places the vptr after the data members of
+the first class that declares a virtual function. NeParticle::Model's constructor 0x1006F0 stores 0x84ADA0 at +0x24.
+The FFD20 rows were classed "computed / indirect" (vtable callers only), which no rule flags.
+
+Rule change (fwd_scan.py, section 25):
+- `on_this` returns the vptr offset K for `lw Y,K(this)`, with the same entry-a0 / s-register-copy test.
+- For K != 0, the targets are slot N of those vtables holding the function whose constructors install them at K.
+  VPTR_AT is built from `lui/addiu vt; sw vt,K(obj)` within 12 words; 2261 of 2401 vtables have a known offset.
+  If no vtable is known at K, there is no row.
+- K = 0 is unchanged.
+
+Result on the b34 build/game: one new row, 0x0FFD20. Slot 4 -> 0xFFB30 reads a1-t0 and slot 5 -> 0xFF6E0 reads a1-a3
+(exact reads); the decomp member calls pass 1. The row goes to force_bin.txt, so the function is translated from the
+binary and mips2c forwards a0-t3 / f12-f19 explicitly.
+
+Test (fwd/run.py 5e) checks:
+- the row;
+- the FFD20 words: two vptr+0x24 vcalls and no write of a1-t3;
+- vtable slots 4/5;
+- the constructor store at +0x24;
+- vfunc05's a1-a3 copies;
+- info line: the c.elf pre-fix `mov #5,r6`.
+
+Not covered: the "computed / indirect" vcalls on a non-`this` object (390 functions). Their receiver class is unknown
+statically, and every slot union is FULL.
+
+The same b34 scan also brought the earlier rules up to date. force_bin_fwd_b34.patch carries those rows too, and test 5d/5f
+require them:
+- 14 section-21b rows (`fwd-direct:`), all w20 Gim*/Obj* constructor families plus GimSonicSpring2_Construct 0x42BB60.
+  Example: 0x419060 `jal 0x41B470; daddu s0,a0` leaves a1 alone, and the base constructor 0x41B470 keeps it
+  (`daddu s0,a1`). The callers set a1, and the decomp wrapper declares only `this`.
+- 0x0FC220 is a section 27 candidate but a verified temporary (fwd_def_fp.txt). Its `delete p` sits in the inline
+  ~W10OwnPtr, outside the function body, so the arity count misses it. The a1 = 1 in the original is the MW delete
+  flag, and the native code passes `mov #1,r5`.
