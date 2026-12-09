@@ -43,18 +43,21 @@
 #define MC_MAXFILE 20
 #define MC_MAXFD 3
 
-/* Capacity mapping for GetInfo free clusters. The game's own pre-save check (0x4F8D90 state 5 -> 0x4F9100) compares
- * the free-cluster count with the PS2 size of ONE directory (0x4F7960: files + (entries+1)/2 + 2 clusters):
- * SYS = icon.sys 1 + vew.ico 61 + data (0x10 B) 1 + 2 + 2 = 67, a DAT slot = 1 + 61 + data (0x5490 B) 22 + 2 + 2 = 88.
- * 123 of those 155 KiB are the two vew.ico 3D icons, which the VMU does not store (virtual files); the real payload
- * is 0x10 + 964 B (SYS) and 21,648 + 964 B (DAT). Worst-case (incompressible) VMU copies, VMS header + icon
- * included, are MCC_SYS_BLOCKS and MCC_SLOT_BLOCKS (host-tested), and one worst-case DAT copy must stay free for an
- * atomic rewrite. With avail = free blocks - MCC_SLOT_BLOCKS the reported count is
- *   avail < MCC_SYS_BLOCKS  -> 0                       (nothing fits)
- *   avail < MCC_SLOT_BLOCKS -> MCC_PS2_SYS_CLUSTERS    (SYS fits, a DAT slot does not)
- *   otherwise               -> 88 + (avail - 46) * 88 / 46
- * so each check passes exactly when that directory fits (SYS: >= 50 free blocks, DAT: >= 92); see mcc_free_clusters
- * (assets/tools/vmutext words the game's "at least N KB" messages in VMU blocks with the same mapping). */
+/* Capacity mapping for GetInfo free clusters. The game compares the free-cluster count with PS2 directory sizes
+ * (0x4F7960: files + (entries+1)/2 + 2 clusters): SYS = icon.sys 1 + vew.ico 61 + data (0x10 B) 1 + 2 + 2 = 67, a DAT
+ * slot = 1 + 61 + data (0x5490 B) 22 + 2 + 2 = 88. The pre-save check (0x4F8D90 state 5 -> 0x4F9100) uses ONE
+ * directory; the boot auto-load decision (0x50BE30) uses DAT0 + SYS = 155 when the card holds neither, SYS alone when
+ * only DAT slots exist, DAT0 alone when only SYS exists. 123 of those 155 KiB are the two vew.ico 3D icons, which
+ * the VMU does not store (virtual files); the real payload is 0x10 + 964 B (SYS) and 21,648 + 964 B (DAT).
+ * Worst-case (incompressible) VMU copies, VMS header + icon included, are MCC_SYS_BLOCKS and MCC_SLOT_BLOCKS
+ * (host-tested), and one worst-case DAT copy must stay free for an atomic rewrite. With
+ * avail = free blocks - MCC_SLOT_BLOCKS the reported count is the PS2 size of the largest SYS + n DAT combination
+ * whose worst-case copies fit in avail:
+ *   avail / MCC_SLOT_BLOCKS * MCC_PS2_SLOT_CLUSTERS + (avail % MCC_SLOT_BLOCKS >= MCC_SYS_BLOCKS ? MCC_PS2_SYS_CLUSTERS : 0)
+ * (0 below MCC_SYS_BLOCKS). Both orders agree (SYS < DAT < SYS+DAT < 2 DAT ... in clusters and in blocks), so every
+ * check against such a sum passes exactly when those copies fit: SYS >= 50 free blocks, DAT >= 92, SYS + DAT >= 96;
+ * see mcc_free_clusters (assets/tools/vmutext words the game's "at least N KB" messages in VMU blocks with the same
+ * mapping). */
 #define MCC_PS2_SLOT_CLUSTERS 88
 #define MCC_PS2_SYS_CLUSTERS 67
 #define MCC_SLOT_BLOCKS 46

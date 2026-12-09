@@ -25,8 +25,21 @@ exhausted, exit halt) fail the run.
   of the cumulative `GS-PVR: frames/prims/verts` line), the last frame's GIF/TA/PVR times, VRAM and TA-pool numbers,
   HW kicks and DMA bytes, and any VU1/TA stat lines.
 
+Any stage: `tests/stage/stage_pad.py ID [--load-only] [-o OUT.pad]` generates the same flow for stage id 0x00-0x59.
+The stage number, area, night and type come from the id. The formula matches all 90 entries of the SLUS table at
+`0x007A94E0`. "Loaded" means the stage BGM request: day `ADX\STG_S/<AREA>.AIX`, night `ADX\STG_E/<AREA>.ADX`.
+`--load-only` (load and heap probes) does three things: ends 300 fields after the BGM request or the halt line,
+writes `dump loaded` (the whole RAM to OUT/loaded.ram), and traces the heap stack and TEMP/AREA1 descriptor words.
+`dragon_road_a1.pad` stays the hand-written benchmark pad. `bench.py RUN [--elf GAME.elf]` also prints a load report:
+- MActionSonic state, sub-state and load sub-state changes;
+- OVL lines;
+- AFS opens (id, inflated size);
+- HEAP_ALLOC >= 64 KiB (heap, size, caller symbol);
+- HEAP_ALLOC BAD;
+- the TRACE line.
+
 Harness additions (tools/input, additive): `poke ADDR[,OFF..] VALUE`, `trace ADDR[,OFF..] NAME` (OUT/memtrace.csv,
-change-only), and OUT/serial_fields.txt (the field each serial line arrived in). bench.py needs them.
+change-only), `dump NAME` (main RAM -> OUT/NAME.ram, post-mortem), and OUT/serial_fields.txt (the field each serial line arrived in). bench.py needs them.
 
 ## Stage identification
 
@@ -86,3 +99,51 @@ This is the enemy code overlay; night stages use ENM_NIGH.BIN and bosses load to
 After the overlay lands, trace `0x008A7714` and `0x0077C00C` if state 0 still hangs.
 
 **Rerun after the overlay patch lands.** Use the same pad unchanged. bench.py then reports load time and the 30 s run window.
+
+### Overlay GDI (b19 + overlays + FILEIO fix, build-abi/ovl, copy in build-stage/gdi_abi_ovl) — 2026-12-08: shared halt
+
+Load probes use `stage_pad.py ID --load-only` and are written to `build-stage/run_ovl_0x12` and `build-stage/run_ovl_0x3C`.
+The Dragon Road column is the ABI run `build-abi/ovl/run_dr1`.
+
+| | 0x18 stg041 CHN day (Dragon Road 1) | 0x12 stg031 EUC day (trial) | 0x3C stg131 EUC night (trial) |
+|---|---|---|---|
+| overlay | ENM_DAY resident (field 5574) | ENM_DAY (5574) | ENM_NIGH (5592) |
+| heap config | 1 (TEMP 0xB1F780) | 1 | 2 (TEMP 0xC16F80) |
+| AFS reads | 4659 sonic_ncp 1431424 B; 3050 space.bin 2761376 B | 4659; 2989 space.bin 2875264 B | 4658 evil_ncp 1443136 B; 3361 space.bin 2888800 B |
+| ms_load reached | 5 (field 6080) | 5 (6104) | 5 (6108) |
+| HEAP_ALLOC BAD (TEMP) | 0x125A300 (6105) | 0x125A680 (6129) | 0x11AA040 (6131) |
+| TEMP_SMALL desc word 5 at failure | 0x0125A560 | 0x0125A8E0 | 0x011AA2A0 |
+
+Allocations before the failure are the same in all three: the ncp and space.bin buffers (`func_000D4810`) and
+`func_00222D40`, `func_000D1D70` and `func_005041B0`. The failing call comes from `func_000DD5A0+0x1E` (operator
+new) in each, and the TRACE ring is identical.
+
+**Root cause: code, not stage data.** In every run the "size" is a TEMP_SMALL heap pointer: descriptor word 5 minus
+0x260. The ABI agent found the mechanism statically:
+- The particle library allocates through the trampoline `0x108500` (`jr` to operator new `0xDD5A0`).
+- Its decomp body takes no argument, so gamelink narrowed its argument mask to 0.
+- Translated callers therefore never set r4. The first caller is `func_00100530` (NEP model chunk load), whose r4 is
+  left over from a string helper.
+- Fix: `tools/audit/patches/argmask_forwarder.patch` and `force_bin_fwd.patch`.
+
+The space.bin data rules out a data cause:
+- raw and DC entries (rebuilt from leaf_cache) have the same .nep chunk lists, with identical model and particle data sums;
+- no u32 in either form is near the requested size;
+- the aica-se-v1 .dat headers are unchanged.
+
+### Forwarder-fix GDI (build-abi/fwd: overlay GDI + gamelink ind_forwarder force_bin, copy in build-stage/gdi_abi_fwd) — 2026-12-08
+
+The fix holds on both trial stages: neither request reaches 18 MB any more, and both get past `ms_load` 5. Each then
+stops at a different, new blocker.
+
+- **0x12 stg031 (day)** (`build-stage/run_fwd_0x12`)
+  - Progress: MActionSonic runs states 1 -> 2 -> 3 -> 5 -> 4 -> 6 -> 7 (state 7 at field 6792). Its allocations
+    include AREA1 and AREA2 0xC8000 each and TEMP stage buffers up to 0x1C2000.
+  - Halt at 6918: `GAME: PS2 instruction 'mtc0' in func_00661F40 needs platform replacement`.
+  - `func_00661F40` is the SDK InitTLB: it prints `# TLB spad=0 kernel=1:%d ...`, then `mtc0 $zero, Wired` and the TLB
+    writes. Its only static caller is `0x661F1C` in `func_00661F00`, which runs it when the memory size is 32 MB.
+    `func_00661F00` has no static jal or pointer reference, so something reaches it indirectly.
+- **0x3C stg131 (night)** (`build-stage/run_fwd_0x3C`)
+  - Progress: state 2 reaches `ms_load` 3 (field 6348).
+  - Halt at 6375: `HEAP_ALLOC BAD TEMP 0x8585916C`, caller `func_000D6BE0+0xC` (array new), which is not the 0xDD5A0
+    path. The value is not a heap pointer (TEMP_SMALL word 5 is 0x0119A520).

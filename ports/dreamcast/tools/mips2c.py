@@ -43,8 +43,19 @@ def F(r):
     if not m: raise Unsupported('freg ' + r)
     return f'f{m.group(1)}'
 
+DSYM = re.compile(r'D_([0-9A-F]{8})(?:\s*([+-])\s*(0x[0-9A-Fa-f]+|\d+))?')   # D_XXXXXXXX[+-off]: absolute (syms.ld)
+
+def dsym(op):
+    """address of a decomp data symbol operand, or None. D_XXXXXXXX names the PS2 address itself: gamelink's syms.ld
+    defines every D_ symbol absolute and weakens object definitions, and dc_psmem maps the data window there."""
+    m = DSYM.fullmatch(op.strip())
+    if not m: return None
+    off = int(m.group(3), 0) if m.group(3) else 0
+    return (int(m.group(1), 16) + (-off if m.group(2) == '-' else off)) & 0xFFFFFFFF
+
 def mem(op):
     m = re.fullmatch(r'(-?0x[0-9A-Fa-f]+|-?\d+)?\((\w+)\)', op.strip())
+    if not m and dsym(op) is not None: return f'(u32)0x{dsym(op):08X}u'   # MW `lw rt, D_X` (gp-relative or lui at)
     if not m: raise Unsupported('mem ' + op)
     off = num(m.group(1) or '0')
     return f'(u32)({R(m.group(2))} + {off})'
@@ -65,6 +76,8 @@ def parse(text):
         if cur is None: continue
         s = line.split('#')[0].strip()
         if not s: continue
+        if '@' in s:   # MW inline-asm local labels (`@L002A7534:`, `bnel v0, v1, @L40`): @L<address> keeps the address
+            s = re.sub(r'@(L[0-9A-F]{8})\b', r'\1', s); s = re.sub(r'@(\w+)', r'at_\1', s)   # form (jump tables)
         if s == '}': cur = None; continue
         if s.startswith('.set') or s.startswith('nop') and False: continue
         m = re.fullmatch(r'(\w+):', s)
@@ -72,7 +85,13 @@ def parse(text):
         if s.startswith('.word'): cur[1].append(('word', s.split()[1], [])); continue
         parts = s.split(None, 1)
         ops = [o.strip() for o in parts[1].split(',')] if len(parts) > 1 else []
-        cur[1].append(('ins', parts[0], ops))
+        if parts[0] == 'move' and len(ops) == 2: parts[0] = 'or'; ops.append('zero')   # rabbitizer prints `or rd, rs, $zero` as
+        cur[1].append(('ins', parts[0], ops))                                            # `move` (bin2asm: crt0 0xD01C0)
+    for name, body in funcs:   # MW assembles `lw rt, D_X` gp-relative or as `lui at` + `lw rt, %lo(D_X)(at)` (which one
+        # is not in the source): only the load/store is translated, so a function that also names `at` is left to bin2asm
+        if any(k == 'ins' and mn != 'la' and len(o) > 1 and dsym(o[-1]) is not None for k, mn, o in body) and \
+                any(k == 'ins' and 'at' in o for k, mn, o in body):
+            raise Unsupported(f'mem D_ operand with at in {name}')
     return funcs
 
 def decode_word(w):
@@ -345,6 +364,7 @@ def simple_raw(mn, o):
         return vu0(mn, o)
     # EE extras
     if mn == 'pref': return ''
+    if mn == 'la' and dsym(o[1]) is not None: return f'{R(o[0])} = (u64)(s64)(s32)0x{dsym(o[1]):08X}u;'
     if mn == 'la': return f'{R(o[0])} = (u64)(s64)(s32)(u32)(uintptr_t)&{o[1].strip()};'
     if mn == 'dsra': return f'{R(o[0])} = (u64)((s64){R(o[1])} >> {num(o[2])});'
     if mn == 'dsrlv': return f'{R(o[0])} = {R(o[1])} >> ({R(o[2])} & 63);'
@@ -377,6 +397,9 @@ def simple_raw(mn, o):
         op = {'por': '|', 'pand': '&', 'pxor': '^', 'pnor': '|'}[mn]; nt = '~' if mn == 'pnor' else ''
         return (f'{{ u64 l_ = {nt}({R(o[1])} {op} {R(o[2])}); u64 h_ = {nt}({Q(o[1])} {op} {Q(o[2])}); '
                 f'{R(o[0])} = l_; q_{o[0]} = h_; }}')
+    if mn == 'pcpyh':    # rd = rt halfword 0 in the 4 low halfwords, rt halfword 4 in the 4 high ones
+        return (f'{{ u64 l_ = (u64)(u16){R(o[1])} * 0x0001000100010001ull, h_ = (u64)(u16){Q(o[1])} * 0x0001000100010001ull; '
+                f'{R(o[0])} = l_; q_{o[0]} = h_; }}')
     if mn == 'pcpyud':   # rd.lo = rs.hi, rd.hi = rt.hi
         return f'{{ u64 l_ = {Q(o[1])}, h_ = {Q(o[2])}; {R(o[0])} = l_; q_{o[0]} = h_; }}'
     if mn == 'pextlw':   # rd = {rs.w1, rt.w1, rs.w0, rt.w0}
@@ -395,6 +418,7 @@ def simple_raw(mn, o):
     LANE = {  # mnemonic: (lane bits, signed, expression of a (rs lane) / b (rt lane) / s (shift amount))
         'paddb': (8, 0, 'a + b'), 'paddh': (16, 0, 'a + b'), 'psubh': (16, 0, 'a - b'),
         'paddw': (32, 0, 'a + b'), 'psubw': (32, 0, 'a - b'),
+        'padduw': (32, 0, '(u32)(a + b) < a ? 0xFFFFFFFFu : a + b'),   # unsigned saturating (EE crt0 0xD0008)
         'pmaxh': (16, 1, 'a > b ? a : b'), 'pminh': (16, 1, 'a < b ? a : b'),
         'pmaxw': (32, 1, 'a > b ? a : b'), 'pminw': (32, 1, 'a < b ? a : b'),
         'pcgtb': (8, 1, 'a > b ? -1 : 0'), 'pcgth': (16, 1, 'a > b ? -1 : 0'), 'pcgtw': (32, 1, 'a > b ? -1 : 0'),
@@ -665,6 +689,34 @@ def f0_pass_after(body, i):
 
 SRC_ADDR = None
 
+def bzero_loop(body, i):
+    """MWCC's inline byte clear (112 sites in the asm fallbacks / bin2asm functions):
+           L: sb zero, 0x0(P) ; addiu C, C, -0x1 ; addiu P, P, 0x1 ; nop... ; bnez C, L ; nop
+       (the C decrement anywhere in the body, the P increment after the store; no label inside, nop delay slot).
+       From register state (P, C) at L it stores zero to bytes (u32)P .. (u32)P + n - 1 for n = (u32)C iterations
+       (C is decremented with a 32-bit addiu, so the 64-bit bnez sees 0 exactly after (u32)C steps; (u32)C == 0
+       would wrap 2^32 times and is left to the loop) and leaves P = sext32((u32)P + n), C = 0.
+       -> (P, C, index of the bnez) or None."""
+    if body[i][0] != 'label': return None
+    L = body[i][1]; ins = []; j = i + 1
+    while j < len(body) and body[j][0] == 'ins' and body[j][1] not in BRANCH:
+        if body[j][1] != 'nop': ins.append(body[j])
+        j += 1
+    if j + 1 >= len(body) or body[j][0] != 'ins' or body[j][1] != 'bnez' or len(body[j][2]) != 2 or body[j][2][1] != L:
+        return None
+    if body[j + 1] != ('ins', 'nop', []) or len(ins) != 3: return None
+    C = body[j][2][0]
+    st = [k for k, b in enumerate(ins) if b[1] == 'sb' and len(b[2]) == 2 and b[2][0] == 'zero']
+    if len(st) != 1: return None
+    m = re.fullmatch(r'(?:0x0|0)?\((\w+)\)', ins[st[0]][2][1].strip())
+    if not m: return None
+    P = m.group(1)
+    if P == C or P in ('zero', 'sp', 'gp', 'ra') or C in ('zero', 'sp', 'gp', 'ra'): return None
+    inc = [k for k, b in enumerate(ins) if b[1] == 'addiu' and b[2][:2] == [P, P] and num(b[2][2]) == 1]
+    dec = [k for k, b in enumerate(ins) if b[1] == 'addiu' and b[2][:2] == [C, C] and num(b[2][2]) == -1]
+    if len(inc) != 1 or len(dec) != 1 or inc[0] < st[0]: return None
+    return P, C, j
+
 def translate_func(name, body, decls, ret_float):
     global SX_NOW
     # computed jumps (jump tables): any instruction may be a target -> label every instruction address
@@ -787,10 +839,19 @@ def translate_func(name, body, decls, ret_float):
         f = f'func_{v:08X}'; calls.add(f)
         return f'{R(ops[0])} = (u64)(s64)(s32)(u32)(uintptr_t)&{f};'
     sxs = sx_states(body, SX_ALL & ~sum(sx_bit(r) for r in WIDE.get(name, ())), call_v0) if CMP32 else [0] * len(body)
-    i = 0
+    i = 0; bz_end = {}   # body index -> label closing a byte-clear loop (bzero_loop)
     while i < len(body):
+        if i in bz_end: out.append(f'{bz_end.pop(i)}:;')
         k, mn, ops = body[i]
-        if k == 'label': out.append(f'{mn}:;'); KNOWN.clear(); i += 1; continue
+        if k == 'label':
+            out.append(f'{mn}:;'); KNOWN.clear()
+            bz = BZERO and bzero_loop(body, i)
+            if bz:   # whole loop as one memset (newlib: aligned word stores); same final P / C; else the loop
+                P, C, j = bz; n = f'(u32){R(C)}'; p0 = f'(u32){R(P)}'
+                out.append(f'if ({n} != 0 && {p0} + {n} > {p0}) {{ memset((void *)(uintptr_t){p0}, 0, {n}); '
+                           f'{R(P)} = {s32(f"{p0} + {n}")}; {R(C)} = 0; goto {mn}_bz; }}')
+                bz_end[j + 2] = f'{mn}_bz'
+            i += 1; continue
         SX_NOW = sxs[i]
         if mn in BRANCH:
             ds = body[i + 1] if i + 1 < len(body) else ('ins', 'nop', [])
@@ -848,6 +909,7 @@ def translate_func(name, body, decls, ret_float):
         fa = fold_addr(i)
         if fa: out.append(fa); KNOWN.pop(ops[0], None); i += 1; continue
         out.append(simple(mn, ops)); i += 1
+    for lb in bz_end.values(): out.append(f'{lb}:;')
     for m in re.finditer(r'q_(\w+)', '\n'.join(out)): used_q.add(m.group(1))
     ret = 'f0' if ret_float else 'r_v0' if name in WRET else '(u32)r_v0'
     rtype = 'f32' if ret_float else 'u64' if name in WRET else 'u32'
@@ -906,18 +968,20 @@ extern "C" void ps2_di(void); extern "C" void ps2_ei(void); extern "C" int ps2_c
 extern "C" u32 ps2_syscall(s32 num, u32 a0, u32 a1, u32 a2, u32 a3, u32 t0);
 extern "C" void *mips_resolve(u32 addr);
 extern "C" void *mips_resolve_w(u32 addr, u32 hi_a1, u32 hi_a2, u32 hi_a3);
-/* EE / VU division semantics (docs/ABI_AUDIT.md class 8; PCSX2 FPU.cpp checkDivideByZero, VUops.cpp _vuDIV/_vuRSQRT):
+/* always_inline: at -Os GCC kept an out-of-line copy of dc_ee_divf / dc_ee_rsqrtf in 215 units (b17), so a division
+ * cost a call and the spills of every live caller-saved register around it (build-sh4/perf/eeinline, docs/SH4_PERF.md).
+ * EE / VU division semantics (docs/ABI_AUDIT.md class 8; PCSX2 FPU.cpp checkDivideByZero, VUops.cpp _vuDIV/_vuRSQRT):
  * a zero or denormal divisor gives +-Fmax (div: sign = sign(a) ^ sign(b); rsqrt: sign(a)), never inf/NaN; an
  * overflowing quotient saturates to +-Fmax. SH-4 IEEE would give inf / NaN, which then poisons every later result. */
-static inline f32 dc_ee_f(u32 u) { f32 f; memcpy(&f, &u, 4); return f; }
-static inline u32 dc_ee_u(f32 f) { u32 u; memcpy(&u, &f, 4); return u; }
-static inline f32 dc_ee_sat(f32 q) { u32 u = dc_ee_u(q); return __builtin_expect((u & 0x7F800000u) == 0x7F800000u, 0) ? dc_ee_f((u & 0x80000000u) | 0x7F7FFFFFu) : q; }
-static inline f32 dc_ee_divf(f32 a, f32 b) {
+static inline __attribute__((always_inline)) f32 dc_ee_f(u32 u) { f32 f; memcpy(&f, &u, 4); return f; }
+static inline __attribute__((always_inline)) u32 dc_ee_u(f32 f) { u32 u; memcpy(&u, &f, 4); return u; }
+static inline __attribute__((always_inline)) f32 dc_ee_sat(f32 q) { u32 u = dc_ee_u(q); return __builtin_expect((u & 0x7F800000u) == 0x7F800000u, 0) ? dc_ee_f((u & 0x80000000u) | 0x7F7FFFFFu) : q; }
+static inline __attribute__((always_inline)) f32 dc_ee_divf(f32 a, f32 b) {
     u32 ub = dc_ee_u(b);
     if (__builtin_expect(!(ub & 0x7F800000u), 0)) return dc_ee_f(((dc_ee_u(a) ^ ub) & 0x80000000u) | 0x7F7FFFFFu);
     return dc_ee_sat(a / b);
 }
-static inline f32 dc_ee_rsqrtf(f32 a, f32 b) {
+static inline __attribute__((always_inline)) f32 dc_ee_rsqrtf(f32 a, f32 b) {
     if (__builtin_expect(!(dc_ee_u(b) & 0x7F800000u), 0)) return dc_ee_f((dc_ee_u(a) & 0x80000000u) | 0x7F7FFFFFu);
     return dc_ee_sat(a / sqrtf(fabsf(b)));
 }
@@ -948,6 +1012,7 @@ ARGSP_SEL = False   # MIPS2C_ARGSP=sel (gamelink default): publish dc_mips_argsp
 XARGS = set()    # src/game/include/xargs.h names (translated callees with stack args called through GCC-ABI entries)
 NAME2F = {}      # config/symbols.txt name -> func_XXXXXXXX (mask rows are keyed by address names)
 WRET = set()     # functions returning a 64-bit v0 (argmask.py column 6 'w'; fp-bit doubles, src/prof/patches/softfp_abi.md)
+BZERO = True     # MWCC byte-clear loops -> memset (bzero_loop); MIPS2C_BZERO=0 keeps the loops
 FRET = set()     # functions returning float in f0 (src/game/fret.txt, tools/audit/ret_abi.py): defined with an f32 return
 
 def gcc_slots(regs, wide):
@@ -965,8 +1030,9 @@ DECL_FLOAT_RET = set()   # functions declared with a float return type
 
 def load_tables():
     """Function-start set and argument masks (gamelink.py env); loaded once per process."""
-    global FUNCS, TRACE, ARGSP_SEL, CMP32
+    global FUNCS, TRACE, ARGSP_SEL, CMP32, BZERO
     TRACE = os.environ.get('MIPS2C_TRACE', '1') != '0'
+    BZERO = os.environ.get('MIPS2C_BZERO', '1') != '0'
     CMP32 = os.environ.get('MIPS2C_CMP32', '1') != '0'
     ARGSP_SEL = os.environ.get('MIPS2C_ARGSP', 'all') == 'sel'   # standalone default: always publish
     here = os.path.dirname(os.path.abspath(__file__))

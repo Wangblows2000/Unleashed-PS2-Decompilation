@@ -20,6 +20,18 @@
 #define NCFG  12
 #define STATIC_FLOOR 0x3A0000
 #define W32(a) (*(volatile uint32_t *)(uintptr_t)(a))
+
+/* Code-address words on the caller's stack, innermost first (up to 24 of the next 512 words): .text [0x8c010000,
+ * _etext) and .cold (0x40000000 region), even (SH-4 return addresses). Resolve with tools/audit/bad_stack.py. */
+static void __attribute__((noinline)) dc_code_stack_scan(const char *tag) {
+    uintptr_t sp; int n = 0;   /* _etext: KOS arch header */
+    __asm__ volatile("mov r15, %0" : "=r"(sp));
+    printf("%s", tag);
+    for (const uint32_t *w = (const uint32_t *)(sp & ~3u); w < (const uint32_t *)(sp & ~3u) + 512 && n < 24; w++)
+        if (((*w >= 0x8c010000u && *w < (uint32_t)(uintptr_t)&_etext) || (*w >= 0x40000000u && *w < 0x41000000u))
+            && (*w & 1) == 0) { printf(" %08lx", (unsigned long)*w); n++; }
+    printf("\n");
+}
 /* DEV (32 MiB emulator RAM only, never on a retail 16 MiB console): heaps that are still EMPTY when the boot exhausts
  * TEMP in config 1 (PLAYER, PARTICLE, AREA1-3: 4.4 MiB unused at the failure point, docs/MEMORY_FIT.md section 3) get
  * DEV_K of their fitted size, so TEMP has room and the boot can be followed past the budget blocker while cold-code
@@ -153,6 +165,7 @@ uint32_t __wrap_Heap_Alloc(uint32_t size, int b, int c, int d) {
                __builtin_return_address(0));
         for (int i = 0; i < 12; i++) printf(" %08X", (unsigned)W32(HEAP_DESC + h * 0x30 + i * 4));
         printf("\n");
+        dc_code_stack_scan("HEAP_ALLOC BAD stack:");   /* names the requester behind tail-called operator new thunks */
         for (int k = 0; k < NHEAP; k++) {
             printf("  heap %-10s", names[k]);
             for (int j = 0; j < 8; j++) printf(" %08X", (unsigned)W32(HEAP_DESC + k * 0x30 + j * 4));
@@ -164,4 +177,24 @@ uint32_t __wrap_Heap_Alloc(uint32_t size, int b, int c, int d) {
         arch_exit();
     }
     return r;
+}
+
+/* Game termination (src/game/sdk_map.txt; docs/ABI_AUDIT.md section 22). The PS2 game ends only through EE newlib
+ * abort() 0x0067B560 (raise(SIGABRT) 0x680FD0 -> _raise_r -> _kill_r 0x681058 -> _kill 0x658A38 -> Exit; then
+ * _exit(1) 0xD0218) and the kernel Exit wrapper 0x00662B58 (0x662A98 -> 0x661F00 -> InitTLB 0x661F40 (mtc0, a PS2
+ * TLB reset), then syscall 4 Exit). 185 game functions call abort(), almost all after fprintf(stderr) of an MSL
+ * range/length error (e.g. basic_string out_of_range 0x7A6AC0) whose text the DC build does not show. Translated,
+ * these paths reach the InitTLB mtc0 trap and hide the requester. Here they print the caller and the stack
+ * code words (tools/audit/bad_stack.py) and halt, like the PS2 (which never returns from Exit). */
+void dc_game_abort(void) {
+    printf("GAME: abort() called; caller %p\n", __builtin_return_address(0));
+    dc_code_stack_scan("GAME: abort stack:");
+    extern void dc_trace_dump(void); dc_trace_dump();
+    arch_exit();
+}
+void dc_game_exit(int status) {
+    printf("GAME: Exit(%d) called; caller %p\n", status, __builtin_return_address(0));
+    dc_code_stack_scan("GAME: exit stack:");
+    extern void dc_trace_dump(void); dc_trace_dump();
+    arch_exit();
 }

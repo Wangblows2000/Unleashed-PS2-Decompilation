@@ -17,6 +17,10 @@ size minus the PAL4 leaf size, both converted here exactly as the AFS stage will
 PVRTEX_OUT/vq shared with it): a 16-bit bake is 4x the PS2 texel bytes, a VQ bake (>= 64x64 and above the class
 gate) about 0.5x + codebook, so this keeps RAM and VRAM growth smallest (ties: smaller texel area, CLUT sha1).
 A sha1 planned in one family is baked everywhere (correct anywhere: the record carries its CLUT identity).
+Texture class = the AFS stage's (afs_plugin._classes: inventory class, then 'btn' for the original and substituted
+sha1 of every converted/buttons/map.csv prompt, so this stage runs after the buttons stage). Button prompts are never
+baked (pvrtex.leaf_svr keeps them PAL4/PAL8, exact glyphs): their CLUTs stay in palette RAM, cost 1 << 40 (never
+planned; planning one would count a CLUT as removed that stays bound).
 Rows: sha1, family, w, h, clut sha1 (first line: header)."""
 import collections, hashlib, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -58,19 +62,30 @@ def t4_info(path):
     if c is None: return None
     return w, h, hashlib.sha1(bytes([c[2]]) + c[1]).hexdigest()
 
+CLS = {}
+def classes(assets, work):
+    """{sha1: class} as the AFS stage assigns it (afs_plugin._classes, button prompts 'btn'), for assets / work dir"""
+    keep = pvrtex.FORCE_VQ, pvrtex.FORCE_T4BAKE
+    import afs_plugin  # noqa: E402  (its import loads the RAM / T4 plans into pvrtex: not inputs of this plan)
+    pvrtex.FORCE_VQ, pvrtex.FORCE_T4BAKE = keep
+    afs_plugin.ASSETS, afs_plugin.OUT, afs_plugin._cls = assets, work, None
+    afs_plugin.BTN_MAP = os.path.join(assets, 'converted', 'buttons', 'map.csv')
+    return afs_plugin._classes()
+
+NEVER = 1 << 40   # cost of a texture that cannot be baked: its CLUT is never planned
 COST = {}
 def bake_cost(path, sha, vq):
-    """baked native leaf bytes - PAL4 native leaf bytes of the T4 SVR at path (memoized by sha1)"""
+    """baked native leaf bytes - PAL4 native leaf bytes of the T4 SVR at path (memoized by sha1); 1 << 40: never"""
     if sha not in COST:
-        b = open(path, 'rb').read(); cls = pvrtex.path_class(path)
-        if cls == 'btn': COST[sha] = 1 << 40; return COST[sha]
+        b = open(path, 'rb').read(); cls = CLS.get(sha, 'world')
+        if cls == 'btn': COST[sha] = NEVER; return COST[sha]
         keep = pvrtex.FORCE_T4BAKE
         try:
             pvrtex.FORCE_T4BAKE = frozenset(); a = len(pvrtex.leaf_svr(b, vq, cls))
             pvrtex.FORCE_T4BAKE = frozenset([sha]); z = len(pvrtex.leaf_svr(b, vq, cls))
             COST[sha] = z - a
         except Exception:
-            COST[sha] = 1 << 40
+            COST[sha] = NEVER
         finally:
             pvrtex.FORCE_T4BAKE = keep
     return COST[sha]
@@ -89,11 +104,13 @@ def plan(fams, assets, idx, budget, vq):
         n = len(by_clut)
         if n <= budget: continue
         cost = {c: sum(bake_cost(where[s], s, vq) for s in by_clut[c]) for c in by_clut}
-        order = sorted(by_clut, key=lambda c: (cost[c], sum(tex[s][0] * tex[s][1] for s in by_clut[c]), c))
+        order = sorted((c for c in by_clut if cost[c] < NEVER),
+                       key=lambda c: (cost[c], sum(tex[s][0] * tex[s][1] for s in by_clut[c]), c))
         for c in order[:n - budget]:
             for s in by_clut[c]: rows.setdefault(s, (fam, tex[s][0], tex[s][1], c))
-        print('t4_plan: %s: %d T4 textures, %d CLUTs > %d: %d baked, %+d B' % (fam, len(tex), n, budget,
-              sum(len(by_clut[c]) for c in order[:n - budget]), sum(cost[c] for c in order[:n - budget])))
+        print('t4_plan: %s: %d T4 textures, %d CLUTs > %d: %d baked, %+d B, %d CLUTs not bakeable (button prompts)' % (
+              fam, len(tex), n, budget, sum(len(by_clut[c]) for c in order[:n - budget]),
+              sum(cost[c] for c in order[:n - budget]), n - len(order)))
     return rows
 
 def main(a):
@@ -105,6 +122,8 @@ def main(a):
     os.makedirs(work, exist_ok=True)
     pvrtex._hashlib(work)
     idx = pvrtex.svr_index(assets, work)
+    CLS.update(classes(assets, work))
+    print('t4_plan: %d button-prompt sha1 (class btn, never baked)' % sum(c == 'btn' for c in CLS.values()))
     rows = plan(families(idx), assets, idx, budget, os.path.join(work, 'vq'))
     tmp = '%s.%d.tmp' % (out, os.getpid())
     with open(tmp, 'w') as f:

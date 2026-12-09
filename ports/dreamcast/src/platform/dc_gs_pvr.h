@@ -24,6 +24,9 @@ void dc_gs_pvr_flip(void);
 /* Bind a converted PVR texture (.DT) to the GS block address the game's texture loader assigned
  * (TEX0.TBP0). `blocks` = GS blocks (256 B) the original image occupied (for overlap invalidation). */
 int  dc_gs_pvr_bind_dt(uint32_t tbp0, uint32_t blocks, const dc_tex *t);
+/* As dc_gs_pvr_bind_dt, with a UV map: game coordinates normalized to TEX0 TW/TH, times us/vs = DC texture coordinates
+ * (src/pvr/gs_pvr.c; the movie shim maps the 512x360 GS picture onto the 320x176 DC one). us/vs <= 0: plain binding. */
+int  dc_gs_pvr_bind_dt_uv(uint32_t tbp0, uint32_t blocks, const dc_tex *t, float us, float vs);
 void dc_gs_pvr_unbind(uint32_t tbp0);
 
 void dc_gs_pvr_report(void);   /* one-line stats */

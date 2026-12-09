@@ -32,6 +32,8 @@
 #define DC_VU1_TA_H
 #include <stdint.h>
 #define DC_VU1_TA_AMIN 1             /* dc_vu1_ta_t has amin */
+#define DC_VU1_TA_FAN 1              /* dc_vu1_ta_t has fan: gs_pvr_vu_begin takes triangle fans (the clipper's polygons) */
+#define DC_VU1_TA_BATCH 1            /* dc_vu1_ta_t has nvtx, gs_pvr_vu_next: one begin / end for a run of fan packets */
 
 typedef struct dc_vu1_ta {
     /* gs_pvr_vu_begin -> kernel */
@@ -53,11 +55,22 @@ typedef struct dc_vu1_ta {
     /* kernel -> gs_pvr_vu_begin (here, not after ndraw: pass 4 assembly uses the offsets up to `last`) */
     uint32_t amin;                   /* smallest A byte (RGBAQ word 3 & 255, before alut) over ALL the packet's vertices,
                                       * ADC ones included (the parser checks every vertex); 0 when not known exactly */
+    uint32_t fan;                    /* gs_pvr_vu_begin -> kernel: 1 the tag's PRIM is a triangle fan, 0 a strip
+                                      * (offset 124).  Fan: per drawn vertex i >= 2 the triangle (v0, v[i-1], v[i]) as
+                                      * one 3-entry strip with EOL (the parser's vertex_kick case 5 / emit_tri);
+                                      * ntri = ndraw, pre = 0, last = NULL */
     uint32_t pfx[2][8] __attribute__((aligned(32)));   /* pre == 2: the unsent prefix (entry words) */
+    uint32_t nvtx;                   /* kernel -> gs_pvr_vu_end: GS vertices of all the batch's packets (S.fastv; offset 192) */
 } dc_vu1_ta_t;
 
 /* gs_pvr.c */
 int gs_pvr_vu_begin(const uint32_t *tag, dc_vu1_ta_t *k);
 uint32_t *gs_pvr_vu_grow(dc_vu1_ta_t *k);           /* k->d == k->dend: entries so far committed, next chunk */
 void gs_pvr_vu_end(dc_vu1_ta_t *k, const uint32_t *gif, uint32_t n);   /* gif: first vertex qword of the packet */
+/* Batch (DC_VU1_TA_BATCH): a run of fan packets with identical tag words and nothing for the GS between them (the
+ * clipper's polygons of one lib_emit).  begin for the first packet; for each further packet the kernel puts that
+ * packet's scan (npos, qlo, zlo, qhi, zhi, ndraw, amin) into k and calls gs_pvr_vu_next(tag, k) before writing its
+ * entries: 1 = go on (room made, d / dend current), 0 = not this packet (the kernel ends the batch, then tries begin).
+ * The kernel sums nput, ntri and nvtx over the batch and calls gs_pvr_vu_end once with the last packet (gif, n). */
+int gs_pvr_vu_next(const uint32_t *tag, dc_vu1_ta_t *k);
 #endif

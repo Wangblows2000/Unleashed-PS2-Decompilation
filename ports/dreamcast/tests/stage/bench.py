@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 """Gameplay benchmark report for a tests/stage/*.pad run (docs/STAGE_BENCH.md).
 
-usage: bench.py RUN_DIR [--json]
+usage: bench.py RUN_DIR [--json] [--elf GAME.elf]
 Reads RUN_DIR/input.log (bench:* marks), frames.csv (per-field present/changed/wall), memtrace.csv (trace words:
 mode, updates = inst+0x24 game-update counter), serial_fields.txt (serial line -> field) or serial.txt, harness.txt.
 Windows: load = bench:poke .. bench:loaded, run = bench:run_start .. bench:run_end (fields, 59.94 Hz).
 Stat lines are cumulative (GS-PVR frames/prims/verts, HW kicks/bytes): the report uses deltas of the last line at or
-before the window start and the last line inside the window. Exit 0 if the run window exists, 1 otherwise."""
+before the window start and the last line inside the window. Exit 0 if the run window exists, 1 otherwise.
+Load report (from bench:load_start to bench:loaded or the end): MActionSonic state / sub / load-sub changes, OVL lines,
+AFS opens (openafs id, size, inflated size), HEAP_ALLOC lines (>= 64 KiB, heap, size, caller), HEAP_ALLOC BAD and the
+last-translated-entries TRACE line. --elf: name the SH-4 callers with sh-elf-nm of the run's ELF."""
 import json, os, re, sys
 
 HZ = 59.94
@@ -110,9 +113,46 @@ def window_stats(ser, a, b):
     if vu: out['vu1_ta_lines'] = vu[-3:]
     return out
 
+def symbolizer(elf):
+    if not elf: return lambda a: ''
+    import bisect, subprocess
+    out = subprocess.run(['sh-elf-nm', '-n', elf], capture_output=True, text=True).stdout
+    L = sorted((int(p[0], 16), p[2]) for p in (l.split() for l in out.splitlines()) if len(p) == 3 and p[1] in 'tTwW')
+    ks = [a for a, _ in L]
+    def name(a):
+        i = bisect.bisect_right(ks, a) - 1
+        return '%s+0x%X' % (L[i][1].lstrip('_'), a - L[i][0]) if i >= 0 and a - L[i][0] < 0x10000 else '?'
+    return name
+
+OPENAFS = re.compile(r'ADXF T \d+ openafs (\d+) (0x[0-9a-f]+) sct (\d+) bytes (\d+)')
+OPENDONE = re.compile(r'ADXF T \d+ open done (0x[0-9a-f]+) bytes (\d+) z (\d+)')
+HALLOC = re.compile(r'HEAP_ALLOC (\w+) (0x[0-9A-F]+) -> (0x[0-9A-F]+) \(caller (0x[0-9a-f]+)\)')
+HBAD = re.compile(r'HEAP_ALLOC BAD: size (0x[0-9A-F]+) .*\((\w+)\) desc base (0x[0-9A-F]+) size (0x[0-9A-F]+); caller (0x[0-9a-f]+)')
+
+def load_report(ser, tr, a, b, sym):
+    """stage-load events in fields [a, b]"""
+    r = {'state': [], 'afs': [], 'alloc': [], 'bad': [], 'ovl': [], 'trace': None}
+    for k in ('ms_state', 'ms_sub', 'ms_load', 'ms_stageno', 'ovl_id'):
+        r['state'] += [(f, k, v) for f, v in tr.get(k, []) if a <= f <= b]
+    r['state'].sort()
+    pend = {}
+    for f, s in ser:
+        if f is None or f < a or f > b: continue
+        m = OPENAFS.search(s)
+        if m: pend[m.group(2)] = len(r['afs']); r['afs'].append({'field': f, 'id': int(m.group(1)), 'bytes': int(m.group(4)), 'size': None}); continue
+        m = OPENDONE.search(s)
+        if m and m.group(1) in pend: r['afs'][pend.pop(m.group(1))]['size'] = int(m.group(2)); continue
+        m = HALLOC.search(s)
+        if m: r['alloc'].append({'field': f, 'heap': m.group(1), 'size': int(m.group(2), 16), 'ptr': m.group(3), 'caller': m.group(4), 'sym': sym(int(m.group(4), 16))}); continue
+        m = HBAD.search(s)
+        if m: r['bad'].append({'field': f, 'size': int(m.group(1), 16), 'heap': m.group(2), 'heap_size': int(m.group(4), 16), 'caller': m.group(5), 'sym': sym(int(m.group(5), 16))}); continue
+        if s.startswith('OVL:'): r['ovl'].append((f, s))
+        elif s.startswith('TRACE: last translated'): r['trace'] = (f, s)
+    return r
+
 FAULT = re.compile(r'^(FAULT:|GAME: MISSING|GAME: computed call|GAME: PS2 instruction|HEAP EXHAUSTED|UNLEASHED-DC: exit|STK .*overflow)')
 
-def report(d):
+def report(d, elf=None):
     mk, fr, tr, ser = marks(d), frames(d), memtrace(d), serial(d)
     r = {'run': d, 'marks': mk}
     if fr: r['last_field'] = fr[-1][0]
@@ -124,6 +164,8 @@ def report(d):
         r['load_fields'] = l1 - p0; r['load_s'] = round((l1 - p0) / HZ, 2)
         wall = sum(w for f, p, c, w in fr if p0 <= f < l1) / 1000.0
         r['load_wall_s'] = round(wall, 1)
+    if l0 is not None:
+        r['load'] = load_report(ser, tr, l0, l1 if l1 is not None else (fr[-1][0] if fr else 1 << 30), symbolizer(elf))
     a, b = mk.get('bench:run_start'), mk.get('bench:run_end')
     if a is None or b is None:
         r['run_window'] = None
@@ -145,7 +187,8 @@ def report(d):
 
 def main(argv):
     if not argv: print(__doc__); return 2
-    r, rc = report(argv[0])
+    elf = argv[argv.index('--elf') + 1] if '--elf' in argv else None
+    r, rc = report(argv[0], elf)
     if '--json' in argv: print(json.dumps(r, indent=1)); return rc
     print('run:', r['run'])
     print('marks:', ' '.join('%s@%d' % (k, v) for k, v in sorted(r['marks'].items(), key=lambda kv: kv[1])) or 'none')
@@ -153,6 +196,14 @@ def main(argv):
     if 'last_field' in r: print('last field:', r['last_field'])
     for f, s in r.get('faults', []): print('FAULT field %s: %s' % (f, s[:160]))
     if 'load_s' in r: print('load: %d fields = %.2f s emulated (%.1f s wall)' % (r['load_fields'], r['load_s'], r['load_wall_s']))
+    ld = r.get('load')
+    if ld:
+        print('load states:', ' '.join('%s=%d@%d' % (k, v, f) for f, k, v in ld['state']) or 'none')
+        for f, x in ld['ovl']: print('field %d %s' % (f, x[:150]))
+        for x in ld['afs']: print('field %d AFS open id %d: %s bytes (disc %d)' % (x['field'], x['id'], x['size'], x['bytes']))
+        for x in ld['alloc']: print('field %d HEAP_ALLOC %s 0x%X (%d) caller %s %s' % (x['field'], x['heap'], x['size'], x['size'], x['caller'], x['sym']))
+        for x in ld['bad']: print('field %d HEAP_ALLOC BAD %s 0x%X (%d) > heap size 0x%X, caller %s %s' % (x['field'], x['heap'], x['size'], x['size'], x['heap_size'], x['caller'], x['sym']))
+        if ld['trace']: print('field %d %s' % (ld['trace'][0], ld['trace'][1][:200]))
     w = r['run_window']
     if not w: print('run window: not reached'); return rc
     print('run: %d fields = %.2f s emulated, %.1f s wall (%.3fx realtime)' % (w['fields'], w['emulated_s'], w['wall_s'], w['speed_x_realtime'] or 0))

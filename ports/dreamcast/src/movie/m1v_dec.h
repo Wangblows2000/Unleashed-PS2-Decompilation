@@ -26,6 +26,8 @@ typedef struct m1v_dec {
     uint8_t intra_q[64], nonintra_q[64];        /* natural order */
     m1v_frame fr[2];
     int cur, have_ref, have_seq;
+    int video_only;                             /* user data "DCMV:video-only" seen (assets/tools/make_dummy_movies.py:
+                                                 * development stand-in without an .AST track) */
     /* bit reader */
     const uint8_t *p, *end;
     uint32_t cache;

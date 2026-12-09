@@ -367,11 +367,73 @@ Size (SH-4, game flags = plain KOS_CFLAGS): dc_vu1_native.o text 10,332 -> 23,77
 dc_vu1.o 7,342 -> 8,226 B. Both are platform code (resident, not in the cold VU1 microcode pages).
 
 Open (next levers, by size):
-- The clipper is C and limited by SH-4 register spills (~48 ms per terrain frame): an asm clipper.
-- The fans and the strip pieces go through XGKICK and the GS parser: the direct TA path takes only single-tag strip
-  packets. A direct fan path needs a gs_pvr_vu interface addition (src/pvr owner).
-- Pass 2 in library mode is C (12.3 ms): the asm pass 2 stops at the first vertex outside the guard band; an asm
-  library mode would cut most of it.
+- The clipper's fans go to the TA pool directly when gs_pvr.c takes them ("Direct TA path", triangle fans; with
+  build-pvr/vu_fan.patch). The strip pieces were already single-tag strip packets on the direct path.
+- The clipper and pass 2 in library mode: done in assembly ("Assembly clipper" below).
+
+### Assembly clipper (2026-12-08; native_sh4.s `vu1n_p2l_*`, `vu1n_xyplane`, `vu1n_nearplane`, `vu1n_clipsetup`, `vu1n_polyout`)
+The library path's C stages, each replaced by an SH-4 assembly kernel with the same operations in the same order
+(FMOV.S bit copies, the program's ADD vf0.x (+0) copies, VU DIV with its FMIN / MAXF rule, saturating FTOI). The C
+stays as the reference, the host path and the fallback.
+- `vu1n_p2l_P / PI / L / LI` (`pass2_lib`): pass 2 in library mode for the unskinned programs: every vertex, the
+  guard-band flag sum (the sign bits of VF16 - s and s - VF17 ANDed), FTOI4 x / y saturating, the clip array values
+  (clip * VF26) into the clipper's array. The VU1N_P2 macro with `lib=1`. Skinned programs keep pass2_c (no skinned
+  batch reaches the library path in the stress scene).
+- `vu1n_clipsetup` (`clip_setup`): VF19, Q = DIV 1 / VF19.w, mem[220].z, polygon buffer A (ST copy, RGBA ITOF0,
+  XYZF ITOF4 with x / y - 2048 unless the near bit). The C runs when the triangle's packet qwords reach mem[220]
+  (the program reads them before and after that write).
+- `vu1n_nearplane` (`near_plane`): the c_near_edge loop; mem[220] / mem[731] read where the program reads them (the
+  output buffer may cover 731).
+- `vu1n_xyplane` (`xy_plane`): the c_xy_edge loop of one plane; not taken (C loop) when |VF18.w| is zero or denormal.
+- `vu1n_polyout`: the polygon out (ST, RGBA FTOI0, XYZF + 2048 FTOI4).
+- State that the C leaves in the clipper's registers and nothing reads afterwards is not written (listed at each
+  wrapper in dc_vu1_native.c).
+- GAS truncates an out-of-range 8-bit immediate without an error (`add #-208` assembles as `add #48`; the first
+  clip-setup build read its vertex 0 from the wrong qword, which the cross-check caught). gen_native_sh4.py now
+  refuses an `add` / `mov` / `cmp/eq` immediate outside -128..127 and a logical one outside 0..255.
+
+Exactness evidence:
+- `-DDC_VU1N_XYCHECK` (vstress / meshview test builds only): every kernel call runs the assembly and the C from the
+  same VU memory state and compares memory TOP+110..TOP+495, mem[220] / mem[731], Q, I, VF19 and the counters;
+  vstress prints the counts per phase. Flycast (build-vu1/pv/run_xyck4, phases 1-3): x / y planes 169,118, polygon out
+  50,225, clip setup 75,298, near plane 50,916, library pass 2 23,005 batches: 0 differing; handed back 0, kick err 0.
+- Host meshrun -N (C path, scene: 375,040 runs, 52,396 library-path batches, 174,581 clipped triangles): 0 mismatching;
+  corpus and corpus_close GIF identical to the interpreter.
+- SH-4 flycast meshview, model 0 (build-vu1/pv4/run_mv0, run_mv0c, run_mv0d; the clipper with the UNPACK pair
+  copies): 114 / 114 meshes' GIF hashes equal to the host translation in all three; native vs translated 0 differing
+  words; close corpus (`c`, 518 library-path batches) kick 7,112 ns/v translated vs 2,315 native (x3.1; was 2,662
+  with the C clipper); direct TA compare (`d`) 67,762 entries, 0 differing words.
+Frames (flycast, vstress, non-profile builds; logs build-vu1/pv/run_vs_pv2 = b19, run_vs_cl2 = assembly clipper).
+Vertex, batch, packet, TA, flush counts and the GS-PVR line identical in every phase; handed back 0, kick err 0:
+
+| Phase (flycast) | b19 | Assembly clipper | Change |
+|---|---|---|---|
+| Objects + characters | 91.6 ms | 91.6 ms | 0.0 % |
+| Terrain only | 83.1 ms | 67.0 ms | -19.4 % |
+| 1x | 175.0 ms | 159.0 ms | -9.1 % |
+| 2x | 352.9 ms | 321.6 ms | -8.9 % |
+| 4x | 725.9 ms | 660.7 ms | -9.0 % |
+| 1x high camera | 184.1 ms | 168.2 ms | -8.6 % |
+| 1x GS parser | 182.7 ms | 166.7 ms | -8.7 % |
+
+- Stage profile, terrain phase per frame (`-DDC_VU1N_SPROF`, flycast; build-vu1/pv/run_spc0 C clipper, build-vu1/pv4/
+  run_spc4 final code; 360 library-path batches, 1,181 clipped triangles per frame):
+
+| Stage (ms per frame) | C clipper | Assembly | Change |
+|---|---|---|---|
+| clip setup | 3.9 | 3.0 | -0.9 |
+| near plane + cull | 5.1 | 2.9 | -2.2 |
+| x / y planes | 16.6 | 10.3 | -6.3 |
+| polygon out | 3.1 | 1.3 | -1.8 |
+| polygon XGKICK (GS parser) | 16.2 | 16.8 | |
+| library pass 2 + 3 | 11.7 | 6.9 | -4.8 |
+| lib_emit total (clipper and kicks included) | 56.6 | 46.7 | -9.9 |
+| frame (profile build) | 83.5 | 68.6 | -14.9 |
+
+  The fans' XGKICK through the GS parser is now the largest clip stage (14.2 us per clipped triangle). The direct fan
+  path ("Direct TA path", triangle fans) replaces most of it: terrain 66.8 -> 64.6 ms.
+- Size: dc_vu1_native_sh4.o +4,608 B (library pass 2 x 4: 2,528, x / y plane 608, near plane 544, clip setup 608,
+  polygon out 320).
 
 ### FTRV bound (2026-12-08; `make -f tests/vu1/Makefile mesh_ftrv`, tests/vu1/ftrv_meas.h)
 Question: can the clip transform use FTRV for outputs that only feed the GS / TA (screen XY, Z, ST, fog), with the exact
@@ -416,6 +478,34 @@ Mesh entry (2026-12-08, "Per-vertex cost"): `dc_vu1_vifcode` stores V2 / V3 / V4
 in effect (unmasked, or masked with MASK 0: every masked mesh UNPACK of the scene, 0 of 980,000 with MASK != 0),
 STCYCL n/n or n/1, full data and no wrap past qword 1023 itself, without `unpack()`'s setup (same stores, stats and
 constant-cache test; `unpack_eq` also compares the UNPACK count and dc_vu1_kgen: 9,081 of 400,000 commands take it).
+
+Pair copies (2026-12-08): on SH-4 the mesh entry's strided V2 / V3-32 streams (STCYCL 3/1) use FMOV.D pairs with
+FPSCR.SZ, as qcopy: V2 one pair load and two pair stores per element ((x, y), (0, 0); 6 -> 3 memory operations), V3
+three pair loads and four pair stores per two elements with the odd words regrouped through FPUL (14 -> 7 memory
+operations + 7 FPU moves); a V3 stream starting 4 bytes off does its first element in C, an odd count its last.
+The scene's V2 streams all start 8-byte aligned, its V3 streams 94 % (build-vu1/stress/s174.vmc). FMOV.D / FLDS / FSTS /
+FLDI0 move bits, so VU memory is the same; `-DDC_VU1N_XYCHECK` compares every element against its source words and
+zero lanes (vstress "UNPACK pair check"). The pair order of FMOV.D (FR2n at the lower address) is the one KOS's
+matrix loads rely on; verify on hardware with the check build. Check build (build-vu1/pv4/run_vs_c, phases 0-3):
+2,336,800 elements, 0 differing. Frames (flycast vstress, build-vu1/pv/run_vs_cl2 -> build-vu1/pv4/run_vs_t; counts
+and GS-PVR identical): objects 91.6 -> 91.5 ms, terrain 67.0 -> 66.8, 1x 159.0 -> 158.7, 2x 321.6 -> 321.0,
+4x 660.7 -> 659.4 (-0.1 to -0.4 %). UNPACK stage (profile builds, build-vu1/pv/run_spc0 -> build-vu1/pv4/run_spc4):
+terrain 3.44 -> 3.09 ms, 1x 10.96 -> 10.41 ms per frame.
+
+Lazy UNPACK (analysis, 2026-12-08; not implemented): the kernels would read the VIF source and VU memory would be
+written only when something else can read it. Ceiling: the UNPACK stage, 294 ns/v in the objects phase and 386 ns/v
+at 1x (11.0 ms of a 175 ms 1x frame, b19 profile build). Exact only with all of:
+- every kernel input read through per-stream (pointer, stride) pairs: pass 1 bone refs, skin_c, the ten
+  pass-2 assembly variants and the four library-mode ones, pass 3, the C passes; the scene's streams differ per
+  program (prelit: V3-32 positions, V4-8 colours through unpack(), V2-32 ST) and the kernels read lanes a narrow
+  stream leaves 0 (pass 2 copies the ST qword's lane 3 into the packet), so each pass needs the stream format too;
+- materialising the pending qwords before any other reader: a translated program run (hand-back, MSCAL 0 init, other
+  programs), EE access (dc_vu_ee_ptr), an UNPACK that only partly overlaps a pending range (the batch two later into
+  the same buffer with fewer vertices leaves the tail), and the end of the VIF1 DMA chain, after which the EE may
+  rewrite the source (dc_ps2hw.c, lead-owned: a `dc_vu1_vif_end()` call; also a VIF1 stall);
+- a new exactness harness (materialise into a poisoned copy at every reader and compare).
+Estimate after bookkeeping and chain-end materialisation: ~0.2-0.25 us/v (5-7 ms per 1x frame). The pair copies
+above are the exact local part (no hooks, no kernel change).
 
 Phase-1 flycast numbers (emulated SH-4 time, RAM32, framebuffer emulation; `meshcheck.py --native exact --md`). Kick = constants +
 mesh through VIF / UNPACK / VU1 per vertex. Kernel = `p` variant per-stage profile, minus the timer pair (~0.76 us per batch):
@@ -504,6 +594,16 @@ the header comment of dc_vu1_ta.h is the specification.
   addresses the struct up to `last`.
 - Pass 4 writes the entries (asm `vu1n_ta_s` STQ modes 1 / 2, `vu1n_ta_z` mode 0; C on the host and with
   `DC_VU1N_ASM=0`). At a pool chunk end the asm returns and C does that vertex with `gs_pvr_vu_grow`.
+- Triangle fans (`DC_VU1_TA_FAN`, `fan` at offset 124, 2026-12-08; src/pvr side build-pvr/vu_fan.patch): the
+  clipper's polygon packet (lib_clip, PRIM 5) goes through `kick` like the batch packets. ta_run clears `k->fan`
+  before begin (a gs_pvr.c without fans takes strips only and never sets it). Begin accepts PRIM 4 or 5 and sets
+  `fan` for 5 (room 3n + 16 entries, `list_ready` when ndraw != 0, no `ta_grow`). The kernel (`ta_fan`, C: the
+  packets are 3-7 vertices) writes, for each drawn vertex i >= 2, the triangle (v0, v[i-1], v[i]) as one 3-entry
+  strip with EOL on its last entry: the parser's `vertex_kick` case 5 (history v0 kept, v[i-1], v[i]) and
+  `emit_tri`. ADC vertices write nothing but still shift the history. Each vertex is converted once (`ta_vert`
+  depends on the vertex words alone). Then ntri = ndraw, pre = 0, last = NULL. End rebuilds the parser's fan
+  history (v0, v[n-2], v[n-1]) and closes the strip. Stats-only difference: S.fastv now counts the fans' vertices
+  (the parser's generic fan path does not), so the GS-PVR "fast" count rises (vstress terrain 492,875 -> 537,687).
 - `gs_pvr_vu_end` commits, sets the GS ST / Q / RGBA / fog registers from the last vertex, merges the depth fit
   (`zfit_batch`, mode 2), the counters (S.verts = entries, S.prims = triangles, S.fastv = every vertex of the packet,
   as a fast-path run counts it; S.build_ns = begin to end, so the frame's "gif us" stays comparable), and the strip
@@ -529,8 +629,108 @@ Exactness evidence (flycast):
   their counts, the depth-fit state, and VU1 memory and registers. Result: 114 meshes x 2, 67,762 entries,
   3,736 of 3,964 kicks direct (the other 228 are the MSCAL 0 init packets, XGKICKed by the translated program),
   0 differing words, depth fit and VU1 state identical.
+- meshview `cd` (MV_TACMP on the close-camera corpus, guard band crossings: the clipper runs), with the fan
+  gs_pvr.c: 114 meshes x 2, 57,542 entries, 0 differing words, depth fit and VU1 state identical. Direct packets
+  3,428 of 4,676 kicks (without fans, build-vu1/pv4/run_mv0cd: 2,842; the other 1,248, strips and fans, are refused
+  by begin's existing checks, e.g. the init packets, the depth-fit hazard, off-target state; not broken down). meshcheck 0 / 114 mismatching for `_`, `c`,
+  `d`, `cd` (build-vu1/pv5/run_mv0*).
+- vstress, flycast (build-vu1/pv4/run_vs_t without fans, build-vu1/pv5/run_vs_f with): counts and GS-PVR identical
+  except the direct packet count (terrain 396 -> 1,175 per frame) and the fast count above.
+
+| Phase (flycast) | without fans | with fans | Change |
+|---|---|---|---|
+| objects+characters | 91.5 ms | 92.2 ms | +0.7 % (no fans in this phase: run to run / layout) |
+| terrain only | 66.8 ms | 64.6 ms | -3.3 % |
+| 1x | 158.7 ms | 157.2 ms | -1.0 % |
+| 2x | 321.0 ms | 318.2 ms | -0.8 % |
+| 4x | 659.4 ms | 653.8 ms | -0.9 % |
+| 1x high camera | 167.9 ms | 166.0 ms | -1.2 % |
+| 1x GS parser (`dc_vu1_ta_on = 0`) | 166.4 ms | 168.0 ms | +1.0 % (path off: run to run / layout) |
+
+  Terrain: GS backend 23.5 -> 20.1 ms per frame for 779 fans (~4.4 us each), frame -2.2 ms. The rest of the 14.2 us
+  per clipped triangle stays: per packet the scan, the FPSCR switch (`dc_vu1_caller_fp`), begin and end are fixed
+  costs that a 3-7 vertex fan does not amortise. Batched below.
+- Fan batches (`DC_VU1_TA_BATCH`, `nvtx` at offset 192, `gs_pvr_vu_next`; 2026-12-09, src/pvr side
+  build-pvr/vu_batch.patch): a run of the clipper's fans inside one lib_emit shares one begin / end. Nothing reaches
+  the GS between two fans of a run (only VU computation), and a same-PRIM tag is prim_reset only in the parser, so
+  the run equals the per-packet sequence. Kernel side (dc_vu1_native.c `kick_fan`, `fb_k`, `fan_close`):
+  - The first fan: begin; with `gs_pvr_vu_next` linked the batch stays open (`fb_k` static, d / dend kept).
+  - Each further fan: the per-packet scan into k (npos, Q / Z extremes, ndraw, amin), then `gs_pvr_vu_next(tag, k)`
+    (tag words, room / grow, amin, depth-fit hazard on the merged extremes, the batch's first list_ready). 1: the
+    entries are written; 0: end for the batch so far, then begin for this packet (or XGKICK if refused).
+  - NLOOP 0 fans (the clipper kicks its polygon even when the winding cull or a plane emptied it): skipped inside a
+    batch before the scan. The parser skips such a tag before PRE / PRIM (dc_gs_gif_stream), so it is a no-op.
+  - nput, ntri (ndraw per fan), nvtx (GS vertices, S.fastv) are summed; end gets the last packet with vertices
+    (`fb_g`, `fb_n`: still in VU memory, pieces and fans alternate two buffers) for the history and registers.
+  - `fan_close()` before lib_emit's piece kicks and its final kick: no other packet sees an open batch.
+  - Without `gs_pvr_vu_next` (an older gs_pvr.c) every fan is begin / end as before.
+- Checks (flycast): meshview `cd` 57,542 entries, 0 differing words, depth fit and VU1 state identical, direct packets
+  3,456 of 4,676 kicks (the empty fans inside batches count as direct); meshcheck 0 / 114. vstress counts and GS-PVR
+  identical to the unbatched build except the direct count.
+- Stage profile, terrain (`-DDC_VU1N_SPROF`, stages 24-28 = fan scan / begin / convert / end / next; build-vu1/pv6/
+  run_spc6 unbatched, run_spc6c batched), per frame: 1,181 clipper kicks, 778 fans with vertices.
+
+| Fan stage (ms per frame) | unbatched | batched |
+|---|---|---|
+| scan | 0.6 (1,181 calls) | 0.6 (1,011: empty fans in a batch skip it) |
+| begin | 5.8 (778, 7.5 us) | 4.1 (240, 17.1 us: mostly a state rebuild after a piece's PRIM 4) |
+| next | | 0.8 (538, 1.4 us) |
+| convert | 2.2 | 2.4 |
+| end | 3.4 (778) | 1.1 (240) |
+| polygon kick total (stage 20) | 14.4 | 9.6 |
+
+| Phase (flycast vstress) | fans, unbatched (pv5/run_vs_f) | batched (pv6/run_vs_b0) | Change |
+|---|---|---|---|
+| objects+characters | 92.2 ms | 93.1 ms | +0.9 % (no fans: run to run / layout) |
+| terrain only | 64.6 ms | 60.1 ms | -7.0 % |
+| 1x | 157.2 ms | 153.6 ms | -2.3 % |
+| 2x | 318.2 ms | 311.3 ms | -2.2 % |
+| 4x | 653.8 ms | 639.7 ms | -2.2 % |
+| 1x high camera | 166.0 ms | 161.8 ms | -2.5 % |
+| 1x GS parser | 168.0 ms | 166.8 ms | -0.7 % |
+
+- Left: the begins (240 per frame, 17 us) rebuild the state because pieces (PRIM 4) and fans (PRIM 5) alternate and
+  a PRIM type change sets dirty in gs_pvr.c. `GS_PVR_PRIMSW=1` (src/pvr, a type-only PRIM write keeps the built
+  state) was measured: terrain 60.1 -> 53.6 ms, 1x 153.6 -> 147.1 ms (build-vu1/pv6/run_vs_b1). Meshview `cd` /
+  `cdx` with every mesh rendered (`-DMV_ALLMESH`): 0 differing pixels, and the pool differs only by 286 removed
+  duplicate headers (`MESHVIEW: tacanon` lines: per list, a control entry equal to the list's previous one dropped;
+  equal canonical hashes in all 228 cases). But vstress with real states differs beyond headers: S.verts 8-28 fewer
+  for equal prims, PT headers in phase 3 3,738 -> 6,991 per frame, also in the parser-only phase. Parked at 0 (src/pvr
+  owner) until a frame-locked compare explains it.
 - last.png direct vs parser (`_` vs `u`, `x` vs `xu`): 0 differing pixels for Sonic and stg174, untextured and textured
   (`x`: 64x64 RGB565 checker bound at TEX0, MV_TBP). Also 0 against HEAD's phase-1 build.
+
+### Passes 2-4 fused: measured, not done (2026-12-08)
+- The local part, ta_run's scan before `gs_pvr_vu_begin` (smallest A byte, the first vertex with the smallest /
+  largest Q > 0, the drawn count) in assembly, was built and checked (vstress check build: 0 of 147,366 scans
+  differing over phases 0-3) and measured: every vstress phase within 0.1 ms of the C scan (build-vu1/pv/run_vs_cl2
+  vs build-vu1/pv2/run_vs_t; the compiled C loop is as short: 3 loads and ~20 ALU / branch instructions per vertex).
+  Not kept.
+- Moving the scan into pass 2 has no registers to work with (the non-library pass 2 uses r0-r14 and fr0-fr15 except
+  fr10) and would move its loads, not remove them.
+- Fusing the TA entry writes into the last pass that writes a vertex (pass 2 prelit, pass 3 lit), so that pass 4
+  does not read the packet back, needs `gs_pvr_vu_begin` before that pass: begin fills the conversion constants.
+  But begin also decides from the scan: the depth-fit refusal (Q / Z extremes), the `amin` PT -> OP refusal and
+  `ndraw` for `list_ready` depend on every vertex of the packet (only the room test, 2n + 16, needs n alone), and
+  begin is the last point where the parser path is still possible (it returns 0 before any state change). Pass 2 can
+  also still leave for the library path. So a fused pass needs begin split in two (src/pvr owner): a reservation
+  before the pass (constants, room) and a commit after it that can still refuse, with the entries already in the
+  pool dropped and no state changed on a refusal or a library-path exit.
+
+### 2-bone blend reuse: measured, not kept (2026-12-08; code in build-vu1/pv3_s2)
+- Tried: after pass 1, runs of two or more consecutive 2-bone vertices with the same bone row pointers and the same
+  weight bits share one blend M = A * (1 - w) + B * w (12 elements, each two MULs and one ADD as skin_c and the
+  assembly SKB, same FPSCR), computed once in C; the run's records point at it with B = NULL, and pass 2 takes the
+  1-bone transform for them (exact: the same values; no reuse when the packet's GIF qwords cover a bone row, since
+  the assembly reads the rows after the earlier vertices' writes).
+- Checked: host meshrun -N scene (375,040 runs) 0 mismatching, corpus / corpus_close GIF identical; vstress counts and
+  GS-PVR identical. 77.4 % of the scene's 2-bone vertices are on such runs (1,389,280 of 1,795,840).
+- Measured (flycast vstress, build-vu1/pv2/run_vs_t vs build-vu1/pv3_s2/run_vs_t): slower in every phase with
+  skinned meshes: objects 91.6 -> 94.5 ms (+3.2 %), 1x 159.0 -> 161.9 ms (+1.8 %), 4x 660.7 -> 672.5 ms (+1.8 %).
+  The per-vertex blend in pass 2 costs one extra load and two FP operations per element (~13 ns on flycast, ~0.17 us
+  per vertex); the run search, the bone-row overlap test, the record rewrites and the per-run blend in C cost more
+  than that. An in-assembly cache (compare A, B, w with the previous vertex; store each computed blend) has no free
+  registers in the S2 pass and comes out about even on the cost model at the scene's run lengths. Not kept.
 
 ### In-game profile (`make VU1PROF=1`)
 - `-DDC_VU1_PROF` on dc_vu1.c, dc_vu1_native.c and dc_mips_rt.c. The watchdog thread calls `dc_vu1_prof_report()`
@@ -689,9 +889,12 @@ batch, packet, TA and flush counts are identical; kick errors and evictions 0:
 Why 1 us per vertex is out of reach bit-exactly on flycast: the arithmetic alone is ~0.45 us in pass 2 (L), ~0.25 in
 pass 3, ~0.35 in pass 4 and ~0.2 for the UNPACK copies, about 1.25 us before skinning (S2 adds ~0.4) and the per-batch
 costs. The rest of the gap needs structural or non-exact changes:
-- lazy UNPACK: the kernels read the VIF source and VU memory is written only when something can read it (~0.29 us/v);
-- passes 2-4 fused, TA entries built without re-reading the GIF words (~0.2);
-- S2 bone blend reuse: 65 % of S2 vertices repeat the previous vertex's bones and weight (~0.1 per S2 vertex);
+- lazy UNPACK: the kernels read the VIF source and VU memory is written only when something can read it (~0.29 us/v;
+  analysis and the exact pair copies under "Pair copies" above);
+- passes 2-4 fused, TA entries built without re-reading the GIF words (~0.2): needs a gs_pvr_vu_begin split ("Passes
+  2-4 fused" above);
+- S2 bone blend reuse: 65 % of S2 vertices repeat the previous vertex's bones and weight (~0.1 per S2 vertex):
+  measured slower ("2-bone blend reuse" above);
 - PVR side: gs_pvr_vu_begin 2.6 us and gs_pvr_vu_end 1.06 us per batch (0.26 us/v); DIRECT GIF state per mesh;
 - FTRV (off: not exact) would turn pass 2's 24 transform operations into one.
 On hardware the order may differ: flycast models neither FPU latency (3-4 cycles, the passes' dependent chains stall)

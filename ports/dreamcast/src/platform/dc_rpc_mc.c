@@ -56,6 +56,7 @@ typedef struct {
     uint32_t gen;            /* attach/detach generation the session belongs to */
     int fresh;               /* next GetInfo reports "new card" */
     int lcd_done;
+    uint32_t lcd_commits;    /* commits of this card when the LCD was last drawn (redrawn after each save) */
 } port_t;
 static port_t P[NPORT];
 static mcc_t card0;
@@ -111,16 +112,31 @@ static void rtc_bcd(uint8_t *t) {
     for (int i = 0; i < 8; i++) t[i] = (uint8_t)((v[i] / 10) << 4 | (v[i] % 10));
 }
 
-/* VMU LCD (48x32, 1 bpp, rotated variant = first byte top-left): original emblem, a ring with a highlight. */
-static void lcd_logo(maple_device_t *d) {
-    static uint32_t bmp[48];   /* 192 bytes, 4-byte aligned */
-    uint8_t *b = (uint8_t *)bmp;
-    memset(bmp, 0, sizeof bmp);
-    for (int y = 0; y < 32; y++) for (int x = 0; x < 48; x++) {
-        int dx = 2 * x - 47, dy = 2 * y - 31, r2 = dx * dx + dy * dy;
-        if ((r2 >= 20 * 20 && r2 <= 28 * 28) || (r2 < 9 * 9 && dx > -4 && dy < 4)) b[y * 6 + x / 8] |= (uint8_t)(0x80 >> (x & 7));
-    }
-    vmu_draw_lcd_rotated(d, bmp);
+/* VMS file icon and VMU LCD emblem: generated at build time from the game's own memory-card icon (ICONS/ICON.ICO,
+ * the PS2 save icon: Chip) by assets/tools/vmuicon/vmuicon.py -> build/vmu/vmuicon_gen.c (never tracked). */
+extern const uint16_t dc_vmu_icon_pal[16];   /* ARGB4444, entry 0 transparent */
+extern const uint8_t dc_vmu_icon_bmp[512];   /* 32x32 4bpp, high nibble = left pixel */
+extern const uint8_t dc_vmu_lcd_bmp[192];    /* 48x32 1bpp, MSB = left, first byte top-left, 4-byte aligned */
+
+/* Draw the emblem on the LCD of the VMU bound to PS2 port p (if it has one). vmu_draw_lcd only queues one Maple
+ * frame (sent at the next vblank, completion unlocks it); EAGAIN = the device frame is busy: retried 3 times. Runs on
+ * the mcserv worker or a blocking call, never in IRQ context. Prints the call time (docs/VMU.md: LCD cost). */
+static void lcd_show(int p, const char *why) {
+    maple_device_t *d = maple_enum_dev(P[p].mport, P[p].munit);
+    uint64_t t0; int rc = MAPLE_EINVALID, tries = 0;
+    if (!d || !(d->info.functions & MAPLE_FUNC_LCD)) return;
+    t0 = timer_us_gettime64();
+    while (tries++ < 3 && (rc = vmu_draw_lcd_rotated(d, dc_vmu_lcd_bmp)) == MAPLE_EAGAIN) thd_sleep(2);
+    printf("VMU: lcd %c%d %s -> %d, %lu us\n", 'A' + P[p].mport, P[p].munit, why, rc,
+           (unsigned long)(timer_us_gettime64() - t0));
+}
+/* after any VMU I/O: redraw the LCD of a card that has committed a save since the last draw */
+static void lcd_after_save(void) {
+    for (int p = 0; p < NPORT; p++)
+        if (P[p].card && P[p].mport >= 0 && P[p].lcd_done && P[p].card->commits != P[p].lcd_commits) {
+            P[p].lcd_commits = P[p].card->commits;
+            lcd_show(p, "save");
+        }
 }
 
 static void maple_cb(maple_device_t *d, void *u) { (void)u; if (d && d->port < 4 && d->unit < 3) maple_gen[d->port][d->unit]++; }
@@ -137,6 +153,8 @@ static int nth_card(int n, int *mp, int *mu) {
 static void card_init(int p, mcc_t *c) {
     mcc_init(c, b_read, b_write, &BD[p]);
     c->now_bcd = rtc_bcd;
+    c->icon_pal = dc_vmu_icon_pal;
+    c->icon_bmp = dc_vmu_icon_bmp;
     P[p].card = c;
 }
 /* Validate/refresh the session of PS2 port p. 0 = card present (session current), MC_NOCARD otherwise. */
@@ -213,10 +231,9 @@ static int exec(job_t *j, int io) {
         if (sc) { sc[0] = (uint32_t)type; sc[1] = (uint32_t)fr; sc[0x90 / 4] = (uint32_t)fm; }
         if (rc == MC_OK || rc == MC_NOFORMAT) {
             if (P[port].fresh) { P[port].fresh = 0; if (rc == MC_OK) rc = MC_CHANGED; }
-            if (!P[port].lcd_done && io) {
-                maple_device_t *d = maple_enum_dev(P[port].mport, P[port].munit);
-                if (d && (d->info.functions & MAPLE_FUNC_LCD)) lcd_logo(d);
-                P[port].lcd_done = 1;
+            if (!P[port].lcd_done && io) {   /* first card access of a session (boot check, card inserted) */
+                lcd_show(port, "card");
+                P[port].lcd_done = 1; P[port].lcd_commits = c->commits;
             }
         }
         return rc;
@@ -274,6 +291,7 @@ static void *worker(void *a) {
             uint32_t token = j->token;
             int rc = exec(j, 1);
             finish(j, rc, 1);
+            lcd_after_save();
             qhead++;
             mutex_unlock(&lock);
             dc_sifrpc_complete(token);
@@ -283,6 +301,7 @@ static void *worker(void *a) {
             if (P[p].card && P[p].card->mounted && mcc_dirty(P[p].card) && !session(p)) {
                 int rc = mcc_idle_commit(P[p].card, 1, (uint32_t)timer_ms_gettime64(), IDLE_COMMIT_MS);
                 if (rc) printf("VMU: idle commit port %d -> %d\n", p, rc);
+                lcd_after_save();
             }
         mutex_unlock(&lock);
     }
@@ -331,7 +350,7 @@ static void mc_rpc(uint32_t fno, void *send, uint32_t ssize, void *recv, uint32_
     mutex_lock(&lock);
     mcc_set_time_ms((uint32_t)timer_ms_gettime64());
     rc = exec(&j, 0);
-    if (rc == MC_WOULDBLOCK) { st_sync_io++; rc = exec(&j, 1); finish(&j, rc, 1); }
+    if (rc == MC_WOULDBLOCK) { st_sync_io++; rc = exec(&j, 1); finish(&j, rc, 1); lcd_after_save(); }
     else finish(&j, rc, 0);
     mutex_unlock(&lock);
 }

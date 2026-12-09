@@ -11,7 +11,7 @@ wait_serial /VMU: open .*BASLUS-21846SYS.* -> [0-9]/ 3600
 wait_mode attract 5400
 press_until START mode title every 30 timeout 9000
 wait_mem 0x00872CAC,0x40 == 3 1800
-wait 240
+wait_mem 0x00872CAC,0x80 >= 660 3000
 press CROSS
 wait_mode savemain|adventure 2400
 png load_mode

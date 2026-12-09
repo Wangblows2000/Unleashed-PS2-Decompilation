@@ -1,0 +1,15 @@
+--- a/ports/dreamcast/src/platform/dc_rpc_iop.c
++++ b/ports/dreamcast/src/platform/dc_rpc_iop.c
+@@ -70,8 +70,10 @@
+     (void)ssize;
+     if (rsize >= 4) W32(recv) = 1;                /* accepted */
+     switch (fno) {
+-    case 255:                                     /* init: reply = {iop-side id, multi-buffer flag (2 = IOP picks idx)} */
+-        if (rsize >= 8) { W32(recv) = 0; W32((uintptr_t)recv + 4) = 0; }
++    case 255:   /* init: reply = {IOP FILEIO version, multi-buffer flag (2 = IOP picks idx)}. The client (0x65D270) stores
++                 * word 0 at 0x8A8E28; every sceOpen (0x65D770 -> 0x65D478) memcmp()s it with the EE library's version
++                 * "3100" (0x77BF5C) and with *(0x77C020) ("....") and returns -0x20004 before the RPC when neither matches. */
++        if (rsize >= 8) { memcpy(recv, "3100", 4); W32((uintptr_t)recv + 4) = 0; }
+         return;                                   /* no completion, no sema */
+     case 0: {                                     /* open(path, flags, mode) */
+         uint32_t fl = (uint32_t)W32(s + 0xC);

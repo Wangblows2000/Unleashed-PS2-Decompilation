@@ -64,6 +64,10 @@ static struct { int used; int32_t count, max, init; uint32_t attr, option; } sem
 static int cur;                          /* thread id holding the EE CPU token, 0 = EE idle */
 static int inited, dispatch_off, pending;
 static int64_t back_seq, front_seq, wait_seq;
+/* One past the highest thread slot ever allocated (slots never shrink it): the table scans stop there. Slots at or
+ * above it were never used (static zero-init), so every scan's result is unchanged; pick() runs at every scheduling
+ * point under irq_disable (1.31 ms/frame in the b19 attract, docs/SH4_PERF.md). */
+static int thr_hi = 2;
 
 #define SP_THPRI 1u                      /* SA_THPRI: semaphore wakes highest priority waiter first */
 
@@ -81,7 +85,7 @@ static int less(int a, int b) {
 }
 static int pick(void) {
     int best = 0;
-    for (int i = 1; i < MAX_THR; i++)
+    for (int i = 1; i < thr_hi; i++)
         if (thr[i].used && (thr[i].status == TH_RUN || thr[i].status == TH_READY) && (!best || less(i, best))) best = i;
     return best;
 }
@@ -167,7 +171,7 @@ static void reap(void) {
 
 static int32_t sema_wake_one(int s) {   /* wake best waiter of sema s; returns 1 if one woken (irqs disabled) */
     int best = 0;
-    for (int i = 1; i < MAX_THR; i++)
+    for (int i = 1; i < thr_hi; i++)
         if (thr[i].used && (thr[i].status == TH_WAIT || thr[i].status == TH_WAITSUSPEND) && thr[i].wait_type == TW_SEMA && thr[i].wait_id == s) {
             if (!best) best = i;
             else if (sema[s].attr & SP_THPRI) { if (thr[i].prio < thr[best].prio || (thr[i].prio == thr[best].prio && thr[i].wseq < thr[best].wseq)) best = i; }
@@ -179,7 +183,7 @@ static int32_t sema_wake_one(int s) {   /* wake best waiter of sema s; returns 1
 }
 static int sema_waiters(int s) {
     int n = 0;
-    for (int i = 1; i < MAX_THR; i++)
+    for (int i = 1; i < thr_hi; i++)
         if (thr[i].used && (thr[i].status == TH_WAIT || thr[i].status == TH_WAITSUSPEND) && thr[i].wait_type == TW_SEMA && thr[i].wait_id == s) n++;
     return n;
 }
@@ -197,6 +201,7 @@ static uint32_t thread_call(int n, int32_t num, const uint32_t *a, int *ok) {
         for (int i = 2; i < MAX_THR; i++)
             if (!thr[i].used) {
                 memset(&thr[i], 0, sizeof thr[i]);
+                if (i >= thr_hi) thr_hi = i + 1;
                 thr[i].used = 1; thr[i].status = TH_DORMANT; thr[i].func = tp->func; thr[i].stack = tp->stack;
                 thr[i].stack_size = (uint32_t)tp->stack_size; thr[i].gp = tp->gp; thr[i].attr = tp->attr; thr[i].option = tp->option;
                 thr[i].init_prio = thr[i].prio = (int)tp->init_prio;
@@ -276,7 +281,7 @@ static uint32_t thread_call(int n, int32_t num, const uint32_t *a, int *ok) {
         int p = (int)a0, first = 0;
         if (p < 0 || p > 127) return (uint32_t)-1;
         old = irq_disable();
-        for (int i = 1; i < MAX_THR; i++)
+        for (int i = 1; i < thr_hi; i++)
             if (thr[i].used && thr[i].prio == p && (thr[i].status == TH_RUN || thr[i].status == TH_READY) && (!first || thr[i].seq < thr[first].seq)) first = i;
         if (first) thr[first].seq = ++back_seq;
         me = holder(); w = sched_locked(me);

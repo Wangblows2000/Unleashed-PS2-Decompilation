@@ -48,7 +48,45 @@
 	add	#4,r2
 .endif
 .endm
-.macro VU1N_P2 name, prelit, itof, skin, ftrv
+! ---- library-mode helpers (lib 1): GBF one guard-band lane into r3 (the sign flags of VF16 - s and s - VF17, both
+! set = inside: the sign bits ANDed, as pass2_c's vsgn), SATI the saturating FTOI4 of fr4 (fr10 2^31, fr5 -2^31) to r0
+.macro GBF s, acc
+	fmov.s	@r12+,fr4
+	fsub	\s,fr4
+	fmov	\s,fr6
+	fmov.s	@r12+,fr5
+	fsub	fr5,fr6
+	flds	fr4,fpul
+	sts	fpul,r1
+	flds	fr6,fpul
+	sts	fpul,r2
+	and	r2,r1
+	shll	r1
+.if \acc
+	rotcl	r3
+.else
+	movt	r3
+.endif
+.endm
+.macro SATI
+	fcmp/gt	fr4,fr10
+	bt	6f
+	mov	#-1,r0
+	bra	8f
+	shlr	r0
+6:	fcmp/gt	fr5,fr4
+	bt	7f
+	mov	#1,r0
+	bra	8f
+	rotr	r0
+7:	ftrc	fr4,fpul
+	sts	fpul,r0
+8:
+.endm
+! lib 1 (vu1n_p2l_*, unskinned): pass2_c lib 1, the library path's pass 2: every vertex, the guard-band flag sum
+! returned (low 16 bits are the program's VI6), x / y FTOI4 saturating, the clip array (clip * VF26: x y z w) at
+! a->pad[0] (16 B / vertex).  r4 flag sum, r14 clip array cursor.
+.macro VU1N_P2 name, prelit, itof, skin, ftrv, lib=0
 	.text
 	.align 5
 	.global \name
@@ -70,6 +108,9 @@
 	mov.l	@(8,r4),r9
 	mov.l	@(12,r4),r7
 	mov.l	@(16,r4),r8
+.if \lib
+	mov.l	@(24,r4),r14
+.endif
 .if \ftrv
 	mov.l	@(20,r4),r1
 	frchg
@@ -103,17 +144,26 @@
 	mov	#-128,r13
 	shll8	r13
 	extu.w	r13,r13
+.if \lib
+	mov	#0,r4
+.else
 	fldi1	fr7
 	flds	fr7,fpul
 	sts	fpul,r14
 	mov	r5,r4
-.if \ftrv
+  .if \ftrv
 	add	#72,r4
-.else
+  .else
 	add	#8,r4
+  .endif
 .endif
 .Lloop\@:
+.if \lib
+	mov	r5,r12
+	add	#8,r12
+.else
 	mov	r4,r12
+.endif
 .if \skin && (\ftrv == 0)
 	! ---- skin (XF bank): rec P = M * (pos, 1), N = M3x3 * n
 	mov.l	@r9,r1
@@ -264,6 +314,33 @@
 	mov.l	r2,@(24,r7)
 	mov.l	r3,@(28,r7)
 .endif
+.if \lib
+	! ---- clip array (clip * VF26: x y z w), screen x y w, guard-band flags (x 0x80, y 0x40, w 0x10) summed in r4
+	fmov.s	@r12+,fr7
+	fmul	fr7,fr0
+	fmov.s	fr0,@r14
+	fmul	fr9,fr0
+	fmov.s	@r12+,fr7
+	fadd	fr7,fr0
+	fmov.s	@r12+,fr7
+	fmul	fr7,fr1
+	mov	#4,r0
+	fmov.s	fr1,@(r0,r14)
+	fmul	fr9,fr1
+	fmov.s	@r12+,fr7
+	fadd	fr7,fr1
+	fmov.s	@r12+,fr7
+	fmul	fr7,fr3
+	mov	#12,r0
+	fmov.s	fr3,@(r0,r14)
+	GBF	fr0, 0
+	GBF	fr1, 1
+	shll	r3
+	GBF	fr3, 1
+	shll2	r3
+	shll2	r3
+	add	r3,r4
+.else
 	! ---- screen x y w, guard band VF16 < s < VF17 on x y w
 	fmov.s	@r12+,fr7
 	fmul	fr7,fr0
@@ -298,9 +375,14 @@
 1:	bra	.Lfail\@
 	nop
 2:
+.endif
 	! ---- screen z, fog = clamp(VF24.w + VF25.w * Q, 0, 255)
 	fmov.s	@r12+,fr7
 	fmul	fr7,fr2
+.if \lib
+	mov	#8,r0
+	fmov.s	fr2,@(r0,r14)
+.endif
 	fmul	fr9,fr2
 	fmov.s	@r12+,fr7
 	fadd	fr7,fr2
@@ -339,6 +421,24 @@
 	bt	5f
 	or	r13,r3
 5:
+.if \lib
+	! ---- XYZF2: FTOI4 x y z (saturating), fog | ADC
+	fmov.s	@r12+,fr10
+	fmov	fr10,fr5
+	fneg	fr5
+	fmov	fr0,fr4
+	fmul	fr8,fr4
+	SATI
+	mov.l	r0,@(32,r7)
+	fmov	fr1,fr4
+	fmul	fr8,fr4
+	SATI
+	mov.l	r0,@(36,r7)
+	fmov	fr2,fr4
+	fmul	fr8,fr4
+	SATI
+	mov.l	r0,@(40,r7)
+.else
 	! ---- XYZF2: FTOI4 x y (inside the guard band: no saturation), z (saturating), fog | ADC
 	fmov	fr0,fr4
 	fmul	fr8,fr4
@@ -367,6 +467,7 @@
 7:	ftrc	fr4,fpul
 	sts	fpul,r0
 8:	mov.l	r0,@(40,r7)
+.endif
 	mov.l	r3,@(44,r7)
 	! ---- cull history: b = a, a = (x, y, z)
 	fmov	fr14,fr12
@@ -380,6 +481,9 @@
 	add	#48,r7
 .if \skin
 	add	#32,r9
+.endif
+.if \lib
+	add	#16,r14
 .endif
 	dt	r8
 	bt	.Ldone\@
@@ -396,7 +500,11 @@
 	mov.l	r10,@-r1
 	fmov.s	fr13,@-r1
 	fmov.s	fr14,@-r1
+.if \lib
+	mov	r4,r0
+.else
 	mov	#0,r0
+.endif
 .Lret\@:
 	add	#4,r15
 	fmov.s	@r15+,fr15
@@ -421,6 +529,10 @@
 	VU1N_P2 _vu1n_p2_LI, 0, 1, 0, 0
 	VU1N_P2 _vu1n_p2_S2, 0, 0, 2, 0
 	VU1N_P2 _vu1n_p2_S1, 0, 0, 1, 0
+	VU1N_P2 _vu1n_p2l_P,  1, 0, 0, 0, 1
+	VU1N_P2 _vu1n_p2l_PI, 1, 1, 0, 0, 1
+	VU1N_P2 _vu1n_p2l_L,  0, 0, 0, 0, 1
+	VU1N_P2 _vu1n_p2l_LI, 0, 1, 0, 0, 1
 	VU1N_P2 _vu1n_p2f_P,  1, 0, 0, 1
 	VU1N_P2 _vu1n_p2f_PI, 1, 1, 0, 1
 	VU1N_P2 _vu1n_p2f_L,  0, 0, 0, 1
@@ -860,3 +972,780 @@
 .endm
 	VU1N_TA _vu1n_ta_s, 1
 	VU1N_TA _vu1n_ta_z, 0
+! ---- library path, clipper x / y plane (dc_vu1_native.c lib_clip, micro 1710 / 1759: c_xy_edge + c_xy_isect over the
+! polygon's k edges for one plane).  int vu1n_xyplane(vu1n_xyp_t *a): 0 = done, 1 = not taken (|w| zero or denormal:
+! the C loop runs).  a: 0 cur (the edge's next vertex in the input buffer, 4 qwords / vertex; the previous one is 64 B
+! before), 4 out, 8 k, 12 ax * 4, 16 pbit, 20 w (VF18.w), 24 clip (in / out), 28 q (out: the last DIV), 32 nout (out),
+! 36 &mem[TOP+111].y, 40 link.  The previous vertex is read back from the input buffer (never written here: the output
+! is the other polygon buffer) and gets the program's ADD vf0.x (+ 0) before every use; jp = the previous edge's jc
+! (CLIPw of x + 0 equals CLIPw of x when |w| is normal: only -0 and denormals change, both inside +-|w|).
+! r4 a, r5 cur, r6 out, r7 k, r8 pbit, r9 cbit, r10 clip, r11 jp, r12 nout, r13 ax * 4, r14 scratch; fr9 q, fr10 FMIN,
+! fr11 -1.0, fr12 w, fr13 |w|, fr14 -|w|, fr15 +0.0.
+	.text
+	.align 5
+	.global _vu1n_xyplane
+_vu1n_xyplane:
+	mov.l	r8,@-r15
+	mov.l	r9,@-r15
+	mov.l	r10,@-r15
+	mov.l	r11,@-r15
+	mov.l	r12,@-r15
+	mov.l	r13,@-r15
+	mov.l	r14,@-r15
+	fmov.s	fr12,@-r15
+	fmov.s	fr13,@-r15
+	fmov.s	fr14,@-r15
+	fmov.s	fr15,@-r15
+	mov.l	@(20,r4),r0
+	mov	r0,r1
+	shll	r1
+	shlr16	r1
+	shlr8	r1
+	tst	r1,r1
+	bf	1f
+	bra	.Lxy_ret
+	mov	#1,r0
+1:	lds	r0,fpul
+	fsts	fpul,fr12
+	fmov	fr12,fr13
+	fabs	fr13
+	fmov	fr13,fr14
+	fneg	fr14
+	fldi0	fr15
+	fldi1	fr11
+	fneg	fr11
+	mova	.Lxy_fmin,r0
+	fmov.s	@r0,fr10
+	mov.l	@r4,r5
+	mov.l	@(4,r4),r6
+	mov.l	@(8,r4),r7
+	mov.l	@(12,r4),r13
+	mov.l	@(16,r4),r8
+	mov	r8,r9
+	shll2	r9
+	shll2	r9
+	shll2	r9
+	mov.l	@(24,r4),r10
+	mov.l	@(28,r4),r0
+	lds	r0,fpul
+	fsts	fpul,fr9
+	mov	#0,r12
+	! jp: CLIPw of the first vertex's XYZF (64 B before cur, + 32)
+	mov	r5,r1
+	add	#-32,r1
+	fmov.s	@r1+,fr0
+	fmov.s	@r1+,fr1
+	fmov.s	@r1,fr2
+	mov	#0,r11
+	fcmp/gt	fr2,fr14
+	rotcl	r11
+	fcmp/gt	fr13,fr2
+	rotcl	r11
+	fcmp/gt	fr1,fr14
+	rotcl	r11
+	fcmp/gt	fr13,fr1
+	rotcl	r11
+	fcmp/gt	fr0,fr14
+	rotcl	r11
+	fcmp/gt	fr13,fr0
+	rotcl	r11
+.Lxy_edge:
+	! jc: CLIPw of cur's XYZF
+	mov	r5,r1
+	add	#32,r1
+	fmov.s	@r1+,fr0
+	fmov.s	@r1+,fr1
+	fmov.s	@r1,fr2
+	mov	#0,r1
+	fcmp/gt	fr2,fr14
+	rotcl	r1
+	fcmp/gt	fr13,fr2
+	rotcl	r1
+	fcmp/gt	fr1,fr14
+	rotcl	r1
+	fcmp/gt	fr13,fr1
+	rotcl	r1
+	fcmp/gt	fr0,fr14
+	rotcl	r1
+	fcmp/gt	fr13,fr0
+	rotcl	r1
+	! f = jc << 6 | jp; clip = ((clip << 12) | f) & 0xFFFFFF
+	mov	r1,r2
+	shll2	r2
+	shll2	r2
+	shll2	r2
+	or	r11,r2
+	mov	r1,r11
+	shll8	r10
+	shll2	r10
+	shll2	r10
+	or	r2,r10
+	shll8	r10
+	shlr8	r10
+	tst	r8,r2
+	bt	2f
+	tst	r9,r2
+	bt	.Lxy_isect
+	bra	.Lxy_next
+	nop
+2:	! the previous vertex is inside: ST, RGBA, XYZF + 0 out
+	mov	r5,r3
+	add	#-64,r3
+	mov	r6,r14
+	add	#24,r14
+	fmov.s	@r3+,fr0
+	fmov.s	@r3+,fr1
+	fmov.s	@r3+,fr2
+	fmov.s	@r3+,fr3
+	fmov.s	@r3+,fr4
+	fmov.s	@r3+,fr5
+	fadd	fr15,fr0
+	fadd	fr15,fr1
+	fadd	fr15,fr2
+	fadd	fr15,fr3
+	fadd	fr15,fr4
+	fadd	fr15,fr5
+	fmov.s	fr5,@-r14
+	fmov.s	fr4,@-r14
+	fmov.s	fr3,@-r14
+	fmov.s	fr2,@-r14
+	fmov.s	fr1,@-r14
+	fmov.s	fr0,@-r14
+	add	#48,r14
+	fmov.s	@r3+,fr0
+	fmov.s	@r3+,fr1
+	fmov.s	@r3+,fr2
+	fmov.s	@r3+,fr3
+	fmov.s	@r3+,fr4
+	fmov.s	@r3+,fr5
+	fadd	fr15,fr0
+	fadd	fr15,fr1
+	fadd	fr15,fr2
+	fadd	fr15,fr3
+	fadd	fr15,fr4
+	fadd	fr15,fr5
+	fmov.s	fr5,@-r14
+	fmov.s	fr4,@-r14
+	fmov.s	fr3,@-r14
+	fmov.s	fr2,@-r14
+	fmov.s	fr1,@-r14
+	fmov.s	fr0,@-r14
+	add	#64,r6
+	add	#1,r12
+	tst	r9,r2
+	bt	.Lxy_next
+.Lxy_isect:
+	! mem[TOP+111].y = link
+	mov.l	@(40,r4),r0
+	mov.l	@(36,r4),r3
+	mov.l	r0,@r3
+	! a = ((prev[ax] + 0) - w) * -1, b = cur[ax] - (prev[ax] + 0), q = DIV a / b
+	mov	r5,r3
+	add	#-32,r3
+	add	r13,r3
+	fmov.s	@r3,fr0
+	fadd	fr15,fr0
+	mov	r5,r3
+	add	#32,r3
+	add	r13,r3
+	fmov.s	@r3,fr1
+	fmov	fr0,fr2
+	fsub	fr12,fr2
+	fsub	fr0,fr1
+	fmul	fr11,fr2
+	fmov	fr1,fr3
+	fabs	fr3
+	fcmp/gt	fr3,fr10
+	bf	3f
+	flds	fr2,fpul
+	sts	fpul,r0
+	flds	fr1,fpul
+	sts	fpul,r3
+	xor	r3,r0
+	shll	r0
+	mov.l	.Lxy_maxf2,r0
+	rotcr	r0
+	lds	r0,fpul
+	bra	4f
+	fsts	fpul,fr9
+3:	fmov	fr2,fr9
+	fdiv	fr1,fr9
+4:	! out = (cur - p) * q + p, p = prev + 0, for ST, RGBA, XYZF
+	mov	r5,r3
+	add	#-64,r3
+	mov	r5,r1
+	mov	r6,r14
+	add	#16,r14
+  .irp j, 0, 1, 2
+	fmov.s	@r3+,fr0
+	fmov.s	@r3+,fr1
+	fmov.s	@r3+,fr2
+	fmov.s	@r3+,fr3
+	fmov.s	@r1+,fr4
+	fmov.s	@r1+,fr5
+	fmov.s	@r1+,fr6
+	fmov.s	@r1+,fr7
+	fadd	fr15,fr0
+	fadd	fr15,fr1
+	fadd	fr15,fr2
+	fadd	fr15,fr3
+	fsub	fr0,fr4
+	fsub	fr1,fr5
+	fsub	fr2,fr6
+	fsub	fr3,fr7
+	fmul	fr9,fr4
+	fmul	fr9,fr5
+	fmul	fr9,fr6
+	fmul	fr9,fr7
+	fadd	fr0,fr4
+	fadd	fr1,fr5
+	fadd	fr2,fr6
+	fadd	fr3,fr7
+	fmov.s	fr7,@-r14
+	fmov.s	fr6,@-r14
+	fmov.s	fr5,@-r14
+	fmov.s	fr4,@-r14
+	add	#32,r14
+  .endr
+	add	#64,r6
+	add	#1,r12
+.Lxy_next:
+	dt	r7
+	bt	5f
+	bra	.Lxy_edge
+	add	#64,r5
+5:	mov.l	r10,@(24,r4)
+	flds	fr9,fpul
+	sts	fpul,r0
+	mov.l	r0,@(28,r4)
+	mov.l	r12,@(32,r4)
+	mov	#0,r0
+.Lxy_ret:
+	fmov.s	@r15+,fr15
+	fmov.s	@r15+,fr14
+	fmov.s	@r15+,fr13
+	fmov.s	@r15+,fr12
+	mov.l	@r15+,r14
+	mov.l	@r15+,r13
+	mov.l	@r15+,r12
+	mov.l	@r15+,r11
+	mov.l	@r15+,r10
+	mov.l	@r15+,r9
+	rts
+	mov.l	@r15+,r8
+	.align 2
+.Lxy_fmin:	.long	0x00800000
+.Lxy_maxf2:	.long	0xFEFFFFFE
+! ---- library path, clipper near plane (dc_vu1_native.c lib_clip, micro 1633 / 1682: c_near_edge + c_near_isect over
+! the polygon's k edges).  int vu1n_nearplane(vu1n_nrp_t *a): 0.  a: 0 cur (the edge's next vertex in the input buffer,
+! 4 qwords / vertex; the previous one 64 B before), 4 out, 8 k, 12 f19z (VF19.z), 16 f19w (VF19.w), 20 &mem[220],
+! 24 &mem[731], 28 q (in / out: the last DIV), 32 nout (out), 36 &mem[TOP+111].y, 40 link, 44 VF28.w bits (the ST w
+! lane of a near point: VF28's, stale; in only).  As vu1n_xyplane: the previous vertex is read back from the input
+! buffer with the program's ADD vf0.x (+ 0) before every use; mem[220] / mem[731] are read where the program reads
+! them (after the point's ST / RGBA stores: the output buffer may cover 731).  le0 (MAC S | Z) of d: the bits of d
+! as a signed word <= 0x007FFFFF.
+! r4 a, r5 cur, r6 out, r7 k, r8 nout, r9 VF28.w bits, r10 0x007FFFFF; fr10 q, fr11 FMIN, fr12 2048.0, fr13 f19z,
+! fr14 f19w, fr15 +0.0.
+	.text
+	.align 5
+	.global _vu1n_nearplane
+_vu1n_nearplane:
+	mov.l	r8,@-r15
+	mov.l	r9,@-r15
+	mov.l	r10,@-r15
+	fmov.s	fr12,@-r15
+	fmov.s	fr13,@-r15
+	fmov.s	fr14,@-r15
+	fmov.s	fr15,@-r15
+	mov.l	@r4,r5
+	mov.l	@(4,r4),r6
+	mov.l	@(8,r4),r7
+	mov.l	@(12,r4),r0
+	lds	r0,fpul
+	fsts	fpul,fr13
+	mov.l	@(16,r4),r0
+	lds	r0,fpul
+	fsts	fpul,fr14
+	mov.l	@(28,r4),r0
+	lds	r0,fpul
+	fsts	fpul,fr10
+	mov.l	@(44,r4),r9
+	mova	.Lnr_fmin,r0
+	fmov.s	@r0+,fr11
+	fmov.s	@r0,fr12
+	mov.l	.Lnr_le0,r10
+	fldi0	fr15
+	mov	#0,r8
+.Lnr_edge:
+	! pb = le0((prev.w + 0) - VF19.w), cb = le0(cur.w - VF19.w)
+	mov	r5,r1
+	add	#-4,r1
+	fmov.s	@r1,fr0
+	fadd	fr15,fr0
+	fsub	fr14,fr0
+	flds	fr0,fpul
+	sts	fpul,r2
+	mov	#60,r0
+	fmov.s	@(r0,r5),fr1
+	fsub	fr14,fr1
+	flds	fr1,fpul
+	sts	fpul,r3
+	cmp/gt	r10,r2
+	bt	.Lnr_front
+	cmp/gt	r10,r3
+	bt	.Lnr_isect
+	bra	.Lnr_next
+	nop
+.Lnr_front:
+	! the previous vertex is in front: ST, RGBA, XYZF (x, y - 2048), clip, each + 0, out
+	mov	r5,r1
+	add	#-64,r1
+	mov	r6,r2
+	add	#16,r2
+  .irp j, 0, 1
+	fmov.s	@r1+,fr0
+	fmov.s	@r1+,fr1
+	fmov.s	@r1+,fr2
+	fmov.s	@r1+,fr3
+	fadd	fr15,fr0
+	fadd	fr15,fr1
+	fadd	fr15,fr2
+	fadd	fr15,fr3
+	fmov.s	fr3,@-r2
+	fmov.s	fr2,@-r2
+	fmov.s	fr1,@-r2
+	fmov.s	fr0,@-r2
+	add	#32,r2
+  .endr
+	add	#16,r2
+	fmov.s	@r1+,fr0
+	fmov.s	@r1+,fr1
+	fmov.s	@r1+,fr2
+	fmov.s	@r1+,fr3
+	fmov.s	@r1+,fr4
+	fmov.s	@r1+,fr5
+	fmov.s	@r1+,fr6
+	fmov.s	@r1+,fr7
+	fadd	fr15,fr0
+	fadd	fr15,fr1
+	fadd	fr15,fr2
+	fadd	fr15,fr3
+	fadd	fr15,fr4
+	fadd	fr15,fr5
+	fadd	fr15,fr6
+	fadd	fr15,fr7
+	fsub	fr12,fr0
+	fsub	fr12,fr1
+	fmov.s	fr7,@-r2
+	fmov.s	fr6,@-r2
+	fmov.s	fr5,@-r2
+	fmov.s	fr4,@-r2
+	fmov.s	fr3,@-r2
+	fmov.s	fr2,@-r2
+	fmov.s	fr1,@-r2
+	fmov.s	fr0,@-r2
+	add	#64,r6
+	add	#1,r8
+	cmp/gt	r10,r3
+	bf	.Lnr_isect
+	bra	.Lnr_next
+	nop
+.Lnr_isect:
+	! mem[TOP+111].y = link
+	mov.l	@(40,r4),r0
+	mov.l	@(36,r4),r1
+	mov.l	r0,@r1
+	! f13w = prev.w + 0, f17w = cur.w; q = DIV (VF19.w - f13w) / (f17w - f13w)
+	mov	r5,r1
+	add	#-4,r1
+	fmov.s	@r1,fr0
+	fadd	fr15,fr0
+	mov	#60,r0
+	fmov.s	@(r0,r5),fr2
+	fmov	fr14,fr4
+	fsub	fr0,fr4
+	fmov	fr2,fr5
+	fsub	fr0,fr5
+	fmov	fr5,fr3
+	fabs	fr3
+	fcmp/gt	fr3,fr11
+	bf	3f
+	flds	fr4,fpul
+	sts	fpul,r0
+	flds	fr5,fpul
+	sts	fpul,r1
+	xor	r1,r0
+	shll	r0
+	mov.l	.Lnr_maxf2,r0
+	rotcr	r0
+	lds	r0,fpul
+	bra	4f
+	fsts	fpul,fr10
+3:	fmov	fr4,fr10
+	fdiv	fr5,fr10
+4:	! ST: (((cur.st * f17w) - p) * q + p) * VF19.z, p = (prev.st + 0) * f13w; z = 1.0 * VF19.z; w = VF28.w
+	mov	r5,r1
+	add	#-64,r1
+	fmov.s	@r1+,fr4
+	fmov.s	@r1,fr5
+	fadd	fr15,fr4
+	fadd	fr15,fr5
+	fmul	fr0,fr4
+	fmul	fr0,fr5
+	mov	r5,r1
+	fmov.s	@r1+,fr6
+	fmov.s	@r1,fr7
+	fmul	fr2,fr6
+	fmul	fr2,fr7
+	fsub	fr4,fr6
+	fsub	fr5,fr7
+	fmul	fr10,fr6
+	fmul	fr10,fr7
+	fadd	fr4,fr6
+	fadd	fr5,fr7
+	fmul	fr13,fr6
+	fmul	fr13,fr7
+	mov	r6,r1
+	add	#16,r1
+	mov.l	r9,@-r1
+	fmov.s	fr13,@-r1
+	fmov.s	fr7,@-r1
+	fmov.s	fr6,@-r1
+	! RGBA: (cur - p) * q + p, p = prev + 0; its w lane is VF28.w from here
+	mov	r5,r1
+	add	#-48,r1
+	mov	r5,r2
+	add	#16,r2
+	fmov.s	@r1+,fr4
+	fmov.s	@r1+,fr5
+	fmov.s	@r1+,fr6
+	fmov.s	@r1,fr7
+	fmov.s	@r2+,fr0
+	fmov.s	@r2+,fr1
+	fmov.s	@r2+,fr2
+	fmov.s	@r2,fr3
+	fadd	fr15,fr4
+	fadd	fr15,fr5
+	fadd	fr15,fr6
+	fadd	fr15,fr7
+	fsub	fr4,fr0
+	fsub	fr5,fr1
+	fsub	fr6,fr2
+	fsub	fr7,fr3
+	fmul	fr10,fr0
+	fmul	fr10,fr1
+	fmul	fr10,fr2
+	fmul	fr10,fr3
+	fadd	fr4,fr0
+	fadd	fr5,fr1
+	fadd	fr6,fr2
+	fadd	fr7,fr3
+	mov	r6,r1
+	add	#32,r1
+	fmov.s	fr3,@-r1
+	fmov.s	fr2,@-r1
+	fmov.s	fr1,@-r1
+	fmov.s	fr0,@-r1
+	flds	fr3,fpul
+	sts	fpul,r9
+	! XYZF: x y = (((cur.xy - p) * q + p) * VF19.z + mem[731].xy) - 2048, p = prev clip.xy + 0; z w = mem[220].zw
+	mov	r5,r1
+	add	#-16,r1
+	fmov.s	@r1+,fr4
+	fmov.s	@r1,fr5
+	fadd	fr15,fr4
+	fadd	fr15,fr5
+	mov	#48,r0
+	fmov.s	@(r0,r5),fr0
+	mov	#52,r0
+	fmov.s	@(r0,r5),fr1
+	fsub	fr4,fr0
+	fsub	fr5,fr1
+	fmul	fr10,fr0
+	fmul	fr10,fr1
+	fadd	fr4,fr0
+	fadd	fr5,fr1
+	fmul	fr13,fr0
+	fmul	fr13,fr1
+	mov.l	@(20,r4),r1
+	mov.l	@(8,r1),r2
+	mov.l	@(12,r1),r3
+	mov.l	@(24,r4),r1
+	fmov.s	@r1+,fr4
+	fmov.s	@r1,fr5
+	fadd	fr4,fr0
+	fadd	fr5,fr1
+	fsub	fr12,fr0
+	fsub	fr12,fr1
+	mov	r6,r1
+	add	#48,r1
+	mov.l	r3,@-r1
+	mov.l	r2,@-r1
+	fmov.s	fr1,@-r1
+	fmov.s	fr0,@-r1
+	add	#64,r6
+	add	#1,r8
+.Lnr_next:
+	dt	r7
+	bt	5f
+	bra	.Lnr_edge
+	add	#64,r5
+5:	flds	fr10,fpul
+	sts	fpul,r0
+	mov.l	r0,@(28,r4)
+	mov.l	r8,@(32,r4)
+	mov	#0,r0
+	fmov.s	@r15+,fr15
+	fmov.s	@r15+,fr14
+	fmov.s	@r15+,fr13
+	fmov.s	@r15+,fr12
+	mov.l	@r15+,r10
+	mov.l	@r15+,r9
+	rts
+	mov.l	@r15+,r8
+	.align 2
+.Lnr_fmin:	.long	0x00800000
+.Lnr_2048:	.long	0x45000000
+.Lnr_le0:	.long	0x007FFFFF
+.Lnr_maxf2:	.long	0xFEFFFFFE
+! ---- library path, clip setup (lib_clip, micro 1208-1340 after the register save): VF19.w = mem[506].w, Q = DIV
+! 1 / VF19.w, VF19.z = 0 + Q, the near-plane Z mem[220].z = mem[730].z * VF19.z + mem[731].z, mem[TOP+111].x = 0 /
+! .w = vi13, polygon buffer A (TOP+384: count 3; per vertex ST, RGBA ITOF0, XYZF ITOF4 (w lane & 0x3FFF; x, y - 2048
+! unless vi13 has the near bit 16), clip; vertex 0 again).  The caller runs the C setup when the triangle's 9 packet
+! qwords cover mem[220] (the program reads them before and after its write).
+! void vu1n_clipsetup(vu1n_cs_t *a): 0 g (&packet vertex t), 4 cq (&clip array t), 8 m, 12 &mem[TOP+384],
+! 16 &mem[TOP+111], 20 vi13; out: 24 Q, 28 VF19.z, 32 VF19.w.
+! r2 vi13, r3 clip array, r4 0x3FFF, r5 packet, r6 buffer qword end; fr12 0.0625, fr13 2048.0; qword copies through
+! fr4-7 (FMOV.S moves bits unchanged).
+.macro CSV
+	fmov.s	@r5+,fr4
+	fmov.s	@r5+,fr5
+	fmov.s	@r5+,fr6
+	fmov.s	@r5+,fr7
+	fmov.s	fr7,@-r6
+	fmov.s	fr6,@-r6
+	fmov.s	fr5,@-r6
+	fmov.s	fr4,@-r6
+	add	#32,r6
+	fmov.s	@r5+,fr0
+	flds	fr0,fpul
+	float	fpul,fr0
+	fmov.s	@r5+,fr1
+	flds	fr1,fpul
+	float	fpul,fr1
+	fmov.s	@r5+,fr2
+	flds	fr2,fpul
+	float	fpul,fr2
+	fmov.s	@r5+,fr3
+	flds	fr3,fpul
+	float	fpul,fr3
+	fmov.s	fr3,@-r6
+	fmov.s	fr2,@-r6
+	fmov.s	fr1,@-r6
+	fmov.s	fr0,@-r6
+	add	#32,r6
+	fmov.s	@r5+,fr0
+	flds	fr0,fpul
+	float	fpul,fr0
+	fmul	fr12,fr0
+	fmov.s	@r5+,fr1
+	flds	fr1,fpul
+	float	fpul,fr1
+	fmul	fr12,fr1
+	fmov.s	@r5+,fr2
+	flds	fr2,fpul
+	float	fpul,fr2
+	fmul	fr12,fr2
+	mov.l	@r5+,r0
+	and	r4,r0
+	lds	r0,fpul
+	float	fpul,fr3
+	fmul	fr12,fr3
+	mov	r2,r0
+	tst	#16,r0
+	bf	1f
+	fsub	fr13,fr0
+	fsub	fr13,fr1
+1:	fmov.s	fr3,@-r6
+	fmov.s	fr2,@-r6
+	fmov.s	fr1,@-r6
+	fmov.s	fr0,@-r6
+	add	#32,r6
+	fmov.s	@r3+,fr4
+	fmov.s	@r3+,fr3
+	fmov.s	@r3+,fr6
+	fmov.s	@r3+,fr7
+	fmov.s	fr7,@-r6
+	fmov.s	fr6,@-r6
+	fmov.s	fr3,@-r6
+	fmov.s	fr4,@-r6
+	add	#32,r6
+.endm
+	.text
+	.align 5
+	.global _vu1n_clipsetup
+_vu1n_clipsetup:
+	fmov.s	fr12,@-r15
+	fmov.s	fr13,@-r15
+	mov.l	@(8,r4),r7
+	mov.l	.Lcs_o506,r0
+	fmov.s	@(r0,r7),fr8
+	! Q = DIV 1 / VF19.w (|VF19.w| < FMIN: MAXF with its sign)
+	fmov	fr8,fr3
+	fabs	fr3
+	mova	.Lcs_fmin,r0
+	fmov.s	@r0+,fr2
+	fmov.s	@r0+,fr12
+	fmov.s	@r0,fr13
+	fcmp/gt	fr3,fr2
+	bf	1f
+	flds	fr8,fpul
+	sts	fpul,r0
+	shll	r0
+	mov.l	.Lcs_maxf2,r0
+	rotcr	r0
+	lds	r0,fpul
+	bra	2f
+	fsts	fpul,fr9
+1:	fldi1	fr9
+	fdiv	fr8,fr9
+2:	fldi0	fr10
+	fadd	fr9,fr10
+	mov	r4,r1
+	add	#36,r1
+	fmov.s	fr8,@-r1
+	fmov.s	fr10,@-r1
+	fmov.s	fr9,@-r1
+	! mem[220].z = mem[730].z * VF19.z + mem[731].z
+	mov.l	.Lcs_o730z,r0
+	fmov.s	@(r0,r7),fr0
+	fmul	fr10,fr0
+	add	#16,r0
+	fmov.s	@(r0,r7),fr1
+	fadd	fr1,fr0
+	mov.l	.Lcs_o220z,r0
+	fmov.s	fr0,@(r0,r7)
+	! mem[TOP+111].x = 0, .w = vi13, mem[TOP+384].x = 3
+	mov.l	@(16,r4),r1
+	mov	#0,r0
+	mov.l	r0,@r1
+	mov.l	@(20,r4),r2
+	mov.l	r2,@(12,r1)
+	mov.l	@(12,r4),r6
+	mov	#3,r0
+	mov.l	r0,@r6
+	mov.l	@r4,r5
+	mov.l	@(4,r4),r3
+	mov.l	.Lcs_3fff,r4
+	add	#32,r6
+	CSV
+	CSV
+	CSV
+	! vertex 0 again: buffer qwords 1-4 to 13-16
+	mov	r6,r1
+	add	#-112,r1
+	add	#-96,r1
+  .irp j, 0, 1, 2, 3
+	fmov.s	@r1+,fr4
+	fmov.s	@r1+,fr5
+	fmov.s	@r1+,fr6
+	fmov.s	@r1+,fr7
+	fmov.s	fr7,@-r6
+	fmov.s	fr6,@-r6
+	fmov.s	fr5,@-r6
+	fmov.s	fr4,@-r6
+	add	#32,r6
+  .endr
+	fmov.s	@r15+,fr13
+	rts
+	fmov.s	@r15+,fr12
+	.align 2
+.Lcs_o506:	.long	8108
+.Lcs_o730z:	.long	11688
+.Lcs_o220z:	.long	3528
+.Lcs_3fff:	.long	0x3FFF
+.Lcs_fmin:	.long	0x00800000
+.Lcs_0625:	.long	0x3D800000
+.Lcs_2048:	.long	0x45000000
+.Lcs_maxf2:	.long	0xFEFFFFFE
+! ---- library path, polygon out (lib_clip, micro 1590): per vertex of the clipped polygon ST as is, RGBA FTOI0,
+! XYZF (x, y + 2048) FTOI4, both saturating as vu_ftoi (FTOI0 of x: x itself; x * 1.0 differs only for a denormal,
+! whose FTOI is 0 either way).  void vu1n_polyout(const float *src, uint32_t *dst, uint32_t k): src the polygon buffer's
+! first vertex (4 qwords / vertex), dst the piece buffer (3 qwords / vertex), k >= 1 vertices.
+! fr8 2^31, fr9 -2^31, fr10 16.0, fr11 2048.0; r7 store cursor.
+.macro POFT f, d
+	fcmp/gt	\f,fr8
+	bf	1f
+	fcmp/gt	fr9,\f
+	bf	2f
+	ftrc	\f,fpul
+	bra	3f
+	sts	fpul,\d
+1:	mov	#-1,\d
+	bra	3f
+	shlr	\d
+2:	mov	#1,\d
+	rotr	\d
+3:
+.endm
+	.text
+	.align 5
+	.global _vu1n_polyout
+_vu1n_polyout:
+	mova	.Lpo_c,r0
+	fmov.s	@r0+,fr8
+	fmov.s	@r0+,fr9
+	fmov.s	@r0+,fr10
+	fmov.s	@r0,fr11
+.Lpo_v:
+	fmov.s	@r4+,fr0
+	fmov.s	@r4+,fr1
+	fmov.s	@r4+,fr2
+	fmov.s	@r4+,fr3
+	mov	r5,r7
+	add	#16,r7
+	fmov.s	fr3,@-r7
+	fmov.s	fr2,@-r7
+	fmov.s	fr1,@-r7
+	fmov.s	fr0,@-r7
+	fmov.s	@r4+,fr0
+	fmov.s	@r4+,fr1
+	fmov.s	@r4+,fr2
+	fmov.s	@r4+,fr3
+	POFT	fr0, r0
+	POFT	fr1, r1
+	POFT	fr2, r2
+	POFT	fr3, r3
+	add	#32,r7
+	mov.l	r3,@-r7
+	mov.l	r2,@-r7
+	mov.l	r1,@-r7
+	mov.l	r0,@-r7
+	fmov.s	@r4+,fr0
+	fmov.s	@r4+,fr1
+	fmov.s	@r4+,fr2
+	fmov.s	@r4+,fr3
+	fadd	fr11,fr0
+	fadd	fr11,fr1
+	fmul	fr10,fr0
+	fmul	fr10,fr1
+	fmul	fr10,fr2
+	fmul	fr10,fr3
+	POFT	fr0, r0
+	POFT	fr1, r1
+	POFT	fr2, r2
+	POFT	fr3, r3
+	add	#32,r7
+	mov.l	r3,@-r7
+	mov.l	r2,@-r7
+	mov.l	r1,@-r7
+	mov.l	r0,@-r7
+	add	#16,r4
+	dt	r6
+	bt	9f
+	bra	.Lpo_v
+	add	#48,r5
+9:	rts
+	nop
+	.align 2
+.Lpo_c:	.long	0x4F000000, 0xCF000000, 0x41800000, 0x45000000

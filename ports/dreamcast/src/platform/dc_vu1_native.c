@@ -100,6 +100,8 @@ typedef struct {
 } vu1n_p2_t;
 #define P2DECL(v) int vu1n_p2_##v(vu1n_p2_t *a); int vu1n_p2f_##v(vu1n_p2_t *a);
 P2DECL(P) P2DECL(PI) P2DECL(L) P2DECL(LI) P2DECL(S2) P2DECL(S1)
+/* library mode (unskinned): pass2_c lib 1; returns the guard-band flag sum, the clip array at pad[0] */
+uint32_t vu1n_p2l_P(vu1n_p2_t *a); uint32_t vu1n_p2l_PI(vu1n_p2_t *a); uint32_t vu1n_p2l_L(vu1n_p2_t *a); uint32_t vu1n_p2l_LI(vu1n_p2_t *a);
 typedef struct { const float *K; const float *nrm; dc_vq_t *out; uint32_t n, a3; } vu1n_p3_t;
 int vu1n_p3_L(vu1n_p3_t *a); int vu1n_p3_LI(vu1n_p3_t *a); int vu1n_p3_S(vu1n_p3_t *a);
 int vu1n_p3k_L(vu1n_p3_t *a); int vu1n_p3k_LI(vu1n_p3_t *a); int vu1n_p3k_S(vu1n_p3_t *a);
@@ -182,6 +184,7 @@ static void kc_build(const dc_vu1_t *v, const int fl) {
 extern __typeof__(gs_pvr_vu_begin) gs_pvr_vu_begin __attribute__((weak));
 extern __typeof__(gs_pvr_vu_grow) gs_pvr_vu_grow __attribute__((weak));
 extern __typeof__(gs_pvr_vu_end) gs_pvr_vu_end __attribute__((weak));
+extern __typeof__(gs_pvr_vu_next) gs_pvr_vu_next __attribute__((weak));
 
 #define TA_VTX 0xE0000000u        /* PVR_CMD_VERTEX */
 #define TA_EOL 0xF0000000u        /* PVR_CMD_VERTEX_EOL */
@@ -252,7 +255,8 @@ uint32_t vu1n_ta_z(dc_vu1_ta_t *k, const uint32_t *w, uint32_t i, uint32_t n);
 #include <stddef.h>
 typedef char ta_off_check[(offsetof(dc_vu1_ta_t, kx) == 8 && offsetof(dc_vu1_ta_t, fu0) == 40 && offsetof(dc_vu1_ta_t, zadd) == 56
                            && offsetof(dc_vu1_ta_t, fogmask) == 60 && offsetof(dc_vu1_ta_t, c8) == 72
-                           && offsetof(dc_vu1_ta_t, last) == 104 && offsetof(dc_vu1_ta_t, pfx) == 128) ? 1 : -1];
+                           && offsetof(dc_vu1_ta_t, last) == 104 && offsetof(dc_vu1_ta_t, fan) == 124
+                           && offsetof(dc_vu1_ta_t, pfx) == 128) ? 1 : -1];
 #endif
 /* the packet's n vertices (g: first vertex qword) into the TA pool */
 static void ta_conv(dc_vu1_ta_t *k, const uint32_t *g, uint32_t n) {
@@ -278,11 +282,44 @@ static void ta_conv(dc_vu1_ta_t *k, const uint32_t *g, uint32_t n) {
     k->pre = TA_ADC(g + 12 * (n - 1)) ? 2 : 3;
     if (k->pre == 2) { ta_vert(k, g + 12 * (n - 2), k->pfx[0]); ta_vert(k, g + 12 * (n - 1), k->pfx[1]); }   /* unsent prefix */
 }
-typedef struct { dc_vu1_ta_t *k; const uint32_t *tag, *g; uint32_t n; } ta_arg_t;
+/* triangle fan (k->fan: the clipper's polygon packet): per drawn vertex i >= 2 the triangle (v0, v[i-1], v[i]) as one
+ * 3-entry strip, EOL on its last entry (the parser's vertex_kick case 5 / emit_tri); each vertex converted once
+ * (ta_vert depends on the words only) */
+static void ta_fan(dc_vu1_ta_t *k, const uint32_t *g, const uint32_t n) {
+    uint32_t e[3][8] __attribute__((aligned(8)));
+    uint32_t *d = k->d, *dend = k->dend, *ep = e[1], *ec = e[2], nput = 0;
+    int have = 0;                                   /* ep holds v[i-1] */
+    ta_vert(k, g, e[0]);
+    for (uint32_t i = 2; i < n; i++) {
+        const uint32_t *w = g + 12 * i;
+        if (TA_ADC(w)) { have = 0; continue; }
+        if (!have) ta_vert(k, w - 12, ep);
+        ta_vert(k, w, ec);
+        const uint32_t *const t[3] = { e[0], ep, ec };
+        for (int j = 0; j < 3; j++) {
+            if (d == dend) { k->d = d; d = gs_pvr_vu_grow(k); dend = k->dend; }
+            ta_put(d, t[j]); d += 8;
+        }
+        d[-8] = TA_EOL;
+        nput += 3;
+        uint32_t *const x = ep; ep = ec; ec = x; have = 1;
+    }
+    k->d = d; k->nput += nput; k->ntri += k->ndraw; k->nvtx += n; k->pre = 0; k->last = NULL;   /* sums over a batch */
+}
+/* the open fan batch (lib_emit: the clipper's polygons, DC_VU1_TA_BATCH): fb_k holds the running pool pointer and
+ * sums; fb_g / fb_n the last packet (still in VU memory at the close: pieces and fans alternate two buffers) */
+static dc_vu1_ta_t fb_k __attribute__((aligned(32)));
+static const uint32_t *fb_g;
+static uint32_t fb_n, fb_open;
+static int fb_end(void *p) { (void)p; SP_T(t8); gs_pvr_vu_end(&fb_k, fb_g, fb_n); fb_open = 0; SP_ACC(27, t8); return 0; }
+typedef struct { dc_vu1_ta_t *k; const uint32_t *tag, *g; uint32_t n, batch; } ta_arg_t;
 static int ta_run(void *p) {      /* caller FPSCR: scan, begin, convert, end; 0 = not taken */
     const ta_arg_t *a = (const ta_arg_t *)p;
     dc_vu1_ta_t *k = a->k;
     const uint32_t n = a->n, *g = a->g;
+    if (fb_open && !n) return 1;                  /* NLOOP 0 (an empty clipper polygon): the parser skips the tag before
+                                                   * PRE / PRIM (dc_gs_gif_stream), so it is a no-op inside the batch;
+                                                   * fb_g / fb_n stay on the last packet with vertices */
     SP_T(t5);
     uint32_t npos = 0, ndraw = 0, ilo = 0, ihi = 0, amin = 255; float qlo = 0.0f, qhi = 0.0f;
     for (uint32_t i = 0; i < n; i++) {    /* depth-fit extremes (first vertex with the min / max Q > 0), drawn count, */
@@ -299,19 +336,35 @@ static int ta_run(void *p) {      /* caller FPSCR: scan, begin, convert, end; 0 
     }
     k->npos = npos; k->ndraw = ndraw; k->amin = amin;
     if (npos) { k->qlo = qlo; k->zlo = ta_zf(g + 12 * ilo); k->qhi = qhi; k->zhi = ta_zf(g + 12 * ihi); }
-    SP_ACC(5, t5); SP_T(t6);
+    const int sf = ((a->tag[1] >> 15) & 7) == 5 ? 19 : 0;   /* stage profile: fans in stages 24-27 */
+    (void)sf;
+    SP_ACC(5 + sf, t5); SP_T(t6);
+    if (fb_open) {                                /* k == &fb_k: a batch-mode fan (other kicks close the batch first) */
+        if (gs_pvr_vu_next(a->tag, k)) {
+            SP_ACC(28, t6); SP_T(t7);
+            ta_fan(k, g, n); fb_g = g; fb_n = n;
+            SP_ACC(7 + sf, t7);
+            return 1;
+        }
+        fb_end(NULL);
+    }
+    k->fan = 0;                                   /* a gs_pvr.c without fans takes strips only and leaves it */
     if (!gs_pvr_vu_begin(a->tag, k)) return 0;
-    SP_ACC(6, t6); SP_T(t7);
-    ta_conv(k, g, n);
-    SP_ACC(7, t7); SP_T(t8);
+    SP_ACC(6 + sf, t6); SP_T(t7);
+    if (k->fan) {
+        k->nput = 0; k->ntri = 0; k->nvtx = 0;
+        ta_fan(k, g, n);
+        if (a->batch && gs_pvr_vu_next) { fb_g = g; fb_n = n; fb_open = 1; SP_ACC(7 + sf, t7); return 1; }
+    } else { ta_conv(k, g, n); k->nvtx = n; }
+    SP_ACC(7 + sf, t7); SP_T(t8);
     gs_pvr_vu_end(k, g, n);
-    SP_ACC(8, t8);
+    SP_ACC(8 + sf, t8);
     return 1;
 }
 /* 1 = the packet at qword ta (tag, n vertices) went to the TA pool directly */
-static int ta_direct(dc_vu1_t *v, uint32_t ta, uint32_t n) {
+static int ta_direct(dc_vu1_t *v, uint32_t ta, uint32_t n, uint32_t batch) {
     dc_vu1_ta_t k __attribute__((aligned(32)));
-    const ta_arg_t a = { &k, v->mem[ta].u, v->mem[ta + 1].u, n };
+    const ta_arg_t a = { batch ? &fb_k : &k, v->mem[ta].u, v->mem[ta + 1].u, n, batch };
     if (!dc_vu1_caller_fp(ta_run, (void *)&a)) return 0;
     dc_vu1_stats.xgkick++; dc_vu1_stats.ta_direct++;
 #if defined(DC_VU1_PROF) && defined(DC_VU_SH4)
@@ -441,9 +494,21 @@ AI void pass3(const float *K3, const dc_vq_t *in, const skrec_t *rec, dc_vq_t *o
 /* a GIF packet of the batch (tag at qword ta, n PACKED ST / RGBAQ / XYZF2 vertices): direct TA or XGKICK */
 static void kick(dc_vu1_t *v, const uint32_t ta, const uint32_t n) {
 #if DC_VU1_TA
-    if (dc_vu1_ta_on && gs_pvr_vu_begin && ta_direct(v, ta, n)) return;
+    if (dc_vu1_ta_on && gs_pvr_vu_begin && ta_direct(v, ta, n, 0)) return;
 #endif
     (void)n; dc_vu1_xgkick(v, ta);
+}
+/* the clipper's polygon (fan): may join the open batch; fan_close ends the batch before anything else reaches the GS */
+static void kick_fan(dc_vu1_t *v, const uint32_t ta, const uint32_t n) {
+#if DC_VU1_TA
+    if (dc_vu1_ta_on && gs_pvr_vu_begin && ta_direct(v, ta, n, 1)) return;
+#endif
+    (void)n; dc_vu1_xgkick(v, ta);
+}
+AI void fan_close(void) {
+#if DC_VU1_TA
+    if (fb_open) dc_vu1_caller_fp(fb_end, NULL);
+#endif
 }
 /* [lo, hi] (qwords) holds a constant the kernels cache (218-219, 730-731, 1016-1019) */
 AI int kc_hit(const uint32_t lo, const uint32_t hi) { return hi >= 218 && (lo <= 219 || (lo <= 731 && hi >= 730) || hi >= 1016); }
@@ -529,7 +594,7 @@ static void c_near_isect(clp_t *restrict c) {  /* 1682: the edge's point at w = 
     vst(&LM(c->vi6 + 2), c->f25);                              /* XYZF: near-plane z / fog from mem[220] */
     c->vi8++; c->vi6 += 4;
 }
-static void c_near_edge(clp_t *restrict c) {   /* 1633: edge (previous, next) against the near plane */
+static __attribute__((unused)) void c_near_edge(clp_t *restrict c) {   /* 1633: edge against the near plane (SH-4: near_plane) */
     dc_vq_t *const restrict m = c->m;
     c->L->I = 2048.0f;
     vcp0(c->f10, c->f14); vcp0(c->f11, c->f15); vcp0(c->f12, c->f16); vcp0(c->f13, c->f17);
@@ -576,11 +641,148 @@ static void c_xy_edge(clp_t *restrict c, const uint32_t cbit, const uint32_t pbi
     LM(c->L->top + 111).u[1] = c->link;
     c_xy_isect(c, ax);
 }
+#if defined(DC_VU_SH4) && DC_VU1N_ASM
+/* x / y plane in assembly (native_sh4.s vu1n_xyplane): the do c_xy_edge loop of one plane; 1 = not taken (|w| not
+ * normal), c / L untouched.  The C loop leaves c->f10-16, f18[ax], f25, f28 behind: nothing reads them after the plane
+ * (the next plane reloads f14-16, c_close overwrites f18 / f25 / f27 / f28, the polygon out reads memory only). */
+typedef struct { const float *cur; float *out; uint32_t k, ax4, pbit; float w; uint32_t clip; float q; uint32_t nout;
+                 uint32_t *link_dst, link; } vu1n_xyp_t;
+int vu1n_xyplane(vu1n_xyp_t *a);
+#ifdef DC_VU1N_XYCHECK
+uint32_t dc_vu1n_xyck[3];           /* tests: planes compared, planes differing, planes not taken */
+#endif
+static void xy_plane(clp_t *restrict c, uint32_t k, const uint32_t pbit, const int ax) {
+    dc_vq_t *const m = c->m;
+    const uint32_t top = c->L->top;
+    vu1n_xyp_t a = { &LM(c->vi14).f[0], &LM(c->vi6).f[0], k, (uint32_t)ax * 4, pbit, c->f18[3], c->L->clip, c->L->Q, 0,
+                     &LM(top + 111).u[1], c->link };
+#ifdef DC_VU1N_XYCHECK   /* both ways from the same state: memory TOP+110..TOP+495, clip, Q, vi6 / vi8 / vi14 */
+    static dc_vq_t s0[386], s1[386];
+    memcpy(s0, &m[top + 110], sizeof s0);
+    const int r = vu1n_xyplane(&a);
+    if (r) { dc_vu1n_xyck[2]++; do c_xy_edge(c, pbit << 6, pbit, ax); while (--k); return; }
+    memcpy(s1, &m[top + 110], sizeof s1); memcpy(&m[top + 110], s0, sizeof s0);
+    const uint32_t vi6 = c->vi6, vi8 = c->vi8, vi14 = c->vi14;
+    do c_xy_edge(c, pbit << 6, pbit, ax); while (--k);
+    dc_vu1n_xyck[0]++;
+    if (memcmp(s1, &m[top + 110], sizeof s1) || a.clip != c->L->clip || vu_f2u(a.q) != vu_f2u(c->L->Q)
+        || vi6 + 4 * a.nout != c->vi6 || vi8 + a.nout != c->vi8 || vi14 + 4 * a.k != c->vi14) dc_vu1n_xyck[1]++;
+#else
+    if (vu1n_xyplane(&a)) { do c_xy_edge(c, pbit << 6, pbit, ax); while (--k); return; }
+    c->vi14 += 4 * k; c->vi6 += 4 * a.nout; c->vi8 += a.nout; c->L->clip = a.clip; c->L->Q = a.q;
+#endif
+}
+#endif
+#if defined(DC_VU_SH4) && DC_VU1N_ASM
+/* near plane in assembly (native_sh4.s vu1n_nearplane): the do c_near_edge loop.  The C loop leaves c->f10-17, f18.w,
+ * f25, f27, f28 and L->I behind: nothing reads them after the loop (c_close overwrites f18 / f25 / f27 / f28, the cull
+ * reloads f14-16 and sets L->I, the x / y planes reload f14-16 and copy f10-12 from them). */
+typedef struct { const float *cur; float *out; uint32_t k; float f19z, f19w; const dc_vq_t *m220, *m731; float q;
+                 uint32_t nout; uint32_t *link_dst, link, f28w; } vu1n_nrp_t;
+int vu1n_nearplane(vu1n_nrp_t *a);
+#ifdef DC_VU1N_XYCHECK
+uint32_t dc_vu1n_nrck[2];           /* tests: near loops compared, differing */
+#endif
+static void near_plane(clp_t *restrict c, uint32_t k) {
+    dc_vq_t *const m = c->m;
+    const uint32_t top = c->L->top;
+    vu1n_nrp_t a = { &LM(c->vi14).f[0], &LM(c->vi6).f[0], k, c->f19[2], c->f19[3], &m[220], &m[731], c->L->Q, 0,
+                     &LM(top + 111).u[1], c->link, vu_f2u(c->f28[3]) };
+#ifdef DC_VU1N_XYCHECK   /* both ways from the same state: memory TOP+110..TOP+495 and 220 / 731, Q, vi6 / vi8 / vi14 */
+    static dc_vq_t s0[386], s1[386];
+    dc_vq_t z0[2], z1[2];
+    memcpy(s0, &m[top + 110], sizeof s0); z0[0] = m[220]; z0[1] = m[731];
+    vu1n_nearplane(&a);
+    memcpy(s1, &m[top + 110], sizeof s1); z1[0] = m[220]; z1[1] = m[731];
+    memcpy(&m[top + 110], s0, sizeof s0); m[220] = z0[0]; m[731] = z0[1];
+    const uint32_t vi6 = c->vi6, vi8 = c->vi8, vi14 = c->vi14;
+    do c_near_edge(c); while (--k);
+    dc_vu1n_nrck[0]++;
+    if (memcmp(s1, &m[top + 110], sizeof s1) || memcmp(&z1[0], &m[220], 16) || memcmp(&z1[1], &m[731], 16)
+        || vu_f2u(a.q) != vu_f2u(c->L->Q) || vi6 + 4 * a.nout != c->vi6 || vi8 + a.nout != c->vi8 || vi14 + 4 * a.k != c->vi14)
+        dc_vu1n_nrck[1]++;
+#else
+    vu1n_nearplane(&a);
+    c->vi14 += 4 * k; c->vi6 += 4 * a.nout; c->vi8 += a.nout; c->L->Q = a.q; c->L->I = 2048.0f;
+#endif
+}
+#endif
+/* clip setup (1208-1340 after the register save): VF19.w, Q, VF19.z, mem[220].z, mem[TOP+111], polygon buffer A */
+AI void clip_setup_c(clp_t *restrict c, lib_t *L, dc_vq_t *m, const dc_vq_t *g, const uint32_t t, const uint32_t top,
+                     const uint32_t vi13) {
+    float x22[4], x21[4], x26[4], x25[4], x30[4], x29[4];
+    c->f19[3] = m[506].f[3];
+    L->Q = vu_div(1.0f, c->f19[3]);
+    {
+        uint32_t w22 = g[3 * t + 2].u[3] & 0x3FFF, w26 = g[3 * t + 5].u[3] & 0x3FFF, w30 = g[3 * t + 8].u[3] & 0x3FFF;
+        L->I = 2048.0f;
+        for (int k = 0; k < 3; k++) {
+            x22[k] = (float)(int32_t)g[3 * t + 2].u[k] * 0.0625f; x26[k] = (float)(int32_t)g[3 * t + 5].u[k] * 0.0625f;
+            x30[k] = (float)(int32_t)g[3 * t + 8].u[k] * 0.0625f;
+        }
+        x22[3] = (float)(int32_t)w22 * 0.0625f; x26[3] = (float)(int32_t)w26 * 0.0625f; x30[3] = (float)(int32_t)w30 * 0.0625f;
+        for (int k = 0; k < 4; k++) {
+            x21[k] = (float)(int32_t)g[3 * t + 1].u[k]; x25[k] = (float)(int32_t)g[3 * t + 4].u[k]; x29[k] = (float)(int32_t)g[3 * t + 7].u[k];
+        }
+    }
+    c->f19[2] = 0.0f + L->Q;
+    {
+        const float z10 = m[730].f[2] * c->f19[2];
+        m[220].f[2] = z10 + m[731].f[2];                       /* near-plane Z */
+    }
+    LM(top + 111).u[0] = 0; LM(top + 384).u[0] = 3;
+    {   /* polygon buffer A: ST, RGBA (float), XYZF (float), clip; vertex 0 again at the end */
+        dc_vq_t *p = &LM(top + 384);
+        cpq(&p[1], &g[3 * t]); vst(&p[2], x21); vst(&p[4], L->cq[t]);
+        cpq(&p[5], &g[3 * t + 3]); vst(&p[6], x25); vst(&p[8], L->cq[t + 1]);
+        cpq(&p[9], &g[3 * t + 6]); vst(&p[10], x29); vst(&p[12], L->cq[t + 2]);
+        cpq(&p[13], &g[3 * t]); vst(&p[14], x21); vst(&p[16], L->cq[t]);
+        LM(top + 111).u[3] = vi13;
+        if (!(vi13 & 16)) { x22[0] -= L->I; x22[1] -= L->I; x26[0] -= L->I; x26[1] -= L->I; x30[0] -= L->I; x30[1] -= L->I; }
+        vst(&p[3], x22); vst(&p[7], x26); vst(&p[11], x30); vst(&p[15], x22);
+    }
+}
+#if defined(DC_VU_SH4) && DC_VU1N_ASM
+/* clip setup in assembly (native_sh4.s vu1n_clipsetup): clip_setup_c, when the triangle's packet qwords do not cover
+ * mem[220] (written between the program's reads of them) */
+typedef struct { const dc_vq_t *g; const float *cq; dc_vq_t *m, *p, *s111; uint32_t vi13; float q, f19z, f19w; } vu1n_cs_t;
+void vu1n_clipsetup(vu1n_cs_t *a);
+#ifdef DC_VU1N_XYCHECK
+uint32_t dc_vu1n_csck[2];           /* tests: setups compared, differing */
+#endif
+static void clip_setup(clp_t *restrict c, lib_t *L, dc_vq_t *m, const dc_vq_t *g, const uint32_t t, const uint32_t top,
+                       const uint32_t vi13) {
+    vu1n_cs_t a = { &g[3 * t], L->cq[t], m, &LM(top + 384), &LM(top + 111), vi13, 0.0f, 0.0f, 0.0f };
+#ifdef DC_VU1N_XYCHECK   /* both ways from the same state: memory TOP+110..TOP+495 and 220, Q, I, VF19 */
+    static dc_vq_t s0[386], s1[386];
+    dc_vq_t z0 = m[220], z1;
+    memcpy(s0, &m[top + 110], sizeof s0);
+    vu1n_clipsetup(&a);
+    memcpy(s1, &m[top + 110], sizeof s1); z1 = m[220];
+    memcpy(&m[top + 110], s0, sizeof s0); m[220] = z0;
+    clip_setup_c(c, L, m, g, t, top, vi13);
+    dc_vu1n_csck[0]++;
+    if (memcmp(s1, &m[top + 110], sizeof s1) || memcmp(&z1, &m[220], 16) || vu_f2u(a.q) != vu_f2u(L->Q)
+        || vu_f2u(a.f19z) != vu_f2u(c->f19[2]) || vu_f2u(a.f19w) != vu_f2u(c->f19[3]) || L->I != 2048.0f) dc_vu1n_csck[1]++;
+#else
+    vu1n_clipsetup(&a);
+    L->I = 2048.0f; L->Q = a.q; c->f19[2] = a.f19z; c->f19[3] = a.f19w;
+#endif
+}
+#endif
+#if defined(DC_VU_SH4) && DC_VU1N_ASM
+/* polygon out in assembly (native_sh4.s vu1n_polyout): the 1590 loop below over k >= 1 vertices */
+void vu1n_polyout(const float *src, uint32_t *dst, uint32_t k);
+#ifdef DC_VU1N_XYCHECK
+uint32_t dc_vu1n_pock[2];           /* tests: polygons compared (assembly out, C over it), differing */
+#endif
+#endif
 /* the clip path (1186-1297) for triangle t: register save, clipper, the polygon packet */
 static void lib_clip(dc_vu1_t *v, lib_t *L, const uint32_t t, const uint32_t vi7) {
     dc_vq_t *const restrict m = v->mem;   /* writes: TOP+110.. scratch, save areas, polygon buffers, pieces, mem[220].z;
                                              never the packet (L->g) or the clip values (L->cq) read here */
     dc_vu1_stats.lib_clip++;
+    SP_T(t16);
     const uint32_t top = L->top, *oc = L->oc;
     const dc_vq_t *const g = L->g;
     const uint32_t vi13 = (oc[t] | oc[t + 1] | oc[t + 2]) & 976;
@@ -617,39 +819,14 @@ static void lib_clip(dc_vu1_t *v, lib_t *L, const uint32_t t, const uint32_t vi7
     vld(c->f28, &g[3 * t + 6]);                                /* VF28 = ST of vertex t + 2: a near point's ST w lane */
     for (int k = 0; k < 4; k++) c->f10[k] = c->f11[k] = 0.0f;   /* the rest: written before any read */
     vld(c->f25, &g[3 * t + 4]); vset(c->f27, L->cq[t + 1]);
-    float x22[4], x21[4], x26[4], x25[4], x30[4], x29[4];
-    c->f19[3] = m[506].f[3];
-    L->Q = vu_div(1.0f, c->f19[3]);
-    {
-        uint32_t w22 = g[3 * t + 2].u[3] & 0x3FFF, w26 = g[3 * t + 5].u[3] & 0x3FFF, w30 = g[3 * t + 8].u[3] & 0x3FFF;
-        L->I = 2048.0f;
-        for (int k = 0; k < 3; k++) {
-            x22[k] = (float)(int32_t)g[3 * t + 2].u[k] * 0.0625f; x26[k] = (float)(int32_t)g[3 * t + 5].u[k] * 0.0625f;
-            x30[k] = (float)(int32_t)g[3 * t + 8].u[k] * 0.0625f;
-        }
-        x22[3] = (float)(int32_t)w22 * 0.0625f; x26[3] = (float)(int32_t)w26 * 0.0625f; x30[3] = (float)(int32_t)w30 * 0.0625f;
-        for (int k = 0; k < 4; k++) {
-            x21[k] = (float)(int32_t)g[3 * t + 1].u[k]; x25[k] = (float)(int32_t)g[3 * t + 4].u[k]; x29[k] = (float)(int32_t)g[3 * t + 7].u[k];
-        }
-    }
-    c->f19[2] = 0.0f + L->Q;
-    {
-        const float z10 = m[730].f[2] * c->f19[2];
-        m[220].f[2] = z10 + m[731].f[2];                       /* near-plane Z */
-    }
-    LM(top + 111).u[0] = 0; LM(top + 384).u[0] = 3;
-    {   /* polygon buffer A: ST, RGBA (float), XYZF (float), clip; vertex 0 again at the end */
-        dc_vq_t *p = &LM(top + 384);
-        cpq(&p[1], &g[3 * t]); vst(&p[2], x21); vst(&p[4], L->cq[t]);
-        cpq(&p[5], &g[3 * t + 3]); vst(&p[6], x25); vst(&p[8], L->cq[t + 1]);
-        cpq(&p[9], &g[3 * t + 6]); vst(&p[10], x29); vst(&p[12], L->cq[t + 2]);
-        cpq(&p[13], &g[3 * t]); vst(&p[14], x21); vst(&p[16], L->cq[t]);
-        LM(top + 111).u[3] = vi13;
-        if (!(vi13 & 16)) { x22[0] -= L->I; x22[1] -= L->I; x26[0] -= L->I; x26[1] -= L->I; x30[0] -= L->I; x30[1] -= L->I; }
-        vst(&p[3], x22); vst(&p[7], x26); vst(&p[11], x30); vst(&p[15], x22);
-    }
+#if defined(DC_VU_SH4) && DC_VU1N_ASM
+    if (220 - (top + 113 + 3 * t) > 8) clip_setup(c, L, m, g, t, top, vi13);   /* else the packet qwords cover mem[220] */
+    else
+#endif
+    clip_setup_c(c, L, m, g, t, top, vi13);
     c->vi14 = top + 384; c->vi6 = top + 432;
     int out = 1;
+    SP_ACC(16, t16); SP_T(t17);
     if (vi13 & 16) {                                           /* near plane (1431), then the winding cull (1787) */
         uint32_t k = LM(c->vi14).u[0] & 0xFFFF; c->vi14++;
         if (k) {
@@ -658,7 +835,11 @@ static void lib_clip(dc_vu1_t *v, lib_t *L, const uint32_t t, const uint32_t vi7
             vld(c->f14, &LM(c->vi14)); vld(c->f15, &LM(c->vi14 + 1)); vld(c->f16, &LM(c->vi14 + 2)); vld(c->f17, &LM(c->vi14 + 3));
             c->vi14 += 4;
             c->link = 1450;
+#if defined(DC_VU_SH4) && DC_VU1N_ASM
+            near_plane(c, k);
+#else
             do c_near_edge(c); while (--k);
+#endif
         }
         LM(top + 111).u[3] = 960;
         c_close(c);
@@ -680,6 +861,7 @@ static void lib_clip(dc_vu1_t *v, lib_t *L, const uint32_t t, const uint32_t vi7
         }
         out = c->vi8 != 0;
     }
+    SP_ACC(17, t17); SP_T(t18);
     if (out) {
         static const struct { uint16_t bit, pbit, ax, neg, link; } pl[4] = {
             { 128, 2, 0, 1, 1488 }, { 64, 1, 0, 0, 1520 }, { 512, 8, 1, 1, 1552 }, { 256, 4, 1, 0, 1584 } };
@@ -695,15 +877,40 @@ static void lib_clip(dc_vu1_t *v, lib_t *L, const uint32_t t, const uint32_t vi7
                 vld(c->f14, &LM(c->vi14)); vld(c->f15, &LM(c->vi14 + 1)); vld(c->f16, &LM(c->vi14 + 2));
                 c->vi14 += 4;
                 c->link = pl[p].link;
+#if defined(DC_VU_SH4) && DC_VU1N_ASM
+                xy_plane(c, k, pl[p].pbit, pl[p].ax);
+#else
                 do c_xy_edge(c, (uint32_t)pl[p].pbit << 6, pl[p].pbit, pl[p].ax); while (--k);
+#endif
             }
             c_close(c);
         }
+        SP_ACC(18, t18); SP_T(t19);
         {   /* 1590: the polygon out: ST, RGBA FTOI0, XYZF + 2048 FTOI4 */
             uint32_t k = LM(c->vi14).u[0] & 0xFFFF; c->vi14++;
             c->vi8 = k;
             L->I = 2048.0f;
             uint32_t o = c->vi4;
+#if defined(DC_VU_SH4) && DC_VU1N_ASM && !defined(DC_VU1N_XYCHECK)
+            if (k) { vu1n_polyout(&LM(c->vi14).f[0], &LM(o).u[0], k); c->vi14 += 4 * k; k = 0; }
+#elif defined(DC_VU_SH4) && DC_VU1N_ASM
+            if (k) {   /* tests: both ways from the same state, the piece buffer compared */
+                static dc_vq_t s0[3 * 16];
+                const uint32_t kk = k < 16 ? k : 16;
+                vu1n_polyout(&LM(c->vi14).f[0], &LM(o).u[0], kk);
+                memcpy(s0, &LM(o), 48 * kk);
+                dc_vu1n_pock[0]++;
+                for (uint32_t i = 0; i < kk; i++) {
+                    float s1[4], s2[4];
+                    vld(s1, &LM(c->vi14 + 4 * i + 1)); vld(s2, &LM(c->vi14 + 4 * i + 2));
+                    s2[0] = s2[0] + 2048.0f; s2[1] = s2[1] + 2048.0f;
+                    for (int j = 0; j < 4; j++) { s1[j] = vu_ftoi(s1[j], 1.0f); s2[j] = vu_ftoi(s2[j], 16.0f); }
+                    if (memcmp(&s0[3 * i], &LM(c->vi14 + 4 * i), 16) || memcmp(&s0[3 * i + 1], s1, 16) || memcmp(&s0[3 * i + 2], s2, 16)) {
+                        dc_vu1n_pock[1]++; break;
+                    }
+                }
+            }
+#endif
             for (; k; k--) {
                 float s0[4], s1[4], s2[4];
                 vld(s0, &LM(c->vi14)); vld(s1, &LM(c->vi14 + 1)); vld(s2, &LM(c->vi14 + 2));
@@ -713,10 +920,13 @@ static void lib_clip(dc_vu1_t *v, lib_t *L, const uint32_t t, const uint32_t vi7
                 vst(&LM(o), s0); vst(&LM(o + 1), s1); vst(&LM(o + 2), s2); o += 3;
             }
         }
+        SP_ACC(19, t19);
     }
     /* 1278: the polygon packet: tag, NLOOP | EOP, PRE / PRIM from mem[220].y; XGKICK; next piece buffer */
+    SP_T(t20);
     cpq(&LM(vi9), &L->tag); LM(vi9).u[0] = (c->vi8 | 0x8000) & 0xFFFF; LM(vi9).u[1] = m[220].u[1];
-    dc_vu1_xgkick(v, vi9);
+    kick_fan(v, vi9, c->vi8 & 0x7FFF);             /* direct TA as a triangle fan when gs_pvr.c takes it, else XGKICK */
+    SP_ACC(20, t20);
     L->np++;
     L->p4 = top + 224 + (L->np & 1) * 80;
 }
@@ -762,9 +972,10 @@ static int lib_emit(dc_vu1_t *v, const uint32_t top, const uint32_t n, const uin
             continue;
         }
         if (cnt) {                                        /* the piece ends: its last vertex, tag, XGKICK */
+            fan_close();
             cp3(&m[L.p4], &g[3 * t + 3]); cnt++;
             cpq(&m[pt], &L.tag); m[pt].u[0] = cnt | 0x8000;
-            { LP_T0(tk); kick(v, pt, cnt); LP_ADD(3, tk); }
+            { LP_T0(tk); SP_T(t23); kick(v, pt, cnt); SP_ACC(23, t23); LP_ADD(3, tk); }
             cnt = 0; L.np++;
             L.p4 = top + 224 + (L.np & 1) * 80;
         }
@@ -778,10 +989,11 @@ static int lib_emit(dc_vu1_t *v, const uint32_t top, const uint32_t n, const uin
     }
     {
         LP_T0(tk);
+        fan_close();
         if (cnt) {
             cp3(&m[L.p4], &g[3 * n - 3]); cnt++;
             cpq(&m[pt], &L.tag); m[pt].u[0] = cnt | 0x8000;
-            kick(v, pt, cnt);
+            { SP_T(t23); kick(v, pt, cnt); SP_ACC(23, t23); }
         } else { m[P].u[0] = 0x8000; dc_vu1_xgkick(v, P); }
         LP_ADD(3, tk);
     }
@@ -797,6 +1009,32 @@ static int lib_emit(dc_vu1_t *v, const uint32_t top, const uint32_t n, const uin
     return 0;
 }
 
+#if defined(DC_VU_SH4) && DC_VU1N_ASM
+/* the library path's pass 2 of an unskinned program in assembly (native_sh4.s vu1n_p2l_*): pass2_c lib 1 */
+#ifdef DC_VU1N_XYCHECK
+uint32_t dc_vu1n_p2ck[2];           /* tests: batches compared, batches differing */
+#endif
+static uint32_t pass2_lib(const float *K, const dc_vq_t *in, dc_vq_t *o0, const uint32_t n, hist_t *h, const int fl,
+                          float (*cq)[4]) {
+    vu1n_p2_t a __attribute__((aligned(8))) = { K, in, NULL, o0, n, NULL, { (uint32_t)(uintptr_t)cq, 0 },
+                                                { h->a0, h->a1, h->a2, h->b0, h->b1, h->b2, h->cs, h->q } };
+    const uint32_t r = (fl & K_PRELIT) ? ((fl & K_ITOF_UV) ? vu1n_p2l_PI(&a) : vu1n_p2l_P(&a))
+                     : ((fl & K_ITOF_UV) ? vu1n_p2l_LI(&a) : vu1n_p2l_L(&a));
+#ifdef DC_VU1N_XYCHECK   /* both ways: the packet's GIF qwords, the clip array, the flag sum, the cull history / Q */
+    {
+        static dc_vq_t s[3 * NV_MAX]; static float c2[NV_MAX][4];
+        hist_t h2 = *h;
+        memcpy(s, o0, 48 * n);
+        const uint32_t g = pass2_c(K, in, NULL, o0, n, &h2, fl, 1, c2);
+        dc_vu1n_p2ck[0]++;
+        if (g != (r & 0xFFFF) || memcmp(s, o0, 48 * n) || memcmp(c2, cq, 16 * n) || memcmp(&h2, a.h, sizeof a.h))
+            dc_vu1n_p2ck[1]++;
+    }
+#endif
+    h->a0 = a.h[0]; h->a1 = a.h[1]; h->a2 = a.h[2]; h->b0 = a.h[3]; h->b1 = a.h[4]; h->b2 = a.h[5]; h->cs = a.h[6]; h->q = a.h[7];
+    return r & 0xFFFF;
+}
+#endif
 /* fl: K_*; first / cont: batch entry pcs (the TPC after the MSCAL 0 init / after a batch's E-bit delay slot); ret: the
  * program's JALR return address (the library's VI15) */
 /* The library path (lib_emit): the whole batch in C with the program's VI6 and clip w, then the library.  One copy for
@@ -812,14 +1050,22 @@ static __attribute__((noinline)) int lib_path(dc_vu1_t *v, const uint32_t top, c
     float cq[NV_MAX][4];
     hist_t h = *h0;
     LP_T0(t0);
+    SP_T(t21);
+#if defined(DC_VU_SH4) && DC_VU1N_ASM
+    const uint32_t gsum = (fl & (K_SKIN2 | K_SKIN1)) ? pass2_c(K, in, rec, o0, n, &h, fl, 1, cq) : pass2_lib(K, in, o0, n, &h, fl, cq);
+#else
     const uint32_t gsum = pass2_c(K, in, rec, o0, n, &h, fl, 1, cq);
+#endif
     if (!(fl & K_PRELIT)) pass3(K3, in, rec, o0, n, fl);
+    SP_ACC(21, t21);
     LP_ADD(0, t0);
     if ((m[top + 112].u[0] & 0x7FFF) != n) return 1;             /* the library walks the tag's NLOOP */
     const float f16n[4] = { K[28], K[30], h.cs, K[32] };          /* VF16 at the JALR */
     float ii = vu_u2f(0x437F0000u);
     LP_T0(t1);
+    SP_T(t22);
     const int r = lib_emit(v, top, n, gsum, cq, f16n, ret, &h.q, &ii);
+    SP_ACC(22, t22);
     LP_ADD(1, t1);
     dc_vu1_stats.native_lib++; dc_vu1n_lib_last = (uint32_t)r;
     vset(v->vf[16], f16n);
@@ -836,7 +1082,7 @@ static __attribute__((noinline)) int lib_path(dc_vu1_t *v, const uint32_t top, c
     return -1;
 }
 #if defined(DC_VU1N_SPROF) && defined(DC_VU_SH4)
-uint64_t dc_vu1n_sp[16]; uint32_t dc_vu1n_spc[16], dc_vu1n_spv;
+uint64_t dc_vu1n_sp[29]; uint32_t dc_vu1n_spc[29], dc_vu1n_spv;
 #endif
 AI int batch(dc_vu1_t *v, uint32_t pc, const uint32_t first, const uint32_t cont, const uint32_t ret, const int fl) {
     if (pc != first && pc != cont) return 0;

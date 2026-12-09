@@ -80,13 +80,30 @@ pack. Residency, identity, disc and RAM follow from that.
   - SVR parse `func_005343A0` reads only the chunk headers (GBIX/TIPS/TIPM/REGS skipped by length) and the first
     8 bytes of PVRT data (copied to obj+8; mip count `func_005341F0(w, h, PVRT length - 8)`); it stops at PVRT and
     returns the payload pointer. Callers: `func_0051EEE0` (stores it at obj+0x30), `func_00535360` / `func_005354F0`,
-    `func_00504520`, CSD `func_004F64E0` (memcpy of the whole SVR into a shared staging buffer, upload, obj+0x30 = 0),
+    `func_00504520` (texture flag 2: uploads from a cached COPY of the payload, `func_005041B0`, see below), CSD
+    `func_004F64E0` (memcpy of the whole SVR into a shared staging buffer, upload, obj+0x30 = 0),
     `NeParticle_Texture_vfunc02` (payload = embedded SVR + 0x20). obj+0x30 is read by `func_00528400` /
     `func_00524E00` (GS residency re-uploads), which pass it to the same packet builders.
   - Packet builders `func_00534AB0` / `func_00535080`: the payload pointer is only handed to `func_00534F30`
     (stored into the DMA tag, `sw t3, 0x74`) / `func_00538C00` and advanced by CLUT/level sizes; never dereferenced.
   - So the payload is read only as a DMA REF source (and copied whole by the CSD path). On DC the DMA walker
     (`dc_ps2hw.c`) passes REF sources zero-copy to `dc_gs_gif_stream`, so the backend sees the source address.
+  - Payload cache `func_005041B0(key = payload, size, name)` (only caller `func_00504520`; size = GS payload bytes from
+    the header, `func_005344D0`): map (key, name) -> `Heap_Alloc(size)` + `memcpy(size)`, refcounted, freed by
+    `func_005042D0`; `func_00504520` uploads from the returned copy (flag 0x8000). The size is the ORIGINAL payload,
+    not the leaf: native data past it (baked T8 16-bit = 2x, T4 bake 4x, the PAL4 tail ~128-160 B, .nep blocks
+    appended to the leaf) was cut off and the upload DMA'd heap bytes into VRAM (title screen 2026-12-08: blocky
+    tiles on the castle (Werehog chara01_00/01 ARGB4444 256x256), the horizon (gaia01/02) and the START GAME /
+    OPTIONS labels (sys00), right halves garbage; `HEAP_ALLOC TEMP 0x10200 / 0x10400` from 0x8c114c06 =
+    `func_005041B0`). b19 AFS scan: 6742 of 6743 baked leaves and 13873 of 14792 PAL4 / direct leaves exceed their
+    span; VQ leaves fit. Fix: `__wrap_func_005041B0` (gs_pvr.c, `ld --wrap`, Makefile GAME_WRAPS) sizes the copy with
+    `gs_pvr_leaf_bytes` (stub + block + data; never below the GS size: VQ leaves end inside it) and moves an appended .nep block
+    behind the stub of the copy. Test: `pvrtest_inl` row D (the copy, mocked `__real_func_005041B0` with heap garbage
+    after the block); its cells are also compared with the host decode of each leaf (`check_inl.py RUN INL_DIR`),
+    including a baked-T4 128x64 ARGB4444 VQ with an 80-entry codebook and a 64x128 VQ. In game (b19 + this fix,
+    `build-pvr/game/build_lc19.sh`): title, SELECT FILE thumbnails and the highlighted Options row are clean. The
+    rectangular small-codebook VQ textures there (ui_fs_11, ui_mf_02/03) were never the fault: loads read back exact,
+    the binds match their records and VRAM stays intact (diagnostic build `build-pvr/game/lc19d`).
 - Leaf format (`pvrtex.h`): original header bytes unchanged (PVRT length too), then at the payload's first byte a
   16-byte stub {'PVN1', check, block offset, original payload span} and the block {nrec, data offset, svr id} +
   records (the same 32-byte records as the pack, data offsets from the block) + the original payload offset of each
@@ -588,7 +605,15 @@ When it is full, a new upload is not identified, so its texture is not bound (`n
 - The texture wall lost 22,978 in b17 and 18,142 in w6.
 - Which textures were lost depends on the phase order. A run of phases 0/4/5/11 drew the drum but lost the rock in
   front of the phase 11 camera (63,570 vertices).
-The table now holds 512 entries (`UPL_MAX`, about 150 B each: +48 KiB bss). With it, no run prints the warning. The
+The table now holds 512 entries (`UPL_MAX`, about 150 B each: +48 KiB bss). With it, no run prints the warning. Lookups do not
+scan the tables: `ub0`/`ub1` hold each upload's GS block range (4 B per slot), `dtm` marks the DT-bound views,
+`upl[].vhead` chains an upload's views and `vh` hashes live views by TBP0. Chains keep ascending view index, so
+every lookup returns the view the full scans returned and views are freed in the same order (`tests/pvr/pvrtest_scan.c`:
+table / VRAM / lookup digests identical to the scanning version with both tables full; `check_scan.py`). Before, every
+IMAGE upload read 512 upload slots and 384 views at 140 / 80 B strides (b19 title: `gs_write` 7.7 + `upl_release`
+2.9 ms per 28.8 ms frame, SH-4 profile). Emulator: b19 title phase 29.7 -> 22.7 ms per frame (`tests/aica/title_bgm.pad`,
+`tools/prof/framestat.py`, `build-pvr/game/run_scan19_title` vs `build/run_b19_title`); pvrtest_scan upload start
+112 -> 68 us with both tables full. The
 only vertices left undrawn are 1,632 in the texture wall: 408 failed palette binds of its 425 textures, which are not
 planned for baking.
 A run without spills is the reference: 1 MiB pool, 1.5 MiB vertex buffer, phases 4 and 11 (`run_w6g`). The streamed

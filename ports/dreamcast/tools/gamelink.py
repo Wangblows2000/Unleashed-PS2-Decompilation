@@ -1058,6 +1058,12 @@ def data_entries(img, word, known):
         if (pmf or (f >> 16 == 0x27BD and f & 0x8000)) and bound(v): out.add(v)
     return out
 OVL_LO, OVL_HI = 0x008CEA00, 0x009A6980   # MWo3 overlay regions (tools/overlays.py); not in the SLUS image
+def ovl_code(a): return OVL_LO <= a < OVL_HI   # overlay code: per-overlay SH-4 images (tools/overlays.py), not the main closure
+def ovl_thunk_asm(k, s, a):
+    """stubs.c thunk for overlay function s (PS2 address a) named by main code: r1 = a, jump to dc_ovl_tramp
+    (src/platform/dc_overlay.c), which enters the resident overlay's SH-4 function with the caller's arguments and PR"""
+    return (f'__asm__(".section .text.ovlthunk{k},\\"ax\\"\\n.align 2\\n.global _{s}\\n_{s}:\\n\\tmov.l 1f, r1\\n\\tmov.l 2f, r0\\n'
+            f'\\tjmp @r0\\n\\tnop\\n.align 2\\n1: .long 0x{a:08X}\\n2: .long _dc_ovl_tramp\\n.text\\n");\n')
 # Link-level translation-failure classes (docs/ABI_AUDIT.md section 18, tools/audit/xlfail.py):
 # a func_/lbl_ name whose address is neither code nor overlay region is DATA (s32_func_0031D500 passes the
 # destructor-chain node func_008867F0 to __register_global_object; func_0053B9D0 / 0053B610 pass lbl_0086FF30 ==
@@ -1165,6 +1171,7 @@ def main(roots):
     vtabs = vtable_slots(img, inv); vt_done = set(); inv_sorted = sorted(inv); mvt_cache = {}; scanned = set()
     want = list(roots); seen = set(); objs = []; addr_sym = {}; done_src = set(); defined = set(); undef = set(); fails = []; aliases = {}; mwref = {}; defmw = {}; owner_obj = {}
     absdata = {}; cfree = {}   # data-address func_/lbl_ names -> address; C++ free-function refs -> func_ADDR
+    ovlref = {}   # overlay-region code (tools/overlays.py images, not the main image): symbol -> PS2 address
     # Parallel build: the closure walk below stays serial (deterministic link order and duplicate handling);
     # a pool compiles the units of pending symbols ahead of it. Each unit is built once (futures keyed by unit).
     pool = UnitPool(JOBS); unit_addr = {}; linked_units = []   # (path, inst) -> address its build was given
@@ -1221,6 +1228,33 @@ def main(roots):
     # s32 -> high word lost). Translated from the binary instead (src/prof/patches/softfp_abi.md).
     t = time.time(); fpb = fpbit_users(by_addr); stat_add('fp-bit user scan', time.time() - t)
     force_bin |= fpb; print(f'fp-bit: {len(fpb)} decomp units calling soft-double routines translated from the binary')
+    # register forwarders (docs/ABI_AUDIT.md section 21): the original ends a path in a computed tail call that passes
+    # its incoming a0-t3 / f12-f19 on (`lw R, k(B); jr R`, not a jump table): the particle allocator trampolines
+    # 0x108500 / 0x1084F0 (`lw v0, -0x7540(gp); jr v0`), MW virtual-call tail thunks. Their decomp C++ calls the pointer
+    # with fewer arguments than it forwards (`void func_00108500() { D_00870A30(); }`): GCC passes the rest only by not
+    # touching r4-r7 / fr4-fr11, and native-prototype narrowing cut the 0x108500 row to 0 0, so translated callers passed
+    # no size (HEAP_ALLOC BAD 0x125A300). Translated from the binary, mips2c forwards every argument explicitly.
+    def ind_forwarder(a):
+        """True when the original function at a ends a path in `lw R, k(B); jr R` (R != ra) whose base B is not a jump
+        table address (`addu B, index, table` right before the load): a computed tail call that forwards a0-t3 / f12-f19."""
+        k = bisect.bisect_right(inv_sorted2, a); end = min(inv_sorted2[k] if k < len(inv_sorted2) else a + 0x800, a + 0x800)
+        word = lambda pc: struct.unpack_from('<I', elf, pc - 0xD0000 + 0x200)[0] if pc >= a else 0
+        for pc in range(a + 4, end, 4):
+            w = word(pc)
+            if w & 0xFC1FF83F != 0x8 or (w >> 21) & 31 == 31: continue          # jr R, R != ra
+            r = (w >> 21) & 31; q = pc - 4
+            if word(q) == 0 and q > a: q -= 4                                     # one nop between load and jump
+            lw = word(q)
+            if lw >> 26 != 0x23 or (lw >> 16) & 31 != r: continue                # R loaded just before the jump
+            b, t = (lw >> 21) & 31, word(q - 4)
+            if t >> 26 == 0 and t & 0x3F in (0x21, 0x2D) and (t >> 11) & 31 == b and (t >> 16) & 31 and (t >> 21) & 31:
+                continue                                                          # jump table: lw R, k(index + table)
+            return True
+        return False
+    t = time.time()
+    fwd = {a for a, lst in by_addr.items() if lst and 0xD0000 <= a < 0x6FF1E4 and not unit_class(lst[0][0])[0] and ind_forwarder(a)}
+    stat_add('register forwarder scan', time.time() - t)
+    force_bin |= fwd; print(f'register forwarders: {len(fwd)} decomp units translated from the binary: {" ".join(f"{x:06X}" for x in sorted(fwd))}')
     bin_fallback = set()   # one-function decomp units that define no entry symbol for their own address
     custom_del = set()     # MW destructors with a class-specific delete (translated from the binary)
     def custom_delete(a):
@@ -1295,7 +1329,7 @@ def main(roots):
         for s2 in want[-4 * JOBS:]:   # prefetch: start compiling units of upcoming symbols
             if s2 in seen: continue
             a2 = peek_addr(s2)
-            if a2 is None or a2 in sdk: continue
+            if a2 is None or a2 in sdk or ovl_code(a2): continue
             for path2, inst2 in srcs_for(a2):
                 if (path2, inst2) not in done_src: unit(path2, inst2, a2)
         s = want.pop()
@@ -1318,6 +1352,7 @@ def main(roots):
                 elif m and 'func_' in m.group(0):   # const / substitution forms mwmangle does not parse: still a method
                     a = int(m.group(1), 16); mwref[s] = (a, 'method')
         if a is None: continue
+        if ovl_code(a): ovlref[s] = a; continue   # per-overlay SH-4 image; main code reaches it through a thunk
         if a in sdk: aliases[s] = sdk[a]; continue
         failed_now = False
         for path, inst in srcs_for(a):
@@ -1524,7 +1559,8 @@ def main(roots):
             if u not in defined: cwrap.append((u, x, kind)); addr_sym[a] = u
     for s, f in cfree.items():
         if f in defined: aliases[s] = f
-    undef -= set(aliases) | {w[0] for w in wrappers} | {w[0] for w in cwrap} | set(absdata)
+    othunk = sorted((s, a) for s, a in ovlref.items() if s in undef and s not in defined)   # named by linked code
+    undef -= set(aliases) | {w[0] for w in wrappers} | {w[0] for w in cwrap} | set(absdata) | set(ovlref)
     data = sorted({u for u in undef | defined if re.match(r'^D_[0-9A-F]{8}$', u)})
     # GCC sized deallocation (C++14): provided by src/platform/dc_cxxrt.c, forwarding to the game's operator delete
     PROVIDED = {'_ZdlPvj', '_ZdaPvj', '_ZdaPv', '_ZnwjSt11align_val_t'}
@@ -1567,6 +1603,7 @@ def main(roots):
                 f.write(f'extern void {u}_impl(void *) __asm__("_{x}");\n'
                         f'void *{u}(void *p, int flag) {{ if (p) {{ {u}_impl(p); if ((short)flag > 0) func_000D6BF0(p); }} return p; }}\n')
         f.write('void dc_trace_dump(void);\nstatic void trap(const char *n) { dc_trace_dump(); printf("GAME: MISSING %s\\n", n); arch_exit(); }\n')
+        for k, (s, a) in enumerate(othunk): f.write(ovl_thunk_asm(k, s, a))   # overlay functions named by main code
         for m in missing:
             if m.startswith('_Z'):   # unresolved C++ member: trap under its exact mangled name
                 c = re.sub(r'\W', '_', m)
@@ -1612,6 +1649,7 @@ def main(roots):
         f.write(f'fnptr_patches {len(pats)} fragments_skipped {len(frag)}\n')
         f.write(f'objects {len(objs)} data_syms {len(data)} sdk_aliases {len(aliases)} missing {len(missing)} compile_fail {len(fails)}\n')
         for m in missing: f.write(f'missing {m}\n')
+        f.write(f'overlay_refs {len(ovlref)} thunks {len(othunk)}\n' + ''.join(f'ovlthunk {s} {a:08X}\n' for s, a in othunk))
         for s, p, e in fails: f.write(f'fail {s} {p}: {e}\n')
     with open(os.path.join(OUT, 'report.txt'), 'a') as f:
         f.write(f'stage wall {time.time() - T_START:.1f}s (gamelink total)\n')

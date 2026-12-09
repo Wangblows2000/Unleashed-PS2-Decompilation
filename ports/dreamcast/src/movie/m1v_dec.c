@@ -548,6 +548,9 @@ int m1v_decode(m1v_dec *d, const uint8_t *p, size_t n, int emit) {
             }
         } else if (code >= 0x01 && code <= 0xAF) {
             if (active && !skip) dec_slice(d, code - 1);
+        } else if (code == 0xB2) {   /* user data: the dummy-movie marker */
+            static const char mk[] = "DCMV:video-only";
+            if (ue - (s + 4) >= sizeof mk - 1 && !memcmp(p + s + 4, mk, sizeof mk - 1)) d->video_only = 1;
         }
         pos = ue;
         if (pos >= n) break;

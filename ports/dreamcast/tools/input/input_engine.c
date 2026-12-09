@@ -12,9 +12,11 @@
  *   R tmo port lo hi         wait for a vibration event on port with strength in [lo, hi] (0..65535)
  *   M tmo addr[,off..] op v  wait until a 32-bit word of emulated RAM compares op (== != >= <= & !& in) with v (in:
  *                            bit `word` of v is set, i.e. the word is one of a set of small ids); addr is
- *                            a PS2 virtual address (game data/heap, translated with the "UTLB n va X pa Y SIZE" and
- *                            "psmem: mapped N KiB at 0xVA (phys 0xPA)" lines the port prints) or a DC address
- *                            (0x0C/0x8C/0xAC...); each ,off dereferences: v = word(v + off)
+ *                            a PS2 virtual address (game data, translated with the "UTLB n va X pa Y SIZE" and
+ *                            "psmem: mapped N KiB at 0xVA (phys 0xPA)" lines the port prints; the PS2 malloc heap
+ *                            from 0xA00000 with the "psmem: heap" line, in_heap_pa; the EE uncached views
+ *                            0x2xxxxxxx / 0x3xxxxxxx read as the cached address) or a DC address (0x0C/0x8C/0xAC...);
+ *                            each ,off dereferences: v = word(v + off)
  *   U tmo period mask STEP   until the condition STEP (an S, R or M step; its own timeout ignored) holds, press the
  *                            RetroPad buttons mask for period/2 fields, release them for period/2, repeat
  *   P name                   PNG of the last presented picture -> OUT/name.png
@@ -24,6 +26,7 @@
  *   W addr[,off..] v         poke: write the 32-bit word v (hex) to emulated RAM (same addressing as M; each ,off
  *                            dereferences first: target = word(target) + off). Unmapped -> run stops, "poke_failed"
  *   T addr[,off..] name      trace: from now on log the word to OUT/memtrace.csv (field,name,value) whenever it changes
+ *   D name                   dump the whole emulated main RAM (0x0C000000.., g_ram_n bytes) -> OUT/name.ram
  * OUT/serial_fields.txt: one line per serial line, "field<TAB>line" (the field the frontend read it in).
  * Log: OUT/input.log (every step with its field, vibration events, timeouts); harness.txt gets input_* keys. */
 #include <regex.h>
@@ -100,19 +103,7 @@ static void in_serial_line(const char *s) {
         g_heap_va = va; g_heap_len = (n << 20) + (kb << 16);
     }
 }
-static int in_read32(uint32_t a, uint32_t *v) {
-    uint32_t pa = 0; int ok = 0;
-    if (a >= 0x0C000000u && (a & 0x1FFFFFFFu) >= 0x0C000000u && (a & 0x1FFFFFFFu) < 0x10000000u) { pa = a & 0x1FFFFFFFu; ok = 1; }
-    else for (int i = g_nmap - 1; i >= 0; i--)   /* UTLB entries first (newest dump), then psmem lines */
-        if (a >= g_map[i].va && a - g_map[i].va < g_map[i].size) { pa = g_map[i].pa + (a - g_map[i].va); ok = 1; break; }
-    if (!ok || pa < 0x0C000000u) return 0;
-    pa -= 0x0C000000u;
-    if (!g_ram || (size_t)pa + 4 > g_ram_n) return 0;
-    memcpy(v, g_ram + pa, 4);
-    return 1;
-}
-
-/* W/T only: the PS2 heap (src/platform/dc_psmem.c layout, not in the UTLB dump): "psmem: heap N MiB ... + T x 64 KiB at
+/* M/W/T: the PS2 heap (src/platform/dc_psmem.c layout, not in the UTLB dump): "psmem: heap N MiB ... + T x 64 KiB at
  * PS2 HI" + "psmem: mapped S KiB at LO (phys P)": heap page 0 [HI, HI+1M) = the window's reclaimed text page (P), heap
  * pages 1.. [HI+1M, HI + N MiB + T x 64 KiB) = P + S onwards. */
 static int in_heap_pa(uint32_t a, uint32_t *pa) {
@@ -124,15 +115,16 @@ static int in_heap_pa(uint32_t a, uint32_t *pa) {
 }
 static int in_ram_off(uint32_t a, uint32_t *off) {   /* emulated address -> offset into g_ram; 0 = unmapped */
     uint32_t pa = 0; int ok = 0;
+    if ((a >> 28) == 2 || (a >> 28) == 3) a &= 0x0FFFFFFFu;   /* EE uncached / uncached-accelerated views */
     if (a >= 0x0C000000u && (a & 0x1FFFFFFFu) >= 0x0C000000u && (a & 0x1FFFFFFFu) < 0x10000000u) { pa = a & 0x1FFFFFFFu; ok = 1; }
-    else for (int i = g_nmap - 1; i >= 0; i--)
+    else for (int i = g_nmap - 1; i >= 0; i--)   /* UTLB entries first (newest dump), then psmem lines */
         if (a >= g_map[i].va && a - g_map[i].va < g_map[i].size) { pa = g_map[i].pa + (a - g_map[i].va); ok = 1; break; }
     if (!ok) ok = in_heap_pa(a, &pa);
     if (!ok || pa < 0x0C000000u || !g_ram || (size_t)(pa - 0x0C000000u) + 4 > g_ram_n) return 0;
     *off = pa - 0x0C000000u;
     return 1;
 }
-static int in_read32x(uint32_t a, uint32_t *v) {   /* in_read32 + the W/T identity fallback */
+static int in_read32x(uint32_t a, uint32_t *v) {   /* M/W/T reads: window, UTLB dump, heap (e.g. MTitle) */
     uint32_t off;
     if (!in_ram_off(a, &off)) return 0;
     memcpy(v, g_ram + off, 4); return 1;
@@ -185,7 +177,7 @@ static int in_parse(char *s, in_step *st) {   /* 0 ok */
         st->c = m; st->sub = calloc(1, sizeof *st->sub);
         if (in_parse(s + n, st->sub) || !strchr("SRM", st->sub->op)) return -1;
         return 0; }
-    case 'P': case 'O': case 'L': while (*s == ' ') s++; st->txt = strdup(s); return *st->txt ? 0 : -1;
+    case 'P': case 'O': case 'L': case 'D': while (*s == ' ') s++; st->txt = strdup(s); return *st->txt ? 0 : -1;
     case 'X': return 0;
     case 'W': case 'T': { char ch[256], nm[64]; unsigned long v = 0;
         if (st->op == 'W' ? sscanf(s, "%255s %lx", ch, &v) != 2 : sscanf(s, "%255s %63s", ch, nm) != 2) return -1;
@@ -247,8 +239,8 @@ static int in_cond(in_step *s, char *what, size_t wn) {
         return 0;
     }
     {   /* M */
-        uint32_t v = s->chain[0]; int ok = in_read32(v, &v);
-        for (int k = 1; ok && k < s->nchain; k++) ok = in_read32(v + s->chain[k], &v);
+        uint32_t v = s->chain[0]; int ok = in_read32x(v, &v);
+        for (int k = 1; ok && k < s->nchain; k++) ok = in_read32x(v + s->chain[k], &v);
         if (ok && in_cmp(v, s->cmp, (uint32_t)s->b)) { inlogf("field %ld memory 0x%08x %s 0x%lx\n", g_field, (unsigned)v, s->cmp, (unsigned long)(uint32_t)s->b); return 1; }
         snprintf(what, wn, "memory 0x%08x %s 0x%lx (last %s 0x%08x)", (unsigned)s->chain[0], s->cmp, (unsigned long)(uint32_t)s->b, ok ? "value" : "unmapped", (unsigned)v);
         return 0;
@@ -281,6 +273,10 @@ static void in_tick(void) {
         case 'P': save_png(s->txt); break;
         case 'O': set_opt_kv(s->txt, "input"); break;
         case 'L': inlogf("field %ld mark %s\n", g_field, s->txt); break;
+        case 'D': { char p[1024]; FILE *f; snprintf(p, sizeof p, "%s/%s.ram", g_out, s->txt);
+            size_t n = (g_ram && (f = fopen(p, "wb"))) ? fwrite(g_ram, 1, g_ram_n, f) : 0;
+            if (n) fclose(f);
+            inlogf("field %ld dump %s.ram %zu bytes\n", g_field, s->txt, n); break; }
         case 'X': g_stop = 1; g_stop_reason = "input_end"; g_in_result = "end"; break;
         case 'W': { uint32_t t, off, v = (uint32_t)s->b;
             if (!in_chain_target(s->chain, s->nchain, &t) || !in_ram_off(t, &off)) {

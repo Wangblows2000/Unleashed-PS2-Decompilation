@@ -32,6 +32,9 @@ static volatile int dc_first_entry = 1;   /* .data: still 0 when the boot ROM re
 
 int main(int argc, char **argv) {
     (void)argc; (void)argv;
+    /* console first: race-free SCIF write/flush (src/platform/dc_dbgio.c). KOS's scif_flush clears TEND and waits for
+     * it; preempted past the FIFO drain it clears TEND with the transmitter idle and disables serial for good. */
+    { extern int dc_dbgio_init(void); dc_dbgio_init(); }
     if (!dc_first_entry) dc_halt("warm re-entry without reload: .data is the previous run's");
     dc_first_entry = 0;
     atexit(dc_exit_halt);

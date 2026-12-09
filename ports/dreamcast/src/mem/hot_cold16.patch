@@ -1,0 +1,29 @@
+hot.txt: the 16 functions the b19 SH-4 profile samples inside .cold (build-sh4/prof/b19/all_w1-22.txt, AUTO_LOAD +
+title, 1.29 ms/f in the table): func_0034D150 (bzero, 3,626 B, 2,360 samples) and its 0x343xxx-0x34Dxxx cluster, plus
+func_002FCDD0 and func_00514070. Each is a one-function object (v03_func_0034CDA0.cpp.o also holds the static
+_ZL5totalP1S), so the resident cost is 9,330 B of .text. In the b19 title boot (build-mem/run_anon_base, report build)
+the bzero page 0x401C0000 was paged in 5 times (evicted under frame pressure and re-filled).
+Apply from the repo root: git apply ports/dreamcast/src/mem/hot_cold16.patch
+
+--- a/ports/dreamcast/src/mem/hot.txt
++++ b/ports/dreamcast/src/mem/hot.txt
+@@ -3431,3 +3431,19 @@
+ __ZN11CD_00364F40D1Ev
+ __ZN7CVectorD1Ev
+ __ZN11CD_001978D0D1Ev
++_func_0034D150
++_func_0034DA10
++_func_00345370
++_func_0034CDA0
++__ZL5totalP1S
++_func_00343BB0
++_func_00343680
++_func_003462C0
++_func_00343B60
++_func_00343C80
++_func_00343700
++_func_00343AF0
++_func_0034C9A0
++_func_00343B10
++_func_002FCDD0
++_func_00514070

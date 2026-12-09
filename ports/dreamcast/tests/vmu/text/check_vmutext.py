@@ -8,7 +8,8 @@ vmutext.py:   python3 tests/vmu/text/check_vmutext.py [--src DIR]      (DIR hold
   4. no 'memory card' / 'MEMORY CARD' shaped word left in any output table (glyph-identity independent pattern), while
      the originals have them; no PS2 wording in the decoded new texts (report.tsv)
   5. fit: no changed cell gets more lines than it had, no line wider than its budget (cell / group widest original line)
-  6. capacity: vmutext.py's block counts use the same mapping as the C mcc_free_clusters (compiled here, 0..255 blocks)
+  6. capacity: vmutext.py's block counts use the same mapping as the C mcc_free_clusters (compiled here, 0..255 blocks);
+     the four messages naming both sizes state the combined SYS + DAT count
   7. afs_plugin.py substitutes exactly the map.csv leaves and keeps any other leaf
   8. pvrtex (the next plugin in the chain) stores each reworded atlas exactly like its original: same records (CLUT +
      PAL4, no VQ path for PSMT4) and block size under every texture class (the new sha1 has no inventory class)
@@ -104,8 +105,18 @@ cv = [int(x) for x in subprocess.check_output([exe]).split()]
 os.environ.setdefault('VMU_CARD_H', os.path.join(src, 'vmu/vmu_card.h'))
 k = vmutext.vmu_consts(R)
 check(cv == [vmutext.free_clusters(b, k) for b in range(256)], 'capacity mapping differs from mcc_free_clusters')
-print('capacity: system data %d blocks, game data %d blocks (PS2 %d / %d KiB)' % (
-    vmutext.blocks_for(k['MCC_PS2_SYS_CLUSTERS'], k), vmutext.blocks_for(k['MCC_PS2_SLOT_CLUSTERS'], k), k['MCC_PS2_SYS_CLUSTERS'], k['MCC_PS2_SLOT_CLUSTERS']))
+both = vmutext.blocks_for(k['MCC_PS2_SYS_CLUSTERS'] + k['MCC_PS2_SLOT_CLUSTERS'], k)
+print('capacity: system data %d blocks, game data %d blocks, both %d (PS2 %d / %d / %d KiB)' % (
+    vmutext.blocks_for(k['MCC_PS2_SYS_CLUSTERS'], k), vmutext.blocks_for(k['MCC_PS2_SLOT_CLUSTERS'], k), both,
+    k['MCC_PS2_SYS_CLUSTERS'], k['MCC_PS2_SLOT_CLUSTERS'], k['MCC_PS2_SYS_CLUSTERS'] + k['MCC_PS2_SLOT_CLUSTERS']))
+# messages naming both sizes (no card / boot check 0x50BE30, which tests SYS + DAT0 together) state the combined count
+nb = 0
+for r in rep:
+    t = re.sub(' +', ' ', r['text'].replace('|', ' '))
+    if 'system data' in t and 'game data' in t and 'blocks' in t:
+        nb += 1
+        check('at least %d free blocks are needed to save system data and game data' % both in t.lower(), 'combined count: ' + t)
+check(nb == 4, 'cells naming both sizes: %d (SaveQuestionPS2_00/01/38/39)' % nb)
 # 7: the AFS plugin substitutes exactly these leaves (alone in the chain here; build_dc_afs loads it after pvrtex)
 import importlib.util
 main = sys.modules['__main__']; saved = getattr(main, 'CONVERTERS', None); main.CONVERTERS = {}

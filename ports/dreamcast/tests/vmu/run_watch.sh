@@ -15,13 +15,7 @@ fi
 [ "${FRESH:-0}" = 1 ] && rm -rf "$SYS"
 rm -rf "$O"; mkdir -p "$O" "$SYS/dc"
 python3 tools/input/run_script.py "$S" "$G" --compile-only > "$O/input.steps" || exit 1
-L=${XDG_RUNTIME_DIR:-/tmp}/dcport-flycast; n=0; slot=
-while [ -z "$slot" ]; do
-  for i in $(seq 0 $(( ${FLYCAST_SLOTS:-2} - 1 ))); do
-    exec 9>"$L.$i"; if flock -n 9; then slot=$i; break; fi; exec 9>&-
-  done
-  [ -z "$slot" ] && { [ $n = 0 ] && echo "run_watch: waiting for a free emulator slot" >&2; n=1; sleep 2; }
-done
+. tests/vmu/slot.sh; vmu_slot run_watch
 FLYCAST_FULLMMU=${FULLMMU:-1} FLYCAST_SERIAL_CONSOLE=1 timeout ${TMO:-1500} tools/memguard.sh ${FLYCAST_MEM:-1400} \
   $H --core "$F/flycast_libretro.so" --content "$(realpath "$G")" --out "$O" --system "$SYS" --fields ${FIELDS:-36000} \
   --wall-limit ${WALL:-1400} --input "$O/input.steps" --png-every ${PNG:-600} \

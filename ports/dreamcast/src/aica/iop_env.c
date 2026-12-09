@@ -39,10 +39,25 @@ void iop_badjump(u32 pc, u32 t) { printf("IOP: FATAL bad indirect jump at %#lx -
 /* ---------------- sysmem ---------------- */
 #define MAXREG 16
 static struct { u32 base, size; } reg[MAXREG];
+/* Fresh blocks are filled with a pattern (IOP memory is uninitialised anyway): the highest word that no longer holds
+ * it bounds what the module and EE DMA ever wrote, i.e. how much of the requested size the game uses. */
+#define SYSMEM_FILL 0x5AA5C33Cu
+void iop_sysmem_report(const char *why) {
+    for (int i = 0; i < MAXREG; i++) if (reg[i].base) {
+        const u32 *w = (const u32 *)(uintptr_t)reg[i].base;
+        u32 n = reg[i].size / 4, hi = n, used = 0;
+        while (hi && w[hi - 1] == SYSMEM_FILL) hi--;
+        for (u32 k = 0; k < hi; k++) used += w[k] != SYSMEM_FILL;
+        printf("IOP: sysmem %#lx size %lu: written up to %lu (%lu B in %lu words differ from the fill) [%s]\n",
+               (unsigned long)reg[i].base, (unsigned long)reg[i].size, (unsigned long)hi * 4, (unsigned long)used * 4,
+               (unsigned long)used, why);
+    }
+}
 IMP(sysmem_4) {                           /* AllocSysMemory(type, size, addr) */
     (void)a0; (void)a2; (void)a3; (void)sp;
     void *p = memalign(64, a1 ? a1 : 64);
     if (!p) { printf("IOP: AllocSysMemory(%lu) failed\n", (unsigned long)a1); return 0; }
+    for (u32 k = 0; k < a1 / 4; k++) ((u32 *)p)[k] = SYSMEM_FILL;
     for (int i = 0; i < MAXREG; i++) if (!reg[i].base) { reg[i].base = (u32)(uintptr_t)p; reg[i].size = a1; break; }
     printf("IOP: AllocSysMemory(%lu) -> %p\n", (unsigned long)a1, p);
     return (u32)(uintptr_t)p;

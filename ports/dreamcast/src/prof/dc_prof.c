@@ -38,7 +38,7 @@ typedef struct { uint32_t pc, pr, n; } pr_ent;
 typedef struct { int tid; uint32_t n; kthread_t *t; } th_ent;
 static pc_ent *pcs;   /* malloc'd at start (128 KiB + 192 KiB with the defaults) */
 static pr_ent *prs;
-static th_ent thds[NTHD];
+static th_ent *thds;   /* malloc'd too: the injected blob (tools/prof/inject.py) must fit the bss alignment gap */
 static volatile uint32_t n_samples, n_dropped, n_paused, n_ticks;
 static volatile int paused, running;
 static unsigned cur_hz, cur_period, cur_frames;
@@ -115,12 +115,23 @@ static void tmu_stop(void) {
  * serial output at all afterwards, the game itself kept running (b17 attract run, 2026-12-08, the dump preempted a
  * GS-PVR report mid-line). Bounded waits: TX FIFO empty, then TEND (last stop bit sent). */
 static void scif_rate(uint8_t brr) {
-    for (int t = 0; t < 4000000 && (((SCFDR2 >> 8) & 0x1F) || !(SCFSR2 & 0x40)); t++) {}
-    uint16_t scr = SCSCR2;
-    SCSCR2 = scr & ~0x30u;                          /* TE, RE off */
-    SCBRR2 = brr;
-    for (volatile int d = 0; d < 2000; d++) {}       /* >= 1 bit time at the slower rate (8.7 us at 115200) */
-    SCSCR2 = scr;
+    /* the idle check and the switch are one interrupt-masked step: between a plain drain loop and the BRR write,
+     * a higher-priority printer (GS-PVR report from the interrupt thread) could still queue a byte (b19 title run:
+     * wedged at window 23 after a report preempted the dump). Masked time per attempt: a few register reads; the
+     * switch itself ~10 us. */
+    for (int t = 0; t < 4000000; t++) {
+        irq_mask_t old = irq_disable();
+        if ((!((SCFDR2 >> 8) & 0x1F) && (SCFSR2 & 0x40)) || t == 3999999) {   /* FIFO empty and TEND (or give up) */
+            uint16_t scr = SCSCR2;
+            SCSCR2 = scr & ~0x30u;                          /* TE, RE off */
+            SCBRR2 = brr;
+            for (volatile int d = 0; d < 2000; d++) {}       /* >= 1 bit time at the slower rate (8.7 us at 115200) */
+            SCSCR2 = scr;
+            irq_restore(old);
+            return;
+        }
+        irq_restore(old);
+    }
 }
 static char line[192];
 static int  llen;
@@ -138,6 +149,7 @@ static void begin(const char *hdr) { if (!llen) { strcpy(line, hdr); llen = (int
 
 void dc_prof_dump(const char *tag, int reset) {
     char b[128];
+    if (!thds) return;   /* never started: no tables */
     paused = 1;   /* samples taken while dumping are counted as paused, not attributed */
     uint32_t ticks = n_ticks;
 #if DC_PROF_FASTSER
@@ -168,11 +180,12 @@ void dc_prof_dump(const char *tag, int reset) {
     snprintf(b, sizeof b, "PROF E %lu\n", (unsigned long)seq);
     put(b);
 #if DC_PROF_FASTSER
+    dbgio_flush();   /* the dump onto the line at the fast rate: an interrupt-driven console (dc_dbgio.c) queues it */
     scif_rate(brr);
 #endif
     if (reset) {
         irq_mask_t old = irq_disable();
-        memset(pcs, 0, NPC * sizeof *pcs); memset(prs, 0, NPR * sizeof *prs); memset(thds, 0, sizeof thds);
+        memset(pcs, 0, NPC * sizeof *pcs); memset(prs, 0, NPR * sizeof *prs); memset(thds, 0, NTHD * sizeof *thds);
         n_samples = n_dropped = n_paused = 0;
         n_ticks = 0;   /* the dump itself is outside every window */
         irq_restore(old);
@@ -202,8 +215,9 @@ void dc_prof_start_frames(unsigned hz, unsigned period_ms, unsigned frames) {
     char b[96];
     if (!pcs) pcs = malloc(NPC * sizeof *pcs);
     if (!prs) prs = malloc(NPR * sizeof *prs);
-    if (!pcs || !prs) { put("PROF start failed: no memory for tables\n"); return; }
-    memset(pcs, 0, NPC * sizeof *pcs); memset(prs, 0, NPR * sizeof *prs); memset(thds, 0, sizeof thds);
+    if (!thds) thds = malloc(NTHD * sizeof *thds);
+    if (!pcs || !prs || !thds) { put("PROF start: no memory\n"); return; }
+    memset(pcs, 0, NPC * sizeof *pcs); memset(prs, 0, NPR * sizeof *prs); memset(thds, 0, NTHD * sizeof *thds);
     n_samples = n_dropped = n_paused = n_ticks = 0; seq = 0; paused = 0;
     running = 1;
     snprintf(b, sizeof b, "PROF start %u Hz period %u ms\n", cur_hz, period_ms);

@@ -389,6 +389,69 @@ static inline void qcopy(uint32_t *d, const uint32_t *s, uint32_t n) {
     memcpy(d, s, (size_t)n * 16);
 #endif
 }
+#ifdef DC_VU_SH4
+/* Strided V2 / V3-32 mesh streams (STCYCL 3/1: every element to its own qword, missing lanes 0) with FMOV.D pairs
+ * (FPSCR.SZ set as in qcopy; FMOV.D / FLDS / FSTS / FLDI0 move bits unchanged).  sb = destination stride in bytes.
+ * v2copy: s and d 8-byte aligned, n >= 1 elements: per element one pair load, two pair stores ((x, y), (0, 0)).
+ * v3copy2: s and d 8-byte aligned, np >= 1 element pairs: three pair loads (w0..w5), the odd words regrouped through
+ * FPUL, four pair stores ((w0, w1), (w2, 0), (w3, w4), (w5, 0)). */
+static inline void v2copy(uint32_t *d, const uint32_t *s, uint32_t n, uint32_t sb) {
+    uint32_t fp, t;
+    __asm__ __volatile__(
+        "sts fpscr,%[fp]\n\t"
+        "mov %[fp],%[t]\n\t"
+        "or %[sz],%[t]\n\t"
+        "lds %[t],fpscr\n\t"
+        "fldi0 fr2\n\t"
+        "fldi0 fr3\n"
+        "1:\n\t"
+        "fmov @%[s]+,dr0\n\t"
+        "dt %[n]\n\t"
+        "fmov dr0,@%[d]\n\t"
+        "fmov dr2,@(r0,%[d])\n\t"
+        "bf.s 1b\n\t"
+        "add %[sb],%[d]\n\t"
+        "lds %[fp],fpscr\n"
+        : [s] "+r"(s), [d] "+r"(d), [n] "+r"(n), [fp] "=&r"(fp), [t] "=&r"(t)
+        : [sz] "r"(0x100000u), [sb] "r"(sb), "z"(8u)
+        : "fr0", "fr1", "fr2", "fr3", "t", "memory");
+}
+static inline void v3copy2(uint32_t *d, const uint32_t *s, uint32_t np, uint32_t sb) {
+    uint32_t fp, t;
+    __asm__ __volatile__(
+        "sts fpscr,%[fp]\n\t"
+        "mov %[fp],%[t]\n\t"
+        "or %[sz],%[t]\n\t"
+        "lds %[t],fpscr\n\t"
+        "fldi0 fr9\n"
+        "1:\n\t"
+        "fmov @%[s]+,dr0\n\t"
+        "fmov @%[s]+,dr2\n\t"
+        "fmov @%[s]+,dr4\n\t"
+        "fmov dr0,@%[d]\n\t"
+        "flds fr3,fpul\n\t"
+        "fsts fpul,fr6\n\t"
+        "fldi0 fr3\n\t"
+        "fmov dr2,@(r0,%[d])\n\t"
+        "add %[sb],%[d]\n\t"
+        "flds fr4,fpul\n\t"
+        "fsts fpul,fr7\n\t"
+        "fmov dr6,@%[d]\n\t"
+        "flds fr5,fpul\n\t"
+        "fsts fpul,fr8\n\t"
+        "fmov dr8,@(r0,%[d])\n\t"
+        "dt %[n]\n\t"
+        "bf.s 1b\n\t"
+        "add %[sb],%[d]\n\t"
+        "lds %[fp],fpscr\n"
+        : [s] "+r"(s), [d] "+r"(d), [n] "+r"(np), [fp] "=&r"(fp), [t] "=&r"(t)
+        : [sz] "r"(0x100000u), [sb] "r"(sb), "z"(8u)
+        : "fr0", "fr1", "fr2", "fr3", "fr4", "fr5", "fr6", "fr7", "fr8", "fr9", "fpul", "t", "memory");
+}
+#endif
+#ifdef DC_VU1N_XYCHECK
+uint32_t dc_vu1_upck[2];            /* tests: strided FMOV.D UNPACK elements checked against the source, differing */
+#endif
 static void unpack(struct vifst *vs, dc_vq_t *mem, uint32_t amask, uint32_t code, const uint32_t *data, uint32_t avail_words) {
     uint32_t cmd = (code >> 24) & 0x7F, num = (code >> 16) & 0xFF, imm = code & 0xFFFF;
     uint32_t vl = cmd & 3, vn = (cmd >> 2) & 3, masked = (cmd >> 4) & 1, usn = (imm >> 14) & 1, flg = (imm >> 15) & 1;
@@ -581,8 +644,28 @@ int dc_vu1_vifcode(uint32_t code, const uint32_t *data, uint32_t avail) {
                 if (vn == 3) {
                     if (st == 1) qcopy(q, w, n);
                     else for (; n; n--, w += 4, q += sw) { const uint32_t a = w[0], b = w[1], c = w[2], d = w[3]; q[0] = a; q[1] = b; q[2] = c; q[3] = d; }
-                } else if (vn == 2) for (; n; n--, w += 3, q += sw) { const uint32_t a = w[0], b = w[1], c = w[2]; q[0] = a; q[1] = b; q[2] = c; q[3] = 0; }
-                else for (; n; n--, w += 2, q += sw) { const uint32_t a = w[0], b = w[1]; q[0] = a; q[1] = b; q[2] = 0; q[3] = 0; }
+                } else {
+#ifdef DC_VU_SH4
+                    /* V3 / V2 with FMOV.D pairs when the source is 8-byte aligned (V3: after one element in C when it
+                     * starts 4 bytes off; the scene's V2 streams are always 8-byte aligned, 86 % of its V3 elements) */
+#ifdef DC_VU1N_XYCHECK
+                    uint32_t *const q0 = q; const uint32_t *const w0 = w, n0 = n;
+#endif
+                    if (vn == 2) {
+                        if ((uintptr_t)w & 4) { const uint32_t a = w[0], b = w[1], c = w[2]; q[0] = a; q[1] = b; q[2] = c; q[3] = 0; n--; w += 3; q += sw; }
+                        if (n >= 2) { const uint32_t np = n >> 1; v3copy2(q, w, np, 4 * sw); w += 6 * np; q += 2 * sw * np; n &= 1; }
+                    } else if (!((uintptr_t)w & 4)) { v2copy(q, w, n, 4 * sw); w += 2 * n; q += sw * n; n = 0; }
+#endif
+                    if (vn == 2) for (; n; n--, w += 3, q += sw) { const uint32_t a = w[0], b = w[1], c = w[2]; q[0] = a; q[1] = b; q[2] = c; q[3] = 0; }
+                    else for (; n; n--, w += 2, q += sw) { const uint32_t a = w[0], b = w[1]; q[0] = a; q[1] = b; q[2] = 0; q[3] = 0; }
+#if defined(DC_VU_SH4) && defined(DC_VU1N_XYCHECK)
+                    for (uint32_t i = 0, e = vn + 1; i < n0; i++) {   /* every element against the source and lanes 0 */
+                        const uint32_t *u = q0 + i * sw, *x = w0 + i * e;
+                        dc_vu1_upck[0]++;
+                        if (u[0] != x[0] || u[1] != x[1] || u[2] != (e == 3 ? x[2] : 0u) || u[3]) dc_vu1_upck[1]++;
+                    }
+#endif
+                }
                 SP_ACC(12, t12);
                 PROF_ADD(2);
                 return (int)words;

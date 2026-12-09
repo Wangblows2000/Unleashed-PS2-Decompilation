@@ -42,6 +42,20 @@ console) unless marked otherwise. They rank CPU time; absolute frame times need 
 - Serial rate switch (fixed 2026-12-08): writing SCBRR2 while another thread's byte was in flight wedged flycast's
   SCIF for the rest of the run (b17: no serial output after the dump preempted a GS-PVR report mid-line; the game
   ran on). The dump now drains the FIFO, waits for TEND and changes the rate with TE/RE off (KOS scif_init order).
+  Verified on b18: 10 windows of 60 frames, serial alive to the end of the run (build-sh4/prof/b18/run_prof).
+- inject.py gap: b19 leaves 2944 bytes between `__bss_start` and .bss; the thread table is malloc'd at start like
+  the PC tables (blob 3144 -> 2780 bytes).
+- inject.py end mode (2026-12-09, the gap is a link-layout accident and shrinks as builds grow): when the blob does
+  not fit the gap (or `INJECT_AT_END=1`), `.prof` is placed after `end` (32-aligned) and KOS mm_init's literal for
+  the heap start is moved past it (GCC folds `end` as `end+3`, then `& ~3`: the patch keeps the +3; exactly one
+  pool word must match). The heap starts ~3 KB later, nothing else moves. Verified on b21 (`.prof`
+  8c3f17a0-8c3f2298, mm_init 8c3f17a3 -> 8c3f22a3): title_bgm.pad run PASS, 35 windows dumped
+  (build-sh4/prof/b21/run_title).
+- Overhead in game frame time (b18, autoload.pad, AUTO_LOAD span 1950 fields, framestat ms per changed picture;
+  flycast is deterministic: two base runs give identical 591 frames): base 55.0, sampler without dumps (`--period
+  600000`) 54.9 (ISR cost below measurement), sampler + 60-frame dumps 64.2 ms. Each dump is ~27 KB (~1900 PC
+  entries) and stalls the game ~0.18 s; the windows exclude the dump, so in-window per-function numbers are not
+  affected, but wall-clock before/after comparisons must use builds without the profiler.
 - `tools/prof/relink.sh snap DIR` / `link DIR OUT.elf [OVERRIDE_DIR]`: relinks a snapshot of the lead's objects with
   replaced platform objects (link line from the Makefile itself, printed in a scratch copy); OUT.cold = COLD.BIN.
 
@@ -85,6 +99,19 @@ platform 25.7, kos 9.7, mips2c 6.7, decomp 3.6, libc 2.7, idle 1.6, sdk 0.35, st
 Debug output + stack checks = ~22 ms of the 50.8 ms frame; game code (mips2c + decomp + sdk + stubs + libgcc) ~11.
 Fixes: build-sh4/perf/b19/b19_platform.patch (stack checks round robin + compiled out of RELEASE, serial volume),
 build-sh4/perf/eeinline/eeinline.patch (always_inline EE helpers).
+
+### b19 attract (dummy SEGA logo movie) and title (build-sh4/prof/b19, tests/aica/title_bgm.pad, 120-frame windows)
+b19 = b18 + b19_platform + eeinline, built with ADXFTRACE=1. Tables: build-sh4/prof/b19/{attract2_w9-11,title_w13-20,all_w1-22}.txt.
+- Attract after AUTO_LOAD (w9-11): 20.5 ms/frame (1.46 vblanks), 31 % idle. check_one (stack guard, dev only) 3.54
+  ms/f + dc_stack_check/chk_lo/dc_stack_quick 0.74; dc_ps2k_thread 1.31 (time under irq_disable in the EE scheduler
+  emulation, attributed to the irq_restore lines 272/331: ChangeThreadPriority 0x29, ReferThreadStatus 0x30,
+  Suspend/ResumeThread 0x37/0x39, GetThreadId 0x2F from the movie / CRI threads); mips_resolve 0.55.
+- Title (w13-20): 28.8 ms/frame (1.98 vblanks), 5 % idle. platform 19.5 ms/f, mips2c 2.2, kos 2.1, decomp 1.6,
+  libc 1.2, sdk 0.45. gs_write 7.69 ms/f, of which 6.8 in the DT-view scan per IMAGE upload (gs_pvr.c:492, `for k <
+  nviews`, 80-byte stride over up to 384 views); upl_release 2.91 (its own scan of all views, gs_pvr.c:273);
+  dc_gs_gif_stream 1.86; view_get 1.46. Uploads: 139170 (2.8 GB) by the end of the run.
+- Whole run w1-22: 34.0 ms/frame; game code (mips2c 4.50 + decomp 2.69 + sdk 0.39 + stubs 0.14 + libgcc 0.16)
+  7.9 ms/f; largest translated functions func_0034D150 0.94 (bzero, b20), func_00525A30 0.58, func_00525760 0.31.
 
 ## Optimisations (all bit-exact; emulator timings)
 | change | where | check | gain |
@@ -176,9 +203,72 @@ targets outside funcaddrs, which bin2asm translates as functions; exact):
   most once per 10 s (any caller); watchdog's periodic lines every 10 s (one-shot hang dumps at 5/6/20/21 s kept).
   (3) `make PROF=1` wiring (= src/prof/integration.patch). Perf runs: build without ADXFTRACE.
 - eeinline.patch (build-sh4/perf/eeinline; tools/mips2c.py prelude): always_inline on dc_ee_f/u/sat/divf/rsqrtf.
-  At gamelink's -Os GCC kept 215 out-of-line copies of dc_ee_divf/rsqrtf in b17 (a call + PR save per float divide).
-  Size (1-in-4 sample of the 211 units with copies, gamelink flags): 53 units .text 190382 -> 198098 B (+7716 B,
-  +4.05 %; ~+31 KB for all 211), copies 29 -> 0. csz: 308 units differ only in the 14 prelude lines.
+  At gamelink's -Os GCC kept 215 out-of-line copies of dc_ee_divf/rsqrtf (b17, b18: a call + PR save per float
+  divide). Size with gamelink's exact compile (sh-elf-g++, FLAGS + M2C_FLAGS, b18 flags) of the 178 units whose
+  reference translation reproduces b18's object byte for byte: .text 250582 -> 259910 B (+9328 B, +3.7 %), copies in
+  them 61 -> 0. csz: 308 units differ only in the 14 prelude lines. m2cdiff 308 functions x 200 seeds: 0
+  mismatches (applied for b19).
+- bzero.patch (build-sh4/perf/bzero; tools/mips2c.py `bzero_loop`, MIPS2C_BZERO=0 disables): MWCC's inline byte
+  clear `L: sb zero,0(P); addiu C,C,-1; addiu P,P,1; bnez C,L; nop` -> `if ((u32)C && no wrap) { memset(P, 0,
+  (u32)C); P = sext32(P + C); C = 0; goto L_bz; }` before the unchanged loop (fallback for C = 0 / address wrap).
+  112 loops in 88 units. Hot: func_0034D150 (b18 AUTO_LOAD 1.18 ms/frame, mips2c #1) spends 59 % of its samples in
+  two such loops (80 and 48 bytes per call). Size (exact gamelink compile, 84 units): .text 181826 -> 185990 B
+  (+4164 B, +2.3 %). m2cdiff 78 functions x 300 seeds: 0 mismatches; control with memset length n-1 FAILs (492
+  mismatches in 13 functions incl. func_0034D150: the random states reach the fast path there). A control with P off
+  by one passes: P is dead after these loops, so it is not a valid control.
+- rmemo.patch (build-sh4/perf/rmemo; dc_mips_rt.c + new dc_resolve_memo.h): 512-slot direct-mapped memo in front
+  of mips_resolve's lookup (body unchanged as resolve_slow). Stores only nonzero addresses whose answer is not
+  dc_bad_call_stub; the store is an interrupt-masked key=0/fn/key step and the reader takes key/fn/key, so it is
+  exact under preemption (the answer is a pure function of the address). tests/asm_c/test_resolve_memo.sh (the real
+  header vs a bsearch model over b19's 24776 functions; 44876 fnptr words in PS2 and SH-4 form, 4M random mixed
+  incl. bad/unlinked addresses, 2M hot-set queries): 6179042 queries, 0 mismatches; key-ignoring mutant FAILs.
+  AUTO_LOAD (autoload.pad, fields 550-2500, windows 1-4; b19 and b19+memo relinked from build-aica/snap19, same
+  injected profiler, COLD.BIN repacked per ELF): mips_resolve 0.70 -> 0.17 ms/frame (+ resolve_slow 0.00).
+- sgown.patch (build-sh4/perf/sgown; dc_stackguard.c): dc_stack_check also checks the CALLING thread's own stack
+  (found from sp; 8-entry cache keyed by the KOS thread, validated by the sp range test, so stale entries after
+  unregister/re-register only cost the scan) on every call, then DC_STACK_RR = 2 round robin as before; the watchdog
+  and the computed-call check keep dc_stack_check_all. Guard test is a branch-free XOR-OR over the 64 guard words
+  (8 per step, tail loop for stacks shorter than the guard) before the unchanged reporting loop.
+  tests/asm_c/test_stackguard.sh (extended): 30 stacks (one shorter than the guard), every guard word, sp outside
+  all stacks / in another stack / in the breached stack (with colliding and stale cache entries) / after slot
+  shuffles: 9480 cases; own stack at call 1, others within 15 calls (bound 15, unchanged), all-stacks first call,
+  clean 2e6 calls never reported. Mutants FAIL: one XOR term dropped, tail one word short, own check off.
+  SH-4 inner loop 9 -> ~3.3 instructions per guard word. AUTO_LOAD (as rmemo, b19+memo vs b19+memo+sgown):
+  check_one + dc_stack_check + chk_lo 1.89 -> 1.78 ms/frame while checking 3 stacks per call instead of 2.
+- tools/prof/relink.sh: link line from the snapshot's own Makefile (saved by `snap`; RELINK_MAKEFILE for older
+  snapshots, e.g. `git show 124303b0:ports/dreamcast/Makefile` for snap19), and every input checked before linking
+  (the tree's Makefile gained build/vmu/vmuicon_gen.o after snap19: ld failed after an 18-minute lock wait).
+- Serial wedge (profiler runs; b19 title w23, sgown first AUTO_LOAD run w0): KOS scif_flush clears TEND, then waits
+  for it. If the writer is preempted after its last byte for longer than the FIFO drain time, TEND is set during the
+  preemption and then cleared with the transmitter idle; it is never set again, the wait times out and scif_write/
+  scif_flush set serial_enabled = 0 for the rest of the run (game keeps running, no serial). The dump's fast rate
+  (6.4 us per byte, ~100 us per FIFO) makes the window ~14x more likely than at 115200 (seen: an ADXF trace line
+  written mid-dump was the last output). Not a rate-switch problem; scif_rate's masking does not cover it. Fix
+  belongs in the console writer, not in the profiler. A rerun with frame-only windows (--period 60000) did not wedge.
+  Fixed by src/platform/dc_dbgio.c (dbgio device "dc_scif", selected first in main by
+  tools/audit/patches/dc_dbgio.patch): a byte is queued only while the TX FIFO count < 16 and TEND is cleared in the
+  same irq-masked step right after it (its own completion sets TEND again, so TEND is never cleared with the
+  transmitter idle); flush waits for FIFO count 0 + TEND and clears nothing; a timeout drops that one call and never
+  disables the console. Semantics confirmed against flycast's SCIF (~/src/flycast core/hw/sh4/modules/serial.cpp:
+  TEND set only by txDone with the FIFO empty; a status write clears a flag only if the last read saw it set).
+  tests/asm_c/dbgio/run.sh (flycast, FIFO harness): fast rate + 2 printf threads x 6000 lines + a TMU1 interrupt
+  every 140-340 us busy 70-130 us: dc_scif delivers all 12000 lines intact and survives a flush with the transmitter
+  idle; KOS scif (control) delivers the stress lines but its idle flush wedges the console (FAIL as required; the
+  random preemption alone did not hit KOS's few-instruction window in flycast). In game: b19+memo+sgown+dc_dbgio
+  with the wedging profiler config (--period 10000, window 0 closed by the period during AUTO_LOAD loading, as in
+  run_ms_wedged): all 6 windows dumped, serial alive to the end (build-sh4/dbgio/run_game). Serial cost unchanged
+  (put_byte 3.89 + flush 0.51 ms/f vs scif_write 3.74 + scif_flush 0.29, different window sets; TX-bound at 115200).
+- ps2kt.patch (build-sh4/perf/ps2kt; dc_ps2k_thread.c): thr_hi = one past the highest thread slot ever allocated
+  (set in CreateThread, never lowered) bounds the 64-slot scans of pick() (every scheduling point, under
+  irq_disable), sema_wake_one, sema_waiters and RotateThreadReadyQueue. Exact: slots >= thr_hi were never used and
+  every changed loop requires thr[i].used. tests/asm_c/test_ps2k_thread.sh (the file included in a host driver,
+  stub KOS; random EE thread/sema syscalls from holder/foreign/interrupt contexts, live-thread cap 9..56 by seed;
+  traces compared as streams): 6 seeds x 200k calls, return values and the full scheduler state identical after
+  every call; mutant without the thr_hi update diverges at call 83. AUTO_LOAD (b19+memo+sgown+dc_dbgio vs + ps2kt,
+  frame windows, fields 550-2500): dc_ps2k_thread 0.49 -> 0.35 ms/frame (295 -> 212 samples). The rest is time
+  under irq_disable outside the scans (sem_signal, deferred interrupts land on irq_restore).
+- m2cdiff_gen.py: parameter types ignore top-level qualifiers (b18's `volatile u32 t0_` stack-argument guard broke
+  the run-wrapper declarations).
 
 ## Physical-DC checks needed
 TMU1 sampling rate and ISR overhead; SCIF at SCBRR2 = 0 (profiler dumps); FPU double results under KOS FPSCR (DN=1,

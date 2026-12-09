@@ -13,7 +13,9 @@ audio have ended (src/movie/dc_movie.c PLAYEND), so a dummy has max(video pictur
 pictures. The video picture count is that of the SFD's video stream (= the real conversion's, which re-encodes
 every decoded picture; checked for all 58 SFDs), the rate is its sequence-header rate (29.97 or 30 fps).
 Format as the real conversion: MPEG-1, 320x176, GOP 30, no B-frames (src/movie/m1v_dec.c). No .AST: the player
-runs video-only on the SH-4 timer (dc_movie.c clock_us source 2).
+runs video-only on the SH-4 timer (dc_movie.c clock_us source 2). The sequence header is followed by the user data
+"DCMV:video-only" (MPEG-1 user_data_start_code 0x1B2, ignored by other decoders): the player then does not log the
+missing .AST as a miss (src/movie/dc_mwsfd.c), real conversions without their .AST still do.
 Picture: solid dark blue-grey (Y 40, U 150, V 118) with a lighter 8-line bar along the bottom whose length is the
 playback position (bar = whole width on the last picture), so a screenshot tells a playing dummy (bar grows)
 from a hang (bar frozen) and from a black screen."""
@@ -21,7 +23,8 @@ import csv, math, os, struct, subprocess, sys
 
 FF = os.path.expanduser('~/src/ffmpeg/inst/bin/ffmpeg')
 W, H = 320, 176
-VERSION = 'dummy1'            # bump when the picture or encoder settings change (re-encodes everything)
+VERSION = 'dummy2'            # bump when the picture, encoder settings or marker change (re-encodes everything)
+MARK = b'\0\0\1\xb2DCMV:video-only'   # user data after the sequence header
 Y0, U0, V0, YBAR, BAR = 40, 150, 118, 120, 8
 RATES = {4: ('30000/1001', 30000 / 1001), 5: ('30', 30.0)}   # MPEG-1 frame_rate_code -> ffmpeg rate, fps
 
@@ -69,8 +72,12 @@ def encode(dst, n, rate):
         enc.stdin.write(top + bar + uv)
     enc.stdin.close()
     if enc.wait(): sys.exit(f'make_dummy_movies: ffmpeg failed for {dst}')
-    got = open(dst + '.tmp', 'rb').read().count(b'\0\0\1\0')
+    d = open(dst + '.tmp', 'rb').read()
+    got = d.count(b'\0\0\1\0')
     if got != n: sys.exit(f'make_dummy_movies: {dst}: {got} pictures encoded, {n} wanted')
+    g = d.find(b'\0\0\1\xb8')                      # first GOP header: the marker goes between it and the sequence header
+    if not d.startswith(b'\0\0\1\xb3') or g < 0: sys.exit(f'make_dummy_movies: {dst}: no sequence/GOP header')
+    open(dst + '.tmp', 'wb').write(d[:g] + MARK + d[g:])
     os.replace(dst + '.tmp', dst)
 
 def main(game, assets, out):

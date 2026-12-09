@@ -42,20 +42,25 @@ argmask.txt re-translates every asm unit (~60 s) but recompiles only units whose
   12. weak/COMDAT linkage merged same-named inline helpers across decomp TUs (8 different inline `inst()` singletons:
       0xD8640 wrote its mode id 0xC into TMainTask root[0] 0x877148 -> task walk 0xE48A0 ran through low memory)
       -> DECOMP_FLAGS += -fno-weak (66 multiply-defined weak symbols become TU-local).
-  CURRENT (2026-12-08 19:30): b19 committed. Boots (COLD=1, FULLMMU, RAM32, no VMU, dummy movies): title_idle.pad
-  passes title idle -> SEGALOGO/Sonic Team attract -> title again; title_bgm.pad: caution dialog (Dreamcast legend) ->
-  Start Game -> SELECT FILE (3 slots "NO DATA"). No FAULT / computed-call / exit-halt lines (serial build-snap/
-  serial_b19_*.txt). b19 contents: dummy movies (MOVIES=0 overlay), PMF member-thunk discovery (0x351C90 not-linked
-  crash), exit_halt (no dcload: halt, no warm re-entry), partial DCC1 by temperature (COLDPACK, src/mem/cold_temp.txt,
-  +2.04 MB dist margin), pinned gate (PINCHECK; relink once on exit 3), t4_plan (bake 1,765 T4 textures), PT->OP
-  (FL_AMIN), TA list streaming, VU1 exact clipper + per-vertex cuts (stress 451 -> 175 ms), -ffp-contract=off /
-  -fno-math-errno for mips2c (fpsem), xl_link, eeinline, buttons audit on the AFS, FIFO emulator slots.
-  b20 queued: mips2c bzero rule (tools/mips2c.py, in tree, not yet built).
-  Open: title "PRESS START" and SELECT FILE thumbnail texture garbage (PVR), t4_plan button-class map
-  (tests/pvr/test_t4_plan.py, PVR agent), white Sonic after flush, PVR memory drain; VU1 asm clipper / pass fusion;
-  title/attract game-code profile (SH-4); ANON demand heap + 16 MiB plan (DMA); overlay link (ABI); movie quad UVs,
-  A/V sync (AICA); VMS / LCD icon, 91/92-block boundary (VMU); tests/audit/test_audit.py patch-state rows for
-  integrated patches (12 rows; ABI agent).
+  CURRENT (2026-12-09 01:30): b20-b22 built; b22 in test. Boot tests (snapshots build-snap/unleashed_b2N.elf +
+  build-snap/b2N_gdi): title_idle + title_bgm PASS on b20, b21, b22; VMU save + reload after restart PASS on b21
+  (SELECT FILE shows the saved DATA:1 with portrait/date; b19_reload.pad Options exit now retries B). Stage bench
+  (user standing test after the established ones, docs/STAGE_BENCH.md): `tests/stage/stage_pad.py ID` pokes CGameSetting
+  (0x0087F7B0) + next mode 4 so the ORIGINAL mode change builds MActionSonic; Dragon Road Act 1 = 0x18 (stg041),
+  trial stages 0x12 (stg031 day) / 0x3C (stg131 night). Run: FLYCAST_PRIO=1 tools/input/run_script.py
+  tests/stage/dragon_road_a1.pad GDI --ram32 --out build-stage/run_bN --wall 4200 ...; tests/stage/bench.py RUN --elf ELF.
+  Stage blockers fixed level-agnostically (same failure on all three stages): (1) argument forwarders narrowed to 0
+  args -> new(heap pointer) 18 MB TEMP request (b21, gamelink ind_forwarder + force_bin); (2) AFS repack gave
+  zero-size one. entries no bytes -> original walker FD750 read "space   " as a child count -> new(0x8585916C)
+  (b22, build_dc_afs.py; 88 entries, tests/audit/afsone). stg031 (0x12) then called the game's abort(): b22 routes
+  abort/Exit to dc_game_abort (caller + stack scan) - the next run names the failing original check.
+  b20: overlays (tools/overlays.py DCO1, ENM_DAY resident), FILEIO "3100", leaf_copy (texture garbage fixed), t4_plan
+  buttons. b21: forwarders, heap BAD stack scan, scan_index (title 29.7 -> 22.7 ms/f), VU1 asm clipper + fans,
+  resolve memo, own-stack guard, movie UVs/A-V sync, IOP buffers, VMU icon. b22: afs_zero_entry, game_abort,
+  fwd-direct (4 rows), dc_dbgio (serial wedge), ps2kt thr_hi bound (0.49 -> 0.35 ms/f). In tree for b23: VU1+PVR fan
+  batching (terrain -7%, word-exact; GS_PVR_PRIMSW stays 0: vstress gate failed).
+  Open: stg031 abort cause (b22 run), white Sonic / PVR band diag (PVR), PRIM 4/5 rebuild cost (VU1+PVR, exact
+  memo), ANON 64 KiB UTLB hang (DMA: miss ring; 1 MiB stays default), next SH-4 hotspot on b21 profile.
   b15-b16: mips2c f0 delay-slot fix (AUTO_LOAD), VU1 phase 2 direct TA.
   b13/b14: VU1 native kernels, GS-PVR present on every DISPFB write (first visible frame), ADC fast path, argmask
   soundness. b12: stack-arg ABI fixes.

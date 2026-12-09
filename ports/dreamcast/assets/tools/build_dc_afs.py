@@ -116,7 +116,11 @@ def rebuild(buf, texdir):
     table, blob = bytearray(b'one.' + struct.pack('<I', len(out))), bytearray()
     for raw, sub in out:
         table += raw + struct.pack('<II', pos + len(blob), len(sub))
-        blob += sub + b'\0' * (-len(sub) % 32)
+        # a zero-length entry keeps its own 32 zero bytes, as the original packer lays it out (e.g. stage_effect.one,
+        # size 0, at 0x90660 in AFS 772 with the next entry at 0x90680): the original one. walker (func_000FD750)
+        # reads the header of every *.one child whatever its size, so count 0 there, not the next entry's bytes
+        # ("space   " -> 0x20202065 children -> new(0x8585916C), docs/ABI_AUDIT.md section 23)
+        blob += sub + b'\0' * (-len(sub) % 32 if sub else 32)
     return bytes(table) + b'\0' * (pos - hdr) + bytes(blob)
 
 def deflate_zlib(buf):

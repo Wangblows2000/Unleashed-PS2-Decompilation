@@ -12,11 +12,12 @@
 #                        strips cross pool chunks; no benchmarks. Same check.py probes:
 #   OUT=build-pvr/run_flush WALL=60 TMO=100 tools/run_flycast.sh build-pvr/pvrtest_flush.elf 300 'PVRTEST: never'
 #   pvrtest_inl.elf      native leaves (PVN1): synthetic SVRs (mk_leaves.py) uploaded from the original bytes (pack),
-#                        from native leaves, and from an overwritten staging copy, then released by GS overwrites,
+#                        from native leaves, from an overwritten staging copy and from the game's payload cache copy
+#                        (func_005041B0 through __wrap_func_005041B0; row D), then released by GS overwrites,
 #                        reloaded, re-uploaded in place and swapped (VRAM back to baseline, reuse without loads);
 #                        check_inl.py compares the rows and checks the lifetime lines:
 #   OUT=build-pvr/run_inl WALL=60 TMO=100 tools/run_flycast.sh build-pvr/pvrtest_inl.elf 300 'PVRINL: never'
-#   python3 tests/pvr/check_inl.py build-pvr/run_inl
+#   python3 tests/pvr/check_inl.py build-pvr/run_inl build-pvr/inl   (2nd arg: $(B)/inl, host-decode reference)
 # The pack: dump_xfers (host) writes the test's IMAGE transfers, assets/tools/pvrtex/pvrtex.py converts them.
 # Original SVR textures (game data) are embedded from assets/extracted when present (HAVE_SVR); generated headers and
 # packs live in build-pvr/ (git-ignored by build-pvr/.gitignore).
@@ -35,7 +36,7 @@ DEV  := -DGS_PVR_DEV_CONVERT
 SVRH := $(if $(HAVE_SVR),$(B)/svr_data.h)
 
 all: $(B)/pvrtest.elf $(B)/pvrtest_pressure.elf $(B)/pvrtest_dev.elf $(B)/pvrtest_conv.elf $(B)/pvrtest_inl.elf $(B)/pvrtest_flush.elf \
-     $(B)/pvrtest_adc.elf $(B)/pvrtest_adc_ref.elf $(B)/pvrtest_adc_c8.elf $(B)/pvrtest_disp.elf
+     $(B)/pvrtest_adc.elf $(B)/pvrtest_adc_ref.elf $(B)/pvrtest_adc_c8.elf $(B)/pvrtest_disp.elf $(B)/pvrtest_scan.elf
 
 $(B)/svr_data.h: $(ROOT)/tests/pvr/mk_svr.py $(SVR_FILES)
 	@mkdir -p $(B)
@@ -142,6 +143,13 @@ $(B)/obj/t_inl.o: $(ROOT)/tests/pvr/pvrtest_inl.c $(INL)/stamp
 	@mkdir -p $(dir $@)
 	kos-cc $(CFLAGS) -I$(INL) -MMD -c $< -o $@
 $(B)/pvrtest_inl.elf: $(B)/obj/t_inl.o $(B)/obj/rel/gs_pvr.o $(B)/obj/rel/pvr_ta.o $(B)/obj/dma.o $(B)/obj/inl_blob.o
+	kos-cc -o $@ $^ -lm
+# upload / view tables (gs_pvr.c compiled into the test, GS_PVR_DEV_CONVERT): digests must match between backend
+# versions (check_scan.py RUN_A RUN_B); time per upload start and per view_get with the tables full
+$(B)/obj/t_scan.o: $(ROOT)/tests/pvr/pvrtest_scan.c $(PVRSRC)/gs_pvr.c
+	@mkdir -p $(dir $@)
+	kos-cc $(CFLAGS) $(DEV) -MMD -c $< -o $@
+$(B)/pvrtest_scan.elf: $(B)/obj/t_scan.o $(B)/obj/rel/pvr_ta.o $(B)/obj/dma.o
 	kos-cc -o $@ $^ -lm
 
 clean:

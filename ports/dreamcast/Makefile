@@ -23,7 +23,7 @@ SRCS   += $(if $(filter 1,$(PROF)),src/prof/dc_prof.c)
 # RELEASE=1 (make dist): -DDC_RELEASE compiles out main.c's self-tests and boot diagnostics; the showcase is not linked.
 RELEASE ?= 0
 SRCS   := $(filter-out $(if $(filter 1,$(RELEASE)),src/showcase.c src/platform/dc_adx.c src/prof/dc_prof.c),$(SRCS))   # dc_adx: showcase-only player (256 KiB bss)
-OBJS    = $(patsubst src/%.c,build/obj/%.o,$(SRCS)) build/aica/sndfi_gen.o
+OBJS    = $(patsubst src/%.c,build/obj/%.o,$(SRCS)) build/aica/sndfi_gen.o build/vmu/vmuicon_gen.o
 KOS_CFLAGS += -Isrc -Wall $(if $(filter 1,$(DIAG)),-DDC_DIAG=1) $(if $(WATCH),-DDC_WATCH_ADDR=$(WATCH)u) $(if $(DBGRING),-DDC_DBGRING) $(if $(SQCHECK),-DDC_SQCHECK) $(if $(WDDUMP),-DDC_WD_DUMP=$(WDDUMP)u) $(if $(PAD),-DDC_PAD -DDC_PAD_STR='"$(PAD)"') $(if $(FPUDETECT),-DDC_FPU_DETECT) $(if $(filter 1,$(RELEASE)),-DDC_RELEASE) $(if $(DEVHEAP),-DDC_DEVHEAP) $(if $(ADXFTRACE),-DDC_ADXF_TRACE)
 
 # Build-variable stamp: changing DIAG/WATCH/SQCHECK/ASM_C/... rebuilds what they affect (platform objects, game link).
@@ -68,6 +68,13 @@ build/aica/sndfi_gen.c: $(GAME)/PS2ROOT/MODULES/SNDFI.IRX src/aica/tools/irx2c.p
 	python3 src/aica/tools/irx2c.py $< $@ sndfi
 build/aica/sndfi_gen.o: build/aica/sndfi_gen.c src/aica/iop_rt.h build/config.stamp
 	kos-cc $(KOS_CFLAGS) -Isrc/aica -O2 -fno-strict-aliasing -w -c $< -o $@
+# VMU save presentation (docs/VMU.md): the VMS file icon (BIOS file manager) and the VMU LCD emblem, rendered at build
+# time from the game's own memory-card icon model ICONS/ICON.ICO (src/platform/dc_rpc_mc.c uses the arrays).
+build/vmu/vmuicon_gen.c: $(GAME)/PS2ROOT/ICONS/ICON.ICO assets/tools/vmuicon/vmuicon.py
+	@mkdir -p $(dir $@)
+	python3 -I assets/tools/vmuicon/vmuicon.py $< $@
+build/vmu/vmuicon_gen.o: build/vmu/vmuicon_gen.c build/config.stamp
+	kos-cc $(KOS_CFLAGS) -c $< -o $@
 # host converters (build time only): SE banks -> AICA ADPCM blocks, ADX/AIX -> AST1 streams
 build/host/vag2aica: src/aica/tools/vag2aica.c src/aica/vag_adpcm.c src/aica/vag_adpcm.h
 	@mkdir -p $(dir $@)
@@ -78,11 +85,17 @@ build/host/adx2aica: src/aica/tools/adx2aica.c src/aica/vag_adpcm.c src/aica/vag
 
 # Retained original game code (decomp ../../src), closure resolved by tools/gamelink.py from GAME_ROOTS.
 GAME_ROOTS = func_004DEE60 func_004FF610 func_0067CBF8 table:0x00849AF0:0x0084A0F0
+# main functions the code overlays call (tools/overlays.py roots; the overlay images link against them)
+GAME_ROOTS += func_0053B900 $(shell cat src/game/overlay_roots.txt)   # + the original read dc_overlay_load calls
+build/game/objs.list: src/game/overlay_roots.txt
 # Original functions wrapped (ld --wrap): callers reach __wrap_<f> (platform), which calls the original __real_<f>.
 GAME_WRAPS = func_000D61D0 Heap_Alloc $(if $(filter 1,$(DIAG)),func_00670B98 StartupDump_UpdateLoad func_0010D150 func_00462890 func_000D54F0)
 WATCH_WRAPS = memcpy memmove memset strcpy strncpy strcat sprintf func_0067EB10 func_0067EBC0 ADXF_ReadNw func_000E48A0
 GAME_WRAPS += $(if $(WATCH),$(WATCH_WRAPS))
 GAME_WRAPS += sqrtf   # EE sqrt.s = sqrt(|x|): src/platform/dc_ee_math.c (docs/ABI_AUDIT.md class 5)
+# func_00504520's payload cache copies GS-payload bytes; a native PVN1 leaf is longer: src/pvr/gs_pvr.c sizes the copy
+# to the leaf (docs/PVR.md "Payload cache"; without it baked / PAL4 leaves upload heap bytes: title screen garbage)
+GAME_WRAPS += func_005041B0
 # ADXT/AIXP shim (src/aica/cri_adxt_dc.c, docs/AICA.md): the game's ADX/AIX streams play from the build-time AST1
 # files on the AICA; any other handle or file falls through to the original (translated) CRI code.
 # ADXT StartFname StartAfs Stop Destroy GetStat IsReadyPlayStart Pause SetOutVol
@@ -262,8 +275,9 @@ AFS_FLAGS ?= --jobs 2 --encoder 7z --leaf-share 65536
 # plugins only (the AICA SE-bank plugin keeps every size); unplanned leaves use their own cache tag (warm VQ cache:
 # 177-235 s with 2 jobs, measured).
 # t4_plan.py: palette RAM plan (4-bit textures of a stage whose distinct CLUTs exceed the palette budget are baked to
-# direct colour / VQ at build time; afs_plugin.py reads $(PVRTEX_OUT)/t4_plan.tsv). Runs before ram_plan and the AFS stage.
-$(ST)/t4plan: $(ST)/extract $(A)/tools/pvrtex/t4_plan.py $(PVRTEX_DEPS)
+# direct colour / VQ at build time; afs_plugin.py reads $(PVRTEX_OUT)/t4_plan.tsv). Runs before ram_plan and the AFS stage,
+# after buttons (button prompts, converted/buttons/map.csv, are class 'btn': never baked, their CLUTs never planned).
+$(ST)/t4plan: $(ST)/extract $(ST)/buttons $(A)/tools/pvrtex/t4_plan.py $(PVRTEX_DEPS)
 	@mkdir -p $(ST)
 	PVRTEX_OUT=$(PVRTEX_OUT) $(PY) $(A)/tools/pvrtex/t4_plan.py $(A) $(PVRTEX_OUT)/t4_plan.tsv && touch $@
 $(ST)/ramplan: $(ST)/extract $(ST)/t4plan $(ST)/buttons $(ST)/vmutext $(BTN)/afs_plugin.py $(VMT)/afs_plugin.py $(A)/tools/build_dc_afs.py $(A)/tools/pvrtex/ram_plan.py $(PVRTEX_DEPS)
@@ -321,7 +335,17 @@ assets: $(ASSET_DEPS)
 
 # make_gdi.py reads $(DISC) in place (no tree copy) and updates build/gdi incrementally: only changed extents
 # (normally just 1ST_READ.BIN) are rewritten; the image bytes equal a from-scratch build (docs/BUILD_PERF.md).
-build/gdi/disc.gdi: $(TARGET) $(ASSET_DEPS) tools/make_gdi.py tools/validate_gdi.py
+# Code overlays (tools/overlays.py, src/platform/dc_overlay.c): the 11 MWo3 BINs translated ahead of time into per-overlay
+# SH-4 images linked against $(TARGET) -> $(DISC)/BIN/<NAME>.SH4, next to the original <NAME>.BIN the game reads.
+OVL = build/overlays
+# overlays.py imports rabbitizer (venv)
+VPY = $(HOME)/src/venv/bin/python
+$(OVL)/stamp: tools/overlays.py tools/mips2c.py build/game/objs.list build/game.stamp
+	$(VPY) tools/overlays.py build --out $(OVL) --funcs build/game/funcaddrs.txt --masks build/game/argmask_eff.txt --jobs 2 && touch $@
+$(ST)/ovl: $(TARGET) $(OVL)/stamp src/platform/dc_overlay.h
+	@mkdir -p $(ST)
+	$(VPY) tools/overlays.py image --out $(OVL) --elf $(TARGET) --disc $(DISC) && touch $@
+build/gdi/disc.gdi: $(TARGET) $(ASSET_DEPS) $(ST)/ovl tools/make_gdi.py tools/validate_gdi.py
 	python3 tools/make_gdi.py $(TARGET) $(DISC) build/gdi $(GDI_EXCL)
 	python3 tools/validate_gdi.py build/gdi $(DISC) $(GDI_EXCL)
 	@touch $@
@@ -352,7 +376,7 @@ input-padtest:
 # next dev build re-keys the TRACE-dependent mips2c objects (object-store hits once both sets were built).
 DIST_VARS = RELEASE=1 TRACE=0 MOVIES=1 DIAG=0 WATCH= DBGRING= SQCHECK= WDDUMP= PAD= FPUDETECT= DEVHEAP= ADXFTRACE= VU1PROF=
 dist:
-	$(MAKE) $(DIST_VARS) $(TARGET) assets
+	$(MAKE) $(DIST_VARS) $(TARGET) assets $(ST)/ovl
 	python3 tools/make_gdi.py $(TARGET) $(DISC) build/dist --layout compact
 	python3 -I assets/tools/disc_budget.py $(DISC) --boot build/dist/1ST_READ.BIN
 	python3 tools/validate_gdi.py build/dist $(DISC) --full --cap 700000000

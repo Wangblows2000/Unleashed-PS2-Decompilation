@@ -5,7 +5,9 @@ carries the native textures instead of the PS2 ones (no separate texture pack on
 The game still parses the result through its original calls: the GBIX/PVRT chunk headers are unchanged (PVRT length
 keeps the original value, so func_005341F0 derives the same mip count); the payload is only ever used as the DMA REF
 source address of the GS upload packets (func_00534AB0 / func_00535080 / func_00538C00 never dereference it) or
-copied whole (CSD staging buffer, func_004F64E0). .svr leaves shrink to header + native data (the loader allocates
+copied: whole (CSD staging buffer, func_004F64E0), or by func_00504520's payload cache func_005041B0 at the GS payload
+size of the header, which src/pvr/gs_pvr.c (__wrap_func_005041B0) resizes to the native leaf (its data is longer
+than the original payload for baked / PAL4 forms). .svr leaves shrink to header + native data (the loader allocates
 the rebuilt file size, func_000D4810 -> smaller TEMP/AREA buffers). .nep leaves are chunk lists walked by their
 size fields (func_000DD850): each texture chunk is replaced by the native leaf form of its SVR and its size fields
 rewritten (pvrtex.leaf_nep), the other chunks are copied unchanged at their new (32-aligned) offsets.

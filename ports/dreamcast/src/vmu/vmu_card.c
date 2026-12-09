@@ -463,11 +463,11 @@ static int ensure_loaded(mcc_t *c, mcc_dir_t *d) {
 }
 
 /* ---------------------------------------------------------------- operations */
-int mcc_free_clusters(int free_blocks) {
+int mcc_free_clusters(int free_blocks) {   /* the largest SYS + n DAT combination whose worst-case copies fit */
     int avail = free_blocks - MCC_SLOT_BLOCKS;
     if (avail < MCC_SYS_BLOCKS) return 0;
-    if (avail < MCC_SLOT_BLOCKS) return MCC_PS2_SYS_CLUSTERS;
-    return MCC_PS2_SLOT_CLUSTERS + (avail - MCC_SLOT_BLOCKS) * MCC_PS2_SLOT_CLUSTERS / MCC_SLOT_BLOCKS;
+    return avail / MCC_SLOT_BLOCKS * MCC_PS2_SLOT_CLUSTERS +
+           (avail % MCC_SLOT_BLOCKS >= MCC_SYS_BLOCKS ? MCC_PS2_SYS_CLUSTERS : 0);
 }
 
 int mcc_getinfo(mcc_t *c, int io, int *type, int *freec, int *formatted) {

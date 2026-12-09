@@ -4,6 +4,10 @@
  *   row A: ORIGINAL asset bytes, identified by hash against a pack of the original transfers (phase-2 path)
  *   row B: native leaf, identified from its stub / record offsets (bytes never read)
  *   row C: native leaf copied into a staging buffer that is overwritten after each upload (CSD path, func_004F64E0)
+ *   row D: native leaf copied by the game's payload cache (func_00504520 -> func_005041B0(payload, GS payload bytes,
+ *          name), mocked below: Heap_Alloc(size) + memcpy(size) into heap-garbage memory) through the backend's
+ *          __wrap_func_005041B0 (src/pvr/gs_pvr.c), which sizes the copy to the leaf; without the wrapper (weak, NULL:
+ *          a backend before it) the copy is made at the GS payload size, the measured failure
  * check_inl.py compares the rows pixel for pixel. Also: a transfer inside a leaf's span without its stub and a
  * transfer at the right offset with the wrong size must not be identified from the leaf.
  * Lifetime (after frame 30): rows B/C released by a GS overwrite (plain uploads over their blocks), reloaded, re-uploaded
@@ -13,6 +17,7 @@
 #include <kos.h>
 #include <stdio.h>
 #include <string.h>
+#include <malloc.h>
 #include "dc_gs_pvr.h"
 #include "gs_pvr_ext.h"
 #include "pvrtex.h"
@@ -50,11 +55,11 @@ static void upload_ref(uint32_t dbp, uint32_t dpsm, uint32_t rrw, uint32_t rrh, 
 }
 
 typedef struct { uint32_t tbp0, cbp; int ok; } view_t;
-static view_t vw[3][INL_N];
+static view_t vw[4][INL_N];
 #define COLW (640 / INL_N)                         /* one column per texture (tests/pvr/check_inl.py) */
 static uint32_t gs_next = 144 * 32;              /* blocks after the 640x448 CT32 frame (pages 0..139) */
-static uint32_t expect_inl, tbase[3][INL_N], rstart[3], gs_end;
-static int counting = 1, draw_row[3] = { 1, 1, 1 };
+static uint32_t expect_inl, tbase[4][INL_N], rstart[4], gs_end, dvram;
+static int counting = 1, draw_row[4] = { 1, 1, 1, 1 };
 /* all transfers of texture i from payload address pay (row r); returns the TEX0 addresses */
 static void upload_tex(int r, int i, const uint8_t *pay) {
     const inl_tex_t *T = &inl_tex[i];
@@ -80,6 +85,28 @@ static void upload_staged(int i) {
     upload_tex(2, i, staging);
     memset(staging, 0xA5, sizeof staging);   /* buffer reused: the stub and data are gone before the draw */
 }
+/* the game's payload cache (func_005041B0): (key, name) -> Heap_Alloc(size) + memcpy(size); the wrapper calls it */
+#define HEAP_SLACK 65536                         /* the bytes after a heap block: garbage, as in the game's heap */
+static struct { const void *key, *name; void *p; int32_t size; } pc[INL_N];
+static unsigned npc, pc_hits;
+void *__real_func_005041B0(void *key, int32_t size, void *name) {
+    for (unsigned k = 0; k < npc; k++) if (pc[k].key == key && pc[k].name == name) { pc_hits++; return pc[k].p; }
+    if (npc == INL_N) return NULL;
+    uint8_t *p = memalign(32, size + HEAP_SLACK);
+    if (!p) return NULL;
+    memset(p, 0xA5, size + HEAP_SLACK);
+    memcpy(p, key, size);
+    pc[npc].key = key; pc[npc].name = name; pc[npc].p = p; pc[npc].size = size; npc++;
+    return p;
+}
+extern void *__wrap_func_005041B0(void *key, int32_t size, void *name) __attribute__((weak));
+extern uint32_t gs_pvr_leaf_bytes(const void *payload) __attribute__((weak));
+static void *payload_copy(int i) {   /* func_00504520: size = GS payload bytes of the header (= the stub's span) */
+    const uint8_t *pay = inl_blob + inl_tex[i].leaf_pay;
+    int32_t size = (int32_t)((const pvn_stub_t *)pay)->span;
+    void *name = (void *)inl_tex[i].name;
+    return __wrap_func_005041B0 ? __wrap_func_005041B0((void *)pay, size, name) : __real_func_005041B0((void *)pay, size, name);
+}
 static void upload_all(void) {
     rstart[0] = gs_next;
     for (int i = 0; i < INL_N; i++) upload_tex(0, i, inl_blob + inl_tex[i].orig_pay);
@@ -100,6 +127,22 @@ static void upload_all(void) {
            (unsigned)(gs_pvr_tex_stats.inl_bad - bad0));
     expect_inl++;
     gs_end = gs_next;
+    /* row D after gs_end: never overwritten by the lifetime phase, its VRAM is a constant offset (dvram) */
+    uint32_t v0 = gs_pvr_tex_stats.inl_vram;
+    rstart[3] = (gs_next + 31) & ~31u;
+    uint32_t grow = 0, shrink = 0;
+    for (int i = 0; i < INL_N; i++) {
+        const uint8_t *pay = inl_blob + inl_tex[i].leaf_pay;
+        uint32_t span = ((const pvn_stub_t *)pay)->span, n = gs_pvr_leaf_bytes ? gs_pvr_leaf_bytes(pay) : 0;
+        if (n > span) grow++;
+        if (n && n < span) shrink++;
+        void *c = payload_copy(i);
+        if (c && payload_copy(i) != c) printf("PVRINL: payload copy: second call returned another copy\n");
+        if (c) upload_tex(3, i, c);
+    }
+    printf("PVRINL: payload copies: wrapper %s, %u copies, %u hits, leaf > span %u, leaf < span %u\n",
+           __wrap_func_005041B0 ? "yes" : "NO", npc, pc_hits, (unsigned)grow, (unsigned)shrink);
+    dvram = gs_pvr_tex_stats.inl_vram - v0;
 }
 
 static uint64_t fb(float f) { uint32_t u; memcpy(&u, &f, 4); return u; }
@@ -123,7 +166,7 @@ static void draw(void) {
     qw(40 | (40ull << 32), 40 | (128ull << 32)); qw((2048 * 16) | ((uint64_t)(2048 * 16) << 32), 0);
     qw(40 | (40ull << 32), 40 | (128ull << 32)); qw(((2048 + 640) * 16) | ((uint64_t)((2048 + 448) * 16) << 32), 0);
     flush();
-    for (int r = 0; r < 3; r++)
+    for (int r = 0; r < 4; r++)
         for (int i = 0; i < INL_N; i++) {
             const view_t *v = &vw[r][i];
             if (!v->ok || !draw_row[r]) continue;
@@ -160,7 +203,7 @@ typedef struct { uint32_t free, tex, deferred, vram, park, reuse, drop, loads, m
 static snap_t snap(void) {
     gs_pvr_vram_t u; gs_pvr_vram_usage(&u);
     const gs_pvr_tex_stats_t *S = &gs_pvr_tex_stats;
-    snap_t s = { u.free, u.tex, u.deferred, S->inl_vram, S->inl_park, S->inl_reuse, S->inl_drop, S->dma + S->sq, S->miss, S->inl_fail };
+    snap_t s = { u.free, u.tex, u.deferred, S->inl_vram - dvram, S->inl_park, S->inl_reuse, S->inl_drop, S->dma + S->sq, S->miss, S->inl_fail };
     return s;
 }
 static int lt_fail;

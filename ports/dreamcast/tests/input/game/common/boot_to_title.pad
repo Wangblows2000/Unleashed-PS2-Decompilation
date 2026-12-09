@@ -21,8 +21,10 @@ press_until CROSS mode attract every 30 timeout 5400
 png boot_attract2
 press_until START mode title every 30 timeout 9000
 png title_enter
-# MTitle state word (object +0x40, func_00216440): 3 = menu loop (title sound archive 0x1273 loaded)
+# MTitle state word (object +0x40, func_00216440): 3 = menu loop (title sound archive 0x1273 loaded). The object is on
+# the PS2 heap: the harness maps it from the "psmem: heap" line (tools/input/input_engine.c)
 wait_mem 0x00872CAC,0x40 == 3 1800
-# the menu fades in; Up/Down are read from the first menu frame on but give the intro time to finish
-wait 240
+# the intro runs on game updates (MTitle +0x80 counts them in state 3): menu drawn from 600, input taken from there
+# (tests/input/title_state.pad); 660 = 1 s of margin
+wait_mem 0x00872CAC,0x80 >= 660 3000
 png title_menu

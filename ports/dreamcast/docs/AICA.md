@@ -287,3 +287,26 @@ subtitle/converse sequence reaches an unlinked function; real movies will too. B
 real conversions too. (3) `MOVIE MISS <name>.AST` is logged for every intentionally video-only dummy.
 (4) Title scene: some texture garbage in the first seconds (field_004800.png). (5) D_00872CAC is a generic global, not
 the MTitle object (that is on the PS2 heap, wait_mem cannot read it).
+
+## b19 title BGM + IOP sound buffers (b19 124303b0 + private relink, 2026-12-08, EMULATOR)
+**Title BGM seam (lead run build/run_b19_title, Start Game path).** TITLE.ADX key-on at 68.53 s; one straight position
+line over 112 windows (2..115 s after key-on, max residual 0.0 samples, 32041.41 Hz = register +0.135 %, as b18)
+across the loop seam at 95.06 s (output 163.58 s); 106/116 1 s windows >= 20 dB, median 44.1 dB; seam windows 94 / 95
+/ 96 = 8.1 (the song's near-silent tail, ~1 LSB) / 43.5 / 44.1 dB: no gap, click or repeat. Other low windows: TITLE_FX
+over the start (0-3), menu SEs (27-28, 34-35). Analysis: `build-aica/b19_title_analysis.txt`.
+**IOP buffers (MEMORY_FIT plan item 4; private b19 relink with `iop_sysmem_report`, run build-aica/run_mv19d: boot,
+attract with both movies, title, Start Game -> SELECT FILE).**
+- `sceSifAllocIopHeap`: 266,304 B at 0x100900, 2,256 B, 16,448 B, then 196,608 B at 0x146280 per SE bank load. On DC
+  the IOP heap is bookkeeping only (dc_rpc_iop.c); memory exists only where the EE SetDma's into it (sndf.c staging
+  windows). The 0x100900 block is never written: costs nothing.
+- SE bank wave data: the EE stages it in the 196,608 B block, rSdVoiceTrans (synchronous here) moves it to sound RAM,
+  then the EE frees the block. The window behind it was never freed (65,536 B, later 196,608 B held for the rest of the
+  session). Now `sceSifFreeIopHeap` releases the windows of the block (`dc_sndf_heap_free`, called from dc_rpc_iop.c):
+  3 releases in the run (65,536 + 196,608 + 196,608 B). Saved: 196,608 B resident after each bank load (the
+  peak during a load is unchanged).
+- One staging window outside any heap block, IOP 0x180000, receives 32 B; windows are now sized in 4 KiB granules
+  instead of a 64 KiB minimum: 61,440 B (size rule change not yet run in game).
+- SNDFI's `AllocSysMemory(204800)` (requested by the game's SNDF init, F_0bb80 +1816): fill-pattern high water
+  **7,968 B** written (5,472 B of words changed) through SELECT FILE. Left at 204,800 B: stage SE banks are loaded in
+  gameplay, which no build reaches yet; `IOP: sysmem ... written up to N` is printed at every IOP heap free, so the
+  first gameplay run gives the bound (candidate saving up to ~196 KiB).

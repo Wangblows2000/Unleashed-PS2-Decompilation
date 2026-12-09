@@ -48,7 +48,7 @@ mark, so a timeout names the script line.
 | `press_until NAMES mode M\|serial T\|mem A OP V [every N] [timeout T]` | tap until the condition holds (menu driving) |
 | `wait_serial TEXT\|"TEXT"\|/RE/ [T]` | serial line after the previous match |
 | `wait_mode NAME\|ID[\|...] [T]` | game mode word 0x0087099C. Names: attract title option savemain adventure world actionsonic autoload autosave optionsave movie scenario ... |
-| `wait_mem ADDR[,OFF..] OP V [T]` | 32-bit RAM word; `A,o1,o2` follows pointers. OP is one of `== != >= <= & !& in`. Takes a PS2 or a DC address |
+| `wait_mem ADDR[,OFF..] OP V [T]` | 32-bit RAM word; `A,o1,o2` follows pointers. OP is one of `== != >= <= & !& in`. Takes a PS2 address (data window 0x600000.., malloc heap 0xA00000..; EE uncached views 0x2xxxxxxx / 0x3xxxxxxx read as cached) or a DC address. The heap map comes from the `psmem: heap` + `psmem: mapped` serial lines (heap page 0 = the window's first MiB, pages 1.. follow the window backing; logged as `psmem heap:` in input.log) |
 | `wait_rumble PORT LO HI [T]` | vibration strength (65535 * level / 7) |
 | `png NAME`, `option KEY=VALUE`, `mark TEXT`, `include FILE`, `set hold\|gap\|timeout N`, `end` | capture, flycast option at runtime (e.g. `reicast_device_port1_slot1=None` pulls the VMU), label, include, defaults, stop |
 | `expect TEXT\|/RE/`, `expect_absent ...` | checked after the run against the whole serial log |
@@ -153,7 +153,14 @@ The mode word starts at 4 (the PSDATA value). The scripts check that value to pr
 4. MTitle (9).
 
 **MTitle**
-- The state word is at +0x40 (from func_00216440); 3 = menu loop.
+- The state word is at +0x40 (from func_00216440); 3 = menu loop. func_00216330 copies the next state (+0x44) into it.
+- The object is on the PS2 heap (b18: `*0x00872CAC` = 0x00B0E580): `wait_mem 0x00872CAC,0x40 == 3` reads it through the
+  harness heap map.
+- +0x80 counts game updates in state 3 (not while D_00873330 is set); the idle timeout is +0x80 > 34.5 x +0x84 (60.0).
+  The intro runs on game updates: logo by 300, Sonic/Werehog slide in at 540, menu drawn from 600
+  (b18 run, captures every 60 updates). Scripts wait for `wait_mem 0x00872CAC,0x80 >= 660` (field waits depend on
+  the frame rate: ~39 updates/s on b18 = 15-16 s, 10 s on PS2). `tests/input/title_state.pad` checks it
+  (b19 `build-aica/run_mv19d`: state 3 at field 5456, +0x80 >= 660 at 6614, one START -> mode 15 at 6837).
 - Two items: Start Game (index_01) → MScenario → MSaveMain 17, or MAdventure 6 when there is no save (flag 0x14);
   Options (index_02) → MOption 8.
 - Up/Down move the cursor. Cross/Start confirm. There is no cancel.
@@ -193,8 +200,9 @@ The 93fa61db snapshot stops at HEAP EXHAUSTED TEMP. Partial run of `common/boot_
 | `gameplay_smoke.pad` | in the first stage: stick run, Cross jump, Square boost, L1/R1 quick step, Start pause/resume (PNGs + rumble log; unverified) |
 
 Assumptions to confirm on the first full run:
-- MTitle +0x40 really is the state word.
-- The time the title intro takes before the menu accepts the cursor (`wait 240`).
+- MTitle +0x40 really is the state word: confirmed (b18, state 3 at title + 97 fields).
+- The time the title intro takes before the menu accepts the cursor: menu drawn at +0x80 = 600 game updates; the scripts
+  wait for 660 instead of `wait 240`.
 - The prompt and default choice on a fresh VMU during AUTO_LOAD.
 - The cutscene skip key.
 

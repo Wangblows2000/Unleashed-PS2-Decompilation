@@ -1,0 +1,39 @@
+# b19 save flow, VMU in A1 (run_script.py --system DIR: fresh formatted card the first time): AUTO_LOAD finds no system
+# data -> "create system data?" -> A -> SYS saved -> attract -> title -> Start Game -> SELECT FILE -> DATA:1 (NO DATA)
+# -> A until a game-data save is committed ("VMU: close ... -> 0" after the SYS one) -> the game goes on.
+# Reload after a reboot: b19_reload.pad on the same --system DIR. LCD: --opt reicast_vmu1_screen_display=enabled
+#   FLYCAST_FULLMMU=1 python3 tools/input/run_script.py tests/vmu/game/b19_save.pad GDI --ram32 --system DIR --out OUT
+#     --wall 3000 --png-every 600 --opt reicast_vmu1_screen_display=enabled --opt reicast_vmu1_screen_size_mult=2x
+set timeout 3600
+expect_absent "HEAP EXHAUSTED"
+expect_absent /^GAME: MISSING/
+expect_absent /^GAME: computed call to PS2 code .* not linked/
+wait_serial "psmem: mapped" 1800
+wait_mode attract 9000
+wait_mode autoload 5400
+wait 2600
+png sys_dialog
+press A
+wait_serial /VMU: close +-> 0,/ 3600
+mark system data saved
+png sys_saved
+wait_mode attract 5400
+press_until START mode title every 60 timeout 9000
+png title_enter
+wait 1800
+png title_30s
+press_until START mem 0x0087099C != 9 every 60 timeout 1200
+mark start game: left MTitle
+wait 1800
+png select_file
+press A
+wait 90
+png data1_a
+press_until A serial /VMU: close +-> 0,/ every 90 timeout 2400
+mark game data saved
+png data_saved
+wait 300
+png after_save_5s
+wait 900
+png after_save_20s
+end

@@ -13,9 +13,12 @@ verified by disassembly and are listed in that file's header. `src/vmu/` holds t
 - The game never reads `*.ico` back. The load path (0x4F7DC0) reads only the data file.
 - The check path (0x4F8D90) needs `icon.sys` to exist with a size of exactly 0x3C4, otherwise it reports "damaged".
 - **Space check.** 0x4F7960 sizes one directory as its files' 1 KiB clusters + (entries+1)/2 + 2:
-  SYS = 1 + 61 + 1 + 2 + 2 = 67, one DAT slot = 1 + 61 + 22 + 2 + 2 = 88. 0x4FC2A0 precomputes that per (port, dir);
-  0x4F8D90 state 5 -> 0x4F9100 compares GetInfo's free clusters with the ONE directory about to be written. There is
-  no 155 KiB (SYS + DAT) check.
+  SYS = 1 + 61 + 1 + 2 + 2 = 67, one DAT slot = 1 + 61 + 22 + 2 + 2 = 88. 0x4FC2A0 precomputes that per (port, dir)
+  (record + dir * 0x28 + 0x20, dir 6 = SYS); 0x4FD6D0 stores GetInfo's free clusters at record + 0x118.
+  - Before a save, 0x4F8D90 state 5 -> 0x4F9100 compares free clusters with the ONE directory about to be written.
+  - At boot, the AUTO_LOAD decision 0x50BE30 compares per card: no SYS and no DAT -> DAT0 + SYS (155); DAT slots but
+    no SYS -> SYS (67); SYS but no DAT -> DAT0 (88); both present -> no check. Too little -> the "doesn't have enough
+    free space ... Continue to launch the game?" dialog (SaveQuestionPS2_38/39).
 - **Save icon.** MAutoSave init (0x4FC2A0 -> 0x4FD250) loads `ICONS/ICON.ICO` (61,888 B) from the disc through the
   game's file driver (ADXF_Open, ADXF_GetFsizeByte 0x6A2AC0 via driver op 0x502170) and keeps it resident; every save
   writes it as `vew.ico`. The Makefile copies it unchanged to the DC disc. Without it every save fails before any card
@@ -27,7 +30,8 @@ verified by disassembly and are listed in that file's header. `src/vmu/` holds t
 - **Files.** Each PS2 top-level directory is stored as one VMU file, `SONICUL` + 4-char code + copy letter.
   - Examples: `SONICULDAT0A`, `SONICULSYS_B`, `SONICULROOTA`.
   - Other directory names use code `h` + 3 hex digits of the name's CRC.
-- **File contents.** Each file is a standard VMS data file: description, app id `SONICUNLEASHED`, CRC-16, and a 32x32 icon. The icon is an original ring emblem; no game art is used.
+- **File contents.** Each file is a standard VMS data file: description, app id `SONICUNLEASHED`, CRC-16, and one
+  32x32 16-colour icon frame made at build time from the game's own save icon (see "VMS icon and LCD emblem").
 - **Payload.** The payload is container `SUVM` v1. The layout is documented in `src/vmu/vmu_card.h`:
   - header: generation number, body CRC-32, header CRC-32
   - body: LZSS-compressed file table and file data
@@ -48,17 +52,23 @@ verified by disassembly and are listed in that file's header. `src/vmu/` holds t
   - 3 s with no activity
 - **GetInfo free clusters** (`mcc_free_clusters`, `src/vmu/vmu_card.h`). Worst-case (incompressible) VMU copies,
   VMS header and icon included: SYS 4 blocks, DAT 46 blocks (host-tested). One worst-case DAT copy stays reserved for
-  the atomic rewrite. With avail = free blocks - 46:
+  the atomic rewrite. With avail = free blocks - 46, the reported count is the PS2 size of the largest SYS + n DAT
+  combination whose worst-case copies fit: `avail / 46 * 88 + (avail % 46 >= 4 ? 67 : 0)` (0 below 4).
 
-  | avail | reported | game check passes for |
-  |---|---|---|
-  | < 4 | 0 | nothing |
-  | 4..45 | 67 | SYS only (>= 50 free blocks) |
-  | >= 46 | 88 + (avail - 46) * 88 / 46 | SYS and DAT (>= 92 free blocks); empty VMU = 294 |
+  | free blocks | avail | reported | game check passes for |
+  |---|---|---|---|
+  | < 50 | < 4 | 0 | nothing |
+  | 50..91 | 4..45 | 67 | SYS (67) |
+  | 92..95 | 46..49 | 88 | SYS or DAT (88) |
+  | 96..137 | 50..91 | 155 | SYS + DAT (155), the boot check of a card with neither |
+  | 200 (empty) | 154 | 331 | SYS + 3 DAT |
 
-  So each of the game's own checks passes exactly when that directory fits. The reported number never makes a save
-  that cannot be stored look possible, and a save that fails anyway (other games' files changed the card) returns
-  -3 with the old copy kept. Before this mapping SYS needed 82 free blocks.
+  Cluster order and block order of these combinations agree (SYS < DAT < SYS+DAT < 2 DAT ...), so every check
+  against such a sum passes exactly when those copies fit (host_test: every block count 0..255 x SYS 0/1 x 0-4 DAT).
+  The reported number never makes a save that cannot be stored look possible, and a save that fails anyway (other
+  games' files changed the card) returns -3 with the old copy kept. Before this mapping SYS needed 82 free blocks;
+  the previous linear mapping (88 + (avail - 46) * 88 / 46) also passed the single checks at 50 / 92 but the boot
+  SYS + DAT0 check only at 128 free blocks (b18 boundary runs, below).
 - **Ports.** PS2 port n = the memory card in Controller A, Expansion Socket n+1 (A1, A2), fixed.
   - libmc ports are physical slots: a card keeps its port when another card is inserted or removed, and the game's
     messages name the slot ("MEMORY CARD slot 1", reworded to "Controller A, Expansion Socket 1"). The old
@@ -86,14 +96,14 @@ verified by disassembly and are listed in that file's header. `src/vmu/` holds t
 | Save atomicity | A/B generations, read-back verify | done | flycast kill at writes 1,20,46,47 -> old save; 48,49,50 -> new save; host power-loss sweep: 41 old / 15 new / 0 lost |
 | Corrupted save | CRC-32 failure -> no files -> game "damaged" (-60 path) | done | phase 4: 1 bit flipped in DAT2 -> load reports damaged, other slots intact |
 | Save icon `ICONS/ICON.ICO` (vew.ico source) | copied to the DC disc; ADXF_GetFsizeByte mapped (sdk_map) | done | b15 + icon: "Save failed" (-20, no card access) -> SYS created in game |
-| Space check (0x4F9100 per directory) | `mcc_free_clusters` 3-step mapping | done | host: thresholds 49/50/91/92 blocks, monotonic 0..200, VMU at exactly 50 free -> worst-case SYS saves, DAT refused, reload OK |
+| Space checks (0x4F9100 per directory, boot 0x50BE30 SYS + DAT0) | `mcc_free_clusters` combination mapping | done | host: thresholds 49/50, 91/92, 95/96 blocks, every SYS + n DAT sum 0..255 blocks, monotonic, VMU at exactly 50 free -> worst-case SYS saves, DAT refused, reload OK; game (b18 relink): boundary runs below |
 | Full VMU | free count per directory; commit failure -> -3, rollback | done | phase 4: other files fill VMU to 40 free blocks -> free 0, new save refused (-90), overwrite -3, old save intact |
 | No VMU / pulled mid-write | -10 (game: no card); rollback | done | no-VMU run (ports 0 and 1); hotplug: pulled at write 10 -> close -10, previous save loads after re-insert |
 | Multiple VMUs | port n = A(n+1) | done | two-VMU run (A1 + A2): separate saves, both persist across restart; b1only run: B1 VMU -> -10 on both ports |
 | Memory-card messages | build-time Dreamcast wording (`assets/tools/vmutext`) | done (asset checks) | `tests/vmu/text/check_vmutext.py`; in-game look needs a build with the plugin |
 | Persistence across restarts | real VMU image (flycast `vmu_save_A1.bin`) | done | phases 2-5 read phase 1-4 data after emulator restarts |
 | Non-blocking saves | weak `dc_sifrpc_defer/complete` + worker thread | done in adapter; needs lead patch `tests/vmu/integration.patch` | vmutest.elf: game thread free for 8,714 of 8,728 ms I/O; vmutest_sync.elf: blocking fallback, same results |
-| VMU LCD / BIOS icon | original ring emblem (LCD on insert, VMS header icon) | implemented, not visually verified | VMS CRC-16 checked by host tests; no BIOS screenshot taken |
+| PS2 browser save icon (vew.ico 3D model) | VMS header icon + VMU LCD emblem rendered at build time from that model (`assets/tools/vmuicon`) | done (host + test ELF) | `tests/vmu/check_icon.py` ALL PASS; `run_dc.sh lcd`: LCD overlay, icons in the saved VMU image; BIOS file manager not reachable here (HLE BIOS only) |
 | padman actuators -> vibration pack | `dc_rpc_pad.c`: state kept only once the command is queued (EAGAIN retried each vblank), pack in either slot, stopped on port close/end | compile-checked | needs a run with the game (no pad test ELF) |
 | DS2 pressure for triggers (L1/R1) | 0 below the digital threshold, then 1..255 | compile-checked | consistent with DS2 semantics (released = 0) |
 
@@ -114,9 +124,14 @@ Without the deferral patch every figure below is time the calling (game) thread 
 | refused overwrite on a full VMU | 17 ms | 0 / 0 |
 | in game: create SYS (AUTO_LOAD, b15 + icon) | 376 ms | 2 / 4; SYS = 2 VMU blocks (272-273 B compressed payload) |
 | VMU pull seen / insert seen | 180 ms / 419-469 ms (includes mount) | - |
+| VMU LCD emblem draw (`vmu_draw_lcd_rotated`, caller's time) | 35-36 us | one 200-byte Maple frame, answered 5.9 ms later (next vblank) |
 
 - **Per-block cost.** A write is ~83 ms (5 Maple vblanks: 4 phases plus sync). A read is ~17 ms. KOS queues Maple frames only at vblank.
-- **Space used.** 7 slots of the synthetic data used 59 of 200 blocks. PS2 free clusters went from 294 to 181.
+- **LCD cost.** Drawn at the first card access of a session and after each committed save: 8 draws over phase 1's
+  7 saves + flush, 35-36 us each on the calling thread (the mcserv worker); save times unchanged (SYS 385 ms, DAT
+  1,103-1,224 ms). The frame shares the vblank Maple DMA with pad polling; the next block I/O waits for it at most.
+- **Space used.** 7 slots of the synthetic data used 59 of 200 blocks. PS2 free clusters went from 294 to 181
+  under the old linear mapping (331 to 176 under the combination mapping).
 - **Baseline before this workstream.**
   - The old `dc_rpc_mc.c` kept one 100 KiB non-atomic `vmufs` file.
   - GetInfo/Format used the wrong port/slot offsets, GetDir put the size at the wrong offset, and Read did not clear head/tail.
@@ -136,6 +151,20 @@ Without the deferral patch every figure below is time the calling (game) thread 
   - The reported free space makes the game itself refuse the save gracefully, with Dreamcast wording.
 - Fixed controller ports: PS2 pad 0 = Maple port A, memory-card port n = A(n+1); a VMU in B1-D2 is not used.
 
+## VMS icon and LCD emblem (build time)
+The PS2 browser shows each save with the game's 3D icon `ICONS/ICON.ICO` (Chip holding a chocolate bar; one shape,
+520 triangles, 128x128 RLE texture). `assets/tools/vmuicon/vmuicon.py` renders that model once (front view, bust: the
+top 80 %, z-buffered, 4x4 supersampled) and writes `build/vmu/vmuicon_gen.c` (Makefile rule; never tracked):
+- `dc_vmu_icon_pal/bmp`: the VMS file icon of every save (SYS and DAT0-5), 32x32, 4 bpp, ARGB4444 palette: entry 0
+  transparent, a dark outline ring, 14 colours (deterministic median cut + k-means in 4-bit space). One frame, no
+  eyecatch: the block counts behind the capacity mapping (SYS 4 / DAT 46 worst case) stay as tested.
+- `dc_vmu_lcd_bmp`: 48x32 mono emblem (silhouette outline + dark areas), drawn by `dc_rpc_mc.c` on the LCD of the VMU
+  in use at the first card access of a session (boot check, card inserted) and again after each committed save.
+  `vmu_draw_lcd` only queues one Maple frame (sent at the next vblank), so the caller is not held.
+Deterministic (same input, same bytes); `tests/vmu/check_icon.py` checks the palette rules, the colour error against the
+render, the LCD layout, and a SYS + DAT0 save through `src/vmu` with the generated arrays, parsed back by
+`tests/vmu/vmu_ls.py` (VMS CRC, icon pixels).
+
 ## Dreamcast wording (build time)
 `assets/tools/vmutext/vmutext.py` rewrites the memory-card messages in copies of the original message tables
 (`converted/vmutext/<orig sha1>.<ext>`, `map.csv`, `report.tsv`); `afs_plugin.py` substitutes them into the AFS by
@@ -144,7 +173,10 @@ and glyph pixels in empty atlas rows change.
 - Tables: `4218_CautionMessage_ps2_Caution`, `4229_SaveMain_ps2_Save`, `4233_telop_text` (73 cells: 14 + 58 + 1).
   English only: the DC disc stores only the English tables, every language id aliases them (build_dc_afs.py).
 - Rules (`wording.csv`): "memory card (PS2)" -> "VMU"; "MEMORY CARD slot N" -> "Controller A, Expansion Socket N";
-  "at least N KB" -> VMU blocks under the same capacity mapping (system data 50, game data 92 blocks).
+  "at least N KB" -> VMU blocks under the same capacity mapping (system data 50, game data 92 blocks). The four
+  messages naming both sizes (no VMU, SaveQuestionPS2_00/01; boot space check, _38/39) state the combined count
+  instead ("At least 96 free blocks are needed to save system data and game data"): the PS2 sizes add up
+  (67 + 88 = 155 KiB) but the DC counts share one rewrite reserve (50 + 92 would overstate it by 46).
 - Glyphs a table lacks (V, x, 9, 0) are copied from a same-font table, fitted to the target font's metrics
   (or a 6 turned half a turn) into free atlas rows.
 - Fit: text re-wrapped to the cell's widest original line (group window width at most); no cell gets more lines.
@@ -157,6 +189,8 @@ sh tests/vmu/run_dc.sh                                  # phases 1-5 (async + sy
 KILLS="1 20 46 47 48 49 50" sh tests/vmu/run_dc.sh kills
 sh tests/vmu/run_dc.sh hotplug ; sh tests/vmu/run_dc.sh two ; sh tests/vmu/run_dc.sh b1only
 python3 assets/tools/vmutext/vmutext.py assets && python3 tests/vmu/text/check_vmutext.py   # wording + capacity mirror
+make -f tests/vmu/Makefile icon                         # build-time VMS icon / LCD emblem (tests/vmu/check_icon.py)
+sh tests/vmu/run_dc.sh lcd                              # LCD overlay on screen + draw cost + saved icons as PNGs
 # in game (scripted input, tests/vmu/game/*.pad; VMU image kept in SYS between boots):
 FRESH=1 sh tests/vmu/run_watch.sh tests/vmu/game/sys_create.pad GDI build-vmu/sys_g build-vmu/run_g1   # creates SYS
 sh tests/vmu/run_watch.sh tests/vmu/game/sys_reload.pad GDI build-vmu/sys_g build-vmu/run_g2          # reloads it
@@ -175,4 +209,5 @@ OUT=build/run_vmu sh tools/run_game_vmu.sh GDI 3600                    # lead bo
 - Behaviour when the VMU is pulled during a 4-phase block write: a torn block must be caught by CRC (host-tested only).
 - Third-party memory cards with more than 200 blocks or non-standard root layouts. `vfs_mount` rejects bad geometry with "unformatted".
 - Vibration pack strength mapping (fpow 1-7, freq 20) compared with the DS2 large/small motor.
-- How the VMS icon and description look in the BIOS file manager. How the LCD emblem looks on a real VMU.
+- How the VMS icon and description look in the BIOS file manager (flycast here runs the HLE BIOS only: no file
+  manager). How the LCD emblem looks on a real VMU (contrast, the 180-degree turn of a VMU seated in a controller).

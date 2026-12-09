@@ -9,19 +9,16 @@
 #   sh tests/vmu/run_dc.sh hotplug              VMU pulled at idle and at the 10th block write of an overwrite
 #   sh tests/vmu/run_dc.sh two                  VMUs in A1 and A2: PS2 port 1 = A2 (phase 1 + restart)
 #   sh tests/vmu/run_dc.sh b1only               a VMU in B1 only (controller in B): both PS2 ports report no card
+#   sh tests/vmu/run_dc.sh lcd                  phase 1 with the VMU LCD overlay on screen (run_lcd/last.png: the emblem),
+#                                               LCD draw cost, the saves' VMS icons as PNGs (run_lcd/icons)
+#   env B=build-vmu: where the ELFs are and the runs go
 F=${FLYCAST_DIR:-$HOME/Downloads/saturncast-linux-x64/flycast}
-B=build-vmu
-H=$B/flycast-headless-vmu   # private frontend copy: attaches the expansion-slot devices (see mkfrontend.py)
+B=${B:-build-vmu}   # ELFs, system dirs and run outputs (B=build-vmu/<dir> for a work copy)
+H=build-vmu/flycast-headless-vmu   # private frontend copy: attaches the expansion-slot devices (see mkfrontend.py)
 [ -x $H ] || python3 tests/vmu/mkfrontend.py ${FLYCAST_SRC:-$HOME/src/flycast} \
     ${FRONTEND_C:-$HOME/Downloads/saturncast-linux-x64/tools/flycast/frontend.c} $H || exit 1
-# one of the machine-wide emulator slots (like tools/run_flycast.sh), held for the whole run
-L=${XDG_RUNTIME_DIR:-/tmp}/dcport-flycast; n=0; slot=
-while [ -z "$slot" ]; do
-  for i in $(seq 0 $(( ${FLYCAST_SLOTS:-2} - 1 ))); do
-    exec 9>"$L.$i"; if flock -n 9; then slot=$i; break; fi; exec 9>&-
-  done
-  [ -z "$slot" ] && { [ $n = 0 ] && echo "run_dc: waiting for a free emulator slot" >&2; n=1; sleep 2; }
-done
+# one of the machine-wide emulator slots (FIFO, like tools/run_flycast.sh), held for the whole run
+. tests/vmu/slot.sh; vmu_slot run_dc
 OPTS="--opt reicast_hle_bios=enabled --opt reicast_threaded_rendering=disabled --opt reicast_emulate_framebuffer=enabled"
 one() {   # one <elf> <sysdir> <outdir> <until-text> [extra opts]
     elf=$1; sys=$2; out=$3; until=$4; shift 4
@@ -56,6 +53,10 @@ b1only) rm -rf $B/sys_b1; mkdir -p $B/sys_b1/dc   # a VMU in Controller B only: 
         --opt reicast_device_port1_slot2=None --opt reicast_device_port2_slot1=VMU
     grep -h "maple B1" $B/run_b1/serial.txt; ls $B/sys_b1/dc ;;
 trace) WBLK=cat phases ${VARIANTS:-vmutest} $B/sys_trace 999 2 ;;
+lcd) rm -rf $B/sys_lcd   # phase 1 with the VMU LCD shown on screen (flycast overlay, upper left x2): LCD emblem + VMS icons
+    one $B/vmutest.elf $B/sys_lcd $B/run_lcd "VMUTEST: EXIT" --opt reicast_vmu1_screen_display=enabled \
+        --opt reicast_vmu1_screen_size_mult=2x
+    python3 tests/vmu/vmu_ls.py $B/sys_lcd/dc/vmu_save_A1.bin --icon-png $B/run_lcd/icons | head -12 ;;
 *)  for v in ${VARIANTS:-vmutest vmutest_sync}; do phases $v $B/sys_$v ${KILL:-20} 5; done
     echo "=== no VMU"
     one $B/vmutest_novmu.elf $B/sys_novmu $B/run_novmu "VMUTEST: EXIT" \

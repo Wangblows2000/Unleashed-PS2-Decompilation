@@ -1,0 +1,40 @@
+--- a/ports/dreamcast/Makefile
++++ b/ports/dreamcast/Makefile
+@@ -85,6 +85,9 @@
+ 
+ # Retained original game code (decomp ../../src), closure resolved by tools/gamelink.py from GAME_ROOTS.
+ GAME_ROOTS = func_004DEE60 func_004FF610 func_0067CBF8 table:0x00849AF0:0x0084A0F0
++# main functions the code overlays call (tools/overlays.py roots; the overlay images link against them)
++GAME_ROOTS += func_0053B900 $(shell cat src/game/overlay_roots.txt)   # + the original read dc_overlay_load calls
++build/game/objs.list: src/game/overlay_roots.txt
+ # Original functions wrapped (ld --wrap): callers reach __wrap_<f> (platform), which calls the original __real_<f>.
+ GAME_WRAPS = func_000D61D0 Heap_Alloc $(if $(filter 1,$(DIAG)),func_00670B98 StartupDump_UpdateLoad func_0010D150 func_00462890 func_000D54F0)
+ WATCH_WRAPS = memcpy memmove memset strcpy strncpy strcat sprintf func_0067EB10 func_0067EBC0 ADXF_ReadNw func_000E48A0
+@@ -328,7 +331,17 @@
+ 
+ # make_gdi.py reads $(DISC) in place (no tree copy) and updates build/gdi incrementally: only changed extents
+ # (normally just 1ST_READ.BIN) are rewritten; the image bytes equal a from-scratch build (docs/BUILD_PERF.md).
+-build/gdi/disc.gdi: $(TARGET) $(ASSET_DEPS) tools/make_gdi.py tools/validate_gdi.py
++# Code overlays (tools/overlays.py, src/platform/dc_overlay.c): the 11 MWo3 BINs translated ahead of time into per-overlay
++# SH-4 images linked against $(TARGET) -> $(DISC)/BIN/<NAME>.SH4, next to the original <NAME>.BIN the game reads.
++OVL = build/overlays
++# overlays.py imports rabbitizer (venv)
++VPY = $(HOME)/src/venv/bin/python
++$(OVL)/stamp: tools/overlays.py tools/mips2c.py build/game/objs.list build/game.stamp
++	$(VPY) tools/overlays.py build --out $(OVL) --funcs build/game/funcaddrs.txt --masks build/game/argmask_eff.txt --jobs 2 && touch $@
++$(ST)/ovl: $(TARGET) $(OVL)/stamp src/platform/dc_overlay.h
++	@mkdir -p $(ST)
++	$(VPY) tools/overlays.py image --out $(OVL) --elf $(TARGET) --disc $(DISC) && touch $@
++build/gdi/disc.gdi: $(TARGET) $(ASSET_DEPS) $(ST)/ovl tools/make_gdi.py tools/validate_gdi.py
+ 	python3 tools/make_gdi.py $(TARGET) $(DISC) build/gdi $(GDI_EXCL)
+ 	python3 tools/validate_gdi.py build/gdi $(DISC) $(GDI_EXCL)
+ 	@touch $@
+@@ -359,7 +372,7 @@
+ # next dev build re-keys the TRACE-dependent mips2c objects (object-store hits once both sets were built).
+ DIST_VARS = RELEASE=1 TRACE=0 MOVIES=1 DIAG=0 WATCH= DBGRING= SQCHECK= WDDUMP= PAD= FPUDETECT= DEVHEAP= ADXFTRACE= VU1PROF=
+ dist:
+-	$(MAKE) $(DIST_VARS) $(TARGET) assets
++	$(MAKE) $(DIST_VARS) $(TARGET) assets $(ST)/ovl
+ 	python3 tools/make_gdi.py $(TARGET) $(DISC) build/dist --layout compact
+ 	python3 -I assets/tools/disc_budget.py $(DISC) --boot build/dist/1ST_READ.BIN
+ 	python3 tools/validate_gdi.py build/dist $(DISC) --full --cap 700000000

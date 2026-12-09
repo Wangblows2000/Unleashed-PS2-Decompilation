@@ -23,6 +23,11 @@ tools/memguard.sh 1000 ~/src/venv/bin/python tests/audit/recdiff/run.py   # sect
 # section 17 data: fpsem_scan.py SNAP (static), fpsem/build_flycast.sh + run_flycast.sh (probe boot), fpsem_report.py --classes
 tools/memguard.sh 1500 ~/src/venv/bin/python tests/audit/xlfail/run.py   # section 18 translation failures, 6 sections, 0 failures
 tools/memguard.sh 1500 ~/src/venv/bin/python tests/audit/pmf/run.py      # section 19 data-only entry points + exit path, 0 failures
+OVL_OUT=build-abi/ovl/out tools/memguard.sh 1500 ~/src/venv/bin/python tests/audit/ovl/run.py   # section 20 code overlays + FILEIO, 0 failures
+~/src/venv/bin/python tests/audit/fwd/run.py   # section 21 implicit argument forwarding (0x125A300), 0 failures
+~/src/venv/bin/python tests/audit/abort/run.py # section 22 game termination (stg031 mtc0 in InitTLB), 0 failures
+~/src/venv/bin/python tests/audit/afsone/run.py # section 23 zero-length one. entries (0x8585916C), 0 failures
+~/src/venv/bin/python tools/audit/bad_stack.py SERIAL [ELF]   # resolve HEAP_ALLOC BAD / abort / exit stack lines
 ```
 Inputs are copied from `build/game` (objs.list, nmcache, argmask, funcaddrs, syms.ld, stubs.c) plus `sh-elf-nm` of
 `build/unleashed.elf` (`build-abi/elf.nm`); `build/` is never written. Patches already integrated by the lead are detected
@@ -56,6 +61,10 @@ arity, varargs spills not reads): 1.73 int + 0.06 float args per function on ave
 | 17 | PS2 float semantics (section 17): x/0, overflow, sqrt(-x), NaN compares, denormals, cvt.w.s, exp-255 data, fused madd, doubles; static sites + flycast probe with an EE / SH7750 reference model, b18 boot | 0 deviating ops in the fixed classes and 0 in compares; 1 exp-255 chain (uninitialised stack after a singular-matrix early-out, 18,051 ops, recomputed per call, harmless in boot); fused madd 33,737 of 1.1 M FMAC executions differ by 1-3 ulp | `fpsem_flags.patch` (accepted for b19: -ffp-contract=off, mips2c -fno-math-errno); detection for gameplay: probe / `fpu_detect.patch` |
 | 18 | Translation failures (section 18): trap stubs and units that do not translate | b18: 124 symbols (41 final failures, 101 traps), 23 referenced from main-region code, 0 hit in boot; 110 are overlay-region code | `xl_link.patch` (13 resolved), `xl_mips2c.patch` (sweep: 1 of 24,711 functions and 1 of 1,724 asm units left, a non-function fragment); overlay link proposal |
 | 19 | Data-only entry points (section 19): functions after a tail call `j` / computed `jr`, reached only through PMF constants {delta, -1, f} or function tables, so discovery misses them and the closure window skips them | b18: 181 (111 PMF, 70 table), 111 reachable from linked code and not linked; hit: 0x351C90 (`computed call to PS2 code 00351c90 not linked` in the attract movie), followed by a reset and a static-init fault on the reboot | `pmf_entries.patch` (gamelink `data_entries`), `pmf_test_rules.patch` (test_rules 16), `exit_halt.patch` (reset path: halt, no warm re-entry); integrated for b19 |
+| 20 | Code overlays (section 20): overlay-region code linked as main code; the MWo3 BINs never loaded (b19 disc has no BIN/, func_0053B870 = mips2c copy); sceOpen failing before its RPC (FILEIO version handshake) | b19: 157 overlay-region functions in the main image (44,720 B), MActionSonic state 0 retries ENM_DAY.BIN every frame; no `FIO:` line in any log | `ovl_gamelink`, `ovl_overlays`, `ovl_makefile`, `ovl_platform`, `ovl_game`, `ovl_test_rules` .patch (11 per-overlay SH-4 images built at make time, `dc_overlay_load`); `fio_version.patch` (integrated) |
+| 21 | Implicit argument forwarding (section 21): decomp C/C++ that matches the original bytes but calls a computed target with fewer arguments than the original forwards from its own entry registers (`void func_00108500() { D_00870A30(); }`); native-prototype narrowing then cut the forwarder's mask | b19+ovl / b20: the particle allocator trampolines 0x108500 (new) / 0x1084F0 (delete) narrowed 8 8 -> 0 0; 5 translated new callers pass no size, 1 delete caller no pointer; hit: `HEAP_ALLOC BAD: size 0x125A300` (stg041) / 0x125A680 (stg031) / 0x11AA040 (stg131) = TEMP_SMALL free block - 0x260, r4 left by func_000DCD20 in loadMem 0x100530, MActionSonic load sub-state 5 | `argmask_forwarder.patch` (gamelink `ind_forwarder` -> force_bin: 18 computed-tail forwarders translated from the binary), `force_bin_fwd.patch` (11 non-tail computed forwarders, `tools/audit/fwd_scan.py`), `force_bin_fwd_direct.patch` (21b: 4 direct forwarders, exact callee reads) |
+| 22 | Game termination (section 22): the game ends only through EE newlib abort() 0x67B560 / _exit 0xD0218 / Exit 0x662B58; translated, Exit runs the PS2 TLB reset 0x662A98 -> 0x661F00 -> InitTLB 0x661F40 (mtc0) | b20+fwd stg031 (0x12): halt `PS2 instruction 'mtc0' in func_00661F40` at field 6918, after state 7 and the AREA allocations; the requester and the MSL fprintf(stderr) text are lost | `game_abort.patch` (sdk_map: abort -> `dc_game_abort`, Exit -> `dc_game_exit`, in dc_heapcfg.c: print caller + stack code words, halt) |
+| 23 | Zero-length one. container entries (section 23): build_dc_afs.rebuild() gave a size-0 entry no slot, so its offset is the next entry's data; the original walker 0xFD750 reads every *.one child's count whatever the size | stg131 (0x3C) ms_load 3 and Dragon Road 2nd load cycle: `HEAP_ALLOC BAD TEMP 0x8585916C` = new(0x20202065 * 44 + 16), count = "e   " of "space   "; b21 stack new <- FD750+0x134 <- FD750 <- FD610 <- E9260; 75 walks in 4783 containers (e.g. AFS 772 stage_effect.one) | `afs_zero_entry.patch` (assets/tools/build_dc_afs.py: 32 zero bytes per size-0 entry, the original layout); AFS rebuild |
 
 ### 1. Pass-through and shape (`passthru_exact.py`, `sitecls.py` -> `build-abi/passthru_exact.tsv`, `.txt`)
 For each linked decomp call: GCC slots passed vs slots the callee reads (translated: argmask_exact; decomp: declaration).
@@ -1148,3 +1157,361 @@ b19 verification:
     `BZERO` insertion.
 - wide_indirect is integrated, and b19's mips2c emits `mips_resolve_w` for the slot-10 site 0x2C6564. It is not an
   open bug.
+
+
+## 20. Code overlays: per-overlay SH-4 images instead of overlay code in the main image (`tools/overlays.py`, `src/platform/dc_overlay.c`, 2026-12-08)
+
+Section 18 found 110 of the 124 trap / failure symbols in the overlay regions. The main closure pulled overlay-region
+symbols in as if they were main code: b18 links 157 overlay-region functions (44,716 B of SH-4 code). That code is only
+valid while the matching overlay is resident, and a region holds one of several overlays at a time.
+
+Load path (SLUS_218.46 disassembly; `test_rules` 17 and `tests/audit/ovl/run.py` check it):
+- `func_000E8C10` (stage setup) calls `func_0053B870(path, buf)` twice:
+  - at 0xE8C5C for ENM_DAY / ENM_NIGH.BIN (gp-0x7598 table, day / night flag from `func_000E7D50`), with buf =
+    `func_000E8D90(1)` = 0x8CEA00;
+  - at 0xE8D14 for the boss BIN (table 0x754640, index from the stage id), with buf = `func_000E8D90(2)` = 0x983B00.
+- `func_0053B870` makes these calls in order:
+  1. `jal 0x53B900` (open / size / read / close of header + text + data; `n <= 0` -> return 0);
+  2. FlushCache(0) and FlushCache(2) (`jal 0x6584E0` x2);
+  3. memset(buf + n, 0, hdr[+0x14]) (`jal 0x67ECC8`);
+  4. `jal 0x539FB0`(hdr[+0x18], hdr[+0x1C], 0, 0), which runs the overlay's static-init table; then return 1.
+
+Design:
+- **gamelink** (`ovl_gamelink.patch`, +14 lines): `ovl_code(a)` (0x8CEA00-0x9A6980) symbols are not compiled or prefetched.
+  The ones that linked main code names become 16-byte thunks in stubs.c (`ovl_thunk_asm`:
+  `mov.l a, r1; mov.l &dc_ovl_tramp, r0; jmp @r0; nop`). Report: `overlay_refs N thunks M` and `ovlthunk <sym> <addr>`
+  lines.
+- **overlays.py** (`ovl_overlays.patch`): the 11 MWo3 BINs are discovered, translated (mips2c, gamelink's compile
+  command and masks) and linked per overlay into a DCO1 image at base 0 and DELTA. The relocations are the words that
+  differ by exactly DELTA.
+  - The descriptor `dc_ovl_desc` comes first. It holds the function table sorted by PS2 address, the own-image code
+    pointer words, and the main-data words that hold this overlay's function addresses (vtables of overlay classes).
+  - Calls to main functions resolve to the main ELF's absolute symbols. A main function the main link lacks becomes a
+    trap stub, and the stage fails unless `--allow-traps`; `src/game/overlay_roots.txt` (GAME_ROOTS) supplies them.
+- **Runtime** (`ovl_platform.patch`): `dc_overlay_load` replaces `func_0053B870` (sdk_map, `ovl_game.patch`). It does
+  the same steps: the original read `func_0053B900`, memset of the bss, the original init-table runner `func_00539FB0`.
+  Between the read and the init it attaches `BIN/<NAME>.SH4`:
+  1. detach the region's previous overlay (main-data words back to PS2 addresses);
+  2. read, check sum32, relocate, `dcache_wback` / `icache_sync`;
+  3. patch the own-image and main-data code pointers to SH-4.
+  - Resolution: `dc_overlay_resolve(ps2)` looks up the resident overlay's table. `mips_resolve` uses it for computed
+    calls, and SH-4 pointers into a resident image pass through. A thunk call reaches `dc_ovl_tramp`, which saves
+    r4-r7 / fr4-fr11 / PR, resolves, and jumps.
+  - A function that is not resident reports `GAME: call to overlay function ...` and halts.
+- **Build** (`ovl_makefile.patch`):
+  - `build/overlays/stamp` = overlays.py build, depending on gamelink's funcaddrs / argmask_eff;
+  - `$(ST)/ovl` = overlays.py image against `$(TARGET)`, writing `$(DISC)/BIN/<NAME>.SH4` and the original `<NAME>.BIN`;
+  - disc.gdi and dist depend on it.
+
+Build-time translation (no runtime translation; MEMORY "build-time, not runtime"):
+- `overlays.py build` runs at make time. It reads each MWo3 BIN from the original disc image (11 files, ENM_DAY /
+  ENM_NIGH at 0x8CEA00, nine bosses at 0x983B00), splits the text into functions, and translates them with the same
+  mips2c and compile command as gamelink (gamelink's argmask_eff for main callees). It compiles one object per
+  function chunk: 218 chunks, 0 failures.
+- `overlays.py image` links each overlay against the finished main ELF (`--just-symbols` on the main symbols plus
+  `game_funcs`) and writes `BIN/<NAME>.SH4` (DCO1) next to the original `BIN/<NAME>.BIN` in `$(DISC)`. `make_gdi.py`
+  stages `$(DISC)` as it does for every other file. The SH-4 image is plain data on the disc.
+- At run time `dc_overlay_load` only reads, relocates (one add per relocation word) and patches pointers. No MIPS
+  instruction is decoded or executed. The original BIN is still read to its PS2 address because the game reads its
+  data (vtables, tables, the init table bounds at hdr+0x18/0x1C) there.
+- Boundary rule: a main-code jal / j target counts as a function start of an overlay only where the target follows a
+  function end (`jr` / `j` + delay slot, at most 9 nop padding words). 0x91A810 and 0x923280 lie inside ENM_DAY functions and
+  are ENM_NIGH functions. Splitting ENM_DAY there made a nested copy branch back before its start ("unsupported
+  branch target"). They are recorded as `main_mid` in the manifest.
+- `game_funcs_map`: the image link takes the main ELF's `_func_X` addresses from `game_funcs` (the PS2 -> SH-4 table
+  gamelink emits) when the symbol was renamed (e.g. `func_000DBD90` linked as `NNObject_Destruct`). A remaining
+  miss is a trap stub and fails the stage.
+- Memo exclusion (`dc_mips_rt.c`): `mips_resolve` results for overlay addresses and resident image pointers are not
+  stored in `dc_rmemo`, because residency changes when the region's overlay is replaced.
+
+FILEIO handshake (secondary finding, `fio_version.patch`):
+- The read reaches the disc through sceOpen 0x65D770. Before its RPC, sceOpen calls 0x65D478, which does
+  memcmp(0x8A8E28, "3100" @0x77BF5C, 4). On a mismatch it does memcmp(0x8A8E28, *(0x77C020) = "....", 4), then
+  memcmp("3100", "....").
+- 0x8A8E28 is reply word 0 of FILEIO init (fno 255, 0x65D270 -> 0x65D410). The native server replied 0, so every
+  sceOpen returned -0x20004 without reaching `fileio()`. That is why no "FIO:" line appeared, and why MActionSonic state 0
+  retried `func_0053B870` every frame.
+- The fix replies "3100". The client reads the reply through the 0x20000000 alias, a cacheable view of the same pages
+  (dc_psmem.c), so the read is coherent.
+
+Results (namespace link of the current tree + the patches, `build-abi/ovl/`, 2026-12-08):
+- `overlays.py build`: 11 overlays, 8,513 functions in 218 chunks, all translated and compiled.
+- `overlays.py image`: 11 DCO1 images, 0 trap stubs. SH-4 / MIPS text ratio 1.87x-2.44x:
+
+  | overlay | SH-4 image | functions | relocations |
+  |---|---|---|---|
+  | ENM_DAY | 1,023,872 B | 2,223 | 5,390 |
+  | ENM_NIGH | 1,402,496 B | 2,951 | 8,154 |
+  | bosses (9) | 84,704-284,032 B | 127-612 | 270-1,287 |
+
+- Main ELF:
+  - 26 thunks, all for main-code `jal` targets: 2 resolve in both ENM overlays, 24 only in ENM_NIGH;
+  - 8,045 main-data words holding overlay function starts, each in its overlays' patch tables;
+  - no overlay address in `game_funcs` / `fnptr`;
+  - 2 overlay-region `func_X` names remain. They are 12-byte family forwarders: a family file defines main and
+    overlay instances, and they jump to the family's shared main body.
+- RAM against b19 (`build-snap/unleashed_b19.elf`):
+  - freed: 157 overlay-region functions (44,720 B of SH-4 code);
+  - added: 26 thunks (416 B), 172 main functions the overlay images call that b19 did not link (27,278 B), and the
+    runtime (1,744 B);
+  - net main-image code: -15,282 B.
+  - While an overlay is resident, its image is on the KOS heap: ENM_DAY 1.0 MB, ENM_NIGH 1.4 MB, boss <= 0.28 MB.
+  - The original BIN still occupies its PS2 region, as on the PS2.
+- Disc: `BIN/` adds 11 MWo3 BINs (2.1 MB) plus 11 SH-4 images (4.3 MB). The private GDI is 495.6 MB used, and `validate_gdi` reports OK.
+- Tests:
+  - `tests/audit/ovl/run.py`: 0 failures. Sections: patches, loader + FILEIO evidence, boundary rule, chunks, 11 images,
+    26 main-code targets, 8,045 main-data words, thunks / forwarders, RAM;
+  - `test_rules` section 17: 0 failures in the namespace;
+  - test_audit row 20 runs the ovl test.
+- Boot (`build-abi/ovl/run_dr1`, private GDI = b19 tree + the patches, `tests/stage/dragon_road_a1.pad`, RAM32,
+  FULLMMU, framebuffer emulation):
+  - Attract and title are no worse than b19 (same pad path; poke at field 5399).
+  - Sequence:
+
+    | field | event |
+    |---|---|
+    | 5472 | mode 4 |
+    | 5488 | MActionSonic state 0 |
+    | 5522 | ENM_DAY MWo3 header read (`ovl_id` 1) |
+    | 5573 | `OVL: ENM_DAY SH-4 image at 0x8de90080 ... 2223 functions, 5390 relocations` |
+    | 5574 | `OVL: ENM_DAY resident (135 image + 2785 main-data code pointers, 0 unresolved)` |
+    | 5582 | state 1 (stage files) |
+    | 5583 / 5665 | AFS 4659 / 3050 read |
+    | 5665-6080 | load sub-state 1 -> 5 |
+
+  - The first fault comes at field 6112: `HEAP EXHAUSTED: game heap TEMP cannot satisfy 0x125A300 bytes`. The
+    request comes through operator new (0xDD5A0 -> Heap_Alloc 0xD6550) in load sub-state 5 of `func_000E8DB0`.
+    0x125A300 (18.4 MB) is more than the PS2's own TEMP under config 1 (24 MiB block minus 0xA60800 fixed,
+    about 0xD9F700), so the size itself is suspect; this is not a budget shortfall. It is outside the overlay path:
+    no overlay function is in the trace ring, which holds only vsync-handler entries.
+  - No CHN.AIX, no countdown.
+  - FILEIO now answers. The only `FIO:` lines are 3 x `open 'rom0:ROMVER': no such device` at boot. That call used
+    to fail with -0x20004 before the RPC and now fails with -ENODEV; both are negative.
+
+## 21. Implicit argument forwarding: register forwarders translated from the binary (`tests/audit/fwd/run.py`, `tools/audit/fwd_scan.py`, 2026-12-08)
+
+The dr1 bench on b19+ovl stops at field 6112 with `HEAP_ALLOC BAD: size 0x125A300` (section 20). The size is a pointer,
+not a stage or asset size. It lies inside TEMP_SMALL (0x01245200-0x01407200), 0x260 below that heap's free block.
+
+The allocation path (SLUS_218.46):
+- func_000DD5C0 runs in load sub-state 5 (func_000EA460, after the particle .one is found). Through func_00108510 it
+  stores the particle library's allocators in two gp slots:
+  - operator new 0xDD5A0 (`Heap_Alloc(a0, 0, 0, 0)`, `j 0xD6550`) at gp-0x7540;
+  - delete 0xDD5B0 (`j 0xD6700`) at gp-0x753C.
+- The library calls them only through two trampolines: 0x108500 `lw v0,-0x7540(gp); jr v0` and 0x1084F0
+  `lw v0,-0x753C(gp); jr v0`. The caller's a0 (size or pointer) passes through the computed tail call untouched.
+- func_000DD850 walks every .nep of particle_stage041.one. A type-0 (texture) or type-1 (model) chunk goes through
+  func_001009C0 / func_000FF220 to the object's loadMem 0x100530. loadMem sets the name (func_000DCD20) and then
+  calls `jal 0x108500` with `a0 = s0 = a3` (the chunk size) in the delay slot.
+
+The defect:
+- argmask.py marks both trampolines 8 int + 8 float (a computed jr: everything live). That is correct.
+- gamelink then narrows native decomp callees to their declared prototype (PROTO_MASKS, native_proto). The decomp
+  sources are `extern "C" void func_00108500() { D_00870A30(); }` and the same for 0x1084F0 with D_00870A34. Both
+  rows become 0 0 in argmask_eff.txt.
+- mips2c then emits `((u32 (*)(void))&func_00108500)()` in every translated caller. The SH-4 code never loads r4 for
+  the call: in `_func_00100530`, r4 is whatever func_000DCD20 returned with (0x125A300 on dr1); in `_func_00102DC0`
+  it is `mov #-15,r4`, the shift count of the srl.
+- The native trampoline itself is correct. `sts.l pr; mov.l @D_00870A30,r1; jsr @r1` leaves r4-r7 / fr4-fr11 alone,
+  so the forwarding works only when the caller has set them.
+
+Affected callers (build/game/mips2c census):
+- new without a size: func_00100020 (5 calls: 0xC0 / 0x60 / 0x40 / 0xA0 / 0x80), func_00100530 (loadMem),
+  func_00100EB0 (0x58), func_00102DC0 (emitter: count x 192), func_00104E30 (emitter block);
+- delete without the pointer: asm_m10 func_00106E70.
+
+Native C++ callers (NepsModel_vfunc01 0xDDB10, NeParticle_Model_vfunc01 0x1005A0, NeParticle_Texture_vfunc02 0x100DF0)
+declare an argument themselves and were correct.
+
+The defect is not in the stage data or in the AFS converter. For AFS 3050 (the stage041 package), the raw PS2 entry and
+the DC entry were compared:
+- Every one. directory parses and agrees.
+- Every NEP has the same chunk sequence. The type-1 / type-2 payloads are byte-identical; only texture chunks are
+  re-encoded, with consistent offset, size and next fields.
+- set_* / stg / sound .one files differ only in padding.
+
+The failing request does not depend on any size field: the size is never passed. Every stage that loads a particle
+library hits it at its first texture chunk.
+
+Fix, part 1 (`tools/audit/patches/argmask_forwarder.patch`, gamelink.py): the computed-tail forwarders are translated
+from the binary (`force_bin`). `ind_forwarder(a)` is true when the original function ends a path in `lw R,k(B); jr R`
+(R != ra, at most one nop between) and the load's base B is not `addu/daddu B, index, table` right before it (that
+would be a jump table). Every decomp C/C++ unit (not asm) whose address matches joins force_bin. mips2c then declares
+the function with the full 8 + 8 parameter list and forwards every argument explicitly:
+`mips_resolve_w(r_jt, ..)((u32)r_a0, .., f19)`. Nothing depends on GCC leaving r4-r7 / fr4-fr11 alone any more.
+Because the function is no longer native, native-prototype narrowing does not apply and the argmask row stays 8 8.
+The b20 relink matches 18 units:
+- the two trampolines;
+- 0x1E5820, an MW unit: `o->f12AC = clamp(f); o->v48();`, where the clamp uses the FPU;
+- 15 MW virtual-call tail families (w19_vcall_tail_*, w13_*vcall*, w6_member_vslot1_tail).
+
+Among the 2016 narrowed rows, the rule matches exactly func_001084F0 and func_00108500. The other 33 narrowed rows with a
+computed jr are jump tables. The original binary has 216 such forwarders in all, and 198 of them were already
+translated from the binary.
+
+Part 2 (`tools/audit/patches/force_bin_fwd.patch`, src/game/force_bin.txt): non-tail computed calls.
+`tools/audit/fwd_scan.py` runs a forward must-analysis over the original code of every natively linked decomp function
+(8678 with a scalar extern "C" prototype). It handles delay slots, likely branches and jump tables, and treats a call as
+making a0-t3 / f12-f19 undefined. For each call site it finds the argument registers that still hold the function's
+entry value, that the callee may read, and that lie beyond the native prototype.
+
+The callee's reads come from different sources by call type:
+- jal: its argmask_eff row;
+- MW virtual call: the slot union;
+- other computed calls: every register.
+
+The caller side then decides whether the forwarded value is real. Some jal caller must set the register in the
+straight-line code before the call and not read it again before the call; a value that is read again is an MWCC
+temporary. Delay slots of earlier calls, and of likely branches, do not count. Results:
+
+| kind | real data | junk | indirect only |
+|---|---|---|---|
+| computed tail | 4 | 12 | 1 |
+| computed non-tail | 11 | 194 | 160 |
+| direct | 30 | 862 | 273 |
+| direct tail | 7 | 71 | 5 |
+
+The 11 non-tail computed rows go to force_bin.txt (`fwd_scan.py --force-bin` writes them). An example is 0x388EA0,
+`if (o->v) o->v->v1();`. Four callers pass a1, for example `daddu a1, v0, zero` in the delay slot. The original forwards
+a1 to slot 1; the native GCC code passes whatever is in r5. The scan is a pure function of the binary, build/game and
+the decomp sources; test section 5c keeps the list equal to it.
+
+Direct calls (21b, `force_bin_fwd_direct.patch`). The 37 direct / direct-tail DATA functions above use the callee's
+argmask_eff row as its needs, and those rows are conservative: 8 8 for most translated callees. Re-checked against the
+callee's EXACT original reads (build-abi/argmask_exact.txt, `tools/audit/argmask_exact.py`), 36 of the 37 are false:
+the callee never reads the forwarded register (for example 0x53A070 reads a0-a1, the sites "forward" a3). Real, and
+missed by passthru_scan because the callee's decomp declaration is itself narrow, or the callee is asm / bin2asm:
+
+| function | site | callee | forwarded | callers |
+|---|---|---|---|---|
+| 0x1F86F0 (w4_store_vec4_result) | jal 0x1F8700 | 0x517030 (asm) | a1 | jal callers set a1 |
+| 0x24B5B0 (h4) | jal 0x24B5C8 | 0x2745D0 `set(self, f32)` | f12 (the decomp passes `1` in an int slot) | vtable / pointer |
+| 0x3228E0 (w4_member_call_or_zero_f32) | jal 0x3228F4 | 0x238880 (asm) | a1, f12, f13 | vtable / pointer |
+| 0x490430 (w2_tail_call_member_addr) | j 0x490430 | 0x1FA490 (bin2asm) | a1 | vtable / pointer |
+
+Rule (generic, in `fwd_scan.py --force-bin`, `fwd-direct:` rows): a direct or direct-tail site in a natively linked
+decomp function where a register the function leaves at its entry value, outside its native prototype, is read by the
+callee's original code; and the function's jal callers set it, or it has only vtable / pointer callers. Those
+functions are translated from the binary. None of the four has a static call path to operator new 0xD6BE0. They are
+not the source of the dr1 HEAP_ALLOC BAD 0x8585916C. Test section 5d keeps force_bin.txt equal to the rule.
+
+Cost: argmask_eff.txt changes, so asm units are re-translated (content cache). 29 units move from native to
+translated code. None of them is in the b19 profile (title / attract windows, 85 s).
+
+`tests/audit/fwd/run.py`: 0 failures. Its checks:
+1. Both patches apply, or are integrated.
+2. Original evidence: the trampoline words, the DD5C0 -> 108510 registration and slot stores, operator new = Heap_Alloc,
+   and loadMem's delay-slot a0.
+3. The decomp `()` sources.
+4. The rule: before the fix the natively linked forwarders are the 2 trampolines, 0x1E5820 and 15 vcall-tail families;
+   after it, none. Of the narrowed rows, the forwarders are exactly the two trampolines; the 33 jump-table rows stay
+   narrowed.
+5. mips2c on build/game/bin2asm loadMem: with narrowed rows it emits `func_00108500()`, byte-identical to the build's
+   translation; with the rows kept, `func_00108500((u32)r_a0, ...)`. Both trampolines translated from the binary have
+   8 + 8 parameters and a `mips_resolve(r_jt)((u32)r_a0, ..., f19)` tail call.
+6. Translated-caller census: after integration, no call to the trampolines without arguments.
+7. force_bin.txt section 21 rows = `fwd_scan.py --force-bin`; rows the build already translates drop out of the scan.
+   Section 21b rows (`fwd-direct:`) = the scan's direct rows, the same way (5d).
+8. SH-4:
+   - pre-fix: the native trampoline writes none of r4-r7 / fr4-fr11 before its jsr, and the callers without an r4
+     setup are listed (_NeParticle_Model_vfunc03, _func_00100530, _func_00100EB0, _func_00104E30);
+   - post-fix: `_func_00108500` is the translation (mips_resolve), and loadMem and the emitters set r4.
+
+## 22. Game termination: abort / Exit (`game_abort.patch`, `tests/audit/abort/run.py`, 2026-12-08)
+
+stg031 (0x12) with the section 21 fix halts at field 6918 with `GAME: PS2 instruction 'mtc0' in func_00661F40`.
+0x661F40 is the SDK InitTLB. It is reached only like this (original code; the test checks every word):
+- abort() 0x67B560: `jal 0x680FD0` (raise, a0 = 6) then `jal 0xD0218` (_exit, a0 = 1).
+  raise -> _raise_r 0x680E70 -> _kill_r 0x681058 -> _kill 0x658A38 (pid 1 -> Exit).
+- _exit 0xD0218 = `j 0x662B58`.
+- Exit 0x662B58: `jal 0x662A98` then `j 0x657E80` (syscall 4 = Exit).
+- 0x662A98 = `j 0x661F00`, which calls InitTLB when the memory size is 32 MiB.
+- The other callers of 0x662A98 are the ExecPS2-family wrappers 0x662AA0 / 0x662B10 / 0x662B80. Nothing calls them
+  or points to them.
+
+So the game called abort() or exit. abort() has 319 call sites in 185 functions. Most of them are MSL range checks
+that first run `fprintf(stderr, ...)`, for example `basic_string: out_of_range` (0x7A6AC0) in 0xDCE20 / 0xDD1C0. The DC
+build shows neither that text nor the requester. An sdk_map no-op for InitTLB would hide the failure, and the PS2
+never returns from Exit.
+
+Fix (generic, platform side): sdk_map aliases abort -> `dc_game_abort` and Exit -> `dc_game_exit` (dc_heapcfg.c).
+Both print `GAME: abort() called; caller PR` (or `GAME: Exit(n)`), then `GAME: abort stack:` with up to 24 code-address
+words from the stack, innermost first. They share `dc_code_stack_scan` with `HEAP_ALLOC BAD stack:`, then call
+`dc_trace_dump` and halt. `tools/audit/bad_stack.py SERIAL [ELF]` resolves a stack line to PS2 functions. For each
+one it gives the unit (native / asm / bin2asm), argmask_eff vs exact reads, operator-new / Heap_Alloc calls, and its
+fwd_scan rows. The aborting check (and so the stg031 root cause) is named by the next stg031 run on a build with
+the patch.
+
+`tests/audit/abort/run.py`: 0 failures. It checks:
+- the patch applies;
+- the original words of abort / _exit / Exit / 0x662A98 / 0x661F00, and the mtc0 in InitTLB;
+- 0x662A98's callers, and that the ExecPS2 wrappers are unreferenced;
+- the abort call-site count;
+- the sdk_map rows;
+- the patched dc_heapcfg.c builds with `kos-cc -Wall -Werror` and defines both symbols;
+- after integration, the linked ELF has no translated abort / Exit body.
+
+## 23. Zero-length one. container entries (`afs_zero_entry.patch`, `tests/audit/afsone/run.py`, 2026-12-09)
+
+Symptom: `HEAP_ALLOC BAD TEMP 0x8585916C`, the same value on stg131 (0x3C) at ms_load 3 and in Dragon Road's second
+load cycle. The b21 `HEAP_ALLOC BAD stack:` line (`tools/audit/bad_stack.py`) gives the chain:
+new 0xD6BE0 <- func_000FD750+0x134 <- func_000FD750 (recursion, +0x2C8) <- func_000FD610 <- MActionSonic load
+func_000E9260 (state at +0x24 = ms_load; state 2 loads with func_000FD460, state 3 polls with func_000FD610).
+
+How the original works (0xFD750, the one. walker; FD610 calls it with a2 = the loaded buffer and t0 = "DATA"):
+- it reads the count bytewise at a2+4 and allocates `new(count * 44 + 16)` (0xFD848);
+- for each entry it recurses with a2 = buffer + entry offset (0xFD95C);
+- the recursion parses every child whose name holds ".one" / ".ONE", whatever its size.
+
+The original packer gives a size-0 entry its own zero-filled 32-byte slot. For example AFS 772 `stage_effect.one` is
+at 0x90660 with size 0, and the next entry is at 0x90680. Its count reads 0.
+
+`build_dc_afs.rebuild()` appended `sub + pad(len % 32)` per entry. A size-0 entry therefore got no bytes, and its
+offset is the next entry's data. In 772 the next entry is `space.bin`, holding "space   ", so the count reads
+"e   " = 0x20202065, and 0x20202065 * 44 + 16 = 0x8585916C mod 2^32.
+
+A walk of all 4783 one. containers in the raw AFS finds 0 bad child headers in the original. The unpatched rebuild and
+the built DC ONEPS2.AFS each have 75: stage_effect.one in the stage packages, plus ssonic_bcp_cla/cube.one at the very
+end of a container, which reads past the buffer. The patched rebuild has 0.
+
+The fault is in the asset repack, not the translator. The ABI chain is correct: FD610 and FD750 are translated exactly,
+and E9260 passes all 5 arguments of FD460.
+
+Fix: `afs_zero_entry.patch` makes `rebuild()` give a size-0 entry 32 zero bytes, which is the original layout. This is
+generic: every container, every stage. The AFS stage then rebuilds; its per-entry cache is keyed on the rebuilt bytes.
+Cost: 32 bytes per size-0 entry, before DEFLATE.
+
+Converter sweep (`tools/audit/afs_layout.py [DC.AFS] [RAW.AFS]` -> `build-abi/afs_layout.txt`). It is a structural
+diff of the whole DC AFS against the original. Each DC id is paired with the raw id it stores (language aliases
+resolved through afs_langremap.csv). Both are decoded (DCZ1 / DCZ2 / raw) and walked in parallel:
+- one. containers: count, names, order; entry inside the container; 32-byte alignment; size-0 `.one` child headers;
+  recursion;
+- `.svr`: the GBIX/PVRT header up to the payload is unchanged;
+- `.nep`: func_000DD850's chunk walk (types, header sizes, non-texture chunks byte-identical, texture chunk header and
+  GBIX/PVRT header outside the rewritten size fields, 32-aligned totals, end chunk);
+- `.dat`: same size, first differing byte;
+- any other leaf: byte-identical.
+
+Results on the pre-fix AFS: 2728 ids compared, 23577 containers, 160790 leaves identical, 21186 svr headers kept,
+514 nep walks kept, and 521 SE banks the same size with the first difference at or after 0x800 (the SPU sample
+region; the header is untouched).
+
+Findings:
+- 88 size-0 `.one` children read a nonzero count. 34 read 0x20202065 (the HEAP_ALLOC BAD above). The other 54 read
+  1 / 3 / 4 / 5 / 0xE / 0x3A / 0x260: phantom children. The walker re-registers the next container's entries under
+  the empty one, so loads and new() calls happen that the PS2 never makes. These are silent, not fatal. All 88 are
+  fixed by the same patch.
+- 36 `.fco` / `.fte` leaves differ. These are the intended Dreamcast wording and prompt substitutions (vmutext /
+  buttons), written by fcofte's round-trip-checked serializer.
+
+No other discrepancy: the AFS entry count is unchanged, no entry lies past its container, no offset is unaligned, and
+no top-level kind changed.
+
+`tests/audit/afsone/run.py`: 0 failures. It checks:
+- the patch applies;
+- the FD610 / FD750 / E9260 instruction words, and the arithmetic;
+- a synthetic container: the patched rebuild gives child count 0; the unpatched one gives 0x20202065;
+- all raw containers walk with 0 bad headers, both original and patched (unpatched: 75);
+- after integration and an AFS rebuild, the built DC AFS walks with 0 bad headers.
+- after the AFS rebuild, afs_layout reports nothing but the `.fco` / `.fte` substitutions (section 6).
+

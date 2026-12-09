@@ -79,14 +79,16 @@ static void *heap_ptr(uint32_t a, uint32_t n, int create) {
         uint32_t nn = a + n - win[i].a;
         uint8_t *q = realloc(win[i].p, nn);
         if (!q) return NULL;
+        printf("SNDF: IOP heap staging window %#lx grows %lu -> %lu B\n", (unsigned long)win[i].a, (unsigned long)win[i].n, (unsigned long)nn);
         win[i].p = q; win[i].n = nn;
         return q + (a - win[i].a);
     }
     for (int i = 0; i < 8; i++) if (!win[i].p) {
-        uint32_t nn = n < 0x10000u ? 0x10000u : n;
+        uint32_t nn = (n + 0xFFFu) & ~0xFFFu;   /* 4 KiB granules (was 64 KiB minimum: 0x180000 holds 32 B) */
         if (a + nn > HEAP_HI) nn = HEAP_HI - a;
         if (!(win[i].p = memalign(32, nn))) return NULL;
         win[i].a = a; win[i].n = nn;
+        printf("SNDF: IOP heap staging window %#lx %lu B (first transfer %lu B)\n", (unsigned long)a, (unsigned long)nn, (unsigned long)n);
         return win[i].p;
     }
     printf("SNDF: IOP heap staging windows exhausted (%#lx)\n", (unsigned long)a);
@@ -95,6 +97,18 @@ static void *heap_ptr(uint32_t a, uint32_t n, int create) {
 static void *iop_or_heap(uint32_t a, uint32_t n, int create) {
     void *p = iop_mem(a, n);
     return p ? p : heap_ptr(a, n, create);
+}
+/* sceSifFreeIopHeap (dc_rpc_iop.c): the block's staging windows are freed with it. rSdVoiceTrans is synchronous here
+ * (status = done), so nothing reads a window after the EE has given the block back. */
+void dc_sndf_heap_free(uint32_t a, uint32_t n) {
+    iop_lock();
+    for (int i = 0; i < 8; i++) if (win[i].p && win[i].a >= a && win[i].a - a < n) {
+        printf("SNDF: IOP heap %#lx +%lu freed: staging window %#lx %lu B released\n", (unsigned long)a, (unsigned long)n,
+               (unsigned long)win[i].a, (unsigned long)win[i].n);
+        free(win[i].p); win[i].p = NULL; win[i].a = win[i].n = 0;
+    }
+    iop_sysmem_report("IOP heap free");
+    iop_unlock();
 }
 
 /* EE -> IOP DMA (bank IOP parts, VoiceTrans staging) */

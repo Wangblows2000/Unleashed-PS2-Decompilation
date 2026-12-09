@@ -1,3 +1,4 @@
+#include "dc_overlay.h"
 #include "../mem/dc_cold.h"
 #include "../mem/dc_vmem.h"
 #include <stdlib.h>
@@ -88,10 +89,24 @@ static uint32_t dc_bad_call_stub(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t
     return 0;
 }
 static int cmp_u32(const void *a, const void *b) { uint32_t x = *(const uint32_t *)a, y = *(const uint32_t *)b; return x < y ? -1 : x > y; }
+static void *resolve_slow(uint32_t addr);
+/* Computed call (jalr / jr through a register in translated code): PS2 or SH-4 code address -> SH-4 function. The
+ * answer is memoised (dc_resolve_memo.h: exact, only successful answers are stored). */
+#include "dc_resolve_memo.h"
+dc_rmemo_t dc_rmemo[RMEMO_N];
 void *mips_resolve(uint32_t addr) {
 #ifndef DC_RELEASE
     dc_stack_quick(addr);
 #endif
+    void *f;
+    if (addr && (f = dc_rmemo_get(addr))) return f;
+    f = resolve_slow(addr);
+    /* overlay answers change with residency (dc_overlay.c attach / detach frees and replaces the SH-4 image): not memoised */
+    if (addr && f && f != (void *)dc_bad_call_stub && !(addr >= DC_OVL_LO && addr < DC_OVL_HI) && !dc_overlay_contains(addr))
+        dc_rmemo_put(addr, f);
+    return f;
+}
+static void *resolve_slow(uint32_t addr) {
     if (addr == 0) {   /* jalr through a null pointer (unset callback / empty vtable slot): report, never jump to 0 */
         /* caller's callee-saved r8-r14 (translated code keeps MIPS s-registers there), captured on this cold path only
          * (no cost per computed call); valid while mips_resolve itself keeps no value in them, checked with objdump */
@@ -145,6 +160,15 @@ void *mips_resolve(uint32_t addr) {
             return (void *)dc_bad_call_stub;
         }
         return (void *)(uintptr_t)addr;
+    }
+    if (dc_overlay_contains(addr)) return (void *)(uintptr_t)addr;   /* SH-4 code of a resident overlay image (patched word) */
+    if (addr >= DC_OVL_LO && addr < DC_OVL_HI) {   /* PS2 overlay code: the resident overlay's SH-4 function (dc_overlay.c) */
+        void *f = dc_overlay_resolve(addr);
+        if (f) return f;
+        dc_trace_dump();
+        char b[96]; snprintf(b, sizeof b, "GAME: computed call to overlay code %08lx, not resident (caller %p)\n", (unsigned long)addr,
+                             __builtin_return_address(0)); dc_emit(b);
+        return (void *)dc_bad_call_stub;
     }
     if (addr < 0x000D0000u || addr >= 0x008CEA00u) {   /* neither SH-4 code nor PS2 code: corrupt / data pointer */
         dc_trace_dump();

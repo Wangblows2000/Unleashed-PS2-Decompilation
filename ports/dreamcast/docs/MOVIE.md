@@ -3,7 +3,7 @@
 Owner: movie workstream (`src/movie/**`, `tests/movie/**`, this file, `build-movie/`). Integration: `src/movie/integration.patch`. The lead applies it.
 
 ## Status (2026-12-08)
-- MPEG-1 decoder, player, and MWSFD shim are implemented and tested in flycast (standalone ELFs). Not yet linked into the game: the patch is pending.
+- MPEG-1 decoder, player, and MWSFD shim are linked into the game (b19). Dev GDIs (MOVIES=0) carry the video-only dummies; a private MOVIES=1 GDI plays SEGALOGO and the full opening M0_01 in game to `MOVIE END ... (end)` (measurements below).
 - The game code above the CRI library is kept unchanged: MovieManager, the movie wrapper class, and the scripts. The CRI library (0x6D3D70..0x6DF170) is replaced at its API. One game function is also replaced: the wrapper's frame push 0x00240E10, which drives the PS2 IPU.
 - Movie data is converted at build time only. Video: `assets/tools/convert_movies.py`, SFD -> `<NAME>.M1V` (MPEG-1, I/P only, 320x176). Audio: the AICA workstream's `src/aica/tools/aica_convert.py --only mov`, SFD -> `<NAME>.AST` (one-shot AST1, AICA ADPCM, 22,050 Hz, sample 0 = video frame 0; 92.86 MB for 58 movies). No runtime conversion. Dev GDIs omit movies (MOVIES=0).
 - One movie-audio path (2026-12-08): the player plays the AST through `src/aica/aica_movie.h`, whose clock is the A/V master. The runtime ADX decode and KOS `snd_stream` are gone, and the KOS ARM driver is never loaded (it would clash with the game's direct AICA driving).
@@ -62,11 +62,25 @@ The names come from CRI error strings in the function bodies and callees (`build
 ### Contract kept by the shim
 - **Handle:** lives inside the wrapper's work buffer (magic 0x4D575344). The handle is valid from Create until Destroy. The wrapper frees the work after Destroy.
 - **GetStat:** 0 stop, 1 prep, 2 playing, 3 end, 4 error. A missing converted file gives status 4 and the dev log line `MOVIE MISS <path>`.
+  A missing `.AST` logs `MOVIE MISS <path>.AST` once the first picture is decoded (or at Stop/Destroy), unless the M1V
+  carries the dummy marker (user data `DCMV:video-only` after the sequence header, `assets/tools/make_dummy_movies.py`;
+  `m1v_dec.video_only`): development dummies are video-only by design.
+- **Log lines (development):** `MOVIE: texture ...` once per handle (TEX0 size, create size, UV scale); `MOVIE SYNC <path>`
+  every 10 s of movie time (shown frame time, master clock, A/V offset statistics, drops, underruns); `MOVIE END <path>
+  (end|stopped|destroyed|restarted)` with the totals (frames decoded/shown/dropped, offset min/max/mean, late max).
 - **GetCurFrm:** `frm[0]` is non-zero only when a new frame is ready. The caller zeroes the buffer. `frm[1]` is the frame id, `frm[2..3]` are w and h.
 - **GetTime:** gives the shown frame's time. 29.97 fps returns count = frame*100, scale 2997. 30 fps returns count = frame, scale 30. When not playing it returns 0/1. Time is monotonic and stops during pause.
 - **File names:** `.sfd` resolves to `.M1V` + `.AST` in the same directory, through the CRI ADXF layer (`cri_adxf_dc.c`, asynchronous ReadNw + GetStat; video 32 KiB and audio 32 KiB per read, to limit GD-ROM seeks between the files). ftype 2 means no audio. A missing `.AST` plays the video on the timer clock.
 - **Volume:** SetOutVol's CRI 0.1 dB value goes straight to `aica_mv_set_db`.
-- **Frame push:** flips +0x80 and clears the upload packet pointer obj+0x58, so no GS upload happens. It binds the front PVR texture to the texture object's `TEX0.TBP0` with `dc_gs_pvr_bind_dt`. The game's draw code is unchanged and samples it. The fDtHeader is YUV422, non-twiddled, 512x256.
+- **Frame push:** flips +0x80 and clears the upload packet pointer obj+0x58, so no GS upload happens. It binds the front PVR texture to the texture object's `TEX0.TBP0` with `dc_gs_pvr_bind_dt_uv`. The game's draw code is unchanged and samples it. The fDtHeader is YUV422, non-twiddled, 512x256.
+- **Display rectangle and UVs (decomp, followed as is).** MovieManager Init 0x0023B9F0 stores the ST corners
+  (1/W2, 1/H2) .. ((w-1)/W2, (h-1)/H2), W2/H2 = power of two >= the script's w/h (MovieInitializeParameter; default
+  320x240); func_0023C1C0 draws them on the quad it requests (flags 0x30000110), which on DC is the 640x360 letterbox
+  at y 60..419 (16:9 in 640x480). The SFD picture is 512x360 in a GS texture of TW/TH 512x512 (all 58 movies); the DC
+  picture is 320x176 in a 512x256 YUV texture. The binding scales the game's TEX0-normalized coordinates by
+  us = 2^TW x 320 / (512 x 512) = 0.6250, vs = 2^TH x 176 / (360 x 256) = 0.9778 (read from TEX0 at every push), so the
+  quad shows exactly the picture. Before (b18/b19): UVs normalized to the whole DC texture, the picture covered
+  x 0..394, y 60..394 and the black padding the rest.
 
 ## Architecture
 - **Decoder** (`m1v_dec.c`):
@@ -139,6 +153,19 @@ Integer IDCT differences only.
 
 Shim contract test (flycast, AST audio): **PASS**. 600 frames pushed, 600 binds, tbp 2a40, end time 19966 ms, time never backwards, 60-vblank pause (audio RMS 0 during the pause, 2863 before, 6512 after), 2 opens, 33 asynchronous reads (32 KiB audio reads; ADX path: 50).
 
+### In game (b19 + display/sync patch, private MOVIES=1 GDI `build-aica/gdi19r`, `tests/movie/opening_full.pad`, run `build-aica/run_open19`)
+| Metric | SEGALOGO | M0_01 (opening, full) |
+|---|---|---|
+| Frames decoded / shown / dropped | 117 / 102 / 15 | 10,893 / 8,290 / 2,603; late max 23; underruns 0 |
+| Player A/V offset (frame time - AICA clock at decode) | mean +7.0 ms, max +16.5 | mean -0.59 ms, max +16.6, min -525.6 (stall caught up by drops) |
+| Accumulated drift (`MOVIE SYNC`) | - | frame 360,000 ms vs clock 360,002 ms (+2 ms after 6 min) |
+| End-to-end (`av_sync.py`: captured PNG vs audio.wav) | picture 120.6 ms behind audio (8 captures) | 697 captures over 358 s: median -105.2 ms (picture behind audio), 5/95 % -681.9 / -52.8; per-minute medians -97.5..-115.2; drift of the medians **-0.27 ms/min**; audio rate 22,050.00 Hz exact, 361/361 windows matched |
+| Display | x 0..639, y 59..419 (16:9 letterbox, MovieManager rectangle) | same |
+
+- End-to-end vs player: the player's own offset (at decode) is -0.6 ms mean, the screen is ~105 ms behind (about 20 ms of it is capture granularity). The rest is display latency after decode: the picture is chosen at the game update, drawn by the game, then rendered and flipped by the PVR path, at ~25 game frames/s in flycast. Constant, no drift. Not compensated: PS2 has its own (shorter, 60 Hz GS) latency; measure on hardware before adding a display lead.
+- Drops: the game presents 25.2 picture changes/s during M0_01 (frames.csv), so the game loop plus decode runs below 30 Hz in flycast. Standalone M0_06 drops 0. Measure on hardware before tuning.
+- Dummy movies (b19, `build-aica/gdi19d`): SEGALOGO 117 decoded / 106 shown, mean +6.6 ms; M0_01 dummy `MOVIE SYNC` 10,000/9,992 and 20,000/20,008 ms (frame/clock); no `MOVIE MISS`.
+
 ### Snapshots (git-ignored, regenerate with the commands below)
 - Current converter data (limited range): `build-movie/run/field_000300.png`, `field_000600.png`, `field_000900.png`.
   - Best-match frames 143 / 293 / 443.
@@ -154,6 +181,8 @@ OUT=build-movie/run_shim WALL=200 TMO=260 tools/run_flycast.sh build-movie/shimt
 python3 tests/movie/check_png.py build-movie/host/m3_04_dc.yuv 320 176 build-movie/run/field_000*.png
 ```
 - `movietest_sq.elf` runs the store-queue variant.
+- In game (input harness, see docs/INPUT_TEST.md): `tests/movie/attract_movies.pad` (attract cycle, skip, title), `tests/movie/opening_full.pad` (whole M0_01 to `MOVIE END ... (end)`; MOVIES=1 GDI), `tests/movie/movietest_av.pad` (standalone capture).
+- A/V offset from a capture: `ANALYZE_AST=$PWD/tests/aica/analyze_ast.py tools/memguard.sh 600 python3 -I tests/movie/av_sync.py <run dir> <M1V> <AST> --prefix m_`. Streams the M1V (ffmpeg pipe) and the wav; peak RSS 67 MB (dummy) / 204 MB (SEGALOGO) / 247 MB (full M0_01, 760 PNGs, 215 s). Video-only dummies: picture time vs emulated time.
 - Serial lines are prefixed `MOVIETEST:` / `SHIMTEST:`.
 - Test data is embedded from `assets/converted/movie` (M1V) and `build-aica/disc/PS2_MOV` (AST, AICA workstream), both git-ignored. Output goes to `build-movie/` only.
 
@@ -167,6 +196,8 @@ Then check in game: the SEGALOGO/opening movie trigger, the MovieManager end tra
 
 ## Open
 - The wrapper (0x00240650) still allocates its two w*h*4 RGBA buffers, 614 KB at 320x240, unused on DC. Removing them means changing game code; left as is until memory is short.
+- The bilinear filter blends the picture's last column/row with the texture padding: x 639 and y 59/419 are one
+  pixel darker (picture border only).
 - The texture is bound by TBP0 on every new frame. An unrelated IMAGE upload into the same GS region (CTextureSwap shared area) unbinds it until the next frame.
 - `SetAudioCh` is ignored: the converted AST has one track.
 - Pause resumes 7.8 ms of audio per paused second later than PS2 (AICA park; AICA workstream, docs/AICA.md).

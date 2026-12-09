@@ -78,3 +78,12 @@
 # copy 0x00240410 (PS2 IPU registers 0x1000B000/B400) into the RGBA buffer, selects that buffer's GS upload packet.
 # Replaced: the DC frame already is a PVR YUV422 texture -> bound to the texture object's TEX0.TBP0 (docs/MOVIE.md).
 0x00240E10 dc_mwsfd_frame_push
+# Code-overlay loader (MWo3 PS2ROOT/BIN/*.BIN, tools/overlays.py, src/platform/dc_overlay.c). func_0053B870(path, buf):
+# jal 0x53B900 (open/size/read/close -> n), blez n -> return 0, FlushCache(0) / FlushCache(2) (jal 0x6584E0), memset(buf + n,
+# 0, hdr[+0x14]) (jal 0x67ECC8), jal 0x539FB0(hdr[+0x18], hdr[+0x1C], 0, 0) (static-init table), return 1. Callers:
+# func_000E8C10 at 0xE8C5C (ENM_DAY / ENM_NIGH, buffer func_000E8D90(1) = 0x8CEA00) and 0xE8D14 (boss table 0x754640,
+# buffer func_000E8D90(2) = 0x983B00). Replaced: same steps, plus attaching the AOT-translated SH-4 image BIN/<NAME>.SH4.
+0x0053B870 dc_overlay_load
+# Game termination -> src/platform/dc_heapcfg.c (docs/ABI_AUDIT.md section 22): print caller + stack code words, halt.
+0x0067B560 dc_game_abort   # EE newlib abort(): jal 0x680FD0 (raise, a0=6 SIGABRT) then jal 0xD0218 (_exit, a0=1); 185 callers (MSL fprintf(stderr) + abort)
+0x00662B58 dc_game_exit    # Exit(status): jal 0x662A98 (j 0x661F00 -> InitTLB 0x661F40, mtc0) then j 0x657E80 (addiu v1,4; syscall = Exit); callers _exit 0xD0218, _kill 0x658A38

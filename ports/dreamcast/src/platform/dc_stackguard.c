@@ -108,9 +108,23 @@ void dc_stack_report(void) {
         }
     }
 }
+/* Fast test of stack i's guard: XOR-OR of its GUARD/4 lowest words against the canary, no early exit, 8 words per
+ * step (about half the instructions of the reporting loop below, which then locates the word). */
+static inline int guard_dirty(int i) {
+    const uint32_t *p = (const uint32_t *)chk_lo(i);
+    uintptr_t n = (stk[i].hi - (uintptr_t)p) / 4;
+    uint32_t acc = 0, k = 0;
+    if (n >= GUARD / 4) {
+        for (; k < GUARD / 4; k += 8)
+            acc |= (p[k] ^ CANARY) | (p[k + 1] ^ CANARY) | (p[k + 2] ^ CANARY) | (p[k + 3] ^ CANARY)
+                 | (p[k + 4] ^ CANARY) | (p[k + 5] ^ CANARY) | (p[k + 6] ^ CANARY) | (p[k + 7] ^ CANARY);
+    } else for (; k < n; k++) acc |= p[k] ^ CANARY;
+    return acc != 0;
+}
 /* Guard check of stack i: its GUARD lowest bytes must still hold the canary. Reports the first breach once (thread
  * running now + its sp) and returns 1. */
 static int check_one(int i, const char *where) {
+    if (!guard_dirty(i)) return 0;
     const uint32_t *p = (const uint32_t *)chk_lo(i);
     for (uint32_t k = 0; k < GUARD / 4 && (uintptr_t)(p + k) < stk[i].hi; k++) if (p[k] != CANARY) {
         uintptr_t sp; __asm__ volatile("mov r15, %0" : "=r"(sp));
@@ -140,13 +154,29 @@ void dc_stack_check_all(const char *where) {
  * word of every stack is still checked within nstk / DC_STACK_RR calls (a canary, once overwritten, stays changed, so
  * a breach is still caught, at most that many calls later; the report names the breached stack either way). Checking
  * all stacks on every call cost 64 words x nstk per syscall: 12.5 ms per frame, 23 % of the SH-4, on the b17 no-card
- * dialog (build-sh4/prof/b17, docs/SH4_PERF.md). */
+ * dialog (build-sh4/prof/b17, docs/SH4_PERF.md). Plus the caller's own stack (own_stack). */
 #ifndef DC_STACK_RR
 #define DC_STACK_RR 2
 #endif
+/* The calling thread's own stack (the one an overflow in the running code breaches) is checked on every call as
+ * well: detected at the first hot-path call after the overflow, with the culprit thread running. Found from sp; a
+ * small cache keyed by the KOS thread avoids the range scan (validated by the range test, so a stale entry after
+ * dc_stack_unregister only costs the scan). */
+static int own_stack(void) {
+    uintptr_t sp; __asm__ volatile("mov r15, %0" : "=r"(sp));
+    static struct { const void *t; int i; } oc[8];
+    const void *t = thd_get_current();
+    unsigned h = ((uintptr_t)t >> 4) & 7;
+    int i = oc[h].i;
+    if (oc[h].t == t && i < nstk && sp >= stk[i].lo && sp < stk[i].hi) return i;
+    for (i = 0; i < nstk; i++) if (sp >= stk[i].lo && sp < stk[i].hi) { oc[h].t = t; oc[h].i = i; return i; }
+    return -1;
+}
 void dc_stack_check(const char *where) {
     static int rr;
     if (breached) return;
+    int own = own_stack();
+    if (own >= 0 && check_one(own, where)) return;
     for (int j = 0; j < DC_STACK_RR && j < nstk; j++) {
         if (rr >= nstk) rr = 0;
         if (check_one(rr++, where)) return;

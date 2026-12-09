@@ -355,6 +355,8 @@ static view_t *view_get(uint32_t tbp0, unsigned tbw, unsigned psm, unsigned tw, 
     return v;
 }
 
+/* legacy backend (not in the build): no UV map */
+int dc_gs_pvr_bind_dt_uv(uint32_t tbp0, uint32_t blocks, const dc_tex *t, float us, float vs) { (void)us; (void)vs; return dc_gs_pvr_bind_dt(tbp0, blocks, t); }
 int dc_gs_pvr_bind_dt(uint32_t tbp0, uint32_t blocks, const dc_tex *t) {
     dc_gs_pvr_unbind(tbp0);
     view_t *v = NULL;

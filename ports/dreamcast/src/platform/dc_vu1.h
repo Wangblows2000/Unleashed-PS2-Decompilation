@@ -16,7 +16,7 @@
 /* stage profile (tests only, -DDC_VU1N_SPROF, SH-4): raw TMU2 ticks (Pck / 4: 80.2 ns) per stage, calls per stage,
  * vertices of the native batches (tests/vu1/vstress.c prints them per phase) */
 #if defined(DC_VU1N_SPROF) && defined(DC_VU_SH4)
-extern uint64_t dc_vu1n_sp[16]; extern uint32_t dc_vu1n_spc[16], dc_vu1n_spv;
+extern uint64_t dc_vu1n_sp[29]; extern uint32_t dc_vu1n_spc[29], dc_vu1n_spv;
 static inline uint32_t dc_sp_rd(void) { return *(volatile uint32_t *)0xFFD80024u; }
 static inline void dc_sp_acc(int k, uint32_t t0) {
     const uint32_t t1 = dc_sp_rd();

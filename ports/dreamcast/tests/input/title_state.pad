@@ -1,0 +1,51 @@
+# MTitle state through the PS2 heap: wait_mem pointer chains into heap objects (tools/input/input_engine.c maps the
+# PS2 malloc heap from the "psmem: heap" + "psmem: mapped" lines). MTitle = the mode object at *0x00872CAC
+# (func_000D8640 case 9, operator new -> PS2 heap, b18: 0x00B0E580); +0x40 state (func_00216440; func_00216330 copies
+# the next state +0x44 into it): 0 start BGM + load the title sound archive, 2 wait for it, 3 menu loop; +0x80 counts
+# state-3 game updates (not while D_00873330 is set); the idle timeout is +0x80 > 34.5 x +0x84 (60.0) = 2070.
+# The title intro runs on game updates, not fields: the logo by +0x80 = 300, Sonic/Werehog slide in at 540, the menu
+# (Start Game / Options) is drawn from 600 (b18 run build-aica/run_ts, captures every 60 updates; ~39 updates/s on
+# b18, so 600 updates = 15-16 s of emulated time and 10 s on PS2). Scripts wait for +0x80 >= 660, then one START
+# must leave mode 9 (Start Game).
+#   FLYCAST_FULLMMU=1 python3 tools/input/run_script.py tests/input/title_state.pad <GDI> --ram32 --out build-input/run_ts
+#     --wall 3000 --opt reicast_device_port1_slot1=None
+set timeout 3600
+expect_absent "HEAP EXHAUSTED"
+expect_absent "psmem: static TLB map failed"
+expect_absent /^GAME: MISSING/
+expect_absent /^GAME: computed call to PS2 code .* not linked/
+wait_serial "psmem: mapped" 1800
+mark boot: waiting for MAttract
+wait_mode attract 9000
+wait_mode autoload 5400
+mark autoload: waiting for the no-memory-card dialog
+wait 1950
+png nocard_dialog
+press LEFT
+wait 20
+png nocard_yes
+press A
+wait 60
+png nocard_after_a
+press_until A mode attract|title every 30 timeout 1800
+mark attract2: START until MTitle
+press_until START mode title every 60 timeout 9000
+mark title: entered
+png ts_enter
+# the mode object pointer is a PS2 heap address (read through the heap map)
+wait_mem 0x00872CAC >= 0xA00000 60
+wait_mem 0x00872CAC,0x40 == 3 1800
+mark title: state 3
+wait_mem 0x00872CAC,0x80 >= 300 1800
+png ts_c0300
+wait_mem 0x00872CAC,0x80 >= 540 1800
+png ts_c0540
+wait_mem 0x00872CAC,0x80 >= 660 1800
+png ts_c0660
+mark title: menu up, one START
+press START
+wait_mem 0x0087099C != 9 300
+mark title: left (Start Game)
+wait 120
+png ts_after
+end

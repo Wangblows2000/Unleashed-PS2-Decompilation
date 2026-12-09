@@ -46,7 +46,7 @@ def main(elf, src, out, *extra):
         replace(t3, *e.split('=', 1))
     with tempfile.TemporaryDirectory() as tmp:
         b = os.path.join(tmp, 'b.bin')
-        subprocess.run([OBJCOPY, '-O', 'binary', '-R', '.stack', elf, b], check=True)
+        subprocess.run([OBJCOPY, '-O', 'binary', '-R', '.stack', '-R', '.cold', elf, b], check=True)   # .cold ships as COLD.BIN (as make_gdi.py)
         data = open(b, 'rb').read()
     n = (len(data) + 2047) // 2048
     with open(t3, 'r+b') as f:

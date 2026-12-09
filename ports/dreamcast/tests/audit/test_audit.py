@@ -496,6 +496,34 @@ check('pmf test: data_entries (synthetic + real binary), 0x351C90 PMF thunk, b18
       'SNDFI double relocation, exit_halt.patch compiles', r.returncode == 0 and 'pmf test: 0 failures' in r.stdout,
       '\n'.join(l for l in r.stdout.splitlines() if 'FAIL' in l) or r.stderr[-300:])
 
+# 20. code overlays (docs/ABI_AUDIT.md section 20): ovl_*.patch + fio_version.patch apply / integrated, loader and FILEIO
+# version evidence, per-overlay SH-4 images, every main-code reference into an overlay region resolves, thunked main ELF
+r = subprocess.run([sys.executable, os.path.join(PORT, 'tests', 'audit', 'ovl', 'run.py')], capture_output=True, text=True)
+check('ovl test: overlay patches, loader + FILEIO "3100" evidence, DCO1 images, main-code overlay references resolve, thunks',
+      r.returncode == 0 and 'ovl test: 0 failures' in r.stdout,
+      '\n'.join(l for l in r.stdout.splitlines() if l.startswith('FAIL')) or r.stderr[-300:])
+
+# 21. implicit argument forwarding (docs/ABI_AUDIT.md section 21): argmask_forwarder + force_bin_fwd patches, trampoline +
+# registration evidence, ind_forwarder keeps exactly 0x1084F0 / 0x108500, mips2c loadMem passes the size with the rule
+r = subprocess.run([sys.executable, os.path.join(PORT, 'tests', 'audit', 'fwd', 'run.py')], capture_output=True, text=True)
+check('fwd test: register forwarders translated from the binary + 11 non-tail computed + 4 direct forwarders (HEAP_ALLOC BAD 0x125A300)',
+      r.returncode == 0 and 'fwd test: 0 failures' in r.stdout,
+      '\n'.join(l for l in r.stdout.splitlines() if l.startswith('FAIL')) or r.stderr[-300:])
+
+# 22. game termination (docs/ABI_AUDIT.md section 22): game_abort.patch, abort / _exit / Exit / InitTLB evidence, the
+# platform replacement compiles
+r = subprocess.run([sys.executable, os.path.join(PORT, 'tests', 'audit', 'abort', 'run.py')], capture_output=True, text=True)
+check('abort test: abort 0x67B560 / Exit 0x662B58 -> dc_game_abort / dc_game_exit (stg031 mtc0 in InitTLB 0x661F40)',
+      r.returncode == 0 and 'abort test: 0 failures' in r.stdout,
+      '\n'.join(l for l in r.stdout.splitlines() if l.startswith('FAIL')) or r.stderr[-300:])
+
+# 23. zero-length one. container entries (docs/ABI_AUDIT.md section 23): afs_zero_entry.patch, FD610 / FD750 walker
+# evidence, synthetic + whole raw AFS rebuild walks (HEAP_ALLOC BAD 0x8585916C)
+r = subprocess.run([sys.executable, os.path.join(PORT, 'tests', 'audit', 'afsone', 'run.py')], capture_output=True, text=True)
+check('afsone test: size-0 one. entries keep a zero slot (FD750 child count 0x20202065 -> new(0x8585916C))',
+      r.returncode == 0 and 'afsone test: 0 failures' in r.stdout,
+      '\n'.join(l for l in r.stdout.splitlines() if l.startswith('FAIL')) or r.stderr[-300:])
+
 # patch state from the code content (tests/audit/patchstate.py): the eediv / layout / stackarg tests skip patch(1) when the
 # lead has integrated a patch (combined mwret.cc: hunk context of one patch goes stale when another lands)
 sys.path.insert(0, os.path.join(PORT, 'tests', 'audit'))

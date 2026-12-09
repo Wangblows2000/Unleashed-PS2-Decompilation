@@ -70,8 +70,10 @@ static void fileio(uint32_t fno, void *sendv, uint32_t ssize, void *recv, uint32
     (void)ssize;
     if (rsize >= 4) W32(recv) = 1;                /* accepted */
     switch (fno) {
-    case 255:                                     /* init: reply = {iop-side id, multi-buffer flag (2 = IOP picks idx)} */
-        if (rsize >= 8) { W32(recv) = 0; W32((uintptr_t)recv + 4) = 0; }
+    case 255:   /* init: reply = {IOP FILEIO version, multi-buffer flag (2 = IOP picks idx)}. The client (0x65D270) stores
+                 * word 0 at 0x8A8E28; every sceOpen (0x65D770 -> 0x65D478) memcmp()s it with the EE library's version
+                 * "3100" (0x77BF5C) and with *(0x77C020) ("....") and returns -0x20004 before the RPC when neither matches. */
+        if (rsize >= 8) { memcpy(recv, "3100", 4); W32((uintptr_t)recv + 4) = 0; }
         return;                                   /* no completion, no sema */
     case 0: {                                     /* open(path, flags, mode) */
         uint32_t fl = (uint32_t)W32(s + 0xC);
@@ -138,8 +140,12 @@ static void iopheap(uint32_t fno, void *sendv, uint32_t ssize, void *recv, uint3
     int32_t r = -1;
     if (fno == 1) r = (int32_t)heap_alloc(a);
     else if (fno == 2) {
+        extern void dc_sndf_heap_free(uint32_t a, uint32_t n) __attribute__((weak));   /* src/aica/sndf.c */
         r = -1;
-        for (int i = 0; i < 16; i++) if (hb[i].n && hb[i].a == a) { hb[i].n = 0; r = 0; }
+        for (int i = 0; i < 16; i++) if (hb[i].n && hb[i].a == a) {
+            if (dc_sndf_heap_free) dc_sndf_heap_free(hb[i].a, hb[i].n);   /* SE staging windows behind the block */
+            hb[i].n = 0; r = 0;
+        }
     } else printf("IOPHEAP: fno %u not supported (no IOP RAM)\n", (unsigned)fno);
     if (rsize >= 4) W32(recv) = r;
 }

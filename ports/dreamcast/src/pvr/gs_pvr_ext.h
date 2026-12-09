@@ -25,4 +25,7 @@ typedef struct {
 void gs_pvr_set_tex_budget(uint32_t bytes);   /* converted-texture VRAM cap (LRU eviction above it) */
 void gs_pvr_vram_usage(gs_pvr_vram_t *u);
 void gs_pvr_zfit(float *a, float *b, int *ok); /* current depth fit Zgs = a + b*Q */
+/* Native leaf (PVN1) at an SVR payload address: bytes of stub + block + data (what a copy of it must hold), 0 if the
+ * address holds no valid stub. __wrap_func_005041B0 sizes the game's payload copies with it. */
+uint32_t gs_pvr_leaf_bytes(const void *payload);
 #endif

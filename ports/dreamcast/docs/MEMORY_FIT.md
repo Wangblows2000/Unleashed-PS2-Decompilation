@@ -411,6 +411,23 @@ on top of the applied cold_build.patch; regenerate against the tree with `sh bui
   - coldsplit + link 2 with the derived 746-function list (resident hot 1,485,796 -> 1,483,832 B);
   - check 2: "verify OK: all 746 functions resident", exit 0;
   - 1,293 s in total: link 1 529 s, check 7 s, link 2 + check 754 s.
+- **Seed trim, measured (b19 report link, 2026-12-08): no gain, not adopted for margin.**
+  - The 1,201-name seed has 742 names in the link's needed set; 746 needed = those 742 + 4 platform
+    `___wrap_` names, which are resident anyway. That leaves 459 extras.
+  - 438 extras are not symbols of the b19 link (b5-era names): they pin nothing (0 B).
+  - 21 are linked (4,552 B). 9 of them are in hot.txt, so the most a trim could save is 12 functions, 2,040 B.
+  - Interrupt-root check (`build-mem/pintrim/pintrim.py`, table `build-mem/pintrim/extra21.tsv`). It uses a graph
+    more conservative than pinned.py's:
+    - every struct-field and vtable-slot call resolves against all modules;
+    - functions stored near the unresolved registration loads are roots;
+    - address-taken ancestors are listed per function.
+  - Result: 19 of the 21 are reachable from an interrupt root. Example: 0x65B7B0 (sc+0x12) -> 0x583380 ->
+    0x6474C0 -> vslot +4C -> CRI 0x6A2E88.
+  - func_00557330 runs (it is in hot.txt) but has no caller visible in the MIPS code. func_00840000 lies outside
+    the analysed text. Neither can be cleared.
+  - So all 21 stay pinned. A hygiene patch dropping only the 438 unlinked names was declined (0 B gain; the names can
+    return once the overlay link pulls in more code, and their interrupt reachability was never re-proven).
+    The full seed stays.
 
 **16 MiB budget.** The section 4 table counts the whole boot coverage as hot (1,303,748 B at object granularity).
 Pinning adds 421,094 B at function granularity, which leaves **about 7.63 MB for the PS2 heap** instead of
@@ -782,6 +799,15 @@ chunk 32 53.1 ms, chunk 4 84.7 ms, chunk 2 163.8 ms per page-in.
     (+~8 ms per page-in). Refresh `src/mem/cold_temp.txt` from a title or gameplay run: `coldpack.py ELF OUT --raw
     --temp SERIAL... --temp-export src/mem/cold_temp.txt`, where SERIAL is a cold-game serial log with
     "cold: temp" rows.
+  - **b19 refresh (`src/mem/cold_temp_b19.patch`).** Page-ins come from a b19 report-link title_bgm.pad boot to
+    SELECT FILE: 231 page-ins, 11,057 fields, emulator.
+    - Merged with the b19 SH-4 profile (`build-mem/temp_merge.py`). The 16 functions it samples inside .cold are
+      raised to the hottest measured count + 1. They include func_0034D150 bzero and its 0x343xxx-0x34Dxxx cluster
+      on page 0x401C0000 (1.29 ms/f in all_w1-22).
+    - Packed at COLD_SAVING=3.5M on the same link, compressed pages take 49 of the boot's page-ins with the new
+      list and 62 with the old one; each of those is an inflate.
+    - The cluster itself goes resident with `src/mem/hot_cold16.patch` (16 functions, 9,330 B). In this boot the
+      bzero page was paged in 5 times.
 - **New fault, not caused by the reader:** raw and chunk 8 stopped at field ~818 with a paged fault with interrupts
   masked on the main thread. Root cause and fix: section 13 (DI/EI state leaked across threads).
 
@@ -958,6 +984,22 @@ refill; peek; and the out-of-frames FATAL.
 
 On hardware, the 1 MiB zero fill runs in the miss exception with interrupts masked (a few ms per group). That is
 acceptable for the RAM32 dev path only; the stock path uses 64 KiB.
+
+**Game boots** (b19 report link, build-mem/anon_run.sh, title_bgm.pad to SELECT FILE, FULLMMU, RAM32, plain
+COLD.BIN, dummy movies; emulator numbers). The wall time depends on the machine load: two emulators plus a lead
+build were running.
+
+| build | input | fields | fault | heapscan non-zero | backed | zero fill | anon misses | cold page-ins | GS-PVR frames | wall |
+|---|---|---:|---|---:|---:|---:|---:|---:|---:|---:|
+| base (physical 21 MiB block) | 183/183 PASS | 11,057 | none | 193/345 pages = 12,352 KiB | 21 MiB up front | - | - | 231 (56 pages) | 4,680 | 399 s |
+| anon (1 MiB grain) | 183/183 PASS | 11,059 | none | 193/345 = 12,352 KiB | 307 pages = 19,648 KiB | 85.3 ms (277 µs per 64 KiB) | 1,348 | 231 (56 pages) | 4,680 | 533 s |
+
+- **Cost per touched page (1 MiB grain).** Zero fill is 277 µs per 64 KiB, about 4.4 ms per 1 MiB group.
+  - 1,348 anon misses: 307 backings and about 1,040 UTLB refills of backed groups, at about 4.3 µs each (unit
+    test), so about 4.5 ms.
+  - In total, about 90 ms over 184.5 emulated seconds.
+- Same end state as base: SELECT FILE, the same heap content, and the same cold page-ins.
+- The 1 MiB grain backs 7.1 MiB more than the non-zero pages, because whole groups get backed.
 
 ## Needs physical hardware
 

@@ -87,7 +87,11 @@ $(S)/vu1bench_%.elf: $(S)/vu1bench.o $(S)/dc_vu1.o $(S)/blob.o $(foreach g,$(GEN
 MV      ?= $(S)/mv
 # ELF directory; MV / MVOUT elsewhere for a VU1_SRC work copy
 MVOUT   ?= $(S)
-MVCFL    = $(KOS_CFLAGS) -g0 -O2 -Isrc/pvr -I$(VU1_SRC) -Isrc/platform -Itests/vu1
+# MVXF: extra flags for the meshview objects: -DMV_ALLMESH renders every mesh of the corpus (pixel compares on the
+# close corpus), -DGS_PVR_PRIMSW=1 for gs_pvr.c.  `d` variants print "MESHVIEW: tacanon" per mesh: the direct pool
+# with duplicate headers dropped (encoding A/B compares: equal canon hashes = only duplicate headers differ)
+MVXF    ?=
+MVCFL    = $(KOS_CFLAGS) -g0 -O2 -Isrc/pvr -I$(VU1_SRC) -Isrc/platform -Itests/vu1 $(MVXF)
 MV_MODELS ?= 0 5
 MV_VARS  ?= _ f t
 # MVSRC: the meshview source (a work copy elsewhere)
@@ -144,7 +148,7 @@ $(MV)/meshview_$(1)$(2).o: $(MVSRC) tests/vu1/vmc.h tests/vu1/gifcmp.h $(VU1_SRC
 	kos-cc $(MVCFL) -DMV_MODEL=$(1) $(if $(filter t,$(2)),-DMV_RENDER_NATIVE=0) $(if $(filter p,$(2)),-DMV_PROF) \
 	  $(if $(findstring d,$(2)),-DMV_TACMP) $(if $(findstring x,$(2)),-DMV_TEX) $(if $(findstring u,$(2)),-DMV_TA_RENDER=0) -c $$< -o $$@
 $(MVOUT)/meshview_$(1)$(2).elf: $(MV)/meshview_$(1)$(2).o $(if $(filter f,$(2)),$(MV)/native_f.o,$(if $(filter p,$(2)),$(MV)/native_prof.o,$(MV)/native.o)) \
-  $(if $(filter p,$(2)),$(MV)/dc_vu1_prof.o,$(MV)/dc_vu1_trace.o) $(if $(filter c,$(2)),$(MV)/corpus_close.o,$(MV)/corpus.o) $(MVCOM) \
+  $(if $(filter p,$(2)),$(MV)/dc_vu1_prof.o,$(MV)/dc_vu1_trace.o) $(if $(findstring c,$(2)),$(MV)/corpus_close.o,$(MV)/corpus.o) $(MVCOM) \
   $(if $(filter g,$(2)),$(MV)/pvrprof_gs_pvr.o,$(MV)/pvr_gs_pvr.o)
 	kos-cc -o $$@ $$^ -lm
 endef

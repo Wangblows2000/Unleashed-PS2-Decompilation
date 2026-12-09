@@ -258,14 +258,39 @@ int main(int argc, char **argv) {
                    (unsigned long)(X->lns[3] / n / 1000));
             dc_vu1_prof_report();
 #endif
+#if defined(DC_VU1N_XYCHECK)
+            {   /* x / y plane clipper: assembly vs C from the same state, every plane since the start */
+                extern uint32_t dc_vu1n_xyck[3];
+                printf("VSTRESS: phase %d xyplane check: %lu planes compared, %lu differing, %lu not taken\n", ph,
+                       (unsigned long)dc_vu1n_xyck[0], (unsigned long)dc_vu1n_xyck[1], (unsigned long)dc_vu1n_xyck[2]);
+                extern uint32_t dc_vu1n_pock[2];   /* polygon out: assembly vs C */
+                printf("VSTRESS: phase %d polygon out check: %lu polygons compared, %lu differing\n", ph,
+                       (unsigned long)dc_vu1n_pock[0], (unsigned long)dc_vu1n_pock[1]);
+                extern uint32_t dc_vu1n_csck[2];   /* clip setup: assembly vs C */
+                printf("VSTRESS: phase %d clip setup check: %lu setups compared, %lu differing\n", ph,
+                       (unsigned long)dc_vu1n_csck[0], (unsigned long)dc_vu1n_csck[1]);
+                extern uint32_t dc_vu1n_nrck[2];   /* near plane: assembly vs C */
+                printf("VSTRESS: phase %d near plane check: %lu loops compared, %lu differing\n", ph,
+                       (unsigned long)dc_vu1n_nrck[0], (unsigned long)dc_vu1n_nrck[1]);
+                extern uint32_t dc_vu1n_p2ck[2];   /* library-mode pass 2: assembly vs C */
+                printf("VSTRESS: phase %d lib pass 2 check: %lu batches compared, %lu differing\n", ph,
+                       (unsigned long)dc_vu1n_p2ck[0], (unsigned long)dc_vu1n_p2ck[1]);
+                extern uint32_t dc_vu1_upck[2];    /* strided V2 / V3 UNPACK with FMOV.D pairs: elements vs the source */
+                printf("VSTRESS: phase %d UNPACK pair check: %lu elements compared, %lu differing\n", ph,
+                       (unsigned long)dc_vu1_upck[0], (unsigned long)dc_vu1_upck[1]);
+            }
+#endif
 #if defined(DC_VU1N_SPROF)
             {   /* stage profile over the measured frames: ns per frame / per call / per native-batch vertex (80.2 ns ticks: TMU2 at Pck / 4) */
-                static const char *const sn[16] = { "kernel prechecks", "pass 1", "pass 2 (+skin)", "pass 3", "kick (direct TA / XGKICK)",
+                static const char *const sn[29] = { "kernel prechecks", "pass 1", "pass 2 (+skin)", "pass 3", "kick (direct TA / XGKICK)",
                     " TA scan", " TA begin", " TA convert", " TA end", "epilogue", "dc_vu1_run total", "kernel call", "UNPACK",
-                    "empty timer pair", "vmc_kick per mesh", "translated chunk" };
+                    "empty timer pair", "vmc_kick per mesh", "translated chunk",
+                    "clip: setup (save, ITOF, buffer)", "clip: near plane + cull", "clip: x / y planes", "clip: polygon out (FTOI)",
+                    "clip: polygon XGKICK", "lib: pass 2 (C) + 3", "lib: lib_emit", "lib: piece kicks",
+                    " fan scan", " fan begin", " fan convert", " fan end", " fan next (batch)" };
                 const uint64_t nv = dc_vu1n_spv ? dc_vu1n_spv : 1;
                 printf("VSTRESS: phase %d stage profile: %lu native-batch vertices per frame\n", ph, (unsigned long)(dc_vu1n_spv / n));
-                for (int k = 0; k < 16; k++) if (dc_vu1n_spc[k]) {
+                for (int k = 0; k < 29; k++) if (dc_vu1n_spc[k]) {
                     const uint64_t ns = dc_vu1n_sp[k] * 80200ull / 1000ull;
                     printf("VSTRESS: phase %d stage %2d %-26s %7lu us/frame %6lu calls/frame %6lu ns/call %5lu ns/v\n", ph, k, sn[k],
                            (unsigned long)(ns / n / 1000), (unsigned long)(dc_vu1n_spc[k] / n), (unsigned long)(ns / dc_vu1n_spc[k]),

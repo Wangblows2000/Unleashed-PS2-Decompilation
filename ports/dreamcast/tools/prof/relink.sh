@@ -4,10 +4,11 @@
 # KOS_LDFLAGS with the COLD linker script) are printed by make from a copy of the Makefile in a scratch directory
 # whose src/ is a symlink to the port's (the port root is never made in).
 #
-#   tools/prof/relink.sh snap DIR            copy build/{obj,game objs,cold.ld,aica/sndfi_gen.o,config.stamp} to DIR
+#   tools/prof/relink.sh snap DIR            copy build/{obj,game objs,cold.ld,aica/sndfi_gen.o,vmu/*.o,config.stamp} to DIR
 #   tools/prof/relink.sh link DIR OUT.elf [OVERRIDE_DIR]   (OVERRIDE_DIR/game/obj/<path>.o: game objects likewise)
 #        OVERRIDE_DIR/<path>.o replaces DIR/obj/<path>.o (e.g. OVERRIDE_DIR/platform/dc_stackguard.o); writes OUT.elf
 #        and, for COLD=1 snapshots, OUT.cold (the .cold section = the disc's COLD.BIN of this ELF)
+#        Every input must exist in the snapshot or OVERRIDE_DIR (checked before linking).
 # Whole-game link: run under  MEMGUARD_EXCL=gamelink tools/memguard.sh 2500 tools/prof/relink.sh link ...
 set -e
 cd "$(dirname "$0")/../.."
@@ -23,7 +24,10 @@ snap)
   cp -a build/game/objs.list build/game/stubs.o build/game/fnptr.o build/game/wide_ind.o build/game/syms.ld "$D/game/"
   cp -a build/cold.ld "$D/" 2>/dev/null || true
   cp -a build/aica/sndfi_gen.o "$D/aica/"
+  # other generated objects outside build/obj named by the link line (b21+: vmu/vmuicon_gen.o)
+  for g in build/vmu/*.o; do [ -f "$g" ] && { mkdir -p "$D/vmu"; cp -a "$g" "$D/vmu/"; }; done
   cp -a build/config.stamp "$D/"
+  cp -a Makefile "$D/Makefile"
   cp -a build/unleashed.elf "$D/lead.elf"
   sed "s#$P/build/game/obj/#$P/$D/game/obj/#g; s#^build/game/obj/#$P/$D/game/obj/#" "$D/game/objs.list" > "$D/game/objs.snap.list"
   if grep -q "$P/build/game/obj/\|^build/game/obj/" "$D/game/objs.snap.list"; then echo "relink: objs.list rewrite failed" >&2; exit 1; fi
@@ -32,7 +36,11 @@ snap)
 link)
   OUT=$3; OV=$4
   T=$(mktemp -d "${TMPDIR:-/tmp}/relink.XXXXXX")
-  ln -s "$P/src" "$T/src"; cp Makefile "$T/Makefile"
+  # the snapshot's Makefile (link line of the snapshot's build); RELINK_MAKEFILE for snapshots taken before it was
+  # saved (e.g. `git show <build commit>:ports/dreamcast/Makefile`); the tree's only as a last resort
+  MK=${RELINK_MAKEFILE:-$D/Makefile}; [ -f "$MK" ] || MK=Makefile
+  echo "relink: link line from $MK"
+  ln -s "$P/src" "$T/src"; cp "$MK" "$T/Makefile"
   printf '\nprint-link:\n\t@echo "OBJS=$(OBJS)"; echo "VU1=$(VU1_OBJS)"; echo "VU0=$(VU0_OBJS)"; echo "WRAPS=$(GAME_WRAPS)"; echo "LDF=$(KOS_LDFLAGS)"\n' >> "$T/Makefile"
   VARS=$(cat "$D/config.stamp")
   # shellcheck disable=SC2086
@@ -44,6 +52,7 @@ link)
     elif [ "$r" != "$o" ]; then OBJS="$OBJS $D/obj/$r"
     else OBJS="$OBJS $D/${o#build/}"; fi
   done
+  for o in $OBJS; do [ -f "$o" ] || { echo "relink: missing input $o (snapshot older than the link line?)" >&2; exit 1; }; done
   WR=""; for w in $(get WRAPS); do WR="$WR -Wl,--wrap=$w"; done
   LDF=$(get LDF)
   # cold.ld names game and VU1 objects by path (ld opens a named file that is not already an input): point them at

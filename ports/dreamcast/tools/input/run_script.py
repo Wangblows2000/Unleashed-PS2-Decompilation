@@ -33,6 +33,7 @@ Script (one command per line, # comments; NAMES = buttons joined by + or spaces)
   png NAME                      PNG of the current picture -> OUT/NAME.png
   poke ADDR[,OFF...] VALUE      write a 32-bit word to emulated RAM (addressing as wait_mem; ,OFF: target = word(target)
                                 + OFF). Test-only state setup (tests/stage/); unmapped address -> the run fails
+  dump NAME                     whole emulated main RAM -> OUT/NAME.ram (phys 0x0C000000.., post-mortem analysis)
   trace ADDR[,OFF...] NAME      log the word to OUT/memtrace.csv (field,name,value) at every change from now on
   option KEY=VALUE              change a flycast core option now (reicast_device_port1_slot1=None: pull the VMU)
   mark TEXT                     label in input.log
@@ -175,6 +176,9 @@ class Compiler:
         elif c == 'png':
             if not re.fullmatch(r'[A-Za-z0-9_.-]+', a[0]): raise ScriptError('png name: letters, digits, _ . -')
             self.out.append('P ' + a[0])
+        elif c == 'dump':
+            if not re.fullmatch(r'[A-Za-z0-9_.-]+', a[0]): raise ScriptError('dump name: letters, digits, _ . -')
+            self.out.append('D ' + a[0])
         elif c == 'option':
             if '=' not in a[0]: raise ScriptError('option KEY=VALUE')
             self.out.append('O ' + a[0])

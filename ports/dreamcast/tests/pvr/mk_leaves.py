@@ -16,7 +16,7 @@ def svr_bytes(pf, df, w, h, payload):
     return (b'GBIX' + struct.pack('<III', 8, 0x1234, 0) + b'PVRT' + struct.pack('<IBBHHH', 8 + len(payload), pf, df, 0, w, h)
             + payload)
 
-def mk(name, pf, df, w, h, rng, smooth=True):
+def mk(name, pf, df, w, h, rng, smooth=True, graded=False):
     bits = 4 if df in (0x66, 0x67, 0x68, 0x69) else 8 if df in (0x6A, 0x6B, 0x6C, 0x6D) else 0
     mips = df in (0x61, 0x67, 0x69, 0x6B, 0x6D)
     out = bytearray()
@@ -24,7 +24,7 @@ def mk(name, pf, df, w, h, rng, smooth=True):
         n = 16 if bits == 4 else 256
         t = np.linspace(0, 1, n)
         if pf == 9:
-            c = np.stack([t * 255, (1 - t) * 255, np.abs(np.sin(t * 6)) * 255, np.full(n, 128)], -1).astype(np.uint8)
+            c = np.stack([t * 255, (1 - t) * 255, np.abs(np.sin(t * 6)) * 255, t * 128 if graded else np.full(n, 128)], -1).astype(np.uint8)
             out += c.tobytes()
         else:
             r, g, b = (t * 31).astype(int), ((1 - t) * 31).astype(int), (np.abs(np.sin(t * 6)) * 31).astype(int)
@@ -60,7 +60,13 @@ def main():
            (mk('ct16_512_band', 8, 0x60, 512, 512, rng), 'world', 0),
            (mk('nep_t4_64x64', 9, 0x68, 64, 64, rng), 'fx', 1),
            (mk('nep_t8_64x64', 9, 0x6C, 64, 64, rng), 'fx', 1),
-           (mk('t8_btn_128x64', 9, 0x6C, 128, 64, rng, False), 'btn', 0)]
+           (mk('t8_btn_128x64', 9, 0x6C, 128, 64, rng, False), 'btn', 0),
+           # nonsquare small-codebook VQ: T4 baked by the T4 plan (FORCE_T4BAKE) to ARGB4444 VQ with graded alpha (the
+           # b19 ui_fs_11 case: 128x64, 80-entry codebook), and a tall T8 VQ
+           (mk('t4_bake_vq_128x64', 9, 0x68, 128, 64, rng, graded=True), 'ui', 0),
+           (mk('t8_vq_64x128', 9, 0x6C, 64, 128, rng), 'world', 0)]
+    import hashlib
+    pvrtex.FORCE_T4BAKE = frozenset(hashlib.sha1(b).hexdigest() for (name, b), cls, emb in tex if name.startswith('t4_bake'))
     blob, rows, pk = bytearray(), [], pvrtex.Pack(os.path.join(od, 'inl_pack.data.tmp'))
     def put(b):
         blob.extend(b'\0' * (-len(blob) % 32)); o = len(blob); blob.extend(b); return o
@@ -78,7 +84,8 @@ def main():
     for (name, b), cls, emb in tex:
         offs = []
         xf = pvrtex.svr_transfers(b, offs)
-        recs, notes = pvrtex.convert_transfers(xf, *pvrtex.vq_args(b, vq, cls), t8_pal=cls == 'btn')
+        recs, notes = pvrtex.convert_transfers(xf, *pvrtex.vq_args(b, vq, cls), t8_pal=cls == 'btn',
+                                               t4_bake=cls != 'btn' and hashlib.sha1(b).hexdigest() in pvrtex.FORCE_T4BAKE)
         for r in recs: pk.add(*r)
         pf, df, w, h, o, ln = pvrtex.svr.header(b)
         if emb:   # texture chunk k of the shared .nep: payload = chunk data + o, in the original and in the leaf
@@ -86,7 +93,8 @@ def main():
             so, sl = tex_chunks(host)[ei] + o, tex_chunks(nep_leaf)[ei] + o; ei += 1
         else:
             leaf = pvrtex.leaf_svr(b, vq, cls); orig = b; so = sl = o
-        kinds = ['VQ' if r[6] & pvrtex.FL_VQ else 'fmt%d' % (r[7] >> 27 & 7) for r in recs if r[2] == pvrtex.K_TEX]
+        kinds = ['VQ%d cb %d' % (r[7] >> 27 & 7, (len(r[8]) - (1 << r[4]) * (1 << r[5]) // 4) // 8) if r[6] & pvrtex.FL_VQ
+                 else 'fmt%d' % (r[7] >> 27 & 7) for r in recs if r[2] == pvrtex.K_TEX]
         print('mk_leaves: %-14s %-5s orig %6d leaf %6d  transfers %d  tex %s %s' % (name, cls, len(orig), len(leaf), len(xf), kinds,
               '; '.join(notes)))
         if emb and nep_oo is not None: oo, lo = nep_oo, nep_lo          # one copy of the shared .nep

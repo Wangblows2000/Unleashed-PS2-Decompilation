@@ -1,0 +1,324 @@
+--- a/src/platform/dc_vu1.h
++++ b/src/platform/dc_vu1.h
+@@ -16,7 +16,7 @@
+ /* stage profile (tests only, -DDC_VU1N_SPROF, SH-4): raw TMU2 ticks (Pck / 4: 80.2 ns) per stage, calls per stage,
+  * vertices of the native batches (tests/vu1/vstress.c prints them per phase) */
+ #if defined(DC_VU1N_SPROF) && defined(DC_VU_SH4)
+-extern uint64_t dc_vu1n_sp[24]; extern uint32_t dc_vu1n_spc[24], dc_vu1n_spv;
++extern uint64_t dc_vu1n_sp[29]; extern uint32_t dc_vu1n_spc[29], dc_vu1n_spv;
+ static inline uint32_t dc_sp_rd(void) { return *(volatile uint32_t *)0xFFD80024u; }
+ static inline void dc_sp_acc(int k, uint32_t t0) {
+     const uint32_t t1 = dc_sp_rd();
+--- a/src/platform/dc_vu1_native.c
++++ b/src/platform/dc_vu1_native.c
+@@ -184,6 +184,7 @@
+ extern __typeof__(gs_pvr_vu_begin) gs_pvr_vu_begin __attribute__((weak));
+ extern __typeof__(gs_pvr_vu_grow) gs_pvr_vu_grow __attribute__((weak));
+ extern __typeof__(gs_pvr_vu_end) gs_pvr_vu_end __attribute__((weak));
++extern __typeof__(gs_pvr_vu_next) gs_pvr_vu_next __attribute__((weak));
+ 
+ #define TA_VTX 0xE0000000u        /* PVR_CMD_VERTEX */
+ #define TA_EOL 0xF0000000u        /* PVR_CMD_VERTEX_EOL */
+@@ -303,13 +304,22 @@
+         nput += 3;
+         uint32_t *const x = ep; ep = ec; ec = x; have = 1;
+     }
+-    k->d = d; k->nput = nput; k->ntri = k->ndraw; k->pre = 0; k->last = NULL;
++    k->d = d; k->nput += nput; k->ntri += k->ndraw; k->nvtx += n; k->pre = 0; k->last = NULL;   /* sums over a batch */
+ }
+-typedef struct { dc_vu1_ta_t *k; const uint32_t *tag, *g; uint32_t n; } ta_arg_t;
++/* the open fan batch (lib_emit: the clipper's polygons, DC_VU1_TA_BATCH): fb_k holds the running pool pointer and
++ * sums; fb_g / fb_n the last packet (still in VU memory at the close: pieces and fans alternate two buffers) */
++static dc_vu1_ta_t fb_k __attribute__((aligned(32)));
++static const uint32_t *fb_g;
++static uint32_t fb_n, fb_open;
++static int fb_end(void *p) { (void)p; SP_T(t8); gs_pvr_vu_end(&fb_k, fb_g, fb_n); fb_open = 0; SP_ACC(27, t8); return 0; }
++typedef struct { dc_vu1_ta_t *k; const uint32_t *tag, *g; uint32_t n, batch; } ta_arg_t;
+ static int ta_run(void *p) {      /* caller FPSCR: scan, begin, convert, end; 0 = not taken */
+     const ta_arg_t *a = (const ta_arg_t *)p;
+     dc_vu1_ta_t *k = a->k;
+     const uint32_t n = a->n, *g = a->g;
++    if (fb_open && !n) return 1;                  /* NLOOP 0 (an empty clipper polygon): the parser skips the tag before
++                                                   * PRE / PRIM (dc_gs_gif_stream), so it is a no-op inside the batch;
++                                                   * fb_g / fb_n stay on the last packet with vertices */
+     SP_T(t5);
+     uint32_t npos = 0, ndraw = 0, ilo = 0, ihi = 0, amin = 255; float qlo = 0.0f, qhi = 0.0f;
+     for (uint32_t i = 0; i < n; i++) {    /* depth-fit extremes (first vertex with the min / max Q > 0), drawn count, */
+@@ -326,20 +336,35 @@
+     }
+     k->npos = npos; k->ndraw = ndraw; k->amin = amin;
+     if (npos) { k->qlo = qlo; k->zlo = ta_zf(g + 12 * ilo); k->qhi = qhi; k->zhi = ta_zf(g + 12 * ihi); }
+-    SP_ACC(5, t5); SP_T(t6);
++    const int sf = ((a->tag[1] >> 15) & 7) == 5 ? 19 : 0;   /* stage profile: fans in stages 24-27 */
++    (void)sf;
++    SP_ACC(5 + sf, t5); SP_T(t6);
++    if (fb_open) {                                /* k == &fb_k: a batch-mode fan (other kicks close the batch first) */
++        if (gs_pvr_vu_next(a->tag, k)) {
++            SP_ACC(28, t6); SP_T(t7);
++            ta_fan(k, g, n); fb_g = g; fb_n = n;
++            SP_ACC(7 + sf, t7);
++            return 1;
++        }
++        fb_end(NULL);
++    }
+     k->fan = 0;                                   /* a gs_pvr.c without fans takes strips only and leaves it */
+     if (!gs_pvr_vu_begin(a->tag, k)) return 0;
+-    SP_ACC(6, t6); SP_T(t7);
+-    if (k->fan) ta_fan(k, g, n); else ta_conv(k, g, n);
+-    SP_ACC(7, t7); SP_T(t8);
++    SP_ACC(6 + sf, t6); SP_T(t7);
++    if (k->fan) {
++        k->nput = 0; k->ntri = 0; k->nvtx = 0;
++        ta_fan(k, g, n);
++        if (a->batch && gs_pvr_vu_next) { fb_g = g; fb_n = n; fb_open = 1; SP_ACC(7 + sf, t7); return 1; }
++    } else { ta_conv(k, g, n); k->nvtx = n; }
++    SP_ACC(7 + sf, t7); SP_T(t8);
+     gs_pvr_vu_end(k, g, n);
+-    SP_ACC(8, t8);
++    SP_ACC(8 + sf, t8);
+     return 1;
+ }
+ /* 1 = the packet at qword ta (tag, n vertices) went to the TA pool directly */
+-static int ta_direct(dc_vu1_t *v, uint32_t ta, uint32_t n) {
++static int ta_direct(dc_vu1_t *v, uint32_t ta, uint32_t n, uint32_t batch) {
+     dc_vu1_ta_t k __attribute__((aligned(32)));
+-    const ta_arg_t a = { &k, v->mem[ta].u, v->mem[ta + 1].u, n };
++    const ta_arg_t a = { batch ? &fb_k : &k, v->mem[ta].u, v->mem[ta + 1].u, n, batch };
+     if (!dc_vu1_caller_fp(ta_run, (void *)&a)) return 0;
+     dc_vu1_stats.xgkick++; dc_vu1_stats.ta_direct++;
+ #if defined(DC_VU1_PROF) && defined(DC_VU_SH4)
+@@ -469,10 +494,22 @@
+ /* a GIF packet of the batch (tag at qword ta, n PACKED ST / RGBAQ / XYZF2 vertices): direct TA or XGKICK */
+ static void kick(dc_vu1_t *v, const uint32_t ta, const uint32_t n) {
+ #if DC_VU1_TA
+-    if (dc_vu1_ta_on && gs_pvr_vu_begin && ta_direct(v, ta, n)) return;
++    if (dc_vu1_ta_on && gs_pvr_vu_begin && ta_direct(v, ta, n, 0)) return;
+ #endif
+     (void)n; dc_vu1_xgkick(v, ta);
+ }
++/* the clipper's polygon (fan): may join the open batch; fan_close ends the batch before anything else reaches the GS */
++static void kick_fan(dc_vu1_t *v, const uint32_t ta, const uint32_t n) {
++#if DC_VU1_TA
++    if (dc_vu1_ta_on && gs_pvr_vu_begin && ta_direct(v, ta, n, 1)) return;
++#endif
++    (void)n; dc_vu1_xgkick(v, ta);
++}
++AI void fan_close(void) {
++#if DC_VU1_TA
++    if (fb_open) dc_vu1_caller_fp(fb_end, NULL);
++#endif
++}
+ /* [lo, hi] (qwords) holds a constant the kernels cache (218-219, 730-731, 1016-1019) */
+ AI int kc_hit(const uint32_t lo, const uint32_t hi) { return hi >= 218 && (lo <= 219 || (lo <= 731 && hi >= 730) || hi >= 1016); }
+ 
+@@ -888,7 +925,7 @@
+     /* 1278: the polygon packet: tag, NLOOP | EOP, PRE / PRIM from mem[220].y; XGKICK; next piece buffer */
+     SP_T(t20);
+     cpq(&LM(vi9), &L->tag); LM(vi9).u[0] = (c->vi8 | 0x8000) & 0xFFFF; LM(vi9).u[1] = m[220].u[1];
+-    kick(v, vi9, c->vi8 & 0x7FFF);                 /* direct TA as a triangle fan when gs_pvr.c takes it, else XGKICK */
++    kick_fan(v, vi9, c->vi8 & 0x7FFF);             /* direct TA as a triangle fan when gs_pvr.c takes it, else XGKICK */
+     SP_ACC(20, t20);
+     L->np++;
+     L->p4 = top + 224 + (L->np & 1) * 80;
+@@ -935,6 +972,7 @@
+             continue;
+         }
+         if (cnt) {                                        /* the piece ends: its last vertex, tag, XGKICK */
++            fan_close();
+             cp3(&m[L.p4], &g[3 * t + 3]); cnt++;
+             cpq(&m[pt], &L.tag); m[pt].u[0] = cnt | 0x8000;
+             { LP_T0(tk); SP_T(t23); kick(v, pt, cnt); SP_ACC(23, t23); LP_ADD(3, tk); }
+@@ -951,6 +989,7 @@
+     }
+     {
+         LP_T0(tk);
++        fan_close();
+         if (cnt) {
+             cp3(&m[L.p4], &g[3 * n - 3]); cnt++;
+             cpq(&m[pt], &L.tag); m[pt].u[0] = cnt | 0x8000;
+@@ -1043,7 +1082,7 @@
+     return -1;
+ }
+ #if defined(DC_VU1N_SPROF) && defined(DC_VU_SH4)
+-uint64_t dc_vu1n_sp[24]; uint32_t dc_vu1n_spc[24], dc_vu1n_spv;
++uint64_t dc_vu1n_sp[29]; uint32_t dc_vu1n_spc[29], dc_vu1n_spv;
+ #endif
+ AI int batch(dc_vu1_t *v, uint32_t pc, const uint32_t first, const uint32_t cont, const uint32_t ret, const int fl) {
+     if (pc != first && pc != cont) return 0;
+--- a/src/platform/dc_vu1_ta.h
++++ b/src/platform/dc_vu1_ta.h
+@@ -33,6 +33,7 @@
+ #include <stdint.h>
+ #define DC_VU1_TA_AMIN 1             /* dc_vu1_ta_t has amin */
+ #define DC_VU1_TA_FAN 1              /* dc_vu1_ta_t has fan: gs_pvr_vu_begin takes triangle fans (the clipper's polygons) */
++#define DC_VU1_TA_BATCH 1            /* dc_vu1_ta_t has nvtx, gs_pvr_vu_next: one begin / end for a run of fan packets */
+ 
+ typedef struct dc_vu1_ta {
+     /* gs_pvr_vu_begin -> kernel */
+@@ -59,10 +60,17 @@
+                                       * one 3-entry strip with EOL (the parser's vertex_kick case 5 / emit_tri);
+                                       * ntri = ndraw, pre = 0, last = NULL */
+     uint32_t pfx[2][8] __attribute__((aligned(32)));   /* pre == 2: the unsent prefix (entry words) */
++    uint32_t nvtx;                   /* kernel -> gs_pvr_vu_end: GS vertices of all the batch's packets (S.fastv; offset 192) */
+ } dc_vu1_ta_t;
+ 
+ /* gs_pvr.c */
+ int gs_pvr_vu_begin(const uint32_t *tag, dc_vu1_ta_t *k);
+ uint32_t *gs_pvr_vu_grow(dc_vu1_ta_t *k);           /* k->d == k->dend: entries so far committed, next chunk */
+ void gs_pvr_vu_end(dc_vu1_ta_t *k, const uint32_t *gif, uint32_t n);   /* gif: first vertex qword of the packet */
++/* Batch (DC_VU1_TA_BATCH): a run of fan packets with identical tag words and nothing for the GS between them (the
++ * clipper's polygons of one lib_emit).  begin for the first packet; for each further packet the kernel puts that
++ * packet's scan (npos, qlo, zlo, qhi, zhi, ndraw, amin) into k and calls gs_pvr_vu_next(tag, k) before writing its
++ * entries: 1 = go on (room made, d / dend current), 0 = not this packet (the kernel ends the batch, then tries begin).
++ * The kernel sums nput, ntri and nvtx over the batch and calls gs_pvr_vu_end once with the last packet (gif, n). */
++int gs_pvr_vu_next(const uint32_t *tag, dc_vu1_ta_t *k);
+ #endif
+--- a/tests/vu1/vstress.c
++++ b/tests/vu1/vstress.c
+@@ -282,14 +282,15 @@
+ #endif
+ #if defined(DC_VU1N_SPROF)
+             {   /* stage profile over the measured frames: ns per frame / per call / per native-batch vertex (80.2 ns ticks: TMU2 at Pck / 4) */
+-                static const char *const sn[24] = { "kernel prechecks", "pass 1", "pass 2 (+skin)", "pass 3", "kick (direct TA / XGKICK)",
++                static const char *const sn[29] = { "kernel prechecks", "pass 1", "pass 2 (+skin)", "pass 3", "kick (direct TA / XGKICK)",
+                     " TA scan", " TA begin", " TA convert", " TA end", "epilogue", "dc_vu1_run total", "kernel call", "UNPACK",
+                     "empty timer pair", "vmc_kick per mesh", "translated chunk",
+                     "clip: setup (save, ITOF, buffer)", "clip: near plane + cull", "clip: x / y planes", "clip: polygon out (FTOI)",
+-                    "clip: polygon XGKICK", "lib: pass 2 (C) + 3", "lib: lib_emit", "lib: piece kicks" };
++                    "clip: polygon XGKICK", "lib: pass 2 (C) + 3", "lib: lib_emit", "lib: piece kicks",
++                    " fan scan", " fan begin", " fan convert", " fan end", " fan next (batch)" };
+                 const uint64_t nv = dc_vu1n_spv ? dc_vu1n_spv : 1;
+                 printf("VSTRESS: phase %d stage profile: %lu native-batch vertices per frame\n", ph, (unsigned long)(dc_vu1n_spv / n));
+-                for (int k = 0; k < 24; k++) if (dc_vu1n_spc[k]) {
++                for (int k = 0; k < 29; k++) if (dc_vu1n_spc[k]) {
+                     const uint64_t ns = dc_vu1n_sp[k] * 80200ull / 1000ull;
+                     printf("VSTRESS: phase %d stage %2d %-26s %7lu us/frame %6lu calls/frame %6lu ns/call %5lu ns/v\n", ph, k, sn[k],
+                            (unsigned long)(ns / n / 1000), (unsigned long)(dc_vu1n_spc[k] / n), (unsigned long)(ns / dc_vu1n_spc[k]),
+--- a/tests/vu1/sh4.mk
++++ b/tests/vu1/sh4.mk
+@@ -87,7 +87,11 @@
+ MV      ?= $(S)/mv
+ # ELF directory; MV / MVOUT elsewhere for a VU1_SRC work copy
+ MVOUT   ?= $(S)
+-MVCFL    = $(KOS_CFLAGS) -g0 -O2 -Isrc/pvr -I$(VU1_SRC) -Isrc/platform -Itests/vu1
++# MVXF: extra flags for the meshview objects: -DMV_ALLMESH renders every mesh of the corpus (pixel compares on the
++# close corpus), -DGS_PVR_PRIMSW=1 for gs_pvr.c.  `d` variants print "MESHVIEW: tacanon" per mesh: the direct pool
++# with duplicate headers dropped (encoding A/B compares: equal canon hashes = only duplicate headers differ)
++MVXF    ?=
++MVCFL    = $(KOS_CFLAGS) -g0 -O2 -Isrc/pvr -I$(VU1_SRC) -Isrc/platform -Itests/vu1 $(MVXF)
+ MV_MODELS ?= 0 5
+ MV_VARS  ?= _ f t
+ # MVSRC: the meshview source (a work copy elsewhere)
+--- a/tests/vu1/meshview.c
++++ b/tests/vu1/meshview.c
+@@ -154,6 +154,27 @@
+     }
+     return pos;
+ }
++/* the pool as the PVR sees it: per list, a control entry (not a vertex, command bits 31-29 != 7) equal in all 8 words
++ * to the list's previous control entry is dropped (a duplicate header changes no PVR state); FNV-1a over the rest.
++ * Two encodings with the same canonical hash differ only by duplicate headers (PRIMSW compare, docs/VU1.md) */
++static uint32_t ta_canon(uint32_t *nent, uint32_t *nhdr, uint32_t *ndup) {
++    uint32_t h = 2166136261u;
++    for (int l = 0; l < 3; l++) {
++        const uint32_t *prev = NULL;
++        for (uint32_t j = 0; j < ta_cnt[l]; j++) {
++            const uint32_t *e = ta_entry(l, j);
++            (*nent)++;
++            if ((e[0] >> 29) != 7) {
++                (*nhdr)++;
++                if (prev && !memcmp(prev, e, 32)) { (*ndup)++; continue; }
++                prev = e;
++            }
++            for (int k = 0; k < 8; k++) { h ^= e[k]; h *= 16777619u; }
++        }
++        h ^= 0xA5A5A5A5u + (uint32_t)l; h *= 16777619u;
++    }
++    return h;
++}
+ static uint32_t ta_patch_prmode(vmc_t *v, uint32_t i, int tex) {   /* PRMODE TME on / off; returns the original */
+     uint32_t *c = vmc_stream(v, v->m[i].s_const, NULL), o = c[v->m[i].prmode_word];
+     c[v->m[i].prmode_word] = tex ? (o | 0x10u) : (o & ~0x10u);
+@@ -275,6 +296,11 @@
+                     begin_frame();
+                     vmc_kick(&v, i, VMC_PATH_VIF);
+                     ne = ta_grab(ta_cap, dm, &nd, &first);
++                    if (dm) {
++                        uint32_t ce = 0, ch = 0, cd = 0; const uint32_t hh = ta_canon(&ce, &ch, &cd);
++                        printf("MESHVIEW: tacanon mesh %u %s entries %u headers %u dup %u canon %08x\n", (unsigned)i,
++                               tex ? "textured" : "untextured", (unsigned)ce, (unsigned)ch, (unsigned)cd, (unsigned)hh);
++                    }
+                     gs_pvr_zfit(&za[dm], &zb[dm], &zok[dm]);
+                     if (dm) { dir = dc_vu1_stats.ta_direct - d0; kick = dc_vu1_stats.xgkick - x0; vdiff = memcmp(&after, &dc_vu1, sizeof after) != 0; }
+                     else memcpy(&after, &dc_vu1, sizeof after);
+@@ -297,7 +323,11 @@
+     const char *model = ""; uint32_t nmod = 0, sel[256], ns = 0, nv = 0;
+     for (uint32_t i = 0; i < v.h->nmesh; i++) {
+         if (strcmp(vmc_str(&v, v.m[i].model), model)) { model = vmc_str(&v, v.m[i].model); nmod++; }
++#ifdef MV_ALLMESH                     /* every mesh of the corpus (pixel compares on the close corpus) */
++        if (ns < 256) { sel[ns++] = i; nv += v.m[i].nvert; }
++#else
+         if (nmod == MV_MODEL + 1 && ns < 256) { sel[ns++] = i; nv += v.m[i].nvert; }
++#endif
+     }
+     if (!ns) { printf("MESHVIEW: no model %d\n", MV_MODEL); return 1; }
+     for (uint32_t k = 0; k < ns; k++) {                       /* untextured: PRMODE IIP (keep FGE/ABE bits) */
+--- a/docs/VU1.md
++++ b/docs/VU1.md
+@@ -649,8 +649,54 @@
+ 
+   Terrain: GS backend 23.5 -> 20.1 ms per frame for 779 fans (~4.4 us each), frame -2.2 ms. The rest of the 14.2 us
+   per clipped triangle stays: per packet the scan, the FPSCR switch (`dc_vu1_caller_fp`), begin and end are fixed
+-  costs that a 3-7 vertex fan does not amortise. Next lever: batch a run of fans into one begin / end (src/pvr
+-  interface change).
++  costs that a 3-7 vertex fan does not amortise. Batched below.
++- Fan batches (`DC_VU1_TA_BATCH`, `nvtx` at offset 192, `gs_pvr_vu_next`; 2026-12-09, src/pvr side
++  build-pvr/vu_batch.patch): a run of the clipper's fans inside one lib_emit shares one begin / end. Nothing reaches
++  the GS between two fans of a run (only VU computation), and a same-PRIM tag is prim_reset only in the parser, so
++  the run equals the per-packet sequence. Kernel side (dc_vu1_native.c `kick_fan`, `fb_k`, `fan_close`):
++  - The first fan: begin; with `gs_pvr_vu_next` linked the batch stays open (`fb_k` static, d / dend kept).
++  - Each further fan: the per-packet scan into k (npos, Q / Z extremes, ndraw, amin), then `gs_pvr_vu_next(tag, k)`
++    (tag words, room / grow, amin, depth-fit hazard on the merged extremes, the batch's first list_ready). 1: the
++    entries are written; 0: end for the batch so far, then begin for this packet (or XGKICK if refused).
++  - NLOOP 0 fans (the clipper kicks its polygon even when the winding cull or a plane emptied it): skipped inside a
++    batch before the scan. The parser skips such a tag before PRE / PRIM (dc_gs_gif_stream), so it is a no-op.
++  - nput, ntri (ndraw per fan), nvtx (GS vertices, S.fastv) are summed; end gets the last packet with vertices
++    (`fb_g`, `fb_n`: still in VU memory, pieces and fans alternate two buffers) for the history and registers.
++  - `fan_close()` before lib_emit's piece kicks and its final kick: no other packet sees an open batch.
++  - Without `gs_pvr_vu_next` (an older gs_pvr.c) every fan is begin / end as before.
++- Checks (flycast): meshview `cd` 57,542 entries, 0 differing words, depth fit and VU1 state identical, direct packets
++  3,456 of 4,676 kicks (the empty fans inside batches count as direct); meshcheck 0 / 114. vstress counts and GS-PVR
++  identical to the unbatched build except the direct count.
++- Stage profile, terrain (`-DDC_VU1N_SPROF`, stages 24-28 = fan scan / begin / convert / end / next; build-vu1/pv6/
++  run_spc6 unbatched, run_spc6c batched), per frame: 1,181 clipper kicks, 778 fans with vertices.
++
++| Fan stage (ms per frame) | unbatched | batched |
++|---|---|---|
++| scan | 0.6 (1,181 calls) | 0.6 (1,011: empty fans in a batch skip it) |
++| begin | 5.8 (778, 7.5 us) | 4.1 (240, 17.1 us: mostly a state rebuild after a piece's PRIM 4) |
++| next | | 0.8 (538, 1.4 us) |
++| convert | 2.2 | 2.4 |
++| end | 3.4 (778) | 1.1 (240) |
++| polygon kick total (stage 20) | 14.4 | 9.6 |
++
++| Phase (flycast vstress) | fans, unbatched (pv5/run_vs_f) | batched (pv6/run_vs_b0) | Change |
++|---|---|---|---|
++| objects+characters | 92.2 ms | 93.1 ms | +0.9 % (no fans: run to run / layout) |
++| terrain only | 64.6 ms | 60.1 ms | -7.0 % |
++| 1x | 157.2 ms | 153.6 ms | -2.3 % |
++| 2x | 318.2 ms | 311.3 ms | -2.2 % |
++| 4x | 653.8 ms | 639.7 ms | -2.2 % |
++| 1x high camera | 166.0 ms | 161.8 ms | -2.5 % |
++| 1x GS parser | 168.0 ms | 166.8 ms | -0.7 % |
++
++- Left: the begins (240 per frame, 17 us) rebuild the state because pieces (PRIM 4) and fans (PRIM 5) alternate and
++  a PRIM type change sets dirty in gs_pvr.c. `GS_PVR_PRIMSW=1` (src/pvr, a type-only PRIM write keeps the built
++  state) was measured: terrain 60.1 -> 53.6 ms, 1x 153.6 -> 147.1 ms (build-vu1/pv6/run_vs_b1). Meshview `cd` /
++  `cdx` with every mesh rendered (`-DMV_ALLMESH`): 0 differing pixels, and the pool differs only by 286 removed
++  duplicate headers (`MESHVIEW: tacanon` lines: per list, a control entry equal to the list's previous one dropped;
++  equal canonical hashes in all 228 cases). But vstress with real states differs beyond headers: S.verts 8-28 fewer
++  for equal prims, PT headers in phase 3 3,738 -> 6,991 per frame, also in the parser-only phase. Parked at 0 (src/pvr
++  owner) until a frame-locked compare explains it.
+ - last.png direct vs parser (`_` vs `u`, `x` vs `xu`): 0 differing pixels for Sonic and stg174, untextured and textured
+   (`x`: 64x64 RGB565 checker bound at TEX0, MV_TBP). Also 0 against HEAD's phase-1 build.
+ 

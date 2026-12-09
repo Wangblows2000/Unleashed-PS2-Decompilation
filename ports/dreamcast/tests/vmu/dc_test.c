@@ -2,7 +2,7 @@
  * the game's libmc (send/recv/scratch structures, head/tail write split, GetDir count-then-fetch), on the VMU that
  * flycast emulates. Multi-phase: the phase number lives on the VMU itself (root file /VMUTEST written through
  * mcserv), so tests/vmu/run_dc.sh restarts the emulator between phases with the same --system directory.
- *   phase 1  fresh VMU: GetInfo semantics, 7 new saves (SYS, DAT0-5), timings
+ *   phase 1  fresh VMU: GetInfo semantics, LCD emblem draw cost, 7 new saves (SYS, DAT0-5), timings
  *   phase 2  restart: cold loads + verify, overwrite DAT0, delete DAT3, then an overwrite of DAT1 that the runner
  *            kills mid-write (serial "VMU: wblk")
  *   phase 3  restart: DAT1 must be the OLD data, the rest as expected; leaks reclaimed by the next save
@@ -322,6 +322,22 @@ int main(int argc, char **argv) {
     printf("VMUTEST: PHASE %d\n", ph);
     switch (ph) {
     case 1:
+        {   /* VMU LCD cost. The adapter drew the build-time emblem at the first getinfo ("VMU: lcd A1 card" line: the
+             * call's own time); here one more draw end to end: queue + completion of its Maple frame (the device
+             * frame lock is free again once the VMU answered) */
+            extern const uint8_t dc_vmu_lcd_bmp[192];
+            maple_device_t *d = maple_enum_dev(0, 1);
+            if (d && (d->info.functions & MAPLE_FUNC_LCD)) {
+                uint64_t t0 = timer_us_gettime64(), t1, t2; int r = vmu_draw_lcd_rotated(d, dc_vmu_lcd_bmp);
+                t1 = timer_us_gettime64();
+                maple_frame_lock(&d->frame);                  /* waits until the LCD frame was answered */
+                d->frame.state = MAPLE_FRAME_VACANT;          /* release unsent (maple_frame_unlock asserts RESPONDED) */
+                t2 = timer_us_gettime64();
+                printf("VMUTEST: lcd draw -> %d, queued in %lu us, frame done after %lu us\n", r,
+                       (unsigned long)(t1 - t0), (unsigned long)(t2 - t0));
+                CHECK(r == 0);
+            }
+        }
         for (int s = 6; s >= 0; s--) {
             char lb[40]; sprintf(lb, "save new %s", s == 6 ? "SYS" : (char[]){ 'D', 'A', 'T', (char)('0' + s), 0 });
             TIMED(lb, save_new(0, s, 100 + s, 0)); CHECK(last == 0);

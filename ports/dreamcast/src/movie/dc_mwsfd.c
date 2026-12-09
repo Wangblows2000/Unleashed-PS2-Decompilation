@@ -20,6 +20,12 @@
 
 #define MWSFD_W 320            /* convert_movies.py output size */
 #define MWSFD_H 176
+/* Picture the game's texture coordinates refer to: the SFD frame, 512x360 for all 58 movies (sfd_inventory.csv),
+ * decoded by CRI into a GS texture of TW/TH 512x512. MovieManager (Init 0x0023B9F0) draws it with ST
+ * (1/W2, 1/H2) .. ((w-1)/W2, (h-1)/H2) (W2/H2 = power of two >= w/h) on the quad func_0023C1C0 requests; on DC the
+ * same picture is MWSFD_W x MWSFD_H of the texw x texh YUV texture, so the binding maps the UVs (frame push). */
+#define MWSFD_SRC_W 512
+#define MWSFD_SRC_H 360
 #define STAGE_V (16 * 2048)
 #define STAGE_A (16 * 2048)    /* >= 32 KiB per audio read: fewer GD-ROM seeks between the two files */
 #define MWSFD_MAGIC 0x4D575344u
@@ -41,6 +47,10 @@ typedef struct {
     fDtHeader hdr[2] __attribute__((aligned(32)));
     int32_t frm_desc[8];
     uint32_t bound_tbp;
+    int cprm_w, cprm_h;                /* wrapper's create size (h rounded up to 16) */
+    int ast_miss, reported, uv_logged; /* .AST not found (logged once the video shows whether that is intended) */
+    uint32_t sync_next_ms;             /* next "MOVIE SYNC" line (every 10 s of movie time) */
+    char path[128];                    /* <dir>/<name> of the current movie */
 } mwsfd_t;
 
 static size_t work_need(void) { return sizeof(mwsfd_t) + 64 + dcmv_work_size(MWSFD_W, MWSFD_H) + STAGE_V + STAGE_A + 64; }
@@ -111,14 +121,62 @@ static void tex_setup(mwsfd_t *h) {
  * and keep the (empty) RGBA upload disabled. */
 void dc_mwsfd_frame_push(uint8_t *obj, int32_t frame) {
     mwsfd_t *h = (mwsfd_t *)(uintptr_t)*(int32_t *)obj;
-    uint32_t tbp;
+    uint32_t tbp, t0lo, t0hi, tw, th;
+    float us, vs;
     (void)frame;
     *(int32_t *)(obj + 0x80) ^= 1;
     *(int32_t *)(obj + 0x10 + 0x58) = 0;
     if (!h || h->magic != MWSFD_MAGIC) return;
-    tbp = *(uint32_t *)(obj + 0x10 + 0x38) & 0x3FFFu;
-    dc_gs_pvr_bind_dt(tbp, (uint32_t)(h->m.texw * h->m.texh * 4 / 256), &h->tex[h->m.front]);
+    t0lo = *(uint32_t *)(obj + 0x10 + 0x38); t0hi = *(uint32_t *)(obj + 0x10 + 0x3C);   /* texture object TEX0 */
+    tbp = t0lo & 0x3FFFu;
+    tw = (t0lo >> 26) & 15u; th = ((t0lo >> 30) | (t0hi << 2)) & 15u;
+    /* game UV (normalized to 2^TW x 2^TH) of the SRC picture -> the MWSFD_W x MWSFD_H picture of the DC texture */
+    us = (float)(1u << tw) * MWSFD_W / ((float)MWSFD_SRC_W * h->m.texw);
+    vs = (float)(1u << th) * MWSFD_H / ((float)MWSFD_SRC_H * h->m.texh);
+    dc_gs_pvr_bind_dt_uv(tbp, (uint32_t)(h->m.texw * h->m.texh * 4 / 256), &h->tex[h->m.front], us, vs);
     h->bound_tbp = tbp;
+    if (!h->uv_logged) {
+        h->uv_logged = 1;
+        printf("MOVIE: texture TEX0 tbp %x %ux%u, create %dx%d, picture %dx%d -> %dx%d of %dx%d, uv scale %d/%d %d/%d (x1e4)\n",
+               (unsigned)tbp, 1u << tw, 1u << th, h->cprm_w, h->cprm_h, MWSFD_SRC_W, MWSFD_SRC_H, MWSFD_W, MWSFD_H,
+               h->m.texw, h->m.texh, (int)(us * 10000.0f + 0.5f), 10000, (int)(vs * 10000.0f + 0.5f), 10000);
+    }
+}
+
+/* development log: pending .AST miss (not for dummies: user data marker, m1v_dec video_only) and playback summary */
+static void miss_check(mwsfd_t *h, int final) {
+    if (!h->ast_miss) return;
+    if (!final && h->m.state == DCMV_PREP) return;        /* first picture (with the sequence header) not decoded yet */
+    if (!h->m.dec.video_only) printf("MOVIE MISS %s.AST\n", h->path);
+    h->ast_miss = 0;
+}
+/* every 10 s of movie time: shown frame time vs the master clock now, and the running A/V offset statistics */
+static void sync_line(mwsfd_t *h) {
+    const dcmv_stats *st = dcmv_stats_get(&h->m);
+    int32_t c, sc, ms;
+    if (h->m.state != DCMV_PLAYING || !st->drift_n) return;
+    dcmv_time(&h->m, &c, &sc);
+    ms = sc ? (int32_t)((int64_t)c * 1000 / sc) : 0;
+    if ((uint32_t)ms < h->sync_next_ms) return;
+    h->sync_next_ms = (uint32_t)ms / 10000u * 10000u + 10000u;
+    printf("MOVIE SYNC %s: frame %d ms, clock %u ms (src %u), offset last %d min %d max %d mean %d us over %u frames, "
+           "dropped %u, underruns %u\n", h->path, (int)ms, (unsigned)(dcmv_audio_clock_us(&h->m) / 1000u),
+           (unsigned)st->clock_src, (int)st->drift_last_us, (int)st->drift_min_us, (int)st->drift_max_us,
+           (int)(st->drift_sum_us / st->drift_n), (unsigned)st->drift_n, (unsigned)st->dropped, (unsigned)st->audio_underruns);
+}
+static void report(mwsfd_t *h, const char *how) {
+    const dcmv_stats *st = dcmv_stats_get(&h->m);
+    int32_t c, sc;
+    if (h->reported || !st->decoded) return;
+    h->reported = 1;
+    dcmv_time(&h->m, &c, &sc);
+    printf("MOVIE END %s (%s): video %d ms, frames decoded %u shown %u dropped %u, A/V offset (frame time - audio clock "
+           "at decode) min %d max %d mean %d last %d us over %u frames, clock %u, underruns %u, late max %u, %s\n",
+           h->path, how, sc ? (int)((int64_t)c * 1000 / sc) : 0, (unsigned)st->decoded, (unsigned)st->shown,
+           (unsigned)st->dropped, st->drift_n ? (int)st->drift_min_us : 0, st->drift_n ? (int)st->drift_max_us : 0,
+           st->drift_n ? (int)(st->drift_sum_us / st->drift_n) : 0, (int)st->drift_last_us, (unsigned)st->drift_n,
+           (unsigned)st->clock_src, (unsigned)st->audio_underruns, (unsigned)st->late_max_frames,
+           h->m.has_audio ? "audio" : h->m.dec.video_only ? "video only (dummy)" : "video only");
 }
 
 /* ---------------- MWSFD API ---------------- */
@@ -141,6 +199,7 @@ int32_t dc_mwPlyCreateSofdec(const int32_t *cprm) {
     h->vs.buf = p; p += STAGE_V;
     h->as.buf = p;
     h->ftype = cprm[0];
+    h->cprm_w = cprm[2]; h->cprm_h = cprm[3];
     h->magic = MWSFD_MAGIC;
     tex_setup(h);
     return (int32_t)(uintptr_t)h;
@@ -150,6 +209,8 @@ static mwsfd_t *H(int32_t hn) { mwsfd_t *h = (mwsfd_t *)(uintptr_t)hn; return h 
 void dc_mwPlyDestroy(int32_t hn) {
     mwsfd_t *h = H(hn);
     if (!h) return;
+    miss_check(h, 1);
+    if (h->m.state == DCMV_PLAYING) report(h, "destroyed");
     if (h->bound_tbp) dc_gs_pvr_unbind(h->bound_tbp);
     dcmv_destroy(&h->m);
     adxf_close(&h->vs); adxf_close(&h->as);
@@ -164,12 +225,16 @@ void dc_mwPlyStartFname(int32_t hn, const char *fname) {
     dcmv_src v, a;
     uint8_t *sv, *sa;
     if (!h || !fname) return;
+    miss_check(h, 1);
+    if (h->m.state == DCMV_PLAYING) report(h, "restarted");
     dcmv_stop(&h->m);
     adxf_close(&h->vs); adxf_close(&h->as);
     dot = strrchr(fname, '.');
     n = dot ? (size_t)(dot - fname) : strlen(fname);
     if (n > sizeof path - 5) n = sizeof path - 5;
     memcpy(path, fname, n);
+    memcpy(h->path, fname, n); h->path[n] = 0;
+    h->reported = 0; h->ast_miss = 0; h->sync_next_ms = 10000;
     sv = h->vs.buf; sa = h->as.buf;
     dcmv_set_db(&h->m, h->out_vol);
     strcpy(path + n, ".M1V");
@@ -180,7 +245,7 @@ void dc_mwPlyStartFname(int32_t hn, const char *fname) {
         a.ctx = &h->as; a.read = adxf_read;
         dcmv_start(&h->m, &v, &a);
     } else {
-        if (h->ftype != 2) printf("MOVIE MISS %s\n", path);
+        h->ast_miss = h->ftype != 2;   /* logged by miss_check unless the M1V carries the video-only marker */
         h->as.buf = sa;
         dcmv_start(&h->m, &v, NULL);
     }
@@ -188,6 +253,8 @@ void dc_mwPlyStartFname(int32_t hn, const char *fname) {
 void dc_mwPlyStop(int32_t hn) {
     mwsfd_t *h = H(hn);
     if (!h) return;
+    miss_check(h, 1);
+    if (h->m.state == DCMV_PLAYING) report(h, "stopped");
     dcmv_stop(&h->m);
     adxf_close(&h->vs); adxf_close(&h->as);
 }
@@ -197,6 +264,9 @@ int32_t dc_mwPlyGetStat(int32_t hn) {
     mwsfd_t *h = H(hn);
     if (!h) return DCMV_ERROR;
     dcmv_update(&h->m);
+    miss_check(h, 0);
+    sync_line(h);
+    if (h->m.state == DCMV_PLAYEND) report(h, "end");
     return h->m.state;
 }
 void dc_mwPlyGetCurFrm(int32_t hn, int32_t *frm) {

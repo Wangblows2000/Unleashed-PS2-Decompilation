@@ -9,7 +9,9 @@ KOS's arch_main() clears [__bss_start, end) and calls main(). The linker leaves 
 compiled with -DDC_PROF_INJECT, linked at the gap against IN.elf's symbol addresses, and added as section .prof. Two
 literal-pool words of arch_main are patched: &main -> &dc_prof_main (starts the profiler, then calls main), and
 __bss_start -> the first byte after .prof (so the BSS clear no longer wipes it; the clear still covers all of .bss).
-Only arch_main is patched; the script refuses if the gap is too small or the literals are not found exactly.
+If the blob does not fit the gap (or INJECT_AT_END=1), it goes right after .bss (`end`) instead and KOS mm_init's
+literal of `end` (the sbrk base) is moved past it; arch_main's __bss_start literal is then left alone. The script
+refuses if a literal is not found exactly as expected.
 """
 import os, re, shutil, struct, subprocess, sys, tempfile
 
@@ -72,19 +74,29 @@ def main():
     miss = [u for u in undef if u not in S]
     if miss:
         sys.exit('inject: %s lacks symbols the profiler needs: %s' % (src, ' '.join(miss)))
-    lds = os.path.join(tmp, 'prof.ld')
-    open(lds, 'w').write(''.join('%s = 0x%08x;\n' % (u, S[u][0]) for u in undef) +
-                         'SECTIONS { . = 0x%08x; .prof : { *(.text .text.*) *(.rodata .rodata.*) *(.data .data.*) '
-                         '*(.bss .bss.*) *(COMMON) } /DISCARD/ : { *(*) } }\n' % base)
-    blob_elf = os.path.join(tmp, 'blob.elf')
-    sh('sh-elf-gcc', '-ml', '-m4-single', '-nostdlib', '-nostartfiles', '-Wl,-T,' + lds, '-Wl,--no-warn-rwx-segments',
-       '-o', blob_elf, obj)
-    blob = os.path.join(tmp, 'blob.bin')
-    sh('sh-elf-objcopy', '-O', 'binary', '-j', '.prof', blob_elf, blob)
-    n = os.path.getsize(blob)
+    def build(base):
+        lds = os.path.join(tmp, 'prof.ld')
+        open(lds, 'w').write(''.join('%s = 0x%08x;\n' % (u, S[u][0]) for u in undef) +
+                             'SECTIONS { . = 0x%08x; .prof : { *(.text .text.*) *(.rodata .rodata.*) *(.data .data.*) '
+                             '*(.bss .bss.*) *(COMMON) } /DISCARD/ : { *(*) } }\n' % base)
+        blob_elf = os.path.join(tmp, 'blob.elf')
+        sh('sh-elf-gcc', '-ml', '-m4-single', '-nostdlib', '-nostartfiles', '-Wl,-T,' + lds, '-Wl,--no-warn-rwx-segments',
+           '-o', blob_elf, obj)
+        blob = os.path.join(tmp, 'blob.bin')
+        sh('sh-elf-objcopy', '-O', 'binary', '-j', '.prof', blob_elf, blob)
+        return blob_elf, blob, os.path.getsize(blob)
+    blob_elf, blob, n = build(base)
     new_bss = (base + n + 31) & ~31
-    if new_bss > bss_sec:
-        sys.exit('inject: profiler (%d bytes at %08x) does not fit below .bss %08x' % (n, base, bss_sec))
+    # placement: the alignment gap below .bss when the blob fits (1ST_READ.BIN unchanged in size); otherwise right
+    # after .bss (`end`), with KOS mm_init's literal of `end` (the sbrk base) moved past the blob so the heap starts
+    # above it (1ST_READ.BIN then also carries the zero-filled .bss range: objcopy -O binary)
+    mode = 'gap'
+    if new_bss > bss_sec or os.environ.get('INJECT_AT_END') == '1':
+        mode = 'end'
+        old_end = S['_end'][0]
+        base = (old_end + 31) & ~31
+        blob_elf, blob, n = build(base)
+        new_end = (base + n + 31) & ~31
     B = syms(blob_elf)
     entry = B['_dc_prof_main'][0]
     # .prof section + symbols for the symbolizer
@@ -104,17 +116,27 @@ def main():
     def patch(old, new, want):
         hits = [o for o in range(lo, hi, 4) if struct.unpack_from('<I', f, o)[0] == old]
         if len(hits) != want and not (want == 0 and hits):
-            sys.exit('inject: %08x found %d times in arch_main literal pool (expected %s)' % (old, len(hits), want or '>=1'))
+            sys.exit('inject: %08x found %d times in the literal pool (expected %s)' % (old, len(hits), want or '>=1'))
         for o in hits:
             struct.pack_into('<I', f, o, new)
         return len(hits)
     nm = patch(S['_main'][0], entry, 1)
-    nb = patch(bss_start, new_bss, 0)
+    if mode == 'gap':
+        nb = patch(bss_start, new_bss, 0)
+        where = 'gap to .bss %08x, __bss_start literal %d (%08x -> %08x)' % (bss_sec, nb, bss_start, new_bss)
+    else:   # mm_init's pool: sbrk base = `end`
+        mi, misz, _ = S['_mm_init']
+        lo = t['off'] + mi - t['addr']
+        hi = lo + misz + 64
+        # GCC folds __align_up(end, 4) into the literal: `end + 3`, then `& ~3` (b21); accept either form
+        pool = [struct.unpack_from('<I', f, o)[0] for o in range(lo, hi, 4)]
+        k = 3 if pool.count(old_end + 3) == 1 and old_end not in pool else 0
+        ne = patch(old_end + k, new_end + k, 1)
+        where = 'after .bss, mm_init `end` literal %d (%08x -> %08x)' % (ne, old_end + k, new_end + k)
     open(dst, 'wb').write(f)
     shutil.rmtree(tmp, ignore_errors=True)
-    print('inject: %s -> %s: .prof %d bytes at %08x-%08x (gap to .bss %08x), main literal %d, __bss_start literal %d '
-          '(%08x -> %08x), %d Hz, windows %s' % (src, dst, n, base, base + n, bss_sec, nm, nb, bss_start, new_bss,
-                                                   hz, '%d frames' % frames if frames else '%d ms' % period))
+    print('inject: %s -> %s: .prof %d bytes at %08x-%08x (%s), main literal %d, %d Hz, windows %s'
+          % (src, dst, n, base, base + n, where, nm, hz, '%d frames' % frames if frames else '%d ms' % period))
 
 
 if __name__ == '__main__':

@@ -255,6 +255,22 @@ static void test_full(void) {
         CHECK(mcc_free_clusters(2 * MCC_SLOT_BLOCKS - 1) < MCC_PS2_SLOT_CLUSTERS);
         CHECK(mcc_free_clusters(2 * MCC_SLOT_BLOCKS) >= MCC_PS2_SLOT_CLUSTERS);
         for (int b = 1; b <= 200; b++) CHECK(mcc_free_clusters(b) >= mcc_free_clusters(b - 1));
+        /* every check against SYS + n DAT (the boot decision 0x50BE30 tests DAT0 + SYS = 155 on a card with neither)
+         * passes exactly when those worst-case copies plus one rewrite reserve fit: SYS + DAT at 96 blocks, not 128 */
+        for (int b = 0; b <= 255; b++)
+            for (int s = 0; s <= 1; s++)
+                for (int n = 0; n <= 4; n++) {
+                    int need = s * MCC_PS2_SYS_CLUSTERS + n * MCC_PS2_SLOT_CLUSTERS;
+                    int fits = b >= MCC_SLOT_BLOCKS + s * MCC_SYS_BLOCKS + n * MCC_SLOT_BLOCKS;
+                    if (need && (mcc_free_clusters(b) >= need) != fits) {
+                        printf("  mapping: %d free blocks, SYS %d + %d DAT: reported %d, fits %d\n", b, s, n, mcc_free_clusters(b), fits);
+                        CHECK(0);
+                    }
+                }
+        CHECK(mcc_free_clusters(95) < MCC_PS2_SYS_CLUSTERS + MCC_PS2_SLOT_CLUSTERS);
+        CHECK(mcc_free_clusters(96) >= MCC_PS2_SYS_CLUSTERS + MCC_PS2_SLOT_CLUSTERS);
+        printf("  mapping: SYS %d, DAT %d, SYS + DAT %d free blocks; empty VMU (200) reports %d\n", MCC_SLOT_BLOCKS + MCC_SYS_BLOCKS,
+               2 * MCC_SLOT_BLOCKS, 2 * MCC_SLOT_BLOCKS + MCC_SYS_BLOCKS, mcc_free_clusters(200));
         /* nearly full VMU (other games' files): exactly the SYS threshold free -> the game's SYS check passes and the
          * worst-case SYS save fits; a DAT slot is refused by the game's own check, before and after */
         r = fresh_vmu(); c = card_on(r); v = &c->vfs; k = 0;

@@ -1,0 +1,58 @@
+--- a/ports/dreamcast/tests/translator/test_rules.py
++++ b/ports/dreamcast/tests/translator/test_rules.py
+@@ -685,5 +685,55 @@
+     else: print('info pmf_entries: build/psdata.bin or orig/SLUS_218.46 missing, real-binary check skipped')
+ else: print('info pmf_entries: tools/audit/patches/pmf_entries.patch not in the gamelink under test')
+ 
++# 17. code overlays (tools/audit/patches/ovl_*.patch, docs/ABI_AUDIT.md section 20): overlay-region code is not pulled into
++# the main closure; main code naming an overlay function links a 16-byte thunk (r1 = PS2 address, jmp dc_ovl_tramp);
++# the regions are the MWo3 load areas of tools/overlays.py and src/platform/dc_overlay.h; func_0053B870 -> dc_overlay_load
++if hasattr(gamelink, 'ovl_thunk_asm'):
++    ot = open(os.path.join(PORT, 'tools', 'overlays.py')).read()
++    reg = {int(a, 16): int(b, 16) for a, b in re.findall(r'(0x[0-9A-Fa-f]{8}): (0x[0-9A-Fa-f]{8})', re.search(r'REGIONS = \{([^}]*)\}', ot).group(1))}
++    hp = os.path.join(PORT, 'src', 'platform', 'dc_overlay.h')
++    hh = open(hp).read() if os.path.exists(hp) else ''
++    hlo, hhi = (int(x, 16) for x in re.findall(r'#define DC_OVL_(?:LO|HI) (0x[0-9A-Fa-f]{8})u', hh)) if hh else (None, None)
++    check('ovl: gamelink overlay region = tools/overlays.py REGIONS = dc_overlay.h DC_OVL_LO / DC_OVL_HI',
++          (gamelink.OVL_LO, gamelink.OVL_HI) == (min(reg), max(reg.values())) == (hlo, hhi), (hex(gamelink.OVL_LO), reg, hlo, hhi))
++    check('ovl: ovl_code bounds; the overlay region is outside the main code ranges',
++          gamelink.ovl_code(0x008CEA00) and gamelink.ovl_code(0x009A697C) and not gamelink.ovl_code(0x008CE9FC)
++          and not gamelink.ovl_code(0x009A6980) and not any(gamelink.in_code(a) for a in (0x008CEA00, 0x00983B00, 0x009A697C)))
++    cc = shutil.which('kos-cc')
++    if cc and os.environ.get('KOS_CFLAGS'):
++        td = tempfile.mkdtemp(prefix='ovlth')
++        open(os.path.join(td, 't.c'), 'w').write(gamelink.ovl_thunk_asm(0, 'func_008D1234', 0x008D1234)
++                                                 + gamelink.ovl_thunk_asm(1, '_ZN3Foo3barEv', 0x00983C00))
++        r = subprocess.run([cc] + os.environ['KOS_CFLAGS'].split() + ['-c', os.path.join(td, 't.c'), '-o', os.path.join(td, 't.o')],
++                           capture_output=True, text=True)
++        ok = not r.returncode
++        if ok:
++            subprocess.run(['sh-elf-objcopy', '-O', 'binary', '-j', '.text.ovlthunk0', os.path.join(td, 't.o'), os.path.join(td, 't0.bin')], check=True)
++            b = open(os.path.join(td, 't0.bin'), 'rb').read()
++            rl = subprocess.run(['sh-elf-objdump', '-r', '-t', os.path.join(td, 't.o')], capture_output=True, text=True).stdout
++            # mov.l @(1,PC),r1 (d101) / mov.l @(2,PC),r0 (d002) / jmp @r0 (402b) / nop (0009) / .long 0x008D1234 / .long _dc_ovl_tramp
++            ok = (len(b) == 16 and struct.unpack('<4H', b[:8]) == (0xD101, 0xD002, 0x402B, 0x0009)
++                  and struct.unpack_from('<I', b, 8)[0] == 0x008D1234 and re.search(r'0000000c R_SH_DIR32\s+_dc_ovl_tramp', rl)
++                  and re.search(r'\.text\.ovlthunk1\s+00000000 __ZN3Foo3barEv', rl) is not None)
++        shutil.rmtree(td, ignore_errors=True)
++        check('ovl: main-code thunk = mov.l a, r1; mov.l &dc_ovl_tramp, r0; jmp @r0; nop (16 bytes, own section, C++ names)',
++              ok, r.stderr[-300:])
++    else: print('info ovl: kos-cc / KOS_CFLAGS missing (. ./env.sh), thunk assembly check skipped')
++    sm = open(os.path.join(PORT, 'src', 'game', 'sdk_map.txt')).read()
++    check('ovl: sdk_map maps the overlay loader func_0053B870 to dc_overlay_load',
++          re.search(r'^0x0053B870 dc_overlay_load$', sm, re.M) is not None)
++    slus = os.path.join(gamelink.REPO, 'orig', 'SLUS_218.46')
++    if os.path.exists(slus):
++        elf = open(slus, 'rb').read(); w = lambda a: struct.unpack_from('<I', elf, 0x200 + a - 0xD0000)[0]
++        body = [w(0x53B870 + 4 * k) for k in range(36)]
++        calls = [(x & 0x3FFFFFF) << 2 for x in body if x >> 26 == 3]
++        # loader: read (0x53B900), FlushCache x2 (0x6584E0), memset bss (0x67ECC8), static-init table (0x539FB0);
++        # callers: func_000E8C10 at 0xE8C5C (ENM_DAY / ENM_NIGH) and 0xE8D14 (boss)
++        check('ovl: func_0053B870 = read 0x53B900, FlushCache 0x6584E0 x2, memset 0x67ECC8, sinit 0x539FB0; called at 0xE8C5C / 0xE8D14',
++              calls == [0x53B900, 0x6584E0, 0x6584E0, 0x67ECC8, 0x539FB0] and w(0xE8C5C) == (3 << 26) | (0x53B870 >> 2)
++              and w(0xE8D14) == (3 << 26) | (0x53B870 >> 2), [hex(c) for c in calls])
++    else: print('info ovl: orig/SLUS_218.46 missing, loader disassembly check skipped')
++else: print('info ovl: tools/audit/patches/ovl_gamelink.patch not in the gamelink under test')
++
+ print(f'{len(FAILS)} failures')
+ sys.exit(1 if FAILS else 0)

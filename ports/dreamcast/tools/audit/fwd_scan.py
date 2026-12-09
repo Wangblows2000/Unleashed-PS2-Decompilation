@@ -1,0 +1,215 @@
+#!/usr/bin/env python3
+"""Implicit argument forwarding in natively linked decomp functions (docs/ABI_AUDIT.md section 21).
+
+A decomp C/C++ function can match the original bytes while declaring fewer parameters than the original passes on:
+MWCC leaves an incoming argument register untouched and the callee reads it (`void func_00108500() { D_00870A30(); }`
+forwards a0 to operator new). Natively compiled, GCC passes such a register only by not touching it, and translated
+callers pass only the declared prefix (gamelink native-prototype narrowing). This scan finds every such site.
+
+For each function linked from decomp C/C++ (build/game/units.list; not asm / bin2asm), a forward must-analysis over the
+ORIGINAL code (SLUS_218.46, delay slots, likely branches, jump tables) gives the argument registers (a0-t3, f12-f19)
+that still hold the function's entry value at each call. A call forwards register r implicitly when r holds the entry
+value, the callee reads r, and r is outside the native declared prototype (gamelink.native_proto).
+Callee reads: jal / j -> its argmask_eff row (none: SDK / unknown, counted); MW virtual call `lw Y,k(this);
+lw R,8+4N(Y); jalr|jr R` -> union of the argmask rows of slot N over every vtable (mw_vtables.csv + data scan);
+other jalr / computed jr -> every register (unknown target); a call returns with a0-t3 / f12-f19 undefined.
+Kinds: tail-computed (`jr R`), computed (`jalr R`), direct (`jal`, tail `j`).
+Non-tail computed calls with verdict DATA (a jal caller sets a forwarded register) are the force_bin.txt rows of
+section 21 (`--force-bin` prints them); tail-computed forwarders are gamelink's ind_forwarder rule.
+Direct calls: argmask_eff rows are conservative (8 8 for most translated callees), so a direct site counts only where
+the callee's EXACT original reads (build-abi/argmask_exact.txt, tools/audit/argmask_exact.py) include a forwarded
+register (`reads=` column). Exact-confirmed direct / direct-tail sites with verdict DATA or indirect (vtable / pointer
+callers: their arguments cannot be read statically) are force_bin rows too (`fwd-direct:`).
+usage: ~/src/venv/bin/python tools/audit/fwd_scan.py [OUT.txt] [--force-bin]   (from ports/dreamcast; reads build/game only)"""
+import os, sys, re, struct, bisect, collections
+PORT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+os.chdir(PORT); sys.path.insert(0, os.path.join(PORT, 'tools'))
+import argmask as A, bin2asm as B
+import gamelink as G
+ARGS = [x for x in sys.argv[1:] if not x.startswith('--')]
+OUT = ARGS[0] if ARGS else os.path.join('build-abi', 'fwd', 'fwd_scan.txt')
+ARGI, ARGF = A.ARGI, A.ARGF
+FULL = (1 << 16) - 1
+def bit_prefix(ni, nf): return ((1 << ni) - 1) | (((1 << nf) - 1) << 8)
+def regs(m): return [r for r, b in A.BIT.items() if m & b]
+TEXT_END, DATA_END = A.TEXT_END, A.DATA_END
+w = lambda a: struct.unpack_from('<I', B.ELF, B.FOFF + a - B.BASE)[0]
+
+rows = {}
+for l in open(os.path.join('build', 'game', 'argmask_eff.txt')):
+    p = l.split()
+    if len(p) >= 3 and p[0].startswith('func_'): rows[int(p[0][5:], 16)] = bit_prefix(int(p[1]), int(p[2]))
+EXACT = {}
+for l in open(os.path.join('build-abi', 'argmask_exact.txt')):   # tools/audit/argmask_exact.py
+    p = l.split()
+    if len(p) >= 3 and p[0].startswith('func_'): EXACT[int(p[0][5:], 16)] = bit_prefix(int(p[1]), int(p[2]))
+def exact(tgt): return EXACT.get(int(tgt[5:], 16), FULL) if tgt.startswith('func_') else FULL
+fa = sorted(int(l.split()[0][5:], 16) if l.startswith('func_') else int(l.split()[0], 16)
+            for l in open(os.path.join('build', 'game', 'funcaddrs.txt')) if l.strip())
+fset = set(fa)
+# vtable slot unions (argmask.py's primary + secondary vtable scan, main data)
+starts = set()
+for l in open(os.path.join('src', 'game', 'mw_vtables.csv')):
+    m = re.search(r',(0x[0-9A-Fa-f]+)', l)
+    if m: starts.add(int(m.group(1), 16))
+for a in range(TEXT_END & ~3, DATA_END - 8, 4):
+    if (w(a + 4) == 0 or (w(a + 4) >= 0xFFFF0000 and not w(a + 4) & 3 and TEXT_END <= w(a) < DATA_END)) and w(a + 8) in fset:
+        starts.add(a)
+slot = collections.defaultdict(int)
+for v in starts:
+    k = 0
+    while v + 8 + 4 * k < DATA_END and w(v + 8 + 4 * k) in fset:
+        slot[k] |= rows.get(w(v + 8 + 4 * k), FULL); k += 1
+
+units = {}
+for l in open(os.path.join('build', 'game', 'units.list')):
+    p = l.rstrip('\n').split('\t')
+    if len(p) >= 3 and p[2] != '-': units.setdefault(int(p[2], 16), p[0])
+def native(path):
+    if '/bin2asm/' in path or '/asm/' in path or not path.endswith(('.c', '.cpp')): return False
+    try: return not re.search(r'^extern "C" asm ', open(path, errors='replace').read(), re.M)
+    except OSError: return False
+
+def analyse(a, end, declared):
+    n = (end - a) // 4
+    dec = [A.decode(a + 4 * i) for i in range(n)]
+    st = [None] * (n + 1); st[0] = FULL; work = [0]; sites = []
+    def flow(i, s):
+        if 0 <= i < n and (st[i] is None or st[i] & s != st[i]):
+            st[i] = s if st[i] is None else st[i] & s; work.append(i)
+    def defs(i, s): return s & ~A.use_def(dec[i][0], dec[i][1])[1]
+    def defn(i, r, lim=16):
+        for k in range(i - 1, max(-1, i - lim), -1):
+            mn, ops, t = dec[k]
+            if t is not None or mn in ('jr', 'jalr'): return None
+            if ops and A.toks(ops[0])[0] == [r] and mn not in A.STORE and mn not in A.COND: return k
+        return None
+    def vslot(i, r):
+        k = defn(i, r)
+        if k is None or dec[k][0] != 'lw': return None
+        m = re.fullmatch(r'(-?(?:0x[0-9A-Fa-f]+|\d+))\((\w+)\)', dec[k][1][1])
+        if not m or A.M.num(m.group(1)) < 8 or (A.M.num(m.group(1)) - 8) % 4: return None
+        k2 = defn(k, m.group(2))
+        return (A.M.num(m.group(1)) - 8) // 4 if k2 is not None and dec[k2][0] == 'lw' else None
+    def jtable(i, r):
+        k = defn(i, r)
+        if k is None or dec[k][0] != 'lw': return None
+        hi = lo = bound = None
+        for j in range(k - 1, max(-1, k - 14), -1):
+            mn, ops, t = dec[j]
+            if mn == 'lui' and hi is None: hi = A.M.num(ops[1]) & 0xFFFF
+            elif mn == 'addiu' and lo is None and len(ops) == 3 and ops[0] == ops[1]: lo = A.M.num(ops[2])
+            elif mn == 'sltiu' and bound is None: bound = A.M.num(ops[2])
+        if hi is None or lo is None or not bound or bound > 4096: return None
+        tb = ((hi << 16) + lo) & 0xFFFFFFFF
+        if not TEXT_END <= tb < DATA_END: return None
+        return [w(tb + 4 * e) for e in range(bound)]
+    final = [False]   # sites are recorded only in the pass over the converged states
+    def site(i, s, kind, need, tgt):
+        f = s & need & ~declared
+        if f and final[0]: sites.append((a + 4 * i, kind, tgt, f))
+    def step(i):
+        s = st[i]; mn, ops, t = dec[i]
+        likely = mn.endswith('l') and mn in A.COND
+        if mn in ('jal', 'jalr', 'j') or (mn == 'jr' and ops and A.toks(ops[0])[0][0] != 'ra') or (t is not None):
+            sd = defs(i + 1, defs(i, s)) if i + 1 < n else defs(i, s)   # state after the delay slot
+            if mn == 'jal':
+                site(i, sd, 'direct', rows.get(t, 0), f'func_{t:08X}'); flow(i + 2, sd & ~FULL)
+            elif mn == 'jalr':
+                r = A.toks(ops[-1])[0][0]; sl = vslot(i, r)
+                site(i, sd, 'computed', slot.get(sl, FULL) if sl is not None else FULL, f'vslot{sl}' if sl is not None else 'callback')
+                flow(i + 2, sd & ~FULL)
+            elif mn == 'jr':
+                r = A.toks(ops[0])[0][0]; tb = jtable(i, r)
+                if tb is not None:
+                    for x in tb:
+                        if a <= x < end: flow((x - a) // 4, sd)
+                else:
+                    sl = vslot(i, r)
+                    site(i, sd, 'tail-computed', slot.get(sl, FULL) if sl is not None else FULL, f'vslot{sl}' if sl is not None else 'callback')
+            elif mn == 'j' or mn == 'b':
+                if a <= t < end: flow((t - a) // 4, sd)
+                else: site(i, sd, 'direct-tail', rows.get(t, 0), f'func_{t:08X}')
+            else:   # conditional branch
+                if a <= t < end: flow((t - a) // 4, sd)
+                flow(i + 2, defs(i, s) if likely else sd)
+        else:
+            flow(i + 1, defs(i, s))
+    while work: step(work.pop())
+    final[0] = True
+    for i in range(n):
+        if st[i] is not None: step(i)
+    return sites
+
+res = []; skipped = collections.Counter(); nfun = 0
+for a, path in sorted(units.items()):
+    if not (B.BASE <= a < TEXT_END) or not native(path): continue
+    k = bisect.bisect_right(fa, a); end = fa[k] if k < len(fa) else a + 4
+    pr = G.native_proto(path, a)
+    if pr is None: skipped['no scalar extern "C" prototype'] += 1; continue
+    nfun += 1
+    for pc, kind, tgt, f in analyse(a, end, bit_prefix(*pr)):
+        res.append((a, path.split('/src/')[-1], pr, pc, kind, tgt, f))
+# Caller side: a forwarded register carries data only where some caller of the function sets it for the call. For each
+# jal F in the main text, the argument registers written in the straight-line code before the call (delay slot included,
+# back to a label / branch / call, 24 instructions) and not read again before it are the ones that caller passes (MWCC
+# uses a0-t3 as temporaries too: a temporary is read after its definition). F with no jal site (called through
+# a pointer or vtable only) is "indirect": its callers cannot be read statically.
+targets = {r[0] for r in res}
+setby = collections.defaultdict(int); ncall = collections.Counter()
+for pc in range(B.BASE, TEXT_END, 4):
+    x = w(pc)
+    if x >> 26 != 3: continue
+    t = (x & 0x3FFFFFF) << 2
+    if t not in targets: continue
+    ncall[t] += 1; blk = []
+    for q in range(pc - 4, max(B.BASE, pc - 100), -4):
+        mn, ops, tq = A.decode(q)
+        if tq is not None or mn in ('jr', 'jalr', 'jal', 'j') or q in fset: break
+        pm = A.decode(q - 4)
+        if pm[2] is not None or pm[0] in ('jr', 'jalr', 'jal', 'j'):   # q = delay slot of an earlier transfer
+            if pm[0] in A.COND and not pm[0].endswith('l'): blk.append((mn, ops))   # runs on the fall-through path too
+            break   # likely branch: taken path only; call: its own argument, undefined after the return; jump: not reached
+        blk.append((mn, ops))
+    blk = blk[::-1] + [A.decode(pc + 4)[:2]]   # straight-line block in order, the call's delay slot last
+    m = 0
+    for mn, ops in blk:   # set for the call = written and not read afterwards (a temporary is read before the call)
+        u, d = A.use_def(mn, ops)
+        m = (m & ~u) | d
+    setby[t] |= m
+os.makedirs(os.path.dirname(OUT), exist_ok=True)
+cls = collections.defaultdict(lambda: collections.defaultdict(set))   # kind -> verdict -> functions
+lines = []
+for a, p, pr, pc, kind, tgt, f in res:
+    v = 'indirect' if not ncall[a] else ('DATA' if f & setby[a] else 'junk')
+    cls[kind][v].add(a)
+    lines.append(f'func_{a:08X} {p} {pr[0]},{pr[1]} {pc:08X} {kind} {tgt} {",".join(regs(f))} {v}'
+                 + (f' {",".join(regs(f & setby[a]))}' if v == 'DATA' else '')
+                 + (f' reads={",".join(regs(f & exact(tgt))) or "-"}' if kind.startswith('direct') else ''))
+with open(OUT, 'w') as fo:
+    fo.write(f'# {nfun} native decomp functions analysed; skipped: {dict(skipped)}\n')
+    fo.write('# func source declared(ni,nf) site kind callee forwarded-registers verdict [registers some jal caller sets]\n')
+    fo.write('# verdict: DATA = a jal caller sets a forwarded register (real data reaches the callee only by implicit forwarding);\n'
+             '#          junk = no jal caller sets them; indirect = no jal caller (pointer / vtable calls only)\n')
+    fo.write(''.join(l + '\n' for l in lines))
+print(f'fwd_scan: {nfun} native decomp functions (skipped {dict(skipped)}); implicit-forwarding functions by kind '
+      '(DATA / junk / indirect): ' + ', '.join(f'{k} {len(cls[k]["DATA"])}/{len(cls[k]["junk"])}/{len(cls[k]["indirect"])}'
+                                               for k in ('tail-computed', 'computed', 'direct', 'direct-tail')) + f' -> {OUT}')
+if '--force-bin' in sys.argv:
+    fb = collections.defaultdict(list)
+    for a, p, pr, pc, kind, tgt, f in res:
+        if kind == 'computed' and ncall[a] and f & setby[a]: fb[a].append((pc, tgt, regs(f & setby[a])))
+    for a in sorted(fb):
+        s = fb[a][0]
+        print(f'{a:08X}  fwd: computed call at 0x{s[0]:06X} ({s[1]}) forwards {",".join(s[2])} that callers pass, '
+              f'beyond the decomp prototype ({units[a].split("/src/")[-1]}): GCC drops it')
+    fd = collections.defaultdict(list)
+    for a, p, pr, pc, kind, tgt, f in res:
+        x = f & exact(tgt)
+        if kind.startswith('direct') and x and (not ncall[a] or f & setby[a]):
+            fd[a].append((pc, kind, tgt, regs(x), 'callers set ' + ",".join(regs(f & setby[a])) if ncall[a] else 'vtable/pointer callers'))
+    for a in sorted(fd):
+        s = fd[a][0]
+        print(f'{a:08X}  fwd-direct: {"tail " if s[1] == "direct-tail" else ""}call at 0x{s[0]:06X} to {s[2]} forwards '
+              f'{",".join(s[3])} (read by the original callee; {s[4]}), beyond the decomp prototype '
+              f'({units[a].split("/src/")[-1]}): GCC drops it')

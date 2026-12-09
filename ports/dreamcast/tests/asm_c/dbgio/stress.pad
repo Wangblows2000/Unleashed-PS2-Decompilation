@@ -1,0 +1,7 @@
+# tests/asm_c/dbgio/dbgio_stress.c: the console must survive the stress and the idle flush (tests/asm_c/dbgio/run.sh)
+set timeout 3600
+wait_serial "DBGIO start" 1200
+wait_serial "DBGIO TEST DONE" 1800
+# dc_scif builds: the abort tail (absent when the arch_abort wrap is missing: the wait times out)
+wait_serial "DBGIO TAIL END" 300
+end

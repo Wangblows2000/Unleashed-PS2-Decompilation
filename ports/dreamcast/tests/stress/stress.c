@@ -139,6 +139,9 @@ static int sphere_vis(const float c[3], float r) {
     return 1;
 }
 
+#ifdef MESH_ID   /* diagnosis: meshes untextured, vertex colour = global mesh index (4 bits per channel, x8 + 4) */
+static uint32_t g_idc;
+#endif
 static void draw_strip(const mat4 *M, const vert_t *v, uint32_t nv, uint32_t prim, int tr) {
     if (pq + 1 + 3 * nv > PK_QW) flush();
     giftag(nv, 1, 1, prim, 0, 3, 0x412);
@@ -153,7 +156,7 @@ static void draw_strip(const mat4 *M, const vert_t *v, uint32_t nv, uint32_t pri
         int b = cw < g_near;
         float q = b ? 1.0f / g_near : 1.0f / cw;
         float sx = cx * q, sy = cy * q;
-        if (sx < -1600 || sx > 2240 || sy < -1700 || sy > 2140) b = 1;
+        if (sx < -1600 || sx >= 2048 || sy < -1700 || sy >= 2048) b = 1;   /* GS 12.4 window coordinates (XYOFFSET 2048) wrap at 4096 */
         int k = i % 3; px[k] = sx; py[k] = sy; bad[k] = b;
         int adc = i < 2 || bad[0] || bad[1] || bad[2];
         if (!adc) {
@@ -162,6 +165,9 @@ static void draw_strip(const mat4 *M, const vert_t *v, uint32_t nv, uint32_t pri
         } else if (i >= 2) f_adc++;
         union { float f; uint32_t u; } S = { v[i].s * q }, T = { v[i].t * q }, Q = { q };
         uint32_t c = v[i].c;
+#ifdef MESH_ID
+        c = g_idc;
+#endif
         qw(S.u | (uint64_t)T.u << 32, Q.u);
         qw((c & 0xFF) | (uint64_t)((c >> 8) & 0xFF) << 32, ((c >> 16) & 0xFF) | (uint64_t)(c >> 24) << 32);
         int ix = (int)((2048.0f + (b ? 0 : sx)) * 16.0f), iy = (int)((2048.0f + (b ? 0 : sy)) * 16.0f);
@@ -197,6 +203,10 @@ static void draw_scene(int s, const mat4 *M, int copies) {
             f_mesh++;
             mesh_state(m);
             uint32_t prim = (m->tex >= 0 ? 0x1C : 0x0C) | (m->tr ? 0x40 : 0);
+#ifdef MESH_ID
+            { uint32_t gi = S->m0 + k; prim &= ~0x10u;
+              g_idc = 0x80000000u | (((gi >> 8) & 15) * 8 + 4) << 16 | (((gi >> 4) & 15) * 8 + 4) << 8 | ((gi & 15) * 8 + 4); }
+#endif
             for (int c = 0; c < copies; c++)
                 for (uint32_t b = 0; b < m->nb; b++) { const batch_t *B = &BA[m->b0 + b]; draw_strip(M, VE + B->v0, B->nv, prim, m->tr); }
         }
@@ -389,6 +399,18 @@ int main(int argc, char **argv) {
             X->vram_tex = vu.tex; X->vram_free = vu.free; X->evict = vu.evictions; X->palfull = TS->pal_full; X->inl_vram = TS->inl_vram;
             X->dma = TS->dma; X->sq = TS->sq; X->reuse = TS->inl_reuse; X->ovf = ta_ovf; X->drop = TS->inl_drop;
         }
+#ifdef STRESS_DMALOG     /* per phase (measured frames): DMA cache writeback / waits (src/dma stats), TA transfers */
+        {   extern dc_dma_stats_t dc_dma_stats; static dc_dma_stats_t d0; static uint64_t wb, wt, tw; static uint32_t nx, ndx, nf;
+            if (fi >= WARM) { wb += dc_dma_stats.wback_ns - d0.wback_ns; wt += dc_dma_stats.wait_ns - d0.wait_ns;
+                              tw += ta_last.dmawait_ns; nx += ta_last.xfers; ndx += ta_last.dma_xfers; nf++; }
+            d0 = dc_dma_stats;
+            if (fi == PHASE_FRAMES - 1 && nf) {
+                printf("STRESSD: phase %d per frame: dma wback %u us, dma waits %u us (TA before CPU writes %u us), TA xfers %u (dma %u)\n",
+                       ph, (unsigned)(wb / nf / 1000), (unsigned)(wt / nf / 1000), (unsigned)(tw / nf / 1000), (unsigned)(nx / nf), (unsigned)(ndx / nf));
+                wb = wt = tw = 0; nx = ndx = nf = 0;
+            }
+        }
+#endif
 #ifdef STRESS_FRAMELOG   /* per frame: times, TA, DMA waits (src/dma stats deltas) */
         {   extern dc_dma_stats_t dc_dma_stats; static dc_dma_stats_t d0;
             printf("STRESSF: phase %d frame %d: frame %u us cpu %u gs %u flip %u | TA %u B flushes %u scenes %u | dma waits %u (%u us) start_fail %u rejected %u\n",

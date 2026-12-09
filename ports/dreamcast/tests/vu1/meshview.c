@@ -154,6 +154,27 @@ static uint32_t ta_grab(uint32_t *dst, int cmp, uint32_t *ndiff, int32_t *first)
     }
     return pos;
 }
+/* the pool as the PVR sees it: per list, a control entry (not a vertex, command bits 31-29 != 7) equal in all 8 words
+ * to the list's previous control entry is dropped (a duplicate header changes no PVR state); FNV-1a over the rest.
+ * Two encodings with the same canonical hash differ only by duplicate headers (PRIMSW compare, docs/VU1.md) */
+static uint32_t ta_canon(uint32_t *nent, uint32_t *nhdr, uint32_t *ndup) {
+    uint32_t h = 2166136261u;
+    for (int l = 0; l < 3; l++) {
+        const uint32_t *prev = NULL;
+        for (uint32_t j = 0; j < ta_cnt[l]; j++) {
+            const uint32_t *e = ta_entry(l, j);
+            (*nent)++;
+            if ((e[0] >> 29) != 7) {
+                (*nhdr)++;
+                if (prev && !memcmp(prev, e, 32)) { (*ndup)++; continue; }
+                prev = e;
+            }
+            for (int k = 0; k < 8; k++) { h ^= e[k]; h *= 16777619u; }
+        }
+        h ^= 0xA5A5A5A5u + (uint32_t)l; h *= 16777619u;
+    }
+    return h;
+}
 static uint32_t ta_patch_prmode(vmc_t *v, uint32_t i, int tex) {   /* PRMODE TME on / off; returns the original */
     uint32_t *c = vmc_stream(v, v->m[i].s_const, NULL), o = c[v->m[i].prmode_word];
     c[v->m[i].prmode_word] = tex ? (o | 0x10u) : (o & ~0x10u);
@@ -275,6 +296,11 @@ int main(int argc, char **argv) {
                     begin_frame();
                     vmc_kick(&v, i, VMC_PATH_VIF);
                     ne = ta_grab(ta_cap, dm, &nd, &first);
+                    if (dm) {
+                        uint32_t ce = 0, ch = 0, cd = 0; const uint32_t hh = ta_canon(&ce, &ch, &cd);
+                        printf("MESHVIEW: tacanon mesh %u %s entries %u headers %u dup %u canon %08x\n", (unsigned)i,
+                               tex ? "textured" : "untextured", (unsigned)ce, (unsigned)ch, (unsigned)cd, (unsigned)hh);
+                    }
                     gs_pvr_zfit(&za[dm], &zb[dm], &zok[dm]);
                     if (dm) { dir = dc_vu1_stats.ta_direct - d0; kick = dc_vu1_stats.xgkick - x0; vdiff = memcmp(&after, &dc_vu1, sizeof after) != 0; }
                     else memcpy(&after, &dc_vu1, sizeof after);
@@ -297,7 +323,11 @@ int main(int argc, char **argv) {
     const char *model = ""; uint32_t nmod = 0, sel[256], ns = 0, nv = 0;
     for (uint32_t i = 0; i < v.h->nmesh; i++) {
         if (strcmp(vmc_str(&v, v.m[i].model), model)) { model = vmc_str(&v, v.m[i].model); nmod++; }
+#ifdef MV_ALLMESH                     /* every mesh of the corpus (pixel compares on the close corpus) */
+        if (ns < 256) { sel[ns++] = i; nv += v.m[i].nvert; }
+#else
         if (nmod == MV_MODEL + 1 && ns < 256) { sel[ns++] = i; nv += v.m[i].nvert; }
+#endif
     }
     if (!ns) { printf("MESHVIEW: no model %d\n", MV_MODEL); return 1; }
     for (uint32_t k = 0; k < ns; k++) {                       /* untextured: PRMODE IIP (keep FGE/ABE bits) */

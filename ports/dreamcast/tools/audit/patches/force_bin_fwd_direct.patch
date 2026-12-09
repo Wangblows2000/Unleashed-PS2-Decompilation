@@ -1,0 +1,13 @@
+--- a/ports/dreamcast/src/game/force_bin.txt	2026-12-08 23:34:05.132761541 +0000
++++ b/ports/dreamcast/src/game/force_bin.txt	2026-12-08 23:35:18.798155625 +0000
+@@ -326,3 +326,10 @@
+ 003214B0  fwd: computed call at 0x3214BC (callback) forwards a2 that callers pass, beyond the decomp prototype (unsorted/w15_func_003214B0.cpp): GCC drops it
+ 00388EA0  fwd: computed call at 0x388EBC (vslot1) forwards a1 that callers pass, beyond the decomp prototype (gameplay/w20_func_00388EA0.cpp): GCC drops it
+ 00428DE0  fwd: computed call at 0x428E44 (vslot30) forwards f12 that callers pass, beyond the decomp prototype (gameplay/t60_func_00428DE0.cpp): GCC drops it
++# ABI audit section 21b (tools/audit/fwd_scan.py --force-bin, fwd-direct): decomp functions whose original leaves an incoming
++# argument register untouched for a DIRECT call and the original callee reads it (exact reads, build-abi/argmask_exact.txt);
++# callers set it (or call through a vtable / pointer). The decomp declares fewer parameters, so GCC passes garbage there.
++001F86F0  fwd-direct: call at 0x1F8700 to func_00517030 forwards a1 (read by the original callee; callers set a1), beyond the decomp prototype (families/w4_store_vec4_result.cpp): GCC drops it
++0024B5B0  fwd-direct: call at 0x24B5C8 to func_002745D0 forwards f12 (read by the original callee; vtable/pointer callers), beyond the decomp prototype (gameplay/h4_func_0024B5B0.cpp): GCC drops it
++003228E0  fwd-direct: call at 0x3228F4 to func_00238880 forwards a1,f12,f13 (read by the original callee; vtable/pointer callers), beyond the decomp prototype (families/w4_member_call_or_zero_f32.cpp): GCC drops it
++00490430  fwd-direct: tail call at 0x490430 to func_001FA490 forwards a1 (read by the original callee; vtable/pointer callers), beyond the decomp prototype (families/w2_tail_call_member_addr.cpp): GCC drops it

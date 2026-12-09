@@ -39,8 +39,8 @@ def vmu_consts(root):
 def free_clusters(b, k):
     a = b - k['MCC_SLOT_BLOCKS']
     if a < k['MCC_SYS_BLOCKS']: return 0
-    if a < k['MCC_SLOT_BLOCKS']: return k['MCC_PS2_SYS_CLUSTERS']
-    return k['MCC_PS2_SLOT_CLUSTERS'] + (a - k['MCC_SLOT_BLOCKS']) * k['MCC_PS2_SLOT_CLUSTERS'] // k['MCC_SLOT_BLOCKS']
+    return (a // k['MCC_SLOT_BLOCKS'] * k['MCC_PS2_SLOT_CLUSTERS'] +
+            (k['MCC_PS2_SYS_CLUSTERS'] if a % k['MCC_SLOT_BLOCKS'] >= k['MCC_SYS_BLOCKS'] else 0))
 def blocks_for(kb, k):
     """free VMU blocks at which the game's own check 'free clusters >= kb' passes"""
     for b in range(0, 256):
@@ -181,7 +181,7 @@ def rewrite(paras, W, k):
     out = []
     for p in paras:
         for rx, rep in W['rules']: p = rx.sub(rep, p)
-        p = re.sub(r'\{blocks:(\d+)\}', lambda m: str(blocks_for(int(m.group(1)), k)), p)
+        p = re.sub(r'\{blocks:(\d+)(?:\+(\d+))?\}', lambda m: str(blocks_for(int(m.group(1)) + int(m.group(2) or 0), k)), p)
         out.append(p)
     return out
 
@@ -324,8 +324,9 @@ def main(root, png=None):
     with open(os.path.join(OUT, 'report.tsv'), 'w') as f:
         f.write('table\tgroup\tcell\tlines_orig\tlines_new\twidth_orig\twidth_budget\twidth_new\ttext\n')
         for r in report: f.write('\t'.join(map(str, r)) + '\n')
-    print('vmutext: %d cells, %d leaves -> %s/map.csv (blocks: system %d, game %d)'
-          % (len(report), len(mp), OUT, blocks_for(k['MCC_PS2_SYS_CLUSTERS'], k), blocks_for(k['MCC_PS2_SLOT_CLUSTERS'], k)))
+    print('vmutext: %d cells, %d leaves -> %s/map.csv (blocks: system %d, game %d, both %d)'
+          % (len(report), len(mp), OUT, blocks_for(k['MCC_PS2_SYS_CLUSTERS'], k), blocks_for(k['MCC_PS2_SLOT_CLUSTERS'], k),
+             blocks_for(k['MCC_PS2_SYS_CLUSTERS'] + k['MCC_PS2_SLOT_CLUSTERS'], k)))
 
 if __name__ == '__main__':
     a = sys.argv[1:]
