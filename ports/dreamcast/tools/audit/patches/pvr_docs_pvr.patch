@@ -1,0 +1,73 @@
+--- a/docs/PVR.md
++++ b/docs/PVR.md
+@@ -669,16 +669,40 @@
+ - stg061 1x (`000006`): b17 and w6e look alike. After 3 flushes the sea still covers the islands.
+ - stg174 (`004006`): w6e shows the closed drum wall with its glowing rim, as the host preview does. b17 / w6 show the
+   arena's inside because the drum was dropped.
+-- stg031 (`005006`): w6e shows the city like b17 plus the textures b17 dropped. A new full-height dark band at the
+-  left edge appears in every run with the larger upload table. No triangle in front of the camera covers that area in
+-  the host data; open.
++- stg031 (`005006`): w6e shows the city like b17 plus the textures b17 dropped. The full-height band at the left edge
++  was a stress-harness fault (fixed 2026-12-09, see Open issues).
+ - texture wall (`006006`): b17 draws the first rows and some tiles. w6e fills the wall.
+ - E/3 (`011006`): b17 shows the sea over everything. w6e shows the rock face in front of the camera, matching
+   `preview.py --scene 0 --frame 94 --far 0.3333`.
+ 
++### VU1 direct path: batched fans and the PRIM build memo (2026-12-09, emulator)
++- Batch (`DC_VU1_TA_BATCH`, in b23): `gs_pvr_vu_begin` opens a batch, `gs_pvr_vu_next(tag, k)` joins the next fan
++  packet of the same tag words (`vb`: tag words, merged depth extremes, vertex count), `gs_pvr_vu_end` closes it with
++  the gif state of the last joined packet that has vertices. The depth hazard is checked against the merged extremes;
++  `list_ready` runs once, at the first drawn packet. n = 0 is the parser's NLOOP 0 case (tag skipped before the PRIM
++  write, no state change): a no-op that returns 1. n = 1-2 returns 0 (parser). Exact: VU1 meshview 0cd 0 differing
++  TA words, meshcheck 0 / 114. Terrain stage 20: 14.4 -> 9.6 ms; vstress terrain 64.6 -> 60.1 ms, counters identical.
++  The 403 tag refusals per frame were the clipper's empty NLOOP 0 polygons, now dropped by the kernel.
++- `GS_PVR_PRIMSW` (dropping the repeated header on a PRIM 4 <-> 5 switch) is removed: vstress counters differed (PT
++  entries in phase 3 420 -> 7,164).
++- Build memo (`build_memo.patch`, `GS_PVR_MEMO`, default 1): a PRIM write that changes only the type (bits 0-2), with
++  no `pt_lock`, sets `dirty = 2`. `build_state` then replays the last full build when nothing it reads can differ:
++  same `bs_epoch` (bumped by `view_drop_vram` and `upl_release`), no `pt_lock`, same open scene and the scene's TR / PT
++  flags as at the recorded build. The replay keeps `cur`, takes a new serial (so the header goes into the list as
++  before), counts `dstates` and replays the counter deltas, then `fk_build`. TA words are unchanged. States built
++  under `pt_lock` or sampling a render target are not recorded. Every other register change rebuilds as before.
++  The VS per-begin counters are compiled only with `-DGS_PVR_VUSTATS`.
++
+ ## Open issues
+-- Stress stg031 (phase 5): with the larger upload table a full-height dark band appears at the left edge
+-  (`run_w6e/ram_005006.png`). No triangle in front of the camera covers that area in the host data. Not explained.
++- Stress stg031 band (resolved 2026-12-09, harness fault, not the backend): `tests/stress` accepted screen
++  coordinates up to x 2240 / y 2140 with XYOFFSET 2048, so window coordinates >= 4096 wrapped in the 16-bit 12.4 XYZ
++  field (as on the GS). `-DMESH_ID` (untextured, mesh index as vertex colour) named mesh 1000 (eu_st_build05, TR);
++  on the host, frame 44's strip 22858 has a vertex at y 2065 that wraps to -2031, and the two wrapped triangles
++  match the band edges (x 26-140 at the top, 24-164 at the bottom; the PNG named `005006` shows frame 44). Fix: guard
++  band `sx, sy >= 2048` -> ADC. `run_band` vs `run_t21`: 59,471 changed pixels, all in columns 20-170, plus 3 others; the band is gone.
++  Every walk phase had wrapping vertices (host: phase 0 400-880 per frame, phases 4/5 8-33, phase 11 52-76), so
++  older stress `area` figures are inflated (phase 0 op 38.65 -> 35.93 screens; frame times within 1%). The phase 11
++  streaks are probably the same fault; recheck on the next phase 11 run.
+ - VU1 direct path: `gs_pvr_vu_begin` cannot see the packet's vertex alphas (the kernel writes them later). Until the
+   VU1 agent's `build-vu1/vu1_ta_amin.patch` (`dc_vu1_ta_t.amin`, `DC_VU1_TA_AMIN`; on top of `vu1_clip.patch`) is in,
+   an OP-promoted state sends the packet to the parser. With it, the packet goes to the parser only when `amin` is
+@@ -697,12 +721,22 @@
+ - KOS `pvr_init` allocates two vertex buffers, OPB sets and tile matrices (`pvr_buffers.c`, also with
+   `vbuf_doublebuf_disabled`), so `DC_GS_PVR_VBUF` costs twice its size in texture RAM.
+ - `vram_drain`: KOS prints `out of PVR memory` for each failed first allocation before the drain retries it.
++  VRAM pre-check (`build-pvr/vram_precheck.patch`): `vram_alloc` asks KOS only when `pvr_mem_available()` (or the
++  estimate from the last flip's snapshot) covers the request plus a fragmentation margin; the release steps are sized
++  by the shortfall. Stress b21 (`run_t21` vs `run_p21`, PHASE_FRAMES 8): prints 150 -> 55, all 55 fragmentation
++  failures (`fail (short 0 kos 55)`: enough bytes free, no block); phase 6 frame 440 -> 374 ms, tex upload 148 -> 83
++  ms; drops / fails / flushes identical; phases 0-5 and 7-11 within 1%.
+ - CT16 alpha levels (`FL_AMIN`) assume the backend draws CT16 alpha as converted (bit 15 -> 255 / 0), as the converter
+   does (TEXA TA0 0, TA1 >= 0x80). A game TEXA with TA1 < 0x80 would make the OP decision wrong for those textures.
+ - The VU1-output path (stress phases 8-10) still lands in PT: 2.7 MB of PT per frame in phase 9, while the host
+   analysis puts 87% of stg174 in OP. The vertex alpha or TEST that path passes keeps the states PT (VU1 agent).
+-- VU1 agent report: Sonic white after a mid-frame flush on the VU direct path. Not reproduced on the CPU path
+-  (phase 7: same counters with and without flushes, Sonic textured).
++- White Sonic (VU1 agent report, vstress): not a backend fault. vstress draws `sonic_shadow.sno` (shadow.one: 767
++  vertices, skinned, PRMODE 8 = untextured Gouraud, vertex colour 0x80 grey) into the frame with the harness's mesh
++  state (depth GEQUAL, Z write) at Sonic's pose +0.02 up, so the silhouette covers his body in white. b21 vstress
++  phase 0 (`build-pvr/vs/run_w21` vs `run_w21ns`, `-DVS_NO_SHADOW`): the only difference is 774 pixels inside Sonic's
++  box, colour (248, 252, 248); no mid-frame flush in either run (flush pool 0). In the game this model belongs to the
++  shadow pass (its own FRAME / target); open: check that the game's shadow pass reaches its render target and not the
++  frame once stages render.
+ - `stream_ptop.patch` adds about 7 ms of GS backend CPU on stg061 1x (117 -> 124 ms per frame, emulator), most likely
+   the `packed_fast` vertex-alpha pre-scan and the DMA syncs of list spills. Not profiled yet.
+ - Present rule (b14, 506252b9): every DISPFB write presents what was drawn since the last present. Game scheme (b14

@@ -53,7 +53,10 @@ argmask.txt re-translates every asm unit (~60 s) but recompiles only units whose
   args -> new(heap pointer) 18 MB TEMP request (b21, gamelink ind_forwarder + force_bin); (2) AFS repack gave
   zero-size one. entries no bytes -> original walker FD750 read "space   " as a child count -> new(0x8585916C)
   (b22, build_dc_afs.py; 88 entries, tests/audit/afsone). stg031 (0x12) then called the game's abort(): b22 routes
-  abort/Exit to dc_game_abort (caller + stack scan) - the next run names the failing original check.
+  abort/Exit to dc_game_abort (caller + stack scan). b22 result: 0x18, 0x12 and 0x3C all get past both load failures
+  (AREA1/AREA2 allocated) and then abort in the game's own "vector::at index out of range" check (func_001FF6F0 <-
+  001FF1D0 <- 001EF830 <- 001F30B0 <- 001F32E0 <- 00583770 <- 005E6B40), the same chain on all three stages; ABI agent
+  investigating (translator path vs converted set/collision data vs stubbed platform state).
   b20: overlays (tools/overlays.py DCO1, ENM_DAY resident), FILEIO "3100", leaf_copy (texture garbage fixed), t4_plan
   buttons. b21: forwarders, heap BAD stack scan, scan_index (title 29.7 -> 22.7 ms/f), VU1 asm clipper + fans,
   resolve memo, own-stack guard, movie UVs/A-V sync, IOP buffers, VMU icon. b22: afs_zero_entry, game_abort,
