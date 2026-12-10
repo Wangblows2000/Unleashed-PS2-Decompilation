@@ -328,3 +328,30 @@ keep the frames of small banks. Logs: `SEBANK: SEBANK.BIN 60 SE bank wave parts`
 from the pack, t=..` per bank (VoiceTrans count, reads, disc/sound-RAM us, max VoiceTrans), `skip N KiB` in the ADXF
 stats line; `AICA MISS se-bank` = a bank without stub or not in the pack (build bug). Host test: `make test_sebank`.
 Disc: +12.1 MB pack, AFS shrinks by the parts' compressed size (ratio 0.8): about +2.4 MB net.
+
+## Next (2026-12-10, after the b44 cut)
+1. **SNDFI IOP -> EE copies.** `sceSifSetDma` from SNDFI (`IMP(sifman_7)`, src/aica/iop_env.c) is a CPU memcpy into the
+   TLB-mapped PS2 window. title_bgm (w1 relink + counters): the IOP hard timer runs at the original 200 Hz
+   (compare * prescale / 36.864 MHz) and every second tick copies the 12416 B status block to EE 0x8b4f00 (100/s,
+   1.24 MB/s); RPCs 20-45/s, about 0.1 MB/s sent. In the w1 DR stage after state 7, memcpy is 14% of the CPU, 76% of it
+   from `IMP_sifman_7`. DR measurement (w2-order relink, `build-sh4/load/run_ie2_dr`): the only SetDma source during the
+   load and after state 7 is the same timer-context 12416 B copy to 0x8b4f00 (about 100/s, 1.24 MB/s). The only RPC is
+   sid 0x53465356 fno 0x8000 (2624 B send, 448 B recv each), 28/s during the load and none from state 7 on. Timer
+   ticks drop to 343-374 per 2 s after state 7 (the iop-timer thread is CPU-starved). So the 14% is one 12 KiB copy
+   100 times a second into TLB-mapped ANON memory, which costs about 1 ms per copy. Measure the cost per copy (TLB
+   refills, cache misses) first. Do not alias the status block (the EE would see a half-updated
+   block, not the original snapshot) or throttle (the rate is original). Candidates: SH-4 DMAC for large copies (needs
+   the physical address of the destination ANON frame: dc_vmem pin and translate), or a changed-bytes shadow copy
+   (only if the EE never writes the destination). Prove with identical audio.wav and SE uploads and a lower memcpy
+   share in the DR profile. Counter build: `build-sh4/load/ie/iop_env.c` (`[sifm]` every 2 s: SetDma calls, bytes,
+   top dst/size/fno, RPC sid/fno counts); relink: `build-sh4/load/mkw.sh X OVDIR` (`COLD=cold_w2` for the w2 order).
+2. **EE scheduler switch overhead.** `dc_ps2k_thread` is 14% self in the same window (src/platform/dc_ps2k_thread.c);
+   the CRI/sound EE threads 16/17 preempt main (62% of main's blocked samples are token waits after async preemption).
+   Measure switches per second per thread pair and the cost per switch before changing anything; the eesched model
+   test (tests/audit/eesched) must stay at 0 failures.
+3. **SE gameplay verification.** Still open: w1 DR never reaches player control (no CHN.AIX), so in-stage sound effects
+   could not be checked against the key-on log and audio.wav. During the DR load, 13/13 SE banks uploaded in full from
+   SEBANK.BIN. Repeat once a stage reaches control.
+Loading-screen freeze (for reference, not an AICA item): main stalls on cold page-ins (70% of its blocked samples in
+the b42 DR load, `build-sh4/load/dc_prof_blk4.c` blocked-stack profiler); the overlay and FILEIO reads are sequential and
+blocking on the PS2 too.

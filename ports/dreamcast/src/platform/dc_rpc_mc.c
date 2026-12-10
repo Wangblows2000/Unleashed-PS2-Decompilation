@@ -49,6 +49,9 @@
 
 extern uint32_t dc_sifrpc_defer(void) __attribute__((weak));
 extern void dc_sifrpc_complete(uint32_t token) __attribute__((weak));
+/* src/mem/dc_vmem.c (weak: the tests/vmu ELFs link without it) */
+extern void *dc_vm_anon_carve(uint32_t bytes) __attribute__((weak));
+extern int dc_vm_anon_uncarve(void *p) __attribute__((weak));
 
 typedef struct {
     mcc_t *card;             /* port 0: static; port 1: allocated when its card first attaches (docs/MEMORY_FIT.md #8) */
@@ -150,8 +153,30 @@ static int nth_card(int n, int *mp, int *mu) {
     return 1;
 }
 
+/* Scratch for the temporary buffers of one VMU call (commit image + LZ tables + read-back ~78 KiB for a DAT slot, load
+ * image): two 64 KiB frames carved out of the ANON pool for the call only, like the IOP staging windows (src/aica/sndf.c).
+ * In game the KOS heap has no 24 KiB holes left (b19 DAT save: "Out of memory ... diff 24576" -> close -> -3 = ENOSPC,
+ * nothing written). No pool (or no room): vmu_card falls back to malloc. */
+#define WORK_BYTES (128u << 10)
+static uint32_t st_work_calls, st_work_fail, st_work_peak;
+static void *work_get(uint32_t *len) {
+    void *p = dc_vm_anon_carve ? dc_vm_anon_carve(WORK_BYTES) : NULL;
+    st_work_calls++;
+    if (!p) { st_work_fail++; return NULL; }
+    *len = WORK_BYTES;
+    return p;
+}
+static void work_release(void) {
+    for (int p = 0; p < NPORT; p++) if (P[p].card) {
+        void *w = mcc_work_end(P[p].card);
+        if (P[p].card->work_peak > st_work_peak) st_work_peak = P[p].card->work_peak;
+        if (w) dc_vm_anon_uncarve(w);
+    }
+}
+
 static void card_init(int p, mcc_t *c) {
     mcc_init(c, b_read, b_write, &BD[p]);
+    c->work_get = work_get;
     c->now_bcd = rtc_bcd;
     c->icon_pal = dc_vmu_icon_pal;
     c->icon_bmp = dc_vmu_icon_bmp;
@@ -290,6 +315,7 @@ static void *worker(void *a) {
             job_t *j = &queue[qhead & 1];
             uint32_t token = j->token;
             int rc = exec(j, 1);
+            work_release();
             finish(j, rc, 1);
             lcd_after_save();
             qhead++;
@@ -300,6 +326,7 @@ static void *worker(void *a) {
         for (int p = 0; p < NPORT; p++)   /* abandoned changes (no icon.sys close) reach the VMU after 3 s idle */
             if (P[p].card && P[p].card->mounted && mcc_dirty(P[p].card) && !session(p)) {
                 int rc = mcc_idle_commit(P[p].card, 1, (uint32_t)timer_ms_gettime64(), IDLE_COMMIT_MS);
+                work_release();
                 if (rc) printf("VMU: idle commit port %d -> %d\n", p, rc);
                 lcd_after_save();
             }
@@ -350,16 +377,17 @@ static void mc_rpc(uint32_t fno, void *send, uint32_t ssize, void *recv, uint32_
     mutex_lock(&lock);
     mcc_set_time_ms((uint32_t)timer_ms_gettime64());
     rc = exec(&j, 0);
-    if (rc == MC_WOULDBLOCK) { st_sync_io++; rc = exec(&j, 1); finish(&j, rc, 1); lcd_after_save(); }
+    if (rc == MC_WOULDBLOCK) { st_sync_io++; rc = exec(&j, 1); work_release(); finish(&j, rc, 1); lcd_after_save(); }
     else finish(&j, rc, 0);
     mutex_unlock(&lock);
 }
 
 void dc_rpc_mc_stats(void) {
     const mcc_t *c0 = P[0].card, *c1 = P[1].card;   /* c1 is NULL until port 1 sees a card */
-    printf("VMU: mcserv calls %lu deferred %lu blocking-io %lu max io %lu ms commits %lu/%lu loads %lu/%lu\n",
+    printf("VMU: mcserv calls %lu deferred %lu blocking-io %lu max io %lu ms commits %lu/%lu loads %lu/%lu work %lu (no pool %lu) peak %lu B\n",
            (unsigned long)st_calls, (unsigned long)st_deferred, (unsigned long)st_sync_io, (unsigned long)(st_io_us_max / 1000),
-           (unsigned long)c0->commits, (unsigned long)(c1 ? c1->commits : 0), (unsigned long)c0->loads, (unsigned long)(c1 ? c1->loads : 0));
+           (unsigned long)c0->commits, (unsigned long)(c1 ? c1->commits : 0), (unsigned long)c0->loads, (unsigned long)(c1 ? c1->loads : 0),
+           (unsigned long)st_work_calls, (unsigned long)st_work_fail, (unsigned long)st_work_peak);
 }
 
 void dc_rpc_mc_init(void) {

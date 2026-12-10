@@ -14,6 +14,16 @@
 #include <malloc.h>
 #include "aica_ast.h"
 #include "aica_sd.h"
+#include "../mem/dc_vmem.h"   /* dc_vm_anon_carve: loop-transition buffers out of the ANON pool */
+
+/* Loop-transition buffers are big (CHN.AIX: 3 x ~37 KiB). From the KOS heap they failed at 16 MiB in the stage
+ * ("Out of memory ... diff 36864", "AST: no AICA channel / sound RAM for channel 2": no stage music), so buffers of
+ * 32 KiB and more come out of the ANON pool first, as sndf.c's staging windows do; the KOS heap is the fallback. */
+static void *big_alloc(uint32_t n) {
+    void *q = n >= 0x8000u ? dc_vm_anon_carve(n) : NULL;
+    return q ? q : malloc(n);
+}
+static void big_free(void *q) { if (q && !dc_vm_anon_uncarve(q)) free(q); }
 
 typedef uint32_t dc_dma_ticket;
 extern dc_dma_ticket dc_dma_aica(uint32_t aram_off, const void *src, size_t len, unsigned flags, void (*cb)(void *), void *arg) __attribute__((weak));
@@ -157,7 +167,7 @@ aica_ast_t *aica_ast_open(ast_read_fn rd, void *ctx) {
         p->ring[c] = snd_mem_malloc(RING_SMP / 2);
         p->s[c].cache = memalign(32, AST_BLOCK / 2); p->s[c].cblk = -1;
         if (p->h.flags & AST_LOOP) {
-            p->s[c].trans = malloc(p->h.trans_stride);
+            p->s[c].trans = big_alloc(p->h.trans_stride);
             if (p->s[c].trans) rd(ctx, p->h.trans_off + (uint32_t)c * p->h.trans_stride, p->s[c].trans, p->h.trans_stride);
         }
         if (p->ch[c] < 0 || !p->ring[c] || !p->s[c].cache || !p->out[c] || ((p->h.flags & AST_LOOP) && !p->s[c].trans)) {
@@ -319,7 +329,7 @@ void aica_ast_close(aica_ast_t *p) {
         if (p->ring[c]) snd_mem_free(p->ring[c]);
         p->ring[c] = 0;
         out_wait(p, c);
-        free(p->s[c].cache); free(p->s[c].trans); free(p->out[c]); p->s[c].cache = p->s[c].trans = p->out[c] = NULL;
+        free(p->s[c].cache); big_free(p->s[c].trans); free(p->out[c]); p->s[c].cache = p->s[c].trans = p->out[c] = NULL;
     }
     free(p);
 }

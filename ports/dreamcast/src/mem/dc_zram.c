@@ -15,9 +15,13 @@ uint32_t dc_lz_compress(const uint8_t *src, uint8_t *dst, uint32_t cap) {
     const uint32_t *w = (const uint32_t *)src;
     const uint32_t N = DC_ZR_PAGE / 4;
     uint8_t *op = dst, *end = dst + cap;
-    uint32_t i = 0, anchor = 0;
+    uint32_t i = 0, anchor = 0, chk = N / 8;
     memset(ht, 0, sizeof ht);
     while (i + 2 < N) {
+        if (i >= chk) {   /* sampled ratio check: output (pending literals included) ahead of the cap line by more than cap/4 -> give up now */
+            if ((uint32_t)(op - dst + (i - anchor) * 4) * N > cap * i + (cap * N >> 2)) return 0;
+            chk = i + N / 16;
+        }
         uint32_t v = w[i], h = (v * 2654435761u) >> (32 - HB), c = ht[h];
         ht[h] = (uint16_t)(i + 1);
         if (c && w[c - 1] == v) {
@@ -70,18 +74,21 @@ void dc_lz_decompress(const uint8_t *ip, uint32_t n, uint8_t *dst) {
 
 /* ---- slots ---- */
 #define NZF 192
-#define NCLS 8
-static const uint8_t cls_kib[NCLS] = { 2, 4, 6, 8, 12, 16, 24, 32 };
+#define NCLS 10
+/* class c: cls_n[c] slots of cls_sz(c) bytes per 64 KiB zframe (32-byte multiples). Slot counts, not power-of-two sizes:
+ * a 17-21 KiB page takes a third of a frame, not half of one (the old 24 KiB class held 2 slots: 32 KiB per page). */
+static const uint8_t cls_n[NCLS] = { 32, 16, 10, 8, 7, 6, 5, 4, 3, 2 };
+static inline uint32_t cls_sz(int c) { return (65536u / cls_n[c]) & ~31u; }
 typedef struct { uint32_t f, mask; uint8_t cls, nfree, nslots; } zf_t;   /* mask: bit set = slot free */
 static zf_t zf[NZF];
 static uint32_t nzf_used;
 
 static int cls_of(uint32_t len) {
-    for (int c = 0; c < NCLS; c++) if (len + 4 <= (uint32_t)cls_kib[c] * 1024u) return c;
+    for (int c = 0; c < NCLS; c++) if (len <= cls_sz(c)) return c;
     return -1;
 }
 static inline uint16_t mk(int z, int s) { return (uint16_t)(((z + 1) << 5) | s); }
-static inline uint8_t *slot_p(int z, int s) { return (uint8_t *)(uintptr_t)zf[z].f + (uint32_t)s * cls_kib[zf[z].cls] * 1024u; }
+static inline uint8_t *slot_p(int z, int s) { return (uint8_t *)(uintptr_t)zf[z].f + (uint32_t)s * cls_sz(zf[z].cls); }
 int dc_zr_slot(uint32_t len, uint16_t *h, uint8_t **p) {
     int c = cls_of(len);
     if (c < 0) return 0;
@@ -98,7 +105,7 @@ void dc_zr_addframe(uint32_t p1, uint32_t len, uint16_t *h, uint8_t **p) {
     int c = cls_of(len), z = 0;
     while (z < NZF && zf[z].f) z++;
     if (z == NZF || c < 0) { *h = 0; *p = 0; return; }
-    uint32_t n = 64u / cls_kib[c];
+    uint32_t n = cls_n[c];
     zf[z].f = p1; zf[z].cls = (uint8_t)c; zf[z].nslots = (uint8_t)n; zf[z].nfree = (uint8_t)(n - 1);
     zf[z].mask = (n >= 32 ? 0xFFFFFFFFu : (1u << n) - 1) & ~1u;
     nzf_used++;

@@ -79,9 +79,12 @@ verified by disassembly and are listed in that file's header. `src/vmu/` holds t
   - The first GetInfo after boot or insertion returns -1 (card changed), as libmc expects.
   - When no card is present, every call returns -10 (libmc ENODEV, game -120), which the game shows as "no memory
     card". A vibration pack in A2 is not a card (port 1: -10).
-- **Memory.** dc_rpc_mc.c .bss is 25,204 B (was 80,620 B, docs/MEMORY_FIT.md #7, #8).
-  - The LZ match tables (32 KiB) are malloc'd for each `vmu_lz_compress` call. Without memory, compress returns 0
-    and the body is stored raw (an unchanged path, also taken when compression does not pay).
+- **Memory.** dc_rpc_mc.c .bss is 25,272 B (was 80,620 B, docs/MEMORY_FIT.md #7, #8).
+  - Per-call temporaries (commit: body + image + LZ match tables 32 KiB + read-back; load: image + LZ body; host-test
+    peak 79,040 B for a DAT slot) come from one 128 KiB block carved out of the ANON pool for that call only
+    (`mcc_t.work_get`, `dc_vm_anon_carve`; released after the call). In game the KOS heap has no 24 KiB hole left:
+    with malloc the b19 DAT save failed ("Out of memory ... diff 24576", close -> -3 = libmc ENOSPC, nothing written,
+    the RAM copy rolled back). No pool / no room: malloc (LZ tables missing -> body stored raw).
   - Port 0's `mcc_t` is static. Port 1's (22.6 KiB) is malloc'd when its first card is seen and then kept. Without
     memory, port 1 reports "no card".
 

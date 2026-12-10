@@ -109,6 +109,39 @@ void mcc_reset(mcc_t *c) {
     vfs_unmount(&c->vfs);
 }
 
+/* ---------------------------------------------------------------- per-call scratch (see mcc_t.work_get) */
+static void *tmp_alloc(mcc_t *c, size_t n) {
+    uint32_t a = ((uint32_t)n + 31u) & ~31u;
+    if (!c->work && c->work_get) {
+        c->work = c->work_get(&c->work_len);
+        c->work_top = 0; c->work_n = 0;
+        if (!c->work) c->work_len = 0;
+    }
+    if (c->work && c->work_n < 8 && n && a <= c->work_len - c->work_top) {
+        uint8_t *p = c->work + c->work_top;
+        c->work_off[c->work_n++] = c->work_top;
+        c->work_top += a;
+        if (c->work_top > c->work_peak) c->work_peak = c->work_top;
+        return p;
+    }
+    return malloc(n ? n : 1);
+}
+static void tmp_free(mcc_t *c, void *p) {
+    if (!p) return;
+    if (c->work && (uint8_t *)p >= c->work && (uint8_t *)p < c->work + c->work_len) {
+        uint32_t off = (uint32_t)((uint8_t *)p - c->work);
+        for (int i = 0; i < c->work_n; i++) if (c->work_off[i] == off) c->work_off[i] |= 0x80000000u;
+        while (c->work_n && (c->work_off[c->work_n - 1] & 0x80000000u)) c->work_top = c->work_off[--c->work_n] & 0x7FFFFFFFu;
+        return;
+    }
+    free(p);
+}
+void *mcc_work_end(mcc_t *c) {
+    void *w = c->work;
+    c->work = 0; c->work_len = c->work_top = 0; c->work_n = 0;
+    return w;
+}
+
 /* ---------------------------------------------------------------- mount / load / commit (VMU I/O) */
 static int io_err(mcc_t *c, int rc) {
     c->last_err = rc;
@@ -150,7 +183,7 @@ static int mount_full(mcc_t *c) {
 }
 
 /* Parse one VMU copy; on success fills d's files (taking ownership of new buffers) and *gen. */
-static int parse_copy(mcc_dir_t *d, const uint8_t *img, int len, uint32_t *gen) {
+static int parse_copy(mcc_t *c, mcc_dir_t *d, const uint8_t *img, int len, uint32_t *gen) {
     const uint8_t *p, *body; uint8_t *raw = 0;
     uint32_t blen, slen, flags; int icons, nf; size_t off;
     mcc_file_t tmp[MC_MAXFILE];
@@ -164,13 +197,13 @@ static int parse_copy(mcc_dir_t *d, const uint8_t *img, int len, uint32_t *gen) 
     flags = vmu_rd16(p + 6); *gen = vmu_rd32(p + 8); blen = vmu_rd32(p + 0xC); slen = vmu_rd32(p + 0x10);
     if (off + CHDR + slen > (size_t)len || blen > 256 * 1024 || slen > 256 * 1024) return -1;
     if (flags & 1) {
-        if (!(raw = malloc(blen ? blen : 1)) || vmu_lz_decompress(p + CHDR, slen, raw, blen)) { free(raw); return -1; }
+        if (!(raw = tmp_alloc(c, blen)) || vmu_lz_decompress(p + CHDR, slen, raw, blen)) { tmp_free(c, raw); return -1; }
         body = raw;
     } else {
         if (slen != blen) return -1;
         body = p + CHDR;
     }
-    if (vmu_crc32(0, body, blen) != vmu_rd32(p + 0x14)) { free(raw); return -1; }
+    if (vmu_crc32(0, body, blen) != vmu_rd32(p + 0x14)) { tmp_free(c, raw); return -1; }
     /* body */
     {
         size_t q = 0, dl; char name[MC_NAMELEN];
@@ -205,11 +238,11 @@ static int parse_copy(mcc_dir_t *d, const uint8_t *img, int len, uint32_t *gen) 
         free_files(d);
         memcpy(d->f, tmp, sizeof tmp); d->nfile = nf;
         strcpy(d->name, name);
-        free(raw);
+        tmp_free(c, raw);
         return 0;
     }
 bad:
-    free(raw);
+    tmp_free(c, raw);
     return -1;
 }
 
@@ -220,16 +253,16 @@ static int load_dir(mcc_t *c, mcc_dir_t *d) {
         if (!d->has[k]) continue;
         vmu_name(d, k, vn);
         if (vfs_find(&c->vfs, vn, &e)) { d->has[k] = 0; continue; }
-        if (!(img = malloc((size_t)e.blocks * VFS_BLK))) return MC_FULL;
-        if (vfs_read(&c->vfs, &e, img, e.blocks * VFS_BLK) == VFS_EIO) { free(img); return io_err(c, VFS_EIO); }
+        if (!(img = tmp_alloc(c, (size_t)e.blocks * VFS_BLK))) return MC_FULL;
+        if (vfs_read(&c->vfs, &e, img, e.blocks * VFS_BLK) == VFS_EIO) { tmp_free(c, img); return io_err(c, VFS_EIO); }
         memset(&tmp, 0, sizeof tmp); strcpy(tmp.code, d->code); strcpy(tmp.name, d->name);
         c->loads++;
-        if (!parse_copy(&tmp, img, e.blocks * VFS_BLK, &g) && (best < 0 || g > gbest)) {
+        if (!parse_copy(c, &tmp, img, e.blocks * VFS_BLK, &g) && (best < 0 || g > gbest)) {
             free_files(d);
             memcpy(d->f, tmp.f, sizeof tmp.f); d->nfile = tmp.nfile; strcpy(d->name, tmp.name);
             best = k; gbest = g;
         } else free_files(&tmp);
-        free(img);
+        tmp_free(c, img);
     }
     d->loaded = 1; d->dirty = 0;
     d->cur = (int8_t)best; d->gen = best >= 0 ? gbest : 0;
@@ -251,12 +284,13 @@ static void default_icon(uint16_t *pal, uint8_t *bmp) {
     }
 }
 
-/* Build the full VMU file image for d; returns block count (> 0) and *out (malloc), or MC_* error. */
+/* Build the full VMU file image for d; returns block count (> 0) and *out (tmp_alloc: release with tmp_free), or MC_*
+ * error. The body is compressed straight into the image (sized for the raw body; the LZ output is capped below it). */
 static int build_image(mcc_t *c, const mcc_dir_t *d, uint32_t gen, uint8_t **out) {
     size_t blen = 1 + strlen(d->name) + 2, slen, total, nblk, q = 0;
-    uint8_t *body, *img, *z = 0; const uint8_t *stored; int lz = 0;
+    uint8_t *body, *img, *ws, *cp; int lz = 0;
     for (int i = 0; i < d->nfile; i++) blen += 1 + strlen(d->f[i].name) + 4 + 2 + 1 + 8 + (d->f[i].virt ? 0 : d->f[i].size);
-    if (!(body = malloc(blen))) return MC_FULL;
+    if (!(body = tmp_alloc(c, blen))) return MC_FULL;
     body[q++] = (uint8_t)strlen(d->name); memcpy(body + q, d->name, strlen(d->name)); q += strlen(d->name);
     vmu_wr16(body + q, (uint16_t)d->nfile); q += 2;
     for (int i = 0; i < d->nfile; i++) {
@@ -271,14 +305,20 @@ static int build_image(mcc_t *c, const mcc_dir_t *d, uint32_t gen, uint8_t **out
         if (f->data) memcpy(body + q, f->data, f->size); else memset(body + q, 0, f->size);
         q += f->size;
     }
-    stored = body; slen = blen;
-    if ((z = malloc(VMU_LZ_BOUND(blen)))) {
-        size_t zl = vmu_lz_compress(body, blen, z, blen);
-        if (zl) { stored = z; slen = zl; lz = 1; }
+    nblk = (VMS_HDR + 512 + CHDR + blen + VFS_BLK - 1) / VFS_BLK;   /* raw body: the most the image needs */
+    if (!(img = tmp_alloc(c, nblk * VFS_BLK))) { tmp_free(c, body); return MC_FULL; }
+    memset(img, 0, nblk * VFS_BLK);
+    cp = img + VMS_HDR + 512 + CHDR;
+    slen = blen;
+    if ((ws = tmp_alloc(c, VMU_LZ_WORK))) {   /* no memory for the match tables: stored raw */
+        size_t zl = vmu_lz_compress_ws(body, blen, cp, blen, ws);
+        tmp_free(c, ws);
+        if (zl) { slen = zl; lz = 1; }
     }
+    if (!lz) memcpy(cp, body, blen);
+    else memset(cp + slen, 0, blen - slen);
     total = VMS_HDR + 512 + CHDR + slen;
     nblk = (total + VFS_BLK - 1) / VFS_BLK;
-    if (!(img = calloc(nblk, VFS_BLK))) { free(body); free(z); return MC_FULL; }
     /* VMS header (BIOS file manager): descriptions are space padded */
     {
         char lng[33]; const char *s = "SONIC UNLEASHED";
@@ -305,10 +345,9 @@ static int build_image(mcc_t *c, const mcc_dir_t *d, uint32_t gen, uint8_t **out
         vmu_wr32(p, CMAGIC); vmu_wr16(p + 4, CVERSION); vmu_wr16(p + 6, (uint16_t)lz); vmu_wr32(p + 8, gen);
         vmu_wr32(p + 0xC, (uint32_t)blen); vmu_wr32(p + 0x10, (uint32_t)slen); vmu_wr32(p + 0x14, vmu_crc32(0, body, blen));
         vmu_wr32(p + 0x18, vmu_crc32(0, p, 0x18));
-        memcpy(p + CHDR, stored, slen);
     }
     vmu_wr16(img + 0x46, vmu_crc16(0, img, VMS_HDR + 512 + CHDR + slen));
-    free(body); free(z);
+    tmp_free(c, body);
     *out = img;
     return (int)nblk;
 }
@@ -338,17 +377,17 @@ static int commit_dir(mcc_t *c, mcc_dir_t *d) {
     if (nblk < 0) return nblk;
     now_bcd(c, tm);
     rc = vfs_create(&c->vfs, vn, img, nblk, tm);
-    if (rc) { free(img); return io_err(c, rc); }
+    if (rc) { tmp_free(c, img); return io_err(c, rc); }
     d->has[t] = 1;
     /* verify the new copy before the old one goes */
-    if (!(chk = malloc((size_t)nblk * VFS_BLK))) { free(img); return MC_FULL; }
+    if (!(chk = tmp_alloc(c, (size_t)nblk * VFS_BLK))) { tmp_free(c, img); return MC_FULL; }
     {
         vfs_ent_t e;
         rc = vfs_find(&c->vfs, vn, &e);
         if (!rc) rc = vfs_read(&c->vfs, &e, chk, nblk * VFS_BLK);
         if (!rc && memcmp(chk, img, (size_t)nblk * VFS_BLK)) rc = VFS_ECORRUPT;
     }
-    free(chk); free(img);
+    tmp_free(c, chk); tmp_free(c, img);
     if (rc == VFS_EIO) return io_err(c, rc);
     if (rc) {   /* written but not read back identically: drop it, keep the old copy */
         vfs_delete(&c->vfs, vn); d->has[t] = 0;

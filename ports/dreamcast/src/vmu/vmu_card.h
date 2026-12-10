@@ -103,6 +103,15 @@ typedef struct {
     const uint16_t *icon_pal;                  /* 16 x ARGB4444 */
     const uint8_t *icon_bmp;                   /* 32x32 4bpp */
     uint32_t mem_budget;                       /* bytes of clean loaded file data kept cached */
+    /* Scratch for one call's temporary buffers (commit image + LZ tables + read-back, load image + LZ body; ~78 KiB
+     * for a DAT slot): work_get (adapter) is asked for a block on the first such buffer of a call and returns it with
+     * its size in *len, or NULL; the adapter takes the block back after the call (mcc_work_end). Without a block, or
+     * when one does not fit, the buffer comes from malloc. */
+    void *(*work_get)(uint32_t *len);
+    uint8_t *work;
+    uint32_t work_len, work_top, work_peak;
+    uint32_t work_off[8];                      /* allocation stack: start offsets; bit 31 = freed */
+    int work_n;
     /* statistics */
     uint32_t commits, loads, commit_blocks;
     int last_err;
@@ -130,5 +139,6 @@ int mcc_unformat(mcc_t *c, int io);
  * error, or MC_WOULDBLOCK when io == 0 and work is pending. */
 int mcc_idle_commit(mcc_t *c, int io, uint32_t now_ms, uint32_t ms_idle);
 int mcc_dirty(const mcc_t *c);
-void mcc_set_time_ms(uint32_t ms);                 /* adapter: current time for dirty_ms bookkeeping */
+void mcc_set_time_ms(uint32_t ms);
+void *mcc_work_end(mcc_t *c);                      /* after a call: the work_get block (to release) or NULL */                 /* adapter: current time for dirty_ms bookkeeping */
 #endif

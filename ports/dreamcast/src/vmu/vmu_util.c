@@ -7,8 +7,9 @@
 #define MINM 3
 #define MAXM (18 + 255)
 #define HBITS 12
+_Static_assert(VMU_LZ_WORK == sizeof(int32_t) * ((1 << HBITS) + WIN), "VMU_LZ_WORK");
 
-/* The 32 KiB of match tables live only for the call (saves are rare; docs/MEMORY_FIT.md #7). Without memory for
+/* The 32 KiB of match tables (VMU_LZ_WORK) live only for the call (saves are rare; docs/MEMORY_FIT.md #7). Without memory for
  * them the result is 0, the same as "compression does not pay": the caller stores the body raw. */
 static size_t lz_compress(const uint8_t *in, size_t n, uint8_t *out, size_t cap, int32_t *head, int32_t *prev) {
     size_t ip = 0, op = 0, ctl = 0;
@@ -62,13 +63,17 @@ static size_t lz_compress(const uint8_t *in, size_t n, uint8_t *out, size_t cap,
     }
     return op < cap ? op : 0;
 }
-size_t vmu_lz_compress(const uint8_t *in, size_t n, uint8_t *out, size_t cap) {
+size_t vmu_lz_compress_ws(const uint8_t *in, size_t n, uint8_t *out, size_t cap, void *work) {
     /* head[h]: newest absolute position per hash, -1 = none; prev[p % WIN]: older position with the same hash */
-    int32_t *head = malloc(sizeof(int32_t) * ((1 << HBITS) + WIN));
+    int32_t *head = work;
+    return lz_compress(in, n, out, cap, head, head + (1 << HBITS));
+}
+size_t vmu_lz_compress(const uint8_t *in, size_t n, uint8_t *out, size_t cap) {
+    void *w = malloc(VMU_LZ_WORK);
     size_t r;
-    if (!head) return 0;
-    r = lz_compress(in, n, out, cap, head, head + (1 << HBITS));
-    free(head);
+    if (!w) return 0;
+    r = vmu_lz_compress_ws(in, n, out, cap, w);
+    free(w);
     return r;
 }
 

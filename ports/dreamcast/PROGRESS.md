@@ -35,40 +35,26 @@
   overlapped inflate does not beat plain in flycast (12-14 ms per GD-ROM command).
 - Unknown formats: som, fco/fte, nep, mop, set, dat, spac.
 
+## Session 6 (2026-12-09/10): stock 16 MiB + real hardware
+- **Stock 16 MiB is the only target.** DR loads and runs the countdown plus 30 s at 16 MiB with no FATAL (z2 relink). That needed:
+  - SE banks sent straight to AICA from SEBANK.BIN;
+  - the texture diet;
+  - the zram refusal fix;
+  - the VRAM L2 code cache;
+  - the co-access cold order.
+- **Real hardware (user, b43).** It boots. Slowness and the hang after the logo were cold-code seeks: the order was missing because of a stale cold.ld. Fixed, and the build can't drop it silently again.
+- **Emulators.** Stock Flycast 2.7 boots through dc_mmucheck.c. Emulators without an MMU get a message.
+- **Fixed:**
+  - texture jitter (interlace OFY);
+  - VMU game-data save (MC_FULL from the KOS heap);
+  - stage music CHN.AIX open (KOS heap OOM).
+- **Tooling.**
+  - `[io]` projected-HW seek model.
+  - LT+RT+Y perf HUD.
+  - Test steps capped at 2 emulated minutes.
+  - Build switches condensed into defaults.
+
 ## Known issues
-- Stage gameplay crawls after load (b34): .cold paging thrash; stage hot set in progress (SH-4).
-- VMU save from SELECT FILE stopped starting since b27/b28 (b19_save step 54); ABI bisecting.
-- `unleashedps2/PS2ROOT` is incomplete; use `~/Desktop/game`.
-
-## Original plan (moved verbatim from repo/CLAUDE.md, 2026-12-09)
-
-MILESTONES
-
-1. Inspect the repository, available game files and assets. Establish the local Dreamcast toolchain and a minimal native executable that builds and runs.
-2. Inspect and extract oneps2.afs. Catalogue its contents and identify the original asset formats.
-3. Establish the native platform layer and integrate retained original game code.
-4. Bring up original assets, rendering, audio, input and game systems.
-5. Achieve playable gameplay while preserving original behaviour.
-6. Implement complete controller UI, VMU saves, movies, menus and other essential functionality.
-7. Expand compatibility, fix regressions and optimise performance.
-8. Produce a reproducible build and final distributable.
-
-Work on original code integration, asset extraction and native platform foundations in parallel where genuinely independent. Do not delay playable progress while attempting to convert every remaining assembly function.
-
-FIRST ACTIONS — BEGIN WORK IMMEDIATELY
-
-1. Inspect the local repository, branch, working tree and existing project instructions.
-2. Inspect available original game files, source code, decompilation and assets.
-3. Locate oneps2.afs, ADX files and SFD movies.
-4. Inspect the AFS archive and establish a reliable extraction workflow.
-5. Identify the formats and contents of extracted entries.
-6. Inspect the ThinkPad's hardware resources and installed development tools.
-7. Establish the local Dreamcast development toolchain.
-8. Create the isolated ports/dreamcast/ structure and persistent documentation.
-9. Establish and verify a minimal native Dreamcast build.
-10. Identify the first original game systems and assets that can be integrated without unnecessary rewriting.
-11. Begin implementation immediately.
-12. Commit and push meaningful progress to dreamcast-port.
-
-Do not spend the session producing an elaborate plan and then stop. Research only what is necessary to make sound decisions, then start building.
-
+- DR gameplay is CPU-bound: zram churn about 830 ms/s, SNDFI copy about 14%, scheduler about 14%. See docs/ROADMAP_30FPS.md.
+- The VRAM L2 (fmov.d to 64-bit VRAM) is unverified on real hardware.
+- SE during gameplay is not verified. Reverb is not reproduced. ARAM is full (SPU2 mirror).

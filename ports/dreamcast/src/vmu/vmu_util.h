@@ -13,6 +13,9 @@
 #define VMU_LZ_BOUND(n) ((n) + (n) / 8 + 16)
 /* Returns compressed length, or 0 when the output would not be smaller than cap bytes. */
 size_t vmu_lz_compress(const uint8_t *in, size_t n, uint8_t *out, size_t cap);
+/* The same with caller-supplied match tables: work = VMU_LZ_WORK bytes, 4-byte aligned. */
+#define VMU_LZ_WORK (4u * (4096u + 4096u))
+size_t vmu_lz_compress_ws(const uint8_t *in, size_t n, uint8_t *out, size_t cap, void *work);
 /* Returns 0 on success (exactly outlen bytes produced, all input consumed), -1 on malformed input. */
 int vmu_lz_decompress(const uint8_t *in, size_t n, uint8_t *out, size_t outlen);
 

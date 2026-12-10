@@ -1269,6 +1269,94 @@ at state 7. This is the central finding.
 - Every gate (title_idle, title_bgm, options, b19_save/reload, DR to CHN.AIX plus 30 s, 0x12/0x3C) runs at stock 16 MiB with the report
   build; the release profile keeps the same counters, the dev profile must fit in the same pool.
 
+## 18. L2 page cache in VRAM and the steady-phase cold order (2026-12-10, b45)
+
+On hardware every `.cold` disc page-in is a GD-ROM seek (projected about 100 ms, `[io]` lines of dc_disc.c). b44 at 16 MiB made
+2,488 disc page-ins in the first 130 s of the Dragon Road load (274.5 s projected HW), and SELECT FILE thrashed 11 pages
+through the 16 frames (1,347 page-ins in 70 s, the b19_save "A does nothing" timeout).
+
+- **L2** (`src/mem/dc_cold.c`, `L2_SLOTS` 28 = 1,792 KiB of PVR VRAM, `pvr_mem_malloc` at dc_cold_init): uncompressed page
+  images. Slots 0..`L2_HEAD`-1 (18) hold `.cold` pages 0..17, read at init with sequential reads through the still unused frame
+  pool (emulator 624 ms). The other 10 slots are an LRU victim cache: a page >= 18 whose frame the clock takes is copied to
+  VRAM first. A page-in of a page in L2 is a VRAM copy (fmov.d, four 64-bit loads then four stores per 32 bytes: 0.29 ms emulator; a one-load loop took 0.57 ms), with no disc access and no inflate.
+- **Order** (`src/mem/cold_order.txt`, `tests/mem/coldtiers.py`, inputs `src/mem/cold_phases/b44/`): the title/attract/SELECT
+  FILE loop first, then DR state-7 + DR core, boot, then the DR load cluster, then the b44 order (other stages, title, base).
+  Tiers 1-4 end at `.cold` page 14, inside the head. Fault lists: DC_VM_FAULTLOG builds print one `cold: pi PAGE VA disc|l2` line
+  per page-in (`build-sh4/hw/phasefaults.py` maps them to functions per pad window).
+- Measured at 16 MiB, emulator, `[io]` cold commands / projected HW seconds (b44 = before, tree order without L2; w2 = this
+  change: order refined from w1's exact `cold: pi` lists, `build-sh4/hw/ph_w2`):
+
+| phase | b44 disc | b44 HW s | w2 disc | w2 HW s | w2 L2 hits |
+|---|---:|---:|---:|---:|---:|
+| boot (to AUTO_LOAD) | 14 | 1.4 | 13 (with the L2 fill) | 1.6 | 4 |
+| AUTO_LOAD -> attract | 111 | 12.4 | 9 | 1.1 | 20 |
+| attract -> title | 36 | 4.1 | 13 | 1.4 | 13 |
+| title steady (26-88 s) | 1 | 0.2 | 0 | 0.0 | 0 |
+| SELECT FILE + A press (66-70 s; before = f2, the b44 order) | 1,347 | about 150 | 28 | 3.3 | 71 |
+| DR load to state 7 + 107 s, 130 s | 2,455 | 274.5 | 60 | 6.6 | 743 |
+| of it after state 7 (107 s) | 2,027 | 225.8 | 46 | 4.9 | 669 |
+
+  w1 (first order) had 15.8 L2 hits/s after state 7; w2 6.2/s. With 8 cold frames instead of 16 (w2 order) the same DR window
+  makes 19,001 L2 hits (about 170/s): keep 16. 0 texture evictions; minimum free VRAM 594 KB (DR load). DR gameplay is not
+  reached within the 2-minute cap (stall after state 7 is ANON thrash, not cold paging). b19_save: the SELECT FILE A press now
+  works (the old timeout was this thrash); the save then ends with `VMU: close -> -3` (VMU path, open).
+- RAM cost 0 frames (VRAM only). The alternatives cost ANON frames: the title/SELECT FILE loop resident is about 75 KB (2 frames),
+  DR state-7 + core about 415 KB (7 frames), more cold frames 1 per page of working set.
+- Needs hardware: 64-bit (fmov.d) reads/writes of the pvr_mem block (0xA4xxxxxx) from the SH-4; the L2 copy cost.
+
+## 19. zram at the Dragon Road stage: refused pages, slot classes, the working set (2026-12-10, z1/z2)
+
+zram (`src/mem/dc_zram.c`, store/restore in `dc_vmem.c`) compresses the coldest 64 KiB ANON page when the 154-frame pool
+is empty. Relinks of the w1 layout (snap44 + `cold_w1.ld`, `build-mem/zr/mk.sh`), DR pad at 16 MiB, `build-mem/zr/ph_*`.
+
+- **w1 (before)**: 20,474 refusals against 3,609 stores. A refused page (output over 32 KiB) was retried every second clock
+  sweep; `compress 24 ms avg` was the refusals' cost charged to the stores. DR never reached CHN.AIX in 2 minutes.
+- **Fix 1, refused pages are remembered** (`FR_NZ` in `fref`): a refused page is mapped D=0 (same mechanism as the CLEAN
+  census class); its first store raises the initial-page-write exception, which clears `FR_NZ`. The clock skips `FR_NZ`
+  frames, so a page is never compressed again while unchanged. Frame reuse resets the flag.
+- **Fix 2, sampled early abort** in `dc_lz_compress`: from 1/8 of the page on, every 1/16, give up when the output so far
+  (pending literals included) is more than cap/4 ahead of the cap line. Random data: 1 µs (host), refused cost 3.4 ms
+  (emulator) against 5.2 ms per real store.
+- **Fix 3, slot classes by slots per frame** (32, 16, 10, 8, 7, 6, 5, 4, 3, 2), not by power-of-two KiB: the old 24 KiB class
+  held 2 slots per frame, so every 17-24 KiB page (the common size, ratio 3.3x) cost 32 KiB.
+- z1 (fixes 1-2): refusals 59 in the whole run (was 20,474); DR load 5,963 fields (99 s) to CHN.AIX, countdown and the 30 s
+  run PASS, no FATAL, title_idle PASS. But the thrash stays: 85-95 stores + as many restores per second, zram CPU 730-840
+  ms/s during the load and 829 ms/s during gameplay; max reclaim 147 ms -> 29 ms.
+
+### 19.1 What holds the 154 frames (census at DR gameplay, z1)
+
+Per heap, resident other/clean/tex/dirtied, zN compressed, nzN resident refused:
+`STATIC 2/1/0/0 z34 nz3 PLAYER 2/0/0/0 z7 nz2 AREA1 0/3/0/0 z10 nz3 AREA2 0/1/0/0 z13 nz1 TEMP_SMALL 4/0/0/0 z19 TEMP 5/37/0/0 z77 nz41`.
+Frames: 67 resident pages (59 of them refused, incompressible: TEMP 41, of which 37 file-read CLEAN pages in
+0x1700000-0x19FFFFF held since the load), 70 zframes holding 168 pages (3.31x), 8 DMA-pinned, 1 scratch. Demand 235 pages.
+What is left for the working set is about 10 frames; that is the thrash.
+
+- z2 (fixes 1-3, the tree): DR load to CHN.AIX in 3,843 fields (64 s; z1 99 s), countdown and the 30 s run PASS, no FATAL;
+  65-66 zframes for 162-163 pages (z1 67-70 for 159-168). Gameplay: 85-96 stores + as many restores per second,
+  5.5 ms per store, 3.6 ms per restore, **zram CPU 825-830 ms/s**; max reclaim 45 ms.
+  b19_reload PASS; b19_save stops at step 56 (game-data save, `VMU: close -> 0` never seen) exactly like the w1/w2 baselines,
+  with zram idle in that run (0 pages): not from this change.
+- Refused frames touched per clock pass (z2 `touched` counter: a pass clears the reference bit of refused frames too):
+  3,487 touches in about 1,350 passes = 2.6 of the 59 refused frames per pass. **About 56 refused frames are cold.**
+
+### 19.2 Next (roadmap)
+
+1. **The cold incompressible frames** (about 55-56; 41 in TEMP, 37 of them CLEAN file reads in 0x1700000-0x19FFFFF held
+   from the load through gameplay; also STATIC 3, AREA1 3, PLAYER 2, AREA2 1). They hold 3.5 MiB while the working set
+   gets about 10 frames: that is the 830 ms/s.
+2. **Free ARAM/VRAM budget**: sound RAM none in DR (2 MiB = 4 KiB ARM stub + 1,680 KiB SPU2 mirror + stream rings; z1/z2
+   log `AICA MISS stream CHN.AIX: no AICA channel / sound RAM`). VRAM: 594 KB minimum free in the DR load (textures 1.1-1.2
+   MB, RTT 1 MB, cold L2 1,792 KiB), so at most 9 raw pages, and a texture spike would then evict. Raw eviction to
+   ARAM/VRAM over DMA can hold at most about 9 of the 55 frames: not the fix.
+3. **Fix: drop CLEAN file-backed pages, re-read on touch** (17.2 item 6, 17.3). A refused CLEAN page is dropped at no CPU
+   cost (no compress); `dc_vm_note_file` records {va, AFS entry, offset}; a touch re-reads it through a thread-context
+   ANON page-in (the `dc_cold` pager path; raw-stored entries with one read, DCZ1 entries need DCZ3 blocks). Measured
+   touch rate of these frames: 2.6 per pass (rare), so re-reads happen mostly at the next load. Expected: about 55 more
+   frames for the working set (10 -> 65); with the demand of 235 pages the compressed remainder falls from 163 pages to
+   about 50, and gameplay zram CPU from 830 ms/s to an expected under 100 ms/s (estimate, unmeasured). Dirty refused pages
+   (STATIC/AREA/PLAYER, about 15) stay resident.
+4. Cold frames stay at 16 (SH-4: 8 frames = 170 L2 hits/s, about 10% CPU).
+
 ## Needs physical hardware
 
 - UTLB/ITLB miss cost: the emulator gives 4.2 µs per soft miss including a flush.

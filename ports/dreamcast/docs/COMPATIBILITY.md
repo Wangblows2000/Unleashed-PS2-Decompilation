@@ -159,3 +159,9 @@ GCC destructors lack the flag/delete/vptr stores, so slot-called destructors nee
 - Standalone syntax passing does not validate struct layouts; shared headers still needed before linking.
 - ~1,714 MIPS `asm` fallbacks need C translation (only those on the first-milestone path).
 - PS2 non-IEEE float behaviour: quantified in docs/ABI_AUDIT.md section 17 (b18 boot: 0 deviations in the fixed classes; open: the singular-camera chain above, fused madd until fpsem_flags.patch lands). EE 128-bit register usage.
+| Code paging L2 (2026-12-10) | Added (platform) | `src/mem/dc_cold.c`: 28 x 64 KiB VRAM slots cache compressed .cold pages (head read at init, victim slots); co-access order `src/mem/cold_order.txt`. No game-code change; DR load cold seeks 2455 -> 60. |
+| MMU presence check | Added (platform) | `src/platform/dc_mmucheck.c`: TTB guard + dummy LDTLB + miss probe at boot; halts with an on-screen message on emulators without SH-4 MMU. |
+| GS XYOFFSET interlace field offset | Modified (platform) | gs_pvr.c drops the 1/16 OFY fraction on screen targets (game alternates 1824.0/1824.5 per field for interlaced PS2 output; PVR shows progressive frames). Removes 0.54 px vertical jitter. |
+| VMU commit buffers | Modified (platform) | vmu_card.c/dc_rpc_mc.c take scratch from the ANON pool (128 KiB carve per call) instead of the KOS heap; fixes MC_FULL (-3) on game-data save. libmc call order unchanged. |
+| AICA stream loop buffers | Modified (platform) | aica_ast.c: loop-transition buffers >= 32 KiB from the ANON pool; fixes CHN.AIX failing to open at 16 MiB. |
+| zram (ANON eviction) | Modified (platform) | dc_vmem.c/dc_zram.c: incompressible pages refused once and mapped D=0 (never re-compressed until written); slot classes per frame. |

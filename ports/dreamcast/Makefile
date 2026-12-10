@@ -181,7 +181,8 @@ PINCHECK  = python3 tests/mem/pinned.py $@ build/pinned.txt --cache build/pinned
 # hot set actually used: src/mem/hot.txt minus src/mem/demote.txt (boot-only resident code, docs/MEMORY_FIT.md section 17)
 build/hot_eff.txt: src/mem/hot.txt src/mem/demote.txt
 	grep -vxFf src/mem/demote.txt src/mem/hot.txt > $@ || true
-build/cold.ld: build/game/objs.list build/hot_eff.txt build/pinned.txt tests/mem/coldsplit.py src/mem/cold_order.txt
+# Makefile is a prerequisite: the COLDSPLIT command is part of the split (b44 added --order; a cold.ld made before kept the objs.list order)
+build/cold.ld: build/game/objs.list build/hot_eff.txt build/pinned.txt tests/mem/coldsplit.py src/mem/cold_order.txt Makefile
 	$(COLDSPLIT)
 COLD_LD  = build/cold.ld
 COLD_LDF = KOS_LDFLAGS="$(subst $(KOS_BASE)/utils/ldscripts/shlelf.xc,$(abspath build/cold.ld),$(KOS_LDFLAGS))"
