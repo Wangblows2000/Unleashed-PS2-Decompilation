@@ -97,6 +97,18 @@ What b48 adds over b45 (all level-agnostic, all at 16 MiB):
   - The texture diet is the default: half size; expensive textures at 1/8 of the texels.
 - **Disc.** `[io]` accounting in dc_disc.c prints projected HW time with a GD-ROM seek model. Disc order: SEBANK.BIN, COLD.BIN, ONEPS2.AFS last.
 
+## User-reported bugs (2026-12-10, real hardware / emulator, master_b48) - OPEN
+1. **Freeze after the opening Werehog movie.** Sequence: new game, save created, opening Werehog movie, then the transition into the first story "talk" scene with Chip. The game locks up completely.
+   - Not reproduced or diagnosed yet.
+   - First step: a pad script for new game, save, movie, talk scene at 16 MiB, then read the serial tail and the watchdog thread dump.
+   - Suspects (unverified): the movie-to-event mode change (dc_movie.c teardown and VRAM/L2 release), and loading of the talk-scene assets/overlay.
+2. **Movie frames flicker upward.** Constant: now and then a movie frame shows with a large upward vertical offset for one frame, then re-centres.
+   - The game draws the movie texture as a GS sprite (gs_pvr.c ~820: 320x176 of 512x256).
+   - Suspect: a frame presented with a different display or field offset (interlaced field / DISPLAY DY), or a present between the YUV upload and the sprite draw.
+   - Cheap fix to try: while a movie is active, pin the screen-target Y offset to the last centred value (gs_pvr.c, next to the OFY 1/16 jitter fix), or present only after the movie frame is converted.
+   - Verify with PNG-every-field captures of a movie.
+3. **SH4ZAM integration not measured.** tools/audit/patches/sh4zam_wip.patch holds shz_memcpy in IMP(sifman_7) and shz_sqrtf in __wrap_sqrtf, plus the Makefile kos-cmake rule for third_party/sh4zam (local, untracked). Test images: build-sh4/v48/gdi_zam vs gdi_zbase; microbench in build-zam/shzbench. Apply it only after DR, title and PNG checks pass.
+
 ## Known issues (ranked)
 0. **DR never shows gameplay at 16 MiB.** After CHN.AIX starts, the screen stays on NOW LOADING; the GS-PVR frame counter crawls. In the run window cold paging is quiet (0-0.9 page-ins/s, L2 hits flat) and disc I/O is only the music stream, so it is not paging or seeks. The likely cause is CPU starvation: zram (its stats aren't printed in release builds), the SNDFI copy and the scheduler. First step: a REPORT relink of b45 plus the blk4 profile (build-sh4/load/dc_prof_blk4.c) over the run window. Make the DR pad fail when run-window PNGs don't change.
 0b. **Intermittent early-boot "SH4 exception when blocked"** (Flycast forced full MMU, 2 of 7 boots in the b45 chain, launched together; 0 of 15 reruns). On HW that would be a reset. Suspect `dc_mmucheck.c`: a TLB miss with SR.BL=1 while the temporary EXC_ITLB_MISS handler or the dummy LDTLB mapping is live, i.e. an IRQ during the probe. Run the probe with IRQs masked around the read and handler swap, then retest 20 boots.

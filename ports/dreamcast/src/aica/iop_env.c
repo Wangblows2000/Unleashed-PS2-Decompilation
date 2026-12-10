@@ -20,7 +20,6 @@
 #include <malloc.h>
 #include "iop_rt.h"
 #include "iop_env.h"
-#include <sh4zam/shz_mem.h>
 
 u32 iop_v1;
 static mutex_t iop_mtx = MUTEX_INITIALIZER;
@@ -245,8 +244,7 @@ IMP(sifman_7) {                           /* sceSifSetDma(desc {src, dest, size,
     (void)a2; (void)a3; (void)sp;
     for (u32 i = 0; i < a1; i++) {
         u32 d = a0 + i * 16;
-        /* SH4ZAM memcpy: 32-byte movca.l blocks (no destination line fill) for the 12416 B status block, 100/s */
-        shz_memcpy(ee_ptr(MW(d + 4)), (const void *)(uintptr_t)MW(d), MW(d + 8));
+        memcpy(ee_ptr(MW(d + 4)), (const void *)(uintptr_t)MW(d), MW(d + 8));
     }
     return 1;
 }

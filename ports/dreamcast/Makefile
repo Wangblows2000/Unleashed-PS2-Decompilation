@@ -25,12 +25,6 @@ SRCS   += $(if $(filter 1,$(PROF)),src/prof/dc_prof.c)
 # out main.c's self-tests and boot diagnostics; the showcase and its dc_adx player (256 KiB bss) are not linked.
 SRCS   := $(filter-out src/showcase.c src/platform/dc_adx.c,$(SRCS))
 OBJS    = $(patsubst src/%.c,build/obj/%.o,$(SRCS)) build/aica/sndfi_gen.o build/vmu/vmuicon_gen.o
-# SH4ZAM (MIT SH-4 math/memory library, third_party/sh4zam = whole upstream tree, third_party/sync_sh4zam.sh +
-# sh4zam.UPSTREAM; no kos-ports tree on this install). Built with its own CMake through kos-cmake; the archive sits under
-# build/obj so relink snapshots carry it.
-SHZ_LIB = build/obj/third_party/libsh4zam.a
-OBJS   += $(SHZ_LIB)
-KOS_CFLAGS += -isystem third_party/sh4zam/include
 KOS_CFLAGS += -Isrc -Wall $(if $(filter 1,$(DIAG)),-DDC_DIAG=1) $(if $(WATCH),-DDC_WATCH_ADDR=$(WATCH)u) $(if $(DBGRING),-DDC_DBGRING) $(if $(SQCHECK),-DDC_SQCHECK) $(if $(WDDUMP),-DDC_WD_DUMP=$(WDDUMP)u) $(if $(PAD),-DDC_PAD -DDC_PAD_STR='"$(PAD)"') $(if $(FPUDETECT),-DDC_FPU_DETECT) -DDC_RELEASE $(if $(DEVHEAP),-DDC_DEVHEAP) $(if $(ADXFTRACE),-DDC_ADXF_TRACE)
 
 # Build-variable stamp: changing DIAG/WATCH/SQCHECK/TRACE/... rebuilds what they affect (platform objects, game link).
@@ -56,11 +50,6 @@ all: $(TARGET)
 build/obj/pvr/%.o: KOS_CFLAGS += -Isrc/pvr -Isrc/platform $(if $(GSDISP),-DDC_GSDISP_LOG=$(GSDISP))
 
 build/obj/platform/dc_vu1.o build/obj/platform/dc_vu1_native.o build/obj/platform/dc_mips_rt.o: KOS_CFLAGS += $(if $(filter 1,$(VU1PROF)),-DDC_VU1_PROF)
-$(SHZ_LIB): $(wildcard third_party/sh4zam/source/*/* third_party/sh4zam/source/*.c third_party/sh4zam/CMakeLists.txt)
-	@mkdir -p $(dir $@)
-	$(KOS_BASE)/utils/build_wrappers/kos-cmake -S third_party/sh4zam -B build/third_party/sh4zam -DSHZ_BACKEND=SH4 > /dev/null
-	$(MAKE) -C build/third_party/sh4zam sh4zam
-	cp build/third_party/sh4zam/libsh4zam.a $@
 build/obj/%.o: src/%.c build/config.stamp
 	@mkdir -p $(dir $@)
 	kos-cc $(KOS_CFLAGS) -MMD -c $< -o $@
