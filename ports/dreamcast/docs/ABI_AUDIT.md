@@ -880,7 +880,7 @@ sites, how many execute in a boot, and how many executed operations give a diffe
     the add, cvt.w saturating by sign. SH7750 under the port's FPSCR: RM=01, DN=1 (denormal operands and results 0),
     IEEE inf / NaN, fused fmac, ftrc NaN -> 0x80000000. hw != EE is a deviation `d_*`; flycast != hw is `emu`.
   - `FPSEM_WATCH=w,...`: every 32-bit store (mov.l, movca.l, fmov) of a watched word, with its address.
-- Boot: `FLYCAST_DIR=build-abi/fpsem/fly FLYCAST_INTERP=1 FPSEM_OUT=... RAM32=1 tools/run_flycast.sh
+- Boot: `FLYCAST_DIR=build-abi/fpsem/fly FLYCAST_INTERP=1 FPSEM_OUT=... tools/run_flycast.sh
   build-abi/fpsem/gdi_b18/disc.gdi 3600` (60 emulated s, 230 s wall). There was no pad script (no input) and the
   default flycast controller, so the boot ends at the AUTO_LOAD memory-card CAUTION window waiting for a press. No heap
   exhaustion occurred (26 TEMP allocations, no HEAP EXHAUSTED line). Gameplay is not covered. FPU code ran in 79

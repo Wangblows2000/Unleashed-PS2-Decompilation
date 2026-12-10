@@ -98,7 +98,7 @@ default `new`) lives. Stage-resource heaps proper (PS2): AREA1..4 (cfg3: 2.4 MiB
 5. Also `Heap_Alloc` byte stack `D_00872C90` lives in the PSDATA window; a stray write into that window corrupts the heap id (not observed, noted).
 Conclusion: not a bug in the allocator; the configuration (sum of fixed heaps) must fit the block. No code checks it.
 
-## 5. DC memory plan
+## 5. DC memory plan (historical, 2026-12-07: an early plan with 2.4 MiB arena targets; superseded by MEMORY_FIT.md §11 and §16-19, stock 16 MiB with code + ANON paging)
 
 ### Current RAM budget (measured: `build/unleashed.elf`)
 | item | MiB |

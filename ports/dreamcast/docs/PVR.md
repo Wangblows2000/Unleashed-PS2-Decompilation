@@ -185,7 +185,8 @@ runtime.
   means a shorter record form (src/pvr parse change) and still leaves stub + block (~64 B per leaf).
 
 ## Integration (lead)
-1. `git apply ports/dreamcast/src/pvr/integration.patch`. It drops `src/platform/dc_gs_pvr.c` from `SRCS` and adds
+(Integrated since b10; the Makefile already builds `src/pvr/gs_pvr.c`, `pvr_ta.c`, `dc_gfx_policy.c`. Historical steps:)
+1. `git apply ports/dreamcast/src/pvr/integration.patch`. It dropped `src/platform/dc_gs_pvr.c` from `SRCS` and adds
    `src/pvr/gs_pvr.c` and `src/pvr/pvr_ta.c` with `-Isrc/pvr -Isrc/platform`. Verified: the patch applies, and both
    files compile warning-free with the game's `KOS_CFLAGS`.
 2. No caller changes. `dc_platform.c` (`dc_gs_pvr_init`) and `dc_ps2hw.c` (`dc_gs_gif_stream`, `dc_gs_pvr_priv_write`,

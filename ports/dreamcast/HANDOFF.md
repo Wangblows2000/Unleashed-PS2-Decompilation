@@ -18,7 +18,7 @@ Older session history: `git log` and PROGRESS.md. The 30 fps plan is in docs/ROA
 ## Build / test
 ```
 . ./env.sh && tools/memguard.sh 4200 env MEMGUARD_EXCL=gamelink make -j6 gdi    # -> build/gdi/disc.gdi
-make cdi                                                                         # -> build/unleashed.cdi (CD-R, < 700 MB)
+make cdi                                                                         # -> build/unleashed.cdi (CD-R; the 700 MB limit is low priority, GDI cap is 1 GiB)
 python3 tools/input/run_script.py tests/stage/dragon_road_a1.pad build/gdi/disc.gdi --out build/run_dr --wall 2400 --png-every 60
 FLYCAST_FULLMMU=0 python3 tools/input/run_script.py tests/aica/title_idle.pad build/gdi/disc.gdi --out build/run_stock   # stock Flycast 2.7
 ```
@@ -122,7 +122,7 @@ What b48 adds over b45 (all level-agnostic, all at 16 MiB):
 4. **ARAM is full.** The SPU2 mirror takes 1680 KiB of AICA RAM, which leaves no room for raw page eviction to ARAM.
 
 ## Next actions
-See docs/ROADMAP_30FPS.md (ranked, with expected gains). Ownership files: docs/WORKSTREAMS.md, docs/AGENT_RULES.md.
+See docs/ROADMAP_30FPS.md (ranked, with expected gains). Agent rules: docs/AGENT_RULES.md.
 
 ## Rebuild data (from `assets/`)
 ```

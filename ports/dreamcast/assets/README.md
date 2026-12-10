@@ -18,7 +18,7 @@ python3 -I tools/build_manifest.py ~/Desktop/game .                             
 `som` (sig `OPT\x01`), `nut` (`fafa5249`), `fco`/`fte` (u32 4), `nep`, `mop`, `set`, `dat` (`ps2_`, `sgnt`), `spac` (134,847 tiny `.bin`), `mmd`, `wap/wcb/wic/wgc`.
 
 ## Size budget / conversion
-Raw: movies 1.57 GB, textures 0.76 GB, audio 0.53 GB. Current disc tree and the plan to < 700 MB: `docs/BUILD_PERF.md`
+Raw: movies 1.57 GB, textures 0.76 GB, audio 0.53 GB. Current disc tree: `docs/BUILD_PERF.md` (the 700 MB plan there is historical; the cap is now 1 GiB, 700 MB low priority)
 (`tools/disc_budget.py DISC_DIR --boot 1ST_READ.BIN [--replace REL=PATH] [--overlay REL=DIR]` prices a tree by category;
 audio is classed by content, so AST1 files at original .ADX/.AIX paths and PS2_MOV `<NAME>.AST` show as "(AST1)").
 - `svr.py` (SVR decoder used by convert_textures): pf 8 is GS PSMCT16 (R bits 0-4, A bit 15). Direct CT16 levels of

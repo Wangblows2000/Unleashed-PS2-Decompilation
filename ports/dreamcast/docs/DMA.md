@@ -143,7 +143,7 @@ transfers (TA lists, texture uploads, PCM streaming) do not occur in this window
   hangs early in the async ADXF open (GD-ROM agent fixing), and whole-game links are exclusive machine-wide.
   Command once the game boots past it: `tools/memguard.sh 1500 make -f build-dma/Makefile.game
   build-dma/game/unleashed_instr.elf`, then `python3 tools/make_gdi.py build-dma/game/unleashed_instr.elf
-  build/disc_dev build-dma/game/gdi` and `RAM32=1 OUT=build-dma/run_game tools/run_flycast.sh
+  build/disc_dev build-dma/game/gdi` and `OUT=build-dma/run_game tools/run_flycast.sh
   build-dma/game/gdi/disc.gdi 1800`; read the `DMAI` lines (callers: `sh-elf-addr2line -f -e <elf> <pc>`).
 
 ### game memcpy (T9)

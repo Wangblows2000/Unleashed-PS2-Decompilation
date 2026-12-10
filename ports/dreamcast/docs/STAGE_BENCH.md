@@ -6,8 +6,8 @@ and the translated game code together.
 ## Run it
 
 ```
-FLYCAST_PRIO=1 python3 tools/input/run_script.py tests/stage/dragon_road_a1.pad <GDI> --ram32 \
-  --out build-stage/run_<build> --wall 4200 --png-every 600 --opt reicast_device_port1_slot1=None
+FLYCAST_PRIO=1 python3 tools/input/run_script.py tests/stage/dragon_road_a1.pad <GDI> \
+  --out build-stage/run_<build> --wall 2400 --png-every 60      # stock 16 MiB only; or tools/gates.sh N
 python3 tests/stage/bench.py build-stage/run_<build>          # --json for machine-readable output
 ```
 
@@ -73,77 +73,9 @@ The candidates were checked in the order the task gave:
   that the stage is entered from the title rather than from the world map, the save profile is the default no-card
   one, and the mission entry (`+0x88`, `+0xC8`) stays in its reset state (`-1`), as on the trial-menu path.
 
-## Results
-
-### b19 (build-snap/unleashed_b19.elf, copy in build-stage/gdi_b19) — 2026-12-08: BLOCKED, no stage load
-
-Run: `build-stage/run_b19_3` (RAM32, flycast ~0.1x realtime on a loaded T430; stopped at field 8768).
-
-- Title entered field 3947 (mode 9). Poke field 5447 (stage 0x18 = 24 in CGameSetting+0 at 5448).
-- Mode word 4 (MActionSonic) at field 5533, 86 fields after the request. `DC heapcfg 1` printed. No fault lines.
-- MActionSonic stayed in state 0 (+0x1C = 0, sub +0x20 = 0) from field 5554 to 8768 (3200+ fields).
-  Mode updates kept running (+0x24: 5320 at 8768). The screen stayed black.
-  No new ADXF/AFS opens. `CHN.AIX` never started. No countdown, so no run window.
-- GS-PVR during the hang: about 208 prims/frame cumulative average. Every flip was empty (`empty flips 5339`).
-  PVR render was 3.6 ms/frame. VIF1 DMA was about 441 MB over about 4000 fields on a black screen (PVR/DMA note).
-
-**First blocker.** State 0 (`func_000E8C10`) returns every frame until this call returns 1:
-`func_0053B870(D_008709D8[0] = "cdrom0:\PS2ROOT\BIN\ENM_DAY.BIN", 0x8CEA00)`.
-This is the enemy code overlay; night stages use ENM_NIGH.BIN and bosses load to 0x983B00. It never succeeds on b19, for two reasons:
-
-1. The b19 disc (`assets/converted/disc`: ADX, COLD.BIN, ICONS, ONEPS2.AFS, PS2_MOV, PSDATA.BIN) has no `BIN/` directory.
-2. Overlay support is not linked. `src/platform/dc_overlay.c` is not in b19. `func_0053B870` is the mips2c copy.
-   The fix path is the ABI agent's `tools/audit/patches/ovl_*.patch`. It adds the BIN files to the disc and routes `func_0053B870` to `dc_overlay_load`.
-
-**Secondary.** No `FIO:` line was printed in this run, or in any of the 226 earlier serial logs. So `sceOpen` (0x65D770) fails before the IOP RPC (path copy to 0x8A7714, init flag 0x77C00C) or is never reached.
-After the overlay lands, trace `0x008A7714` and `0x0077C00C` if state 0 still hangs.
-
-**Rerun after the overlay patch lands.** Use the same pad unchanged. bench.py then reports load time and the 30 s run window.
-
-### Overlay GDI (b19 + overlays + FILEIO fix, build-abi/ovl, copy in build-stage/gdi_abi_ovl) — 2026-12-08: shared halt
-
-Load probes use `stage_pad.py ID --load-only` and are written to `build-stage/run_ovl_0x12` and `build-stage/run_ovl_0x3C`.
-The Dragon Road column is the ABI run `build-abi/ovl/run_dr1`.
-
-| | 0x18 stg041 CHN day (Dragon Road 1) | 0x12 stg031 EUC day (trial) | 0x3C stg131 EUC night (trial) |
-|---|---|---|---|
-| overlay | ENM_DAY resident (field 5574) | ENM_DAY (5574) | ENM_NIGH (5592) |
-| heap config | 1 (TEMP 0xB1F780) | 1 | 2 (TEMP 0xC16F80) |
-| AFS reads | 4659 sonic_ncp 1431424 B; 3050 space.bin 2761376 B | 4659; 2989 space.bin 2875264 B | 4658 evil_ncp 1443136 B; 3361 space.bin 2888800 B |
-| ms_load reached | 5 (field 6080) | 5 (6104) | 5 (6108) |
-| HEAP_ALLOC BAD (TEMP) | 0x125A300 (6105) | 0x125A680 (6129) | 0x11AA040 (6131) |
-| TEMP_SMALL desc word 5 at failure | 0x0125A560 | 0x0125A8E0 | 0x011AA2A0 |
-
-Allocations before the failure are the same in all three: the ncp and space.bin buffers (`func_000D4810`) and
-`func_00222D40`, `func_000D1D70` and `func_005041B0`. The failing call comes from `func_000DD5A0+0x1E` (operator
-new) in each, and the TRACE ring is identical.
-
-**Root cause: code, not stage data.** In every run the "size" is a TEMP_SMALL heap pointer: descriptor word 5 minus
-0x260. The ABI agent found the mechanism statically:
-- The particle library allocates through the trampoline `0x108500` (`jr` to operator new `0xDD5A0`).
-- Its decomp body takes no argument, so gamelink narrowed its argument mask to 0.
-- Translated callers therefore never set r4. The first caller is `func_00100530` (NEP model chunk load), whose r4 is
-  left over from a string helper.
-- Fix: `tools/audit/patches/argmask_forwarder.patch` and `force_bin_fwd.patch`.
-
-The space.bin data rules out a data cause:
-- raw and DC entries (rebuilt from leaf_cache) have the same .nep chunk lists, with identical model and particle data sums;
-- no u32 in either form is near the requested size;
-- the aica-se-v1 .dat headers are unchanged.
-
-### Forwarder-fix GDI (build-abi/fwd: overlay GDI + gamelink ind_forwarder force_bin, copy in build-stage/gdi_abi_fwd) — 2026-12-08
-
-The fix holds on both trial stages: neither request reaches 18 MB any more, and both get past `ms_load` 5. Each then
-stops at a different, new blocker.
-
-- **0x12 stg031 (day)** (`build-stage/run_fwd_0x12`)
-  - Progress: MActionSonic runs states 1 -> 2 -> 3 -> 5 -> 4 -> 6 -> 7 (state 7 at field 6792). Its allocations
-    include AREA1 and AREA2 0xC8000 each and TEMP stage buffers up to 0x1C2000.
-  - Halt at 6918: `GAME: PS2 instruction 'mtc0' in func_00661F40 needs platform replacement`.
-  - `func_00661F40` is the SDK InitTLB: it prints `# TLB spad=0 kernel=1:%d ...`, then `mtc0 $zero, Wired` and the TLB
-    writes. Its only static caller is `0x661F1C` in `func_00661F00`, which runs it when the memory size is 32 MB.
-    `func_00661F00` has no static jal or pointer reference, so something reaches it indirectly.
-- **0x3C stg131 (night)** (`build-stage/run_fwd_0x3C`)
-  - Progress: state 2 reaches `ms_load` 3 (field 6348).
-  - Halt at 6375: `HEAP_ALLOC BAD TEMP 0x8585916C`, caller `func_000D6BE0+0xC` (array new), which is not the 0xDD5A0
-    path. The value is not a heap pointer (TEMP_SMALL word 5 is 0x0119A520).
+## Results (updated 2026-12-10)
+The 2026-12-08 b19 runs (blocked at InitTLB, `HEAP_ALLOC BAD TEMP`, forwarder fixes) were fixed long ago and are removed.
+Current status (b48, 16 MiB, emulator): DR loads in about 23 s emulated, countdown and the 30 s run execute with 0 faults,
+the HUD appears, gameplay runs at 0.13-0.27 fps (CPU-bound, not playable). Profile and plan: HANDOFF.md (b48),
+docs/ROADMAP_30FPS.md. Per-build numbers come from `tools/gates.sh N` (`build/run_bN/dr_bench.txt`). Stage-load sweep:
+7/7 sampled day stages load (`tests/stage/stage_pad.py`).

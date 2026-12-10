@@ -18,7 +18,7 @@ padman), then the game's unchanged libpad `scePadRead`. No game code changes.
 ```
 . ./env.sh && tools/memguard.sh 1200 make -C tests/input -j2          # padtest.elf + the frontend
 python3 tools/input/run_script.py tests/input/padtest.pad build-input/padtest.elf
-python3 tools/input/run_script.py tests/input/game/options.pad build-snap/gdi/disc.gdi --ram32 [--system DIR]
+python3 tools/input/run_script.py tests/input/game/options.pad build/gdi/disc.gdi [--system DIR]   # stock 16 MiB only (--ram32 is an error)
 ```
 
 How the runner works:
@@ -180,10 +180,10 @@ The mode word starts at 4 (the PSDATA value). The scripts check that value to pr
 - In analog mode the left stick beyond ±0x40 also sets D-pad bits, so scripts keep the stick centred in menus.
 - The soft-reset chord is not decoded: scripts avoid unusual chords.
 
-## Game scripts (tests/input/game): ready, waiting on boot
+## Game scripts (tests/input/game) (updated 2026-12-10: the game boots and the scripts run; `make play` / `make input-regress`; pad wait steps are capped at 2 emulated minutes)
 
-The 93fa61db snapshot stops at HEAP EXHAUSTED TEMP. Partial run of `common/boot_to_title.pad` on
-`build-snap/gdi/disc.gdi --ram32` (emulator, 50 s wall, `build-input/run_boot_snap/`):
+Historical first run: the 93fa61db snapshot stopped at HEAP EXHAUSTED TEMP. Partial run of `common/boot_to_title.pad` on
+`build-snap/gdi/disc.gdi` (2026-12-08, RAM32 then; emulator, 50 s wall, `build-input/run_boot_snap/`):
 - `psmem: mapped` at field 267; the mode word reads its PSDATA value 4 (translation OK).
 - MAttract (12) at field 660; AUTO_LOAD (18) at field 723, with a VMU GetInfo that returns -1 (new card).
 - HEAP EXHAUSTED during AUTO_LOAD at field ~840. Step 19/32 is the autoload press_until.

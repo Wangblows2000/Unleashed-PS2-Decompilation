@@ -19,7 +19,7 @@ layouts keep working. A runtime miss is a build-coverage bug (dev builds log `<A
 - The lead agent is the single integration owner of `Makefile`, `tools/gamelink.py`, `tools/mips2c.py`, `tools/mwabi.py`,
   `tools/gccplugin/*`, `src/game/*` (except `src/game/asm_c/` when assigned), `src/platform/dc_mips_rt.c`,
   `src/platform/dc_psmem.c`, `HANDOFF.md`, `PROGRESS.md`, `docs/COMPATIBILITY.md`, `docs/HW_MAP.md`,
-  `docs/WORKSTREAMS.md`, `docs/PERF.md`, `.gitignore`. Changes needed there: write them as a patch file in your own area
+  `.gitignore`. Changes needed there: write them as a patch file in your own area
   (`<your dir>/integration.patch`) plus the reason. The lead applies it.
 - `src/*.c`, `src/platform/*.c` and every wired module (`src/pvr`, `src/mem`, `src/aica`, `src/movie`, `src/dma`, ...) are
   compiled into every game build: a lead build may start at any moment. Files there hold only complete, tested states.
@@ -30,19 +30,20 @@ layouts keep working. A runtime miss is a build-coverage bug (dev builds log `<A
 ## Build and run
 - `. ./env.sh` for the toolchain. Never run `make` in the port root and never write to `build/` (the lead's game build;
   an emulator may be reading `build/gdi`). Use your own Makefile in `tests/<area>/` with output in `build-<area>/`.
-- Game image for experiments: `build-snap/gdi/disc.gdi` (+ `build-snap/unleashed.elf`), refreshed by the lead after
-  verified builds. Copy it to your build dir if you need a stable copy during long runs.
-- Emulator: `OUT=build-<area>/run tools/run_flycast.sh <elf|gdi> <fields> [serial-stop-string]` (RAM32=1 for the 32 MiB
-  dev mode the game currently needs). The script always passes `--opt reicast_emulate_framebuffer=enabled`; never run
+- Game image for experiments: the newest `build-snap/bN_gdi/disc.gdi` (+ `build-snap/unleashed_bN.elf`), made by
+  `tools/gates.sh N` after verified builds. No new build switches: proven paths become defaults. Copy it to your build dir if you need a stable copy during long runs.
+- Emulator: `OUT=build-<area>/run tools/run_flycast.sh <elf|gdi> <fields> [serial-stop-string]` (stock 16 MiB only: RAM32=1 and
+  `--ram32` are hard errors; FLYCAST_FULLMMU=1 is the default, =0 is stock Flycast). The script always passes `--opt reicast_emulate_framebuffer=enabled`; never run
   flycast without it. Output: `serial.txt`, `*.png` (look at them), `audio.wav`, `frames.csv`, `stderr.txt`.
   Emulator timings are not real-hardware timings. Label them as emulator numbers, and list what needs physical-DC checks.
-- At most 2 parallel compile jobs and one emulator instance at a time per agent. No cloud resources.
-- Memory (7.6 GB laptop; swap-thrash freezes 2026-12-07 and 2026-12-08): run every compile/test/tool command through
+- Machine caps: at most 4 emulators and 3 game links machine-wide (run_flycast.sh and memguard.sh queue for slots), nice 10.
+  No cloud resources. Gates for a build: `tools/gates.sh N` (lead).
+- Memory (7.7 GB laptop; swap-thrash freezes 2026-12-07 and 2026-12-08): run every compile/test/tool command through
   `tools/memguard.sh <MiB> <cmd...>` (e.g. `tools/memguard.sh 1200 make -C tests/<area>`). All port jobs share the
-  dcport.slice cap (4.4 GB). A whole-game link needs ~1.1 GB and is EXCLUSIVE machine-wide: memguard auto-detects it
+  dcport.slice cap (6 GiB). A whole-game link needs ~1.1 GB and is EXCLUSIVE machine-wide: memguard auto-detects it
   (objs.list, game_r.o, Makefile.game, game.mk, link_game, unleashed.elf) or set `MEMGUARD_EXCL=gamelink`; it waits for
   the lock. Use 1500 MiB for a game link. Do not start game links you do not need (one relink per change batch).
-  `tools/run_flycast.sh` already uses memguard and allows 2 emulators machine-wide (it waits for a free slot).
+  `tools/run_flycast.sh` already uses memguard and allows 4 emulators machine-wide (it waits for a free slot).
 
 ## Git
 No state-changing git commands (no commit/add/checkout/stash/reset/branch). The lead commits integrated work.

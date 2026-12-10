@@ -126,12 +126,10 @@ lettered buttons in ui_option_key; generic arrows/rings of the stick animations.
   pvrtex afs_plugin `_classes`); reported to the PVR workstream.
 
 ## Open issues
-- Not yet verified in the running game (host checks only; no emulator run by this workstream): check the tutorial,
+- Not yet verified in the running game as of 2026-12-08 (the game now reaches title/file select; still open): check the tutorial,
   pause, QTE, boss and option screens once the boot reaches them; mono font symbols are 11-16 px (legibility on a TV = physical-DC check).
-- Language data: build_dc_afs aliases the language targets to the BASE ids, but the base ids hold the JAPANESE data
-  (e.g. tutorial 2877: 191 glyphs, 68 ruby runs; English 4666: 82 glyphs, 0 ruby). With OSD language 1 the DC build
-  currently shows Japanese text. Fix proposed in `assets/tools/buttons/integration.patch` (store the lang-1 English
-  set, alias base + FR/DE/IT/ES to it; same 515 stored ids). Prompts are replaced in every language either way.
+- Language data (fixed, updated 2026-12-10): build_dc_afs now stores the lang-1 English set and aliases base + FR/DE/IT/ES
+  ids to it (the base ids hold Japanese data; checked by assets/tools/check_langalias.py).
 - Prompt words: "left analog stick" -> "analog stick" (7 occurrences, 5 English cells); START is DC-correct; "L Stick" /
   "Control Stick" cells are other-platform variants the PS2 build never selects. The letter reader covers Latin
   tables only: Japanese text (e.g. a "left stick" wording) is not read; the DC AFS stores English for the aliased

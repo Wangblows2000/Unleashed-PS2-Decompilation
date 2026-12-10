@@ -179,7 +179,7 @@ P3: non-AST1 file -> ERROR + `AICA MISS movie`.
 (2) `tests/aica/title_bgm.pad` (input harness: boot_to_title + 20 s on the title) on a copy of the same image
 (`build-aica/gdi_b12`, fresh VMU), stopped at field 3505: the game never left AUTO_LOAD. Analysis:
 `python3 tests/aica/analyze_game_audio.py RUN_DIR` (events, L/R correlation, silences, mode marks from input.log).
-(3) Verification boot of b14 (private copy `build-aica/gdi`, `FLYCAST_FULLMMU=1 RAM32=1`, 3600 fields, 283 s wall,
+(3) Verification boot of b14 (private copy `build-aica/gdi`, `FLYCAST_FULLMMU=1`, RAM32 dev mode then (removed), 3600 fields, 283 s wall,
 `build-aica/run_b14`): same requests, SEs at 8.87, 10.26, 11.66 (x3, 1 s apart), 14.70 s (loud, peak 20267), tail to
 15.16 s, then silent to 60.1 s; last frame = CAUTION "Checking memory card (PS2) in MEMORY CARD slot 1" (the dialog
 whose 0.5 s timer never runs out, VMU workstream). Audio requests stop exactly where that dialog starts.
@@ -220,7 +220,7 @@ channels on first play and keeps them until Destroy. In b12 no RNA object ever p
 ADX/AIX is AST1), so all 16 are free for streams.
 
 ## Title check attempt (b15 816492b4, 2026-12-08, EMULATOR): title not reached
-**Run.** `FLYCAST_FULLMMU=1 python3 tools/input/run_script.py tests/aica/title_bgm.pad build-aica/gdi/disc.gdi --ram32
+**Run.** `FLYCAST_FULLMMU=1 python3 tools/input/run_script.py tests/aica/title_bgm.pad build-aica/gdi/disc.gdi [--ram32, 2026-12-08 only; now an error]
 --out build-aica/run_title --wall 3000 --png-every 600 --opt reicast_device_port1_slot1=None` (private b15 copy).
 Harness notes: COLD builds need `FLYCAST_FULLMMU=1` (without it the PS2 data window reads zeros, `psmem path[0]
 (null)`, and boot dies in static init: `GAME: null computed call` after func_0010D210's jump table); the harness

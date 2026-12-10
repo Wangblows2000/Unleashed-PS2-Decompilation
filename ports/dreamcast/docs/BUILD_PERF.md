@@ -312,7 +312,7 @@ memguard never throttled: gamelink peaked at 357 MiB, and a compiler takes 40-10
 
 ### JOBS
 
-Keep JOBS=8. The total stays under 1.3 GB against the memguard cap of 3,500 MiB: gamelink is at most 357 MiB, the
+Keep JOBS=8. The total stays under 1.3 GB against the memguard cap then used (3,500 MiB; a gamelink run is now `tools/memguard.sh 4200 env MEMGUARD_EXCL=gamelink make -j6 gdi`, dcport.slice 6 GiB): gamelink is at most 357 MiB, the
 compilers at most 8 x 104 MiB, plus the mips2c workers. Compiles are CPU-bound on 2 cores / 4 threads, and 8 slots
 cover the per-unit Python and I/O gaps. Before the work queue, the setting did not matter, because b5 averaged
 0.5 compiles in flight and b4 1.2.

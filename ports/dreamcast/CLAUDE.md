@@ -5,18 +5,20 @@ Root instructions: `/home/wobbles/Desktop/unleashedps2/CLAUDE.md` (authoritative
 ## Layout
 - `src/main.c` — KOS entry; `src/platform/` — Dreamcast platform layer (PVR/Maple/AICA/GD-ROM/VMU). Original game code is never edited here; it is compiled from `../../src` (decomp) once headers/layouts are reconciled.
 - `assets/tools/` — deterministic extraction/catalogue scripts; `assets/extracted/`, `assets/converted/` — git-ignored game data.
-- `docs/COMPATIBILITY.md` — compatibility ledger.
+- `docs/COMPATIBILITY.md` — compatibility ledger. `HANDOFF.md` / `PROGRESS.md` — current state. `docs/AGENT_RULES.md` — workstream-agent rules.
 
-## Build / run
-**Pipeline (reproducible, incremental, all translation/conversion at build time):** `. ./env.sh && make gdi` (extract -> textures -> AFS -> audio -> movies -> PSDATA -> gamelink translate/compile/link -> GDI -> `tools/validate_gdi.py`), `make run` boots it in flycast. Asset stages are stamp files in `build/stamps/` (rerun when their script changes); game objects are cached per unit keyed on source + translator script mtime (`tools/gamelink.py` OBJ_RECIPE: bump to force a full rebuild when compile flags / post-processing change). No runtime translation: the SH-4 executes AOT-compiled code only. GDI cap 1 GiB (validator enforces). `make test_vu0` = host regression test for VU0 translation.
+## Build / run (updated 2026-12-10)
+**Rules:** stock 16 MiB only (`RAM32=1` / `--ram32` are hard errors); no new build switches (proven paths are the defaults, superseded paths are deleted); all translation/conversion at build time, nothing at runtime; stability (crashes, load times, transitions) before perf.
+**Pipeline:** `. ./env.sh && tools/memguard.sh 4200 env MEMGUARD_EXCL=gamelink make -j6 gdi` -> `build/gdi/disc.gdi` (extract -> textures -> AFS -> audio -> PSDATA -> gamelink translate/compile/link -> overlays -> GDI -> `tools/validate_gdi.py`). Asset stages are stamps in `build/stamps/`; game objects are cached per unit (`tools/gamelink.py` OBJ_RECIPE: bump to force a full rebuild). The SH-4 runs AOT-compiled code only.
+- `MOVIES=0` (default): dev GDIs carry stub movies. `make MOVIES=1 gdi` = final master with real movies. `make cdi` (CD-R) is low priority; the GDI cap is 1 GiB.
+- `make run` boots build/gdi in flycast; `make test_vu0` host VU0 test; `make dist` release profile.
 ```
-. ./env.sh && make -j2            # -> build/unleashed.elf (KOS, sh-elf-gcc 15.3)
-F=~/Downloads/saturncast-linux-x64/flycast
-FLYCAST_SERIAL_CONSOLE=1 $F/flycast-headless --core $F/flycast_libretro.so --content build/unleashed.elf \
-  --out build/run --system build/run/system --fields 300 --wall-limit 40 --png-at 200 \
-  --opt reicast_hle_bios=enabled --opt reicast_threaded_rendering=disabled --opt reicast_emulate_framebuffer=enabled   # serial -> build/run/serial.txt
+python3 tools/input/run_script.py tests/stage/dragon_road_a1.pad build/gdi/disc.gdi --out build/run_dr --wall 2400 --png-every 60
+tools/gates.sh N     # per-build gate chain: snapshot to build-snap/bN_gdi, title_idle/bgm, stock Flycast, DR+bench, stage 0x12, VMU save/reload
 ```
-Machine: i5-3210M 4 threads, 7.7 GB RAM. User allows `-j8`, gamelink 8 workers (default), unrestricted machine resources (dedicated).
+- Emulator: `tools/run_flycast.sh` always sets `reicast_emulate_framebuffer=enabled`. `FLYCAST_FULLMMU=1` is the default; `FLYCAST_FULLMMU=0` = stock Flycast 2.7 (boots via dc_mmucheck.c).
+- Caps (7.7 GB laptop): every heavy job through `tools/memguard.sh <MiB> cmd` (dcport.slice 6 GiB); at most 4 emulators, 3 game links (`MEMGUARD_SLOTS`). Pad wait steps are capped at 2 emulated minutes.
+- Code paging: `.cold` code is on disc as raw `COLD.BIN` (order `src/mem/cold_order.txt`); VRAM L2 code cache is adaptive; ANON paging in docs/MEMORY_FIT.md §19.3. Plan and state: HANDOFF.md, docs/ROADMAP_30FPS.md.
 
 ## Game data source
 Complete disc copy: `~/Desktop/game/` (read only). `~/Desktop/unleashedps2/PS2ROOT` is INCOMPLETE (sparse ONEPS2.AFS: entries >=2054 are zero; PS2_MOV empty) — do not use.

@@ -10,7 +10,7 @@
 
 - Session 5 (2026-12-07): build-time caches (nm, discovery, unit class, content keys; no-change gamelink 298 s -> ~110 s, per-stage timings in report.txt); MW ABI classes fixed in bulk: register pass-through (2,409 callers from binary), 64-bit register args (97 functions), aggregates > 8 bytes by reference (GCC plugin), decomp shims without entry symbols (binary fallback); VSync/I_STAT emulation. Boot passes Squirrel VM init and class registration; MW `long` 64-bit storage, split lui/addiu fn addresses (+44), missing-return paths (GCC unreachable suppressed) fixed in bulk -> attract-mode script setup runs.
 
-- Session 5 cont. (2026-12-07/08): mw_vtables per family instance + shape filter (1,866 classes, 0 conflicts); MW 16-byte local alignment; -fno-weak decomp link (inline singleton merge = TMainTask root corruption); memory guard after two thrash freezes. Parallel workstreams (docs/WORKSTREAMS.md): VMU saves verified in flycast (A/B atomic, 0 lost in kill sweep, 2 VMUs, hot-plug); native PVR2 GS backend 12/12 pixel checks (standalone); VIF walker keeps state across packets (old dropped DIRECT payloads); DMA API (ch2 TA/VRAM, G2 AICA) 25/25 tests.
+- Session 5 cont. (2026-12-07/08): mw_vtables per family instance + shape filter (1,866 classes, 0 conflicts); MW 16-byte local alignment; -fno-weak decomp link (inline singleton merge = TMainTask root corruption); memory guard after two thrash freezes. Parallel workstreams (rules: docs/AGENT_RULES.md; register removed 2026-12-10): VMU saves verified in flycast (A/B atomic, 0 lost in kill sweep, 2 VMUs, hot-plug); native PVR2 GS backend 12/12 pixel checks (standalone); VIF walker keeps state across packets (old dropped DIRECT payloads); DMA API (ch2 TA/VRAM, G2 AICA) 25/25 tests.
 
 - Session 5 (2026-12-08): b7-b10 integrated (soft-float ABI, EE division, wide indirect, GD-ROM DMA + DCZ1 PSDATA,
   GS->PVR backend v2 + PVN1 native textures + DC button prompts, full DC AFS, AICA AST1 audio, Sofdec player, input
@@ -20,8 +20,8 @@
 1. (solved) MWCC C++ ABI: tools/mwabi.py rewrite + recovered vtables. (solved) data symbols / code pointers: data window + fnptr patching.
 2. Sourceless code (asm fallbacks, Havok, SDK) is translated from the binary by mips2c/bin2asm on demand; ~63 units still fail (rare EE ops, varargs builtins).
 3. PS2 renderer: GS -> PVR backend and (if used) VU1 microprograms; IOP sound -> AICA. Threads/syscalls done.
-4. Memory: RAM32 dev mode holds the PS2 layout with COLD=1 (10.4 MB code paged). Stock 16 MiB needs demand-backed heap
-   pages (docs/MEMORY_FIT.md §11.5), gated on gameplay measurement.
+4. (solved 2026-12-09/10) Memory: stock 16 MiB runs with code paging, ANON paging and the texture diet (see Session 6 below;
+   the RAM32 dev mode is gone).
 5. b14: first visible frame (CSD caution window). b15: past AUTO_LOAD (mips2c f0 delay slot). b17: clean caution dialog
    (T4 swizzle, Dreamcast VMU wording), strtod hang fixed, attract reached. b19: title screen, attract loop (dummy
    movies) and Start Game -> SELECT FILE; title BGM loops; no fault. Next: title texture garbage, file create -> stage.
@@ -31,8 +31,7 @@
 
 ## Outstanding
 - In-game verification of audio, movies, input, VMU saves and button prompts (all integrated; boot not in game yet).
-- Dist size: 701.71 MB on the real MOVIES=1 tree (1.71 MB over); COLD.BIN partial DCC1 (cold pages only) planned; the
-  overlapped inflate does not beat plain in flycast (12-14 ms per GD-ROM command).
+- Dist size (2026-12-08: 701.71 MB on the MOVIES=1 tree): superseded; COLD.BIN is now raw (no DCC1). The GDI cap is 1 GiB; the 700 MB CD-R limit is low priority.
 - Unknown formats: som, fco/fte, nep, mop, set, dat, spac.
 
 ## Session 6 (2026-12-09/10): stock 16 MiB + real hardware

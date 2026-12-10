@@ -99,7 +99,7 @@ hashes, VU pairs executed); `vu1bench.c` replays them on the SH-4 build (min of 
 hashed), checks the hashes (R regs, M memory, K GIF bytes, S control flow = stop pc + XGKICK count/sizes) and dumps the
 final state of failing cases (`VUD:`); the same file built for the host (`build-vu1/host/vu1bench_host <records>`) dumps
 the expected state, `tests/vu1/vud_diff.py` diffs them. `bench_report.py` -> per-chunk ns, ns/VU pair, A/B, sizes.
-Conditions: flycast-headless (saturncast), RAM32=1, `reicast_emulate_framebuffer=enabled`, one emulator. Flycast time
+Conditions: flycast-headless (saturncast), RAM32 dev mode (removed 2026-12-09; 16 MiB only now), `reicast_emulate_framebuffer=enabled`, one emulator. Flycast time
 is instruction-count based (4-instruction loop = 15.04 ns/iteration, ~0.75 cycle/instruction at 200 MHz; no cache, FPU
 latency or stall model): "flycast ns", not hardware time. Timer floor ~2 us per call (2-pair E-stub = 2.08 us).
 

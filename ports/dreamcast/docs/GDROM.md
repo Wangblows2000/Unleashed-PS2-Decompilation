@@ -6,7 +6,7 @@ Owner: gdrom workstream. Files: `src/platform/dc_disc.[ch]`, `cri_adxf_dc.[ch]`,
 ## How the game loads (traced)
 
 - All game data comes from `ONEPS2.AFS` through CRI ADXF. The DC disc holds a DC AFS: same ids and order, every
-  entry is `DCZ1` (`'DCZ1'`, u32 raw size, u32 compressed size, u32 0, raw deflate). There are 4783 entries.
+  entry is `DCZ1` (updated 2026-12-10: entries > 64 KiB are DCZ2 with streams <= 64 KiB) (`'DCZ1'`, u32 raw size, u32 compressed size, u32 0, raw deflate). There are 4783 entries.
   Median compressed size is 16 KiB (raw 59 KiB). The largest compressed entry is 2 MiB.
 - Loader state machine `func_000D4810` (one file per step, one step per frame):
   1. Open by id: `func_000E3FA0`/`E3FD0` call `ADXF_OpenAfs` 0x6A1BF0.
@@ -91,7 +91,7 @@ Owner: gdrom workstream. Files: `src/platform/dc_disc.[ch]`, `cri_adxf_dc.[ch]`,
   algorithm, then compares the CRCs with the host list.
 
 ## Measurements
-All numbers are EMULATOR (flycast-headless, HLE BIOS, `reicast_emulate_framebuffer=enabled`, RAM32) unless they say
+All numbers are EMULATOR (flycast-headless, HLE BIOS, `reicast_emulate_framebuffer=enabled`; early runs used the since-removed RAM32 dev mode, now stock 16 MiB only) unless they say
 otherwise. Flycast's HLE GD-ROM is not a timing model of the real drive:
 - DMA is modelled at about 1.96 MB/s, with at least 1 vblank per request.
 - PIO completes instantly but holds the CPU (0% free).
@@ -156,6 +156,7 @@ Matrix with 32 files, an 8 ms frame loop and the PRIO_MAX meter:
 - The open prefetch saves 7% here and cuts the disc wait by a factor of 7.
 
 ## Storage format decision (per file class)
+(Updated 2026-12-10: the disc cap is 1 GiB (the 700 MB CD-R limit is low priority); ONEPS2.AFS entries > 64 KiB are DCZ2 with streams <= 64 KiB; COLD.BIN is raw. The 700 MB reasoning below is historical.)
 
 Rule (coordinator, 2026-12-08): data on disc is in its final in-memory format; load-time decompression only where it
 is a measured net load-time gain that overlaps the GD-ROM reads; disc < 700 MB.

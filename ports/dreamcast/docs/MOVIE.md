@@ -2,7 +2,7 @@
 
 Owner: movie workstream (`src/movie/**`, `tests/movie/**`, this file, `build-movie/`). Integration: `src/movie/integration.patch`. The lead applies it.
 
-## Status (2026-12-08)
+## Status (2026-12-08; updated 2026-12-10: dev GDIs use stub movies (MOVIES=0 default), the final GDI is `make MOVIES=1 gdi`; real movies play in the master GDI)
 - MPEG-1 decoder, player, and MWSFD shim are linked into the game (b19). Dev GDIs (MOVIES=0) carry the video-only dummies; a private MOVIES=1 GDI plays SEGALOGO and the full opening M0_01 in game to `MOVIE END ... (end)` (measurements below).
 - The game code above the CRI library is kept unchanged: MovieManager, the movie wrapper class, and the scripts. The CRI library (0x6D3D70..0x6DF170) is replaced at its API. One game function is also replaced: the wrapper's frame push 0x00240E10, which drives the PS2 IPU.
 - Movie data is converted at build time only. Video: `assets/tools/convert_movies.py`, SFD -> `<NAME>.M1V` (MPEG-1, I/P only, 320x176). Audio: the AICA workstream's `src/aica/tools/aica_convert.py --only mov`, SFD -> `<NAME>.AST` (one-shot AST1, AICA ADPCM, 22,050 Hz, sample 0 = video frame 0; 92.86 MB for 58 movies). No runtime conversion. Dev GDIs omit movies (MOVIES=0).

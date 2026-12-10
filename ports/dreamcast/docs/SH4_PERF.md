@@ -1,7 +1,7 @@
 # SH-4 hot paths: profiler, measurements, optimisations
 
-All timings below are **flycast emulator numbers** (flycast-headless, `reicast_emulate_framebuffer=enabled`, RAM32=1 dev
-console) unless marked otherwise. They rank CPU time; absolute frame times need physical-Dreamcast confirmation.
+All timings below are **flycast emulator numbers** (flycast-headless, `reicast_emulate_framebuffer=enabled`, 2026-12-08 runs used the since-removed RAM32 dev
+mode; stock 16 MiB only now, `RAM32=1` is a hard error) unless marked otherwise. They rank CPU time; absolute frame times need physical-Dreamcast confirmation.
 
 ## Profiler (src/prof/, tools/prof/)
 - `src/prof/dc_prof.c`: TMU1 underflow interrupt (KOS leaves TMU1 unused; registers programmed directly, no KOS timer
@@ -59,7 +59,7 @@ console) unless marked otherwise. They rank CPU time; absolute frame times need 
 - `tools/prof/relink.sh snap DIR` / `link DIR OUT.elf [OVERRIDE_DIR]`: relinks a snapshot of the lead's objects with
   replaced platform objects (link line from the Makefile itself, printed in a scratch copy); OUT.cold = COLD.BIN.
 
-## Measurements (flycast, RAM32=1, 997 Hz)
+## Measurements (flycast, 997 Hz; RAM32 dev mode at the time, now removed: stock 16 MiB only)
 ### Boot to TEMP heap exhaustion, build-snap 93fa61db (build-sh4/run_snap2, 2 s windows 0-4, 9.8 s)
 22 % idle. Non-idle 7635 samples: platform 30 %, libgcc 27 %, kos 17 %, decomp 17 %, mips2c 8 %.
 | % non-idle | function | class | bytes | note |

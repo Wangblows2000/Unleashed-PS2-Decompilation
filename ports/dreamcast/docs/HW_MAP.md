@@ -5,6 +5,11 @@ Status: **impl** = real behaviour; **partial** = works with listed gap; **stub**
 Verification: **T:x** = automated test x; **R** = flycast run observed; **-** = untested.
 Paths are under `src/platform/` unless noted. Boot of original `main` 0x004FF610 reaches SEGA NN init (ledger).
 
+> **Status (updated 2026-12-10).** This ledger was written 2026-12-07; rows and flags below are historical where they say
+> "nothing renders", "silent", "no movie player" or "memory budget blocker". Since then: GS->PVR backend (src/pvr), native VU1
+> path, AICA audio + ADX/AIX shim, Sofdec movie player, VMU save/load and stock 16 MiB (code + ANON paging) all work in the
+> game (boot, title, attract, file select, stage loads). Current blockers: docs/ROADMAP_30FPS.md (Dragon Road runs at 0.27 fps).
+
 ## Red flags (SH-4 doing DC-hardware work, or stubs that change behaviour)
 | # | Flag | Where | Effect |
 |---|---|---|---|
@@ -138,7 +143,7 @@ Sofdec/SFD (CRI Movie): no decoder, no DTX data path; Sound: all SPU2 voice/stre
 ## Counts (rows above, approx.)
 impl 38, partial 17, stub 21, missing 11. TEMP-STUB group with gameplay effect: sound RPC (F3), GS/VIF1/GIF consumers (F1), VU1 (F5), IPU (F11), timer IRQ (F9).
 
-## Prioritised blockers boot -> render -> gameplay
+## Prioritised blockers boot -> render -> gameplay (historical 2026-12-07; items 1-3, 9-12 are done, see the status note above)
 1. GS packet consumer -> PowerVR TA (GIF PRIM/XYZ/RGBAQ/ST/TEX0/ALPHA/ZBUF/CLAMP state machine, strips, textures from GS upload); nothing renders (F1).
 2. VU1 microprogram handling (MPG/MSCAL/UNPACK): decide translate-at-build-time vs replace transform in a native PVR path (F5); required for geometry/skinning.
 3. 16 MiB RAM budget: PS2 heap 22+ MB -> streaming/asset footprint plan (F7).
