@@ -1,4 +1,4 @@
-# Handoff (2026-12-10, 04:30)
+# Handoff (2026-12-10, 19:00, b48 + master GDI with movies)
 
 Repo: `/home/wobbles/Desktop/unleashedps2/repo`, branch `dreamcast-port` (pushed). Game data: `~/Desktop/game` (complete, read-only).
 Tools: KOS `/opt/toolchains` (`. env.sh`), flycast-headless `~/Downloads/saturncast-linux-x64/flycast/` (upstream Flycast 2.7-93 core).
@@ -40,6 +40,38 @@ Snapshots go to `build-snap/unleashed_bN.elf` + `build-snap/bN_gdi/`.
 | Loading screen during the DR load | 16 of 62 one-per-second PNGs change (partly animating) |
 | stage 0x12 | PASS, 0 faults |
 | VMU b19_save + b19_reload | PASS (game-data save + reload after restart) |
+
+## b48 (2026-12-10 evening): latest. Master GDI with real movies: `build/gdi/disc.gdi` (make MOVIES=1 gdi)
+What b48 adds over b45 (all level-agnostic, all at 16 MiB):
+- **ANON paging** (docs/MEMORY_FIT.md §19.3):
+  - clean file-backed pages are dropped and re-read;
+  - the word-LZ codec is about 2x faster;
+  - 2 KiB block store, and kept copies for unchanged pages;
+  - the carve evicts a window of frames, with IRQs open between pages.
+- **Disc and code paging:**
+  - chunked DCZ2 AFS: re-read 203 to 83 ms;
+  - raw COLD.BIN, inflate path deleted;
+  - the VRAM L2 now takes all spare VRAM (18 head slots + up to 32 victims) and yields to textures and movies (gs_pvr.c vram_alloc, dc_movie.c).
+- **Hang fix:** dc_ps2k_thread.c game_pc() named `__cold_start`/`__cold_game_end` without asm labels, so both weak refs were 0 and threads spinning in .cold code were never preempted. This was the stock-Flycast title hang, which depended on host time (reproduce with LD_PRELOAD fake time).
+- **Results (emulator):**
+  - DR load 62 to about 23 s;
+  - DR run window 0.13 to 0.27 fps; the HUD appears, but the game is NOT yet playable;
+  - stage-load sweep: 7/7 day stages (one per area: 00 06 0C 12 18 1E 24) load, 14-25 s emulated;
+  - 50 of 90 stage ids have data; the other 40 are listed in build-sh4/S/sweep.tsv.
+- **DR gameplay CPU profile** (b48-1, build-sh4/P/top.txt), non-idle share:
+  - game code 38%, diffuse;
+  - EE scheduler 25.5% (dc_ps2k_thread 13.9% self; likely a spin);
+  - code paging 17%;
+  - SIF/RNA memcpy 7.5%.
+  - Estimated 0.5-0.85 fps even with paging at zero, so paging alone does not make it playable.
+- **Rejected:**
+  - saving globals in dc_ps2k_mutex_unlocked: broke b19_save;
+  - read-ahead of page p+1: 41/184 pages used;
+  - 24 more cold frames taken from ANON: worse.
+- **Unfinished, stopped at the 99% usage cut:**
+  - gameplay cold order: traces in src/mem/cold_phases/g1210/, not yet in cold_order.txt;
+  - SH4ZAM integration: third_party/ is untracked, not integrated;
+  - unbiased translation review: produced no file. Re-run it.
 
 ## State: b45
 - **Boot.** Real hardware boots (user-tested b43).

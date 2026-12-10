@@ -25,6 +25,12 @@ SRCS   += $(if $(filter 1,$(PROF)),src/prof/dc_prof.c)
 # out main.c's self-tests and boot diagnostics; the showcase and its dc_adx player (256 KiB bss) are not linked.
 SRCS   := $(filter-out src/showcase.c src/platform/dc_adx.c,$(SRCS))
 OBJS    = $(patsubst src/%.c,build/obj/%.o,$(SRCS)) build/aica/sndfi_gen.o build/vmu/vmuicon_gen.o
+# SH4ZAM (MIT SH-4 math/memory library, third_party/sh4zam = whole upstream tree, third_party/sync_sh4zam.sh +
+# sh4zam.UPSTREAM; no kos-ports tree on this install). Built with its own CMake through kos-cmake; the archive sits under
+# build/obj so relink snapshots carry it.
+SHZ_LIB = build/obj/third_party/libsh4zam.a
+OBJS   += $(SHZ_LIB)
+KOS_CFLAGS += -isystem third_party/sh4zam/include
 KOS_CFLAGS += -Isrc -Wall $(if $(filter 1,$(DIAG)),-DDC_DIAG=1) $(if $(WATCH),-DDC_WATCH_ADDR=$(WATCH)u) $(if $(DBGRING),-DDC_DBGRING) $(if $(SQCHECK),-DDC_SQCHECK) $(if $(WDDUMP),-DDC_WD_DUMP=$(WDDUMP)u) $(if $(PAD),-DDC_PAD -DDC_PAD_STR='"$(PAD)"') $(if $(FPUDETECT),-DDC_FPU_DETECT) -DDC_RELEASE $(if $(DEVHEAP),-DDC_DEVHEAP) $(if $(ADXFTRACE),-DDC_ADXF_TRACE)
 
 # Build-variable stamp: changing DIAG/WATCH/SQCHECK/TRACE/... rebuilds what they affect (platform objects, game link).
@@ -50,6 +56,11 @@ all: $(TARGET)
 build/obj/pvr/%.o: KOS_CFLAGS += -Isrc/pvr -Isrc/platform $(if $(GSDISP),-DDC_GSDISP_LOG=$(GSDISP))
 
 build/obj/platform/dc_vu1.o build/obj/platform/dc_vu1_native.o build/obj/platform/dc_mips_rt.o: KOS_CFLAGS += $(if $(filter 1,$(VU1PROF)),-DDC_VU1_PROF)
+$(SHZ_LIB): $(wildcard third_party/sh4zam/source/*/* third_party/sh4zam/source/*.c third_party/sh4zam/CMakeLists.txt)
+	@mkdir -p $(dir $@)
+	$(KOS_BASE)/utils/build_wrappers/kos-cmake -S third_party/sh4zam -B build/third_party/sh4zam -DSHZ_BACKEND=SH4 > /dev/null
+	$(MAKE) -C build/third_party/sh4zam sh4zam
+	cp build/third_party/sh4zam/libsh4zam.a $@
 build/obj/%.o: src/%.c build/config.stamp
 	@mkdir -p $(dir $@)
 	kos-cc $(KOS_CFLAGS) -MMD -c $< -o $@
@@ -160,14 +171,8 @@ build/obj/vu1/%.o: build/vu1/gen/%.c src/platform/dc_vu1_rt.h src/platform/dc_vu
 # tests/mem/covreport.py --hot) and the never-paged set (src/mem/pinned.txt, tests/mem/pinned.py: interrupt
 # handlers, code that may run with interrupts masked) are linked at VMA 0x40000000 (.cold) and paged from COLD.BIN
 # by src/mem/dc_cold.c.
-# COLD.BIN = .cold as 64 KiB pages + page table (src/mem/tools/coldpack.py 'DCC1', read by src/mem/dc_cold.c;
-# docs/MEMORY_FIT.md section 12). A DEFLATE page saves disc space and costs an inflate on every page-in; a stored
-# page is read straight into the frame (plain speed). COLD_SAVING (bytes, K/M = 10^3/10^6): compress the pages
-# paged in least, by the page-ins per cold function measured in game boots (COLD_TEMP, coldpack.py --temp-export),
-# until COLD_SAVING is saved; the rest stay stored. Empty: every page that shrinks.
-COLD_SAVING ?= 3.5M
-COLD_TEMP ?= src/mem/cold_temp.txt
-COLDPACK_ARGS = $(if $(COLD_SAVING),--target-saving $(COLD_SAVING) $(addprefix --temp ,$(wildcard $(COLD_TEMP))))
+# COLD.BIN = the plain .cold image (src/mem/tools/coldpack.py; a page-in is one 32-sector read straight into the
+# frame, no inflate; docs/MEMORY_FIT.md sections 18-19).
 # Pinned set (never paged, tests/mem/pinned.py, docs/MEMORY_FIT.md section 8) from the current link, never a stale
 # list. build/pinned.txt starts as a copy of src/mem/pinned.txt. After every link, PINCHECK runs the link's own
 # analysis (PS2 closure cached in build/pinned_ps2.pkl: ~8 s unless pinned.py, the inventory or the linked function
@@ -196,7 +201,7 @@ GAME_LINK = $(COLD_LDF) kos-c++ -o $@ $(OBJS) $(VU1_OBJS) $(VU0_OBJS) $(word 1,$
 $(TARGET): $(OBJS) $(VU1_OBJS) $(VU0_OBJS) $(GAMETEXT) build/game/objs.list build/game/stubs.o build/config.stamp $(COLD_LD)   # GAME_WRAPS
 	$(GAME_LINK)
 	$(PINCHECK) || { [ $$? = 3 ] && $(COLDSPLIT) && $(GAME_LINK) && $(PINCHECK); } || { rm -f $@; false; }
-	python3 src/mem/tools/coldpack.py $@ $(DISC)/COLD.BIN $(COLDPACK_ARGS)
+	python3 src/mem/tools/coldpack.py $@ $(DISC)/COLD.BIN
 
 clean:
 	rm -rf build

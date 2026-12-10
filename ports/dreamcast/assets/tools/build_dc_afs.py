@@ -21,7 +21,10 @@ usage: build_dc_afs.py ASSETS_DIR OUT.AFS [--jobs N] [--encoder zlib|7z] [--no-c
 - Entries whose rebuilt bytes equal an earlier stored entry are not stored twice either: their table entry
   points at the earlier copy (same offset and size; --dedupe enables). The game sees identical bytes.
 - Each stored entry is raw-DEFLATE compressed when that is smaller: 'DCZ1', u32 raw size, u32 compressed
-  size, u32 0, then the stream. src/platform/cri_adxf_dc.c inflates transparently, so the game still sees the
+  size, u32 0, then the stream (entries of <= CHUNK = 64 KiB). A larger entry is 'DCZ2' (below) whose streams each
+  inflate to <= CHUNK bytes: inline runs are cut at entry offsets k * CHUNK, shared units at unit offsets k * CHUNK, so
+  the segment table is a chunk index: a dropped 64 KiB RAM page is re-read by inflating only the (1-3) streams that
+  overlap it (src/platform/cri_adxf_dc.c adxf_refill; docs/MEMORY_FIT.md 19.2), and the whole-entry read walks them. src/platform/cri_adxf_dc.c inflates transparently, so the game still sees the
   original container bytes and sizes. --encoder zlib (default: zlib level 9) or 7z (7-Zip's DEFLATE encoder,
   -mx9: same raw-DEFLATE stream format, decoded by the unchanged dc_inflate.c; ~5-7% smaller, ~8x the CPU of
   zlib; -mpass=15 was measured at 11x more CPU again for 0.2% more, so it is not used).
@@ -40,7 +43,7 @@ usage: build_dc_afs.py ASSETS_DIR OUT.AFS [--jobs N] [--encoder zlib|7z] [--no-c
   references shared units is 'DCZ2': {'DCZ2', u32 raw size, u32 nseg, u32 hdr bytes = 16 + 16 * nseg} then nseg
   segments {u32 out_off, u32 raw_len, u32 src, u32 zlen} sorted by src (absolute byte offset of the segment's
   raw-DEFLATE stream in the AFS file), then its own inline streams. Together the segments tile [0, raw size) exactly;
-  each stream inflates to raw_len bytes at out_off. A group's streams sit contiguously right after the inline
+  each stream inflates to raw_len (<= CHUNK) bytes at out_off. A group's streams sit contiguously right after the inline
   streams of its lowest-id entry (the owner; its AFS extent covers them), so the owner reads one sequential span and
   every other entry one extra span per group. The inflated bytes equal the DCZ1/raw entry exactly (afs_equiv.c).
 - Split leaves (a plugin's SPLIT = {'.ext': fn}; fn(converted_leaf, name) -> (leaf', key, [(off, len)]) or None): part
@@ -181,7 +184,7 @@ def work(job):
     for k in STATS: STATS[k] = 0
     COV.clear()
     buf, skips, keys = rebuild_ex(open(rawpath, 'rb').read(), texdir)
-    data = stored_bytes(buf, encoder, cache) if not skips else segments(buf, [], set(), skips, encoder, cache)
+    data = chunked(buf, encoder, cache) if not skips else segments(buf, [], set(), skips, encoder, cache)
     return i, len(buf), hashlib.sha1(buf).digest(), data, dict(STATS), {k: list(v) for k, v in COV.items()}, keys
 
 def zstream(buf, encoder, cache):
@@ -218,21 +221,42 @@ def work_units(job):            # pass 1: unit list (+ zlib-1 size estimate) of 
     us = [(o, n, h, len(zlib.compress(buf[o:o + n], 1))) for o, n, h in units(buf, 0, skips) if n >= min_unit]
     return i, hashlib.sha1(buf).digest(), us
 
-SKIPSEG = 'skip'                # segs: (out_off, raw_len, stream bytes | None = shared unit owned elsewhere | SKIPSEG)
+SKIPSEG = 'skip'                # segs: (out_off, raw_len, z); z = inline stream bytes | SKIPSEG |
+                                #   (unit out_off, stream bytes | None = piece of a shared unit owned elsewhere)
+CHUNK = 65536                   # max raw bytes per stream (= dc_vmem page): a page re-read inflates <= CHUNK per segment
+
+def pieces(a, b, grid):
+    """[a, b) cut at grid + k * CHUNK -> [(off, len)], each <= CHUNK."""
+    r = []
+    while a < b:
+        q = min(b, grid + ((a - grid) // CHUNK + 1) * CHUNK); r.append((a, q - a)); a = q
+    return r
 
 def segments(buf, refs, owned, skips, encoder, cache):
-    """DCZ2 segment list: inline streams between the marks, the shared units (refs, stream only where owned) and
-    the skip ranges (no stream; never overlap a unit, see units())."""
+    """DCZ2 segment list: inline streams between the marks (cut at entry offsets k * CHUNK), the shared units (refs,
+    cut at unit offsets k * CHUNK, streams only where owned) and the skip ranges (no stream; never overlap a unit,
+    see units()). Every stream is independently decodable and inflates to <= CHUNK bytes."""
     marks = sorted([(o, n, 0) for o, n in refs] + [(o, n, 1) for o, n in skips])
     segs, p = [], 0
+    def gap(a, b):
+        for x, n in pieces(a, b, 0): segs.append((x, n, zstream(buf[x:x + n], encoder, cache)))
     for o, n, sk in marks:
         if o < p: raise RuntimeError('overlapping DCZ2 marks at %#x' % o)
-        if o > p: segs.append((p, o - p, zstream(buf[p:o], encoder, cache)))
+        gap(p, o)
         if sk: segs.append((o, n, SKIPSEG))
-        else: segs.append((o, n, zstream(buf[o:o + n], encoder, cache) if o in owned else None))
+        else:
+            for x, k in pieces(o, o + n, o):
+                segs.append((x, k, (o, zstream(buf[x:x + k], encoder, cache) if o in owned else None)))
         p = o + n
-    if p < len(buf): segs.append((p, len(buf) - p, zstream(buf[p:], encoder, cache)))
+    gap(p, len(buf))
     return segs
+
+def chunked(buf, encoder, cache):
+    """Stored form of an entry without shared units / skips: <= CHUNK -> DCZ1 or raw (stored_bytes); larger -> its
+    CHUNK streams (DCZ2 written by the caller) or the raw entry when that is not smaller."""
+    if len(buf) <= CHUNK: return stored_bytes(buf, encoder, cache)
+    segs = segments(buf, [], set(), [], encoder, cache)
+    return buf if 16 + 16 * len(segs) + sum(len(z) for _, _, z in segs) >= len(buf) else segs
 
 def dcz2_inline(pos, rawlen, segs):
     """'DCZ2' entry at AFS byte pos whose streams are all its own (no shared units): inline streams + SKIP rows."""
@@ -250,7 +274,10 @@ def work_segments(job):         # pass 2: DCZ1/raw entry, or own inline streams 
     COV.clear()
     buf, skips, keys = rebuild_ex(open(rawpath, 'rb').read(), texdir)
     st, cv = dict(STATS), {k: list(v) for k, v in COV.items()}
-    if not refs and not skips: return i, len(buf), stored_bytes(buf, encoder, cache), None, st, cv, keys
+    if not refs and not skips:
+        d = chunked(buf, encoder, cache)
+        if isinstance(d, bytes): return i, len(buf), d, None, st, cv, keys
+        return i, len(buf), None, d, st, cv, keys
     return i, len(buf), None, segments(buf, refs, owned, skips, encoder, cache), st, cv, keys
 
 def write_coverage(assets, cov):
@@ -319,20 +346,20 @@ def main_share(a, assets, out, jobs, encoder, cache, ex, texdir, entries, alias)
             cur = pos + hb
             for oo, ln, z in segs:                      # own runs: inline, output order; skips: no stream
                 if isinstance(z, str): rows.append((oo, ln, SKIP_SRC, 0)); tot['skip'] += ln
-                elif oo not in pl:
+                elif isinstance(z, bytes):
                     rows.append((oo, ln, cur, len(z))); inline.append(z); cur += len(z)
             order = {}                                   # owned groups: grouped, first-appearance order
-            for oo, ln, z in segs:
-                if oo in pl and isinstance(z, bytes):
-                    h = pl[oo][1]
+            for oo, ln, z in segs:                       # unit pieces: key (unit sha1, offset in the unit)
+                if isinstance(z, tuple) and z[1] is not None:
+                    h = pl[z[0]][1]
                     key = tuple(sorted({e for e, _, _, _ in occ[h]}))
-                    order.setdefault(key, []).append((h, z))
+                    order.setdefault(key, []).append(((h, oo - z[0]), z[1]))
             for key, lst in order.items():
-                for h, z in lst:
-                    where[h] = (cur, len(z)); owned_streams.append(z); cur += len(z)
+                for hk, z in lst:
+                    where[hk] = (cur, len(z)); owned_streams.append(z); cur += len(z)
             for oo, ln, z in segs:
-                if oo in pl:
-                    src, zl = where[pl[oo][1]]
+                if isinstance(z, tuple):
+                    src, zl = where[(pl[z[0]][1], oo - z[0])]
                     rows.append((oo, ln, src, zl))
             rows.sort(key=lambda r: (r[2], r[0]))
             assert sum(r[1] for r in rows) == rawlen
@@ -340,6 +367,7 @@ def main_share(a, assets, out, jobs, encoder, cache, ex, texdir, entries, alias)
             data = head + b''.join(inline) + b''.join(owned_streams)
             f.write(data); f.write(b'\0' * (-len(data) % 2048))
             table[i] = (pos, len(data)); pos += len(data) + (-len(data) % 2048)
+            assert all(r[1] <= CHUNK for r in rows if r[2] != SKIP_SRC)
             tot['dcz2'] += 1; tot['nseg_max'] = max(tot['nseg_max'], nseg); tot['hdr_max'] = max(tot['hdr_max'], hb)
             tot['shared'] += sum(len(z) for z in owned_streams)
         for i, b in dup_of.items(): table[i] = table[b]

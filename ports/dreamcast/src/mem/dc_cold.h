@@ -24,6 +24,12 @@ int dc_cold_init(const char *path, unsigned nframes);   /* 0 ok / no cold sectio
 int dc_cold_prealloc(unsigned nframes);                  /* frame pool before dc_psmem sizes the heap (0 ok / no .cold) */
 int dc_cold_contains(uint32_t addr);                     /* addr inside the linked .cold range */
 void dc_cold_stats(void);                                /* print page-in / eviction counters */
+/* VRAM L2 (docs/MEMORY_FIT.md section 18): spare texture RAM holds evicted code pages. Called by the thread that owns
+ * pvr_mem_* (the texture backend): grow once per flip with the free VRAM (returns the slots added; the caller's free
+ * VRAM estimate drops by 64 KiB each), release before a texture is evicted or an allocation fails (returns bytes
+ * freed). No-ops without .cold. */
+unsigned dc_cold_l2_grow(uint32_t vram_free);
+uint32_t dc_cold_l2_release(uint32_t bytes);
 
 #ifdef __cplusplus
 }

@@ -54,6 +54,12 @@
   - Test steps capped at 2 emulated minutes.
   - Build switches condensed into defaults.
 
+## Session 6 cont. (2026-12-10 evening, b48)
+- **ANON paging** (drop/re-read, faster codec, block store): zram 830 to 180 ms/s.
+- **Disc:** chunked AFS; raw COLD.BIN; adaptive VRAM code cache.
+- **Fixed:** stock-Flycast title hang (cold-code preemption).
+- **Results:** DR load 23 s; 7/7 sampled day stages load; DR at 0.27 fps, not yet playable.
+
 ## Known issues
 - DR gameplay is CPU-bound: zram churn about 830 ms/s, SNDFI copy about 14%, scheduler about 14%. See docs/ROADMAP_30FPS.md.
 - The VRAM L2 (fmov.d to 64-bit VRAM) is unverified on real hardware.

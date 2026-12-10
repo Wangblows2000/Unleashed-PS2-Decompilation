@@ -1,121 +1,344 @@
-/* dc_zram: LZ codec + slot allocator for the compressed ANON page store. See dc_zram.h. */
+/* dc_zram: LZ codec + slot allocator for the compressed ANON page store. See dc_zram.h.
+ *
+ * Codec (word LZ, two streams): a page is 16384 32-bit words. All literal / match lengths and offsets count WORDS.
+ * Compressed block of n bytes (n a multiple of 4, block 4-byte aligned):
+ *   [literal words, ascending] [pad 0-3 bytes] [control bytes, read from the block's END downwards]
+ * Control = sequences, each read as: token (hi nibble literal words, 15 = +ext; lo nibble match words - 2 (matches are >= 2 words), 15 = +ext),
+ * literal ext bytes (LZ4 style: 255 = more), then -- unless the page is complete after the literals -- the match offset
+ * in words (1 byte < 128, else 2 bytes: (b0 & 0x7F) << 8 | b1) and match ext bytes. Literal copies are aligned word
+ * copies, matches word copies (offset >= 1 word, forward, so overlapping runs replicate).
+ * The hash table is never cleared: a candidate is used only when it lies before the current position and its word
+ * equals the current one, so stale entries from an earlier page cost hit rate, never correctness.
+ * Incompressible pages (textures, ADX, DCZ1 data) are rejected by a 512-word probe spread over the page before any LZ. */
 #include "dc_zram.h"
 #include <string.h>
+#ifdef _arch_dreamcast
+#include <stdio.h>
+#include <arch/timer.h>
+#include <kos/thread.h>
+#include <kos/irq.h>
+#endif
 
+#define N_W (DC_ZR_PAGE / 4u)
 #define HB 12
-static uint16_t ht[1u << HB];   /* word index + 1 */
+static uint16_t ht[1u << HB];   /* byte offset in the page of the last position with this hash (stale across pages: validated) */
+/* hash of a word pair: one multiply; (v2 << 16 | v2 >> 16) is a single swap.w on SH-4 */
+static inline uint32_t hsh(uint32_t v, uint32_t v2) { return ((v ^ (v2 << 16 | v2 >> 16)) * 2654435761u) >> (32 - HB); }
 
-static inline uint32_t emit_len(uint8_t *op, uint32_t n) {   /* n >= 0, extension bytes after a nibble of 15 */
-    uint8_t *s = op;
-    while (n >= 255) { *op++ = 255; n -= 255; }
-    *op++ = (uint8_t)n;
-    return (uint32_t)(op - s);
-}
-uint32_t dc_lz_compress(const uint8_t *src, uint8_t *dst, uint32_t cap) {
-    const uint32_t *w = (const uint32_t *)src;
-    const uint32_t N = DC_ZR_PAGE / 4;
-    uint8_t *op = dst, *end = dst + cap;
-    uint32_t i = 0, anchor = 0, chk = N / 8;
-    memset(ht, 0, sizeof ht);
-    while (i + 2 < N) {
-        if (i >= chk) {   /* sampled ratio check: output (pending literals included) ahead of the cap line by more than cap/4 -> give up now */
-            if ((uint32_t)(op - dst + (i - anchor) * 4) * N > cap * i + (cap * N >> 2)) return 0;
-            chk = i + N / 16;
+#if defined(__SH4__) || defined(__SH4_SINGLE__) || defined(__SH4_SINGLE_ONLY__)
+#define ZR_SH4 1
+#define PREF(p) __asm__ volatile("pref @%0" :: "r"(p))
+#else
+#define PREF(p) ((void)0)
+#endif
+
+/* ---- incompressibility probe: 16 windows of 32 words spread over the page; per window a 32-entry table of the words
+ * seen in it. Counts words that repeat an earlier word of their window (zero runs, fills, pointer / float patterns).
+ * A page that halves under LZ has redundancy everywhere it is sampled; random-looking data (ADX, textures, DCZ1) scores
+ * ~0. Threshold calibrated by tests/mem/zram_rt.c over real assets: no page that fits DC_ZR_MAXLEN is refused. */
+#define PROBE_WIN 16u
+#define PROBE_LEN 32u
+#define PROBE_MIN 8u    /* repeats needed over all 512 probed words (corpus: lowest page that fits scores 11) */
+#ifdef DC_ZR_TEST
+int dc_zr_noprobe;   /* host test: compress every page, to calibrate the probe */
+#endif
+static int probe_ok(const uint32_t *w) {
+#ifdef DC_ZR_TEST
+    if (dc_zr_noprobe) return 1;
+#endif
+    uint32_t hits = 0;
+    for (uint32_t s = 0; s < PROBE_WIN; s++) {
+        const uint32_t *p = w + s * (N_W / PROBE_WIN) + (N_W / PROBE_WIN - PROBE_LEN) / 2;
+        uint32_t tab[32];
+        for (uint32_t k = 0; k < 32; k++) tab[k] = 0x5A5A5A5Bu ^ k;   /* never equal to a word that hashes to k? cheap */
+        for (uint32_t k = 0; k < PROBE_LEN; k++) {
+            uint32_t v = p[k], h = (v * 2654435761u) >> 27;
+            hits += tab[h] == v;
+            tab[h] = v;
         }
-        uint32_t v = w[i], h = (v * 2654435761u) >> (32 - HB), c = ht[h];
-        ht[h] = (uint16_t)(i + 1);
-        if (c && w[c - 1] == v) {
-            uint32_t m = c - 1, j = i + 1, k = m + 1;
-            while (j < N && w[j] == w[k]) { j++; k++; }
-            uint32_t lit = (i - anchor) * 4, ml = (j - i) * 4 - 4;
-            if (op + 1 + lit / 255 + 1 + lit + 2 + ml / 255 + 1 > end) return 0;
-            uint8_t *tok = op++;
-            *tok = (uint8_t)((lit >= 15 ? 15 : lit) << 4 | (ml >= 15 ? 15 : ml));
-            if (lit >= 15) op += emit_len(op, lit - 15);
-            memcpy(op, src + anchor * 4, lit); op += lit;
-            uint32_t off = (i - m) * 4;
-            *op++ = (uint8_t)off; *op++ = (uint8_t)(off >> 8);
-            if (ml >= 15) op += emit_len(op, ml - 15);
-            i = j; anchor = j;
-        } else i += 1 + ((i - anchor) >> 5);
-    }
-    {
-        uint32_t lit = (N - anchor) * 4;
-        if (op + 1 + lit / 255 + 1 + lit > end) return 0;
-        uint8_t *tok = op++;
-        *tok = (uint8_t)((lit >= 15 ? 15 : lit) << 4);
-        if (lit >= 15) op += emit_len(op, lit - 15);
-        memcpy(op, src + anchor * 4, lit); op += lit;
-    }
-    return (uint32_t)(op - dst);
-}
-void dc_lz_decompress(const uint8_t *ip, uint32_t n, uint8_t *dst) {
-    const uint8_t *iend = ip + n;
-    uint8_t *op = dst;
-    for (;;) {
-        uint32_t tok = *ip++, lit = tok >> 4, ml = tok & 15;
-        if (lit == 15) { uint32_t b; do { b = *ip++; lit += b; } while (b == 255); }
-        memcpy(op, ip, lit); op += lit; ip += lit;
-        if (ip >= iend) break;
-        uint32_t off = ip[0] | (uint32_t)ip[1] << 8;
-        ip += 2;
-        if (ml == 15) { uint32_t b; do { b = *ip++; ml += b; } while (b == 255); }
-        ml += 4;
-        const uint8_t *m = op - off;
-        if (off >= ml) { memcpy(op, m, ml); op += ml; }
-        else if (off == 4) {                       /* repeat of one word: the common run of zeros / a fill value */
-            uint32_t a = m[0] | (uint32_t)m[1] << 8 | (uint32_t)m[2] << 16 | (uint32_t)m[3] << 24;
-            uint32_t *dw = (uint32_t *)op;
-            if (!((uintptr_t)op & 3)) { for (uint32_t q = 0; q < ml; q += 4) *dw++ = a; op += ml; }
-            else { while (ml--) { *op = op[-4]; op++; } }
-        } else { while (ml--) { *op = *m++; op++; } }
-    }
-}
-
-/* ---- slots ---- */
-#define NZF 192
-#define NCLS 10
-/* class c: cls_n[c] slots of cls_sz(c) bytes per 64 KiB zframe (32-byte multiples). Slot counts, not power-of-two sizes:
- * a 17-21 KiB page takes a third of a frame, not half of one (the old 24 KiB class held 2 slots: 32 KiB per page). */
-static const uint8_t cls_n[NCLS] = { 32, 16, 10, 8, 7, 6, 5, 4, 3, 2 };
-static inline uint32_t cls_sz(int c) { return (65536u / cls_n[c]) & ~31u; }
-typedef struct { uint32_t f, mask; uint8_t cls, nfree, nslots; } zf_t;   /* mask: bit set = slot free */
-static zf_t zf[NZF];
-static uint32_t nzf_used;
-
-static int cls_of(uint32_t len) {
-    for (int c = 0; c < NCLS; c++) if (len <= cls_sz(c)) return c;
-    return -1;
-}
-static inline uint16_t mk(int z, int s) { return (uint16_t)(((z + 1) << 5) | s); }
-static inline uint8_t *slot_p(int z, int s) { return (uint8_t *)(uintptr_t)zf[z].f + (uint32_t)s * cls_sz(zf[z].cls); }
-int dc_zr_slot(uint32_t len, uint16_t *h, uint8_t **p) {
-    int c = cls_of(len);
-    if (c < 0) return 0;
-    for (int z = 0; z < NZF; z++) {
-        if (!zf[z].f || zf[z].cls != c || !zf[z].mask) continue;
-        int s = __builtin_ctz(zf[z].mask);
-        zf[z].mask &= ~(1u << s); zf[z].nfree--;
-        *h = mk(z, s); *p = slot_p(z, s);
-        return 1;
+        if (hits >= PROBE_MIN) return 1;
     }
     return 0;
 }
-void dc_zr_addframe(uint32_t p1, uint32_t len, uint16_t *h, uint8_t **p) {
-    int c = cls_of(len), z = 0;
-    while (z < NZF && zf[z].f) z++;
-    if (z == NZF || c < 0) { *h = 0; *p = 0; return; }
-    uint32_t n = cls_n[c];
-    zf[z].f = p1; zf[z].cls = (uint8_t)c; zf[z].nslots = (uint8_t)n; zf[z].nfree = (uint8_t)(n - 1);
-    zf[z].mask = (n >= 32 ? 0xFFFFFFFFu : (1u << n) - 1) & ~1u;
-    nzf_used++;
-    *h = mk(z, 0); *p = slot_p(z, 0);
+
+#define EMIT_EXT(n) do { uint32_t n_ = (n); while (n_ >= 255) { *--cp = 255; n_ -= 255; } *--cp = (uint8_t)n_; } while (0)
+/* word copies, every group loaded before it is stored: valid for disjoint buffers, for d < s (compaction) and, as the
+ * decoder uses them, for a match source >= 8 (wcopy8) / >= 4 (wcopy4) words behind d */
+static inline uint32_t *wtail(uint32_t *d, const uint32_t *s, uint32_t n) {
+    if (n & 4) { uint32_t a = s[0], b = s[1], c = s[2], e = s[3]; d[0] = a; d[1] = b; d[2] = c; d[3] = e; d += 4; s += 4; }
+    if (n & 2) { uint32_t a = s[0], b = s[1]; d[0] = a; d[1] = b; d += 2; s += 2; }
+    if (n & 1) *d++ = *s;
+    return d;
 }
-uint8_t *dc_zr_ptr(uint16_t h) { return slot_p((h >> 5) - 1, h & 31); }
-uint32_t dc_zr_free(uint16_t h) {
-    int z = (h >> 5) - 1, s = h & 31;
-    zf[z].mask |= 1u << s; zf[z].nfree++;
-    if (zf[z].nfree == zf[z].nslots) { uint32_t f = zf[z].f; zf[z].f = 0; nzf_used--; return f; }
+static inline uint32_t *wcopy8(uint32_t *d, const uint32_t *s, uint32_t n) {
+    for (; n >= 8; n -= 8, d += 8, s += 8) {
+        uint32_t a = s[0], b = s[1], c = s[2], e = s[3], f = s[4], g = s[5], h = s[6], k = s[7];
+        d[0] = a; d[1] = b; d[2] = c; d[3] = e; d[4] = f; d[5] = g; d[6] = h; d[7] = k;
+    }
+    return wtail(d, s, n);
+}
+static inline uint32_t *wcopy4(uint32_t *d, const uint32_t *s, uint32_t n) {
+    for (; n >= 4; n -= 4, d += 4, s += 4) { uint32_t a = s[0], b = s[1], c = s[2], e = s[3]; d[0] = a; d[1] = b; d[2] = c; d[3] = e; }
+    if (n & 2) { uint32_t a = s[0], b = s[1]; d[0] = a; d[1] = b; d += 2; s += 2; }
+    if (n & 1) *d++ = *s;
+    return d;
+}
+
+/* hot loops as leaf functions: SH-4 has 15 usable registers, and inlined into lz_compress they spill to the stack */
+/* first position in [ip, lim) whose word pair occurred earlier in the page (*mpo = there); lim if none. Skips faster
+ * the longer the current literal run (from anc). */
+static inline __attribute__((always_inline)) const uint32_t *search(const uint32_t *ip, const uint32_t *anc, const uint32_t *lim, const uint8_t *src, const uint32_t **mpo) {
+    uint16_t *const t = ht;
+    for (; ip < lim; ip = (const uint32_t *)((const uint8_t *)ip + 4 + (((const uint8_t *)ip - (const uint8_t *)anc) >> 5 & ~3u))) {
+        uint32_t v = ip[0], v2 = ip[1];
+        uint16_t *e = &t[hsh(v, v2)];
+        const uint32_t *mp = (const uint32_t *)(src + *e);
+        *e = (uint16_t)((const uint8_t *)ip - src);
+        PREF(ip + 16);
+        if (mp < ip && mp[0] == v && mp[1] == v2) { *mpo = mp; return ip; }
+    }
+    return lim;
+}
+/* end of the run where a[k] == b[k], a < e */
+static __attribute__((noinline)) const uint32_t *match_end(const uint32_t *a, const uint32_t *b, const uint32_t *e) {
+    const uint32_t *const e8 = e - 8;
+    while (a <= e8) {
+        if ((a[0] ^ b[0]) | (a[1] ^ b[1]) | (a[2] ^ b[2]) | (a[3] ^ b[3]) | (a[4] ^ b[4]) | (a[5] ^ b[5]) | (a[6] ^ b[6]) | (a[7] ^ b[7])) break;
+        a += 8; b += 8;
+        PREF(a + 16);
+    }
+    while (a < e && *a == *b) { a++; b++; }
+    return a;
+}
+
+static uint32_t lz_compress(const uint8_t *src, uint8_t *dst, uint32_t cap) {
+    const uint32_t *const w = (const uint32_t *)src, *const wend = w + N_W, *const last = wend - 1, *const send = wend - 2;
+    if (!probe_ok(w)) return 0;
+    uint32_t *lp = (uint32_t *)dst;
+    uint8_t *const ce = dst + (cap & ~3u);
+    uint8_t *cp = ce;
+    const uint32_t *ip = w, *anc = w, *chk = w, *lim = w;
+    for (;;) {
+        const uint32_t *mp;
+        if (ip >= chk) {   /* every N_W/16 words: output so far (pending literals included) ahead of the cap line by more than cap/4 -> give up */
+            uint32_t i = (uint32_t)(ip - w), out = (uint32_t)((uint8_t *)lp - dst) + (uint32_t)(ce - cp) + (uint32_t)((const uint8_t *)ip - (const uint8_t *)anc);
+            if (i && out * N_W > cap * i + (cap * N_W >> 2)) return 0;
+            chk = ip + N_W / 16;
+            lim = chk < send ? chk : send;   /* a match found before send ends by last */
+        }
+        ip = search(ip, anc, lim, src, &mp);
+        if (ip >= lim) { if (ip >= send) break; continue; }
+        if ((ip > anc) & (mp > w) && ip[-1] == mp[-1]) { do { ip--; mp--; } while ((ip > anc) & (mp > w) && ip[-1] == mp[-1]); }
+        /* matches end before the last word: the final literal run is never empty (the decoder copies in word pairs) */
+        const uint32_t *a = ip + 2;
+        if (a < last && *a == mp[2]) a = match_end(a + 1, mp + 3, last);   /* about half the matches are exactly 2 words */
+        uint32_t lit = (uint32_t)(ip - anc), ml = (uint32_t)(a - ip), off = (uint32_t)(ip - mp);
+        /* room: literals rounded up to 4 words + token + ext bytes (n/255 <= n/128) + offset (2) */
+        if ((uint8_t *)(lp + lit) + 16 + ((lit + ml) >> 7) > cp) return 0;
+        {   /* literals in groups of 4: up to 3 words past the run are copied (free space, overwritten later) */
+            uint32_t *d = lp; const uint32_t *s = anc;
+            lp += lit;
+            do { uint32_t x0 = s[0], x1 = s[1], x2 = s[2], x3 = s[3]; d[0] = x0; d[1] = x1; d[2] = x2; d[3] = x3; d += 4; s += 4; } while (d < lp);
+        }
+        uint32_t big = off >= 128, b0 = off ^ ((off ^ (0x80 | off >> 8)) & -big);   /* offset: 1 byte, or 2 when >= 128 */
+        if ((lit >= 15) | (ml >= 17)) {   /* extension bytes */
+            *--cp = (uint8_t)((lit >= 15 ? 15 : lit) << 4 | (ml - 2 >= 15 ? 15 : ml - 2));
+            if (lit >= 15) EMIT_EXT(lit - 15);
+            cp[-1] = (uint8_t)b0; cp[-2] = (uint8_t)off; cp -= 1 + big;
+            if (ml >= 17) EMIT_EXT(ml - 17);
+        } else {
+            cp[-1] = (uint8_t)(lit << 4 | (ml - 2)); cp[-2] = (uint8_t)b0; cp[-3] = (uint8_t)off; cp -= 2 + big;
+        }
+        ht[hsh(a[-2], a[-1])] = (uint16_t)((const uint8_t *)(a - 2) - src);
+        ip = anc = a;
+    }
+    {
+        uint32_t lit = (uint32_t)(wend - anc);
+        if ((uint8_t *)(lp + lit) + 2 + (lit >> 7) > cp) return 0;
+        *--cp = (uint8_t)((lit >= 15 ? 15 : lit) << 4);
+        if (lit >= 15) EMIT_EXT(lit - 15);
+        lp = wcopy8(lp, anc, lit);
+    }
+    /* compact: control bytes (from the word below cp) down behind the literals */
+    uint32_t *cs = (uint32_t *)((uintptr_t)cp & ~(uintptr_t)3), *ct = lp;
+    uint32_t nw = (uint32_t)((uint32_t *)ce - cs);
+    if (ct != cs) wcopy8(ct, cs, nw);
+    return (uint32_t)((uint8_t *)(ct + nw) - dst);
+}
+
+#ifdef ZR_SH4
+/* allocate (movca.l, no line fill) every destination cache line below p not yet allocated: the decoder writes each
+ * page byte exactly once in ascending order and only reads below its output pointer */
+#define ALLOC_TO(p) do { while (al < (uint8_t *)(p)) { register uint32_t r0_ __asm__("r0") = 0; \
+    __asm__ volatile("movca.l %1,@%0" :: "r"(al), "z"(r0_) : "memory"); al += 32; } } while (0)
+#else
+#define ALLOC_TO(p) ((void)0)
+#endif
+static void lz_decompress(const uint8_t *src, uint32_t n, uint8_t *dst) {
+    const uint32_t *lp = (const uint32_t *)src;
+    const uint8_t *cp = src + n;
+    uint32_t *op = (uint32_t *)dst, *const end = op + N_W;
+#ifdef ZR_SH4
+    uint8_t *al = dst;
+#endif
+    for (;;) {
+        uint32_t t = *--cp, lit = t >> 4;
+        if (lit) {
+            if (lit == 15) { uint32_t b; do { b = *--cp; lit += b; } while (b == 255); }
+            ALLOC_TO(op + lit); PREF(lp + 8);
+            op = wcopy8(op, lp, lit); lp += lit;
+        }
+        if (op >= end) break;
+        uint32_t b0 = cp[-1], big = b0 >> 7, off = b0 ^ ((b0 ^ ((b0 & 0x7F) << 8 | cp[-2])) & -big);
+        cp -= 1 + big;
+        uint32_t ml = (t & 15) + 2;
+        if (ml == 17) { uint32_t b; do { b = *--cp; ml += b; } while (b == 255); }
+        ALLOC_TO(op + ml);
+        const uint32_t *m = op - off;
+        if (off >= 8) op = wcopy8(op, m, ml);
+        else if (off == 1) {
+            uint32_t v = *m;
+            for (; ml >= 8; ml -= 8, op += 8) { op[0] = v; op[1] = v; op[2] = v; op[3] = v; op[4] = v; op[5] = v; op[6] = v; op[7] = v; }
+            while (ml--) *op++ = v;
+        } else if (off >= 4) op = wcopy4(op, m, ml);
+        else { while (ml--) { *op = *m++; op++; } }
+    }
+}
+
+/* ---- rate line: "zram: rate" every ~2 s while the codec is in use (thread context; stats updated in any context) ---- */
+#ifdef _arch_dreamcast
+static struct { uint32_t c, cref, d; uint64_t cns, dns, cout; } zt, zt_last;
+static char *put_s(char *p, const char *s) { while (*s) *p++ = *s++; return p; }
+static char *put_u(char *p, const char *label, uint32_t v) {   /* label + decimal; no stdio formatting (2 KiB stack) */
+    p = put_s(p, label);
+    char t[10]; int n = 0;
+    do { t[n++] = (char)('0' + v % 10u); v /= 10u; } while (v);
+    while (n) *p++ = t[--n];
+    return p;
+}
+static void *zr_rate_thread(void *a) {
+    (void)a;
+    static char line[192];
+    uint64_t t_last = timer_ns_gettime64();
+    for (;;) {
+        thd_sleep(2000);
+        int o = irq_disable();
+        typeof(zt) s = zt;
+        irq_restore(o);
+        uint64_t now = timer_ns_gettime64();
+        uint32_t ms = (uint32_t)((now - t_last) / 1000000u);
+        uint32_t c = s.c - zt_last.c, r = s.cref - zt_last.cref, d = s.d - zt_last.d;
+        uint64_t cns = s.cns - zt_last.cns, dns = s.dns - zt_last.dns, cout = s.cout - zt_last.cout;
+        zt_last = s; t_last = now;
+        if (!(c | d) || !ms) continue;
+        char *p = put_u(line, "zram: rate ", ms);
+        p = put_u(p, " ms: store ", c * 1000u / ms);
+        p = put_u(p, "/s ", c ? (uint32_t)(cns / 1000u / c) : 0);
+        p = put_u(p, " us avg (refused ", r);
+        p = put_u(p, ", out ", c > r ? (uint32_t)(cout / (c - r)) : 0);
+        p = put_u(p, " B avg), restore ", d * 1000u / ms);
+        p = put_u(p, "/s ", d ? (uint32_t)(dns / 1000u / d) : 0);
+        p = put_u(p, " us avg; cpu ", (uint32_t)((cns + dns) / 1000u / ms));
+        p = put_s(p, " ms/s\n"); *p = 0;
+        fputs(line, stdout); fflush(stdout);
+    }
+    return NULL;
+}
+__attribute__((constructor)) static void zr_rate_ctor(void) {
+    static kthread_attr_t at = { .create_detached = true, .stack_size = 2048, .prio = PRIO_DEFAULT, .label = "zram-rate", .disable_tls = true };
+    thd_create_ex(&at, zr_rate_thread, NULL);
+}
+uint32_t dc_lz_compress(const uint8_t *src, uint8_t *dst, uint32_t cap) {
+    uint64_t t0 = timer_ns_gettime64();
+    uint32_t n = lz_compress(src, dst, cap);
+    zt.cns += timer_ns_gettime64() - t0; zt.c++;
+    if (n) zt.cout += n; else zt.cref++;
+    return n;
+}
+void dc_lz_decompress(const uint8_t *src, uint32_t n, uint8_t *dst) {
+    uint64_t t0 = timer_ns_gettime64();
+    lz_decompress(src, n, dst);
+    zt.dns += timer_ns_gettime64() - t0; zt.d++;
+}
+#else
+uint32_t dc_lz_compress(const uint8_t *src, uint8_t *dst, uint32_t cap) { return lz_compress(src, dst, cap); }
+void dc_lz_decompress(const uint8_t *src, uint32_t n, uint8_t *dst) { lz_decompress(src, n, dst); }
+#endif
+
+/* ---- block store ----
+ * A compressed page is a chain of 2 KiB blocks in "zframes" (pool frames cut into 32 blocks); the chain links and the
+ * handle table live in the metadata area given to dc_zr_init (the unused half of dc_vmem's compress scratch frame, so
+ * no KOS heap). Waste is under one block per page (the slab of equal slots per frame class it replaces left 31% of its
+ * zframes unused in the Dragon Road load: 2158 KiB packed in 49 zframes). Blocks are taken from the fullest zframes
+ * first, so a zframe empties out (dc_zr_reap gives it back to the pool) instead of every zframe staying part used. */
+#define ZB 2048u
+#define ZBPF 32u
+#define NZF 192
+#define NENT 512
+#define BEND 0xFFFFu
+static uint32_t zfp[NZF], zfm[NZF];        /* zframe P1 address (0 = unused); free-block mask (bit set = free) */
+static uint8_t zfn[NZF];                   /* free blocks */
+static uint16_t *bnext;                    /* [NZF * ZBPF] next block of the chain, BEND = last */
+static struct zent { uint16_t len, first; } *ent;   /* [NENT] handle -> length, first block; len 0 = unused */
+static uint32_t nzf_used, bfree, efree_hint = 1;
+int dc_zr_init(void *meta, uint32_t bytes) {
+    if (bytes < NZF * ZBPF * 2 + NENT * sizeof *ent) return -1;
+    bnext = (uint16_t *)meta; ent = (struct zent *)(void *)((uint8_t *)meta + NZF * ZBPF * 2);
+    memset(ent, 0, NENT * sizeof *ent);
+    return 0;
+}
+static inline uint8_t *blk_p(uint32_t b) { return (uint8_t *)(uintptr_t)zfp[b >> 5] + (b & 31u) * ZB; }
+int dc_zr_fits(uint32_t len) { return (len + ZB - 1) / ZB <= bfree; }
+void dc_zr_addframe(uint32_t p1) {
+    int z = 0;
+    while (z < NZF && zfp[z]) z++;
+    if (z == NZF) return;
+    zfp[z] = p1; zfm[z] = 0xFFFFFFFFu; zfn[z] = ZBPF;
+    nzf_used++; bfree += ZBPF;
+}
+uint16_t dc_zr_put(const uint8_t *src, uint32_t len) {
+    uint32_t nb = (len + ZB - 1) / ZB, e, prev = BEND;
+    if (!len || len > 0xFFFFu || nb > bfree) return 0;
+    for (e = efree_hint; e < NENT && ent[e].len; e++) ;
+    if (e >= NENT) for (e = 1; e < NENT && ent[e].len; e++) ;
+    if (e >= NENT) return 0;
+    efree_hint = e + 1;
+    for (uint32_t k = 0; k < nb; k++) {
+        int best = -1;
+        for (int z = 0; z < NZF; z++) if (zfp[z] && zfn[z] && (best < 0 || zfn[z] < zfn[best])) best = z;
+        uint32_t s = (uint32_t)__builtin_ctz(zfm[best]), b = ((uint32_t)best << 5) | s;
+        zfm[best] &= ~(1u << s); zfn[best]--; bfree--;
+        uint32_t n = len - k * ZB < ZB ? len - k * ZB : ZB;
+        memcpy(blk_p(b), src + k * ZB, n);
+        bnext[b] = BEND;
+        if (prev == BEND) ent[e].first = (uint16_t)b; else bnext[prev] = (uint16_t)b;
+        prev = b;
+    }
+    ent[e].len = (uint16_t)len;
+    return (uint16_t)e;
+}
+uint32_t dc_zr_len(uint16_t h) { return ent[h].len; }
+uint32_t dc_zr_get(uint16_t h, uint8_t *dst) {
+    uint32_t len = ent[h].len, b = ent[h].first;
+    for (uint32_t o = 0; o < len; o += ZB, b = bnext[b]) memcpy(dst + o, blk_p(b), len - o < ZB ? len - o : ZB);
+    return len;
+}
+void dc_zr_free(uint16_t h) {
+    uint32_t len = ent[h].len, b = ent[h].first;
+    for (uint32_t o = 0; o < len; o += ZB) {
+        uint32_t nx = bnext[b];
+        zfm[b >> 5] |= 1u << (b & 31u); zfn[b >> 5]++; bfree++;
+        b = nx;
+    }
+    ent[h].len = 0;
+    if (h < efree_hint) efree_hint = h;
+}
+uint32_t dc_zr_reap(void) {
+    for (int z = 0; z < NZF; z++) if (zfp[z] && zfn[z] == ZBPF) {
+        uint32_t f = zfp[z];
+        zfp[z] = 0; zfn[z] = 0; nzf_used--; bfree -= ZBPF;
+        return f;
+    }
     return 0;
 }
 uint32_t dc_zr_frames(void) { return nzf_used; }

@@ -1357,6 +1357,42 @@ What is left for the working set is about 10 frames; that is the thrash.
    (STATIC/AREA/PLAYER, about 15) stay resident.
 4. Cold frames stay at 16 (SH-4: 8 frames = 170 L2 hits/s, about 10% CPU).
 
+### 19.3 Done (2026-12-10, b47): clean file pages dropped, faster codec, chunked AFS
+
+All numbers are flycast at 16 MiB, Dragon Road (DR) run window unless noted.
+
+**File-backed pages** (`dc_vmem.c`, `cri_adxf_dc.c`, `dc_disc.c`).
+- Loader reads record {AFS entry, offset} per page. A page whose hash still matches its disc bytes is dropped on eviction, with no compression, and re-read on touch in thread context.
+- A page that had to be re-read is compressed on its next eviction rather than dropped again.
+- Up to 29 file pages sit dropped instead of pinned.
+- The two buffers are `sonic_always.one` and `stage_model.one`: whole-file loader buffers (func_000D4810 / calloc func_000D6690+0x3A), freed only at stage end (func_000FD190).
+- 30 other TEMP file-buffer frames are written after the read, so they are not droppable.
+
+**Codec** (`dc_zram.c`).
+- Word-based LZ, bit-exact; round trip over 1078 real pages in `tests/mem/zram_rt.c`.
+- A 512-word sample rejects incompressible pages in about 0.1 ms.
+- Store 5.2 -> 3.6 ms, restore 3.6 -> 1.5 ms.
+- 2 KiB block store: 87% use (slab store was ~70%).
+- Restored pages keep their compressed copy (capped at 512 KiB), so an unchanged re-evicted page is freed without recompressing. 60% of re-evictions were unchanged.
+
+**Carve** (`dc_vm_anon_carve`).
+- When neither the zone top nor a free run fits, it takes the window of adjacent frames with the fewest evictable pages and evicts them.
+- Fixes stage music failing to open in stage 0x12 (KOS heap OOM fallback).
+
+**Chunked AFS** (`build_dc_afs.py`, build time).
+- Entries over 64 KiB are DCZ2 with every stream at most 64 KiB, cut at 64 KiB entry offsets. The segment table is the index.
+- A page re-read takes 203/400 -> 83/113 ms (average/max) and 8.8 -> 2.75 disc commands.
+- Disc +3.8 MB. Round trip: `tests/gdrom/afs_rt.py OLD NEW`.
+
+**Result.**
+- zram CPU: 830 -> about 180 ms/s.
+- Stores + restores: 90-142 -> about 34 each per second.
+- DR load: 62 -> 23 s emulated.
+- DR still shows only 0.13 fps. The bottleneck is now cold CODE paging in gameplay (~13 page-ins/s, ~590 ms/s): gameplay code paths are outside the boot/load co-access order and the VRAM L2.
+- Taking cold frames from ANON (24 frames) made things worse: 175 stores/s.
+- Next: profile the gameplay hot set into the build-time hot/cold split (coldsplit `--keep` / cold_order from a DR run window), and a bigger VRAM L2.
+- Rejected: saving/restoring translated-call globals in `dc_ps2k_mutex_unlocked`. It broke b19_save: Start on the title never leaves MTitle. Likely a foreign (non-holder) caller snapshots the running EE thread's globals.
+
 ## Needs physical hardware
 
 - UTLB/ITLB miss cost: the emulator gives 4.2 µs per soft miss including a flush.

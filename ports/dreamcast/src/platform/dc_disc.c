@@ -306,9 +306,15 @@ static void start_reader(void) {
     g_reader = thd_create_ex(&at, reader, 0);
 }
 
+extern void dc_vm_note_write(uint32_t va, uint32_t len) __attribute__((weak));   /* src/mem/dc_vmem.c */
 int dc_disc_submit(dc_disc_req *r, int front) {
     if (!g_reader) start_reader();
     if (!g_reader) return -1;
+    /* TLB-mapped destination (PS2 memory): DMA stores raise no write exception, so file-backed pages there stop being
+     * file-backed first (may re-read a dropped page: caller's thread; the reader's chained resubmits are covered by
+     * their first submit / the ADXF read start) */
+    if (dc_vm_note_write && (uintptr_t)r->buf < 0x80000000u && thd_get_current() != g_reader)
+        dc_vm_note_write((uint32_t)(uintptr_t)r->buf, r->nsct * 2048u);
     mutex_lock(&g_q);
     r->state = DC_DISC_REQ_QUEUED;
     r->next = 0;

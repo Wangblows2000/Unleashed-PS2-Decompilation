@@ -266,7 +266,10 @@ void dc_ps2k_async_run(int me) {
 }
 #ifndef DC_EESCHED_HOST
 extern char dc_gametext_begin[] __attribute__((weak)), dc_gametext_end[] __attribute__((weak));   /* src/gametext */
-extern char __cold_start[] __attribute__((weak)), __cold_game_end[] __attribute__((weak));   /* coldsplit.py */
+/* asm names: the linker script symbols carry no C underscore prefix (a plain declaration referred to ___cold_start,
+ * undefined, so the weak refs were 0 and a holder spinning in .cold code was never preempted asynchronously) */
+extern char __cold_start[] __asm__("__cold_start") __attribute__((weak));                   /* coldsplit.py */
+extern char __cold_game_end[] __asm__("__cold_game_end") __attribute__((weak));
 int dc_overlay_contains(uint32_t a) __attribute__((weak));
 static int game_pc(uint32_t pc) {
     uintptr_t b = (uintptr_t)dc_gametext_begin, e = (uintptr_t)dc_gametext_end;

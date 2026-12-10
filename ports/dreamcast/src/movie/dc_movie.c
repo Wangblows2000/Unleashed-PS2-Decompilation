@@ -6,6 +6,7 @@
 #include <dc/pvr.h>
 #include <dc/sq.h>
 #include "../dma/dc_dma.h"
+#include "../mem/dc_cold.h"
 
 #define MB_BYTES 384u
 static inline uint64_t now_us(void) { return timer_us_gettime64(); }
@@ -41,7 +42,10 @@ int dcmv_create(dcmv *m, int w, int h, void *work, size_t worksz, int flags) {
     }
     for (k = 0; k < 2; k++) {
         size_t sz = (size_t)m->texw * (m->mbh * 16 + 16) * 2;
+        size_t av = pvr_mem_available();
+        if (av < sz + 65536) dc_cold_l2_release((uint32_t)(sz + 65536 - av));   /* code-page cache in VRAM first */
         m->tex[k] = pvr_mem_malloc(sz);
+        while (!m->tex[k] && dc_cold_l2_release((uint32_t)sz)) m->tex[k] = pvr_mem_malloc(sz);   /* fragmented: more slots */
         if (!m->tex[k]) { dcmv_destroy(m); return -1; }
         sq_set32(m->tex[k], 0x10801080u, sz);           /* black: U 128, Y 16, V 128, Y 16 */
     }

@@ -79,3 +79,11 @@ Judge with `[io]` projected HW time and the LT+RT+Y HUD on hardware, not flycast
 - Stage-music buffer fix.
 - `[io]` HW seek model, and the HUD.
 - Test caps of 2 min per step.
+
+## Update 2026-12-10 evening (b48)
+Paging went from 830 to ~180 ms/s (zram), and cold code to ~489 ms/s. DR shows 0.27 fps. Next, ranked:
+1. **EE scheduler spin** (dc_ps2k_thread.c, 25% of busy CPU). Find why the token holder or idle path spins. Since b48, cold-code threads can be preempted (game_pc fix), so re-profile b48 first.
+2. **Gameplay cold-code order.** Fold the src/mem/cold_phases/g1210/ traces (DR + 0x12 gameplay) into cold_order.txt with tests/mem/coldtiers.py, then rebuild.
+3. **Translation cost** (38% of busy CPU, diffuse across hundreds of functions). Needs a whole-translator review: per-function overhead, spills, the universal 8+8 argument ABI, indirect-call resolution (mips_resolve 2.9%). Re-run the unbiased review agent (it was stopped before writing).
+4. **SIF/RNA memcpy** (7.5%): copy only the changed bytes, or use DMAC.
+5. **SH4ZAM** for PVR/VU transforms and copies. Integrate the whole library per its AGENTS.md (built with kos-cmake), not cherry-picked routines.

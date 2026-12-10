@@ -1,7 +1,9 @@
 /* dc_zram: compressed in-RAM backing store for ANON pages (docs/MEMORY_FIT.md section 17). dc_vmem.c compresses the coldest
- * 64 KiB ANON page into a slot of a "zframe" (a pool frame cut into equal slots, one slot class per zframe) instead of
- * failing when the pool is empty, and decompresses it on the page's next touch. The codec is a small LZ77 (LZ4-style
- * token stream) that scans and matches on 4-byte-aligned words only: ~16K hash probes per 64 KiB. */
+ * 64 KiB ANON page into 2 KiB blocks of "zframes" (pool frames cut into 32 blocks) instead of
+ * failing when the pool is empty, and decompresses it on the page's next touch. The codec is a word LZ77 (format in
+ * dc_zram.c): literal words and control bytes in two streams, matches of >= 2 words, a 512-word probe rejects
+ * incompressible pages (textures, audio, compressed data) before any LZ work. Storage: chains of 2 KiB blocks in zframes.
+ * "zram: rate" serial line every ~2 s. */
 #ifndef DC_ZRAM_H
 #define DC_ZRAM_H
 #include <stdint.h>
@@ -9,18 +11,26 @@
 extern "C" {
 #endif
 #define DC_ZR_PAGE 65536u
-#define DC_ZR_MAXLEN (32768u - 4u)   /* largest compressed page kept (slot header 4 bytes) */
+#define DC_ZR_MAXLEN 32768u          /* largest compressed page kept (the gather / compress scratch is 32 KiB) */
 #define DC_ZR_ZERO 0xFFFFu           /* handle of an all-zero page: no storage */
 
-/* src: 64 KiB, 4-byte aligned. dst capacity cap. Returns the compressed length, 0 when it does not fit in cap. */
+/* src: 64 KiB, 4-byte aligned (may be read up to 4 bytes past its end: on the DC the next frame / a RAM mirror).
+ * dst: 4-byte aligned, capacity cap. Returns the compressed length (a multiple of 4), 0 when it does not fit in cap. */
 uint32_t dc_lz_compress(const uint8_t *src, uint8_t *dst, uint32_t cap);
-void dc_lz_decompress(const uint8_t *src, uint32_t n, uint8_t *dst);   /* writes exactly DC_ZR_PAGE bytes */
+/* src: 4-byte aligned block of n bytes as returned by dc_lz_compress; writes exactly DC_ZR_PAGE bytes to dst (4-byte
+ * aligned; on SH-4 its cache lines are allocated with movca.l, so dst must be cacheable or plain memory) */
+void dc_lz_decompress(const uint8_t *src, uint32_t n, uint8_t *dst);
 
-/* slab. Handles are 16-bit, never 0 or DC_ZR_ZERO. */
-int dc_zr_slot(uint32_t len, uint16_t *h, uint8_t **p);                   /* a free slot of the class for len; 0 = none */
-void dc_zr_addframe(uint32_t p1, uint32_t len, uint16_t *h, uint8_t **p); /* turn frame p1 into a zframe of len's class, take slot 0 */
-uint8_t *dc_zr_ptr(uint16_t h);
-uint32_t dc_zr_free(uint16_t h);          /* frees the slot; returns the P1 frame when its zframe became empty (caller reuses it), else 0 */
+/* block store: a compressed page is a chain of 2 KiB blocks in zframes (pool frames given with dc_zr_addframe).
+ * Handles are 16-bit, never 0 or DC_ZR_ZERO. IRQs off / exception context (no locking). */
+int dc_zr_init(void *meta, uint32_t bytes);               /* metadata area (P1, 4-byte aligned, >= 14 KiB); 0 ok */
+int dc_zr_fits(uint32_t len);                             /* the free blocks hold len bytes */
+uint16_t dc_zr_put(const uint8_t *src, uint32_t len);     /* copy len bytes into blocks; 0 = no room (dc_zr_fits) */
+void dc_zr_addframe(uint32_t p1);                         /* frame p1 becomes a zframe of free blocks */
+uint32_t dc_zr_len(uint16_t h);
+uint32_t dc_zr_get(uint16_t h, uint8_t *dst);             /* gather the bytes into dst (contiguous); returns the length */
+void dc_zr_free(uint16_t h);
+uint32_t dc_zr_reap(void);                                /* P1 frame of a zframe with no block in use (taken out), 0 = none */
 uint32_t dc_zr_frames(void);              /* zframes in use */
 #ifdef __cplusplus
 }

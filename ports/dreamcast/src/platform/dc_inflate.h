@@ -29,4 +29,7 @@ long dc_inflate(uint8_t *out, size_t out_cap, const uint8_t *in, size_t in_len);
  * the rest. Returns bytes written or -1 (corrupt stream, output overflow, refill stopped early). */
 long dc_inflate_ex(dc_inflate_ctx *c, uint8_t *out, size_t out_cap, const uint8_t *in, size_t in_len,
                    dc_inflate_refill refill, void *user);
+/* First cap output bytes of a stream (stops when out is full, no error): page re-reads of 64 KiB-chunked entries
+ * (cri_adxf_dc.c adxf_refill). Bytes produced or -1. */
+long dc_inflate_head(dc_inflate_ctx *c, uint8_t *out, size_t cap, dc_inflate_refill refill, void *user);
 #endif

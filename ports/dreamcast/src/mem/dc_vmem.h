@@ -9,7 +9,7 @@
  *    replacement. SYNC fill runs inside the miss exception (RAM copy / decompression); THREAD fill runs in the
  *    faulting thread's context (the miss redirects the thread to a pager entry, which may block on GD-ROM I/O, then
  *    a trap restores the complete original register context and the access is retried).
- *  - ANON: no backing store, RW. A page is zero-filled when it is first touched (CPU miss, read or write, in the
+ *  - ANON: RW, demand-backed. A page is zero-filled when it is first touched (CPU miss, read or write, in the
  *    exception; or dc_vm_phys, for DMA) and then stays for good: never evicted, never released (stale data may be
  *    read later, docs/MEMORY_FIT.md 11.1). Frames come from the anon pool in touch order. Grain 64 KiB: one 64 KiB
  *    frame per touched page, 64 KiB UTLB entries. Grain 1 MiB (pool large enough, e.g. RAM32): the first touch of a
@@ -57,8 +57,9 @@ int dc_vm_add_paged(uint32_t va, uint32_t size, dc_vm_fill_fn sync_fill, dc_vm_f
  * either end is mapped with 64 KiB entries inside its 1 MiB frame). Returns the region id, -1 on error. */
 int dc_vm_anon_pool(void *pool, uint32_t bytes, int grain);
 int dc_vm_add_anon(uint32_t va, uint32_t size);
-void *dc_vm_anon_carve(uint32_t bytes);   /* platform block (64 KiB aligned, P1) from the ANON pool's untouched top: the
-                                          * overlay loader's SH-4 images; NULL = no pool or no room (use the KOS heap) */
+void *dc_vm_anon_carve(uint32_t bytes);   /* platform block (64 KiB aligned, P1) from the ANON pool: its untouched top, else a
+                                          * run of free frames, else a run made by evicting pages (compress / drop); overlay
+                                          * images, IOP staging, AICA loop buffers. NULL = no pool or no room (KOS heap) */
 int dc_vm_anon_release(uint32_t va, uint32_t size);   /* frames of the backed 64 KiB pages wholly inside the range back
                                                          * to the pool (game heap; src/mem/dc_heaprel.c); returns the count */
 int dc_vm_anon_uncarve(void *p);          /* 1 = p came from dc_vm_anon_carve and is back in the pool; 0 = not a carve block */
@@ -66,7 +67,17 @@ int dc_vm_add_anon4k(uint32_t va, uint32_t size);     /* ANON region of 4 KiB pa
                                                        * grain 64 KiB only): 4 KiB slots of the pool's 64 KiB frames, picked
                                                        * with the VA's cache colour (bits 13:12) */
 int dc_vm_add_alias(uint32_t va, int region);          /* another view of ANON region `region` (same size and pages) */
-void dc_vm_note_file(uint32_t va, uint32_t len);   /* a file read into [va, va+len) finished: wholly covered ANON 64 KiB pages become CLEAN (D=0 tracking) */
+/* File-backed ANON pages (docs/MEMORY_FIT.md 17.3, 19.2): a file read into [va, va+len) finished, byte va + k is byte
+ * eoff + k of the file's content; wholly covered backed 64 KiB pages become CLEAN (D=0 tracking). With sa != 0 and a refill
+ * function set they are file-backed: under frame pressure an unreferenced one is dropped (no compression), and its next
+ * touch (CPU miss or dc_vm_phys) re-reads it in the touching thread's context through refill(dst, sa, sb, page offset,
+ * tmp1, tmp2) (dst, tmp1, tmp2: 64 KiB P1 frames, 32-byte aligned; 0 = ok). A store makes a page DIRTIED and drops the record. */
+typedef int (*dc_vm_refill_fn)(void *dst, uint32_t sa, uint32_t sb, uint32_t eoff, void *tmp1, void *tmp2);
+void dc_vm_set_refill(dc_vm_refill_fn fn);
+void dc_vm_note_file(uint32_t va, uint32_t len, uint32_t sa, uint32_t sb, uint32_t eoff);
+void dc_vm_note_write(uint32_t va, uint32_t len);   /* before a transfer that stores into [va, va+len) without TLB exceptions (disc DMA) or a
+                                                     * file read: pages lose their file record; DROPPED pages partly inside are re-read
+                                                     * first (blocks: caller's thread) */
 void dc_vm_note_consumed(uint32_t va, uint32_t len);   /* VRAM upload read [va, va+len): CLEAN pages inside become TEX (census class) */
 void dc_vm_zram_report(void);                       /* one "zram:" stats line (compressed ANON store) */
 void dc_vm_census(const char *tag);                 /* one "census" line: backed pages by class (other / clean / dirtied), per MiB */

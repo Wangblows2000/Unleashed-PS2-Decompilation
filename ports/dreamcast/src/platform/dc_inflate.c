@@ -93,7 +93,8 @@ static const uint8_t  LEXT[29]  = {0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4
 static const uint16_t DBASE[30] = {1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577};
 static const uint8_t  DEXT[30]  = {0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13};
 
-static int codes(const dc_inflate_ctx *c, BS *s, uint8_t *out, size_t cap, size_t *pos, const dc_inflate_huf *lit, const dc_inflate_huf *dist) {
+/* trunc: output full = stop (return 1, *pos = cap) instead of an error (dc_inflate_head) */
+static int codes(const dc_inflate_ctx *c, BS *s, uint8_t *out, size_t cap, size_t *pos, const dc_inflate_huf *lit, const dc_inflate_huf *dist, int trunc) {
     size_t p = *pos;
     for (;;) {
         int sym;
@@ -140,7 +141,8 @@ static int codes(const dc_inflate_ctx *c, BS *s, uint8_t *out, size_t cap, size_
         }
         sym = decode(s, lit);
         if (sym < 256) {
-            if (sym < 0 || p >= cap) return -1;
+            if (sym < 0) return -1;
+            if (p >= cap) { if (!trunc) return -1; *pos = p; return 1; }
             out[p++] = (uint8_t)sym;
         } else if (sym == 256) {
             *pos = p;
@@ -152,7 +154,8 @@ static int codes(const dc_inflate_ctx *c, BS *s, uint8_t *out, size_t cap, size_
             e = bits(s, LEXT[sym]); if (e < 0) return -1; len = LBASE[sym] + e;
             sym = decode(s, dist); if (sym < 0 || sym >= 30) return -1;
             e = bits(s, DEXT[sym]); if (e < 0) return -1; d = DBASE[sym] + e;
-            if ((size_t)d > p || p + len > cap) return -1;
+            if ((size_t)d > p) return -1;
+            if (p + len > cap) { if (!trunc) return -1; len = (int)(cap - p); }
             o = out + p; q = o - d; p += len;
             while (len >= 4) { o[0] = q[0]; o[1] = q[1]; o[2] = q[2]; o[3] = q[3]; o += 4; q += 4; len -= 4; }
             while (len--) *o++ = *q++;
@@ -160,11 +163,12 @@ static int codes(const dc_inflate_ctx *c, BS *s, uint8_t *out, size_t cap, size_
     }
 }
 
-static int stored(BS *s, uint8_t *out, size_t cap, size_t *pos) {
+static int stored(BS *s, uint8_t *out, size_t cap, size_t *pos, int trunc) {
     unsigned len, nlen;
     s->bb >>= (s->bc & 7); s->bc &= ~7;               /* align to a byte boundary */
     if ((int)(len = (unsigned)bits(s, 16)) < 0 || (int)(nlen = (unsigned)bits(s, 16)) < 0) return -1;
-    if ((len ^ 0xFFFFu) != nlen || *pos + len > cap) return -1;
+    if ((len ^ 0xFFFFu) != nlen) return -1;
+    if (*pos + len > cap) { if (!trunc) return -1; len = (unsigned)(cap - *pos); }
     while (len && s->bc >= 8) { out[(*pos)++] = (uint8_t)s->bb; s->bb >>= 8; s->bc -= 8; len--; }   /* buffered bytes */
     while (len) {
         size_t n;
@@ -176,51 +180,66 @@ static int stored(BS *s, uint8_t *out, size_t cap, size_t *pos) {
     return 0;
 }
 
-long dc_inflate_ex(dc_inflate_ctx *c, uint8_t *out, size_t cap, const uint8_t *in, size_t in_len,
-                   dc_inflate_refill refill, void *user) {
-    BS s; size_t pos = 0; int last;
+/* Block header of a Huffman block (type 1 fixed, 2 dynamic): builds c->lit / c->dist. 0 ok. */
+static int tables(dc_inflate_ctx *c, BS *s, int type) {
+    if (type == 1) {
+        uint8_t l[320]; int i;
+        for (i = 0; i < 144; i++) l[i] = 8;
+        for (; i < 256; i++) l[i] = 9;
+        for (; i < 280; i++) l[i] = 7;
+        for (; i < 288; i++) l[i] = 8;
+        build(&c->lit, l, 288);
+        for (i = 0; i < 30; i++) l[i] = 5;
+        build(&c->dist, l, 30);
+        return 0;
+    } else {
+        static const uint8_t ord[19] = {16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15};
+        uint8_t l[320]; int nlen, ndist, ncode, i, idx;
+        nlen = bits(s, 5); ndist = bits(s, 5); ncode = bits(s, 4);
+        if (nlen < 0 || ndist < 0 || ncode < 0) return -1;
+        nlen += 257; ndist += 1; ncode += 4;
+        if (nlen > 286 || ndist > 30) return -1;
+        memset(l, 0, 19);
+        for (i = 0; i < ncode; i++) { int v = bits(s, 3); if (v < 0) return -1; l[ord[i]] = (uint8_t)v; }
+        if (build(&c->cl, l, 19) < 0) return -1;
+        for (idx = 0; idx < nlen + ndist;) {
+            int sym = decode(s, &c->cl), rep, v = 0, e;
+            if (sym < 0) return -1;
+            if (sym < 16) { l[idx++] = (uint8_t)sym; continue; }
+            if (sym == 16) { if (!idx) return -1; v = l[idx - 1]; e = bits(s, 2); rep = 3 + e; }
+            else if (sym == 17) { e = bits(s, 3); rep = 3 + e; }
+            else { e = bits(s, 7); rep = 11 + e; }
+            if (e < 0 || idx + rep > nlen + ndist) return -1;
+            while (rep--) l[idx++] = (uint8_t)v;
+        }
+        if (build(&c->lit, l, nlen) < 0 || build(&c->dist, l + nlen, ndist) < 0) return -1;
+        return 0;
+    }
+}
+
+static long inflate_lin(dc_inflate_ctx *c, uint8_t *out, size_t cap, const uint8_t *in, size_t in_len,
+                        dc_inflate_refill refill, void *user, int trunc) {
+    BS s; size_t pos = 0; int last, r;
     s.in = in; s.end = in + in_len; s.bb = 0; s.bc = 0; s.refill = refill; s.user = user;
     do {
         int type;
+        if (trunc && pos >= cap) return (long)pos;
         last = bits(&s, 1); type = bits(&s, 2);
         if (last < 0 || type < 0) return -1;
-        if (type == 0) {
-            if (stored(&s, out, cap, &pos)) return -1;
-        } else if (type == 1) {
-            uint8_t l[320]; int i;
-            for (i = 0; i < 144; i++) l[i] = 8;
-            for (; i < 256; i++) l[i] = 9;
-            for (; i < 280; i++) l[i] = 7;
-            for (; i < 288; i++) l[i] = 8;
-            build(&c->lit, l, 288);
-            for (i = 0; i < 30; i++) l[i] = 5;
-            build(&c->dist, l, 30);
-            if (codes(c, &s, out, cap, &pos, &c->lit, &c->dist)) return -1;
-        } else if (type == 2) {
-            static const uint8_t ord[19] = {16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15};
-            uint8_t l[320]; int nlen, ndist, ncode, i, idx;
-            nlen = bits(&s, 5); ndist = bits(&s, 5); ncode = bits(&s, 4);
-            if (nlen < 0 || ndist < 0 || ncode < 0) return -1;
-            nlen += 257; ndist += 1; ncode += 4;
-            if (nlen > 286 || ndist > 30) return -1;
-            memset(l, 0, 19);
-            for (i = 0; i < ncode; i++) { int v = bits(&s, 3); if (v < 0) return -1; l[ord[i]] = (uint8_t)v; }
-            if (build(&c->cl, l, 19) < 0) return -1;
-            for (idx = 0; idx < nlen + ndist;) {
-                int sym = decode(&s, &c->cl), rep, v = 0, e;
-                if (sym < 0) return -1;
-                if (sym < 16) { l[idx++] = (uint8_t)sym; continue; }
-                if (sym == 16) { if (!idx) return -1; v = l[idx - 1]; e = bits(&s, 2); rep = 3 + e; }
-                else if (sym == 17) { e = bits(&s, 3); rep = 3 + e; }
-                else { e = bits(&s, 7); rep = 11 + e; }
-                if (e < 0 || idx + rep > nlen + ndist) return -1;
-                while (rep--) l[idx++] = (uint8_t)v;
-            }
-            if (build(&c->lit, l, nlen) < 0 || build(&c->dist, l + nlen, ndist) < 0) return -1;
-            if (codes(c, &s, out, cap, &pos, &c->lit, &c->dist)) return -1;
-        } else return -1;
+        if (type == 0) r = stored(&s, out, cap, &pos, trunc);
+        else if (type == 1 || type == 2) r = tables(c, &s, type) ? -1 : codes(c, &s, out, cap, &pos, &c->lit, &c->dist, trunc);
+        else return -1;
+        if (r < 0) return -1;
+        if (r > 0) return (long)pos;
     } while (!last);
     return (long)pos;
+}
+long dc_inflate_ex(dc_inflate_ctx *c, uint8_t *out, size_t cap, const uint8_t *in, size_t in_len,
+                   dc_inflate_refill refill, void *user) {
+    return inflate_lin(c, out, cap, in, in_len, refill, user, 0);
+}
+long dc_inflate_head(dc_inflate_ctx *c, uint8_t *out, size_t cap, dc_inflate_refill refill, void *user) {
+    return inflate_lin(c, out, cap, 0, 0, refill, user, 1);
 }
 
 long dc_inflate(uint8_t *out, size_t cap, const uint8_t *in, size_t in_len) {

@@ -44,6 +44,7 @@
  *    re-sending a register with its current value keeps the state and header (SETR).
  *  - Scene: finished when DISPFB1/2.FBP changes (double buffer flip) or dc_gs_pvr_flip(). */
 #include "../mem/dc_vmem.h"
+#include "../mem/dc_cold.h"
 extern void dc_vm_note_consumed(uint32_t va, uint32_t len) __attribute__((weak));
 #include <stdint.h>
 #include <stdio.h>
@@ -372,12 +373,14 @@ static pvr_ptr_t vram_alloc(uint32_t bytes, int is_tex) {
     if (is_tex && vram_tex + bytes > tex_budget) tex_evict(vram_tex + bytes - tex_budget);
     uint32_t s = vram_short(bytes);
     if (s) { zq_reap(); s = vram_short(bytes); }
+    if (s && dc_cold_l2_release(s)) s = vram_short(bytes);   /* the code-page cache in VRAM goes before any texture */
     for (int tries = 0; s && tries < 4; tries++) { if (!tex_evict(s)) break; s = vram_short(bytes); }
     /* the bytes themselves still not free: frees waiting on this frame (a mid-frame flush; not for the margin alone) */
     if (s > VRAM_SLACK(bytes) && is_tex && vram_zq >= s - VRAM_SLACK(bytes) && vram_drain()) s = vram_short(bytes);
     if (s > VRAM_SLACK(bytes)) { S.vram_short++; return NULL; }   /* KOS would fail */
     pvr_ptr_t p = pvr_mem_malloc(bytes);   /* free >= bytes (+ margin unless s): fails only on fragmentation */
     if (!p) S.vram_kos++;
+    while (!p && dc_cold_l2_release(bytes)) if (!(p = pvr_mem_malloc(bytes))) S.vram_kos++;   /* fragmented: more L2 slots */
     for (int tries = 0; !p && tries < 4 && tex_evict(bytes); tries++) if (!(p = pvr_mem_malloc(bytes))) S.vram_kos++;
     if (!p && is_tex && vram_zq >= bytes && vram_drain() && !(p = pvr_mem_malloc(bytes))) S.vram_kos++;
     if (p) {
@@ -2331,6 +2334,7 @@ void dc_gs_pvr_flip(void) {
                      dc_gfx_stats.frames++; if (dc_gfx_stats.part_prev > dc_gfx_stats.part_hw) dc_gfx_stats.part_hw = dc_gfx_stats.part_prev; }
     zq_reap();
     vram_snap();
+    if (dc_cold_l2_grow(av_snap)) vram_snap();   /* free VRAM above a margin -> code-page cache (src/mem/dc_cold.c) */
     S.frames++;
     if (S.frames % REPORT_FRAMES == 0) dc_gs_pvr_report();
 }
