@@ -16,6 +16,16 @@ Root instructions: `/home/wobbles/Desktop/unleashedps2/CLAUDE.md` (authoritative
 python3 tools/input/run_script.py tests/stage/dragon_road_a1.pad build/gdi/disc.gdi --out build/run_dr --wall 2400 --png-every 60
 tools/gates.sh N     # per-build gate chain: snapshot to build-snap/bN_gdi, title_idle/bgm, stock Flycast, DR+bench, stage 0x12, VMU save/reload
 ```
+- Debug switches (dev instruments only, all off by default and forced off by `make dist`; the "no new switches" rule is about feature/perf paths, not these). Changing one rewrites `build/config.stamp` and rebuilds what it affects:
+  - `DIAG=1` boot diagnostics (`src/platform/dc_diag_cd.c` wrappers, heap descriptor watch).
+  - `TRACE=1` per-entry `dc_trace` store in translated functions, so fault reports show the call trail (costs CPU).
+  - `PROF=1` SH-4 sampling profiler `src/prof/dc_prof.c`; `PROF_HZ` (default 997), `PROF_PERIOD` ms or `PROF_FRAMES` frames per window; symbolize with `tools/prof/symbolize.py` (docs/SH4_PERF.md).
+  - `VU1PROF=1` per-program VU1 profile (`VU1PROF:` lines, docs/VU1.md). `GSDISP=N` logs the first N GS DISPFB writes (`GS-DISP:` lines).
+  - `ADXFTRACE=1` logs every AFS file open/read (id, size) in `cri_adxf_dc.c`.
+  - `WATCH=0xADDR` UBC write watch on one longword (pc/pr/value). `WDDUMP=0xADDR` dumps 512 bytes of PS2 memory around ADDR on a watchdog report.
+  - `DBGRING=1` ring of the last 96 virtual calls, printed on a null computed call. `SQCHECK=1` Squirrel hash-table integrity checks around Get/NewSlot.
+  - `FPUDETECT=1` EE float-semantics trap detector (docs/ABI_AUDIT.md). `PAD=bytes` shifts all game code by that many bytes (address- vs timing-dependent bugs).
+  - `DEVHEAP=1` heap-scaling experiment; only matters above 16 MiB, so inert under the 16 MiB rule.
 - Emulator: `tools/run_flycast.sh` always sets `reicast_emulate_framebuffer=enabled`. `FLYCAST_FULLMMU=1` is the default; `FLYCAST_FULLMMU=0` = stock Flycast 2.7 (boots via dc_mmucheck.c).
 - Caps (7.7 GB laptop): every heavy job through `tools/memguard.sh <MiB> cmd` (dcport.slice 6 GiB); at most 4 emulators, 3 game links (`MEMGUARD_SLOTS`). Pad wait steps are capped at 2 emulated minutes.
 - Code paging: `.cold` code is on disc as raw `COLD.BIN` (order `src/mem/cold_order.txt`); VRAM L2 code cache is adaptive; ANON paging in docs/MEMORY_FIT.md §19.3. Plan and state: HANDOFF.md, docs/ROADMAP_30FPS.md.
