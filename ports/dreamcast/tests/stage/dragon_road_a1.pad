@@ -1,7 +1,9 @@
 # Gameplay benchmark: Dragon Road Act 1 (Chun-nan, day, Sonic) -> countdown -> 30 s full-forward run. docs/STAGE_BENCH.md.
+# Gate run (tools/gates.sh, docs/TESTING.md): blank VMU in A1 (the harness default, FULLMMU=1), so AUTO_LOAD creates
+# the system data (asserted: VMU close -> 0); title BGM key-on asserted here, its audio checked by analyze_game_audio.
 #   FLYCAST_PRIO=1 python3 tools/input/run_script.py tests/stage/dragon_road_a1.pad <GDI> --out build-stage/run_X
-#     --wall 4200 --png-every 600 --opt reicast_device_port1_slot1=None
-#   python3 tests/stage/bench.py build-stage/run_X
+#     --wall 2400 --png-every 600
+#   python3 tests/stage/bench.py build-stage/run_X [--base PREV.json]
 # Stage: CGameSetting (0x0087F7B0) stage id 0x18 = stage no 41 = stg041 (area 3 = Chun-nan: stage_model textures chn_*),
 # stage-no table 0x007A94E0 {no, area}[90]; type (no % 10 == 1) 0 = act 1. Assets: AFS 3051 stage_model.one, 3052 stg041.one,
 # 3053-3060 stage_model_00..07, 3061-3065 havok_A..E (base language block).
@@ -26,6 +28,9 @@ expect_absent /^GAME: computed call to PS2 code .* not linked/
 expect_absent /^GAME: PS2 instruction/
 expect_absent /^FAULT:/
 expect_absent "UNLEASHED-DC: exit -> halted"
+expect_absent /^AICA MISS stream/
+expect "MMU check ok"
+expect /VMU: close +-> 0,/
 # memtrace.csv: game mode word, game update counter (inst+0x24, +1 per mode update), action time (inst+0x20)
 trace 0x0087099C mode
 trace 0x00874524 updates
@@ -44,7 +49,8 @@ wait_serial "psmem: mapped" 1800
 mark boot: waiting for MAttract
 wait_mode attract 9000
 wait_mode autoload 5400
-# AUTO_LOAD without a VMU: "continue without saving?" (left = Yes), as tests/aica/title_bgm.pad
+# AUTO_LOAD with the blank VMU: "create system data?" (left = Yes) -> SYS saved (expect VMU close -> 0 above); with no
+# VMU (--opt reicast_device_port1_slot1=None) the same keys answer "continue without saving?" (that expect then fails)
 wait 1950
 press LEFT
 wait 20
@@ -53,6 +59,8 @@ wait 60
 press_until A mode attract|title every 30 timeout 1800
 press_until START mode title every 60 timeout 9000
 mark title: entered
+# title BGM key-on (src/aica/cri_adxt_dc.c); the stream itself: analyze_game_audio.py --ast TITLE.ADX --mark "title: entered"
+wait_serial /AICA-ADXT: ADXT .*TITLE\.ADX go/ 900
 # MTitle menu loop (state 3) is up ~25-30 s after entry; the idle timeout (~56 s) is not reached
 wait 1500
 png title_menu

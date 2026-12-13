@@ -1,3 +1,5 @@
+# GATE (tools/gates.sh, every build): stock no-VMU boot path + TITLE.ADX loop seam. Verdict:
+#   analyze_game_audio.py RUN --ast assets/converted/disc/ADX/SYS/TITLE.ADX --mark "title: entered" --to end
 # In-game title BGM check: boot -> AUTO_LOAD dialogs -> MAttract (SEGA logo movie: on MOVIES=0 GDIs the dummy M1V,
 # assets/tools/make_dummy_movies.py: 117 pictures at 29.97 fps = 3.90 s, dark picture + growing bar; then the opening
 # movie M0_01, which START skips) -> MTitle with TITLE.ADX (BGM id 0x3F) + TITLE_FX.ADX (0x40, one-shot) -> the
@@ -8,8 +10,9 @@
 # MTitle state 0 (func_00216440) starts SYS/TITLE.ADX and SYS/TITLE_FX.ADX through func_002C0BE0; the ADXT shim
 # (src/aica/cri_adxt_dc.c) logs "AICA-ADXT: ADXT <name> request", "... go", "... end" or "AICA MISS stream".
 #   FLYCAST_FULLMMU=1 python3 tools/input/run_script.py tests/aica/title_bgm.pad <GDI> --out build-aica/run_title
-#     --wall 3000 --png-every 600 --opt reicast_device_port1_slot1=None
-#   then python3 tests/aica/analyze_game_audio.py build-aica/run_title --ast .../TITLE.ADX --after <title entry s>
+#     --wall 2400 --png-every 600 --opt reicast_device_port1_slot1=None
+#   then python3 tests/aica/analyze_game_audio.py build-aica/run_title --ast assets/converted/disc/ADX/SYS/TITLE.ADX
+#     --mark "title: entered" --to end   (SNR seconds title -> "title menu" mark; every seam + 3 s after it)
 # FLYCAST_FULLMMU=1: COLD builds (b15+) need real TLB misses (Makefile `make run`); without it the PS2 data window
 # reads as zeros ("psmem path[0] (null)") and boot dies in a null computed call.
 # --opt reicast_device_port1_slot1=None: no VMU, as tools/run_flycast.sh boots (the harness frontend attaches a blank
@@ -23,6 +26,9 @@ expect_absent "zram: full"
 expect_absent "psmem: static TLB map failed"
 expect_absent /^GAME: MISSING/
 expect_absent /^GAME: computed call to PS2 code .* not linked/
+expect_absent /^FAULT:/
+expect_absent /^AICA MISS stream/
+expect "MMU check ok"
 wait_serial "psmem: mapped" 1800
 mark boot: waiting for MAttract
 wait_mode attract 9000
@@ -34,81 +40,26 @@ wait 1950
 png nocard_dialog
 press LEFT
 wait 20
-png nocard_yes
 press A
 wait 60
-png nocard_after_a
 press_until A mode attract|title every 30 timeout 1800
 mark attract2: after AUTO_LOAD (SEGA logo movie next), no input for 12 s
 png after_autoload
-wait 30
-png a2_01
-wait 30
-png a2_02
-wait 30
-png a2_03
-wait 30
-png a2_04
-wait 30
-png a2_05
-wait 30
-png a2_06
-wait 30
-png a2_07
-wait 30
-png a2_08
-wait 30
-png a2_09
-wait 30
-png a2_10
-wait 30
-png a2_11
-wait 30
-png a2_12
-wait 30
-png a2_13
-wait 30
-png a2_14
-wait 30
-png a2_15
-wait 30
-png a2_16
-wait 30
-png a2_17
-wait 30
-png a2_18
-wait 30
-png a2_19
-wait 30
-png a2_20
-wait 30
-png a2_21
-wait 30
-png a2_22
-wait 30
-png a2_23
-wait 30
-png a2_24
+wait 720
+png a2_end
 press_until START mode title every 60 timeout 9000
 mark title: entered (MTitle state 0 starts TITLE.ADX + TITLE_FX.ADX)
-png title_enter
+wait_serial /AICA-ADXT: ADXT .*TITLE\.ADX go/ 900
 # MTitle states 0-2 take ~3 s (sound archive 0x1273 load); the title intro runs before the menu takes input (b18:
 # START at +15 s did nothing, menu on screen at +30 s). Idle timeout (no input, not reset by input) ~56 s after
 # state 3 on b18, so Start Game must come before that.
-wait 900
-png title_15s
-wait 900
+wait 1800
 png title_30s
+mark title menu: Start Game (menu SE; the SNR check window ends here)
 press_until START mem 0x0087099C != 9 every 60 timeout 1200
 mark start game: left MTitle (BGM not faded by this branch)
 png after_start
-wait 600
-png after_start_10s
-wait 1200
-png after_start_30s
-wait 1200
-png after_start_50s
-wait 1200
+wait 4200
 png after_start_70s
 mark title + ~102 s: TITLE.ADX loop seam (stream 95.17 s)
 wait 900

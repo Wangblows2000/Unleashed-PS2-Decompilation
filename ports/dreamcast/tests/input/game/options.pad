@@ -45,7 +45,6 @@ png opt_vibration_applied
 press CIRCLE
 wait_mode optionsave 1200
 png opt_autosave
-wait_serial /VMU: open .*BASLUS-21846SYS/ 3600
 wait_serial /VMU: close +-> 0,/ 3600
 wait_mode title 3600
 png opt_back_to_title

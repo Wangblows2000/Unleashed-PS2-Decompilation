@@ -1,8 +1,8 @@
-/* htop guard test (src/platform/dc_stackguard.c, src/mem/htop_guard.patch). The htop guard covers the RAM between
+/* htop guard test (src/platform/dc_stackguard.c). The htop guard covers the RAM between
  * the KOS heap and the main stack. KOS malloc grows into that RAM (mm_sbrk limit = main stack bottom), so a malloc
  * block carved there is the KOS heap, not a foreign write; a store above the current brk still is one.
- * Built twice: htoptest.elf includes the PATCHED stackguard (SG_SRC), htoptest_old.elf the tree's copy (shows
- * the false FOREIGN WRITE of the b10 RAM32 boot: 192 KiB block at the PS2 heap end).
+ * htoptest.elf includes the tree's stackguard (SG_SRC; the htop_guard patch is integrated). Before it, the guard
+ * reported a false FOREIGN WRITE on the b10 RAM32 boot (192 KiB block at the PS2 heap end).
  * Serial: "TEST <name> PASS|FAIL", "HTOPTEST DONE <fails>". */
 #include SG_SRC
 #include <string.h>

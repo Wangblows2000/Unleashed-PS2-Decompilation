@@ -253,6 +253,7 @@ def main(argv):
     srcs = [os.path.join(PORT, 'tools/input', f) for f in ('mkfrontend.py', 'input_engine.c')]
     if not os.path.exists(fe) or any(os.path.getmtime(x) > os.path.getmtime(fe) for x in srcs):
         print('building', fe)
+        os.makedirs(os.path.dirname(fe), exist_ok=True)   # fresh checkout / Deck tree: build-input/ does not exist yet
         subprocess.check_call([os.path.join(PORT, 'tools/memguard.sh'), '1200', sys.executable, os.path.join(PORT, 'tools/input/mkfrontend.py'),
                                os.environ.get('FLYCAST_SRC', os.path.expanduser('~/src/flycast')),
                                os.environ.get('FRONTEND_C', os.path.expanduser('~/Downloads/saturncast-linux-x64/tools/flycast/frontend.c')), fe])

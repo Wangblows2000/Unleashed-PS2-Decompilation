@@ -8,7 +8,7 @@ GAME_MEMCPY_SRC ?= $(PORT)/build/game/mips2c/func_0067EB10.cpp
 GAME_MEMMOVE_SRC ?= $(PORT)/build/game/mips2c/func_0067EBC0.cpp
 GAMEFLAGS := -Os -fno-optimize-sibling-calls -fno-exceptions -fno-rtti -fno-strict-aliasing -w
 
-all: $(B)/dmatest.elf $(B)/viftest_new.elf $(B)/viftest_old.elf
+all: $(B)/dmatest.elf $(B)/viftest_new.elf
 
 $(B)/obj/dc_dma.o: $(PORT)/src/dma/dc_dma.c $(PORT)/src/dma/dc_dma.h
 	@mkdir -p $(B)/obj
@@ -32,17 +32,13 @@ $(B)/obj/game_memmove.o: $(B)/gen/func_0067EBC0.cpp
 $(B)/dmatest.elf: $(B)/obj/dmatest.o $(B)/obj/dc_dma.o $(B)/obj/dc_gmem.o $(B)/obj/game_memcpy.o $(B)/obj/game_memmove.o
 	kos-cc -o $@ $^
 
-# chain walker / VIF stream test against the current and the pre-change dc_ps2hw.c
+# chain walker / VIF stream test against the tree's dc_ps2hw.c
 $(B)/obj/viftest.o: viftest.c
 	@mkdir -p $(B)/obj
 	kos-cc $(CFLAGS_T) -c $< -o $@
 $(B)/obj/ps2hw_new.o: $(PORT)/src/platform/dc_ps2hw.c
 	kos-cc $(CFLAGS_T) -c $< -o $@
-$(B)/obj/ps2hw_old.o: $(B)/dc_ps2hw.c.orig
-	kos-cc $(CFLAGS_T) -x c -c $< -o $@
 $(B)/viftest_new.elf: $(B)/obj/viftest.o $(B)/obj/ps2hw_new.o
-	kos-cc -o $@ $^
-$(B)/viftest_old.elf: $(B)/obj/viftest.o $(B)/obj/ps2hw_old.o
 	kos-cc -o $@ $^
 
 .PHONY: all

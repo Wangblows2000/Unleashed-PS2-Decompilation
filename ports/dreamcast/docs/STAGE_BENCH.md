@@ -1,35 +1,42 @@
 # Stage benchmark: Dragon Road Act 1 (owner: STAGE-BENCH)
 
-The standing gameplay benchmark. Run it on every exported build, after the existing tests. It measures the PVR path
-and the translated game code together.
+The standing gameplay benchmark and the Dragon Road run of every build's gate (`tools/gates.sh N`, docs/TESTING.md). It
+measures the PVR path and the translated game code together.
 
 ## Run it
 
 ```
 FLYCAST_PRIO=1 python3 tools/input/run_script.py tests/stage/dragon_road_a1.pad <GDI> \
-  --out build-stage/run_<build> --wall 2400 --png-every 60      # stock 16 MiB only; or tools/gates.sh N
-python3 tests/stage/bench.py build-stage/run_<build>          # --json for machine-readable output
+  --out build-stage/run_<build> --wall 2400 --png-every 600     # stock 16 MiB only; or tools/gates.sh N
+python3 tests/stage/bench.py build-stage/run_<build> [--base PREV.json]   # --json for machine-readable output
 ```
 
-The script boots without a VMU, answers the AUTO_LOAD no-card dialog, and goes through the attract to the title. At the
-title menu it sets up the stage (see below) and waits for `MActionSonic` (mode 4). It then waits for the stage BGM
+The script boots with the harness's blank VMU in A1, answers the AUTO_LOAD "create system data?" dialog (asserted:
+`VMU: close -> 0`), asserts `MMU check ok` and the title BGM key-on (`AICA-ADXT: ADXT ... TITLE.ADX go`), and goes
+through the attract to the title. At the title menu it sets up the stage (see below) and waits for `MActionSonic` (mode 4). It then waits for the stage BGM
 request (`CHN.AIX`), lets the start countdown play for 5 s, holds the left stick fully forward for 1800 fields (30 s),
 and ends. PNGs: `title_menu`, `load_00/05s/10s`, `loaded`, `countdown_1..5`, `run_10s/20s/30s`, `end`, plus every
 600 fields. Fault lines (`FAULT:`, `GAME: MISSING`, not-linked computed call, `GAME: PS2 instruction`, heap
-exhausted, exit halt) fail the run.
+exhausted, exit halt, `AICA MISS stream`) fail the run.
 
 `bench.py` reports:
 - load time: `bench:poke` mark to `bench:loaded` (fields, emulated s, wall s);
 - run window (`bench:run_start` to `bench:run_end`): emulator speed, changed pictures per second, game updates per
   second and ms per update (counter `0x00874524`, +1 per mode update), GS-PVR frames and prims/verts per frame (deltas
   of the cumulative `GS-PVR: frames/prims/verts` line), the last frame's GIF/TA/PVR times, VRAM and TA-pool numbers,
-  HW kicks and DMA bytes, and any VU1/TA stat lines.
+  HW kicks and DMA bytes, and any VU1/TA stat lines;
+- a verdict (`BENCH VERDICT`, exit 1): run window missing, fewer than 3 changed pictures, and with `--base PREV.json`
+  (an earlier build's `--json` output; gates.sh picks the newest `build/run_*/dr_bench.json`) changed pictures < 50 %
+  of PREV, picture fps / updates per s < 80 % of PREV (once PREV has >= 30 changed pictures), load > 125 % of PREV.
+  Tolerances get tightened once the b49+ history shows the noise.
 
-Any stage: `tests/stage/stage_pad.py ID [--load-only] [-o OUT.pad]` generates the same flow for stage id 0x00-0x59.
+Any stage: `tests/stage/stage_pad.py ID [--load-only [--dump]] [--run-fields N] [-o OUT.pad]` generates the same flow
+(same asserts) for stage id 0x00-0x59. `stage_pad.py 0x18 --run-fields 600` is the 10 s routine-change variant of DR.
 The stage number, area, night and type come from the id. The formula matches all 90 entries of the SLUS table at
 `0x007A94E0`. "Loaded" means the stage BGM request: day `ADX\STG_S/<AREA>.AIX`, night `ADX\STG_E/<AREA>.ADX`.
-`--load-only` (load and heap probes) does three things: ends 300 fields after the BGM request or the halt line,
-writes `dump loaded` (the whole RAM to OUT/loaded.ram), and traces the heap stack and TEMP/AREA1 descriptor words.
+`--load-only` (load and heap probes; the gate runs 0x12) ends 300 fields after the BGM request or the halt line and
+traces the heap stack and TEMP/AREA1 descriptor words. `--dump` adds `dump loaded` (the whole RAM to OUT/loaded.ram).
+Generate pads on demand; none are kept in build-stage/.
 `dragon_road_a1.pad` stays the hand-written benchmark pad. `bench.py RUN [--elf GAME.elf]` also prints a load report:
 - MActionSonic state, sub-state and load sub-state changes;
 - OVL lines;
@@ -77,5 +84,5 @@ The candidates were checked in the order the task gave:
 The 2026-12-08 b19 runs (blocked at InitTLB, `HEAP_ALLOC BAD TEMP`, forwarder fixes) were fixed long ago and are removed.
 Current status (b48, 16 MiB, emulator): DR loads in about 23 s emulated, countdown and the 30 s run execute with 0 faults,
 the HUD appears, gameplay runs at 0.13-0.27 fps (CPU-bound, not playable). Profile and plan: HANDOFF.md (b48),
-docs/ROADMAP_30FPS.md. Per-build numbers come from `tools/gates.sh N` (`build/run_bN/dr_bench.txt`). Stage-load sweep:
+docs/ROADMAP_30FPS.md. Per-build numbers come from `tools/gates.sh N` (`build/run_bN/dr_bench.json`, `.txt`). Stage-load sweep:
 7/7 sampled day stages load (`tests/stage/stage_pad.py`).

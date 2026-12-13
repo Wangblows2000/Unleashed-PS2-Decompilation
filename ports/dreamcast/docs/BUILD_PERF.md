@@ -157,7 +157,7 @@ Reader checks (`assets/tools/dcz2_adxf.patch` applied to copies of the current f
   and 51 consecutive stage ids (2895-2955). All 66 are byte-equal to the DCZ1 copy, and all 66 CRCs match the host
   reference. `kos-cc -Wall -Werror` is clean.
 
-- Game boot A/B: one game ELF links the lead's current objects (`build-assets/game.mk`, a copy of tests/gdrom/game.mk
+- Game boot A/B: one game ELF links the lead's current objects (`build-assets/game.mk`, a copy of the former tests/gdrom/game.mk
   with the patched reader, current build/ objects, `wide_ind.o` regenerated) and boots RAM32 for 1,800 fields on two
   images that differ only in ONEPS2.AFS (7z `--dedupe` vs 7z `--leaf-share 65536`). Both runs give 581 serial lines,
   and every non-watchdog line is identical, up to the known TEMP heap exhaustion. The 10 boot files

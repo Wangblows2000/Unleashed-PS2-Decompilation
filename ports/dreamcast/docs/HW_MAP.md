@@ -110,7 +110,7 @@ Unknown ids stay unbound; clients poll forever (logged once).
 | SNDF 0x534E4446 (Sega sound driver: voice on/off, pitch, vol, bank/BD transfer) | `sndf_rpc` zero reply, fake IOP base | **none, should be AICA** | **stub (F3)** | - |
 | SFSV 0x53465356 (per-frame batch fno 0x8000) | `sfsv_rpc` zero reply (= no events) | **none, should be AICA** | **stub (F3)** | - |
 | CRI DTX 0x90000200 (IOP<->EE data transfer; used by ADX/SFD streaming, create/destroy ch) | `dtx_rpc` hands out handles, no data | none | **stub (F3,F11)** | - |
-| CRI ADX streaming via IOP, CRI SFD (Sofdec) | only ADXF file access + `dc_adx.c` test player | AICA PCM stream (F2) | partial | T:test_adx PCM == vgmstream |
+| CRI ADX streaming via IOP, CRI SFD (Sofdec) | only ADXF file access + `dc_adx.c` test player | AICA PCM stream (F2) | partial | T:test_adx PCM == vgmstream (history; dc_adx.c is not linked, the test was removed 2026-12-13) |
 | sceSd SPU2 ADPCM (VAG) voices / reverb / effects | none | none (AICA ADPCM + DSP exist) | **missing** | - |
 | USB/keyboard/network/HDD/DVD-video IOP modules | `LoadModule` reports ok, no service | none | stub | - |
 
@@ -155,7 +155,7 @@ impl 38, partial 17, stub 21, missing 11. TEMP-STUB group with gameplay effect: 
 9. Sound: SNDF/SFSV/sdr -> AICA (voices, volume/pan/pitch, ADPCM bank upload, BGM stream); silent now (F3).
 10. ADX BGM/voice hooked to game commands via DTX/SFSV (not only test player) with loop points (F2).
 11. Movies: Sofdec SFD (MPEG-1 on SH-4 + DTX/ADX); no player or IPU path (F11).
-12. VMU: done in tests (docs/VMU.md). Open: real game save size vs 200 blocks (7 incompressible slots = 278 blocks), deferred NOWAIT RPC patch (tests/vmu/integration.patch) to apply after a game-verified boot, pad rumble/pressure untested in game.
+12. VMU: done in tests (docs/VMU.md). Open: real game save size vs 200 blocks (7 incompressible slots = 278 blocks), deferred NOWAIT RPC patch applied (2026-12-13: the patch file is removed), pad rumble/pressure untested in game.
 13. FILEIO 0x80000001 `default: not implemented` fnos and unknown RPC ids (bind polls forever): audit by running boot with log.
 14. Decomp-C >8 arg callers lacking stack args (`dc_mips_argsp`), EE FPU clamp semantics (correctness).
 15. Video mode: SetGsCrt/ResetGraph ignored; DC video set independent of game display config (pal/interlace, 4:3 vs 16:9).

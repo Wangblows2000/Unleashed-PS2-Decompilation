@@ -1,5 +1,5 @@
 /* Host test of dc_vu1.c: VIF1 UNPACK formats/CL-WL/mask/mode, MPG hash matching, MSCAL/TOPS double buffer (OFFSET
- * clears DBF, TOPS = BASE: PCSX2 vifCode_Offset), 11-bit PC, XGKICK sizing.  (tests/vu1_rt_test.c + VU0 stubs.)
+ * clears DBF, TOPS = BASE: PCSX2 vifCode_Offset), 11-bit PC, XGKICK sizing, plus VU0 stubs. Part of `make test-host`.
  * gcc -O1 -Isrc/platform tests/vu1/vu1_rt_test.c src/platform/dc_vu1.c -lm -o build-vu1/vu1_rt && build-vu1/vu1_rt */
 #include <stdio.h>
 #include <string.h>

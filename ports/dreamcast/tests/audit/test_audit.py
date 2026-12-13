@@ -458,7 +458,7 @@ if os.path.exists(a9):   # class B: decomp callees reading MW stack args 9+ (thi
     check('class B: every decomp callee that reads MW stack args 9+ and has a translated caller is force_bin-routed '
           f'(no ROUTE rows in {os.path.relpath(a9, PORT)})', not [r for r in rows9 if r[-1].startswith('ROUTE')],
           [r[:2] + r[-1:] for r in rows9 if r[-1].startswith('ROUTE')][:5])
-    check('class B: the wide9 callees (0x289BA0, 0x395F70, 0x3D6660, 0x1F3180) are routed (a decomp row says routed; once '
+    check('class B: the args9 callees (0x289BA0, 0x395F70, 0x3D6660, 0x1F3180) are routed (a decomp row says routed; once '
           'the build links them translated they have no row) and the variadic 0x15E530 reads no stack argument',
           all(v9.get(a, 'routed').startswith('routed') for a in ('00289BA0', '00395F70', '003D6660', '001F3180'))
           and v9.get('0015E530', '').startswith('safe: no read'), {a: v9.get(a) for a in ('00289BA0', '00395F70', '003D6660', '001F3180', '0015E530')})

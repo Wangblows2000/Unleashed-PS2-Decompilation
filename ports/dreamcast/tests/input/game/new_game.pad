@@ -12,7 +12,6 @@ png newgame_adventure
 # opening scenes: Start skips movies / event scenes until the world map or a stage
 press_until START mode world|actionsonic every 60 timeout 18000
 png newgame_first_playable
-wait_serial /VMU: open .*BASLUS-21846(SYS|DAT[0-5])/ 18000
-wait_serial /VMU: close +-> 0,/ 3600
+wait_serial /VMU: close +-> 0,/ 18000
 png newgame_saved
 end

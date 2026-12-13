@@ -1,11 +1,17 @@
 # b19 reload after a reboot (a copy of the --system DIR written by b19_save.pad): AUTO_LOAD reads the system data
-# (no dialog) -> attract -> title -> Options (D-pad legend; a window opened and cancelled, nothing changed, so no
-# options save) -> title -> Start Game -> SELECT FILE shows DATA:1 with the saved game -> A loads it (VMU reads only).
+# (no dialog) -> attract -> title -> Options (D-pad legend; a window opened and cancelled) -> title -> Start Game ->
+# MSaveMain SELECT FILE shows DATA:1 with the saved game -> A loads it
+# -> the story resumes (mode movie | adventure | world, asserted).
 # LCD: --opt reicast_vmu1_screen_display=enabled --opt reicast_vmu1_screen_size_mult=2x
 set timeout 3600
 expect_absent "HEAP EXHAUSTED"
+expect_absent "is not IOP memory"
+expect_absent "FATAL out of ANON frames"
+expect_absent "zram: full"
+expect_absent "psmem: static TLB map failed"
 expect_absent /^GAME: MISSING/
 expect_absent /^GAME: computed call to PS2 code .* not linked/
+expect_absent /^FAULT:/
 wait_serial "psmem: mapped" 1800
 wait_mode attract 9000
 wait_mode autoload 5400
@@ -37,15 +43,14 @@ wait_mode title 3600
 press UP
 wait 30
 png title_back
-press_until START mem 0x0087099C != 9 every 60 timeout 1200
+press_until START mode savemain every 60 timeout 1200
 mark start game: left MTitle
 wait 1800
 png select_file
 press A
 wait 120
 png data1_a
-wait 600
-png data1_10s
-wait 1200
-png data1_30s
+press_until A mode movie|adventure|world every 90 timeout 2400
+mark data 1 loaded: story resumed
+png data1_loaded
 end

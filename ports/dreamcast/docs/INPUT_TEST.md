@@ -13,7 +13,6 @@ padman), then the game's unchanged libpad `scePadRead`. No game code changes.
 | `tools/input/run_script.py` | compiles a script, runs one emulator and checks the result. Exit status: 0 pass, 1 fail, 2 error |
 | `tests/input/padtest.c` + `padtest.pad`, `padtest_full.pad` | DS2 semantics proof on a test ELF: stock pad, and full controller for Z/C/D (below) |
 | `tests/input/game/*.pad` | original game flow scripts |
-| `tools/input/integration.patch` | Makefile targets `play`, `input-regress`, `input-padtest` (lead applies) |
 
 ```
 . ./env.sh && tools/memguard.sh 1200 make -C tests/input -j2          # padtest.elf + the frontend
@@ -180,7 +179,10 @@ The mode word starts at 4 (the PSDATA value). The scripts check that value to pr
 - In analog mode the left stick beyond ±0x40 also sets D-pad bits, so scripts keep the stick centred in menus.
 - The soft-reset chord is not decoded: scripts avoid unusual chords.
 
-## Game scripts (tests/input/game) (updated 2026-12-10: the game boots and the scripts run; `make play` / `make input-regress`; pad wait steps are capped at 2 emulated minutes)
+## Game scripts (tests/input/game) (updated 2026-12-13: `make play` (default tests/stage/dragon_road_a1.pad) / `make input-regress` (options -> vmu_save_load on one card); pad wait steps are capped at 2 emulated minutes)
+
+The per-build gate is `tools/gates.sh N`: CLAUDE.md build/run section and
+docs/TESTING.md. The scripts below are on-demand tests for input / menu / save changes.
 
 Historical first run: the 93fa61db snapshot stopped at HEAP EXHAUSTED TEMP. Partial run of `common/boot_to_title.pad` on
 `build-snap/gdi/disc.gdi` (2026-12-08, RAM32 then; emulator, 50 s wall, `build-input/run_boot_snap/`):
@@ -193,10 +195,10 @@ Historical first run: the 93fa61db snapshot stopped at HEAP EXHAUSTED TEMP. Part
 | script | covers |
 |---|---|
 | `common/boot_to_title.pad` | boot → attract → autoload: Cross through any "no data" prompt → Start through the logos/movie → title state 3 |
-| `title_menu.pad` | cursor Down/Up/Down, confirm Options → MOption |
-| `options.pad` | the language row (change, cancel), sound row (change, apply), vibration row (change, apply). Exit → MAutoSave → VMU open BASLUS-21846SYS + successful close (commit) → title |
-| `new_game.pad` | Start Game on a fresh VMU → savemain\|adventure → cutscenes skipped → first playable mode → first VMU save |
-| `vmu_save_load.pad` | after options/new_game with the same `--system DIR`: autoload reads the save, Start Game → savemain |
+| `title_menu.pad` | cursor Down/Up/Down, confirm Options → MOption. Manual only (covered by b19_reload + options) |
+| `options.pad` | the language row (change, cancel), sound row (change, apply), vibration row (change, apply). Exit → MAutoSave → VMU close -> 0 (commit) → title |
+| `new_game.pad` | Start Game on a fresh VMU → savemain\|adventure → cutscenes skipped → first playable mode → first VMU save. Parked until gameplay runs at speed (cannot reach playable within the 2-minute step cap) |
+| `vmu_save_load.pad` | after options/new_game with the same `--system DIR`: autoload finds the save (`VMU: getdir icon.sys -> 1`), Start Game → savemain (game data) or scenario SELECT FILE (SYS only) |
 | `gameplay_smoke.pad` | in the first stage: stick run, Cross jump, Square boost, L1/R1 quick step, Start pause/resume (PNGs + rumble log; unverified) |
 
 Assumptions to confirm on the first full run:

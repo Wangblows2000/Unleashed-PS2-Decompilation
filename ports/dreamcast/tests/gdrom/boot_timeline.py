@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Per-boot load timeline from a DC_ADXF_TRACE game serial log (tests/gdrom/game.mk VARIANT=new|pio|bounce).
+"""Per-boot load timeline from a DC_ADXF_TRACE game serial log (ADXFTRACE=1 builds; the former
+tests/gdrom/game.mk VARIANT=new|pio|bounce A/B links are gone).
 
 usage: boot_timeline.py serial.txt [more.txt ...]
 A boot starts at 'entering original main' (selftest loads before it are skipped); a soft restart starts the next.

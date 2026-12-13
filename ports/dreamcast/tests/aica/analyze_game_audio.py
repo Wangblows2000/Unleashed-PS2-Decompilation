@@ -1,21 +1,29 @@
 #!/usr/bin/env python3
 """In-game audio timeline: emulator audio.wav (+ optional input.log field marks) -> RMS per window, events.
 
-usage: analyze_game_audio.py RUN_DIR [--win 0.5] [--ast FILE.AST --after SEC]
+usage: analyze_game_audio.py RUN_DIR [--win 0.5] [--ast FILE.AST (--after SEC | --mark NAME [--to NAME|end])]
   RUN_DIR holds audio.wav (flycast-headless 44.1 kHz stereo); input.log (tools/input/run_script.py) adds mode marks.
 Prints: RMS / peak / stereo difference per window with sound, contiguous sound events (start, end, peak, L-R
 correlation: 1.0 = mono source panned centre, as the SNDF SEs; < 1 = stereo stream), and silent stretches > 2 s.
 --ast: locate that AST1 stream (decoded exactly as the AICA decodes it, loop included; tests/aica/analyze_ast.py)
 in the output after SEC: key-on time, playback rate (stream position fitted at 10 s steps), per-second gain + SNR
 of a least-squares fit (other sounds -- SEs, a second stream -- lower the SNR of their windows), the windows around
-every loop seam, and where the stream stops matching."""
-import re, sys, wave
+every loop seam, and where the stream stops matching.
+--mark NAME (gate verdict, tools/gates.sh): SEC = the input.log `mark NAME` field; the stream window ends at the next
+mark (DR: bench:poke), or at --to NAME (a later mark). --to end (title_bgm): tracked to the run end, SNR seconds
+checked up to the next mark, and every loop seam reached must be followed by 3 tracked 1 s windows >= 30 dB.
+Exit 1 if: no key-on (corr < 0.3), rate error > 0.5 %, any full second of the window < 30 dB
+SNR (seconds while another ADXT stream plays -- TITLE_FX over the TITLE start -- are skipped; serial go/end lines),
+or, when the run has bench:run_start/run_end marks, any second of that gameplay window is silent (RMS < 50)."""
+import os, re, sys, wave
 import numpy as np
 
 def main(argv):
     if not argv: print(__doc__); return 2
     run, win = argv[0], 0.5
     if '--win' in argv: win = float(argv[argv.index('--win') + 1])
+    if not os.path.exists(run + '/audio.wav'):
+        print('AUDIO VERDICT: FAIL - no %s/audio.wav (the emulator run did not start)' % run); return 1
     w = wave.open(run + '/audio.wav')
     r, n = w.getframerate(), w.getnframes()
     raw = w.readframes(n)
@@ -26,13 +34,31 @@ def main(argv):
         print('audio.wav header has 0 frames (unfinalised): using the %d frames in the file' % n)
     a = np.frombuffer(raw, dtype='<i2').reshape(-1, 2).astype(np.float64)
     print('audio: %d Hz, %.2f s, total RMS %.1f' % (r, n / r, np.sqrt((a ** 2).mean()) if n else 0.0))
-    marks = []
+    marks, labels = [], []                        # labels: (s, text) of `mark` lines (not the per-step file:line marks)
     try:
         for l in open(run + '/input.log'):
             m = re.match(r'field (\d+) (memory|serial match|mark) (.*)', l)
-            if m and (m.group(2) != 'mark' or not re.match(r'\S+\.pad:\d+$', m.group(3))): marks.append((int(m.group(1)) / 59.94, l.strip()))
+            if m and (m.group(2) != 'mark' or not re.match(r'\S+\.pad:\d+$', m.group(3))):
+                marks.append((int(m.group(1)) / 59.94, l.strip()))
+                if m.group(2) == 'mark': labels.append((int(m.group(1)) / 59.94, m.group(3)))
     except OSError: pass
     for t, l in marks: print('  %7.2f s  %s' % (t, l))
+    verdict = '--mark' in argv
+    after, end, fails = float(argv[argv.index('--after') + 1]) if '--after' in argv else 0.0, None, []
+    chk_end, seam = None, False
+    if verdict:
+        name = argv[argv.index('--mark') + 1]
+        k = next((i for i, (t, x) in enumerate(labels) if x.startswith(name)), None)
+        if k is None: print('AUDIO VERDICT: FAIL - no mark %r in input.log' % name); return 1
+        after = labels[k][0]
+        if '--to' in argv:                      # --to NAME: window ends at that later mark; --to end: run end
+            to = argv[argv.index('--to') + 1]
+            end = next((t for t, x in labels[k + 1:] if x.startswith(to)), None)
+            if end is None and to != 'end': print('AUDIO VERDICT: FAIL - no mark %r after %r' % (to, name)); return 1
+            if to == 'end':                     # seam gate: SNR seconds up to the next mark, then every loop seam
+                seam = True
+                if k + 1 < len(labels): chk_end = labels[k + 1][0]
+        elif k + 1 < len(labels): end = labels[k + 1][0]
     s = int(r * win)
     act = np.abs(a).sum(1) > 0
     # events: runs of sound with gaps < 0.25 s
@@ -62,14 +88,28 @@ def main(argv):
         if rms > 0:
             print('  %7.1f s rms %7.1f L %7.1f R %7.1f peak %6d' % (i * win, rms, np.sqrt((seg[:, 0] ** 2).mean()),
                   np.sqrt((seg[:, 1] ** 2).mean()), int(np.abs(seg).max())))
-    if '--ast' in argv: stream(a, r, argv[argv.index('--ast') + 1], float(argv[argv.index('--after') + 1]) if '--after' in argv else 0.0)
-    return 0
+    if '--ast' in argv: fails += stream(a, r, argv[argv.index('--ast') + 1], after, end, run if verdict else None, chk_end, seam)
+    if not verdict: return 0
+    lb = dict((x.split()[0], t) for t, x in labels if x.startswith('bench:run_'))
+    if 'bench:run_start' in lb and 'bench:run_end' in lb:   # gameplay: stage BGM + SEs must not drop out
+        t0, t1 = int(np.ceil(lb['bench:run_start'])), int(lb['bench:run_end'])
+        rms = [float(np.sqrt((a[t * r:(t + 1) * r] ** 2).mean())) for t in range(t0, t1) if (t + 1) * r <= n]
+        quiet = [t0 + i for i, v in enumerate(rms) if v < 50]
+        print('gameplay run window %d..%d s: %d s, RMS min %.0f median %.0f, silent seconds %s' % (
+            t0, t1, len(rms), min(rms, default=0), float(np.median(rms)) if rms else 0, quiet or 'none'))
+        if not rms: fails.append('gameplay run window has no audio')
+        elif quiet: fails.append('gameplay audio silent at %s s' % quiet[:8])
+    print('AUDIO VERDICT: %s%s' % ('PASS' if not fails else 'FAIL', '' if not fails else ' - ' + '; '.join(fails)))
+    return 1 if fails else 0
 
-def stream(out, orate, fn, after):
+def stream(out, orate, fn, after, end=None, run=None, chk_end=None, seam=False):
+    """returns the verdict failures (run = RUN_DIR: gate verdict on; end = window end s, None = end of audio;
+    chk_end = output s after which the per-second SNR is not checked; seam = every loop seam is a check)"""
     import os
     src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'analyze_ast.py')).read().split('\nLOCK =')[0]
     g = {}; exec(compile(src, 'analyze_ast', 'exec'), g)
     d = open(fn, 'rb').read()
+    if end is not None: out = out[:int(end * orate)]     # the stream is only tracked inside its window
     n_out = len(out) - int(after * orate)
     rate0 = g['aica_rate'](g['pitch_reg'](struct_rate(d)))
     nsmp = int(n_out / orate * rate0) + 4096
@@ -101,6 +141,7 @@ def stream(out, orate, fn, after):
         if c[k] > best[0]: best = (float(c[k]), k - int(round(r * orate * h['rate'] / rate0)), r)
     on = s0 + best[1]
     print('  key-on at output %.3f s (corr %.4f, reference second at stream %d s)' % (on / orate, best[0], best[2]))
+    if run is not None and best[0] < 0.3: return ['no key-on of %s after %.1f s (corr %.3f)' % (os.path.basename(fn), after, best[0])]
     # track the stream position per 1 s window (refined +-150 samples on 0.25 s; follows rate error and seams),
     # then a least-squares fit of the stream channels per output channel: gain + SNR
     mono = E[0] + E[-1]
@@ -165,7 +206,11 @@ def stream(out, orate, fn, after):
         tt = np.array([t for t, _ in pts], float); pp = np.array([v for _, v in pts], float)
         print('  stream position tracked in %d windows (%d..%d s): rate %.2f Hz (AICA register %.2f), offset %+.1f samples, max resid %.1f' % (
             len(pts), tt[0], tt[-1], rt, rate0, b, float(np.max(np.abs(pp - (rt * tt + b))))))
-    if not rows: print('  no windows'); return
+    fails = []
+    if run is not None:
+        vr = rows if chk_end is None else [x for x in rows if on / orate + x[0] + 1 <= chk_end]
+        fails = verdict(vr, rt, rate0, len(pts), on / orate, os.path.basename(fn), run)
+    if not rows: print('  no windows'); return fails or ['no stream windows']
     sn = np.array([min(r[1][0][1], r[1][1][1]) for r in rows])
     gl = np.array([r[1][0][0][0] for r in rows])
     good = sn > 20
@@ -194,9 +239,51 @@ def stream(out, orate, fn, after):
                 sn2.append(g['snr'](x, cols @ gch))
             print('  loop seam %d at %.2f s after key-on (output %.2f s): +-50 ms SNR L %.1f R %.1f dB; 1 s windows %s' % (
                 k + 1, ts, (on + ts * orate) / orate, sn2[0], sn2[1], near))
+            # gate: the song tail before the seam is ~1 LSB (+-50 ms and pre-seam SNR 7-14 dB, quantization-limited,
+            # docs/AICA.md b18/b19), so the check is the 1 s windows after it: >= 30 dB (b18/b19: 41-44) and tracked
+            aft = [(r[0], round(float(v), 1)) for r, v in zip(rows, sn) if ts < r[0] + 1 and r[0] <= ts + 3]
+            if run is not None and seam and (len(aft) < 3 or min(v for _, v in aft) < 30):
+                fails.append('loop seam %d at %.2f s: windows after it %s (need 3, >= 30 dB)' % (k + 1, ts, aft))
             k += 1
+    if run is not None and seam and not (h['flags'] & 1 and k):
+        fails.append('no loop seam reached (stream tracked %d s)' % len(rows))
     seg = out[on:on + last * orate]
-    print('  stereo: L/R correlation over the matched part %.3f' % float(np.corrcoef(seg[:, 0], seg[:, 1])[0, 1]))
+    if len(seg) > 1: print('  stereo: L/R correlation over the matched part %.3f' % float(np.corrcoef(seg[:, 0], seg[:, 1])[0, 1]))
+    return fails
+
+def verdict(rows, rt, rate0, ntracked, on_s, name, run):
+    """gate checks on the tracked stream: rate error, per-second SNR outside other streams' play time"""
+    import os
+    fails = []
+    err = (rt / rate0 - 1) * 100
+    if ntracked < 2: fails.append('%s not tracked (%d windows)' % (name, ntracked))
+    elif abs(err) > 0.5: fails.append('%s rate error %+.3f %%' % (name, err))
+    # other ADXT streams (serial "AICA-ADXT: ADXT <file> go|end t=MS ms"), mapped to audio.wav time through this
+    # stream's go line (go -> key-on latency included); +-1 s margin
+    ev = []
+    try:
+        for l in open(os.path.join(run, 'serial.txt'), errors='replace'):
+            m = re.match(r'AICA-ADXT: ADXT (\S+) (go|end) t=(\d+) ms', l)
+            if m: ev.append((m.group(1), m.group(2), int(m.group(3)) / 1000.0))
+    except OSError: pass
+    gos = [t for f, k, t in ev if k == 'go' and f.replace('\\', '/').endswith('/' + name)]
+    skip = set()
+    if gos:
+        off = on_s - min(gos, key=lambda t: abs(t - on_s))
+        live = {}
+        for f, k, t in ev + [(f, 'end', 1e9) for f in set(x for x, _, _ in ev)]:
+            if f.replace('\\', '/').endswith('/' + name): continue
+            if k == 'go': live.setdefault(f, t)
+            elif f in live:
+                a0, a1 = live.pop(f) + off - on_s - 1.0, t + off - on_s + 1.0
+                skip.update(w for w, _ in rows if w + 1 > a0 and w < a1)
+    chk = [(w, min(res[0][1], res[1][1])) for w, res in rows if w not in skip]
+    low = [(w, round(float(v), 1)) for w, v in chk if v < 30]
+    print('  verdict: %d full seconds checked (%d skipped: other streams playing), rate error %+.3f %%, below 30 dB: %s' % (
+        len(chk), len(skip), err, low or 'none'))
+    if len(chk) < 5: fails.append('%s: only %d seconds checkable' % (name, len(chk)))
+    if low: fails.append('%s SNR < 30 dB in %d s (%s)' % (name, len(low), low[:6]))
+    return fails
 
 def struct_rate(d):
     import struct

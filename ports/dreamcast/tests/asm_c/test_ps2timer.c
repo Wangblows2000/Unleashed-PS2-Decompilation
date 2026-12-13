@@ -1,4 +1,5 @@
-/* Host equivalence test: src/prof/patches/dc_ps2timer.c (no 64-bit division) vs src/platform/dc_ps2timer.c.
+/* Host equivalence test: src/platform/dc_ps2timer.c (no 64-bit division, src/prof/patches/dc_ps2timer.patch applied)
+ * vs the original u64 formulas (old_*, the patch's removed lines, inlined here as the oracle).
  * usage (from ports/dreamcast): tools/memguard.sh 300 sh -c 'cc -O2 -Itests/asm_c/kosstub tests/asm_c/test_ps2timer.c -o build-sh4/test_ps2timer && build-sh4/test_ps2timer' */
 #include <stdint.h>
 #include <stdio.h>
@@ -7,15 +8,17 @@ typedef struct { int64_t tv_sec; long tv_nsec; } timespec_t;
 static timespec_t now;
 static timespec_t timer_gettimespec(void) { return now; }
 static uint64_t timer_ns_gettime64(void) { return (uint64_t)now.tv_sec * 1000000000ull + (uint64_t)now.tv_nsec; }
-#define dc_GetTimerSystemTime old_GetTimerSystemTime
-#define dc_TimerBusClock2USec old_TimerBusClock2USec
-#define dc_InitTimer old_InitTimer
+/* oracle: the original conversion (u64 division) */
+static long old_GetTimerSystemTime(void) {
+    uint64_t ns = timer_ns_gettime64();
+    return (long)(uint32_t)(ns * (147456000ull / 1000ull) / 1000000ull);   /* ns * 147456 / 1e6 */
+}
+static void old_TimerBusClock2USec(uint64_t clocks, int *sec, int *usec) {
+    uint64_t s = clocks / 147456000ull;
+    *sec = (int)s;
+    *usec = (int)((clocks - s * 147456000ull) * 1000000ull / 147456000ull);
+}
 #include "../../src/platform/dc_ps2timer.c"
-#undef dc_GetTimerSystemTime
-#undef dc_TimerBusClock2USec
-#undef dc_InitTimer
-#undef EE_BUSCLK
-#include "../../src/prof/patches/dc_ps2timer.c"
 
 static uint64_t rs = 0x9E3779B97F4A7C15ull;
 static uint64_t rnd(void) { rs ^= rs << 13; rs ^= rs >> 7; rs ^= rs << 17; return rs; }

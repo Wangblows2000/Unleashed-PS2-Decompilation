@@ -1,6 +1,6 @@
 # SH-4 (KOS) build of the VU1 chunks + on-target benchmark/check ELFs. Outputs only under $(B)/sh4.
 #   . ./env.sh && tools/memguard.sh 3000 make -f tests/vu1/sh4.mk -j2          (needs $(B)/gen from tests/vu1/Makefile)
-#   OUT=$(B)/run_O2 RAM32=1 WALL=300 TMO=330 tools/run_flycast.sh $(B)/sh4/vu1bench_O2.elf 100000
+#   OUT=$(B)/run_O2 WALL=300 TMO=330 tools/run_flycast.sh $(B)/sh4/vu1bench_O2.elf 100000
 #   python3 tests/vu1/bench_report.py $(B)/run_O2/serial.txt [$(B)/run_Os/serial.txt]
 # Variants (object dir = name; translation from $(B)/gen = vu1c defaults (tests/vu1/Makefile), $(B)/gen_<t> = vu1c flags):
 #   O2  game default: scalar chains, -O2 -ffp-contract=off (Makefile patch)   Os  same, -Os
@@ -74,7 +74,7 @@ $(S)/vu1bench_%.elf: $(S)/vu1bench.o $(S)/dc_vu1.o $(S)/blob.o $(foreach g,$(GEN
 # ---- real-mesh viewer (docs/VU1.md "Mesh corpus", "Native kernels"): corpus -> VIF1 -> VU1 (native kernels
 # $(VU1_SRC)/dc_vu1_native.c, else the O2 translation) -> src/pvr
 #   . ./env.sh && tools/memguard.sh 3000 make -f tests/vu1/sh4.mk -j2 meshview
-#   OUT=$(B)/run_mesh0 RAM32=1 WALL=170 TMO=200 tools/run_flycast.sh $(B)/sh4/meshview_0.elf 1500 'MESHVIEW: ready'
+#   OUT=$(B)/run_mesh0 WALL=170 TMO=200 tools/run_flycast.sh $(B)/sh4/meshview_0.elf 1500 'MESHVIEW: ready'
 #   python3 tests/vu1/meshcheck.py $(B)/meshes/gif.bin $(B)/run_mesh0/serial.txt    (SH-4 GIF hashes == host translation)
 # meshview_<n><v>.elf renders corpus model n; v = "" native kernels (exact scalar), f = native kernels with FTRV,
 # With a VU1_SRC that has the direct TA path (dc_vu1_ta.h) and GSPVR=build-vu1/wip/pvr/gs_pvr.c: d = TA pool compare
@@ -154,7 +154,7 @@ $(MVOUT)/meshview_$(1)$(2).elf: $(MV)/meshview_$(1)$(2).o $(if $(filter f,$(2)),
 endef
 $(foreach n,$(MV_MODELS),$(foreach x,$(MV_VARS),$(eval $(call MVELF,$(n),$(subst _,,$(x))))))
 
-# flycast cost calibration (tests/vu1/calib.c): OUT=$(B)/run_calib RAM32=1 tools/run_flycast.sh $(B)/sh4/calib.elf 600 'CALIB: done'
+# flycast cost calibration (tests/vu1/calib.c): OUT=$(B)/run_calib tools/run_flycast.sh $(B)/sh4/calib.elf 600 'CALIB: done'
 calib: $(S)/calib.elf
 $(S)/calib.elf: tests/vu1/calib.c
 	@mkdir -p $(S)

@@ -1,14 +1,19 @@
 #!/usr/bin/env python3
 """Gameplay benchmark report for a tests/stage/*.pad run (docs/STAGE_BENCH.md).
 
-usage: bench.py RUN_DIR [--json] [--elf GAME.elf]
+usage: bench.py RUN_DIR [--json] [--elf GAME.elf] [--base PREV.json]
 Frame time (run window, emulated ms): per game update (memtrace 'updates') and per presented picture: p50/p95/worst,
 share <= 33.3 ms, stalls > 100 ms. Busy CPU comes from a PROF=1 run: tools/prof/symbolize.py SERIAL ELF --busy.
 Reads RUN_DIR/input.log (bench:* marks), frames.csv (per-field present/changed/wall), memtrace.csv (trace words:
 mode, updates = inst+0x24 game-update counter), serial_fields.txt (serial line -> field) or serial.txt, harness.txt.
 Windows: load = bench:poke .. bench:loaded, run = bench:run_start .. bench:run_end (fields, 59.94 Hz).
 Stat lines are cumulative (GS-PVR frames/prims/verts, HW kicks/bytes): the report uses deltas of the last line at or
-before the window start and the last line inside the window. Exit 0 if the run window exists, 1 otherwise.
+before the window start and the last line inside the window.
+Verdict (exit 1 = FAIL, the BENCH VERDICT line / "verdict" key says why): the run window is missing, or fewer than 3
+pictures changed in it (b45: 0 of 30 s). --base PREV.json (an earlier build's --json output, tools/gates.sh) adds
+regression floors: pictures changed < 50 % of PREV, picture fps or game updates/s < 80 % of PREV (only once PREV
+has >= 30 changed pictures), stage load (poke -> loaded, emulated s) > 125 % of PREV. All metrics are emulated time,
+so laptop and Deck runs compare.
 Load report (from bench:load_start to bench:loaded or the end): MActionSonic state / sub / load-sub changes, OVL lines,
 AFS opens (openafs id, size, inflated size), HEAP_ALLOC lines (>= 64 KiB, heap, size, caller), HEAP_ALLOC BAD and the
 last-translated-entries TRACE line. --elf: name the SH-4 callers with sh-elf-nm of the run's ELF."""
@@ -213,10 +218,34 @@ def report(d, elf=None):
     r['run_window'].update(window_stats(ser, a, b))
     return r, 0
 
+def verdict(r, base):
+    """failure reasons: missing run window, frozen picture, regressions against an earlier build's report"""
+    w, f = r.get('run_window'), []
+    if not w: return ['run window not reached']
+    bw = (base or {}).get('run_window') or {}
+    ch = w['pictures_changed']
+    if ch < max(3, 0.5 * bw.get('pictures_changed', 0)):
+        f.append('pictures changed %d (base %s)' % (ch, bw.get('pictures_changed', '-')))
+    # rate floors only once the base counts are large enough to be stable (b46-b49: 4-13 pictures per 30 s, where
+    # one picture is 8-25 %; the 50 % pictures floor covers that range)
+    for k in ('picture_fps', 'updates_per_s'):
+        if bw.get('pictures_changed', 0) >= 30 and bw.get(k) and (w.get(k) or 0) < 0.8 * bw[k]:
+            f.append('%s %s < 80%% of base %s' % (k, w.get(k), bw[k]))
+    if base and base.get('load_s') and r.get('load_s') and r['load_s'] > 1.25 * base['load_s']:
+        f.append('load %.2f s > 125%% of base %.2f s' % (r['load_s'], base['load_s']))
+    return f
+
 def main(argv):
     if not argv: print(__doc__); return 2
     elf = argv[argv.index('--elf') + 1] if '--elf' in argv else None
     r, rc = report(argv[0], elf)
+    base = None
+    if '--base' in argv:
+        bp = argv[argv.index('--base') + 1]
+        try: base = json.load(open(bp)); r['base'] = bp
+        except (OSError, ValueError) as e: print('bench: base %s unreadable (%s): floors only' % (bp, e), file=sys.stderr)
+    r['verdict'] = verdict(r, base)
+    rc = 1 if r['verdict'] else 0
     if '--json' in argv: print(json.dumps(r, indent=1)); return rc
     print('run:', r['run'])
     print('marks:', ' '.join('%s@%d' % (k, v) for k, v in sorted(r['marks'].items(), key=lambda kv: kv[1])) or 'none')
@@ -233,7 +262,9 @@ def main(argv):
         for x in ld['bad']: print('field %d HEAP_ALLOC BAD %s 0x%X (%d) > heap size 0x%X, caller %s %s' % (x['field'], x['heap'], x['size'], x['size'], x['heap_size'], x['caller'], x['sym']))
         if ld['trace']: print('field %d %s' % (ld['trace'][0], ld['trace'][1][:200]))
     w = r['run_window']
-    if not w: print('run window: not reached'); return rc
+    vline = 'BENCH VERDICT: %s%s%s' % ('PASS' if not r['verdict'] else 'FAIL', ' (base %s)' % r['base'] if 'base' in r else '',
+                                       '' if not r['verdict'] else ' - ' + '; '.join(r['verdict']))
+    if not w: print('run window: not reached'); print(vline); return rc
     print('run: %d fields = %.2f s emulated, %.1f s wall (%.3fx realtime)' % (w['fields'], w['emulated_s'], w['wall_s'], w['speed_x_realtime'] or 0))
     print('pictures: %d changed -> %.2f fps' % (w['pictures_changed'], w['picture_fps'] or 0))
     if 'game_updates' in w: print('game updates: %d -> %.2f /s, %.2f ms per update' % (w['game_updates'], w['updates_per_s'] or 0, w['frame_time_ms'] or 0))
@@ -246,6 +277,7 @@ def main(argv):
         print('GS-PVR last frame:', ' '.join('%s=%s' % kv for kv in w['gs_last'].items()))
     if 'kicks' in w: print('HW kicks:', w['kicks'], 'dma bytes:', w.get('dma_bytes'), 'sync us:', w.get('dma_sync_us'))
     for s in w.get('vu1_ta_lines', []): print('stat:', s[:200])
+    print(vline)
     return rc
 
 if __name__ == '__main__':

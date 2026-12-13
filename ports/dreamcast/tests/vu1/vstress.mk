@@ -5,7 +5,7 @@
 #   PVRTEX_OUT=$PWD/$(B)/pvrtex python3 -B tests/vu1/vstress_data.py build-pvr/afs/pvn_zlib.AFS \
 #       $(B)/s174_tex.bin $(B)/s174_bnd.bin $(B)/s174.json          (any AFS with PVN1 leaves)
 #   . ./env.sh && tools/memguard.sh 2000 make -f tests/vu1/vstress.mk -j2      (needs build-vu1/sh4/O2: tests/vu1/sh4.mk)
-#   OUT=build-vu1/run_vs RAM32=1 FLYCAST_FULLMMU=0 WALL=800 TMO=900 tools/run_flycast.sh $(B)/vstress.elf 8000 'STRESS: done'
+#   OUT=build-vu1/run_vs FLYCAST_FULLMMU=0 WALL=800 TMO=900 tools/run_flycast.sh $(B)/vstress.elf 8000 'STRESS: done'
 #       (flycast through the FIFO emulator-slot harness; tests/stress/run.sh gives one PNG per phase but takes no slot)
 #   SRC=<dir>: dc_vu1*.c from a work-in-progress copy of src/platform (headers there first)
 # Objects are compiled like the game's (plain KOS_CFLAGS, as the game Makefile's build/obj rule): src/pvr, src/dma,

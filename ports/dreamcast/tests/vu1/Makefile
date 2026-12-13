@@ -46,6 +46,7 @@ $(B)/vu1diff: $(GENO) $(B)/obj/dc_vu1.o $(B)/obj/vu1ref.o $(B)/obj/vu1diff.o
 	$(CC) -o $@ $^ -lm
 
 $(B)/vu1_rt: tests/vu1/vu1_rt_test.c $(VU1_SRC)/dc_vu1.c $(VU1_SRC)/dc_vu1.h $(VU1_SRC)/dc_vumem.h
+	@mkdir -p $(B)
 	$(CC) -O1 -w -I$(VU1_SRC) -Isrc/platform tests/vu1/vu1_rt_test.c $(VU1_SRC)/dc_vu1.c -lm -o $@
 
 # Real-mesh corpus (docs/VU1.md "Mesh corpus"; needs assets/extracted): make -f tests/vu1/Makefile mesh

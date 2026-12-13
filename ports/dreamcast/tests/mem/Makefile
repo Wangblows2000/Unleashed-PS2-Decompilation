@@ -5,7 +5,8 @@ PORT  := $(abspath ../..)
 B     := $(PORT)/build-mem
 CFLAGS_T := $(KOS_CFLAGS) -O2 -Wall -I$(PORT)/src -I$(PORT)/src/platform
 
-all: $(B)/covtest_p.elf $(B)/vmtest.elf $(B)/coldtest_gdi/disc.gdi $(B)/coldtest_z_gdi/disc.gdi $(B)/coldtest_zc1_gdi/disc.gdi $(B)/coldtest_fatal_gdi/disc.gdi $(B)/htoptest.elf $(B)/htoptest_old.elf $(B)/eitest.elf $(B)/eitest_old.elf $(B)/deltatest.elf
+# Host tests (no emulator; part of `make test-host`): make -C tests/mem heaprel_host zram_rt
+all: $(B)/covtest_p.elf $(B)/vmtest.elf $(B)/coldtest_gdi/disc.gdi $(B)/coldtest_fatal_gdi/disc.gdi $(B)/htoptest.elf $(B)/eitest_old.elf $(B)/deltatest.elf
 
 $(B)/obj/%.o: %.c
 	@mkdir -p $(B)/obj
@@ -23,7 +24,11 @@ $(B)/covtest_p.elf: $(B)/covtest.elf covpatch.py
 $(B)/obj/dc_vmem.o: $(PORT)/src/mem/dc_vmem.c $(PORT)/src/mem/dc_vmem.h
 	@mkdir -p $(B)/obj
 	kos-cc $(CFLAGS_T) -c $< -o $@
-$(B)/vmtest.elf: $(B)/obj/vmtest.o $(B)/obj/dc_vmem.o
+# dc_vmem.c stores evicted ANON pages compressed (dc_zram.c): every dc_vmem link needs dc_zram.o
+$(B)/obj/dc_zram.o: $(PORT)/src/mem/dc_zram.c $(PORT)/src/mem/dc_zram.h
+	@mkdir -p $(B)/obj
+	kos-cc $(CFLAGS_T) -I$(PORT)/src/mem -c $< -o $@
+$(B)/vmtest.elf: $(B)/obj/vmtest.o $(B)/obj/dc_vmem.o $(B)/obj/dc_zram.o
 	kos-cc -o $@ $^
 # file-backed ANON pages: drops, delta drops, FCOLD (deltatest.c includes src/mem/dc_vmem.c)
 $(B)/obj/deltatest.o: deltatest.c $(PORT)/src/mem/dc_vmem.c $(PORT)/src/mem/dc_vmem.h $(PORT)/src/mem/dc_zram.h
@@ -41,8 +46,7 @@ $(B)/coldblob.inc: cold/gen_blob.py
 $(B)/coldobj/coldfuncs.o: cold/coldfuncs.c $(B)/coldblob.inc
 	@mkdir -p $(B)/coldobj
 	kos-cc $(CFLAGS_T) -I$(B) -c $< -o $@
-# COLD_SRC: the pager under test (default the tree's; the DCC1 reader until src/mem/cold_deflate.patch lands:
-# COLD_SRC=$(B)/wip/dc_cold.c, needed by coldtest_z)
+# COLD_SRC: the pager under test (default the tree's; a work-in-progress copy: COLD_SRC=$(B)/wip/dc_cold.c)
 COLD_SRC ?= $(PORT)/src/mem/dc_cold.c
 $(B)/obj/dc_cold.o: $(COLD_SRC) $(PORT)/src/mem/dc_cold.h $(PORT)/src/mem/dc_vmem.h $(PORT)/src/platform/dc_inflate.h
 	@mkdir -p $(B)/obj
@@ -57,7 +61,7 @@ $(B)/cold.ld: $(B)/coldobj/coldfuncs.o coldsplit.py
 	echo cf_hot > $(B)/cold_hot.txt
 	: > $(B)/cold_objs.list
 	python3 coldsplit.py $(B)/cold_objs.list $(B)/cold_hot.txt $@ --objdir $(B)/coldobj --no-pinned
-COLD_OBJS := $(B)/obj/coldtest.o $(B)/coldobj/coldfuncs.o $(B)/obj/dc_cold.o $(B)/obj/dc_vmem.o $(B)/obj/dc_disc.o $(B)/obj/dc_inflate.o
+COLD_OBJS := $(B)/obj/coldtest.o $(B)/coldobj/coldfuncs.o $(B)/obj/dc_cold.o $(B)/obj/dc_vmem.o $(B)/obj/dc_zram.o $(B)/obj/dc_disc.o $(B)/obj/dc_inflate.o
 $(B)/coldtest.elf: $(COLD_OBJS) $(B)/cold.ld
 	KOS_LDFLAGS="$(subst $(KOS_BASE)/utils/ldscripts/shlelf.xc,$(B)/cold.ld,$(KOS_LDFLAGS))" kos-cc -o $@ $(COLD_OBJS)
 $(B)/coldtest_gdi/disc.gdi: $(B)/coldtest.elf
@@ -66,19 +70,7 @@ $(B)/coldtest_gdi/disc.gdi: $(B)/coldtest.elf
 	sh-elf-objcopy -R .cold $< $(B)/coldtest_nc.elf
 	python3 $(PORT)/tools/make_gdi.py $(B)/coldtest_nc.elf $(B)/coldtest_disc $(B)/coldtest_gdi --layout compact
 
-# same test, COLD.BIN as DCC1 deflate pages (src/mem/tools/coldpack.py; docs/MEMORY_FIT.md section 12)
-$(B)/coldtest_z_gdi/disc.gdi: $(B)/coldtest.elf $(PORT)/src/mem/tools/coldpack.py
-	@mkdir -p $(B)/coldtest_z_disc
-	python3 $(PORT)/src/mem/tools/coldpack.py $< $(B)/coldtest_z_disc/COLD.BIN
-	sh-elf-objcopy -R .cold $< $(B)/coldtest_z_nc.elf
-	python3 $(PORT)/tools/make_gdi.py $(B)/coldtest_z_nc.elf $(B)/coldtest_z_disc $(B)/coldtest_z_gdi --layout compact
-# DCC1 with 1-sector chained reads (every compressed page = a chain of requests; stresses the overlap path)
-$(B)/coldtest_zc1_gdi/disc.gdi: $(B)/coldtest.elf $(PORT)/src/mem/tools/coldpack.py
-	@mkdir -p $(B)/coldtest_zc1_disc
-	python3 $(PORT)/src/mem/tools/coldpack.py $< $(B)/coldtest_zc1_disc/COLD.BIN --chunk 1
-	sh-elf-objcopy -R .cold $< $(B)/coldtest_zc1_nc.elf
-	python3 $(PORT)/tools/make_gdi.py $(B)/coldtest_zc1_nc.elf $(B)/coldtest_zc1_disc $(B)/coldtest_zc1_gdi --layout compact
-# host round trip of the packer through the port's decoder: python3 tests/mem/test_coldpack.py [GAME_COLD.ELF]
+# host test of the COLD.BIN writer helpers (temperature, .cold extraction): python3 tests/mem/test_coldpack.py [GAME_COLD.ELF]
 
 # production fatal path (no hook): must print 'dc_vmem: FATAL' and stop
 $(B)/obj/coldtest_fatal.o: coldtest.c
@@ -93,35 +85,20 @@ $(B)/coldtest_fatal_gdi/disc.gdi: $(B)/coldtest_fatal.elf
 	sh-elf-objcopy -R .cold $< $(B)/coldtest_fatal_nc.elf
 	python3 $(PORT)/tools/make_gdi.py $(B)/coldtest_fatal_nc.elf $(B)/coldtest_fatal_disc $(B)/coldtest_fatal_gdi --layout compact
 
-# htop guard (src/mem/htop_guard.patch): patched stackguard vs the tree's copy (stock 16 MiB, no FULLMMU needed)
-$(B)/sg/src/platform/dc_stackguard.c: $(PORT)/src/platform/dc_stackguard.c $(PORT)/src/mem/htop_guard.patch
-	rm -rf $(B)/sg; mkdir -p $(B)/sg/src/platform; cp $< $(B)/sg/src/platform/
-	cd $(B)/sg && patch -p1 -s < $(PORT)/src/mem/htop_guard.patch
-$(B)/obj/htoptest.o: htoptest.c $(B)/sg/src/platform/dc_stackguard.c
-	@mkdir -p $(B)/obj
-	kos-cc $(CFLAGS_T) -DSG_SRC='"$(B)/sg/src/platform/dc_stackguard.c"' -c $< -o $@
-$(B)/obj/htoptest_old.o: htoptest.c $(PORT)/src/platform/dc_stackguard.c
+# htop guard of the tree's src/platform/dc_stackguard.c (the htop_guard patch is integrated; stock 16 MiB, no FULLMMU)
+$(B)/obj/htoptest.o: htoptest.c $(PORT)/src/platform/dc_stackguard.c
 	@mkdir -p $(B)/obj
 	kos-cc $(CFLAGS_T) -DSG_SRC='"$(PORT)/src/platform/dc_stackguard.c"' -c $< -o $@
 $(B)/htoptest.elf: $(B)/obj/htoptest.o
 	kos-cc -o $@ $^
-$(B)/htoptest_old.elf: $(B)/obj/htoptest_old.o
-	kos-cc -o $@ $^
 
 .PHONY: all
 
-# DI/EI per-thread EIE (src/mem/ps2_eie_per_thread.patch): patched dc_ps2kernel.c vs the tree's copy (no FULLMMU)
-$(B)/ek/src/platform/dc_ps2kernel.c: $(PORT)/src/platform/dc_ps2kernel.c $(PORT)/src/mem/ps2_eie_per_thread.patch
-	rm -rf $(B)/ek; mkdir -p $(B)/ek/src/platform; cp $< $(B)/ek/src/platform/
-	cd $(B)/ek && patch -p1 -s < $(PORT)/src/mem/ps2_eie_per_thread.patch
-$(B)/obj/eitest.o: eitest.c $(B)/ek/src/platform/dc_ps2kernel.c
-	@mkdir -p $(B)/obj
-	kos-cc $(CFLAGS_T) -DEI_SRC='"$(B)/ek/src/platform/dc_ps2kernel.c"' -c $< -o $@
+# DI/EI per-thread EIE of the tree's dc_ps2kernel.c (ps2_eie_per_thread.patch is integrated; no FULLMMU). Does not
+# link until eitest.c stubs dc_ee_run_k, dc_ee_run_di, dc_ps2k_pending, dc_ps2k_thread_poll.
 $(B)/obj/eitest_old.o: eitest.c $(PORT)/src/platform/dc_ps2kernel.c
 	@mkdir -p $(B)/obj
 	kos-cc $(CFLAGS_T) -DEI_SRC='"$(PORT)/src/platform/dc_ps2kernel.c"' -c $< -o $@
-$(B)/eitest.elf: $(B)/obj/eitest.o
-	kos-cc -o $@ $^
 $(B)/eitest_old.elf: $(B)/obj/eitest_old.o
 	kos-cc -o $@ $^
 
@@ -138,9 +115,9 @@ $(B)/obj/anontest.o: anontest.c $(dir $(VMEM_SRC))dc_vmem.h
 $(B)/obj/anontest_1m.o: anontest.c $(dir $(VMEM_SRC))dc_vmem.h
 	@mkdir -p $(B)/obj
 	kos-cc $(CFLAGS_T) -I$(dir $(VMEM_SRC)) -DGRAIN_1M -c $< -o $@
-$(B)/anontest.elf: $(B)/obj/anontest.o $(B)/obj/dc_vmem_anon.o
+$(B)/anontest.elf: $(B)/obj/anontest.o $(B)/obj/dc_vmem_anon.o $(B)/obj/dc_zram.o
 	kos-cc -o $@ $^
-$(B)/anontest_1m.elf: $(B)/obj/anontest_1m.o $(B)/obj/dc_vmem_anon.o
+$(B)/anontest_1m.elf: $(B)/obj/anontest_1m.o $(B)/obj/dc_vmem_anon.o $(B)/obj/dc_zram.o
 	kos-cc -o $@ $^
 anon: $(B)/anontest.elf $(B)/anontest_1m.elf
 .PHONY: anon
@@ -150,7 +127,13 @@ $(B)/heaprel_host: heaprel_host.c $(PORT)/src/mem/dc_heaprel.c $(PORT)/src/mem/d
 	gcc -O1 -Wall -Wno-deprecated-declarations -o $@ $<
 heaprel_host: $(B)/heaprel_host
 	$(B)/heaprel_host
-.PHONY: heaprel_host
+# host round trip of the ANON compressed store codec (src/mem/dc_zram.c built for x86; synthetic pages)
+$(B)/zram_rt: zram_rt.c $(PORT)/src/mem/dc_zram.c $(PORT)/src/mem/dc_zram.h
+	@mkdir -p $(dir $@)
+	cc -O2 -DDC_ZR_TEST -I$(PORT)/src zram_rt.c $(PORT)/src/mem/dc_zram.c -o $@
+zram_rt: $(B)/zram_rt
+	$(B)/zram_rt
+.PHONY: heaprel_host zram_rt
 # SH4ZAM memcpy/memset dispatch (src/platform/dc_memfast.c, docs/SH4ZAM_ADOPTION.md P2) against newlib: memfast_eq on
 # the SH-4 (Flycast: OUT=build-mem/run_memfast tools/run_flycast.sh build-mem/memfast_eq.elf 30000 "MEMFAST_EQ DONE"),
 # memfast_pred on the host. Linked with the game's --wrap pair; libsh4zam.a from the port Makefile.

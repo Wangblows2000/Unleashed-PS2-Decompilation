@@ -3,7 +3,7 @@
  * game callers translated from the binary and linked against each side, and the tree translator's output for f0
  * returns (tree_). Operands: random bit patterns, random normals, close exponents (cancellation / rounding ties),
  * underflow and overflow boundaries, game-like decimals, and the special values crossed with each other. Translated
- * code dereferences 32-bit addresses, so the test runs on a MAP_32BIT stack like tests/asm_c/test_sq_asm_c.cpp. */
+ * code dereferences 32-bit addresses, so the test runs on a MAP_32BIT stack. */
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>

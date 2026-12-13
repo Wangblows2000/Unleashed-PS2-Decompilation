@@ -105,7 +105,7 @@ verified by disassembly and are listed in that file's header. `src/vmu/` holds t
 | Multiple VMUs | port n = A(n+1) | done | two-VMU run (A1 + A2): separate saves, both persist across restart; b1only run: B1 VMU -> -10 on both ports |
 | Memory-card messages | build-time Dreamcast wording (`assets/tools/vmutext`) | done (asset checks) | `tests/vmu/text/check_vmutext.py`; in-game look needs a build with the plugin |
 | Persistence across restarts | real VMU image (flycast `vmu_save_A1.bin`) | done | phases 2-5 read phase 1-4 data after emulator restarts |
-| Non-blocking saves | weak `dc_sifrpc_defer/complete` + worker thread | done in adapter; needs lead patch `tests/vmu/integration.patch` | vmutest.elf: game thread free for 8,714 of 8,728 ms I/O; vmutest_sync.elf: blocking fallback, same results |
+| Non-blocking saves | weak `dc_sifrpc_defer/complete` + worker thread | done in adapter (the former tests/vmu/integration.patch is applied) | vmutest.elf: game thread free for 8,714 of 8,728 ms I/O; vmutest_sync.elf: blocking fallback, same results |
 | PS2 browser save icon (vew.ico 3D model) | VMS header icon + VMU LCD emblem rendered at build time from that model (`assets/tools/vmuicon`) | done (host + test ELF) | `tests/vmu/check_icon.py` ALL PASS; `run_dc.sh lcd`: LCD overlay, icons in the saved VMU image; BIOS file manager not reachable here (HLE BIOS only) |
 | padman actuators -> vibration pack | `dc_rpc_pad.c`: state kept only once the command is queued (EAGAIN retried each vblank), pack in either slot, stopped on port close/end | compile-checked | needs a run with the game (no pad test ELF) |
 | DS2 pressure for triggers (L1/R1) | 0 below the digital threshold, then 1..255 | compile-checked | consistent with DS2 semantics (released = 0) |
@@ -195,8 +195,8 @@ python3 assets/tools/vmutext/vmutext.py assets && python3 tests/vmu/text/check_v
 make -f tests/vmu/Makefile icon                         # build-time VMS icon / LCD emblem (tests/vmu/check_icon.py)
 sh tests/vmu/run_dc.sh lcd                              # LCD overlay on screen + draw cost + saved icons as PNGs
 # in game (scripted input, tests/vmu/game/*.pad; VMU image kept in SYS between boots):
-FRESH=1 sh tests/vmu/run_watch.sh tests/vmu/game/sys_create.pad GDI build-vmu/sys_g build-vmu/run_g1   # creates SYS
-sh tests/vmu/run_watch.sh tests/vmu/game/sys_reload.pad GDI build-vmu/sys_g build-vmu/run_g2          # reloads it
+rm -rf build-vmu/sys_g; FLYCAST_FULLMMU=1 python3 tools/input/run_script.py tests/vmu/game/sys_create.pad GDI --system build-vmu/sys_g --out build-vmu/run_g1   # creates SYS
+FLYCAST_FULLMMU=1 python3 tools/input/run_script.py tests/vmu/game/sys_reload.pad GDI --system build-vmu/sys_g --out build-vmu/run_g2   # reloads it (SYS-only card)
 python3 tests/vmu/vmu_fill.py build-vmu/sys_f/dc/vmu_save_A1.bin 49   # full VMU: 49 free -> "not enough space"
 OUT=build/run_vmu sh tools/run_game_vmu.sh GDI 3600                    # lead boot: VMU in A1, PNGs, fresh system dir
 ```

@@ -19,17 +19,10 @@ Older session history: `git log` and PROGRESS.md. The 30 fps plan is in docs/ROA
 ```
 . ./env.sh && tools/memguard.sh 4200 env MEMGUARD_EXCL=gamelink make -j6 gdi    # -> build/gdi/disc.gdi
 make cdi                                                                         # -> build/unleashed.cdi (CD-R; the 700 MB limit is low priority, GDI cap is 1 GiB)
-python3 tools/input/run_script.py tests/stage/dragon_road_a1.pad build/gdi/disc.gdi --out build/run_dr --wall 2400 --png-every 60
-FLYCAST_FULLMMU=0 python3 tools/input/run_script.py tests/aica/title_idle.pad build/gdi/disc.gdi --out build/run_stock   # stock Flycast 2.7
+tools/gates.sh N              # per-build gate: DR + bench, stage 0x12, VMU save->reload, title BGM (docs/TESTING.md)
 ```
-Gate chain used for every build: `/tmp/.../scratchpad/chain2m.sh N`, copied to `tools/gates.sh`. It runs:
-- title_idle and title_bgm;
-- a stock-Flycast boot;
-- DR (with the bench);
-- 0x12;
-- b19 VMU save + reload.
-
-Snapshots go to `build-snap/unleashed_bN.elf` + `build-snap/bN_gdi/`.
+Gate: `tools/gates.sh` (runs in CLAUDE.md, on-demand path -> tests map in docs/TESTING.md). Snapshots go to
+`build-snap/unleashed_bN.elf` + `build-snap/bN_gdi/`; results to `build/run_bN/` (FAIL, FLAKY, verdicts).
 
 ## b45 gates (16 MiB, 2026-12-10 03:06 build, `build-snap/b45_gdi/disc.gdi` = `build/gdi/disc.gdi`)
 | Gate | Result |

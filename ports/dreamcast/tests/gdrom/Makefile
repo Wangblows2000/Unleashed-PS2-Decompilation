@@ -1,11 +1,11 @@
 # GD-ROM workstream tests. Run from ports/dreamcast:  . ./env.sh && make -f tests/gdrom/Makefile <target>
 #  host     host tests: inflate vs zlib (all DCZ1 entries), ADXF over the DC AFS (CRC reference list)
 #  bench    KOS test ELF build-gdrom/gdbench.elf + GDI (build-snap disc data, this ELF as 1ST_READ.BIN)
-#  runbench boot it in flycast (RAM32), serial -> build-gdrom/run/serial.txt
+#  runbench boot it in flycast (stock 16 MiB), serial -> build-gdrom/run/serial.txt
 #  P0 + read-ahead test: GDBFLAGS='-DGDB_P0 -DGDB_IDS=3,4198,1,4199,1842,4723,4217,4229,12,4218' (rebuild obj/gdbench.o)
 B      = build-gdrom
 PLATN  = dc_disc cri_adxf_dc dc_inflate
-SNAP   = build-snap/gdi
+SNAP   ?= build-snap/gdi     # disc data source: a gates.sh snapshot, e.g. SNAP=build-snap/b49_gdi
 SIM    ?= -DGDB_SIM_KBPS=1200 -DGDB_SIM_SEEK_US=100000
 CFL    = -Isrc -Isrc/platform -Wall -O2 $(SIM) $(GDBFLAGS)
 
@@ -35,5 +35,5 @@ GDI    ?= $(B)/gdi
 bench: $(B)/gdbench.elf
 	python3 tests/gdrom/patch_gdi.py $< $(SNAP) $(GDI)
 runbench: bench
-	RAM32=1 OUT=$(B)/run WALL=$${WALL:-400} TMO=$${TMO:-450} tools/run_flycast.sh $(GDI)/disc.gdi $${FIELDS:-60000} "GDB: done"
+	OUT=$(B)/run WALL=$${WALL:-400} TMO=$${TMO:-450} tools/run_flycast.sh $(GDI)/disc.gdi $${FIELDS:-60000} "GDB: done"
 .PHONY: host bench runbench

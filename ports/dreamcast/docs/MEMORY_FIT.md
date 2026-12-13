@@ -214,7 +214,8 @@ Flycast caveats:
      `src/mem/htop_guard.patch` (dc_stackguard.c, lead-owned) checks only [current brk, main stack). It prints the
      PS2 heap's last word through `dc_vm_phys`: in the boot, 01f2fffc → phys 0de2fffc, below brk 8de31000.
      - `tests/mem/htoptest`: 6/6 pass.
-     - `htoptest_old` (tree guard) reproduces the b10 numbers exactly: bottom intrusion 196600, untouched 4.
+     - The pre-patch guard reproduced the b10 numbers exactly: bottom intrusion 196600, untouched 4. (The patch is
+       integrated; since 2026-12-13 `make -C tests/mem build-mem/htoptest.elf` tests the tree's guard.)
      - Boot `build-mem/run_htop_boot` (b5 game + b10 platform + patch): brk grows 8de31000 → 8de81000 with no
        breach. The same pc = 0x10 fault follows, with the same trace and registers. The main stack has 21,340
        bytes untouched.
@@ -568,8 +569,8 @@ code/data, and from heap pages that are never touched.
 - **Order.** Every mode init (`*_vfunc00`) calls func_000D61D0(cfg) first and only then builds its resources. The
   previous mode's map goes away when its last reference drops, which is after that call. So a config-0 array
   released after the switch to config 1 is the original sequence. It is not a DC reordering.
-- **Thread (measured).** COLD=1 build, b5 objects, PS2 layout, RAM32 (`tests/mem/fd190_probe.c`, ld
-  `--wrap=func_000FD190`). Every array release ran on the EE main thread (KOS `[kernel]`); none ran on a loader,
+- **Thread (measured).** COLD=1 build, b5 objects, PS2 layout, RAM32 (a printf `--wrap=func_000FD190` probe, removed
+  2026-12-13 with the RAM32 era). Every array release ran on the EE main thread (KOS `[kernel]`); none ran on a loader,
   RPC or sound thread:
   - before `DC heapcfg 1`: four config-0 TEMP_SMALL arrays (holders 0xCAF6C8 STATIC via func_00462610, 0x87F808
     .bss via StartupDump_UpdateLoad, two element dtors);
@@ -697,9 +698,10 @@ flag and ONE saved SR mask, while on the EE (and for a KOS thread's SR) the inte
 **Fix** (`src/mem/ps2_eie_per_thread.patch`, lead file dc_ps2kernel.c): EIE is read from the current SR.IMASK; DI
 masks, EI unmasks (`irq_disable()` / `irq_enable()`); no global state. DI twice + EI once = enabled, as on the EE.
 
-**Test** `tests/mem/eitest.c` (`make -C tests/mem build-mem/eitest.elf build-mem/eitest_old.elf`; no FULLMMU): the
-scenario above with the real dc_ps2kernel.c. Tree copy (`eitest_old`): 5 FAIL, among them "M after EI: eie 1
-masked 1 (masked for good)" and "B's DI did not mask B". Patched (`eitest`): 11/11 PASS.
+**Test** `tests/mem/eitest.c` (`make -C tests/mem build-mem/eitest_old.elf`, the tree's dc_ps2kernel.c; no FULLMMU):
+the scenario above with the real dc_ps2kernel.c. Pre-patch tree: 5 FAIL, among them "M after EI: eie 1 masked 1
+(masked for good)" and "B's DI did not mask B". Patched: 11/11 PASS. The patch is integrated; eitest_old does not
+link until eitest.c stubs dc_ee_run_k, dc_ee_run_di, dc_ps2k_pending, dc_ps2k_thread_poll.
 
 **In-game evidence** (cz4, 2026-12-08: the b15 cold-game link with the OLD global-EIE dc_ps2kernel.c plus a
 logger, `build-mem/cz4/dc_ps2kernel_diag.c`; plain COLD.BIN, FULLMMU, RAM32; emulator numbers). Boot 1 stopped at
@@ -891,8 +893,9 @@ build were running.
     RAM snapshot at each lookup. An unbacked page reads as unmapped.
   - Without the harness patch, any ANON build's wait_mem on PS2 data is right only by luck. That includes the
     1 MiB grain: heap addresses above 0xA00000 had no mapping at all.
-  - Self-test: tests/mem/anon_heap_selftest.pad reads the MTitle object on the heap through D_00872CAC
-    (+0x84 == 60.0f, +0x80 idle counter >= 600).
+  - Self-test: tests/input/title_state.pad reads the MTitle object on the heap through D_00872CAC
+    (+0x84 == 60.0f, +0x80 idle counter >= 600) and expects "vmem: anon table va 00800000" (it replaced
+    tests/mem/anon_heap_selftest.pad, 2026-12-13).
 
 **Integration suite** (2026-12-09; b19 objects + the patch sources; FULLMMU, RAM32; private harness copy with
 harness_anon_table.patch; build-mem/anon_suite.sh; emulator numbers).

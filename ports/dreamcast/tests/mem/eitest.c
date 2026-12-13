@@ -2,8 +2,8 @@
  * On the EE, Status.EIE is part of each thread's context, as SR is for a KOS thread. Scenario of the in-game
  * "paged fault with interrupts masked" fatal: thread M executes DI and blocks inside it (a kernel service waits),
  * thread B runs its own DI/EI critical section, M resumes and executes EI. M must end unmasked.
- * Built twice: eitest.elf includes the PATCHED dc_ps2kernel.c (EI_SRC), eitest_old.elf the tree's copy (the global
- * EIE flag: M stays masked for good). No FULLMMU needed.
+ * eitest_old.elf includes the tree's dc_ps2kernel.c (EI_SRC; the per-thread EIE patch is integrated, so all checks must
+ * pass; the pre-patch global EIE flag left M masked for good). No FULLMMU needed.
  * Serial: "TEST <name> PASS|FAIL", "EITEST DONE <fails>". */
 #include EI_SRC
 #include <kos/sem.h>

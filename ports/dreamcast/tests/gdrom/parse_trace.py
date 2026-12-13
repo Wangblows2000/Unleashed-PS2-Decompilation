@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Summarise the ADXF trace ("ADXF T <ms> ...") of a game run (tests/gdrom/game.mk).
+"""Summarise the ADXF trace ("ADXF T <ms> ...") of a game run (an ADXFTRACE=1 build).
 usage: parse_trace.py serial.txt [ids_out.txt]
 Prints load bursts (events closer than GAP ms), files/sectors per burst, caller-blocked time and read latency.
 old variant: 'openafs ID P sync N us', 'read P sct N -> R sync N us' (caller blocked for the whole read).

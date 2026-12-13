@@ -11,11 +11,12 @@ Root instructions: `/home/wobbles/Desktop/unleashedps2/CLAUDE.md` (authoritative
 **Rules:** stock 16 MiB only (`RAM32=1` / `--ram32` are hard errors); no new build switches (proven paths are the defaults, superseded paths are deleted); all translation/conversion at build time, nothing at runtime; stability (crashes, load times, transitions) before perf.
 **Pipeline:** `. ./env.sh && tools/memguard.sh 4200 env MEMGUARD_EXCL=gamelink make -j6 gdi` -> `build/gdi/disc.gdi` (extract -> textures -> AFS -> audio -> PSDATA -> gamelink translate/compile/link -> overlays -> GDI -> `tools/validate_gdi.py`). Asset stages are stamps in `build/stamps/`; game objects are cached per unit (`tools/gamelink.py` OBJ_RECIPE: bump to force a full rebuild). The SH-4 runs AOT-compiled code only.
 - `MOVIES=0` (default): dev GDIs carry stub movies. `make MOVIES=1 gdi` = final master with real movies. `make cdi` (CD-R) is low priority; the GDI cap is 1 GiB.
-- `make run` boots build/gdi in flycast; `make test_vu0` host VU0 test; `make dist` release profile.
+- `make run` launches build/gdi in flycast (no verdict); `make test-host` host test bundle (minutes); `make test_vu0` host VU0 test; `make dist` release profile.
 ```
-python3 tools/input/run_script.py tests/stage/dragon_road_a1.pad build/gdi/disc.gdi --out build/run_dr --wall 2400 --png-every 60
-tools/gates.sh N     # per-build gate chain: snapshot to build-snap/bN_gdi, title_idle/bgm, stock Flycast, DR+bench, stage 0x12, VMU save/reload
+python3 tools/input/run_script.py tests/stage/dragon_road_a1.pad build/gdi/disc.gdi --out build/run_dr --wall 2400 --png-every 600
+tools/gates.sh N
 ```
+- `tools/gates.sh N`: the per-build gate = asset sanity (`tools/check_assets.py`) + test-host + 4 emulator runs: DR (title BGM, SYS create, bench + symbolize + audio verdicts), stage 0x12 load, VMU save->reload, title BGM loop seam (no-VMU path). Exit = failures (a failed emulator run is retried once; pass on retry is logged in FLAKY). On the Deck: `tools/deck/deck.sh run gN -- tools/gates.sh N`. On-demand tests per changed path: docs/TESTING.md.
 - Debug switches (dev instruments only, all off by default and forced off by `make dist`; the "no new switches" rule is about feature/perf paths, not these). Changing one rewrites `build/config.stamp` and rebuilds what it affects:
   - `DIAG=1` boot diagnostics (`src/platform/dc_diag_cd.c` wrappers, heap descriptor watch).
   - `TRACE=1` per-entry `dc_trace` store in translated functions, so fault reports show the call trail (costs CPU).

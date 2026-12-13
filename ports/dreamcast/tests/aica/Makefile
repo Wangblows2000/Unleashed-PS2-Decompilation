@@ -9,7 +9,7 @@ CF := $(KOS_CFLAGS) -I$(P)/src -Wall -O2 -fno-strict-aliasing
 AICA_SRC := iop_env iop_libsd vag_adpcm aica_sd sndf sebank
 AICA_OBJ := $(addprefix $(B)/obj/,$(addsuffix .o,$(AICA_SRC))) $(B)/obj/sndfi_gen.o
 
-all: $(B)/test_sndf.elf $(B)/test_sndf_conv.elf $(B)/test_sndf_conv_cpu.elf $(B)/test_ast.elf $(B)/test_ast_odd.elf $(B)/test_adxt.elf $(B)/test_movie.elf
+all: $(B)/test_sndf.elf $(B)/test_sndf_conv.elf $(B)/test_ast.elf $(B)/test_ast_odd.elf $(B)/test_adxt.elf $(B)/test_movie.elf
 
 $(B)/obj/%.o: $(P)/src/aica/%.c $(wildcard $(P)/src/aica/*.h)
 	@mkdir -p $(B)/obj
@@ -38,9 +38,6 @@ $(B)/banks_conv.S: $(B)/conv/stamp mkbanks.py
 $(B)/obj/banks_conv.o: $(B)/banks_conv.S
 	kos-cc -c $< -o $@
 $(B)/test_sndf_conv.elf: $(B)/obj/test_sndf.o $(B)/obj/banks_conv.o $(B)/obj/dc_dma.o $(AICA_OBJ)
-	kos-cc -o $@ $^ -lm
-# same without src/dma: sound RAM uploads by CPU copy (transfer cost comparison)
-$(B)/test_sndf_conv_cpu.elf: $(B)/obj/test_sndf.o $(B)/obj/banks_conv.o $(AICA_OBJ)
 	kos-cc -o $@ $^ -lm
 $(B)/obj/test_sndf.o: test_sndf.c
 	kos-cc $(CF) -c $< -o $@
