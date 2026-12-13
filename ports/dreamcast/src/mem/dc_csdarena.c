@@ -11,8 +11,8 @@
  * (D_00873170: csd SetAllocator func_0028DEC0 / GetAllocator func_0028DEE0; func_0028DEF0 = slot 7 -> slot 3, the
  * aligned slot 5 -> slot 3). Its wrap sends the calls on that object that the original Heap_Alloc would put in TEMP
  * itself (heap stack top 11; not the TEMP_SMALL path: flag bit 0 and size < 0x401) to the game's own block allocator
- * (func_000D5BE0) on a 13th heap descriptor whose memory is CA_SIZE bytes at CA_VA: the PS2 VA hole above EndOfHeap
- * (0x01F30000 .. 0x02000000, the original crt0 main stack, unused on DC), mapped DIRECT (64 KiB pages, the three EE
+ * (func_000D5BE0) on a 13th heap descriptor whose memory is CA_SIZE bytes at CA_VA, in the PS2 VA hole above
+ * EndOfHeap (0x01F30000 .. 0x02000000, the original crt0 main stack, unused on DC), mapped DIRECT (64 KiB pages, the three EE
  * views like the old DIRECT window) onto one block carved from the ANON pool at the first such call. Never paged:
  * no restores, no stores, no zram for those bytes; the pool is CA_SIZE smaller, the TEMP pages the data used to
  * share are left to their other owners (or never touched).
@@ -43,7 +43,8 @@ static int ca_map(uint32_t va, uint32_t phys, uint32_t size) {   /* EE views 0, 
 }
 #endif
 #define CA_VA    0x01F30000u      /* PS2_HEAP_END (src/platform/dc_psmem.c): ANON ends here */
-#define CA_SIZE  0x000D0000u      /* up to 0x02000000: 13 frames */
+#define CA_SIZE  0x00090000u      /* 9 frames (i23): all of night's TEMP CSD set (530 KiB), DR's first-loaded project
+                                   * blocks (233 + 202 + 75 KiB, the most-read ones); the rest falls back to TEMP */
 #define DESC     0x00877280u      /* 12 x 0x30 heap descriptors */
 #define TEMP_D   (DESC + 11u * 0x30u)
 #define HSTK     0x00872C90u      /* u8 heap stack; top index at HTOP (Heap_Alloc, src/gameplay/Heap_Alloc_000D6550.cpp) */

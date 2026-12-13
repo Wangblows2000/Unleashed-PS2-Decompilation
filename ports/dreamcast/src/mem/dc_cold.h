@@ -19,7 +19,8 @@ extern "C" {
 
 int dc_cold_init(const char *path, unsigned nframes);   /* 0 ok / no cold section; -1 error (printed) */
 #ifndef DC_COLD_FRAMES
-#define DC_COLD_FRAMES 16u                               /* 64 KiB frames passed to dc_cold_init by main.c */
+#define DC_COLD_FRAMES 32u                               /* 64 KiB frames passed to dc_cold_init by main.c (i12: 16 -> 32,
+                                                          the gameplay cluster pinned + the rest; carve pays the 1 MiB) */
 #endif
 int dc_cold_prealloc(unsigned nframes);                  /* frame pool before dc_psmem sizes the heap (0 ok / no .cold) */
 int dc_cold_contains(uint32_t addr);                     /* addr inside the linked .cold range */

@@ -46,6 +46,7 @@
 #ifdef _arch_dreamcast
 #include "dc_disc.h"
 #include <kos/thread.h>
+#include "dc_stackguard.h"   /* dc_thd_create: guarded worker stack */
 #include "../mem/dc_vmem.h"   /* dc_vm_note_file: finished reads make covered ANON pages CLEAN (docs/MEMORY_FIT.md section 17) */
 #include <kos/mutex.h>
 #include <kos/cond.h>
@@ -924,8 +925,9 @@ static void start_job(ADXF f) {
         return;
     }
     if (!g_worker) {
-        static kthread_attr_t at = { .create_detached = true, .stack_size = 16384, .prio = PRIO_DEFAULT + 1, .label = "adxf" };
-        g_worker = thd_create_ex(&at, worker, 0);
+        /* g57 stk: hw 1332 B (inflate + disc submit): 8 KiB, canary-guarded (docs/MEMORY_FIT.md 21, i23) */
+        static const kthread_attr_t at = { .create_detached = true, .stack_size = 8192, .prio = PRIO_DEFAULT + 1, .label = "adxf" };
+        g_worker = dc_thd_create(&at, worker, 0);
         if (!g_worker) { run_z(f); return; }
     }
     mutex_lock(&g_am);

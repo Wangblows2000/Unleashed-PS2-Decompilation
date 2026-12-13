@@ -130,7 +130,7 @@ GAME_WRAPS += func_0067B5B0
 GAME_WRAPS += func_00285930 func_002859A0 RbTree_InsertNode_U32KeyScenePtr2 func_00285CC0 func_00285E60
 # KOS heap full -> spill arenas carved from the ANON pool (src/mem/dc_kosspill.c; dc_psmem.c reserve 256 KiB smaller)
 GAME_WRAPS += malloc free calloc realloc memalign
-# CSD library blocks bound for TEMP -> a never-paged 832 KiB arena (DIRECT, carved from the ANON pool) on a 13th heap
+# CSD library blocks bound for TEMP -> a never-paged 576 KiB arena (DIRECT, carved from the ANON pool) on a 13th heap
 # descriptor with TEMP's lifetime: the HUD's per-frame project / scene / cast reads stop faulting (src/mem/dc_csdarena.c)
 GAME_WRAPS += func_00222D40
 GAME_WRAPS += $(if $(filter 1,$(PROF)),func_00681890)   # PROF: strcmp callers of game code, "PROF SC" (src/prof/dc_prof.c)

@@ -203,7 +203,8 @@ IMP(thbase_6) {                           /* StartThread(tid, arg) */
     (void)a2; (void)a3; (void)sp;
     if (a0 < 1 || a0 > MAXTH || !th[a0].used) return (u32)-1;
     th[a0].arg = a1;
-    kthread_attr_t at = { .create_detached = true, .stack_size = 16384, .prio = IOP_PRIO, .label = "iop" };
+    /* g57 stk: hw 776 B over the three driver threads: 8 KiB (docs/MEMORY_FIT.md 21, i23) */
+    kthread_attr_t at = { .create_detached = true, .stack_size = 8192, .prio = IOP_PRIO, .label = "iop" };
     th[a0].k = thd_create_ex(&at, th_main, (void *)(uintptr_t)a0);
     return th[a0].k ? 0 : (u32)-1;
 }

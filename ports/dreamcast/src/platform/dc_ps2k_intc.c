@@ -5,6 +5,7 @@
  *  VBLANK_START (2) and VBLANK_END (3) both fire at the DC vblank.
  *  Syscall numbers/contracts follow ps2sdk ee/kernel (syscallnr.h, kernel.S); negative numbers = "i" variants. */
 #include "dc_ps2k.h"
+#include "dc_stackguard.h"   /* dc_thd_create: guarded intc stack */
 #include "../mem/dc_vmem.h"   /* dc_vm_tcg_self: page-in fills in handlers save / restore the translated-call globals */
 #include <kos.h>
 #include <kos/thread.h>
@@ -313,9 +314,11 @@ static void intc_init(void) {
     if (done) return;
     done = 1;
     sem_init(&intc_wake, 0);
-    intc_thr = thd_create(0, intc_thread, 0);
-    if (intc_thr) thd_set_label(intc_thr, "intc");   /* stk: / PROF T lines; stack unchanged (KOS default) */
-    thd_set_prio(intc_thr, 1);
+    {   /* g57 stk: hw 1772 B (DR + night, game handlers + a page-in): 8 KiB instead of the KOS default 32 KiB,
+         * canary-guarded (docs/MEMORY_FIT.md 21, i23) */
+        static const kthread_attr_t at = { .create_detached = false, .stack_size = 8192, .prio = 1, .label = "intc" };
+        intc_thr = dc_thd_create(&at, intc_thread, 0);
+    }
     vblank_handler_add(vblank_irq, 0);
 }
 uint32_t dc_vblank_count(void) { intc_init(); return vblank_count; }   /* GS CSR.FIELD and frame pacing */

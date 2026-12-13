@@ -1946,6 +1946,47 @@ against a reference copy. It checks:
   - "psmem: ANON" pool 832 KiB smaller than b59's; no "FATAL out of ANON frames", no HEAP EXHAUSTED, HUD pixels
     unchanged.
 
+**i23: 1 MiB for code frames (resident i12: DC_COLD_FRAMES 16 -> 32).**
+- Why: code paging is the top cost now. g57 (b57a): DR play touches 33-36 .cold pages per window with 12 unpinned
+  frames, so about 555 L2 copies/s at 300 us each (31 ms per frame). At night, disc code page-ins run at 15-19/s.
+- Where the RAM comes from: the ANON pool. dc_cold_prealloc takes the frames before dc_psmem sizes the pool, so 16 more
+  frames make the pool 1 MiB smaller with no other change.
+  - g57 data side: ANON restores about 0/s in DR and night play.
+  - Per 2 s window, 176-190 frames are resident but only 143-148 (DR) or 158-164 (night) are touched. That leaves 30-36
+    (DR) or 25-32 (night) untouched frames, plus 3-6 free. The clock compresses the untouched ones once.
+- Offsets in i23 (real cuts, about 5 frames):
+  - CSD arena 832 -> 576 KiB (4 frames). Night's TEMP CSD set is 530 KiB; DR's first-loaded project blocks are
+    233 + 202 + 75 KiB, the most-read ones. The rest falls back to TEMP. With data paging near 0 in g57, the arena only
+    matters under pressure.
+  - Thread stacks from the g57 stk: census (DR + night): 68 KiB in all. PSHEAP_RESERVE_ANON is 64 KiB smaller (release
+    384 -> 320, dev 1024 -> 960).
+
+    | Thread | Old | New | hw (B) |
+    |---|---|---|---|
+    | intc | 32 KiB | 8 KiB | 1772 |
+    | iop x3 | 16 KiB | 8 KiB | 776 |
+    | adxf | 16 KiB | 8 KiB | 1332 |
+    | aica-adxt | 16 KiB | 8 KiB | 808 |
+    | pad | 12 KiB | 8 KiB | 660 |
+
+    intc, adxf and aica-adxt are canary-guarded now (dc_thd_create). The iop threads keep KOS-owned stacks (the driver
+    may restart them).
+  - Not cut:
+    - mcserv (hw 7376 B of 16 KiB; no VMU-save numbers in g57).
+    - gdrom and iop-timer (8 KiB).
+    - cold-rate (12 KiB, hw 908 B; resident's file).
+    - The EE threads (4 x the PS2 size, 8-32 KiB, hw at most 1748 B; dc_ps2k_thread.c).
+- Net ANON pool against b59: -16 (code) - 9 (arena, which takes about 9 frames of CSD data out of ANON) + 1 (stacks).
+  The scheduler's 56 KiB serial ring is about -1 more.
+  - Expected headroom over the touched set: about 30 frames in DR and about 15 at night.
+- **Gate checks.**
+  - DR and night "anon: rate": restores under 10/s in play; "frames free" above 0.
+  - No "FATAL out of ANON frames" and no "zram: full".
+  - "kosspill:" arenas in play at most 1, failed 0.
+  - No "STACK GUARD BREACHED".
+  - PROF stk: hw of the trimmed threads under 50% of 8 KiB.
+  - "cold: rate": L2 copies and disc page-ins down (resident's gate).
+
 ## Needs physical hardware
 
 - UTLB/ITLB miss cost: the emulator gives 4.2 µs per soft miss including a flush.

@@ -37,7 +37,7 @@ extern u32 ca_desc_addr(void); extern int ca_state(void); extern void ca_stats(u
 #define B(a) (*(volatile unsigned char *)(a))
 #define DESC(i) (0x877280u + (u32)(i) * 0x30u)
 #define CA_VA 0x01F30000u
-#define CA_SIZE 0x000D0000u
+#define CA_SIZE 0x00090000u
 #define CSD_OBJ 0x00901000u
 #define OTHER_OBJ 0x00901100u
 static const u32 lay1[12][2] = {   /* g55 DR heap config 1 (HL R 1) */

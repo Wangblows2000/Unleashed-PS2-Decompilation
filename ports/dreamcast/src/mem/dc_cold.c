@@ -71,7 +71,7 @@ static int cold_read(uint32_t sct, uint32_t nsct, void *buf) {
  * masked per 256-byte block while FPSCR.SZ = 1. Slot bookkeeping is done with interrupts masked (page-ins come from
  * several threads, the release from the texture backend); a slot being copied is busy and is neither reused nor
  * freed. */
-#define L2_HEAD  18u                         /* pinned head pages */
+#define L2_HEAD  20u                         /* pinned head pages: the gameplay tiers, menu loops and stage loads (i12) */
 #define L2_MAX   128u                        /* slot table (8 MiB: never the limit) */
 #define L2_KEEP  (256u << 10)                /* free VRAM the victims leave to the texture allocators */
 #define L2_BLK   (DC_VM_FRAME + 64u)         /* VRAM taken per victim slot, with the pvr_mem chunk overhead */
@@ -538,7 +538,8 @@ uint32_t dc_cold_pageins(void) { return pageins; }   /* dc_hud: page-ins since b
 
 /* Always on: one line every 2 s while page-ins happen ("cold: rate 3.5 pi/s (7 in 2.0 s, total 412, fill 21934 ms)"), so
  * every serial log shows the paging rate of each phase (steady phases should print nothing). */
-/* Gameplay core (memory plan item 6): .cold tiers fixed at build time (coldsplit.py symbols __cold_tier_NAME from the
+/* Gameplay cluster (memory plan item 6, i12: the whole cluster [__cold_tier_play, __cold_tier_menu), core first, up to the pin
+ * limit; with 32 frames 20 pin, so stage play runs without frame thrash). Gameplay core: .cold tiers fixed at build time (coldsplit.py symbols __cold_tier_NAME from the
  * "#tier" lines of src/mem/cold_order.txt, tests/mem/coldtiers.py). [__cold_tier_play, __cold_tier_night) = code run in
  * at least half of the steady day-stage gameplay windows, [__cold_tier_night, __cold_tier_pt) = the same for night
  * (Werehog) stages, not already in the day core (__cold_tier_pt starts the gameplay code the menus share, which is not
@@ -553,6 +554,7 @@ extern char __cold_tier_play[] __asm__("__cold_tier_play") __attribute__((weak))
 extern char __cold_tier_night[] __asm__("__cold_tier_night") __attribute__((weak));
 extern char __cold_tier_play2[] __asm__("__cold_tier_play2") __attribute__((weak));
 extern char __cold_tier_pt[] __asm__("__cold_tier_pt") __attribute__((weak));
+extern char __cold_tier_menu[] __asm__("__cold_tier_menu") __attribute__((weak));
 #define MODE_VA     0x0087099Cu
 #define MODE_ACTION 4u
 #define NIGHT_VA    0x0087F7C4u
@@ -567,19 +569,23 @@ static uint32_t game_word(uint32_t va, int *ok) {             /* a PS2 data-wind
     else if (k) *ok = 0;
     return m;
 }
+#define PW_MAX 24u   /* pages listed at stage entry: core first, then the rest of the gameplay cluster (pinned up to the
+                      * pin limit, frames - DC_VM_PIN_SPARE; past it they are only copied in and the clock keeps them) */
 static void play_watch(void) {
-    static uint32_t other, next, tries, active, pg[16];
+    static uint32_t other, next, tries, active, pg[PW_MAX];
     if (!__cold_tier_play || !__cold_tier_night || !__cold_tier_play2 || !cold_lo) return;
     int ok;
     uint32_t m = game_word(MODE_VA, &ok);
     if (!ok) return;
     uint32_t d0 = (uint32_t)(uintptr_t)__cold_tier_play & ~(DC_VM_FRAME - 1), d1 = (uint32_t)(uintptr_t)__cold_tier_night;
     uint32_t n0 = d1 & ~(DC_VM_FRAME - 1), n1 = (uint32_t)(uintptr_t)(__cold_tier_pt ? __cold_tier_pt : __cold_tier_play2);
+    uint32_t e = __cold_tier_menu ? ((uint32_t)(uintptr_t)__cold_tier_menu + DC_VM_FRAME - 1) & ~(DC_VM_FRAME - 1) : n1;   /* cluster end */
+    if (e < n1) e = n1;
     uint32_t ms = 0, mp = m == MODE_ACTION ? game_word(MS_PTR_VA, &ok) : 0;
     if (mp && ok) ms = game_word(mp + 0x1C, &ok);
     if (m != MODE_ACTION || !ok || ms != MS_PLAY) {           /* not in gameplay: release the core */
         if (m && m != MODE_ACTION) other = 1;
-        if (core_pinned) dc_vm_pin(d0, n1 - d0, 0);
+        if (core_pinned) dc_vm_pin(d0, e - d0, 0);
         core_pinned = 0; active = 0;
         return;
     }
@@ -588,9 +594,12 @@ static void play_watch(void) {
         active = 1; next = 0; tries = 0; core_pages = 0;
         core_night = game_word(NIGHT_VA, &ok) == 1 && ok;
         if (core_night)
-            for (uint32_t va = n0; va < n1 && core_pages < 16; va += DC_VM_FRAME) pg[core_pages++] = va;
-        for (uint32_t va = d0; va < d1 && core_pages < 16; va += DC_VM_FRAME)
-            if (!core_night || va != n0) pg[core_pages++] = va;   /* n0 may share a page with the day core's end */
+            for (uint32_t va = n0; va < n1 && core_pages < PW_MAX; va += DC_VM_FRAME) pg[core_pages++] = va;
+        for (uint32_t va = d0; va < e && core_pages < PW_MAX; va += DC_VM_FRAME) {   /* day core, then pt + play2 */
+            uint32_t k = 0;
+            while (k < core_pages && pg[k] != va) k++;
+            if (k == core_pages) pg[core_pages++] = va;   /* not listed yet (the night pages, n0 shared with the core) */
+        }
     }
     while (next < core_pages && tries < 64) {                /* copy in (L2 head) and pin, one page at a time */
         uint32_t va = pg[next];
@@ -667,13 +676,13 @@ int dc_cold_init(const char *path, unsigned nframes) {
     uint32_t size = (cold_hi - cold_lo + DC_VM_FRAME - 1) & ~(DC_VM_FRAME - 1);
     if (dc_vm_add_paged(cold_lo, size, NULL, cold_fill, NULL) != 0) { printf("cold: add_paged failed\n"); return -1; }
     /* Stacks: a rate line (printf) plus play_watch's page touches (a cold-code or dropped-page fault runs the pager on
-     * this stack, ~3 KiB) need far less than the KOS default 32 KiB: 12 KiB, canary-guarded (docs/MEMORY_FIT.md 21,
+     * this stack, ~3 KiB) need far less than the KOS default 32 KiB: 12 KiB (cold-rate 8 KiB: g57 high water 908 B), canary-guarded (docs/MEMORY_FIT.md 21,
      * i14; PROF builds print the high water as "stk: cold-rate"). */
 #ifdef DC_COLD_REPORT
     { static const kthread_attr_t at = { .create_detached = true, .stack_size = 12288, .prio = PRIO_DEFAULT, .label = "cold-report" };
       dc_thd_create(&at, reporter, NULL); }
 #endif
-    { static const kthread_attr_t at = { .create_detached = true, .stack_size = 12288, .prio = PRIO_DEFAULT, .label = "cold-rate" };
+    { static const kthread_attr_t at = { .create_detached = true, .stack_size = 8192, .prio = PRIO_DEFAULT, .label = "cold-rate" };
       dc_thd_create(&at, rate_reporter, NULL); }
     printf("cold: .cold %#lx..%#lx (%lu KiB) paged from %s (plain image), %u x 64 KiB frames\n", (unsigned long)cold_lo,
            (unsigned long)cold_hi, (unsigned long)((cold_hi - cold_lo) >> 10), path, nframes);
