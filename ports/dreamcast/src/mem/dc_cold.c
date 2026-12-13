@@ -376,17 +376,20 @@ uint32_t dc_cold_pageins(void) { return pageins; }   /* dc_hud: page-ins since b
  * "#tier" lines of src/mem/cold_order.txt, tests/mem/coldtiers.py). [__cold_tier_play, __cold_tier_night) = code run in
  * at least half of the steady day-stage gameplay windows, [__cold_tier_night, __cold_tier_play2) = the same for night
  * (Werehog) stages, not already in the day core. Both lie in the L2 head (VRAM, read at boot), as do the rest of the
- * gameplay cluster, the menu loops and the stage-load code: pinning reads no disc. When the game enters an action stage
- * (mode word 0x0087099C turns 4 = MActionSonic after another mode; boot also starts at 4), this thread copies the
- * core of that stage type into frames and pins them (dc_vm_pin; night: its own core first, then the day core, which
- * holds the shared engine code), up to the pin limit; any other mode unpins them. Stage type: the stage record's
- * night flag (0x0087F7C4, 1 = night), the same for every stage. */
+ * gameplay cluster, the menu loops and the stage-load code: pinning reads no disc. When gameplay starts (mode word
+ * 0x0087099C = 4 = MActionSonic after another mode, boot also starts at 4, and the action mode's state word
+ * [0x00872CAC]+0x1C = 8 = play), this thread copies the core of that stage type into frames and pins them (dc_vm_pin;
+ * night: its own core first, then the day core, which holds the shared engine code), up to the pin limit; anything
+ * else (load states 1-7, a restart, any other mode) unpins them, so the stage load keeps every frame for the load
+ * code. Stage type: the stage record's night flag (0x0087F7C4, 1 = night), the same for every stage. */
 extern char __cold_tier_play[] __asm__("__cold_tier_play") __attribute__((weak));
 extern char __cold_tier_night[] __asm__("__cold_tier_night") __attribute__((weak));
 extern char __cold_tier_play2[] __asm__("__cold_tier_play2") __attribute__((weak));
 #define MODE_VA     0x0087099Cu
 #define MODE_ACTION 4u
 #define NIGHT_VA    0x0087F7C4u
+#define MS_PTR_VA   0x00872CACu                               /* action mode object; +0x1C = its state word */
+#define MS_PLAY     8u
 static uint32_t core_pinned, core_pages, core_night;
 static uint32_t game_word(uint32_t va, int *ok) {             /* a PS2 data-window word without backing a page */
     uint32_t m = 0;
@@ -404,8 +407,10 @@ static void play_watch(void) {
     if (!ok) return;
     uint32_t d0 = (uint32_t)(uintptr_t)__cold_tier_play & ~(DC_VM_FRAME - 1), d1 = (uint32_t)(uintptr_t)__cold_tier_night;
     uint32_t n0 = d1 & ~(DC_VM_FRAME - 1), n1 = (uint32_t)(uintptr_t)__cold_tier_play2;
-    if (m != MODE_ACTION) {                                   /* outside an action stage: release the core */
-        if (m) other = 1;
+    uint32_t ms = 0, mp = m == MODE_ACTION ? game_word(MS_PTR_VA, &ok) : 0;
+    if (mp && ok) ms = game_word(mp + 0x1C, &ok);
+    if (m != MODE_ACTION || !ok || ms != MS_PLAY) {           /* not in gameplay: release the core */
+        if (m && m != MODE_ACTION) other = 1;
         if (core_pinned) dc_vm_pin(d0, n1 - d0, 0);
         core_pinned = 0; active = 0;
         return;

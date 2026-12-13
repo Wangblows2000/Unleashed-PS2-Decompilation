@@ -142,6 +142,13 @@ for n in sorted(man):
     check(f'image {n}: DCO2 header / page sums, window 0x{va:08X} ({npg} pages), {nfn} functions -> own func_X, '
           f'{nown} own + {nmain} main code-pointer words in range, 0 trap stubs',
           hdr_ok and tab_ok and patch_ok and rep.get('traps') == [], dict(hdr=hdr_ok, tab=tab_ok, patch=patch_ok, traps=rep.get('traps')))
+    if os.path.exists(e0):   # no function spans two 64 KiB pages (demand-paged frames; tools/overlays.py crossing)
+        span = []
+        for l in subprocess.run(['sh-elf-nm', '-S', e0], capture_output=True, text=True).stdout.splitlines():
+            f = l.split()
+            if len(f) == 4 and f[2] in 'Tt' and int(f[1], 16) and int(f[0], 16) >> 16 != (int(f[0], 16) + int(f[1], 16) - 1) >> 16:
+                span.append(f[3])
+        check(f'image {n}: no function spans two 64 KiB pages', not span, span[:6])
     desc[n] = dict(load=load, cstart=cstart, fend=fend, fn=[a for a, _ in tab], main={(at, t) for at, _, t in mainp})
 
 # 3 main-code references

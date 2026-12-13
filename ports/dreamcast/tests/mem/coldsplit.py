@@ -16,6 +16,14 @@ usage: coldsplit.py OBJS_LIST HOT.txt OUT.ld [--ldscript KOS.xc] [--objdir DIR .
              default src/mem/pinned.txt, always applied unless --no-pinned
 Unit of placement: a game object (one translated function per file, plain .text) is cold unless it defines a hot
 name; a function-sections object is split per .text.<name> section. .rodata/.data stay resident (not paged).
+No unit straddles a 64 KiB .cold page boundary: the script places them at addresses computed here from each input
+section's size and alignment (readelf). A unit that would cross waits while later units of the same tier that fit fill
+the page's end (up to 512 looked ahead), then starts at the next page (". = ALIGN(0x10000)").
+A function, its literal pool and its delay slots then lie in one page, so one frame: it never needs two pages
+resident, and no code block of Flycast's dynarec spans two frames (a jsr whose delay slot is the next page's first
+instruction let the dynarec bind that block's literal loads from the next page to the physical frame that page held at
+compile time; after the page moved to another frame the block read whatever page the old frame held: b52 + resident
+i2..i4 night 0x3C, call through page 20's word at page 19 +0xd0). A unit larger than 64 KiB starts on a page boundary.
 """
 import sys, os, subprocess
 
@@ -34,6 +42,18 @@ def nm_defs(files):
             p = rest.split()
             if len(p) == 4 and p[2] in 'Tt':
                 out.setdefault(f, []).append((p[3], int(p[1], 16)))
+    return out
+
+def text_info(files):
+    """object -> {section name: (size, alignment)} of its .text* sections (readelf, batched)"""
+    out = {}
+    for i in range(0, len(files), 400):
+        cur = None
+        for l in subprocess.run([READELF, '-SW'] + files[i:i + 400], capture_output=True, text=True).stdout.splitlines():
+            if l.startswith('File: '): cur = out.setdefault(l[6:].strip(), {}); continue
+            p = l.replace('[ ', '[').split()
+            if cur is not None and len(p) > 7 and p[0].startswith('[') and p[1].startswith('.text') and p[2] == 'PROGBITS':
+                cur[p[1]] = (int(p[5], 16), int(p[-1]))
     return out
 
 def text_sections(f):
@@ -95,16 +115,44 @@ def main():
     if order_f:   # function sections (VU1) in co-access order too; they stay after __cold_game_end
         cold_secs.sort(key=lambda fs: min(rank.get('_' + fs[1][6:], big), rank.get(fs[1][6:], big)))
     q = lambda s: '"' + s + '"'
+    info = text_info(cold_files + sorted({f for f, _ in cold_secs}))
+    pos, pads, pad_b, moved = VMA, 0, 0, 0
+    LOOK = 512                                   # units looked ahead (same tier) to fill the end of a page
+    def segment(units, out):
+        """place units (file, section) in order; a unit that would straddle a page boundary waits while later units of
+        the segment that fit fill the page's end, then starts on the next page"""
+        nonlocal pos, pads, pad_b, moved
+        units = [(f, sec) + info.get(f, {}).get(sec, (0, 1)) for f, sec in units]
+        al_up = lambda x, al: (x + al - 1) & ~(al - 1)
+        fits = lambda u: not u[2] or (al_up(pos, u[3]) & 0xFFFF) + u[2] <= 0x10000 or not (al_up(pos, u[3]) & 0xFFFF)
+        while units:
+            u = units[0]
+            if not fits(u):
+                j = next((j for j in range(1, min(len(units), LOOK)) if units[j][2] and fits(units[j])), 0)
+                if j:
+                    v = units.pop(j); pos = al_up(pos, v[3]) + v[2]; moved += 1
+                    out.append('    %s(%s)' % (q(v[0]), v[1])); continue
+                out.append('    . = ALIGN(0x10000);'); pads += 1; pad_b += 0x10000 - (al_up(pos, u[3]) & 0xFFFF)
+                pos = al_up(pos, 0x10000)
+            units.pop(0)
+            if u[2]: pos = al_up(pos, u[3]) + u[2]
+            out.append('    %s(%s)' % (q(u[0]), u[1]))
     body = ['  /* coldsplit.py: %d objects + %d sections cold (%d bytes), %d bytes hot */' % (len(cold_files), len(cold_secs), cold_b, hot_b),
             '  .cold 0x%08x : AT(0x%08x)' % (VMA, VMA), '  {', '    __cold_start = .;']
+    seg = []
     for f in cold_files:
-        while order_f and tiers and key[f] > tiers[0][0]: body.append('    __cold_tier_%s = .;' % tiers.pop(0)[1])
-        body.append('    %s(.text)' % q(f))
+        if order_f and tiers and key[f] > tiers[0][0]:
+            segment(seg, body); seg = []
+            while tiers and key[f] > tiers[0][0]: body.append('    __cold_tier_%s = .;' % tiers.pop(0)[1])
+        seg.append((f, '.text'))
+    segment(seg, body)
     body += ['    __cold_tier_%s = .;' % t for _, t in (tiers if order_f else [])]
     # game objects first, then the function-sections objects (VU1): [__cold_start, __cold_game_end) is game code only
     # (asynchronous EE preemption range, src/platform/dc_ps2k_thread.c, docs/ABI_AUDIT.md section 34)
     body += ['    __cold_game_end = .;']
-    body += ['    %s(%s)' % (q(f), s) for f, s in cold_secs]
+    segment(list(cold_secs), body)
+    print('coldsplit: no unit straddles a 64 KiB page: %d units moved up to fill page ends (same tier), %d page starts '
+          'moved, %d bytes of padding (computed end %#x)' % (moved, pads, pad_b, pos))
     body += ['    . = ALIGN(0x10000);', '    __cold_end = .;', '  }', '  . = LOAD_OFFSET;']
     src = open(ldscript).read()
     anchor = '. = LOAD_OFFSET;\n'
