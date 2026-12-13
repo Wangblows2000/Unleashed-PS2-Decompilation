@@ -1,6 +1,6 @@
 #!/bin/sh
 # memguard.sh <max-MiB> cmd args...  -- run a port job in a memory-capped systemd user scope.
-# All port jobs share dcport.slice (default 5400 MiB high / 6144 MiB max RAM, 768 MiB swap; raised 2026-12-09, user: use more of the hardware, then "raise the shared memory cap to 6GB"), leaving ~1.5 GiB for the
+# All port jobs share dcport.slice (default 6656 MiB high / 7168 MiB max RAM, 768 MiB swap; user 2026-12-13: "Up the ram limit on this machines builds to 7gb"), leaving ~1.5 GiB for the
 # desktop, the Claude processes and page cache. A runaway is OOM-killed inside its own cgroup instead of swap-thrashing
 # the laptop (freezes 2026-12-07/08: 3 agents each linked the whole game at once, ~1.1 GB ld RSS each).
 # Whole-game links are limited machine-wide (MEMGUARD_SLOTS at once, default 4): MEMGUARD_EXCL=<name> (auto-set to "gamelink" for commands that link the
@@ -28,7 +28,7 @@ if [ -n "$MEMGUARD_EXCL" ]; then
   done
 fi
 if systemd-run --user --scope -q --slice=dcport.slice true 2>/dev/null; then
-  systemctl --user set-property --runtime dcport.slice MemoryHigh=${DCPORT_HIGH:-5400M} MemoryMax=${DCPORT_MAX:-6144M} \
+  systemctl --user set-property --runtime dcport.slice MemoryHigh=${DCPORT_HIGH:-6656M} MemoryMax=${DCPORT_MAX:-7168M} \
     MemorySwapMax=${DCPORT_SWAP:-768M} 2>/dev/null
   # Disk: the laptop disk is a 7200 rpm HDD; port jobs run in the idle I/O class (mq-deadline honours it, with 10 s
   # aging against starvation) so the desktop app's own writes are never queued behind builds/emulators (2026-12-13

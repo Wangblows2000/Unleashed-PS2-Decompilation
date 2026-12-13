@@ -21,9 +21,9 @@ wait_mode attract 5400
 press_until START mode title every 60 timeout 9000
 wait 1800
 png title_menu
-press DOWN
-wait 20
-press A
+press DOWN 20 30
+wait 60
+press A 20 30
 wait_mode option 2400
 mark options
 wait 120
