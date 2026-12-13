@@ -5,7 +5,7 @@ PORT  := $(abspath ../..)
 B     := $(PORT)/build-mem
 CFLAGS_T := $(KOS_CFLAGS) -O2 -Wall -I$(PORT)/src -I$(PORT)/src/platform
 
-# Host tests (no emulator; part of `make test-host`): make -C tests/mem heaprel_host csdmemo_host zram_rt zvram_rt
+# Host tests (no emulator; part of `make test-host`): make -C tests/mem heaprel_host csdmemo_host kosspill_host zram_rt zvram_rt
 all: $(B)/covtest_p.elf $(B)/vmtest.elf $(B)/coldtest_gdi/disc.gdi $(B)/coldtest_fatal_gdi/disc.gdi $(B)/htoptest.elf $(B)/eitest_old.elf $(B)/deltatest.elf
 
 $(B)/obj/%.o: %.c
@@ -156,6 +156,14 @@ csdmemo_host: $(B)/csdmemo_host
 	$(B)/csdmemo_host
 	$(B)/csdmemo_host_diag
 .PHONY: csdmemo_host
+# host test of src/mem/dc_kosspill.c (KOS heap spill arenas carved from the ANON pool: contents, alignment, overlap,
+# every arena back at the end)
+$(B)/kosspill_host: kosspill_host.c $(PORT)/src/mem/dc_kosspill.c
+	@mkdir -p $(dir $@)
+	gcc -O1 -Wall -no-pie -o $@ $<
+kosspill_host: $(B)/kosspill_host
+	$(B)/kosspill_host
+.PHONY: kosspill_host
 # host round trip of the ANON compressed store codec (src/mem/dc_zram.c built for x86; synthetic pages)
 $(B)/zram_rt: zram_rt.c $(PORT)/src/mem/dc_zram.c $(PORT)/src/mem/dc_zram.h
 	@mkdir -p $(dir $@)

@@ -233,11 +233,17 @@ MARK_RE = re.compile(r'^/\* SLUS_218\.46 0x([0-9A-F]{8})', re.M)
 TEXT_LO, TEXT_END = 0x000D0000, 0x006FF200   # original MIPS .text [0xD0000, 0x6FF1E0): words there are code
 ADDR_RE = re.compile(r'_([0-9A-F]{8})\.(cpp|c)$')
 
+UNIT_ORDER = os.path.join(PORT, 'src', 'game', 'unit_order.txt')
 def index():
+    """by_addr: address -> candidate units [(path, family instance or None)], in the order the walk tries them (the
+    first that compiles is linked). The walk is sorted and src/game/unit_order.txt fixes the order of the addresses
+    with several candidates: os.walk's readdir order differs between filesystems (b56: the laptop and a Deck tree
+    ordered 33 of 157 such addresses differently and linked different units at 4 of them)."""
     by_addr = {}
-    for d, _, fs in os.walk(SRC):
+    for d, dirs, fs in os.walk(SRC):
+        dirs.sort()
         if os.path.relpath(d, SRC).split(os.sep)[0] == 'templates': continue   # generator inputs (@A0@ placeholders), not units
-        for f in fs:
+        for f in sorted(fs):
             m = ADDR_RE.search(f)
             p = os.path.join(d, f)
             if m and '/families' in d and f.endswith('.cpp'):
@@ -256,6 +262,21 @@ def index():
                 t = open(p, errors='replace').read(); per = '#if FAMILY_INSTANCE' in t
                 for k, mm in enumerate(MARK_RE.finditer(t)):
                     by_addr.setdefault(int(mm.group(1), 16), []).append((p, k if per else None))
+    # unit_order.txt: `ADDR unit[:instance] ...` (paths relative to src/); listed candidates first in the listed order,
+    # the others after them in sorted path order (a new multi-candidate address is reported: add it to the file)
+    rank = {}
+    if os.path.exists(UNIT_ORDER):
+        for l in open(UNIT_ORDER):
+            l = l.split('#')[0].split()
+            if len(l) > 1: rank[int(l[0], 16)] = {c: i for i, c in enumerate(l[1:])}
+    unlisted = []
+    for a, v in by_addr.items():
+        if len(v) < 2: continue
+        r = rank.get(a)
+        if r is None: unlisted.append(a); continue
+        v.sort(key=lambda c: r.get(os.path.relpath(c[0], SRC) + ('' if c[1] is None else f':{c[1]}'), len(r)))   # stable
+    if unlisted: print(f'index: {len(unlisted)} addresses with several units not in {os.path.relpath(UNIT_ORDER, PORT)} '
+                       f'(sorted path order): ' + ' '.join(f'{a:08X}' for a in sorted(unlisted)[:12]))
     # Dreamcast-side C replacements (src/game/asm_c/<name>_<ADDR>.cpp) take priority over the decomp unit and the
     # binary translation for their address. Each is written to the translated ABI of its address (the prototype mips2c
     # emits) and proven equivalent by a host differential test against the translation of the original: the libgcc
@@ -308,6 +329,7 @@ def m2c_pool():   # spawn context: never fork this multi-threaded process
 def m2c_job(path, dst):
     import mips2c; return m2c_pool().submit(mips2c.pool_job, path, dst)
 # Per-unit source classification, cached across runs keyed on (mtime_ns, size) of the source (saved with the nm cache).
+UCC = []   # tools/unitcc.UnitCC of this run (PCH for mips2c units, Steam Deck compile slots); empty: plain local compiles
 UCL_PATH = os.path.join(OUT, 'unitclass.pickle'); _UCL = None; XARGS_KEY = '\0'.join(XARGS_NAMES)
 FPB_RE = re.compile(rb'func_0068[6-9][0-9A-Fa-f]{3}\b')
 FPB_PATH = os.path.join(OUT, 'fpbit_users.pickle')
@@ -643,7 +665,7 @@ def compile_one(path, inst, addr=None):
         fail = obj + '.fail'   # deterministic error for exactly these inputs: not recompiled on every run
         if os.path.exists(fail) and open(fail).read().split('\n', 1)[0] == key:
             stat_add('cache: known compile failure'); return None, open(fail).read().split('\n', 1)[1]
-        r = subprocess.run(cmd, capture_output=True, text=True)
+        r = UCC[0].compile(cmd, txt) if UCC else subprocess.run(cmd, capture_output=True, text=True)   # tools/unitcc.py
         if r.returncode:
             el = [l for l in r.stderr.splitlines() if 'error:' in l]
             err = el[0].split('error:', 1)[1].strip() if el else (r.stderr.strip().splitlines() or ['error'])[-1]
@@ -653,8 +675,10 @@ def compile_one(path, inst, addr=None):
         if lw or os.path.exists(obj + '.layout'): open(obj + '.layout', 'w').write(''.join(l + '\n' for l in lw))
         # decomp files may each define the game's operator new/delete (identical bodies): keep one
         # D_XXXXXXXX storage lives in the mapped PS2 data window (syms.ld absolute symbols win over weak defs)
-        dsyms = [l.split()[-1] for l in subprocess.run(['sh-elf-nm', '--defined-only', obj], capture_output=True, text=True).stdout.splitlines()
-                 if re.match(r'^_D_[0-9A-F]{8}$', l.split()[-1])]
+        # one listing for both uses below (defined = 3 fields, as --defined-only): the objcopy in between only weakens
+        # symbols and drops .ctors/.init_array/.dtors/.fini_array, which define no named symbol (one nm per unit fewer)
+        syms = [l.split() for l in subprocess.run(['sh-elf-nm', obj], capture_output=True, text=True).stdout.splitlines() if l.split()]
+        dsyms = [p[-1] for p in syms if len(p) == 3 and re.match(r'^_D_[0-9A-F]{8}$', p[-1])]
         subprocess.run(['sh-elf-objcopy'] + [f'--weaken-symbol={w}' for w in ('__Znwj', '__Znaj', '__ZdlPv', '__ZdaPv', '__ZdlPvj')]
                        + [f'--weaken-symbol={w}' for w in dsyms]
                        # static construction is done by the ORIGINAL sinit table (run by game main via
@@ -664,8 +688,7 @@ def compile_one(path, inst, addr=None):
         # a static-initializer unit (src/sinit, sinit families): GCC's local __GLOBAL__sub_I_* function IS the
         # original __sinit at `addr` -> export it as func_<addr> so the original sinit table calls it
         if addr is not None:
-            loc = [l.split()[-1] for l in subprocess.run(['sh-elf-nm', obj], capture_output=True, text=True).stdout.splitlines()
-                   if l.split()[-1].startswith('__GLOBAL__sub_I_')]
+            loc = [p[-1] for p in syms if p[-1].startswith('__GLOBAL__sub_I_')]
             if len(loc) == 1:
                 subprocess.run(['sh-elf-objcopy', f'--redefine-sym={loc[0]}=_func_{addr:08X}', f'--globalize-symbol=_func_{addr:08X}', obj])
         open(obj + '.key', 'w').write(key); ocache_put(key, obj)
@@ -783,6 +806,38 @@ def mwabi_key(path, defs):
     tool = _kpart('mwabi.py', lambda: _files_sha([os.path.join(HERE, 'mwabi.py')]))
     h = hashlib.sha1((tool + '\0' + '\0'.join(defs) + '\0' + _rp(VTCSV) * os.path.exists(VTCSV) + '\0').encode())
     h.update(open(path, 'rb').read()); return h.hexdigest()
+def py_slice(path, roots):
+    """Source text of the top-level statements of module `path` that the names `roots` can reach (definitions,
+    assignments, imports; transitively through every name they mention), plus every statement that runs at import
+    (except an `if __name__ == '__main__'` block). Python scoping is lexical and mips2c.py reads no global dynamically
+    (no globals() / getattr / eval), so code outside the slice cannot change what the roots compute."""
+    import ast
+    src = open(path).read(); body = ast.parse(src).body
+    def defined(st):
+        if isinstance(st, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)): return {st.name}
+        if isinstance(st, (ast.Assign, ast.AugAssign, ast.AnnAssign)):
+            return {n.id for t in (st.targets if isinstance(st, ast.Assign) else [st.target]) for n in ast.walk(t) if isinstance(n, ast.Name)}
+        if isinstance(st, (ast.Import, ast.ImportFrom)): return {(a.asname or a.name).split('.')[0] for a in st.names}
+        return None
+    def used(st): return {n.id for n in ast.walk(st) if isinstance(n, ast.Name)}
+    def main_guard(st): return isinstance(st, ast.If) and ast.unparse(st.test).replace('"', "'") == "__name__ == '__main__'"
+    keep = [defined(st) is None and not main_guard(st) for st in body]; want = set(roots)
+    for i, st in enumerate(body):
+        if keep[i]: want |= used(st)
+    grew = True
+    while grew:
+        grew = False
+        for i, st in enumerate(body):
+            d = defined(st)
+            if not keep[i] and d and d & want: keep[i] = grew = True; want |= used(st)
+    return '\0'.join(ast.get_source_segment(src, st) for i, st in enumerate(body) if keep[i])
+def argmask_m2c_part(argmask_py, mips2c_py):
+    """The bytes of mips2c.py argmask.py depends on: the slice its `M.<name>` uses reach; the whole file when argmask
+    reaches mips2c any other way."""
+    a = open(argmask_py).read()
+    if re.search(r'^import mips2c as M$', a, re.M) and len(re.findall(r'\bmips2c\b', re.sub(r'#[^\n]*|"""[\s\S]*?"""', '', a))) == 1:
+        return b'slice\0' + py_slice(mips2c_py, sorted(set(re.findall(r'\bM\.(\w+)', a)))).encode()
+    return open(mips2c_py, 'rb').read()
 # Content-addressed object store: key -> object as compile_one left it (before the walk's in-place symbol fixups,
 # which are re-applied every run). One store per host (keys are tree-relative): every tree on the host (main checkout,
 # worktrees, Deck DECK_TREE trees) reuses what any of them compiled; deck.sh fetch-store copies the Deck's into the
@@ -1444,9 +1499,11 @@ def main(roots):
     os.environ['MIPS2C_FUNCS'] = fa
     # argument-register masks (tools/argmask.py): rerun when its inputs' content changes; argmask.txt is rewritten
     # only when the masks change, so unchanged masks keep every translated unit cached
+    # mips2c.py enters as the part argmask can observe (py_slice): a translator edit outside it (most rounds) no
+    # longer re-runs argmask (serial: laptop 231 s in b56, 985 s in b53; Deck 273-389 s)
     import hashlib
     ins = [fa, os.path.join(PORT, 'src', 'game', 'sdk_map.txt'), VTCSV] + [os.path.join(HERE, x) for x in ('argmask.py', 'bin2asm.py', 'mips2c.py')]
-    key = hashlib.sha1(b''.join(open(x, 'rb').read() for x in ins)).hexdigest()
+    key = hashlib.sha1(b''.join(open(x, 'rb').read() for x in ins[:5]) + argmask_m2c_part(ins[3], ins[5])).hexdigest()
     kf = ARGMASK + '.key'
     if not all(os.path.exists(x) for x in (ARGMASK, MAYDEF, VSITES, kf)) or open(kf).read() != key:
         r = subprocess.run([os.path.expanduser('~/src/venv/bin/python'), os.path.join(HERE, 'argmask.py'), ARGMASK, ins[1], fa],
@@ -1464,7 +1521,9 @@ def main(roots):
     ovlref = {}   # overlay-region code (tools/overlays.py images, not the main image): symbol -> PS2 address
     # Parallel build: the closure walk below stays serial (deterministic link order and duplicate handling);
     # a pool compiles the units of pending symbols ahead of it. Each unit is built once (futures keyed by unit).
-    pool = UnitPool(JOBS); unit_addr = {}; linked_units = []   # (path, inst) -> address its build was given
+    import unitcc, mips2c
+    UCC.append(unitcc.UnitCC(OUT, JOBS, CXX, INC_DIRS, mips2c.PRELUDE, stat_add))
+    pool = UnitPool(JOBS + UCC[0].extra_threads()); unit_addr = {}; linked_units = []   # (path, inst) -> address its build was given
     import bisect
     inv_sorted2 = sorted(inv); builds_in = {}; dref_cache = {}; walk_cache = {}; inv_set2 = set(inv)
     # function-pointer tables in the data window: [lo, hi) runs of >= 2 starts (game + library), NULL holes included
@@ -1859,7 +1918,7 @@ def main(roots):
             for w, sl in mips_vtables(elf, inv_sorted, img, a, mvt_cache):   # same, from the original code's constants
                 if w not in vt_done: vt_done.add(w); want += [f'func_{x:08X}' for x in sl]
     print(f'custom-delete MW destructors translated from the binary: {len(custom_del)}')
-    pool.close(); ocache_prune()
+    pool.close(); UCC[0].close(); ocache_prune()
     with open(UL + '.tmp', 'w') as f:
         for p, i in linked_units: f.write(f'{p}\t{"-" if i is None else i}\t{unit_addr[(p, i)]:08X}\n')
     os.replace(UL + '.tmp', UL)

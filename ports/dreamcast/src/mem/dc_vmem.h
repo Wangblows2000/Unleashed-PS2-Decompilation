@@ -81,6 +81,15 @@ void dc_vm_note_write(uint32_t va, uint32_t len);   /* before a transfer that st
                                                      * first (blocks: caller's thread) */
 void dc_vm_note_consumed(uint32_t va, uint32_t len);   /* VRAM upload read [va, va+len): CLEAN pages inside become TEX (census class) */
 void dc_vm_zram_report(void);                       /* one "zram:" stats line (compressed ANON store) */
+/* Raw tier (docs/MEMORY_FIT.md 19.20): 64 KiB VRAM slots that hold ANON pages the codec refuses, uncompressed (a restore
+ * is a copy back). Called by the texture backend thread only (the owner of pvr_mem_*, which has no lock).
+ * dc_vm_vraw_grow: once per flip, before dc_cold_l2_grow, with the free VRAM: takes slots for the refused pages the clock
+ * found unused (at most 4 a call, leaving DC_VM_VRAW_KEEP free), gives back spare empty ones; returns the slots added.
+ * dc_vm_vraw_release: texture pressure: frees slots (empty ones, then copies of resident pages, then pages moved back into
+ * RAM frames the clock can give) until `bytes` were released; returns the bytes released. */
+#define DC_VM_VRAW_KEEP (320u << 10)
+unsigned dc_vm_vraw_grow(uint32_t vram_free);
+uint32_t dc_vm_vraw_release(uint32_t bytes);
 void dc_vm_census(const char *tag);                 /* one "census" line: backed pages by class (other / clean / dirtied), per MiB */
 void dc_vm_anon_report(void);                          /* "vmem: anon ..." line: pages, frames, zero-fill time, misses */
 int dc_vm_anon_peek(uint32_t va, uint32_t *pa);        /* diagnostics that scan memory without backing it: -1 = va is not

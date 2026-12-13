@@ -242,4 +242,6 @@ void dc_heaprel_report(void) {
     extern void dc_heapshadow_report(void) __attribute__((weak)), dc_csdmemo_report(void) __attribute__((weak));
     if (dc_heapshadow_report) dc_heapshadow_report();   /* free-list shadow (src/mem/dc_heapshadow.c) */
     if (dc_csdmemo_report) dc_csdmemo_report();         /* CSD lookup memo (src/mem/dc_csdmemo.c) */
+    extern void dc_kosspill_report(void) __attribute__((weak));
+    if (dc_kosspill_report) dc_kosspill_report();       /* KOS heap spill into the ANON pool (src/mem/dc_kosspill.c) */
 }

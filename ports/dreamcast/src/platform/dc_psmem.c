@@ -57,13 +57,16 @@ void fs_iso9660_shutdown(void) { }
  * (src/aica/iop_env.c), so both profiles are 200 KiB smaller and the KOS free low-water stays where it was
  * (dc_psmem_kos_sample prints it). i14: three platform thread stacks cut from the KOS default 32 KiB (cold-rate 12,
  * pad 12, mcserv 16 KiB; dc_thd_create, canary-guarded) leave 56 KiB more of the reserve unused, so both profiles are
- * 56 KiB smaller again (docs/MEMORY_FIT.md section 21). -D overrides it for budget experiments. */
+ * 56 KiB smaller again (docs/MEMORY_FIT.md section 21). i21: an allocation that finds the KOS heap full is served from
+ * a spill arena carved out of the ANON pool (src/mem/dc_kosspill.c, "kosspill:" line), so the reserve no longer has to
+ * cover the run's worst low point (stage loads, about 90 KiB above empty): both profiles are 256 KiB smaller, the pool
+ * 4 frames larger, and a shortfall borrows pool frames only while it lasts. -D overrides it for budget experiments. */
 #ifndef PSHEAP_RESERVE_ANON
 #ifdef DC_RELEASE
-#define PSHEAP_RESERVE_ANON (640u << 10)
+#define PSHEAP_RESERVE_ANON (384u << 10)
 #else   /* dev profile: showcase, self-tests, profiler and diagnostics take KOS heap too. 896 KiB starved the IOP sound
          * buffer (192 KiB SDR VoiceTrans staging, "is not IOP memory"), so stage loads waited forever (b37-b38). */
-#define PSHEAP_RESERVE_ANON (1280u << 10)
+#define PSHEAP_RESERVE_ANON (1024u << 10)
 #endif
 #endif
 /* KOS heap free (arena free + untouched top) low-water after psmem init: what PSHEAP_RESERVE_ANON has to cover.

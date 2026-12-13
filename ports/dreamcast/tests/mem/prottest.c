@@ -57,6 +57,15 @@ int main(void) {
     /* the cycle back: 40 pages (fits once the scan has gone) */
     for (uint32_t c = 0; c < 30; c++) { if (c == 10) r0 = zs.restored; for (uint32_t q = 0; q < 40; q++) touch(q); }
     line("cycle 40 pages", per10(r0, 20), "cycle");
+    /* the 48-page cycle with idle time (2 ms per 4 touches): anon_evict stores ahead to keep its reserve; a page it stores
+     * that the cycle needs again soon is a store + a restore for nothing */
+    uint32_t e0 = 0;
+    for (uint32_t c = 0; c < 20; c++) {
+        if (c == 8) { r0 = zs.restored; e0 = bg.ev + bg.cheap + bg.sync; }
+        for (uint32_t q = 0; q < 48; q++) { touch(q); if ((q & 3) == 3) thd_sleep(2); }
+    }
+    line("cycle 48 pages, idle 2 ms per 4", per10(r0, 12), "cycle");
+    printf("PROT   evictor stores %lu.%lu per cycle\n", (unsigned long)((bg.ev + bg.cheap + bg.sync - e0) / 12u), (unsigned long)((bg.ev + bg.cheap + bg.sync - e0) * 10u / 12u % 10u));
     for (uint32_t q = 0; q < NPG; q++) for (uint32_t j = 0; j < 4; j++) ok &= rdw(VA + q * PGB + j * 4096u + 32u) == q * 16u + j + 1u;
     CHECK("contents", ok, "-");
 #ifdef PROT_COLD

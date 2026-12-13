@@ -3,7 +3,8 @@
  * live there. Every lookup through the memo is compared with a direct search (the original's bisection, its own
  * implementation here). Tables are rewritten in place after their block is "freed" (dc_csdmemo_freed), all of them at
  * "layouts"; keys come in fresh buffers each time (same bytes, other address). Also: other comparators, tables
- * outside the heap block, long keys, null keys, empty tables.   make -C tests/mem csdmemo_host */
+ * outside the heap block, long keys, null keys, empty tables. Then the scene map memo (map_test below).
+ * make -C tests/mem csdmemo_host */
 #define _GNU_SOURCE
 #include <stdio.h>
 #include <stdint.h>
@@ -39,6 +40,122 @@ uint32_t __wrap_func_0067B5B0(uint32_t key, uint32_t base, uint32_t n, uint32_t 
 void dc_csdmemo_freed(uint32_t lo, uint32_t hi);
 void dc_csdmemo_report(void);
 #include "../../src/mem/dc_csdmemo.c"
+static uint32_t rnd(void);
+
+/* ---- scene map (i21): lower / upper bound walks memoised per (tree, name, element count) ----
+ * Trees live in the mapped range with the original's 32-bit layout: node {l, r, parent, name} (the bounds read l, r,
+ * name at +0, +4, +0xC), tree {count, root, ...} with end() = tree + 4. The reference walks below are the decomp
+ * s25_func_00285930 / s25_func_002859A0 bodies. Modifications: hooked insert (RbTree_InsertNode wrap) and erase
+ * (func_00285CC0 wrap), plus unhooked ones (another instantiation): a lone erase or insert, a clear, a tree header
+ * freed and reused; every removed node is freed through dc_csdmemo_freed (game heap free) and its address reused. */
+static uint32_t mreals;
+static uint32_t ref_bound(uint32_t tree, const char *nm, int ub) {
+    uint32_t x = W(tree + 4), y = tree + 4;
+    while (x) {
+        int go_left = ub ? strcmp(nm, S(W(x + 12))) < 0 : !(strcmp(S(W(x + 12)), nm) < 0);
+        if (go_left) { y = x; x = W(x); } else x = W(x + 4);
+    }
+    return y;
+}
+void __real_func_00285930(uint32_t out, uint32_t tree, uint32_t key) { mreals++; W(out) = ref_bound(tree, S(W(key)), 0); }
+void __real_func_002859A0(uint32_t out, uint32_t tree, uint32_t key) { mreals++; W(out) = ref_bound(tree, S(W(key)), 1); }
+static uint32_t nfree[4096], nnfree, nbump = 0x01000000u;   /* node area [0x1000000, 0x1200000), 16-byte nodes */
+static uint32_t node_new(void) { if (nnfree) return nfree[--nnfree]; uint32_t n = nbump; nbump += 16; return n; }
+static void node_free(uint32_t n) { dc_csdmemo_freed(n, n + 16); memset(S(n), 0xA5, 16); if (nnfree < 4096) nfree[nnfree++] = n; }
+static void bst_insert(uint32_t tree, uint32_t name) {   /* insert_equal: after the equal keys */
+    uint32_t z = node_new(), p = 0, x = W(tree + 4);
+    W(z) = 0; W(z + 4) = 0; W(z + 12) = name;
+    while (x) { p = x; x = strcmp(S(name), S(W(x + 12))) < 0 ? W(x) : W(x + 4); }
+    W(z + 8) = p;
+    if (!p) W(tree + 4) = z; else if (strcmp(S(name), S(W(p + 12))) < 0) W(p) = z; else W(p + 4) = z;
+    W(tree) += 1;
+}
+static void transplant(uint32_t tree, uint32_t u, uint32_t v) {
+    uint32_t p = W(u + 8);
+    if (!p) W(tree + 4) = v; else if (W(p) == u) W(p) = v; else W(p + 4) = v;
+    if (v) W(v + 8) = p;
+}
+static void bst_erase(uint32_t tree, uint32_t z) {
+    if (!W(z)) transplant(tree, z, W(z + 4));
+    else if (!W(z + 4)) transplant(tree, z, W(z));
+    else {
+        uint32_t y = W(z + 4);
+        while (W(y)) y = W(y);
+        if (W(y + 8) != z) { transplant(tree, y, W(y + 4)); W(y + 4) = W(z + 4); W(W(y + 4) + 8) = y; }
+        transplant(tree, z, y); W(y) = W(z); W(W(y) + 8) = y;
+    }
+    W(tree) -= 1;
+    node_free(z);
+}
+uint32_t __real_RbTree_InsertNode_U32KeyScenePtr2(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0,
+                                                  uint32_t t1, uint32_t t2, uint32_t t3, float f12, float f13,
+                                                  float f14, float f15, float f16, float f17, float f18, float f19) {
+    bst_insert(a0, a1);   /* test convention: a0 tree, a1 name */
+    return 0;
+}
+void __real_func_00285CC0(uint32_t t, uint32_t it, uint32_t a2, uint32_t a3) { bst_erase(t, it); }
+void __real_func_00285E60(uint32_t t, uint32_t it, uint32_t a2, uint32_t a3) { bst_erase(t, it); }
+static void clear_nodes(uint32_t x) { if (!x) return; clear_nodes(W(x)); clear_nodes(W(x + 4)); node_free(x); }
+static uint32_t nth_node(uint32_t x, uint32_t *k) {   /* in-order k-th node */
+    if (!x) return 0;
+    uint32_t r = nth_node(W(x), k);
+    if (r) return r;
+    if ((*k)-- == 0) return x;
+    return nth_node(W(x + 4), k);
+}
+#define MT 6
+static int map_test(long iters) {
+    uint32_t names = 0x01300000u;   /* name strings: one copy per vocabulary entry, stable */
+    char nm[64];
+    for (int v = 0; v < 120; v++) {
+        if (v % 23 == 22) { memset(nm, 'n', 40); nm[40] = 0; }   /* long name: walked as is */
+        else sprintf(nm, "%s_%d", (const char *[]){ "hud_ring", "hud_score", "hud_time", "life", "gauge", "boost", "map",
+                                                    "pause", "msg", "result" }[v % 10], v / 10);
+        strcpy(S(names + v * 64), nm);
+    }
+    uint32_t tree[MT];
+    for (int t = 0; t < MT; t++) { tree[t] = 0x01200000u + t * 0x100; memset(S(tree[t]), 0, 16); }
+    tree[MT - 1] = 0x00950000u; memset(S(tree[MT - 1]), 0, 16);   /* outside the heap block: walked */
+    long fails = 0, q = 0, found = 0;
+    for (long it = 0; it < iters; it++) {
+        uint32_t r = rnd() % 10000, t = rnd() % MT, tr = tree[t];
+        if (r < 40) {                                             /* hooked insert */
+            if (W(tr) < 200) __wrap_RbTree_InsertNode_U32KeyScenePtr2(tr, names + (rnd() % 120) * 64, 0, 0, 0, 0, 0, 0,
+                                                                     0, 0, 0, 0, 0, 0, 0, 0);
+            continue;
+        }
+        if (r < 60) {                                             /* hooked erase of a random element */
+            uint32_t k = W(tr) ? rnd() % W(tr) : 0, n = W(tr) ? nth_node(W(tr + 4), &k) : 0;
+            if (n) { if (r & 1) __wrap_func_00285CC0(tr, n, 0, 0); else __wrap_func_00285E60(tr, n, 0, 0); }
+            continue;
+        }
+        if (r < 66) {                                             /* unhooked lone erase (other instantiation) */
+            uint32_t k = W(tr) ? rnd() % W(tr) : 0, n = W(tr) ? nth_node(W(tr + 4), &k) : 0;
+            if (n) bst_erase(tr, n);
+            continue;
+        }
+        if (r < 72) { if (W(tr) < 200) bst_insert(tr, names + (rnd() % 120) * 64); continue; }   /* unhooked lone insert */
+        if (r < 73) { clear_nodes(W(tr + 4)); W(tr + 4) = 0; W(tr) = 0; continue; }           /* clear, unhooked */
+        if (r < 74 && t < MT - 1) {                               /* project destroyed, header block reused */
+            clear_nodes(W(tr + 4)); dc_csdmemo_freed(tr - 0x10, tr + 0x40); memset(S(tr), 0, 16);
+            continue;
+        }
+        uint32_t v = (r % 5) ? rnd() % 12 : rnd() % 120;           /* a hot set of names, all of them now and then */
+        uint32_t kb = 0x01C00000u + (uint32_t)(it % 4096) * 64, key = kb + 60;   /* fresh name copy each time */
+        strcpy(S(kb), S(names + v * 64));
+        W(key) = kb;
+        uint32_t out = 0x01BF0000u, ub = rnd() & 1;
+        if (ub) __wrap_func_002859A0(out, tr, key); else __wrap_func_00285930(out, tr, key);
+        uint32_t a = W(out), b = ref_bound(tr, S(kb), ub);
+        q++; found += b != tr + 4;
+        if (a != b && fails++ < 10)
+            printf("MAP FAIL it %ld tree %u %s '%s': memo %08x, walk %08x\n", it, t, ub ? "upper" : "lower", S(kb), a, b);
+    }
+    dc_csdmemo_report();
+    printf("csdmemo_host scene map: %ld bounds (%ld not end), %u walks, %s (%ld mismatches)\n", q, found, mreals,
+           fails ? "FAIL" : "PASS", fails);
+    return fails != 0;
+}
 
 static uint32_t rs = 12345;
 static uint32_t rnd(void) { rs ^= rs << 13; rs ^= rs >> 17; rs ^= rs << 5; return rs; }
@@ -109,5 +226,5 @@ int main(void) {
     dc_csdmemo_report();
     printf("csdmemo_host: %ld lookups (%ld found), %u original searches, %s (%ld mismatches)\n", q, found, reals,
            fails ? "FAIL" : "PASS", fails);
-    return fails != 0;
+    return map_test(3000000) | (fails != 0);
 }

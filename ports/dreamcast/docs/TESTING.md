@@ -1,7 +1,9 @@
 # Testing: the per-build gate and on-demand tests (2026-12-13)
 
-Code-first sprint mode (docs/AGENT_RULES.md): one gate per build, four emulator runs (DR, stage 0x12, VMU
-save->reload, title BGM seam); everything else runs only when its code changes (map below). Stock 16 MiB only; emulated-time metrics (fields), so laptop and Steam Deck results compare.
+Code-first sprint mode (docs/AGENT_RULES.md): one gate per build, six emulator runs (DR, stage 0x3C, stage 0x12, VMU
+save->reload, title BGM seam, stock Flycast title idle), all started at once (save->reload ordered; the slot queue
+caps concurrent emulators; gate runs are FLYCAST_PRIO=0: first pick, and the last slot is theirs alone) on the host GPU where there is one (laptop i915, `run_script.py
+gpu_env`; the Deck stays on llvmpipe); everything else runs only when its code changes (map below). Stock 16 MiB only; emulated-time metrics (fields), so laptop and Steam Deck results compare.
 
 ## Gate (`tools/gates.sh N`, every build; exit status = failed checks, output `build/run_bN/`)
 
@@ -9,15 +11,18 @@ save->reload, title BGM seam); everything else runs only when its code changes (
 |---|---|---|
 | host | `tools/check_assets.py` (converted AFS leaf coverage per class, SEBANK.BIN banks: a broken conversion stops the gate before any emulator run); compile check of every gate pad; `make -k test-host` (host bundle, Makefile) | asset sanity; host unit tests |
 | dr | tests/stage/dragon_road_a1.pad (FULLMMU=1, blank VMU) -> `bench.py --elf --base` (+ `symbolize.py` -> dr_prof.txt on PROF=1 builds) + `analyze_game_audio.py --mark "title: entered"` | boot, `MMU check ok`, AUTO_LOAD SYS create (`VMU: close -> 0`), title BGM key-on, no fault / missing / AICA MISS line, stage load, 30 s run; `bench.py --base` verdict (frozen picture, regressions vs the newest earlier `dr_bench.json`); `analyze_game_audio.py --mark "title: entered"` verdict (TITLE stream key-on, rate within 0.5 %, every checkable second >= 30 dB SNR, no silent second in the gameplay run window) |
+| n3c | `stage_pad.py 0x3C` (generated per run; stage entry + run) | a third stage loads and runs, no fault / heap / ANON failure |
 | s12 | `stage_pad.py 0x12 --load-only` (generated per run) | a second stage area loads, no fault / heap / ANON failure |
 | save -> reload | `b19_save.pad` -> `b19_reload.pad` on one card (FULLMMU=1) | SYS + DATA:1 saved, found after a reboot, story resumed |
 | bgm | `tests/aica/title_bgm.pad` (FULLMMU=1, no VMU) -> `analyze_game_audio.py --mark "title: entered" --to end` | no-card AUTO_LOAD dialog path, MMU check, TITLE.ADX key-on + 30 s SNR, every loop seam followed by 3 s >= 30 dB |
+| stock | `tests/aica/title_idle.pad` (FLYCAST_FULLMMU=0 = stock Flycast 2.7) | boot via dc_mmucheck.c, title idle -> attract -> title |
 
 - Flake rule: a failed emulator run is rerun once (first try kept as `RUN.try1/`); a pass on the rerun is logged in
   `FLAKY` and does not fail the gate; two fails do. A FLAKY entry is a lead to investigate, not noise: the former
   intermittent pre-main boot crash was a harness race (Flycast shm fallback file shared by emulators started from one
   CWD; every launcher now runs the emulator in its own out dir, ecc81e3c).
-- Steam Deck: `tools/deck/deck.sh build TAG` then `tools/deck/deck.sh run gN -- tools/gates.sh N` (the Deck tree's
+- Steam Deck: `tools/deck/deck.sh build TAG` then `tools/deck/deck.sh run gN -- tools/gates.sh N` (replaces the
+  Deck-local .deck-jobs/gdeck.sh: same runs, one phase; the Deck tree's
   own build/gdi); `GDI=path/disc.gdi [ELF=...]` tests an existing image without a snapshot (on the Deck use
   `GDI=build/gdi/disc.gdi`, no 1 GB snapshot copy). User rule: delete superseded Deck runs / snapshots
   (`build/run_bN`, `build-snap/*`) once their results are fetched (`tools/deck/deck.sh fetch build/run_bN`).

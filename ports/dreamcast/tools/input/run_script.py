@@ -223,13 +223,18 @@ class Compiler:
 
 def matches(kind, text, line): return re.search(text, line) is not None if kind == 'r' else text in line
 
-def gpu_render():
-    """Host GPU for the emulator's renderer (Mesa): a native DRM driver this user may open. Laptop HD 4000 (i915), b50 DR:
-    598 s vs 1,003 s on llvmpipe (title menu 105 vs 300 s), serial / memtrace / audio.wav byte-identical (emulated
-    behaviour does not depend on the host renderer; ~0.1% of frames.csv 'changed' flags differ). No such node (Deck
-    WSL2) or no access (outside the seat): llvmpipe, as before."""
+def gpu_env():
+    """Host GPU for the emulator's renderer (Mesa) -> environment additions. Emulated behaviour does not depend on the
+    host renderer (serial / memtrace / audio.wav byte-identical; ~0.1% of frames.csv 'changed' flags differ).
+    - a native DRM driver this user may open: laptop HD 4000 (i915), b50 DR 598 s vs 1,003 s on llvmpipe.
+    - else llvmpipe (frontend.c's default). Steam Deck WSL2: /dev/dri is a faux node; Mesa's d3d12 driver reaches the
+      GPU through /dev/dxg (GALLIUM_DRIVER=d3d12: "D3D12 (AMD Custom GPU 0405)", GL 4.2), but Flycast dies with SIGSEGV
+      right after renderer init on it (Mesa 26.0.8, 2026-12-13); no Vulkan ICD for zink. The Deck stays on llvmpipe.
+    An explicit LIBGL_ALWAYS_SOFTWARE / GALLIUM_DRIVER in the environment wins."""
+    if 'LIBGL_ALWAYS_SOFTWARE' in os.environ or 'GALLIUM_DRIVER' in os.environ: return {}
     drv = os.path.basename(os.path.realpath('/sys/class/drm/renderD128/device/driver'))
-    return drv in ('i915', 'xe', 'amdgpu') and os.access('/dev/dri/renderD128', os.R_OK | os.W_OK)
+    if drv in ('i915', 'xe', 'amdgpu') and os.access('/dev/dri/renderD128', os.R_OK | os.W_OK): return {'LIBGL_ALWAYS_SOFTWARE': '0'}
+    return {'LIBGL_ALWAYS_SOFTWARE': '1'}
 
 def main(argv):
     if len(argv) < 2 or argv[0] in ('-h', '--help'): print(__doc__); return 2
@@ -286,7 +291,9 @@ def main(argv):
         cmd += ['--opt', o]
     tmo = int(opt['--tmo'] or int(float(opt['--wall'])) + 120)
     # the machine-wide emulator slots of tools/run_flycast.sh
-    # (FIFO: queue dcport-flycast.q/<prio><ns>.<pid>, only the oldest live waiter takes a slot; FLYCAST_PRIO=0 first)
+    # (FIFO: queue dcport-flycast.q/<prio><ns>.<pid>, only the oldest live waiter takes a slot; FLYCAST_PRIO=0 first).
+    # The last slot is the gates' (tools/gates.sh runs at FLYCAST_PRIO=0): other runs use slots 0..N-2, so a gate starts
+    # at once even when validation runs hold every other slot (g57 waited 6 min behind 4 of them, 2026-12-13)
     lockdir = os.environ.get('XDG_RUNTIME_DIR', '/tmp'); slots = int(os.environ.get('FLYCAST_SLOTS', '4')); fd = None; told = False
     qd = os.path.join(lockdir, 'dcport-flycast.q'); os.makedirs(qd, exist_ok=True)
     me = '%s%d.%d' % (os.environ.get('FLYCAST_PRIO', '1'), time.time_ns(), os.getpid()); open(os.path.join(qd, me), 'w').close()
@@ -301,7 +308,7 @@ def main(argv):
                 try: os.remove(os.path.join(qd, f))
                 except OSError: pass
         if head is not None and head.rsplit('.', 1)[1] == str(os.getpid()):   # by pid: entries may be renamed
-            for k in range(slots):
+            for k in range(slots if me[0] == '0' or slots < 2 else slots - 1):
                 f = open('%s/dcport-flycast.%d' % (lockdir, k), 'w')
                 try: fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB); fd = f; break
                 except OSError: f.close()
@@ -316,7 +323,7 @@ def main(argv):
     with open(os.path.join(out, 'stdout.txt'), 'w') as so, open(os.path.join(out, 'stderr.txt'), 'w') as se:
         env = dict(os.environ, FLYCAST_SERIAL_CONSOLE='1')
         env.setdefault('FLYCAST_FULLMMU', '1')   # forced full MMU (tools/run_flycast.sh); 0 = stock Flycast 2.7 behaviour
-        env.setdefault('LIBGL_ALWAYS_SOFTWARE', '0' if gpu_render() else '1')   # frontend.c defaults to llvmpipe
+        env.update(gpu_env())   # frontend.c defaults to llvmpipe
         if env['FLYCAST_FULLMMU'] == '0': del env['FLYCAST_FULLMMU']   # the core only tests that the variable exists
         # Early stop: a run whose serial already matched an expect_absent pattern has failed; it is stopped GRACE s after
         # the first hit (follow-on diagnostics still land) instead of burning its whole wall limit (a stage hang cost

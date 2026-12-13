@@ -16,7 +16,7 @@ Root instructions: `/home/wobbles/Desktop/unleashedps2/CLAUDE.md` (authoritative
 python3 tools/input/run_script.py tests/stage/dragon_road_a1.pad build/gdi/disc.gdi --out build/run_dr --wall 2400 --png-every 600
 tools/gates.sh N
 ```
-- `tools/gates.sh N`: the per-build gate = asset sanity (`tools/check_assets.py`) + test-host + 4 emulator runs: DR (title BGM, SYS create, bench + symbolize + audio verdicts), stage 0x12 load, VMU save->reload, title BGM loop seam (no-VMU path). Exit = failures (a failed emulator run is retried once; pass on retry is logged in FLAKY). On the Deck: `tools/deck/deck.sh run gN -- tools/gates.sh N`. On-demand tests per changed path: docs/TESTING.md.
+- `tools/gates.sh N`: the per-build gate = asset sanity (`tools/check_assets.py`) + test-host + 6 emulator runs started at once (host GPU where available): DR (title BGM, SYS create, bench + symbolize + audio verdicts), stage 0x3C run, stage 0x12 load, VMU save->reload, title BGM loop seam (no-VMU path), stock Flycast title idle. Exit = failures (a failed emulator run is retried once; pass on retry is logged in FLAKY). On the Deck: `tools/deck/deck.sh run gN -- tools/gates.sh N`. On-demand tests per changed path: docs/TESTING.md.
 - Debug switches (dev instruments only, all off by default and forced off by `make dist`; the "no new switches" rule is about feature/perf paths, not these). Changing one rewrites `build/config.stamp` and rebuilds what it affects:
   - `DIAG=1` boot diagnostics (`src/platform/dc_diag_cd.c` wrappers, heap descriptor watch).
   - `TRACE=1` per-entry `dc_trace` store in translated functions, so fault reports show the call trail (costs CPU).

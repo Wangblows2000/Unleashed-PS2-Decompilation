@@ -8,7 +8,7 @@
 [ "${RAM32:-0}" = 1 ] && { echo "run_flycast.sh: RAM32=1 is disabled: stock 16 MiB only" >&2; exit 2; }
 export FLYCAST_FULLMMU=${FLYCAST_FULLMMU:-1}
 # renderer: the host GPU when it has a native DRM driver this user may open (laptop i915: tools/input/run_script.py
-# gpu_render), else llvmpipe (frontend.c's default; Deck WSL2)
+# gpu_env), else llvmpipe (frontend.c's default; Deck WSL2: Flycast crashes on Mesa's d3d12 driver)
 case $(basename "$(readlink -f /sys/class/drm/renderD128/device/driver 2>/dev/null)") in
   i915|xe|amdgpu) [ -r /dev/dri/renderD128 ] && [ -w /dev/dri/renderD128 ] && export LIBGL_ALWAYS_SOFTWARE=${LIBGL_ALWAYS_SOFTWARE:-0};;
 esac
@@ -17,8 +17,9 @@ F=${FLYCAST_DIR:-$HOME/Downloads/saturncast-linux-x64/flycast}
 O=${OUT:-build/run}; rm -rf "$O"; mkdir -p "$O/system/dc"
 # at most FLYCAST_SLOTS (default 4; user 2026-12-09: less conservative, then "add an additional emulator") emulators machine-wide; each capped at 1400 MiB (tools/memguard.sh)
 # Slots are granted in FIFO order (queue $L.q/<prio><ns>.<pid>; only the oldest live waiter may take a slot), so a
-# waiter cannot be starved by later runs. FLYCAST_PRIO=0 (lead integration boots) sorts before the default 1. A waiter
-# is identified by its pid suffix, so the queue can be reordered by renaming entries.
+# waiter cannot be starved by later runs. FLYCAST_PRIO=0 (tools/gates.sh, lead integration boots) sorts before the
+# default 1, and only it may take the last slot (a gate starts at once even when validation runs hold the others). A
+# waiter is identified by its pid suffix, so the queue can be reordered by renaming entries.
 L=${XDG_RUNTIME_DIR:-/tmp}/dcport-flycast; n=0; slot=
 Q=$L.q; mkdir -p "$Q"; me="${FLYCAST_PRIO:-1}$(date +%s%N).$$"; : > "$Q/$me"
 while [ -z "$slot" ]; do
@@ -27,7 +28,8 @@ while [ -z "$slot" ]; do
     if kill -0 "${f##*.}" 2>/dev/null; then head=$f; break; fi; rm -f "$Q/$f"
   done
   if [ "${head##*.}" = "$$" ]; then
-    for i in $(seq 0 $(( ${FLYCAST_SLOTS:-4} - 1 ))); do
+    N=${FLYCAST_SLOTS:-4}; case $me in 0*) ;; *) [ $N -ge 2 ] && N=$((N - 1));; esac
+    for i in $(seq 0 $((N - 1))); do
       exec 9>"$L.$i"; if flock -n 9; then slot=$i; break; fi; exec 9>&-
     done
   fi

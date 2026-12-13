@@ -1730,6 +1730,31 @@ against a reference copy. It checks:
   - ad_pass (optional: 3 frames, and a temp frame may become a zframe) skips a report window in which a demand frame needed zr_squeeze ("passes skipped (squeeze)").
   - deltatest's starvation tests hold the slab frames and pin with the same stamp.
 
+### 19.20 Raw tier: refused pages in VRAM; the evictor leaves predicted returns (2026-12-13, i14)
+- **Data (DR, b55a).** 28-40 pool frames held pages the codec refuses (FR_NZ), 13-15 of them touched in a 2 s window. So 22-25 frames (17% of the pool) held untouched TEMP pages and could never be evicted.
+- **Raw tier.** An unreferenced refused page goes to a 64 KiB VRAM slot as it is, and its frame is freed.
+  - The clock takes it like any victim: a refused page found unused since the last pass. Refused pages with a file record are still dropped instead. Protected ones keep their protection.
+  - The copy uses carve's 64-bit VRAM path (dc_zvram_write / dc_zvram_read). A touch or dc_vm_phys copies the page back into a frame, with no codec, and frees the slot.
+  - dc_vm_peek reads a raw page straight from its slot. anon_evict prefetches raw pages like compressed ones. carve (dc_vm_anon_carve) can now evict a refused page into the tier. dc_vm_anon_release frees its slot.
+  - Flycast: about 280 us per store and 290 us per restore, against about 1.5 ms per decode restore in the same test.
+- **No copy is kept while the page is resident.** A kept copy would be valid only while the page is unchanged, and that rests on the UTLB D bit. Flycast's dynarec skips the D=0 exception for a store after a read (see the fhash comment). deltatest showed it: the first version kept the copy, and a page written after a read came back stale. A hash at both ends would cost as much as the copy. So every eviction copies.
+- **Slots.** The texture backend thread owns pvr_mem_*, which has no lock, so only it takes or frees VRAM (src/pvr/gs_pvr.c, integration14-wire).
+  - dc_vm_vraw_grow(free VRAM) runs once per flip, before dc_cold_l2_grow. It adds at most 4 slots a call, for the demand: resident refused pages with no file record that the clock found unused. It leaves DC_VM_VRAW_KEEP (320 KiB) free and gives back spare empty slots (more than 2 over the demand, one a call). The L2 victim slots take the VRAM that is left.
+  - dc_vm_vraw_release(bytes) handles texture pressure. It runs after the texture evictions and before any L2 slot: a raw page costs a RAM frame, a code page a disc read. Empty slots go first, then pages moved back into frames the clock can give (anon_frame_opt; no raw stores meanwhile). After a release the tier does not grow for 2 s.
+- **Predicted returns (anon_evict).** A restore whose reuse distance is under 2 pool turnovers is a predicted return. When the protected set rejects it (the set is full), the frame is marked. anon_evict then does not store it ahead in its first 2 sweeps, because it would come back (a store and a restore for nothing). The faults' clock takes such a page as before.
+  - Giving those pages a use count was tried and dropped. prottest got worse: the 40-page cycle went from 8.0 to 9.0 restores per cycle.
+- **Measured.**
+  - prottest (40-frame pool): the 48-page cycle with idle time (2 ms per 4 touches, so anon_evict runs) went from 13.6 to 12.5 restores per cycle. Evictor stores went from 28.9 to 33.2 per cycle, all in idle time. The fault-path patterns are unchanged: 17.4 / 17.4 / 22.1 / 3.3 / 8.0.
+  - deltatest (68/68 pass, 10 of them for the raw tier). Refused pages are stored by the clock and directly, and read back through a fault, dc_vm_peek and dc_vm_phys. A page rewritten after a read is evicted again with its contents checked. A page released in the tier frees its slot. dc_vm_vraw_release moves every page back, and the tier does not regrow for 2 s.
+  - Flycast costs: 277 us per store, 291 us per restore or move. Decode restores in the same run average 1516 us.
+- **Census.** "anon: raw N VRAM slots, H pages held (hw) | stores (us each), restores (us each) ahead, moved back (failed), slots added / given back". The prot line adds "returns left by the evictor". Raw pages count as z in "anon: own".
+- **Fix.** dc_vm_phys pins the pages of a run with (now - 1) | 1 like its first page. now | 1 was not pinned in its first millisecond for an even now.
+- **Not done: an AICA RAM raw tier.**
+  - A G2 DMA completes by interrupt, and an ANON restore runs in the TLB-miss handler with interrupts off. AICA pages would need the thread pager (fatal for threads that cannot block, as for dropped file pages) or a PIO read of about 10 ms with the G2 DMA suspended.
+  - aica_sd.c's reclaim hook reaches dc_cold only. A VoiceTrans would overwrite raw pages unless dc_cold_l3_release_range chained a dc_vmem release.
+  - At DR the lendable sound RAM (about 0.45 MiB) is what the L3 code cache already takes.
+- **Next.** Measure the tier at DR on hardware-like timing: slots held, restores per window and their cost, and the VRAM that L2 and the textures give up.
+
 ## 21. Main RAM map at Dragon Road gameplay, ranked reductions, i12 (2026-12-13; b53 serial + ELF + code)
 
 **Sources.**
@@ -1855,6 +1880,29 @@ against a reference copy. It checks:
   - No "STACK GUARD BREACHED".
   - The PROF run's stk: hw for cold-rate, pad and mcserv (VMU save run) below 75% of their new size.
   - A pool 56 KiB larger than b56's.
+
+**i21: elastic KOS reserve (spill into the ANON pool).**
+- Why: PSHEAP_RESERVE_ANON has to cover the KOS heap's worst low point over the whole run (stage loads, about
+  90 KiB above empty), so most of it sits unused in gameplay while the pool pages to zram.
+- src/mem/dc_kosspill.c wraps malloc / free / calloc / realloc / memalign (ld --wrap).
+  - Every KOS, newlib (_malloc_r via koslib), libstdc++ and port allocation goes through the wraps; a KOS link test
+    shows thd_create's aligned_alloc reaching them.
+  - The real allocator always runs first. When it returns NULL, the block comes from a spill arena: 64 KiB-multiple
+    dc_vm_anon_carve blocks, first fit with boundary tags.
+  - An arena goes back to the pool (uncarve) when its last block is freed. At most 6 arenas, because carve slots are
+    shared (NCARVE 16).
+  - There is no carve in interrupt context.
+- The reserve is 256 KiB smaller in both profiles (release 640 -> 384, dev 1280 -> 1024): 4 more pool frames. A
+  shortfall borrows pool frames only while it lasts.
+- "kosspill:" after the "heaprel:" line: KiB / arenas held now and at peak, allocations spilled and failed, live bytes.
+  If gameplay keeps arenas, they show how much of the cut came back.
+- Host test: tests/mem/kosspill_host, 2 M random operations against a budget-limited "KOS heap" and a 24-frame pool.
+  Contents, alignment (16-4096), calloc zeroing, realloc prefixes and spill-block overlap are checked, and every arena
+  is back at the end. A mutation without the previous-block merge leaves arenas behind and fails.
+- **Gate checks.**
+  - The "psmem: ANON" pool 256 KiB larger than b58's.
+  - "kosspill:" at DR / night / VMU save: arenas held in gameplay (0 = the whole cut reached the pool) and failed 0.
+  - No allocation failure messages; DR fps and the ANON restore rate.
 
 ## Needs physical hardware
 

@@ -49,6 +49,8 @@
 extern unsigned dc_cold_l2_grow(uint32_t vram_free) __attribute__((weak));
 extern uint32_t dc_cold_l2_release(uint32_t bytes) __attribute__((weak));
 extern uint32_t dc_cold_l2_release_idle(uint32_t bytes) __attribute__((weak));
+extern unsigned dc_vm_vraw_grow(uint32_t vram_free) __attribute__((weak));   /* src/mem/dc_vmem.c raw tier: ANON pages the codec */
+extern uint32_t dc_vm_vraw_release(uint32_t bytes) __attribute__((weak));    /* refuses, in VRAM (docs/MEMORY_FIT.md 19.20) */
 extern void dc_vm_note_consumed(uint32_t va, uint32_t len) __attribute__((weak));
 #include <stdint.h>
 #include <stdio.h>
@@ -495,6 +497,8 @@ static pvr_ptr_t vram_alloc(uint32_t bytes, int is_tex) {
      * retired frames (they come back from RAM), then any slot (a code page that leaves L2 comes back from the disc) */
     if (s && dc_cold_l2_release_idle && dc_cold_l2_release_idle(s)) s = vram_short(bytes);
     for (int tries = 0; s && tries < 4; tries++) { if (!tex_evict(s)) break; s = vram_short(bytes); }
+    /* then ANON pages in VRAM (raw tier): back into RAM frames (a frame each), before code pages that would come from the disc */
+    if (s && dc_vm_vraw_release && dc_vm_vraw_release(s)) s = vram_short(bytes);
     if (s && dc_cold_l2_release && dc_cold_l2_release(s)) s = vram_short(bytes);
     /* the bytes themselves still not free: frees waiting on this frame (a mid-frame flush; not for the margin alone) */
     if (s > VRAM_SLACK(bytes) && is_tex && vram_zq >= s - VRAM_SLACK(bytes) && vram_drain()) s = vram_short(bytes);
@@ -502,6 +506,7 @@ static pvr_ptr_t vram_alloc(uint32_t bytes, int is_tex) {
     pvr_ptr_t p = pvr_mem_malloc(bytes);   /* free >= bytes (+ margin unless s): fails only on fragmentation */
     if (!p) S.vram_kos++;
     while (!p && dc_cold_l2_release && dc_cold_l2_release(bytes)) if (!(p = pvr_mem_malloc(bytes))) S.vram_kos++;   /* fragmented: more L2 slots */
+    while (!p && dc_vm_vraw_release && dc_vm_vraw_release(bytes)) if (!(p = pvr_mem_malloc(bytes))) S.vram_kos++;   /* and raw-tier slots */
     for (int tries = 0; !p && tries < 4 && tex_evict(bytes); tries++) if (!(p = pvr_mem_malloc(bytes))) S.vram_kos++;
     if (!p && is_tex && vram_zq >= bytes && vram_drain() && !(p = pvr_mem_malloc(bytes))) S.vram_kos++;
     if (p) {
@@ -2655,6 +2660,7 @@ void dc_gs_pvr_flip(void) {
     scr_idle_free();
     zq_reap();
     vram_snap();
+    if (dc_vm_vraw_grow && dc_vm_vraw_grow(av_snap)) vram_snap();   /* first the ANON pages the codec refuses (src/mem/dc_vmem.c raw tier) */
     if (dc_cold_l2_grow && dc_cold_l2_grow(av_snap)) vram_snap();   /* free VRAM above a margin -> code-page cache (src/mem/dc_cold.c) */
     S.frames++;
     if (S.frames % REPORT_FRAMES == 0) dc_gs_pvr_report();
