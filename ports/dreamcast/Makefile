@@ -183,6 +183,8 @@ build/obj/vu0/%.o: build/stamps/vu0 src/platform/dc_vu1_rt.h src/platform/dc_vu1
 	@mkdir -p build/obj/vu0
 	kos-cc $(VU_CFLAGS) -c build/vu0/gen/$*.c -o $@
 # tools/vu1c.py rewrites a generated file only when its content changes: objects depend on the file itself
+# A missing generated unit (deleted by hand or by a tool) re-runs the vu1 stage: the pattern rule below has no recipe.
+$(if $(strip $(foreach u,$(VU1_UNITS),$(if $(wildcard build/vu1/gen/$(u).c),,$(u)))),$(shell rm -f build/stamps/vu1))
 build/vu1/gen/%.c: build/stamps/vu1 ;
 build/obj/vu1/%.o: build/vu1/gen/%.c src/platform/dc_vu1_rt.h src/platform/dc_vu1.h
 	@mkdir -p $(dir $@)
