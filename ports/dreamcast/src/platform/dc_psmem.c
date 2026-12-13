@@ -63,13 +63,14 @@ void fs_iso9660_shutdown(void) { }
  * cover the run's worst low point (stage loads, about 90 KiB above empty): both profiles are 256 KiB smaller, the pool
  * 4 frames larger, and a shortfall borrows pool frames only while it lasts. i23: five more stacks cut from the g57
  * stk: census (intc 32 -> 8, iop x3 16 -> 8, adxf and aica-adxt 16 -> 8, pad 12 -> 8 KiB: 68 KiB), both profiles
- * 64 KiB smaller. -D overrides it for budget experiments. */
+ * 64 KiB smaller. i15: EE thread stacks 2 x the PS2 size (8 KiB floor; g57 stk: high water <= 1748 B on tids 17-21):
+ * tid 20 32 -> 16 KiB, tids 18/19 16 -> 8 KiB, both profiles 32 KiB smaller. -D overrides it for budget experiments. */
 #ifndef PSHEAP_RESERVE_ANON
 #ifdef DC_RELEASE
-#define PSHEAP_RESERVE_ANON (320u << 10)
+#define PSHEAP_RESERVE_ANON (288u << 10)
 #else   /* dev profile: showcase, self-tests, profiler and diagnostics take KOS heap too. 896 KiB starved the IOP sound
          * buffer (192 KiB SDR VoiceTrans staging, "is not IOP memory"), so stage loads waited forever (b37-b38). */
-#define PSHEAP_RESERVE_ANON (960u << 10)
+#define PSHEAP_RESERVE_ANON (928u << 10)
 #endif
 #endif
 /* KOS heap free (arena free + untouched top) low-water after psmem init: what PSHEAP_RESERVE_ANON has to cover.

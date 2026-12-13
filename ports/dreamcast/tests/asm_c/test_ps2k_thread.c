@@ -31,6 +31,7 @@ int dc_host_async_inject(int id, kthread_t *k) { (void)id; (void)k; return 0; } 
 static uint64_t rs = 1;
 static long nlzshow;     /* states printed with a lazy CRI lock pending (route 2) */
 static uint32_t cri_srv, cri_svp; static int cri_lk;   /* the last CRI lock's server and stored priority (routes) */
+static uint32_t cri_la0, cri_la1; static int cri_lhave, cri_pair;   /* the last lock's arguments; the last call was an unlock */
 #ifdef PS2KT_ROUTE
 static long ncombo[3];   /* CRI sequences by how far the combined call got (route 2) */
 /* native KOS mutex waits of EE threads (pseudo-calls 0xC2 begin / 0xC3 end): fake mutexes whose holder is an EE thread's
@@ -96,6 +97,7 @@ int main(int argc, char **argv) {
             0x34, 0x39, 0x42, 0x43, 0x43, 0x44, 0x45, 0xC2, 0xC3, 0xC3, 0x20, 0x22 };
         if (seed0 >= 100 || (s / 4000) % 3 == 2) n = cri_calls[rnd(sizeof cri_calls / sizeof *cri_calls)];   /* seeds >= 100: always */
         if (cri_lk && rnd(3) == 0) n = 0xC1;   /* a CRI unlock right after its lock, else other calls inside the window */
+        else if (cri_pair && rnd(2) == 0) n = 0xC0;   /* back-to-back pairs (integration15 repeats), as the CRI server makes */
 #endif
         /* caller: mostly the token holder, else a foreign KOS thread or an interrupt */
         int ctx = rnd(100);
@@ -123,7 +125,9 @@ int main(int argc, char **argv) {
         case 0x41: case 0x42: case 0x43: case 0x44: case 0x45: case 0x49: a[0] = rnd(12); break;
         case 0x47: a[0] = rnd(12); a[1] = (uint32_t)(uintptr_t)sp; break;
         case 0xC0: case 0xC1: a[0] = rnd(5) ? rnd(hi) : rnd(3) ? 0 : 0xFFFFFFFFu; a[1] = rnd(10) ? 1 + rnd(16) : rnd(200);
-                   if (n == 0xC1 && cri_lk && rnd(5)) { a[0] = cri_srv; a[1] = cri_svp; }   /* the lock's own server and priority */
+                   if (n == 0xC1 && cri_lk) { uint32_t k = rnd(10);   /* the lock's own server and priority; or its server only */
+                       if (k < 8) { a[0] = cri_srv; a[1] = cri_svp; } else if (k == 8) a[0] = cri_srv; }
+                   if (n == 0xC0 && cri_lhave && rnd(3)) { a[0] = cri_la0; a[1] = cri_la1; }   /* the previous lock again */
                    break;
         default: a[0] = rnd(hi); a[1] = rnd(1000); break;
         }
@@ -180,7 +184,7 @@ int main(int argc, char **argv) {
                                  PS2KT_ROUTE == 1 ? dc_ps2k_thread_call(0x29, id, a[1]) : dc_ps2k_ee_change_prio(id, a[1]); }
                 }
                 ret = (uint32_t)svp ^ (uint32_t)svt << 16;
-                if (n == 0xC0) { cri_lk = 1; cri_srv = a[0]; cri_svp = (uint32_t)svp; } else cri_lk = 0;
+                if (n == 0xC0) { cri_lk = 1; cri_srv = a[0]; cri_svp = (uint32_t)svp; cri_la0 = a[0]; cri_la1 = a[1]; cri_lhave = 1; } else cri_lk = 0;
                 if (PS2KT_ROUTE == 2) ncombo[k]++;
             } else
             if (n == 0x2F || n == 0x29 || n == 0x30 || n == 0x37 || n == 0x39) {
@@ -191,6 +195,7 @@ int main(int argc, char **argv) {
 #endif
             if (!dc_ps2k_thread(n, n, a, &ret)) ret = 0xBADBAD;
         }
+        cri_pair = n == 0xC1;
         uint32_t L = (uint32_t)(uintptr_t)lo, a0 = a[0] - L < 4096 ? a[0] - L : a[0], a1 = a[1] - L < 4096 ? a[1] - L : a[1];
         fprintf(o, "%ld %02x %x %x c%d j%d r%08x", s, n, a0, a1, ctx, jumped, ret);   /* parameter blocks as offsets */
         if ((n == 0x30 || n == 0x31) && a[1]) fprintf(o, " st%x,%x", ts->p.status, ts->p.cur_prio);
@@ -213,6 +218,9 @@ int main(int argc, char **argv) {
 #ifdef LZ
     if (PS2KT_ROUTE == 2) fprintf(stderr, ", lazy CRI locks %lu, unlocks cancelling one %lu, states shown with one pending %ld",
                                   (unsigned long)st_lzl, (unsigned long)st_lzu, nlzshow);
+#if PS2KT_ROUTE == 2 && defined(LZ_REPEAT)
+    fprintf(stderr, ", repeated pairs %lu", (unsigned long)st_lzr);
+#endif
 #endif
 #endif
     fputc('\n', stderr);

@@ -49,7 +49,7 @@ typedef struct {
     uint8_t *rti;                       /* ANON 64 KiB: raw tier slot + 1 holding the page (not resident), 0 = none; shared by
                                          * aliases */
 } region_t;
-typedef struct { int16_t region; uint8_t ref, busy; uint32_t page; } frame_t;
+typedef struct { int16_t region; uint8_t ref, busy; uint32_t page, ld; } frame_t;   /* ld: tlb_gen of its last UTLB load */
 typedef struct { irq_context_t ctx; uint32_t va; int16_t region; volatile uint8_t used; } fault_t;
 
 static region_t reg[NREG];
@@ -487,7 +487,14 @@ static void __attribute__((noinline)) tlb_flush_keep_wired_p2(void) {
     for (i = urb; i < 64; i++) { *(volatile uint32_t *)(0xF7000000u | (i << 8)) = wired_d[i]; *(volatile uint32_t *)(0xF6000000u | (i << 8)) = wired_a[i]; }
     __asm__ volatile("nop\n\tnop\n\tnop\n\tnop\n\tnop\n\tnop\n\tnop\n\tnop" ::: "memory");
 }
+/* tlb_gen counts the flushes: a PAGED frame (fr[i].ld) or the evictor's in-flight ANON frame (bg_touched) that got no
+ * UTLB load since the last flush has no translation anywhere (UTLB, ITLB copies, flycast's lookup cache: all filled
+ * from loads, all emptied by TI), so it leaves residency without a flush of its own. Only the flushes done here count:
+ * one elsewhere just makes a frame look mapped (an extra flush, never a stale entry). */
+static uint32_t tlb_gen = 1;
+static struct { uint32_t done, skip, bg; } tfs;   /* PAGED eviction flushes made / saved, evictor commits without one (census) */
 static void tlb_flush_dyn(void) {
+    tlb_gen++;
     ((void (*)(void))((uintptr_t)tlb_flush_keep_wired_p2 | 0xA0000000u))();
 }
 void dc_vm_flush(void) {
@@ -1576,7 +1583,7 @@ static void *anon_evict(void *a) {
                     if (fnzw) fnzw[v] = dc_lz_why == 1 ? 1u : (uint8_t)(dc_lz_est > 253u ? 255u : 2u + dc_lz_est);
                 }
                 else fref[v] = FR_REF | (fref[v] & FR_RR);
-                tlb_flush_dyn();
+                if (agrain != DC_VM_FRAME) tlb_flush_dyn(); else tfs.bg++;   /* !bg_touched: no load of v since the pick's flush */
             } else bg.raced++;
             bg_v = ~0u;
             afree[nafree++] = sf | 0x80000000u;
@@ -2235,6 +2242,8 @@ void dc_vm_anon_report(void) {
 }
 
 /* clock replacement; frames being filled by a thread are skipped */
+/* second chance, and for two turns of the hand a frame loaded into the UTLB since the last flush also counts as used
+ * (it is: and evicting it costs a flush, i.e. a refill of every dynamic translation) */
 static unsigned pick_victim(void) {
     for (unsigned spins = 0; spins < 4 * nfr; spins++) {
         unsigned i = hand; frame_t *f = &fr[i];
@@ -2242,6 +2251,7 @@ static unsigned pick_victim(void) {
         if (f->busy) continue;
         if (f->region < 0) return i;
         if (f->ref) { f->ref = 0; continue; }
+        if (f->ld == tlb_gen && spins < 2 * nfr) continue;
         return i;
     }
     return nfr;
@@ -2251,16 +2261,22 @@ static void evict(unsigned i) {
     if (f->region < 0) return;
     region_t *r = &reg[f->region];
     r->pt[f->page] = NONE;
-    tlb_flush_dyn();
+    if (f->ld == tlb_gen) { tlb_flush_dyn(); tfs.done++; } else tfs.skip++;   /* no load since the last flush: no translation */
     f->region = -1;
     dc_vm_stats.evictions++;
 }
-static void frame_publish(unsigned i, region_t *r, uint32_t page) {
+/* the filled frame to memory and out of the I-cache, before it is mapped. The frame is busy and unmapped until
+ * frame_map (no translation since its eviction: nothing can fetch or load from it), so a thread fill does this with IRQs
+ * on (~50 us of IRQ masking per page-in otherwise: 2048 lines + CCR.ICI) */
+static void frame_clean(unsigned i) {
     dcache_wback_range((uintptr_t)(pool + i * DC_VM_FRAME), DC_VM_FRAME);
-    cache_write_ccr(0, 0x800);                          /* CCR.ICI: invalidate the whole I-cache */
+    cache_write_ccr(0, 0x800);                          /* CCR.ICI: invalidate the whole I-cache (blocks IRQs itself) */
+}
+static void frame_map(unsigned i, region_t *r, uint32_t page) {
     fr[i].region = (int16_t)(r - reg); fr[i].page = page; fr[i].ref = 1; fr[i].busy = 0;
     r->pt[page] = (uint16_t)i;
 }
+static void frame_publish(unsigned i, region_t *r, uint32_t page) { frame_clean(i); frame_map(i, r, page); }
 
 int (*dc_vm_fatal_hook)(const dc_vm_fatal_t *f, void *irq_ctx);
 dc_vm_fatal_t dc_vm_last_fatal;
@@ -2413,8 +2429,9 @@ static void pager_entry(fault_t *f) {
         if (r->thread_fill(pool + i * DC_VM_FRAME, r->va + page * DC_VM_FRAME, DC_VM_FRAME, r->arg))
             fatal("thread fill failed", f->va, &f->ctx);
         dc_vm_stats.thread_fill_ns += timer_ns_gettime64() - t0;
+        frame_clean(i);
         o = irq_disable();
-        frame_publish(i, r, page);
+        frame_map(i, r, page);
         dc_vm_stats.pageins_thread++;
         irq_restore(o);
     }
@@ -2597,7 +2614,7 @@ static void miss(irq_t code, irq_context_t *ctx, void *data) {
     uint32_t page = (va - r->va) / DC_VM_FRAME;
     uint16_t i = r->pt[page];
     if (i != NONE) {
-        fr[i].ref = 1;
+        fr[i].ref = 1; fr[i].ld = tlb_gen;
         ldtlb(r->va + page * DC_VM_FRAME, ((uintptr_t)pool + i * DC_VM_FRAME) & 0x1FFFFFFFu, DC_VM_64K, DC_VM_RO, 1);
         dc_vm_stats.miss_paged_resident++;
         return;
@@ -2630,6 +2647,7 @@ static void miss(irq_t code, irq_context_t *ctx, void *data) {
     dc_vm_stats.sync_fill_ns += timer_ns_gettime64() - t0;
     frame_publish(v, r, page);
     dc_vm_stats.pageins_sync++;
+    fr[v].ld = tlb_gen;
     ldtlb(r->va + page * DC_VM_FRAME, ((uintptr_t)pool + v * DC_VM_FRAME) & 0x1FFFFFFFu, DC_VM_64K, DC_VM_RO, 1);
 }
 
@@ -2925,10 +2943,10 @@ static void *anon_rate(void *a) {
             if (pfs.pf) printf("anon: prefetch %lu (%lu ms) hit %lu wasted %lu\n", (unsigned long)pfs.pf, (unsigned long)(pfs.ns / 1000000u),
                                (unsigned long)pfs.hit, (unsigned long)pfs.waste);
             if (bg.ev | bg.cheap | bg.sync) printf("anon: bg evict: compressed %lu (%lu ms wall, IRQs on; thread cpu %lu ms) cheap %lu sync %lu raced %lu refused %lu yielded %lu, free frames %lu"
-                                                   " | zframes %lu compacted %lu, free blocks %lu | zero-fill backings %lu\n",
+                                                   " | zframes %lu compacted %lu, free blocks %lu | zero-fill backings %lu | TLB flushes: code evictions %lu (saved %lu), commits saved %lu\n",
                                                    (unsigned long)bg.ev, (unsigned long)(bg.ns / 1000000u), (unsigned long)(bg_thd ? thd_get_cpu_time(bg_thd) : 0), (unsigned long)bg.cheap, (unsigned long)bg.sync,
                                                    (unsigned long)bg.raced, (unsigned long)bg.nz, (unsigned long)bg.yield, (unsigned long)frames_free(), (unsigned long)dc_zr_frames(),
-                                                   (unsigned long)bg.compact, (unsigned long)dc_zr_free_blocks(), (unsigned long)bg.zfill);
+                                                   (unsigned long)bg.compact, (unsigned long)dc_zr_free_blocks(), (unsigned long)bg.zfill, (unsigned long)tfs.done, (unsigned long)tfs.skip, (unsigned long)tfs.bg);
             if (ad.q) printf("anon: ad queued %lu made %lu refused %lu nofit %lu raced %lu | held %lu (%lu KiB) drops %lu | %lu ms, passes skipped (squeeze) %lu\n", (unsigned long)ad.q,
                              (unsigned long)ad.made, (unsigned long)ad.refused, (unsigned long)ad.nofit, (unsigned long)ad.raced, (unsigned long)ad.cur,
                              (unsigned long)(ad.bytes >> 10), (unsigned long)ad.drops, (unsigned long)ad.ms, (unsigned long)ad.starved);

@@ -1755,6 +1755,31 @@ against a reference copy. It checks:
   - At DR the lendable sound RAM (about 0.45 MiB) is what the L3 code cache already takes.
 - **Next.** Measure the tier at DR on hardware-like timing: slots held, restores per window and their cost, and the VRAM that L2 and the textures give up.
 
+### 19.21 Pager CPU: where it goes, flushes only when a translation can exist (2026-12-13, i15)
+- **Where the time goes.** Most pager PROF samples sit on the first instruction after an IRQ re-enable. So they measure IRQ-masked sections, not the code at that PC (tools: per-PC counts from the PROF P records plus sh-elf-addr2line).
+- **g55 (b55a), DR windows 12-15.** This is the act start, at 534-3051 ms per frame; the gameplay frames are a few dozen in 34 s. The four pager functions take 1.8-2.5% of the samples each:
+  - pager_entry: 561 samples. 425 are frame_publish with IRQs masked (64 KiB D-cache write-back + CCR.ICI). 52 are pick + evict (TLB flush).
+  - anon_evict: 488 samples. 129 cheap or IRQs-off stores, 115 prefetch restores, 85 commits, 84 picks, 43 idle checks.
+  - lz_compress_n: 616 samples, IRQs on.
+  - dc_vm_peek: 126 samples, its IRQs-off copy.
+- **g58 (b58), DR gameplay windows 10-12, 195 ms/frame.** The data pager is small: the evictor thread is 0.5%, and lz_compress_n and inflate are not in the top 30. Code paging dominates:
+  - vram_copy (L2 code fills): 33.9 ms/frame, 300-700 page-ins/s. That is 16 frames for 7.7 MiB of .cold.
+  - pager_entry: 6.7 ms/frame. 759 of its 1028 samples are after frame_publish, about 50 us of IRQ masking per page-in.
+  - dc_vm_peek: 2.3 ms/frame.
+  - Each page-in also flushed the whole UTLB, so every dynamic translation (code and ANON data) missed again: hidden exception time, spread over game PCs.
+- **Flush generation.** tlb_flush_dyn counts flushes (tlb_gen; the count goes up before the TI). A PAGED frame records the count at each UTLB load (fr[i].ld, at both PAGED ldtlb sites).
+  - A frame with no load since the last flush has no translation anywhere: UTLB, ITLB copies, or flycast's lookup cache. All of them are filled only from loads and all are emptied by TI.
+  - Such a frame is evicted without a flush. A flush done elsewhere only makes a frame look mapped, which costs an extra flush and never leaves a stale entry.
+  - Census: "anon: bg evict ... | TLB flushes: code evictions N (saved M), commits saved K".
+- **pick_victim.** For the first two turns of the hand, a frame loaded since the last flush counts as used, like the second-chance bit. Victims are then frames untouched since the last flush (NRU per flush epoch). When every frame is loaded, the old second-chance pick applies and its flush starts a new epoch.
+- **Evictor commit.** The commit requires !bg_touched, which means no UTLB load of the victim since the pick's sweep flushed it. So its own flush was redundant; it is dropped with a 64 KiB grain (a 1 MiB entry covers frames that bg_mark does not see).
+- **Thread fill.** The 64 KiB write-back and CCR.ICI now run with IRQs on, between the fill and the IRQs-off map. The frame is busy and unmapped until then. The sync-fill path, inside the exception, is unchanged.
+- **Not changed.**
+  - Codec: the search-skip variants in zrtest were at most 11% faster for 5% bigger output.
+  - Single-entry invalidation: flycast keeps invalidated entries until TI (19.x note at tlb_flush_keep_wired_p2).
+  - SQ fills: stale clean O-cache lines would need the same 2048 line operations.
+  - The owner census "touched" counts come from misses, so with fewer flushes they can undercount in quiet gameplay. They are diagnostics only.
+
 ## 21. Main RAM map at Dragon Road gameplay, ranked reductions, i12 (2026-12-13; b53 serial + ELF + code)
 
 **Sources.**
@@ -1975,7 +2000,9 @@ against a reference copy. It checks:
     - mcserv (hw 7376 B of 16 KiB; no VMU-save numbers in g57).
     - gdrom and iop-timer (8 KiB).
     - cold-rate (12 KiB, hw 908 B; resident's file).
-    - The EE threads (4 x the PS2 size, 8-32 KiB, hw at most 1748 B; dc_ps2k_thread.c).
+    - The EE threads (4 x the PS2 size, 8-32 KiB, hw at most 1748 B; dc_ps2k_thread.c): cut in integration15 to 2 x
+      the PS2 size, 8 KiB floor (tid 20 32 -> 16, tids 18/19 16 -> 8 KiB); PSHEAP_RESERVE_ANON 32 KiB smaller again
+      (release 320 -> 288, dev 960 -> 928). Gate: "STACK GUARD" silent, stk: hw of tids 17-21 under 50%.
 - Net ANON pool against b59: -16 (code) - 9 (arena, which takes about 9 frames of CSD data out of ANON) + 1 (stacks).
   The scheduler's 56 KiB serial ring is about -1 more.
   - Expected headroom over the touched set: about 30 frames in DR and about 15 at night.

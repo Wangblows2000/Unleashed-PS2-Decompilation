@@ -38,11 +38,12 @@
  *    every DC vblank (dc_ps2k_async_check), so a deferred Suspend / Terminate (dsusp / zap) or a wake that found
  *    the holder in game code takes effect within one vblank even when it spins without a syscall (b36 title:
  *    thread 2 func_006A4F38 `while (!*(u64*)0x784D98) func_006A4F20();` with SuspendThread deferred).
- *  - Stacks: ThreadParam.stack is ignored (KOS allocates). Size = 4 * stack_size clamped to [8K, 512K] because
+ *  - Stacks: ThreadParam.stack is ignored (KOS allocates). Size = 2 * stack_size clamped to [8K, 512K] because
  *    translated C frames are larger than MIPS ones. Measured high water (b28, Dragon Road stage, stackguard STK
  *    lines; emulator): thread 2 (PS2 2 KiB) 188 B, 3 (4 KiB) 3,192 B, 4 (4 KiB) 2,888 B, 5 (8 KiB) 772 B,
- *    6 (2 KiB) 808 B, i.e. at most 0.78 x the PS2 size; 4 x leaves 5x margin. The old 64 KiB floor cost 240 KiB of
- *    KOS heap (docs/MEMORY_FIT.md section 16.4 item 4); overflow is still caught by the canary bottom.
+ *    6 (2 KiB) 808 B, i.e. at most 0.78 x the PS2 size; g57 stk: at most 1,748 B on tids 17-21. 2 x (was 4 x until
+ *    integration15, -32 KiB) leaves >= 2.5x margin. The old 64 KiB floor cost 240 KiB of KOS heap
+ *    (docs/MEMORY_FIT.md section 16.4 item 4); overflow is still caught by the canary bottom.
  *  - gp_reg is not loaded (translated code addresses globals absolutely).
  *  - ExitThread on the main thread parks it forever (KOS main cannot be torn down).
  *  - Blocking calls (Sleep/WaitSema) made from a KOS thread that is not an EE thread are fatal (no fake success).
@@ -63,17 +64,27 @@
 /* Scheduler counters, one "ps2k:" line about every 10 s (st_report, from thread_slow): general-path syscalls by
  * number, fast-path calls (read-only GetThreadId / Refer*, the dc_ps2k_ee_* entries) and EE token handoffs to another
  * thread (each one a KOS context switch). Stats only: read and reset without locking. */
-static uint32_t st_sys[0x2A], st_fast, st_hand, st_slow, st_lzl, st_lzu;
+static uint32_t st_sys[0x2A], st_fast, st_hand, st_slow, st_lzl, st_lzu, st_lzr;
 /* Lazy CRI ADXPS2 lock (integration11; dc_ps2k_ee_cri_lock / _unlock below): a nest-0 lock whose syscalls would all take
  * their fast paths only records its state changes here; they are applied (lz_apply) by the first scheduler operation
  * that follows -- every masked section of this module starts with ee_lock(), and the unmasked readers (dc_ps2k_thread,
  * ReferThreadStatus, the state report) call LZ() -- or cancelled by the matching unlock, which then makes only the net
  * change of both sequences. Nothing reads or changes EE thread state in between without passing one of those, so every
- * game-visible result (statuses, priorities, ready-queue order, scheduling decisions) is the eager one. */
-static struct { int on, me, srv, np, op, sst; } lz;
+ * game-visible result (statuses, priorities, ready-queue order, scheduling decisions) is the eager one.
+ * Repeated pairs (integration15): a cancelling unlock whose pair leaves no change but sequence numbers ("pure": the
+ * holder back at its old priority, the server's status as before) is not applied either; lz.on = 2 keeps it pending.
+ * The next lock of the same holder with the same server and priority finds every input of the checks unchanged (any
+ * scheduler operation in between would have applied the pair) and only re-arms the record (lz.on = 1, one more pair);
+ * its unlock with the same saved priority makes the same decision as the first. A pure pair only moves the holder and
+ * the server to the back of the ready order: the last pair's numbers decide the order, the earlier pairs only consume
+ * lz.p numbers each, so applying n pairs advances back_seq by (n - 1) * lz.p and makes the last pair's assignments --
+ * the same counter and the same sequence numbers as n eager pairs. g57 (before integration11): the CRI ADXPS2 lock /
+ * unlock pair was 4.6 ms/f in Dragon Road, 12.9 ms/f at night (ms per rendered frame of slow windows). */
+static struct { int on, me, srv, np, op, sst, svp, chg, p; uint32_t pairs; } lz;
 static void lz_apply(void);
 static inline int ee_lock(void) { int o = irq_disable(); if (__builtin_expect(lz.on, 0)) lz_apply(); return o; }
 #define LZ() do { if (__builtin_expect(lz.on, 0)) { int o_ = irq_disable(); if (lz.on) lz_apply(); irq_restore(o_); } } while (0)
+#define LZ_REPEAT 1   /* integration15: repeated pure pairs (host test reports them) */
 #include <errno.h>
 #ifdef DC_EESCHED_HOST
 int dc_host_async_inject(int id, kthread_t *k);   /* tests/audit/eesched/harness.c: the coroutine model's redirect */
@@ -400,8 +411,17 @@ static void clear_zap(int i) {   /* irqs disabled */
 static void make_ready(int i) { thr[i].status = TH_READY; thr[i].seq = ++back_seq; sel_upd(i); }
 /* irqs disabled: the recorded lock's changes, exactly as its fast paths make them (fc_prio, then fc_resume) */
 static void lz_apply(void) {
-    int me = lz.me;
+    int me = lz.me, on = lz.on;
     lz.on = 0;
+    if (on == 2) {   /* pure pairs: the earlier ones' numbers, then the last one's assignments in eager order */
+        int run = thr[me].status == TH_RUN || thr[me].status == TH_READY;
+        back_seq += (int64_t)(lz.pairs - 1) * lz.p;
+        if (lz.np != lz.op && run) thr[me].seq = ++back_seq;        /* lock: ChangeThreadPriority */
+        if (lz.sst == TH_SUSPEND) thr[lz.srv].seq = ++back_seq;     /* lock: ResumeThread (unlock: suspended again) */
+        if (lz.chg && run) thr[me].seq = ++back_seq;                /* unlock: ChangeThreadPriority back */
+        return;
+    }
+    back_seq += (int64_t)lz.pairs * lz.p;   /* a lock re-armed after pure pairs */
     if (lz.np != lz.op) {
         thr[me].prio = lz.np;
         if (thr[me].status == TH_RUN || thr[me].status == TH_READY) thr[me].seq = ++back_seq;
@@ -569,7 +589,7 @@ static uint32_t thread_call(int n, int32_t num, const uint32_t *a, int *ok) {
     case 0x22: {   /* StartThread(id, arg) */
         int id = (int)a0;
         if (id < 2 || !tvalid(id) || thr[id].status != TH_DORMANT || thr[id].zap) return (uint32_t)-1;
-        size_t ss = (size_t)thr[id].stack_size * 4;
+        size_t ss = (size_t)thr[id].stack_size * 2;
         if (ss < 0x2000) ss = 0x2000;
         if (ss > 0x80000) ss = 0x80000;
         thr[id].arg = a1; thr[id].prio = thr[id].init_prio; thr[id].wakeups = 0; thr[id].wait_type = TW_NONE; thr[id].di = 0;
@@ -824,13 +844,13 @@ static void st_report(void) {
     const uint64_t now = timer_ms_gettime64();
     if (now - last < 10000) return;
     char b[360];
-    int o = snprintf(b, sizeof b, "ps2k: %lu ms: slow %lu fast %lu handoffs %lu lazy CRI %lu/%lu | by number:",
+    int o = snprintf(b, sizeof b, "ps2k: %lu ms: slow %lu fast %lu handoffs %lu lazy CRI %lu/%lu repeat %lu | by number:",
                      (unsigned long)(now - last), (unsigned long)st_slow, (unsigned long)st_fast, (unsigned long)st_hand,
-                     (unsigned long)st_lzu, (unsigned long)st_lzl);
+                     (unsigned long)st_lzu, (unsigned long)st_lzl, (unsigned long)st_lzr);
     for (int k = 0; k < 0x2A; k++)
         if (st_sys[k] && o < (int)sizeof b - 16) o += snprintf(b + o, sizeof b - o, " %x:%lu", k + 0x20, (unsigned long)st_sys[k]);
     printf("%s\n", b);
-    memset(st_sys, 0, sizeof st_sys); st_fast = st_hand = st_slow = st_lzl = st_lzu = 0; last = now;
+    memset(st_sys, 0, sizeof st_sys); st_fast = st_hand = st_slow = st_lzl = st_lzu = st_lzr = 0; last = now;
 #endif
 }
 static int thread_slow(int n, int32_t num, const uint32_t *a, uint32_t *ret) {
@@ -1075,7 +1095,7 @@ static int lz_lock(int me, int id, uint32_t lprio, uint32_t srv) {
             sst = st;
         }
     }
-    lz.me = me; lz.srv = (int)srv; lz.np = np; lz.op = op; lz.sst = sst; lz.on = 1;
+    lz.me = me; lz.srv = (int)srv; lz.np = np; lz.op = op; lz.sst = sst; lz.pairs = 0; lz.on = 1;
     return 1;
 }
 /* outranked() with a second thread left out (one the same step suspends) */
@@ -1092,7 +1112,11 @@ static inline int outranked2(int me, int x, int p) {
  * was not the lock's, the holder's final priority. 0: nothing changed (the caller applies the lock and goes eager). */
 static int lz_unlock(uint32_t srv, uint32_t svp) {
     int me = holder(), r = (int)srv, sus = 0;
-    if (!me || me != lz.me || r != lz.srv) return 0;
+    if (lz.on != 1 || !me || me != lz.me || r != lz.srv) return 0;
+    if (lz.pairs) {
+        if ((int)svp == lz.svp) { lz.pairs++; lz.on = 2; return 1; }   /* the same pure pair again */
+        back_seq += (int64_t)lz.pairs * lz.p; lz.pairs = 0;          /* the earlier pairs' numbers, then as a first one */
+    }
     if (srv) {
         if (lz.sst == TH_SUSPEND) { if (thr[r].nat) return 0; }   /* READY again: a native-parked one takes the general path */
         else if (!lz.sst) {
@@ -1105,8 +1129,13 @@ static int lz_unlock(uint32_t srv, uint32_t svp) {
     }
     int vp = lz.np, np = (int)svp, chg = np >= 0 && np <= 127 && np != vp, x = sus == 1 ? r : me;
     if (chg && !((calm(me) && (np < vp || !outranked2(me, x, np))) || (calm_mw(me) && !outranked2(me, x, np)))) return 0;
-    lz.on = 0;
     int run = thr[me].status == TH_RUN || thr[me].status == TH_READY;
+    if (!sus && (chg ? np : vp) == lz.op) {   /* pure: kept pending (lz.on = 2) */
+        lz.svp = (int)svp; lz.chg = chg; lz.p = (lz.np != lz.op && run) + (lz.sst == TH_SUSPEND) + (chg && run);
+        lz.pairs = 1; lz.on = 2;
+        return 1;
+    }
+    lz.on = 0;
     if (lz.np != lz.op && run) thr[me].seq = ++back_seq;          /* the lock's ChangeThreadPriority */
     if (lz.sst == TH_SUSPEND) thr[r].seq = ++back_seq;             /* its ResumeThread (make_ready), suspended again */
     if (sus == 1) { thr[r].status = TH_SUSPEND; sel_upd(r); } else if (sus == 2) thr[r].status = TH_WAITSUSPEND;
@@ -1115,7 +1144,15 @@ static int lz_unlock(uint32_t srv, uint32_t svp) {
     return 1;
 }
 int dc_ps2k_ee_cri_lock(uint32_t lprio, uint32_t srv, volatile int32_t *sv_prio, volatile int32_t *sv_tid) {
-    int old = ee_lock(), k = 0;
+    int old = irq_disable(), k = 0;
+    if (lz.on == 2) {   /* after a pure pair: the same lock again only re-arms it */
+        if ((int)lprio == lz.np && (int)srv == lz.srv && holder() == lz.me && fast_ok()) {
+            lz.on = 1; *sv_prio = lz.op; *sv_tid = lz.me; st_lzr++;
+            irq_restore(old);
+            return 2;
+        }
+        lz_apply();
+    } else if (lz.on) lz_apply();
     if (fast_ok()) {
         int me = holder();
         uint32_t id = (uint32_t)(cur ? cur : 1), op, r;

@@ -415,6 +415,19 @@ targets outside funcaddrs, which bin2asm translates as functions; exact):
   set apart from timing-dependent counters; in the polled run report lines were cut by a profiler dump mid-line
   (byte-level interleaving between threads; symbolize "bad lines" 35), whole in the async run (bad lines 1: a write
   that fits the ring is contiguous).
+- Repeated CRI pairs (2026-12-14, integration15; src/platform/dc_ps2k_thread.c): g57 (b57, before integration11's
+  lazy lock) dc_ps2k_ee_cri_lock + _unlock 4.6 ms/f in DR play (fields 6282-8191; 603 samples / 29.9 s = 2.0% CPU) and
+  12.9 ms/f at night (6000-9650; 1026 / 50 s = 2.1%), plus the SJ wrapper layer (night: sj_lock / _unlock / owner
+  thunks / adxps2_unlock 579 samples); callers func_006C3450 and func_006B47A0 (most), func_006A9A98, func_006C5400.
+  The CRI server makes pairs back to back with no scheduler operation between them. A lazy unlock whose pair is "pure"
+  (holder back at its old priority, server status unchanged: only ready-order sequence numbers move) stays pending
+  (lz.on = 2); the next lock with the same holder, server and lock priority only re-arms it, and its unlock with the
+  same saved priority only counts the pair: each is one interrupt-masked section of a few compares and stores, no
+  outranked()/refer_status()/sequence work. Applied by the next scheduler operation as n pairs: back_seq advances by
+  (n - 1) x the pair's count and the last pair's numbers are assigned, so counters and sequence numbers equal n eager
+  pairs (test_ps2k_fastcalls.sh: identical full-state traces, seeds 1-3 / 100-102, and against b61's file as A; up to 86
+  repeated pairs per 200k calls; mutants 13-16: re-arm without the parameter test, repeat unlock without the saved-priority test, apply without
+  the earlier pairs' numbers, a server-suspending pair kept pending, each differs). "ps2k:" line: "lazy CRI u/l repeat r".
 - Serial never waits (2026-12-13, i14; src/platform/dc_dbgio.c, src/prof/dc_prof.c): g55 DR PROF (16 x 10 s windows,
   152.8 s): dc_scif_write_buffer 26,393 samples = 21.3% of busy, 6.70 ms/f overall, 48-67% of windows 0/1/6/11/12
   (loads), all in the kernel thread. The writers were busy-polling a full 8 KiB ring: non-PROF census is 65-110 KB
