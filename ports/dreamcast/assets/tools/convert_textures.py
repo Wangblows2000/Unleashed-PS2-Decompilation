@@ -42,25 +42,33 @@ def conv(job):
         return h, 'error', 0, repr(e)
 
 def svr_index(assets, src_root, rescan):
-    """[(sha1, path)] of every unpacked .svr in walk order. Cached in converted/svr_index.tsv, valid while the
+    """[(sha1, path)] of every unpacked .svr, sorted by path. Cached in converted/svr_index.tsv, valid while the
     extraction is unchanged (identity of extracted/oneps2/one_tree.csv, written by afs_extract.py): a rerun of
-    this stage then reads 35k small files' hashes from one file instead of 944 MB from the HDD (~17 min cold)."""
+    this stage then reads 35k small files' hashes from one file instead of 944 MB from the HDD (~17 min cold).
+    Path order, not os.walk order: walk order depends on the filesystem, and readers take the first path of a sha1
+    (gen_buttons.py's map.csv 'name' -> the buttons plugin cache tag differed between the laptop and the Deck)."""
     tree = os.path.join(assets, 'extracted/oneps2/one_tree.csv'); idx = os.path.join(assets, 'converted/svr_index.tsv')
     st = os.stat(tree); key = 'one_tree %d %d' % (st.st_size, st.st_mtime_ns)
+    rows = None
     if not rescan and os.path.exists(idx):
         with open(idx) as f:
             if f.readline().rstrip('\n') == key:
-                return [(h, os.path.join(src_root, r)) for h, r in (l.rstrip('\n').split('\t', 1) for l in f)]
-    out = []
-    for root, _, fs in os.walk(src_root):
-        for f in fs:
-            if f.lower().endswith('.svr'):
-                p = os.path.join(root, f)
-                out.append((hashlib.sha1(open(p, 'rb').read()).hexdigest(), p))
+                rows = [tuple(l.rstrip('\n').split('\t', 1)) for l in f]
+                if rows == sorted(rows, key=lambda r: r[1]):
+                    return [(h, os.path.join(src_root, r)) for h, r in rows]
+                rows.sort(key=lambda r: r[1])                    # index written in walk order: rewrite it sorted
+    if rows is None:
+        rows = []
+        for root, _, fs in os.walk(src_root):
+            for f in fs:
+                if f.lower().endswith('.svr'):
+                    p = os.path.join(root, f)
+                    rows.append((hashlib.sha1(open(p, 'rb').read()).hexdigest(), os.path.relpath(p, src_root)))
+        rows.sort(key=lambda r: r[1])
     with open(idx + '.tmp', 'w') as g:
-        g.write(key + '\n'); g.writelines('%s\t%s\n' % (h, os.path.relpath(p, src_root)) for h, p in out)
+        g.write(key + '\n'); g.writelines('%s\t%s\n' % r for r in rows)
     os.replace(idx + '.tmp', idx)
-    return out
+    return [(h, os.path.join(src_root, r)) for h, r in rows]
 
 def main(a):
     assets = a[0]

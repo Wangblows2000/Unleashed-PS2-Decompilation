@@ -21,7 +21,6 @@ largest container .svr-sum delta (svr_sum_delta; the summary adds these per entr
 T8 SVRs whose VQ form is smaller but below the class floor (t8_below_floor).
 """
 import csv, hashlib, importlib.util, os, re, struct, sys
-from multiprocessing import Pool
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..'))
 os.environ['PVRTEX_PLAN'] = ''           # the plugins must measure the unplanned forms
@@ -164,7 +163,7 @@ def main(a):
         fn = os.path.join(ex, 'raw', r['raw_file']); name[i] = r['raw_file']
         k = (int(r['size']), hashlib.sha1(open(fn, 'rb').read()).hexdigest())
         if k not in seen: seen[k] = i; jobl.append((i, fn, cache))
-    with Pool(jobs) as pool:
+    with B.Pool(jobs) as pool:                       # forked workers: they inherit PT and the plugins
         res = {r[0]: r for r in pool.imap(survey, jobl, chunksize=2)}
     ids = sorted(res)
     # ---- greedy
@@ -201,7 +200,7 @@ def main(a):
     # ---- exact pass: rebuild the entries holding a forced SVR with the plan
     PT.pvrtex.FORCE_VQ = frozenset(plan); B.LEAF_CACHE = None     # (the workers fork after this)
     todo = [j for j in jobl if any(s in plan for lv in res[j[0]][3] for s in lv[4])]
-    with Pool(jobs) as pool:
+    with B.Pool(jobs) as pool:
         exact = dict(pool.imap(rebuilt, todo, chunksize=1))
     PT.pvrtex.FORCE_VQ = frozenset()
     rows, tot = [], [0, 0, 0, 0]

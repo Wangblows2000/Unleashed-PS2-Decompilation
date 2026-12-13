@@ -14,7 +14,8 @@ rewritten (pvrtex.leaf_nep), the other chunks are copied unchanged at their new 
 
 Work directory (default build-pvr/pvrtex, PVRTEX_OUT overrides): svr_sha1.tsv (inventory path -> SVR sha1, for the
 texture class; rebuilt from assets/manifest.csv when stale), vq/ (VQ encode cache), libpvrhash.so (host build of
-src/pvr/pvr_hash.h). The leaf cache tag covers the format version, the VQ gates and the button-prompt texture set.
+src/pvr/pvr_hash.h). The leaf cache tag covers the converter sources, the format version, the VQ gates and the
+button-prompt texture set.
 
 Chaining with assets/tools/buttons/afs_plugin.py (loaded AFTER this one): that plugin substitutes the Dreamcast prompt
 version of a leaf, then calls conv_svr with the substituted bytes, so the PVN1 records, stub check and svr_id are
@@ -84,7 +85,11 @@ def conv_nep(b, name):
     return pvrtex.leaf_nep(b, VQ, 'fx')
 
 _classes()   # once, in build_dc_afs's main process (the worker processes are forked after the plugin is loaded)
-_TAG = hashlib.sha1(repr((sorted(pvrtex.VQ_GATE.items()), pvrtex.CLASS_VERSION, sorted(btn_shas()),
+# The tag also covers the converter's sources (Makefile PVRTEX_DEPS): a code change without a CLASS_VERSION bump must
+# not leave an incremental tree serving older leaves from converted/leaf_cache while a fresh tree converts anew.
+_SRC = b''.join(open(os.path.join(HERE, f), 'rb').read() for f in (
+    'afs_plugin.py', 'pvrtex.py', 'pvrhash.c', '../svr.py', '../../../src/pvr/pvr_hash.h'))
+_TAG = hashlib.sha1(_SRC + repr((sorted(pvrtex.VQ_GATE.items()), pvrtex.CLASS_VERSION, sorted(btn_shas()),
                           sorted(pvrtex.FORCE_VQ), sorted(pvrtex.FORCE_T4BAKE))).encode() + b'pvn1-v1'
                    + repr((sorted(pvrtex.DIET.items()), pvrtex.DIET_X3, pvrtex.DIET_X3_BYTES)).encode() + b'diet-v2').hexdigest()[:8]
 CONVERTERS = {'.svr': ('pvn1-svr-' + _TAG, conv_svr), '.nep': ('pvn1-nep2-' + _TAG, conv_nep)}   # nep2: chunks rewritten

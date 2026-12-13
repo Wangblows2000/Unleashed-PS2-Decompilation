@@ -57,8 +57,7 @@ usage: build_dc_afs.py ASSETS_DIR OUT.AFS [--jobs N] [--encoder zlib|7z] [--no-c
   rebuilt entry + encoder>.z, so a rerun only compresses entries whose bytes changed. Output is identical
   for any job count and with or without the cache.
 """
-import csv, hashlib, os, struct, subprocess, sys, zlib
-from multiprocessing import Pool
+import csv, hashlib, multiprocessing, os, struct, subprocess, sys, zlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 def u32(b, o): return struct.unpack_from('<I', b, o)[0]
@@ -162,6 +161,20 @@ def deflate_7z(buf):
     return z
 
 ENCODERS = {'zlib': (b'zlib9', deflate_zlib), '7z': (b'7z-mx9', deflate_7z)}
+
+def worker_state():
+    """what a worker must inherit from the main process: the --plugin converters, splits and the leaf cache"""
+    return sorted((k, v[0]) for k, v in CONVERTERS.items()), sorted(SPLITS), LEAF_CACHE
+
+def Pool(jobs):
+    """Worker pool that sees this process's loaded plugins (also used by pvrtex/ram_plan.py). The workers must be
+    forked: Python 3.14 defaults to forkserver, whose workers re-import this module without the --plugin state, so
+    every leaf was stored unconverted (Steam Deck, 2026-12-13: 0/173036 leaves converted, empty SEBANK.BIN, 204.6 vs
+    116.5 MB AFS, and the GDI still validated). Checked once per pool: a mismatch is a build error."""
+    p = multiprocessing.get_context('fork').Pool(jobs)
+    if p.apply(worker_state) != worker_state():
+        p.terminate(); raise RuntimeError('build_dc_afs: pool workers do not see the loaded --plugin converters')
+    return p
 
 def stored_bytes(buf, encoder, cache):
     """Bytes written to the AFS for one entry (DCZ1 stream or the raw entry), via the content cache."""
@@ -288,6 +301,8 @@ def write_coverage(assets, cov):
         for k in sorted(cov, key=lambda k: -cov[k][1]): w.writerow([k] + cov[k] + [names.get(k, '')])
     conv_n = sum(v[2] for v in cov.values()); leaves = sum(v[0] for v in cov.values())
     print(f'leaf coverage: {conv_n}/{leaves} leaves converted, classes with a converter: {sorted(names) or "none"} (converted/afs_coverage.csv)')
+    dead = sorted(k for k in CONVERTERS if cov.get(k, [0])[0] and not cov[k][2])
+    if dead: raise RuntimeError('build_dc_afs: converters for %s converted none of their leaves (afs_coverage.csv)' % dead)
 
 def main_share(a, assets, out, jobs, encoder, cache, ex, texdir, entries, alias):
     min_share = int(a[a.index('--leaf-share') + 1])

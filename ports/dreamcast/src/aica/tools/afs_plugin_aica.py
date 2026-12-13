@@ -42,7 +42,11 @@ def se_bank(data, name):
     return out
 
 
-CONVERTERS = {'.dat': ('aica-se-v1', se_bank)}
+# cache tag: the encoder sources (build/host/vag2aica, Makefile) and this file, so an encoder change reconverts the
+# banks instead of serving the leaf cache's older conversion
+_SRC = hashlib.sha1(b''.join(open(os.path.join(PORT, f), 'rb').read() for f in (
+    'src/aica/tools/vag2aica.c', 'src/aica/vag_adpcm.c', 'src/aica/vag_adpcm.h', 'src/aica/tools/afs_plugin_aica.py'))).hexdigest()[:8]
+CONVERTERS = {'.dat': ('aica-se-v1-' + _SRC, se_bank)}
 
 STORE = os.path.join(CONV, 'sebank')
 PACK_NAME = 'SEBANK.BIN'
