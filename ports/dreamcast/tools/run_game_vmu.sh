@@ -29,11 +29,13 @@ while [ -z "$slot" ]; do
   done
   [ -z "$slot" ] && { [ $n = 0 ] && echo "run_game_vmu: waiting for a free emulator slot" >&2; n=1; sleep 2; }
 done
-FLYCAST_FULLMMU=${FLYCAST_FULLMMU:-1} FLYCAST_SERIAL_CONSOLE=1 timeout ${TMO:-120} "$D/tools/memguard.sh" ${FLYCAST_MEM:-1400} "$H" --core "$F/flycast_libretro.so" --content "$C" \
-  --out "$O" --system "$SYS" --fields "$N" --wall-limit ${WALL:-100} --png-every ${PNG:-300} \
+# own CWD + absolute paths: concurrent emulators in one CWD can share one guest RAM (tools/run_flycast.sh)
+C=$(realpath "$C"); AO=$(cd "$O" && pwd); SYS=$(cd "$SYS" && pwd)
+(cd "$AO" && FLYCAST_FULLMMU=${FLYCAST_FULLMMU:-1} FLYCAST_SERIAL_CONSOLE=1 timeout ${TMO:-120} "$D/tools/memguard.sh" ${FLYCAST_MEM:-1400} "$H" --core "$F/flycast_libretro.so" --content "$C" \
+  --out "$AO" --system "$SYS" --fields "$N" --wall-limit ${WALL:-100} --png-every ${PNG:-300} \
   --until-serial "$U" --opt reicast_hle_bios=enabled --opt reicast_threaded_rendering=disabled --opt reicast_emulate_framebuffer=enabled \
   --opt reicast_internal_resolution=640x480 --opt reicast_device_port1_slot1=${A1:-VMU} --opt reicast_device_port1_slot2=${A2:-Purupuru} \
-  $( [ "${RAM32:-0}" = 1 ] && echo --opt reicast_dc_32mb_mod=enabled ) "$@" > "$O/stdout.txt" 2> "$O/stderr.txt"
+  $( [ "${RAM32:-0}" = 1 ] && echo --opt reicast_dc_32mb_mod=enabled ) "$@" > "$AO/stdout.txt" 2> "$AO/stderr.txt")
 grep -h "UNLEASHED" "$O/serial.txt" "$O/stdout.txt" 2>/dev/null | awk "!seen[\$0]++" | head -60
 grep -ahE "attached devices|^  [A-D][0-3]: |^VMU:" "$O/serial.txt" 2>/dev/null | head -24
 for v in "$SYS"/dc/vmu_save_*.bin; do [ -f "$v" ] && python3 "$D/tests/vmu/vmu_ls.py" "$v"; done

@@ -29,10 +29,13 @@ while [ -z "$slot" ]; do
   [ -z "$slot" ] && { [ $n = 0 ] && echo "run_flycast: waiting for a free emulator slot" >&2; n=1; sleep 2; }
 done
 rm -f "$Q"/*."$$"
-FLYCAST_SERIAL_CONSOLE=1 timeout ${TMO:-120} "$(dirname "$0")/memguard.sh" ${FLYCAST_MEM:-1400} "$F/flycast-headless" --core "$F/flycast_libretro.so" --content "$1" \
-  --out "$O" --system "$O/system" --fields "${2:-600}" --wall-limit ${WALL:-100} --png-every 300 \
+# the emulator runs in its own directory (absolute paths): the core's RAM backing falls back to a CWD-relative file when
+# another emulator is starting, and two fallbacks in one CWD share one guest RAM (tools/input/run_script.py, Popen cwd)
+MG=$(cd "$(dirname "$0")" && pwd)/memguard.sh; C=$(realpath "$1"); AO=$(cd "$O" && pwd)
+(cd "$AO" && FLYCAST_SERIAL_CONSOLE=1 timeout ${TMO:-120} "$MG" ${FLYCAST_MEM:-1400} "$F/flycast-headless" --core "$F/flycast_libretro.so" --content "$C" \
+  --out "$AO" --system "$AO/system" --fields "${2:-600}" --wall-limit ${WALL:-100} --png-every 300 \
   --until-serial "${3:-UNLEASHED-DC: exit}" --opt reicast_hle_bios=enabled --opt reicast_threaded_rendering=disabled --opt reicast_emulate_framebuffer=enabled \
   --opt reicast_internal_resolution=640x480 \
-  $( [ "${RAM32:-0}" = 1 ] && echo --opt reicast_dc_32mb_mod=enabled ) > "$O/stdout.txt" 2> "$O/stderr.txt"
+  $( [ "${RAM32:-0}" = 1 ] && echo --opt reicast_dc_32mb_mod=enabled ) > "$AO/stdout.txt" 2> "$AO/stderr.txt")
 grep -h "UNLEASHED" "$O/serial.txt" "$O/stdout.txt" 2>/dev/null | awk "!seen[\$0]++" | head -60
 tail -1 "$O/stderr.txt"

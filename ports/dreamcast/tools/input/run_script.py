@@ -266,8 +266,8 @@ def main(argv):
     if ram32: opts.append('reicast_dc_32mb_mod=enabled')
     opts += core_opts
     cmd = [os.path.join(PORT, 'tools/memguard.sh'), opt['--mem'], fe, '--core', os.path.join(fdir, 'flycast_libretro.so'),
-           '--content', os.path.abspath(content), '--out', out, '--system', sysdir, '--fields', opt['--fields'],
-           '--wall-limit', opt['--wall'], '--input', steps]
+           '--content', os.path.abspath(content), '--out', os.path.abspath(out), '--system', os.path.abspath(sysdir),
+           '--fields', opt['--fields'], '--wall-limit', opt['--wall'], '--input', os.path.abspath(steps)]
     if comp.device is not None: cmd += ['--device0', hex(comp.device)]
     # periodic PNGs at most every 600 fields (user 2026-12-13: screenshots froze the machine; named `png` steps stay)
     if int(opt['--png-every']): cmd += ['--png-every', str(max(600, int(opt['--png-every'])))]
@@ -311,7 +311,11 @@ def main(argv):
         # Early stop: a run whose serial already matched an expect_absent pattern has failed; it is stopped GRACE s after
         # the first hit (follow-on diagnostics still land) instead of burning its whole wall limit (a stage hang cost
         # 15-90 min of a shared emulator slot). RUN_SCRIPT_NO_ABORT=1 keeps the old behaviour.
-        p = subprocess.Popen(cmd, stdout=so, stderr=se, env=env)
+        # cwd = this run's own directory: the core's RAM backing falls back to the CWD-relative file "dcnzorz_mem"
+        # (O_TRUNC, no O_EXCL) when shm_open("/dcnzorz_mem", O_EXCL) meets another starting emulator's name; two
+        # emulators falling back in one CWD share that inode = one guest RAM for both: both crash early in boot
+        # (flycast core/linux/posix_vmem.cpp allocate_shared_filemem; 2026-12-13 pre-main boot crashes in pairs)
+        p = subprocess.Popen(cmd, stdout=so, stderr=se, env=env, cwd=os.path.abspath(out))
         sp, pos, hit_t, rc = os.path.join(out, 'serial.txt'), 0, None, None
         absent = [] if os.environ.get('RUN_SCRIPT_NO_ABORT') == '1' else comp.absent
         grace = float(os.environ.get('RUN_SCRIPT_ABORT_GRACE', '30'))
