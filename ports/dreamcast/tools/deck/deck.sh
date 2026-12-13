@@ -18,6 +18,7 @@
 #   deck.sh run TAG -- CMD [ARGS...]  sync (skip: DECK_NOSYNC=1), then run CMD from the Deck port root in the background,
 #                                     e.g. python3 tools/input/run_script.py tests/stage/dragon_road_a1.pad build/gdi/disc.gdi
 #                                     --out build-deck-run/TAG
+#   deck.sh reseed                    (DECK_TREE=worktree) refresh its converted assets + ASSET-stage stamps (not vu0/vu1/ovl: their generated sources are intermediates) from the main Deck tree
 #   deck.sh push PATH...              copy laptop paths (relative to the port root; e.g. git-ignored snapshots or override
 #                                     objects: build-snap/relink_b49p build-sched/ov) into the Deck tree
 #   deck.sh wait TAG                  block until TAG ends; fetch its log (+ ELF for builds; GDI only with DECK_GDI=1)
@@ -87,6 +88,12 @@ sync)
      --exclude='__pycache__/' --rsync-path="flock '$P/$J/build.lock' rsync" "$src/" "$DECK:$R/" \
      | grep -E 'Number of regular files transferred' | tr '\n' ' '; echo
   [ -n "${DECK_REF:-}" ] && echo "deck: synced $(git -C "$R" rev-parse --short "$DECK_REF")" || true ;;
+reseed)
+  # worktree tree only: replace its converted assets + asset-stage stamps with the main Deck tree's (after an asset
+  # pipeline fix lands in main), detached on the Deck and polled; both trees' build locks held for the copy
+  [ "$R" != "$MR" ] || { echo "deck: reseed is for worktree trees (DECK_TREE=...)" >&2; exit 2; }
+  ssh_ "rm -f '$P/$J/reseed.done'; nohup setsid sh -c \"cd '$MP' && flock $J/build.lock flock '$P/$J/build.lock' sh -c 'rsync -a --delete assets/converted/ $P/assets/converted/ && cp -a assets/manifest.csv $P/assets/ && { cp -a build/stamps/extract build/stamps/svrindex build/stamps/textures build/stamps/buttons build/stamps/vmutext build/stamps/t4plan build/stamps/ramplan build/stamps/afs build/stamps/aica build/stamps/audio build/stamps/movie_dummy build/stamps/movies $P/build/stamps/ 2>/dev/null || true; }' && touch '$P/$J/reseed.done'\" > '$P/$J/reseed.log' 2>&1 < /dev/null &"
+  until ssh_ "test -f '$P/$J/reseed.done'" 2>/dev/null; do sleep 20; done; echo "deck: reseeded $P" ;;
 push)
   [ $# -gt 0 ] || { echo "deck: push PATH..." >&2; exit 2; }
   for p in "$@"; do d=$(dirname "$p"); ssh_ "mkdir -p '$P/$d'"; rs --delete "$P/$p" "$DECK:$P/$d/" >/dev/null; echo "deck: pushed $p"; done ;;
