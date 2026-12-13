@@ -22,6 +22,9 @@ static int refill(void *u, const uint8_t **p, size_t *n) {
     return 0;
 }
 
+static unsigned yields;
+static void yfn(void) { yields++; }
+
 static int check(const uint8_t *z, size_t zn, const uint8_t *raw, size_t rn, const char *what) {
     static dc_inflate_ctx c;
     uint8_t *o = malloc(rn + 64);
@@ -34,6 +37,16 @@ static int check(const uint8_t *z, size_t zn, const uint8_t *raw, size_t rn, con
         memset(o, 0xA5, rn);
         r = dc_inflate_ex(&c, o, rn + 64, 0, 0, refill, &s);
         if (r != (long)rn || memcmp(o, raw, rn)) { printf("FAIL spans%d %s: %ld want %zu\n", mode, what, r, rn); fail++; }
+    }
+    for (mode = 0; mode < 6; mode++) {   /* dc_inflate_head (page re-reads: output buffer exactly cap bytes), yield hook */
+        SRC s = { z, zn, 0, 2 };
+        size_t cap = 1 + rnd() % rn;
+        uint8_t *h = malloc(cap);
+        c.yield = yfn; c.yield_bytes = 1 + rnd() % 4096;
+        r = dc_inflate_head(&c, h, cap, refill, &s);
+        c.yield = 0;
+        if (r != (long)cap || memcmp(h, raw, cap)) { printf("FAIL head %s: %ld want %zu\n", what, r, cap); fail++; }
+        free(h);
     }
     free(o);
     return fail;
@@ -66,7 +79,7 @@ static int synthetic(void) {
           fail += check(z, zs.total_out, raw, rn, what); }
         deflateEnd(&zs); free(z); free(raw);
     }
-    printf("synthetic: %s\n", fail ? "FAIL" : "ok (40 streams x 4 decode modes)");
+    printf("synthetic: %s (yields %u)\n", fail ? "FAIL" : "ok (40 streams x 4 decode modes + 6 heads)", yields);
     return fail;
 }
 

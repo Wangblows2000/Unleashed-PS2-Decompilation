@@ -50,6 +50,17 @@ static volatile uint32_t vblank_count;
 static void intc_init(void);
 
 static uint64_t now_ns(void) { return timer_ns_gettime64(); }
+/* Wake the dispatcher. From interrupt context (KOS vblank IRQ; raise / DMAC-complete hooks called from IRQ callbacks)
+ * the switch happens at that interrupt's exit, as the EE enters its handler at the interrupt: sem_signal alone only
+ * queues the dispatcher, and the interrupted thread kept the CPU until the next 10 ms KOS tick or its next block (up
+ * to 10 ms late every vblank for VSync semaphores, CRI server wakes, alarms re-armed from the handlers; KOS idle never
+ * yields). thd_schedule(true) re-queues the interrupted thread at the head of its level, as dc_dma.c irq_done does.
+ * Thread context: unchanged (the dispatcher runs when the caller blocks or at the tick). */
+static void intc_kick(void) {
+    int waiting = intc_wake.count < 0;   /* the dispatcher is blocked on it (sem_wait / sem_wait_timed) */
+    sem_signal(&intc_wake);
+    if (waiting && irq_inside_int()) thd_schedule(true);
+}
 static uint64_t hsync_ticks_to_ns(uint32_t t) { return (uint64_t)t * 1000000000000ull / 15734264ull; }   /* NTSC HSYNC 15.734264 kHz */
 
 static void *resolve(struct hnd *h) {
@@ -132,7 +143,7 @@ void dc_ps2k_post_call(uint32_t mips_fn, uint32_t arg) {
     if (post_tail - post_head < MAX_POST) { post_q[post_tail % MAX_POST].fn = mips_fn; post_q[post_tail % MAX_POST].arg = arg; post_tail++; }
     else printf("ps2k: post_call queue full, %08x dropped\n", (unsigned)mips_fn);
     irq_restore(m);
-    sem_signal(&intc_wake);
+    intc_kick();
 }
 
 static int dmac_en(int ch) { return (dc_hw_r32(D_STAT) >> (16 + ch)) & 1; }   /* D_STAT mask half is the single source */
@@ -293,7 +304,7 @@ static void vblank_irq(uint32_t code, void *data) {
     if (fp) *(volatile uint32_t *)(uintptr_t)fp = 1;
     if (cp) *(volatile uint64_t *)(uintptr_t)cp = dc_hw_r32(GS_CSR);
     intc_stat |= 0xC;
-    sem_signal(&intc_wake);
+    intc_kick();
 }
 static void intc_init(void) {
     static int done;
@@ -312,21 +323,21 @@ void dc_ps2k_raise_intc(int cause) {
     if (cause < 0 || cause > 14) return;
     intc_init();
     irq_mask_t m = irq_disable(); intc_stat |= 1u << cause; irq_restore(m);
-    sem_signal(&intc_wake);
+    intc_kick();
 }
 /* Raise an SBUS interrupt (SIF/IOP side, cause 0-31): runs AddSbusIntcHandler handler, via INTC cause 1. */
 void dc_ps2k_raise_sbus(int sbus_cause) {
     if (sbus_cause < 0 || sbus_cause > 31) return;
     intc_init();
     irq_mask_t m = irq_disable(); sbus_pend |= 1u << sbus_cause; intc_stat |= 2u; irq_restore(m);
-    sem_signal(&intc_wake);
+    intc_kick();
 }
 /* DMA channel finished: deliver its DMAC handlers if the channel is enabled in D_STAT (else stays pending). */
 void dc_ps2k_dmac_complete(int channel) {
     if (channel < 0 || channel > 15) return;
     intc_init();
     irq_mask_t m = irq_disable(); dmac_pend |= 1u << channel; irq_restore(m);
-    sem_signal(&intc_wake);
+    intc_kick();
 }
 /* Registered exception-vector handlers (kind 0 = VTLB refill, 1 = VCommon, 2 = VInterrupt). Not deliverable on
  * DC (no MIPS exceptions); exposed so the runtime can consult them. */
@@ -381,7 +392,7 @@ static uint32_t intc_call(int n, int32_t num, uint32_t a0, uint32_t a1, uint32_t
     case 0x14: case 0x1A: {   /* EnableIntc(cause) -> 1 if it was disabled */
         if (a0 > 14) return 0;
         irq_mask_t m = irq_disable(); int was = intc_enabled[a0]; intc_enabled[a0] = 1; int pend = (intc_stat >> a0) & 1; irq_restore(m);
-        if (pend) sem_signal(&intc_wake);
+        if (pend) intc_kick();
         return (uint32_t)!was;
     }
     case 0x15: case 0x1B: {   /* DisableIntc(cause) -> 1 if it was enabled */
@@ -392,7 +403,7 @@ static uint32_t intc_call(int n, int32_t num, uint32_t a0, uint32_t a1, uint32_t
         if (a0 > 15) return 0;
         int was = dmac_en((int)a0);
         if (!was) dc_hw_w32(D_STAT, 1u << (16 + a0));
-        if (dmac_pend & (1u << a0)) sem_signal(&intc_wake);
+        if (dmac_pend & (1u << a0)) intc_kick();
         return (uint32_t)!was;
     }
     case 0x17: case 0x1D: {   /* DisableDmac(cause) */
@@ -416,7 +427,7 @@ static uint32_t intc_call(int n, int32_t num, uint32_t a0, uint32_t a1, uint32_t
                 id = i + 1; break;
             }
         irq_restore(m);
-        if (id > 0) sem_signal(&intc_wake);   /* dispatcher recomputes its wait */
+        if (id > 0) intc_kick();   /* dispatcher recomputes its wait */
         return (uint32_t)id;
     }
     case 0x19: case 0x1F: case 0xFF: release: {   /* ReleaseAlarm(id) -> id | -1 */
@@ -435,7 +446,7 @@ static uint32_t intc_call(int n, int32_t num, uint32_t a0, uint32_t a1, uint32_t
         irq_mask_t m = irq_disable();
         cpu_deadline_ns = a0 ? now_ns() + (uint64_t)(uint32_t)(a0 - ps2_cop0_count()) * 1000000ull / 294912ull : 0;
         irq_restore(m);
-        sem_signal(&intc_wake);
+        intc_kick();
         return 0;
     }
     case 0x70: return dc_hw_r32(GS_IMR);                                  /* GsGetIMR (low 32 bits; IMR bits 8-14 only) */

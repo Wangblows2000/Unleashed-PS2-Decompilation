@@ -116,7 +116,7 @@ b19 = b18 + b19_platform + eeinline, built with ADXFTRACE=1. Tables: build-sh4/p
 ## Optimisations (all bit-exact; emulator timings)
 | change | where | check | gain |
 |---|---|---|---|
-| view_convert strength reduction | src/prof/patches/dc_gs_pvr_view_convert.patch | tests/asm_c/sh4_bench_view_convert.sh: 335 conversions (all PSM paths, 8..512 sizes), VRAM checksums identical | total 7119 -> 3918 ms (1.82x); PSMT4-swizzled 2.56x, PSMT8-swizzled 2.40x, CT32 1.70x, CT16 1.52x |
+| view_convert strength reduction (history: patch applied; dc_gs_pvr.c is not linked any more, bench removed 2026-12-13) | src/prof/patches/dc_gs_pvr_view_convert.patch | tests/asm_c/sh4_bench_view_convert.sh: 335 conversions (all PSM paths, 8..512 sizes), VRAM checksums identical | total 7119 -> 3918 ms (1.82x); PSMT4-swizzled 2.56x, PSMT8-swizzled 2.40x, CT32 1.70x, CT16 1.52x |
 | timer without 64-bit division | src/prof/patches/dc_ps2timer.patch | tests/asm_c/test_ps2timer.c: 40.2 M cases, 0 mismatches | removes __udivdi3 (13.7 % of busy in the wait loop) |
 | soft-float: all 10 fp-bit entry points | src/game/asm_c/softfp_*.cpp (ASM_C=1; moved for b6) | prototypes = merged-tree mips2c (fret.txt, native_ret64); host 24.6 M comparisons 0 mismatches under RN and RZ; SH-4 3584 ops 0 mismatches (game FPSCR RZ+DN) | add 2.7x, sub 2.5x, mul 2.5x, div 5.8x, cmp 1.8x, floatsidf 4.9x, fixdfsi 1.7x, truncdfsf2 3.1x, extendsfdf2 3.7x, floatdidf 5.5x; real callers 1.6-2.5x |
 | mips2c TRACE=0 + selective dc_mips_argsp | src/prof/patches/mips2c_trace_argsp.patch | tests/asm_c/run_argsp.sh (arg 9 at incoming +0, negative control, callee guard) | translated fp-bit 4-16 % faster; sample .text -8.63 % |
@@ -176,7 +176,7 @@ targets outside funcaddrs, which bin2asm translates as functions; exact):
 - argsp_native.patch (on the merged tree): also skip dc_mips_argsp before decomp C/C++ callees (71 % of stores
   instead of 28 %, sample .text -4.37 % instead of -2.32 %). Proof: tools/prof/argsp_readers.py. Test:
   tests/asm_c/run_argsp_native.sh.
-- dc_gs_pvr_view_convert.patch, dc_ps2timer.patch: exact hot-path fixes (tables above).
+- dc_gs_pvr_view_convert.patch (history, applied; dc_gs_pvr.c unlinked), dc_ps2timer.patch: exact hot-path fixes (tables above).
 - diagnostics.md: serial logging 16.4 % and per-syscall stack check 5.4 % of the boot window.
 - mips2c_codesize.md: code-size wins.
 - argmask_clobber.patch (argmask + test_rules section 14; applied as 1ffa222b): overlay / secondary-vtable soundness,
@@ -308,6 +308,15 @@ targets outside funcaddrs, which bin2asm translates as functions; exact):
   calls/s); mips_resolve_w +
   mips_resolve ~15 ms/s for the CRI callback calls (func_006C4808 / 4868); the IOP-side SNDFI status DMA
   (IMP_sifman_7, iop_env.c: memcpy of 0x3080 bytes per tick to the EE) is the top memcpy caller (~25 ms/s).
+  Batch 3 (integration3.patch): the CRI SJ lock / unlock wrappers 0x6C4808 / 0x6C4868 (the only callers of the lock
+  callbacks, ~3.3k calls/s each) are native too (dc_cri_sj_lock / unlock: same reads, owner / nest updates, error
+  report, callback arguments incl. the a2 = a0 copy; a callback slot holding the native lock / unlock is called
+  directly, anything else takes the translated mips_resolve_w path), removing the per-call universal frame and the
+  mips_resolve_w + mips_resolve lookup (~15 ms/s with the lock path above). test_cri_adxlock.sh covers both wrappers
+  (third mutant: unlock passing a2). Dispatcher wake latency (dc_ps2k_intc.c intc_kick): a wake from interrupt
+  context (vblank IRQ, IRQ-side raise / DMAC hooks) now switches to the INTC dispatcher at the interrupt's exit
+  (thd_schedule(true), as dc_dma.c irq_done); before, the interrupted thread -- or KOS idle -- kept the CPU until the
+  next 10 ms KOS tick, so vblank handlers (VSync semaphores, CRI server wakes) ran up to 10 ms (avg ~5) late.
 - dbgio async (2026-12-09; src/platform/dc_dbgio.c + tools/audit/patches/dbgio_async.patch): b21 profile (title_bgm.pad,
   build-sh4/prof/b21/{autoload,title}.txt) top non-PVR SH-4 function = the console writer: KOS scif_write 3.29 ms/f
   in AUTO_LOAD (~40 KB of console text in 31 s at 115200, 87 us per byte busy-waited on the printing thread), 0.47

@@ -208,6 +208,11 @@ static uint8_t *fref;                   /* FR_REF: UTLB entry loaded since the l
                                          * is a disc read + inflate, 200-400 ms in the Dragon Road load); the drop stays for
                                          * pages the codec refuses */
 #define FAGE_DROP 0x08u
+#define FR_CNT  0x60u                   /* compressible pages: GCLOCK use count (0-3). A sweep that finds FR_REF adds one; a sweep
+                                         * that finds none takes one, and the page is a victim only at 0. Pages touched in most
+                                         * sweeps (TEMP_SMALL pool, player data: restored 2-5 times per 2 s window with the 1-bit
+                                         * clock) then outlive the short gaps between touches; once-per-update pages go first */
+#define FR_CNT1 0x20u
 static uint32_t *fpin;
 /* Retained copies: zr_restore keeps the page's compressed copy (czh stays set while the page is resident) and the
  * frame's content hash in fkh. The next eviction re-hashes the frame (fhash, about 0.3 ms): unchanged = the copy is
@@ -216,6 +221,9 @@ static uint32_t *fpin;
  * store + restore 3.0 -> 2.4. */
 #define KEEP_MAX (512u << 10)
 static uint32_t *fkh;
+static uint32_t *fks;                   /* per frame: 16 sub-block hashes of the retained copy (NSUBB); kchg: changed re-evictions
+                                         * by changed 4 KiB sub-blocks ("anon: kchg"), for a per-sub-block store */
+static uint32_t kchg[17];
 static uint8_t *zscratch;               /* frame taken from the pool at setup: 32 KiB compress output / restore gather, then the
                                          * block store's metadata (dc_zr_init) */
 static unsigned zn, zhand;              /* frames tracked, clock hand */
@@ -513,11 +521,14 @@ static uint32_t zr_restore(region_t *r, uint32_t off, int purge) {
         if (purge) for (uint32_t a = f; a < f + DC_VM_FRAME; a += 32) __asm__ volatile("ocbp @%0" :: "r"(a) : "memory");
     }
     if (h != DC_ZR_ZERO && fkh && zs.kbytes + zr_len(h) <= KEEP_MAX) {   /* keep the copy: a clean re-eviction is free */
-        fkh[fidx(f)] = fhash(f);
+        fkh[fidx(f)] = fks ? fhash_sub(f, fks + NSUBB * fidx(f)) : fhash(f);
         zs.kcur++; zs.kbytes += zr_len(h);
     } else { zr_drop(h); r->czh[page] = 0; }
     r->apt[page] = f & 0x1FFFFFFFu;
-    fown[fidx(f)] = ((uint32_t)(r - reg) << 16) | page; fref[fidx(f)] = 1;
+    {   /* restored within 16 / 64 evictions of its own eviction: the clock chose badly, start it with a use count */
+        uint16_t d = r->aes && r->aes[page] ? (uint16_t)(zs.stored - r->aes[page]) : 0xFFFFu;
+        fown[fidx(f)] = ((uint32_t)(r - reg) << 16) | page; fref[fidx(f)] = FR_REF | (d < 16 ? 2 * FR_CNT1 : d < 64 ? FR_CNT1 : 0);
+    }
     { uint64_t d = timer_ns_gettime64() - t0; zs.dns += d; if (d > zs.max_rest) zs.max_rest = d; }
     zs.restored++; zs.restore_win++;
     if (r->ars) { r->ars[page]++; r->apc[page] = cur_pc; }
@@ -546,7 +557,8 @@ static int zr_store_(unsigned i, int conv) {
     if (r->czh[page]) {                                      /* retained copy: still the page's content? */
         uint16_t kh = r->czh[page];
         uint32_t kl = zr_len(kh);
-        if (fhash(f) == fkh[i]) {                            /* unchanged: the copy is the page, no compression */
+        uint32_t cs[NSUBB], ch = fks ? fhash_sub(f, cs) : fhash(f);
+        if (ch == fkh[i]) {                                  /* unchanged: the copy is the page, no compression */
             zs.kcur--; zs.kbytes -= kl; zs.khit++;
             fown[i] = NOWN; r->apt[page] = 0; afree[nafree++] = f | 0x80000000u;
             if (r->pst) r->pst[page] = PST_NONE;
@@ -557,6 +569,7 @@ static int zr_store_(unsigned i, int conv) {
             return 1;
         }
         zs.kmiss++;
+        if (fks) { unsigned m = 0; for (unsigned k = 0; k < NSUBB; k++) m += cs[k] != fks[NSUBB * i + k]; kchg[m]++; }
         zr_unkeep(r, page);                                  /* changed: free the stale copy, compress the page anew */
     }
     for (k = 0; k < DC_VM_FRAME / 4; k += 8) if (w[k] | w[k + 1] | w[k + 2] | w[k + 3] | w[k + 4] | w[k + 5] | w[k + 6] | w[k + 7]) break;
@@ -701,7 +714,12 @@ static uint32_t zr_reclaim(void) {
             if (fref[i] & FR_REF) { fref[i] &= ~FR_REF; cleared = 1; zs.nzref++; }   /* census: was it touched since the last pass */
             zs.nzskip++; continue;
         }
-        if (fref[i] & (FR_REF | FR_AGE)) { fref[i] &= FR_RR; cleared = 1; continue; }
+        if (fref[i] & (FR_REF | FR_AGE)) {                       /* touched since the last pass: one more use (GCLOCK) */
+            uint8_t c = fref[i] & FR_CNT;
+            if ((fref[i] & FR_REF) && c != FR_CNT) c += FR_CNT1;
+            fref[i] = (fref[i] & FR_RR) | c; cleared = 1; continue;
+        }
+        if ((fref[i] & FR_CNT) && k < zn * 3) { fref[i] -= FR_CNT1; continue; }   /* after 3 sweeps without a victim: counts ignored */
         int st = zr_store(i, 1);
         if (st == 0) { fref[i] = FR_REF | FR_NZ | (fref[i] & FR_RR); fseen[i] = n64; cleared = 1; continue; }   /* incompressible: D=0 from the next miss */
         if (st < 0) { fref[i] = FR_REF | (fref[i] & FR_RR); continue; }
@@ -798,7 +816,7 @@ int dc_vm_anon_pool(void *p, uint32_t bytes, int grain) {
     dc_vm_stats.anon_frames = bytes >> 16;
     if (g == DC_VM_FRAME && bytes >= 4 * DC_VM_FRAME && (fown = malloc((bytes >> 16) * 4))) {
         zn = bytes >> 16;
-        fref = calloc(zn, 1); fpin = calloc(zn, 4); fkh = calloc(zn, 4); fseen = calloc(zn, 2);
+        fref = calloc(zn, 1); fpin = calloc(zn, 4); fkh = calloc(zn, 4); fseen = calloc(zn, 2); fks = calloc(zn, 4 * NSUBB);
         if (!fref || !fpin || !fkh || !fseen) { free(fown); free(fref); free(fpin); free(fkh); free(fseen); fown = NULL; fref = NULL; fpin = NULL; fkh = NULL; fseen = NULL; }
         else {
             memset(fown, 0xFF, zn * 4);
@@ -1638,6 +1656,11 @@ static void *anon_rate(void *a) {
                    (unsigned long)zs.kcur, (unsigned long)(zs.kbytes >> 10), (unsigned long)zs.khit, (unsigned long)zs.kmiss,
                    (unsigned long)zs.pcur, (unsigned long)(zs.bytes >> 10), (unsigned long)dc_zr_frames(), nz);
             anon_attr();
+            if (zs.kmiss) {
+                printf("anon: kchg (changed re-evictions by changed 4 KiB sub-blocks 0-16)");
+                for (unsigned k = 0; k <= NSUBB; k++) printf(" %lu", (unsigned long)kchg[k]);
+                printf("\n");
+            }
             if (ad.q) printf("anon: ad queued %lu made %lu refused %lu nofit %lu raced %lu | held %lu (%lu KiB) drops %lu | %lu ms\n", (unsigned long)ad.q,
                              (unsigned long)ad.made, (unsigned long)ad.refused, (unsigned long)ad.nofit, (unsigned long)ad.raced, (unsigned long)ad.cur,
                              (unsigned long)(ad.bytes >> 10), (unsigned long)ad.drops, (unsigned long)ad.ms);

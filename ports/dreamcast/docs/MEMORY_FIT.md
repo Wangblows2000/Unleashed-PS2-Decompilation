@@ -1410,6 +1410,20 @@ All numbers are flycast at 16 MiB, Dragon Road (DR) run window unless noted.
 
 **Measured:** not yet in game. It ships in the batch build (b52) and is gated there. Expected: about 15-19 cold refused TEMP frames become evictable, against a compressible working set that exceeds the evictable frames by only a few.
 
+### 19.7 GCLOCK use counts; changed-sub-block census of retained copies (2026-12-13, code-first batch)
+- **Problem (19.5 run, 1-bit clock).** About 110 evictions/s over about 48 evictable frames means the hand passes a frame every ~0.44 s.
+  - So a page untouched for one pass is evicted, even if it is touched several times per update.
+  - TEMP_SMALL (all 16 resident pages touched each window) took 62 of 247 restores per 2 s window, and PLAYER took 24.
+  - 60 of 247 restores came within 16 evictions of the page's own eviction.
+- **Change.** Compressible pages carry a 2-bit use count (FR_CNT in fref).
+  - A pass that finds FR_REF adds one (max 3). A pass without it takes one, and the page is a victim only at 0.
+  - A page restored within 16 (64) evictions of its own eviction starts at 2 (1): the clock chose badly.
+  - After 3 sweeps without a victim, the counts are ignored, so the clock always finds one.
+  - File-page drops, FCOLD and refused pages are unchanged.
+- **Census.** Retained copies now keep 16 sub-block hashes (same hashing cost).
+  - A changed re-eviction logs how many 4 KiB sub-blocks changed (`anon: kchg` histogram).
+  - This decides whether a per-sub-block store (recompress only the changed sub-blocks against the retained copy) pays.
+
 ## Needs physical hardware
 
 - UTLB/ITLB miss cost: the emulator gives 4.2 µs per soft miss including a flush.

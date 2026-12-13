@@ -5,7 +5,12 @@
 // dc_ps2k_thread_call (native). Every syscall (number, arguments, result) goes to a trace; inside each syscall the
 // model may change the globals and thread states the code reads afterwards (other EE threads run there), driven by a
 // PRNG keyed on the call index, so both variants see the same changes only if they make the same calls in the same
-// order. Compared after every top-level call: return value, trace, the 5 globals. Build/run: test_cri_adxlock.sh.
+// order. Compared after every top-level call: return value, trace, the 11 globals. Build/run: test_cri_adxlock.sh.
+// Also the CRI SJ lock / unlock wrappers (func_006C4808 / 4868 vs dc_cri_sj_lock / unlock): their callbacks are tokens
+// that the test's mips_resolve_w maps to adapters (recording arguments, then calling that variant's lock / unlock); the
+// owner-mismatch report func_006C4A28 is a recording stub. On the DC the native wrappers call the native lock / unlock
+// directly when the slot holds its address (the same function mips_resolve_w returns there); here the slots hold
+// tokens, so the computed-call path is what is compared.
 #include <stdarg.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -24,10 +29,25 @@ int32_t dc_cri_adxps2_lock(void);
 int32_t dc_cri_adxps2_unlock(void);
 int32_t dc_cri_adxps2_resume_srv(int32_t);
 int32_t dc_cri_adxps2_suspend_srv(int32_t);
+u32 func_006C4808(u32, u32, u32, u32, volatile u32, volatile u32, volatile u32, volatile u32, float, float, float, float, float, float, float, float);
+u32 func_006C4868(u32, u32, u32, u32, volatile u32, volatile u32, volatile u32, volatile u32, float, float, float, float, float, float, float, float);
+u32 dc_cri_sj_lock(u32, u32, u32, u32, u32, u32, u32, u32, float, float, float, float, float, float, float, float);
+u32 dc_cri_sj_unlock(u32, u32, u32, u32, u32, u32, u32, u32, float, float, float, float, float, float, float, float);
 volatile u32 dc_mips_argsp;
 }
 
-static const u32 G[5] = { 0x784D20, 0x784CF0, 0x784D78, 0x78C610, 0x78C614 };   // NEST LPRIO SRVTID SVPRIO SVTID
+// NEST LPRIO SRVTID SVPRIO SVTID | SJ lock fn, arg, unlock fn, arg, SJ nest, owner
+enum { NG = 11 };
+static const u32 G[NG] = { 0x784D20, 0x784CF0, 0x784D78, 0x78C610, 0x78C614, 0x8BC8C0, 0x8BC8C4, 0x8BC8C8, 0x8BC8CC, 0x7A2320, 0x7A2324 };
+enum : u32 { TOK_LOCK = 0x00A40000u, TOK_UNLOCK = 0x00A40100u, TOK_OTHER = 0x00A40200u };
+static int32_t gval(int i, uint64_t v) {   // a plausible value for global i
+    static const u32 fns[] = { 0, TOK_LOCK, TOK_UNLOCK, TOK_OTHER, TOK_LOCK, TOK_UNLOCK };
+    if (i == 5) return (int32_t)fns[v % 6 == 2 ? 1 : v % 6];
+    if (i == 7) return (int32_t)fns[v % 6 == 1 ? 2 : v % 6];
+    if (i == 6 || i == 8) return (int32_t)(v % 3 == 0 ? 0x7A0000u + (u32)(v >> 8 & 0xFF0) : (u32)(v >> 8));
+    if (i == 10) return (int32_t)(v % 5);
+    return (int32_t)(v % 5) - 1;   // -1..3
+}
 static volatile int32_t &g(int i) { return *(volatile int32_t *)(uintptr_t)G[i]; }
 
 // ---- EE thread model ----
@@ -48,7 +68,7 @@ static void perturb(void) {   // other EE threads ran inside this syscall
     uint64_t s = (uint64_t)seed_scn * 0x9E3779B97F4A7C15ull + ncall * 0xD1B54A32D192ED03ull + 1;
     for (int k = 0; k < 3; k++) nxt(s);
     unsigned r = (unsigned)nxt(s);
-    if (r % 7 == 0) g(r / 7 % 5) = (int32_t)(nxt(s) % 5) - 1;               // a global changes (-1..3)
+    if (r % 7 == 0) { int i = (int)(r / 7 % NG); g(i) = gval(i, nxt(s)); }   // a global changes
     if (r % 11 == 0) { int t = 1 + (int)(nxt(s) % (NT - 1)); static const int st[] = { 1, 2, 4, 8, 0xC, 0x10, 0 }; if (t != cur) status[t] = st[nxt(s) % 7]; }
 }
 static u32 *host_ptr(u32 p) { return (u32 *)(uintptr_t)p; }   // stacks and globals are below 2 GiB
@@ -74,15 +94,44 @@ static u32 sysc(int n, u32 a0, u32 a1) {
 extern "C" u32 ps2_syscall(int32_t num, u32 a0, u32 a1, u32, u32, u32) { return sysc(num, a0, a1); }
 extern "C" u32 dc_ps2k_thread_call(int n, u32 a0, u32 a1) { return sysc(n, a0, a1); }
 
+// ---- SJ wrapper callbacks ----
+static int op_native;
+static u32 fbits(float f) { u32 u; memcpy(&u, &f, 4); return u; }
+#define ADP(name, body) static u32 name(u32 a0, u32 a1, u32 a2, u32 a3, u32 t0, u32 t1, u32 t2, u32 t3, float f12, float f13, \
+    float f14, float f15, float f16, float f17, float f18, float f19) { \
+    tr(" " #name "(%x,%x,%x,%x,%x,%x,%x,%x|%x,%x)", a0, a1, a2, a3, t0, t1, t2, t3, fbits(f12), fbits(f19)); \
+    (void)f13; (void)f14; (void)f15; (void)f16; (void)f17; (void)f18; body }
+u32 j5 = 0xDEAD0000u;
+ADP(cbL, { u32 r = op_native ? (u32)dc_cri_adxps2_lock() : func_006A4CF0(j5, j5, j5, j5, j5); tr("=%d", (int)r); return r; })
+ADP(cbU, { u32 r = op_native ? (u32)dc_cri_adxps2_unlock() : func_006A4D78(j5, j5, j5, j5, j5); tr("=%d", (int)r); return r; })
+ADP(cbO, { return 0x5555u + a0; })
+extern "C" void *mips_resolve_w(u32 addr, u32 h1, u32 h2, u32 h3) {
+    tr(" R(%x,%x,%x,%x)", addr, h1, h2, h3);
+    if (addr == TOK_LOCK) return (void *)cbL;
+    if (addr == TOK_UNLOCK) return (void *)cbU;
+    if (addr == TOK_OTHER) return (void *)cbO;
+    fprintf(stderr, "resolve of %x\n", addr); exit(2);
+}
+extern "C" u32 func_006C4A28(u32 a0, u32 a1, u32 a2, u32 a3, u32 t0, u32 t1, u32 t2, u32 t3, float f12, float f13, float f14,
+                             float f15, float f16, float f17, float f18, float f19) {
+    (void)f13; (void)f14; (void)f15; (void)f16; (void)f17; (void)f18;
+    tr(" E(%x,%x,%x,%x,%x,%x,%x,%x|%x,%x)", a0, a1, a2, a3, t0, t1, t2, t3, fbits(f12), fbits(f19));
+    return 0x77u;
+}
+
 // ---- run one top-level op on the low stack ----
 static ucontext_t main_ctx, op_ctx;
-static int op_kind, op_native; static int32_t op_arg, op_ret;
+static int op_kind; static int32_t op_arg, op_ret; static u32 op_w[8]; static float op_f[8];
 static void op_entry(void) {
-    if (op_native) {
+    if (op_kind >= 4) {
+        const u32 *w = op_w; const float *f = op_f;
+        if (op_native) op_ret = (int32_t)(op_kind == 4 ? dc_cri_sj_lock : dc_cri_sj_unlock)(w[0], w[1], w[2], w[3], w[4], w[5], w[6], w[7], f[0], f[1], f[2], f[3], f[4], f[5], f[6], f[7]);
+        else op_ret = (int32_t)(op_kind == 4 ? func_006C4808 : func_006C4868)(w[0], w[1], w[2], w[3], w[4], w[5], w[6], w[7], f[0], f[1], f[2], f[3], f[4], f[5], f[6], f[7]);
+    } else if (op_native) {
         switch (op_kind) { case 0: op_ret = dc_cri_adxps2_lock(); break; case 1: op_ret = dc_cri_adxps2_unlock(); break;
         case 2: op_ret = dc_cri_adxps2_resume_srv(op_arg); break; default: op_ret = dc_cri_adxps2_suspend_srv(op_arg); }
     } else {
-        u32 j = 0xDEAD0000u;   // the translated callees' unused argument registers
+        u32 j = j5;   // the translated callees' unused argument registers
         switch (op_kind) { case 0: op_ret = (int32_t)func_006A4CF0(j, j, j, j, j); break; case 1: op_ret = (int32_t)func_006A4D78(j, j, j, j, j); break;
         case 2: op_ret = (int32_t)func_006A54E8((u32)op_arg, j, j, j, j); break; default: op_ret = (int32_t)func_006A5550((u32)op_arg, j, j, j, j); }
     }
@@ -99,13 +148,15 @@ static void run_op(int kind, int native, int32_t arg) {
     swapcontext(&main_ctx, &op_ctx);
 }
 
-struct State { int cur, prio[NT], status[NT]; int32_t gl[5]; unsigned ncall; };
-static void save(State &s) { s.cur = cur; memcpy(s.prio, prio, sizeof prio); memcpy(s.status, status, sizeof status); for (int i = 0; i < 5; i++) s.gl[i] = g(i); s.ncall = ncall; }
-static void load(const State &s) { cur = s.cur; memcpy(prio, s.prio, sizeof prio); memcpy(status, s.status, sizeof status); for (int i = 0; i < 5; i++) g(i) = s.gl[i]; ncall = s.ncall; }
+struct State { int cur, prio[NT], status[NT]; int32_t gl[NG]; unsigned ncall; };
+static void save(State &s) { s.cur = cur; memcpy(s.prio, prio, sizeof prio); memcpy(s.status, status, sizeof status); for (int i = 0; i < NG; i++) s.gl[i] = g(i); s.ncall = ncall; }
+static void load(const State &s) { cur = s.cur; memcpy(prio, s.prio, sizeof prio); memcpy(status, s.status, sizeof status); for (int i = 0; i < NG; i++) g(i) = s.gl[i]; ncall = s.ncall; }
 
 int main(int argc, char **argv) {
     unsigned scenarios = argc > 1 ? (unsigned)atoi(argv[1]) : 20000, steps = argc > 2 ? (unsigned)atoi(argv[2]) : 40;
-    if (mmap((void *)0x784000, 0x10000, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED_NOREPLACE, -1, 0) != (void *)0x784000) { perror("map globals"); return 2; }
+    static const u32 pages[] = { 0x784000u, 0x78C000u, 0x7A2000u, 0x8BC000u };
+    for (u32 base : pages)
+        if (mmap((void *)(uintptr_t)base, 0x1000, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED_NOREPLACE, -1, 0) != (void *)(uintptr_t)base) { perror("map globals"); return 2; }
     low_stack = (char *)mmap(NULL, 1 << 20, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_32BIT, -1, 0);
     if (low_stack == MAP_FAILED) { perror("low stack"); return 2; }
     static char tA[1 << 16], tB[1 << 16];
@@ -118,17 +169,20 @@ int main(int argc, char **argv) {
         s0.gl[0] = (int32_t)(nxt(rng) % 4) - (nxt(rng) % 8 == 0);              // nest: -1..3, mostly 0..3
         s0.gl[1] = (int32_t)(nxt(rng) % 128); s0.gl[2] = (int32_t)(nxt(rng) % NT) - (nxt(rng) % 16 == 0);   // server tid: -1..7
         s0.gl[3] = (int32_t)(nxt(rng) % 130) - 1; s0.gl[4] = (int32_t)(nxt(rng) % NT);
+        for (int i = 5; i < NG; i++) s0.gl[i] = gval(i, nxt(rng));
         State a = s0, b = s0;
         for (unsigned k = 0; k < steps; k++) {
-            int kind = (int)(nxt(rng) % 10); kind = kind < 4 ? 0 : kind < 8 ? 1 : kind == 8 ? 2 : 3;
+            int kind = (int)(nxt(rng) % 16); kind = kind < 4 ? 0 : kind < 8 ? 1 : kind == 8 ? 2 : kind == 9 ? 3 : kind < 13 ? 4 : 5;
             int32_t arg = (int32_t)(nxt(rng) % (NT + 1)) - 1;
+            for (int i = 0; i < 8; i++) { uint64_t v = nxt(rng); op_w[i] = v % 4 == 0 ? (u32)(v >> 40) % 4 : (u32)(v >> 16); op_f[i] = (float)(int32_t)(v >> 32) / 64.0f; }
             unsigned c0 = a.ncall; load(a); tlen = 0; run_op(kind, 0, arg); int32_t ra = op_ret; memcpy(tA, trace, tlen); unsigned la = tlen; save(a); calls += a.ncall - c0;
             load(b); tlen = 0; run_op(kind, 1, arg); int32_t rb = op_ret; memcpy(tB, trace, tlen); unsigned lb = tlen; save(b);
             checks++;
             if (ra != rb || la != lb || memcmp(tA, tB, la) || memcmp(&a, &b, sizeof a)) {
                 tA[la] = tB[lb] = 0;
-                printf("DIFFER scenario %u step %u op %d arg %d: ret %d / %d\n  mips:  %s\n  native:%s\n  globals %d %d %d %d %d / %d %d %d %d %d\n",
-                       scn, k, kind, arg, ra, rb, tA, tB, a.gl[0], a.gl[1], a.gl[2], a.gl[3], a.gl[4], b.gl[0], b.gl[1], b.gl[2], b.gl[3], b.gl[4]);
+                printf("DIFFER scenario %u step %u op %d arg %d: ret %d / %d\n  mips:  %s\n  native:%s\n  globals", scn, k, kind, arg, ra, rb, tA, tB);
+                for (int i = 0; i < NG; i++) printf(" %x/%x", (u32)a.gl[i], (u32)b.gl[i]);
+                printf("\n");
                 return 1;
             }
         }

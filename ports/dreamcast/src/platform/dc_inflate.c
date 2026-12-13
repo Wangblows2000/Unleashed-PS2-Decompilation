@@ -37,22 +37,32 @@ static inline int bits(BS *s, int n) {
 }
 
 static int build(dc_inflate_huf *h, const uint8_t *len, int n) {
-    int offs[16], i, l, code, left = 1, idx;
+    int offs[16], i, l, left = 1, max = 0, idx;
+    unsigned rev;
     memset(h->count, 0, sizeof h->count);
     for (i = 0; i < n; i++) h->count[len[i]]++;
     h->count[0] = 0;
-    for (l = 1; l < 16; l++) { left <<= 1; left -= h->count[l]; if (left < 0) return -1; }   /* over-subscribed */
+    for (l = 1; l < 16; l++) {
+        left <<= 1; left -= h->count[l];
+        if (left < 0) return -1;                          /* over-subscribed */
+        if (h->count[l]) max = l;
+    }
     offs[1] = 0;
     for (l = 1; l < 15; l++) offs[l + 1] = offs[l] + h->count[l];
     for (i = 0; i < n; i++) if (len[i]) h->sym[offs[len[i]]++] = (uint16_t)i;
-    for (i = 0; i < (1 << FAST); i++) h->fast[i] = -1;
-    for (code = 0, idx = 0, l = 1; l <= FAST; l++) {      /* canonical codes, bit-reversed table index */
-        for (i = 0; i < h->count[l]; i++, idx++, code++) {
-            int rev = 0, b, c = code;
-            for (b = 0; b < l; b++) { rev = (rev << 1) | (c & 1); c >>= 1; }
-            for (b = rev; b < (1 << FAST); b += 1 << l) h->fast[b] = (int16_t)((h->sym[idx] << 4) | l);
+    /* -1 marks the indices no code of <= FAST bits covers: none when the code is complete and no code is longer */
+    if (left || max > FAST) memset(h->fast, 0xFF, sizeof h->fast);
+    /* canonical codes in order, kept bit-reversed (table index = the next bits of the stream, LSB first): the next
+     * code of the same length is a reversed increment; a longer length appends a 0 below the LSB of the code, which
+     * leaves the reversed value unchanged */
+    for (rev = 0, idx = 0, l = 1; l <= FAST; l++) {
+        for (i = 0; i < h->count[l]; i++, idx++) {
+            int16_t e = (int16_t)((h->sym[idx] << 4) | l);
+            unsigned b, inc = 1u << (l - 1);
+            for (b = rev; b < (1u << FAST); b += 1u << l) h->fast[b] = e;
+            while (rev & inc) inc >>= 1;
+            rev = inc ? (rev & (inc - 1)) + inc : 0;
         }
-        code <<= 1;
     }
     return left > 0;   /* 1 = incomplete code (legal for single-code trees) */
 }
@@ -115,6 +125,8 @@ static int codes(const dc_inflate_ctx *c, BS *s, uint8_t *out, size_t cap, size_
                 if (sym < 256) {
                     if (sym < 0) { r = -1; break; }
                     *o++ = (uint8_t)sym;
+                    e = lit->fast[bb & ((1 << FAST) - 1)];   /* bc >= 25 - 15: a second literal needs no refill */
+                    if (e >= 0 && e < (256 << 4)) { n = e & 15; bb >>= n; bc -= n; *o++ = (uint8_t)(e >> 4); }
                     continue;
                 }
                 if (sym == 256) { r = 0; break; }
@@ -131,6 +143,8 @@ static int codes(const dc_inflate_ctx *c, BS *s, uint8_t *out, size_t cap, size_
                 d = DBASE[sym] + (int)(bb & ((1u << n) - 1)); bb >>= n; bc -= n;
                 if (d > o - out) { r = -1; break; }
                 q = o - d;
+                if (d == 1 && len >= 16) { memset(o, q[0], (size_t)len); o += len; continue; }      /* byte run */
+                if (d >= len && len >= 32) { memcpy(o, q, (size_t)len); o += len; continue; }     /* no overlap */
                 while (len >= 4) { o[0] = q[0]; o[1] = q[1]; o[2] = q[2]; o[3] = q[3]; o += 4; q += 4; len -= 4; }
                 while (len--) *o++ = *q++;
             }
@@ -159,6 +173,9 @@ static int codes(const dc_inflate_ctx *c, BS *s, uint8_t *out, size_t cap, size_
             o = out + p; q = o - d; p += len;
             while (len >= 4) { o[0] = q[0]; o[1] = q[1]; o[2] = q[2]; o[3] = q[3]; o += 4; q += 4; len -= 4; }
             while (len--) *o++ = *q++;
+            /* head: stop when full. Decoding on would check later distances against the truncated position (a
+             * valid stream failed when a match crossed cap and a later match reached further back than cap) */
+            if (trunc && p == cap) { *pos = p; return 1; }
         }
     }
 }

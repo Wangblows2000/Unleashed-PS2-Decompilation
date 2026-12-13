@@ -75,3 +75,64 @@ int32_t dc_cri_adxps2_unlock(void) {   /* 0x006A4D78 */
     if (n < 0) W(NEST) = 0;
     return n;
 }
+
+/* CRI SJ lock / unlock wrappers (CRI middleware, bin2asm), the only callers of the two functions above: they call the
+ * lock / unlock callbacks {fn, arg} that func_006A59C0 installs at 0x8BC8C0 / 0x8BC8C8 (&func_006A4CF0 / &func_006A4D78,
+ * code-built pointers) and keep an owner / nest pair at 0x7A2324 / 0x7A2320. ~3.3k calls/s each in Dragon Road; the
+ * translated wrappers paid a full universal-ABI frame plus mips_resolve_w + mips_resolve per call.
+ *   0x006C4808 lock(a0, ...):   fn = *0x8BC8C0; fn == 0 -> returns 0x8BC8C0 (the address left in v0); else
+ *                               fn(*0x8BC8C4, a1, a2, a3, t0-t3, f12-f19); if *0x7A2320 == 0: *0x7A2324 = a0 (beql delay
+ *                               slot); *0x7A2320 = *0x7A2320 + 1 (re-read), returned
+ *   0x006C4868 unlock(a0, ...): *0x8BC8C8 == 0 -> returns 0; *0x7A2320 -= 1; re-read == 0: if *0x7A2324 != a0 ->
+ *                               func_006C4A28(0x8363A0 "owner mismatch" report, *0x7A2324 (second read, also left in a1),
+ *                               a0, a3, t0-t3, f12-f19); *0x7A2324 = 0; then fn = *0x8BC8C8 (re-read), returns
+ *                               fn(*0x8BC8CC, a1, a0, a3, t0-t3, f12-f19) (a2 = a0: copied at entry)
+ * A callback equal to the native lock / unlock (the alias of its PS2 address) is called directly; any other value takes
+ * the translated computed-call path (mips_resolve_w with the upper halves of a1 / a2, stack-argument pointer published). */
+#define SJL_FN   0x008BC8C0u   /* lock callback; +4 its argument */
+#define SJU_FN   0x008BC8C8u   /* unlock callback; +4 its argument */
+#define SJ_NEST  0x007A2320u
+#define SJ_OWNER 0x007A2324u
+#define U4 uint32_t, uint32_t, uint32_t, uint32_t
+#define F8 float, float, float, float, float, float, float, float
+typedef uint32_t (*cri_mips_fn)(U4, U4, F8);
+void *mips_resolve_w(uint32_t addr, uint32_t h1, uint32_t h2, uint32_t h3);   /* gamelink wide_ind.c */
+extern volatile uint32_t dc_mips_argsp;                                        /* dc_mips_rt.c */
+uint32_t func_006C4A28(U4, U4, F8);                                            /* CRI SJ error report (translated) */
+static uint32_t sj_call(uint32_t fn, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1,
+                        uint32_t t2, uint32_t t3, float f12, float f13, float f14, float f15, float f16, float f17,
+                        float f18, float f19) {
+    if (fn == (uint32_t)(uintptr_t)&dc_cri_adxps2_lock) return (uint32_t)dc_cri_adxps2_lock();
+    if (fn == (uint32_t)(uintptr_t)&dc_cri_adxps2_unlock) return (uint32_t)dc_cri_adxps2_unlock();
+    uint32_t args[8] = { 0 };   /* outgoing-argument area, as the translated wrapper's frame */
+    dc_mips_argsp = (uint32_t)(uintptr_t)args;
+    cri_mips_fn f = (cri_mips_fn)mips_resolve_w(fn, (uint32_t)((int32_t)a1 >> 31), (uint32_t)((int32_t)a2 >> 31), 0);
+    return f(a0, a1, a2, a3, t0, t1, t2, t3, f12, f13, f14, f15, f16, f17, f18, f19);
+}
+uint32_t dc_cri_sj_lock(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2,
+                        uint32_t t3, float f12, float f13, float f14, float f15, float f16, float f17, float f18,
+                        float f19) {   /* 0x006C4808 */
+    uint32_t fn = (uint32_t)W(SJL_FN);
+    if (!fn) return SJL_FN;
+    sj_call(fn, (uint32_t)W(SJL_FN + 4), a1, a2, a3, t0, t1, t2, t3, f12, f13, f14, f15, f16, f17, f18, f19);
+    if (W(SJ_NEST) == 0) W(SJ_OWNER) = (int32_t)a0;
+    uint32_t n = (uint32_t)W(SJ_NEST) + 1;
+    W(SJ_NEST) = (int32_t)n;
+    return n;
+}
+uint32_t dc_cri_sj_unlock(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2,
+                          uint32_t t3, float f12, float f13, float f14, float f15, float f16, float f17, float f18,
+                          float f19) {   /* 0x006C4868 */
+    (void)a2;
+    if (!W(SJU_FN)) return 0;
+    W(SJ_NEST) = W(SJ_NEST) - 1;
+    if (W(SJ_NEST) == 0) {
+        if ((uint32_t)W(SJ_OWNER) != a0) {
+            a1 = (uint32_t)W(SJ_OWNER);
+            func_006C4A28(0x008363A0u, a1, a0, a3, t0, t1, t2, t3, f12, f13, f14, f15, f16, f17, f18, f19);
+        }
+        W(SJ_OWNER) = 0;
+    }
+    uint32_t fn = (uint32_t)W(SJU_FN);
+    return sj_call(fn, (uint32_t)W(SJU_FN + 4), a1, a0, a3, t0, t1, t2, t3, f12, f13, f14, f15, f16, f17, f18, f19);
+}

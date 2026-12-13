@@ -86,32 +86,58 @@ static uint32_t nfpool;
 static uint32_t l2_hits, l2_victims, l2_fill_ms, l2_grown, l2_released, l2_nv_min = ~0u, l2_nv_max;
 static uint64_t l2_hit_ns, l2_vict_ns;
 
-static void vram_copy(void *dst, const void *src, uint32_t n) {   /* n % 32 == 0, both 8-aligned */
+/* Page copy VRAM <-> frame: n % 256 == 0, both 32-aligned. Per 32-byte line four 64-bit loads, then the four stores
+ * descending with pre-decrement (no pointer add between stores). to_ram (VRAM -> P1 frame): movca.l first allocates
+ * the destination line in the operand cache without reading RAM (the four stores then overwrite all 32 bytes, the
+ * dummy longword included), so no RAM line fetch per line; frame_publish writes the frame back. VRAM destinations
+ * are uncached: plain stores. */
+_Static_assert(DC_VM_FRAME % 256 == 0, "vram_copy: whole 256-byte blocks");
+static void vram_copy(void *dst, const void *src, uint32_t n, int to_ram) {
     uint8_t *d = dst; const uint8_t *s = src;
-    while (n) {                                 /* 256-byte blocks of four 64-bit loads then four 64-bit stores */
-        uint32_t c = n > 256 ? 256 : n, k = c / 32;
+    while (n) {                                 /* 256-byte blocks with interrupts masked (FPSCR.SZ = 1 inside) */
+        uint32_t k = 256 / 32;
         int old = irq_disable();
-        __asm__ volatile(
-            "fschg\n"
-            "1:\n\t"
-            "fmov.d @%1+,dr0\n\t"
-            "fmov.d @%1+,dr2\n\t"
-            "fmov.d @%1+,dr4\n\t"
-            "fmov.d @%1+,dr6\n\t"
-            "fmov.d dr0,@%0\n\t"
-            "add #8,%0\n\t"
-            "fmov.d dr2,@%0\n\t"
-            "add #8,%0\n\t"
-            "fmov.d dr4,@%0\n\t"
-            "add #8,%0\n\t"
-            "fmov.d dr6,@%0\n\t"
-            "dt %2\n\t"
-            "bf/s 1b\n\t"
-            "add #8,%0\n\t"
-            "fschg\n"
-            : "+r"(d), "+r"(s), "+r"(k) :: "fr0", "fr1", "fr2", "fr3", "fr4", "fr5", "fr6", "fr7", "memory", "t");
+        if (to_ram)
+            __asm__ volatile(
+                "fschg\n"
+                "1:\n\t"
+                "fmov.d @%1+,dr0\n\t"
+                "fmov.d @%1+,dr2\n\t"
+                "fmov.d @%1+,dr4\n\t"
+                "fmov.d @%1+,dr6\n\t"
+                "movca.l r0,@%0\n\t"
+                "add #32,%0\n\t"
+                "fmov.d dr6,@-%0\n\t"
+                "fmov.d dr4,@-%0\n\t"
+                "fmov.d dr2,@-%0\n\t"
+                "fmov.d dr0,@-%0\n\t"
+                "dt %2\n\t"
+                "bf/s 1b\n\t"
+                "add #32,%0\n\t"
+                "fschg\n"
+                : "+r"(d), "+r"(s), "+r"(k) :: "r0", "fr0", "fr1", "fr2", "fr3", "fr4", "fr5", "fr6", "fr7", "memory", "t");
+        else {
+            d += 32;                            /* end of the first line: the stores pre-decrement */
+            __asm__ volatile(
+                "fschg\n"
+                "1:\n\t"
+                "fmov.d @%1+,dr0\n\t"
+                "fmov.d @%1+,dr2\n\t"
+                "fmov.d @%1+,dr4\n\t"
+                "fmov.d @%1+,dr6\n\t"
+                "fmov.d dr6,@-%0\n\t"
+                "fmov.d dr4,@-%0\n\t"
+                "fmov.d dr2,@-%0\n\t"
+                "fmov.d dr0,@-%0\n\t"
+                "dt %2\n\t"
+                "bf/s 1b\n\t"
+                "add #64,%0\n\t"
+                "fschg\n"
+                : "+r"(d), "+r"(s), "+r"(k) :: "fr0", "fr1", "fr2", "fr3", "fr4", "fr5", "fr6", "fr7", "memory", "t");
+            d -= 32;
+        }
         irq_restore(old);
-        n -= c;
+        n -= 256;
     }
 }
 static void l2_count(void) { if (l2_nv < l2_nv_min) l2_nv_min = l2_nv; if (l2_nv > l2_nv_max) l2_nv_max = l2_nv; }
@@ -135,7 +161,7 @@ static void l2_victim(void *dst) {
     l2_page[s] = 0xFFFF; l2_busy[s]++;
     irq_restore(old);
     uint64_t t0 = timer_ns_gettime64();
-    vram_copy(l2s[s], dst, DC_VM_FRAME);
+    vram_copy(l2s[s], dst, DC_VM_FRAME, 0);
     old = irq_disable();
     l2_page[s] = (uint16_t)pg; l2_of[pg] = (uint8_t)(s + 1); l2_use[s] = ++l2_clock; l2_busy[s]--;
     irq_restore(old);
@@ -150,7 +176,7 @@ static int l2_get(uint32_t pg, void *dst) {
     irq_restore(old);
     if (!s) return -1;
     uint64_t t0 = timer_ns_gettime64();
-    vram_copy(dst, l2s[s], DC_VM_FRAME);
+    vram_copy(dst, l2s[s], DC_VM_FRAME, 1);
     old = irq_disable();
     if (s >= L2_HEAD) l2_use[s] = ++l2_clock;
     l2_busy[s]--;
@@ -227,7 +253,7 @@ static void l2_init(void *pool, unsigned nframes) {
         if (n < q * DC_VM_FRAME) memset((uint8_t *)pool + n, 0, q * DC_VM_FRAME - n);
         for (uint32_t i = 0; i < q; i++, pg++) {
             l2s[pg] = (uint8_t *)p + pg * DC_VM_FRAME;
-            vram_copy(l2s[pg], (uint8_t *)pool + i * DC_VM_FRAME, DC_VM_FRAME);
+            vram_copy(l2s[pg], (uint8_t *)pool + i * DC_VM_FRAME, DC_VM_FRAME, 0);
             l2_page[pg] = (uint16_t)pg; l2_of[pg] = (uint8_t)(pg + 1);
         }
     }

@@ -96,3 +96,5 @@
 0x006A4D78 dc_cri_adxps2_unlock       # --nest; at 0: 0x6A5550(*0x784D78), GetThreadId, ChangeThreadPriority(id, *0x78C610); nest < 0 -> 0 (returns the unclamped value)
 0x006A54E8 dc_cri_adxps2_resume_srv   # tid 0 -> 0; ReferThreadStatus; status 8 / 0xC -> ResumeThread(tid) else 0
 0x006A5550 dc_cri_adxps2_suspend_srv  # tid 0 -> 0; ReferThreadStatus; status 8 / 0xC -> 0 else SuspendThread(tid)
+0x006C4808 dc_cri_sj_lock             # fn = *0x8BC8C0; 0 -> return 0x8BC8C0; jalr fn(*0x8BC8C4, a1..); *0x7A2320 == 0 -> *0x7A2324 = a0 (beql); ++*0x7A2320 returned
+0x006C4868 dc_cri_sj_unlock           # *0x8BC8C8 == 0 -> 0; --*0x7A2320; 0 -> owner != a0: jal 0x6C4A28(0x8363A0, owner, a0, ..); owner = 0; jalr *0x8BC8C8(*0x8BC8CC, a1, a0, ..)

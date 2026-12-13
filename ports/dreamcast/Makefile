@@ -99,6 +99,7 @@ build/host/adx2aica: src/aica/tools/adx2aica.c src/aica/vag_adpcm.c src/aica/vag
 GAME_ROOTS = func_004DEE60 func_004FF610 func_0067CBF8 table:0x00849AF0:0x0084A0F0
 # main functions the code overlays call (tools/overlays.py roots; the overlay images link against them)
 GAME_ROOTS += func_0053B900 $(shell cat src/game/overlay_roots.txt)   # + the original read dc_overlay_load calls
+GAME_ROOTS += func_006C4A28   # called by src/platform/cri_adxlock_dc.c (CRI SJ owner-mismatch report; its translated caller 0x6C4868 is native)
 build/game/objs.list: src/game/overlay_roots.txt
 # Original functions wrapped (ld --wrap): callers reach __wrap_<f> (platform), which calls the original __real_<f>.
 GAME_WRAPS = func_000D61D0 Heap_Alloc $(if $(filter 1,$(DIAG)),func_00670B98 StartupDump_UpdateLoad func_0010D150 func_00462890 func_000D54F0)
@@ -234,7 +235,9 @@ build/test_adxf: tests/test_adxf.c src/platform/cri_adxf_dc.c src/platform/cri_a
 # SE bank pack host test: DCZ2 SKIP segments never written, partial reads zero them, pack bytes == converted SPU parts
 build/test_sebank: tests/aica/host_sebank.c src/aica/sebank.c src/aica/sebank.h src/platform/cri_adxf_dc.c src/platform/dc_inflate.c
 	cc -O2 -Wall -Isrc/platform -Isrc/aica tests/aica/host_sebank.c src/platform/cri_adxf_dc.c src/platform/dc_inflate.c src/aica/sebank.c -o $@
-test_sebank: build/test_sebank $(ST)/aica
+# reads the converted SE banks (assets/converted/aica, made by `make gdi`); no asset-stage prerequisite, so a host
+# test never starts the asset pipeline
+test_sebank: build/test_sebank
 	python3 tests/aica/mk_sebank_test.py build/test_sebank.d 3 4723 3050 && build/test_sebank build/test_sebank.d 3 4723 3050
 .PHONY: test_sebank
 test: build/test_adxf
@@ -254,6 +257,30 @@ test_vu0: tests/test_vu0_matrix.cpp tools/mips2c.py
 test_mmi: tools/test_mmi.py tools/mips2c.py
 	python3 tools/test_mmi.py build/test_mmi.cpp build/test_mmi.exp
 	g++ -O1 -w build/test_mmi.cpp -o build/test_mmi && build/test_mmi | diff - build/test_mmi.exp && echo "test_mmi: OK"
+
+# Host test bundle (docs/TESTING.md): the host-side regression tests that need no emulator (translator rules, VU0/MMI,
+# VU1 runtime, SE bank, ADXF/inflate, VMU fs, M1V decoder, heap release, zram codec, EE scheduler). Minutes, no game
+# build (reads the converted assets and ~/Desktop/game). tools/gates.sh runs `make -k test-host`.
+TEST_HOST = test_vu0 test_mmi test_sebank test th-vu1rt th-mem th-vmu th-gdrom th-movie th-rules th-eesched
+test-host: $(TEST_HOST)
+th-vu1rt:
+	$(MAKE) -f tests/vu1/Makefile build-vu1/vu1_rt
+	build-vu1/vu1_rt
+th-mem:
+	$(MAKE) -C tests/mem heaprel_host zram_rt
+th-vmu:
+	$(MAKE) -f tests/vmu/Makefile host
+th-gdrom:
+	$(MAKE) -f tests/gdrom/Makefile host
+# the M1V decoder check needs a real converted movie (MOVIES=1 conversion); MOVIES=0-only trees print SKIP
+th-movie:
+	@if [ -f assets/converted/movie/MOVIE1/M3_04.M1V ]; then $(MAKE) -C tests/movie hostcheck; \
+	 else echo "th-movie: SKIP (no assets/converted/movie/MOVIE1/M3_04.M1V)"; fi
+th-rules:
+	python3 tests/translator/test_rules.py && python3 tests/mem/test_family_index.py
+th-eesched:
+	python3 tests/audit/eesched/run.py --quick
+.PHONY: test-host test_mmi th-vu1rt th-mem th-vmu th-gdrom th-movie th-rules th-eesched
 
 # ---------------- reproducible GDI pipeline (all translation/conversion at build time) ----------------
 # make gdi   : extract -> convert assets -> translate+compile+link game code -> pack disc -> GDI -> validate
@@ -399,21 +426,25 @@ build/gdi/disc.gdi: $(TARGET) $(ASSET_DEPS) $(ST)/ovl tools/make_gdi.py tools/va
 	python3 tools/validate_gdi.py build/gdi $(DISC) $(GDI_EXCL)
 	@touch $@
 gdi: build/gdi/disc.gdi
+# launcher only (stock flycast-headless frontend, no verdict, ~100-120 s); regression runs are tools/gates.sh
 run: gdi
 	FLYCAST_FULLMMU=1 tools/run_flycast.sh build/gdi/disc.gdi 1800
 # Scripted controller (tools/input, docs/INPUT_TEST.md): drives the game through the Maple bus like a player, with a VMU
 # in A1 and a vibration pack in A2, and checks serial markers. Exit status = pass/fail; output build-input/run_<name>/.
-#   make play [SCRIPT=tests/input/game/options.pad]     make input-regress (title, options, new game)
+#   make play [SCRIPT=tests/input/game/options.pad] (default: the Dragon Road gate pad)
+#   make input-regress: options.pad (changes + applies settings, options save) -> vmu_save_load.pad (reboot with that
+#   card) on one system dir. title_menu.pad is manual only (covered by b19_reload + options); new_game.pad is parked
+#   until gameplay runs at speed (it cannot reach playable within the 2-minute step cap)
 #   make input-padtest: DS2 semantics of the pad path (src/platform/dc_rpc_pad.c) on a test ELF, stock pad and full
 #   controller (Z/C/D -> Select/L2/R2); no game build needed
-SCRIPT ?= tests/input/game/title_menu.pad
+SCRIPT ?= tests/stage/dragon_road_a1.pad
 INPUT_RUN = python3 tools/input/run_script.py $(1) build/gdi/disc.gdi   # stock 16 MiB only (2026-12-09)
 play: gdi
 	$(call INPUT_RUN,$(SCRIPT))
 input-regress: gdi
-	$(call INPUT_RUN,tests/input/game/title_menu.pad)
-	$(call INPUT_RUN,tests/input/game/options.pad)
-	$(call INPUT_RUN,tests/input/game/new_game.pad)
+	rm -rf build-input/regress_sys
+	$(call INPUT_RUN,tests/input/game/options.pad) --system build-input/regress_sys
+	$(call INPUT_RUN,tests/input/game/vmu_save_load.pad) --system build-input/regress_sys
 input-padtest:
 	tools/memguard.sh 1200 $(MAKE) -C tests/input -j2
 	python3 tools/input/run_script.py tests/input/padtest.pad build-input/padtest.elf
