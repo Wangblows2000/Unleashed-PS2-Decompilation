@@ -84,7 +84,9 @@ sync)
   # .gitignore rules as per-directory rsync filters: ignored paths are neither sent nor deleted (the Deck keeps its own
   # outputs). The remote rsync runs under the tree's build lock, so a sync never changes sources under a running build.
   exec 7>"${XDG_RUNTIME_DIR:-/tmp}/dcport-deck-sync.lock"; flock 7   # one laptop-side tree walk at a time (HDD)
-  rs --delete --filter=':- .gitignore' --exclude=/.git --exclude=/.claude/ --exclude="/ports/dreamcast/$J/" \
+  # --delete-after: deletions are decided with the .gitignore merge files just sent (a freshly seeded tree has none yet,
+  # and with plain --delete its build/, build-*/ and converted assets were deleted)
+  rs --delete-after --filter=':- .gitignore' --exclude=/.git --exclude=/.claude/ --exclude="/ports/dreamcast/$J/" \
      --exclude='__pycache__/' --rsync-path="flock '$P/$J/build.lock' rsync" "$src/" "$DECK:$R/" \
      | grep -E 'Number of regular files transferred' | tr '\n' ' '; rc=${PIPESTATUS[0]}; echo
   [ "$rc" = 0 ] || { echo "deck: sync FAILED (rsync rc $rc after retries)" >&2; exit 1; }
