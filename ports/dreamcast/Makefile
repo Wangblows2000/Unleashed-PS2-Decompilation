@@ -241,6 +241,11 @@ $(ST)/extract: $(A)/tools/afs_extract.py
 	@mkdir -p $(ST)
 	$(PY) $(A)/tools/afs_extract.py $(GAME)/PS2ROOT/ONEPS2.AFS $(A)/extracted/oneps2 && touch $@
 # .DT textures (converted/tex): not on the gdi path (the AFS carries native PVN1 leaves, below); kept for tools.
+# Asset catalogue (format/category per extracted file): read by aica_convert.py, pvrtex.py and the button survey.
+# Consumers take it order-only: they need it to exist; its content changes only with the extraction, which already
+# reruns them through $(ST)/extract (sprint 2026-12-13: it was a manual step, so a fresh tree could not build).
+$(A)/manifest.csv: $(ST)/extract $(A)/tools/build_manifest.py
+	$(PY) $(A)/tools/build_manifest.py $(GAME) $(A)
 $(ST)/textures: $(ST)/extract $(A)/tools/convert_textures.py $(A)/tools/svr.py
 	$(PY) $(A)/tools/convert_textures.py $(A) --jobs 2 && touch $@
 # converted/svr_index.tsv (sha1 -> path of every unpacked .svr; gen_buttons.py input) without the .DT conversion:
@@ -250,7 +255,7 @@ $(ST)/svrindex: $(ST)/extract $(A)/tools/pvrtex/svr_index.py $(A)/tools/convert_
 # Dreamcast button prompts (build time): PS2 prompt icons/glyphs/text rewritten in copies of the original leaves
 # (converted/buttons/, keyed by original sha1; docs/BUTTONS.md), substituted into the AFS by the plugin below.
 BTN = $(A)/tools/buttons
-$(ST)/buttons: $(ST)/svrindex $(BTN)/gen_buttons.py $(BTN)/prompts.csv $(BTN)/dcglyphs.py $(BTN)/svrio.py $(BTN)/fcofte.py $(BTN)/survey.py
+$(ST)/buttons: $(ST)/svrindex $(BTN)/gen_buttons.py $(BTN)/prompts.csv $(BTN)/dcglyphs.py $(BTN)/svrio.py $(BTN)/fcofte.py $(BTN)/survey.py | $(A)/manifest.csv
 	$(PY) $(BTN)/gen_buttons.py $(A) && touch $@
 # Dreamcast memory-card wording (build time, docs/VMU.md "Dreamcast wording"): the caution/save/telop message tables
 # rewritten in copies (converted/vmutext/, keyed by original sha1; "VMU in Controller A, Expansion Socket N", sizes in
@@ -287,24 +292,24 @@ AFS_FLAGS ?= --jobs 2 --encoder 7z --leaf-share 65536
 # t4_plan.py: palette RAM plan (4-bit textures of a stage whose distinct CLUTs exceed the palette budget are baked to
 # direct colour / VQ at build time; afs_plugin.py reads $(PVRTEX_OUT)/t4_plan.tsv). Runs before ram_plan and the AFS stage,
 # after buttons (button prompts, converted/buttons/map.csv, are class 'btn': never baked, their CLUTs never planned).
-$(ST)/t4plan: $(ST)/extract $(ST)/buttons $(A)/tools/pvrtex/t4_plan.py $(PVRTEX_DEPS)
+$(ST)/t4plan: $(ST)/extract $(ST)/buttons $(A)/tools/pvrtex/t4_plan.py $(PVRTEX_DEPS) | $(A)/manifest.csv
 	@mkdir -p $(ST)
 	PVRTEX_OUT=$(PVRTEX_OUT) $(PY) $(A)/tools/pvrtex/t4_plan.py $(A) $(PVRTEX_OUT)/t4_plan.tsv && touch $@
-$(ST)/ramplan: $(ST)/extract $(ST)/t4plan $(ST)/buttons $(ST)/vmutext $(BTN)/afs_plugin.py $(VMT)/afs_plugin.py $(A)/tools/build_dc_afs.py $(A)/tools/pvrtex/ram_plan.py $(PVRTEX_DEPS)
+$(ST)/ramplan: $(ST)/extract $(ST)/t4plan $(ST)/buttons $(ST)/vmutext $(BTN)/afs_plugin.py $(VMT)/afs_plugin.py $(A)/tools/build_dc_afs.py $(A)/tools/pvrtex/ram_plan.py $(PVRTEX_DEPS) | $(A)/manifest.csv
 	PVRTEX_OUT=$(PVRTEX_OUT) $(PY) $(A)/tools/pvrtex/ram_plan.py $(A) --jobs 2 --plugin $(A)/tools/pvrtex/afs_plugin.py --plugin $(VMT)/afs_plugin.py --plugin $(BTN)/afs_plugin.py && touch $@
 # The AICA plugin also splits every SE bank: its wave data (SPU part) goes to $(DISC)/SEBANK.BIN, written by the same run
 # (plugin PACK); the AFS leaf keeps a stub and DCZ2 SKIP segments the reader never writes (docs/AICA.md "SE bank pack").
-$(ST)/afs: $(ST)/extract $(ST)/t4plan $(ST)/buttons $(ST)/vmutext $(ST)/aica $(ST)/ramplan $(BTN)/afs_plugin.py $(VMT)/afs_plugin.py $(A)/tools/build_dc_afs.py $(PVRTEX_DEPS) src/aica/tools/afs_plugin_aica.py
+$(ST)/afs: $(ST)/extract $(ST)/t4plan $(ST)/buttons $(ST)/vmutext $(ST)/aica $(ST)/ramplan $(BTN)/afs_plugin.py $(VMT)/afs_plugin.py $(A)/tools/build_dc_afs.py $(PVRTEX_DEPS) src/aica/tools/afs_plugin_aica.py | $(A)/manifest.csv
 	@mkdir -p $(DISC)
 	PVRTEX_OUT=$(PVRTEX_OUT) $(PY) $(A)/tools/build_dc_afs.py $(A) $(DISC)/ONEPS2.AFS $(AFS_FLAGS) $(AFS_PLUGINS) && touch $@
 # AICA build-time audio conversion (no runtime decode): SE banks -> converted/aica/se (packed into ONEPS2.AFS by
 # the plugin above); every PS2ROOT/ADX ADX/AIX -> AST1 at the 32 kHz music policy, written to the disc tree at the
 # original path and name (played by the ADXT/AIXP shim; replaces convert_audio.py's ADX re-encode: the original
 # decoder cannot read AST1, so the shim wraps above and this stage go together).
-$(ST)/aica: $(ST)/extract src/aica/tools/aica_convert.py build/host/vag2aica
+$(ST)/aica: $(ST)/extract src/aica/tools/aica_convert.py build/host/vag2aica | $(A)/manifest.csv
 	@mkdir -p $(ST)
 	$(PY) src/aica/tools/aica_convert.py $(GAME) $(A) $(A)/converted/aica --only se --jobs 2 --tools build/host && touch $@
-$(ST)/audio: src/aica/tools/aica_convert.py build/host/adx2aica
+$(ST)/audio: src/aica/tools/aica_convert.py build/host/adx2aica | $(A)/manifest.csv
 	@mkdir -p $(ST) $(DISC)
 	$(PY) src/aica/tools/aica_convert.py $(GAME) $(A) $(A)/converted/aica --only adx --jobs 2 --tools build/host --rate 32000 --disc $(DISC) && touch $@
 $(ST)/movies: $(A)/tools/convert_movies.py $(A)/tools/sfd_demux.py
