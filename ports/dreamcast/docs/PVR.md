@@ -184,6 +184,35 @@ runtime.
 - Left for the lead to decide: the PAL4 overhead cannot be planned away (no T8 left in those scopes). Shrinking it
   means a shorter record form (src/pvr parse change) and still leaves stub + block (~64 B per leaf).
 
+## Texture diet (non-UI textures stored smaller; build time only)
+User directive 2026-12-13: every non-UI texture may be stored at down to 1/5 of its resolution per side (goal: 33 ms
+frames on stock 16 MiB). Texture bytes cost VRAM (squeezes the VRAM L2 code cache), game-heap pages of the stage file
+buffers (ANON paging) and VRAM load CPU. Policy (`pvrtex.DIET`, power-of-two PVR sizes, so 1/4 per side is the deepest
+step; each side keeps >= 8 texels):
+- 'world' (stage textures, enemies, gimmicks, havok sets, 3D NPCs) and 'fx' (.nep particles): larger side >= 128 ->
+  1/4 per side (1/16 texels), 32 / 64 -> 1/2 per side, smaller: full. 'chr' (sonic / evil / ssonic packages, 21 unique
+  SVRs, 140 KB): 1/2 per side. 'ui' and 'btn': never. A full-size VQ form that is smaller than the reduced one wins
+  (T8 64x64: 1.5 KiB VQ vs 2 KiB 32x32 16-bit).
+- Game-visible layout unchanged: the SVR header (PVRT size / length -> mip count), the upload packets, every transfer's
+  key and byte count, TEX0 TW/TH and the GS addresses stay the original; only the record's data and fmt bits 0-3
+  (`PVTX_FMT_NS`) change. gs_pvr.c normalizes UVs by TW/TH and sizes the PVR texture from the record (no runtime change
+  was needed: shifts up to 3 per axis were already supported). Filter: box, alpha-weighted colour; binary alpha stays
+  binary (coverage >= 0.5). Mip levels > 0 carry no data (backend samples level 0).
+- UI class from the SOURCE CONTAINERS (`pvrtex.path_class`): entry extension (.sncp CSD projects, .fco/.fte font
+  sheets, .gif/.snm UI packages), any entry / nested container whose name has a UI token (ui, csd, *cp sets such as
+  sonic_ncp / evil_bcp / common_ecp / cp_so_result, cnv / tbg town screens, exbg / gallery / movie / edtxt extras,
+  text / sheet / talk / converse / telop / tutorial / call / info pages, result / goal / start / pause / gameover /
+  continue / caution / loading / save / option / mission screens, radar / gauge / cockpit / pointer / lockon / popup /
+  qte HUD, title, world map, chip), else a leaf named as UI (ui_ / cp_ / bcp_ ... prefixes, text-page tokens; container
+  tokens are too broad for leaves: eu_st_window01 is a wall). A texture shared with any UI context stays UI. Inventory
+  (unique SVRs): ui 6,693 (376 MB native), world 2,439 (41.3 MB -> 2.85 MB), chr 21 (140 KB -> 35 KB). The old
+  prefix classifier left 6,515 of 35,399 inventory paths as world / chr (stage_item info text, sonic_ncp/evil_ncp HUD, tutorial / pause /
+  stage_call text, Chip talk pages, results text). .nep: 'fx', except interface effects (`nep_class`:
+  ef_result_common_ps2.nep -> ui).
+- Host check: `python3 -B tests/pvr/test_diet.py ASSETS [--per N] [--sheet PNG]` (real SVRs per class x format: record
+  identity / views / src offsets / span unchanged, UI never reduced, shifts as `diet_shift`, PSNR vs the box-filtered
+  full decode, binary alpha kept, leaf never grows). Run metrics: `tests/pvr/tex_metrics.py RUN_DIR...`.
+
 ## Integration (lead)
 (Integrated since b10; the Makefile already builds `src/pvr/gs_pvr.c`, `pvr_ta.c`, `dc_gfx_policy.c`. Historical steps:)
 1. `git apply ports/dreamcast/src/pvr/integration.patch`. It dropped `src/platform/dc_gs_pvr.c` from `SRCS` and adds
