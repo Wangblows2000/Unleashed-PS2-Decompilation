@@ -2408,17 +2408,13 @@ static int fatal_r(int reason, const char *why, uint32_t va, irq_context_t *ctx)
 static void fatal(const char *why, uint32_t va, irq_context_t *ctx) { fatal_r(DC_VM_F_FILL, why, va, ctx); }
 
 /* thread context: page-in that may block, then resume the original context through a trap */
-#ifdef DC_VM_FAULTLOG
-volatile uint32_t dc_vm_fault_va;       /* test builds: faulting address of the thread fill in progress (dc_cold) */
-#endif
+volatile uint32_t dc_vm_fault_va;       /* faulting address of the thread fill in progress (dc_cold: "cold: pi" lines) */
 static void pager_entry(fault_t *f) {
     region_t *r = &reg[f->region];
     uint32_t page = (f->va - r->va) / DC_VM_FRAME;
     tcg_t tg; tcg_save(&tg);
     mutex_lock(&pager_mtx);
-#ifdef DC_VM_FAULTLOG
     dc_vm_fault_va = f->va;
-#endif
     if (r->pt[page] == NONE) {
         int o = irq_disable();
         unsigned i = pick_victim();

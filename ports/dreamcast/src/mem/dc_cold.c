@@ -438,9 +438,7 @@ static int cold_fill(void *dst, uint32_t va, uint32_t len, void *arg) {
     }
     if (len == DC_VM_FRAME && l3_get(pg, dst) == 0) {   /* L3 hit: sound RAM -> frame */
         if (ftag) ftag[((uint8_t *)dst - fpool) / DC_VM_FRAME] = (uint16_t)pg;
-#ifdef DC_VM_FAULTLOG
         { extern volatile uint32_t dc_vm_fault_va; printf("cold: pi %lu %08lx l3\n", (unsigned long)pg, (unsigned long)dc_vm_fault_va); }
-#endif
         count_thread();
         return 0;
     }
@@ -460,8 +458,10 @@ static int cold_fill(void *dst, uint32_t va, uint32_t len, void *arg) {
     pageins++;
     if (ftag) ftag[((uint8_t *)dst - fpool) / DC_VM_FRAME] = (uint16_t)(off / DC_VM_FRAME);
     if (len == DC_VM_FRAME) l3_file(pg, dst);         /* asynchronous: G2 DMA frame -> sound RAM */
-#ifdef DC_VM_FAULTLOG
+    /* every page-in that is not an L2 hit (<= ~20/s: the disc rate) names its faulting address: gate serials then give the
+     * exact code that pages from the disc (tests/mem/covphase.py --faults), not only the sampled code (profphase.py) */
     { extern volatile uint32_t dc_vm_fault_va; printf("cold: pi %lu %08lx disc\n", (unsigned long)(off / DC_VM_FRAME), (unsigned long)dc_vm_fault_va); }
+#ifdef DC_VM_FAULTLOG
     {   /* test builds: page-ins per faulting address (the cold function entered, or a return / literal inside one) */
         extern volatile uint32_t dc_vm_fault_va;
         uint32_t a = dc_vm_fault_va, h = (a * 2654435761u) >> 22, k;
