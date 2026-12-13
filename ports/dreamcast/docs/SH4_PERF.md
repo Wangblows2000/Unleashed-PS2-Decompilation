@@ -415,6 +415,23 @@ targets outside funcaddrs, which bin2asm translates as functions; exact):
   set apart from timing-dependent counters; in the polled run report lines were cut by a profiler dump mid-line
   (byte-level interleaving between threads; symbolize "bad lines" 35), whole in the async run (bad lines 1: a write
   that fits the ring is contiguous).
+- Idle in play (2026-12-14, integration16; tools/prof/idlewhy.py): what the CPU waits for.
+  - g57 DR play (fields 6282-8191, b57): 21% idle (48 ms/f).
+    - The [kernel] game thread is blocked in dc_disc_wait <- cond_wait_timed in 99.4% of idle samples;
+      pvr_wait_ready is 0.6%.
+    - Its stack holds a cold-code fault PC (func_000E48A0@pg0), so most of these waits are code page-ins; AFS reads
+      make up the rest.
+    - [io] lines: the drive is busy 36% of the time (cold 295, afs 104, stream 83, other 69 commands).
+  - g62 night (PROF windows 8-11): 76% idle, all of it in dc_disc_wait.
+    - "cold:" shows 18-21 code page-ins/s at 39 ms each, L3 hits 0/s.
+    - The drive is busy 82% of the time (1224 cold commands in 60 s).
+  - No vblank or frame-pacing wait, SIF RPC reply, sound-thread handoff or TA wait appears in any idle chain. The IOP
+    and CRI threads idle in their own sleeps.
+  - The EE token is not the obstacle either: sched_locked hands it on while the holder is in a native wait.
+  - So the idle time is code paging and AFS reads (L2/L3 code cache, ADXF), not a platform sync wait.
+  - The g62 DR bench window has no PROF data. integration14's fast console rate never reached the hardware: KOS's
+    dbgio "scif" init is scif_init_fake, so dumps ran at 115200 (7-12 s each) and window 7 never closed.
+    integration16 re-runs scif_init from the profiler's start (src/prof/dc_prof.c).
 - Repeated CRI pairs (2026-12-14, integration15; src/platform/dc_ps2k_thread.c): g57 (b57, before integration11's
   lazy lock) dc_ps2k_ee_cri_lock + _unlock 4.6 ms/f in DR play (fields 6282-8191; 603 samples / 29.9 s = 2.0% CPU) and
   12.9 ms/f at night (6000-9650; 1026 / 50 s = 2.1%), plus the SJ wrapper layer (night: sj_lock / _unlock / owner

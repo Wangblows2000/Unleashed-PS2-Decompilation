@@ -265,11 +265,14 @@ static void tmu_stop(void) {
 }
 
 /* Serial output. Flycast models the SCIF baud rate: at KOS's 115200 a 100 KB window takes ~9 s, so the console runs
- * at the SCIF's maximum rate (SCBRR2 = 0, 1.5625 Mbaud, ~140 KB/s measured in flycast) for the whole run: KOS's
- * scif_init programs it (TE/RE off, FIFOs reset) when dc_dbgio_init (first in main) selects the console, as the
- * profiler starts before main (constructor / inject entry). Before i14 each dump switched the rate and back, which
- * waited for the transmitter to go idle with census text queued at 115200 behind it. A start after the console is up
- * keeps its rate. DC_PROF_FASTSER=0 keeps the console baud (needed with a real serial cable unless the host follows).
+ * at the SCIF's maximum rate (SCBRR2 = 0, 1.5625 Mbaud, ~140 KB/s measured in flycast) for the whole run: the profiler
+ * starts before main (constructor / inject entry) while the console is still KOS's synchronous "scif" device (every
+ * write waits for the line, so the transmitter is idle), and re-runs KOS's scif_init with that rate (TE/RE off, FIFOs
+ * reset, as at boot). KOS's dbgio "scif" device init is scif_init_fake: the real scif_init runs once in arch init,
+ * so a rate set with scif_set_parameters alone never reaches the hardware (integration14 relied on that: g62 dumps
+ * took 7-12 s at 115200 and the DR bench window's dump never finished; integration16). Before i14 each dump switched
+ * the rate and back, which waited for the transmitter to go idle with census text queued at 115200 behind it. A
+ * start after dc_dbgio_init (console "dc_scif") keeps the console rate. DC_PROF_FASTSER=0 keeps the console baud (needed with a real serial cable unless the host follows).
  * The console ring (src/platform/dc_dbgio.c) never waits and drops a write that does not fit: the dump (prio 1,
  * sampling paused) sleeps while the ring is short of room instead, so a window larger than the ring goes out whole
  * while the game runs, and other printers keep DUMP_SLACK bytes. */
@@ -448,7 +451,12 @@ void dc_prof_start_frames(unsigned hz, unsigned period_ms, unsigned frames) {
     n_samples = n_dropped = n_paused = n_ticks = 0; n_idle = n_idle_dropped = 0; seq = 0; paused = 0;
     running = 1;
 #if DC_PROF_FASTSER
-    scif_set_parameters(1562500, DEFAULT_SERIAL_FIFO);   /* SCBRR2 = 50 MHz / (32 * 1562500) - 1 = 0 from the next scif_init */
+    {   const char *con = dbgio_dev_get();
+        if (con && !strcmp(con, "scif")) {   /* KOS's synchronous device: nothing in flight */
+            scif_set_parameters(1562500, DEFAULT_SERIAL_FIFO);   /* SCBRR2 = 50 MHz / (32 * 1562500) - 1 = 0 */
+            scif_init();
+        }
+    }
 #endif
     snprintf(b, sizeof b, "PROF start %u Hz period %u ms\n", cur_hz, period_ms);
     put(b);
