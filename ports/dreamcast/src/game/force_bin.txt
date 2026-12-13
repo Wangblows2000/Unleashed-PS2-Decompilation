@@ -449,3 +449,10 @@
 00539740  passthru-indirect: jalr 0x53978C (callback union:callback) passes a2(inc),a3(inc),t0(inc) (DATA); the decomp call passes 2 +1 site(s) (gameplay/__construct_array_00539740.cpp)
 00539830  passthru-indirect: jalr 0x53989C (callback union:callback) passes a2(inc),a3(inc),t0(inc) (DATA); the decomp call passes 2 +1 site(s) (gameplay/p5_func_00539830.cpp)
 00539FB0  passthru-indirect: jalr 0x539FE4 (callback union:callback) passes a1(inc),a2(inc),a3(inc) (DATA); the decomp call passes 0 (gameplay/s54_func_00539FB0.cpp)
+
+# Array-cookie ABI (tools/audit/array_cookie.py, integration8): decomp destructors whose GCC delete[] of a class with a
+# destructor reads GCC's cookie (count at p-4, decomp sizeof) on arrays built by MW __construct_new_array 0x00539830
+# (header {size, n, dtor} at p-16; p-4 is never written). Translated from the binary they call __destroy_new_array
+# 0x00539630 as the original. b58 n3c: CNutsScenario teardown destroyed element 0x05FEED0C (garbage count) -> FAULT.
+00228570  array-cookie: KeyframedPathScene dtor, delete[] of CD_00228410 / CD_00228360 arrays (built by MW __construct_new_array in func_00228680) (families/w7_dt_v_memoo_sp_arrowner2.cpp)
+0038DEE0  array-cookie: CNutsScenario dtor, delete[] of the CVector pair array (MW __construct_new_array(cnt * 0x60 + 0x10, ..., 0x60, cnt) in CNutsScenario_vfunc00) (families/w7_dt_v_base1oo_body_delarr_clear.cpp)

@@ -415,6 +415,22 @@ targets outside funcaddrs, which bin2asm translates as functions; exact):
   set apart from timing-dependent counters; in the polled run report lines were cut by a profiler dump mid-line
   (byte-level interleaving between threads; symbolize "bad lines" 35), whole in the async run (bad lines 1: a write
   that fits the ring is contiguous).
+- Serial never waits (2026-12-13, i14; src/platform/dc_dbgio.c, src/prof/dc_prof.c): g55 DR PROF (16 x 10 s windows,
+  152.8 s): dc_scif_write_buffer 26,393 samples = 21.3% of busy, 6.70 ms/f overall, 48-67% of windows 0/1/6/11/12
+  (loads), all in the kernel thread. The writers were busy-polling a full 8 KiB ring: non-PROF census is 65-110 KB
+  per 10 s window in loads (HL A 50-91 KB, HL F, anon, GS-PVR) against 11.5 KB/s at 115200, and writes with
+  interrupts masked or from exceptions were synchronous. Now: 64 KiB ring (KOS heap at dc_dbgio_init, taken from the
+  ANON pool, agreed with carve; static 8 KiB + a "dbgio:" note if the heap has no room); every write from any
+  context is queued whole or dropped whole in one masked step (no wait), drops counted and reported by the next
+  thread write / flush as "\r\nserial: dropped N bytes in W writes\r\n"; nothing dropped = same bytes. Synchronous
+  only before init and after dc_dbgio_sync (exit, dc_halt, abort/reboot wraps). PROF builds run the console at
+  SCBRR2 = 0 for the whole run (scif_set_parameters before dc_dbgio_init's scif_init) instead of switching per dump,
+  which waited for 115200-queued census (paused 553/554 in windows 0/11); the dump sleeps (thd_sleep(1)) while the
+  ring has < 2 x line + 8 KiB free, so a ~100 KB window goes out whole while the game runs; last_frames/last_vbl are
+  re-read at the end of a dump (frames during it belong to no window, like its ticks). Host test
+  tests/asm_c/test_dbgio.sh: 64 KiB / 256 B / no-heap rings x 6 seeds x 20k calls, each write <= 60 register
+  accesses (thread, masked, interrupt context), drop accounting and report text checked byte by byte; mutants
+  no-TEND-clear, no-TIE, sync-in-int, wait-when-full, drop-uncounted, no-report each FAIL.
 - m2cdiff_gen.py: parameter types ignore top-level qualifiers (b18's `volatile u32 t0_` stack-argument guard broke
   the run-wrapper declarations).
 
