@@ -95,7 +95,7 @@ reseed)
   # worktree tree only: replace its converted assets + asset-stage stamps with the main Deck tree's (after an asset
   # pipeline fix lands in main), detached on the Deck and polled; both trees' build locks held for the copy
   [ "$R" != "$MR" ] || { echo "deck: reseed is for worktree trees (DECK_TREE=...)" >&2; exit 2; }
-  ssh_ "rm -f '$P/$J/reseed.done'; nohup setsid sh -c \"cd '$MP' && flock $J/build.lock flock '$P/$J/build.lock' sh -c 'rsync -a --delete assets/converted/ $P/assets/converted/ && cp -a assets/manifest.csv $P/assets/ && { cp -a build/stamps/extract build/stamps/svrindex build/stamps/textures build/stamps/buttons build/stamps/vmutext build/stamps/t4plan build/stamps/ramplan build/stamps/afs build/stamps/aica build/stamps/audio build/stamps/movie_dummy build/stamps/movies $P/build/stamps/ 2>/dev/null || true; }' && touch '$P/$J/reseed.done'\" > '$P/$J/reseed.log' 2>&1 < /dev/null &"
+  ssh_ "rm -f '$P/$J/reseed.done'; nohup setsid sh -c \"cd '$MP' && flock $J/build.lock flock '$P/$J/build.lock' sh -c 'rsync -a --delete --exclude=/disc/COLD.BIN assets/converted/ $P/assets/converted/ && rm -f $P/build/gdi/disc.gdi && cp -a assets/manifest.csv $P/assets/ && { cp -a build/stamps/extract build/stamps/svrindex build/stamps/textures build/stamps/buttons build/stamps/vmutext build/stamps/t4plan build/stamps/ramplan build/stamps/afs build/stamps/aica build/stamps/audio build/stamps/movie_dummy build/stamps/movies $P/build/stamps/ 2>/dev/null || true; }' && touch '$P/$J/reseed.done'\" > '$P/$J/reseed.log' 2>&1 < /dev/null &"
   until ssh_ "test -f '$P/$J/reseed.done'" 2>/dev/null; do sleep 20; done; echo "deck: reseeded $P" ;;
 push)
   [ $# -gt 0 ] || { echo "deck: push PATH..." >&2; exit 2; }
