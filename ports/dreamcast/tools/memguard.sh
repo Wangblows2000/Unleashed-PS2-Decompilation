@@ -30,9 +30,12 @@ fi
 if systemd-run --user --scope -q --slice=dcport.slice true 2>/dev/null; then
   systemctl --user set-property --runtime dcport.slice MemoryHigh=${DCPORT_HIGH:-5400M} MemoryMax=${DCPORT_MAX:-6144M} \
     MemorySwapMax=${DCPORT_SWAP:-768M} 2>/dev/null
+  # Disk: the laptop disk is a 7200 rpm HDD; port jobs run in the idle I/O class (mq-deadline honours it, with 10 s
+  # aging against starvation) so the desktop app's own writes are never queued behind builds/emulators (2026-12-13
+  # freezes: IO pressure full 49-61%).
   # CPU: port jobs run at nice 10 with CPUWeight 50 (2026-12-09 freeze: 3 emulators + links at load ~10 on 4 threads
   # starved the desktop and the Claude app; RAM was fine). The UI keeps priority; throughput is unchanged when idle.
   systemctl --user set-property --runtime dcport.slice CPUWeight=${DCPORT_CPUW:-50} 2>/dev/null
-  exec systemd-run --user --scope -q --slice=dcport.slice -p MemoryMax=${max}M -p MemorySwapMax=${MEMGUARD_SWAP:-256M} -- nice -n ${DCPORT_NICE:-10} "$@"
+  exec systemd-run --user --scope -q --slice=dcport.slice -p MemoryMax=${max}M -p MemorySwapMax=${MEMGUARD_SWAP:-256M} -- ionice -c3 nice -n ${DCPORT_NICE:-10} "$@"
 fi
-exec nice -n ${DCPORT_NICE:-10} "$@"
+exec ionice -c3 nice -n ${DCPORT_NICE:-10} "$@"

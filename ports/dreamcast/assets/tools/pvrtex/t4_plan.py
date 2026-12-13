@@ -26,6 +26,7 @@ import collections, hashlib, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import pvrtex  # noqa: E402
+from pvrtex import VQEncodeError
 import svr  # noqa: E402  (pvrtex put assets/tools on the path)
 
 STG = re.compile(r'^\d{4}_stg\d+\.one$')
@@ -56,6 +57,8 @@ def t4_info(path):
         pf, df, w, h, o, ln = svr.header(b)
         if df not in (0x66, 0x67, 0x68, 0x69): return None
         xf = pvrtex.svr_transfers(b)
+    except VQEncodeError:
+        raise
     except Exception:
         return None
     c = next((t for t in xf if t[0] == 'clut'), None)
@@ -84,6 +87,8 @@ def bake_cost(path, sha, vq):
             pvrtex.FORCE_T4BAKE = frozenset(); a = len(pvrtex.leaf_svr(b, vq, cls))
             pvrtex.FORCE_T4BAKE = frozenset([sha]); z = len(pvrtex.leaf_svr(b, vq, cls))
             COST[sha] = z - a
+        except VQEncodeError:
+            raise
         except Exception:
             COST[sha] = NEVER
         finally:

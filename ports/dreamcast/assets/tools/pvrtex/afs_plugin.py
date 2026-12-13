@@ -29,6 +29,7 @@ import hashlib, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import pvrtex  # noqa: E402
+from pvrtex import VQEncodeError
 
 OUT = os.environ.get('PVRTEX_OUT', os.path.normpath(os.path.join(HERE, '..', '..', '..', 'build-pvr', 'pvrtex')))
 VQ = os.path.join(OUT, 'vq')
@@ -72,6 +73,8 @@ def conv_svr(b, name):
     _init()
     try:
         return pvrtex.leaf_svr(b, VQ, _classes().get(hashlib.sha1(b).hexdigest(), 'world'))
+    except VQEncodeError:
+        raise
     except Exception as e:
         print('pvrtex plugin: %s kept (%s)' % (name, e), file=sys.stderr)
         return None

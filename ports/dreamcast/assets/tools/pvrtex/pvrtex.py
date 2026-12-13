@@ -198,6 +198,9 @@ def t8_indices(raw, dpsm, rrw, rrh, w, h):
     if fmt is None: return None
     return np.frombuffer(nat, np.uint8)[twid(w, h)]           # raster order
 
+class VQEncodeError(RuntimeError):
+    '''The VQ encoder itself failed (environment/tool problem): always fatal, never a per-texture "not converted".'''
+
 def vq_encode(argb, w, h, cache):
     """pvrtex VQ (small codebook) of an ARGB8888 raster -> (fmt, cb_bytes + index bytes, psnr) or None."""
     from PIL import Image
@@ -206,11 +209,16 @@ def vq_encode(argb, w, h, cache):
     key = hashlib.sha1(rgba.tobytes() + struct.pack('<II', w, h)).hexdigest()
     dt = os.path.join(cache, key + '.dt')
     if not os.path.exists(dt):
+        # A fresh tree has no cache dir: without it pvrtex cannot write and every texture silently lost its VQ form
+        # (first from-scratch build on the Steam Deck, 2026-12-13: ram_plan forced 0 VQ, AFS entries up to 2x larger).
+        os.makedirs(cache, exist_ok=True)
         with tempfile.TemporaryDirectory() as t:
             png = os.path.join(t, 'i.png'); Image.fromarray(rgba, 'RGBA').save(png)
             tmp = f'{dt}.{os.getpid()}.tmp.dt'   # per-process: the same texture can be encoded by two AFS workers
-            r = subprocess.run([PVRTEX_BIN, '-i', png, '-o', tmp, '-f', 'AUTO', '-c', 'small'], capture_output=True)
-            if r.returncode or not os.path.exists(tmp): return None
+            try: r = subprocess.run([PVRTEX_BIN, '-i', png, '-o', tmp, '-f', 'AUTO', '-c', 'small'], capture_output=True)
+            except OSError as e: raise VQEncodeError('pvrtex VQ encoder %s not runnable: %s' % (PVRTEX_BIN, e)) from e
+            if r.returncode or not os.path.exists(tmp):   # an encoder failure is a build error, never a quiet non-VQ result
+                raise VQEncodeError('pvrtex VQ encode failed (rc %d, %dx%d): %s' % (r.returncode, w, h, r.stderr.decode(errors='replace')[-300:]))
             os.replace(tmp, dt)
     d = open(dt, 'rb').read()
     hs, cbn, ptype = 32 * (d[9] + 1), d[10] + 1, struct.unpack_from('<I', d, 16)[0]
@@ -607,6 +615,8 @@ def leaf_embedded(b, vq_cache, cls='fx'):
             sub = b[g:g + n]
             pos = base + len(tail)
             o, span, block, check, recs, notes = native_block(sub, *vq_args(sub, vq_cache, cls), pos, cls=cls)
+        except VQEncodeError:
+            raise
         except Exception:
             continue
         so = g + o
@@ -650,6 +660,8 @@ def leaf_nep(b, vq_cache, cls='fx'):
                 struct.pack_into('<II', hdr, 8, len(nd), tot)
                 out += hdr + nd + b'\0' * (tot - hs - len(nd)); done += 1
                 continue
+            except VQEncodeError:
+                raise
             except Exception:
                 pass
         out += b[p:p + ts]
@@ -663,6 +675,8 @@ def _svr_job(args):
         b = open(path, 'rb').read()
         recs, notes = convert_transfers(svr_transfers(b), os.path.join(outdir, 'vq') if vq_psnr else None, vq_psnr)
         return sha, recs, notes, ''
+    except VQEncodeError:
+        raise
     except Exception as e:
         return sha, [], [], repr(e)
 

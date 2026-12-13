@@ -52,6 +52,8 @@ def t8_big(b):
     """(w, h) of a VQ candidate SVR: T8, or T4 baked by the palette plan (t4_plan.py, FORCE_T4BAKE), >= 64x64"""
     try:
         pf, df, w, h, o, ln = PT.pvrtex.svr.header(b)
+    except PT.pvrtex.VQEncodeError:
+        raise
     except Exception:
         return None
     if w * h < 4096: return None
@@ -80,6 +82,8 @@ def forced(kind, b, sha, cache):
                 [b[g:g + k] for g, k in pv.embedded_svrs(b)]
             s = next(x for x in d if hashlib.sha1(x).hexdigest() == sha)
             p = vq_psnr(pv.native_block(s, PT.VQ, -1.0, 0)[5])
+    except PT.pvrtex.VQEncodeError:
+        raise
     except Exception:
         n, p = len(b) + (1 << 30), None
     finally:

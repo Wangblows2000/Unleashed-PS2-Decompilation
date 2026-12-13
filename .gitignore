@@ -1,5 +1,5 @@
 # --- Proprietary game data: NEVER commit ---
-/orig/
+/orig
 *.iso
 *.ISO
 *.BIN
