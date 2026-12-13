@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """coldtiers.py OUT TIER1 [TIER2 ...] [--hot H ...] [--defs PKL] [--tail ORDER]: concatenate phase files (tracehot/
-phasefaults rows or names; a tier = comma-separated files, merged, by weight) into a cold order; prints tier sizes.
+phasefaults rows or names; a tier = comma-separated files, merged, by weight; A,B&C,D = the names of A u B that are
+also in C u D) into a cold order; prints tier sizes.
 FILE@N keeps rows of weight >= N. --defs: coldorder.py report --cache pickle (function sizes; names without a size are
 dropped). --tail: an existing order appended after the tiers (names not yet placed). NAME=TIER: a "#tier NAME" line
 before the tier (coldsplit.py defines __cold_tier_NAME at its first object; dc_cold.c pins the play core). src/mem/cold_order.txt (item 6,
@@ -12,17 +13,21 @@ gameplay working set stays in a few dc_cold frames; its core (play: code run in 
 windows, ~3 pages) is paged in at stage start and pinned for the stage (dc_cold.c play_watch). c1213b = coverage of a link whose hot set also held every gameplay
 candidate (covpatch.py gametext, cov.c COV_WIN_MS=1000, DC_VM_FAULTLOG) on DR and 0x12 with a 30 s run.
   T=src/mem/cold_phases; B=$T/b44; G=$T/g1210; C=$T/c1213; D=$T/c1213b
+  GP=$D/gp_order.tsv,$D/gp_faults.tsv,$D/np_prof.tsv,$D/pf_dr.tsv,$D/nf_play.tsv
+  MENU=$D/tf_title.tsv,$D/ti_cov2.tsv,$B/w1_title.tsv,$B/w1_attract.tsv,$B/w1_title2.tsv,$B/selfile.tsv,$B/title.tsv,$B/attract3.tsv,$B/attract.tsv,$C/loop.tsv
   tests/mem/coldtiers.py src/mem/cold_order.txt play=$D/gp_order.tsv@5000000,$D/pf_dr.tsv@5000000 night=$D/np_prof.tsv@5000000 \
-    play2=$D/gp_order.tsv,$D/gp_faults.tsv,$D/np_prof.tsv \
-    menu=$B/w1_title.tsv,$B/w1_attract.tsv,$B/w1_title2.tsv,$B/selfile.tsv,$B/title.tsv,$B/attract3.tsv,$B/attract.tsv,$C/loop.tsv \
-    load=$D/ld_dr.tsv,$D/ld_s12.tsv,$D/ld_faults.tsv \
+    "pt=$GP&$MENU" play2=$GP menu=$MENU load=$D/ld_dr.tsv,$D/ld_s12.tsv,$D/ld_faults.tsv,$D/nf_load.tsv,$D/nl_prof.tsv@5000000 \
     rare=$G/dr_g2.tsv,$G/s12_g2.tsv,$G/dr_g1.tsv,$C/play.tsv $G/cal_g2.tsv,$G/cal_g2s.tsv,$G/cal_g1.tsv \
     $B/w1_dr7.tsv,$B/dr7.tsv,$T/dr_seen.tsv@4,$T/a_dr_seen.tsv@4 $B/w1_boot.tsv,$B/sysdlg.tsv,$B/autoload.tsv,$B/boot.tsv \
-    $B/w1_drload.tsv,$B/drload.tsv,$T/dr_seen.tsv,$T/a_dr_seen.tsv,$T/faults_dr.tsv,$T/faults_idr.tsv,$T/add_dr.txt,$G/dr_f1.tsv,$G/cal_f1.tsv,$C/load.tsv \
+    $B/w1_drload.tsv,$B/drload.tsv,$T/dr_seen.tsv,$T/a_dr_seen.tsv,$T/faults_dr.tsv,$T/faults_idr.tsv,$T/add_dr.txt,$G/dr_f1.tsv,$G/cal_f1.tsv,$C/load.tsv,$D/nl_prof.tsv \
     $C/boot.tsv --hot <hot.txt + build/pinned.txt> --defs DEFS.pkl --tail <previous src/mem/cold_order.txt>
   play..load lie inside the 18-page dc_cold L2 head (VRAM, read at boot): gameplay, menus and stage loads page from VRAM,
-  not the disc. ld_*: covphase.py load phases (bench:poke..bench:loaded) + --load-faults of the c1213b runs; pf_dr /
-  np_prof: tests/mem/profphase.py over the PROF windows of a DR run and of a night stage run (0x3C stg131, Werehog).
+  not the disc. pt = gameplay code that the menus run too (title/attract/file select), right after the cores, so the
+  menu working set is cores + pt + menu (~7 pages, not spread over the whole gameplay cluster). ld_*: covphase.py load
+  phases (bench:poke..bench:loaded) + --load-faults of the c1213b runs; pf_dr / np_prof / nl_prof: tests/mem/profphase.py
+  over the PROF windows of a DR run and of a night stage run (0x3C stg131, Werehog; --load for its load);
+  ti_cov2: steady menu windows of the c1213b runs; tf_title / nf_load / nf_play: --title-faults / --load-faults /
+  --faults of a DC_VM_FAULTLOG run of this order (night stage pad).
   DEFS.pkl: name -> size of the linked ELF's text symbols ({elf: [(name, size)]}; sh-elf-nm -S) or tests/mem/coldorder.py
   report build/game/objs.list build/hot_eff.txt build/pinned.txt PHASES.tsv --cache DEFS.pkl
   c1213 (menu/load/boot phases of the demoted code): covphase.py COV.tsv DIR dr=RUN s12=RUN sv=RUN, per phase the
@@ -43,10 +48,17 @@ for t in tiers + ['tail']:
     if '=' in t.split(',')[0]: tname, t = t.split('=', 1); lines.append('#tier ' + tname)   # coldsplit.py tier symbol
     if t == 'tail': names = [n for n in tail if not n.startswith('#')]
     else:
-        for f in t.split(','):
+        parts = t.split('&')                # A,B&C,D: names of (A u B) that are also in (C u D), weights of A u B
+        for f in parts[0].split(','):
             f, _, mn = f.partition('@')
             for n, x in read_phase(f).items():
                 if x >= int(mn or 0): w[n] = max(w[n], x)
+        for part in parts[1:]:
+            keep = set()
+            for f in part.split(','):
+                f, _, mn = f.partition('@')
+                keep |= {n for n, x in read_phase(f).items() if x >= int(mn or 0)}
+            w = collections.Counter({n: x for n, x in w.items() if n in keep})
         names = sorted(w, key=lambda n: (-w[n], n))
     new = [n for n in names if n not in seen and n not in hot and n in size]
     seen.update(new); order += new; lines += new

@@ -20,7 +20,8 @@ play windows, 1.0 = every window). Unarmed names (pinned, code outside the resid
 (coldtiers.py FILE@5000000 = the code run in at least half of them).
 --faults ELF OUT.tsv: runs of a DC_VM_FAULTLOG build ("cold: pi PAGE VA src" per page-in): the function holding each
 faulting address after bench:loaded (gameplay code outside the armed set), rows count 0 0 size 1 name; --load-faults
-OUT2.tsv (with --faults): the same for the stage load (bench:poke to bench:loaded)."""
+OUT2.tsv (with --faults): the same for the stage load (bench:poke to bench:loaded); --title-faults OUT3.tsv: the title
+screen (pad mark "title: ..." to bench:poke)."""
 import sys, os, re, bisect, subprocess, collections
 
 NAMES = {9: 'title', 12: 'attract', 18: 'autoload', 17: 'savemain', 8: 'option', 4: 'actionsonic', 13: 'movie',
@@ -58,15 +59,16 @@ def windows(run):
                 cur[4].append(int(x, 16))
     return out
 
-def fault_funcs(elf, out, runs, load=False):
+FAULT_SPANS = {'play': ('bench:loaded', None), 'load': ('bench:poke', 'bench:loaded'), 'title': ('title:', 'bench:poke')}
+def fault_funcs(elf, out, runs, span='play'):
     syms = []
     for l in subprocess.run([os.environ.get('NM', 'sh-elf-nm'), '-S', '--defined-only', elf], capture_output=True, text=True).stdout.splitlines():
         p = l.split()
         if len(p) == 4 and p[2] in 'TtWw': syms.append((int(p[0], 16), int(p[1], 16), p[3]))
     syms.sort(); addrs = [x[0] for x in syms]; cnt = collections.Counter(); size = {}; n = 0
     for r in runs:
-        run = r.partition('=')[2]; mk = marks_of(run); loaded = mk.get('bench:loaded', 1 << 30)
-        lo, hi = (mk.get('bench:poke', 1 << 30), loaded) if load else (loaded, 1 << 30)
+        run = r.partition('=')[2]; mk = marks_of(run); m0, m1 = FAULT_SPANS[span]
+        lo, hi = mk.get(m0, 1 << 30), mk.get(m1, 1 << 30) if m1 else 1 << 30
         for l in open(os.path.join(run, 'serial_fields.txt'), errors='replace'):
             c = l.rstrip('\n').split('\t', 1)
             m = len(c) == 2 and c[0].isdigit() and lo <= int(c[0]) < hi and re.match(r'cold: pi \d+ ([0-9a-f]{8}) ', c[1])
@@ -75,7 +77,7 @@ def fault_funcs(elf, out, runs, load=False):
             if i >= 0 and va < syms[i][0] + max(syms[i][1], 2): cnt[syms[i][2]] += 1; size[syms[i][2]] = syms[i][1]
     with open(out, 'w') as o:
         for name, k in cnt.most_common(): o.write('%d\t0\t0\t%d\t1\t%s\n' % (k, size[name], name))
-    print('faults (%s): %d page-ins, %d functions -> %s' % ('stage load' if load else 'gameplay', n, len(cnt), out))
+    print('faults (%s): %d page-ins, %d functions -> %s' % (span, n, len(cnt), out))
 
 def main():
     a = sys.argv[1:]; hot = None; dense = '3'; order = None
@@ -84,11 +86,13 @@ def main():
     if '--hot' in a: i = a.index('--hot'); hot = a[i + 1:i + 4]; del a[i:i + 4]
     faults = None
     if '--faults' in a: i = a.index('--faults'); faults = a[i + 1:i + 3]; del a[i:i + 3]
-    lfaults = None
-    if '--load-faults' in a: i = a.index('--load-faults'); lfaults = a[i + 1]; del a[i:i + 2]
+    spans = {}
+    for k in ('load', 'title'):
+        if '--%s-faults' % k in a: i = a.index('--%s-faults' % k); spans[k] = a[i + 1]; del a[i:i + 2]
     covtsv, outdir, *runs = a
     if faults: fault_funcs(faults[0], faults[1], runs)
-    if faults and lfaults: fault_funcs(faults[0], lfaults, runs, load=True)
+    for k, o in spans.items():
+        if faults: fault_funcs(faults[0], o, runs, k)
     counts = {}; nwin = collections.Counter(); first = {}
     fn = {}
     for l in open(covtsv):

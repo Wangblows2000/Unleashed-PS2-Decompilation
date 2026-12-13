@@ -19,6 +19,8 @@ SRCS   += src/movie/m1v_dec.c src/movie/dc_movie.c src/movie/dc_mwsfd.c   # CRI 
 # PROF=1 (dev only): SH-4 sampling profiler, src/prof/dc_prof.c (TMU1 interrupt, started by a constructor; prints a
 #   PROF window to serial every PROF_PERIOD ms, or every PROF_FRAMES rendered frames when set; host side
 #   tools/prof/symbolize.py, docs/SH4_PERF.md). Optional PROF_HZ (default 997). Not for release.
+#   Also the game heap owner log ("HL" lines: src/platform/dc_heapcfg.c, -DDC_HEAPLOG; func_000D54F0 wrapped)
+#   for tests/mem/heapws.py.
 PROF   ?= 0
 SRCS   += $(if $(filter 1,$(PROF)),src/prof/dc_prof.c)
 # One profile (stock 16 MiB; the dev profile was removed 2026-12-09: +11 frames, no longer fits): -DDC_RELEASE compiles
@@ -55,6 +57,7 @@ all: $(TARGET)
 build/obj/pvr/%.o: KOS_CFLAGS += -Isrc/pvr -Isrc/platform $(if $(GSDISP),-DDC_GSDISP_LOG=$(GSDISP))
 
 build/obj/platform/dc_vu1.o build/obj/platform/dc_vu1_native.o build/obj/platform/dc_mips_rt.o: KOS_CFLAGS += $(if $(filter 1,$(VU1PROF)),-DDC_VU1_PROF)
+build/obj/platform/dc_heapcfg.o: KOS_CFLAGS += $(if $(filter 1,$(PROF)),-DDC_HEAPLOG)
 $(SHZ_LIB): third_party/sh4zam.UPSTREAM
 	rm -rf build/third_party/sh4zam
 	kos-cmake -S third_party/sh4zam -B build/third_party/sh4zam -DCMAKE_BUILD_TYPE=Release > /dev/null
@@ -105,6 +108,7 @@ build/game/objs.list: src/game/overlay_roots.txt
 GAME_WRAPS = func_000D61D0 Heap_Alloc $(if $(filter 1,$(DIAG)),func_00670B98 StartupDump_UpdateLoad func_0010D150 func_00462890 func_000D54F0)
 WATCH_WRAPS = memmove strcpy strncpy strcat sprintf func_0067EB10 func_0067EBC0 ADXF_ReadNw func_000E48A0
 GAME_WRAPS += $(if $(WATCH),$(WATCH_WRAPS))
+GAME_WRAPS += $(if $(filter 1,$(PROF)),$(if $(filter 1,$(DIAG)),,func_000D54F0))   # heap owner log (DIAG wraps it already)
 GAME_WRAPS += memcpy memset   # exact SH4ZAM block copy/fill dispatch: src/platform/dc_memfast.c (WATCH= builds: dc_watchsw.c)
 GAME_WRAPS += sqrtf   # EE sqrt.s = sqrt(|x|): src/platform/dc_ee_math.c (docs/ABI_AUDIT.md class 5)
 GAME_WRAPS += func_0067D008   # fprintf: dc_heapcfg.c keeps the last stderr message for dc_game_abort (docs/ABI_AUDIT.md section 24)
@@ -261,11 +265,17 @@ test_mmi: tools/test_mmi.py tools/mips2c.py
 # Host test bundle (docs/TESTING.md): the host-side regression tests that need no emulator (translator rules, VU0/MMI,
 # VU1 runtime, SE bank, ADXF/inflate, VMU fs, M1V decoder, heap release, zram codec, EE scheduler). Minutes, no game
 # build (reads the converted assets and ~/Desktop/game). tools/gates.sh runs `make -k test-host`.
-TEST_HOST = test_vu0 test_mmi test_sebank test th-vu1rt th-mem th-vmu th-gdrom th-movie th-rules th-eesched
+TEST_HOST = test_vu0 test_mmi test_sebank test th-vu1rt th-vif1 th-mem th-vmu th-gdrom th-movie th-rules th-eesched
 test-host: $(TEST_HOST)
 th-vu1rt:
 	$(MAKE) -f tests/vu1/Makefile build-vu1/vu1_rt
 	build-vu1/vu1_rt
+# VIF1 code run (dc_vu1_vif1_run) == vif_stream's per-code path: random packet streams, both modes must print the same
+th-vif1:
+	@mkdir -p build-vu1
+	cc -O1 -w -DDC_VU1_NO_TRACE -Isrc/platform tests/vu1/vif1run_eq.c src/platform/dc_vu1.c -lm -o build-vu1/vif1run_eq
+	build-vu1/vif1run_eq 0 > build-vu1/vif1run_eq.0 && build-vu1/vif1run_eq 1 > build-vu1/vif1run_eq.1
+	cmp build-vu1/vif1run_eq.0 build-vu1/vif1run_eq.1 && echo "th-vif1: OK"
 th-mem:
 	$(MAKE) -C tests/mem heaprel_host zram_rt
 th-vmu:
@@ -280,7 +290,7 @@ th-rules:
 	python3 tests/translator/test_rules.py && python3 tests/mem/test_family_index.py
 th-eesched:
 	python3 tests/audit/eesched/run.py --quick
-.PHONY: test-host test_mmi th-vu1rt th-mem th-vmu th-gdrom th-movie th-rules th-eesched
+.PHONY: test-host test_mmi th-vu1rt th-vif1 th-mem th-vmu th-gdrom th-movie th-rules th-eesched
 
 # ---------------- reproducible GDI pipeline (all translation/conversion at build time) ----------------
 # make gdi   : extract -> convert assets -> translate+compile+link game code -> pack disc -> GDI -> validate
@@ -336,8 +346,9 @@ AFS_PLUGINS = --plugin $(A)/tools/pvrtex/afs_plugin.py --plugin src/aica/tools/a
 # AFS_FLAGS: --jobs N parallel entry compression (output identical for any N; entries cached in converted/afs_cache,
 # converted leaves in converted/leaf_cache). --leaf-share writes DCZ2 entries (reader in src/platform/cri_adxf_dc.c).
 # Leaves are shared by their bytes AFTER the plugins (PVN1 / substituted prompts), so a prompt never shares with a PS2
-# copy, and identical PVN1 leaves of different entries are stored once.
-AFS_FLAGS ?= --jobs 2 --encoder 7z --leaf-share 65536
+# copy, and identical PVN1 leaves of different entries are stored once. Streams are zlib level 9 (the only encoder:
+# 7-Zip's DEFLATE was ~4-5% smaller but 19% slower to inflate on the SH-4, its many small blocks; build_dc_afs.py).
+AFS_FLAGS ?= --jobs 2 --leaf-share 65536
 # RAM rule (docs/PVR.md "RAM rule"): no stored AFS entry may be larger in RAM (inflated) than its PS2 original.
 # ram_plan.py measures every stored entry with the gates only and lists the T8 SVRs that take their VQ form below the
 # gate (best PSNR first, class floors ui 26 / world, chr, fx 24 dB), written to PVRTEX_OUT/ram_plan.tsv and read by the

@@ -510,45 +510,81 @@ void dc_zr_addframe(uint32_t p1) {
     zfp[z] = p1; zfm[z] = 0xFFFFFFFFu; zfn[z] = ZBPF;
     nzf_used++; bfree += ZBPF;
 }
+static int zexcl = -1;                     /* zframe dc_zr_compact is emptying: no new blocks there */
+/* a chain of nb blocks: nb consecutive free blocks in the fullest zframe that has them (one copy, and dc_zr_ptr needs no
+ * gather), else blocks from the fullest zframes first; BEND = no room */
+static uint32_t blk_alloc(uint32_t nb) {
+    if (nb > bfree - (zexcl >= 0 ? zfn[zexcl] : 0u)) return BEND;
+    int best = -1;
+    uint32_t bs = 0, first = BEND, prev = BEND;
+    for (int z = 0; z < NZF; z++) {
+        if (!zfp[z] || z == zexcl || zfn[z] < nb || (best >= 0 && zfn[z] >= zfn[best])) continue;
+        uint32_t m = zfm[z], run = m;
+        for (uint32_t k = 1; k < nb && run; k++) run &= m >> k;   /* bit s: blocks s .. s + nb - 1 free */
+        if (run) { best = z; bs = (uint32_t)__builtin_ctz(run); }
+    }
+    if (best >= 0) {
+        uint32_t b0 = ((uint32_t)best << 5) | bs;
+        zfm[best] &= ~(((nb == 32 ? 0u : 1u << nb) - 1u) << bs); zfn[best] -= (uint8_t)nb; bfree -= nb;
+        for (uint32_t k = 0; k + 1 < nb; k++) bnext[b0 + k] = (uint16_t)(b0 + k + 1);
+        bnext[b0 + nb - 1] = BEND;
+        return b0;
+    }
+    for (uint32_t k = 0; k < nb; k++) {
+        best = -1;
+        for (int z = 0; z < NZF; z++) if (zfp[z] && zfn[z] && z != zexcl && (best < 0 || zfn[z] < zfn[best])) best = z;
+        uint32_t sb = (uint32_t)__builtin_ctz(zfm[best]), b = ((uint32_t)best << 5) | sb;
+        zfm[best] &= ~(1u << sb); zfn[best]--; bfree--;
+        bnext[b] = BEND;
+        if (prev == BEND) first = b; else bnext[prev] = (uint16_t)b;
+        prev = b;
+    }
+    return first;
+}
+static void blk_free(uint32_t b, uint32_t len) {
+    for (uint32_t o = 0; o < len; o += ZB) {
+        uint32_t nx = bnext[b];
+        zfm[b >> 5] |= 1u << (b & 31u); zfn[b >> 5]++; bfree++;
+        b = nx;
+    }
+}
 uint16_t dc_zr_put(const uint8_t *src, uint32_t len) {
-    uint32_t nb = (len + ZB - 1) / ZB, e, prev = BEND;
+    uint32_t nb = (len + ZB - 1) / ZB, e;
     if (!len || len > 0xFFFFu || nb > bfree) return 0;
     for (e = efree_hint; e < NENT && ent[e].len; e++) ;
     if (e >= NENT) for (e = 1; e < NENT && ent[e].len; e++) ;
     if (e >= NENT) return 0;
+    uint32_t b = blk_alloc(nb);
+    if (b == BEND) return 0;
     efree_hint = e + 1;
-    {   /* nb consecutive free blocks in the fullest zframe that has them: one copy, and dc_zr_ptr needs no gather */
-        int best = -1;
-        uint32_t bs = 0;
-        for (int z = 0; z < NZF; z++) {
-            if (!zfp[z] || zfn[z] < nb || (best >= 0 && zfn[z] >= zfn[best])) continue;
-            uint32_t m = zfm[z], run = m;
-            for (uint32_t k = 1; k < nb && run; k++) run &= m >> k;   /* bit s: blocks s .. s + nb - 1 free */
-            if (run) { best = z; bs = (uint32_t)__builtin_ctz(run); }
-        }
-        if (best >= 0) {
-            uint32_t b0 = ((uint32_t)best << 5) | bs;
-            zfm[best] &= ~(((nb == 32 ? 0u : 1u << nb) - 1u) << bs); zfn[best] -= (uint8_t)nb; bfree -= nb;
-            memcpy(blk_p(b0), src, len);
-            for (uint32_t k = 0; k + 1 < nb; k++) bnext[b0 + k] = (uint16_t)(b0 + k + 1);
-            bnext[b0 + nb - 1] = BEND;
-            ent[e].first = (uint16_t)b0; ent[e].len = (uint16_t)len;
-            return (uint16_t)e;
-        }
-    }
-    for (uint32_t k = 0; k < nb; k++) {
-        int best = -1;
-        for (int z = 0; z < NZF; z++) if (zfp[z] && zfn[z] && (best < 0 || zfn[z] < zfn[best])) best = z;
-        uint32_t s = (uint32_t)__builtin_ctz(zfm[best]), b = ((uint32_t)best << 5) | s;
-        zfm[best] &= ~(1u << s); zfn[best]--; bfree--;
-        uint32_t n = len - k * ZB < ZB ? len - k * ZB : ZB;
-        memcpy(blk_p(b), src + k * ZB, n);
-        bnext[b] = BEND;
-        if (prev == BEND) ent[e].first = (uint16_t)b; else bnext[prev] = (uint16_t)b;
-        prev = b;
-    }
-    ent[e].len = (uint16_t)len;
+    ent[e].first = (uint16_t)b; ent[e].len = (uint16_t)len;
+    for (uint32_t o = 0; o < len; o += ZB, b = bnext[b]) memcpy(blk_p(b), src + o, len - o < ZB ? len - o : ZB);
     return (uint16_t)e;
+}
+/* Compaction (anon_evict, idle time): the handles that have blocks in the zframe with the fewest blocks in use move to
+ * free blocks of the other zframes, so it empties and dc_zr_reap gives it back to the pool. Holes left by freed copies
+ * otherwise keep whole zframes (b52 DR: 1.64 MiB of copies and deltas in 32 zframes = 2 MiB). Only when the other
+ * zframes have room for all of its blocks. 1 = a zframe emptied. IRQs off. */
+uint32_t dc_zr_free_blocks(void) { return bfree; }
+int dc_zr_compact(void) {
+    int z = -1;
+    for (int k = 0; k < NZF; k++) if (zfp[k] && zfn[k] < ZBPF && (z < 0 || zfn[k] > zfn[z])) z = k;
+    if (z < 0 || bfree - zfn[z] < ZBPF - zfn[z]) return 0;
+    zexcl = z;
+    for (uint32_t e = 1; e < NENT && zfn[z] < ZBPF; e++) {
+        uint32_t len = ent[e].len, ob = ent[e].first, in = 0, b;
+        if (!len) continue;
+        for (uint32_t o = 0; o < len; o += ZB, ob = bnext[ob]) in |= (ob >> 5) == (uint32_t)z;
+        if (!in) continue;
+        uint32_t nb = blk_alloc((len + ZB - 1) / ZB);
+        if (nb == BEND) break;
+        ob = ent[e].first; b = nb;
+        for (uint32_t o = 0; o < len; o += ZB, ob = bnext[ob], b = bnext[b]) memcpy(blk_p(b), blk_p(ob), len - o < ZB ? len - o : ZB);
+        blk_free(ent[e].first, len);
+        ent[e].first = (uint16_t)nb;
+    }
+    zexcl = -1;
+    return zfn[z] == ZBPF;
 }
 uint32_t dc_zr_len(uint16_t h) { return ent[h].len; }
 void dc_zr_read(uint16_t h, uint32_t off, uint8_t *dst, uint32_t n) {
@@ -571,12 +607,7 @@ uint32_t dc_zr_get(uint16_t h, uint8_t *dst) {
     return len;
 }
 void dc_zr_free(uint16_t h) {
-    uint32_t len = ent[h].len, b = ent[h].first;
-    for (uint32_t o = 0; o < len; o += ZB) {
-        uint32_t nx = bnext[b];
-        zfm[b >> 5] |= 1u << (b & 31u); zfn[b >> 5]++; bfree++;
-        b = nx;
-    }
+    blk_free(ent[h].first, ent[h].len);
     ent[h].len = 0;
     if (h < efree_hint) efree_hint = h;
 }

@@ -94,6 +94,7 @@ void dc_ps2hw_report(void) {
            (unsigned long)st.bytes[0], (unsigned long)st.bytes[1], (unsigned long)st.bytes[2]);
     { extern volatile uint32_t dc_hwtrap_count; printf("HW: trapped pointer accesses %u\n", (unsigned)dc_hwtrap_count); }
     dc_gs_pvr_report();
+    dc_vu1_report();
 }
 /* First kicks, then at most every DC_PS2HW_REPORT_MS: a report is ~600 bytes of polled serial output (tens of ms on
  * a 115200-baud console), so a per-N-kicks report scaled its cost with the frame rate (docs/DMA.md). The clock is read
@@ -133,8 +134,8 @@ typedef struct {
 static vif_state_t vifs[2] = { { .cl = 1, .wl = 1 }, { .cl = 1, .wl = 1 } };
 
 extern int dc_vu0_vifcode(uint32_t code, const uint32_t *data, uint32_t avail);
+static int vu1_ready;
 static int vu1_vifcode(uint32_t code, const uint32_t *data, uint32_t avail) {
-    static int vu1_ready;
     if (!vu1_ready) { dc_vu1_init(); vu1_ready = 1; }
     return dc_vu1_vifcode(code, data, avail);
 }
@@ -191,6 +192,13 @@ static void vif_stream(int unit, const uint32_t *w, uint32_t nwords) {
             s->got += take; w += take; nwords -= take;
             if (s->got == s->need) { s->need = 0; vif_dispatch(unit, s->code, s->buf, s->got); }
             continue;
+        }
+        if (unit == 1) {                                   /* complete VIF1 codes in one call (dc_vu1.c); the code it
+                                                            * stops at (DIRECT*, split payload, unhandled) goes below */
+            if (!vu1_ready) { dc_vu1_init(); vu1_ready = 1; }
+            uint32_t k = dc_vu1_vif1_run(w, nwords, st.vif, &st.vif_bytes_unpack, &st.mpg_bytes, &s->cl, &s->wl);
+            w += k; nwords -= k;
+            if (!nwords) break;
         }
         uint32_t code = *w++, cmd = (code >> 24) & 0x7F, imm = code & 0xFFFF; nwords--;
         st.vif[cmd >= 0x60 ? 0x60 : cmd]++;

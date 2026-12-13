@@ -372,6 +372,7 @@ def jt_per_jr(body, addr_of):
         if names is not None and addr_of.get(k) is not None: JTINFO[key] = (addr_of[k], m.group(2), off, tb, words, [lab[t] for t in words])
     return res
 NOSP = set()   # MIPS2C_NOSP: hex addresses of vtable-slot jalr sites whose callees never read dc_mips_argsp
+DEVIRT = {}    # MIPS2C_DEVIRT: hex address of a vtable-slot jalr site -> predicted callee (B55-D)
 JTINFO = {}   # computed jr address -> (table lw address, its base register, lw offset, table address, entry words, entry labels)
 
 def lui_move(mn, o):
@@ -1099,6 +1100,58 @@ def jt_dense(words):
     """B53-J: dense dispatch where it is the smaller code: about 6 B per entry (jtv word + GCC's 16-bit case offset) +
     40 B fixed vs about 11 B per distinct target in GCC's compare tree (tables with many repeated entries keep the tree)"""
     return 6 * len(words) + 40 < 11 * len(set(words))
+Q128 = {'lq', 'sq', 'lqc2', 'sqc2'}
+MEMW = {'sb': 1, 'lb': 1, 'lbu': 1, 'sh': 2, 'lh': 2, 'lhu': 2, 'sw': 4, 'lw': 4, 'lwu': 4, 'swc1': 4, 'lwc1': 4, 'swl': 4,
+        'swr': 4, 'lwl': 4, 'lwr': 4, 'sd': 8, 'ld': 8, 'sdl': 8, 'sdr': 8, 'ldl': 8, 'ldr': 8, 'sq': 16, 'lq': 16, 'sqc2': 16,
+        'lqc2': 16}
+def frame_plan(body, jt, drop, rest, base, size):
+    """B55-R: (16-byte alignment needed, bytes of frame[] to allocate) for the MIPS frame. r_sp starts at frame + base
+    (the caller's sp) and moves only by `addiu sp, sp, k` (forward sp-offset dataflow, x_cfg).
+      alignment: lq / sq / lqc2 / sqc2 ignore the low 4 address bits, so a 128-bit access to sp+k (not an X4-dropped
+        save / restore) or any sp-derived address leaving the function (sp copied, stored, combined) keeps 16;
+        otherwise 4 (the SH-4 stack boundary: no realignment code, and the register holding the realigned base is free).
+      size: with sp never escaping and every sp-relative access at a known sp offset, frame[] ends after the highest
+        byte accessed (X4-dropped saves and the unused 64-byte incoming area no longer occupy stack); else `size`.
+    A callee's incoming-area copy (memcpy from dc_mips_argsp) may read past the end: stack memory, as before
+    unused bytes (its arguments 9+ are the words this function stored)."""
+    n = len(body); a16 = False; esc = False
+    UNK = object(); TOP = None
+    succ, _ = x_cfg(body, jt)
+    sp = [TOP] * n
+    if n: sp[0] = 0
+    work = [0] if n else []
+    def step(i, v):
+        b = body[i]
+        if v is UNK or b[0] != 'ins' or not b[2]: return v
+        ops = [o.strip().lstrip('$') for o in b[2]]
+        if ops[0] != 'sp' or b[1] in BRANCH or b[1] in MEMW and b[1].startswith('s'): return v   # stores do not write sp
+        if b[1] in ('addiu', 'daddiu') and len(ops) == 3 and ops[1] == 'sp': return v + num(ops[2])
+        return UNK
+    while work:
+        i = work.pop(); o = step(i, sp[i])
+        for s2 in succ[i]:
+            m = o if sp[s2] is TOP else (sp[s2] if sp[s2] == o else UNK)
+            if m is not sp[s2] and m != sp[s2]: sp[s2] = m; work.append(s2)
+    end = 0; lo = 0
+    for j, b in enumerate(body):
+        if b[0] != 'ins' or not b[2]: continue
+        ops = [o.strip().lstrip('$') for o in b[2]]
+        if not any(t == 'sp' for o in ops for t in re.findall(r'\w+', o)): continue
+        if b[1] in ('addiu', 'daddiu') and ops[:2] == ['sp', 'sp']: continue
+        m = re.fullmatch(r'(-?(?:0x[0-9A-Fa-f]+|\d+))?\((\w+)\)', ops[-1])
+        if m and m.group(2) == 'sp' and ops[0] != 'sp' and b[1] in MEMW \
+                and not any(t == 'sp' for o in ops[1:-1] for t in re.findall(r'\w+', o)):
+            if j in drop or j in rest: continue
+            if b[1] in Q128: a16 = True
+            if sp[j] is TOP: continue   # unreachable
+            if sp[j] is UNK: esc = True; continue
+            w = MEMW[b[1]]; ab = base + sp[j] + (num(m.group(1)) if m.group(1) else 0)
+            lo = min(lo, (ab // w) * w); end = max(end, (ab // w) * w + w)
+            continue
+        a16 = True; esc = True
+    if esc or lo < 0: return a16, size
+    return a16, max(4, min(size, (end + 3) // 4 * 4))
+
 def x_lazy(body, jt, tm):
     """-> (in[i], def[i]): ARGR bits of tm (t-params) that hold their entry value on every path reaching body[i]
     (forward must; a may-definition kills; calls and jumps write no t-register in the translation), and the may-defs"""
@@ -1298,15 +1351,17 @@ def translate_func(name, body, decls, ret_float):
     # vtable-slot jalr sites whose slot members never read dc_mips_argsp (gamelink MIPS2C_NOSP, build-xlate/REVIEW.md
     # B53-A): body index -> original address (function start + 4 per instruction), trusted only where the original word
     # there is that very jalr (same rs), so an asm text that is not 1:1 with the binary keeps publishing
-    NOSPI = set()
-    if NOSP and m0:
+    NOSPI = set(); DVI = {}
+    if (NOSP or DEVIRT) and m0:
         a = int(m0.group(1), 16)
         for k2, b2 in enumerate(body):
             if b2[0] != 'ins': continue
-            if b2[1] == 'jalr' and f'{a:08X}' in NOSP and b2[2]:
+            if b2[1] == 'jalr' and b2[2] and (f'{a:08X}' in NOSP or f'{a:08X}' in DEVIRT):
                 w2 = slus_word(a); rs = b2[2][-1].strip().lstrip('$')
                 if w2 is not None and w2 >> 26 == 0 and w2 & 0x3F == 9 and rs in REGS and (w2 >> 21) & 31 == REGS.index(rs):
-                    NOSPI.add(k2)
+                    if f'{a:08X}' in NOSP: NOSPI.add(k2)
+                    g = DEVIRT.get(f'{a:08X}')
+                    if g and g in MASKS and g not in PTMF and g != name: DVI[k2] = g
             a += 4
     calls = set()
     fs = [num(o[2]) for k2, m2, o in body if k2 == 'ins' and m2 in ('addiu', 'daddiu') and o[:2] == ['sp', 'sp'] and num(o[2]) < 0]
@@ -1324,7 +1379,7 @@ def translate_func(name, body, decls, ret_float):
         if f0_read_after(body, i) or (ret_float and f0_pass_after(body, i)): return None   # f0 result, v0 unchanged
         if not indirect and tgt in KEEPV0 and tgt not in PTMF: return None   # callee never writes v0: unchanged
         return True if not indirect and tgt in PTMF else not (not indirect and tgt in WRET)
-    def call(tgt, i, indirect=False):
+    def call(tgt, i, indirect=False, devirt=False):
         # f0 result: read after the call, or handed back by an f32 function (tail `j`, `jal .. jr ra` with f0 intact)
         tail = body[i][1] == 'j'
         fl = (ret_float if tail else f0_read_after(body, i)) or (ret_float and f0_pass_after(body, i))
@@ -1334,8 +1389,9 @@ def translate_func(name, body, decls, ret_float):
             if fl: return f'dc_mips_argsp = (u32)r_sp; f0 = {fn}((u32)r_t9, ARGS);'
             return f'dc_mips_argsp = (u32)r_sp; r_v0 = (u64)(s64)(s32){fn}((u32)r_t9, ARGS);'
         mk = None if indirect else MASKS.get(tgt)
-        wr = not indirect and not fl and tgt in WRET   # 64-bit v0 (argmask column 6): keep the upper half
-        kv = not indirect and not fl and tgt in KEEPV0   # callee never writes v0 (column 6 'k'): r_v0 stays the caller's
+        # devirt: the predicted callee of an indirect site returns into r_v0 exactly as the resolve path does
+        wr = not indirect and not devirt and not fl and tgt in WRET   # 64-bit v0 (argmask column 6): keep the upper half
+        kv = not indirect and not devirt and not fl and tgt in KEEPV0   # callee never writes v0 (column 6 'k'): r_v0 stays the caller's
         if wr: rt = 'u64'
         stl = XST.get(i, 0) if body[i][1] in ('jal', 'jalr') else 0
         if mk or (not indirect and tgt in WIDE) or (stl and not (not indirect and tgt in PTMF)):
@@ -1476,7 +1532,12 @@ def translate_func(name, body, decls, ret_float):
                 out.append(dss); out.append(lzc(call(ops[0], i), mafter))
             elif mn == 'jalr':
                 tgt = ops[-1]
-                out.append(f'{{ u64 jt = {lz(R(tgt), LZIN[i], 0, i)}; {dss} r_jt = jt; }}'); out.append(lzc(call('jt', i, True), mafter))
+                out.append(f'{{ u64 jt = {lz(R(tgt), LZIN[i], 0, i)}; {dss} r_jt = jt; }}')
+                if i in DVI:   # predicted target (B55-D): direct call with its own argument mask when the slot holds it
+                    g = DVI[i]
+                    out.append(f'if ((u32)r_jt == (u32)(uintptr_t)&{g}) {{ {lzc(call(g, i, devirt=True), mafter)} }}'
+                               f' else {{ {lzc(call("jt", i, True), mafter)} }}')
+                else: out.append(lzc(call('jt', i, True), mafter))
             elif mn == 'jr':
                 if ops[0] == 'ra':
                     out.append(dss); out.append('return RET;')
@@ -1548,6 +1609,8 @@ def translate_func(name, body, decls, ret_float):
                                                            'pad': f'u32 pad{i}_'}[k]
                         for i, (k, r) in enumerate(sl)] + [f'f32 f{12 + k}_' for k in range(nf)]) or 'void'
     wset = WIDE.get(name, set())
+    fa16, fsize = frame_plan(body, jt, XDROP, XREST, frame - inarg, frame)
+    if uses_inargs: fsize = frame   # the incoming-area copy fills frame[frame - inarg, frame)
     body_txt = '\n'.join('  ' + l for l in out if l)
     body_txt = body_txt.replace('RET', ret).replace('ARGS', '(u32)r_a0, (u32)r_a1, (u32)r_a2, (u32)r_a3, (u32)r_t0, (u32)r_t1, (u32)r_t2, (u32)r_t3, f12, f13, f14, f15, f16, f17, f18, f19')
     # per t-param, all or nothing: the reads become param loads only if no read of the local is left (its entry copy
@@ -1563,7 +1626,7 @@ def translate_func(name, body, decls, ret_float):
             '  f32 f0=0,f1=0,f2=0,f3=0,f4=0,f5=0,f6=0,f7=0,f8=0,f9=0,f10=0,f11=0,'
             + ','.join(f'f{12 + k}=' + (f'f{12 + k}_' if k < nf else '0') for k in range(8))
             + ',f20=0,f21=0,f22=0,f23=0,f24=0,f25=0,f26=0,f27=0,f28=0,f29=0,f30=0,f31=0;',
-            f'  static u8 __attribute__((aligned(16))) dummy; (void)dummy; u8 frame[{frame}] __attribute__((aligned(16)));',
+            f'  static u8 __attribute__((aligned(16))) dummy; (void)dummy; u8 frame[{fsize}] __attribute__((aligned({16 if fa16 else 4})));',
             '  r_at=r_v0=r_v1=r_t4=r_t5=r_t6=r_t7=r_s0=r_s1=r_s2=r_s3=r_s4=r_s5=r_s6=r_s7=r_t8=r_t9=r_k0=r_k1=r_fp=r_ra=r_jt=0;',
             '  ' + ' '.join(f'r_{r}=' + ((f'(u64){r}_lo | ((u64){r}_hi << 32);' if r in wset else f'(u64)(s64)(s32){r}_;')
                                          if k < ni and r not in LZDROP else '0;') for k, r in enumerate(ARGI)),
@@ -1671,6 +1734,9 @@ def load_tables():
     ARGSP_SEL = os.environ.get('MIPS2C_ARGSP', 'all') == 'sel'   # standalone default: always publish
     NOSP.clear(); ns = os.environ.get('MIPS2C_NOSP')   # gamelink: vtable-slot jalr sites no slot member reads argsp at
     if ARGSP_SEL and ns and os.path.exists(ns): NOSP.update(l.strip().upper() for l in open(ns) if l.strip())
+    DEVIRT.clear(); dvf = os.environ.get('MIPS2C_DEVIRT')   # gamelink: vtable-slot jalr sites -> predicted target
+    if dvf and os.path.exists(dvf):
+        DEVIRT.update((p[0].upper(), p[1]) for p in (l.split() for l in open(dvf)) if len(p) == 2)
     here = os.path.dirname(os.path.abspath(__file__))
     xh = os.path.join(here, '..', 'src', 'game', 'include', 'xargs.h'); XARGS.clear(); NAME2F.clear()
     if ARGSP_SEL and os.path.exists(xh): XARGS.update(re.findall(r'^#define (func_[0-9A-F]{8}) ', open(xh).read(), re.M))

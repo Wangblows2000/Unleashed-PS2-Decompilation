@@ -56,7 +56,13 @@ static struct vifst {
     uint32_t cl, wl, mode, offset, base, itops;       /* STCYCL, STMOD, OFFSET, BASE, ITOP (latched for next MSCAL) */
     uint32_t tops_cur, dbf;                           /* TOPS (buffer receiving FLG=1 unpacks), DBF */
     uint32_t mask, row[4], col[4];
+    uint32_t fast, st;                                /* VIF1: STCYCL / STMOD allow the mesh entry; its element stride */
 } vif;
+static void vif_cyc(void) {                           /* after STCYCL / STMOD / reset: the mesh entry's state test */
+    const uint32_t cl = vif.cl, wl = vif.wl ? vif.wl : 1;
+    vif.fast = !vif.mode && cl >= wl && (cl == wl || wl == 1);
+    vif.st = cl == wl ? 1 : cl;
+}
 static uint16_t seg_at[2048];                         /* micro addr -> index into dc_vu1_progs, 0xFFFF = none */
 #define SEG_NONE 0xFFFFu
 
@@ -112,6 +118,7 @@ void dc_vu1_init(void) {
     memset(&dc_vu1, 0, offsetof(dc_vu1_t, mem));
     memset(&vif, 0, sizeof(vif));
     vif.cl = vif.wl = 1;
+    vif_cyc();
     memset(seg_at, 0xFF, sizeof(seg_at));
     dc_vu1.vf[0][3] = 1.0f;
     dc_vu1_kgen++;
@@ -376,7 +383,9 @@ void dc_vu1_prof_report(void) {
 /* ---------------------------------------------------------------- UNPACK */
 /* n >= 1 qwords from s to d (V4-32 with STCYCL n/n: the data is the VU memory image).  SH-4: FMOV.D pairs with FPSCR.SZ
  * set when both are 8-byte aligned (VIF data follows a 32-bit VIFcode, so the source may be only 4-byte aligned); KOS
- * saves / resets FPSCR on interrupt entry, so SZ set here never leaks into a handler. */
+ * saves / resets FPSCR on interrupt entry, so SZ set here never leaks into a handler.  Two qwords per iteration (an odd
+ * one first): four pair loads, then four pre-decrement pair stores from the pair's end (5.5 instead of 8 instructions
+ * per qword); FMOV.D moves bits unchanged and source / destination never overlap (VIF packet -> VU memory). */
 static inline void qcopy(uint32_t *d, const uint32_t *s, uint32_t n) {
 #ifdef DC_VU_SH4
     if (!(((uintptr_t)d | (uintptr_t)s) & 7)) {
@@ -385,20 +394,36 @@ static inline void qcopy(uint32_t *d, const uint32_t *s, uint32_t n) {
             "sts fpscr,%[fp]\n\t"
             "mov %[fp],%[t]\n\t"
             "or %[sz],%[t]\n\t"
-            "lds %[t],fpscr\n"
-            "1:\n\t"
+            "lds %[t],fpscr\n\t"
+            "shlr %[n]\n\t"
+            "bf 2f\n\t"
             "fmov @%[s]+,dr0\n\t"
             "fmov @%[s]+,dr2\n\t"
-            "dt %[n]\n\t"
             "fmov dr0,@%[d]\n\t"
             "add #8,%[d]\n\t"
             "fmov dr2,@%[d]\n\t"
+            "add #8,%[d]\n"
+            "2:\n\t"
+            "tst %[n],%[n]\n\t"
+            "bt 3f\n\t"
+            "add #32,%[d]\n"
+            "1:\n\t"
+            "fmov @%[s]+,dr0\n\t"
+            "fmov @%[s]+,dr2\n\t"
+            "fmov @%[s]+,dr4\n\t"
+            "fmov @%[s]+,dr6\n\t"
+            "dt %[n]\n\t"
+            "fmov dr6,@-%[d]\n\t"
+            "fmov dr4,@-%[d]\n\t"
+            "fmov dr2,@-%[d]\n\t"
+            "fmov dr0,@-%[d]\n\t"
             "bf.s 1b\n\t"
-            "add #8,%[d]\n\t"
+            "add #64,%[d]\n"
+            "3:\n\t"
             "lds %[fp],fpscr\n"
             : [s] "+r"(s), [d] "+r"(d), [n] "+r"(n), [fp] "=&r"(fp), [t] "=&r"(t)
             : [sz] "r"(0x100000u)
-            : "fr0", "fr1", "fr2", "fr3", "t", "memory");
+            : "fr0", "fr1", "fr2", "fr3", "fr4", "fr5", "fr6", "fr7", "t", "memory");
         return;
     }
     do { const uint32_t a = s[0], b = s[1], c = s[2], e = s[3]; d[0] = a; d[1] = b; d[2] = c; d[3] = e; d += 4; s += 4; } while (--n);
@@ -642,13 +667,13 @@ static void unpack(struct vifst *vs, dc_vq_t *mem, uint32_t amask, uint32_t code
 int dc_vu1_vifcode(uint32_t code, const uint32_t *data, uint32_t avail) {
     uint32_t cmd = (code >> 24) & 0x7F, num = (code >> 16) & 0xFF, imm = code & 0xFFFF;
     if (cmd >= 0x60) {
-        uint32_t vl = cmd & 3, vn = (cmd >> 2) & 3, n = num ? num : 256, cl = vif.cl, wl = vif.wl ? vif.wl : 1;
-        if (vl <= 1 && vn && !vif.mode && cl >= wl && (cl == wl || wl == 1) && !((cmd & 0x10) && vif.mask)) {
-            /* mesh entry (every V2 / V3 / V4-32 and V2 / V3 / V4-16 UNPACK of the game's Ninja draw: STMOD 0, no write mask
-             * in effect, STCYCL n/n or n/1) with full data and no wrap past qword 1023: unpack()'s stores without its setup
-             * -- element i to addr + i * st, missing lanes 0, 16-bit fields sign- or (USN) zero-extended; same memory,
-             * stats and constant-cache test (tests/vu1/unpack_eq.c) */
-            const uint32_t words = vl ? (n * (vn + 1) + 1) >> 1 : n * (vn + 1), st = cl == wl ? 1 : cl;
+        uint32_t vl = cmd & 3, vn = (cmd >> 2) & 3, n = num ? num : 256;
+        if (vif.fast && (vl <= 1 ? vn : vl == 2 && vn == 3) && !((cmd & 0x10) && vif.mask)) {
+            /* mesh entry (every V2 / V3 / V4-32, V2 / V3 / V4-16 and V4-8 UNPACK of the game's Ninja draw: STMOD 0, no write
+             * mask in effect, STCYCL n/n or n/1 -- vif.fast / vif.st, kept by vif_cyc) with full data and no wrap past
+             * qword 1023: unpack()'s stores without its setup -- element i to addr + i * st, missing lanes 0, 16-bit and
+             * 8-bit fields sign- or (USN) zero-extended; same memory, stats and constant-cache test (tests/vu1/unpack_eq.c) */
+            const uint32_t words = vl == 0 ? n * (vn + 1) : vl == 1 ? (n * (vn + 1) + 1) >> 1 : n, st = vif.st;
             uint32_t addr = imm & 0x3FF;
             if (imm & 0x8000) addr = (addr + vif.tops_cur) & 0x3FF;
             const uint32_t last = addr + (n - 1) * st;
@@ -659,7 +684,19 @@ int dc_vu1_vifcode(uint32_t code, const uint32_t *data, uint32_t avail) {
                 dc_vu1_stats.unpack++;
                 uint32_t *q = dc_vu1.mem[addr].u;
                 const uint32_t *w = data, sw = 4 * st;
-                if (vl) {                                 /* 16-bit fields (V2-16 uv, V3-16 normals of the scene) */
+                if (vl == 2) {                            /* V4-8 (prelit vertex colours): one word per element */
+                    typedef int8_t __attribute__((may_alias)) s8a;
+                    if (imm & 0x4000) {
+                        const uint8_t *b = (const uint8_t *)data;
+                        for (; n; n--, b += 4, q += sw) { const uint32_t a = b[0], c = b[1], d = b[2], e = b[3]; q[0] = a; q[1] = c; q[2] = d; q[3] = e; }
+                    } else {
+                        const s8a *b = (const s8a *)data;
+                        for (; n; n--, b += 4, q += sw) {
+                            const int32_t a = b[0], c = b[1], d = b[2], e = b[3];
+                            q[0] = (uint32_t)a; q[1] = (uint32_t)c; q[2] = (uint32_t)d; q[3] = (uint32_t)e;
+                        }
+                    }
+                } else if (vl) {                          /* 16-bit fields (V2-16 uv, V3-16 normals of the scene) */
                     typedef int16_t __attribute__((may_alias)) s16a;
                     typedef uint16_t __attribute__((may_alias)) u16a;
                     if (imm & 0x4000) {
@@ -703,6 +740,7 @@ int dc_vu1_vifcode(uint32_t code, const uint32_t *data, uint32_t avail) {
                 return (int)words;
             }
         }
+        const uint32_t cl = vif.cl, wl = vif.wl ? vif.wl : 1;
         uint32_t bits = vl == 3 ? 16 : (32u >> vl) * (vn + 1), reads = n;
         if (cl < wl) reads = (n / wl) * cl + ((n % wl) < cl ? (n % wl) : cl);
         uint32_t words = (reads * bits + 31) / 32;
@@ -715,11 +753,11 @@ int dc_vu1_vifcode(uint32_t code, const uint32_t *data, uint32_t avail) {
         return (int)words;
     }
     switch (cmd) {
-    case 0x01: vif.cl = imm & 0xFF; vif.wl = (imm >> 8) & 0xFF; return 0;
+    case 0x01: vif.cl = imm & 0xFF; vif.wl = (imm >> 8) & 0xFF; vif_cyc(); return 0;
     case 0x02: vif.offset = imm & 0x3FF; vif.dbf = 0; vif.tops_cur = vif.base; return 0;   /* OFFSET clears DBF, TOPS = BASE */
     case 0x03: vif.base = imm & 0x3FF; return 0;
     case 0x04: vif.itops = imm & 0x3FF; return 0;
-    case 0x05: vif.mode = imm & 3; return 0;
+    case 0x05: vif.mode = imm & 3; vif_cyc(); return 0;
     case 0x06: case 0x07: case 0x10: case 0x11: case 0x13: return 0;     /* MSKPATH3, MARK, FLUSHE, FLUSH, FLUSHA */
     case 0x14: case 0x15: start_program(imm); return 0;                   /* MSCAL, MSCALF */
     case 0x17: start_program(dc_vu1.tpc); return 0;                       /* MSCNT */
@@ -734,6 +772,51 @@ int dc_vu1_vifcode(uint32_t code, const uint32_t *data, uint32_t avail) {
     }
     default: return -1;                                                   /* NOP, DIRECT*, anything else: caller */
     }
+}
+
+/* VIF1 code run (dc_ps2hw.c vif_stream): every complete VIFcode in w[0..nwords) -- code and whole payload in the
+ * packet -- in one call, each exactly as vif_stream's per-code path handles it: payload length from the caller's
+ * snooped STCYCL (*cl / *wl, vif_payload_words), dc_vu1_vifcode with that many words, the same counters (vifcnt =
+ * the HW report's per-command counts, *ubytes / *mbytes UNPACK / MPG payload bytes).  Stops before DIRECT / DIRECTHL,
+ * before a code whose payload continues in the next packet, and before a code dc_vu1_vifcode does not take (NOP is
+ * taken; the others have no side effect there): vif_stream's per-code path handles those.  Returns words consumed.
+ * Saves vif_stream's per-code decode and the vif_payload_words / vif_dispatch / vu1_vifcode calls (tests/vu1/vif1run_eq.c). */
+uint32_t dc_vu1_vif1_run(const uint32_t *w, uint32_t nwords, unsigned *vifcnt, unsigned *ubytes, unsigned *mbytes,
+                         uint32_t *cl, uint32_t *wl) {
+    uint32_t left = nwords;
+    while (left) {
+        const uint32_t code = w[0], cmd = (code >> 24) & 0x7F, num = (code >> 16) & 0xFF;
+        uint32_t dw;
+        if (cmd >= 0x60) {
+            const uint32_t vl = cmd & 3, vn = (cmd >> 2) & 3, n = num ? num : 256, c = *cl, l = *wl ? *wl : 1;
+            const uint32_t bits = vl == 3 ? 16 : (32u >> vl) * (vn + 1);
+            uint32_t reads = n;
+            if (c < l) reads = (n / l) * c + ((n % l) < c ? (n % l) : c);
+            dw = (reads * bits + 31) / 32;
+            if (dw >= left) break;
+            vifcnt[0x60]++;
+            dc_vu1_vifcode(code, w + 1, dw);
+            *ubytes += dw * 4;
+        } else {
+            if (cmd == 0x50 || cmd == 0x51) break;
+            dw = cmd == 0x20 ? 1 : cmd == 0x30 || cmd == 0x31 ? 4 : cmd == 0x4A ? (num ? num : 256) * 2 : 0;
+            if (dw >= left) break;
+            if (dc_vu1_vifcode(code, w + 1, dw) < 0 && cmd) break;
+            vifcnt[cmd]++;
+            if (cmd == 0x01) { *cl = code & 0xFF; *wl = (code >> 8) & 0xFF; }
+            else if (cmd == 0x4A) *mbytes += dw * 4;
+        }
+        w += 1 + dw; left -= 1 + dw;
+    }
+    return nwords - left;
+}
+
+/* One stats line (dc_ps2hw.c report, every DC_PS2HW_REPORT_MS): cumulative VU1 counters of every build. */
+void dc_vu1_report(void) {
+    const dc_vu1_stats_t *s = &dc_vu1_stats;
+    printf("VU1: runs %u native %u fb %u lib %u clip %u direct %u xgkick %u unpack %u mscal %u miss %u progs %u\n",
+           s->runs, s->native, s->native_fallback, s->native_lib, s->lib_clip, s->ta_direct, s->xgkick, s->unpack, s->mscal,
+           s->dispatch_miss, s->progs_used);
 }
 
 /* ================================================================ VU0 micro mode

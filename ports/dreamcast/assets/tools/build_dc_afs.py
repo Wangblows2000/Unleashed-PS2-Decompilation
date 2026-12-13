@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build the Dreamcast ONEPS2.AFS: original ids, one. containers rebuilt with converted leaves.
 
-usage: build_dc_afs.py ASSETS_DIR OUT.AFS [--jobs N] [--encoder zlib|7z] [--no-cache] [--dedupe] [--plugin FILE.py]...
+usage: build_dc_afs.py ASSETS_DIR OUT.AFS [--jobs N] [--no-cache] [--dedupe] [--plugin FILE.py]...
                        [--leaf-share MIN_BYTES] [--min-unit BYTES]
 - Every kept AFS entry's one. container is rebuilt recursively with the same entry names and order.
   Leaves are copied unchanged unless a --plugin converts them. The Makefile chain (fixed order):
@@ -25,9 +25,9 @@ usage: build_dc_afs.py ASSETS_DIR OUT.AFS [--jobs N] [--encoder zlib|7z] [--no-c
   inflate to <= CHUNK bytes: inline runs are cut at entry offsets k * CHUNK, shared units at unit offsets k * CHUNK, so
   the segment table is a chunk index: a dropped 64 KiB RAM page is re-read by inflating only the (1-3) streams that
   overlap it (src/platform/cri_adxf_dc.c adxf_refill; docs/MEMORY_FIT.md 19.2), and the whole-entry read walks them. src/platform/cri_adxf_dc.c inflates transparently, so the game still sees the
-  original container bytes and sizes. --encoder zlib (default: zlib level 9) or 7z (7-Zip's DEFLATE encoder,
-  -mx9: same raw-DEFLATE stream format, decoded by the unchanged dc_inflate.c; ~5-7% smaller, ~8x the CPU of
-  zlib; -mpass=15 was measured at 11x more CPU again for 0.2% more, so it is not used).
+  original container bytes and sizes. Encoder: zlib level 9, the only one. 7-Zip's DEFLATE encoder (-mx9) was
+  ~4-5% smaller but cut ~6 blocks per 40 KiB stream (~1.7k symbols each), and the per-block Huffman table build made
+  its streams 19% slower to inflate on the SH-4 (400 AFS streams, flycast); removed 2026-12-13.
 - Leaf converters (build time only; the game must still parse the result through its original calls): --plugin
   FILE.py (repeatable) defines CONVERTERS = {'.ext': ('tag-vN', fn)}; fn(leaf_bytes, name) returns the converted leaf
   (kept under the same name in the same container) or None to keep the original. Results are cached per converter
@@ -54,10 +54,10 @@ usage: build_dc_afs.py ASSETS_DIR OUT.AFS [--jobs N] [--encoder zlib|7z] [--no-c
   logical content is the zeros of leaf'. A skip range is never part of a shared unit. Runs after the (cached)
   converters on every build; the plugin's PACK(keys, out_dir) then writes the pack from exactly the keys stored.
 - Parallel (--jobs, default 4) and cached: compressed entries are kept in converted/afs_cache/<sha1 of the
-  rebuilt entry + encoder>.z, so a rerun only compresses entries whose bytes changed. Output is identical
+  rebuilt entry + encoder tag>.z, so a rerun only compresses entries whose bytes changed. Output is identical
   for any job count and with or without the cache.
 """
-import csv, hashlib, multiprocessing, os, struct, subprocess, sys, zlib
+import csv, hashlib, multiprocessing, os, struct, sys, zlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 def u32(b, o): return struct.unpack_from('<I', b, o)[0]
@@ -147,20 +147,9 @@ def rebuild_ex(buf, texdir):
         blob += sub + b'\0' * (-len(sub) % 32 if sub else 32)
     return bytes(table) + b'\0' * (pos - hdr) + bytes(blob), skips, keys
 
-def deflate_zlib(buf):
+ENC_TAG = b'zlib9'      # cache key part of every compressed stream (the tag of zlib level 9 since the 7z option)
+def deflate(buf):
     c = zlib.compressobj(9, zlib.DEFLATED, -15); return c.compress(buf) + c.flush()
-
-def deflate_7z(buf):
-    g = subprocess.run(['7z', 'a', '-tgzip', '-mx=9', '-si', '-so', '-an'],
-                       input=buf, capture_output=True, check=True).stdout
-    flg, o = g[3], 10                                   # gzip wrapper: header, raw DEFLATE, CRC32 + ISIZE
-    if flg & 4: o += 2 + struct.unpack_from('<H', g, o)[0]
-    if flg & 8: o = g.index(b'\0', o) + 1
-    z = g[o:-8]
-    if zlib.decompress(z, -15) != buf: raise RuntimeError('7z deflate round trip failed')
-    return z
-
-ENCODERS = {'zlib': (b'zlib9', deflate_zlib), '7z': (b'7z-mx9', deflate_7z)}
 
 def worker_state():
     """what a worker must inherit from the main process: the --plugin converters, splits and the leaf cache"""
@@ -176,15 +165,14 @@ def Pool(jobs):
         p.terminate(); raise RuntimeError('build_dc_afs: pool workers do not see the loaded --plugin converters')
     return p
 
-def stored_bytes(buf, encoder, cache):
+def stored_bytes(buf, cache):
     """Bytes written to the AFS for one entry (DCZ1 stream or the raw entry), via the content cache."""
-    tag, fn = ENCODERS[encoder]
-    key = hashlib.sha1(tag + b'\0' + buf).hexdigest()
+    key = hashlib.sha1(ENC_TAG + b'\0' + buf).hexdigest()
     cp = os.path.join(cache, key[:2], key + '.z') if cache else None
     if cp and os.path.exists(cp):
         z = open(cp, 'rb').read()
         return buf if z == b'RAW' else z
-    z = fn(buf)
+    z = deflate(buf)
     out = b'DCZ1' + struct.pack('<III', len(buf), len(z), 0) + z if 16 + len(z) < len(buf) else buf
     if cp:
         os.makedirs(os.path.dirname(cp), exist_ok=True)
@@ -193,20 +181,19 @@ def stored_bytes(buf, encoder, cache):
     return out
 
 def work(job):
-    i, rawpath, texdir, encoder, cache = job
+    i, rawpath, texdir, cache = job
     for k in STATS: STATS[k] = 0
     COV.clear()
     buf, skips, keys = rebuild_ex(open(rawpath, 'rb').read(), texdir)
-    data = chunked(buf, encoder, cache) if not skips else segments(buf, [], set(), skips, encoder, cache)
+    data = chunked(buf, cache) if not skips else segments(buf, [], set(), skips, cache)
     return i, len(buf), hashlib.sha1(buf).digest(), data, dict(STATS), {k: list(v) for k, v in COV.items()}, keys
 
-def zstream(buf, encoder, cache):
+def zstream(buf, cache):
     """Raw-DEFLATE stream of buf (no header), cached like stored_bytes."""
-    tag, fn = ENCODERS[encoder]
-    key = hashlib.sha1(b'S' + tag + b'\0' + buf).hexdigest()
+    key = hashlib.sha1(b'S' + ENC_TAG + b'\0' + buf).hexdigest()
     cp = os.path.join(cache, key[:2], key + '.s') if cache else None
     if cp and os.path.exists(cp): return open(cp, 'rb').read()
-    z = fn(buf)
+    z = deflate(buf)
     if cp:
         os.makedirs(os.path.dirname(cp), exist_ok=True)
         open(cp + '.%d.tmp' % os.getpid(), 'wb').write(z)
@@ -245,30 +232,30 @@ def pieces(a, b, grid):
         q = min(b, grid + ((a - grid) // CHUNK + 1) * CHUNK); r.append((a, q - a)); a = q
     return r
 
-def segments(buf, refs, owned, skips, encoder, cache):
+def segments(buf, refs, owned, skips, cache):
     """DCZ2 segment list: inline streams between the marks (cut at entry offsets k * CHUNK), the shared units (refs,
     cut at unit offsets k * CHUNK, streams only where owned) and the skip ranges (no stream; never overlap a unit,
     see units()). Every stream is independently decodable and inflates to <= CHUNK bytes."""
     marks = sorted([(o, n, 0) for o, n in refs] + [(o, n, 1) for o, n in skips])
     segs, p = [], 0
     def gap(a, b):
-        for x, n in pieces(a, b, 0): segs.append((x, n, zstream(buf[x:x + n], encoder, cache)))
+        for x, n in pieces(a, b, 0): segs.append((x, n, zstream(buf[x:x + n], cache)))
     for o, n, sk in marks:
         if o < p: raise RuntimeError('overlapping DCZ2 marks at %#x' % o)
         gap(p, o)
         if sk: segs.append((o, n, SKIPSEG))
         else:
             for x, k in pieces(o, o + n, o):
-                segs.append((x, k, (o, zstream(buf[x:x + k], encoder, cache) if o in owned else None)))
+                segs.append((x, k, (o, zstream(buf[x:x + k], cache) if o in owned else None)))
         p = o + n
     gap(p, len(buf))
     return segs
 
-def chunked(buf, encoder, cache):
+def chunked(buf, cache):
     """Stored form of an entry without shared units / skips: <= CHUNK -> DCZ1 or raw (stored_bytes); larger -> its
     CHUNK streams (DCZ2 written by the caller) or the raw entry when that is not smaller."""
-    if len(buf) <= CHUNK: return stored_bytes(buf, encoder, cache)
-    segs = segments(buf, [], set(), [], encoder, cache)
+    if len(buf) <= CHUNK: return stored_bytes(buf, cache)
+    segs = segments(buf, [], set(), [], cache)
     return buf if 16 + 16 * len(segs) + sum(len(z) for _, _, z in segs) >= len(buf) else segs
 
 def dcz2_inline(pos, rawlen, segs):
@@ -282,16 +269,16 @@ def dcz2_inline(pos, rawlen, segs):
     return b'DCZ2' + struct.pack('<III', rawlen, nseg, hb) + b''.join(struct.pack('<IIII', *r) for r in rows) + b''.join(inline)
 
 def work_segments(job):         # pass 2: DCZ1/raw entry, or own inline streams + streams of the units it owns + skips
-    i, rawpath, texdir, encoder, cache, refs, owned = job       # refs: sorted [(off, n)]; owned: {off}
+    i, rawpath, texdir, cache, refs, owned = job       # refs: sorted [(off, n)]; owned: {off}
     for k in STATS: STATS[k] = 0
     COV.clear()
     buf, skips, keys = rebuild_ex(open(rawpath, 'rb').read(), texdir)
     st, cv = dict(STATS), {k: list(v) for k, v in COV.items()}
     if not refs and not skips:
-        d = chunked(buf, encoder, cache)
+        d = chunked(buf, cache)
         if isinstance(d, bytes): return i, len(buf), d, None, st, cv, keys
         return i, len(buf), None, d, st, cv, keys
-    return i, len(buf), None, segments(buf, refs, owned, skips, encoder, cache), st, cv, keys
+    return i, len(buf), None, segments(buf, refs, owned, skips, cache), st, cv, keys
 
 def write_coverage(assets, cov):
     names = {k: v[0] for k, v in CONVERTERS.items()}
@@ -304,7 +291,7 @@ def write_coverage(assets, cov):
     dead = sorted(k for k in CONVERTERS if cov.get(k, [0])[0] and not cov[k][2])
     if dead: raise RuntimeError('build_dc_afs: converters for %s converted none of their leaves (afs_coverage.csv)' % dead)
 
-def main_share(a, assets, out, jobs, encoder, cache, ex, texdir, entries, alias):
+def main_share(a, assets, out, jobs, cache, ex, texdir, entries, alias):
     min_share = int(a[a.index('--leaf-share') + 1])
     min_unit = int(a[a.index('--min-unit') + 1]) if '--min-unit' in a else 2048
     n = len(entries)
@@ -343,7 +330,7 @@ def main_share(a, assets, out, jobs, encoder, cache, ex, texdir, entries, alias)
             for o, ln in refs:
                 h = pl[o][1]
                 if owner_of[h] == i and h not in seen: owned.add(o); seen.add(h)
-            yield i, p, texdir, encoder, cache, refs, owned
+            yield i, p, texdir, cache, refs, owned
     with open(out + '.tmp', 'wb') as f, Pool(jobs) as pool:
         f.write(b'\0' * pos)
         for i, rawlen, data, segs, st, cv, ks in pool.imap(work_segments, jobs2(), chunksize=4):
@@ -394,7 +381,7 @@ def main_share(a, assets, out, jobs, encoder, cache, ex, texdir, entries, alias)
     os.replace(out + '.tmp', out)
     v = sorted(n_reads.get(i, 0) for i in first.values())
     print(f'{out}: {n} ids, {len(first)} stored, {len(alias)} language-aliased, {len(dup_of)} duplicate-aliased, '
-          f'{pos/1e6:.1f} MB (uncompressed {tot["raw"]/1e6:.1f} MB, encoder {encoder}); leaf-share >= {min_share} B: '
+          f'{pos/1e6:.1f} MB (uncompressed {tot["raw"]/1e6:.1f} MB, encoder zlib-9); leaf-share >= {min_share} B: '
           f'{n_groups} groups, {tot["shared"]/1e6:.1f} MB of shared streams, {tot["dcz2"]} DCZ2 entries, max {tot["nseg_max"]} '
           f'segments ({tot["hdr_max"]} header bytes); extra reads per entry median {v[len(v)//2]}, p90 {v[int(len(v)*.9)]}, '
           f'p99 {v[int(len(v)*.99)]}, max {v[-1]}; {tot["skip"]/1e6:.1f} MB in skip segments')
@@ -417,8 +404,7 @@ def write_packs(out, keys):
 def main(a):
     assets, out = a[0], a[1]
     jobs = int(a[a.index('--jobs') + 1]) if '--jobs' in a else 4
-    encoder = a[a.index('--encoder') + 1] if '--encoder' in a else 'zlib'
-    if encoder not in ENCODERS: sys.exit('build_dc_afs: --encoder zlib|7z')
+    if '--encoder' in a: sys.exit('build_dc_afs: --encoder was removed (zlib level 9 is the only encoder)')
     dedupe = '--dedupe' in a
     global LEAF_CACHE
     LEAF_CACHE = None if '--no-cache' in a else os.path.join(assets, 'converted/leaf_cache')
@@ -437,13 +423,13 @@ def main(a):
         else: alias[t] = eng.get(f, f)                        # other languages: English (base if none)
     assert not set(alias.values()) & set(alias), 'alias chains'
     if '--leaf-share' in a:
-        cov, keys = main_share(a, assets, out, jobs, encoder, cache, ex, texdir, entries, alias)
+        cov, keys = main_share(a, assets, out, jobs, cache, ex, texdir, entries, alias)
         write_coverage(assets, cov)
         write_packs(out, keys)
         return
     hdr = 8 + 8 * (n + 1); pos = (hdr + 2047) & ~2047
     table = [None] * n
-    todo = [(int(r['afs_index']), os.path.join(ex, 'raw', r['raw_file']), texdir, encoder, cache)
+    todo = [(int(r['afs_index']), os.path.join(ex, 'raw', r['raw_file']), texdir, cache)
             for r in entries if int(r['afs_index']) not in alias]
     seen = {}; tot = {'raw': 0, 'dup': 0, 'dup_bytes': 0}; keys = set()
     for k in STATS: STATS[k] = 0
@@ -472,7 +458,7 @@ def main(a):
     write_coverage(assets, cov)
     write_packs(out, keys)
     print(f'{out}: {n} ids, {len(todo) - tot["dup"]} stored, {len(alias)} language-aliased, {tot["dup"]} duplicate-aliased '
-          f'({tot["dup_bytes"]/1e6:.1f} MB saved), {pos/1e6:.1f} MB (uncompressed {tot["raw"]/1e6:.1f} MB, encoder {encoder}); '
+          f'({tot["dup_bytes"]/1e6:.1f} MB saved), {pos/1e6:.1f} MB (uncompressed {tot["raw"]/1e6:.1f} MB, encoder zlib-9); '
           f'svr {STATS["svr"]} {STATS["svr_in"]/1e6:.1f} MB -> {STATS["svr_out"]/1e6:.1f} MB, missing dt {STATS["missing_dt"]}')
 
 if __name__ == '__main__':

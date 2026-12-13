@@ -144,3 +144,20 @@ uint32_t dc_cri_sj_unlock(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, ui
     uint32_t fn = (uint32_t)W(SJU_FN);
     return sj_call(fn, (uint32_t)W(SJU_FN + 4), a1, a0, a3, t0, t1, t2, t3, f12, f13, f14, f15, f16, f17, f18, f19);
 }
+
+/* The six owner thunks of the SJ wrappers (bin2asm, 24 bytes each: a0 = owner constant, every other argument register
+ * and the stack pointer unchanged, tail jump): 0x006C48F8 / 0x006C4928 / 0x006C4958 = lock with owner 1 / 2 / 4,
+ * 0x006C4910 / 0x006C49A0 / 0x006C49D0 = unlock with owner 1 / 2 / 4. Translated, each paid a universal-ABI frame
+ * (b52 Dragon Road run window: 76 samples for the owner-1 pair, 0.9 % of busy CPU); here one tail call. */
+#define SJ_THUNK(name, base, own)                                                                                    \
+    uint32_t name(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2,          \
+                  uint32_t t3, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19) { \
+        (void)a0;                                                                                                    \
+        return base(own, a1, a2, a3, t0, t1, t2, t3, f12, f13, f14, f15, f16, f17, f18, f19);                        \
+    }
+SJ_THUNK(dc_cri_sj_lock_o1, dc_cri_sj_lock, 1u)     /* 0x006C48F8 */
+SJ_THUNK(dc_cri_sj_lock_o2, dc_cri_sj_lock, 2u)     /* 0x006C4928 */
+SJ_THUNK(dc_cri_sj_lock_o4, dc_cri_sj_lock, 4u)     /* 0x006C4958 */
+SJ_THUNK(dc_cri_sj_unlock_o1, dc_cri_sj_unlock, 1u) /* 0x006C4910 */
+SJ_THUNK(dc_cri_sj_unlock_o2, dc_cri_sj_unlock, 2u) /* 0x006C49A0 */
+SJ_THUNK(dc_cri_sj_unlock_o4, dc_cri_sj_unlock, 4u) /* 0x006C49D0 */

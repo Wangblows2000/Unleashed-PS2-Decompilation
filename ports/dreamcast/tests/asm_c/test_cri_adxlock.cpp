@@ -32,6 +32,10 @@ int32_t dc_cri_adxps2_suspend_srv(int32_t);
 u32 func_006C4808(u32, u32, u32, u32, volatile u32, volatile u32, volatile u32, volatile u32, float, float, float, float, float, float, float, float);
 u32 func_006C4868(u32, u32, u32, u32, volatile u32, volatile u32, volatile u32, volatile u32, float, float, float, float, float, float, float, float);
 u32 dc_cri_sj_lock(u32, u32, u32, u32, u32, u32, u32, u32, float, float, float, float, float, float, float, float);
+// the owner thunks (lock / unlock with a0 = 1, 2, 4): translated 0x6C48F8 / 4928 / 4958, 0x6C4910 / 49A0 / 49D0
+#define SJT(n) u32 n(u32, u32, u32, u32, u32, u32, u32, u32, float, float, float, float, float, float, float, float);
+SJT(func_006C48F8) SJT(func_006C4928) SJT(func_006C4958) SJT(func_006C4910) SJT(func_006C49A0) SJT(func_006C49D0)
+SJT(dc_cri_sj_lock_o1) SJT(dc_cri_sj_lock_o2) SJT(dc_cri_sj_lock_o4) SJT(dc_cri_sj_unlock_o1) SJT(dc_cri_sj_unlock_o2) SJT(dc_cri_sj_unlock_o4)
 u32 dc_cri_sj_unlock(u32, u32, u32, u32, u32, u32, u32, u32, float, float, float, float, float, float, float, float);
 volatile u32 dc_mips_argsp;
 }
@@ -128,9 +132,15 @@ extern "C" u32 func_006C4A28(u32 a0, u32 a1, u32 a2, u32 a3, u32 t0, u32 t1, u32
 
 // ---- run one top-level op on the low stack ----
 static ucontext_t main_ctx, op_ctx;
-static int op_kind; static int32_t op_arg, op_ret; static u32 op_w[8]; static float op_f[8];
+static int op_kind, op_thunk; static int32_t op_arg, op_ret; static u32 op_w[8]; static float op_f[8];
+typedef u32 (*sjfn)(u32, u32, u32, u32, u32, u32, u32, u32, float, float, float, float, float, float, float, float);
 static void op_entry(void) {
-    if (op_kind >= 4) {
+    if (op_kind >= 4 && op_thunk) {   // owner thunk 1 / 2 / 3 (= owner 1, 2, 4)
+        static const sjfn mips[2][3] = { { func_006C48F8, func_006C4928, func_006C4958 }, { func_006C4910, func_006C49A0, func_006C49D0 } };
+        static const sjfn nat[2][3] = { { dc_cri_sj_lock_o1, dc_cri_sj_lock_o2, dc_cri_sj_lock_o4 }, { dc_cri_sj_unlock_o1, dc_cri_sj_unlock_o2, dc_cri_sj_unlock_o4 } };
+        const u32 *w = op_w; const float *f = op_f;
+        op_ret = (int32_t)(op_native ? nat : mips)[op_kind - 4][op_thunk - 1](w[0], w[1], w[2], w[3], w[4], w[5], w[6], w[7], f[0], f[1], f[2], f[3], f[4], f[5], f[6], f[7]);
+    } else if (op_kind >= 4) {
         const u32 *w = op_w; const float *f = op_f;
         if (op_native) op_ret = (int32_t)(op_kind == 4 ? dc_cri_sj_lock : dc_cri_sj_unlock)(w[0], w[1], w[2], w[3], w[4], w[5], w[6], w[7], f[0], f[1], f[2], f[3], f[4], f[5], f[6], f[7]);
         else op_ret = (int32_t)(op_kind == 4 ? func_006C4808 : func_006C4868)(w[0], w[1], w[2], w[3], w[4], w[5], w[6], w[7], f[0], f[1], f[2], f[3], f[4], f[5], f[6], f[7]);
@@ -181,6 +191,7 @@ int main(int argc, char **argv) {
         for (unsigned k = 0; k < steps; k++) {
             int kind = (int)(nxt(rng) % 16); kind = kind < 4 ? 0 : kind < 8 ? 1 : kind == 8 ? 2 : kind == 9 ? 3 : kind < 13 ? 4 : 5;
             int32_t arg = (int32_t)(nxt(rng) % (NT + 1)) - 1;
+            op_thunk = kind >= 4 ? (int)(nxt(rng) % 4) : 0;   // SJ ops: direct, or through an owner thunk
             for (int i = 0; i < 8; i++) { uint64_t v = nxt(rng); op_w[i] = v % 4 == 0 ? (u32)(v >> 40) % 4 : (u32)(v >> 16); op_f[i] = (float)(int32_t)(v >> 32) / 64.0f; }
             unsigned c0 = a.ncall; load(a); tlen = 0; run_op(kind, 0, arg); int32_t ra = op_ret; memcpy(tA, trace, tlen); unsigned la = tlen; save(a); calls += a.ncall - c0;
             load(b); tlen = 0; run_op(kind, 1, arg); int32_t rb = op_ret; memcpy(tB, trace, tlen); unsigned lb = tlen; save(b);

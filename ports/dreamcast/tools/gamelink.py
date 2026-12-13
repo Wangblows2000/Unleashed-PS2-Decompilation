@@ -15,6 +15,7 @@ ARGMASK_EFF = os.path.join(PORT, 'build', 'game', 'argmask_eff.txt')   # argmask
 MAYDEF = os.path.join(PORT, 'build', 'game', 'maydef.txt')   # argmask may-def summaries: mips2c kills stale call arguments (build-xlate/REVIEW.md X3)
 VSITES = os.path.join(PORT, 'build', 'game', 'vsites.txt')   # argmask vtable-slot jalr sites + slot members (B53-A)
 NOSP = os.path.join(PORT, 'build', 'game', 'nosp.txt')       # slot jalr sites no member reads dc_mips_argsp at (mips2c)
+DEVIRT = os.path.join(PORT, 'build', 'game', 'devirt.txt')   # slot jalr sites with a predicted target (mips2c, B55-D)
 # Bump when compile flags / objcopy post-processing / source transforms change: all cached objects rebuild.
 OBJ_RECIPE = '2026-12-13.1'   # .13.1: full rebuild for the X1-X10 translator batch (unit cache key under audit); .1 08: -ffp-contract=off, mips2c units -fno-math-errno (EE float semantics: docs/ABI_AUDIT.md section 17), .2: -fno-optimize-sibling-calls (sibcalls wrote callers' unreserved stack-arg area: docs/COMPATIBILITY.md), .1: -Os (RAM: -18% translated code; 16 KiB I-cache), .2 06: hw register rewrite, sync barrier, __int128
 JOBS = int(os.environ.get('GAMELINK_JOBS', '8'))   # parallel compile workers
@@ -43,7 +44,10 @@ FLAGS = ['-c', '-Os', '-fno-optimize-sibling-calls', '-ffp-contract=off', '-fno-
 # + branch per c.le.s instead of one). The FPU probe (build-abi/fpsem b18 boot: cmp_nan 3,285 events at 2 pcs) found the
 # only translated NaN compare in func_002896A0, whose compares are all `<` / `==` (identical code either way); the other
 # is decomp (not compiled with these flags). build-xlate/REVIEW.md B53-F.
-M2C_FLAGS = ['-fno-math-errno', '-mno-ieee']
+# -fno-caller-saves -fira-loop-pressure (B55-G): translated functions keep many MIPS registers live across calls; with
+# caller-saves IRA parks them in call-clobbered registers and saves / restores them around every call (r15 traffic).
+# 150 translated units: .text -1.1%, fewer r15 operands (build-xlate/REVIEW.md Round 4). Code generation only.
+M2C_FLAGS = ['-fno-math-errno', '-mno-ieee', '-fno-caller-saves', '-fira-loop-pressure']
 # raw 64-bit types in decomp sources -> the 8-byte-aligned typedefs (struct layout = MW PS2 EABI; see COMMON_WRAP)
 W64 = ((re.compile(r'\bunsigned\s+long\s+long(?:\s+int)?\b'), 'u64'), (re.compile(r'\b(?:signed\s+)?long\s+long(?:\s+int)?\b'), 's64'),
        (re.compile(r'\b(?<!long )double\b'), 'f64'))
@@ -511,7 +515,7 @@ def compile_one(path, inst, addr=None):
     if is_asm: deps += [content_stamp('m2c-src', [os.path.join(HERE, 'mips2c.py'), os.path.join(REPO, 'config', 'symbols.txt'),   # names -> argmask rows
                                                   os.path.join(PORT, 'src', 'game', 'wide_indirect.txt'),   # jalr sites -> mips_resolve_w (ABI audit class 2)
                                                   os.path.join(PORT, 'src', 'game', 'fret.txt')]),   # f32 returns (ABI audit section 11)
-                        ARGMASK_EFF, MAYDEF, NOSP, M2C_CFG]
+                        ARGMASK_EFF, MAYDEF, NOSP, DEVIRT, M2C_CFG]
     elif is_mw: deps += [content_stamp('mwabi-src', [os.path.join(HERE, 'mwabi.py')])]   # vtable rows: per-unit slice key (vt_slice_changed), not the whole CSV
     deps += [rewrite_stamp()] + ([] if is_asm else [MWRET, content_stamp('common-h', [COMMON_WRAP])])   # rewrite.stamp hashes FLAGS: mips2c units too
     xinc = []   # GCC-ABI renames for translated callees with stack args (src/game/include/xargs.h): only where used
@@ -1549,14 +1553,22 @@ def main(roots):
     # vtable-slot jalr sites where no slot member's linked code reads dc_mips_argsp (effective column 4; a member
     # without a row or a slot with overlay members counts as a reader): mips2c skips the store there (B53-A)
     c4 = {int(q[0][5:], 16): q[3] == '1' for q in (x.split() for x in eff.splitlines()) if len(q) >= 4 and q[0].startswith('func_')}
-    need = {}; sites = []
+    need = {}; sites = []; dv = []
     for l in open(VSITES):
         q = l.split()
         if q and q[0] == 'S': need[int(q[1])] = q[2] == '1' or any(c4.get(int(x, 16), True) for x in q[3:])
         elif q and q[0] == 'J': sites.append((q[1], int(q[2])))
+        elif q and q[0] == 'D' and int(q[2], 16) in c4 and int(q[2], 16) not in (0x0053A030, 0x0053A070): dv.append(f'{q[1]} func_{q[2]}\n')
     nosp = ''.join(f'{a}\n' for a, k in sites if not need.get(k, True))
     if not os.path.exists(NOSP) or open(NOSP).read() != nosp: open(NOSP, 'w').write(nosp)
     os.environ['MIPS2C_NOSP'] = NOSP
+    # predicted vtable targets (B55-D): mips2c calls the function directly (narrowed arguments, no mips_resolve) when the
+    # loaded slot word equals func_<target>, which resolves like any translated direct call (aliases / C-name wrappers
+    # below) to the symbol the vtable word is patched to (addr_sym, fnptr.c); a target outside the link is pulled in
+    dv = ''.join(dv)
+    if not os.path.exists(DEVIRT) or open(DEVIRT).read() != dv: open(DEVIRT, 'w').write(dv)
+    os.environ['MIPS2C_DEVIRT'] = DEVIRT
+    print(f'devirt: {dv.count(chr(10))} vtable call sites with a predicted target')
     print(f'argsp: {nosp.count(chr(10))} of {len(sites)} vtable-slot call sites skip dc_mips_argsp (no slot member reads it)')
     cfg = f'TRACE={os.environ["MIPS2C_TRACE"]} ARGSP={os.environ["MIPS2C_ARGSP"]}\n'
     if not os.path.exists(M2C_CFG) or open(M2C_CFG).read() != cfg: open(M2C_CFG, 'w').write(cfg)

@@ -2,7 +2,10 @@
  * data memory hashed after every command.  TEST ONLY.  Build against two dc_vu1.c versions and diff the outputs:
  *   cc -O1 -w -INEW -Isrc/platform tests/vu1/unpack_eq.c NEW/dc_vu1.c -lm -o build-vu1/unpack_eq                    (new)
  *   cc -O1 -w -IOLD -Isrc/platform tests/vu1/unpack_eq.c OLD/dc_vu1.c -lm -o build-vu1/unpack_eq_old                (old)
- *   build-vu1/unpack_eq > a.txt; build-vu1/unpack_eq_old > b.txt; cmp a.txt b.txt */
+ *   build-vu1/unpack_eq > a.txt; build-vu1/unpack_eq_old > b.txt; cmp a.txt b.txt
+ * -DUNPACK_EQ_SUM=N: N commands, one "UNPACK_EQ" line with a hash of all the per-command lines (SH-4 build, whose
+ * FMOV.D copy paths the host build does not have: kos-cc ... -o build-vu1/unpack_eq.elf, run in flycast, compare the
+ * line with the host build's).  The source is 8-byte aligned or 4 bytes off at random (both copy paths). */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -24,10 +27,15 @@ static uint32_t fnv(const void *p, size_t n) {
 }
 
 int main(int argc, char **argv) {
+#ifdef UNPACK_EQ_SUM
+    int iters = UNPACK_EQ_SUM; uint32_t sum = 2166136261u; (void)argc; (void)argv;
+#else
     int iters = argc > 1 ? atoi(argv[1]) : 200000;
-    static uint32_t data[1100];
+#endif
+    static uint32_t data_[1104] __attribute__((aligned(16)));
     dc_vu1_init();
     for (int it = 0; it < iters; it++) {
+        uint32_t *const data = data_ + (rnd() & 1);
         for (int k = 0; k < 1100; k++) data[k] = rnd();
         int vu0 = (rnd() & 7) == 0;
         int (*vif)(uint32_t, const uint32_t *, uint32_t) = vu0 ? dc_vu0_vifcode : dc_vu1_vifcode;
@@ -47,8 +55,16 @@ int main(int argc, char **argv) {
         }
         uint32_t avail = rnd() % 4 == 0 ? rnd() % 60 : 1000;                          /* sometimes short data */
         int w = vif(code, data, avail);
+#ifdef UNPACK_EQ_SUM
+        const uint32_t l[7] = { (uint32_t)it, code, (uint32_t)w, fnv(dc_vu1.mem, sizeof dc_vu1.mem), fnv(dc_vu0_data, sizeof dc_vu0_data),
+                                dc_vu1_stats.unpack, (uint32_t)dc_vu1_kgen };
+        sum = (sum ^ fnv(l, sizeof l)) * 16777619u;
+    }
+    printf("UNPACK_EQ %d %08lx\n", iters, (unsigned long)sum);
+#else
         printf("%d %08x %d %08x %08x %u %u\n", it, code, w, fnv(dc_vu1.mem, sizeof dc_vu1.mem), fnv(dc_vu0_data, sizeof dc_vu0_data),
                dc_vu1_stats.unpack, (unsigned)dc_vu1_kgen);
     }
+#endif
     return 0;
 }

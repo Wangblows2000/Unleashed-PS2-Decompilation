@@ -640,6 +640,52 @@ def main():
                 vl.append(f'J {B.BASE + 4 * n:08X} {jkey[n][1]}\n'); used.add(jkey[n][1])
         for k in sorted(used):
             vl.append(f'S {k} {1 if k in slotn else 0} ' + ' '.join(f'{f:08X}' for f in sorted(slotf.get(k, ()))) + '\n')
+        # predicted targets (build-xlate/REVIEW.md B55-D): `D <jalr address> <function>` for a `this->slot k` call in a
+        # virtual method F (the vptr is loaded from a0 at entry, or from the one register F copies a0 into before any
+        # call) when every main-data vtable holding F has the same function at slot k. Only a prediction: mips2c calls
+        # it directly when the loaded pointer equals it and keeps the resolve path otherwise.
+        fvt = {}; vent = {}
+        for v in starts:
+            if not TEXT_END <= v < DATA_END: continue
+            e = []
+            while v + 8 + 4 * len(e) + 4 <= DATA_END and w(v + 8 + 4 * len(e)) in fset: e.append(w(v + 8 + 4 * len(e)))
+            vent[v] = e
+            for f in e: fvt.setdefault(f, set()).add(v)
+        def writes(n, r):
+            mn, ops, t = dec[n]
+            return bool(ops) and toks(ops[0])[0] == [r] and mn not in STORE and mn not in COND and mn not in ('jr', 'j', 'b')
+        def iscall(n): return dec[n][0] in ('jal', 'jalr', 'bal', 'bgezal', 'bltzal', 'syscall')
+        def this_reg(fa, fe, k2, y):
+            if y == 'a0': return all(not writes(n, 'a0') and not iscall(n) for n in range(ix(fa), k2))
+            if y not in ('s0', 's1', 's2', 's3', 's4', 's5', 's6', 's7', 'fp'): return False
+            ws = [n for n in range(ix(fa), ix(fe)) if writes(n, y)]
+            if len(ws) != 1 or ws[0] >= k2: return False
+            mn, ops, t = dec[ws[0]]
+            src = [toks(o)[0][0] for o in ops[1:]]
+            if not ((mn in ('daddu', 'addu', 'or') and sorted(src) == ['a0', 'zero']) or (mn == 'move' and src == ['a0'])): return False
+            return all(not writes(n, 'a0') and not iscall(n) for n in range(ix(fa), ws[0]))
+        nd = nu = nnv = 0; import collections
+        for n in range(N):
+            if dec[n][0] != 'jalr' or not isinstance(jkey.get(n), tuple): continue
+            sl = jkey[n][1]; at = B.BASE + 4 * n
+            q = bisect.bisect_right(addrs, at) - 1
+            if q < 0: continue
+            fa = addrs[q]; fe = addrs[q + 1] if q + 1 < len(addrs) else TEXT_END
+            k1 = defn(n, toks(dec[n][1][-1])[0][0])
+            if k1 is None or dec[k1][0] != 'lw': continue
+            m1 = re.fullmatch(r'(-?(?:0x[0-9A-Fa-f]+|\d+))\((\w+)\)', dec[k1][1][1])
+            k2 = defn(k1, m1.group(2)) if m1 else None
+            if k2 is None or dec[k2][0] != 'lw': continue
+            m2 = re.fullmatch(r'(-?(?:0x[0-9A-Fa-f]+|\d+))?\((\w+)\)', dec[k2][1][1])
+            if not m2 or not this_reg(fa, fe, k2, m2.group(2)): continue
+            if fa not in fvt: nnv += 1; continue
+            # the most frequent slot-k function over the vtables holding F (a class that does not override slot k
+            # shares its base's entry): exact for a single candidate, a guess otherwise (the guard keeps it exact)
+            tg = collections.Counter(vent[v][sl] for v in fvt[fa] if sl < len(vent[v]))
+            if tg:
+                (g, c), = tg.most_common(1)
+                vl.append(f'D {at:08X} {g:08X}\n'); nd += 1; nu += len(tg) == 1
+        print(f'argmask: {nd} vtable call sites with a predicted target ({nu} single-candidate; {nnv} this-calls in non-virtual methods)')
         with open(os.environ['ARGMASK_VSITES_OUT'], 'w') as fh: fh.write(''.join(vl))
     txt = ''.join(lines)
     if not os.path.exists(out) or open(out).read() != txt: open(out, 'w').write(txt)

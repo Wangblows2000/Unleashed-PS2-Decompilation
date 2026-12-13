@@ -1461,6 +1461,88 @@ All numbers are flycast at 16 MiB, Dragon Road (DR) run window unless noted.
   - tests/mem/deltatest.c: patch_store / grow / full / release / count, contents after each step, and a check of every pressure page (pressure writes a growing set of sub-blocks).
   - tests/mem/zrtest.c: sub_block (C and asm sub-range decode against the page, neighbours untouched).
 
+### 19.10 Background evictor: compression off the fault path (2026-12-13, code-first batch)
+- **Problem.** A fault that found no free frame ran zr_reclaim itself: clock sweep plus a full compress (3.85 ms) with IRQs off, on the faulting thread.
+  - On Dragon Road that is 64 stores/s, while the EE is ~50% idle (scheduler census).
+- **anon_evict.**
+  - A KOS thread at PRIO_MAX (no ageing; the idle task is PRIO_MAX + 1).
+  - KOS's thd_schedule switches to any READY thread at a tick or timer wake, whatever the priorities: the running thread is not part of the choice. So priority alone does not make the evictor idle-only.
+  - Before each unit of work it checks (thd_each) that no other thread is READY, and goes back to sleep if one is. It works only while every other thread waits. When a game thread wakes, at most the rest of one unit (a compress, ~4 ms) runs first.
+  - It keeps BG_RESERVE = 3 frames free, so a fault takes a free frame and only decodes and maps. It polls every 3 ms and does at most 32 units per wake.
+- **Cheap stores run with IRQs off, as before.** The victim comes from the same clock (zr_reclaim_ with a background flag). These are retained copies that are unchanged or patchable (19.9), zero pages and file drops.
+- **A full compress runs with IRQs on**, into a free frame used as the output buffer. It is committed with IRQs off (zr_store_p with the precompressed bytes) only if all of these hold:
+  - the frame still holds the victim;
+  - no UTLB load touched it (the sweep flushed its entry, so any access sets FR_REF);
+  - it is not DMA-pinned;
+  - its hash equals the one taken when it was picked.
+  Otherwise the work is dropped and counted as "raced". The shared LZ hash table is validated per candidate, so a compress on the fault path that interrupts it cannot corrupt either output.
+- **No free frame at all:** one zr_reclaim with IRQs off ("sync") makes the first. If the game never idles, the fault path reclaims exactly as before.
+- **Wake-up latency.** KOS reschedules IRQ-woken threads at the scheduler tick (10 ms) when the idle task runs. The evictor hands over at the end of its current unit, which is usually sooner.
+- **Census:** "anon: bg evict: compressed N (ms, IRQs on) cheap N sync N raced N refused N, free frames N".
+- **Tests (tests/mem/deltatest.c):**
+  - bg_reserve: the reserve is refilled by full background compresses while the test thread sleeps.
+  - bg_race_hash: a P1 store between the compress and the commit is caught by the hash.
+  - bg_race_ref: a touch through the page's VA is caught by FR_REF.
+  - bg_contents / bg_contents2: every fresh and pressure page is verified.
+
+### 19.11 Sequence prefetch in idle time (2026-12-13, code-first batch)
+- **Problem.** With the pool smaller than the working set, the same pages are restored in the same order every update. Each restore is a decode (~0.75 ms) plus the retained-copy hash on the faulting thread.
+- **History.** Each 64 KiB page remembers the page restored after it (`anx`, 4 B per page in the attribution block).
+  - A demand restore, or the first touch of a prefetched page, is an event. It links the previous event to it and restarts the prefetch chain from it.
+- **anon_evict.** Once the reserve is full (19.10), it walks the chain from the latest event (PF_DEPTH = 6 steps) and restores ahead (zr_restore with the prefetch flag) the next page that is compressed and not resident. Then it refills the reserve, and repeats.
+  - Each prefetch is one restore with IRQs off, as on the fault path, but in idle time.
+  - A prefetched page starts unreferenced with use count 2 (FR_PF). Its first touch is a TLB load (counted "hit"); the hit is itself an event, so the chain keeps running ahead.
+  - anon_evict's own sweeps never take a prefetched page. When only prefetched pages are left to refill the reserve with, it stops, and prefetching stops with the reserve below target. The faults' clock decays the count: untouched for two of its passes, the page is evicted again. Its retained copy usually makes that free; it is counted "wasted".
+  - At most PF_MAX = 4 untouched prefetched pages at a time.
+- **Accounting.**
+  - Prefetches are not demand restores (zs.restored, restore distance, attribution unchanged), and their decode time is reported separately.
+  - Census line: "anon: prefetch N (ms) hit N wasted N".
+- **Test (tests/mem/deltatest.c):**
+  - prefetch_hit: 4 pages are restored in the same order for 6 cycles and evicted after each one; the test thread sleeps between cycles. From the third cycle on, the touches are prefetch hits.
+  - prefetch_contents: every fresh and pressure page is verified.
+
+### 19.12 Hash sums stored with the page (2026-12-13, code-first batch)
+- **Problem.** A restore that keeps the retained copy hashed the restored frame (fhash_sub, ~0.3 ms) on the fault path, so that the next eviction could tell whether the page changed.
+- **Fix.** Every stored page carries a 128-byte trailer: the per-sub-block running sums (a, b) that fhash_sub is made of (fhash_ab), for the page as stored.
+  - A patch carries the sums of its own sub-blocks.
+  - At restore, the page hash and the 16 sub-block hashes are derived from the sums (ab_hash): the base trailer, overridden by the patch's sums. The frame is not read again.
+- **Where the sums come from.**
+  - A store with a retained copy already computes them for the change check.
+  - The background evictor (19.10) computes them at its commit check, which used to be a plain page hash.
+  - Only a full store on the fault path without a retained copy pays one extra hash (0.3 ms), and the evictor makes those rare.
+- **Cost.** 128 B per stored page (about 0.7% of the 19 KB average). Pages that compress to more than 32 KiB - 128 B are refused, as pages over 32 KiB were before.
+
+### 19.13 Hot pages: pages the game touches every update stay resident (2026-12-13, code-first batch)
+- **Evidence.** SH4ZAM's line-level b52 DR profile (b52 predates GCLOCK) shows ~5.8% of samples on single faulting loads.
+  - Functions: task-dispatcher list walk func_000E48A0 (8 heap pages in 0x0EE0000-0x1310000), func_001139B0, func_00551310, func_002896A0, func_005F3840, func_0028C200.
+  - Restores ran at 84/s, with 382-451 clean re-evictions: the clock evicts pages the game touches every update.
+- **Rule.** A page restored before half the pool turned over since its own eviction (zn/2 evictions; ~55 on DR's ~110-frame pool) starts at the maximum GCLOCK count (3). Within two pool turns (2 zn) it starts at 1.
+  - Before (19.7): 2 for within 16, 1 for within 64.
+  - The threshold is relative to the pool. With a fixed 64, a working set far over the pool (deltatest's 32 pages on 9 frames) made every page max-count, and the clock then dropped FCOLD-protected file pages through the sweep limit.
+- **anon_evict** (reserve refill, prefetch room) never takes a max-count page and does not age it. Only the faults' clock ages it, by one count per pass.
+  - So while the reserve can be met from colder pages, task lists and per-frame objects stay resident.
+- **Sweep limit.** A max count needs 3 decrements, so the clock now ignores counts, and drops an FCOLD-protected file page anyway, only after 4 sweeps without a victim (was 3). Otherwise a pool where every page is hot would drop the protected file pages first.
+- **Prefetches** are protected from anon_evict for PF_TTL (~0.27 s). After that an untouched prefetch is stale: it no longer counts toward PF_MAX and can be taken back.
+
+### 19.14 Block-store compaction in idle time; 4 KiB touch census (2026-12-13, code-first batch)
+- **Problem.** A zframe goes back to the pool only when all 32 of its blocks are free. The holes left by freed copies keep whole zframes alive.
+  - b52 DR: 1.64 MiB of copies and deltas sat in 32 zframes (2 MiB). Beyond per-handle rounding that is ~4.5 frames that could hold resident pages: fewer faults per update.
+- **dc_zr_compact** (dc_zram.c).
+  - It takes the zframe with the fewest blocks in use and moves every handle that has a block there into free blocks of the other zframes. Allocation is blk_alloc: consecutive blocks in the fullest zframe first, with the target zframe excluded.
+  - Handles keep their numbers, so patches, retained copies and deltas are unaffected. It runs only when the other zframes have room for all of its blocks.
+  - Every user of a zram pointer (dc_zr_ptr / decode) runs with IRQs off, and so does compaction, so no reader sees a block move.
+- **anon_evict** compacts one zframe per unit when three things hold: the reserve is full, nothing is left to prefetch, and at least 48 blocks (1.5 zframes) are free. So 16 or more blocks stay free for the next stores after the reap. Each unit copies at most 62 KiB.
+- **Census.** The "anon: bg evict" line adds zframes, compactions, free blocks and zero-fill backings (fresh pages zeroed on the fault path). The zero-fill count decides whether a pre-zeroed reserve is worth adding.
+- **4 KiB touch census, PROF builds only** (dc_prof_dump linked; weak reference).
+  - **Mapping.** A demand-restored page is mapped with 4 KiB UTLB entries for ~200 ms (TRK64 = 3 now64 units, about 6 game frames). Each first touch of a 4 KiB part is a miss that sets its bit.
+  - **End of tracking.** The first miss after that window, or the eviction, ends it. The page is mapped 64 KiB again after a full UTLB flush, because 4 KiB and 64 KiB entries over the same range would be a multiple hit on hardware.
+  - **"anon: pg" lines.** Per window: `anon: pg w<N> <va8>:<restores>:<mask4> ...`, one item per page restored in the window. The mask is the 4 KiB parts its residencies touched. Format as parsed by tests/mem/heapws.py.
+  - **"anon: touch" line.** A histogram of restored pages by the number of parts touched (0-16).
+  - **Purpose.** Few parts per restored page means 4 KiB residency would cut the heap working set (carve: ~210 pages wanted vs ~128 frames).
+- **Tests.**
+  - tests/mem/zrtest.c compaction: a fragmented 4-zframe store compacts to 2 zframes, and every live handle reads back exactly.
+  - tests/mem/deltatest.c defines dc_prof_dump, so every test runs with the census (4 KiB maps) on. touch_census checks it counted.
+
 ## Needs physical hardware
 
 - UTLB/ITLB miss cost: the emulator gives 4.2 µs per soft miss including a flush.

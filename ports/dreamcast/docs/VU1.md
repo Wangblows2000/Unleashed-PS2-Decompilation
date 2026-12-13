@@ -492,6 +492,21 @@ and GS-PVR identical): objects 91.6 -> 91.5 ms, terrain 67.0 -> 66.8, 1x 159.0 -
 4x 660.7 -> 659.4 (-0.1 to -0.4 %). UNPACK stage (profile builds, build-vu1/pv/run_spc0 -> build-vu1/pv4/run_spc4):
 terrain 3.44 -> 3.09 ms, 1x 10.96 -> 10.41 ms per frame.
 
+VIF1 per-code cost (2026-12-13, integration7). Dragon Road (b52 run window, laptop profile): ~890 VU1 runs/s of ~13
+vertices, ~3 UNPACKs each, so per-run overhead dominates (VU1 code 7.9 % of busy CPU; vif_stream + vif_dispatch +
+dc_vu1_vifcode 4.0 %). Changes, all exact:
+- `dc_vu1_vif1_run`: vif_stream (dc_ps2hw.c) hands each packet's run of complete VIF1 codes to dc_vu1.c in one call
+  (same payload lengths, counters, STCYCL snoop); the per-code path keeps DIRECT*, split payloads and unhandled codes.
+  tests/vu1/vif1run_eq.c: 60 random streams in qword packets (with 2-word tag code packets), 124k UNPACKs, 39k split
+  payloads, every packet's VU memory / counters / GIF bytes identical to the per-code path; 6 mutants caught.
+- Mesh entry: the STCYCL / STMOD test cached (`vif.fast`, `vif.st`, kept by `vif_cyc`), and V4-8 (prelit colours) taken
+  there instead of `unpack()`.
+- `qcopy`: two qwords per iteration with pre-decrement pair stores (5.5 instead of 8 SH-4 instructions per qword).
+- unpack_eq: 400,000 commands identical to the previous dc_vu1.c (host); `-DUNPACK_EQ_SUM` SH-4 build in flycast
+  (source 8-byte aligned or 4 off at random: both copy paths) gives the host's hash. tests/dma viftest: 0 fails.
+- `VU1:` line in the HW report (every 10 s): runs, native, handed back, library path, clipped triangles, direct TA
+  packets, XGKICKs, UNPACKs, MSCAL, dispatch misses, programs used (cumulative).
+
 Lazy UNPACK (analysis, 2026-12-08; not implemented): the kernels would read the VIF source and VU memory would be
 written only when something else can read it. Ceiling: the UNPACK stage, 294 ns/v in the objects phase and 386 ns/v
 at 1x (11.0 ms of a 175 ms 1x frame, b19 profile build). Exact only with all of:

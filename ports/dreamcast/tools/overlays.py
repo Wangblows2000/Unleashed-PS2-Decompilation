@@ -690,7 +690,7 @@ def run_image(args):
 
 def run_hot(args):
     """PROF serials (tools/prof: 'PROF R pc pr n ...' triples) -> HOT: every overlay function a sample's pc or pr falls in,
-    by the image ELFs of --out (img/<NAME>.elf, linked at the run-time windows). Overlays seen replace their lines."""
+    by the image ELFs of --out (img/<NAME>.elf, linked at the run-time windows), merged into the file (sample counts add up)."""
     img = os.path.join(args.out, 'img'); syms = []
     for n in NAMES:
         e = os.path.join(img, f'{n}.elf')
@@ -711,11 +711,15 @@ def run_hot(args):
                         hits.setdefault(syms[i][2], {}).setdefault(syms[i][3], 0); hits[syms[i][2]][syms[i][3]] += 1
     old = open(HOT).read().splitlines() if os.path.exists(HOT) else []
     head = [l for l in old if l.startswith('#')]
-    keep = [l for l in old if not l.startswith('#') and l.split() and l.split()[0] not in hits]
+    tot = {}
+    for l in old:
+        f = l.split()
+        if len(f) >= 3 and not l.startswith('#'): tot[(f[0], int(f[1], 16))] = int(f[2])
+    for n, h in hits.items():
+        for a, c in h.items(): tot[(n, a)] = tot.get((n, a), 0) + c
     if not head: head = ['# hot overlay functions (tools/overlays.py hot, from PROF samples of gameplay runs): NAME PS2-address samples',
                          '# the image link puts them + their direct callees first in the window (fewer pages per game update)']
-    rows = keep + [f'{n} {a:08X} {c}' for n in sorted(hits) for a, c in sorted(hits[n].items())]
-    open(HOT, 'w').write('\n'.join(head + sorted(rows)) + '\n')
+    open(HOT, 'w').write('\n'.join(head + [f'{n} {a:08X} {c}' for (n, a), c in sorted(tot.items())]) + '\n')
     for n in sorted(hits): print(f'hot: {n}: {len(hits[n])} functions, {sum(hits[n].values())} samples')
 
 def run_roots(args):

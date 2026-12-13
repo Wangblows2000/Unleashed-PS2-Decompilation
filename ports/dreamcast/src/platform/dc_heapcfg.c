@@ -110,6 +110,200 @@ static void fit(uint32_t cfg) {
            dev ? ", DEV RAM32: PLAYER/PARTICLE/AREA1-3 x0.25" : "", (unsigned)(block - nf));
 }
 
+#ifdef DC_HEAPLOG
+/* Game heap owner log, PROF builds only (Makefile: -DDC_HEAPLOG on this object, func_000D54F0 wrapped). Input of
+ * tests/mem/heapws.py, which joins it with src/mem's per-page restore lines to name the allocations on the pages that
+ * cycle through zram. Heap_Alloc and operator delete (func_000D54F0) keep a table of live allocations; the first
+ * event after each HL_MS period prints a dump (numbers hex):
+ *   HL P <period> <ms> <live> <live KiB> <lost>         period header; lost = events not recorded (table full, busy)
+ *   HL O <idx> <heap> <ra0> <ra1>                        new owner: heap id on top of the game's heap stack, Heap_Alloc's
+ *                                                        caller, next code word up the stack (requester behind thunks)
+ *   HL F <addr> ...                                      frees of allocations already printed with HL A
+ *   HL A <addr>,<size>,<owner> ...                       allocations alive at the period end, printed once (at most
+ *                                                        HL_AMAX per dump: a load burst spreads over a few periods)
+ *   HL S <owner>,<count>,<bytes>,<page>.<page>...[+] ... allocations made and freed within the period, per owner
+ *                                                        (64 KiB pages va >> 16, at most HL_SPG, '+' = more)
+ *   HL R <cfg> <base>,<size> x12                         heap config applied: heaps 2-11 restart empty
+ * Not an event stream: the serial runs at 115200 baud (11.5 KB/s, shared with PROF and anon lines), so a long-lived
+ * allocation costs one HL A entry (~18 B) and churn one HL S entry per owner and period. Cost: ~158 KiB .bss (2.5 fewer
+ * ANON frames in PROF builds); serial only, the game's allocator is unchanged. */
+#define HL_BITS 14
+#define HL_N    (1u << HL_BITS)  /* live allocations tracked */
+#define HL_NO   1024u            /* owners (10 bits of hl_ent.s) */
+#define HL_NS   256u             /* owners with churn per period */
+#define HL_SPG  6
+#define HL_NF   1024u            /* frees of printed allocations per period */
+#define HL_AMAX 1500u            /* HL A entries per dump (~27 KB, 2.4 s of serial) */
+#define HL_MS   2000u            /* = the anon window period (src/mem) */
+/* a: address | 1 used | 2 printed (Heap_Alloc results are 4-aligned); s: owner << 22 | words (size + 3) >> 2 */
+typedef struct { uint32_t a, s; } hl_ent;
+typedef struct { uint16_t owner, npg; uint32_t n, bytes; uint16_t pg[HL_SPG]; } hl_churn;
+static hl_ent hl_tab[HL_N];
+static uint32_t hl_own[HL_NO][3], hl_nown, hl_own_printed;
+static uint16_t hl_oh[2 * HL_NO];                           /* owner hash: index + 1 */
+static hl_churn hl_ch[HL_NS];
+static uint32_t hl_nch, hl_fr[HL_NF], hl_nfr, hl_live, hl_live_bytes, hl_period;
+static volatile uint32_t hl_lost;
+static uint64_t hl_t0;
+static mutex_t hl_mx = MUTEX_INITIALIZER;
+
+#define HL_SIZE(e) (((e)->s & 0x3FFFFFu) << 2)
+#define HL_OWN(e)  ((e)->s >> 22)
+static inline uint32_t hl_slot(uint32_t a) { return ((a >> 2) * 2654435761u) >> (32 - HL_BITS); }
+static uint32_t hl_owner(uint32_t heap, uint32_t ra0, uint32_t ra1) {
+    uint32_t h = (ra0 ^ (ra1 * 31u) ^ (heap << 27)) * 2654435761u >> 16;
+    for (uint32_t i = 0; i < 2 * HL_NO; i++) {
+        uint16_t *s = &hl_oh[(h + i) & (2 * HL_NO - 1)];
+        if (!*s) {
+            if (hl_nown == HL_NO) return HL_NO - 1;         /* full: the last owner collects the rest */
+            hl_own[hl_nown][0] = heap; hl_own[hl_nown][1] = ra0; hl_own[hl_nown][2] = ra1; *s = (uint16_t)++hl_nown;
+            return hl_nown - 1;
+        }
+        uint32_t *o = hl_own[*s - 1];
+        if (o[0] == heap && o[1] == ra0 && o[2] == ra1) return *s - 1u;
+    }
+    return HL_NO - 1;
+}
+static void hl_churn_add(uint32_t owner, uint32_t addr, uint32_t size) {
+    hl_churn *c = 0;
+    for (uint32_t i = 0; i < hl_nch; i++) if (hl_ch[i].owner == owner) { c = &hl_ch[i]; break; }
+    if (!c) {
+        if (hl_nch == HL_NS) c = &hl_ch[HL_NS - 1];     /* full: the last slot collects the rest */
+        else { c = &hl_ch[hl_nch++]; memset(c, 0, sizeof *c); c->owner = (uint16_t)owner; }
+    }
+    c->n++; c->bytes += size;
+    for (uint32_t p = addr >> 16, e = (addr + (size ? size - 1 : 0)) >> 16; p <= e; p++) {
+        int k = 0;
+        while (k < c->npg && k < HL_SPG && c->pg[k] != p) k++;
+        if (k < c->npg && k < HL_SPG) continue;          /* page already listed */
+        if (c->npg < HL_SPG) c->pg[c->npg] = (uint16_t)p;
+        if (c->npg <= HL_SPG) c->npg++;                  /* npg > HL_SPG: more pages than listed */
+    }
+}
+static void hl_retire(hl_ent *e) {                          /* e leaves the table through a free */
+    if (e->a & 2) { if (hl_nfr < HL_NF) hl_fr[hl_nfr++] = e->a & ~3u; else hl_lost++; }
+    else hl_churn_add(HL_OWN(e), e->a & ~3u, HL_SIZE(e));
+    hl_live--; hl_live_bytes -= HL_SIZE(e);
+}
+static void hl_del_at(uint32_t i) {                         /* linear probing: backward-shift deletion */
+    hl_tab[i].a = 0;
+    for (uint32_t j = i;;) {
+        j = (j + 1) & (HL_N - 1);
+        if (!(hl_tab[j].a & 1)) return;
+        uint32_t k = hl_slot(hl_tab[j].a & ~3u);         /* j's home slot: the hole i lies in [k, j) -> move back */
+        if (((j - k) & (HL_N - 1)) >= ((j - i) & (HL_N - 1))) { hl_tab[i] = hl_tab[j]; hl_tab[j].a = 0; i = j; }
+    }
+}
+static void hl_put(uint32_t addr, uint32_t size, uint32_t owner) {
+    if ((addr & 3) || size >= 0x1000000u) { hl_lost++; return; }
+    for (uint32_t i = 0, h = hl_slot(addr); i < 64; i++) {
+        hl_ent *e = &hl_tab[(h + i) & (HL_N - 1)];
+        if ((e->a & 1) && (e->a & ~3u) != addr) continue;
+        if (e->a & 1) hl_retire(e);                      /* same address live again: its free was not seen */
+        e->a = addr | 1; e->s = owner << 22 | (size + 3) >> 2;
+        hl_live++; hl_live_bytes += size;
+        return;
+    }
+    hl_lost++;                                           /* probe too long: table too full */
+}
+static void hl_free(uint32_t addr) {
+    for (uint32_t i = 0, h = hl_slot(addr); i < HL_N; i++) {
+        uint32_t s = (h + i) & (HL_N - 1);
+        if (!(hl_tab[s].a & 1)) return;                  /* untracked (wiped heap, lost) */
+        if ((hl_tab[s].a & ~3u) != addr) continue;
+        hl_retire(&hl_tab[s]);
+        hl_del_at(s);
+        return;
+    }
+}
+static void hl_dump(uint64_t now) {
+    char line[256];
+    int n = 0, len = 0;
+    printf("HL P %lx %lx %lx %lx %lx\n", (unsigned long)hl_period, (unsigned long)now, (unsigned long)hl_live,
+           (unsigned long)(hl_live_bytes >> 10), (unsigned long)hl_lost);
+    for (; hl_own_printed < hl_nown; hl_own_printed++)
+        printf("HL O %lx %lx %08lx %08lx\n", (unsigned long)hl_own_printed, (unsigned long)hl_own[hl_own_printed][0],
+               (unsigned long)hl_own[hl_own_printed][1], (unsigned long)hl_own[hl_own_printed][2]);
+    for (uint32_t i = 0; i < hl_nfr; i++) {
+        len += snprintf(line + len, sizeof line - len, " %lx", (unsigned long)hl_fr[i]);
+        if (len > 110 || i + 1 == hl_nfr) { printf("HL F%s\n", line); len = 0; }
+    }
+    hl_nfr = 0;
+    for (uint32_t i = 0, na = 0; i < HL_N && na < HL_AMAX; i++) {
+        hl_ent *e = &hl_tab[i];
+        if ((e->a & 3) != 1) continue;
+        e->a |= 2; na++;
+        len += snprintf(line + len, sizeof line - len, " %lx,%lx,%lx", (unsigned long)(e->a & ~3u),
+                        (unsigned long)HL_SIZE(e), (unsigned long)HL_OWN(e));
+        if (++n == 6) { printf("HL A%s\n", line); n = len = 0; }
+    }
+    if (n) printf("HL A%s\n", line);
+    len = 0;
+    for (uint32_t i = 0; i < hl_nch; i++) {
+        hl_churn *c = &hl_ch[i];
+        len += snprintf(line + len, sizeof line - len, " %x,%x,%lx,", c->owner, (unsigned)c->n, (unsigned long)c->bytes);
+        for (int k = 0; k < c->npg && k < HL_SPG; k++) len += snprintf(line + len, sizeof line - len, k ? ".%x" : "%x", c->pg[k]);
+        if (c->npg > HL_SPG) line[len++] = '+', line[len] = 0;
+        if (len > 110 || i + 1 == hl_nch) { printf("HL S%s\n", line); len = 0; }
+    }
+    hl_nch = 0;
+    hl_period++;
+}
+static int hl_lock(void) {                                  /* never blocks a game thread: a busy log drops the event */
+    if (irq_inside_int() || mutex_trylock(&hl_mx)) { hl_lost++; return 0; }
+    return 1;
+}
+static void hl_unlock(void) {
+    uint64_t now = timer_ms_gettime64();
+    if (!hl_t0) hl_t0 = now;
+    if (now - hl_t0 >= HL_MS) { hl_t0 = now; hl_dump(now); }
+    mutex_unlock(&hl_mx);
+}
+void dc_heaplog_free(uint32_t p) {                          /* operator delete; DIAG builds call it from their wrap */
+    if (!p || !hl_lock()) return;
+    hl_free(p);
+    hl_unlock();
+}
+static void hl_cfg(uint32_t cfg) {                          /* after the original config apply: heaps 2-11 are empty */
+    uint32_t lo = W32(HEAP_DESC), hi = W32(HEAP_DESC + 0x30) + W32(HEAP_DESC + 0x30 + 4);
+    char line[256];
+    int len;
+    if (!hl_lock()) return;
+    for (uint32_t i = 0; i < HL_N;) {                    /* drop heaps 2-11 (no frees come for them) */
+        uint32_t a = hl_tab[i].a & ~3u;
+        if ((hl_tab[i].a & 1) && (a < lo || a >= hi)) { hl_live--; hl_live_bytes -= HL_SIZE(&hl_tab[i]); hl_del_at(i); continue; }
+        i++;
+    }
+    len = snprintf(line, sizeof line, "HL R %lx", (unsigned long)cfg);
+    for (int k = 0; k < NHEAP; k++)
+        len += snprintf(line + len, sizeof line - len, " %lx,%lx", (unsigned long)W32(HEAP_DESC + k * 0x30),
+                        (unsigned long)W32(HEAP_DESC + k * 0x30 + 4));
+    printf("%s\n", line);
+    mutex_unlock(&hl_mx);
+}
+/* sp: the Heap_Alloc wrap's stack pointer. Above it lie the wrap's saved return address (ra0) and then the caller's
+ * frame; its first SH-4 code word ([0x8c010000, _etext) or .cold 0x40000000, even) is taken as ra1 (game data holds
+ * PS2 addresses, never SH-4 code addresses; cf. dc_code_stack_scan). */
+static void __attribute__((noinline)) hl_alloc(uint32_t r, uint32_t size, uint32_t heap, uint32_t ra0, uintptr_t sp) {
+    const uint32_t *w = (const uint32_t *)(sp & ~(uintptr_t)3), *e = w + 256;
+    uint32_t ra1 = 0;
+    if (!r || !hl_lock()) return;
+    while (w < e && *w != ra0) w++;
+    for (; w < e; w++)
+        if (*w != ra0 && !(*w & 1) && ((*w >= 0x8c010000u && *w < (uint32_t)(uintptr_t)&_etext) ||
+                                       (*w >= 0x40000000u && *w < 0x41000000u))) { ra1 = *w; break; }
+    hl_put(r, size, hl_owner(heap, ra0, ra1));
+    hl_unlock();
+}
+#ifndef DC_DIAG
+extern void __real_func_000D54F0(void *);
+void __wrap_func_000D54F0(void *p) {                        /* operator delete (DIAG builds: dc_diag_cd.c) */
+    dc_heaplog_free((uint32_t)(uintptr_t)p);
+    __real_func_000D54F0(p);
+}
+#endif
+#endif
+
 uint32_t __wrap_func_000D61D0(uint32_t cfg, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1,
                               uint32_t t2, uint32_t t3, float f12, float f13, float f14, float f15, float f16,
                               float f17, float f18, float f19) {
@@ -127,6 +321,9 @@ uint32_t __wrap_func_000D61D0(uint32_t cfg, uint32_t a1, uint32_t a2, uint32_t a
         int bad = b < base || b + s > end || (int32_t)s < 0;
         if (bad || cfg == 0) printf("DC heap %-10s 0x%08X +0x%06X%s\n", names[i], (unsigned)b, (unsigned)s, bad ? "  OUT OF BLOCK" : "");
     }
+#ifdef DC_HEAPLOG
+    hl_cfg(cfg);
+#endif
     return r;
 }
 
@@ -141,6 +338,10 @@ uint32_t __wrap_Heap_Alloc(uint32_t size, int b, int c, int d) {
     uint32_t prev5 = W32(HEAP_DESC + 1 * 0x30 + 5 * 4);
 #endif
     uint32_t r = __real_Heap_Alloc(size, b, c, d);
+#ifdef DC_HEAPLOG
+    { uintptr_t sp; __asm__ volatile("mov r15, %0" : "=r"(sp));
+      hl_alloc(r, size, h, (uint32_t)(uintptr_t)__builtin_return_address(0), sp); }
+#endif
 #ifdef DC_DIAG
     if (h == 1) { hist[hn & 15][0] = size; hist[hn & 15][1] = r; hist[hn & 15][2] = (uint32_t)__builtin_return_address(0); hn++; }
     if (h == 1 && !r) {   /* DIAG: free-list block at failure + recent STATIC allocations */

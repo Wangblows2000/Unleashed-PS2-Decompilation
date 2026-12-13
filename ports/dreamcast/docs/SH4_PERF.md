@@ -45,6 +45,12 @@ mode; stock 16 MiB only now, `RAM32=1` is a hard error) unless marked otherwise.
   call instruction, plus .cold addresses: a page-in in progress shows the faulting function). `PROF IN` / `PROF I`
   lines; `tools/prof/idlewhy.py SERIAL ELF --fields A-B`: per thread the share of idle samples in each blocking call
   chain, and the .cold pages / functions on blocked stacks.
+- [kernel] thread profile (2026-12-13): `PROF K pc n` = the samples of each PC taken in tid 1 (the thread that ran
+  main() = EE thread 1, the game's main loop; not KOS internals). `tools/prof/kthread.py SERIAL > OUT` turns them into
+  the P records of a copy, then symbolize.py OUT ELF gives the main thread's functions / classes. Interrupt handlers
+  are never sampled: KOS does not nest interrupts, so a tick inside a handler or a masked section is taken at the next
+  unmasked instruction and charged there (b52 DR: samples arrive at the full 997 Hz, so no handler or masked stretch
+  swallows a whole tick period; their time shows up at the code that unmasks, e.g. after a context switch).
 - Serial rate switch (fixed 2026-12-08): writing SCBRR2 while another thread's byte was in flight wedged flycast's
   SCIF for the rest of the run (b17: no serial output after the dump preempted a GS-PVR report mid-line; the game
   ran on). The dump now drains the FIFO, waits for TEND and changes the rate with TE/RE off (KOS scif_init order).

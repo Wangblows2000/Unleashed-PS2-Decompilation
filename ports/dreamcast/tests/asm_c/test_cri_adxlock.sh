@@ -2,7 +2,8 @@
 # Differential test of the native CRI ADXPS2 lock / unlock (src/platform/cri_adxlock_dc.c) against gamelink's mips2c
 # translation of the original MIPS (tests/asm_c/test_cri_adxlock.cpp), plus two mutants that must be detected
 # (lock without the nest reload after the syscalls; unlock reading the saved priority before GetThreadId; SJ unlock
-# passing its a2 instead of a0 to the callback).
+# passing its a2 instead of a0 to the callback; owner-2 unlock thunk passing owner 4). SJ ops go directly or through
+# the six owner thunks.
 # usage (from ports/dreamcast): tools/memguard.sh 600 sh tests/asm_c/test_cri_adxlock.sh [MIPS2C_DIR] [SCENARIOS] [STEPS]
 #   MIPS2C_DIR: default build/game/mips2c (a gamelink build); OUT dir: $CRI_ADXLOCK_OUT (default build-sched/cri_adxlock)
 #   The game link no longer translates these units (sdk_map aliases them to the native code): a unit missing there is
@@ -12,7 +13,7 @@ set -e
 T=$(cd "$(dirname "$0")" && pwd); PORT=$(cd "$T/../.." && pwd)
 M=${1:-$PORT/build/game/mips2c}; O=${CRI_ADXLOCK_OUT:-$PORT/build-sched/cri_adxlock}
 mkdir -p "$O"
-U="func_006A4CF0 func_006A4D78 func_006A54E8 func_006A5550 func_006C4808 func_006C4868 func_00658150 func_006580F0 func_00658160 func_006581D0 func_006581F0"
+U="func_006A4CF0 func_006A4D78 func_006A54E8 func_006A5550 func_006C4808 func_006C4868 func_00658150 func_006580F0 func_00658160 func_006581D0 func_006581F0 func_006C48F8 func_006C4928 func_006C4958 func_006C4910 func_006C49A0 func_006C49D0"
 objs=""
 for u in $U; do
     s=$M/$u.cpp
@@ -32,7 +33,9 @@ sed 's/^        n = W(NEST);$/        \/* mutant: no reload *\//' "$N" > "$O/mut
 sed 's/^        int32_t id = (int32_t)dc_ps2k_ee_get_tid();$/        int32_t sp = W(SVPRIO), id = (int32_t)dc_ps2k_ee_get_tid();/; s/^        dc_ps2k_ee_change_prio((uint32_t)id, (uint32_t)W(SVPRIO));$/        dc_ps2k_ee_change_prio((uint32_t)id, (uint32_t)sp);/' "$N" > "$O/mutant2.c"
 grep -q 'W(SJU_FN + 4), a1, a0, a3' "$N" || { echo "mutant 3 anchor not found"; exit 1; }
 sed 's/W(SJU_FN + 4), a1, a0, a3/W(SJU_FN + 4), a1, a2, a3/' "$N" > "$O/mutant3.c"
-for m in 1 2 3; do
+grep -q '^SJ_THUNK(dc_cri_sj_unlock_o2, dc_cri_sj_unlock, 2u)' "$N" || { echo "mutant 4 anchor not found"; exit 1; }
+sed 's/^SJ_THUNK(dc_cri_sj_unlock_o2, dc_cri_sj_unlock, 2u)/SJ_THUNK(dc_cri_sj_unlock_o2, dc_cri_sj_unlock, 4u)/' "$N" > "$O/mutant4.c"
+for m in 1 2 3 4; do
     gcc -O1 -w -c "$O/mutant$m.c" -o "$O/mutant$m.o"
     g++ -O1 -w "$T/test_cri_adxlock.cpp" $objs "$O/mutant$m.o" -o "$O/test_mutant$m"
     if "$O/test_mutant$m" 20000 40 > "$O/mutant$m.log"; then echo "mutant $m NOT detected"; exit 1; fi

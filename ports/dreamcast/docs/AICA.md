@@ -329,6 +329,27 @@ from the pack, t=..` per bank (VoiceTrans count, reads, disc/sound-RAM us, max V
 stats line; `AICA MISS se-bank` = a bank without stub or not in the pack (build bug). Host test: `make test_sebank`.
 Disc: +12.1 MB pack, AFS shrinks by the parts' compressed size (ratio 0.8): about +2.4 MB net.
 
+## IOP driver translation cost (irx2c gcache, 2026-12-13)
+b52 DR profile: sndfi_call 2.9 % of non-idle CPU (iop thread 3.2 %, iop-timer 0.4 %; `IMP_sifman_7` status-block copy
+2.2 %, iop_env.c). By PC most sndfi_call samples sit in the tick thread F_0a8c8: the 64 x 30-byte voice parameter
+copy into the status block, the 48-voice scans and the clear loops. Each byte store there goes through a heap pointer,
+so the compiler reloaded the two .bss pointers it is based on (0x130c0 work area, 0x130c8 voice/status block) after
+every store: `MW(B + a)` may alias it. irx2c now keeps such image words in C variables (gcache, src/aica/tools/irx2c.py):
+a word qualifies when every access is an exact lw/sw (lui + LO16, no index, no sub-word access), it holds no relocated
+pointer, and no image address that may be written through (addiu-formed and stored/passed on, indexed store, data
+pointer) lies in its section at or below it. Stores write the variable and the image, so reads through pointers (the
+RPC reply buffer 0x130c4) stay exact. SNDFI: 5 words 0x130c0..0x130d0, 1214 loads/stores; the copy loop goes from 8 to
+2-3 SH-4 instructions per byte. Same per-tick work, same imports in the same order.
+- Exactness: `irx2c.py IN OUT PREFIX --check` compares the variable with the image word at every load and after every
+  import call (`IRX2C-GMISS` serial lines). tests/aica `test_sndf_chk.elf`: none (Deck, 4010 ticks, 20 SEs).
+- test_sndf_conv (flycast, Deck): IOP busy 3.00 % -> 2.77 % of the SH-4 (577 -> 534 ms in 19.2 s, 4013/4009 ticks),
+  keyon 20 / keyoff 15 / AICA writes 488 in both; sampled sndfi_call 33 -> 22 in the bank-load window.
+- Timer: SNDFI programs hard-timer compare 720 (F_0bcc0: rate x 720 / 48000), prescale 256, sysclock source: 5 ms.
+  iop-timer calls the handler at that period and the handler (F_0a844) wakes the tick thread once per tick, as on the
+  IOP: no extra wakes.
+- tests/aica Makefile: the generated driver is compiled with -I src/aica, and `anon_none.c` (no ANON pool) is linked,
+  so the test ELFs build again after sndf.c / aica_ast.c started carving ANON memory.
+
 ## Next (2026-12-10, after the b44 cut)
 1. **SNDFI IOP -> EE copies.** `sceSifSetDma` from SNDFI (`IMP(sifman_7)`, src/aica/iop_env.c) is a CPU memcpy into the
    TLB-mapped PS2 window. title_bgm (w1 relink + counters): the IOP hard timer runs at the original 200 Hz

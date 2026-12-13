@@ -43,6 +43,24 @@ static int rec(int u, uint32_t code, const uint32_t *d, uint32_t avail) {
 int dc_vu1_vifcode(uint32_t code, const uint32_t *d, uint32_t avail) { return rec(1, code, d, avail); }
 int dc_vu0_vifcode(uint32_t code, const uint32_t *d, uint32_t avail) { return rec(0, code, d, avail); }
 void dc_vu1_init(void) {}
+void dc_vu1_report(void) {}
+/* dc_vu1.c's VIF1 code run over the recording stub: the same stop rules (DIRECT*, split payload, unhandled code) */
+uint32_t dc_vu1_vif1_run(const uint32_t *w, uint32_t nwords, unsigned *vifcnt, unsigned *ubytes, unsigned *mbytes,
+                         uint32_t *c, uint32_t *l) {
+    uint32_t left = nwords;
+    while (left) {
+        const uint32_t code = w[0], cmd = (code >> 24) & 0x7F;
+        if (cmd == 0x50 || cmd == 0x51) break;
+        const uint32_t dw = payload(1, code);
+        if (dw >= left) break;
+        if (rec(1, code, w + 1, dw) < 0 && cmd) break;
+        vifcnt[cmd >= 0x60 ? 0x60 : cmd]++;
+        if (cmd == 0x01) { *c = code & 0xFF; *l = (code >> 8) & 0xFF; }
+        if (cmd >= 0x60) *ubytes += dw * 4; else if (cmd == 0x4A) *mbytes += dw * 4;
+        w += 1 + dw; left -= 1 + dw;
+    }
+    return nwords - left;
+}
 /* EE view of the VU memories (dc_vumem.h; dc_vu1.c in the game): plain storage here */
 static uint32_t vumem_stub[0x10000 / 4];
 uint32_t *dc_vu_ee_ptr(uint32_t ea) { return &vumem_stub[(ea & 0xFFFF) >> 2]; }

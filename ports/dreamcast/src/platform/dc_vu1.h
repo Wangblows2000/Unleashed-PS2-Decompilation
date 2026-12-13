@@ -52,6 +52,11 @@ extern dc_vu1_t dc_vu1;
 void dc_vu1_init(void);                  /* FBRST reset: clears VIF1 state, micro memory map */
 /* Handle one VIF1 code. data = words following the code, avail = words available. Returns words consumed or -1. */
 int  dc_vu1_vifcode(uint32_t code, const uint32_t *data, uint32_t avail);
+/* VIF1: every complete code (+ payload) of w[0..nwords) as vif_stream's per-code path would handle it; returns the words
+ * consumed (stops before DIRECT*, a split payload or an unhandled code).  cl / wl: the caller's snooped STCYCL. */
+uint32_t dc_vu1_vif1_run(const uint32_t *w, uint32_t nwords, unsigned *vifcnt, unsigned *ubytes, unsigned *mbytes,
+                         uint32_t *cl, uint32_t *wl);
+void dc_vu1_report(void);                /* "VU1:" cumulative counters line (dc_ps2hw.c report) */
 void dc_vu1_run(uint32_t entry);         /* start VU1 at micro address (MSCAL semantics for TOPS/ITOP not applied) */
 void dc_vu1_xgkick(dc_vu1_t *v, uint32_t qaddr);
 

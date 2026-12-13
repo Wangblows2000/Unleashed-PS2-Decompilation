@@ -66,5 +66,7 @@ void __wrap_func_000D54F0(void *p) {
                    (unsigned)*(volatile uint32_t *)(uintptr_t)(q + 4), (unsigned)*(volatile uint32_t *)(uintptr_t)(q + 8),
                    (unsigned)*(volatile uint32_t *)(uintptr_t)(q + 12));
     }
+    extern void dc_heaplog_free(uint32_t) __attribute__((weak));   /* PROF builds: dc_heapcfg.c owner log */
+    if (dc_heaplog_free) dc_heaplog_free(a);
     __real_func_000D54F0(p);
 }

@@ -23,7 +23,7 @@ DEF = re.compile(r'^extern "C" (u32|u64|f32) (\w+)\((.*)\) \{$', re.M)
 CAST = re.compile(r'\(\((u32|f32|u64) \(\*\)\(([^()]*)\)\)&(\w+)\)\(')
 FNP = re.compile(r'\(\(MIPS_FN_([IF])\)\(&(\w+)\)\)\(')
 RES = re.compile(r'\(\(MIPS_FN_([IF])\)\(mips_resolve(_w)?\(')
-FRAME = re.compile(r'u8 frame\[(\d+)\] __attribute__\(\(aligned\(16\)\)\);')
+FRAME = re.compile(r'u8 frame\[(\d+)\] __attribute__\(\(aligned\((?:16|4)\)\)\);')   # 4: no 128-bit frame access (mips2c B55-R)
 U8F8 = ', '.join(['u32'] * 8 + ['f32'] * 8)
 stubs = {}     # stub name -> (rt, [arg types], callee)
 dummies = set()
@@ -85,6 +85,10 @@ for u in units:
     sa, sb = (open(os.path.join(d, u)).read() for d in (adir, bdir))
     if sa.startswith('#error') or sb.startswith('#error') or '\n#error' in sa or '\n#error' in sb: skipped += 1; continue
     if sa == sb and not allu: ident += 1; continue   # byte-identical translation: nothing to compare
+    # a translator that trims frame[] (mips2c B55-R) must not move the frame: both variants push the larger size,
+    # so frame addresses (r_sp values stored, published, passed) stay identical
+    fsz = iter(FRAME.findall(sa))
+    sb = FRAME.sub(lambda m: f'u8 frame[{max(int(m.group(1)), int(next(fsz, 0)))}] __attribute__((aligned(16)));', sb)
     ra, da = rewrite(sa); rb, db = rewrite(sb)
     # same functions and return types; the parameter lists may differ by a class-wise prefix (a patch narrowing a
     # definition to its argument mask): both variants then get the same argument vectors, each its own prefix

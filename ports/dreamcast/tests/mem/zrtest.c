@@ -121,6 +121,20 @@ int main(int argc, char **argv) {
             ok &= hc != 0 && !dc_zr_ptr(hc);
             if (hc) { dc_zr_get(hc, got); ok &= !memcmp(got, src + 5, 9000); chained += !dc_zr_ptr(hc); }
             for (unsigned k = 1; k < nf; k += 2) { dc_zr_get(f1[k], got); ok &= !memcmp(got, src + k, 1000); }
+            /* compaction: the emptiest zframe's handles move into the holes of the others, it empties and is reaped */
+            for (unsigned k = 12; k < 18; k++) dc_zr_free(h[k]);   /* room in the other zframes */
+            uint32_t z0 = dc_zr_frames(), fb0 = dc_zr_free_blocks(), reaped = 0, okc = 1;
+            while (dc_zr_compact()) while (dc_zr_reap()) reaped++;
+            for (unsigned k = 1; k < nf; k += 2) { dc_zr_get(f1[k], got); okc &= !memcmp(got, src + k, 1000); }
+            if (hc) { dc_zr_get(hc, got); okc &= !memcmp(got, src + 5, 9000); }
+            for (unsigned k = 1; k < 12; k += 2) {
+                uint32_t n = dc_zr_len(h[k]);
+                dc_zr_get(h[k], got);
+                okc &= n == 3000 + k * 1500 && !memcmp(got, src + k * 97, n);
+            }
+            printf("INFO compaction: zframes %lu -> %lu (reaped %lu), free blocks %lu -> %lu\n", (unsigned long)z0, (unsigned long)dc_zr_frames(),
+                   (unsigned long)reaped, (unsigned long)fb0, (unsigned long)dc_zr_free_blocks());
+            CHECK("compaction", okc && reaped >= 1 && dc_zr_frames() == z0 - reaped, "okc %d reaped %lu", (int)okc, (unsigned long)reaped);
         }
         printf("INFO block store: contiguous %d chained %d\n", cont, chained);
         CHECK("block_store", ok && cont > 0 && chained > 0, "ok %d cont %d chained %d", ok, cont, chained);

@@ -33,7 +33,7 @@
 #define NTHD 32
 #define PROBES 24
 
-typedef struct { uint32_t pc, n; } pc_ent;
+typedef struct { uint32_t pc, n, nk; } pc_ent;   /* nk: samples of the [kernel] thread (tid 1 = the EE main thread) */
 typedef struct { uint32_t pc, pr, n; } pr_ent;
 typedef struct { int tid; uint32_t n; kthread_t *t; } th_ent;
 static pc_ent *pcs;   /* malloc'd at start (128 KiB + 192 KiB with the defaults) */
@@ -157,10 +157,13 @@ static void prof_isr(irq_t src, irq_context_t *cx, void *data) {
 #endif
     uint32_t pc = cx->pc, pr = cx->pr;
     n_samples++;
+    kthread_t *t = thd_current;
+    int tid = t ? (int)t->tid : -1;
+    const uint32_t kk = tid == 1;
     uint32_t h = hash(pc >> 1, DC_PROF_PC_BITS), k;
     for (k = 0; k < PROBES; k++, h = (h + 1) & (NPC - 1)) {
-        if (pcs[h].pc == pc) { pcs[h].n++; break; }
-        if (!pcs[h].n) { pcs[h].pc = pc; pcs[h].n = 1; break; }
+        if (pcs[h].pc == pc) { pcs[h].n++; pcs[h].nk += kk; break; }
+        if (!pcs[h].n) { pcs[h].pc = pc; pcs[h].n = 1; pcs[h].nk = kk; break; }
     }
     if (k == PROBES) n_dropped++;
     h = hash((pc >> 1) ^ (pr * 0x9E37u), DC_PROF_PR_BITS);
@@ -168,8 +171,6 @@ static void prof_isr(irq_t src, irq_context_t *cx, void *data) {
         if (prs[h].pc == pc && prs[h].pr == pr) { prs[h].n++; break; }
         if (!prs[h].n) { prs[h].pc = pc; prs[h].pr = pr; prs[h].n = 1; break; }
     }
-    kthread_t *t = thd_current;
-    int tid = t ? (int)t->tid : -1;
     for (k = 0; k < NTHD; k++) {
         if (thds[k].n && thds[k].tid == tid) { thds[k].n++; break; }
         if (!thds[k].n) { thds[k].tid = tid; thds[k].t = t; thds[k].n = 1; break; }
@@ -266,6 +267,11 @@ void dc_prof_dump(const char *tag, int reset) {
     int cnt = 0;
     for (unsigned i = 0; i < NPC; i++) if (pcs[i].n) {
         begin("PROF P"); add_hex(pcs[i].pc); add_hex(pcs[i].n);
+        if (++cnt == 12) { flush_line(); cnt = 0; }
+    }
+    flush_line(); cnt = 0;
+    for (unsigned i = 0; i < NPC; i++) if (pcs[i].nk) {   /* the [kernel] thread's share (tools/prof/kthread.py) */
+        begin("PROF K"); add_hex(pcs[i].pc); add_hex(pcs[i].nk);
         if (++cnt == 12) { flush_line(); cnt = 0; }
     }
     flush_line(); cnt = 0;

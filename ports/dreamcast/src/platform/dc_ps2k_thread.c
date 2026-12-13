@@ -59,6 +59,11 @@
 #include <kos/mutex.h>
 #include <arch/irq.h>
 #include <string.h>
+
+/* Scheduler counters, one "ps2k:" line about every 10 s (st_report, from thread_slow): general-path syscalls by
+ * number, fast-path calls (read-only GetThreadId / Refer*, the dc_ps2k_ee_* entries) and EE token handoffs to another
+ * thread (each one a KOS context switch). Stats only: read and reset without locking. */
+static uint32_t st_sys[0x2A], st_fast, st_hand, st_slow;
 #include <errno.h>
 #ifdef DC_EESCHED_HOST
 int dc_host_async_inject(int id, kthread_t *k);   /* tests/audit/eesched/harness.c: the coroutine model's redirect */
@@ -252,6 +257,7 @@ static int sched_locked0(int me) {
         }
     }
     if (cur) thr[cur].di = dc_ee_run_di;     /* EIE is part of the EE thread context */
+    st_hand += best != cur;
     cur = best;
     dc_ee_run_k = best ? thr[best].k : NULL; dc_ee_run_di = best ? thr[best].di : 0;
     int was_mlost = 0;
@@ -768,18 +774,35 @@ int dc_ps2k_thread(int n, int32_t num, const uint32_t *a, uint32_t *ret) {
      * lock/unlock; the general path keeps its large frame out of this one. */
     if ((n == 0x2F || n == 0x30 || n == 0x31) && inited && !(n_defer | nzombie | pending)) {
         *ret = n == 0x2F ? (uint32_t)(cur ? cur : 1) : refer_status(a[0], a[1]);
+        st_fast++;
         return 1;
     }
     return thread_slow(n, num, a, ret);
 }
+static void st_report(void) {
+#ifndef DC_EESCHED_HOST
+    static uint64_t last;
+    const uint64_t now = timer_ms_gettime64();
+    if (now - last < 10000) return;
+    char b[360];
+    int o = snprintf(b, sizeof b, "ps2k: %lu ms: slow %lu fast %lu handoffs %lu | by number:", (unsigned long)(now - last),
+                     (unsigned long)st_slow, (unsigned long)st_fast, (unsigned long)st_hand);
+    for (int k = 0; k < 0x2A; k++)
+        if (st_sys[k] && o < (int)sizeof b - 16) o += snprintf(b + o, sizeof b - o, " %x:%lu", k + 0x20, (unsigned long)st_sys[k]);
+    printf("%s\n", b);
+    memset(st_sys, 0, sizeof st_sys); st_fast = st_hand = st_slow = 0; last = now;
+#endif
+}
 static int thread_slow(int n, int32_t num, const uint32_t *a, uint32_t *ret) {
     int ok = 1;
+    st_sys[n - 0x20]++;
     if (n_defer) { int me = holder(); if (me && thr[me].zap) zap_exit(me); if (me && thr[me].dsusp) dsusp_apply(me); }
     *ret = thread_call(n, num, a, &ok);
     if (ok) {
         reap();
         if (pending) dc_ps2k_thread_poll();
     }
+    if (!(++st_slow & 255)) st_report();
     return ok;
 }
 /* EE thread syscall n (0x20-0x49, thread-context number) from native platform code: exactly what ps2_syscall does for
@@ -909,7 +932,7 @@ int __wrap_mutex_unlock(mutex_t *m) {
  * (checked before anything is changed) takes dc_ps2k_thread_call. Exactness: tests/asm_c/test_ps2k_fastcalls.sh. */
 static inline int fast_ok(void) { return inited && !(n_defer | nzombie | pending); }
 /* as dc_ps2k_thread_call on return: a preemption an interrupt left pending meanwhile is taken here */
-static inline uint32_t fast_done(uint32_t r) { if (pending) dc_ps2k_thread_poll(); return r; }
+static inline uint32_t fast_done(uint32_t r) { st_fast++; if (pending) dc_ps2k_thread_poll(); return r; }
 uint32_t dc_ps2k_ee_get_tid(void) {   /* GetThreadId 0x2F */
     if (fast_ok()) return fast_done((uint32_t)(cur ? cur : 1));
     return dc_ps2k_thread_call(0x2F, 0, 0);

@@ -7,9 +7,9 @@ X := $(P)/assets/extracted/oneps2/unpacked
 IRX := $(GAME)/PS2ROOT/MODULES/SNDFI.IRX
 CF := $(KOS_CFLAGS) -I$(P)/src -Wall -O2 -fno-strict-aliasing
 AICA_SRC := iop_env iop_libsd vag_adpcm aica_sd sndf sebank
-AICA_OBJ := $(addprefix $(B)/obj/,$(addsuffix .o,$(AICA_SRC))) $(B)/obj/sndfi_gen.o
+AICA_OBJ := $(addprefix $(B)/obj/,$(addsuffix .o,$(AICA_SRC))) $(B)/obj/sndfi_gen.o $(B)/obj/anon_none.o
 
-all: $(B)/test_sndf.elf $(B)/test_sndf_conv.elf $(B)/test_ast.elf $(B)/test_ast_odd.elf $(B)/test_adxt.elf $(B)/test_movie.elf
+all: $(B)/test_sndf.elf $(B)/test_sndf_conv.elf $(B)/test_sndf_chk.elf $(B)/test_ast.elf $(B)/test_ast_odd.elf $(B)/test_adxt.elf $(B)/test_movie.elf
 
 $(B)/obj/%.o: $(P)/src/aica/%.c $(wildcard $(P)/src/aica/*.h)
 	@mkdir -p $(B)/obj
@@ -18,7 +18,7 @@ $(B)/sndfi_gen.c: $(IRX) $(P)/src/aica/tools/irx2c.py
 	python3 $(P)/src/aica/tools/irx2c.py $(IRX) $@ sndfi
 $(B)/obj/sndfi_gen.o: $(B)/sndfi_gen.c $(P)/src/aica/iop_rt.h
 	@mkdir -p $(B)/obj
-	kos-cc $(CF) -w -c $< -o $@
+	kos-cc $(CF) -I$(P)/src/aica -w -c $< -o $@
 BANKS := bank_obj_cmn=se_obj_cmn.dat bank_obj_cmn_sonic=se_obj_cmn_sonic.dat bank_system_menu=se_system_menu.dat
 $(B)/banks.S: Makefile mkbanks.py
 	@mkdir -p $(B)
@@ -39,7 +39,19 @@ $(B)/obj/banks_conv.o: $(B)/banks_conv.S
 	kos-cc -c $< -o $@
 $(B)/test_sndf_conv.elf: $(B)/obj/test_sndf.o $(B)/obj/banks_conv.o $(B)/obj/dc_dma.o $(AICA_OBJ)
 	kos-cc -o $@ $^ -lm
+# irx2c --check: the same driver with every load of an image global kept in a C variable (irx2c gcache) compared
+# with the image word; an IRX2C-GMISS serial line means the variable diverged from the original memory (expected: none)
+$(B)/sndfi_gen_chk.c: $(IRX) $(P)/src/aica/tools/irx2c.py
+	python3 $(P)/src/aica/tools/irx2c.py $(IRX) $@ sndfi --check
+$(B)/obj/sndfi_gen_chk.o: $(B)/sndfi_gen_chk.c $(P)/src/aica/iop_rt.h
+	@mkdir -p $(B)/obj
+	kos-cc $(CF) -I$(P)/src/aica -w -c $< -o $@
+$(B)/test_sndf_chk.elf: $(B)/obj/test_sndf.o $(B)/obj/banks_conv.o $(B)/obj/dc_dma.o $(filter-out %/sndfi_gen.o,$(AICA_OBJ)) $(B)/obj/sndfi_gen_chk.o
+	kos-cc -o $@ $^ -lm
 $(B)/obj/test_sndf.o: test_sndf.c
+	kos-cc $(CF) -c $< -o $@
+$(B)/obj/anon_none.o: anon_none.c
+	@mkdir -p $(B)/obj
 	kos-cc $(CF) -c $< -o $@
 $(B)/test_sndf.elf: $(B)/obj/test_sndf.o $(B)/obj/banks.o $(AICA_OBJ)
 	kos-cc -o $@ $^ -lm
@@ -65,6 +77,7 @@ $(B)/obj/dc_adx_dec.o: $(P)/src/platform/dc_adx.c $(P)/src/platform/dc_adx.h
 $(B)/obj/ast.o: $(B)/ast.S
 	kos-cc -c $< -o $@
 $(B)/obj/dc_dma.o: $(P)/src/dma/dc_dma.c $(P)/src/dma/dc_dma.h
+	@mkdir -p $(B)/obj
 	kos-cc $(CF) -I$(P)/src/dma -c $< -o $@
 $(B)/obj/test_ast.o: test_ast.c $(P)/src/aica/aica_ast.h
 	kos-cc $(CF) -c $< -o $@

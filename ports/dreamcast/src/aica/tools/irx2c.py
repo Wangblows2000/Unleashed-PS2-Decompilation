@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Ahead-of-time translation of a PS2 IOP module (IRX: relocatable MIPS-I ELF) into C for the Dreamcast SH-4.
-usage: irx2c.py IN.IRX OUT.c PREFIX
+usage: irx2c.py IN.IRX OUT.c PREFIX [--check]
 
 The original IOP code is retained instruction for instruction; only its environment is native (see iop_rt.h):
   * The module image (text+data+bss, original bytes) is a C array `PREFIX_img`; B (its address minus PREFIX_lo, the
@@ -12,6 +12,11 @@ The original IOP code is retained instruction for instruction; only its environm
   * Branch delay slots run after the condition is evaluated and before the jump, as on MIPS.
   * MIPS-I load delay slots: a use of a load's target in the next instruction is reported (none expected).
   * Calls to import stubs (`module_ordinal`) call IMP_module_ordinal() in the platform layer.
+  * gcache: image data words whose every access is an exact lw/sw (no index, no sub-word access) and that no
+    writable object can contain are also C variables G_<addr>: loads read the variable, stores write it and the
+    image (so reads through pointers, e.g. an RPC reply buffer, stay exact). The compiler can keep them in registers
+    across the module's byte stores through heap pointers (which may alias the image array, not the variable).
+    `irx2c.py IN OUT PREFIX --check` compares the variable with the image word at every load (IRX2C-GMISS lines).
   * jr through a jump table becomes a switch over the table's targets; code pointers handed to imports
     (thread entries, RPC handlers, timer handler) are dispatched by PREFIX_call(addr, ...).
 Only code reachable from the entry point, jal targets and relocated code pointers is translated (data embedded
@@ -45,7 +50,7 @@ def rd_elf(path):
             s = secs[rs]
             rel += [struct.unpack_from('<II', b, s[4] + i * 8) for i in range(s[5] // 8)]
     entry, = struct.unpack_from('<I', b, 0x18)
-    return img, t[3], t[3] + t[5], rel, entry
+    return img, t[3], t[3] + t[5], rel, entry, d[3], d[3] + d[5]
 
 def imports(img, lo, hi):
     names, i = {}, lo
@@ -99,13 +104,24 @@ def srcs(i):
     return {i.rs}
 
 def is_load(i): return i.op in (32, 33, 34, 35, 36, 37, 38)
+def is_store(i): return i.op in (40, 41, 42, 43, 46)
+SIZE = {32: 1, 36: 1, 40: 1, 33: 2, 37: 2, 41: 2, 35: 4, 43: 4, 34: 4, 38: 4, 42: 4, 46: 4}
+
+def dst(i):
+    """GPR written by a non-control instruction (None: none)"""
+    if kind(i) is not None: return None
+    if i.op == 0:
+        if i.fn in (8, 9, 12, 13, 17, 19, 24, 25, 26, 27) or 0x30 <= i.fn <= 0x36: return None
+        return i.rd or None
+    if 8 <= i.op <= 15 or is_load(i): return i.rt or None
+    return None
 
 class Tr:
     def __init__(s, path, prefix):
-        s.img, s.tlo, s.thi, rel, s.entry = rd_elf(path)
+        s.img, s.tlo, s.thi, rel, s.entry, s.dlo, s.blo = rd_elf(path)
         s.prefix = prefix
         s.imp = imports(s.img, s.tlo, s.thi)
-        s.hi16 = set(); s.r32 = []
+        s.hi16 = set(); s.r32 = []; s.lo_hi = {}
         pend = []
         s.ptrs = set()            # code addresses formed by HI16/LO16 pairs (function pointers)
         s.drefs = set()           # every address formed by a HI16/LO16 pair (data references, function pointers)
@@ -113,6 +129,7 @@ class Tr:
             t = info & 0xFF
             if t == 5: pend.append(off)
             elif t == 6:
+                s.lo_hi[off] = list(pend)
                 lo = sx16(struct.unpack_from('<I', s.img, off)[0] & 0xFFFF)
                 for h in pend:
                     s.hi16.add(h)
@@ -129,6 +146,7 @@ class Tr:
         s.funcs = {}              # entry -> sorted list of instruction addresses
         s.tables = {}             # jr address -> list of targets
         s.warn = []
+        s.gvar, s.gsite, s.check = {}, {}, False
 
     def jtable(s, a, fstart):
         """find `lui r,hi; addiu r,r,lo` and `sltiu at, x, N` before a jr through a table"""
@@ -197,6 +215,119 @@ class Tr:
         # fall-through gaps: every instruction whose predecessor is not in the body needs no label unless targeted
         return L
 
+    # ---- image globals kept in C variables -------------------------------------------------------------------
+    def exact(s, f, site):
+        """the LO16 load/store at `site` (function f) addresses exactly its symbol: its base register holds the paired
+        lui on the only path into it (no label, jump or redefinition between the lui and the access)"""
+        i = Ins(site, s.word(site)); body = s.fset[f]; L = s.lab[f]
+        for h in s.lo_hi.get(site, ()):
+            q = Ins(h, s.word(h))
+            if q.op != 15 or q.rt != i.rs or h not in body or h >= site: continue
+            ok = True
+            for a in range(h + 4, site + 4, 4):
+                if a not in body or a in L: ok = False; break
+                if a == site: break
+                j = Ins(a, s.word(a)); k = kind(j)
+                if k is not None and a + 4 == site: continue        # site is this transfer's delay slot: runs first
+                if k in ('j', 'jr', 'jal') or dst(j) == i.rs: ok = False; break
+            if ok: return True
+        return False
+
+    def succ(s, f, a):
+        """(next addresses, effect) after the instruction at a in f; effect of the control transfer whose delay slot
+        is at a: ('call', None) jal, ('tail', None) j out of the body, ('ret', None) jr ra"""
+        body = s.fset[f]; p = a - 4
+        if p in body and kind(Ins(p, s.word(p))) is not None and p != a:
+            pi = Ins(p, s.word(p)); k = kind(pi)
+            if k == 'br':
+                t = btarget(pi)
+                if (pi.op == 4 and pi.rs == 0 and pi.rt == 0) or (pi.op == 1 and pi.rt == 1 and pi.rs == 0): return [t], None
+                return [t, p + 8], None
+            if k == 'jal': return [p + 8], 'call'
+            if k == 'j': return ([pi.tgt], None) if pi.tgt in body else ([], 'tail')
+            if k == 'jr': return ([], 'ret') if pi.rs == 31 else (sorted(set(s.tables[p])), None)
+        return [a + 4], None
+
+    def taken_rw(s, f, site, regs):
+        """may the image address formed at `site` into `regs` be written through? Follows the value (and everything
+        computed from it) along every path of f: stores through it, storing it, or passing it to a call count as
+        writes; loads and comparisons do not; returning it from a function the platform alone calls (thread entry,
+        RPC server, timer handler: the platform only reads what they return) does not."""
+        body = s.fset[f]
+        work = [(n, frozenset(regs)) for n in s.succ(f, site)[0]]
+        e = s.succ(f, site)[1]
+        if e: return True                                         # formed in a delay slot of a call/return: be safe
+        seen = set()
+        while work:
+            a, T = work.pop()
+            if (a, T) in seen or not T: continue
+            seen.add((a, T))
+            if a not in body: return True
+            i = Ins(a, s.word(a)); T = set(T)
+            if kind(i) is None:
+                rd = dst(i); src = srcs(i) & T
+                if is_store(i) and (i.rs in T or i.rt in T): return True
+                if i.op == 0 and i.fn in (17, 19) and src: return True        # mthi/mtlo
+                if i.op in (34, 38) and i.rt in T: return True
+                if rd is not None:
+                    comp = (i.op == 0 and i.fn in (42, 43)) or i.op in (10, 11)
+                    if src and not is_load(i) and not comp: T.add(rd)
+                    else: T.discard(rd)
+            nx, eff = s.succ(f, a)
+            if eff in ('call', 'tail'):
+                if T & {4, 5, 6, 7}: return True
+                if eff == 'tail': continue
+                T -= {2, 3}
+            if eff == 'ret':
+                if T & {2, 3} and f not in s.platform_only: return True
+                continue
+            for n in nx: work.append((n, frozenset(T)))
+        return False
+
+    def gcache(s):
+        """Choose image data words to keep in C variables G_<addr> (loads read the variable, stores write the variable
+        and the image). The SH-4 compiler cannot keep a global loaded through MW() in a register across the module's
+        many byte stores through heap pointers (they may alias the image); a variable whose address is never taken
+        is not aliased. A word qualifies when every access to it is an exact lw/sw of the whole word (lui + LO16 with
+        no index), it holds no relocated pointer, and no image address that may be written through (formed by
+        addiu, used with an index, or stored in data) lies in its section at or below it, i.e. no object that
+        could be written through a pointer can contain it. Reads through pointers stay exact (stores write the
+        image too)."""
+        s.fset = {f: set(b) for f, b in s.funcs.items()}
+        s.lab = {f: s.labels(b) | {f} for f, b in s.funcs.items()}
+        internal = set()
+        for f, body in s.funcs.items():
+            for a in body:
+                i = Ins(a, s.word(a)); k = kind(i)
+                if k == 'jal' or (k == 'j' and i.tgt not in s.fset[f]): internal.add(i.tgt)
+        s.platform_only = {f for f in s.funcs if (f in s.ptrs or f == s.entry) and f not in internal}
+        direct = {}; wbase = set(); sites = {}
+        for site, his in s.lo_hi.items():
+            owners = [f for f in s.funcs if site in s.fset[f]]
+            if not owners: continue
+            v = {((s.word(h) & 0xFFFF) << 16) + sx16(s.word(site) & 0xFFFF) for h in his}
+            if len(v) != 1: raise SystemExit(f'LO16 at {site:#x} pairs with different HI16 values')
+            v = v.pop()
+            if v < s.dlo: continue                                  # code address
+            i = Ins(site, s.word(site))
+            if is_load(i) or is_store(i):
+                if all(s.exact(f, site) for f in owners):
+                    direct.setdefault(v, []).append((i.op, site)); sites[site] = v
+                elif is_store(i) or i.op in (34, 38): wbase.add(v)  # indexed store into the object at v
+            elif i.op in (8, 9):
+                if any(s.taken_rw(f, site, {i.rt}) for f in owners): wbase.add(v)
+            else: raise SystemExit(f'LO16 user op {i.op} at {site:#x}')
+        for off in s.r32:
+            if s.dlo <= s.word(off) < len(s.img): wbase.add(s.word(off))
+        s.gvar = {}
+        for v, acc in direct.items():
+            sec = s.blo if v >= s.blo else s.dlo
+            if v & 3 or any(o not in (35, 43) for o, _ in acc) or v in s.r32set: continue
+            if any(u != v and u < v + 4 and v < u + max(SIZE[o] for o, _ in a2) for u, a2 in direct.items()): continue
+            if any(sec <= w < v + 4 for w in wbase): continue
+            s.gvar[v] = struct.unpack_from('<I', s.img, v)[0] if v + 4 <= len(s.img) else 0
+        s.gsite = {a: v for a, v in sites.items() if v in s.gvar}
+
     def ins(s, i):
         """C for one non-control instruction"""
         r = lambda n: REG[n]
@@ -244,6 +375,11 @@ class Tr:
             if i.a in s.hi16: return setr(i.rt, f'{i.imm << 16:#x}u + B')
             return setr(i.rt, f'{i.imm << 16:#x}u')
         ea = f'{r(i.rs)} + {i.simm}' if i.rs else f'{i.simm & 0xFFFFFFFF:#x}u'
+        if i.a in s.gsite:                        # image global kept in a variable (gcache)
+            g = f'G_{s.gsite[i.a]:05x}'
+            if op == 43: return f'{g} = {r(i.rt)}; MW({ea}) = {g};'
+            chk = f'if ({g} != MW({ea})) gmiss({i.a:#x}, {g}, MW({ea})); ' if s.check else ''
+            return chk + setr(i.rt, g)
         if op == 32: return setr(i.rt, f'(u32)(s32)(s8)MB({ea})')
         if op == 33: return setr(i.rt, f'(u32)(s32)(s16)MH({ea})')
         if op == 35: return setr(i.rt, f'MW({ea})')
@@ -259,7 +395,7 @@ class Tr:
         raise SystemExit(f'opcode {op} at {i.a:#x}')
 
     def call(s, t):
-        if t in s.imp: return f'R2 = {s.imp[t]}(R4, R5, R6, R7, R29); R3 = iop_v1;'
+        if t in s.imp: return f'R2 = {s.imp[t]}(R4, R5, R6, R7, R29); R3 = iop_v1;' + (' gchk();' if s.check and s.gvar else '')
         return f'R2 = F_{t:05x}(R4, R5, R6, R7, R29); R3 = iop_v1;'
 
     def cond(s, i):
@@ -347,6 +483,14 @@ class Tr:
         o.append('};')
         o.append(f'#define B ((u32)(uintptr_t){p}_img - {lo:#x}u)')
         o.append(f'const u32 {p}_size = {len(s.img):#x}, {p}_lo = {lo:#x};')
+        for v, x in sorted(s.gvar.items()): o.append(f'static u32 G_{v:05x} = {x:#x}u;    /* image word {v:#x} (gcache) */')
+        if s.check:
+            o.append('int printf(const char *, ...);\nstatic unsigned gmiss_n;')
+            o.append('/* pc = the load (MIPS address), or 0x80000000 | word address for the check after an import call */')
+            o.append('static void gmiss(u32 pc, u32 g, u32 m) { if (gmiss_n++ < 16) printf("IRX2C-GMISS pc %#lx var %#lx image %#lx\\n", '
+                     '(unsigned long)pc, (unsigned long)g, (unsigned long)m); }')
+            o.append('static void gchk(void) {' + ''.join(f' if (G_{v:05x} != MW(B + {v:#x}u)) gmiss({v | 0x80000000:#x}u, G_{v:05x}, MW(B + {v:#x}u));'
+                                                         for v in sorted(s.gvar)) + ' }')
         for f in sorted(s.funcs): o.append(f'static u32 F_{f:05x}(u32, u32, u32, u32, u32);')
         for f in sorted(s.funcs): o.append(s.func(f))
         o.append(f'u32 {p}_call(u32 addr, u32 a0, u32 a1, u32 a2, u32 a3, u32 sp) {{\n    switch (addr - B) {{')
@@ -360,11 +504,15 @@ class Tr:
 def main():
     t = Tr(sys.argv[1], sys.argv[3])
     t.discover()
+    t.gcache()
+    t.check = sys.argv[4:] == ['--check']
     t.emit(sys.argv[2])
     n = sum(len(v) for v in t.funcs.values())
     print(f'irx2c: {len(t.funcs)} functions, {n} instructions, {len(t.tables)} jump tables, '
           f'{len(t.hi16)} HI16, {len(t.r32)} R32, {len(t.imp)} imports; image {len(t.img)} B, '
           f'{t.kept_lo()} B of leading code not stored', file=sys.stderr)
+    print(f'irx2c: gcache {len(t.gvar)} words (' + ' '.join(f'{v:#x}:{sum(1 for x in t.gsite.values() if x == v)}'
+          for v in sorted(t.gvar)) + ')' + (' CHECK' if t.check else ''), file=sys.stderr)
     for w in t.warn: print('irx2c: WARNING', w, file=sys.stderr)
 
 if __name__ == '__main__':

@@ -9,6 +9,7 @@
 #include <stdio.h>
 #define PGB DC_VM_FRAME
 
+void dc_prof_dump(const char *tag, int reset) { (void)tag; (void)reset; }   /* as a PROF build: the touch census runs (4 KiB maps) */
 static int fails;
 #define CHECK(name, cond, ...) do { if (cond) printf("TEST %s PASS\n", name); else { fails++; printf("TEST %s FAIL ", name); printf(__VA_ARGS__); printf("\n"); } } while (0)
 #define VA    0x10000000u
@@ -37,6 +38,24 @@ static void pressure(unsigned rounds) {  /* touch the other pages (compressible)
             uint32_t a = VA + p * PGB, j = (pround >> 3) % 6u, q = pround & 3u, v = p * 0x01010101u + pround + 1u;
             wrw(a + j * 4096u + q * 64u, v); pexp[p][j][q] = v; (void)rdw(a + 0x8000);
         }
+}
+static uint32_t fe[8][16384];           /* background evictor test: fresh pages */
+static const unsigned fpg[8] = { 6, 7, 8, 9, 11, 13, 14, 15 };
+static int hreg, hook_mode, hook_hits;
+static void hook(unsigned v) {           /* bg_mid: between the evictor's compress and its commit */
+    uint32_t own = fown[v];
+    if (own == NOWN || (int)(own >> 16) != hreg) return;
+    for (unsigned k = 0; k < 8; k++) if ((own & 0xFFFFu) == fpg[k]) {
+        if (hook_mode == 1) { volatile uint32_t *w = (volatile uint32_t *)(apool + ((uint32_t)v << 16)); w[77] ^= 0x01020304u; fe[k][77] = w[77]; hook_hits++; }   /* P1 store: hash */
+        if (hook_mode == 2) { uint32_t a = VA + fpg[k] * PGB + 4 * 77; wrw(a, rdw(a)); hook_hits++; }   /* VA touch, same value: FR_REF */
+    }
+}
+static int fverify(void) {
+    for (unsigned k = 0; k < 8; k++) for (uint32_t w = 0; w < 16384; w++) {
+        uint32_t g = rdw(VA + fpg[k] * PGB + w * 4);
+        if (g != fe[k][w]) { printf("INFO fresh page %u word %lu: %08lx != %08lx\n", fpg[k], (unsigned long)w, (unsigned long)g, (unsigned long)fe[k][w]); return 0; }
+    }
+    return 1;
 }
 static int pverify(void) {               /* every pressure page (restores them all) */
     for (uint32_t p = 16; p < NPG; p++) for (uint32_t w = 0; w < 16384; w++) {
@@ -113,7 +132,8 @@ int main(int argc, char **argv) {
     CHECK("ad_drop", ad.made >= 1 && ad.drops >= 1 && !reg[id].apt[2] && (sdm[s2] & SDM_AD) && reg[id].czh[2] && zr_len(reg[id].czh[2]) < 4096,
           "made %lu drops %lu apt2 %lx sdm %lx czh %u", (unsigned long)ad.made, (unsigned long)ad.drops, (unsigned long)reg[id].apt[2],
           (unsigned long)sdm[s2], reg[id].czh[2]);
-    for (unsigned p = 1; p < FPG; p++) if (p != 4) ok &= verify(p);
+    for (unsigned p = 1; p < FPG; p++) if (p != 4 && p != 2) ok &= verify(p);
+    ok &= verify(2);                                     /* last: resident for ad_kept (the background evictor keeps 3 of the 9 frames free) */
     CHECK("contents_4", ok, "-");
     CHECK("ad_kept", reg[id].apt[2] && adh[s2] && !reg[id].czh[2] && !sdm[s2] && fs.rr_bad == 0, "apt2 %lx adh %u czh %u rr_bad %lu",
           (unsigned long)reg[id].apt[2], adh[s2], reg[id].czh[2], (unsigned long)fs.rr_bad);
@@ -207,6 +227,63 @@ int main(int argc, char **argv) {
         held = 0;
         for (unsigned h = 1; h < DC_ZR_NENT; h++) held += pth[h] != 0;
         CHECK("patch_release", held == zs.ptcur && !reg[id].czh[P], "held %lu ptcur %lu czh %u", (unsigned long)held, (unsigned long)zs.ptcur, reg[id].czh[P]);
+    }
+    /* background evictor (anon_evict): runs while this thread sleeps; keeps BG_RESERVE frames free */
+    {
+        hreg = id;
+        for (unsigned k = 0; k < 8; k++) for (uint32_t w = 0; w < 16384; w++) { fe[k][w] = (w & 15) == 0 ? xr() & 0xFFFFu : (w >> 6) * 5u + fpg[k]; wrw(VA + fpg[k] * PGB + 4 * w, fe[k][w]); }
+        uint32_t e0 = bg.ev, c0 = bg.cheap, s0 = bg.sync, ff0 = frames_free();
+        thd_sleep(300);
+        printf("INFO bg: free %lu -> %lu, compressed %lu cheap %lu sync %lu raced %lu refused %lu, %lu ms\n", (unsigned long)ff0, (unsigned long)frames_free(),
+               (unsigned long)(bg.ev - e0), (unsigned long)(bg.cheap - c0), (unsigned long)(bg.sync - s0), (unsigned long)bg.raced, (unsigned long)bg.nz, (unsigned long)(bg.ns / 1000000u));
+        CHECK("bg_reserve", frames_free() >= BG_RESERVE && bg.ev > e0, "free %lu ev %lu", (unsigned long)frames_free(), (unsigned long)(bg.ev - e0));
+        CHECK("bg_contents", fverify() && pverify(), "-");
+        bg_mid = hook;
+        for (hook_mode = 1; hook_mode <= 2; hook_mode++) {
+            uint32_t r0 = bg.raced;
+            hook_hits = 0;
+            for (unsigned t = 0; t < 12 && !hook_hits; t++) {
+                for (unsigned k = 0; k < 8; k++) for (unsigned j = 0; j < 6; j++) {   /* 6 sub-blocks changed: a full compress */
+                    uint32_t w = j * 1024 + 5 + t; fe[k][w] += 1; wrw(VA + fpg[k] * PGB + 4 * w, fe[k][w]);
+                }
+                thd_sleep(40);
+            }
+            CHECK(hook_mode == 1 ? "bg_race_hash" : "bg_race_ref", hook_hits && bg.raced > r0, "hits %d raced %lu", hook_hits, (unsigned long)(bg.raced - r0));
+        }
+        bg_mid = NULL;
+        CHECK("bg_contents2", fverify() && pverify(), "-");
+    }
+    /* prefetch: 4 fresh pages restored in the same order every cycle, evicted after it (as the clock would); while this
+     * thread sleeps between cycles anon_evict restores them ahead, so the next cycle's touches are TLB loads */
+    {
+        dc_vm_anon_release(VA + 16 * PGB, (NPG - 16) * PGB);   /* a quiet pool: pressure pages and fresh pages 4-7 go */
+        memset(pexp, 0, sizeof pexp);
+        for (unsigned k = 4; k < 8; k++) { dc_vm_anon_release(VA + fpg[k] * PGB, PGB); memset(fe[k], 0, sizeof fe[k]); }
+        uint32_t h0 = pfs.hit, p0 = pfs.pf, r0 = zs.restored;
+        for (unsigned cyc = 0; cyc < 6; cyc++) {
+            for (unsigned k = 0; k < 4; k++) (void)rdw(VA + fpg[k] * PGB + 4 * (cyc + 1));
+            int o = irq_disable();
+            for (unsigned k = 0; k < 4; k++) if (reg[id].apt[fpg[k]]) zr_store(fidx(reg[id].apt[fpg[k]] | 0x80000000u), 1);
+            tlb_flush_dyn();
+            irq_restore(o);
+            uint32_t pa_ = pfs.pf, wa_ = pfs.waste;
+            thd_sleep(40);
+            unsigned out = 0, res = 0;
+            for (unsigned q = 0; q < zn; q++) out += fown[q] != NOWN && (fref[q] & FR_PF) && (uint16_t)(now64() - fseen[q]) < PF_TTL64;
+            for (unsigned k = 0; k < 4; k++) res |= (reg[id].apt[fpg[k]] != 0) << k;
+            printf("INFO prefetch cycle %u: hits %lu restores %lu | slept: prefetched %lu wasted %lu, untouched %u, A-D resident %x, free %lu, last %lx cur %lx left %u\n", cyc,
+                   (unsigned long)(pfs.hit - h0), (unsigned long)(zs.restored - r0), (unsigned long)(pfs.pf - pa_), (unsigned long)(pfs.waste - wa_), out, res,
+                   (unsigned long)frames_free(), (unsigned long)pf_last, (unsigned long)pf_cur, pf_left);
+        }
+        printf("INFO prefetch: %lu (%lu ms) hit %lu wasted %lu, demand restores %lu\n", (unsigned long)(pfs.pf - p0), (unsigned long)(pfs.ns / 1000000u),
+               (unsigned long)(pfs.hit - h0), (unsigned long)pfs.waste, (unsigned long)(zs.restored - r0));
+        CHECK("prefetch_hit", pfs.pf > p0 && pfs.hit - h0 >= 8 && zs.restored - r0 <= 12, "pf %lu hit %lu restores %lu", (unsigned long)(pfs.pf - p0),
+              (unsigned long)(pfs.hit - h0), (unsigned long)(zs.restored - r0));
+        CHECK("prefetch_contents", fverify() && pverify(), "-");
+        printf("INFO touch census: %lu pages:", (unsigned long)ftrn);
+        for (unsigned k = 0; k <= 16; k++) printf(" %lu", (unsigned long)ftrh[k]);
+        printf("\n");
+        CHECK("touch_census", ftrk && ftrn > 0, "ftrk %p n %lu", (void *)ftrk, (unsigned long)ftrn);
     }
     printf("DELTATEST DONE %d\n", fails);
     printf("UNLEASHED-DC: exit\n");

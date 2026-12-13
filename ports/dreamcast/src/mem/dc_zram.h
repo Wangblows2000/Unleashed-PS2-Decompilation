@@ -39,6 +39,8 @@ void dc_zr_read(uint16_t h, uint32_t off, uint8_t *dst, uint32_t n);   /* bytes 
 void dc_zr_free(uint16_t h);
 uint32_t dc_zr_reap(void);                                /* P1 frame of a zframe with no block in use (taken out), 0 = none */
 uint32_t dc_zr_frames(void);              /* zframes in use */
+uint32_t dc_zr_free_blocks(void);
+int dc_zr_compact(void);                  /* move the emptiest zframe's handles elsewhere; 1 = it is empty (dc_zr_reap) */
 #ifdef __cplusplus
 }
 #endif
