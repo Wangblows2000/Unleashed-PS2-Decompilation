@@ -38,3 +38,6 @@ __pycache__/
 *.cdi
 *.gdi
 /ports/dreamcast/assets/manifest.csv
+
+# agent worktrees (full repo copies): searches from the repo root must not walk them (HDD saturation, 2026-12-13)
+/.claude/worktrees/
