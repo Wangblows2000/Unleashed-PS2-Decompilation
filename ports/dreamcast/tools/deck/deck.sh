@@ -15,7 +15,7 @@
 #                                     tree's running build (the remote rsync holds the build lock).
 #   deck.sh build TAG [make args...]  sync, then `make gdi` (default target) in the Deck tree in the background; one
 #                                     build per tree at a time (lock), at most 2 builds on the Deck at once (WSL RAM). Make args e.g. `PROF=1`, `MOVIES=1 gdi`.
-#   deck.sh run TAG -- CMD [ARGS...]  sync (skip: DECK_NOSYNC=1), then run CMD from the Deck port root in the background,
+#   deck.sh run TAG -- CMD [ARGS...]  sync (build and run skip it with DECK_NOSYNC=1), then run CMD from the Deck port root in the background,
 #                                     e.g. python3 tools/input/run_script.py tests/stage/dragon_road_a1.pad build/gdi/disc.gdi
 #                                     --out build-deck-run/TAG
 #   deck.sh reseed                    (DECK_TREE=worktree) refresh its converted assets + ASSET-stage stamps (not vu0/vu1/ovl: their generated sources are intermediates) from the main Deck tree
@@ -104,7 +104,7 @@ build|run)
   tag=${1:?TAG}; shift
   if [ "$cmd" = build ]; then [ $# = 0 ] && set -- gdi; line="make -j\${DECK_JOBS:-\$(nproc)} $*"; lock=build
   else [ "${1:-}" = -- ] && shift; line="$*"; lock=run.$tag; fi
-  [ "$cmd" = run ] && [ -n "${DECK_NOSYNC:-}" ] || DECK_TREE=$R "$0" sync
+  [ -n "${DECK_NOSYNC:-}" ] || DECK_TREE=$R "$0" sync
   b64=$(printf '%s\n' "$line" | base64 -w0)   # the command travels encoded: no premature expansion on either side
   nonce=$$.$(date +%s%N)   # a retried ssh (rc 255 after the remote side already ran) must not start a second job
   ssh_ "cd '$P' && mkdir -p $J && { [ \"\$(cat $J/$tag.nonce 2>/dev/null)\" = $nonce ] && exit 0; echo $nonce > $J/$tag.nonce; } && rm -f $J/$tag.rc && echo $b64 | base64 -d > $J/$tag.cmd && nohup setsid bash -c '
