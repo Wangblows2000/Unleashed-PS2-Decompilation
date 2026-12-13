@@ -54,6 +54,10 @@ FPU probe on flycast (vu1bench, FPSCR RZ|DN): fdiv/fsqrt/float(int)/overflow hon
 *operands* are NOT flushed (5*2^-149 * 2^100 = 0x28200000; real SH-4 with DN=1 treats them as zero, as the host's DAZ).
 Known differences (differential test, documented): inputs with exponent 255 (PS2 data never holds inf/NaN); a denormal
 input passed through a multiply by 1.0 (gcc folds x*1.0 / vf0.w) stays denormal where the VU flushes it to 0.
+dc_vu1_rt.h (2026-12-13): on SH-4 `vu_ftoi` (FTOI0/4/12/15) is `ftrc` + `fsts`, 5 instructions with the scale: FTRC
+saturates as the VU does (>= 2^31 -> 0x7FFFFFFF; <= -2^31 and NaN -> 0x80000000), so the compare / branch clamps went
+(the host keeps them: x86 cvttss gives 0x80000000 for both overflows). `vu_mac1` builds a lane's MAC bits branch-free:
+S, Z and O (exponent 255) exactly as before; the translated programs read S / Z (8a6fabee: masks 0x88, 0xD0, 0x22).
 
 ### FTRV (off by default since 2026-12-08)
 `vu1c.py --ftrv`: 4x4 chains `MULAx/MADDAy/MADDAz/MADDw` (w from V.w or vf0.w) -> SH-4 FTRV when ACC is dead afterwards:
@@ -220,6 +224,8 @@ Dispatch (dc_vu1.c):
 | 5914e443 | 0x80000800 (rigid) | lit, uv + normal ITOF12 | as 41493c4e |
 | 51e3322a | 0x820 (skinned) | 2-bone skin + lit | pos+weight, normal, uv + bone refs |
 | 3c86d23c | 0x860 (skinned) | 1-bone skin + lit | as 51e3322a |
+| 8a6fabee | 0x10820 (skinned, render state 0x10000) | 2-bone skin, light-facing extrusion, flat colour (`sil_batch`) | as 51e3322a |
+| ea11290f | 0x10860 (skinned, render state 0x10000) | 1-bone skin, extrusion, flat colour (`sil_batch`) | as 51e3322a |
 
 Kernel = batch(), parameterised per program:
 - Prechecks hand the batch back (1) when any of these holds:
@@ -296,6 +302,28 @@ Exactness evidence:
   - ST: 3,174 differ, max relative 2.9e-7;
   - renders: 0 differing pixels.
   - This is a hardware-transform rounding difference, documented in COMPATIBILITY.md.
+
+### Silhouette kernels (2026-12-13; dc_vu1_native.c `sil_batch`: 8a6fabee, ea11290f)
+- Render state D_0089C934 = 0x10000 selects these programs for the skinned characters (Sonic in Dragon Road). g55 DR
+  profile: vu1c_8a6fabee 158 samples = 4.4 ms/frame, the top VU1 program. Program, per vertex: XGKICK of the PRMODE
+  A+D packet (mem[504]) first; skin (2-bone: A, B blended by w / 1 - w; 1-bone: bone at pos.w, then + 0 as the
+  program's ADD VF0.x); P.xyz += VF9 (= L.xyz * L.w) when 0 - L . N has MAC S or Z; clip = MVP (P, 1); Q, STQ (w lane: the
+  uv qword's word 3), RGBA = FTOI0(VF8), screen, guard band, fog and ADC as the family's pass 2. The program's lighting
+  (into VF13) is dead: VF13 is overwritten by the FTOI4 output before any read.
+- C, one loop, every float operation the program's in its order; empty asm memory barriers (`SIL_SEQ`, in `sil_bone`
+  and after the extrusion) keep GCC from hoisting a vertex's loads ahead of its arithmetic (it spilled them). Then the
+  packet goes direct TA / XGKICK (all vertices inside the guard band), else `lib_emit` (clipping is off for these
+  programs: mem[220].x & mem[221].x = 0; on is handed back). Prechecks hand back: pc not 24 / cont (169, 1-bone 150),
+  TOP > 528, n outside 1-26 or header != n*208 or NLOOP != n, clipping on, guard band outside `gb_ok`, VF0.w != 1,
+  a bone wrapping VU memory. Registers left as the program: VF16, VF24-27 (packet vertex n-2 / its clip row on the
+  library path), VF28 / VF29, Q, I = -1, VI6 = 506, VI7, VI8, TPC.
+- Corpus: `mesh_corpus.py --state 0x10000 --bones-seed N` (random bone rotations up to ~35 degrees, light_local +
+  extrusion at qword 0x2DC). Host meshrun -N: normal (seed 1) 1,308 native runs, close (seed 2, --dist 0.8 --yaw 0.6)
+  1,216 on the library path, mid (seed 3, --dist 1.25 --yaw 0.3) 991; all 0 mismatching runs, also with -P; the family
+  corpora (c0 1,868, c0c 518 library / 313 clipped) unchanged. SH-4 meshview (flycast): native GIF == translated
+  (0 differing words), meshcheck 118/118 hashes equal to the host; kick ns/v translated -> native: 8a6fabee 4,947 -> 3,202
+  (close 7,488 -> 3,505), ea11290f 4,201 -> 2,855 (close 6,105 -> 3,103). vstress (no state-0x10000 content): the 7
+  per-phase PNGs byte-identical to the base, phase times equal (the FTRC FTOI changes no output).
 
 ### Library path (2026-12-08; dc_vu1_native.c `lib_path`, `lib_emit`, `lib_clip`)
 Why: in the stress scene every batch with a vertex outside the guard band went back to the translated program and its

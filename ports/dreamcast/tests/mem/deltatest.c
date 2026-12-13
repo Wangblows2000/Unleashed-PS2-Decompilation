@@ -80,19 +80,22 @@ static uint32_t sv_hold[POOLF], sv_nh, sv_pin[POOLF];
 static void sv_starve(int except_a, int except_b) {   /* IRQs off: every free frame held, every owned frame pinned but two */
     uint32_t x, now = now_ms();
     sv_nh = 0;
-    while (sv_nh < POOLF && (x = anon_frame_raw())) sv_hold[sv_nh++] = x;
-    for (unsigned i = 0; i < zn; i++) { sv_pin[i] = fpin[i]; if (fown[i] != NOWN && (int)i != except_a && (int)i != except_b) fpin[i] = now | 1u; }
+    while (sv_nh < POOLF && ((x = anon_frame_raw()) || (x = sp_shrink()))) sv_hold[sv_nh++] = x;   /* free frames, then the slabs */
+    for (unsigned i = 0; i < zn; i++) { sv_pin[i] = fpin[i]; if (fown[i] != NOWN && (int)i != except_a && (int)i != except_b) fpin[i] = (now - 1u) | 1u; }
 }
 static void sv_end(void) {                             /* IRQs off: pins back, held frames to the pool */
     for (unsigned i = 0; i < zn; i++) fpin[i] = sv_pin[i];
     while (sv_nh) afree[nafree++] = sv_hold[--sv_nh] | 0x80000000u;
     anon_used_update();
 }
+static uint32_t sv_rel_ms, sv_rel_n;
 static void *sv_release(void *a) {                    /* the game frees memory a little later: one held frame back */
     (void)a;
+    uint32_t t0 = now_ms();
     thd_sleep(150);
     int o = irq_disable();
-    if (sv_nh) afree[nafree++] = sv_hold[--sv_nh] | 0x80000000u;
+    if (sv_nh) { afree[nafree++] = sv_hold[--sv_nh] | 0x80000000u; sv_rel_n++; }
+    sv_rel_ms = now_ms() - t0;
     irq_restore(o);
     return NULL;
 }
@@ -497,16 +500,18 @@ int main(int argc, char **argv) {
         for (unsigned q = 1; q < FPG && nf < 3; q += 2) if (reg[id].fsa[q] == 7) fp[nf++] = q;
         int okf = nf == 3;
         if (okf) {
+            o = irq_disable();
+            uint32_t x0 = anon_frame();                  /* the frame the helper hands back, taken before fp[1], fp[2] are resident */
+            irq_restore(o);
             okf &= verify(fp[1]) && verify(fp[2]);       /* resident, CLEAN */
             o = irq_disable();
             if (reg[id].apt[fp[0]]) fdrop(fidx(reg[id].apt[fp[0]]), 0);
             tlb_flush_dyn();
             okf &= fdropped(&reg[id], fp[0]) && reg[id].apt[fp[1]] && reg[id].apt[fp[2]];
             pf_left = 0;
-            uint32_t x0 = anon_frame();                  /* one frame for the helper to hand back */
-            if (x0) afree[nafree++] = x0 | 0x80000000u;
             sv_starve(reg[id].apt[fp[1]] ? (int)fidx(reg[id].apt[fp[1]]) : -1, reg[id].apt[fp[2]] ? (int)fidx(reg[id].apt[fp[2]]) : -1);
-            uint32_t rr0 = fs.rereads, rf0 = fs.rr_fail, w0 = fs.rr_wait, q0 = zs.squeeze;
+            if (x0 && sv_nh < POOLF) sv_hold[sv_nh++] = x0;   /* released first */
+            uint32_t rr0 = fs.rereads, rf0 = fs.rr_fail, w0 = fs.rr_wait, q0 = zs.squeeze, nh0 = sv_nh, am0 = ad.made + ad.nofit;
             kthread_t *ht = thd_create(0, sv_release, NULL);
             irq_restore(o);
             int okp = verify(fp[0]);                     /* the fault: file_refill */
@@ -516,8 +521,34 @@ int main(int argc, char **argv) {
             okp &= verify(fp[1]) && verify(fp[2]);
             CHECK("starve_refill", okp && rr >= 1 && !rf && sq >= 1 && wt >= 5 && wt < 100, "contents %d rereads %lu failed %lu waits %lu squeezes %lu", okp,
                   (unsigned long)rr, (unsigned long)rf, (unsigned long)wt, (unsigned long)sq);
-            printf("INFO starve: re-read waited %lu x 10 ms, squeezes %lu (found %lu in all)\n", (unsigned long)wt, (unsigned long)sq, (unsigned long)zs.squeezed);
+            printf("INFO starve: re-read waited %lu x 10 ms, squeezes %lu (found %lu in all) | held %lu, helper released %lu after %lu ms, ADs %lu\n",
+                   (unsigned long)wt, (unsigned long)sq, (unsigned long)zs.squeezed, (unsigned long)nh0, (unsigned long)sv_rel_n, (unsigned long)sv_rel_ms,
+                   (unsigned long)(ad.made + ad.nofit - am0));
         } else CHECK("starve_refill", 0, "file pages with a record %u", nf);
+    }
+    {   /* a cyclic working set larger than the pool (DR b55: half the restores within 16 stores of the page's eviction, hot
+         * pages restored 7 times per 2 s by the same code): with a plain clock every touch of the cycle misses; the protected
+         * set keeps part of the cycle resident (docs/MEMORY_FIT.md 19.19) */
+        const uint32_t VA3 = 0x13000000u, NC = 10, NCYC = 30, MEAS = 20;
+        int cid = dc_vm_add_anon(VA3, NC * PGB), okc = cid >= 0;
+        for (uint32_t q = 0; okc && q < NC; q++) reg[cid].spx[q] = 255;   /* full pages */
+        for (uint32_t q = 0; okc && q < NC; q++) for (uint32_t j = 0; j < 4; j++) wrw(VA3 + q * PGB + j * 4096u + 32u, q * 16u + j + 1u);
+        uint32_t r0 = 0;
+        for (uint32_t c = 0; okc && c < NCYC; c++) {
+            if (c == NCYC - MEAS) r0 = zs.restored;
+            for (uint32_t q = 0; q < NC; q++) okc &= rdw(VA3 + q * PGB + 32u) == q * 16u + 1u;
+        }
+        uint32_t per10 = (zs.restored - r0) * 10u / MEAS;
+        for (uint32_t q = 0; okc && q < NC; q++) for (uint32_t j = 0; j < 4; j++) okc &= rdw(VA3 + q * PGB + j * 4096u + 32u) == q * 16u + j + 1u;
+#ifdef PROT_COLD
+        printf("INFO cycle: %lu pages, %lu.%lu restores per cycle | protected %lu, admitted %lu swapped %lu rejected %lu cold %lu\n", (unsigned long)NC,
+               (unsigned long)(per10 / 10u), (unsigned long)(per10 % 10u), (unsigned long)prs.np, (unsigned long)prs.adm, (unsigned long)prs.swap,
+               (unsigned long)prs.rej, (unsigned long)prs.cold);
+        CHECK("cycle_contents", okc, "-");                /* restores per cycle: tests/mem/prottest.c (a pool the size of the game's) */
+#else
+        printf("INFO cycle: %lu pages, %lu.%lu restores per cycle (plain clock)\n", (unsigned long)NC, (unsigned long)(per10 / 10u), (unsigned long)(per10 % 10u));
+        CHECK("cycle_contents", okc, "-");
+#endif
     }
     printf("INFO restore: pages %lu (%lu us avg, max %lu us), prefetched %lu (%lu us avg), SP parts %lu (%lu us avg) | bg compress yielded %lu\n",
            (unsigned long)zs.restored, (unsigned long)(zs.restored ? zs.dns / 1000u / zs.restored : 0), (unsigned long)(zs.max_rest / 1000u),

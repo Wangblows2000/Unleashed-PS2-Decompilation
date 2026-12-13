@@ -1231,9 +1231,144 @@ static int n_5914e443(dc_vu1_t *v, uint32_t pc) { return batch(v, pc, 34, 112, 1
 static int n_51e3322a(dc_vu1_t *v, uint32_t pc) { return batch(v, pc, 33, 196, 185, K_SKIN2); }
 static int n_3c86d23c(dc_vu1_t *v, uint32_t pc) { return batch(v, pc, 33, 170, 159, K_SKIN1); }
 
+/* 8a6fabee: the render-state 0x10000 variant of the 2-bone skinned program (program keys 0x10820-0x1083F; the
+ * character's extruded silhouette in play, e.g. Sonic in Dragon Road).  Init (MSCAL 0): VF1-4 MVP, VF5-7.x the light
+ * direction L, VF8 the material colour, VF9 = L.xyz * L.w (the extrusion), VF16 / VF17 guard band, VF28.w / VF29.w
+ * fog, mem[221].x = 0 (the library's clipping off).  Batch (entry 24, after a batch 169: VF16 reloaded from mem[506]):
+ * XGKICK of the PRMODE A+D packet (mem[504]) first, then per vertex (pos, w = weight; normal; s, t, bone a, bone b):
+ *   P = (A * (pos, 1)) * w + (B * (pos, 1)) * (1 - w), N = (A3 * n) * w + (B3 * n) * (1 - w)  (A = bone a, B = bone b)
+ *   P.xyz += VF9 when 0 - L . N has MAC S or Z (the vertex faces the light)
+ *   clip = MVP * (P, 1), Q = 1 / clip.w, STQ = (s, t, 1) * Q (w lane: bone b), RGBA = FTOI0(VF8), screen / guard band /
+ *   fog (VF28.w + VF29.w * Q) / backface ADC as the family's pass 2; the program's lighting (L . N clamped into VF13) is
+ *   dead (VF13 is the FTOI4 output before any read).
+ * Every float operation the program's, in its order (fp-contract off; products by VF0.w = 1 dropped, exact).  All
+ * vertices inside the guard band: the packet (direct TA or XGKICK); else the library (lib_emit, clipping off: whole
+ * triangles inside the window or dropped).  Registers left as the program leaves them for the comparisons (VF16, the
+ * cull history VF28 / VF29 xyz, VF24-27, Q, I = -1, VI6, VI7, VI8, TPC).
+ * ea11290f (keys 0x10860-0x1087F): the same program for 1-bone skins, 19 instructions shorter (batch end 150, library
+ * return 141): bone a = mem[pos.w + 384], P = A * (pos, 1) + 0, N = A3 * n + 0 (ADD VF0.x: -0 -> +0). */
+/* one bone of the silhouette programs: P = A * (pos, 1) (MULA / MADDA x2 / MADD by VF0.w), N = A3 * n.  The empty asm
+ * statements (memory barriers; one more after the extrusion) keep GCC from hoisting all the loads of a vertex ahead of
+ * its arithmetic (16 FP registers: it spilled them to the stack and read them back).  Flycast meshview, 8a6fabee:
+ * 3,590 ns/v without them, 3,202 with (one loop; a separate skin pass: 3,586). */
+#define SIL_SEQ() __asm__ __volatile__("" ::: "memory")
+AI void sil_bone(const float *A, const float x, const float y, const float z, const float nx, const float ny,
+                 const float nz, float *P0, float *P1, float *P2, float *N0, float *N1, float *N2) {
+    *P0 = ((A[0] * x + A[4] * y) + A[8] * z) + A[12];
+    *P1 = ((A[1] * x + A[5] * y) + A[9] * z) + A[13];
+    *P2 = ((A[2] * x + A[6] * y) + A[10] * z) + A[14];
+    SIL_SEQ();
+    *N0 = (A[0] * nx + A[4] * ny) + A[8] * nz;
+    *N1 = (A[1] * nx + A[5] * ny) + A[9] * nz;
+    *N2 = (A[2] * nx + A[6] * ny) + A[10] * nz;
+    SIL_SEQ();
+}
+static float sil_cq[NV_MAX][4] __attribute__((aligned(32)));   /* off the stack: a small frame */
+AI int sil_batch(dc_vu1_t *v, const uint32_t pc, const int two, const uint32_t cont, const uint32_t ret) {
+    if (pc != 24 && pc != cont) return 0;
+    dc_vq_t *const m = v->mem;
+    const uint32_t top = v->tops & 0x3FF;
+    if (top > 528) return 1;                                      /* the library's scratch up to TOP+495 */
+    const uint32_t n = m[top].u[0] & 0xFFFF, hw = m[top].u[3] & 0xFFFF;
+    if (n - 1 >= NV_MAX || hw != ((n * 208) & 0xFFFF) || (m[top + 1].u[0] & 0x7FFF) != n) return 1;
+    if (m[220].u[0] & m[221].u[0] & 0xFFFF) return 1;             /* clipping on: lib_clip models the family's registers */
+    const float *const f16 = pc == cont ? m[v->vi[6] & 0x3FF].f : v->vf[16];
+    const float *const f17 = v->vf[17];
+    const float g0 = f16[0], g1 = f16[1], g3 = f16[3], h0 = f17[0], h1 = f17[1], h3 = f17[3];
+    if (!(gb_ok(g0) && gb_ok(g1) && gb_ok(g3) && gb_ok(h0) && gb_ok(h1) && gb_ok(h3) && v->vf[0][3] == 1.0f)) return 1;
+    const dc_vq_t *const in = &m[top + 2];
+    for (uint32_t i = 0; i < n; i++) {
+        const uint32_t ba = ((two ? in[3 * i + 2].u[2] : in[3 * i].u[3]) + 384) & 0x3FF, bb = (in[3 * i + 2].u[3] + 384) & 0x3FF;
+        if (ba > 1020 || (two && bb > 1020)) return 1;            /* a bone's 4 rows wrap VU memory */
+    }
+    fan_close();                                                  /* 26: the PRMODE packet goes through the GS parser */
+    dc_vu1_xgkick(v, 504);
+    cpq(&m[top + 112], &m[top + 1]);                              /* 34: GIF tag */
+    const float L0 = v->vf[5][0], L1 = v->vf[6][0], L2 = v->vf[7][0], E0 = v->vf[9][0], E1 = v->vf[9][1], E2 = v->vf[9][2];
+    const float *const M = v->vf[1];                              /* VF1-4: M[4 * j + i] = coefficient j of clip lane i */
+    const float *const s26 = m[730].f, *const s27 = m[731].f;
+    const float fa = v->vf[28][3], fb = v->vf[29][3];
+    const float k0 = vu_ftoi(v->vf[8][0], 1.0f), k1 = vu_ftoi(v->vf[8][1], 1.0f), k2 = vu_ftoi(v->vf[8][2], 1.0f), k3 = vu_ftoi(v->vf[8][3], 1.0f);
+    float a0 = v->vf[28][0], a1 = v->vf[28][1], a2 = v->vf[28][2], b0 = v->vf[29][0], b1 = v->vf[29][1], b2 = v->vf[29][2];
+    float cs = f16[2], q = v->q;
+    float (*const cq)[4] = sil_cq;
+    uint32_t gsum = 0, bl = 0;
+    dc_vq_t *o = &m[top + 113];
+    for (uint32_t i = 0; i < n; i++, o += 3) {
+        const dc_vq_t *const p = &in[3 * i];
+        const float x = p[0].f[0], y = p[0].f[1], z = p[0].f[2], nx = p[1].f[0], ny = p[1].f[1], nz = p[1].f[2];
+        float P0, P1, P2, N0, N1, N2;
+        if (two) {                                                /* skin: bone rows as the program reads them */
+            bl = (p[2].u[3] + 384) & 0x3FF;
+            const float w = p[0].f[3], omw = 1.0f - w;
+            float u0, u1, u2, t0, t1, t2;
+            sil_bone(m[(p[2].u[2] + 384) & 0x3FF].f, x, y, z, nx, ny, nz, &P0, &P1, &P2, &u0, &u1, &u2);
+            sil_bone(m[bl].f, x, y, z, nx, ny, nz, &N0, &N1, &N2, &t0, &t1, &t2);
+            P0 = P0 * w + N0 * omw; P1 = P1 * w + N1 * omw; P2 = P2 * w + N2 * omw;
+            N0 = u0 * w + t0 * omw; N1 = u1 * w + t1 * omw; N2 = u2 * w + t2 * omw;
+        } else {
+            bl = (p[0].u[3] + 384) & 0x3FF;
+            sil_bone(m[bl].f, x, y, z, nx, ny, nz, &P0, &P1, &P2, &N0, &N1, &N2);
+            P0 = P0 + 0.0f; P1 = P1 + 0.0f; P2 = P2 + 0.0f; N0 = N0 + 0.0f; N1 = N1 + 0.0f; N2 = N2 + 0.0f;
+        }
+        if (le0(0.0f - ((L0 * N0 + L1 * N1) + L2 * N2))) { P0 = P0 + E0; P1 = P1 + E1; P2 = P2 + E2; }
+        SIL_SEQ();
+        /* clip, Q, STQ, colour, screen, guard band, fog, backface (FTOI results stored as the lane bits) */
+        const float c0 = ((M[0] * P0 + M[4] * P1) + M[8] * P2) + M[12];
+        const float c1 = ((M[1] * P0 + M[5] * P1) + M[9] * P2) + M[13];
+        const float c2 = ((M[2] * P0 + M[6] * P1) + M[10] * P2) + M[14];
+        const float c3 = ((M[3] * P0 + M[7] * P1) + M[11] * P2) + M[15];
+        q = rcp(c3);
+        const float t0 = c0 * s26[0], t1 = c1 * s26[1], t2 = c2 * s26[2], t3 = c3 * s26[3];
+        cq[i][0] = t0; cq[i][1] = t1; cq[i][2] = t2; cq[i][3] = t3;
+        const float sx = t0 * q + s27[0], sy = t1 * q + s27[1], sz = t2 * q + s27[2];
+        o[0].f[0] = p[2].f[0] * q; o[0].f[1] = p[2].f[1] * q; o[0].f[2] = q; o[0].u[3] = p[2].u[3];
+        o[1].f[0] = k0; o[1].f[1] = k1; o[1].f[2] = k2; o[1].f[3] = k3;
+        /* guard band: sign flags of VF16 - s and s - VF17 on x, y, w (gb_ok: the compares give the same bits) */
+        gsum += ((uint32_t)(g0 < sx) & (uint32_t)(sx < h0)) << 7 | ((uint32_t)(g1 < sy) & (uint32_t)(sy < h1)) << 6
+              | ((uint32_t)(g3 < t3) & (uint32_t)(t3 < h3)) << 4;
+        const float fog = vmin(vmax(fa + fb * q, 0.0f), 255.0f);   /* [0, 255]: FTOI4 is the plain conversion */
+        cs = -cs;
+        float cz = (a0 - b0) * (sy - b1); cz = cz - (sx - b0) * (a1 - b1);
+        o[2].f[0] = vu_ftoi(sx, 16.0f); o[2].f[1] = vu_ftoi(sy, 16.0f); o[2].f[2] = vu_ftoi(sz, 16.0f);
+        o[2].u[3] = (uint32_t)(int32_t)(fog * 16.0f) | (cz * cs >= FMIN_N ? 0x8000u : 0u);
+        b0 = a0; b1 = a1; b2 = a2; a0 = sx; a1 = sy; a2 = sz;
+    }
+    (void)b2;
+    /* the last vertex's bone b (1-bone: its bone) rows in VF24 / VF25, the viewport reloaded into VF26 / VF27 */
+    vld(v->vf[24], &m[bl]); vld(v->vf[25], &m[bl + 1]); vld(v->vf[26], &m[730]); vld(v->vf[27], &m[731]);
+    const float f16n[4] = { g0, g1, cs, g3 };
+    vset(v->vf[16], f16n);
+    v->vi[6] = 506;
+    v->tpc = cont;
+    if ((gsum & 0xFFFF) == hw) {                                  /* 154: every vertex inside -> XGKICK the packet */
+        kick(v, top + 112, n);
+        if (kc_hit(top + 112, top + 112 + 3 * n)) dc_vu1_kgen++;
+        v->vf[28][0] = a0; v->vf[28][1] = a1; v->vf[28][2] = a2;
+        v->vf[29][0] = b0; v->vf[29][1] = b1; v->vf[29][2] = b2;
+        v->q = q; v->i = vu_u2f(0xBF800000u); v->vi[7] = top; v->vi[8] = (top + 192 + n) & 0xFFFF;
+        return -1;
+    }
+    /* 155: the library (JALR at 158, return 160); I = -1 at the JALR; after it VF28 / VF29 reloaded from 218 / 219 */
+    float ii = vu_u2f(0xBF800000u);
+    const int r = lib_emit(v, top, n, gsum & 0xFFFF, (const float (*)[4])cq, f16n, ret, &q, &ii);
+    dc_vu1_stats.native_lib++; dc_vu1n_lib_last = (uint32_t)r;
+    if (kc_hit(top + 110, top + 112 + 3 * n) || kc_hit(top + 224, top + 495)) dc_vu1_kgen++;
+    if (r == 0) {                 /* the triangle loop's window (the family reloads these): VF24-26 vertex n - 2, VF27 its clip */
+        vld(v->vf[24], &m[top + 113 + 3 * (n - 2)]); vld(v->vf[25], &m[top + 114 + 3 * (n - 2)]);
+        vld(v->vf[26], &m[top + 115 + 3 * (n - 2)]); vset(v->vf[27], cq[n - 2]);
+    }
+    vld(v->vf[28], &m[218]); vld(v->vf[29], &m[219]);
+    v->q = q; v->i = ii; v->vi[7] = 0x8000; v->vi[8] = 218;       /* VI7: the library's EOP word (clipping off) */
+    return -1;
+}
+static __attribute__((noinline)) int n_8a6fabee(dc_vu1_t *v, uint32_t pc) { return sil_batch(v, pc, 1, 169, 160); }
+static __attribute__((noinline)) int n_ea11290f(dc_vu1_t *v, uint32_t pc) { return sil_batch(v, pc, 0, 150, 141); }
+
 const dc_vu1n_t dc_vu1_natives[] = {   /* sorted by key */
     { 0x3c86d23cu, n_3c86d23c }, { 0x41493c4eu, n_41493c4e }, { 0x51e3322au, n_51e3322a },
-    { 0x5914e443u, n_5914e443 }, { 0xc7a466dau, n_c7a466da }, { 0xd8dd38e2u, n_d8dd38e2 },
+    { 0x5914e443u, n_5914e443 }, { 0x8a6fabeeu, n_8a6fabee }, { 0xc7a466dau, n_c7a466da },
+    { 0xd8dd38e2u, n_d8dd38e2 }, { 0xea11290fu, n_ea11290f },
 };
 const unsigned dc_vu1_nnatives = sizeof dc_vu1_natives / sizeof dc_vu1_natives[0];
 #endif

@@ -144,11 +144,158 @@ static void vram_copy(void *dst, const void *src, uint32_t n, int to_ram) {
     }
 }
 static void l2_count(void) { if (l2_nv < l2_nv_min) l2_nv_min = l2_nv; if (l2_nv > l2_nv_max) l2_nv_max = l2_nv; }
+/* ---- L3: AICA sound RAM as a third-level page cache (memory plan item 6, resident i11) ----
+ * An L2 miss takes the page from an L3 slot (G2 DMA sound RAM -> frame; ~6-8 ms per 64 KiB planned on hardware) before
+ * the disc (~43 ms). Every page read from the disc is filed in a slot: G2 DMA frame -> sound RAM, asynchronous (the
+ * faulting thread waits only for its own page; a frame is not refilled before its filing DMA is done, l2_victim).
+ * LRU, touched at every L2 miss (filing or hit): for a working set cycling through frames + L2 the slots hold what fell
+ * out of L2, without an L2 -> L3 copy. A slot's page is checked after each read against the sum taken at filing; a
+ * mismatch turns L3 off with one line (never executes the read). Slots: 64 KiB of the SPU2 mirror above the sound-bank
+ * high water (src/aica/aica_sd.c dc_aica_ram_alloc), taken by the rate thread every 2 s up to L3_MAX; a bank transfer
+ * over a slot's range takes it back first (dc_cold_l3_release_range, sound thread). At most L3_QMAX transfers of this
+ * cache are queued on G2 ch0, the FIFO of every sound upload (a stream refill behind them waits <= ~15 ms): a filing
+ * that would exceed it is skipped, a read waits for the oldest. No slots (L3 off) without the src/aica allocator and
+ * the src/dma read (dc_dma_aica_read). */
+#define L3_MAX   32u
+#define L3_QMAX  2u
+#define DMA_AICA 1                                   /* src/dma/dc_dma.h DC_DMA_AICA */
+typedef void (*l3_cb)(void *);
+extern uint32_t dc_aica_ram_alloc(uint32_t bytes, uint32_t align) __attribute__((weak));
+extern void dc_aica_ram_free(uint32_t off) __attribute__((weak));
+extern uint32_t dc_dma_aica(uint32_t aram_off, const void *src, size_t len, unsigned flags, l3_cb cb, void *arg) __attribute__((weak));
+extern uint32_t dc_dma_aica_read(void *dst, uint32_t aram_off, size_t len, l3_cb cb, void *arg) __attribute__((weak));
+extern int dc_dma_done(int engine, uint32_t t) __attribute__((weak));
+extern void dc_dma_wait(int engine, uint32_t t) __attribute__((weak));
+static uint32_t l3_off[L3_MAX];                      /* slot -> sound RAM offset (0 = no slot) */
+static uint16_t l3_page[L3_MAX];                     /* slot -> page (0xFFFF = empty) */
+static uint8_t l3_of[512];                           /* page -> slot + 1 (same keys as l2_of: .cold, then overlays) */
+static uint32_t l3_use[L3_MAX], l3_clock;            /* LRU stamps */
+static uint32_t l3_tk[L3_MAX], l3_sum[L3_MAX];       /* the slot's last transfer (read or filing); page sum at filing */
+static uint8_t l3_busy[L3_MAX], l3_dead[L3_MAX];     /* read / filing being queued (until its ticket is in l3_tk); being released */
+static uint32_t *ftk;                                /* frame -> filing DMA reading it (0 = none) */
+static uint32_t l3_q[L3_QMAX];                       /* this cache's queued transfers (fills are serialised: pager) */
+static uint32_t l3_n, l3_hits, l3_files, l3_skips, l3_grown, l3_lost, l3_bad;
+static uint64_t l3_hit_ns;
+static int l3_on(void) { return dc_aica_ram_alloc && dc_aica_ram_free && dc_dma_aica && dc_dma_aica_read && dc_dma_done && dc_dma_wait && ftk && !l3_bad; }
+static uint32_t page_sum(const void *p) {
+    const uint32_t *w = p; uint32_t a = 0, b = 0;
+    for (uint32_t i = 0; i < DC_VM_FRAME / 4; i += 2) { a += w[i]; b ^= w[i + 1] + (a >> 7); }
+    return a ^ (b * 0x9E3779B1u);
+}
+static uint32_t l3_queued(void) {
+    uint32_t n = 0;
+    for (uint32_t i = 0; i < L3_QMAX; i++) { if (l3_q[i] && !dc_dma_done(DMA_AICA, l3_q[i])) n++; else l3_q[i] = 0; }
+    return n;
+}
+static void l3_push(uint32_t t) { for (uint32_t i = 0; i < L3_QMAX; i++) if (!l3_q[i]) { l3_q[i] = t; return; } }
+static void l3_frame_wait(uint32_t k) {              /* frame k is about to be refilled: its filing DMA is done first */
+    uint32_t t = ftk[k];
+    if (t && !dc_dma_done(DMA_AICA, t)) dc_dma_wait(DMA_AICA, t);
+    ftk[k] = 0;
+}
+/* page pg was just read into frame dst: file it in the least recently used slot (asynchronous) */
+static void l3_file(uint32_t pg, void *dst) {
+    if (!l3_n || l3_bad || pg >= sizeof l3_of) return;
+    uint32_t k = (uint32_t)((uint8_t *)dst - fpool) / DC_VM_FRAME;
+    if (k >= nfpool) return;
+    if (l3_queued() >= L3_QMAX) { l3_skips++; return; }
+    uint32_t sum = page_sum(dst);
+    int old = irq_disable();
+    if (l3_of[pg]) { l3_use[l3_of[pg] - 1] = ++l3_clock; irq_restore(old); return; }   /* held (code: same bytes) */
+    uint32_t s = ~0u, best = ~0u;
+    for (uint32_t i = 0; i < L3_MAX; i++) {
+        if (!l3_off[i] || l3_busy[i] || l3_dead[i]) continue;
+        if (l3_page[i] == 0xFFFF) { s = i; break; }
+        if (l3_use[i] < best) { best = l3_use[i]; s = i; }
+    }
+    if (s == ~0u) { irq_restore(old); return; }
+    if (l3_page[s] != 0xFFFF) l3_of[l3_page[s]] = 0;
+    l3_page[s] = (uint16_t)pg; l3_of[pg] = (uint8_t)(s + 1); l3_use[s] = ++l3_clock; l3_sum[s] = sum; l3_busy[s]++;
+    uint32_t off = l3_off[s];
+    irq_restore(old);
+    uint32_t t = dc_dma_aica(off, dst, DC_VM_FRAME, 0, NULL, NULL);   /* writes the source back from the cache */
+    old = irq_disable();
+    if (t) l3_tk[s] = t;
+    else { l3_of[pg] = 0; l3_page[s] = 0xFFFF; }      /* rejected: the slot holds nothing usable */
+    l3_busy[s]--;
+    irq_restore(old);
+    if (t) { ftk[k] = t; l3_push(t); l3_files++; }
+}
+/* L3 hit: page pg from its slot into dst (0), or -1 (not held, transfer refused, or the sum check failed) */
+static int l3_get(uint32_t pg, void *dst) {
+    if (!l3_n || l3_bad || pg >= sizeof l3_of || !l3_of[pg]) return -1;
+    uint64_t t0 = timer_ns_gettime64();
+    if (l3_queued() >= L3_QMAX) {                    /* queue full: wait for the oldest (tickets count up) */
+        uint32_t o = 0;
+        for (uint32_t i = 0; i < L3_QMAX; i++) if (l3_q[i] && (!o || l3_q[i] < o)) o = l3_q[i];
+        if (o) dc_dma_wait(DMA_AICA, o);
+        l3_queued();
+    }
+    int old = irq_disable();
+    uint32_t s = l3_of[pg];
+    if (!s || l3_dead[s - 1]) { irq_restore(old); return -1; }
+    l3_busy[--s]++;                                  /* only until the read is queued: release_range then waits its ticket */
+    uint32_t off = l3_off[s], sum = l3_sum[s];
+    irq_restore(old);
+    uint32_t t = dc_dma_aica_read(dst, off, DC_VM_FRAME, NULL, NULL);   /* purges dst; dst untouched until done */
+    old = irq_disable();
+    if (t) l3_tk[s] = t;                             /* the slot's last transfer (fills are serialised: no later one) */
+    l3_busy[s]--;
+    irq_restore(old);
+    if (t) { l3_push(t); dc_dma_wait(DMA_AICA, t); }
+    int ok = t && page_sum(dst) == sum;
+    old = irq_disable();
+    if (ok && l3_page[s] == pg && !l3_dead[s]) l3_use[s] = ++l3_clock;
+    irq_restore(old);
+    if (t && !ok) {                                  /* the bytes read are not the page filed: never used, L3 off */
+        l3_bad = 1;
+        printf("cold: l3 slot %lu (sound RAM %#lx) page %lu: read back differs from the page filed: L3 off\n",
+               (unsigned long)s, (unsigned long)off, (unsigned long)pg);
+    }
+    if (!ok) return -1;
+    l3_hits++; l3_hit_ns += timer_ns_gettime64() - t0;
+    return 0;
+}
+/* rate thread, every 2 s: slots from the sound RAM the allocator can lend, up to L3_MAX */
+static void l3_grow(void) {
+    if (!l3_on()) return;
+    for (uint32_t s = 0; s < L3_MAX; s++) {
+        if (l3_off[s]) continue;
+        uint32_t off = dc_aica_ram_alloc(DC_VM_FRAME, 32);
+        if (!off) break;
+        int old = irq_disable();
+        l3_page[s] = 0xFFFF; l3_use[s] = 0; l3_tk[s] = 0; l3_dead[s] = 0; l3_off[s] = off; l3_n++;
+        irq_restore(old);
+        l3_grown++;
+    }
+}
+/* sound thread (src/aica/aica_sd.c, before a transfer to [off, off + len)): every slot overlapping the range is given
+ * back once its last read / filing transfer completed (G2 IRQ). A transfer queued later on the same FIFO cannot reach a
+ * freed slot: dead slots are never picked, and a read in flight on a slot being refiled finishes first (FIFO order). */
+void dc_cold_l3_release_range(uint32_t off, uint32_t len) {
+    for (uint32_t s = 0; s < L3_MAX; s++) {
+        int old = irq_disable();
+        uint32_t o = l3_off[s];
+        if (!o || l3_dead[s] || o >= off + len || o + DC_VM_FRAME <= off) { irq_restore(old); continue; }
+        if (l3_page[s] != 0xFFFF) l3_of[l3_page[s]] = 0;
+        l3_page[s] = 0xFFFF; l3_dead[s] = 1;          /* no new read or filing picks it; l3_grow does not reuse it */
+        irq_restore(old);
+        /* the caller runs at a higher KOS priority than the pager's threads (SNDFI prio 8/9): sleep, never thd_pass, while
+         * a read / filing on the slot is being queued (microseconds); then its last transfer completes from the G2 IRQ */
+        while (l3_busy[s]) thd_sleep(1);
+        if (l3_tk[s] && dc_dma_done && !dc_dma_done(DMA_AICA, l3_tk[s])) dc_dma_wait(DMA_AICA, l3_tk[s]);
+        if (dc_aica_ram_free) dc_aica_ram_free(o);
+        old = irq_disable();
+        l3_off[s] = 0; l3_tk[s] = 0; l3_dead[s] = 0; l3_n--; l3_lost++;
+        irq_restore(old);
+    }
+}
 /* the frame dst is about to be refilled: its page (clean code) goes to a victim slot unless L2 has it */
 static void l2_victim(void *dst) {
     if (!ftag) return;
     uint32_t k = (uint32_t)((uint8_t *)dst - fpool) / DC_VM_FRAME;
     if (k >= nfpool) return;
+    if (ftk) l3_frame_wait(k);
     uint32_t pg = ftag[k];
     ftag[k] = 0xFFFF;
     if (pg == 0xFFFF || pg >= sizeof l2_of) return;
@@ -194,12 +341,12 @@ static int l2_get(uint32_t pg, void *dst) {
  * is filed in L2 when it is taken again, so overlay code cycles through VRAM like .cold code. */
 int dc_cold_frame_get(void *dst, uint32_t key) {
     l2_victim(dst);
-    if (!ftag || key < (cold_hi - cold_lo) / DC_VM_FRAME || key >= sizeof l2_of || l2_get(key, dst)) return -1;
+    if (!ftag || key < (cold_hi - cold_lo) / DC_VM_FRAME || key >= sizeof l2_of || (l2_get(key, dst) && l3_get(key, dst))) return -1;
     ftag[((uint8_t *)dst - fpool) / DC_VM_FRAME] = (uint16_t)key;
     return 0;
 }
 void dc_cold_frame_put(void *dst, uint32_t key) {
-    if (ftag && key >= (cold_hi - cold_lo) / DC_VM_FRAME && key < sizeof l2_of) ftag[((uint8_t *)dst - fpool) / DC_VM_FRAME] = (uint16_t)key;
+    if (ftag && key >= (cold_hi - cold_lo) / DC_VM_FRAME && key < sizeof l2_of) { ftag[((uint8_t *)dst - fpool) / DC_VM_FRAME] = (uint16_t)key; l3_file(key, dst); }
 }
 /* texture backend thread (owner of pvr_mem_*), once per flip: victim slots from the VRAM above L2_KEEP */
 unsigned dc_cold_l2_grow(uint32_t vram_free) {
@@ -248,6 +395,7 @@ uint32_t dc_cold_l2_release_idle(uint32_t bytes) { return l2_release(bytes, L2_I
 static void l2_init(void *pool, unsigned nframes) {
     for (uint32_t i = 0; i < L2_MAX; i++) l2_page[i] = 0xFFFF;
     if (!(ftag = malloc(nframes * sizeof *ftag))) return;
+    ftk = calloc(nframes, sizeof *ftk);              /* L3 filing tickets (no L3 without it) */
     for (unsigned i = 0; i < nframes; i++) ftag[i] = 0xFFFF;
     fpool = pool; nfpool = nframes;
     uint32_t size = cold_hi - cold_lo, np = (size + DC_VM_FRAME - 1) / DC_VM_FRAME;
@@ -288,6 +436,14 @@ static int cold_fill(void *dst, uint32_t va, uint32_t len, void *arg) {
         count_thread();
         return 0;
     }
+    if (len == DC_VM_FRAME && l3_get(pg, dst) == 0) {   /* L3 hit: sound RAM -> frame */
+        if (ftag) ftag[((uint8_t *)dst - fpool) / DC_VM_FRAME] = (uint16_t)pg;
+#ifdef DC_VM_FAULTLOG
+        { extern volatile uint32_t dc_vm_fault_va; printf("cold: pi %lu %08lx l3\n", (unsigned long)pg, (unsigned long)dc_vm_fault_va); }
+#endif
+        count_thread();
+        return 0;
+    }
     /* COLD.BIN = the plain .cold image (coldpack.py): the page is read straight into the frame */
     if (off >= cold_file.size) return -1;
     avail = cold_file.size - off;
@@ -303,6 +459,7 @@ static int cold_fill(void *dst, uint32_t va, uint32_t len, void *arg) {
     if (nsct * 2048 < len) memset((char *)dst + nsct * 2048, 0, len - nsct * 2048);
     pageins++;
     if (ftag) ftag[((uint8_t *)dst - fpool) / DC_VM_FRAME] = (uint16_t)(off / DC_VM_FRAME);
+    if (len == DC_VM_FRAME) l3_file(pg, dst);         /* asynchronous: G2 DMA frame -> sound RAM */
 #ifdef DC_VM_FAULTLOG
     { extern volatile uint32_t dc_vm_fault_va; printf("cold: pi %lu %08lx disc\n", (unsigned long)(off / DC_VM_FRAME), (unsigned long)dc_vm_fault_va); }
     {   /* test builds: page-ins per faulting address (the cold function entered, or a return / literal inside one) */
@@ -445,13 +602,14 @@ static void play_watch(void) {
 }
 static void *rate_reporter(void *a) {
     (void)a;
-    uint32_t last = 0, last_h = 0, tick = 0;
+    uint32_t last = 0, last_h = 0, last_l3 = 0, tick = 0;
     uint64_t t0 = timer_ms_gettime64();
     for (;;) {
         thd_sleep(250);
         play_watch();
         if (++tick & 7) continue;
-        uint32_t n = pageins, h = l2_hits; uint64_t t1 = timer_ms_gettime64();
+        l3_grow();
+        uint32_t n = pageins, h = l2_hits + l3_hits; uint64_t t1 = timer_ms_gettime64();
         if (n != last || h != last_h) {
             last_h = h;
             uint32_t d = n - last, ms = (uint32_t)(t1 - t0);
@@ -462,6 +620,13 @@ static void *rate_reporter(void *a) {
                    (unsigned long)(l2_victims ? l2_vict_ns / 1000 / l2_victims : 0), (unsigned long)l2_head, (unsigned long)l2_nv,
                    (unsigned long)(l2_nv_min == ~0u ? 0 : l2_nv_min), (unsigned long)l2_nv_max, (unsigned long)l2_grown, (unsigned long)l2_released,
                    (unsigned long)l2_released_idle, (unsigned long)core_pinned, (unsigned long)core_pages, core_night ? " (night)" : "");
+            if (l3_n || l3_hits || l3_files || l3_bad) printf("cold: l3 %lu.%lu hits/s (%lu in %lu ms, total %lu, %lu us each) files %lu (skipped %lu, queue full) slots %lu "
+                   "(grown %lu, released %lu)%s\n", (unsigned long)((l3_hits - last_l3) * 1000 / ms), (unsigned long)((l3_hits - last_l3) * 10000 / ms % 10),
+                   (unsigned long)(l3_hits - last_l3), (unsigned long)ms, (unsigned long)l3_hits,
+                   (unsigned long)(l3_hits ? l3_hit_ns / 1000 / l3_hits : 0), (unsigned long)l3_files, (unsigned long)l3_skips,
+                   (unsigned long)l3_n, (unsigned long)l3_grown, (unsigned long)l3_lost,
+                   l3_bad ? " OFF (read-back mismatch)" : "");
+            last_l3 = l3_hits;
             l2_nv_min = l2_nv_max = l2_nv;
             last = n;
         }

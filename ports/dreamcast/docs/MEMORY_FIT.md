@@ -1703,6 +1703,33 @@ against a reference copy. It checks:
   - starve_refill: the pool is starved. Two CLEAN incompressible file pages are all the clock can take (stores refused), and the third frame comes 150 ms later from a helper thread. Reading a dropped file page re-reads it without failing.
 - **i11 fix.** bg_yield now answers only on the evictor thread. Before, a fault-path compress that preempted the evictor's compress saw its yield hook; when that hook fired, the page counted as refused (FR_NZ) and stayed resident.
 
+### 19.19 Protected frames against cyclic thrash; census of refused pages (2026-12-13)
+- **Data (DR, b55a, windows w13-w19).** The working set cycles a little over the pool.
+  - 55% of restores were of pages evicted fewer than 16 stores earlier (about 100 ms), 81% under 32 and 95% under 64.
+  - The hot pages were restored 7 times per 2 s window by the same code.
+  - A clock evicts exactly the page the cycle needs next, so every touch of the cycle misses.
+- **Protected set (LIRS-like).** A demand restore whose reuse distance is under 2 pool turnovers is protected in either of two cases:
+  - The protected set has room: all evictable frames but max(zn / 16, BG_RESERVE + 2).
+  - Its reuse distance is shorter than the age of the protected page used longest ago. That page loses its protection.
+- **Reuse distance.** Measured in stores, from the page's last seen use (flr, kept per page as alu at its eviction), not from its eviction. Distance from the eviction undercounts by the time an unprotected page sits resident before the clock takes it. With it, every restore of a cycle looked hotter than the protected pages and swapped one out.
+- **Clock.** It never takes a protected frame before its fourth sweep of a call. It only notes the frame's uses (flr) and unprotects a frame unused for 4 pool turnovers.
+  - Restores that are not protected start with no use count, so a cycle's excess passes through the unprotected frames.
+  - The evictor's reserve comes from those unprotected frames too.
+  - A frame's protection belongs to the owner it was given to (pown). A frame freed or given to another page is unprotected.
+- **Measured (tests/mem/prottest.c, 40-frame pool, compressible pages), restores before → after:**
+  - 48-page cycle: 48.0 → 17.4 per cycle.
+  - The same cycle shifted by 16 pages (the set follows): 48.0 → 17.4.
+  - 40-page cycle: 24.7 → 8.0.
+  - Uniform random over 48 pages: 22.0 → 22.1 per 100 touches.
+  - Hot 24 pages + a scan of 40: 4.0 → 3.3 per round.
+- **Census.**
+  - "anon: prot N frames protected (of zn), admitted / swapped / rejected / went cold".
+  - "anon: nz N resident (touched, with a file record): no word repeats K, over the cap M (projected <40/<48/<56/<64/more KiB)". dc_lz_why / dc_lz_est give the reason for the codec's last refusal. DR b55a held 22-25 untouched refused frames in TEMP (17% of the pool); this line says whether a bigger cap or another codec would free them.
+- **Fixes.**
+  - A DMA pin stamp is now (now - 1) | 1. now | 1 was ahead of now_ms() for an even now, so the pin did not hold in its first millisecond.
+  - ad_pass (optional: 3 frames, and a temp frame may become a zframe) skips a report window in which a demand frame needed zr_squeeze ("passes skipped (squeeze)").
+  - deltatest's starvation tests hold the slab frames and pin with the same stamp.
+
 ## 21. Main RAM map at Dragon Road gameplay, ranked reductions, i12 (2026-12-13; b53 serial + ELF + code)
 
 **Sources.**

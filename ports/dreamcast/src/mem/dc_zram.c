@@ -114,6 +114,8 @@ static __attribute__((noinline)) const uint32_t *match_end(const uint32_t *a, co
 int (*dc_lz_yield)(void);
 int dc_lz_aborted;
 static uint32_t yq;   /* input words since the last dc_lz_yield call */
+uint8_t dc_lz_why;    /* last refusal: 1 = no word repeats in the probe, 2 = over the cap (dc_lz_est: projected KiB) */
+uint16_t dc_lz_est;
 /* nw words of src (a page, or one 4 KiB sub-block of a page patch: dc_vmem.c); matches stay inside [src, src + nw) */
 static __attribute__((noinline)) uint32_t lz_compress_n(const uint8_t *src, uint32_t nw, uint8_t *dst, uint32_t cap) {
     const uint32_t *const w = (const uint32_t *)src, *const wend = w + nw, *const last = wend - 1, *const send = wend - 2;
@@ -125,7 +127,7 @@ static __attribute__((noinline)) uint32_t lz_compress_n(const uint8_t *src, uint
         const uint32_t *mp;
         if (ip >= chk) {   /* every nw/16 words: output so far (pending literals included) ahead of the cap line by more than cap/4 -> give up */
             uint32_t i = (uint32_t)(ip - w), out = (uint32_t)((uint8_t *)lp - dst) + (uint32_t)(ce - cp) + (uint32_t)((const uint8_t *)ip - (const uint8_t *)anc);
-            if (i && out * nw > cap * i + (cap * nw >> 2)) return 0;
+            if (i && out * nw > cap * i + (cap * nw >> 2)) { dc_lz_why = 2; dc_lz_est = (uint16_t)((uint64_t)out * nw / i >> 10); return 0; }
             if (dc_lz_yield && (yq += nw / 16) >= 1024u) { yq = 0; if (dc_lz_yield()) { dc_lz_aborted = 1; return 0; } }
             chk = ip + nw / 16;
             lim = chk < send ? chk : send;   /* a match found before send ends by last */
@@ -138,7 +140,7 @@ static __attribute__((noinline)) uint32_t lz_compress_n(const uint8_t *src, uint
         if (a < last && *a == mp[2]) a = match_end(a + 1, mp + 3, last);   /* about half the matches are exactly 2 words */
         uint32_t lit = (uint32_t)(ip - anc), ml = (uint32_t)(a - ip), off = (uint32_t)(ip - mp);
         /* room: literals rounded up to 4 words + token + ext bytes (n/255 <= n/128) + offset (2) */
-        if ((uint8_t *)(lp + lit) + 16 + ((lit + ml) >> 7) > cp) return 0;
+        if ((uint8_t *)(lp + lit) + 16 + ((lit + ml) >> 7) > cp) { dc_lz_why = 2; dc_lz_est = (uint16_t)((cap >> 10) + 1u); return 0; }
         {   /* literals in groups of 4: up to 3 words past the run are copied (free space, overwritten later) */
             uint32_t *d = lp; const uint32_t *s = anc;
             lp += lit;
@@ -158,7 +160,7 @@ static __attribute__((noinline)) uint32_t lz_compress_n(const uint8_t *src, uint
     }
     {
         uint32_t lit = (uint32_t)(wend - anc);
-        if ((uint8_t *)(lp + lit) + 2 + (lit >> 7) > cp) return 0;
+        if ((uint8_t *)(lp + lit) + 2 + (lit >> 7) > cp) { dc_lz_why = 2; dc_lz_est = (uint16_t)((cap >> 10) + 1u); return 0; }
         *--cp = (uint8_t)((lit >= 15 ? 15 : lit) << 4);
         if (lit >= 15) EMIT_EXT(lit - 15);
         lp = wcopy8(lp, anc, lit);
@@ -170,7 +172,9 @@ static __attribute__((noinline)) uint32_t lz_compress_n(const uint8_t *src, uint
     return (uint32_t)((uint8_t *)(ct + cw) - dst);
 }
 static uint32_t lz_compress(const uint8_t *src, uint8_t *dst, uint32_t cap) {
-    return probe_ok((const uint32_t *)src) ? lz_compress_n(src, N_W, dst, cap) : 0;
+    if (probe_ok((const uint32_t *)src)) return lz_compress_n(src, N_W, dst, cap);
+    dc_lz_why = 1;
+    return 0;
 }
 
 #ifdef ZR_SH4
