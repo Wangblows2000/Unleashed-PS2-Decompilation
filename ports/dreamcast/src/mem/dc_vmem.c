@@ -114,14 +114,28 @@ static int file_refill(region_t *r, uint32_t pg, uint32_t pc);
 extern volatile uint32_t dc_mips_argsp __attribute__((weak));
 extern volatile uint32_t dc_wide_hi[4] __attribute__((weak));
 extern uint32_t dc_ee_sa __attribute__((weak));
-typedef struct { uint32_t argsp, hi[4], sa; int e; } tcg_t;
+typedef struct { uint32_t argsp, hi[4], sa; int e, skip; } tcg_t;
+/* Threads that never run translated game code (dc_vm_notcg_self) skip the save/restore: their restore after a blocking
+ * fill would write values captured from the EE holder at an arbitrary pc back over the holder's live state (b54 review:
+ * dc_cold rate_reporter touching .cold core pages). */
+static kthread_t *notcg[4];
+void dc_vm_notcg_self(void) {
+    for (int i = 0; i < 4; i++) if (!notcg[i] || notcg[i] == thd_current) { notcg[i] = thd_current; return; }
+}
+static inline int tcg_skip(void) {
+    for (int i = 0; i < 4 && notcg[i]; i++) if (notcg[i] == thd_current) return 1;
+    return 0;
+}
 static inline void tcg_save(tcg_t *t) {
+    t->skip = tcg_skip();
+    if (t->skip) return;
     t->argsp = &dc_mips_argsp ? dc_mips_argsp : 0;
     for (int k = 0; k < 4; k++) t->hi[k] = dc_wide_hi ? dc_wide_hi[k] : 0;
     t->sa = &dc_ee_sa ? dc_ee_sa : 0;
     t->e = errno;
 }
 static inline void tcg_restore(const tcg_t *t) {
+    if (t->skip) return;
     if (&dc_mips_argsp) dc_mips_argsp = t->argsp;
     if (dc_wide_hi) for (int k = 0; k < 4; k++) dc_wide_hi[k] = t->hi[k];
     if (&dc_ee_sa) dc_ee_sa = t->sa;
