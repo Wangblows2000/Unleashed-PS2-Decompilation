@@ -86,7 +86,8 @@ sync)
   exec 7>"${XDG_RUNTIME_DIR:-/tmp}/dcport-deck-sync.lock"; flock 7   # one laptop-side tree walk at a time (HDD)
   rs --delete --filter=':- .gitignore' --exclude=/.git --exclude=/.claude/ --exclude="/ports/dreamcast/$J/" \
      --exclude='__pycache__/' --rsync-path="flock '$P/$J/build.lock' rsync" "$src/" "$DECK:$R/" \
-     | grep -E 'Number of regular files transferred' | tr '\n' ' '; echo
+     | grep -E 'Number of regular files transferred' | tr '\n' ' '; rc=${PIPESTATUS[0]}; echo
+  [ "$rc" = 0 ] || { echo "deck: sync FAILED (rsync rc $rc after retries)" >&2; exit 1; }
   [ -n "${DECK_REF:-}" ] && echo "deck: synced $(git -C "$R" rev-parse --short "$DECK_REF")" || true ;;
 reseed)
   # worktree tree only: replace its converted assets + asset-stage stamps with the main Deck tree's (after an asset
