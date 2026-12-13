@@ -3447,3 +3447,5 @@ _func_0034C9A0
 _func_00343B10
 _func_002FCDD0
 _func_00514070
+_vu1c_c7a466da
+_vu1c_d8dd38e2

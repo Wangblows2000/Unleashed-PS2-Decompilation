@@ -26,7 +26,8 @@
 #                                     PNGs are skipped unless DECK_PNG=1 (screenshot load, user 2026-12-13)
 #   deck.sh status                    jobs of this tree: running / rc and the last log line
 # Env: DECK (ssh alias, default dcdeck), DECK_TREE (laptop repo root to mirror; default the checkout holding this script),
-#      DECK_REF (sync that commit's tree via git archive instead of the working tree), DECK_JOBS (make -j, default nproc).
+#      DECK_REF (sync that commit's tree via git archive instead of the working tree), DECK_JOBS (make -j, default nproc-2). Jobs run at nice 10 with LP_NUM_THREADS=2 (flycast's llvmpipe):
+#      a saturated WSL VM starves the Windows portproxy and the ssh link drops.
 set -e
 DECK=${DECK:-dcdeck}
 MP=$(cd "$(dirname "$0")/../.." && pwd)          # main port root (the checkout holding this script)
@@ -34,7 +35,7 @@ MR=$(cd "$MP/../.." && pwd)                      # main repo root
 R=$(cd "${DECK_TREE:-$MR}" && pwd)              # laptop repo root mirrored by this call
 P=$R/ports/dreamcast                             # its port root = the Deck tree's port root
 J=.deck-jobs                                     # job dir on the Deck under the port root (never synced)
-ssh_() { ssh "$DECK" "$@"; }
+ssh_() { local i rc; for i in 1 2 3 4; do ssh -o ConnectTimeout=15 "$DECK" "$@"; rc=$?; [ $rc != 255 ] && return $rc; sleep 5; done; return 255; }   # 255 = link/ssh failure (the wired link flaps briefly)
 rs() { local i; for i in 1 2 3; do rsync -a --partial --info=stats1 -e ssh "$@" && return 0; echo "deck: rsync retry $i" >&2; sleep 3; done; return 1; }   # the WSL portproxy drops links now and then
 
 cmd=${1:-}; shift || true
@@ -86,9 +87,10 @@ build|run)
   if [ "$cmd" = build ]; then [ $# = 0 ] && set -- gdi; line="make -j\${DECK_JOBS:-\$(nproc)} $*"; lock=build
   else [ "${1:-}" = -- ] && shift; line="$*"; lock=run.$tag; fi
   [ "$cmd" = run ] && [ -n "${DECK_NOSYNC:-}" ] || DECK_TREE=$R "$0" sync
-  ssh_ "cd '$P' && mkdir -p $J && rm -f $J/$tag.rc && printf '%s\n' \"$line\" > $J/$tag.cmd && nohup setsid bash -c '
-          exec 9>$J/$lock.lock; flock 9; . ./env.sh >/dev/null 2>&1; export DECK_JOBS=${DECK_JOBS:-}
-          s=\$(date +%s); bash -c \"\$(cat $J/$tag.cmd)\" > $J/$tag.log 2>&1; rc=\$?
+  b64=$(printf '%s\n' "$line" | base64 -w0)   # the command travels encoded: no premature expansion on either side
+  ssh_ "cd '$P' && mkdir -p $J && rm -f $J/$tag.rc && echo $b64 | base64 -d > $J/$tag.cmd && nohup setsid bash -c '
+          exec 9>$J/$lock.lock; flock 9; . ./env.sh >/dev/null 2>&1; export DECK_JOBS=${DECK_JOBS:-\$((\$(nproc)-2))} LP_NUM_THREADS=\${LP_NUM_THREADS:-2}
+          s=\$(date +%s); nice -n 10 bash -c \"\$(cat $J/$tag.cmd)\" > $J/$tag.log 2>&1; rc=\$?
           echo \"deck: rc \$rc in \$((\$(date +%s)-s)) s\" >> $J/$tag.log; echo \$rc > $J/$tag.rc' >/dev/null 2>&1 < /dev/null &"
   echo "deck: started $cmd $tag in $P: $line" ;;
 wait)

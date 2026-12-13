@@ -23,10 +23,10 @@
 #define TCR_UNIE  0x0020u
 #define TMU_PCK   (199499520u / 4u)   /* peripheral clock, as KOS timer.c; TPSC 0 = Pck/4 */
 #ifndef DC_PROF_PC_BITS
-#define DC_PROF_PC_BITS 14          /* 16384 exact-PC entries (128 KiB) */
+#define DC_PROF_PC_BITS 12          /* 4096 exact-PC entries (32 KiB): a ~2 s window at 997 Hz has < 2000 distinct PCs; keeps PROF RAM near release */
 #endif
 #ifndef DC_PROF_PR_BITS
-#define DC_PROF_PR_BITS 14          /* 16384 (pc, pr) entries (192 KiB) */
+#define DC_PROF_PR_BITS 12          /* 4096 (pc, pr) entries (48 KiB) */
 #endif
 #define NPC (1u << DC_PROF_PC_BITS)
 #define NPR (1u << DC_PROF_PR_BITS)
@@ -64,7 +64,7 @@ static inline uint32_t hash(uint32_t x, unsigned bits) { return (x * 2654435761u
 extern volatile uint32_t dc_trace[32] __attribute__((weak));
 extern volatile uint32_t dc_trace_i __attribute__((weak));
 #ifndef DC_PROF_TR_BITS
-#define DC_PROF_TR_BITS 13          /* 8192 distinct functions per window (64 KiB) */
+#define DC_PROF_TR_BITS 11          /* 2048 distinct functions per window (16 KiB) */
 #endif
 #define NTR (1u << DC_PROF_TR_BITS)
 static pc_ent *trs;

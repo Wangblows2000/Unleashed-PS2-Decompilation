@@ -89,6 +89,8 @@ def main():
             name = sec[len('.text.'):] if sec.startswith('.text.') else None
             if name is None or name in hot or ('_' + name) in hot or sz == 0: hot_b += sz   # nm names carry the SH '_' prefix
             else: cold_secs.append((f, sec)); cold_b += sz
+    if order_f:   # function sections (VU1) in co-access order too; they stay after __cold_game_end
+        cold_secs.sort(key=lambda fs: min(rank.get('_' + fs[1][6:], big), rank.get(fs[1][6:], big)))
     q = lambda s: '"' + s + '"'
     body = ['  /* coldsplit.py: %d objects + %d sections cold (%d bytes), %d bytes hot */' % (len(cold_files), len(cold_secs), cold_b, hot_b),
             '  .cold 0x%08x : AT(0x%08x)' % (VMA, VMA), '  {', '    __cold_start = .;']
