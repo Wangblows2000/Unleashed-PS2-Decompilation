@@ -1,0 +1,162 @@
+/* dc_vmem file-backed pages: plain drop, DELTA drop of a written incompressible page, too many changes, re-read with
+ * the delta put back, a re-read page dropped again only after FCOLD_MS, release / note_write of DELTA-DROPPED pages.
+ * Includes dc_vmem.c (statics; VMEM_C = another copy under test). Serial: "TEST <name> PASS|FAIL", "DELTATEST DONE <fails>".
+ * FLYCAST_FULLMMU=1. Build: make -C tests/mem build-mem/deltatest.elf (links src/mem/dc_zram.c). docs/MEMORY_FIT.md 19.4. */
+#ifndef VMEM_C
+#define VMEM_C "../../src/mem/dc_vmem.c"
+#endif
+#include VMEM_C
+#include <stdio.h>
+#define PGB DC_VM_FRAME
+
+static int fails;
+#define CHECK(name, cond, ...) do { if (cond) printf("TEST %s PASS\n", name); else { fails++; printf("TEST %s FAIL ", name); printf(__VA_ARGS__); printf("\n"); } } while (0)
+#define VA    0x10000000u
+#define NPG   48u
+#define POOLF 10u                       /* frames: 1 scratch + 9 */
+#define FPG   6u                        /* file pages */
+static uint8_t *file;                   /* the "disc": FPG pages of incompressible bytes */
+static unsigned nrefill;
+static int refill(void *dst, uint32_t sa, uint32_t sb, uint32_t eoff, void *t1, void *t2) {
+    (void)sb; (void)t1; (void)t2;
+    if (sa != 7 || eoff + PGB > FPG * PGB) return -1;
+    memcpy(dst, file + eoff, PGB);
+    nrefill++;
+    return 0;
+}
+static uint32_t rnd = 12345;
+static uint32_t xr(void) { rnd ^= rnd << 13; rnd ^= rnd >> 17; rnd ^= rnd << 5; return rnd; }
+static uint32_t rdw(uint32_t a) { uint32_t v = *(volatile uint32_t *)(uintptr_t)a; __asm__ volatile("" ::: "memory"); return v; }
+static void wrw(uint32_t a, uint32_t v) { *(volatile uint32_t *)(uintptr_t)a = v; __asm__ volatile("" ::: "memory"); }
+static uint32_t expect[FPG][16384];
+static void pressure(unsigned rounds) {  /* touch the other pages (compressible) so the clock passes many times */
+    for (unsigned r = 0; r < rounds; r++)
+        for (uint32_t p = 16; p < NPG; p++) { uint32_t a = VA + p * PGB; wrw(a + (r & 7) * 64, p * 0x01010101u + r); (void)rdw(a + 0x8000); }
+}
+static int verify(unsigned p) {
+    for (uint32_t w = 0; w < 16384; w++) if (rdw(VA + p * PGB + w * 4) != expect[p][w]) { printf("INFO page %u word %lu: %08lx != %08lx\n", p, (unsigned long)w, (unsigned long)rdw(VA + p * PGB + w * 4), (unsigned long)expect[p][w]); return 0; }
+    return 1;
+}
+int main(int argc, char **argv) {
+    (void)argc; (void)argv;
+    uint8_t *pool = memalign(PGB, POOLF * PGB);
+    file = memalign(32, FPG * PGB);
+    for (uint32_t w = 0; w < FPG * PGB / 4; w++) ((uint32_t *)file)[w] = xr();
+    CHECK("init", pool && file && dc_vm_init(NULL, 0) == 0 && dc_vm_anon_pool(pool, POOLF * PGB, DC_VM_64K) == 0, "init");
+    int id = dc_vm_add_anon(VA, NPG * PGB);
+    CHECK("add", id >= 0 && reg[id].fsi && reg[id].apc, "id %d", id);
+    dc_vm_set_refill(refill);
+    /* the loader read: file bytes into pages 0..FPG-1, then noted */
+    for (unsigned p = 0; p < FPG; p++) for (uint32_t w = 0; w < 16384; w++) { expect[p][w] = ((uint32_t *)file)[p * 16384 + w]; wrw(VA + p * PGB + w * 4, expect[p][w]); }
+    dc_vm_note_file(VA, FPG * PGB, 7, 0, 0);
+    CHECK("noted", reg[id].fsa[0] == 7 && reg[id].fsa[FPG - 1] == 7 && reg[id].fsi[0] && reg[id].pst[0] == PST_CLEAN, "fsa %lu fsi %u pst %u",
+          (unsigned long)reg[id].fsa[0], reg[id].fsi[0], reg[id].pst[0]);
+    /* page 0: 2 sub-blocks written; page 2: 10 sub-blocks; page 4: 1 word in the last sub-block; 1, 3, 5 untouched */
+    for (unsigned k = 0; k < 2; k++) { uint32_t o = (1 + k * 4) * 4096 + 100; expect[0][o / 4] ^= 0xDEADBEEFu; wrw(VA + o, expect[0][o / 4]); }
+    for (unsigned k = 0; k < 10; k++) { uint32_t o = k * 4096 + 8; expect[2][o / 4] += 1; wrw(VA + 2 * PGB + o, expect[2][o / 4]); }
+    { uint32_t o = 15 * 4096 + 4092; expect[4][o / 4] = 0x12345678u; wrw(VA + 4 * PGB + o, expect[4][o / 4]); }
+    pressure(40);
+    printf("INFO after pressure: drops %lu ddrops %lu dbig %lu hashmiss %lu dcur %lu dbytes %lu nz-resident p0 %d p2 %d\n", (unsigned long)fs.drops,
+           (unsigned long)fs.ddrops, (unsigned long)fs.dbig, (unsigned long)fs.hashmiss, (unsigned long)zs.dcur, (unsigned long)zs.dbytes,
+           reg[id].apt[0] != 0, reg[id].apt[2] != 0);
+    CHECK("plain_drops", fs.drops >= 3 && !reg[id].apt[1] && !reg[id].apt[3] && reg[id].fsa[1] && !reg[id].czh[1], "drops %lu apt1 %lx fsa1 %lx",
+          (unsigned long)fs.drops, (unsigned long)reg[id].apt[1], (unsigned long)reg[id].fsa[1]);
+    CHECK("delta_drop", fs.ddrops >= 2 && !reg[id].apt[0] && reg[id].czh[0] && fdelta(&reg[id], 0) && sdm[reg[id].fsi[0] - 1] == 0x22u, "ddrops %lu apt0 %lx czh0 %u",
+          (unsigned long)fs.ddrops, (unsigned long)reg[id].apt[0], reg[id].czh[0]);
+    unsigned s2 = reg[id].fsi[2] ? reg[id].fsi[2] - 1u : 0;   /* page 2: 10 sub-blocks changed, refused: queued for its AD */
+    CHECK("delta_big", fs.dbig >= 1 && reg[id].fsa[2] && reg[id].fsi[2] && adq[s2] == 1 && ad.q >= 1, "dbig %lu fsa2 %lx fsi2 %u adq %u",
+          (unsigned long)fs.dbig, (unsigned long)reg[id].fsa[2], reg[id].fsi[2], adq[s2]);
+    uint32_t rr0 = fs.rereads, d0 = fs.drr;
+    int ok = 1;
+    for (unsigned p = 0; p < FPG; p++) ok &= verify(p);
+    CHECK("contents", ok && fs.rr_bad == 0, "rr_bad %lu", (unsigned long)fs.rr_bad);
+    CHECK("rereads", fs.rereads - rr0 >= 4 && fs.drr - d0 >= 2 && reg[id].fsa[0] && (reg[id].pst[0] == PST_DIRTIED || fdelta(&reg[id], 0)),
+          "rereads %lu drr %lu pst0 %u", (unsigned long)(fs.rereads - rr0), (unsigned long)(fs.drr - d0), reg[id].pst[0]);
+    /* a re-read refused page is not dropped again while it stays in use (FCOLD_MS) */
+    uint32_t dd0 = fs.ddrops;
+    for (unsigned r = 0; r < 20; r++) { (void)rdw(VA + 0 * PGB + 4 * r); pressure(1); }
+    CHECK("fcold_hot_kept", fs.ddrops == dd0 || reg[id].apt[0], "ddrops %lu -> %lu", (unsigned long)dd0, (unsigned long)fs.ddrops);
+    ok = verify(0) && verify(4);
+    CHECK("contents_2", ok, "-");
+    /* cold for FCOLD_MS: dropped again, still correct after the next re-read */
+    uint64_t t_end = timer_ms_gettime64() + FCOLD_MS + 1500;
+    while (timer_ms_gettime64() < t_end) pressure(1);
+    printf("INFO after cold wait: ddrops %lu (was %lu) apt0 %d apt4 %d\n", (unsigned long)fs.ddrops, (unsigned long)dd0, reg[id].apt[0] != 0, reg[id].apt[4] != 0);
+    CHECK("fcold_dropped", fs.ddrops > dd0, "ddrops %lu", (unsigned long)fs.ddrops);
+    ok = verify(0) && verify(4);
+    CHECK("contents_3", ok && fs.rr_bad == 0, "rr_bad %lu", (unsigned long)fs.rr_bad);
+    /* release / note_write of DELTA-DROPPED pages: delta freed, page reads zero (release) */
+    t_end = timer_ms_gettime64() + FCOLD_MS + 1500;
+    while (timer_ms_gettime64() < t_end) pressure(1);
+    int was = fdelta(&reg[id], 0) + fdelta(&reg[id], 4);
+    uint32_t dc0 = zs.dcur;
+    dc_vm_anon_release(VA, PGB);
+    dc_vm_note_write(VA + 4 * PGB, PGB);
+    CHECK("release_delta", zs.dcur + (unsigned)was == dc0 && !reg[id].czh[0] && !reg[id].fsa[0] && !reg[id].fsa[4] && !reg[id].czh[4] && rdw(VA + 0x1064) == 0,
+          "was %d dcur %lu -> %lu czh0 %u fsa0 %lx", was, (unsigned long)dc0, (unsigned long)zs.dcur, reg[id].czh[0], (unsigned long)reg[id].fsa[0]);
+    /* AD: page 2 unseen for FCOLD_MS (two waits): the anon thread made its delta, the clock dropped it with only the delta */
+    printf("INFO ad: queued %lu made %lu refused %lu nofit %lu raced %lu held %lu (%lu B) drops %lu ms %lu\n", (unsigned long)ad.q, (unsigned long)ad.made,
+           (unsigned long)ad.refused, (unsigned long)ad.nofit, (unsigned long)ad.raced, (unsigned long)ad.cur, (unsigned long)ad.bytes,
+           (unsigned long)ad.drops, (unsigned long)ad.ms);
+    CHECK("ad_drop", ad.made >= 1 && ad.drops >= 1 && !reg[id].apt[2] && (sdm[s2] & SDM_AD) && reg[id].czh[2] && zr_len(reg[id].czh[2]) < 4096,
+          "made %lu drops %lu apt2 %lx sdm %lx czh %u", (unsigned long)ad.made, (unsigned long)ad.drops, (unsigned long)reg[id].apt[2],
+          (unsigned long)sdm[s2], reg[id].czh[2]);
+    for (unsigned p = 1; p < FPG; p++) if (p != 4) ok &= verify(p);
+    CHECK("contents_4", ok, "-");
+    CHECK("ad_kept", reg[id].apt[2] && adh[s2] && !reg[id].czh[2] && !sdm[s2] && fs.rr_bad == 0, "apt2 %lx adh %u czh %u rr_bad %lu",
+          (unsigned long)reg[id].apt[2], adh[s2], reg[id].czh[2], (unsigned long)fs.rr_bad);
+    {   /* unchanged since: the next drop reuses the kept AD (no re-read to make it); stored to: made again */
+        uint32_t m0 = ad.made, d0a = ad.drops, rf0 = nrefill;
+        t_end = timer_ms_gettime64() + FCOLD_MS + 2500;
+        while (timer_ms_gettime64() < t_end) pressure(1);
+        CHECK("ad_reuse", ad.drops > d0a && ad.made == m0 && !reg[id].apt[2] && nrefill == rf0, "made %lu -> %lu drops %lu -> %lu apt2 %lx refills %u",
+              (unsigned long)m0, (unsigned long)ad.made, (unsigned long)d0a, (unsigned long)ad.drops, (unsigned long)reg[id].apt[2], (unsigned)(nrefill - rf0));
+        CHECK("contents_ad", verify(2) && fs.rr_bad == 0, "rr_bad %lu", (unsigned long)fs.rr_bad);
+        uint32_t o = 3 * 4096 + 516;
+        expect[2][o / 4] += 0x00100000u; wrw(VA + 2 * PGB + o, expect[2][o / 4]);
+        m0 = ad.made; d0a = ad.drops;
+        t_end = timer_ms_gettime64() + FCOLD_MS + 6000;
+        while (timer_ms_gettime64() < t_end) pressure(1);
+        { uint32_t pa2 = reg[id].apt[2]; unsigned fi = pa2 ? fidx(pa2 | 0x80000000u) : 0;
+          printf("INFO ad_stale: q %lu made %lu raced %lu refused %lu nofit %lu dbig %lu adq %u adh %u fref %x seen %u ago (fcold %u) hashmiss %lu\n", (unsigned long)ad.q,
+                 (unsigned long)ad.made, (unsigned long)ad.raced, (unsigned long)ad.refused, (unsigned long)ad.nofit, (unsigned long)fs.dbig, adq[s2], adh[s2],
+                 pa2 ? fref[fi] : 0xFFu, pa2 ? (unsigned)(uint16_t)(now64() - fseen[fi]) : 0u, (unsigned)FCOLD64, (unsigned long)fs.hashmiss); }
+        CHECK("ad_stale", ad.made > m0 && ad.drops > d0a && !reg[id].apt[2], "made %lu -> %lu drops %lu -> %lu apt2 %lx",
+              (unsigned long)m0, (unsigned long)ad.made, (unsigned long)d0a, (unsigned long)ad.drops, (unsigned long)reg[id].apt[2]);
+        CHECK("contents_ad2", verify(2) && fs.rr_bad == 0, "rr_bad %lu", (unsigned long)fs.rr_bad);
+    }
+    /* dc_vm_peek: resident page through P1, then the snapshot of its read lines once evicted, without paging it in */
+    {
+        static const uint32_t ro[3][2] = { { 100, 16 }, { 0x8000, 64 }, { PGB - 64, 64 } };
+        uint32_t got[16], w10[8];
+        (void)rdw(VA + 3 * PGB);
+        for (uint32_t k = 0; k < 16384; k++) wrw(VA + 10 * PGB + 4 * k, (k >> 3) * 3u);   /* page 10: compressible (repeated words), outside pressure() */
+        for (unsigned k = 0; k < 8; k++) w10[k] = rdw(VA + 10 * PGB + 64 + 4 * k);
+        int okp = 1;
+        uint32_t r0 = xs.res;
+        for (unsigned k = 0; k < 3; k++) okp &= dc_vm_peek(VA + 3 * PGB + ro[k][0], got, ro[k][1]) == 0 && !memcmp(got, &expect[3][ro[k][0] / 4], ro[k][1]);
+        okp &= dc_vm_peek(VA + 10 * PGB + 64, got, 32) == 0 && !memcmp(got, w10, 32);
+        CHECK("peek_resident", okp && xs.res - r0 == 4 && reg[id].xwi[3] && reg[id].xwi[10], "res %lu xwi %u %u", (unsigned long)(xs.res - r0), reg[id].xwi[3], reg[id].xwi[10]);
+        t_end = timer_ms_gettime64() + FCOLD_MS + 1500;  /* page 3 was re-read (refused + FR_RR): evicted after FCOLD_MS unseen */
+        while (timer_ms_gettime64() < t_end) pressure(1);
+        uint32_t c0 = xs.cap, s0 = xs.snap, rf0 = nrefill, rs0 = zs.restored;
+        printf("INFO peek: apt3 %d apt10 %d snapshots %lu lines %lu\n", reg[id].apt[3] != 0, reg[id].apt[10] != 0, (unsigned long)xs.cap, (unsigned long)xs.lines);
+        okp = !reg[id].apt[3] && !reg[id].apt[10];
+        for (unsigned k = 0; k < 3; k++) okp &= dc_vm_peek(VA + 3 * PGB + ro[k][0], got, ro[k][1]) == 0 && !memcmp(got, &expect[3][ro[k][0] / 4], ro[k][1]);
+        okp &= dc_vm_peek(VA + 10 * PGB + 64, got, 32) == 0 && !memcmp(got, w10, 32);
+        CHECK("peek_snapshot", okp && xs.snap - s0 == 4 && !reg[id].apt[3] && !reg[id].apt[10] && nrefill == rf0 && zs.restored == rs0,
+              "apt3 %lx apt10 %lx snap %lu refill %u restored %lu cap %lu", (unsigned long)reg[id].apt[3], (unsigned long)reg[id].apt[10],
+              (unsigned long)(xs.snap - s0), (unsigned)(nrefill - rf0), (unsigned long)(zs.restored - rs0), (unsigned long)(xs.cap - c0));
+        CHECK("peek_unread_miss", dc_vm_peek(VA + 3 * PGB + 0x4000, got, 16) == 1 && !reg[id].apt[3], "-");
+        uint32_t l0 = xs.lines;
+        (void)rdw(VA + 3 * PGB + 8);                    /* backed again (re-read): the snapshot is freed */
+        CHECK("peek_backed_frees", reg[id].apt[3] && xs.lines < l0 && dc_vm_peek(VA + 3 * PGB + 100, got, 16) == 0 && !memcmp(got, &expect[3][25], 16),
+              "lines %lu -> %lu", (unsigned long)l0, (unsigned long)xs.lines);
+        dc_vm_anon_release(VA + 10 * PGB, PGB);
+        CHECK("peek_release", !reg[id].xwi[10] && dc_vm_peek(VA + 10 * PGB + 64, got, 32) == 1, "xwi10 %u", reg[id].xwi[10]);
+        CHECK("contents_5", verify(3), "-");
+    }
+    printf("DELTATEST DONE %d\n", fails);
+    printf("UNLEASHED-DC: exit\n");
+    return 0;
+}

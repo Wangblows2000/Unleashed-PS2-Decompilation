@@ -16,15 +16,6 @@
 #include "aica_sd.h"
 #include "../mem/dc_vmem.h"   /* dc_vm_anon_carve: loop-transition buffers out of the ANON pool */
 
-/* Loop-transition buffers are big (CHN.AIX: 3 x ~37 KiB). From the KOS heap they failed at 16 MiB in the stage
- * ("Out of memory ... diff 36864", "AST: no AICA channel / sound RAM for channel 2": no stage music), so buffers of
- * 32 KiB and more come out of the ANON pool first, as sndf.c's staging windows do; the KOS heap is the fallback. */
-static void *big_alloc(uint32_t n) {
-    void *q = n >= 0x8000u ? dc_vm_anon_carve(n) : NULL;
-    return q ? q : malloc(n);
-}
-static void big_free(void *q) { if (q && !dc_vm_anon_uncarve(q)) free(q); }
-
 typedef uint32_t dc_dma_ticket;
 extern dc_dma_ticket dc_dma_aica(uint32_t aram_off, const void *src, size_t len, unsigned flags, void (*cb)(void *), void *arg) __attribute__((weak));
 extern void dc_dma_wait(int engine, dc_dma_ticket t) __attribute__((weak));
@@ -59,7 +50,31 @@ struct aica_ast {
     uint8_t span[AST_MAXCH], slayer[AST_MAXCH];  /* stored channel: pan (0 centre, 1 left, 2 right), AIX layer */
     int mono;                                   /* ADXT_SetOutputMono: every channel centred */
     int (*avail)(void *ctx, uint32_t end_off);  /* optional: file bytes [0, end_off) can be read without blocking */
+    uint8_t *tcarve;                            /* the channels' transition buffers as one ANON carve (or NULL) */
 };
+/* Loop-transition buffers are big (CHN.AIX: 3 x ~37 KiB). From the KOS heap they failed at 16 MiB in the stage
+ * ("Out of memory ... diff 36864", "AST: no AICA channel / sound RAM for channel 2": no stage music), so buffers of
+ * 32 KiB and more come out of the ANON pool first, as sndf.c's staging windows do; the KOS heap is the fallback.
+ * All channels share ONE carve (channel c at c x trans_stride): a carve is whole 64 KiB frames, so per-channel carves
+ * paid the rounding per channel (Dragon Road CHN.AIX 3 x 37,324 B = 3 frames; one carve of 111,972 B = 2 frames;
+ * the largest file, BOSS/DAY.AIX 3 x 150,020 B: 9 -> 7). Smaller buffers stay per-channel KOS blocks, as before. */
+static void trans_alloc(aica_ast_t *p) {            /* a failure leaves s[c].trans NULL (aica_ast_open fails) */
+    uint32_t st = p->h.trans_stride;
+    if (st >= 0x8000u && (p->tcarve = dc_vm_anon_carve(st * p->h.channels))) {
+        for (int c = 0; c < p->h.channels; c++) p->s[c].trans = p->tcarve + c * st;
+        return;
+    }
+    for (int c = 0; c < p->h.channels; c++) {          /* no contiguous room: per-channel carves, then the KOS heap */
+        void *q = st >= 0x8000u ? dc_vm_anon_carve(st) : NULL;
+        p->s[c].trans = q ? q : malloc(st);
+    }
+}
+static void trans_free(aica_ast_t *p) {
+    if (p->tcarve) dc_vm_anon_uncarve(p->tcarve);
+    else for (int c = 0; c < p->h.channels; c++) if (p->s[c].trans && !dc_vm_anon_uncarve(p->s[c].trans)) free(p->s[c].trans);
+    p->tcarve = NULL;
+    for (int c = 0; c < p->h.channels; c++) p->s[c].trans = NULL;
+}
 
 /* copy n nibbles (4-bit codes, low nibble first) from src at nibble offset so to dst at nibble offset dofs */
 static void nibcpy(uint8_t *dst, uint32_t dofs, const uint8_t *src, uint32_t so, uint32_t n) {
@@ -161,15 +176,14 @@ aica_ast_t *aica_ast_open(ast_read_fn rd, void *ctx) {
     if (rd(ctx, 0, &p->h, sizeof p->h) != (int)sizeof p->h || memcmp(p->h.magic, "AST1", 4) || !p->h.channels ||
         p->h.channels > AST_MAXCH || p->h.block != AST_BLOCK) { printf("AICA MISS stream: not an AST1 file\n"); free(p); return NULL; }
     aica_sd_init();
+    if (p->h.flags & AST_LOOP) trans_alloc(p);
     for (int c = 0; c < p->h.channels; c++) {
         p->out[c] = memalign(32, AST_BLOCK / 2);
         p->ch[c] = aica_stream_alloc();
         p->ring[c] = snd_mem_malloc(RING_SMP / 2);
         p->s[c].cache = memalign(32, AST_BLOCK / 2); p->s[c].cblk = -1;
-        if (p->h.flags & AST_LOOP) {
-            p->s[c].trans = big_alloc(p->h.trans_stride);
-            if (p->s[c].trans) rd(ctx, p->h.trans_off + (uint32_t)c * p->h.trans_stride, p->s[c].trans, p->h.trans_stride);
-        }
+        if ((p->h.flags & AST_LOOP) && p->s[c].trans)
+            rd(ctx, p->h.trans_off + (uint32_t)c * p->h.trans_stride, p->s[c].trans, p->h.trans_stride);
         if (p->ch[c] < 0 || !p->ring[c] || !p->s[c].cache || !p->out[c] || ((p->h.flags & AST_LOOP) && !p->s[c].trans)) {
             printf("AST: no AICA channel / sound RAM for channel %d\n", c);
             for (int k = c + 1; k < p->h.channels; k++) p->ch[k] = -1;
@@ -329,7 +343,8 @@ void aica_ast_close(aica_ast_t *p) {
         if (p->ring[c]) snd_mem_free(p->ring[c]);
         p->ring[c] = 0;
         out_wait(p, c);
-        free(p->s[c].cache); big_free(p->s[c].trans); free(p->out[c]); p->s[c].cache = p->s[c].trans = p->out[c] = NULL;
+        free(p->s[c].cache); free(p->out[c]); p->s[c].cache = p->out[c] = NULL;
     }
+    trans_free(p);
     free(p);
 }

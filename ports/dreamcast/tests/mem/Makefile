@@ -5,7 +5,7 @@ PORT  := $(abspath ../..)
 B     := $(PORT)/build-mem
 CFLAGS_T := $(KOS_CFLAGS) -O2 -Wall -I$(PORT)/src -I$(PORT)/src/platform
 
-all: $(B)/covtest_p.elf $(B)/vmtest.elf $(B)/coldtest_gdi/disc.gdi $(B)/coldtest_z_gdi/disc.gdi $(B)/coldtest_zc1_gdi/disc.gdi $(B)/coldtest_fatal_gdi/disc.gdi $(B)/htoptest.elf $(B)/htoptest_old.elf $(B)/eitest.elf $(B)/eitest_old.elf
+all: $(B)/covtest_p.elf $(B)/vmtest.elf $(B)/coldtest_gdi/disc.gdi $(B)/coldtest_z_gdi/disc.gdi $(B)/coldtest_zc1_gdi/disc.gdi $(B)/coldtest_fatal_gdi/disc.gdi $(B)/htoptest.elf $(B)/htoptest_old.elf $(B)/eitest.elf $(B)/eitest_old.elf $(B)/deltatest.elf
 
 $(B)/obj/%.o: %.c
 	@mkdir -p $(B)/obj
@@ -24,6 +24,15 @@ $(B)/obj/dc_vmem.o: $(PORT)/src/mem/dc_vmem.c $(PORT)/src/mem/dc_vmem.h
 	@mkdir -p $(B)/obj
 	kos-cc $(CFLAGS_T) -c $< -o $@
 $(B)/vmtest.elf: $(B)/obj/vmtest.o $(B)/obj/dc_vmem.o
+	kos-cc -o $@ $^
+# file-backed ANON pages: drops, delta drops, FCOLD (deltatest.c includes src/mem/dc_vmem.c)
+$(B)/obj/deltatest.o: deltatest.c $(PORT)/src/mem/dc_vmem.c $(PORT)/src/mem/dc_vmem.h $(PORT)/src/mem/dc_zram.h
+	@mkdir -p $(B)/obj
+	kos-cc $(CFLAGS_T) -I$(PORT)/src/mem -c $< -o $@
+$(B)/obj/dc_zram.o: $(PORT)/src/mem/dc_zram.c $(PORT)/src/mem/dc_zram.h
+	@mkdir -p $(B)/obj
+	kos-cc $(CFLAGS_T) -I$(PORT)/src/mem -c $< -o $@
+$(B)/deltatest.elf: $(B)/obj/deltatest.o $(B)/obj/dc_zram.o
 	kos-cc -o $@ $^
 
 # disc-backed cold code: coldfuncs.o (function sections) split by coldsplit.py; cf_hot stays resident
@@ -142,3 +151,26 @@ $(B)/heaprel_host: heaprel_host.c $(PORT)/src/mem/dc_heaprel.c $(PORT)/src/mem/d
 heaprel_host: $(B)/heaprel_host
 	$(B)/heaprel_host
 .PHONY: heaprel_host
+# SH4ZAM memcpy/memset dispatch (src/platform/dc_memfast.c, docs/SH4ZAM_ADOPTION.md P2) against newlib: memfast_eq on
+# the SH-4 (Flycast: OUT=build-mem/run_memfast tools/run_flycast.sh build-mem/memfast_eq.elf 30000 "MEMFAST_EQ DONE"),
+# memfast_pred on the host. Linked with the game's --wrap pair; libsh4zam.a from the port Makefile.
+SHZ_LIB := $(PORT)/build/obj/third_party/libsh4zam.a
+$(SHZ_LIB):
+	$(MAKE) -C $(PORT) build/obj/third_party/libsh4zam.a
+$(B)/obj/dc_memfast.o: $(PORT)/src/platform/dc_memfast.c $(PORT)/src/platform/dc_memfast.h
+	@mkdir -p $(B)/obj
+	kos-cc $(CFLAGS_T) -isystem $(PORT)/third_party/sh4zam/include -DNDEBUG -fno-builtin -fno-tree-loop-distribute-patterns -c $< -o $@
+$(B)/obj/memfast_probe.o: memfast_probe.s
+	@mkdir -p $(B)/obj
+	kos-cc -c $< -o $@
+$(B)/obj/memfast_eq.o: memfast_eq.c $(PORT)/src/platform/dc_memfast.h
+	@mkdir -p $(B)/obj
+	kos-cc $(CFLAGS_T) -c $< -o $@
+$(B)/memfast_eq.elf: $(B)/obj/memfast_eq.o $(B)/obj/memfast_probe.o $(B)/obj/dc_memfast.o $(SHZ_LIB)
+	kos-cc -o $@ $^ -Wl,--wrap=memcpy -Wl,--wrap=memset
+$(B)/memfast_pred: memfast_pred.c $(PORT)/src/platform/dc_memfast.h
+	@mkdir -p $(dir $@)
+	cc -O2 -Wall -I$(PORT)/src -o $@ $<
+memfast: $(B)/memfast_eq.elf $(B)/memfast_pred
+	$(B)/memfast_pred
+.PHONY: memfast

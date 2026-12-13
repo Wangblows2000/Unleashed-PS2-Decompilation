@@ -12,7 +12,7 @@ unless marked otherwise. They are not Dreamcast hardware timings; see "Emulator 
 | `dc_dma_wait / dc_dma_done / dc_dma_last / dc_dma_wait_all / dc_dma_poll` | tickets (per-engine sequence numbers) | synchronisation |
 | `dc_dma_phys(p, &contig)` | P1/P2/P3 mask; P0 via UTLB array lookup (MRU cached) | DMA from/to PS2-original (dc_psmem) addresses |
 | `dc_dma_wback / dc_dma_purge` | `ocbwb` / `ocbp` per line; whole-cache op at >= 64 KiB / 40 KiB | cache maintenance before device access |
-| `dc_memcpy_movca` | pref + MOVCA.L, 32-byte lines | RAM->RAM bulk copy into a fresh destination |
+| `memcpy` / `memset` (src/platform/dc_memfast.c) | link-wide `--wrap`: SH4ZAM movca.l + FMOV.D blocks where exact, newlib otherwise (docs/SH4ZAM_ADOPTION.md; replaced `dc_memcpy_movca`, deleted 2026-12-13) | RAM->RAM bulk copies and fills |
 | `dc_sq_copy`, `dc_sq_copy_aram` | KOS `sq_cpy` / `spu_memload_sq` | small synchronous device writes |
 | `dc_game_memcpy / dc_game_memmove` (dc_gmem.c) | same result as the game's EE memcpy 0x67EB10 / memmove 0x67EBC0 for every overlap; quad path when 16-aligned, newlib otherwise | sdk_map targets for the two game routines (integration hunk 6) |
 
@@ -54,7 +54,7 @@ Source/destination 32-byte aligned, P1 RAM unless noted. "submit" = CPU time of 
 |---|---|---|---|---|---|---|---|---|
 | memcpy (newlib SH-4) RAM->RAM | 1.2 | 4.1 | 15.6 | 64.4 | 247 | 987 | 3949 | 15781 |
 | game memcpy 0x67EB10 (mips2c), 16-aligned | 0.8 | 1.8 | 5.8 | 21.6 | 85 | 340 | 1360 | 5424 |
-| dc_memcpy_movca (pref + movca) | 0.6 | 1.6 | 5.8 | 22.2 | 88 | 349 | 1397 | 5589 |
+| dc_memcpy_movca (pref + movca; deleted 2026-12-13) | 0.6 | 1.6 | 5.8 | 22.2 | 88 | 349 | 1397 | 5589 |
 | dc_game_memcpy, 16-aligned | 0.8 | 1.8 | 6.7 | 20.4 | 80 | 319 | 1275 | 5097 |
 | SQ -> RAM (sq_cpy) | 3.3 | 4.0 | 7.0 | 19.1 | 67 | 260 | 1031 | 4110 |
 | SQ -> VRAM (pvr_txr_load) | 3.7 | 4.4 | 7.4 | 19.4 | 68 | 260 | 1032 | 4117 |

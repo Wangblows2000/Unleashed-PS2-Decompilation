@@ -98,18 +98,6 @@ void dc_dma_purge(const void *p, size_t n) {
 }
 
 /* ================================================================ CPU copies */
-void *dc_memcpy_movca(void *dst, const void *src, size_t n) {
-    uint32_t *d = (uint32_t *)dst;
-    const uint32_t *s = (const uint32_t *)src;
-    for (; n >= 32; n -= 32, s += 8, d += 8) {
-        __asm__ __volatile__("pref @%0" : : "r"(s + 8));
-        register uint32_t r0 __asm__("r0") = s[0];
-        uint32_t a = s[1], b = s[2], c = s[3], e = s[4], f = s[5], g = s[6], h = s[7];
-        __asm__ __volatile__("movca.l r0,@%1" : : "z"(r0), "r"(d) : "memory");
-        d[1] = a; d[2] = b; d[3] = c; d[4] = e; d[5] = f; d[6] = g; d[7] = h;
-    }
-    return dst;
-}
 void dc_sq_copy(void *hw_dst, const void *src, size_t n) { if (n >= 32) sq_cpy(hw_dst, src, n & ~31u); }
 void dc_sq_copy_aram(uint32_t aram_off, const void *src, size_t n) { spu_memload_sq(aram_off, src, n); }
 

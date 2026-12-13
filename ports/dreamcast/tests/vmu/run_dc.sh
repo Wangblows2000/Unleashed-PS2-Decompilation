@@ -23,9 +23,11 @@ OPTS="--opt reicast_hle_bios=enabled --opt reicast_threaded_rendering=disabled -
 one() {   # one <elf> <sysdir> <outdir> <until-text> [extra opts]
     elf=$1; sys=$2; out=$3; until=$4; shift 4
     rm -rf "$out"; mkdir -p "$out" "$sys/dc"
-    FLYCAST_SERIAL_CONSOLE=1 timeout ${TMO:-600} tools/memguard.sh ${FLYCAST_MEM:-1400} $H --core "$F/flycast_libretro.so" --content "$elf" \
-        --out "$out" --system "$sys" --fields ${FIELDS:-60000} --wall-limit ${WALL:-500} --until-serial "$until" \
-        $OPTS "$@" > "$out/stdout.txt" 2> "$out/stderr.txt"
+    # own CWD + absolute paths: concurrent emulators in one CWD could share one guest RAM (core fallback file; tools/run_flycast.sh)
+    P=$(pwd); ao=$(cd "$out" && pwd); as=$(cd "$sys" && pwd); ae=$(realpath "$elf")
+    (cd "$ao" && FLYCAST_SERIAL_CONSOLE=1 timeout ${TMO:-600} "$P/tools/memguard.sh" ${FLYCAST_MEM:-1400} "$P/$H" --core "$F/flycast_libretro.so" --content "$ae" \
+        --out "$ao" --system "$as" --fields ${FIELDS:-60000} --wall-limit ${WALL:-500} --until-serial "$until" \
+        $OPTS "$@" > "$ao/stdout.txt" 2> "$ao/stderr.txt")
     grep -h "VMUTEST\|VMU:" "$out/serial.txt" 2>/dev/null | grep -v "VMU: wblk\|^VMUTEST: maple\|VMU: getdir icon.sys"
     grep -h "VMU: wblk" "$out/serial.txt" 2>/dev/null | ${WBLK:-tail -2}
 }

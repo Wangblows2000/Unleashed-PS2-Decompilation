@@ -50,7 +50,7 @@ if [ "$step" = link ] || [ "$step" = all ]; then
   kos-cc -O2 -Wall -Isrc -DDC_PROF_AUTO -DDC_PROF_HZ=${PROF_HZ:-997} -DDC_PROF_PERIOD=${PROF_PERIOD:-10000} \
     -c src/prof/dc_prof.c -o $D/dc_prof.o
   lnk() { kos-c++ -o $D/unleashed_prof.elf $OBJS $D/dc_prof.o $EXTRA_OBJS "$@" @$S/game/objs.snap.list $S/game/stubs.o \
-    $S/game/fnptr.o $S/game/syms.ld $WR -Wl,-Map=$D/unleashed_prof.map; }
+    $S/game/fnptr.o $S/game/syms.ld $WR -Wl,-u,_game_fnptr -Wl,-Map=$D/unleashed_prof.map; }   # -u: keeps .fnptr_build (Makefile)
   # a previous ALLOW_MISSING run leaves build-sh4/missing.o: pass it in EXTRA_OBJS to skip the failing first link
   if ! lnk 2> $D/link.log; then
     # ALLOW_MISSING=1: a snapshot whose link fails only on undefined game functions gets loud traps for them, so the
@@ -68,5 +68,7 @@ if [ "$step" = link ] || [ "$step" = all ]; then
 fi
 
 if [ "$step" = gdi ] || [ "$step" = all ]; then
+  # code pointers in PSDATA.BIN belong to one link (Makefile PSDATA.BIN rule): patch them for this ELF
+  python3 tools/make_psdata.py --z $SRC/psdata.bin $D/disc/PSDATA.BIN --fnptr $D/unleashed_prof.elf
   python3 tools/make_gdi.py $D/unleashed_prof.elf $D/disc $D/gdi
 fi

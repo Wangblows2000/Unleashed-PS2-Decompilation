@@ -1,0 +1,8 @@
+# Boot to the MMU probe (src/platform/dc_mmucheck.c) and a little past it. Run on stock Flycast (FLYCAST_FULLMMU=0),
+# one emulator at a time; the core's "SH4 exception when blocked" fatal lands in the harness stderr, not serial.
+#   FLYCAST_FULLMMU=0 python3 tools/input/run_script.py tests/movie/mmu_boot.pad GDI --out build-movie/run_mmuN --wall 300
+expect "MMU check ok"
+expect_absent "MMU check FAILED"
+wait_serial "MMU check" 1200
+wait 120
+end

@@ -267,7 +267,6 @@ static uint32_t bvoff;
 typedef void (*bench_fn)(size_t n);
 static void b_memcpy(size_t n) { memcpy(bdst, bsrc, n); }
 static void b_game(size_t n) { func_0067EB10((uint32_t)bdst, (uint32_t)bsrc, n); }
-static void b_movca(size_t n) { dc_memcpy_movca(bdst, bsrc, n); }
 static void b_sq_ram(size_t n) { sq_cpy(bdst, bsrc, n); }
 static void b_sq_tex(size_t n) { pvr_txr_load(bsrc, bvram, n); }
 static void b_pio_vram(size_t n) { volatile uint32_t *d = (volatile uint32_t *)(0xA5000000u | bvoff); const uint32_t *s = (const uint32_t *)bsrc; for (size_t i = 0; i < n / 4; i++) d[i] = s[i]; }
@@ -324,7 +323,6 @@ static void run_benches(void) {
         size_t n = sz[i];
         bench("memcpy_newlib", b_memcpy, n);
         bench("memcpy_game_mips2c", b_game, n);
-        bench("memcpy_movca", b_movca, n);
         bench("memcpy_dc_game", b_gmem, n);
         bench("sq_to_ram", b_sq_ram, n);
         bench("sq_to_vram_txrload", b_sq_tex, n);

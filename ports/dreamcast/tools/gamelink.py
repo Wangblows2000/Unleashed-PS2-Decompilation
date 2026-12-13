@@ -12,8 +12,9 @@ BIN2ASM = os.environ.get('GAMELINK_BIN2ASM', '1') == '1'
 VTCSV = os.path.join(PORT, 'src', 'game', 'mw_vtables.csv')
 ARGMASK = os.path.join(PORT, 'build', 'game', 'argmask.txt')
 ARGMASK_EFF = os.path.join(PORT, 'build', 'game', 'argmask_eff.txt')   # argmask.txt + link decisions (mips2c input)
+MAYDEF = os.path.join(PORT, 'build', 'game', 'maydef.txt')   # argmask may-def summaries: mips2c kills stale call arguments (build-xlate/REVIEW.md X3)
 # Bump when compile flags / objcopy post-processing / source transforms change: all cached objects rebuild.
-OBJ_RECIPE = '2026-12-08.1'   # .1 08: -ffp-contract=off, mips2c units -fno-math-errno (EE float semantics: docs/ABI_AUDIT.md section 17), .2: -fno-optimize-sibling-calls (sibcalls wrote callers' unreserved stack-arg area: docs/COMPATIBILITY.md), .1: -Os (RAM: -18% translated code; 16 KiB I-cache), .2 06: hw register rewrite, sync barrier, __int128
+OBJ_RECIPE = '2026-12-13.1'   # .13.1: full rebuild for the X1-X10 translator batch (unit cache key under audit); .1 08: -ffp-contract=off, mips2c units -fno-math-errno (EE float semantics: docs/ABI_AUDIT.md section 17), .2: -fno-optimize-sibling-calls (sibcalls wrote callers' unreserved stack-arg area: docs/COMPATIBILITY.md), .1: -Os (RAM: -18% translated code; 16 KiB I-cache), .2 06: hw register rewrite, sync barrier, __int128
 JOBS = int(os.environ.get('GAMELINK_JOBS', '8'))   # parallel compile workers
 CXX = os.environ.get('KOS_CCPLUS', 'kos-c++')
 MWRET = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'build', 'mwret.so')
@@ -228,6 +229,15 @@ def index():
                 t = open(p, errors='replace').read(); per = '#if FAMILY_INSTANCE' in t
                 for k, mm in enumerate(MARK_RE.finditer(t)):
                     by_addr.setdefault(int(mm.group(1), 16), []).append((p, k if per else None))
+    # Dreamcast-side C replacements (src/game/asm_c/<name>_<ADDR>.cpp) take priority over the decomp unit and the
+    # binary translation for their address. Each is written to the translated ABI of its address (the prototype mips2c
+    # emits) and proven equivalent by a host differential test against the translation of the original: the libgcc
+    # fp-bit soft-double entry points (softfp_*: SH-4 double FPU + exact truncation, original fp-bit path outside the
+    # middle range; tests/asm_c/run_softfp.sh, build-xlate/REVIEW.md X8).
+    oc = os.path.join(PORT, 'src', 'game', 'asm_c')
+    for f in sorted(os.listdir(oc)) if os.path.isdir(oc) else ():
+        m = ADDR_RE.search(f)
+        if m: by_addr.setdefault(int(m.group(1), 16), []).insert(0, (os.path.join(oc, f), None))
     names = {}
     for l in open(os.path.join(REPO, 'config', 'symbols.txt')):
         m = re.match(r'\s*(\w+)\s*=\s*0x([0-9A-Fa-f]+)', l)
@@ -412,6 +422,21 @@ def rewrite_stamp():
         if not os.path.exists(REWRITE_STAMP) or open(REWRITE_STAMP).read() != fp: open(REWRITE_STAMP, 'w').write(fp)
         _RW[0] = REWRITE_STAMP
     return _RW[0]
+_CS = {}; _CS_LOCK = threading.Lock()
+def content_stamp(name, files):
+    """OUT/<name>.stamp, rewritten (new mtime) only when the CONTENT of `files` changes, like rewrite_stamp. The mtime
+    fast paths (compile_one, bin2asm regeneration, vt_slice_changed) compare against it instead of a source file's own
+    mtime: a synced source keeps its edit time (rsync -a, deck.sh sync), which can be older than outputs another tree
+    built from the previous content (Deck d51 2026-12-13: bin2asm.py / mips2c.py edited 10:41 on the laptop, the Deck
+    tree built at 13:08 from the 092f0d44 archive kept 213 pre-X1 bin2asm units and their objects: .cold +1.5 MB)."""
+    with _CS_LOCK:
+        if name not in _CS:
+            p = os.path.join(OUT, name + '.stamp'); fp = _files_sha(files)
+            os.makedirs(OUT, exist_ok=True)
+            if not os.path.exists(p) or open(p).read() != fp:
+                open(p + '.tmp', 'w').write(fp); os.replace(p + '.tmp', p)
+            _CS[name] = p
+        return _CS[name]
 _VTI = [None]; _VTI_LOCK = threading.Lock(); _IDENT = re.compile(r'[A-Za-z_]\w*')
 def vt_index():
     """mw_vtables.csv rows by the class's own (last) name component: __vt__10C_0084A660 -> C_0084A660,
@@ -433,7 +458,7 @@ def vt_slice_changed(path, out):
     """Per-unit vtable key: the mw_vtables.csv rows whose class name occurs in the unit (decomp TUs declare their own
     classes; common.h has none). Checked only when the CSV is newer than the unit's key file. Returns the new key when
     it differs from the one recorded for the mwabi output `out` (mwabi must re-run), else None."""
-    kf = out + '.vtkey'; km = mtime(kf); vm = mtime(VTCSV, True)
+    kf = out + '.vtkey'; km = mtime(kf); vm = mtime(content_stamp('vtcsv', [VTCSV]), True)   # CSV content, not its mtime
     if vm is None or (km is not None and km >= vm): return None
     idx = vt_index(); ids = set(_IDENT.findall(open(path, errors='replace').read()))
     key = __import__('hashlib').sha1('\n'.join(sorted(r for n in ids & idx.keys() for r in idx[n])).encode()).hexdigest()
@@ -457,13 +482,15 @@ def compile_one(path, inst, addr=None):
     # cache key: object newer than its source AND the translator that produced it (deterministic regen on change)
     deps = [path]
     is_asm, is_mw, uses_x = unit_class(path)
-    if is_asm: deps += [os.path.join(HERE, 'mips2c.py'), ARGMASK_EFF, M2C_CFG, os.path.join(REPO, 'config', 'symbols.txt'),   # names -> argmask rows
-                        os.path.join(PORT, 'src', 'game', 'wide_indirect.txt'),   # jalr sites -> mips_resolve_w (ABI audit class 2)
-                        os.path.join(PORT, 'src', 'game', 'fret.txt')]   # f32 returns (ABI audit section 11)
-    elif is_mw: deps += [os.path.join(HERE, 'mwabi.py')]   # vtable rows: per-unit slice key (vt_slice_changed), not the whole CSV
-    deps += [rewrite_stamp()] + ([] if is_asm else [MWRET, COMMON_WRAP])   # rewrite.stamp hashes FLAGS: mips2c units too
+    # synced sources enter as content stamps (content_stamp); ARGMASK_EFF / M2C_CFG / MWRET are generated in this tree
+    if is_asm: deps += [content_stamp('m2c-src', [os.path.join(HERE, 'mips2c.py'), os.path.join(REPO, 'config', 'symbols.txt'),   # names -> argmask rows
+                                                  os.path.join(PORT, 'src', 'game', 'wide_indirect.txt'),   # jalr sites -> mips_resolve_w (ABI audit class 2)
+                                                  os.path.join(PORT, 'src', 'game', 'fret.txt')]),   # f32 returns (ABI audit section 11)
+                        ARGMASK_EFF, MAYDEF, M2C_CFG]
+    elif is_mw: deps += [content_stamp('mwabi-src', [os.path.join(HERE, 'mwabi.py')])]   # vtable rows: per-unit slice key (vt_slice_changed), not the whole CSV
+    deps += [rewrite_stamp()] + ([] if is_asm else [MWRET, content_stamp('common-h', [COMMON_WRAP])])   # rewrite.stamp hashes FLAGS: mips2c units too
     xinc = []   # GCC-ABI renames for translated callees with stack args (src/game/include/xargs.h): only where used
-    if uses_x: xinc = ['-include', XARGS_H]; deps.append(XARGS_H)
+    if uses_x: xinc = ['-include', XARGS_H]; deps.append(content_stamp('xargs-h', [XARGS_H]))
     om = mtime(obj)
     vt_src = os.path.join(OUT, 'mwabi', rel.replace('.cpp', tag + '.cpp')) if is_mw and not is_asm else None
     vt_new = vt_slice_changed(path, vt_src) if vt_src else None   # None: slice unchanged; else the new key to record
@@ -913,9 +940,9 @@ def obj_words(obj):
                 out.add(struct.unpack_from('<I', d, o)[0])
     return out
 
-def mw_slots(img, a):
-    """Slot function addresses of the MW vtable at a ({rtti, 0, slot0, ...}), followed by the secondary vtables MWCC
-    emits right after it for multiple inheritance ({same rtti, negative this-offset, slots...}, e.g. CSDLIB::CScene
+def mw_slot_addrs(img, a):
+    """Addresses of the slot words of the MW vtable at a ({rtti, 0, slot0, ...}), followed by the secondary vtables
+    MWCC emits right after it for multiple inheritance ({same rtti, negative this-offset, slots...}, e.g. CSDLIB::CScene
     0x00851FB0 -> 0x00851FC0): virtual calls through a base-class pointer use those slots."""
     import struct
     W = lambda x: struct.unpack_from('<I', img, x - 0x00600000)[0]
@@ -923,9 +950,14 @@ def mw_slots(img, a):
     if not ok(a + 4): return []
     rtti = W(a); o = a + 8; sl = []
     while True:
-        while ok(o) and is_code(W(o)): sl.append(W(o)); o += 4
+        while ok(o) and is_code(W(o)): sl.append(o); o += 4
         if rtti and ok(o + 8) and W(o) == rtti and W(o + 4) >= 0xFFFF0000 and is_code(W(o + 8)): o += 8; continue
         return sl
+
+def mw_slots(img, a):
+    """Slot function addresses of the MW vtable at a (its slot words: mw_slot_addrs)."""
+    import struct
+    return [struct.unpack_from('<I', img, o - 0x00600000)[0] for o in mw_slot_addrs(img, a)]
 
 def vtable_slots(img, inv):
     """MW vtables (src/game/mw_vtables.csv) -> {vtable address: [slot function addresses]}: slot N at +8+4N,
@@ -1083,6 +1115,132 @@ def is_code(w):
 CODE_RANGES = ((0x000D0000, 0x006FF200), (0x0077C000, 0x0077D600), (0x0083A000, 0x00849AF0))
 def in_code(a): return any(lo <= a < hi for lo, hi in CODE_RANGES)
 
+def is_fragment(elf, a):
+    """Frame fragments (shared tails / switch cases entered with the parent's frame live) pop a frame they never
+    pushed: their first `addiu sp,sp,imm` (linear scan, jr-ra delay slot included) is positive. They are never
+    callback targets, so a data word equal to one is not a code pointer (e.g. the string "hld\\0" at 0x7FDF68 ==
+    0x00646C68, inside func_00646A40)."""
+    import struct
+    if not 0x000D0000 <= a < 0x006FF200: return False
+    for k in range(512):
+        w = struct.unpack_from('<I', elf, 0x200 + a + 4 * k - 0xD0000)[0]
+        if w >> 16 == 0x27BD: return not w & 0x8000
+        if w == 0x03E00008:
+            d = struct.unpack_from('<I', elf, 0x200 + a + 4 * k + 4 - 0xD0000)[0]
+            return d >> 16 == 0x27BD and not d & 0x8000
+    return False
+
+def jump_tables(elf, img):
+    """Switch jump tables in the data window: {word address: case label}. Found from the code that uses them: a
+    computed `jr R` (R != ra) with R = `lw R, k(B)`, B = `addu/daddu B, idx, base` and base a lui [+ addiu/ori]
+    constant (MW `sll idx,2; addu; lw; jr`, the shape mips2c jt_target_labels translates): 235 of the 457 `jr R` in the
+    code ranges (215 are tail calls through a loaded pointer, 7 gp-variable / PTMF / longjmp / island data). Extent: the `sltiu _, x, N` bound on the pre-shift index, else the run of code words within 64 KiB of
+    the jr. Case labels are instructions inside the switching function, never call targets: translated switches
+    compare the loaded word with the ORIGINAL label addresses, so a table word rewritten to an SH-4 address falls to
+    the default case. Labels in leaf functions are no frame fragments and some are inventory starts (after a `jr ra`)."""
+    import struct
+    base0 = 0x00600000
+    def E(a): return struct.unpack_from('<I', elf, 0x200 + a - 0xD0000)[0]
+    def W(x): return struct.unpack_from('<I', img, x - base0)[0] if base0 <= x <= base0 + len(img) - 4 else None
+    def last_def(r, pc, n):   # straight-line backward walk (body order, as mips2c)
+        for q in range(pc - 4, max(pc - 4 * n, 0xD0000) - 4, -4):
+            w = E(q)
+            if mips_dest(w) == r: return q, w
+        return None
+    def simm(w): return (w & 0xFFFF) - ((w & 0x8000) << 1)
+    out = {}
+    for lo, hi in CODE_RANGES:
+        for i, (w,) in enumerate(struct.iter_unpack('<I', elf[0x200 + lo - 0xD0000:0x200 + hi - 0xD0000])):
+            if w & 0xFC1FFFFF != 0x8 or (w >> 21) & 31 == 31: continue             # jr R, R != ra
+            pc = lo + 4 * i
+            d = last_def((w >> 21) & 31, pc, 8)
+            if not d or d[1] >> 26 != 0x23: continue                                # R = lw R, k(B)
+            e = last_def((d[1] >> 21) & 31, d[0], 8)
+            if not e or e[1] >> 26 or e[1] & 0x3F not in (0x21, 0x2D): continue        # B = addu/daddu (index + base)
+            base = idx = None
+            for s, o in (((e[1] >> 21) & 31, (e[1] >> 16) & 31), ((e[1] >> 16) & 31, (e[1] >> 21) & 31)):
+                f = last_def(s, e[0], 64)
+                if f and f[1] >> 26 == 0x0F: base, idx = (f[1] & 0xFFFF) << 16, o; break
+                if f and f[1] >> 26 in (0x09, 0x0D):
+                    g = last_def((f[1] >> 21) & 31, f[0], 64)
+                    if g and g[1] >> 26 == 0x0F:
+                        base, idx = ((g[1] & 0xFFFF) << 16) + (simm(f[1]) if f[1] >> 26 == 0x09 else f[1] & 0xFFFF), o; break
+            if base is None: continue
+            tb = (base + simm(d[1])) & 0xFFFFFFFF; n = None
+            s = last_def(idx, e[0], 16)
+            if s and s[1] and s[1] >> 26 == 0 and s[1] & 0x3F == 0 and (s[1] >> 6) & 31 == 2:   # idx = sll x, 2
+                x = (s[1] >> 16) & 31
+                sltiu = lambda u: u >> 26 == 0x0B and (u >> 21) & 31 == x                  # sltiu _, x, N
+                for q in range(s[0] - 4, max(s[0] - 96, 0xD0000) - 4, -4):                # before the sll ...
+                    if sltiu(E(q)): n = E(q) & 0xFFFF; break
+                    if mips_dest(E(q)) == x: break
+                for q in range(s[0] + 4, e[0], 4) if n is None else ():                   # ... or scheduled after it
+                    if sltiu(E(q)): n = E(q) & 0xFFFF; break
+            for k in range(min(n, 4096) if n else 4096):
+                v = W(tb + 4 * k)
+                if v is None or not is_code(v) or (not n and abs(v - pc) >= 0x10000): break
+                out[tb + 4 * k] = v
+    return out
+
+def fnptr_select(img, elf, inv_sorted, addr_sym, cache):
+    """Data-window words to rewrite at boot from the PS2 address of a linked function to its SH-4 address
+    (build/game/fnptr.c, dc_psmem_patch). A word merely EQUAL to a function address may be an integer: the mode heap
+    layouts (pointer table 0x753F90 -> 12 rows of s32[12] at 0x7A65E0..0x7A6820, func_000D61D0 /
+    src/platform/dc_heapcfg.c) hold sizes 0x1A9000 and 0x2D5000 that are function addresses; patched, the MAdventure
+    layout got TEMP_SMALL 0x40603C4C, every heap scaled x0.012: HEAP EXHAUSTED entering the first town scene after
+    M0_06 (2026-12-10). So a word is patched only with code-pointer evidence:
+      not in a code range, target in a code range, not a switch jump-table word (jump_tables), and
+      K1 an MW vtable slot (mw_vtables.csv, secondary vtables included), or else, with an 8-aligned target (every jal
+      target is), K2 a neighbour word is code (run of >= 2 pointers), K3 MW pointer-to-member {0, -1, fn},
+      K4 the previous word is not a plain integer and >= 3 code words sit at a stride 8..64 through it (record
+      column), K5 same guard and the original code loads the word (lw lui-hi/lo or gp: function-pointer variable).
+    `code` = 8-aligned non-fragment inventory starts inside CODE_RANGES (not 0x6FF200 = TEXT_END, which the jr-ra scan
+    adds; not jump-table labels) or 8-aligned overlay-area addresses. A plain integer is a positive word that is not
+    code, not a data-window address and not a plausible float. The heap words follow 0x400 / 0x2EE000 / 0x177000.
+    Returns (patches [(at, symbol)], skipped {reason: [at]}, fragment count)."""
+    import struct, collections
+    base0 = 0x00600000; top = base0 + len(img)
+    def W(x): return struct.unpack_from('<I', img, x - base0)[0] if base0 <= x <= top - 4 else 0
+    known = set(inv_sorted) | set(addr_sym)
+    fr = {a for a in known if is_fragment(elf, a)}; frag = fr & set(addr_sym)
+    jt = jump_tables(elf, img); labels = set(jt.values())
+    entry = {a for a in known if not a & 7 and in_code(a) and a not in labels and a not in fr}
+    def code(x): return x in entry or (0x008CEA00 <= x < 0x009A6980 and not x & 7)
+    def plain_int(x): return 0 < x < 0x80000000 and not code(x) and not TEXT_END <= x < 0x009A6980 and not 0x50 <= x >> 23 <= 0xB0
+    vts = set()
+    for l in (open(VTCSV).read().splitlines()[1:] if os.path.exists(VTCSV) else ()):
+        v = l.rsplit(',', 1)[1]
+        if v.startswith('0x'): vts.update(mw_slot_addrs(img, int(v, 16)))
+    loaded = set()
+    for a in inv_sorted:
+        if in_code(a): data_addrs(elf, inv_sorted, a, cache); loaded |= cache[('L', a)]
+    def chain3(at):
+        for s in range(8, 68, 4):
+            n = 1; k = at - s
+            while n < 3 and code(W(k)): n += 1; k -= s
+            k = at + s
+            while n < 3 and code(W(k)): n += 1; k += s
+            if n >= 3: return True
+        return False
+    def why(at, v):   # None: code pointer
+        if in_code(at): return 'in_code_range'
+        if not in_code(v): return 'target_not_code'
+        if at in jt: return 'jump_table'
+        if at in vts: return None                                                        # K1
+        if v & 7: return 'target_not_8_aligned'
+        p = W(at - 4)
+        if code(p) or code(W(at + 4)) or (p == 0xFFFFFFFF and W(at - 8) == 0): return None   # K2, K3
+        if plain_int(p): return 'standalone_after_int'
+        if chain3(at) or at in loaded: return None                                       # K4, K5
+        return 'standalone_no_evidence'
+    pats = []; skip = collections.defaultdict(list)
+    for i, (v,) in enumerate(struct.iter_unpack('<I', img[TEXT_END - base0:(top - base0) & ~3])):
+        if v not in addr_sym or v in frag: continue
+        at = TEXT_END + 4 * i; r = why(at, v)
+        if r: skip[r].append(at)
+        else: pats.append((at, addr_sym[v]))
+    return pats, dict(skip), len(frag)
+
 def data_entries(img, word, known):
     """Function starts reached only through data, after a tail call (`j`) or computed jump (`jr rs`): the jal, jr-ra and
     lui+addiu rules never see them. A data-window word pointing at a code address whose preceding words end a function
@@ -1213,13 +1371,15 @@ def main(roots):
     ins = [fa, os.path.join(PORT, 'src', 'game', 'sdk_map.txt'), VTCSV] + [os.path.join(HERE, x) for x in ('argmask.py', 'bin2asm.py')]
     key = hashlib.sha1(b''.join(open(x, 'rb').read() for x in ins)).hexdigest()
     kf = ARGMASK + '.key'
-    if not os.path.exists(ARGMASK) or not os.path.exists(kf) or open(kf).read() != key:
+    if not os.path.exists(ARGMASK) or not os.path.exists(MAYDEF) or not os.path.exists(kf) or open(kf).read() != key:
         r = subprocess.run([os.path.expanduser('~/src/venv/bin/python'), os.path.join(HERE, 'argmask.py'), ARGMASK, ins[1], fa],
-                           capture_output=True, text=True)
+                           capture_output=True, text=True, env=dict(os.environ, ARGMASK_MAYDEF_OUT=MAYDEF + '.tmp'))
+        if not r.returncode and (not os.path.exists(MAYDEF) or open(MAYDEF).read() != open(MAYDEF + '.tmp').read()):
+            os.replace(MAYDEF + '.tmp', MAYDEF)   # rewritten only on change: unchanged summaries keep units cached
         print(r.stdout.strip() or r.stderr.strip()[-300:])
         if r.returncode: raise SystemExit('argmask failed')
         open(kf, 'w').write(key)
-    os.environ['MIPS2C_MASKS'] = ARGMASK
+    os.environ['MIPS2C_MASKS'] = ARGMASK; os.environ['MIPS2C_MAYDEF'] = MAYDEF
     vtabs = vtable_slots(img, inv); vt_done = set(); inv_sorted = sorted(inv); mvt_cache = {}; scanned = set()
     want = list(roots); seen = set(); objs = []; addr_sym = {}; done_src = set(); defined = set(); undef = set(); fails = []; aliases = {}; mwref = {}; defmw = {}; owner_obj = {}
     absdata = {}; cfree = {}   # data-address func_/lbl_ names -> address; C++ free-function refs -> func_ADDR
@@ -1237,7 +1397,7 @@ def main(roots):
     def gen_path(a): return os.path.join(OUT, 'bin2asm', 'asm', f'func_{a:08X}.cpp')
     def build_unit(path, inst, a):
         if path.startswith(os.path.join(OUT, 'bin2asm')):   # no decomp source: translate the original binary
-            if not os.path.exists(path) or os.path.getmtime(path) < os.path.getmtime(os.path.join(HERE, 'bin2asm.py')):
+            if not os.path.exists(path) or os.path.getmtime(path) < os.path.getmtime(content_stamp('bin2asm-src', [os.path.join(HERE, 'bin2asm.py')])):
                 os.makedirs(os.path.dirname(path), exist_ok=True)
                 r = subprocess.run([os.path.expanduser('~/src/venv/bin/python'), os.path.join(HERE, 'bin2asm.py'), f'{a:08X}'],
                                    capture_output=True, text=True)
@@ -1674,27 +1834,19 @@ def main(roots):
             elif re.match(r'^[A-Za-z_]\w*$', m) and (not m.startswith('_') or m in names) and m not in LIBC and not m.startswith('dc_'):
                 f.write(f'void {m}(void) {{ trap("{m}"); }}\n')
     # Code pointers inside the original data window (vtables, callback tables): words equal to the PS2 address
-    # of a linked function are rewritten at boot to the SH-4 address (dc_psmem_patch).
-    import struct
-    img = psdata_img(); lo = 0x00600000
+    # of a linked function are rewritten at boot to the SH-4 address (dc_psmem_patch). Only words with code-pointer
+    # evidence (fnptr_select): integer tables that hold function-address values, such as the mode heap layouts at
+    # 0x7A65E0 (HEAP EXHAUSTED freeze, 2026-12-10), stay unpatched.
+    img = psdata_img()
     for m in undef - defined:
         if re.match(r'^func_[0-9A-F]{8}$', m) and m not in aliases: addr_sym.setdefault(int(m[5:], 16), m)
-    # Frame fragments (shared tails / switch cases entered with the parent's frame live) pop a frame they never
-    # pushed: their first `addiu sp,sp,imm` (linear scan, jr-ra delay slot included) is positive. They are never
-    # callback targets, so a data word equal to one is not a code pointer (e.g. the string "hld\0" at 0x7FDF68 ==
-    # 0x00646C68, inside func_00646A40) and must stay unpatched.
-    def is_fragment(a):
-        if not 0x000D0000 <= a < 0x006FF200: return False
-        for k in range(512):
-            w = struct.unpack_from('<I', elf, 0x200 + a + 4 * k - 0xD0000)[0]
-            if w >> 16 == 0x27BD: return not w & 0x8000
-            if w == 0x03E00008:
-                d = struct.unpack_from('<I', elf, 0x200 + a + 4 * k + 4 - 0xD0000)[0]
-                return d >> 16 == 0x27BD and not d & 0x8000
-        return False
-    frag = {a for a in addr_sym if is_fragment(a)}
-    pats = [(lo + i, addr_sym[w]) for i in range(TEXT_END - lo, len(img) - 3, 4)
-            for w in [struct.unpack_from('<I', img, i)[0]] if w in addr_sym and w not in frag]
+    t = time.time(); pats, fnskip, nfrag = fnptr_select(img, elf, inv_sorted2, addr_sym, dref_cache); stat_add('fnptr select', time.time() - t)
+    # SDK aliases named by code (lui/addiu-built pointers such as the CRI ADXPS2 lock callbacks, direct calls): their
+    # PS2 address -> the native function in game_funcs, so mips_resolve knows the SH-4 address as an entry point (else
+    # its call+delay-slot return-address test reads whatever the linker put before the native function) and the raw
+    # PS2 address resolves. Added after the data-word selection: fnptr patches are unchanged.
+    for s in aliases:
+        if re.match(r'^func_[0-9A-F]{8}$', s) and int(s[5:], 16) in sdk: addr_sym.setdefault(int(s[5:], 16), s)
     with open(os.path.join(OUT, 'fnptr.c'), 'w') as f:
         f.write('/* generated by tools/gamelink.py: PS2 code pointers in the data window -> SH-4 functions */\n#include <stdint.h>\n')
         for n in sorted({n for _, n in pats}): f.write(f'extern void {n}(void);\n')
@@ -1707,9 +1859,14 @@ def main(roots):
         f.write('const struct { uint32_t ps2; void (*fn)(void); } game_funcs[] = {\n')
         for a2, n in tab: f.write(f'  {{0x{a2:08X}u, {n}}},\n')
         f.write('};\nconst unsigned game_funcs_count = sizeof game_funcs / sizeof game_funcs[0];\n')
+        # entries mips_resolve's slow path must recognise (src/platform/dc_mips_rt.c): word 0 = count, then sorted SH-4
+        # addresses, written into the linked ELF by tools/entry_amb.py (Makefile link rule). Capacity 1/8 of the
+        # entries (measured 1,475 of 25,967 = 5.7%); entry_amb.py fails the link if it is ever exceeded.
+        f.write(f'const uint32_t dc_entry_amb[1 + {len(tab) // 8 + 64}] __attribute__((section(".rodata.dc_entry_amb"))) = {{0}};\n')
     nm_save()
     with open(os.path.join(OUT, 'report.txt'), 'w') as f:
-        f.write(f'fnptr_patches {len(pats)} fragments_skipped {len(frag)}\n')
+        f.write(f'fnptr_patches {len(pats)} fragments_skipped {nfrag} not_code_pointer {sum(map(len, fnskip.values()))}\n')
+        for r, v in sorted(fnskip.items()): f.write(f'fnptr_skip {r} {len(v)}: ' + ' '.join(f'{x:08X}' for x in v[:16]) + '\n')
         f.write(f'objects {len(objs)} data_syms {len(data)} sdk_aliases {len(aliases)} missing {len(missing)} compile_fail {len(fails)}\n')
         for m in missing: f.write(f'missing {m}\n')
         f.write(f'overlay_refs {len(ovlref)} thunks {len(othunk)}\n' + ''.join(f'ovlthunk {s} {a:08X}\n' for s, a in othunk))

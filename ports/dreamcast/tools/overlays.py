@@ -14,23 +14,30 @@ Loader path in the original (disassembly, SLUS_218.46): func_000E8C10 (stage set
 func_0053B870: n = func_0053B900(path, buf) (open/lseek/read/close: header + text + data at `load`); n <= 0 -> 0;
 FlushCache(0), FlushCache(2); memset(buf + n, 0, bss); func_00539FB0(hdr[+0x18], hdr[+0x1C], 0, 0) (static init table).
 On the Dreamcast func_0053B870 is src/platform/dc_overlay.c dc_overlay_load (src/game/sdk_map.txt): the same steps, plus
-the overlay's SH-4 image (BIN/<NAME>.SH4, this tool) loaded, relocated and attached between the read and the init.
+the overlay's SH-4 image (BIN/<NAME>.SH4, this tool) attached between the read and the init (demand-paged code).
 
 Every overlay function is translated from the BIN (MIPS -> mips2c -> SH-4, as gamelink's bin2asm path) under its address
 name func_XXXXXXXX; each overlay links into its own image against the main ELF's symbols (absolute), so the main image
-holds no overlay code. Image 'DCO1' (little endian): 2048-byte header {magic, MWo3 id, load, blob size, bss size, reloc
-count, reloc offset, blob sum32, name[16]}, the blob (descriptor dc_ovl_desc first, then code/rodata/data; linked at 0),
-then reloc offsets (u32 words of the blob that hold blob-internal addresses: add the load address). The relocations are
-found by linking twice (bases 0 and DELTA) and comparing: every differing word must differ by exactly DELTA.
+holds no overlay code. Each image is linked at its own fixed window (WIN, inside src/platform/dc_overlay.h DC_OVL_VA) and
+is read-only code + constants, demand-paged by dc_overlay.c through dc_vmem: no run-time relocation, no resident image.
+Image 'DCO2' (little endian; struct dc_ovl_hdr): sector 0 = header {magic, MWo3 id, load, window va, code size, pages,
+cstart, cend, fend, function count + offset, own / main code-pointer counts + offsets, unresolved, main ELF stamp
+(&dc_ovl_missing, game_funcs_count), name[16], sum32 per 64 KiB page}; then the code (page k at byte 2048 + 64 KiB k);
+then the tables, every value fixed here: functions {PS2, SH-4} sorted, own-data words {at, SH-4 value}, main-data words
+{at, SH-4 value, PS2 value}. Build-time proofs (image fails otherwise): no overlay function is reached with interrupts
+masked or from an emulated interrupt handler (tests/mem/pinned.py overlay contexts: a page fault there cannot block),
+and the MIPS text is never read (text_never_read: dc_overlay.c gives its whole pages back after attach).
 
 usage: overlays.py gen   [--out DIR] [--only NAME,..]   asm chunks + manifest.json + roots.txt
        overlays.py build [--out DIR] [--funcs F] [--masks F] [--jobs N] [--only ..]   gen, then mips2c + gamelink's
                          compile command -> DIR/obj (content-keyed), DIR/objs_<NAME>.list
-       overlays.py image --elf MAIN_ELF [--out DIR] [--disc DIR] [--only ..]   per overlay: descriptor + link x2 against
-                         MAIN_ELF -> DIR/img/<NAME>.SH4; with --disc: DISC/BIN/<NAME>.SH4 + the original <NAME>.BIN
+       overlays.py image --elf MAIN_ELF [--out DIR] [--disc DIR] [--only ..]   per overlay: proofs, link at its window
+                         against MAIN_ELF -> DIR/img/<NAME>.SH4 (+ <NAME>.elf, symbols at their run-time addresses);
+                         with --disc: DISC/BIN/<NAME>.SH4 + the original <NAME>.BIN
        overlays.py roots [--out DIR]    main functions overlay code references (gamelink roots: src/game/overlay_roots.txt)
 Needs ~/src/venv python (rabbitizer). Output is deterministic. Original BINs: $UNLEASHED_GAME/PS2ROOT/BIN (~/Desktop/game)."""
 import argparse, bisect, hashlib, json, os, re, shutil, struct, subprocess, sys
+from collections import defaultdict
 import rabbitizer as rz
 
 HERE = os.path.dirname(os.path.abspath(__file__)); PORT = os.path.dirname(HERE); REPO = os.path.dirname(os.path.dirname(PORT))
@@ -40,8 +47,8 @@ MAIN_END = 0x008CEA00                 # first overlay region (end of main bss)
 REGIONS = {0x008CEA00: 0x00983B00, 0x00983B00: 0x009A6980}   # region start -> end
 NAMES = ['ENM_DAY', 'ENM_NIGH', 'BEETLE', 'PHOENIX', 'MORAY', 'RAYBIRD', 'LANCER', 'DRAGOON', 'GAIA_2ND', 'GAIA_1ST', 'KEEPER']
 CHUNK = 40                            # functions per generated unit (compile time/memory)
-DELTA = 0x10000000                    # second link base (relocation discovery)
-DCO_MAGIC, DCO_HDR = 0x314F4344, 2048 # 'DCO1'; header padded to one GD-ROM sector (blob read straight by DMA)
+DCO_HDR = 2048                        # image header padded to one GD-ROM sector (pages read straight by DMA)
+MAIN_TEXT_END = 0x006FF1E4            # end of the original main text
 
 def mw(a): return struct.unpack_from('<I', ELF, FOFF + a - BASE)[0] if BASE <= a < BASE + 0x7A2C00 else 0
 
@@ -304,29 +311,11 @@ def run_gen(args):
         tab.append((o, funcs, own, mp))
     json.dump(man, open(os.path.join(out, 'manifest.json'), 'w'), indent=1, sort_keys=True)
     open(os.path.join(out, 'roots.txt'), 'w').write(''.join(r + '\n' for r in sorted(roots)))
-    for o, funcs, own, mp in tab:
-        write_tab(os.path.join(out, f'tab_{o.name}.c'), o, funcs, own, mp)
+    for o, funcs, own, mp in tab:   # function set, extents (tests/mem/pinned.py contexts), code-pointer words (image tables)
         open(os.path.join(out, f'fn_{o.name}.txt'), 'w').write(''.join(f'{a:08X}\n' for a in sorted(funcs)))
+        open(os.path.join(out, f'ext_{o.name}.txt'), 'w').write(''.join(f'{a:08X} {funcs[a]:08X}\n' for a in sorted(funcs)))
+        json.dump({'own': own, 'main': mp}, open(os.path.join(out, f'patches_{o.name}.json'), 'w'))
     return man, tab
-
-def write_tab(path, o, funcs, own, mp):
-    """the image descriptor (first in the blob): function table sorted by PS2 address, code-pointer patches"""
-    L = [f'/* generated by ports/dreamcast/tools/overlays.py: SH-4 image descriptor of {o.name} (src/platform/dc_overlay.c) */',
-         '#include <stdint.h>', '#include "dc_overlay.h"']
-    for a in sorted(funcs): L.append(f'extern void {o.sym(a)}(void);')
-    L.append('static const dc_ovl_fn fn_tab[] = {')
-    L += [f'  {{0x{a:08X}u, {o.sym(a)}}},' for a in sorted(funcs)]
-    L.append('};')
-    L.append('static const dc_ovl_patch own_tab[] = {')
-    L += [f'  {{0x{a:08X}u, 0x{w:08X}u, {1 if k == "o" else 0}}},' for a, w, k in own] or ['  {0, 0, 0}']
-    L.append('};')
-    L.append('static const dc_ovl_patch main_tab[] = {')
-    L += [f'  {{0x{a:08X}u, 0x{w:08X}u, 1}},' for a, w in mp] or ['  {0, 0, 0}']
-    L.append('};')
-    L.append('const dc_ovl_desc dc_ovl_image __attribute__((section(".dco_desc"))) = {')
-    L.append(f'  "{o.name}", {o.id}, 0x{o.load:08X}u, 0x{o.cstart:08X}u, 0x{o.cend:08X}u, 0x{o.fend:08X}u, '
-             f'fn_tab, {len(funcs)}, own_tab, {len(own)}, main_tab, {len(mp)}}};')
-    open(path, 'w').write('\n'.join(L) + '\n')
 
 def gl_cmd():
     """gamelink's compile command for mips2c units (same flags, so the overlay code is built like translated main code)"""
@@ -396,31 +385,38 @@ def run_build(args):
     print(f'overlays: {len(jobs)} chunks, {len(jobs) - len(fails)} ok, {len(fails)} failed; {len(roots)} main functions named')
     if fails: raise SystemExit('overlays: translation failures (fails.json): ' + ', '.join(sorted(f'{n}/{fn}' for n, fn in fails)[:5]))
 
-LDS = """/* generated by tools/overlays.py: one overlay image, linked at BASE (descriptor first) */
+LDS = """/* generated by tools/overlays.py: one overlay image, linked at its paged window (read-only code + constants) */
 SECTIONS {
   . = %s;
   .dco : {
-    KEEP(*(.dco_desc))
+    KEEP(*ovl_*.o(.text .text.*))
     *(.text .text.*)
     *(.rodata .rodata.*)
-    *(.data .data.*)
     . = ALIGN(32);
   }
-  .dcobss (NOLOAD) : { __dco_bss_start = .; *(.bss .bss.* COMMON) . = ALIGN(32); __dco_bss_end = .; }
+  .dcodata : { *(.data .data.* .sdata .sdata.*) }
+  .dcobss (NOLOAD) : { *(.bss .bss.* .sbss .sbss.* COMMON) }
   /DISCARD/ : { *(.comment) *(.note*) *(.eh_frame*) *(.debug*) *(.ctors) *(.dtors) *(.init_array) *(.fini_array) }
 }
 """
+# Paged windows (src/platform/dc_overlay.h DC_OVL_VA / DC_OVL_VSIZE / DC_OVL_MAXPG): each image is linked at its own
+# window, so its SH-4 addresses never change and a page of it is its file's bytes. ENM_* 2 MiB, bosses 512 KiB.
+OVL_VA, OVL_VSIZE, OVL_MAXPG, PAGE = 0x60000000, 0x01000000, 32, 0x10000
+WIN = {'ENM_DAY': (0x60000000, 0x200000), 'ENM_NIGH': (0x60200000, 0x200000)}
+WIN.update({n: (0x60400000 + k * 0x80000, 0x80000) for k, n in enumerate(NAMES[2:])})
+TAB_CAP = {0x008CEA00: 0xC000, 0x00983B00: 0x3000}   # resident function-table bytes per region (DC_OVL_TAB1, DC_OVL_TABBUF)
+DCO2 = 0x324F4344
 
 def nm_syms(path, flag=None):
     r = subprocess.run(['sh-elf-nm'] + ([flag] if flag else []) + [path], capture_output=True, text=True, check=True).stdout
     return [l.split() for l in r.splitlines() if l.strip()]
 
 def game_funcs_map(elf):
-    """PS2 address -> SH-4 address of every linked game function, from the main ELF's own game_funcs table (gamelink
-    fnptr.c). A function linked under a config/symbols.txt name (e.g. 0xDBD90 = NNObject_Destruct) has no func_X
-    symbol, but overlay code names it func_X."""
+    """(PS2 address -> SH-4 address of every linked game function, game_funcs_count), from the main ELF's own game_funcs
+    table (gamelink fnptr.c). A function linked under a config/symbols.txt name (e.g. 0xDBD90 = NNObject_Destruct) has
+    no func_X symbol, but overlay code names it func_X."""
     sy = {f[2]: int(f[0], 16) for f in nm_syms(elf) if len(f) == 3}
-    if '_game_funcs' not in sy: return {}
+    if '_game_funcs' not in sy: return {}, 0
     secs = []
     for l in subprocess.run(['sh-elf-readelf', '-S', '-W', elf], capture_output=True, text=True, check=True).stdout.splitlines():
         m = re.match(r'\s*\[\s*\d+\]\s+(\S+)\s+PROGBITS\s+([0-9a-f]+)\s+([0-9a-f]+)\s+([0-9a-f]+)', l)
@@ -432,35 +428,161 @@ def game_funcs_map(elf):
         raise SystemExit(f'overlays: {elf}: 0x{a:08X} not in a PROGBITS section')
     cnt = struct.unpack('<I', rd(sy['_game_funcs_count'], 4))[0]
     w = struct.unpack_from(f'<{2 * cnt}I', rd(sy['_game_funcs'], 8 * cnt))
-    return dict(zip(w[0::2], w[1::2]))
+    return dict(zip(w[0::2], w[1::2])), cnt
+
+def read_ext(out, n):
+    return {int(a, 16): int(e, 16) for a, e in (l.split() for l in open(os.path.join(out, f'ext_{n}.txt')) if l.strip())}
+
+# ---- the MIPS text is never read (dc_overlay.c gives its whole pages back after attach) ----
+LOADST = {0x1A, 0x1B, 0x1E, 0x1F, 0x20, 0x21, 0x22, 0x23, 0x24, 0x25, 0x26, 0x27, 0x28, 0x29, 0x2A, 0x2B, 0x2C, 0x2D,
+          0x2E, 0x31, 0x35, 0x36, 0x37, 0x39, 0x3D, 0x3E, 0x3F}   # every EE load / store (GPR, FPU, VU0, lq / sq)
+def const_refs(get, funcs):
+    """(load/store effective addresses with a constant base, formed constants) of the MIPS functions funcs {start: end}
+    (get(a) = instruction word): forward constant propagation per function, lui / addiu / ori (the tools/mips2c.py
+    folding rule) and addiu on a known address; two passes, the states arriving at a branch target are met (a value
+    differing on any path is dropped), branch-likely delay slots count on the taken edge only, a call drops the
+    caller-saved registers, no fact survives an unconditional transfer."""
+    sys.path.insert(0, HERE)
+    from gamelink import mips_dest
+    ea, formed = [], []
+    def meet(sts):
+        out = dict(sts[0])
+        for s in sts[1:]:
+            for r in list(out):
+                if s.get(r) != out[r]: del out[r]
+        return out
+    for fa, fe in funcs.items():
+        ins = [get(a) for a in range(fa, fe, 4)]; n = len(ins)
+        srcs = {}
+        for final in (False, True):
+            nsrcs = defaultdict(list); st = {}; reach = True; pend = None
+            for i, w in enumerate(ins):
+                into = srcs.get(i, []) if final else nsrcs.get(i, [])
+                if into or not reach: st = meet(([st] if reach else []) + into) if (into or reach) else {}; reach = True
+                op = w >> 26; rs = (w >> 21) & 31; rt = (w >> 16) & 31; imm = w & 0xFFFF; s = imm - 0x10000 if imm & 0x8000 else imm
+                xfer = None
+                if op in (4, 5, 6, 7, 0x14, 0x15, 0x16, 0x17) or (op == 1 and rt in (0, 1, 2, 3, 0x10, 0x11, 0x12, 0x13)) \
+                   or (op in (0x11, 0x12) and rs == 8):
+                    likely = op >= 0x14 or (op == 1 and rt & 2) or (op in (0x11, 0x12) and rt & 2)
+                    xfer = ('br', i + 1 + s, likely, dict(st), op == 4 and rs == 0 and rt == 0)
+                elif op == 2:
+                    t = (((fa + 4 * i) & 0xF0000000) | ((w & 0x3FFFFFF) << 2)) - fa
+                    xfer = ('br', t // 4, False, None, True) if 0 <= t < 4 * n else ('stop',)
+                elif op == 3 or (op == 0 and w & 0x3F == 9): xfer = ('call',)
+                elif op == 0 and w & 0x3F == 8: xfer = ('stop',)
+                if op in LOADST and final:
+                    b = st.get(rs)
+                    if b is not None: ea.append((fa + 4 * i, (b[1] + s) & 0xFFFFFFFF))
+                d = mips_dest(w)
+                if op == 0x0F: st[rt] = ('h', imm << 16)
+                elif op in (0x09, 0x0D) and rs in st and (st[rs][0] == 'h' or op == 0x09):
+                    c = (st[rs][1] + (imm if op == 0x0D else s)) & 0xFFFFFFFF
+                    if final and st[rs][0] == 'h': formed.append((fa + 4 * i, c))
+                    st[rt] = ('f', c)
+                elif op == 0 and w & 0x3F in (0x21, 0x25, 0x2D) and (rs == 0 or rt == 0) and d:   # move
+                    v = st.get(rt if rs == 0 else rs)
+                    if v is None: st.pop(d, None)
+                    else: st[d] = v
+                elif d: st.pop(d, None)
+                if pend is not None:                          # i is the delay slot of the transfer at i - 1
+                    k = pend[0]
+                    if k == 'call': st = {r: v for r, v in st.items() if r in CALLEE_SAVED}
+                    elif k == 'stop': reach = False
+                    else:
+                        _, t, likely, pre, always = pend
+                        if 0 <= t < n: nsrcs[t].append(dict(st))
+                        if always: reach = False
+                        elif likely: st = pre                 # not taken: the delay slot did not run
+                    pend = None
+                elif xfer is not None: pend = xfer
+            srcs = nsrcs
+    return ea, formed
+
+def text_never_read(ovls):
+    """Build-time proof for dc_overlay.c's release of the MIPS text [cstart, cend): no load / store of an overlay's own
+    code and none of the main code has a constant address in it, the overlay's code forms no address in it but function
+    entries, and its data holds none but entries and the case labels of its own switch tables (read by a function that
+    jumps through a register). Main data words into it are reported (vtables / tables of the other overlay of the
+    region, numbers): data of one overlay used while the other is loaded would read foreign bytes on the PS2 too.
+    -> (violations, report); the runtime check is the OVL lines' 'released text pages touched' (pages backed again)."""
+    bad, rep = [], {}
+    for o, funcs in ovls:
+        starts = set(funcs)
+        ea, formed = const_refs(o.w, funcs)
+        bad += [f'{o.name}: access {c:08X} at {a:08X}' for a, c in ea if o.cstart <= c < o.cend]
+        bad += [f'{o.name}: address {c:08X} formed at {a:08X} (not a function entry)' for a, c in formed if o.cstart <= c < o.cend and c not in starts]
+        jr = {fa for fa, fe in funcs.items() if any(o.w(x) >> 26 == 0 and o.w(x) & 0x3F == 8 and (o.w(x) >> 21) & 31 != 31 for x in range(fa, fe, 4))}
+        srt = sorted(funcs); incode = {x for fa, fe in funcs.items() if fa >= o.cend for x in range(fa, fe, 4)}
+        case = 0
+        for a in range(o.cend, o.fend - 3, 4):
+            w = o.w(a)
+            if a in incode or not o.cstart <= w < o.cend or w in starts: continue
+            i = bisect.bisect_right(srt, w) - 1
+            if i >= 0 and w < funcs[srt[i]] and srt[i] in jr: case += 1
+            else: bad.append(f'{o.name}: data word {w:08X} at {a:08X} points into the text (no entry, no case label)')
+        rep[o.name] = dict(case_labels=case)
+    ms = sorted({a for a, _ in inventory()['SLUS'] if BASE <= a < MAIN_TEXT_END})
+    ea, formed = const_refs(mw, {a: (ms[k + 1] if k + 1 < len(ms) else MAIN_TEXT_END) for k, a in enumerate(ms)})
+    mdata = [(a, mw(a)) for a in range(MAIN_TEXT_END, BASE + 0x7A2C00, 4)]
+    for o, funcs in ovls:
+        bad += [f'main code: access {c:08X} at {a:08X} ({o.name} text)' for a, c in ea if o.cstart <= c < o.cend]
+        # main data words / formed main constants into the text that are no entry of any overlay of the region and lie
+        # in no other overlay's data + bss: numbers (VIF packets, sizes, u16 pairs), listed for review
+        oth = [(p, g) for p, g in ovls if p.region == o.region]
+        def foreign(w): return any(w in g or (p is not o and p.cend <= w < p.fend + p.bss) for p, g in oth)
+        rep[o.name]['main_numbers'] = sorted({f'{a:08X}:{w:08X}' for a, w in mdata + formed if o.cstart <= w < o.cend and not foreign(w)})
+    return bad, rep
 
 def run_image(args):
-    """per overlay: descriptor + objects + libgcc linked twice -> DCO1 image (main symbols absolute from --elf)"""
+    """per overlay: objects + libgcc linked at its window (main symbols absolute from --elf) -> DCO2 image + tables"""
     out = args.out; img = os.path.join(out, 'img'); os.makedirs(img, exist_ok=True)
     man = json.load(open(os.path.join(out, 'manifest.json')))['overlays']
     only = set(args.only.split(',')) if args.only else None
     main = {}
     for f in sorted(nm_syms(args.elf), key=lambda f: len(f) == 3 and f[1].islower()):   # global definitions first
         if len(f) == 3 and f[1] in 'TtDdBbRrWwVvA': main.setdefault(f[2], int(f[0], 16))   # (absolute in the image link)
-    for a, sh in game_funcs_map(args.elf).items(): main.setdefault(f'_func_{a:08X}', sh)   # functions linked under a name
-    plat = os.path.join(PORT, 'src', 'platform'); rep = {}
+    gfm, gcount = game_funcs_map(args.elf)
+    for a, sh in gfm.items(): main.setdefault(f'_func_{a:08X}', sh)   # functions linked under a name
+    if '_dc_ovl_missing' not in main: raise SystemExit(f'overlays: {args.elf} has no dc_ovl_missing')
+    bindir = os.path.expanduser(args.bin)
+    names = [n for n in sorted(man) if not only or n in only]
+    ovl = {n: (Ovl(n, bindir), read_ext(out, n)) for n in names}
+    # build-time proofs the runtime relies on: (1) the MIPS text is never read; (2) no overlay function can run with
+    # interrupts masked or in an emulated interrupt handler (a page fault there cannot block for the disc), and no main
+    # function newly needed resident because an overlay is loaded lies in .cold (tests/mem/pinned.py overlay contexts)
+    h = hashlib.sha256(open(os.path.abspath(__file__), 'rb').read() + ELF)
+    for n in names: h.update(n.encode() + ovl[n][0].img + repr(sorted(ovl[n][1].items())).encode())
+    tp = os.path.join(out, 'textproof.json')
+    c = json.load(open(tp)) if os.path.exists(tp) else {}
+    if c.get('key') == h.hexdigest(): bad, trep = c['bad'], c['rep']
+    else:
+        bad, trep = text_never_read([ovl[n] for n in names])
+        json.dump({'key': h.hexdigest(), 'bad': bad, 'rep': trep}, open(tp, 'w'), indent=1)
+    if bad: raise SystemExit('overlays: the MIPS text is read (dc_overlay.c releases it):\n  ' + '\n  '.join(bad[:20]))
+    sys.path.insert(0, os.path.join(PORT, 'tests', 'mem'))
+    import pinned as PN
+    _, ps2map, _ = PN.elf_info(args.elf)
+    pins = PN.overlay_pins(ps2map, [(n, ovl[n][0].load, ovl[n][0].img, ovl[n][1]) for n in names], os.path.join(out, 'pinned_ovl.pkl'))
+    pbad = [f'{n}: overlay function {x:08X} ({why})' for n, p in pins.items() for x, why in sorted(p['ovl'].items())]
+    pbad += [f'{n}: main function {x:08X} at {ps2map[x]:08X} in .cold' for n, p in pins.items() for x in p['main']
+             if x in ps2map and PN.COLD_LO <= ps2map[x] < PN.COLD_HI]
+    if pbad: raise SystemExit('overlays: code reached with interrupts masked / in an interrupt handler is demand-paged:\n  ' + '\n  '.join(pbad[:20]))
+    rep = {}
     gcc = ['sh-elf-gcc', '-m4-single', '-ml']
-    for n in sorted(man):
-        if only and n not in only: continue
-        m = man[n]; objs = [l.strip() for l in open(os.path.join(out, f'objs_{n}.list')) if l.strip()]
+    lib = subprocess.run(gcc + ['-print-libgcc-file-name'], capture_output=True, text=True).stdout.strip()
+    libdefs = {f[2] for f in nm_syms(lib) if len(f) == 3 and f[1] in 'TDR'}
+    for n in names:
+        m = man[n]; o, funcs = ovl[n]; va, wsize = WIN[n]
+        objs = [l.strip() for l in open(os.path.join(out, f'objs_{n}.list')) if l.strip()]
         if len(objs) != len(m['chunks']): raise SystemExit(f'overlays: {n}: {len(m["chunks"]) - len(objs)} chunks without an object')
-        tabo = os.path.join(img, f'tab_{n}.o')
-        subprocess.run(['kos-cc', '-O2', '-I' + plat, '-c', os.path.join(out, f'tab_{n}.c'), '-o', tabo], check=True)
         defs, und = set(), set()
-        for o in objs + [tabo]:
-            for f in nm_syms(o):
+        for x in objs:
+            for f in nm_syms(x):
                 if len(f) == 2 and f[0] == 'U': und.add(f[1])
                 elif len(f) == 3 and f[1] in 'TDBRCVW': defs.add(f[2])
         need = sorted(und - defs)
         have = [s for s in need if s in main]; miss = [s for s in need if s not in main]
         # libgcc / libc helpers the main ELF does not hold come from libgcc in the image; others: named trap stubs
-        lib = subprocess.run(gcc + ['-print-libgcc-file-name'], capture_output=True, text=True).stdout.strip()
-        libdefs = {f[2] for f in nm_syms(lib) if len(f) == 3 and f[1] in 'TDR'}
         trap = [s for s in miss if s not in libdefs]
         with open(os.path.join(img, f'main_{n}.ld'), 'w') as f:
             f.write(''.join(f'{s} = 0x{main[s]:08X};\n' for s in have))
@@ -470,45 +592,56 @@ def run_image(args):
                 f'void t_{k}(void) __asm__("{s}");\nvoid t_{k}(void) {{ dc_ovl_missing("{s[1:]}"); }}\n' for k, s in enumerate(trap)))
         sto = st[:-2] + '.o'
         subprocess.run(['kos-cc', '-O2', '-c', st, '-o', sto], check=True)
-        if trap and '_dc_ovl_missing' not in main: raise SystemExit(f'overlays: {n}: main ELF has no dc_ovl_missing')
         if trap:
             with open(os.path.join(img, f'main_{n}.ld'), 'a') as f: f.write(f'_dc_ovl_missing = 0x{main["_dc_ovl_missing"]:08X};\n')
-        blobs = []
-        for base in (0, DELTA):
-            lds = os.path.join(img, f'ovl_{base:08X}.ld'); open(lds, 'w').write(LDS % f'0x{base:08X}')
-            elf = os.path.join(img, f'{n}_{base:08X}.elf')
-            r = subprocess.run(gcc + ['-nostdlib', '-nostartfiles', '-Wl,--gc-sections', '-Wl,-T,' + lds, '-o', elf] + objs
-                               + [tabo, sto, os.path.join(img, f'main_{n}.ld'), '-lgcc'], capture_output=True, text=True)
-            if r.returncode: raise SystemExit(f'overlays: {n}: link failed: {r.stderr[-800:]}')
-            subprocess.run(['sh-elf-objcopy', '-O', 'binary', '-j', '.dco', elf, elf + '.bin'], check=True)
-            sy = {f[2]: int(f[0], 16) for f in nm_syms(elf) if len(f) == 3}
-            blobs.append((open(elf + '.bin', 'rb').read(), sy))
-        (b0, s0), (b1, s1) = blobs
-        if len(b0) != len(b1) or s0['_dc_ovl_image'] != 0 or s1['_dc_ovl_image'] != DELTA:
-            raise SystemExit(f'overlays: {n}: the two links differ in layout')
-        rel = []
-        for k in range(0, len(b0), 4):
-            w0, w1 = struct.unpack_from('<I', b0, k)[0], struct.unpack_from('<I', b1, k)[0]
-            if w0 == w1: continue
-            if (w1 - w0) & 0xFFFFFFFF != DELTA: raise SystemExit(f'overlays: {n}: word +0x{k:X} differs by 0x{(w1 - w0) & 0xFFFFFFFF:X}, not a 32-bit address')
-            rel.append(k)
-        bss = s0['__dco_bss_end'] - s0['__dco_bss_start']
-        sum32 = sum(struct.unpack_from(f'<{len(b0) // 4}I', b0)) & 0xFFFFFFFF
-        hdr = struct.pack('<8I16s', DCO_MAGIC, m['id'], m['load'], len(b0), bss, len(rel), DCO_HDR + len(b0), sum32, n.encode())
-        data = hdr.ljust(DCO_HDR, b'\0') + b0 + struct.pack(f'<{len(rel)}I', *rel)
+        lds = os.path.join(img, f'ovl_{n}.ld'); open(lds, 'w').write(LDS % f'0x{va:08X}')
+        elf = os.path.join(img, f'{n}.elf')
+        r = subprocess.run(gcc + ['-nostdlib', '-nostartfiles', '-Wl,--gc-sections', '-Wl,-T,' + lds, '-o', elf] + objs
+                           + [sto, os.path.join(img, f'main_{n}.ld'), '-lgcc'], capture_output=True, text=True)
+        if r.returncode: raise SystemExit(f'overlays: {n}: link failed: {r.stderr[-800:]}')
+        subprocess.run(['sh-elf-objcopy', '-O', 'binary', '-j', '.dco', elf, elf + '.bin'], check=True)
+        b = open(elf + '.bin', 'rb').read()
+        sizes = {l.split()[0]: (int(l.split()[1]), int(l.split()[2])) for l in subprocess.run(['sh-elf-size', '-A', elf],
+                 capture_output=True, text=True).stdout.splitlines()[2:] if l.split() and l.split()[0].startswith('.')}
+        other = [s for s, (z, _) in sizes.items() if z and s not in ('.dco',) and not s.startswith(('.debug', '.comment'))]
+        if other: raise SystemExit(f'overlays: {n}: sections outside the read-only image (paged, never written): {other}')
+        if sizes.get('.dco', (0, 0))[1] != va or len(b) != sizes['.dco'][0]: raise SystemExit(f'overlays: {n}: .dco not at 0x{va:08X}')
+        npg = (len(b) + PAGE - 1) // PAGE
+        if len(b) > wsize or npg > OVL_MAXPG or not OVL_VA <= va < va + wsize <= OVL_VA + OVL_VSIZE:
+            raise SystemExit(f'overlays: {n}: {len(b)} B do not fit its window 0x{va:08X} + 0x{wsize:X}')
+        sy = {f[2]: int(f[0], 16) for f in nm_syms(elf) if len(f) == 3}
+        fn = []
+        for a in sorted(funcs):
+            s = sy.get(f'_{o.sym(a)}')
+            if s is None or not va <= s < va + len(b): raise SystemExit(f'overlays: {n}: function {a:08X} not in the image')
+            fn.append((a, s))
+        p = json.load(open(os.path.join(out, f'patches_{n}.json')))
+        own, unres = [], 0
+        for at, w, kind in p['own']:   # own data word -> own function or main function (game_funcs), build-time values
+            v = sy.get(f'_{o.sym(w)}') if kind == 'o' else gfm.get(w)
+            own.append((at, v or 0)); unres += not v
+        mainp = [(at, sy[f'_{o.sym(w)}'], w) for at, w in p['main']]
+        if len(fn) * 8 > TAB_CAP[o.region]: raise SystemExit(f'overlays: {n}: function table {len(fn) * 8} B > {TAB_CAP[o.region]} B (dc_overlay.h)')
+        sums = [sum(struct.unpack_from(f'<{min(PAGE, len(b) - k * PAGE) // 4}I', b, k * PAGE)) & 0xFFFFFFFF for k in range(npg)]
+        code = b + bytes(-len(b) % 2048)
+        fn_off = DCO_HDR + len(code); own_off = fn_off + 8 * len(fn); main_off = own_off + 8 * len(own)
+        hdr = struct.pack('<18I16s', DCO2, m['id'], m['load'], va, len(b), npg, o.cstart, o.cend, o.fend, len(fn), fn_off,
+                          len(own), own_off, len(mainp), main_off, unres, main['_dc_ovl_missing'], gcount, n.encode())
+        hdr += struct.pack(f'<{OVL_MAXPG}I', *(sums + [0] * (OVL_MAXPG - npg)))
+        data = (hdr.ljust(DCO_HDR, b'\0') + code + b''.join(struct.pack('<2I', *x) for x in fn)
+                + b''.join(struct.pack('<2I', *x) for x in own) + b''.join(struct.pack('<3I', *x) for x in mainp))
         dst = os.path.join(img, n + '.SH4')
         if not os.path.exists(dst) or open(dst, 'rb').read() != data: open(dst, 'wb').write(data)
-        sizes = subprocess.run(['sh-elf-size', '-A', os.path.join(img, f'{n}_00000000.elf')], capture_output=True, text=True).stdout
-        other = [l.split()[0] for l in sizes.splitlines()[2:] if l.split() and l.split()[0].startswith('.')
-                 and l.split()[0] not in ('.dco', '.dcobss') and int(l.split()[1]) and not l.split()[0].startswith(('.debug', '.comment'))]
-        if other: raise SystemExit(f'overlays: {n}: sections outside the image layout: {other}')
-        rep[n] = dict(blob=len(b0), bss=bss, relocs=len(rel), functions=m['functions'], main_syms=len(have),
-                      libgcc=sorted(s for s in miss if s in libdefs), traps=sorted(trap), mips_text=m['text'])
-        print(f'overlay {n}: SH-4 image {len(b0)} B + bss {bss} B ({len(b0) / max(1, m["text"]):.2f}x the MIPS text {m["text"]} B), '
-              f'{m["functions"]} functions, {len(rel)} relocations, {len(have)} main symbols, {len(trap)} trap stubs')
+        rep[n] = dict(code=len(b), va=va, pages=npg, functions=len(fn), fn_bytes=8 * len(fn), own=len(own), main=len(mainp),
+                      unresolved=unres, main_syms=len(have), libgcc=sorted(s for s in miss if s in libdefs), traps=sorted(trap),
+                      mips_text=m['text'], text=trep[n])
+        print(f'overlay {n}: SH-4 image {len(b)} B at 0x{va:08X} ({npg} pages, {len(b) / max(1, m["text"]):.2f}x the MIPS text '
+              f'{m["text"]} B), {len(fn)} functions ({8 * len(fn)} B resident), {len(own)} + {len(mainp)} code pointers '
+              f'({unres} unresolved), {len(have)} main symbols, {len(trap)} trap stubs; MIPS text: {trep[n]["case_labels"]} case '
+              f'labels, {len(trep[n]["main_numbers"])} main numbers in its range')
         if args.disc:
             d = os.path.join(args.disc, 'BIN'); os.makedirs(d, exist_ok=True)
-            for src, nm_ in ((dst, n + '.SH4'), (os.path.join(os.path.expanduser(args.bin), n + '.BIN'), n + '.BIN')):
+            for src, nm_ in ((dst, n + '.SH4'), (os.path.join(bindir, n + '.BIN'), n + '.BIN')):
                 to = os.path.join(d, nm_)
                 if not os.path.exists(to) or open(to, 'rb').read() != open(src, 'rb').read(): shutil.copyfile(src, to)
     json.dump(rep, open(os.path.join(img, 'images.json'), 'w'), indent=1, sort_keys=True)

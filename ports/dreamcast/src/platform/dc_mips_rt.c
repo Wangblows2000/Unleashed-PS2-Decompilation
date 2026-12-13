@@ -88,7 +88,6 @@ static uint32_t dc_bad_call_stub(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t
     arch_exit();
     return 0;
 }
-static int cmp_u32(const void *a, const void *b) { uint32_t x = *(const uint32_t *)a, y = *(const uint32_t *)b; return x < y ? -1 : x > y; }
 static void *resolve_slow(uint32_t addr);
 /* Computed call (jalr / jr through a register in translated code): PS2 or SH-4 code address -> SH-4 function. The
  * answer is memoised (dc_resolve_memo.h: exact, only successful answers are stored). */
@@ -142,16 +141,16 @@ static void *resolve_slow(uint32_t addr) {
         /* already SH-4 (fnptr-patched data / code-built SH-4 address). A target right after a call (jsr @Rn / bsr /
          * bsrf + delay slot) is a saved return address read as a function pointer (dangling object / stale vtable):
          * hand the caller the stub, which reports the object instead of executing another function's epilogue. */
-        static uint32_t *starts; static unsigned nstarts;   /* linked game function entry points (SH-4), sorted once */
-        if (!starts && (starts = malloc(game_funcs_count * sizeof *starts))) {
-            for (unsigned i = 0; i < game_funcs_count; i++) starts[i] = (uint32_t)(uintptr_t)game_funcs[i].fn;
-            qsort(starts, game_funcs_count, sizeof *starts, cmp_u32); nstarts = game_funcs_count;
-        }
-        unsigned lo = 0, hi = nstarts;
-        while (lo < hi) { unsigned m = (lo + hi) / 2; if (starts[m] < addr) lo = m + 1; else hi = m; }
-        if (lo < nstarts && starts[lo] == addr) return (void *)(uintptr_t)addr;
-        /* not a game entry point (platform callback, or a word that is not code): the halfword before a function
-         * start may be constant-pool data, so only non-entry targets are tested for the call+delay-slot shape */
+        /* game entry points that the shape test below would misread: entries whose a-4 halfword has the call shape
+         * (constant-pool data before a function start), plus entries whose a-4 lies in another 4 KiB page or before the
+         * range, so no entry reads across an edge. Sorted, written into the linked ELF by tools/entry_amb.py (build
+         * time; word 0 = count). Every other entry passes the shape test and gets the same answer, its own address.
+         * Replaces the 103,872-byte heap copy of all entry addresses that was sorted at first use. */
+        extern const uint32_t dc_entry_amb[];
+        const uint32_t *amb = dc_entry_amb + 1; unsigned namb = dc_entry_amb[0], lo = 0, hi = namb;
+        while (lo < hi) { unsigned m = (lo + hi) / 2; if (amb[m] < addr) lo = m + 1; else hi = m; }
+        if (lo < namb && amb[lo] == addr) return (void *)(uintptr_t)addr;
+        /* not an ambiguous game entry point (other entry, platform callback, or a word that is not code) */
         uint16_t h = *(const uint16_t *)(uintptr_t)(addr - 4);
         if ((h & 0xF0FFu) == 0x400Bu || (h & 0xF000u) == 0xB000u || (h & 0xF0FFu) == 0x0003u) {
             dc_trace_dump();

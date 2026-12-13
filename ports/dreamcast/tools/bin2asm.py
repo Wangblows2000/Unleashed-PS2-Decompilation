@@ -15,6 +15,25 @@ def word(a): return struct.unpack_from('<I', ELF, FOFF + a - BASE)[0]
 
 def ins(a): return rz.Instruction(word(a), vram=a, category=rz.InstrCategory.R5900)
 
+def computed_tail(addr, a):
+    """`jr R` (R != ra) at a is a computed tail call, not a jump table: R is loaded by `lw R, k(B)` in the straight-line
+    code before it and B is itself a loaded pointer (`lw`: vptr / function-pointer field), never a table address built
+    by addu/daddu (MW jump tables: sll idx,2; addu; lw; jr). Without this an MW virtual thunk ran on into the next
+    thunks up to the next `jr ra` (func_0024D370: 4124 bytes, 12 overlapping copies = 1.3 MiB of SH-4 code)."""
+    i = ins(a); r = i.disassemble().replace('$', '').split()[-1]
+    if r == 'ra': return False
+    def defn(reg, b):   # last instruction writing reg in [addr, b), walking back until a branch / jump
+        while b > addr:
+            b -= 4; j = ins(b); t = j.disassemble().replace('$', '').split(None, 1)
+            if j.isBranch() or j.isJump(): return None
+            if len(t) > 1 and t[1].split(',')[0].strip() == reg: return b, j.getOpcodeName(), [o.strip() for o in t[1].split(',')]
+        return None
+    d = defn(r, a)
+    if not d or d[1] != 'lw' or '(' not in d[2][1]: return False
+    base = d[2][1].split('(')[1].rstrip(')')
+    e = defn(base, d[0])   # lw t9, k(t9): the pointer load before it
+    return bool(e) and e[1] == 'lw'
+
 def find_end(addr):
     far = addr; a = addr
     while a < addr + 0x10000:
@@ -25,6 +44,8 @@ def find_end(addr):
             return a + 8 - addr
         if i.getOpcodeName() == 'j' and not (addr <= i.getInstrIndexAsVram() < a) and a + 8 > far:
             return a + 8 - addr   # tail call out of the function
+        if i.getOpcodeName() == 'jr' and a + 8 > far and computed_tail(addr, a):
+            return a + 8 - addr   # computed tail call (MW virtual thunk `lw t9,0x1C(a0); lw t9,k(t9); jr t9`)
         a += 4
     raise SystemExit(f'bin2asm: no end found for {addr:08X}')
 

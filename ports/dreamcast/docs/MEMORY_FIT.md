@@ -1258,6 +1258,155 @@ All numbers are flycast at 16 MiB, Dragon Road (DR) run window unless noted.
 - Next: profile the gameplay hot set into the build-time hot/cold split (coldsplit `--keep` / cold_order from a DR run window), and a bigger VRAM L2.
 - Rejected: saving/restoring translated-call globals in `dc_ps2k_mutex_unlocked`. It broke b19_save: Start on the title never leaves MTitle. Likely a foreign (non-holder) caller snapshots the running EE thread's globals.
 
+### 19.4 DR gameplay ANON working set by owner; re-read loop; delta drop (2026-12-13, b49d + this, Deck, Flycast, PROF=1)
+> **Void numbers.** The runs below used Deck assets built without VQ textures, so every number in this section is void; the mechanisms stand. Re-measured on correct assets in 19.5. The re-read source is gs_pvr `stub_block` (PC 8c046936), not func_005343A0 (19.5).
+
+**Instruments** (always on, `src/mem/dc_vmem.c`, printed from the anon rate thread each active 2 s window):
+- `anon: own`: per heap (descriptors 0x877280), `img` (< 0x9B0000) and `oth`. Columns: resident / touched / cold frames; refused (nz) / touched refused; compressed; pinned; file records resident / dropped; restores.
+- `anon: hot`: top restored pages with the faulting PC (`|1` = DMA / P1 copy path), plus the reuse distance of each restore (evictions since the page's own eviction).
+- `anon: rr`: re-reads (page@PC/tid). `anon: delta`: changed 4 KiB sub-blocks per hash miss.
+- Summary script: `tests/mem/anonattr.py SERIAL_FIELDS LO HI [ELF]`.
+
+**What holds the 150 frames** (base, fields 8110-9910):
+
+| Holder | Frames |
+|---|---|
+| ENM_DAY overlay | 14 |
+| Refused by the codec (nz) | 48 |
+| zframes (151 stored pages, 2.5 MB, plus 0.5 MB kept copies) | 47 |
+| Evictable | about 36-40 |
+
+| Owner | Resident | Touched | Refused (touched) | Restores/s |
+|---|---|---|---|---|
+| TEMP | 52 | 23 | 36 (7) | 41 |
+| TEMP_SMALL | 10 | 10 | 0 | 25 |
+| STATIC | 6 | 5 | 3 | 8 |
+| PLAYER | 2 | 2 | 0 | 8 |
+| img | 14 | 10 | 9 (5) | 4 |
+
+- **Working set.** About 60 pages are touched per window against about 36-40 evictable frames: a cyclic working set. 33% of restores come within 16 evictions of the page's own eviction, 90% within 256.
+- **Refused cold frames (about 30): TEMP stage-file data stored to after the read** (34 file pages written). A written page changes a median of about 10 of its 16 sub-blocks (fixups all over the page), so only about a third qualify for a delta.
+- **Re-read loop.** 13 pages 0x1900000-0x19CFFFF hold refused texture data in a TEMP file buffer. The game's per-update texture upload reads each texture's PVRT/GBIX chunk header (func_005343A0+0x16, via func_00535360 / func_0051EEE0).
+  - HEAD dropped a re-read refused page again at the next sweep (FR_RR + FR_NZ). Result: each page re-read 7 times in 30 s, 2.2 re-reads/s, 270 ms/s (about 120 ms each).
+
+**Change**:
+- **FCOLD.** A re-read page the codec refuses is dropped again only after 10 s unseen. Fallback: after 3 sweeps without a victim it is dropped anyway.
+- **Delta drop.** A file page stored to keeps its record and its 16 sub-block hashes. If it is refused with at most 8 changed sub-blocks:
+  - the changed sub-blocks go raw to zram (`czh`), and the frame is dropped;
+  - `file_refill` re-reads the page, puts them back (`dc_zr_read`), and checks the whole-page hash.
+- `fdelta()` marks the DELTA-DROPPED state explicitly (`sdm`). `fforget`, release and note_write free the delta.
+
+| DR run window, 30 s (Flycast) | base | shipped (FCOLD + delta) | + loop protection (rejected) |
+|---|---|---|---|
+| game updates/s (ms per update, p50) | 0.30 (3337, 3070) | 0.33 (3003, 2069) | 0.23 (4290, 2553) |
+| anon stores / restores per s | 88 / 87 | 126 / 126 | 148 / 147 |
+| re-reads per s, ms/s | 2.2, 270 | 0.40, 57 | 0.33, 80 |
+| zram ms/s (anon rate) | 385 | 520 | 519 |
+| anon CPU ms/s (zram + re-read) | 654 | 575 | 597 |
+| delta drops (pages held as deltas) | - | 10 (4.7 pages in 97 KiB) | 11 |
+
+- The 13 texture pages now stay resident. That costs about 13 evictable frames, which shows as more zram traffic, but the re-reads it saves cost about 24 times more per access.
+- **Rejected: loop protection.** Pages restored within twice the evictable count of evictions were protected from the clock, with the cap set to evictable minus 12. Restores rose 17% and 3072 restores came within 16 evictions, because the 12 unprotected frames thrash.
+- **Validation.**
+  - `tests/mem/deltatest.c` (build-mem/deltatest.elf) on the DC: 14/14 PASS. It covers plain / delta / big drops, contents after re-read, FCOLD kept and dropped, and release of a delta.
+  - DR pad: PASS, with no FATAL and re-read bad 0.
+  - stage_0x12 pad: PASS, 0 faults.
+
+**Next, ranked:**
+1. **Texture staging.** The per-update upload path reads each texture's chunk header (func_005343A0), and gs_pvr `rec_fp` reads its first and last 64 bytes. So texture source pages whose pixels already live in VRAM stay in the working set: at least the 13 frames above. A header/fingerprint copy kept outside ANON would free them. Owner: PVR / lead.
+2. **About 30 refused cold TEMP frames.** Keeping them in RAM gains nothing. Options:
+   - a word-granular delta, which needs the original bytes, so a background re-read;
+   - a VRAM or ARAM tier.
+3. **Store cost.** 3.6 ms per 64 KiB compress. Recompressing only the changed 4 KiB sub-blocks of a page with a kept copy needs a per-sub-block stream format.
+
+### 19.5 Texture staging: leaf reads that do not page (dc_vm_peek snapshots); TA pool 128 KiB (2026-12-13, Deck, Flycast, PROF=1)
+**Problem (19.4, measured on the invalid assets).** During DR gameplay, all 77 re-reads in the window came from `stub_block` (gs_pvr.c, PC 8c046936), not from game code.
+- The game's per-update GS texture uploads name the native leaf in a TEMP file buffer as the DMA source. gs_pvr then reads, every upload:
+  - the PVN1 stub at the source address;
+  - the block (header, records, src offsets);
+  - 2 x 64 bytes of the data (`rec_fp`);
+  - the CLUT entries.
+- The pixels are already in VRAM (parked or held), yet those reads kept the source pages in the paged working set.
+- They are refused, re-read file pages: 13 frames, FCOLD-held since 19.4.
+
+**Change.**
+- **`dc_vm_peek(va, dst, n)` (dc_vmem).** Copies bytes of an ANON 64 KiB page without paging it.
+  - A resident page is read through P1. There is no UTLB load, so the read does not set REF for the clock.
+  - An evicted page is read from a snapshot.
+  - dc_vm_peek registers the 32-byte lines it read from a resident page (want sets: 64 pages).
+- **Snapshots.**
+  - When such a page leaves residency (zr_store / fdrop, carves included), its wanted lines are copied from the frame into a 48 KiB line pool.
+  - A non-resident page cannot change: a store faults it in first. So the snapshot is exactly its content until `anon_back` / `file_refill` back it, or a release frees it.
+  - A line not in the snapshot returns 1, and the caller reads in place (the page comes in, as before).
+- **gs_pvr.** The stub, block (copied to `iblk`), fingerprint ranges and CLUT entries go through `lrd()` = dc_vm_peek, falling back to an in-place read plus registration. The bytes are the same as reading in place. `rec_vram` (a real VRAM load on a park miss) still reads in place.
+- **TA pool.** `TA_POOL_ENTRIES` 8192 -> 4096 (256 -> 128 KiB, memory plan item 3).
+
+**Validation.**
+- `tests/mem/deltatest.c` on the DC: 20/20 PASS. New cases:
+  - peek_resident;
+  - peek_snapshot: two evicted pages, one dropped file page and one compressed page, read with no refill or restore;
+  - peek_unread_miss;
+  - peek_backed_frees;
+  - peek_release;
+  - contents_5.
+- DR, stage_0x12 and title_bgm runs: see the table. Baseline = 19.4 (FCOLD + delta) with the old gs_pvr.c and a 256 KiB TA pool. Same Deck tree for all builds, with the laptop's disc assets copied in (ONEPS2.AFS sha1 8bd01df7, SEBANK.BIN, ADX; the ELF takes no converted-asset inputs).
+
+**Cost.**
+- 48 KiB line pool plus 64 want sets of 268 B, in .bss: about 65 KiB, 1 frame.
+- The TA pool cut gives 128 KiB back, 2 frames.
+
+**Limits.**
+- A page whose wanted lines don't fit the pool ("no room") or that has no want set ("full") pages in on its next read, as before.
+- Lines first read while the page is evicted are registered only after that read pages it in.
+- The TA pool at 128 KiB flushes mid-frame ("flush scn / pool" counters) on scenes over 128 KiB of waiting lists; stress stg061 had 229 KB per frame.
+
+| DR run window, 30 s (Deck, Flycast, correct assets, 1 run each) | 19.4 state | 19.5 |
+|---|---|---|
+| game updates/s (ms per update, p50) | 0.60 (1668, 1702) | 0.50 (2002, 1702) |
+| anon stores / restores per s | 124 / 124 | 111 / 110 |
+| re-reads per s, ms/s | 0.00, 8 | 0.07, 18 |
+| anon CPU ms/s (zram + re-read) | 598 | 549 |
+| codec-refused resident TEMP frames (touched in window) | 32.1 (13.4) | 29.9 (8.7) |
+| peeks in window: resident / snapshot / miss | - | 4.5k / 3.8k / 11 |
+| DR load, emulated s | 25.9 | 29.3 |
+| TA pool peak, flushes (scene / pool) | 76 of 256 KiB, 0 / 0 | 76 of 128 KiB, 0 / 0 |
+
+- **Correct assets change the picture.** The 19.4 re-read loop is absent in the 19.4 baseline: VQ leaves compress, so the texture source pages are compressed and restored, not refused and re-read.
+- The peek saves those restores: decompress 126/s -> 110/s, and anon CPU -49 ms/s.
+- The updates/s and load-time differences are within single-run noise (p50 identical) and are not claimed.
+- **Gates (19.5 build):** DR PASS, 0 FAULT; stage_0x12 PASS, 0 faults; title_bgm PASS, 0 faults. TA flush scene/pool 0/0 on all three.
+- The X4 DR and stage_0x12 runs started together from one CWD, before ecc81e3c. Both passed.
+
+### 19.6 Arithmetic delta (AD) for heavily stored-to file pages (2026-12-13, Deck, Flycast, PROF=1)
+**Problem (19.5 variant run, correct assets).** TEMP holds about 28 codec-refused resident frames, about 19 of them cold (not touched for 8 s).
+- Most are stage-file pages stored to after the read in more than DELTA_MAX (8) of 16 sub-blocks. The DR hash-miss histogram: 17 of 26 misses had 10-15 changed sub-blocks.
+- Until now such a page lost its file record and stayed resident for good: refused, so never compressed; no record, so never dropped.
+- The stores are fixups (offsets turned into pointers). Word by word, the page minus the file's bytes is mostly zero words plus a few repeated values, so it compresses well.
+
+**Change (dc_vmem.c).**
+- **Queue.** A big hash miss now keeps the record and queues the page (`adq`) instead of forgetting it.
+- **Build (`ad_pass`).** On each 2 s tick, the anon thread takes up to 2 queued pages that have been unseen for FCOLD_MS. For each one it:
+  - re-reads the file's bytes into a fresh frame (+ the 2 refill temps, like `file_refill`);
+  - with IRQs off, writes `page - file` into that frame and hashes the page;
+  - compresses the delta into the store (`adh`, page hash `adv`). If the store is full, one temp frame becomes a zframe.
+- **Drop.** The clock drops the page when its hash equals `adv`, keeping only the delta (DELTA-DROPPED, `sdm = SDM_AD`).
+- **Refill.** `file_refill` re-reads the file page, inflates the delta into a temp frame, and adds it word by word. The page hash is checked as before. The delta then stays with the resident page (`adh`, like a retained copy), so the next drop of unchanged bytes needs no new re-read.
+- **Stale or refused.**
+  - A store after the AD was made gives a hash mismatch at the drop. The AD is freed and the page is queued again.
+  - A delta that does not compress (`adq 2`) makes the page an ordinary dirty page, as before.
+  - Release, note_write and a new file read free the AD with the record.
+- Queued pages skip the clock's drop attempt, so no repeated 0.3 ms hash.
+
+**Validation.** `tests/mem/deltatest.c` on the DC: 26/26 PASS. New cases:
+- ad_drop;
+- ad_kept;
+- ad_reuse: no re-read made for an unchanged page;
+- ad_stale: stored to after the AD;
+- contents_ad / contents_ad2;
+- delta_big now expects the page queued.
+
+**Measured:** not yet in game. It ships in the batch build (b52) and is gated there. Expected: about 15-19 cold refused TEMP frames become evictable, against a compressible working set that exceeds the evictable frames by only a few.
+
 ## Needs physical hardware
 
 - UTLB/ITLB miss cost: the emulator gives 4.2 µs per soft miss including a flush.

@@ -318,6 +318,15 @@ uint16_t dc_zr_put(const uint8_t *src, uint32_t len) {
     return (uint16_t)e;
 }
 uint32_t dc_zr_len(uint16_t h) { return ent[h].len; }
+void dc_zr_read(uint16_t h, uint32_t off, uint8_t *dst, uint32_t n) {
+    uint32_t b = ent[h].first, o = 0;
+    for (; o + ZB <= off; o += ZB) b = bnext[b];
+    while (n) {
+        uint32_t s = off - o, k = ZB - s < n ? ZB - s : n;
+        memcpy(dst, blk_p(b) + s, k);
+        dst += k; n -= k; off += k; o += ZB; b = bnext[b];
+    }
+}
 uint32_t dc_zr_get(uint16_t h, uint8_t *dst) {
     uint32_t len = ent[h].len, b = ent[h].first;
     for (uint32_t o = 0; o < len; o += ZB, b = bnext[b]) memcpy(dst + o, blk_p(b), len - o < ZB ? len - o : ZB);

@@ -136,17 +136,23 @@ static void ee_init(void) {
     irq_set_handler(IRQ_TRAP_CODE(EE_ASYNC_TRAP), async_trap, NULL);
 #endif
 }
-static int less(int a, int b) {
-    if (thr[a].prio != thr[b].prio) return thr[a].prio < thr[b].prio;
-    return thr[a].seq < thr[b].seq;
-}
-static int pick(void) {
-    int best = 0;
-    if (!n_mutex_wait && !n_mlost) {
-        for (int i = 1; i < thr_hi; i++)
-            if (thr[i].used && (thr[i].status == TH_RUN || thr[i].status == TH_READY) && !thr[i].nio && (!best || less(i, best))) best = i;
-        return best;
+/* Best selectable thread: RUN / READY, not in pure I/O; lowest priority, then lowest ready-queue sequence. The common
+ * case (no native mutex wait, no mlost) is this inline scan; pick_slow keeps its large frame off the hot path (EE
+ * thread syscalls run at about 27k/s in the title and Dragon Road, CRI ADXPS2 lock/unlock: docs/SH4_PERF.md). */
+static int pick_slow(void) __attribute__((noinline));
+static inline int pick(void) {
+    if (__builtin_expect(n_mutex_wait | n_mlost, 0)) return pick_slow();
+    int best = 0, bp = 0;
+    int64_t bs = 0;
+    for (int i = 1; i < thr_hi; i++) {
+        if (!thr[i].used || (unsigned)(thr[i].status - TH_RUN) > (unsigned)(TH_READY - TH_RUN) || thr[i].nio) continue;
+        int p = thr[i].prio;
+        if (!best || p < bp || (p == bp && thr[i].seq < bs)) { best = i; bp = p; bs = thr[i].seq; }
     }
+    return best;
+}
+static int pick_slow(void) {
+    int best = 0;
     /* a native mutex wait is in progress: waiters are not selectable, the mutex owner inherits their priority
      * (transitively), and a thread that lost the token with EIE / dispatch disabled comes first */
     int eff[MAX_THR];
@@ -179,9 +185,24 @@ static int pick(void) {
     return best;
 }
 /* Caller's EE id if it holds the token in thread context, else 0. */
-static int holder(void) {
-    if (!cur || irq_inside_int() || thr[cur].k != thd_get_current()) return 0;
-    return cur;
+static inline int holder(void) {
+    int c = cur;
+    if (!c || irq_inside_int() || thr[c].k != thd_current) return 0;
+    return c;
+}
+/* The holder `me` with no preemption owed: nothing pending, dispatch enabled, no native mutex wait / mlost, not itself
+ * deferred. Then cur is the best selectable thread (every scheduling pass that leaves a better one selectable either
+ * switches or sets `pending`), so a change that only improves cur's own key, or makes another thread selectable with a
+ * worse key, leaves pick() == cur and sched_locked(me) a no-op; the syscalls skip it (exactness:
+ * tests/asm_c/test_ps2k_thread.sh traces, tests/audit/eesched/run.py invariants). */
+static inline int calm(int me) { return me && !pending && !dispatch_off && !(n_mutex_wait | n_mlost) && !deferred(me); }
+/* A selectable thread other than me with priority <= p: it would beat me once I sit at priority p with the newest
+ * ready-queue sequence (the calm holder lowering itself; pick() order otherwise). */
+static inline int outranked(int me, int p) {
+    for (int i = 1; i < thr_hi; i++)
+        if (i != me && thr[i].used && (unsigned)(thr[i].status - TH_RUN) <= (unsigned)(TH_READY - TH_RUN) && !thr[i].nio
+            && thr[i].prio <= p) return 1;
+    return 0;
 }
 /* Reschedule (irqs disabled). me = calling EE thread id or 0. Returns 1 if the caller must wait on its gate. */
 static void async_kick(void);
@@ -423,6 +444,22 @@ static int sema_waiters(int s) {
     return n;
 }
 
+/* ReferThreadStatus(id or 0 = self, ee_thread_status_t *) -> status */
+static inline uint32_t refer_status(uint32_t a0, uint32_t a1) {
+    int id = a0 ? (int)a0 : cur;
+    ps2_thread_status *st = (ps2_thread_status *)(uintptr_t)a1;
+    if (!tvalid(id)) return (uint32_t)-1;
+    int32_t ts = thr[id].zap ? TH_DORMANT : thr[id].dsusp ? TH_SUSPEND : thr[id].status;   /* deferred terminate / suspend */
+    if (st) {
+        st->p.status = ts; st->p.func = thr[id].func; st->p.stack = thr[id].stack;
+        st->p.stack_size = (int32_t)thr[id].stack_size; st->p.gp = thr[id].gp;
+        st->p.init_prio = (uint32_t)thr[id].init_prio; st->p.cur_prio = (uint32_t)thr[id].prio;
+        st->p.attr = thr[id].attr; st->p.option = thr[id].option;
+        st->wait_type = (uint32_t)thr[id].wait_type; st->wait_id = (uint32_t)thr[id].wait_id;
+        st->wakeup_count = (uint32_t)thr[id].wakeups;
+    }
+    return (uint32_t)ts;
+}
 static uint32_t thread_call(int n, int32_t num, const uint32_t *a, int *ok) {
     (void)num;
     uint32_t a0 = a[0], a1 = a[1], a2 = a[2], a3 = a[3], a4 = a[4];
@@ -510,9 +547,13 @@ static uint32_t thread_call(int n, int32_t num, const uint32_t *a, int *ok) {
         old = irq_disable();
         int op = thr[id].prio;
         if (np != op) {
+            me = holder();
+            /* the calm holder changing its own priority stays the best when raising, and when lowering unless another
+             * selectable thread is at or above the new priority (CRI ADXPS2 lock/unlock: ~6.6k calls/s in Dragon Road) */
+            int keep = id == me && calm(me) && (np < op || !outranked(me, np));
             thr[id].prio = np;
             if (thr[id].status == TH_RUN || thr[id].status == TH_READY) thr[id].seq = ++back_seq;
-            me = holder(); w = sched_locked(me);
+            w = keep ? 0 : sched_locked(me);
         } else { me = 0; w = 0; }
         irq_restore(old);
         if (w) sem_wait(&thr[me].gate);
@@ -540,22 +581,8 @@ static uint32_t thread_call(int n, int32_t num, const uint32_t *a, int *ok) {
         if (w) sem_wait(&thr[me].gate);
         return (uint32_t)id;
     }
-    case 0x2F: return (uint32_t)(holder() ? cur : (cur ? cur : 1));   /* GetThreadId */
-    case 0x30: case 0x31: {   /* ReferThreadStatus(id, ee_thread_status_t*) -> status */
-        int id = a0 ? (int)a0 : cur;
-        ps2_thread_status *st = (ps2_thread_status *)(uintptr_t)a1;
-        if (!tvalid(id)) return (uint32_t)-1;
-        int32_t ts = thr[id].zap ? TH_DORMANT : thr[id].dsusp ? TH_SUSPEND : thr[id].status;   /* deferred terminate / suspend */
-        if (st) {
-            st->p.status = ts; st->p.func = thr[id].func; st->p.stack = thr[id].stack;
-            st->p.stack_size = (int32_t)thr[id].stack_size; st->p.gp = thr[id].gp;
-            st->p.init_prio = (uint32_t)thr[id].init_prio; st->p.cur_prio = (uint32_t)thr[id].prio;
-            st->p.attr = thr[id].attr; st->p.option = thr[id].option;
-            st->wait_type = (uint32_t)thr[id].wait_type; st->wait_id = (uint32_t)thr[id].wait_id;
-            st->wakeup_count = (uint32_t)thr[id].wakeups;
-        }
-        return (uint32_t)ts;
-    }
+    case 0x2F: return (uint32_t)(cur ? cur : 1);   /* GetThreadId: the holder's id (cur), else cur / 1 likewise */
+    case 0x30: case 0x31: return refer_status(a0, a1);   /* ReferThreadStatus(id, ee_thread_status_t*) -> status */
     case 0x32: {   /* SleepThread */
         me = holder();
         if (!me) dc_ps2k_fatal("SleepThread from non-EE thread", 0x32);
@@ -616,7 +643,8 @@ static uint32_t thread_call(int n, int32_t num, const uint32_t *a, int *ok) {
         if (thr[id].status == TH_SUSPEND) make_ready(id);
         else if (thr[id].status == TH_WAITSUSPEND) thr[id].status = TH_WAIT;
         else { irq_restore(old); return (uint32_t)-1; }
-        me = holder(); w = sched_locked(me);
+        /* calm holder: id is still waiting, or queued last behind cur (newest sequence) unless its priority is higher */
+        me = holder(); w = calm(me) && (thr[id].status == TH_WAIT || thr[id].prio >= thr[me].prio) ? 0 : sched_locked(me);
         irq_restore(old);
         if (w) sem_wait(&thr[me].gate);
         return (uint32_t)id;
@@ -698,9 +726,20 @@ static uint32_t thread_call(int n, int32_t num, const uint32_t *a, int *ok) {
         return 0;
     }
 }
+static int thread_slow(int n, int32_t num, const uint32_t *a, uint32_t *ret) __attribute__((noinline));
 int dc_ps2k_thread(int n, int32_t num, const uint32_t *a, uint32_t *ret) {
-    int ok = 1;
     if (!((n >= 0x20 && n <= 0x3C && n != 0x3B) || (n >= 0x40 && n <= 0x49))) return 0;
+    /* read-only GetThreadId / ReferThreadStatus with nothing owed at this poll point (no deferred zap / suspend, no
+     * zombie, no pending preemption): the general path would only re-check those. ~13k calls/s from CRI ADXPS2
+     * lock/unlock; the general path keeps its large frame out of this one. */
+    if ((n == 0x2F || n == 0x30 || n == 0x31) && inited && !(n_defer | nzombie | pending)) {
+        *ret = n == 0x2F ? (uint32_t)(cur ? cur : 1) : refer_status(a[0], a[1]);
+        return 1;
+    }
+    return thread_slow(n, num, a, ret);
+}
+static int thread_slow(int n, int32_t num, const uint32_t *a, uint32_t *ret) {
+    int ok = 1;
     if (n_defer) { int me = holder(); if (me && thr[me].zap) zap_exit(me); if (me && thr[me].dsusp) dsusp_apply(me); }
     *ret = thread_call(n, num, a, &ok);
     if (ok) {
@@ -708,6 +747,15 @@ int dc_ps2k_thread(int n, int32_t num, const uint32_t *a, uint32_t *ret) {
         if (pending) dc_ps2k_thread_poll();
     }
     return ok;
+}
+/* EE thread syscall n (0x20-0x49, thread-context number) from native platform code: exactly what ps2_syscall does for
+ * these numbers (the INTC and sys modules own none of them; deferred preemption on return), without a translated
+ * syscall stub. Arguments a2.. are 0: no call in this range that a caller here uses reads them. */
+uint32_t dc_ps2k_thread_call(int n, uint32_t a0, uint32_t a1) {
+    uint32_t a[6] = { a0, a1, 0, 0, 0, 0 }, r;
+    if (!dc_ps2k_thread(n, n, a, &r)) dc_ps2k_fatal("thread call", n);
+    if (pending) dc_ps2k_thread_poll();
+    return r;
 }
 
 /* ---- native (KOS) waits of EE threads: docs/ABI_AUDIT.md section 31 ----

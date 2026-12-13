@@ -70,14 +70,17 @@ void dc_mmu_check(void) {
     TTB = (uint32_t)(uintptr_t)ttb_tab;
     probe_a[0] = 0x4D4D5521u; probe_b[0] = 0x0BADF00Du;
     dcache_wback_range((uintptr_t)probe_a, 32); dcache_wback_range((uintptr_t)probe_b, 32);
+    /* IRQs masked (SR.IMASK=15, BL stays 0, so the probe's own TLB miss is still taken) from the handler swap to its
+     * restore: no interrupt handler or thread switch runs while probe_miss owns the 0x040 vector or the dummy LDTLB
+     * entry is being loaded (a P0 read miss of anything else would be mapped to probe_a). */
+    uint32_t (*volatile rd)(uint32_t) = probe_read;
+    int o = irq_disable();
     irq_cb_t prev = irq_get_handler(EXC_ITLB_MISS);
     irq_set_handler(EXC_ITLB_MISS, probe_miss, NULL);      /* 0x040: DTLB read miss too */
-    int o = irq_disable();
     ldtlb1k((uint32_t)(uintptr_t)probe_a & 0x1FFFFFFFu, (uintptr_t)probe_a);   /* dummy non-SQ mapping */
-    irq_restore(o);
-    uint32_t (*volatile rd)(uint32_t) = probe_read;
     uint32_t got = rd((uint32_t)(uintptr_t)probe_b & 0x1FFFFFFFu);   /* unmapped P0 page: must miss; untranslated = probe_b */
     irq_set_handler(EXC_ITLB_MISS, prev.hdl, prev.data);
+    irq_restore(o);
     if (got != probe_a[0] || probe_misses != 1) mmucheck_fail(got);
     printf("UNLEASHED-DC: MMU check ok\n");
 }

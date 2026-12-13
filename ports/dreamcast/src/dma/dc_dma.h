@@ -54,8 +54,7 @@ void dc_dma_wback(const void *p, size_t n);     /* device will read the range (D
 void dc_dma_purge(const void *p, size_t n);     /* write back + invalidate (device will write the range: DMA dest) */
 
 /* ---------------- CPU copies ---------------- */
-/* RAM -> RAM, dst/src 32-byte aligned, n multiple of 32: prefetch + MOVCA.L (no read-for-ownership of dst). */
-void *dc_memcpy_movca(void *dst, const void *src, size_t n);
+/* RAM -> RAM bulk copies: plain memcpy (src/platform/dc_memfast.c runs SH4ZAM movca.l + FMOV.D blocks where exact). */
 /* Store-queue burst copy to an external area (VRAM 0xA4/0xA5xxxxxx or texture path 0x11/0x13xxxxxx, TA 0x10000000,
  * main RAM, sound RAM 0xA0800000+). dst 32-byte aligned, src 4-byte aligned, n multiple of 32. Synchronous. */
 void dc_sq_copy(void *hw_dst, const void *src, size_t n);

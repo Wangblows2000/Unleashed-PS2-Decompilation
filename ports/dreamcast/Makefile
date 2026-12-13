@@ -25,6 +25,11 @@ SRCS   += $(if $(filter 1,$(PROF)),src/prof/dc_prof.c)
 # out main.c's self-tests and boot diagnostics; the showcase and its dc_adx player (256 KiB bss) are not linked.
 SRCS   := $(filter-out src/showcase.c src/platform/dc_adx.c,$(SRCS))
 OBJS    = $(patsubst src/%.c,build/obj/%.o,$(SRCS)) build/aica/sndfi_gen.o build/vmu/vmuicon_gen.o
+# SH4ZAM (MIT): third_party/sh4zam = the whole upstream tree (third_party/sync_sh4zam.sh, commit in sh4zam.UPSTREAM),
+# built by its own CMake through kos-cmake, Release (-DNDEBUG: no ___assert). The archive sits under build/obj so relink
+# snapshots carry it; its members stay hot .text (coldsplit pages game and vu1 objects only). docs/SH4ZAM_ADOPTION.md.
+SHZ_LIB = build/obj/third_party/libsh4zam.a
+OBJS   += $(SHZ_LIB)
 KOS_CFLAGS += -Isrc -Wall $(if $(filter 1,$(DIAG)),-DDC_DIAG=1) $(if $(WATCH),-DDC_WATCH_ADDR=$(WATCH)u) $(if $(DBGRING),-DDC_DBGRING) $(if $(SQCHECK),-DDC_SQCHECK) $(if $(WDDUMP),-DDC_WD_DUMP=$(WDDUMP)u) $(if $(PAD),-DDC_PAD -DDC_PAD_STR='"$(PAD)"') $(if $(FPUDETECT),-DDC_FPU_DETECT) -DDC_RELEASE $(if $(DEVHEAP),-DDC_DEVHEAP) $(if $(ADXFTRACE),-DDC_ADXF_TRACE)
 
 # Build-variable stamp: changing DIAG/WATCH/SQCHECK/TRACE/... rebuilds what they affect (platform objects, game link).
@@ -50,6 +55,18 @@ all: $(TARGET)
 build/obj/pvr/%.o: KOS_CFLAGS += -Isrc/pvr -Isrc/platform $(if $(GSDISP),-DDC_GSDISP_LOG=$(GSDISP))
 
 build/obj/platform/dc_vu1.o build/obj/platform/dc_vu1_native.o build/obj/platform/dc_mips_rt.o: KOS_CFLAGS += $(if $(filter 1,$(VU1PROF)),-DDC_VU1_PROF)
+$(SHZ_LIB): third_party/sh4zam.UPSTREAM
+	rm -rf build/third_party/sh4zam
+	kos-cmake -S third_party/sh4zam -B build/third_party/sh4zam -DCMAKE_BUILD_TYPE=Release > /dev/null
+	cmake --build build/third_party/sh4zam --target sh4zam -j2 > /dev/null
+	@mkdir -p $(dir $@)
+	cp build/third_party/sh4zam/libsh4zam.a $@
+# SH4ZAM users: -DNDEBUG (the inline asserts would pull in ___assert). dc_memfast.c: no compiler-made memcpy/memset call
+# (it would re-enter the --wrap).
+SHZ_CFLAGS = -isystem third_party/sh4zam/include -DNDEBUG
+build/obj/platform/dc_memfast.o: KOS_CFLAGS += $(SHZ_CFLAGS) -fno-builtin -fno-tree-loop-distribute-patterns
+build/obj/platform/dc_ee_math.o: KOS_CFLAGS += $(SHZ_CFLAGS)
+build/obj/platform/dc_memfast.o build/obj/platform/dc_ee_math.o: third_party/sh4zam.UPSTREAM
 build/obj/%.o: src/%.c build/config.stamp
 	@mkdir -p $(dir $@)
 	kos-cc $(KOS_CFLAGS) -MMD -c $< -o $@
@@ -85,8 +102,9 @@ GAME_ROOTS += func_0053B900 $(shell cat src/game/overlay_roots.txt)   # + the or
 build/game/objs.list: src/game/overlay_roots.txt
 # Original functions wrapped (ld --wrap): callers reach __wrap_<f> (platform), which calls the original __real_<f>.
 GAME_WRAPS = func_000D61D0 Heap_Alloc $(if $(filter 1,$(DIAG)),func_00670B98 StartupDump_UpdateLoad func_0010D150 func_00462890 func_000D54F0)
-WATCH_WRAPS = memcpy memmove memset strcpy strncpy strcat sprintf func_0067EB10 func_0067EBC0 ADXF_ReadNw func_000E48A0
+WATCH_WRAPS = memmove strcpy strncpy strcat sprintf func_0067EB10 func_0067EBC0 ADXF_ReadNw func_000E48A0
 GAME_WRAPS += $(if $(WATCH),$(WATCH_WRAPS))
+GAME_WRAPS += memcpy memset   # exact SH4ZAM block copy/fill dispatch: src/platform/dc_memfast.c (WATCH= builds: dc_watchsw.c)
 GAME_WRAPS += sqrtf   # EE sqrt.s = sqrt(|x|): src/platform/dc_ee_math.c (docs/ABI_AUDIT.md class 5)
 GAME_WRAPS += func_0067D008   # fprintf: dc_heapcfg.c keeps the last stderr message for dc_game_abort (docs/ABI_AUDIT.md section 24)
 # console: the interrupt-driven SCIF writer (src/platform/dc_dbgio.c) puts its queued text on the line before the CPU
@@ -124,13 +142,22 @@ build/mwret.so: tools/gccplugin/mwret.cc
 	@mkdir -p build
 	g++ -shared -fPIC -fno-rtti -O2 -I$(GCC_PLUGIN_DIR)/include $(if $(wildcard $(HOME)/src/gmpdev/root/usr/include),-I$(HOME)/src/gmpdev/root/usr/include/x86_64-linux-gnu -I$(HOME)/src/gmpdev/root/usr/include) -o $@ $<   # gmp.h: local dev headers (no sudo)
 
-build/game/objs.list: build/mwret.so tools/gamelink.py tools/passthru_scan.py tools/mips2c.py tools/argmask.py tools/bin2asm.py tools/mwabi.py src/game/sdk_map.txt src/game/mw_vtables.csv src/game/force_bin.txt src/game/wide_indirect.txt build/game.stamp
+build/game/objs.list: build/mwret.so tools/gamelink.py tools/passthru_scan.py tools/mips2c.py tools/argmask.py tools/bin2asm.py tools/mwabi.py src/game/sdk_map.txt src/game/mw_vtables.csv src/game/force_bin.txt src/game/wide_indirect.txt $(wildcard src/game/asm_c/*) build/game.stamp
 	python3 tools/gamelink.py $(GAME_ROOTS)
-build/game/stubs.o: build/game/objs.list
+build/game/stubs.o: build/game/objs.list tools/audit/gen_wide_ind.py src/platform/dc_resolve_memo.h
 	kos-cc -c build/game/stubs.c -o $@
-	kos-cc -c build/game/fnptr.c -o build/game/fnptr.o
 	python3 tools/audit/gen_wide_ind.py src/game/wide_indirect.txt build/game/wide_ind.c   # docs/ABI_AUDIT.md class 2
 	kos-cc -c -Os build/game/wide_ind.c -o build/game/wide_ind.o
+# fnptr.c (gamelink): game_funcs (PS2 -> SH-4 function, resident) and game_fnptr (code pointers in the data window).
+# game_fnptr goes to the non-loaded section .fnptr_build: the link resolves it (--wrap included), tools/make_psdata.py
+# patches PSDATA.BIN from it, and it costs no RAM (was 166,808 B of .rodata plus a boot loop). make_psdata.py reads
+# that section, so it is a prerequisite here.
+# -u _game_fnptr (in KOS_LDFLAGS, so tools/prof/relink.sh links keep it too): the link's --gc-sections would drop the
+# unreferenced section; as a gc root it also keeps every function it names, as the loaded table did.
+build/game/fnptr.o: build/game/objs.list tools/make_psdata.py
+	kos-cc -fdata-sections -c build/game/fnptr.c -o $@
+	sh-elf-objcopy --rename-section .rodata.game_fnptr=.fnptr_build,contents,readonly $@
+KOS_LDFLAGS += -Wl,-u,_game_fnptr
 
 # VU1 microcode translated to C at build time (docs/VU1.md): tools/vu1_extract.py + tools/vu1c.py -> build/vu1/gen
 VU1_UNITS = vu1_gen_00 vu1_gen_01 vu1_gen_02 vu1_gen_03 vu1_gen_04 vu1_gen_05 vu1_gen_06 vu1_gen_07 vu1_gen_tab
@@ -187,15 +214,16 @@ EMIT_RELOCS = -Wl,--emit-relocs
 # the range dc_ps2k_thread.c preempts asynchronously (docs/ABI_AUDIT.md section 34; .cold: coldsplit.py __cold_game_end)
 GAMETEXT = build/obj/gametext/dc_gametext_begin.o build/obj/gametext/dc_gametext_end.o
 GAME_LINK = $(COLD_LDF) kos-c++ -o $@ $(OBJS) $(VU1_OBJS) $(VU0_OBJS) $(word 1,$(GAMETEXT)) @build/game/objs.list $(word 2,$(GAMETEXT)) build/game/stubs.o build/game/fnptr.o build/game/wide_ind.o build/game/syms.ld $(foreach w,$(GAME_WRAPS),-Wl,--wrap=$(w)) $(EMIT_RELOCS)
-$(TARGET): $(OBJS) $(VU1_OBJS) $(VU0_OBJS) $(GAMETEXT) build/game/objs.list build/game/stubs.o build/config.stamp $(COLD_LD)   # GAME_WRAPS
+$(TARGET): $(OBJS) $(VU1_OBJS) $(VU0_OBJS) $(GAMETEXT) build/game/objs.list build/game/stubs.o build/game/fnptr.o build/config.stamp $(COLD_LD) tools/entry_amb.py   # GAME_WRAPS
 	$(GAME_LINK)
 	$(PINCHECK) || { [ $$? = 3 ] && $(COLDSPLIT) && $(GAME_LINK) && $(PINCHECK); } || { rm -f $@; false; }
+	python3 tools/entry_amb.py $@ || { rm -f $@; false; }   # dc_entry_amb (mips_resolve's ambiguous game entries) into the ELF
 	python3 src/mem/tools/coldpack.py $@ $(DISC)/COLD.BIN
 
 clean:
 	rm -rf build
 
--include $(OBJS:.o=.d)
+-include $(patsubst %.o,%.d,$(filter %.o,$(OBJS)))   # OBJS also holds $(SHZ_LIB)
 .PHONY: all clean
 
 # Host-side tests (native cc): make test GAME=~/Desktop/game
@@ -322,9 +350,11 @@ $(ST)/movie_audio: src/aica/tools/aica_convert.py $(A)/tools/sfd_demux.py build/
 	$(PY) src/aica/tools/aica_convert.py $(GAME) $(A) $(A)/converted/aica --only mov --jobs 2 --tools build/host --disc $(DISC) && touch $@
 build/psdata.bin: tools/make_psdata.py ../../orig/SLUS_218.46
 	python3 tools/make_psdata.py ../../orig/SLUS_218.46 $@
-$(DISC)/PSDATA.BIN: build/psdata.bin tools/make_psdata.py
+# Code pointers in the data window (gamelink's fnptr.c game_fnptr list) are patched into PSDATA.BIN at build time from
+# the linked ELF (fnptr.o's .fnptr_build: not loaded, resolved by the link itself), so PSDATA.BIN belongs to that link.
+$(DISC)/PSDATA.BIN: build/psdata.bin tools/make_psdata.py $(TARGET)
 	@mkdir -p $(DISC)
-	python3 tools/make_psdata.py --z $< $@   # DCZ1 on disc; build/psdata.bin stays raw (gamelink input)
+	python3 tools/make_psdata.py --z $< $@ --fnptr $(TARGET)   # DCZ1 on disc; build/psdata.bin stays raw (gamelink input)
 # PS2 memory-card icon (MAutoSave 0x4FD250 loads it through ADXF at init and keeps it as the vew.ico save data;
 # missing -> save state 0x4F9040 fails every save with -20 before any card call). Copied unchanged.
 $(DISC)/ICONS/ICON.ICO: $(GAME)/PS2ROOT/ICONS/ICON.ICO
@@ -353,13 +383,15 @@ assets: $(ASSET_DEPS)
 # make_gdi.py reads $(DISC) in place (no tree copy) and updates build/gdi incrementally: only changed extents
 # (normally just 1ST_READ.BIN) are rewritten; the image bytes equal a from-scratch build (docs/BUILD_PERF.md).
 # Code overlays (tools/overlays.py, src/platform/dc_overlay.c): the 11 MWo3 BINs translated ahead of time into per-overlay
-# SH-4 images linked against $(TARGET) -> $(DISC)/BIN/<NAME>.SH4, next to the original <NAME>.BIN the game reads.
+# SH-4 images linked against $(TARGET) -> $(DISC)/BIN/<NAME>.SH4, next to the original <NAME>.BIN the game reads. The image
+# step proves no overlay code runs masked / in an interrupt handler (tests/mem/pinned.py overlay contexts, cached in
+# $(OVL)/pinned_ovl.pkl) and that the MIPS text is never read ($(OVL)/textproof.json): the images are demand-paged.
 OVL = build/overlays
 # overlays.py imports rabbitizer (venv)
 VPY = $(HOME)/src/venv/bin/python
 $(OVL)/stamp: tools/overlays.py tools/mips2c.py build/game/objs.list build/game.stamp
 	$(VPY) tools/overlays.py build --out $(OVL) --funcs build/game/funcaddrs.txt --masks build/game/argmask_eff.txt --jobs 2 && touch $@
-$(ST)/ovl: $(TARGET) $(OVL)/stamp src/platform/dc_overlay.h
+$(ST)/ovl: $(TARGET) $(OVL)/stamp src/platform/dc_overlay.h tests/mem/pinned.py
 	@mkdir -p $(ST)
 	$(VPY) tools/overlays.py image --out $(OVL) --elf $(TARGET) --disc $(DISC) && touch $@
 build/gdi/disc.gdi: $(TARGET) $(ASSET_DEPS) $(ST)/ovl tools/make_gdi.py tools/validate_gdi.py

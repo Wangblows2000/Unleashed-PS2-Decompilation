@@ -1,0 +1,50 @@
+# Chip-freeze repro, short path (fits the 900 s wall on stock Flycast): same as newgame_chip.pad but the VMU already
+# holds SYS data and the DATA:1 file that newgame_chip.pad saved right before the story movie (the run's
+# system/dc/vmu_save_A1.bin, kept as build-movie/vmu/ng1_after_save.bin). Loading that file resumes at the story
+# start: M0_06 (MMovie mode 13) -> first talk scene with Chip. Copy the VMU into a fresh system dir per run:
+#   mkdir -p build-movie/sys_X/dc && cp build-movie/vmu/ng1_after_save.bin build-movie/sys_X/dc/vmu_save_A1.bin
+#   FLYCAST_FULLMMU=0 python3 tools/input/run_script.py tests/movie/loadgame_chip.pad build-movie/gdi_m1/gdi/disc.gdi
+#     --out build-movie/run_X --system build-movie/sys_X --wall 900 --png-every 600
+set timeout 3600
+expect_absent "HEAP EXHAUSTED"
+expect_absent /^GAME: MISSING/
+expect_absent /^GAME: computed call to PS2 code .* not linked/
+expect_absent /^FAULT:/
+expect "MOVIE END PS2_MOV/MOVIE1/M0_06 (end)"
+expect "MMU check ok"
+trace 0x0087099C mode
+wait_serial "psmem: mapped" 1800
+wait_mode autoload 5400
+press_until A mode attract|title every 120 timeout 5400
+press_until START mode title every 60 timeout 7200
+wait_mem 0x00872CAC,0x40 == 3 1800
+wait_mem 0x00872CAC,0x80 >= 660 3000
+wait_mode title 1800
+press_until START mode savemain every 60 timeout 1200
+mark start game: left MTitle
+png file_select
+press_until A mode movie every 90 timeout 7200
+mark story movie started
+png movie_start
+wait_serial "MOVIE END PS2_MOV/MOVIE1/M0_06" 7200
+mark movie end
+png end_0
+wait 300
+png end_5s
+wait 300
+png end_10s
+wait 600
+png end_20s
+wait 600
+png end_30s
+wait 600
+png end_40s
+wait 600
+png end_50s
+wait 600
+png end_60s
+wait 1200
+png end_80s
+wait 1200
+png end_100s
+end

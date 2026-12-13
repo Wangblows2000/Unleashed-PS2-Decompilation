@@ -158,6 +158,20 @@ static int l2_get(uint32_t pg, void *dst) {
     l2_hits++; l2_hit_ns += timer_ns_gettime64() - t0;
     return 0;
 }
+/* Pages of another PAGED region sharing the frame pool (code overlays, src/platform/dc_overlay.c), keyed above the
+ * .cold pages (key < 512). get: the frame's page leaves to an L2 victim slot (as on a .cold refill, else the frame's
+ * stale tag would later file the new contents in L2 as that page), then L2 copies page `key` in (0: tagged, no disc
+ * read) or -1 (untagged: the caller reads it). put: the caller's verified read of `key` is in the frame. A tagged frame
+ * is filed in L2 when it is taken again, so overlay code cycles through VRAM like .cold code. */
+int dc_cold_frame_get(void *dst, uint32_t key) {
+    l2_victim(dst);
+    if (!ftag || key < (cold_hi - cold_lo) / DC_VM_FRAME || key >= sizeof l2_of || l2_get(key, dst)) return -1;
+    ftag[((uint8_t *)dst - fpool) / DC_VM_FRAME] = (uint16_t)key;
+    return 0;
+}
+void dc_cold_frame_put(void *dst, uint32_t key) {
+    if (ftag && key >= (cold_hi - cold_lo) / DC_VM_FRAME && key < sizeof l2_of) ftag[((uint8_t *)dst - fpool) / DC_VM_FRAME] = (uint16_t)key;
+}
 /* texture backend thread (owner of pvr_mem_*), once per flip: victim slots from the VRAM above L2_KEEP */
 unsigned dc_cold_l2_grow(uint32_t vram_free) {
     unsigned n = 0;

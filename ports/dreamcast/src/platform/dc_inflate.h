@@ -12,9 +12,10 @@
 typedef int (*dc_inflate_refill)(void *user, const uint8_t **p, size_t *n);
 
 typedef struct {
-    int16_t  fast[1 << 10];                  /* (sym << 4) | len, -1 = code longer than 10 bits */
-    uint16_t count[16], sym[320];
+    _Alignas(8) int16_t fast[1 << 10];       /* (sym << 4) | len, -1 = code longer than 10 bits. 8-aligned: build()'s */
+    uint16_t count[16], sym[320];            /* memset(fast, 0xFF, 0x800) then takes shz_memset8 (dc_memfast.c) */
 } dc_inflate_huf;
+_Static_assert(sizeof(dc_inflate_huf) % 8 == 0, "dc_inflate_huf: array elements must stay 8-aligned");
 
 typedef struct {
     dc_inflate_huf lit, dist, cl;            /* ~8 KiB: keep off small stacks */

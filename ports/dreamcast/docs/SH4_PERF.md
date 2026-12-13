@@ -267,6 +267,47 @@ targets outside funcaddrs, which bin2asm translates as functions; exact):
   every call; mutant without the thr_hi update diverges at call 83. AUTO_LOAD (b19+memo+sgown+dc_dbgio vs + ps2kt,
   frame windows, fields 550-2500): dc_ps2k_thread 0.49 -> 0.35 ms/frame (295 -> 212 samples). The rest is time
   under irq_disable outside the scans (sem_signal, deferred interrupts land on irq_restore).
+- EE scheduler "spin" (2026-12-13; dc_ps2k_thread.c, build-sched/): no busy-wait. Dragon Road makes ~26.6k EE thread
+  syscalls/s, all from CRI ADXPS2 lock/unlock (func_006A4CF0 / func_006A4D78; per pair GetThreadId x2,
+  ChangeThreadPriority x2, ReferThreadStatus x2, Suspend + ResumeThread; ~3.3k pairs/s, ~2/3 from EE thread 3, 1/3
+  from thread 4, both woken once per vsync). Token switches only ~175/s, none from IRQ context, EE idle 0 ms in the
+  run window; holders' paging / disc / mutex waits (~25 per 2 s, 0.2-0.6 s per s) block in KOS genwait with the token
+  handed on, and KOS idle is 100 % arch_sleep (thd_schedule / thd_pass ~0 samples): nothing spins during them.
+  The cost was per call, mostly irq-masked sched_locked0 + pick (b49: 630 of 1131 dc_ps2k_thread samples on the
+  shared irq_restore tail). Fix (exact): pick() inline fast scan, slow mutex/mlost path split off; calm-holder
+  shortcuts skip sched_locked when the holder raises its own priority, lowers it with no other selectable thread
+  at or above the new priority, or resumes a thread that cannot outrank it; GetThreadId without holder();
+  GetThreadId / ReferThreadStatus answered before the general path's frame when no zap / suspend / zombie /
+  preemption is owed; thread syscalls dispatched before INTC (integration.patch, dc_ps2kernel.c). Checks:
+  tests/asm_c/test_ps2k_thread.sh (stub updated to the current module) 6 seeds x 200k identical, all four mutants diverge;
+  tests/audit/eesched/run.py 0 failures. DR run window (relink of b49p, Flycast, ~14.3 s of profile windows):
+  dc_ps2k_thread + ps2_syscall + dc_ps2k_intc 1654 -> 972 samples (112 -> 68 ms/s; ps2[17] 15.7 -> 13.1 %,
+  ps2[18] 6.0 -> 4.2 %), update p50 3820 -> 3670 ms, load 22.9 -> 22.1 s (build-sched/run_dr3). Open: the CRI
+  callbacks also pay mips_resolve_w + mips_resolve (~15 ms/s, dc_mips_rt.c); what is left is ~2.5 us of call path
+  per syscall. Per lock/unlock pair the CRI code makes 8 syscalls (func_006A4CF0 lock: GetThreadId,
+  ChangeThreadPriority, ReferThreadStatus + ResumeThread of *0x784D78 via func_006A54E8; func_006A4D78 unlock:
+  ReferThreadStatus + SuspendThread via func_006A5550, GetThreadId, ChangeThreadPriority): done natively, next entry.
+- Native CRI ADXPS2 lock / unlock + DTX packet copy (2026-12-13; src/platform/cri_adxlock_dc.c, dc_ps2k_thread_call in
+  dc_ps2k_thread.c, dc_rna.c; build-sched/integration2.patch = sdk_map lines + gamelink game_funcs hunk). The four CRI
+  functions (0x6A4CF0 lock, 0x6A4D78 unlock, 0x6A54E8 / 0x6A5550 server resume / suspend) issue the same EE thread
+  syscalls, in the same order, with the same read arguments and global reads/writes, straight into the scheduler
+  (no syscall stubs, no ps2_syscall marshalling). Exactness: tests/asm_c/test_cri_adxlock.sh runs gamelink's mips2c
+  translation and the native code side by side against one thread model whose syscalls change globals / thread
+  states (other EE threads): 20000 scenarios x 40 ops, 582k syscalls, streams + returns + globals identical; two
+  mutants (no nest reload, saved priority read early) detected. gamelink hunk: SDK aliases named by code get
+  game_funcs rows (lock / unlock are reached only through code-built pointers at 0x8BC8C0 / 0x8BC8C8; without a row
+  mips_resolve applied its return-address test to whatever precedes the native function). dc_rna.c: a DTX packet is
+  copied only as far as its parsers read (count + n entries, same clamp) instead of 0x880 bytes, and the 0x840-byte
+  reply area is zeroed with movca.l (no line fetch per write miss); output bytes unchanged. Each descriptor's ring
+  lookup reads only live rings (bitmask kept with rmt[].used, same index order) instead of 32 entries 224 bytes apart
+  (41 of the remaining 87 samples; not in the laptop numbers below). Laptop DR run window
+  (relink of b49p, wrappers instead of sdk_map, vs run_dr3): lock path (syscall stubs + ps2_syscall + scheduler +
+  CRI functions) 772 -> 553 samples (54.0 -> 38.1 ms/s), dc_rna_setdma + its memcpy / memset 295 -> 87 (20.6 -> 6.0
+  ms/s); idle 49.3 -> 52.6 %, ps2[17] 13.1 -> 10.1 %; DR PASS; audio events = baseline (analyze_game_audio.py).
+  Left: the scheduler calls themselves (dc_ps2k_thread + dc_ps2k_thread_call 391 samples, ~27 ms/s for ~26k
+  calls/s); mips_resolve_w +
+  mips_resolve ~15 ms/s for the CRI callback calls (func_006C4808 / 4868); the IOP-side SNDFI status DMA
+  (IMP_sifman_7, iop_env.c: memcpy of 0x3080 bytes per tick to the EE) is the top memcpy caller (~25 ms/s).
 - dbgio async (2026-12-09; src/platform/dc_dbgio.c + tools/audit/patches/dbgio_async.patch): b21 profile (title_bgm.pad,
   build-sh4/prof/b21/{autoload,title}.txt) top non-PVR SH-4 function = the console writer: KOS scif_write 3.29 ms/f
   in AUTO_LOAD (~40 KB of console text in 31 s at 115200, 87 us per byte busy-waited on the printing thread), 0.47

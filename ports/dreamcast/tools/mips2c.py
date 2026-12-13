@@ -300,6 +300,77 @@ def jt_target_labels(body, addr_of):
             out.add(lab[t])
     return out
 
+XLIKELY = {'beql', 'bnel', 'blezl', 'bgtzl', 'bltzl', 'bgezl', 'bc1tl', 'bc1fl', 'bc0fl', 'bc0tl'}
+XJT = True
+def jt_per_jr(body, addr_of):
+    """per computed `jr R` (R != ra), keyed by its original address: the set of label NAMES its jump table can reach
+    (same recognition as jt_target_labels: lw R <- addu <- sll idx,2 with an sltiu bound, lui/addiu base, every entry an
+    instruction of this function), 'tail' for a computed tail call (R = lw R, k(B) with B itself loaded by lw: vtable
+    or function-pointer field, never a table address) or None (unrecognised: every label, as before).
+    build-xlate/REVIEW.md X2: the switch used to list EVERY instruction address of the function (SQVM_Execute: 3,949
+    cases, one per MIPS instruction), which also made every MIPS instruction a basic-block boundary for GCC."""
+    lab = {}
+    for k, b in enumerate(body):
+        if b[0] == 'label' and k + 1 < len(body):
+            a = addr_of.get(k + 1)
+            if a is not None: lab.setdefault(a, b[1])
+    def writes(b, r):
+        if b[0] != 'ins' or not b[2]: return False
+        if b[1] in ('jal', 'jalr', 'bal', 'bgezal', 'bltzal'): return r == 'ra'
+        return b[1] not in SX_NOWRITE and b[1] not in BRANCH and b[2][0].strip() == r
+    def last_def(r, i, straight=False):
+        for j in range(i - 1, -1, -1):
+            if straight and (body[j][0] == 'label' or body[j][0] == 'ins' and body[j][1] in BRANCH): return None
+            if writes(body[j], r): return j
+        return None
+    res = {}
+    for i, b in enumerate(body):
+        if b[0] != 'ins' or b[1] != 'jr' or not b[2] or b[2][0] == 'ra': continue
+        key = addr_of.get(i); res[key] = None
+        r = b[2][0].strip()
+        k = last_def(r, i)
+        if k is None or body[k][1] != 'lw' or len(body[k][2]) != 2: continue
+        m = re.fullmatch(r'(-?(?:0x[0-9A-Fa-f]+|\d+))?\((\w+)\)', body[k][2][1].strip())
+        if not m: continue
+        off = num(m.group(1)) if m.group(1) else 0
+        a = last_def(m.group(2), k)
+        if a is None: continue
+        if body[a][1] == 'lw':   # computed tail call through a loaded pointer, both loads in straight-line code
+            if last_def(r, i, True) == k and last_def(m.group(2), k, True) == a: res[key] = 'tail'
+            continue
+        if body[a][1] not in ('addu', 'daddu') or len(body[a][2]) != 3: continue
+        tb = bound = None; bad = False
+        for rr in (x.strip() for x in body[a][2][1:]):
+            d = last_def(rr, a)
+            if d is None: bad = True; break
+            mn, ops = body[d][1], [x.strip() for x in body[d][2]]
+            if mn == 'sll' and len(ops) == 3 and num(ops[2]) == 2:
+                idx = ops[1]
+                for rng in (range(d - 1, -1, -1), range(d + 1, a)):
+                    for j in rng:
+                        bj = body[j]
+                        if bj[0] == 'ins' and bj[1] == 'sltiu' and len(bj[2]) == 3 and bj[2][1].strip() == idx:
+                            bound = num(bj[2][2]); break
+                        # the delay slot of a branch-likely runs only on its taken path, never on the fall-through
+                        # that reaches the sll (func_005B71C8: beql v0,zero,L; lb v1,0(t3) loops back to the sltiu)
+                        pj = j - 1
+                        while pj >= 0 and body[pj][0] == 'label': pj -= 1
+                        if bj[0] == 'ins' and pj >= 0 and body[pj][0] == 'ins' and body[pj][1] in XLIKELY: continue
+                        if writes(bj, idx): break
+                    if bound: break
+            elif mn == 'addiu' and len(ops) == 3:
+                h = last_def(ops[1], d)
+                if h is None or body[h][1] != 'lui': bad = True; break
+                tb = ((num(body[h][2][1]) & 0xFFFF) << 16) + num(ops[2])
+        if bad or tb is None or not bound or bound > 4096: continue
+        tb = (tb + off) & 0xFFFFFFFF; names = set()
+        for e in range(bound):
+            t = slus_word(tb + 4 * e)
+            if t is None or t not in lab: names = None; break
+            names.add(lab[t])
+        res[key] = names
+    return res
+
 def lui_move(mn, o):
     """register copy (move / addu / daddu / or with zero) -> (dst, src), else None"""
     o = [x.strip() for x in o]
@@ -875,6 +946,243 @@ def f0_pass_after(body, i):
 
 SRC_ADDR = None
 
+# ---------------- caller-saved argument registers over calls (build-xlate/REVIEW.md X3) ----------------
+# EE calling convention: a0-a3, t0-t3 and f12-f19 are undefined after a call (the callee may write them). The
+# translation keeps every register over a C call, so a value the caller set before call 1 is still passed to call 2
+# (universal 8+8 list): GCC must keep up to 16 values alive across every call (spills of f12-f19 / t0-t3 around
+# calls, reloads at every full-arity site). A register is STALE at a call when, on every path, an earlier call may have
+# written it (argmask may-def summary of the callee: MIPS2C_MAYDEF; indirect / unknown callee: all), the function's own
+# code has not written it since, and its own code does not read it after that earlier call (own-liveness; call-argument
+# passing is not an own read). A stale argument is passed as an unspecified value (`asm("" : "=r"(g))`: no instruction,
+# no live range) and trailing stale arguments are dropped (prefix property: the callee's extra parameters read
+# unspecified registers / stack words of the caller's frame, never written). Register locals are never changed, so
+# own reads are identical; only what a later callee receives in a register the caller did not set since a previous
+# call changes. In the original that register holds the previous callee's leftover: ARGMASK_CLOBBER's documented
+# delta (exact under the EE convention, where a0-a3 t0-t3 f12-f19 are undefined after a call; checked with
+# tests/asm_c/run_m2cdiff.sh M2CDIFF_S1=1).
+ARGR = ['a0', 'a1', 'a2', 'a3', 't0', 't1', 't2', 't3'] + [f'f{n}' for n in range(12, 20)]
+ABIT = {r: 1 << k for k, r in enumerate(ARGR)}
+AFULL = (1 << 16) - 1
+XKILL = bool(os.environ.get('MIPS2C_MAYDEF'))   # gamelink always sets it (argmask may-def summaries); never AFULL-only
+XSAVE = True
+MAYDEF = {}       # func -> 16-bit may-def mask of ARGR (argmask CLOBBER summaries); missing = AFULL
+if os.environ.get('MIPS2C_MAYDEF'):   # argmask_x.py ARGMASK_MAYDEF_OUT (same bit order: a0-a3 t0-t3 f12-f19)
+    MAYDEF = {l.split()[0]: int(l.split()[1], 16) for l in open(os.environ['MIPS2C_MAYDEF']) if l.strip()}
+NODEF = {'sb', 'sh', 'sw', 'sd', 'sq', 'swc1', 'sqc2', 'sdl', 'sdr', 'swl', 'swr', 'nop', 'sync', 'pref', 'cache', 'mtc0',
+         'mthi', 'mtlo', 'mthi1', 'mtlo1', 'mult', 'multu', 'div', 'divu', 'mult1', 'multu1', 'div1', 'divu1', 'ctc1',
+         'ctc2', 'ctc2.i', 'ctc2.ni', 'qmtc2', 'qmtc2.i', 'qmtc2.ni', 'mtsab', 'mtsah', 'mtsa', 'adda.s', 'mula.s',
+         'madda.s', 'msuba.s', 'suba.s', 'di', 'ei', 'break', 'syscall', 'eret', 'vcallms', 'vcallmsr', 'lqc2'}
+MERGEU = {'lwl', 'lwr', 'ldl', 'ldr', 'movz', 'movn'}   # destination is also read
+XMUL3 = {'mult', 'multu', 'mult1', 'multu1'}   # EE 3-operand form `mult rd, rs, rt` also writes rd
+
+def xregs(op):
+    """argument registers named by an operand (register, f-register, or off(base))"""
+    op = op.strip(); m = re.fullmatch(r'(?:-?(?:0x[0-9A-Fa-f]+|\d+))?\((\w+)\)', op)
+    if m: op = m.group(1)
+    op = op.lstrip('$')
+    return ABIT.get(op, 0)
+
+def x_use_def(mn, ops):
+    """-> (own uses, may-defs) as ARGR bit masks for one non-call instruction. Over-approximates uses (unknown
+    mnemonics read every operand) and defs (operand 0 of anything not in NODEF; mtc1 / dmtc1 write operand 1)."""
+    if not ops: return 0, 0
+    if mn == 'syscall': return ABIT['a0'] | ABIT['a1'] | ABIT['a2'] | ABIT['a3'] | ABIT['t0'], 0
+    if mn == 'c1':   # undecoded sqrt.s fd, ft
+        imm = num(ops[0]); return ABIT.get(f'f{(imm >> 16) & 31}', 0), ABIT.get(f'f{(imm >> 6) & 31}', 0)
+    allr = 0
+    for o in ops: allr |= xregs(o)
+    if mn in ('mtc1', 'dmtc1'): return xregs(ops[0]), xregs(ops[1])
+    if mn in XMUL3 and len(ops) == 3: return xregs(ops[1]) | xregs(ops[2]), xregs(ops[0])
+    if mn in ('pmthi', 'pmtlo'): return allr, 0
+    if mn in NODEF or mn in BRANCH or mn.startswith('c.') or mn.startswith('v'): return allr, 0
+    d = xregs(ops[0]) if not re.fullmatch(r'.*\(\w+\)', ops[0].strip()) else 0
+    u = 0
+    for k, o in enumerate(ops):
+        if k == 0 and d and mn not in MERGEU: continue
+        u |= xregs(o)
+    return u, d
+
+def x_cfg(body, jt):
+    """successor lists over body indices (labels pass through). Delay slots: branch i -> slot d -> targets / d+1
+    (likely: i -> d -> target, i -> d+1). Calls (jal/jalr): i -> d -> d+1. jr ra / tail j: d -> exit."""
+    n = len(body); lab = {b[1]: k for k, b in enumerate(body) if b[0] == 'label'}
+    jt_labels = sorted(jt) if jt is not None else [k for L, k in lab.items() if re.fullmatch(r'[LA]([0-9A-F]{8})', L)]
+    likely = ('beql', 'bnel', 'blezl', 'bgtzl', 'bltzl', 'bgezl', 'bc1tl', 'bc1fl', 'bc0tl', 'bc0fl')
+    succ = [[] for _ in range(n)]; dslot = {}
+    for i, b in enumerate(body):
+        if b[0] == 'label':
+            if i + 1 < n: succ[i].append(i + 1)
+            continue
+        mn, ops = b[1], b[2]
+        if mn not in BRANCH:
+            if i not in dslot and i + 1 < n: succ[i].append(i + 1)
+            continue
+        d = i + 1
+        if d < n and body[d][0] == 'label': d += 1
+        if d >= n: continue
+        dslot[d] = i; succ[i].append(d); nxt = d + 1
+        ts = []
+        if mn in ('jal', 'jalr'): ts = [nxt]
+        elif mn == 'jr': ts = [] if ops[0] == 'ra' else list(jt_labels)
+        elif mn == 'j': ts = [lab[ops[0]]] if ops[0] in lab else []
+        else:
+            t = ops[-1].strip() if ops else None
+            if t in lab: ts.append(lab[t])
+            if mn != 'b':
+                if mn in likely: succ[i].append(nxt)
+                else: ts.append(nxt)
+        succ[d] += [t for t in ts if t < n]
+    return succ, dslot
+
+def x_analyse(body, jt, ret_float):
+    """-> (kill[i], stale[i]) for call instructions i (jal/jalr): kill = ARGR bits the call leaves as leftovers,
+    stale = ARGR bits that hold a previous callee's leftover on every path at the call (unspecified / dropped args)."""
+    n = len(body); succ, dslot = x_cfg(body, jt)
+    preds = [[] for _ in range(n)]
+    for i in range(n):
+        for s in succ[i]: preds[s].append(i)
+    use = [0] * n; dfn = [0] * n
+    for i, b in enumerate(body):
+        if b[0] != 'ins': continue
+        mn, ops = b[1], b[2]
+        if mn in ('jal', 'j'): continue                     # call / tail: argument reads are not the function's own
+        if mn in ('jalr', 'jr'): use[i] = xregs(ops[-1]) if ops else 0; continue
+        use[i], dfn[i] = x_use_def(mn, ops)
+    # own liveness (backward, may): calls neither read nor write (the translation keeps every register over a call)
+    live = [0] * n; work = list(range(n)); inw = [True] * n
+    while work:
+        i = work.pop(); inw[i] = False
+        o = 0
+        for s in succ[i]: o |= live[s]
+        v = use[i] | (o & ~dfn[i])
+        if v != live[i]:
+            live[i] = v
+            for p in preds[i]:
+                if not inw[p]: inw[p] = True; work.append(p)
+    calls = {}
+    for d, i in dslot.items():
+        b = body[i]
+        if b[1] in ('jal', 'jalr'):
+            tgt = b[2][0] if b[1] == 'jal' else None
+            md = AFULL if tgt is None or tgt in PTMF else MAYDEF.get(NAME2F.get(tgt, tgt), AFULL)
+            after = live[d + 1] if d + 1 < n else 0
+            calls[i] = (d, md & ~after)
+    # staleness (forward, must): set by a call's kill, cleared by any (may-)definition
+    TOP = -1; st = [TOP] * n
+    if n: st[0] = 0
+    work = [0] if n else []
+    def out(i, s):
+        s &= ~dfn[i]
+        if i in dslot and dslot[i] in calls: s |= calls[dslot[i]][1]
+        return s
+    while work:
+        i = work.pop(); o = out(i, st[i])
+        for s in succ[i]:
+            m = o if st[s] == TOP else st[s] & o
+            if m != st[s]: st[s] = m; work.append(s)
+    kill = {}; stale = {}
+    for i, (d, k) in calls.items():
+        kill[i] = k
+        sd = st[d] if st[d] != TOP else 0
+        stale[i] = sd & ~dfn[d] if st[i] != TOP else 0   # at the call: after its delay slot, before its own kill
+    return kill, stale
+
+XGI = '({ u32 g_; __asm__("" : "=r"(g_)); g_; })'   # unspecified value: no instruction, no live range before the call
+XGF = '({ f32 g_; __asm__("" : "=f"(g_)); g_; })'
+
+def x_trunc(ni, nf, stale, wide):
+    """drop trailing arguments that are leftovers on every path (prefix property); wide (64-bit) registers keep both slots"""
+    while ni > 0 and stale & ABIT[ARGR[ni - 1]] and ARGR[ni - 1] not in wide: ni -= 1
+    while nf > 0 and stale & ABIT[f'f{11 + nf}']: nf -= 1
+    return ni, nf
+
+# ---------------- entry-valued callee-saved saves (build-xlate/REVIEW.md X4) ----------------
+# A translated function starts with s0-s7 / fp / ra = 0, gp = GP, f20-f31 = 0, q_* = 0 (C locals), so the MW prologue's
+# `sq s0, 16(sp)` / `sd ra, 8(sp)` / `swc1 f20, 0(sp)` store constants into the local MIPS frame and the epilogue reloads
+# them into registers that are dead after `return`. GCC must keep the stores (the frame escapes through dc_mips_argsp and
+# sp-derived arguments). A save whose register still holds its entry value on every path, at a statically known sp
+# offset, whose slot no other access touches, is dropped; its restores become the entry-value assignment (register state
+# identical to now; only the frame slot holds an unspecified value instead of the constant).
+XCS = {'s0', 's1', 's2', 's3', 's4', 's5', 's6', 's7', 'fp', 'ra', 'gp'} | {f'f{n}' for n in range(20, 32)}
+def x_entry_val(r): return '0x00877F70u' if r == 'gp' else '0'
+
+def x_saves(body, jt):
+    """-> (drop: set of body indices of dropped saves, restore: {body index: reg}) """
+    n = len(body); succ, dslot = x_cfg(body, jt)
+    # sp offset (forward, must): int or None (unknown)
+    UNV = object(); sp = [UNV] * n
+    if not n: return set(), {}
+    sp[0] = 0; work = [0]
+    def spstep(i, s):
+        b = body[i]
+        if b[0] != 'ins' or s is None: return s
+        mn, ops = b[1], b[2]
+        if mn in ('addiu', 'daddiu') and len(ops) == 3 and ops[0].strip() == 'sp' and ops[1].strip() == 'sp': return s + num(ops[2])
+        if ops and ops[0].strip() == 'sp' and mn not in NODEF and mn not in BRANCH: return None
+        return s
+    while work:
+        i = work.pop(); o = spstep(i, sp[i])
+        for s in succ[i]:
+            if sp[s] is UNV: sp[s] = o; work.append(s)
+            elif sp[s] is not None and sp[s] != o: sp[s] = None; work.append(s)
+    # written callee-saved registers since entry (forward, may)
+    W = [None] * n; W[0] = frozenset(); work = [0]
+    def wstep(i, s):
+        b = body[i]
+        if b[0] != 'ins' or not b[2]: return s
+        mn, ops = b[1], b[2]
+        if mn in ('jal', 'jalr', 'j', 'jr') or mn in BRANCH: return s
+        if mn in ('mtc1', 'dmtc1') and len(ops) > 1: r = ops[1].strip().lstrip('$')
+        elif mn in XMUL3 and len(ops) == 3: r = ops[0].strip().lstrip('$')
+        elif mn in NODEF or mn.startswith('c.') or mn in ('pmthi', 'pmtlo'): return s
+        else: r = ops[0].strip().lstrip('$')
+        return s | {r} if r in XCS else s
+    while work:
+        i = work.pop(); o = wstep(i, W[i])
+        for s in succ[i]:
+            m = o if W[s] is None else W[s] | o
+            if m != W[s]: W[s] = m; work.append(s)
+    def acc(i):   # sp-relative memory access -> (kind, reg, slot lo, width) or None; 'esc' for any other sp use
+        b = body[i]
+        if b[0] != 'ins': return None
+        mn, ops = b[1], b[2]
+        if mn in ('addiu', 'daddiu') and len(ops) == 3 and ops[0].strip() == 'sp' and ops[1].strip() == 'sp': return None
+        wd = {'sd': 8, 'ld': 8, 'sq': 16, 'lq': 16, 'swc1': 4, 'lwc1': 4, 'sw': 4, 'lw': 4, 'sh': 2, 'lh': 2, 'lhu': 2,
+              'sb': 1, 'lb': 1, 'lbu': 1, 'lwu': 4, 'sqc2': 16, 'lqc2': 16, 'sdl': 8, 'sdr': 8, 'ldl': 8, 'ldr': 8,
+              'swl': 4, 'swr': 4, 'lwl': 4, 'lwr': 4}
+        for o in ops[1:] if len(ops) > 1 else []:
+            m = re.fullmatch(r'(-?(?:0x[0-9A-Fa-f]+|\d+))?\(sp\)', o.strip())
+            if m and mn in wd:
+                if sp[i] is None or sp[i] is UNV: return ('unk', None, 0, 0)
+                lo = sp[i] + (num(m.group(1)) if m.group(1) else 0)
+                if wd[mn] == 16: lo &= ~15
+                return ('st' if mn.startswith('s') else 'ld', ops[0].strip().lstrip('$'), lo, wd[mn], mn)
+        return None
+    A = {i: a for i in range(n) if (a := acc(i))}
+    if any(a[0] == 'unk' for a in A.values()): return set(), {}
+    for b in body:   # sp copied into another register (frame pointer `addu fp, sp, zero`): slot accesses through the
+        if b[0] != 'ins' or len(b[2]) < 2: continue   # alias are not tracked -> keep every save
+        o = [x.strip() for x in b[2]]
+        if o[0] != 'sp' and ((b[1] in ('daddu', 'addu', 'or', 'dsubu', 'subu') and 'sp' in o[1:] and 'zero' in o[1:])
+                             or (b[1] == 'move' and o[1] == 'sp')
+                             or (b[1] in ('addiu', 'daddiu') and o[1] == 'sp' and num(o[2]) == 0)): return set(), {}
+    cand = {}
+    for i, a in A.items():
+        if a[0] == 'st' and a[1] in XCS and a[4] in ('sd', 'sq', 'swc1') and W[i] is not None and a[1] not in W[i]:
+            cand[i] = a
+    if not cand: return set(), {}
+    drop = set(); rest = {}
+    for i, a in cand.items():
+        lo, hi = a[2], a[2] + a[3]; ok = True; rs = []
+        for j, b in A.items():
+            if j == i or b[2] + b[3] <= lo or b[2] >= hi: continue
+            if b[0] == 'st' and j in cand and cand[j][1] == a[1] and cand[j][2:4] == a[2:4]: continue   # same save on another path
+            if b[0] == 'ld' and b[1] == a[1] and b[2:4] == a[2:4] and b[4] == {'sd': 'ld', 'sq': 'lq', 'swc1': 'lwc1'}[a[4]]:
+                rs.append(j); continue
+            ok = False; break
+        if ok: drop.add(i); rest.update({j: a[1] for j in rs})
+    return drop, rest
+
 def bzero_loop(body, i):
     """MWCC's inline byte clear (112 sites in the asm fallbacks / bin2asm functions):
            L: sb zero, 0x0(P) ; addiu C, C, -0x1 ; addiu P, P, 0x1 ; nop... ; bnez C, L ; nop
@@ -918,6 +1226,17 @@ def translate_func(name, body, decls, ret_float):
                 addr_of[len(nb2)] = addr; addr += 4
             nb2.append(b)
         body = nb2
+    JTX = None   # build-xlate/REVIEW.md X2: per computed jump, its real targets; unreferenced A-labels removed
+    if XJT and addr_of is not None:
+        JTX = jt_per_jr(body, addr_of)
+        if all(v is not None for v in JTX.values()):
+            keep = set().union(*[v for v in JTX.values() if v != 'tail'])
+            nb2 = []; ao = {}
+            for k, b in enumerate(body):
+                if b[0] == 'label' and re.fullmatch(r'A[0-9A-F]{8}', b[1]) and b[1] not in keep: continue
+                if k in addr_of: ao[len(nb2)] = addr_of[k]
+                nb2.append(b)
+            body = nb2; addr_of = ao
     out = []; labels = [b[1] for b in body if b[0] == 'label']; KNOWN.clear()
     used_q = set()
     # pre-decode raw words
@@ -958,20 +1277,22 @@ def translate_func(name, body, decls, ret_float):
         wr = not indirect and not fl and tgt in WRET   # 64-bit v0 (argmask column 6): keep the upper half
         kv = not indirect and not fl and tgt in KEEPV0   # callee never writes v0 (column 6 'k'): r_v0 stays the caller's
         if wr: rt = 'u64'
-        if mk or (not indirect and tgt in WIDE):
+        stl = XST.get(i, 0) if body[i][1] in ('jal', 'jalr') else 0
+        if mk or (not indirect and tgt in WIDE) or (stl and not (not indirect and tgt in PTMF)):
             ni, nf = (mk[0], mk[1]) if mk else (8, 8)
+            ni, nf = x_trunc(ni, nf, stl, WIDE.get(tgt, ()) if not indirect else ())
             sl = gcc_slots(ARGI[:ni], WIDE.get(tgt, ()))
             ty = ', '.join(['u32'] * len(sl) + ['f32'] * nf) or 'void'
-            fn = f'(({rt} (*)({ty}))&{tgt})'
-            calls.add(tgt)
-            args = ', '.join([{'one': f'(u32)r_{r}', 'lo': f'(u32)r_{r}', 'hi': f'(u32)(r_{r} >> 32)', 'pad': '0u'}[k]
-                              for k, r in sl] + [f'f{12 + k}' for k in range(nf)])
+            fn = f'(({rt} (*)({ty}))&{tgt})' if not indirect else f'(({rt} (*)({ty}))({resolver(i)}))'
+            if not indirect: calls.add(tgt)
+            args = ', '.join([(XGI if k == 'one' and stl & ABIT[r] else {'one': f'(u32)r_{r}', 'lo': f'(u32)r_{r}', 'hi': f'(u32)(r_{r} >> 32)', 'pad': '0u'}[k])
+                              for k, r in sl] + [XGF if stl & ABIT[f'f{12 + k}'] else f'f{12 + k}' for k in range(nf)])
             # caller sp for the callee's incoming stack args (EE EABI args 9+ at sp+0..). Skipped (MIPS2C_ARGSP=sel) only
             # when the callee provably reads none: mask column 4 = 0, which gamelink's argmask_eff keeps only for callees
             # linked as translations (argmask column 4 = this file's inoffs rule over the callee's extent; SDK-aliased,
             # decomp C/C++ and asm_c callees carry 1), and not an xargs.h GCC-ABI entry. Indirect calls, PTMF helpers,
             # unknown callees (no mask row) and computed tail calls always publish (the other emitters below).
-            sp = '' if ARGSP_SEL and mk and mk[2] == 0 and NAME2F.get(tgt, tgt) not in XARGS else 'dc_mips_argsp = (u32)r_sp; '
+            sp = '' if ARGSP_SEL and mk and mk[2] == 0 and not indirect and NAME2F.get(tgt, tgt) not in XARGS else 'dc_mips_argsp = (u32)r_sp; '
             if fl: return f'{sp}f0 = {fn}({args});'
             if wr: return f'{sp}r_v0 = {fn}({args});'
             if kv: return f'{sp}{fn}({args});'
@@ -1025,6 +1346,15 @@ def translate_func(name, body, decls, ret_float):
     sxs = sx_states(body, SX_ALL & ~sum(sx_bit(r) for r in WIDE.get(name, ())), call_v0) if CMP32 else [0] * len(body)
     jt = jt_target_labels(body, addr_of) if addr_of is not None else None
     LUI_MUST, LUI_FACTS, LUI_AT = lui_states(body, jt, False) if FUNCS else ([0] * len(body), {}, [0] * len(body))
+    XK, XST = x_analyse(body, jt, ret_float) if XKILL else ({}, {})
+    XDROP, XREST = x_saves(body, jt) if XSAVE else (set(), {})
+    def xsimple(j, mn, ops):   # entry-valued save dropped / its restore = the entry value (REVIEW.md X4)
+        if j in XDROP: return ''
+        if j in XREST:
+            r = XREST[j]
+            if re.fullmatch(r'f\d+', r): return f'{r} = 0;'
+            return f'r_{r} = {x_entry_val(r)};' + (f' q_{r} = 0;' if mn == 'lq' else '')
+        return simple(mn, ops)
     LUI_MAY, _, _ = lui_states(body, jt, True) if FUNCS else ([0] * len(body), {}, [0] * len(body))
     LUI_BAD = set()   # lui values some path carries (in any register) into an arithmetic / addressing use: a lui of
     for j, b in enumerate(body):   # such a value is never emitted as &func_X
@@ -1052,7 +1382,7 @@ def translate_func(name, body, decls, ret_float):
                 ds_label = ds[1]; ds = body[i + 2] if i + 2 < len(body) else ('ins', 'nop', [])
             if ds[0] != 'ins' or ds[1] in BRANCH: raise Unsupported('delay slot')
             dpos = i + 2 if ds_label else i + 1; SX_NOW = sxs[dpos] if dpos < len(body) else 0
-            dss = fold_addr(dpos, True, LUI_AT[i]) or simple(ds[1], ds[2])   # this copy runs in the branch's state
+            dss = fold_addr(dpos, True, LUI_AT[i]) or xsimple(dpos, ds[1], ds[2])   # this copy runs in the branch's state
             SX_NOW = sxs[i]
             likely = mn in ('beql', 'bnel', 'blezl', 'bgtzl', 'bltzl', 'bgezl', 'bc1tl', 'bc1fl', 'bc0tl', 'bc0fl')
             if mn == 'jal':
@@ -1065,7 +1395,8 @@ def translate_func(name, body, decls, ret_float):
                     out.append(dss); out.append('return RET;')
                 else:
                     out.append(f'{{ u32 jt = (u32){R(ops[0])}; {dss} switch (jt) {{')
-                    for L in labels:
+                    tset = JTX.get(addr_of.get(i)) if JTX is not None and addr_of is not None else None
+                    for L in (labels if tset is None else sorted(tset) if tset != 'tail' else ()):
                         m = re.fullmatch(r'[LA]([0-9A-F]{8})', L)
                         if m: out.append(f'case 0x{m.group(1)}u: goto {L};')
                     # not one of this function's instruction addresses: indirect tail call (vtable/callback
@@ -1096,7 +1427,7 @@ def translate_func(name, body, decls, ret_float):
                 out.append(f'{R(ops[0])} = (u64)(s64)(s32)(u32)(uintptr_t)&{f};'); KNOWN.pop(ops[0], None); i += 1; continue
         fa = fold_addr(i)
         if fa: out.append(fa); KNOWN.pop(ops[0], None); i += 1; continue
-        out.append(simple(mn, ops)); i += 1
+        out.append(xsimple(i, mn, ops)); i += 1
     for lb in bz_end.values(): out.append(f'{lb}:;')
     for m in re.finditer(r'q_(\w+)', '\n'.join(out)): used_q.add(m.group(1))
     ret = 'f0' if ret_float else 'r_v0' if name in WRET else '(u32)r_v0'

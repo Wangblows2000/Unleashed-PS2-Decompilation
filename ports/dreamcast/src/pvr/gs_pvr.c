@@ -45,6 +45,9 @@
  *  - Scene: finished when DISPFB1/2.FBP changes (double buffer flip) or dc_gs_pvr_flip(). */
 #include "../mem/dc_vmem.h"
 #include "../mem/dc_cold.h"
+/* weak: the backend test harnesses (tests/pvr) link without the cold-code pager */
+extern unsigned dc_cold_l2_grow(uint32_t vram_free) __attribute__((weak));
+extern uint32_t dc_cold_l2_release(uint32_t bytes) __attribute__((weak));
 extern void dc_vm_note_consumed(uint32_t va, uint32_t len) __attribute__((weak));
 #include <stdint.h>
 #include <stdio.h>
@@ -280,9 +283,23 @@ static park_t park[PARK_MAX];
 static int npark;
 static uint32_t park_tick;
 static uint32_t rec_word(const pvtx_rec_t *R) { uint32_t w; memcpy(&w, &R->kind, 4); return w; }   /* kind psm twth flags */
+/* Leaf bytes the backend parses on every upload (stub, block, fingerprint ranges, CLUT entries) are copied out through
+ * dc_vm_peek: a resident ANON page is read through P1 (not a use for its clock) and an evicted one from the snapshot
+ * dc_vmem keeps of the lines read here, so a texture whose pixels are already in VRAM does not keep its source pages in
+ * the paged working set (docs/MEMORY_FIT.md 19.5). Same bytes as reading them in place; without a copy (first read,
+ * snapshot dropped) they are read in place (pages in) and registered. Weak: backend harnesses link without dc_vmem. */
+extern int dc_vm_peek(uint32_t va, void *dst, uint32_t n) __attribute__((weak));
+static void lrd(void *dst, const void *p, uint32_t n) {
+    int rc = dc_vm_peek ? dc_vm_peek((uint32_t)(uintptr_t)p, dst, n) : -1;
+    if (!rc) return;
+    memcpy(dst, p, n);
+    if (rc > 0) dc_vm_peek((uint32_t)(uintptr_t)p, dst, n);   /* resident now: its lines are registered */
+}
 static uint32_t rec_fp(const pvtx_rec_t *R, const uint8_t *d) {   /* first + last 64 bytes of the native data */
     uint32_t n = R->size < 64 ? R->size : 64;
-    return (uint32_t)pvr_hash(d, n) ^ (uint32_t)(pvr_hash(d + R->size - n, n) >> 32);
+    uint8_t h[64] __attribute__((aligned(8))), t[64] __attribute__((aligned(8)));
+    lrd(h, d, n); lrd(t, d + R->size - n, n);
+    return (uint32_t)pvr_hash(h, n) ^ (uint32_t)(pvr_hash(t, n) >> 32);
 }
 static void park_free(int j) {
     park_t *e = &park[j];
@@ -373,14 +390,14 @@ static pvr_ptr_t vram_alloc(uint32_t bytes, int is_tex) {
     if (is_tex && vram_tex + bytes > tex_budget) tex_evict(vram_tex + bytes - tex_budget);
     uint32_t s = vram_short(bytes);
     if (s) { zq_reap(); s = vram_short(bytes); }
-    if (s && dc_cold_l2_release(s)) s = vram_short(bytes);   /* the code-page cache in VRAM goes before any texture */
+    if (s && dc_cold_l2_release && dc_cold_l2_release(s)) s = vram_short(bytes);   /* the code-page cache in VRAM goes before any texture */
     for (int tries = 0; s && tries < 4; tries++) { if (!tex_evict(s)) break; s = vram_short(bytes); }
     /* the bytes themselves still not free: frees waiting on this frame (a mid-frame flush; not for the margin alone) */
     if (s > VRAM_SLACK(bytes) && is_tex && vram_zq >= s - VRAM_SLACK(bytes) && vram_drain()) s = vram_short(bytes);
     if (s > VRAM_SLACK(bytes)) { S.vram_short++; return NULL; }   /* KOS would fail */
     pvr_ptr_t p = pvr_mem_malloc(bytes);   /* free >= bytes (+ margin unless s): fails only on fragmentation */
     if (!p) S.vram_kos++;
-    while (!p && dc_cold_l2_release(bytes)) if (!(p = pvr_mem_malloc(bytes))) S.vram_kos++;   /* fragmented: more L2 slots */
+    while (!p && dc_cold_l2_release && dc_cold_l2_release(bytes)) if (!(p = pvr_mem_malloc(bytes))) S.vram_kos++;   /* fragmented: more L2 slots */
     for (int tries = 0; !p && tries < 4 && tex_evict(bytes); tries++) if (!(p = pvr_mem_malloc(bytes))) S.vram_kos++;
     if (!p && is_tex && vram_zq >= bytes && vram_drain() && !(p = pvr_mem_malloc(bytes))) S.vram_kos++;
     if (p) {
@@ -479,20 +496,29 @@ static int rec_vram(const pvtx_rec_t *R, const uint8_t *src, int sync, pvr_ptr_t
 /* ---------------- native leaves (PVN1, pvrtex.h) ----------------
  * ictx: stub of the asset whose transfers are arriving (set by its first transfer; the following ones must come at
  * the next record's src offset, in order, as func_00534AB0 emits them). ivc: stubs whose block hash was checked. */
-static struct { const uint8_t *stub; const pvn_blk_t *blk; uint32_t span, check, next; } ictx;
+#define BLK_MAX (16 + 40 * PVN_MAX_REC)            /* block header + records + src offsets */
+typedef union { pvn_blk_t h; uint8_t b[BLK_MAX]; } blkcopy_t;
+static struct { const uint8_t *stub, *ba; const pvn_blk_t *blk; uint32_t span, check, next; } ictx;   /* blk: copy (iblk), ba: in the leaf */
+static blkcopy_t iblk, sblk;
 static struct { const void *stub; uint32_t check; } ivc[32];
-static const pvn_blk_t *stub_block(const uint8_t *a, uint32_t *check) {   /* validated block of the stub at a, or NULL */
-    const pvn_stub_t *st = (const pvn_stub_t *)a;
-    if (((uintptr_t)a & 3) || st->magic != PVN_MAGIC) return NULL;
-    if ((st->blk & 3) || st->blk < 16 || st->blk > (1 << 22) || st->span > (1u << 22)) return NULL;
-    const pvn_blk_t *B = (const pvn_blk_t *)(a + st->blk);
+/* validated block of the stub at a, copied to *out (header, records, src offsets), or NULL; *ba = block in the leaf */
+static const pvn_blk_t *stub_block(const uint8_t *a, uint32_t *check, uint32_t *span, const uint8_t **ba, blkcopy_t *out) {
+    pvn_stub_t st;
+    if ((uintptr_t)a & 3) return NULL;
+    lrd(&st, a, sizeof st);
+    if (st.magic != PVN_MAGIC) return NULL;
+    if ((st.blk & 3) || st.blk < 16 || st.blk > (1 << 22) || st.span > (1u << 22)) return NULL;
+    const uint8_t *b = a + st.blk;
+    pvn_blk_t *B = &out->h;
+    lrd(B, b, 16);
     if (!B->nrec || B->nrec > PVN_MAX_REC || B->data_off < 16 + 36 * B->nrec) return NULL;
+    lrd(out->b + 16, b + 16, 40 * B->nrec);
     unsigned slot = ((uintptr_t)a >> 4) & 31;
-    if (ivc[slot].stub != a || ivc[slot].check != st->check) {
-        if ((uint32_t)pvr_hash(B, 16 + 36 * B->nrec) != st->check) return NULL;
-        ivc[slot].stub = a; ivc[slot].check = st->check; TS.inl_stub++;
+    if (ivc[slot].stub != a || ivc[slot].check != st.check) {
+        if ((uint32_t)pvr_hash(B, 16 + 36 * B->nrec) != st.check) return NULL;
+        ivc[slot].stub = a; ivc[slot].check = st.check; TS.inl_stub++;
     }
-    *check = st->check;
+    *check = st.check; *span = st.span; *ba = b;
     return B;
 }
 /* Native-leaf copies. func_00504520 (texture flag 2) uploads from a cached copy of the SVR payload made by
@@ -506,8 +532,10 @@ static const pvn_blk_t *stub_block(const uint8_t *a, uint32_t *check) {   /* val
  * --wrap=func_005041B0 (Makefile GAME_WRAPS; 3 int args); without the wrap, unused. */
 extern void *__real_func_005041B0(void *key, int32_t size, void *name) __attribute__((weak));
 uint32_t gs_pvr_leaf_bytes(const void *payload) {
-    uint32_t check;
-    const pvn_blk_t *B = stub_block((const uint8_t *)payload, &check);
+    static blkcopy_t lb;
+    uint32_t check, span;
+    const uint8_t *ba;
+    const pvn_blk_t *B = stub_block((const uint8_t *)payload, &check, &span, &ba, &lb);
     if (!B) return 0;
     const pvtx_rec_t *rec = (const pvtx_rec_t *)(B + 1);
     uint32_t e = B->data_off;
@@ -528,17 +556,20 @@ void *__wrap_func_005041B0(void *key, int32_t size, void *name) {
 }
 /* First bytes of an IMAGE transfer at address a: identify it from a native leaf. 1 = resolved (bytes never read). */
 static int inl_resolve(upl_t *U, const void *p) {
-    const uint8_t *a = (const uint8_t *)p;
-    uint32_t check, off;
-    const pvn_blk_t *B = stub_block(a, &check);
-    if (B) { ictx.stub = a; ictx.blk = B; ictx.span = ((const pvn_stub_t *)a)->span; ictx.check = check; ictx.next = 0; off = 0; }
-    else {
+    const uint8_t *a = (const uint8_t *)p, *ba;
+    uint32_t check, off, span;
+    const pvn_blk_t *B = stub_block(a, &check, &span, &ba, &sblk);
+    if (B) {
+        memcpy(&iblk, &sblk, 16 + 40 * B->nrec); B = &iblk.h;
+        ictx.stub = a; ictx.blk = B; ictx.ba = ba; ictx.span = span; ictx.check = check; ictx.next = 0; off = 0;
+    } else {
         if (!ictx.stub) return 0;
         off = (uint32_t)(a - ictx.stub);
         if (a < ictx.stub || off >= ictx.span || off == 0 || ictx.next >= ictx.blk->nrec) { ictx.stub = NULL; return 0; }
-        const pvn_stub_t *st = (const pvn_stub_t *)ictx.stub;   /* the asset must still be there */
-        if (st->magic != PVN_MAGIC || st->check != ictx.check) { ictx.stub = NULL; return 0; }
-        B = ictx.blk;
+        pvn_stub_t st;                                   /* the asset must still be there */
+        lrd(&st, ictx.stub, sizeof st);
+        if (st.magic != PVN_MAGIC || st.check != ictx.check) { ictx.stub = NULL; return 0; }
+        B = ictx.blk; ba = ictx.ba;
     }
     const pvtx_rec_t *rec = (const pvtx_rec_t *)(B + 1);
     const uint32_t *src = (const uint32_t *)(rec + B->nrec);
@@ -553,9 +584,9 @@ static int inl_resolve(upl_t *U, const void *p) {
     U->id = ((uint64_t)rec[i].hhi << 32) | rec[i].hlo;
     for (uint32_t k = 0; k < U->nr; k++) {
         const pvtx_rec_t *R = &U->rc[k];
-        const uint8_t *d = (const uint8_t *)B + R->off;
+        const uint8_t *d = ba + R->off;                  /* record data in the leaf */
         if (R->kind == PVTX_CLUT && !U->cdat && R->fmt && R->fmt <= 256) {
-            if ((U->cdat = malloc(R->fmt * 4))) memcpy(U->cdat, d, R->fmt * 4);
+            if ((U->cdat = malloc(R->fmt * 4))) lrd(U->cdat, d, R->fmt * 4);
             else TS.inl_fail++;
         } else if (R->kind == PVTX_TEX && !U->vram) {
             uint32_t fp = rec_fp(R, d);
@@ -2334,7 +2365,7 @@ void dc_gs_pvr_flip(void) {
                      dc_gfx_stats.frames++; if (dc_gfx_stats.part_prev > dc_gfx_stats.part_hw) dc_gfx_stats.part_hw = dc_gfx_stats.part_prev; }
     zq_reap();
     vram_snap();
-    if (dc_cold_l2_grow(av_snap)) vram_snap();   /* free VRAM above a margin -> code-page cache (src/mem/dc_cold.c) */
+    if (dc_cold_l2_grow && dc_cold_l2_grow(av_snap)) vram_snap();   /* free VRAM above a margin -> code-page cache (src/mem/dc_cold.c) */
     S.frames++;
     if (S.frames % REPORT_FRAMES == 0) dc_gs_pvr_report();
 }

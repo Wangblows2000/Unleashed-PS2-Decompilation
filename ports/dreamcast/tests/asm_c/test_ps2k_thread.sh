@@ -8,7 +8,7 @@ set -e
 T=$(cd "$(dirname "$0")" && pwd); PORT=$(cd "$T/../.." && pwd)
 A=$(realpath "$1"); B=$(realpath "$2"); STEPS=${3:-200000}; SEEDS=${4:-"1 2 3 4 5"}
 O=$PORT/build-sh4/test_ps2kt.$$; mkdir -p $O; trap 'rm -rf $O' EXIT   # binaries only (on disk, not tmpfs)
-cc_() { cc -O1 -w -I$T/ps2kt_stub -I$PORT/src/platform -DPS2KT_SRC="\"$1\"" $T/test_ps2k_thread.c -o $2; }
+cc_() { cc -O1 -w -DDC_EESCHED_HOST -I$T/ps2kt_stub -I$PORT/src/platform -DPS2KT_SRC="\"$1\"" $T/test_ps2k_thread.c -o $2; }
 cc_ "$A" $O/ta; cc_ "$B" $O/tb
 r=0
 for s in $SEEDS; do

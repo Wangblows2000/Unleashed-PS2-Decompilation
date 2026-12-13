@@ -14,12 +14,14 @@ H=build-vmu/flycast-headless-vmu
 [ "${FRESH:-0}" = 1 ] && rm -rf "$SYS"
 rm -rf "$O"; mkdir -p "$O" "$SYS/dc"
 . tests/vmu/slot.sh; vmu_slot run_game
-FLYCAST_FULLMMU=${FULLMMU:-1} FLYCAST_SERIAL_CONSOLE=1 timeout ${TMO:-1500} tools/memguard.sh ${FLYCAST_MEM:-1400} \
-  $H --core "$F/flycast_libretro.so" --content "$G" --out "$O" --system "$SYS" --fields "$N" --wall-limit ${WALL:-1400} \
+# own CWD + absolute paths: concurrent emulators in one CWD could share one guest RAM (core fallback file; tools/run_flycast.sh)
+P=$(pwd); AO=$(cd "$O" && pwd); AS=$(cd "$SYS" && pwd); AG=$(realpath "$G")
+(cd "$AO" && FLYCAST_FULLMMU=${FULLMMU:-1} FLYCAST_SERIAL_CONSOLE=1 timeout ${TMO:-1500} "$P/tools/memguard.sh" ${FLYCAST_MEM:-1400} \
+  "$P/$H" --core "$F/flycast_libretro.so" --content "$AG" --out "$AO" --system "$AS" --fields "$N" --wall-limit ${WALL:-1400} \
   --png-every 300 --until-serial "${UNTIL:-arch: exit return code}" \
   --opt reicast_hle_bios=enabled --opt reicast_threaded_rendering=disabled --opt reicast_emulate_framebuffer=enabled \
   --opt reicast_internal_resolution=640x480 --opt reicast_device_port1_slot1=${A1:-VMU} \
-  $( [ "${RAM32:-1}" = 1 ] && echo --opt reicast_dc_32mb_mod=enabled ) "$@" > "$O/stdout.txt" 2> "$O/stderr.txt"
+  $( [ "${RAM32:-1}" = 1 ] && echo --opt reicast_dc_32mb_mod=enabled ) "$@" > "$AO/stdout.txt" 2> "$AO/stderr.txt")
 grep -ahE "^VMU:|SIFRPC 80000400|FAULT|attached devices|^  [A-D][0-3]:|MemoryCard \(" "$O/serial.txt" | head -80
 grep -aE "^fields|stopped_by" "$O/harness.txt"
 ls -la "$SYS/dc" 2>/dev/null

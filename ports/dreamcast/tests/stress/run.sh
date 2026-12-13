@@ -26,9 +26,11 @@ while [ -z "$slot" ]; do
 done
 rm -f "$Q/$me"
 A=$(${KOS_CC_BASE:-/opt/toolchains/sh-elf}/bin/sh-elf-nm "${SYM_ELF:-$E}" | awk '$3 == "_stress_phase" { print $1 }')   # after the slot wait (rebuilt meanwhile); SYM_ELF: unstripped ELF of a stripped $E
-FLYCAST_SERIAL_CONSOLE=1 timeout ${TMO:-900} tools/memguard.sh ${FLYCAST_MEM:-1400} "$F/flycast-headless" --core "$F/flycast_libretro.so" \
-  --content "$E" --out "$O" --system "$O/system" --fields ${FIELDS:-8000} --wall-limit ${WALL:-800} --ram 0x$A --png-ram $P \
+# own CWD + absolute paths: concurrent emulators in one CWD could share one guest RAM (core fallback file; tools/run_flycast.sh)
+R=$(pwd); AO=$(cd "$O" && pwd); AE=$(realpath "$E")
+(cd "$AO" && FLYCAST_SERIAL_CONSOLE=1 timeout ${TMO:-900} "$R/tools/memguard.sh" ${FLYCAST_MEM:-1400} "$F/flycast-headless" --core "$F/flycast_libretro.so" \
+  --content "$AE" --out "$AO" --system "$AO/system" --fields ${FIELDS:-8000} --wall-limit ${WALL:-800} --ram 0x$A --png-ram $P \
   --until-serial "STRESS: done" --opt reicast_hle_bios=enabled --opt reicast_threaded_rendering=disabled \
-  --opt reicast_emulate_framebuffer=enabled --opt reicast_internal_resolution=640x480 --opt reicast_dc_32mb_mod=enabled > "$O/stdout.txt" 2> "$O/stderr.txt"
+  --opt reicast_emulate_framebuffer=enabled --opt reicast_internal_resolution=640x480 --opt reicast_dc_32mb_mod=enabled > "$AO/stdout.txt" 2> "$AO/stderr.txt")
 grep -h "STRESS" "$O/serial.txt" | head -40
 tail -1 "$O/stderr.txt"

@@ -217,10 +217,12 @@ IMP(sifcmd_22) {                          /* sceSifRpcLoop: requests are deliver
 }
 IMP(sifcmd_24) { (void)a0; (void)a1; (void)a2; (void)a3; (void)sp; return 0; }
 IMP(sifcmd_25) { (void)a0; (void)a1; (void)a2; (void)a3; (void)sp; return 0; }
+static struct { u32 *img; u32 dst, src, n; int ok; } shw;   /* last 12416 B status block sent to the EE (sif_copy) */
 int iop_rpc_ready(u32 sid) { for (int i = 0; i < MAXSRV; i++) if (srv[i].sid == sid) return 1; return 0; }
 int iop_rpc_call(u32 sid, u32 fno, const void *send, u32 ssize, void *recv, u32 rsize) {
     for (int i = 0; i < MAXSRV; i++) if (srv[i].sid == sid) {
         iop_lock();
+        if (sid == 0x534E4446u) shw.ok = 0;       /* SNDF init/registration: the EE may have cleared its mirror */
         int me = cur_tid;
         cur_tid = srv[i].tid;
         if (send && ssize) memcpy((void *)(uintptr_t)srv[i].buf, send, ssize);
@@ -240,11 +242,36 @@ static void *ee_ptr(u32 a) {
     if ((a & 0x0F000000u) == 0x0C000000u) a |= 0x80000000u;
     return (void *)(uintptr_t)a;
 }
+/* The SNDFI timer copies its 12416 B status block to the EE mirror (0x8B4F00) 100 times a second, and between two copies
+ * only a few words change (DR measurement: about one per copy, the status word at +0, which the EE also writes; the EE
+ * clears the whole block at init). A shadow of the last block sent is compared with the source (both plain cached RAM;
+ * the TLB-mapped destination is not read) and only the changed 32-byte groups are stored to the EE. Bytes 0..31 are always
+ * stored (the EE's own writes land there); every SNDF RPC (init, buffer registration) drops the shadow, so an EE-side
+ * clear is followed by a full copy. The EE sees the same bytes at the same moments as with a plain copy. */
+#define SH_MIN 4096u
+static void sif_copy(void *dst, const void *src, u32 n) {
+    u32 *d = dst; const u32 *s = src;
+    if (n < SH_MIN || (n & 31) || ((uintptr_t)d & 3) || ((uintptr_t)s & 3)) { memcpy(dst, src, n); return; }
+    if (!shw.img || shw.n != n) { free(shw.img); shw.img = memalign(32, n); shw.n = n; shw.ok = 0; if (!shw.img) { shw.n = 0; memcpy(dst, src, n); return; } }
+    if (!shw.ok || shw.dst != (u32)(uintptr_t)d || shw.src != (u32)(uintptr_t)s) {
+        memcpy(dst, src, n); memcpy(shw.img, src, n);
+        shw.dst = (u32)(uintptr_t)d; shw.src = (u32)(uintptr_t)s; shw.ok = 1;
+        return;
+    }
+    u32 *h = shw.img, g = 8, ng = n / 32;
+    memcpy(d, s, 32); memcpy(h, s, 32);               /* group 0 always: the EE's own writes land there */
+    for (u32 k = 1; k < ng; k++, g += 8) {
+        if (k + 4 < ng) { __builtin_prefetch(s + g + 32); __builtin_prefetch(h + g + 32); }
+        u32 x = (s[g] ^ h[g]) | (s[g+1] ^ h[g+1]) | (s[g+2] ^ h[g+2]) | (s[g+3] ^ h[g+3]) |
+                (s[g+4] ^ h[g+4]) | (s[g+5] ^ h[g+5]) | (s[g+6] ^ h[g+6]) | (s[g+7] ^ h[g+7]);
+        if (x) { memcpy(d + g, s + g, 32); memcpy(h + g, s + g, 32); }
+    }
+}
 IMP(sifman_7) {                           /* sceSifSetDma(desc {src, dest, size, attr} x n, n): IOP -> EE */
     (void)a2; (void)a3; (void)sp;
     for (u32 i = 0; i < a1; i++) {
         u32 d = a0 + i * 16;
-        memcpy(ee_ptr(MW(d + 4)), (const void *)(uintptr_t)MW(d), MW(d + 8));
+        sif_copy(ee_ptr(MW(d + 4)), (const void *)(uintptr_t)MW(d), MW(d + 8));
     }
     return 1;
 }

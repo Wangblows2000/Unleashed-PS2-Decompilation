@@ -100,12 +100,32 @@ static void row_cb(void *ctx, const m1v_dec *d, const m1v_frame *f, int row) {
     m->st_.fifo_wait_us += t1 - t0;
     m->st_.yuv_rows++;
 }
+/* 1 when the converter has turned all `want` macroblocks of this frame into the texture. A STARTRENDER write resets
+ * the converter (real hardware; Flycast since 2026-02 does the same): if a render starts while a frame is being
+ * converted, the rest of the frame lands from the texture base again (the picture jumps up for one frame) and the
+ * count restarts below `want`. A count that stops moving short of `want` once the DMA is done means that. */
+static int yuv_converted(dcmv *m, uint32_t want) {
+    uint32_t n, last = 0xFFFFFFFFu;
+    uint64_t t = now_us();
+    for (;;) {
+        n = PVR_GET(PVR_YUV_STAT) & 0x1FFFu;
+        if (n == want) return 1;
+        if (n != last) { last = n; t = now_us(); }
+        else if (now_us() - t > 100) return 0;   /* FIFO drained (no progress for 100 us), frame incomplete */
+    }
+}
 static void yuv_finish(dcmv *m) {
-    int k, spin = 0;
+    int k, r, tries;
     uint32_t want = (uint32_t)(m->texw / 16) * (uint32_t)m->mbh;
     uint64_t t0 = now_us();
     for (k = 0; k < 2; k++) if (m->rowt[k]) { dc_dma_wait(DC_DMA_PVR, m->rowt[k]); m->rowt[k] = 0; }
-    while ((PVR_GET(PVR_YUV_STAT) & 0x1FFFu) < want && spin < 100000) spin++;   /* converter drains the FIFO */
+    /* reset mid-frame by a render start: convert the whole frame again from the decoded picture (fr[cur ^ 1] after
+     * m1v_decode; it stays intact as the next reference); row 0 re-arms the converter at the texture base */
+    for (tries = 0; !yuv_converted(m, want) && tries < 4; tries++) {
+        m->st_.yuv_resend++;
+        for (r = 0; r < m->mbh; r++) row_cb(m, &m->dec, &m->dec.fr[m->dec.cur ^ 1], r);
+        for (k = 0; k < 2; k++) if (m->rowt[k]) { dc_dma_wait(DC_DMA_PVR, m->rowt[k]); m->rowt[k] = 0; }
+    }
     m->st_.fifo_wait_us += now_us() - t0;
     m->front = m->back; m->back ^= 1;
     m->have_frame = 1; m->new_frame = 1;

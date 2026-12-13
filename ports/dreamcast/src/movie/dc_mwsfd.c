@@ -171,11 +171,11 @@ static void report(mwsfd_t *h, const char *how) {
     h->reported = 1;
     dcmv_time(&h->m, &c, &sc);
     printf("MOVIE END %s (%s): video %d ms, frames decoded %u shown %u dropped %u, A/V offset (frame time - audio clock "
-           "at decode) min %d max %d mean %d last %d us over %u frames, clock %u, underruns %u, late max %u, %s\n",
+           "at decode) min %d max %d mean %d last %d us over %u frames, clock %u, underruns %u, late max %u, yuv resend %u, %s\n",
            h->path, how, sc ? (int)((int64_t)c * 1000 / sc) : 0, (unsigned)st->decoded, (unsigned)st->shown,
            (unsigned)st->dropped, st->drift_n ? (int)st->drift_min_us : 0, st->drift_n ? (int)st->drift_max_us : 0,
            st->drift_n ? (int)(st->drift_sum_us / st->drift_n) : 0, (int)st->drift_last_us, (unsigned)st->drift_n,
-           (unsigned)st->clock_src, (unsigned)st->audio_underruns, (unsigned)st->late_max_frames,
+           (unsigned)st->clock_src, (unsigned)st->audio_underruns, (unsigned)st->late_max_frames, (unsigned)st->yuv_resend,
            h->m.has_audio ? "audio" : h->m.dec.video_only ? "video only (dummy)" : "video only");
 }
 

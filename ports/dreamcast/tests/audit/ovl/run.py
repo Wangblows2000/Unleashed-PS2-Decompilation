@@ -11,8 +11,8 @@ usage, from ports/dreamcast after `. ./env.sh`:  ~/src/venv/bin/python tests/aud
   3 every main-code reference into an overlay region resolves: each jal / j target in main code and each main-data word
     holding an overlay function start names a function of an overlay of that region (host dc_overlay_resolve over the
     images' descriptor tables); each main-data word is in that overlay's main patch table
-  4 images: DCO1 header (magic, id, load, sum32, relocations inside the blob), descriptor = manifest, function table
-    sorted and pointing at each func_X of the image's own link, own / main patch words in range, no trap stubs
+  4 images: DCO2 header (magic, id, load, window, page sums, extents = manifest), function table sorted and pointing at
+    each func_X of the image's own link (at its window), own / main code-pointer words in range, no trap stubs
   5 main ELF: each report ovlthunk name is a 16-byte thunk (PS2 address literal, jump to dc_ovl_tramp); game_funcs holds
     no overlay address; other overlay-region func_X names are 12-byte family forwarders only; RAM against OVL_REF
     (overlay-region functions freed, thunks + newly linked overlay callees added, section sizes)
@@ -40,6 +40,10 @@ for p, files in (('ovl_gamelink.patch', 'tools/gamelink.py'), ('ovl_makefile.pat
     pp = os.path.join('tools', 'audit', 'patches', p)
     if not os.path.exists(pp): check(f'{p} present', False); continue
     if PS.integrated(pp)[0]: check(f'{p} integrated ({files})', True); continue
+    sup = {'ovl_overlays.patch': ('tools/overlays.py', 'DCO2 = 0x324F4344'),
+           'ovl_platform.patch': ('src/platform/dc_overlay.h', 'DC_OVL_MAGIC 0x324F4344u')}.get(p)
+    if sup and sup[1] in open(sup[0]).read():   # its relocated whole-image (DCO1) loader was replaced by demand-paged DCO2 images
+        check(f'{p} superseded by the demand-paged DCO2 images ({sup[0]})', True); continue
     td = tempfile.mkdtemp(prefix='ovlp'); base = os.path.join(td, 'ports', 'dreamcast')
     for f in files.split():
         if os.path.exists(f): os.makedirs(os.path.dirname(os.path.join(base, f)), exist_ok=True); shutil.copy(f, os.path.join(base, f))
@@ -113,32 +117,32 @@ for n in sorted(man):
     pth = os.path.join(OUT, 'img', n + '.SH4')
     if not os.path.exists(pth): print(f'info: {pth} missing (overlays.py image not run), image checks skipped for {n}'); continue
     d = open(pth, 'rb').read(); m = man[n]
-    magic, oid, load, blob, bss, nrel, roff, s32 = struct.unpack_from('<8I', d)
-    b = d[2048:2048 + blob]; rel = struct.unpack_from(f'<{nrel}I', d, roff) if roff + 4 * nrel <= len(d) else ()
-    hdr_ok = (magic == 0x314F4344 and oid == m['id'] and load == m['load'] and roff == 2048 + blob and len(d) == roff + 4 * nrel
-              and sum(struct.unpack_from(f'<{blob // 4}I', b)) & 0xFFFFFFFF == s32 and all(r % 4 == 0 and r + 4 <= blob for r in rel))
-    dw = struct.unpack_from('<12I', b)   # name, id, load, cstart, cend, fend, fn, nfn, own, nown, mainp, nmain (pointers: blob offsets)
-    relset = set(rel); ptr_ok = all(4 * k in relset for k in (0, 6, 8, 10))
-    nfn, nown, nmain = dw[7], dw[9], dw[11]
-    tab = [struct.unpack_from('<2I', b, dw[6] + 8 * k) for k in range(nfn)]
-    own = [struct.unpack_from('<3I', b, dw[8] + 12 * k) for k in range(nown)] if nown else []
-    mainp = [struct.unpack_from('<3I', b, dw[10] + 12 * k) for k in range(nmain)] if nmain else []
+    (magic, oid, load, va, code, npg, cstart, cend, fend, nfn, fn_off, nown, own_off, nmain, main_off, unres, msig,
+     mnfn) = struct.unpack_from('<18I', d); sums = struct.unpack_from('<32I', d, 88)
+    b = d[2048:2048 + code]
+    hdr_ok = (magic == 0x324F4344 and oid == m['id'] and load == m['load'] and 0x60000000 <= va and va + 0x10000 * npg <= 0x61000000
+              and npg == (code + 0xFFFF) // 0x10000 <= 32 and fn_off == 2048 + (code + 2047) // 2048 * 2048
+              and own_off == fn_off + 8 * nfn and main_off == own_off + 8 * nown and len(d) == main_off + 12 * nmain
+              and all(sum(struct.unpack_from(f'<{min(0x10000, code - 0x10000 * k) // 4}I', b, 0x10000 * k)) & 0xFFFFFFFF == sums[k]
+                      for k in range(npg)) and (cstart, cend, fend) == (load + 0x40, load + 0x40 + m['text'], load + 0x40 + m['text'] + m['data']))
+    tab = [struct.unpack_from('<2I', d, fn_off + 8 * k) for k in range(nfn)]
+    own = [struct.unpack_from('<2I', d, own_off + 8 * k) for k in range(nown)]
+    mainp = [struct.unpack_from('<3I', d, main_off + 12 * k) for k in range(nmain)]
     sym = {}
-    e0 = os.path.join(OUT, 'img', f'{n}_00000000.elf')
+    e0 = os.path.join(OUT, 'img', f'{n}.elf')   # linked at its window: symbol values are the run-time addresses
     if os.path.exists(e0):
         for l in subprocess.run(['sh-elf-nm', e0], capture_output=True, text=True).stdout.splitlines():
             f = l.split()
             if len(f) == 3 and re.fullmatch(r'_func_[0-9A-F]{8}', f[2]): sym[int(f[2][6:], 16)] = int(f[0], 16)
-    tab_ok = ([a for a, _ in tab] == fns[n] and all(sym.get(a) == p for a, p in tab) and nfn == m['functions']
-              and all(4 * (dw[6] // 4 + 2 * k) + 4 in relset for k in range(nfn)))
-    patch_ok = (all(dw[4] <= at < dw[5] for at, _, _ in own) and all(0x00600000 <= at < LO for at, _, _ in mainp)
-                and all(t in fns[n] for at, t, o in own if o) and all(t in fns[n] for _, t, _ in mainp))
+    sh = {p for _, p in tab}
+    tab_ok = [a for a, _ in tab] == fns[n] and all(sym.get(a) == p and va <= p < va + code for a, p in tab) and nfn == m['functions']
+    patch_ok = (all(cend <= at < fend and (v in sh or not va <= v < va + code) for at, v in own) and sum(v == 0 for _, v in own) == unres
+                and all(0x00600000 <= at < LO and t in fns[n] and sym.get(t) == v for at, v, t in mainp))
     rep = json.load(open(os.path.join(OUT, 'img', 'images.json'))).get(n, {}) if os.path.exists(os.path.join(OUT, 'img', 'images.json')) else {}
-    check(f'image {n}: DCO1 header / sum32 / relocations, descriptor pointers relocated, {nfn} functions -> own func_X, '
-          f'{nown} own + {nmain} main patch words in range, 0 trap stubs',
-          hdr_ok and ptr_ok and tab_ok and patch_ok and dw[1:3] == (m['id'], m['load']) and rep.get('traps') == [],
-          dict(hdr=hdr_ok, ptr=ptr_ok, tab=tab_ok, patch=patch_ok, traps=rep.get('traps')))
-    desc[n] = dict(load=load, cstart=dw[3], fend=dw[5], fn=[a for a, _ in tab], main={(at, t) for at, t, _ in mainp})
+    check(f'image {n}: DCO2 header / page sums, window 0x{va:08X} ({npg} pages), {nfn} functions -> own func_X, '
+          f'{nown} own + {nmain} main code-pointer words in range, 0 trap stubs',
+          hdr_ok and tab_ok and patch_ok and rep.get('traps') == [], dict(hdr=hdr_ok, tab=tab_ok, patch=patch_ok, traps=rep.get('traps')))
+    desc[n] = dict(load=load, cstart=cstart, fend=fend, fn=[a for a, _ in tab], main={(at, t) for at, _, t in mainp})
 
 # 3 main-code references
 def resolve(a):

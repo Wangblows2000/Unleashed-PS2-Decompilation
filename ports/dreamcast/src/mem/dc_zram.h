@@ -29,6 +29,7 @@ uint16_t dc_zr_put(const uint8_t *src, uint32_t len);     /* copy len bytes into
 void dc_zr_addframe(uint32_t p1);                         /* frame p1 becomes a zframe of free blocks */
 uint32_t dc_zr_len(uint16_t h);
 uint32_t dc_zr_get(uint16_t h, uint8_t *dst);             /* gather the bytes into dst (contiguous); returns the length */
+void dc_zr_read(uint16_t h, uint32_t off, uint8_t *dst, uint32_t n);   /* bytes [off, off + n) of h's data (within its length) */
 void dc_zr_free(uint16_t h);
 uint32_t dc_zr_reap(void);                                /* P1 frame of a zframe with no block in use (taken out), 0 = none */
 uint32_t dc_zr_frames(void);              /* zframes in use */

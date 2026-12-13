@@ -25,11 +25,11 @@ enum { TA_OP = 0, TA_PT = 1, TA_TR = 2, TA_NLISTS = 3 };
 enum { TA_SUBMIT_DMA = 0, TA_SUBMIT_SQ = 1 };
 
 #ifndef TA_POOL_ENTRIES
-#define TA_POOL_ENTRIES 8192    /* 256 KiB for all lists (the old dc_gs_pvr.c arenas were OP 128 + TR 64 + PT 32 KiB). One list
-                                   * streams to the TA (gs_pvr.c list_spill); the others wait here until their scene is
-                                   * sealed: stress stg061 at draw distance E/3 has PT + TR 229 KB per frame (one scene
-                                   * at 256 KiB, 0.2 flushes per frame at 224 KiB). A batch needing more is flushed
-                                   * mid-frame (batch_flush), not dropped */
+#define TA_POOL_ENTRIES 4096    /* 128 KiB for all lists (stock 16 MiB memory plan item 3; was 256 KiB). One list streams to
+                                   * the TA (gs_pvr.c list_spill); the others wait here until their scene is sealed. Peak
+                                   * 76 KiB at Dragon Road gameplay ("TA pool ... peak"); stress stg061 at draw distance E/3
+                                   * had PT + TR 229 KB per frame (0.2 flushes per frame at 224 KiB). A batch needing more is
+                                   * flushed mid-frame (batch_flush, "flush scn / pool" counters), not dropped */
 #endif
 #ifndef TA_CHUNK_SHIFT
 #define TA_CHUNK_SHIFT 7                                /* tests: smaller chunks (tests/pvr pvrtest_flush) */

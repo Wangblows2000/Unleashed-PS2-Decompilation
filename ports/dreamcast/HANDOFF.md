@@ -70,7 +70,7 @@ What b48 adds over b45 (all level-agnostic, all at 16 MiB):
   - 24 more cold frames taken from ANON: worse.
 - **Unfinished, stopped at the 99% usage cut:**
   - gameplay cold order: traces in src/mem/cold_phases/g1210/, not yet in cold_order.txt;
-  - SH4ZAM integration: third_party/ is untracked, not integrated;
+  - SH4ZAM integration: done 2026-12-13 (see item 3 under User-reported bugs / docs/SH4ZAM_ADOPTION.md);
   - unbiased translation review: produced no file. Re-run it.
 
 ## State: b45
@@ -107,7 +107,7 @@ What b48 adds over b45 (all level-agnostic, all at 16 MiB):
    - Suspect: a frame presented with a different display or field offset (interlaced field / DISPLAY DY), or a present between the YUV upload and the sprite draw.
    - Cheap fix to try: while a movie is active, pin the screen-target Y offset to the last centred value (gs_pvr.c, next to the OFY 1/16 jitter fix), or present only after the movie frame is converted.
    - Verify with PNG-every-field captures of a movie.
-3. **SH4ZAM integration not measured.** tools/audit/patches/sh4zam_wip.patch holds shz_memcpy in IMP(sifman_7) and shz_sqrtf in __wrap_sqrtf, plus the Makefile kos-cmake rule for third_party/sh4zam (local, untracked). Test images: build-sh4/v48/gdi_zam vs gdi_zbase; microbench in build-zam/shzbench. Apply it only after DR, title and PNG checks pass.
+3. **SH4ZAM integrated (2026-12-13, docs/SH4ZAM_ADOPTION.md).** third_party/sh4zam (MIT, whole upstream tree, sync_sh4zam.sh + sh4zam.UPSTREAM) builds libsh4zam.a via kos-cmake (Makefile SHZ_LIB). src/platform/dc_memfast.c: exact link-wide memcpy/memset dispatch (GAME_WRAPS memcpy memset; SH4ZAM block routines only where byte-identical and faster, newlib otherwise; tests/mem/memfast_eq + memfast_pred). __wrap_sqrtf = inline FSQRT (shz_sqrtf). dc_inflate_huf is 8-aligned. The WIP patch and dc_memcpy_movca are deleted. Open: H1 (PREF on P0 on real hardware decides whether the P0 PREF guard can go), H2 (movca.l in vram_copy).
 
 ## Known issues (ranked)
 0. **DR never shows gameplay at 16 MiB.** After CHN.AIX starts, the screen stays on NOW LOADING; the GS-PVR frame counter crawls. In the run window cold paging is quiet (0-0.9 page-ins/s, L2 hits flat) and disc I/O is only the music stream, so it is not paging or seeks. The likely cause is CPU starvation: zram (its stats aren't printed in release builds), the SNDFI copy and the scheduler. First step: a REPORT relink of b45 plus the blk4 profile (build-sh4/load/dc_prof_blk4.c) over the run window. Make the DR pad fail when run-window PNGs don't change.

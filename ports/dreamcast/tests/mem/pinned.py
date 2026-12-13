@@ -37,6 +37,11 @@ kept by -Wl,--emit-relocs: translated direct calls and function pointers go thro
 too, to a fixed point. An ELF without relocations falls back to scanning every aligned word for a game function's
 entry; with COLD=1 that collides with float constants and instruction pairs (.cold starts at 0x40000000 = 2.0f).
 
+Code overlays (tools/overlays.py image, overlay_pins): their SH-4 images are demand-paged too (src/platform/dc_overlay.c),
+so the same closure runs once per overlay with that overlay loaded at its region (its MIPS functions and data join the
+graph: vtables of overlay classes in main and overlay data, direct calls into the region). No overlay function may be
+pinned (the image build fails), and main functions pinned only through an overlay must lie outside .cold.
+
 usage: pinned.py ELF OUT.txt [--report OUT.tsv] [--hot HOT.txt] [--cache FILE] [--verify]
   (run from ports/dreamcast; ELF = build-snap/unleashed.elf)
 --cache FILE: the link-independent PS2 closure (~80 s) is stored in / loaded from FILE, keyed by this script, the
@@ -64,7 +69,12 @@ CAT = {}                             # inventory category per function start (GA
 WILD = ('UNKNOWN', 'STATIC_INIT')    # categories whose field calls resolve against every module
 C_MODULES = ('SDK', 'CRI')           # C libraries: no MW vtables, so ld(ld(x)+off) calls are struct fields
 
+OVL = None                           # overlay context of ps2_closure: (load, file end, MWo3 image bytes) loaded at its region
+
 def word(a):
+    if OVL is not None and OVL[0] <= a < OVL[1]:
+        o = a - OVL[0]
+        return None if a & 3 or o + 4 > len(OVL[2]) else struct.unpack_from('<I', OVL[2], o)[0]
     o = FOFF + a - BASE
     if a & 3 or a < BASE or o + 4 > len(ORIG): return None
     return struct.unpack_from('<I', ORIG, o)[0]
@@ -500,9 +510,16 @@ def cache_key(ps2map):
     h.update(struct.pack('<%dI' % len(ps2map), *sorted(ps2map)))
     return h.hexdigest()
 
-def ps2_closure(ps2map):
+def ps2_closure(ps2map, ovls=()):
     """the link-independent part: closure over the ORIGINAL MIPS code (inventory functions + every linked PS2
-    function start) -> pinned PS2 addresses and the report facts. ~80 s; cached by --cache"""
+    function start) -> pinned PS2 addresses and the report facts. ~80 s; cached by --cache.
+    ovls: code overlays (name, load, MWo3 image bytes, {start: end} from tools/overlays.py). Each gives one more context
+    -> {None: main only, name: that overlay loaded at its region}: its own text and data are read from the image, its
+    functions (MW C++ module GAME) join the graph, so main code and data reach them (direct calls into the region,
+    vtables of overlay classes in main or overlay data) and their code reaches main code. The other region holds no
+    overlay in a context (no overlay calls the other region: overlays.py dyn_call 0). The main code is decoded once,
+    with every overlay's starts counted as functions (an over-approximation each context filters by its own set)."""
+    global OVL, absstore
     funcs = load_funcs()
     # function starts: inventory + every linked game function (bin2asm functions the inventory missed)
     starts = sorted(set(funcs) | {p for p in ps2map if BASE <= p < TEXT_HI})
@@ -510,14 +527,56 @@ def ps2_closure(ps2map):
     for x in starts:
         n = funcs[x][0] if x in funcs else 0
         funcs[x] = (min(n, nextof[x] - x) if n else nextof[x] - x, funcs[x][1] if x in funcs else 'linked_only')
-    fstarts = set(funcs)
-    fieldstore = defaultdict(set); consts = set()
-    global absstore
-    absstore = defaultdict(set)
+    every = set(funcs)
+    for o in ovls: every |= set(o[3])
+    OVL = None; absstore = defaultdict(set)
     D = {}
     for fa, (n, _) in funcs.items():
-        D[fa] = decode(fa, n, fstarts, fieldstore, consts)
+        D[fa] = decode(fa, n, every, None, set())
     log('decoded %d functions' % len(D))
+    abs0 = absstore
+    def fresh(): return defaultdict(set, {k: set(v) for k, v in abs0.items()})
+    absstore = fresh()
+    out = {None: _close(funcs, D, set(funcs))}
+    for name, load, img, ext in ovls:
+        OVL = (load, load + len(img), img)
+        fk = dict(funcs); Dk = dict(D)
+        for x, e in ext.items(): fk[x] = (e - x, '%s_%08X' % (name, x)); CAT[x] = 'GAME'
+        fs = set(fk); absstore = fresh()
+        for x in ext: Dk[x] = decode(x, fk[x][0], fs, None, set())
+        log('%s: decoded %d overlay functions' % (name, len(ext)))
+        out[name] = _close(fk, Dk, fs)
+    OVL = None
+    return out if ovls else out[None]
+
+def overlay_pins(ps2map, ovls, cache=None):
+    """tools/overlays.py image: per overlay context (ps2_closure ovls) -> {name: {'ovl': {overlay function: reason},
+    'main': [main functions pinned only with it loaded], 'nvt': vtables seen}}. The overlay images are demand-paged
+    (src/platform/dc_overlay.c), so 'ovl' must be empty; a 'main' function must lie outside .cold. Cached in `cache`
+    (keyed by this script, the inventory, the original binary, the linked function set and the overlays)."""
+    h = hashlib.sha256(cache_key(ps2map).encode())
+    for n, load, img, ext in ovls: h.update(n.encode() + struct.pack('<I', load) + img + repr(sorted(ext.items())).encode())
+    if cache and os.path.exists(cache):
+        try:
+            with open(cache, 'rb') as fc: C = pickle.load(fc)
+            if C.get('key') == h.hexdigest(): log('overlay contexts from %s' % cache); return C['res']
+        except Exception as e: log('cache %s unreadable (%s): recomputing' % (cache, e))
+    R = ps2_closure(ps2map, ovls)
+    base = set(R[None]['pinned'])
+    res = {}
+    for n, load, img, ext in ovls:
+        p = R[n]['pinned']
+        res[n] = {'ovl': {x: w for x, w in p.items() if x in ext}, 'main': sorted(x for x in p if x not in base and x not in ext),
+                  'nvt': R[n]['nvt']}
+        log('%s: %d overlay functions pinned, %d more main functions, %d vtables (main only %d)' %
+            (n, len(res[n]['ovl']), len(res[n]['main']), res[n]['nvt'], R[None]['nvt']))
+    if cache:
+        with open(cache + '.tmp', 'wb') as fc: pickle.dump({'key': h.hexdigest(), 'res': res}, fc)
+        os.replace(cache + '.tmp', cache)
+    return res
+
+def _close(funcs, D, fstarts):
+    """roots, interrupt-mask summaries and the closure over decoded functions D (absstore: the decode's stores)"""
     # module of each function (inventory category; functions only the linked ELF knows inherit the preceding one)
     cat = {}; last = 'UNKNOWN'
     for x in sorted(D):
@@ -559,7 +618,7 @@ def ps2_closure(ps2map):
     vt_slot = defaultdict(set); nvt = 0
     for v in range(DATA_LO, DATA_HI - 12, 4):
         rt, adj, s0 = word(v), word(v + 4), word(v + 8)
-        if rt is None or s0 is None: break
+        if rt is None or s0 is None: continue          # gaps: end of the SLUS data, around an overlay image
         if not (DATA_LO <= rt < DATA_HI) or not (adj == 0 or (adj >= 0xFFFFF000 and not adj & 3)) or s0 not in fstarts: continue
         nvt += 1; off = 8
         while True:

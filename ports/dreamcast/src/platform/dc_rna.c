@@ -98,9 +98,13 @@ static void *ee_ptr(uint32_t a) {
 }
 
 /* ---------------- remote SJ rings ---------------- */
+/* bit i = rmt[i].used, kept with it (SJUNI_CreateRmt / DestroyRmt): every SIF DMA descriptor is matched against the
+ * rings, so only live ones are read (in index order, as before) instead of 32 entries 224 bytes apart */
+static uint32_t rmt_live;
 static int rmt_of_dest(uint32_t d, uint32_t *off) {
-    for (int i = 0; i < MAXRMT; i++)
-        if (rmt[i].used && d >= rmt[i].work + 0x100 && d < rmt[i].work + 0x100 + RING) { *off = d - rmt[i].work - 0x100; return i; }
+    int i = 0;
+    for (uint32_t m = rmt_live; m; m >>= 1, i++)
+        if ((m & 1) && d >= rmt[i].work + 0x100 && d < rmt[i].work + 0x100 + RING) { *off = d - rmt[i].work - 0x100; return i; }
     return -1;
 }
 static void rmt_push(int r, uint32_t off, uint32_t len) {
@@ -293,17 +297,28 @@ int dc_rna_rpc(uint32_t fno, const uint32_t *s, uint32_t ssize, uint32_t *r, uin
         for (int i = 0; i < MAXRMT; i++) if (!rmt[i].used) {
             rmt_t *R = &rmt[i];
             memset(R, 0, sizeof *R);
-            R->used = 1; R->work = ns >= 2 ? s[1] : 0; R->idle = 1;
+            R->used = 1; R->work = ns >= 2 ? s[1] : 0; R->idle = 1; rmt_live |= 1u << i;
             if (!(R->aica = snd_mem_malloc(RING))) once("no AICA RAM for ring", (uint32_t)i, 0);
             if (rsize >= 4) r[0] = (uint32_t)i + 1;
             return 1;
         }
         once("SJUNI_CreateRmt: table full", 0, 0); return 1;
-    case 0x23: if (ns >= 1 && s[0] && s[0] <= MAXRMT) { rmt_t *R = &rmt[s[0] - 1]; if (R->aica) snd_mem_free(R->aica); R->used = 0; } return 1;
+    case 0x23: if (ns >= 1 && s[0] && s[0] <= MAXRMT) { rmt_t *R = &rmt[s[0] - 1]; if (R->aica) snd_mem_free(R->aica); R->used = 0; rmt_live &= ~(1u << (s[0] - 1)); } return 1;
     case 0x25: if (ns >= 1 && s[0] && s[0] <= MAXRMT) { rmt_t *R = &rmt[s[0] - 1]; R->qn = 0; R->held = 0; R->idle = 1; } return 1;
     default:
         once("DTX op not implemented", fno, ns);
         return 0;
+    }
+}
+
+/* memset(p, 0, n) for a 32-byte aligned p and n a multiple of 32: movca.l allocates each operand-cache line without
+ * first reading it from memory (memset's write misses fetch every line of the 0x840-byte DTX reply area). Same bytes. */
+static void zero32(void *p, uint32_t n) {
+    uint32_t *d = (uint32_t *)p;
+    for (; n; n -= 32, d += 8) {
+        register uint32_t z __asm__("r0") = 0;
+        __asm__ __volatile__("movca.l r0,@%1" : : "z"(z), "r"(d) : "memory");
+        d[1] = 0; d[2] = 0; d[3] = 0; d[4] = 0; d[5] = 0; d[6] = 0; d[7] = 0;
     }
 }
 
@@ -330,9 +345,16 @@ static int dma_one(uint32_t src, uint32_t dst, uint32_t size) {
         static uint8_t pk[0x880] __attribute__((aligned(32)));
         uint32_t wl = D->wklen > sizeof pk ? sizeof pk : D->wklen, dl = wl - 0x40;
         uint8_t *ee = ee_ptr(D->eewk);
-        memcpy(pk, ee_ptr(src), wl);
-        uint32_t seq = W32(pk + dl + 0x3C);
-        memset(ee, 0, dl);                             /* reply: count 0 unless entries are added */
+        /* The EE sends from eewk itself (docs/AUDIO_PS2RNA.md section 3), so the packet is copied out before the reply
+         * overwrites it -- but only the bytes the parsers read: the count word and its n 16-byte entries (sjx_packet /
+         * rna_packet clamp n the same way), not the whole wklen (0x880 per packet: the top memcpy caller in a Dragon
+         * Road profile). The trailer seq is read from the source before the reply is built. */
+        const uint8_t *sp = ee_ptr(src);
+        uint32_t n = W32(sp), nmax = (dl - 0x10) / 16;
+        memcpy(pk, sp, 0x10 + (n > nmax ? nmax : n) * 16);
+        uint32_t seq = W32(sp + dl + 0x3C);
+        if (!((uintptr_t)ee & 31) && !(dl & 31)) zero32(ee, dl);   /* reply: count 0 unless entries are added */
+        else memset(ee, 0, dl);
         rp = ee; rcount = 0; rmax = (dl - 0x10) / 16;
         if (D->id == 0) sjx_packet(pk, dl);
         else if (D->id == 1) rna_packet(pk, dl);

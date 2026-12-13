@@ -24,6 +24,9 @@ void dc_stack_register(uintptr_t lo, uintptr_t hi, const char *name, int id, int
 void dc_stack_report(void) {}
 void *mips_resolve(uint32_t addr) { (void)addr; return 0; }
 volatile uint32_t dc_mips_argsp;
+volatile uint32_t dc_wide_hi[4];
+uint32_t dc_ee_sa;
+int dc_host_async_inject(int id, kthread_t *k) { (void)id; (void)k; return 0; }   /* no game code: never redirected */
 
 static uint64_t rs = 1;
 static uint32_t rnd(uint32_t n) { rs = rs * 6364136223846793005ull + 1442695040888963407ull; return (uint32_t)(rs >> 33) % n; }

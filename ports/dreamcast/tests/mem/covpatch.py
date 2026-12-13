@@ -1,11 +1,18 @@
 #!/usr/bin/env python3
 """Patch a linked ELF for first-execution function coverage (tests/mem/cov.c).
 
-usage: covpatch.py IN.elf FUNCS.tsv OUT.elf [--origins game:,vu-generated,multi:]
-FUNCS.tsv: census.py --funcs output for IN.elf (address, size, origin, name). Every function whose origin starts with
+usage: covpatch.py IN.elf FUNCS.tsv|gametext OUT.elf [--origins game:,vu-generated,multi:] [--exclude NAMES.txt ...]
+FUNCS.tsv: census.py --funcs output for IN.elf (address, size, origin, name); 'gametext' instead: every text symbol in
+[_dc_gametext_begin, _dc_gametext_end) of IN.elf (the resident game objects; no per-object nm). Every function whose origin starts with
 one of the prefixes gets its first 16-bit instruction replaced by `trapa #0xC8`; (address, original instruction) pairs
 go into the dc_cov_tab array (.data) of the ELF, sorted by address. Writes OUT.elf and OUT.elf.cov.tsv (index, address,
-size, origin, name) for decoding the serial COV lines."""
+size, origin, name) for decoding the serial COV lines. --exclude: never arm these names (the link's pinned set,
+build/pinned.txt: code that may run with interrupts masked or in an IRQ must not trap). Only .text is armed: .cold
+pages are re-read from disc/L2, so a trap there would re-arm on every page-in.
+Phase coverage (memory plan item 6, how src/mem/hot.txt was made 2026-12-13): the tree's game link plus
+  kos-cc $KOS_CFLAGS -Isrc -DDC_RELEASE -DCOV_NO_HEAP -DCOV_WIN_MS=2000 -DCOV_MAX=6144 -c tests/mem/cov.c -o cov.o
+  linked in with -Wl,--wrap=main; covpatch.py ELF gametext ELF.p --exclude build/pinned.txt; coldpack.py, overlays.py
+  image and make_gdi.py on the patched ELF; then tests/mem/covphase.py over the pad runs (DR, 0x12 with a run, b19_save)."""
 import sys, struct, subprocess, os, re
 
 READELF = os.environ.get('READELF', 'sh-elf-readelf')
@@ -25,6 +32,9 @@ def main():
     inp, funcs, outp = a[0], a[1], a[2]
     origins = ['game:', 'vu-generated', 'multi:']
     if '--origins' in a: origins = a[a.index('--origins') + 1].split(',')
+    excl = set()
+    while '--exclude' in a:
+        i = a.index('--exclude'); excl |= {l.strip().lstrip('_') for l in open(a[i + 1]) if l.strip()}; del a[i:i + 2]
     sec = sections(inp)
     tva, toff, tsz = sec['.text']
     dva, doff, dsz = sec['.data']
@@ -42,10 +52,18 @@ def main():
         p = l.split()
         if len(p) == 4 and p[3] in ('_dc_cov_tab', 'dc_cov_tab'): cap = (int(p[1], 16) // 4 - 2) // 2
     sel = {}
-    for l in open(funcs):
+    if funcs == 'gametext':
+        syms = [l.split() for l in subprocess.run([NM, '-S', '--defined-only', inp], capture_output=True, text=True).stdout.splitlines()]
+        mk = {p[-1]: int(p[0], 16) for p in syms if len(p) >= 3 and p[-1] in ('_dc_gametext_begin', '_dc_gametext_end')}
+        lines = ['%s\t%d\tgame:range\t%s' % (p[0], int(p[1], 16), p[3]) for p in syms if len(p) == 4 and p[2] in 'Tt'
+                 and mk['_dc_gametext_begin'] <= int(p[0], 16) < mk['_dc_gametext_end']]
+    else:
+        lines = open(funcs).read().splitlines()
+    for l in lines:
         addr, size, cat, name = l.rstrip('\n').split('\t')
         addr = int(addr, 16); size = int(size)
         if size < 2 or addr & 1 or not any(cat.startswith(o) for o in origins): continue
+        if name.lstrip('_') in excl or cat in ('game:stubs', 'game:fnptr', 'game:wide_ind'): continue
         if not (tva <= addr < tva + tsz): continue
         sel.setdefault(addr, (size, cat, name))
     ents = sorted(sel.items())

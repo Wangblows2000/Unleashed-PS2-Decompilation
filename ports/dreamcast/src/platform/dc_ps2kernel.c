@@ -29,7 +29,9 @@ uint32_t ps2_syscall(int32_t num, uint32_t a0, uint32_t a1, uint32_t a2, uint32_
 #endif
     int n = num < 0 ? -num : num;
     uint32_t a[6] = { a0, a1, a2, a3, t0, 0 }, r;
-    if (dc_ps2k_intc(n, num, a, &r) || dc_ps2k_thread(n, num, a, &r) || dc_ps2k_sys(n, num, a, &r)) {
+    /* thread / semaphore calls first: they are most syscalls (CRI ADXPS2 lock/unlock, about 27k/s) and the INTC module
+     * owns none of 0x20-0x49, so the order changes no result */
+    if (dc_ps2k_thread(n, num, a, &r) || dc_ps2k_intc(n, num, a, &r) || dc_ps2k_sys(n, num, a, &r)) {
         if (dc_ps2k_pending) dc_ps2k_thread_poll();   /* EE reschedules on syscall return: deferred preemption */
         return r;
     }

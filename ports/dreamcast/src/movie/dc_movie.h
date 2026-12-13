@@ -48,6 +48,7 @@ typedef struct {
     int64_t drift_sum_us;
     uint32_t drift_n, late_max_frames, audio_underruns, vbuf_stalls, clock_src;   /* clock_src: 1 AICA, 2 timer, 3 timer after audio end */
     uint32_t pause_skip;                       /* audio samples skipped by pauses (aica_movie park) */
+    uint32_t yuv_resend;                       /* frames re-converted: a render start reset the YUV converter mid-frame */
 } dcmv_stats;
 
 #define DCMV_VBUF   (64u << 10)        /* bitstream buffer (largest picture must fit) */

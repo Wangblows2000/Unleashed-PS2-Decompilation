@@ -284,14 +284,15 @@ def main():
     for n, n1, nd, res, rd, tbok, tok in ((n, *sp[1:]) for sp in spaces for n in range(sp[0], sp[1])):
         mn, ops, t = dec[n]
         use[n], dfn[n] = use_def(mn, ops)
-        if CLOBBER:
-            if mn == 'syscall': use[n] = bits(ARGI[:5])
-            if mn in PAIR and n + 1 < n1 and len(ops) == 2:   # first of an ldl/ldr pair: full definition with the second
-                m2, o2, _ = dec[n + 1]; mo = re.fullmatch(r'(-?(?:0x[0-9A-Fa-f]+|\d+))\((\w+)\)', ops[1])
-                mo2 = re.fullmatch(r'(-?(?:0x[0-9A-Fa-f]+|\d+))\((\w+)\)', o2[1]) if len(o2) == 2 else None
-                if (m2 == PAIR[mn][0] and mo and mo2 and o2[0] == ops[0] and mo.group(2) == mo2.group(2) != ops[0]
-                        and M.num(mo2.group(1)) - M.num(mo.group(1)) == PAIR[mn][1]):
-                    use[n] &= ~bits([ops[0]])
+        # exact in every mode (was ARGMASK_CLOBBER only): mips2c hands a syscall exactly a0-a3 t0 (ps2_syscall), and an
+        # ldl/ldr pair into one register is a full definition in mips2c's ULD_L / ULD_R (build-xlate review X6)
+        if mn == 'syscall': use[n] = bits(ARGI[:5])
+        if mn in PAIR and n + 1 < n1 and len(ops) == 2:   # first of an ldl/ldr pair: full definition with the second
+            m2, o2, _ = dec[n + 1]; mo = re.fullmatch(r'(-?(?:0x[0-9A-Fa-f]+|\d+))\((\w+)\)', ops[1])
+            mo2 = re.fullmatch(r'(-?(?:0x[0-9A-Fa-f]+|\d+))\((\w+)\)', o2[1]) if len(o2) == 2 else None
+            if (m2 == PAIR[mn][0] and mo and mo2 and o2[0] == ops[0] and mo.group(2) == mo2.group(2) != ops[0]
+                    and M.num(mo2.group(1)) - M.num(mo.group(1)) == PAIR[mn][1]):
+                use[n] &= ~bits([ops[0]])
         if not (t is not None or mn in ('jr', 'jalr')):
             if not isds[n]: succ[n] = (n + 1,) if n + 1 < n1 else ()
             continue
@@ -343,7 +344,8 @@ def main():
     # ---- ARGMASK_CLOBBER: callee may-def summaries and own-code reads after calls (intra-procedural: a call's delay
     # slot continues at its return point, callee entries and union nodes left out), then the return-edge masks
     retmask = {}
-    if CLOBBER:
+    MDOUT = os.environ.get('ARGMASK_MAYDEF_OUT')
+    if CLOBBER or MDOUT:
         # may-def: argument registers a call can write in the ORIGINAL program (the callee's own definitions, its calls,
         # jumps out of its extent; unions for vtable slots / callbacks; anything for out-of-text targets; a syscall
         # none). A return edge cuts only these.
@@ -386,7 +388,11 @@ def main():
                 own[n] = v
                 for p in preds[n]:
                     if code(p) and not inw[p] and (p not in rds or n in rds[p]): inw[p] = 1; work.append(p)
-        for d, x, c in rets: retmask[(d, x)] = ~(FULL & ~own[x] & callmd(c))
+        if CLOBBER:
+            for d, x, c in rets: retmask[(d, x)] = ~(FULL & ~own[x] & callmd(c))
+        if MDOUT:   # may-def summary per function (16 bits: a0-a3 t0-t3 f12-f19), consumed by mips2c (build-xlate review X3)
+            with open(MDOUT, 'w') as fh:
+                for k, a in enumerate(addrs): fh.write(f'func_{a:08X} {md[k]:04x}\n')
     # ---- worklist least fixed point
     live = [0] * total; live[FULLNODE] = use[FULLNODE]; rmn = {d for d, _ in retmask}
     work = list(range(total)); inw = bytearray(b'\1') * total

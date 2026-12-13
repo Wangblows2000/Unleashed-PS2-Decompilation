@@ -16,23 +16,32 @@
  *
  * COV_REARM_MS (optional): once that many ms after boot, every function hit so far is patched again (IRQs off for the
  * loop) and the hit list restarts: "COVREARM <ms> <n>", then COV lines from sequence 1 again. The hits after it are
- * the functions executed in the later phase (title / gameplay loop), not only the first-ever executions. */
+ * the functions executed in the later phase (title / gameplay loop), not only the first-ever executions.
+ *
+ * COV_WIN_MS (optional, item 6 phase coverage): every COV_WIN_MS ms the hits of the window are printed and re-armed:
+ * "COVW <window> <ms> <mode word 0x0087099C or ffffffff> <hits>", then "COVI <table index hex> ..." (16 per line).
+ * Each window lists exactly the armed functions entered in it; tests/mem/covphase.py maps windows to pad phases. */
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <kos.h>
 #include <arch/irq.h>
 #include <arch/cache.h>
+#ifdef COV_WIN_MS
+#include "mem/dc_vmem.h"
+#endif
 
 #define COV_TRAP  0xC8
 #define COV_MAGIC 0xC0DEC0DEu
-#define COV_MAX   32768
+#ifndef COV_MAX
+#define COV_MAX   32768   /* -DCOV_MAX=N: 12-14 B per entry (a 16 MiB run arms the resident set only) */
+#endif
 /* [0] magic, [1] count, then count x {addr, orig16}; filled in the ELF file by covpatch.py (lives in .data) */
 uint32_t dc_cov_tab[2 + 2 * COV_MAX] = { COV_MAGIC };
-static uint32_t cov_seq[COV_MAX];
+static uint16_t cov_seq[COV_MAX];        /* first-hit sequence (<= COV_MAX <= 32768) */
 static volatile uint32_t cov_hits, cov_bad, cov_bad_pc;
 static uint32_t cov_dumped;
-static uint32_t cov_order[COV_MAX];      /* index of the n-th hit function */
+static uint16_t cov_order[COV_MAX];      /* index of the n-th hit function */
 
 static void cov_trap(irq_t code, irq_context_t *ctx, void *data) {
     (void)code; (void)data;
@@ -142,8 +151,38 @@ static void cov_rearm(void) {
 }
 #endif
 
+#ifdef COV_WIN_MS
+static uint16_t cov_win[COV_MAX];
+static void cov_window(void) {
+    static uint32_t w;
+    const uint32_t *e = &dc_cov_tab[2];
+    mutex_lock(&dump_mtx);
+    int o = irq_disable();
+    uint32_t n = cov_hits;
+    for (uint32_t i = 0; i < n; i++) {
+        uint32_t x = cov_order[i];
+        cov_win[i] = (uint16_t)x; cov_seq[x] = 0;
+        *(volatile uint16_t *)(uintptr_t)e[x * 2] = 0xC300u | COV_TRAP;
+        icache_sync_range(e[x * 2] & ~31u, 32);
+    }
+    cov_hits = 0; cov_dumped = 0;
+    irq_restore(o);
+    uint32_t mode = dc_vm_owns(0x0087099Cu) ? *(volatile uint32_t *)0x0087099Cu : 0xFFFFFFFFu;
+    printf("COVW %lu %lu %lx %lu\n", (unsigned long)w++, (unsigned long)timer_ms_gettime64(), (unsigned long)mode, (unsigned long)n);
+    for (uint32_t i = 0; i < n; ) {
+        char line[96]; int k = snprintf(line, sizeof line, "COVI");
+        for (int j = 0; j < 16 && i < n; j++, i++) k += snprintf(line + k, sizeof line - k, " %x", (unsigned)cov_win[i]);
+        printf("%s\n", line);
+    }
+    mutex_unlock(&dump_mtx);
+}
+#endif
+
 static void *dump_thread(void *a) {
     (void)a;
+#ifdef COV_WIN_MS
+    for (;;) { thd_sleep(COV_WIN_MS); cov_window(); }
+#endif
     for (;;) {
         thd_sleep(5000);
 #ifdef COV_REARM_MS

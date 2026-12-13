@@ -16,13 +16,15 @@ fi
 rm -rf "$O"; mkdir -p "$O" "$SYS/dc"
 python3 tools/input/run_script.py "$S" "$G" --compile-only > "$O/input.steps" || exit 1
 . tests/vmu/slot.sh; vmu_slot run_watch
-FLYCAST_FULLMMU=${FULLMMU:-1} FLYCAST_SERIAL_CONSOLE=1 timeout ${TMO:-1500} tools/memguard.sh ${FLYCAST_MEM:-1400} \
-  $H --core "$F/flycast_libretro.so" --content "$(realpath "$G")" --out "$O" --system "$SYS" --fields ${FIELDS:-36000} \
-  --wall-limit ${WALL:-1400} --input "$O/input.steps" --png-every ${PNG:-600} \
+# own CWD + absolute paths: concurrent emulators in one CWD could share one guest RAM (core fallback file; tools/run_flycast.sh)
+P=$(pwd); AO=$(cd "$O" && pwd); AS=$(cd "$SYS" && pwd); AG=$(realpath "$G")
+(cd "$AO" && FLYCAST_FULLMMU=${FULLMMU:-1} FLYCAST_SERIAL_CONSOLE=1 timeout ${TMO:-1500} "$P/tools/memguard.sh" ${FLYCAST_MEM:-1400} \
+  "$P/$H" --core "$F/flycast_libretro.so" --content "$AG" --out "$AO" --system "$AS" --fields ${FIELDS:-36000} \
+  --wall-limit ${WALL:-1400} --input "$AO/input.steps" --png-every ${PNG:-600} \
   --opt reicast_hle_bios=enabled --opt reicast_threaded_rendering=disabled --opt reicast_emulate_framebuffer=enabled \
   --opt reicast_internal_resolution=640x480 --opt reicast_analog_stick_deadzone=0% --opt reicast_trigger_deadzone=0% \
   --opt reicast_device_port1_slot1=${A1:-VMU} \
-  $( [ "${RAM32:-1}" = 1 ] && echo --opt reicast_dc_32mb_mod=enabled ) "$@" > "$O/stdout.txt" 2> "$O/stderr.txt"
+  $( [ "${RAM32:-1}" = 1 ] && echo --opt reicast_dc_32mb_mod=enabled ) "$@" > "$AO/stdout.txt" 2> "$AO/stderr.txt")
 echo "rc $?"
 grep -aE "^fields|stopped_by|input_" "$O/harness.txt"
 tail -3 "$O/input.log"

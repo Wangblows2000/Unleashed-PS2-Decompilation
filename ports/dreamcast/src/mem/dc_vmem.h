@@ -86,6 +86,10 @@ int dc_vm_anon_peek(uint32_t va, uint32_t *pa);        /* diagnostics that scan 
                                                         * ANON (read it directly), 0 = ANON page not backed (all zero),
                                                         * 1 = backed, *pa = physical address of va */
 void dc_vm_flush(void);                                /* drop all dynamic UTLB entries (not the wired ones) */
+int dc_vm_peek(uint32_t va, void *dst, uint32_t n);    /* copy [va, va+n) without paging: ANON 64 KiB pages that are resident
+                                                        * (read through P1: not a use for the clock) or evicted with a snapshot
+                                                        * of the lines (kept for lines read here while resident). 0 = copied,
+                                                        * 1 = read it normally (pages in; call again to register), -1 = not ANON */
 
 /* Threads that must never block in a page-in, matched by KOS thread label (max 4; e.g. "gdrom" = dc_disc reader). */
 int dc_vm_noblock_thread(const char *label);

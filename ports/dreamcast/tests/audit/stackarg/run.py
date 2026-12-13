@@ -116,10 +116,13 @@ if '--run' in sys.argv:
         r = sh(['kos-cc'] + os.environ.get('KOS_CFLAGS', '').split() + ['-O2', '-o', elf, f'{T}/sa_main.c', os.path.join(O, f'fx_callee_{v}.o')])
         check(f'link sa_{v}.elf', r.returncode == 0, r.stderr[-800:])
         if os.path.exists(run + '/serial.txt'): os.remove(run + '/serial.txt')
-        subprocess.run(MG + [F + '/flycast-headless', '--core', F + '/flycast_libretro.so', '--content', elf, '--out', run,
-                        '--system', run + '/system', '--fields', '120', '--wall-limit', '30', '--opt', 'reicast_hle_bios=enabled',
-                        '--opt', 'reicast_threaded_rendering=disabled', '--opt', 'reicast_emulate_framebuffer=enabled'],
-                       env=dict(os.environ, FLYCAST_SERIAL_CONSOLE='1'), capture_output=True)
+        # own CWD + absolute paths: concurrent emulators in one CWD could share one guest RAM (tools/run_flycast.sh)
+        A = os.path.abspath
+        subprocess.run([A(MG[0])] + MG[1:] + [F + '/flycast-headless', '--core', F + '/flycast_libretro.so', '--content', A(elf),
+                        '--out', A(run), '--system', A(run + '/system'), '--fields', '120', '--wall-limit', '30',
+                        '--opt', 'reicast_hle_bios=enabled', '--opt', 'reicast_threaded_rendering=disabled',
+                        '--opt', 'reicast_emulate_framebuffer=enabled'],
+                       env=dict(os.environ, FLYCAST_SERIAL_CONSOLE='1'), capture_output=True, cwd=A(run))
         s = open(run + '/serial.txt', errors='replace').read() if os.path.exists(run + '/serial.txt') else ''
         res[v] = s
         check(f'{v}: SATEST DONE 0 failures', 'SATEST DONE 0 failures' in s, ' '.join(l for l in s.splitlines() if 'FAIL' in l or 'DONE' in l)[-400:])
