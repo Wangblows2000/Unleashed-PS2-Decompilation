@@ -39,6 +39,7 @@ shutil.copy(PLUG, os.path.join(TP, 'build', 'mwret.so'))
 sys.path.insert(0, TT)
 spec = importlib.util.spec_from_file_location('gamelink', os.path.join(TT, 'gamelink.py')); gl = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(gl)
+gl.OCACHE = os.path.join(T, 'ocache')   # never the host store
 assert gl.OUT.startswith(T) and gl.SRC.startswith(T) and gl.MWRET.startswith(T) and gl.XARGS_H.startswith(T)
 PATCHED = hasattr(gl, 'UnitPool')
 SRC, OUT = gl.SRC, gl.OUT
@@ -67,7 +68,7 @@ class Done:
 gl.m2c_job = lambda path, dst: Done(mips2c.pool_job(path, dst))
 
 def reset_run_caches():   # a new gamelink process: per-run caches start empty
-    gl._MT.clear(); gl._RW[0] = None; gl._SHARED = None
+    gl._MT.clear(); gl._RW[0] = None; gl._CS.clear()
     if PATCHED: gl._KP.clear(); gl._PITEMS.clear()
     if hasattr(gl, '_NMV'): gl._NMV.clear()
 COMPILES = []; _run = subprocess.run
@@ -135,19 +136,30 @@ got, RES = build('S15'); expect('S15 prelude restored: no compile (object store)
 if PATCHED: check('S15 objects equal the first build', snap() == O0)
 
 if PATCHED:
-    # pre-scoping (v1) keys are accepted once and rewritten: applying the patch rebuilds nothing
+    # absolute-path keys (before tree-relative keys) are accepted once and rewritten: applying the patch rebuilds nothing
     orig_key = gl.unit_key; seen = {}
-    def spy(cmd, text):
-        seen[cmd[-1]] = (cmd, text); return orig_key(cmd, text)
+    def spy(cmd, text, root=''):
+        if not root: seen[cmd[-1]] = (cmd, text)
+        return orig_key(cmd, text, root)
     gl.unit_key = spy; bump(gl.MWRET); bump(AM); build('probe'); gl.unit_key = orig_key
     seen = {o: v for o, v in seen.items() if not o.endswith('t_func_00100200.cpp.o')}
     reset_run_caches()
-    for o, (cmd, text) in seen.items(): open(o + '.key', 'w').write(gl.unit_key_v1(cmd, text))
-    m0 = gl.STAT['cache: v1 key migrated'][0]
-    bump(gl.MWRET); bump(AM); got, _ = build('S12'); expect('S12 v1 keys: no rebuild', got, set())
-    check('S12 three v1 keys migrated', gl.STAT['cache: v1 key migrated'][0] - m0 == 3, gl.STAT['cache: v1 key migrated'][0] - m0)
+    check('S12 keys hold no tree path', all(T not in '\0'.join(v[0]) or orig_key(*v) != orig_key(*v, gl.REPO) for v in seen.values()))
+    for o, (cmd, text) in seen.items(): open(o + '.key', 'w').write(gl.unit_key(cmd, text, gl.REPO))
+    m0 = gl.STAT['cache: absolute-path key migrated'][0]
+    bump(gl.MWRET); bump(AM); got, _ = build('S12'); expect('S12 absolute-path keys: no rebuild', got, set())
+    check('S12 three absolute-path keys migrated', gl.STAT['cache: absolute-path key migrated'][0] - m0 == 3, gl.STAT['cache: absolute-path key migrated'][0] - m0)
     reset_run_caches()
-    check('S12 keys rewritten in the scoped format', all(open(o + '.key').read() == gl.unit_key(*v) for o, v in seen.items()))
+    check('S12 keys rewritten tree-relative', all(open(o + '.key').read() == gl.unit_key(*v) for o, v in seen.items()))
+    # nm cache carried over the re-date of an unchanged object (content key unchanged): no sh-elf-nm rerun
+    o = RES['m2c'][0]; gl._NMV.clear(); gl.nm_all(o); NMS = []
+    def nmspy(cmd, *a, **k):
+        if cmd and cmd[0] == 'sh-elf-nm': NMS.append(cmd)
+        return _spy(cmd, *a, **k)
+    subprocess.run = nmspy; bump(AM); got, _ = build('S16'); gl._NMV.clear(); gl.nm_all(o); subprocess.run = _spy
+    st = os.stat(o)
+    check('S16 m2c unit re-dated, nm cache entry carried (no nm run)', got == set() and not [c for c in NMS if c[-1] == o]
+          and gl._NMC[o][0] == (st.st_mtime_ns, st.st_size), len(NMS))
     # object store LRU cap
     gl.OCACHE_MB = 1; n_before = sum(len(f) for _, _, f in os.walk(gl.OCACHE))
     big = os.path.join(gl.OCACHE, 'ff', 'f' * 40 + '.o'); os.makedirs(os.path.dirname(big), exist_ok=True)
@@ -183,6 +195,20 @@ if hasattr(gl, 'nm_forget'):
     s3 = gl.nm_all(o); os.stat = _st
     check('nm memo: nm_forget after objcopy returns the new symbols', ('W', t) in s3 and ('T', t) not in s3, [x for x in s3 if x[1] == t])
     gl._NMV.clear()
+
+if PATCHED:
+    # a copy of the tree at another path (deck.sh DECK_TREE seed, a worktree): no compile, same keys
+    gl.nm_save(); O1 = {k: open(r[0], 'rb').read() for k, r in RES.items() if r[0]}   # as the walk left them
+    T2 = T + '_moved'; shutil.copytree(T, T2, symlinks=True)
+    spec2 = importlib.util.spec_from_file_location('gamelink2', os.path.join(T2, 'ports', 'dreamcast', 'tools', 'gamelink.py'))
+    gl2 = importlib.util.module_from_spec(spec2); spec2.loader.exec_module(gl2); gl2.OCACHE = os.path.join(T2, 'ocache')
+    gl2.m2c_job = gl.m2c_job; gl2.DECOMP_FLAGS = gl.DECOMP_FLAGS; gl2.FLAGS = [f.replace(T, T2) for f in gl.FLAGS]
+    U2 = {k: (p.replace(T, T2), t) for k, (p, t) in U.items()}
+    for p, _ in U2.values(): os.utime(p)   # a checkout / sync: new mtimes, same bytes
+    n0 = len(COMPILES); res2 = {k: gl2.compile_one(p, None, None) for k, (p, _) in U2.items() if k != 'bad'}
+    check('S17 tree copied to another path, sources re-dated: no compile', len(COMPILES) == n0, COMPILES[n0:])
+    check('S17 objects of the copy unchanged', all(open(res2[k][0], 'rb').read() == O1[k] for k in res2))
+    shutil.rmtree(T2, ignore_errors=True)
 
 # ---- Makefile: which variables re-run gamelink (make -q on a stub tree) ----
 M = os.path.join(T, 'mk'); os.makedirs(M)

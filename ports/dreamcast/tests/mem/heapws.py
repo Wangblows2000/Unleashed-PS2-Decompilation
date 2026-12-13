@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Game heap working set: which allocations own the ANON pages that cycle through zram, and how densely they are touched.
 
-Joins the PROF heap owner log ("HL" lines, src/platform/dc_heapcfg.c DC_HEAPLOG) with src/mem's per-page lines of each
+Joins the heap owner log of a HEAPLOG=1 build ("HL" lines, src/platform/dc_heapcfg.c) with src/mem's per-page lines of each
 anon window: "anon: pg ... <va or page>:<restores>[:<4 KiB touch mask>] ..." (one mask bit per 4 KiB subpage, bit k =
 va + k * 4 KiB). Without pg lines the per-window top-8 "anon: hot" pages are used (no masks); without HL lines the
 >= 64 KiB "HEAP_ALLOC" lines (no frees). A window's live set = allocations live at its "anon: own" line plus those the

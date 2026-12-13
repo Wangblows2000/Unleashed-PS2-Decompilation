@@ -13,7 +13,7 @@ gameplay working set stays in a few dc_cold frames; its core (play: code run in 
 windows, ~3 pages) is paged in at stage start and pinned for the stage (dc_cold.c play_watch). c1213b = coverage of a link whose hot set also held every gameplay
 candidate (covpatch.py gametext, cov.c COV_WIN_MS=1000, DC_VM_FAULTLOG) on DR and 0x12 with a 30 s run.
   T=src/mem/cold_phases; B=$T/b44; G=$T/g1210; C=$T/c1213; D=$T/c1213b
-  GP=$D/gp_order.tsv,$D/gp_faults.tsv,$D/np_prof.tsv,$D/pf_dr.tsv,$D/nf_play.tsv
+  GP=$D/gp_order.tsv,$D/gp_faults.tsv,$D/np_prof.tsv,$D/pf_dr.tsv,$D/nf_play.tsv,$D/pg55.tsv
   MENU=$D/tf_title.tsv,$D/ti_cov2.tsv,$B/w1_title.tsv,$B/w1_attract.tsv,$B/w1_title2.tsv,$B/selfile.tsv,$B/title.tsv,$B/attract3.tsv,$B/attract.tsv,$C/loop.tsv
   tests/mem/coldtiers.py src/mem/cold_order.txt play=$D/gp_order.tsv@5000000,$D/pf_dr.tsv@5000000 night=$D/np_prof.tsv@5000000 \
     "pt=$GP&$MENU" play2=$GP menu=$MENU load=$D/ld_dr.tsv,$D/ld_s12.tsv,$D/ld_faults.tsv,$D/nf_load.tsv,$D/nl_prof.tsv@5000000 \
@@ -27,7 +27,8 @@ candidate (covpatch.py gametext, cov.c COV_WIN_MS=1000, DC_VM_FAULTLOG) on DR an
   phases (bench:poke..bench:loaded) + --load-faults of the c1213b runs; pf_dr / np_prof / nl_prof: tests/mem/profphase.py
   over the PROF windows of a DR run and of a night stage run (0x3C stg131, Werehog; --load for its load);
   ti_cov2: steady menu windows of the c1213b runs; tf_title / nf_load / nf_play: --title-faults / --load-faults /
-  --faults of a DC_VM_FAULTLOG run of this order (night stage pad).
+  --faults of a DC_VM_FAULTLOG run of this order (night stage pad); pg55: profphase.py over the gameplay PROF windows
+  of a gate run (dr + n3c; PCs and return addresses, game code and VU1 sections).
   DEFS.pkl: name -> size of the linked ELF's text symbols ({elf: [(name, size)]}; sh-elf-nm -S) or tests/mem/coldorder.py
   report build/game/objs.list build/hot_eff.txt build/pinned.txt PHASES.tsv --cache DEFS.pkl
   c1213 (menu/load/boot phases of the demoted code): covphase.py COV.tsv DIR dr=RUN s12=RUN sv=RUN, per phase the

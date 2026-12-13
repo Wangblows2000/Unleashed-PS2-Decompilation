@@ -152,27 +152,37 @@ static uint32_t rd32(const unsigned char *b) {
  *  - DCZ1 (entries <= 64 KiB): inflated bytes [eoff, eoff + 64 KiB) of the entry, zero past its raw size (run_z
  *    zero-fills there).
  *  - DCZ2 (entries without SKIP segments): the same, from the segments that overlap the page. build_dc_afs.py cuts every
- *    stream to <= 64 KiB of output (inline runs at entry offsets k * 64 KiB), so the segment table is a chunk index: the
- *    page costs one header read (RF_HSCT sectors: the whole table on the current disc), one read per cluster of
- *    overlapping streams within RF_SCT sectors of each other (the entry's own chunks; shared units sit in their owner
- *    entry) and <= 64 KiB of inflate per stream. A GD-ROM command costs ~14 ms whatever its length (emulator, b46 DR),
- *    so commands, not sectors, are minimised.
- * tmp1 = output of a stream that starts before the page; tmp2 = input sectors, inflate context, overlap list. Disc reads
- * run in the caller. */
+ *    stream to <= 64 KiB of output (inline runs at entry offsets k * 64 KiB), so the segment table is a chunk index.
+ * A GD-ROM command costs ~14 ms whatever its length (emulator, b46 DR) and a seek far more on a real drive, so commands,
+ * not sectors, are minimised: a page costs ONE read covering the compressed span of every stream it overlaps (up to
+ * RF_ISCT sectors, the common case; else one read per cluster of streams within RF_ISCT sectors). The segment index
+ * comes from a small cache (RF_TCN entries, a window of up to RF_TCR rows around the page: the whole table of most
+ * entries); a miss reads the header first (one more command, RF_HSCT sectors, which also serve the stream bytes they
+ * hold) and fills the cache. Each stream is decoded up to the page end only; a stream that starts before the page is
+ * decoded from its start (DEFLATE has no entry point) straight into the page and shifted down, so the output is at
+ * most 64 KiB + the part of that one stream before the page.
+ * tmp1 = input sectors (64 KiB: RF_ISCT); tmp2 = inflate context, overlap list. Disc reads run in the caller. */
 #define RF_RAW  0u
 #define RF_DCZ1 1u
 #define RF_DCZ2 2u
 #ifdef _arch_dreamcast
 #define RF_PAGE 65536u
-#define RF_SCT  24u                                      /* input sectors per command (t2: input, context, segment list) */
+#define RF_ISCT 32u                                      /* input sectors per command: tmp1 */
 #define RF_HSCT 4u                                       /* header read: DCZ2 table up to 8 KiB, small DCZ1 streams whole */
 #define RF_CTX  49152u
 #define RF_OV   57344u
 #define RF_NOV  ((RF_PAGE - RF_OV) / 16u)
+#define RF_TCN  8u                                       /* segment-index cache: entries */
+#define RF_TCR  32u                                      /* rows per entry (16 B each; 4 KiB in all) */
 typedef char rf_ctx_fits[sizeof(dc_inflate_ctx) <= RF_OV - RF_CTX ? 1 : -1];
 typedef struct { uint8_t *buf; const uint8_t *mem; uint32_t lba, skip, left; int err; } RFIN;   /* stream: in memory, or
                                                                                               * at absolute LBA + first-sector skip */
-static struct { uint32_t n, sct, cmds, una, segs; uint64_t disc_us, inf_us, out; } rfs;
+static struct { uint32_t n, sct, cmds, una, segs, tmiss; uint64_t disc_us, inf_us, out; } rfs;
+/* rows {out_off, raw_len, src (AFS byte offset), zlen} of entry (sa, sb) in table order, covering entry bytes [lo, hi);
+ * DCZ1: one row, its stream after the 16-byte header */
+static struct { uint32_t sa, sb, raw, lo, hi, n, use; } rtc[RF_TCN];
+static uint32_t rtr[RF_TCN][RF_TCR][4];
+static uint32_t rtc_clock;
 static int rf_read(uint32_t lba, uint32_t n, void *buf) {
     uint64_t t0 = now_us();
     int r = dc_disc_read_lba(lba, n, buf);
@@ -185,7 +195,7 @@ static int rf_refill(void *user, const uint8_t **p, size_t *n) {
     if (z->err || !z->left) return 1;
     if (z->mem) { *p = z->mem; *n = z->left; z->left = 0; return 0; }
     want = z->skip + z->left; nsct = (want + ADXF_SCT_SIZE - 1) / ADXF_SCT_SIZE;
-    if (nsct > RF_SCT) nsct = RF_SCT;
+    if (nsct > RF_ISCT) nsct = RF_ISCT;
     if (rf_read(z->lba, nsct, z->buf)) { z->err = 1; return 1; }
     len = nsct * ADXF_SCT_SIZE - z->skip;
     if (len > z->left) len = z->left;
@@ -193,29 +203,111 @@ static int rf_refill(void *user, const uint8_t **p, size_t *n) {
     z->lba += nsct; z->skip = 0; z->left -= len;
     return 0;
 }
-/* Output bytes [lo, hi) of stream z (hi <= 64 KiB) to dst: inflated straight into dst when lo is 0, else into t1. */
-static int rf_seg(uint8_t *t1, uint8_t *t2, RFIN *z, uint32_t lo, uint32_t hi, uint8_t *dst) {
+/* Output bytes [lo, hi) of stream z (hi <= 64 KiB) to dst[0, hi - lo). lo > 0: bytes [0, hi) land in dst and are shifted
+ * down, so dst must have hi bytes of room (the page, decoded before the streams after it). */
+static int rf_seg(uint8_t *t2, RFIN *z, uint32_t lo, uint32_t hi, uint8_t *dst) {
     dc_inflate_ctx *c = (dc_inflate_ctx *)(t2 + RF_CTX);
     uint64_t t0 = now_us(), d0 = rfs.disc_us;
     long r;
     if (hi > RF_PAGE) return -1;                         /* never on a build_dc_afs.py disc (CHUNK) */
     c->yield = 0; c->yield_bytes = 0;
-    r = dc_inflate_head(c, lo ? t1 : dst, hi, rf_refill, z);
-    if (lo && r == (long)hi) memcpy(dst, t1 + lo, hi - lo);
+    r = dc_inflate_head(c, dst, hi, rf_refill, z);
+    if (lo && r == (long)hi) memmove(dst, dst + lo, hi - lo);
     rfs.inf_us += (now_us() - t0) - (rfs.disc_us - d0); rfs.out += hi; rfs.segs++;
     return r == (long)hi && !z->err ? 0 : -1;
 }
+/* Cache slot of entry (sa, sb): its own, else the least recently used */
+static uint32_t rf_tc_slot(uint32_t sa, uint32_t sb) {
+    uint32_t k, m = 0;
+    for (k = 0; k < RF_TCN; k++) {
+        if (rtc[k].sa == sa && rtc[k].sb == sb && rtc[k].n) return k;
+        if (rtc[k].use < rtc[m].use) m = k;
+    }
+    return m;
+}
+/* Rows of DCZ2 table tab (ns rows) around page [eoff, pe) into slot s: the widest window (from +-1 MiB, halving) whose
+ * overlapping rows fit RF_TCR. Rows tile the entry, so the rows overlapping a window cover one interval [lo, hi). */
+static void rf_tc_fill(uint32_t s, uint32_t sa, uint32_t sb, uint32_t raw, const uint8_t *tab, uint32_t ns, uint32_t eoff, uint32_t pe) {
+    uint32_t x = RF_TCR / 2 * RF_PAGE, k, n, wlo, whi;
+    for (;;) {
+        wlo = eoff > x ? eoff - x : 0; whi = pe + x;
+        for (n = k = 0; k < ns; k++) {
+            uint32_t oo = rd32(tab + 16 * k), rl = rd32(tab + 16 * k + 4);
+            n += rl && oo < whi && oo + rl > wlo;
+        }
+        if (n <= RF_TCR) break;
+        if (!x) { rtc[s].n = 0; return; }                /* more rows overlap the page than a slot holds: not cached */
+        x = x > 4096 ? x / 2 : 0;
+    }
+    rtc[s].sa = sa; rtc[s].sb = sb; rtc[s].raw = raw; rtc[s].lo = raw; rtc[s].hi = 0; rtc[s].n = 0; rtc[s].use = ++rtc_clock;
+    for (k = 0; k < ns; k++) {
+        const uint8_t *e = tab + 16 * k;
+        uint32_t oo = rd32(e), rl = rd32(e + 4), *r = rtr[s][rtc[s].n];
+        if (!rl || oo >= whi || oo + rl <= wlo) continue;
+        r[0] = oo; r[1] = rl; r[2] = rd32(e + 8); r[3] = rd32(e + 12); rtc[s].n++;
+        if (oo < rtc[s].lo) rtc[s].lo = oo;
+        if (oo + rl > rtc[s].hi) rtc[s].hi = oo + rl;
+    }
+}
+/* Re-read attribution, printed after the "page re-reads" line (every 32 re-reads): the entries whose pages come back
+ * most (AFS id, kind, re-reads, how many of them hit a page re-read before = dropped again, time in disc + inflate).
+ * Says which entries a stored-raw build or the ANON keep rule would help. */
+#define RF_NE 24
+#define RF_NR 64
+static struct { uint32_t sa, kind, n, again, us; } rfe[RF_NE];
+static struct { uint32_t sa, eoff; } rfr[RF_NR];
+static uint32_t rfr_i;
+static void rf_note(uint32_t sa, uint32_t kind, uint32_t eoff, uint32_t us) {
+    uint32_t again = 0, k, m = 0;
+    for (k = 0; k < RF_NR; k++) again |= rfr[k].sa == sa && rfr[k].eoff == eoff && sa;
+    rfr[rfr_i % RF_NR].sa = sa; rfr[rfr_i % RF_NR].eoff = eoff; rfr_i++;
+    for (k = 0; k < RF_NE && rfe[k].n && rfe[k].sa != sa; k++) if (rfe[k].us < rfe[m].us) m = k;
+    if (k == RF_NE) { k = m; rfe[k].n = rfe[k].again = rfe[k].us = 0; }   /* full: replace the cheapest */
+    if (!rfe[k].n) { rfe[k].sa = sa; rfe[k].kind = kind; }
+    rfe[k].n++; rfe[k].again += again; rfe[k].us += us;
+}
+static void rf_top(void) {
+    static const char *const kn[4] = { "raw", "dcz1", "dcz2", "?" };
+    char b[200];
+    int o = snprintf(b, sizeof b, "adxf: re-read entries by time:");
+    uint8_t done[RF_NE] = { 0 };
+    for (int r = 0; r < 6; r++) {
+        int best = -1;
+        for (int k = 0; k < RF_NE; k++) if (rfe[k].n && !done[k] && (best < 0 || rfe[k].us > rfe[best].us)) best = k;
+        if (best < 0) break;
+        done[best] = 1;
+        int32_t id = -1;
+        PART *pt = &g_part[0];
+        if (pt->stat == ADXF_STAT_READEND)
+            for (uint32_t i = 0; i < pt->nfiles; i++) if (pt->io.f.lba + pt->base_sct[i] == rfe[best].sa) { id = (int32_t)i; break; }
+        o += snprintf(b + o, o < (int)sizeof b ? sizeof b - o : 0, " %s %ld %s n %lu again %lu %lu ms;", id >= 0 ? "id" : "lba",
+                      id >= 0 ? (long)id : (long)rfe[best].sa, kn[rfe[best].kind & 3], (unsigned long)rfe[best].n,
+                      (unsigned long)rfe[best].again, (unsigned long)(rfe[best].us / 1000));
+    }
+    printf("%s\n", b);
+}
+static int refill_page(uint8_t *dst, uint32_t sa, uint32_t sb, uint32_t eoff, uint8_t *t1, uint8_t *t2);
 static int adxf_refill(void *dstv, uint32_t sa, uint32_t sb, uint32_t eoff, void *t1v, void *t2v) {
-    uint8_t *dst = dstv, *t1 = t1v, *t2 = t2v;
-    uint32_t kind = sb >> 30, afs = sb & 0x3FFFFFFFu, raw, k, j, ns, hb, nov = 0, hs = RF_HSCT;
-    int rc = 0;
-    RFIN z;
+    uint64_t t0 = now_us();
     rfs.n++; rfs.una += (eoff & (RF_PAGE - 1)) != 0;
-    if ((rfs.n & 31) == 0)
-        printf("adxf: page re-reads %lu (%lu unaligned): disc %lu cmds %lu sct %lu ms, inflate %lu segs %lu KiB %lu ms\n",
-               (unsigned long)rfs.n, (unsigned long)rfs.una, (unsigned long)rfs.cmds, (unsigned long)rfs.sct,
+    if ((rfs.n & 31) == 0) {
+        printf("adxf: page re-reads %lu (%lu unaligned, %lu index misses): disc %lu cmds %lu sct %lu ms, inflate %lu segs %lu KiB %lu ms\n",
+               (unsigned long)rfs.n, (unsigned long)rfs.una, (unsigned long)rfs.tmiss, (unsigned long)rfs.cmds, (unsigned long)rfs.sct,
                (unsigned long)(rfs.disc_us / 1000), (unsigned long)rfs.segs, (unsigned long)(rfs.out >> 10),
                (unsigned long)(rfs.inf_us / 1000));
+        rf_top();
+    }
+    int rc = refill_page(dstv, sa, sb, eoff, t1v, t2v);
+    rf_note(sa, sb >> 30, eoff, (uint32_t)(now_us() - t0));
+    return rc;
+}
+static int refill_page(uint8_t *dst, uint32_t sa, uint32_t sb, uint32_t eoff, uint8_t *t1, uint8_t *t2) {
+    uint32_t kind = sb >> 30, afs = sb & 0x3FFFFFFFu, raw, k, j, s, nov = 0, ia = RF_NOV, h0 = 0, hn = 0, pe, cov = 0, pass;
+    uint32_t (*ov)[4] = (uint32_t (*)[4])(t2 + RF_OV);   /* segments overlapping the page, table (= disc) order */
+    const uint32_t (*rows)[4] = 0;
+    const uint8_t *tab = 0;
+    int rc = 0;
+    RFIN z;
     if (kind == RF_RAW) {                                /* 32 sectors straight into the page, then shift by the sector phase */
         uint32_t s0 = eoff / ADXF_SCT_SIZE, d = eoff % ADXF_SCT_SIZE;
         if (rf_read(sa + s0, RF_PAGE / ADXF_SCT_SIZE, dst)) return -1;
@@ -226,49 +318,80 @@ static int adxf_refill(void *dstv, uint32_t sa, uint32_t sb, uint32_t eoff, void
         }
         return 0;
     }
-    if (rf_read(sa, hs, t2)) { hs = 1; if (rf_read(sa, 1, t2)) return -1; }   /* 1 sector if RF_HSCT ran past the file */
-    raw = rd32(t2 + 4);
-    memset(dst, 0, RF_PAGE);                             /* bytes past the raw size read as zero */
-    if (eoff >= raw) return 0;
-    memset(&z, 0, sizeof z); z.buf = t2;
-    if (kind == RF_DCZ1) {
-        if (memcmp(t2, "DCZ1", 4)) return -1;
-        z.left = rd32(t2 + 8);
-        if (16 + z.left <= hs * ADXF_SCT_SIZE) z.mem = t2 + 16;   /* whole stream in the header read */
-        else { z.lba = sa; z.skip = 16; }
-        return rf_seg(t1, t2, &z, eoff, eoff + RF_PAGE < raw ? eoff + RF_PAGE : raw, dst);
-    }
-    if (memcmp(t2, "DCZ2", 4)) return -1;
-    ns = rd32(t2 + 8); hb = rd32(t2 + 12);
-    if (hb != 16 + 16 * ns || hb > RF_CTX) return -1;
-    if (hb > hs * ADXF_SCT_SIZE && rf_read(sa, (hb + ADXF_SCT_SIZE - 1) / ADXF_SCT_SIZE, t2)) return -1;
-    {
-        uint32_t (*ov)[4] = (uint32_t (*)[4])(t2 + RF_OV);   /* segments overlapping the page (t2 is reused for input) */
-        for (k = 0; k < ns; k++) {
-            const uint8_t *e = t2 + 16 + 16 * k;
-            uint32_t oo = rd32(e), rl = rd32(e + 4), src = rd32(e + 8), zl = rd32(e + 12);
-            if (oo >= eoff + RF_PAGE || oo + rl <= eoff || !rl) continue;
-            if (nov == RF_NOV || src == 0xFFFFFFFFu) return -1;   /* SKIP: such entries are never noted */
-            ov[nov][0] = oo; ov[nov][1] = rl; ov[nov][2] = src; ov[nov][3] = zl; nov++;
+    /* segment index: cached rows that cover the page, else the header (t1 then holds entry sectors [sa, sa + hn)) */
+    s = rf_tc_slot(sa, sb);
+    if (rtc[s].sa == sa && rtc[s].sb == sb && rtc[s].n &&
+        (eoff >= rtc[s].raw || (rtc[s].lo <= eoff && (eoff + RF_PAGE < rtc[s].raw ? eoff + RF_PAGE : rtc[s].raw) <= rtc[s].hi))) {
+        raw = rtc[s].raw; rows = (const uint32_t (*)[4])rtr[s]; j = rtc[s].n; rtc[s].use = ++rtc_clock;
+    } else {
+        uint32_t hs = RF_HSCT;
+        rfs.tmiss++;
+        if (rf_read(sa, hs, t1)) { hs = 1; if (rf_read(sa, 1, t1)) return -1; }   /* 1 sector if RF_HSCT ran past the disc */
+        h0 = sa; hn = hs;
+        raw = rd32(t1 + 4);
+        if (kind == RF_DCZ1) {
+            if (memcmp(t1, "DCZ1", 4)) return -1;
+            rtc[s].sa = sa; rtc[s].sb = sb; rtc[s].raw = raw; rtc[s].lo = 0; rtc[s].hi = raw; rtc[s].n = 1; rtc[s].use = ++rtc_clock;
+            rtr[s][0][0] = 0; rtr[s][0][1] = raw; rtr[s][0][2] = (sa - afs) * ADXF_SCT_SIZE + 16; rtr[s][0][3] = rd32(t1 + 8);
+            rows = (const uint32_t (*)[4])rtr[s]; j = 1;
+        } else {
+            uint32_t ns = rd32(t1 + 8), hb = rd32(t1 + 12);
+            if (memcmp(t1, "DCZ2", 4) || hb != 16 + 16 * ns || hb > RF_PAGE) return -1;
+            if (hb > hs * ADXF_SCT_SIZE) {               /* table longer than the header read (none on the current disc) */
+                hn = (hb + ADXF_SCT_SIZE - 1) / ADXF_SCT_SIZE;
+                if (rf_read(sa, hn, t1)) return -1;
+            }
+            tab = t1 + 16; j = ns;
+            rf_tc_fill(s, sa, sb, raw, tab, ns, eoff, eoff + RF_PAGE < raw ? eoff + RF_PAGE : raw);
         }
-        for (k = 0; k < nov && !rc; k = j) {             /* clusters of streams (table order = disc order) */
-            uint32_t l0 = ov[k][2] / ADXF_SCT_SIZE, end = ov[k][2] + ov[k][3], n;
+    }
+    if (eoff >= raw) { memset(dst, 0, RF_PAGE); return 0; }   /* past the raw size: zero */
+    pe = eoff + RF_PAGE < raw ? eoff + RF_PAGE : raw;
+    for (k = 0; k < j; k++) {                            /* overlap list (before t1 takes input: tab may be in t1) */
+        uint32_t oo, rl, src, zl;
+        if (rows) { oo = rows[k][0]; rl = rows[k][1]; src = rows[k][2]; zl = rows[k][3]; }
+        else { const uint8_t *e = tab + 16 * k; oo = rd32(e); rl = rd32(e + 4); src = rd32(e + 8); zl = rd32(e + 12); }
+        if (oo >= pe || oo + rl <= eoff || !rl) continue;
+        if (nov == RF_NOV || src == 0xFFFFFFFFu) return -1;   /* SKIP: such entries are never noted */
+        if (oo < eoff) ia = nov;                         /* the one stream that starts before the page */
+        ov[nov][0] = oo; ov[nov][1] = rl; ov[nov][2] = src; ov[nov][3] = zl; nov++;
+        cov += (oo + rl < pe ? oo + rl : pe) - (oo > eoff ? oo : eoff);
+    }
+    if (cov != pe - eoff) return -1;                     /* rows do not tile the page */
+    /* clusters of streams within RF_ISCT sectors (table order = disc order), one read each; the cluster of the stream
+     * that starts before the page first (its head is decoded in place), and within it that stream first */
+    for (pass = 0; pass < 2 && !rc; pass++) {
+        for (k = 0; k < nov && !rc; k = j) {
+            uint32_t l0 = ov[k][2] / ADXF_SCT_SIZE, end = ov[k][2] + ov[k][3], n, a0, i;
+            const uint8_t *base = 0;
             for (j = k + 1; j < nov && ov[j][2] >= l0 * ADXF_SCT_SIZE; j++) {
                 uint32_t e = ov[j][2] + ov[j][3] > end ? ov[j][2] + ov[j][3] : end;
-                if ((e + ADXF_SCT_SIZE - 1) / ADXF_SCT_SIZE - l0 > RF_SCT) break;
+                if ((e + ADXF_SCT_SIZE - 1) / ADXF_SCT_SIZE - l0 > RF_ISCT) break;
                 end = e;
             }
-            n = (end + ADXF_SCT_SIZE - 1) / ADXF_SCT_SIZE - l0;
-            if (n <= RF_SCT && rf_read(afs + l0, n, t2)) return -1;   /* else: one stream longer than RF_SCT, streamed */
-            for (; k < j && !rc; k++) {
-                uint32_t oo = ov[k][0], rl = ov[k][1], a = oo > eoff ? oo : eoff, b = oo + rl < eoff + RF_PAGE ? oo + rl : eoff + RF_PAGE;
-                memset(&z, 0, sizeof z); z.buf = t2; z.left = ov[k][3];
-                if (n <= RF_SCT) z.mem = t2 + (ov[k][2] - l0 * ADXF_SCT_SIZE);
-                else { z.lba = afs + ov[k][2] / ADXF_SCT_SIZE; z.skip = ov[k][2] % ADXF_SCT_SIZE; }
-                rc = rf_seg(t1, t2, &z, a - oo, b - oo, dst + (a - eoff));
+            if ((ia >= k && ia < j) != !pass) continue;
+            n = (end + ADXF_SCT_SIZE - 1) / ADXF_SCT_SIZE - l0; a0 = afs + l0;
+            if (n <= RF_ISCT) {
+                if (hn && a0 >= h0 && a0 + n <= h0 + RF_ISCT) {   /* within reach of what t1 holds: read only the rest */
+                    if (a0 + n > h0 + hn && rf_read(h0 + hn, a0 + n - h0 - hn, t1 + hn * ADXF_SCT_SIZE)) return -1;
+                    if (a0 + n > h0 + hn) hn = a0 + n - h0;
+                } else {
+                    if (rf_read(a0, n, t1)) return -1;
+                    h0 = a0; hn = n;
+                }
+                base = t1 + (a0 - h0) * ADXF_SCT_SIZE;
+            } else hn = 0;                               /* one stream longer than RF_ISCT: streamed through t1 */
+            for (i = 0; i < j - k && !rc; i++) {        /* the stream before the page (ia) first, then table order */
+                uint32_t q = !pass ? (!i ? ia : k + i - 1 + (k + i - 1 >= ia)) : k + i, oo, a, b;
+                oo = ov[q][0]; a = oo > eoff ? oo : eoff; b = oo + ov[q][1] < pe ? oo + ov[q][1] : pe;
+                memset(&z, 0, sizeof z); z.buf = t1; z.left = ov[q][3];
+                if (base) z.mem = base + (ov[q][2] - l0 * ADXF_SCT_SIZE);
+                else { z.lba = afs + ov[q][2] / ADXF_SCT_SIZE; z.skip = ov[q][2] % ADXF_SCT_SIZE; }
+                rc = rf_seg(t2, &z, a - oo, b - oo, dst + (a - eoff));
             }
         }
     }
+    if (!rc && pe < eoff + RF_PAGE) memset(dst + (pe - eoff), 0, eoff + RF_PAGE - pe);   /* past the raw size */
     return rc;
 }
 #endif

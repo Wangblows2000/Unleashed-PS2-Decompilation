@@ -28,6 +28,7 @@
  * inline (blocking, still correct). */
 #include "dc_sifrpc.h"
 #include <kos.h>
+#include "dc_stackguard.h"   /* dc_thd_create: guarded VMU worker stack */
 #include <dc/maple.h>
 #include <dc/maple/vmu.h>
 #include <arch/timer.h>
@@ -396,6 +397,10 @@ void dc_rpc_mc_init(void) {
     sem_init(&work, 0);
     maple_attach_callback(MAPLE_FUNC_MEMCARD, maple_cb, 0);
     maple_detach_callback(MAPLE_FUNC_MEMCARD, maple_cb, 0);
-    thd_create(0, worker, 0);
+    {   /* VMU jobs: vmu_fs frames of 512-byte blocks and 256-entry tables, a few deep: 16 KiB instead of the KOS default
+         * 32 KiB, canary-guarded (docs/MEMORY_FIT.md 21, i14); joinable as before */
+        static const kthread_attr_t at = { .create_detached = false, .stack_size = 16384, .prio = PRIO_DEFAULT, .label = "mcserv" };
+        dc_thd_create(&at, worker, 0);
+    }
     dc_sifrpc_register(0x80000400u, mc_rpc, "mcserv");
 }

@@ -45,6 +45,13 @@ Measured 2026-12-07/08 in `build-assets/` copies, never in `build/`. Heavy runs 
   7z AFS image (`compact`, 744.1 MB, `validate --full` OK, 84.9 s full write): every serial line except the
   watchdog PC samples (timing-dependent: inflate time follows the stream) is identical (230/230 lines), and the
   heap high-water mark before psmem init is 4 KiB lower (two `sbrk` diagnostics), psmem free figure unchanged.
+- Donor pool (2026-12-13): the lead moves build/gdi to build-snap every build, so every make_gdi was a full write
+  (b51 45 s, b53 50 s of saturated HDD). `tools/gdi_retire.sh DIR...` moves old images into `build-gdipool/` (newest 4
+  kept); a make_gdi without a usable track in OUT takes the pool image whose extents hold the most new bytes (at
+  least 50%), by rename, and updates it incrementally (b50 incremental: 156 MB in 14.6 s). State v2 records the
+  track's identity (inode, device, mtime, size): a track changed, copied or hard-linked (nlink > 1) is never trusted or
+  written in place; images open in a process (/proc fd + maps) are skipped; a full write goes to a new inode.
+  Retire old images with gdi_retire.sh instead of `rm -rf`. test_make_gdi.py pool cases: PASS.
 
 ## Disc size
 
@@ -294,8 +301,13 @@ memguard never throttled: gamelink peaked at 357 MiB, and a compiler takes 40-10
    - mips2c units add their body plus the prelude items it references, transitively. Unrecognised prelude items are
      always kept. For each name they `#include`, the key records whether it exists in the project include dirs and
      its content, so a shadowing header still re-keys them.
-2. **Object store** `build/game/ocache/<key[:2]>/<key>.o`, holding objects as compile_one left them (the walk's
-   in-place symbol fixups run again every time). LRU, `GAMELINK_OCACHE_MB` (default 1024, 0 = off).
+2. **Object store** `~/.cache/dcport/ocache/<key[:2]>/<key>.o` (one per host since 2026-12-13; was
+   build/game/ocache), holding objects as compile_one left them (the walk's in-place symbol fixups run again every
+   time). LRU, `GAMELINK_OCACHE_MB` (default 1024, 0 = off). Keys, stamps and the nm / unit-class caches spell paths
+   relative to the repo, mwabi outputs carry a content key (`.mwkey`), so a seeded or copied tree (deck.sh DECK_TREE,
+   worktrees) hits instead of recompiling (Deck w0: 24,872 compiles, 9,562 mwabi runs, 5,039 s gamelink). Keys of the
+   absolute form are migrated once (no compile). `deck.sh store` (also after `deck.sh wait` of a build) copies the
+   Deck's new store entries to the laptop when the toolchains match: after a recipe / flag bump, build on the Deck first.
 3. **Failure cache** `<obj>.fail`: a unit that does not compile is retried only when its key changes.
 4. **Work queue** (`UnitPool`) instead of the 4*JOBS prefetch window. The previous run's linked units
    (`build/game/units.list`) are queued in link order, and a unit the walk asks for jumps the queue. The walk, the

@@ -8,6 +8,20 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import mwmangle
 HERE = os.path.dirname(os.path.abspath(__file__)); PORT = os.path.dirname(HERE); REPO = os.path.dirname(os.path.dirname(PORT))
 SRC = os.path.join(REPO, 'src'); OUT = os.path.join(PORT, 'build', 'game')
+# Keys, stamps and caches spell paths relative to REPO, so a tree seeded with another tree's build/ (deck.sh DECK_TREE,
+# a laptop worktree) hits its objects instead of recompiling everything (Deck w0: 24,872 compiles). OLD_ROOTS: the
+# absolute spellings used before (this tree, and the main checkout a Claude worktree / Deck worktree tree is seeded
+# from); keys and stamps in that form are migrated once without a compile. Remove with the next OBJ_RECIPE bump.
+MAIN_REPO = REPO.split(os.sep + os.path.join('.claude', 'worktrees') + os.sep)[0]
+OLD_ROOTS = sorted({REPO, MAIN_REPO})
+def _rp(s, root=''):   # s with this tree's REPO prefix spelled relative ('') or as `root`
+    return s.replace(REPO + os.sep, root + os.sep if root else '')
+def _reroot(d):   # a path-keyed cache copied from another tree (seeded build/): keys respelled for this tree
+    tag = os.sep + os.path.join('ports', 'dreamcast') + os.sep
+    k0 = next((k for k in d if isinstance(k, str) and tag in k), None)
+    root = k0[:k0.index(tag)] if k0 else REPO
+    if root == REPO: return d
+    return {(REPO + k[len(root):] if isinstance(k, str) and k.startswith(root + os.sep) else k): v for k, v in d.items()}
 BIN2ASM = os.environ.get('GAMELINK_BIN2ASM', '1') == '1'
 VTCSV = os.path.join(PORT, 'src', 'game', 'mw_vtables.csv')
 ARGMASK = os.path.join(PORT, 'build', 'game', 'argmask.txt')
@@ -393,7 +407,7 @@ def unit_class(path):
     st = os.stat(path); k = (st.st_mtime_ns, st.st_size, XARGS_KEY)
     with _NMC_LOCK:
         if _UCL is None:
-            try: _UCL = pickle.load(open(UCL_PATH, 'rb'))
+            try: _UCL = _reroot(pickle.load(open(UCL_PATH, 'rb')))
             except Exception: _UCL = {}
         e = _UCL.get(path)
     if e and e[0] == k: return e[1]
@@ -442,17 +456,26 @@ def psdata_img():
     img = open(os.path.join(PORT, 'build', 'psdata.bin'), 'rb').read()
     if len(img) != 0x9A6980 - 0x600000: raise SystemExit(f'gamelink: build/psdata.bin is not the raw data window ({len(img)} bytes, {img[:4]!r})')
     return img
-REWRITE_STAMP = os.path.join(OUT, 'rewrite.stamp'); _RW = [None]
+REWRITE_STAMP = os.path.join(OUT, 'rewrite.stamp'); _RW = [None]; _RW_LOCK = threading.Lock()
 def rewrite_stamp():
     """File whose mtime changes only when the decomp source-rewrite rules (hw_rewrite, W64, sync) or compile flags change: decomp units
     depend on it, so a rule change re-keys every unit once but recompiles only units whose rewritten text differs."""
-    if _RW[0] is None:
+    with _RW_LOCK:   # compile workers call it concurrently: one writer
+      if _RW[0] is None:
         import inspect, hashlib
-        fp = hashlib.sha1((inspect.getsource(hw_rewrite) + inspect.getsource(long64) + inspect.getsource(tailpad) + inspect.getsource(reclayout) + RL_PACKED.pattern + RL_PRAGMA.pattern + RL_ZFIELD.pattern + RL_LDBL.pattern + RL_EAI.pattern + RL_ENUM.pattern + inspect.getsource(tp_bases) + TP_HEAD.pattern + repr([rx.pattern for rx, _ in W64]) + SYNC_RE + repr(FLAGS + DECOMP_FLAGS + M2C_FLAGS)).encode()).hexdigest()
-        os.makedirs(OUT, exist_ok=True)
-        if not os.path.exists(REWRITE_STAMP) or open(REWRITE_STAMP).read() != fp: open(REWRITE_STAMP, 'w').write(fp)
+        fpf = lambda root: hashlib.sha1((inspect.getsource(hw_rewrite) + inspect.getsource(long64) + inspect.getsource(tailpad) + inspect.getsource(reclayout) + RL_PACKED.pattern + RL_PRAGMA.pattern + RL_ZFIELD.pattern + RL_LDBL.pattern + RL_EAI.pattern + RL_ENUM.pattern + inspect.getsource(tp_bases) + TP_HEAD.pattern + repr([rx.pattern for rx, _ in W64]) + SYNC_RE + repr([_rp(f, root) for f in FLAGS + DECOMP_FLAGS + M2C_FLAGS])).encode()).hexdigest()
+        _stamp_write(REWRITE_STAMP, fpf)
         _RW[0] = REWRITE_STAMP
-    return _RW[0]
+      return _RW[0]
+def _stamp_write(p, fpf):
+    """Write fingerprint fpf('') to stamp p only when it changed. A stamp holding fpf(root) for an OLD_ROOTS spelling
+    describes the same content: rewritten with its mtime kept, so the mtime fast paths stay valid."""
+    os.makedirs(OUT, exist_ok=True)
+    fp = fpf(''); old = open(p).read() if os.path.exists(p) else None
+    if old == fp: return
+    st = os.stat(p) if old is not None and any(old == fpf(r) for r in OLD_ROOTS) else None
+    t = f'{p}.{threading.get_ident()}.tmp'; open(t, 'w').write(fp); os.replace(t, p)
+    if st: os.utime(p, ns=(st.st_atime_ns, st.st_mtime_ns))
 _CS = {}; _CS_LOCK = threading.Lock()
 def content_stamp(name, files):
     """OUT/<name>.stamp, rewritten (new mtime) only when the CONTENT of `files` changes, like rewrite_stamp. The mtime
@@ -462,10 +485,8 @@ def content_stamp(name, files):
     tree built at 13:08 from the 092f0d44 archive kept 213 pre-X1 bin2asm units and their objects: .cold +1.5 MB)."""
     with _CS_LOCK:
         if name not in _CS:
-            p = os.path.join(OUT, name + '.stamp'); fp = _files_sha(files)
-            os.makedirs(OUT, exist_ok=True)
-            if not os.path.exists(p) or open(p).read() != fp:
-                open(p + '.tmp', 'w').write(fp); os.replace(p + '.tmp', p)
+            p = os.path.join(OUT, name + '.stamp')
+            _stamp_write(p, lambda root: _files_sha(files, root))
             _CS[name] = p
         return _CS[name]
 _VTI = [None]; _VTI_LOCK = threading.Lock(); _IDENT = re.compile(r'[A-Za-z_]\w*')
@@ -524,6 +545,9 @@ def compile_one(path, inst, addr=None):
     if uses_x: xinc = ['-include', XARGS_H]; deps.append(content_stamp('xargs-h', [XARGS_H]))
     om = mtime(obj)
     vt_src = os.path.join(OUT, 'mwabi', rel.replace('.cpp', tag + '.cpp')) if is_mw and not is_asm else None
+    if vt_src and not os.path.exists(vt_src + '.mwkey') and os.path.exists(vt_src):   # output made before content keys:
+        ma = mtime(vt_src); dm = [mtime(x) for x in (path, os.path.join(HERE, 'mwabi.py'))]   # the old mtime rule, once
+        if ma >= max(m for m in dm if m is not None): put_text(vt_src + '.mwkey', mwabi_key(path, defs))
     vt_new = vt_slice_changed(path, vt_src) if vt_src else None   # None: slice unchanged; else the new key to record
     if vt_new is None and om is not None and om >= max(m for m in (mtime(d, d != path) for d in deps) if m is not None):
         stat_add('cache: object up to date')
@@ -543,9 +567,11 @@ def compile_one(path, inst, addr=None):
             src = os.path.join(OUT, 'mwabi', rel.replace('.cpp', tag + '.cpp'))
             os.makedirs(os.path.dirname(src), exist_ok=True)
             # per-unit cache: mwabi output depends only on the source, mwabi.py and the vtable table (not on compile
-            # flags / rewrite stamps), so a flag change recompiles without re-running mwabi (~0.16 s per unit)
-            ma = mtime(src); dm = [mtime(x) for x in (path, os.path.join(HERE, 'mwabi.py'))]
-            if vt_new is None and ma is not None and ma >= max(m for m in dm if m is not None):
+            # flags / rewrite stamps), so a flag change recompiles without re-running mwabi (~0.16 s per unit).
+            # Content key (<out>.mwkey): source bytes, mwabi.py, its arguments; a synced or checked-out source with
+            # a new mtime but the same bytes keeps the output (Deck w0: 9,562 mwabi runs on a seeded tree).
+            mk = mwabi_key(path, defs); mko = open(src + '.mwkey').read() if os.path.exists(src + '.mwkey') else None
+            if vt_new is None and mko == mk and os.path.exists(src):
                 stat_add('cache: mwabi output')
             else:
                 t = time.time()
@@ -556,10 +582,14 @@ def compile_one(path, inst, addr=None):
                 if os.path.exists(src) and open(src, 'rb').read() == open(src + '.new', 'rb').read():
                     os.remove(src + '.new'); stat_add('cache: mwabi output unchanged')
                 else: os.replace(src + '.new', src)
+                put_text(src + '.mwkey', mk)
             if vt_new is not None:   # record the slice only once the output matches it (an interrupted run re-checks)
                 with open(src + '.vtkey', 'w') as fh: fh.write(vt_new)
         txt = open(src, errors='replace').read()
-        if '/mips2c/' not in src:
+        # translation-derived asm_c (src/game/asm_c/m2c_*: mips2c output, hand-tightened and m2cdiff-proven) compiles
+        # exactly like a translation: no decomp rewrites, mips2c flags (build-xlate/REVIEW.md B57-C)
+        m2c = '/mips2c/' in src or os.path.basename(path).startswith('m2c_')
+        if not m2c:
             txt2, nhw = hw_rewrite(txt)
             if re.search(r'#\s*include\s*[<"]common\.h[">]', txt2):   # 64-bit members: EABI alignment (COMMON_WRAP)
                 for rx, ty in W64:
@@ -594,17 +624,19 @@ def compile_one(path, inst, addr=None):
         # GCC C++ marks that path __builtin_unreachable and merges it into unrelated code (0x1F5A30: a failed sq_call
         # looped back into sq_call -> unbounded script recursion). -fsanitize=unreachable suppresses the inserted
         # unreachable (cp_maybe_instrument_return); trap mode needs no runtime and turns explicit ones into traps.
-        abi = M2C_FLAGS if '/mips2c/' in src else ['-fpcc-struct-return', '-fplugin=' + MWRET] + DECOMP_FLAGS
+        abi = M2C_FLAGS if m2c else ['-fpcc-struct-return', '-fplugin=' + MWRET] + DECOMP_FLAGS
         lang = ['-x', 'c'] if src.endswith('.c') else []   # decomp C units keep C linkage (g++ would mangle them)
-        cmd = [CXX] + FLAGS + abi + ([] if '/mips2c/' in src else xinc) + defs + lang + [src, '-o', obj]
+        cmd = [CXX] + FLAGS + abi + ([] if m2c else xinc) + defs + lang + [src, '-o', obj]
         # content key: the exact compiler input (generated source text), command line, shared headers/plugin/compiler
         # identity and the post-processing recipe. A dependency touched without a content change (tool edit that does
         # not alter this unit's output, header re-saved) costs only the cheap source generation, never a recompile.
         key = unit_key(cmd, txt)   # txt == contents of src on every path above
         old = open(obj + '.key').read() if os.path.exists(obj) and os.path.exists(obj + '.key') else None
-        if old is not None and (old == key or old == unit_key_v1(cmd, txt)):   # v1 = pre-scoping key: migrated once
-            if old != key: open(obj + '.key', 'w').write(key); stat_add('cache: v1 key migrated')
-            os.utime(obj); stat_add('cache: content key unchanged'); return obj, None
+        if old is not None and old != key and any(old == unit_key(cmd, txt, r) for r in OLD_ROOTS):
+            open(obj + '.key', 'w').write(key); old = key; stat_add('cache: absolute-path key migrated')   # only .key: obj carries the walk's fixups
+        if old == key:
+            st0 = os.stat(obj); os.utime(obj); nm_carry(obj, st0)   # same bytes: the nm cache entry stays valid
+            stat_add('cache: content key unchanged'); return obj, None
         if ocache_get(key, obj):   # these exact inputs were compiled before (flag / plugin / header revert)
             open(obj + '.key', 'w').write(key); stat_add('cache: object store hit'); return obj, None
         fail = obj + '.fail'   # deterministic error for exactly these inputs: not recompiled on every run
@@ -649,10 +681,10 @@ _KP = {}
 def _kpart(name, fn):   # per-run key parts, computed once (a racing duplicate computes the same value)
     if name not in _KP: _KP[name] = fn()
     return _KP[name]
-def _files_sha(paths):
+def _files_sha(paths, root=''):   # names spelled tree-relative (root '') or with an OLD_ROOTS prefix
     import hashlib
     h = hashlib.sha1()
-    for p in paths: h.update(p.encode() + b'\0' + (open(p, 'rb').read() if os.path.isfile(p) else b'\1-'))
+    for p in paths: h.update(_rp(p, root).encode() + b'\0' + (open(p, 'rb').read() if os.path.isfile(p) else b'\1-'))
     return h.hexdigest()
 # mips2c units start with the fixed mips2c.PRELUDE (typedefs, extern declarations, static inline helpers, macros).
 # A prelude edit changed every unit's text, so every mips2c unit recompiled (9,387 units in build b4), yet only the
@@ -720,52 +752,74 @@ def m2c_key_text(text):
             if not keep[k] and names & ids:
                 keep[k] = grew = True; ids |= set(re.findall(r'[A-Za-z_]\w*', t))
     return '\0'.join(t for k, (_, t) in enumerate(items) if keep[k]) + '\0\0' + body
-def unit_key(cmd, text):
-    """sha1 over everything that determines this unit's object bytes (see compile_one), and nothing else."""
+def unit_key(cmd, text, root=''):
+    """sha1 over everything that determines this unit's object bytes (see compile_one), and nothing else. Paths (command
+    line, header / plugin names) are spelled relative to REPO: objects carry no tree path (no debug info, no __FILE__), so
+    equal keys in two trees mean equal objects. root: an OLD_ROOTS spelling (keys written before, migrated once)."""
     import hashlib
     base = _kpart('base', lambda: hashlib.sha1((OBJ_RECIPE + '\0' + subprocess.run(
         [CXX, '--version'], capture_output=True, text=True).stdout).encode()).hexdigest())
-    h = hashlib.sha1(base.encode()); h.update('\0'.join(cmd).encode())
+    h = hashlib.sha1(base.encode()); h.update('\0'.join(_rp(c, root) for c in cmd).encode())
     plug = [c[len('-fplugin='):] for c in cmd if c.startswith('-fplugin=')]
     if not plug: text = m2c_key_text(text)
     h.update(text.encode(errors='surrogateescape') if isinstance(text, str) else text)
     forced = [cmd[i + 1] for i, c in enumerate(cmd[:-1]) if c == '-include']
     if plug:
-        h.update(_kpart(('plugin',) + tuple(plug), lambda: _files_sha(plug)).encode())
+        h.update(_kpart(('plugin', root) + tuple(plug), lambda: _files_sha(plug, root)).encode())
         xa = os.path.normpath(XARGS_H)
         hdrs = _kpart('hdrs', lambda: [os.path.join(r, f) for d in INC_DIRS for r, _, fs in sorted(os.walk(d)) for f in sorted(fs)])
-        h.update(_kpart('dhdrs', lambda: _files_sha([p for p in hdrs if p != xa])).encode())
+        h.update(_kpart(('dhdrs', root), lambda: _files_sha([p for p in hdrs if p != xa], root)).encode())
         if 'xargs.h' in text: forced.append(xa)   # named directly instead of -include
     else:
         names = sorted(set(re.findall(r'^\s*#\s*include\s*[<"]([^>"]+)[>"]', text, re.M)))
-        h.update(_kpart(('inc',) + tuple(names), lambda: _files_sha([os.path.join(d, n) for n in names for d in INC_DIRS])).encode())
-    if forced: h.update(_files_sha(forced).encode())
+        h.update(_kpart(('inc', root) + tuple(names), lambda: _files_sha([os.path.join(d, n) for n in names for d in INC_DIRS], root)).encode())
+    if forced: h.update(_files_sha(forced, root).encode())
     return h.hexdigest()
+def mwabi_key(path, defs):
+    """Content key of a mwabi output: source bytes, mwabi.py, the arguments (tree-relative). The vtable rows have their
+    own per-unit key (vt_slice_changed)."""
+    import hashlib
+    tool = _kpart('mwabi.py', lambda: _files_sha([os.path.join(HERE, 'mwabi.py')]))
+    h = hashlib.sha1((tool + '\0' + '\0'.join(defs) + '\0' + _rp(VTCSV) * os.path.exists(VTCSV) + '\0').encode())
+    h.update(open(path, 'rb').read()); return h.hexdigest()
 # Content-addressed object store: key -> object as compile_one left it (before the walk's in-place symbol fixups,
-# which are re-applied every run). LRU by mtime, capped at GAMELINK_OCACHE_MB (0 disables).
-OCACHE = os.path.join(OUT, 'ocache'); OCACHE_MB = int(os.environ.get('GAMELINK_OCACHE_MB', '1024'))
+# which are re-applied every run). One store per host (keys are tree-relative): every tree on the host (main checkout,
+# worktrees, Deck DECK_TREE trees) reuses what any of them compiled; deck.sh fetch-store copies the Deck's into the
+# laptop's. LRU by mtime, capped at GAMELINK_OCACHE_MB (0 disables); a file pruned by another tree's run is a miss.
+OCACHE = os.path.join(os.path.expanduser('~'), '.cache', 'dcport', 'ocache'); OCACHE_MB = int(os.environ.get('GAMELINK_OCACHE_MB', '1024'))
 def ocache_get(key, obj):
+    if not OCACHE_MB: return False
     c = os.path.join(OCACHE, key[:2], key + '.o')
-    if not OCACHE_MB or not os.path.exists(c): return False
     import shutil
     os.makedirs(os.path.dirname(obj), exist_ok=True)
-    shutil.copyfile(c, obj + '.tmp'); os.replace(obj + '.tmp', obj); os.utime(c)
+    try: shutil.copyfile(c, obj + '.tmp')
+    except OSError: return False   # not stored, or pruned meanwhile by another tree's run
+    os.replace(obj + '.tmp', obj)
+    try: os.utime(c)
+    except OSError: pass
     return True
 def ocache_put(key, obj):
     if not OCACHE_MB: return
     import shutil
     c = os.path.join(OCACHE, key[:2], key + '.o'); os.makedirs(os.path.dirname(c), exist_ok=True)
-    t = f'{c}.{threading.get_ident()}.tmp'; shutil.copyfile(obj, t); os.replace(t, c); stat_add('object store: stored')
-def ocache_prune():   # only after a run that stored objects
+    t = f'{c}.{os.getpid()}.{threading.get_ident()}.tmp'; shutil.copyfile(obj, t); os.replace(t, c); stat_add('object store: stored')
+def ocache_prune():   # only after a run that stored objects; other trees' in-flight .tmp files are left alone
+    if os.path.isdir(os.path.join(OUT, 'ocache')):   # the per-tree store before the host store: absolute-path keys, never hit again
+        import shutil; shutil.rmtree(os.path.join(OUT, 'ocache'), ignore_errors=True)
     if not OCACHE_MB or 'object store: stored' not in STAT or not os.path.isdir(OCACHE): return
     ents = []
     for r, _, fs in os.walk(OCACHE):
         for f in fs:
-            st = os.stat(os.path.join(r, f)); ents.append((st.st_mtime, st.st_size, os.path.join(r, f)))
+            if f.endswith('.tmp') or f.startswith('.'): continue   # in-flight copies (another tree's put, deck.sh store's rsync)
+            try: st = os.stat(os.path.join(r, f))
+            except OSError: continue
+            ents.append((st.st_mtime, st.st_size, os.path.join(r, f)))
     total = sum(e[1] for e in ents); cap = OCACHE_MB << 20
     for _, sz, p in sorted(ents):
         if total <= cap: break
-        os.remove(p); total -= sz; stat_add('object store: pruned')
+        try: os.remove(p); stat_add('object store: pruned')
+        except OSError: pass
+        total -= sz
 def put_text(p, txt):   # generated source shared by family instances: identical text, never truncated under a reader
     try:
         if open(p, errors='replace').read() == txt: return
@@ -807,24 +861,6 @@ class UnitPool:
             self.jobs.clear(); self.q.clear(); self.stop = True; self.cv.notify_all()
         for t in self.threads: t.join()
 
-_SHARED = None
-def unit_key_v1(cmd, text):
-    """Pre-scoping key (every unit hashed every project header and the plugin). Objects keyed with it are accepted
-    when it still matches, so the scoped key costs no rebuild. Remove after one full rebuild."""
-    global _SHARED
-    import hashlib
-    if _SHARED is None:
-        h = hashlib.sha1(OBJ_RECIPE.encode())
-        for d in (os.path.dirname(COMMON_WRAP), os.path.join(REPO, 'include')):   # every header decomp units can include
-            for root, _, fs in sorted(os.walk(d)):
-                for f in sorted(fs): h.update(f.encode()); h.update(open(os.path.join(root, f), 'rb').read())
-        if os.path.exists(MWRET): h.update(open(MWRET, 'rb').read())
-        h.update(subprocess.run([CXX, '--version'], capture_output=True, text=True).stdout.encode())
-        _SHARED = h.hexdigest()
-    h = hashlib.sha1(_SHARED.encode()); h.update('\0'.join(cmd).encode())
-    h.update(text.encode(errors='surrogateescape') if isinstance(text, str) else text)
-    return h.hexdigest()
-
 LIBC = {'dc_GetTimerSystemTime', 'dc_TimerBusClock2USec', 'dc_InitTimer', 'dc_sceSifInitRpc', 'dc_sceCdInit', 'dc_sceSifRebootIop', 'dc_sceSifSyncIop', 'dc_sceSifInitIopHeap', 'dc_sceSifLoadFileInit', 'dc_sceCdMmode', 'dc_sceFsReset', 'dc_sceSifLoadModule', 'dc_kputs', 'dc_sceGsResetPath', 'dc_sceDmaReset', 'dc_sceGsResetGraph', 'mips_bad_jump', 'dc_trace', 'dc_trace_i', 'dc_mips_argsp', 'dc_mw_null_slot', 'dc_trace_dump', 'mips_trap_insn', 'mips_resolve', 'mips_resolve_w', 'ps2_syscall', 'ps2_cop0_status', 'ps2_cop0_set_status', 'ps2_cop0_count', 'ps2_di', 'ps2_ei', 'ps2_cpcond0', 'dc_ee_sa', 'dc_vu0_callms', 'dc_vu0_callmsr', '__register_global_object', 'abort', 'memcpy', 'memset', 'memmove', 'strlen', 'strcmp', 'strcpy', 'malloc', 'free', 'sqrtf', 'fabsf', 'sinf', 'cosf', 'atan2f', 'printf', 'sprintf', 'vsprintf', 'dc_vu0_vf', 'dc_vu0_acc', 'dc_vu0_q', 'dc_vu0_i', 'dc_vu0_vi', 'dc_vu0_sink'}
 
 # Symbol tables of objects, cached across runs keyed on (mtime_ns, size): one `sh-elf-nm` per changed object instead
@@ -835,17 +871,26 @@ def nm_forget(obj):   # call after anything rewrites obj during the run
     _NMV.pop(obj, None)
     with _NMC_LOCK:
         if _NMC is not None and _NMC.pop(obj, None) is not None: _NMC_DIRTY[0] = True
-def nm_all(obj):
+def _nmc_load():   # under _NMC_LOCK
     global _NMC
+    import pickle
+    if _NMC is None:
+        try: _NMC = _reroot(pickle.load(open(NMC_PATH, 'rb')))
+        except Exception: _NMC = {}
+def nm_carry(obj, st0):
+    """obj was only re-dated (os.utime, same bytes) after st0: a cache entry for exactly st0 moves to the new stat
+    (a translator / argmask / cfg edit re-dates ~11.7k unchanged mips2c objects: no sh-elf-nm rerun for them)."""
+    st = os.stat(obj)
+    with _NMC_LOCK:
+        _nmc_load(); e = _NMC.get(obj)
+        if e and e[0] == (st0.st_mtime_ns, st0.st_size): _NMC[obj] = ((st.st_mtime_ns, st.st_size), e[1]); _NMC_DIRTY[0] = True
+def nm_all(obj):
     import pickle
     v = _NMV.get(obj)
     if v is not None: stat_add('cache: nm'); return v
     st = os.stat(obj); k = (st.st_mtime_ns, st.st_size)
     with _NMC_LOCK:
-        if _NMC is None:
-            try: _NMC = pickle.load(open(NMC_PATH, 'rb'))
-            except Exception: _NMC = {}
-        e = _NMC.get(obj)
+        _nmc_load(); e = _NMC.get(obj)
     if e and e[0] == k: stat_add('cache: nm'); _NMV[obj] = e[1]; return e[1]
     out = subprocess.run(['sh-elf-nm', obj], capture_output=True, text=True).stdout
     syms = tuple((p[1] if len(p) == 3 else 'U', p[-1]) for p in (l.split() for l in out.splitlines()) if len(p) in (2, 3))

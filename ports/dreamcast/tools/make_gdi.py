@@ -2,7 +2,7 @@
 """Build a bootable Dreamcast GDI from an ELF and a data directory, deterministically and incrementally.
 
 usage: make_gdi.py ELF DATA_DIR OUT_DIR [--title TEXT] [--exclude REL]... [--overlay DIR]... [--layout end|compact]
-                   [--full] [--date YYYYMMDD]
+                   [--full] [--date YYYYMMDD] [--pool DIR]
 GD-ROM layout (as used by GDIBuilder images that boot on GD-EMU/Flycast):
   track 1  data, LBA 0, 300 sectors, small ISO with README.TXT (low-density area)
   track 2  audio, 302 silent sectors at LBA 450
@@ -21,6 +21,13 @@ Incremental: OUT_DIR/.make_gdi_state.json records each extent (lba, size, source
 SHA-1 for 1ST_READ.BIN). A rerun rewrites only metadata sectors that differ, files whose extent or identity
 changed, and zero-fills sectors that are no longer used. The state file is removed before the track is touched
 and written after it is complete, so an interrupted run forces a full rebuild. --full forces one.
+The state also records the track's own identity (inode, device, mtime, size): a track changed, copied or hard-linked
+behind make_gdi's back (nlink > 1: a snapshot shares the inode) is never trusted or written in place.
+Donor pool (--pool, default <port>/build-gdipool; tools/gdi_retire.sh moves retired images there): with no usable
+track in OUT_DIR, a retired image whose extents already hold at least half of the new bytes is moved in (rename, same
+file system) and updated incrementally (b51/b53 lead builds: 45-50 s full writes of ~475 MB). Images open in any
+process are skipped; the pool keeps the newest POOL_KEEP. Without a donor the full write goes to a new inode
+(track03.bin.tmp, then rename), so an emulator or snapshot holding the old one is never truncated under it.
 Data files are read in place from DATA_DIR (no temporary copy); --exclude REL (repeatable) skips a subtree,
 e.g. --exclude PS2_MOV for development images. --overlay DIR (repeatable) merges another tree, read in place the
 same way, onto the DATA_DIR file system (--exclude applies to DATA_DIR only; a file present in both is an error),
@@ -39,7 +46,9 @@ BOOT = '1ST_READ.BIN'
 # of MB in a release image, would otherwise lie between COLD.BIN and the AFS; docs/GDROM.md "I/O accounting")
 TAIL = ['SEBANK.BIN', 'COLD.BIN', 'ONEPS2.AFS']
 STATE = '.make_gdi_state.json'
-STATE_VER = 1
+STATE_VER = 2
+POOL_KEEP = 4
+POOL_MIN = 0.5   # a donor must already hold this share of the new track's file bytes (else a full write is cheaper)
 DCHARS = set(b'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_')
 
 def both16(v): return struct.pack('<H', v) + struct.pack('>H', v)
@@ -201,23 +210,77 @@ def zero(fo, lo, hi, length):
     while lo < hi:
         k = min(512, hi - lo); fo.write(z[:k * SEC]); lo += k
 
-def build_track(path, meta, items, length, full):
+def tident(path):
+    st = os.stat(path); return [st.st_ino, st.st_dev, st.st_mtime_ns, st.st_size]
+
+def trusted_state(path):
+    """The recorded state of track `path` if it still describes the file: valid, same identity, not hard-linked."""
+    sp = os.path.join(os.path.dirname(path), STATE + '.' + os.path.basename(path))
+    try:
+        st = json.load(open(sp)); t = os.stat(path)
+        if t.st_nlink != 1 or t.st_size != st['length']: return None
+        if st.get('v') == STATE_VER and st.get('track') == tident(path): return st
+        if st.get('v') == 1: return st   # written before identities were recorded: accepted once
+    except (OSError, ValueError, KeyError, TypeError): pass
+    return None
+
+def open_files():
+    """(dev, ino) of every file some process holds open or mapped (the ones this user can see)."""
+    held = set()
+    for pid in os.listdir('/proc'):
+        if not pid.isdigit(): continue
+        try:
+            for fd in os.listdir(f'/proc/{pid}/fd'):
+                try: st = os.stat(f'/proc/{pid}/fd/{fd}'); held.add((st.st_dev, st.st_ino))
+                except OSError: pass
+            for l in open(f'/proc/{pid}/maps'):
+                p = l.split()
+                if len(p) >= 6 and p[4] != '0':
+                    ma, mi = p[3].split(':'); held.add((os.makedev(int(ma, 16), int(mi, 16)), int(p[4])))
+        except OSError: pass
+    return held
+
+def take_donor(path, items, pool):
+    """Move the best retired image of `pool` to `path`; returns its state, or None (then: full write)."""
+    import fcntl, shutil
+    if not pool or not os.path.isdir(pool): return None
+    with open(os.path.join(pool, '.lock'), 'w') as lk:
+        fcntl.flock(lk, fcntl.LOCK_EX)
+        ents = sorted((e for e in os.listdir(pool) if not e.startswith('.')), reverse=True)   # newest first (gdi_retire.sh)
+        held = None; best = (0, None, None)
+        total = sum(size for _, size, _, _ in items.values()) or 1
+        for e in ents[:POOL_KEEP]:
+            t = os.path.join(pool, e, 'track03.bin'); st = trusted_state(t) if os.path.isfile(t) else None
+            if st is None or st.get('v') != STATE_VER: continue
+            if held is None: held = open_files()
+            ti = os.stat(t)
+            if (ti.st_dev, ti.st_ino) in held: continue   # an emulator / tool is reading it
+            same = sum(size for k, (lba, size, idn, _) in items.items() if st['items'].get(k) == [lba, size, idn])
+            if same > best[0]: best = (same, e, st)
+        same, e, st = best
+        if e is not None and same >= POOL_MIN * total:
+            os.replace(os.path.join(pool, e, 'track03.bin'), path)
+            shutil.rmtree(os.path.join(pool, e), ignore_errors=True)
+            print(f'make_gdi: donor {e} ({same / 1e6:.1f} of {total / 1e6:.1f} MB in place)')
+        else: st = None
+        for x in sorted((x for x in os.listdir(pool) if not x.startswith('.')), reverse=True)[POOL_KEEP:]:
+            shutil.rmtree(os.path.join(pool, x), ignore_errors=True)
+        return st
+
+def build_track(path, meta, items, length, full, pool=None):
     """items: {key: (lba_rel, size, ident, src)}; writes only what differs from the recorded state."""
     sp = os.path.join(os.path.dirname(path), STATE + '.' + os.path.basename(path))
-    old = None
-    if not full and os.path.exists(path) and os.path.exists(sp):
-        try:
-            old = json.load(open(sp))
-            if old.get('v') != STATE_VER or os.path.getsize(path) != old['length']: old = None
-        except (ValueError, KeyError): old = None
+    old = None if full or not os.path.exists(path) else trusted_state(path)
     if os.path.exists(sp): os.unlink(sp)
+    if old is None and not full: old = take_donor(path, items, pool)
     written = 0
-    if old is None:
-        with open(path, 'wb') as fo:
+    if old is None:   # a new inode: a hard-linked snapshot or a running emulator keeps the old track intact
+        with open(path + '.tmp', 'wb') as fo:
             fo.write(meta); written += len(meta)
             for k, (lba, size, idn, src) in sorted(items.items(), key=lambda kv: kv[1][0]):
                 copy_into(fo, src, lba, size); written += size
             fo.truncate(length * SEC)
+        os.replace(path + '.tmp', path)
     else:
         with open(path, 'r+b') as fo:
             om = nsec(len(meta))
@@ -242,7 +305,7 @@ def build_track(path, meta, items, length, full):
                     lo = max(lo, nhi)
                     if lo >= hi: break
                 if lo < hi: zero(fo, lo, hi, length * SEC); written += (hi - lo) * SEC
-    st = {'v': STATE_VER, 'length': length * SEC, 'meta': nsec(len(meta)),
+    st = {'v': STATE_VER, 'length': length * SEC, 'meta': nsec(len(meta)), 'track': tident(path),
           'items': {k: [lba, size, idn] for k, (lba, size, idn, _) in items.items()}}
     with open(sp + '.tmp', 'w') as f: json.dump(st, f)
     os.replace(sp + '.tmp', sp)
@@ -260,6 +323,7 @@ def main(a):
     title = opt('--title', 'SONIC UNLEASHED DC'); layout = opt('--layout', 'end'); date = opt('--date', '20261207')
     excludes = {a[i + 1].strip('/').upper() for i, x in enumerate(a) if x == '--exclude'}
     full = '--full' in a
+    pool = opt('--pool', os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'build-gdipool'))
     if layout not in ('end', 'compact'): sys.exit('make_gdi: --layout end|compact')
     os.makedirs(out, exist_ok=True)
     # boot file + IP.BIN (both small; regenerated every run, written into the track only when changed)
@@ -288,7 +352,7 @@ def main(a):
     items = {'/'.join(p): (ext[p][0], ext[p][1], ident(files[p]), files[p]) for p in order}
     items[BOOT] = (ext[(BOOT,)][0], bsize, bh, boot)
     t3 = os.path.join(out, 'track03.bin')
-    w3, fresh = build_track(t3, meta, items, vol, full)
+    w3, fresh = build_track(t3, meta, items, vol, full, pool)
     # track 1: low-density ISO (fixed content), track 2: silent audio, .gdi table
     low = Iso(0, date)
     readme = b'Sonic Unleashed Dreamcast port GD-ROM image\n'

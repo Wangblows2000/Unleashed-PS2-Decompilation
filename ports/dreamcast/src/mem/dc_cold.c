@@ -6,6 +6,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <kos/thread.h>
+#include "../platform/dc_stackguard.h"   /* dc_thd_create: guarded reporter stacks */
 #include <arch/timer.h>
 #include <arch/irq.h>
 #include <dc/pvr.h>
@@ -79,11 +80,13 @@ static uint32_t l2_head, l2_nv;              /* head slots filled, victim slots 
 static uint8_t l2_of[512];                   /* page -> slot + 1 (0 = not in L2); .cold <= 512 pages (seen[]) */
 static uint16_t l2_page[L2_MAX];             /* slot -> page (0xFFFF = empty) */
 static uint32_t l2_use[L2_MAX], l2_clock;    /* victim LRU stamps */
+static uint32_t l2_ms[L2_MAX];               /* last use of a victim slot (ms): filed or copied into a frame */
+#define L2_IDLE_MS 2000u                     /* dc_cold_l2_release_idle: slots unused this long go before textures */
 static uint8_t l2_busy[L2_MAX];              /* copies in progress */
 static uint16_t *ftag;                       /* frame -> page it holds (0xFFFF = none) */
 static uint8_t *fpool;                       /* the frame pool (ftag index = (dst - fpool) / DC_VM_FRAME) */
 static uint32_t nfpool;
-static uint32_t l2_hits, l2_victims, l2_fill_ms, l2_grown, l2_released, l2_nv_min = ~0u, l2_nv_max;
+static uint32_t l2_hits, l2_victims, l2_fill_ms, l2_grown, l2_released, l2_released_idle, l2_nv_min = ~0u, l2_nv_max;
 static uint64_t l2_hit_ns, l2_vict_ns;
 
 /* Page copy VRAM <-> frame: n % 256 == 0, both 32-aligned. Per 32-byte line four 64-bit loads, then the four stores
@@ -163,7 +166,7 @@ static void l2_victim(void *dst) {
     uint64_t t0 = timer_ns_gettime64();
     vram_copy(l2s[s], dst, DC_VM_FRAME, 0);
     old = irq_disable();
-    l2_page[s] = (uint16_t)pg; l2_of[pg] = (uint8_t)(s + 1); l2_use[s] = ++l2_clock; l2_busy[s]--;
+    l2_page[s] = (uint16_t)pg; l2_of[pg] = (uint8_t)(s + 1); l2_use[s] = ++l2_clock; l2_ms[s] = (uint32_t)timer_ms_gettime64(); l2_busy[s]--;
     irq_restore(old);
     l2_victims++; l2_vict_ns += timer_ns_gettime64() - t0;
 }
@@ -172,13 +175,13 @@ static int l2_get(uint32_t pg, void *dst) {
     if (pg >= sizeof l2_of) return -1;
     int old = irq_disable();
     uint32_t s = l2_of[pg];
-    if (s) l2_busy[--s]++;
+    if (!s) { irq_restore(old); return -1; }   /* l2_of holds slot+1: test before the decrement (slot 0 hit was a miss + a leaked busy count) */
+    l2_busy[--s]++;
     irq_restore(old);
-    if (!s) return -1;
     uint64_t t0 = timer_ns_gettime64();
     vram_copy(dst, l2s[s], DC_VM_FRAME, 1);
     old = irq_disable();
-    if (s >= L2_HEAD) l2_use[s] = ++l2_clock;
+    if (s >= L2_HEAD) { l2_use[s] = ++l2_clock; l2_ms[s] = (uint32_t)timer_ms_gettime64(); }
     l2_busy[s]--;
     irq_restore(old);
     l2_hits++; l2_hit_ns += timer_ns_gettime64() - t0;
@@ -214,15 +217,18 @@ unsigned dc_cold_l2_grow(uint32_t vram_free) {
     l2_grown += n; l2_count();
     return n;
 }
-/* texture backend, before it evicts a texture: free victim slots (highest address first: they coalesce with each
- * other and the top of the VRAM heap) until `bytes` were released; returns the bytes released */
-uint32_t dc_cold_l2_release(uint32_t bytes) {
-    uint32_t got = 0;
+/* texture backend: free victim slots (highest address first: they coalesce with each other and the top of the VRAM
+ * heap) until `bytes` were released; returns the bytes released. dc_cold_l2_release_idle: only empty slots and slots
+ * unused for L2_IDLE_MS (asked first, before the backend evicts re-creatable textures of retired frames: a texture
+ * comes back from RAM, a code page that left L2 comes back from the disc, 40-200 ms); dc_cold_l2_release: any slot
+ * (asked after the texture eviction, and by the movie player). */
+static uint32_t l2_release(uint32_t bytes, uint32_t idle_ms) {
+    uint32_t got = 0, now = (uint32_t)timer_ms_gettime64();
     while (got < bytes) {
         int old = irq_disable();
         uint32_t s = ~0u;
         for (uint32_t i = L2_HEAD; i < L2_MAX; i++)
-            if (l2s[i] && !l2_busy[i] && (s == ~0u || l2s[i] > l2s[s])) s = i;
+            if (l2s[i] && !l2_busy[i] && (!idle_ms || l2_page[i] == 0xFFFF || now - l2_ms[i] >= idle_ms) && (s == ~0u || l2s[i] > l2s[s])) s = i;
         if (s == ~0u) { irq_restore(old); break; }
         uint8_t *p = l2s[s];
         if (l2_page[s] != 0xFFFF) l2_of[l2_page[s]] = 0;
@@ -230,10 +236,13 @@ uint32_t dc_cold_l2_release(uint32_t bytes) {
         irq_restore(old);
         pvr_mem_free(p);
         got += DC_VM_FRAME; l2_released++;
+        if (idle_ms) l2_released_idle++;
     }
     l2_count();
     return got;
 }
+uint32_t dc_cold_l2_release(uint32_t bytes) { return l2_release(bytes, 0); }
+uint32_t dc_cold_l2_release_idle(uint32_t bytes) { return l2_release(bytes, L2_IDLE_MS); }
 /* dc_cold_init, before the region is added (no page mapped, the pool is free): head pages -> VRAM, read straight into
  * the pool (as many pages per disc command as the pool holds) and copied to VRAM; then the victim slots */
 static void l2_init(void *pool, unsigned nframes) {
@@ -374,8 +383,9 @@ uint32_t dc_cold_pageins(void) { return pageins; }   /* dc_hud: page-ins since b
  * every serial log shows the paging rate of each phase (steady phases should print nothing). */
 /* Gameplay core (memory plan item 6): .cold tiers fixed at build time (coldsplit.py symbols __cold_tier_NAME from the
  * "#tier" lines of src/mem/cold_order.txt, tests/mem/coldtiers.py). [__cold_tier_play, __cold_tier_night) = code run in
- * at least half of the steady day-stage gameplay windows, [__cold_tier_night, __cold_tier_play2) = the same for night
- * (Werehog) stages, not already in the day core. Both lie in the L2 head (VRAM, read at boot), as do the rest of the
+ * at least half of the steady day-stage gameplay windows, [__cold_tier_night, __cold_tier_pt) = the same for night
+ * (Werehog) stages, not already in the day core (__cold_tier_pt starts the gameplay code the menus share, which is not
+ * core: without a pt tier the night core ends at __cold_tier_play2). Both lie in the L2 head (VRAM, read at boot), as do the rest of the
  * gameplay cluster, the menu loops and the stage-load code: pinning reads no disc. When gameplay starts (mode word
  * 0x0087099C = 4 = MActionSonic after another mode, boot also starts at 4, and the action mode's state word
  * [0x00872CAC]+0x1C = 8 = play), this thread copies the core of that stage type into frames and pins them (dc_vm_pin;
@@ -385,6 +395,7 @@ uint32_t dc_cold_pageins(void) { return pageins; }   /* dc_hud: page-ins since b
 extern char __cold_tier_play[] __asm__("__cold_tier_play") __attribute__((weak));
 extern char __cold_tier_night[] __asm__("__cold_tier_night") __attribute__((weak));
 extern char __cold_tier_play2[] __asm__("__cold_tier_play2") __attribute__((weak));
+extern char __cold_tier_pt[] __asm__("__cold_tier_pt") __attribute__((weak));
 #define MODE_VA     0x0087099Cu
 #define MODE_ACTION 4u
 #define NIGHT_VA    0x0087F7C4u
@@ -406,7 +417,7 @@ static void play_watch(void) {
     uint32_t m = game_word(MODE_VA, &ok);
     if (!ok) return;
     uint32_t d0 = (uint32_t)(uintptr_t)__cold_tier_play & ~(DC_VM_FRAME - 1), d1 = (uint32_t)(uintptr_t)__cold_tier_night;
-    uint32_t n0 = d1 & ~(DC_VM_FRAME - 1), n1 = (uint32_t)(uintptr_t)__cold_tier_play2;
+    uint32_t n0 = d1 & ~(DC_VM_FRAME - 1), n1 = (uint32_t)(uintptr_t)(__cold_tier_pt ? __cold_tier_pt : __cold_tier_play2);
     uint32_t ms = 0, mp = m == MODE_ACTION ? game_word(MS_PTR_VA, &ok) : 0;
     if (mp && ok) ms = game_word(mp + 0x1C, &ok);
     if (m != MODE_ACTION || !ok || ms != MS_PLAY) {           /* not in gameplay: release the core */
@@ -444,13 +455,13 @@ static void *rate_reporter(void *a) {
         if (n != last || h != last_h) {
             last_h = h;
             uint32_t d = n - last, ms = (uint32_t)(t1 - t0);
-            printf("cold: rate %lu.%lu pi/s (%lu in %lu ms, total %lu, fill %lu ms, %lu us each) | l2 hits %lu (%lu us each) victims %lu (%lu us each) slots %lu+%lu (min %lu max %lu, grown %lu released %lu) core %lu/%lu pinned%s\n",
+            printf("cold: rate %lu.%lu pi/s (%lu in %lu ms, total %lu, fill %lu ms, %lu us each) | l2 hits %lu (%lu us each) victims %lu (%lu us each) slots %lu+%lu (min %lu max %lu, grown %lu released %lu, idle %lu) core %lu/%lu pinned%s\n",
                    (unsigned long)(d * 1000 / ms), (unsigned long)(d * 10000 / ms % 10), (unsigned long)d, (unsigned long)ms,
                    (unsigned long)n, (unsigned long)(fill_ns / 1000000), (unsigned long)(n ? fill_ns / 1000 / n : 0), (unsigned long)l2_hits,
                    (unsigned long)(l2_hits ? l2_hit_ns / 1000 / l2_hits : 0), (unsigned long)l2_victims,
                    (unsigned long)(l2_victims ? l2_vict_ns / 1000 / l2_victims : 0), (unsigned long)l2_head, (unsigned long)l2_nv,
                    (unsigned long)(l2_nv_min == ~0u ? 0 : l2_nv_min), (unsigned long)l2_nv_max, (unsigned long)l2_grown, (unsigned long)l2_released,
-                   (unsigned long)core_pinned, (unsigned long)core_pages, core_night ? " (night)" : "");
+                   (unsigned long)l2_released_idle, (unsigned long)core_pinned, (unsigned long)core_pages, core_night ? " (night)" : "");
             l2_nv_min = l2_nv_max = l2_nv;
             last = n;
         }
@@ -490,10 +501,15 @@ int dc_cold_init(const char *path, unsigned nframes) {
     dc_vm_noblock_thread("gdrom");                       /* dc_disc reader: a page-in there would wait for itself */
     uint32_t size = (cold_hi - cold_lo + DC_VM_FRAME - 1) & ~(DC_VM_FRAME - 1);
     if (dc_vm_add_paged(cold_lo, size, NULL, cold_fill, NULL) != 0) { printf("cold: add_paged failed\n"); return -1; }
+    /* Stacks: a rate line (printf) plus play_watch's page touches (a cold-code or dropped-page fault runs the pager on
+     * this stack, ~3 KiB) need far less than the KOS default 32 KiB: 12 KiB, canary-guarded (docs/MEMORY_FIT.md 21,
+     * i14; PROF builds print the high water as "stk: cold-rate"). */
 #ifdef DC_COLD_REPORT
-    thd_create(1, reporter, NULL);                       /* detached, default priority */
+    { static const kthread_attr_t at = { .create_detached = true, .stack_size = 12288, .prio = PRIO_DEFAULT, .label = "cold-report" };
+      dc_thd_create(&at, reporter, NULL); }
 #endif
-    thd_create(1, rate_reporter, NULL);
+    { static const kthread_attr_t at = { .create_detached = true, .stack_size = 12288, .prio = PRIO_DEFAULT, .label = "cold-rate" };
+      dc_thd_create(&at, rate_reporter, NULL); }
     printf("cold: .cold %#lx..%#lx (%lu KiB) paged from %s (plain image), %u x 64 KiB frames\n", (unsigned long)cold_lo,
            (unsigned long)cold_hi, (unsigned long)((cold_hi - cold_lo) >> 10), path, nframes);
     return 0;

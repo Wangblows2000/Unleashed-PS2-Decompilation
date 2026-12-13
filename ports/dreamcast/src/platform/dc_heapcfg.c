@@ -111,7 +111,7 @@ static void fit(uint32_t cfg) {
 }
 
 #ifdef DC_HEAPLOG
-/* Game heap owner log, PROF builds only (Makefile: -DDC_HEAPLOG on this object, func_000D54F0 wrapped). Input of
+/* Game heap owner log, HEAPLOG=1 dev builds only (Makefile: -DDC_HEAPLOG on this object, func_000D54F0 wrapped). Input of
  * tests/mem/heapws.py, which joins it with src/mem's per-page restore lines to name the allocations on the pages that
  * cycle through zram. Heap_Alloc and operator delete (func_000D54F0) keep a table of live allocations; the first
  * event after each HL_MS period prints a dump (numbers hex):
@@ -119,21 +119,26 @@ static void fit(uint32_t cfg) {
  *   HL O <idx> <heap> <ra0> <ra1>                        new owner: heap id on top of the game's heap stack, Heap_Alloc's
  *                                                        caller, next code word up the stack (requester behind thunks)
  *   HL F <addr> ...                                      frees of allocations already printed with HL A
- *   HL A <addr>,<size>,<owner> ...                       allocations alive at the period end, printed once (at most
- *                                                        HL_AMAX per dump: a load burst spreads over a few periods)
+ *   HL A <addr>,<size>,<owner> ...                       allocations alive at the period end, printed once (a load
+ *                                                        burst spreads over a few periods: see HL_BUDGET)
  *   HL S <owner>,<count>,<bytes>,<page>.<page>...[+] ... allocations made and freed within the period, per owner
  *                                                        (64 KiB pages va >> 16, at most HL_SPG, '+' = more)
  *   HL R <cfg> <base>,<size> x12                         heap config applied: heaps 2-11 restart empty
  * Not an event stream: the serial runs at 115200 baud (11.5 KB/s, shared with PROF and anon lines), so a long-lived
- * allocation costs one HL A entry (~18 B) and churn one HL S entry per owner and period. Cost: ~158 KiB .bss (2.5 fewer
- * ANON frames in PROF builds); serial only, the game's allocator is unchanged. */
-#define HL_BITS 14
-#define HL_N    (1u << HL_BITS)  /* live allocations tracked */
+ * allocation costs one HL A entry (~18 B) and churn one HL S entry per owner and period. Cost: ~286 KiB .bss (4.5 fewer
+ * ANON frames); serial only, the game's allocator is unchanged.
+ * A dump runs in the game thread that makes the first event after HL_MS (the EE token holder) and stops after
+ * HL_BUDGET bytes: half of dc_dbgio's 8 KiB ring, so it never waits for the line (dc_scif_write_buffer busy-polls when
+ * the ring is full, and a 25 KB dump froze the game for ~2 s per period during loads). What is left (owners, frees,
+ * live allocations, churn) goes out with the next dumps; the period timer restarts after the dump. */
+#define HL_BITS 15
+#define HL_N    (1u << HL_BITS)  /* live allocations tracked: a DR stage holds ~16k (g55: 16,149 in a 16k table at
+                                  * 99% load, 9,362 events lost, late owners misread as free); <= 50% load here */
 #define HL_NO   1024u            /* owners (10 bits of hl_ent.s) */
 #define HL_NS   256u             /* owners with churn per period */
 #define HL_SPG  6
 #define HL_NF   1024u            /* frees of printed allocations per period */
-#define HL_AMAX 1500u            /* HL A entries per dump (~27 KB, 2.4 s of serial) */
+#define HL_BUDGET 4096u          /* bytes per dump (plus at most one line): half the 8 KiB dc_dbgio ring */
 #define HL_MS   2000u            /* = the anon window period (src/mem) */
 /* a: address | 1 used | 2 printed (Heap_Alloc results are 4-aligned); s: owner << 22 | words (size + 3) >> 2 */
 typedef struct { uint32_t a, s; } hl_ent;
@@ -219,44 +224,53 @@ static void hl_free(uint32_t addr) {
 static void hl_dump(uint64_t now) {
     char line[256];
     int n = 0, len = 0;
-    printf("HL P %lx %lx %lx %lx %lx\n", (unsigned long)hl_period, (unsigned long)now, (unsigned long)hl_live,
-           (unsigned long)(hl_live_bytes >> 10), (unsigned long)hl_lost);
-    for (; hl_own_printed < hl_nown; hl_own_printed++)
-        printf("HL O %lx %lx %08lx %08lx\n", (unsigned long)hl_own_printed, (unsigned long)hl_own[hl_own_printed][0],
-               (unsigned long)hl_own[hl_own_printed][1], (unsigned long)hl_own[hl_own_printed][2]);
-    for (uint32_t i = 0; i < hl_nfr; i++) {
-        len += snprintf(line + len, sizeof line - len, " %lx", (unsigned long)hl_fr[i]);
-        if (len > 110 || i + 1 == hl_nfr) { printf("HL F%s\n", line); len = 0; }
+    uint32_t out = (uint32_t)printf("HL P %lx %lx %lx %lx %lx\n", (unsigned long)hl_period, (unsigned long)now,
+                                    (unsigned long)hl_live, (unsigned long)(hl_live_bytes >> 10), (unsigned long)hl_lost);
+    for (; hl_own_printed < hl_nown && out < HL_BUDGET; hl_own_printed++)
+        out += (uint32_t)printf("HL O %lx %lx %08lx %08lx\n", (unsigned long)hl_own_printed, (unsigned long)hl_own[hl_own_printed][0],
+                                (unsigned long)hl_own[hl_own_printed][1], (unsigned long)hl_own[hl_own_printed][2]);
+    {
+        uint32_t i = 0;
+        for (; i < hl_nfr && (len || out < HL_BUDGET); i++) {   /* a started line is finished */
+            len += snprintf(line + len, sizeof line - len, " %lx", (unsigned long)hl_fr[i]);
+            if (len > 110 || i + 1 == hl_nfr) { out += (uint32_t)printf("HL F%s\n", line); len = 0; }
+        }
+        memmove(hl_fr, hl_fr + i, (hl_nfr - i) * sizeof *hl_fr);   /* the rest: next dump */
+        hl_nfr -= i;
     }
-    hl_nfr = 0;
-    for (uint32_t i = 0, na = 0; i < HL_N && na < HL_AMAX; i++) {
+    for (uint32_t i = 0; i < HL_N && (n || out < HL_BUDGET); i++) {   /* unprinted live allocations: next dumps */
         hl_ent *e = &hl_tab[i];
         if ((e->a & 3) != 1) continue;
-        e->a |= 2; na++;
+        e->a |= 2;
         len += snprintf(line + len, sizeof line - len, " %lx,%lx,%lx", (unsigned long)(e->a & ~3u),
                         (unsigned long)HL_SIZE(e), (unsigned long)HL_OWN(e));
-        if (++n == 6) { printf("HL A%s\n", line); n = len = 0; }
+        if (++n == 6) { out += (uint32_t)printf("HL A%s\n", line); n = len = 0; }
     }
-    if (n) printf("HL A%s\n", line);
+    if (n) out += (uint32_t)printf("HL A%s\n", line);
     len = 0;
-    for (uint32_t i = 0; i < hl_nch; i++) {
-        hl_churn *c = &hl_ch[i];
-        len += snprintf(line + len, sizeof line - len, " %x,%x,%lx,", c->owner, (unsigned)c->n, (unsigned long)c->bytes);
-        for (int k = 0; k < c->npg && k < HL_SPG; k++) len += snprintf(line + len, sizeof line - len, k ? ".%x" : "%x", c->pg[k]);
-        if (c->npg > HL_SPG) line[len++] = '+', line[len] = 0;
-        if (len > 110 || i + 1 == hl_nch) { printf("HL S%s\n", line); len = 0; }
+    {
+        uint32_t i = 0;
+        for (; i < hl_nch && (len || out < HL_BUDGET); i++) {
+            hl_churn *c = &hl_ch[i];
+            len += snprintf(line + len, sizeof line - len, " %x,%x,%lx,", c->owner, (unsigned)c->n, (unsigned long)c->bytes);
+            for (int k = 0; k < c->npg && k < HL_SPG; k++) len += snprintf(line + len, sizeof line - len, k ? ".%x" : "%x", c->pg[k]);
+            if (c->npg > HL_SPG) line[len++] = '+', line[len] = 0;
+            if (len > 110 || i + 1 == hl_nch) { out += (uint32_t)printf("HL S%s\n", line); len = 0; }
+        }
+        memmove(hl_ch, hl_ch + i, (hl_nch - i) * sizeof *hl_ch);   /* the rest joins the next period's churn */
+        hl_nch -= i;
     }
-    hl_nch = 0;
     hl_period++;
 }
-static int hl_lock(void) {                                  /* never blocks a game thread: a busy log drops the event */
+static int hl_lock(void) {                                  /* never blocks a game thread: a busy log drops the event (and a
+                                                             * dump fits the dbgio ring: HL_BUDGET) */
     if (irq_inside_int() || mutex_trylock(&hl_mx)) { hl_lost++; return 0; }
     return 1;
 }
 static void hl_unlock(void) {
     uint64_t now = timer_ms_gettime64();
     if (!hl_t0) hl_t0 = now;
-    if (now - hl_t0 >= HL_MS) { hl_t0 = now; hl_dump(now); }
+    if (now - hl_t0 >= HL_MS) { hl_dump(now); hl_t0 = timer_ms_gettime64(); }   /* period restarts after the dump */
     mutex_unlock(&hl_mx);
 }
 void dc_heaplog_free(uint32_t p) {                          /* operator delete; DIAG builds call it from their wrap */

@@ -397,6 +397,15 @@ void aica_sd_set_addr(uint32_t e, uint32_t val) {
 static uint32_t cont_spu;                                /* SPU address where the previous transfer ended */
 static int vwave = -1;
 static uint8_t stage[32 + 14 * 256] __attribute__((aligned(32)));
+/* The 14 code bytes of a converted block into the stage: seven 16-bit moves inline (both sides are 2-byte aligned: the
+ * stage offset is even, the IOP source is checked per call), not a memcpy call per 16-byte block (SH4ZAM: hot in the
+ * per-block loop). */
+typedef uint16_t __attribute__((may_alias)) u16a;
+static inline void blk14(uint8_t *o, const uint8_t *blk) {
+    u16a *d = (u16a *)o; const u16a *q = (const u16a *)(blk + 2);
+    uint16_t h0 = q[0], h1 = q[1], h2 = q[2], h3 = q[3], h4 = q[4], h5 = q[5], h6 = q[6];
+    d[0] = h0; d[1] = h1; d[2] = h2; d[3] = h3; d[4] = h4; d[5] = h5; d[6] = h6;
+}
 static void aica_put(uint32_t dst, const uint8_t *src, uint32_t n) {   /* n even, dst even */
     /* src is laid out at the same alignment (mod 32) as dst */
     if (dst & 3) { g2_write_16(SPU_RAM_UNCACHED_BASE + dst, (uint16_t)(src[0] | src[1] << 8)); dst += 2; src += 2; n -= 2; }
@@ -418,6 +427,7 @@ int aica_sd_voice_trans(int ch, uint32_t mode, const void *iop, uint32_t spu, ui
     wave_drop_range(vwave >= 0 ? b0 + 1 : b0, b0 + nb + 1);
     if (vwave >= 0 && (vwave >= nw || wv[vwave].start > b0)) vwave = -1;
     uint32_t miss = 0;
+    const int h = !((uintptr_t)src & 1);
     for (uint32_t k = 0; k < nb;) {
         uint32_t chunk = nb - k > 256 ? 256 : nb - k;
         uint32_t dst = map((b0 + k) << 4);
@@ -426,7 +436,10 @@ int aica_sd_voice_trans(int ch, uint32_t mode, const void *iop, uint32_t spu, ui
             const uint8_t *blk = src + (k + j) * 16;
             uint32_t b = b0 + k + j;
             if (vwave < 0) { vwave = wave_add(b); aica_sd_stats.waves++; }   /* wave start (AICA key-on decoder state) */
-            if ((blk[0] & 0xF0) == AICA_BLK_MARK) { memcpy(o + j * 14, blk + 2, 14); aica_sd_stats.preconv++; }
+            if ((blk[0] & 0xF0) == AICA_BLK_MARK) {
+                if (h) blk14(o + j * 14, blk); else memcpy(o + j * 14, blk + 2, 14);
+                aica_sd_stats.preconv++;
+            }
             else { memset(o + j * 14, 0x80, 14); miss++; }   /* codes +0/-0 alternating at the minimum step: silence */
             if (vwave >= 0) {
                 wv[vwave].end = b;

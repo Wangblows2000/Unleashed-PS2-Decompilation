@@ -300,13 +300,30 @@ static void sif_copy(void *dst, const void *src, u32 n) {
         shw.dst = (u32)(uintptr_t)d; shw.src = (u32)(uintptr_t)s; shw.ok = 1;
         return;
     }
-    u32 *h = shw.img, g = 8, ng = n / 32;
+    u32 *h = shw.img;
     memcpy(d, s, 32); memcpy(h, s, 32);               /* group 0 always: the EE's own writes land there */
-    for (u32 k = 1; k < ng; k++, g += 8) {
-        if (k + 4 < ng) { __builtin_prefetch(s + g + 32); __builtin_prefetch(h + g + 32); }
-        u32 x = (s[g] ^ h[g]) | (s[g+1] ^ h[g+1]) | (s[g+2] ^ h[g+2]) | (s[g+3] ^ h[g+3]) |
-                (s[g+4] ^ h[g+4]) | (s[g+5] ^ h[g+5]) | (s[g+6] ^ h[g+6]) | (s[g+7] ^ h[g+7]);
-        if (x) { memcpy(d + g, s + g, 32); memcpy(h + g, s + g, 32); }
+    /* two groups (64 bytes) an iteration: one loop test, one branch on "anything changed", prefetches one iteration
+     * ahead without a bound test (the old loop rebuilt its index and both prefetch addresses from a literal per group:
+     * ~45 SH-4 instructions a group); changed groups are stored in ascending order as before. Identity:
+     * tests/aica/host_eq.sh */
+    const u32 *p = s + 8, *end = s + n / 4;
+    u32 *q = h + 8;
+    for (; p + 16 <= end; p += 16, q += 16) {
+        /* the next iteration's four lines (P1 RAM: a prefetch past the end of either block is harmless) */
+        __builtin_prefetch(p + 16); __builtin_prefetch(p + 24); __builtin_prefetch(q + 16); __builtin_prefetch(q + 24);
+        u32 x0 = (p[0] ^ q[0]) | (p[1] ^ q[1]) | (p[2] ^ q[2]) | (p[3] ^ q[3]) |
+                 (p[4] ^ q[4]) | (p[5] ^ q[5]) | (p[6] ^ q[6]) | (p[7] ^ q[7]);
+        u32 x1 = (p[8] ^ q[8]) | (p[9] ^ q[9]) | (p[10] ^ q[10]) | (p[11] ^ q[11]) |
+                 (p[12] ^ q[12]) | (p[13] ^ q[13]) | (p[14] ^ q[14]) | (p[15] ^ q[15]);
+        if (__builtin_expect((x0 | x1) != 0, 0)) {
+            if (x0) { memcpy(d + (p - s), p, 32); memcpy(q, p, 32); }
+            if (x1) { memcpy(d + (p - s) + 8, p + 8, 32); memcpy(q + 8, p + 8, 32); }
+        }
+    }
+    if (p < end) {                                      /* an odd group count: the last one */
+        u32 x = (p[0] ^ q[0]) | (p[1] ^ q[1]) | (p[2] ^ q[2]) | (p[3] ^ q[3]) |
+                (p[4] ^ q[4]) | (p[5] ^ q[5]) | (p[6] ^ q[6]) | (p[7] ^ q[7]);
+        if (x) { memcpy(d + (p - s), p, 32); memcpy(q, p, 32); }
     }
 }
 IMP(sifman_7) {                           /* sceSifSetDma(desc {src, dest, size, attr} x n, n): IOP -> EE */

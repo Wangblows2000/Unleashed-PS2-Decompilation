@@ -20,7 +20,10 @@
  * MIPS reads the status word of its stack buffer even when ReferThreadStatus fails (invalid tid) and so sees stale
  * stack contents; here that status is 0 (resume_srv -> 0, suspend_srv -> SuspendThread, which fails
  * with -1 for the same invalid tid). The server tid is a live thread in every run seen. Exactness against the
- * translated MIPS: tests/asm_c/test_cri_adxlock.sh. */
+ * translated MIPS: tests/asm_c/test_cri_adxlock.sh.
+ * The nest-0 syscall sequences go to the scheduler as one call each (dc_ps2k_ee_cri_lock / _unlock: one interrupt
+ * mask instead of four; nothing else runs between the calls when all are fast, so the globals they would re-read are
+ * read once up front); where a call needs the general path the rest is made here call by call, as before. */
 #include <stdint.h>
 
 /* dc_ps2k_thread.c: each equal to dc_ps2k_thread_call(n, ...) for its syscall (tests/asm_c/test_ps2k_fastcalls.sh), the
@@ -30,6 +33,11 @@ uint32_t dc_ps2k_ee_change_prio(uint32_t id, uint32_t prio);      /* 0x29 Change
 uint32_t dc_ps2k_ee_refer(uint32_t id, uint32_t status_ptr);      /* 0x30 ReferThreadStatus */
 uint32_t dc_ps2k_ee_suspend(uint32_t id);                         /* 0x37 SuspendThread */
 uint32_t dc_ps2k_ee_resume(uint32_t id);                          /* 0x39 ResumeThread */
+/* The lock's / unlock's whole syscall sequence in one interrupt-masked step while every call takes its fast path:
+ * returns 0 (nothing done), 1 (lock: GetThreadId, ChangeThreadPriority and the two stores; unlock: the server suspend)
+ * or 2 (all); the caller makes the remaining calls itself, as below. */
+int dc_ps2k_ee_cri_lock(uint32_t lprio, uint32_t srv, volatile int32_t *sv_prio, volatile int32_t *sv_tid);
+int dc_ps2k_ee_cri_unlock(uint32_t srv, uint32_t sv_prio);
 
 #ifndef CRI_ADXLOCK_W
 #define CRI_ADXLOCK_W(a) (*(volatile int32_t *)(uintptr_t)(a))   /* PS2 data window, original addresses (dc_psmem.c) */
@@ -61,11 +69,14 @@ int32_t dc_cri_adxps2_suspend_srv(int32_t tid) {   /* 0x006A5550 */
 int32_t dc_cri_adxps2_lock(void) {   /* 0x006A4CF0 */
     int32_t n = W(NEST);
     if (n == 0) {
-        int32_t id = (int32_t)dc_ps2k_ee_get_tid();
-        int32_t op = (int32_t)dc_ps2k_ee_change_prio((uint32_t)id, (uint32_t)W(LPRIO));
-        W(SVPRIO) = op;
-        W(SVTID) = id;
-        dc_cri_adxps2_resume_srv(W(SRVTID));
+        int k = dc_ps2k_ee_cri_lock((uint32_t)W(LPRIO), (uint32_t)W(SRVTID), &W(SVPRIO), &W(SVTID));
+        if (!k) {
+            int32_t id = (int32_t)dc_ps2k_ee_get_tid();
+            int32_t op = (int32_t)dc_ps2k_ee_change_prio((uint32_t)id, (uint32_t)W(LPRIO));
+            W(SVPRIO) = op;
+            W(SVTID) = id;
+        }
+        if (k < 2) dc_cri_adxps2_resume_srv(W(SRVTID));
         n = W(NEST);
     }
     W(NEST) = n + 1;
@@ -75,9 +86,12 @@ int32_t dc_cri_adxps2_unlock(void) {   /* 0x006A4D78 */
     int32_t n = W(NEST) - 1;
     W(NEST) = n;
     if (n == 0) {
-        dc_cri_adxps2_suspend_srv(W(SRVTID));
-        int32_t id = (int32_t)dc_ps2k_ee_get_tid();
-        dc_ps2k_ee_change_prio((uint32_t)id, (uint32_t)W(SVPRIO));
+        int k = dc_ps2k_ee_cri_unlock((uint32_t)W(SRVTID), (uint32_t)W(SVPRIO));
+        if (!k) dc_cri_adxps2_suspend_srv(W(SRVTID));
+        if (k < 2) {
+            int32_t id = (int32_t)dc_ps2k_ee_get_tid();
+            dc_ps2k_ee_change_prio((uint32_t)id, (uint32_t)W(SVPRIO));
+        }
     }
     n = W(NEST);
     if (n < 0) W(NEST) = 0;

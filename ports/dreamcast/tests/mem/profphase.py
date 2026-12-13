@@ -8,9 +8,12 @@ weight is the per mille of those windows it was sampled in * 10000 + its samples
 FILE@5000000 = the code sampled in at least half of the gameplay windows. Sampling sees resident, .cold and overlay
 code alike (unlike tests/mem/cov.c, which arms resident text only); names in --exclude (the resident set: hot.txt,
 pinned.txt) are left out. --load: the stage-load windows instead (ending after bench:poke, starting before
-bench:loaded). Used for the night (Werehog) core tier of src/mem/cold_order.txt (memory plan item 6)."""
+bench:loaded). Used for the night (Werehog) core tier of src/mem/cold_order.txt (memory plan item 6).
+Sampled return addresses (PROF R: the caller has to be resident to return into) count like PCs. The VU1 microcode
+functions in .cold ([__cold_game_end, __cold_end), placed after the game code in their own order by coldsplit.py) are
+eligible too: listed in a tier they come first among the VU1 sections."""
 import sys, os, re, bisect, subprocess, collections
-MARKS = ('_dc_gametext_begin', '_dc_gametext_end', '__cold_start', '__cold_game_end')
+MARKS = ('_dc_gametext_begin', '_dc_gametext_end', '__cold_start', '__cold_game_end', '__cold_end')
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'tools', 'prof'))
 from symbolize import parse_serial
 
@@ -40,7 +43,7 @@ def main():
         if len(p) == 4 and p[2] in 'TtWw': syms.append((int(p[0], 16), int(p[1], 16), p[3]))
         if len(p) >= 3 and p[-1] in MARKS: mk[p[-1]] = int(p[0], 16)
     # game code only: resident game text and the game part of .cold (platform, KOS and library code never pages)
-    rng = [(mk.get('_dc_gametext_begin', 0), mk.get('_dc_gametext_end', 0)), (mk.get('__cold_start', 0), mk.get('__cold_game_end', 0))]
+    rng = [(mk.get('_dc_gametext_begin', 0), mk.get('_dc_gametext_end', 0)), (mk.get('__cold_start', 0), mk.get('__cold_end', 0))]
     syms = sorted(x for x in syms if any(lo <= x[0] < hi for lo, hi in rng)); addrs = [s[0] for s in syms]
     nwin = 0; wins_of = collections.Counter(); samples = collections.Counter(); size = {}
     for run in runs:
@@ -52,7 +55,9 @@ def main():
             start, prev = prev, end
             if end <= lo or (hi is not None and start > hi): continue
             nwin += 1; seen = set()
-            for pc, n in w['pc'].items():
+            hits = collections.Counter(w['pc'])
+            for (_, pr), n in w['pr'].items(): hits[pr] += n
+            for pc, n in hits.items():
                 i = bisect.bisect_right(addrs, pc) - 1
                 if i < 0 or pc >= syms[i][0] + max(syms[i][1], 2): continue
                 name = syms[i][2]

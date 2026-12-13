@@ -23,6 +23,7 @@ tools/gates.sh N
   - `PROF=1` SH-4 sampling profiler `src/prof/dc_prof.c`; `PROF_HZ` (default 997), `PROF_PERIOD` ms or `PROF_FRAMES` frames per window; symbolize with `tools/prof/symbolize.py` (docs/SH4_PERF.md).
   - `VU1PROF=1` per-program VU1 profile (`VU1PROF:` lines, docs/VU1.md). `GSDISP=N` logs the first N GS DISPFB writes (`GS-DISP:` lines).
   - `ADXFTRACE=1` logs every AFS file open/read (id, size) in `cri_adxf_dc.c`.
+  - `HEAPLOG=1` game heap owner log (`HL` lines, `dc_heapcfg.c`) for `tests/mem/heapws.py` (which ANON pages each allocation owner keeps cycling); costs ~4.5 ANON frames, so not for gate or timing runs.
   - `WATCH=0xADDR` UBC write watch on one longword (pc/pr/value). `WDDUMP=0xADDR` dumps 512 bytes of PS2 memory around ADDR on a watchdog report.
   - `DBGRING=1` ring of the last 96 virtual calls, printed on a null computed call. `SQCHECK=1` Squirrel hash-table integrity checks around Get/NewSlot.
   - `FPUDETECT=1` EE float-semantics trap detector (docs/ABI_AUDIT.md). `PAD=bytes` shifts all game code by that many bytes (address- vs timing-dependent bugs).

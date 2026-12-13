@@ -29,11 +29,17 @@ uint32_t dc_ee_sa;
 int dc_host_async_inject(int id, kthread_t *k) { (void)id; (void)k; return 0; }   /* no game code: never redirected */
 
 static uint64_t rs = 1;
+#ifdef PS2KT_ROUTE
+static long ncombo[3];   /* CRI sequences by how far the combined call got (route 2) */
+/* native KOS mutex waits of EE threads (pseudo-calls 0xC2 begin / 0xC3 end): fake mutexes whose holder is an EE thread's
+ * kthread, a foreign one or none; mxw[i] = mutex index + 1 of waiter i (driver bookkeeping) */
+static mutex_t fmx[3]; static int mxw[MAX_THR]; static long nmxb, nmxe, mxmax;
+#endif
 static uint32_t rnd(uint32_t n) { rs = rs * 6364136223846793005ull + 1442695040888963407ull; return (uint32_t)(rs >> 33) % n; }
 
 static void state(FILE *o) {
-    fprintf(o, " cur=%d pend=%d disp=%d bs=%lld fs=%lld ws=%lld nz=%d |", cur, pending, dispatch_off, (long long)back_seq,
-            (long long)front_seq, (long long)wait_seq, nzombie);
+    fprintf(o, " cur=%d pend=%d disp=%d bs=%lld fs=%lld ws=%lld nz=%d mw=%d,%d |", cur, pending, dispatch_off, (long long)back_seq,
+            (long long)front_seq, (long long)wait_seq, nzombie, n_mutex_wait, n_mlost);
     for (int i = 1; i < MAX_THR; i++) if (thr[i].used || thr[i].status)
         fprintf(o, " t%d:%d,%x,%d/%d,%lld,%d,%d,%d,%lld,%d,%d,%c", i, thr[i].used, thr[i].status, thr[i].prio, thr[i].init_prio,
                 (long long)thr[i].seq, thr[i].wakeups, thr[i].wait_type, thr[i].wait_id, (long long)thr[i].wseq,
@@ -55,7 +61,11 @@ int main(int argc, char **argv) {
     FILE *o = stdout;
     static const int calls[] = { 0x20, 0x20, 0x20, 0x21, 0x22, 0x22, 0x23, 0x24, 0x25, 0x26, 0x27, 0x28, 0x29, 0x29, 0x2A,
         0x2B, 0x2C, 0x2D, 0x2F, 0x30, 0x32, 0x33, 0x34, 0x35, 0x37, 0x38, 0x39, 0x3A, 0x40, 0x41, 0x42, 0x42, 0x43, 0x44,
-        0x44, 0x45, 0x47, 0x49 };
+        0x44, 0x45, 0x47, 0x49
+#ifdef PS2KT_ROUTE   /* the CRI lock / unlock sequences (pseudo-calls 0xC0 / 0xC1, below) */
+        , 0xC0, 0xC0, 0xC1, 0xC1, 0xC2, 0xC2, 0xC2, 0xC3
+#endif
+    };
     for (long s = 0; s < steps; s++) {
         int n = calls[rnd(sizeof calls / sizeof *calls)];
         /* caller: mostly the token holder, else a foreign KOS thread or an interrupt */
@@ -83,11 +93,64 @@ int main(int argc, char **argv) {
                    a[0] = (uint32_t)(uintptr_t)sp; break;
         case 0x41: case 0x42: case 0x43: case 0x44: case 0x45: case 0x49: a[0] = rnd(12); break;
         case 0x47: a[0] = rnd(12); a[1] = (uint32_t)(uintptr_t)sp; break;
+        case 0xC0: case 0xC1: a[0] = rnd(5) ? rnd(hi) : rnd(3) ? 0 : 0xFFFFFFFFu; a[1] = rnd(10) ? 1 + rnd(16) : rnd(200); break;
         default: a[0] = rnd(hi); a[1] = rnd(1000); break;
         }
         uint32_t ret = 0xDEADDEAD; jumped = 0;
         if (!setjmp(jb)) {
 #ifdef PS2KT_ROUTE   /* test_ps2k_fastcalls.sh: the CRI fast entry points (2) against dc_ps2k_thread_call (1), same source */
+            if (n == 0xC2) {   /* the holder starts waiting for a KOS mutex (KOS mutex.c genwait message) */
+                int m = (int)a[0] % 3, h = (int)(a[1] % 13);
+                fmx[m].holder = a[1] % 4 == 0 ? &foreign_k : thr[h].used ? thr[h].k : NULL;
+                ret = 0;
+                if (!sg_in_int && cur && sg_cur_k == thr[cur].k && !mxw[cur]) {
+                    sg_cur_k->state = STATE_WAIT; sg_cur_k->wait_obj = &fmx[m];
+                    int me = dc_ps2k_nblock_begin(&fmx[m], "mutex_lock");
+                    if (me) { mxw[me] = m + 1; nmxb++; } else { sg_cur_k->state = STATE_RUNNING; sg_cur_k->wait_obj = NULL; }
+                    ret = (uint32_t)me;
+                }
+                int nw = 0; for (int i = 1; i < MAX_THR; i++) nw += mxw[i] != 0;
+                if (nw > mxmax) mxmax = nw;
+            } else if (n == 0xC3) {   /* a waiter gets its mutex: release hook (any context), then its own wait end */
+                int w = 0;
+                for (int j = 0, i0 = (int)(a[0] % MAX_THR); j < MAX_THR && !w; j++) { int i = (i0 + j) % MAX_THR; if (mxw[i]) w = i; }
+                ret = 0;
+                if (w && (!thr[w].used || !thr[w].k || !thr[w].nwait)) mxw[w] = 0;   /* slot freed or reused meanwhile */
+                else if (w) {
+                    mutex_t *m = &fmx[mxw[w] - 1];
+                    thr[w].k->state = STATE_RUNNING; thr[w].k->wait_obj = NULL;
+                    dc_ps2k_mutex_unlocked(m);
+                    sg_cur_k = thr[w].k; sg_in_int = 0;
+                    dc_ps2k_nblock_end(w);
+                    mxw[w] = 0; nmxe++; ret = (uint32_t)w;
+                }
+            } else
+            if (n == 0xC0 || n == 0xC1) {
+                /* cri_adxlock_dc.c lock (0xC0: lprio a[1], server a[0]) / unlock (0xC1: saved priority a[1], server a[0]):
+                 * 1 = every syscall through dc_ps2k_thread_call; 2 = dc_ps2k_ee_cri_lock / _unlock, the rest through the
+                 * fast entry points as the native lock does. ret = the stored old priority (lock) / -, sv = stored id */
+                int k = 0; int32_t svp = -7, svt = -7;
+#if PS2KT_ROUTE == 2   /* route 1 may be built from a file without them (test_ps2k_fastcalls.sh BASE_SRC) */
+                k = n == 0xC0 ? dc_ps2k_ee_cri_lock(a[1], a[0], &svp, &svt) : dc_ps2k_ee_cri_unlock(a[0], a[1]);
+#endif
+                if (n == 0xC0) {
+                    if (!k) { svt = (int32_t)(PS2KT_ROUTE == 1 ? dc_ps2k_thread_call(0x2F, 0, 0) : dc_ps2k_ee_get_tid());
+                              svp = (int32_t)(PS2KT_ROUTE == 1 ? dc_ps2k_thread_call(0x29, (uint32_t)svt, a[1]) : dc_ps2k_ee_change_prio((uint32_t)svt, a[1])); }
+                    if (k < 2 && a[0]) {
+                        int32_t st = (int32_t)(PS2KT_ROUTE == 1 ? dc_ps2k_thread_call(0x30, a[0], 0) : dc_ps2k_ee_refer(a[0], 0));
+                        if (st == 8 || st == 0xC) PS2KT_ROUTE == 1 ? dc_ps2k_thread_call(0x39, a[0], 0) : dc_ps2k_ee_resume(a[0]);
+                    }
+                } else {
+                    if (!k && a[0]) {
+                        int32_t st = (int32_t)(PS2KT_ROUTE == 1 ? dc_ps2k_thread_call(0x30, a[0], 0) : dc_ps2k_ee_refer(a[0], 0));
+                        if (st != 8 && st != 0xC) PS2KT_ROUTE == 1 ? dc_ps2k_thread_call(0x37, a[0], 0) : dc_ps2k_ee_suspend(a[0]);
+                    }
+                    if (k < 2) { uint32_t id = PS2KT_ROUTE == 1 ? dc_ps2k_thread_call(0x2F, 0, 0) : dc_ps2k_ee_get_tid();
+                                 PS2KT_ROUTE == 1 ? dc_ps2k_thread_call(0x29, id, a[1]) : dc_ps2k_ee_change_prio(id, a[1]); }
+                }
+                ret = (uint32_t)svp ^ (uint32_t)svt << 16;
+                if (PS2KT_ROUTE == 2) ncombo[k]++;
+            } else
             if (n == 0x2F || n == 0x29 || n == 0x30 || n == 0x37 || n == 0x39) {
                 if (PS2KT_ROUTE == 1) ret = dc_ps2k_thread_call(n, a[0], a[1]);
                 else ret = n == 0x2F ? dc_ps2k_ee_get_tid() : n == 0x29 ? dc_ps2k_ee_change_prio(a[0], a[1])
@@ -111,6 +174,11 @@ int main(int argc, char **argv) {
     int hiwater = 0; for (int i = 1; i < MAX_THR; i++) if (thr[i].used) hiwater = i;
     int ever = 0; for (int i = 1; i < MAX_THR; i++) if (thr[i].used || thr[i].status) ever = i;
     fprintf(stderr, "ps2k_thread host test: %ld steps, cap %d live, %d kthreads created, highest slot used %d, highest live "
-            "at end %d\n", steps, cap, nk, ever, hiwater);
+            "at end %d", steps, cap, nk, ever, hiwater);
+#ifdef PS2KT_ROUTE
+    if (PS2KT_ROUTE == 2) fprintf(stderr, ", CRI sequences combined none / part / all %ld / %ld / %ld", ncombo[0], ncombo[1], ncombo[2]);
+    fprintf(stderr, ", mutex waits begun / ended %ld / %ld (at most %ld at once)", nmxb, nmxe, mxmax);
+#endif
+    fputc('\n', stderr);
     return 0;
 }

@@ -314,6 +314,7 @@ static void intc_init(void) {
     done = 1;
     sem_init(&intc_wake, 0);
     intc_thr = thd_create(0, intc_thread, 0);
+    if (intc_thr) thd_set_label(intc_thr, "intc");   /* stk: / PROF T lines; stack unchanged (KOS default) */
     thd_set_prio(intc_thr, 1);
     vblank_handler_add(vblank_irq, 0);
 }

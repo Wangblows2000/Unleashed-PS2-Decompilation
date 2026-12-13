@@ -10,6 +10,7 @@
 #include <stdio.h>
 #include <stdint.h>
 #include <malloc.h>
+#include <stdlib.h>
 #include <unistd.h>
 #include "dc_stackguard.h"
 
@@ -36,6 +37,24 @@ void dc_stack_register(uintptr_t lo, uintptr_t hi, const char *name, int id, int
 }
 void dc_stack_unregister(uintptr_t lo) {
     for (int i = 0; i < nstk; i++) if (stk[i].lo == lo) { stk[i] = stk[--nstk]; return; }
+}
+int dc_stack_is_registered(uintptr_t lo) {
+    for (int i = 0; i < nstk; i++) if (stk[i].lo == lo) return 1;
+    return 0;
+}
+/* Guarded platform thread (dc_stackguard.h). The stack is filled before thd_create_ex, so no frame of the new thread
+ * can be overwritten, and the hot-path / watchdog checks catch an overflow of a stack cut below its old KOS default. */
+kthread_t *dc_thd_create_guarded(const kthread_attr_t *attr, void *(*fn)(void *), void *arg) {
+    kthread_attr_t a = *attr;
+    size_t n = (a.stack_size + 31u) & ~(size_t)31u;
+    void *s = n ? aligned_alloc(32, n) : NULL;
+    if (!s) return thd_create_ex(attr, fn, arg);
+    a.stack_ptr = s; a.stack_size = n;
+    dc_stack_register((uintptr_t)s, (uintptr_t)s + n, a.label ? a.label : "thd", 0, 1);
+    kthread_t *t = thd_create_ex(&a, fn, arg);
+    if (!t) { dc_stack_unregister((uintptr_t)s); free(s); return NULL; }
+    dc_stack_register((uintptr_t)s, (uintptr_t)s + n, a.label ? a.label : "thd", (int)t->tid, 0);   /* id = tid */
+    return t;
 }
 /* main: fill from the stack bottom up to just below the live sp */
 void dc_stack_guard_main(void) {
@@ -83,7 +102,9 @@ void dc_stack_guard_main(void) {
         }
     }
 }
+extern void dc_prof_stk_report(const char *why) __attribute__((weak));   /* PROF=1: every KOS thread (src/prof) */
 void dc_stack_report(void) {
+    if (dc_prof_stk_report) dc_prof_stk_report("fault");
     for (int i = 0; i < nstk; i++) {
         uintptr_t lo = chk_lo(i);   /* htop: from the current KOS brk */
         const uint32_t *p = (const uint32_t *)lo;

@@ -23,6 +23,7 @@
  * 0x69 curOffs 0x6A nActs 0x6B nCombs 0x70 state 0x71 reqState 0x72 info-valid 0x79 u32 button mask (unaligned LE).
  * Frames are rewritten at each vblank into the OLDER frame, counter last (PS2 padman did the same by DMA). */
 #include <kos.h>
+#include "dc_stackguard.h"   /* dc_thd_create: guarded pad thread stack */
 #include <string.h>
 #include <stdio.h>
 #include "dc_sifrpc.h"
@@ -290,6 +291,10 @@ void dc_rpc_pad_init(void) {
     sem_init(&vsem, 0);
     dc_sifrpc_register(RPC_PAD0, pad_rpc, "padman");
     dc_sifrpc_register(RPC_PAD1, pad_rpc1, "padman2");
-    thd_create(1, pad_thread, NULL);
+    {   /* vblank tick: rumble sync + one frame per open port into the EE buffer (a page fault there runs the pager here,
+         * ~3 KiB): 12 KiB instead of the KOS default 32 KiB, canary-guarded (docs/MEMORY_FIT.md 21, i14) */
+        static const kthread_attr_t at = { .create_detached = true, .stack_size = 12288, .prio = PRIO_DEFAULT, .label = "pad" };
+        dc_thd_create(&at, pad_thread, NULL);
+    }
     vblank_handler_add(vbl, NULL);
 }

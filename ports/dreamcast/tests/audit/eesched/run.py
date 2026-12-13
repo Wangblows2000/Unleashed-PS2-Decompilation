@@ -98,8 +98,8 @@ def main():
         th = open(os.path.join(new, 'dc_ps2k_thread.c')).read()
         check('    if (pending && !w) async_kick();' in th, 'every scheduler pass that leaves `pending` kicks async preemption')
         mk2 = open(os.path.join(new, '..', '..', 'Makefile')).read(); cs = open(os.path.join(new, '..', '..', 'tests', 'mem', 'coldsplit.py')).read()
-        check('$(word 1,$(GAMETEXT)) @build/game/objs.list $(word 2,$(GAMETEXT))' in mk2 and "'    __cold_game_end = .;'" in cs,
-              'game-text range: markers around @build/game/objs.list (Makefile), __cold_game_end before the VU1 sections (coldsplit.py)')
+        check('$(word 1,$(GAMETEXT)) @build/cold.objs $(word 2,$(GAMETEXT))' in mk2 and "'    __cold_game_end = .;'" in cs,
+              'game-text range: markers around @build/cold.objs (Makefile), __cold_game_end before the VU1 sections (coldsplit.py)')
         seeds = 3 if quick else 6
         for sc in ('b29', 'pager', 'di', 'zap', 'cond', 'spin'):
             for s in range(1, seeds + 1):

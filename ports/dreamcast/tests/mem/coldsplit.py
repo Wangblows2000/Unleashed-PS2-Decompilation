@@ -24,12 +24,19 @@ resident, and no code block of Flycast's dynarec spans two frames (a jsr whose d
 instruction let the dynarec bind that block's literal loads from the next page to the physical frame that page held at
 compile time; after the page moved to another frame the block read whatever page the old frame held: b52 + resident
 i2..i4 night 0x3C, call through page 20's word at page 19 +0xd0). A unit larger than 64 KiB starts on a page boundary.
+Cold game objects are named through a symlink farm OUT.lnk/sNNN/<rank>_<basename> (rank = place in .cold): each run of
+consecutive object statements (between tier symbols and page ALIGNs, at most SEG objects) becomes one
+SORT_BY_NAME(<farm>/sNNN/*)(.text) statement, same order. ld matched one quoted statement per object in ~150 s (22k
+objects); the sorted patterns take seconds (its file sort is an insertion sort: SEG bounds it). OUT.objs is OBJS_LIST
+with each cold object replaced, in place, by its link: the link line keeps the command-line order (.text, .rodata,
+.data placement and weak-symbol winners unchanged).
 """
 import sys, os, subprocess
 
 NM = 'sh-elf-nm'
 READELF = 'sh-elf-readelf'
 VMA = 0x40000000
+SEG = 1024   # objects per farm segment (one SORT_BY_NAME pattern each)
 
 def nm_defs(files):
     """object -> list of (name, size) of defined text symbols"""
@@ -139,26 +146,69 @@ def main():
             out.append('    %s(%s)' % (q(u[0]), u[1]))
     body = ['  /* coldsplit.py: %d objects + %d sections cold (%d bytes), %d bytes hot */' % (len(cold_files), len(cold_secs), cold_b, hot_b),
             '  .cold 0x%08x : AT(0x%08x)' % (VMA, VMA), '  {', '    __cold_start = .;']
-    seg = []
+    seg, tier_at = [], []
     for f in cold_files:
         if order_f and tiers and key[f] > tiers[0][0]:
             segment(seg, body); seg = []
-            while tiers and key[f] > tiers[0][0]: body.append('    __cold_tier_%s = .;' % tiers.pop(0)[1])
+            while tiers and key[f] > tiers[0][0]:
+                t = tiers.pop(0)[1]; body.append('    __cold_tier_%s = .;' % t); tier_at.append((t, pos))
         seg.append((f, '.text'))
     segment(seg, body)
     body += ['    __cold_tier_%s = .;' % t for _, t in (tiers if order_f else [])]
+    tier_at += [(t, pos) for _, t in (tiers if order_f else [])]
     # game objects first, then the function-sections objects (VU1): [__cold_start, __cold_game_end) is game code only
     # (asynchronous EE preemption range, src/platform/dc_ps2k_thread.c, docs/ABI_AUDIT.md section 34)
     body += ['    __cold_game_end = .;']
+    pos_game = pos
     segment(list(cold_secs), body)
+    if tier_at: print('coldsplit: tiers start at .cold page ' + ', '.join('%s %.2f' % (t, (a - VMA) / 65536.0) for t, a in tier_at)
+                      + '; game code ends at %.2f' % ((pos_game - VMA) / 65536.0))
     print('coldsplit: no unit straddles a 64 KiB page: %d units moved up to fill page ends (same tier), %d page starts '
           'moved, %d bytes of padding (computed end %#x)' % (moved, pads, pad_b, pos))
     body += ['    . = ALIGN(0x10000);', '    __cold_end = .;', '  }', '  . = LOAD_OFFSET;']
+    # link farm: runs of game-object statements -> one sorted pattern per segment (same order: rank = emission order)
+    base = out_ld[:-3] if out_ld.endswith('.ld') else out_ld
+    farm, objs_out = os.path.abspath(base + '.lnk'), base + '.objs'
+    if os.path.exists(out_ld): os.unlink(out_ld)   # an interrupted farm update never leaves a script that looks current
+    stmt = {'    %s(.text)' % q(f): f for f in cold_files}   # game-object statements (VU1 ones name .text.<fn>)
+    want, link, out, run, nseg = {}, {}, [], [], 0
+    def close_run():
+        nonlocal nseg
+        for k in range(0, len(run), SEG):
+            for f in run[k:k + SEG]:
+                name = 's%03d/%06d_%s' % (nseg, len(link), os.path.basename(f))
+                want[name] = os.path.abspath(f); link[f] = os.path.join(farm, name)
+            out.append('    SORT_BY_NAME(%s/s%03d/*)(.text)' % (farm, nseg)); nseg += 1
+        run.clear()
+    for l in body:
+        f = stmt.get(l)
+        if f is not None: run.append(f)
+        else: close_run(); out.append(l)
+    close_run(); body = out
+    have = {}   # farm update: only changed links are rewritten; stale ones and empty segment directories removed
+    if os.path.isdir(farm):
+        for d in os.scandir(farm):
+            if d.is_dir(follow_symlinks=False):
+                for e in os.scandir(d.path): have[d.name + '/' + e.name] = e.path
+    new = 0
+    for name, p in have.items():
+        if want.get(name) is None or not os.path.islink(p) or os.readlink(p) != want[name]: os.unlink(p)
+        else: want[name] = None
+    for name, tgt in want.items():
+        if tgt is None: continue
+        os.makedirs(os.path.join(farm, os.path.dirname(name)), exist_ok=True)
+        os.symlink(tgt, os.path.join(farm, name)); new += 1
+    if os.path.isdir(farm):
+        for d in os.scandir(farm):
+            if d.is_dir(follow_symlinks=False) and not os.listdir(d.path): os.rmdir(d.path)
+    lines = open(objs_list).read().split('\n')   # link line: OBJS_LIST, cold objects named by their link in place
+    open(objs_out + '.tmp', 'w').write('\n'.join(link.get(l, l) for l in lines)); os.replace(objs_out + '.tmp', objs_out)
     src = open(ldscript).read()
     anchor = '. = LOAD_OFFSET;\n'
     i = src.index(anchor) + len(anchor)
-    open(out_ld, 'w').write(src[:i] + '\n'.join(body) + '\n' + src[i:])
-    print('coldsplit: hot %d bytes, cold %d bytes (%d objects, %d sections) -> %s' % (hot_b, cold_b, len(cold_files), len(cold_secs), out_ld))
+    open(out_ld + '.tmp', 'w').write(src[:i] + '\n'.join(body) + '\n' + src[i:]); os.replace(out_ld + '.tmp', out_ld)
+    print('coldsplit: hot %d bytes, cold %d bytes (%d objects in %d farm segments, %d sections) -> %s, %s (%d links rewritten)'
+          % (hot_b, cold_b, len(cold_files), nseg, len(cold_secs), out_ld, objs_out, new))
     if sizes_out:
         with open(sizes_out, 'w') as f: f.write('hot\t%d\ncold\t%d\n' % (hot_b, cold_b))
 

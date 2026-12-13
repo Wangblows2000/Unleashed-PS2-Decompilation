@@ -78,9 +78,8 @@ static uint32_t *afree, nafree;
  * 1 MiB overlay image found no contiguous top: "OVL: BIN/ENM_DAY.SH4: no memory" at 16 MiB). dc_vm_anon_uncarve
  * puts the frames back on the free list. */
 #define NLOOSE 16
-#define LOOSE_SCAN 1024
+#define LOOSE_SCAN 1024                 /* free frames the loose scan sorts (in the scratch frame's compress half: IRQs off) */
 static struct { uint32_t f, size; } lb[NLOOSE];   /* f = P1 address of the first frame; size 0 = unused */
-static uint32_t lscan[LOOSE_SCAN];
 static void anon_used_update(void) {
     dc_vm_stats.anon_frames_used = (aused >> 16) - nafree;
     if (dc_vm_stats.anon_frames_used > dc_vm_stats.anon_frames_hw) dc_vm_stats.anon_frames_hw = dc_vm_stats.anon_frames_used;
@@ -291,7 +290,8 @@ static void trk_end(unsigned fi, region_t *r, uint32_t page) {
     if (r->atm) r->atm[page] |= (uint16_t)ftrk[fi];
     ftrk[fi] = 0;
 }
-static struct { uint32_t ev, cheap, sync, raced, nz, compact, zfill; uint64_t ns; } bg;   /* anon_evict census (+ zero-fill backings) */
+static struct { uint32_t ev, cheap, sync, raced, nz, compact, zfill, yield; uint64_t ns; } bg;   /* anon_evict census (+ zero-fill backings) */
+static kthread_t *bg_thd;                /* anon_evict: its CPU time (KOS, ms) -- bg.ns is wall time, preemption included */
 static void pf_event(region_t *r, uint32_t page) {     /* IRQs off */
     uint32_t own = ((uint32_t)(r - reg) << 16) | page;
     if (pf_last != 0xFFFFFFFFu && pf_last != own && reg[pf_last >> 16].anx) reg[pf_last >> 16].anx[pf_last & 0xFFFFu] = own + 1u;
@@ -304,6 +304,12 @@ static unsigned zn, zhand;              /* frames tracked, clock hand */
 static struct { uint32_t stored, zero, restored, refused, full, bytes, pcur, zcur, hw_pcur, restore_win, store_win, nzskip, nzwrite, nzref, kcur, kbytes, khit, kmiss, dcur, dbytes, ptst, ptcur, ptfail, dead;
                 uint64_t cns, rns, dns, win_ns, win_cpu, max_rest, max_recl; uint32_t kfree_low; } zs;
 static inline unsigned fidx(uint32_t f) { return ((f & 0x1FFFFFFFu) - ((uint32_t)(uintptr_t)apool & 0x1FFFFFFFu)) >> 16; }
+/* anon_evict's in-flight frame (compressed with IRQs on) and its sticky touched flag: set by every way the frame's bytes
+ * can change after the pick (a UTLB load, a DMA / P1 pin, a store, drop or re-read of the frame), read at the commit.
+ * FR_REF alone is not enough: a fault-path sweep may clear it during the compress, and the hash misses a write + revert. */
+static unsigned bg_v = ~0u;
+static volatile uint8_t bg_touched;
+static inline void bg_mark(unsigned i) { if (i == bg_v) bg_touched = 1; }
 static uint32_t now_ms(void) { return (uint32_t)(timer_ns_gettime64() / 1000000u); }
 static uint32_t zr_reclaim(void);
 static int zr_store(unsigned i, int conv);
@@ -447,19 +453,26 @@ static region_t *find(uint32_t va) {
  * dc_vm_peek registers the 32-byte lines it copies from a resident page (want set). When a page with a want set leaves
  * residency (compressed, dropped, delta-dropped: zr_store / fdrop, also from the carves) its wanted lines are copied
  * from the frame into the line pool. A page that is not resident cannot change (a store faults it in first), so the
- * snapshot is its content until the page is backed again (anon_back, file_refill) or released, which free it. */
+ * snapshot is its content until the page is backed again (anon_back, file_refill) or released, which free it.
+ * Sizes (DR b53: 31 want pages, 322 lines at most): a want set is up to XWR line ranges (a page's readers parse a few
+ * structures: leaf stub, block, fingerprint, CLUT), merged at the smallest gap when full (the gap is captured too); the
+ * line pool is the unused tail of the scratch frame after the block store's metadata (dc_zr_init: DC_ZR_META), 576
+ * lines, so the tables take no memory of their own (they were 65 KiB of .bss: a 256-byte line bitmap per want set and
+ * a 48 KiB pool). */
 #define XL 32u                          /* line bytes */
-#define XLP (DC_VM_FRAME / XL)          /* lines per page */
 #define NXW 64u                         /* pages with a want set */
-#define NXL 1536u                       /* snapshot lines (48 KiB) */
-typedef struct { uint8_t *slot; uint32_t use; uint16_t base, n; uint32_t bm[XLP / 32]; } xw_t;   /* slot: &xwi[page] of the
-                                         * owner (NULL = free); n: lines in the snapshot (0 = none), from line base */
+#define XWR 12u                         /* line ranges per want set */
+#define NXL ((DC_VM_FRAME - DC_ZR_MAXLEN - DC_ZR_META) / XL)   /* snapshot lines in the scratch frame's tail */
+typedef struct { uint8_t *slot; uint32_t use; uint16_t base, n; uint8_t nr; uint16_t rs[XWR], rn[XWR]; } xw_t;   /* slot:
+                                         * &xwi[page] of the owner (NULL = free); n: lines in the snapshot (0 = none), from
+                                         * line base; nr ranges [rs, rs + rn), ascending, disjoint, not adjacent */
 static xw_t xw[NXW];
-static uint8_t xln[NXL][XL] __attribute__((aligned(32)));
-static uint32_t xused[NXL / 32];
+static uint8_t (*xln)[XL];              /* zscratch + DC_ZR_MAXLEN + DC_ZR_META; NULL until the store is set up */
+static uint32_t xused[(NXL + 31) / 32];
 static uint32_t xuse;
 static struct { uint32_t res, snap, miss, cap, capfail, lines, lines_hw, wfull, wpages; } xs;
 static int xl_alloc(unsigned n) {                       /* first fit: n contiguous free lines, -1 = none */
+    if (!xln) return -1;
     for (unsigned s0 = 0; s0 + n <= NXL; ) {
         unsigned k = 0;
         while (k < n && !(xused[(s0 + k) >> 5] & (1u << ((s0 + k) & 31)))) k++;
@@ -484,20 +497,49 @@ static void xc_capture(const region_t *r, uint32_t pg, uint32_t f) {   /* page l
     xw_t *w = &xw[r->xwi[pg] - 1];
     unsigned n = 0;
     if (w->n) return;
-    for (unsigned k = 0; k < XLP / 32; k++) n += (unsigned)__builtin_popcount(w->bm[k]);
+    for (unsigned k = 0; k < w->nr; k++) n += w->rn[k];
     if (!n) return;
     int b = xl_alloc(n);
     if (b < 0) { xs.capfail++; return; }
     w->base = (uint16_t)b; w->n = (uint16_t)n;
-    for (unsigned k = 0, q = (unsigned)b; k < XLP / 32; k++)
-        for (uint32_t m = w->bm[k]; m; m &= m - 1) memcpy(xln[q++], (const void *)(uintptr_t)(f + (k * 32 + (unsigned)__builtin_ctz(m)) * XL), XL);
+    for (unsigned k = 0, q = (unsigned)b; k < w->nr; q += w->rn[k], k++)
+        memcpy(xln[q], (const void *)(uintptr_t)(f + w->rs[k] * XL), w->rn[k] * XL);
     xs.cap++; xs.lines += n; if (xs.lines > xs.lines_hw) xs.lines_hw = xs.lines;
 }
 static int xc_line(const xw_t *w, unsigned l) {         /* snapshot line of page line l, -1 = not in the snapshot */
-    if (!w->n || !(w->bm[l >> 5] & (1u << (l & 31)))) return -1;
-    unsigned rk = (unsigned)__builtin_popcount(w->bm[l >> 5] & ((1u << (l & 31)) - 1));
-    for (unsigned k = 0; k < (l >> 5); k++) rk += (unsigned)__builtin_popcount(w->bm[k]);
-    return w->base + (int)rk;
+    if (!w->n) return -1;
+    for (unsigned k = 0, rk = 0; k < w->nr; rk += w->rn[k], k++) {
+        if (l < w->rs[k]) return -1;
+        if (l < (unsigned)w->rs[k] + w->rn[k]) return w->base + (int)(rk + l - w->rs[k]);
+    }
+    return -1;
+}
+static void xw_add(xw_t *w, unsigned a, unsigned b) {   /* lines [a, b] into the want set */
+    for (;;) {
+        unsigned k = 0, nr = w->nr;
+        while (k < nr && (unsigned)w->rs[k] + w->rn[k] < a) k++;   /* first range that ends at a - 1 or later */
+        if (k < nr && w->rs[k] <= b + 1) {               /* overlaps or touches [a, b]: grow it, absorb the ranges it reaches */
+            unsigned s0 = w->rs[k], e = s0 + w->rn[k], j = k + 1;
+            if (s0 <= a && e > b) return;                /* (the usual case: read again) */
+            if (a < s0) s0 = a;
+            if (b + 1 > e) e = b + 1;
+            while (j < nr && w->rs[j] <= e) { unsigned e2 = (unsigned)w->rs[j] + w->rn[j]; if (e2 > e) e = e2; j++; }
+            w->rs[k] = (uint16_t)s0; w->rn[k] = (uint16_t)(e - s0);
+            for (unsigned q = j; q < nr; q++) { w->rs[q - (j - k - 1)] = w->rs[q]; w->rn[q - (j - k - 1)] = w->rn[q]; }
+            w->nr = (uint8_t)(nr - (j - k - 1));
+            return;
+        }
+        if (nr < XWR) {                                  /* a new range at k */
+            for (unsigned q = nr; q > k; q--) { w->rs[q] = w->rs[q - 1]; w->rn[q] = w->rn[q - 1]; }
+            w->rs[k] = (uint16_t)a; w->rn[k] = (uint16_t)(b - a + 1); w->nr = (uint8_t)(nr + 1);
+            return;
+        }
+        unsigned m = 0, gap = ~0u;                       /* full: the two neighbours with the smallest gap become one */
+        for (unsigned q = 0; q + 1 < nr; q++) { unsigned g = w->rs[q + 1] - ((unsigned)w->rs[q] + w->rn[q]); if (g < gap) { gap = g; m = q; } }
+        w->rn[m] = (uint16_t)(w->rs[m + 1] + w->rn[m + 1] - w->rs[m]);
+        for (unsigned q = m + 1; q + 1 < nr; q++) { w->rs[q] = w->rs[q + 1]; w->rn[q] = w->rn[q + 1]; }
+        w->nr = (uint8_t)(nr - 1);
+    }
 }
 static void xc_want(region_t *r, uint32_t pg, uint32_t po, uint32_t n) {   /* resident page: lines [po, po + n) are read */
     if (!r->xwi) return;
@@ -511,13 +553,13 @@ static void xc_want(region_t *r, uint32_t pg, uint32_t po, uint32_t n) {   /* re
         if (best < 0) { xs.wfull++; return; }
         xw_t *w = &xw[best];
         if (w->slot) *w->slot = 0; else xs.wpages++;
-        memset(w->bm, 0, sizeof w->bm); w->n = 0;
+        w->nr = 0; w->n = 0;
         w->slot = &r->xwi[pg]; r->xwi[pg] = (uint8_t)(best + 1); wi = (unsigned)best + 1;
     }
     xw_t *w = &xw[wi - 1];
     w->use = ++xuse;
     if (w->n) return;                                    /* (never: a resident page has no snapshot) */
-    for (unsigned l = po / XL, e = (po + n - 1) / XL; l <= e; l++) w->bm[l >> 5] |= 1u << (l & 31);
+    xw_add(w, po / XL, (po + n - 1) / XL);
 }
 int dc_vm_peek(uint32_t va, void *dst, uint32_t n) {
     region_t *r = find(va);
@@ -978,8 +1020,12 @@ static int zr_store_(unsigned i, int conv, uint8_t *pre, uint32_t plen, const ui
     uint64_t t0 = timer_ns_gettime64();
     uint32_t k;
     if (fref[i] & FR_PF) pfs.waste++;                    /* prefetched, never touched */
-    if (ftrk && ftrk[i] && (ftrk[i] >> 16) == ((own + 1u) & 0xFFFFu)) trk_end(i, r, page);
-    if (ftrk) ftrk[i] = 0;
+    bg_mark(i);
+    if (ftrk && ftrk[i]) {                               /* its 4 KiB census entries: a failed store keeps the page resident and
+                                                          * the next miss maps 64 KiB over them (UTLB multiple hit) */
+        if ((ftrk[i] >> 16) == ((own + 1u) & 0xFFFFu)) { trk_end(i, r, page); tlb_flush_dyn(); }
+        ftrk[i] = 0;
+    }
     uint16_t base = 0;                                       /* != 0: stored as this retained copy + a patch of pmask */
     uint32_t pmask = 0, kl = 0, ab[2 * NSUBB];
     int have_ab = 0;
@@ -1095,6 +1141,7 @@ static int fdrop(unsigned i, int mode) {                /* + snapshot of the pag
     if (!frec(i)) return 0;
     uint32_t own = fown[i], page = own & 0xFFFFu;
     region_t *r = &reg[own >> 16];
+    bg_mark(i);
     xc_capture(r, page, (uint32_t)(uintptr_t)apool + (i << 16));
     int st = fdrop_(i, mode);
     if (!st) xc_free(r, page);
@@ -1245,6 +1292,12 @@ static uint32_t zr_reclaim_(unsigned *bgv, uint32_t *bgh) {
 static void (*bg_mid)(unsigned v);       /* tests: called between the compress and the commit */
 static inline uint32_t frames_free(void) { return (abytes - aused) / DC_VM_FRAME + nafree; }
 static int ready_cb(kthread_t *t, void *d) { (void)d; return t != thd_current && t->state == STATE_READY && t->prio < PRIO_MAX; }
+static int bg_yield(void) {                     /* dc_lz_yield during anon_evict's compress: another thread wants the CPU and a
+                                                 * frame is still free (with none, finishing beats a fault-path store) */
+    int o = irq_disable(), y = frames_free() && thd_each(ready_cb, NULL);
+    irq_restore(o);
+    return y;
+}
 static void *anon_evict(void *a) {
     (void)a;
     for (;;) {
@@ -1292,22 +1345,30 @@ static void *anon_evict(void *a) {
             if ((x = zr_reclaim_(&v, &h1))) { afree[nafree++] = x | 0x80000000u; bg.cheap++; irq_restore(o); continue; }
             uint32_t own = v != ~0u ? fown[v] : NOWN, f = (uint32_t)(uintptr_t)apool + (v << 16), sf = own != NOWN ? anon_frame_raw() : 0;
             int spv = own != NOWN && sp_ok(&reg[own >> 16], own & 0xFFFFu);
+            bg_v = sf ? v : ~0u; bg_touched = 0;         /* in flight: any change of the frame from now on rejects the commit */
             irq_restore(o);
             if (!sf) break;
             uint64_t t0 = timer_ns_gettime64();
             uint32_t len = 0, ab[2 * NSUBB];
+            dc_lz_aborted = 0; dc_lz_yield = bg_yield;
             if (spv) { fhash_ab(f, ab); len = pt_make_to(f, 0xFFFFu, ab, (uint8_t *)(uintptr_t)sf, DC_ZR_MAXLEN); }   /* SP blob */
-            if (!len) { spv = 0; len = dc_lz_compress((const uint8_t *)(uintptr_t)f, (uint8_t *)(uintptr_t)sf, DC_ZR_MAXLEN - ZT_AB); }
+            if (!len && !dc_lz_aborted) { spv = 0; len = dc_lz_compress((const uint8_t *)(uintptr_t)f, (uint8_t *)(uintptr_t)sf, DC_ZR_MAXLEN - ZT_AB); }
+            dc_lz_yield = NULL;
             bg.ns += timer_ns_gettime64() - t0;
+            if (dc_lz_aborted) {                         /* a thread became READY: the frame back, the victim is picked again later */
+                o = irq_disable(); bg_v = ~0u; afree[nafree++] = sf | 0x80000000u; bg.yield++; irq_restore(o);
+                break;
+            }
             if (bg_mid) bg_mid(v);
             o = irq_disable();
-            if (fown[v] == own && !(fref[v] & FR_REF) && !(fpin[v] && (uint32_t)(now_ms() - fpin[v]) < PIN_MS) && (fhash_ab(f, ab), ab_hash(ab, NULL)) == h1) {
+            if (fown[v] == own && !bg_touched && !(fref[v] & FR_REF) && !(fpin[v] && (uint32_t)(now_ms() - fpin[v]) < PIN_MS) && (fhash_ab(f, ab), ab_hash(ab, NULL)) == h1) {
                 int st = zr_store_p(v, 1, (uint8_t *)(uintptr_t)sf, len, ab, spv);
                 if (st > 0) bg.ev++;
                 else if (!st) { fref[v] = FR_REF | FR_NZ | (fref[v] & FR_RR); fseen[v] = now64(); bg.nz++; }
                 else fref[v] = FR_REF | (fref[v] & FR_RR);
                 tlb_flush_dyn();
             } else bg.raced++;
+            bg_v = ~0u;
             afree[nafree++] = sf | 0x80000000u;
             irq_restore(o);
         }
@@ -1348,6 +1409,7 @@ static void anon_load(region_t *r, uint32_t off) {
     if (fref && r->ashift == 16) {
         if (fref[fi] & FR_PF) { fref[fi] &= ~FR_PF; pfs.hit++; pf_event(r, off >> 16); }   /* a prefetch saved this fault's restore */
         fref[fi] |= FR_REF;
+        bg_mark(fi);
         if (ftrk && ftrk[fi] && (ftrk[fi] >> 16) == (((((uint32_t)(r - reg) << 16) | (off >> 16)) + 1u) & 0xFFFFu)) {   /* touch census */
             if ((uint16_t)(now64() - ftrt[fi]) >= TRK64) {
                 trk_end(fi, r, off >> 16);
@@ -1368,6 +1430,196 @@ static void anon_load(region_t *r, uint32_t off) {
         ldtlb_d(r->va + (off & ~0xFFFFu), r->apt[off >> 16], DC_VM_64K, DC_VM_RW, r->cached,
                !(r->pst && (r->pst[off >> 16] == PST_CLEAN || r->pst[off >> 16] == PST_TEX || (fref && (fref[fi] & FR_NZ)))));
 }
+/* ---- TLB-miss fast path: a resident 64 KiB ANON page is refilled in the exception vector itself ----
+ * KOS sends every TLB miss through _irq_save_regs (all GPRs, both FPU banks, control registers saved and restored, ~200
+ * instructions), irq_handle_exception, the fault hook chain (dc_mips_rt.c: hw_emulate, dc_vm_owns) and miss() -> find()
+ * -> anon_load. Most ANON misses are refills of resident pages (the UTLB has 64 entries, the game touches more 64 KiB
+ * pages than that, and every eviction sweep flushes it). dc_vm_vbr is a copy of the KOS vector table whose TLB-miss
+ * vector does exactly what miss() + anon_load do for such a page -- atw = awin, fref |= FR_REF, bg_mark, D bit from
+ * pst / FR_NZ, LDTLB, dc_vm_stats.miss_anon++ -- in register bank 1 (free in a vector: SR.RB = 1, the thread runs in
+ * bank 0) with SR.BL = 1, touching only P1 / P4 addresses, and returns with RTE. Anything else goes to _irq_save_regs
+ * exactly as before: another region kind, a non-resident page (restore, SP part, dropped file page), a prefetched frame
+ * (FR_PF: the C path counts the hit), a frame under the 4 KiB touch census (ftrk), or vmf.off set (no frame tracking,
+ * 1 MiB grain). A fault inside a KOS handler (bank 1 live) cannot happen: handlers touch P1 only (KOS has no nested
+ * TLB misses either). */
+typedef struct { uint32_t va, size; uint32_t *apt; uint8_t *pst; uint16_t *atw; } vmf_rg_t;
+#define VMF_NRG 4u
+struct dc_vm_fast {                     /* offsets are used by the vector below */
+    uint32_t off;                       /* 0: nonzero = every miss takes the C path */
+    uint32_t nrg;                       /* 4 */
+    uint32_t poolpa;                    /* 8: apool & 0x1FFFFFFF */
+    uint8_t *fref;                      /* 12 */
+    uint16_t *awin;                     /* 16 */
+    uint32_t ptel;                      /* 20: PTEL bits other than PPN and D (V, SZ 64 KiB, PR RW, C, SH) */
+    unsigned *bgv;                      /* 24 */
+    volatile uint8_t *bgt;              /* 28 */
+    uint32_t *nmiss;                    /* 32: &dc_vm_stats.miss_anon */
+    uint32_t *ftrk;                     /* 36 */
+    uint32_t hits;                      /* 40: misses served by the vector */
+    vmf_rg_t rg[VMF_NRG];               /* 44, 20 bytes each */
+};
+struct dc_vm_fast dc_vm_fast = { .off = 1 };
+_Static_assert(__builtin_offsetof(struct dc_vm_fast, rg) == 44 && sizeof(vmf_rg_t) == 20, "dc_vm_fast layout (vector)");
+_Static_assert(PST_CLEAN == 1 && PST_TEX == 3 && FR_REF == 1 && FR_NZ == 2 && FR_PF == 0x80, "dc_vm_fast constants (vector)");
+static void vmf_add(const region_t *r) {               /* a 64 KiB ANON region (or alias) the vector serves */
+    if (r->kind != K_ANON || r->ashift != 16 || dc_vm_fast.nrg >= VMF_NRG) return;
+    vmf_rg_t *g = &dc_vm_fast.rg[dc_vm_fast.nrg];
+    g->va = r->va; g->size = r->size; g->apt = r->apt; g->pst = r->pst; g->atw = r->atw;
+    dc_vm_fast.poolpa = (uint32_t)(uintptr_t)apool & 0x1FFFFFFFu; dc_vm_fast.fref = fref; dc_vm_fast.awin = &awin;
+    dc_vm_fast.ptel = 0x100u | ((uint32_t)(DC_VM_64K & 2) << 6) | ((uint32_t)DC_VM_RW << 5) | ((uint32_t)(DC_VM_64K & 1) << 4) | (1u << 3) | 0x2u;
+    dc_vm_fast.bgv = &bg_v; dc_vm_fast.bgt = &bg_touched; dc_vm_fast.nmiss = &dc_vm_stats.miss_anon; dc_vm_fast.ftrk = ftrk;
+    int o = irq_disable();
+    dc_vm_fast.nrg++;
+    dc_vm_fast.off = !fref || agrain != DC_VM_FRAME || !r->cached || r->prot != DC_VM_RW;
+    irq_restore(o);
+}
+__asm__(
+"    .section .text.dc_vm_vbr,\"ax\"\n"
+"    .align 5\n"
+"    .global _dc_vm_vbr\n"
+"_dc_vm_vbr:\n"
+"    .org    0x100\n"                    /* general exceptions: as KOS */
+"    nop\n"
+"    mov.l   .Lvb_save1,r0\n"
+"    jmp     @r0\n"
+"    mov     #1,r4\n"
+"    .align 2\n"
+".Lvb_save1:\n"
+"    .long   _irq_save_regs\n"
+"    .org    0x400\n"                    /* TLB miss */
+"    nop\n"
+"    mov.l   .Lvb_fast,r2\n"
+"    mov.l   @r2,r0\n"
+"    tst     r0,r0\n"
+"    bf      .Lvb_slow\n"
+"    mov.l   @(4,r2),r6\n"
+"    mov.l   .Lvb_tea,r1\n"
+"    mov.l   @r1,r1\n"
+"    mov     r2,r3\n"
+"    add     #44,r3\n"
+".Lvb_rg:\n"
+"    tst     r6,r6\n"
+"    bt      .Lvb_slow\n"
+"    mov.l   @r3,r4\n"
+"    mov     r1,r5\n"
+"    sub     r4,r5\n"
+"    mov.l   @(4,r3),r4\n"
+"    cmp/hs  r4,r5\n"
+"    bf      .Lvb_in\n"
+"    add     #20,r3\n"
+"    bra     .Lvb_rg\n"
+"    add     #-1,r6\n"
+".Lvb_in:\n"                            /* r1 va, r2 vmf, r3 region, r5 offset */
+"    mov     r5,r0\n"
+"    shlr16  r0\n"
+"    mov     r0,r7\n"                    /* r7 page */
+"    shll2   r0\n"
+"    mov.l   @(8,r3),r4\n"
+"    mov.l   @(r0,r4),r4\n"              /* r4 frame (physical), 0 = not resident */
+"    tst     r4,r4\n"
+"    bt      .Lvb_slow\n"
+"    mov.l   @(8,r2),r0\n"
+"    mov     r4,r5\n"
+"    sub     r0,r5\n"
+"    shlr16  r5\n"                       /* r5 frame index */
+"    mov.l   @(36,r2),r6\n"
+"    tst     r6,r6\n"
+"    bt      .Lvb_nt\n"
+"    mov     r5,r0\n"
+"    shll2   r0\n"
+"    mov.l   @(r0,r6),r0\n"
+"    tst     r0,r0\n"
+"    bf      .Lvb_slow\n"                /* 4 KiB touch census on this frame */
+".Lvb_nt:\n"
+"    mov.l   @(12,r2),r6\n"
+"    add     r5,r6\n"
+"    mov.b   @r6,r0\n"
+"    cmp/pz  r0\n"
+"    bf      .Lvb_slow\n"                /* FR_PF */
+"    or      #1,r0\n"
+"    mov.b   r0,@r6\n"                   /* FR_REF; r0 keeps fref for FR_NZ */
+"    mov.l   @(24,r2),r6\n"
+"    mov.l   @r6,r6\n"
+"    cmp/eq  r5,r6\n"
+"    bf      .Lvb_nb\n"
+"    mov.l   @(28,r2),r6\n"
+"    mov     #1,r5\n"
+"    mov.b   r5,@r6\n"                   /* bg_mark */
+".Lvb_nb:\n"
+"    mov.l   @(16,r3),r6\n"
+"    tst     r6,r6\n"
+"    bt      .Lvb_na\n"
+"    mov.l   @(16,r2),r5\n"
+"    mov.w   @r5,r5\n"
+"    add     r7,r6\n"
+"    add     r7,r6\n"
+"    mov.w   r5,@r6\n"                   /* atw[page] = awin */
+".Lvb_na:\n"
+"    mov     #4,r5\n"                    /* D = 1 */
+"    mov.l   @(12,r3),r6\n"
+"    tst     r6,r6\n"
+"    bt      .Lvb_d\n"
+"    tst     #2,r0\n"
+"    bf      .Lvb_d0\n"                  /* FR_NZ: D = 0 */
+"    add     r7,r6\n"
+"    mov.b   @r6,r0\n"
+"    cmp/eq  #1,r0\n"                    /* PST_CLEAN */
+"    bt      .Lvb_d0\n"
+"    cmp/eq  #3,r0\n"                    /* PST_TEX */
+"    bf      .Lvb_d\n"
+".Lvb_d0:\n"
+"    mov     #0,r5\n"
+".Lvb_d:\n"
+"    mov.l   @(20,r2),r6\n"
+"    or      r6,r4\n"
+"    or      r5,r4\n"                    /* PTEL */
+"    mov.l   .Lvb_pteh,r6\n"
+"    mov.l   @r6,r0\n"
+"    extu.b  r0,r0\n"
+"    mov.l   .Lvb_hi,r5\n"
+"    and     r5,r1\n"
+"    or      r0,r1\n"
+"    mov.l   r1,@r6\n"                   /* PTEH: VPN of the 64 KiB page, ASID kept */
+"    mov.l   r4,@(4,r6)\n"               /* PTEL */
+"    mov     #0,r0\n"
+"    mov.l   r0,@(52,r6)\n"              /* PTEA */
+"    ldtlb\n"
+"    nop\n"
+"    mov.l   @(32,r2),r6\n"
+"    mov.l   @r6,r0\n"
+"    add     #1,r0\n"
+"    mov.l   r0,@r6\n"                   /* dc_vm_stats.miss_anon++ */
+"    mov.l   @(40,r2),r0\n"
+"    add     #1,r0\n"
+"    mov.l   r0,@(40,r2)\n"             /* dc_vm_fast.hits++ */
+"    rte\n"
+"    nop\n"
+".Lvb_slow:\n"
+"    mov.l   .Lvb_save2,r0\n"
+"    jmp     @r0\n"
+"    mov     #2,r4\n"
+"    .align 2\n"
+".Lvb_save2:\n"
+"    .long   _irq_save_regs\n"
+".Lvb_fast:\n"
+"    .long   _dc_vm_fast\n"
+".Lvb_tea:\n"
+"    .long   0xFF00000C\n"
+".Lvb_pteh:\n"
+"    .long   0xFF000000\n"
+".Lvb_hi:\n"
+"    .long   0xFFFF0000\n"
+"    .org    0x600\n"                    /* interrupts: as KOS */
+"    nop\n"
+"    mov.l   .Lvb_save3,r0\n"
+"    jmp     @r0\n"
+"    mov     #3,r4\n"
+"    .align 2\n"
+".Lvb_save3:\n"
+"    .long   _irq_save_regs\n"
+"    .previous\n"
+);
+extern char dc_vm_vbr[];
 /* Give back the frames of the backed 64 KiB pages that lie wholly inside [va, va+size) (64 KiB grain regions only;
  * 4 KiB and 1 MiB-grain regions are left alone). The pages read as zero again on their next touch. Caller: the game
  * heap release (src/mem/dc_heaprel.c) for memory the game's allocator holds as free and no allocated block covers.
@@ -1418,14 +1670,16 @@ int dc_vm_anon_pool(void *p, uint32_t bytes, int grain) {
         if (!fref || !fpin || !fkh || !fseen) { free(fown); free(fref); free(fpin); free(fkh); free(fseen); fown = NULL; fref = NULL; fpin = NULL; fkh = NULL; fseen = NULL; }
         else {
             memset(fown, 0xFF, zn * 4);
-            zscratch = (uint8_t *)(uintptr_t)anon_frame_raw();       /* 64 KiB: 32 KiB compress output, 32 KiB block store metadata */
-            dc_zr_init(zscratch + DC_ZR_MAXLEN, DC_VM_FRAME - DC_ZR_MAXLEN);
+            zscratch = (uint8_t *)(uintptr_t)anon_frame_raw();       /* 64 KiB: 32 KiB compress output, the block store
+                                                                      * metadata, the dc_vm_peek snapshot lines */
+            dc_zr_init(zscratch + DC_ZR_MAXLEN, DC_ZR_META);
+            xln = (uint8_t (*)[XL])(void *)(zscratch + DC_ZR_MAXLEN + DC_ZR_META);
             zs.win_ns = timer_ns_gettime64();
             printf("zram: enabled, %u frames tracked, scratch %08lx\n", zn, (unsigned long)(uintptr_t)zscratch);
             static kthread_attr_t at = { .create_detached = true, .stack_size = 6144, .prio = PRIO_DEFAULT, .label = "anonrate" };
             thd_create_ex(&at, anon_rate, NULL);
             static kthread_attr_t ae = { .create_detached = true, .stack_size = 6144, .prio = PRIO_MAX, .label = "anonevict" };
-            thd_create_ex(&ae, anon_evict, NULL);
+            bg_thd = thd_create_ex(&ae, anon_evict, NULL);
         }
     }
     return 0;
@@ -1552,8 +1806,8 @@ void *dc_vm_anon_carve(uint32_t bytes) {
             } else { cv[0].used = 1; ret = apool + cv[0].off; got = cv[0].size; }   /* ...or all of it */
         }
     }
-    if (!ret && agrain == DC_VM_FRAME && afree && nafree && nafree <= LOOSE_SCAN) {
-        uint32_t k = n >> 16, m = nafree;
+    if (!ret && agrain == DC_VM_FRAME && afree && zscratch && nafree && nafree <= LOOSE_SCAN) {
+        uint32_t k = n >> 16, m = nafree, *lscan = (uint32_t *)(void *)zscratch;
         int slot = -1;
         for (int i = 0; i < NLOOSE && slot < 0; i++) if (!lb[i].size) slot = i;
         if (slot >= 0 && m >= k) {
@@ -1640,6 +1894,7 @@ int dc_vm_add_anon(uint32_t va, uint32_t size) {
         if ((r->spi = calloc(size >> 16, 4))) { r->spx = r->spi + (size >> 16); r->spl = (uint16_t *)(uintptr_t)(r->spi + 2 * (size >> 16)); }
     }
     r->ashift = 16;
+    vmf_add(r);
     /* test harness (tools/input/input_engine.c in_anon_pa): reads PS2 data through this live page table */
     printf("vmem: anon table va %08lx size %08lx shift %u apt %08lx\n", (unsigned long)va, (unsigned long)size, 16u,
            (unsigned long)(uintptr_t)apt);
@@ -1665,6 +1920,7 @@ int dc_vm_add_alias(uint32_t va, int id) {
     if (agrain == (1u << 20) && ((va ^ reg[id].va) & 0xFFFFFu)) return -1;   /* same 1 MiB phase as the region */
     reg[nreg] = reg[id];
     reg[nreg].va = va;
+    vmf_add(&reg[nreg]);
     return nreg++;
 }
 int dc_vm_anon_peek(uint32_t va, uint32_t *pa) {
@@ -1680,12 +1936,12 @@ void dc_vm_anon_report(void) {
     uint32_t p = dc_vm_stats.anon_pages;
     uint32_t p4 = dc_vm_stats.anon_4k_pages, kib = p * 64 + p4 * 4;
     printf("vmem: anon %lu pages backed (%lu KiB; %lu of them 4 KiB pages) in %lu of %lu frames (grain %lu KiB), dma-backed %lu,"
-           " zero fill %lu us (%lu us per 64 KiB); misses: anon %lu direct %lu paged-resident %lu; carved %lu KiB in %d blocks;"
+           " zero fill %lu us (%lu us per 64 KiB); misses: anon %lu (vector %lu) direct %lu paged-resident %lu; carved %lu KiB in %d blocks;"
            " released %lu, frames high water %lu\n",
            (unsigned long)(p + p4), (unsigned long)kib, (unsigned long)p4, (unsigned long)dc_vm_stats.anon_frames_used,
            (unsigned long)dc_vm_stats.anon_frames, (unsigned long)(agrain >> 10), (unsigned long)dc_vm_stats.anon_dma_backed,
            (unsigned long)(dc_vm_stats.anon_zero_ns / 1000), (unsigned long)(kib ? dc_vm_stats.anon_zero_ns / 1000 * 64 / kib : 0),
-           (unsigned long)dc_vm_stats.miss_anon, (unsigned long)dc_vm_stats.miss_direct,
+           (unsigned long)dc_vm_stats.miss_anon, (unsigned long)dc_vm_fast.hits, (unsigned long)dc_vm_stats.miss_direct,
            (unsigned long)dc_vm_stats.miss_paged_resident, (unsigned long)(carved >> 10), ncv,
            (unsigned long)dc_vm_stats.anon_released, (unsigned long)dc_vm_stats.anon_frames_hw);
     dc_vm_zram_report();
@@ -1758,10 +2014,10 @@ uint32_t dc_vm_phys(uint32_t va, uint32_t *run) {
         int o = irq_disable();
         uint32_t had = r->apt[page], pa = anon_back(r, off, 1);
         if (!had && pa) dc_vm_stats.anon_dma_backed++;
-        if (pa && fpin && sh == 16) fpin[fidx(pa)] = now_ms() | 1u;       /* DMA / P1 copy: not evictable for PIN_MS */
+        if (pa && fpin && sh == 16) { fpin[fidx(pa)] = now_ms() | 1u; bg_mark(fidx(pa)); }   /* DMA / P1 copy: not evictable for PIN_MS */
         if (pa && run) {                                 /* extend over following backed, physically adjacent pages */
             uint32_t n = pg - (off & (pg - 1));
-            for (uint32_t q = page + 1; q < np && r->apt[q] == pa + (q - page) * pg; q++) { n += pg; if (fpin && sh == 16) fpin[fidx(r->apt[q])] = now_ms() | 1u; }
+            for (uint32_t q = page + 1; q < np && r->apt[q] == pa + (q - page) * pg; q++) { n += pg; if (fpin && sh == 16) { fpin[fidx(r->apt[q])] = now_ms() | 1u; bg_mark(fidx(r->apt[q])); } }
             *run = n;
         }
         irq_restore(o);
@@ -1932,6 +2188,7 @@ static int file_refill(region_t *r, uint32_t pg, uint32_t pc) {
         r->pst[pg] = dh ? PST_DIRTIED : PST_CLEAN;       /* CLEAN: D=0 from the next miss, a store makes it DIRTIED */
         fown[fidx(f)] = ((uint32_t)(r - reg) << 16) | pg;
         fref[fidx(f)] = FR_REF | FR_RR;
+        bg_mark(fidx(f));
         fseen[fidx(f)] = now64();
         dc_vm_stats.anon_pages++;
         if (bad) {
@@ -2267,13 +2524,13 @@ static void ad_pass(void) {
 }
 static void *anon_rate(void *a) {
     (void)a;
-    uint32_t l_st = 0, l_rs = 0, l_dr = 0, l_rr = 0;
+    uint32_t l_st = 0, l_rs = 0, l_dr = 0, l_rr = 0, l_ma = 0, l_mv = 0;
     uint64_t l_cpu = 0, l_rns = 0, t0 = timer_ms_gettime64();
     for (;;) {
         thd_sleep(2000);
         ad_pass();
         uint64_t t1 = timer_ms_gettime64(), cpu = zs.cns + zs.rns + zs.dns, rns = fs.rr_ns;
-        uint32_t st = zs.stored, rs = zs.restored, dr = fs.drops, rr = fs.rereads, ms = (uint32_t)(t1 - t0);
+        uint32_t st = zs.stored, rs = zs.restored, dr = fs.drops, rr = fs.rereads, ms = (uint32_t)(t1 - t0), ma = dc_vm_stats.miss_anon, mv = dc_vm_fast.hits;
         if (ms && (st != l_st || rs != l_rs || dr != l_dr || rr != l_rr)) {
             unsigned fp = 0, fd = 0, nz = 0;
             for (unsigned i = 0; i < zn; i++) if (fown[i] != NOWN && (fref[i] & FR_NZ)) nz++;
@@ -2286,14 +2543,15 @@ static void *anon_rate(void *a) {
             }
             uint32_t zms = (uint32_t)((cpu - l_cpu) / 1000000u), rms = (uint32_t)((rns - l_rns) / 1000000u);
             printf("anon: rate st %lu rs %lu drop %lu reread %lu /s (%lu/%lu/%lu/%lu in %lu ms) cpu %lu ms/s (zram %lu ms, reread %lu ms,"
-                   " max reread %lu ms) | file pages %u resident %u dropped, frames free %lu, reread fail %lu bad %lu, written %lu, delta %lu (%lu KiB) drops %lu rereads %lu big %lu | kept %lu (%lu KiB) clean re-evictions %lu changed %lu | store %lu pages %lu KiB in %lu zframes, nz %u\n",
+                   " max reread %lu ms) | file pages %u resident %u dropped, frames free %lu, reread fail %lu bad %lu, written %lu, delta %lu (%lu KiB) drops %lu rereads %lu big %lu | kept %lu (%lu KiB) clean re-evictions %lu changed %lu | store %lu pages %lu KiB in %lu zframes, nz %u | refills %lu/s (vector %lu/s)\n",
                    (unsigned long)((st - l_st) * 1000u / ms), (unsigned long)((rs - l_rs) * 1000u / ms), (unsigned long)((dr - l_dr) * 1000u / ms),
                    (unsigned long)((rr - l_rr) * 1000u / ms), (unsigned long)(st - l_st), (unsigned long)(rs - l_rs), (unsigned long)(dr - l_dr),
                    (unsigned long)(rr - l_rr), (unsigned long)ms, (unsigned long)((zms + rms) * 1000u / ms), (unsigned long)zms, (unsigned long)rms,
                    (unsigned long)(fs.rr_max / 1000000u), fp, fd, (unsigned long)((abytes - aused) / DC_VM_FRAME + nafree), (unsigned long)fs.rr_fail, (unsigned long)fs.rr_bad, (unsigned long)fs.hashmiss,
                    (unsigned long)zs.dcur, (unsigned long)(zs.dbytes >> 10), (unsigned long)fs.ddrops, (unsigned long)fs.drr, (unsigned long)fs.dbig,
                    (unsigned long)zs.kcur, (unsigned long)(zs.kbytes >> 10), (unsigned long)zs.khit, (unsigned long)zs.kmiss,
-                   (unsigned long)zs.pcur, (unsigned long)(zs.bytes >> 10), (unsigned long)dc_zr_frames(), nz);
+                   (unsigned long)zs.pcur, (unsigned long)(zs.bytes >> 10), (unsigned long)dc_zr_frames(), nz,
+                   (unsigned long)((ma - l_ma) * 1000u / ms), (unsigned long)((mv - l_mv) * 1000u / ms));
             anon_attr();
             if (zs.kmiss) {
                 printf("anon: kchg (changed re-evictions by changed 4 KiB sub-blocks 0-16)");
@@ -2326,17 +2584,17 @@ static void *anon_rate(void *a) {
             }
             if (pfs.pf) printf("anon: prefetch %lu (%lu ms) hit %lu wasted %lu\n", (unsigned long)pfs.pf, (unsigned long)(pfs.ns / 1000000u),
                                (unsigned long)pfs.hit, (unsigned long)pfs.waste);
-            if (bg.ev | bg.cheap | bg.sync) printf("anon: bg evict: compressed %lu (%lu ms, IRQs on) cheap %lu sync %lu raced %lu refused %lu, free frames %lu"
+            if (bg.ev | bg.cheap | bg.sync) printf("anon: bg evict: compressed %lu (%lu ms wall, IRQs on; thread cpu %lu ms) cheap %lu sync %lu raced %lu refused %lu yielded %lu, free frames %lu"
                                                    " | zframes %lu compacted %lu, free blocks %lu | zero-fill backings %lu\n",
-                                                   (unsigned long)bg.ev, (unsigned long)(bg.ns / 1000000u), (unsigned long)bg.cheap, (unsigned long)bg.sync,
-                                                   (unsigned long)bg.raced, (unsigned long)bg.nz, (unsigned long)frames_free(), (unsigned long)dc_zr_frames(),
+                                                   (unsigned long)bg.ev, (unsigned long)(bg.ns / 1000000u), (unsigned long)(bg_thd ? thd_get_cpu_time(bg_thd) : 0), (unsigned long)bg.cheap, (unsigned long)bg.sync,
+                                                   (unsigned long)bg.raced, (unsigned long)bg.nz, (unsigned long)bg.yield, (unsigned long)frames_free(), (unsigned long)dc_zr_frames(),
                                                    (unsigned long)bg.compact, (unsigned long)dc_zr_free_blocks(), (unsigned long)bg.zfill);
             if (ad.q) printf("anon: ad queued %lu made %lu refused %lu nofit %lu raced %lu | held %lu (%lu KiB) drops %lu | %lu ms\n", (unsigned long)ad.q,
                              (unsigned long)ad.made, (unsigned long)ad.refused, (unsigned long)ad.nofit, (unsigned long)ad.raced, (unsigned long)ad.cur,
                              (unsigned long)(ad.bytes >> 10), (unsigned long)ad.drops, (unsigned long)ad.ms);
             l_st = st; l_rs = rs; l_dr = dr; l_rr = rr;
         }
-        l_cpu = cpu; l_rns = rns; t0 = t1;
+        l_cpu = cpu; l_rns = rns; t0 = t1; l_ma = ma; l_mv = mv;
     }
     return NULL;
 }
@@ -2430,6 +2688,13 @@ int dc_vm_init(void *frame_pool, unsigned nframes) {
     irq_set_handler(EXC_DTLB_MISS_WRITE, miss, NULL);
     irq_set_handler(EXC_INITIAL_PAGE_WRITE, iwrite, NULL);
     irq_set_handler(IRQ_TRAP_CODE(VM_RESUME_TRAP), resume_trap, NULL);
+    {   /* TLB-miss fast path (dc_vm_vbr above): only over the stock KOS vector table */
+        extern char irq_vma_table[];
+        uint32_t vbr;
+        __asm__ volatile("stc vbr,%0" : "=r"(vbr));
+        if (vbr == (uint32_t)(uintptr_t)irq_vma_table) __asm__ volatile("ldc %0,vbr" :: "r"(dc_vm_vbr) : "memory");
+        else printf("vmem: VBR %08lx is not the KOS table: no TLB-miss fast path\n", (unsigned long)vbr);
+    }
     irq_restore(o);
     return 0;
 }
