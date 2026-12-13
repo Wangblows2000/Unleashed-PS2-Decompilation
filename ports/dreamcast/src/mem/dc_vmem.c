@@ -91,7 +91,7 @@ static void anon_used_update(void) {
  * put back after the re-read. */
 static dc_vm_refill_fn refill_fn;
 static mutex_t refill_mtx = MUTEX_INITIALIZER;
-static struct { uint32_t drops, rereads, rr_fail, rr_bad, forgot, prefill, hashmiss, ddrops, drr, dbig; uint64_t rr_ns, rr_max; } fs;
+static struct { uint32_t drops, rereads, rr_fail, rr_bad, forgot, prefill, hashmiss, ddrops, drr, dbig, rr_wait, rr_retry; uint64_t rr_ns, rr_max; } fs;
 #define DELTA_MAX 8u                    /* changed 4 KiB sub-blocks of a delta drop (32 KiB: the compress scratch) */
 #define FCOLD_MS 10000u                 /* a re-read page (FR_RR) the codec refuses is dropped again only after this long unseen:
                                          * a re-read is a disc read + inflate (~100 ms), a frame for the working set saves
@@ -301,7 +301,7 @@ static void pf_event(region_t *r, uint32_t page) {     /* IRQs off */
 static uint8_t *zscratch;               /* frame taken from the pool at setup: 32 KiB compress output / restore gather, then the
                                          * block store's metadata (dc_zr_init) */
 static unsigned zn, zhand;              /* frames tracked, clock hand */
-static struct { uint32_t stored, zero, restored, refused, full, bytes, pcur, zcur, hw_pcur, restore_win, store_win, nzskip, nzwrite, nzref, kcur, kbytes, khit, kmiss, dcur, dbytes, ptst, ptcur, ptfail, dead;
+static struct { uint32_t stored, zero, restored, refused, full, squeeze, squeezed, bytes, pcur, zcur, hw_pcur, restore_win, store_win, nzskip, nzwrite, nzref, kcur, kbytes, khit, kmiss, dcur, dbytes, ptst, ptcur, ptfail, dead;
                 uint64_t cns, rns, dns, win_ns, win_cpu, max_rest, max_recl; uint32_t kfree_low; } zs;
 static inline unsigned fidx(uint32_t f) { return ((f & 0x1FFFFFFFu) - ((uint32_t)(uintptr_t)apool & 0x1FFFFFFFu)) >> 16; }
 /* anon_evict's in-flight frame (compressed with IRQs on) and its sticky touched flag: set by every way the frame's bytes
@@ -394,10 +394,16 @@ static uint32_t anon_frame_raw(void) {                   /* one 64 KiB frame (P1
     return f;
 }
 static uint32_t sp_shrink(void);
-static uint32_t anon_frame(void) {                      /* a frame; the coldest ANON page goes to the compressed store when the pool is empty */
+static uint32_t zr_squeeze(void);
+static uint32_t anon_frame_opt(void) {                  /* a frame for optional work (prefetch, AD): the clock, the slabs */
     uint32_t f = anon_frame_raw();
-    if (!f && fown) f = zr_reclaim();
+    if (!f && fown) f = zr_reclaim();                    /* the coldest ANON page goes to the compressed store */
     if (!f && fown) f = sp_shrink();                     /* nothing else to take: a slab's parts go back to their blobs */
+    return f;
+}
+static uint32_t anon_frame(void) {                      /* a frame for a fault or a re-read: + the caches, any CLEAN file page */
+    uint32_t f = anon_frame_opt();
+    if (!f && fown) f = zr_squeeze();
     return f;
 }
 dc_vm_stats_t dc_vm_stats;
@@ -958,7 +964,7 @@ static uint32_t anon_back(region_t *r, uint32_t off, int purge) {
  * dc_vm_phys handed out in the last PIN_MS (DMA / P1 copies run without the MMU), pages that do not compress to
  * DC_ZR_MAXLEN. */
 static uint32_t zr_restore(region_t *r, uint32_t off, int purge, int pf) {   /* pf: a prefetch (anon_evict), not a fault */
-    uint32_t page = off >> 16, f = anon_frame();
+    uint32_t page = off >> 16, f = pf ? anon_frame_opt() : anon_frame();
     if (!f) return 0;
     uint64_t t0 = timer_ns_gettime64();
     uint16_t h = r->czh[page];
@@ -1271,11 +1277,46 @@ static uint32_t zr_reclaim_(unsigned *bgv, uint32_t *bgh) {
     }
     if (changed || cleared) tlb_flush_dyn();
     if (out) fown[fidx(out)] = NOWN;
-    else if (!bgv) { zs.full++; printf("zram: full (pages %lu zero %lu, %lu KiB packed, %lu zframes, %lu refused)\n", (unsigned long)zs.pcur, (unsigned long)zs.zcur,
+    else if (!bgv && (++zs.full <= 16 || !(zs.full & 255))) { printf("zram: full #%lu (pages %lu zero %lu, %lu KiB packed, %lu zframes, %lu refused)\n", (unsigned long)zs.full, (unsigned long)zs.pcur, (unsigned long)zs.zcur,
                              (unsigned long)(zs.bytes >> 10), (unsigned long)dc_zr_frames(), (unsigned long)zs.refused); }
     { uint64_t d = timer_ns_gettime64() - rt0; if (d > zs.max_recl) zs.max_recl = d; }
     irq_restore(o);
     return out;
+}
+/* ---- last resort for a demand frame (anon_frame: a fault, a re-read) when the clock and the slabs found none ----
+ * The compressed store's caches go first -- retained copies of resident pages (kept: their next eviction compresses
+ * again) and ADs (their page's next drop makes a new one) -- and its holes are compacted out, zframes back to the pool;
+ * the clock then runs once more (the store has room again). Last, CLEAN file pages that are not DMA-pinned are dropped
+ * whatever their use, in clock order, until one frame is free (re-read on their next touch). It fails only when the
+ * pool holds nothing but live compressed data and pages that are incompressible, stored to or pinned: memory really
+ * exhausted. Optional work (prefetch, AD) never comes here (anon_frame_opt). DRAGOON (0x57) b55: the pool ran dry with
+ * 511 KiB of retained copies in the store. IRQs off. */
+static uint32_t zr_squeeze(void) {
+    int o = irq_disable();
+    uint32_t f, now = now_ms(), kb = zs.kbytes, adb = ad.bytes, zf0 = dc_zr_frames(), nd = 0;
+    zs.squeeze++;
+    for (unsigned i = 0; i < zn; i++) {
+        uint32_t own = fown[i];
+        if (own == NOWN) continue;
+        region_t *r = &reg[own >> 16];
+        if (r->kind == K_ANON && r->ashift == 16 && r->czh) zr_unkeep(r, own & 0xFFFFu);
+    }
+    for (unsigned k = 0; k < NSBH; k++) if (adh[k]) ad_free(k);
+    while (dc_zr_compact()) for (uint32_t zf; (zf = dc_zr_reap()); ) afree[nafree++] = zf | 0x80000000u;
+    if (!(f = anon_frame_raw())) f = zr_reclaim();
+    for (unsigned k = 0; !f && k < zn; k++) {
+        unsigned i = zhand + k < zn ? zhand + k : zhand + k - zn;
+        if (!ffile(i) || (fpin[i] && (uint32_t)(now - fpin[i]) < PIN_MS)) continue;
+        if (fdrop(i, 0)) { nd++; f = anon_frame_raw(); }
+    }
+    if (nd) tlb_flush_dyn();
+    zs.squeezed += f != 0;
+    if (zs.squeeze <= 32 || !(zs.squeeze & 63))
+        printf("anon: squeeze %lu: kept %lu KiB + AD %lu KiB freed, zframes %lu -> %lu, file pages dropped %lu: %s\n", (unsigned long)zs.squeeze,
+               (unsigned long)((kb - zs.kbytes) >> 10), (unsigned long)((adb - ad.bytes) >> 10), (unsigned long)zf0, (unsigned long)dc_zr_frames(),
+               (unsigned long)nd, f ? "frame" : "NONE (pool exhausted)");
+    irq_restore(o);
+    return f;
 }
 /* ---- background evictor: keeps BG_RESERVE frames free in the EE's idle time, so a fault only decodes and maps ----
  * A thread at PRIO_MAX (no KOS ageing; idle is PRIO_MAX + 1). KOS switches to any READY thread at a tick or timer wake,
@@ -1294,6 +1335,7 @@ static inline uint32_t frames_free(void) { return (abytes - aused) / DC_VM_FRAME
 static int ready_cb(kthread_t *t, void *d) { (void)d; return t != thd_current && t->state == STATE_READY && t->prio < PRIO_MAX; }
 static int bg_yield(void) {                     /* dc_lz_yield during anon_evict's compress: another thread wants the CPU and a
                                                  * frame is still free (with none, finishing beats a fault-path store) */
+    if (thd_current != bg_thd) return 0;        /* a fault-path compress that preempted the evictor's: never aborted */
     int o = irq_disable(), y = frames_free() && thd_each(ready_cb, NULL);
     irq_restore(o);
     return y;
@@ -2136,19 +2178,33 @@ static void pager_entry(fault_t *f) {
 }
 /* ---- re-read of a DROPPED file page (thread context, may block) ----
  * Frames: the page's frame plus up to two scratch frames for the reader (window + inflate context, compressed input),
- * taken from the pool for the re-read only and given back at once. The publish re-checks the record: a page released
+ * taken from the pool for the re-read only and given back at once. anon_frame squeezes the caches and CLEAN file pages
+ * when the clock finds nothing; when the three are still short (pins, the evictor's in-flight frame) they go back and
+ * the re-read waits RF_WAIT_MS at most (one DMA pin period), 10 ms at a time, unlocked. A reader error is retried once with the same frames. The publish re-checks the record: a page released
  * or rewritten (dc_vm_note_write) meanwhile keeps its new state and the frame goes back. A DELTA-DROPPED page gets its
  * changed sub-blocks back from the compressed store (IRQs off, with the publish) and must then hash to what it was when
  * dropped. 0 = page backed (or no longer DROPPED), -1 = read failed / no frame. */
+#define RF_WAIT_MS (PIN_MS + 500u)             /* past one DMA pin period: pinned frames are evictable again */
 static int file_refill(region_t *r, uint32_t pg, uint32_t pc) {
     int rc = 0;
     tcg_t tg; tcg_save(&tg);
     mutex_lock(&refill_mtx);
-    int o = irq_disable();
-    if (!fdropped(r, pg)) { irq_restore(o); mutex_unlock(&refill_mtx); tcg_restore(&tg); return 0; }
+    uint32_t f, t1, t2, waited = 0;
+    int o;
+    for (;;) {
+        o = irq_disable();
+        if (!fdropped(r, pg)) { irq_restore(o); mutex_unlock(&refill_mtx); tcg_restore(&tg); return 0; }
+        f = anon_frame(); t1 = f ? anon_frame() : 0; t2 = t1 ? anon_frame() : 0;
+        if (t2 || waited >= RF_WAIT_MS) break;
+        if (t1) afree[nafree++] = t1 | 0x80000000u;      /* short: back to the pool while this thread waits */
+        if (f) afree[nafree++] = f | 0x80000000u;
+        irq_restore(o);
+        mutex_unlock(&refill_mtx);
+        thd_sleep(10); waited += 10; fs.rr_wait++;
+        mutex_lock(&refill_mtx);
+    }
     uint32_t sa = r->fsa[pg], sb = r->fsb[pg], eo = r->feo[pg];
     uint16_t dh = r->czh ? r->czh[pg] : 0;              /* DELTA-DROPPED: the changed sub-blocks */
-    uint32_t f = anon_frame(), t1 = f ? anon_frame() : 0, t2 = t1 ? anon_frame() : 0;
     if (f) fown[fidx(f)] = NOWN;
     if (t1) fown[fidx(t1)] = NOWN;
     if (t2) fown[fidx(t2)] = NOWN;
@@ -2156,7 +2212,10 @@ static int file_refill(region_t *r, uint32_t pg, uint32_t pc) {
     irq_restore(o);
     uint64_t t0 = timer_ns_gettime64();
     if (!t2) rc = -1;
-    else rc = refill_fn((void *)(uintptr_t)f, sa, sb, eo, (void *)(uintptr_t)t1, (void *)(uintptr_t)t2);
+    else for (unsigned tr = 0; tr < 2; tr++) {
+        if (!(rc = refill_fn((void *)(uintptr_t)f, sa, sb, eo, (void *)(uintptr_t)t1, (void *)(uintptr_t)t2))) break;
+        fs.rr_retry++;
+    }
     uint32_t hv = rc ? 0 : fhash(f);
     if (!rc) dcache_wback_range(f, DC_VM_FRAME);          /* DMA readers of the page (dc_dma wbacks too) */
     uint64_t d = timer_ns_gettime64() - t0;
@@ -2202,7 +2261,13 @@ static int file_refill(region_t *r, uint32_t pg, uint32_t pc) {
         rre[rren & 15].va = r->va + (pg << 16); rre[rren & 15].pc = pc; rre[rren & 15].tid = thd_current ? (int)thd_current->tid : -1; rren++;
     } else {
         if (f) afree[nafree++] = f | 0x80000000u;
-        if (rc) fs.rr_fail++;
+        if (rc) {
+            fs.rr_fail++;
+            dbglog(DBG_ERROR, "dc_vmem: re-read of page %08lx failed: %s (file %08lx/%08lx+%lx; waited %lu ms, frames free %lu, zframes %lu, "
+                   "squeezes %lu found %lu)\n", (unsigned long)(r->va + (pg << 16)), t2 ? "reader error, twice" : "no frames", (unsigned long)sa,
+                   (unsigned long)sb, (unsigned long)eo, (unsigned long)waited, (unsigned long)((abytes - aused) / DC_VM_FRAME + nafree),
+                   (unsigned long)dc_zr_frames(), (unsigned long)zs.squeeze, (unsigned long)zs.squeezed);
+        }
     }
     if (t2) afree[nafree++] = t2 | 0x80000000u;
     if (t1) afree[nafree++] = t1 | 0x80000000u;
@@ -2491,7 +2556,7 @@ static void ad_pass(void) {
         if (i == zn) { irq_restore(o); mutex_unlock(&refill_mtx); return; }
         region_t *r = &reg[fown[i] >> 16];
         uint32_t pg = fown[i] & 0xFFFFu, slot = r->fsi[pg] - 1u, sa = r->fsa[pg], sb = r->fsb[pg], eo = r->feo[pg];
-        uint32_t f = anon_frame(), t1 = f ? anon_frame() : 0, t2 = t1 ? anon_frame() : 0;
+        uint32_t f = anon_frame_opt(), t1 = f ? anon_frame_opt() : 0, t2 = t1 ? anon_frame_opt() : 0;
         if (f) fown[fidx(f)] = NOWN;
         if (t1) fown[fidx(t1)] = NOWN;
         if (t2) fown[fidx(t2)] = NOWN;
@@ -2543,7 +2608,7 @@ static void *anon_rate(void *a) {
             }
             uint32_t zms = (uint32_t)((cpu - l_cpu) / 1000000u), rms = (uint32_t)((rns - l_rns) / 1000000u);
             printf("anon: rate st %lu rs %lu drop %lu reread %lu /s (%lu/%lu/%lu/%lu in %lu ms) cpu %lu ms/s (zram %lu ms, reread %lu ms,"
-                   " max reread %lu ms) | file pages %u resident %u dropped, frames free %lu, reread fail %lu bad %lu, written %lu, delta %lu (%lu KiB) drops %lu rereads %lu big %lu | kept %lu (%lu KiB) clean re-evictions %lu changed %lu | store %lu pages %lu KiB in %lu zframes, nz %u | refills %lu/s (vector %lu/s)\n",
+                   " max reread %lu ms) | file pages %u resident %u dropped, frames free %lu, reread fail %lu bad %lu, written %lu, delta %lu (%lu KiB) drops %lu rereads %lu big %lu | kept %lu (%lu KiB) clean re-evictions %lu changed %lu | store %lu pages %lu KiB in %lu zframes, nz %u | refills %lu/s (vector %lu/s) | squeeze %lu (found %lu), re-read waits %lu retries %lu\n",
                    (unsigned long)((st - l_st) * 1000u / ms), (unsigned long)((rs - l_rs) * 1000u / ms), (unsigned long)((dr - l_dr) * 1000u / ms),
                    (unsigned long)((rr - l_rr) * 1000u / ms), (unsigned long)(st - l_st), (unsigned long)(rs - l_rs), (unsigned long)(dr - l_dr),
                    (unsigned long)(rr - l_rr), (unsigned long)ms, (unsigned long)((zms + rms) * 1000u / ms), (unsigned long)zms, (unsigned long)rms,
@@ -2551,7 +2616,8 @@ static void *anon_rate(void *a) {
                    (unsigned long)zs.dcur, (unsigned long)(zs.dbytes >> 10), (unsigned long)fs.ddrops, (unsigned long)fs.drr, (unsigned long)fs.dbig,
                    (unsigned long)zs.kcur, (unsigned long)(zs.kbytes >> 10), (unsigned long)zs.khit, (unsigned long)zs.kmiss,
                    (unsigned long)zs.pcur, (unsigned long)(zs.bytes >> 10), (unsigned long)dc_zr_frames(), nz,
-                   (unsigned long)((ma - l_ma) * 1000u / ms), (unsigned long)((mv - l_mv) * 1000u / ms));
+                   (unsigned long)((ma - l_ma) * 1000u / ms), (unsigned long)((mv - l_mv) * 1000u / ms), (unsigned long)zs.squeeze,
+                   (unsigned long)zs.squeezed, (unsigned long)fs.rr_wait, (unsigned long)fs.rr_retry);
             anon_attr();
             if (zs.kmiss) {
                 printf("anon: kchg (changed re-evictions by changed 4 KiB sub-blocks 0-16)");

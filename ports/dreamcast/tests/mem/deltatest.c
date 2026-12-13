@@ -76,6 +76,26 @@ static int verify(unsigned p) {
     for (uint32_t w = 0; w < 16384; w++) if (rdw(VA + p * PGB + w * 4) != expect[p][w]) { printf("INFO page %u word %lu: %08lx != %08lx\n", p, (unsigned long)w, (unsigned long)rdw(VA + p * PGB + w * 4), (unsigned long)expect[p][w]); return 0; }
     return 1;
 }
+static uint32_t sv_hold[POOLF], sv_nh, sv_pin[POOLF];
+static void sv_starve(int except_a, int except_b) {   /* IRQs off: every free frame held, every owned frame pinned but two */
+    uint32_t x, now = now_ms();
+    sv_nh = 0;
+    while (sv_nh < POOLF && (x = anon_frame_raw())) sv_hold[sv_nh++] = x;
+    for (unsigned i = 0; i < zn; i++) { sv_pin[i] = fpin[i]; if (fown[i] != NOWN && (int)i != except_a && (int)i != except_b) fpin[i] = now | 1u; }
+}
+static void sv_end(void) {                             /* IRQs off: pins back, held frames to the pool */
+    for (unsigned i = 0; i < zn; i++) fpin[i] = sv_pin[i];
+    while (sv_nh) afree[nafree++] = sv_hold[--sv_nh] | 0x80000000u;
+    anon_used_update();
+}
+static void *sv_release(void *a) {                    /* the game frees memory a little later: one held frame back */
+    (void)a;
+    thd_sleep(150);
+    int o = irq_disable();
+    if (sv_nh) afree[nafree++] = sv_hold[--sv_nh] | 0x80000000u;
+    irq_restore(o);
+    return NULL;
+}
 static uint32_t utlb_ent(uint32_t va) {   /* data word of the valid UTLB entry mapping va's 64 KiB page, 0 = none */
     for (unsigned i = 0; i < 64; i++) {
         uint32_t a = *(volatile uint32_t *)(0xF6000000u | (i << 8)), d = *(volatile uint32_t *)(0xF7000000u | (i << 8));
@@ -434,6 +454,70 @@ int main(int argc, char **argv) {
         printf("INFO vector: refill %lu ns, C path %lu ns (%lu pages x 500, flush %lu us)\n", (unsigned long)nv, (unsigned long)nc, (unsigned long)np,
                (unsigned long)(tt[0] / 1000u));
         CHECK("vector_faster", nv < nc, "vector %lu ns C %lu ns", (unsigned long)nv, (unsigned long)nc);
+    }
+    {   /* pool starved, stores refused (DRAGOON 0x57 b55: "re-read of a dropped file page failed", frames free 0, 511 KiB of
+         * retained copies in the store): a demand frame comes from the store's caches (zr_squeeze), a re-read waits for its
+         * frames instead of failing */
+        const uint32_t VA2 = 0x12000000u;
+        int sid = dc_vm_add_anon(VA2, 8 * PGB), o;
+        static uint32_t sx[3][16384];                    /* 112 random words of every 256: 28 KiB, compresses to ~29 KiB */
+        for (uint32_t q = 0; sid >= 0 && q < 8; q++) reg[sid].spx[q] = 255;   /* full pages */
+        int st = 1, sr[3] = { 9, 9, 9 };                 /* stored, read back -> retained copies */
+        for (unsigned k = 0; sid >= 0 && k < 3; k++) {
+            for (uint32_t w = 0; w < 16384; w++) { sx[k][w] = (w & 255u) < 112u ? xr() : 0; wrw(VA2 + k * PGB + 4 * w, sx[k][w]); }
+            o = irq_disable();
+            sr[k] = reg[sid].apt[k] ? zr_store(fidx(reg[sid].apt[k]), 1) : 8;
+            tlb_flush_dyn();
+            irq_restore(o);
+            st &= sr[k] == 1;
+        }
+        int okx = 1;
+        for (unsigned k = 0; sid >= 0 && k < 3; k++) for (uint32_t w = 0; w < 16384; w += 509) okx &= rdw(VA2 + k * PGB + 4 * w) == sx[k][w];
+        uint32_t kept = zs.kcur, kkb = zs.kbytes >> 10;     /* reading one page back may evict another (its copy stays as its store) */
+        if (sid >= 0 && (!st || !kept))
+            printf("INFO squeeze setup: store rc %d %d %d, after read apt %lx %lx %lx czh %u %u %u, kept %lu KiB\n", sr[0], sr[1], sr[2],
+                   (unsigned long)reg[sid].apt[0], (unsigned long)reg[sid].apt[1], (unsigned long)reg[sid].apt[2], reg[sid].czh[0], reg[sid].czh[1],
+                   reg[sid].czh[2], (unsigned long)(zs.kbytes >> 10));
+        o = irq_disable();
+        sv_starve(-1, -1);
+        uint32_t sq0 = zs.squeeze, sd0 = zs.squeezed, zf0 = dc_zr_frames(), got = anon_frame();
+        int gone = !zs.kcur && !zs.kbytes;
+        if (got) afree[nafree++] = got | 0x80000000u;
+        sv_end();
+        irq_restore(o);
+        for (unsigned k = 0; sid >= 0 && k < 3; k++) for (uint32_t w = 0; w < 16384; w++) okx &= rdw(VA2 + k * PGB + 4 * w) == sx[k][w];
+        CHECK("squeeze_kept", sid >= 0 && st && kept && got && zs.squeeze == sq0 + 1 && zs.squeezed == sd0 + 1 && gone && okx,
+              "sid %d stored %d kept %lu (%lu KiB) frame %08lx squeeze %lu found %lu gone %d zframes %lu -> %lu ok %d", sid, st, (unsigned long)kept,
+              (unsigned long)kkb, (unsigned long)got,
+              (unsigned long)(zs.squeeze - sq0), (unsigned long)(zs.squeezed - sd0), gone, (unsigned long)zf0, (unsigned long)dc_zr_frames(), okx);
+
+        /* a dropped file page re-read with the pool starved: two CLEAN file pages are all the clock can take (their pages
+         * are incompressible: stores refused), the third frame comes 150 ms later (a helper thread) */
+        unsigned fp[3], nf = 0;
+        for (unsigned q = 1; q < FPG && nf < 3; q += 2) if (reg[id].fsa[q] == 7) fp[nf++] = q;
+        int okf = nf == 3;
+        if (okf) {
+            okf &= verify(fp[1]) && verify(fp[2]);       /* resident, CLEAN */
+            o = irq_disable();
+            if (reg[id].apt[fp[0]]) fdrop(fidx(reg[id].apt[fp[0]]), 0);
+            tlb_flush_dyn();
+            okf &= fdropped(&reg[id], fp[0]) && reg[id].apt[fp[1]] && reg[id].apt[fp[2]];
+            pf_left = 0;
+            uint32_t x0 = anon_frame();                  /* one frame for the helper to hand back */
+            if (x0) afree[nafree++] = x0 | 0x80000000u;
+            sv_starve(reg[id].apt[fp[1]] ? (int)fidx(reg[id].apt[fp[1]]) : -1, reg[id].apt[fp[2]] ? (int)fidx(reg[id].apt[fp[2]]) : -1);
+            uint32_t rr0 = fs.rereads, rf0 = fs.rr_fail, w0 = fs.rr_wait, q0 = zs.squeeze;
+            kthread_t *ht = thd_create(0, sv_release, NULL);
+            irq_restore(o);
+            int okp = verify(fp[0]);                     /* the fault: file_refill */
+            uint32_t rr = fs.rereads - rr0, rf = fs.rr_fail - rf0, wt = fs.rr_wait - w0, sq = zs.squeeze - q0;
+            if (ht) thd_join(ht, NULL);
+            o = irq_disable(); sv_end(); irq_restore(o);
+            okp &= verify(fp[1]) && verify(fp[2]);
+            CHECK("starve_refill", okp && rr >= 1 && !rf && sq >= 1 && wt >= 5 && wt < 100, "contents %d rereads %lu failed %lu waits %lu squeezes %lu", okp,
+                  (unsigned long)rr, (unsigned long)rf, (unsigned long)wt, (unsigned long)sq);
+            printf("INFO starve: re-read waited %lu x 10 ms, squeezes %lu (found %lu in all)\n", (unsigned long)wt, (unsigned long)sq, (unsigned long)zs.squeezed);
+        } else CHECK("starve_refill", 0, "file pages with a record %u", nf);
     }
     printf("INFO restore: pages %lu (%lu us avg, max %lu us), prefetched %lu (%lu us avg), SP parts %lu (%lu us avg) | bg compress yielded %lu\n",
            (unsigned long)zs.restored, (unsigned long)(zs.restored ? zs.dns / 1000u / zs.restored : 0), (unsigned long)(zs.max_rest / 1000u),

@@ -33,3 +33,8 @@ XARGS(func_005076B0)
 XARGS(func_0051D070)
 XARGS(func_005388B0)
 XARGS(func_0022D450)   /* CForwardPathControllerSingleOffset_Construct: decomp callers use that name (xargs.h) */
+/* 13-argument Havok class-record constructor, called from the decomp static initialiser src/sinit/func_0083E5D0.cpp
+ * as CC_00553B30::CC_00553B30(...) (args 9-13 = members, nmembers, defaults, attributes, flags). The mangled name is
+ * a syms.ld alias, pointed here by tools/gamelink.py (xargs.h). Without the entry the body read its stack args through
+ * whatever dc_mips_argsp held: garbage records up to b55, a NULL read at boot since translator round 5 (b56). */
+XARGS(func_00553B30)

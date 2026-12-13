@@ -132,16 +132,26 @@ def main():
         units = [(f, sec) + info.get(f, {}).get(sec, (0, 1)) for f, sec in units]
         al_up = lambda x, al: (x + al - 1) & ~(al - 1)
         fits = lambda u: not u[2] or (al_up(pos, u[3]) & 0xFFFF) + u[2] <= 0x10000 or not (al_up(pos, u[3]) & 0xFFFF)
+        def page_start(u):
+            """a unit computed to start a page gets ". = ALIGN(0x10000)" before it (before the tier symbols just emitted):
+            the link's own location counter is set to the page start there. --gc-sections drops unreferenced cold units
+            (b56: 58 of them, 1488 B, small destructor/family stubs), so the link's counter runs below the computed one;
+            re-aligned at every page start, each unit then ends at or below its computed end, inside its page (b56
+            without this: 49 functions straddled)"""
+            if not u[2] or al_up(pos, u[3]) & 0xFFFF: return
+            k = len(out)
+            while out[k - 1].startswith('    __cold_'): k -= 1
+            if out[k - 1] != '    . = ALIGN(0x10000);': out.insert(k, '    . = ALIGN(0x10000);')
         while units:
             u = units[0]
             if not fits(u):
                 j = next((j for j in range(1, min(len(units), LOOK)) if units[j][2] and fits(units[j])), 0)
                 if j:
-                    v = units.pop(j); pos = al_up(pos, v[3]) + v[2]; moved += 1
+                    v = units.pop(j); page_start(v); pos = al_up(pos, v[3]) + v[2]; moved += 1
                     out.append('    %s(%s)' % (q(v[0]), v[1])); continue
                 out.append('    . = ALIGN(0x10000);'); pads += 1; pad_b += 0x10000 - (al_up(pos, u[3]) & 0xFFFF)
                 pos = al_up(pos, 0x10000)
-            units.pop(0)
+            units.pop(0); page_start(u)
             if u[2]: pos = al_up(pos, u[3]) + u[2]
             out.append('    %s(%s)' % (q(u[0]), u[1]))
     body = ['  /* coldsplit.py: %d objects + %d sections cold (%d bytes), %d bytes hot */' % (len(cold_files), len(cold_secs), cold_b, hot_b),

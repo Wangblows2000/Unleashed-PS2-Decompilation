@@ -1682,6 +1682,27 @@ against a reference copy. It checks:
   - vector_faster.
   - INFO restore line: full / prefetched / SP part restore times.
 
+### 19.18 Demand frames under starvation: zr_squeeze, bounded re-read wait (2026-12-13)
+- **Bug.** DRAGOON (0x57, b55 + overlay i6) aborted about 120 s into the boss with "FATAL re-read of a dropped file page failed".
+  - State at the abort: frames free 0, nz 11, kept 40 (511 KiB of retained copies in the store).
+  - file_refill needs 3 frames: page, window, input. A failed anon_frame, or a reader error, was fatal with no reason given.
+- **zr_squeeze.** anon_frame (faults, re-reads, SP flats) calls it as a last resort after the clock and sp_shrink.
+  - Step 1: free the compressed store's caches: retained copies of resident pages and ADs.
+  - Step 2: compact the holes out and return the reaped zframes to the pool.
+  - Step 3: run the clock once more, now that the store has room.
+  - Step 4: drop any CLEAN file page that is not DMA-pinned, in clock order, until a frame is free. It is re-read on its next touch.
+  - It fails only when the pool holds nothing but live compressed data and pages that are incompressible, stored to or pinned. A "anon: squeeze" line reports each run.
+- **Optional work never squeezes.** Prefetch restores and ADs use anon_frame_opt, which runs the clock and the slabs only. A cache never evicts another cache.
+- **file_refill wait.** When the 3 frames are still short (pins, the evictor's in-flight frame, the game about to free memory), the frames go back and the re-read sleeps 10 ms unlocked, then retries.
+  - The wait is bounded by RF_WAIT_MS = PIN_MS + 0.5 s; after that, pinned frames are evictable again.
+  - A reader error is retried once.
+  - A failure logs its reason ("no frames" or "reader error, twice") with the file, the wait and the pool state before the fatal.
+- **Census.** "anon: rate" ends with "squeeze N (found M), re-read waits W retries R".
+- **Tests (tests/mem/deltatest.c).**
+  - squeeze_kept: every frame is pinned or held, and three resident pages have 28 KiB retained copies. anon_frame returns a frame through zr_squeeze; the copies are gone and the contents are intact.
+  - starve_refill: the pool is starved. Two CLEAN incompressible file pages are all the clock can take (stores refused), and the third frame comes 150 ms later from a helper thread. Reading a dropped file page re-reads it without failing.
+- **i11 fix.** bg_yield now answers only on the evictor thread. Before, a fault-path compress that preempted the evictor's compress saw its yield hook; when that hook fired, the page counted as refused (FR_NZ) and stayed resident.
+
 ## 21. Main RAM map at Dragon Road gameplay, ranked reductions, i12 (2026-12-13; b53 serial + ELF + code)
 
 **Sources.**
