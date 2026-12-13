@@ -269,7 +269,8 @@ def main(argv):
            '--content', os.path.abspath(content), '--out', out, '--system', sysdir, '--fields', opt['--fields'],
            '--wall-limit', opt['--wall'], '--input', steps]
     if comp.device is not None: cmd += ['--device0', hex(comp.device)]
-    if int(opt['--png-every']): cmd += ['--png-every', opt['--png-every']]
+    # periodic PNGs at most every 600 fields (user 2026-12-13: screenshots froze the machine; named `png` steps stay)
+    if int(opt['--png-every']): cmd += ['--png-every', str(max(600, int(opt['--png-every'])))]
     if opt['--until-serial']: cmd += ['--until-serial', opt['--until-serial']]
     for o in opts:
         if 'emulate_framebuffer' in o and not o.endswith('=enabled'): print('framebuffer emulation must stay enabled'); return 2

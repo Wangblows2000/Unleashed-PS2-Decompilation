@@ -231,6 +231,8 @@ def main():
     ap.add_argument('--vbl-offset', type=int, default=0, help='field at which KOS vblank counting starts (pvr_init)')
     ap.add_argument('--top', type=int, default=40); ap.add_argument('--callers', type=int, default=12)
     ap.add_argument('--per-window', action='store_true'); ap.add_argument('--csv')
+    ap.add_argument('--busy', action='store_true', help='only busy CPU: non-idle share of samples (all game, audio, '
+                    'streaming, paging work; profiler excluded) per window, then mean / median / peak')
     ap.add_argument('--symbols', default=os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../../../config/symbols.txt'))
     ap.add_argument('--demangle', action='store_true')
     here = os.path.dirname(os.path.abspath(__file__))
@@ -402,6 +404,22 @@ def main():
         out = subprocess.run(['sh-elf-c++filt'], input='\n'.join(names), capture_output=True, text=True).stdout.split('\n')
         dm.update(zip(names, out))
 
+    if a.busy:
+        bs = []
+        for w in wins:
+            c = collections.Counter()
+            for pc, n in w['pc'].items():
+                name, st, _ = func_of(pc); c[fclass(name, st)] += n
+            tot = sum(c.values()) - c['profiler']
+            if tot <= 0: continue
+            b = 100.0 * (tot - c['idle']) / tot; bs.append(b)
+            fr = w['frames']
+            print('busy window %d (fields %s-%s): %.1f%%%s' % (w['seq'], w['f0'], w['f1'], b,
+                  ' (%d frames, %.1f ms CPU/frame)' % (fr, b / 100.0 * w['t_ms'] / fr) if fr else ''))
+        if bs:
+            v = sorted(bs)
+            print('busy CPU (Flycast): mean %.1f%% median %.1f%% peak %.1f%% over %d windows' % (sum(v) / len(v), v[len(v) // 2], v[-1], len(v)))
+        return
     if a.per_window:
         for w in wins:
             report([w], 'window %d (%s, fields %d-%d)' % (w['seq'], w['tag'], w['f0'], w['f1']))

@@ -2,6 +2,8 @@
 """Gameplay benchmark report for a tests/stage/*.pad run (docs/STAGE_BENCH.md).
 
 usage: bench.py RUN_DIR [--json] [--elf GAME.elf]
+Frame time (run window, emulated ms): per game update (memtrace 'updates') and per presented picture: p50/p95/worst,
+share <= 33.3 ms, stalls > 100 ms. Busy CPU comes from a PROF=1 run: tools/prof/symbolize.py SERIAL ELF --busy.
 Reads RUN_DIR/input.log (bench:* marks), frames.csv (per-field present/changed/wall), memtrace.csv (trace words:
 mode, updates = inst+0x24 game-update counter), serial_fields.txt (serial line -> field) or serial.txt, harness.txt.
 Windows: load = bench:poke .. bench:loaded, run = bench:run_start .. bench:run_end (fields, 59.94 Hz).
@@ -113,6 +115,31 @@ def window_stats(ser, a, b):
     if vu: out['vu1_ta_lines'] = vu[-3:]
     return out
 
+FIELD_MS = 1000.0 / HZ
+
+def dist(xs):
+    """frame-time distribution (emulated ms): p50/p95/worst, share at or under 33.3 ms, stalls over 100 ms"""
+    if not xs: return None
+    v = sorted(xs); n = len(v)
+    q = lambda p: v[min(n - 1, int(p * n))]
+    return {'n': n, 'p50_ms': round(q(0.50), 1), 'p95_ms': round(q(0.95), 1), 'worst_ms': round(v[-1], 1),
+            'pct_le_33ms': round(100.0 * sum(1 for x in v if x <= 33.4) / n, 1), 'stalls_gt_100ms': sum(1 for x in v if x > 100.0)}
+
+def frame_times(fr, tr, a, b):
+    """per game update: emulated ms from the change-only 'updates' trace (k updates over d fields -> k frames of d/k fields);
+    per presented picture: emulated ms between changed fields"""
+    out = {}
+    up = [(f, v) for f, v in tr.get('updates', []) if a <= f < b]
+    if len(up) > 1:
+        xs = []
+        for (f0, v0), (f1, v1) in zip(up, up[1:]):
+            k = (v1 - v0) & 0xFFFFFFFF
+            if k: xs += [(f1 - f0) * FIELD_MS / k] * k
+        out['update'] = dist(xs)
+    ch = [f for f, p, c, w in fr if a <= f < b and c]
+    out['picture'] = dist([(y - x) * FIELD_MS for x, y in zip(ch, ch[1:])])
+    return out
+
 def symbolizer(elf):
     if not elf: return lambda a: ''
     import bisect, subprocess
@@ -182,6 +209,7 @@ def report(d, elf=None):
             r['run_window']['game_updates'] = du
             r['run_window']['updates_per_s'] = round(du / (n / HZ), 2) if n else None
             r['run_window']['frame_time_ms'] = round(1000.0 * (n / HZ) / du, 2) if du else None
+    r['run_window']['frame_dist'] = frame_times(fr, tr, a, b)
     r['run_window'].update(window_stats(ser, a, b))
     return r, 0
 
@@ -209,6 +237,9 @@ def main(argv):
     print('run: %d fields = %.2f s emulated, %.1f s wall (%.3fx realtime)' % (w['fields'], w['emulated_s'], w['wall_s'], w['speed_x_realtime'] or 0))
     print('pictures: %d changed -> %.2f fps' % (w['pictures_changed'], w['picture_fps'] or 0))
     if 'game_updates' in w: print('game updates: %d -> %.2f /s, %.2f ms per update' % (w['game_updates'], w['updates_per_s'] or 0, w['frame_time_ms'] or 0))
+    for k, x in (w.get('frame_dist') or {}).items():
+        if x: print('frame time (%s, emulated ms, Flycast): n %d p50 %.1f p95 %.1f worst %.1f | <=33.3 ms %.1f%% | stalls >100 ms %d' % (
+            k, x['n'], x['p50_ms'], x['p95_ms'], x['worst_ms'], x['pct_le_33ms'], x['stalls_gt_100ms']))
     if 'gs_frames' in w:
         print('GS-PVR: %d frames, %.0f prims/frame, %.0f verts/frame (stat lines at fields %s)' % (
             w['gs_frames'], w['prims_per_frame'] or 0, w['verts_per_frame'] or 0, w['gs_lines']))

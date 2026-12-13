@@ -1,0 +1,111 @@
+#!/bin/bash
+# tools/deck/deck.sh -- the Steam Deck (Windows 10 + Ubuntu WSL2, wired link 10.42.0.0/24 shared by the laptop's
+# NetworkManager; ssh alias `dcdeck` = WSL sshd behind a Windows portproxy on port 2222) as a second, independent GDI
+# build and emulator host (docs/BUILD_PERF.md "Steam Deck").
+# The laptop is the only source of truth. Every laptop tree (the main checkout, or an agent worktree via DECK_TREE) has
+# its own Deck tree at the SAME absolute path (same user name, same $HOME), so every path in the Makefile and tools
+# resolves unchanged. A Deck tree's build/, build-*/, assets/extracted|converted and job outputs are its own: a sync
+# never sends or deletes them, and no two trees share a build directory. A new worktree tree is seeded once with a copy
+# of the main Deck tree's build/ and converted assets (incremental builds from the first run).
+#
+#   deck.sh ping                      reachability, OS, CPUs, RAM, disk
+#   deck.sh deps                      mirror toolchains (/opt/toolchains), host tools (~/src/...), flycast, game data
+#                                     (read-only copy of ~/Desktop/game), repo orig/ links, python venv; idempotent
+#   deck.sh sync                      mirror the tree's source (tracked + untracked-not-ignored files). Waits for the
+#                                     tree's running build (the remote rsync holds the build lock).
+#   deck.sh build TAG [make args...]  sync, then `make gdi` (default target) in the Deck tree in the background; one
+#                                     build per tree at a time (lock). Make args e.g. `PROF=1`, `MOVIES=1 gdi`.
+#   deck.sh run TAG -- CMD [ARGS...]  sync (skip: DECK_NOSYNC=1), then run CMD from the Deck port root in the background,
+#                                     e.g. python3 tools/input/run_script.py tests/stage/dragon_road_a1.pad build/gdi/disc.gdi
+#                                     --out build-deck-run/TAG
+#   deck.sh push PATH...              copy laptop paths (relative to the port root; e.g. git-ignored snapshots or override
+#                                     objects: build-snap/relink_b49p build-sched/ov) into the Deck tree
+#   deck.sh wait TAG                  block until TAG ends; fetch its log, and for builds the GDI + ELF, into
+#                                     build-deck/TAG/ (exit status = the remote job's)
+#   deck.sh fetch REMOTE_PATH [DIR]   copy a Deck path (relative to the port root) to DIR (default build-deck/fetch/);
+#                                     PNGs are skipped unless DECK_PNG=1 (screenshot load, user 2026-12-13)
+#   deck.sh status                    jobs of this tree: running / rc and the last log line
+# Env: DECK (ssh alias, default dcdeck), DECK_TREE (laptop repo root to mirror; default the checkout holding this script),
+#      DECK_REF (sync that commit's tree via git archive instead of the working tree), DECK_JOBS (make -j, default nproc).
+set -e
+DECK=${DECK:-dcdeck}
+MP=$(cd "$(dirname "$0")/../.." && pwd)          # main port root (the checkout holding this script)
+MR=$(cd "$MP/../.." && pwd)                      # main repo root
+R=$(cd "${DECK_TREE:-$MR}" && pwd)              # laptop repo root mirrored by this call
+P=$R/ports/dreamcast                             # its port root = the Deck tree's port root
+J=.deck-jobs                                     # job dir on the Deck under the port root (never synced)
+ssh_() { ssh "$DECK" "$@"; }
+rs() { local i; for i in 1 2 3; do rsync -a --partial --info=stats1 -e ssh "$@" && return 0; echo "deck: rsync retry $i" >&2; sleep 3; done; return 1; }   # the WSL portproxy drops links now and then
+
+cmd=${1:-}; shift || true
+case "$cmd" in
+ping)
+  ssh_ 'echo "deck: $(lsb_release -ds 2>/dev/null) $(uname -r) | $(nproc) CPUs | $(free -m | awk "/Mem:/{print \$2\" MiB RAM, \"\$7\" free\"}") | home $(df -h ~ | awk "NR==2{print \$4}") free | load $(cut -d" " -f1-3 /proc/loadavg)"' ;;
+deps)
+  # toolchains: the exact laptop binaries (gcc 15.3 sh-elf + KOS); needs /opt/toolchains owned by the Deck user
+  if ssh_ '[ -w /opt/toolchains ]'; then rs --delete /opt/toolchains/sh-elf /opt/toolchains/kos /opt/toolchains/dc "$DECK:/opt/toolchains/"
+  else echo "deck: /opt/toolchains missing or not writable: sudo mkdir -p /opt/toolchains && sudo chown \$USER: /opt/toolchains" >&2; fi
+  # host tools used by asset conversion and the GCC plugin build (same paths as the laptop)
+  ssh_ 'mkdir -p ~/src/ffmpeg ~/src/vgmstream/build ~/src/flycast/core/deps/SDL/src/video ~/Downloads/saturncast-linux-x64/tools/flycast ~/Desktop'
+  rs --delete ~/src/gmpdev ~/src/pvrtex "$DECK:src/"
+  rs --delete ~/src/ffmpeg/inst "$DECK:src/ffmpeg/"
+  rs --delete ~/src/vgmstream/build/cli "$DECK:src/vgmstream/build/"
+  [ -d ~/src/sh4zam ] && rs --delete --exclude build/ ~/src/sh4zam "$DECK:src/"
+  # flycast headless (emulator) + the headers/frontend source tools/input/mkfrontend.py compiles against
+  rs --delete ~/Downloads/saturncast-linux-x64/flycast "$DECK:Downloads/saturncast-linux-x64/"
+  rs ~/Downloads/saturncast-linux-x64/tools/flycast/frontend.c "$DECK:Downloads/saturncast-linux-x64/tools/flycast/"
+  rs --delete ~/src/flycast/core/deps/libretro-common "$DECK:src/flycast/core/deps/" --include='*/' --include='include/***' --exclude='*' --prune-empty-dirs
+  rs --delete ~/src/flycast/core/deps/SDL/src/video/khronos "$DECK:src/flycast/core/deps/SDL/src/video/"
+  # original game data (read only on both machines; never committed) and repo/orig/ (links into it, git-ignored)
+  rs --delete ~/Desktop/game "$DECK:Desktop/"
+  ssh_ "mkdir -p '$MR'"; rs --delete "$MR/orig" "$DECK:$MR/"
+  # python: system python3 -I needs python3-numpy/python3-pil (apt); venv with the laptop's pinned packages for
+  # overlays.py (rabbitizer) and mwabi.py (clang bindings + /usr/lib/llvm-19/lib/libclang-19.so from libclang-19-dev)
+  ssh_ 'set -e; [ -x ~/src/venv/bin/pip ] || { rm -rf ~/src/venv; python3 -m venv ~/src/venv; }; ~/src/venv/bin/pip -q install rabbitizer==1.16.2 clang==19.1.7
+        python3 -I -c "import numpy, PIL" 2>/dev/null || echo "deck: MISSING system numpy/PIL (sudo apt-get install -y python3-numpy python3-pil)"
+        [ -f /usr/lib/llvm-19/lib/libclang-19.so ] || echo "deck: MISSING libclang-19 (sudo apt-get install -y libclang-19-dev)"' ;;
+sync)
+  src=$R
+  if [ -n "${DECK_REF:-}" ]; then src=$(mktemp -d "${TMPDIR:-/tmp}/deckref.XXXXXX"); trap 'rm -rf "$src"' EXIT
+    git -C "$R" archive "$DECK_REF" | tar -x -C "$src"; cp "$R/.gitignore" "$src/" 2>/dev/null || true; fi
+  ssh_ "mkdir -p '$P/$J'"
+  if [ "$R" != "$MR" ]; then   # new worktree tree: seed build/, assets and orig/ from the main Deck tree, under its lock
+    ssh_ "[ -d '$P/build' ] || { cd '$MP' && flock $J/build.lock sh -c \"cp -a build '$P/' && mkdir -p '$P/assets' && cp -a assets/extracted assets/converted '$P/assets/' && cp -a '$MR/orig' '$R/'\" && echo 'deck: seeded $P from the main Deck tree'; }"
+  fi
+  # .gitignore rules as per-directory rsync filters: ignored paths are neither sent nor deleted (the Deck keeps its own
+  # outputs). The remote rsync runs under the tree's build lock, so a sync never changes sources under a running build.
+  rs --delete --filter=':- .gitignore' --exclude=/.git --exclude=/.claude/ --exclude="/ports/dreamcast/$J/" \
+     --exclude='__pycache__/' --rsync-path="flock '$P/$J/build.lock' rsync" "$src/" "$DECK:$R/" \
+     | grep -E 'Number of regular files transferred' | tr '\n' ' '; echo
+  [ -n "${DECK_REF:-}" ] && echo "deck: synced $(git -C "$R" rev-parse --short "$DECK_REF")" || true ;;
+push)
+  [ $# -gt 0 ] || { echo "deck: push PATH..." >&2; exit 2; }
+  for p in "$@"; do d=$(dirname "$p"); ssh_ "mkdir -p '$P/$d'"; rs --delete "$P/$p" "$DECK:$P/$d/" >/dev/null; echo "deck: pushed $p"; done ;;
+build|run)
+  tag=${1:?TAG}; shift
+  if [ "$cmd" = build ]; then [ $# = 0 ] && set -- gdi; line="make -j\${DECK_JOBS:-\$(nproc)} $*"; lock=build
+  else [ "${1:-}" = -- ] && shift; line="$*"; lock=run.$tag; fi
+  [ "$cmd" = run ] && [ -n "${DECK_NOSYNC:-}" ] || DECK_TREE=$R "$0" sync
+  ssh_ "cd '$P' && mkdir -p $J && rm -f $J/$tag.rc && printf '%s\n' \"$line\" > $J/$tag.cmd && nohup setsid bash -c '
+          exec 9>$J/$lock.lock; flock 9; . ./env.sh >/dev/null 2>&1; export DECK_JOBS=${DECK_JOBS:-}
+          s=\$(date +%s); bash -c \"\$(cat $J/$tag.cmd)\" > $J/$tag.log 2>&1; rc=\$?
+          echo \"deck: rc \$rc in \$((\$(date +%s)-s)) s\" >> $J/$tag.log; echo \$rc > $J/$tag.rc' >/dev/null 2>&1 < /dev/null &"
+  echo "deck: started $cmd $tag in $P: $line" ;;
+wait)
+  tag=${1:?TAG}; o=$P/build-deck/$tag; mkdir -p "$o"
+  # short polls: one long-held ssh session through the Windows portproxy can be dropped mid-wait
+  until ssh_ "test -f '$P/$J/$tag.rc'" 2>/dev/null; do sleep 20; done
+  rc=$(ssh_ "cat '$P/$J/$tag.rc'"); rs "$DECK:$P/$J/$tag.log" "$DECK:$P/$J/$tag.cmd" "$o/" >/dev/null
+  if grep -q '^make' "$o/$tag.cmd" && [ "$rc" = 0 ]; then
+    rs --delete "$DECK:$P/build/gdi/" "$o/gdi/" >/dev/null; rs "$DECK:$P/build/unleashed.elf" "$o/" >/dev/null
+  fi
+  grep -E 'validate_gdi:|Error|error:|RESULT|deck: rc' "$o/$tag.log" | tail -5; echo "deck: $tag rc $rc -> $o"; exit "$rc" ;;
+fetch)
+  src=${1:?REMOTE_PATH}; dst=${2:-$P/build-deck/fetch}; mkdir -p "$dst"
+  x=(); [ -n "${DECK_PNG:-}" ] || x=(--exclude='*.png')
+  rs "${x[@]}" "$DECK:$P/$src" "$dst/" | grep -E 'Number of regular files transferred' || true ;;
+status)
+  ssh_ "cd '$P' 2>/dev/null && for c in $J/*.cmd; do [ -f \"\$c\" ] || continue; t=\${c%.cmd}; [ -f \$t.rc ] && st=\"rc \$(cat \$t.rc)\" || st=running;
+        echo \"\$(basename \$t): \$st | \$(tail -1 \$t.log 2>/dev/null | cut -c1-120)\"; done; echo \"load \$(cut -d' ' -f1-3 /proc/loadavg)\"" ;;
+*) sed -n 2,33p "$0"; exit 2 ;;
+esac

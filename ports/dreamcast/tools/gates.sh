@@ -6,7 +6,7 @@ N=$1; cd /home/wobbles/Desktop/unleashedps2/repo/ports/dreamcast
 [ -f build-snap/unleashed_b$N.elf ] || { mkdir -p build-snap; cp build/unleashed.elf build-snap/unleashed_b$N.elf; rm -rf build-snap/b${N}_gdi; cp -a build/gdi build-snap/b${N}_gdi; }
 G=build-snap/b${N}_gdi/disc.gdi; E=build-snap/unleashed_b$N.elf; R=build/run_b$N; rm -rf $R; mkdir -p $R
 RS="python3 tools/input/run_script.py"
-( FLYCAST_PRIO=1 timeout 2700 $RS tests/stage/dragon_road_a1.pad $G --out $R/dr --png-every 60 --wall 2400 > $R/dr.log 2>&1; echo "dr: $(grep RESULT $R/dr.log) faults $(grep -a -c FAULT $R/dr/serial.txt)"; (. ./env.sh >/dev/null 2>&1; python3 tests/stage/bench.py $R/dr --elf $E > $R/dr_bench.txt 2>&1); tail -12 $R/dr_bench.txt ) &
+( FLYCAST_PRIO=1 timeout 2700 $RS tests/stage/dragon_road_a1.pad $G --out $R/dr --png-every 600 --wall 2400 > $R/dr.log 2>&1; echo "dr: $(grep RESULT $R/dr.log) faults $(grep -a -c FAULT $R/dr/serial.txt)"; (. ./env.sh >/dev/null 2>&1; python3 tests/stage/bench.py $R/dr --elf $E > $R/dr_bench.txt 2>&1); tail -12 $R/dr_bench.txt ) &
 ( FLYCAST_PRIO=0 timeout 1800 $RS tests/aica/title_idle.pad $G --out $R/idle --wall 1500 > $R/idle.log 2>&1; echo "idle: $(grep RESULT $R/idle.log)" ) &
 ( FLYCAST_PRIO=0 timeout 1800 $RS tests/aica/title_bgm.pad $G --out $R/bgm --wall 1500 > $R/bgm.log 2>&1; echo "bgm: $(grep RESULT $R/bgm.log)" ) &
 ( FLYCAST_FULLMMU=0 timeout 1800 $RS tests/aica/title_idle.pad $G --out $R/stock --wall 1500 > $R/stock.log 2>&1; echo "stock-flycast idle: $(grep RESULT $R/stock.log) | $(grep -a -m1 "MMU check" $R/stock/serial.txt)" ) &
