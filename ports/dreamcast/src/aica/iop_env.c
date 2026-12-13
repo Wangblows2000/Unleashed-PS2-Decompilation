@@ -20,7 +20,6 @@
 #include <malloc.h>
 #include "iop_rt.h"
 #include "iop_env.h"
-#include "../mem/dc_vmem.h"   /* AllocSysMemory blocks as ANON regions */
 
 u32 iop_v1;
 static mutex_t iop_mtx = MUTEX_INITIALIZER;
@@ -39,67 +38,33 @@ void iop_badjump(u32 pc, u32 t) { printf("IOP: FATAL bad indirect jump at %#lx -
 
 /* ---------------- sysmem ---------------- */
 #define MAXREG 16
-static struct { u32 base, size; u8 anon; } reg[MAXREG];
-/* AllocSysMemory blocks of 64 KiB and more (SNDFI: one of 200 KiB for its bank partitions, sized by the game's layout
- * call) are dc_vmem ANON regions at their own virtual addresses (SYSMEM_VA, 1 MiB apart): the module gets every byte it
- * asks for, and only the 64 KiB pages it or EE DMA touch take frames from the pool (zero-filled, IOP memory is
- * uninitialised anyway; DR writes the first 62 KiB). They used to come out of the KOS heap reserve, which is smaller by
- * the same 200 KiB (dc_psmem.c PSHEAP_RESERVE_ANON). IOP code and the SetDma copies run in thread context (TLB misses
- * are fine). No ANON pool (test ELFs) or no region slot: the KOS heap, as before, and said so. Smaller blocks: KOS
- * heap, filled with a pattern whose highest overwritten word bounds what the game uses. */
-#define SYSMEM_VA   0x7C000000u
-#define SYSMEM_END  0x7E000000u
+static struct { u32 base, size; } reg[MAXREG];
+/* Fresh blocks are filled with a pattern (IOP memory is uninitialised anyway): the highest word that no longer holds
+ * it bounds what the module and EE DMA ever wrote, i.e. how much of the requested size the game uses. */
 #define SYSMEM_FILL 0x5AA5C33Cu
-#pragma weak dc_vm_add_anon
-#pragma weak dc_vm_anon_peek
-#pragma weak dc_vm_anon_release
-static u32 sysmem_va = SYSMEM_VA;
 void iop_sysmem_report(const char *why) {
     for (int i = 0; i < MAXREG; i++) if (reg[i].base) {
         const u32 *w = (const u32 *)(uintptr_t)reg[i].base;
-        u32 n = reg[i].size / 4, hi = 0, used = 0, pages = 0;
-        if (reg[i].anon) {                    /* backed pages only (a read would back the others): non-zero words */
-            for (u32 pg = 0; pg < (reg[i].size + 0xFFFFu) >> 16; pg++) {
-                if (dc_vm_anon_peek(reg[i].base + (pg << 16), NULL) != 1) continue;
-                pages++;
-                for (u32 k = pg << 14; k < n && k < (pg + 1) << 14; k++) if (w[k]) { used++; hi = k + 1; }
-            }
-        } else {
-            hi = n;
-            while (hi && w[hi - 1] == SYSMEM_FILL) hi--;
-            for (u32 k = 0; k < hi; k++) used += w[k] != SYSMEM_FILL;
-        }
-        printf("IOP: sysmem %#lx size %lu: written up to %lu (%lu B in %lu words %s), %s %lu KiB [%s]\n",
+        u32 n = reg[i].size / 4, hi = n, used = 0;
+        while (hi && w[hi - 1] == SYSMEM_FILL) hi--;
+        for (u32 k = 0; k < hi; k++) used += w[k] != SYSMEM_FILL;
+        printf("IOP: sysmem %#lx size %lu: written up to %lu (%lu B in %lu words differ from the fill) [%s]\n",
                (unsigned long)reg[i].base, (unsigned long)reg[i].size, (unsigned long)hi * 4, (unsigned long)used * 4,
-               (unsigned long)used, reg[i].anon ? "non-zero" : "differ from the fill", reg[i].anon ? "ANON backed" : "KOS heap",
-               (unsigned long)(reg[i].anon ? pages * 64 : reg[i].size >> 10), why);
+               (unsigned long)used, why);
     }
 }
 IMP(sysmem_4) {                           /* AllocSysMemory(type, size, addr) */
     (void)a0; (void)a2; (void)a3; (void)sp;
-    u32 n = a1 ? a1 : 64, sz = (n + 0xFFFFu) & ~0xFFFFu;
-    void *p = NULL;
-    int anon = 0;
-    if (n >= 0x10000u) {
-        if (dc_vm_add_anon && sysmem_va + sz <= SYSMEM_END && dc_vm_add_anon(sysmem_va, sz) >= 0) {
-            p = (void *)(uintptr_t)sysmem_va; anon = 1;
-            sysmem_va += (sz + 0xFFFFFu) & ~0xFFFFFu;
-        } else printf("IOP: AllocSysMemory(%lu): no ANON region, KOS heap (outside the psmem reserve budget)\n", (unsigned long)n);
-    }
-    if (!p) {
-        if (!(p = memalign(64, n))) { printf("IOP: AllocSysMemory(%lu) failed\n", (unsigned long)n); return 0; }
-        for (u32 k = 0; k < n / 4; k++) ((u32 *)p)[k] = SYSMEM_FILL;
-    }
-    for (int i = 0; i < MAXREG; i++) if (!reg[i].base) { reg[i].base = (u32)(uintptr_t)p; reg[i].size = n; reg[i].anon = anon; break; }
-    printf("IOP: AllocSysMemory(%lu) -> %p%s\n", (unsigned long)n, p, anon ? " (ANON, demand-backed)" : "");
+    void *p = memalign(64, a1 ? a1 : 64);
+    if (!p) { printf("IOP: AllocSysMemory(%lu) failed\n", (unsigned long)a1); return 0; }
+    for (u32 k = 0; k < a1 / 4; k++) ((u32 *)p)[k] = SYSMEM_FILL;
+    for (int i = 0; i < MAXREG; i++) if (!reg[i].base) { reg[i].base = (u32)(uintptr_t)p; reg[i].size = a1; break; }
+    printf("IOP: AllocSysMemory(%lu) -> %p\n", (unsigned long)a1, p);
     return (u32)(uintptr_t)p;
 }
 IMP(sysmem_5) {                           /* FreeSysMemory(ptr) */
     (void)a1; (void)a2; (void)a3; (void)sp;
-    for (int i = 0; i < MAXREG; i++) if (reg[i].base == a0) {
-        reg[i].base = 0;
-        if (reg[i].anon) { dc_vm_anon_release(a0, (reg[i].size + 0xFFFFu) & ~0xFFFFu); return 0; }   /* frames back; VA not reused */
-    }
+    for (int i = 0; i < MAXREG; i++) if (reg[i].base == a0) reg[i].base = 0;
     free((void *)(uintptr_t)a0);
     return 0;
 }
@@ -202,10 +167,9 @@ IMP(timrman_4) { (void)a0; (void)a1; (void)a3; (void)sp; tm.used = 1; tm.prescal
 IMP(timrman_6) { (void)a0; (void)a1; (void)a2; (void)a3; (void)sp; tm.run = 0; tm.used = 0; return 0; }        /* FreeHardTimer */
 IMP(timrman_22) { (void)a0; (void)a1; (void)a2; (void)sp; if (a3) tm.prescale = a3; return 0; }              /* SetupHardTimer */
 IMP(timrman_20) { (void)a0; (void)sp; tm.compare = a1; tm.handler = a2; tm.arg = a3; return 0; }             /* SetTimerHandler */
-extern uint32_t dc_psmem_kos_sample(const char *where) __attribute__((weak));   /* KOS heap low-water (dc_psmem.c) */
 static void *timer_main(void *p) {
     (void)p;
-    uint64_t next = timer_us_gettime64(), kos_t = next;
+    uint64_t next = timer_us_gettime64();
     while (tm.run) {
         /* period = compare * prescale / 36.864 MHz (sysclock source); 720 * 256 -> 5 ms (200 Hz) */
         uint64_t per = (uint64_t)tm.compare * tm.prescale * 1000ull / 36864ull;
@@ -213,7 +177,6 @@ static void *timer_main(void *p) {
         uint64_t now = timer_us_gettime64();
         if (next > now) thd_sleep((int)((next - now + 999) / 1000));
         else if (now - next > 100000) next = now;               /* fell far behind (debugger/stall): resync */
-        if (dc_psmem_kos_sample && now - kos_t >= 100000) { kos_t = now; dc_psmem_kos_sample("tick"); }
         iop_lock();
         u32 r = sndfi_call(tm.handler, tm.arg, 0, 0, 0, iop_thread_stack_top(0) - 0x10);
         if (r) tm.compare = r;

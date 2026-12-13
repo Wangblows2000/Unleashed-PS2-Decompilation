@@ -401,7 +401,6 @@ static int zf_refill(void *user, const uint8_t **p, size_t *n) {
     *p = z->buf[s] + off; *n = len - off;
     return 0;
 }
-extern uint32_t dc_psmem_kos_sample(const char *where) __attribute__((weak));   /* KOS heap low-water (dc_psmem.c) */
 long dc_disc_read_file_z(const dc_disc_file *f, void *dst, uint32_t cap) {
     uint8_t *mem;
     dc_inflate_ctx *ctx;
@@ -412,7 +411,6 @@ long dc_disc_read_file_z(const dc_disc_file *f, void *dst, uint32_t cap) {
     if (!f->size) return 0;
     mem = memalign(32, 2 * ZF_SCT * 2048 + sizeof *ctx);
     if (!mem) return -1;
-    if (dc_psmem_kos_sample) dc_psmem_kos_sample("dcz1 buffers");   /* the largest transient KOS block */
     memset(&z, 0, sizeof z);
     z.f = f; z.nsct = (f->size + 2047) / 2048; z.buf[0] = mem; z.buf[1] = mem + ZF_SCT * 2048;
     ctx = (dc_inflate_ctx *)(mem + 2 * ZF_SCT * 2048);
