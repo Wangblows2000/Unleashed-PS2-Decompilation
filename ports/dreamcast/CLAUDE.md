@@ -27,7 +27,7 @@ tools/gates.sh N     # per-build gate chain: snapshot to build-snap/bN_gdi, titl
   - `FPUDETECT=1` EE float-semantics trap detector (docs/ABI_AUDIT.md). `PAD=bytes` shifts all game code by that many bytes (address- vs timing-dependent bugs).
   - `DEVHEAP=1` heap-scaling experiment; only matters above 16 MiB, so inert under the 16 MiB rule.
 - Emulator: `tools/run_flycast.sh` always sets `reicast_emulate_framebuffer=enabled`. `FLYCAST_FULLMMU=1` is the default; `FLYCAST_FULLMMU=0` = stock Flycast 2.7 (boots via dc_mmucheck.c).
-- Caps (7.7 GB laptop): every heavy job through `tools/memguard.sh <MiB> cmd` (dcport.slice 6 GiB); at most 4 emulators, 3 game links (`MEMGUARD_SLOTS`). Pad wait steps are capped at 2 emulated minutes.
+- Caps (7.7 GB laptop): every heavy job through `tools/memguard.sh <MiB> cmd` (dcport.slice 6 GiB); at most 4 emulators, 4 game links (`MEMGUARD_SLOTS`). Pad wait steps are capped at 2 emulated minutes.
 - Code paging: `.cold` code is on disc as raw `COLD.BIN` (order `src/mem/cold_order.txt`); VRAM L2 code cache is adaptive; ANON paging in docs/MEMORY_FIT.md §19.3. Plan and state: HANDOFF.md, docs/ROADMAP_30FPS.md.
 
 ## Game data source

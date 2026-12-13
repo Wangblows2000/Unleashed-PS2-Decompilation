@@ -3,7 +3,7 @@
 # All port jobs share dcport.slice (default 5400 MiB high / 6144 MiB max RAM, 768 MiB swap; raised 2026-12-09, user: use more of the hardware, then "raise the shared memory cap to 6GB"), leaving ~1.5 GiB for the
 # desktop, the Claude processes and page cache. A runaway is OOM-killed inside its own cgroup instead of swap-thrashing
 # the laptop (freezes 2026-12-07/08: 3 agents each linked the whole game at once, ~1.1 GB ld RSS each).
-# Whole-game links are limited machine-wide (MEMGUARD_SLOTS at once, default 3): MEMGUARD_EXCL=<name> (auto-set to "gamelink" for commands that link the
+# Whole-game links are limited machine-wide (MEMGUARD_SLOTS at once, default 4): MEMGUARD_EXCL=<name> (auto-set to "gamelink" for commands that link the
 # game: objs.list, game_r.o, Makefile.game, game.mk, link_game) waits for the lock $XDG_RUNTIME_DIR/dcport-<name>.
 # Without systemd user scopes it runs the command unguarded (still exclusive).
 max=$1; shift
@@ -11,10 +11,10 @@ max=$1; shift
 # lock here as well (without this the env form ran unlocked)
 if [ "$1" = env ]; then for a in "$@"; do case "$a" in MEMGUARD_EXCL=*) : "${MEMGUARD_EXCL:=${a#MEMGUARD_EXCL=}}";; esac; done; fi
 case "$*" in *objs.list*|*game_r.o*|*Makefile.game*|*game.mk*|*link_game*|*unleashed.elf*) : ${MEMGUARD_EXCL:=gamelink};; esac
-# MEMGUARD_SLOTS (default 3, user 2026-12-09: briefly 4, then "lower build cap to 3 again") holders may run at once: slot k is the lock
+# MEMGUARD_SLOTS (default 4: user 2026-12-13 "allow an extra concurrent laptop build"; was 3 since 2026-12-09) holders may run at once: slot k is the lock
 # dcport-<name>.<k>; the first free slot is taken, else it polls every 5 s.
 if [ -n "$MEMGUARD_EXCL" ]; then
-  n=${MEMGUARD_SLOTS:-3}; d=${XDG_RUNTIME_DIR:-/tmp}; said=
+  n=${MEMGUARD_SLOTS:-4}; d=${XDG_RUNTIME_DIR:-/tmp}; said=
   while :; do
     k=0; got=
     while [ $k -lt $n ]; do
