@@ -119,6 +119,13 @@ GAME_WRAPS += arch_abort arch_reboot
 # it) decides particle / decoration draws per owner class (fixed policy)
 GAME_WRAPS += DisplayerBase_vfunc01
 GAME_WRAPS += func_000D57A0 func_000D56E0 func_000D5680   # game heap frees -> ANON frames (src/mem/dc_heaprel.c)
+# game heap best-fit search + frees against a native free-list shadow (no header reads in the walk), heap inits drop
+# it: src/mem/dc_heapshadow.c (the frees go through dc_heaprel.c's wraps above)
+GAME_WRAPS += func_000D5BE0 func_000D59A0 func_000D5E20 func_000D5F50
+# CSD find-by-name: bsearch with the strcmp comparators, memoised per (table, key); DIAG=1 checks every hit against the
+# original search (src/mem/dc_csdmemo.c)
+GAME_WRAPS += func_0067B5B0
+GAME_WRAPS += $(if $(filter 1,$(PROF)),func_00681890)   # PROF: strcmp callers of game code, "PROF SC" (src/prof/dc_prof.c)
 # EE scheduling across KOS waits (src/platform/dc_ps2k_thread.c, docs/ABI_AUDIT.md section 31): a token holder that
 # blocks in KOS (cold page-in, disc / DMA / RPC wait) is an EE interrupt window; a mutex wait hands the token on
 GAME_WRAPS += genwait_wait mutex_unlock
@@ -282,7 +289,7 @@ th-vif1:
 	build-vu1/vif1run_eq 0 > build-vu1/vif1run_eq.0 && build-vu1/vif1run_eq 1 > build-vu1/vif1run_eq.1
 	cmp build-vu1/vif1run_eq.0 build-vu1/vif1run_eq.1 && echo "th-vif1: OK"
 th-mem:
-	$(MAKE) -C tests/mem heaprel_host zram_rt zvram_rt
+	$(MAKE) -C tests/mem heaprel_host csdmemo_host zram_rt zvram_rt
 th-vmu:
 	$(MAKE) -f tests/vmu/Makefile host
 th-gdrom:

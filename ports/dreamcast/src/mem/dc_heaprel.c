@@ -173,22 +173,37 @@ static int stale_block_free(uint32_t n) {
     nst--; hs.st_frees++;
     return 1;
 }
-/* Free of a block of the current layout: after the original free (which merges it with free neighbours), the whole
- * 64 KiB pages of the merged free block's payload that no stale entry touches go back. Headers stay: the block's
- * own (below the payload) and the next block's (at its end) are outside the whole pages. */
+/* The free itself: src/mem/dc_heapshadow.c (native, the free-list shadow: no neighbour header reads; *m / *msz = the
+ * merged free block), else the original. Stale blocks always take the original (their old-layout neighbours are not
+ * the current list's); the shadow sees the change through the descriptor and rebuilds. */
+extern int dc_heapshadow_free(uint32_t p, uint32_t h, uint32_t doff, uint32_t *m, uint32_t *msz) __attribute__((weak));
+static uint32_t do_free(uint32_t p, uint32_t h, uint32_t doff, uint32_t (*real)(uint32_t), uint32_t *m, uint32_t *msz) {
+    return dc_heapshadow_free && dc_heapshadow_free(p, h, doff, m, msz) ? 1u : real(p);
+}
+/* Free of a block of the current layout: after the free (which merges it with free neighbours), the whole 64 KiB pages
+ * of the merged free block's payload that no stale entry touches go back. Headers stay: the block's own (below the
+ * payload) and the next block's (at its end) are outside the whole pages. */
+extern void dc_csdmemo_freed(uint32_t lo, uint32_t hi) __attribute__((weak));
 static uint32_t free_block(uint32_t p, uint32_t h, uint32_t doff, uint32_t (*real)(uint32_t)) {
-    if (!dc_heaprel_on || p < A_LO + h || p >= A_HI) return real(p);
+    uint32_t m = 0, sz = 0, r;
+    if (dc_csdmemo_freed && p >= h) dc_csdmemo_freed(p - h, p - h + (RD(p - h + 0x10) >> 1));   /* CSD lookups (src/mem/dc_csdmemo.c); the free reads this header too */
+    if (!dc_heaprel_on || p < A_LO + h || p >= A_HI) return do_free(p, h, doff, real, 0, 0);
     uint32_t n = p - h;
     if (stale_block_free(n)) return real(p);
     uint32_t d = RD(n + doff), pv = RD(n);
     if (d < DESC || d >= DESC + 12 * 0x30u || (d - DESC) % 0x30u || n < RD(d) || n >= RD(d) + RD(d + 4)) {
         hs.skipped++;
-        return real(p);
+        return do_free(p, h, doff, real, 0, 0);
     }
-    uint32_t m = pv && pv >= RD(d) && pv < n && !(RD(pv + 0x10) & 1) ? pv : n;   /* merged block after the free */
-    uint32_t r = real(p);
-    uint32_t sz = RD(m + 0x10) >> 1, lo = (m + h + 0xFFFFu) & ~0xFFFFu, hi = (m + sz) & ~0xFFFFu;
-    if ((RD(m + 0x10) & 1) || m + sz > RD(d) + RD(d + 4) || m + sz < m || hi <= lo) return r;
+    if (dc_heapshadow_free && dc_heapshadow_free(p, h, doff, &m, &sz)) r = 1;   /* m, sz from the shadow: no reads */
+    else {
+        m = pv && pv >= RD(d) && pv < n && !(RD(pv + 0x10) & 1) ? pv : n;   /* merged block after the free */
+        r = real(p);
+        if (RD(m + 0x10) & 1) return r;
+        sz = RD(m + 0x10) >> 1;
+    }
+    uint32_t lo = (m + h + 0xFFFFu) & ~0xFFFFu, hi = (m + sz) & ~0xFFFFu;
+    if (m + sz > RD(d) + RD(d + 4) || m + sz < m || hi <= lo) return r;
     hs.frees++;
     hs.fr_pages += release(lo, hi);
     return r;
@@ -201,6 +216,7 @@ uint32_t __wrap_func_000D57A0(uint32_t p) { return free_block(p, 0x40u, 0x3Cu, _
 uint32_t __wrap_func_000D56E0(uint32_t p) { return free_block(p, 0x20u, 0x1Cu, __real_func_000D56E0); }
 uint32_t __wrap_func_000D5680(uint32_t p) {
     uint32_t d = DESC + 10 * 0x30u;
+    if (dc_csdmemo_freed) dc_csdmemo_freed(p, p + 0x40u);   /* a TEMP_SMALL pool item (0x40 bytes) */
     int cur = p >= RD(d + 0x18) && p < RD(d + 0x1C);   /* also an item of the current pool: ambiguous, stays pinned */
     for (int i = 0; i < nsp && !cur; i++) {
         uint32_t k = (p - sp[i].a) >> 6;
@@ -223,4 +239,7 @@ void dc_heaprel_report(void) {
            " (%lu still kept), %lu pool items\n", dc_heaprel_on ? "on" : "off", (unsigned long)hs.switches,
            (unsigned long)hs.sw_pages, (unsigned long)hs.frees, (unsigned long)hs.fr_pages, (unsigned long)hs.skipped,
            (unsigned long)hs.st_frees, (unsigned long)nst, (unsigned long)hs.sp_frees);
+    extern void dc_heapshadow_report(void) __attribute__((weak)), dc_csdmemo_report(void) __attribute__((weak));
+    if (dc_heapshadow_report) dc_heapshadow_report();   /* free-list shadow (src/mem/dc_heapshadow.c) */
+    if (dc_csdmemo_report) dc_csdmemo_report();         /* CSD lookup memo (src/mem/dc_csdmemo.c) */
 }

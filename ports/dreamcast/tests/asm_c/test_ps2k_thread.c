@@ -29,6 +29,8 @@ uint32_t dc_ee_sa;
 int dc_host_async_inject(int id, kthread_t *k) { (void)id; (void)k; return 0; }   /* no game code: never redirected */
 
 static uint64_t rs = 1;
+static long nlzshow;     /* states printed with a lazy CRI lock pending (route 2) */
+static uint32_t cri_srv, cri_svp; static int cri_lk;   /* the last CRI lock's server and stored priority (routes) */
 #ifdef PS2KT_ROUTE
 static long ncombo[3];   /* CRI sequences by how far the combined call got (route 2) */
 /* native KOS mutex waits of EE threads (pseudo-calls 0xC2 begin / 0xC3 end): fake mutexes whose holder is an EE thread's
@@ -37,7 +39,24 @@ static mutex_t fmx[3]; static int mxw[MAX_THR]; static long nmxb, nmxe, mxmax;
 #endif
 static uint32_t rnd(uint32_t n) { rs = rs * 6364136223846793005ull + 1442695040888963407ull; return (uint32_t)(rs >> 33) % n; }
 
+static void state_(FILE *o);
+/* The state the game would see: with a lazy CRI lock recorded (integration11) it is printed as applied (on copies of
+ * the table and counters, restored after), so the scheduler itself keeps the lock lazy for the next calls, which must
+ * apply it first wherever they look at or change thread state. */
 static void state(FILE *o) {
+#ifdef LZ
+    if (lz.on) {
+        static struct ps2k_thr_copy { char b[sizeof thr]; } tc; uint32_t sm[MAX_THR / 32]; int64_t bs = back_seq; int on = lz.on;
+        memcpy(&tc, thr, sizeof thr); memcpy(sm, selm, sizeof selm);
+        lz_apply(); nlzshow++;
+        state_(o);
+        memcpy(thr, &tc, sizeof thr); memcpy(selm, sm, sizeof selm); back_seq = bs; lz.on = on;
+        return;
+    }
+#endif
+    state_(o);
+}
+static void state_(FILE *o) {
     fprintf(o, " cur=%d pend=%d disp=%d bs=%lld fs=%lld ws=%lld nz=%d mw=%d,%d |", cur, pending, dispatch_off, (long long)back_seq,
             (long long)front_seq, (long long)wait_seq, nzombie, n_mutex_wait, n_mlost);
     for (int i = 1; i < MAX_THR; i++) if (thr[i].used || thr[i].status)
@@ -52,6 +71,7 @@ static void state(FILE *o) {
 int main(int argc, char **argv) {
     long steps = argc > 1 ? atol(argv[1]) : 200000; rs = argc > 2 ? strtoull(argv[2], 0, 0) : 1;
     int cap = 4 + (int)(rs * 13 % 60);   /* live-thread cap: 4..63 by seed */
+    const uint64_t seed0 = rs; (void)seed0;
     /* parameter blocks the syscalls take as 32-bit addresses */
     uint8_t *lo = mmap(NULL, 4096, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_32BIT, -1, 0);
     if (lo == MAP_FAILED || (uintptr_t)lo > 0xFFFFF000u) { fprintf(stderr, "no 32-bit mapping\n"); return 2; }
@@ -68,6 +88,15 @@ int main(int argc, char **argv) {
     };
     for (long s = 0; s < steps; s++) {
         int n = calls[rnd(sizeof calls / sizeof *calls)];
+#ifdef PS2KT_ROUTE
+        /* every third block of 4000 calls is CRI-like (as in the game: lock / unlock pairs with the server threads' sleep /
+         * wakeup / semaphore traffic, priority changes, status reads, mutex waits inside the windows; no Terminate,
+         * Delete or DisableDispatch), so locks are recorded lazily and kept across other calls */
+        static const int cri_calls[] = { 0xC0, 0xC0, 0xC0, 0xC1, 0x29, 0x2B, 0x2F, 0x30, 0x31, 0x32, 0x33, 0x33, 0x34, 0x34,
+            0x34, 0x39, 0x42, 0x43, 0x43, 0x44, 0x45, 0xC2, 0xC3, 0xC3, 0x20, 0x22 };
+        if (seed0 >= 100 || (s / 4000) % 3 == 2) n = cri_calls[rnd(sizeof cri_calls / sizeof *cri_calls)];   /* seeds >= 100: always */
+        if (cri_lk && rnd(3) == 0) n = 0xC1;   /* a CRI unlock right after its lock, else other calls inside the window */
+#endif
         /* caller: mostly the token holder, else a foreign KOS thread or an interrupt */
         int ctx = rnd(100);
         sg_in_int = ctx >= 95;
@@ -88,12 +117,14 @@ int main(int argc, char **argv) {
                    tp->init_prio = rnd(8) ? 1 + rnd(16) : 128 * (rnd(3) == 0); a[0] = (uint32_t)(uintptr_t)tp; break;
         case 0x29: case 0x2A: a[0] = rnd(5) ? rnd(hi) : 0; a[1] = rnd(10) ? 1 + rnd(16) : rnd(200); break;
         case 0x2B: case 0x2C: a[0] = rnd(10) ? 1 + rnd(16) : rnd(200); break;
-        case 0x30: a[0] = rnd(hi); a[1] = rnd(2) ? (uint32_t)(uintptr_t)ts : 0; break;
+        case 0x30: case 0x31: a[0] = rnd(hi); a[1] = rnd(2) ? (uint32_t)(uintptr_t)ts : 0; break;
         case 0x40: memset(sp, 0, sizeof *sp); sp->init_count = rnd(3); sp->max_count = 1 + rnd(4); sp->attr = rnd(2);
                    a[0] = (uint32_t)(uintptr_t)sp; break;
         case 0x41: case 0x42: case 0x43: case 0x44: case 0x45: case 0x49: a[0] = rnd(12); break;
         case 0x47: a[0] = rnd(12); a[1] = (uint32_t)(uintptr_t)sp; break;
-        case 0xC0: case 0xC1: a[0] = rnd(5) ? rnd(hi) : rnd(3) ? 0 : 0xFFFFFFFFu; a[1] = rnd(10) ? 1 + rnd(16) : rnd(200); break;
+        case 0xC0: case 0xC1: a[0] = rnd(5) ? rnd(hi) : rnd(3) ? 0 : 0xFFFFFFFFu; a[1] = rnd(10) ? 1 + rnd(16) : rnd(200);
+                   if (n == 0xC1 && cri_lk && rnd(5)) { a[0] = cri_srv; a[1] = cri_svp; }   /* the lock's own server and priority */
+                   break;
         default: a[0] = rnd(hi); a[1] = rnd(1000); break;
         }
         uint32_t ret = 0xDEADDEAD; jumped = 0;
@@ -149,6 +180,7 @@ int main(int argc, char **argv) {
                                  PS2KT_ROUTE == 1 ? dc_ps2k_thread_call(0x29, id, a[1]) : dc_ps2k_ee_change_prio(id, a[1]); }
                 }
                 ret = (uint32_t)svp ^ (uint32_t)svt << 16;
+                if (n == 0xC0) { cri_lk = 1; cri_srv = a[0]; cri_svp = (uint32_t)svp; } else cri_lk = 0;
                 if (PS2KT_ROUTE == 2) ncombo[k]++;
             } else
             if (n == 0x2F || n == 0x29 || n == 0x30 || n == 0x37 || n == 0x39) {
@@ -161,7 +193,7 @@ int main(int argc, char **argv) {
         }
         uint32_t L = (uint32_t)(uintptr_t)lo, a0 = a[0] - L < 4096 ? a[0] - L : a[0], a1 = a[1] - L < 4096 ? a[1] - L : a[1];
         fprintf(o, "%ld %02x %x %x c%d j%d r%08x", s, n, a0, a1, ctx, jumped, ret);   /* parameter blocks as offsets */
-        if (n == 0x30 && a[1]) fprintf(o, " st%x,%x", ts->p.status, ts->p.cur_prio);
+        if ((n == 0x30 || n == 0x31) && a[1]) fprintf(o, " st%x,%x", ts->p.status, ts->p.cur_prio);
 #ifdef EE_SELM   /* the scheduler's selectable-thread mask equals the table after every call */
         { uint32_t m[MAX_THR / 32] = { 0 };
           for (int i = 1; i < MAX_THR; i++) if (selectable(i)) m[i >> 5] |= 1u << (i & 31);
@@ -178,6 +210,10 @@ int main(int argc, char **argv) {
 #ifdef PS2KT_ROUTE
     if (PS2KT_ROUTE == 2) fprintf(stderr, ", CRI sequences combined none / part / all %ld / %ld / %ld", ncombo[0], ncombo[1], ncombo[2]);
     fprintf(stderr, ", mutex waits begun / ended %ld / %ld (at most %ld at once)", nmxb, nmxe, mxmax);
+#ifdef LZ
+    if (PS2KT_ROUTE == 2) fprintf(stderr, ", lazy CRI locks %lu, unlocks cancelling one %lu, states shown with one pending %ld",
+                                  (unsigned long)st_lzl, (unsigned long)st_lzu, nlzshow);
+#endif
 #endif
     fputc('\n', stderr);
     return 0;

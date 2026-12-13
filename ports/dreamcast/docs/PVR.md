@@ -306,7 +306,7 @@ Main RAM behind the skipped features (2026-12-09, for the 16 MiB fit, docs/MEMOR
 | GIF -> GS transfer (PATH3) | shared chunked TA pool, one TA DMA per run of pool-contiguous chunks at flip (or mid-frame batch flush when the pool / scene table is full); SQ fallback | DMAC ch2 -> TA FIFO | done | a flushed batch loses depth continuity | submit 56-120 us/frame (DMA) vs 190-873 us (SQ); `pvrtest_flush` 12/12 with 5 flushes per frame |
 | GS primitive order | in-list order kept, TR autosort off (presort); no-depth-test prims after TR/PT are promoted to TR/PT so 2D layering survives OP->PT->TR list order | ISP/TSP | done | promoted OP prims are drawn with ONE/ZERO in TR | cell (3,2) |
 | Render targets (FRAME != display) | scene per target; sampling a target seals its scene and renders it to texture first (ping-pong buffers, background copy of earlier content) | PVR render-to-texture | done | RGB565 output only (alpha of 32-bit targets lost) | cell (1,2) two passes |
-| Framebuffer-sourced textures | display-sized targets render to a shared 1024x512 capture texture (scaled 640x480) | PVR RTT | done | one capture pool: two different screen-sized targets sampled in one frame conflict | cell (2,2) = copy of (0,0), mean diff < 12 |
+| Framebuffer-sourced textures | display-sized targets render to a shared 640x480 capture (render pitch 640, sampled as a 1024x512 stride texture, `TEXTURE_MODULO` 20: 600 KiB instead of 1 MiB per buffer, 2026-12-13) | PVR RTT | done | one capture pool: two different screen-sized targets sampled in one frame conflict | cell (2,2) = copy of (0,0), mean diff < 12 |
 | GS Z (ZTST GEQUAL/GREATER/ALWAYS) | STQ prims: z = Q; non-STQ: z from a per-frame fit Zgs = a + b*Q | ISP depth (1/w float) | done | needs >= 5% Q spread among depth-tested STQ prims; before the fit: Z * 2^-zbits + 1e-6 | cell (3,1) boundary at x = 560; fit a=1000 b=8e6 recovered exactly |
 | GS textures CT32/CT24/CT16, T8/T4 + CLUT | build-time records (assets/tools/pvrtex) stored in the asset itself (native leaves, identified by source address) or in a pack (keyed by transfer hash); T4 PAL4, T8 baked VQ/16-bit, CT32 565/1555/4444, CT16 1555 | TSP twiddled 565/1555/4444, VQ, PAL4; DMAC ch2 VRAM64 | done (test ELFs); in game after the AFS plugin is applied | T8 VQ lossy (gate per class: UI 40 dB, world/character 30, particles 28); T8 that fail VQ cost 2 B/texel; ARGB8888 palette | dev ELF: 73/73 records bit-exact vs runtime converter; `pvrtest_inl`: native leaves == original-byte path pixel for pixel (10 textures, 3 paths) |
 | GS upload source lifetime (GS keeps its copy) | native-leaf uploads load their VRAM texture / copy their CLUT at transfer time; freed when a later upload or render target overwrites the GS blocks (the game's only texture release); a re-upload of the same record within the next frame reuses the VRAM (no load) | VRAM, malloc (CLUT) | done (test) | live GS copies are not evictable (like GS memory, bounded by the game's GS use); parked copies are | `pvrtest_inl` row C (staging buffer overwritten before the draw); lifetime run: release -> free VRAM back to baseline, reuse 16/16 in place and on swap |
@@ -700,7 +700,16 @@ native-leaf upload it overlaps, touching no DT binding and no render target, is 
 `inl_identify` gives the same records, the CLUT entries equal the upload's copy and the texture data fingerprint equals
 its VRAM copy's (`inl_same`: the park reuse test), the upload, its views, VRAM and the draw state stay (counted as a
 reuse); anything else runs the normal begin (`xfer_start`: release, DT/target invalidation, new slot) before the
-bytes are attached, as before. The
+bytes are attached, as before. Since i7 (2026-12-13) no lookup scans the slots at all: live uploads never
+overlap (`xfer_start` releases every upload its range overlaps first), so `us[]` (live slots ordered by first block)
+holds them as disjoint intervals: the overlap set of an upload, the upload holding TBP0, the CLUT upload at CBP, a
+band's upload and a target's uploads are binary searches plus one run of `us[]`, matches handled in ascending slot
+order as the scans did; `uu` (used-slot bits) gives the lowest free slot (b55a DR play: ~175 IMAGE uploads per frame,
+two `upl_hi` scans each, 2.1 ms per frame). Verified against the scans by `build-zam/mk_uschk.py` (test-only copy
+of gs_pvr.c running both, every lookup compared). The native-leaf record copies moved out of `upl_t` (2 x 32 B in all
+512 slots) into a 64-pair pool (`rcp`, a malloc'd pair beyond it): -32 KiB bss. The report line ends with
+`tables: upl live / peak (hi, max) views live / peak (n, max) rc live / peak (max) ovf`, the measured sizes for
+`UPL_MAX` / `VIEW_MAX` / `RC_MAX`. The
 only vertices left undrawn are 1,632 in the texture wall: 408 failed palette binds of its 425 textures, which are not
 planned for baking.
 A run without spills is the reference: 1 MiB pool, 1.5 MiB vertex buffer, phases 4 and 11 (`run_w6g`). The streamed

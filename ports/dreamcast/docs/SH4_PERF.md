@@ -80,6 +80,30 @@ mode; stock 16 MiB only now, `RAM32=1` is a hard error) unless marked otherwise.
   BASE_SRC = the previous file's general path, 2 new mutants. Switch count: per vblank wake the INTC dispatcher costs 2
   of the 5 KOS switches (holder -> dispatcher -> holder, which then hands the token on); KOS switch resumes total ~7
   ms/s here, so running EE handlers in the holder's context would save at most ~3 ms/s (0.3 %): not done.
+- Lazy CRI ADXPS2 lock (integration11). A nest-0 lock whose calls would all be fast only records its changes (holder
+  priority + sequence, server resume) in `lz`; the matching unlock (same holder and server) then makes just the net
+  change of both sequences -- the sequence numbers the eager calls take, in their order, the holder's final priority,
+  the server suspend when it was not the lock's -- with its own fast-path tests evaluated on the state the lock would
+  have left. Anything else applies the record first: every masked section of dc_ps2k_thread.c opens with ee_lock(),
+  the unmasked readers (dc_ps2k_thread's read-only path, ReferThreadStatus, the state report) call LZ(), so syscalls,
+  interrupt-side i-calls, the INTC dispatcher's calls, native / mutex waits, I/O brackets and the async preemption all
+  see the eager state. Not applied for: dc_ps2k_prof_ee (profiler thread labels: a pending lock's server may show
+  SUSPEND for the window). The ps2k line shows "lazy CRI cancelled/recorded". Exactness: test_ps2k_fastcalls.sh,
+  seeds >= 100 a CRI-like world (lock / unlock pairs with sleep / wakeup / semaphore / status / priority / mutex-wait
+  calls from holder, foreign and interrupt contexts inside the windows; B's state printed as the game would see it,
+  the pending lock applied on a copy), against the eager module's general path; 5 lazy mutants (no server resume on
+  apply, dispatcher without LZ, no lock sequence number on cancel, cancel without the priority test, masked sections
+  not applying).
+- IOP side (integration12; g55 DR: about 3.8 % of busy samples). Most of it is the original SNDFI driver running at its
+  own timer rate: the status-block rebuild (F_0a8c8) and its SIF copy at 100 Hz, and the handler at 200 Hz. Per-vblank
+  batching would move SE key-on and envelope steps, so it is not done. Two exact cuts:
+  1. Tick duty (src/aica/iop_env.c). The sound thread waiting in SleepThread / DelayThread runs the due timer ticks
+     itself, at the timer's KOS priority. That is one KOS thread switch fewer per tick, and no semaphore wakeup. The
+     iop-timer thread only runs ticks while no IOP thread holds the duty. Checked by tests/aica/host_iop_tick.c (POSIX
+     threads; base and new must pass; 4 mutants must fail).
+  2. DTX reply clear (src/platform/dc_rna.c). Only the part that can be non-zero is cleared: the last reply's entries
+     and the EE packet's count + entries. The EE send callbacks 0x6C4380 / 0x6BF8B8 write nothing else. Before, all
+     0x840 bytes were cleared per packet. Checked by tests/aica/host_dtx_eq.c (byte-identical work area; 2 mutants).
 - Serial rate switch (fixed 2026-12-08): writing SCBRR2 while another thread's byte was in flight wedged flycast's
   SCIF for the rest of the run (b17: no serial output after the dump preempted a GS-PVR report mid-line; the game
   ran on). The dump now drains the FIFO, waits for TEND and changes the rate with TE/RE off (KOS scif_init order).

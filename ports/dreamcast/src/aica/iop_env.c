@@ -7,8 +7,9 @@
  *    interrupts is implicit and CpuSuspendIntr/CpuResumeIntr only report state.
  *  - IOP threads (CreateThread/StartThread) are KOS threads with their own MIPS stack; SleepThread/DelayThread/
  *    sceSifRpcLoop release the lock while blocked. iWakeupThread is a counting wakeup, as on the IOP.
- *  - Hard timers (timrman) are a KOS thread that calls the module's handler at compare * prescale / 36.864 MHz,
- *    under the lock; the handler's return value is the next compare (IOP semantics).
+ *  - Hard timers (timrman): the module's handler runs at compare * prescale / 36.864 MHz, under the lock, at a KOS
+ *    priority above the IOP threads; the handler's return value is the next compare (IOP semantics). It runs in the
+ *    IOP thread waiting with the tick duty (below), else in the iop-timer KOS thread.
  *  - SIF RPC servers registered by the module are invoked synchronously by iop_rpc_call() (dc_rpc_sound.c): the
  *    EE send data is copied into the server's receive buffer and the returned buffer is copied back, exactly the
  *    data movement the SIF DMA performs. sceSifSetDma from the IOP copies to EE memory (PS2 data window).
@@ -131,8 +132,53 @@ IMP(stdio_4) {                            /* printf: 32-bit varargs, as on the I
 
 /* ---------------- threads ---------------- */
 #define MAXTH 8
+#define IOP_PRIO (PRIO_DEFAULT - 1)       /* IOP threads outrank the EE emulation (separate CPU) */
+#define TM_PRIO  (PRIO_DEFAULT - 2)       /* timer ticks outrank the IOP threads (interrupt level) */
 typedef struct { int used; u32 entry, stksz, prio; void *stk; semaphore_t wake; kthread_t *k; u32 arg; } th_t;
 static th_t th[MAXTH + 1];
+static struct { int used, run; u32 prescale, compare, handler, arg; kthread_t *k; uint32_t ticks; } tm;
+/* Tick duty (integration12). SNDFI's timer handler wakes its sound thread on every tick, and with the handler only in the
+ * iop-timer thread each tick took two KOS thread switches before the sound thread ran (timer in, then the sound thread)
+ * plus a semaphore wakeup. Now the IOP thread that waits in SleepThread / DelayThread holds the duty: it waits at the
+ * timer's priority until the next deadline (or its own wakeup), runs the due ticks itself under the lock exactly as the
+ * timer thread did, and if the handler woke it, returns at once at its own priority. The iop-timer thread runs ticks
+ * only while no IOP thread holds the duty (before the first such wait, after the holder parks in sceSifRpcLoop or
+ * returns, or while the timer is stopped) and parks on tm_park meanwhile. Ticks run in one thread at a time, at the same
+ * deadlines, under the lock, and in the same order relative to the IOP threads' code as before.
+ * Behaviour: tests/aica/host_iop_tick.c. */
+u32 iop_thread_stack_top(int tid);
+static int duty;                          /* tid holding the tick duty; 0: the iop-timer thread (under the lock) */
+static semaphore_t tm_park = SEM_INITIALIZER(0);
+static uint64_t tm_next, kos_t;           /* deadline of the next tick (us); last KOS heap sample */
+extern uint32_t dc_psmem_kos_sample(const char *where) __attribute__((weak));   /* KOS heap low-water (dc_psmem.c) */
+static void kos_sample(void) {            /* about every 100 ms of ticks, outside the lock */
+    uint64_t now = timer_us_gettime64();
+    if (dc_psmem_kos_sample && now - kos_t >= 100000) { kos_t = now; dc_psmem_kos_sample("tick"); }
+}
+static uint64_t tm_per(void) {            /* period = compare * prescale / 36.864 MHz; 720 * 256 -> 5 ms (200 Hz) */
+    uint64_t per = (uint64_t)tm.compare * tm.prescale * 1000ull / 36864ull;
+    return per ? per : 5000;
+}
+/* lock held: every tick due now, back to back (the timer thread outranked the IOP threads, so a backlog ran before any
+ * of them went on), each next deadline from the compare value the handler returned */
+static void ticks_due(void) {
+    uint64_t now = timer_us_gettime64();
+    while (tm.run && now >= tm_next) {
+        u32 r = sndfi_call(tm.handler, tm.arg, 0, 0, 0, iop_thread_stack_top(0) - 0x10);
+        if (r) tm.compare = r;
+        tm.ticks++;
+        tm_next += tm_per();
+        now = timer_us_gettime64();
+        if (tm_next <= now && now - tm_next > 100000) tm_next = now;   /* fell far behind (debugger/stall): resync */
+    }
+}
+static void duty_drop(int me) { if (me && duty == me) { duty = 0; sem_signal(&tm_park); } }   /* lock held */
+/* lock held, in IOP code of thread me about to wait: whether it runs the ticks meanwhile (taking a free duty) */
+static int duty_mine(int me) {
+    if (!tm.run || me < 1 || me > MAXTH || th[me].k != thd_get_current()) { duty_drop(me); return 0; }
+    if (!duty) duty = me;
+    return duty == me;
+}
 IMP(thbase_4) {                           /* CreateThread(param {attr, option, entry, stacksize, priority}) */
     (void)a1; (void)a2; (void)a3; (void)sp;
     for (int i = 1; i <= MAXTH; i++) if (!th[i].used) {
@@ -149,6 +195,7 @@ static void *th_main(void *p) {
     iop_lock();
     cur_tid = tid;
     sndfi_call(th[tid].entry, th[tid].arg, 0, 0, 0, iop_thread_stack_top(tid) - 0x10);
+    duty_drop(tid);
     iop_unlock();
     return NULL;
 }
@@ -156,8 +203,7 @@ IMP(thbase_6) {                           /* StartThread(tid, arg) */
     (void)a2; (void)a3; (void)sp;
     if (a0 < 1 || a0 > MAXTH || !th[a0].used) return (u32)-1;
     th[a0].arg = a1;
-    /* IOP threads outrank the EE emulation (separate CPU): one step above KOS default priority */
-    kthread_attr_t at = { .create_detached = true, .stack_size = 16384, .prio = PRIO_DEFAULT - 1, .label = "iop" };
+    kthread_attr_t at = { .create_detached = true, .stack_size = 16384, .prio = IOP_PRIO, .label = "iop" };
     th[a0].k = thd_create_ex(&at, th_main, (void *)(uintptr_t)a0);
     return th[a0].k ? 0 : (u32)-1;
 }
@@ -166,10 +212,29 @@ IMP(thbase_10) { (void)a1; (void)a2; (void)a3; (void)sp; return 0; }   /* Termin
 IMP(thbase_20) { (void)a0; (void)a1; (void)a2; (void)a3; (void)sp; return (u32)cur_tid; }   /* GetThreadId */
 IMP(thbase_24) {                          /* SleepThread */
     (void)a0; (void)a1; (void)a2; (void)a3; (void)sp;
-    int me = cur_tid;
-    iop_unlock();
-    sem_wait(&th[me].wake);
-    iop_lock();
+    int me = cur_tid, up = 0;
+    for (;;) {                            /* lock held */
+        if (!duty_mine(me)) {
+            if (up) { thd_set_prio(thd_get_current(), IOP_PRIO); up = 0; }
+            iop_unlock();
+            sem_wait(&th[me].wake);
+            iop_lock();
+            break;
+        }
+        if (!up) { thd_set_prio(thd_get_current(), TM_PRIO); up = 1; }   /* wakes for a tick as the timer would */
+        uint64_t dl = tm_next;
+        iop_unlock();
+        uint64_t now = timer_us_gettime64();
+        int woke = dl > now ? sem_wait_timed(&th[me].wake, (unsigned)((dl - now + 999) / 1000)) == 0
+                            : sem_trywait(&th[me].wake) == 0;
+        if (!woke) kos_sample();
+        iop_lock();
+        if (woke) break;
+        cur_tid = me;
+        ticks_due();
+        if (sem_trywait(&th[me].wake) == 0) break;   /* the handler woke this thread */
+    }
+    if (up) thd_set_prio(thd_get_current(), IOP_PRIO);
     cur_tid = me;
     return 0;
 }
@@ -181,10 +246,31 @@ IMP(thbase_26) {                          /* iWakeupThread(tid) */
 IMP(thbase_33) {                          /* DelayThread(usec) */
     (void)a1; (void)a2; (void)a3; (void)sp;
     int me = cur_tid;
-    iop_unlock();
-    thd_sleep(a0 < 1000 ? 1 : a0 / 1000);
-    iop_lock();
-    cur_tid = me;
+    unsigned ms = a0 < 1000 ? 1 : a0 / 1000;
+    if (!duty_mine(me)) {
+        iop_unlock();
+        thd_sleep(ms);
+        iop_lock();
+        cur_tid = me;
+        return 0;
+    }
+    /* the duty holder: the same sleep, in steps that end at tick deadlines, running those ticks */
+    thd_set_prio(thd_get_current(), TM_PRIO);
+    uint64_t end = timer_ms_gettime64() + ms;
+    for (int tick = 1;;) {                /* lock held */
+        uint64_t dl = tm_next;
+        iop_unlock();
+        uint64_t nms = timer_ms_gettime64(), now = timer_us_gettime64();
+        unsigned w = end > nms ? (unsigned)(end - nms) : 0;
+        if (tick) { uint64_t t = dl > now ? (dl - now + 999) / 1000 : 0; if (t < w) w = (unsigned)t; }
+        if (w) thd_sleep(w);
+        if (tick && timer_us_gettime64() >= dl) kos_sample();
+        iop_lock();
+        cur_tid = me;
+        if ((tick = duty_mine(me))) ticks_due();
+        if (timer_ms_gettime64() >= end) break;
+    }
+    thd_set_prio(thd_get_current(), IOP_PRIO);
     return 0;
 }
 /* IOP system clock = 36.864 MHz */
@@ -201,36 +287,28 @@ IMP(thbase_40) {                          /* SysClock2USec(clock *, u32 *sec, u3
     return 0;
 }
 
-/* ---------------- hard timer ---------------- */
-static struct { int used, run; u32 prescale, compare, handler, arg; kthread_t *k; uint32_t ticks; } tm;
+/* ---------------- hard timer (state and tick duty: threads section) ---------------- */
 IMP(timrman_4) { (void)a0; (void)a1; (void)a3; (void)sp; tm.used = 1; tm.prescale = a2 ? a2 : 1; return 1; }   /* AllocHardTimer */
-IMP(timrman_6) { (void)a0; (void)a1; (void)a2; (void)a3; (void)sp; tm.run = 0; tm.used = 0; return 0; }        /* FreeHardTimer */
+IMP(timrman_6) { (void)a0; (void)a1; (void)a2; (void)a3; (void)sp; tm.run = 0; tm.used = 0; sem_signal(&tm_park); return 0; }   /* FreeHardTimer */
 IMP(timrman_22) { (void)a0; (void)a1; (void)a2; (void)sp; if (a3) tm.prescale = a3; return 0; }              /* SetupHardTimer */
 IMP(timrman_20) { (void)a0; (void)sp; tm.compare = a1; tm.handler = a2; tm.arg = a3; return 0; }             /* SetTimerHandler */
-extern uint32_t dc_psmem_kos_sample(const char *where) __attribute__((weak));   /* KOS heap low-water (dc_psmem.c) */
-static void *timer_main(void *p) {
+static void *timer_main(void *p) {      /* the ticks while no IOP thread has the duty */
     (void)p;
-    uint64_t next = timer_us_gettime64(), kos_t = next;
+    iop_lock();
     while (tm.run) {
-        /* period = compare * prescale / 36.864 MHz (sysclock source); 720 * 256 -> 5 ms (200 Hz) */
-        uint64_t per = (uint64_t)tm.compare * tm.prescale * 1000ull / 36864ull;
-        next += per ? per : 5000;
-        uint64_t now = timer_us_gettime64();
-        if (next > now) thd_sleep((int)((next - now + 999) / 1000));
-        else if (now - next > 100000) next = now;               /* fell far behind (debugger/stall): resync */
-        if (dc_psmem_kos_sample && now - kos_t >= 100000) { kos_t = now; dc_psmem_kos_sample("tick"); }
-        iop_lock();
-        u32 r = sndfi_call(tm.handler, tm.arg, 0, 0, 0, iop_thread_stack_top(0) - 0x10);
-        if (r) tm.compare = r;
-        tm.ticks++;
-        iop_unlock();
+        if (duty) { iop_unlock(); sem_wait(&tm_park); iop_lock(); continue; }
+        uint64_t dl = tm_next, now = timer_us_gettime64();
+        if (dl > now) { iop_unlock(); thd_sleep((unsigned)((dl - now + 999) / 1000)); kos_sample(); iop_lock(); continue; }
+        ticks_due();
     }
+    iop_unlock();
     return NULL;
 }
 IMP(timrman_23) {                         /* StartHardTimer */
     (void)a0; (void)a1; (void)a2; (void)a3; (void)sp;
     tm.run = 1;
-    kthread_attr_t at = { .create_detached = true, .stack_size = 8192, .prio = PRIO_DEFAULT - 2, .label = "iop-timer" };
+    tm_next = timer_us_gettime64() + tm_per();
+    kthread_attr_t at = { .create_detached = true, .stack_size = 8192, .prio = TM_PRIO, .label = "iop-timer" };
     tm.k = thd_create_ex(&at, timer_main, NULL);
     return 0;
 }
@@ -253,6 +331,7 @@ IMP(sifcmd_17) {                          /* sceSifRegisterRpc(sd, sid, func, bu
 IMP(sifcmd_22) {                          /* sceSifRpcLoop: requests are delivered by iop_rpc_call; park forever */
     (void)a0; (void)a1; (void)a2; (void)a3; (void)sp;
     semaphore_t never; sem_init(&never, 0);
+    duty_drop(cur_tid);
     iop_unlock();
     for (;;) sem_wait(&never);
     return 0;

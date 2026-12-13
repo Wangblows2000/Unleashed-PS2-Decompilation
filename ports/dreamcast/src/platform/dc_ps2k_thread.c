@@ -63,7 +63,17 @@
 /* Scheduler counters, one "ps2k:" line about every 10 s (st_report, from thread_slow): general-path syscalls by
  * number, fast-path calls (read-only GetThreadId / Refer*, the dc_ps2k_ee_* entries) and EE token handoffs to another
  * thread (each one a KOS context switch). Stats only: read and reset without locking. */
-static uint32_t st_sys[0x2A], st_fast, st_hand, st_slow;
+static uint32_t st_sys[0x2A], st_fast, st_hand, st_slow, st_lzl, st_lzu;
+/* Lazy CRI ADXPS2 lock (integration11; dc_ps2k_ee_cri_lock / _unlock below): a nest-0 lock whose syscalls would all take
+ * their fast paths only records its state changes here; they are applied (lz_apply) by the first scheduler operation
+ * that follows -- every masked section of this module starts with ee_lock(), and the unmasked readers (dc_ps2k_thread,
+ * ReferThreadStatus, the state report) call LZ() -- or cancelled by the matching unlock, which then makes only the net
+ * change of both sequences. Nothing reads or changes EE thread state in between without passing one of those, so every
+ * game-visible result (statuses, priorities, ready-queue order, scheduling decisions) is the eager one. */
+static struct { int on, me, srv, np, op, sst; } lz;
+static void lz_apply(void);
+static inline int ee_lock(void) { int o = irq_disable(); if (__builtin_expect(lz.on, 0)) lz_apply(); return o; }
+#define LZ() do { if (__builtin_expect(lz.on, 0)) { int o_ = irq_disable(); if (lz.on) lz_apply(); irq_restore(o_); } } while (0)
 #include <errno.h>
 #ifdef DC_EESCHED_HOST
 int dc_host_async_inject(int id, kthread_t *k);   /* tests/audit/eesched/harness.c: the coroutine model's redirect */
@@ -152,7 +162,7 @@ static void ee_init(void) {
     inited = 1;
     memset(&thr[1], 0, sizeof thr[1]);
     thr[1].used = 1; thr[1].status = TH_RUN; thr[1].k = thd_get_current(); thr[1].prio = thr[1].init_prio = 0;
-    { int o = irq_disable(); sel_upd(1); irq_restore(o); }
+    { int o = ee_lock(); sel_upd(1); irq_restore(o); }
     sem_init(&thr[1].gate, 0);
     cur = 1;
     dc_ee_run_k = thr[1].k; dc_ee_run_di = 0;
@@ -287,7 +297,7 @@ static int sched_locked0(int me) {
 }
 /* Reschedule from a state change and block if the token moved on. */
 static void resched(int me) {
-    int old = irq_disable();
+    int old = ee_lock();
     int w = sched_locked(me);
     irq_restore(old);
     if (w) sem_wait(&thr[me].gate);
@@ -378,7 +388,7 @@ static void async_kick(void) {
  * itself (returning from native code into a game loop) reaches it within one vblank */
 void dc_ps2k_async_check(void) {
     if (!inited || !pending) return;
-    int old = irq_disable();
+    int old = ee_lock();
     async_kick();
     irq_restore(old);
 }
@@ -388,6 +398,16 @@ static void clear_zap(int i) {   /* irqs disabled */
     if (thr[i].dsusp) { thr[i].dsusp = 0; n_defer--; }
 }
 static void make_ready(int i) { thr[i].status = TH_READY; thr[i].seq = ++back_seq; sel_upd(i); }
+/* irqs disabled: the recorded lock's changes, exactly as its fast paths make them (fc_prio, then fc_resume) */
+static void lz_apply(void) {
+    int me = lz.me;
+    lz.on = 0;
+    if (lz.np != lz.op) {
+        thr[me].prio = lz.np;
+        if (thr[me].status == TH_RUN || thr[me].status == TH_READY) thr[me].seq = ++back_seq;
+    }
+    if (lz.sst == TH_SUSPEND) make_ready(lz.srv); else if (lz.sst == TH_WAITSUSPEND) thr[lz.srv].status = TH_WAIT;
+}
 /* A wait ended for thread i with result r (irqs disabled). */
 static void wake_wait(int i, int32_t r) {
     thr[i].wake_ret = r; thr[i].wait_type = TW_NONE; thr[i].wait_id = 0;
@@ -412,6 +432,7 @@ uint32_t dc_ps2k_prof_ee(const kthread_t *k) {
 }
 /* Hang diagnosis (watchdog late report): every EE thread's status / wait / kthread pc, and the semaphores it waits on. */
 void dc_ps2k_state_report(void) {
+    LZ();
     printf("ps2k: cur %d dispatch_off %d pending %d async %u\n", cur, dispatch_off, pending, async_n);
     for (int i = 1; i < thr_hi; i++) {
         if (!thr[i].used) continue;
@@ -430,7 +451,7 @@ static void *thread_entry(void *p) {
     sem_wait(&thr[id].gate);               /* wait for the EE CPU token */
     CALL1(mips_resolve(thr[id].func), thr[id].arg);
     /* returning from the entry function = ExitThread (crt0 return stub) */
-    int old = irq_disable();
+    int old = ee_lock();
     thr[id].status = TH_DORMANT; thr[id].wakeups = 0; thr[id].k = NULL; clear_zap(id); sel_upd(id);
     sched_locked(id);
     irq_restore(old);
@@ -439,7 +460,7 @@ static void *thread_entry(void *p) {
 static uint32_t thread_exit(int del) {
     int me = holder();
     if (!me) dc_ps2k_fatal("ExitThread from non-EE thread", 0x23);
-    int old = irq_disable();
+    int old = ee_lock();
     thr[me].status = TH_DORMANT; thr[me].wakeups = 0; thr[me].wait_type = TW_NONE; clear_zap(me);
     if (del && me != 1) thr[me].used = 0;
     sel_upd(me);
@@ -453,7 +474,7 @@ static void remove_k(kthread_t *k) { if (k) thd_destroy(k); }
 /* TerminateThread of a thread inside a native wait: it may hold KOS locks there (pager, disc queue), so its kthread
  * cannot be destroyed; it runs on to its next poll point as the token holder and exits there. */
 static void zap_exit(int me) {
-    int old = irq_disable();
+    int old = ee_lock();
     clear_zap(me);
     thr[me].status = TH_DORMANT; thr[me].wakeups = 0; thr[me].wait_type = TW_NONE; thr[me].k = NULL; sel_upd(me);
     sched_locked(me);
@@ -461,7 +482,7 @@ static void zap_exit(int me) {
     thd_exit(0);
 }
 static void dsusp_apply(int me) {   /* deferred SuspendThread, at a clean point */
-    int old = irq_disable();
+    int old = ee_lock();
     thr[me].dsusp = 0; n_defer--;
     thr[me].status = TH_SUSPEND; sel_upd(me);
     int w = sched_locked(me);
@@ -474,7 +495,7 @@ static kthread_t *zombie[MAX_THR];
 static int nzombie;
 static void reap(void) {
     while (nzombie && !irq_inside_int()) {
-        int old = irq_disable(); kthread_t *k = zombie[--nzombie]; irq_restore(old);
+        int old = ee_lock(); kthread_t *k = zombie[--nzombie]; irq_restore(old);
         remove_k(k);
     }
 }
@@ -523,7 +544,7 @@ static uint32_t thread_call(int n, int32_t num, const uint32_t *a, int *ok) {
     case 0x20: {   /* CreateThread(ThreadParam*) -> id */
         const ps2_thread_param *tp = (const ps2_thread_param *)(uintptr_t)a0;
         if (!tp || !tp->func || tp->init_prio > 127) return (uint32_t)-1;
-        old = irq_disable();
+        old = ee_lock();
         for (int i = 2; i < MAX_THR; i++)
             if (!thr[i].used) {
                 memset(&thr[i], 0, sizeof thr[i]);
@@ -566,7 +587,7 @@ static uint32_t thread_call(int n, int32_t num, const uint32_t *a, int *ok) {
         printf("ps2k: StartThread %d func %08x ps2 stack %08x+%u -> kos stack %u, kthread %p\n", id, (unsigned)thr[id].func,
                (unsigned)thr[id].stack, (unsigned)thr[id].stack_size, (unsigned)ss, (void *)k);
         if (!k) return (uint32_t)-1;
-        old = irq_disable();
+        old = ee_lock();
         thr[id].k = k; make_ready(id);
         me = holder();
         w = sched_locked(me);
@@ -579,7 +600,7 @@ static uint32_t thread_call(int n, int32_t num, const uint32_t *a, int *ok) {
     case 0x25: case 0x26: {   /* TerminateThread / iTerminateThread */
         int id = (int)a0;
         if (id < 2 || !tvalid(id) || thr[id].status == TH_DORMANT || id == cur) return (uint32_t)-1;
-        old = irq_disable();
+        old = ee_lock();
         if (thr[id].nat || thr[id].zap) {   /* inside native code (may hold KOS locks): deferred (zap_exit) */
             if (thr[id].dsusp) { thr[id].dsusp = 0; n_defer--; }
             if (!thr[id].zap) { thr[id].zap = 1; n_defer++; }
@@ -599,7 +620,7 @@ static uint32_t thread_call(int n, int32_t num, const uint32_t *a, int *ok) {
         int id = a0 ? (int)a0 : cur;
         int np = (int)a1;
         if (!tvalid(id) || np < 0 || np > 127) return (uint32_t)-1;
-        old = irq_disable();
+        old = ee_lock();
         int op = thr[id].prio;
         if (np != op) {
             me = holder();
@@ -617,7 +638,7 @@ static uint32_t thread_call(int n, int32_t num, const uint32_t *a, int *ok) {
     case 0x2B: case 0x2C: {   /* RotateThreadReadyQueue(prio) */
         int p = (int)a0, first = 0;
         if (p < 0 || p > 127) return (uint32_t)-1;
-        old = irq_disable();
+        old = ee_lock();
         for (int i = 1; i < thr_hi; i++)
             if (thr[i].used && thr[i].prio == p && (thr[i].status == TH_RUN || thr[i].status == TH_READY) && (!first || thr[i].seq < thr[first].seq)) first = i;
         if (first) thr[first].seq = ++back_seq;
@@ -629,7 +650,7 @@ static uint32_t thread_call(int n, int32_t num, const uint32_t *a, int *ok) {
     case 0x2D: case 0x2E: {   /* ReleaseWaitThread / i */
         int id = (int)a0;
         if (!tvalid(id) || id == cur || (thr[id].status != TH_WAIT && thr[id].status != TH_WAITSUSPEND)) return (uint32_t)-1;
-        old = irq_disable();
+        old = ee_lock();
         wake_wait(id, -1);
         me = holder(); w = sched_locked(me);
         irq_restore(old);
@@ -641,7 +662,7 @@ static uint32_t thread_call(int n, int32_t num, const uint32_t *a, int *ok) {
     case 0x32: {   /* SleepThread */
         me = holder();
         if (!me) dc_ps2k_fatal("SleepThread from non-EE thread", 0x32);
-        old = irq_disable();
+        old = ee_lock();
         if (thr[me].wakeups > 0) { thr[me].wakeups--; irq_restore(old); return 0; }
         thr[me].status = TH_WAIT; thr[me].wait_type = TW_SLEEP; thr[me].wait_id = 0; thr[me].wake_ret = 0; sel_upd(me);
         w = sched_locked(me);
@@ -652,7 +673,7 @@ static uint32_t thread_call(int n, int32_t num, const uint32_t *a, int *ok) {
     case 0x33: case 0x34: {   /* WakeupThread / iWakeupThread */
         int id = (int)a0;
         if (!tvalid(id) || thr[id].status == TH_DORMANT) return (uint32_t)-1;
-        old = irq_disable();
+        old = ee_lock();
         if (id != cur && (thr[id].status == TH_WAIT || thr[id].status == TH_WAITSUSPEND) && thr[id].wait_type == TW_SLEEP) wake_wait(id, 0);
         else thr[id].wakeups++;
         me = holder(); w = sched_locked(me);
@@ -663,13 +684,13 @@ static uint32_t thread_call(int n, int32_t num, const uint32_t *a, int *ok) {
     case 0x35: case 0x36: {   /* CancelWakeupThread / i: returns cancelled count */
         int id = a0 ? (int)a0 : cur;
         if (!tvalid(id) || thr[id].status == TH_DORMANT) return (uint32_t)-1;
-        old = irq_disable(); int c = thr[id].wakeups; thr[id].wakeups = 0; irq_restore(old);
+        old = ee_lock(); int c = thr[id].wakeups; thr[id].wakeups = 0; irq_restore(old);
         return (uint32_t)c;
     }
     case 0x37: case 0x38: {   /* SuspendThread / i */
         int id = (int)a0;
         if (!tvalid(id) || id == cur || thr[id].zap) return (uint32_t)-1;
-        old = irq_disable();
+        old = ee_lock();
         if (thr[id].nat && thr[id].status == TH_READY) {   /* preempted inside native code (KOS locks): deferred */
             int r = thr[id].dsusp ? -1 : id;
             if (!thr[id].dsusp) { thr[id].dsusp = 1; n_defer++; }
@@ -687,7 +708,7 @@ static uint32_t thread_call(int n, int32_t num, const uint32_t *a, int *ok) {
     case 0x39: case 0x3A: {   /* ResumeThread / i */
         int id = (int)a0;
         if (!tvalid(id)) return (uint32_t)-1;
-        old = irq_disable();
+        old = ee_lock();
         if (thr[id].dsusp) {   /* not yet applied: cancelled */
             thr[id].dsusp = 0; n_defer--;
             me = holder(); w = pending ? sched_locked(me) : 0;
@@ -715,7 +736,7 @@ static uint32_t thread_call(int n, int32_t num, const uint32_t *a, int *ok) {
     case 0x40: {   /* CreateSema(ee_sema_t*) -> id */
         const ps2_sema_param *sp = (const ps2_sema_param *)(uintptr_t)a0;
         if (!sp) return (uint32_t)-1;
-        old = irq_disable();
+        old = ee_lock();
         for (int i = 1; i < MAX_SEMA; i++)
             if (!sema[i].used) {
                 sema[i].used = 1; sema[i].count = sp->init_count; sema[i].max = sp->max_count; sema[i].init = sp->init_count;
@@ -728,7 +749,7 @@ static uint32_t thread_call(int n, int32_t num, const uint32_t *a, int *ok) {
     }
     case 0x41: case 0x49: {   /* DeleteSema / iDeleteSema: waiters released with error */
         if (!semvalid(a0)) return (uint32_t)-1;
-        old = irq_disable();
+        old = ee_lock();
         for (int i = 1; i < MAX_THR; i++)
             if (thr[i].used && (thr[i].status == TH_WAIT || thr[i].status == TH_WAITSUSPEND) && thr[i].wait_type == TW_SEMA && thr[i].wait_id == (int)a0) wake_wait(i, -1);
         sema[a0].used = 0;
@@ -739,7 +760,7 @@ static uint32_t thread_call(int n, int32_t num, const uint32_t *a, int *ok) {
     }
     case 0x42: case 0x43: {   /* SignalSema / iSignalSema: hand to best waiter, else count++ (fails at max_count) */
         if (!semvalid(a0)) return (uint32_t)-1;
-        old = irq_disable();
+        old = ee_lock();
         if (!sema_wake_one((int)a0)) {
             if (sema[a0].count >= sema[a0].max) { irq_restore(old); return (uint32_t)-1; }
             sema[a0].count++;
@@ -752,7 +773,7 @@ static uint32_t thread_call(int n, int32_t num, const uint32_t *a, int *ok) {
     case 0x44: {   /* WaitSema(id) -> id, or -1 if the sema is deleted / wait released */
         if (!semvalid(a0)) return (uint32_t)-1;
         me = holder();
-        old = irq_disable();
+        old = ee_lock();
         if (sema[a0].count > 0) { sema[a0].count--; irq_restore(old); return a0; }
         if (!me) { irq_restore(old); dc_ps2k_fatal("WaitSema would block in non-EE thread", 0x44); }
         thr[me].status = TH_WAIT; thr[me].wait_type = TW_SEMA; thr[me].wait_id = (int)a0; thr[me].wseq = ++wait_seq; thr[me].wake_ret = (int32_t)a0; sel_upd(me);
@@ -763,7 +784,7 @@ static uint32_t thread_call(int n, int32_t num, const uint32_t *a, int *ok) {
     }
     case 0x45: case 0x46: {   /* PollSema / iPollSema: id on success, -1 if count is zero */
         if (!semvalid(a0)) return (uint32_t)-1;
-        old = irq_disable();
+        old = ee_lock();
         int okp = sema[a0].count > 0;
         if (okp) sema[a0].count--;
         irq_restore(old);
@@ -785,6 +806,7 @@ static uint32_t thread_call(int n, int32_t num, const uint32_t *a, int *ok) {
 }
 static int thread_slow(int n, int32_t num, const uint32_t *a, uint32_t *ret) __attribute__((noinline));
 int dc_ps2k_thread(int n, int32_t num, const uint32_t *a, uint32_t *ret) {
+    LZ();
     if (!((n >= 0x20 && n <= 0x3C && n != 0x3B) || (n >= 0x40 && n <= 0x49))) return 0;
     /* read-only GetThreadId / ReferThreadStatus with nothing owed at this poll point (no deferred zap / suspend, no
      * zombie, no pending preemption): the general path would only re-check those. ~13k calls/s from CRI ADXPS2
@@ -802,12 +824,13 @@ static void st_report(void) {
     const uint64_t now = timer_ms_gettime64();
     if (now - last < 10000) return;
     char b[360];
-    int o = snprintf(b, sizeof b, "ps2k: %lu ms: slow %lu fast %lu handoffs %lu | by number:", (unsigned long)(now - last),
-                     (unsigned long)st_slow, (unsigned long)st_fast, (unsigned long)st_hand);
+    int o = snprintf(b, sizeof b, "ps2k: %lu ms: slow %lu fast %lu handoffs %lu lazy CRI %lu/%lu | by number:",
+                     (unsigned long)(now - last), (unsigned long)st_slow, (unsigned long)st_fast, (unsigned long)st_hand,
+                     (unsigned long)st_lzu, (unsigned long)st_lzl);
     for (int k = 0; k < 0x2A; k++)
         if (st_sys[k] && o < (int)sizeof b - 16) o += snprintf(b + o, sizeof b - o, " %x:%lu", k + 0x20, (unsigned long)st_sys[k]);
     printf("%s\n", b);
-    memset(st_sys, 0, sizeof st_sys); st_fast = st_hand = st_slow = 0; last = now;
+    memset(st_sys, 0, sizeof st_sys); st_fast = st_hand = st_slow = st_lzl = st_lzu = 0; last = now;
 #endif
 }
 static int thread_slow(int n, int32_t num, const uint32_t *a, uint32_t *ret) {
@@ -841,7 +864,7 @@ uint32_t dc_ps2k_thread_call(int n, uint32_t a0, uint32_t a1) {
 static int mutex_msg(const char *m) { return m && !strncmp(m, "mutex_lock", 10); }   /* KOS mutex.c genwait message */
 int dc_ps2k_nblock_begin(void *obj, const char *msg) {
     if (!inited) return 0;
-    int old = irq_disable();
+    int old = ee_lock();
     int me = holder();
     if (me) {
         thr[me].nwait = thr[me].nat = 1;
@@ -859,7 +882,7 @@ int dc_ps2k_nblock_begin(void *obj, const char *msg) {
 }
 void dc_ps2k_nblock_end(int me) {
     if (!me) return;
-    int old = irq_disable();
+    int old = ee_lock();
     thr[me].nwait = 0;
     if (thr[me].nmutex) { thr[me].nmutex = 0; n_mutex_wait--; }
     int lost = cur != me;
@@ -876,7 +899,7 @@ void dc_ps2k_nblock_end(int me) {
 /* After a mutex release: waiters KOS woke become selectable again; the releasing holder applies a pending preemption
  * at once unless it runs with irqs masked (inside a KOS primitive such as cond_wait, or EE DI): then it stays deferred. */
 void dc_ps2k_mutex_unlocked(void *m) {
-    int old = irq_disable(), w = 0, me;
+    int old = ee_lock(), w = 0, me;
     for (int i = 1; i < thr_hi; i++)
         if (thr[i].used && thr[i].nmutex == m && (!thr[i].k || thr[i].k->state != STATE_WAIT || thr[i].k->wait_obj != m)) {
             thr[i].nmutex = 0; n_mutex_wait--;
@@ -901,7 +924,7 @@ void dc_ps2k_mutex_unlocked(void *m) {
  * code must run no game code and must not hold a KOS mutex that game code or another EE thread can take. */
 int dc_ps2k_io_begin(void) {
     if (!inited) return 0;
-    int old = irq_disable();
+    int old = ee_lock();
     int me = holder();
     if (me && !dc_ee_run_di && !dispatch_off && !thr[me].nio && !thr[me].nwait) {
         thr[me].nio = thr[me].nat = 1; sel_upd(me);
@@ -915,7 +938,7 @@ int dc_ps2k_io_begin(void) {
 }
 void dc_ps2k_io_end(int me) {
     if (!me) return;
-    int old = irq_disable();
+    int old = ee_lock();
     thr[me].nio = 0; sel_upd(me);
     int lost = cur != me;
     if (lost) sched_locked(0);                       /* EE idle: ours now; a running holder: deferred to its poll point */
@@ -955,6 +978,7 @@ uint32_t dc_ps2k_ee_get_tid(void) {   /* GetThreadId 0x2F */
     return dc_ps2k_thread_call(0x2F, 0, 0);
 }
 uint32_t dc_ps2k_ee_refer(uint32_t id, uint32_t st) {   /* ReferThreadStatus 0x30 */
+    LZ();
     if (fast_ok()) return fast_done(refer_status(id, st));
     return dc_ps2k_thread_call(0x30, id, st);
 }
@@ -1000,21 +1024,21 @@ static inline int fc_resume(int me, uint32_t a0, uint32_t *r) {   /* ResumeThrea
     return 0;
 }
 uint32_t dc_ps2k_ee_change_prio(uint32_t a0, uint32_t a1) {   /* ChangeThreadPriority 0x29 */
-    int old = irq_disable();
+    int old = ee_lock();
     uint32_t r;
     if (fast_ok() && fc_prio(holder(), a0, a1, &r)) { irq_restore(old); return fast_done(r); }
     irq_restore(old);
     return dc_ps2k_thread_call(0x29, a0, a1);
 }
 uint32_t dc_ps2k_ee_suspend(uint32_t a0) {   /* SuspendThread 0x37 */
-    int old = irq_disable();
+    int old = ee_lock();
     uint32_t r;
     if (fast_ok() && fc_suspend(a0, &r)) { irq_restore(old); return fast_done(r); }
     irq_restore(old);
     return dc_ps2k_thread_call(0x37, a0, 0);
 }
 uint32_t dc_ps2k_ee_resume(uint32_t a0) {   /* ResumeThread 0x39 */
-    int old = irq_disable();
+    int old = ee_lock();
     uint32_t r;
     if (fast_ok() && fc_resume(holder(), a0, &r)) { irq_restore(old); return fast_done(r); }
     irq_restore(old);
@@ -1033,12 +1057,72 @@ uint32_t dc_ps2k_ee_resume(uint32_t a0) {   /* ResumeThread 0x39 */
  * masked), the order of the stores and the server state change is not observable; a preemption an interrupt leaves
  * pending is taken once at the end, after the stores, as at the last call's fast_done. Exactness:
  * tests/asm_c/test_ps2k_fastcalls.sh (against dc_ps2k_thread_call) and tests/asm_c/test_cri_adxlock.sh. */
+/* Lazy lock: the holder's lock (id = cur) whose ChangeThreadPriority and ResumeThread would both be fast (the tests of
+ * fc_prio and fc_resume, the latter with the holder at its new priority) is recorded, not applied. */
+static int lz_lock(int me, int id, uint32_t lprio, uint32_t srv) {
+    int np = (int)lprio;
+    if (!me || id != me || np < 0 || np > 127) return 0;
+    int op = thr[me].prio, sst = 0;
+    if (np != op && !((calm(me) && (np < op || !outranked(me, np))) || mw_keep(me, np))) return 0;
+    if (srv) {
+        uint32_t s = refer_status(srv, 0);
+        if (s == TH_SUSPEND || s == TH_WAITSUSPEND) {
+            int r = (int)srv, st = thr[r].status, ok;
+            thr[me].prio = np;
+            ok = (calm(me) && (st == TH_WAITSUSPEND || thr[r].prio >= thr[me].prio)) || mw_resume(me, st == TH_WAITSUSPEND, thr[r].prio);
+            thr[me].prio = op;
+            if (!ok) return 0;
+            sst = st;
+        }
+    }
+    lz.me = me; lz.srv = (int)srv; lz.np = np; lz.op = op; lz.sst = sst; lz.on = 1;
+    return 1;
+}
+/* outranked() with a second thread left out (one the same step suspends) */
+static inline int outranked2(int me, int x, int p) {
+    for (int w = 0; w < MAX_THR / 32; w++)
+        for (uint32_t m = selm[w] & ~(w == me >> 5 ? 1u << (me & 31) : 0u) & ~(w == x >> 5 ? 1u << (x & 31) : 0u); m; m &= m - 1)
+            if (thr[w * 32 + low_bit(m)].prio <= p) return 1;
+    return 0;
+}
+/* Lazy unlock: the recorded lock's holder unlocking with the same server, every call of the unlock fast on the state the
+ * lock would have left (server READY again -> SUSPEND, WAIT -> WAITSUSPEND; or SuspendThread of a server the lock did
+ * not resume; ChangeThreadPriority back from the lock priority, tested without the server it suspends). Then only the
+ * net change is made: the sequence numbers the eager calls would have taken, in their order, the server suspend if it
+ * was not the lock's, the holder's final priority. 0: nothing changed (the caller applies the lock and goes eager). */
+static int lz_unlock(uint32_t srv, uint32_t svp) {
+    int me = holder(), r = (int)srv, sus = 0;
+    if (!me || me != lz.me || r != lz.srv) return 0;
+    if (srv) {
+        if (lz.sst == TH_SUSPEND) { if (thr[r].nat) return 0; }   /* READY again: a native-parked one takes the general path */
+        else if (!lz.sst) {
+            uint32_t s = refer_status(srv, 0);
+            if (s != TH_SUSPEND && s != TH_WAITSUSPEND && tvalid(r) && r != cur && !thr[r].zap) {
+                if (thr[r].status == TH_READY) { if (thr[r].nat) return 0; sus = 1; }
+                else if (thr[r].status == TH_WAIT) sus = 2;
+            }
+        }
+    }
+    int vp = lz.np, np = (int)svp, chg = np >= 0 && np <= 127 && np != vp, x = sus == 1 ? r : me;
+    if (chg && !((calm(me) && (np < vp || !outranked2(me, x, np))) || (calm_mw(me) && !outranked2(me, x, np)))) return 0;
+    lz.on = 0;
+    int run = thr[me].status == TH_RUN || thr[me].status == TH_READY;
+    if (lz.np != lz.op && run) thr[me].seq = ++back_seq;          /* the lock's ChangeThreadPriority */
+    if (lz.sst == TH_SUSPEND) thr[r].seq = ++back_seq;             /* its ResumeThread (make_ready), suspended again */
+    if (sus == 1) { thr[r].status = TH_SUSPEND; sel_upd(r); } else if (sus == 2) thr[r].status = TH_WAITSUSPEND;
+    thr[me].prio = vp;
+    if (chg) { thr[me].prio = np; if (run) thr[me].seq = ++back_seq; }
+    return 1;
+}
 int dc_ps2k_ee_cri_lock(uint32_t lprio, uint32_t srv, volatile int32_t *sv_prio, volatile int32_t *sv_tid) {
-    int old = irq_disable(), k = 0;
+    int old = ee_lock(), k = 0;
     if (fast_ok()) {
         int me = holder();
         uint32_t id = (uint32_t)(cur ? cur : 1), op, r;
-        if (fc_prio(me, id, lprio, &op)) {
+        if (lz_lock(me, (int)id, lprio, srv)) {
+            *sv_prio = lz.op; *sv_tid = (int32_t)id;
+            k = 2; st_lzl++;
+        } else if (fc_prio(me, id, lprio, &op)) {
             *sv_prio = (int32_t)op; *sv_tid = (int32_t)id;
             k = 1;
             uint32_t s = srv ? refer_status(srv, 0) : 0;
@@ -1052,7 +1136,11 @@ int dc_ps2k_ee_cri_lock(uint32_t lprio, uint32_t srv, volatile int32_t *sv_prio,
 }
 int dc_ps2k_ee_cri_unlock(uint32_t srv, uint32_t sv_prio) {
     int old = irq_disable(), k = 0;
-    if (fast_ok()) {
+    if (lz.on) {
+        if (fast_ok() && lz_unlock(srv, sv_prio)) { k = 2; st_lzu++; }
+        else lz_apply();
+    }
+    if (!k && fast_ok()) {
         uint32_t r, s = srv ? refer_status(srv, 0) : TH_SUSPEND;
         if (s == TH_SUSPEND || s == TH_WAITSUSPEND || fc_suspend(srv, &r)) {
             k = 1;

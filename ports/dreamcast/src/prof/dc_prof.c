@@ -310,6 +310,43 @@ static void add_hex(uint32_t v) {
 /* entries per line: P lines carry (pc n) pairs, R lines (pc pr n) triples */
 static void begin(const char *hdr) { if (!llen) { strcpy(line, hdr); llen = (int)strlen(hdr); } }
 
+/* strcmp callers of game code (ld --wrap=func_00681890, PROF builds): which string compares run how often. The game's
+ * name lookups (CSD bsearch comparators func_00288FC0/FB0, the std::map finds func_00285930/002859A0/00285DB0, ...)
+ * read scattered name strings: this attributes the strcmp share of the ANON hot-page faults to its callers.
+ * "PROF SC <calls> <lost> | <pr> <n> ..." per window, PR = return address in the caller (symbolize.py). */
+#define NSC 128
+static struct { uint32_t pr, n; } scs[NSC];
+static volatile uint32_t sc_calls, sc_lost;
+extern int __real_func_00681890(const char *a, const char *b);
+int __wrap_func_00681890(const char *a, const char *b) {
+    uint32_t pr = (uint32_t)(uintptr_t)__builtin_return_address(0), h = (pr >> 1) * 2654435761u >> 25, k;
+    sc_calls++;
+    for (k = 0; k < 8; k++) {
+        uint32_t s = (h + k) & (NSC - 1);
+        if (scs[s].pr == pr) { scs[s].n++; break; }
+        if (!scs[s].pr) { scs[s].pr = pr; scs[s].n = 1; break; }
+    }
+    if (k == 8) sc_lost++;
+    return __real_func_00681890(a, b);
+}
+static void sc_report(int reset) {
+    char b[64];
+    uint8_t done[NSC] = { 0 };
+    snprintf(b, sizeof b, "PROF SC %lu %lu |", (unsigned long)sc_calls, (unsigned long)sc_lost);
+    begin(b);
+    for (int r = 0; r < 16; r++) {                   /* the 16 busiest callers */
+        int best = -1;
+        for (int s = 0; s < NSC; s++) if (scs[s].n && !done[s] && (best < 0 || scs[s].n > scs[best].n)) best = s;
+        if (best < 0) break;
+        done[best] = 1;
+        begin("PROF SC+");                           /* continuation lines (begin: only on an empty line) */
+        add_hex(scs[best].pr); add_hex(scs[best].n);
+        if ((r & 7) == 7) flush_line();
+    }
+    flush_line();
+    if (reset) { memset(scs, 0, sizeof scs); sc_calls = sc_lost = 0; }
+}
+
 void dc_prof_dump(const char *tag, int reset) {
     char b[224];
     if (!thds) return;   /* never started: no tables */
@@ -373,6 +410,11 @@ void dc_prof_dump(const char *tag, int reset) {
     }
 #endif
     dc_prof_stk_report("census");
+    sc_report(reset);
+    {   /* CSD lookup memo (src/mem/dc_csdmemo.c) */
+        extern void dc_csdmemo_report(void) __attribute__((weak));
+        if (dc_csdmemo_report) dc_csdmemo_report();
+    }
     snprintf(b, sizeof b, "PROF E %lu\n", (unsigned long)seq);
     put(b);
 #if DC_PROF_FASTSER
