@@ -55,7 +55,7 @@ def main():
     if funcs == 'gametext':
         syms = [l.split() for l in subprocess.run([NM, '-S', '--defined-only', inp], capture_output=True, text=True).stdout.splitlines()]
         mk = {p[-1]: int(p[0], 16) for p in syms if len(p) >= 3 and p[-1] in ('_dc_gametext_begin', '_dc_gametext_end')}
-        lines = ['%s\t%d\tgame:range\t%s' % (p[0], int(p[1], 16), p[3]) for p in syms if len(p) == 4 and p[2] in 'Tt'
+        lines = ['%s\t%d\tgame:range\t%s' % (p[0], int(p[1], 16), p[3]) for p in syms if len(p) == 4 and p[2] in 'TtWw'
                  and mk['_dc_gametext_begin'] <= int(p[0], 16) < mk['_dc_gametext_end']]
     else:
         lines = open(funcs).read().splitlines()

@@ -1,6 +1,6 @@
 # PS2 SDK / libc functions (not decompiled) -> Dreamcast newlib/platform equivalents.
 # Format: <PS2 address> <DC symbol>  # evidence. Add only after checking the disassembly.
-0x00681890 strcmp   # EE-optimised newlib strcmp: 8/16-byte aligned word compare with 0x0101../0x8080.. NUL test, byte loop tail (show_asm.py 0x00681890)
+0x00681890 strcmp   # src/platform/dc_strfast.c (the link's only strcmp). EE-optimised newlib strcmp: 8/16-byte aligned word compare with 0x0101../0x8080.. NUL test, byte loop tail (show_asm.py 0x00681890)
 # CRI ADXF (library excluded from decomp) -> Dreamcast replacement src/platform/cri_adxf_dc.c.
 # Evidence: call sites/arguments in OnePs2Afs_InitAndWait 0x00504D20 and PS2Skeleton_vfunc08 callbacks (STRONG HYPOTHESIS, see cri_adxf_dc.h).
 0x006A03A8 ADXF_LoadPartitionNw
@@ -14,7 +14,7 @@
 0x006A2D00 ADXF_GetStat
 0x006A2C98 ADXF_GetNumReadSct   # lock; adxf_GetNumReadSct: NULL -> error E9040831 (0x831418), returns adxf+0x1C
 0x006A16B8 ADXF_DcIsOpenDone    # lock; 0x6A16F0: NULL -> E2005121504, else stm(adxf+4) b49==0 && b4D!=0 (open finished); original name unknown
-0x0067ECC8 memset   # EE-optimised newlib memset: a0 dst, a1 masked to byte and replicated (dsll 8/or), a2 count, 16-byte aligned fast path (show_asm.py 0x0067ECC8)
+0x0067ECC8 __wrap_memset   # (syms.ld aliases bypass ld --wrap: name the wrap, src/platform/dc_memfast.c) EE-optimised newlib memset: a0 dst, a1 masked to byte and replicated (dsll 8/or), a2 count, 16-byte aligned fast path (show_asm.py 0x0067ECC8)
 # EE newlib/fdlibm, identified from disassembly (argument use, loop shape, constants); same C signatures on SH-4 newlib.
 0x0067E998 memchr   # a0 buf, a1 byte, a2 count; quad pxor/psubb scan, returns ptr or 0
 0x0067EA78 memcmp   # quad compare then byte loop, returns byte difference

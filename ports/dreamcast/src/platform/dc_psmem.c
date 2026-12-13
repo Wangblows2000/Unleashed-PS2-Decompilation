@@ -46,15 +46,36 @@ uint32_t dc_psheap_end(void) { return DC_PSMEM_HI + dc_psheap_mb * (1u << 20) + 
  * thread stacks, IOP/SNDFI, ADXF. Measured (b34 + heap release + 8 KiB EE stack floor, release profile, 16 MiB;
  * docs/MEMORY_FIT.md section 16.5): with 896 KiB the KOS free low is 220 KiB through SELECT FILE; stage loads take
  * about 130 KiB more than the title (RAM32 stage 0x18). The overlay images are carved from the pool, not from here.
- * -D overrides it for budget experiments. */
+ * The SNDFI IOP work block (AllocSysMemory 200 KiB) was budgeted here too; it is a demand-backed ANON region now
+ * (src/aica/iop_env.c), so both profiles are 200 KiB smaller and the KOS free low-water stays where it was
+ * (dc_psmem_kos_sample prints it). -D overrides it for budget experiments. */
 #ifndef PSHEAP_RESERVE_ANON
 #ifdef DC_RELEASE
-#define PSHEAP_RESERVE_ANON (896u << 10)
+#define PSHEAP_RESERVE_ANON (696u << 10)
 #else   /* dev profile: showcase, self-tests, profiler and diagnostics take KOS heap too. 896 KiB starved the IOP sound
          * buffer (192 KiB SDR VoiceTrans staging, "is not IOP memory"), so stage loads waited forever (b37-b38). */
-#define PSHEAP_RESERVE_ANON (1536u << 10)
+#define PSHEAP_RESERVE_ANON (1336u << 10)
 #endif
 #endif
+/* KOS heap free (arena free + untouched top) low-water after psmem init: what PSHEAP_RESERVE_ANON has to cover.
+ * Sampled every 100 ms by the iop-timer thread and right after the large transient KOS allocations (DCZ1 read
+ * buffers); a new low at least 8 KiB below the last one printed is printed, so a run's serial ends with its low-water
+ * ("psmem: KOS low-water"). Thread context only (mallinfo takes the malloc lock). */
+static uint32_t kos_low = 0xFFFFFFFFu, kos_low_said = 0xFFFFFFFFu;
+uint32_t dc_psmem_kos_sample(const char *where) {
+    if (!dc_psheap_mem) return 0;
+    struct mallinfo mi = mallinfo();
+    uint32_t kf = (uint32_t)(_arch_mem_top - ((uintptr_t)sbrk(0) | 0x80000000u)) + (uint32_t)mi.fordblks;
+    if (kf < kos_low) {
+        kos_low = kf;
+        if (kf + (8u << 10) <= kos_low_said) {
+            kos_low_said = kf;
+            printf("psmem: KOS low-water %lu KiB free (reserve %lu KiB, at %s)\n", (unsigned long)(kf >> 10),
+                   (unsigned long)(PSHEAP_RESERVE_ANON >> 10), where);
+        }
+    }
+    return kf;
+}
 /* The overlay loader's SH-4 images come out of the pool too (dc_vm_anon_carve, src/platform/dc_overlay.c), not out of
  * the reserve: the largest pair resident at once is ENM_NIGH 1,401,632 B + MORAY 283,232 B (tools/overlays.py image)
  * = 27 frames of 64 KiB. Grain 1 MiB is picked only when the pool covers the whole range AND that room. */

@@ -2,7 +2,8 @@
  * ADC vertices, runs, ADC among a strip's first vertices), every fast-path register layout (untextured, STQ, STQ + FOG,
  * UV, XYZF2, untextured with ST registers, a generic layout), strips continued across GIF tags, GIF packets cut at
  * random quadwords, state changes while a strip restart is pending. Per frame the TA lists (OP / PT / TR, every
- * 32-byte entry in list order) are hashed before the flip and printed as "PVRADC: frame ...". Every build must print
+ * 32-byte entry in list order) are hashed before the flip and printed as "PVRADC: frame ...". Sprites too: runs of
+ * pairs in every layout with ADC (the sprite fast path against emit_sprite). Every build must print
  * the same lines:
  *   pvrtest_adc.elf       the shipping vertex paths
  *   pvrtest_adc_c8.elf    same with 8-entry pool chunks (room ends inside strips and restart prefixes)
@@ -165,6 +166,21 @@ int main(int argc, char **argv) {
                 if (left && rn(4) == 0) {   /* a register write between the tags (a changed value ends the PVR strip) */
                     ad_begin(); ad(ALPHA_1, rn(2) ? 0x44 : 0x48); ad_end();
                 }
+            }
+            flush_cut();
+        }
+        for (int s = 0; s < 16; s++) {   /* sprites: runs of pairs in 1..3 tags (a tag may end between a pair's vertices),
+                                          * every layout, ADC on random vertices, depth test ALWAYS (clear-piece candidates
+                                          * when untextured and opaque) / GEQUAL / GREATER */
+            int L = rn(NLAY), ns = 1 + (int)rn(rn(4) ? 8 : 40);
+            if (rn(3) == 0) { ad_begin(); ad(TEST_1, (1ull << 16) | ((uint64_t)(1 + rn(3)) << 17)); ad_end(); }
+            uint64_t pr = 6 | lay[L].tme << 4 | lay[L].fst << 8 | (uint64_t)rn(2) << 6;   /* sprite, TME, ABE */
+            int left = 2 * ns, first = 1;
+            while (left) {
+                int n = rn(3) ? left : 1 + (int)rn(left);
+                giftag(n, first, pr, 0, lay[L].nreg, lay[L].regs);
+                for (int i = 0; i < n; i++) vertex(L, rn(8) == 0);
+                left -= n; first = 0;
             }
             flush_cut();
         }

@@ -29,9 +29,21 @@ static uint32_t xr(void) { rnd ^= rnd << 13; rnd ^= rnd >> 17; rnd ^= rnd << 5; 
 static uint32_t rdw(uint32_t a) { uint32_t v = *(volatile uint32_t *)(uintptr_t)a; __asm__ volatile("" ::: "memory"); return v; }
 static void wrw(uint32_t a, uint32_t v) { *(volatile uint32_t *)(uintptr_t)a = v; __asm__ volatile("" ::: "memory"); }
 static uint32_t expect[FPG][16384];
+static uint32_t pexp[NPG][6][4];       /* pressure pages: word 16 q of sub-block j holds pexp[p][j][q], all other words are zero */
+static unsigned pround;
 static void pressure(unsigned rounds) {  /* touch the other pages (compressible) so the clock passes many times */
-    for (unsigned r = 0; r < rounds; r++)
-        for (uint32_t p = 16; p < NPG; p++) { uint32_t a = VA + p * PGB; wrw(a + (r & 7) * 64, p * 0x01010101u + r); (void)rdw(a + 0x8000); }
+    for (unsigned r = 0; r < rounds; r++, pround++)   /* sub-block (round / 8) % 6: a page's changed set grows past PT_MAX */
+        for (uint32_t p = 16; p < NPG; p++) {
+            uint32_t a = VA + p * PGB, j = (pround >> 3) % 6u, q = pround & 3u, v = p * 0x01010101u + pround + 1u;
+            wrw(a + j * 4096u + q * 64u, v); pexp[p][j][q] = v; (void)rdw(a + 0x8000);
+        }
+}
+static int pverify(void) {               /* every pressure page (restores them all) */
+    for (uint32_t p = 16; p < NPG; p++) for (uint32_t w = 0; w < 16384; w++) {
+        uint32_t j = w >> 10, q = (w & 1023u) >> 4, e = !(w & 15u) && q < 4 && j < 6 ? pexp[p][j][q] : 0, g = rdw(VA + p * PGB + w * 4);
+        if (g != e) { printf("INFO pressure page %lu word %lu: %08lx != %08lx\n", (unsigned long)p, (unsigned long)w, (unsigned long)g, (unsigned long)e); return 0; }
+    }
+    return 1;
 }
 static int verify(unsigned p) {
     for (uint32_t w = 0; w < 16384; w++) if (rdw(VA + p * PGB + w * 4) != expect[p][w]) { printf("INFO page %u word %lu: %08lx != %08lx\n", p, (unsigned long)w, (unsigned long)rdw(VA + p * PGB + w * 4), (unsigned long)expect[p][w]); return 0; }
@@ -155,6 +167,46 @@ int main(int argc, char **argv) {
         dc_vm_anon_release(VA + 10 * PGB, PGB);
         CHECK("peek_release", !reg[id].xwi[10] && dc_vm_peek(VA + 10 * PGB + 64, got, 32) == 1, "xwi10 %u", reg[id].xwi[10]);
         CHECK("contents_5", verify(3), "-");
+    }
+    /* page patches: a retained copy whose page changed in <= PT_MAX sub-blocks is stored as the copy + those sub-blocks */
+    {
+        static uint32_t pe[16384];
+        const unsigned P = 12;
+        uint32_t pa = VA + P * PGB;
+        for (uint32_t k = 0; k < 16384; k++) { pe[k] = (k & 15) == 0 ? xr() & 0xFFFFu : (k >> 6) * 5u; wrw(pa + 4 * k, pe[k]); }
+        #define PEVICT() do { for (unsigned g = 0; g < 400 && reg[id].apt[P]; g++) pressure(1); } while (0)
+        #define PVERIFY() ({ int ok_ = 1; for (uint32_t k = 0; k < 16384 && ok_; k++) if (rdw(pa + 4 * k) != pe[k]) { ok_ = 0; printf("INFO patch page word %lu\n", (unsigned long)k); } ok_; })
+        PEVICT();
+        (void)rdw(pa);                                   /* restored, the copy kept */
+        uint16_t kh = reg[id].czh[P];
+        int kept = reg[id].apt[P] && kh && !pth[kh];
+        for (unsigned k = 0; k < 2; k++) { uint32_t o = (2 + 7 * k) * 1024 + 33 * k; pe[o] ^= 0x5A5A0001u; wrw(pa + 4 * o, pe[o]); }   /* sub-blocks 2, 9 */
+        uint32_t st0 = zs.ptst;
+        PEVICT();
+        CHECK("patch_store", kept && !reg[id].apt[P] && reg[id].czh[P] == kh && pth[kh] && ptm[kh] == ((1u << 2) | (1u << 9)) && zs.ptst > st0,
+              "kept %d apt %lx czh %u (was %u) pth %u ptm %04x stores %lu", kept, (unsigned long)reg[id].apt[P], reg[id].czh[P], kh, pth[kh], ptm[kh], (unsigned long)(zs.ptst - st0));
+        CHECK("patch_contents", PVERIFY(), "-");
+        pe[5 * 1024 + 700] += 3; wrw(pa + 4 * (5 * 1024 + 700), pe[5 * 1024 + 700]);   /* sub-block 5: the mask grows */
+        PEVICT();
+        kh = reg[id].czh[P];
+        CHECK("patch_grow", !reg[id].apt[P] && kh && pth[kh] && ptm[kh] == ((1u << 2) | (1u << 5) | (1u << 9)), "czh %u pth %u ptm %04x", kh, kh ? pth[kh] : 0, kh ? ptm[kh] : 0);
+        CHECK("patch_contents2", PVERIFY(), "-");
+        for (unsigned j = 0; j < 10; j++) { pe[j * 1024 + 9] = j; wrw(pa + 4 * (j * 1024 + 9), j); }   /* 10 sub-blocks: compressed anew */
+        PEVICT();
+        kh = reg[id].czh[P];
+        CHECK("patch_full", !reg[id].apt[P] && kh && kh != DC_ZR_ZERO && !pth[kh], "czh %u pth %u", kh, kh && kh != DC_ZR_ZERO ? pth[kh] : 0);
+        CHECK("patch_contents3", PVERIFY(), "-");
+        printf("INFO patches: stores %lu held %lu failed %lu, kchg", (unsigned long)zs.ptst, (unsigned long)zs.ptcur, (unsigned long)zs.ptfail);
+        for (unsigned k = 0; k <= NSUBB; k++) printf(" %lu", (unsigned long)kchg[k]);
+        printf("\n");
+        CHECK("pressure_contents", pverify(), "-");
+        uint32_t held = 0;
+        for (unsigned h = 1; h < DC_ZR_NENT; h++) held += pth[h] != 0;
+        CHECK("patch_count", held == zs.ptcur && zs.ptcur > 0, "held %lu ptcur %lu", (unsigned long)held, (unsigned long)zs.ptcur);
+        dc_vm_anon_release(pa, PGB);
+        held = 0;
+        for (unsigned h = 1; h < DC_ZR_NENT; h++) held += pth[h] != 0;
+        CHECK("patch_release", held == zs.ptcur && !reg[id].czh[P], "held %lu ptcur %lu czh %u", (unsigned long)held, (unsigned long)zs.ptcur, reg[id].czh[P]);
     }
     printf("DELTATEST DONE %d\n", fails);
     printf("UNLEASHED-DC: exit\n");

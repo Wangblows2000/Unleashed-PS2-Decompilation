@@ -2,21 +2,33 @@
 """coldtiers.py OUT TIER1 [TIER2 ...] [--hot H ...] [--defs PKL] [--tail ORDER]: concatenate phase files (tracehot/
 phasefaults rows or names; a tier = comma-separated files, merged, by weight) into a cold order; prints tier sizes.
 FILE@N keeps rows of weight >= N. --defs: coldorder.py report --cache pickle (function sizes; names without a size are
-dropped). --tail: an existing order appended after the tiers (names not yet placed). src/mem/cold_order.txt (item 6,
-2026-12-13: resident set = the dense gameplay set, src/mem/hot.txt from tests/mem/covphase.py --hot; the demoted boot/
-title/load code goes into the tiers by phase, c1213 = covphase.py runs of DR, 0x12 and b19_save on tests/mem/covwin.mk):
-  T=src/mem/cold_phases; B=$T/b44; G=$T/g1210; C=$T/c1213
-  tests/mem/coldtiers.py src/mem/cold_order.txt $B/w1_title.tsv,$B/w1_attract.tsv,$B/w1_title2.tsv,$B/selfile.tsv,$B/title.tsv,$B/attract3.tsv,$B/attract.tsv,$C/loop.tsv \
-    $G/dr_g2.tsv,$G/s12_g2.tsv,$G/dr_g1.tsv,$C/play.tsv $G/cal_g2.tsv,$G/cal_g2s.tsv,$G/cal_g1.tsv \
+dropped). --tail: an existing order appended after the tiers (names not yet placed). NAME=TIER: a "#tier NAME" line
+before the tier (coldsplit.py defines __cold_tier_NAME at its first object; dc_cold.c pins the play core). src/mem/cold_order.txt (item 6,
+2026-12-13): resident set = pinned + the functions run in every steady gameplay window (src/mem/hot.txt, tests/mem/
+covphase.py --hot --dense 0.9 over 1 s windows) + the objects holding the game's weak operator new/delete; all other
+gameplay code is packed first in .cold in co-access order (c1213b/gp_order.tsv: covphase.py --order, steady-play window
+count descending, then first window; c1213b/gp_faults.tsv: gameplay page-ins of code outside the armed set), so the
+gameplay working set stays in a few dc_cold frames; its core (play: code run in at least half of the steady play
+windows, ~3 pages) is paged in at stage start and pinned for the stage (dc_cold.c play_watch). c1213b = coverage of a link whose hot set also held every gameplay
+candidate (covpatch.py gametext, cov.c COV_WIN_MS=1000, DC_VM_FAULTLOG) on DR and 0x12 with a 30 s run.
+  T=src/mem/cold_phases; B=$T/b44; G=$T/g1210; C=$T/c1213; D=$T/c1213b
+  tests/mem/coldtiers.py src/mem/cold_order.txt play=$D/gp_order.tsv@5000000,$D/pf_dr.tsv@5000000 night=$D/np_prof.tsv@5000000 \
+    play2=$D/gp_order.tsv,$D/gp_faults.tsv,$D/np_prof.tsv \
+    menu=$B/w1_title.tsv,$B/w1_attract.tsv,$B/w1_title2.tsv,$B/selfile.tsv,$B/title.tsv,$B/attract3.tsv,$B/attract.tsv,$C/loop.tsv \
+    load=$D/ld_dr.tsv,$D/ld_s12.tsv,$D/ld_faults.tsv \
+    rare=$G/dr_g2.tsv,$G/s12_g2.tsv,$G/dr_g1.tsv,$C/play.tsv $G/cal_g2.tsv,$G/cal_g2s.tsv,$G/cal_g1.tsv \
     $B/w1_dr7.tsv,$B/dr7.tsv,$T/dr_seen.tsv@4,$T/a_dr_seen.tsv@4 $B/w1_boot.tsv,$B/sysdlg.tsv,$B/autoload.tsv,$B/boot.tsv \
     $B/w1_drload.tsv,$B/drload.tsv,$T/dr_seen.tsv,$T/a_dr_seen.tsv,$T/faults_dr.tsv,$T/faults_idr.tsv,$T/add_dr.txt,$G/dr_f1.tsv,$G/cal_f1.tsv,$C/load.tsv \
-    $C/boot.tsv --hot <build/hot_eff.txt + build/pinned.txt> --defs DEFS.pkl --tail <b45 src/mem/cold_order.txt>
+    $C/boot.tsv --hot <hot.txt + build/pinned.txt> --defs DEFS.pkl --tail <previous src/mem/cold_order.txt>
+  play..load lie inside the 18-page dc_cold L2 head (VRAM, read at boot): gameplay, menus and stage loads page from VRAM,
+  not the disc. ld_*: covphase.py load phases (bench:poke..bench:loaded) + --load-faults of the c1213b runs; pf_dr /
+  np_prof: tests/mem/profphase.py over the PROF windows of a DR run and of a night stage run (0x3C stg131, Werehog).
   DEFS.pkl: name -> size of the linked ELF's text symbols ({elf: [(name, size)]}; sh-elf-nm -S) or tests/mem/coldorder.py
   report build/game/objs.list build/hot_eff.txt build/pinned.txt PHASES.tsv --cache DEFS.pkl
-  c1213: covphase.py COV.tsv DIR dr=RUN s12=RUN sv=RUN --hot ..., then per phase the non-resident names: loop = steady
-  title/attract/autoload/SELECT FILE windows, play = steady play windows (countdown, run start), load = load windows,
-  boot = the rest that ran. Tiers 1-5 end at .cold page ~17 (nm sizes), inside the dc_cold L2 head (18 pages,
-  docs/MEMORY_FIT.md section 18); the demoted load code (c1213/load) follows the DR load cluster, boot-only code after it."""
+  c1213 (menu/load/boot phases of the demoted code): covphase.py COV.tsv DIR dr=RUN s12=RUN sv=RUN, per phase the
+  non-resident names: loop = steady title/attract/autoload/SELECT FILE windows, play = steady play windows, load = load
+  windows, boot = the rest that ran. The gameplay cluster is ~7 pages; it and the menu loops sit inside the dc_cold L2
+  head (18 pages, docs/MEMORY_FIT.md section 18); load code follows the DR load cluster, boot-only code after it."""
 import sys, os, pickle, collections
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from coldorder import read_phase
@@ -25,10 +37,11 @@ while '--hot' in a: i = a.index('--hot'); hot |= {l.strip() for l in open(a[i+1]
 if '--defs' in a: i = a.index('--defs'); defs = pickle.load(open(a[i+1], 'rb')); del a[i:i+2]
 if '--tail' in a: i = a.index('--tail'); tail = [l.strip() for l in open(a[i+1]) if l.strip()]; del a[i:i+2]
 size = {n: s for f, l in (defs or {}).items() for n, s in l}
-out, tiers = a[0], a[1:]; order, seen = [], set()
+out, tiers = a[0], a[1:]; order, seen, lines = [], set(), []
 for t in tiers + ['tail']:
     w = collections.Counter()
-    if t == 'tail': names = tail
+    if '=' in t.split(',')[0]: tname, t = t.split('=', 1); lines.append('#tier ' + tname)   # coldsplit.py tier symbol
+    if t == 'tail': names = [n for n in tail if not n.startswith('#')]
     else:
         for f in t.split(','):
             f, _, mn = f.partition('@')
@@ -36,6 +49,6 @@ for t in tiers + ['tail']:
                 if x >= int(mn or 0): w[n] = max(w[n], x)
         names = sorted(w, key=lambda n: (-w[n], n))
     new = [n for n in names if n not in seen and n not in hot and n in size]
-    seen.update(new); order += new
+    seen.update(new); order += new; lines += new
     print('tier %-40s %5d names %7d B (cumulative %7d B = %.1f pages nm-size)' % (t[-40:], len(new), sum(size[n] for n in new), sum(size[n] for n in order), sum(size[n] for n in order) / 65536))
-open(out, 'w').write(''.join(n + '\n' for n in order))
+open(out, 'w').write(''.join(n + '\n' for n in lines))

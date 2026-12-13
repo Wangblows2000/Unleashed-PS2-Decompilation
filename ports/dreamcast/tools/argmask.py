@@ -408,22 +408,32 @@ def main():
             live[n] = v
             for p in preds[n]:
                 if not inw[p]: inw[p] = 1; work.append(p)
-    # ---- incoming stack args (mips2c's rule over the inventory extent; conservative when it has no return)
-    def inargs(k, a):
-        end = min(addrs[k + 1] if k + 1 < len(addrs) else TEXT_END, a + 0x10000)
+    # ---- incoming stack args: mips2c's rule (a translation copies its incoming area only when its code reads at or
+    # above its own frame). Extent: the inventory extent; when that has no `jr ra` (mid-function / tail-call entry)
+    # also bin2asm's flow extent (find_end: what a bin2asm unit translates), instead of forcing 1 as before: a
+    # translation never forwards its caller's area, so the callers' dc_mips_argsp store was dead for 2,635 such rows.
+    # The mips2c callee guard (#error when a body copies its incoming area with column 4 = 0) keeps any remaining
+    # extent mismatch a build error. build-xlate/REVIEW.md B53-A.
+    def inscan(a, end):
         own = 0; ret = False
         for b in range(a, end, 4):
             mn, ops, t = dec[ix(b)]
             if mn in ('addiu', 'daddiu') and ops[:2] == ['sp', 'sp'] and M.num(ops[2]) < 0: own = max(own, -M.num(ops[2]))
             if mn == 'jr' and ops and ops[0] == 'ra': ret = True
-        if not ret: return 1
         for b in range(a, end, 4):
             mn, ops, t = dec[ix(b)]
             if mn in ('addiu', 'daddiu'): continue
             for o in ops:
                 m = re.fullmatch(r'(-?(?:0x[0-9A-Fa-f]+|\d+))\(sp\)', o)
-                if m and M.num(m.group(1)) >= own: return 1
-        return 0
+                if m and M.num(m.group(1)) >= own: return 1, ret
+        return 0, ret
+    def inargs(k, a, end=None):
+        if end is None: end = min(addrs[k + 1] if k + 1 < len(addrs) else TEXT_END, a + 0x10000)
+        r, ret = inscan(a, end)
+        if r or ret: return r
+        try: fe = min(a + B.find_end(a), TEXT_END)
+        except BaseException: return 1   # no flow end: as before
+        return inscan(a, fe)[0] or inscan(a, max(end, fe))[0]   # bin2asm's extent; the union for a longer asm text
     if os.environ.get('ARGMASK_DEBUG'):
         from collections import Counter
         print('callback union', hex(live[CBNODE]), len(taken), 'address-taken')
@@ -617,9 +627,20 @@ def main():
     # unused name). Columns 4-6 keep the row-less behaviour: publishes dc_mips_argsp, no 64-bit argument or return.
     tails = sorted({t for mn, ops, t in dec[:N] if mn == 'j' and t is not None and B.BASE <= t < TEXT_END
                     and t not in fset and t not in excl})
-    for t in tails:
-        ni, nf = counts(live[ix(t)])
-        lines.append(f'func_{t:08X} {ni} {nf} 1 -\n')
+    for t in tails:   # column 4: the same rule up to the next inventory start (mips2c's callee guard checks it)
+        ni, nf = counts(live[ix(t)]); k = bisect.bisect_right(addrs, t)
+        lines.append(f'func_{t:08X} {ni} {nf} {inargs(None, t, min(addrs[k] if k < len(addrs) else TEXT_END, t + 0x10000))} -\n')
+    # vtable-slot call sites (ARGMASK_VSITES_OUT, build-xlate/REVIEW.md B53-A): `J <jalr address> <slot>` for every
+    # main-text jalr argmask resolves to a slot union, `S <slot> <overlay members 0/1> <member addresses>` per slot. gamelink
+    # unions the members' effective column 4 (linked code) and lets mips2c skip dc_mips_argsp where no member reads it.
+    if os.environ.get('ARGMASK_VSITES_OUT'):
+        used = set(); vl = []
+        for n in range(N):
+            if dec[n][0] == 'jalr' and isinstance(jkey.get(n), tuple):
+                vl.append(f'J {B.BASE + 4 * n:08X} {jkey[n][1]}\n'); used.add(jkey[n][1])
+        for k in sorted(used):
+            vl.append(f'S {k} {1 if k in slotn else 0} ' + ' '.join(f'{f:08X}' for f in sorted(slotf.get(k, ()))) + '\n')
+        with open(os.environ['ARGMASK_VSITES_OUT'], 'w') as fh: fh.write(''.join(vl))
     txt = ''.join(lines)
     if not os.path.exists(out) or open(out).read() != txt: open(out, 'w').write(txt)
     print(f'argmask: {sum(1 for a in addrs if wide[a])} functions take 64-bit register arguments; {len(wret & set(addrs))} return 64-bit v0; '

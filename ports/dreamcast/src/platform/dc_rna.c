@@ -300,6 +300,8 @@ int dc_rna_rpc(uint32_t fno, const uint32_t *s, uint32_t ssize, uint32_t *r, uin
             R->used = 1; R->work = ns >= 2 ? s[1] : 0; R->idle = 1; rmt_live |= 1u << i;
             if (!(R->aica = snd_mem_malloc(RING))) once("no AICA RAM for ring", (uint32_t)i, 0);
             if (rsize >= 4) r[0] = (uint32_t)i + 1;
+            {   static int peak;   /* lowest free slot first: highest slot = most remotes at once (sizes rmt[]) */
+                if (i + 1 > peak) { peak = i + 1; printf("RNA: remote peak %d of %d\n", peak, MAXRMT); } }
             return 1;
         }
         once("SJUNI_CreateRmt: table full", 0, 0); return 1;

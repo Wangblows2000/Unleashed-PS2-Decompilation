@@ -372,22 +372,80 @@ uint32_t dc_cold_pageins(void) { return pageins; }   /* dc_hud: page-ins since b
 
 /* Always on: one line every 2 s while page-ins happen ("cold: rate 3.5 pi/s (7 in 2.0 s, total 412, fill 21934 ms)"), so
  * every serial log shows the paging rate of each phase (steady phases should print nothing). */
+/* Gameplay core (memory plan item 6): .cold tiers fixed at build time (coldsplit.py symbols __cold_tier_NAME from the
+ * "#tier" lines of src/mem/cold_order.txt, tests/mem/coldtiers.py). [__cold_tier_play, __cold_tier_night) = code run in
+ * at least half of the steady day-stage gameplay windows, [__cold_tier_night, __cold_tier_play2) = the same for night
+ * (Werehog) stages, not already in the day core. Both lie in the L2 head (VRAM, read at boot), as do the rest of the
+ * gameplay cluster, the menu loops and the stage-load code: pinning reads no disc. When the game enters an action stage
+ * (mode word 0x0087099C turns 4 = MActionSonic after another mode; boot also starts at 4), this thread copies the
+ * core of that stage type into frames and pins them (dc_vm_pin; night: its own core first, then the day core, which
+ * holds the shared engine code), up to the pin limit; any other mode unpins them. Stage type: the stage record's
+ * night flag (0x0087F7C4, 1 = night), the same for every stage. */
+extern char __cold_tier_play[] __asm__("__cold_tier_play") __attribute__((weak));
+extern char __cold_tier_night[] __asm__("__cold_tier_night") __attribute__((weak));
+extern char __cold_tier_play2[] __asm__("__cold_tier_play2") __attribute__((weak));
+#define MODE_VA     0x0087099Cu
+#define MODE_ACTION 4u
+#define NIGHT_VA    0x0087F7C4u
+static uint32_t core_pinned, core_pages, core_night;
+static uint32_t game_word(uint32_t va, int *ok) {             /* a PS2 data-window word without backing a page */
+    uint32_t m = 0;
+    int k = dc_vm_peek(va, &m, 4);
+    *ok = 1;
+    if (k == 1 || (k < 0 && dc_vm_owns(va))) m = *(volatile uint32_t *)(uintptr_t)va;
+    else if (k) *ok = 0;
+    return m;
+}
+static void play_watch(void) {
+    static uint32_t other, next, tries, active, pg[16];
+    if (!__cold_tier_play || !__cold_tier_night || !__cold_tier_play2 || !cold_lo) return;
+    int ok;
+    uint32_t m = game_word(MODE_VA, &ok);
+    if (!ok) return;
+    uint32_t d0 = (uint32_t)(uintptr_t)__cold_tier_play & ~(DC_VM_FRAME - 1), d1 = (uint32_t)(uintptr_t)__cold_tier_night;
+    uint32_t n0 = d1 & ~(DC_VM_FRAME - 1), n1 = (uint32_t)(uintptr_t)__cold_tier_play2;
+    if (m != MODE_ACTION) {                                   /* outside an action stage: release the core */
+        if (m) other = 1;
+        if (core_pinned) dc_vm_pin(d0, n1 - d0, 0);
+        core_pinned = 0; active = 0;
+        return;
+    }
+    if (!other) return;
+    if (!active) {                                            /* stage entry: the page list of this stage type */
+        active = 1; next = 0; tries = 0; core_pages = 0;
+        core_night = game_word(NIGHT_VA, &ok) == 1 && ok;
+        if (core_night)
+            for (uint32_t va = n0; va < n1 && core_pages < 16; va += DC_VM_FRAME) pg[core_pages++] = va;
+        for (uint32_t va = d0; va < d1 && core_pages < 16; va += DC_VM_FRAME)
+            if (!core_night || va != n0) pg[core_pages++] = va;   /* n0 may share a page with the day core's end */
+    }
+    while (next < core_pages && tries < 64) {                /* copy in (L2 head) and pin, one page at a time */
+        uint32_t va = pg[next];
+        (void)*(volatile uint32_t *)(uintptr_t)va;
+        tries++;
+        if (dc_vm_pin(va, 1, 1)) { core_pinned++; next++; }
+        else if (dc_vm_resident(va)) next++;                  /* resident, not pinnable (pin limit): the clock keeps it */
+    }
+}
 static void *rate_reporter(void *a) {
     (void)a;
-    uint32_t last = 0, last_h = 0;
+    uint32_t last = 0, last_h = 0, tick = 0;
     uint64_t t0 = timer_ms_gettime64();
     for (;;) {
-        thd_sleep(2000);
+        thd_sleep(250);
+        play_watch();
+        if (++tick & 7) continue;
         uint32_t n = pageins, h = l2_hits; uint64_t t1 = timer_ms_gettime64();
         if (n != last || h != last_h) {
             last_h = h;
             uint32_t d = n - last, ms = (uint32_t)(t1 - t0);
-            printf("cold: rate %lu.%lu pi/s (%lu in %lu ms, total %lu, fill %lu ms, %lu us each) | l2 hits %lu (%lu us each) victims %lu (%lu us each) slots %lu+%lu (min %lu max %lu, grown %lu released %lu)\n",
+            printf("cold: rate %lu.%lu pi/s (%lu in %lu ms, total %lu, fill %lu ms, %lu us each) | l2 hits %lu (%lu us each) victims %lu (%lu us each) slots %lu+%lu (min %lu max %lu, grown %lu released %lu) core %lu/%lu pinned%s\n",
                    (unsigned long)(d * 1000 / ms), (unsigned long)(d * 10000 / ms % 10), (unsigned long)d, (unsigned long)ms,
                    (unsigned long)n, (unsigned long)(fill_ns / 1000000), (unsigned long)(n ? fill_ns / 1000 / n : 0), (unsigned long)l2_hits,
                    (unsigned long)(l2_hits ? l2_hit_ns / 1000 / l2_hits : 0), (unsigned long)l2_victims,
                    (unsigned long)(l2_victims ? l2_vict_ns / 1000 / l2_victims : 0), (unsigned long)l2_head, (unsigned long)l2_nv,
-                   (unsigned long)(l2_nv_min == ~0u ? 0 : l2_nv_min), (unsigned long)l2_nv_max, (unsigned long)l2_grown, (unsigned long)l2_released);
+                   (unsigned long)(l2_nv_min == ~0u ? 0 : l2_nv_min), (unsigned long)l2_nv_max, (unsigned long)l2_grown, (unsigned long)l2_released,
+                   (unsigned long)core_pinned, (unsigned long)core_pages, core_night ? " (night)" : "");
             l2_nv_min = l2_nv_max = l2_nv;
             last = n;
         }

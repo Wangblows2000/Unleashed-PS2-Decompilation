@@ -83,10 +83,17 @@ static uint32_t map(uint32_t spu) { return spu_aica + ((spu - SPU_LO) >> 4) * 14
 uint32_t aica_sd_map(uint32_t spu) { return map(spu); }
 
 /* ---------------- wave records (from VAG block flags) ---------------- */
-typedef struct { uint32_t start, end, loop; uint8_t repeat; } wave_t;   /* block indices (spu >> 4) */
-#define MAXW 4096
+/* block indices (spu >> 4 < 0x20000: 17 bits); 8 bytes a record (was 16: 32 KiB of .bss for MAXW) */
+typedef struct { uint64_t start : 18, end : 18, loop : 18, repeat : 1; } wave_t;
+#define NOLOOP 0x3FFFFu                          /* loop: no loop point seen */
+/* Live waves are the wave starts in the SE data last uploaded to each part of the mirrored SPU range (a VoiceTrans drops
+ * the waves starting in its range first). SEBANK.BIN: 2025 waves in 60 parts, at most 171 in one part, at most 0.49
+ * per KiB (966 if the densest part filled the whole range); the five parts with the most waves have 537 together, and
+ * SPU RAM holds about five parts. 2048 leaves twice the whole-range bound (was 4096); the peak is printed in steps of
+ * 128 ("AICA-SD: wave table peak"). */
+#define MAXW 2048
 static wave_t wv[MAXW];
-static int nw;
+static int nw, nw_said;
 static int wave_find(uint32_t blk) {         /* last wave with start <= blk */
     int lo = 0, hi = nw - 1, r = -1;
     while (lo <= hi) { int m = (lo + hi) / 2; if (wv[m].start <= blk) { r = m; lo = m + 1; } else hi = m - 1; }
@@ -98,10 +105,15 @@ static void wave_drop_range(uint32_t b0, uint32_t b1) {   /* remove waves starti
     nw = j;
 }
 static int wave_add(uint32_t start) {
-    if (nw == MAXW) return -1;
+    if (nw == MAXW) {
+        static unsigned full;
+        if (full++ < 4) printf("AICA-SD: wave table full (%d): SE wave at SPU %#lx not tracked\n", MAXW, (unsigned long)start << 4);
+        return -1;
+    }
+    if (nw >= nw_said + 128) { nw_said = nw; printf("AICA-SD: wave table peak %d of %d\n", nw, MAXW); }
     int i = nw;
     while (i > 0 && wv[i - 1].start > start) { wv[i] = wv[i - 1]; i--; }
-    wv[i] = (wave_t){ start, start, 0xFFFFFFFFu, 0 };
+    wv[i] = (wave_t){ start, start, NOLOOP, 0 };
     nw++;
     return i;
 }
@@ -221,7 +233,7 @@ static void voice_keyon_prog(int v) {
         lea = n;
         if (wv[w].repeat) {
             lp = 1;
-            uint32_t lb = V->lsax_set ? V->lsax >> 4 : wv[w].loop;
+            uint32_t lb = V->lsax_set ? V->lsax >> 4 : wv[w].loop == NOLOOP ? 0xFFFFFFFFu : (uint32_t)wv[w].loop;
             if (lb != 0xFFFFFFFFu && lb >= blk && lb <= wv[w].end) lsa = (lb - blk) * 28;
         }
     } else printf("AICA-SD: key-on voice %d: no wave at SPU %#lx\n", v, (unsigned long)V->ssa);

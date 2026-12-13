@@ -40,8 +40,8 @@ IMP(libsd_4); IMP(libsd_5); IMP(libsd_6); IMP(libsd_7); IMP(libsd_8); IMP(libsd_
 IMP(libsd_17); IMP(libsd_19); IMP(libsd_23);
 
 /* generated module interface (PREFIX = sndfi) */
-extern u8 sndfi_img[];
-extern const u32 sndfi_size;
+extern u8 sndfi_img[];                 /* module image from offset sndfi_lo (the leading code is translated, not stored) */
+extern const u32 sndfi_size, sndfi_lo;  /* module image size; module address B = sndfi_img - sndfi_lo */
 u32 sndfi_call(u32 addr, u32 a0, u32 a1, u32 a2, u32 a3, u32 sp);
 void sndfi_relocate(void);
 u32 sndfi_entry(void);

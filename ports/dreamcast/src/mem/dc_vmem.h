@@ -96,6 +96,11 @@ int dc_vm_noblock_thread(const char *label);
 uint32_t dc_vm_phys(uint32_t va, uint32_t *run);       /* DMA: physical address (DIRECT; PAGED if resident), 0xFFFFFFFF none */
 int dc_vm_owns(uint32_t va);                           /* va lies in a DIRECT or PAGED region (its misses are serviced) */
 int dc_vm_resident(uint32_t va);                       /* PAGED page of va is resident in a frame (diagnostics/tests) */
+/* Pin (on) / unpin (off) the frames of the resident PAGED pages in [va, va+size): the clock never takes a pinned frame.
+ * Returns the pages pinned / released; a page that is not resident is skipped (touch it, then pin again). At most
+ * nframes - DC_VM_PIN_SPARE frames are pinned at a time (the rest serve the other .cold and overlay pages). */
+#define DC_VM_PIN_SPARE 12u
+int dc_vm_pin(uint32_t va, uint32_t size, int on);
 
 /* fatal (unserviceable) fault report. Without a hook: printed, then arch_abort(). A hook (tests) that returns
  * nonzero has repaired the faulting context (e.g. skipped the access) and execution resumes from it. */

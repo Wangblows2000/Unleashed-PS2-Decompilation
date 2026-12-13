@@ -157,3 +157,21 @@ $(B)/memfast_pred: memfast_pred.c $(PORT)/src/platform/dc_memfast.h
 memfast: $(B)/memfast_eq.elf $(B)/memfast_pred
 	$(B)/memfast_pred
 .PHONY: memfast
+
+# strcmp (src/platform/dc_strfast.c, the link's only strcmp): strfast_eq on the SH-4 against a byte-loop reference
+# (Flycast: OUT=build-mem/run_strfast tools/run_flycast.sh build-mem/strfast_eq.elf 3000 "STRFAST_EQ DONE"),
+# strfast_host on the host (the algorithm in C, strings against PROT_NONE guard pages).
+$(B)/obj/dc_strfast.o: $(PORT)/src/platform/dc_strfast.c
+	@mkdir -p $(B)/obj
+	kos-cc $(CFLAGS_T) -c $< -o $@
+$(B)/obj/strfast_eq.o: strfast_eq.c
+	@mkdir -p $(B)/obj
+	kos-cc $(CFLAGS_T) -fno-builtin -c $< -o $@
+$(B)/strfast_eq.elf: $(B)/obj/strfast_eq.o $(B)/obj/dc_strfast.o
+	kos-cc -o $@ $^
+$(B)/strfast_host: strfast_host.c
+	@mkdir -p $(dir $@)
+	cc -O2 -Wall -o $@ $<
+strfast: $(B)/strfast_eq.elf $(B)/strfast_host
+	$(B)/strfast_host
+.PHONY: strfast

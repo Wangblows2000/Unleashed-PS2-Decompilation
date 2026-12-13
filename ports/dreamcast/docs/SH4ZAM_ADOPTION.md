@@ -59,7 +59,7 @@ This page records where SH4ZAM (third_party/sh4zam, upstream gyrovorbis/sh4zam c
 | S6 | Cold-code L2 VRAM-to-RAM copy | src/mem/dc_cold.c:90 vram_copy | 5.62% busy (531 samples, Flycast) | memcpy128 | Already does 64-bit FMOV.D with IRQs masked per 256 B. memcpy128 does not mask, costs about 45 instructions to enter and exit, and its PREF does nothing on uncached VRAM | reject (no Flycast gain; breaks the mask contract) | — | — |
 | S7 | VU1 native pass 2 (vu1n_p2l_PI 0.38% + vu1n_p2_PI 0.12%) | src/platform/dc_vu1_native_sh4.c | 0.50% busy (Flycast) | FTRV, FSRRA | Hand asm; FTRV disabled for exactness (DC_VU1N_FTRV) | reject (reopen if VU1 kernels reach >=2% busy, or after FTRV is measured on hardware) | — | — |
 | S8 | VU1 library-path C drivers | src/platform/dc_vu1_native.c lib_path/lib_emit/lib_clip | 0.77% busy (Flycast) | none | Integer, compare and copy work | reject | — | — |
-| S9 | strcmp inner loop (Longword_loop) | newlib strcmp; caller func_002859A0 | 0.88% busy (83 samples, Flycast) | none (no string API) | n/a | reject | — | — |
+| S9 | strcmp (newlib byte loop for unequally aligned strings, call setup) | src/platform/dc_strfast.c: the link's only strcmp (defined before libc; the EE alias sdk_map 0x00681890 lands on it) | 0.88% busy DR (Flycast); 5.7% of the b51 title (2,866 of 49,868 samples, a third in the byte loop) | none (no string API): hand SH-4, CMP/STR zero test, shifted word loop for unequal alignment | Exact (newlib's unsigned byte difference); reads only aligned words up to the NUL | integrate (2026-12-13, sh4zam batch 4) | tests/mem strfast_eq (SH-4, 2.56 M cases + link check), strfast_host (algorithm, guard pages, 20 M) | batch gate |
 | S10 | Game struct copies, 24-64 B | func_0028D690, func_001FF1D0, func_00289BA0, func_00538210, ... | 0.58% busy (55 samples, Flycast) | none useful | n < 128 goes to newlib in P2 | reject | — | — |
 | S11 | VIF UNPACK qcopy | src/platform/dc_vu1.c:367 | 0.34-0.5% busy (Flycast) | shz_memcpy8 (identical code) | VIF src only 4/8-aligned, so memcpy32/128 cannot be used | reject | — | — |
 | S12 | libgcc 64-bit integer division and shifts | IMP_thbase_34/40, timer_main, __lshrdi3 | 0.47% busy (Flycast) | none (integer) | n/a | reject (handed to the timer owner) | — | — |
@@ -101,7 +101,9 @@ Batch gate (lead): DR, stage 0x12, VMU save->reload, title_bgm.
 - adxf_refill memset 64 KiB (cri_adxf_dc.c:224), 0.20% (Flycast): covered by P2 (memset8); the file is not edited.
 - rd_adxf memcpy (cri_adxt_dc.c:134), 0.16% (Flycast): covered by P2 when n >= 256 (512 if (s-d)%8==4) and src/dst are 4-aligned.
 - nibcpy (aica_ast.c:70), 0.19% (Flycast): byte/nibble-aligned, so P2 falls back to newlib.
-- tables memset 0.06%, upl_release 0.02%, func_0067EB10 0.06% (Flycast): no action. Sdk_map aliases resolve in syms.ld and bypass `--wrap`.
+- tables memset 0.06%, upl_release 0.02%, func_0067EB10 0.06% (Flycast): no action. Sdk_map aliases resolve in syms.ld and bypass `--wrap`:
+  the EE memset alias (0x0067ECC8, 1.9% of DR in b49) now names `__wrap_memset` (sdk_map; gamelink takes its argument
+  row from the one C definition, dc_watchsw.c), so the translated callers reach P2 too.
 - VU1 asm clipper 0.19% (Flycast): reject; no shared primitive; exact VU DIV order.
 - GS-to-PVR vertex conversion 0.18% (Flycast): reject; already FSRRA(q*q). shz_invf_fsrra lacks the underflow guard.
 - VU1 direct-TA pass 4, 0.06% (Flycast): reject; already FSRRA and MOVCA.

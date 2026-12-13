@@ -14,6 +14,7 @@ typedef int (*dc_inflate_refill)(void *user, const uint8_t **p, size_t *n);
 typedef struct {
     _Alignas(8) int16_t fast[1 << 10];       /* (sym << 4) | len, -1 = code longer than 10 bits. 8-aligned: build()'s */
     uint16_t count[16], sym[320];            /* memset(fast, 0xFF, 0x800) then takes shz_memset8 (dc_memfast.c) */
+    uint16_t fbits, fmask, pad_[2];          /* fast[] index bits = the longest code, at most 10 (first 1 << fbits used) */
 } dc_inflate_huf;
 _Static_assert(sizeof(dc_inflate_huf) % 8 == 0, "dc_inflate_huf: array elements must stay 8-aligned");
 

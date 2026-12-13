@@ -111,19 +111,19 @@ static __attribute__((noinline)) const uint32_t *match_end(const uint32_t *a, co
     return a;
 }
 
-static uint32_t lz_compress(const uint8_t *src, uint8_t *dst, uint32_t cap) {
-    const uint32_t *const w = (const uint32_t *)src, *const wend = w + N_W, *const last = wend - 1, *const send = wend - 2;
-    if (!probe_ok(w)) return 0;
+/* nw words of src (a page, or one 4 KiB sub-block of a page patch: dc_vmem.c); matches stay inside [src, src + nw) */
+static __attribute__((noinline)) uint32_t lz_compress_n(const uint8_t *src, uint32_t nw, uint8_t *dst, uint32_t cap) {
+    const uint32_t *const w = (const uint32_t *)src, *const wend = w + nw, *const last = wend - 1, *const send = wend - 2;
     uint32_t *lp = (uint32_t *)dst;
     uint8_t *const ce = dst + (cap & ~3u);
     uint8_t *cp = ce;
     const uint32_t *ip = w, *anc = w, *chk = w, *lim = w;
     for (;;) {
         const uint32_t *mp;
-        if (ip >= chk) {   /* every N_W/16 words: output so far (pending literals included) ahead of the cap line by more than cap/4 -> give up */
+        if (ip >= chk) {   /* every nw/16 words: output so far (pending literals included) ahead of the cap line by more than cap/4 -> give up */
             uint32_t i = (uint32_t)(ip - w), out = (uint32_t)((uint8_t *)lp - dst) + (uint32_t)(ce - cp) + (uint32_t)((const uint8_t *)ip - (const uint8_t *)anc);
-            if (i && out * N_W > cap * i + (cap * N_W >> 2)) return 0;
-            chk = ip + N_W / 16;
+            if (i && out * nw > cap * i + (cap * nw >> 2)) return 0;
+            chk = ip + nw / 16;
             lim = chk < send ? chk : send;   /* a match found before send ends by last */
         }
         ip = search(ip, anc, lim, src, &mp);
@@ -161,9 +161,12 @@ static uint32_t lz_compress(const uint8_t *src, uint8_t *dst, uint32_t cap) {
     }
     /* compact: control bytes (from the word below cp) down behind the literals */
     uint32_t *cs = (uint32_t *)((uintptr_t)cp & ~(uintptr_t)3), *ct = lp;
-    uint32_t nw = (uint32_t)((uint32_t *)ce - cs);
-    if (ct != cs) wcopy8(ct, cs, nw);
-    return (uint32_t)((uint8_t *)(ct + nw) - dst);
+    uint32_t cw = (uint32_t)((uint32_t *)ce - cs);
+    if (ct != cs) wcopy8(ct, cs, cw);
+    return (uint32_t)((uint8_t *)(ct + cw) - dst);
+}
+static uint32_t lz_compress(const uint8_t *src, uint8_t *dst, uint32_t cap) {
+    return probe_ok((const uint32_t *)src) ? lz_compress_n(src, N_W, dst, cap) : 0;
 }
 
 #ifdef ZR_SH4
@@ -174,10 +177,13 @@ static uint32_t lz_compress(const uint8_t *src, uint8_t *dst, uint32_t cap) {
 #else
 #define ALLOC_TO(p) ((void)0)
 #endif
-static void lz_decompress(const uint8_t *src, uint32_t n, uint8_t *dst) {
+#ifdef ZR_SH4
+__attribute__((unused))   /* reference (host builds, tests/mem/zrtest.c); the DC uses lz_dec_sh4 below */
+#endif
+static void lz_decompress(const uint8_t *src, uint32_t n, uint8_t *dst, uint32_t out) {   /* out: bytes to write (page / sub-block) */
     const uint32_t *lp = (const uint32_t *)src;
     const uint8_t *cp = src + n;
-    uint32_t *op = (uint32_t *)dst, *const end = op + N_W;
+    uint32_t *op = (uint32_t *)dst, *const end = op + out / 4;
 #ifdef ZR_SH4
     uint8_t *al = dst;
 #endif
@@ -205,9 +211,202 @@ static void lz_decompress(const uint8_t *src, uint32_t n, uint8_t *dst) {
     }
 }
 
+#ifdef ZR_SH4
+/* SH-4 word-LZ decoder (format: dc_zram.c header). Included by dc_zram.c under ZR_SH4.
+ * void lz_dec_sh4(const uint8_t *src (r4), uint32_t n (r5), uint8_t *dst (r6), uint32_t out (r7): bytes written, a multiple of 32)
+ * Same output as lz_decompress. Short runs are copied in 4-word groups past their end ("wild", LZ4 style) while the
+ * group stays at least 12 bytes inside the output: the extra words are rewritten later and never read first (a match
+ * reads only words below the output pointer; offsets 1-3 are copied exactly). Destination lines are allocated with
+ * movca.l ahead of the output pointer (no line fill), as ALLOC_TO in the C decoder.
+ * Registers: r4 lp, r5 cp (control, read downwards), r6 op, r7 end, r8 token, r9 count, r10 offset, r11 alloc
+ * pointer, r14 end - 12, r0-r3 r12 r13 scratch. */
+__asm__(
+"    .section .text.lz_dec_sh4,\"ax\"\n"
+"    .align 5\n"
+"    .global _lz_dec_sh4\n"
+"_lz_dec_sh4:\n"
+"    mov.l   r8,@-r15\n"
+"    mov.l   r9,@-r15\n"
+"    mov.l   r10,@-r15\n"
+"    mov.l   r11,@-r15\n"
+"    mov.l   r12,@-r15\n"
+"    mov.l   r13,@-r15\n"
+"    mov.l   r14,@-r15\n"
+"    add     r4,r5\n"
+"    add     r6,r7\n"
+"    mov     r7,r14\n"
+"    add     #-12,r14\n"
+"    mov     r6,r11\n"
+".Lzd_tok:\n"
+"    add     #-1,r5\n"
+"    mov.b   @r5,r8\n"
+"    extu.b  r8,r8\n"
+"    mov     r8,r9\n"
+"    shlr2   r9\n"
+"    shlr2   r9\n"
+"    tst     r9,r9\n"
+"    bt      .Lzd_mhdr\n"
+"    mov     r9,r0\n"
+"    cmp/eq  #15,r0\n"
+"    bt      .Lzd_lext\n"
+".Lzd_lgo:\n"
+"    mov     r9,r1\n"
+"    shll2   r1\n"
+"    add     r6,r1\n"
+".Lzd_la:\n"
+"    cmp/hs  r1,r11\n"
+"    bt      .Lzd_lad\n"
+"    movca.l r0,@r11\n"
+"    bra     .Lzd_la\n"
+"    add     #32,r11\n"
+".Lzd_lad:\n"
+"    cmp/hi  r14,r1\n"
+"    bt      .Lzd_lex\n"
+".Lzd_l4:\n"
+"    mov.l   @r4+,r0\n"
+"    mov.l   @r4+,r3\n"
+"    mov.l   @r4+,r10\n"
+"    mov.l   @r4+,r12\n"
+"    mov.l   r0,@r6\n"
+"    mov.l   r3,@(4,r6)\n"
+"    mov.l   r10,@(8,r6)\n"
+"    mov.l   r12,@(12,r6)\n"
+"    add     #16,r6\n"
+"    cmp/hs  r1,r6\n"
+"    bf      .Lzd_l4\n"
+"    sub     r1,r6\n"
+"    sub     r6,r4\n"
+"    mov     r1,r6\n"
+".Lzd_mhdr:\n"
+"    cmp/hs  r7,r6\n"
+"    bt      .Lzd_done\n"
+"    add     #-1,r5\n"
+"    mov.b   @r5,r0\n"
+"    cmp/pz  r0\n"
+"    bt/s    .Lzd_o1\n"
+"    extu.b  r0,r10\n"
+"    and     #127,r0\n"
+"    shll8   r0\n"
+"    add     #-1,r5\n"
+"    mov.b   @r5,r10\n"
+"    extu.b  r10,r10\n"
+"    or      r0,r10\n"
+".Lzd_o1:\n"
+"    mov     r8,r0\n"
+"    and     #15,r0\n"
+"    mov     r0,r9\n"
+"    cmp/eq  #15,r0\n"
+"    bt/s    .Lzd_mext\n"
+"    add     #2,r9\n"
+".Lzd_mgo:\n"
+"    mov     r9,r1\n"
+"    shll2   r1\n"
+"    add     r6,r1\n"
+".Lzd_ma:\n"
+"    cmp/hs  r1,r11\n"
+"    bt      .Lzd_mad\n"
+"    movca.l r0,@r11\n"
+"    bra     .Lzd_ma\n"
+"    add     #32,r11\n"
+".Lzd_mad:\n"
+"    mov     r10,r2\n"
+"    shll2   r2\n"
+"    mov     r6,r3\n"
+"    sub     r2,r3\n"
+"    mov     #4,r0\n"
+"    cmp/hs  r0,r10\n"
+"    bf      .Lzd_msm\n"
+"    cmp/hi  r14,r1\n"
+"    bt      .Lzd_mw\n"
+".Lzd_m4:\n"
+"    mov.l   @r3+,r0\n"
+"    mov.l   @r3+,r2\n"
+"    mov.l   @r3+,r12\n"
+"    mov.l   @r3+,r13\n"
+"    mov.l   r0,@r6\n"
+"    mov.l   r2,@(4,r6)\n"
+"    mov.l   r12,@(8,r6)\n"
+"    mov.l   r13,@(12,r6)\n"
+"    add     #16,r6\n"
+"    cmp/hs  r1,r6\n"
+"    bf      .Lzd_m4\n"
+"    bra     .Lzd_tok\n"
+"    mov     r1,r6\n"
+".Lzd_msm:\n"
+"    mov     r10,r0\n"
+"    cmp/eq  #1,r0\n"
+"    bf      .Lzd_mw\n"
+"    mov.l   @r3,r0\n"
+"    cmp/hi  r14,r1\n"
+"    bt      .Lzd_fx\n"
+".Lzd_f4:\n"
+"    mov.l   r0,@r6\n"
+"    mov.l   r0,@(4,r6)\n"
+"    mov.l   r0,@(8,r6)\n"
+"    mov.l   r0,@(12,r6)\n"
+"    add     #16,r6\n"
+"    cmp/hs  r1,r6\n"
+"    bf      .Lzd_f4\n"
+"    bra     .Lzd_tok\n"
+"    mov     r1,r6\n"
+".Lzd_fx:\n"
+"    mov.l   r0,@r6\n"
+"    add     #4,r6\n"
+"    cmp/hs  r1,r6\n"
+"    bf      .Lzd_fx\n"
+"    bra     .Lzd_tok\n"
+"    nop\n"
+".Lzd_mw:\n"
+"    mov.l   @r3+,r0\n"
+"    mov.l   r0,@r6\n"
+"    add     #4,r6\n"
+"    cmp/hs  r1,r6\n"
+"    bf      .Lzd_mw\n"
+"    bra     .Lzd_tok\n"
+"    nop\n"
+".Lzd_lex:\n"
+"    mov.l   @r4+,r0\n"
+"    mov.l   r0,@r6\n"
+"    add     #4,r6\n"
+"    cmp/hs  r1,r6\n"
+"    bf      .Lzd_lex\n"
+"    bra     .Lzd_mhdr\n"
+"    nop\n"
+".Lzd_lext:\n"
+"    add     #-1,r5\n"
+"    mov.b   @r5,r0\n"
+"    cmp/eq  #-1,r0\n"
+"    extu.b  r0,r0\n"
+"    bt/s    .Lzd_lext\n"
+"    add     r0,r9\n"
+"    bra     .Lzd_lgo\n"
+"    nop\n"
+".Lzd_mext:\n"
+"    add     #-1,r5\n"
+"    mov.b   @r5,r0\n"
+"    cmp/eq  #-1,r0\n"
+"    extu.b  r0,r0\n"
+"    bt/s    .Lzd_mext\n"
+"    add     r0,r9\n"
+"    bra     .Lzd_mgo\n"
+"    nop\n"
+".Lzd_done:\n"
+"    mov.l   @r15+,r14\n"
+"    mov.l   @r15+,r13\n"
+"    mov.l   @r15+,r12\n"
+"    mov.l   @r15+,r11\n"
+"    mov.l   @r15+,r10\n"
+"    mov.l   @r15+,r9\n"
+"    rts\n"
+"    mov.l   @r15+,r8\n"
+"    .previous\n"
+);
+void lz_dec_sh4(const uint8_t *src, uint32_t n, uint8_t *dst, uint32_t out);
+#endif
+
 /* ---- rate line: "zram: rate" every ~2 s while the codec is in use (thread context; stats updated in any context) ---- */
 #ifdef _arch_dreamcast
-static struct { uint32_t c, cref, d; uint64_t cns, dns, cout; } zt, zt_last;
+static struct { uint32_t c, cref, d, p; uint64_t cns, dns, cout, pns; } zt, zt_last;
 static char *put_s(char *p, const char *s) { while (*s) *p++ = *s++; return p; }
 static char *put_u(char *p, const char *label, uint32_t v) {   /* label + decimal; no stdio formatting (2 KiB stack) */
     p = put_s(p, label);
@@ -227,10 +426,10 @@ static void *zr_rate_thread(void *a) {
         irq_restore(o);
         uint64_t now = timer_ns_gettime64();
         uint32_t ms = (uint32_t)((now - t_last) / 1000000u);
-        uint32_t c = s.c - zt_last.c, r = s.cref - zt_last.cref, d = s.d - zt_last.d;
-        uint64_t cns = s.cns - zt_last.cns, dns = s.dns - zt_last.dns, cout = s.cout - zt_last.cout;
+        uint32_t c = s.c - zt_last.c, r = s.cref - zt_last.cref, d = s.d - zt_last.d, pc = s.p - zt_last.p;
+        uint64_t cns = s.cns - zt_last.cns, dns = s.dns - zt_last.dns, cout = s.cout - zt_last.cout, pns = s.pns - zt_last.pns;
         zt_last = s; t_last = now;
-        if (!(c | d) || !ms) continue;
+        if (!(c | d | pc) || !ms) continue;
         char *p = put_u(line, "zram: rate ", ms);
         p = put_u(p, " ms: store ", c * 1000u / ms);
         p = put_u(p, "/s ", c ? (uint32_t)(cns / 1000u / c) : 0);
@@ -238,7 +437,9 @@ static void *zr_rate_thread(void *a) {
         p = put_u(p, ", out ", c > r ? (uint32_t)(cout / (c - r)) : 0);
         p = put_u(p, " B avg), restore ", d * 1000u / ms);
         p = put_u(p, "/s ", d ? (uint32_t)(dns / 1000u / d) : 0);
-        p = put_u(p, " us avg; cpu ", (uint32_t)((cns + dns) / 1000u / ms));
+        p = put_u(p, " us avg; patch sub-blocks ", pc * 1000u / ms);
+        p = put_u(p, "/s ", pc ? (uint32_t)(pns / 1000u / pc) : 0);
+        p = put_u(p, " us avg; cpu ", (uint32_t)((cns + dns + pns) / 1000u / ms));
         p = put_s(p, " ms/s\n"); *p = 0;
         fputs(line, stdout); fflush(stdout);
     }
@@ -257,12 +458,25 @@ uint32_t dc_lz_compress(const uint8_t *src, uint8_t *dst, uint32_t cap) {
 }
 void dc_lz_decompress(const uint8_t *src, uint32_t n, uint8_t *dst) {
     uint64_t t0 = timer_ns_gettime64();
-    lz_decompress(src, n, dst);
+    lz_dec_sh4(src, n, dst, DC_ZR_PAGE);
     zt.dns += timer_ns_gettime64() - t0; zt.d++;
+}
+uint32_t dc_lz_compress_n(const uint8_t *src, uint32_t bytes, uint8_t *dst, uint32_t cap) {
+    uint64_t t0 = timer_ns_gettime64();
+    uint32_t n = lz_compress_n(src, bytes / 4, dst, cap);
+    zt.pns += timer_ns_gettime64() - t0; zt.p++;
+    return n;
+}
+void dc_lz_decompress_n(const uint8_t *src, uint32_t n, uint8_t *dst, uint32_t bytes) {
+    uint64_t t0 = timer_ns_gettime64();
+    lz_dec_sh4(src, n, dst, bytes);
+    zt.dns += timer_ns_gettime64() - t0;
 }
 #else
 uint32_t dc_lz_compress(const uint8_t *src, uint8_t *dst, uint32_t cap) { return lz_compress(src, dst, cap); }
-void dc_lz_decompress(const uint8_t *src, uint32_t n, uint8_t *dst) { lz_decompress(src, n, dst); }
+void dc_lz_decompress(const uint8_t *src, uint32_t n, uint8_t *dst) { lz_decompress(src, n, dst, DC_ZR_PAGE); }
+uint32_t dc_lz_compress_n(const uint8_t *src, uint32_t bytes, uint8_t *dst, uint32_t cap) { return lz_compress_n(src, bytes / 4, dst, cap); }
+void dc_lz_decompress_n(const uint8_t *src, uint32_t n, uint8_t *dst, uint32_t bytes) { lz_decompress(src, n, dst, bytes); }
 #endif
 
 /* ---- block store ----
@@ -274,7 +488,7 @@ void dc_lz_decompress(const uint8_t *src, uint32_t n, uint8_t *dst) { lz_decompr
 #define ZB 2048u
 #define ZBPF 32u
 #define NZF 192
-#define NENT 512
+#define NENT DC_ZR_NENT
 #define BEND 0xFFFFu
 static uint32_t zfp[NZF], zfm[NZF];        /* zframe P1 address (0 = unused); free-block mask (bit set = free) */
 static uint8_t zfn[NZF];                   /* free blocks */
@@ -303,6 +517,25 @@ uint16_t dc_zr_put(const uint8_t *src, uint32_t len) {
     if (e >= NENT) for (e = 1; e < NENT && ent[e].len; e++) ;
     if (e >= NENT) return 0;
     efree_hint = e + 1;
+    {   /* nb consecutive free blocks in the fullest zframe that has them: one copy, and dc_zr_ptr needs no gather */
+        int best = -1;
+        uint32_t bs = 0;
+        for (int z = 0; z < NZF; z++) {
+            if (!zfp[z] || zfn[z] < nb || (best >= 0 && zfn[z] >= zfn[best])) continue;
+            uint32_t m = zfm[z], run = m;
+            for (uint32_t k = 1; k < nb && run; k++) run &= m >> k;   /* bit s: blocks s .. s + nb - 1 free */
+            if (run) { best = z; bs = (uint32_t)__builtin_ctz(run); }
+        }
+        if (best >= 0) {
+            uint32_t b0 = ((uint32_t)best << 5) | bs;
+            zfm[best] &= ~(((nb == 32 ? 0u : 1u << nb) - 1u) << bs); zfn[best] -= (uint8_t)nb; bfree -= nb;
+            memcpy(blk_p(b0), src, len);
+            for (uint32_t k = 0; k + 1 < nb; k++) bnext[b0 + k] = (uint16_t)(b0 + k + 1);
+            bnext[b0 + nb - 1] = BEND;
+            ent[e].first = (uint16_t)b0; ent[e].len = (uint16_t)len;
+            return (uint16_t)e;
+        }
+    }
     for (uint32_t k = 0; k < nb; k++) {
         int best = -1;
         for (int z = 0; z < NZF; z++) if (zfp[z] && zfn[z] && (best < 0 || zfn[z] < zfn[best])) best = z;
@@ -326,6 +559,11 @@ void dc_zr_read(uint16_t h, uint32_t off, uint8_t *dst, uint32_t n) {
         memcpy(dst, blk_p(b) + s, k);
         dst += k; n -= k; off += k; o += ZB; b = bnext[b];
     }
+}
+const uint8_t *dc_zr_ptr(uint16_t h) {
+    uint32_t len = ent[h].len, b = ent[h].first;
+    for (uint32_t o = ZB; o < len; o += ZB, b++) if (bnext[b] != b + 1 || ((b + 1) & 31u) == 0) return NULL;
+    return blk_p(ent[h].first);
 }
 uint32_t dc_zr_get(uint16_t h, uint8_t *dst) {
     uint32_t len = ent[h].len, b = ent[h].first;

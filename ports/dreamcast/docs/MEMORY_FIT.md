@@ -1424,6 +1424,43 @@ All numbers are flycast at 16 MiB, Dragon Road (DR) run window unless noted.
   - A changed re-eviction logs how many 4 KiB sub-blocks changed (`anon: kchg` histogram).
   - This decides whether a per-sub-block store (recompress only the changed sub-blocks against the retained copy) pays.
 
+### 19.8 zram codec: SH-4 asm decoder, contiguous blocks, decode in place (2026-12-13, code-first batch)
+- **Emulator cost model.** In Flycast (full MMU), the codec is bound by memory operations, not instruction count.
+  - Decoding a page that is only fills (16,384 stores + 2,048 movca.l) takes 1.24 ms.
+  - So the codec's cost is roughly its loads and stores. The real-hardware cost will differ: there the cache misses matter.
+- **Decoder (dc_zram.c `lz_dec_sh4`, SH-4 asm, same format).**
+  - Short literal runs and matches are copied in 4-word groups past their end (LZ4 style) while the group stays 12 bytes inside the page.
+  - The extra words are rewritten later and never read first; offsets 1-3 stay exact.
+  - Destination lines are still allocated with movca.l ahead of the output (no line fills on hardware).
+  - `tests/mem/zrtest.c` (DC), 35 record-like pages averaging 16.4 KB compressed: decode 1032 -> 748 us per page (-27%). Output identical, no write past the page.
+- **Block store.**
+  - `dc_zr_put` takes nb consecutive free blocks in the fullest zframe that has them: one copy, no per-block 192-zframe scan.
+  - `dc_zr_ptr` returns the bytes of a handle whose blocks are consecutive, so `zr_restore` and the AD refill decode straight from the zframe.
+  - This drops the ~19 KB gather copy (about 10k memory operations) per restore.
+  - A fragmented store still chains blocks (zrtest block_store covers both paths).
+- **Not done.**
+  - A per-handle page hash to skip the restore-time hash: it adds a hash per compress, nets about 0 at 64 compressions vs 73 kept restores per second.
+  - An asm compressor: a constant search step did not change the time (2146 vs 2175 us), and GCC's search loop is within ~10% of a hand version.
+
+### 19.9 Page patches: recompress only the changed 4 KiB sub-blocks (2026-12-13, code-first batch)
+- **Problem.** A retained copy whose page changed is freed, and the whole page is compressed again.
+  - On Dragon Road that is 26 of the 64 stores per second, at 3.85 ms each.
+  - The kchg census (19.7) counts how many of the 16 sub-blocks changed.
+- **Patch.** When at most PT_MAX = 4 sub-blocks differ from the retained copy (by the 16 sub-block hashes kept since the restore), only those sub-blocks are compressed. They go into a second handle, the patch (`pth`/`ptm`, indexed by the copy's handle).
+  - The mask covers every sub-block that differs from the copy, so a later patch replaces the earlier one (never a chain).
+  - A restore decodes the copy, then each patch stream straight into its sub-block. A drop or release frees both handles.
+  - More than PT_MAX sub-blocks (or a sub-block that does not fit) means the page is compressed anew, as before.
+- **Codec.** `dc_lz_compress_n` / `dc_lz_decompress_n` run the same word LZ over a 4 KiB range (no probe, matches inside the range). The asm decoder takes the output size.
+  - zrtest: a sub-block compresses in 133 us (1/16 of the 2112 us page) to 1437 B average, and decodes in 44 us.
+- **Memory.** The copy keeps the stale bytes of the patched sub-blocks: at most 4/16 of its size, ~1.2 KB per changed sub-block on DR pages.
+- **Census.**
+  - The `anon: kchg` line adds patched stores, patches held and failed patches.
+  - It also adds "released while compressed": copies the game freed (dc_heaprel) before any restore, which is the only case where the compress bought nothing but the frame.
+  - dc_heaprel already gives back wholly free pages at the game's free, before they can be evicted, so there is no separate skip-compress path until this count says one is needed.
+- **Tests.**
+  - tests/mem/deltatest.c: patch_store / grow / full / release / count, contents after each step, and a check of every pressure page (pressure writes a growing set of sub-blocks).
+  - tests/mem/zrtest.c: sub_block (C and asm sub-range decode against the page, neighbours untouched).
+
 ## Needs physical hardware
 
 - UTLB/ITLB miss cost: the emulator gives 4.2 µs per soft miss including a flush.

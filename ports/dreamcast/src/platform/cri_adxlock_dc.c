@@ -1,5 +1,6 @@
 /* CRI ADXPS2 lock / unlock (CRI middleware, not decompiled), native: the same EE thread syscalls in the same order
- * with the same arguments, issued through dc_ps2k_thread_call instead of the translated MIPS and its syscall stubs.
+ * with the same arguments, issued straight into the scheduler (dc_ps2k_ee_*: each equal to dc_ps2k_thread_call) instead
+ * of the translated MIPS, its syscall stubs and ps2_syscall.
  *
  * Why: in Dragon Road the CRI server threads (EE threads 3 and 4, woken every vsync) run ~3.3k lock/unlock pairs per
  * second, 8 EE syscalls per pair (~26.6k/s, all of the game's thread syscalls; docs/SH4_PERF.md). Translated, every
@@ -17,12 +18,18 @@
  *                      SuspendThread(tid) (0x37 stub 0x6581D0) result
  * Globals are read where the MIPS reads them (volatile: other EE threads run inside the syscalls). One difference: the
  * MIPS reads the status word of its stack buffer even when ReferThreadStatus fails (invalid tid) and so sees stale
- * stack contents; here the buffer starts zeroed (status 0: resume_srv -> 0, suspend_srv -> SuspendThread, which fails
+ * stack contents; here that status is 0 (resume_srv -> 0, suspend_srv -> SuspendThread, which fails
  * with -1 for the same invalid tid). The server tid is a live thread in every run seen. Exactness against the
  * translated MIPS: tests/asm_c/test_cri_adxlock.sh. */
 #include <stdint.h>
 
-uint32_t dc_ps2k_thread_call(int n, uint32_t a0, uint32_t a1);   /* dc_ps2k_thread.c */
+/* dc_ps2k_thread.c: each equal to dc_ps2k_thread_call(n, ...) for its syscall (tests/asm_c/test_ps2k_fastcalls.sh), the
+ * common no-reschedule cases without the general path */
+uint32_t dc_ps2k_ee_get_tid(void);                                /* 0x2F GetThreadId */
+uint32_t dc_ps2k_ee_change_prio(uint32_t id, uint32_t prio);      /* 0x29 ChangeThreadPriority */
+uint32_t dc_ps2k_ee_refer(uint32_t id, uint32_t status_ptr);      /* 0x30 ReferThreadStatus */
+uint32_t dc_ps2k_ee_suspend(uint32_t id);                         /* 0x37 SuspendThread */
+uint32_t dc_ps2k_ee_resume(uint32_t id);                          /* 0x39 ResumeThread */
 
 #ifndef CRI_ADXLOCK_W
 #define CRI_ADXLOCK_W(a) (*(volatile int32_t *)(uintptr_t)(a))   /* PS2 data window, original addresses (dc_psmem.c) */
@@ -34,27 +41,28 @@ uint32_t dc_ps2k_thread_call(int n, uint32_t a0, uint32_t a1);   /* dc_ps2k_thre
 #define SVPRIO 0x0078C610u   /* priority of the locking thread before the lock */
 #define SVTID  0x0078C614u   /* id of the locking thread */
 
-static int32_t sys(int n, int32_t a0, uint32_t a1) { return (int32_t)dc_ps2k_thread_call(n, (uint32_t)a0, a1); }
+/* The status word the MIPS reads from its ee_thread_status_t buffer: ReferThreadStatus with no buffer returns the same
+ * status (never -1 when it succeeds; on failure, -1, the buffer is untouched: 0 here, see above). Only that word of the
+ * buffer is ever read. */
 static int32_t srv_status(int32_t tid) {
-    uint32_t st[12] = { 0 };   /* ee_thread_status_t, 0x30 bytes; status is word 0 */
-    sys(0x30, tid, (uint32_t)(uintptr_t)st);
-    return (int32_t)st[0];
+    int32_t r = (int32_t)dc_ps2k_ee_refer((uint32_t)tid, 0);
+    return r == -1 ? 0 : r;
 }
 int32_t dc_cri_adxps2_resume_srv(int32_t tid) {   /* 0x006A54E8 */
     if (!tid) return 0;
     int32_t s = srv_status(tid);
-    return s == 8 || s == 0xC ? sys(0x39, tid, 0) : 0;
+    return s == 8 || s == 0xC ? (int32_t)dc_ps2k_ee_resume((uint32_t)tid) : 0;
 }
 int32_t dc_cri_adxps2_suspend_srv(int32_t tid) {   /* 0x006A5550 */
     if (!tid) return 0;
     int32_t s = srv_status(tid);
-    return s == 8 || s == 0xC ? 0 : sys(0x37, tid, 0);
+    return s == 8 || s == 0xC ? 0 : (int32_t)dc_ps2k_ee_suspend((uint32_t)tid);
 }
 int32_t dc_cri_adxps2_lock(void) {   /* 0x006A4CF0 */
     int32_t n = W(NEST);
     if (n == 0) {
-        int32_t id = sys(0x2F, 0, 0);
-        int32_t op = sys(0x29, id, (uint32_t)W(LPRIO));
+        int32_t id = (int32_t)dc_ps2k_ee_get_tid();
+        int32_t op = (int32_t)dc_ps2k_ee_change_prio((uint32_t)id, (uint32_t)W(LPRIO));
         W(SVPRIO) = op;
         W(SVTID) = id;
         dc_cri_adxps2_resume_srv(W(SRVTID));
@@ -68,8 +76,8 @@ int32_t dc_cri_adxps2_unlock(void) {   /* 0x006A4D78 */
     W(NEST) = n;
     if (n == 0) {
         dc_cri_adxps2_suspend_srv(W(SRVTID));
-        int32_t id = sys(0x2F, 0, 0);
-        sys(0x29, id, (uint32_t)W(SVPRIO));
+        int32_t id = (int32_t)dc_ps2k_ee_get_tid();
+        dc_ps2k_ee_change_prio((uint32_t)id, (uint32_t)W(SVPRIO));
     }
     n = W(NEST);
     if (n < 0) W(NEST) = 0;

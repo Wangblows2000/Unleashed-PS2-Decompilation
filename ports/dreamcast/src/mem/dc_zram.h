@@ -13,6 +13,7 @@ extern "C" {
 #define DC_ZR_PAGE 65536u
 #define DC_ZR_MAXLEN 32768u          /* largest compressed page kept (the gather / compress scratch is 32 KiB) */
 #define DC_ZR_ZERO 0xFFFFu           /* handle of an all-zero page: no storage */
+#define DC_ZR_NENT 512u              /* handles are below this */
 
 /* src: 64 KiB, 4-byte aligned (may be read up to 4 bytes past its end: on the DC the next frame / a RAM mirror).
  * dst: 4-byte aligned, capacity cap. Returns the compressed length (a multiple of 4), 0 when it does not fit in cap. */
@@ -20,6 +21,10 @@ uint32_t dc_lz_compress(const uint8_t *src, uint8_t *dst, uint32_t cap);
 /* src: 4-byte aligned block of n bytes as returned by dc_lz_compress; writes exactly DC_ZR_PAGE bytes to dst (4-byte
  * aligned; on SH-4 its cache lines are allocated with movca.l, so dst must be cacheable or plain memory) */
 void dc_lz_decompress(const uint8_t *src, uint32_t n, uint8_t *dst);
+/* the same codec over `bytes` of src (a multiple of 32, <= DC_ZR_PAGE; dc_vmem.c page patches: one 4 KiB sub-block),
+ * no probe, matches inside the range; the decoder writes exactly `bytes` to dst (same rules as above) */
+uint32_t dc_lz_compress_n(const uint8_t *src, uint32_t bytes, uint8_t *dst, uint32_t cap);
+void dc_lz_decompress_n(const uint8_t *src, uint32_t n, uint8_t *dst, uint32_t bytes);
 
 /* block store: a compressed page is a chain of 2 KiB blocks in zframes (pool frames given with dc_zr_addframe).
  * Handles are 16-bit, never 0 or DC_ZR_ZERO. IRQs off / exception context (no locking). */
@@ -29,6 +34,7 @@ uint16_t dc_zr_put(const uint8_t *src, uint32_t len);     /* copy len bytes into
 void dc_zr_addframe(uint32_t p1);                         /* frame p1 becomes a zframe of free blocks */
 uint32_t dc_zr_len(uint16_t h);
 uint32_t dc_zr_get(uint16_t h, uint8_t *dst);             /* gather the bytes into dst (contiguous); returns the length */
+const uint8_t *dc_zr_ptr(uint16_t h);                     /* h's bytes when its blocks are consecutive in one zframe (no gather), else NULL */
 void dc_zr_read(uint16_t h, uint32_t off, uint8_t *dst, uint32_t n);   /* bytes [off, off + n) of h's data (within its length) */
 void dc_zr_free(uint16_t h);
 uint32_t dc_zr_reap(void);                                /* P1 frame of a zframe with no block in use (taken out), 0 = none */

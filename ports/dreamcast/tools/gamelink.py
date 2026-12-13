@@ -13,6 +13,8 @@ VTCSV = os.path.join(PORT, 'src', 'game', 'mw_vtables.csv')
 ARGMASK = os.path.join(PORT, 'build', 'game', 'argmask.txt')
 ARGMASK_EFF = os.path.join(PORT, 'build', 'game', 'argmask_eff.txt')   # argmask.txt + link decisions (mips2c input)
 MAYDEF = os.path.join(PORT, 'build', 'game', 'maydef.txt')   # argmask may-def summaries: mips2c kills stale call arguments (build-xlate/REVIEW.md X3)
+VSITES = os.path.join(PORT, 'build', 'game', 'vsites.txt')   # argmask vtable-slot jalr sites + slot members (B53-A)
+NOSP = os.path.join(PORT, 'build', 'game', 'nosp.txt')       # slot jalr sites no member reads dc_mips_argsp at (mips2c)
 # Bump when compile flags / objcopy post-processing / source transforms change: all cached objects rebuild.
 OBJ_RECIPE = '2026-12-13.1'   # .13.1: full rebuild for the X1-X10 translator batch (unit cache key under audit); .1 08: -ffp-contract=off, mips2c units -fno-math-errno (EE float semantics: docs/ABI_AUDIT.md section 17), .2: -fno-optimize-sibling-calls (sibcalls wrote callers' unreserved stack-arg area: docs/COMPATIBILITY.md), .1: -Os (RAM: -18% translated code; 16 KiB I-cache), .2 06: hw register rewrite, sync barrier, __int128
 JOBS = int(os.environ.get('GAMELINK_JOBS', '8'))   # parallel compile workers
@@ -37,7 +39,11 @@ FLAGS = ['-c', '-Os', '-fno-optimize-sibling-calls', '-ffp-contract=off', '-fno-
 # sqrtf (~37.6 k calls per boot). mips2c always emits sqrtf(fabsf(x)), so errno was never set; the result is the same bit
 # for bit under FPSCR RM=01 (tests/audit/fpsem sqrt_eq), except a denormal operand: FSQRT (DN=1) gives 0, as the EE.
 # Decomp units keep the call: their sqrtf goes through __wrap_sqrtf (the fabsf), which an inline FSQRT would bypass.
-M2C_FLAGS = ['-fno-math-errno']
+# -mno-ieee: an EE compare has no unordered result (no NaN); -mieee only changes `<=` / `>=` on NaN operands (two fcmp
+# + branch per c.le.s instead of one). The FPU probe (build-abi/fpsem b18 boot: cmp_nan 3,285 events at 2 pcs) found the
+# only translated NaN compare in func_002896A0, whose compares are all `<` / `==` (identical code either way); the other
+# is decomp (not compiled with these flags). build-xlate/REVIEW.md B53-F.
+M2C_FLAGS = ['-fno-math-errno', '-mno-ieee']
 # raw 64-bit types in decomp sources -> the 8-byte-aligned typedefs (struct layout = MW PS2 EABI; see COMMON_WRAP)
 W64 = ((re.compile(r'\bunsigned\s+long\s+long(?:\s+int)?\b'), 'u64'), (re.compile(r'\b(?:signed\s+)?long\s+long(?:\s+int)?\b'), 's64'),
        (re.compile(r'\b(?<!long )double\b'), 'f64'))
@@ -401,11 +407,30 @@ def argsp_reader(a, ss, sdk):
     GCC-compiled decomp C/C++ never names it: tools/prof/argsp_readers.py checks every decomp / port game source and
     every linked object (readers: translated units and src/platform only). Decomp callers of translated stack-arg
     functions go through dc_xargs.c (xargs.h), which publishes a slot of its own."""
-    if a in sdk or not ss: return True
+    if a in sdk: return sdk_reads_argsp(sdk[a])
+    if not ss: return True
     p = ss[0][0]
     if p.startswith(os.path.join(OUT, 'bin2asm')) or unit_class(p)[0]: return False
     try: return 'dc_mips_argsp' in open(p, errors='replace').read()
     except OSError: return True
+_SDKR = {}
+def sdk_reads_argsp(name):
+    """An SDK alias's native implementation may read dc_mips_argsp (the translated caller's stack args 9+) only if the
+    port source defining it names dc_mips_argsp (file level: dc_sifrpc.c reads arg 9 of sceSifCallRpc; its helpers
+    are file-local). A name no port source defines is newlib / KOS code (strcmp, memset, powf, ...), which never names
+    it. A port-style name (dc_ / ps2_ / sce / ADXF_) whose definition is not found stays a reader (conservative).
+    build-xlate/REVIEW.md B53-A."""
+    if not _SDKR:
+        for root, _, fs in os.walk(os.path.join(PORT, 'src')):
+            for f in fs:
+                if not f.endswith(('.c', '.cpp')): continue
+                t = open(os.path.join(root, f), errors='replace').read(); rd = 'dc_mips_argsp' in t
+                for m in re.finditer(r'^(?![\s#/*])[^;\n=]*?\b(\w+)\s*\([^;\n]*$', t, re.M):   # definition headers
+                    _SDKR.setdefault(m.group(1), set()).add(rd)
+        _SDKR.setdefault('', set())
+    d = _SDKR.get(name)
+    if d is None: return name.startswith(('dc_', 'ps2_', 'sce', 'ADXF_'))
+    return any(d)
 def psdata_img():
     """Raw PS2 data window image [0x600000, 0x9A6980) (tools/make_psdata.py); the disc copy is DCZ1, this one never is."""
     img = open(os.path.join(PORT, 'build', 'psdata.bin'), 'rb').read()
@@ -417,7 +442,7 @@ def rewrite_stamp():
     depend on it, so a rule change re-keys every unit once but recompiles only units whose rewritten text differs."""
     if _RW[0] is None:
         import inspect, hashlib
-        fp = hashlib.sha1((inspect.getsource(hw_rewrite) + inspect.getsource(long64) + inspect.getsource(tailpad) + inspect.getsource(reclayout) + RL_PACKED.pattern + RL_PRAGMA.pattern + RL_ZFIELD.pattern + RL_LDBL.pattern + RL_EAI.pattern + RL_ENUM.pattern + inspect.getsource(tp_bases) + TP_HEAD.pattern + repr([rx.pattern for rx, _ in W64]) + SYNC_RE + repr(FLAGS + DECOMP_FLAGS)).encode()).hexdigest()
+        fp = hashlib.sha1((inspect.getsource(hw_rewrite) + inspect.getsource(long64) + inspect.getsource(tailpad) + inspect.getsource(reclayout) + RL_PACKED.pattern + RL_PRAGMA.pattern + RL_ZFIELD.pattern + RL_LDBL.pattern + RL_EAI.pattern + RL_ENUM.pattern + inspect.getsource(tp_bases) + TP_HEAD.pattern + repr([rx.pattern for rx, _ in W64]) + SYNC_RE + repr(FLAGS + DECOMP_FLAGS + M2C_FLAGS)).encode()).hexdigest()
         os.makedirs(OUT, exist_ok=True)
         if not os.path.exists(REWRITE_STAMP) or open(REWRITE_STAMP).read() != fp: open(REWRITE_STAMP, 'w').write(fp)
         _RW[0] = REWRITE_STAMP
@@ -486,7 +511,7 @@ def compile_one(path, inst, addr=None):
     if is_asm: deps += [content_stamp('m2c-src', [os.path.join(HERE, 'mips2c.py'), os.path.join(REPO, 'config', 'symbols.txt'),   # names -> argmask rows
                                                   os.path.join(PORT, 'src', 'game', 'wide_indirect.txt'),   # jalr sites -> mips_resolve_w (ABI audit class 2)
                                                   os.path.join(PORT, 'src', 'game', 'fret.txt')]),   # f32 returns (ABI audit section 11)
-                        ARGMASK_EFF, MAYDEF, M2C_CFG]
+                        ARGMASK_EFF, MAYDEF, NOSP, M2C_CFG]
     elif is_mw: deps += [content_stamp('mwabi-src', [os.path.join(HERE, 'mwabi.py')])]   # vtable rows: per-unit slice key (vt_slice_changed), not the whole CSV
     deps += [rewrite_stamp()] + ([] if is_asm else [MWRET, content_stamp('common-h', [COMMON_WRAP])])   # rewrite.stamp hashes FLAGS: mips2c units too
     xinc = []   # GCC-ABI renames for translated callees with stack args (src/game/include/xargs.h): only where used
@@ -1371,11 +1396,12 @@ def main(roots):
     ins = [fa, os.path.join(PORT, 'src', 'game', 'sdk_map.txt'), VTCSV] + [os.path.join(HERE, x) for x in ('argmask.py', 'bin2asm.py')]
     key = hashlib.sha1(b''.join(open(x, 'rb').read() for x in ins)).hexdigest()
     kf = ARGMASK + '.key'
-    if not os.path.exists(ARGMASK) or not os.path.exists(MAYDEF) or not os.path.exists(kf) or open(kf).read() != key:
+    if not all(os.path.exists(x) for x in (ARGMASK, MAYDEF, VSITES, kf)) or open(kf).read() != key:
         r = subprocess.run([os.path.expanduser('~/src/venv/bin/python'), os.path.join(HERE, 'argmask.py'), ARGMASK, ins[1], fa],
-                           capture_output=True, text=True, env=dict(os.environ, ARGMASK_MAYDEF_OUT=MAYDEF + '.tmp'))
-        if not r.returncode and (not os.path.exists(MAYDEF) or open(MAYDEF).read() != open(MAYDEF + '.tmp').read()):
-            os.replace(MAYDEF + '.tmp', MAYDEF)   # rewritten only on change: unchanged summaries keep units cached
+                           capture_output=True, text=True, env=dict(os.environ, ARGMASK_MAYDEF_OUT=MAYDEF + '.tmp',
+                                                                    ARGMASK_VSITES_OUT=VSITES + '.tmp'))
+        for x in (MAYDEF, VSITES):   # rewritten only on change: unchanged summaries keep units cached
+            if not r.returncode and (not os.path.exists(x) or open(x).read() != open(x + '.tmp').read()): os.replace(x + '.tmp', x)
         print(r.stdout.strip() or r.stderr.strip()[-300:])
         if r.returncode: raise SystemExit('argmask failed')
         open(kf, 'w').write(key)
@@ -1506,16 +1532,32 @@ def main(roots):
                     and not native_ret64(ss[0], int(p[0][5:], 16), names):   # a 64-bit native return keeps r0:r1
                 l = ' '.join(p[:5]) + '\n'; nat += 1
         p = l.split()
-        if len(p) >= 4 and p[3] == '0' and argsp_reader(int(p[0][5:], 16), srcs_for(int(p[0][5:], 16)), sdk):
+        if len(p) >= 4 and int(p[0][5:], 16) in sdk:   # SDK alias: native code, column 4 = whether it names dc_mips_argsp
+            c4 = '1' if sdk_reads_argsp(sdk[int(p[0][5:], 16)]) else '0'
+            if c4 != p[3]: l = ' '.join(p[:3] + [c4] + p[4:]) + '\n'; pub += c4 == '1'
+        elif len(p) >= 4 and p[3] == '0' and argsp_reader(int(p[0][5:], 16), srcs_for(int(p[0][5:], 16)), sdk):
             l = ' '.join(p[:3] + ['1'] + p[4:]) + '\n'; pub += 1
         eff.append(l)
     if PROTO_MASKS:   # SDK aliases: rows from the replacement's prototype (sdk_proto)
         have = {e.split()[0] for e in eff if e.split()}
         for a2, n2 in sorted(sdk.items()):
-            if f'func_{a2:08X}' not in have and (pr := sdk_proto(n2)): eff.append(f'func_{a2:08X} {pr[0]} {pr[1]} 1 -\n'); proto_sdk += 1
+            if f'func_{a2:08X}' not in have and (pr := sdk_proto(n2)):
+                eff.append(f'func_{a2:08X} {pr[0]} {pr[1]} {1 if sdk_reads_argsp(n2) else 0} -\n'); proto_sdk += 1
     eff = ''.join(eff)
     if not os.path.exists(ARGMASK_EFF) or open(ARGMASK_EFF).read() != eff: open(ARGMASK_EFF, 'w').write(eff)
     os.environ['MIPS2C_MASKS'] = ARGMASK_EFF
+    # vtable-slot jalr sites where no slot member's linked code reads dc_mips_argsp (effective column 4; a member
+    # without a row or a slot with overlay members counts as a reader): mips2c skips the store there (B53-A)
+    c4 = {int(q[0][5:], 16): q[3] == '1' for q in (x.split() for x in eff.splitlines()) if len(q) >= 4 and q[0].startswith('func_')}
+    need = {}; sites = []
+    for l in open(VSITES):
+        q = l.split()
+        if q and q[0] == 'S': need[int(q[1])] = q[2] == '1' or any(c4.get(int(x, 16), True) for x in q[3:])
+        elif q and q[0] == 'J': sites.append((q[1], int(q[2])))
+    nosp = ''.join(f'{a}\n' for a, k in sites if not need.get(k, True))
+    if not os.path.exists(NOSP) or open(NOSP).read() != nosp: open(NOSP, 'w').write(nosp)
+    os.environ['MIPS2C_NOSP'] = NOSP
+    print(f'argsp: {nosp.count(chr(10))} of {len(sites)} vtable-slot call sites skip dc_mips_argsp (no slot member reads it)')
     cfg = f'TRACE={os.environ["MIPS2C_TRACE"]} ARGSP={os.environ["MIPS2C_ARGSP"]}\n'
     if not os.path.exists(M2C_CFG) or open(M2C_CFG).read() != cfg: open(M2C_CFG, 'w').write(cfg)
     print(f'wide returns: {eff.count(" w\n")} translated, {nat} dropped (C/C++ callee); '

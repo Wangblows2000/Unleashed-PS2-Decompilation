@@ -99,6 +99,8 @@ gen = os.path.join('build', 'aica', 'sndfi_gen.c')
 if os.path.exists(gen):
     s = open(gen).read(); i = s.index('u8 sndfi_img['); a = s.index('{', i); b = s.index('};', a)
     im = bytes(int(x) for x in re.findall(r'\d+', s[a + 1:b]))
+    lo = re.search(r'sndfi_lo = (0x[0-9a-fA-F]+)', s)   # irx2c stores the image from sndfi_lo (leading code not stored)
+    if lo: im = bytes(int(lo.group(1), 16)) + im
     offs = [int(x, 16) for x in re.findall(r'0x[0-9a-fA-F]+', re.search(r'sndfi_r32\[\] = \{(.*?)\};', s, re.S).group(1))]
     hit = [o for o in offs if struct.unpack_from('<I', im, o)[0] == 0x12F44]
     check('SNDFI.IRX: R_MIPS_32 word +0x12EB8 holds 0x12F44 ("SNDF Driver Ver"), rebased in place by sndfi_relocate; '

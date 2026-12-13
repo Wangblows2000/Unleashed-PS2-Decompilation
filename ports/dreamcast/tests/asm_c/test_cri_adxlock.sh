@@ -5,20 +5,31 @@
 # passing its a2 instead of a0 to the callback).
 # usage (from ports/dreamcast): tools/memguard.sh 600 sh tests/asm_c/test_cri_adxlock.sh [MIPS2C_DIR] [SCENARIOS] [STEPS]
 #   MIPS2C_DIR: default build/game/mips2c (a gamelink build); OUT dir: $CRI_ADXLOCK_OUT (default build-sched/cri_adxlock)
+#   The game link no longer translates these units (sdk_map aliases them to the native code): a unit missing there is
+#   translated here by tools/mips2c.py from gamelink's bin2asm disassembly (MIPS2C_DIR/../bin2asm/asm), else from a fresh
+#   tools/bin2asm.py run (needs ~/src/venv rabbitizer).
 set -e
 T=$(cd "$(dirname "$0")" && pwd); PORT=$(cd "$T/../.." && pwd)
 M=${1:-$PORT/build/game/mips2c}; O=${CRI_ADXLOCK_OUT:-$PORT/build-sched/cri_adxlock}
 mkdir -p "$O"
 U="func_006A4CF0 func_006A4D78 func_006A54E8 func_006A5550 func_006C4808 func_006C4868 func_00658150 func_006580F0 func_00658160 func_006581D0 func_006581F0"
 objs=""
-for u in $U; do g++ -O1 -w -fpermissive -c "$M/$u.cpp" -o "$O/$u.o"; objs="$objs $O/$u.o"; done
+for u in $U; do
+    s=$M/$u.cpp
+    if [ ! -f "$s" ]; then
+        a=$(dirname "$M")/bin2asm/asm/$u.cpp
+        [ -f "$a" ] || { ~/src/venv/bin/python "$PORT/tools/bin2asm.py" "${u#func_}" > "$O/$u.asm.cpp"; a=$O/$u.asm.cpp; }
+        MIPS2C_TRACE=0 python3 "$PORT/tools/mips2c.py" "$a" "$O/$u.m2c.cpp"; s=$O/$u.m2c.cpp
+    fi
+    g++ -O1 -w -fpermissive -c "$s" -o "$O/$u.o"; objs="$objs $O/$u.o"
+done
 N=$PORT/src/platform/cri_adxlock_dc.c
 gcc -O1 -Wall -c "$N" -o "$O/native.o"
 g++ -O1 -w "$T/test_cri_adxlock.cpp" $objs "$O/native.o" -o "$O/test"
 "$O/test" "${2:-20000}" "${3:-40}"
-grep -q '^        n = W(NEST);$' "$N" && grep -q '^        sys(0x29, id, (uint32_t)W(SVPRIO));$' "$N" || { echo "mutant anchors not found"; exit 1; }
+grep -q '^        n = W(NEST);$' "$N" && grep -q '^        dc_ps2k_ee_change_prio((uint32_t)id, (uint32_t)W(SVPRIO));$' "$N" || { echo "mutant anchors not found"; exit 1; }
 sed 's/^        n = W(NEST);$/        \/* mutant: no reload *\//' "$N" > "$O/mutant1.c"
-sed 's/^        int32_t id = sys(0x2F, 0, 0);\(\s*\)$/        int32_t sp = W(SVPRIO), id = sys(0x2F, 0, 0);/; s/^        sys(0x29, id, (uint32_t)W(SVPRIO));$/        sys(0x29, id, (uint32_t)sp);/' "$N" > "$O/mutant2.c"
+sed 's/^        int32_t id = (int32_t)dc_ps2k_ee_get_tid();$/        int32_t sp = W(SVPRIO), id = (int32_t)dc_ps2k_ee_get_tid();/; s/^        dc_ps2k_ee_change_prio((uint32_t)id, (uint32_t)W(SVPRIO));$/        dc_ps2k_ee_change_prio((uint32_t)id, (uint32_t)sp);/' "$N" > "$O/mutant2.c"
 grep -q 'W(SJU_FN + 4), a1, a0, a3' "$N" || { echo "mutant 3 anchor not found"; exit 1; }
 sed 's/W(SJU_FN + 4), a1, a0, a3/W(SJU_FN + 4), a1, a2, a3/' "$N" > "$O/mutant3.c"
 for m in 1 2 3; do

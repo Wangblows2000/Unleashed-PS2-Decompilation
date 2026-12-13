@@ -39,6 +39,12 @@ mode; stock 16 MiB only now, `RAM32=1` is a hard error) unless marked otherwise.
   assembly string routines, stubs, idle). `--fields A-B [--vbl-offset N]` keeps the windows inside harness fields
   A..B (running vblank sum). `tools/prof/framestat.py RUN_DIR...`: ms per changed picture per pad-script phase
   (frames.csv + input.log marks), runs side by side, for before/after numbers without the profiler.
+- Idle attribution (2026-12-13): at every sample in the KOS idle thread the profiler records each blocked EE / IOP
+  kthread ([kernel] = EE main, "ps2", "iop*") with its genwait message, its EE state (dc_ps2k_prof_ee: id, status,
+  sema id, native wait / io / token) and up to 10 return addresses scanned from its stack (resident .text words after a
+  call instruction, plus .cold addresses: a page-in in progress shows the faulting function). `PROF IN` / `PROF I`
+  lines; `tools/prof/idlewhy.py SERIAL ELF --fields A-B`: per thread the share of idle samples in each blocking call
+  chain, and the .cold pages / functions on blocked stacks.
 - Serial rate switch (fixed 2026-12-08): writing SCBRR2 while another thread's byte was in flight wedged flycast's
   SCIF for the rest of the run (b17: no serial output after the dump preempted a GS-PVR report mid-line; the game
   ran on). The dump now drains the FIFO, waits for TEND and changes the rate with TE/RE off (KOS scif_init order).
@@ -317,6 +323,18 @@ targets outside funcaddrs, which bin2asm translates as functions; exact):
   context (vblank IRQ, IRQ-side raise / DMAC hooks) now switches to the INTC dispatcher at the interrupt's exit
   (thd_schedule(true), as dc_dma.c irq_done); before, the interrupted thread -- or KOS idle -- kept the CPU until the
   next 10 ms KOS tick, so vblank handlers (VSync semaphores, CRI server wakes) ran up to 10 ms (avg ~5) late.
+  Batch 4 (integration4.patch): the five thread syscalls of the native lock go to dedicated scheduler entry points
+  (dc_ps2k_ee_get_tid / refer / change_prio / suspend / resume): when nothing is owed and the call needs no scheduling
+  pass (the cases thread_call already skips sched_locked for) the state change is one masked step without the
+  argument block, dispatch and general-path frame; otherwise dc_ps2k_thread_call. tests/asm_c/test_ps2k_fastcalls.sh:
+  the scheduler harness routed through both, 5 seeds x 200k calls identical, two mutants detected.
+  Batch 5 (integration5.patch): selectable-thread bitmask (selm: used, RUN / READY, not nio), kept at every write of
+  those fields; pick() and outranked() walk its set bits in ascending id order instead of scanning every slot (DR
+  laptop profile: the unlock's priority-restore outranked() scan was the largest block inside thread_slow, 189 of its
+  496 samples). The lock's ReferThreadStatus calls pass no buffer (status only: same word, 24 fewer stores per pair).
+  Checks: test_ps2k_thread.sh 8 seeds x 200k identical with the mask compared to the table after every call,
+  tests/audit/eesched/run.py --quick 0 failures (io sections, mutex inheritance, zap, DI, async), make_ready mutant
+  without the update caught; test_cri_adxlock.sh now translates the units itself when the game link no longer does.
 - dbgio async (2026-12-09; src/platform/dc_dbgio.c + tools/audit/patches/dbgio_async.patch): b21 profile (title_bgm.pad,
   build-sh4/prof/b21/{autoload,title}.txt) top non-PVR SH-4 function = the console writer: KOS scif_write 3.29 ms/f
   in AUTO_LOAD (~40 KB of console text in 31 s at 115200, 87 us per byte busy-waited on the printing thread), 0.47

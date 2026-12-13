@@ -82,7 +82,6 @@ static struct {
     unsigned kicks[10], tags, tag_id[8], vif[0x80], vif_bytes_unpack, mpg_bytes, direct_qw, gif_tags, gif_mode[4],
              gif_qw, prim[8], regs[0x64], image_qw, bad, split[2], staged_words;
     uint32_t bytes[10];       /* bytes moved per channel (tag data, not the tags) */
-    uint64_t ns[10];          /* SH-4 time inside the channel's synchronous transfer (consumers included) */
 } st;
 
 void dc_ps2hw_report(void) {
@@ -91,20 +90,22 @@ void dc_ps2hw_report(void) {
            st.kicks[0], st.kicks[1], st.kicks[2], st.tags, st.tag_id[1], st.tag_id[2], st.tag_id[3] + st.tag_id[4], st.tag_id[5],
            st.tag_id[6], st.tag_id[7], st.vif[0x60], st.vif_bytes_unpack, st.vif[0x14] + st.vif[0x15], st.vif[0x17],
            st.vif[0x4A], st.mpg_bytes, st.vif[0x50] + st.vif[0x51], st.direct_qw, st.split[0], st.split[1], st.staged_words, st.bad);
-    printf("HW: dma bytes vif0 %lu vif1 %lu gif %lu | sync time us vif0 %lu vif1 %lu gif %lu\n",
-           (unsigned long)st.bytes[0], (unsigned long)st.bytes[1], (unsigned long)st.bytes[2],
-           (unsigned long)(st.ns[0] / 1000), (unsigned long)(st.ns[1] / 1000), (unsigned long)(st.ns[2] / 1000));
+    printf("HW: dma bytes vif0 %lu vif1 %lu gif %lu\n",
+           (unsigned long)st.bytes[0], (unsigned long)st.bytes[1], (unsigned long)st.bytes[2]);
     { extern volatile uint32_t dc_hwtrap_count; printf("HW: trapped pointer accesses %u\n", (unsigned)dc_hwtrap_count); }
     dc_gs_pvr_report();
 }
 /* First kicks, then at most every DC_PS2HW_REPORT_MS: a report is ~600 bytes of polled serial output (tens of ms on
- * a 115200-baud console), so a per-N-kicks report scaled its cost with the frame rate (docs/DMA.md). */
+ * a 115200-baud console), so a per-N-kicks report scaled its cost with the frame rate (docs/DMA.md). The clock is read
+ * every 32nd kick only (a DMA kick per GIF / VIF packet: the loading screen and gameplay make hundreds per frame), and
+ * the per-kick transfer timing (two more clock reads, "sync time us") is gone. */
 #ifndef DC_PS2HW_REPORT_MS
 #define DC_PS2HW_REPORT_MS 10000u
 #endif
 static void maybe_report(void) {
     static uint64_t last_ms;
     unsigned k = st.kicks[0] + st.kicks[1] + st.kicks[2];
+    if (k > 4 && (k & 31)) return;
     uint64_t now = timer_ms_gettime64();
     if (k <= 4 || now - last_ms >= DC_PS2HW_REPORT_MS) { last_ms = now; dc_ps2hw_report(); }
 }
@@ -228,8 +229,7 @@ static void dma_run(int ch) {
     uint32_t chcr = R10(base), mod = (chcr >> 2) & 3, tte = (chcr >> 6) & 1;
     st.kicks[ch]++;
     maybe_report();
-    uint64_t t0 = timer_ns_gettime64();
-    if (mod == 0) { dma_data(ch, R10(base + 0x10), R10(base + 0x20) & 0xFFFF); R10(base + 0x20) = 0; goto out; }
+    if (mod == 0) { dma_data(ch, R10(base + 0x10), R10(base + 0x20) & 0xFFFF); R10(base + 0x20) = 0; return; }
     uint32_t tadr = R10(base + 0x30), asr[2] = { 0, 0 }, asp = (chcr >> 4) & 3;
     for (int guard = 0; guard < 65536; guard++) {
         const uint32_t *tag = (const uint32_t *)dma_ptr(tadr);
@@ -251,8 +251,6 @@ static void dma_run(int ch) {
     st.bad++;
 done:
     R10(base + 0x30) = tadr;
-out:
-    st.ns[ch] += timer_ns_gettime64() - t0;
 }
 
 /* ---------------- register access ---------------- */

@@ -86,10 +86,24 @@ int main(int argc, char **argv) {
         default: a[0] = rnd(hi); a[1] = rnd(1000); break;
         }
         uint32_t ret = 0xDEADDEAD; jumped = 0;
-        if (!setjmp(jb)) { if (!dc_ps2k_thread(n, n, a, &ret)) ret = 0xBADBAD; }
+        if (!setjmp(jb)) {
+#ifdef PS2KT_ROUTE   /* test_ps2k_fastcalls.sh: the CRI fast entry points (2) against dc_ps2k_thread_call (1), same source */
+            if (n == 0x2F || n == 0x29 || n == 0x30 || n == 0x37 || n == 0x39) {
+                if (PS2KT_ROUTE == 1) ret = dc_ps2k_thread_call(n, a[0], a[1]);
+                else ret = n == 0x2F ? dc_ps2k_ee_get_tid() : n == 0x29 ? dc_ps2k_ee_change_prio(a[0], a[1])
+                         : n == 0x30 ? dc_ps2k_ee_refer(a[0], a[1]) : n == 0x37 ? dc_ps2k_ee_suspend(a[0]) : dc_ps2k_ee_resume(a[0]);
+            } else
+#endif
+            if (!dc_ps2k_thread(n, n, a, &ret)) ret = 0xBADBAD;
+        }
         uint32_t L = (uint32_t)(uintptr_t)lo, a0 = a[0] - L < 4096 ? a[0] - L : a[0], a1 = a[1] - L < 4096 ? a[1] - L : a[1];
         fprintf(o, "%ld %02x %x %x c%d j%d r%08x", s, n, a0, a1, ctx, jumped, ret);   /* parameter blocks as offsets */
         if (n == 0x30 && a[1]) fprintf(o, " st%x,%x", ts->p.status, ts->p.cur_prio);
+#ifdef EE_SELM   /* the scheduler's selectable-thread mask equals the table after every call */
+        { uint32_t m[MAX_THR / 32] = { 0 };
+          for (int i = 1; i < MAX_THR; i++) if (selectable(i)) m[i >> 5] |= 1u << (i & 31);
+          if (memcmp(m, selm, sizeof m)) { fprintf(stderr, "selm mismatch at step %ld (call %02x)\n", s, n); exit(3); } }
+#endif
         if (n == 0x47) fprintf(o, " sw%d", sp->wait_threads);
         state(o);
         if (jumped == 1 && rnd(2)) { /* an exited thread's slot may be reused: keep going */ }

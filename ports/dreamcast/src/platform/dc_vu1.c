@@ -1,7 +1,11 @@
 /* VU1 runtime: VU1 data memory, VIF1 register/UNPACK/MPG/MSCAL, translated-program dispatch, XGKICK. See dc_vu1.h. */
 #include <stddef.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
+#ifdef _arch_dreamcast
+#include <kos/irq.h>
+#endif
 #include "dc_vu1.h"
 #include "dc_vumem.h"
 #if defined(DC_VU_SH4) && !defined(DC_VU1_NO_TRACE)
@@ -17,16 +21,29 @@ uint32_t dc_vu1_prog_calls[DC_VU1_MAXPROG];        /* chunk-function dispatches 
  * dc_vu0_data is weak only for the transition from the old dc_ps2hw.c, which aliased it into its own 64 KiB
  * dc_vumem array (that strong alias then wins); once dc_ps2hw.c uses dc_vu_ee_ptr this is the only definition. */
 dc_vq_t dc_vu0_data[256] __attribute__((weak, aligned(16)));
-static uint32_t vu0_micro[0x1000 / 4], vu1_micro[0x4000 / 4];
+/* VU0 / VU1 micro memory as the EE sees it (0x11000000 / 0x11008000). VIF MPG selects a translated program and does
+ * not store here, so only direct EE loads/stores use these 20 KiB: allocated at the first such access, no .bss when
+ * the game never makes one. Words [0, 0x400) VU0 micro, [0x400, 0x1400) VU1 micro. The heap is not used from an
+ * exception (dc_mips_rt.c hw trap): a trapped first access is reported and counted as a bad access (NULL). */
+static uint32_t *vu_micro;
+static uint32_t *micro_word(uint32_t byteoff) {
+    if (!vu_micro) {
+#ifdef _arch_dreamcast
+        if (irq_inside_int()) { printf("VU: micro memory first touched from an exception (%#lx)\n", (unsigned long)byteoff); return NULL; }
+#endif
+        if (!(vu_micro = calloc(0x5000 / 4, sizeof *vu_micro))) return NULL;
+    }
+    return vu_micro + (byteoff >> 2);
+}
 /* Native-kernel constant cache generation (dc_vu1.h): bumped by every change to VU1 state a kernel may cache (translated
  * program runs, reset, EE access to VU1 data, UNPACK into the constant qwords). */
 uint32_t dc_vu1_kgen;
 uint32_t *dc_vu_ee_ptr(uint32_t ea) {
     uint32_t o = ea & 0xFFFCu;
     switch (o >> 12) {
-    case 0x0: return &vu0_micro[o >> 2];
+    case 0x0: return micro_word(o);
     case 0x4: return &dc_vu0_data[0].u[0] + ((o & 0xFFF) >> 2);
-    case 0x8: case 0x9: case 0xA: case 0xB: return &vu1_micro[(o & 0x3FFF) >> 2];
+    case 0x8: case 0x9: case 0xA: case 0xB: return micro_word(0x1000u + (o & 0x3FFF));
     case 0xC: case 0xD: case 0xE: case 0xF: dc_vu1_kgen++; return &dc_vu1.mem[0].u[0] + ((o & 0x3FFF) >> 2);
     default: return NULL;
     }

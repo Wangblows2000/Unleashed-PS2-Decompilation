@@ -9,7 +9,9 @@ usage: coldsplit.py OBJS_LIST HOT.txt OUT.ld [--ldscript KOS.xc] [--objdir DIR .
   HOT.txt    function names that must stay resident (covreport.py --hot output, one per line)
   --keep     more resident names
   --order    co-access order (tests/mem/coldorder.py make): cold objects defining a listed name are placed first in .cold in
-             list order (each phase's working set packs into few 64 KiB pages); unlisted objects keep the objs.list order
+             list order (each phase's working set packs into few 64 KiB pages); unlisted objects keep the objs.list order.
+             A line "#tier NAME" (tests/mem/coldtiers.py) defines the symbol __cold_tier_NAME at the start of that tier's
+             objects (src/mem/dc_cold.c: the gameplay core pages [__cold_tier_play, __cold_tier_play2) are pinned in stages)
   --pinned   never-paged set (tests/mem/pinned.py: interrupt handlers + code that may run with interrupts masked);
              default src/mem/pinned.txt, always applied unless --no-pinned
 Unit of placement: a game object (one translated function per file, plain .text) is cold unless it defines a hot
@@ -76,9 +78,10 @@ def main():
         if not d or any(n in hot for n, _ in d): hot_b += sz
         else: cold_files.append(f); cold_b += sz
     if order_f:
-        rank = {}
+        rank, tiers = {}, []
         for i, l in enumerate(open(order_f)):
-            if l.strip(): rank.setdefault(l.strip(), i)
+            if l.startswith('#tier '): tiers.append((i, l.split()[1]))
+            elif l.strip(): rank.setdefault(l.strip(), i)
         big = 1 << 30
         key = {f: min((rank[n] for n, _ in defs.get(f, []) if n in rank), default=big) for f in cold_files}
         cold_files.sort(key=lambda f: key[f])      # stable: unlisted objects keep the objs.list order
@@ -94,7 +97,10 @@ def main():
     q = lambda s: '"' + s + '"'
     body = ['  /* coldsplit.py: %d objects + %d sections cold (%d bytes), %d bytes hot */' % (len(cold_files), len(cold_secs), cold_b, hot_b),
             '  .cold 0x%08x : AT(0x%08x)' % (VMA, VMA), '  {', '    __cold_start = .;']
-    body += ['    %s(.text)' % q(f) for f in cold_files]
+    for f in cold_files:
+        while order_f and tiers and key[f] > tiers[0][0]: body.append('    __cold_tier_%s = .;' % tiers.pop(0)[1])
+        body.append('    %s(.text)' % q(f))
+    body += ['    __cold_tier_%s = .;' % t for _, t in (tiers if order_f else [])]
     # game objects first, then the function-sections objects (VU1): [__cold_start, __cold_game_end) is game code only
     # (asynchronous EE preemption range, src/platform/dc_ps2k_thread.c, docs/ABI_AUDIT.md section 34)
     body += ['    __cold_game_end = .;']

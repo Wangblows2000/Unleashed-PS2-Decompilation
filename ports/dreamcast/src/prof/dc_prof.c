@@ -86,6 +86,67 @@ static inline void tr_sample(void) {
 }
 #endif
 
+/* Idle attribution (PROF I lines; tools/prof/idlewhy.py). At every sample taken in the KOS idle thread, each blocked
+ * kthread that can hold up the game -- the EE main thread ([kernel], tid 1), the other EE threads ("ps2") and the IOP
+ * threads ("iop*") -- is counted under the key (tid, genwait message, EE state from dc_ps2k_prof_ee, the first IDLE_RA
+ * return addresses on its stack above the saved r15). A stack word counts as a return address when it lies in resident
+ * .text and the instruction 4 bytes before it is a call (jsr / bsr / bsrf), or when it lies in the demand-paged .cold
+ * range (not read: may be unmapped). Costs only idle time: the scan runs when nothing else could. */
+#define IDLE_BITS 9
+#define NIDLE (1u << IDLE_BITS)   /* 512 keys x 56 B = 28 KiB, malloc'd at start (optional) */
+#define IDLE_RA 10
+#define IDLE_SCAN 3072u
+#define RAM_HI 0x8D000000u   /* stock 16 MiB */
+typedef struct { uint32_t n, tid, ee; const char *msg; uint32_t ra[IDLE_RA]; } idle_ent;
+static idle_ent *idl;
+static kthread_t *idle_thd;
+static volatile uint32_t n_idle, n_idle_dropped;
+extern char prof_text_lo[] __asm__("_start"), prof_text_hi[] __asm__("_etext");
+extern int dc_cold_contains(uint32_t addr) __attribute__((weak));
+extern uint32_t dc_ps2k_prof_ee(const kthread_t *k) __attribute__((weak));
+static inline int is_ra(uint32_t w) {
+    uint32_t lo = (uint32_t)(uintptr_t)prof_text_lo, hi = (uint32_t)(uintptr_t)prof_text_hi;
+    if (w & 1) return 0;
+    if (w >= lo + 4 && w < hi) {
+        uint16_t h = *(const volatile uint16_t *)(uintptr_t)(w - 4);
+        return (h & 0xF0FFu) == 0x400Bu || (h & 0xF000u) == 0xB000u || (h & 0xF0FFu) == 0x0003u;
+    }
+    return &dc_cold_contains && dc_cold_contains(w);
+}
+static int idle_cb(kthread_t *t, void *u) {
+    (void)u;
+    const char *l = t->label;
+    if (t->state != STATE_WAIT || !(t->tid == 1 || (l[0] == 'p' && l[1] == 's' && l[2] == '2') ||
+                                    (l[0] == 'i' && l[1] == 'o' && l[2] == 'p'))) return 0;
+    idle_ent e; memset(&e, 0, sizeof e);
+    e.n = 1; e.tid = (uint32_t)t->tid; e.msg = t->wait_msg; e.ee = &dc_ps2k_prof_ee ? dc_ps2k_prof_ee(t) : 0;
+    uint32_t sp = t->context.r[15], top = t->stack ? (uint32_t)(uintptr_t)t->stack + (uint32_t)t->stack_size : RAM_HI;
+    if (top > sp + IDLE_SCAN) top = sp + IDLE_SCAN;
+    if (top > RAM_HI) top = RAM_HI;
+    if (sp >= 0x8C000000u && !(sp & 3))
+        for (uint32_t a = sp, k = 0; a < top && k < IDLE_RA; a += 4) {
+            uint32_t w = *(const volatile uint32_t *)(uintptr_t)a;
+            if (is_ra(w)) e.ra[k++] = w;
+        }
+    uint32_t x0 = e.tid ^ e.ee * 31u, k;
+    for (k = 0; k < IDLE_RA; k++) x0 = x0 * 0x01000193u ^ e.ra[k];
+    uint32_t h = hash(x0, IDLE_BITS);
+    for (k = 0; k < PROBES; k++, h = (h + 1) & (NIDLE - 1)) {
+        idle_ent *x = &idl[h];
+        if (!x->n) { *x = e; break; }
+        if (x->tid == e.tid && x->ee == e.ee && x->msg == e.msg && !memcmp(x->ra, e.ra, sizeof e.ra)) { x->n++; break; }
+    }
+    if (k == PROBES) n_idle_dropped++;
+    return 0;
+}
+static inline void idle_sample(kthread_t *t) {
+    if (!idl || !t) return;
+    if (!idle_thd) { if (strcmp(t->label, "[idle]")) return; idle_thd = t; }
+    if (t != idle_thd) return;
+    n_idle++;
+    thd_each(idle_cb, NULL);
+}
+
 static void prof_isr(irq_t src, irq_context_t *cx, void *data) {
     (void)src; (void)data;
     TMU_TCR1 = TMU_TCR1 & ~TCR_UNF;   /* ack the underflow */
@@ -113,6 +174,7 @@ static void prof_isr(irq_t src, irq_context_t *cx, void *data) {
         if (thds[k].n && thds[k].tid == tid) { thds[k].n++; break; }
         if (!thds[k].n) { thds[k].tid = tid; thds[k].t = t; thds[k].n = 1; break; }
     }
+    idle_sample(t);
 }
 
 static void tmu_start(unsigned hz) {
@@ -183,7 +245,7 @@ static void add_hex(uint32_t v) {
 static void begin(const char *hdr) { if (!llen) { strcpy(line, hdr); llen = (int)strlen(hdr); } }
 
 void dc_prof_dump(const char *tag, int reset) {
-    char b[128];
+    char b[224];
     if (!thds) return;   /* never started: no tables */
     paused = 1;   /* samples taken while dumping are counted as paused, not attributed */
     uint32_t ticks = n_ticks;
@@ -212,6 +274,22 @@ void dc_prof_dump(const char *tag, int reset) {
         if (++cnt == 8) { flush_line(); cnt = 0; }
     }
     flush_line();
+    if (idl) {   /* idle attribution: PROF IN idle-samples dropped; PROF I n tid ee ra0..ra[IDLE_RA-1] message (hex) */
+        snprintf(b, sizeof b, "PROF IN %lu %lu\n", (unsigned long)n_idle, (unsigned long)n_idle_dropped); put(b);
+        for (unsigned i = 0; i < NIDLE; i++) if (idl[i].n) {
+            idle_ent *x = &idl[i];
+            char m[24]; int j = 0;
+            const char *s = x->msg;
+            if (s && (uint32_t)(uintptr_t)s >= 0x8C000000u && (uint32_t)(uintptr_t)s < RAM_HI)
+                for (; j < 23 && s[j]; j++) m[j] = s[j] > ' ' && s[j] < 127 ? s[j] : '_';
+            if (!j) m[j++] = '-';
+            m[j] = 0;
+            int o = snprintf(b, sizeof b, "PROF I %lx %lx %lx", (unsigned long)x->n, (unsigned long)x->tid, (unsigned long)x->ee);
+            for (int r = 0; r < IDLE_RA; r++) o += snprintf(b + o, sizeof b - o, " %lx", (unsigned long)x->ra[r]);
+            snprintf(b + o, sizeof b - o, " %s\n", m);
+            put(b);
+        }
+    }
 #ifdef DC_PROF_TRACE
     if (trs) {
         snprintf(b, sizeof b, "PROF CN %lu %lu\n", (unsigned long)n_tr, (unsigned long)n_tr_dropped); put(b);
@@ -232,6 +310,7 @@ void dc_prof_dump(const char *tag, int reset) {
     if (reset) {
         irq_mask_t old = irq_disable();
         memset(pcs, 0, NPC * sizeof *pcs); memset(prs, 0, NPR * sizeof *prs); memset(thds, 0, NTHD * sizeof *thds);
+        if (idl) { memset(idl, 0, NIDLE * sizeof *idl); n_idle = n_idle_dropped = 0; }
         n_samples = n_dropped = n_paused = 0;
         n_ticks = 0;   /* the dump itself is outside every window */
 #ifdef DC_PROF_TRACE
@@ -270,8 +349,9 @@ void dc_prof_start_frames(unsigned hz, unsigned period_ms, unsigned frames) {
     if (!trs && (trs = malloc(NTR * sizeof *trs))) memset(trs, 0, NTR * sizeof *trs);
     if (!trs) put("PROF start: no memory for the trace table\n");
 #endif
+    if (!idl && (idl = malloc(NIDLE * sizeof *idl))) memset(idl, 0, NIDLE * sizeof *idl);   /* optional */
     memset(pcs, 0, NPC * sizeof *pcs); memset(prs, 0, NPR * sizeof *prs); memset(thds, 0, NTHD * sizeof *thds);
-    n_samples = n_dropped = n_paused = n_ticks = 0; seq = 0; paused = 0;
+    n_samples = n_dropped = n_paused = n_ticks = 0; n_idle = n_idle_dropped = 0; seq = 0; paused = 0;
     running = 1;
     snprintf(b, sizeof b, "PROF start %u Hz period %u ms\n", cur_hz, period_ms);
     put(b);

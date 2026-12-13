@@ -78,7 +78,8 @@ static u32 sysc(int n, u32 a0, u32 a1) {
     case 0x2F: r = cur; break;
     case 0x29: { int id = a0 ? (int)a0 : cur; if (!valid(id) || (int32_t)a1 < 0 || (int32_t)a1 > 127) { r = -1; break; } r = prio[id]; prio[id] = (int)a1; break; }
     case 0x30: { int id = a0 ? (int)a0 : cur; if (!valid(id)) { r = -1; break; }
-        u32 *st = host_ptr(a1); for (int i = 0; i < 12; i++) st[i] = 0xA5A50000u + (u32)i; st[0] = (u32)status[id]; st[7] = (u32)prio[id]; r = status[id]; break; }
+        if (a1) { u32 *st = host_ptr(a1); for (int i = 0; i < 12; i++) st[i] = 0xA5A50000u + (u32)i; st[0] = (u32)status[id]; st[7] = (u32)prio[id]; }
+        r = status[id]; break; }   // no buffer (a1 = 0): status only, as dc_ps2k_thread.c refer_status
     case 0x37: { int id = (int)a0; if (!valid(id) || id == cur) { r = -1; break; }
         if (status[id] == 2) status[id] = 8; else if (status[id] == 4) status[id] = 0xC; else { r = -1; break; } r = id; break; }
     case 0x39: { int id = (int)a0; if (!valid(id)) { r = -1; break; }
@@ -93,6 +94,12 @@ static u32 sysc(int n, u32 a0, u32 a1) {
 }
 extern "C" u32 ps2_syscall(int32_t num, u32 a0, u32 a1, u32, u32, u32) { return sysc(num, a0, a1); }
 extern "C" u32 dc_ps2k_thread_call(int n, u32 a0, u32 a1) { return sysc(n, a0, a1); }
+// the scheduler's fast entry points the native code calls (each equal to dc_ps2k_thread_call: test_ps2k_fastcalls.sh)
+extern "C" u32 dc_ps2k_ee_get_tid(void) { return sysc(0x2F, 0, 0); }
+extern "C" u32 dc_ps2k_ee_change_prio(u32 id, u32 p) { return sysc(0x29, id, p); }
+extern "C" u32 dc_ps2k_ee_refer(u32 id, u32 st) { return sysc(0x30, id, st); }
+extern "C" u32 dc_ps2k_ee_suspend(u32 id) { return sysc(0x37, id, 0); }
+extern "C" u32 dc_ps2k_ee_resume(u32 id) { return sysc(0x39, id, 0); }
 
 // ---- SJ wrapper callbacks ----
 static int op_native;

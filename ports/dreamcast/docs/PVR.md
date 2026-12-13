@@ -272,7 +272,7 @@ Main RAM behind the skipped features (2026-12-09, for the 16 MiB fit, docs/MEMOR
 | PS2 operation | Replacement | DC hardware | Status | Differences | Evidence |
 |---|---|---|---|---|---|
 | GIF PACKED/REGLIST/IMAGE parsing | stateful parser; register ids decoded once per tag | SH-4 | done | none known | pvrtest cells, both runs 12/12 |
-| GS vertex kick (strips, lists, fans, sprites, lines, points) | fast path for PACKED {RGBAQ,ST,UV,FOG}+XYZ(F)2 strips/lists, written straight into the arena with MOVCA; untextured {ST,RGBAQ} strips (`PF_ST0`, the VU1 mesh layout when the direct TA path does not take the packet; VU1 agent, 2026-12-08); generic path for the rest | SH-4 -> RAM arena | done | the fast path starts a new strip only with >= 3 non-ADC vertices in the tag (otherwise generic path, same output) | bench below; 3-vertex-strip microbench |
+| GS vertex kick (strips, lists, fans, sprites, lines, points) | fast path for PACKED {RGBAQ,ST,UV,FOG}+XYZ(F)2 strips/lists and sprites (`PF_SPR`: a pair -> emit_sprite's 4-vertex strip, z / colour / fog of the second vertex; states that can make a clear piece, OP untextured no-depth-test no-fog, stay generic), written straight into the arena with MOVCA; untextured {ST,RGBAQ} strips (`PF_ST0`, the VU1 mesh layout when the direct TA path does not take the packet; VU1 agent, 2026-12-08); generic path for the rest | SH-4 -> RAM arena | done | the fast path starts a new strip only with >= 3 non-ADC vertices in the tag (otherwise generic path, same output) | bench below; 3-vertex-strip microbench |
 | GS draw state (TEX0/ALPHA/TEST/FRAME...) | TA polygon header per state; re-sending an unchanged register keeps the header | TA header | done | | kind 3 bench: 6 headers for 750 strips |
 | GIF -> GS transfer (PATH3) | shared chunked TA pool, one TA DMA per run of pool-contiguous chunks at flip (or mid-frame batch flush when the pool / scene table is full); SQ fallback | DMAC ch2 -> TA FIFO | done | a flushed batch loses depth continuity | submit 56-120 us/frame (DMA) vs 190-873 us (SQ); `pvrtest_flush` 12/12 with 5 flushes per frame |
 | GS primitive order | in-list order kept, TR autosort off (presort); no-depth-test prims after TR/PT are promoted to TR/PT so 2D layering survives OP->PT->TR list order | ISP/TSP | done | promoted OP prims are drawn with ONE/ZERO in TR | cell (3,2) |
@@ -653,7 +653,19 @@ table / VRAM / lookup digests identical to the scanning version with both tables
 IMAGE upload read 512 upload slots and 384 views at 140 / 80 B strides (b19 title: `gs_write` 7.7 + `upl_release`
 2.9 ms per 28.8 ms frame, SH-4 profile). Emulator: b19 title phase 29.7 -> 22.7 ms per frame (`tests/aica/title_bgm.pad`,
 `tools/prof/framestat.py`, `build-pvr/game/run_scan19_title` vs `build/run_b19_title`); pvrtest_scan upload start
-112 -> 68 us with both tables full. The
+112 -> 68 us with both tables full. The `ub0`/`ub1` pass itself still visited all 512 slots per upload, view miss,
+CLUT bind and target clear (b51 title, 63 uploads per frame: 7% of all CPU in that loop, PC histogram of
+`build-deck-run/g51/bgm`). Since 2026-12-13 `upl_hi` (1 + highest live slot; slots are taken lowest-free-first, so all
+slots from `upl_hi` up are free) ends every upload-table scan there (same slots, same order), `vfm` (bitmap of free
+views) replaces the first-free view scans, `tgt_lookup_tex_any` reads inverted block-layout tables instead of
+searching them, and a GIF tag with the previous tag's REGS/FLG/NREG reuses its decoded register ids. Identical
+re-uploads: the game re-sends its textures every frame (b51 title: 63 uploads per frame, half of them parked-VRAM
+reuses of the record they had just released). An IMAGE upload with the geometry (DBP, size, PSM) of the one live
+native-leaf upload it overlaps, touching no DT binding and no render target, is decided at its first bytes: when
+`inl_identify` gives the same records, the CLUT entries equal the upload's copy and the texture data fingerprint equals
+its VRAM copy's (`inl_same`: the park reuse test), the upload, its views, VRAM and the draw state stay (counted as a
+reuse); anything else runs the normal begin (`xfer_start`: release, DT/target invalidation, new slot) before the
+bytes are attached, as before. The
 only vertices left undrawn are 1,632 in the texture wall: 408 failed palette binds of its 425 textures, which are not
 planned for baking.
 A run without spills is the reference: 1 MiB pool, 1.5 MiB vertex buffer, phases 4 and 11 (`run_w6g`). The streamed

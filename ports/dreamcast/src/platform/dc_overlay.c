@@ -2,6 +2,8 @@
  * tools/overlays.py). Original loader func_0053B870 (SLUS 0x53B870, called from func_000E8C10 at 0xE8C5C / 0xE8D14):
  * func_0053B900(path, buf) reads header + text + data to `load`; n <= 0 -> return 0; FlushCache(0) / FlushCache(2);
  * memset(buf + n, 0, hdr[+0x14]); func_00539FB0(hdr[+0x18], hdr[+0x1C], 0, 0) runs the static-initialiser table.
+ * Here the read (read_ovl: the same FILEIO calls and results) skips the MIPS text: only the 0x40-byte header and the data
+ * section reach `load`; the text is never executed or read (tools/overlays.py image proves it), its pages stay released.
  *
  * Paging (docs/MEMORY_FIT.md 16.4 items 9-10): every image is linked at its own window of the PAGED region
  * [DC_OVL_VA, +DC_OVL_VSIZE) (tools/overlays.py: the window, the function table, every code-pointer value and the page
@@ -24,7 +26,10 @@
 #include "../mem/dc_vmem.h"   /* PAGED region (the images), dc_vm_anon_carve (tables), dc_vm_anon_release (MIPS text) */
 #include "../mem/dc_cold.h"   /* dc_cold_frame_get / put: the PAGED frame pool and the VRAM L2 are shared with .cold */
 
-extern int32_t func_0053B900(const char *path, char *buf);              /* original: open/size/read/close, returns bytes read */
+extern int32_t func_0065D770(const char *path, int32_t mode);           /* sceOpen */
+extern int32_t func_0065DB78(int32_t fd, int32_t off, int32_t whence);  /* sceLseek */
+extern int32_t func_0065DDB8(int32_t fd, void *buf, int32_t n);         /* sceRead */
+extern int32_t func_0065DA00(int32_t fd);                               /* sceClose */
 extern void func_00539FB0(void *lo, void *hi, int a, int b);            /* original: run static-initialiser table [lo,hi) */
 extern const unsigned game_funcs_count;                                 /* gamelink fnptr.c (image link stamp) */
 void dc_trace_dump(void);
@@ -258,6 +263,29 @@ static int attach(char *buf) {
     return 0;
 }
 
+/* func_0053B900(path, buf) (open; size = lseek end; lseek 0; read size; close) without the MIPS text: header, then (an
+ * MWo3 file whose size is 0x40 + text + data) lseek past the text and read the data section in place. Same results:
+ * 0 (open failed / empty file), the read's negative result, -1 for a short read, else the file size (the caller's bss
+ * memset starts there). Any other file is read whole, as the original does. */
+static int32_t read_ovl(const char *path, char *buf) {
+    int32_t fd = func_0065D770(path, 1), n = 0;
+    if (fd < 0) return 0;
+    int32_t size = func_0065DB78(fd, 0, 2);
+    func_0065DB78(fd, 0, 0);
+    if (size > 0) {
+        int32_t h = size < 0x40 ? size : 0x40, r = func_0065DDB8(fd, buf, h), skip = 0;
+        n = r < 0 ? r : r != h ? -1 : size;
+        const uint32_t *hd = (const uint32_t *)buf;
+        if (n == size && size > 0x40 && hd[0] == 0x336F574Du && 0x40u + hd[3] + hd[4] == (uint32_t)size) skip = (int32_t)hd[3];
+        if (n == size && size > 0x40) {
+            r = func_0065DB78(fd, 0x40 + skip, 0) != 0x40 + skip ? -1 : func_0065DDB8(fd, buf + 0x40 + skip, size - 0x40 - skip);
+            n = r < 0 ? r : r != size - 0x40 - skip ? -1 : size;
+        }
+    }
+    func_0065DA00(fd);
+    return n;
+}
+
 /* func_0053B870(path, buf), same steps; the SH-4 image is attached between the read and the init table. FlushCache(0/2)
  * is dropped (the MIPS text is never executed; SH-4 pages are written back / synced by dc_vmem at each page-in). */
 /* Entry points only the overlay images call (their links resolve them as absolute main-ELF symbols, tools/overlays.py
@@ -271,7 +299,7 @@ int32_t dc_overlay_load(const char *path, char *buf) {
         unsigned t = b >= DC_OVL_LO && b < DC_OVL_HI && res[r].on ? text_touched(r) : 0;
         if (t) printf("OVL: %s: %u released MIPS text pages were touched while it was resident\n", res[r].h.name, t);
     }
-    int32_t n = func_0053B900(path, buf);
+    int32_t n = read_ovl(path, buf);
     if (n <= 0) {   /* the caller (MActionSonic state 0) retries every frame: report the first few */
         static int nfail;
         if (nfail++ < 4)   /* sceOpen 0x65D770 fails before the RPC when FILEIO init (flag 0x77C00C) stored an IOP version

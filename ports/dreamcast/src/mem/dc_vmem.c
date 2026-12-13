@@ -224,23 +224,54 @@ static uint32_t *fkh;
 static uint32_t *fks;                   /* per frame: 16 sub-block hashes of the retained copy (NSUBB); kchg: changed re-evictions
                                          * by changed 4 KiB sub-blocks ("anon: kchg"), for a per-sub-block store */
 static uint32_t kchg[17];
+/* Page patches: a retained copy whose page changed in at most PT_MAX 4 KiB sub-blocks (per the sub-block hashes) is not
+ * recompressed: only the changed sub-blocks are, into a patch handle kept with the copy (pth / ptm, indexed by the copy's
+ * handle; the mask covers every sub-block that differs from the copy). A restore decodes the copy, then the patch over it.
+ * Changed re-evictions are 26/s x 3.85 ms of compress on Dragon Road; a 4 KiB sub-block costs ~1/16 of that. The copy
+ * keeps the stale bytes of the patched sub-blocks (<= PT_MAX/16 of its size) until the page is stored anew. */
+#define PT_MAX 4u
+#define PT_CAP (16u << 10)              /* patch bytes (compress output in zscratch) */
+static uint16_t pth[DC_ZR_NENT], ptm[DC_ZR_NENT];
 static uint8_t *zscratch;               /* frame taken from the pool at setup: 32 KiB compress output / restore gather, then the
                                          * block store's metadata (dc_zr_init) */
 static unsigned zn, zhand;              /* frames tracked, clock hand */
-static struct { uint32_t stored, zero, restored, refused, full, bytes, pcur, zcur, hw_pcur, restore_win, store_win, nzskip, nzwrite, nzref, kcur, kbytes, khit, kmiss, dcur, dbytes;
+static struct { uint32_t stored, zero, restored, refused, full, bytes, pcur, zcur, hw_pcur, restore_win, store_win, nzskip, nzwrite, nzref, kcur, kbytes, khit, kmiss, dcur, dbytes, ptst, ptcur, ptfail, dead;
                 uint64_t cns, rns, dns, win_ns, win_cpu, max_rest, max_recl; uint32_t kfree_low; } zs;
 static inline unsigned fidx(uint32_t f) { return ((f & 0x1FFFFFFFu) - ((uint32_t)(uintptr_t)apool & 0x1FFFFFFFu)) >> 16; }
 static uint32_t now_ms(void) { return (uint32_t)(timer_ns_gettime64() / 1000000u); }
 static uint32_t zr_reclaim(void);
 static int zr_store(unsigned i, int conv);
 static uint32_t now_ms(void);
-static void zr_drop(uint16_t h) {                        /* free a compressed copy (blocks, or the zero marker) */
+static void zr_drop(uint16_t h) {                        /* free a compressed copy (blocks + its patch, or the zero marker) */
     if (h == DC_ZR_ZERO) { zs.zcur--; return; }
     zs.bytes -= dc_zr_len(h); zs.pcur--;
     dc_zr_free(h);
+    if (pth[h]) { zs.bytes -= dc_zr_len(pth[h]); zs.ptcur--; dc_zr_free(pth[h]); pth[h] = 0; ptm[h] = 0; }
     for (uint32_t zf; (zf = dc_zr_reap()); ) afree[nafree++] = zf | 0x80000000u;
 }
-static inline uint32_t zr_len(uint16_t h) { return dc_zr_len(h); }
+static inline uint32_t zr_len(uint16_t h) { return dc_zr_len(h) + (h < DC_ZR_NENT && pth[h] ? dc_zr_len(pth[h]) : 0); }
+/* patch blob: the m stream lengths (u16, padded to 4 bytes), then the m streams (multiples of 4 bytes) in sub-block order */
+static uint32_t pt_make(uint32_t f, uint32_t mask) {    /* sub-blocks `mask` of frame f -> zscratch; 0 = one does not fit */
+    unsigned m = (unsigned)__builtin_popcount(mask);
+    uint32_t o = (2u * m + 3u) & ~3u;
+    uint16_t *len = (uint16_t *)zscratch;
+    for (unsigned k = 0, j = 0; k < NSUBB; k++) if (mask >> k & 1u) {
+        uint32_t n = dc_lz_compress_n((const uint8_t *)(uintptr_t)(f + (k << 12)), 4096u, zscratch + o, PT_CAP - o);
+        if (!n) return 0;
+        len[j++] = (uint16_t)n; o += n;
+    }
+    return o;
+}
+static void pt_apply(uint16_t ph, uint32_t mask, uint32_t f) {   /* decode patch ph over the sub-blocks `mask` of frame f */
+    const uint8_t *p = dc_zr_ptr(ph);
+    if (!p) { dc_zr_get(ph, zscratch); p = zscratch; }
+    const uint16_t *len = (const uint16_t *)p;
+    uint32_t o = (2u * (uint32_t)__builtin_popcount(mask) + 3u) & ~3u;
+    for (unsigned k = 0, j = 0; k < NSUBB; k++) if (mask >> k & 1u) {
+        dc_lz_decompress_n(p + o, len[j], (uint8_t *)(uintptr_t)(f + (k << 12)), 4096u);
+        o += len[j++];
+    }
+}
 static void zr_unkeep(region_t *r, uint32_t page) {     /* resident page: free its retained compressed copy */
     uint16_t h = r->czh ? r->czh[page] : 0;
     if (!h || !r->apt[page]) return;
@@ -516,8 +547,11 @@ static uint32_t zr_restore(region_t *r, uint32_t off, int purge) {
     uint16_t h = r->czh[page];
     if (h == DC_ZR_ZERO) zero_lines(f, DC_VM_FRAME, purge);
     else {
-        uint32_t n = dc_zr_get(h, zscratch);             /* gather the blocks (anon_frame above is done with the scratch) */
-        dc_lz_decompress(zscratch, n, (uint8_t *)(uintptr_t)f);
+        const uint8_t *zp = dc_zr_ptr(h);                /* consecutive blocks: decoded in place, else gathered */
+        uint32_t n = dc_zr_len(h);
+        if (!zp) { dc_zr_get(h, zscratch); zp = zscratch; }   /* (anon_frame above is done with the scratch) */
+        dc_lz_decompress(zp, n, (uint8_t *)(uintptr_t)f);
+        if (pth[h]) pt_apply(pth[h], ptm[h], f);
         if (purge) for (uint32_t a = f; a < f + DC_VM_FRAME; a += 32) __asm__ volatile("ocbp @%0" :: "r"(a) : "memory");
     }
     if (h != DC_ZR_ZERO && fkh && zs.kbytes + zr_len(h) <= KEEP_MAX) {   /* keep the copy: a clean re-eviction is free */
@@ -554,9 +588,11 @@ static int zr_store_(unsigned i, int conv) {
     const uint32_t *w = (const uint32_t *)f;
     uint64_t t0 = timer_ns_gettime64();
     uint32_t k;
+    uint16_t base = 0;                                       /* != 0: stored as this retained copy + a patch of pmask */
+    uint32_t pmask = 0, kl = 0;
     if (r->czh[page]) {                                      /* retained copy: still the page's content? */
         uint16_t kh = r->czh[page];
-        uint32_t kl = zr_len(kh);
+        kl = zr_len(kh);
         uint32_t cs[NSUBB], ch = fks ? fhash_sub(f, cs) : fhash(f);
         if (ch == fkh[i]) {                                  /* unchanged: the copy is the page, no compression */
             zs.kcur--; zs.kbytes -= kl; zs.khit++;
@@ -569,17 +605,26 @@ static int zr_store_(unsigned i, int conv) {
             return 1;
         }
         zs.kmiss++;
-        if (fks) { unsigned m = 0; for (unsigned k = 0; k < NSUBB; k++) m += cs[k] != fks[NSUBB * i + k]; kchg[m]++; }
-        zr_unkeep(r, page);                                  /* changed: free the stale copy, compress the page anew */
+        if (fks) {
+            uint32_t cm = 0;
+            unsigned m = 0;
+            for (k = 0; k < NSUBB; k++) if (cs[k] != fks[NSUBB * i + k]) { cm |= 1u << k; m++; }
+            kchg[m]++;
+            cm |= ptm[kh];                                   /* the patch covers every sub-block that differs from the copy */
+            if (m && (unsigned)__builtin_popcount(cm) <= PT_MAX) { base = kh; pmask = cm; }
+        }
     }
-    for (k = 0; k < DC_VM_FRAME / 4; k += 8) if (w[k] | w[k + 1] | w[k + 2] | w[k + 3] | w[k + 4] | w[k + 5] | w[k + 6] | w[k + 7]) break;
     uint16_t h = 0; uint32_t len = 0;
-    if (k == DC_VM_FRAME / 4) { h = DC_ZR_ZERO; zs.zcur++; zs.zero++; }
-    else {
-        len = dc_lz_compress((const uint8_t *)f, zscratch, DC_ZR_MAXLEN);
-        if (!len) { zs.refused++; zs.rns += timer_ns_gettime64() - t0; return 0; }
+    if (base && !(len = pt_make(f, pmask))) { zs.ptfail++; base = 0; }
+    if (!base) {
+        zr_unkeep(r, page);                                  /* changed: free the stale copy, compress the page anew */
+        for (k = 0; k < DC_VM_FRAME / 4; k += 8) if (w[k] | w[k + 1] | w[k + 2] | w[k + 3] | w[k + 4] | w[k + 5] | w[k + 6] | w[k + 7]) break;
+        if (k == DC_VM_FRAME / 4) { h = DC_ZR_ZERO; zs.zcur++; zs.zero++; }
+        else if (!(len = dc_lz_compress((const uint8_t *)f, zscratch, DC_ZR_MAXLEN))) { zs.refused++; zs.rns += timer_ns_gettime64() - t0; return 0; }
+    }
+    if (h != DC_ZR_ZERO) {
         if (dc_zr_fits(len)) {
-            if (!(h = dc_zr_put(zscratch, len))) return -1;  /* no handle left: not the page's fault */
+            if (!(h = dc_zr_put(zscratch, len))) return -1;  /* no handle left: not the page's fault (a patched page keeps its copy) */
             fown[i] = NOWN; r->apt[page] = 0; afree[nafree++] = f | 0x80000000u;
         } else {
             if (!conv) return -1;                             /* caller wants the frame itself back: no room yet */
@@ -592,7 +637,18 @@ static int zr_store_(unsigned i, int conv) {
                 return -1;
             }
         }
-        zs.bytes += len; zs.pcur++;
+        zs.bytes += len;
+        pth[h] = 0; ptm[h] = 0;
+        if (base) {                                          /* the page = the retained copy + this patch (replacing an older one) */
+            uint16_t op = pth[base];
+            if (op) {
+                zs.bytes -= dc_zr_len(op); dc_zr_free(op);
+                for (uint32_t zf; (zf = dc_zr_reap()); ) afree[nafree++] = zf | 0x80000000u;
+            } else zs.ptcur++;
+            pth[base] = h; ptm[base] = (uint16_t)pmask;
+            zs.kcur--; zs.kbytes -= kl; zs.ptst++;
+            h = base;
+        } else zs.pcur++;
     }
     if (h == DC_ZR_ZERO) { fown[i] = NOWN; r->apt[page] = 0; afree[nafree++] = f | 0x80000000u; }
     r->czh[page] = h;
@@ -791,7 +847,7 @@ int dc_vm_anon_release(uint32_t va, uint32_t size) {
         fforget(r, off >> 16);                           /* free game memory: a DROPPED page reads as zero again */
         if (r->czh && r->czh[off >> 16]) {                /* compressed copy: drop it */
             if (f) zr_unkeep(r, off >> 16);
-            else { zr_drop(r->czh[off >> 16]); r->czh[off >> 16] = 0; continue; }
+            else { zr_drop(r->czh[off >> 16]); r->czh[off >> 16] = 0; zs.dead++; continue; }   /* census: a store never restored */
         }
         if (!f) continue;
         r->apt[off >> 16] = 0;
@@ -1181,6 +1237,23 @@ int dc_vm_resident(uint32_t va) {
     region_t *r = find(va);
     return r && r->kind == K_PAGED && r->pt[(va - r->va) / DC_VM_FRAME] != NONE;
 }
+/* pinned frame: busy 2 (pick_victim skips busy frames; a thread fill marks its frame busy 1 until frame_publish) */
+int dc_vm_pin(uint32_t va, uint32_t size, int on) {
+    region_t *r = find(va);
+    if (!r || r->kind != K_PAGED || !size) return 0;
+    int n = 0, o = irq_disable();
+    unsigned held = 0;
+    for (unsigned i = 0; i < nfr; i++) held += fr[i].busy == 2;
+    uint32_t p = (va - r->va) / DC_VM_FRAME, e = (va + size - 1 - r->va) / DC_VM_FRAME, np = r->size / DC_VM_FRAME;
+    for (; p <= e && p < np; p++) {
+        uint16_t i = r->pt[p];
+        if (i == NONE) continue;
+        if (on && !fr[i].busy && held + DC_VM_PIN_SPARE < nfr) { fr[i].busy = 2; held++; n++; }
+        else if (!on && fr[i].busy == 2) { fr[i].busy = 0; fr[i].ref = 1; n++; }
+    }
+    irq_restore(o);
+    return n;
+}
 
 /* Unserviceable fault: report and stop (or let a test hook repair the context). Returns 1 if the hook repaired it
  * (the caller returns from the exception), never returns otherwise. */
@@ -1290,7 +1363,9 @@ static int file_refill(region_t *r, uint32_t pg, uint32_t pc) {
             if (m & SDM_AD) {                            /* page = file + AD, word by word (t1: the inflated AD) */
                 uint32_t *pw = (uint32_t *)(uintptr_t)f;
                 const uint32_t *dw = (const uint32_t *)(uintptr_t)t1;
-                dc_lz_decompress(zscratch, dc_zr_get(dh, zscratch), (uint8_t *)(uintptr_t)t1);
+                const uint8_t *zp = dc_zr_ptr(dh);
+                if (!zp) { dc_zr_get(dh, zscratch); zp = zscratch; }
+                dc_lz_decompress(zp, dc_zr_len(dh), (uint8_t *)(uintptr_t)t1);
                 for (unsigned k = 0; k < DC_VM_FRAME / 4; k++) pw[k] += dw[k];
                 zs.dcur--; zs.dbytes -= zr_len(dh); r->czh[pg] = 0; sdm[slot] = 0;
                 adh[slot] = dh; adv[slot] = sdh[slot]; adq[slot] = 1; ad.cur++; ad.bytes += zr_len(dh);   /* kept for the next drop */
@@ -1659,7 +1734,8 @@ static void *anon_rate(void *a) {
             if (zs.kmiss) {
                 printf("anon: kchg (changed re-evictions by changed 4 KiB sub-blocks 0-16)");
                 for (unsigned k = 0; k <= NSUBB; k++) printf(" %lu", (unsigned long)kchg[k]);
-                printf("\n");
+                printf(" | patched stores %lu held %lu failed %lu | released while compressed %lu\n", (unsigned long)zs.ptst, (unsigned long)zs.ptcur,
+                       (unsigned long)zs.ptfail, (unsigned long)zs.dead);
             }
             if (ad.q) printf("anon: ad queued %lu made %lu refused %lu nofit %lu raced %lu | held %lu (%lu KiB) drops %lu | %lu ms\n", (unsigned long)ad.q,
                              (unsigned long)ad.made, (unsigned long)ad.refused, (unsigned long)ad.nofit, (unsigned long)ad.raced, (unsigned long)ad.cur,

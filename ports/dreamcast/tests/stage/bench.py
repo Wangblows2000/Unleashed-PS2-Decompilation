@@ -84,7 +84,7 @@ def gsfields(s):
     return r
 
 HW = re.compile(r'HW: kicks vif0 (\d+) vif1 (\d+) gif (\d+)')
-HWB = re.compile(r'HW: dma bytes vif0 (\d+) vif1 (\d+) gif (\d+) \| sync time us vif0 (\d+) vif1 (\d+) gif (\d+)')
+HWB = re.compile(r'HW: dma bytes vif0 (\d+) vif1 (\d+) gif (\d+)(?: \| sync time us vif0 (\d+) vif1 (\d+) gif (\d+))?')   # sync time: builds before b54
 
 def window_stats(ser, a, b):
     """deltas of cumulative stat lines between field a and field b"""
@@ -108,7 +108,7 @@ def window_stats(ser, a, b):
         out['gs_span_fields'] = g1[0] - (g0[0] if g0 else a)
     h0, h1 = last(lambda s: HWB.search(s), a), last(lambda s: HWB.search(s), b, a)
     if h1:
-        v1 = list(map(int, HWB.search(h1[1]).groups())); v0 = list(map(int, HWB.search(h0[1]).groups())) if h0 else [0] * 6
+        v1 = [int(x or 0) for x in HWB.search(h1[1]).groups()]; v0 = [int(x or 0) for x in HWB.search(h0[1]).groups()] if h0 else [0] * 6
         d = [y - x for x, y in zip(v0, v1)]
         out['dma_bytes'] = {'vif0': d[0], 'vif1': d[1], 'gif': d[2]}
         out['dma_sync_us'] = {'vif0': d[3], 'vif1': d[4], 'gif': d[5]}

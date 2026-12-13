@@ -5,6 +5,7 @@
 #  P0 + read-ahead test: GDBFLAGS='-DGDB_P0 -DGDB_IDS=3,4198,1,4199,1842,4723,4217,4229,12,4218' (rebuild obj/gdbench.o)
 B      = build-gdrom
 PLATN  = dc_disc cri_adxf_dc dc_inflate
+MEMN   = dc_vmem dc_zram   # dc_vm_* calls of dc_disc / cri_adxf_dc (no dc_vm_init here: no region, plain KOS heap buffers)
 SNAP   ?= build-snap/gdi     # disc data source: a gates.sh snapshot, e.g. SNAP=build-snap/b49_gdi
 SIM    ?= -DGDB_SIM_KBPS=1200 -DGDB_SIM_SEEK_US=100000
 CFL    = -Isrc -Isrc/platform -Wall -O2 $(SIM) $(GDBFLAGS)
@@ -22,13 +23,16 @@ $(B)/host_adxf: tests/gdrom/host_adxf.c src/platform/cri_adxf_dc.c src/platform/
 $(B)/obj/%.o: src/platform/%.c src/platform/dc_disc.h src/platform/cri_adxf_dc.h src/platform/dc_inflate.h
 	@mkdir -p $(B)/obj
 	kos-cc $(CFL) -c $< -o $@
+$(B)/obj/%.o: src/mem/%.c src/mem/dc_vmem.h src/mem/dc_zram.h
+	@mkdir -p $(B)/obj
+	kos-cc $(CFL) -Isrc/mem -c $< -o $@
 $(B)/obj/gdbench.o: tests/gdrom/gdbench.c src/platform/dc_disc.h src/platform/cri_adxf_dc.h
 	@mkdir -p $(B)/obj
 	kos-cc $(CFL) -c $< -o $@
 $(B)/obj/dc_dma.o: src/dma/dc_dma.c src/dma/dc_dma.h
 	@mkdir -p $(B)/obj
 	kos-cc $(CFL) -Isrc/dma -c $< -o $@
-$(B)/gdbench.elf: $(B)/obj/gdbench.o $(patsubst %,$(B)/obj/%.o,$(PLATN)) $(B)/obj/dc_dma.o
+$(B)/gdbench.elf: $(B)/obj/gdbench.o $(patsubst %,$(B)/obj/%.o,$(PLATN) $(MEMN)) $(B)/obj/dc_dma.o
 	kos-cc -o $@ $^
 # GDI copy for the bench (first use copies SNAP; SNAP=build-gdrom/lead GDI=build-gdrom/gdi_lead for the lead's disc)
 GDI    ?= $(B)/gdi

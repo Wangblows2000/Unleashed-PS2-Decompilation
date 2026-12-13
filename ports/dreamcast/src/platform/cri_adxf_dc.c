@@ -22,10 +22,14 @@
  *    covers the first ZSLOT_SCT sectors when the shared prefetch buffer is free (see open prefetch); what it
  *    read is used as the start of the stream (no sector is read twice).
  * Differences vs CRI: buffers need not be 64-byte aligned (CRI returns -3; DMA needs 32, others bounce);
- * partial reads of a DCZ1 entry inflate the whole entry once into a heap cache (zcache).
+ * partial reads: a 'DCZ1' entry (<= 64 KiB) read from offset 0 is decoded only up to the requested end, straight into
+ * the caller's buffer; a read from a later offset decodes the entry once into a cache (zcache); a 'DCZ2' entry decodes
+ * only the segment streams that overlap the request (one straddling segment is kept per handle for the next read).
  * 'DCZ2' SKIP segments (src 0xFFFFFFFF, zlen 0; build_dc_afs.py SPLIT, today the SE bank wave data that src/aica/sndf.c
- * serves from SEBANK.BIN): bytes the game never reads. They are not written into the caller's buffer at all, so its
- * demand-backed (ANON) pages stay unbacked; a partial-read cache gets zeros there (the logical content). */
+ * serves from SEBANK.BIN): bytes the game never reads, not stored on the DC disc. Every read returns them as zero (the
+ * PS2 wave bytes do not exist here; zero is the one defined value, the same for whole and partial reads, run to run).
+ * A whole read gives the 64 KiB ANON pages wholly inside back to the pool (they read as zero without a frame) and
+ * clears the rest. */
 #define ADXF_DC_ASYNC_API
 #include "cri_adxf_dc.h"
 #include "dc_inflate.h"
@@ -85,7 +89,9 @@ struct ADXF_OBJ {
     volatile int stat;
     uint32_t zsize;            /* compressed entry ('DCZ1'): stream bytes; 0 = stored; 'DCZ2': 1 (marker) */
     int      seg;              /* 'DCZ2' segment-list entry (build_dc_afs.py --leaf-share) */
-    uint8_t *zcache;           /* inflated copy, only for partial/non-zero-offset reads */
+    uint8_t *zcache;           /* 'DCZ1': inflated copy, only for reads at a non-zero offset (<= 64 KiB) */
+    uint8_t *sc_buf;           /* 'DCZ2' partial reads: whole output of the last segment that straddled a read end */
+    uint32_t sc_cap, sc_src, sc_zl, sc_len;   /* buffer bytes; that segment's stream (src, zlen) and output length */
     IOH      own;
     IOH     *io;
     uint32_t base_sct, size_byte;
@@ -97,7 +103,7 @@ struct ADXF_OBJ {
     int      ra_wait;          /* open completes through the boot read-ahead (wait_open waits on g_acv) */
     int      ra_b;             /* g_pf sectors >= ZSLOT_SCT come from read-ahead part B (inflate waits for it) */
     int      no_ra;            /* platform caller (ADXF_DcReadSync): its reads do not drive the read-ahead */
-    int      skipped;          /* current read left DCZ2 SKIP bytes unwritten: its pages are not file-backed */
+    int      skipped;          /* current read had DCZ2 SKIP bytes (zero, not in the file): its pages are not file-backed */
     int32_t  ptid, flid;       /* AFS entry (ptid -1: ADXF_Open by name) */
     uint32_t pf_sct;           /* > 0: sectors [0, pf_sct) of the entry are in g_pf (open prefetch) */
     uint64_t t_start, last_poll;
@@ -404,9 +410,25 @@ static int zrefill(void *user, const uint8_t **p, size_t *n) {
     return 0;
 }
 
-/* Inflates the entry into dst (capacity >= size_byte). 0 ok. */
-static int inflate_segments(ADXF f, uint8_t *dst, int zero_skips);
-static int inflate_entry(ADXF f, uint8_t *dst, int zero_skips) {
+/* Platform buffers of a partial read: 32 KiB and more from the ANON pool (not the KOS heap reserve). */
+static void *pbuf_alloc(uint32_t n) {
+#ifdef _arch_dreamcast
+    void *p = n >= 0x8000u ? dc_vm_anon_carve(n) : NULL;
+    if (p) return p;
+#endif
+    return malloc(n);
+}
+static void pbuf_free(void *p) {
+#ifdef _arch_dreamcast
+    if (p && dc_vm_anon_uncarve(p)) return;
+#endif
+    free(p);
+}
+
+/* Inflates entry bytes [0, cap) into dst (cap = size_byte: the whole entry; less: a 'DCZ1' head, the decoder stops
+ * there). 0 ok. */
+static int inflate_segments(ADXF f, uint8_t *dst, uint32_t lo, uint32_t hi, int zero_skips);
+static int inflate_entry(ADXF f, uint8_t *dst, int zero_skips, uint32_t cap) {
     ZSRC z;
     long r;
     uint64_t t0 = now_us();
@@ -415,7 +437,7 @@ static int inflate_entry(ADXF f, uint8_t *dst, int zero_skips) {
     /* boot read-ahead part B (g_pf sectors >= ZSLOT_SCT) must have landed before DCZ1 or DCZ2 use the head */
     if (f->pf_sct > ZSLOT_SCT && f->ra_b && dc_disc_wait(&g_ra_req[1])) f->pf_sct = ZSLOT_SCT;   /* B failed: ring */
 #endif
-    if (f->seg) return inflate_segments(f, dst, zero_skips);
+    if (f->seg) return inflate_segments(f, dst, 0, cap, zero_skips);
     memset(&z, 0, sizeof z);
     z.f = f; z.total = 16 + f->zsize; z.first = 1;
     z.s0 = 1; z.head = HDR(f);
@@ -423,13 +445,13 @@ static int inflate_entry(ADXF f, uint8_t *dst, int zero_skips) {
     nsct = (z.total + ADXF_SCT_SIZE - 1) / ADXF_SCT_SIZE;
     z.nchunks = nsct > z.s0 ? (nsct - z.s0 + ZSLOT_SCT - 1) / ZSLOT_SCT : 0;
     while (z.next < z.nchunks && z.next < NZSLOT) slot_fetch(&z);
-    r = dc_inflate_ex(&g_zctx, dst, f->size_byte, 0, 0, zrefill, &z);
+    r = cap < f->size_byte ? dc_inflate_head(&g_zctx, dst, cap, zrefill, &z) : dc_inflate_ex(&g_zctx, dst, f->size_byte, 0, 0, zrefill, &z);
     slot_drain(&z);
     if (z.pf) pf_release(f);
     adxf_stats.zin_bytes += z.total;
-    adxf_stats.zout_bytes += f->size_byte;
+    adxf_stats.zout_bytes += cap;
     adxf_stats.inflate_us += now_us() - t0;
-    return (r == (long)f->size_byte && !z.err) ? 0 : -1;
+    return (r == (long)cap && (!z.err || cap < f->size_byte)) ? 0 : -1;
 }
 
 /* ---------------- 'DCZ2' entries: segment list (build_dc_afs.py --leaf-share) ----------------
@@ -439,24 +461,46 @@ static int inflate_entry(ADXF f, uint8_t *dst, int zero_skips) {
  * the same ring as DCZ1 (the gap is read and skipped: cheaper than a seek), so a group of shared leaves costs one
  * extra span per entry. The entry's first sectors already read by the open (header sector or open prefetch / boot
  * read-ahead in g_pf) serve the start of the first span, so no sector is read twice and the first span continues
- * sequentially. Pure copy semantics: the inflated bytes are exactly the original container. */
+ * sequentially. The next span is read ahead into the ring slots the current one frees (its chunks continue the slot
+ * sequence: base), so its seek and first chunks overlap the inflate of this span's last chunks; it is used when the
+ * span the loop reaches has the same sectors (else read again). Pure copy semantics: the inflated bytes are exactly
+ * the original container. */
 #define SEG_GAP (64 * 1024)
-#define SEG_SKIP 0xFFFFFFFFu                   /* src of a SKIP segment: nothing stored, nothing written */
-static uint64_t g_skip_bytes;                  /* bytes left unwritten by SKIP segments (ADXF_DcStatsPrint) */
-typedef struct {
+#define SEG_SKIP 0xFFFFFFFFu                   /* src of a SKIP segment: nothing stored, reads as zero */
+static uint64_t g_skip_bytes;                  /* SKIP bytes read (ADXF_DcStatsPrint) */
+/* SKIP bytes of a whole read: zero. 64 KiB ANON pages wholly inside go back to the pool (demand-zero: no frame, the
+ * stale content of a reused buffer is gone); any page still backed or not ANON, and the edges, are cleared. */
+static void skip_zero(uint8_t *p, uint32_t n) {
+#ifdef _arch_dreamcast
+    uint32_t va = (uint32_t)(uintptr_t)p, lo = (va + 0xFFFFu) & ~0xFFFFu, hi = (va + n) & ~0xFFFFu, pa;
+    if (lo >= va && lo < hi) {                          /* at least one whole page */
+        dc_vm_anon_release(lo, hi - lo);
+        memset(p, 0, lo - va);
+        for (uint32_t v = lo; v < hi; v += DC_VM_FRAME)
+            if (dc_vm_anon_peek(v, &pa) != 0) memset((uint8_t *)(uintptr_t)v, 0, DC_VM_FRAME);
+        memset((uint8_t *)(uintptr_t)hi, 0, va + n - hi);
+        return;
+    }
+#endif
+    memset(p, 0, n);
+}
+typedef struct RSRC {
     ADXF f;
     uint32_t sct0, nsct, nchunks, cur, next;   /* span: absolute AFS sectors [sct0, sct0 + nsct), ring chunks */
+    uint32_t base;                             /* ring slot of chunk 0 */
+    struct RSRC *nx;                           /* next span, read ahead into the slots this one frees */
     uint32_t pos, seg_end;                     /* absolute byte position / end of the current segment */
     const uint8_t *head;                       /* bytes [hlo, hhi) of the AFS already in memory (entry start) */
     uint32_t hlo, hhi;
     int ready, err;
 } RSRC;
 static void r_fetch(RSRC *z) {
-    uint32_t c = z->next++, s = c % NZSLOT, n = z->nsct - c * ZSLOT_SCT;
+    uint32_t c = z->next++, s = (z->base + c) % NZSLOT, n = z->nsct - c * ZSLOT_SCT;
     if (n > ZSLOT_SCT) n = ZSLOT_SCT;
 #ifdef _arch_dreamcast
     {
         dc_disc_req *r = &g_sreq[s];
+        dc_disc_wait(r);                                /* a chunk of an earlier span read but never consumed */
         memset(r, 0, sizeof *r);
         r->lba = z->f->io->f.lba + z->sct0 + c * ZSLOT_SCT; r->nsct = n; r->buf = g_ring[s];
         if (dc_disc_submit(r, 0)) z->err = 1;
@@ -470,13 +514,20 @@ static int r_wait(RSRC *z) {                            /* chunk cur is in its s
 #ifdef _arch_dreamcast
     {
         uint64_t t0 = now_us();
-        int e = dc_disc_wait(&g_sreq[z->cur % NZSLOT]);
+        int e = dc_disc_wait(&g_sreq[(z->base + z->cur) % NZSLOT]);
         adxf_stats.zwait_us += now_us() - t0;
         if (e) { z->err = 1; return -1; }
     }
 #endif
     z->ready = 1;
     return 0;
+}
+/* Next span's chunks into the slots this span no longer needs: next-span chunk c takes the slot of this span's chunk
+ * nchunks + c - NZSLOT, free once that chunk is consumed (index < cur) or when it does not exist (index < 0). */
+static void r_ahead(RSRC *z) {
+    RSRC *x = z->nx;
+    if (!x) return;
+    while (x->next < x->nchunks && x->next + z->nchunks < z->cur + NZSLOT) r_fetch(x);
 }
 static int rrefill(void *user, const uint8_t **p, size_t *n) {
     RSRC *z = user;
@@ -494,71 +545,135 @@ static int rrefill(void *user, const uint8_t **p, size_t *n) {
         if (r_wait(z)) return 1;                        /* never reuse a slot whose DMA is still running */
         z->cur++; z->ready = 0;                         /* chunk consumed or skipped: its slot takes the next chunk */
         if (z->next < z->nchunks) r_fetch(z);
+        r_ahead(z);
         if (z->err || z->cur >= z->nchunks) { z->err = 1; return 1; }
     }
     if (z->cur >= z->nchunks || r_wait(z)) { z->err = 1; return 1; }
-    *p = g_ring[z->cur % NZSLOT] + (z->pos - cb);
+    *p = g_ring[(z->base + z->cur) % NZSLOT] + (z->pos - cb);
     ce = ce < z->seg_end ? ce : z->seg_end;
     *n = ce - z->pos; z->pos = ce;
     return 0;
 }
-static int inflate_segments(ADXF f, uint8_t *dst, int zero_skips) {
+/* Segment cache of a handle ('DCZ2' partial reads): rl bytes of buffer. NULL: no memory. */
+static uint8_t *sc_get(ADXF f, uint32_t rl) {
+    if (f->sc_buf && f->sc_cap >= rl) return f->sc_buf;
+    pbuf_free(f->sc_buf);
+    f->sc_buf = (uint8_t *)pbuf_alloc(rl); f->sc_cap = f->sc_buf ? rl : 0; f->sc_len = 0; f->sc_src = SEG_SKIP;
+    return f->sc_buf;
+}
+static void sc_free(ADXF f) { pbuf_free(f->sc_buf); f->sc_buf = 0; f->sc_cap = f->sc_len = 0; f->sc_src = SEG_SKIP; }
+static int sc_hit(ADXF f, uint32_t src, uint32_t zl, uint32_t rl) {
+    return f->sc_buf && f->sc_src == src && f->sc_zl == zl && f->sc_len == rl;
+}
+#define SEG(i, w) rd32(h + 16 + 16 * (i) + 4 * (w))   /* w: 0 out_off, 1 raw_len, 2 src, 3 zlen */
+#define SEG_IN(i) (SEG(i, 0) < hi && SEG(i, 0) + SEG(i, 1) > lo)
+/* Ring source of the span that starts at segment k (needed segments within SEG_GAP of each other on disc; the entry's
+ * sectors [0, hn) in memory serve its start). Returns the span's last needed segment. */
+static uint32_t span_at(ADXF f, const uint8_t *h, uint32_t ns, uint32_t k, uint32_t lo, uint32_t hi, uint32_t hn, RSRC *z) {
+    uint32_t j = k, end = SEG(k, 2) + SEG(k, 3);
+    for (uint32_t m = k + 1; m < ns && SEG(m, 2) != SEG_SKIP && SEG(m, 2) <= end + SEG_GAP; m++) {
+        if (!SEG_IN(m)) continue;                       /* read through, not decoded */
+        j = m; if (SEG(m, 2) + SEG(m, 3) > end) end = SEG(m, 2) + SEG(m, 3);
+    }
+    memset(z, 0, sizeof *z);
+    z->f = f; z->sct0 = SEG(k, 2) / ADXF_SCT_SIZE;
+    z->head = f->pf_sct ? g_pf : HDR(f); z->hlo = f->base_sct * ADXF_SCT_SIZE; z->hhi = z->hlo + hn * ADXF_SCT_SIZE;
+    if (z->sct0 >= f->base_sct && z->sct0 < f->base_sct + hn) z->sct0 = f->base_sct + hn;   /* ring after the head */
+    z->nsct = (end + ADXF_SCT_SIZE - 1) / ADXF_SCT_SIZE;
+    z->nsct = z->nsct > z->sct0 ? z->nsct - z->sct0 : 0;
+    z->nchunks = (z->nsct + ZSLOT_SCT - 1) / ZSLOT_SCT;
+    return j;
+}
+/* The span the segment loop reaches from segment k with the segment cache as it is now (prediction for read-ahead).
+ * 0: none (SKIP segments sort last). */
+static int span_next(ADXF f, const uint8_t *h, uint32_t ns, uint32_t k, uint32_t lo, uint32_t hi, uint32_t hn, RSRC *z) {
+    while (k < ns && SEG(k, 2) != SEG_SKIP && (!SEG_IN(k) || sc_hit(f, SEG(k, 2), SEG(k, 3), SEG(k, 1)))) k++;
+    if (k >= ns || SEG(k, 2) == SEG_SKIP) return 0;
+    span_at(f, h, ns, k, lo, hi, hn, z);
+    return 1;
+}
+/* Writes entry bytes [lo, hi) to dst (dst[0] = byte lo); the whole entry is lo 0, hi size_byte. Only the segments that
+ * overlap [lo, hi) are read and decoded. A segment that straddles lo or hi is decoded whole into the handle's segment
+ * cache and its part copied: a sequential partial read that continues inside it copies again instead of decoding it
+ * a second time. */
+static int inflate_segments(ADXF f, uint8_t *dst, uint32_t lo, uint32_t hi, int zero_skips) {
     const uint8_t *h = f->pf_sct ? g_pf : HDR(f);
     uint32_t hn = f->pf_sct ? f->pf_sct : 1;            /* entry sectors [0, hn) in memory */
     uint8_t *hb_buf = 0;
-    uint32_t ns = rd32(h + 8), hb = rd32(h + 12), k = 0, done = 0, lsrc = 0, lzl = 0, loo = 0;
+    const uint8_t *lout = 0;                            /* output of the last decoded stream (repeated leaves) */
+    uint32_t ns = rd32(h + 8), hb = rd32(h + 12), k = 0, done = 0, lsrc = 0, lzl = 0, lvalid = 0;
     uint64_t t0 = now_us();
     int rc = 0;
-    if (hb != 16 + 16 * ns) return -1;
+    RSRC nx;                                            /* next span, read ahead (nx.f 0: none) */
+    nx.f = 0;
+    if (hb != 16 + 16 * ns || lo > hi || hi > f->size_byte) return -1;
     if (f->pf_sct) adxf_stats.pf_hits++;
     if (hb > hn * ADXF_SCT_SIZE) {                      /* long segment list beyond what the open read */
         uint32_t n = (hb + ADXF_SCT_SIZE - 1) / ADXF_SCT_SIZE;
         if (!(hb_buf = (uint8_t *)malloc(n * ADXF_SCT_SIZE)) || io_read_sct(f->io, f->base_sct, n, hb_buf)) { free(hb_buf); return -1; }
         h = hb_buf;
     }
-    while (k < ns && !rc) {                             /* one span: segments within SEG_GAP of each other */
+    while (k < ns && !rc) {                             /* one span: needed segments within SEG_GAP of each other */
         RSRC z;
-        if (rd32(h + 16 + 16 * k + 8) == SEG_SKIP) {    /* SKIP (sorted last): no disc read, no store */
-            uint32_t oo = rd32(h + 16 + 16 * k), rl = rd32(h + 16 + 16 * k + 4);
-            if (oo + rl > f->size_byte || oo + rl < oo || rd32(h + 16 + 16 * k + 12)) { rc = -1; break; }
-            if (zero_skips) memset(dst + oo, 0, rl); else f->skipped = 1;
-            done += rl; g_skip_bytes += rl; k++;
+        uint32_t j;
+        uint32_t oo = SEG(k, 0), rl = SEG(k, 1);
+        if (oo + rl > f->size_byte || oo + rl < oo) { rc = -1; break; }
+        if (SEG(k, 2) == SEG_SKIP) {                    /* SKIP (sorted last): no disc read, no store */
+            uint32_t a = oo > lo ? oo : lo, e = oo + rl < hi ? oo + rl : hi;
+            if (SEG(k, 3)) { rc = -1; break; }
+            if (a < e) {
+                if (zero_skips) memset(dst + (a - lo), 0, e - a); else { skip_zero(dst + (a - lo), e - a); f->skipped = 1; }
+                done += e - a; g_skip_bytes += e - a;
+            }
+            k++;
             continue;
         }
-        uint32_t j = k, end = rd32(h + 16 + 16 * k + 8) + rd32(h + 16 + 16 * k + 12);
-        while (j + 1 < ns && rd32(h + 16 + 16 * (j + 1) + 8) <= end + SEG_GAP) {
-            uint32_t e = rd32(h + 16 + 16 * (j + 1) + 8) + rd32(h + 16 + 16 * (j + 1) + 12);
-            j++; if (e > end) end = e;
-        }
-        memset(&z, 0, sizeof z);
-        z.f = f; z.sct0 = rd32(h + 16 + 16 * k + 8) / ADXF_SCT_SIZE;
-        z.head = f->pf_sct ? g_pf : HDR(f); z.hlo = f->base_sct * ADXF_SCT_SIZE; z.hhi = z.hlo + hn * ADXF_SCT_SIZE;
-        if (z.sct0 >= f->base_sct && z.sct0 < f->base_sct + hn) z.sct0 = f->base_sct + hn;   /* ring after the head */
-        z.nsct = (end + ADXF_SCT_SIZE - 1) / ADXF_SCT_SIZE;
-        z.nsct = z.nsct > z.sct0 ? z.nsct - z.sct0 : 0;
-        z.nchunks = (z.nsct + ZSLOT_SCT - 1) / ZSLOT_SCT;
-        while (z.next < z.nchunks && z.next < NZSLOT) r_fetch(&z);
-        for (; k <= j; k++) {
-            const uint8_t *e = h + 16 + 16 * k;
-            uint32_t oo = rd32(e), rl = rd32(e + 4), src = rd32(e + 8), zl = rd32(e + 12);
-            if (oo + rl > f->size_byte) { rc = -1; break; }
-            if (k > 0 && src == lsrc && zl == lzl) {    /* same stream again (repeated leaf): copy its output */
-                memcpy(dst + oo, dst + loo, rl); done += rl; continue;
+        if (!SEG_IN(k) || sc_hit(f, SEG(k, 2), SEG(k, 3), rl)) {   /* not needed, or in the segment cache */
+            if (SEG_IN(k)) {
+                uint32_t a = oo > lo ? oo : lo, e = oo + rl < hi ? oo + rl : hi;
+                memcpy(dst + (a - lo), f->sc_buf + (a - oo), e - a); done += e - a;
+                lout = f->sc_buf; lvalid = rl; lsrc = SEG(k, 2); lzl = SEG(k, 3);
             }
-            if (src < z.pos) { rc = -1; break; }
-            lsrc = src; lzl = zl; loo = oo;
-            z.pos = src; z.seg_end = src + zl;
-            if (dc_inflate_ex(&g_zctx, dst + oo, rl, 0, 0, rrefill, &z) != (long)rl || z.err) { rc = -1; break; }
-            done += rl;
-            adxf_stats.zin_bytes += zl;
-            f->jdone = (uint32_t)((uint64_t)f->jsct * done / f->size_byte); f->nread_sct = f->jdone;
+            k++;
+            continue;
         }
-        slot_drain((ZSRC *)0);
+        j = span_at(f, h, ns, k, lo, hi, hn, &z);
+        if (nx.f && !nx.err && nx.sct0 == z.sct0 && nx.nsct == z.nsct) z = nx;   /* read ahead during the last span */
+        nx.f = 0; z.nx = 0;
+        if (span_next(f, h, ns, j + 1, lo, hi, hn, &nx)) { nx.base = (z.base + z.nchunks) % NZSLOT; z.nx = &nx; }
+        while (z.next < z.nchunks && z.next < NZSLOT) r_fetch(&z);
+        r_ahead(&z);
+        for (; k <= j; k++) {
+            uint32_t src = SEG(k, 2), zl = SEG(k, 3), a, e;
+            uint8_t *o;
+            oo = SEG(k, 0); rl = SEG(k, 1);
+            if (oo + rl > f->size_byte) { rc = -1; break; }
+            if (!SEG_IN(k)) continue;
+            a = oo > lo ? oo : lo; e = oo + rl < hi ? oo + rl : hi;
+            if (lout && src == lsrc && zl == lzl && lvalid >= e - oo) {   /* same stream again (repeated leaf) */
+                memcpy(dst + (a - lo), lout + (a - oo), e - a); done += e - a; continue;
+            }
+            if (sc_hit(f, src, zl, rl)) { memcpy(dst + (a - lo), f->sc_buf + (a - oo), e - a); done += e - a; continue; }
+            if (src < z.pos) { rc = -1; break; }
+            if (a == oo && e == oo + rl) o = dst + (oo - lo);   /* whole segment inside the request */
+            else if (!(o = sc_get(f, rl))) { printf("ADXF: no memory for a %u-byte segment cache\n", (unsigned)rl); rc = -1; break; }
+            else f->sc_src = SEG_SKIP;                  /* cache invalid until the decode below succeeds */
+            z.pos = src; z.seg_end = src + zl;
+            if (dc_inflate_ex(&g_zctx, o, rl, 0, 0, rrefill, &z) != (long)rl || z.err) { rc = -1; break; }
+            if (o == f->sc_buf) { f->sc_src = src; f->sc_zl = zl; f->sc_len = rl; memcpy(dst + (a - lo), o + (a - oo), e - a); }
+            lout = o; lvalid = rl; lsrc = src; lzl = zl;
+            done += e - a;
+            adxf_stats.zin_bytes += zl;
+            f->jdone = (uint32_t)((uint64_t)f->jsct * done / (hi - lo ? hi - lo : 1)); f->nread_sct = f->jdone;
+        }
     }
+    slot_drain((ZSRC *)0);                              /* read-ahead of a span never reached, unconsumed chunks */
+#undef SEG_IN
+#undef SEG
     free(hb_buf);
     if (f->pf_sct) pf_release(f);                       /* head consumed (the ring never touches g_pf) */
-    if (!rc && done != f->size_byte) rc = -1;           /* segments must tile the entry */
-    adxf_stats.zout_bytes += f->size_byte;
+    if (!rc && done != hi - lo) rc = -1;                /* segments must tile the entry */
+    adxf_stats.zout_bytes += hi - lo;
     adxf_stats.inflate_us += now_us() - t0;
     return rc;
 }
@@ -568,22 +683,27 @@ static void run_z(ADXF f) {                            /* worker (DC) / caller (
     if (!f->zcache && off == 0 && want >= f->size_byte) {
         /* common case: whole-file read straight into the caller's buffer */
         int32_t pt = f->no_ra ? -1 : f->ptid, fl = f->flid;   /* f may be closed and reused after finish() */
-        if (inflate_entry(f, f->jbuf, 0)) { finish(f, f->cancel ? ADXF_STAT_STOP : ADXF_STAT_ERROR); return; }
+        if (inflate_entry(f, f->jbuf, 0, f->size_byte)) { finish(f, f->cancel ? ADXF_STAT_STOP : ADXF_STAT_ERROR); return; }
         memset(f->jbuf + f->size_byte, 0, want - f->size_byte);
         finish(f, f->cancel ? ADXF_STAT_STOP : ADXF_STAT_READEND);
         if (pt >= 0) ra_kick(pt, fl);                   /* drive idle now: next file's head during the game's gap */
         return;
     } else {
-        uint32_t n;
-        if (!f->zcache) {
-            if (!(f->zcache = (uint8_t *)malloc(f->size_byte)) || inflate_entry(f, f->zcache, 1)) {
-                if (!f->zcache) printf("ADXF: no memory for %u-byte partial-read cache\n", (unsigned)f->size_byte);
-                free(f->zcache); f->zcache = 0; finish(f, f->cancel ? ADXF_STAT_STOP : ADXF_STAT_ERROR); return;
-            }
-        }
-        n = off < f->size_byte ? f->size_byte - off : 0;
+        uint32_t n = off < f->size_byte ? f->size_byte - off : 0;
         if (n > want) n = want;
-        memcpy(f->jbuf, f->zcache + off, n);
+        if (f->seg) {                                   /* 'DCZ2': only the segments that overlap [off, off + n) */
+            if (n && inflate_segments(f, f->jbuf, off, off + n, 1)) { finish(f, f->cancel ? ADXF_STAT_STOP : ADXF_STAT_ERROR); return; }
+        } else if (!f->zcache && off == 0) {            /* 'DCZ1' head: decoded up to n, no cache */
+            if (n && inflate_entry(f, f->jbuf, 1, n)) { finish(f, f->cancel ? ADXF_STAT_STOP : ADXF_STAT_ERROR); return; }
+        } else {                                        /* 'DCZ1' (<= 64 KiB) at an offset: decoded once */
+            if (!f->zcache) {
+                if (!(f->zcache = (uint8_t *)pbuf_alloc(f->size_byte)) || inflate_entry(f, f->zcache, 1, f->size_byte)) {
+                    if (!f->zcache) printf("ADXF: no memory for %u-byte partial-read cache\n", (unsigned)f->size_byte);
+                    pbuf_free(f->zcache); f->zcache = 0; finish(f, f->cancel ? ADXF_STAT_STOP : ADXF_STAT_ERROR); return;
+                }
+            }
+            memcpy(f->jbuf, f->zcache + off, n);
+        }
         memset(f->jbuf + n, 0, want - n);
     }
     finish(f, f->cancel ? ADXF_STAT_STOP : ADXF_STAT_READEND);
@@ -839,9 +959,15 @@ int32_t ADXF_GetPtNumFiles(int32_t ptid) {
 
 /* ---------------- handles ---------------- */
 static ADXF alloc_handle(void) {
+    static int peak;   /* lowest free slot first: the highest slot used = most handles open at once (sizes g_hdr) */
     int i;
     for (i = 0; i < ADXF_FILE_MAX; i++)
-        if (!g_file[i].used) { memset(&g_file[i], 0, sizeof g_file[i]); g_file[i].used = 1; g_file[i].stat = ADXF_STAT_STOP; return &g_file[i]; }
+        if (!g_file[i].used) {
+            memset(&g_file[i], 0, sizeof g_file[i]); g_file[i].used = 1; g_file[i].stat = ADXF_STAT_STOP;
+            if (i + 1 > peak) { peak = i + 1; printf("ADXF: handle peak %d of %d\n", peak, ADXF_FILE_MAX); }
+            return &g_file[i];
+        }
+    { static unsigned full; if (full++ < 4) printf("ADXF: all %d handles open\n", ADXF_FILE_MAX); }
     return 0;                                                                  /* "not enough ADXF handle" */
 }
 
@@ -919,7 +1045,8 @@ void ADXF_Close(ADXF f) {
     wait_open(f);
     if (f->busy) { f->cancel = 1; wait_job(f); }
     if (f->pf_sct) pf_release(f);
-    free(f->zcache);
+    pbuf_free(f->zcache); f->zcache = 0;
+    sc_free(f);
     if (f->own_io) io_close(&f->own);
     f->used = 0;
     if (f->ptid >= 0 && !f->no_ra) ra_kick(f->ptid, f->flid);

@@ -1,6 +1,7 @@
 /* GD-ROM / ADXF benchmark + correctness test ELF on the real Dreamcast disc image (build-snap GDI with this
  * program as 1ST_READ.BIN, see tests/gdrom/Makefile). Serial output; all timings are from the machine it runs on
  * (flycast: EMULATOR numbers, the drive is near-instant there; "model" runs add the dc_disc drive throttle).
+ * Stock 16 MiB (peak ~9 MiB of buffers: two 4 MiB + one compressed entry).
  *  1 raw transfer throughput, DMA vs PIO vs bounce, chunk sizes; CPU left to other threads during the transfer
  *  2 random single-sector read latency
  *  3 inflate throughput (from RAM)
@@ -98,6 +99,29 @@ static void bench_seek(void) {
 }
 
 /* old algorithm (pre-async cri_adxf_dc.c): whole compressed entry, then one-shot inflate */
+/* 'DCZ2' the simple way: each segment's stream read on its own (absolute AFS byte offset) and inflated in one go;
+ * SKIP segments (src 0xFFFFFFFF) are zero, as cri_adxf_dc.c returns them. z: the entry container (header + list). */
+static int old_dcz2(const uint8_t *z, uint32_t zbytes, uint8_t *dst, uint32_t *bytes, uint64_t *t_read, uint64_t *t_inf) {
+    uint32_t raw, ns, hb;
+    memcpy(&raw, z + 4, 4); memcpy(&ns, z + 8, 4); memcpy(&hb, z + 12, 4);
+    if (hb != 16 + 16 * ns || hb > zbytes) return -1;
+    for (uint32_t k = 0; k < ns; k++) {
+        uint32_t oo, rl, src, zl, s0, n;
+        uint8_t *b;
+        uint64_t t0 = us(), t1;
+        memcpy(&oo, z + 16 + 16 * k, 4); memcpy(&rl, z + 20 + 16 * k, 4); memcpy(&src, z + 24 + 16 * k, 4); memcpy(&zl, z + 28 + 16 * k, 4);
+        if (oo + rl > raw) return -1;
+        if (src == 0xFFFFFFFFu) { memset(dst + oo, 0, rl); continue; }
+        s0 = src / 2048; n = (src + zl + 2047) / 2048 - s0;
+        if (!(b = memalign(32, n * 2048)) || dc_disc_read(&g_afs, s0, n, b)) { free(b); return -1; }
+        t1 = us();
+        if (dc_inflate(dst + oo, rl, b + src % 2048, zl) != (long)rl) { free(b); return -1; }
+        *t_read += t1 - t0; *t_inf += us() - t1;
+        free(b);
+    }
+    *bytes = raw;
+    return 0;
+}
 static int old_read(uint32_t id, uint8_t *dst, uint32_t *bytes, uint64_t *t_read, uint64_t *t_inf) {
     uint32_t nsct = (g_size[id] + 2047) / 2048, raw, zs;
     uint8_t *z = memalign(32, nsct * 2048);
@@ -105,6 +129,7 @@ static int old_read(uint32_t id, uint8_t *dst, uint32_t *bytes, uint64_t *t_read
     long r;
     if (!z || dc_disc_read(&g_afs, g_off[id] / 2048, nsct, z)) { free(z); return -1; }
     t1 = us();
+    if (!memcmp(z, "DCZ2", 4)) { int e = old_dcz2(z, nsct * 2048, dst, bytes, t_read, t_inf); *t_read += t1 - t0; free(z); return e; }
     if (memcmp(z, "DCZ1", 4)) { memcpy(dst, z, g_size[id]); *bytes = g_size[id]; free(z); *t_read += t1 - t0; return 0; }
     memcpy(&raw, z + 4, 4); memcpy(&zs, z + 8, 4);
     r = dc_inflate(dst, raw, z + 16, zs);
@@ -282,6 +307,7 @@ static int test_filez(const char *tag) {
         uint64_t t0, a = 0, b = 0;
         long r;
         if (!x || !y) { free(x); free(y); printf("GDB filez: no memory\n"); return 1; }
+        if (dc_disc_read(&g_afs, g_off[id] / 2048, 1, x) || !memcmp(x, "DCZ2", 4)) { free(x); free(y); continue; }   /* DCZ1 loader */
         t0 = us();
         r = dc_disc_read_file_z(&e, x, 4u << 20);
         tz += us() - t0;
