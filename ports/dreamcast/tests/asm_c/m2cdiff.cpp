@@ -139,26 +139,30 @@ u32 dc_ptmf_scall(u32 t9, U8, F8) { ARR trw(t9); return (u32)h_call(0x9F0001u, '
 f32 dc_ptmf_scall_f(u32 t9, U8, F8) { ARR trw(t9); return h_f32(h_call(0x9F0002u, 'f', i_, 8, f_, 8)); }
 u32 dc_ptmf_scall4(u32 t9, U8, F8) { ARR trw(t9); return (u32)h_call(0x9F0003u, 'u', i_, 8, f_, 8); }
 f32 dc_ptmf_scall4_f(u32 t9, U8, F8) { ARR trw(t9); return h_f32(h_call(0x9F0004u, 'f', i_, 8, f_, 8)); }
-#define HW_W(n) void dc_hw_w##n(u32 a, u64 v) { u32 i_[] = {a, (u32)v, (u32)(v >> 32)}; h_call(0x4E0000u + n, 'v', i_, 3, 0, 0); }
+// platform helpers read no dc_mips_argsp: with M2CDIFF_VIEW (selective publication) their trace omits it, as the
+// callee view does for a translated callee with column 4 = 0 (build-xlate/REVIEW.md Round 5)
+static u64 h_nat(u32 id, char rt, const u32 *i, int ni, const f32 *f, int nf) {
+    static const int view = getenv("M2CDIFF_VIEW") != 0; return h_call_v(id, rt, i, ni, f, nf, !view); }
+#define HW_W(n) void dc_hw_w##n(u32 a, u64 v) { u32 i_[] = {a, (u32)v, (u32)(v >> 32)}; h_nat(0x4E0000u + n, 'v', i_, 3, 0, 0); }
 HW_W(8) HW_W(16) HW_W(32) HW_W(64)
-void dc_hw_w128(u32 a, u64 v, u64 q) { u32 i_[] = {a, (u32)v, (u32)(v >> 32), (u32)q, (u32)(q >> 32)}; h_call(0x4E0080u, 'v', i_, 5, 0, 0); }
-u32 dc_hw_r8(u32 a) { return (u32)h_call(0x4F0008u, 'u', &a, 1, 0, 0); }
-u32 dc_hw_r16(u32 a) { return (u32)h_call(0x4F0010u, 'u', &a, 1, 0, 0); }
-u32 dc_hw_r32(u32 a) { return (u32)h_call(0x4F0020u, 'u', &a, 1, 0, 0); }
-u64 dc_hw_r64(u32 a) { return h_call(0x4F0040u, 'u', &a, 1, 0, 0); }
-u64 dc_hw_r128(u32 a, u64 *q) { u64 v = h_call(0x4F0080u, 'u', &a, 1, 0, 0); *q = mix(v); return v; }
-u32 ps2_cop0_status(void) { return (u32)h_call(0x500001u, 'u', 0, 0, 0, 0); }
-void ps2_cop0_set_status(u32 v) { h_call(0x500002u, 'v', &v, 1, 0, 0); }
-u32 ps2_cop0_count(void) { return (u32)h_call(0x500003u, 'u', 0, 0, 0, 0); }
-void ps2_di(void) { h_call(0x500004u, 'v', 0, 0, 0, 0); }
-void ps2_ei(void) { h_call(0x500005u, 'v', 0, 0, 0, 0); }
-int ps2_cpcond0(void) { return (int)(h_call(0x500006u, 'u', 0, 0, 0, 0) & 1); }
-u32 ps2_syscall(s32 num, u32 a0, u32 a1, u32 a2, u32 a3, u32 t0) { u32 i_[] = {(u32)num, a0, a1, a2, a3, t0}; return (u32)h_call(0x500007u, 'u', i_, 6, 0, 0); }
-void dc_vu0_callms(u32 a) { h_call(0x500008u, 'v', &a, 1, 0, 0); }
-void dc_vu0_callmsr(void) { h_call(0x500009u, 'v', 0, 0, 0, 0); }
-void dc_mips_cache_line(u32 ea) { h_call(0x50000Au, 'v', &ea, 1, 0, 0); }
-void mips_bad_jump(const char *fn, u32 t) { u32 i_[] = {sh(fn), t}; h_call(0x50000Bu, 'v', i_, 2, 0, 0); }
-void mips_trap_insn(const char *insn, const char *fn) { u32 i_[] = {sh(insn), sh(fn)}; h_call(0x50000Cu, 'v', i_, 2, 0, 0); }
+void dc_hw_w128(u32 a, u64 v, u64 q) { u32 i_[] = {a, (u32)v, (u32)(v >> 32), (u32)q, (u32)(q >> 32)}; h_nat(0x4E0080u, 'v', i_, 5, 0, 0); }
+u32 dc_hw_r8(u32 a) { return (u32)h_nat(0x4F0008u, 'u', &a, 1, 0, 0); }
+u32 dc_hw_r16(u32 a) { return (u32)h_nat(0x4F0010u, 'u', &a, 1, 0, 0); }
+u32 dc_hw_r32(u32 a) { return (u32)h_nat(0x4F0020u, 'u', &a, 1, 0, 0); }
+u64 dc_hw_r64(u32 a) { return h_nat(0x4F0040u, 'u', &a, 1, 0, 0); }
+u64 dc_hw_r128(u32 a, u64 *q) { u64 v = h_nat(0x4F0080u, 'u', &a, 1, 0, 0); *q = mix(v); return v; }
+u32 ps2_cop0_status(void) { return (u32)h_nat(0x500001u, 'u', 0, 0, 0, 0); }
+void ps2_cop0_set_status(u32 v) { h_nat(0x500002u, 'v', &v, 1, 0, 0); }
+u32 ps2_cop0_count(void) { return (u32)h_nat(0x500003u, 'u', 0, 0, 0, 0); }
+void ps2_di(void) { h_nat(0x500004u, 'v', 0, 0, 0, 0); }
+void ps2_ei(void) { h_nat(0x500005u, 'v', 0, 0, 0, 0); }
+int ps2_cpcond0(void) { return (int)(h_nat(0x500006u, 'u', 0, 0, 0, 0) & 1); }
+u32 ps2_syscall(s32 num, u32 a0, u32 a1, u32 a2, u32 a3, u32 t0) { u32 i_[] = {(u32)num, a0, a1, a2, a3, t0}; return (u32)h_nat(0x500007u, 'u', i_, 6, 0, 0); }
+void dc_vu0_callms(u32 a) { h_nat(0x500008u, 'v', &a, 1, 0, 0); }
+void dc_vu0_callmsr(void) { h_nat(0x500009u, 'v', 0, 0, 0, 0); }
+void dc_mips_cache_line(u32 ea) { h_nat(0x50000Au, 'v', &ea, 1, 0, 0); }
+void mips_bad_jump(const char *fn, u32 t) { u32 i_[] = {sh(fn), t}; h_nat(0x50000Bu, 'v', i_, 2, 0, 0); }
+void mips_trap_insn(const char *insn, const char *fn) { u32 i_[] = {sh(insn), sh(fn)}; h_nat(0x50000Cu, 'v', i_, 2, 0, 0); }
 }
 
 struct Snap {

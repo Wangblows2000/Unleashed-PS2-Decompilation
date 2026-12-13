@@ -40,6 +40,9 @@ typedef struct {
     uint16_t *atw, *ars, *aes;          /* aes: evictions counter (zs.stored) when the page was last evicted */
     uint32_t *anx;                      /* ANON 64 KiB: own + 1 of the page restored next after this one (prefetch, anon_evict) */
     uint16_t *atm;                      /* ANON 64 KiB, PROF builds: 4 KiB parts touched by restored residencies this window */
+    uint8_t *spi, *spx;                 /* ANON 64 KiB: sub-page state (0 full page, SPI_IDLE SP page with no part resident, else
+                                         * its descriptor + 1); spx: evictions left before the page may be SP again */
+    uint16_t *spl;                      /* ANON 64 KiB: parts the SP page's last residency touched (prefetch) */
     uint8_t *fsi;
     uint8_t *xwi;                       /* ANON 64 KiB: want set (dc_vm_peek lines) index + 1, 0 = none; shared by aliases */
 } region_t;
@@ -117,16 +120,19 @@ extern volatile uint32_t dc_mips_argsp __attribute__((weak));
 extern volatile uint32_t dc_wide_hi[4] __attribute__((weak));
 extern uint32_t dc_ee_sa __attribute__((weak));
 typedef struct { uint32_t argsp, hi[4], sa; int e, skip; } tcg_t;
-/* Threads that never run translated game code (dc_vm_notcg_self) skip the save/restore: their restore after a blocking
- * fill would write values captured from the EE holder at an arbitrary pc back over the holder's live state (b54 review:
- * dc_cold rate_reporter touching .cold core pages). */
-static kthread_t *notcg[4];
-void dc_vm_notcg_self(void) {
-    for (int i = 0; i < 4; i++) if (!notcg[i] || notcg[i] == thd_current) { notcg[i] = thd_current; return; }
-}
+/* Only threads that run translated game code save and restore: a restore on any other thread after a blocking fill
+ * would write values captured from the EE holder at an arbitrary pc back over the holder's live state (b54 review:
+ * dc_cold rate_reporter touching .cold core pages). Game code runs on the EE token holder (dc_ps2k_thread.c; a holder
+ * that gives the token up for platform I/O or a wait keeps its own copy, sv_argsp) and on the interrupt dispatcher
+ * (dc_ps2k_intc.c: dc_vm_tcg_self; it saves the holder's values around its handlers). Skipped: the adxf / disc / AICA
+ * workers (dc_vm_phys DMA path, VA touches of PS2 memory), pad / memory-card RPC threads, anonrate, anonevict, the cold
+ * rate reporter. No holder (before the EE threads exist, or all of them wait): every thread saves, as before. */
+extern kthread_t *volatile dc_ee_run_k __attribute__((weak));
+static kthread_t *tcgin;
+void dc_vm_tcg_self(void) { tcgin = thd_current; }
 static inline int tcg_skip(void) {
-    for (int i = 0; i < 4 && notcg[i]; i++) if (notcg[i] == thd_current) return 1;
-    return 0;
+    if (!&dc_ee_run_k || !dc_ee_run_k) return 0;
+    return thd_current != dc_ee_run_k && thd_current != tcgin;
 }
 static inline void tcg_save(tcg_t *t) {
     t->skip = tcg_skip();
@@ -312,19 +318,20 @@ static void zr_drop(uint16_t h) {                        /* free a compressed co
 static inline uint32_t zr_len(uint16_t h) { return dc_zr_len(h) + (h < DC_ZR_NENT && pth[h] ? dc_zr_len(pth[h]) : 0); }
 /* patch blob: the m stream lengths (u16, padded to 4 bytes), then the m streams (multiples of 4 bytes) in sub-block order */
 /* + the hash sums of those sub-blocks (8 bytes each) */
-static uint32_t pt_make(uint32_t f, uint32_t mask, const uint32_t *ab) {   /* sub-blocks `mask` of frame f -> zscratch; 0 = no fit */
+static uint32_t pt_make_to(uint32_t f, uint32_t mask, const uint32_t *ab, uint8_t *dst, uint32_t cap0) {   /* -> dst; 0 = no fit */
     unsigned m = (unsigned)__builtin_popcount(mask);
-    uint32_t o = (2u * m + 3u) & ~3u, cap = PT_CAP - 8u * m;
-    uint16_t *len = (uint16_t *)zscratch;
+    uint32_t o = (2u * m + 3u) & ~3u, cap = cap0 - 8u * m;
+    uint16_t *len = (uint16_t *)dst;
     for (unsigned k = 0, j = 0; k < NSUBB; k++) if (mask >> k & 1u) {
-        uint32_t n = dc_lz_compress_n((const uint8_t *)(uintptr_t)(f + (k << 12)), 4096u, zscratch + o, cap - o);
+        uint32_t n = o < cap ? dc_lz_compress_n((const uint8_t *)(uintptr_t)(f + (k << 12)), 4096u, dst + o, cap - o) : 0;
         if (!n) return 0;
         len[j++] = (uint16_t)n; o += n;
     }
-    uint32_t *t = (uint32_t *)(zscratch + o);
+    uint32_t *t = (uint32_t *)(dst + o);
     for (unsigned k = 0; k < NSUBB; k++) if (mask >> k & 1u) { *t++ = ab[2 * k]; *t++ = ab[2 * k + 1]; }
     return o + 8u * m;
 }
+static uint32_t pt_make(uint32_t f, uint32_t mask, const uint32_t *ab) { return pt_make_to(f, mask, ab, zscratch, PT_CAP); }   /* sub-blocks `mask` of frame f -> zscratch */
 static void pt_apply(uint16_t ph, uint32_t mask, uint32_t f, uint32_t *ab) {   /* decode patch ph over the sub-blocks `mask` of f */
     const uint8_t *p = dc_zr_ptr(ph);
     if (!p) { dc_zr_get(ph, zscratch); p = zscratch; }
@@ -380,9 +387,11 @@ static uint32_t anon_frame_raw(void) {                   /* one 64 KiB frame (P1
     if (fown) fown[fidx(f)] = NOWN;
     return f;
 }
+static uint32_t sp_shrink(void);
 static uint32_t anon_frame(void) {                      /* a frame; the coldest ANON page goes to the compressed store when the pool is empty */
     uint32_t f = anon_frame_raw();
     if (!f && fown) f = zr_reclaim();
+    if (!f && fown) f = sp_shrink();                     /* nothing else to take: a slab's parts go back to their blobs */
     return f;
 }
 dc_vm_stats_t dc_vm_stats;
@@ -555,6 +564,305 @@ static void zero_lines(uint32_t p1, uint32_t bytes, int purge) {
     }
 }
 static uint32_t zr_restore(region_t *r, uint32_t off, int purge, int pf);
+/* ---- sub-page residency (SP, docs/MEMORY_FIT.md 19.15). IRQs off or exception context. ----
+ * A page evicted again after a restore is stored as 16 separately compressed 4 KiB parts (the patch blob format with
+ * every part: lengths, streams, the parts' sums; pt_make_to mask 0xFFFF). Its next touches restore only the parts touched,
+ * each into a 4 KiB slot of a slab frame with the cache colour of its VA (PA bits 13:12 = VA bits 13:12), mapped with a
+ * 4 KiB UTLB entry. Slots leave by a clock (sref: set at each UTLB load): an unchanged part is freed, a changed one
+ * replaces its stream in the blob (sp_write). At SP_PROMOTE parts resident, or for a user that needs the page in one frame
+ * (anon_back: DMA via dc_vm_phys), the page is made whole (sp_flat) and stays a full page for SP_DENSE evictions.
+ * Slabs grow only when every slot of a colour was touched since the clock last passed (at most zn / 4 frames); empty
+ * slabs go back to the pool, anon_evict packs them (sp_compact); a frame request that finds nothing else empties one
+ * (sp_shrink), so slabs never starve a re-read or a restore. DR heap (carve): ~210 pages wanted vs ~128 frames. */
+#define NSPD 240u                       /* SP pages with parts resident (descriptor index + 1 fits spi) */
+#define SLAB_MAX 48u
+#define NSLOT (SLAB_MAX * NSUBB)
+#define SP_PROMOTE 8u
+#define SP_DENSE 8u
+#define SPI_IDLE 0xFFu
+#define SP_HDR (2u * NSUBB)             /* the 16 stream lengths */
+static struct { uint32_t own; uint16_t res, seen, slot[NSUBB]; } spd[NSPD];   /* res: parts resident (0 = descriptor free);
+                                         * seen: parts touched in this residency (-> spl when it ends) */
+static uint32_t slab[SLAB_MAX];         /* P1 address of a slab frame, 0 = none */
+static uint16_t slabu[SLAB_MAX];        /* its slots in use */
+static unsigned nslab, shand;
+static uint16_t sown[NSLOT];            /* (descriptor + 1) << 4 | part, 0 = free */
+static uint8_t sref[NSLOT];
+static uint32_t ssum[NSLOT];            /* the part's hash as stored in the blob: unchanged = no write-back */
+static uint8_t spf[NSLOT];              /* restored ahead by anon_evict, not touched since */
+static struct { uint32_t dm, pr, hit, ev, wb, wfail, pm, fb, mv, rel, shrink, pf, pfhit, pfwaste; uint64_t ns, pfns; } sps;
+static void anon_load(region_t *r, uint32_t off);
+static inline uint32_t slot_p1(unsigned s) { return slab[s >> 4] + ((s & 15u) << 12); }
+static inline uint32_t sum_hash(const uint32_t *ab) { return ab[0] ^ (ab[1] * 0x9E3779B1u); }   /* = ab_hash's sub-block hash */
+static void part_ab(uint32_t p1, uint32_t *ab) {        /* fhash_ab of one 4 KiB part */
+    const uint32_t *w = (const uint32_t *)(uintptr_t)p1;
+    uint32_t a = 0, b = 0;
+    for (unsigned i = 0; i < 1024; i += 8) {
+        a += w[i]; b += a; a += w[i + 1]; b += a; a += w[i + 2]; b += a; a += w[i + 3]; b += a;
+        a += w[i + 4]; b += a; a += w[i + 5]; b += a; a += w[i + 6]; b += a; a += w[i + 7]; b += a;
+    }
+    ab[0] = a; ab[1] = b;
+}
+static inline int sp_ok(const region_t *r, uint32_t page) {   /* store this page as SP: evicted before (it came back), no file record */
+    return r->spi && !r->spx[page] && r->aes && r->aes[page] && !(r->fsa && r->fsa[page]);
+}
+static void sp_lens(uint16_t h, uint16_t *len) {
+    const uint8_t *p = dc_zr_ptr(h);
+    if (p) memcpy(len, p, SP_HDR); else dc_zr_read(h, 0, (uint8_t *)len, SP_HDR);
+}
+static void sp_decode(uint16_t h, unsigned k, uint32_t dst, uint32_t *ab) {   /* part k of blob h -> dst (P1), its sums -> ab */
+    uint16_t len[NSUBB];
+    uint32_t o = SP_HDR, t;
+    unsigned j;
+    sp_lens(h, len);
+    for (j = 0; j < k; j++) o += len[j];
+    for (t = o; j < NSUBB; j++) t += len[j];
+    const uint8_t *p = dc_zr_ptr(h);
+    if (p) { memcpy(ab, p + t + 8u * k, 8u); dc_lz_decompress_n(p + o, len[k], (uint8_t *)(uintptr_t)dst, 4096u); }
+    else {
+        dc_zr_read(h, t + 8u * k, (uint8_t *)ab, 8u);
+        dc_zr_read(h, o, zscratch, len[k]);
+        dc_lz_decompress_n(zscratch, len[k], (uint8_t *)(uintptr_t)dst, 4096u);
+    }
+}
+static int sp_write(region_t *r, uint32_t page, unsigned k, uint32_t p1, const uint32_t *ab) {   /* part k changed: a new blob */
+    uint16_t h = r->czh[page], len[NSUBB];
+    uint32_t tot = dc_zr_len(h), o = SP_HDR, n = 0;
+    sp_lens(h, len);
+    for (unsigned j = 0; j < k; j++) o += len[j];
+    uint32_t rest = tot - o - len[k];                    /* the streams after k + the sums */
+    if (o > SP_HDR) dc_zr_read(h, SP_HDR, zscratch + SP_HDR, o - SP_HDR);
+    if (o + rest < DC_ZR_MAXLEN) n = dc_lz_compress_n((const uint8_t *)(uintptr_t)p1, 4096u, zscratch + o, DC_ZR_MAXLEN - o - rest);
+    if (!n) return 0;
+    dc_zr_read(h, o + len[k], zscratch + o + n, rest);
+    len[k] = (uint16_t)n;
+    memcpy(zscratch, len, SP_HDR);
+    uint32_t nt = o + n + rest;
+    memcpy(zscratch + nt - 8u * NSUBB + 8u * k, ab, 8u);
+    if (!dc_zr_fits(nt)) { uint32_t zf = anon_frame_raw(); if (zf) dc_zr_addframe(zf); }
+    uint16_t h2 = dc_zr_put(zscratch, nt);
+    if (!h2) { for (uint32_t zf; (zf = dc_zr_reap()); ) afree[nafree++] = zf | 0x80000000u; return 0; }
+    zs.bytes = zs.bytes - tot + nt;
+    dc_zr_free(h);
+    for (uint32_t zf; (zf = dc_zr_reap()); ) afree[nafree++] = zf | 0x80000000u;
+    pth[h2] = 0; ptm[h2] = 0;
+    r->czh[page] = h2;
+    return 1;
+}
+static void slot_free(unsigned s) {
+    if (spf[s]) { spf[s] = 0; sps.pfwaste++; }           /* prefetched, never touched */
+    sown[s] = 0; sref[s] = 0; slabu[s >> 4] &= (uint16_t)~(1u << (s & 15u));
+}
+static void sp_end(region_t *r, uint32_t page, unsigned d) {   /* descriptor d has no part left: the residency's parts -> spl */
+    if (r->spl) r->spl[page] = spd[d].seen;
+    spd[d].seen = 0;
+}
+static unsigned slot_free_c(unsigned c) {               /* a free slot of colour c, taken; NONE = none (no eviction) */
+    uint32_t cm = 0x1111u << c;
+    for (unsigned z = 0; z < SLAB_MAX; z++) if (slab[z] && (~slabu[z] & cm)) {
+        unsigned s = z * NSUBB + (unsigned)__builtin_ctz(~slabu[z] & cm);
+        slabu[z] |= (uint16_t)(1u << (s & 15u));
+        return s;
+    }
+    return NONE;
+}
+static int slot_evict(unsigned s) {                     /* 1 = slot free (its entry must be flushed before reuse) */
+    unsigned d = (sown[s] >> 4) - 1u, k = sown[s] & 15u;
+    uint32_t own = spd[d].own, page = own & 0xFFFFu, ab[2];
+    region_t *r = &reg[own >> 16];
+    part_ab(slot_p1(s), ab);
+    if (sum_hash(ab) != ssum[s]) {
+        if (!sp_write(r, page, k, slot_p1(s), ab)) { sps.wfail++; return 0; }
+        sps.wb++;
+    }
+    sps.ev++;
+    slot_free(s);
+    spd[d].res &= (uint16_t)~(1u << k);
+    if (!spd[d].res) { r->spi[page] = SPI_IDLE; sp_end(r, page, d); }
+    return 1;
+}
+static void slab_reap(void) {                           /* empty slabs back to the pool */
+    for (unsigned z = 0; z < SLAB_MAX; z++) if (slab[z] && !slabu[z]) { afree[nafree++] = slab[z] | 0x80000000u; slab[z] = 0; nslab--; }
+    anon_used_update();
+}
+static unsigned slot_get(unsigned c) {                  /* a free slot of colour c (slot index & 3), NONE = none */
+    uint32_t f;
+    unsigned z, got = NONE, n, s;
+    int fl = 0;
+    if ((got = slot_free_c(c)) != NONE) return got;
+    for (n = 0; got == NONE && n < NSLOT; n++) {         /* clock: a slot not loaded since the hand last passed */
+        s = shand; shand = shand + 1 == NSLOT ? 0 : shand + 1;
+        if (!sown[s] || (s & 3u) != c) continue;
+        if (sref[s]) { sref[s] = 0; fl = 1; continue; }
+        if (slot_evict(s)) { got = s; fl = 1; }
+    }
+    if (got == NONE && nslab < zn / 4) {                 /* every slot of the colour in use: a new slab (never another slab's) */
+        for (z = 0; z < SLAB_MAX && slab[z]; z++) ;
+        if (z < SLAB_MAX && ((f = anon_frame_raw()) || (f = zr_reclaim()))) { slab[z] = f; slabu[z] = 0; nslab++; got = z * NSUBB + c; anon_used_update(); }
+    }
+    for (n = 0; got == NONE && n < NSLOT; n++) {         /* none: the first that can go */
+        s = shand; shand = shand + 1 == NSLOT ? 0 : shand + 1;
+        if (sown[s] && (s & 3u) == c && slot_evict(s)) { got = s; fl = 1; }
+    }
+    if (fl) tlb_flush_dyn();                             /* cleared references reload; an evicted part's entry goes */
+    if (got != NONE) slabu[got >> 4] |= (uint16_t)(1u << (got & 15u));
+    return got;
+}
+static uint32_t sp_flat(region_t *r, uint32_t page, int purge) {   /* the SP page in one frame again: blob + resident parts */
+    uint32_t f = anon_frame(), ab[2 * NSUBB], own = ((uint32_t)(r - reg) << 16) | page;
+    if (!f) return 0;
+    unsigned d = r->spi[page];
+    uint16_t h = r->czh[page];
+    pt_apply(h, 0xFFFFu, f, ab);
+    if (d != SPI_IDLE) {
+        d--;
+        for (unsigned k = 0; k < NSUBB; k++) if (spd[d].res >> k & 1u) {
+            unsigned s = spd[d].slot[k];
+            memcpy((void *)(uintptr_t)(f + (k << 12)), (const void *)(uintptr_t)slot_p1(s), 4096u);
+            slot_free(s);
+        }
+        spd[d].res = 0; spd[d].seen = 0;
+        tlb_flush_dyn();                                 /* the parts' 4 KiB entries (the page is mapped 64 KiB from now) */
+        slab_reap();
+    }
+    if (purge) for (uint32_t a = f; a < f + DC_VM_FRAME; a += 32) __asm__ volatile("ocbp @%0" :: "r"(a) : "memory");
+    zr_drop(h);
+    r->czh[page] = 0; r->spi[page] = 0; r->spx[page] = SP_DENSE;
+    r->apt[page] = f & 0x1FFFFFFFu;
+    fown[fidx(f)] = own; fref[fidx(f)] = FR_REF | FR_CNT1;
+    dc_vm_stats.anon_pages++;
+    anon_used_update();
+    return r->apt[page];
+}
+static int sp_fault(region_t *r, uint32_t off) {        /* UTLB miss on an SP page: map the part, restoring it if needed */
+    uint32_t page = off >> 16, k = (off >> 12) & 15u, own = ((uint32_t)(r - reg) << 16) | page, ab[2];
+    uint64_t t0 = timer_ns_gettime64();
+    unsigned d = r->spi[page], s = NONE;
+    if (d == SPI_IDLE) {
+        for (d = 0; d < NSPD && spd[d].res; d++) ;
+        if (d == NSPD) { sps.fb++; goto flat; }
+        spd[d].own = own; spd[d].seen = 0; r->spi[page] = (uint8_t)(d + 1u);
+        xc_free(r, page);                                /* its parts change from now: the dc_vm_peek snapshot goes */
+        rd_note(r, page, zs.stored);
+        pf_event(r, page);                               /* in the restore sequence: its successors' parts are restored ahead */
+    } else d--;
+    spd[d].seen |= (uint16_t)(1u << k);
+    if (spd[d].res >> k & 1u) {                          /* resident: entry replaced or flushed, or restored ahead */
+        s = spd[d].slot[k]; sref[s] = 1; sps.hit++;
+        if (spf[s]) { spf[s] = 0; sps.pfhit++; pf_event(r, page); }   /* a prefetch saved this restore: walk on from here */
+        goto map;
+    }
+    if ((unsigned)__builtin_popcount(spd[d].res) + 1u >= SP_PROMOTE) { sps.pm++; goto flat; }
+    s = slot_get(k & 3u);
+    spd[d].own = own; r->spi[page] = (uint8_t)(d + 1u);   /* (slot_get may have taken this page's last part: d stays ours) */
+    if (s == NONE) { sps.fb++; goto flat; }
+    sp_decode(r->czh[page], k, slot_p1(s), ab);
+    ssum[s] = sum_hash(ab);
+    spd[d].res |= (uint16_t)(1u << k); spd[d].slot[k] = (uint16_t)s;
+    sown[s] = (uint16_t)(((d + 1u) << 4) | k); sref[s] = 1;
+    sps.pr++; sps.ns += timer_ns_gettime64() - t0;
+    if (r->ars) { r->ars[page]++; r->apc[page] = cur_pc; }
+    if (r->atm) r->atm[page] |= (uint16_t)(1u << k);
+map:
+    ldtlb_d(r->va + (off & ~0xFFFu), slot_p1(s) & 0x1FFFFFFFu, DC_VM_4K, DC_VM_RW, r->cached, 1);
+    return 1;
+flat:
+    if (!sp_flat(r, page, 0)) return 0;
+    anon_load(r, off);
+    return 1;
+}
+static uint32_t sp_shrink(void) {                       /* anon_frame found no other frame: empty the emptiest slab, take it */
+    int z = -1;
+    for (unsigned y = 0; y < SLAB_MAX; y++)
+        if (slab[y] && (z < 0 || __builtin_popcount(slabu[y]) < __builtin_popcount(slabu[z]))) z = (int)y;
+    if (z < 0) return 0;
+    int ok = 1;
+    for (unsigned j = 0; j < NSUBB && ok; j++) if (slabu[z] >> j & 1u) ok = slot_evict((unsigned)z * NSUBB + j);
+    tlb_flush_dyn();
+    if (!ok) return 0;
+    uint32_t f = slab[z];
+    slab[z] = 0; nslab--; sps.shrink++;
+    fown[fidx(f)] = NOWN;
+    return f;
+}
+static void sp_release(region_t *r, uint32_t page) {   /* released game memory: parts and blob go (caller flushes, reaps) */
+    unsigned d = r->spi[page];
+    if (d != SPI_IDLE) {
+        d--;
+        for (unsigned k = 0; k < NSUBB; k++) if (spd[d].res >> k & 1u) slot_free(spd[d].slot[k]);
+        spd[d].res = 0; spd[d].seen = 0;
+    }
+    zr_drop(r->czh[page]);
+    r->czh[page] = 0; r->spi[page] = 0; r->spx[page] = 0;
+    if (r->spl) r->spl[page] = 0;
+    sps.rel++;
+}
+/* anon_evict, reserve full: the parts the SP page's last residency touched, into free slots (no slot is evicted for them,
+ * no slab added). They start referenced (one clock pass of grace) and marked spf: the first touch counts a hit and walks
+ * the restore sequence on from the page, a slot that leaves untouched counts as waste. */
+static unsigned slot_cold(unsigned c) {                 /* a slot of colour c the clock already found unloaded, evicted; NONE = none */
+    for (unsigned n = 0; n < NSLOT; n++) {
+        unsigned s = shand; shand = shand + 1 == NSLOT ? 0 : shand + 1;
+        if (sown[s] && (s & 3u) == c && !sref[s] && !spf[s] && slot_evict(s)) { slabu[s >> 4] |= (uint16_t)(1u << (s & 15u)); return s; }
+    }
+    return NONE;
+}
+static unsigned sp_prefetch(region_t *r, uint32_t page) {
+    unsigned d = r->spi[page], n = 0, s, ev = 0;
+    uint16_t want = r->spl ? r->spl[page] : 0;
+    uint32_t ab[2];
+    uint64_t t0 = timer_ns_gettime64();
+    if (d == SPI_IDLE) {
+        if (!want) return 0;
+        for (d = 0; d < NSPD && spd[d].res; d++) ;
+        if (d == NSPD) return 0;
+        spd[d].own = ((uint32_t)(r - reg) << 16) | page; spd[d].seen = 0;
+    } else d--;
+    want &= (uint16_t)~spd[d].res;
+    for (unsigned k = 0; k < NSUBB && want; k++) if (want >> k & 1u) {
+        if ((unsigned)__builtin_popcount(spd[d].res) + 1u >= SP_PROMOTE) break;
+        if ((s = slot_free_c(k & 3u)) == NONE) { if ((s = slot_cold(k & 3u)) == NONE) continue; ev = 1; }
+        if (!spd[d].res && r->spi[page] == SPI_IDLE) { r->spi[page] = (uint8_t)(d + 1u); xc_free(r, page); }   /* (also when slot_cold took its last part) */
+        sp_decode(r->czh[page], k, slot_p1(s), ab);
+        ssum[s] = sum_hash(ab);
+        spd[d].res |= (uint16_t)(1u << k); spd[d].slot[k] = (uint16_t)s;
+        sown[s] = (uint16_t)(((d + 1u) << 4) | k); sref[s] = 1; spf[s] = 1;
+        n++;
+    }
+    if (ev) tlb_flush_dyn();                             /* the cold parts' 4 KiB entries (no VA touch in between: IRQs off, anon_evict) */
+    if (n) { sps.pf += n; sps.pfns += timer_ns_gettime64() - t0; }
+    return n;
+}
+static int sp_compact(void) {                           /* anon_evict: the emptiest slab's parts into the others' free slots */
+    int z = -1;
+    unsigned spare = 0;
+    for (unsigned y = 0; y < SLAB_MAX; y++)
+        if (slab[y] && (z < 0 || __builtin_popcount(slabu[y]) < __builtin_popcount(slabu[z]))) z = (int)y;
+    if (z < 0 || nslab < 2) return 0;
+    for (unsigned c = 0; c < 4; c++) {
+        uint32_t cm = 0x1111u << c, need = (uint32_t)__builtin_popcount(slabu[z] & cm), have = 0;
+        for (unsigned y = 0; y < SLAB_MAX; y++) if (slab[y] && (int)y != z) have += (uint32_t)__builtin_popcount(~slabu[y] & cm);
+        if (have < need) return 0;
+        spare += have - need;
+    }
+    if (spare < NSUBB / 2) return 0;                    /* keep room for the next part restores */
+    for (unsigned j = 0; j < NSUBB; j++) if (slabu[z] >> j & 1u) {
+        unsigned s = (unsigned)z * NSUBB + j, t;
+        uint32_t cm = 0x1111u << (j & 3u);
+        int b = -1;
+        for (unsigned y = 0; y < SLAB_MAX; y++)
+            if (slab[y] && (int)y != z && (~slabu[y] & cm) && (b < 0 || __builtin_popcount(slabu[y]) > __builtin_popcount(slabu[b]))) b = (int)y;
+        t = (unsigned)b * NSUBB + (unsigned)__builtin_ctz(~slabu[b] & cm);
+        memcpy((void *)(uintptr_t)slot_p1(t), (const void *)(uintptr_t)slot_p1(s), 4096u);
+        sown[t] = sown[s]; sref[t] = sref[s]; ssum[t] = ssum[s]; spf[t] = spf[s]; spf[s] = 0; slabu[b] |= (uint16_t)(1u << (t & 15u));
+        spd[(sown[s] >> 4) - 1u].slot[sown[s] & 15u] = (uint16_t)t;
+        slot_free(s);
+    }
+    tlb_flush_dyn();
+    slab_reap();
+    sps.mv++;
+    return 1;
+}
 /* back the page (and, grain 1 MiB, its whole group) holding off = va - r->va; IRQs off or exception context.
  * Returns the physical address of the 64 KiB page, 0 when the pool is exhausted. */
 static uint32_t anon_back(region_t *r, uint32_t off, int purge) {
@@ -582,6 +890,7 @@ static uint32_t anon_back(region_t *r, uint32_t off, int purge) {
     if (r->pst) r->pst[page] = PST_NONE;
     fforget(r, page);                                    /* callers re-read DROPPED pages before (fdropped): none left here */
     xc_free(r, page);                                    /* backed again: the snapshot is no longer its content's only copy */
+    if (r->spi && r->spi[page]) return sp_flat(r, page, purge);   /* one frame wanted (DMA, a P1 copy) */
     if (r->czh && r->czh[page]) return zr_restore(r, off, purge, 0);
     if (agrain == DC_VM_FRAME) { if (!(f = anon_frame())) return 0; if (fown) fown[fidx(f)] = ((uint32_t)(r - reg) << 16) | page; }
     else {
@@ -649,19 +958,19 @@ static uint32_t zr_restore(region_t *r, uint32_t off, int purge, int pf) {   /* 
     return r->apt[page];
 }
 /* compress frame i into the store; 1 = done (frame freed or turned into a zframe), 0 = page not compressible */
-static int zr_store_(unsigned i, int conv, uint8_t *pre, uint32_t plen, const uint32_t *pab);
+static int zr_store_(unsigned i, int conv, uint8_t *pre, uint32_t plen, const uint32_t *pab, int psp);
 /* + snapshot of the page's wanted lines (dc_vm_peek). pre: the page compressed beforehand (anon_evict; plen 0 = refused;
- * room for the ZT_AB trailer after it), pab: its hash sums */
-static int zr_store_p(unsigned i, int conv, uint8_t *pre, uint32_t plen, const uint32_t *pab) {
+ * room for the ZT_AB trailer after it), pab: its hash sums; psp: pre is an SP blob (pt_make_to mask 0xFFFF, sums included) */
+static int zr_store_p(unsigned i, int conv, uint8_t *pre, uint32_t plen, const uint32_t *pab, int psp) {
     uint32_t own = fown[i], page = own & 0xFFFFu;
     region_t *r = &reg[own >> 16];
     xc_capture(r, page, (uint32_t)(uintptr_t)apool + (i << 16));
-    int st = zr_store_(i, conv, pre, plen, pab);
+    int st = zr_store_(i, conv, pre, plen, pab, psp);
     if (st <= 0) xc_free(r, page);
     return st;
 }
-static int zr_store(unsigned i, int conv) { return zr_store_p(i, conv, NULL, 0, NULL); }
-static int zr_store_(unsigned i, int conv, uint8_t *pre, uint32_t plen, const uint32_t *pab) {
+static int zr_store(unsigned i, int conv) { return zr_store_p(i, conv, NULL, 0, NULL, 0); }
+static int zr_store_(unsigned i, int conv, uint8_t *pre, uint32_t plen, const uint32_t *pab, int psp) {
     uint32_t own = fown[i], page = own & 0xFFFFu;
     region_t *r = &reg[own >> 16];
     uint32_t f = (uint32_t)(uintptr_t)apool + (i << 16);
@@ -702,16 +1011,25 @@ static int zr_store_(unsigned i, int conv, uint8_t *pre, uint32_t plen, const ui
     }
     uint16_t h = 0; uint32_t len = 0;
     uint8_t *zsrc = zscratch;
+    int spm = 0;                                             /* stored as an SP blob */
     if (base && !(len = pt_make(f, pmask, ab))) { zs.ptfail++; base = 0; }
     if (!base) {
         zr_unkeep(r, page);                                  /* changed: free the stale copy, compress the page anew */
         for (k = 0; k < DC_VM_FRAME / 4; k += 8) if (w[k] | w[k + 1] | w[k + 2] | w[k + 3] | w[k + 4] | w[k + 5] | w[k + 6] | w[k + 7]) break;
         if (k == DC_VM_FRAME / 4) { h = DC_ZR_ZERO; zs.zcur++; zs.zero++; }
-        else if (!(len = pre ? plen : dc_lz_compress((const uint8_t *)f, zscratch, DC_ZR_MAXLEN - ZT_AB))) { zs.refused++; zs.rns += timer_ns_gettime64() - t0; return 0; }
-        else {                                               /* + the trailer: the page's hash sums */
-            if (pre) zsrc = pre;
-            if (!have_ab) { if (pab) memcpy(ab, pab, ZT_AB); else fhash_ab(f, ab); }
-            memcpy(zsrc + len, ab, ZT_AB); len += ZT_AB;
+        else {
+            if (pre) spm = psp;
+            else if (sp_ok(r, page)) {                       /* it came back once: its parts restore separately next time */
+                if (!have_ab) { fhash_ab(f, ab); have_ab = 1; }
+                spm = (len = pt_make_to(f, 0xFFFFu, ab, zscratch, DC_ZR_MAXLEN)) != 0;
+            }
+            if (spm) { if (pre) { zsrc = pre; len = plen; } }
+            else if (!(len = pre ? plen : dc_lz_compress((const uint8_t *)f, zscratch, DC_ZR_MAXLEN - ZT_AB))) { zs.refused++; zs.rns += timer_ns_gettime64() - t0; return 0; }
+            else {                                           /* + the trailer: the page's hash sums */
+                if (pre) zsrc = pre;
+                if (!have_ab) { if (pab) memcpy(ab, pab, ZT_AB); else fhash_ab(f, ab); }
+                memcpy(zsrc + len, ab, ZT_AB); len += ZT_AB;
+            }
         }
     }
     if (h != DC_ZR_ZERO) {
@@ -744,6 +1062,7 @@ static int zr_store_(unsigned i, int conv, uint8_t *pre, uint32_t plen, const ui
     }
     if (h == DC_ZR_ZERO) { fown[i] = NOWN; r->apt[page] = 0; afree[nafree++] = f | 0x80000000u; }
     r->czh[page] = h;
+    if (r->spi) { if (spm) { r->spi[page] = SPI_IDLE; sps.dm++; } else if (r->spx[page]) r->spx[page]--; }
     if (r->pst) r->pst[page] = PST_NONE;
     fforget(r, page);
     dc_vm_stats.anon_pages--;
@@ -948,6 +1267,7 @@ static void *anon_evict(void *a) {
                     pf_cur = nx - 1u;
                     region_t *pr = &reg[pf_cur >> 16];
                     uint32_t pg = pf_cur & 0xFFFFu;
+                    if (pr->spi && pr->spi[pg]) { did = sp_prefetch(pr, pg) != 0; continue; }   /* SP: its last residency's parts */
                     if (pr->apt[pg] || !pr->czh || !pr->czh[pg] || fdropped(pr, pg)) continue;   /* resident, never stored, or a delta */
                     if (pr->pst) pr->pst[pg] = PST_NONE;
                     fforget(pr, pg); xc_free(pr, pg);
@@ -958,6 +1278,7 @@ static void *anon_evict(void *a) {
                     anon_used_update();
                     bg.compact++; did = 1;
                 }
+                if (!did && nslab > 1) did = sp_compact();       /* slabs freed by promotions / releases: one frame back */
                 irq_restore(o);
                 if (!did) break;
                 continue;
@@ -970,15 +1291,18 @@ static void *anon_evict(void *a) {
             }
             if ((x = zr_reclaim_(&v, &h1))) { afree[nafree++] = x | 0x80000000u; bg.cheap++; irq_restore(o); continue; }
             uint32_t own = v != ~0u ? fown[v] : NOWN, f = (uint32_t)(uintptr_t)apool + (v << 16), sf = own != NOWN ? anon_frame_raw() : 0;
+            int spv = own != NOWN && sp_ok(&reg[own >> 16], own & 0xFFFFu);
             irq_restore(o);
             if (!sf) break;
             uint64_t t0 = timer_ns_gettime64();
-            uint32_t len = dc_lz_compress((const uint8_t *)(uintptr_t)f, (uint8_t *)(uintptr_t)sf, DC_ZR_MAXLEN - ZT_AB), ab[2 * NSUBB];
+            uint32_t len = 0, ab[2 * NSUBB];
+            if (spv) { fhash_ab(f, ab); len = pt_make_to(f, 0xFFFFu, ab, (uint8_t *)(uintptr_t)sf, DC_ZR_MAXLEN); }   /* SP blob */
+            if (!len) { spv = 0; len = dc_lz_compress((const uint8_t *)(uintptr_t)f, (uint8_t *)(uintptr_t)sf, DC_ZR_MAXLEN - ZT_AB); }
             bg.ns += timer_ns_gettime64() - t0;
             if (bg_mid) bg_mid(v);
             o = irq_disable();
             if (fown[v] == own && !(fref[v] & FR_REF) && !(fpin[v] && (uint32_t)(now_ms() - fpin[v]) < PIN_MS) && (fhash_ab(f, ab), ab_hash(ab, NULL)) == h1) {
-                int st = zr_store_p(v, 1, (uint8_t *)(uintptr_t)sf, len, ab);
+                int st = zr_store_p(v, 1, (uint8_t *)(uintptr_t)sf, len, ab, spv);
                 if (st > 0) bg.ev++;
                 else if (!st) { fref[v] = FR_REF | FR_NZ | (fref[v] & FR_RR); fseen[v] = now64(); bg.nz++; }
                 else fref[v] = FR_REF | (fref[v] & FR_RR);
@@ -1055,11 +1379,12 @@ int dc_vm_anon_release(uint32_t va, uint32_t size) {
     uint32_t lo = (va - r->va + 0xFFFFu) & ~0xFFFFu, hi = va - r->va + size;
     if (hi > r->size || hi < size) hi = r->size;
     hi &= ~0xFFFFu;
-    int n = 0, o = irq_disable();
+    int n = 0, spr = 0, o = irq_disable();
     for (uint32_t off = lo; off < hi; off += DC_VM_FRAME) {
         uint32_t f = r->apt[off >> 16];
         xc_unwant(r, off >> 16);
         fforget(r, off >> 16);                           /* free game memory: a DROPPED page reads as zero again */
+        if (r->spi && r->spi[off >> 16]) { sp_release(r, off >> 16); spr = 1; zs.dead++; continue; }
         if (r->czh && r->czh[off >> 16]) {                /* compressed copy: drop it */
             if (f) zr_unkeep(r, off >> 16);
             else { zr_drop(r->czh[off >> 16]); r->czh[off >> 16] = 0; zs.dead++; continue; }   /* census: a store never restored */
@@ -1071,6 +1396,7 @@ int dc_vm_anon_release(uint32_t va, uint32_t size) {
         afree[nafree++] = f | 0x80000000u;
         n++;
     }
+    if (spr) { tlb_flush_dyn(); slab_reap(); }           /* their parts' 4 KiB entries */
     if (n) {
         tlb_flush_dyn();
         dc_vm_stats.anon_pages -= n; dc_vm_stats.anon_released += n;
@@ -1293,8 +1619,10 @@ int dc_vm_anon_uncarve(void *p) {
     irq_restore(o);
     return 1;
 }
+/* P0/U0 H'7C000000-H'7FFFFFFF is never TLB-translated (SH-4 OC RAM area): a region there gets no miss, so no backing */
+#define VA_OK(va, size) ((va) < 0x7C000000u && (size) <= 0x7C000000u - (va))
 int dc_vm_add_anon(uint32_t va, uint32_t size) {
-    if (nreg >= NREG || !apool || (va & 0xFFFFu) || !size || (size & 0xFFFFu)) return -1;
+    if (nreg >= NREG || !apool || (va & 0xFFFFu) || !size || (size & 0xFFFFu) || !VA_OK(va, size)) return -1;
     uint32_t *apt = calloc(size >> 16, sizeof *apt);
     if (!apt) return -1;
     uint8_t *pst = agrain == DC_VM_FRAME ? calloc(size >> 16, 1) : NULL;   /* NULL = no tracking (1 MiB grain) */
@@ -1309,6 +1637,7 @@ int dc_vm_add_anon(uint32_t va, uint32_t size) {
         r->atw = (uint16_t *)(r->anx + (size >> 16)); r->ars = r->atw + (size >> 16); r->aes = r->ars + (size >> 16); r->fsi = (uint8_t *)(r->aes + (size >> 16));
         r->xwi = r->fsi + (size >> 16);
         if (dc_prof_dump) r->atm = calloc(size >> 16, 2);
+        if ((r->spi = calloc(size >> 16, 4))) { r->spx = r->spi + (size >> 16); r->spl = (uint16_t *)(uintptr_t)(r->spi + 2 * (size >> 16)); }
     }
     r->ashift = 16;
     /* test harness (tools/input/input_engine.c in_anon_pa): reads PS2 data through this live page table */
@@ -1317,7 +1646,7 @@ int dc_vm_add_anon(uint32_t va, uint32_t size) {
     return nreg++;
 }
 int dc_vm_add_anon4k(uint32_t va, uint32_t size) {
-    if (nreg >= NREG || !apool || agrain != DC_VM_FRAME || (va & 0xFFFu) || !size || (size & 0xFFFu)) return -1;
+    if (nreg >= NREG || !apool || agrain != DC_VM_FRAME || (va & 0xFFFu) || !size || (size & 0xFFFu) || !VA_OK(va, size)) return -1;
     uint32_t *apt = calloc(size >> 12, sizeof *apt);
     if (!apt) return -1;
     region_t *r = &reg[nreg];
@@ -1330,7 +1659,8 @@ int dc_vm_add_anon4k(uint32_t va, uint32_t size) {
     return nreg++;
 }
 int dc_vm_add_alias(uint32_t va, int id) {
-    if (nreg >= NREG || id < 0 || id >= nreg || reg[id].kind != K_ANON || (va & ((1u << reg[id].ashift) - 1))) return -1;
+    if (nreg >= NREG || id < 0 || id >= nreg || reg[id].kind != K_ANON || (va & ((1u << reg[id].ashift) - 1))
+        || !VA_OK(va, reg[id].size)) return -1;
     if (reg[id].ashift == 12 && ((va ^ reg[id].va) & 0x3000u)) return -1;    /* same cache colour */
     if (agrain == (1u << 20) && ((va ^ reg[id].va) & 0xFFFFFu)) return -1;   /* same 1 MiB phase as the region */
     reg[nreg] = reg[id];
@@ -1628,7 +1958,6 @@ static int file_refill(region_t *r, uint32_t pg, uint32_t pc) {
 /* May the current thread block here (re-read)? Not with SR.BL, not on a no-block thread (the disc reader), not inside
  * an IRQ, and with interrupts masked only on the EE token holder (game DI: its native waits keep the token, so no other
  * game code runs; dc_ps2k_thread.c). */
-extern kthread_t *volatile dc_ee_run_k __attribute__((weak));
 static int can_block(uint32_t sr) {
     if (sr & 0x10000000u) return DC_VM_F_BL;
     if (is_noblock()) return DC_VM_F_NOBLOCK;
@@ -1684,6 +2013,10 @@ static void miss(irq_t code, irq_context_t *ctx, void *data) {
             ctx->pr = 0;
             ctx->r[15] = (ctx->r[15] - 32) & ~7u;
             ctx->fpscr = pager_fpscr;
+            return;
+        }
+        else if (r->ashift == 16 && r->spi && r->spi[off >> 16]) {   /* SP page: its 4 KiB part */
+            if (!sp_fault(r, off)) fatal_r(DC_VM_F_NOFRAME, "out of ANON frames (demand-backed PS2 memory)", va, ctx);
             return;
         }
         else if (!anon_back(r, off, 0)) { fatal_r(DC_VM_F_NOFRAME, "out of ANON frames (demand-backed PS2 memory)", va, ctx); return; }
@@ -1973,6 +2306,24 @@ static void *anon_rate(void *a) {
                 for (unsigned k = 0; k <= 16; k++) printf(" %lu", (unsigned long)ftrh[k]);
                 printf("\n");
             }
+            if (sps.dm) {
+                unsigned np = 0, nd = 0, nparts = 0;
+                for (int i = 0; i < nreg; i++) {
+                    region_t *r = &reg[i];
+                    int dup = 0;
+                    for (int k = 0; k < i; k++) if (reg[k].spi == r->spi) dup = 1;
+                    if (dup || r->kind != K_ANON || !r->spi) continue;
+                    for (uint32_t pg = 0; pg < r->size >> 16; pg++) np += r->spi[pg] != 0;
+                }
+                for (unsigned d = 0; d < NSPD; d++) if (spd[d].res) { nd++; nparts += (unsigned)__builtin_popcount(spd[d].res); }
+                printf("anon: sp pages %u (%u with %u parts resident in %u slabs) | demoted %lu, part restores %lu (%lu us avg) hits %lu,"
+                       " slot evictions %lu (written back %lu, failed %lu), promoted %lu fallback %lu released %lu, slabs packed %lu shrunk %lu"
+                       " | parts prefetched %lu (%lu ms) hit %lu wasted %lu\n",
+                       np, nd, nparts, nslab, (unsigned long)sps.dm, (unsigned long)sps.pr, (unsigned long)(sps.pr ? sps.ns / 1000u / sps.pr : 0),
+                       (unsigned long)sps.hit, (unsigned long)sps.ev, (unsigned long)sps.wb, (unsigned long)sps.wfail, (unsigned long)sps.pm,
+                       (unsigned long)sps.fb, (unsigned long)sps.rel, (unsigned long)sps.mv, (unsigned long)sps.shrink,
+                       (unsigned long)sps.pf, (unsigned long)(sps.pfns / 1000000u), (unsigned long)sps.pfhit, (unsigned long)sps.pfwaste);
+            }
             if (pfs.pf) printf("anon: prefetch %lu (%lu ms) hit %lu wasted %lu\n", (unsigned long)pfs.pf, (unsigned long)(pfs.ns / 1000000u),
                                (unsigned long)pfs.hit, (unsigned long)pfs.waste);
             if (bg.ev | bg.cheap | bg.sync) printf("anon: bg evict: compressed %lu (%lu ms, IRQs on) cheap %lu sync %lu raced %lu refused %lu, free frames %lu"
@@ -2085,7 +2436,7 @@ int dc_vm_init(void *frame_pool, unsigned nframes) {
 
 int dc_vm_add_direct(uint32_t va, uint32_t phys, uint32_t size, int pgsz, int prot, int cached) {
     uint32_t m = pg_bytes(pgsz) - 1;
-    if (nreg >= NREG || (va & m) || (phys & m) || (size & m)) return -1;
+    if (nreg >= NREG || (va & m) || (phys & m) || (size & m) || !VA_OK(va, size)) return -1;
     region_t *r = &reg[nreg];
     memset(r, 0, sizeof *r);
     r->va = va; r->size = size; r->pa = phys & 0x1FFFFFFFu; r->kind = K_DIRECT; r->pgsz = (uint8_t)pgsz;
@@ -2095,7 +2446,7 @@ int dc_vm_add_direct(uint32_t va, uint32_t phys, uint32_t size, int pgsz, int pr
 }
 
 int dc_vm_add_paged(uint32_t va, uint32_t size, dc_vm_fill_fn sync_fill, dc_vm_fill_fn thread_fill, void *arg) {
-    if (nreg >= NREG || (va & (DC_VM_FRAME - 1)) || !size || (!sync_fill && !thread_fill)) return -1;
+    if (nreg >= NREG || (va & (DC_VM_FRAME - 1)) || !size || (!sync_fill && !thread_fill) || !VA_OK(va, size)) return -1;
     uint32_t np = (size + DC_VM_FRAME - 1) / DC_VM_FRAME;
     uint16_t *pt = malloc(np * sizeof *pt);
     if (!pt) return -1;

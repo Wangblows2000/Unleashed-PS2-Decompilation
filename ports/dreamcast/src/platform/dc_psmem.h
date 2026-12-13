@@ -10,6 +10,8 @@
 /* Loads the window image (tools/make_psdata.py output) from disc path and maps it.
  * Returns 0 on success. */
 int dc_psmem_init(const char *disc_path);
+/* KOS heap free now (bytes); prints a new low-water (see dc_psmem.c). 0 before the ANON pool exists. Thread context. */
+uint32_t dc_psmem_kos_sample(const char *where);
 /* End (PS2 virtual address) of the original malloc heap backed above the window: EndOfHeap(). */
 uint32_t dc_psheap_end(void);
 #endif

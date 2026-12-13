@@ -1363,6 +1363,13 @@ def translate_func(name, body, decls, ret_float):
                     g = DEVIRT.get(f'{a:08X}')
                     if g and g in MASKS and g not in PTMF and g != name: DVI[k2] = g
             a += 4
+    # B56-L: inline tiny translated leaves / tail-call thunks (not in computed-jump functions: their A-labels and jump
+    # tables are address-ordered); the NOSP / DEVIRT site maps follow their jalr entries
+    if INLINE and addr_of is None:
+        ns_ = {id(body[k]) for k in NOSPI}; dv_ = {id(body[k]): g for k, g in DVI.items()}
+        body = inline_calls(name, body)
+        NOSPI = {k for k, b in enumerate(body) if id(b) in ns_}; DVI = {k: dv_[id(b)] for k, b in enumerate(body) if id(b) in dv_}
+        labels = [b[1] for b in body if b[0] == 'label']
     calls = set()
     fs = [num(o[2]) for k2, m2, o in body if k2 == 'ins' and m2 in ('addiu', 'daddiu') and o[:2] == ['sp', 'sp'] and num(o[2]) < 0]
     own = max([-x for x in fs] + [0])
@@ -1379,6 +1386,16 @@ def translate_func(name, body, decls, ret_float):
         if f0_read_after(body, i) or (ret_float and f0_pass_after(body, i)): return None   # f0 result, v0 unchanged
         if not indirect and tgt in KEEPV0 and tgt not in PTMF: return None   # callee never writes v0: unchanged
         return True if not indirect and tgt in PTMF else not (not indirect and tgt in WRET)
+    FWD = []   # B56-S: this function forwards its entry dc_mips_argsp at a tail call
+    def pubsp(tail):
+        """dc_mips_argsp store before a call. EE EABI: a callee reads its stack args 9+ at the sp it is entered with. A
+        tail call (`j G` / computed `jr`) leaving at this function's entry sp hands G the caller's outgoing area: the
+        caller's own dc_mips_argsp, unless this function copied that area (uses_inargs: its copy at r_sp, which also
+        holds its stores there). Leaving with the frame still allocated (split function, G = a tail entry) hands G this
+        frame, as before (build-xlate/REVIEW.md B56-S)."""
+        if tail and not uses_inargs:
+            FWD.append(1); return 'dc_mips_argsp = (u32)r_sp == sp0_ ? argsp_in_ : (u32)r_sp; '
+        return 'dc_mips_argsp = (u32)r_sp; '
     def call(tgt, i, indirect=False, devirt=False):
         # f0 result: read after the call, or handed back by an f32 function (tail `j`, `jal .. jr ra` with f0 intact)
         tail = body[i][1] == 'j'
@@ -1386,8 +1403,8 @@ def translate_func(name, body, decls, ret_float):
         rt = 'f32' if fl else 'u32'
         if not indirect and tgt in PTMF:   # MW pmf-call helper: $t9 = &pmf is a hidden input -> explicit arg
             fn = PTMF[tgt] + ('_f' if fl else '')
-            if fl: return f'dc_mips_argsp = (u32)r_sp; f0 = {fn}((u32)r_t9, ARGS);'
-            return f'dc_mips_argsp = (u32)r_sp; r_v0 = (u64)(s64)(s32){fn}((u32)r_t9, ARGS);'
+            if fl: return f'{pubsp(tail)}f0 = {fn}((u32)r_t9, ARGS);'
+            return f'{pubsp(tail)}r_v0 = (u64)(s64)(s32){fn}((u32)r_t9, ARGS);'
         mk = None if indirect else MASKS.get(tgt)
         # devirt: the predicted callee of an indirect site returns into r_v0 exactly as the resolve path does
         wr = not indirect and not devirt and not fl and tgt in WRET   # 64-bit v0 (argmask column 6): keep the upper half
@@ -1408,21 +1425,22 @@ def translate_func(name, body, decls, ret_float):
             # linked as translations (argmask column 4 = this file's inoffs rule over the callee's extent; SDK-aliased,
             # decomp C/C++ and asm_c callees carry 1), and not an xargs.h GCC-ABI entry. Indirect calls, PTMF helpers,
             # unknown callees (no mask row) and computed tail calls always publish (the other emitters below).
-            sp = '' if ARGSP_SEL and (mk and mk[2] == 0 and not indirect and NAME2F.get(tgt, tgt) not in XARGS or indirect and i in NOSPI) else 'dc_mips_argsp = (u32)r_sp; '
+            sp = '' if ARGSP_SEL and (mk and mk[2] == 0 and not indirect and NAME2F.get(tgt, tgt) not in XARGS or indirect and i in NOSPI) else pubsp(tail)
             if fl: return f'{sp}f0 = {fn}({args});'
             if wr: return f'{sp}r_v0 = {fn}({args});'
             if kv: return f'{sp}{fn}({args});'
             return f'{sp}r_v0 = (u64)(s64)(s32){fn}({args});'
         fn = f'((MIPS_FN_{"F" if fl else "I"})({resolver(i) if indirect else "&" + tgt}))'
         if not indirect: calls.add(tgt)
-        if wr: return f'dc_mips_argsp = (u32)r_sp; r_v0 = ((u64 (*)(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32))&{tgt})(ARGS);'
+        if wr: return f'{pubsp(tail)}r_v0 = ((u64 (*)(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32))&{tgt})(ARGS);'
         args = 'ARGS'
         # EE EABI: arguments 9+ live at the caller's sp+0.. ; publish the caller sp so a callee that reads its
         # incoming argument area (translated: copies it at entry; native: reads it) sees the real values
-        sp = '' if ARGSP_SEL and indirect and i in NOSPI else 'dc_mips_argsp = (u32)r_sp; '
+        sp = '' if ARGSP_SEL and indirect and i in NOSPI else pubsp(tail)
         if fl: return f'{sp}f0 = {fn}({args});'
         if kv: return f'{sp}{fn}({args});'
         return f'{sp}r_v0 = (u64)(s64)(s32){fn}({args});'
+    ICS = {}   # B56-I: body index -> this function's inline-cache variable (hot functions only)
     def resolver(i):
         """Resolve expression for the indirect call at body[i] (jalr / jr). Slot = `lw R, 8+4N(Y)` defining the jump
         register in the same straight-line block (MW virtual call); other definitions (callback, label between)
@@ -1438,13 +1456,15 @@ def translate_func(name, body, decls, ret_float):
                     break
             need = set().union(*[w for sl, w in WIDE_ROWS if slot is None or sl is None or slot in sl])
             if need:   # only the upper halves a reachable row uses (others 0: one mov each)
-                return 'mips_resolve_w((u32)r_jt, ' + ', '.join(f'(u32)(r_{r} >> 32)' if r in need else '0u'
-                                                               for r in ('a1', 'a2', 'a3')) + ')'
+                hs = ', '.join(f'(u32)(r_{r} >> 32)' if r in need else '0u' for r in ('a1', 'a2', 'a3'))
+                if name in HOTIND: return f'mips_ic_w(&{ICS.setdefault(i, f"dc_ic_{name}_{len(ICS)}")}, (u32)r_jt, {hs})'
+                return f'mips_resolve_w((u32)r_jt, {hs})'
+        if name in HOTIND: return f'mips_ic(&{ICS.setdefault(i, f"dc_ic_{name}_{len(ICS)}")}, (u32)r_jt)'
         return 'mips_resolve((u32)r_jt)'
     def tailcall(i=None):
         fn = f'((MIPS_FN_{"F" if ret_float else "I"})({resolver(i)}))'
-        if ret_float: return f'dc_mips_argsp = (u32)r_sp; f0 = {fn}(ARGS);'
-        return f'dc_mips_argsp = (u32)r_sp; r_v0 = (u64)(s64)(s32){fn}(ARGS);'
+        if ret_float: return f'{pubsp(True)}f0 = {fn}(ARGS);'
+        return f'{pubsp(True)}r_v0 = (u64)(s64)(s32){fn}(ARGS);'
     def fold_addr(i, slot=False, S=None):
         """addiu/ori completing a lui-built function address -> `&func_X` (SH-4 address, not the MIPS one): the base
         register holds the same lui value on every path reaching body[i] (lui_states, must). S: the state to use
@@ -1632,12 +1652,12 @@ def translate_func(name, body, decls, ret_float):
                                          if k < ni and r not in LZDROP else '0;') for k, r in enumerate(ARGI)),
             f'  r_gp = 0x{GP:08X}u; r_sp = (u64)(s64)(s32)(u32)(uintptr_t)(frame + {frame - inarg});'
             + (f' memcpy(frame + {frame - inarg}, (const void *)(uintptr_t)dc_mips_argsp, {inarg});   /* incoming stack args */' if uses_inargs else ''),
-            ] + ([f'  dc_trace[dc_trace_i++ & 31] = 0x{(int(m0.group(1), 16) if m0 else 0):08X}u;'] if TRACE else [])
+            ] + (['  const u32 sp0_ = (u32)r_sp, argsp_in_ = dc_mips_argsp;   /* caller\'s area for tail calls (B56-S) */'] if FWD else []) + ([f'  dc_trace[dc_trace_i++ & 31] = 0x{(int(m0.group(1), 16) if m0 else 0):08X}u;'] if TRACE else [])
     # callee half of the selective dc_mips_argsp contract: a body that copies incoming stack args while its own row says
     # column 4 = 0 would read a stale area (its callers skip the store): fail the unit loudly instead
     if ARGSP_SEL and uses_inargs and MASKS.get(NAME2F.get(name, name), (0, 0, 1))[2] == 0:
         head.insert(0, f'#error "mips2c: {name} reads incoming stack args (+{min(inoffs) - own}..+{max(inoffs) - own}) but its argmask column 4 is 0: callers skip dc_mips_argsp"')
-    return '\n'.join(head) + '\n' + body_txt + '\n  return ' + ret + ';\n}\n', calls
+    return ''.join(f'static dc_ic_t {v};\n' for v in ICS.values()) + '\n'.join(head) + '\n' + body_txt + '\n  return ' + ret + ';\n}\n', calls
 
 # MW runtime pointer-to-member call helpers take $t9 (= &pmf) as a hidden input that the universal 8+8 call ABI
 # drops; call sites pass it explicitly to the native equivalents in src/platform/dc_ptmf.c
@@ -1661,6 +1681,20 @@ extern "C" void ps2_di(void); extern "C" void ps2_ei(void); extern "C" int ps2_c
 extern "C" u32 ps2_syscall(s32 num, u32 a0, u32 a1, u32 a2, u32 a3, u32 t0);
 extern "C" void *mips_resolve(u32 addr);
 extern "C" void *mips_resolve_w(u32 addr, u32 hi_a1, u32 hi_a2, u32 hi_a3);
+/* per-site inline cache of a hot computed call (build-xlate/REVIEW.md B56-I): {key, fn} read key, fn, key like
+ * dc_rmemo_get; a miss resolves in dc_ic_miss[_w] (wide_ind.c), which stores the answer only when mips_resolve
+ * memoised that same pointer (exact) */
+typedef struct { volatile u32 key; void *volatile fn; } dc_ic_t;
+extern "C" void *dc_ic_miss(dc_ic_t *ic, u32 addr);
+extern "C" void *dc_ic_miss_w(dc_ic_t *ic, u32 addr, u32 hi_a1, u32 hi_a2, u32 hi_a3);
+static inline __attribute__((always_inline)) void *mips_ic(dc_ic_t *ic, u32 a) {
+    u32 k1 = ic->key; void *f = ic->fn; u32 k2 = ic->key;
+    return __builtin_expect(k1 == a && k2 == a && a != 0, 1) ? f : dc_ic_miss(ic, a);
+}
+static inline __attribute__((always_inline)) void *mips_ic_w(dc_ic_t *ic, u32 a, u32 h1, u32 h2, u32 h3) {
+    u32 k1 = ic->key; void *f = ic->fn; u32 k2 = ic->key;
+    return __builtin_expect(k1 == a && k2 == a && a != 0, 1) ? f : dc_ic_miss_w(ic, a, h1, h2, h3);
+}
 /* always_inline: at -Os GCC kept an out-of-line copy of dc_ee_divf / dc_ee_rsqrtf in 215 units (b17), so a division
  * cost a call and the spills of every live caller-saved register around it (build-sh4/perf/eeinline, docs/SH4_PERF.md).
  * EE / VU division semantics (docs/ABI_AUDIT.md class 8; PCSX2 FPU.cpp checkDivideByZero, VUops.cpp _vuDIV/_vuRSQRT):
@@ -1711,6 +1745,80 @@ KEEPV0 = set()   # functions that never write v0 in the original (argmask.py col
                  # a direct call / tail jump to one leaves the caller's r_v0 as it is (the EE keeps v0 over such a call)
 BZERO = True     # MWCC byte-clear loops -> memset (bzero_loop); MIPS2C_BZERO=0 keeps the loops
 FRET = set()     # functions returning float in f0 (src/game/fret.txt, tools/audit/ret_abi.py): defined with an f32 return
+INLINE = {}      # B56-L (gamelink MIPS2C_INLINE): func -> (tail-call target or None, core [(mn, ops)]) of a tiny translated
+                 # leaf / tail-call thunk; a direct call to it is replaced by its core (+ the call to the target)
+HOTIND = set()   # B56-I (gamelink MIPS2C_HOTIND, src/game/hot_indirect.txt): functions whose computed calls get a
+                 # per-site inline cache
+SYM2F = {}       # config/symbols.txt name -> func_XXXXXXXX (named `jal` operands of src/asm units, B56-L)
+INL_MAX = 4      # B56-L: at most this many core instructions (besides own frame / ra save-restore and nops)
+INL_OPS = {'addiu', 'daddiu', 'addu', 'daddu', 'subu', 'dsubu', 'or', 'ori', 'and', 'andi', 'xor', 'xori', 'nor', 'lui',
+           'sll', 'srl', 'sra', 'dsll', 'dsrl', 'dsra', 'dsll32', 'dsrl32', 'dsra32', 'sllv', 'srlv', 'srav', 'slt',
+           'sltu', 'slti', 'sltiu', 'movz', 'movn', 'move', 'nop', 'lw', 'lh', 'lhu', 'lb', 'lbu', 'ld', 'sw', 'sh',
+           'sb', 'sd', 'lwc1', 'swc1', 'mov.s', 'mtc1', 'mfc1'}
+INL_MEM = {'lw', 'lh', 'lhu', 'lb', 'lbu', 'ld', 'sw', 'sh', 'sb', 'sd', 'lwc1', 'swc1'}
+
+def inline_core(name, seq):
+    """B56-L. seq: [(mnemonic, ops, jump target name or None)] from a function's entry through the delay slot of its
+    first control transfer (the whole flow of a straight-line function). -> (tail-call target or None, core) when it
+    ends in `jr ra` (leaf) or `j G` (tail-call thunk, G != name) and does nothing else than at most INL_MAX plain
+    ALU / load / store / FPR-move instructions (no sp, gp, ra, at, k0, k1 operand; numeric offsets) besides its own
+    balanced frame (`addiu sp, sp, +-K`) and ra saves with matching restores (same slot, same width): the frame lies
+    below the caller's sp (dead memory once it returns) and ra keeps its value, so a call to it behaves exactly as
+    its core followed by the call to G (thunk) or nothing (leaf). None otherwise."""
+    if len(seq) < 2 or len(seq) > INL_MAX + 12: return None
+    (emn, eops, et), d = seq[-2], seq[-1]
+    if emn == 'jr' and eops == ['ra']: tgt = None
+    elif emn == 'j' and et and et != name: tgt = et
+    else: return None
+    fr = 0; saved = {}; core = []
+    W = {'sd': 8, 'ld': 8, 'sq': 16, 'lq': 16, 'sw': 4, 'lw': 4}
+    for mn, ops, t in seq[:-2] + [d]:
+        if mn in BRANCH or t is not None: return None
+        if mn in ('addiu', 'daddiu') and ops[:2] == ['sp', 'sp'] and len(ops) == 3:
+            fr += num(ops[2]); continue
+        m = re.fullmatch(r'(-?(?:0x[0-9A-Fa-f]+|\d+))\(sp\)', ops[1]) if len(ops) == 2 and ops[0] == 'ra' else None
+        if m and mn in W:
+            k = fr + num(m.group(1))
+            if mn[0] == 's': saved[k] = W[mn]
+            elif saved.get(k) != W[mn]: return None
+            continue
+        if mn not in INL_OPS: return None
+        if mn != 'nop' and len(ops) != (2 if mn in INL_MEM or mn in ('lui', 'move', 'mov.s', 'mtc1', 'mfc1') else 3): return None
+        if any(re.search(r'\b(sp|gp|ra|at|k0|k1)\b', o) for o in ops): return None
+        if mn in INL_MEM and (len(ops) != 2 or not re.fullmatch(r'-?(?:0x[0-9A-Fa-f]+|\d+)\(\w+\)', ops[1])): return None
+        if mn == 'lui' and (len(ops) != 2 or not re.fullmatch(r'-?(?:0x[0-9A-Fa-f]+|\d+)', ops[1])): return None
+        if mn == 'nop': continue
+        if mn == 'move':
+            if len(ops) != 2: return None
+            mn, ops = 'or', ops + ['zero']
+        core.append((mn, list(ops)))
+    if fr != 0 or len(core) > INL_MAX: return None
+    return tgt, core
+
+def inline_calls(name, body):
+    """B56-L: `jal F; d` -> `d; <F's core>; [jal G; nop]` and `j F; d` -> `d; <F's core>; j G; nop` (thunk) or
+    `d; <core>; jr ra; nop` (leaf) for F in INLINE, repeated for a thunk's target. MIPS semantics are unchanged (the
+    delay slot runs before the callee); the call to G is then emitted with G's own mask row, WRET / KEEPV0 flags,
+    stale-argument and dc_mips_argsp rules, i.e. as F's translation calls it, from the caller's sp. Entries other than
+    the moved delay slots keep their identity (the NOSP / DEVIRT site maps)."""
+    for _ in range(4):
+        nb = []; ch = False; i = 0
+        while i < len(body):
+            b = body[i]
+            if b[0] == 'ins' and b[1] in ('jal', 'j') and b[2] and i + 1 < len(body) and body[i + 1][0] == 'ins' \
+                    and body[i + 1][1] not in BRANCH:
+                f = b[2][0]; f = f if f in INLINE else SYM2F.get(f, f)
+                q = INLINE.get(f)
+                if q and f != name and b[2][0] != name:
+                    tgt, core = q
+                    nb.append(body[i + 1]); nb += [('ins', mn, list(o)) for mn, o in core]
+                    if tgt: nb += [('ins', b[1], [tgt]), ('ins', 'nop', [])]
+                    elif b[1] == 'j': nb += [('ins', 'jr', ['ra']), ('ins', 'nop', [])]
+                    i += 2; ch = True; continue
+            nb.append(b); i += 1
+        body = nb
+        if not ch: break
+    return body
 
 def gcc_slots(regs, wide):
     """GCC SH-4 argument slots for MW integer argument registers `regs`: a 64-bit argument (MW: one GPR) takes two
@@ -1745,6 +1853,24 @@ def load_tables():
         for l in open(sy):
             m = re.match(r'\s*(\w+)\s*=\s*0x([0-9A-Fa-f]+)\s*;', l)
             if m: NAME2F[m.group(1)] = f'func_{int(m.group(2), 16):08X}'
+    INLINE.clear(); fi = os.environ.get('MIPS2C_INLINE')   # gamelink: tiny translated leaves / thunks (B56-L)
+    if fi and os.path.exists(fi):
+        for l in open(fi):
+            p = l.rstrip('\n').split('\t')
+            if len(p) != 3: continue
+            core = []
+            for x in (p[2].split('|') if p[2] else []):
+                q = x.split(None, 1); core.append((q[0], [o.strip() for o in q[1].split(',')] if len(q) > 1 else []))
+            INLINE[p[0]] = (None if p[1] == '-' else p[1], core)
+    HOTIND.clear(); fh = os.environ.get('MIPS2C_HOTIND')   # gamelink: src/game/hot_indirect.txt (B56-I)
+    if fh and os.path.exists(fh): HOTIND.update(p[0] for p in (l.split('#')[0].split() for l in open(fh)) if p)
+    SYM2F.clear()
+    if INLINE:
+        sy = os.path.join(here, '..', '..', '..', 'config', 'symbols.txt')
+        if os.path.exists(sy):
+            for l in open(sy):
+                m = re.match(r'\s*(\w+)\s*=\s*0x([0-9A-Fa-f]+)\s*;', l)
+                if m: SYM2F[m.group(1)] = f'func_{int(m.group(2), 16):08X}'
     fa = os.environ.get('MIPS2C_FUNCS')   # file of PS2 function start addresses (written by gamelink.py)
     if fa and os.path.exists(fa): FUNCS = {int(l, 16) for l in open(fa) if l.strip()}
     WIDE_ROWS.clear()

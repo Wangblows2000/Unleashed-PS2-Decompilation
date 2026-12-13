@@ -12,7 +12,10 @@ B    := $(ROOT)/build-pvr/stress
 VB   := $(ROOT)/build-vu1/sh4/O2
 GEN  := $(foreach i,00 01 02 03 04 05 06 07,$(VB)/vu1_gen_$(i).o) $(VB)/vu1_gen_tab.o
 # Variants: V = name suffix (objects in obj$(V)/, ELF stress$(V).elf), XFLAGS = extra -D for every object, e.g.
-#   make -C tests/stress V=_big XFLAGS=-DTA_POOL_ENTRIES=65536        (2 MiB TA pool: no mid-frame flushes)
+#   make -C tests/stress V=_big XFLAGS='-DTA_POOL_ENTRIES=32768 -DDC_GS_PVR_VBUF=1835008'
+#        (1 MiB TA pool: no mid-frame flushes up to 1,184 KiB of input per scene; the vertex buffer must hold the pool
+#        x 3/2 + 160 KiB of streaming + 16 KiB (gs_pvr.c asserts), here 1,792 KiB per buffer set, ~3 MiB texture RAM
+#        left. A 2 MiB pool would need 3,328 KiB, past the 4 MiB half with the OPBs and the framebuffer.)
 #   make -C tests/stress V=_p0 XFLAGS='-DSTRESS_PHASES=1 -DPHASE_FRAMES=12 -DWARM=4'
 # PVRSRC: where gs_pvr.c / pvr_ta.c (and their headers) come from; WIP copies: PVRSRC=$(ROOT)/build-pvr/wip
 # (src/pvr holds tested states only)

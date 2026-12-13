@@ -5,6 +5,7 @@
  *  VBLANK_START (2) and VBLANK_END (3) both fire at the DC vblank.
  *  Syscall numbers/contracts follow ps2sdk ee/kernel (syscallnr.h, kernel.S); negative numbers = "i" variants. */
 #include "dc_ps2k.h"
+#include "../mem/dc_vmem.h"   /* dc_vm_tcg_self: page-in fills in handlers save / restore the translated-call globals */
 #include <kos.h>
 #include <kos/thread.h>
 #include <kos/sem.h>
@@ -219,6 +220,7 @@ extern volatile uint32_t dc_mips_argsp;   /* dc_mips_rt.c: translated caller's s
 extern volatile uint32_t dc_wide_hi[4];   /* wide_ind.c: upper argument halves published by mips_resolve_w */
 static void *intc_thread(void *p) {
     (void)p;
+    dc_vm_tcg_self();
     for (;;) {
         /* This top-priority thread preempts the EE thread holding the CPU token at ANY instruction, e.g. between
          * a translated caller's `dc_mips_argsp = sp` and the callee's entry copy of its stack args. Handlers run

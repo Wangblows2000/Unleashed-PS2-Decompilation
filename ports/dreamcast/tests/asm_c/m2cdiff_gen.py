@@ -23,6 +23,7 @@ DEF = re.compile(r'^extern "C" (u32|u64|f32) (\w+)\((.*)\) \{$', re.M)
 CAST = re.compile(r'\(\((u32|f32|u64) \(\*\)\(([^()]*)\)\)&(\w+)\)\(')
 FNP = re.compile(r'\(\(MIPS_FN_([IF])\)\(&(\w+)\)\)\(')
 RES = re.compile(r'\(\(MIPS_FN_([IF])\)\(mips_resolve(_w)?\(')
+RESIC = re.compile(r'\(\(MIPS_FN_([IF])\)\(mips_ic(_w)?\(&\w+, ')   # mips2c B56-I per-site inline cache: same arguments after &ic
 FRAME = re.compile(r'u8 frame\[(\d+)\] __attribute__\(\(aligned\((?:16|4)\)\)\);')   # 4: no 128-bit frame access (mips2c B55-R)
 U8F8 = ', '.join(['u32'] * 8 + ['f32'] * 8)
 stubs = {}     # stub name -> (rt, [arg types], callee)
@@ -38,11 +39,54 @@ S1 = os.environ.get('M2CDIFF_S1') == '1'
 S1CALL = re.compile(r'&H_[a-z]_[if]*_\w+\)+\(|h_resolve(?:_w)?_[IF]\(')
 S1DEF = ('#define S1_CLOBBER (r_a0 = r_a1 = r_a2 = r_a3 = r_t0 = r_t1 = r_t2 = r_t3 = 0x5A5A00005A5A0001ull, '
          'f12 = f13 = f14 = f15 = f16 = f17 = f18 = f19 = -1.25e-3f)\n')
+# M2CDIFF_INLINE=<inline.txt> (mips2c B56-L, gamelink build/game/inline.txt): a stub of a callee listed there is
+# transparent: it runs the callee's core (translated by M2CDIFF_MIPS2C's simple(), default tools/mips2c.py) on its
+# arguments, then records the call of its tail-call target with the target's mask row (callee view applied) or returns
+# v0 / f0 (leaf). A translator that inlines those callees (B) then compares equal to one that calls them (A) where the
+# inlining is exact; registers the core writes stay visible to B's caller only (A's call returns them unchanged).
+INL = {}; M = None
+if os.environ.get('M2CDIFF_INLINE'):
+    import importlib.util
+    mp = os.environ.get('M2CDIFF_MIPS2C', os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'tools', 'mips2c.py'))
+    sp_ = importlib.util.spec_from_file_location('mips2c', mp); M = importlib.util.module_from_spec(sp_)
+    sys.modules['mips2c'] = M; sp_.loader.exec_module(M)
+    os.environ['MIPS2C_INLINE'] = os.environ['M2CDIFF_INLINE']; M.load_tables(); INL = dict(M.INLINE)
+def chain(f):   # an inlinable callee's composed core (thunk chains followed like the translator's passes) and final target
+    tgt, core = INL[f]; core = list(core); hop = 0
+    while tgt and tgt in INL and hop < 16: tgt, c2 = INL[tgt]; core += list(c2); hop += 1
+    return tgt, core
+# inlinable callees that leave v0 unchanged on MIPS (no core op writes v0; a thunk chain ending in a KEEPV0 callee):
+# B's caller keeps its v0 (the translator emits the forwarded call without a v0 result); A's call of F is rewritten the
+# same way in both variants (MIPS: v0 after `jal F` is the caller's), not a B difference
+KVF = set()
+for f_ in INL:
+    t_, c_ = chain(f_)
+    if all(not o or o[0] != 'v0' or mn in M.INL_MEM - {'lw', 'lh', 'lhu', 'lb', 'lbu', 'ld', 'lwc1'} for mn, o in c_) and (not t_ or t_ in M.KEEPV0):
+        KVF.add(f_)
+KVC = re.compile(r'r_v0 = \(u64\)\(s64\)\(s32\)(?=\(\(u32 \(\*\)\([^)]*\)\)&(func_\w+)\)\()')
 VIEW = {}
 if os.environ.get('M2CDIFF_VIEW'):
     for l in open(os.environ['M2CDIFF_VIEW']):
         q = l.split()
         if q: VIEW[q[0]] = (int(q[1]), int(q[2]), int(q[3]) if len(q) > 3 else 1)   # [3]: reads dc_mips_argsp
+    # named callees (config/symbols.txt, e.g. sq_pushstring = func_00116C00) take their address's row, as in mips2c
+    sy_ = os.path.join('..', '..', 'config', 'symbols.txt')   # run from ports/dreamcast (run_m2cdiff.sh)
+    if os.path.exists(sy_):
+        for l in open(sy_):
+            m_ = re.match(r'\s*(\w+)\s*=\s*0x([0-9A-Fa-f]+)\s*;', l)
+            if m_ and f'func_{int(m_.group(2), 16):08X}' in VIEW and m_.group(1) not in VIEW: VIEW[m_.group(1)] = VIEW[f'func_{int(m_.group(2), 16):08X}']
+
+# thunks whose final target reads dc_mips_argsp (callee view column 4 = 1 / no row): on MIPS the thunk restores sp before
+# `j G`, so G's incoming area is the caller's; B's forwarded call publishes the caller's sp. A call of such a thunk gets
+# the same publication in both variants (A's own row may say 0: argmask column 4 covers the thunk's extent only)
+APF = {f_ for f_ in INL if VIEW and (lambda t_: t_ and (t_ not in VIEW or VIEW[t_][2] == 1))(chain(f_)[0])}
+APC = re.compile(r'&(func_[0-9A-F]{8})\)\(')
+def apub(src):
+    ls = src.split('\n')
+    for k, l in enumerate(ls):
+        if 'dc_mips_argsp = (u32)r_sp;' not in l and any(f in APF for f in APC.findall(l)) and not l.lstrip().startswith(('extern', '#', 'typedef')):
+            ls[k] = l[:len(l) - len(l.lstrip())] + 'dc_mips_argsp = (u32)r_sp; ' + l.lstrip()
+    return '\n'.join(ls)
 
 def sig(rt, args):
     a = [x.strip() for x in args.split(',')] if args.strip() not in ('', 'void') else []
@@ -55,9 +99,15 @@ def stub(rt, args, callee):
 
 def rewrite(src):
     defs = DEF.findall(src)
+    if KVF: src = KVC.sub(lambda m: '' if m.group(1) in KVF else m.group(0), src)
+    if APF: src = apub(src)
+    # B56-S: a tail call at the entry sp forwards the caller's dc_mips_argsp; the harness has no MIPS caller frame (the
+    # function under test is entered with a constant), so the forwarded value compares as the frame pointer it replaced
+    src = src.replace('(u32)r_sp == sp0_ ? argsp_in_ : (u32)r_sp', '(u32)r_sp')
     src = CAST.sub(lambda m: f'(({m.group(1)} (*)({m.group(2)}))&{stub(m.group(1), m.group(2), m.group(3))})(', src)
     src = FNP.sub(lambda m: f'((MIPS_FN_{m.group(1)})(&{stub("u32" if m.group(1) == "I" else "f32", U8F8, m.group(2))}))(', src)
     src = RES.sub(lambda m: f'((MIPS_FN_{m.group(1)})(h_resolve{m.group(2) or ""}_{m.group(1)}(', src)
+    src = RESIC.sub(lambda m: f'((MIPS_FN_{m.group(1)})(h_resolve{m.group(2) or ""}_{m.group(1)}(', src)
     src, nf = FRAME.subn(lambda m: f'HFrame hf_({m.group(1)}); u8 *frame = hf_.p;', src)
     if nf != len(defs): raise SystemExit(f'm2cdiff_gen: {nf} frames for {len(defs)} functions')
     if S1:
@@ -66,7 +116,7 @@ def rewrite(src):
             if S1CALL.search(l) and l.rstrip().endswith(';') and not l.lstrip().startswith(('extern', '#', 'typedef')): ls[k] = l + ' S1_CLOBBER;'
         src = '\n'.join(ls)
     body = src.split('#define ULD_R', 1)[-1]
-    if re.search(r'mips_resolve(_w)?\(', body): raise SystemExit('m2cdiff_gen: unrewritten mips_resolve call')
+    if re.search(r'mips_resolve(_w)?\(|mips_ic(_w)?\(&', body): raise SystemExit('m2cdiff_gen: unrewritten mips_resolve call')
     for _, n, _ in defs:
         src = re.sub(r'&' + n + r'\b', '&HADDR_' + n, src); dummies.add('HADDR_' + n)
     decl = ''.join(f'extern "C" void HADDR_{n}(void);\n' for _, n, _ in defs)
@@ -103,8 +153,56 @@ for u in units:
         fns.append((u, n, rt, plist(pa), plist(pb)))
 
 def cid(n): return zlib.crc32(n.encode()) & 0xFFFFFFFF
+def tstub(n, rt, a, callee):   # transparent stub of an inlinable callee (M2CDIFF_INLINE)
+    tgt, core = INL[callee]
+    ii = [k for k, t in enumerate(a) if t == 'u32']; fi = [k for k, t in enumerate(a) if t == 'f32']
+    sl = next((x for x in (M.gcc_slots(M.ARGI[:k], M.WIDE.get(callee, set())) for k in range(9)) if len(x) == len(ii)), None)
+    if sl is None: raise SystemExit(f'm2cdiff_gen: {n}: {len(ii)} int slots match no argument count of {callee}')
+    ps = ', '.join(f'{t} a{k}' for k, t in enumerate(a)) or 'void'
+    L = [f'extern "C" {rt} {n}({ps}) {{', '  u64 ' + ', '.join(f'r_{r} = 0' for r in M.REGS if r != 'zero') + ';',
+         '  u64 hi = 0, lo = 0, hi1 = 0, lo1 = 0; int fcc = 0; f32 acc = 0; (void)hi; (void)lo; (void)hi1; (void)lo1; (void)fcc; (void)acc;',
+         '  f32 ' + ', '.join(f'f{k} = 0' for k in range(32)) + ';']
+    for (kd, r), k in zip(sl, ii):
+        L.append({'one': f'  r_{r} = (u64)(s64)(s32)a{k};', 'lo': f'  r_{r} = (r_{r} & ~0xFFFFFFFFull) | a{k};',
+                  'hi': f'  r_{r} = (r_{r} & 0xFFFFFFFFull) | ((u64)a{k} << 32);', 'pad': ''}[kd])
+    L += [f'  f{12 + j} = a{k};' for j, k in enumerate(fi)]
+    M.KNOWN.clear()
+    tgt, core = chain(callee)   # chained thunks: the translator splices them pass by pass; follow to the end
+    hi = {}; pre = []
+    for mn, o in core:   # lui + addiu/ori of a function start -> &func_X, as the translator folds it (address dummy)
+        v = None
+        if mn in ('addiu', 'ori') and len(o) == 3 and o[1].strip() in hi and M.FUNCS:
+            v = ((hi[o[1].strip()] << 16) + (M.num(o[2]) if mn == 'addiu' else M.num(o[2]) & 0xFFFF)) & 0xFFFFFFFF
+        if v in M.FUNCS:
+            f = f'func_{v:08X}'; dummies.add(f); pre.append(f'extern "C" void {f}(void);')
+            L.append(f'  r_{o[0].strip()} = (u64)(s64)(s32)(u32)(uintptr_t)&{f};')
+        else: L.append('  ' + M.simple(mn, list(o)))
+        if o: hi.pop(o[0].strip(), None)
+        if mn == 'lui': hi[o[0].strip()] = M.num(o[1]) & 0xFFFF
+    if tgt:
+        # the inlining caller calls G with G's row cut like x_trunc at its site: trailing arguments that are leftovers
+        # drop; defined there = what this call passed to F (its non-stale prefix) and what the core writes
+        mk = M.MASKS.get(tgt, (8, 8, 1)); wg = M.WIDE.get(tgt, ())
+        dn = {r for kd, r in sl} | {f'f{12 + j}' for j in range(len(fi))} | {o[0] for mn, o in core if o and mn not in M.INL_MEM - {'lw', 'lh', 'lhu', 'lb', 'lbu', 'ld', 'lwc1'}}
+        gi, gf = mk[0], mk[1]
+        while gi > 0 and M.ARGI[gi - 1] not in dn and M.ARGI[gi - 1] not in wg: gi -= 1
+        while gf > 0 and f'f{11 + gf}' not in dn: gf -= 1
+        mk = (gi, gf); slg = M.gcc_slots(M.ARGI[:gi], wg)
+        iv = [{'one': f'(u32)r_{r}', 'lo': f'(u32)r_{r}', 'hi': f'(u32)(r_{r} >> 32)', 'pad': '0u'}[kd] for kd, r in slg]
+        fv = [f'f{12 + j}' for j in range(mk[1])]
+        if tgt in VIEW: iv, fv = iv[:VIEW[tgt][0]], fv[:VIEW[tgt][1]]
+        ap = VIEW[tgt][2] if tgt in VIEW else 1
+        L.append(f'  u32 i_[] = {{{", ".join(iv) or "0"}}}; f32 f_[] = {{{", ".join(fv) or "0"}}};')
+        call = f'h_call_v(0x{cid(tgt):08X}u, \'{rt[0]}\', i_, {len(iv)}, f_, {len(fv)}, {ap})'
+        if tgt in M.KEEPV0 and rt != 'f32':   # G never writes v0: F's v0 is what the core left (MIPS)
+            L.append(f'  {call}; return {"(u32)" if rt == "u32" else ""}r_v0;')
+        else: L.append({'u32': f'  return (u32){call};', 'u64': f'  return {call};', 'f32': f'  return h_f32({call});'}[rt])
+    else: L.append({'u32': '  return (u32)r_v0;', 'u64': '  return r_v0;', 'f32': '  return f0;'}[rt])
+    return '\n'.join(pre + L + ['}'])
 S = ['#include "m2cdiff_rt.h"']
+if INL: S.append('typedef int8_t s8; typedef uint8_t u8; typedef int16_t s16; typedef uint16_t u16; typedef int32_t s32; typedef int64_t s64;')
 for n, (rt, a, callee) in sorted(stubs.items()):
+    if callee in INL: S.append(tstub(n, rt, a, callee)); continue
     ii = [f'a{k}' for k, t in enumerate(a) if t == 'u32']; ff = [f'a{k}' for k, t in enumerate(a) if t == 'f32']
     if callee in VIEW: ii, ff = ii[:VIEW[callee][0]], ff[:VIEW[callee][1]]
     ps = ', '.join(f'{t} a{k}' for k, t in enumerate(a)) or 'void'

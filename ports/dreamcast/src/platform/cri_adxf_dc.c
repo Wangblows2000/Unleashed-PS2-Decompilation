@@ -19,8 +19,8 @@
  *  - OpenAfs: the entry's first sector (DCZ1 header: inflated size) is read asynchronously, queued ahead of bulk
  *    transfers; IsOpenDone is 1 at once (CRI: AFS entry opens need no disc access), size queries, ReadNw and
  *    Close wait for the header (synchronous results). The read
- *    covers the first ZSLOT_SCT sectors when the shared prefetch buffer is free (see open prefetch); what it
- *    read is used as the start of the stream (no sector is read twice).
+ *    covers the first ZSLOT_SCT sectors when the shared prefetch buffer exists (carved while a load runs) and is free
+ *    (see open prefetch); what it read is used as the start of the stream (no sector is read twice).
  * Differences vs CRI: buffers need not be 64-byte aligned (CRI returns -3; DMA needs 32, others bounce);
  * partial reads: a 'DCZ1' entry (<= 64 KiB) read from offset 0 is decoded only up to the requested end, straight into
  * the caller's buffer; a read from a later offset decodes the entry once into a cache (zcache); a 'DCZ2' entry decodes
@@ -106,6 +106,8 @@ struct ADXF_OBJ {
     int      skipped;          /* current read had DCZ2 SKIP bytes (zero, not in the file): its pages are not file-backed */
     int32_t  ptid, flid;       /* AFS entry (ptid -1: ADXF_Open by name) */
     uint32_t pf_sct;           /* > 0: sectors [0, pf_sct) of the entry are in g_pf (open prefetch) */
+    uint8_t *hdr;              /* entry sector 0 (OpenAfs header read; DCZ1 stream start, DCZ2 segment table): one sector,
+                                * 32-byte aligned, allocated by the slot's first OpenAfs and kept with the slot */
     uint64_t t_start, last_poll;
 #ifdef _arch_dreamcast
     dc_disc_req hreq, rreq;
@@ -115,12 +117,11 @@ struct ADXF_OBJ {
 
 static PART  g_part[ADXF_PART_MAX];
 static struct ADXF_OBJ g_file[ADXF_FILE_MAX];
-static uint8_t g_hdr[ADXF_FILE_MAX][ADXF_SCT_SIZE] __attribute__((aligned(32)));   /* entry sector 0 per handle */
 static char  g_root[128];
 static dc_inflate_ctx g_zctx;  /* worker (DC) / caller (host) only */
 
 ADXF_DcStats adxf_stats;
-#define HDR(f) g_hdr[(f) - g_file]
+#define HDR(f) ((f)->hdr)
 
 void ADXF_DcSetRoot(const char *root) {
     strncpy(g_root, root ? root : "", sizeof g_root - 1);
@@ -324,9 +325,11 @@ static void finish(ADXF f, int st) {
  * until its first span has been inflated (or Close); a concurrent open falls back to a 1-sector header read.
  * The boot read-ahead (below) fills up to PF_SCT sectors of the same buffer before the open. */
 #define PF_SCT 32            /* 64 KiB: whole entry for 6 of the 10 boot files (7..23 sectors), head of the rest */
-static uint8_t g_pf[PF_SCT * ADXF_SCT_SIZE] __attribute__((aligned(32)));
 #ifdef _arch_dreamcast
+static uint8_t *g_pf;                  /* PF_SCT sectors (one 64 KiB frame), carved on demand: pf_get / adxf_bufs_idle */
 static dc_disc_req g_ra_req[2];        /* boot read-ahead: A = sectors [0, ZSLOT_SCT), B = [ZSLOT_SCT, PF_SCT) */
+#else
+static uint8_t g_pf[PF_SCT * ADXF_SCT_SIZE] __attribute__((aligned(32)));
 #endif
 static void ra_kick(int32_t ptid, int32_t after);
 static ADXF g_pf_owner;
@@ -350,9 +353,20 @@ typedef struct {
     const uint8_t *head;                   /* sectors [0, s0) of the entry */
     int first, err, pf;
 } ZSRC;
-static uint8_t g_ring[NZSLOT][ZSLOT_SCT * ADXF_SCT_SIZE] __attribute__((aligned(32)));
 #ifdef _arch_dreamcast
+/* The ring (NZSLOT x 32 KiB = two 64 KiB frames, two slots each) and g_pf are not .bss: an inflate job carves both from
+ * the ANON pool (ring_get), the boot read-ahead carves g_pf (ra_kick), and both go back after ADXF_IDLE_MS without a job
+ * (worker, adxf_bufs_idle). An open uses the prefetch only while g_pf exists (a load is running); otherwise it reads
+ * the header sector alone. DR gameplay runs no inflate job (b53: adxf thread 0 ms per PROF window), so it holds none
+ * of their 192 KiB (3 frames; .bss before i13, docs/MEMORY_FIT.md section 21). Stored-entry reads (ADX / movie
+ * streaming by DMA into the caller's buffer) and file-page re-reads (dc_vmem buffers) never used them. */
+typedef char ring_two_slots_per_frame[2u * ZSLOT_SCT * ADXF_SCT_SIZE == 65536u && NZSLOT % 2 == 0 ? 1 : -1];
+static uint8_t *g_rf[NZSLOT / 2];
+#define RING(s) (g_rf[(s) >> 1] + ((s) & 1u) * (ZSLOT_SCT * ADXF_SCT_SIZE))
 static dc_disc_req g_sreq[NZSLOT];
+#else
+static uint8_t g_ring[NZSLOT][ZSLOT_SCT * ADXF_SCT_SIZE] __attribute__((aligned(32)));
+#define RING(s) g_ring[s]
 #endif
 
 static uint32_t chunk_sct(const ZSRC *z, uint32_t c) {   /* sectors of chunk c (chunk 0 starts at entry sector s0) */
@@ -366,10 +380,10 @@ static void slot_fetch(ZSRC *z) {                       /* issue the next chunk 
     memset(r, 0, sizeof *r);
     r->lba = z->f->io->f.lba + z->f->base_sct + z->s0 + c * ZSLOT_SCT;
     r->nsct = chunk_sct(z, c);
-    r->buf = g_ring[s];
+    r->buf = RING(s);
     if (dc_disc_submit(r, 0)) z->err = 1;
 #else
-    if (io_read_sct(z->f->io, z->f->base_sct + z->s0 + c * ZSLOT_SCT, chunk_sct(z, c), g_ring[s])) z->err = 1;
+    if (io_read_sct(z->f->io, z->f->base_sct + z->s0 + c * ZSLOT_SCT, chunk_sct(z, c), RING(s))) z->err = 1;
 #endif
 }
 static void slot_drain(ZSRC *z) {                       /* wait for every issued slot (ring reuse / cancel) */
@@ -406,7 +420,7 @@ static int zrefill(void *user, const uint8_t **p, size_t *n) {
     len = z->total - off < ZSLOT_SCT * ADXF_SCT_SIZE ? z->total - off : ZSLOT_SCT * ADXF_SCT_SIZE;
     z->f->jdone = (uint32_t)((uint64_t)z->f->jsct * c / z->nchunks);   /* progress estimate (GetNumReadSct) */
     z->f->nread_sct = z->f->jdone;
-    *p = g_ring[c % NZSLOT]; *n = len;
+    *p = RING(c % NZSLOT); *n = len;
     return 0;
 }
 
@@ -424,6 +438,28 @@ static void pbuf_free(void *p) {
 #endif
     free(p);
 }
+#ifdef _arch_dreamcast
+static struct { uint32_t ring, pf, idle; } g_bufs;     /* carves of the ring / g_pf, idle hand-backs */
+static void *dma_buf(uint32_t n) {                     /* ANON carve (64 KiB aligned), else KOS heap, 32-byte aligned (no bounce) */
+    void *p = dc_vm_anon_carve(n);
+    return p ? p : memalign(32, n);
+}
+static int pf_get(void) {                              /* under g_am; 1 = g_pf is there */
+    if (!g_pf && (g_pf = (uint8_t *)dma_buf(PF_SCT * ADXF_SCT_SIZE))) g_bufs.pf++;
+    return g_pf != 0;
+}
+static int ring_get(void) {                            /* inflate job (worker: the ring's only user); 0 ok */
+    for (unsigned k = 0; k < NZSLOT / 2; k++)
+        if (!g_rf[k]) {
+            if (!(g_rf[k] = (uint8_t *)dma_buf(2u * ZSLOT_SCT * ADXF_SCT_SIZE))) { printf("ADXF: no memory for the read ring\n"); return -1; }
+            g_bufs.ring++;
+        }
+    mutex_lock(&g_am); pf_get(); mutex_unlock(&g_am);  /* a load runs: the next opens of it prefetch (optional) */
+    return 0;
+}
+#else
+#define ring_get() 0
+#endif
 
 /* Inflates entry bytes [0, cap) into dst (cap = size_byte: the whole entry; less: a 'DCZ1' head, the decoder stops
  * there). 0 ok. */
@@ -444,6 +480,7 @@ static int inflate_entry(ADXF f, uint8_t *dst, int zero_skips, uint32_t cap) {
     if (f->pf_sct) { z.s0 = f->pf_sct; z.head = g_pf; z.pf = 1; adxf_stats.pf_hits++; }   /* open prefetch */
     nsct = (z.total + ADXF_SCT_SIZE - 1) / ADXF_SCT_SIZE;
     z.nchunks = nsct > z.s0 ? (nsct - z.s0 + ZSLOT_SCT - 1) / ZSLOT_SCT : 0;
+    if (z.nchunks && ring_get()) { if (z.pf) pf_release(f); return -1; }
     while (z.next < z.nchunks && z.next < NZSLOT) slot_fetch(&z);
     r = cap < f->size_byte ? dc_inflate_head(&g_zctx, dst, cap, zrefill, &z) : dc_inflate_ex(&g_zctx, dst, f->size_byte, 0, 0, zrefill, &z);
     slot_drain(&z);
@@ -502,11 +539,11 @@ static void r_fetch(RSRC *z) {
         dc_disc_req *r = &g_sreq[s];
         dc_disc_wait(r);                                /* a chunk of an earlier span read but never consumed */
         memset(r, 0, sizeof *r);
-        r->lba = z->f->io->f.lba + z->sct0 + c * ZSLOT_SCT; r->nsct = n; r->buf = g_ring[s];
+        r->lba = z->f->io->f.lba + z->sct0 + c * ZSLOT_SCT; r->nsct = n; r->buf = RING(s);
         if (dc_disc_submit(r, 0)) z->err = 1;
     }
 #else
-    if (io_read_sct(z->f->io, z->sct0 + c * ZSLOT_SCT, n, g_ring[s])) z->err = 1;
+    if (io_read_sct(z->f->io, z->sct0 + c * ZSLOT_SCT, n, RING(s))) z->err = 1;
 #endif
 }
 static int r_wait(RSRC *z) {                            /* chunk cur is in its slot (DMA finished) */
@@ -549,7 +586,7 @@ static int rrefill(void *user, const uint8_t **p, size_t *n) {
         if (z->err || z->cur >= z->nchunks) { z->err = 1; return 1; }
     }
     if (z->cur >= z->nchunks || r_wait(z)) { z->err = 1; return 1; }
-    *p = g_ring[(z->base + z->cur) % NZSLOT] + (z->pos - cb);
+    *p = RING((z->base + z->cur) % NZSLOT) + (z->pos - cb);
     ce = ce < z->seg_end ? ce : z->seg_end;
     *n = ce - z->pos; z->pos = ce;
     return 0;
@@ -641,6 +678,7 @@ static int inflate_segments(ADXF f, uint8_t *dst, uint32_t lo, uint32_t hi, int 
         if (nx.f && !nx.err && nx.sct0 == z.sct0 && nx.nsct == z.nsct) z = nx;   /* read ahead during the last span */
         nx.f = 0; z.nx = 0;
         if (span_next(f, h, ns, j + 1, lo, hi, hn, &nx)) { nx.base = (z.base + z.nchunks) % NZSLOT; z.nx = &nx; }
+        if ((z.nchunks || z.nx) && ring_get()) { rc = -1; break; }
         while (z.next < z.nchunks && z.next < NZSLOT) r_fetch(&z);
         r_ahead(&z);
         for (; k <= j; k++) {
@@ -737,11 +775,13 @@ static void yield_cpu(void) { thd_pass(); }
  * thread (vblank -> intc/EE thread) waits for the next tick whether the worker or the KOS idle task (arch_sleep)
  * holds the CPU, so the worker only uses time that would be idle. Kept as a test hook. */
 int adxf_dc_yield_bytes = 0;
+#define ADXF_IDLE_MS 3000      /* no job this long (loads have 0.3-3 s CPU gaps between files): carved buffers go back */
+static void adxf_bufs_idle(void);
 static void *worker(void *arg) {
     (void)arg;
     for (;;) {
         ADXF f;
-        sem_wait(&g_wsem);
+        while (sem_wait_timed(&g_wsem, ADXF_IDLE_MS) < 0) adxf_bufs_idle();
         g_zctx.yield = adxf_dc_yield_bytes ? yield_cpu : 0; g_zctx.yield_bytes = (uint32_t)adxf_dc_yield_bytes;
         mutex_lock(&g_am);
         f = g_wq_head;
@@ -857,7 +897,7 @@ static void ra_kick(int32_t ptid, int32_t after) {      /* game thread or worker
     na = n < ZSLOT_SCT ? n : ZSLOT_SCT;
     lba = pt->io.f.lba + pt->base_sct[id];
     mutex_lock(&g_am);
-    if (g_pf_owner || g_ra_busy[0] || g_ra_busy[1] || (g_ra_n && g_ra_lba == lba)) { mutex_unlock(&g_am); return; }
+    if (g_pf_owner || g_ra_busy[0] || g_ra_busy[1] || (g_ra_n && g_ra_lba == lba) || !pf_get()) { mutex_unlock(&g_am); return; }
     g_ra_busy[0] = 1; g_ra_busy[1] = n > na; g_ra_lba = lba; g_ra_n = n;
     mutex_unlock(&g_am);
     adxf_stats.ra_issued++;
@@ -870,6 +910,23 @@ static void ra_kick(int32_t ptid, int32_t after) {      /* game thread or worker
         r->done = ra_done;
         if (dc_disc_submit(r, 0)) { r->state = DC_DISC_REQ_ERR; ra_done(r); }
     }
+}
+/* Worker, no job for ADXF_IDLE_MS: the ring (no DMA left after slot_drain) and g_pf (no owner, no read-ahead in flight;
+ * unclaimed read-ahead data is dropped) go back to the ANON pool; the next job or open carves them again. */
+static void adxf_bufs_idle(void) {
+    int back = 0;
+    if (g_rf[0] || g_rf[1]) {
+        slot_drain((ZSRC *)0);
+        for (unsigned k = 0; k < NZSLOT / 2; k++) { pbuf_free(g_rf[k]); g_rf[k] = 0; }
+        back = 1;
+    }
+    mutex_lock(&g_am);
+    if (g_pf && !g_pf_owner && !g_ra_busy[0] && !g_ra_busy[1]) { pbuf_free(g_pf); g_pf = 0; g_ra_n = 0; back |= 2; }
+    mutex_unlock(&g_am);
+    if (back && (g_bufs.idle++ & 15) == 0)
+        printf("ADXF: idle %d ms: %s%s%s back to the pool (carved: ring %lu, prefetch %lu; hand-backs %lu)\n", ADXF_IDLE_MS,
+               back & 1 ? "read ring 128 KiB" : "", back == 3 ? " + " : "", back & 2 ? "prefetch 64 KiB" : "",
+               (unsigned long)g_bufs.ring, (unsigned long)g_bufs.pf, (unsigned long)g_bufs.idle);
 }
 /* OpenAfs, under g_am: 0 no read-ahead data for this entry, 1 claimed with A in flight (ra_done completes the
  * open), 2 claimed with A complete (caller parses the header). */
@@ -959,11 +1016,12 @@ int32_t ADXF_GetPtNumFiles(int32_t ptid) {
 
 /* ---------------- handles ---------------- */
 static ADXF alloc_handle(void) {
-    static int peak;   /* lowest free slot first: the highest slot used = most handles open at once (sizes g_hdr) */
+    static int peak;   /* lowest free slot first: the highest slot used = most handles open at once (= header buffers) */
     int i;
     for (i = 0; i < ADXF_FILE_MAX; i++)
         if (!g_file[i].used) {
-            memset(&g_file[i], 0, sizeof g_file[i]); g_file[i].used = 1; g_file[i].stat = ADXF_STAT_STOP;
+            uint8_t *hdr = g_file[i].hdr;
+            memset(&g_file[i], 0, sizeof g_file[i]); g_file[i].used = 1; g_file[i].stat = ADXF_STAT_STOP; g_file[i].hdr = hdr;
             if (i + 1 > peak) { peak = i + 1; printf("ADXF: handle peak %d of %d\n", peak, ADXF_FILE_MAX); }
             return &g_file[i];
         }
@@ -1001,6 +1059,10 @@ ADXF ADXF_OpenAfs(int32_t ptid, int32_t flid) {
     adxf_stats.opens++;
     TRACE("ADXF T %u openafs %ld %p sct %u bytes %u\n", (unsigned)(now_us() / 1000), (long)flid, (void *)f,
           (unsigned)f->base_sct, (unsigned)f->size_byte);
+    if (f->size_byte >= 16 && !f->hdr && !(f->hdr = (uint8_t *)TABLE_ALLOC(ADXF_SCT_SIZE))) {
+        printf("ADXF: OpenAfs(%ld, %ld): no memory for the header sector\n", (long)ptid, (long)flid);
+        f->used = 0; return 0;
+    }
     if (f->size_byte >= 16) {   /* compressed entry? present the inflated size to the game (header read below) */
 #ifdef _arch_dreamcast
         uint32_t n = (f->size_byte + ADXF_SCT_SIZE - 1) / ADXF_SCT_SIZE;
@@ -1008,7 +1070,8 @@ ADXF ADXF_OpenAfs(int32_t ptid, int32_t flid) {
         f->open_pend = 1;
         f->hreq.lba = f->io->f.lba + f->base_sct; f->hreq.nsct = 1; f->hreq.buf = HDR(f);
         mutex_lock(&g_am);
-        if (!(ra = ra_claim(f, f->hreq.lba, n)) && adxf_dc_prefetch && !g_pf_owner && !g_ra_busy[0] && !g_ra_busy[1] && n > 1) {
+        if (!(ra = ra_claim(f, f->hreq.lba, n)) && adxf_dc_prefetch && g_pf && !g_pf_owner && !g_ra_busy[0] && !g_ra_busy[1]
+            && n > 1) {                                 /* g_pf exists only while a load runs (ring_get, ra_kick) */
             g_ra_n = 0;                                 /* unclaimed read-ahead (other entry) is overwritten */
             g_pf_owner = f; f->pf_sct = n < ZSLOT_SCT ? n : ZSLOT_SCT; f->hreq.nsct = f->pf_sct; f->hreq.buf = g_pf;
         }

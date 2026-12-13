@@ -1,0 +1,20 @@
+# Translated functions whose computed calls (jalr / computed tail jumps) are hot: each such site gets a per-site inline
+# cache (mips2c B56-I, build-xlate/REVIEW.md): the resolved SH-4 pointer is checked inline (key, fn, key) and the
+# resolver runs only on a miss (dc_ic_miss[_w], wide_ind.c). Exact for any list: a miss resolves as before and only
+# answers mips_resolve memoises are cached. Cost ~40 B of code per site, so a function is listed only when its
+# resolver samples reach 3 per computed-call site.
+# Source: b52 PROF run (boot, title, menus, Dragon Road act 1; 14 windows, 136k samples), samples in mips_resolve /
+# mips_resolve_w by calling function (the memo-hit path is a leaf: PR = the call site); 0x6C4808 / 0x6C4868, the two
+# hottest (392 samples), are native since b54 (src/platform/cri_adxlock_dc.c).
+# Regenerate: PATH=$PATH:/opt/toolchains/dc/sh-elf/bin python3 build-xlate/b56/hotind.py SERIAL ELF 3
+func_006C4380   # 59 samples, 1 computed-call site
+func_000E25C0   # 57 samples, 10 computed-call sites
+func_0067B5B0   # 46 samples, 1 computed-call site
+func_00284150   # 39 samples, 1 computed-call site
+func_000E48A0   # 35 samples, 7 computed-call sites
+func_00287070   # 34 samples, 6 computed-call sites
+func_0050A760   # 28 samples, 6 computed-call sites
+func_006B8F98   # 14 samples, 2 computed-call sites
+func_006C5078   # 10 samples, 1 computed-call site
+func_006B5988   # 6 samples, 1 computed-call site
+func_000E1830   # 5 samples, 1 computed-call site

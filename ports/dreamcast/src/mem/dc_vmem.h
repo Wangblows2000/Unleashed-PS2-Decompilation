@@ -74,7 +74,7 @@ int dc_vm_add_alias(uint32_t va, int region);          /* another view of ANON r
  * tmp1, tmp2) (dst, tmp1, tmp2: 64 KiB P1 frames, 32-byte aligned; 0 = ok). A store makes a page DIRTIED and drops the record. */
 typedef int (*dc_vm_refill_fn)(void *dst, uint32_t sa, uint32_t sb, uint32_t eoff, void *tmp1, void *tmp2);
 void dc_vm_set_refill(dc_vm_refill_fn fn);
-void dc_vm_notcg_self(void);   /* calling thread never runs translated game code: pager fills skip the translated-call save/restore */
+void dc_vm_tcg_self(void);     /* calling thread runs game code without the EE token (the interrupt dispatcher): its fills save it */
 void dc_vm_note_file(uint32_t va, uint32_t len, uint32_t sa, uint32_t sb, uint32_t eoff);
 void dc_vm_note_write(uint32_t va, uint32_t len);   /* before a transfer that stores into [va, va+len) without TLB exceptions (disc DMA) or a
                                                      * file read: pages lose their file record; DROPPED pages partly inside are re-read

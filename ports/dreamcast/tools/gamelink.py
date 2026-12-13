@@ -16,6 +16,8 @@ MAYDEF = os.path.join(PORT, 'build', 'game', 'maydef.txt')   # argmask may-def s
 VSITES = os.path.join(PORT, 'build', 'game', 'vsites.txt')   # argmask vtable-slot jalr sites + slot members (B53-A)
 NOSP = os.path.join(PORT, 'build', 'game', 'nosp.txt')       # slot jalr sites no member reads dc_mips_argsp at (mips2c)
 DEVIRT = os.path.join(PORT, 'build', 'game', 'devirt.txt')   # slot jalr sites with a predicted target (mips2c, B55-D)
+INLINE = os.path.join(PORT, 'build', 'game', 'inline.txt')   # tiny translated leaves / tail-call thunks (mips2c, B56-L)
+HOTIND = os.path.join(PORT, 'src', 'game', 'hot_indirect.txt')   # functions with hot computed calls (mips2c, B56-I)
 # Bump when compile flags / objcopy post-processing / source transforms change: all cached objects rebuild.
 OBJ_RECIPE = '2026-12-13.1'   # .13.1: full rebuild for the X1-X10 translator batch (unit cache key under audit); .1 08: -ffp-contract=off, mips2c units -fno-math-errno (EE float semantics: docs/ABI_AUDIT.md section 17), .2: -fno-optimize-sibling-calls (sibcalls wrote callers' unreserved stack-arg area: docs/COMPATIBILITY.md), .1: -Os (RAM: -18% translated code; 16 KiB I-cache), .2 06: hw register rewrite, sync barrier, __int128
 JOBS = int(os.environ.get('GAMELINK_JOBS', '8'))   # parallel compile workers
@@ -515,7 +517,7 @@ def compile_one(path, inst, addr=None):
     if is_asm: deps += [content_stamp('m2c-src', [os.path.join(HERE, 'mips2c.py'), os.path.join(REPO, 'config', 'symbols.txt'),   # names -> argmask rows
                                                   os.path.join(PORT, 'src', 'game', 'wide_indirect.txt'),   # jalr sites -> mips_resolve_w (ABI audit class 2)
                                                   os.path.join(PORT, 'src', 'game', 'fret.txt')]),   # f32 returns (ABI audit section 11)
-                        ARGMASK_EFF, MAYDEF, NOSP, DEVIRT, M2C_CFG]
+                        ARGMASK_EFF, MAYDEF, NOSP, DEVIRT, INLINE, content_stamp('hot-ind', [HOTIND]), M2C_CFG]
     elif is_mw: deps += [content_stamp('mwabi-src', [os.path.join(HERE, 'mwabi.py')])]   # vtable rows: per-unit slice key (vt_slice_changed), not the whole CSV
     deps += [rewrite_stamp()] + ([] if is_asm else [MWRET, content_stamp('common-h', [COMMON_WRAP])])   # rewrite.stamp hashes FLAGS: mips2c units too
     xinc = []   # GCC-ABI renames for translated callees with stack args (src/game/include/xargs.h): only where used
@@ -1397,7 +1399,7 @@ def main(roots):
     # argument-register masks (tools/argmask.py): rerun when its inputs' content changes; argmask.txt is rewritten
     # only when the masks change, so unchanged masks keep every translated unit cached
     import hashlib
-    ins = [fa, os.path.join(PORT, 'src', 'game', 'sdk_map.txt'), VTCSV] + [os.path.join(HERE, x) for x in ('argmask.py', 'bin2asm.py')]
+    ins = [fa, os.path.join(PORT, 'src', 'game', 'sdk_map.txt'), VTCSV] + [os.path.join(HERE, x) for x in ('argmask.py', 'bin2asm.py', 'mips2c.py')]
     key = hashlib.sha1(b''.join(open(x, 'rb').read() for x in ins)).hexdigest()
     kf = ARGMASK + '.key'
     if not all(os.path.exists(x) for x in (ARGMASK, MAYDEF, VSITES, kf)) or open(kf).read() != key:
@@ -1547,6 +1549,24 @@ def main(roots):
         for a2, n2 in sorted(sdk.items()):
             if f'func_{a2:08X}' not in have and (pr := sdk_proto(n2)):
                 eff.append(f'func_{a2:08X} {pr[0]} {pr[1]} {1 if sdk_reads_argsp(n2) else 0} -\n'); proto_sdk += 1
+    # tail calls (B56-S, argmask `T F G` / `R F` lines): a translation leaving through `j G` at its entry sp hands G its
+    # caller's dc_mips_argsp (mips2c pubsp), so its callers must publish when G may read stack args (effective column 4,
+    # no row = reader) or the jump is computed; fixpoint over thunk chains. Only functions linked as translations
+    tl = [l.split() for l in open(VSITES) if l.startswith(('T ', 'R '))]
+    if tl:
+        row = {q[0]: k for k, q in enumerate(x.split() for x in eff) if len(q) >= 4 and q[0].startswith('func_')}
+        rd = lambda f: f not in row or eff[row[f]].split()[3] == '1'
+        def tr_(f):
+            ss = srcs_for(int(f[5:], 16))
+            return bool(ss) and (ss[0][0].startswith(os.path.join(OUT, 'bin2asm')) or unit_class(ss[0][0])[0])
+        nfw = 0; ch = True
+        while ch:
+            ch = False
+            for q in tl:
+                f = f'func_{q[1]}'
+                if f in row and not rd(f) and (q[0] == 'R' or rd(f'func_{q[2]}')) and tr_(f):
+                    p = eff[row[f]].split(); eff[row[f]] = ' '.join(p[:3] + ['1'] + p[4:]) + '\n'; nfw += 1; ch = True
+        print(f'argsp: {nfw} functions forward their caller\'s dc_mips_argsp at a tail call (column 4 -> 1)')
     eff = ''.join(eff)
     if not os.path.exists(ARGMASK_EFF) or open(ARGMASK_EFF).read() != eff: open(ARGMASK_EFF, 'w').write(eff)
     os.environ['MIPS2C_MASKS'] = ARGMASK_EFF
@@ -1569,6 +1589,31 @@ def main(roots):
     if not os.path.exists(DEVIRT) or open(DEVIRT).read() != dv: open(DEVIRT, 'w').write(dv)
     os.environ['MIPS2C_DEVIRT'] = DEVIRT
     print(f'devirt: {dv.count(chr(10))} vtable call sites with a predicted target')
+    # inline candidates (B56-L, argmask `I` lines: tiny leaves / tail-call thunks, mips2c.inline_core) whose linked code
+    # is the translation of those very words: a bin2asm unit or a decomp asm unit (not decomp C/C++, asm_c, an SDK
+    # alias, overlay code, a PTMF helper, an xargs.h GCC-ABI entry, or a function the link wraps: Makefile GAME_WRAPS /
+    # WATCH_WRAPS, any build variant). mips2c replaces direct calls to them by their core (+ the call to the target)
+    wraps = set()
+    for l in open(os.path.join(PORT, 'Makefile'), errors='replace'):
+        if re.match(r'\s*(GAME_WRAPS|WATCH_WRAPS)\s*[+:]?=', l):
+            for t in re.findall(r'[A-Za-z_]\w*', l.split('=', 1)[1].split('#')[0]):
+                a2 = addr_of(t, names)
+                if a2 is not None: wraps.add(a2)
+    il = []
+    for l in open(VSITES):
+        if not l.startswith('I '): continue
+        _, a2, g2, core = l.rstrip('\n').split(' ', 3)
+        a2 = int(a2, 16)
+        if a2 in sdk or ovl_code(a2) or a2 in wraps or a2 in (0x0053A030, 0x0053A070) or f'func_{a2:08X}' in XARGS_NAMES: continue
+        ss = srcs_for(a2)
+        if not ss or not (ss[0][0].startswith(os.path.join(OUT, 'bin2asm')) or unit_class(ss[0][0])[0]): continue
+        il.append(f'func_{a2:08X}\t{"-" if g2 == "-" else "func_" + g2}\t{core}\n')
+    il = ''.join(il)
+    if not os.path.exists(INLINE) or open(INLINE).read() != il: open(INLINE, 'w').write(il)
+    os.environ['MIPS2C_INLINE'] = INLINE
+    os.environ['MIPS2C_HOTIND'] = HOTIND
+    print(f'inline: {il.count(chr(10))} tiny translated leaves / tail-call thunks; hot computed-call functions: '
+          f'{sum(1 for l in open(HOTIND) if l.split("#")[0].split()) if os.path.exists(HOTIND) else 0}')
     print(f'argsp: {nosp.count(chr(10))} of {len(sites)} vtable-slot call sites skip dc_mips_argsp (no slot member reads it)')
     cfg = f'TRACE={os.environ["MIPS2C_TRACE"]} ARGSP={os.environ["MIPS2C_ARGSP"]}\n'
     if not os.path.exists(M2C_CFG) or open(M2C_CFG).read() != cfg: open(M2C_CFG, 'w').write(cfg)

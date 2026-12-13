@@ -436,7 +436,6 @@ static void *rate_reporter(void *a) {
     (void)a;
     uint32_t last = 0, last_h = 0, tick = 0;
     uint64_t t0 = timer_ms_gettime64();
-    dc_vm_notcg_self();   /* never runs game code: a page-in here must not restore translated-call globals (dc_vmem.c) */
     for (;;) {
         thd_sleep(250);
         play_watch();

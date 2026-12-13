@@ -5,7 +5,7 @@ PORT  := $(abspath ../..)
 B     := $(PORT)/build-mem
 CFLAGS_T := $(KOS_CFLAGS) -O2 -Wall -I$(PORT)/src -I$(PORT)/src/platform
 
-# Host tests (no emulator; part of `make test-host`): make -C tests/mem heaprel_host zram_rt
+# Host tests (no emulator; part of `make test-host`): make -C tests/mem heaprel_host zram_rt zvram_rt
 all: $(B)/covtest_p.elf $(B)/vmtest.elf $(B)/coldtest_gdi/disc.gdi $(B)/coldtest_fatal_gdi/disc.gdi $(B)/htoptest.elf $(B)/eitest_old.elf $(B)/deltatest.elf
 
 $(B)/obj/%.o: %.c
@@ -133,7 +133,13 @@ $(B)/zram_rt: zram_rt.c $(PORT)/src/mem/dc_zram.c $(PORT)/src/mem/dc_zram.h
 	cc -O2 -DDC_ZR_TEST -I$(PORT)/src zram_rt.c $(PORT)/src/mem/dc_zram.c -o $@
 zram_rt: $(B)/zram_rt
 	$(B)/zram_rt
-.PHONY: heaprel_host zram_rt
+# host: the store's VRAM zframes (src/mem/dc_zvram.c + the dc_zram.c block store; docs/MEMORY_FIT.md section 20)
+$(B)/zvram_rt: zvram_rt.c $(PORT)/src/mem/dc_zram.c $(PORT)/src/mem/dc_zram.h $(PORT)/src/mem/dc_zvram.c $(PORT)/src/mem/dc_zvram.h
+	@mkdir -p $(dir $@)
+	cc -O2 -Wall -DDC_ZR_TEST -DDC_ZV_HOST -I$(PORT)/src zvram_rt.c $(PORT)/src/mem/dc_zram.c $(PORT)/src/mem/dc_zvram.c -o $@
+zvram_rt: $(B)/zvram_rt
+	$(B)/zvram_rt
+.PHONY: heaprel_host zram_rt zvram_rt
 # SH4ZAM memcpy/memset dispatch (src/platform/dc_memfast.c, docs/SH4ZAM_ADOPTION.md P2) against newlib: memfast_eq on
 # the SH-4 (Flycast: OUT=build-mem/run_memfast tools/run_flycast.sh build-mem/memfast_eq.elf 30000 "MEMFAST_EQ DONE"),
 # memfast_pred on the host. Linked with the game's --wrap pair; libsh4zam.a from the port Makefile.

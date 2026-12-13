@@ -686,6 +686,46 @@ def main():
                 (g, c), = tg.most_common(1)
                 vl.append(f'D {at:08X} {g:08X}\n'); nd += 1; nu += len(tg) == 1
         print(f'argmask: {nd} vtable call sites with a predicted target ({nu} single-candidate; {nnv} this-calls in non-virtual methods)')
+        # inline candidates (build-xlate/REVIEW.md B56-L): `I <function> <tail-call target|-> <core>` for every function
+        # whose flow up to its first control transfer qualifies (mips2c.inline_core; instructions as bin2asm writes
+        # them); gamelink keeps the ones linked as translations of these words
+        ni2 = nl2 = 0
+        for a in addrs:
+            seq = []; n = ix(a)
+            while n < N and len(seq) < M.INL_MAX + 12:
+                mn, ops, t = dec[n]
+                et = (f'func_{t:08X}' if t in fset else None) if mn == 'j' else ('br' if t is not None else None)
+                seq.append((mn, list(ops), et)); n += 1
+                if mn in M.BRANCH or mn in ('eret', 'syscall', 'break'):
+                    if n < N: mn2, ops2, t2 = dec[n]; seq.append((mn2, list(ops2), None if t2 is None else 'br'))
+                    break
+            q = M.inline_core(f'func_{a:08X}', seq) if seq and seq[-1] is not None and len(seq) >= 2 and seq[-2][0] in ('jr', 'j') else None
+            if q:
+                vl.append(f'I {a:08X} {q[0][5:] if q[0] else "-"} ' + '|'.join(f'{mn} {", ".join(o)}'.rstrip() for mn, o in q[1]) + '\n')
+                ni2 += 1; nl2 += q[0] is None
+        print(f'argmask: {ni2} inline candidates ({nl2} leaves, {ni2 - nl2} tail-call thunks)')
+        # tail calls (build-xlate/REVIEW.md B56-S): `T <function> <target>` for every `j G` to a function entry that leaves
+        # with the frame popped (no own frame, or `addiu sp, sp, +N` in the jump's block or delay slot): on MIPS G then
+        # reads its stack args from the caller's outgoing area; `R <function>` for a computed `jr` (not ra) leaving the
+        # same way. gamelink sets column 4 of such a function when a target reads its stack args (fixpoint), so the
+        # caller's dc_mips_argsp is fresh where mips2c forwards it (a tail call at the entry sp publishes the entry value)
+        ents = sorted(fset | set(tails)); nt2 = nr2 = 0
+        for n in range(N):
+            mn, ops, t = dec[n]
+            if not (mn == 'j' and t is not None and (t in fset or t in tails) or mn == 'jr' and ops and ops[0] != 'ra'): continue
+            b = B.BASE + 4 * n; f = ents[bisect.bisect_right(ents, b) - 1] if b >= ents[0] else None
+            if f is None or f == t: continue
+            pop = n + 1 < N and dec[n + 1][0] in ('addiu', 'daddiu') and dec[n + 1][1][:2] == ['sp', 'sp'] and M.num(dec[n + 1][1][2]) > 0
+            k = n - 1
+            while not pop and k >= ix(f) and dec[k][0] not in M.BRANCH and dec[k][0] not in ('jr', 'j', 'jal', 'jalr', 'eret', 'syscall', 'break'):
+                if dec[k][0] in ('addiu', 'daddiu') and dec[k][1][:2] == ['sp', 'sp']:
+                    pop = M.num(dec[k][1][2]) > 0; break
+                k -= 1
+            if not pop and not any(dec[k2][0] in ('addiu', 'daddiu') and dec[k2][1][:2] == ['sp', 'sp'] for k2 in range(ix(f), n + 2)): pop = True
+            if not pop: continue
+            if mn == 'j': vl.append(f'T {f:08X} {t:08X}\n'); nt2 += 1
+            else: vl.append(f'R {f:08X}\n'); nr2 += 1
+        print(f'argmask: {nt2} tail calls / {nr2} computed tail jumps at the entry sp')
         with open(os.environ['ARGMASK_VSITES_OUT'], 'w') as fh: fh.write(''.join(vl))
     txt = ''.join(lines)
     if not os.path.exists(out) or open(out).read() != txt: open(out, 'w').write(txt)

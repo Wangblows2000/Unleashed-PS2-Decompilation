@@ -16,6 +16,7 @@ used to call mips_resolve and then compare the result with every wide target (8 
 call. An answer is stored only when mips_resolve's own memo holds it right after the slow path (exactly the answers
 mips_resolve memoises: never overlay residents, failed or null targets), so the result is a pure function of addr as
 before. Host test: build-xlate/test_resolve_w.sh (every game_funcs PS2 and SH-4 address, old vs new).
+dc_ic_miss[_w]: the miss path of the per-site inline caches mips2c emits at hot computed calls (build-xlate/REVIEW.md B56-I).
 usage: python3 tools/audit/gen_wide_ind.py src/game/wide_indirect.txt OUT.c"""
 import sys, os
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -76,6 +77,17 @@ def gen(rs):
     o.append('    }')
     o.append('    return mips_resolve_w_slow(addr, h1, h2, h3);')
     o.append('}')
+    # per-site inline caches of hot computed calls (mips2c B56-I: mips_ic / mips_ic_w in every translated unit's
+    # prelude, src/game/hot_indirect.txt): a miss resolves as before and stores the answer in the site's {key, fn} only
+    # when mips_resolve memoised that very pointer (a pure function of addr: never an overlay resident, a failed or null
+    # target, or a W_ adapter, which needs dc_wide_hi set on every call); same store protocol as dc_rmemo_put
+    o.append('typedef struct { volatile uint32_t key; void *volatile fn; } dc_ic_t;')
+    o.append('static void *dc_ic_fill(dc_ic_t *ic, void *p, uint32_t addr) {')
+    o.append('    if (addr && p && dc_rmemo_get(addr) == p) { RMEMO_LOCK(); ic->key = 0; ic->fn = p; ic->key = addr; RMEMO_UNLOCK(); }')
+    o.append('    return p;')
+    o.append('}')
+    o.append('void *dc_ic_miss(dc_ic_t *ic, uint32_t addr) { return dc_ic_fill(ic, mips_resolve(addr), addr); }')
+    o.append('void *dc_ic_miss_w(dc_ic_t *ic, uint32_t addr, uint32_t h1, uint32_t h2, uint32_t h3) { return dc_ic_fill(ic, mips_resolve_w(addr, h1, h2, h3), addr); }')
     return '\n'.join(o) + '\n'
 
 

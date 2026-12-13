@@ -1543,6 +1543,207 @@ All numbers are flycast at 16 MiB, Dragon Road (DR) run window unless noted.
   - tests/mem/zrtest.c compaction: a fragmented 4-zframe store compacts to 2 zframes, and every live handle reads back exactly.
   - tests/mem/deltatest.c defines dc_prof_dump, so every test runs with the census (4 KiB maps) on. touch_census checks it counted.
 
+## 20. Compressed store in VRAM (2026-12-13; src/mem/dc_zvram.c)
+
+**Why.** At Dragon Road gameplay (g52, w11-17) the store held 108 pages, 1,586 KiB of compressed copies (~14.7 KB
+per page), in 32 pool zframes: 2 MiB of main RAM that ANON could not use for resident pages.
+
+**VRAM at DR (8,192 KiB, g52).**
+
+| Use | KiB |
+|---|---|
+| PVR fixed: 2 x 1 MiB vertex buffers, 1,200 KiB framebuffers, ~390 KiB TA bins | 3,638 |
+| .cold L2 (18 head + 32 victim slots; the victims take all but L2_KEEP) | 3,202 |
+| Render targets (2,048 later in DR) | 1,024 |
+| Textures (peak 1,157) | 225 |
+| Free | 103 |
+
+Nothing in it was idle. The vertex buffers were sized for the synthetic stress scenes (STRM_CAP 880 KiB). The largest
+game scene measured is 118,496 B of TA input (DR, b53); the title peaks at 100,192 B and stages 0x12 / 0x3C at 84,832 B.
+
+**Change.**
+- `DC_GS_PVR_VBUF` goes from 1 MiB to 512 KiB per buffer set.
+- The caps are now in VRAM terms. The TA stops storing at TA_VERTBUF_END, which would silently drop geometry, so the
+  backend never sends a scene that could pass it.
+  - Every cap counts input bytes x 3/2. That is an upper bound for the parameter format: 20-28 B stored per 32 B
+    vertex, plus a 12 B header and 2 repeated vertices per TA strip split (<= 1.3). stg061 measured 0.86.
+  - A scene from the 128 KiB pool alone (<= 208 KiB) fits; a `_Static_assert` checks it.
+  - STRM_CAP is 202 KiB of input, 1.7x the largest measured game scene. A second assert keeps it >= 160 KiB, and
+    keeps the u32 from wrapping.
+  - The GS-PVR line now prints KOS `vtx_buffer_used_max` ("used max"). It is real on hardware only: flycast reads 0
+    and does not enforce TA_VERTBUF_END. Use it to replace the 3/2 bound with
+    measured data before shrinking further.
+- The 1 MiB this frees becomes 16 fixed zframes, which `dc_zvram_init` takes right after `pvr_init`, before any
+  texture or L2 slot. The texture pool and the L2 cache keep exactly the VRAM they had.
+- `dc_zram.c` registers these zframes in `dc_zr_init`:
+  - It fills them before any pool zframe: VRAM first, then the fullest.
+  - It never reaps them, so they never go to `afree`; reaped frames are always pool frames.
+  - `dc_zr_ptr` returns NULL for them. A whole-page decode gathers into the scratch, and `dc_zr_read` (sub-page
+    restores) reads VRAM directly with no bounce.
+  - `dc_zr_frames` counts pool zframes only. The `zram: rate` line adds `vram <used> of <total> KiB`.
+  - Compaction (19.14) empties pool zframes only, into free blocks of the others, VRAM first. So once VRAM blocks
+    free up, anon_evict moves pool-held copies into VRAM in idle time and reaps their frames. `dc_zr_free_blocks`
+    counts VRAM blocks too, so ZC_SLACK can be met by VRAM.
+    - A handle wholly in the victim zframe moves whole.
+    - In a chain that also has blocks elsewhere, only the victim's blocks move, so a source block is always main RAM.
+    - Every copy is one `zb_put`.
+- Access is CPU only, 64-bit fmov.d with interrupts masked per 256 B, as the L2 slots do. It never uses the store
+  queues (TA submission owns them) and never DMA: the store runs with interrupts off, in the TLB-miss handler, and the
+  ch2 queue is shared with TA and texture transfers and completes by interrupt.
+- Emulator cost: 267 / 272 us per 64 KiB write / read (the L2 victim / hit copies), so ~60 us per page copy, against
+  ~1.5 ms of decompress.
+
+**Overflow.**
+- A streamed scene that would pass STRM_CAP is sealed, and drawing continues in a new scene that starts from its
+  capture (`list_spill` refuses, `pool_short` calls `batch_flush`). Nothing is dropped; depth is not carried over.
+- This path is unchanged. Only its threshold moves.
+- Game scenes stay below it. The tests/stress all-assets scenes (up to 1 MB) flush more often than at 1 MiB.
+- `-DDC_GS_PVR_VBUF` (tests/stress) works again, for the big-pool variants. The asserts reject a pool the buffer
+  cannot hold.
+
+**Tests.** `tests/mem/zvram_rt.c` (host, `make -C tests/mem zvram_rt`, part of `th-mem`) runs the block store with
+fake VRAM zframes plus pool frames through 200k random put / get / read / ptr / free / reap / compact operations
+against a reference copy. It checks:
+- VRAM blocks are taken first;
+- reap never returns a VRAM zframe;
+- compaction never picks a VRAM zframe, and every reap after it returns a pool frame;
+- dc_zr_ptr is never a VRAM pointer;
+- every byte read back is exact;
+- the copy routines' head and tail handling at every alignment.
+
+### 19.15 Sub-page residency (SP) (2026-12-13, code-first batch)
+- **Problem.** Carve's DR measurement: the heap working set is ~210 x 64 KiB pages against ~128 frames. Restores by heap: TEMP 50%, TEMP_SMALL 15%, STATIC 13%, AREA1 10%, PLAYER 8%. 62% of re-touched pages come back within 16 evictions. If those pages are touched in only a few 4 KiB parts per update, whole-page residency wastes most of each frame.
+- **Store.** A page evicted after it has come back at least once (aes set, no file record, spx 0) is stored as an SP blob.
+  - Blob layout: the patch format with all 16 parts (pt_make_to mask 0xFFFF), i.e. 16 u16 lengths, 16 separately compressed 4 KiB streams, then the 16 (a, b) sums.
+  - anon_evict compresses it with IRQs on, like a full page. The fault-path store does the same with IRQs off. zero pages stay DC_ZR_ZERO.
+- **Fault.** A UTLB miss on an SP page restores only the touched part (sp_fault):
+  - The stream is decoded (~44 us) into a 4 KiB slot of a slab frame. The slot has the cache colour of the VA (slot index & 3 = part & 3), and is mapped with a 4 KiB entry D=1.
+  - A descriptor (NSPD 240) records the page's resident parts and their slots. A miss on a part that is already resident only reloads its entry.
+- **Slots.**
+  - A clock runs over the slots of the colour wanted (sref: set at each load). An unchanged part (its hash = the blob's sum) is freed. A changed part gets its stream replaced in the blob (sp_write: one 4 KiB compress and a copy of the rest of the blob).
+  - A new slab (a pool frame) is taken only when every slot of the colour was loaded since the hand last passed, at most zn / 3 slabs.
+  - Empty slabs go back to the pool. anon_evict packs the emptiest slab into the others' free slots when the reserve is full (sp_compact).
+- **Promotion.** At SP_PROMOTE (8) parts resident, or when a caller needs the page in one frame (anon_back: dc_vm_phys DMA / P1 copies), sp_flat rebuilds the page: the blob is decoded and the resident parts are copied over it. The UTLB is flushed and the page is mapped 64 KiB. It then stays a full page for SP_DENSE (8) evictions.
+- **Interactions.**
+  - Prefetch skips SP pages.
+  - The first part restore drops the page's dc_vm_peek snapshot.
+  - dc_vm_anon_release frees the parts and the blob.
+  - The attribution counts part restores (ars) and marks the parts (atm, PROF builds).
+- **Census.** `anon: sp pages N (with M parts resident in S slabs) | demoted, part restores (us avg) hits, slot evictions (written back, failed), promoted fallback released, slabs packed`.
+  - Part restores are not in "anon: rate rs" (full restores only).
+- **Test.** tests/mem/deltatest.c:
+  - sp_parts: pressure pages become SP; parts restore, slots evict and write back.
+  - sp_flat_dma: dc_vm_phys merges one SP page into a frame.
+  - sp_contents: every part is read back, with promotions.
+  - sp_release and sp_contents2.
+  - The prefetch test keeps its pages full (dc_vm_phys, spx).
+
+## 21. Main RAM map at Dragon Road gameplay, ranked reductions, i12 (2026-12-13; b53 serial + ELF + code)
+
+**Sources.**
+- build-run/b53_dr/serial.txt: release build, stock 16 MiB, DR act 1 gameplay; census windows w19-w22.
+- g52 (b52 PROF): the same lines plus PROF.
+- `nm -S` / `size -A` of build-snap/unleashed_b53.elf.
+- The thread, buffer and init code in src/.
+- b54+ changes are noted in the rows. 1 frame = 64 KiB.
+
+**The 16,384 KiB.**
+
+| region | KiB | frames | contents |
+|---|---:|---:|---|
+| system area 0x8c000000-0x8c010000 | 64 | 1 | fixed |
+| ELF `.text` | 1,078 | 16.8 | game hot set 423; KOS, libc, platform 653 (largest: printf/scanf family ~55, VU0/VU1 microcode C ~40) |
+| ELF `.rodata` + `.eh_frame` | 291 | 4.5 | `game_funcs` 203 (PS2 -> SH-4 table, binary search in dc_mips_rt), `dc_entry_amb` 13 |
+| ELF `.data` | 146 | 2.3 | `sndfi_img` 130 (SNDFI.IRX image) |
+| ELF `.bss` | 942 | 14.7 | `ta_pool` 128 (peak 128 at DR), cri_adxf `g_ring` 128 + `g_pf` 64 + `g_hdr` 32, gs_pvr `upl` 66 + `views` 35, aica_sd `wv` 64, dc_vmem `xln` 48 + `xw` 17 + `sbh` 8, `card0` 22, `rmt` 17, dc_vu1 33, psmem scratchpad 16, dc_disc 32, KOS cache-purge buffer 16 |
+| KOS heap used before psmem init | ~139 | 2.2 | KOS init (fs_iso9660 cache 64; i12 removes it), maple, gdrom/zram-rate threads |
+| cold frame pool (DC_COLD_FRAMES) | 1,024 | 16 | .cold and overlay code pages: 17.9 page-ins/s at DR (L2 VRAM hits, 0.3 ms each) |
+| PS2 window page [0x700000,0x800000) DIRECT | 1,024 | 16 | image .rodata/.data; resident whether used or not (i12 makes it ANON) |
+| **ANON pool** | **10,688** | **167** | b53; b54+: +200 KiB (reserve 896 -> 696) |
+| KOS heap reserve (free at psmem init) | 919 | 14.4 | b53; b54+: 719 |
+| KOS main stack (top) | 64 | 1 | fixed |
+
+**KOS heap after psmem init (from the reserve).**
+- Known consumers, KiB:
+  - EE thread stacks 80 (8/16/16/32/8);
+  - KOS thread stacks: cold rate 32, pad 32, mcserv 32, intc 32, iop 3 x 16, adxf 16, aica-adxt 16, iop-timer 8, anon 2 x 6;
+  - mips_rt resolve table 97;
+  - adxf sector table 37;
+  - aica_ast 34;
+  - adxt worker 32;
+  - SNDFI AllocSysMemory 200 (b53 only; ANON-backed from b54).
+- Free: 278 at the last EE thread start; DR low-water not printed in b53. The reserve is sized so that the stage low-water stays about 90 KiB (dc_psmem.c comment, section 16).
+
+**ANON pool at DR (b53 w22, frames).**
+
+| state | frames | detail |
+|---|---:|---|
+| resident | 131 | TEMP 63, TEMP_SMALL 23, STATIC 13, img 13, PLAYER 8, AREA1 7, MESSAGE / CSD / PARTICLE / AREA3 4 |
+| zram store | 32 | 1,418 KiB of copies (101 pages) |
+| free | 0-3 | |
+| not resident, in zram | (81 pages) | TEMP 50, STATIC 15, AREA2 10, img 3, TEMP_SMALL 2 |
+| not resident, dropped file pages | (49 pages) | TEMP 36, STATIC 6, AREA1 4, AREA2 3 |
+
+- The game's data footprint at DR is about 261 pages (16.3 MiB), and about 124 pages are touched per 2 s window.
+- The heaps' reserved sizes cost nothing beyond the pages touched: ANON backs only touched pages, and cold ones go to zram or are dropped and re-read.
+- A smaller heap size would only help by packing live data into fewer pages. That needs the live bytes per heap (the HL owner log, carve i9 / i10) before it can be ranked.
+
+**Thread stacks are not a big lever.**
+- All stacks together: about 318 KiB of KOS heap plus the 64 KiB main stack.
+- What can be trimmed is about 90-160 KiB (1.5-2.5 frames):
+  - the four 32 KiB default-stack threads (b25 high water <= 1,276 B) down to 8-16 KiB;
+  - EE 4x -> 2x;
+  - iop / adxf / aica-adxt 16 -> 8 KiB, which needs a fresh high-water run first: SNDFI and inflate changed since b25.
+- The saving reaches the pool only when PSHEAP_RESERVE_ANON drops by the same amount, because these threads start after psmem init.
+
+**Next reductions, ranked (frames at DR, risk).**
+
+| # | reduction | frames | risk / owner |
+|---|---|---:|---|
+| 1 | Window page [0x700000,0x800000) as ANON pages instead of one DIRECT 1 MiB block | 16 gross. The net is its cold share: est. 5-10 (the image/bss pages above it run 13 resident of ~26) | medium: more UTLB misses on hot rodata (emulator 4.2 us per soft miss). **i12** |
+| 2 | 4 KiB residency for sparse heap pages (ANON i8 touch census decides) | est. 10-30 | medium-high (UTLB reach); ANON |
+| 3 | DC_COLD_FRAMES 16 -> 12 | 4 | low; CPU: more L2 copies (17.9/s now, 0.3 ms each); memory, after a gate measurement |
+| 4 | cri_adxf `g_ring` / `g_pf` / `g_hdr` (224 KiB .bss) carved from the pool only while a load runs | 3.5 in gameplay | medium (load path); platform. **i13** |
+| 5 | Static PVR/AICA/IOP buffers: `upl` + `views` 101, `wv` 64, `sndfi_img` text part (most of 130), `card0` 22 | 3-5 | low; PVR / AICA / platform. b55 already has `wv` 16 (MAXW 2048) and `sndfi_img` 66 (irx2c kept_lo): -115 KiB since b53 |
+| - | fs_iso9660 (64 KiB cache allocated before the pool is sized; nothing opens /cd) | 1 | low. **i12** |
+| - | KOS thread stacks to measured high water + reserve cut | 1.5-2.5 | low-medium; platform / AICA |
+
+**i12 (code-first).**
+- dc_psmem.c: ANON_LO = 0x700000.
+  - The window page is no longer memalign'ed and mapped DIRECT. Its non-zero 4 KiB pieces are copied into ANON frames at init, exactly like the image above 0x800000.
+  - At boot the pool is 16 frames larger and those frames hold the window: net 0. In gameplay the cold window pages go to zram.
+  - Census: they count as `img` (below 0x9B0000) in "anon: own". The harness reads them through the "vmem: anon table" line (va 0x700000 now). The text data page at 0x6FF000 stays DIRECT.
+- dc_psmem.c: no-op fs_iso9660_init / fs_iso9660_shutdown.
+  - fs_iso9660.o is no longer linked (link test: absent from the map). cdrom_init stays.
+  - Its 64 KiB aligned_alloc cache was taken before psmem init, so the pool gains 1 frame without a reserve change.
+- **Gate checks.**
+  - `psmem: ANON [0x700000,0x1f30000)`, and the pool larger by 1,088 KiB (17 frames).
+  - "anon: own" img resident at DR, against 13 in b53. The window's hot pages = the increase; the rest is the gain.
+  - DR fps and the anon restore rate (UTLB misses on the window).
+  - title / VMU save / DR / 0x12 / 0x3C as usual.
+
+**i13 (code-first): ADXF buffers only while loading.**
+- cri_adxf_dc.c, DC build (the host build keeps the static arrays):
+  - The read ring (4 x 32 KiB = 2 frames) and g_pf (64 KiB = 1 frame) are carved from the ANON pool.
+    - An inflate job carves both (ring_get).
+    - The boot read-ahead carves g_pf (ra_kick).
+    - The worker hands both back after ADXF_IDLE_MS = 3 s without a job (adxf_bufs_idle). Boot loads leave 0.3-3 s CPU gaps between files.
+  - OpenAfs reads the 16-sector prefetch only while g_pf exists (a load is running). Otherwise it reads the header sector alone, as with adxf_dc_prefetch = 0.
+  - g_hdr is replaced by one 32-byte-aligned sector per handle slot, allocated by the slot's first OpenAfs and kept with the slot: peak handles x 2 KiB instead of 16 x 2 KiB.
+  - Fallback when the carve fails: KOS heap memalign(32).
+- Other loaders are unaffected:
+  - DR gameplay runs no inflate job (b53: the adxf thread shows 0 ms in every gameplay PROF window), so it holds none of the 3 frames.
+  - Stored-entry reads (ADX / AFS streams, movies) DMA straight into the caller's buffer.
+  - File-page re-reads use dc_vmem's buffers.
+  - Neither path ever used the ring or g_pf.
+- Net: .bss -224 KiB (229,376 B; cri_adxf_dc.o .bss now 12,324 B), so the pool grows by about 3.5 frames. A load holds 3 frames back for up to 3 s after its last job.
+- **Gate checks.**
+  - The pool is about 224 KiB larger than i12's.
+  - "ADXF: idle 3000 ms: read ring 128 KiB + prefetch 64 KiB back to the pool" after the DR load.
+  - ADXF stats: prefetch hits and read-ahead hits close to b55 at boot.
+  - Boot-to-title and DR load times within noise.
+  - tests/gdrom host_adxf: 4,783 entries, CRCs identical to i12 (ASan/UBSan).
+
 ## Needs physical hardware
 
 - UTLB/ITLB miss cost: the emulator gives 4.2 µs per soft miss including a flush.
@@ -1559,3 +1760,5 @@ All numbers are flycast at 16 MiB, Dragon Road (DR) run window unless noted.
 - `ldtlb` with SH=1, C=1 for 64 KiB pages of P1 RAM, and the eviction flush keeping the wired entries (reads the
   0xF6/0xF7 arrays through P2).
 - CPU-cached access to VRAM, if VRAM-backed heap pages are pursued.
+- CPU 64-bit read / write cost of VRAM for the compressed store (section 20; emulator ~270 us per 64 KiB), and its
+  contention with PVR rendering.

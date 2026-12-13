@@ -38,9 +38,10 @@ const uint8_t *dc_zr_ptr(uint16_t h);                     /* h's bytes when its 
 void dc_zr_read(uint16_t h, uint32_t off, uint8_t *dst, uint32_t n);   /* bytes [off, off + n) of h's data (within its length) */
 void dc_zr_free(uint16_t h);
 uint32_t dc_zr_reap(void);                                /* P1 frame of a zframe with no block in use (taken out), 0 = none */
-uint32_t dc_zr_frames(void);              /* zframes in use */
-uint32_t dc_zr_free_blocks(void);
-int dc_zr_compact(void);                  /* move the emptiest zframe's handles elsewhere; 1 = it is empty (dc_zr_reap) */
+uint32_t dc_zr_frames(void);              /* pool frames in use as zframes (main RAM; VRAM zframes: dc_zr_vblocks) */
+uint32_t dc_zr_vblocks(uint32_t *total);  /* blocks in use in the VRAM zframes (src/mem/dc_zvram.c); *total = all of them */
+uint32_t dc_zr_free_blocks(void);         /* free blocks, VRAM zframes included */
+int dc_zr_compact(void);                  /* empty the emptiest pool zframe into the others (VRAM first); 1 = done (dc_zr_reap) */
 #ifdef __cplusplus
 }
 #endif

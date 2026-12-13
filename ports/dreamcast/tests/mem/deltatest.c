@@ -32,7 +32,9 @@ static void wrw(uint32_t a, uint32_t v) { *(volatile uint32_t *)(uintptr_t)a = v
 static uint32_t expect[FPG][16384];
 static uint32_t pexp[NPG][6][4];       /* pressure pages: word 16 q of sub-block j holds pexp[p][j][q], all other words are zero */
 static unsigned pround;
+static int preg = -1, pfull = 1;        /* pfull: pressure pages stay full pages (their evictions drive the frame clock) */
 static void pressure(unsigned rounds) {  /* touch the other pages (compressible) so the clock passes many times */
+    if (pfull && preg >= 0) for (uint32_t p = 0; p < NPG; p++) reg[preg].spx[p] = 255;   /* no SP outside its block: slabs would shrink the 9-frame pool */
     for (unsigned r = 0; r < rounds; r++, pround++)   /* sub-block (round / 8) % 6: a page's changed set grows past PT_MAX */
         for (uint32_t p = 16; p < NPG; p++) {
             uint32_t a = VA + p * PGB, j = (pround >> 3) % 6u, q = pround & 3u, v = p * 0x01010101u + pround + 1u;
@@ -75,6 +77,7 @@ int main(int argc, char **argv) {
     for (uint32_t w = 0; w < FPG * PGB / 4; w++) ((uint32_t *)file)[w] = xr();
     CHECK("init", pool && file && dc_vm_init(NULL, 0) == 0 && dc_vm_anon_pool(pool, POOLF * PGB, DC_VM_64K) == 0, "init");
     int id = dc_vm_add_anon(VA, NPG * PGB);
+    preg = id;
     CHECK("add", id >= 0 && reg[id].fsi && reg[id].apc, "id %d", id);
     dc_vm_set_refill(refill);
     /* the loader read: file bytes into pages 0..FPG-1, then noted */
@@ -194,7 +197,8 @@ int main(int argc, char **argv) {
         const unsigned P = 12;
         uint32_t pa = VA + P * PGB;
         for (uint32_t k = 0; k < 16384; k++) { pe[k] = (k & 15) == 0 ? xr() & 0xFFFFu : (k >> 6) * 5u; wrw(pa + 4 * k, pe[k]); }
-        #define PEVICT() do { for (unsigned g = 0; g < 400 && reg[id].apt[P]; g++) pressure(1); } while (0)
+        static unsigned pev_g;
+        #define PEVICT() do { for (pev_g = 0; pev_g < 400 && reg[id].apt[P]; pev_g++) pressure(1); } while (0)
         #define PVERIFY() ({ int ok_ = 1; for (uint32_t k = 0; k < 16384 && ok_; k++) if (rdw(pa + 4 * k) != pe[k]) { ok_ = 0; printf("INFO patch page word %lu\n", (unsigned long)k); } ok_; })
         PEVICT();
         (void)rdw(pa);                                   /* restored, the copy kept */
@@ -203,8 +207,14 @@ int main(int argc, char **argv) {
         for (unsigned k = 0; k < 2; k++) { uint32_t o = (2 + 7 * k) * 1024 + 33 * k; pe[o] ^= 0x5A5A0001u; wrw(pa + 4 * o, pe[o]); }   /* sub-blocks 2, 9 */
         uint32_t st0 = zs.ptst;
         PEVICT();
-        CHECK("patch_store", kept && !reg[id].apt[P] && reg[id].czh[P] == kh && pth[kh] && ptm[kh] == ((1u << 2) | (1u << 9)) && zs.ptst > st0,
-              "kept %d apt %lx czh %u (was %u) pth %u ptm %04x stores %lu", kept, (unsigned long)reg[id].apt[P], reg[id].czh[P], kh, pth[kh], ptm[kh], (unsigned long)(zs.ptst - st0));
+        {   /* judged on the state right after the eviction: anon_evict may prefetch P back once this thread blocks (printf) */
+            int o_ = irq_disable();
+            uint32_t ap_ = reg[id].apt[P], cz_ = reg[id].czh[P], pt_ = kh ? pth[kh] : 0, pm_ = kh ? ptm[kh] : 0, ns_ = zs.ptst - st0;
+            irq_restore(o_);
+            CHECK("patch_store", kept && !ap_ && cz_ == kh && pt_ && pm_ == ((1u << 2) | (1u << 9)) && ns_,
+                  "rounds %u kept %d apt %lx czh %lu (was %u) pth %lu ptm %04lx stores %lu", pev_g, kept, (unsigned long)ap_, (unsigned long)cz_, kh,
+                  (unsigned long)pt_, (unsigned long)pm_, (unsigned long)ns_);
+        }
         CHECK("patch_contents", PVERIFY(), "-");
         pe[5 * 1024 + 700] += 3; wrw(pa + 4 * (5 * 1024 + 700), pe[5 * 1024 + 700]);   /* sub-block 5: the mask grows */
         PEVICT();
@@ -231,6 +241,7 @@ int main(int argc, char **argv) {
     /* background evictor (anon_evict): runs while this thread sleeps; keeps BG_RESERVE frames free */
     {
         hreg = id;
+        for (unsigned k = 0; k < 8; k++) reg[id].spx[fpg[k]] = 255;   /* full pages: the evictor's frame commits are what is tested */
         for (unsigned k = 0; k < 8; k++) for (uint32_t w = 0; w < 16384; w++) { fe[k][w] = (w & 15) == 0 ? xr() & 0xFFFFu : (w >> 6) * 5u + fpg[k]; wrw(VA + fpg[k] * PGB + 4 * w, fe[k][w]); }
         uint32_t e0 = bg.ev, c0 = bg.cheap, s0 = bg.sync, ff0 = frames_free();
         thd_sleep(300);
@@ -253,12 +264,62 @@ int main(int argc, char **argv) {
         bg_mid = NULL;
         CHECK("bg_contents2", fverify() && pverify(), "-");
     }
+    /* sub-page residency: pressure pages that came back are stored as SP pages; pressure() touches 2 of their 16 parts a
+     * round (sub-block j, part 8): restored into 4 KiB slots, written back when the slot clock takes them changed; pverify
+     * reads every part (promotion to a full page at SP_PROMOTE parts) */
+    {
+        uint32_t dm0 = sps.dm, pr0 = sps.pr, ev0 = sps.ev, wb0 = sps.wb, pm0 = sps.pm;
+        pfull = 0;
+        for (uint32_t p = 16; p < NPG; p++) reg[id].spx[p] = 0;
+        pressure(24);
+        thd_sleep(200);                                  /* anon_evict: SP blobs compressed with IRQs on */
+        pressure(24);
+        unsigned nsp = 0, p1 = 0, p2 = 0;
+        for (uint32_t p = 16; p < NPG; p++) { nsp += reg[id].spi[p] != 0; if (!p1 && reg[id].spi[p] && reg[id].spi[p] != SPI_IDLE) p1 = p; }
+        printf("INFO sp: pages %u slabs %u, demoted %lu part restores %lu (%lu us avg) hits %lu, slot evictions %lu written %lu failed %lu fallback %lu\n",
+               nsp, nslab, (unsigned long)(sps.dm - dm0), (unsigned long)(sps.pr - pr0), (unsigned long)(sps.pr ? sps.ns / 1000u / sps.pr : 0),
+               (unsigned long)sps.hit, (unsigned long)(sps.ev - ev0), (unsigned long)(sps.wb - wb0), (unsigned long)sps.wfail, (unsigned long)sps.fb);
+        CHECK("sp_parts", sps.dm > dm0 && sps.pr > pr0 && sps.ev > ev0 && sps.wb > wb0 && nslab > 0, "dm %lu pr %lu ev %lu wb %lu slabs %u",
+              (unsigned long)(sps.dm - dm0), (unsigned long)(sps.pr - pr0), (unsigned long)(sps.ev - ev0), (unsigned long)(sps.wb - wb0), nslab);
+        {   /* SP prefetch: pressure() touches the pages in the same order every round; while this thread sleeps,
+             * anon_evict restores the parts the next pages touched last time (into free or already unloaded slots) */
+            uint32_t pf0 = sps.pf, ph0 = sps.pfhit, pw0 = sps.pfwaste;
+            for (unsigned c = 0; c < 12; c++) { pressure(1); thd_sleep(30); }
+            printf("INFO sp prefetch: parts %lu (%lu ms) hit %lu wasted %lu\n", (unsigned long)(sps.pf - pf0), (unsigned long)(sps.pfns / 1000000u),
+                   (unsigned long)(sps.pfhit - ph0), (unsigned long)(sps.pfwaste - pw0));
+            CHECK("sp_prefetch", sps.pf > pf0 && sps.pfhit > ph0, "parts %lu hit %lu", (unsigned long)(sps.pf - pf0), (unsigned long)(sps.pfhit - ph0));
+            CHECK("sp_prefetch_contents", pverify(), "-");
+            for (uint32_t p = 16; p < NPG; p++) reg[id].spx[p] = 0;   /* pverify promoted them: SP again */
+            pressure(8);
+            p1 = 0;
+            for (uint32_t p = 16; p < NPG && !p1; p++) if (reg[id].spi[p] && reg[id].spi[p] != SPI_IDLE) p1 = p;
+        }
+        if (p1) {   /* the DMA view of an SP page with parts resident: one frame, the blob and the parts merged */
+            uint32_t run = 0, pa = dc_vm_phys(VA + p1 * PGB, &run);
+            CHECK("sp_flat_dma", reg[id].apt[p1] && !reg[id].spi[p1] && !reg[id].czh[p1] && pa == reg[id].apt[p1], "p %u apt %lx spi %u pa %lx",
+                  p1, (unsigned long)reg[id].apt[p1], reg[id].spi[p1], (unsigned long)pa);
+        } else CHECK("sp_flat_dma", 0, "no SP page with parts resident");
+        CHECK("sp_contents", pverify() && sps.pm > pm0, "promoted %lu", (unsigned long)(sps.pm - pm0));
+        for (uint32_t p = 16; p < NPG; p++) reg[id].spx[p] = 0;   /* promoted pages: SP again at once */
+        pressure(24);
+        for (uint32_t p = 16; p < NPG && !p2; p++) if (reg[id].spi[p] && reg[id].spi[p] != SPI_IDLE) p2 = p;
+        if (p2) {
+            uint32_t rel0 = sps.rel;
+            dc_vm_anon_release(VA + p2 * PGB, PGB);
+            memset(pexp[p2], 0, sizeof pexp[p2]);
+            CHECK("sp_release", sps.rel == rel0 + 1 && !reg[id].spi[p2] && !reg[id].czh[p2] && !reg[id].apt[p2], "p %u rel %lu spi %u czh %u",
+                  p2, (unsigned long)(sps.rel - rel0), reg[id].spi[p2], reg[id].czh[p2]);
+        } else CHECK("sp_release", 0, "no SP page with parts resident");
+        CHECK("sp_contents2", pverify(), "-");
+    }
     /* prefetch: 4 fresh pages restored in the same order every cycle, evicted after it (as the clock would); while this
      * thread sleeps between cycles anon_evict restores them ahead, so the next cycle's touches are TLB loads */
     {
         dc_vm_anon_release(VA + 16 * PGB, (NPG - 16) * PGB);   /* a quiet pool: pressure pages and fresh pages 4-7 go */
         memset(pexp, 0, sizeof pexp);
         for (unsigned k = 4; k < 8; k++) { dc_vm_anon_release(VA + fpg[k] * PGB, PGB); memset(fe[k], 0, sizeof fe[k]); }
+        for (unsigned k = 0; k < 4; k++) { uint32_t run; (void)dc_vm_phys(VA + fpg[k] * PGB, &run); reg[id].spx[fpg[k]] = 255; }   /* full pages */
+        printf("INFO sp after release: slabs %u\n", nslab);
         uint32_t h0 = pfs.hit, p0 = pfs.pf, r0 = zs.restored;
         for (unsigned cyc = 0; cyc < 6; cyc++) {
             for (unsigned k = 0; k < 4; k++) (void)rdw(VA + fpg[k] * PGB + 4 * (cyc + 1));

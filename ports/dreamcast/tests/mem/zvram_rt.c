@@ -1,0 +1,204 @@
+/* Host test of the compressed store's VRAM zframes (src/mem/dc_zvram.c + the dc_zram.c block store, x86, -DDC_ZV_HOST
+ * -DDC_ZR_TEST; docs/MEMORY_FIT.md section 20). "VRAM" and pool frames are plain memory below 4 GiB (MAP_32BIT: the
+ * store keeps 32-bit frame addresses).
+ *   1. dc_zvram_write / dc_zvram_read against memcpy for every source / destination alignment 0..7 and lengths 0..300
+ *      plus whole blocks; the bytes around the destination stay untouched.
+ *   2. 200k random put / get / read / ptr / free / compact operations of 4 B .. 32 KiB entries against reference
+ *      copies, with pool frames added only when dc_zr_fits fails (as dc_vmem does) and every free and compaction
+ *      followed by the reap loop. Checked: data exact (every live entry again at the end); dc_zr_ptr never points into
+ *      VRAM; dc_zr_reap never returns a VRAM zframe; a pool frame is only added when VRAM cannot hold the entry; an
+ *      entry that VRAM can hold whole lands in VRAM; dc_zr_compact never takes blocks out of VRAM, keeps the blocks in
+ *      use, and a compaction that reports an empty zframe gives one pool frame back.
+ *   3. (before 2, on the empty store) A chain that runs from one pool zframe into another: VRAM full, the first pool
+ *      zframe with 2 free blocks, the second with every other block free, so a 4-block entry takes 2 + 2. Then the
+ *      first zframe is compacted: the entry wholly in it moves whole, the chain moves only its 2 blocks there, and the
+ *      blocks after them must stay linked. Every entry reads back exactly (dc_zr_get and dc_zr_read).
+ * Exit 0 = all checks passed. */
+#include "mem/dc_zram.h"
+#include "mem/dc_zvram.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/mman.h>
+
+#define NVF 16u                                  /* VRAM zframes (1 MiB, as gs_pvr.c DC_GS_PVR_ZVRAM) */
+static uint8_t *vlo, *vhi;                       /* the "VRAM" range */
+void *zv_host_alloc(uint32_t n) {
+    void *p = mmap(NULL, n, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_32BIT, -1, 0);
+    if (p == MAP_FAILED) return NULL;
+    vlo = p; vhi = vlo + n;
+    return p;
+}
+static uint8_t *frame32(void) {                  /* a pool frame below 4 GiB */
+    void *p = mmap(NULL, DC_ZR_PAGE, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_32BIT, -1, 0);
+    if (p == MAP_FAILED) { printf("FAIL: mmap\n"); exit(1); }
+    return p;
+}
+static unsigned long fails;
+#define CHECK(c, ...) do { if (!(c)) { printf("FAIL: " __VA_ARGS__); printf("\n"); if (++fails > 20) exit(1); } } while (0)
+static uint64_t rs = 88172645463325252ull;
+static uint32_t rnd(void) { rs ^= rs << 13; rs ^= rs >> 7; rs ^= rs << 17; return (uint32_t)rs; }
+static int in_vram(const void *p) { return (const uint8_t *)p >= vlo && (const uint8_t *)p < vhi; }
+
+static void test_copies(void) {
+    static uint8_t a[4096 + 64], b[4096 + 64], ref[4096 + 64];
+    uint8_t *v = vlo;                            /* scratch area at the start of "VRAM" (before the store uses it) */
+    static const uint32_t big[] = { 1023, 1024, 2047, 2048, 2052, 4093, 4096 };
+    for (uint32_t so = 0; so < 8; so++) for (uint32_t d0 = 0; d0 < 8; d0++) {
+        for (uint32_t i = 0; i < 301 + sizeof big / sizeof big[0]; i++) {
+            uint32_t n = i <= 300 ? i : big[i - 301];
+            for (uint32_t k = 0; k < sizeof a; k++) a[k] = (uint8_t)rnd();
+            memset(v, 0xA5, 4096 + 64); memcpy(ref, v, 4096 + 64);
+            dc_zvram_write(v + 8 + d0, a + so, n);
+            memcpy(ref + 8 + d0, a + so, n);
+            CHECK(!memcmp(v, ref, 4096 + 64), "zvram_write src+%u dst+%u n %u", so, d0, n);
+            memset(b, 0x5A, sizeof b); memcpy(ref, b, sizeof b);
+            dc_zvram_read(b + 8 + so, v + 8 + d0, n);
+            memcpy(ref + 8 + so, a + so, n);
+            CHECK(!memcmp(b, ref, sizeof b), "zvram_read dst+%u src+%u n %u", so, d0, n);
+        }
+    }
+}
+
+#define NH 512
+static uint8_t *refd[NH];
+static uint32_t refn[NH];
+static uint8_t *pool[256];
+static unsigned npool, added, reaped;
+static uint8_t src[DC_ZR_MAXLEN + 64], got[DC_ZR_MAXLEN + 64];
+static void reap_all(void) {
+    for (uint32_t f; (f = dc_zr_reap()); ) {
+        CHECK(!in_vram((void *)(uintptr_t)f), "reap returned a VRAM zframe %08x", f);
+        pool[npool++] = (uint8_t *)(uintptr_t)f; reaped++;
+    }
+}
+static uint16_t put_ref(uint32_t len) {   /* len <= DC_ZR_MAXLEN (src) */
+    for (uint32_t i = 0; i < len; i++) src[i] = (uint8_t)rnd();
+    uint16_t e = dc_zr_put(src, len);
+    CHECK(e && !refd[e], "put of %u B failed", len);
+    if (!e || refd[e]) return 0;
+    refd[e] = malloc(len); memcpy(refd[e], src, len); refn[e] = len;
+    return e;
+}
+static void free_ref(uint16_t h) { if (h) { dc_zr_free(h); free(refd[h]); refd[h] = 0; } }
+static int check_ref(uint16_t h) {
+    uint32_t off = refn[h] / 3;
+    memset(got, 0xEE, sizeof got);
+    int ok = h && dc_zr_get(h, got) == refn[h] && !memcmp(got, refd[h], refn[h]);
+    memset(got, 0xEE, sizeof got);
+    if (h) dc_zr_read(h, off, got, refn[h] - off);
+    return ok && !memcmp(got, refd[h] + off, refn[h] - off);
+}
+static void test_compact_chain(void) {
+    uint16_t v[32], sg[32];
+    uint32_t vt, vu;
+    for (unsigned k = 0; k < 32; k++) v[k] = put_ref(16 * 2048);            /* 32 x 16 blocks: VRAM full */
+    vu = dc_zr_vblocks(&vt);
+    CHECK(vu == vt && dc_zr_frames() == 0, "chain: VRAM not full (%u of %u)", vu, vt);
+    dc_zr_addframe((uint32_t)(uintptr_t)pool[--npool]);                     /* A: 8 + 16 + 6 + 2 blocks */
+    uint16_t x = put_ref(8 * 2048), y = put_ref(16 * 2048), y2 = put_ref(6 * 2048), z = put_ref(2 * 2048);
+    dc_zr_addframe((uint32_t)(uintptr_t)pool[--npool]);                     /* B: 32 one-block entries */
+    for (unsigned k = 0; k < 32; k++) sg[k] = put_ref(1000);
+    for (unsigned k = 0; k < 32; k += 2) free_ref(sg[k]);                   /* B: every other block free */
+    free_ref(z);                                                           /* A: its last 2 blocks free */
+    uint16_t c = put_ref(4 * 2048 - 100);              /* no 4-block run anywhere: A's 2 blocks, then 2 of B's */
+    free_ref(y); free_ref(y2);                         /* A: 10 blocks in use, the emptiest pool zframe */
+    uint32_t f0 = dc_zr_frames(), r0 = reaped;
+    int done = dc_zr_compact();
+    reap_all();
+    CHECK(done && reaped == r0 + 1 && dc_zr_frames() == f0 - 1, "chain: compaction done %d, reaped %u, frames %u -> %u",
+          done, reaped - r0, f0, dc_zr_frames());
+    CHECK(check_ref(c), "chain: the entry across two pool zframes after compaction");
+    CHECK(check_ref(x), "chain: the entry moved whole");
+    for (unsigned k = 1; k < 32; k += 2) CHECK(check_ref(sg[k]), "chain: one-block entry %u", k);
+    for (unsigned k = 0; k < 32; k++) CHECK(check_ref(v[k]), "chain: VRAM entry %u", k);
+    vu = dc_zr_vblocks(&vt);
+    CHECK(vu == vt, "chain: compaction changed VRAM (%u of %u)", vu, vt);
+    for (unsigned k = 1; k < 32; k += 2) free_ref(sg[k]);
+    for (unsigned k = 0; k < 32; k++) free_ref(v[k]);
+    free_ref(x); free_ref(c);
+    reap_all();
+    vu = dc_zr_vblocks(&vt);
+    CHECK(vu == 0 && dc_zr_frames() == 0, "chain: store not empty after (VRAM %u, frames %u)", vu, dc_zr_frames());
+}
+int main(void) {
+    if (dc_zvram_init(NVF * DC_ZV_FRAME) != NVF) { printf("FAIL: dc_zvram_init\n"); return 1; }
+    test_copies();
+    static uint8_t meta[DC_ZR_PAGE - DC_ZR_MAXLEN];
+    if (dc_zr_init(meta, sizeof meta)) { printf("FAIL: dc_zr_init\n"); return 1; }
+    uint32_t vt, vu = dc_zr_vblocks(&vt);
+    CHECK(vt == NVF * 32 && vu == 0 && dc_zr_frames() == 0, "VRAM zframes not registered (%u/%u)", vu, vt);
+    for (unsigned k = 0; k < 64; k++) pool[npool++] = frame32();
+    test_compact_chain();
+    unsigned long chain_fails = fails;
+    unsigned long puts = 0, gets = 0, reads = 0, vput = 0, ptrs = 0, compacts = 0, emptied = 0, tovram = 0;
+    static uint16_t live[NH];
+    unsigned nlive = 0;
+    for (long op = 0; op < 200000; op++) {
+        uint32_t r = rnd() % 100;
+        unsigned li = nlive ? rnd() % nlive : 0;
+        uint32_t h = nlive ? live[li] : 0;
+        unsigned lim = op & 0x4000 ? 200u : 60u;      /* live entries above / below the VRAM capacity (~90 of ~11 KB):
+                                                        * pool frames are added, then reaped */
+        if (r < 30) {                                /* put (sizes skewed small, as compressed pages: ~15 KB) */
+            if (nlive >= lim) r = 99;                /* -> free */
+        }
+        if (r < 30) {
+            uint32_t len = (rnd() % 4 == 0 ? 4 + rnd() % 64 : 4 + rnd() % DC_ZR_MAXLEN) & ~3u;
+            for (uint32_t i = 0; i < len; i++) src[i] = (uint8_t)rnd();
+            uint32_t used_before = dc_zr_vblocks(&vt), vfree_before = vt - used_before, nb = (len + 2047) / 2048;
+            if (!dc_zr_fits(len)) {
+                CHECK(vfree_before < nb, "pool frame added while VRAM could hold the entry");
+                if (!npool) continue;
+                dc_zr_addframe((uint32_t)(uintptr_t)pool[--npool]); added++;
+            }
+            uint16_t e = dc_zr_put(src, len);
+            if (!e) { reap_all(); continue; }        /* handles exhausted */
+            CHECK(!refd[e], "handle %u handed out twice", e);
+            refd[e] = malloc(len); memcpy(refd[e], src, len); refn[e] = len; puts++; live[nlive++] = e;
+            if (nb <= vfree_before) { vput++; CHECK(dc_zr_vblocks(&vt) == used_before + nb, "entry %u (%u blocks) not in VRAM with %u free", e, nb, vfree_before); }
+        } else if (r < 55) {                         /* get / ptr */
+            if (!h) continue;
+            CHECK(dc_zr_len(h) == refn[h], "len %u != %u", dc_zr_len(h), refn[h]);
+            const uint8_t *p = dc_zr_ptr(h);
+            if (p) { ptrs++; CHECK(!in_vram(p), "dc_zr_ptr into VRAM"); CHECK(!memcmp(p, refd[h], refn[h]), "ptr data"); }
+            memset(got, 0xEE, sizeof got);
+            CHECK(dc_zr_get(h, got) == refn[h] && !memcmp(got, refd[h], refn[h]), "get data h %u len %u", h, refn[h]);
+            gets++;
+        } else if (r < 70) {                         /* partial read (sub-page restores: 32 B, a stream, 8 B) */
+            if (!h) continue;
+            uint32_t off = rnd() % refn[h], n = rnd() % (refn[h] - off + 1);
+            if (rnd() & 1) { off &= ~3u; n &= ~3u; }
+            memset(got, 0xEE, sizeof got);
+            dc_zr_read(h, off, got + 3, n);
+            CHECK(!memcmp(got + 3, refd[h] + off, n) && got[2] == 0xEE && got[3 + n] == 0xEE, "read h %u off %u n %u", h, off, n);
+            reads++;
+        } else if (r < 72) {                         /* compaction (anon_evict in idle time), then the reap loop */
+            uint32_t vu0 = dc_zr_vblocks(&vt), f0 = dc_zr_frames(), fb0 = dc_zr_free_blocks(), r0 = reaped;
+            uint32_t inuse0 = f0 * 32 + vt - fb0;
+            int done = dc_zr_compact();
+            reap_all();
+            uint32_t vu1 = dc_zr_vblocks(&vt), f1 = dc_zr_frames(), fb1 = dc_zr_free_blocks();
+            compacts++; emptied += (unsigned long)done; tovram += vu1 - vu0;
+            CHECK(vu1 >= vu0, "compaction took blocks out of VRAM (%u -> %u)", vu0, vu1);
+            CHECK(f1 * 32 + vt - fb1 == inuse0, "compaction changed the blocks in use (%u -> %u)", inuse0, f1 * 32 + vt - fb1);
+            CHECK(!done || (reaped > r0 && f1 < f0), "compaction emptied a zframe but no pool frame came back");
+        } else {                                     /* free */
+            if (!h) continue;
+            dc_zr_free(h); free(refd[h]); refd[h] = 0; live[li] = live[--nlive];
+            reap_all();
+        }
+    }
+    for (unsigned k = 0; k < nlive; k++) {
+        uint32_t h = live[k];
+        memset(got, 0xEE, sizeof got);
+        CHECK(dc_zr_get(h, got) == refn[h] && !memcmp(got, refd[h], refn[h]), "final get h %u len %u", h, refn[h]);
+    }
+    CHECK(emptied > 0 && tovram > 0, "compaction not exercised (emptied %lu, blocks to VRAM %lu)", emptied, tovram);
+    vu = dc_zr_vblocks(&vt);
+    printf("zvram_rt: puts %lu (%lu whole in VRAM) gets %lu (%lu direct, RAM) reads %lu; compactions %lu (%lu emptied, "
+           "%lu blocks to VRAM); pool frames added %u reaped %u, in use %u; VRAM %u of %u blocks; %lu failures\n",
+           puts, vput, gets, ptrs, reads, compacts, emptied, tovram, added, reaped, (unsigned)dc_zr_frames(), vu, vt, fails);
+    printf("zvram_rt: chain across pool zframes + compaction: %s\n", chain_fails ? "FAIL" : "ok");
+    return fails != 0;
+}

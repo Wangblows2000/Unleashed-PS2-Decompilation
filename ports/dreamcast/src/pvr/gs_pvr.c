@@ -78,8 +78,25 @@ __attribute__((weak)) void dc_vu1_ta_close(void) { }
 #define VIEW_MAX 384
 #define REPORT_FRAMES 120
 #define TGT_MAX 8
-#define DC_GS_PVR_VBUF (1024u * 1024u)   /* PVR vertex buffer (VRAM; KOS allocates two: 2 MiB). One scene's TA data
-                                         * must fit: STRM_CAP = 752 KiB of TA input (pool 256 KiB) */
+/* PVR vertex buffer: one per KOS buffer set (at VRAM 0 and 0x400000), each holds one scene's parameter data. The TA
+ * stops storing at its end (TA_VERTBUF_END: that scene loses geometry), so the backend never sends a scene that could
+ * pass it: the caps below are in TA input bytes times TA_VRAM_NUM / TA_VRAM_DEN, an upper bound on the VRAM bytes per
+ * input byte (32-byte input vertices store 20-28 B, plus a 12-byte ISP/TSP/TCW header and 2 repeated vertices per TA
+ * strip split: <= 1.3; stg061 measured 2.49 MB in, 2.15 MB stored, docs/PVR.md). "used max" after "vbuf" in the GS-PVR
+ * line is KOS vtx_buffer_used_max: the real bytes, to tighten the bound with. Hardware only: flycast never advances
+ * TA_ITP_CURRENT for the Dreamcast TA (reads 0) and does not enforce TA_VERTBUF_END, so no emulator run shows either.
+ *  - a scene from the pool alone: <= TA pool (128 KiB) x 3/2 + 16 KiB (asserted below);
+ *  - a streamed scene: STRM_CAP (202 KiB of input) + the pooled lists; past it list_spill refuses and pool_short
+ *    flushes mid-frame (capture + background copy: nothing dropped, depth not carried over), as at 1 MiB.
+ * Measured game scenes ("scene peak", input bytes): Dragon Road 118,496 B (b53), title 100,192, stages 0x12 / 0x3C
+ * 84,832; only the synthetic all-assets stress scenes (tests/stress, up to 1 MB) pass STRM_CAP. Was 1 MiB: the 1 MiB
+ * the two buffers gave up holds the compressed ANON store (DC_GS_PVR_ZVRAM, src/mem/dc_zvram.c): 16 main-RAM frames. */
+#ifndef DC_GS_PVR_VBUF   /* tests/stress may set it (-DDC_GS_PVR_VBUF=<bytes>, docs/PVR.md) with a bigger TA pool */
+#define DC_GS_PVR_VBUF (512u * 1024u)
+#endif
+#define DC_GS_PVR_ZVRAM (DC_GS_PVR_VBUF < (1024u << 10) ? 2u * ((1024u << 10) - DC_GS_PVR_VBUF) : 0u)
+#define TA_VRAM_NUM 3u
+#define TA_VRAM_DEN 2u
 #ifndef SCN_MAX
 #define SCN_MAX 24     /* PVR scenes per batch (frame, or up to a mid-frame flush) */
 #endif
@@ -2299,7 +2316,7 @@ void dc_gs_pvr_report(void) {
            "frame: gif %u us, TA wait %u us submit %u us (%u B, %u xfers, %s), PVR render %u us | "
            "pvrtex xfers %u (%u B, hash %u us) tex %u clut %u miss %u (view %u clut %u) pal steal %u full %u dma %u sq %u (%u B, %u us) | "
            "pvn %u (%u B, %u us) stub %u bad %u vram %u fail %u reuse %u (%u B) park %u drop %u | "
-           "TA pool %u KiB (frame %u, peak %u) flush scn %u pool %u (split strips %u) | stream: spills %u scenes %u (%u KiB) present %u, scene peak %u B (vbuf %u) zq wait %u force %u, flush vram %u | "
+           "TA pool %u KiB (frame %u, peak %u) flush scn %u pool %u (split strips %u) | stream: spills %u scenes %u (%u KiB) present %u, scene peak %u B (vbuf %u, used max %u) zq wait %u force %u, flush vram %u | "
            "alpha test -> OP %u states, PT kept %u, PT lock %u, T4 baked %u | DISPFB writes %u chg %u tick %u, empty flips %u, local->local %u\n",
            S.frames, S.prims, S.verts, S.fastv, U_(S.fast_ns / 1000), U_(gs_pvr_stats.entries[0]), U_(gs_pvr_stats.entries[1]), U_(gs_pvr_stats.entries[2]), U_(ta_ovf),
            S.scenes, S.rtt_scenes, S.bgcopy, S.flat_bg, S.clear_only, S.promoted, S.zfit, S.off_target, S.no_tex,
@@ -2312,7 +2329,7 @@ void dc_gs_pvr_report(void) {
            U_(TS.inl), U_(TS.inl_bytes), U_(TS.inl_ns / 1000), U_(TS.inl_stub), U_(TS.inl_bad), U_(TS.inl_vram), U_(TS.inl_fail),
            U_(TS.inl_reuse), U_(TS.inl_reuse_bytes), U_(TS.inl_park), U_(TS.inl_drop),
            U_(TA_NCHUNKS * TA_CHUNK * 32 / 1024), U_(ta_last.chunks * TA_CHUNK * 32 / 1024), U_(ta_peak * TA_CHUNK * 32 / 1024),
-           S.flush_scn, S.flush_pool, S.flush_split, S.spills, S.strm_scenes, S.strm_kib, S.present, U_(ta_last.scene_peak), U_(DC_GS_PVR_VBUF), S.zq_wait, S.zq_force, S.flush_vram,
+           S.flush_scn, S.flush_pool, S.flush_split, S.spills, S.strm_scenes, S.strm_kib, S.present, U_(ta_last.scene_peak), U_(DC_GS_PVR_VBUF), U_(st.vtx_buffer_used_max), S.zq_wait, S.zq_force, S.flush_vram,
            S.pt_op, S.pt_keep, S.pt_lock, S.t4baked, S.dispfb_w, S.dispfb_chg, S.dispfb_tick, S.flip_empty, S.l2l);
     dc_gfx_report();
 #ifdef GS_PVR_VUSTATS
@@ -2398,8 +2415,13 @@ static int vram_drain(void) {
  * (batch_flush instead): entries of that list owned by another open scene, or by a sealed scene not sent while a
  * scene streams; no capture buffer; the scene's TA data reaching STRM_CAP. A streamed scene that samples a target
  * whose content is not rendered yet is ended first (build_state). */
-#define STRM_CAP (DC_GS_PVR_VBUF - TA_NCHUNKS * TA_CHUNK * 32u - 16384u)   /* TA input bytes of one scene: the vertex
-                                                                           * buffer, less the most its pooled lists can add + margin */
+#define TA_POOL_BYTES (TA_NCHUNKS * TA_CHUNK * 32u)
+#define STRM_CAP ((DC_GS_PVR_VBUF - 16384u) / TA_VRAM_NUM * TA_VRAM_DEN - TA_POOL_BYTES)   /* TA input bytes of the streamed
+                                                         * list of one scene: the vertex buffer in input bytes (DC_GS_PVR_VBUF
+                                                         * comment), less the most its pooled lists can add + margin */
+_Static_assert(TA_POOL_BYTES / TA_VRAM_DEN * TA_VRAM_NUM + 16384u <= DC_GS_PVR_VBUF, "a scene from the TA pool alone must fit the vertex buffer");
+_Static_assert((DC_GS_PVR_VBUF - 16384u) / TA_VRAM_NUM * TA_VRAM_DEN >= TA_POOL_BYTES + (160u << 10),
+               "list streaming needs >= 160 KiB of input per scene (STRM_CAP; u32: a smaller buffer would wrap it)");
 static uint32_t seg_ranges(int si, ta_seg_t *sg) {   /* segments of scene si */
     uint32_t ns = 0;
     for (int j = 0; j < nseg; j++) if (seg_scn[j] == si) sg[ns++] = segs[j];
@@ -2601,6 +2623,10 @@ void dc_gs_pvr_init_params(pvr_init_params_t *p) {
 int dc_gs_pvr_init(void) {
     pvr_init_params_t p; dc_gs_pvr_init_params(&p);
     int r = pvr_init(&p);
+    {   /* before any other VRAM user (textures, .cold L2 slots): the vertex buffers' former VRAM -> compressed store */
+        extern uint32_t dc_zvram_init(uint32_t bytes) __attribute__((weak));
+        if (!r && dc_zvram_init) dc_zvram_init(DC_GS_PVR_ZVRAM);
+    }
     pvr_set_pal_format(PVR_PAL_ARGB8888);
     PVR_SET(PVR_PT_ALPHA_REF, 0x80);
     pvr_set_zclip(0.0f);               /* background depth below every mapped z (>= ZMIN) */

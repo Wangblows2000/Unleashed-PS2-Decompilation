@@ -572,6 +572,12 @@ Fixes:
   is 8192 = 256 KiB (was 176 KiB; the old dc_gs_pvr.c arenas were 224 KiB). KOS `pvr_init` always allocates two
   vertex buffers (two buffer sets, `pvr_buffers.c`, also with `vbuf_doublebuf_disabled`), so each byte costs 2 B of
   VRAM: texture RAM goes from about 5.19 MB to about 4.7 MB. The pool costs +80 KiB of RAM.
+  2026-12-13: 512 KiB per buffer set. The caps now count TA input x 3/2 (VRAM bound), so STRM_CAP is 202 KiB; the
+  freed 1 MiB holds the compressed ANON store (MEMORY_FIT.md section 20). The GS-PVR line shows KOS
+  `vtx_buffer_used_max` ("used max"): hardware only. Flycast never advances TA_ITP_CURRENT for the Dreamcast TA, so it
+  reads 0 there, and flycast does not enforce TA_VERTBUF_END either, so an emulator run cannot show an overflow.
+  The tests/stress big-pool variant now also sets `DC_GS_PVR_VBUF`. A 2 MiB pool cannot be VRAM-correct: it needs
+  3,328 KiB per buffer set, which with the OPBs and the framebuffer passes the 4 MiB half.
 - Deferred VRAM frees (`vfree`). A full queue (96) used to call `pvr_wait_ready()`. While a streamed scene is open,
   that call cannot return before its 100 ms timeout: KOS clears `ta_busy` only when all lists of the open scene
   arrived. Phase 6 (texture wall: uploads replace textures in use) took 5-11 s per frame, all of it in the GS backend.
