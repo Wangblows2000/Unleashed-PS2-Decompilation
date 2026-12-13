@@ -244,4 +244,6 @@ void dc_heaprel_report(void) {
     if (dc_csdmemo_report) dc_csdmemo_report();         /* CSD lookup memo (src/mem/dc_csdmemo.c) */
     extern void dc_kosspill_report(void) __attribute__((weak));
     if (dc_kosspill_report) dc_kosspill_report();       /* KOS heap spill into the ANON pool (src/mem/dc_kosspill.c) */
+    extern void dc_csdarena_report(void) __attribute__((weak));
+    if (dc_csdarena_report) dc_csdarena_report();       /* CSD UI data arena, never paged (src/mem/dc_csdarena.c) */
 }

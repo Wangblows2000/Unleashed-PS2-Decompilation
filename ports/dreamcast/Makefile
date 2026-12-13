@@ -130,6 +130,9 @@ GAME_WRAPS += func_0067B5B0
 GAME_WRAPS += func_00285930 func_002859A0 RbTree_InsertNode_U32KeyScenePtr2 func_00285CC0 func_00285E60
 # KOS heap full -> spill arenas carved from the ANON pool (src/mem/dc_kosspill.c; dc_psmem.c reserve 256 KiB smaller)
 GAME_WRAPS += malloc free calloc realloc memalign
+# CSD library blocks bound for TEMP -> a never-paged 832 KiB arena (DIRECT, carved from the ANON pool) on a 13th heap
+# descriptor with TEMP's lifetime: the HUD's per-frame project / scene / cast reads stop faulting (src/mem/dc_csdarena.c)
+GAME_WRAPS += func_00222D40
 GAME_WRAPS += $(if $(filter 1,$(PROF)),func_00681890)   # PROF: strcmp callers of game code, "PROF SC" (src/prof/dc_prof.c)
 # EE scheduling across KOS waits (src/platform/dc_ps2k_thread.c, docs/ABI_AUDIT.md section 31): a token holder that
 # blocks in KOS (cold page-in, disc / DMA / RPC wait) is an EE interrupt window; a mutex wait hands the token on
@@ -294,7 +297,7 @@ th-vif1:
 	build-vu1/vif1run_eq 0 > build-vu1/vif1run_eq.0 && build-vu1/vif1run_eq 1 > build-vu1/vif1run_eq.1
 	cmp build-vu1/vif1run_eq.0 build-vu1/vif1run_eq.1 && echo "th-vif1: OK"
 th-mem:
-	$(MAKE) -C tests/mem heaprel_host csdmemo_host kosspill_host zram_rt zvram_rt
+	$(MAKE) -C tests/mem heaprel_host csdmemo_host kosspill_host csdarena_host zram_rt zvram_rt
 th-vmu:
 	$(MAKE) -f tests/vmu/Makefile host
 th-gdrom:

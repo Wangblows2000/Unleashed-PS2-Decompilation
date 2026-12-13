@@ -256,7 +256,12 @@ extern void __real_func_000D5E20(uint32_t t, uint32_t base, uint32_t size);
 extern void __real_func_000D5F50(uint32_t t, uint32_t base, uint32_t size);
 uint32_t __wrap_func_000D5BE0(uint32_t d, uint32_t n) { return hs_alloc(d, n, 0x40u, 0x3Cu, __real_func_000D5BE0); }
 uint32_t __wrap_func_000D59A0(uint32_t d, uint32_t n) { return hs_alloc(d, n, 0x20u, 0x1Cu, __real_func_000D59A0); }
-static void hs_relaid(uint32_t t) { int i = hidx(t); if (i >= 0 && hs_init_done && hs_on) hs_drop(i, 0); }
+extern void dc_csdarena_relaid(uint32_t t) __attribute__((weak));   /* src/mem/dc_csdarena.c: TEMP's lifetime */
+static void hs_relaid(uint32_t t) {
+    int i = hidx(t);
+    if (i >= 0 && hs_init_done && hs_on) hs_drop(i, 0);
+    if (dc_csdarena_relaid) dc_csdarena_relaid(t);
+}
 extern void dc_csdmemo_freed(uint32_t lo, uint32_t hi) __attribute__((weak));   /* src/mem/dc_csdmemo.c */
 void __wrap_func_000D5E20(uint32_t t, uint32_t base, uint32_t size) {
     if (dc_csdmemo_freed) dc_csdmemo_freed(base, base + size);   /* heap (re)initialised: its blocks are gone */

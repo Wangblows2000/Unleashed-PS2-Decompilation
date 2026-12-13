@@ -1904,6 +1904,48 @@ against a reference copy. It checks:
   - "kosspill:" at DR / night / VMU save: arenas held in gameplay (0 = the whole cut reached the pool) and failed 0.
   - No allocation failure messages; DR fps and the ANON restore rate.
 
+**i22: CSD UI data in a never-paged arena.**
+- Why: the HUD reads CSD project / scene / cast / keyframe data every frame (the 0x287070-0x28C200 walks and their
+  strcmp). In TEMP those blocks are spread over 30+ ANON pages shared with other owners, so every frame touches pages
+  the clock has just compressed.
+  - g55 DR peak (w13-w19, 14.9 s, tests/mem/heapws.py): CSD blocks own 411 of 1765 restores (TEMP 346, STATIC 61).
+  - CSD code is 47% of the faults on the per-window top-8 hot pages.
+  - TEMP CSD set: 930 KiB at DR, 530 KiB at night (g55 live sets).
+- src/mem/dc_csdarena.c wraps func_00222D40, the Alloc method (slot 3) of the allocator object the CSD library uses
+  (D_00873170: csd SetAllocator 0x28DEC0 / GetAllocator 0x28DEE0; Alloc 0x28DEF0 and the aligned slot 5 end in slot 3).
+  - Routed: calls on that object that the original Heap_Alloc would put in TEMP itself (heap stack top 11, not the
+    TEMP_SMALL path: flag bit 0 and size < 0x401).
+  - They go to the game's own block allocator (func_000D5BE0) on a 13th heap descriptor. Its memory is 832 KiB at
+    0x01F30000, the VA hole above EndOfHeap (the original crt0 main stack, unused on DC).
+  - The hole is mapped DIRECT (64 KiB pages, the three EE views) onto one block carved from the ANON pool at the
+    first routed call. It is never paged: no restores, stores or zram for those bytes.
+  - Same headers, 64-byte alignment and best fit as TEMP. Frees are the game's (func_000D54F0 -> func_000D57A0 by the
+    owner word). dc_heaprel.c hands non-ANON addresses to it; dc_heapshadow.c leaves foreign descriptors to the
+    originals.
+  - Lifetime is TEMP's: a func_000D5F50 / D5E20 on TEMP's descriptor (layout switch, heap reset) lays the arena out
+    again too (dc_heapshadow.c hook), and csdmemo forgets it.
+  - Arena full: the call goes to TEMP, as before. No carve or no mapping: everything stays original ("csdarena: off").
+- RAM: the pool is 13 frames smaller for good. The CSD bytes leave ANON, and so does the frame demand of the 30+ pages
+  they shared. Expected from g55 (upper bound, before b58's protected set):
+  - DR: about 21 restores/s cut of 119/s at peak (89% of the TEMP CSD set fits), plus the matching stores. That is
+    about 100 ms/s of zram CPU (restore 1.16 ms, store 3.6 ms).
+  - Night: about 5 restores/s of 49/s (all of it fits).
+  - STATIC's CSD block (192 KiB, 4 restores/s at DR) stays paged: it lives across layouts.
+- "csdarena:" after the "heaprel:" line: blocks / KiB now, high-water, extent, allocations served, fallbacks to TEMP
+  (count, KiB, largest), TEMP layouts and the blocks they dropped.
+- Host test: tests/mem/csdarena_host (freestanding i386, decomp heap units through dc_heapshadow.c's wraps).
+  - Checked: 3 x 400 k random operations over TEMP / STATIC / CSD / TEMP_SMALL, the routing rule, header size and owner,
+    overlap (patterns), arena used bytes = live blocks, fallback, TEMP layouts (arena empty, csdmemo told), and the
+    whole arena back at the end. The carve-fail and map-fail variants stay all-original.
+  - 9 mutations detected: flag rule, any object, any heap, no reset, no csdmemo, 0x20 headers, no fallback, pointer
+    off by a header, reset on any heap.
+- **Gate checks.**
+  - "csdarena:" at DR / night: served > 0, fallbacks few, high-water under 832 KiB; no "csdarena: off".
+  - "anon: hot" / pg: pages that held CSD blocks (g55 0x015c-0x0170, 0x01c0) gone from the hot lists; the DR restore
+    rate down.
+  - "psmem: ANON" pool 832 KiB smaller than b59's; no "FATAL out of ANON frames", no HEAP EXHAUSTED, HUD pixels
+    unchanged.
+
 ## Needs physical hardware
 
 - UTLB/ITLB miss cost: the emulator gives 4.2 µs per soft miss including a flush.

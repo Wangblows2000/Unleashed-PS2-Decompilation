@@ -32,6 +32,7 @@ void fs_iso9660_shutdown(void) { }
  * non-window KOS heap in use at the first game frames; 1 MiB keeps headroom for thread stacks / file buffers. */
 #define PSHEAP_RESERVE (1024u << 10)
 #define PS2_HEAP_END 0x01F30000u   /* original EndOfHeap: 32 MiB EE RAM minus the 0xD0000 main stack (crt0) */
+/* [PS2_HEAP_END, 0x02000000): the CSD UI data arena (src/mem/dc_csdarena.c, DIRECT onto a pool carve) */
 #define UTLB_STATIC_MAX 62  /* SH-4 UTLB has 64 entries; KOS mmu_page_map_static does not bound-check */
 
 #if !defined(DC_WATCH_ADDR) && !defined(DC_PSMEM_PHYS)

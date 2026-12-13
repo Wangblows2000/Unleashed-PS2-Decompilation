@@ -325,6 +325,33 @@ Exactness evidence:
   (close 7,488 -> 3,505), ea11290f 4,201 -> 2,855 (close 6,105 -> 3,103). vstress (no state-0x10000 content): the 7
   per-phase PNGs byte-identical to the base, phase times equal (the FTRC FTOI changes no output).
 
+### Library path and VIF cuts (2026-12-13; g55 Dragon Road: 81 % of the native batches take the library path)
+All exact (same VU memory, registers and GIF / TA output as before):
+- Library-mode guess (`lib_guess[fl]`, unskinned programs): after a library batch the program's next batch starts in
+  library mode (pass 2 lib over every vertex) instead of running pass 2 until its first vertex outside the guard band
+  and then again in library mode; a batch found all inside there (VI6 = n * 208) leaves exactly as the direct path
+  (kick, registers). The open strip batch is closed after pass 2, only when the library runs (it holds copies of its
+  last vertex, not VU memory). Scene: 45,438 of 52,396 library batches start in library mode; 6,957 guesses were
+  all-inside batches (pass 2 lib instead of pass 2), 6,958 direct attempts still failed (was 52,396).
+- Window outcodes on the packet's integers (`lib_emit`): ITOF4(x) - zc > wl <=> x > 16 (zc + wl) etc. when 16 zc and
+  16 wl are integers below 2^22 (the game: zc 2048, wl 2040); else the float CLIPw compares as before.
+- Strip pieces copied as one run of FMOV.D pairs (`qrun`) when the piece ends, instead of three qwords per accepted
+  triangle with 32-bit moves: the same qwords at the same addresses before the same kick.
+- Pass 2 FTOI4 (`native_sh4.s`, direct z and library x / y / z): FTRC, which saturates as the VU FTOI and `vu_ftoi`
+  (flycast too: probe 2026-12-13, +-3e9 / +-2^31 / inf -> 0x7FFFFFFF / 0x80000000, NaN -> 0x80000000); the compare
+  and branch clamps are gone (NaN, never in PS2 data, now matches the C path's 0x80000000 instead of 0x7FFFFFFF).
+- `dc_vu1_vif1_run` (the game's VIF1 path) runs every code inline: UNPACK through `vif_unpack`, the others through
+  `vif_cmd` (no call into `dc_vu1_vifcode` with its prologue and re-decode per code; g55 DR: the dispatch, not the
+  copies, is most of dc_vu1_vifcode + dc_vu1_vif1_run, ~10 ms per frame). dc_vu1.o text +2 KB. Evidence: tests/vu1/vif1run_eq.c (modes 0 / 1 equal, and equal to
+  b58's dc_vu1.c), tests/vu1/unpack_eq.c (200,000 commands equal to b58).
+Host: meshrun -N c0 / c0c / st1 / st1c 0 mismatching runs, c0 / c0c GIF identical to the reference; scene 375,040
+runs 0 mismatching (52,396 library batches, 174,581 clipped triangles, as before).
+SH-4 flycast (Deck; base = b58's VU1 files): vstress per-phase PNGs and GS-PVR line identical; XYCHECK build 0
+differing in every stage (library pass 2 asm vs C: 26,073 batches in phase 3). Phase times base -> i9: objects 81.8 ->
+80.5 ms, terrain 53.4 -> 51.6, 1x 135.2 -> 132.1, 2x 274.4 -> 268.4, 4x 564.7 -> 552.5, high camera 142.7 -> 139.8,
+GS parser 149.2 -> 146.2. meshview (c0 / c0c) meshcheck 114 / 114, native vs translated 0 differing words; native
+ns/v 1,686 -> 1,644 (close 2,138 -> 2,093), d8dd38e2 1,425 -> 1,385.
+
 ### Library path (2026-12-08; dc_vu1_native.c `lib_path`, `lib_emit`, `lib_clip`)
 Why: in the stress scene every batch with a vertex outside the guard band went back to the translated program and its
 translated clipper library: 72 % of the visible terrain batches, 333 of the 451 ms of a 1x frame on flycast

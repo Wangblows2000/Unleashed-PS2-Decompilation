@@ -5,7 +5,7 @@ PORT  := $(abspath ../..)
 B     := $(PORT)/build-mem
 CFLAGS_T := $(KOS_CFLAGS) -O2 -Wall -I$(PORT)/src -I$(PORT)/src/platform
 
-# Host tests (no emulator; part of `make test-host`): make -C tests/mem heaprel_host csdmemo_host kosspill_host zram_rt zvram_rt
+# Host tests (no emulator; part of `make test-host`): make -C tests/mem heaprel_host csdmemo_host kosspill_host csdarena_host zram_rt zvram_rt
 all: $(B)/covtest_p.elf $(B)/vmtest.elf $(B)/coldtest_gdi/disc.gdi $(B)/coldtest_fatal_gdi/disc.gdi $(B)/htoptest.elf $(B)/eitest_old.elf $(B)/deltatest.elf
 
 $(B)/obj/%.o: %.c
@@ -142,6 +142,23 @@ $(B)/heapshadow_%: heapshadow/hs.c heapshadow/rt.c $(PORT)/src/mem/dc_heapshadow
 	gcc $(HS_CF) -Wall -c heapshadow/rt.c -o $(B)/hs_$*/rt.o
 	gcc $(HS_CF) -Wall -DHS_HOST -DHS_N=$*u -c $(PORT)/src/mem/dc_heapshadow.c -o $(B)/hs_$*/shadow.o
 	gcc -m32 -nostdlib -static -no-pie $(B)/hs_$*/*.o -o $@
+# host proof of src/mem/dc_csdarena.c: CSD blocks bound for TEMP in the never-paged arena (routing, headers, overlap,
+# fallback when full, TEMP layouts reset it, everything back at the end) through the decomp heap units and
+# dc_heapshadow.c's wraps, as in the game; plus the carve / mapping failure variants (all original)
+$(B)/csdarena_host: csdarena/ca.c heapshadow/rt.c $(PORT)/src/mem/dc_csdarena.c $(PORT)/src/mem/dc_heapshadow.c $(HS_UNITS:%=$(HS_DEC)/%.cpp)
+	@mkdir -p $(B)/ca
+	for u in $(HS_UNITS); do g++ $(HS_CF) -fno-exceptions -fno-rtti -fno-strict-aliasing -w -I$(PORT)/../../include \
+	    -c $(HS_DEC)/$$u.cpp -o $(B)/ca/$$u.o || exit 1; done
+	gcc $(HS_CF) -Wall -c csdarena/ca.c -o $(B)/ca/ca.o
+	gcc $(HS_CF) -Wall -c heapshadow/rt.c -o $(B)/ca/rt.o
+	gcc $(HS_CF) -Wall -DHS_HOST -c $(PORT)/src/mem/dc_heapshadow.c -o $(B)/ca/shadow.o
+	gcc $(HS_CF) -Wall -DCA_HOST -c $(PORT)/src/mem/dc_csdarena.c -o $(B)/ca/arena.o
+	gcc -m32 -nostdlib -static -no-pie $(B)/ca/*.o -o $@
+csdarena_host: $(B)/csdarena_host
+	for s in 1 2 3; do $(B)/csdarena_host -$$s 400000 || exit 1; done
+	$(B)/csdarena_host -4 100000 carvefail
+	$(B)/csdarena_host -5 100000 mapfail
+.PHONY: csdarena_host
 heapshadow_host: $(B)/heapshadow_1024 $(B)/heapshadow_48
 	for s in 1 2 3; do $(B)/heapshadow_1024 -$$s 2000000 || exit 1; done
 	$(B)/heapshadow_48 -7 1000000

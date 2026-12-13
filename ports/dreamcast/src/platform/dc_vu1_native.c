@@ -584,7 +584,33 @@ AI int kc_hit(const uint32_t lo, const uint32_t hi) { return hi >= 218 && (lo <=
  * comparison covers (tests/vu1/meshrun.c compare_lib).  Not reproduced: the w lanes of VF13-15 (program loop
  * temporaries; in the save area too) and the clip array (TOP+192, never written: the values come from pass 2). */
 uint32_t dc_vu1n_lib_last;            /* the last library-path batch: 0 after the triangle loop, 2 an exit before it (tests) */
-AI void cp3(dc_vq_t *d, const dc_vq_t *s) { cpq(&d[0], &s[0]); cpq(&d[1], &s[1]); cpq(&d[2], &s[2]); }
+/* nq >= 1 qwords from s to d (VU memory: 16-byte aligned, the ranges never overlap).  SH-4: FMOV.D pairs with FPSCR.SZ
+ * set (bits unchanged; as dc_vu1.c qcopy), 4 memory operations per qword instead of 8 */
+AI void qrun(dc_vq_t *d, const dc_vq_t *s, uint32_t nq) {
+#ifdef DC_VU_SH4
+    uint32_t fp, t;
+    __asm__ __volatile__(
+        "sts fpscr,%[fp]\n\t"
+        "mov %[fp],%[t]\n\t"
+        "or %[sz],%[t]\n\t"
+        "lds %[t],fpscr\n"
+        "1:\n\t"
+        "fmov @%[s]+,dr0\n\t"
+        "fmov @%[s]+,dr2\n\t"
+        "dt %[n]\n\t"
+        "fmov dr0,@%[d]\n\t"
+        "add #8,%[d]\n\t"
+        "fmov dr2,@%[d]\n\t"
+        "bf.s 1b\n\t"
+        "add #8,%[d]\n\t"
+        "lds %[fp],fpscr\n"
+        : [s] "+r"(s), [d] "+r"(d), [n] "+r"(nq), [fp] "=&r"(fp), [t] "=&r"(t)
+        : [sz] "r"(0x100000u)
+        : "fr0", "fr1", "fr2", "fr3", "t", "memory");
+#else
+    memcpy(d, s, 16u * nq);
+#endif
+}
 AI void itof4_x(float *d, const dc_vq_t *x, const float zc) {
     d[0] = (float)(int32_t)x->u[0] * 0.0625f - zc; d[1] = (float)(int32_t)x->u[1] * 0.0625f - zc; d[2] = (float)(int32_t)x->u[2] * 0.0625f;
 }
@@ -987,13 +1013,27 @@ static int lib_emit(dc_vu1_t *v, const uint32_t top, const uint32_t n, const uin
     const dc_vq_t *const g = &m[P + 1];                  /* vertex i: ST g[3i], RGBAQ g[3i+1], XYZF2 g[3i+2] */
     const float wl = fabsf(m[731].f[3]), zc = v->vf[17][2];
     uint32_t oc[NV_MAX], jj[NV_MAX], front = 0;
-    for (uint32_t i = 0; i < n; i++) {
-        float X[3];
-        itof4_x(X, &g[3 * i + 2], zc);
-        const uint32_t j = clipj(X, wl), b = vsgn(cq[i][3] - f16[3]);
-        front += !b;
-        oc[i] = j << 6 | b << 4; jj[i] = j;
-    }
+    /* window outcodes on the packet's integers: ITOF4(x) - zc > wl <=> x > 16 (zc + wl) (and < -wl, z against +-16 wl)
+     * when 16 zc and 16 wl are integers below 2^22: below 2^24 the ITOF4 and the subtraction are exact near the
+     * thresholds, and anything rounded is >= 2^19 away from them; else the float compares (CLIPw) as the library */
+    const float zs = zc * 16.0f, ws = wl * 16.0f;
+    if (fabsf(zc) < 262144.0f && wl < 262144.0f && zs == (float)(int32_t)zs && ws == (float)(int32_t)ws) {
+        const int32_t zi = (int32_t)zs, wi = (int32_t)ws, hx = zi + wi, lx = zi - wi;
+        for (uint32_t i = 0; i < n; i++) {
+            const int32_t x = (int32_t)g[3 * i + 2].u[0], y = (int32_t)g[3 * i + 2].u[1], z = (int32_t)g[3 * i + 2].u[2];
+            const uint32_t j = (uint32_t)(x > hx) | (uint32_t)(x < lx) << 1 | (uint32_t)(y > hx) << 2 | (uint32_t)(y < lx) << 3
+                             | (uint32_t)(z > wi) << 4 | (uint32_t)(z < -wi) << 5, b = vsgn(cq[i][3] - f16[3]);
+            front += !b;
+            oc[i] = j << 6 | b << 4; jj[i] = j;
+        }
+    } else
+        for (uint32_t i = 0; i < n; i++) {
+            float X[3];
+            itof4_x(X, &g[3 * i + 2], zc);
+            const uint32_t j = clipj(X, wl), b = vsgn(cq[i][3] - f16[3]);
+            front += !b;
+            oc[i] = j << 6 | b << 4; jj[i] = j;
+        }
     m[top + 110].u[0] = P & 0xFFFF;
     if (gsum && front) m[top + 110].u[1] = (n - 2) & 0xFFFF;
     if (!(gsum && front && n >= 3)) { m[P].u[0] = 0x8000; fan_close(), dc_vu1_xgkick(v, P); return 2; }
@@ -1011,18 +1051,20 @@ static int lib_emit(dc_vu1_t *v, const uint32_t top, const uint32_t n, const uin
             else if ((g[3 * t + 8].u[3] & 0x8000) || (a & b & cc & 960)) continue;
             L.save_t = t; break;
         }
-    uint32_t pt = 0, cnt = 0, lastclip = 0;
+    /* an open strip piece is cnt vertices from t0, copied into its buffer (tag at L.p4, vertices after it) as one run
+     * when it ends: the same qwords as the library's per-triangle copies (nothing reads the buffer before) */
+    uint32_t pt = 0, cnt = 0, t0 = 0, lastclip = 0;
     for (uint32_t t = 0; t + 2 < n; t++) {
         L.clip = ((L.clip << 12) | jj[t + 2] << 6) & 0xFFFFFF;
         const uint32_t a = oc[t], b = oc[t + 1], cc = oc[t + 2], o = (a | b | cc) & 976;
         if (!o) {
-            if (!cnt) { pt = L.p4++; cp3(&m[L.p4], &g[3 * t]); L.p4 += 3; cnt = 1; }
-            cp3(&m[L.p4], &g[3 * t + 3]); L.p4 += 3; cnt++;
+            if (!cnt) { t0 = t; cnt = 2; } else cnt++;
             continue;
         }
         if (cnt) {                                        /* the piece ends: its last vertex, tag, XGKICK */
             fan_close();
-            cp3(&m[L.p4], &g[3 * t + 3]); cnt++;
+            cnt++;
+            pt = L.p4; qrun(&m[pt + 1], &g[3 * t0], 3 * cnt);
             cpq(&m[pt], &L.tag); m[pt].u[0] = cnt | 0x8000;
             { LP_T0(tk); SP_T(t23); kick(v, pt, cnt); SP_ACC(23, t23); LP_ADD(3, tk); }
             cnt = 0; L.np++;
@@ -1040,7 +1082,8 @@ static int lib_emit(dc_vu1_t *v, const uint32_t top, const uint32_t n, const uin
         LP_T0(tk);
         fan_close();
         if (cnt) {
-            cp3(&m[L.p4], &g[3 * n - 3]); cnt++;
+            cnt++;
+            pt = L.p4; qrun(&m[pt + 1], &g[3 * t0], 3 * cnt);
             cpq(&m[pt], &L.tag); m[pt].u[0] = cnt | 0x8000;
             { SP_T(t23); kick(v, pt, cnt); SP_ACC(23, t23); }
         } else { m[P].u[0] = 0x8000; fan_close(), dc_vu1_xgkick(v, P); }
@@ -1089,13 +1132,14 @@ static uint32_t pass2_lib(const float *K, const dc_vq_t *in, dc_vq_t *o0, const 
 /* The library path (lib_emit): the whole batch in C with the program's VI6 and clip w, then the library.  One copy for
  * all six programs (fl at run time): pass 2 in C, pass 3, the library; registers as the program leaves them after the
  * JALR.  rec: the skinned positions / normals of every vertex (skinned programs); h0: the cull history at entry. */
+/* lib_guess[fl] (unskinned programs, fl < 8): the last batch of the program took the library path, so the next one
+ * starts in library mode (lib_path with guess 1) instead of running pass 2 until its first vertex outside the guard
+ * band and then again in library mode.  An all-inside batch found there leaves as the program's direct path does. */
+static uint8_t lib_guess[8];
 static __attribute__((noinline)) int lib_path(dc_vu1_t *v, const uint32_t top, const uint32_t n, const int fl, const uint32_t ret,
-                                              const uint32_t cont, const skrec_t *rec, const hist_t *h0) {
+                                              const uint32_t cont, const skrec_t *rec, const hist_t *h0, const int guess) {
     dc_vq_t *m = v->mem;
     if (top > 528) return 1;                                      /* the library's scratch up to TOP+495 */
-#if DC_VU1_TA_SBATCH
-    fan_close();                                                  /* an open strip batch ends before the library */
-#endif
     const float *K = kc.K2, *K3 = kc.K3;
     const dc_vq_t *in = &m[top + 2];
     dc_vq_t *const o0 = &m[top + 113];
@@ -1111,6 +1155,21 @@ static __attribute__((noinline)) int lib_path(dc_vu1_t *v, const uint32_t top, c
     if (!(fl & K_PRELIT)) pass3(K3, in, rec, o0, n, fl);
     SP_ACC(21, t21);
     LP_ADD(0, t0);
+    if (guess && (gsum & 0xFFFF) == ((n * 208) & 0xFFFF)) {      /* VI6 = n * 208: the program XGKICKs the packet */
+        lib_guess[fl] = 0;                                        /* (the same packet, history and Q: library mode */
+        kick(v, top + 112, n);                                    /* computes every vertex as pass 2 does) */
+        if (kc_hit(top + 112, top + 112 + 3 * n)) dc_vu1_kgen++;
+        v->vf[16][0] = K[29]; v->vf[16][1] = K[31]; v->vf[16][2] = h.cs; v->vf[16][3] = K[33];
+        v->vf[28][0] = h.a0; v->vf[28][1] = h.a1; v->vf[28][2] = h.a2;
+        v->vf[29][0] = h.b0; v->vf[29][1] = h.b1; v->vf[29][2] = h.b2;
+        v->q = h.q; v->i = vu_u2f(0x437F0000u);
+        v->vi[6] = 506; v->vi[7] = v->tops & 0xFFFF;
+        v->tpc = cont;
+        return -1;
+    }
+#if DC_VU1_TA_SBATCH
+    fan_close();                    /* an open strip batch ends before the library (it holds copies, not VU memory) */
+#endif
     if ((m[top + 112].u[0] & 0x7FFF) != n) return 1;             /* the library walks the tag's NLOOP */
     const float f16n[4] = { K[29], K[31], h.cs, K[33] };          /* VF16 at the JALR */
     float ii = vu_u2f(0x437F0000u);
@@ -1186,6 +1245,7 @@ AI int batch(dc_vu1_t *v, uint32_t pc, const uint32_t first, const uint32_t cont
     dc_vq_t *const o0 = &m[top + 113];                            /* vertex i: ST o0[3i], RGBAQ o0[3i+1], XYZF2 o0[3i+2] */
     cpq(&m[top + 112], &m[top + 1]);                              /* GIF tag */
     const hist_t h0 = h;
+    if (!skin && lib_guess[fl] && top <= 528) return lib_path(v, top, n, fl, ret, cont, rec, &h0, 1);
 #if defined(DC_VU_SH4) && DC_VU1N_ASM
     {   /* pass 2 (assembly; skinned: with the skin of each vertex) */
         vu1n_p2_t a __attribute__((aligned(8))) = { K, in, rec, o0, n, v->vf[1], { 0, 0 }, { h.a0, h.a1, h.a2, h.b0, h.b1, h.b2, h.cs, h.q } };
@@ -1218,10 +1278,11 @@ AI int batch(dc_vu1_t *v, uint32_t pc, const uint32_t first, const uint32_t cont
 #endif
     return -1;
 lib:
+    if (!skin) lib_guess[fl] = 1;
 #if SKIN_IN_P2
     if (skin && top <= 528) for (uint32_t i = 0; i < n; i++) skin_c(&rec[i], &in[3 * i], fl, 1);
 #endif
-    return lib_path(v, top, n, fl, ret, cont, rec, &h0);
+    return lib_path(v, top, n, fl, ret, cont, rec, &h0, 0);
 }
 
 static int n_d8dd38e2(dc_vu1_t *v, uint32_t pc) { return batch(v, pc, 24, 96, 85, K_PRELIT); }
