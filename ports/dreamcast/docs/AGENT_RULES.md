@@ -32,6 +32,8 @@ layouts keep working. A runtime miss is a build-coverage bug (dev builds log `<A
   an emulator may be reading `build/gdi`). Use your own Makefile in `tests/<area>/` with output in `build-<area>/`.
 - Game image for experiments: the newest `build-snap/bN_gdi/disc.gdi` (+ `build-snap/unleashed_bN.elf`), made by
   `tools/gates.sh N` after verified builds. No new build switches: proven paths become defaults. Copy it to your build dir if you need a stable copy during long runs.
+  Image directories you no longer need (variant images, old snapshots): `tools/gdi_retire.sh DIR...` (donor pool for the
+  next make_gdi), never `rm -rf` or leaving them on disk.
 - Emulator: `OUT=build-<area>/run tools/run_flycast.sh <elf|gdi> <fields> [serial-stop-string]` (stock 16 MiB only: RAM32=1 and
   `--ram32` are hard errors; FLYCAST_FULLMMU=1 is the default, =0 is stock Flycast). The script always passes `--opt reicast_emulate_framebuffer=enabled`; never run
   flycast without it. Output: `serial.txt`, `*.png` (look at them), `audio.wav`, `frames.csv`, `stderr.txt`.

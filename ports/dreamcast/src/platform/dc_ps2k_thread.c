@@ -229,6 +229,21 @@ static inline int outranked(int me, int p) {
             if (thr[w * 32 + low_bit(m)].prio <= p) return 1;
     return 0;
 }
+/* The same decisions while EE threads wait for KOS mutexes (n_mutex_wait > 0; not a DI / dispatch-off wait: n_mlost 0).
+ * pick_slow then ranks by inherited priorities: a waiter's priority passes to the EE owner of its mutex (transitively),
+ * so every inherited key is >= the lowest waiter priority. A waiter is READY (it was the holder when its wait began, and
+ * a Suspend / Terminate of it is deferred: fast_ok fails), so it is in selm and outranked() sees its priority. Hence the
+ * holder changing to priority p with no other selm thread at or above p is the unique best (every other key > p, its
+ * own = p); and a holder with no other selm thread above its priority (so its key is its priority) stays the best when a
+ * thread not above it becomes ready (that thread's key >= the holder's; a tie goes to the older sequence: the holder).
+ * Without this every CRI ADXPS2 lock / unlock call
+ * took the general path and its pick_slow pass while a thread waited for the pager mutex (b55 Dragon Road, one 10 s
+ * window: ChangeThreadPriority 6291 + ResumeThread 3145 general calls, ~110 samples). */
+static inline int calm_mw(int me) { return me && n_mutex_wait && !pending && !dispatch_off && !n_mlost && !deferred(me); }
+static inline int mw_keep(int me, int np) { return calm_mw(me) && !outranked(me, np); }
+static inline int mw_resume(int me, int waiting, int p) {
+    return calm_mw(me) && (waiting || (p >= thr[me].prio && !outranked(me, thr[me].prio - 1)));
+}
 /* Reschedule (irqs disabled). me = calling EE thread id or 0. Returns 1 if the caller must wait on its gate. */
 static void async_kick(void);
 static int sched_locked0(int me);
@@ -590,7 +605,7 @@ static uint32_t thread_call(int n, int32_t num, const uint32_t *a, int *ok) {
             me = holder();
             /* the calm holder changing its own priority stays the best when raising, and when lowering unless another
              * selectable thread is at or above the new priority (CRI ADXPS2 lock/unlock: ~6.6k calls/s in Dragon Road) */
-            int keep = id == me && calm(me) && (np < op || !outranked(me, np));
+            int keep = id == me && ((calm(me) && (np < op || !outranked(me, np))) || mw_keep(me, np));
             thr[id].prio = np;
             if (thr[id].status == TH_RUN || thr[id].status == TH_READY) thr[id].seq = ++back_seq;
             w = keep ? 0 : sched_locked(me);
@@ -684,7 +699,9 @@ static uint32_t thread_call(int n, int32_t num, const uint32_t *a, int *ok) {
         else if (thr[id].status == TH_WAITSUSPEND) thr[id].status = TH_WAIT;
         else { irq_restore(old); return (uint32_t)-1; }
         /* calm holder: id is still waiting, or queued last behind cur (newest sequence) unless its priority is higher */
-        me = holder(); w = calm(me) && (thr[id].status == TH_WAIT || thr[id].prio >= thr[me].prio) ? 0 : sched_locked(me);
+        me = holder();
+        w = (calm(me) && (thr[id].status == TH_WAIT || thr[id].prio >= thr[me].prio)) ||
+            mw_resume(me, thr[id].status == TH_WAIT, thr[id].prio) ? 0 : sched_locked(me);
         irq_restore(old);
         if (w) sem_wait(&thr[me].gate);
         return (uint32_t)id;
@@ -941,54 +958,109 @@ uint32_t dc_ps2k_ee_refer(uint32_t id, uint32_t st) {   /* ReferThreadStatus 0x3
     if (fast_ok()) return fast_done(refer_status(id, st));
     return dc_ps2k_thread_call(0x30, id, st);
 }
+/* Fast-path cores (irqs disabled, fast_ok(), me = holder()): 1 = done, result in *r; 0 = the call needs
+ * dc_ps2k_thread_call (nothing changed). Shared by the single entry points and the CRI lock / unlock sequences below. */
+static inline int fc_prio(int me, uint32_t a0, uint32_t a1, uint32_t *r) {   /* ChangeThreadPriority */
+    int id = a0 ? (int)a0 : cur, np = (int)a1;
+    *r = (uint32_t)-1;
+    if (!tvalid(id) || np < 0 || np > 127) return 1;
+    int op = thr[id].prio;
+    *r = (uint32_t)op;
+    if (np == op) return 1;
+    if ((id == me && calm(me) && (np < op || !outranked(me, np))) || (id == me && mw_keep(me, np))) {
+        thr[id].prio = np;
+        if (thr[id].status == TH_RUN || thr[id].status == TH_READY) thr[id].seq = ++back_seq;
+        return 1;
+    }
+    return 0;
+}
+static inline int fc_suspend(uint32_t a0, uint32_t *r) {   /* SuspendThread */
+    int id = (int)a0;
+    *r = (uint32_t)-1;
+    if (!tvalid(id) || id == cur || thr[id].zap) return 1;
+    if (thr[id].nat && thr[id].status == TH_READY) return 0;   /* the deferred (native) case: general path */
+    if (thr[id].status == TH_READY) { thr[id].status = TH_SUSPEND; sel_upd(id); }
+    else if (thr[id].status == TH_WAIT) thr[id].status = TH_WAITSUSPEND;
+    else return 1;
+    *r = (uint32_t)id;   /* pending == 0: no scheduling pass (thread_call: w = pending ? sched_locked : 0) */
+    return 1;
+}
+static inline int fc_resume(int me, uint32_t a0, uint32_t *r) {   /* ResumeThread */
+    int id = (int)a0;
+    *r = (uint32_t)-1;
+    if (!tvalid(id)) return 1;
+    int st = thr[id].status;
+    if (st != TH_SUSPEND && st != TH_WAITSUSPEND) return 1;   /* dsusp: n_defer > 0 */
+    /* thread_call's calm test, evaluated on the state after the change (make_ready / WAIT touch none of its inputs) */
+    if ((calm(me) && (st == TH_WAITSUSPEND || thr[id].prio >= thr[me].prio)) || mw_resume(me, st == TH_WAITSUSPEND, thr[id].prio)) {
+        if (st == TH_SUSPEND) make_ready(id); else thr[id].status = TH_WAIT;
+        *r = (uint32_t)id;
+        return 1;
+    }
+    return 0;
+}
 uint32_t dc_ps2k_ee_change_prio(uint32_t a0, uint32_t a1) {   /* ChangeThreadPriority 0x29 */
     int old = irq_disable();
-    if (fast_ok()) {
-        int id = a0 ? (int)a0 : cur, np = (int)a1;
-        if (!tvalid(id) || np < 0 || np > 127) { irq_restore(old); return fast_done((uint32_t)-1); }
-        int op = thr[id].prio;
-        if (np == op) { irq_restore(old); return fast_done((uint32_t)op); }
-        int me = holder();
-        if (id == me && calm(me) && (np < op || !outranked(me, np))) {
-            thr[id].prio = np;
-            if (thr[id].status == TH_RUN || thr[id].status == TH_READY) thr[id].seq = ++back_seq;
-            irq_restore(old);
-            return fast_done((uint32_t)op);
-        }
-    }
+    uint32_t r;
+    if (fast_ok() && fc_prio(holder(), a0, a1, &r)) { irq_restore(old); return fast_done(r); }
     irq_restore(old);
     return dc_ps2k_thread_call(0x29, a0, a1);
 }
 uint32_t dc_ps2k_ee_suspend(uint32_t a0) {   /* SuspendThread 0x37 */
     int old = irq_disable();
-    if (fast_ok()) {
-        int id = (int)a0;
-        if (!tvalid(id) || id == cur || thr[id].zap) { irq_restore(old); return fast_done((uint32_t)-1); }
-        if (!(thr[id].nat && thr[id].status == TH_READY)) {   /* the deferred (native) case: general path */
-            if (thr[id].status == TH_READY) { thr[id].status = TH_SUSPEND; sel_upd(id); }
-            else if (thr[id].status == TH_WAIT) thr[id].status = TH_WAITSUSPEND;
-            else { irq_restore(old); return fast_done((uint32_t)-1); }
-            irq_restore(old);   /* pending == 0: no scheduling pass (thread_call: w = pending ? sched_locked : 0) */
-            return fast_done((uint32_t)id);
-        }
-    }
+    uint32_t r;
+    if (fast_ok() && fc_suspend(a0, &r)) { irq_restore(old); return fast_done(r); }
     irq_restore(old);
     return dc_ps2k_thread_call(0x37, a0, 0);
 }
 uint32_t dc_ps2k_ee_resume(uint32_t a0) {   /* ResumeThread 0x39 */
     int old = irq_disable();
+    uint32_t r;
+    if (fast_ok() && fc_resume(holder(), a0, &r)) { irq_restore(old); return fast_done(r); }
+    irq_restore(old);
+    return dc_ps2k_thread_call(0x39, a0, 0);
+}
+/* The CRI ADXPS2 lock / unlock syscall sequences (cri_adxlock_dc.c) as one call each, ~3.3k pairs/s in Dragon Road
+ * (b54 title window: the five entry points above 2.9% of busy samples, mostly their interrupt mask / unmask):
+ *   lock:   GetThreadId; ChangeThreadPriority(id, lprio); the stores *sv_prio = old priority, *sv_tid = id; if srv:
+ *           ReferThreadStatus(srv) and, for SUSPEND / WAITSUSPEND, ResumeThread(srv)
+ *   unlock: if srv: ReferThreadStatus(srv) and, unless SUSPEND / WAITSUSPEND (or -1), SuspendThread(srv); GetThreadId;
+ *           ChangeThreadPriority(id, sv_prio)
+ * made in one interrupt-masked step for as long as each call would take its fast path (the same cores, on the state
+ * the earlier calls leave; ReferThreadStatus without a buffer changes nothing). Returns how far it got: 0 nothing (the
+ * caller makes every call), 1 the first part (lock: through the stores; unlock: the server suspend; the caller makes
+ * the rest), 2 everything. With no other EE code running between the calls (nothing is pending, and interrupts are
+ * masked), the order of the stores and the server state change is not observable; a preemption an interrupt leaves
+ * pending is taken once at the end, after the stores, as at the last call's fast_done. Exactness:
+ * tests/asm_c/test_ps2k_fastcalls.sh (against dc_ps2k_thread_call) and tests/asm_c/test_cri_adxlock.sh. */
+int dc_ps2k_ee_cri_lock(uint32_t lprio, uint32_t srv, volatile int32_t *sv_prio, volatile int32_t *sv_tid) {
+    int old = irq_disable(), k = 0;
     if (fast_ok()) {
-        int id = (int)a0;
-        if (!tvalid(id)) { irq_restore(old); return fast_done((uint32_t)-1); }
-        int st = thr[id].status, me = holder();
-        if (st != TH_SUSPEND && st != TH_WAITSUSPEND) { irq_restore(old); return fast_done((uint32_t)-1); }   /* dsusp: n_defer > 0 */
-        /* thread_call's calm test, evaluated on the state after the change (make_ready / WAIT touch none of its inputs) */
-        if (calm(me) && (st == TH_WAITSUSPEND || thr[id].prio >= thr[me].prio)) {
-            if (st == TH_SUSPEND) make_ready(id); else thr[id].status = TH_WAIT;
-            irq_restore(old);
-            return fast_done((uint32_t)id);
+        int me = holder();
+        uint32_t id = (uint32_t)(cur ? cur : 1), op, r;
+        if (fc_prio(me, id, lprio, &op)) {
+            *sv_prio = (int32_t)op; *sv_tid = (int32_t)id;
+            k = 1;
+            uint32_t s = srv ? refer_status(srv, 0) : 0;
+            if ((s != TH_SUSPEND && s != TH_WAITSUSPEND) || fc_resume(me, srv, &r)) k = 2;
+            st_fast += k == 2 ? 2 + (srv != 0) + (s == TH_SUSPEND || s == TH_WAITSUSPEND) : 2;
         }
     }
     irq_restore(old);
-    return dc_ps2k_thread_call(0x39, a0, 0);
+    if (k && pending) dc_ps2k_thread_poll();
+    return k;
+}
+int dc_ps2k_ee_cri_unlock(uint32_t srv, uint32_t sv_prio) {
+    int old = irq_disable(), k = 0;
+    if (fast_ok()) {
+        uint32_t r, s = srv ? refer_status(srv, 0) : TH_SUSPEND;
+        if (s == TH_SUSPEND || s == TH_WAITSUSPEND || fc_suspend(srv, &r)) {
+            k = 1;
+            if (fc_prio(holder(), (uint32_t)(cur ? cur : 1), sv_prio, &r)) k = 2;
+            st_fast += (srv != 0) + (s != TH_SUSPEND && s != TH_WAITSUSPEND) + (k == 2 ? 2 : 0);
+        }
+    }
+    irq_restore(old);
+    if (k && pending) dc_ps2k_thread_poll();
+    return k;
 }

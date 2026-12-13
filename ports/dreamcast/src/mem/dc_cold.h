@@ -33,6 +33,7 @@ void dc_cold_frame_put(void *frame, uint32_t key);      /* ... read and verified
  * freed). No-ops without .cold. */
 unsigned dc_cold_l2_grow(uint32_t vram_free);
 uint32_t dc_cold_l2_release(uint32_t bytes);
+uint32_t dc_cold_l2_release_idle(uint32_t bytes);   /* the same, only empty slots and slots unused for 2 s (before textures) */
 
 #ifdef __cplusplus
 }

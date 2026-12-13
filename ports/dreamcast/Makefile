@@ -5,6 +5,8 @@ DIAG   ?= 0
 # WATCH=0xADDR (dev): UBC operand-write watch on one longword, logs pc/pr/value (src/platform/dc_mips_rt.c)
 WATCH  ?=
 # ADXFTRACE=1 (dev): src/platform/cri_adxf_dc.c logs every file open/read (AFS id, size) -- maps HEAP_ALLOC buffers to entries
+# HEAPLOG=1 (dev): game heap owner log, "HL" lines every 2 s (src/platform/dc_heapcfg.c -DDC_HEAPLOG, func_000D54F0
+#   wrapped) for tests/mem/heapws.py; +286 KiB .bss = ~4.5 fewer ANON frames, so never in gate or PROF timing runs
 # VU1PROF=1 (dev): -DDC_VU1_PROF on dc_vu1.c / dc_vu1_native.c / dc_mips_rt.c: per-program VU1 profile, "VU1PROF:" lines
 #   once per second from the watchdog thread (runs, native / handed-back batches, direct TA share, ns per GS vertex; docs/VU1.md)
 # GS->PVR backend v2 (src/pvr, docs/PVR.md) replaces src/platform/dc_gs_pvr.c (same API, dc_gs_pvr.h); its TA and
@@ -19,8 +21,6 @@ SRCS   += src/movie/m1v_dec.c src/movie/dc_movie.c src/movie/dc_mwsfd.c   # CRI 
 # PROF=1 (dev only): SH-4 sampling profiler, src/prof/dc_prof.c (TMU1 interrupt, started by a constructor; prints a
 #   PROF window to serial every PROF_PERIOD ms, or every PROF_FRAMES rendered frames when set; host side
 #   tools/prof/symbolize.py, docs/SH4_PERF.md). Optional PROF_HZ (default 997). Not for release.
-#   Also the game heap owner log ("HL" lines: src/platform/dc_heapcfg.c, -DDC_HEAPLOG; func_000D54F0 wrapped)
-#   for tests/mem/heapws.py.
 PROF   ?= 0
 SRCS   += $(if $(filter 1,$(PROF)),src/prof/dc_prof.c)
 # One profile (stock 16 MiB; the dev profile was removed 2026-12-09: +11 frames, no longer fits): -DDC_RELEASE compiles
@@ -43,7 +43,7 @@ KOS_CFLAGS += -Isrc -Wall $(if $(filter 1,$(DIAG)),-DDC_DIAG=1) $(if $(WATCH),-D
 TRACE  ?= 0
 export MIPS2C_TRACE = $(TRACE)
 export MIPS2C_ARGSP = sel
-CONFIG_VARS = DIAG=$(DIAG) WATCH=$(WATCH) DBGRING=$(DBGRING) SQCHECK=$(SQCHECK) WDDUMP=$(WDDUMP) PAD=$(PAD) FPUDETECT=$(FPUDETECT) TRACE=$(TRACE) DEVHEAP=$(DEVHEAP) ADXFTRACE=$(ADXFTRACE) VU1PROF=$(VU1PROF) GSDISP=$(GSDISP) PROF=$(PROF) PROF_HZ=$(PROF_HZ) PROF_PERIOD=$(PROF_PERIOD) PROF_FRAMES=$(PROF_FRAMES)
+CONFIG_VARS = DIAG=$(DIAG) WATCH=$(WATCH) DBGRING=$(DBGRING) SQCHECK=$(SQCHECK) WDDUMP=$(WDDUMP) PAD=$(PAD) FPUDETECT=$(FPUDETECT) TRACE=$(TRACE) DEVHEAP=$(DEVHEAP) ADXFTRACE=$(ADXFTRACE) VU1PROF=$(VU1PROF) GSDISP=$(GSDISP) PROF=$(PROF) HEAPLOG=$(HEAPLOG) PROF_HZ=$(PROF_HZ) PROF_PERIOD=$(PROF_PERIOD) PROF_FRAMES=$(PROF_FRAMES)
 ifneq ($(MAKECMDGOALS),dist)   # make dist: only its inner make (release variables) writes the stamps
 $(shell mkdir -p build; echo '$(CONFIG_VARS)' | cmp -s - build/config.stamp || echo '$(CONFIG_VARS)' > build/config.stamp)
 endif
@@ -57,7 +57,7 @@ all: $(TARGET)
 build/obj/pvr/%.o: KOS_CFLAGS += -Isrc/pvr -Isrc/platform $(if $(GSDISP),-DDC_GSDISP_LOG=$(GSDISP))
 
 build/obj/platform/dc_vu1.o build/obj/platform/dc_vu1_native.o build/obj/platform/dc_mips_rt.o: KOS_CFLAGS += $(if $(filter 1,$(VU1PROF)),-DDC_VU1_PROF)
-build/obj/platform/dc_heapcfg.o: KOS_CFLAGS += $(if $(filter 1,$(PROF)),-DDC_HEAPLOG)
+build/obj/platform/dc_heapcfg.o: KOS_CFLAGS += $(if $(filter 1,$(HEAPLOG)),-DDC_HEAPLOG)
 $(SHZ_LIB): third_party/sh4zam.UPSTREAM
 	rm -rf build/third_party/sh4zam
 	kos-cmake -S third_party/sh4zam -B build/third_party/sh4zam -DCMAKE_BUILD_TYPE=Release > /dev/null
@@ -108,7 +108,7 @@ build/game/objs.list: src/game/overlay_roots.txt
 GAME_WRAPS = func_000D61D0 Heap_Alloc $(if $(filter 1,$(DIAG)),func_00670B98 StartupDump_UpdateLoad func_0010D150 func_00462890 func_000D54F0)
 WATCH_WRAPS = memmove strcpy strncpy strcat sprintf func_0067EB10 func_0067EBC0 ADXF_ReadNw func_000E48A0
 GAME_WRAPS += $(if $(WATCH),$(WATCH_WRAPS))
-GAME_WRAPS += $(if $(filter 1,$(PROF)),$(if $(filter 1,$(DIAG)),,func_000D54F0))   # heap owner log (DIAG wraps it already)
+GAME_WRAPS += $(if $(filter 1,$(HEAPLOG)),$(if $(filter 1,$(DIAG)),,func_000D54F0))   # heap owner log (DIAG wraps it already)
 GAME_WRAPS += memcpy memset   # exact SH4ZAM block copy/fill dispatch: src/platform/dc_memfast.c (WATCH= builds: dc_watchsw.c)
 GAME_WRAPS += sqrtf   # EE sqrt.s = sqrt(|x|): src/platform/dc_ee_math.c (docs/ABI_AUDIT.md class 5)
 GAME_WRAPS += func_0067D008   # fprintf: dc_heapcfg.c keeps the last stderr message for dc_game_abort (docs/ABI_AUDIT.md section 24)
@@ -210,7 +210,9 @@ PINCHECK  = python3 tests/mem/pinned.py $@ build/pinned.txt --cache build/pinned
 build/hot_eff.txt: src/mem/hot.txt src/mem/demote.txt
 	grep -vxFf src/mem/demote.txt src/mem/hot.txt > $@ || true
 # Makefile is a prerequisite: the COLDSPLIT command is part of the split (b44 added --order; a cold.ld made before kept the objs.list order)
-build/cold.ld: build/game/objs.list build/hot_eff.txt build/pinned.txt tests/mem/coldsplit.py src/mem/cold_order.txt Makefile
+# cold.ld places the cold game objects through the symlink farm build/cold.lnk (one sorted pattern per tier segment; ld
+# took ~150 s for one statement per object); build/cold.objs = objs.list naming each cold object by its link (link line)
+build/cold.ld build/cold.objs &: build/game/objs.list build/hot_eff.txt build/pinned.txt tests/mem/coldsplit.py src/mem/cold_order.txt Makefile
 	$(COLDSPLIT)
 COLD_LD  = build/cold.ld
 COLD_LDF = KOS_LDFLAGS="$(subst $(KOS_BASE)/utils/ldscripts/shlelf.xc,$(abspath build/cold.ld),$(KOS_LDFLAGS))"
@@ -220,8 +222,8 @@ EMIT_RELOCS = -Wl,--emit-relocs
 # GAMETEXT: markers around the game objects: every resident game object's text lies between them (input-file order),
 # the range dc_ps2k_thread.c preempts asynchronously (docs/ABI_AUDIT.md section 34; .cold: coldsplit.py __cold_game_end)
 GAMETEXT = build/obj/gametext/dc_gametext_begin.o build/obj/gametext/dc_gametext_end.o
-GAME_LINK = $(COLD_LDF) kos-c++ -o $@ $(OBJS) $(VU1_OBJS) $(VU0_OBJS) $(word 1,$(GAMETEXT)) @build/game/objs.list $(word 2,$(GAMETEXT)) build/game/stubs.o build/game/fnptr.o build/game/wide_ind.o build/game/syms.ld $(foreach w,$(GAME_WRAPS),-Wl,--wrap=$(w)) $(EMIT_RELOCS)
-$(TARGET): $(OBJS) $(VU1_OBJS) $(VU0_OBJS) $(GAMETEXT) build/game/objs.list build/game/stubs.o build/game/fnptr.o build/config.stamp $(COLD_LD) tools/entry_amb.py   # GAME_WRAPS
+GAME_LINK = $(COLD_LDF) kos-c++ -o $@ $(OBJS) $(VU1_OBJS) $(VU0_OBJS) $(word 1,$(GAMETEXT)) @build/cold.objs $(word 2,$(GAMETEXT)) build/game/stubs.o build/game/fnptr.o build/game/wide_ind.o build/game/syms.ld $(foreach w,$(GAME_WRAPS),-Wl,--wrap=$(w)) $(EMIT_RELOCS)
+$(TARGET): $(OBJS) $(VU1_OBJS) $(VU0_OBJS) $(GAMETEXT) build/game/objs.list build/cold.objs build/game/stubs.o build/game/fnptr.o build/config.stamp $(COLD_LD) tools/entry_amb.py   # GAME_WRAPS
 	$(GAME_LINK)
 	$(PINCHECK) || { [ $$? = 3 ] && $(COLDSPLIT) && $(GAME_LINK) && $(PINCHECK); } || { rm -f $@; false; }
 	python3 tools/entry_amb.py $@ || { rm -f $@; false; }   # dc_entry_amb (mips_resolve's ambiguous game entries) into the ELF
@@ -469,7 +471,7 @@ input-padtest:
 # switch off), movies included, compact track 3 (no padding to the end of the high-density area), category size report,
 # whole-file content check, 700 MB cap (decimal, CD-R safe). Output build/dist/. Builds in build/ like a dev build: the
 # next dev build re-keys the TRACE-dependent mips2c objects (object-store hits once both sets were built).
-DIST_VARS = TRACE=0 MOVIES=1 DIAG=0 WATCH= DBGRING= SQCHECK= WDDUMP= PAD= FPUDETECT= DEVHEAP= ADXFTRACE= VU1PROF=
+DIST_VARS = TRACE=0 MOVIES=1 DIAG=0 WATCH= DBGRING= SQCHECK= WDDUMP= PAD= FPUDETECT= DEVHEAP= ADXFTRACE= VU1PROF= HEAPLOG=
 dist:
 	$(MAKE) $(DIST_VARS) $(TARGET) assets $(ST)/ovl
 	python3 tools/make_gdi.py $(TARGET) $(DISC) build/dist --layout compact

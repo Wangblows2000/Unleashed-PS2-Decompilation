@@ -10,6 +10,10 @@ Changes against the stock frontend.c:
   4. PNG written with zlib (this machine has no libpng headers); GET_VARIABLE_UPDATE reports option changes.
   5. --device0 N: libretro device id for port A (default RETRO_DEVICE_JOYPAD = stock controller; 0xA01 = flycast's
      "Full Controller" with C/D/Z, 0x401 arcade stick, 0x201 twin stick).
+  6. Frame change test: the read-back frame is compared with the previous one (32-bit words, alpha masked, early exit)
+     instead of a byte-wise FNV-1a of a row-flipped, alpha-forced copy (~1.6-3 ms per field on the emulator's main
+     thread: every field is presented with framebuffer emulation). Same predicate (the flip is a fixed permutation),
+     minus hash collisions; the flip and alpha fill run only when a PNG is written (same PNG bytes).
 usage: mkfrontend.py <flycast source dir> <frontend.c> <out binary>"""
 import os, re, subprocess, sys
 fc, src, out = sys.argv[1:4]
@@ -30,6 +34,46 @@ rep('static const char *g_defk[256];',
 s, n = re.subn(r'static int write_png\(const char \*path, const uint8_t \*rgba, unsigned w, unsigned h\)\n\{.*?\n\}\n',
                'static void save_png(const char *tag);\n#include "%s"\n' % engine, s, flags=re.S)
 assert n == 1
+rep('''static void save_png(const char *tag)
+{
+    if (!g_vw || !g_pix) return;''', '''static uint8_t *g_raw[2];   /* read-back frames (bottom-left origin if the core says so), double buffered */
+static size_t g_rawn[2], g_pixn;
+static int g_rawi = -1, g_pix_stale;   /* g_raw[g_rawi] = the last presented frame; g_pix built from it on demand */
+static void save_png(const char *tag)
+{
+    if (g_pix_stale) {   /* top-down rows, alpha 255: as video_cb used to build every field */
+        size_t n = (size_t)g_vw * g_vh * 4; const uint8_t *src = g_raw[g_rawi];
+        if (n > g_pixn) { g_pix = realloc(g_pix, n); g_pixn = n; }
+        for (unsigned y = 0; y < g_vh; y++)
+            memcpy(g_pix + (size_t)y * g_vw * 4, src + (size_t)(g_hw.bottom_left_origin ? g_vh - 1 - y : y) * g_vw * 4, (size_t)g_vw * 4);
+        for (size_t k = 3; k < n; k += 4) g_pix[k] = 255;
+        g_pix_stale = 0;
+    }
+    if (!g_vw || !g_pix) return;''')
+rep('''    static uint8_t *tmp; static size_t tmpn;
+    size_t n = (size_t)w * h * 4;
+    if (n > tmpn) { tmp = realloc(tmp, n); g_pix = realloc(g_pix, n); tmpn = n; }
+    p_glBindFramebuffer(GL_READ_FRAMEBUFFER, g_fbo);
+    p_glPixelStorei(GL_PACK_ALIGNMENT, 1);
+    p_glReadPixels(0, 0, w, h, GL_RGBA, GL_UNSIGNED_BYTE, tmp);
+    for (unsigned y = 0; y < h; y++)                                  /* bottom-left origin -> top-down */
+        memcpy(g_pix + (size_t)y * w * 4, tmp + (size_t)(g_hw.bottom_left_origin ? h - 1 - y : y) * w * 4, (size_t)w * 4);
+    for (size_t k = 3; k < n; k += 4) g_pix[k] = 255;
+    g_vw = w; g_vh = h;
+    uint64_t hsh = fnv(g_pix, n);
+    if (hsh != g_last_hash) { g_changed_this = 1; g_changed_total++; g_last_hash = hsh; }''', '''    size_t n = (size_t)w * h * 4; int c = g_rawi < 0 ? 0 : g_rawi ^ 1;
+    if (n > g_rawn[c]) { g_raw[c] = realloc(g_raw[c], n); g_rawn[c] = n; }
+    p_glBindFramebuffer(GL_READ_FRAMEBUFFER, g_fbo);
+    p_glPixelStorei(GL_PACK_ALIGNMENT, 1);
+    p_glReadPixels(0, 0, w, h, GL_RGBA, GL_UNSIGNED_BYTE, g_raw[c]);
+    int changed = g_rawi < 0 || w != g_vw || h != g_vh;   /* first frame / size change */
+    if (!changed) {   /* RGB of any pixel differs (little-endian RGBA words; alpha ignored, as the forced 255 did) */
+        const uint32_t *a = (const uint32_t *)g_raw[c], *b = (const uint32_t *)g_raw[g_rawi];
+        for (size_t k = 0, m = n / 4; k < m; k++) if ((a[k] ^ b[k]) & 0x00FFFFFFu) { changed = 1; break; }
+    }
+    g_rawi = c; g_vw = w; g_vh = h; g_pix_stale = 1;
+    if (changed) { g_changed_this = 1; g_changed_total++; }''')
+rep('static uint64_t g_last_hash;\n', '')   # the FNV of the last frame: replaced by the frame compare (6.)
 rep('static uintptr_t get_fb(void)',
     'static void set_opt_kv(const char *kv0, const char *why)\n'
     '{\n'

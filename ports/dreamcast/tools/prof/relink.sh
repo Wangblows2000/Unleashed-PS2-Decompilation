@@ -4,13 +4,14 @@
 # KOS_LDFLAGS with the COLD linker script) are printed by make from a copy of the Makefile in a scratch directory
 # whose src/ is a symlink to the port's (the port root is never made in).
 #
-#   tools/prof/relink.sh snap DIR            copy build/{obj,game objs,cold.ld,aica/sndfi_gen.o,vmu/*.o,config.stamp} to DIR
+#   tools/prof/relink.sh snap DIR            copy build/{obj,game objs,cold.ld/.objs/.lnk,aica/sndfi_gen.o,vmu/*.o,config.stamp} to DIR
 #   tools/prof/relink.sh link DIR OUT.elf [OVERRIDE_DIR]   (OVERRIDE_DIR/game/obj/<path>.o: game objects likewise)
 #        OVERRIDE_DIR/<path>.o replaces DIR/obj/<path>.o (e.g. OVERRIDE_DIR/platform/dc_stackguard.o); writes OUT.elf
 #        and, for .cold snapshots, OUT.cold (the .cold section = the disc's COLD.BIN of this ELF)
 #        Every input must exist in the snapshot or OVERRIDE_DIR (checked before linking). RELINK_EXTRA="a.o b.o": objects
 #        added to the link line (a new source file measured on an older snapshot). RELINK_COLD_LD=file: link with that
-#        hot/cold split (coldsplit.py output for DIR/game/objs.snap.list) instead of DIR/cold.ld.
+#        hot/cold split (coldsplit.py output for DIR/game/objs.snap.list) instead of DIR/cold.ld (its .objs and .lnk
+#        farm next to it, as coldsplit.py writes them).
 #        Game-text markers (Makefile GAMETEXT, b37+: obj/gametext/dc_gametext_{begin,end}.o) go around @objs.list as
 #        in GAME_LINK; RELINK_GT="begin.o end.o" supplies them for an older snapshot. RELINK_SRC=dir: a src tree whose
 #        globs match the snapshot (default: the port's src/; a link-line object missing from the snapshot whose source
@@ -29,6 +30,9 @@ snap)
   cp -a build/game/obj "$D/game/obj"
   cp -a build/game/objs.list build/game/stubs.o build/game/fnptr.o build/game/wide_ind.o build/game/syms.ld "$D/game/"
   cp -a build/cold.ld "$D/" 2>/dev/null || true
+  # cold.ld places cold game objects through the link farm build/cold.lnk (coldsplit.py); the link step rebuilds it
+  # against the snapshot's objects
+  [ -f build/cold.objs ] && cp -a build/cold.objs build/cold.lnk "$D/"
   cp -a build/aica/sndfi_gen.o "$D/aica/"
   # other generated objects outside build/obj named by the link line (b21+: vmu/vmuicon_gen.o)
   for g in build/vmu/*.o; do [ -f "$g" ] && { mkdir -p "$D/vmu"; cp -a "$g" "$D/vmu/"; }; done
@@ -75,24 +79,46 @@ link)
     if grep -q "\"$P/build/\|\"build/" "$T/cold.ld"; then echo "relink: cold.ld rewrite incomplete" >&2; exit 1; fi
     LDF=$(echo "$LDF" | sed "s#$KOS_BASE/utils/ldscripts/shlelf.xc#$T/cold.ld#")
   fi
-  # game objects: OVERRIDE_DIR/game/obj/<path>.o replaces the snapshot's game/obj/<path>.o (objs list and cold.ld)
-  GL="$D/game/objs.snap.list"
-  if [ -n "$OV" ] && [ -d "$OV/game/obj" ]; then
-    python3 - "$P/$D/game/obj/" "$(cd "$OV" && pwd)/game/obj/" "$GL" "$T" <<'EOF'
-import os, sys
-snap, ov, gl, t = sys.argv[1:]
-rel = [os.path.relpath(os.path.join(r, f), ov) for r, _, fs in os.walk(ov) for f in fs if f.endswith('.o')]
+  # game objects: OVERRIDE_DIR/game/obj/<path>.o replaces the snapshot's game/obj/<path>.o (objs list and cold.ld).
+  # Farm cold.ld (coldsplit.py: SORT_BY_NAME over <ld>.lnk/<segment>/*): the link list is <ld>.objs and the farm is
+  # rebuilt in the scratch dir, every link pointing at the snapshot's (or the override's) object.
+  GL="$D/game/objs.snap.list"; CL=${RELINK_COLD_LD:-$D/cold.ld}
+  if [ -f "$D/cold.ld" ] && grep -q '^    SORT_BY_NAME(' "$CL"; then FARM=${CL%.ld}.lnk; COBJS=${CL%.ld}.objs
+    [ -d "$FARM" ] && [ -f "$COBJS" ] || { echo "relink: $CL places objects through $FARM + $COBJS (missing)" >&2; exit 1; }
+  else FARM=; COBJS=; fi
+  if [ -n "$FARM" ] || { [ -n "$OV" ] && [ -d "$OV/game/obj" ]; }; then
+    OVA=; [ -n "$OV" ] && [ -d "$OV/game/obj" ] && OVA="$(cd "$OV" && pwd)/game/obj/"
+    python3 - "$P/$D/game/obj/" "$OVA" "$GL" "$T" "$P/build/game/obj/" "${FARM:+$(cd "$FARM" && pwd)}" "$COBJS" <<'EOF'
+import os, re, sys
+snap, ov, gl, t, live, farm, cobjs = sys.argv[1:]
+rel = [os.path.relpath(os.path.join(r, f), ov) for r, _, fs in os.walk(ov) for f in fs if f.endswith('.o')] if ov else []
+rel_s = set(rel)
+def obj(p):   # the snapshot's object for a path in the lead's tree (or the snapshot), the override first
+    if p.startswith(live): p = snap + p[len(live):]
+    if ov and p.startswith(snap) and p[len(snap):] in rel_s: p = ov + p[len(snap):]
+    return p
 lst = open(gl).read().split('\n'); idx = {l: k for k, l in enumerate(lst)}
 for r in rel:
     if snap + r not in idx: sys.exit('relink: game override not in the snapshot: ' + r)
     lst[idx[snap + r]] = ov + r
+if farm:   # link list = <ld>.objs (cold objects named by their link); the farm is rebuilt under the scratch dir
+    cl = os.path.join(t, 'cold.ld'); s = open(cl).read()
+    named = re.search(r'SORT_BY_NAME\((\S+)/s\d+/\*\)', s).group(1)   # the farm path as the script and .objs spell it
+    tf = os.path.join(t, 'cold.lnk')
+    for d in os.scandir(farm):
+        os.makedirs(os.path.join(tf, d.name))
+        for e in os.scandir(d.path): os.symlink(obj(os.readlink(e.path)), os.path.join(tf, d.name, e.name))
+    lst = [tf + l[len(named):] if l.startswith(named + '/') else obj(l) for l in open(cobjs).read().split('\n')]
+    for l in lst:
+        if l and not os.path.exists(l): sys.exit('relink: missing input ' + l)
+    open(cl, 'w').write(s.replace(named + '/', tf + '/'))
 open(os.path.join(t, 'objs.list'), 'w').write('\n'.join(lst))
 cl = os.path.join(t, 'cold.ld')
-if os.path.exists(cl):
+if os.path.exists(cl) and rel:
     s = open(cl).read()
     for r in rel: s = s.replace('"' + snap + r + '"', '"' + ov + r + '"')
     open(cl, 'w').write(s)
-print('relink: %d game objects overridden' % len(rel))
+print('relink: %d game objects overridden%s' % (len(rel), ', cold farm rebuilt' if farm else ''))
 EOF
     GL="$T/objs.list"
   fi

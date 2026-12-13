@@ -55,13 +55,15 @@ void fs_iso9660_shutdown(void) { }
  * about 130 KiB more than the title (RAM32 stage 0x18). The overlay images are carved from the pool, not from here.
  * The SNDFI IOP work block (AllocSysMemory 200 KiB) was budgeted here too; it is a demand-backed ANON region now
  * (src/aica/iop_env.c), so both profiles are 200 KiB smaller and the KOS free low-water stays where it was
- * (dc_psmem_kos_sample prints it). -D overrides it for budget experiments. */
+ * (dc_psmem_kos_sample prints it). i14: three platform thread stacks cut from the KOS default 32 KiB (cold-rate 12,
+ * pad 12, mcserv 16 KiB; dc_thd_create, canary-guarded) leave 56 KiB more of the reserve unused, so both profiles are
+ * 56 KiB smaller again (docs/MEMORY_FIT.md section 21). -D overrides it for budget experiments. */
 #ifndef PSHEAP_RESERVE_ANON
 #ifdef DC_RELEASE
-#define PSHEAP_RESERVE_ANON (696u << 10)
+#define PSHEAP_RESERVE_ANON (640u << 10)
 #else   /* dev profile: showcase, self-tests, profiler and diagnostics take KOS heap too. 896 KiB starved the IOP sound
          * buffer (192 KiB SDR VoiceTrans staging, "is not IOP memory"), so stage loads waited forever (b37-b38). */
-#define PSHEAP_RESERVE_ANON (1336u << 10)
+#define PSHEAP_RESERVE_ANON (1280u << 10)
 #endif
 #endif
 /* KOS heap free (arena free + untouched top) low-water after psmem init: what PSHEAP_RESERVE_ANON has to cover.

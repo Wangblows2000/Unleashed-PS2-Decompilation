@@ -223,6 +223,14 @@ class Compiler:
 
 def matches(kind, text, line): return re.search(text, line) is not None if kind == 'r' else text in line
 
+def gpu_render():
+    """Host GPU for the emulator's renderer (Mesa): a native DRM driver this user may open. Laptop HD 4000 (i915), b50 DR:
+    598 s vs 1,003 s on llvmpipe (title menu 105 vs 300 s), serial / memtrace / audio.wav byte-identical (emulated
+    behaviour does not depend on the host renderer; ~0.1% of frames.csv 'changed' flags differ). No such node (Deck
+    WSL2) or no access (outside the seat): llvmpipe, as before."""
+    drv = os.path.basename(os.path.realpath('/sys/class/drm/renderD128/device/driver'))
+    return drv in ('i915', 'xe', 'amdgpu') and os.access('/dev/dri/renderD128', os.R_OK | os.W_OK)
+
 def main(argv):
     if len(argv) < 2 or argv[0] in ('-h', '--help'): print(__doc__); return 2
     script, content = argv[0], argv[1]
@@ -308,6 +316,7 @@ def main(argv):
     with open(os.path.join(out, 'stdout.txt'), 'w') as so, open(os.path.join(out, 'stderr.txt'), 'w') as se:
         env = dict(os.environ, FLYCAST_SERIAL_CONSOLE='1')
         env.setdefault('FLYCAST_FULLMMU', '1')   # forced full MMU (tools/run_flycast.sh); 0 = stock Flycast 2.7 behaviour
+        env.setdefault('LIBGL_ALWAYS_SOFTWARE', '0' if gpu_render() else '1')   # frontend.c defaults to llvmpipe
         if env['FLYCAST_FULLMMU'] == '0': del env['FLYCAST_FULLMMU']   # the core only tests that the variable exists
         # Early stop: a run whose serial already matched an expect_absent pattern has failed; it is stopped GRACE s after
         # the first hit (follow-on diagnostics still land) instead of burning its whole wall limit (a stage hang cost
@@ -361,6 +370,10 @@ def main(argv):
         hit = next((l for l in serial if matches(k, t, l)), None)
         res.append('expect_absent %s %r: %s' % (where, t, 'ok' if hit is None else 'FOUND: ' + hit[:120]))
         if hit is not None: fails.append('absent %r found (%s)' % (t, where))
+    try: eg = next((l.split(', ', 1)[1].split(', GL ')[0] for l in open(os.path.join(out, 'harness.log')) if '[harness] EGL ' in l), '?')
+    except OSError: eg = '?'
+    sw = env.get('LIBGL_ALWAYS_SOFTWARE') == '1'
+    res.append('renderer: %s%s' % (eg, '' if sw or 'llvmpipe' not in eg else ' (WARNING: GPU chosen, Mesa fell back to llvmpipe)'))
     res.append('rumble events %s; PNGs: %s' % (h.get('rumble_events', '0'),
                ' '.join(sorted(f for f in os.listdir(out) if f.endswith('.png'))) or 'none'))
     res.append('RESULT: %s%s' % ('PASS' if not fails else 'FAIL', '' if not fails else ' - ' + '; '.join(fails)))

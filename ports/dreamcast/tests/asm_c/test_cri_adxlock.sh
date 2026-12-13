@@ -2,8 +2,9 @@
 # Differential test of the native CRI ADXPS2 lock / unlock (src/platform/cri_adxlock_dc.c) against gamelink's mips2c
 # translation of the original MIPS (tests/asm_c/test_cri_adxlock.cpp), plus two mutants that must be detected
 # (lock without the nest reload after the syscalls; unlock reading the saved priority before GetThreadId; SJ unlock
-# passing its a2 instead of a0 to the callback; owner-2 unlock thunk passing owner 4). SJ ops go directly or through
-# the six owner thunks.
+# passing its a2 instead of a0 to the callback; owner-2 unlock thunk passing owner 4; lock skipping the server resume
+# when the scheduler's combined sequence stopped after its first part). SJ ops go directly or through the six owner
+# thunks.
 # usage (from ports/dreamcast): tools/memguard.sh 600 sh tests/asm_c/test_cri_adxlock.sh [MIPS2C_DIR] [SCENARIOS] [STEPS]
 #   MIPS2C_DIR: default build/game/mips2c (a gamelink build); OUT dir: $CRI_ADXLOCK_OUT (default build-sched/cri_adxlock)
 #   The game link no longer translates these units (sdk_map aliases them to the native code): a unit missing there is
@@ -28,14 +29,16 @@ N=$PORT/src/platform/cri_adxlock_dc.c
 gcc -O1 -Wall -c "$N" -o "$O/native.o"
 g++ -O1 -w "$T/test_cri_adxlock.cpp" $objs "$O/native.o" -o "$O/test"
 "$O/test" "${2:-20000}" "${3:-40}"
-grep -q '^        n = W(NEST);$' "$N" && grep -q '^        dc_ps2k_ee_change_prio((uint32_t)id, (uint32_t)W(SVPRIO));$' "$N" || { echo "mutant anchors not found"; exit 1; }
+grep -q '^        n = W(NEST);$' "$N" && grep -q '^            dc_ps2k_ee_change_prio((uint32_t)id, (uint32_t)W(SVPRIO));$' "$N" || { echo "mutant anchors not found"; exit 1; }
 sed 's/^        n = W(NEST);$/        \/* mutant: no reload *\//' "$N" > "$O/mutant1.c"
-sed 's/^        int32_t id = (int32_t)dc_ps2k_ee_get_tid();$/        int32_t sp = W(SVPRIO), id = (int32_t)dc_ps2k_ee_get_tid();/; s/^        dc_ps2k_ee_change_prio((uint32_t)id, (uint32_t)W(SVPRIO));$/        dc_ps2k_ee_change_prio((uint32_t)id, (uint32_t)sp);/' "$N" > "$O/mutant2.c"
+sed 's/^            int32_t id = (int32_t)dc_ps2k_ee_get_tid();$/            int32_t sp = W(SVPRIO), id = (int32_t)dc_ps2k_ee_get_tid();/; s/^            dc_ps2k_ee_change_prio((uint32_t)id, (uint32_t)W(SVPRIO));$/            dc_ps2k_ee_change_prio((uint32_t)id, (uint32_t)sp);/' "$N" > "$O/mutant2.c"
 grep -q 'W(SJU_FN + 4), a1, a0, a3' "$N" || { echo "mutant 3 anchor not found"; exit 1; }
 sed 's/W(SJU_FN + 4), a1, a0, a3/W(SJU_FN + 4), a1, a2, a3/' "$N" > "$O/mutant3.c"
 grep -q '^SJ_THUNK(dc_cri_sj_unlock_o2, dc_cri_sj_unlock, 2u)' "$N" || { echo "mutant 4 anchor not found"; exit 1; }
 sed 's/^SJ_THUNK(dc_cri_sj_unlock_o2, dc_cri_sj_unlock, 2u)/SJ_THUNK(dc_cri_sj_unlock_o2, dc_cri_sj_unlock, 4u)/' "$N" > "$O/mutant4.c"
-for m in 1 2 3 4; do
+grep -q '^        if (k < 2) dc_cri_adxps2_resume_srv(W(SRVTID));$' "$N" || { echo "mutant 5 anchor not found"; exit 1; }
+sed 's/^        if (k < 2) dc_cri_adxps2_resume_srv(W(SRVTID));$/        if (!k) dc_cri_adxps2_resume_srv(W(SRVTID));/' "$N" > "$O/mutant5.c"   # lock: no resume after part 1
+for m in 1 2 3 4 5; do
     gcc -O1 -w -c "$O/mutant$m.c" -o "$O/mutant$m.o"
     g++ -O1 -w "$T/test_cri_adxlock.cpp" $objs "$O/mutant$m.o" -o "$O/test_mutant$m"
     if "$O/test_mutant$m" 20000 40 > "$O/mutant$m.log"; then echo "mutant $m NOT detected"; exit 1; fi

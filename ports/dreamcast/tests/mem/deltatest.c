@@ -50,6 +50,12 @@ static void hook(unsigned v) {           /* bg_mid: between the evictor's compre
     for (unsigned k = 0; k < 8; k++) if ((own & 0xFFFFu) == fpg[k]) {
         if (hook_mode == 1) { volatile uint32_t *w = (volatile uint32_t *)(apool + ((uint32_t)v << 16)); w[77] ^= 0x01020304u; fe[k][77] = w[77]; hook_hits++; }   /* P1 store: hash */
         if (hook_mode == 2) { uint32_t a = VA + fpg[k] * PGB + 4 * 77; wrw(a, rdw(a)); hook_hits++; }   /* VA touch, same value: FR_REF */
+        if (hook_mode == 3) {                            /* write + revert through the VA, then a fault-path sweep clears FR_REF */
+            uint32_t a = VA + fpg[k] * PGB + 4 * 77, x = rdw(a);
+            wrw(a, x ^ 0x80000000u); wrw(a, x);
+            int o = irq_disable(); fref[v] &= ~FR_REF; irq_restore(o);
+            hook_hits++;
+        }
     }
 }
 static int fverify(void) {
@@ -70,6 +76,33 @@ static int verify(unsigned p) {
     for (uint32_t w = 0; w < 16384; w++) if (rdw(VA + p * PGB + w * 4) != expect[p][w]) { printf("INFO page %u word %lu: %08lx != %08lx\n", p, (unsigned long)w, (unsigned long)rdw(VA + p * PGB + w * 4), (unsigned long)expect[p][w]); return 0; }
     return 1;
 }
+static uint32_t sv_hold[POOLF], sv_nh, sv_pin[POOLF];
+static void sv_starve(int except_a, int except_b) {   /* IRQs off: every free frame held, every owned frame pinned but two */
+    uint32_t x, now = now_ms();
+    sv_nh = 0;
+    while (sv_nh < POOLF && (x = anon_frame_raw())) sv_hold[sv_nh++] = x;
+    for (unsigned i = 0; i < zn; i++) { sv_pin[i] = fpin[i]; if (fown[i] != NOWN && (int)i != except_a && (int)i != except_b) fpin[i] = now | 1u; }
+}
+static void sv_end(void) {                             /* IRQs off: pins back, held frames to the pool */
+    for (unsigned i = 0; i < zn; i++) fpin[i] = sv_pin[i];
+    while (sv_nh) afree[nafree++] = sv_hold[--sv_nh] | 0x80000000u;
+    anon_used_update();
+}
+static void *sv_release(void *a) {                    /* the game frees memory a little later: one held frame back */
+    (void)a;
+    thd_sleep(150);
+    int o = irq_disable();
+    if (sv_nh) afree[nafree++] = sv_hold[--sv_nh] | 0x80000000u;
+    irq_restore(o);
+    return NULL;
+}
+static uint32_t utlb_ent(uint32_t va) {   /* data word of the valid UTLB entry mapping va's 64 KiB page, 0 = none */
+    for (unsigned i = 0; i < 64; i++) {
+        uint32_t a = *(volatile uint32_t *)(0xF6000000u | (i << 8)), d = *(volatile uint32_t *)(0xF7000000u | (i << 8));
+        if ((d & 0x100u) && ((a ^ va) & 0xFFFF0000u) == 0) return d;
+    }
+    return 0;
+}
 int main(int argc, char **argv) {
     (void)argc; (void)argv;
     uint8_t *pool = memalign(PGB, POOLF * PGB);
@@ -79,6 +112,33 @@ int main(int argc, char **argv) {
     int id = dc_vm_add_anon(VA, NPG * PGB);
     preg = id;
     CHECK("add", id >= 0 && reg[id].fsi && reg[id].apc, "id %d", id);
+    {   /* dc_vm_peek want sets: line ranges (xw_add / xc_line), merged at the smallest gap past XWR */
+        static xw_t w;
+        static uint8_t in[2048];
+        int okw = 1;
+        memset(&w, 0, sizeof w);
+        for (unsigned t = 0; t < 300; t++) {
+            unsigned a = xr() % 2048, n = 1 + xr() % (t & 1 ? 3 : 40), b = a + n - 1 < 2047 ? a + n - 1 : 2047;
+            xw_add(&w, a, b);
+            for (unsigned l = a; l <= b; l++) in[l] = 1;
+            unsigned tot = 0;
+            for (unsigned k = 0; k < w.nr; k++) {
+                tot += w.rn[k];
+                if (!w.rn[k] || (k && (unsigned)w.rs[k - 1] + w.rn[k - 1] >= w.rs[k])) okw = 0;   /* sorted, disjoint, not adjacent */
+            }
+            w.n = (uint16_t)tot; w.base = 7;
+            int last = -1;
+            for (unsigned l = 0; l < 2048 && okw; l++) {
+                int q = xc_line(&w, l);
+                if (in[l] && q < 0) okw = 0;             /* every wanted line is in the snapshot */
+                if (q >= 0) { if (last < 0 ? q != 7 : q != last + 1) okw = 0; last = q; }   /* ranks dense, ascending */
+            }
+            if (okw && last != 7 + (int)tot - 1) okw = 0;
+            w.n = 0;
+            if (!okw) { printf("INFO want set t %u: nr %u tot %u\n", t, w.nr, tot); break; }
+        }
+        CHECK("want_ranges", okw && w.nr <= XWR, "nr %u", w.nr);
+    }
     dc_vm_set_refill(refill);
     /* the loader read: file bytes into pages 0..FPG-1, then noted */
     for (unsigned p = 0; p < FPG; p++) for (uint32_t w = 0; w < 16384; w++) { expect[p][w] = ((uint32_t *)file)[p * 16384 + w]; wrw(VA + p * PGB + w * 4, expect[p][w]); }
@@ -250,7 +310,7 @@ int main(int argc, char **argv) {
         CHECK("bg_reserve", frames_free() >= BG_RESERVE && bg.ev > e0, "free %lu ev %lu", (unsigned long)frames_free(), (unsigned long)(bg.ev - e0));
         CHECK("bg_contents", fverify() && pverify(), "-");
         bg_mid = hook;
-        for (hook_mode = 1; hook_mode <= 2; hook_mode++) {
+        for (hook_mode = 1; hook_mode <= 3; hook_mode++) {
             uint32_t r0 = bg.raced;
             hook_hits = 0;
             for (unsigned t = 0; t < 12 && !hook_hits; t++) {
@@ -259,7 +319,7 @@ int main(int argc, char **argv) {
                 }
                 thd_sleep(40);
             }
-            CHECK(hook_mode == 1 ? "bg_race_hash" : "bg_race_ref", hook_hits && bg.raced > r0, "hits %d raced %lu", hook_hits, (unsigned long)(bg.raced - r0));
+            CHECK(hook_mode == 1 ? "bg_race_hash" : hook_mode == 2 ? "bg_race_ref" : "bg_race_revert", hook_hits && bg.raced > r0, "hits %d raced %lu", hook_hits, (unsigned long)(bg.raced - r0));
         }
         bg_mid = NULL;
         CHECK("bg_contents2", fverify() && pverify(), "-");
@@ -346,6 +406,123 @@ int main(int argc, char **argv) {
         printf("\n");
         CHECK("touch_census", ftrk && ftrn > 0, "ftrk %p n %lu", (void *)ftrk, (unsigned long)ftrn);
     }
+    /* TLB-miss vector (dc_vm_vbr): refills of resident pages served without the KOS context save; same state as miss().
+     * No printf until the results are taken (a blocked print lets anon_evict run and evict the pages). */
+    {
+        uint32_t pg[8], np = 0, vbr;
+        __asm__ volatile("stc vbr,%0" : "=r"(vbr));
+        int o = irq_disable();
+        for (uint32_t p = 0; p < NPG && np < 8; p++) if (reg[id].apt[p] && !reg[id].spi[p]) pg[np++] = p;
+        for (uint32_t k = 0; k < np; k++) { unsigned fi = fidx(reg[id].apt[pg[k]]); fref[fi] &= ~FR_REF; if (ftrk) ftrk[fi] = 0; }
+        tlb_flush_dyn();
+        irq_restore(o);
+        uint32_t h0 = dc_vm_fast.hits, m0 = dc_vm_stats.miss_anon, okv = 1, refs = 0;
+        for (uint32_t k = 0; k < np; k++) okv &= rdw(VA + pg[k] * PGB + 4 * k) == *(volatile uint32_t *)(uintptr_t)((reg[id].apt[pg[k]] | 0x80000000u) + 4 * k);
+        for (uint32_t k = 0; k < np; k++) refs += (fref[fidx(reg[id].apt[pg[k]])] & FR_REF) != 0;
+        uint32_t hv = dc_vm_fast.hits - h0, mv = dc_vm_stats.miss_anon - m0;
+        /* D bit: a CLEAN page is loaded with D = 0 (its first store raises the initial-page-write exception on hardware;
+         * flycast's dynarec skips it, so the UTLB entry itself is read back), a DIRTIED one with D = 1: the vector loads the
+         * same entry as the C path */
+        uint32_t p = pg[0], dv[2], dcp[2], h1 = dc_vm_fast.hits;
+        for (unsigned c = 0; c < 2; c++) for (unsigned m = 0; m < 2; m++) {   /* c: CLEAN / DIRTIED, m: vector / C path */
+            o = irq_disable(); reg[id].pst[p] = c ? PST_DIRTIED : PST_CLEAN; dc_vm_fast.off = m; tlb_flush_dyn(); irq_restore(o);
+            (void)rdw(VA + p * PGB + 64);
+            uint32_t d = utlb_ent(VA + p * PGB);
+            if (m) dcp[c] = d; else dv[c] = d;
+        }
+        o = irq_disable(); dc_vm_fast.off = 0; irq_restore(o);
+        uint32_t hd = dc_vm_fast.hits - h1;
+        /* cost per refill: flush + np reads, vector vs the C path (dc_vm_fast.off) */
+        uint64_t tt[3];
+        for (unsigned mode = 0; mode < 3; mode++) {      /* 0: flush only, 1: vector, 2: C path */
+            o = irq_disable(); dc_vm_fast.off = mode == 2; irq_restore(o);
+            uint64_t t0 = timer_ns_gettime64();
+            for (unsigned r = 0; r < 500; r++) {
+                o = irq_disable(); tlb_flush_dyn(); irq_restore(o);
+                if (mode) for (uint32_t k = 0; k < np; k++) (void)rdw(VA + pg[k] * PGB + 32 * r);
+            }
+            tt[mode] = timer_ns_gettime64() - t0;
+        }
+        o = irq_disable(); dc_vm_fast.off = 0; irq_restore(o);
+        uint32_t nv = np ? (uint32_t)((tt[1] - tt[0]) / (500u * np)) : 0, nc = np ? (uint32_t)((tt[2] - tt[0]) / (500u * np)) : 0;
+        CHECK("vector_refill", vbr == (uint32_t)(uintptr_t)dc_vm_vbr && np >= 4 && okv && refs == np && hv == np && mv == np,
+              "vbr %08lx pages %lu ok %lu ref %lu hits %lu misses %lu", (unsigned long)vbr, (unsigned long)np, (unsigned long)okv, (unsigned long)refs,
+              (unsigned long)hv, (unsigned long)mv);
+        CHECK("vector_dbit", hd == 2 && (dv[0] & 0x100u) && !(dv[0] & 4u) && (dv[1] & 4u) && dv[0] == dcp[0] && dv[1] == dcp[1],
+              "hits %lu ptel clean %08lx / %08lx dirtied %08lx / %08lx", (unsigned long)hd, (unsigned long)dv[0], (unsigned long)dcp[0],
+              (unsigned long)dv[1], (unsigned long)dcp[1]);
+        printf("INFO vector: refill %lu ns, C path %lu ns (%lu pages x 500, flush %lu us)\n", (unsigned long)nv, (unsigned long)nc, (unsigned long)np,
+               (unsigned long)(tt[0] / 1000u));
+        CHECK("vector_faster", nv < nc, "vector %lu ns C %lu ns", (unsigned long)nv, (unsigned long)nc);
+    }
+    {   /* pool starved, stores refused (DRAGOON 0x57 b55: "re-read of a dropped file page failed", frames free 0, 511 KiB of
+         * retained copies in the store): a demand frame comes from the store's caches (zr_squeeze), a re-read waits for its
+         * frames instead of failing */
+        const uint32_t VA2 = 0x12000000u;
+        int sid = dc_vm_add_anon(VA2, 8 * PGB), o;
+        static uint32_t sx[3][16384];                    /* 112 random words of every 256: 28 KiB, compresses to ~29 KiB */
+        for (uint32_t q = 0; sid >= 0 && q < 8; q++) reg[sid].spx[q] = 255;   /* full pages */
+        int st = 1, sr[3] = { 9, 9, 9 };                 /* stored, read back -> retained copies */
+        for (unsigned k = 0; sid >= 0 && k < 3; k++) {
+            for (uint32_t w = 0; w < 16384; w++) { sx[k][w] = (w & 255u) < 112u ? xr() : 0; wrw(VA2 + k * PGB + 4 * w, sx[k][w]); }
+            o = irq_disable();
+            sr[k] = reg[sid].apt[k] ? zr_store(fidx(reg[sid].apt[k]), 1) : 8;
+            tlb_flush_dyn();
+            irq_restore(o);
+            st &= sr[k] == 1;
+        }
+        int okx = 1;
+        for (unsigned k = 0; sid >= 0 && k < 3; k++) for (uint32_t w = 0; w < 16384; w += 509) okx &= rdw(VA2 + k * PGB + 4 * w) == sx[k][w];
+        uint32_t kept = zs.kcur, kkb = zs.kbytes >> 10;     /* reading one page back may evict another (its copy stays as its store) */
+        if (sid >= 0 && (!st || !kept))
+            printf("INFO squeeze setup: store rc %d %d %d, after read apt %lx %lx %lx czh %u %u %u, kept %lu KiB\n", sr[0], sr[1], sr[2],
+                   (unsigned long)reg[sid].apt[0], (unsigned long)reg[sid].apt[1], (unsigned long)reg[sid].apt[2], reg[sid].czh[0], reg[sid].czh[1],
+                   reg[sid].czh[2], (unsigned long)(zs.kbytes >> 10));
+        o = irq_disable();
+        sv_starve(-1, -1);
+        uint32_t sq0 = zs.squeeze, sd0 = zs.squeezed, zf0 = dc_zr_frames(), got = anon_frame();
+        int gone = !zs.kcur && !zs.kbytes;
+        if (got) afree[nafree++] = got | 0x80000000u;
+        sv_end();
+        irq_restore(o);
+        for (unsigned k = 0; sid >= 0 && k < 3; k++) for (uint32_t w = 0; w < 16384; w++) okx &= rdw(VA2 + k * PGB + 4 * w) == sx[k][w];
+        CHECK("squeeze_kept", sid >= 0 && st && kept && got && zs.squeeze == sq0 + 1 && zs.squeezed == sd0 + 1 && gone && okx,
+              "sid %d stored %d kept %lu (%lu KiB) frame %08lx squeeze %lu found %lu gone %d zframes %lu -> %lu ok %d", sid, st, (unsigned long)kept,
+              (unsigned long)kkb, (unsigned long)got,
+              (unsigned long)(zs.squeeze - sq0), (unsigned long)(zs.squeezed - sd0), gone, (unsigned long)zf0, (unsigned long)dc_zr_frames(), okx);
+
+        /* a dropped file page re-read with the pool starved: two CLEAN file pages are all the clock can take (their pages
+         * are incompressible: stores refused), the third frame comes 150 ms later (a helper thread) */
+        unsigned fp[3], nf = 0;
+        for (unsigned q = 1; q < FPG && nf < 3; q += 2) if (reg[id].fsa[q] == 7) fp[nf++] = q;
+        int okf = nf == 3;
+        if (okf) {
+            okf &= verify(fp[1]) && verify(fp[2]);       /* resident, CLEAN */
+            o = irq_disable();
+            if (reg[id].apt[fp[0]]) fdrop(fidx(reg[id].apt[fp[0]]), 0);
+            tlb_flush_dyn();
+            okf &= fdropped(&reg[id], fp[0]) && reg[id].apt[fp[1]] && reg[id].apt[fp[2]];
+            pf_left = 0;
+            uint32_t x0 = anon_frame();                  /* one frame for the helper to hand back */
+            if (x0) afree[nafree++] = x0 | 0x80000000u;
+            sv_starve(reg[id].apt[fp[1]] ? (int)fidx(reg[id].apt[fp[1]]) : -1, reg[id].apt[fp[2]] ? (int)fidx(reg[id].apt[fp[2]]) : -1);
+            uint32_t rr0 = fs.rereads, rf0 = fs.rr_fail, w0 = fs.rr_wait, q0 = zs.squeeze;
+            kthread_t *ht = thd_create(0, sv_release, NULL);
+            irq_restore(o);
+            int okp = verify(fp[0]);                     /* the fault: file_refill */
+            uint32_t rr = fs.rereads - rr0, rf = fs.rr_fail - rf0, wt = fs.rr_wait - w0, sq = zs.squeeze - q0;
+            if (ht) thd_join(ht, NULL);
+            o = irq_disable(); sv_end(); irq_restore(o);
+            okp &= verify(fp[1]) && verify(fp[2]);
+            CHECK("starve_refill", okp && rr >= 1 && !rf && sq >= 1 && wt >= 5 && wt < 100, "contents %d rereads %lu failed %lu waits %lu squeezes %lu", okp,
+                  (unsigned long)rr, (unsigned long)rf, (unsigned long)wt, (unsigned long)sq);
+            printf("INFO starve: re-read waited %lu x 10 ms, squeezes %lu (found %lu in all)\n", (unsigned long)wt, (unsigned long)sq, (unsigned long)zs.squeezed);
+        } else CHECK("starve_refill", 0, "file pages with a record %u", nf);
+    }
+    printf("INFO restore: pages %lu (%lu us avg, max %lu us), prefetched %lu (%lu us avg), SP parts %lu (%lu us avg) | bg compress yielded %lu\n",
+           (unsigned long)zs.restored, (unsigned long)(zs.restored ? zs.dns / 1000u / zs.restored : 0), (unsigned long)(zs.max_rest / 1000u),
+           (unsigned long)pfs.pf, (unsigned long)(pfs.pf ? pfs.ns / 1000u / pfs.pf : 0), (unsigned long)sps.pr, (unsigned long)(sps.pr ? sps.ns / 1000u / sps.pr : 0),
+           (unsigned long)bg.yield);
     printf("DELTATEST DONE %d\n", fails);
     printf("UNLEASHED-DC: exit\n");
     return 0;

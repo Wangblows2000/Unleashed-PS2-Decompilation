@@ -21,7 +21,7 @@ for i in ids:
     raw = open(os.path.join(ex, 'raw', names[i]), 'rb').read()
     buf, skips, ks = B.rebuild_ex(raw, None); keys |= ks
     full = bytearray(B.rebuild(raw, None))      # same layout: the split keeps sizes
-    data = B.dcz2_inline(pos + len(body), len(buf), B.segments(buf, [], set(), skips, 'zlib', None))
+    data = B.dcz2_inline(pos + len(body), len(buf), B.segments(buf, [], set(), skips, None))
     table[i] = (pos + len(body), len(data)); body += data + b'\0' * (-len(data) % 2048)
     open(os.path.join(out, 'ref_%d.bin' % i), 'wb').write(buf)
     with open(os.path.join(out, 'skips_%d.txt' % i), 'w') as g:

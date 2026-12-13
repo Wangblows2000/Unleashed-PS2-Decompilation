@@ -368,3 +368,10 @@
 0010BBF0  fwd-def: call at 0x10BC50 (vslot1) passes a1 written by the original (read by the callee); the decomp call passes 1 (gameplay/InvokeTargetByIdWithFileLine_0010BBF0.cpp): GCC reuses it
 003B39B0  fwd-def: call at 0x3B3A50 (vslot3) passes a1 written by the original (read by the callee); the decomp call passes 1 (gameplay/s12i_func_003B39B0.cpp): GCC reuses it
 002862A0  fwd-def: call at 0x28635C (vslot0) passes a2 written by the original (read by the callee); the decomp call passes 2 (gameplay/p4_func_002862A0.cpp): GCC reuses it
+# ABI audit class 1i (tools/audit/passthru_indirect.py): pass-through through an INDIRECT call. The original jalr passes
+# an incoming argument register untouched to a target that reads it, and the decomp's indirect call (abidump `C * `)
+# passes fewer integer registers. Here the source is register-inferred (w15 generator), and a jal caller sets the
+# register (DATA). func_003ED1E0 `this->v2()` for slot 2 (NNObject::Load 0x0DBE10 reads a1 = the NN file): GCC left
+# r5 = the vptr, the NSIF check failed and the next read was null+0x34 (MORAY 0x3A / DRAGOON 0x57 FAULT).
+003ED1E0  passthru-indirect: jalr 0x3ED1FC (vslot2) passes incoming a1 (DATA, NNObject::Load reads it); the decomp call passes this only (unsorted/w15_func_003ED1E0.cpp)
+0035AE00  passthru-indirect: callback jalr passes incoming a1,a2 (DATA); the decomp call passes fewer (families/w15_sqplus_fcall_v_0.cpp; plausible, cheap insurance)

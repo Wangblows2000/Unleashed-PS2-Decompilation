@@ -48,6 +48,7 @@
 /* weak: the backend test harnesses (tests/pvr) link without the cold-code pager */
 extern unsigned dc_cold_l2_grow(uint32_t vram_free) __attribute__((weak));
 extern uint32_t dc_cold_l2_release(uint32_t bytes) __attribute__((weak));
+extern uint32_t dc_cold_l2_release_idle(uint32_t bytes) __attribute__((weak));
 extern void dc_vm_note_consumed(uint32_t va, uint32_t len) __attribute__((weak));
 #include <stdint.h>
 #include <stdio.h>
@@ -422,8 +423,11 @@ static pvr_ptr_t vram_alloc(uint32_t bytes, int is_tex) {
     if (is_tex && vram_tex + bytes > tex_budget) tex_evict(vram_tex + bytes - tex_budget);
     uint32_t s = vram_short(bytes);
     if (s) { zq_reap(); s = vram_short(bytes); }
-    if (s && dc_cold_l2_release && dc_cold_l2_release(s)) s = vram_short(bytes);   /* the code-page cache in VRAM goes before any texture */
+    /* code pages in VRAM (src/mem/dc_cold.c L2) against textures: slots unused for 2 s first, then re-creatable textures of
+     * retired frames (they come back from RAM), then any slot (a code page that leaves L2 comes back from the disc) */
+    if (s && dc_cold_l2_release_idle && dc_cold_l2_release_idle(s)) s = vram_short(bytes);
     for (int tries = 0; s && tries < 4; tries++) { if (!tex_evict(s)) break; s = vram_short(bytes); }
+    if (s && dc_cold_l2_release && dc_cold_l2_release(s)) s = vram_short(bytes);
     /* the bytes themselves still not free: frees waiting on this frame (a mid-frame flush; not for the margin alone) */
     if (s > VRAM_SLACK(bytes) && is_tex && vram_zq >= s - VRAM_SLACK(bytes) && vram_drain()) s = vram_short(bytes);
     if (s > VRAM_SLACK(bytes)) { S.vram_short++; return NULL; }   /* KOS would fail */
@@ -1052,11 +1056,37 @@ static int tgt_get(uint32_t fbp, uint32_t fbw, uint32_t psm) {
     T->gw = T->screen ? 0 : fbw * 64;
     return i;
 }
+/* A screen capture buffer that holds no screen target's newest content, with no screen scene open, unused (rendered into,
+ * copied from or sampled) for scr_idle_ms goes back to the VRAM heap (the code-page cache grows into it at the same flip,
+ * src/mem/dc_cold.c); tgt_buf makes it again when a scene needs it, and scr_idle_ms doubles (no ping-pong).
+ * g55 Dragon Road: two background copies at the start of play made the 2nd 1 MiB buffer, then unused but kept - L2
+ * code slots 18+32 -> 18+13, 14 disc page-ins/s. */
+static inline uint32_t scr_bytes(void) { return 1024u * 512u * 2u; }   /* tgt_geometry: screen 640x480 -> 1024x512 16-bit */
+static uint32_t scr_seen[2], scr_ms[2], scr_idle_ms = 3000, scr_freed;
+/* screen buffer k holds the newest content of a used screen target other than `self`, or a screen scene is open */
+static int scr_held(int k, int self) {
+    for (int i = 0; i < TGT_MAX; i++) if (i != self && tg[i].used && tg[i].screen && (tg[i].latest == k || tg[i].open >= 0)) return 1;
+    return 0;
+}
+static void scr_idle_free(void) {
+    uint32_t now = (uint32_t)timer_ms_gettime64();
+    for (int k = 0; k < 2; k++) {
+        if (!scr_buf[k]) continue;
+        if (!scr_ms[k] || scr_stamp[k] != scr_seen[k]) { scr_seen[k] = scr_stamp[k]; scr_ms[k] = now | 1; continue; }
+        if (now - scr_ms[k] < scr_idle_ms) continue;
+        if (scr_held(k, -1)) continue;
+        vfree(scr_buf[k], scr_bytes(), scr_stamp[k]); vram_rtt -= scr_bytes(); scr_buf[k] = NULL;
+        printf("GS-PVR: screen capture buffer %d (%lu KiB) back to the VRAM heap after %lu ms unused (%lu given back)\n", k,
+               (unsigned long)(scr_bytes() >> 10), (unsigned long)(now - scr_ms[k]), (unsigned long)++scr_freed);
+        scr_ms[k] = 0;
+    }
+}
 static int tgt_buf(tgt_t *T, int k) {
     pvr_ptr_t *p = tgt_bufp(T, k);
     if (*p) return 1;
     *p = vram_alloc(T->tw * T->th * 2, 0);
     if (!*p) { warn_once(22, "PVR VRAM exhausted for render target"); return 0; }
+    if (T->screen && scr_freed && scr_idle_ms < 192000) scr_idle_ms *= 2;
     return 1;
 }
 /* GS memory occupied by a target, in 256-byte blocks */
@@ -1160,7 +1190,9 @@ static int seg_ensure(int ti, int clear) {
         s->tgt = ti; s->order = 0;
         int prior = T->latest;
         if (prior >= 0 && !clear) { s->src = prior; s->dst = prior ^ 1; }
-        else { s->src = -1; s->dst = prior < 0 ? 0 : (T->sampled ? prior ^ 1 : prior); }
+        else { s->src = -1; s->dst = prior < 0 ? 0 : (T->sampled ? prior ^ 1 : prior);
+               if (T->screen && s->dst == 1 && scr_buf[0] && !(T->sampled && prior == 0) && !scr_held(0, ti)) s->dst = 0; }
+        /* screen buffer 1 only while a frame needs two: then idle, it goes back (scr_idle_free) */
         T->open = si; T->nscenes++;
         /* GS memory under the target is overwritten: textures uploaded there are gone */
         uint32_t b0, b1; tgt_range(T, &b0, &b1);
@@ -2532,6 +2564,7 @@ void dc_gs_pvr_flip(void) {
     frame_prims = 0; dirty = 1; pt_lock = 0; vn = 0; vq_end = 0; zc.n = 0;
     if (on_screen) { fc_snap[frame_no & 7] = pvr_flips(); frame_no++; dc_gfx_stats.part_prev = dc_gfx_stats.part_frame; dc_gfx_stats.part_frame = 0;
                      dc_gfx_stats.frames++; if (dc_gfx_stats.part_prev > dc_gfx_stats.part_hw) dc_gfx_stats.part_hw = dc_gfx_stats.part_prev; }
+    scr_idle_free();
     zq_reap();
     vram_snap();
     if (dc_cold_l2_grow && dc_cold_l2_grow(av_snap)) vram_snap();   /* free VRAM above a margin -> code-page cache (src/mem/dc_cold.c) */

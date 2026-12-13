@@ -51,6 +51,35 @@ mode; stock 16 MiB only now, `RAM32=1` is a hard error) unless marked otherwise.
   are never sampled: KOS does not nest interrupts, so a tick inside a handler or a masked section is taken at the next
   unmasked instruction and charged there (b52 DR: samples arrive at the full 997 Hz, so no handler or masked stretch
   swallows a whole tick period; their time shows up at the code that unmasks, e.g. after a context switch).
+- CRI lock syscalls as one call (2026-12-13, integration9). b54 title window: the five CRI fast entry points 2351
+  samples (2.9 % of busy; dc_ps2k_ee_change_prio alone 1136, 94 % of its samples at the irq_restore after the masked
+  part), plus the four wrappers 908. dc_ps2k_ee_cri_lock / _unlock now make each nest-0 sequence (lock: GetThreadId,
+  ChangeThreadPriority, the two stores, ReferThreadStatus, ResumeThread; unlock: ReferThreadStatus, SuspendThread,
+  GetThreadId, ChangeThreadPriority) in one masked step through the same fast-path cores (fc_prio / fc_suspend /
+  fc_resume), and stop at the first call that needs dc_ps2k_thread_call (the caller makes the rest). Exactness:
+  test_ps2k_fastcalls.sh pseudo-calls 0xC0 / 0xC1 against all-general-path sequences (+2 mutants),
+  test_cri_adxlock.sh second pass (no perturbation, random stop point; +1 mutant).
+- The DR audio hot list in the b54 gate (memcpy 12 %, aica_sd_voice_trans 11.8 % of busy) was the b54 SE bank reload
+  loop (sysmem at 0x7C000000, reverted in b56: 837 reloads of bank bbac3d3e), not gameplay. Healthy title window:
+  sndfi_call 1.0 %, IMP_sifman_7 0.9 %, dc_rna_setdma 0.4 %, voice_trans ~0. integration9 also: voice_trans copies a
+  block's 14 code bytes inline (7 halfwords, 2-byte aligned source; else memcpy) and sif_copy compares two 32-byte
+  groups an iteration (~45 -> ~41 SH-4 instructions a group; the compare cannot go below 2 loads + 1 xor a word
+  exactly). Identity: tests/aica/host_eq.sh OLD NEW (sound-RAM write stream of VoiceTrans, EE mirror after every
+  status copy; +1 mutant each).
+- EE scheduler in Dragon Road (b55 gate, bench fields 8704-10504, windows 14+15, 16 s, 9775 busy samples; integration10).
+  Bucket 11.0 % of busy: CRI fast entries 592 (change_prio 241, resume 124, refer 95, suspend 77, get_tid 55) + CRI
+  wrappers ~250, KOS switch resumes (sem_wait_timed sem.c:80, the unmask after a context switch) 113, thread_slow 165.
+  ps2k counters, per 10 s: ~260k fast calls, ~1.75k handoffs (= 3 EE switches a vblank: holder -> CRI server 3 -> 4 ->
+  holder; ~2 frames a second here, so ~90 a frame), SleepThread / iWakeupThread ~1.18k each. Window 15 alone: 6291
+  ChangeThreadPriority + 3145 ResumeThread general-path calls: while an EE thread waited for a KOS mutex (pager:
+  idlewhy "ee4 READY native-wait mutex"), calm() failed for every CRI lock / unlock call, each then ran sched_locked +
+  pick_slow (thread_slow 138 samples in window 15 against 27 in window 14; the samples at its two irq_restore points,
+  lines 599 / 645 in b55, are those passes). integration10: the CRI fast paths and the general path's keep tests hold
+  under mutex waits too (mw_keep / mw_resume: waiters are READY, so outranked() sees their priorities; inherited keys
+  are never below them). Exactness: test_ps2k_fastcalls.sh with native mutex waits (pseudo-calls 0xC2 / 0xC3) and
+  BASE_SRC = the previous file's general path, 2 new mutants. Switch count: per vblank wake the INTC dispatcher costs 2
+  of the 5 KOS switches (holder -> dispatcher -> holder, which then hands the token on); KOS switch resumes total ~7
+  ms/s here, so running EE handlers in the holder's context would save at most ~3 ms/s (0.3 %): not done.
 - Serial rate switch (fixed 2026-12-08): writing SCBRR2 while another thread's byte was in flight wedged flycast's
   SCIF for the rest of the run (b17: no serial output after the dump preempted a GS-PVR report mid-line; the game
   ran on). The dump now drains the FIFO, waits for TEND and changes the rate with TE/RE off (KOS scif_init order).

@@ -1,7 +1,7 @@
 /* Host test: DCZ2 SKIP segments (src/platform/cri_adxf_dc.c) and the SE bank pack (src/aica/sebank.c).
  * Data: tests/aica/mk_sebank_test.py OUT ID... ; run: host_sebank OUT ID...
  * Per entry: whole-file read into a buffer pre-filled with 0xA5 -> every non-skip byte equals the logical entry and
- * every skip byte is still 0xA5 (never written); a partial read (seek) gives the logical bytes, zeros in skips. Per bank:
+ * every skip byte is zero (defined since integration7: skip_zero); a partial read (seek) gives the same. Per bank:
  * the stub after the IOP part resolves in SEBANK.BIN, and the pack bytes (read in 64 KiB pieces, as sndf.c does) equal
  * the converted SPU part the EE copy held before the split. */
 #include "cri_adxf_dc.h"
@@ -42,8 +42,8 @@ int main(int argc, char **argv) {
         buf = malloc((size_t)ns * ADXF_SCT_SIZE);
         memset(buf, 0xA5, (size_t)ns * ADXF_SCT_SIZE);
         r = ADXF_ReadNw(f, ns, buf);
-        for (long i = 0; i < len; i++) bad += map[i] ? buf[i] != 0xA5 : buf[i] != ref[i];
-        printf("%s id %d whole read: %ld bytes, %ld in skips untouched, %d mismatches\n",
+        for (long i = 0; i < len; i++) bad += map[i] ? buf[i] != 0 : buf[i] != ref[i];
+        printf("%s id %d whole read: %ld bytes, %ld in skips zero, %d mismatches\n",
                r == ns && !bad && ADXF_GetFsizeByte(f) == len ? "OK  " : "FAIL", id, len, sl, bad);
         fail += r != ns || bad || ADXF_GetFsizeByte(f) != len;
         skipped += sl;
@@ -83,6 +83,6 @@ int main(int argc, char **argv) {
         if (g) fclose(g);
         free(ref); free(buf); free(map);
     }
-    printf("host_sebank: %s, %d banks, %ld skip bytes never written\n", fail ? "FAIL" : "OK", banks, skipped);
+    printf("host_sebank: %s, %d banks, %ld skip bytes read as zero\n", fail ? "FAIL" : "OK", banks, skipped);
     return fail != 0;
 }

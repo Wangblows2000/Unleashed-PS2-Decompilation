@@ -6,6 +6,10 @@
 // model may change the globals and thread states the code reads afterwards (other EE threads run there), driven by a
 // PRNG keyed on the call index, so both variants see the same changes only if they make the same calls in the same
 // order. Compared after every top-level call: return value, trace, the 11 globals. Build/run: test_cri_adxlock.sh.
+// The scheduler's combined lock / unlock sequences (dc_ps2k_ee_cri_lock / _unlock) run here as the same model calls:
+// pass 0 (other threads run inside every syscall) they decline (0: the native code makes every call itself); pass 1
+// (nothing runs between the calls, as inside the scheduler's interrupt-masked step) they make none, the first part or
+// all of the sequence, chosen per call by a PRNG, and the native code the rest.
 // Also the CRI SJ lock / unlock wrappers (func_006C4808 / 4868 vs dc_cri_sj_lock / unlock): their callbacks are tokens
 // that the test's mips_resolve_w maps to adapters (recording arguments, then calling that variant's lock / unlock); the
 // owner-mismatch report func_006C4A28 is a recording stub. On the DC the native wrappers call the native lock / unlock
@@ -68,7 +72,10 @@ static void tr(const char *f, ...) {
     if (n > 0) tlen += (unsigned)n < sizeof trace - tlen ? (unsigned)n : 0;
 }
 static int valid(int id) { return id >= 1 && id < NT && status[id] && status[id] != 0x10; }
+static int pass;   // 1: no perturbation, combined sequences taken
+static uint64_t crng = 1;
 static void perturb(void) {   // other EE threads ran inside this syscall
+    if (pass) return;
     uint64_t s = (uint64_t)seed_scn * 0x9E3779B97F4A7C15ull + ncall * 0xD1B54A32D192ED03ull + 1;
     for (int k = 0; k < 3; k++) nxt(s);
     unsigned r = (unsigned)nxt(s);
@@ -104,6 +111,24 @@ extern "C" u32 dc_ps2k_ee_change_prio(u32 id, u32 p) { return sysc(0x29, id, p);
 extern "C" u32 dc_ps2k_ee_refer(u32 id, u32 st) { return sysc(0x30, id, st); }
 extern "C" u32 dc_ps2k_ee_suspend(u32 id) { return sysc(0x37, id, 0); }
 extern "C" u32 dc_ps2k_ee_resume(u32 id) { return sysc(0x39, id, 0); }
+static int32_t srvst(u32 srv) { int32_t s = (int32_t)sysc(0x30, srv, 0); return s == -1 ? 0 : s; }
+extern "C" int dc_ps2k_ee_cri_lock(u32 lprio, u32 srv, volatile int32_t *svp, volatile int32_t *svt) {
+    int k = pass ? (int)(nxt(crng) % 3) : 0;
+    if (!k) return 0;
+    u32 id = sysc(0x2F, 0, 0), op = sysc(0x29, id, lprio);
+    *svp = (int32_t)op; *svt = (int32_t)id;
+    if (k == 1) return 1;
+    if (srv) { int32_t s = srvst(srv); if (s == 8 || s == 0xC) sysc(0x39, srv, 0); }
+    return 2;
+}
+extern "C" int dc_ps2k_ee_cri_unlock(u32 srv, u32 svprio) {
+    int k = pass ? (int)(nxt(crng) % 3) : 0;
+    if (!k) return 0;
+    if (srv) { int32_t s = srvst(srv); if (s != 8 && s != 0xC) sysc(0x37, srv, 0); }
+    if (k == 1) return 1;
+    sysc(0x29, sysc(0x2F, 0, 0), svprio);
+    return 2;
+}
 
 // ---- SJ wrapper callbacks ----
 static int op_native;
@@ -178,7 +203,8 @@ int main(int argc, char **argv) {
     if (low_stack == MAP_FAILED) { perror("low stack"); return 2; }
     static char tA[1 << 16], tB[1 << 16];
     unsigned long checks = 0, calls = 0;   // calls: syscalls made by the MIPS variant
-    for (unsigned scn = 0; scn < scenarios; scn++) {
+    for (unsigned scn = 0; scn < 2 * scenarios; scn++) {
+        pass = scn >= scenarios; crng = 0x9E3779B97F4A7C15ull ^ scn;
         seed_scn = scn; rng = 0x1234567ull + scn * 7919ull; nxt(rng);
         State s0; memset(&s0, 0, sizeof s0);
         for (int t = 1; t < NT; t++) { static const int st[] = { 1, 2, 4, 8, 0xC, 0x10, 0, 2, 4 }; s0.status[t] = st[nxt(rng) % 9]; s0.prio[t] = (int)(nxt(rng) % 128); }
@@ -205,6 +231,6 @@ int main(int argc, char **argv) {
             }
         }
     }
-    printf("cri_adxlock: identical (%u scenarios x %u ops, %lu ops, %lu syscalls compared)\n", scenarios, steps, checks, calls);
+    printf("cri_adxlock: identical (2 x %u scenarios x %u ops, %lu ops, %lu syscalls compared)\n", scenarios, steps, checks, calls);
     return 0;
 }

@@ -147,11 +147,76 @@ static inline void idle_sample(kthread_t *t) {
     thd_each(idle_cb, NULL);
 }
 
+/* Thread stack high water ("stk:" lines, every PROF window and in every fault / watchdog STK report). The ISR walks
+ * the KOS thread list every 32 ticks (~32 ms) and paints each thread it has not seen yet with the stack guard's canary
+ * from the stack bottom up to 32 bytes below the thread's saved sp. KOS runs interrupt handlers on its own kernel stack
+ * and no thread runs meanwhile, so those words are free. A thread is seen within ~32 ms of its creation; what it used
+ * below its sp before that is not measured ("painted at depth D" says where the paint stopped). Stacks the stack guard
+ * fills at creation (EE threads, dc_thd_create_guarded) are measured from creation and not painted. hw = top of the
+ * stack minus the lowest overwritten word; "FULL" = the bottom word was written (overflow or no paint). */
+#define STK_PAINT 0xDEADBEEFu   /* = CANARY of src/platform/dc_stackguard.c */
+static void put(const char *s);
+#define NSTP 48
+typedef struct { int tid; kthread_t *t; uint32_t lo, hi, d0; uint8_t guarded, seen; } stk_ent;
+static stk_ent stp[NSTP];
+static volatile int nstp;
+static volatile uint32_t stk_full;
+extern int dc_stack_is_registered(uintptr_t lo) __attribute__((weak));
+static int stk_cb(kthread_t *t, void *u) {
+    (void)u;
+    if (!t->stack || !t->stack_size) return 0;
+    uint32_t lo = (uint32_t)(uintptr_t)t->stack, hi = lo + (uint32_t)t->stack_size, sp = t->context.r[15];
+    int i;
+    for (i = 0; i < nstp; i++) if (stp[i].t == t && stp[i].tid == (int)t->tid && stp[i].lo == lo) return 0;
+    int g = &dc_stack_is_registered && dc_stack_is_registered(lo);
+    if (!g && (sp < lo + 64 || sp > hi || (sp & 3))) return 0;   /* soft-gUSA r15 offset or odd sp: next round */
+    for (i = 0; i < nstp; i++) if (stp[i].tid == (int)t->tid || stp[i].lo == lo) break;   /* reused tid / stack */
+    if (i == nstp) { if (nstp == NSTP) { stk_full++; return 0; } nstp = i + 1; }
+    stp[i].tid = (int)t->tid; stp[i].t = t; stp[i].lo = lo; stp[i].hi = hi; stp[i].guarded = (uint8_t)g; stp[i].d0 = 0;
+    if (!g) {
+        for (uint32_t *p = (uint32_t *)(uintptr_t)lo; (uint32_t)(uintptr_t)p < sp - 32u; p++) *p = STK_PAINT;
+        stp[i].d0 = hi - sp;
+    }
+    return 0;
+}
+static int stk_rep_cb(kthread_t *t, void *u) {
+    const char *why = u;
+    char b[128];
+    uint32_t lo = (uint32_t)(uintptr_t)t->stack;
+    for (int i = 0; i < nstp; i++) {
+        stk_ent *e = &stp[i];
+        if (e->t != t || e->tid != (int)t->tid || e->lo != lo) continue;
+        e->seen = 1;
+        const uint32_t *p = (const uint32_t *)(uintptr_t)lo;
+        uint32_t n = (e->hi - lo) / 4, k = 0;
+        while (k < n && p[k] == STK_PAINT) k++;
+        if (e->guarded) snprintf(b, sizeof b, "stk: %.24s tid %d size %lu hw %lu (from create)%s [%s]\n", t->label, e->tid,
+                                 (unsigned long)(e->hi - lo), (unsigned long)(e->hi - lo - k * 4), k ? "" : " FULL", why);
+        else snprintf(b, sizeof b, "stk: %.24s tid %d size %lu hw %lu (painted at depth %lu)%s [%s]\n", t->label, e->tid,
+                      (unsigned long)(e->hi - lo), (unsigned long)(e->hi - lo - k * 4), (unsigned long)e->d0, k ? "" : " FULL", why);
+        put(b);
+        return 0;
+    }
+    return 0;
+}
+void dc_prof_stk_report(const char *why) {
+    if (!nstp) return;
+    for (int i = 0; i < nstp; i++) stp[i].seen = 0;
+    thd_each(stk_rep_cb, (void *)why);
+    irq_mask_t old = irq_disable();                   /* drop exited threads (the ISR adds entries) */
+    int w = 0;
+    for (int i = 0; i < nstp; i++) if (stp[i].seen) stp[w++] = stp[i];
+    nstp = w;
+    irq_restore(old);
+    if (stk_full) { char b[64]; snprintf(b, sizeof b, "stk: table full, %lu threads unmeasured\n", (unsigned long)stk_full); put(b); }
+}
+
 static void prof_isr(irq_t src, irq_context_t *cx, void *data) {
     (void)src; (void)data;
     TMU_TCR1 = TMU_TCR1 & ~TCR_UNF;   /* ack the underflow */
     n_ticks++;
     if (paused) { n_paused++; return; }
+    if (!(n_ticks & 31)) thd_each(stk_cb, NULL);
 #ifdef DC_PROF_TRACE
     tr_sample();
 #endif
@@ -307,6 +372,7 @@ void dc_prof_dump(const char *tag, int reset) {
         flush_line();
     }
 #endif
+    dc_prof_stk_report("census");
     snprintf(b, sizeof b, "PROF E %lu\n", (unsigned long)seq);
     put(b);
 #if DC_PROF_FASTSER

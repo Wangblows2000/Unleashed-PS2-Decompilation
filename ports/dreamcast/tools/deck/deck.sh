@@ -22,7 +22,10 @@
 #   deck.sh push PATH...              copy laptop paths (relative to the port root; e.g. git-ignored snapshots or override
 #                                     objects: build-snap/relink_b49p build-sched/ov) into the Deck tree
 #   deck.sh wait TAG                  block until TAG ends; fetch its log (+ ELF for builds; GDI only with DECK_GDI=1)
-#                                     into build-deck/TAG/ (exit status = the remote job's)
+#                                     into build-deck/TAG/ (exit status = the remote job's); after a build: deck.sh store
+#   deck.sh store                     copy new game objects of the Deck's object store (~/.cache/dcport/ocache, keyed by
+#                                     content: tools/gamelink.py) into the laptop's, when both toolchains are identical:
+#                                     after a recipe / flag / translator bump, build on the Deck, then the laptop build hits
 #   deck.sh fetch REMOTE_PATH [DIR]   copy a Deck path (relative to the port root) to DIR (default build-deck/fetch/);
 #                                     PNGs are skipped unless DECK_PNG=1 (screenshot load, user 2026-12-13)
 #   deck.sh status                    jobs of this tree: running / rc and the last log line
@@ -36,6 +39,18 @@ MR=$(cd "$MP/../.." && pwd)                      # main repo root
 R=$(cd "${DECK_TREE:-$MR}" && pwd)              # laptop repo root mirrored by this call
 P=$R/ports/dreamcast                             # its port root = the Deck tree's port root
 J=.deck-jobs                                     # job dir on the Deck under the port root (never synced)
+# toolchain identity (object store entries cross hosts only between identical compilers + headers): file list with
+# sizes and mtimes of /opt/toolchains/{sh-elf,kos} (deck.sh deps mirrors them with rsync -a)
+TCID='cd /opt/toolchains 2>/dev/null && find sh-elf kos -type f -printf "%P %s %Ts\n" | LC_ALL=C sort | sha1sum | cut -c1-40'
+store() {   # no --partial (rs): an interrupted copy must not leave a truncated object under its key; rsync renames on completion
+  local l d i; l=$(sh -c "$TCID"); d=$(ssh_ "$TCID")
+  if [ -z "$l" ] || [ "$l" != "$d" ]; then echo "deck: store not fetched: toolchains differ (laptop $l, Deck $d; deck.sh deps)" >&2; return 0; fi
+  ssh_ 'test -d .cache/dcport/ocache' || { echo "deck: no object store on the Deck yet"; return 0; }
+  mkdir -p ~/.cache/dcport/ocache
+  for i in 1 2 3; do
+    if out=$(ionice -c3 nice -n 10 rsync -a --ignore-existing --exclude='*.tmp' --info=stats1 -e ssh "$DECK:.cache/dcport/ocache/" ~/.cache/dcport/ocache/); then
+      echo "$out" | grep -E 'Number of regular files transferred' | sed 's/^/deck: store: /'; return 0; fi
+    echo "deck: store rsync retry $i" >&2; sleep 3; done; return 1; }
 ssh_() { local i rc; for i in 1 2 3 4; do ssh -o ConnectTimeout=15 "$DECK" "$@"; rc=$?; [ $rc != 255 ] && return $rc; sleep 5; done; return 255; }   # 255 = link/ssh failure (the wired link flaps briefly)
 rs() { local i; for i in 1 2 3; do ionice -c3 nice -n 10 rsync -a --partial --info=stats1 -e ssh "$@" && return 0; echo "deck: rsync retry $i" >&2; sleep 3; done; return 1; }   # the WSL portproxy drops links now and then
 
@@ -122,14 +137,16 @@ wait)
   if grep -q '^make' "$o/$tag.cmd" && [ "$rc" = 0 ]; then
     rs "$DECK:$P/build/unleashed.elf" "$o/" >/dev/null
     [ -n "${DECK_GDI:-}" ] && rs --delete "$DECK:$P/build/gdi/" "$o/gdi/" >/dev/null
+    store || true
   fi
   grep -E 'validate_gdi:|Error|error:|RESULT|deck: rc' "$o/$tag.log" | tail -5; echo "deck: $tag rc $rc -> $o"; exit "$rc" ;;
 fetch)
   src=${1:?REMOTE_PATH}; dst=${2:-$P/build-deck/fetch}; mkdir -p "$dst"
   x=(); [ -n "${DECK_PNG:-}" ] || x=(--exclude='*.png')
   rs "${x[@]}" "$DECK:$P/$src" "$dst/" | grep -E 'Number of regular files transferred' || true ;;
+store) store ;;
 status)
   ssh_ "cd '$P' 2>/dev/null && for c in $J/*.cmd; do [ -f \"\$c\" ] || continue; t=\${c%.cmd}; [ -f \$t.rc ] && st=\"rc \$(cat \$t.rc)\" || st=running;
         echo \"\$(basename \$t): \$st | \$(tail -1 \$t.log 2>/dev/null | cut -c1-120)\"; done; echo \"load \$(cut -d' ' -f1-3 /proc/loadavg)\"" ;;
-*) sed -n 2,33p "$0"; exit 2 ;;
+*) sed -n 2,34p "$0"; exit 2 ;;
 esac

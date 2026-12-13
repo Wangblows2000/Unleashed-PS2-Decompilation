@@ -14,6 +14,7 @@ extern "C" {
 #define DC_ZR_MAXLEN 32768u          /* largest compressed page kept (the gather / compress scratch is 32 KiB) */
 #define DC_ZR_ZERO 0xFFFFu           /* handle of an all-zero page: no storage */
 #define DC_ZR_NENT 512u              /* handles are below this */
+#define DC_ZR_META 14336u            /* block store metadata bytes (dc_zr_init): 192 zframes x 32 blocks x 2 + handles x 4 */
 
 /* src: 64 KiB, 4-byte aligned (may be read up to 4 bytes past its end: on the DC the next frame / a RAM mirror).
  * dst: 4-byte aligned, capacity cap. Returns the compressed length (a multiple of 4), 0 when it does not fit in cap. */
@@ -24,11 +25,16 @@ void dc_lz_decompress(const uint8_t *src, uint32_t n, uint8_t *dst);
 /* the same codec over `bytes` of src (a multiple of 32, <= DC_ZR_PAGE; dc_vmem.c page patches: one 4 KiB sub-block),
  * no probe, matches inside the range; the decoder writes exactly `bytes` to dst (same rules as above) */
 uint32_t dc_lz_compress_n(const uint8_t *src, uint32_t bytes, uint8_t *dst, uint32_t cap);
+/* A compress running with IRQs on (dc_vmem.c anon_evict) sets dc_lz_yield: called about every 4 KiB of input, nonzero
+ * stops it -- the call returns 0 and sets dc_lz_aborted (cleared by the caller), so another thread waits ~0.1 ms, not a
+ * whole page. */
+extern int (*dc_lz_yield)(void);
+extern int dc_lz_aborted;
 void dc_lz_decompress_n(const uint8_t *src, uint32_t n, uint8_t *dst, uint32_t bytes);
 
 /* block store: a compressed page is a chain of 2 KiB blocks in zframes (pool frames given with dc_zr_addframe).
  * Handles are 16-bit, never 0 or DC_ZR_ZERO. IRQs off / exception context (no locking). */
-int dc_zr_init(void *meta, uint32_t bytes);               /* metadata area (P1, 4-byte aligned, >= 14 KiB); 0 ok */
+int dc_zr_init(void *meta, uint32_t bytes);               /* metadata area (P1, 4-byte aligned, >= DC_ZR_META); 0 ok */
 int dc_zr_fits(uint32_t len);                             /* the free blocks hold len bytes */
 uint16_t dc_zr_put(const uint8_t *src, uint32_t len);     /* copy len bytes into blocks; 0 = no room (dc_zr_fits) */
 void dc_zr_addframe(uint32_t p1);                         /* frame p1 becomes a zframe of free blocks */

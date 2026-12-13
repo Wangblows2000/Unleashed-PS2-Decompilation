@@ -7,6 +7,11 @@
 # dc_mmucheck.c issues at boot together with the TTB guard. Older builds without dc_mmucheck need FLYCAST_FULLMMU=1.
 [ "${RAM32:-0}" = 1 ] && { echo "run_flycast.sh: RAM32=1 is disabled: stock 16 MiB only" >&2; exit 2; }
 export FLYCAST_FULLMMU=${FLYCAST_FULLMMU:-1}
+# renderer: the host GPU when it has a native DRM driver this user may open (laptop i915: tools/input/run_script.py
+# gpu_render), else llvmpipe (frontend.c's default; Deck WSL2)
+case $(basename "$(readlink -f /sys/class/drm/renderD128/device/driver 2>/dev/null)") in
+  i915|xe|amdgpu) [ -r /dev/dri/renderD128 ] && [ -w /dev/dri/renderD128 ] && export LIBGL_ALWAYS_SOFTWARE=${LIBGL_ALWAYS_SOFTWARE:-0};;
+esac
 [ "$FLYCAST_FULLMMU" = 0 ] && unset FLYCAST_FULLMMU
 F=${FLYCAST_DIR:-$HOME/Downloads/saturncast-linux-x64/flycast}
 O=${OUT:-build/run}; rm -rf "$O"; mkdir -p "$O/system/dc"

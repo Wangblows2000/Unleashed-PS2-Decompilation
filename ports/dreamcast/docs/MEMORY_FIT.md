@@ -1638,6 +1638,71 @@ against a reference copy. It checks:
   - sp_release and sp_contents2.
   - The prefetch test keeps its pages full (dc_vm_phys, spx).
 
+
+### 19.16 SP-part prefetch (2026-12-13, code-first batch)
+- **Problem.** With SP (19.15), thrashing pages leave the 19.11 prefetch chain, which restores whole pages only, so their part restores stay on the fault path.
+- **Chain.** An SP page joins the restore sequence as an event (pf_event) at the first part restore of a residency, and at the first touch of a part restored ahead.
+- **Masks.** Each SP residency records the parts it touched (descriptor `seen`). When its last part leaves, that mask becomes the page's prediction (`spl`, 2 B per page).
+- **Prefetch.** anon_evict walks the chain as for full pages (reserve full, PF_DEPTH). For an SP page, sp_prefetch restores the predicted parts that are not resident.
+  - Slots come from free slots first, then from slots the clock already found unloaded (no REF clearing, no other prefetched part, no new slab), with one UTLB flush after any eviction.
+  - Parts are restored up to SP_PROMOTE - 1 resident, start referenced (one clock pass of grace) and are marked spf.
+- **Accounting.**
+  - The first touch of a prefetched part counts a hit and walks the chain on from that page.
+  - A prefetched slot that leaves untouched counts as waste.
+  - The census `anon: sp` line adds "parts prefetched N (ms) hit N wasted N".
+- **Test.** tests/mem/deltatest.c sp_prefetch: 12 pressure rounds with sleeps between them. Parts are prefetched and hit, and sp_prefetch_contents verifies every page.
+### 19.17 ANON CPU: TLB-miss vector, decoder fast path, evictor yield, snapshot tables in the scratch frame (2026-12-13, code-first batch)
+- **TLB-miss vector.** Every UTLB miss used to go through KOS's full exception entry (all GPRs, both FPU banks, control registers), irq_handle_exception, the fault hook chain (dc_mips_rt.c) and miss() -> find() -> anon_load.
+  - dc_vm_init installs dc_vm_vbr, a copy of the KOS vector table, but only when VBR is the stock table. Its +0x100 and +0x600 vectors jump to _irq_save_regs as KOS does.
+  - Its +0x400 vector refills a resident 64 KiB ANON page itself. It uses register bank 1 with SR.BL = 1, touches only P1 / P4 addresses and returns with RTE.
+  - The refill does what miss() + anon_load do: atw = awin, fref |= FR_REF, bg_mark, the D bit from pst / FR_NZ, LDTLB, dc_vm_stats.miss_anon++.
+  - Everything else takes the old path with no side effects: other region kinds, non-resident pages (restore, SP part, dropped file page), FR_PF frames (the C path counts the prefetch hit), frames under the PROF 4 KiB census, more than 4 regions, no frame tracking.
+  - dc_vm_fast holds the regions (dc_vm_add_anon / dc_vm_add_alias) and the pointers the vector reads.
+  - Census: "misses: anon N (vector M)" in the vmem report; "refills N/s (vector M/s)" at the end of "anon: rate".
+- **Decoder.** lz_dec_sh4 (format unchanged) adds a fast path for sequences without extension bytes that end at least 12 bytes before the output end (79% of sequences on the zrtest corpus).
+  - The two lengths come from a 512-byte LUT. One bounds check and one movca.l allocation pass cover the whole sequence. Literals and matches are copied in wild 4-word groups. Control bytes are read with displacements.
+  - The slow path keeps wild copies while the sequence stays inside, including offset-1 fills.
+  - The literal stream is prefetched a line ahead (pref). The destination lines are allocated with movca.l, as before.
+- **Evictor yield.** anon_evict's IRQs-on compress used to finish a whole page (~2-4 ms) after a game thread became READY.
+  - dc_lz_yield (dc_zram.h) is called about every 4 KiB of input. It stops the compress when another thread is READY and a frame is still free.
+  - The frame goes back and the victim is picked again later. Counted as "yielded" in "anon: bg evict".
+  - The same line now shows the evictor thread's own CPU time (KOS thread time). The "ms" there and the "zram: rate" store timings are wall time with IRQs on, so preemption is included and they overstate the CPU cost of background stores.
+- **Snapshot tables (19.5).** The dc_vm_peek tables were 65 KiB of .bss: a 256-byte line bitmap per want set (17 KiB) and a 48 KiB line pool. DR b53 used 31 want pages and at most 322 lines.
+  - Want sets are now up to 12 line ranges (4 KiB for 64 sets). When a set is full, the two closest ranges merge and the gap is captured too.
+  - The line pool is the scratch frame's unused tail after the block store metadata (DC_ZR_META 14 KiB): 576 lines. dc_zr_init now gets DC_ZR_META bytes.
+  - dc_vm_anon_carve's loose-scan sort buffer (4 KiB) moves to the scratch frame's compress half (IRQs off there).
+  - dc_vmem.o .bss: 112436 -> 46025 B (-65 KiB). Text +3.3 KiB (the vector table is 1.5 KiB).
+- **Measured (flycast).**
+  - Resident refill (deltatest vector, 8 pages x 500 flushes): 4121 -> 1086 ns per miss on the laptop, 9140 -> 1077 ns on the Deck.
+  - Decode (zrtest corpus, 35 pages): 745 -> 752 us per page with pref, 745 without; short sequences 330 -> 307 ns each. Flycast charges pref like a load, and its other gains there are small; on hardware the fast path saves ~15 instructions per sequence and the pref covers literal-stream misses.
+- **Tests.** tests/mem/deltatest.c:
+  - want_ranges: 300 random ranges against xc_line.
+  - vector_refill: values, FR_REF, hits.
+  - vector_dbit: the UTLB data word for CLEAN (D = 0) and DIRTIED (D = 1) pages is identical to the C path's. Flycast's dynarec skips the D = 0 exception, so the entry is read back.
+  - vector_faster.
+  - INFO restore line: full / prefetched / SP part restore times.
+
+### 19.18 Demand frames under starvation: zr_squeeze, bounded re-read wait (2026-12-13)
+- **Bug.** DRAGOON (0x57, b55 + overlay i6) aborted about 120 s into the boss with "FATAL re-read of a dropped file page failed".
+  - State at the abort: frames free 0, nz 11, kept 40 (511 KiB of retained copies in the store).
+  - file_refill needs 3 frames: page, window, input. A failed anon_frame, or a reader error, was fatal with no reason given.
+- **zr_squeeze.** anon_frame (faults, re-reads, SP flats) calls it as a last resort after the clock and sp_shrink.
+  - Step 1: free the compressed store's caches: retained copies of resident pages and ADs.
+  - Step 2: compact the holes out and return the reaped zframes to the pool.
+  - Step 3: run the clock once more, now that the store has room.
+  - Step 4: drop any CLEAN file page that is not DMA-pinned, in clock order, until a frame is free. It is re-read on its next touch.
+  - It fails only when the pool holds nothing but live compressed data and pages that are incompressible, stored to or pinned. A "anon: squeeze" line reports each run.
+- **Optional work never squeezes.** Prefetch restores and ADs use anon_frame_opt, which runs the clock and the slabs only. A cache never evicts another cache.
+- **file_refill wait.** When the 3 frames are still short (pins, the evictor's in-flight frame, the game about to free memory), the frames go back and the re-read sleeps 10 ms unlocked, then retries.
+  - The wait is bounded by RF_WAIT_MS = PIN_MS + 0.5 s; after that, pinned frames are evictable again.
+  - A reader error is retried once.
+  - A failure logs its reason ("no frames" or "reader error, twice") with the file, the wait and the pool state before the fatal.
+- **Census.** "anon: rate" ends with "squeeze N (found M), re-read waits W retries R".
+- **Tests (tests/mem/deltatest.c).**
+  - squeeze_kept: every frame is pinned or held, and three resident pages have 28 KiB retained copies. anon_frame returns a frame through zr_squeeze; the copies are gone and the contents are intact.
+  - starve_refill: the pool is starved. Two CLEAN incompressible file pages are all the clock can take (stores refused), and the third frame comes 150 ms later from a helper thread. Reading a dropped file page re-reads it without failing.
+- **i11 fix.** bg_yield now answers only on the evictor thread. Before, a fault-path compress that preempted the evictor's compress saw its yield hook; when that hook fired, the page counted as refused (FR_NZ) and stayed resident.
+
 ## 21. Main RAM map at Dragon Road gameplay, ranked reductions, i12 (2026-12-13; b53 serial + ELF + code)
 
 **Sources.**
@@ -1743,6 +1808,26 @@ against a reference copy. It checks:
   - ADXF stats: prefetch hits and read-ahead hits close to b55 at boot.
   - Boot-to-title and DR load times within noise.
   - tests/gdrom host_adxf: 4,783 entries, CRCs identical to i12 (ASan/UBSan).
+
+**i14: thread stack high water + first stack cuts.**
+- PROF=1 (src/prof/dc_prof.c, no new switch): the sampler walks the KOS thread list every 32 ticks and paints each new
+  thread's stack with the stack-guard canary below its saved sp (interrupt context: KOS handlers run on their own stack).
+  - Every PROF window ends with one "stk: <label> tid N size S hw H (painted at depth D | from create)" line per thread.
+  - The same lines precede every fault / watchdog STK report (dc_stack_report hook).
+  - Canary-filled stacks (EE threads, guarded threads below) are measured from creation.
+- dc_thd_create (src/platform/dc_stackguard.h): allocates the stack, fills it with the canary and registers it before
+  the thread exists, so the hot-path and watchdog guard checks catch an overflow; weak fallback for test ELFs.
+- Cut (tiny call depth: a printf or a maple frame, plus ~3 KiB when a page fault runs the pager on the thread's stack):
+  cold-rate 32 -> 12 KiB, pad 32 -> 12 KiB, mcserv 32 -> 16 KiB = 56 KiB. All three start after psmem init, so
+  PSHEAP_RESERVE_ANON drops by the same 56 KiB (release 696 -> 640, dev 1336 -> 1280): the KOS free low-water stays
+  where it was and the pool grows by 56 KiB.
+- Unchanged until the stk: numbers exist: the EE threads, [kernel] (64 KiB), intc (32 KiB, labelled "intc" now), the
+  watchdog thread (dc_mips_rt.c, 32 KiB), iop x3 / adxf / aica-adxt (16 KiB), iop-timer / gdrom (8 KiB).
+- **Gate checks.**
+  - The last "psmem: KOS low-water" line within 8 KiB of b56's.
+  - No "STACK GUARD BREACHED".
+  - The PROF run's stk: hw for cold-rate, pad and mcserv (VMU save run) below 75% of their new size.
+  - A pool 56 KiB larger than b56's.
 
 ## Needs physical hardware
 
