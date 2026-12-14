@@ -71,10 +71,14 @@ def fault_funcs(elf, out, runs, span='play'):
         lo, hi = mk.get(m0, 1 << 30), mk.get(m1, 1 << 30) if m1 else 1 << 30
         for l in open(os.path.join(run, 'serial_fields.txt'), errors='replace'):
             c = l.rstrip('\n').split('\t', 1)
-            m = len(c) == 2 and c[0].isdigit() and lo <= int(c[0]) < hi and re.match(r'cold: pi \d+ ([0-9a-f]{8}) ', c[1])
-            if not m: continue
-            va = int(m.group(1), 16); i = bisect.bisect_right(addrs, va) - 1; n += 1
-            if i >= 0 and va < syms[i][0] + max(syms[i][1], 2): cnt[syms[i][2]] += 1; size[syms[i][2]] = syms[i][1]
+            if not (len(c) == 2 and c[0].isdigit() and lo <= int(c[0]) < hi): continue
+            m = re.match(r'cold: pi \d+ ([0-9a-f]{8}) ', c[1])
+            if m: ev = [(int(m.group(1), 16), 1)]
+            elif c[1].startswith('cold: pl '): ev = [(int(x, 16), int(k)) for x, k in re.findall(r'\d+:([0-9a-f]{8}):(\d+)', c[1])]   # F1 summaries
+            else: continue
+            for va, k in ev:
+                i = bisect.bisect_right(addrs, va) - 1; n += k
+                if i >= 0 and va < syms[i][0] + max(syms[i][1], 2): cnt[syms[i][2]] += k; size[syms[i][2]] = syms[i][1]
     with open(out, 'w') as o:
         for name, k in cnt.most_common(): o.write('%d\t0\t0\t%d\t1\t%s\n' % (k, size[name], name))
     print('faults (%s): %d page-ins, %d functions -> %s' % (span, n, len(cnt), out))

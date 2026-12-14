@@ -35,7 +35,8 @@ candidate (covpatch.py gametext, cov.c COV_WIN_MS=1000, DC_VM_FAULTLOG) on DR an
   20-page L2 head (dc_cold.c L2_HEAD, i12). pg62n: the same over the 5 night 0x3C gameplay windows of g62 (b62, fields
   6108-12863; i13): 57 of its functions (65 KB) lay outside the head on 24 rare pages, the night disc page-ins.
   pf67n / pf67d: tests/mem/faultphase.py over the gate runs of b67 (i15, gate g67): every gameplay page-in that was not an L2 hit
-  ("cold: pi PAGE VA disc|l3", always on since b64) by the function holding the faulting address; n = night 0x3C,
+  ("cold: pi PAGE VA disc|l3", always on since b64; L2 page-ins as "cold: pl PAGE:VA:N" summaries from F1, b108) by
+  the function holding the faulting address; n = night 0x3C,
   d = DR + 0x12 + dragoon. Exact where PROF sampling under-counts the code a disc-bound game waits for: functions that
   paged in at least twice join their stage type's core (pinned), all of them the gameplay cluster (L2 head). g67 night:
   578 play page-ins on 39 pages came from 63 functions (22.6 KB). play..load then end near page 20: L2_HEAD 21 (i15).

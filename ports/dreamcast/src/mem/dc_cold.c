@@ -123,6 +123,38 @@ static uint32_t l2_due(uint32_t pg) {        /* page-ins until pg's expected nex
 /* Stage play page-ins per page, every source (pinning copies, L2 head and victim hits, disc), since "cold: play start":
  * printed every 16 s of play and at play end ("cold: play pages N: PAGE:COUNT ..."), so a gate serial names the whole
  * play set, head hits included (the "cold: pi" lines name only the disc and victim page-ins). 8-bit saturating. */
+/* L2 page-ins by (page, faulting address), printed as "cold: pl PAGE:VA:N ..." lines with each 2 s rate line and at
+ * stage play start / end (F1: one serial line per L2 page-in cost ~27 us of emulated serial each, g88 night ~20/s;
+ * the disc page-ins keep their own "cold: pi PAGE VA disc" line). A full table falls back to the per-line format. */
+#define PL_N 128u
+static struct { uint32_t va; uint16_t pg, n; } pl[PL_N];
+static uint32_t pl_used;
+static void pl_add(uint32_t pg, uint32_t va) {
+    int old = irq_disable();
+    uint32_t h = ((va >> 1) * 2654435761u) >> 25, k;
+    for (k = 0; k < 8; k++, h = (h + 1) & (PL_N - 1)) {
+        if (pl[h].n && pl[h].va == va && pl[h].pg == pg && pl[h].n < 0xFFFFu) { pl[h].n++; break; }
+        if (!pl[h].n) { pl[h].va = va; pl[h].pg = (uint16_t)pg; pl[h].n = 1; pl_used++; break; }
+    }
+    irq_restore(old);
+    if (k == 8) printf("cold: pi %lu %08lx l2\n", (unsigned long)pg, (unsigned long)va);
+}
+static void pl_flush(void) {   /* reporter thread */
+    static struct { uint32_t va; uint16_t pg, n; } t[PL_N];
+    int old = irq_disable();
+    uint32_t m = pl_used;
+    if (m) { memcpy(t, pl, sizeof pl); memset(pl, 0, sizeof pl); pl_used = 0; }
+    irq_restore(old);
+    if (!m) return;
+    char line[176];
+    int k = snprintf(line, sizeof line, "cold: pl");
+    for (uint32_t i = 0; i < PL_N; i++) {
+        if (!t[i].n) continue;
+        k += snprintf(line + k, sizeof line - (size_t)k, " %u:%08lx:%u", (unsigned)t[i].pg, (unsigned long)t[i].va, (unsigned)t[i].n);
+        if (k > 150) { printf("%s\n", line); k = snprintf(line, sizeof line, "cold: pl"); }
+    }
+    if (k > 8) printf("%s\n", line);
+}
 static uint8_t play_pi[512];
 static uint8_t play_win[512];                /* the same, since play_hot last looked (4 s) */
 static volatile uint32_t play_on;
@@ -419,7 +451,7 @@ static int cold_fill(void *dst, uint32_t va, uint32_t len, void *arg) {
         if (pg >= L2_HEAD || play_on)                   /* victim hits, and head hits during stage play (g84 night: head
                                                          * pages 18-21 = 500 hits / 29 s from code outside the cluster) */
 #endif
-        { extern volatile uint32_t dc_vm_fault_va; printf("cold: pi %lu %08lx l2\n", (unsigned long)pg, (unsigned long)dc_vm_fault_va); }
+        { extern volatile uint32_t dc_vm_fault_va; pl_add(pg, dc_vm_fault_va); }
         count_thread();
         return 0;
     }
@@ -592,7 +624,7 @@ static void play_watch(void) {
         }
         for (uint32_t k = 0; k < ph_n; k++) dc_vm_pin(ph_va[k], 1, 0);   /* play_hot pins */
         ph_n = 0;
-        if (active) { play_pages(); printf("cold: play end\n"); }   /* tests/mem/faultphase.py: stage play spans */
+        if (active) { pl_flush(); play_pages(); printf("cold: play end\n"); }   /* tests/mem/faultphase.py: stage play spans */
         core_pinned = 0; active = 0; play_on = 0; lend_pg = 0; lend_tick = 0;
         return;
     }
@@ -601,6 +633,7 @@ static void play_watch(void) {
         active = 1; next = 0; tries = 0; core_pages = 0;
         memset(play_pi, 0, sizeof play_pi); memset(play_win, 0, sizeof play_win); ph_n = 0; play_on = 1;
         core_night = game_word(NIGHT_VA, &ok) == 1 && ok;
+        pl_flush();
         printf("cold: play start%s\n", core_night ? " (night)" : "");
         /* the resident overlays' hot blocks first (ENM_NIGH at night: ovl_fill refilled its hot page at every eviction) */
         if (dc_overlay_hot_pages) core_pages = dc_overlay_hot_pages(pg, PW_MAX / 4);
@@ -639,6 +672,7 @@ static void *rate_reporter(void *a) {
         play_watch();
         if (play_on && !((tick + 1) & 63)) play_pages();   /* every 16 s of stage play */
         if (++tick & 7) continue;
+        pl_flush();
         uint32_t n = pageins, h = l2_hits; uint64_t t1 = timer_ms_gettime64();
         if (n != last || h != last_h) {
             last_h = h;
