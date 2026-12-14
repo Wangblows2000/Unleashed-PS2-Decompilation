@@ -31,9 +31,10 @@
 #define VSZ (4u << 20)
 static uint8_t *vlo, *vhi;                       /* the "VRAM" range: 64 KiB chunks, bump + a free list */
 static uint8_t *vfl[64];
-static unsigned nvfl, vbump, vchunks;
+static unsigned nvfl, vbump, vchunks, nalloc;
 uint32_t zv_host_ms = 1;
 void *zv_host_alloc(uint32_t n) {
+    nalloc++;
     if (!vlo) {
         void *p = mmap(NULL, VSZ, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_32BIT, -1, 0);
         if (p == MAP_FAILED) return NULL;
@@ -156,6 +157,47 @@ static void test_yield(void) {
     reap_all();
     CHECK(inuse() == 0 && dc_zr_frames() == 0, "yield: store not empty after");
 }
+/* i30 grow probes: VRAM comes back only inside the boot zframes' range (other tenants took part of it: a block KOS
+ * places elsewhere goes straight back), and after a failed probe the next one waits for DC_ZV_BLK more free VRAM than the
+ * lowest value seen since, or 64 grow calls */
+static int in_boot(const void *p) { return (const uint8_t *)p >= vlo && (const uint8_t *)p + DC_ZV_FRAME <= vlo + NVF * DC_ZV_FRAME; }
+static void test_probe(void) {
+    uint16_t v[32];
+    uint32_t vt, vu;
+    for (unsigned k = 0; k < 32; k++) v[k] = put_ref(16 * 2048 - 4 * k);   /* VRAM full */
+    uint32_t u0 = inuse();
+    CHECK(dc_zvram_release(4 * DC_ZV_FRAME) == 4 * DC_ZV_FRAME && vchunks == NVF - 4, "probe: release of 4 zframes (chunks %u)", vchunks);
+    void *tex[2] = { zv_host_alloc(DC_ZV_FRAME), zv_host_alloc(DC_ZV_FRAME) };   /* textures take 2 of the 4 holes */
+    CHECK(in_boot(tex[0]) && in_boot(tex[1]), "probe: setup (texture blocks outside the boot range)");
+    zv_host_ms += DC_ZV_CALM_MS;
+    const uint32_t F = 8u << 20;
+    unsigned a0 = nalloc, g = dc_zvram_grow(F);
+    CHECK(g == 2 && nalloc == a0 + 3 && vchunks == NVF, "probe: grow took %u holes (want 2) in %u allocations (want 3: the "
+          "third outside the range goes back), chunks %u", g, nalloc - a0, vchunks);
+    const uint32_t fr = F - 2 * DC_ZV_BLK, lo = fr - (1u << 20);   /* the caller's next snapshot: 2 zframes less free */
+    a0 = nalloc;
+    CHECK(dc_zvram_grow(fr) == 0 && dc_zvram_grow(fr + DC_ZV_BLK - 1) == 0 && nalloc == a0, "probe: retried without more free VRAM");
+    CHECK(dc_zvram_grow(lo) == 0 && dc_zvram_grow(lo + DC_ZV_BLK - 1) == 0 && nalloc == a0,
+          "probe: retried below the lowest free VRAM + one zframe");
+    CHECK(dc_zvram_grow(lo + DC_ZV_BLK) == 0 && nalloc == a0 + 1, "probe: no retry with one zframe more free VRAM than the low");
+    a0 = nalloc;
+    unsigned k = 0;
+    while (k < 200 && nalloc == a0) { dc_zvram_grow(lo); k++; }
+    CHECK(k == 64, "probe: retry after %u grow calls at the same free VRAM (want 64)", k);
+    zv_host_free(tex[1]); zv_host_free(tex[0]);                              /* the textures leave: the holes come back */
+    a0 = nalloc; g = dc_zvram_grow(F);
+    CHECK(g == 2 && nalloc == a0 + 2 && vchunks == NVF, "probe: grow after the textures left took %u (want 2), chunks %u", g, vchunks);
+    CHECK(dc_zvram_grow(F) == 0, "probe: grow with every zframe held");
+    for (int j = 0; j < 64 && dc_zr_compact(); j++) reap_all();
+    vu = dc_zr_vblocks(&vt);
+    CHECK(vt == NVF * 32 && inuse() == u0, "probe: VRAM %u blocks, in use %u -> %u", vt, u0, inuse());
+    { uint32_t a[DC_ZV_MAX]; unsigned na = dc_zvram_frames(a), bad = 0;
+      for (unsigned j = 0; j < na; j++) bad += !in_boot((void *)(uintptr_t)a[j]);
+      CHECK(na == NVF && !bad, "probe: %u zframes, %u outside the boot range", na, bad); }
+    for (unsigned j = 0; j < 32; j++) { CHECK(check_ref(v[j]), "probe: entry %u", j); free_ref(v[j]); }
+    reap_all();
+    CHECK(inuse() == 0 && dc_zr_frames() == 0, "probe: store not empty after");
+}
 static void test_compact_chain(void) {
     uint16_t v[32], sg[32];
     uint32_t vt, vu;
@@ -199,6 +241,7 @@ int main(void) {
     test_compact_chain();
     unsigned long chain_fails = fails;
     test_yield();
+    test_probe();
     unsigned long yield_fails = fails - chain_fails, rel = 0, relb = 0, grown = 0;
     unsigned long puts = 0, gets = 0, reads = 0, vput = 0, ptrs = 0, compacts = 0, emptied = 0, tovram = 0;
     static uint16_t live[NH];

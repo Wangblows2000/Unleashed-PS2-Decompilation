@@ -29,7 +29,9 @@ uint32_t dc_zvram_init(uint32_t bytes);
 uint32_t dc_zvram_frames(uint32_t *a);      /* zframes held, their VRAM addresses into a[DC_ZV_MAX] (32-byte aligned) */
 /* Texture backend thread only (the pvr_mem_* owner). release: whole zframes back to VRAM until `bytes` were freed or
  * none can go (no zframe held, no RAM frame for its blocks); returns the bytes freed. grow (once per flip): released
- * zframes come back from free VRAM above DC_ZV_KEEP, DC_ZV_STEP per call, DC_ZV_CALM_MS after the last release. */
+ * zframes come back from free VRAM above DC_ZV_KEEP, DC_ZV_STEP per call, DC_ZV_CALM_MS after the last release, only
+ * inside the address range of the boot zframes; after a failed probe, only once vram_free rose DC_ZV_BLK above its
+ * lowest value since, or 64 calls later. */
 uint32_t dc_zvram_release(uint32_t bytes);
 unsigned dc_zvram_grow(uint32_t vram_free);
 /* RAM -> VRAM / VRAM -> RAM copies of n bytes. Any alignment; 8-aligned pairs take the 64-bit path. */
