@@ -1,4 +1,15 @@
-# Handoff (2026-12-10, 19:00, b48 + master GDI with movies)
+# Handoff (2026-12-14, 09:30, b150 tip; final dist build in progress)
+
+## State at sprint end (2026-12-14)
+- Tip b150 (00ba8481, branch tex-b57 in worktree agent-a8f8dd9b71f4b41c3); dreamcast-port carries the gated merges (b97, then the final).
+- Dragon Road gate (Flycast, stock 16 MiB): g67 b67 5.43 upd/s -> g105 b105 6.46 (154.8 ms/update) -> laptop b132 6.86 (145.8) -> g147 b147 7.33 (136.5 ms/update, p95 233.6 ms). 33 ms not reached.
+- Late-DR profile (laptop b132, fields 6200-8200, 226.7 ms/frame): platform render 165.8 ms/f, decomp 32.4, mips2c 9.6. Biggest remaining: VU1 kernels 6acba9e3/c7a466da/skinned, VIF1 run, TA convert.
+- Direct render path (VIF -> native kernel -> compact TA records, no VU-memory copy, no GIF packet/parse) covers SD prelit/skinned/lit/no-clip/env and native batch_k (b113-b150). Flycast cost model: every branch ends a block, MMU-on block heads cost 5 cycles per memory op; branch/block discipline is the remaining kernel lever (tools: scratchpad fcyc.py, tests/vu1/sd.mk sdview).
+- Fixed this sprint: newgame CSoundSq crash (b147: mwabi implicit-ctor vptr store, 518 instances / 14 classes; newgame_to_play PASS on b147); libgcc 64-bit helpers + libm double wrappers + u64 hash map + alarm chain argmask (b127-b133); VMU saves need 24 free blocks (was 96), a save is ~5 blocks (b124).
+- Dropped (measured): nncull flag-0x10 cull (+3.9% DR), disc read-ahead (0 on emulator), sound-RAM zram tier (0.45 MiB free).
+- Open: elastic code pool B (uncommitted, resident worktree), render-helper #8 pviews (bad views, fix untested), gamecode i20 636AB0 (half-suite), ANON working-set (HEAPLOG) study, stage 0x0D needs a Holoska-progress save for a valid sweep entry, stage sweep never completed all 49 scenes.
+- Deck: WSL instance OOMed with 4+ emulators + builds on 7.8 GB (05:14-08:29); keep <= 1 build + 3 emulators.
+
 
 Repo: `/home/wobbles/Desktop/unleashedps2/repo`, branch `dreamcast-port` (pushed). Game data: `~/Desktop/game` (complete, read-only).
 Tools: KOS `/opt/toolchains` (`. env.sh`), flycast-headless `~/Downloads/saturncast-linux-x64/flycast/` (upstream Flycast 2.7-93 core).
