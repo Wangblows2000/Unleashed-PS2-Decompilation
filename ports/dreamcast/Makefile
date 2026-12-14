@@ -113,6 +113,7 @@ GAME_ROOTS = func_004DEE60 func_004FF610 func_0067CBF8 table:0x00849AF0:0x0084A0
 GAME_ROOTS += func_0053B900 $(shell cat src/game/overlay_roots.txt)   # + the original read dc_overlay_load calls
 GAME_ROOTS += func_006C4A28   # called by src/platform/cri_adxlock_dc.c (CRI SJ owner-mismatch report; its translated caller 0x6C4868 is native)
 GAME_ROOTS += func_006B47D0   # called by src/platform/cri_adxlock_dc.c (CRI server handle test; its translated caller 0x6B47A0 is native)
+GAME_ROOTS += func_005F38D0 func_005F38E0   # called by the 636AB0 native (dc_gamefast.c, game i20)
 build/game/objs.list: src/game/overlay_roots.txt
 # Original functions wrapped (ld --wrap): callers reach __wrap_<f> (platform), which calls the original __real_<f>.
 GAME_WRAPS = func_000D61D0 Heap_Alloc $(if $(filter 1,$(DIAG)),func_00670B98 StartupDump_UpdateLoad func_0010D150 func_00462890 func_000D54F0)
