@@ -25,16 +25,16 @@ $(B)/obj/vmuicon_gen.o: $(B)/vmuicon_gen.c
 $(B)/obj/dc_rpc_mc.o: $(DEP)
 	@mkdir -p $(B)/obj
 	kos-cc $(CFL) -c $< -o $@
-$(B)/obj/dc_test.o: tests/vmu/dc_test.c src/platform/dc_sifrpc.h
+$(B)/obj/dc_test.o: tests/vmu/dc_test.c src/platform/dc_sifrpc.h src/vmu/vmu_card.h
 	@mkdir -p $(B)/obj
 	kos-cc $(CFL) -c $< -o $@
-$(B)/obj/dc_test_sync.o: tests/vmu/dc_test.c src/platform/dc_sifrpc.h
+$(B)/obj/dc_test_sync.o: tests/vmu/dc_test.c src/platform/dc_sifrpc.h src/vmu/vmu_card.h
 	@mkdir -p $(B)/obj
 	kos-cc $(CFL) -DNO_DEFER -c $< -o $@
-$(B)/obj/dc_test_novmu.o: tests/vmu/dc_test.c src/platform/dc_sifrpc.h
+$(B)/obj/dc_test_novmu.o: tests/vmu/dc_test.c src/platform/dc_sifrpc.h src/vmu/vmu_card.h
 	@mkdir -p $(B)/obj
 	kos-cc $(CFL) -DNOVMU -c $< -o $@
-$(B)/obj/dc_test_hotplug.o: tests/vmu/dc_test.c src/platform/dc_sifrpc.h
+$(B)/obj/dc_test_hotplug.o: tests/vmu/dc_test.c src/platform/dc_sifrpc.h src/vmu/vmu_card.h
 	@mkdir -p $(B)/obj
 	kos-cc $(CFL) -DHOTPLUG -c $< -o $@
 $(B)/vmutest_hotplug.elf: $(B)/obj/dc_test_hotplug.o $(B)/obj/dc_rpc_mc.o $(B)/obj/vmuicon_gen.o

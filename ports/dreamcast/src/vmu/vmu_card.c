@@ -5,8 +5,10 @@
 #include <string.h>
 
 #define CMAGIC 0x4D565553u   /* 'SUVM' */
-#define CVERSION 1
+#define CVERSION 2          /* written; version 1 copies (earlier builds: icon.sys stored as is) are still read */
 #define CHDR 0x1C
+#define FF_VIRT 1
+#define FF_ISYS 2           /* contents stored XOR the directory's icon.sys template (version 2) */
 #define VMS_HDR 128
 #define PREFIX "SONICUL"
 #define PRODUCT "BASLUS-21846"
@@ -63,6 +65,42 @@ static int name_from_code(const char *code, char *name) {   /* product codes and
 }
 static void vmu_name(const mcc_dir_t *d, int copy, char *out) {
     strcpy(out, PREFIX); strcat(out, d->code); out[11] = (char)('A' + copy); out[12] = 0;
+}
+
+/* icon.sys template (vmu_card.h): the 964 bytes the game writes for directory code `code`, byte i. Fixed part = the
+ * nonzero words of 0x00..0xBF (magic, title line break, background alpha and colours, light directions and colours,
+ * ambient); title at 0xC0 in full-width Shift-JIS; "vew.ico" at 0x104 / 0x144 / 0x184; the rest zero. Equal to the
+ * bytes of the SYS and DAT0 icon.sys written by the game (docs/VMU.md, host_test test_real). */
+static const struct { uint8_t off; uint32_t v; } isys_words[] = {
+    { 0x00, 0x44325350 }, { 0x04, 0x001E0000 }, { 0x0C, 0x60 }, { 0x10, 0x80 }, { 0x24, 0x80 }, { 0x38, 0x80 },
+    { 0x40, 0x80 }, { 0x44, 0x80 }, { 0x48, 0x80 }, { 0x50, 0x3F000000 }, { 0x54, 0x3F000000 }, { 0x58, 0x3F000000 },
+    { 0x64, 0xBECCCCCD }, { 0x68, 0xBDCCCCCD }, { 0x70, 0xBF000000 }, { 0x74, 0xBF000000 }, { 0x78, 0x3F000000 },
+    { 0x80, 0x3E75C28F }, { 0x84, 0x3E75C28F }, { 0x88, 0x3C23D70A }, { 0x90, 0x3E800000 }, { 0x94, 0x3E23D70A },
+    { 0x98, 0x3DCCCCCD }, { 0xA0, 0x3D8F5C29 }, { 0xA4, 0x3D8F5C29 }, { 0xA8, 0x3E428F5C }, { 0xB0, 0x3F000000 },
+    { 0xB4, 0x3F000000 }, { 0xB8, 0x3F000000 } };
+static uint8_t isys_byte(const char *code, unsigned i) {
+    if (i < 0xC0) {
+        for (unsigned k = 0; k < sizeof isys_words / sizeof isys_words[0]; k++)
+            if (isys_words[k].off == (i & ~3u)) return (uint8_t)(isys_words[k].v >> (8 * (i & 3)));
+        return 0;
+    }
+    if (i < 0x104) {   /* title */
+        static const char pre[] = "SONIC UNLEASHED ";
+        unsigned c = (i - 0xC0) / 2, np = sizeof pre - 1; char ch;
+        if (c < np) ch = pre[c];
+        else if (!strcmp(code, "SYS_")) ch = c - np < 11 ? "SYSTEM DATA"[c - np] : 0;
+        else if (!strncmp(code, "DAT", 3) && code[3] >= '0' && code[3] <= '8')
+            ch = c - np < 9 ? "GAME DATA"[c - np] : c - np == 9 ? (char)(code[3] + 1) : 0;
+        else ch = 0;
+        if (!ch) return 0;
+        if (!((i - 0xC0) & 1)) return ch == ' ' ? 0x81 : 0x82;
+        return (uint8_t)(ch == ' ' ? 0x40 : ch <= '9' ? 0x4F + (ch - '0') : 0x60 + (ch - 'A'));
+    }
+    if (i < 0x1C4) { unsigned j = (i - 0x104) & 63; return j < 7 ? (uint8_t)"vew.ico"[j] : 0; }
+    return 0;
+}
+static int isys_xor(const mcc_file_t *f) {
+    return !f->virt && f->data && f->size == MCC_ISYS_LEN && !strcmp(f->name, "icon.sys");
 }
 
 static void free_files(mcc_dir_t *d) {
@@ -185,19 +223,20 @@ static int mount_full(mcc_t *c) {
 /* Parse one VMU copy; on success fills d's files (taking ownership of new buffers) and *gen. */
 static int parse_copy(mcc_t *c, mcc_dir_t *d, const uint8_t *img, int len, uint32_t *gen) {
     const uint8_t *p, *body; uint8_t *raw = 0;
-    uint32_t blen, slen, flags; int icons, nf; size_t off;
-    mcc_file_t tmp[MC_MAXFILE];
+    uint32_t blen, slen, flags; int icons, nf, ver; size_t off;
+    mcc_file_t tmp[MC_MAXFILE]; uint8_t ff[MC_MAXFILE];
     if (len < VMS_HDR + CHDR) return -1;
     icons = vmu_rd16(img + 0x40);
     if (icons < 1 || icons > 3 || vmu_rd16(img + 0x44) != 0) return -1;
     off = VMS_HDR + (size_t)icons * 512;
     if (off + CHDR > (size_t)len) return -1;
     p = img + off;
-    if (vmu_rd32(p) != CMAGIC || vmu_rd16(p + 4) != CVERSION || vmu_crc32(0, p, 0x18) != vmu_rd32(p + 0x18)) return -1;
+    ver = vmu_rd16(p + 4);
+    if (vmu_rd32(p) != CMAGIC || ver < 1 || ver > CVERSION || vmu_crc32(0, p, 0x18) != vmu_rd32(p + 0x18)) return -1;
     flags = vmu_rd16(p + 6); *gen = vmu_rd32(p + 8); blen = vmu_rd32(p + 0xC); slen = vmu_rd32(p + 0x10);
     if (off + CHDR + slen > (size_t)len || blen > 256 * 1024 || slen > 256 * 1024) return -1;
     if (flags & 1) {
-        if (!(raw = tmp_alloc(c, blen)) || vmu_lz_decompress(p + CHDR, slen, raw, blen)) { tmp_free(c, raw); return -1; }
+        if (!(raw = tmp_alloc(c, blen)) || vmu_lz_decompress(p + CHDR, slen, raw, blen, ver >= 2)) { tmp_free(c, raw); return -1; }
         body = raw;
     } else {
         if (slen != blen) return -1;
@@ -222,7 +261,10 @@ static int parse_copy(mcc_t *c, mcc_dir_t *d, const uint8_t *img, int len, uint3
             memcpy(tmp[i].name, body + q, nl); tmp[i].name[nl] = 0; q += nl;
             tmp[i].size = vmu_rd32(body + q); q += 4;
             tmp[i].attr = vmu_rd16(body + q); q += 2;
-            tmp[i].virt = body[q++] & 1;
+            ff[i] = ver == 1 ? body[q] & FF_VIRT : body[q]; q++;
+            tmp[i].virt = ff[i] & FF_VIRT;
+            if ((ff[i] & ~(FF_VIRT | FF_ISYS)) ||
+                ((ff[i] & FF_ISYS) && (tmp[i].virt || tmp[i].size != MCC_ISYS_LEN || strcmp(tmp[i].name, "icon.sys")))) goto bad;
             memcpy(tmp[i].time, body + q, 8); q += 8;
         }
         {   /* contents follow the table in order and must end the body exactly */
@@ -234,6 +276,7 @@ static int parse_copy(mcc_t *c, mcc_dir_t *d, const uint8_t *img, int len, uint3
             if (tmp[i].virt || !tmp[i].size) continue;
             if (!(tmp[i].data = malloc(tmp[i].size))) { for (int k = 0; k < i; k++) free(tmp[k].data); goto bad; }
             memcpy(tmp[i].data, body + q, tmp[i].size); q += tmp[i].size;
+            if (ff[i] & FF_ISYS) for (unsigned k = 0; k < MCC_ISYS_LEN; k++) tmp[i].data[k] ^= isys_byte(d->code, k);
         }
         free_files(d);
         memcpy(d->f, tmp, sizeof tmp); d->nfile = nf;
@@ -297,12 +340,13 @@ static int build_image(mcc_t *c, const mcc_dir_t *d, uint32_t gen, uint8_t **out
         const mcc_file_t *f = &d->f[i]; size_t nl = strlen(f->name);
         body[q++] = (uint8_t)nl; memcpy(body + q, f->name, nl); q += nl;
         vmu_wr32(body + q, f->size); q += 4; vmu_wr16(body + q, f->attr); q += 2;
-        body[q++] = f->virt; memcpy(body + q, f->time, 8); q += 8;
+        body[q++] = (uint8_t)((f->virt ? FF_VIRT : 0) | (isys_xor(f) ? FF_ISYS : 0)); memcpy(body + q, f->time, 8); q += 8;
     }
     for (int i = 0; i < d->nfile; i++) {
         const mcc_file_t *f = &d->f[i];
         if (f->virt || !f->size) continue;
-        if (f->data) memcpy(body + q, f->data, f->size); else memset(body + q, 0, f->size);
+        if (isys_xor(f)) for (unsigned k = 0; k < MCC_ISYS_LEN; k++) body[q + k] = f->data[k] ^ isys_byte(d->code, k);
+        else if (f->data) memcpy(body + q, f->data, f->size); else memset(body + q, 0, f->size);
         q += f->size;
     }
     nblk = (VMS_HDR + 512 + CHDR + blen + VFS_BLK - 1) / VFS_BLK;   /* raw body: the most the image needs */
@@ -311,7 +355,7 @@ static int build_image(mcc_t *c, const mcc_dir_t *d, uint32_t gen, uint8_t **out
     cp = img + VMS_HDR + 512 + CHDR;
     slen = blen;
     if ((ws = tmp_alloc(c, VMU_LZ_WORK))) {   /* no memory for the match tables: stored raw */
-        size_t zl = vmu_lz_compress_ws(body, blen, cp, blen, ws);
+        size_t zl = vmu_lz_compress_ws(body, blen, cp, blen, ws, 1);
         tmp_free(c, ws);
         if (zl) { slen = zl; lz = 1; }
     }
@@ -502,7 +546,13 @@ static int ensure_loaded(mcc_t *c, mcc_dir_t *d) {
 }
 
 /* ---------------------------------------------------------------- operations */
-int mcc_free_clusters(int free_blocks) {   /* the largest SYS + n DAT combination whose worst-case copies fit */
+void mcc_isys_template(const char *dir, uint8_t *out) {
+    char code[5];
+    code_for(dir, code);
+    for (unsigned k = 0; k < MCC_ISYS_LEN; k++) out[k] = isys_byte(code, k);
+}
+
+int mcc_free_clusters(int free_blocks) {   /* the largest SYS + n DAT combination whose budget copies fit */
     int avail = free_blocks - MCC_SLOT_BLOCKS;
     if (avail < MCC_SYS_BLOCKS) return 0;
     return avail / MCC_SLOT_BLOCKS * MCC_PS2_SLOT_CLUSTERS +
