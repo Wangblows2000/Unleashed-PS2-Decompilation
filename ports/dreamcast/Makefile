@@ -62,6 +62,9 @@ build/obj/platform/dc_heapcfg.o: KOS_CFLAGS += $(if $(filter 1,$(HEAPLOG)),-DDC_
 build/obj/platform/dc_drawsub.o: KOS_CFLAGS += -ffp-contract=off
 build/obj/platform/dc_csdfast.o: KOS_CFLAGS += -ffp-contract=off
 build/obj/platform/dc_gamecut.o: KOS_CFLAGS += -ffp-contract=off
+# game-function natives == the translation, which gamelink builds with -ffp-contract=off -fno-math-errno (madd.s: product
+# rounded, then the add)
+build/obj/platform/dc_gamefast.o: KOS_CFLAGS += -ffp-contract=off -fno-math-errno
 $(SHZ_LIB): third_party/sh4zam.UPSTREAM
 	rm -rf build/third_party/sh4zam
 	kos-cmake -S third_party/sh4zam -B build/third_party/sh4zam -DCMAKE_BUILD_TYPE=Release > /dev/null
@@ -219,6 +222,8 @@ GAME_WRAPS += func_00363200 func_001F9760
 GAME_WRAPS += func_00587280
 # 0x611EC0 hkp3AxisSweep::castRay (bin2asm unit; marking / scan / DDA native, collector + allocator calls computed)
 GAME_WRAPS += func_00611EC0
+# 0x39BAD0 NNOptMotionObject pose sample, rotation / translation / scale channel helpers and key advances inlined (P10)
+GAME_WRAPS += func_0039BAD0
 # 0x53FD00 wavelet block decode: hkaChunkCache sizing statistics (src/platform/dc_hkachunk.c, "hkachunk:" line)
 GAME_WRAPS += func_0053FD00
 GAME_WRAPS += $(if $(SQCHECK),func_0014B650 func_0014B7D0 func_00122000 func_0030A0C0 func_0030A2B0 func_00308580 func_0013EAD0)

@@ -1473,3 +1473,131 @@ int test_sw3(void) {
     printf("func_00611EC0: %ld casts (%ld stub calls), %ld mismatches\n", n_, calls, bad);
     return bad != 0;
 }
+
+/* ---- func_0039BAD0 NNOptMotionObject pose sample (translated, channel helpers and key decoders included) vs native:
+ * random motion objects with 0-12 bones (also 0 / negative counts), constant channels (word -1), key streams of every
+ * kind (translation / scale: 0x8000 none, 0 one value, 0x4000 / 0xC000 three; rotation: 0x8000, 0x4000 with sub-kinds
+ * 0x1000-0x3000, 0 / 0xC000 full), end flags (0x2000; rotation 0x800), frames before / at / past the next key and
+ * several keys ahead, rotation dots on both sides of the arc-correction limit and negative. Mocks: 0x518EE0 (key
+ * frame out + v0, 0 for the bind-pose path), 0x51CF00, 0x39AC60 (switches the motion data sometimes). Compared:
+ * memory, call trace, v0 ---- */
+extern "C" {
+u32 func_0039BAD0(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
+u32 __wrap_func_0039BAD0(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
+}
+#define NN_LO 0x00F80000u
+#define NN_SZ 0x00020000u
+static u8 nnS[NN_SZ], nnA[NN_SZ];
+static f32 nn_frame; static u32 nn_v0, nn_md2;
+static void nn_put(u32 a, f32 f) { memcpy((void *)(uintptr_t)a, &f, 4); }
+extern "C" u32 func_00518EE0(u32 a0, u32 a1, u32, u32, u32, u32, u32, u32, f32 f12, f32 f13, f32 f14, f32, f32, f32, f32, f32) {
+    T(0x518E); T(a1); T(fbits(f12)); T(fbits(f13)); T(fbits(f14));
+    nn_put(a0, nn_frame); return nn_v0;
+}
+extern "C" u32 func_0051CF00(u32 a0, u32 a1, u32 a2, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32) {
+    T(0x51CF); T(a0); T(a1); T(a2); return hsh(++ncall, 0x51CF);
+}
+extern "C" u32 func_0039AC60(u32 a0, u32 a1, u32 a2, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32) {
+    T(0x39AC); T(a0); T(a1); T(a2);
+    const u32 h = hsh(++ncall, 0x39AC);
+    if (h & 1) M32(a0 + 4) = nn_md2;
+    return h;
+}
+static u32 nn_rf(u32 seed, u32 k, f32 lo, f32 hi) {   /* random float bits in [lo, hi) */
+    const f32 f = lo + (hi - lo) * (f32)(hsh(seed, k) >> 8) / 16777216.0f; return fbits(f);
+}
+/* key stream at p (up to 0x300 bytes): increasing 11-bit times ending at 2047; returns the number of keys, key i's
+ * address in ka[i] */
+static u32 nn_stream(u32 seed, u32 salt, u32 p, int rot, u32 *ka) {
+    u32 tm = hsh(seed, salt) % 40, n = 0;
+    while (n < 60) {
+        const u32 h = hsh(seed, salt + 1 + n);
+        u32 kind = (h & 3) << 14, hd;
+        if (rot && kind == 0x4000u) kind |= (1u + (h >> 2) % 3) << 12;
+        hd = kind | (tm > 2047 ? 2047 : tm);
+        if (!rot && (h >> 4 & 15) == 0) hd |= 0x2000u;   /* stray end flags in the stream */
+        if (rot && (h >> 4 & 15) == 0) hd |= 0x800u;
+        ka[n++] = p;
+        M16(p) = (uint16_t)hd;
+        u32 sz = 2;
+        if (rot) sz = (kind & 0xC000u) == 0x8000u ? 2 : (kind & 0xC000u) == 0x4000u ? 6 : 10;
+        else sz = kind == 0x8000u ? 2 : kind == 0 ? 4 : 8;
+        for (u32 j = 2; j < sz; j += 2) M16(p + j) = (uint16_t)hsh(seed, salt + 100 + 8 * n + j);
+        p += sz;
+        if (tm >= 2047) break;
+        tm += 1 + (h >> 8) % ((h >> 20 & 1) ? 400 : 60);
+    }
+    return n;
+}
+static void nn_chan(u32 seed, u32 salt, u32 ch, u32 sp, int rot, f32 t) {
+    const u32 h = hsh(seed, salt);
+    for (u32 k = 0; k < (rot ? 0x40u : 0x28u); k += 4) M32(ch + k) = nn_rf(seed, salt + 1 + k, -2.0f, 2.0f);
+    if ((h & 7) == 0) { M32(ch) = 0xFFFFFFFFu; return; }
+    u32 ka[64];
+    const u32 n = nn_stream(seed, salt + 0x1000, sp, rot, ka);
+    const u32 j = hsh(seed, salt + 2) % n;   /* the next key */
+    const u32 hd = M16(ka[j]);
+    M16(ch) = (uint16_t)hsh(seed, salt + 3);
+    M16(ch + 2) = (uint16_t)(hd | ((h >> 3 & 7) == 0 ? (rot ? 0x800u : 0x2000u) : 0u));
+    f32 tn = (f32)(hd & 0x7FF), tp = j ? (f32)(M16(ka[j - 1]) & 0x7FF) : tn - 3.0f;
+    if ((h >> 6 & 7) == 0) tp = tn;   /* zero key span */
+    nn_put(ch + 4, tp); nn_put(ch + 8, tn);
+    const u32 nx = j + 1 < n ? ka[j + 1] : ka[j];
+    if (rot) {
+        M32(ch + 0x2C) = ka[j]; M32(ch + 0x30) = nx;
+        const u32 g = h >> 9 & 7;
+        nn_put(ch + 0x38, g == 0 ? 1.0f : g == 1 ? 0.99999f : g == 2 ? 1.2f : g == 3 ? -0.5f : (f32)(hsh(seed, salt + 4) % 2000) / 1000.0f - 1.0f);
+        nn_put(ch + 0x34, (h >> 12 & 3) ? 1.0f / (tn - tp + 1.0f) : 0.0f);
+    } else {
+        M32(ch + 0x14) = ka[j]; M32(ch + 0x18) = nx;
+        nn_put(ch + 0x24, (h >> 12 & 3) ? 1.0f / (tn - tp + 1.0f) : 0.0f);
+    }
+    (void)t;
+}
+int test_nn(void) {
+    long bad = 0, n_ = 0, calls = 0, adv = 0;
+    for (u32 seed = 1; seed <= 20000; seed++) {
+        seedv = seed * 0x9E3779B97F4A7C15ull;
+        memset((void *)(uintptr_t)NN_LO, 0, NN_SZ);
+        const u32 mo = NN_LO, md = NN_LO + 0x100, pose = NN_LO + 0x1000, rotc = NN_LO + 0x2000;
+        nn_md2 = NN_LO + 0x180;
+        const u32 g = hsh(seed, 1);
+        int32_t nb = (int32_t)(g % 13);
+        if ((g >> 8 & 15) == 0) nb = -(int32_t)(g >> 12 & 3);
+        M32(mo + 4) = md;
+        M32(md) = hsh(seed, 2); M16(md + 4) = (uint16_t)hsh(seed, 3); M16(md + 6) = (uint16_t)hsh(seed, 4); M32(md + 0xC) = (u32)nb;
+        M32(nn_md2) = hsh(seed, 5); M16(nn_md2 + 4) = 7; M16(nn_md2 + 6) = 9;
+        M32(nn_md2 + 0xC) = (u32)(nb > 0 ? (int32_t)(hsh(seed, 6) % (u32)(nb + 1)) : nb);
+        const f32 t = (g >> 16 & 7) == 0 ? -3.0f : (f32)(hsh(seed, 7) % 2040) + ((g >> 19 & 1) ? 0.5f : 0.0f);
+        nn_frame = t;
+        nn_v0 = (g >> 20 & 15) == 0 ? 0 : hsh(seed, 8) | 1;
+        nn_put(mo + 8, (g >> 24 & 3) == 0 ? t + 1.0f : t - (f32)(hsh(seed, 9) % 50));
+        M32(mo + 0xC) = rotc;
+        for (u32 k = 0; k < 6; k++) M32(mo + 0x10 + 4 * k) = NN_LO + 0x3000 + 0x400 * k;
+        u32 sp = NN_LO + 0x8000;
+        const int32_t nc = nb > 0 ? nb : 0;
+        for (int32_t b = 0; b < nc; b++) {
+            nn_chan(seed, 0x10000 + 0x800 * b, rotc + 0x40 * b, sp, 1, t); sp += 0x300;
+            for (u32 k = 0; k < 6; k++) { nn_chan(seed, 0x10000 + 0x800 * b + 0x100 * (k + 1), NN_LO + 0x3000 + 0x400 * k + 0x28 * b, sp, 0, t); sp += 0x300; }
+        }
+        for (u32 k = 0; k < 0x30 * 12; k += 4) M32(pose + k) = hsh(seed, 0x9000 + k);
+        memcpy(nnS, (void *)(uintptr_t)NN_LO, NN_SZ);
+        u32 rv[2];
+        for (int v = 0; v < 2; v++) {
+            memcpy((void *)(uintptr_t)NN_LO, nnS, NN_SZ);
+            ntr = 0; ncall = 0; h_sp = 0;
+            rv[v] = (v ? __wrap_func_0039BAD0 : func_0039BAD0)(pose, 0x1234u, mo, 0x5555u, 0x6666u, 0x7777u, 0x8888u, 0x9999u, t, 2, 3, 4, 5, 6, 7, -8.5f);
+            if (!v) { memcpy(nnA, (void *)(uintptr_t)NN_LO, NN_SZ); memcpy(trA, tr, ntr * 4); ntrA = ntr; }
+        }
+        n_++; calls += ncall;
+        for (int32_t b = 0; b < nc; b++) adv += M32(rotc + 0x40 * b + 0x30) != ((u32 *)(void *)nnS)[(rotc + 0x40 * b + 0x30 - NN_LO) / 4];
+        if ((rv[0] != rv[1] || memcmp(nnA, (void *)(uintptr_t)NN_LO, NN_SZ) || ntrA != ntr || memcmp(trA, tr, ntr * 4)) && bad++ < 6) {
+            u32 o = 0; while (o < NN_SZ && nnA[o] == ((u8 *)(uintptr_t)NN_LO)[o]) o++;
+            u32 k = 0; while (k < ntr && k < ntrA && trA[k] == tr[k]) k++;
+            printf("39BAD0 MISMATCH seed %u (bones %d): v0 %08x/%08x trace %u/%u (first diff %u), mem diff at %08x (%08x/%08x)\n", seed, nb, rv[0], rv[1],
+                   ntrA, ntr, k, NN_LO + o, o < NN_SZ ? ((u32 *)(void *)nnA)[o / 4] : 0, o < NN_SZ ? M32(NN_LO + (o & ~3u)) : 0);
+        }
+    }
+    printf("func_0039BAD0: %ld samples (%ld mock calls, %ld rotation key advances), %ld mismatches\n", n_, calls, adv, bad);
+    return bad != 0;
+}

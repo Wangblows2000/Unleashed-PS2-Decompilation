@@ -10,7 +10,7 @@ cd "$(dirname "$0")/../.."
 PY=${GAMELINK_PY:-$HOME/src/venv/bin/python}
 if [ ! -e ../../orig/SLUS_218.46 ] || [ ! -x $PY ]; then echo "test_gamefast: SKIP (no ../../orig/SLUS_218.46 or $PY)"; exit 0; fi
 mkdir -p build; T=$(mktemp -d build/test_gamefast.XXXXXX); trap 'rm -rf $T' EXIT   # on disk: /tmp is a shared RAM tmpfs
-for a in 001FF820 001FF930 001FF940 001FF9A0 001E8710 002003A0 0028A8B0 001EF830 001FF1D0 001FF6F0 001FF5E0 001FF6B0 0060C890 0060CB60 0060A860 00289BA0 00289F10 0028D560 0028D5D0 001F7B00 002EA850 002EA860 002D97D0 002EA8B0 002EA8A0 001F7C00 001F7C60 00109E00 0010BBE0 0010C0E0 0010C8A0 000FEA60 00509500 005096A0 005465C0 005469F0 00547380 0028C0A0 0028C150 0028C200 0028C810 00537B60 00525A30 00363200 00363560 003636C0 003634A0 003634E0 00363520 001F9760 00587280 001F3360 001F3260 00611EC0; do
+for a in 001FF820 001FF930 001FF940 001FF9A0 001E8710 002003A0 0028A8B0 001EF830 001FF1D0 001FF6F0 001FF5E0 001FF6B0 0060C890 0060CB60 0060A860 00289BA0 00289F10 0028D560 0028D5D0 001F7B00 002EA850 002EA860 002D97D0 002EA8B0 002EA8A0 001F7C00 001F7C60 00109E00 0010BBE0 0010C0E0 0010C8A0 000FEA60 00509500 005096A0 005465C0 005469F0 00547380 0028C0A0 0028C150 0028C200 0028C810 00537B60 00525A30 00363200 00363560 003636C0 003634A0 003634E0 00363520 001F9760 00587280 001F3360 001F3260 00611EC0 0039BAD0 0039B210 0039B390 0039B450 0039B510 0039B850 0039B730 0039B970 0039B9F0 0039B6B0 0039B9B0 0039BA60 00399E10 00399E70 00399D50 00399DB0; do
   $PY tools/bin2asm.py $a > $T/a_$a.cpp
 done
 cp ../../src/asm/asm_func_000E48A0.cpp $T/a_000E48A0.cpp
@@ -82,3 +82,13 @@ neg "sweep castRay negative direction start" axs 's/            if (f8 < 0.0f) {
 neg "sweep castRay handle skip flag" axs 's/                if (U8M(s0 + j) != 0x77 || (S32(s6 + 0xC + 16 \* j) \& 1)) continue;/                if (U8M(s0 + j) != 0x77) continue;/'
 neg "sweep castRay backward walk compare" axs 's/            while (qv < S16(t1)) { const uint32_t b = bytes + S16(t1 + 2); t1 -= 4; U8M(b) = (uint8_t)(U8M(b) ^ mb); }/            while (qv <= S16(t1)) { const uint32_t b = bytes + S16(t1 + 2); t1 -= 4; U8M(b) = (uint8_t)(U8M(b) ^ mb); }/'
 neg "sweep castRay DDA axis toggle mask" axs 's/            const uint32_t mask = (1u << (a + 4)) \& 0xFF;/            const uint32_t mask = (1u << (a + 4)) \& 0x3F;/'
+neg "NN rotation arc constant" nnm 's/        float c; { const uint32_t u = 0x403504F3u; memcpy(\&c, \&u, 4); }/        float c; { const uint32_t u = 0x403504F4u; memcpy(\&c, \&u, 4); }/'
+neg "NN scale key end flag" nnm 's/    if (!(t < NF(ch + 8)) \&\& !(S16(ch + 2) \& 0x2000u)) {/    if (!(t < NF(ch + 8))) {/'
+neg "NN key advance compare" nnm 's/        } while (NF(ch + 8) <= t);/        } while (NF(ch + 8) < t);/'
+neg "NN rotation dot sign flip" nnm 's/        if (dot < 0.0f) {/        if (dot < -1.0f) {/'
+neg "NN cubic subtraction order" nnm 's/        c = c - m0; c = c - m1;/        c = c - (m0 + m1);/'
+neg "NN rotation v0" nnm 's/                              : (v0 = func_0039B6B0(/                              : (func_0039B6B0(/'
+neg "NN bone count after reset" nnm 's/    const int32_t n = (int32_t)S32(S32(mo + 4) + 0xC);/    const int32_t n = (int32_t)S32(md + 0xC);/'
+neg "NN rotation blend weights" nnm 's/        f7 = w0 \* n; f6 = w1 \* n;/        f6 = w0 * n; f7 = w1 * n;/'
+neg "NN rotation key end flag" nnm 's/    if (!(t < NF(ch + 8)) \&\& !(S16(ch + 2) \& 0x800u)) {/    if (!(t < NF(ch + 8))) {/'
+neg "NN linear blend" nnm 's/    const float acc = p1 \* u, om = 1.0f - u;/    const float acc = p0 * u, om = 1.0f - u;/'

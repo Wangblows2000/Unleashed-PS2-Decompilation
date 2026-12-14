@@ -1299,3 +1299,174 @@ uint32_t __wrap_func_00611EC0(GF_ARGS) {
     gf_sw_free(bytes, &v0);
     return v0;
 }
+
+/* ---- 0x39BAD0 NNOptMotionObject pose sample (P10, build-plan/nonrender_plan_b94.md) with its channel helpers inlined:
+ * rotation 0x39B210 (+ key advance 0x39B510), translation 0x39B390 (+ 0x39B730, decomp), scale 0x39B450 (+ 0x39B850).
+ * The key frame still comes from 0x518EE0 (0 -> 0x51CF00 bind pose), a frame before the last one resets through
+ * 0x39AC60, and key decoding stays in 0x39B6B0 / 0x39B9B0 / 0x39BA60. A key advance whose entry test fails (frame
+ * before the next key, or the channel's end flag) does nothing in the original, so 0x39B730 is called only past it.
+ * Float operations in the original's order and rounding (adda / madd / msub as a product then a sum, div.s
+ * dc_ee_divf, sqrt.s of |x|); memory writes in the original's order. b105 DR PROF: 0x39A000-0x39BFFF 0.48 ms/f. ---- */
+#include <math.h>
+typedef float __attribute__((may_alias)) gf_f32a;
+#define NF(a) (*(gf_f32a *)(uintptr_t)(a))
+uint32_t func_00518EE0(GF_ARGS);
+uint32_t func_0051CF00(GF_ARGS);
+uint32_t func_0039AC60(GF_ARGS);
+uint32_t func_0039B730(GF_ARGS);
+uint32_t func_0039B6B0(GF_ARGS);
+uint32_t func_0039B9B0(GF_ARGS);
+uint32_t func_0039BA60(GF_ARGS);
+static inline __attribute__((always_inline)) float gf_nn_cvt11(uint32_t k) { return (float)(int32_t)(S16(k) & 0x7FFu); }
+/* 0x39B390 / 0x39B450 after the key advance: linear, or (kind 0x4000) the cubic in Horner form */
+static inline __attribute__((always_inline)) float gf_nn_lin(uint32_t ch, float t) {
+    const float k0 = NF(ch + 4);
+    const uint32_t h = S16(ch + 2);
+    const float w = NF(ch + 0x24), p0 = NF(ch + 0xC), p1 = NF(ch + 0x10);
+    const float d = t - k0, u = w * d, z = 0.0f;
+    if ((h & 0xC000u) == 0x4000u) {
+        float c = p1 - p0;
+        const float m0 = NF(ch + 0x1C), m1 = NF(ch + 0x20);
+        c = c - m0; c = c - m1;
+        float acc = z + m1;
+        const float b = acc + m0 * u;
+        acc = z + c;
+        const float e = acc + u * b;
+        acc = z + p0;
+        return acc + u * e;
+    }
+    const float acc = p1 * u, om = 1.0f - u;
+    return acc + p0 * om;
+}
+static inline __attribute__((always_inline)) float gf_nn_trans(uint32_t ch, float t) {   /* 0x39B390 */
+    if (S32(ch) == 0xFFFFFFFFu) return NF(ch + 4);
+    if (!(t < NF(ch + 8)) && !(S16(ch + 2) & 0x2000u)) func_0039B730(ch, 0, 0, 0, 0, 0, 0, 0, t, 0, 0, 0, 0, 0, 0, 0);
+    return gf_nn_lin(ch, t);
+}
+static inline __attribute__((always_inline)) float gf_nn_scale(uint32_t ch, float t) {   /* 0x39B450 (+ 0x39B850) */
+    if (S32(ch) == 0xFFFFFFFFu) return NF(ch + 4);
+    if (!(t < NF(ch + 8)) && !(S16(ch + 2) & 0x2000u)) {
+        do {
+            S16(ch) = S16(ch + 2);
+            NF(ch + 4) = NF(ch + 8);
+            NF(ch + 0xC) = NF(ch + 0x10);
+            const uint32_t k = S32(ch + 0x18);
+            S32(ch + 0x14) = k;
+            S16(ch + 2) = S16(k);
+            NF(ch + 8) = gf_nn_cvt11(k);
+            const uint32_t kind = S16(k) & 0xC000u;
+            uint32_t nx;
+            if (kind == 0x8000u) nx = k + 2;
+            else if (kind) nx = func_0039BA60(ch + 0x10, ch + 0x1C, ch + 0x20, k, 0, 0, 0, 0, t, 0, 0, 0, 0, 0, 0, 0);
+            else nx = func_0039B9B0(ch + 0x10, k, 0, 0, 0, 0, 0, 0, t, 0, 0, 0, 0, 0, 0, 0);
+            S32(ch + 0x18) = nx;
+        } while (NF(ch + 8) <= t);
+        const float kn = NF(ch + 8), kp = NF(ch + 4);
+        NF(ch + 0x24) = gf_ee_divf(1.0f, kn - kp);
+    }
+    return gf_nn_lin(ch, t);
+}
+/* returns the translation's v0 of 0x39B210: 0x39B6B0's last return in this key advance, else 0 */
+static inline __attribute__((always_inline)) uint32_t gf_nn_rot(uint32_t o, uint32_t ch, float t) {   /* 0x39B210 (+ 0x39B510) */
+    uint32_t v0 = 0;
+    if (S32(ch) == 0xFFFFFFFFu) {
+        const float q0 = NF(ch + 4), q1 = NF(ch + 8), q2 = NF(ch + 0xC), q3 = NF(ch + 0x10);
+        NF(o) = q0; NF(o + 4) = q1; NF(o + 8) = q2; NF(o + 0xC) = q3;
+        return 0;
+    }
+    if (!(t < NF(ch + 8)) && !(S16(ch + 2) & 0x800u)) {
+        do {
+            S16(ch) = S16(ch + 2);
+            NF(ch + 4) = NF(ch + 8);
+            const float a0 = NF(ch + 0x1C), a1 = NF(ch + 0x20), a2 = NF(ch + 0x24), a3 = NF(ch + 0x28);
+            NF(ch + 0xC) = a0; NF(ch + 0x10) = a1; NF(ch + 0x14) = a2; NF(ch + 0x18) = a3;
+            const uint32_t k = S32(ch + 0x30);
+            S32(ch + 0x2C) = k;
+            S16(ch + 2) = S16(k);
+            NF(ch + 8) = gf_nn_cvt11(k);
+            const uint32_t nx = (S16(k) & 0xC000u) == 0x8000u ? k + 2
+                              : (v0 = func_0039B6B0(ch + 0x1C, k, 0, 0, 0, 0, 0, 0, t, 0, 0, 0, 0, 0, 0, 0));
+            S32(ch + 0x30) = nx;
+        } while (NF(ch + 8) <= t);
+        const float kn = NF(ch + 8), kp = NF(ch + 4);
+        NF(ch + 0x34) = gf_ee_divf(1.0f, kn - kp);
+        const float b1 = NF(ch + 0x10), c1 = NF(ch + 0x20), b0 = NF(ch + 0xC), c0 = NF(ch + 0x1C);
+        const float b2 = NF(ch + 0x14), c2 = NF(ch + 0x24), b3 = NF(ch + 0x18), c3 = NF(ch + 0x28);
+        float acc = b1 * c1;
+        acc = acc + b0 * c0;
+        acc = acc + b2 * c2;
+        float dot = acc + b3 * c3;
+        if (dot < 0.0f) {
+            dot = -dot;
+            NF(ch + 0x1C) = -NF(ch + 0x1C); NF(ch + 0x20) = -NF(ch + 0x20);
+            NF(ch + 0x24) = -NF(ch + 0x24); NF(ch + 0x28) = -NF(ch + 0x28);
+        }
+        NF(ch + 0x38) = dot;
+        NF(ch + 0x3C) = gf_ee_divf(1.0f, 1.0f + dot);
+    }
+    const float one = 1.0f, k0 = NF(ch + 4), inv = NF(ch + 0x34), dot = NF(ch + 0x38);
+    float f6 = inv * (t - k0), f7 = one - f6;
+    float lim; { const uint32_t u = 0x3F7FFF58u; memcpy(&lim, &u, 4); }
+    if (dot < lim) {   /* the blend weights corrected towards the arc */
+        const float z = 0.0f, two = 2.0f;
+        float c; { const uint32_t u = 0x403504F3u; memcpy(&c, &u, 4); }
+        const float r = gf_ee_divf(one, sqrtf(fabsf(one + dot)));
+        float acc = z + two;
+        float g = acc - c * r;
+        g = g * f6;
+        acc = z + f6;
+        const float h = one - g;
+        const float w0 = f7 * h;
+        const float ng = -g;
+        const float w1 = acc + ng * f7;
+        float s = two * w0;
+        s = s * w1;
+        acc = w1 * w1;
+        acc = acc + w0 * w0;
+        s = acc + dot * s;
+        const float n = gf_ee_divf(one, sqrtf(fabsf(s)));
+        f7 = w0 * n; f6 = w1 * n;
+    }
+    for (uint32_t k = 0; k < 16; k += 4) {
+        const float e = NF(ch + 0x1C + k), b = NF(ch + 0xC + k);
+        const float acc = e * f6;
+        NF(o + k) = acc + b * f7;
+    }
+    return v0;
+}
+uint32_t __wrap_func_0039BAD0(GF_ARGS) {
+#ifdef __sh__
+    float kf_;   /* 0x518EE0's key-frame output: a stack slot, as the original's */
+    const uint32_t kfa = (uint32_t)(uintptr_t)&kf_;
+#else
+    static float kf_;   /* host test: below 4 GiB */
+    const uint32_t kfa = (uint32_t)(uintptr_t)&kf_;
+#endif
+    const uint32_t pose = a0, mo = a2, md = S32(mo + 4);
+    const float t = f12, h4 = (float)(int32_t)(int16_t)S16(md + 4), h6 = (float)(int32_t)(int16_t)S16(md + 6);
+    uint32_t v0 = func_00518EE0(kfa, S32(md), a2, a3, t0, t1, t2, t3, h4, h6, t, f15, f16, f17, f18, f19);
+    if (!v0) return func_0051CF00(pose, a1, a2, a3, t0, t1, t2, t3, h4, h6, t, f15, f16, f17, f18, f19);
+    const float fr = NF(kfa);
+    if (fr < NF(mo + 8)) v0 = func_0039AC60(mo, S32(mo + 4), a2, a3, t0, t1, t2, t3, h4, h6, t, f15, f16, f17, f18, f19);
+    const int32_t n = (int32_t)S32(S32(mo + 4) + 0xC);
+    if (n > 0) {
+        uint32_t o = pose, c = S32(mo + 0xC);
+        for (int32_t i = 0; i < n; i++, o += 0x30, c += 0x40) v0 = gf_nn_rot(o + 0x10, c, fr);   /* the translation keeps 0x39B210's v0 */
+        uint32_t cx = S32(mo + 0x10), cy = S32(mo + 0x14), cz = S32(mo + 0x18);
+        o = pose;
+        for (int32_t i = 0; i < n; i++, o += 0x30, cx += 0x28, cy += 0x28, cz += 0x28) {
+            NF(o) = gf_nn_trans(cx, fr);
+            NF(o + 4) = gf_nn_trans(cy, fr);
+            NF(o + 8) = gf_nn_trans(cz, fr);
+        }
+        cx = S32(mo + 0x1C); cy = S32(mo + 0x20); cz = S32(mo + 0x24);
+        o = pose;
+        for (int32_t i = 0; i < n; i++, o += 0x30, cx += 0x28, cy += 0x28, cz += 0x28) {
+            NF(o + 0x20) = gf_nn_scale(cx, fr);
+            NF(o + 0x24) = gf_nn_scale(cy, fr);
+            NF(o + 0x28) = gf_nn_scale(cz, fr);
+        }
+    }
+    NF(mo + 8) = fr;
+    return v0;
+}
