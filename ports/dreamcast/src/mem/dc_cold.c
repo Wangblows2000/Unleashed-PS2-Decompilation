@@ -1,5 +1,6 @@
 /* dc_cold: disc-backed demand paging of cold translated code (see dc_cold.h, docs/MEMORY_FIT.md). */
 #include "dc_cold.h"
+#include "../platform/dc_crumb.h"
 #include "../pvr/dc_stats.h"
 #include "dc_vmem.h"
 #include "../platform/dc_disc.h"
@@ -183,6 +184,22 @@ static void play_pages(void) {
  * dummy longword included), so no RAM line fetch per line; frame_publish writes the frame back. VRAM destinations
  * are uncached: plain stores. */
 _Static_assert(DC_VM_FRAME % 256 == 0, "vram_copy: whole 256-byte blocks");
+static uint32_t l2_sum[L2_MAX];               /* checksum of each slot's page as written (verified on every read back) */
+static uint32_t l2_bad_w, l2_bad_r, pg_bad, *pg_sum, pg_nsum;   /* pg_sum: COLDSUM.BIN, expected sum per page */
+static uint32_t sum64k(const void *p) {        /* 32-bit loads only (any memory, VRAM included) */
+    const volatile uint32_t *w = (const volatile uint32_t *)p;
+    uint32_t a = 0, b = 0;
+    for (uint32_t i = 0; i < DC_VM_FRAME / 4; i += 2) { a = (a << 1 | a >> 31) + w[i]; b = (b << 3 | b >> 29) ^ w[i + 1]; }
+    return a ^ (b * 2654435761u);
+}
+static void vram_copy(void *dst, const void *src, uint32_t n, int to_ram);
+/* page into slot s, then read the slot back: a mismatch is a VRAM write fault (breadcrumb row E) */
+static void l2_write(uint32_t s, uint32_t pg, const void *src) {
+    vram_copy(l2s[s], src, DC_VM_FRAME, 0);
+    uint32_t want = sum64k(src), got = sum64k(l2s[s]);
+    l2_sum[s] = want;
+    if (got != want) { l2_bad_w++; DC_CRUMB(CR_L2W, s << 16 | pg, l2_bad_w); }
+}
 static void vram_copy(void *dst, const void *src, uint32_t n, int to_ram) {
     uint8_t *d = dst; const uint8_t *s = src;
     while (n) {                                 /* 256-byte blocks with interrupts masked (FPSCR.SZ = 1 inside) */
@@ -269,7 +286,7 @@ static void l2_reclaim(int pinned) {          /* pinned: lend_pg pages are still
         irq_restore(old);
         n++;
         if (!copy) continue;
-        vram_copy(l2s[p], (const void *)(uintptr_t)(cold_lo + p * DC_VM_FRAME), DC_VM_FRAME, 0);   /* the pinned page */
+        l2_write(p, p, (const void *)(uintptr_t)(cold_lo + p * DC_VM_FRAME));   /* the pinned page */
         old = irq_disable();
         l2_page[p] = (uint16_t)p; l2_of[p] = (uint8_t)(p + 1); l2_busy[p]--;
         irq_restore(old);
@@ -302,7 +319,7 @@ static void l2_victim(void *dst) {
     l2_page[s] = 0xFFFF; l2_busy[s]++;
     irq_restore(old);
     uint64_t t0 = DC_STAT_NS();
-    vram_copy(l2s[s], dst, DC_VM_FRAME, 0);
+    l2_write(s, pg, dst);
     old = irq_disable();
     l2_page[s] = (uint16_t)pg; l2_of[pg] = (uint8_t)(s + 1); l2_use[s] = ++l2_clock; l2_fl[s] = l2_flip; l2_busy[s]--;
     irq_restore(old);
@@ -318,6 +335,15 @@ static int l2_get(uint32_t pg, void *dst) {
     irq_restore(old);
     uint64_t t0 = DC_STAT_NS();
     vram_copy(dst, l2s[s], DC_VM_FRAME, 1);
+    uint32_t got = sum64k(dst);
+    if (got != l2_sum[s]) {                      /* corrupt copy (row F): drop the slot, the page comes from the disc */
+        l2_bad_r++; DC_CRUMB(CR_L2R, 0x10000000u | s << 16 | pg, l2_bad_r);
+        old = irq_disable();
+        if (l2_of[pg] == s + 1) l2_of[pg] = 0;
+        l2_page[s] = 0xFFFF; l2_busy[s]--;
+        irq_restore(old);
+        return -1;
+    }
     old = irq_disable();
     if (s >= L2_HEAD) { l2_use[s] = ++l2_clock; l2_fl[s] = l2_flip; }
     l2_busy[s]--;
@@ -413,7 +439,12 @@ static pvr_ptr_t l2_head_vram;
 static void l2_head_put(uint32_t pg, const uint8_t *data, void *u) {
     (void)u;
     l2s[pg] = (uint8_t *)l2_head_vram + pg * DC_VM_FRAME;
-    vram_copy(l2s[pg], (void *)data, DC_VM_FRAME, 0);
+    if (pg_sum && pg < pg_nsum && sum64k(data) != pg_sum[pg]) {   /* corrupt decode at init (row F): slot left empty */
+        pg_bad++; DC_CRUMB(CR_L2R, 0x30000000u | pg, sum64k(data));
+        l2_page[pg] = 0xFFFF; l2_of[pg] = 0;
+        return;
+    }
+    l2_write(pg, pg, data);
     l2_page[pg] = (uint16_t)pg; l2_of[pg] = (uint8_t)(pg + 1);
 }
 static void l2_init(void *pool, unsigned nframes) {
@@ -440,7 +471,25 @@ static void l2_init(void *pool, unsigned nframes) {
            (unsigned long)l2_nv, (unsigned long)(L2_KEEP >> 10));
 }
 
+static int cold_fill_(void *dst, uint32_t va, uint32_t len, void *arg);
+/* every page-in checked against COLDSUM.BIN: a corrupt page is read again from the disc (twice at most); row F */
 static int cold_fill(void *dst, uint32_t va, uint32_t len, void *arg) {
+    uint32_t pg = (va - cold_lo) / DC_VM_FRAME;
+    int rc = cold_fill_(dst, va, len, arg);
+    for (int t = 0; rc == 0 && pg_sum && pg < pg_nsum && t < 3; t++) {
+        uint32_t got = sum64k(dst);
+        if (got == pg_sum[pg]) break;
+        pg_bad++; DC_CRUMB(CR_L2R, (uint32_t)(0x20000000u + ((uint32_t)t << 24)) | pg, got);
+        if (ftag) ftag[((uint8_t *)dst - fpool) / DC_VM_FRAME] = 0xFFFF;   /* not filed in L2 */
+        int old = irq_disable();
+        uint32_t s = l2_of[pg];
+        if (s && !l2_busy[s - 1]) { l2_of[pg] = 0; l2_page[s - 1] = 0xFFFF; }   /* the slot's copy is bad too */
+        irq_restore(old);
+        rc = cold_read(pg, dst) < 0 ? -1 : 0;
+    }
+    return rc;
+}
+static int cold_fill_(void *dst, uint32_t va, uint32_t len, void *arg) {
     (void)arg;
     uint32_t off = va - cold_lo, pg = off / DC_VM_FRAME, nsct;
     int rc;
@@ -718,6 +767,11 @@ int dc_cold_init(const char *path, unsigned nframes) {
     cold_lo = (uint32_t)(uintptr_t)__cold_start;
     cold_hi = (uint32_t)(uintptr_t)__cold_end;
     if (dc_disc_open(path, &cold_file) != 0) { printf("cold: %s missing\n", path); return -1; }
+    {   dc_disc_file sf;                                 /* COLDSUM.BIN: page checksums (tools/coldsum.py) */
+        if (dc_disc_open("COLDSUM.BIN", &sf) == 0 && sf.size >= 4 && sf.size <= 4096 && (pg_sum = memalign(32, (sf.size + 2047) & ~2047u))) {
+            if (dc_disc_read_bytes(&sf, 0, sf.size, pg_sum) == 0) pg_nsum = sf.size / 4; else { free(pg_sum); pg_sum = NULL; }
+        }
+    }
     int lz = dc_lzp_open(&cold_file, cold_hi - cold_lo);   /* COLD.BIN = this ELF's .cold image, CLZ1-packed or plain */
     if (lz < 0) {
         printf("cold: %s is %lu bytes, not CLZ1 or the plain .cold of %lu (stale COLD.BIN?)\n", path,

@@ -349,7 +349,7 @@ $(TARGET): $(OBJS) $(VU1_OBJS) $(VU0_OBJS) $(GAMETEXT) build/game/objs.list buil
 	python3 tools/entry_amb.py $@ || { rm -f $@; false; }   # dc_entry_amb (mips_resolve's ambiguous game entries) into the ELF
 	python3 tests/mem/coldcross.py $@ || { rm -f $@; false; }   # no .cold function may straddle a 64 KiB page (Flycast dynarec literal hazard)
 	python3 src/mem/tools/coldpack.py $@ build/COLD.plain
-	if [ -f build/COLD.plain ]; then build/coldlz build/COLD.plain $(DISC)/COLD.BIN; else rm -f $(DISC)/COLD.BIN; fi || { rm -f $@; false; }
+	if [ -f build/COLD.plain ]; then build/coldlz build/COLD.plain $(DISC)/COLD.BIN && python3 tools/coldsum.py build/COLD.plain $(DISC)/COLDSUM.BIN; else rm -f $(DISC)/COLD.BIN $(DISC)/COLDSUM.BIN; fi || { rm -f $@; false; }
 # the COLD.BIN packer (host); a new packer repacks the current image (the GDI depends on it)
 build/coldlz: src/mem/tools/coldlz.c src/mem/dc_lzp.c src/mem/dc_lzp.h
 	@mkdir -p build
