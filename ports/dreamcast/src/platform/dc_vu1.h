@@ -107,6 +107,8 @@ int dc_vu1n_ta_packet(dc_vu1_t *v, const uint32_t *tag, const uint32_t *gif, uin
 /* a skinned batch (51e3322a two = 1 / 3c86d23c two = 0) from its VIF source instead of TOP (dc_sd.c shape S);
  * -1 done, else nothing sent */
 int dc_vu1n_sd_skin(dc_vu1_t *v, const dc_vq_t *src, uint32_t pc, int two);
+/* a lit batch (41493c4e itof = 0 / 5914e443 itof = 1) from its input gathered elsewhere (dc_sd.c shape L); as dc_vu1n_sd_skin */
+int dc_vu1n_sd_lit(dc_vu1_t *v, const dc_vq_t *src, uint32_t pc, int itof);
 /* dc_sd.c's prelit batches keep the native kernel's state and decisions (dc_vu1_native.c; fl = 1 d8dd38e2, 3 c7a466da):
  * guess: 1 batch_k would ask the off-target query first (decline), 2 it starts in library mode (lib_path guess 1);
  * done: after a taken batch (offc0 = dc_vu1n_sd_offc() before its kick; lib 1: the library path's output, -1 library

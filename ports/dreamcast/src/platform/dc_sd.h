@@ -12,6 +12,9 @@
  * tag, per vertex pos+w, normal, s t bones), NOP*, MSCNT, the payload 16-byte aligned: hdr / tag / pos point at it
  * (contiguous qwords, col / uv NULL); dc_vu1.c has set TOPS / ITOP (restored when declined), the native kernel reads
  * the source in place (dc_vu1n_sd_skin; -P also poisons the input range before the kernel runs).
+ * Shape L (lit 41493c4e / 5914e443; fmt DC_SD_SHAPE_L): shape P with the third UNPACK V3-32 / V3-16 normals -> TOP+3
+ * (col points at them; DC_SD_N16, DC_SD_N_USN); gathered as the UNPACKs write VU memory into a local input buffer and
+ * run by the native kernel from there (dc_vu1n_sd_lit); TOPS / ITOP set first as for S.
  * Return -1: done.  0: declined before any state change -- dc_vu1.c then runs the batch code by code as before.
  * Runs in the VU FPSCR (RZ|DN, dc_vu1_caller_fp available), as a kernel inside dc_vu1_run. */
 #ifndef DC_SD_H
@@ -19,7 +22,7 @@
 #include <stdint.h>
 #include "dc_vu1.h"
 
-enum { DC_SD_COL_USN = 1, DC_SD_UV16 = 2, DC_SD_UV_USN = 4, DC_SD_SHAPE_S = 8 };
+enum { DC_SD_COL_USN = 1, DC_SD_UV16 = 2, DC_SD_UV_USN = 4, DC_SD_SHAPE_S = 8, DC_SD_SHAPE_L = 16, DC_SD_N16 = 32, DC_SD_N_USN = 64 };
 typedef struct {
     const uint32_t *hdr, *tag;        /* header qword, GIF tag qword (in the packet, 4-byte aligned) */
     const uint32_t *pos;              /* V3-32: x y z per vertex */
@@ -36,9 +39,10 @@ void dc_sd_report(void) __attribute__((weak));                     /* "VU1SD:" c
 /* counters (dc_sd.c): matched = handler calls; taken; declined by reason; culled = taken batches dropped whole;
  * near = taken batches with a vertex outside (VF16.w, VF17.w) (the near-plane path), polys = their clipped triangles;
  * d_guess = declined because the kernel would first ask the off-target query or start in library mode (its state from
- * the last batch); s_* = shape S (skinned) batches taken / their vertices / declined (by the kernel) */
+ * the last batch); s_* / l_* = shape S (skinned) / L (lit) batches taken / their vertices / declined (by the kernel) */
 typedef struct {
-    uint32_t matched, taken, d_entry, d_shape, d_guess, d_const, d_near, d_xy, culled, verts, near, polys, s_taken, s_verts, s_declined;
+    uint32_t matched, taken, d_entry, d_shape, d_guess, d_const, d_near, d_xy, culled, verts, near, polys, s_taken, s_verts, s_declined,
+             l_taken, l_verts, l_declined;
 } dc_sd_stats_t;
 extern dc_sd_stats_t dc_sd_stats;
 #ifdef DC_SD_TEST

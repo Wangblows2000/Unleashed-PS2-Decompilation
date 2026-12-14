@@ -1726,6 +1726,14 @@ int dc_vu1n_sd_skin(dc_vu1_t *v, const dc_vq_t *src, uint32_t pc, int two) {
     if (r < 0) off_guess[fl] = ta_offc != c0;
     return r;
 }
+/* dc_vu1.h: a lit batch (41493c4e itof = 0 / 5914e443 itof = 1) from a gathered input buffer (dc_sd.c shape L) */
+int dc_vu1n_sd_lit(dc_vu1_t *v, const dc_vq_t *src, uint32_t pc, int itof) {
+    const uint32_t c0 = ta_offc;
+    const int fl = itof ? K_ITOF_UV | K_ITOF_N : 0;
+    const int r = itof ? batch_k(v, pc, 34, 112, 100, K_ITOF_UV | K_ITOF_N, src) : batch_k(v, pc, 34, 110, 99, 0, src);
+    if (r < 0) off_guess[fl] = ta_offc != c0;
+    return r;
+}
 /* dc_vu1.h: dc_sd.c's prelit batches (fl = K_PRELIT [| K_ITOF_UV]) keep batch_k's state and decisions */
 int dc_vu1n_sd_guess(int fl, uint32_t top) {     /* 1: the off-target query first (SD declines); 2: library mode first */
     return off_guess[fl] ? 1 : lib_guess[fl] && top <= 528 ? 2 : 0;

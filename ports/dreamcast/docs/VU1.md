@@ -442,9 +442,13 @@ Prelit mesh batches (c7a466da, d8dd38e2) skip the UNPACK copies and dc_vu1_run: 
   payload 16-byte aligned, header n = (num - 2) / 3: TOPS / ITOP latched first (restored when declined) and
   `dc_vu1n_sd_skin` runs batch_k on the VIF source in place (batch_k / lib_path take the input pointer; NULL = TOP).
   Taken: CL / WL 4 / 4, vifcnt STCYCL 1, UNPACK 1, stats unpack 1.  Exact: the kernel's own path, only the copy skipped.
+- Shape L (lit 41493c4e / 5914e443): shape P with the third UNPACK V3-32 / V3-16 normals -> TOPS+3; the three streams
+  gathered as unpack_fast writes them (V3 lane 3 = 0; 16-bit fields sign- / zero-extended; V2 lanes 2 / 3 = 0) into a
+  local input buffer, `dc_vu1n_sd_lit` runs batch_k from it (the VIF codes, the VU-memory UNPACKs and dc_vu1_run
+  skipped).  Counters as P.
 - Not written: VU memory [TOP, TOP+2+3n) (the batch input; read by nothing after the program).
 - Counters: `VU1SD:` lines (dc_vu1_report): matched, taken (vertices, culled, near-plane batches and their clipped
-  triangles), declined entry / shape / const / near / xy; skinned taken (vertices), declined.
+  triangles), declined entry / shape / guess / const / near / xy; skinned and lit taken (vertices), declined.
 - Tests: `tools/memguard.sh 3000 make -f tests/vu1/sd.mk -j2 sdtest` (host; tests/vu1/sdcmp.c): corpus, corpus_close,
   dr / dr_close (Dragon Road stg041 chips: 285 meshes, 7,783 c7a466da batches, 5.5 vertices per batch) through
   dc_vu1_vif1_run without and with dc_sd.o: GIF stream, VU1 registers, counters and VU1 memory outside the SD input

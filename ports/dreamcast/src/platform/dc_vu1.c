@@ -908,7 +908,7 @@ static __attribute__((noinline)) uint32_t sd_try_s(const uint32_t *p, const uint
     *nz = 0x80000000u | (unsigned)((u - (p + 1)) + (q - (d + 4 * num))); *pw = 4 * num;
     return (uint32_t)(q + 1 - p);
 }
-/* p at a STCYCL 4/4 whose TPC program s has handler fn: the whole batch (dc_sd.h shape P or S) inside [p, e) and taken
+/* p at a STCYCL 4/4 whose TPC program s has handler fn: the whole batch (dc_sd.h shape P / L or S) inside [p, e) and taken
  * by fn -> the words through its MSCNT (*nz NOPs, bit 31: shape S; *pw UNPACK payload words), with the VIF / VU1 state,
  * TOPS / ITOP / DBF and the counters the per-code path leaves (the caller adds the loop's own: STCYCLs, UNPACKs, NOPs,
  * MSCNT, payload bytes, the snooped CL / WL: P 3 / 1, S 4 / 4); 0 = no match or declined: nothing changed */
@@ -926,21 +926,29 @@ static __attribute__((noinline)) uint32_t sd_try(const uint32_t *p, const uint32
     if (((c1 >> 16) & 0x6FFF) != 0x6C02 || sd_dest(c1) != top || (p[10] & 0x7FFFFFFFu) != 0x01000103u) return 0;
     const uint32_t n = (c2 >> 16) & 0xFF;
     if (((c2 >> 16) & 0x6F00) != 0x6800 || !n || sd_dest(c2) != ((top + 2) & 0x3FF) || top + 4 + 3 * (n - 1) > 1023) return 0;
-    const uint32_t *const q3 = p + 12 + 3 * n;                       /* V4-8 n -> TOP+3 */
-    if (e - q3 < 3 || ((q3[0] >> 16) & 0x6FFF) != (0x6E00 | n) || sd_dest(q3[0]) != top + 3) return 0;
-    const uint32_t *const q4 = q3 + 1 + n, c4 = q4[0];               /* V2-16 / V2-32 n -> TOP+4 */
+    const uint32_t *const q3 = p + 12 + 3 * n, c3 = q3[0];          /* V4-8 (P) / V3-32, V3-16 (L) n -> TOP+3 */
+    if (e - q3 < 3 || sd_dest(c3) != top + 3) return 0;
+    uint32_t fmt, w3;
+    if (((c3 >> 16) & 0x6FFF) == (0x6E00 | n)) { fmt = (c3 & 0x4000) ? DC_SD_COL_USN : 0; w3 = n; }
+    else if (((c3 >> 16) & 0x6FFF) == (0x6800 | n)) { fmt = DC_SD_SHAPE_L; w3 = 3 * n; }
+    else if (((c3 >> 16) & 0x6FFF) == (0x6900 | n)) { fmt = DC_SD_SHAPE_L | DC_SD_N16 | ((c3 & 0x4000) ? DC_SD_N_USN : 0); w3 = (3 * n + 1) >> 1; }
+    else return 0;
+    if (e - q3 < 3 + (ptrdiff_t)w3) return 0;
+    const uint32_t *const q4 = q3 + 1 + w3, c4 = q4[0];              /* V2-16 / V2-32 n -> TOP+4 */
     if (e - q4 < 2 || sd_dest(c4) != top + 4) return 0;
-    uint32_t fmt = (q3[0] & 0x4000) ? DC_SD_COL_USN : 0, uw;
+    uint32_t uw;
     if (((c4 >> 16) & 0x6FFF) == (0x6500 | n)) { fmt |= DC_SD_UV16 | ((c4 & 0x4000) ? DC_SD_UV_USN : 0); uw = n; }
     else if (((c4 >> 16) & 0x6FFF) == (0x6400 | n)) uw = 2 * n;
     else return 0;
-    if (((c1 | c2 | q3[0] | c4) & 0x10000000u) && vif.mask) return 0;   /* a masked form with a write mask */
+    if (((c1 | c2 | c3 | c4) & 0x10000000u) && vif.mask) return 0;      /* a masked form with a write mask */
     const uint32_t *q = q4 + 1 + uw;                                   /* NOP*, MSCNT */
     while (q < e && !(q[0] & 0x7F000000u)) q++;
     if (q >= e || ((q[0] >> 24) & 0x7F) != 0x17) return 0;
     const uint32_t hi = top + 4 + 3 * (n - 1);                         /* a constant the kernels cache: per code */
     if (hi >= 218 && (top <= 219 || (top <= 731 && hi >= 730) || hi >= 1016)) return 0;
     const dc_sd_batch_t b = { p + 2, p + 6, p + 12, q3 + 1, q4 + 1, n, top, dc_vu1.tpc & 0x7FF, fmt };
+    const uint32_t t0 = dc_vu1.tops, i0 = dc_vu1.itop;
+    dc_vu1.tops = top; dc_vu1.itop = vif.itops;                       /* MSCNT: start_program (kernels read TOPS) */
     dc_vu1_cur_prog = (uint16_t)s;
     ctx_check();
 #if defined(DC_VU1_PROF) && defined(DC_VU_SH4)
@@ -951,8 +959,7 @@ static __attribute__((noinline)) uint32_t sd_try(const uint32_t *p, const uint32
     const int r = fn(&dc_vu1, &b);
     in_run = 0;
     fpscr_leave(fp);
-    if (r >= 0) return 0;
-    dc_vu1.tops = top; dc_vu1.itop = vif.itops;                       /* MSCNT: start_program */
+    if (r >= 0) { dc_vu1.tops = t0; dc_vu1.itop = i0; return 0; }
     vif.dbf ^= 1;
     vif.tops_cur = (vif.base + (vif.dbf ? vif.offset : 0)) & 0x3FF;
     if (vif.cl != 3 || vif.wl != 1) { vif.cl = 3; vif.wl = 1; vif_cyc(); }
@@ -961,7 +968,7 @@ static __attribute__((noinline)) uint32_t sd_try(const uint32_t *p, const uint32
 #if defined(DC_VU1_PROF) && defined(DC_VU_SH4)
     { const uint64_t d_ = timer_ns_gettime64() - prun_; pp_cur->runs++; pp_cur->native++; pp_cur->ns += d_; dc_vu1_prof_ns[0] += d_; }
 #endif
-    *nz = (unsigned)(q - (q4 + 1 + uw)); *pw = 8 + 3 * n + n + uw;
+    *nz = (unsigned)(q - (q4 + 1 + uw)); *pw = 8 + 3 * n + w3 + uw;
     return (uint32_t)(q + 1 - p);
 }
 #endif
