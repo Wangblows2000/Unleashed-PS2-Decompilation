@@ -128,8 +128,8 @@ static uint32_t tdep; static uint64_t tsub[8];   /* nested draws: elapsed time o
  * Game frame end = the first flip (DISPFB change, gs_pvr.c dc_gs_pvr_flip) after displayer calls; the second DISPFB
  * write of the same frame finds no calls and is ignored. Auto: the smallest N (1..FS_AUTO_MAX) whose predicted mean
  * update time (drawn + (N-1) skipped) / N is <= FS_AUTO_TARGET_US, from running means of drawn and skipped frame times. */
-#define FS_AUTO_MAX 6
-#define FS_AUTO_TARGET_US 70000u
+#define FS_AUTO_MAX 8               /* b189: 6 -> 8 */
+#define FS_AUTO_TARGET_US 33000u    /* b189: aim the game update rate at 30 Hz (was 70 ms): skip rendering more often */
 int dc_fskip_mode = -1;
 static int fs_now;                       /* the frame being built is skipped */
 static uint32_t fs_calls, fs_phase, fs_n = 1, fs_td, fs_ts;   /* fs_td/fs_ts: mean drawn / skipped frame time, us */

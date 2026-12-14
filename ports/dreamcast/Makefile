@@ -26,12 +26,12 @@ SRCS   += $(if $(filter 1,$(PROF)),src/prof/dc_prof.c)
 # One profile (stock 16 MiB; the dev profile was removed 2026-12-09: +11 frames, no longer fits): -DDC_RELEASE compiles
 # out main.c's self-tests and boot diagnostics; the showcase and its dc_adx player (256 KiB bss) are not linked.
 SRCS   := $(filter-out src/showcase.c src/platform/dc_adx.c,$(SRCS))
-# EXPDISC=1: experimental slim disc I/O (experimental_disc/README.md): its dc_disc.c / cri_adxf_dc.c replace the
-# src/platform ones (synchronous reads on the caller's thread, no gdrom/queue, ReadNw completes before returning).
+# EXPDISC=1: experimental slim disc I/O (experimental_disc/README.md): its cri_adxf_dc.c replaces src/platform's
+# (ReadNw completes before returning, no inflate worker / read-ahead / busy boost, 2 MiB commands) + 32-sector streams.
 EXPDISC ?= 0
-EXPDISC_SRCS = experimental_disc/dc_disc.c experimental_disc/cri_adxf_dc.c
+EXPDISC_SRCS = experimental_disc/cri_adxf_dc.c
 ifeq ($(EXPDISC),1)
-SRCS   := $(filter-out src/platform/dc_disc.c src/platform/cri_adxf_dc.c,$(SRCS))
+SRCS   := $(filter-out src/platform/cri_adxf_dc.c,$(SRCS))
 endif
 OBJS    = $(patsubst src/%.c,build/obj/%.o,$(SRCS)) build/aica/sndfi_gen.o build/vmu/vmuicon_gen.o $(if $(filter 1,$(EXPDISC)),$(patsubst experimental_disc/%.c,build/obj/expdisc/%.o,$(EXPDISC_SRCS)))
 # SH4ZAM (MIT): third_party/sh4zam = the whole upstream tree (third_party/sync_sh4zam.sh, commit in sh4zam.UPSTREAM),
@@ -39,7 +39,7 @@ OBJS    = $(patsubst src/%.c,build/obj/%.o,$(SRCS)) build/aica/sndfi_gen.o build
 # snapshots carry it; its members stay hot .text (coldsplit pages game and vu1 objects only). docs/SH4ZAM_ADOPTION.md.
 SHZ_LIB = build/obj/third_party/libsh4zam.a
 OBJS   += $(SHZ_LIB)
-KOS_CFLAGS += -Isrc -Wall $(if $(filter 1,$(DIAG)),-DDC_DIAG=1) $(if $(WATCH),-DDC_WATCH_ADDR=$(WATCH)u) $(if $(DBGRING),-DDC_DBGRING) $(if $(SQCHECK),-DDC_SQCHECK) $(if $(WDDUMP),-DDC_WD_DUMP=$(WDDUMP)u) $(if $(PAD),-DDC_PAD -DDC_PAD_STR='"$(PAD)"') $(if $(FPUDETECT),-DDC_FPU_DETECT) -DDC_RELEASE $(if $(NOSTATS),-DDC_NOSTATS) $(if $(DEVHEAP),-DDC_DEVHEAP) $(if $(ADXFTRACE),-DDC_ADXF_TRACE)
+KOS_CFLAGS += -Isrc -Wall $(if $(filter 1,$(DIAG)),-DDC_DIAG=1) $(if $(WATCH),-DDC_WATCH_ADDR=$(WATCH)u) $(if $(DBGRING),-DDC_DBGRING) $(if $(SQCHECK),-DDC_SQCHECK) $(if $(WDDUMP),-DDC_WD_DUMP=$(WDDUMP)u) $(if $(PAD),-DDC_PAD -DDC_PAD_STR='"$(PAD)"') $(if $(FPUDETECT),-DDC_FPU_DETECT) -DDC_RELEASE $(if $(NOSTATS),-DDC_NOSTATS) $(if $(filter 1,$(EXPDISC)),-DDC_EXPDISC) $(if $(DEVHEAP),-DDC_DEVHEAP) $(if $(ADXFTRACE),-DDC_ADXF_TRACE)
 
 # Build-variable stamp: changing DIAG/WATCH/SQCHECK/TRACE/... rebuilds what they affect (platform objects, game link).
 # TRACE=0: translated functions skip the per-entry dc_trace store (dc_trace_dump in fault reports then shows nothing

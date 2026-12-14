@@ -62,7 +62,10 @@ History: `git log`; PROGRESS.md for milestones; docs/ROADMAP_30FPS.md for the 30
 ## Experimental disc I/O (ports/dreamcast/experimental_disc, started 2026-12-14)
 - Goal: cut CPU spent on disc waits by replacing the PS2-shaped async path (gdrom reader thread + queue, adxf inflate
   worker, GetStat polling) with synchronous minimum-command reads on the caller's thread. Longer loads are accepted.
-- Status: first cut implemented (b186). Build with `make dist EXPDISC=1`; Deck: `tools/deck/deck.sh build TAG dist
+- Status (b188): ADXF synchronous, with no inflate worker, read-ahead or busy boost; 2 MiB commands; 32-sector
+  streams. dc_disc keeps its `gdrom` thread: b186's threadless version hung on hardware before the first frame.
+  Build: `make dist EXPDISC=1`.
+- Previous status: first cut implemented (b186). Build with `make dist EXPDISC=1`; Deck: `tools/deck/deck.sh build TAG dist
   EXPDISC=1`. The default build is unchanged. Details and next steps: experimental_disc/README.md.
 - b185 reverted b182's everything-through-PVR-DMA change: it caused unbearable flicker on hardware. The AICA 32-bit
   monitor fix stays.
@@ -74,3 +77,10 @@ History: `git log`; PROGRESS.md for milestones; docs/ROADMAP_30FPS.md for the 30
 - Hardware state to carry into that build:
   - b182/b183 (no store queues, AICA 32-bit MSLC monitor) are pushed but not yet tested on the console.
   - b183 has a Flycast movie frame-drop regression versus b179 (b179 ~4%, b183 ~76%), parked by the user.
+
+## b189 performance pass (untested, user request: no testing)
+- Draw distance x0.6 (DC_GFX_FAR_SCALE, was 0.75).
+- Auto frame skip aims at 33 ms per update, max 8 (FS_AUTO_TARGET_US / FS_AUTO_MAX in dc_gfx_policy.c, was 70 ms / 6).
+- .cold L2 slot writes no longer read the 64 KiB VRAM copy back; one checksum per page-in (L2 hits are verified in
+  l2_get only).
+- Published as gdi_b189_expdisc (EXPDISC=1). If it crashes, revert ecd2081b and the following b189 commit first.

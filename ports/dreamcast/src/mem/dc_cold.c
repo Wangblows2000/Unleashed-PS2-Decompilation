@@ -185,7 +185,7 @@ static void play_pages(void) {
  * are uncached: plain stores. */
 _Static_assert(DC_VM_FRAME % 256 == 0, "vram_copy: whole 256-byte blocks");
 static uint32_t l2_sum[L2_MAX];               /* checksum of each slot's page as written (verified on every read back) */
-static uint32_t l2_bad_w, l2_bad_r, pg_bad, *pg_sum, pg_nsum;   /* pg_sum: COLDSUM.BIN, expected sum per page */
+static uint32_t l2_bad_r, pg_bad, *pg_sum, pg_nsum;   /* pg_sum: COLDSUM.BIN, expected sum per page */
 static uint32_t sum64k(const void *p) {        /* 32-bit loads only (any memory, VRAM included) */
     const volatile uint32_t *w = (const volatile uint32_t *)p;
     uint32_t a = 0, b = 0;
@@ -196,9 +196,8 @@ static void vram_copy(void *dst, const void *src, uint32_t n, int to_ram);
 /* page into slot s, then read the slot back: a mismatch is a VRAM write fault (breadcrumb row E) */
 static void l2_write(uint32_t s, uint32_t pg, const void *src) {
     vram_copy(l2s[s], src, DC_VM_FRAME, 0);
-    uint32_t want = sum64k(src), got = sum64k(l2s[s]);
-    l2_sum[s] = want;
-    if (got != want) { l2_bad_w++; DC_CRUMB(CR_L2W, s << 16 | pg, l2_bad_w); }
+    l2_sum[s] = sum64k(src);         /* b189: no VRAM read-back (64 KiB of slow VRAM reads per slot write); the read side
+                                      * still checks every copy against this sum and COLDSUM.BIN */
 }
 static void vram_copy(void *dst, const void *src, uint32_t n, int to_ram) {
     uint8_t *d = dst; const uint8_t *s = src;
@@ -472,11 +471,14 @@ static void l2_init(void *pool, unsigned nframes) {
 }
 
 static int cold_fill_(void *dst, uint32_t va, uint32_t len, void *arg);
+static int fill_from_l2;                        /* the last cold_fill_ was an L2 hit (verified in l2_get) */
 /* every page-in checked against COLDSUM.BIN: a corrupt page is read again from the disc (twice at most); row F */
 static int cold_fill(void *dst, uint32_t va, uint32_t len, void *arg) {
     uint32_t pg = (va - cold_lo) / DC_VM_FRAME;
+    fill_from_l2 = 0;
     int rc = cold_fill_(dst, va, len, arg);
-    for (int t = 0; rc == 0 && pg_sum && pg < pg_nsum && t < 3; t++) {
+    /* an L2 hit was already checked against its slot sum (itself from a checked page): one hash per page-in */
+    for (int t = 0; rc == 0 && !fill_from_l2 && pg_sum && pg < pg_nsum && t < 3; t++) {
         uint32_t got = sum64k(dst);
         if (got == pg_sum[pg]) break;
         pg_bad++; DC_CRUMB(CR_L2R, (uint32_t)(0x20000000u + ((uint32_t)t << 24)) | pg, got);
@@ -496,6 +498,7 @@ static int cold_fill_(void *dst, uint32_t va, uint32_t len, void *arg) {
     l2_note(pg); play_count(pg);
     l2_victim(dst);
     if (len == DC_VM_FRAME && l2_get(pg, dst) == 0) {   /* L2 hit */
+        fill_from_l2 = 1;
         if (ftag) ftag[((uint8_t *)dst - fpool) / DC_VM_FRAME] = (uint16_t)pg;
 #ifndef DC_VM_FAULTLOG
         if (pg >= L2_HEAD || play_on)                   /* victim hits, and head hits during stage play (g84 night: head

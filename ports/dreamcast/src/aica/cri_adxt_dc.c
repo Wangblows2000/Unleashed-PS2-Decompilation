@@ -87,7 +87,11 @@ enum { AIXP_STOP, AIXP_PREP, AIXP_PLAYING, AIXP_PLAYEND, AIXP_ERROR };
 enum { K_ADXT = 1, K_AIXP };
 enum { PH_NONE, PH_OPEN, PH_READY, PH_PLAY };
 #define NSLOT     6
+#ifdef DC_EXPDISC
+#define RCACHE    (64 * 1024)          /* experimental_disc: 32 sectors per stream read (half the drive commands) */
+#else
 #define RCACHE    (32 * 1024)          /* disc read granularity (bytes): 16 sectors, 2.7 .. 4 blocks of 2-3 ch */
+#endif
 #define AST_PREP  3                    /* blocks in sound RAM before PLAYING (0.77 s at 32 kHz) */
 #define POLL_MS   20
 

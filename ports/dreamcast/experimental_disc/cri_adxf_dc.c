@@ -37,7 +37,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define RAW_CHUNK  64        /* sectors per chained raw transfer (128 KiB) */
+#define RAW_CHUNK  1024      /* EXPERIMENT: one drive command per request up to 2 MiB (dc_disc splits P0 by physical page) */
 #define ZSLOT_SCT  16        /* compressed read-ahead slot: 32 KiB */
 #define NZSLOT     4         /* ring: 128 KiB of compressed data ahead of the inflater */
 #define BUSY_MS    4         /* GetStat polls closer than this = caller busy-waits */
@@ -458,7 +458,7 @@ static uint8_t g_pf[PF_SCT * ADXF_SCT_SIZE] __attribute__((aligned(32)));
 #endif
 static void ra_kick(int32_t ptid, int32_t after);
 static ADXF g_pf_owner;
-int adxf_dc_prefetch = 1;                             /* test hook: 0 = header-only open read */
+int adxf_dc_prefetch = 0;   /* EXPERIMENT: no prefetch (the header read is synchronous) */                             /* test hook: 0 = header-only open read */
 static void pf_release(ADXF f) {
 #ifdef _arch_dreamcast
     mutex_lock(&g_am);
@@ -891,31 +891,9 @@ static void raw_done(dc_disc_req *r) {
     else finish(f, ADXF_STAT_READEND);
 }
 
-static ADXF g_wq_head, g_wq_tail;
-static void yield_cpu(void) { thd_pass(); }
-/* Inflater yield (thd_pass every N output bytes), default off. KOS thd_pass hands the CPU to ANY other ready
- * thread, lower priorities included (thd_schedule scans the run queue before re-enqueueing the caller), so the
- * yield gave each tick to a lower-priority thread: tests/gdrom matrix, 32 files with an 8 ms/frame game loop and a
- * PRIO_MAX CPU meter: 13.5 s with the yield vs 3.2 s without (EMULATOR). It also buys no wakeup latency: an IRQ-woken
- * thread (vblank -> intc/EE thread) waits for the next tick whether the worker or the KOS idle task (arch_sleep)
- * holds the CPU, so the worker only uses time that would be idle. Kept as a test hook. */
-int adxf_dc_yield_bytes = 0;
-#define ADXF_IDLE_MS 3000      /* no job this long (loads have 0.3-3 s CPU gaps between files): carved buffers go back */
+int adxf_dc_yield_bytes = 0;   /* EXPERIMENT: unused (no inflate worker); kept for the test hook's symbol */
+#define ADXF_IDLE_MS 0         /* EXPERIMENT: buffers go back after every compressed read */
 static void adxf_bufs_idle(void);
-static void *worker(void *arg) {
-    (void)arg;
-    for (;;) {
-        ADXF f;
-        while (sem_wait_timed(&g_wsem, ADXF_IDLE_MS) < 0) adxf_bufs_idle();
-        g_zctx.yield = adxf_dc_yield_bytes ? yield_cpu : 0; g_zctx.yield_bytes = (uint32_t)adxf_dc_yield_bytes;
-        mutex_lock(&g_am);
-        f = g_wq_head;
-        if (f) { g_wq_head = f->qnext; if (!g_wq_head) g_wq_tail = 0; }
-        mutex_unlock(&g_am);
-        if (f) run_z(f);
-    }
-    return 0;
-}
 static void start_job(ADXF f) {
     f->busy = 1;
     if (!f->zsize) {                                   /* stored data: chained DMA on the reader thread */
@@ -925,24 +903,16 @@ static void start_job(ADXF f) {
         if (dc_disc_submit(&f->rreq, 0)) finish(f, ADXF_STAT_ERROR);
         return;
     }
-    if (!g_worker) {
-        /* g57 stk: hw 1332 B (inflate + disc submit): 8 KiB, canary-guarded (docs/MEMORY_FIT.md 21, i23) */
-        static const kthread_attr_t at = { .create_detached = true, .stack_size = 8192, .prio = PRIO_DEFAULT + 1, .label = "adxf" };
-        g_worker = dc_thd_create(&at, worker, 0);
-        if (!g_worker) { run_z(f); return; }
-    }
-    mutex_lock(&g_am);
-    f->qnext = 0;
-    if (g_wq_tail) g_wq_tail->qnext = f; else g_wq_head = f;
-    g_wq_tail = f;
-    mutex_unlock(&g_am);
-    sem_signal(&g_wsem);
+    /* EXPERIMENT: compressed entries are inflated on the caller's thread (no `adxf` worker); the ring and prefetch
+     * buffers go back to the pool at once (the worker returned them after 3 s idle) */
+    g_zctx.yield = 0; g_zctx.yield_bytes = 0;
+    run_z(f);
+    adxf_bufs_idle();
 }
 static void wait_job(ADXF f) {                         /* blocks until the handle's transfer has ended */
     uint64_t t0;
     if (!f->busy) return;
     t0 = now_us();
-    if (g_worker && f->zsize) thd_set_prio(g_worker, PRIO_DEFAULT - 1);   /* the caller blocks: inflater first */
     mutex_lock(&g_am);
     while (f->busy) cond_wait(&g_acv, &g_am);
     mutex_unlock(&g_am);
@@ -987,7 +957,7 @@ static int g_ra_npairs = (int)(sizeof g_ra_def / sizeof g_ra_def[0] / 2);
 #ifndef ADXF_DC_RA_DEFAULT
 #define ADXF_DC_RA_DEFAULT 1
 #endif
-int adxf_dc_readahead = ADXF_DC_RA_DEFAULT;
+int adxf_dc_readahead = 0;   /* EXPERIMENT: no boot read-ahead (every read synchronous, in game order) */
 static uint32_t g_ra_lba, g_ra_n;      /* g_pf holds / is receiving sectors [g_ra_lba, +g_ra_n) (g_ra_n 0: nothing) */
 static int g_ra_busy[2];               /* A, B in flight */
 static ADXF g_ra_waiter;               /* handle that claimed the read while A was in flight */
@@ -1258,15 +1228,7 @@ int32_t ADXF_GetStat(ADXF f) {
     if (!f) return -3;
     s = f->stat;
 #ifdef _arch_dreamcast
-    if (s == ADXF_STAT_READING) {   /* busy-wait detection: hand the CPU to the inflater / reader thread */
-        uint64_t t = now_us();
-        if (t - f->last_poll < BUSY_MS * 1000u) {
-            if (f->zsize && g_worker) thd_set_prio(g_worker, PRIO_DEFAULT - 1);
-            thd_pass();             /* also runs the scheduler, which checks the reader's KOS cdrom poll */
-            adxf_stats.boosts++;
-        }
-        f->last_poll = t;
-    }
+    /* EXPERIMENT: reads complete inside ReadNw, so no busy-wait boost: the stat is a plain field read */
 #endif
     return s;
 }
