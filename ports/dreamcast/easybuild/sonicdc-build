@@ -1,0 +1,31 @@
+#!/bin/bash
+exec 2>&1   # one ordered stream for the GUIs (Linux window, Windows WSL log)
+# Runs INSIDE the bundled rootfs (Linux: sonicdc-run.sh namespace/chroot; Windows: the SonicDCBuilder WSL distro).
+# Installed as /usr/local/bin/sonicdc-build by easybuild/package.sh. Arguments: easybuild.py CLI options
+# (--iso FILE | --folder DIR, --gdi | --cdi, --work DIR, --out DIR, --jobs N, --debug-tools, --dry-run).
+# Copies the source snapshot (/opt/sonicdc/src) to WORK/repo, keeping that tree's build outputs (reruns are incremental),
+# then runs the easy builder natively there. No git, no patches, no downloads.
+set -e
+export HOME=/root PATH=/usr/local/bin:/usr/bin:/bin LANG=C.UTF-8 LC_ALL=C.UTF-8
+unset PROF PYTHONPATH PYTHONHOME LD_LIBRARY_PATH MAKEFLAGS MFLAGS
+work=$HOME/UnleashedDC-work
+a=("$@")
+for ((i = 0; i < ${#a[@]}; i++)); do [ "${a[i]}" = --work ] && work=${a[i+1]}; done
+case " $* " in *" --dry-run "*) dry=1;; *) dry=;; esac
+repo=$work/repo
+echo "Sonic Unleashed DC builder $(cat /opt/sonicdc/VERSION 2>/dev/null)"
+if [ -z "$dry" ]; then
+  mkdir -p "$repo"
+  # drop files of an older snapshot (a removed source file must not stay in the Makefile's wildcards); build outputs,
+  # extracted / converted assets and orig/ (links to the user's disc) are kept
+  if [ -f "$repo/.sonicdc-snapshot" ]; then
+    (cd "$repo" && find . \( -path ./orig -o -path ./ports/dreamcast/build -o -path './ports/dreamcast/build-*' \
+        -o -path ./ports/dreamcast/assets/extracted -o -path ./ports/dreamcast/assets/converted \
+        -o -path ./ports/dreamcast/assets/manifest.csv \) -prune \
+        -o -type f -print0 | xargs -0 -r rm -f)
+  fi
+  tar -C /opt/sonicdc/src -cf - . | tar -C "$repo" -xf -
+  cp /opt/sonicdc/VERSION "$repo/.sonicdc-snapshot" 2>/dev/null || touch "$repo/.sonicdc-snapshot"
+fi
+src=$repo; [ -n "$dry" ] && src=/opt/sonicdc/src
+exec python3 "$src/ports/dreamcast/easybuild/easybuild.py" --mode native "$@" --work "$work"

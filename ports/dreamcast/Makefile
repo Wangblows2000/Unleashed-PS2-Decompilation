@@ -462,7 +462,11 @@ test-host: th-hkasample
 # COLD.BIN pages (src/mem/dc_lzp.c, coldlz.c): synthetic in-place hazards, the last link's .cold image if built, mutants
 th-lzp:
 	sh tests/mem/lzp/host.sh $(wildcard build/COLD.plain)
-.PHONY: test-host test_mmi th-vu1rt th-vif1 th-mem th-vmu th-gdrom th-movie th-rules th-eesched th-gamefast th-lzp
+# easy builder (easybuild/): plans vs the Makefile targets, package.sh contents (no game data / build output / MW compiler)
+th-easybuild:
+	python3 tests/easybuild/test_easybuild.py
+test-host: th-easybuild
+.PHONY: test-host test_mmi th-vu1rt th-vif1 th-mem th-vmu th-gdrom th-movie th-rules th-eesched th-gamefast th-lzp th-easybuild
 
 # ---------------- reproducible GDI pipeline (all translation/conversion at build time) ----------------
 # make gdi   : extract -> convert assets -> translate+compile+link game code -> pack disc -> GDI -> validate
@@ -653,3 +657,8 @@ cdi: $(TARGET) assets $(ST)/ovl tools/make_cdi.py
 dist-cdi:
 	$(MAKE) $(DIST_VARS) cdi
 .PHONY: dist-cdi
+# Self-contained easy-builder zips (easybuild/package.sh; README-EASYBUILD.md): build-easy/SonicUnleashedDC-Builder-{Linux,Windows}.zip,
+# regenerated from the current tree (toolchain + tools + python + source snapshot; never game data, build outputs, tools/local)
+easybuild-zips:
+	easybuild/package.sh build-easy
+.PHONY: easybuild-zips
