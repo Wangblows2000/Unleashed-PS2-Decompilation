@@ -120,18 +120,22 @@ def default_jobs():
     return max(1, min(4, os.cpu_count() or 2))
 
 
-def make_target(kind):
-    return 'dist' if kind == 'gdi' else 'dist-cdi'
+def make_target(kind, dev=False):
+    # release (default): the dist profile, every debug switch off + NOSTATS=1, explicit PROF=0 so config left by an
+    # earlier dev build cannot leak in. dev (--debug-tools): the plain dev profile of the same disc (CDI: dummy movies).
+    if dev:
+        return 'gdi' if kind == 'gdi' else 'MOVIES=0 cdi'
+    return 'PROF=0 dist' if kind == 'gdi' else 'PROF=0 dist-cdi'
 
 
-def plan(kind, game, out, mode, jobs, tool=None):
+def plan(kind, game, out, mode, jobs, tool=None, dev=False):
     """-> (steps, result_path_or_None). steps = list of (title, argv, env, cwd)"""
     steps = []
     if mode == 'native':
         env = {'CDI4DC': cdi4dc_path() or ''}
-        script = '. ./env.sh && make -j%d GAME=%s %s' % (jobs, shell_q(game), make_target(kind))
+        script = '. ./env.sh && unset PROF && make -j%d GAME=%s %s' % (jobs, shell_q(game), make_target(kind, dev))
         steps.append(('Build (takes hours)', ['bash', '-c', script], env, DC))
-        src = os.path.join(DC, 'build', 'dist') if kind == 'gdi' else os.path.join(DC, 'build', 'unleashed.cdi')
+        src = os.path.join(DC, 'build', 'gdi' if dev else 'dist') if kind == 'gdi' else os.path.join(DC, 'build', 'unleashed.cdi')
         steps.append(('Copy disc to the output folder', ['@copy', src, out], {}, None))
         return steps, out
     tool = tool or 'docker'
@@ -140,7 +144,7 @@ def plan(kind, game, out, mode, jobs, tool=None):
     steps.append(('Build (takes hours)',
                   [tool, 'run', '--rm', '-e', 'JOBS=%d' % jobs, '-e', 'HOST_UID=%d' % (os.getuid() if hasattr(os, 'getuid') else 0),
                    '-v', '%s:/work' % VOLUME, '-v', '%s:/src:ro' % REPO, '-v', '%s:/game:ro' % game,
-                   '-v', '%s:/out' % out, IMAGE, '/usr/local/bin/easybuild-inner.sh', kind], {}, None))
+                   '-v', '%s:/out' % out, IMAGE, '/usr/local/bin/easybuild-inner.sh', kind] + (['dev'] if dev else []), {}, None))
     return steps, out
 
 
@@ -207,7 +211,7 @@ def choose_mode(forced, log):
     return 'docker'
 
 
-def execute(src, is_iso, kind, work, out, mode, jobs, dry, extract_only, log, progress=None, tick=None):
+def execute(src, is_iso, kind, work, out, mode, jobs, dry, extract_only, log, progress=None, tick=None, dev=False):
     """whole job; returns the output folder"""
     os.makedirs(work, exist_ok=True) if not dry else None
     game = prepare_game(src, is_iso, work, log, progress, dry)
@@ -220,7 +224,7 @@ def execute(src, is_iso, kind, work, out, mode, jobs, dry, extract_only, log, pr
         if not tool and not dry:
             raise SystemExit(HINT_DOCKER)
         tool = tool or 'docker'
-    steps, res = plan(kind, game, out, mode, jobs, tool)
+    steps, res = plan(kind, game, out, mode, jobs, tool, dev)
     if not dry:
         os.makedirs(out, exist_ok=True)
     run_steps(steps, log, dry, tick)
@@ -263,6 +267,8 @@ def gui():
     b1 = tk.Button(f2, text='Make GDI\n(best for emulators / GDEMU)', font=big, width=26, height=3, state='disabled', command=lambda: go('gdi'))
     b2 = tk.Button(f2, text='Make CDI\n(burn a CD-R, dummy movies)', font=big, width=26, height=3, state='disabled', command=lambda: go('cdi'))
     b1.pack(side='left', padx=8); b2.pack(side='left', padx=8)
+    devvar = tk.BooleanVar(value=False)
+    tk.Checkbutton(root, text='Include developer debug tools (slower)', variable=devvar).pack(pady=(8, 0))
     tk.Label(root, text='Step 3: wait. The first build takes many hours. You can leave the computer on.').pack(pady=(10, 2))
     bar = ttk.Progressbar(root, mode='determinate', length=700, maximum=100); bar.pack()
     status = tk.Label(root, text=''); status.pack()
@@ -311,6 +317,7 @@ def gui():
         if not messagebox.askyesno('Start?', 'Build a %s now?\nIt needs about 40 GB free disk space and many hours.' % kind.upper()):
             return
         st['busy'] = True
+        dev = bool(devvar.get())
         b1.config(state='disabled'); b2.config(state='disabled'); done.pack_forget()
         q.put(('busy', 0))
 
@@ -322,7 +329,7 @@ def gui():
                     log(s)
                     if s.startswith('== Step'):
                         q.put(('busy', 0))
-                res = execute(st['src'], st['iso'], kind, DEF_WORK, DEF_OUT, None, default_jobs(), False, False, after_extract_log, prog)
+                res = execute(st['src'], st['iso'], kind, DEF_WORK, DEF_OUT, None, default_jobs(), False, False, after_extract_log, prog, None, dev)
                 q.put(('done', res))
             except SystemExit as e:
                 q.put(('fail', str(e.code if e.code is not None else e)))
@@ -345,6 +352,7 @@ def main(argv):
     ap.add_argument('--mode', choices=('native', 'docker')); ap.add_argument('--jobs', type=int, default=default_jobs())
     ap.add_argument('--dry-run', action='store_true'); ap.add_argument('--extract-only', action='store_true')
     ap.add_argument('--gui', action='store_true')
+    ap.add_argument('--debug-tools', action='store_true', help='include developer debug tools (dev profile, slower)')
     a = ap.parse_args(argv)
     if a.gui or not (a.iso or a.folder):
         return gui()
@@ -360,7 +368,7 @@ def main(argv):
             last[0] = time.time(); print('  extracting %3d%%  %s' % (100 * d // max(t, 1), rel), flush=True)
     try:
         res = execute(os.path.abspath(src), bool(a.iso), 'gdi' if a.gdi else 'cdi', os.path.abspath(a.work), os.path.abspath(a.out),
-                      a.mode, a.jobs, a.dry_run, a.extract_only, lambda s: print(s, flush=True), prog)
+                      a.mode, a.jobs, a.dry_run, a.extract_only, lambda s: print(s, flush=True), prog, None, a.debug_tools)
     except (SystemExit, RuntimeError) as e:
         sys.exit(str(e.code if isinstance(e, SystemExit) else e))
     print(('Done! Your disc is in: ' if not (a.dry_run or a.extract_only) else 'Finished (nothing built): ') + res)

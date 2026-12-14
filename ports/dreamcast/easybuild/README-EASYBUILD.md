@@ -7,6 +7,7 @@ You need about 40 GB free space and a lot of time (many hours).
 2. Double-click `BUILD-WINDOWS.bat` (Windows) or `build-linux.sh` (Linux).
 3. Click "Pick ISO file" (or "Pick game folder") and choose your PS2 game.
 4. Click "Make GDI" (for emulators and GDEMU) or "Make CDI" (to burn a CD-R; uses dummy movies).
+   Leave "Include developer debug tools (slower)" unchecked (CLI: no `--debug-tools`) for the normal release disc; ticking it builds the dev profile instead.
 5. Wait until it says "Done!", then click "Open folder". Your disc is there (`UnleashedDC-disc` in your home folder).
 
 No window? Use the command line: `python3 easybuild.py --iso game.iso --gdi` (or `--folder DIR`, `--cdi`). Add `--dry-run` to only show what would run.
