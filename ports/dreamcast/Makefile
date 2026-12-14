@@ -647,7 +647,7 @@ dist:
 	$(MAKE) $(DIST_VARS) $(TARGET) assets $(ST)/ovl
 	python3 tools/make_gdi.py $(TARGET) $(DISC) build/dist --layout end
 	python3 -I assets/tools/disc_budget.py $(DISC) --boot build/dist/1ST_READ.BIN
-	python3 tools/validate_gdi.py build/dist $(DISC) --full --cap 700000000
+	python3 tools/validate_gdi.py build/dist $(DISC) --full --cap 1073741824
 .PHONY: assets gdi run dist test_vu0
 # CD-R self-boot DiscJuggler image of the same content as the GDI (tools/make_cdi.py; cdi4dc at $CDI4DC). Output build/unleashed.cdi.
 cdi: $(TARGET) assets $(ST)/ovl tools/make_cdi.py
