@@ -26,8 +26,13 @@
  * same picture is MWSFD_W x MWSFD_H of the texw x texh YUV texture, so the binding maps the UVs (frame push). */
 #define MWSFD_SRC_W 512
 #define MWSFD_SRC_H 360
+#ifdef DC_EXPDISC   /* experimental_disc: 32 sectors per movie read (half the drive commands) */
+#define STAGE_V (32 * 2048)
+#define STAGE_A (32 * 2048)
+#else
 #define STAGE_V (16 * 2048)
-#define STAGE_A (16 * 2048)    /* >= 32 KiB per audio read: fewer GD-ROM seeks between the two files */
+#define STAGE_A (16 * 2048)
+#endif    /* >= 32 KiB per audio read: fewer GD-ROM seeks between the two files */
 #define MWSFD_MAGIC 0x4D575344u
 
 typedef struct {

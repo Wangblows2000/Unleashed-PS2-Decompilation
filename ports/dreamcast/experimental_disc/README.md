@@ -22,11 +22,24 @@ screens may get longer. This directory holds that experiment; the default build 
 - Cost per async AFS read: game thread → queue → `adxf` ↔ `gdrom` → cond broadcast → the game polls GetStat. That is
   four thread switches plus a poll loop that burns CPU (func_006A62F8 runs CRI server steps between polls).
 
-## Implemented (b186, `make dist EXPDISC=1`)
+## Implemented (b187, `make dist EXPDISC=1`; adds -DDC_EXPDISC)
 - dc_disc.c: no reader thread or queue. dc_disc_submit runs the read (and its done() chain, iteratively) on the
-  caller's thread under one recursive mutex; dc_disc_wait returns at once. Everything else is as in src/platform.
-- cri_adxf_dc.c: ADXF_ReadNw waits for its transfer (wait_job) before returning. The `adxf` inflate worker and
-  the read-ahead are still there; removing them and the 64-sector chunking is the next step (design items 2-4).
+  caller's thread under one recursive mutex; dc_disc_wait returns at once.
+- cri_adxf_dc.c, items 2 and 3 below:
+  - ADXF_ReadNw completes before it returns.
+  - No `adxf` worker: DCZ1/DCZ2 inflate runs on the caller's thread, and the ring/prefetch buffers go back to the
+    pool after each read.
+  - No boot read-ahead or prefetch.
+  - Stored entries are one drive command up to 2 MiB (was 64-sector chunks).
+  - No GetStat busy-wait boost.
+- Streams, item 4: ADXT and movie reads are 32 sectors (RCACHE in src/aica/cri_adxt_dc.c, STAGE_V/A in
+  src/movie/dc_mwsfd.c, under DC_EXPDISC). That is 64 KiB per buffer, not the 64 sectors first planned: +32 KiB per
+  stream buffer instead of +96 KiB, to stay inside the 16 MiB plan.
+- Flycast real-BIOS run (b186 first cut): boots, plays the opening movie with 7% drops (b183 default build: 76%).
+- Hardware (b186): hang before the first frame. Report: `HANG beat 0`, main in __dreamcast_get_ticks called from
+  dc_GetTimerSystemTime (a game busy-wait on the system time), every other thread in genwait_wait. Not yet known
+  whether EXPDISC or the b182/b183 AICA monitor change causes it. b187 is published both ways
+  (gdi_b187_release, gdi_b187_expdisc) to split the two.
 
 ## Design (slim path)
 1. **dc_disc without a thread.** Every read runs cdrom_read_sectors_ex on the caller's thread. KOS serialises the drive
