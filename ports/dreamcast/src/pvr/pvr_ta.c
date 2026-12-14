@@ -1,6 +1,6 @@
 #include "platform/dc_crumb.h"
 #include <stdio.h>
-/* PVR TA submission layer: shared chunked RAM pool -> TA FIFO, all by PVR DMA (no store queues). See pvr_ta.h. */
+/* PVR TA submission layer: shared chunked RAM pool -> TA FIFO by DMA (default) or store queues. See pvr_ta.h. */
 #include <stdint.h>
 #include "dc_stats.h"
 #include <string.h>
@@ -9,7 +9,6 @@
 #include <dc/pvr.h>
 #include "pvr_ta.h"
 #include "../dma/dc_dma.h"
-#include <../hardware/pvr/pvr_internal.h>   /* pvr_state: list open/closed bookkeeping done here, without KOS's SQ path */
 
 uint8_t ta_pool[TA_NCHUNKS << (TA_CHUNK_SHIFT + 5)] __attribute__((aligned(32)));
 uint16_t ta_chunk[TA_NLISTS][TA_NCHUNKS];
@@ -19,6 +18,7 @@ uint32_t ta_used, ta_peak;
 uint32_t ta_nfree;
 static uint16_t ta_freec[TA_NCHUNKS];
 uint32_t ta_ovf;
+int ta_mode = TA_SUBMIT_DMA;
 int ta_is_open;
 ta_frame_stats_t ta_last, ta_cur;
 
@@ -49,54 +49,23 @@ uint32_t *ta_grow(int l) {
     return p;
 }
 
-/* Every range goes through the shared DMA queue (src/dma: SH-4 DMAC ch2, FIFO with texture uploads), so transfers
- * reach the TA in submission order and none is waited for here. A rejected transfer (never for the 32-byte aligned
- * pool; only on a DMA address failure) waits for the queue and is offered again: nothing goes by store queue. */
-static dc_dma_ticket ta_pending;                 /* last queued TA transfer (stats; ta_close waits for the queue) */
+/* TA ranges >= TA_DMA_MIN bytes go through the shared DMA queue (src/dma: SH-4 DMAC ch2, FIFO with texture uploads);
+ * smaller ones by store queues. Queued TA transfers reach the TA in submission order, so consecutive DMA ranges are
+ * not waited for; anything written to the TA by the CPU (SQ range, pvr_list_finish) first waits for the last one. */
+#define TA_DMA_MIN 4096u
+static dc_dma_ticket ta_pending;
+static void ta_sync(void) {
+    if (ta_pending) { uint64_t t = DC_STAT_NS(); dc_dma_wait(DC_DMA_PVR, ta_pending); ta_pending = 0; ta_cur.dmawait_ns += DC_STAT_NS() - t; }
+}
 static void send_bytes(const uint8_t *src, uint32_t bytes) {
     ta_cur.bytes += bytes; ta_cur.xfers++;
-    for (int tries = 0; ; tries++) {
+    if (ta_mode == TA_SUBMIT_DMA && bytes >= TA_DMA_MIN) {
         dc_dma_ticket t = dc_dma_pvr(src, 0, bytes, DC_DMA_TA, 0, NULL, NULL);   /* writes the range back from cache */
         if (t) { ta_pending = t; ta_cur.dma_xfers++; return; }
-        if (tries) { ta_cur.dropped += bytes; return; }                        /* cannot be DMAed: dropped, counted */
-        dc_dma_wait_all();
+        /* rejected: store queues keep the frame complete */
     }
-}
-/* List control without store queues (KOS pvr_list_begin / pvr_list_finish lock the SQs and send by SQ): the first list
- * of a scene waits for the TA as KOS pvr_start_ta_rendering does; closing a list DMAs a blank header (an empty list is
- * a hardware error; KOS always sends one) and the end-of-list marker. */
-static struct { uint32_t w[16]; } __attribute__((aligned(32))) list_end[PVR_OPB_COUNT];   /* blank header + EOL per list */
-static void list_close(void);
-static void list_open(pvr_list_t list) {
-    if (pvr_state.list_reg_open != PVR_LIST_NONE && pvr_state.list_reg_open != list) list_close();
-    if (!pvr_state.ta_checked_ready) {
-        pvr_wait_ready();
-        if (!pvr_state.vbuf_doublebuf) pvr_wait_render_done();
-        pvr_state.ta_checked_ready = 1;
-        pvr_state.curr_to_texture = pvr_state.next_to_texture;
-        pvr_state.to_txr_rp = pvr_state.next_to_txr_rp;
-        pvr_state.to_txr_w = pvr_state.next_to_txr_w;
-        pvr_state.to_txr_h = pvr_state.next_to_txr_h;
-        pvr_state.to_txr_stride_px = pvr_state.next_to_txr_stride_px;
-        pvr_state.to_txr_addr = pvr_state.next_to_txr_addr;
-        pvr_state.ta_busy = 1;
-    }
-    pvr_state.list_reg_open = list;
-}
-static void list_close(void) {
-    pvr_list_t list = pvr_state.list_reg_open;
-    if (list == PVR_LIST_NONE) return;
-    uint32_t *e = list_end[list].w;
-    if (!e[0]) pvr_blank_polyhdr_buf(list, (pvr_poly_hdr_t *)e);   /* words 8-15 stay 0: the end-of-list marker */
-    pvr_state.lists_closed |= 1u << list;
-    pvr_state.list_reg_open = PVR_LIST_NONE;
-    send_bytes((const uint8_t *)e, 64);
-}
-/* every enabled list closed before pvr_scene_finish (its non-DMA path would close the rest by store queue) */
-static void lists_close_all(void) {
-    list_close();
-    for (int i = 0; i < PVR_OPB_COUNT; i++)
-        if ((pvr_state.lists_enabled & (1u << i)) && !(pvr_state.lists_closed & (1u << i))) { list_open((pvr_list_t)i); list_close(); }
+    ta_sync();
+    pvr_prim(src, bytes);
 }
 /* Entries [s,e) of list l: one transfer per run of chunks that follow each other in the pool. */
 static void send_range(int l, uint32_t s, uint32_t e) {
@@ -136,7 +105,7 @@ uint32_t ta_send_list(int l, const ta_seg_t *seg, int nseg, int keep_open) {
     uint64_t t0 = DC_STAT_NS();
     uint32_t b0 = ta_cur.bytes;
     ta_cur.lbytes[l] -= b0;
-    list_open(list_id[l]);                  /* same list still open: continues it */
+    pvr_list_begin(list_id[l]);             /* same list still open: continues it (store queues locked again) */
     uint32_t rs = 0, re = 0; int open = 0;
     for (int i = 0; i < nseg; i++) {
         uint32_t s = seg[i].s[l], e = seg[i].e[l];
@@ -146,16 +115,16 @@ uint32_t ta_send_list(int l, const ta_seg_t *seg, int nseg, int keep_open) {
         rs = s; re = e; open = 1;
     }
     if (open) send_range(l, rs, re);
-    if (!keep_open) list_close();           /* blank header + end-of-list, queued behind the list's data */
+    ta_sync();
+    if (keep_open) sq_unlock();             /* list left open: no end-of-list; pvr_list_begin locks again */
+    else pvr_list_finish();                 /* blank header if empty + end-of-list */
     if (keep_open) ta_cur.submit_ns += DC_STAT_NS() - t0;   /* outside ta_open..ta_close timing */
     ta_cur.lbytes[l] += ta_cur.bytes;
     return ta_cur.bytes - b0;
 }
 void ta_close(void) {
     DC_CRUMB(CR_TA, 0xC, ta_cur.bytes);
-    lists_close_all();
-    ta_pending = 0;
-    { dc_dma_ticket t = dc_dma_last(DC_DMA_PVR); if (t) dc_dma_wait(DC_DMA_PVR, t); }   /* this scene's TA data and texture uploads */
+    { dc_dma_ticket t = dc_dma_last(DC_DMA_PVR); if (t) dc_dma_wait(DC_DMA_PVR, t); }   /* texture uploads of this scene */
     pvr_scene_finish();
     ta_is_open = 0;
     uint64_t t2 = DC_STAT_NS();

@@ -1,4 +1,3 @@
-#include "../pvr/pvr_ta.h"
 #include <kos.h>
 #include <stdio.h>
 #include "dc_platform.h"
@@ -22,11 +21,14 @@ void dc_platform_selftest(void) {
 }
 
 void dc_platform_begin_frame(void) {
-    ta_open(NULL, 0, 0, 0);   /* empty scene: ta_close sends every list's blank header + end-of-list by PVR DMA */
+    pvr_wait_ready();
+    pvr_scene_begin();
+    pvr_list_begin(PVR_LIST_OP_POLY);
+    pvr_list_finish();
 }
 
 void dc_platform_end_frame(void) {
-    ta_close();
+    pvr_scene_finish();
     maple_device_t *cont = maple_enum_type(0, MAPLE_FUNC_CONTROLLER);
     if (cont) {
         cont_state_t *st = (cont_state_t *)maple_dev_status(cont);
