@@ -10,11 +10,12 @@ cd "$(dirname "$0")/../.."
 PY=${GAMELINK_PY:-$HOME/src/venv/bin/python}
 if [ ! -e ../../orig/SLUS_218.46 ] || [ ! -x $PY ]; then echo "test_gamefast: SKIP (no ../../orig/SLUS_218.46 or $PY)"; exit 0; fi
 mkdir -p build; T=$(mktemp -d build/test_gamefast.XXXXXX); trap 'rm -rf $T' EXIT   # on disk: /tmp is a shared RAM tmpfs
-for a in 001FF820 001FF930 001FF940 001FF9A0 001E8710 002003A0 0028A8B0 001EF830 001FF1D0 001FF6F0 001FF5E0 001FF6B0 0060C890 0060CB60 0060A860 00289BA0 00289F10 001F7B00 002EA850 002EA860 002D97D0 002EA8B0 002EA8A0 001F7C00 001F7C60; do
+for a in 001FF820 001FF930 001FF940 001FF9A0 001E8710 002003A0 0028A8B0 001EF830 001FF1D0 001FF6F0 001FF5E0 001FF6B0 0060C890 0060CB60 0060A860 00289BA0 00289F10 0028D560 0028D5D0 001F7B00 002EA850 002EA860 002D97D0 002EA8B0 002EA8A0 001F7C00 001F7C60; do
   $PY tools/bin2asm.py $a > $T/a_$a.cpp
 done
 cp ../../src/asm/asm_func_000E48A0.cpp $T/a_000E48A0.cpp
 cp ../../src/gameplay/Matrix4_Multiply_005184C0.cpp $T/a_005184C0.cpp
+cp ../../src/asm/asm_func_000D71D0.cpp $T/a_000D71D0.cpp
 for f in $T/a_*.cpp; do
   o=$T/m_${f##*/a_}
   MIPS2C_TRACE=0 python3 tools/mips2c.py $f $o
@@ -43,6 +44,8 @@ neg "broadphase min-up index step" a860 's/if (!(k \& 1)) S16(o + MI) = (uint16_
 neg "CSD parent bit mask" csd 's/S32(node + 0x7C) = w | (S32(parent + 0x7C) \& 0x78000u);/S32(node + 0x7C) = w | (S32(parent + 0x7C) \& 0x70000u);/'
 neg "CSD +0x40 compare unordered" csd 's/if (!(f20 == f0))/if (f20 < f0 || f20 > f0)/'
 neg "CSD sibling depth" csd 's/a7, flags, depth, GF_FREST);/a7, flags, 1, GF_FREST);/'
+neg "CSD node stack capacity" csd 's/!(S32(vec) < size + 1)/!(S32(vec) < size)/'
+neg "CSD node stack previous top" csd 's/S32(CSD_STK + 4) = S32(S32(vec + 8) + (S32(vec + 4) << 2) - 4);/S32(CSD_STK + 4) = S32(S32(vec + 8) + (S32(vec + 4) << 2) - 8);/'
 neg "Matrix4 ACC state" m4 's/            acc\[l\] = a;/            acc[l] = a + m[12 + l] * v[4 * j + 3];/'
 neg "Matrix4 lqc2 alignment" m4 's/(a1 \& ~15u)/(a1)/'
 neg "Matrix4 single rounding of a product + sum" m4 's/a = a + m\[8 + l\] \* v\[4 \* j + 2\];/a = (float)((double)a + (double)m[8 + l] * v[4 * j + 2]);/'

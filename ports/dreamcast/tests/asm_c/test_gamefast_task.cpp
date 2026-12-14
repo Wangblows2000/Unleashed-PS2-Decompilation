@@ -419,13 +419,13 @@ u32 func_0028E290(u32 a0, u32 a1, u32 a2, u32 a3, u32, u32, u32, u32, f32, f32, 
     if ((h & 3) == 0) M32(a0 + 0x7C) = cs_rbits(h >> 8);
     return h;
 }
-u32 func_0028D560(u32 a0, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32) {
-    T(0xD560); T(a0); const u32 h = cs_hit(0xD560, a0);
-    if ((h & 7) == 0) M32(a0 + 0x7C) ^= 0x80000;
-    if ((h & 0x38) == 0) M32(a0 + 0x8C) ^= 1;
-    return h;
+/* node stack push / pop (func_0028D560 / func_0028D5D0) and the vector insert func_000D71D0 run translated; its
+ * allocator / free are recording stubs (bump allocation inside the compared block) */
+static u32 cs_heap;
+u32 func_000D6BD0(u32 a0, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32) {
+    T(0xD6BD); T(a0); const u32 p = cs_heap; cs_heap += (a0 + 15) & ~15u; return p;
 }
-u32 func_0028D5D0(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32) { T(0xD5D0); return cs_hit(0xD5D0, 0); }
+u32 func_000D6BF0(u32 a0, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32) { T(0xD6BF); T(a0); return 0; }
 u32 func_0028A0A0(u32 a0, u32 a1, u32 a2, u32 a3, u32 t0, u32 t1, u32 t2, u32 t3, f32 f12, f32 f13, f32 f14, f32 f15, f32 f16,
                   f32 f17, f32 f18, f32 f19) {
     T(0xA0A0); T(a0); T(a1); T(a2); T(a3); T(t0); T(t1); T(t2); T(t3);
@@ -468,6 +468,8 @@ u32 func_0028A380(u32 a0, u32 a1, u32 a2, u32 a3, u32, u32, u32, u32, f32, f32, 
 #define CS_S4 0x00D50000u
 #define CS_X4 0x00D50100u
 #define CS_ARGS 0x00D7F000u
+#define CS_VEC 0x00D60000u    /* node stack vector {cap, size, data}; data 0x00D60100, reallocations from 0x00D68000 */
+#define CS_STKP 0x00873164u   /* gp-0x4E0C: the vector pointer; gp-0x4E08 / gp-0x4E04 after it */
 static u8 csS[CS_SZ], csA[CS_SZ];
 int test_csd(void) {
     long bad = 0, n_ = 0, calls = 0;
@@ -498,18 +500,25 @@ int test_csd(void) {
         const u32 s3 = (m & 1) ? CS_S3 : 0, s4 = (m & 2) ? CS_S4 : 0, flags = (m >> 4) & 0xF, depth = (m >> 8) % 3 == 0 ? 0 : (m >> 10) % 3;
         const u32 parent = (m >> 12) % 3 == 0 && n > 1 ? CS_NODES + 0x144 * (n - 1) : 0;   /* a caller-supplied parent (also a node) */
         M32(CS_ARGS) = flags; M32(CS_ARGS + 4) = 0; M32(CS_ARGS + 8) = depth; M32(CS_ARGS + 12) = 0;
+        {   /* node stack: size 1-8, capacity size (+ 0-5): the first pushes reallocate on some seeds */
+            const u32 sz = 1 + (m >> 16) % 8, cap = sz + ((m >> 20) % 3 ? (m >> 22) % 6 : 0);
+            M32(CS_VEC) = cap; M32(CS_VEC + 4) = sz; M32(CS_VEC + 8) = CS_VEC + 0x100;
+            for (u32 k = 0; k < 64; k++) M32(CS_VEC + 0xFC + 4 * k) = hsh(seed, 7000 + k);
+        }
         const f32 fa[8] = {1.5f, -2.0f, 3.25f, 0.0f, -0.0f, 7.0f, 8.5f, 9.0f};
         memcpy(csS, (void *)(uintptr_t)CS_LO, CS_SZ);
-        u32 rv[2];
+        u32 rv[2], gw[2][3];
         for (int v = 0; v < 2; v++) {
             memcpy((void *)(uintptr_t)CS_LO, csS, CS_SZ);
+            M32(CS_STKP) = CS_VEC; M32(CS_STKP + 4) = 0xAAAA0000u; M32(CS_STKP + 8) = 0xBBBB0000u; cs_heap = 0x00D68000u;
             ntr = 0; ncall = 0; h_sp = 0; dc_mips_argsp = CS_ARGS;
             rv[v] = (v ? __wrap_func_00289BA0 : func_00289BA0)(CS_CTX, 0, CS_S, s3, s4, 0x5A5Au, parent, 0x7A7Au, fa[0], fa[1], fa[2], fa[3],
                                                               fa[4], fa[5], fa[6], fa[7]);
+            for (int k = 0; k < 3; k++) gw[v][k] = M32(CS_STKP + 4 * k);
             if (!v) { memcpy(csA, (void *)(uintptr_t)CS_LO, CS_SZ); memcpy(trA, tr, ntr * 4); ntrA = ntr; }
         }
         n_++; calls += ncall;
-        if ((rv[0] != rv[1] || memcmp(csA, (void *)(uintptr_t)CS_LO, CS_SZ) || ntrA != ntr || memcmp(trA, tr, ntr * 4)) && bad++ < 6) {
+        if ((rv[0] != rv[1] || memcmp(gw[0], gw[1], sizeof gw[0]) || memcmp(csA, (void *)(uintptr_t)CS_LO, CS_SZ) || ntrA != ntr || memcmp(trA, tr, ntr * 4)) && bad++ < 6) {
             u32 off = 0; while (off < CS_SZ && csA[off] == ((u8 *)(uintptr_t)CS_LO)[off]) off++;
             u32 t = 0; while (t < ntr && t < ntrA && trA[t] == tr[t]) t++;
             printf("289BA0 MISMATCH seed %u (n %u flags %x depth %u s3 %x s4 %x): v0 %08x/%08x trace %u/%u (first diff %u), mem diff at %08x\n",

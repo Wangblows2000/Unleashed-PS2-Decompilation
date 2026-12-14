@@ -294,26 +294,53 @@ uint32_t __wrap_func_0060A860(GF_ARGS) {
  * func_00289BA0 (ctx, i, src, src3, src4, a5, parent, a7, f12, f13; stack: flags, depth): node = ctx->nodes + i * 0x144;
  *   +0x80 = depth > 0 ? parent : 0; flags & 8: func_0028E290 (node, src->p4[i], a7, a5), node +0x7C = 0; flags & 2:
  *   +0x7C = 0; flag bits 0x78000 from a parent with 0x8000, else a node with 0x100000 skips its own draw and subtree;
- *   draw: func_0028D560 (node), func_00289F10 (below), 0x100000 from 0x80000, first child (src->pC[i].a) recursion with
- *   depth + 1, parent / ctx+8 updates, func_0028D5D0 (); then the next sibling (src->pC[i].b) at the same depth;
- *   node +0x140 = 1.
+ *   draw: node stack push func_0028D560 (node), func_00289F10 (below), 0x100000 from 0x80000, first child
+ *   (src->pC[i].a) recursion with depth + 1, parent / ctx+8 updates, node stack pop func_0028D5D0 (); then the next
+ *   sibling (src->pC[i].b) at the same depth; node +0x140 = 1. Push / pop native (below).
  * func_00289F10 (node, anim, e8, a3, parent, a7, flags, t3, f12, f13): with node +0x8C and anim +8 set and !(flags & 1)
  *   and !(+0x7C & 0x80000): func_0028A0A0 (all arguments, t0 = a7), dirty bits 0x18000 / 0x28000 / 0x48000 for changed
  *   +0x28 / +0x44 / +0x40, func_0028ACE0 on a +0x40 change, func_0028A7D0 + 0x48000 unless the colour bits 0xF00 are all
  *   set; then func_0028A380 (node, anim, parent, a7) when +0x7C & 0x8000.
  * Same loads / stores / calls in the same order as the translations; the callees get the arguments their argument masks
- * read (build/game/argmask_eff.txt: 0028E290 4, 0028D560 1, 0028D5D0 0, 0028A0A0 8+8, 0028ACE0 3 (+ f14-f19 at this
+ * read (build/game/argmask_eff.txt: 0028E290 4, 0028A0A0 8+8, 0028ACE0 3 (+ f14-f19 at this
  * site), 0028A7D0 1, 0028A380 4). Native, the recursion takes flags / depth as plain arguments (no 64 B stack-argument
  * copy per node). v0 = the last call's. g67 DR PROF: 00289BA0 0.59 ms/frame + its stack-argument memcpy ~0.37,
  * 00289F10 0.16. */
 uint32_t func_0028E290(GF_ARGS);
-uint32_t func_0028D560(GF_ARGS);
-uint32_t func_0028D5D0(GF_ARGS);
 uint32_t func_0028A0A0(GF_ARGS);
 uint32_t func_0028ACE0(GF_ARGS);
 uint32_t func_0028A7D0(GF_ARGS);
 uint32_t func_0028A380(GF_ARGS);
 #define GF_FREST f12, f13, f14, f15, f16, f17, f18, f19
+/* CSD node stack (bin2asm units): vector<u32> {cap, size, data} at *gp-0x4E0C (0x873164).
+ * func_0028D560 (node): gp-0x4E08 = data[size - 1]; func_000D71D0 (vec, data + size, 1, &node) (vector insert of 1);
+ *   gp-0x4E04 = data[size - 1] (re-read). The insert's own fast path is native: size <= 0x3FFFFFFE, cap >= size + 1,
+ *   the value pointer outside [end + 4 .. end) (it is a static here, never in the vector): data[size] = node,
+ *   size + 1 (v0 0: the translated insert never sets it there); anything else runs the translated insert.
+ * func_0028D5D0 (): size - 1. g67 DR PROF: 000D71D0 0.23 ms/frame (every caller is 0028D560). */
+#define CSD_STK 0x00873164u
+uint32_t func_000D71D0(GF_ARGS);
+static uint32_t gf_csd_val;
+static uint32_t gf_csd_push(uint32_t node) {
+    uint32_t v0 = 0;
+    const uint32_t vec = S32(CSD_STK);
+    S32(CSD_STK + 4) = S32(S32(vec + 8) + (S32(vec + 4) << 2) - 4);
+    const uint32_t size = S32(vec + 4), pos = S32(vec + 8) + (size << 2), vp = (uint32_t)(uintptr_t)&gf_csd_val;
+    gf_csd_val = node;
+    if (size <= 0x3FFFFFFEu && !(S32(vec) < size + 1)) {
+        const uint32_t end = S32(vec + 8) + (S32(vec + 4) << 2);
+        uint32_t s3 = vp;
+        if (!(s3 < end + 4) && s3 < end) s3 += 4;   /* the original's aliasing fix-up (never taken: vp is native) */
+        S32(pos) = S32(s3);
+        S32(vec + 4) = S32(vec + 4) + 1;
+    } else v0 = func_000D71D0(vec, pos, 1, vp, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    const uint32_t v = S32(CSD_STK);
+    S32(CSD_STK + 8) = S32(S32(v + 8) + (S32(v + 4) << 2) - 4);
+    return v0;
+}
+uint32_t __wrap_func_0028D560(uint32_t a0) { return gf_csd_push(a0); }
+static void gf_csd_pop(void) { const uint32_t vec = S32(CSD_STK); S32(vec + 4) = S32(vec + 4) - 1; }
+uint32_t __wrap_func_0028D5D0(void) { gf_csd_pop(); return 0; }
 static uint32_t gf_csd_cast(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2,
                             uint32_t t3, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19) {
     uint32_t v0 = 0, v1;
@@ -366,7 +393,7 @@ static uint32_t gf_csd_tree(uint32_t ctx, uint32_t i, uint32_t s, uint32_t s3, u
         else S32(node + 0x7C) = w & 0xFFF87FFFu;
     }
     if (!skip) {
-        v0 = func_0028D560(S32(ctx + 4) + s0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        v0 = gf_csd_push(S32(ctx + 4) + s0);
         if (s3) {
             const uint32_t n = S32(ctx + 4) + s0, ap = S32(s + 4) + (i << 2), e8 = S32(s3 + 4) + (i << 3);
             const uint32_t x = s4 ? S32(S32(s4) + (i << 2)) : 0;
@@ -387,7 +414,7 @@ static uint32_t gf_csd_tree(uint32_t ctx, uint32_t i, uint32_t s, uint32_t s3, u
             if (parent) S32(parent + 0x7C) = S32(parent + 0x7C) & 0xFFEFFFFFu;
             S32(ctx + 8) = 0;
         }
-        v0 = func_0028D5D0(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        gf_csd_pop(); v0 = 0;
     }
     const int32_t c2 = (int32_t)S32(S32(s + 0xC) + (i << 3) + 4);
     if (c2 >= 0) v0 = gf_csd_tree(ctx, (uint32_t)c2, s, s3, s4, a5, parent, a7, flags, depth, GF_FREST);

@@ -163,6 +163,8 @@ GAME_WRAPS += func_0060C890 func_0060CB60
 GAME_WRAPS += func_0060A860
 # 0x289BA0 CSD cast tree draw walk (native recursion, no per-node stack-argument copy), 0x289F10 its per-cast step
 GAME_WRAPS += func_00289BA0 func_00289F10
+# 0x28D560 / 0x28D5D0 CSD node stack push / pop (the push's vector insert 0xD71D0 fast path native)
+GAME_WRAPS += func_0028D560 func_0028D5D0
 # 0x5184C0 Matrix4_Multiply (VU0 macro code; syms.ld aliases func_005184C0 to it, callers use both names)
 GAME_WRAPS += Matrix4_Multiply func_005184C0
 # 0x1F7B00 per-task switch-state step with its leaf chain inlined (0x2EA850/860/8A0/8B0, 0x2D97D0, 0x1F7C00/60)
