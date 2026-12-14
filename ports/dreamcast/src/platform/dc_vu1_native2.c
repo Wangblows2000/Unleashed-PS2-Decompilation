@@ -46,6 +46,10 @@ enum { NC_PRELIT = 1, NC_ITOF_UV = 2, NC_ITOF_N = 4, NC_EM = 8 };
 /* dc_vu1_native.c: the batch packet (tag at qword tagqw + n PACKED ST / RGBAQ / XYZF2 vertices) direct to the TA when
  * gs_pvr takes it, else XGKICK.  Weak: XGKICK without it (dc_gs_gif_stream closes an open TA batch first). */
 extern void dc_vu1n_kick(dc_vu1_t *v, uint32_t tagqw, uint32_t n) __attribute__((weak));
+/* dc_vu1_native.c (relaxed guard band, docs/VU1.md): the packet to the TA unclipped when the program's clipping is on,
+ * every w is inside and x / y may be beyond the guard band (the PVR clips at the tile edges); 1 = taken, 0 = not
+ * (TA off, clipping off, refused: nothing changed).  Weak: never taken without it. */
+extern int dc_vu1n_kick_relaxed(dc_vu1_t *v, uint32_t tagqw, uint32_t n) __attribute__((weak));
 
 AI float itof12(float x) { return (float)(int32_t)vu_f2u(x) * 0.000244140625f; }
 AI float vmax0(float a) { return a > 0.0f ? a : 0.0f; }
@@ -226,9 +230,11 @@ int dc_vu1n_fa46111f(dc_vu1_t *v, uint32_t pc) { return nc_batch(v, pc, 98, NC_I
  *   RGBA = FTOI0(max(min(C * max(L * (n, 1), 0), caps), 0)); XYZF2 = FTOI4(s, clamp(VF28.w + VF29.w * Q, 0, 255))
  *   guard band: VI6 += (S(VF16 - s) & S(s - VF17)) on x, y, w (w: cq.w); backface: cullsign VF16.z negated, ADC when
  *   (cross(a - b, s - b).z * cullsign) has neither MAC S nor Z (a, b: the previous two screens, VF28 / VF29 xyz).
- * VI6 == mem[TOP].w: XGKICK; else the program JALRs to the library (micro 1024): this kernel hands that batch back
- * (1) after computing at most the vertices up to the first one outside the guard band (it changed only the packet
- * area, which the program rewrites before reading).  The clip array (TOP+192) is not written: only the library
+ * VI6 == mem[TOP].w: XGKICK; else the program JALRs to the library (micro 1024).  A vertex with w outside the guard
+ * band: this kernel hands the batch back (1) at that vertex (it changed only the packet area, which the program
+ * rewrites before reading).  Every w inside but x / y beyond: the relaxed path (dc_vu1n_kick_relaxed, the approved
+ * visual cut of the family kernels: the packet unclipped to the TA, registers as the all-inside exit), handed back
+ * when the TA does not take it.  The clip array (TOP+192) is not written: only the library
  * reads it.  Also handed back: guard band limits outside gb_ok, or VF26 / VF27 (vertex 0) != mem[730] / mem[731]
  * (the program reloads them per vertex; here one viewport per batch). */
 #define EM_MAX 26                 /* the packet below the clip array at TOP+192 */
@@ -252,6 +258,7 @@ AI int em_batch(dc_vu1_t *v, const uint32_t pc) {
     const int k3 = nk.k3;
     float a0 = v->vf[28][0], a1 = v->vf[28][1], a2 = v->vf[28][2], b0 = v->vf[29][0], b1 = v->vf[29][1], b2 = v->vf[29][2];
     float cs = f16[2], q = 0.0f, d0 = 0.0f, d1 = 0.0f, d2 = 0.0f, e0 = 0.0f, e1 = 0.0f, e2 = 0.0f, tz = 0.0f;
+    uint32_t rx = 0;
     const dc_vq_t *in = &m[top + 2];
     dc_vq_t *o = &m[top + 113];
     cpq(&m[top + 112], &m[top + 1]);                              /* GIF tag */
@@ -262,7 +269,8 @@ AI int em_batch(dc_vu1_t *v, const uint32_t pc) {
         q = rcp(c3);
         const float t0 = c0 * s0, t1 = c1 * s1, t2 = c2 * s2, t3 = c3 * s3;
         const float sx = t0 * q + o0, sy = t1 * q + o1, sz = t2 * q + o2;
-        if (!((g0 < sx) & (sx < h0) & (g1 < sy) & (sy < h1) & (g3 < t3) & (t3 < h3))) return 1;   /* the library path */
+        if (!((g3 < t3) & (t3 < h3))) return 1;                   /* w outside: the library path (translated) */
+        rx |= ((g0 < sx) & (sx < h0) & (g1 < sy) & (sy < h1)) ^ 1u;  /* x / y beyond: relaxed (FTOI4 saturates) */
         const float nx = itof12(in[1].f[0]), ny = itof12(in[1].f[1]), nz = itof12(in[1].f[2]);
         lit(K, k3, a3, capc, capa, nx, ny, nz, &o[1]);
         k = K + 48;
@@ -276,9 +284,13 @@ AI int em_batch(dc_vu1_t *v, const uint32_t pc) {
         o[2].u[3] = (uint32_t)(int32_t)(F * 16.0f) | (tz * cs >= FMIN_N ? 0x8000u : 0u);
         b0 = a0; b1 = a1; b2 = a2; a0 = sx; a1 = sy; a2 = sz;
     }
-    if ((((uint32_t)n * 0xD0u) & 0xFFFF) != hw) return 1;         /* VI6 (n * 0xD0, all inside) != mem[TOP].w: the library */
-    if (dc_vu1n_kick && (m[top + 112].u[0] & 0x7FFF) == n) dc_vu1n_kick(v, top + 112, n);
-    else dc_vu1_xgkick(v, top + 112);
+    if (rx) {                     /* the library would clip x / y: the TA unclipped when it takes it, else the library */
+        if (!(dc_vu1n_kick_relaxed && (m[top + 112].u[0] & 0x7FFF) == n && dc_vu1n_kick_relaxed(v, top + 112, n))) return 1;
+    } else {
+        if ((((uint32_t)n * 0xD0u) & 0xFFFF) != hw) return 1;     /* VI6 (n * 0xD0, all inside) != mem[TOP].w: the library */
+        if (dc_vu1n_kick && (m[top + 112].u[0] & 0x7FFF) == n) dc_vu1n_kick(v, top + 112, n);
+        else dc_vu1_xgkick(v, top + 112);
+    }
     if (kc_hit(top + 112, top + 112 + 3 * n)) dc_vu1_kgen++;
     /* registers as the program leaves them: the last vertex, then its pipeline's reads of vertex n */
     const float *const M = v->vf[1];
