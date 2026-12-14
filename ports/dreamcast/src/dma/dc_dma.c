@@ -227,7 +227,7 @@ static dc_dma_ticket submit(int e, const void *src, uint32_t dst, size_t len, in
         if (n == 0) n = left;
         enqueue(e, pa, dst, (uint32_t)n, kind, n == left, seq, n == left ? cb : NULL, arg,
                 n == left && (flags & DC_DMA_FREE_SRC) ? (void *)src : NULL);
-        if (e == DC_DMA_AICA || kind != DC_DMA_TA) dst += (uint32_t)n;   /* TA/YUV: FIFO, fixed address */
+        if (e == DC_DMA_AICA || (kind != DC_DMA_TA && kind != DC_DMA_YUV)) dst += (uint32_t)n;   /* TA/YUV: FIFO, fixed address */
         p += n; left -= n;
     }
     dc_dma_stats.reqs[e]++; dc_dma_stats.bytes[e] += (uint32_t)len;

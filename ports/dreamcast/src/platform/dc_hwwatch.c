@@ -10,7 +10,27 @@
 #include <stdint.h>
 
 volatile uint32_t dc_hw_beat;
+void dc_hw_report(const char *const *l, int n);
 static kthread_t *main_thd;
+static char rl[14][54];
+static int rn;
+static int thd_line(kthread_t *t, void *u) {
+    (void)u;
+    if (rn >= 14) return 0;
+    snprintf(rl[rn++], sizeof rl[0], "%-7.7s p%-2d s%d %-12.12s %08lx %08lx", t->label, (int)t->prio, (int)t->state,
+             t->wait_msg ? t->wait_msg : "-", (unsigned long)t->context.pc, (unsigned long)t->context.pr);
+    return 0;
+}
+/* Every thread: label, priority, state, what it waits on, saved PC and PR (the reporter's own line shows its live state). */
+static void thd_list_report(uint32_t beat) {
+    rn = 0;
+    snprintf(rl[rn++], sizeof rl[0], "HANG beat %lu main %08lx %08lx", (unsigned long)beat,
+             (unsigned long)main_thd->context.pc, (unsigned long)main_thd->context.pr);
+    thd_each(thd_line, NULL);
+    const char *l[14];
+    for (int i = 0; i < rn; i++) l[i] = rl[i];
+    dc_hw_report(l, rn);
+}
 
 static void *watch(void *arg) {
     (void)arg;
@@ -21,15 +41,7 @@ static void *watch(void *arg) {
         uint32_t b = dc_hw_beat;
         if (b != last) { last = b; still = 0; continue; }
         if (++still != (b ? 6 : 25)) continue;          /* no frame at all: report after 25 s */
-        const irq_context_t *c = &main_thd->context;
-        char l[3][48];
-        snprintf(l[0], sizeof l[0], "HANG: no new frame (beat %lu)", (unsigned long)b);
-        snprintf(l[1], sizeof l[1], "PC %08lx  PR %08lx", (unsigned long)c->pc, (unsigned long)c->pr);
-        snprintf(l[2], sizeof l[2], "SP %08lx  SR %08lx", (unsigned long)c->r[15], (unsigned long)c->sr);
-        printf("%s | %s | %s\n", l[0], l[1], l[2]);
-        vid_set_start(0);
-        for (int y = 380; y < 470; y++) for (int x = 0; x < 640; x++) vram_s[y * 640 + x] = 0;
-        for (int i = 0; i < 3; i++) bfont_draw_str(vram_s + (384 + i * 28) * 640 + 24, 640, 1, l[i]);
+        thd_list_report(b);
     }
     return NULL;
 }
@@ -37,11 +49,12 @@ static void *watch(void *arg) {
 void dc_hw_report(const char *const *l, int n) {
     for (int i = 0; i < n; i++) printf("%s%s", l[i], i + 1 < n ? " | " : "\n");
     vid_set_start(0);
-    for (int y = 352; y < 476; y++) for (int x = 0; x < 640; x++) vram_s[y * 640 + x] = 0;
-    for (int i = 0; i < n && i < 4; i++) bfont_draw_str(vram_s + (356 + i * 28) * 640 + 24, 640, 1, l[i]);
+    int y0 = 476 - n * 26 - 4;
+    for (int y = y0; y < 476; y++) for (int x = 0; x < 640; x++) vram_s[y * 640 + x] = 0;
+    for (int i = 0; i < n; i++) bfont_draw_str(vram_s + (y0 + 2 + i * 26) * 640 + 4, 640, 1, l[i]);
 }
 void dc_hw_watch_start(void) {
     main_thd = thd_get_current();
     kthread_t *t = thd_create(1, watch, NULL);
-    if (t) thd_set_prio(t, PRIO_DEFAULT + 2);
+    if (t) thd_set_prio(t, 1);                       /* above every port thread: a spinning thread cannot starve it */
 }
