@@ -250,7 +250,9 @@ build/hot_eff.txt: src/mem/hot.txt src/mem/demote.txt
 # Makefile is a prerequisite: the COLDSPLIT command is part of the split (b44 added --order; a cold.ld made before kept the objs.list order)
 # cold.ld places the cold game objects through the symlink farm build/cold.lnk (one sorted pattern per tier segment; ld
 # took ~150 s for one statement per object); build/cold.objs = objs.list naming each cold object by its link (link line)
-build/cold.ld build/cold.objs &: build/game/objs.list build/hot_eff.txt build/pinned.txt tests/mem/coldsplit.py src/mem/cold_order.txt Makefile
+# $(VU1_OBJS): coldsplit reads their .text.<fn> section sizes (--objdir build/obj/vu1); b91 ran it before the VU1
+# objects were rebuilt and 5 VU1 programs straddled a page (coldcross)
+build/cold.ld build/cold.objs &: build/game/objs.list build/hot_eff.txt build/pinned.txt tests/mem/coldsplit.py src/mem/cold_order.txt Makefile $(VU1_OBJS)
 	$(COLDSPLIT)
 COLD_LD  = build/cold.ld
 COLD_LDF = KOS_LDFLAGS="$(subst $(KOS_BASE)/utils/ldscripts/shlelf.xc,$(abspath build/cold.ld),$(KOS_LDFLAGS))"
