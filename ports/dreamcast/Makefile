@@ -645,7 +645,7 @@ input-padtest:
 DIST_VARS = TRACE=0 MOVIES=1 DIAG=0 WATCH= DBGRING= SQCHECK= WDDUMP= PAD= FPUDETECT= DEVHEAP= ADXFTRACE= VU1PROF= HEAPLOG= GSDISP= PROF=0 NOSTATS=1
 dist:
 	$(MAKE) $(DIST_VARS) $(TARGET) assets $(ST)/ovl
-	python3 tools/make_gdi.py $(TARGET) $(DISC) build/dist --layout compact
+	python3 tools/make_gdi.py $(TARGET) $(DISC) build/dist --layout end
 	python3 -I assets/tools/disc_budget.py $(DISC) --boot build/dist/1ST_READ.BIN
 	python3 tools/validate_gdi.py build/dist $(DISC) --full --cap 700000000
 .PHONY: assets gdi run dist test_vu0
