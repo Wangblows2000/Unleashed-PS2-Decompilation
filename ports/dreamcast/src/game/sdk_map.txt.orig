@@ -1,0 +1,110 @@
+# PS2 SDK / libc functions (not decompiled) -> Dreamcast newlib/platform equivalents.
+# Format: <PS2 address> <DC symbol>  # evidence. Add only after checking the disassembly.
+0x00681890 strcmp   # src/platform/dc_strfast.c (the link's only strcmp). EE-optimised newlib strcmp: 8/16-byte aligned word compare with 0x0101../0x8080.. NUL test, byte loop tail (show_asm.py 0x00681890)
+# CRI ADXF (library excluded from decomp) -> Dreamcast replacement src/platform/cri_adxf_dc.c.
+# Evidence: call sites/arguments in OnePs2Afs_InitAndWait 0x00504D20 and PS2Skeleton_vfunc08 callbacks (STRONG HYPOTHESIS, see cri_adxf_dc.h).
+0x006A03A8 ADXF_LoadPartitionNw
+0x006A0D90 ADXF_GetPtStat
+0x006A15C8 ADXF_Open
+0x006A1BF0 ADXF_OpenAfs
+0x006A1D38 ADXF_Close
+0x006A2370 ADXF_ReadNw
+0x006A29F8 ADXF_GetFsizeSct
+0x006A2AC0 ADXF_GetFsizeByte  # lock 6A34A0; 6A2B38 byte size of stm (NULL -> -3; DC returns -1, never NULL here); unlock 6A34B8 (file driver op 0x502170)
+0x006A2D00 ADXF_GetStat
+0x006A2C98 ADXF_GetNumReadSct   # lock; adxf_GetNumReadSct: NULL -> error E9040831 (0x831418), returns adxf+0x1C
+0x006A16B8 ADXF_DcIsOpenDone    # lock; 0x6A16F0: NULL -> E2005121504, else stm(adxf+4) b49==0 && b4D!=0 (open finished); original name unknown
+0x0067ECC8 __wrap_memset   # (syms.ld aliases bypass ld --wrap: name the wrap, src/platform/dc_memfast.c) EE-optimised newlib memset: a0 dst, a1 masked to byte and replicated (dsll 8/or), a2 count, 16-byte aligned fast path (show_asm.py 0x0067ECC8)
+# EE newlib/fdlibm, identified from disassembly (argument use, loop shape, constants); same C signatures on SH-4 newlib.
+0x0067E998 memchr   # a0 buf, a1 byte, a2 count; quad pxor/psubb scan, returns ptr or 0
+0x0067EA78 memcmp   # quad compare then byte loop, returns byte difference
+0x00680CC0 setjmp   # EE newlib setjmp: sq s0-s7 fp, swc1 f24-f31, sq sp ra into a0, v0 = 0 (show_asm.py 0x00680CC0). Decomp C callers (sqstd_rex_compile 0x0015BE80); translated call sites get it inline (tools/mips2c.py SETJMP)
+0x00680D18 dc_mips_longjmp   # EE newlib longjmp: lq s0-s7 fp, lwc1 f24-f31, lq sp ra from a0, v0 = a1 ?: 1, jr ra (show_asm.py 0x00680D18). src/platform/dc_mips_rt.c
+0x00681700 strchr   # NUL-terminated scan, returns ptr if byte==c else 0
+0x006819D8 strcpy   # copies until NUL, returns original dst
+0x00681AF0 strlen   # zero-byte detect scan, returns end-start
+0x00681C28 strncat  # strlen scan of dst then copy up to n, writes NUL
+0x00681DD8 strncmp  # n==0 -> 0; 16/8-byte compare with NUL detect
+0x00681F90 strncpy  # copy until NUL, zero-pad remainder, returns dst
+0x006767D0 asinf    # fdlibm e_asinf constants pio2_hi/lo, |x|>1 -> NaN
+0x00676B68 atan2f   # f12=y f13=x, x==1 tail-calls atanf, pi 0x40490FDA
+0x006772D8 log10f   # exponent k, logf of mantissa, log10_2hi/lo
+0x006773B0 powf     # fdlibm e_powf special cases y==1/2/0.5/-1
+# PS2 SDK libkernel timer module (EE Timer1 hardware) -> src/platform/dc_ps2timer.c (same units: EE bus clock).
+0x0068A3B8 dc_GetTimerSystemTime   # reads T1 COUNT 0x10000800 + overflow count, shifts by prescale, DI/EI (show_asm)
+0x0068A170 dc_TimerBusClock2USec   # u64 clocks -> sec/usec via 0x08CA0000 (147456000) and 1000000 (15625<<6)
+0x00689280 dc_InitTimer            # allocs 128 alarm slots, AddIntcHandler(10, 0x6893E0), programs T1 (0x10000810)
+# PS2 IOP boot (SIF) -> src/platform/dc_ps2iop.c. Identified from the original boot function func_004FE580
+# (call order, IOPRP310.IMG / *.IRX path strings at 0x8159F0-0x815B40) and the callees' bodies.
+0x0065B9A8 dc_sceSifInitRpc      # DI, sceSifInitCmd (0x65B248: SetDChain+AddDmacHandler), 3x AddCmdHandler
+0x00670698 dc_sceCdInit          # called with 0 before RebootIop and again after reboot
+0x00661B18 dc_sceSifRebootIop    # arg = "cdrom0:\PS2ROOT\MODULES\IOPRP310.IMG;1", polled until nonzero
+0x00661AC8 dc_sceSifSyncIop      # no args, polled until nonzero after RebootIop
+# 0x00660D78 = sceSifLoadFileReset (LOADFILE bind flag 0x77C030 = -1, clear 4 bytes): ORIGINAL runs (was mislabelled InitIopHeap)
+0x0065D508 dc_sceSifLoadFileInit
+0x00671270 dc_sceCdMmode         # arg 2 = SCECdDVD
+# 0x00660698 = sceSifInitIopHeap (sceSifBindRpc 0x80000003 loop, served by dc_rpc_iop.c IOPHEAP): ORIGINAL runs (was mislabelled FsReset)
+0x006615E8 dc_sceSifLoadModule   # (path "*.IRX", 0, 0) x7
+0x00659750 dc_kputs              # sw a0,0(sp); Deci2Call(0x10, sp) = DECI2 TTY put string (printf backend)
+# PS2 GS path / DMAC hardware setup -> src/platform/dc_ps2gs.c
+0x00671E10 dc_sceGsResetPath     # VIF0/VIF1 FBRST (0x10003C10/0x10003C20), VU0 FBRST vi28 |= 0x200, GIF reset packet to 0x10005000
+0x006715A8 dc_sceDmaReset        # D_CTRL 0x1000E000 / D_STAT 0x1000E010 setup, called with 1 at boot
+0x00671C70 dc_sceGsResetGraph    # mode 0/5: GParam fields + CSR reset + GsPutIMR + SetGsCrt (syscall 2); mode 1: CSR flush
+0x00658AB0 dc_ps2_dcache_wbinv  # EE kernel: index loop cache 0x10 (IXLTG)+mfc0 TagLo, cache 0x14 (IXWBIN) for lines in [a0,a1]
+0x00658BF0 dc_ps2_dcache_inv    # EE kernel: same loop with cache 0x16 (IXIN)
+0x00658960 dc_ps2_sbrk       # newlib sbrk: brk at 0x77BF64 (lui 0x78/-0x409C), bound by EndOfHeap 0x658240, ENOMEM via __errno 0x67CBF8, DI/EI when Status.EIE (show_asm)
+0x0065C150 dc_sceSifBindRpc      # binds rpc_number (a1); callers poll cd->server (+0x24) e.g. scePadInit 0x66DC58 (0x80000100/101)
+0x0065C330 dc_sceSifCallRpc      # a0 cd,a1 fno,a2 mode,a3 send,t0 ssize,t1 recv,t2 rsize,t3 end_func, 0xC0(sp)=end_param -> cd+0x20; 75 callers
+0x0065C530 dc_sceSifCheckStatRpc # pkt_addr && rpc_id match && pkt flag&1 -> 1 else 0
+# CRI Sofdec (MWSFD, library excluded from decomp) -> Dreamcast movie player src/movie/dc_mwsfd.c (docs/MOVIE.md).
+# Evidence: the only game caller is the movie wrapper 0x00240650..0x00240E10 (used by MovieManager 0x0023B9F0..);
+# names from CRI error strings in the bodies/callees (build-movie/probe/sfdx.py), argument use from the wrapper's decomp.
+0x006A59A8 dc_mwPlySetCbFunc        # j 0x006C5008; 0x00240650 registers the empty callback 0x00240590 (arg 0)
+0x006D7B58 dc_mwPlyInitSfdFx        # 0x00240650: 0x20-byte init param {float vhz (59.94/50/60 by video mode), ...}
+0x006D3F08 dc_mwPlyCalcWorkCprmSfd  # 0x00240650: returns work size for the 0x3C-byte create param; wrapper Heap_Allocs it
+0x006D4F08 dc_mwPlyCreateSofdec     # 0x00240650: create param (+0x18 work, +0x1C size) -> handle stored at wrapper+0
+0x006D5510 dc_mwPlyDestroy          # "E2053005 forgot free."; 0x00240990 (work freed by the wrapper afterwards)
+0x006D7F08 dc_mwPlyFinishSfdFx      # 0x00240990 after Destroy, no arguments
+0x006DA170 dc_mwPlyGetStat          # 0x00240AE0: 1 prep, 2 playing, 3 play end, 4 error -> wrapper+0x70 flags
+0x006D61B0 dc_mwPlyGetCurFrm        # 0x00240A30: 0xA0-byte frame object, word 0 = frame buffer (0 = no new frame)
+0x006D6B50 dc_mwPlyRelCurFrm        # 0x00240A30 after the frame push
+0x006D88A8 dc_mwPlyStartFname       # 0x00240B80: "PS2_MOV/<dir>/<name>.sfd" (MovieManager "%s/%s")
+0x006D8D20 dc_mwPlyStop             # "mwSfdStop" strings; 0x00240BD0
+0x006D8E08 dc_mwPlyPause            # 0x00240C00 (h, switch)
+0x006D8690 dc_mwPlyIsPause          # "SFD_GetPaStat"; 0x00240C30
+0x006DA728 dc_mwPlyGetTime          # 0x00240C70/CD0/D20: (h, &count, &scale) -> count*1000/scale ms etc.
+0x006D9C68 dc_mwPlySetAudioCh       # 0x00240D80 (MovieManager SetSfdCh)
+0x006D9CF0 dc_mwPlyGetAudioCh       # 0x00240DB0 (MovieManager GetSfdCh); calls mwPlyGetSfdHn 0x006D9A40
+0x006DA858 dc_mwPlySetOutVol        # 0x00240DE0
+# Movie wrapper frame push (game code, decomp src/gameplay/s21_func_00240E10.cpp): flips +0x80, FlushCache, IPU CSC DMA
+# copy 0x00240410 (PS2 IPU registers 0x1000B000/B400) into the RGBA buffer, selects that buffer's GS upload packet.
+# Replaced: the DC frame already is a PVR YUV422 texture -> bound to the texture object's TEX0.TBP0 (docs/MOVIE.md).
+0x00240E10 dc_mwsfd_frame_push
+# Code-overlay loader (MWo3 PS2ROOT/BIN/*.BIN, tools/overlays.py, src/platform/dc_overlay.c). func_0053B870(path, buf):
+# jal 0x53B900 (open/size/read/close -> n), blez n -> return 0, FlushCache(0) / FlushCache(2) (jal 0x6584E0), memset(buf + n,
+# 0, hdr[+0x14]) (jal 0x67ECC8), jal 0x539FB0(hdr[+0x18], hdr[+0x1C], 0, 0) (static-init table), return 1. Callers:
+# func_000E8C10 at 0xE8C5C (ENM_DAY / ENM_NIGH, buffer func_000E8D90(1) = 0x8CEA00) and 0xE8D14 (boss table 0x754640,
+# buffer func_000E8D90(2) = 0x983B00). Replaced: same steps, plus attaching the AOT-translated SH-4 image BIN/<NAME>.SH4.
+0x0053B870 dc_overlay_load
+# Game termination -> src/platform/dc_heapcfg.c (docs/ABI_AUDIT.md section 22): print caller + stack code words, halt.
+0x0067B560 dc_game_abort   # EE newlib abort(): jal 0x680FD0 (raise, a0=6 SIGABRT) then jal 0xD0218 (_exit, a0=1); 185 callers (MSL fprintf(stderr) + abort)
+0x00662B58 dc_game_exit    # Exit(status): jal 0x662A98 (j 0x661F00 -> InitTLB 0x661F40, mtc0) then j 0x657E80 (addiu v1,4; syscall = Exit); callers _exit 0xD0218, _kill 0x658A38
+# CRI ADXPS2 lock / unlock (CRI middleware, no decomp source; bin2asm) -> src/platform/cri_adxlock_dc.c: the same EE thread
+# syscalls in the same order through dc_ps2k_thread_call (~3.3k pairs/s in Dragon Road, 8 syscalls per pair). Evidence:
+# bin2asm disassembly (build/game/bin2asm/asm/func_<addr>.cpp); syscall stubs 0x658150 = 0x2F GetThreadId, 0x6580F0 =
+# 0x29 ChangeThreadPriority, 0x658160 = 0x30 ReferThreadStatus, 0x6581D0 = 0x37 SuspendThread, 0x6581F0 = 0x39
+# ResumeThread (li v1, N; syscall). Differential test against the translation: tests/asm_c/test_cri_adxlock.sh.
+0x006A4CF0 dc_cri_adxps2_lock         # nest *0x784D20; at 0: GetThreadId, ChangeThreadPriority(id, *0x784CF0) -> *0x78C610, id -> *0x78C614, 0x6A54E8(*0x784D78); nest+1
+0x006A4D78 dc_cri_adxps2_unlock       # --nest; at 0: 0x6A5550(*0x784D78), GetThreadId, ChangeThreadPriority(id, *0x78C610); nest < 0 -> 0 (returns the unclamped value)
+0x006A54E8 dc_cri_adxps2_resume_srv   # tid 0 -> 0; ReferThreadStatus; status 8 / 0xC -> ResumeThread(tid) else 0
+0x006A5550 dc_cri_adxps2_suspend_srv  # tid 0 -> 0; ReferThreadStatus; status 8 / 0xC -> 0 else SuspendThread(tid)
+0x006C4808 dc_cri_sj_lock             # fn = *0x8BC8C0; 0 -> return 0x8BC8C0; jalr fn(*0x8BC8C4, a1..); *0x7A2320 == 0 -> *0x7A2324 = a0 (beql); ++*0x7A2320 returned
+0x006C4868 dc_cri_sj_unlock           # *0x8BC8C8 == 0 -> 0; --*0x7A2320; 0 -> owner != a0: jal 0x6C4A28(0x8363A0, owner, a0, ..); owner = 0; jalr *0x8BC8C8(*0x8BC8CC, a1, a0, ..)
+# SJ lock / unlock owner thunks, 24 bytes each (bin2asm: addiu sp,-16; addiu a0,zero,N; sd ra; ld ra; j 0x6C4808 / 0x6C4868;
+# addiu sp,16 in the delay slot): owner id N replaces the caller's a0, a1.. pass through. Native: SJ_THUNK, cri_adxlock_dc.c.
+0x006C48F8 dc_cri_sj_lock_o1          # a0 = 1 -> dc_cri_sj_lock
+0x006C4928 dc_cri_sj_lock_o2          # a0 = 2 -> dc_cri_sj_lock
+0x006C4958 dc_cri_sj_lock_o4          # a0 = 4 -> dc_cri_sj_lock
+0x006C4910 dc_cri_sj_unlock_o1        # a0 = 1 -> dc_cri_sj_unlock
+0x006C49A0 dc_cri_sj_unlock_o2        # a0 = 2 -> dc_cri_sj_unlock
+0x006C49D0 dc_cri_sj_unlock_o4        # a0 = 4 -> dc_cri_sj_unlock

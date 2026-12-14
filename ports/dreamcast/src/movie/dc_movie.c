@@ -270,7 +270,7 @@ static int decode_one(dcmv *m, int emit, uint64_t clk) {
     if (emit) {
         int32_t pts = (int32_t)((uint64_t)m->next_frame * m->per_num * 1000000u / m->per_den), dr = pts - (int32_t)clk;
         m->shown_frame = m->next_frame;
-        m->st_.shown++;
+        m->st_.shown++; { extern volatile uint32_t dc_hw_beat __attribute__((weak)); if (&dc_hw_beat) dc_hw_beat++; }
         if (m->state == DCMV_PLAYING) {
             if (dr < m->st_.drift_min_us) m->st_.drift_min_us = dr;
             if (dr > m->st_.drift_max_us) m->st_.drift_max_us = dr;
