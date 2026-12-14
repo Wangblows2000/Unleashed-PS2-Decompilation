@@ -36,9 +36,6 @@ unsigned dc_cold_l2_grow(uint32_t vram_free);
 uint32_t dc_cold_l2_release(uint32_t bytes);        /* any slot (the movie player) */
 uint32_t dc_cold_l2_release_idle(uint32_t bytes);   /* only slots holding nothing unique: empty, or a page a frame also holds (before textures) */
 uint32_t dc_cold_l2_release_keep(uint32_t bytes);   /* any slot, unused-for-64-flips pages first, but 8 slots with a page no frame holds stay */
-/* AICA sound RAM L3 (dc_cold.c "L3"): the sound code gives back every slot overlapping [off, off + len) before it writes
- * there (thread context; waits only for the cache's own G2 transfers on those slots). No-op without slots. */
-void dc_cold_l3_release_range(uint32_t off, uint32_t len);
 
 #ifdef __cplusplus
 }

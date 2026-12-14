@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """Gameplay disc faults -> a phase file for coldtiers.py (memory plan item 6).
 
-usage: faultphase.py ELF OUT.tsv RUN_DIR [RUN_DIR ...] [--src disc,l3] [--all]
+usage: faultphase.py ELF OUT.tsv RUN_DIR [RUN_DIR ...] [--src disc,l2] [--all] [--trace PAGES.txt]
   RUN_DIR  tools/input/run_script.py output (serial_fields.txt: field<TAB>line)
-dc_cold.c prints "cold: pi PAGE VA SRC" for every page-in that is not an L2 hit (SRC disc / l3; all page-ins in
-DC_VM_FAULTLOG builds, SRC l2 too). VA = the faulting address (dc_vm_fault_va): a function entered, or a return / literal
+dc_cold.c prints "cold: pi PAGE VA SRC" for every page-in from the disc (SRC disc) or an L2 victim slot (l2, i15+;
+head hits too in DC_VM_FAULTLOG builds; b64-b67 also l3). VA = the faulting address (dc_vm_fault_va): a function entered, or a return / literal
 inside one. A fault counts when it falls in stage play: between "cold: play start" and "cold: play end" lines
 (dc_cold.c play_watch, i14+), or, in serials without them, after a "cold: rate" line whose core is pinned ("core N/M
 pinned", N > 0: play_watch pins only in play) and before the next rate line that is not. --all: every fault.
-Rows: count 0 0 size 1 name (count = disc page-ins entering the function), most first; prints per run: faults counted,
+Rows: count 0 0 size 1 name (count = page-ins entering the function), most first; --trace: the pages of the play
+page-ins in order, one per line, all runs (tests/mem/l2sim.py trace); prints per run: faults counted,
 functions, pages. The function list is exact for the code that pages in (unlike PROF sampling, which a disc-bound
 game rarely catches running the code it waits for)."""
 import sys, os, re, bisect, subprocess, collections
@@ -23,7 +24,9 @@ def syms_of(elf):
 
 def main():
     a = sys.argv[1:]
-    srcs = {'disc', 'l3'}
+    srcs = {'disc', 'l2', 'l3'}
+    trace = None
+    if '--trace' in a: i = a.index('--trace'); trace = open(a[i + 1], 'w'); del a[i:i + 2]
     if '--src' in a: i = a.index('--src'); srcs = set(a[i + 1].split(',')); del a[i:i + 2]
     every = '--all' in a
     if every: a.remove('--all')
@@ -48,6 +51,7 @@ def main():
             if not m or not play or m.group(3) not in srcs: continue
             va = int(m.group(2), 16); i = bisect.bisect_right(addrs, va) - 1
             n += 1; pages[int(m.group(1))] += 1
+            if trace: trace.write('%s %s\n' % (m.group(1), m.group(3)))
             if i >= 0 and va < syms[i][0] + max(syms[i][1], 2):
                 cnt[syms[i][2]] += 1; size[syms[i][2]] = syms[i][1]; fn.add(syms[i][2])
         print('faultphase: %s: %d play page-ins (%s), %d functions, %d pages%s' % (run, n, ','.join(sorted(srcs)), len(fn), len(pages),
