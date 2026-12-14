@@ -281,6 +281,14 @@ static uint32_t *fpin;
  * store + restore 3.0 -> 2.4. */
 #define KEEP_MAX (512u << 10)
 static uint32_t *fkh;
+/* Kept copies age (i18). g84 DR steady play: 20 stores / 18 restores per 2 s, every one within 16 stores of the page's
+ * previous eviction (VU1 / VIF packet and model pages, the same 3-5 pages 8-10 times per 2 s), 16 of the 20 a full 3.5-4 ms
+ * compress: the budget was full (37 copies, 509-511 KiB, clean +0 / changed +0-4 per window) with copies of pages that
+ * had stayed resident since their restore. fkt: zs.stored when the frame's copy was kept; a restore that finds the budget
+ * full drops copies kept KEEP_AGE or more stores ago (oldest first) until its own fits. Same budget, used by the pages
+ * that come back. */
+static uint16_t *fkt;
+#define KEEP_AGE (zn > 64u ? zn : 64u)
 static uint32_t *fks;                   /* per frame: 16 sub-block hashes of the retained copy (NSUBB); kchg: changed re-evictions
                                          * by changed 4 KiB sub-blocks ("anon: kchg"), for a per-sub-block store */
 static uint32_t kchg[17];
@@ -387,6 +395,23 @@ static void zr_unkeep(region_t *r, uint32_t page) {     /* resident page: free i
     zs.kcur--; zs.kbytes -= zr_len(h);
     zr_drop(h);
     r->czh[page] = 0;
+}
+static uint32_t kage;                   /* census: copies dropped for age (kept_trim) */
+static void kept_trim(uint32_t need) {                  /* aged copies out, oldest first, until need more bytes fit (IRQs off) */
+    while (fkt && zs.kbytes + need > KEEP_MAX) {
+        unsigned best = ~0u; uint16_t ba = 0;
+        for (unsigned i = 0; i < zn; i++) {
+            uint32_t own = fown[i];
+            if (own == NOWN) continue;
+            const region_t *q = &reg[own >> 16];
+            if (q->kind != K_ANON || q->ashift != 16 || !q->czh || !q->czh[own & 0xFFFFu] || !q->apt[own & 0xFFFFu]) continue;
+            uint16_t a = (uint16_t)(zs.stored - fkt[i]);
+            if (a >= KEEP_AGE && a >= ba) { ba = a; best = i; }
+        }
+        if (best == ~0u) return;
+        zr_unkeep(&reg[fown[best] >> 16], fown[best] & 0xFFFFu);
+        kage++;
+    }
 }
 static void dz_free(region_t *r, uint32_t pg) {         /* free the delta of a DELTA-DROPPED page (IRQs off) */
     uint16_t h = r->czh[pg];
@@ -1157,8 +1182,10 @@ static uint32_t zr_restore(region_t *r, uint32_t off, int purge, int pf) {   /* 
         if (pth[h]) pt_apply(pth[h], ptm[h], f, ab);
         if (purge) for (uint32_t a = f; a < f + DC_VM_FRAME; a += 32) __asm__ volatile("ocbp @%0" :: "r"(a) : "memory");
     }
+    if (h != DC_ZR_ZERO && fkh && zs.kbytes + zr_len(h) > KEEP_MAX) kept_trim(zr_len(h));   /* aged copies make room */
     if (h != DC_ZR_ZERO && fkh && zs.kbytes + zr_len(h) <= KEEP_MAX) {   /* keep the copy: a clean re-eviction is free */
         fkh[fidx(f)] = ab_hash(ab, fks ? fks + NSUBB * fidx(f) : NULL);   /* the sums stored with the page: no hashing here */
+        if (fkt) fkt[fidx(f)] = (uint16_t)zs.stored;
         zs.kcur++; zs.kbytes += zr_len(h);
     } else { zr_drop(h); r->czh[page] = 0; }
     r->apt[page] = f & 0x1FFFFFFFu;
@@ -2078,7 +2105,7 @@ int dc_vm_anon_pool(void *p, uint32_t bytes, int grain) {
     dc_vm_stats.anon_frames = bytes >> 16;
     if (g == DC_VM_FRAME && bytes >= 4 * DC_VM_FRAME && (fown = malloc((bytes >> 16) * 4))) {
         zn = bytes >> 16;
-        fref = calloc(zn, 1); fpin = calloc(zn, 4); fkh = calloc(zn, 4); fseen = calloc(zn, 2); fks = calloc(zn, 4 * NSUBB);
+        fref = calloc(zn, 1); fpin = calloc(zn, 4); fkh = calloc(zn, 4); fseen = calloc(zn, 2); fks = calloc(zn, 4 * NSUBB); fkt = calloc(zn, 2);
         { uint8_t *pb = calloc(zn, 10); if (pb) { pown = (uint32_t *)(uintptr_t)pb; flr = pown + zn; fprot = (uint8_t *)(flr + zn); fnzw = fprot + zn; } }
         if (dc_prof_dump) { ftrk = calloc(zn, 4); ftrt = calloc(zn, 2); }
         if (!fref || !fpin || !fkh || !fseen) { free(fown); free(fref); free(fpin); free(fkh); free(fseen); fown = NULL; fref = NULL; fpin = NULL; fkh = NULL; fseen = NULL; }
@@ -3010,13 +3037,13 @@ static void *anon_rate(void *a) {
             }
             uint32_t zms = (uint32_t)((cpu - l_cpu) / 1000000u), rms = (uint32_t)((rns - l_rns) / 1000000u);
             printf("anon: rate st %lu rs %lu drop %lu reread %lu /s (%lu/%lu/%lu/%lu in %lu ms) cpu %lu ms/s (zram %lu ms, reread %lu ms,"
-                   " max reread %lu ms) | file pages %u resident %u dropped, frames free %lu, reread fail %lu bad %lu, written %lu, delta %lu (%lu KiB) drops %lu rereads %lu big %lu | kept %lu (%lu KiB) clean re-evictions %lu changed %lu | store %lu pages %lu KiB in %lu zframes, nz %u | refills %lu/s (vector %lu/s) | squeeze %lu (found %lu), re-read waits %lu retries %lu, hot entries %lu (pages kept %lu)\n",
+                   " max reread %lu ms) | file pages %u resident %u dropped, frames free %lu, reread fail %lu bad %lu, written %lu, delta %lu (%lu KiB) drops %lu rereads %lu big %lu | kept %lu (%lu KiB) clean re-evictions %lu changed %lu aged out %lu | store %lu pages %lu KiB in %lu zframes, nz %u | refills %lu/s (vector %lu/s) | squeeze %lu (found %lu), re-read waits %lu retries %lu, hot entries %lu (pages kept %lu)\n",
                    (unsigned long)((st - l_st) * 1000u / ms), (unsigned long)((rs - l_rs) * 1000u / ms), (unsigned long)((dr - l_dr) * 1000u / ms),
                    (unsigned long)((rr - l_rr) * 1000u / ms), (unsigned long)(st - l_st), (unsigned long)(rs - l_rs), (unsigned long)(dr - l_dr),
                    (unsigned long)(rr - l_rr), (unsigned long)ms, (unsigned long)((zms + rms) * 1000u / ms), (unsigned long)zms, (unsigned long)rms,
                    (unsigned long)(fs.rr_max / 1000000u), fp, fd, (unsigned long)((abytes - aused) / DC_VM_FRAME + nafree), (unsigned long)fs.rr_fail, (unsigned long)fs.rr_bad, (unsigned long)fs.hashmiss,
                    (unsigned long)zs.dcur, (unsigned long)(zs.dbytes >> 10), (unsigned long)fs.ddrops, (unsigned long)fs.drr, (unsigned long)fs.dbig,
-                   (unsigned long)zs.kcur, (unsigned long)(zs.kbytes >> 10), (unsigned long)zs.khit, (unsigned long)zs.kmiss,
+                   (unsigned long)zs.kcur, (unsigned long)(zs.kbytes >> 10), (unsigned long)zs.khit, (unsigned long)zs.kmiss, (unsigned long)kage,
                    (unsigned long)zs.pcur, (unsigned long)(zs.bytes >> 10), (unsigned long)dc_zr_frames(), nz,
                    (unsigned long)((ma - l_ma) * 1000u / ms), (unsigned long)((mv - l_mv) * 1000u / ms), (unsigned long)zs.squeeze,
                    (unsigned long)zs.squeezed, (unsigned long)fs.rr_wait, (unsigned long)fs.rr_retry, (unsigned long)fh.add, (unsigned long)fh.kept);

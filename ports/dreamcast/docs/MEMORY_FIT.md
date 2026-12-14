@@ -1925,6 +1925,36 @@ reproduce a lost write on b76 code. The next ng67b serial names the page's last 
 dc_vm_vraw_grow does not retry until vram_free is 64 KiB above the lowest value seen since the failure, or 64 grow calls
 have passed. "anon: raw ... grow failed N".
 
+### 19.24 Kept copies age out (2026-12-14, i18)
+
+**Steady-play ANON CPU** (g84 DR, 2 s windows f9300-10830): about 63 ms/s, made of:
+- stores: 9/s × 3.5-4 ms (31 ms/s);
+- restores: 9/s × 1.4 ms (13 ms/s);
+- patched 4 KiB sub-blocks: 62/s × 0.26 ms (16 ms/s).
+
+**Every eviction in those windows was a ping-pong.** All had a reuse distance under 16 stores. The pages were the same
+3-5 VU1/VIF packet and model pages, restored 8-10 times per 2 s (restore PCs dc_vu1_vif1_run, vif_unpack, qcopy,
+dc_gs_gif_stream). LIRS keeps those misses near the minimum the pool allows: the working set is 2-3 frames over it.
+
+**What made the misses expensive:** 16 of every 20 stores were full compresses.
+- The kept-copy budget was full: 36-37 copies, 509-511 KiB of 512.
+- Per window, clean re-evictions rose by 0 and changed ones by 0-4. The copies belonged to pages that had stayed
+  resident since their restore, not to the pages that cycle.
+
+Night (g84 n3c) shows the same pattern: kept 497-504 KiB, every eviction under 16 stores.
+
+**Change.** fkt[frame] records zs.stored when the copy was kept. When a restore finds the budget full, it drops copies
+kept KEEP_AGE (max(zn, 64)) or more stores ago, oldest first, until its own copy fits. The budget size is unchanged;
+it now goes to the pages that come back, so their re-evictions become clean (hash only, about 0.3 ms) or patches
+instead of 3.5-4 ms full compresses.
+- New census field: "anon: rate ... kept N (K KiB) clean re-evictions C changed G aged out A".
+- deltatest:
+  - kept_age: aged copies go, fresh ones stay, kbytes stays consistent;
+  - kept_age_contents: contents unchanged, a store and restore after the drop are exact;
+  - stress_after_age: the model-checked stress continues and verifies every slot;
+  - 78/78 pass.
+- Measure on the next gate: in steady DR, full stores per window, and clean + patched re-evictions.
+
 ## 21. Main RAM map at Dragon Road gameplay, ranked reductions, i12 (2026-12-13; b53 serial + ELF + code)
 
 **Sources.**

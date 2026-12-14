@@ -614,6 +614,61 @@ int main(int argc, char **argv) {
               (unsigned long)bad_p, (unsigned long)bad_s, (unsigned long)bad_w, (unsigned long)bad_g, (unsigned long)bad_e, ver[bad_p][bad_s], (unsigned long)bad_it,
               sid >= 0 ? (unsigned long)reg[sid].apt[bad_p] : 0ul, sid >= 0 ? reg[sid].czh[bad_p] : 0u, sid >= 0 && reg[sid].spi ? reg[sid].spi[bad_p] : 0u,
               sid >= 0 && reg[sid].rti ? reg[sid].rti[bad_p] : 0u);
+        {   /* kept copies age (kept_trim): copies kept KEEP_AGE+ stores ago go, oldest first, fresher ones stay; the pages'
+             * contents and later stores are unaffected */
+            static uint8_t aged[256];
+            unsigned nk = 0, na = 0, gone = 0, kept = 0;
+            const uint32_t VA6 = 0x16000000u, NK = 4;        /* 4 full pages (no SP), stored and restored whole: kept copies */
+            int kid = dc_vm_add_anon(VA6, NK * PGB), o;
+            #define KV(q_, w_) (((w_) & 15u) ? 0u : (q_) * 100000u + (w_) + 1u)
+            for (uint32_t q = 0; kid >= 0 && q < NK; q++) { reg[kid].spx[q] = 255; for (uint32_t w = 0; w < 16384; w += 16) wrw(VA6 + q * PGB + 4 * w, KV(q, w)); }
+            o = irq_disable();
+            for (uint32_t q = 0; kid >= 0 && q < NK; q++) if (reg[kid].apt[q]) { unsigned i = fidx(reg[kid].apt[q]); fpin[i] = 0; zr_store(i, 1); }
+            tlb_flush_dyn();
+            irq_restore(o);
+            for (uint32_t q = 0; kid >= 0 && q < NK; q++) (void)rdw(VA6 + q * PGB + 64);   /* restored whole: copies kept */
+            o = irq_disable();
+            for (unsigned i = 0; i < zn && i < 256; i++) {
+                aged[i] = 0;
+                uint32_t own = fown[i];
+                if (own == NOWN || reg[own >> 16].kind != K_ANON || reg[own >> 16].ashift != 16 || !reg[own >> 16].czh) continue;
+                if (!reg[own >> 16].czh[own & 0xFFFFu] || !reg[own >> 16].apt[own & 0xFFFFu]) continue;
+                if (nk++ & 1) fkt[i] = (uint16_t)zs.stored; else { fkt[i] = (uint16_t)(zs.stored - KEEP_AGE - 5u - i); aged[i] = 1; na++; }
+            }
+            uint32_t k0 = kage, kb0 = zs.kbytes;
+            kept_trim(KEEP_MAX);                         /* more than the budget: every aged copy goes */
+            uint32_t sum = 0;
+            for (unsigned i = 0; i < zn && i < 256; i++) {
+                uint32_t own = fown[i];
+                if (own == NOWN || reg[own >> 16].kind != K_ANON || reg[own >> 16].ashift != 16 || !reg[own >> 16].czh) continue;
+                uint16_t h = reg[own >> 16].apt[own & 0xFFFFu] ? reg[own >> 16].czh[own & 0xFFFFu] : 0;
+                if (aged[i]) gone += !h; else if (h) { kept++; sum += zr_len(h); }
+            }
+            irq_restore(o);
+            printf("INFO kept age: %u copies (%lu KiB), %u aged -> %u dropped, %u fresh kept (%lu KiB)\n", nk, (unsigned long)(kb0 >> 10), na, gone,
+                   kept, (unsigned long)(zs.kbytes >> 10));
+            CHECK("kept_age", na && gone == na && kage - k0 == na && kept == nk - na && zs.kbytes == sum, "copies %u aged %u dropped %u (%lu) fresh %u kbytes %lu sum %lu",
+                  nk, na, gone, (unsigned long)(kage - k0), kept, (unsigned long)zs.kbytes, (unsigned long)sum);
+            int okk = kid >= 0;                          /* contents, then a store (full compress for the copyless) and a restore */
+            for (uint32_t q = 0; okk && q < NK; q++) for (uint32_t w = 0; w < 16384 && okk; w++) okk &= rdw(VA6 + q * PGB + 4 * w) == KV(q, w);
+            o = irq_disable();
+            for (uint32_t q = 0; okk && q < NK; q++) if (reg[kid].apt[q]) { unsigned i = fidx(reg[kid].apt[q]); fpin[i] = 0; okk &= zr_store(i, 1) > 0; }
+            tlb_flush_dyn();
+            irq_restore(o);
+            for (uint32_t q = 0; okk && q < NK; q++) for (uint32_t w = 0; w < 16384 && okk; w++) okk &= rdw(VA6 + q * PGB + 4 * w) == KV(q, w);
+            CHECK("kept_age_contents", okk, "kid %d", kid);
+            if (kid >= 0) dc_vm_anon_release(VA6, NK * PGB);
+            #undef KV
+            for (uint32_t it = 0; it < 3000 && oks; it++) {   /* more stores and restores after the drops */
+                uint32_t p = (xr() & 3) ? xr() % 5u : xr() % NS, s = (xr() % 96u) * 10u + p % 10u, v = ver[p][s] == 255 ? 1u : ver[p][s] + 1u;
+                ver[p][s] = (uint8_t)v;
+                for (uint32_t w = 0; w < 13; w++) wrw(VA5 + p * PGB + s * 64u + 4 * w, SV(p, s, v, w));
+                if ((it & 511) == 511) { thd_sleep(15); pressure(1); }
+            }
+            for (uint32_t p = 0; p < NS && oks; p++) for (uint32_t s = 0; s < 1024 && oks; s++) SCHK(p, s, ITER + 1);
+            CHECK("stress_after_age", oks, "page %lu slot %lu word %lu: %08lx, model %08lx", (unsigned long)bad_p, (unsigned long)bad_s, (unsigned long)bad_w,
+                  (unsigned long)bad_g, (unsigned long)bad_e);
+        }
         {   /* page history (pev_add, printed by fatal_r): page 0 saw stores / restores, the release is recorded */
             int nst = 0, nrs = 0, nrel = 0;
             char hs[64]; unsigned hn = 0;
