@@ -213,6 +213,8 @@ GAME_WRAPS += func_00525A30
 GAME_WRAPS += func_00363200 func_001F9760
 # 0x587280 Havok ray hit path (bin2asm unit; CCollisionFilter thunk chain 0x1F3360 / 0x1F3260 collapsed)
 GAME_WRAPS += func_00587280
+# 0x611EC0 hkp3AxisSweep::castRay (bin2asm unit; marking / scan / DDA native, collector + allocator calls computed)
+GAME_WRAPS += func_00611EC0
 # 0x53FD00 wavelet block decode: hkaChunkCache sizing statistics (src/platform/dc_hkachunk.c, "hkachunk:" line)
 GAME_WRAPS += func_0053FD00
 GAME_WRAPS += $(if $(SQCHECK),func_0014B650 func_0014B7D0 func_00122000 func_0030A0C0 func_0030A2B0 func_00308580 func_0013EAD0)

@@ -95,6 +95,9 @@ static u32 s_tv(u32 a0, u32 a1, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32
 }
 static u32 s_rf(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);   /* test_rc stubs */
 static u32 s_rc(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
+static f32 s_swc(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);   /* test_sw3 stubs */
+static u32 s_sal(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
+static u32 s_sfr(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
 extern "C" u32 func_001F3360(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
 static void *resolve(u32 addr) {   /* vtable words: 0x00100000 | slot */
     switch (addr) {
@@ -105,10 +108,14 @@ static void *resolve(u32 addr) {   /* vtable words: 0x00100000 | slot */
     case 0x00100074: return (void *)s_rf;     /* test_rc: another collision filter */
     case 0x00100078: return (void *)s_rc;     /* test_rc: shape castRay */
     case 0x001F3360: return (void *)func_001F3360;   /* test_rc: CCollisionFilter thunk (translated) */
+    case 0x00100084: return (void *)s_swc;    /* test_sw3: ray collector */
+    case 0x00100088: return (void *)s_sal;    /* test_sw3: frame allocator push */
+    case 0x0010008C: return (void *)s_sfr;    /* test_sw3: frame allocator block pop */
     }
     printf("resolve: bad address %08x\n", addr); exit(2);
 }
 typedef struct { volatile u32 key; void *volatile fn; } dc_ic_t;
+extern "C" { dc_ic_t dc_rmemo[1024]; }   /* resolve memo (empty: every probe misses into the recording mips_resolve) */
 extern "C" {
 void *mips_resolve(u32 addr) { T(0x5E50 << 16); T(addr); return resolve(addr); }
 void *mips_resolve_w(u32 addr, u32 h1, u32 h2, u32 h3) { T(0x5E57 << 16); T(addr); T(h1); T(h2); T(h3); return resolve(addr); }
@@ -1370,5 +1377,99 @@ int test_rc(void) {
         }
     }
     printf("func_00587280: %ld candidates (%ld stub calls), %ld mismatches\n", n_, hits, bad);
+    return bad != 0;
+}
+
+/* ---- func_00611EC0 hkp3AxisSweep::castRay (translated) vs native: 0-40 objects with random quantised AABBs on three
+ * sorted endpoint lists (sentinel object 0 at both ends), 1-3 rays from a common from point (inside / outside the
+ * quantised range, axis-parallel components, negative directions), skip-flag handles, the input's own axis lists or
+ * the sweep's, a frame allocator that has room / overflows (vtable +0x1C) / empties a block (+0x20); collectors return
+ * fractions above / below the current one and NaN. Stubs record (collector, handle, ray, f12, f19), the allocator
+ * calls' arguments. Compared: memory, trace, v0 ---- */
+extern "C" {
+u32 func_00611EC0(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
+u32 __wrap_func_00611EC0(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
+}
+#define SWT_LO 0x00F00000u
+#define SWT_SZ 0x00040000u
+static f32 s_swc(u32 a0, u32 a1, u32 a2, u32, u32, u32, u32, u32, f32 f12, f32, f32, f32, f32, f32, f32, f32 f19) {
+    T(0x5C0C); T(a0); T(a1); T(a2); T(fbits(f12)); T(fbits(f19));
+    const u32 h = hsh(++ncall, a1 ^ (a2 << 8));
+    if ((h & 31) == 0) { const u32 u = 0x7FC00000u; f32 f; memcpy(&f, &u, 4); return f; }
+    return (f32)(h >> 8 & 0xFFFF) / 34000.0f;   /* < 2: a fraction >= 2 after a NaN never ends the DDA (original too) */
+}
+static u32 s_sal(u32 a0, u32 a1, u32 a2, u32 a3, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32) {
+    T(0xA110); T(a0); T(a1); T(a2); T(a3);
+    return SWT_LO + 0x38000u + 0x1000u * (++ncall & 3);
+}
+static u32 s_sfr(u32 a0, u32 a1, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32) {
+    T(0xF4EE); T(a0); T(a1); return hsh(++ncall, a1);
+}
+static u8 axS[SWT_SZ], axA[SWT_SZ];
+static void sw_put(u32 a, f32 f) { memcpy((void *)(uintptr_t)a, &f, 4); }
+int test_sw3(void) {
+    long bad = 0, n_ = 0, calls = 0;
+    for (u32 seed = 1; seed <= 30000; seed++) {
+        seedv = seed * 0xD6E8FEB86659FD93ull;
+        memset((void *)(uintptr_t)SWT_LO, 0, SWT_SZ);
+        const u32 sw = SWT_LO, in = SWT_LO + 0x200, cols = SWT_LO + 0x300, objs = SWT_LO + 0x1000, lists = SWT_LO + 0x2000, al = SWT_LO + 0x30000;
+        const u32 N = hsh(seed, 1) % 41, A = N + 1 + hsh(seed, 2) % 8;
+        const f32 sc = 100.0f;
+        for (int k = 0; k < 4; k++) { sw_put(sw + 0x40 + 4 * k, (hsh(seed, 3) & 1) ? 0.0f : 0.25f * (f32)(int32_t)(hsh(seed, 4 + k) % 9)); sw_put(sw + 0x60 + 4 * k, sc); }
+        for (int k = 0; k < 4; k++) { sw_put(0x007792A0u + 4 * k, 65000.0f); sw_put(0x00826F00u + 4 * k, 0.0f); sw_put(0x00826ED0u + 4 * k, 65536.0f); }
+        sw_put(sw + 0xDC, (hsh(seed, 9) & 3) ? 0.0f : 0.5f);
+        M32(sw + 0xA0) = objs; M32(sw + 0xA4) = A;
+        for (u32 o = 0; o <= N; o++) M32(objs + 16 * o + 0xC) = (SWT_LO + 0x20000 + 0x40 * o) | ((hsh(seed, 100 + o) & 7) == 0);
+        /* endpoint lists: per axis 2N + 2 sorted {u16 value, u16 object}, sentinels {0, 0} / {0xFFFF, 0} */
+        for (u32 k = 0; k < 3; k++) {
+            const u32 d = lists + 0x400 * k, n = 2 * N + 2;
+            u32 v[90], id[90];
+            v[0] = 0; id[0] = 0;
+            for (u32 o = 1; o <= N; o++) {
+                u32 lo = 1 + hsh(seed, 200 + 8 * o + k) % 64000, hi = lo + hsh(seed, 300 + 8 * o + k) % ((seed & 1) ? 9000 : 40000);
+                if (hi > 65000) hi = 65000;
+                if (hsh(seed, 400 + o) % 5 == 0) hi = lo;
+                v[2 * o - 1] = lo; id[2 * o - 1] = o; v[2 * o] = hi; id[2 * o] = o;
+            }
+            v[n - 1] = 0xFFFF; id[n - 1] = 0;
+            for (u32 i = 1; i + 1 < n; i++)   /* insertion sort of the inner endpoints */
+                for (u32 j = i; j > 1 && v[j - 1] > v[j]; j--) { u32 t = v[j]; v[j] = v[j - 1]; v[j - 1] = t; t = id[j]; id[j] = id[j - 1]; id[j - 1] = t; }
+            for (u32 i = 0; i < n; i++) M32(d + 4 * i) = v[i] | id[i] << 16;
+            M32(sw + 0xAC + 12 * k) = d; M32(sw + 0xAC + 12 * k + 4) = n;
+            M32(lists + 0x1000 + 12 * k) = d; M32(lists + 0x1000 + 12 * k + 4) = n;
+        }
+        const u32 nr = hsh(seed, 10) % 4;
+        for (int k = 0; k < 4; k++) sw_put(in + 4 * k, (hsh(seed, 11) % 7 == 0) ? 700.0f * (f32)(int32_t)(hsh(seed, 12 + k) % 3) - 20.0f : (f32)(hsh(seed, 16 + k) % 65000) / sc);
+        M32(in + 0x10) = nr; M32(in + 0x14) = SWT_LO + 0x400 + 4 * (hsh(seed, 20) % 4); M32(in + 0x18) = 32;
+        M32(in + 0x1C) = (hsh(seed, 21) & 3) ? 0 : lists + 0x1000;
+        for (u32 r = 0; r < nr; r++)
+            for (int k = 0; k < 4; k++) {
+                const u32 g = hsh(seed, 30 + 4 * r + k);
+                f32 t = (g & 7) == 0 ? *(f32 *)(uintptr_t)(in + 4 * k) : (f32)(g >> 8 & 0xFFFF) / sc;
+                sw_put(((SWT_LO + 0x400 + 4 * (hsh(seed, 20) % 4) + 32 * r) & ~15u) + 4 * k, t);
+            }
+        const u32 cst = 16 + 16 * (hsh(seed, 22) % 2);
+        for (u32 r = 0; r < 4; r++) { M32(cols + cst * r) = cols + 0xC0; }
+        M32(cols + 0xC0 + 0xC) = 0x00100084u;
+        M32(0x00872F58u) = al; M32(al) = al + 0x40; M32(al + 0x40 + 0x1C) = 0x00100088u; M32(al + 0x40 + 0x20) = 0x0010008Cu;
+        const u32 ar = SWT_LO + 0x31000, g = hsh(seed, 23) % 6;
+        M32(al + 0xC) = ar; M32(al + 0x14) = g == 1 ? ar : SWT_LO + 0x30F00; M32(al + 0x18) = g == 0 ? ar + 0x20 : ar + 0x4000;
+        memcpy(axS, (void *)(uintptr_t)SWT_LO, SWT_SZ);
+        u32 rv[2];
+        for (int v = 0; v < 2; v++) {
+            memcpy((void *)(uintptr_t)SWT_LO, axS, SWT_SZ);
+            ntr = 0; ncall = 0; h_sp = 0;
+            rv[v] = (v ? __wrap_func_00611EC0 : func_00611EC0)(sw, in, cols, cst, 0x5555u, 0x6666u, 0x7777u, 0x8888u, 1.5f, 2, 3, 4, 5, 6, 7, -8.5f);
+            if (!v) { memcpy(axA, (void *)(uintptr_t)SWT_LO, SWT_SZ); memcpy(trA, tr, ntr * 4); ntrA = ntr; }
+        }
+        n_++; calls += ncall;
+        if ((rv[0] != rv[1] || memcmp(axA, (void *)(uintptr_t)SWT_LO, SWT_SZ) || ntrA != ntr || memcmp(trA, tr, ntr * 4)) && bad++ < 6) {
+            u32 o = 0; while (o < SWT_SZ && axA[o] == ((u8 *)(uintptr_t)SWT_LO)[o]) o++;
+            u32 k = 0; while (k < ntr && k < ntrA && trA[k] == tr[k]) k++;
+            printf("611EC0 MISMATCH seed %u (N %u rays %u): v0 %08x/%08x trace %u/%u (first diff %u: %08x/%08x), mem diff at %08x\n", seed, N, nr, rv[0], rv[1],
+                   ntrA, ntr, k, k < ntrA ? trA[k] : 0, k < ntr ? tr[k] : 0, SWT_LO + o);
+        }
+    }
+    printf("func_00611EC0: %ld casts (%ld stub calls), %ld mismatches\n", n_, calls, bad);
     return bad != 0;
 }

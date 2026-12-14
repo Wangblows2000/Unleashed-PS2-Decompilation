@@ -10,7 +10,7 @@ cd "$(dirname "$0")/../.."
 PY=${GAMELINK_PY:-$HOME/src/venv/bin/python}
 if [ ! -e ../../orig/SLUS_218.46 ] || [ ! -x $PY ]; then echo "test_gamefast: SKIP (no ../../orig/SLUS_218.46 or $PY)"; exit 0; fi
 mkdir -p build; T=$(mktemp -d build/test_gamefast.XXXXXX); trap 'rm -rf $T' EXIT   # on disk: /tmp is a shared RAM tmpfs
-for a in 001FF820 001FF930 001FF940 001FF9A0 001E8710 002003A0 0028A8B0 001EF830 001FF1D0 001FF6F0 001FF5E0 001FF6B0 0060C890 0060CB60 0060A860 00289BA0 00289F10 0028D560 0028D5D0 001F7B00 002EA850 002EA860 002D97D0 002EA8B0 002EA8A0 001F7C00 001F7C60 00109E00 0010BBE0 0010C0E0 0010C8A0 000FEA60 00509500 005096A0 005465C0 005469F0 00547380 0028C0A0 0028C150 0028C200 0028C810 00537B60 00525A30 00363200 00363560 003636C0 003634A0 003634E0 00363520 001F9760 00587280 001F3360 001F3260; do
+for a in 001FF820 001FF930 001FF940 001FF9A0 001E8710 002003A0 0028A8B0 001EF830 001FF1D0 001FF6F0 001FF5E0 001FF6B0 0060C890 0060CB60 0060A860 00289BA0 00289F10 0028D560 0028D5D0 001F7B00 002EA850 002EA860 002D97D0 002EA8B0 002EA8A0 001F7C00 001F7C60 00109E00 0010BBE0 0010C0E0 0010C8A0 000FEA60 00509500 005096A0 005465C0 005469F0 00547380 0028C0A0 0028C150 0028C200 0028C810 00537B60 00525A30 00363200 00363560 003636C0 003634A0 003634E0 00363520 001F9760 00587280 001F3360 001F3260 00611EC0; do
   $PY tools/bin2asm.py $a > $T/a_$a.cpp
 done
 cp ../../src/asm/asm_func_000E48A0.cpp $T/a_000E48A0.cpp
@@ -28,9 +28,9 @@ CXX="g++ -O1 -w -fno-pie -no-pie -fno-strict-aliasing -Wl,-Ttext-segment=0x58000
 H="tests/asm_c/test_gamefast.cpp tests/asm_c/test_gamefast_task.cpp $T/m_*.cpp -x c"
 $CXX -o $T/t $H src/platform/dc_gamefast.c
 $T/t
-neg() {   # neg NAME TEST SED-EXPR: the mutant must fail (GF_ONLY=TEST runs only that function's test)
+neg() {   # neg NAME TEST SED-EXPR: the mutant must fail (GF_ONLY=TEST runs only that function's test) (a hung mutant times out: caught)
   sed "$3" src/platform/dc_gamefast.c > $T/mut.c
-  if $CXX -o $T/m $H $T/mut.c && ! GF_ONLY=$2 $T/m > $T/mut.out; then echo "test_gamefast: negative control ($1) FAILs as required"
+  if $CXX -o $T/m $H $T/mut.c && ! GF_ONLY=$2 timeout 300 $T/m > $T/mut.out; then echo "test_gamefast: negative control ($1) FAILs as required"
   else echo "test_gamefast: negative control passed: the test cannot see a wrong $1"; exit 1; fi
 }
 neg "comparator reads b" 1ff820 's/return (a\[\([0-3]\)\] & (x\([0-3]\) & -x[0-3])) != 0;/return (b[\1] \& (x\2 \& -x\2)) != 0;/'
@@ -76,3 +76,9 @@ neg "ray transform fused madd" rc 's/        F32M(d + 4 \* r) = acc + dz \* F32M
 neg "ray filter hkBool ignored" rc 's/            hit = (int8_t)gf_rc_ret\[0\];/            hit = 1;/'
 neg "ray from point re-read" rc 's/            gf_rc_point(a0 + 0x20, S32(a0 + 4), t);/            gf_rc_point(a0 + 0x20, in, t);/'
 neg "ray castRay plain resolve" rc 's/            gf_ic(\&gf_ic_rc, js)(/            gf_ic_w(\&gf_ic_rc, js, 0)(/'
+neg "sweep castRay DDA fraction min (NaN)" axs 's/                        if (!(f20 < f)) f20 = f;/                        if (f < f20) f20 = f;/'
+neg "sweep castRay nibble reset between rays" axs 's/        if (r < (int32_t)S32(in + 0x10) - 1) {   \/\* high nibbles/        if (0) {   \/* high nibbles/'
+neg "sweep castRay negative direction start" axs 's/            if (f8 < 0.0f) { stp\[k\] = -4; cur\[k\] -= 4; }/            if (f8 < 0.0f) { stp[k] = -4; }/'
+neg "sweep castRay handle skip flag" axs 's/                if (U8M(s0 + j) != 0x77 || (S32(s6 + 0xC + 16 \* j) \& 1)) continue;/                if (U8M(s0 + j) != 0x77) continue;/'
+neg "sweep castRay backward walk compare" axs 's/            while (qv < S16(t1)) { const uint32_t b = bytes + S16(t1 + 2); t1 -= 4; U8M(b) = (uint8_t)(U8M(b) ^ mb); }/            while (qv <= S16(t1)) { const uint32_t b = bytes + S16(t1 + 2); t1 -= 4; U8M(b) = (uint8_t)(U8M(b) ^ mb); }/'
+neg "sweep castRay DDA axis toggle mask" axs 's/            const uint32_t mask = (1u << (a + 4)) \& 0xFF;/            const uint32_t mask = (1u << (a + 4)) \& 0x3F;/'
