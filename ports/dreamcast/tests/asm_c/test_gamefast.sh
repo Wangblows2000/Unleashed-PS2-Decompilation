@@ -10,7 +10,7 @@ cd "$(dirname "$0")/../.."
 PY=${GAMELINK_PY:-$HOME/src/venv/bin/python}
 if [ ! -e ../../orig/SLUS_218.46 ] || [ ! -x $PY ]; then echo "test_gamefast: SKIP (no ../../orig/SLUS_218.46 or $PY)"; exit 0; fi
 mkdir -p build; T=$(mktemp -d build/test_gamefast.XXXXXX); trap 'rm -rf $T' EXIT   # on disk: /tmp is a shared RAM tmpfs
-for a in 001FF820 001FF930 001FF940 001FF9A0 001E8710 002003A0 0028A8B0 001EF830 001FF1D0 001FF6F0 001FF5E0 001FF6B0 0060C890 0060CB60 0060A860 00289BA0 00289F10 0028D560 0028D5D0 001F7B00 002EA850 002EA860 002D97D0 002EA8B0 002EA8A0 001F7C00 001F7C60 00109E00 0010BBE0 0010C0E0 0010C8A0 000FEA60 00509500 005096A0 005465C0 005469F0 00547380 0028C0A0 0028C150 0028C200 0028C810 00537B60 00525A30 00363200 00363560 003636C0 003634A0 003634E0 00363520 001F9760 00587280 001F3360 001F3260 00611EC0 0039BAD0 0039B210 0039B390 0039B450 0039B510 0039B850 0039B730 0039B970 0039B9F0 0039B6B0 0039B9B0 0039BA60 00399E10 00399E70 00399D50 00399DB0 00630FE0 0062F5E0 005F3840 005CABB0 005D46C0 0054CCD0 0054F7E0 0054F760 0054F8E0; do
+for a in 001FF820 001FF930 001FF940 001FF9A0 001E8710 002003A0 0028A8B0 001EF830 001FF1D0 001FF6F0 001FF5E0 001FF6B0 0060C890 0060CB60 0060A860 00289BA0 00289F10 0028D560 0028D5D0 001F7B00 002EA850 002EA860 002D97D0 002EA8B0 002EA8A0 001F7C00 001F7C60 00109E00 0010BBE0 0010C0E0 0010C8A0 000FEA60 00509500 005096A0 005465C0 005469F0 00547380 0028C0A0 0028C150 0028C200 0028C810 00537B60 00525A30 00363200 00363560 003636C0 003634A0 003634E0 00363520 001F9760 00587280 001F3360 001F3260 00611EC0 0039BAD0 0039B210 0039B390 0039B450 0039B510 0039B850 0039B730 0039B970 0039B9F0 0039B6B0 0039B9B0 0039BA60 00399E10 00399E70 00399D50 00399DB0 00630FE0 0062F5E0 005F3840 005CABB0 005D46C0 0054CCD0 0054F7E0 0054F760 0054F8E0 00636AB0; do
   $PY tools/bin2asm.py $a > $T/a_$a.cpp
 done
 cp ../../src/asm/asm_func_000E48A0.cpp $T/a_000E48A0.cpp
@@ -188,3 +188,29 @@ neg "motion integrate pack scale lane" rmi 's|const float t = q \* NF(MI_QS + 4 
 neg "motion integrate count maximum" rmi 's|m = a < b ? b : a;|m = a < b ? a : b;|'
 neg "motion integrate type 7 processed" rmi 's|if (ty == 7) continue;|if (ty == 7) {}|'
 neg "motion integrate restart position lq alignment" rmi 's|const uint32_t pa = (M + 0x60) & ~15u;|const uint32_t pa = M + 0x60;|'
+neg "bp update stale compare signed" bpu 's|if (S32(e + 0x40) < S32(e + 0x30))|if ((int32_t)S32(e + 0x40) < (int32_t)S32(e + 0x30))|'
+neg "bp update shift mask" bpu 's|const uint32_t sh = U8M(c + 0x2F) & 31u;|const uint32_t sh = U8M(c + 0x2F) \& 15u;|'
+neg "bp update min byte lane" bpu 's|S32(s1 + 4) = S32(c + 0x24) - ((uint32_t)U8M(c + 0x2D) << sh);|S32(s1 + 4) = S32(c + 0x24) - ((uint32_t)U8M(c + 0x2E) << sh);|'
+neg "bp update handle offset" bpu 's|S32(ph) = c + 0x14;|S32(ph) = c + 0x10;|'
+neg "bp update 5CABB0 a3 register" bpu 's|v0 = func_005CABB0(S32(s3 + 0x6C), sp + 0x10C, 1, ra3,|v0 = func_005CABB0(S32(s3 + 0x6C), sp + 0x10C, 1, s3,|'
+neg "bp update 5CABB0 t0 register" bpu 's|sp + 0x10C, 1, ra3, rt0,|sp + 0x10C, 1, ra3, t0,|'
+neg "bp update 6153C0 a1 register" bpu 's|v0 = func_006153C0(ra0, ra1,|v0 = func_006153C0(ra0, 0,|'
+neg "bp update allocator result" bpu 's|else { S32(A_ + 0xC) = ra2; dst = c_; } } while (0)|else { S32(A_ + 0xC) = ra2; dst = ra2; } } while (0)|'
+neg "bp update allocator slow a2" bpu 's|if (S32(A_ + 0x18) < ra2) dst = gf_rm(S32(S32(A_) + 0x1C))(A_, ra1, ra2,|if (S32(A_ + 0x18) < ra2) dst = gf_rm(S32(S32(A_) + 0x1C))(A_, ra1, c_,|'
+neg "bp update free a2 hi" bpu 's|mips_resolve_w(S32(S32(A_) + 0x20), 0u, gf_cb_sgn(ra2), 0u)|mips_resolve_w(S32(S32(A_) + 0x20), 0u, 0u, 0u)|'
+neg "bp update counts signed" bpu 's|if ((int32_t)(S32(ad + 4) + S32(rm + 4)) > 0) {|if ((S32(ad + 4) + S32(rm + 4)) != 0) {|'
+neg "bp update done byte wait" bpu 's|if (s7 != 0 && S8(s7) == 0) {|if (0) {|'
+neg "bp update task shift" bpu 's|ra2 = S32(ad + 4) << 10;|ra2 = S32(ad + 4) << 9;|'
+neg "bp update task result" bpu 's|if (S8(sp + 0xEC) == 0) {|if (S8(sp + 0xEC) != 0) {|'
+neg "bp update world+0x70 null" bpu 's|if (ra3) ra3 += 8;|ra3 += 8;|'
+neg "bp update owned flag" bpu 's|if (!(ra0 & 0x80000000u))|if (ra0 \& 0x80000000u)|'
+neg "bp update owned free size" bpu 's|ra2 = (S32((arr) + 8) & 0x3FFFFFFFu) << 3;|ra2 = (S32((arr) + 8) \& 0x3FFFFFFFu) << 2;|'
+neg "bp update entry timer second word" bpu 's|0x00779908u, 0x00779918u|0x00779908u, 0|'
+neg "bp update end timer tag" bpu 's|0x00779948u|0x00779938u|'
+neg "bp update return value" bpu 's|(void)ra0;|(void)ra0; v0 = 0;|'
+neg "bp update AABB max order" bpu 's|S32(s1 + 0x10) = ra3; S32(s1 + 0x14) = ra1;|S32(s1 + 0x10) = ra1; S32(s1 + 0x14) = ra3;|'
+neg "bp update broadphase removed array" bpu 's|rt0 = ad; rt1 = rm;|rt0 = ad; rt1 = ad;|'
+neg "bp update AABB block size" bpu 's|BU_ALLOC_(v0, ((s4 << 5) + 0x10) & ~15u);|BU_ALLOC_(v0, ((s4 << 5) + 0xF) \& ~15u);|'
+neg "bp update added size to 583770" bpu 's|ra2 = S32(ad + 4);|ra2 = S32(ad);|'
+neg "bp update lock after broadphase" bpu 's|if (S32(ra0 + 0x10)) v0 = func_006153D0(|if (0) v0 = func_006153D0(|'
+neg "bp update done-wait timer" bpu 's|0x008279D0u|0x008279C0u|'
