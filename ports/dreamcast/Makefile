@@ -131,6 +131,10 @@ GAME_WRAPS += func_0067B5B0
 # CSD scene map: lower / upper bound by scene name memoised per (tree, name, element count); node insert and the two
 # erases flush it (src/mem/dc_csdmemo.c)
 GAME_WRAPS += func_00285930 func_002859A0 RbTree_InsertNode_U32KeyScenePtr2 func_00285CC0 func_00285E60
+# CsdmProject_GetSceneByKey 0x2843D0 (syms.ld aliases func_002843D0 to it) native: both bounds from one probe keyed by
+# (tree, name pointer) with the name bytes verified, the decomp's RCPtr calls in order; trees and tables in the CSD
+# arena are memoised too (src/mem/dc_csdmemo.c)
+GAME_WRAPS += CsdmProject_GetSceneByKey func_002843D0
 # KOS heap full -> spill arenas carved from the ANON pool (src/mem/dc_kosspill.c; dc_psmem.c reserve 256 KiB smaller)
 GAME_WRAPS += malloc free calloc realloc memalign
 # KOS mm_sbrk prints on every refused increment: the same refusal, silent and counted (i24, src/mem/dc_kosspill.c)

@@ -172,13 +172,14 @@ heapshadow_host: $(B)/heapshadow_1024 $(B)/heapshadow_48
 	$(if $(TRACE),python3 heapshadow/mktrace.py $(TRACE) $(B)/hs_trace.ops && $(B)/heapshadow_1024 $(B)/hs_trace.ops && $(B)/heapshadow_48 $(B)/hs_trace.ops)
 .PHONY: heapshadow_host
 # host test of src/mem/dc_csdmemo.c (CSD find-by-name memo == direct search over every lookup; frees, layouts)
-$(B)/csdmemo_host: csdmemo_host.c $(PORT)/src/mem/dc_csdmemo.c
+$(B)/csdmemo_host: csdmemo_host.c $(PORT)/src/mem/dc_csdmemo.c $(PORT)/src/mem/dc_csdarena.h
 	@mkdir -p $(dir $@)
 	gcc -O1 -Wall -no-pie -o $@ $<
 	gcc -O1 -Wall -no-pie -DDC_DIAG=1 -o $@_diag $<
 csdmemo_host: $(B)/csdmemo_host
 	$(B)/csdmemo_host
 	$(B)/csdmemo_host_diag
+	sh csdmemo_neg.sh $(B)
 .PHONY: csdmemo_host
 # host test of src/mem/dc_kosspill.c (KOS heap spill arenas carved from the ANON pool: contents, alignment, overlap,
 # every arena back at the end)

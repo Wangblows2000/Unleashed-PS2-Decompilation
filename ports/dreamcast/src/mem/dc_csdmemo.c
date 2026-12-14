@@ -20,11 +20,14 @@
  * Cost: 128 entries x 68 B = 8.5 KiB KOS heap (calloc at the first lookup; none: original searches).
  * i25: dc_csdmemo_freed runs on every game heap free (block and pool frees): it tests a page filter (cf below) and
  * scans the entries only when the freed range holds a page of a memoised address ("frees N, M scanned" in the report).
- * i21: the scene multimap walks of CsdmProject_GetSceneByKey are memoised too (section below). */
+ * i21: the scene multimap walks of CsdmProject_GetSceneByKey are memoised too (section below).
+ * gamecut 2: tables and trees in the CSD arena (src/mem/dc_csdarena.h, never paged, TEMP's lifetime) are memoised like
+ * those in the heap block; CsdmProject_GetSceneByKey is native with one probe per call keyed by the name pointer. */
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "dc_csdarena.h"
 
 #define BLK_BASE 0x00872C7Cu   /* game heap block base / size (gp-0x52F4 / -0x52F0) */
 #define BLK_SIZE 0x00872C80u
@@ -40,6 +43,13 @@ static int cm_state;           /* 0 not yet, 1 on, -1 off (no memory, or a check
 #define CM_CHECK(h) (((h) & 63u) == 0)   /* 1 hit in 64 */
 #endif
 static uint32_t cm_clock;
+/* bytes from a to the end of the memoised range holding it (the game heap block or the CSD arena); 0 = outside */
+static inline uint32_t cm_room(uint32_t a) {
+    uint32_t hb = RD(BLK_BASE), hs = RD(BLK_SIZE);
+    if (a - hb < hs) return hs - (a - hb);
+    if (a - CA_VA < CA_SIZE) return CA_SIZE - (a - CA_VA);
+    return 0;
+}
 static struct { uint32_t calls, str, hits, miss, stores, skip, inval, chk, mism, frees, scans; } cs;
 /* Free filter (i25): one bit per 2 KiB page (address bits 11-23: a 16 MiB window, addresses 16 MiB apart share a bit,
  * which costs a scan, never a miss) for every address an entry dies by: bsearch table starts, scene map tree headers
@@ -73,8 +83,8 @@ uint32_t __wrap_func_0067B5B0(uint32_t key, uint32_t base, uint32_t n, uint32_t 
     cs.calls++;
     if (!cm_strcmp_cmp(cmp)) return REAL();
     cs.str++;
-    uint32_t hb = RD(BLK_BASE), hs = RD(BLK_SIZE);
-    if (!key || !n || !size || base < hb || base - hb >= hs || n > hs / size) { cs.skip++; return REAL(); }
+    uint32_t room = cm_room(base);
+    if (!key || !n || !size || !room || n > room / size) { cs.skip++; return REAL(); }
     if (!cm_state) {
         cm = calloc(CSDM_N, sizeof *cm);
         cm_state = cm ? 1 : -1;
@@ -137,16 +147,18 @@ static uint32_t mm_clock;
 static struct { uint32_t calls, hits, miss, skip, inval, flush, chk, mism; } ms;
 extern void __real_func_00285930(uint32_t out, uint32_t tree, uint32_t key);
 extern void __real_func_002859A0(uint32_t out, uint32_t tree, uint32_t key);
+static void pk_flush(void);
 static void mm_flush(void) {   /* the tree changed: every entry goes (inserts / erases are load-time events) */
+    pk_flush();
     if (mm_state <= 0) return;
     for (uint32_t i = 0; i < CSDM_MN; i++) mm[i].valid = 0;
     ms.flush++;
 }
 static void mm_bound(uint32_t out, uint32_t tree, uint32_t key, int ub) {
     void (*real)(uint32_t, uint32_t, uint32_t) = ub ? __real_func_002859A0 : __real_func_00285930;
-    uint32_t hb = RD(BLK_BASE), hs = RD(BLK_SIZE), len = 0;
+    uint32_t len = 0;
     ms.calls++;
-    if (mm_state < 0 || !out || tree < hb || tree - hb >= hs) { ms.skip++; real(out, tree, key); return; }
+    if (mm_state < 0 || !out || !cm_room(tree)) { ms.skip++; real(out, tree, key); return; }
     if (!mm_state) {
         mm = calloc(CSDM_MN, sizeof *mm);
         mm_state = mm ? 1 : -1;
@@ -214,7 +226,106 @@ extern void __real_func_00285CC0(uint32_t t, uint32_t it, uint32_t a2, uint32_t 
 extern void __real_func_00285E60(uint32_t t, uint32_t it, uint32_t a2, uint32_t a3);
 void __wrap_func_00285CC0(uint32_t t, uint32_t it, uint32_t a2, uint32_t a3) { mm_flush(); __real_func_00285CC0(t, it, a2, a3); }
 void __wrap_func_00285E60(uint32_t t, uint32_t it, uint32_t a2, uint32_t a3) { mm_flush(); __real_func_00285E60(t, it, a2, a3); }
+/* ---- CsdmProject_GetSceneByKey (0x2843D0, alias func_002843D0) native (gamecut 2) ----
+ * Original (decomp src/gameplay/CsdmProject_GetSceneByKey_002843D0.cpp): k = key (the scene name pointer); upper_bound
+ * 0x2859A0 then lower_bound 0x285930 on the project's scene map (project + 0x10) with &k; RCPtrAbs construct of the
+ * result, its vptr word = 0x00850390, then CsdmRCPtr_Assign(ret, lower + 0x10) when lower != upper (found), else
+ * func_00286560(ret, 0). The HUD helpers pass constant name pointers every frame, so the pair of bounds is memoised
+ * per (tree, name pointer) in one probe: the set comes from a hash of the two pointers, a hit also needs the tree's
+ * element count stored with it and the name's bytes equal to the stored copy up to its NUL (the same pointer with
+ * other bytes misses). Inserts / erases (mm_flush), frees of the tree header or of a returned node, heap and arena
+ * layouts drop entries as for the bound memo above; 1 hit in 64 (DIAG: every hit) walks both bounds again and a
+ * mismatch turns this memo off for good. The RCPtr calls are the decomp's, in its order. Trees outside the heap block
+ * and the arena, null names, names of CSDM_ML or more bytes, and everything once off: the original function. */
+#define CSDM_PN 64u            /* entries: 32 sets x 2 ways */
+typedef struct { uint32_t tree, kp, cnt, lb, ub, use; uint8_t valid, pad[3]; char key[CSDM_ML]; } pk_ent;
+static pk_ent *pk;
+static int pk_state;           /* 0 not yet, 1 on, -1 off */
+static uint32_t pk_clock;
+static struct { uint32_t calls, hits, miss, skip, inval, chk, mism; } ps;
+extern void __real_CsdmProject_GetSceneByKey(uint32_t ret, uint32_t m, uint32_t key);
+extern void CSDLIB_RCPtrAbs_Construct(uint32_t p);
+extern void CsdmRCPtr_Assign(uint32_t t, uint32_t o);
+extern void func_00286560(uint32_t p, uint32_t v);
+static void pk_flush(void) {
+    if (pk_state <= 0) return;
+    for (uint32_t i = 0; i < CSDM_PN; i++) pk[i].valid = 0;
+}
+static void pk_walk(uint32_t tree, uint32_t name, uint32_t *lb, uint32_t *ub) {   /* the original's two walks */
+    static uint32_t k, o;   /* static: 32-bit addresses on the host test too; game code is single-threaded */
+    k = name;
+    __real_func_002859A0((uint32_t)(uintptr_t)&o, tree, (uint32_t)(uintptr_t)&k); *ub = o;
+    __real_func_00285930((uint32_t)(uintptr_t)&o, tree, (uint32_t)(uintptr_t)&k); *lb = o;
+}
+static void pk_scene(uint32_t ret, uint32_t m, uint32_t key) {
+    const uint32_t tree = m + 0x10u;
+    ps.calls++;
+    if (pk_state < 0 || !key || !cm_room(tree)) { ps.skip++; __real_CsdmProject_GetSceneByKey(ret, m, key); return; }
+    if (!pk_state) {
+        pk = calloc(CSDM_PN, sizeof *pk);
+        pk_state = pk ? 1 : -1;
+        if (!pk) { __real_CsdmProject_GetSceneByKey(ret, m, key); return; }
+    }
+    const char *k = (const char *)(uintptr_t)key;
+    const uint32_t cnt = RD(tree), set = (((tree * 0x9E3779B1u) ^ (key * 0x85EBCA77u)) >> 27) * 2u;
+    uint32_t lb, ub;
+    pk_ent *e = 0;
+    for (uint32_t w = 0; w < 2 && !e; w++) {
+        pk_ent *x = &pk[set + w];
+        if (x->valid && x->kp == key && x->tree == tree && x->cnt == cnt) {
+            uint32_t i = 0;
+            while (x->key[i] == k[i] && k[i]) i++;   /* stored copy holds its NUL within CSDM_ML */
+            if (x->key[i] == k[i]) e = x;
+        }
+    }
+    if (e) {
+        lb = e->lb; ub = e->ub; e->use = ++pk_clock; ps.hits++;
+        if (CM_CHECK(ps.hits)) {
+            uint32_t wl, wu;
+            ps.chk++;
+            pk_walk(tree, key, &wl, &wu);
+            if (wl != lb || wu != ub) {
+                if (ps.mism++ < 16)
+                    printf("csdmemo: MISMATCH scene key '%s' tree %08lx: memo %08lx/%08lx, walk %08lx/%08lx\n", e->key,
+                           (unsigned long)tree, (unsigned long)lb, (unsigned long)ub, (unsigned long)wl,
+                           (unsigned long)wu);
+#ifndef DC_DIAG
+                pk_state = -1;
+                printf("csdmemo: scene key memo off, original from here\n");
+#endif
+                lb = wl; ub = wu;
+            }
+        }
+    } else {
+        uint32_t len = 0;
+        ps.miss++;
+        pk_walk(tree, key, &lb, &ub);
+        while (len < CSDM_ML && k[len]) len++;
+        if (len < CSDM_ML) {
+            e = &pk[set + (pk[set].valid && (!pk[set + 1].valid || pk[set + 1].use < pk[set].use))];
+            e->tree = tree; e->kp = key; e->cnt = cnt; e->lb = lb; e->ub = ub; e->use = ++pk_clock;
+            memcpy(e->key, k, len); e->key[len] = 0; e->valid = 1;
+            cf_set(tree); cf_set(lb); cf_set(ub);
+        }
+    }
+    CSDLIB_RCPtrAbs_Construct(ret);
+    *(volatile uint32_t *)(uintptr_t)ret = 0x00850390u;   /* &D_00850390 */
+    if (lb != ub) CsdmRCPtr_Assign(ret, lb + 0x10u);
+    else func_00286560(ret, 0);
+}
+void __wrap_CsdmProject_GetSceneByKey(uint32_t ret, uint32_t m, uint32_t key) { pk_scene(ret, m, key); }
+void __wrap_func_002843D0(uint32_t ret, uint32_t m, uint32_t key) { pk_scene(ret, m, key); }
+static void pk_freed(uint32_t lo, uint32_t hi) {
+    if (pk_state <= 0) return;
+    for (uint32_t i = 0; i < CSDM_PN; i++) {
+        pk_ent *e = &pk[i];
+        if (e->valid && ((e->tree >= lo && e->tree < hi) || (e->lb >= lo && e->lb < hi) || (e->ub >= lo && e->ub < hi))) {
+            e->valid = 0; ps.inval++;
+        }
+    }
+}
 static void mm_freed(uint32_t lo, uint32_t hi) {
+    pk_freed(lo, hi);
     if (mm_state <= 0) return;
     for (uint32_t i = 0; i < CSDM_MN; i++) {
         mm_ent *e = &mm[i];
@@ -225,7 +336,7 @@ static void mm_freed(uint32_t lo, uint32_t hi) {
 /* Heap memory [lo, hi) was freed (or laid out again): entries whose table starts inside it die; scene map entries
  * whose tree header or returned node lies inside it die. The filter first; a scan rebuilds it from the entries left. */
 void dc_csdmemo_freed(uint32_t lo, uint32_t hi) {
-    if ((cm_state <= 0 && mm_state <= 0) || hi <= lo) return;
+    if ((cm_state <= 0 && mm_state <= 0 && pk_state <= 0) || hi <= lo) return;
     cs.frees++;
     uint32_t p0 = lo >> CF_SH, p1 = (hi - 1u) >> CF_SH;
     if (p1 - p0 < CF_SPAN) {
@@ -236,6 +347,9 @@ void dc_csdmemo_freed(uint32_t lo, uint32_t hi) {
     cs.scans++;
     mm_freed(lo, hi);
     memset(cf, 0, sizeof cf);
+    if (pk_state > 0)
+        for (uint32_t i = 0; i < CSDM_PN; i++)
+            if (pk[i].valid) { cf_set(pk[i].tree); cf_set(pk[i].lb); cf_set(pk[i].ub); }
     if (mm_state > 0)
         for (uint32_t i = 0; i < CSDM_MN; i++) {
             mm_ent *e = &mm[i];
@@ -262,4 +376,8 @@ void dc_csdmemo_report(void) {
            "(insert / erase); %lu hits checked, %lu mismatches\n", mm_state > 0 ? "on" : mm_state ? "off" : "idle",
            (unsigned long)ms.calls, (unsigned long)ms.hits, (unsigned long)ms.miss, (unsigned long)ms.skip,
            (unsigned long)ms.inval, (unsigned long)ms.flush, (unsigned long)ms.chk, (unsigned long)ms.mism);
+    printf("csdmemo: scene key %s; %lu lookups: %lu hits, %lu misses, %lu original, %lu dropped by frees; %lu hits "
+           "checked, %lu mismatches\n", pk_state > 0 ? "on" : pk_state ? "off" : "idle", (unsigned long)ps.calls,
+           (unsigned long)ps.hits, (unsigned long)ps.miss, (unsigned long)ps.skip, (unsigned long)ps.inval,
+           (unsigned long)ps.chk, (unsigned long)ps.mism);
 }

@@ -42,9 +42,7 @@ static int ca_map(uint32_t va, uint32_t phys, uint32_t size) {   /* EE views 0, 
     return bad;               /* 0 = all mapped; k = view k-1 failed (views before it are mapped) */
 }
 #endif
-#define CA_VA    0x01F30000u      /* PS2_HEAP_END (src/platform/dc_psmem.c): ANON ends here */
-#define CA_SIZE  0x00090000u      /* 9 frames (i23): all of night's TEMP CSD set (530 KiB), DR's first-loaded project
-                                   * blocks (233 + 202 + 75 KiB, the most-read ones); the rest falls back to TEMP */
+#include "dc_csdarena.h"     /* CA_VA, CA_SIZE (also read by src/mem/dc_csdmemo.c) */
 #define DESC     0x00877280u      /* 12 x 0x30 heap descriptors */
 #define TEMP_D   (DESC + 11u * 0x30u)
 #define HSTK     0x00872C90u      /* u8 heap stack; top index at HTOP (Heap_Alloc, src/gameplay/Heap_Alloc_000D6550.cpp) */

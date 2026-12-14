@@ -3,7 +3,8 @@
  * live there. Every lookup through the memo is compared with a direct search (the original's bisection, its own
  * implementation here). Tables are rewritten in place after their block is "freed" (dc_csdmemo_freed), all of them at
  * "layouts"; keys come in fresh buffers each time (same bytes, other address). Also: other comparators, tables
- * outside the heap block, long keys, null keys, empty tables. Then the scene map memo (map_test below).
+ * outside the heap block, long keys, null keys, empty tables, tables in the CSD arena (memoised too). Then the scene map
+ * memo and the native CsdmProject_GetSceneByKey (map_test below).
  * make -C tests/mem csdmemo_host */
 #define _GNU_SOURCE
 #include <stdio.h>
@@ -45,6 +46,8 @@ static uint32_t rnd(void);
  * skip the scan and leave the entry alive) */
 static long cf_inv(void) {
     long bad = 0;
+    for (uint32_t i = 0; pk && i < CSDM_PN; i++)
+        if (pk[i].valid) bad += !cf_has(pk[i].tree >> CF_SH) + !cf_has(pk[i].lb >> CF_SH) + !cf_has(pk[i].ub >> CF_SH);
     for (uint32_t i = 0; cm && i < CSDM_N; i++) if (cm[i].valid && !cf_has(cm[i].base >> CF_SH)) bad++;
     for (uint32_t i = 0; mm && i < CSDM_MN; i++) {
         mm_ent *e = &mm[i];
@@ -72,6 +75,20 @@ static uint32_t ref_bound(uint32_t tree, const char *nm, int ub) {
 }
 void __real_func_00285930(uint32_t out, uint32_t tree, uint32_t key) { mreals++; W(out) = ref_bound(tree, S(W(key)), 0); }
 void __real_func_002859A0(uint32_t out, uint32_t tree, uint32_t key) { mreals++; W(out) = ref_bound(tree, S(W(key)), 1); }
+/* GetSceneByKey's RCPtr calls: recorded (call, ret, value, the ret word at the call) */
+static uint32_t rc[16], nrc;
+void CSDLIB_RCPtrAbs_Construct(uint32_t p) { if (nrc < 14) { rc[nrc++] = 1; rc[nrc++] = p; } W(p) = 0xC0DE0001u; W(p + 4) = 0; }
+void CsdmRCPtr_Assign(uint32_t t, uint32_t o) { if (nrc < 12) { rc[nrc++] = 2; rc[nrc++] = t; rc[nrc++] = o; rc[nrc++] = W(t); } }
+void func_00286560(uint32_t p, uint32_t v) { if (nrc < 12) { rc[nrc++] = 3; rc[nrc++] = p; rc[nrc++] = v; rc[nrc++] = W(p); } }
+static uint32_t greals;
+void __real_CsdmProject_GetSceneByKey(uint32_t ret, uint32_t m, uint32_t key) {   /* the decomp body */
+    static uint32_t k, a, b;
+    greals++; k = key;
+    __wrap_func_002859A0((uint32_t)(uintptr_t)&a, m + 0x10, (uint32_t)(uintptr_t)&k);
+    __wrap_func_00285930((uint32_t)(uintptr_t)&b, m + 0x10, (uint32_t)(uintptr_t)&k);
+    CSDLIB_RCPtrAbs_Construct(ret); W(ret) = 0x00850390u;
+    if (b != a) CsdmRCPtr_Assign(ret, b + 0x10); else func_00286560(ret, 0);
+}
 static uint32_t nfree[4096], nnfree, nbump = 0x01000000u;   /* node area [0x1000000, 0x1200000), 16-byte nodes */
 static uint32_t node_new(void) { if (nnfree) return nfree[--nnfree]; uint32_t n = nbump; nbump += 16; return n; }
 static void node_free(uint32_t n) { dc_csdmemo_freed(n, n + 16); memset(S(n), 0xA5, 16); if (nnfree < 4096) nfree[nnfree++] = n; }
@@ -129,20 +146,31 @@ static int map_test(long iters) {
     uint32_t tree[MT];
     for (int t = 0; t < MT; t++) { tree[t] = 0x01200000u + t * 0x100; memset(S(tree[t]), 0, 16); }
     tree[MT - 1] = 0x00950000u; memset(S(tree[MT - 1]), 0, 16);   /* outside the heap block: walked */
+    tree[MT - 2] = CA_VA + 0x80000u; memset(S(tree[MT - 2]), 0, 16);  /* in the CSD arena: memoised */
+    /* GetSceneByKey keys: constant name pointers (the HUD's .rodata names), a second copy of every name at other
+     * pointers, and in-place rewrites of a key (same pointer, other bytes: must miss) */
+    const uint32_t kp0 = 0x01D00000u, kp1 = 0x01D10000u;
+    for (int v = 0; v < 120; v++) { strcpy(S(kp0 + v * 64), S(names + v * 64)); strcpy(S(kp1 + v * 64), S(names + v * 64)); }
+    long gq = 0, gfails = 0, arena_hits = 0;
     long fails = 0, q = 0, found = 0;
+    /* unhooked changes are lone events (the memo's assumption: a count-neutral pair of unhooked changes, e.g. an insert
+     * then an erase of another node, is invisible to the count check): one per tree until a hooked change flushes */
+    uint8_t unh[MT] = { 0 };
     for (long it = 0; it < iters; it++) {
         uint32_t r = rnd() % 10000, t = rnd() % MT, tr = tree[t];
         if (it % 1000 == 0 && cf_inv()) fails++;
         if (r < 40) {                                             /* hooked insert */
-            if (W(tr) < 200) __wrap_RbTree_InsertNode_U32KeyScenePtr2(tr, names + (rnd() % 120) * 64, 0, 0, 0, 0, 0, 0,
-                                                                     0, 0, 0, 0, 0, 0, 0, 0);
+            if (W(tr) < 200) { __wrap_RbTree_InsertNode_U32KeyScenePtr2(tr, names + (rnd() % 120) * 64, 0, 0, 0, 0, 0, 0,
+                                                                       0, 0, 0, 0, 0, 0, 0, 0); memset(unh, 0, sizeof unh); }
             continue;
         }
         if (r < 60) {                                             /* hooked erase of a random element */
             uint32_t k = W(tr) ? rnd() % W(tr) : 0, n = W(tr) ? nth_node(W(tr + 4), &k) : 0;
-            if (n) { if (r & 1) __wrap_func_00285CC0(tr, n, 0, 0); else __wrap_func_00285E60(tr, n, 0, 0); }
+            if (n) { if (r & 1) __wrap_func_00285CC0(tr, n, 0, 0); else __wrap_func_00285E60(tr, n, 0, 0); memset(unh, 0, sizeof unh); }
             continue;
         }
+        if (r < 73 && unh[t]) continue;
+        if (r < 73) unh[t] = 1;
         if (r < 66) {                                             /* unhooked lone erase (other instantiation) */
             uint32_t k = W(tr) ? rnd() % W(tr) : 0, n = W(tr) ? nth_node(W(tr + 4), &k) : 0;
             if (n) bst_erase(tr, n);
@@ -151,7 +179,26 @@ static int map_test(long iters) {
         if (r < 72) { if (W(tr) < 200) bst_insert(tr, names + (rnd() % 120) * 64); continue; }   /* unhooked lone insert */
         if (r < 73) { clear_nodes(W(tr + 4)); W(tr + 4) = 0; W(tr) = 0; continue; }           /* clear, unhooked */
         if (r < 74 && t < MT - 1) {                               /* project destroyed, header block reused */
-            clear_nodes(W(tr + 4)); dc_csdmemo_freed(tr - 0x10, tr + 0x40); memset(S(tr), 0, 16);
+            clear_nodes(W(tr + 4)); dc_csdmemo_freed(tr - 0x10, tr + 0x40); memset(S(tr), 0, 16); unh[t] = 0;
+            continue;
+        }
+        if (r < 80) {                                             /* a key rewritten in place, or put back */
+            uint32_t v = rnd() % 12, o = (r & 1) ? v : rnd() % 120;
+            strcpy(S(kp0 + v * 64), S(names + o * 64));
+            continue;
+        }
+        if (r < 2500) {                                           /* GetSceneByKey through either name */
+            uint32_t v = (r % 5) ? rnd() % 12 : rnd() % 120, kp = ((r >> 3) & 3) ? kp0 + v * 64 : kp1 + v * 64;
+            uint32_t ret = 0x01BE0000u + (uint32_t)(it % 64) * 16, h0 = ps.hits;
+            nrc = 0;
+            if (r & 4) __wrap_CsdmProject_GetSceneByKey(ret, tr - 0x10, kp); else __wrap_func_002843D0(ret, tr - 0x10, kp);
+            if (t == MT - 2) arena_hits += ps.hits != h0;
+            uint32_t ub = ref_bound(tr, S(kp), 1), lb = ref_bound(tr, S(kp), 0);
+            uint32_t ex[8] = { 1, ret, lb != ub ? 2u : 3u, ret, lb != ub ? lb + 0x10 : 0, 0x00850390u };
+            gq++;
+            if ((nrc != 6 || memcmp(rc, ex, sizeof(uint32_t) * 6)) && gfails++ < 10)
+                printf("SCENE FAIL it %ld tree %u key '%s' at %08x: calls %u [%u %08x %u %08x %08x %08x], expected [%u %08x %u %08x %08x %08x]\n",
+                       it, t, S(kp), kp, nrc, rc[0], rc[1], rc[2], rc[3], rc[4], rc[5], ex[0], ex[1], ex[2], ex[3], ex[4], ex[5]);
             continue;
         }
         uint32_t v = (r % 5) ? rnd() % 12 : rnd() % 120;           /* a hot set of names, all of them now and then */
@@ -168,9 +215,32 @@ static int map_test(long iters) {
     dc_csdmemo_report();
     printf("csdmemo_host scene map: %ld bounds (%ld not end), %u walks, %s (%ld mismatches)\n", q, found, mreals,
            fails ? "FAIL" : "PASS", fails);
-    return fails != 0;
+    printf("csdmemo_host scene key: %ld GetSceneByKey (%u original, %ld arena hits), %s (%ld mismatches)\n", gq, greals,
+           arena_hits, gfails || arena_hits < 1000 || ps.hits * 20 < (uint32_t)gq ? "FAIL" : "PASS", gfails);
+    return fails != 0 || gfails != 0 || arena_hits < 1000 || ps.hits * 20 < (uint32_t)gq;
 }
 
+/* GetSceneByKey after a project is destroyed and another one is built at the same header address with the same element
+ * count (inserts not through the hooked insert): the header free must drop the old answers */
+static int free_test(void) {
+    const uint32_t tr = 0x01200700u, nm = 0x01310000u, kp = 0x01D20000u, ret = 0x01BD0000u;
+    int bad = 0;
+    strcpy(S(nm), "alpha"); strcpy(S(nm + 16), "beta"); strcpy(S(nm + 32), "gamma"); strcpy(S(nm + 48), "delta");
+    strcpy(S(kp), "gamma");
+    memset(S(tr), 0, 16); bst_insert(tr, nm); bst_insert(tr, nm + 16);
+    for (int i = 0; i < 3; i++) {
+        nrc = 0; __wrap_CsdmProject_GetSceneByKey(ret, tr - 0x10, kp);
+        bad += nrc != 6 || rc[2] != 3;   /* absent */
+    }
+    clear_nodes(W(tr + 4)); dc_csdmemo_freed(tr - 0x10, tr + 0x40); memset(S(tr), 0, 16);
+    bst_insert(tr, nm + 32); bst_insert(tr, nm + 48);   /* same address, same count, now holds the key */
+    for (int i = 0; i < 3; i++) {
+        nrc = 0; __wrap_CsdmProject_GetSceneByKey(ret, tr - 0x10, kp);
+        bad += nrc != 6 || rc[2] != 2 || rc[4] != ref_bound(tr, "gamma", 0) + 0x10;
+    }
+    printf("csdmemo_host scene key after a header free: %s\n", bad ? "FAIL" : "PASS");
+    return bad != 0;
+}
 static uint32_t rs = 12345;
 static uint32_t rnd(void) { rs ^= rs << 13; rs ^= rs >> 17; rs ^= rs << 5; return rs; }
 #define NT 24
@@ -209,6 +279,7 @@ int main(void) {
     for (int t = 0; t < NT; t++) {
         tb[t].n = t % 6 == 5 ? 0 : 1 + rnd() % 300; tb[t].size = t % 3 ? 8 : 12;
         tb[t].base = t == NT - 1 ? 0x00900000u : 0x00A00000u + (uint32_t)t * 0x10000u;   /* last: outside the block */
+        if (t == 1 || t == 2) tb[t].base = CA_VA + (uint32_t)t * 0x20000u;   /* two hot tables in the CSD arena */
         tb[t].blk_lo = tb[t].base - 0x40; tb[t].blk_hi = tb[t].base + 0x8000;
         build(t);
     }
@@ -248,8 +319,21 @@ int main(void) {
     dc_csdmemo_report();
     printf("csdmemo_host: %ld lookups (%ld found), %u original searches, %s (%ld mismatches)\n", q, found, reals,
            fails ? "FAIL" : "PASS", fails);
+    {   /* an arena table is memoised: the second lookup of a key hits */
+        uint32_t kb = keyp, key = kb + 48, h0 = cs.hits;
+        strcpy(S(kb), S(W(tb[1].base))); W(key) = kb;
+        if (tb[1].n) {
+            __wrap_func_0067B5B0(key, tb[1].base, tb[1].n, tb[1].size, (uint32_t)(uintptr_t)func_00288FC0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+            __wrap_func_0067B5B0(key, tb[1].base, tb[1].n, tb[1].size, (uint32_t)(uintptr_t)func_00288FC0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        }
+        if (tb[1].n && cs.hits == h0) { printf("csdmemo_host: FAIL arena table not memoised\n"); fails++; }
+    }
     printf("csdmemo_host filter: %ld frees outside memoised pages, %ld scanned: %s\n", gapf, gaps,
            gaps * 100 > gapf ? "FAIL" : "PASS");
     if (gaps * 100 > gapf) fails++;
-    return map_test(3000000) | (fails != 0);
+    int r = map_test(3000000) | free_test() | (fails != 0);
+#ifndef DC_DIAG
+    if (cs.mism || ms.mism || ps.mism) { printf("csdmemo_host: FAIL checked hits mismatched\n"); r = 1; }
+#endif
+    return r;
 }
