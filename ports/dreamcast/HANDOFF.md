@@ -49,8 +49,8 @@ History: `git log`; PROGRESS.md for milestones; docs/ROADMAP_30FPS.md for the 30
 ## Release CDI
 - `make dist-cdi` builds the CDI with dummy movies again (b172): the real-movie CDI (785 MB) failed burned. The GDI keeps the real movies.
 
-## REAL HARDWARE: never booted (user, 2026-12-14 night) - TOP PRIORITY
-- GDI (b150 and b170) on a real Dreamcast via GDmenu: resets to BIOS right after the Dreamcast logo. CDI (b172, dummy movies): black screen, VMU active (the program runs, then hangs or renders nothing).
-- Every emulator test so far used Flycast with `reicast_hle_bios=enabled` (tools/run_flycast.sh:44), so the real-BIOS boot path (IP.BIN bootstrap, BIOS syscalls, GD-ROM init) has NEVER been exercised. First step: run Flycast with a real dc_boot.bin (hle off) and see whether that reproduces it.
-- Then get console output from hardware (serial or BBA dcload, KOS prints the exception).
-- Already checked, and fine: VM page fills write back the D-cache and invalidate the whole I-cache (dc_vmem.c frame_clean). The GDI layout is the same as the b150 GDI.
+## Real hardware boot (2026-12-14 night)
+- Cause found: the release GDI used `make_gdi.py --layout compact`, which the real BIOS rejects (it drops to the BIOS menu). b173 makes `make dist` use `--layout end` (1ST_READ.BIN at the end of the HD area, sparse 1 GB track03). In Flycast with a real BIOS (Deck ~/dc_bios.bin, reicast_hle_bios=disabled) it boots to the caution screen. Not yet confirmed on the console.
+- The CDI (b172, dummy movies) also boots to the caution screen in Flycast with the real BIOS, but on hardware it showed a black screen with the VMU active. Once the GDI is tested on hardware, compare: if the GDI renders, the CDI issue is specific to CD (read speed, timeouts).
+- Gates should add a real-BIOS boot run (copy dc_bios.bin to system/dc/dc_boot.bin, hle off); every earlier test used the HLE BIOS.
+- UI text on the caution screen is still blurry with b170 assets: the RAM plan (ram_plan.py FLOOR ui=26) still forces VQ on UI textures.
