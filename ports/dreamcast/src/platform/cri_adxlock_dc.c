@@ -121,15 +121,22 @@ typedef uint32_t (*cri_mips_fn)(U4, U4, F8);
 void *mips_resolve_w(uint32_t addr, uint32_t h1, uint32_t h2, uint32_t h3);   /* gamelink wide_ind.c */
 extern volatile uint32_t dc_mips_argsp;                                        /* dc_mips_rt.c */
 uint32_t func_006C4A28(U4, U4, F8);                                            /* CRI SJ error report (translated) */
-static uint32_t sj_call(uint32_t fn, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1,
-                        uint32_t t2, uint32_t t3, float f12, float f13, float f14, float f15, float f16, float f17,
-                        float f18, float f19) {
-    if (fn == (uint32_t)(uintptr_t)&dc_cri_adxps2_lock) return (uint32_t)dc_cri_adxps2_lock();
-    if (fn == (uint32_t)(uintptr_t)&dc_cri_adxps2_unlock) return (uint32_t)dc_cri_adxps2_unlock();
+/* a callback other than the native lock / unlock: out of line, so the native path (every call in the game) saves none of
+ * the 16 argument registers (integration18: the inlined path spilled fr4-fr11 on every SJ lock, 0.29 ms/f in g67 DR) */
+static __attribute__((noinline)) uint32_t sj_call_mips(uint32_t fn, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3,
+                        uint32_t t0, uint32_t t1, uint32_t t2, uint32_t t3, float f12, float f13, float f14, float f15,
+                        float f16, float f17, float f18, float f19) {
     uint32_t args[8] = { 0 };   /* outgoing-argument area, as the translated wrapper's frame */
     dc_mips_argsp = (uint32_t)(uintptr_t)args;
     cri_mips_fn f = (cri_mips_fn)mips_resolve_w(fn, (uint32_t)((int32_t)a1 >> 31), (uint32_t)((int32_t)a2 >> 31), 0);
     return f(a0, a1, a2, a3, t0, t1, t2, t3, f12, f13, f14, f15, f16, f17, f18, f19);
+}
+static inline uint32_t sj_call(uint32_t fn, uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1,
+                               uint32_t t2, uint32_t t3, float f12, float f13, float f14, float f15, float f16, float f17,
+                               float f18, float f19) {
+    if (fn == (uint32_t)(uintptr_t)&dc_cri_adxps2_lock) return (uint32_t)dc_cri_adxps2_lock();
+    if (fn == (uint32_t)(uintptr_t)&dc_cri_adxps2_unlock) return (uint32_t)dc_cri_adxps2_unlock();
+    return sj_call_mips(fn, a0, a1, a2, a3, t0, t1, t2, t3, f12, f13, f14, f15, f16, f17, f18, f19);
 }
 uint32_t dc_cri_sj_lock(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2,
                         uint32_t t3, float f12, float f13, float f14, float f15, float f16, float f17, float f18,

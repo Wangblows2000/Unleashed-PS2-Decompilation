@@ -9,11 +9,11 @@
 # B's state is printed as the game would see it, the pending lock applied on a copy) plus the fast entry points for the
 # rest (B); and native KOS mutex waits of EE threads (0xC2 / 0xC3: pick_slow's inherited priorities).
 # A is built from BASE_SRC when set (e.g. the previous dc_ps2k_thread.c: its general path checks a new fast-path rule
-# independently), else from the same file. Sixteen mutants of B (resume without the priority test; priority change keeping
+# independently), else from the same file. Eighteen mutants of B (resume without the priority test; priority change keeping
 # a lowering holder that is outranked; make_ready without the mask update; combined unlock skipping a READY server's
 # suspend; combined lock skipping a resume that needs the general path; mutex-wait priority change without the
 # outranked test; mutex-wait resume without the test that nothing is above the holder; five of the lazy lock and four of
-# its repeated pairs, below)
+# its repeated pairs, two of the repeat unlock's own entry, below)
 # must differ.
 # usage (from ports/dreamcast): [BASE_SRC=old.c] tools/memguard.sh 600 bash tests/asm_c/test_ps2k_fastcalls.sh [STEPS] [SEEDS]
 set -e
@@ -60,7 +60,10 @@ mut 13 '(int)lprio == lz.np && (int)srv == lz.srv && holder() == lz.me' 'holder(
 mut 14 'if ((int)svp == lz.svp) { lz.pairs++;' 'if (1) { lz.pairs++;'
 mut 15 'back_seq += (int64_t)(lz.pairs - 1) * lz.p;' ''
 mut 16 'if (!sus && (chg ? np : vp) == lz.op) {' 'if ((chg ? np : vp) == lz.op) {'
-for m in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16; do
+# the repeat unlock's own entry (integration18): without the same saved priority; without the same server
+mut 17 'if (lz.on == 1 && lz.pairs && (int)sv_prio == lz.svp && (int)srv == lz.srv' 'if (lz.on == 1 && lz.pairs && (int)srv == lz.srv'
+mut 18 'if (lz.on == 1 && lz.pairs && (int)sv_prio == lz.svp && (int)srv == lz.srv' 'if (lz.on == 1 && lz.pairs && (int)sv_prio == lz.svp'
+for m in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18; do
   cc_ $O/m$m.c $O/tm$m 2; d=""
   for s in $SEEDS; do   # the first seed whose trace differs
     if ! d=$(cmp <($O/ta $STEPS $s 2>/dev/null) <($O/tm$m $STEPS $s 2>/dev/null) 2>&1); then d="seed $s: ${d#*differ: }"; break; fi; d=""

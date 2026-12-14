@@ -339,16 +339,8 @@ Disc: +12.1 MB pack, AFS shrinks by the parts' compressed size (ratio 0.8): abou
 | 0x1FD000-0x200000 | 12 KiB | free |
 No sequence data lives in sound RAM (SNDFI keeps it in IOP memory). Night stages are not in g55; their bank sets are
 loaded the same way.
-Lending: `dc_aica_ram_alloc(bytes, align)` / `dc_aica_ram_free(off)` (aica_sd.h) hand out the mirror above the highest
-byte any VoiceTrans has written (se_hi, only rises), highest addresses first. That is about 1.3 MiB at the title and
-about 0.45 MiB (7 blocks of 64 KiB) after Dragon Road's banks. Waves exist only where VoiceTrans wrote, so no key-on
-reads lent bytes.
-A VoiceTrans that reaches above se_hi does three things, in order: it raises se_hi, so nothing new is lent there; it
-calls the owner's `dc_cold_l3_release_range(off, len)`, which frees the overlapping blocks after their DMA; only then
-does it write. Without that hook nothing is lent. Reads back to RAM use `dc_dma_aica_read` (src/dma, the same G2 ch0
-FIFO as every sound upload). Checked by tests/aica/host_aram.sh (no sound write into a lent block; 3 mutants) and
-tests/aica/host_eq.sh (SE upload stream identical to the base).
-Not lent yet: idle PS2RNA / AST rings. se_hi could also drop when a scene restarts the bank stack at SPU2 0x20000.
+Lending of the SPU2 mirror above the SE banks (integration13: `dc_aica_ram_alloc`, the L3 code-page cache) was
+removed in integration18 with its only user (resident integration15 deleted L3); `dc_dma_aica_read` went with it.
 
 ## IOP driver translation cost (irx2c gcache, 2026-12-13)
 b52 DR profile: sndfi_call 2.9 % of non-idle CPU (iop thread 3.2 %, iop-timer 0.4 %; `IMP_sifman_7` status-block copy

@@ -1806,7 +1806,7 @@ against a reference copy. It checks:
 - **Fix.** dc_vm_phys pins the pages of a run with (now - 1) | 1 like its first page. now | 1 was not pinned in its first millisecond for an even now.
 - **Not done: an AICA RAM raw tier.**
   - A G2 DMA completes by interrupt, and an ANON restore runs in the TLB-miss handler with interrupts off. AICA pages would need the thread pager (fatal for threads that cannot block, as for dropped file pages) or a PIO read of about 10 ms with the G2 DMA suspended.
-  - aica_sd.c's reclaim hook reaches dc_cold only. A VoiceTrans would overwrite raw pages unless dc_cold_l3_release_range chained a dc_vmem release.
+  - Sound RAM lending (aica_sd.c, integration13) was removed with L3 (integration18): a tier there would need it back.
   - At DR the lendable sound RAM (about 0.45 MiB) is what the L3 code cache already takes.
 - **Next.** Measure the tier at DR on hardware-like timing: slots held, restores per window and their cost, and the VRAM that L2 and the textures give up.
 

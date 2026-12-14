@@ -125,8 +125,9 @@ int main(int argc, char **argv) {
         case 0x41: case 0x42: case 0x43: case 0x44: case 0x45: case 0x49: a[0] = rnd(12); break;
         case 0x47: a[0] = rnd(12); a[1] = (uint32_t)(uintptr_t)sp; break;
         case 0xC0: case 0xC1: a[0] = rnd(5) ? rnd(hi) : rnd(3) ? 0 : 0xFFFFFFFFu; a[1] = rnd(10) ? 1 + rnd(16) : rnd(200);
-                   if (n == 0xC1 && cri_lk) { uint32_t k = rnd(10);   /* the lock's own server and priority; or its server only */
-                       if (k < 8) { a[0] = cri_srv; a[1] = cri_svp; } else if (k == 8) a[0] = cri_srv; }
+                   if (n == 0xC1 && cri_lk) { uint32_t k = rnd(10);   /* the lock's own server and priority; its server only;
+                                                                       * its priority with another server (integration18) */
+                       if (k < 8) { a[0] = cri_srv; a[1] = cri_svp; } else if (k == 8) a[0] = cri_srv; else if (rnd(2)) a[1] = cri_svp; }
                    if (n == 0xC0 && cri_lhave && rnd(3)) { a[0] = cri_la0; a[1] = cri_la1; }   /* the previous lock again */
                    break;
         default: a[0] = rnd(hi); a[1] = rnd(1000); break;

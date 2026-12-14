@@ -82,71 +82,6 @@ static int inited;
 static uint32_t map(uint32_t spu) { return spu_aica + ((spu - SPU_LO) >> 4) * 14 + (spu & 15); }
 uint32_t aica_sd_map(uint32_t spu) { return map(spu); }
 
-/* ---------------- lending the unused SPU2 mirror (integration13) ----------------
- * The SE banks are a stack in SPU2 RAM from 0x20000: bank N goes at 0x20000 + the SPU sizes of the earlier ones
- * (docs/AUDIO_PS2RNA.md section 9). So the mirror above the highest byte any VoiceTrans has written (se_hi) holds no
- * wave data, and no key-on reads it (waves exist only where VoiceTrans wrote). Title: about 1.3 MiB of the 1680 KiB
- * mirror; Dragon Road: about 0.45 MiB (g55). That part is lent in blocks, the highest addresses first
- * (dc_aica_ram_alloc / _free; user: the L3 code-page cache in src/mem). Sound always wins. A VoiceTrans that reaches
- * above se_hi first raises se_hi, so no new block is lent there. Then it has the owner give back every lent block below
- * the new se_hi (dc_cold_l3_release_range frees them after their DMA), and only then writes. Without that reclaim hook,
- * nothing is lent. The SE data in sound RAM is the same with or without lending. */
-#define LEND_MAX 48
-static struct { uint32_t off, len; } lent[LEND_MAX];
-static int nlent;
-static uint32_t se_hi;                   /* AICA offset past the highest mirror byte a VoiceTrans wrote */
-static mutex_t lend_mx = MUTEX_INITIALIZER;
-extern void dc_cold_l3_release_range(uint32_t off, uint32_t len) __attribute__((weak));
-static uint32_t mirror_end(void) { return spu_aica + (SPU_HI - SPU_LO) / 16 * 14; }
-/* offset of a free aligned [a, a + n) at or above se_hi, the highest one; 0 if none (lend_mx held) */
-static uint32_t lend_fit(uint32_t n, uint32_t align) {
-    uint32_t end = mirror_end();
-    for (;;) {
-        if (end < n) return 0;
-        uint32_t a = (end - n) & ~(align - 1), hit = 0;
-        if (a < se_hi || a < spu_aica || !a) return 0;
-        for (int i = 0; i < nlent; i++)
-            if (lent[i].off < a + n && lent[i].off + lent[i].len > a && (!hit || lent[i].off < hit)) hit = lent[i].off;
-        if (!hit) return a;
-        end = hit;                           /* below the lowest block in the way */
-    }
-}
-uint32_t dc_aica_ram_alloc(uint32_t bytes, uint32_t align) {
-    if (!inited || !bytes || !dc_cold_l3_release_range) return 0;
-    if (align < 32) align = 32;
-    if (align & (align - 1)) return 0;
-    bytes = (bytes + 31) & ~31u;
-    mutex_lock(&lend_mx);
-    uint32_t a = nlent < LEND_MAX ? lend_fit(bytes, align) : 0;
-    if (a) { lent[nlent].off = a; lent[nlent].len = bytes; nlent++; }
-    mutex_unlock(&lend_mx);
-    return a;
-}
-void dc_aica_ram_free(uint32_t off) {
-    mutex_lock(&lend_mx);
-    for (int i = 0; i < nlent; i++) if (lent[i].off == off) { lent[i] = lent[--nlent]; break; }
-    mutex_unlock(&lend_mx);
-}
-/* before a VoiceTrans writes [a, e) of the mirror: nothing lent below e afterwards */
-static void lend_claim(uint32_t e) {
-    if (e <= se_hi) return;
-    mutex_lock(&lend_mx);
-    uint32_t lo = se_hi, hi = 0;
-    if (e > se_hi) se_hi = e;
-    for (int i = 0; i < nlent; i++) if (lent[i].off < se_hi && lent[i].off + lent[i].len > hi) hi = lent[i].off + lent[i].len;
-    mutex_unlock(&lend_mx);
-    if (!hi) return;
-    dc_cold_l3_release_range(lo, hi - lo);
-    mutex_lock(&lend_mx);
-    for (int i = 0; i < nlent; i++)
-        if (lent[i].off < se_hi) {            /* the owner kept a block sound needs: report it, take it back */
-            printf("AICA-SD: lent block %#lx+%#lx not released before a VoiceTrans\n", (unsigned long)lent[i].off, (unsigned long)lent[i].len);
-            lent[i--] = lent[--nlent];
-        }
-    mutex_unlock(&lend_mx);
-    aica_sd_stats.reclaims++;
-}
-
 /* ---------------- wave records (from VAG block flags) ---------------- */
 /* block indices (spu >> 4 < 0x20000: 17 bits); 8 bytes a record (was 16: 32 KiB of .bss for MAXW) */
 typedef struct { uint64_t start : 18, end : 18, loop : 18, repeat : 1; } wave_t;
@@ -339,7 +274,6 @@ void aica_sd_init(void) {
     /* KOS spu_init() left the ARM7 in an idle loop at AICA RAM 0; keep the first 4 KiB, allocate the rest */
     snd_mem_init(0x1000);
     spu_aica = snd_mem_malloc((SPU_HI - SPU_LO) / 16 * 14);
-    se_hi = spu_aica;
     for (int c = 0; c < 64; c++) {
         wr(CH(c, 0x00), 0x8000u);              /* key off */
         wr(CH(c, 0x28), 0xFF00u | 0x24);
@@ -486,7 +420,6 @@ int aica_sd_voice_trans(int ch, uint32_t mode, const void *iop, uint32_t spu, ui
         printf("AICA-SD: VoiceTrans to SPU %#lx+%#lx outside the mirrored range\n", (unsigned long)spu, (unsigned long)size);
         return -1;
     }
-    lend_claim(map(spu + size));               /* lent mirror blocks below the end go back first */
     uint64_t t0 = timer_us_gettime64();
     uint32_t nb = size >> 4, b0 = spu >> 4;
     const uint8_t *src = iop;
