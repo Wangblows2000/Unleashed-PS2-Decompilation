@@ -10,6 +10,7 @@ Root instructions: `/home/wobbles/Desktop/unleashedps2/CLAUDE.md` (authoritative
 ## Build / run (updated 2026-12-10)
 **Rules:** stock 16 MiB only (`RAM32=1` / `--ram32` are hard errors); no new build switches (proven paths are the defaults, superseded paths are deleted); all translation/conversion at build time, nothing at runtime; stability (crashes, load times, transitions) before perf.
 **Pipeline:** `. ./env.sh && tools/memguard.sh 4200 env MEMGUARD_EXCL=gamelink make -j6 gdi` -> `build/gdi/disc.gdi` (extract -> textures -> AFS -> audio -> PSDATA -> gamelink translate/compile/link -> overlays -> GDI -> `tools/validate_gdi.py`). Asset stages are stamps in `build/stamps/`; game objects are cached per unit (`tools/gamelink.py` OBJ_RECIPE: bump to force a full rebuild). The SH-4 runs AOT-compiled code only.
+- Release: `make dist` (GDI, real movies) / `make dist-cdi` (CDI, dummy movies); DIST_VARS forces every debug instrument off plus NOSTATS=1 (src/pvr/dc_stats.h: stat reports/counters compiled out) and PROF=0. End-user builder: `easybuild/` (GUI, ISO or game folder in; README-EASYBUILD.md).
 - `MOVIES=0` (default): dev GDIs carry stub movies. `make MOVIES=1 gdi` = final master with real movies. `make cdi` (CD-R) is low priority; the GDI cap is 1 GiB.
 - `make run` launches build/gdi in flycast (no verdict); `make test-host` host test bundle (minutes); `make test_vu0` host VU0 test; `make dist` release profile.
 ```
