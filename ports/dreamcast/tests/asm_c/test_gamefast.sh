@@ -10,7 +10,7 @@ cd "$(dirname "$0")/../.."
 PY=${GAMELINK_PY:-$HOME/src/venv/bin/python}
 if [ ! -e ../../orig/SLUS_218.46 ] || [ ! -x $PY ]; then echo "test_gamefast: SKIP (no ../../orig/SLUS_218.46 or $PY)"; exit 0; fi
 mkdir -p build; T=$(mktemp -d build/test_gamefast.XXXXXX); trap 'rm -rf $T' EXIT   # on disk: /tmp is a shared RAM tmpfs
-for a in 001FF820 001FF930 001FF940 001FF9A0 001E8710 002003A0 0028A8B0 001EF830 001FF1D0 001FF6F0 001FF5E0 001FF6B0 0060C890 0060CB60 0060A860 00289BA0 00289F10 0028D560 0028D5D0 001F7B00 002EA850 002EA860 002D97D0 002EA8B0 002EA8A0 001F7C00 001F7C60 00109E00 0010BBE0 0010C0E0 0010C8A0 000FEA60; do
+for a in 001FF820 001FF930 001FF940 001FF9A0 001E8710 002003A0 0028A8B0 001EF830 001FF1D0 001FF6F0 001FF5E0 001FF6B0 0060C890 0060CB60 0060A860 00289BA0 00289F10 0028D560 0028D5D0 001F7B00 002EA850 002EA860 002D97D0 002EA8B0 002EA8A0 001F7C00 001F7C60 00109E00 0010BBE0 0010C0E0 0010C8A0 000FEA60 00509500 005096A0 005465C0 005469F0; do
   $PY tools/bin2asm.py $a > $T/a_$a.cpp
 done
 cp ../../src/asm/asm_func_000E48A0.cpp $T/a_000E48A0.cpp
@@ -53,3 +53,9 @@ neg "switch state previous byte" sw 's/    S8(o + 0xE) = S8(o + 0xD);/    (void)
 neg "switch state re-read after the virtual" sw 's/        if (S8(o + 0xD)) { GF_W32(a0 + 0x54)/        if (v) { GF_W32(a0 + 0x54)/'
 neg "timer pre-scan expiry at t == dt" tt 's/!(GF_F32(n + 8) - f12 <= 0.0f)/!(GF_F32(n + 8) - f12 < 0.0f)/'
 neg "timer tree increment leftmost descent" tt 's/        if (r) { uint32_t l; while ((l = S32(r))) r = l; i = r; }/        if (r) { i = r; }/'
+neg "texture-swap value lookup last match" tx 's/        if (S32(n + 0x10) == key) return S32(n + 0x1C);/        if (S32(n + 0x10) == key) { uint32_t m = n; while ((n = S32(n + 4)) != e) if (S32(n + 0x10) == key) m = n; return S32(m + 0x1C); }/'
+neg "texture-swap cached pair" tx 's/S32(a0 + 0x10) == a2) return 1;/S32(a0 + 0x10) != a2) return 1;/'
+neg "wavelet decode 16-bit fill byte order" hk1 's/            if (U8M(mp) \& m) { U8M(a2) = (uint8_t)lo; U8M(a2 + 1) = (uint8_t)hi; a2 += 2; }/            if (U8M(mp) \& m) { U8M(a2) = (uint8_t)hi; U8M(a2 + 1) = (uint8_t)lo; a2 += 2; }/'
+neg "wavelet decode bit-count wrap" hk1 's/                t0 = (s0 + U8M(a1)) \& 0xFF;/                t0 = (s0 + U8M(a1)) \& 0x7F;/'
+neg "wavelet dequantise VU0 ACC minus VF0 * VF0.w" hk2 's/const float a = vf\[l\] + b7; c\[l\] = a - vf\[l\] \* vf\[3\];/const float a = vf[l] + b7; c[l] = a;/'
+neg "wavelet dequantise VU0 base rounding" hk2 's/            const float base = 0.5f \* f3 + F32M(s1 + 8);/            const float base = (0.5f + F32M(s1 + 8) \/ f3) * f3;/'

@@ -15,6 +15,7 @@
  *   p = c * k in [0, 65025]: (p + 1 + (p >> 8)) >> 8, two bytes per 32-bit word (16-bit lanes, <= 65280: no carry);
  *   k = 0xFFFFFFFF (c * 255 / 255 = c): a plain colour copy. */
 #include <stdint.h>
+#include <string.h>
 
 #define GF_U32(a) (*(const uint32_t *)(uintptr_t)(a))
 
@@ -513,4 +514,230 @@ uint32_t __wrap_func_00109E00(GF_ARGS) {
         else { uint32_t p; while (p = S32(i + 8) & ~1u, i != S32(p)) i = p; i = p; }
     }
     return 0;
+}
+
+/* Texture-swap list lookups (decomp src/gameplay/t76_func_00509500.cpp, s171_func_005096A0.cpp; both paged code with
+ * 10 / 16 callers). List: count +0x14, end node +0x18, head +0x1C; node {next +4, key +0x10, ...}.
+ * func_00509500 (self, &key, b): -1 for key 0 or an empty list; 1 when (key, b) equals the cached pair (+0xC, +0x10);
+ * else the first node with that key (the end node if none, as the original), cache = (key, b), then
+ * func_00509C50 (node+8, self+8 word) when node+0x2C is 0, func_00509D80 (node+8, b), and
+ * func_0051EDE0 (node+0x1C word, re-read after the calls) as the result. func_005096A0 (list, &key): the value
+ * (+0x1C) of the first node with that key, 0 if none or the count is 0. Same loads / stores in the same order; the
+ * callees get the arguments the decomp passes. g75 W10 DR: 00509500 0.28 ms/frame, 005096A0 0.21. */
+uint32_t func_00509C50(uint32_t, uint32_t);
+uint32_t func_00509D80(uint32_t, uint32_t);
+uint32_t func_0051EDE0(uint32_t);
+uint32_t __wrap_func_00509500(uint32_t a0, uint32_t a1, uint32_t a2) {
+    const uint32_t key = S32(a1);
+    if (!key || !S32(a0 + 0x14)) return (uint32_t)-1;
+    if (S32(a0 + 0xC) == key && S32(a0 + 0x10) == a2) return 1;
+    const uint32_t e = a0 + 0x18;
+    uint32_t n = S32(a0 + 0x1C);
+    while (n != e && S32(n + 0x10) != key) n = S32(n + 4);
+    S32(a0 + 0xC) = key;
+    S32(a0 + 0x10) = a2;
+    if (!S32(n + 0x2C)) func_00509C50(n + 8, S32(a0 + 8));
+    func_00509D80(n + 8, a2);
+    return func_0051EDE0(S32(n + 0x1C));
+}
+uint32_t __wrap_func_005096A0(uint32_t a0, uint32_t a1) {
+    if (!S32(a0 + 0x14)) return 0;
+    const uint32_t e = a0 + 0x18, key = S32(a1);
+    for (uint32_t n = S32(a0 + 0x1C); n != e; n = S32(n + 4))
+        if (S32(n + 0x10) == key) return S32(n + 0x1C);
+    return 0;
+}
+
+/* Havok wavelet block decode, step 1: func_005465C0 (src, hdr, dst, size) (bin2asm unit; night stages). hdr {bits +0,
+ * fill +4, n0 +8}: n0 raw words copied (the count re-read per word), then n = ((size - 4 n0) * 8) / bits elements (the
+ * translation leaves n 0 for bits 0), each either the fill value (its bit set in the byte mask that follows the raw
+ * words, LSB first) or the next `bits`-wide code from the 16-bit little-endian stream after the mask: bits 8 -> one
+ * byte, 16 -> two, else packed into a 16-bit output stream (+ a final partial byte pair). Returns the bytes read,
+ * (bits * coded + 32 n0 + n + 7) / 8. Same loads / stores in the same order as the translation, all in 32 bits (the
+ * translation's 64-bit register images only ever feed their low words). g67 n3c PROF: 0.84 ms/frame. */
+#define U8M(a) (*(volatile uint8_t *)(uintptr_t)(a))
+uint32_t __wrap_func_005465C0(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3) {
+    uint32_t t0 = S32(a1 + 8), v0 = S32(a1), n = 0, t1 = 0;
+    const uint32_t v1 = (a3 - (t0 << 2)) << 3;
+    if (v0) n = v1 / v0;
+    if (t0) {
+        uint32_t s = a0, d = a2;
+        do { t1++; S32(d) = S32(s); s += 4; t0 = S32(a1 + 8); d += 4; } while (t1 < t0);
+    }
+    a0 += t0 << 2; a2 += t0 << 2;
+    const uint32_t bits = S32(a1);
+    uint32_t mp = a0;                                   /* fill mask bytes */
+    a0 += (n + 7) >> 3;
+    uint32_t t6 = (U8M(a0) | ((uint32_t)U8M(a0 + 1) << 8)) & 0xFFFF, t5 = 0, t4 = 16, m = 1;
+    uint32_t mask = ((1u << (bits & 31)) - 1) & 0xFFFF;
+    t0 = 0; t1 = 0; a0 += 2;
+    if (bits == 16) {
+        const uint32_t fv = S32(a1 + 4), lo = fv & 0xFF, hi = (fv >> 8) & 0xFF;
+        for (uint32_t i = 0; i < n; i++) {
+            if (U8M(mp) & m) { U8M(a2) = (uint8_t)lo; U8M(a2 + 1) = (uint8_t)hi; a2 += 2; }
+            else {
+                const uint32_t s0 = t4;
+                if ((int32_t)s0 < 16) {
+                    t4 = (t4 + 16) & 0xFF;
+                    t6 |= ((U8M(a0) | ((uint32_t)U8M(a0 + 1) << 8)) & 0xFFFF) << (s0 & 31); a0 += 2;
+                }
+                const uint32_t w = t6 & 0xFFFF;
+                U8M(a2) = (uint8_t)w; t6 >>= 16; t1++; U8M(a2 + 1) = (uint8_t)(w >> 8); a2 += 2;
+                t4 = (t4 - 16) & 0xFF;
+            }
+            m = (m << 1) & 0xFF; if (!m) { m = 1; mp++; }
+        }
+    } else if (bits == 8) {
+        for (uint32_t i = 0; i < n; i++) {
+            if (U8M(mp) & m) { U8M(a2) = (uint8_t)S32(a1 + 4); a2++; }
+            else {
+                const uint32_t t5b = t4;
+                if ((int32_t)t5b < 8) {
+                    t4 = (t4 + 16) & 0xFF;
+                    t6 |= ((U8M(a0) | ((uint32_t)U8M(a0 + 1) << 8)) & 0xFFFF) << (t5b & 31); a0 += 2;
+                }
+                const uint32_t w = t6 & 0xFFFF & mask;
+                t6 >>= 8; t1++; U8M(a2) = (uint8_t)w; a2++;
+                t4 = (t4 - 8) & 0xFF;
+            }
+            m = (m << 1) & 0xFF; if (!m) { m = 1; mp++; }
+        }
+    } else {
+        for (uint32_t i = 0; i < n; i++) {
+            const uint32_t s0 = t0;
+            if (U8M(mp) & m) {
+                const uint32_t v = S32(a1 + 4) << (s0 & 31);
+                t0 = (s0 + U8M(a1)) & 0xFF;
+                t5 |= v;
+            } else {
+                const uint32_t s1 = S32(a1);
+                if (t4 < s1) {
+                    const uint32_t hi = U8M(a0 + 1), lo = U8M(a0), o4 = t4;
+                    t4 = (t4 + 16) & 0xFF;
+                    t6 |= ((lo | (hi << 8)) & 0xFFFF) << (o4 & 31); a0 += 2;
+                }
+                t0 = (s0 + (s1 & 0xFF)) & 0xFF;
+                t5 |= ((t6 & 0xFFFF & mask) & 0xFFFF) << (s0 & 31);
+                if ((int32_t)t0 >= 16) { U8M(a2) = (uint8_t)t5; U8M(a2 + 1) = (uint8_t)(t5 >> 8); t0 = (t0 - 16) & 0xFF; t5 >>= 16; a2 += 2; }
+                const uint32_t b = S32(a1);
+                t1++; t6 >>= (b & 31); t4 = (t4 - (b & 0xFF)) & 0xFF;
+                goto next;
+            }
+            if ((int32_t)t0 >= 16) { U8M(a2) = (uint8_t)t5; U8M(a2 + 1) = (uint8_t)(t5 >> 8); t0 = (t0 - 16) & 0xFF; t5 >>= 16; a2 += 2; }
+        next:
+            m = (m << 1) & 0xFF; if (!m) { m = 1; mp++; }
+        }
+        if ((int32_t)t0 > 0) {
+            U8M(a2) = (uint8_t)t5;
+            if ((int32_t)t0 >= 8) U8M(a2 + 1) = (uint8_t)(t5 >> 8);
+        }
+    }
+    return (t1 * S32(a1) + (S32(a1 + 8) << 5) + n + 7) >> 3;
+}
+
+/* Havok wavelet block decode, step 2: func_005469F0 (src, hdr, dst, size, ...) (bin2asm unit). hdr {bits +0 (u8),
+ * nraw +1 (u8), scale +4, offset +8}: nraw raw floats (byte copies), then once func_00546DE0 (the table init, while
+ * D_008A4658 is 0; skipped return when it stays 0), then size - nraw dequantised values
+ * dst[i] = offset + (q + 0.5) * (table[bits] * scale), q unsigned codes of `bits` bits: 8 / 16 from bytes, else a
+ * 16-bit little-endian bit stream (the translation's past-the-end consume steps kept). bits 8 with a count divisible
+ * by 4 is the VU0 macro path: VF7.x = 0.5 * s + offset, VF10.x = s, per 4 bytes ACC = VF0 + VF7.x, ACC -= VF0 * VF0.w,
+ * VF9 = ITOF0 (bytes), VF11 = ACC + VF9 * VF10.x stored 16-aligned; the lane constants are formed once and the VU0
+ * registers (VF7 VF8 VF9 VF10 VF11 ACC, with the 128-bit GPR images the translation moves in) end as the
+ * translation's. Float operations as the translation's, fp-contract off. v0 = func_00546DE0's when it ran, else 0.
+ * g67 n3c PROF: 0.65 ms/frame. */
+#define F32M(a) (*(volatile float *)(uintptr_t)(a))
+uint32_t func_00546DE0(GF_ARGS);
+static inline uint32_t gf_fbits(float f) { uint32_t u; memcpy(&u, &f, 4); return u; }
+static inline void gf_vf_gpr(float *vf, uint32_t lo) {   /* qmtc2 of a sign-extended 32-bit GPR image (upper 64 bits 0) */
+    const uint32_t w[4] = { lo, (uint32_t)((int32_t)lo >> 31), 0, 0 };
+    memcpy(vf, w, 16);
+}
+__attribute__((optimize("fp-contract=off")))
+uint32_t __wrap_func_005469F0(GF_ARGS) {
+    uint32_t v0 = 0, s2 = a0, ra0 = a0, i = 0;
+    const uint32_t s1 = a1;
+    uint32_t s0 = a2;
+    for (; (int32_t)i < (int32_t)U8M(s1 + 1); i++) {
+        uint8_t b[4];
+        b[0] = U8M(s2); b[1] = U8M(s2 + 1); b[2] = U8M(s2 + 2); ra0 = b[3] = U8M(s2 + 3); s2 += 4;
+        uint32_t w; memcpy(&w, b, 4); S32(s0 + 4 * i) = w;
+    }
+    if (!*(volatile int8_t *)(uintptr_t)0x008A4658u) {
+        v0 = func_00546DE0(ra0, i, a2, a3, t0, t1, t2, t3, f12, f13, f14, f15, f16, f17, f18, f19);
+        if (!*(volatile int8_t *)(uintptr_t)0x008A4658u) return v0;
+    }
+    const uint32_t nraw = U8M(s1 + 1), bits = U8M(s1);
+    const float sc = F32M(s1 + 4);
+    uint32_t cnt = a3 - nraw;
+    s0 += nraw << 2;
+    const float f3 = F32M(0x00819390u + (bits << 2)) * sc;
+    if (bits == 16) {
+        for (uint32_t k = 0; k < cnt; k++) {
+            const uint32_t lo = U8M(s2);
+            const float off = F32M(s1 + 8);
+            const uint32_t q = (((U8M(s2 + 1) << 8) & 0xFFFF) | lo) & 0xFFFF;
+            s2 += 2;
+            float x = (float)(int32_t)q;
+            x = 0.5f + x; x = x * f3; F32M(s0 + 4 * k) = off + x;
+        }
+    } else if (bits == 8) {
+        if (!(cnt & 3)) {
+            const float base = 0.5f * f3 + F32M(s1 + 8);
+            float *vf = &dc_vu0_vf[0][0];
+            gf_vf_gpr(dc_vu0_vf[7], gf_fbits(base));
+            gf_vf_gpr(dc_vu0_vf[10], gf_fbits(f3));
+            uint32_t n4 = cnt >> 2;
+            if (n4) {
+                float c[4], x[4], o[4];
+                uint32_t q[4] = { 0, 0, 0, 0 };
+                const float b7 = dc_vu0_vf[7][0], s10 = dc_vu0_vf[10][0];
+                for (int l = 0; l < 4; l++) { const float a = vf[l] + b7; c[l] = a - vf[l] * vf[3]; }
+                for (; n4; n4--) {
+                    const uint32_t w = S32(s2);
+                    for (int l = 0; l < 4; l++) { q[l] = (w >> (8 * l)) & 0xFF; x[l] = (float)(int32_t)q[l] / 1.0f; o[l] = c[l] + x[l] * s10; }
+                    float *d = (float *)(uintptr_t)(s0 & ~15u);
+                    d[0] = o[0]; d[1] = o[1]; d[2] = o[2]; d[3] = o[3];
+                    s2 += 4; s0 += 16;
+                }
+                for (int l = 0; l < 4; l++) {
+                    dc_vu0_acc[l] = c[l]; dc_vu0_vf[9][l] = x[l]; dc_vu0_vf[11][l] = o[l];
+                    memcpy(&dc_vu0_vf[8][l], &q[l], 4);
+                }
+            }
+        } else {
+            for (uint32_t k = 0; k < cnt; k++) {
+                const uint32_t q = U8M(s2);
+                const float off = F32M(s1 + 8);
+                float x = (float)(int32_t)q;
+                s2++;
+                x = 0.5f + x; x = x * f3; F32M(s0 + 4 * k) = off + x;
+            }
+        }
+    } else {
+        const uint32_t mask = ((1u << (bits & 31)) - 1) & 0xFFFF;
+        int32_t nb = 0;
+        uint32_t buf = 0, k = 0;
+        if (cnt)
+        for (;;) {
+            /* L00546D20: refill while fewer than `bits` bits are buffered (loop exit checked after each refill) */
+            uint32_t bb = U8M(s1);
+            if (nb < (int32_t)bb) {
+                const uint32_t lo = U8M(s2), hi = U8M(s2 + 1);
+                s2 += 2;
+                buf |= ((((hi << 8) & 0xFFFF) | lo) & 0xFFFF) << (nb & 31);
+                nb += 16;
+                if (!(k < cnt)) break;
+                continue;
+            }
+            const uint32_t q = buf & 0xFFFF & mask & 0xFFFF;
+            if (k < cnt) {
+                const float off = F32M(s1 + 8);
+                float x = (float)(int32_t)q;
+                x = 0.5f + x; x = x * f3; F32M(s0 + 4 * k) = off + x;
+            }
+            bb = U8M(s1);
+            k++; buf >>= (bb & 31); nb -= (int32_t)bb;
+        }
+    }
+    return v0;
 }

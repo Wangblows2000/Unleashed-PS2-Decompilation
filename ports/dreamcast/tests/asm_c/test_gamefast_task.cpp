@@ -741,3 +741,180 @@ int test_tt(void) {
     printf("func_00109E00: %ld walks (%ld expiry calls), %ld mismatches\n", n_, calls, bad);
     return bad != 0;
 }
+
+/* ---- texture-swap list lookups func_00509500 / func_005096A0 (translated from the binary) vs native: random lists
+ * of 0-64 nodes with duplicate keys and key 0, the lookup key absent / present / 0, empty count with nodes, the
+ * cached (key, b) pair matching or not, node +0x2C 0 / set; the callees record their arguments, 00509C50 may set
+ * node +0x2C, 00509D80 may rewrite the node's +0x1C word (re-read after it), 0051EDE0 returns a hash. Compared:
+ * memory, trace, return values ---- */
+extern "C" {
+u32 func_00509500(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
+u32 func_005096A0(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
+u32 __wrap_func_00509500(u32, u32, u32);
+u32 __wrap_func_005096A0(u32, u32);
+u32 func_00509C50(u32 a0, u32 a1) {
+    T(0x9C50); T(a0); T(a1); const u32 h = hsh(++ncall, a0 ^ a1);
+    if (h & 1) M32(a0 + 0x24) = h | 1;
+    return h;
+}
+u32 func_00509D80(u32 a0, u32 a1) {
+    T(0x9D80); T(a0); T(a1); const u32 h = hsh(++ncall, a0 + a1);
+    if ((h & 3) == 0) M32(a0 + 0x14) = h;
+    return h;
+}
+u32 func_0051EDE0(u32 a0) { T(0xEDE0); T(a0); return hsh(++ncall, a0); }
+}
+#define TX_LO 0x00E60000u
+#define TX_SZ 0x00004000u
+static u8 txS[TX_SZ], txA[TX_SZ];
+int test_tx(void) {
+    long bad = 0, n_ = 0;
+    for (u32 seed = 1; seed <= 40000; seed++) {
+        seedv = seed * 0xD6E8FEB86659FD93ull;
+        memset((void *)(uintptr_t)TX_LO, 0, TX_SZ);
+        const u32 s = TX_LO, kp = TX_LO + 0x80, n = hsh(seed, 1) % 65, nk = 1 + hsh(seed, 2) % 12;
+        M32(s + 8) = hsh(seed, 3); M32(s + 0x14) = (hsh(seed, 4) & 7) == 0 ? 0 : n ? n : (hsh(seed, 4) & 8) >> 3;
+        for (u32 k = 0; k < 0x48; k += 4) if (k != 0x14 && k != 0x18 && k != 0x1C && k != 8) M32(s + k) = hsh(seed, 10 + k);
+        u32 prev = s + 0x18;
+        for (u32 k = 0; k < n; k++) {
+            const u32 nd = TX_LO + 0x100 + 0x40 * k, g = hsh(seed, 100 + k);
+            M32(prev + 4) = nd; M32(nd) = prev; prev = nd;
+            M32(nd + 0x10) = (g & 15) == 0 ? 0 : 0x1000 + (g >> 4) % nk;
+            M32(nd + 0x1C) = hsh(seed, 200 + k); M32(nd + 0x2C) = (g >> 8) & 1 ? hsh(seed, 300 + k) : 0;
+            M32(nd + 0x8) = hsh(seed, 400 + k);
+        }
+        M32(prev + 4) = s + 0x18; M32(s + 0x18) = prev;
+        const u32 hk = hsh(seed, 5);
+        M32(kp) = (hk & 7) == 0 ? 0 : 0x1000 + (hk >> 3) % (nk + 2);
+        const u32 b = (hk >> 12) & 3;
+        if ((hk >> 16) & 1) { M32(s + 0xC) = M32(kp); M32(s + 0x10) = (hk >> 17) & 1 ? b : b ^ 1; }
+        memcpy(txS, (void *)(uintptr_t)TX_LO, TX_SZ);
+        u32 rv[2][2];
+        for (int v = 0; v < 2; v++) {
+            memcpy((void *)(uintptr_t)TX_LO, txS, TX_SZ);
+            ntr = 0; ncall = 0; h_sp = 0;
+            if (v) { rv[v][0] = __wrap_func_005096A0(s, kp); rv[v][1] = __wrap_func_00509500(s, kp, b); }
+            else {
+                rv[v][0] = func_005096A0(s, kp, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+                rv[v][1] = func_00509500(s, kp, b, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+            }
+            if (!v) { memcpy(txA, (void *)(uintptr_t)TX_LO, TX_SZ); memcpy(trA, tr, ntr * 4); ntrA = ntr; }
+        }
+        n_++;
+        if ((memcmp(rv[0], rv[1], sizeof rv[0]) || memcmp(txA, (void *)(uintptr_t)TX_LO, TX_SZ) || ntrA != ntr || memcmp(trA, tr, ntr * 4)) &&
+            bad++ < 6) {
+            u32 off = 0; while (off < TX_SZ && txA[off] == ((u8 *)(uintptr_t)TX_LO)[off]) off++;
+            printf("509500/5096A0 MISMATCH seed %u (n %u): v0 %08x %08x / %08x %08x trace %u/%u, mem diff at %08x\n", seed, n, rv[0][0],
+                   rv[0][1], rv[1][0], rv[1][1], ntrA, ntr, TX_LO + off);
+        }
+    }
+    printf("func_00509500 / func_005096A0: %ld lookups, %ld mismatches\n", n_, bad);
+    return bad != 0;
+}
+
+/* ---- Havok wavelet block decode func_005465C0 (translated from the binary) vs native: bits 0-17 and 20 (8 and 16
+ * weighted), 0-6 raw words, payload 0-0x300 bytes of random mask / stream bytes (mask density varied), random fill
+ * word. Compared: the whole block (dst and the input), return value ---- */
+extern "C" {
+u32 func_005465C0(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
+u32 __wrap_func_005465C0(u32, u32, u32, u32);
+}
+#define HK_LO 0x00E70000u
+#define HK_SZ 0x00010000u
+static u8 hkS[HK_SZ], hkA[HK_SZ];
+int test_hk1(void) {
+    long bad = 0, n_ = 0;
+    static const u32 bsel[24] = {8, 8, 8, 16, 16, 16, 0, 1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15, 17, 20, 8};
+    for (u32 seed = 1; seed <= 30000; seed++) {
+        seedv = seed * 0x9FB21C651E98DF25ull;
+        const u32 h = HK_LO, src = HK_LO + 0x100, dst = HK_LO + 0x4000;
+        const u32 bits = bsel[hsh(seed, 1) % 24], n0 = hsh(seed, 2) % 7, pay = hsh(seed, 3) % 0x301, dens = hsh(seed, 4) % 4;
+        for (u32 k = 0; k < HK_SZ; k += 4) M32(HK_LO + k) = hsh(seed, 1000 + k);
+        M32(h) = bits; M32(h + 4) = hsh(seed, 5); M32(h + 8) = n0;
+        const u32 nel = bits ? (pay * 8) / bits : 0, mb = (nel + 7) >> 3;
+        for (u32 k = 0; k < mb; k++) {   /* fill-mask density: none / sparse / random / all */
+            const u32 g = hsh(seed, 50000 + k);
+            *(volatile u8 *)(uintptr_t)(src + 4 * n0 + k) = dens == 0 ? 0 : dens == 1 ? (u8)(g & (g >> 8) & (g >> 16)) : dens == 2 ? (u8)g : 0xFF;
+        }
+        memcpy(hkS, (void *)(uintptr_t)HK_LO, HK_SZ);
+        u32 rv[2];
+        for (int v = 0; v < 2; v++) {
+            memcpy((void *)(uintptr_t)HK_LO, hkS, HK_SZ);
+            ntr = 0; ncall = 0; h_sp = 0;
+            rv[v] = v ? __wrap_func_005465C0(src, h, dst, 4 * n0 + pay)
+                      : func_005465C0(src, h, dst, 4 * n0 + pay, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+            if (!v) memcpy(hkA, (void *)(uintptr_t)HK_LO, HK_SZ);
+        }
+        n_++;
+        if ((rv[0] != rv[1] || memcmp(hkA, (void *)(uintptr_t)HK_LO, HK_SZ)) && bad++ < 6) {
+            u32 off = 0; while (off < HK_SZ && hkA[off] == ((u8 *)(uintptr_t)HK_LO)[off]) off++;
+            printf("5465C0 MISMATCH seed %u (bits %u n0 %u pay %u dens %u): v0 %08x/%08x, mem diff at %08x\n", seed, bits, n0, pay, dens,
+                   rv[0], rv[1], HK_LO + off);
+        }
+    }
+    printf("func_005465C0: %ld blocks, %ld mismatches\n", n_, bad);
+    return bad != 0;
+}
+
+/* ---- func_005469F0 (dequantise) translated vs native: bits 8 (count % 4 == 0: the VU0 path, else scalar), 16, 0-20;
+ * 0-5 raw floats; dst 4-aligned (VU0 stores align down to 16); scale / offset from a list with 0, -0, denormal, huge
+ * values; the table init stub (records all 16 arguments) sets the flag or not. Compared: memory, VU0 VF0-VF11 / ACC,
+ * trace, v0 ---- */
+extern "C" {
+u32 func_005469F0(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
+u32 __wrap_func_005469F0(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
+u32 func_00546DE0(u32 a0, u32 a1, u32 a2, u32 a3, u32 t0, u32 t1, u32 t2, u32 t3, f32 f12, f32 f13, f32 f14, f32 f15, f32 f16, f32 f17,
+                  f32 f18, f32 f19) {
+    T(0x46DE); T(a0); T(a1); T(a2); T(a3); T(t0); T(t1); T(t2); T(t3);
+    T(fbits(f12)); T(fbits(f13)); T(fbits(f14)); T(fbits(f15)); T(fbits(f16)); T(fbits(f17)); T(fbits(f18)); T(fbits(f19));
+    const u32 h = hsh(++ncall, a0 ^ a1);
+    if (h & 3) *(volatile u8 *)(uintptr_t)0x008A4658u = 1;
+    return h;
+}
+}
+static u32 hk_f(u32 g) {
+    static const u32 sp[8] = {0x00000000u, 0x80000000u, 0x00000123u, 0x7F000000u, 0x3F800000u, 0xBF000000u, 0x42C80000u, 0x3C23D70Au};
+    if ((g & 3) == 0) return sp[(g >> 2) & 7];
+    f32 f = ((f32)(int32_t)(g >> 8) / 8388608.0f) * (f32)(1 + ((g >> 4) & 15)); u32 u; memcpy(&u, &f, 4); return u;
+}
+int test_hk2(void) {
+    long bad = 0, n_ = 0, calls = 0;
+    static const u32 bsel[16] = {8, 8, 8, 8, 8, 16, 16, 2, 1, 3, 5, 7, 12, 15, 17, 20};   /* bits 0 never ends the bit-stream loop (the original too) */
+    for (u32 seed = 1; seed <= 30000; seed++) {
+        seedv = seed * 0xBF58476D1CE4E5B9ull;
+        const u32 h = HK_LO, src = HK_LO + 0x100, dst = HK_LO + 0x4000 + 4 * (hsh(seed, 9) % 8);
+        const u32 bits = bsel[hsh(seed, 1) % 16], nraw = hsh(seed, 2) % 6, sel = hsh(seed, 3);
+        u32 cnt = sel % 301; if (bits == 8 && (sel >> 12) & 1) cnt &= ~3u;
+        for (u32 k = 0; k < HK_SZ; k += 4) M32(HK_LO + k) = hsh(seed, 1000 + k);
+        *(volatile u8 *)(uintptr_t)h = (u8)bits; *(volatile u8 *)(uintptr_t)(h + 1) = (u8)nraw;
+        M32(h + 4) = hk_f(hsh(seed, 4)); M32(h + 8) = hk_f(hsh(seed, 5));
+        for (u32 k = 0; k < 0x400; k += 4) M32(0x00819390u + k) = hk_f(hsh(seed, 7000 + k));
+        memcpy(hkS, (void *)(uintptr_t)HK_LO, HK_SZ);
+        static u8 tbS[0x400]; memcpy(tbS, (void *)(uintptr_t)0x00819390u, 0x400);
+        const u8 flag0 = (hsh(seed, 6) & 7) == 0 ? 0 : 1;
+        u32 rv[2]; f32 vuA[13][4];
+        for (int v = 0; v < 2; v++) {
+            memcpy((void *)(uintptr_t)HK_LO, hkS, HK_SZ); memcpy((void *)(uintptr_t)0x00819390u, tbS, 0x400);
+            *(volatile u8 *)(uintptr_t)0x008A4658u = flag0;
+            for (int r = 0; r < 12; r++) for (int l = 0; l < 4; l++) { const u32 g = hsh(seed, 9000 + 4 * r + l); memcpy(&dc_vu0_vf[r][l], &g, 4); }
+            dc_vu0_vf[0][0] = dc_vu0_vf[0][1] = dc_vu0_vf[0][2] = 0.0f; dc_vu0_vf[0][3] = 1.0f;
+            for (int l = 0; l < 4; l++) { const u32 g = hsh(seed, 9100 + l); memcpy(&dc_vu0_acc[l], &g, 4); }
+            ntr = 0; ncall = 0; h_sp = 0;
+            rv[v] = (v ? __wrap_func_005469F0 : func_005469F0)(src, h, dst, nraw + cnt, 0x1111u, 0x2222u, 0x3333u, 0x4444u, 1.0f, 2.0f, 3.0f,
+                                                              4.0f, 5.0f, 6.0f, 7.0f, 8.0f);
+            if (!v) {
+                memcpy(hkA, (void *)(uintptr_t)HK_LO, HK_SZ); memcpy(trA, tr, ntr * 4); ntrA = ntr;
+                memcpy(vuA, dc_vu0_vf, 12 * 16); memcpy(vuA[12], dc_vu0_acc, 16);
+            }
+        }
+        n_++; calls += ncall;
+        const int vud = memcmp(vuA, dc_vu0_vf, 12 * 16) || memcmp(vuA[12], dc_vu0_acc, 16);
+        if ((rv[0] != rv[1] || vud || memcmp(hkA, (void *)(uintptr_t)HK_LO, HK_SZ) || ntrA != ntr || memcmp(trA, tr, ntr * 4)) && bad++ < 6) {
+            u32 off = 0; while (off < HK_SZ && hkA[off] == ((u8 *)(uintptr_t)HK_LO)[off]) off++;
+            printf("5469F0 MISMATCH seed %u (bits %u nraw %u cnt %u): v0 %08x/%08x vu %d trace %u/%u, mem diff at %08x\n", seed, bits, nraw, cnt,
+                   rv[0], rv[1], vud, ntrA, ntr, HK_LO + off);
+        }
+    }
+    printf("func_005469F0: %ld blocks (%ld init calls), %ld mismatches\n", n_, calls, bad);
+    return bad != 0;
+}

@@ -174,6 +174,10 @@ GAME_WRAPS += Matrix4_Multiply func_005184C0
 GAME_WRAPS += func_001F7B00
 # 0x109E00 timer-owner tree update with 0xFEA60 / 0x10BBE0 and the no-expiry case of 0x10C0E0 inlined
 GAME_WRAPS += func_00109E00
+# 0x509500 / 0x5096A0 texture-swap list lookups (paged, 10 / 16 callers)
+GAME_WRAPS += func_00509500 func_005096A0
+# 0x5465C0 / 0x5469F0 Havok wavelet block decode / dequantise (night; bin2asm units, 32-bit native)
+GAME_WRAPS += func_005465C0 func_005469F0
 GAME_WRAPS += $(if $(SQCHECK),func_0014B650 func_0014B7D0 func_00122000 func_0030A0C0 func_0030A2B0 func_00308580 func_0013EAD0)
 # Variables gamelink (or mips2c under it) reads: only these re-run it. A new variable that reaches gamelink, exported
 # ones included, goes here too. DIAG/WATCH/SQCHECK/FPUDETECT/DBGRING/WDDUMP/PAD change platform objects and the link
