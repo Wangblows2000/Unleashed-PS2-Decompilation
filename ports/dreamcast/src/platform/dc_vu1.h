@@ -101,6 +101,9 @@ extern int dc_vu1_native_on;
 void dc_vu1n_kick(dc_vu1_t *v, uint32_t tagqw, uint32_t n);
 void dc_vu1n_xgkick(dc_vu1_t *v, uint32_t addr);
 int dc_vu1n_kick_relaxed(dc_vu1_t *v, uint32_t tagqw, uint32_t n);
+/* a packet from any buffer (tag + n vertices of 12 words) to the direct TA path: PRIM 4 strip / PRIM 5 fan, joining
+ * the open batch when batch != 0; 1 = taken, 0 = refused (dc_sd.c: the SD near-plane pieces and fans) */
+int dc_vu1n_ta_packet(dc_vu1_t *v, const uint32_t *tag, const uint32_t *gif, uint32_t n, int batch);
 void dc_vu1n_bf_report(void);                                        /* VU1BF: back-face census per program */
 extern uint16_t dc_vu1_cur_prog;                                     /* dc_vu1_progs index of the running chunk */   /* every w inside, x / y beyond: 1 = the TA took it */
 /* Bumped whenever VU1 state a kernel may cache can have changed (translated runs, dc_vu1_init, EE access to VU1 data,

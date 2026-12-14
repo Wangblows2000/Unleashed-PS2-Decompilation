@@ -61,6 +61,7 @@ gpu_env`; the Deck stays on llvmpipe); everything else runs only when its code c
 | movies: src/movie/**, dc_mwsfd.c | movie hostcheck (test-host); movietest.elf + check_png.py; movietest_sq.elf; shimtest.elf; movietest_av.pad; attract_movies.pad; final master: opening_full.pad on MOVIES=1 |
 | src/pvr/** | pvrtest, _pressure, _flush, _inl, _adc + _adc_c8, _disp, _gfx; vstress.mk; sh4.mk meshview; tests/stress at PVR checkpoints |
 | dc_vu1*.c, tools/vu1c.py, vu1dec.py, vu1flow.py | vu1_rt (test-host); `make test_vu1 ARGS="-s 1 -r 1"` (full suite at checkpoints); mesh, mesh_close, mesh_scene; sh4.mk all; unpack_eq; gen_cmp.py; vu1_hot.py (also after scheduler / DMA changes) |
+| dc_sd*.c, dc_vu1.c sd_try, tests/vu1/sd_sh4.s | `tools/memguard.sh 3000 make -f tests/vu1/sd.mk -j2 sdtest` (host, needs build-vu1/meshes/*.vmc); `make -f tests/vu1/sd.mk sdview` + flycast (asm vs C vs per-code, ns/v); th-vif1 |
 | dc_rpc_pad.c, tools/input/** | `make input-padtest`; input_engine.c: `--compile-only` on all pads + tests/input/title_state.pad |
 | saves: dc_rpc_mc.c, src/vmu/** | vmu host (test-host); `make -f tests/vmu/Makefile run`; b19 pair (gate); full_vmu.pad; b19_bound.pad; `make input-regress`; sys_create.pad -> sys_reload.pad (SYS-only card) |
 | vmuicon / vmutext | `make -f tests/vmu/Makefile icon` / check_vmutext.py |

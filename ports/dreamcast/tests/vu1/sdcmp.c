@@ -1,0 +1,149 @@
+/* Stream-direct compare harness (src/platform/dc_sd.h; docs/VU1.md "Stream-direct batches").  TEST ONLY.
+ * Built twice from the same sources (tests/vu1/sd.mk): sdcmp_off without dc_sd.o (every batch code by code, the native
+ * kernels: today's path) and sdcmp_on with it (-DDC_SD_TEST).  Each run pushes a corpus through vmc_kick on the game's
+ * VIF1 path (dc_vu1_vif1_run, VMC_VIF1RUN) and writes one record per mesh: GIF stream hash, the VU1 registers, VU1 data
+ * memory, the VU1 counters and (on) the qwords the SD path did not write (the taken batches' input [TOP, TOP+2+3n)).
+ *   sdcmp_X CORPUS.vmc DUMP [-r ROUNDS] [-g GIF] [-P]    -P (on): poison every taken batch's input range after the batch
+ *   sdcmp_X -c DUMP_OFF DUMP_ON                             compare: 0 differing meshes = exit 0
+ * The GIF stream (-g) is byte-comparable with meshrun -N's. */
+#include <stddef.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include "dc_vu1.h"
+#include "dc_sd.h"
+#include "vmc.h"
+
+const dc_vu1_prog_t dc_vu0_progs[1]; const unsigned dc_vu0_nprogs = 0;
+float dc_vu0_vf[32][4], dc_vu0_acc[4], dc_vu0_q, dc_vu0_i; uint32_t dc_vu0_vi[32];
+static uint32_t gh = 2166136261u; static uint64_t gq; static FILE *gf;
+static uint32_t fnv(uint32_t h, const void *p, size_t n) { const uint8_t *b = p; while (n--) h = (h ^ *b++) * 16777619u; return h; }
+#ifdef SD_TA          /* tests/vu1/ta_stub.c linked: the direct TA path runs; a GIF packet closes an open strip batch first */
+void dc_vu1_ta_close(void);
+uint32_t ta_stub_hash(uint32_t *nent); uint32_t ta_stub_pool_hash(void);
+extern uint32_t ta_stub_calls[8];
+#endif
+void dc_gif_stream(const uint64_t *p, uint32_t qwc) {
+#ifdef SD_TA
+    dc_vu1_ta_close();
+#endif
+    gh = fnv(gh, p, (size_t)qwc * 16); gq += qwc; if (gf) fwrite(p, 16, qwc, gf);
+}
+
+typedef struct {
+    uint32_t mesh, round, gh; uint64_t gq;
+    uint32_t th, tp, tn;              /* SD_TA: TA pool + call sequence hash, pool hash, committed entries */
+    uint8_t regs[offsetof(dc_vu1_t, mem)];
+    dc_vq_t mem[1024];
+    uint8_t mask[1024];               /* 1: not written by the SD path (excluded from the memory compare) */
+    dc_vu1_stats_t st;
+} rec_t;
+static uint8_t mask[1024];
+static int poison;
+#ifdef DC_SD_TEST
+static void taken(uint32_t top, uint32_t n) {
+    static uint32_t culled;
+    if (dc_sd_stats.culled != culled) {       /* a dropped batch: its packet area (TOP+112..) is dead, and the per-code
+                                               * path's pre-pass drop (batch_out) leaves it unwritten */
+        culled = dc_sd_stats.culled;
+        for (uint32_t i = top + 112; i < top + 113 + 3 * n && i < 1024; i++) mask[i] = 1;
+    }
+    for (uint32_t i = top; i < top + 2 + 3 * n && i < 1024; i++) {
+        mask[i] = 1;
+        if (poison) for (int k = 0; k < 4; k++) dc_vu1.mem[i].u[k] = 0x7F7F03FFu;
+    }
+}
+#endif
+
+static int compare(const char *fa, const char *fb) {
+    FILE *a = fopen(fa, "rb"), *b = fopen(fb, "rb");
+    if (!a || !b) { perror("open"); return 2; }
+    static rec_t ra, rb;
+    unsigned nm = 0, bad = 0, bg = 0, br = 0, bm = 0, bs = 0, excl = 0;
+    while (fread(&ra, sizeof ra, 1, a) == 1) {
+        if (fread(&rb, sizeof rb, 1, b) != 1 || ra.mesh != rb.mesh || ra.round != rb.round) { printf("record mismatch at %u\n", nm); return 1; }
+        nm++; excl = 0;
+        for (int i = 0; i < 1024; i++) excl += rb.mask[i];
+        const int g = ra.gh != rb.gh || ra.gq != rb.gq || ra.th != rb.th || ra.tn != rb.tn, r = memcmp(ra.regs, rb.regs, sizeof ra.regs) != 0;
+        int mm = 0;
+        for (int i = 0; i < 1024; i++) {
+            if (rb.mask[i]) continue;
+            if (memcmp(&ra.mem[i], &rb.mem[i], 16)) { if (!mm) mm = i + 1; }
+        }
+        const int s = memcmp(&ra.st, &rb.st, sizeof ra.st) != 0;
+        if (g || r || mm || s) {
+            if (bad < 10) {
+                printf("mesh %u round %u:%s%s%s%s", ra.mesh, ra.round, g ? " GIF/TA" : "", r ? " regs" : "", s ? " counters" : "", mm ? " mem" : "");
+                if (g) printf(" [gif %s, TA seq %s, pool %s, entries %u/%u]", ra.gh != rb.gh ? "differs" : "same", ra.th != rb.th ? "differs" : "same",
+                              ra.tp != rb.tp ? "differs" : "same", ra.tn, rb.tn);
+                if (mm) printf(" (qword %d)", mm - 1);
+                if (r) for (size_t k = 0; k < sizeof ra.regs; k += 4) if (memcmp(ra.regs + k, rb.regs + k, 4)) { printf(" [reg byte %zu]", k); break; }
+                if (s) printf(" runs %u/%u native %u/%u unpack %u/%u mscal %u/%u xgkick %u/%u", ra.st.runs, rb.st.runs, ra.st.native, rb.st.native,
+                              ra.st.unpack, rb.st.unpack, ra.st.mscal, rb.st.mscal, ra.st.xgkick, rb.st.xgkick);
+                printf("\n");
+            }
+            bad++; bg += g; br += r; bm += mm != 0; bs += s;
+        }
+    }
+    printf("sdcmp: %u mesh records, %u differing (GIF %u, regs %u, mem %u, counters %u); last GIF %llu qw; excluded input qwords at the end %u\n",
+           nm, bad, bg, br, bm, bs, (unsigned long long)ra.gq, excl);
+    return bad != 0;
+}
+
+int main(int argc, char **argv) {
+    if (argc >= 4 && !strcmp(argv[1], "-c")) return compare(argv[2], argv[3]);
+    if (argc < 3) { fprintf(stderr, "usage: sdcmp CORPUS.vmc DUMP [-r ROUNDS] [-g GIF] [-P] | sdcmp -c A B\n"); return 2; }
+    int rounds = 2;
+    for (int i = 3; i < argc; i++) {
+        if (!strcmp(argv[i], "-r") && i + 1 < argc) rounds = atoi(argv[++i]);
+        else if (!strcmp(argv[i], "-g") && i + 1 < argc) { gf = fopen(argv[++i], "wb"); if (!gf) { perror(argv[i]); return 2; } }
+        else if (!strcmp(argv[i], "-P")) poison = 1;
+#ifdef SD_TA
+        else if (!strcmp(argv[i], "-w")) {        /* a small drawn area (the window's top-left part) and a wide depth fit:
+                                                   * batches beyond its edges are dropped (batch_out / the post-pass drop) */
+            extern float ta_stub_win[6];
+            const float w[6] = { 2048.0f - 322.0f, 2048.0f - 60.0f, 2048.0f - 226.0f, 2048.0f - 20.0f, 1e-30f, 1e30f };
+            memcpy(ta_stub_win, w, sizeof w);
+        }
+#endif
+    }
+    FILE *f = fopen(argv[1], "rb"); if (!f) { perror(argv[1]); return 2; }
+    fseek(f, 0, SEEK_END); long sz = ftell(f); fseek(f, 0, SEEK_SET);
+    uint8_t *blob = aligned_alloc(16, (size_t)(sz + 15) & ~(size_t)15);
+    if (fread(blob, 1, (size_t)sz, f) != (size_t)sz) return 2;
+    fclose(f);
+    FILE *d = fopen(argv[2], "wb"); if (!d) { perror(argv[2]); return 2; }
+    vmc_t v;
+    if (vmc_open(&v, blob, (uint32_t)sz)) { fprintf(stderr, "bad corpus\n"); return 2; }
+#ifdef DC_SD_TEST
+    dc_sd_taken_hook = taken;
+#endif
+    dc_vu1_init(); memset(dc_vu1.mem, 0, sizeof dc_vu1.mem);
+    static rec_t r;
+    int bad = 0;
+    for (int k = 0; k < rounds; k++)
+        for (uint32_t i = 0; i < v.h->nmesh; i++) {
+            if (vmc_kick(&v, i, VMC_PATH_VIF)) bad++;
+#ifdef SD_TA
+            dc_vu1_ta_close();                                /* as the next GS entry would */
+            r.th = ta_stub_hash(&r.tn); r.tp = ta_stub_pool_hash();
+#endif
+            r.mesh = i; r.round = (uint32_t)k; r.gh = gh; r.gq = gq;
+            memcpy(r.regs, &dc_vu1, sizeof r.regs); memcpy(r.mem, dc_vu1.mem, sizeof r.mem); memcpy(r.mask, mask, sizeof mask);
+            r.st = dc_vu1_stats;
+            fwrite(&r, sizeof r, 1, d);
+        }
+    fclose(d);
+    if (gf) fclose(gf);
+    fprintf(stderr, "sdcmp: %u meshes x %d rounds, %d kick errors, GIF %llu qw, VU1 runs %u (native %u, TA direct %u, lib %u, cull %u, bf %u)\n",
+            v.h->nmesh, rounds, bad, (unsigned long long)gq, dc_vu1_stats.runs, dc_vu1_stats.native, dc_vu1_stats.ta_direct,
+            dc_vu1_stats.native_lib, dc_vu1_stats.native_cull, dc_vu1_stats.cull_bf);
+#ifdef SD_TA
+    fprintf(stderr, "sdcmp: TA stub begin %u (refused %u) next %u (refused %u) grow %u end %u window %u\n", ta_stub_calls[0], ta_stub_calls[1],
+            ta_stub_calls[2], ta_stub_calls[3], ta_stub_calls[4], ta_stub_calls[5], ta_stub_calls[6]);
+#endif
+#ifdef DC_SD_TEST
+    if (dc_sd_report) dc_sd_report();
+#endif
+    return bad != 0;
+}

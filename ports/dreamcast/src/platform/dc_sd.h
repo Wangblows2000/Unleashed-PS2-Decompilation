@@ -1,0 +1,38 @@
+/* Stream-direct (SD) VU1 batches (docs/VU1.md "Stream-direct batches"; design build-plan/render_designs_b93.md SD-0..SD-7).
+ *
+ * dc_vu1_vif1_run (dc_vu1.c) matches a whole prelit Ninja mesh batch inside one VIF1 packet at its STCYCL 4/4:
+ *     STCYCL 4/4, UNPACK V4-32 n 2 -> TOP (header {n, 0, 0, n * 208}, GIF tag), STCYCL 3/1,
+ *     UNPACK V3-32 n -> TOP+2 (pos), UNPACK V4-8 n -> TOP+3 (RGBA), UNPACK V2-16 / V2-32 n -> TOP+4 (uv), NOP*, MSCNT
+ * (TOP = the VIF's TOPS; STMOD 0; the masked forms only with MASK 0; nothing reaches a constant the kernels cache),
+ * when TPC's program has a handler here.  The handler reads the three streams in place in the DMA packet (no UNPACK
+ * copy, no dc_vu1_run) and leaves what the per-code path + the native kernel leave: the GIF packet at TOP+112 (direct
+ * TA or XGKICK), VF16 / VF28 / VF29 / Q / I / VI6 / VI7 / TPC, the counters.  VU memory [TOP, TOP+2+3n) (the batch's
+ * input) is not written: nothing reads it after the program (tests/vu1/sdcmp.c -P poisons it after every taken batch).
+ * Return -1: done.  0: declined before any state change -- dc_vu1.c then runs the batch code by code as before.
+ * Runs in the VU FPSCR (RZ|DN, dc_vu1_caller_fp available), as a kernel inside dc_vu1_run. */
+#ifndef DC_SD_H
+#define DC_SD_H
+#include <stdint.h>
+#include "dc_vu1.h"
+
+enum { DC_SD_COL_USN = 1, DC_SD_UV16 = 2, DC_SD_UV_USN = 4 };
+typedef struct {
+    const uint32_t *hdr, *tag;        /* header qword, GIF tag qword (in the packet, 4-byte aligned) */
+    const uint32_t *pos;              /* V3-32: x y z per vertex */
+    const uint32_t *col;              /* V4-8: R G B A bytes per vertex */
+    const uint32_t *uv;               /* V2-16: s t halfwords per vertex (DC_SD_UV16), else V2-32: s t words */
+    uint32_t n, top, pc, fmt;         /* vertices (UNPACK num, 1-255), TOP, entry pc (TPC), DC_SD_* bits */
+} dc_sd_batch_t;
+typedef int (*dc_sd_fn)(dc_vu1_t *v, const dc_sd_batch_t *b);
+typedef struct { uint32_t key; dc_sd_fn fn; } dc_sd_prog_t;      /* key = dc_vu1_progs[].key */
+extern const dc_sd_prog_t dc_sd_progs[] __attribute__((weak));
+extern const unsigned dc_sd_nprogs __attribute__((weak));
+void dc_sd_report(void) __attribute__((weak));                     /* "VU1SD:" counters line (dc_vu1_report) */
+
+/* counters (dc_sd.c): matched = handler calls; taken; declined by reason; culled = taken batches dropped whole */
+typedef struct { uint32_t matched, taken, d_entry, d_shape, d_const, d_near, d_xy, culled, verts; } dc_sd_stats_t;
+extern dc_sd_stats_t dc_sd_stats;
+#ifdef DC_SD_TEST
+extern void (*dc_sd_taken_hook)(uint32_t top, uint32_t n);         /* tests: after every taken batch */
+#endif
+#endif

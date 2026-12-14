@@ -1,0 +1,87 @@
+# Stream-direct (SD) host tests (src/platform/dc_sd.h, docs/VU1.md "Stream-direct batches").  From the port root:
+#   tools/memguard.sh 3000 make -f tests/vu1/sd.mk -j2 sdtest
+# Per corpus: the game's VIF1 path without dc_sd.o (today's per-code path + native kernels) and with it; GIF stream,
+# VU1 registers, counters and VU1 memory outside the SD batches' input must be identical, also with that input
+# poisoned after every taken batch (-P: nothing reads it).  Corpora: tests/vu1/Makefile (corpus, corpus_close) and
+# SD_CORPORA built by mesh_corpus.py (build-vu1/meshes/dr*.vmc: Dragon Road stg041 chips, see docs/VU1.md).
+include tests/vu1/Makefile
+.DEFAULT_GOAL := sdtest
+SD_CORPORA ?= $(wildcard $(B)/meshes/corpus.vmc $(B)/meshes/corpus_close.vmc $(B)/meshes/dr.vmc $(B)/meshes/dr_close.vmc)
+SDDEP := $(VU1_SRC)/dc_vu1.h $(VU1_SRC)/dc_vu1_rt.h $(VU1_SRC)/dc_sd.h $(VU1_SRC)/dc_vu1_ta.h
+$(B)/obj/dc_vu1.o: $(VU1_SRC)/dc_sd.h
+$(B)/obj/dc_sd_t.o: $(VU1_SRC)/dc_sd.c $(SDDEP)
+	@mkdir -p $(B)/obj
+	$(CC) $(CFL) -DDC_SD_TEST -Wall -c $< -o $@
+$(B)/sdcmp_off: tests/vu1/sdcmp.c tests/vu1/vmc.c tests/vu1/vmc.h $(SDDEP) $(GENO) $(B)/obj/dc_vu1.o $(B)/obj/dc_vu1_native.o
+	$(CC) $(CFL) -DVMC_VIF1RUN -o $@ tests/vu1/sdcmp.c tests/vu1/vmc.c $(GENO) $(B)/obj/dc_vu1.o $(B)/obj/dc_vu1_native.o -lm
+$(B)/sdcmp_on: tests/vu1/sdcmp.c tests/vu1/vmc.c tests/vu1/vmc.h $(SDDEP) $(GENO) $(B)/obj/dc_vu1.o $(B)/obj/dc_vu1_native.o $(B)/obj/dc_sd_t.o
+	$(CC) $(CFL) -DVMC_VIF1RUN -DDC_SD_TEST -o $@ tests/vu1/sdcmp.c tests/vu1/vmc.c $(GENO) $(B)/obj/dc_vu1.o $(B)/obj/dc_vu1_native.o $(B)/obj/dc_sd_t.o -lm
+sdtest: $(B)/sdcmp_off $(B)/sdcmp_on
+	@mkdir -p $(B)/sd
+	@set -e; for c in $(SD_CORPORA); do n=$$(basename $$c .vmc); \
+	  $(B)/sdcmp_off $$c $(B)/sd/$$n.off -g $(B)/sd/$$n.off.gif; \
+	  $(B)/sdcmp_on $$c $(B)/sd/$$n.on -g $(B)/sd/$$n.on.gif; \
+	  $(B)/sdcmp_on -c $(B)/sd/$$n.off $(B)/sd/$$n.on; \
+	  cmp $(B)/sd/$$n.off.gif $(B)/sd/$$n.on.gif; \
+	  $(B)/sdcmp_on $$c $(B)/sd/$$n.onP -P 2>/dev/null; \
+	  $(B)/sdcmp_on -c $(B)/sd/$$n.off $(B)/sd/$$n.onP; \
+	  echo "sdtest $$n: SD == per-code path (GIF, registers, counters, memory outside the SD input; also poisoned)"; \
+	done; rm -f $(B)/sd/*.off $(B)/sd/*.on $(B)/sd/*.onP
+# the same with the direct TA path on (tests/vu1/ta_stub.c: gs_pvr_vu_* over a RAM pool): TA entries + call sequence,
+# GIF (init packets, library XGKICKs), registers, counters per mesh
+$(B)/sdcmp_off_ta: tests/vu1/sdcmp.c tests/vu1/ta_stub.c tests/vu1/vmc.c tests/vu1/vmc.h $(SDDEP) $(GENO) $(B)/obj/dc_vu1.o $(B)/obj/dc_vu1_native.o
+	$(CC) $(CFL) -DVMC_VIF1RUN -DSD_TA -o $@ tests/vu1/sdcmp.c tests/vu1/ta_stub.c tests/vu1/vmc.c $(GENO) $(B)/obj/dc_vu1.o $(B)/obj/dc_vu1_native.o -lm
+$(B)/sdcmp_on_ta: tests/vu1/sdcmp.c tests/vu1/ta_stub.c tests/vu1/vmc.c tests/vu1/vmc.h $(SDDEP) $(GENO) $(B)/obj/dc_vu1.o $(B)/obj/dc_vu1_native.o $(B)/obj/dc_sd_t.o
+	$(CC) $(CFL) -DVMC_VIF1RUN -DSD_TA -DDC_SD_TEST -o $@ tests/vu1/sdcmp.c tests/vu1/ta_stub.c tests/vu1/vmc.c $(GENO) $(B)/obj/dc_vu1.o $(B)/obj/dc_vu1_native.o $(B)/obj/dc_sd_t.o -lm
+sdtest_ta: $(B)/sdcmp_off_ta $(B)/sdcmp_on_ta
+	@mkdir -p $(B)/sd
+	@set -e; for c in $(SD_CORPORA); do n=$$(basename $$c .vmc); \
+	  $(B)/sdcmp_off_ta $$c $(B)/sd/$$n.toff; \
+	  $(B)/sdcmp_on_ta $$c $(B)/sd/$$n.ton; \
+	  $(B)/sdcmp_on_ta -c $(B)/sd/$$n.toff $(B)/sd/$$n.ton; \
+	  $(B)/sdcmp_off_ta $$c $(B)/sd/$$n.toff -w; \
+	  $(B)/sdcmp_on_ta $$c $(B)/sd/$$n.ton -w; \
+	  $(B)/sdcmp_on_ta -c $(B)/sd/$$n.toff $(B)/sd/$$n.ton; \
+	  echo "sdtest_ta $$n: SD == per-code path with the direct TA path (full and small drawn area)"; \
+	done; rm -f $(B)/sd/*.toff $(B)/sd/*.ton
+.PHONY: sdtest sdtest_ta
+
+# SH-4 (flycast) check: SD asm vs SD C vs per-code path per mesh, kick ns/v (tests/vu1/sdview.c).  Needs env.sh.
+#   tools/memguard.sh 3000 make -f tests/vu1/sd.mk -j2 sdview
+#   OUT=build-vu1/run_sdv WALL=900 TMO=950 tools/run_flycast.sh build-vu1/sh4/sdview_dr.elf 6000 'SDVIEW: done'
+SV  := $(B)/sh4/sdv
+SVCFL = $(KOS_CFLAGS) -g0 -O2 -DDC_VU1_NO_TRACE -I$(VU1_SRC) -Isrc/platform -Itests/vu1
+SVGEN := $(foreach g,00 01 02 03 04 05 06 07 tab,$(B)/sh4/O2/vu1_gen_$(g).o)
+$(B)/sh4/O2/%.o: $(B)/gen/%.c $(VU1_SRC)/dc_vu1_rt.h $(VU1_SRC)/dc_vu1.h
+	@mkdir -p $(dir $@)
+	kos-cc $(KOS_CFLAGS) -g0 -DDC_VU1_NO_TRACE -I$(VU1_SRC) -Isrc/platform -Itests/vu1 -O2 -ffp-contract=off -c $< -o $@
+$(SV)/dc_vu1.o: $(VU1_SRC)/dc_vu1.c $(SDDEP) $(VU1_SRC)/dc_vumem.h
+	@mkdir -p $(SV)
+	kos-cc $(SVCFL) -c $< -o $@
+$(SV)/native.o: $(VU1_SRC)/dc_vu1_native.c $(SDDEP)
+	@mkdir -p $(SV)
+	kos-cc $(SVCFL) -ffp-contract=off -c $< -o $@
+$(SV)/native_sh4.o: $(VU1_SRC)/dc_vu1_native_sh4.c
+	@mkdir -p $(SV)
+	kos-cc $(SVCFL) -c $< -o $@
+$(SV)/sd.o: $(VU1_SRC)/dc_sd.c $(SDDEP)
+	@mkdir -p $(SV)
+	kos-cc $(SVCFL) -DDC_SD_TEST -c $< -o $@
+$(SV)/sd_sh4.o: $(VU1_SRC)/dc_sd_sh4.c
+	@mkdir -p $(SV)
+	kos-cc $(SVCFL) -c $< -o $@
+$(SV)/vmc.o: tests/vu1/vmc.c tests/vu1/vmc.h
+	@mkdir -p $(SV)
+	kos-cc $(SVCFL) -DVMC_VIF1RUN -c $< -o $@
+$(SV)/sdview.o: tests/vu1/sdview.c $(SDDEP) tests/vu1/vmc.h
+	@mkdir -p $(SV)
+	kos-cc $(SVCFL) -c $< -o $@
+$(SV)/c_%.o: $(B)/meshes/%.vmc
+	@mkdir -p $(SV)
+	printf '\t.section .data\n\t.balign 32\n\t.global _sd_corpus, _sd_corpus_end\n_sd_corpus:\n\t.incbin "%s"\n_sd_corpus_end:\n' $< > $(SV)/c_$*.S
+	kos-cc -c $(SV)/c_$*.S -o $@
+$(B)/sh4/sdview_%.elf: $(SV)/sdview.o $(SV)/vmc.o $(SV)/dc_vu1.o $(SV)/native.o $(SV)/native_sh4.o $(SV)/sd.o $(SV)/sd_sh4.o $(SV)/c_%.o $(SVGEN)
+	kos-cc -o $@ $^ -lm
+sdview: $(B)/sh4/sdview_dr.elf $(B)/sh4/sdview_corpus.elf
+.PHONY: sdview
+.SECONDARY:

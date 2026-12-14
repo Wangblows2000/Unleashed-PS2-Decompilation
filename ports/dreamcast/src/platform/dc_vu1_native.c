@@ -599,6 +599,32 @@ static void kick_fan(dc_vu1_t *v, const uint32_t ta, const uint32_t n) {
 #endif
     (void)n; fan_close(); dc_vu1_xgkick(v, ta);
 }
+#if DC_VU1_TA
+static uint32_t fb_fan[36] __attribute__((aligned(8)));   /* a caller-buffer fan's end vertices v0, v[n-2], v[n-1] */
+/* dc_vu1.h: tag (4 words) + n PACKED ST / RGBAQ / XYZF2 vertices (12 words, 4-byte aligned is enough: ta_conv / ta_fan
+ * use 32-bit loads) from any buffer: PRIM 4 strips / PRIM 5 fans, as kick / kick_fan; 1 = taken, 0 = refused (an open
+ * batch may have been closed, as any XGKICK does).  A fan joining a batch keeps copies of the three vertices the
+ * batch's end reads (vu_fan_end: v0, v[n-2], v[n-1]; strips: fb_keep copies the last) */
+int dc_vu1n_ta_packet(dc_vu1_t *v, const uint32_t *tag, const uint32_t *gif, uint32_t n, int batch) {
+    (void)v;
+    if (!dc_vu1_ta_on || !gs_pvr_vu_begin) return 0;
+    const uint32_t b = batch && gs_pvr_vu_next != 0;
+    if (!b) fan_close();                      /* ta_run with a local k must not see an open batch */
+    dc_vu1_ta_t k __attribute__((aligned(32)));
+    const ta_arg_t a = { b ? &fb_k : &k, tag, gif, n, b };
+    if (!dc_vu1_caller_fp(ta_run, (void *)&a)) return 0;
+    if (fb_open && fb_g == gif) { memcpy(fb_fan, gif, 48); memcpy(fb_fan + 12, gif + 12 * (n - 2), 96); fb_g = fb_fan; fb_n = 3; }
+    dc_vu1_stats.xgkick++; dc_vu1_stats.ta_direct++;
+#if defined(DC_VU1_PROF) && defined(DC_VU_SH4)
+    dc_vu1_prof_direct(n);
+#endif
+    return 1;
+}
+#else
+int dc_vu1n_ta_packet(dc_vu1_t *v, const uint32_t *tag, const uint32_t *gif, uint32_t n, int batch) {
+    (void)v; (void)tag; (void)gif; (void)n; (void)batch; return 0;
+}
+#endif
 /* Relaxed guard band (direct TA path, clipping on): a packet with x / y beyond the guard band but every w inside goes
  * to the TA unclipped -- the PVR clips at the tile / screen edges what the library clipped at the GS window, far
  * outside the screen (same geometry on screen; colour / fog gradients over such a triangle differ slightly from the

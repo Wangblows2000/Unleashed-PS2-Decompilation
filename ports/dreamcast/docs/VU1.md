@@ -406,6 +406,34 @@ and unknown uploads, seg_at hashed after each, 20,000 uploads identical; mutants
 the fast path differ). Mutants caught: STCYCL test without WL, MSCNT not counted (vif1run_eq); MSCNT from the
 immediate instead of TPC (vif1run_mesh: 114 meshes x 2 rounds, 3,964 VU1 runs, 3,736 native, GIF 203,374 qw).
 
+### Stream-direct batches (2026-12-14, SD; src/platform/dc_sd.h, dc_sd.c, dc_sd_sh4.c)
+Prelit mesh batches (c7a466da, d8dd38e2) skip the UNPACK copies and dc_vu1_run: the kernel reads the DMA packet.
+- dc_vu1.c `dc_vu1_vif1_run`, at a STCYCL 4/4 whose TPC program has a `dc_sd_progs` handler (`sd_fn[s]`, looked up once
+  per program): `sd_try` matches the whole batch inside the packet: STCYCL 4/4, V4-32 n 2 -> TOPS (header, tag),
+  STCYCL 3/1, V3-32 n -> TOPS+2, V4-8 n -> +3, V2-16 / V2-32 n -> +4, NOP*, MSCNT (STMOD 0; masked forms only with
+  MASK 0; no wrap; nothing in the constant qwords the kernels cache; not the program's first run).  The handler runs
+  in the VU FPSCR with `in_run` set (dc_vu1_caller_fp works).  Taken: TOP / ITOP latched, DBF flipped, CL / WL 3 / 1
+  (vif_cyc on a change), counters as the per-code path (vifcnt STCYCL 2, UNPACK 4, NOPs, MSCNT; payload bytes; stats
+  unpack 4, mscal, runs, native).  Declined (handler 0, nothing changed): the codes run one by one as before.
+- dc_sd.c handler = batch_k for prelit programs, the same decisions: entry pc 24 / 96, n 1-26, header n * 208, TOP <=
+  806, guard-band constants gb_ok, VF0.w = 1 (else declined: the kernel hands those back); w of every vertex first
+  (one outside (VF16.w, VF17.w): declined before anything is written, the kernel's library path runs); the pass
+  (pass2_c's operations in its order; SH-4: sd_sh4.s `dc_sd_p2_PI` / `dc_sd_p2_P`, the VU1N_P2 body with stream loads:
+  pos 12 B, uv V2-16 signed 4 B (ITOF12) or V2-32 8 B, RGBA 4 bytes zero-extended; ST lane 3 = 0 as the V2 UNPACK
+  writes) into the GIF packet at TOP+112; direct TA path on: batch_k's post-pass drop (every vertex beyond one edge of
+  `gs_pvr_vu_window`'s area or every triangle ADC, every Q inside the fit; batch_out's pre-pass drops a subset of these
+  with the same registers), relaxed packets to the TA; x / y beyond the guard band and not taken: declined (library);
+  then `dc_vu1n_kick` and the registers batch_k leaves (VF16, VF28 / VF29, Q, I, VI6 506, VI7 TOP, TPC 96).
+- Not written: VU memory [TOP, TOP+2+3n) (the batch input; read by nothing after the program).
+- Counters: `VU1SD:` line (dc_vu1_report): matched, taken (vertices, culled), declined entry / shape / const / near / xy.
+- Tests: `tools/memguard.sh 3000 make -f tests/vu1/sd.mk -j2 sdtest` (host; tests/vu1/sdcmp.c): corpus, corpus_close,
+  dr / dr_close (Dragon Road stg041 chips: 285 meshes, 7,783 c7a466da batches, 5.5 vertices per batch) through
+  dc_vu1_vif1_run without and with dc_sd.o: GIF stream, VU1 registers, counters and VU1 memory outside the SD input
+  identical per mesh, also with that input poisoned (0x7F7F03FF) after every taken batch.  Mutants caught (an XYZF2
+  bit, VF28.z, VI6).  vif1run_mesh (code == run == b100), vif1run_eq, mpg_eq, unpack_eq identical to b100 (SD not
+  linked there).  SH-4: `make -f tests/vu1/sd.mk sdview` (tests/vu1/sdview.c, flycast): per mesh SD asm vs SD C vs
+  the per-code path from the same VU1 state (GIF, registers; memory asm vs C) and kick ns/v.
+
 ### Relaxed guard band and off-target packets (2026-12-13, i10; approved visual cuts, game path only)
 With the direct TA path on (`rx_on`: `dc_vu1_ta_on`, gs_pvr.c linked, the program's clipping on: mem[220].x & mem[221].x),
 the kernels stop emulating the GS's coordinate limits; tests with the TA off (host meshrun, meshview's comparisons) still
