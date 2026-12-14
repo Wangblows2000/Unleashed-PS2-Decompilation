@@ -1,6 +1,6 @@
 /* dc_hwwatch: hang reporter for real hardware (no serial cable needed). A low-priority thread watches dc_hw_beat
  * (bumped per flip in gs_pvr.c and per shown movie frame in dc_movie.c). Once the game has presented at least one
- * frame, 6 s without a beat paints the main thread's saved PC / PR / SP with the BIOS font into VRAM offset 0 and makes
+ * frame, 6 s without a beat (25 s if no frame was ever shown) paints the main thread's saved PC / PR / SP with the BIOS font into VRAM offset 0 and makes
  * it the displayed buffer (vid_set_start), and prints the same line on serial. Symbolize the PC with the release ELF.
  * Costs one thread waking once a second; a hang with IRQs masked cannot be reported. */
 #include <kos.h>
@@ -19,11 +19,11 @@ static void *watch(void *arg) {
     for (;;) {
         thd_sleep(1000);
         uint32_t b = dc_hw_beat;
-        if (b != last || !b) { last = b; still = 0; continue; }
-        if (++still != 6) continue;
+        if (b != last) { last = b; still = 0; continue; }
+        if (++still != (b ? 6 : 25)) continue;          /* no frame at all: report after 25 s */
         const irq_context_t *c = &main_thd->context;
         char l[3][48];
-        snprintf(l[0], sizeof l[0], "HANG: no frame for 6 s (beat %lu)", (unsigned long)b);
+        snprintf(l[0], sizeof l[0], "HANG: no new frame (beat %lu)", (unsigned long)b);
         snprintf(l[1], sizeof l[1], "PC %08lx  PR %08lx", (unsigned long)c->pc, (unsigned long)c->pr);
         snprintf(l[2], sizeof l[2], "SP %08lx  SR %08lx", (unsigned long)c->r[15], (unsigned long)c->sr);
         printf("%s | %s | %s\n", l[0], l[1], l[2]);
