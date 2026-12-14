@@ -48,3 +48,9 @@ History: `git log`; PROGRESS.md for milestones; docs/ROADMAP_30FPS.md for the 30
 
 ## Release CDI
 - `make dist-cdi` builds the CDI with dummy movies again (b172): the real-movie CDI (785 MB) failed burned. The GDI keeps the real movies.
+
+## REAL HARDWARE: never booted (user, 2026-12-14 night) - TOP PRIORITY
+- GDI (b150 and b170) on a real Dreamcast via GDmenu: resets to BIOS right after the Dreamcast logo. CDI (b172, dummy movies): black screen, VMU active (the program runs, then hangs or renders nothing).
+- Every emulator test so far used Flycast with `reicast_hle_bios=enabled` (tools/run_flycast.sh:44), so the real-BIOS boot path (IP.BIN bootstrap, BIOS syscalls, GD-ROM init) has NEVER been exercised. First step: run Flycast with a real dc_boot.bin (hle off) and see whether that reproduces it.
+- Then get console output from hardware (serial or BBA dcload, KOS prints the exception).
+- Already checked, and fine: VM page fills write back the D-cache and invalidate the whole I-cache (dc_vmem.c frame_clean). The GDI layout is the same as the b150 GDI.
