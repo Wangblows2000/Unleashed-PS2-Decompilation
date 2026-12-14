@@ -1725,6 +1725,38 @@ zvram_rt: vfree drifted to 184 blocks over the VRAM total.
 - "cold: pi ... disc" at the next play start shows what the lazy reclaim cost.
 - The 0x3C, 0x12 and VMU gates pass.
 
+### 20.2 The second screen capture buffer: one contiguous hole (2026-12-14, i19z)
+
+**What squeezes zvram** (g105 DR; also the b84 w10/w11 bursts). It is not texture growth and not L2 grow.
+- Play starts background copies (bgcopy 0 -> 4 -> 80). The first one that needs both screen capture buffers asks gs_pvr for the second 614400 B buffer (rtt 614400 -> 1228800).
+- KOS refuses it with 842 KiB free: the free VRAM is fragmented.
+- The fragmentation chain then frees the idle L2 slots, textures, the raw tier and L2 code slots down to the floor. L2 victims go 33 -> 8 and free VRAM reaches 1.9 MiB, still with no hole.
+- Then 10 zvram zframes go. They are the only adjacent 64 KiB blocks, and they make the hole.
+- The buffer lands in the zvram range and stays there all stage: zvram 1024 -> 384 KiB, "back 0".
+- b84 freed the buffer after 3 s idle and made it again (zvram 1024 -> 384 -> 640 -> 0). Since scr_idle_ms doubles, g105 has one squeeze and no oscillation.
+
+**Change.**
+- gs_pvr vram_alloc: when KOS refuses a target of 256 KiB or more for fragmentation, it calls dc_zvram_release_run right after the idle L2 slots, before textures, the raw tier and L2 code slots.
+- dc_zvram_release_run picks a run of adjacent held zframes that coalesce into one chunk of at least the request (10 for 614400 B).
+  - It takes the run with the fewest blocks in use, and the highest run of equals.
+  - It frees them with targeted yields (dc_zr_vyield_at through dc_vm_zv_yield_at).
+  - Census line: "zvram: N adjacent zframes from A for a B B VRAM request (U blocks moved), H held".
+- Tried and dropped: letting a yield that lacks room drop aged retained copies before taking pool frames. Its deltatest
+  showed a kept-copy count off by one after a yield that also took a pool frame. Not chased: the gain was unmeasured.
+
+**Not done: a zvram floor during play.** VRAM is zero-sum: the buffer has to displace 600 KiB of something.
+- With a floor, the request either fails (the effect breaks) or takes scattered L2 slots and textures that make no hole.
+- The steady state is the same either way: 6 zvram zframes plus about 21 lent head zframes (20.1).
+
+**Tests.**
+- zvram_rt test 6: the run choice, exactly those zframes, a run longer than the zframes held changes nothing, contents exact, grow back.
+- deltatest zvram_yield_at: a zvram zframe holding stored pages is yielded by address; it leaves the store, and every page is exact.
+
+**Measure on the gate.** At the first in-play bgcopy:
+- the "zvram: ... adjacent zframes" line;
+- L2 victim slots do not drop (cold: rate min);
+- zram cpu ms/s in that window vs g105 (300 ms/s).
+
 ### 19.15 Sub-page residency (SP) (2026-12-13, code-first batch)
 - **Problem.** Carve's DR measurement: the heap working set is ~210 x 64 KiB pages against ~128 frames. Restores by heap: TEMP 50%, TEMP_SMALL 15%, STATIC 13%, AREA1 10%, PLAYER 8%. 62% of re-touched pages come back within 16 evictions. If those pages are touched in only a few 4 KiB parts per update, whole-page residency wastes most of each frame.
 - **Store.** A page evicted after it has come back at least once (aes set, no file record, spx 0) is stored as an SP blob.

@@ -60,6 +60,8 @@ uint32_t dc_zr_vlent(void);               /* lent zframes in the store */
  * one and takes it out (its address; 0 + *need = blocks missing elsewhere, add pool zframes and call again; 0 + *need 0 =
  * none left), vabort drops the pending one, vadd puts one (back) in (0 = no slot). */
 uint32_t dc_zr_vyield(uint32_t *need);
+uint32_t dc_zr_vused(uint32_t a);         /* blocks in use in the zvram zframe at a (~0u: not one) */
+uint32_t dc_zr_vyield_at(uint32_t a, uint32_t *need);   /* dc_zr_vyield for the zvram zframe at a (dc_zvram_release_run) */
 void dc_zr_vabort(void);
 int dc_zr_vadd(uint32_t a);
 #ifdef __cplusplus

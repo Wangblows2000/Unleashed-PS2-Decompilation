@@ -54,6 +54,8 @@ extern unsigned dc_vm_vraw_grow(uint32_t vram_free) __attribute__((weak));   /* 
 extern uint32_t dc_vm_vraw_release(uint32_t bytes) __attribute__((weak));    /* refuses, in VRAM (docs/MEMORY_FIT.md 19.20) */
 extern unsigned dc_zvram_grow(uint32_t vram_free) __attribute__((weak));     /* src/mem/dc_zvram.c: compressed ANON blocks in */
 extern uint32_t dc_zvram_release(uint32_t bytes) __attribute__((weak));      /* VRAM zframes (whole 64 KiB zframes back to RAM) */
+extern uint32_t dc_zvram_release_run(uint32_t bytes) __attribute__((weak));  /* adjacent zframes: one hole for a large target */
+#define ZV_RUN_MIN (256u << 10)                                               /* = DC_ZV_RUN_MIN (src/mem/dc_zvram.h) */
 extern void dc_vm_note_consumed(uint32_t va, uint32_t len) __attribute__((weak));
 #include <stdint.h>
 #include <stdio.h>
@@ -522,6 +524,10 @@ static pvr_ptr_t vram_alloc(uint32_t bytes, int is_tex) {
     pvr_ptr_t p = vram_kos(bytes);         /* free >= bytes (+ margin unless s): fails only on fragmentation */
     /* fragmented: the same cost order, then this frame's deferred frees (a mid-frame flush) as the last resort */
     while (!p && dc_cold_l2_release_idle && dc_cold_l2_release_idle(bytes)) p = vram_kos(bytes);
+    /* a large target (screen capture buffer, 600 KiB) needs one contiguous hole: scattered 64 KiB L2 slots, textures and
+     * raw pages seldom make it (g105 DR: 25 L2 slots and the raw tier went for nothing, then 10 zvram zframes did), a run
+     * of adjacent zvram zframes does by itself (src/mem/dc_zvram.c) */
+    if (!p && !is_tex && bytes >= ZV_RUN_MIN && dc_zvram_release_run && dc_zvram_release_run(bytes)) p = vram_kos(bytes);
     for (int tries = 0; !p && tries < 4 && tex_evict(bytes); tries++) p = vram_kos(bytes);
     while (!p && dc_vm_vraw_release && dc_vm_vraw_release(bytes)) p = vram_kos(bytes);
     while (!p && dc_cold_l2_release_keep && dc_cold_l2_release_keep(bytes)) p = vram_kos(bytes);

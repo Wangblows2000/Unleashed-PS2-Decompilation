@@ -255,6 +255,38 @@ int main(int argc, char **argv) {
         if (lid >= 0) dc_vm_anon_release(VA9, NP * PGB);
         #undef LV
     }
+    {   /* targeted zvram yield (dc_vm_zv_yield_at; src/mem/dc_zvram.c dc_zvram_release_run): a zvram zframe (64 KiB of RAM
+         * here) takes stored pages (the rest of the store full); yielded by address, its blocks move out (pool frames as
+         * needed), it leaves the store, and every page reads back exact */
+        static uint8_t vbuf[65536] __attribute__((aligned(32)));
+        static uint16_t junk[512];
+        static uint8_t jsrc[2048];
+        const uint32_t VA10 = 0x1A000000u, NP = 4;
+        int yid = dc_vm_add_anon(VA10, NP * PGB), o, oky = yid >= 0;
+        unsigned nj = 0;
+        #define YV(q_, w_) (((w_) & 7u) ? 0u : (((q_) + 11u) * 2654435761u ^ (w_) * 2246822519u) + 1u)
+        for (uint32_t q = 0; oky && q < NP; q++) { reg[yid].spx[q] = 255; for (uint32_t w = 0; w < 16384; w += 8) wrw(VA10 + q * PGB + 4 * w, YV(q, w)); }
+        o = irq_disable();
+        while (nj < 512 && dc_zr_fits(2048)) { uint16_t h = dc_zr_put(jsrc, 2048); if (!h) break; junk[nj++] = h; }   /* no room elsewhere */
+        int nv = dc_zr_vadd((uint32_t)(uintptr_t)vbuf);
+        for (uint32_t q = 0; oky && q < NP; q++) if (reg[yid].apt[q]) { unsigned i = fidx(reg[yid].apt[q]); fpin[i] = 0; zr_store(i, 1); }
+        tlb_flush_dyn();
+        uint32_t vt, vu = dc_zr_vblocks(&vt), used0 = dc_zr_vused((uint32_t)(uintptr_t)vbuf), other = dc_zr_vused((uint32_t)(uintptr_t)vbuf + 65536u);
+        for (unsigned k = 0; k < nj; k++) dc_zr_free(junk[k]);
+        for (uint32_t zf; (zf = dc_zr_reap()); ) afree[nafree++] = zf | 0x80000000u;
+        uint32_t a = dc_vm_zv_yield_at((uint32_t)(uintptr_t)vbuf), vt1, vu1 = dc_zr_vblocks(&vt1);
+        irq_restore(o);
+        memset(vbuf, 0xDB, sizeof vbuf);                 /* VRAM the textures have now */
+        for (uint32_t q = 0; oky && q < NP; q++) for (uint32_t w = 0; w < 16384 && oky; w++) oky &= rdw(VA10 + q * PGB + 4 * w) == YV(q, w);
+        oky &= pverify();
+        printf("INFO zvram yield at: %d zframe added, %u junk entries, its blocks in use %lu (VRAM %lu of %lu -> %lu of %lu)\n", nv, nj,
+               (unsigned long)used0, (unsigned long)vu, (unsigned long)vt, (unsigned long)vu1, (unsigned long)vt1);
+        CHECK("zvram_yield_at", oky && nv == 1 && used0 && used0 != ~0u && other == ~0u && a == (uint32_t)(uintptr_t)vbuf && vt1 == vt - 32u
+              && dc_zr_vused((uint32_t)(uintptr_t)vbuf) == ~0u && dc_vm_zv_yield_at((uint32_t)(uintptr_t)vbuf) == 0,
+              "ok %d added %d used %lu a %08lx vram %lu -> %lu", oky, nv, (unsigned long)used0, (unsigned long)a, (unsigned long)vt, (unsigned long)vt1);
+        if (yid >= 0) dc_vm_anon_release(VA10, NP * PGB);
+        #undef YV
+    }
     {   /* dc_vm_peek want sets: line ranges (xw_add / xc_line), merged at the smallest gap past XWR */
         static xw_t w;
         static uint8_t in[2048];

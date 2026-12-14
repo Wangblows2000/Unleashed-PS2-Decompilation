@@ -34,6 +34,10 @@ uint32_t dc_zvram_frames(uint32_t *a);      /* zframes held, their VRAM addresse
  * lowest value since, or 64 calls later. */
 uint32_t dc_zvram_release(uint32_t bytes);
 unsigned dc_zvram_grow(uint32_t vram_free);
+/* A request of at least DC_ZV_RUN_MIN that KOS refused for fragmentation: adjacent zframes, together at least `bytes`
+ * once freed (one chunk), the run with the fewest blocks in use; returns the bytes freed (0: no such run). Same thread. */
+#define DC_ZV_RUN_MIN (256u << 10)
+uint32_t dc_zvram_release_run(uint32_t bytes);
 /* RAM -> VRAM / VRAM -> RAM copies of n bytes. Any alignment; 8-aligned pairs take the 64-bit path. */
 void dc_zvram_write(void *vdst, const void *src, uint32_t n);
 void dc_zvram_read(void *dst, const void *vsrc, uint32_t n);

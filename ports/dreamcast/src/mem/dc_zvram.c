@@ -27,6 +27,8 @@ static uint32_t zv_n, zv_have, zv_rel_ms;     /* slots, zframes held, last relea
 static uint32_t zv_lo, zv_hi, zv_fail, zv_fail_n;
 /* src/mem/dc_vmem.c: one VRAM zframe out of the store (its blocks moved; IRQs masked inside), 0 = none could go */
 extern uint32_t dc_vm_zv_yield(void) __attribute__((weak));
+extern uint32_t dc_vm_zv_yield_at(uint32_t a) __attribute__((weak));   /* the same for the zvram zframe at a */
+extern uint32_t dc_zr_vused(uint32_t a) __attribute__((weak));        /* src/mem/dc_zram.c: its blocks in use (~0u: none) */
 extern int dc_zr_vadd(uint32_t a) __attribute__((weak));   /* src/mem/dc_zram.c: a VRAM zframe joins the store (IRQs off) */
 
 uint32_t dc_zvram_init(uint32_t bytes) {
@@ -67,6 +69,46 @@ uint32_t dc_zvram_release(uint32_t bytes) {
         got += DC_ZV_FRAME;
         zv_rel_ms = ZV_NOW_MS() | 1u;
     }
+    return got;
+}
+/* One large VRAM request (a 600 KiB screen capture buffer) that KOS refused with enough VRAM free: the hole has to be
+ * contiguous. g105 DR: free 842 KiB -> 1.9 MiB as 25 L2 slots and the raw tier went, still refused, until 10 zvram
+ * zframes went. Adjacent zvram zframes (the boot ones are one run) make the hole by themselves: n of them whose blocks
+ * coalesce into one free chunk of at least bytes, the run with the fewest blocks in use (to move), the highest of equals.
+ * Returns the bytes freed (0: no such run held). */
+uint32_t dc_zvram_release_run(uint32_t bytes) {
+    if (!dc_vm_zv_yield_at || !dc_zr_vused) return 0;
+    uint32_t n = (bytes + (DC_ZV_BLK - DC_ZV_FRAME) + DC_ZV_FRAME - 1u) / DC_ZV_FRAME, s[DC_ZV_MAX], m = 0;
+    for (uint32_t k = 0; k < zv_n; k++) if (zv_a[k]) {   /* held addresses, ascending (insertion) */
+        uint32_t a = zv_a[k], j = m++;
+        while (j && s[j - 1] > a) { s[j] = s[j - 1]; j--; }
+        s[j] = a;
+    }
+    uint32_t best = ~0u, bu = ~0u;
+    for (uint32_t i = 0; n && i + n <= m; i++) {
+        uint32_t u = 0, k = 0;
+        for (; k < n; k++) {
+            if (k && s[i + k] - s[i + k - 1] > DC_ZV_BLK) break;   /* a gap: not one chunk once freed */
+            uint32_t b = dc_zr_vused(s[i + k]);
+            if (b == ~0u) break;
+            u += b;
+        }
+        if (k == n && u <= bu) { bu = u; best = i; }
+    }
+    if (best == ~0u) return 0;
+    uint32_t got = 0;
+    for (uint32_t k = 0; k < n; k++) {
+        uint32_t a = s[best + k], j = 0;
+        if (dc_vm_zv_yield_at(a) != a) break;
+        while (j < zv_n && zv_a[j] != a) j++;
+        if (j < zv_n) zv_a[j] = 0;
+        zv_have--;
+        pvr_mem_free((void *)(uintptr_t)a);
+        got += DC_ZV_FRAME;
+        zv_rel_ms = ZV_NOW_MS() | 1u;
+    }
+    printf("zvram: %lu adjacent zframes from %p for a %lu B VRAM request (%lu blocks moved), %lu held\n", (unsigned long)(got / DC_ZV_FRAME),
+           (void *)(uintptr_t)s[best], (unsigned long)bytes, (unsigned long)bu, (unsigned long)zv_have);
     return got;
 }
 unsigned dc_zvram_grow(uint32_t vram_free) {

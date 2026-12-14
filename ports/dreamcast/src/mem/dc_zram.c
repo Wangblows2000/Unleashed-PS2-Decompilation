@@ -1224,14 +1224,22 @@ uint32_t dc_zr_vyield(uint32_t *need) {                 /* texture pressure: zvr
  * again, the same protocol as dc_zr_vyield (0 with *need = blocks missing elsewhere: add pool frames and ask again, or
  * dc_zr_vabort). IRQs off. */
 int dc_zr_vlend(uint32_t a) { return zf_add(a, 2); }
-uint32_t dc_zr_vtake(uint32_t a, uint32_t *need) {
+static uint32_t zv_take(uint32_t a, uint8_t kind, uint32_t *need) {   /* the zframe at a of this kind out (vyield protocol) */
     int z = -1;
-    for (int k = 0; k < NZF; k++) if (zfp[k] == a && zfv[k] == 2) { z = k; break; }
+    for (int k = 0; k < NZF; k++) if (zfp[k] == a && zfv[k] == kind) { z = k; break; }
     *need = 0;
     if (z < 0 || (zexcl >= 0 && zexcl != z)) return 0;
     zexcl = z;
     return zv_leave(z, need);
 }
+uint32_t dc_zr_vtake(uint32_t a, uint32_t *need) { return zv_take(a, 2, need); }
+/* A run of adjacent zvram zframes for one large VRAM request (src/mem/dc_zvram.c dc_zvram_release_run): vused = blocks in
+ * use in the zvram zframe at a (~0u: a is not one), vyield_at = dc_zr_vyield for that zframe. */
+uint32_t dc_zr_vused(uint32_t a) {
+    for (int k = 0; k < NZF; k++) if (zfp[k] == a && zfv[k] == 1) return ZBPF - zfn[k];
+    return ~0u;
+}
+uint32_t dc_zr_vyield_at(uint32_t a, uint32_t *need) { uint32_t r = zv_take(a, 1, need); zv_out += r != 0; return r; }
 uint32_t dc_zr_vlent(void) { return nzl; }
 void dc_zr_vabort(void) { if (zexcl >= 0 && zfv[zexcl]) zexcl = -1; }
 int dc_zr_vadd(uint32_t a) { int ok = zf_add(a, 1); zv_back += (uint32_t)ok; return ok; }

@@ -24,6 +24,9 @@
  *      zframes into the lent VRAM. dc_zr_vtake with less than a zframe free elsewhere and no pool frame fails with
  *      need > 0 and changes nothing (compaction is refused while it is pending: dc_zr_excl); with pool frames every lent
  *      zframe leaves. The lent memory is then poisoned and every entry reads back exactly.
+ *   6. A large request (a 600 KiB screen capture buffer refused for fragmentation): dc_zvram_release_run yields the run of
+ *      adjacent zframes with the fewest blocks in use (the highest of equals), exactly those; a run longer than the
+ *      zframes held changes nothing; every entry reads back; the zframes grow back and compaction refills them.
  * Exit 0 = all checks passed. */
 #include "mem/dc_zram.h"
 #include "mem/dc_zvram.h"
@@ -222,6 +225,56 @@ static void test_lend(void) {
     printf("zvram_rt: lent VRAM: %u zframes lent, %u pool zframes migrated, %u takes refused for room, %u entries\n", NL, fm - (fm > dc_zr_frames() ? dc_zr_frames() : fm), needs, nv);
     CHECK(needs == NL && inuse() == 0 && dc_zr_frames() == 0, "lend: refused takes %u, store after: %u blocks in use, %u pool frames", needs, inuse(), dc_zr_frames());
 }
+/* a large VRAM request refused for fragmentation (gs_pvr.c: a 600 KiB screen capture buffer): dc_zvram_release_run
+ * through a dc_vm_zv_yield_at stand-in (src/mem/dc_vmem.c's loop over the test's pool frames) */
+uint32_t dc_vm_zv_yield_at(uint32_t a) {
+    uint32_t need = 0, r = 0;
+    for (int k = 0; k < 4 && !(r = dc_zr_vyield_at(a, &need)) && need; k++) {
+        if (!npool) break;
+        dc_zr_addframe((uint32_t)(uintptr_t)pool[--npool]); added++; yield_frames++;
+    }
+    if (!r) dc_zr_vabort();
+    reap_all();
+    yields += r != 0;
+    return r;
+}
+static void test_run(void) {
+    uint16_t v[32];
+    uint32_t vt, vu, a[DC_ZV_MAX], s[DC_ZV_MAX];
+    for (unsigned k = 0; k < 32; k++) v[k] = put_ref(16 * 2048 - 4 * k);   /* VRAM full */
+    for (unsigned k = 1; k < 32; k += 3) { free_ref(v[k]); v[k] = 0; }    /* zframes with fewer blocks in use */
+    unsigned n = dc_zvram_frames(a), m = 0;
+    CHECK(n == NVF, "run: %u zframes held", n);
+    for (unsigned k = 0; k < n; k++) { unsigned j = m++; while (j && s[j - 1] > a[k]) { s[j] = s[j - 1]; j--; } s[j] = a[k]; }
+    unsigned best = 0, bu = ~0u, nr = (614400u + 64u + DC_ZV_FRAME - 1u) / DC_ZV_FRAME;   /* 10 */
+    for (unsigned i = 0; i + nr <= m; i++) {     /* the expected run: fewest blocks in use, the highest of equals */
+        unsigned u = 0;
+        for (unsigned k = 0; k < nr; k++) u += dc_zr_vused(s[i + k]);
+        if (u <= bu) { bu = u; best = i; }
+    }
+    CHECK(s[m - 1] - s[0] == (m - 1) * DC_ZV_FRAME, "run: the zframes are not one range");
+    uint32_t u0 = inuse(), y0 = yields;
+    CHECK(dc_zvram_release_run(NVF * DC_ZV_FRAME + 1) == 0 && vchunks == NVF && yields == y0, "run: a run longer than the zframes held");
+    uint32_t got = dc_zvram_release_run(614400);
+    vu = dc_zr_vblocks(&vt);
+    CHECK(got == nr * DC_ZV_FRAME && vchunks == NVF - nr && vt == (NVF - nr) * 32 && inuse() == u0,
+          "run: released %u B (want %u), chunks %u, VRAM %u blocks, in use %u -> %u", got, nr * DC_ZV_FRAME, vchunks, vt, u0, inuse());
+    {   /* the zframes still held: exactly those outside the expected run */
+        uint32_t h[DC_ZV_MAX]; unsigned nh = dc_zvram_frames(h), bad = 0;
+        for (unsigned k = 0; k < nh; k++) bad += h[k] >= s[best] && h[k] <= s[best + nr - 1];
+        CHECK(nh == NVF - nr && !bad, "run: %u held, %u inside the run [%u, %u)", nh, bad, best, best + nr);
+    }
+    for (unsigned k = 0; k < 32; k++) if (v[k]) CHECK(check_ref(v[k]), "run: entry %u after the run", k);
+    unsigned g = 0;
+    for (int k = 0; k < 8; k++) { zv_host_ms += DC_ZV_CALM_MS; g += dc_zvram_grow(8u << 20); }
+    for (int k = 0; k < 64 && dc_zr_compact(); k++) reap_all();
+    vu = dc_zr_vblocks(&vt);
+    CHECK(g == nr && vt == NVF * 32 && inuse() == u0 && dc_zr_frames() == 0, "run: grew back %u, VRAM %u of %u, pool zframes %u", g, vu, vt, dc_zr_frames());
+    for (unsigned k = 0; k < 32; k++) if (v[k]) { CHECK(check_ref(v[k]), "run: entry %u back in VRAM", k); free_ref(v[k]); }
+    reap_all();
+    printf("zvram_rt: large request: %u adjacent zframes from #%u of %u (%u blocks moved)\n", nr, best, m, bu);
+    CHECK(inuse() == 0 && dc_zr_frames() == 0, "run: store not empty after");
+}
 /* i30 grow probes: VRAM comes back only inside the boot zframes' range (other tenants took part of it: a block KOS
  * places elsewhere goes straight back), and after a failed probe the next one waits for DC_ZV_BLK more free VRAM than the
  * lowest value seen since, or 64 grow calls */
@@ -307,6 +360,7 @@ int main(void) {
     unsigned long chain_fails = fails;
     test_yield();
     test_lend();
+    test_run();
     test_probe();
     unsigned long yield_fails = fails - chain_fails, rel = 0, relb = 0, grown = 0;
     unsigned long puts = 0, gets = 0, reads = 0, vput = 0, ptrs = 0, compacts = 0, emptied = 0, tovram = 0;

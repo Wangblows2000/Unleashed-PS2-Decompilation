@@ -1841,12 +1841,13 @@ uint32_t dc_vm_vraw_release(uint32_t bytes) {
 /* VRAM zframe of the compressed store back to VRAM (i25, carve; src/mem/dc_zvram.c dc_zvram_release, texture backend,
  * after the raw tier and before L2 code slots): its blocks move to free blocks of the other zframes; a pool frame is
  * added (anon_frame_opt: may store the coldest page) while they lack room. Returns the zframe's VRAM address once it
- * left the store, 0 = none left or no frame (nothing changed but the reaped frames). */
-uint32_t dc_vm_zv_yield(void) {
+ * left the store, 0 = none left or no frame (nothing changed but the reaped frames). at != 0: the zvram zframe at that
+ * address (dc_zvram_release_run: adjacent zframes for one large request), else the emptiest. */
+static uint32_t zv_yield_(uint32_t at) {
     if (!fown) return 0;
     int o = irq_disable();
     uint32_t need = 0, a = 0;
-    for (int k = 0; k < 4 && !(a = dc_zr_vyield(&need)) && need; k++) {
+    for (int k = 0; k < 4 && !(a = at ? dc_zr_vyield_at(at, &need) : dc_zr_vyield(&need)) && need; k++) {
         uint32_t f = anon_frame_opt();
         if (!f) break;
         dc_zr_addframe(f);
@@ -1856,6 +1857,8 @@ uint32_t dc_vm_zv_yield(void) {
     irq_restore(o);
     return a;
 }
+uint32_t dc_vm_zv_yield(void) { return zv_yield_(0); }
+uint32_t dc_vm_zv_yield_at(uint32_t a) { return a ? zv_yield_(a) : 0; }
 /* Lent VRAM (plan item A; src/mem/dc_cold.c play_watch, thread context). g84 DR: 40-44 RAM zframes while the L2-head
  * slots of the 21 code pages pinned for stage play (1.3 MiB of VRAM) held copies nothing could use until the pins went.
  * lend: such a slot joins the store as a zframe texture pressure never takes (dc_zr_vlend). migrate: RAM zframes move
