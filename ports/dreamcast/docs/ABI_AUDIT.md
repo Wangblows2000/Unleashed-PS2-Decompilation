@@ -2354,3 +2354,50 @@ Tests: tests/asm_c/test_di64.sh runs the m2cdiff harness on fixed vectors.
   must get the 64-bit microseconds * 147456000 and 1000000.
 - With the b130 masks: 124 failures (all 4 forwarders and the 120 0x663FE0 vectors). With the new masks: PASS.
 - run_hashmap_host.sh, run_sprintf_host.sh and run_libm_host.sh still PASS.
+
+## 41. Implicit constructors of (formerly) polymorphic classes (`tools/mwabi.py` implicit, integration11, 2026-12-14)
+
+Symptom: newgame -> M0_06 -> talk (tests/movie/newgame_to_play.pad) faulted at about 282 emulated s with a call
+through null+8. The faulting call was in CSoundSq's Squirrel release hook, and the CSoundSq object 0x01844860 had
+vptr 0. The address was the same on b67, b97 and b132.
+
+Cause: there was no writer at all.
+- A software diag (alloc / free / memset / memcpy / hook on 0x01844860, local MAIN run ngcs1) logged
+  `alloc 01844860 n 4` (the `new CSoundSq()` in t107_func_0035FAF0). Nothing touched the word after that until the
+  hook read `00000000`.
+- CSoundSq has virtuals and no user-declared constructor. Rewrite 1 turns it into `struct { void *__mwvp; }`, so GCC
+  value-initialises the vptr to 0 for `new CSoundSq()`. MWCC's implicit constructor stores `__vt__8CSoundSq`
+  (0x00854D20, which is in mw_vtables.csv).
+- mwabi only emitted vptr stores in constructors / destructors defined in the file. For implicit default construction
+  it printed `NEEDS_VTABLE` to stderr, which gamelink discards.
+
+Rule: a class gets the injected default constructor `X() { __mwvp = (void*)<__vt__X>; }` when all of these hold:
+- it is defined in the unit, has virtuals and has no user-declared constructor;
+- it is default-constructed in the unit: `new X()`, `new X`, `X x;`, `new X[n]`, or as a base or member (arrays
+  included) of such a construction, or of a constructor defined in the unit. Plain structs are searched for
+  polymorphic members;
+- its default constructor is definable: no reference member, and every base / member either has a default constructor
+  or has no user-declared constructor and is itself definable (recursively). A class that can only be copied keeps no
+  injected constructor; its copy takes `__mwvp` from the source.
+
+A class without a `__vt__` row prints `mwabi: NO_VTABLE_ADDR ... (implicit constructor)` and gets nothing. In b143
+that is only `Bv`, the stand-in base of SquirrelObject in 3 Squirrel units: SquirrelObject's own constructor stores
+`__vt__14SquirrelObject` right after the base, so Bv's store would be dead in MWCC too.
+
+Audit (i11 audit.py: the fixed mwabi over every MW decomp `.cpp` of b143 units.list that contains `virtual`, then
+kos-c++ -fsyntax-only with the gamelink + decomp flags on each changed output):
+- 4386 unit instances scanned; 518 get injections, 14 classes in all. Most are std_exception (488) / std_bad_alloc
+  (483): the `std_bad_alloc()` temporary that the family templates' inlined operator new passes to 0xD15C0.
+- The rest: CVector 15, CMessageTypeSet 13, CMessage 9, CMessageTypeGet 7, boost_any_placeholder 3, and 1 each for
+  CSoundSq, CCameraController, CStateMachine_CPlayerContext_CState, CStateMachine_TObjCamera_CState,
+  Message_MsgGetMaxSpeed, Message_MsgGetBoostMaxSpeed and Message_MsgGetBattleChain.
+- Before the definability rule there was 1 compile failure: w16_cc_vobj3_str2 (CVector whose member CC_001F9760 has
+  only a copy constructor). With the rule: 0 compile failures, 0 mwabi failures (the 522 listed units rerun).
+
+Tests: tests/translator/test_rules.py section 18 runs mwabi on a host unit:
+- Snd0 via `new Snd0()`, Derv via `new Derv` (and its base Base), and Memb as an array member of `new Hold()` and as a
+  member of User(int) get constructors.
+- User (user constructor), Copy (copy only), Hold (not polymorphic) and Vec (member without a default constructor)
+  get none.
+- Host g++ runs the output and reads the vptrs `854d20 800020 800030 800030 800030`.
+- With the b143 mwabi: 2 failures (all vptrs 0). With the fix: PASS.

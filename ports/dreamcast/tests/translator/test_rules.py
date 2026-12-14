@@ -886,5 +886,56 @@ if hasattr(gamelink, 'ovl_thunk_asm'):
     else: print('info ovl: orig/SLUS_218.46 missing, loader disassembly check skipped')
 else: print('info ovl: tools/audit/patches/ovl_gamelink.patch not in the gamelink under test')
 
+# 18. implicit constructors of (formerly) polymorphic classes (tools/mwabi.py, docs/ABI_AUDIT.md section 41): a class
+# with virtuals and no user-declared constructor, default-constructed in the unit (new X(), X x;, as a member or base),
+# and default-constructible (Vec: member without a default constructor, only copied -> none) gets a default constructor
+# storing its MW vtable address; without it `new X()` value-initialised __mwvp to 0
+# (CSoundSq, t107_func_0035FAF0: null+8 call in its Squirrel release hook). Host g++ compiles and runs the output.
+vpy = os.path.expanduser('~/src/venv/bin/python')
+if os.path.exists(vpy) and shutil.which('g++'):
+    tmp = tempfile.mkdtemp()
+    try:
+        csv = os.path.join(tmp, 'vt.csv'); src = os.path.join(tmp, 'imp.cpp'); dst = os.path.join(tmp, 'imp.out.cpp')
+        open(csv, 'w').write('class_symbol,vtable_address\n__vt__4Snd0,0x00854D20\n__vt__4Base,0x00800010\n'
+                             '__vt__4Derv,0x00800020\n__vt__4Memb,0x00800030\n__vt__4User,0x00800040\n__vt__3Vec,0x00800050\n')
+        open(src, 'w').write(
+            'class Snd0 { public: virtual void v0(); };\n'
+            'class Base { public: virtual void f(); int b; };\n'
+            'class Derv : public Base { public: virtual void g(); };\n'
+            'class Memb { public: virtual void h(); };\n'
+            'struct Hold { int k; Memb m[2]; };\n'
+            'class User { public: User(int); virtual void u(); Memb m; };\n'
+            'User::User(int) {}\n'
+            'class Copy { public: virtual void c(); };\n'
+            'void Snd0::v0() {} void Base::f() {} void Derv::g() {} void Memb::h() {} void User::u() {} void Copy::c() {}\n'
+            'void *mk_snd() { return new Snd0(); }\n'
+            'void *mk_derv() { return new Derv; }\n'
+            'void *mk_hold() { return new Hold(); }\n'
+            'void *mk_user() { return new User(1); }\n'
+            'void cp(Copy *a, Copy *b) { *a = *b; }\n'
+            'struct NoDf { NoDf(const NoDf &o); int x; };\n'
+            'class Vec { public: virtual void w(); NoDf v; };\n'
+            'struct Trio { Vec a; Trio(const Trio &o); };\n'
+            'NoDf::NoDf(const NoDf &o) : x(o.x) {} void Vec::w() {} Trio::Trio(const Trio &o) : a(o.a) {}\n')
+        r = subprocess.run([vpy, os.path.join(PORT, 'tools', 'mwabi.py'), src, dst, f'--vtables={csv}'], capture_output=True, text=True)
+        out = open(dst).read() if r.returncode == 0 else ''
+        check('mwabi implicit ctor: Snd0/Derv/Memb get one, Base too (base of Derv), User/Copy/Hold/Vec not',
+              all(f'{n}() {{' in out for n in ('Snd0', 'Derv', 'Memb', 'Base')) and 'Copy() {' not in out
+              and 'Hold() {' not in out and 'User() {' not in out and 'Vec() {' not in out, r.stderr.strip()[-300:])
+        main = dst + '.main.cpp'
+        open(main, 'w').write(open(dst).read() + '\n#include <cstdio>\n#include <cstdint>\n'
+            'extern "C" void dc_mw_null_slot(const void *, const void *, int, const char *) {}\n'
+            'static unsigned vp(void *p) { return (unsigned)(uintptr_t)*(void **)p; }\n'
+            'int main() { Hold *h = (Hold *)mk_hold(); User *u = (User *)mk_user();\n'
+            '  printf("%x %x %x %x %x\\n", vp(mk_snd()), vp(mk_derv()), vp(&h->m[0]), vp(&h->m[1]), vp(&u->m)); return 0; }\n')
+        exe = os.path.join(tmp, 'imp')
+        c = subprocess.run(['g++', '-w', '-o', exe, main], capture_output=True, text=True)
+        run = subprocess.run([exe], capture_output=True, text=True).stdout.split() if c.returncode == 0 else []
+        check('mwabi implicit ctor: host run stores the MW vtables (new X(), new D, members of new Hold(), member of User(int))',
+              run == ['854d20', '800020', '800030', '800030', '800030'], run or c.stderr.strip()[-300:])
+    finally:
+        shutil.rmtree(tmp)
+else: print('info mwabi implicit ctor: ~/src/venv/bin/python (libclang) or g++ missing, section 18 skipped')
+
 print(f'{len(FAILS)} failures')
 sys.exit(1 if FAILS else 0)
