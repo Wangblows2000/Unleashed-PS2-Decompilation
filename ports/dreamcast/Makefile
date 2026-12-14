@@ -86,7 +86,8 @@ build/obj/prof/dc_prof.o: KOS_CFLAGS += -O2 -DDC_PROF_AUTO $(if $(PROF_HZ),-DDC_
 # AICA audio (src/aica, docs/AICA.md): Sega SNDF driver SNDFI.IRX translated ahead of time to C (IOP side of the
 # game's SNDF/SFSV/libsd RPCs). Generated code: no strict aliasing (MIPS register file in memory), warnings off.
 GAME ?= $(HOME)/Desktop/game
-export UNLEASHED_GAME := $(strip $(GAME))   # tools that read the PS2 BINs directly (overlays.py, argmask.py) follow GAME
+# tools that read the PS2 BINs directly (overlays.py, argmask.py) follow GAME (comment on its own line: make keeps the spaces before an inline comment)
+export UNLEASHED_GAME := $(strip $(GAME))
 build/aica/sndfi_gen.c: $(GAME)/PS2ROOT/MODULES/SNDFI.IRX src/aica/tools/irx2c.py
 	@mkdir -p $(dir $@)
 	python3 src/aica/tools/irx2c.py $< $@ sndfi
