@@ -546,7 +546,8 @@ static __attribute__((noinline)) int sd_lit(dc_vu1_t *v, const dc_sd_batch_t *b,
 #endif
     return -1;
 }
-/* dc_vu1_native2.c's kernels (no-clip 6acba9e3 shape P, db955cfa / fa46111f shape L; 61ab6261 shape L) read VU memory,
+/* dc_vu1_native2.c's kernels (no-clip 6acba9e3 / c515657b shape P, db955cfa / fa46111f shape L; env 61ab6261 / 7b747471
+ * shape L) read VU memory,
  * also past the batch (the register tail of their software pipeline): the input is written there as the UNPACKs
  * write it and the kernel called directly (the VIF codes one by one, the UNPACK dispatch and dc_vu1_run skipped).
  * lim / the packet below 1024: their hand-back limits, checked first; a later hand-back declines (the per-code path
@@ -555,6 +556,8 @@ extern int dc_vu1n_61ab6261(dc_vu1_t *v, uint32_t pc) __attribute__((weak));
 extern int dc_vu1n_6acba9e3(dc_vu1_t *v, uint32_t pc) __attribute__((weak));
 extern int dc_vu1n_db955cfa(dc_vu1_t *v, uint32_t pc) __attribute__((weak));
 extern int dc_vu1n_fa46111f(dc_vu1_t *v, uint32_t pc) __attribute__((weak));
+extern int dc_vu1n_c515657b(dc_vu1_t *v, uint32_t pc) __attribute__((weak));
+extern int dc_vu1n_7b747471(dc_vu1_t *v, uint32_t pc) __attribute__((weak));
 static __attribute__((noinline)) int sd_vm(dc_vu1_t *v, const dc_sd_batch_t *b, int (*const fn)(dc_vu1_t *, uint32_t),
                                            const uint32_t lit, const uint32_t lim) {
     if (!fn || (b->fmt & (DC_SD_SHAPE_S | DC_SD_SHAPE_L)) != lit) return 0;
@@ -572,13 +575,15 @@ static int sd_6acba9e3(dc_vu1_t *v, const dc_sd_batch_t *b) { return sd_vm(v, b,
 static int sd_db955cfa(dc_vu1_t *v, const dc_sd_batch_t *b) { return sd_vm(v, b, dc_vu1n_db955cfa, DC_SD_SHAPE_L, 35); }
 static int sd_fa46111f(dc_vu1_t *v, const dc_sd_batch_t *b) { return sd_vm(v, b, dc_vu1n_fa46111f, DC_SD_SHAPE_L, 35); }
 static int sd_61ab6261(dc_vu1_t *v, const dc_sd_batch_t *b) { return sd_vm(v, b, dc_vu1n_61ab6261, DC_SD_SHAPE_L, 26); }
+static int sd_c515657b(dc_vu1_t *v, const dc_sd_batch_t *b) { return sd_vm(v, b, dc_vu1n_c515657b, 0, 35); }
+static int sd_7b747471(dc_vu1_t *v, const dc_sd_batch_t *b) { return sd_vm(v, b, dc_vu1n_7b747471, DC_SD_SHAPE_L, 26); }
 static int sd_41493c4e(dc_vu1_t *v, const dc_sd_batch_t *b) { return sd_lit(v, b, 0); }
 static int sd_5914e443(dc_vu1_t *v, const dc_sd_batch_t *b) { return sd_lit(v, b, 1); }
 
 const dc_sd_prog_t dc_sd_progs[] = { { 0xc7a466dau, sd_c7a466da }, { 0xd8dd38e2u, sd_d8dd38e2 }, { 0x51e3322au, sd_51e3322a },
                                      { 0x3c86d23cu, sd_3c86d23c }, { 0x41493c4eu, sd_41493c4e }, { 0x5914e443u, sd_5914e443 },
                                      { 0x6acba9e3u, sd_6acba9e3 }, { 0xdb955cfau, sd_db955cfa }, { 0xfa46111fu, sd_fa46111f },
-                                     { 0x61ab6261u, sd_61ab6261 } };
+                                     { 0x61ab6261u, sd_61ab6261 }, { 0xc515657bu, sd_c515657b }, { 0x7b747471u, sd_7b747471 } };
 const unsigned dc_sd_nprogs = sizeof dc_sd_progs / sizeof dc_sd_progs[0];
 
 void dc_sd_report(void) {

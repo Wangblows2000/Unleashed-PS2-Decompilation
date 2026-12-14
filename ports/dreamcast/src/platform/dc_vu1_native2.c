@@ -7,6 +7,7 @@
  *   6acba9e3  k 0x80003000 (rigid prelit; c7a466da without clipping)   colour = the batch's RGBA qword, uv ITOF12
  *   db955cfa  k 0x2800 (lit; 41493c4e without clipping)                 colour = clamp(C * max(L * (n, 1), 0))
  *   fa46111f  k 0x80002800 (rigid lit; 5914e443 without clipping)       as db955cfa, uv + normal ITOF12
+ *   c515657b  (rigid prelit; d8dd38e2 without clipping)                 as 6acba9e3, uv V2-32 floats (no ITOF12)
  * Init (MSCAL 0, translated): VF1-4 = viewport * MVP (VF20-23 from mem[730] / mem[731]), VF5-8 light matrix L
  * (mem[1016]), VF9-12 colour matrix C (mem[1020] * VF16 / VF17), VF15 / VF24 fog (mem[218] / mem[219]), VF18 caps,
  * VF27 = mem[731] (its w lane is the STQ qwords' w), XGKICK of the PRMODE packet.  Batch (entry 47 after the init,
@@ -16,7 +17,8 @@
  * Hand back: n outside 1-35 (35: the reads past the last vertex stay below the packet at TOP+112, so the order of the
  * program's loads and stores does not matter) or the packet wrapping VU memory.
  *
- * 61ab6261 (k 0x80000810, render state 0x10: environment-mapped rigid lit meshes): see em_batch.
+ * 61ab6261 (k 0x80000810, render state 0x10: environment-mapped rigid lit meshes): see em_batch; 7b747471 the same
+ * program with V3-32 normals (41493c4e's env variant: no ITOF12 on the normal).
  *
  * Exactness: every float operation is the program's, in its order (fp-contract off; products by VF0.w = 1 dropped,
  * exact); "k3" (the family's pass-3 shortcut, dc_vu1_native.c kc_build): L lane 3 = (+-0, +-0, +-0, 1) and C lane 3 =
@@ -189,9 +191,11 @@ AI int nc_batch(dc_vu1_t *v, const uint32_t pc, const uint32_t cont, const int f
     vld(v->vf[19], &m[top + 1]);
     vld(v->vf[20], g1);
     v->vf[27][0] = S; v->vf[27][1] = T; v->vf[27][2] = q;
-    if (fl & NC_PRELIT) {                                         /* 6acba9e3: VF28 = the last vertex, Q = 1 / P(n).w */
+    if (fl & NC_PRELIT) {                                         /* 6acba9e3 / c515657b: VF28 = the last vertex, Q = 1 / P(n).w */
         vld(v->vf[21], &g[1]);
-        v->vf[22][0] = itof12(g[2].f[0]); v->vf[22][1] = itof12(g[2].f[1]); v->vf[22][2] = 1.0f;
+        if (fl & NC_ITOF_UV) { v->vf[22][0] = itof12(g[2].f[0]); v->vf[22][1] = itof12(g[2].f[1]); }
+        else { v->vf[22][0] = g[2].f[0]; v->vf[22][1] = g[2].f[1]; }
+        v->vf[22][2] = 1.0f;
         v->vf[28][0] = X; v->vf[28][1] = Y; v->vf[28][2] = Z; v->vf[28][3] = F;
         v->q = rcp(v->vf[25][3]);
         for (int j = 0; j < 4; j++) v->acc[j] = a[j];
@@ -217,6 +221,7 @@ AI int nc_batch(dc_vu1_t *v, const uint32_t pc, const uint32_t cont, const int f
 }
 
 int dc_vu1n_6acba9e3(dc_vu1_t *v, uint32_t pc) { return nc_batch(v, pc, 93, NC_PRELIT | NC_ITOF_UV); }
+int dc_vu1n_c515657b(dc_vu1_t *v, uint32_t pc) { return nc_batch(v, pc, 93, NC_PRELIT); }
 int dc_vu1n_db955cfa(dc_vu1_t *v, uint32_t pc) { return nc_batch(v, pc, 96, 0); }
 int dc_vu1n_fa46111f(dc_vu1_t *v, uint32_t pc) { return nc_batch(v, pc, 98, NC_ITOF_UV | NC_ITOF_N); }
 
@@ -240,7 +245,7 @@ int dc_vu1n_fa46111f(dc_vu1_t *v, uint32_t pc) { return nc_batch(v, pc, 98, NC_I
 #define EM_MAX 26                 /* the packet below the clip array at TOP+192 */
 AI uint32_t sgn(float x) { return vu_f2u(x) >> 31; }
 AI int veq(const float *a, const dc_vq_t *b) { return !memcmp(a, b->f, 16); }
-AI int em_batch(dc_vu1_t *v, const uint32_t pc) {
+AI int em_batch(dc_vu1_t *v, const uint32_t pc, const int itofn) {
     if (pc != 34 && pc != 120) return 0;
     dc_vq_t *const m = v->mem;
     const uint32_t t16 = v->tops & 0xFFFF, top = t16 & 0x3FF;
@@ -271,7 +276,8 @@ AI int em_batch(dc_vu1_t *v, const uint32_t pc) {
         const float sx = t0 * q + o0, sy = t1 * q + o1, sz = t2 * q + o2;
         if (!((g3 < t3) & (t3 < h3))) return 1;                   /* w outside: the library path (translated) */
         rx |= ((g0 < sx) & (sx < h0) & (g1 < sy) & (sy < h1)) ^ 1u;  /* x / y beyond: relaxed (FTOI4 saturates) */
-        const float nx = itof12(in[1].f[0]), ny = itof12(in[1].f[1]), nz = itof12(in[1].f[2]);
+        const float nx = itofn ? itof12(in[1].f[0]) : in[1].f[0], ny = itofn ? itof12(in[1].f[1]) : in[1].f[1];
+        const float nz = itofn ? itof12(in[1].f[2]) : in[1].f[2];
         lit(K, k3, a3, capc, capa, nx, ny, nz, &o[1]);
         k = K + 48;
         const float u0 = l3t(&k, nx, ny, nz), u1 = l3t(&k, nx, ny, nz), u2 = l3t(&k, nx, ny, nz), u3 = l3t(&k, nx, ny, nz);
@@ -297,7 +303,8 @@ AI int em_batch(dc_vu1_t *v, const uint32_t pc) {
     const dc_vq_t *const g = &m[top + 2 + 3 * n];
     const float gx = g[0].f[0], gy = g[0].f[1], gz = g[0].f[2];
     for (int j = 0; j < 4; j++) v->vf[15][j] = ((M[j] * gx + M[4 + j] * gy) + M[8 + j] * gz) + M[12 + j];
-    const float nx = itof12(g[1].f[0]), ny = itof12(g[1].f[1]), nz = itof12(g[1].f[2]);
+    const float nx = itofn ? itof12(g[1].f[0]) : g[1].f[0], ny = itofn ? itof12(g[1].f[1]) : g[1].f[1];
+    const float nz = itofn ? itof12(g[1].f[2]) : g[1].f[2];
     {
         const float *L = v->vf[5];
         for (int j = 0; j < 4; j++) v->acc[j] = (L[j] * nx + L[4 + j] * ny) + L[8 + j] * nz;
@@ -324,5 +331,6 @@ AI int em_batch(dc_vu1_t *v, const uint32_t pc) {
     v->tpc = 120;
     return -1;
 }
-int dc_vu1n_61ab6261(dc_vu1_t *v, uint32_t pc) { return em_batch(v, pc); }
+int dc_vu1n_61ab6261(dc_vu1_t *v, uint32_t pc) { return em_batch(v, pc, 1); }
+int dc_vu1n_7b747471(dc_vu1_t *v, uint32_t pc) { return em_batch(v, pc, 0); }
 #endif
