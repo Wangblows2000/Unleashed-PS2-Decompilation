@@ -358,7 +358,8 @@ static int cold_fill(void *dst, uint32_t va, uint32_t len, void *arg) {
     if (len == DC_VM_FRAME && l2_get(pg, dst) == 0) {   /* L2 hit */
         if (ftag) ftag[((uint8_t *)dst - fpool) / DC_VM_FRAME] = (uint16_t)pg;
 #ifndef DC_VM_FAULTLOG
-        if (pg >= L2_HEAD)                              /* victim hits (head hits only in test builds): tests/mem/l2sim.py */
+        if (pg >= L2_HEAD || play_on)                   /* victim hits, and head hits during stage play (g84 night: head
+                                                         * pages 18-21 = 500 hits / 29 s from code outside the cluster) */
 #endif
         { extern volatile uint32_t dc_vm_fault_va; printf("cold: pi %lu %08lx l2\n", (unsigned long)pg, (unsigned long)dc_vm_fault_va); }
         count_thread();
