@@ -122,16 +122,16 @@ $(MV)/dc_vu1_prof.o: $(VU1_SRC)/dc_vu1.c $(VU1_SRC)/dc_vu1.h $(VU1_SRC)/dc_vumem
 	kos-cc $(MVCFL) -DDC_VU1_NO_TRACE -DDC_VU1_PROF -c $< -o $@
 $(MV)/native.o: $(VU1_SRC)/dc_vu1_native.c $(VU1_SRC)/dc_vu1.h $(VU1_SRC)/dc_vu1_rt.h
 	@mkdir -p $(MV)
-	kos-cc $(MVCFL) -ffp-contract=off -c $< -o $@
+	kos-cc $(MVCFL) -ffp-contract=off -DDC_VU1N_IV_TEST -c $< -o $@
 $(MV)/native_prof.o: $(VU1_SRC)/dc_vu1_native.c $(VU1_SRC)/dc_vu1.h $(VU1_SRC)/dc_vu1_rt.h
 	@mkdir -p $(MV)
-	kos-cc $(MVCFL) -ffp-contract=off -DDC_VU1_PROF -c $< -o $@
+	kos-cc $(MVCFL) -ffp-contract=off -DDC_VU1N_IV_TEST -DDC_VU1_PROF -c $< -o $@
 $(MV)/native_sh4.o: $(VU1_SRC)/dc_vu1_native_sh4.c
 	@mkdir -p $(MV)
 	kos-cc $(MVCFL) -c $< -o $@
 $(MV)/native_f.o: $(VU1_SRC)/dc_vu1_native.c $(VU1_SRC)/dc_vu1.h $(VU1_SRC)/dc_vu1_rt.h
 	@mkdir -p $(MV)
-	kos-cc $(MVCFL) -ffp-contract=off -DDC_VU1N_FTRV=1 -c $< -o $@
+	kos-cc $(MVCFL) -ffp-contract=off -DDC_VU1N_IV_TEST -DDC_VU1N_FTRV=1 -c $< -o $@
 $(MV)/vmc.o: $(dir $(MVSRC))vmc.c $(dir $(MVSRC))vmc.h $(VU1_SRC)/dc_vu1.h
 	@mkdir -p $(MV)
 	kos-cc $(MVCFL) -c $< -o $@

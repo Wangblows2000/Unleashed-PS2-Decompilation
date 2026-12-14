@@ -2466,18 +2466,21 @@ int gs_pvr_vu_next(const uint32_t *tag, dc_vu1_ta_t *k) {
     const uint32_t n = tag[0] & 0x7FFF;
     if (!n && vb.on) { VSC(n_ok); return 1; }   /* NLOOP 0: the parser skips the tag */
     if (!vb.on || n < 3 || (tag[0] & ~0x7FFFu) != vb.t0 || tag[1] != vb.t1 || tag[2] != vb.t2 || tag[3] != vb.t3
-        || dirty || gif.left || !cur.ok) { VSC(n_ref); return 0; }
-    if (cur.avmin && k->amin < cur.avmin) { VSC(n_ref); return 0; }
+        || dirty || gif.left || !cur.ok || k->amin < cur.avmin) { VSC(n_ref); return 0; }   /* avmin 0: none */
     const int l = cur.list;
-    ta_commit(l, (uint32_t)(k->d - ta_wp[l]) / 8);
+    ta_commit(l, (uint32_t)((uintptr_t)k->d - (uintptr_t)ta_wp[l]) >> 5);   /* 32-byte entries */
     const uint32_t room = vb.fan ? 3 * n + 16 : 2 * n + 16;   /* as begin (the unused chunks alone: every list) */
     if (ta_free_chunks() * TA_CHUNK < room)
         for (int i = 0; i < TA_NLISTS; i++) if (!ta_avail(i, room)) { VSC(n_ref); return 0; }
     if (k->npos) {
-        const float q0 = k->qlo, z0 = k->zlo, q1 = k->qhi, z1 = k->zhi;
-        int ok = vb.npos ? vu_zmerge(k, 1, vb.qlo, vb.zlo, vb.qhi, vb.zhi) : vu_zmerge(k, zc.n, zc.qlo, zc.zlo, zc.qhi, zc.zhi);
-        if (!ok) { k->qlo = q0; k->zlo = z0; k->qhi = q1; k->zhi = z1; VSC(n_ref); return 0; }
-        vb.npos = 1; vb.qlo = k->qlo; vb.zlo = k->zlo; vb.qhi = k->qhi; vb.zhi = k->zhi;
+        if (vb.npos && !(k->qlo < vb.qlo) && !(k->qhi > vb.qhi)) {   /* inside the batch's extremes: vu_zmerge keeps vb */
+            k->qlo = vb.qlo; k->zlo = vb.zlo; k->qhi = vb.qhi; k->zhi = vb.zhi;   /* and succeeds (no new solve) */
+        } else {
+            const float q0 = k->qlo, z0 = k->zlo, q1 = k->qhi, z1 = k->zhi;
+            int ok = vb.npos ? vu_zmerge(k, 1, vb.qlo, vb.zlo, vb.qhi, vb.zhi) : vu_zmerge(k, zc.n, zc.qlo, zc.zlo, zc.qhi, zc.zhi);
+            if (!ok) { k->qlo = q0; k->zlo = z0; k->qhi = q1; k->zhi = z1; VSC(n_ref); return 0; }
+            vb.npos = 1; vb.qlo = k->qlo; vb.zlo = k->zlo; vb.qhi = k->qhi; vb.zhi = k->zhi;
+        }
     }
     if (vb.fan) { if (!vb.drawn && k->ndraw) { list_ready(0); vb.drawn = 1; } }   /* the batch's first emit_tri */
     else {   /* strip: the tag's PRIM write (prim_reset: strip_end closes the previous packet's open strip), then the

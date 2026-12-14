@@ -10,7 +10,8 @@
  *  With a VU1 source set that has the direct TA path (dc_vu1_ta.h; MV_TA):
  *  3. MV_TACMP: per mesh, the native kernels' packets through the GS parser (XGKICK) and through the direct TA path,
  *     each in a fresh frame from the same VU1 state, untextured and textured: the TA pool words of all lists, the
- *     depth fit and the VU1 state after the mesh must be equal ("MESHVIEW: ta ..." lines).
+ *     depth fit and the VU1 state after the mesh must be equal ("MESHVIEW: ta ..." lines).  VU1 memory: not the GIF qwords
+ *     a compact-records batch leaves unwritten (dc_vu1n_iv_hook, native.o built with -DDC_VU1N_IV_TEST).
  *  Render: MV_TEX textures every mesh with a 64x64 checker bound at TEX0 (dc_gs_pvr_bind_dt, RGB565 twiddled);
  *     MV_TA_RENDER 0 renders through the GS parser, 1 (default) through the direct TA path.
  * The trace build of dc_vu1.c (build-vu1/patch, vu1use.patch) adds VU1MPG / VU1USE / VU1CTX lines for vu1_hot.py. */
@@ -138,6 +139,9 @@ static void tex_init(void) {          /* 64x64 RGB565 checker with a colour ramp
 }
 #endif
 #ifdef MV_TACMP
+extern void (*dc_vu1n_iv_hook)(uint32_t lo, uint32_t hi) __attribute__((weak));   /* -DDC_VU1N_IV_TEST native.o */
+static uint8_t iv_mask[1024];         /* VU1 qwords a compact-records batch left unwritten (this mesh's runs) */
+static void iv_left(uint32_t lo, uint32_t hi) { for (uint32_t q = lo; q < hi && q < 1024; q++) iv_mask[q] = 1; }
 #define TACAP 16384                   /* entries */
 static uint32_t ta_cap[8 * TACAP] __attribute__((aligned(32)));
 static uint32_t ta_ncap[3];
@@ -318,7 +322,8 @@ int main(int argc, char **argv) {
 #endif
 #ifdef MV_TACMP
     {   /* 3. direct TA path vs GS parser: pool words, depth fit, VU1 state */
-        static dc_vu1_t snap0 __attribute__((aligned(32))), after __attribute__((aligned(32)));
+        static dc_vu1_t snap0 __attribute__((aligned(32))), after __attribute__((aligned(32))), cmpv __attribute__((aligned(32)));
+        if (&dc_vu1n_iv_hook) dc_vu1n_iv_hook = iv_left;
         uint32_t tot_diff = 0, tot_ent = 0, tot_dir = 0, tot_kick = 0, bad = 0;
         sink = 0;
         for (int tex = 0; tex < 2; tex++)
@@ -331,6 +336,7 @@ int main(int argc, char **argv) {
                  * MV_IL injections read (PACKED RGBAQ keeps Q; PRMODECONT 0 makes them textured STQ, so they sample the fit
                  * with that Q). One warm-up starts from the previous mesh's end state, so the parser run would start from
                  * f(prev) and the direct run from f(f(prev)); after two the state is the mesh's own fixed point. */
+                memset(iv_mask, 0, sizeof iv_mask);
                 for (int dm = -2; dm < 2; dm++) {
                     memcpy(&dc_vu1, &snap0, sizeof snap0);
                     dc_vu1_ta_on = dm > 0;
@@ -351,7 +357,12 @@ int main(int argc, char **argv) {
                                tex ? "textured" : "untextured", (unsigned)ce, (unsigned)ch, (unsigned)cd, (unsigned)hh, (unsigned)ta_raw);
                     }
                     gs_pvr_zfit(&za[dm], &zb[dm], &zok[dm]);
-                    if (dm) { dir = dc_vu1_stats.ta_direct - d0; kick = dc_vu1_stats.xgkick - x0; vdiff = memcmp(&after, &dc_vu1, sizeof after) != 0; }
+                    if (dm) {
+                        dir = dc_vu1_stats.ta_direct - d0; kick = dc_vu1_stats.xgkick - x0;
+                        memcpy(&cmpv, &dc_vu1, sizeof cmpv);
+                        for (int q = 0; q < 1024; q++) if (iv_mask[q]) cmpv.mem[q] = after.mem[q];
+                        vdiff = memcmp(&after, &cmpv, sizeof after) != 0;
+                    }
                     else memcpy(&after, &dc_vu1, sizeof after);
                     present(); present();     /* second: empty flip, both runs draw into the same FBP */
                 }

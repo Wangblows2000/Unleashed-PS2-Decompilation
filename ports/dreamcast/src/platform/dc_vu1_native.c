@@ -107,6 +107,9 @@ uint32_t vu1n_p2l_P(vu1n_p2_t *a); uint32_t vu1n_p2l_PI(vu1n_p2_t *a); uint32_t 
 typedef struct { const float *K; const float *nrm; dc_vq_t *out; uint32_t n, a3; } vu1n_p3_t;
 int vu1n_p3_L(vu1n_p3_t *a); int vu1n_p3_LI(vu1n_p3_t *a); int vu1n_p3_S(vu1n_p3_t *a);
 int vu1n_p3k_L(vu1n_p3_t *a); int vu1n_p3k_LI(vu1n_p3_t *a); int vu1n_p3k_S(vu1n_p3_t *a);
+/* batch_k's pass 3 into the compact records (out = the first record's C word, 32 B / record) */
+int vu1n_p3v_L(vu1n_p3_t *a); int vu1n_p3v_LI(vu1n_p3_t *a); int vu1n_p3v_S(vu1n_p3_t *a);
+int vu1n_p3kv_L(vu1n_p3_t *a); int vu1n_p3kv_LI(vu1n_p3_t *a); int vu1n_p3kv_S(vu1n_p3_t *a);
 #if DC_VU1N_FTRV
 #define P2FN(v) vu1n_p2f_##v
 #else
@@ -716,6 +719,57 @@ AI void pass3(const float *K3, const dc_vq_t *in, const skrec_t *rec, dc_vq_t *o
     (void)skin; pass3_c(K3, in, rec, o0, n, fl);
 #endif
 }
+#if DC_VU1_TA
+/* batch_k's packet as the compact records (dc_vu1_ta.h; SH-4: passes 2 and 3 write them, the GIF words only where read) */
+AI uint32_t iv_c(const uint32_t *c) { return (c[0] & 255) | (c[1] & 255) << 8 | (c[2] & 255) << 16 | (c[3] & 255) << 24; }
+#if !(defined(DC_VU_SH4) && DC_VU1N_ASM)
+AI void iv_from_gif(const dc_vq_t *o0, uint32_t *iv, const uint32_t n, const int prelit) {   /* the C passes' GIF words */
+    for (uint32_t i = 0; i < n; i++) {
+        const uint32_t *w = o0[3 * i].u;
+        uint32_t *e = iv + 8 * i;
+        e[DC_IV_T] = w[1]; e[DC_IV_Q] = w[2]; e[DC_IV_S] = w[0]; e[DC_IV_Z] = w[10]; e[DC_IV_X] = w[8]; e[DC_IV_Y] = w[9];
+        e[DC_IV_F] = w[11];
+        if (prelit) e[DC_IV_C] = iv_c(w + 4);
+    }
+}
+#endif
+/* pass 3 with the colour into the records' C (the RGBAQ words' low bytes) */
+AI void pass3_iv(const float *K3, const dc_vq_t *in, const skrec_t *rec, dc_vq_t *o0, uint32_t *iv, const uint32_t n,
+                 const int fl) {
+#if defined(DC_VU_SH4) && DC_VU1N_ASM
+    const int skin = fl & (K_SKIN2 | K_SKIN1);
+    vu1n_p3_t a = { K3, skin ? &rec[0].N[0] : in[1].f, (dc_vq_t *)(void *)(iv + DC_IV_C), n, kc.a3 };
+    if (kc.k3) { if (skin) vu1n_p3kv_S(&a); else if (fl & K_ITOF_N) vu1n_p3kv_LI(&a); else vu1n_p3kv_L(&a); }
+    else if (skin) vu1n_p3v_S(&a); else if (fl & K_ITOF_N) vu1n_p3v_LI(&a); else vu1n_p3v_L(&a);
+    (void)o0;
+#else
+    pass3_c(K3, in, rec, o0, n, fl);
+    for (uint32_t i = 0; i < n; i++) iv[8 * i + DC_IV_C] = iv_c(o0[3 * i + 1].u);
+#endif
+}
+/* the GIF words of vertices [i, e) from the records (SH-4; the C passes wrote them all): ST lane 3 as pass 2 (uv.w, the
+ * 2-bone pass 1.0), prelit the input's colour words (pass 2 copies them) */
+AI void bk_gif(dc_vq_t *o0, const uint32_t *iv, const dc_vq_t *in, uint32_t i, const uint32_t e, const int fl) {
+#if defined(DC_VU_SH4) && DC_VU1N_ASM
+    for (; i < e; i++) {
+        dc_vu1_iv_gif(&o0[3 * i], iv + 8 * i, (fl & K_SKIN2) ? 0x3F800000u : in[3 * i + 2].u[3]);
+        if (fl & K_PRELIT) cpq(&o0[3 * i + 1], &in[3 * i + 1]);
+    }
+#else
+    (void)o0; (void)iv; (void)in; (void)i; (void)e; (void)fl;
+#endif
+}
+/* tests (meshview -DDC_VU1N_IV_TEST): VU1 qwords [lo, hi) a records batch left unwritten (SH-4 asm passes; the C passes
+ * write every GIF word) */
+#if defined(DC_VU1N_IV_TEST) && defined(DC_VU_SH4) && DC_VU1N_ASM
+void (*dc_vu1n_iv_hook)(uint32_t lo, uint32_t hi);
+#define IV_LEFT(lo, hi) do { if (dc_vu1n_iv_hook) dc_vu1n_iv_hook(lo, hi); } while (0)
+#else
+#define IV_LEFT(lo, hi) ((void)0)
+#endif
+#elif defined(DC_VU_SH4) && DC_VU1N_ASM
+#error "passes 2 / 3 in assembly write the compact records: DC_VU1_TA builds only"
+#endif
 
 /* ends the open VU1 batch (fans of lib_emit, or strips: DC_VU1_TA_SBATCH) before anything else reaches the GS */
 AI void fan_close(void) {
@@ -801,6 +855,13 @@ AI int xy_in(const dc_vq_t *o0, const uint32_t n, const float *K) {
     const uint32_t yl = (uint32_t)(int32_t)(K[31] * 16.0f) + 1u, ys = (uint32_t)(int32_t)(K[32] * 16.0f) - 1u - yl;
     uint32_t bad = 0;
     for (uint32_t i = 0; i < n; i++) bad |= (uint32_t)(o0[3 * i + 2].u[0] - xl >= xs) | (uint32_t)(o0[3 * i + 2].u[1] - yl >= ys);
+    return !bad;
+}
+AI int xy_in_iv(const uint32_t *iv, const uint32_t n, const float *K) {   /* xy_in on the records */
+    const uint32_t xl = (uint32_t)(int32_t)(K[29] * 16.0f) + 1u, xs = (uint32_t)(int32_t)(K[30] * 16.0f) - 1u - xl;
+    const uint32_t yl = (uint32_t)(int32_t)(K[31] * 16.0f) + 1u, ys = (uint32_t)(int32_t)(K[32] * 16.0f) - 1u - yl;
+    uint32_t bad = 0;
+    for (uint32_t i = 0; i < n; i++) bad |= (uint32_t)(iv[8 * i + DC_IV_X] - xl >= xs) | (uint32_t)(iv[8 * i + DC_IV_Y] - yl >= ys);
     return !bad;
 }
 
@@ -1807,8 +1868,9 @@ AI int batch_k(dc_vu1_t *v, uint32_t pc, const uint32_t first, const uint32_t co
     int lg = 0;                                                   /* lib_path's guess argument */
     if (!skin && lib_guess[fl] && top <= 528) return lib_path(v, top, n, fl, ret, cont, rec, &h0, 1, in);
 #if defined(DC_VU_SH4) && DC_VU1N_ASM
-    {   /* pass 2 (assembly; skinned: with the skin of each vertex) */
-        vu1n_p2_t a __attribute__((aligned(8))) = { K, in, rec, o0, n, v->vf[1], { 0, 0 }, { h.a0, h.a1, h.a2, h.b0, h.b1, h.b2, h.cs, h.q } };
+    {   /* pass 2 (assembly; skinned: with the skin of each vertex): the compact records into ta_ivb */
+        vu1n_p2_t a __attribute__((aligned(8))) = { K, in, rec, (dc_vq_t *)(void *)ta_ivb, n, v->vf[1], { 0, 0 },
+                                                    { h.a0, h.a1, h.a2, h.b0, h.b1, h.b2, h.cs, h.q } };
         const int r = (fl & K_SKIN2) ? P2FN(S2)(&a) : (fl & K_SKIN1) ? P2FN(S1)(&a)
                     : (fl & K_PRELIT) ? ((fl & K_ITOF_UV) ? P2FN(PI)(&a) : P2FN(P)(&a))
                     : ((fl & K_ITOF_UV) ? P2FN(LI)(&a) : P2FN(L)(&a));
@@ -1820,19 +1882,40 @@ AI int batch_k(dc_vu1_t *v, uint32_t pc, const uint32_t first, const uint32_t co
 #endif
     SP_ACC(2, t2); SP_T(t3);
 #if DC_VU1_TA
+    /* The packet as compact records (ta_ivb; dc_sd.c's form): passes 2 and 3 write them on SH-4, the C passes' GIF
+     * words are converted.  The TA path (dc_vu1n_ta_iv) scans them itself: no GIF-word scan and repack per packet. */
+    uint32_t *const iv = ta_ivb;
+#if !(defined(DC_VU_SH4) && DC_VU1N_ASM)
+    iv_from_gif(o0, iv, n, fl & K_PRELIT);
+#endif
     /* pass 2 took no library exit (every vertex in front, inside the guard band): every vertex beyond one edge of the
      * drawn area (skinned: the positions exist only now) or every triangle ADC (back-facing), and the depth fit left
-     * alone -> no colours, no packet (the registers are pass 2's) */
-    const int drop = post_drop(m, top, S[1].u, o0, n);
-#else
-    const int drop = 0;
-#endif
-    if (!drop && !(fl & K_PRELIT)) pass3(K3, in, rec, o0, n, fl);
+     * alone -> no colours, no packet (the registers are pass 2's); post_drop on the records, tag at TOP+112 */
+    const int drop = dc_vu1n_sd_drop_iv(v, top, iv, n);
+    if (!drop && !(fl & K_PRELIT)) pass3_iv(K3, in, rec, o0, iv, n, fl);
     SP_ACC(3, t3); SP_T(t4);
-    if (!drop && (rx_on(m) ? !kick_ta(v, top + 112, n) : 1)) {     /* relaxed: the TA first (x / y may be beyond) */
-        if (!xy_in(o0, n, K)) { lg = 2; goto lib; }               /* not taken: beyond the guard band -> the library */
-        kick(v, top + 112, n);                                    /* inside: as before (XGKICK when not taken) */
+    if (drop) IV_LEFT(top + 113, top + 113 + 3 * n);        /* nothing drawn, no cached constant under the packet */
+    else {
+        /* the GIF words gs_pvr reads (begin's off-target answer, end, fb_keep: the last vertex); the whole packet first
+         * when dc_vu1n_ta_iv cannot take it (n < 3, a fan tag: ta_direct on the GIF words as before) or it covers a
+         * cached constant (later batches read the program's stores there) */
+        const int full = n < 3 || ((S[1].u[1] >> 15) & 7) == 5 || kc_hit(top + 112, top + 112 + 3 * n);
+        bk_gif(o0, iv, in, full ? 0 : n - 1, n, fl);
+        if (rx_on(m) ? !(full ? kick_ta(v, top + 112, n) : dc_vu1n_ta_iv(v, top + 112, iv, n)) : 1) {   /* relaxed:
+                                                                  * the TA first (x / y may be beyond) */
+            if (!xy_in_iv(iv, n, K)) { lg = 2; goto lib; }        /* not taken: beyond the guard band -> the library */
+            if (full) kick(v, top + 112, n);                      /* inside: as kick (XGKICK when not taken) */
+            else if (!dc_vu1n_ta_iv(v, top + 112, iv, n)) {
+                bk_gif(o0, iv, in, 0, n - 1, fl);                 /* the rest of the GIF packet */
+                fan_close(); dc_vu1_xgkick(v, top + 112);
+            } else IV_LEFT(top + 113, top + 110 + 3 * n);
+        } else if (!full) IV_LEFT(top + 113, top + 110 + 3 * n);
     }
+#else
+    if (!(fl & K_PRELIT)) pass3(K3, in, rec, o0, n, fl);
+    if (!xy_in(o0, n, K)) { lg = 2; goto lib; }                   /* beyond the guard band -> the library */
+    kick(v, top + 112, n);
+#endif
     SP_ACC(4, t4); SP_T(t9);
     if (kc_hit(top + 112, top + 112 + 3 * n)) dc_vu1_kgen++;     /* the packet overwrote a cached constant qword */
     /* registers the program leaves that later runs read */

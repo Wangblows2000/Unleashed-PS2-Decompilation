@@ -257,6 +257,8 @@ Kernel = batch(), parameterised per program:
   constants prove lane 3 (kc_build `kc.k3`; every lit batch of the game): L lane 3 = (+-0, +-0, +-0, 1) gives l3 = 1
   for any finite normal, so C3 * l3 = C3 (C3 normal or zero), and C lane 3 = (+-0, +-0, +-0, c) makes alpha the
   per-batch constant FTOI0(clamp(c)) (`kc.a3`). Same values, ~37 fewer instructions per vertex ("Per-vertex cost").
+- With the direct TA path (DC_VU1_TA), the SH-4 asm passes 2 / 3 write compact records (`ta_ivb`, 8 words per vertex),
+  not the GIF packet ("batch_k records" below).
 - Then XGKICK of the packet, or pass 4 (compact records, SH-4 asm `vu1n_ta_iv_s` / `vu1n_ta_iv_z`): the packet straight
   into the TA pool
   ("Direct TA path" below).
@@ -268,7 +270,9 @@ Kernel = batch(), parameterised per program:
   - `fsqrt` is inline, because sqrtf would be a libm call.
   - Products by VF0.w = 1 are dropped, which is exact.
 - Not written: the skinned programs' in-place vertex rewrite and the clip array at TOP+192. Only the program and its
-  clipper read them; a handed-back batch reruns the program from the untouched input.
+  clipper read them; a handed-back batch reruns the program from the untouched input. SH-4 records path: the GIF
+  packet's vertex qwords except the last vertex when the TA takes the packet, all of them for a dropped batch (as
+  dc_sd.c's compact batches).
 - Asm source: `tests/vu1/native_sh4.s`. `python3 tests/vu1/gen_native_sh4.py [VU1_SRC]` writes `dc_vu1_native_sh4.c`
   (a top-level `__asm__`, so no Makefile rule). Host builds use the C passes, with the same operations.
 - `-DDC_VU1N_ASM=0`: C passes on SH-4 too.
@@ -874,8 +878,8 @@ the header comment of dc_vu1_ta.h is the specification.
   goes to the parser). The field sits after `nput` (offset 120, padding before `pfx`), because the pass-4 assembly
   addresses the struct up to `last`.
 - Pass 4 writes the entries from compact records (dc_vu1_ta.h `DC_IV_*`, 8 words per vertex: T Q S Z X Y C F, C the
-  four colour bytes, X / Y / F raw): ta_run's scan builds them for a strip packet (`ta_ivb`), dc_sd.c's passes write
-  them directly. `dc_vu1n_ta_conv` runs the strip rules as runs (drawn vertices a..b: entries a - 2 .. b, EOL on b
+  four colour bytes, X / Y / F raw): ta_run's scan builds them for a strip packet (`ta_ivb`), dc_sd.c's passes and
+  batch_k's SH-4 passes 2 / 3 write them directly. `dc_vu1n_ta_conv` runs the strip rules as runs (drawn vertices a..b: entries a - 2 .. b, EOL on b
   when an ADC vertex follows; one run when ndraw == n - 2) and calls, per pool chunk, the asm `vu1n_ta_iv_s` (STQ
   modes 1 / 2) / `vu1n_ta_iv_z` (mode 0): one entry per record, no strip state, no per-vertex branch on the common
   path ("Pass 4 from compact records" below). C `ta_iv_lin` on the host, with `DC_VU1N_ASM=0`, and when c8 / alut
@@ -1268,6 +1272,28 @@ Tried and dropped: pass 4's entry conversion inlined in the open-strip loop (421
   - vstress stock pool: 0 px in all 7 phases, every counter equal (TA bytes, entries, prims, verts).
   - A slip found on the way: an asm operand number in the scan's MOVCA.L stored to the T word's value as an address.
     meshview caught it (32,426 differing words), XYCHECK could not (same records on both sides).
+- batch_k records (integration17, 2026-12-14): the SH-4 passes 2 / 3 write the records themselves.
+  - `vu1n_p2_*` / `p2f_*` (the batch_k forms of VU1N_P2, `iv=1`): T Q S from the ST registers, X Y Z F, prelit C from
+    the colour words' low bytes; 32 B per vertex, no uv.w load. `vu1n_p3v_*` / `p3kv_*` (VU1N_P3 `iv=1`): the clamped
+    FTOI0 bytes packed into C (k3: the constant alpha byte pre-shifted). lib_path keeps the GIF forms.
+  - batch_k: the drop is `dc_vu1n_sd_drop_iv`, xy_in is `xy_in_iv`, and the TA path is `dc_vu1n_ta_iv`, so ta_run's scan is
+    gone for these packets. Same decisions, in the same order, as the GIF-word flow.
+  - VU memory gets the tag and the last vertex's GIF words, which are what gs_pvr reads (begin's off-target answer, end,
+    fb_keep). The whole packet is written first for n < 3, a fan tag (ta_direct), or a packet over a cached constant
+    (kc_hit), and before an XGKICK when the TA refuses. A dropped batch writes nothing (a drop never covers a cached
+    constant). The C passes (host, `DC_VU1N_ASM=0`) still write the GIF words and convert them (`iv_from_gif`).
+  - Stage profile (vstress -DDC_VU1N_SPROF, b136 vs this, objects / 1x / 4x): kick 951 / 924 / 932 -> 818 / 798 / 805
+    ns/v; dc_vu1_run total 73.2 / 96.2 / 401.1 -> 68.6 / 91.3 / 380.2 ms/frame (-5 to -6 %); vmc_kick per mesh -4 to
+    -5 %.
+  - Exactness:
+    - SH-4 asm records vs pass2_c + pass3_c (test build, every batch incl. skinned): 0 differing over 327,702 vertices.
+    - vstress TA word hash vs b136 (a test-only FNV in pvr_ta.c send_bytes, not in the tree): 112 frames equal,
+      every counter equal in 7 phases; also with `DC_VU1N_ASM=0` on SH-4. The hash skips a 32-byte polygon header's
+      unused words 4-7, which carry stale bytes that differ between builds.
+    - meshview MV_TACMP models 0 / 5, normal and close: per-mesh canonical / raw pool hashes equal b152's. Direct vs
+      parser equal. VU1 state equal outside the unwritten qwords (`dc_vu1n_iv_hook`, `-DDC_VU1N_IV_TEST`). Native vs
+      translated GIF 0 differing words.
+    - Host sdcmp (C passes): b136 vs this on corpus / corpus_close for '', -w, -o, -r, equal; sdtest_ta on == off.
 3. Constant pair loads (2026-12-09, build-vu1/pv8): kc_build lays K2 / K3 out so pass 2 and pass 3 read their
    constants as FMOV.D pairs (FPSCR.SZ = 1 only around pair loads and FP arithmetic; register moves and clamps run
    with SZ = 0). K2: MVP in lane pairs (KMVP), the scalars in order of use from index 20, every pair 8-byte aligned;

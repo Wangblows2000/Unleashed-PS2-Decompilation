@@ -75,7 +75,7 @@
 ! lib 1 (vu1n_p2l_*, unskinned): pass2_c lib 1, the library path's pass 2: every vertex, the guard-band flag sum
 ! returned (low 16 bits are the program's VI6), x / y FTOI4 saturating, the clip array (clip * VF26: x y z w) at
 ! a->pad[0] (16 B / vertex).  r4 flag sum, r14 clip array cursor.
-.macro VU1N_P2 name, prelit, itof, skin, ftrv, lib=0
+.macro VU1N_P2 name, prelit, itof, skin, ftrv, lib=0, iv=0
 	.text
 	.align 5
 	.global \name
@@ -281,10 +281,12 @@
 	add	#32,r1
 	fmov.s	@r1+,fr4
 	fmov.s	@r1,fr5
-.if \skin == 2
+.if \iv == 0
+  .if \skin == 2
 	mov	r14,r2
-.else
+  .else
 	mov.l	@(44,r6),r2
+  .endif
 .endif
 .if \itof
 	flds	fr4,fpul
@@ -305,13 +307,38 @@
 	fadd	fr7,fr5
 	fmul	fr9,fr5
 	fschg
+.if \iv
+	! ---- record (iv): T Q S at +0 +4 +8; prelit: C = the colour words' low bytes R | G << 8 | B << 16 | A << 24 at +24
+	mov	r7,r1
+	add	#12,r1
+	fmov.s	fr4,@-r1
+	fmov.s	fr9,@-r1
+	fmov.s	fr5,@-r1
+  .if \prelit
+	mov.l	@(16,r6),r0
+	mov.l	@(20,r6),r1
+	mov.l	@(24,r6),r2
+	mov.l	@(28,r6),r3
+	extu.b	r0,r0
+	extu.b	r1,r1
+	shll8	r1
+	or	r1,r0
+	extu.b	r2,r2
+	shll16	r2
+	or	r2,r0
+	shll16	r3
+	shll8	r3
+	or	r3,r0
+	mov.l	r0,@(24,r7)
+  .endif
+.else
 	mov	r7,r1
 	add	#12,r1
 	fmov.s	fr9,@-r1
 	fmov.s	fr5,@-r1
 	fmov.s	fr4,@-r1
 	mov.l	r2,@(12,r7)
-.if \prelit
+  .if \prelit
 	mov.l	@(16,r6),r0
 	mov.l	@(20,r6),r1
 	mov.l	@(24,r6),r2
@@ -320,6 +347,7 @@
 	mov.l	r1,@(20,r7)
 	mov.l	r2,@(24,r7)
 	mov.l	r3,@(28,r7)
+  .endif
 .endif
 .if \lib
 	! ---- clip array (clip * VF26: x y z w), screen x y w, guard-band flags (x 0x80, y 0x40, w 0x10) summed in r4
@@ -456,23 +484,40 @@
 	mov.l	r0,@(40,r7)
 .else
 	! ---- XYZF2: FTOI4 x y z (FTRC: saturating, as the program's FTOI4; x y may be beyond the guard band), fog | ADC
+	! (iv: the record's X Y Z F at +16 +20 +12 +28)
 	fmov	fr0,fr4
 	fmul	fr8,fr4
 	ftrc	fr4,fpul
 	sts	fpul,r0
+  .if \iv
+	mov.l	r0,@(16,r7)
+  .else
 	mov.l	r0,@(32,r7)
+  .endif
 	fmov	fr1,fr4
 	fmul	fr8,fr4
 	ftrc	fr4,fpul
 	sts	fpul,r0
+  .if \iv
+	mov.l	r0,@(20,r7)
+  .else
 	mov.l	r0,@(36,r7)
+  .endif
 	fmov	fr2,fr4
 	fmul	fr8,fr4
 	ftrc	fr4,fpul
 	sts	fpul,r0
+  .if \iv
+	mov.l	r0,@(12,r7)
+  .else
 	mov.l	r0,@(40,r7)
+  .endif
 .endif
+.if \iv
+	mov.l	r3,@(28,r7)
+.else
 	mov.l	r3,@(44,r7)
+.endif
 	! ---- cull history: b = a, a = (x, y, z)
 	fmov	fr14,fr12
 	fmov	fr13,fr11
@@ -482,7 +527,11 @@
 	flds	fr2,fpul
 	sts	fpul,r10
 	add	#48,r6
+.if \iv
+	add	#32,r7
+.else
 	add	#48,r7
+.endif
 .if \skin
 	add	#32,r9
 .endif
@@ -527,22 +576,22 @@
 	bra	.Lret\@
 	mov	#1,r0
 .endm
-	VU1N_P2 _vu1n_p2_P,  1, 0, 0, 0
-	VU1N_P2 _vu1n_p2_PI, 1, 1, 0, 0
-	VU1N_P2 _vu1n_p2_L,  0, 0, 0, 0
-	VU1N_P2 _vu1n_p2_LI, 0, 1, 0, 0
-	VU1N_P2 _vu1n_p2_S2, 0, 0, 2, 0
-	VU1N_P2 _vu1n_p2_S1, 0, 0, 1, 0
+	VU1N_P2 _vu1n_p2_P,  1, 0, 0, 0, 0, 1
+	VU1N_P2 _vu1n_p2_PI, 1, 1, 0, 0, 0, 1
+	VU1N_P2 _vu1n_p2_L,  0, 0, 0, 0, 0, 1
+	VU1N_P2 _vu1n_p2_LI, 0, 1, 0, 0, 0, 1
+	VU1N_P2 _vu1n_p2_S2, 0, 0, 2, 0, 0, 1
+	VU1N_P2 _vu1n_p2_S1, 0, 0, 1, 0, 0, 1
 	VU1N_P2 _vu1n_p2l_P,  1, 0, 0, 0, 1
 	VU1N_P2 _vu1n_p2l_PI, 1, 1, 0, 0, 1
 	VU1N_P2 _vu1n_p2l_L,  0, 0, 0, 0, 1
 	VU1N_P2 _vu1n_p2l_LI, 0, 1, 0, 0, 1
-	VU1N_P2 _vu1n_p2f_P,  1, 0, 0, 1
-	VU1N_P2 _vu1n_p2f_PI, 1, 1, 0, 1
-	VU1N_P2 _vu1n_p2f_L,  0, 0, 0, 1
-	VU1N_P2 _vu1n_p2f_LI, 0, 1, 0, 1
-	VU1N_P2 _vu1n_p2f_S2, 0, 0, 2, 1
-	VU1N_P2 _vu1n_p2f_S1, 0, 0, 1, 1
+	VU1N_P2 _vu1n_p2f_P,  1, 0, 0, 1, 0, 1
+	VU1N_P2 _vu1n_p2f_PI, 1, 1, 0, 1, 0, 1
+	VU1N_P2 _vu1n_p2f_L,  0, 0, 0, 1, 0, 1
+	VU1N_P2 _vu1n_p2f_LI, 0, 1, 0, 1, 0, 1
+	VU1N_P2 _vu1n_p2f_S2, 0, 0, 2, 1, 0, 1
+	VU1N_P2 _vu1n_p2f_S1, 0, 0, 1, 1, 0, 1
 ! ---- pass 3 (lit programs): colour = clamp(C * max(L * (n, 1), 0)), RGBAQ = FTOI0.
 ! int vu1n_p3_<v>(vu1n_p3_t *a): a = { K3, normals (in + 16, 48 B / vertex; skinned: rec N, 32 B, unnormalised:
 ! normalised here as the program's skin pass), out (RGBAQ of vertex 0, 48 B / vertex), n, a3 }.
@@ -570,7 +619,29 @@
 	sts	fpul,r0
 	mov.l	r0,@(\off,r7)
 .endm
-.macro VU1N_P3 name, itofn, skin, k3
+.macro P3CV r, cap, sh
+	! iv: clamp and FTRC as P3CC, the low byte into r3 at bit sh (sh 0 starts r3)
+	fcmp/gt	\r,\cap
+	bt	2f
+	fmov	\cap,\r
+2:	fcmp/gt	fr9,\r
+	bt	3f
+	fmov	fr9,\r
+3:	ftrc	\r,fpul
+	sts	fpul,r0
+.if \sh == 0
+	extu.b	r0,r3
+.elseif \sh == 24
+	shll16	r0
+	shll8	r0
+	or	r0,r3
+.else
+	extu.b	r0,r0
+	shll\sh	r0
+	or	r0,r3
+.endif
+.endm
+.macro VU1N_P3 name, itofn, skin, k3, iv=0
 	.text
 	.align 5
 	.global \name
@@ -585,6 +656,11 @@
 	mov.l	@(12,r4),r2
 .if \k3
 	mov.l	@(16,r4),r4
+  .if \iv
+	extu.b	r4,r4
+	shll16	r4
+	shll8	r4
+  .endif
 .endif
 	mov	r5,r1
 	add	#4,r1
@@ -702,10 +778,18 @@
 	fadd	fr14,fr6
 	fadd	fr15,fr6
 	fschg
+    .if \iv
+	P3CV	fr12, fr10, 0
+	P3CV	fr13, fr10, 8
+	P3CV	fr6, fr10, 16
+	or	r4,r3
+	mov.l	r3,@r7
+    .else
 	P3CC	fr12, fr10, 0
 	P3CC	fr13, fr10, 4
 	P3CC	fr6, fr10, 8
 	mov.l	r4,@(12,r7)
+    .endif
   .else
 	fschg
 	fmov	@r1+,dr0
@@ -784,12 +868,24 @@
 	fmul	fr3,fr15
 	fadd	fr15,fr4
 	fschg
+    .if \iv
+	P3CV	fr12, fr10, 0
+	P3CV	fr13, fr10, 8
+	P3CV	fr6, fr10, 16
+	P3CV	fr4, fr11, 24
+	mov.l	r3,@r7
+    .else
 	P3CC	fr12, fr10, 0
 	P3CC	fr13, fr10, 4
 	P3CC	fr6, fr10, 8
 	P3CC	fr4, fr11, 12
+    .endif
   .endif
+.if \iv
+	add	#32,r7
+.else
 	add	#48,r7
+.endif
 	dt	r2
 	bt	.Ldone\@
 	bra	.Lloop\@
@@ -808,6 +904,12 @@
 	VU1N_P3 _vu1n_p3k_L,  0, 0, 1
 	VU1N_P3 _vu1n_p3k_LI, 1, 0, 1
 	VU1N_P3 _vu1n_p3k_S,  0, 1, 1
+	VU1N_P3 _vu1n_p3v_L,  0, 0, 0, 1
+	VU1N_P3 _vu1n_p3v_LI, 1, 0, 0, 1
+	VU1N_P3 _vu1n_p3v_S,  0, 1, 0, 1
+	VU1N_P3 _vu1n_p3kv_L,  0, 0, 1, 1
+	VU1N_P3 _vu1n_p3kv_LI, 1, 0, 1, 1
+	VU1N_P3 _vu1n_p3kv_S,  0, 1, 1, 1
 ! ---- pass 4 (direct TA path, dc_vu1_ta.h): compact vertex records -> TA vertex entries, in the caller's FPSCR.
 ! void vu1n_ta_iv_<m>(const dc_vu1_ta_t *k, const uint32_t *v, uint32_t m, uint32_t *d): m >= 1 records (T Q S Z X Y C F,
 ! 8-byte aligned) -> m entries at d (32-byte aligned, room for m), one entry per record, no strip logic (dc_vu1n_ta_conv
