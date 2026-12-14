@@ -1675,17 +1675,59 @@ AI int batch(dc_vu1_t *v, uint32_t pc, const uint32_t first, const uint32_t cont
     return r;
 }
 
-/* program entries: the entry-pc test before the batch's frame is built (a run at another pc -- init, library tail --
- * returns at once: b84 n_c7a466da, ~50 of 488 samples were such calls) */
-#define BATCH_ENTRY(key, first, cont, ret, fl) \
+/* MSCAL 0: the programs' init chunk exactly (build-vu1/gen, L0 to the E-bit XGKICK): constant registers from VU memory,
+ * VI3-9, the PRIM packet at 504 kicked, TPC = the batch entry.  0: c7a466da / d8dd38e2 (prelit); 1: 41493c4e /
+ * 5914e443 (lit: the light colours VF9-12 times VF16 / VF17 as loaded from 496 / 497, then VF16 / VF17 from 506 /
+ * 507); 2: 51e3322a / 3c86d23c (skinned: as 1 with VI1 kept and 221.x = VI0).  The constant cache is rebuilt after it
+ * (dc_vu1_kgen, as after a translated run). */
+static __attribute__((noinline)) int init_k(dc_vu1_t *v, const int kind, const uint32_t tpc) {
+    dc_vq_t *const m = v->mem;
+    uint32_t *const vi = v->vi;
+    float (*const f)[4] = v->vf;
+    const uint32_t z = vi[0];
+#define IA(k) ((z + (k)) & 0xFFFF)
+#define LQ(r, a) vld(f[r], &m[(a) & 0x3FF])
+    vi[3] = IA(496); vi[4] = IA(508);
+    vi[5] = IA(1016); vi[6] = IA(506); vi[7] = IA(730); vi[8] = IA(218); vi[9] = IA(221);
+    if (kind == 0) {
+        LQ(18, vi[3] + 3);
+        LQ(1, vi[4]); LQ(2, vi[4] + 1); LQ(3, vi[4] + 2); LQ(4, vi[4] + 3);
+        LQ(16, vi[6]); LQ(17, vi[6] + 1); LQ(24, vi[8]); LQ(25, vi[8] + 1);
+        LQ(26, vi[7]); vi[1] = IA(1); LQ(27, vi[7] + 1);
+    } else {
+        LQ(16, vi[3]); LQ(17, vi[3] + 1); LQ(18, vi[3] + 3);
+        LQ(1, vi[4]); LQ(2, vi[4] + 1); LQ(3, vi[4] + 2); LQ(4, vi[4] + 3);
+        LQ(9, vi[5] + 4); LQ(10, vi[5] + 5); LQ(11, vi[5] + 6); LQ(12, vi[5] + 7);
+        for (int l = 0; l < 4; l++) {
+            f[9][l] = f[9][l] * f[16][l]; f[10][l] = f[10][l] * f[16][l];
+            f[11][l] = f[11][l] * f[16][l]; f[12][l] = f[12][l] * f[17][l];
+        }
+        LQ(5, vi[5]); LQ(6, vi[5] + 1); LQ(7, vi[5] + 2); LQ(8, vi[5] + 3);
+        LQ(16, vi[6]); LQ(17, vi[6] + 1); LQ(24, vi[8]); LQ(25, vi[8] + 1); LQ(26, vi[7]);
+        if (kind == 1) vi[1] = IA(1);
+        LQ(27, vi[7] + 1);
+    }
+#undef IA
+#undef LQ
+    vi[3] = (z + 504) & 0xFFFF;
+    m[vi[9] & 0x3FF].u[0] = kind == 2 ? z : vi[1];
+    dc_vu1_kgen++;
+    dc_vu1_xgkick(v, vi[3] & 0x3FF);
+    v->tpc = tpc;
+    return -1;
+}
+/* program entries: the init (pc 0) and the batch (first / cont; its frame is built only then: b84 n_c7a466da, ~50 of
+ * 488 samples were calls at other pcs); any other pc: the translated program */
+#define BATCH_ENTRY(key, first, cont, ret, fl, kind) \
     static __attribute__((noinline)) int nb_##key(dc_vu1_t *v, uint32_t pc) { return batch(v, pc, first, cont, ret, fl); } \
-    static int n_##key(dc_vu1_t *v, uint32_t pc) { return pc == (first) || pc == (cont) ? nb_##key(v, pc) : 0; }
-BATCH_ENTRY(d8dd38e2, 24, 96, 85, K_PRELIT)
-BATCH_ENTRY(c7a466da, 24, 96, 85, K_PRELIT | K_ITOF_UV)
-BATCH_ENTRY(41493c4e, 34, 110, 99, 0)
-BATCH_ENTRY(5914e443, 34, 112, 100, K_ITOF_UV | K_ITOF_N)
-BATCH_ENTRY(51e3322a, 33, 196, 185, K_SKIN2)
-BATCH_ENTRY(3c86d23c, 33, 170, 159, K_SKIN1)
+    static int n_##key(dc_vu1_t *v, uint32_t pc) { \
+        return pc == (first) || pc == (cont) ? nb_##key(v, pc) : pc == 0 ? init_k(v, kind, first) : 0; }
+BATCH_ENTRY(d8dd38e2, 24, 96, 85, K_PRELIT, 0)
+BATCH_ENTRY(c7a466da, 24, 96, 85, K_PRELIT | K_ITOF_UV, 0)
+BATCH_ENTRY(41493c4e, 34, 110, 99, 0, 1)
+BATCH_ENTRY(5914e443, 34, 112, 100, K_ITOF_UV | K_ITOF_N, 1)
+BATCH_ENTRY(51e3322a, 33, 196, 185, K_SKIN2, 2)
+BATCH_ENTRY(3c86d23c, 33, 170, 159, K_SKIN1, 2)
 #undef BATCH_ENTRY
 
 /* 8a6fabee: the render-state 0x10000 variant of the 2-bone skinned program (program keys 0x10820-0x1083F; the

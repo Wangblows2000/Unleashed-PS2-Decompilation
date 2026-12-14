@@ -33,8 +33,10 @@ void ta_init(void) {
     pool_reset();
     ta_ovf = 0;
 }
+uint32_t ta_lim = TA_NCHUNKS;
 uint32_t *ta_grow(int l) {
     uint32_t c;
+    if (ta_used - ta_nfree >= ta_lim) return NULL;          /* the streamed scene's budget (ta_free_chunks) */
     if (ta_nfree) c = ta_freec[--ta_nfree];
     else if (ta_used < TA_NCHUNKS) c = ta_used++;
     else return NULL;

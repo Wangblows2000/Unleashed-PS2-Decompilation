@@ -607,6 +607,19 @@ Fixes:
   `vtx_buffer_used_max` ("used max"): hardware only. Flycast never advances TA_ITP_CURRENT for the Dreamcast TA, so it
   reads 0 there, and flycast does not enforce TA_VERTBUF_END either, so an emulator run cannot show an overflow.
   The tests/stress big-pool variant now also sets `DC_GS_PVR_VBUF`. A 2 MiB pool cannot be VRAM-correct: it needs
+  2026-12-14 (i13): the bound is 5/4, the TA's own storage rule. A strip is stored in units of at most 6 triangles.
+  Each unit holds a 12-byte ISP/TSP/TCW header and its vertices (28 B at most: xyz, uv, base, offset colour). Units
+  after the first repeat the 2 vertices before them, so 6 input vertices (192 B) store 236 B, a ratio of 1.229. Short
+  strips, with their 32-byte input header, and the 3-entry strips of fans and ADC restarts store at most 1.0.
+  The scene budget is now dynamic: a streamed scene may hold sent + pooled TA data up to SCN_IN (396 KiB of input).
+  While a scene streams, the pool may use only (SCN_IN - sent) / 4 KiB chunks (`ta_lim`, checked by `ta_avail` /
+  `ta_grow`). A spill keeps the sum, so the mid-frame flush comes only when the scene is really full. Before, the
+  streamed list was capped at 202 KiB with the whole 128 KiB pool reserved; Dragon Road g84 flushed at scene peaks of
+  ~291,008 B, 100 pool flushes in the run. Each flush that no longer happens saves a capture + background copy and
+  keeps the depth buffer, and the second 600 KiB screen capture buffer stays unallocated (`scr_idle_free` gives it
+  back after 3 s unused).
+  `gs_pvr_vu_window` (the whole-batch VU1 cull) now uses the PVR pixel clip (pw x ph, KOS PCLIP_X / PCLIP_Y)
+  instead of the pow2 buffer. For a screen target that is 640 x 480, not 1024 x 512.
   3,328 KiB per buffer set, which with the OPBs and the framebuffer passes the 4 MiB half.
 - Deferred VRAM frees (`vfree`). A full queue (96) used to call `pvr_wait_ready()`. While a streamed scene is open,
   that call cannot return before its 100 ms timeout: KOS clears `ta_busy` only when all lists of the open scene

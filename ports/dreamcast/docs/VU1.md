@@ -327,8 +327,8 @@ Exactness evidence:
 
 ### Whole-batch cull, back-face census and VIF run loop (2026-12-14, i12 / i12b; cull: game path only)
 With the direct TA path on and the program's clipping on (`rx_on`), a family batch (`batch_k`) that would draw nothing
-and change nothing is dropped. `gs_pvr_vu_window` gives the area the PVR draws (the target's buffer from XYOFFSET,
-tw / sx by th / sy, 2 px margin, XYZF2 / 16 units) and the depth fit's Q extremes, only when the state is clean with the
+and change nothing is dropped. `gs_pvr_vu_window` gives the area the PVR draws (its pixel clip from XYOFFSET,
+pw / sx by ph / sy since i13, was the pow2 buffer tw x th; 2 px margin, XYZF2 / 16 units) and the depth fit's Q extremes, only when the state is clean with the
 tag's PRIM, on-target and the target's scene already open (a packet's first draw would open the scene: capture, clear,
 clear-only detection), so the query changes nothing. A dropped packet must also leave the depth fit (zc, `vu_zmerge`)
 alone: every Q > 0 strictly inside the extremes.
@@ -360,6 +360,12 @@ vstress (Deck, 1.25 MiB TA pool so phases 0-2 / 5 / 6 have no mid-frame flush): 
 frame time terrain 31.0 -> 26.4 ms, 1x 112.4 -> 108.7, 4x 469.9 -> 456.9 (i12: 33.5 / 117.0 / 491.7). Phases 3 / 4
 (2x / 4x) still flush, at points that move when packets are dropped.
 Program entries (`n_<key>`) test the entry pc before `batch` builds its frame: runs at other pcs return at once.
+MSCAL 0 (i13, plan #12): `init_k` runs the six batch programs' init chunk natively. There are three variants: prelit
+c7a466da / d8dd38e2, lit 41493c4e / 5914e443, and skinned 51e3322a / 3c86d23c. Each loads VF1-4, VF16-18 and
+VF24-27 (the lit and skinned variants also VF5-12, with the light colours times VF16 / VF17 as loaded from 496 / 497),
+sets VI1 / VI3-9, writes 221.x, kicks the PRIM packet at 504 and sets TPC to the batch entry. It bumps `dc_vu1_kgen` as
+a translated run does. Host meshrun -N with every register compared on those runs: c0 / c0c 114 init runs each, 0
+mismatching.
 The PVR's own culling stays off: ADC is the program's per-triangle decision (cullsign VF16.z, 0 = both faces) and the
 TA path already leaves ADC triangles out.
 Scene corpus (host, window 640 x 448 at 2048): of 2,585,680 unskinned vertices 375,810 are in all-behind batches and up
