@@ -8,6 +8,7 @@
 #include "mem/dc_cold.h"
 #include "mem/dc_vmem.h"
 #include "platform/dc_disc.h"
+#include "mem/dc_lzp.h"
 
 extern int (*const cf_tab[11])(int);
 int cf_chain(int d, int x);
@@ -71,7 +72,24 @@ int main(int argc, char **argv) {
     CHECK("direct_init", dc_vm_init(NULL, 0) == 0
           && dc_vm_add_direct(0x00A00000u, (uintptr_t)heap1m & 0x1FFFFFFFu, 1 << 20, DC_VM_1M, DC_VM_RW, 1) == 0
           && dc_vm_add_direct(0x20A00000u, (uintptr_t)heap1m & 0x1FFFFFFFu, 1 << 20, DC_VM_1M, DC_VM_RW, 1) == 0, "direct");
+    pvr_init_defaults();   /* dc_cold's L2 (pages in VRAM) allocates with pvr_mem_malloc */
     CHECK("cold_init", dc_cold_init("COLD.BIN", 4) == 0, "dc_cold_init");
+    {   /* COLD.BIN pages (CLZ1 for coldtest, plain for coldtest_fatal): each page read in place by dc_lzp_read_page
+         * (DMA to the frame end, decode towards its start) equals the paged .cold bytes (L2 head: dc_lzp_read_pages) */
+        static uint8_t fr[DC_VM_FRAME] __attribute__((aligned(32)));
+        dc_disc_file cf;
+        uint32_t np = 0, bad = 0;
+        int okp = dc_disc_open("COLD.BIN", &cf) == 0;
+        for (uint32_t a = DC_COLD_VMA; okp && dc_cold_contains(a); a += DC_VM_FRAME, np++) {
+            okp = dc_lzp_read_page(&cf, np, fr, 1) > 0;
+            for (uint32_t k = 0; okp && k < DC_VM_FRAME && dc_cold_contains(a + k); k += 4)
+                if (*(const uint32_t *)(fr + k) != *(volatile const uint32_t *)(uintptr_t)(a + k)) bad++;
+        }
+        CHECK("lzp_pages", okp && np > 1 && !bad, "ok %d pages %lu bad words %lu", okp, (unsigned long)np, (unsigned long)bad);
+        printf("INFO lzp: %lu pages, %lu decoded %lu us each, %lu sectors for %lu plain\n", (unsigned long)np,
+               (unsigned long)dc_lzp_stats.pages, (unsigned long)(dc_lzp_stats.pages ? dc_lzp_stats.dec_us / dc_lzp_stats.pages : 0),
+               (unsigned long)dc_lzp_stats.sct, (unsigned long)dc_lzp_stats.plain_sct);
+    }
     volatile uint32_t *ps2 = (volatile uint32_t *)0x00A00000u, *ps2u = (volatile uint32_t *)0x20A00000u;
     for (int i = 0; i < 4096; i++) ps2[i * 64] = 0xC0DE0000u + i;
     CHECK("ranges", dc_cold_contains((uint32_t)(uintptr_t)cf_0) && dc_cold_contains((uint32_t)(uintptr_t)cf_chain)

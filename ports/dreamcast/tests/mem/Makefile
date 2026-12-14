@@ -57,16 +57,23 @@ $(B)/obj/dc_disc.o: $(PORT)/src/platform/dc_disc.c
 $(B)/obj/dc_inflate.o: $(PORT)/src/platform/dc_inflate.c $(PORT)/src/platform/dc_inflate.h
 	@mkdir -p $(B)/obj
 	kos-cc $(CFLAGS_T) -c $< -o $@
+$(B)/obj/dc_lzp.o: $(PORT)/src/mem/dc_lzp.c $(PORT)/src/mem/dc_lzp.h
+	@mkdir -p $(B)/obj
+	kos-cc $(CFLAGS_T) -c $< -o $@
 $(B)/cold.ld: $(B)/coldobj/coldfuncs.o coldsplit.py
 	echo cf_hot > $(B)/cold_hot.txt
 	: > $(B)/cold_objs.list
 	python3 coldsplit.py $(B)/cold_objs.list $(B)/cold_hot.txt $@ --objdir $(B)/coldobj --no-pinned
-COLD_OBJS := $(B)/obj/coldtest.o $(B)/coldobj/coldfuncs.o $(B)/obj/dc_cold.o $(B)/obj/dc_vmem.o $(B)/obj/dc_zram.o $(B)/obj/dc_disc.o $(B)/obj/dc_inflate.o
+COLD_OBJS := $(B)/obj/coldtest.o $(B)/coldobj/coldfuncs.o $(B)/obj/dc_cold.o $(B)/obj/dc_vmem.o $(B)/obj/dc_zram.o $(B)/obj/dc_disc.o $(B)/obj/dc_inflate.o $(B)/obj/dc_lzp.o
 $(B)/coldtest.elf: $(COLD_OBJS) $(B)/cold.ld
 	KOS_LDFLAGS="$(subst $(KOS_BASE)/utils/ldscripts/shlelf.xc,$(B)/cold.ld,$(KOS_LDFLAGS))" kos-cc -o $@ $(COLD_OBJS)
-$(B)/coldtest_gdi/disc.gdi: $(B)/coldtest.elf
+$(B)/coldlz: $(PORT)/src/mem/tools/coldlz.c $(PORT)/src/mem/dc_lzp.c $(PORT)/src/mem/dc_lzp.h
+	cc -O2 -Wall -o $@ $<
+# coldtest pages from CLZ1 (the game's COLD.BIN format); coldtest_fatal keeps the plain image (the plain reader path)
+$(B)/coldtest_gdi/disc.gdi: $(B)/coldtest.elf $(B)/coldlz
 	@mkdir -p $(B)/coldtest_disc
 	sh-elf-objcopy -O binary -j .cold $< $(B)/coldtest_disc/COLD.BIN
+	$(B)/coldlz $(B)/coldtest_disc/COLD.BIN $(B)/coldtest_disc/COLD.BIN
 	sh-elf-objcopy -R .cold $< $(B)/coldtest_nc.elf
 	python3 $(PORT)/tools/make_gdi.py $(B)/coldtest_nc.elf $(B)/coldtest_disc $(B)/coldtest_gdi --layout compact
 

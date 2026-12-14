@@ -2,6 +2,7 @@
 #include "dc_cold.h"
 #include "dc_vmem.h"
 #include "../platform/dc_disc.h"
+#include "dc_lzp.h"
 #include <malloc.h>
 #include <stdio.h>
 #include <string.h>
@@ -43,17 +44,13 @@ static uint16_t pin_temp[sizeof seen * 8];             /* page-ins per page (tes
 #ifdef DC_VM_FAULTLOG
 static struct { uint32_t va, n; } flog[1024];
 #endif
-static int cold_read(uint32_t sct, uint32_t nsct, void *buf) {
-    dc_disc_req r;
-    memset(&r, 0, sizeof r);
-    r.lba = cold_file.lba + sct;
-    r.nsct = nsct;
-    r.buf = buf;
+/* page pg into the frame: its CLZ1 sectors (or the plain image's) at the front of the dc_disc queue, decoded in place
+ * (src/mem/dc_lzp.c); sectors read or -1 */
+static int cold_read(uint32_t pg, void *buf) {
 #ifdef DC_COLD_DEBUG
-    printf("cold: read lba %lu nsct %lu buf %p\n", (unsigned long)r.lba, (unsigned long)nsct, buf);
+    printf("cold: read page %lu buf %p\n", (unsigned long)pg, buf);
 #endif
-    if (dc_disc_submit(&r, 1) == 0) return dc_disc_wait(&r);
-    return dc_disc_read(&cold_file, sct, nsct, buf);   /* no reader thread: synchronous path */
+    return dc_lzp_read_page(&cold_file, pg, buf, 1);
 }
 /* ---- L2: spare PVR texture RAM as a second-level page cache (docs/MEMORY_FIT.md sections 18, 19) ----
  * On hardware every disc page-in is a GD-ROM seek (70-200 ms): a working set larger than the frame pool must not
@@ -303,6 +300,13 @@ uint32_t dc_cold_l2_release_idle(uint32_t bytes) { return l2_release(bytes, 1); 
 uint32_t dc_cold_l2_release_keep(uint32_t bytes) { return l2_release(bytes, 2); }
 /* dc_cold_init, before the region is added (no page mapped, the pool is free): head pages -> VRAM, read straight into
  * the pool (as many pages per disc command as the pool holds) and copied to VRAM; then the victim slots */
+static pvr_ptr_t l2_head_vram;
+static void l2_head_put(uint32_t pg, const uint8_t *data, void *u) {
+    (void)u;
+    l2s[pg] = (uint8_t *)l2_head_vram + pg * DC_VM_FRAME;
+    vram_copy(l2s[pg], (void *)data, DC_VM_FRAME, 0);
+    l2_page[pg] = (uint16_t)pg; l2_of[pg] = (uint8_t)(pg + 1);
+}
 static void l2_init(void *pool, unsigned nframes) {
     for (uint32_t i = 0; i < L2_MAX; i++) l2_page[i] = 0xFFFF;
     if (!(ftag = malloc(nframes * sizeof *ftag))) return;
@@ -313,17 +317,11 @@ static void l2_init(void *pool, unsigned nframes) {
     pvr_ptr_t p = head ? pvr_mem_malloc(head * DC_VM_FRAME) : NULL;
     if (!p) { printf("cold: l2: no VRAM for %lu KiB (free %lu KiB)\n", (unsigned long)(head * 64), (unsigned long)(avail >> 10)); return; }
     uint64_t t0 = timer_ms_gettime64();
-    while (pg < head) {
-        uint32_t q = head - pg < nframes ? head - pg : nframes, off = pg * DC_VM_FRAME;
-        uint32_t n = size - off < q * DC_VM_FRAME ? size - off : q * DC_VM_FRAME;
-        if (dc_disc_read(&cold_file, off / 2048, (n + 2047) / 2048, pool) != 0) { printf("cold: l2: read failed\n"); break; }
-        if (n < q * DC_VM_FRAME) memset((uint8_t *)pool + n, 0, q * DC_VM_FRAME - n);
-        for (uint32_t i = 0; i < q; i++, pg++) {
-            l2s[pg] = (uint8_t *)p + pg * DC_VM_FRAME;
-            vram_copy(l2s[pg], (uint8_t *)pool + i * DC_VM_FRAME, DC_VM_FRAME, 0);
-            l2_page[pg] = (uint16_t)pg; l2_of[pg] = (uint8_t)(pg + 1);
-        }
-    }
+    /* the head's sectors in as few reads as fit in frames 1.., each page decoded into frame 0 (dc_lzp.c) */
+    l2_head_vram = p;
+    if (nframes > 1) pg = dc_lzp_read_pages(&cold_file, 0, head, (uint8_t *)pool + DC_VM_FRAME, (nframes - 1) * DC_VM_FRAME,
+                                            pool, l2_head_put, NULL);
+    if (pg < head) printf("cold: l2: read failed at page %lu\n", (unsigned long)pg);
     l2_head = pg;
     if (!pg) { pvr_mem_free(p); return; }
     l2_fill_ms = (uint32_t)(timer_ms_gettime64() - t0);
@@ -335,7 +333,7 @@ static void l2_init(void *pool, unsigned nframes) {
 
 static int cold_fill(void *dst, uint32_t va, uint32_t len, void *arg) {
     (void)arg;
-    uint32_t off = va - cold_lo, pg = off / DC_VM_FRAME, nsct, avail;
+    uint32_t off = va - cold_lo, pg = off / DC_VM_FRAME, nsct;
     int rc;
     l2_note(pg);
     l2_victim(dst);
@@ -348,19 +346,16 @@ static int cold_fill(void *dst, uint32_t va, uint32_t len, void *arg) {
         count_thread();
         return 0;
     }
-    /* COLD.BIN = the plain .cold image (coldpack.py): the page is read straight into the frame */
-    if (off >= cold_file.size) return -1;
-    avail = cold_file.size - off;
-    if (avail > len) avail = len;
-    nsct = (avail + 2047) / 2048;
+    /* COLD.BIN (coldlz.c CLZ1 pages, or the plain image): the page's sectors into the frame, decoded in place */
+    if (off >= cold_hi - cold_lo || len != DC_VM_FRAME) return -1;
     uint64_t t0 = timer_ns_gettime64();
-    rc = cold_read(off / 2048, nsct, dst);
+    rc = cold_read(pg, dst);
+    nsct = rc > 0 ? (uint32_t)rc : 0;
     fill_ns += timer_ns_gettime64() - t0; fill_sct += nsct;
 #ifdef DC_COLD_DEBUG
     printf("cold: fill done rc %d first word %08lx\n", rc, (unsigned long)*(volatile uint32_t *)dst);
 #endif
-    if (rc != 0) { reads_failed++; return -1; }
-    if (nsct * 2048 < len) memset((char *)dst + nsct * 2048, 0, len - nsct * 2048);
+    if (rc < 0) { reads_failed++; return -1; }
     pageins++;
     if (ftag) ftag[((uint8_t *)dst - fpool) / DC_VM_FRAME] = (uint16_t)(off / DC_VM_FRAME);
     /* every page-in that is not an L2 hit (<= ~20/s: the disc rate) names its faulting address: gate serials then give the
@@ -567,11 +562,14 @@ int dc_cold_init(const char *path, unsigned nframes) {
     cold_lo = (uint32_t)(uintptr_t)__cold_start;
     cold_hi = (uint32_t)(uintptr_t)__cold_end;
     if (dc_disc_open(path, &cold_file) != 0) { printf("cold: %s missing\n", path); return -1; }
-    if (cold_file.size != cold_hi - cold_lo) {          /* COLD.BIN = the plain .cold image of this ELF (coldpack.py) */
-        printf("cold: %s is %lu bytes, .cold %lu (stale COLD.BIN?)\n", path, (unsigned long)cold_file.size,
-               (unsigned long)(cold_hi - cold_lo));
+    int lz = dc_lzp_open(&cold_file, cold_hi - cold_lo);   /* COLD.BIN = this ELF's .cold image, CLZ1-packed or plain */
+    if (lz < 0) {
+        printf("cold: %s is %lu bytes, not CLZ1 or the plain .cold of %lu (stale COLD.BIN?)\n", path,
+               (unsigned long)cold_file.size, (unsigned long)(cold_hi - cold_lo));
         return -1;
     }
+    printf("cold: %s %s, %lu KiB for %lu KiB of .cold\n", path, lz ? "CLZ1 pages (decoded in place)" : "plain image",
+           (unsigned long)(cold_file.size >> 10), (unsigned long)((cold_hi - cold_lo) >> 10));
     void *pool = pre_pool && pre_n == nframes ? pre_pool : NULL;
     if (!pool) { free(pre_pool); pre_pool = NULL; pool = memalign(DC_VM_FRAME, nframes * DC_VM_FRAME); }
     if (!pool) { printf("cold: no memory for %u frames\n", nframes); return -1; }
@@ -589,7 +587,7 @@ int dc_cold_init(const char *path, unsigned nframes) {
 #endif
     { static const kthread_attr_t at = { .create_detached = true, .stack_size = 8192, .prio = PRIO_DEFAULT, .label = "cold-rate" };
       dc_thd_create(&at, rate_reporter, NULL); }
-    printf("cold: .cold %#lx..%#lx (%lu KiB) paged from %s (plain image), %u x 64 KiB frames\n", (unsigned long)cold_lo,
+    printf("cold: .cold %#lx..%#lx (%lu KiB) paged from %s, %u x 64 KiB frames\n", (unsigned long)cold_lo,
            (unsigned long)cold_hi, (unsigned long)((cold_hi - cold_lo) >> 10), path, nframes);
     return 0;
 }
@@ -625,6 +623,11 @@ void dc_cold_stats(void) {
         printf("cold: disc pageins %lu: sectors %lu, fill %lu us = %lu us per page-in | l2 hits %lu, victims %lu, slots %lu head + %lu victims\n",
                (unsigned long)pageins, (unsigned long)fill_sct, (unsigned long)(fill_ns / 1000), (unsigned long)(fill_ns / 1000 / pageins),
                (unsigned long)l2_hits, (unsigned long)l2_victims, (unsigned long)l2_head, (unsigned long)l2_nv);
+    if (dc_lzp_stats.pages)   /* CLZ1 (boot L2 head included): decode cost and the sectors it saved */
+        printf("cold: lzp %lu pages decoded (%lu plain), %lu us each; %lu sectors read for %lu plain\n",
+               (unsigned long)dc_lzp_stats.pages, (unsigned long)dc_lzp_stats.raw,
+               (unsigned long)(dc_lzp_stats.dec_us / dc_lzp_stats.pages), (unsigned long)dc_lzp_stats.sct,
+               (unsigned long)dc_lzp_stats.plain_sct);
 #ifdef DC_COLD_REPORT
     heap_census(1);
 #endif

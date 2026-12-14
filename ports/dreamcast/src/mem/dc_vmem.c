@@ -1664,6 +1664,24 @@ uint32_t dc_vm_vraw_release(uint32_t bytes) {
         }
     return got;
 }
+/* VRAM zframe of the compressed store back to VRAM (i25, carve; src/mem/dc_zvram.c dc_zvram_release, texture backend,
+ * after the raw tier and before L2 code slots): its blocks move to free blocks of the other zframes; a pool frame is
+ * added (anon_frame_opt: may store the coldest page) while they lack room. Returns the zframe's VRAM address once it
+ * left the store, 0 = none left or no frame (nothing changed but the reaped frames). */
+uint32_t dc_vm_zv_yield(void) {
+    if (!fown) return 0;
+    int o = irq_disable();
+    uint32_t need = 0, a = 0;
+    for (int k = 0; k < 4 && !(a = dc_zr_vyield(&need)) && need; k++) {
+        uint32_t f = anon_frame_opt();
+        if (!f) break;
+        dc_zr_addframe(f);
+    }
+    if (!a) dc_zr_vabort();
+    for (uint32_t zf; (zf = dc_zr_reap()); ) afree[nafree++] = zf | 0x80000000u;
+    irq_restore(o);
+    return a;
+}
 void dc_vm_zram_report(void) {
     if (!fown) return;
     uint64_t now = timer_ns_gettime64();

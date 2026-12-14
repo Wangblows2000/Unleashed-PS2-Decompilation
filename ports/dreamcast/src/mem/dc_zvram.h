@@ -1,9 +1,13 @@
-/* dc_zvram: PVR VRAM for the compressed ANON page store (src/mem/dc_zram.c). docs/MEMORY_FIT.md section 20.
+/* dc_zvram: PVR VRAM for the compressed ANON page store (src/mem/dc_zram.c). docs/MEMORY_FIT.md section 20 (+ 20.1).
  *
- * The VRAM the PVR vertex buffers gave up (src/pvr/gs_pvr.c DC_GS_PVR_VBUF) becomes fixed zframes of the block store:
- * the store fills them before it takes ANON pool frames, so the compressed copies leave main RAM. They are never
- * reaped (they belong to the store for the whole run, not to the pool) and dc_zr_ptr gives no direct pointer into
- * them: whole-page decodes gather into the scratch, partial reads (dc_zr_read) read VRAM directly.
+ * The VRAM the PVR vertex buffers gave up (src/pvr/gs_pvr.c DC_GS_PVR_VBUF) becomes zframes of the block store: the
+ * store fills them before it takes ANON pool frames, so the compressed copies leave main RAM. They are never reaped
+ * (they are not pool frames) and dc_zr_ptr gives no direct pointer into them: whole-page decodes gather into the
+ * scratch, partial reads (dc_zr_read) read VRAM directly.
+ * i25: one pvr_mem block per zframe, so they can go back under texture pressure: gs_pvr's allocator calls
+ * dc_zvram_release after its own texture LRU and the raw tier, before any L2 code slot that costs a disc read
+ * (dc_cold_l2_release_keep). A released zframe's blocks move to free blocks elsewhere, pool frames added as needed
+ * (src/mem/dc_vmem.c dc_vm_zv_yield). dc_zvram_grow takes them back once per flip, before the raw tier and L2 grow.
  * Access is CPU only, 64-bit (fmov.d, 32 B per step, interrupts masked per 256 B as src/mem/dc_cold.c), never the
  * store queues (TA submission uses them) and never DMA (the store runs with interrupts off, in the TLB-miss handler,
  * and the ch2 queue of src/dma is shared with TA / texture transfers and completes by interrupt). */
@@ -14,10 +18,20 @@
 extern "C" {
 #endif
 #define DC_ZV_FRAME 65536u    /* one zframe (= DC_ZR_PAGE: 32 blocks of 2 KiB) */
+#define DC_ZV_MAX     32u                     /* zframes at most (2 MiB) */
+#define DC_ZV_KEEP    (256u << 10)            /* free VRAM grow leaves to the texture allocators (as the L2 victims) */
+#define DC_ZV_BLK     (DC_ZV_FRAME + 64u)     /* VRAM taken per zframe, with the pvr_mem chunk overhead */
+#define DC_ZV_STEP    4u                      /* zframes back per grow call at most */
+#define DC_ZV_CALM_MS 2000u                   /* no grow this soon after a release */
 /* Once, right after pvr_init, before any other VRAM allocation (the texture backend, the .cold L2 slots): `bytes` of
  * texture VRAM become bytes / DC_ZV_FRAME zframes. Returns their number (0: none, the store stays in main RAM). */
 uint32_t dc_zvram_init(uint32_t bytes);
-uint32_t dc_zvram_frames(uint32_t *base);   /* zframes, base = the first one (VRAM, 64-bit area, 32-byte aligned) */
+uint32_t dc_zvram_frames(uint32_t *a);      /* zframes held, their VRAM addresses into a[DC_ZV_MAX] (32-byte aligned) */
+/* Texture backend thread only (the pvr_mem_* owner). release: whole zframes back to VRAM until `bytes` were freed or
+ * none can go (no zframe held, no RAM frame for its blocks); returns the bytes freed. grow (once per flip): released
+ * zframes come back from free VRAM above DC_ZV_KEEP, DC_ZV_STEP per call, DC_ZV_CALM_MS after the last release. */
+uint32_t dc_zvram_release(uint32_t bytes);
+unsigned dc_zvram_grow(uint32_t vram_free);
 /* RAM -> VRAM / VRAM -> RAM copies of n bytes. Any alignment; 8-aligned pairs take the 64-bit path. */
 void dc_zvram_write(void *vdst, const void *src, uint32_t n);
 void dc_zvram_read(void *dst, const void *vsrc, uint32_t n);
