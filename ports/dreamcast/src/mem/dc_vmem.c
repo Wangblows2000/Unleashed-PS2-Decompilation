@@ -48,6 +48,7 @@ typedef struct {
     uint8_t *xwi;                       /* ANON 64 KiB: want set (dc_vm_peek lines) index + 1, 0 = none; shared by aliases */
     uint8_t *rti;                       /* ANON 64 KiB: raw tier slot + 1 holding the page (not resident), 0 = none; shared by
                                          * aliases */
+    uint16_t *pev;                      /* ANON 64 KiB: the page's last PEV_N transitions (pev_add), printed at a FATAL */
 } region_t;
 typedef struct { int16_t region; uint8_t ref, busy; uint32_t page, ld; } frame_t;   /* ld: tlb_gen of its last UTLB load */
 typedef struct { irq_context_t ctx; uint32_t va; int16_t region; volatile uint8_t used; } fault_t;
@@ -62,6 +63,20 @@ static uint32_t pager_fpscr;
 static mutex_t pager_mtx = MUTEX_INITIALIZER;
 static irq_cb_t prev_r, prev_w;
 static region_t *last_hit;
+/* Page history (ng67b: a pool item read back with its payload from before its object was written; the serial had no
+ * history to name the transition). Per ANON 64 KiB page, its last PEV_N transitions, one halfword each: event (5 bits),
+ * argument (3 bits), seconds mod 256; slot PEV_N - 1 of the page holds the next index. Always on: a few stores per
+ * transition, 16 bytes per page. fatal_r prints them for the pages its registers point into. */
+#define PEV_N 8u
+enum { PE_ZFILL = 1, PE_STORE, PE_CLEAN, PE_PATCH, PE_REFUSED, PE_RESTORE, PE_SPPART, PE_SPPART8, PE_SPWB, PE_SPWB8, PE_SPFREE, PE_SPFREE8,
+       PE_SPFLAT, PE_SPREL, PE_RAWST, PE_RAWRS, PE_DROP, PE_REREAD, PE_RELEASE, PE_BGCOMMIT, PE_RAWMIG, PE_ZRREL };
+static const char pe_c[] = "?ZSCPNRppWWFFLEVvDdXBMx";   /* PE_* letters (fatal dump); p/W/F: part k = arg (+8 for the 2nd letter) */
+static inline void pev_add(const region_t *r, uint32_t page, unsigned ev, unsigned x) {
+    if (!r->pev) return;
+    uint16_t *h = r->pev + page * PEV_N, i = h[PEV_N - 1] % (PEV_N - 1u);
+    h[i] = (uint16_t)(ev << 11 | (x & 7u) << 8 | ((uint32_t)(timer_ms_gettime64() >> 10) & 0xFFu));
+    h[PEV_N - 1] = (uint16_t)(i + 1u);
+}
 static uint8_t *apool;                  /* ANON pool (P1), frames of agrain bytes, handed out in touch order */
 static uint32_t abytes, aused, agrain;
 #define NSUB 128                        /* 64 KiB pool frames split into 4 KiB pages for 4 KiB ANON regions (8 MiB) */
@@ -427,7 +442,12 @@ static uint32_t rta[RT_MAX];            /* slot -> VRAM address (32-byte aligned
 static uint32_t rto[RT_MAX];            /* slot -> owner (region << 16 | page) of the page it holds, NOWN = empty */
 static uint8_t rtw[RT_MAX];             /* fnzw of the page (census) */
 static unsigned nrt, rt_hold;           /* slots; rt_hold: dc_vm_vraw_release running (no new copies) */
-static struct { uint32_t st, rs, pf, mig, migfail, grown, freed, held, hw; uint64_t sns, rns; } rts;
+static struct { uint32_t st, rs, pf, mig, migfail, grown, freed, held, hw, gfail; uint64_t sns, rns; } rts;
+/* Grow backoff (g84: free VRAM above the keep threshold but no 64 KiB contiguous block, so every flip's grow failed and
+ * KOS printed "out of PVR memory" each time; the rule shared with the L2 and zvram grows): after a failed pvr_mem_malloc,
+ * no retry until vram_free is 64 KiB above the lowest value seen since the failure, or RT_BACKOFF grow calls passed. */
+#define RT_BACKOFF 64u
+static struct { uint32_t low, calls; uint8_t on; } rtb;
 extern void dc_zvram_write(void *vdst, const void *src, uint32_t n) __attribute__((weak));   /* src/mem/dc_zvram.c: 64-bit */
 extern void dc_zvram_read(void *dst, const void *vsrc, uint32_t n) __attribute__((weak));    /* bus; tests: plain copies */
 static inline void rt_put(uint32_t v, uint32_t f, uint32_t n) {
@@ -858,8 +878,8 @@ static int slot_evict(unsigned s) {                     /* 1 = slot free (its en
     part_ab(slot_p1(s), ab);
     if (sum_hash(ab) != ssum[s]) {
         if (!sp_write(r, page, k, slot_p1(s), ab)) { sps.wfail++; return 0; }
-        sps.wb++;
-    }
+        sps.wb++; pev_add(r, page, k < 8 ? PE_SPWB : PE_SPWB8, k);
+    } else pev_add(r, page, k < 8 ? PE_SPFREE : PE_SPFREE8, k);
     sps.ev++;
     slot_free(s);
     spd[d].res &= (uint16_t)~(1u << k);
@@ -896,6 +916,7 @@ static unsigned slot_get(unsigned c) {                  /* a free slot of colour
 static uint32_t sp_flat(region_t *r, uint32_t page, int purge) {   /* the SP page in one frame again: blob + resident parts */
     uint32_t f = anon_frame(), ab[2 * NSUBB], own = ((uint32_t)(r - reg) << 16) | page;
     if (!f) return 0;
+    pev_add(r, page, PE_SPFLAT, 0);
     unsigned d = r->spi[page];
     uint16_t h = r->czh[page];
     pt_apply(h, 0xFFFFu, f, ab);
@@ -945,7 +966,7 @@ static int sp_fault(region_t *r, uint32_t off) {        /* UTLB miss on an SP pa
     ssum[s] = sum_hash(ab);
     spd[d].res |= (uint16_t)(1u << k); spd[d].slot[k] = (uint16_t)s;
     sown[s] = (uint16_t)(((d + 1u) << 4) | k); sref[s] = 1;
-    sps.pr++; sps.ns += timer_ns_gettime64() - t0;
+    sps.pr++; sps.ns += timer_ns_gettime64() - t0; pev_add(r, page, k < 8 ? PE_SPPART : PE_SPPART8, k);
     if (r->ars) { r->ars[page]++; r->apc[page] = cur_pc; }
     if (r->atm) r->atm[page] |= (uint16_t)(1u << k);
 map:
@@ -980,7 +1001,7 @@ static void sp_release(region_t *r, uint32_t page) {   /* released game memory: 
     zr_drop(r->czh[page]);
     r->czh[page] = 0; r->spi[page] = 0; r->spx[page] = 0;
     if (r->spl) r->spl[page] = 0;
-    sps.rel++;
+    sps.rel++; pev_add(r, page, PE_SPREL, 0);
 }
 /* anon_evict, reserve full: the parts the SP page's last residency touched, into free slots (no slot is evicted for them,
  * no slab added). They start referenced (one clock pass of grace) and marked spf: the first touch counts a hit and walks
@@ -1085,7 +1106,7 @@ static uint32_t anon_back(region_t *r, uint32_t off, int purge) {
         aused += agrain;
     }
     zero_lines(f, agrain, purge);
-    bg.zfill++;                                          /* census: fresh pages (a pre-zeroed reserve would take these off the fault path) */
+    bg.zfill++; pev_add(r, page, PE_ZFILL, 0);                                          /* census: fresh pages (a pre-zeroed reserve would take these off the fault path) */
     if (fown) fref[fidx(f)] = 1;
     uint32_t first = agrain == DC_VM_FRAME ? page : (off & ~0xFFFFFu) >> 16, n = agrain >> 16, np = r->size >> 16;
     for (uint32_t k = 0; k < n; k++)                     /* grain 1 MiB: the group's pages inside the region */
@@ -1157,6 +1178,7 @@ static uint32_t zr_restore(region_t *r, uint32_t off, int purge, int pf) {   /* 
         if (pf) fseen[fidx(f)] = now64();
     }
     if (ftrk) { ftrk[fidx(f)] = !pf && r->atm ? ((((uint32_t)(r - reg) << 16) | page) + 1u) << 16 : 0; ftrt[fidx(f)] = now64(); }
+    pev_add(r, page, PE_RESTORE, pf != 0);
     if (pf) { pfs.ns += timer_ns_gettime64() - t0; pfs.pf++; }
     else {
         { uint64_t d = timer_ns_gettime64() - t0; zs.dns += d; if (d > zs.max_rest) zs.max_rest = d; }
@@ -1196,7 +1218,7 @@ static uint32_t rt_restore(region_t *r, uint32_t page, int purge, int mode) {
             uint16_t du = r->alu && r->alu[page] ? (uint16_t)(zs.stored - r->alu[page]) : d;
             if (du < 2 * zn) prot_admit(fi, du);
         }
-        rts.rs++;
+        rts.rs++; pev_add(r, page, PE_RAWRS, 0);
         if (r->ars) { r->ars[page]++; r->apc[page] = cur_pc; }
         rd_note(r, page, zs.stored);
         pf_event(r, page);
@@ -1219,7 +1241,7 @@ static int rt_store(unsigned i) {
     rt_put(rta[s], f, DC_VM_FRAME);
     rto[s] = own; r->rti[page] = (uint8_t)(s + 1u); rtw[s] = fnzw ? fnzw[i] : 0;
     if (++rts.held > rts.hw) rts.hw = rts.held;
-    rts.st++;
+    rts.st++; pev_add(r, page, PE_RAWST, 0);
     if (fref[i] & FR_PF) pfs.waste++;                    /* prefetched, never touched */
     bg_mark(i);
     if (ftrk && ftrk[i]) {                               /* as zr_store_: its 4 KiB census entries end */
@@ -1276,7 +1298,7 @@ static int zr_store_(unsigned i, int conv, uint8_t *pre, uint32_t plen, const ui
         fhash_ab(f, ab); have_ab = 1;
         ch = ab_hash(ab, fks ? cs : NULL);
         if (ch == fkh[i]) {                                  /* unchanged: the copy is the page, no compression */
-            zs.kcur--; zs.kbytes -= kl; zs.khit++;
+            zs.kcur--; zs.kbytes -= kl; zs.khit++; pev_add(r, page, PE_CLEAN, 0);
             fown[i] = NOWN; r->apt[page] = 0; afree[nafree++] = f | 0x80000000u;
             if (r->pst) r->pst[page] = PST_NONE;
             fforget(r, page);
@@ -1342,13 +1364,14 @@ static int zr_store_(unsigned i, int conv, uint8_t *pre, uint32_t plen, const ui
                 for (uint32_t zf; (zf = dc_zr_reap()); ) afree[nafree++] = zf | 0x80000000u;
             } else zs.ptcur++;
             pth[base] = h; ptm[base] = (uint16_t)pmask;
-            zs.kcur--; zs.kbytes -= kl; zs.ptst++;
+            zs.kcur--; zs.kbytes -= kl; zs.ptst++; pev_add(r, page, PE_PATCH, (unsigned)__builtin_popcount(pmask) > 7u ? 7u : (unsigned)__builtin_popcount(pmask));
             h = base;
         } else zs.pcur++;
     }
     if (h == DC_ZR_ZERO) { fown[i] = NOWN; r->apt[page] = 0; afree[nafree++] = f | 0x80000000u; }
     r->czh[page] = h;
     if (r->spi) { if (spm) { r->spi[page] = SPI_IDLE; sps.dm++; } else if (r->spx[page]) r->spx[page]--; }
+    pev_add(r, page, PE_STORE, spm != 0);
     if (r->pst) r->pst[page] = PST_NONE;
     fforget(r, page);
     dc_vm_stats.anon_pages--;
@@ -1437,7 +1460,7 @@ static int fdrop_(unsigned i, int mode) {
     fown[i] = NOWN; fref[i] = 0;
     if (!conv) afree[nafree++] = f | 0x80000000u;
     dc_vm_stats.anon_pages--;
-    fs.drops++; FEV(r, page, 1);
+    fs.drops++; FEV(r, page, 1); pev_add(r, page, PE_DROP, 0);
     rd_stamp(r, page, zs.stored); lu_stamp(r, page, i);
     return 1;
 }
@@ -1654,7 +1677,7 @@ static void *anon_evict(void *a) {
             o = irq_disable();
             if (fown[v] == own && !bg_touched && !(fref[v] & FR_REF) && !(fpin[v] && (uint32_t)(now_ms() - fpin[v]) < PIN_MS) && (fhash_ab(f, ab), ab_hash(ab, NULL)) == h1) {
                 int st = zr_store_p(v, 1, (uint8_t *)(uintptr_t)sf, len, ab, spv);
-                if (st > 0) bg.ev++;
+                if (st > 0) { bg.ev++; pev_add(&reg[own >> 16], own & 0xFFFFu, PE_BGCOMMIT, 0); }
                 else if (!st) {
                     fref[v] = FR_REF | FR_NZ | (fref[v] & FR_RR); fseen[v] = now64(); bg.nz++;
                     if (fnzw) fnzw[v] = dc_lz_why == 1 ? 1u : (uint8_t)(dc_lz_est > 253u ? 255u : 2u + dc_lz_est);
@@ -1700,9 +1723,13 @@ unsigned dc_vm_vraw_grow(uint32_t vram_free) {
     if (!fown || !zn || (rt_rel_ms && (uint32_t)(now_ms() - rt_rel_ms) < RT_CALM_MS)) return 0;
     unsigned want = rt_demand(), empty = 0, n = 0;
     for (unsigned q = 0; q < RT_MAX; q++) empty += rta[q] && rto[q] == NOWN;
-    while (want > empty + n && n < RT_STEP && nrt < RT_MAX && vram_free >= DC_VM_VRAW_KEEP + RT_BLK) {
+    if (rtb.on) {                                        /* backoff after a failed malloc */
+        if (vram_free < rtb.low) rtb.low = vram_free;
+        if (vram_free >= rtb.low + DC_VM_FRAME || ++rtb.calls >= RT_BACKOFF) rtb.on = 0;
+    }
+    while (!rtb.on && want > empty + n && n < RT_STEP && nrt < RT_MAX && vram_free >= DC_VM_VRAW_KEEP + RT_BLK) {
         void *p = pvr_mem_malloc(DC_VM_FRAME);          /* 32-byte aligned */
-        if (!p) break;
+        if (!p) { rtb.on = 1; rtb.low = vram_free; rtb.calls = 0; rts.gfail++; break; }
         int o = irq_disable();
         unsigned q = 0;
         while (rta[q]) q++;
@@ -2019,6 +2046,7 @@ int dc_vm_anon_release(uint32_t va, uint32_t size) {
     for (uint32_t off = lo; off < hi; off += DC_VM_FRAME) {
         uint32_t f = r->apt[off >> 16];
         xc_unwant(r, off >> 16);
+        pev_add(r, off >> 16, PE_RELEASE, 0);
         fforget(r, off >> 16);                           /* free game memory: a DROPPED page reads as zero again */
         if (r->spi && r->spi[off >> 16]) { sp_release(r, off >> 16); spr = 1; zs.dead++; continue; }
         if (r->rti && r->rti[off >> 16]) { rt_free(r->rti[off >> 16] - 1u); zs.dead++; continue; }   /* raw tier: the slot is free */
@@ -2280,6 +2308,7 @@ int dc_vm_add_anon(uint32_t va, uint32_t size) {
         r->rti = (uint8_t *)(r->alu + (size >> 16));
         if (dc_prof_dump) r->atm = calloc(size >> 16, 2);
         if ((r->spi = calloc(size >> 16, 4))) { r->spx = r->spi + (size >> 16); r->spl = (uint16_t *)(uintptr_t)(r->spi + 2 * (size >> 16)); }
+        r->pev = calloc(size >> 16, PEV_N * 2);
     }
     r->ashift = 16;
     vmf_add(r);
@@ -2487,6 +2516,17 @@ static int fatal_r(int reason, const char *why, uint32_t va, irq_context_t *ctx)
             for (uint32_t w = 0; w < 16 && a + w * 4 < DC_VM_FRAME; w++) dbglog(DBG_DEAD, " %08lx", (unsigned long)*(volatile uint32_t *)(uintptr_t)((q->apt[pg] | 0x80000000u) + a + w * 4));
         }
         dbglog(DBG_DEAD, "\n");
+        if (q->pev) {                                    /* its last transitions, oldest first: letter[part] @ seconds mod 256 */
+            const uint16_t *h = q->pev + pg * PEV_N;
+            dbglog(DBG_DEAD, "dc_vmem: r%d page history (Z zero-fill S store C clean P patch N refused R restore p part W part back F part freed L flat E SP release V/v raw D drop d re-read X release B evictor M raw back x dead):", k);
+            for (unsigned j = 0; j < PEV_N - 1u; j++) {
+                uint16_t e = h[(h[PEV_N - 1] + j) % (PEV_N - 1u)];
+                unsigned ev = e >> 11, x = e >> 8 & 7u;
+                if (!ev) continue;
+                dbglog(DBG_DEAD, " %c%u@%u", ev < sizeof pe_c - 1 ? pe_c[ev] : '?', (ev == PE_SPPART8 || ev == PE_SPWB8 || ev == PE_SPFREE8) ? x + 8u : x, e & 0xFFu);
+            }
+            dbglog(DBG_DEAD, " (now %lu)\n", (unsigned long)((timer_ms_gettime64() >> 10) & 0xFFu));
+        }
     }
     dbglog(DBG_DEAD, "dc_vmem: file events (%lu, oldest first):", (unsigned long)fevn);
     for (uint32_t k = fevn > 64 ? fevn - 64 : 0; k < fevn; k++) dbglog(DBG_DEAD, " %08lx", (unsigned long)fev[k & 63]);
@@ -2612,7 +2652,7 @@ static int file_refill(region_t *r, uint32_t pg, uint32_t pc) {
             if (fs.rr_bad <= 8) dbglog(DBG_ERROR, "dc_vmem: re-read MISMATCH page %08lx file %08lx/%08lx+%lx%s\n", (unsigned long)(r->va + (pg << 16)),
                                        (unsigned long)sa, (unsigned long)sb, (unsigned long)eo, dh ? " (delta)" : "");
         }
-        fs.rereads++; FEV(r, pg, 2); fs.rr_ns += d; if (d > fs.rr_max) fs.rr_max = d;
+        fs.rereads++; FEV(r, pg, 2); pev_add(r, pg, PE_REREAD, 0); fs.rr_ns += d; if (d > fs.rr_max) fs.rr_max = d;
         if (r->ars) { r->ars[pg]++; r->apc[pg] = pc; }
         rd_note(r, pg, zs.stored);
         rre[rren & 15].va = r->va + (pg << 16); rre[rren & 15].pc = pc; rre[rren & 15].tid = thd_current ? (int)thd_current->tid : -1; rren++;
@@ -2985,10 +3025,11 @@ static void *anon_rate(void *a) {
                               (unsigned long)prs.ret);
             if (nrt || rts.st) {                         /* raw tier: slots, pages in them, copies out and back */
                 printf("anon: raw %u VRAM slots, %lu pages held (hw %lu) | stores %lu (%lu us each), restores %lu (%lu us each) ahead %lu,"
-                       " moved back %lu (failed %lu), slots added %lu given back %lu\n",
+                       " moved back %lu (failed %lu), slots added %lu given back %lu, grow failed %lu\n",
                        nrt, (unsigned long)rts.held, (unsigned long)rts.hw, (unsigned long)rts.st, (unsigned long)(rts.st ? rts.sns / rts.st / 1000u : 0),
                        (unsigned long)rts.rs, (unsigned long)(rts.rs + rts.pf + rts.mig ? rts.rns / (rts.rs + rts.pf + rts.mig) / 1000u : 0),
-                       (unsigned long)rts.pf, (unsigned long)rts.mig, (unsigned long)rts.migfail, (unsigned long)rts.grown, (unsigned long)rts.freed);
+                       (unsigned long)rts.pf, (unsigned long)rts.mig, (unsigned long)rts.migfail, (unsigned long)rts.grown, (unsigned long)rts.freed,
+                       (unsigned long)rts.gfail);
             }
             if (fnzw) {                                  /* resident refused pages: why, projected size, touched in this window, file */
                 unsigned c[7] = { 0 }, tw = 0, fl = 0, tot = 0;

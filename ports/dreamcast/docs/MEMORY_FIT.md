@@ -1904,6 +1904,27 @@ The lever is the order in which VRAM gives way: zvram before the L2 code slots c
 dc_vmem clock problem. A "clean first" fault reclaim was tried here and dropped: it takes recently restored pages before
 cold copyless ones, and deltatest peek_snapshot failed.
 
+**Page history** (i17b, always on). Each ANON 64 KiB page keeps its last 7 transitions, one halfword each (event,
+argument, seconds mod 256): 16 bytes per page, about 6 KiB for the PS2 block. fatal_r prints them for every register
+that points into a page.
+
+Letters: Z zero-fill, S store (1 = as SP), C clean re-eviction, P patch (n sub-blocks), R restore (1 = prefetch),
+p/W/F SP part k restored / written back / freed unchanged, L SP flat, E SP release, V/v raw tier store / restore,
+D file drop, d re-read, X release, B evictor commit.
+
+Purpose: ng67b (b67, CSoundSq at 0x01844860). Its pool trailer was intact (link = item + 0x40, pool 0x877478,
+0xFEFEFEFE: as D55A0 laid it out at the cfg 6 switch) and its 13 payload words were zero. So the page did not lose its
+init, the object's writes were missing:
+- either a stale version of the page came back;
+- or the game kept a pointer to an item it never wrote.
+
+D5680 only writes the link word, so a free does not explain the zero payload. The model-checked stress does not
+reproduce a lost write on b76 code. The next ng67b serial names the page's last transitions.
+
+**vraw grow backoff** (carve / SH4ZAM rule, g84 "out of PVR memory" probes). After a failed pvr_mem_malloc,
+dc_vm_vraw_grow does not retry until vram_free is 64 KiB above the lowest value seen since the failure, or 64 grow calls
+have passed. "anon: raw ... grow failed N".
+
 ## 21. Main RAM map at Dragon Road gameplay, ranked reductions, i12 (2026-12-13; b53 serial + ELF + code)
 
 **Sources.**

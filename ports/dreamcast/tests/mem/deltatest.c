@@ -614,7 +614,22 @@ int main(int argc, char **argv) {
               (unsigned long)bad_p, (unsigned long)bad_s, (unsigned long)bad_w, (unsigned long)bad_g, (unsigned long)bad_e, ver[bad_p][bad_s], (unsigned long)bad_it,
               sid >= 0 ? (unsigned long)reg[sid].apt[bad_p] : 0ul, sid >= 0 ? reg[sid].czh[bad_p] : 0u, sid >= 0 && reg[sid].spi ? reg[sid].spi[bad_p] : 0u,
               sid >= 0 && reg[sid].rti ? reg[sid].rti[bad_p] : 0u);
-        if (sid >= 0) dc_vm_anon_release(VA5, NS * PGB);
+        {   /* page history (pev_add, printed by fatal_r): page 0 saw stores / restores, the release is recorded */
+            int nst = 0, nrs = 0, nrel = 0;
+            char hs[64]; unsigned hn = 0;
+            const uint16_t *h = sid >= 0 && reg[sid].pev ? reg[sid].pev : NULL;
+            for (unsigned j = 0; h && j < PEV_N - 1u; j++) {
+                unsigned ev = h[(h[PEV_N - 1] + j) % (PEV_N - 1u)] >> 11;
+                nst += ev == PE_STORE || ev == PE_CLEAN || ev == PE_PATCH || ev == PE_SPWB || ev == PE_SPWB8 || ev == PE_SPFREE || ev == PE_SPFREE8 || ev == PE_BGCOMMIT;
+                nrs += ev == PE_RESTORE || ev == PE_SPPART || ev == PE_SPPART8 || ev == PE_SPFLAT;
+                if (ev && hn < sizeof hs - 1) hs[hn++] = pe_c[ev];
+            }
+            hs[hn] = 0;
+            if (sid >= 0) dc_vm_anon_release(VA5, NS * PGB);
+            for (unsigned j = 0; h && j < PEV_N - 1u; j++) nrel += (h[(h[PEV_N - 1] + PEV_N - 2u) % (PEV_N - 1u)] >> 11) == PE_RELEASE;
+            printf("INFO stress page 0 history: %s\n", hs);
+            CHECK("page_history", h && nst && nrs && nrel, "stores %d restores %d release %d (%s)", nst, nrs, nrel, hs);
+        }
         #undef SV
         #undef SCHK
     }
