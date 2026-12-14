@@ -93,12 +93,18 @@ static u32 s_tv(u32 a0, u32 a1, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32
     }
     return h;
 }
+static u32 s_rf(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);   /* test_rc stubs */
+static u32 s_rc(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
+extern "C" u32 func_001F3360(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
 static void *resolve(u32 addr) {   /* vtable words: 0x00100000 | slot */
     switch (addr) {
     case 0x00100008: return (void *)s_0x08; case 0x00100010: return (void *)s_0x10;
     case 0x00100014: return (void *)s_0x14; case 0x0010001C: return (void *)s_0x1C;
     case 0x00100064: return (void *)s_0x64;   /* test_sw: switch-state change virtual */
     case 0x00100070: return (void *)s_tv;     /* test_tt: timer expiry virtual */
+    case 0x00100074: return (void *)s_rf;     /* test_rc: another collision filter */
+    case 0x00100078: return (void *)s_rc;     /* test_rc: shape castRay */
+    case 0x001F3360: return (void *)func_001F3360;   /* test_rc: CCollisionFilter thunk (translated) */
     }
     printf("resolve: bad address %08x\n", addr); exit(2);
 }
@@ -1148,5 +1154,221 @@ int test_gp(void) {
         }
     }
     printf("func_00525A30: %ld packets, %ld mismatches\n", n_, bad);
+    return bad != 0;
+}
+
+/* ---- CIdPostOffice switch-box update func_00363200 (+ 363560 / 3636C0 / 3634A0 / 3634E0 / 363520, translated
+ * originals) vs native: 0-40 boxes (and 260 on two ids: the s8 counter wraps), positions inside / near / outside the
+ * spheres and boxes, rotations, negative extents, t+0x20 0 / 1 / 2, office 0 / set; the notify stub records (office,
+ * flag, id) and flips bits of the set (the native must re-read it). Finite data with |h| normal: the original's NaN
+ * compare and EE division differ from the decomp build only on NaN / zero extents, checked against a transcription of
+ * the decomp 363560 (degenerate boxes). Compared: memory, trace, return. 1F9760: overlapping copies ---- */
+extern "C" {
+u32 func_00363200(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
+int32_t __wrap_func_00363200(u32, u32, u32);
+u32 func_001F9760(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
+void __wrap_func_001F9760(u32, u32);
+}
+static u32 po_t;
+static void po_notify(u32 b, u32 f, u32 i) {
+    T(0x39D0); T(b); T(f); T(i);
+    const u32 h = hsh(++ncall, i);
+    if ((h & 7) == 0) M32(po_t + 0xC + 4 * ((h >> 3) & 3)) ^= 1u << ((h >> 5) & 31);
+}
+extern "C" {
+void CIdPostOffice_NotifySwitchId(u32 b, int32_t f, int32_t i) { po_notify(b, (u32)f, (u32)i); }
+u32 func_003639D0(u32 b, u32 f, u32 i) { po_notify(b, f, i); return 0; }
+void func_00363490(u32 t) { T(0x3490); T(t); }
+u32 func_0067ECC8(u32 a0, u32 a1, u32 a2) { memset((void *)(uintptr_t)a0, (int)a1, a2); return a0; }
+}
+#define PO_LO 0x00ED0000u
+#define PO_SZ 0x00010000u
+static u8 poS[PO_SZ], poA[PO_SZ];
+static f32 po_u(u32 h) { return (f32)(int32_t)(h >> 8) / 8388608.0f; }   /* [-1, 1) */
+static void po_put(u32 a, f32 f) { memcpy((void *)(uintptr_t)a, &f, 4); }
+static f32 po_get(u32 a) { f32 f; memcpy(&f, (void *)(uintptr_t)a, 4); return f; }
+/* decomp src/gameplay/t92_func_00363560.cpp + s32_func_003636C0.cpp, transcribed with explicit offsets */
+static int32_t po_ref_box(u32 e, u32 p, u32 out) {
+    const f32 dx = po_get(e + 8) - po_get(p), dy = po_get(e + 0xC) - po_get(p + 4), dz = po_get(e + 0x10) - po_get(p + 8);
+    if (dx * dx + dy * dy + dz * dz > po_get(e + 0x14)) return 0;
+    f32 l[3];
+    for (int k = 0; k < 3; k++)
+        l[k] = po_get(e + 0x58 + 4 * k) + (po_get(e + 0x28 + 4 * k) * po_get(p) + po_get(e + 0x38 + 4 * k) * po_get(p + 4) + po_get(e + 0x48 + 4 * k) * po_get(p + 8));
+    const f32 hx = po_get(e + 0x18);
+    if (l[0] < -hx || hx < l[0]) return 0;
+    if (l[1] < -po_get(e + 0x1C) || po_get(e + 0x1C) < l[1]) return 0;
+    if (l[2] < -po_get(e + 0x20) || po_get(e + 0x20) < l[2]) return 0;
+    const f32 t = (l[0] + hx) / (2.0f * hx);
+    po_put(out, t);
+    if (t < 0.0f) po_put(out, 0.0f); else if (t > 1.0f) po_put(out, 1.0f);
+    return 1;
+}
+static void po_box(u32 seed, u32 e, u32 k, u32 pos, int degen) {
+    const u32 g = hsh(seed, 500 + k);
+    for (u32 w = 0; w < 0x68; w += 4) M32(e + w) = hsh(seed, 0x10000 + 0x100 * k + w);
+    *(volatile uint16_t *)(uintptr_t)(e + 2) = (uint16_t)(g & 0x7F);
+    const f32 sc = (g & 0x100) ? 0.5f : 4.0f;
+    for (int c = 0; c < 3; c++) po_put(e + 8 + 4 * c, po_get(pos + 4 * c) + sc * po_u(hsh(seed, 600 + 8 * k + c)));
+    po_put(e + 0x14, (g & 0x200) ? 1e9f : 8.0f * (1.0f + po_u(hsh(seed, 700 + k))));
+    for (int r = 0; r < 3; r++)
+        for (int c = 0; c < 3; c++) po_put(e + 0x28 + 0x10 * r + 4 * c, (g & 0x400) ? (r == c ? 1.0f : 0.0f) : po_u(hsh(seed, 800 + 16 * k + 4 * r + c)));
+    for (int c = 0; c < 3; c++) po_put(e + 0x58 + 4 * c, 2.0f * po_u(hsh(seed, 900 + 8 * k + c)));
+    for (int c = 0; c < 3; c++) {
+        f32 h = 0.05f + 3.0f * (1.0f + po_u(hsh(seed, 1000 + 8 * k + c)));
+        if ((hsh(seed, 1100 + 8 * k + c) & 15) == 0) h = -h;
+        po_put(e + 0x18 + 4 * c, h);
+    }
+    if (degen) {
+        const u32 d = hsh(seed, 1200 + k) % 4;
+        if (d == 0) po_put(e + 0x18, 0.0f);
+        else if (d == 1) M32(e + 0x18) = 0x00000001u;
+        else if (d == 2) M32(e + 8 + 4 * (hsh(seed, 1300 + k) % 3)) = 0x7FC00000u;
+        else M32(e + 0x58) = 0x7FC00000u;
+    }
+}
+int test_po(void) {
+    long bad = 0, n_ = 0, hits = 0, calls = 0;
+    for (u32 seed = 1; seed <= 40000; seed++) {
+        seedv = seed * 0xA0761D6478BD642Full;
+        memset((void *)(uintptr_t)PO_LO, 0, PO_SZ);
+        const u32 t = PO_LO, H = PO_LO + 0x40, pos = PO_LO + 0x80, E = PO_LO + 0x100, Q = PO_LO + 0xC000, b = (hsh(seed, 1) & 3) ? PO_LO + 0xF000 : 0;
+        const int big = (hsh(seed, 2) % 50) == 0;
+        const int32_t n = big ? 260 : (int32_t)(hsh(seed, 3) % 43) - 2;
+        M32(t + 4) = H; M32(t + 8) = E; M32(t + 0x1C) = Q; M32(H + 8) = (u32)n;
+        for (u32 w = 0; w < 16; w += 4) M32(t + 0xC + w) = hsh(seed, 4 + w);
+        M32(t + 0x20) = hsh(seed, 30) % 3;
+        for (int c = 0; c < 3; c++) po_put(pos + 4 * c, 4.0f * po_u(hsh(seed, 40 + c)));
+        for (int32_t k = 0; k < n; k++) {
+            po_box(seed, E + 0x68 * k, k, pos, 0);
+            if (big) *(volatile uint16_t *)(uintptr_t)(E + 0x68 * k + 2) = (uint16_t)(5 + (k & 1));
+            M32(Q + 8 * k) = hsh(seed, 0x20000 + k); M32(Q + 8 * k + 4) = hsh(seed, 0x30000 + k);
+        }
+        memcpy(poS, (void *)(uintptr_t)PO_LO, PO_SZ);
+        u32 rv[2];
+        po_t = t;
+        for (int v = 0; v < 2; v++) {
+            memcpy((void *)(uintptr_t)PO_LO, poS, PO_SZ);
+            ntr = 0; ncall = 0; h_sp = 0;
+            rv[v] = v ? (u32)__wrap_func_00363200(t, pos, b) : func_00363200(t, pos, b, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+            if (!v) { memcpy(poA, (void *)(uintptr_t)PO_LO, PO_SZ); memcpy(trA, tr, ntr * 4); ntrA = ntr; }
+        }
+        n_++; hits += rv[0]; calls += ncall;
+        if ((rv[0] != rv[1] || memcmp(poA, (void *)(uintptr_t)PO_LO, PO_SZ) || ntrA != ntr || memcmp(trA, tr, ntr * 4)) && bad++ < 6) {
+            u32 off = 0; while (off < PO_SZ && poA[off] == ((u8 *)(uintptr_t)PO_LO)[off]) off++;
+            u32 k = 0; while (k < ntr && k < ntrA && trA[k] == tr[k]) k++;
+            printf("363200 MISMATCH seed %u (n %d): r %u/%u trace %u/%u (first diff %u), mem diff at %08x\n", seed, n, rv[0], rv[1], ntrA, ntr, k, PO_LO + off);
+        }
+    }
+    /* degenerate boxes (zero / denormal extent, NaN position or offset): the decomp build's semantics */
+    long dg = 0;
+    for (u32 seed = 1; seed <= 20000; seed++) {
+        seedv = seed * 0x8EBC6AF09C88C6E3ull;
+        memset((void *)(uintptr_t)PO_LO, 0, 0x400);
+        const u32 t = PO_LO, H = PO_LO + 0x40, pos = PO_LO + 0x80, E = PO_LO + 0x100, Q = PO_LO + 0x200;
+        M32(t + 4) = H; M32(t + 8) = E; M32(t + 0x1C) = Q; M32(H + 8) = 1; M32(t + 0x20) = 0;
+        for (int c = 0; c < 3; c++) po_put(pos + 4 * c, (hsh(seed, 41) & 1) ? 0.0f : 4.0f * po_u(hsh(seed, 40 + c)));
+        po_box(seed, E, 0, pos, 1);
+        if (hsh(seed, 42) & 1) for (int c = 0; c < 3; c++) po_put(E + 8 + 4 * c, po_get(pos + 4 * c));
+        if (hsh(seed, 43) & 1) for (int r = 0; r < 3; r++) for (int c = 0; c < 3; c++) po_put(E + 0x28 + 0x10 * r + 4 * c, r == c ? 1.0f : 0.0f);
+        if (hsh(seed, 44) & 1) for (int c = 0; c < 3; c++) po_put(E + 0x58 + 4 * c, 0.0f);
+        M32(Q) = 0x55555555u; M32(Q + 4) = 0x66666666u;
+        const u32 ex = (u32)po_ref_box(E, pos, PO_LO + 0x300), exq = M32(PO_LO + 0x300);
+        ntr = 0; ncall = 0; po_t = t;
+        __wrap_func_00363200(t, pos, 0);
+        dg += ex;
+        if ((M32(Q) != ex || M32(Q + 4) != (ex ? exq : 0x66666666u)) && bad++ < 12)
+            printf("363200 DEGENERATE MISMATCH seed %u: hit %u/%u out %08x/%08x\n", seed, ex, M32(Q), exq, M32(Q + 4));
+    }
+    /* 1F9760: every overlap of a 3-word copy */
+    long cp = 0;
+    for (u32 seed = 1; seed <= 20000; seed++) {
+        seedv = seed * 0xE7037ED1A0B428DBull;
+        for (u32 w = 0; w < 0x40; w += 4) M32(PO_LO + w) = hsh(seed, w);
+        const u32 s = PO_LO + 0x10, d = PO_LO + 0x10 + 4 * (int32_t)((hsh(seed, 99) % 9) - 4);
+        memcpy(poS, (void *)(uintptr_t)PO_LO, 0x40);
+        func_001F9760(d, s, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        memcpy(poA, (void *)(uintptr_t)PO_LO, 0x40);
+        memcpy((void *)(uintptr_t)PO_LO, poS, 0x40);
+        __wrap_func_001F9760(d, s);
+        cp++;
+        if (memcmp(poA, (void *)(uintptr_t)PO_LO, 0x40) && bad++ < 12) printf("1F9760 MISMATCH seed %u (d - s %d)\n", seed, (int)(d - s));
+    }
+    printf("func_00363200: %ld updates (%ld switches on, %ld notifies), %ld degenerate (%ld hits); func_001F9760: %ld copies; %ld mismatches\n", n_, hits,
+           calls, 20000L, dg, cp, bad);
+    return bad != 0;
+}
+
+/* ---- func_00587280 ray hit path (translated, with the translated 1F3360 / 1F3260 / 1EF830 chain) vs native: the
+ * game's CCollisionFilter (slot 0x1F3360, key table pairs incl. key 1) or another filter (recording stub writing the
+ * hkBool), shape 0 / set, handle offset +-, rays of random / special floats, the castRay stub recording its arguments
+ * and the stored ray (this+0x20..0x40) and writing the out fraction. The translation's resolve of 0x1F3360 (skipped
+ * natively by design) is dropped from its trace. Compared: memory, trace, f0 bits ---- */
+extern "C" {
+f32 func_00587280(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
+f32 __wrap_func_00587280(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
+}
+static u32 s_rf(u32 a0, u32 a1, u32 a2, u32 a3, u32 t0, u32 t1, u32 t2, u32 t3, f32 f12, f32, f32, f32, f32, f32, f32, f32 f19) {
+    T(0x4F17); T(a1); T(a2); T(a3); T(t0); T(t1); T(t2); T(t3); T(fbits(f12)); T(fbits(f19));
+    const u32 h = hsh(++ncall, a2);
+    *(volatile u8 *)(uintptr_t)a0 = (u8)((h & 3) ? (h >> 8) : 0);
+    return h;
+}
+static u32 s_rc(u32 a0, u32 a1, u32 a2, u32 a3, u32 t0, u32 t1, u32 t2, u32 t3, f32 f12, f32, f32, f32, f32, f32, f32, f32 f19) {
+    T(0xCA57); T(a0); T(a1); T(a2); T(a3); T(t0); T(t1); T(t2); T(t3); T(fbits(f12)); T(fbits(f19));
+    for (u32 k = 0; k < 0x24; k += 4) T(M32(a1 + k));
+    const u32 h = hsh(++ncall, a3);
+    if (h & 1) M32(a3 + 4) = h;
+    return h;
+}
+#define RC_LO 0x00EE0000u
+#define RC_SZ 0x00004000u
+static u8 rcS[RC_SZ], rcA[RC_SZ];
+int test_rc(void) {
+    long bad = 0, n_ = 0, hits = 0;
+    const u32 n = 16;
+    M32(KT_TABLE) = KT_OBJ; M32(KT_OBJ + 4) = n; M32(KT_OBJ + 8) = KT_DATA;
+    for (u32 seed = 1; seed <= 40000; seed++) {
+        seedv = seed * 0xC2B2AE3D27D4EB4Full;
+        if ((seed & 255) == 1)
+            for (u32 i = 0; i < (n + 4) * 8; i++) { const u32 h = hsh(seed, 100 + i); M32(KT_DATA + 4 * i) = (h & 3) ? 0 : 1u << (h >> 27); }
+        for (u32 k = 0; k < RC_SZ; k += 4) M32(RC_LO + k) = (hsh(seed, 50) & 1) ? hk_f(hsh(seed, k)) : (u32)(int32_t)(hsh(seed, k) % 9) * 0x3F000000u;
+        const u32 th = RC_LO, hd = RC_LO + 0x400, flt = RC_LO + 0x800, sh = RC_LO + 0x900, tf = RC_LO + 0xA00, rays = RC_LO + 0xC00, outs = RC_LO + 0x1000;
+        const u32 i = hsh(seed, 1) % 8;
+        const int8_t off = (int8_t)(16 * (int32_t)(hsh(seed, 2) % 5) - 32);
+        const u32 c = hd + 0x40 + (int32_t)off;
+        *(volatile u8 *)(uintptr_t)(hd + 0x45) = 0;   /* keep the handle's own offset byte apart from c's fields */
+        M32(hd + 0x40 + 4) = (M32(hd + 0x44) & 0xFFFF00FFu) | ((u32)(u8)off << 8);
+        M32(th + 4) = rays; M32(th + 8) = flt + 0x14 * ((hsh(seed, 3) & 1) ? 1 : 0); M32(th + 0xC) = outs; M32(th + 0x10) = 16 + 4 * (hsh(seed, 4) % 4);
+        const u32 fo = M32(th + 8);
+        M32(fo) = flt + 0x40;
+        M32(flt + 0x40 + 0xC) = (hsh(seed, 5) % 3) ? 0x001F3360u : 0x00100074u;
+        M32(c) = (hsh(seed, 6) % 6) ? sh : 0;
+        M32(sh) = sh + 0x40; M32(sh + 0x40 + 0x18) = 0x00100078u;
+        M32(c + 8) = tf; M32(c + 0x1C) = hsh(seed, 7) % n;
+        M32(rays + 48 * i + 0x24) = hsh(seed, 8) % n;
+        memcpy(rcS, (void *)(uintptr_t)RC_LO, RC_SZ);
+        u32 rv[2];
+        const f32 fa = 1.5f, fb = -2.25f;
+        for (int v = 0; v < 2; v++) {
+            memcpy((void *)(uintptr_t)RC_LO, rcS, RC_SZ);
+            ntr = 0; ncall = 0; h_sp = 0;
+            rv[v] = fbits((v ? __wrap_func_00587280 : func_00587280)(th, hd + 0x40, i, 0x3333u, 0x4444u, 0x5555u, 0x6666u, 0x7777u, fa, 0, 0, 0, 0, 0, 0, fb));
+            if (!v) {
+                memcpy(rcA, (void *)(uintptr_t)RC_LO, RC_SZ);
+                ntrA = 0;
+                for (u32 k = 0; k < ntr;) {   /* drop the translation's resolve of the CCollisionFilter thunk */
+                    if (tr[k] == 0x5E570000u && k + 1 < ntr && tr[k + 1] == 0x001F3360u) { k += 5; continue; }
+                    trA[ntrA++] = tr[k++];
+                }
+            }
+        }
+        n_++; hits += ncall;
+        if ((rv[0] != rv[1] || memcmp(rcA, (void *)(uintptr_t)RC_LO, RC_SZ) || ntrA != ntr || memcmp(trA, tr, ntr * 4)) && bad++ < 6) {
+            u32 o = 0; while (o < RC_SZ && rcA[o] == ((u8 *)(uintptr_t)RC_LO)[o]) o++;
+            u32 k = 0; while (k < ntr && k < ntrA && trA[k] == tr[k]) k++;
+            printf("587280 MISMATCH seed %u: f0 %08x/%08x trace %u/%u (first diff %u), mem diff at %08x\n", seed, rv[0], rv[1], ntrA, ntr, k, RC_LO + o);
+        }
+    }
+    printf("func_00587280: %ld candidates (%ld stub calls), %ld mismatches\n", n_, hits, bad);
     return bad != 0;
 }

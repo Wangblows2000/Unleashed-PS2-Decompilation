@@ -196,6 +196,12 @@ GAME_WRAPS += func_0028C0A0 func_0028C810
 GAME_WRAPS += func_00537B60
 # 0x525A30 GS point / sprite packet build (bin2asm unit)
 GAME_WRAPS += func_00525A30
+# 0x363200 CIdPostOffice switch-box update (decomp, helpers inlined); 0x1F9760 vec3 copy (decomp: movmem call)
+GAME_WRAPS += func_00363200 func_001F9760
+# 0x587280 Havok ray hit path (bin2asm unit; CCollisionFilter thunk chain 0x1F3360 / 0x1F3260 collapsed)
+GAME_WRAPS += func_00587280
+# 0x53FD00 wavelet block decode: hkaChunkCache sizing statistics (src/platform/dc_hkachunk.c, "hkachunk:" line)
+GAME_WRAPS += func_0053FD00
 GAME_WRAPS += $(if $(SQCHECK),func_0014B650 func_0014B7D0 func_00122000 func_0030A0C0 func_0030A2B0 func_00308580 func_0013EAD0)
 # Variables gamelink (or mips2c under it) reads: only these re-run it. A new variable that reaches gamelink, exported
 # ones included, goes here too. DIAG/WATCH/SQCHECK/FPUDETECT/DBGRING/WDDUMP/PAD change platform objects and the link

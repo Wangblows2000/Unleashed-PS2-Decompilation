@@ -10,7 +10,7 @@ cd "$(dirname "$0")/../.."
 PY=${GAMELINK_PY:-$HOME/src/venv/bin/python}
 if [ ! -e ../../orig/SLUS_218.46 ] || [ ! -x $PY ]; then echo "test_gamefast: SKIP (no ../../orig/SLUS_218.46 or $PY)"; exit 0; fi
 mkdir -p build; T=$(mktemp -d build/test_gamefast.XXXXXX); trap 'rm -rf $T' EXIT   # on disk: /tmp is a shared RAM tmpfs
-for a in 001FF820 001FF930 001FF940 001FF9A0 001E8710 002003A0 0028A8B0 001EF830 001FF1D0 001FF6F0 001FF5E0 001FF6B0 0060C890 0060CB60 0060A860 00289BA0 00289F10 0028D560 0028D5D0 001F7B00 002EA850 002EA860 002D97D0 002EA8B0 002EA8A0 001F7C00 001F7C60 00109E00 0010BBE0 0010C0E0 0010C8A0 000FEA60 00509500 005096A0 005465C0 005469F0 00547380 0028C0A0 0028C150 0028C200 0028C810 00537B60 00525A30; do
+for a in 001FF820 001FF930 001FF940 001FF9A0 001E8710 002003A0 0028A8B0 001EF830 001FF1D0 001FF6F0 001FF5E0 001FF6B0 0060C890 0060CB60 0060A860 00289BA0 00289F10 0028D560 0028D5D0 001F7B00 002EA850 002EA860 002D97D0 002EA8B0 002EA8A0 001F7C00 001F7C60 00109E00 0010BBE0 0010C0E0 0010C8A0 000FEA60 00509500 005096A0 005465C0 005469F0 00547380 0028C0A0 0028C150 0028C200 0028C810 00537B60 00525A30 00363200 00363560 003636C0 003634A0 003634E0 00363520 001F9760 00587280 001F3360 001F3260; do
   $PY tools/bin2asm.py $a > $T/a_$a.cpp
 done
 cp ../../src/asm/asm_func_000E48A0.cpp $T/a_000E48A0.cpp
@@ -68,3 +68,11 @@ neg "packet close REF chain reset" pk 's/        S32(v1 + 0x28) = 0;/        (vo
 neg "GS point packet unsigned conversion split" gp 's/    if (c <= f) { const float d = f - c; return (uint32_t)(int32_t)d | 0x80000000u; }/    (void)c;/'
 neg "GS point packet EE division" gp 's/        if (!S32(0x00873CD0u)) f20 = gf_ee_divf(1.0f, f20);/        if (!S32(0x00873CD0u)) f20 = 1.0f \/ f20;/'
 neg "GS point packet sprite alpha rounding" gp 's/            S32(S32(GP_CUR) + 16) = ((c >> 24) + 1) >> 1;/            S32(S32(GP_CUR) + 16) = (c >> 24) >> 1;/'
+neg "switch-box notify order" po 's/    for (int32_t i = 0; i < 0x80; i++) {/    for (int32_t i = 0x7F; i >= 0; i--) {/'
+neg "switch-box bit re-read after the notify" po 's/        const int st = (S32(w) \& m) != 0;/        const uint32_t w0 = S32(w); const int st = (w0 \& m) != 0;/; s/                S32(w) = S32(w) | m;/                S32(w) = w0 | m;/'
+neg "switch-box decomp NaN sphere compare" po 's/        if (!(dx \* dx + dy \* dy + dz \* dz > F32M(e + 0x14))) {/        if (dx * dx + dy * dy + dz * dz <= F32M(e + 0x14)) {/'
+neg "vec3 copy loads before stores" po 's/^    S32(d) = S32(s);$/    const uint32_t x0 = S32(s), x1 = S32(s + 4), x2 = S32(s + 8); S32(d) = x0; S32(d + 4) = x1; S32(d + 8) = x2; return;/'
+neg "ray transform fused madd" rc 's/        F32M(d + 4 \* r) = acc + dz \* F32M(t + 0x10 \* r + 8);/        F32M(d + 4 * r) = __builtin_fmaf(dz, F32M(t + 0x10 * r + 8), acc);/'
+neg "ray filter hkBool ignored" rc 's/            hit = (int8_t)gf_rc_ret\[0\];/            hit = 1;/'
+neg "ray from point re-read" rc 's/            gf_rc_point(a0 + 0x20, S32(a0 + 4), t);/            gf_rc_point(a0 + 0x20, in, t);/'
+neg "ray castRay plain resolve" rc 's/            gf_ic(\&gf_ic_rc, js)(/            gf_ic_w(\&gf_ic_rc, js, 0)(/'

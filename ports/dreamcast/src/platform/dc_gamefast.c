@@ -961,3 +961,126 @@ uint32_t __wrap_func_00525A30(uint32_t a0, uint32_t a1, uint32_t a2, float f12) 
     }
     return v0;
 }
+
+/* CIdPostOffice switch-box update, decomp func_00363200 (t, pos, office) (src/gameplay/t98_func_00363200.cpp) with its
+ * helpers inlined: 0x363560 (t92: sphere test (py-y)^2 + (px-x)^2 + (pz-z)^2 > r, then 0x3636C0 (s32: pos to box space,
+ * row sums (a0 x + a1 y) + a2 z, then + t), the box test against +-h and t = (lx + hx) / (2 hx) clamped to [0, 1]
+ * into q->b), 0x3634A0 / 0x3634E0 / 0x363520 (s166 / w20: bit i of the set at t+0xC). Boxes are 0x68 B from t+8, out
+ * pairs 8 B from t+0x1C, count t+4 -> +8 (re-read per box); per box: hit -> cnt[id]++ (s8), and t+0x20 == 0 -> q->a =
+ * hit. Then for i < 128: the bit is read; cnt[i] > 0: clear bit -> CIdPostOffice_NotifySwitchId (office, 1, i) when
+ * office, set the bit; r++. Else a set bit -> notify (office, 0, i), clear it. t+0x20 == 1 -> func_00363490 (t).
+ * Returns r. Semantics of the current decomp build: the same comparisons (NaN as the decomp's C), IEEE division,
+ * fp-contract off, the bit re-read in each set / clear after the notify. g67 DR PROF: 363200 0.21 ms/frame, its
+ * helpers 0.16 at night. */
+void CIdPostOffice_NotifySwitchId(uint32_t, int32_t, int32_t);
+void func_00363490(uint32_t);
+__attribute__((optimize("fp-contract=off")))
+int32_t __wrap_func_00363200(uint32_t t, uint32_t a, uint32_t b) {
+    int8_t cnt[0x80];
+    memset(cnt, 0, sizeof cnt);
+    uint32_t e = S32(t + 8), q = S32(t + 0x1C);
+    int32_t r = 0;
+    for (int32_t i = 0; i < (int32_t)S32(S32(t + 4) + 8); i++, e += 0x68, q += 8) {
+        int32_t v = 0;
+        const float dx = F32M(e + 8) - F32M(a), dy = F32M(e + 0xC) - F32M(a + 4), dz = F32M(e + 0x10) - F32M(a + 8);
+        if (!(dx * dx + dy * dy + dz * dz > F32M(e + 0x14))) {
+            float l[3];
+            for (int k = 0; k < 3; k++)
+                l[k] = F32M(e + 0x58 + 4 * k) + (F32M(e + 0x28 + 4 * k) * F32M(a) + F32M(e + 0x38 + 4 * k) * F32M(a + 4) +
+                                                 F32M(e + 0x48 + 4 * k) * F32M(a + 8));
+            const float hx = F32M(e + 0x18);
+            if (!(l[0] < -hx || hx < l[0])) {
+                const float hy = F32M(e + 0x1C);
+                if (!(l[1] < -hy || hy < l[1])) {
+                    const float hz = F32M(e + 0x20);
+                    if (!(l[2] < -hz || hz < l[2])) {
+                        const float tt = (l[0] + hx) / (2.0f * hx);
+                        F32M(q + 4) = tt;
+                        if (tt < 0.0f) F32M(q + 4) = 0.0f;
+                        else if (tt > 1.0f) F32M(q + 4) = 1.0f;
+                        v = 1;
+                    }
+                }
+            }
+        }
+        if (v) cnt[(int16_t)S16(e + 2)]++;
+        if (S32(t + 0x20) == 0) S32(q) = (uint32_t)v;
+    }
+    for (int32_t i = 0; i < 0x80; i++) {
+        const uint32_t w = t + 0xC + 4 * (i >> 5), m = 1u << (i & 31);
+        const int st = (S32(w) & m) != 0;
+        if (cnt[i] > 0) {
+            if (st == 0) {
+                if (b) CIdPostOffice_NotifySwitchId(b, 1, i);
+                S32(w) = S32(w) | m;
+            }
+            r++;
+        } else if (st == 1) {
+            if (b) CIdPostOffice_NotifySwitchId(b, 0, i);
+            S32(w) = S32(w) & ~m;
+        }
+    }
+    if (S32(t + 0x20) == 1) func_00363490(t);
+    return r;
+}
+/* func_001F9760 (dst, src): 3-word copy (w4_vec3_copy instance 0; the decomp's struct assignment compiles to a
+ * __movmemSI12_i4 call). Word by word, each load then its store, as the original MIPS (lwc1 / swc1 pairs), so
+ * overlapping copies match it.
+ * 876 callers; g75 DR PROF 0.14 ms/frame + movmem. */
+void __wrap_func_001F9760(uint32_t d, uint32_t s) {
+    S32(d) = S32(s);
+    S32(d + 4) = S32(s + 4);
+    S32(d + 8) = S32(s + 8);
+}
+
+/* func_00587280 (this, handle, i): hkpWorldRayCaster::addBroadPhaseHandle (bin2asm unit; 0x611EC0 calls it per
+ * broadphase candidate). collidable c = handle + (s8) handle[5]; shape = c[0]; out o = this[0xC] + this[0x10] * i;
+ * shape 0: return o[1]. Filter this[8], ray input in = this[4] + 48 i: filter vtable +0xC (hkBool by hidden pointer;
+ * (ret, filter, in, c)). The game's CCollisionFilter slot word 0x1F3360 (thunk this - 0x14 -> 0x1F3260: ret =
+ * func_001EF830 (filter - 0x14, in[0x24], c[0x1C])) is called natively; any other filter takes the translated
+ * computed call (wide resolve with a1's upper half, as the translation). Byte 0: return o[1]. Else, transform t =
+ * c[8]: this+0x20 = R (this[4] point - t+0x30), this+0x30 = R (in+0x10 point - t+0x30), each row (dx r0 + dy r1) + dz r2
+ * with every product and sum rounded (EE MUL / ADDA / MADD as the translation), +0x2C / +0x3C = 0, +0x40 = in[0x24];
+ * then shape vtable +0x18 (shape, this + 0x20, c, o) computed. Returns o[1] read after the calls. t0-t3 / f12-f19
+ * pass through as the translation's. g67: 587280 0.15 DR / 0.27 night ms/frame + 1F3360 / 1F3260 thunks 0.07-0.1. */
+#define GF_FILTER_THUNK 0x001F3360u
+static gf_ic_t gf_ic_rf, gf_ic_rc;
+static volatile uint8_t gf_rc_ret[16] __attribute__((aligned(16)));   /* the filter's hkBool (translated filters) */
+__attribute__((optimize("fp-contract=off")))
+static inline void gf_rc_point(uint32_t d, uint32_t p, uint32_t t) {
+    const float dx = F32M(p) - F32M(t + 0x30), dy = F32M(p + 4) - F32M(t + 0x34), dz = F32M(p + 8) - F32M(t + 0x38);
+    for (uint32_t r = 0; r < 3; r++) {
+        const float x = dx * F32M(t + 0x10 * r), y = dy * F32M(t + 0x10 * r + 4);
+        const float acc = x + y;
+        F32M(d + 4 * r) = acc + dz * F32M(t + 0x10 * r + 8);
+    }
+    S32(d + 0xC) = 0;
+}
+__attribute__((optimize("fp-contract=off")))
+float __wrap_func_00587280(GF_ARGS) {
+    const uint32_t c = a1 + (uint32_t)(int32_t)S8(a1 + 5), shape = S32(c);
+    const uint32_t o = S32(a0 + 0xC) + S32(a0 + 0x10) * a2;
+    if (shape) {
+        const uint32_t flt = S32(a0 + 8), in = S32(a0 + 4) + a2 * 48, jt = S32(S32(flt) + 0xC);
+        uint32_t frame[4] = { 0, 0, 0, 0 };
+        int8_t hit;
+        if (jt == GF_FILTER_THUNK) {
+            hit = (int8_t)(uint8_t)__wrap_func_001EF830(flt - 0x14, S32(in + 0x24), S32(c + 0x1C));
+        } else {
+            dc_mips_argsp = (uint32_t)(uintptr_t)frame;
+            gf_ic_w(&gf_ic_rf, jt, (uint32_t)((int32_t)flt >> 31))((uint32_t)(uintptr_t)gf_rc_ret, flt, in, c, t0, t1, t2, t3, f12, f13, f14,
+                                                                  f15, f16, f17, f18, f19);
+            hit = (int8_t)gf_rc_ret[0];
+        }
+        if (hit) {
+            const uint32_t t = S32(c + 8);
+            gf_rc_point(a0 + 0x20, S32(a0 + 4), t);
+            gf_rc_point(a0 + 0x30, in + 0x10, t);
+            S32(a0 + 0x40) = S32(in + 0x24);
+            const uint32_t js = S32(S32(shape) + 0x18);
+            dc_mips_argsp = (uint32_t)(uintptr_t)frame;
+            gf_ic(&gf_ic_rc, js)(shape, a0 + 0x20, c, o, t0, t1, t2, t3, f12, f13, f14, f15, f16, f17, f18, f19);
+        }
+    }
+    return F32M(o + 4);
+}
