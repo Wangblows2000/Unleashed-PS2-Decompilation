@@ -446,9 +446,15 @@ Prelit mesh batches (c7a466da, d8dd38e2) skip the UNPACK copies and dc_vu1_run: 
   gathered as unpack_fast writes them (V3 lane 3 = 0; 16-bit fields sign- / zero-extended; V2 lanes 2 / 3 = 0) into a
   local input buffer, `dc_vu1n_sd_lit` runs batch_k from it (the VIF codes, the VU-memory UNPACKs and dc_vu1_run
   skipped).  Counters as P.
+- dc_vu1_native2.c programs (no-clip 6acba9e3 shape P, db955cfa / fa46111f shape L; environment-mapped 61ab6261 shape
+  L): their kernels' register tails read VU memory past the batch, so SD writes the input there as unpack_fast would
+  and calls the kernel directly (the VIF codes one by one, the UNPACK dispatch and dc_vu1_run skipped); their
+  hand-back limits (n <= 35 / 26, packet below 1024) are checked first.  Host corpora: `corpus_nc.vmc` /
+  `corpus_em.vmc` (mesh_corpus.py --state 0x2000 / 0x10, rules in tests/vu1/sd.mk).
 - Not written: VU memory [TOP, TOP+2+3n) (the batch input; read by nothing after the program).
 - Counters: `VU1SD:` lines (dc_vu1_report): matched, taken (vertices, culled, near-plane batches and their clipped
-  triangles), declined entry / shape / guess / const / near / xy; skinned and lit taken (vertices), declined.
+  triangles), declined entry / shape / guess / const / near / xy; skinned, lit and no-clip / env taken (vertices),
+  declined.
 - Tests: `tools/memguard.sh 3000 make -f tests/vu1/sd.mk -j2 sdtest` (host; tests/vu1/sdcmp.c): corpus, corpus_close,
   dr / dr_close (Dragon Road stg041 chips: 285 meshes, 7,783 c7a466da batches, 5.5 vertices per batch) through
   dc_vu1_vif1_run without and with dc_sd.o: GIF stream, VU1 registers, counters and VU1 memory outside the SD input

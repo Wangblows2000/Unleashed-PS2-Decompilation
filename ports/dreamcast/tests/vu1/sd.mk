@@ -6,16 +6,28 @@
 # SD_CORPORA built by mesh_corpus.py (build-vu1/meshes/dr*.vmc: Dragon Road stg041 chips, see docs/VU1.md).
 include tests/vu1/Makefile
 .DEFAULT_GOAL := sdtest
-SD_CORPORA ?= $(wildcard $(B)/meshes/corpus.vmc $(B)/meshes/corpus_close.vmc $(B)/meshes/dr.vmc $(B)/meshes/dr_close.vmc)
+SD_CORPORA ?= $(wildcard $(B)/meshes/corpus.vmc $(B)/meshes/corpus_close.vmc $(B)/meshes/dr.vmc $(B)/meshes/dr_close.vmc \
+  $(B)/meshes/corpus_nc.vmc $(B)/meshes/corpus_em.vmc)
 SDDEP := $(VU1_SRC)/dc_vu1.h $(VU1_SRC)/dc_vu1_rt.h $(VU1_SRC)/dc_sd.h $(VU1_SRC)/dc_vu1_ta.h
+# the corpus models in render state 0x2000 (no-clip programs 6acba9e3 / db955cfa / fa46111f, dc_vu1_native2.c) and
+# 0x10 (environment-mapped 61ab6261): make -f tests/vu1/sd.mk build-vu1/meshes/corpus_nc.vmc build-vu1/meshes/corpus_em.vmc
+$(B)/meshes/corpus_nc.vmc: tests/vu1/mesh_corpus.py $(addprefix $(U)/,$(MESH_MODELS))
+	@mkdir -p $(B)/meshes
+	$(PY) tests/vu1/mesh_corpus.py $@ --state 0x2000 $(MESH_MODELS)
+$(B)/meshes/corpus_em.vmc: tests/vu1/mesh_corpus.py $(addprefix $(U)/,$(MESH_MODELS))
+	@mkdir -p $(B)/meshes
+	$(PY) tests/vu1/mesh_corpus.py $@ --state 0x10 $(MESH_MODELS)
+$(B)/obj/dc_vu1_native2.o: $(VU1_SRC)/dc_vu1_native2.c $(VU1_SRC)/dc_vu1.h $(VU1_SRC)/dc_vu1_rt.h
+	@mkdir -p $(B)/obj
+	$(CC) $(CFL) -Wall -c $< -o $@
 $(B)/obj/dc_vu1.o: $(VU1_SRC)/dc_sd.h
 $(B)/obj/dc_sd_t.o: $(VU1_SRC)/dc_sd.c $(SDDEP)
 	@mkdir -p $(B)/obj
 	$(CC) $(CFL) -DDC_SD_TEST -Wall -c $< -o $@
-$(B)/sdcmp_off: tests/vu1/sdcmp.c tests/vu1/vmc.c tests/vu1/vmc.h $(SDDEP) $(GENO) $(B)/obj/dc_vu1.o $(B)/obj/dc_vu1_native.o
-	$(CC) $(CFL) -DVMC_VIF1RUN -o $@ tests/vu1/sdcmp.c tests/vu1/vmc.c $(GENO) $(B)/obj/dc_vu1.o $(B)/obj/dc_vu1_native.o -lm
-$(B)/sdcmp_on: tests/vu1/sdcmp.c tests/vu1/vmc.c tests/vu1/vmc.h $(SDDEP) $(GENO) $(B)/obj/dc_vu1.o $(B)/obj/dc_vu1_native.o $(B)/obj/dc_sd_t.o
-	$(CC) $(CFL) -DVMC_VIF1RUN -DDC_SD_TEST -o $@ tests/vu1/sdcmp.c tests/vu1/vmc.c $(GENO) $(B)/obj/dc_vu1.o $(B)/obj/dc_vu1_native.o $(B)/obj/dc_sd_t.o -lm
+$(B)/sdcmp_off: tests/vu1/sdcmp.c tests/vu1/vmc.c tests/vu1/vmc.h $(SDDEP) $(GENO) $(B)/obj/dc_vu1.o $(B)/obj/dc_vu1_native.o $(B)/obj/dc_vu1_native2.o
+	$(CC) $(CFL) -DVMC_VIF1RUN -o $@ tests/vu1/sdcmp.c tests/vu1/vmc.c $(GENO) $(B)/obj/dc_vu1.o $(B)/obj/dc_vu1_native.o $(B)/obj/dc_vu1_native2.o -lm
+$(B)/sdcmp_on: tests/vu1/sdcmp.c tests/vu1/vmc.c tests/vu1/vmc.h $(SDDEP) $(GENO) $(B)/obj/dc_vu1.o $(B)/obj/dc_vu1_native.o $(B)/obj/dc_vu1_native2.o $(B)/obj/dc_sd_t.o
+	$(CC) $(CFL) -DVMC_VIF1RUN -DDC_SD_TEST -o $@ tests/vu1/sdcmp.c tests/vu1/vmc.c $(GENO) $(B)/obj/dc_vu1.o $(B)/obj/dc_vu1_native.o $(B)/obj/dc_vu1_native2.o $(B)/obj/dc_sd_t.o -lm
 sdtest: $(B)/sdcmp_off $(B)/sdcmp_on
 	@mkdir -p $(B)/sd
 	@set -e; for c in $(SD_CORPORA); do n=$$(basename $$c .vmc); \
@@ -29,10 +41,10 @@ sdtest: $(B)/sdcmp_off $(B)/sdcmp_on
 	done; rm -f $(B)/sd/*.off $(B)/sd/*.on $(B)/sd/*.onP
 # the same with the direct TA path on (tests/vu1/ta_stub.c: gs_pvr_vu_* over a RAM pool): TA entries + call sequence,
 # GIF (init packets, library XGKICKs), registers, counters per mesh
-$(B)/sdcmp_off_ta: tests/vu1/sdcmp.c tests/vu1/ta_stub.c tests/vu1/vmc.c tests/vu1/vmc.h $(SDDEP) $(GENO) $(B)/obj/dc_vu1.o $(B)/obj/dc_vu1_native.o
-	$(CC) $(CFL) -DVMC_VIF1RUN -DSD_TA -o $@ tests/vu1/sdcmp.c tests/vu1/ta_stub.c tests/vu1/vmc.c $(GENO) $(B)/obj/dc_vu1.o $(B)/obj/dc_vu1_native.o -lm
-$(B)/sdcmp_on_ta: tests/vu1/sdcmp.c tests/vu1/ta_stub.c tests/vu1/vmc.c tests/vu1/vmc.h $(SDDEP) $(GENO) $(B)/obj/dc_vu1.o $(B)/obj/dc_vu1_native.o $(B)/obj/dc_sd_t.o
-	$(CC) $(CFL) -DVMC_VIF1RUN -DSD_TA -DDC_SD_TEST -o $@ tests/vu1/sdcmp.c tests/vu1/ta_stub.c tests/vu1/vmc.c $(GENO) $(B)/obj/dc_vu1.o $(B)/obj/dc_vu1_native.o $(B)/obj/dc_sd_t.o -lm
+$(B)/sdcmp_off_ta: tests/vu1/sdcmp.c tests/vu1/ta_stub.c tests/vu1/vmc.c tests/vu1/vmc.h $(SDDEP) $(GENO) $(B)/obj/dc_vu1.o $(B)/obj/dc_vu1_native.o $(B)/obj/dc_vu1_native2.o
+	$(CC) $(CFL) -DVMC_VIF1RUN -DSD_TA -o $@ tests/vu1/sdcmp.c tests/vu1/ta_stub.c tests/vu1/vmc.c $(GENO) $(B)/obj/dc_vu1.o $(B)/obj/dc_vu1_native.o $(B)/obj/dc_vu1_native2.o -lm
+$(B)/sdcmp_on_ta: tests/vu1/sdcmp.c tests/vu1/ta_stub.c tests/vu1/vmc.c tests/vu1/vmc.h $(SDDEP) $(GENO) $(B)/obj/dc_vu1.o $(B)/obj/dc_vu1_native.o $(B)/obj/dc_vu1_native2.o $(B)/obj/dc_sd_t.o
+	$(CC) $(CFL) -DVMC_VIF1RUN -DSD_TA -DDC_SD_TEST -o $@ tests/vu1/sdcmp.c tests/vu1/ta_stub.c tests/vu1/vmc.c $(GENO) $(B)/obj/dc_vu1.o $(B)/obj/dc_vu1_native.o $(B)/obj/dc_vu1_native2.o $(B)/obj/dc_sd_t.o -lm
 sdtest_ta: $(B)/sdcmp_off_ta $(B)/sdcmp_on_ta
 	@mkdir -p $(B)/sd
 	@set -e; for c in $(SD_CORPORA); do n=$$(basename $$c .vmc); \

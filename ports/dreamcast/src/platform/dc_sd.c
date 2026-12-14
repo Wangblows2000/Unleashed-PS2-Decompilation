@@ -447,13 +447,43 @@ AI int sd_skin(dc_vu1_t *v, const dc_sd_batch_t *b, const int two) {
 }
 static int sd_51e3322a(dc_vu1_t *v, const dc_sd_batch_t *b) { return sd_skin(v, b, 1); }
 static int sd_3c86d23c(dc_vu1_t *v, const dc_sd_batch_t *b) { return sd_skin(v, b, 0); }
-/* shape L: the three streams gathered as the UNPACKs write them (V3: lane 3 = 0; V3-16 / V2-16 sign- or zero-extended,
- * V2: lanes 2 / 3 = 0) into a local input buffer (header, tag, 3 qwords per vertex), the native kernel run from it
- * (the UNPACKs into VU memory, the VIF codes one by one and dc_vu1_run skipped) */
+/* the batch's input (header, tag, 3 qwords per vertex) written to d as the UNPACKs write it (unpack_fast): V3 lane 3 = 0,
+ * V4-8 / V3-16 / V2-16 sign- or zero-extended, V2 lanes 2 / 3 = 0 */
+static void sd_gather(uint32_t *d, const dc_sd_batch_t *b) {
+    typedef int16_t __attribute__((may_alias)) s16a;
+    typedef uint16_t __attribute__((may_alias)) u16a;
+    typedef int8_t __attribute__((may_alias)) s8a;
+    const uint32_t n = b->n, f = b->fmt;
+    for (int k = 0; k < 4; k++) { d[k] = b->hdr[k]; d[4 + k] = b->tag[k]; }
+    d += 8;
+    const uint32_t *ps = b->pos, *ns = b->col, *us = b->uv;
+    const s16a *nh = (const s16a *)b->col; const u16a *nu = (const u16a *)b->col;
+    const s8a *cs = (const s8a *)b->col; const uint8_t *cu = (const uint8_t *)b->col;
+    const s16a *uh = (const s16a *)b->uv; const u16a *uu = (const u16a *)b->uv;
+    for (uint32_t i = 0; i < n; i++, d += 12) {
+        d[0] = ps[3 * i]; d[1] = ps[3 * i + 1]; d[2] = ps[3 * i + 2]; d[3] = 0;
+        if (!(f & DC_SD_SHAPE_L)) {                               /* V4-8 colour */
+            if (f & DC_SD_COL_USN) { d[4] = cu[4 * i]; d[5] = cu[4 * i + 1]; d[6] = cu[4 * i + 2]; d[7] = cu[4 * i + 3]; }
+            else { d[4] = (uint32_t)(int32_t)cs[4 * i]; d[5] = (uint32_t)(int32_t)cs[4 * i + 1];
+                   d[6] = (uint32_t)(int32_t)cs[4 * i + 2]; d[7] = (uint32_t)(int32_t)cs[4 * i + 3]; }
+        } else {                                                  /* V3-32 / V3-16 normal */
+            if (!(f & DC_SD_N16)) { d[4] = ns[3 * i]; d[5] = ns[3 * i + 1]; d[6] = ns[3 * i + 2]; }
+            else if (f & DC_SD_N_USN) { d[4] = nu[3 * i]; d[5] = nu[3 * i + 1]; d[6] = nu[3 * i + 2]; }
+            else { d[4] = (uint32_t)(int32_t)nh[3 * i]; d[5] = (uint32_t)(int32_t)nh[3 * i + 1]; d[6] = (uint32_t)(int32_t)nh[3 * i + 2]; }
+            d[7] = 0;
+        }
+        if (!(f & DC_SD_UV16)) { d[8] = us[2 * i]; d[9] = us[2 * i + 1]; }
+        else if (f & DC_SD_UV_USN) { d[8] = uu[2 * i]; d[9] = uu[2 * i + 1]; }
+        else { d[8] = (uint32_t)(int32_t)uh[2 * i]; d[9] = (uint32_t)(int32_t)uh[2 * i + 1]; }
+        d[10] = 0; d[11] = 0;
+    }
+}
+/* shape L (41493c4e / 5914e443): the input gathered into a local buffer, the native kernel run from it (the UNPACKs
+ * into VU memory, the VIF codes one by one and dc_vu1_run skipped) */
 static dc_vq_t lbuf[2 + 3 * SD_NV] __attribute__((aligned(32)));
 static __attribute__((noinline)) int sd_lit(dc_vu1_t *v, const dc_sd_batch_t *b, const int itof) {
     if (!(b->fmt & DC_SD_SHAPE_L)) return 0;
-    const uint32_t n = b->n, f = b->fmt;
+    const uint32_t n = b->n;
 #ifdef DC_SD_TEST
     if (dc_sd_off) return 0;
     if (dc_sd_poison_pre)
@@ -461,25 +491,7 @@ static __attribute__((noinline)) int sd_lit(dc_vu1_t *v, const dc_sd_batch_t *b,
             for (int k = 0; k < 4; k++) v->mem[i].u[k] = 0x7F7F03FFu;
 #endif
     if (n > SD_NV) { dc_sd_stats.l_declined++; return 0; }
-    typedef int16_t __attribute__((may_alias)) s16a;
-    typedef uint16_t __attribute__((may_alias)) u16a;
-    uint32_t *d = lbuf[0].u;
-    for (int k = 0; k < 4; k++) { d[k] = b->hdr[k]; d[4 + k] = b->tag[k]; }
-    d += 8;
-    const uint32_t *ps = b->pos, *ns = b->col, *us = b->uv;
-    const s16a *nh = (const s16a *)b->col; const u16a *nu = (const u16a *)b->col;
-    const s16a *uh = (const s16a *)b->uv; const u16a *uu = (const u16a *)b->uv;
-    for (uint32_t i = 0; i < n; i++, d += 12) {
-        d[0] = ps[3 * i]; d[1] = ps[3 * i + 1]; d[2] = ps[3 * i + 2]; d[3] = 0;
-        if (!(f & DC_SD_N16)) { d[4] = ns[3 * i]; d[5] = ns[3 * i + 1]; d[6] = ns[3 * i + 2]; }
-        else if (f & DC_SD_N_USN) { d[4] = nu[3 * i]; d[5] = nu[3 * i + 1]; d[6] = nu[3 * i + 2]; }
-        else { d[4] = (uint32_t)(int32_t)nh[3 * i]; d[5] = (uint32_t)(int32_t)nh[3 * i + 1]; d[6] = (uint32_t)(int32_t)nh[3 * i + 2]; }
-        d[7] = 0;
-        if (!(f & DC_SD_UV16)) { d[8] = us[2 * i]; d[9] = us[2 * i + 1]; }
-        else if (f & DC_SD_UV_USN) { d[8] = uu[2 * i]; d[9] = uu[2 * i + 1]; }
-        else { d[8] = (uint32_t)(int32_t)uh[2 * i]; d[9] = (uint32_t)(int32_t)uh[2 * i + 1]; }
-        d[10] = 0; d[11] = 0;
-    }
+    sd_gather(lbuf[0].u, b);
     if (dc_vu1n_sd_lit(v, lbuf, b->pc, itof) >= 0) { dc_sd_stats.l_declined++; return 0; }
     dc_sd_stats.l_taken++; dc_sd_stats.l_verts += n;
 #ifdef DC_SD_TEST
@@ -487,11 +499,39 @@ static __attribute__((noinline)) int sd_lit(dc_vu1_t *v, const dc_sd_batch_t *b,
 #endif
     return -1;
 }
+/* dc_vu1_native2.c's kernels (no-clip 6acba9e3 shape P, db955cfa / fa46111f shape L; 61ab6261 shape L) read VU memory,
+ * also past the batch (the register tail of their software pipeline): the input is written there as the UNPACKs
+ * write it and the kernel called directly (the VIF codes one by one, the UNPACK dispatch and dc_vu1_run skipped).
+ * lim / the packet below 1024: their hand-back limits, checked first; a later hand-back declines (the per-code path
+ * writes the same words again and runs the program). */
+extern int dc_vu1n_61ab6261(dc_vu1_t *v, uint32_t pc) __attribute__((weak));
+extern int dc_vu1n_6acba9e3(dc_vu1_t *v, uint32_t pc) __attribute__((weak));
+extern int dc_vu1n_db955cfa(dc_vu1_t *v, uint32_t pc) __attribute__((weak));
+extern int dc_vu1n_fa46111f(dc_vu1_t *v, uint32_t pc) __attribute__((weak));
+static __attribute__((noinline)) int sd_vm(dc_vu1_t *v, const dc_sd_batch_t *b, int (*const fn)(dc_vu1_t *, uint32_t),
+                                           const uint32_t lit, const uint32_t lim) {
+    if (!fn || (b->fmt & (DC_SD_SHAPE_S | DC_SD_SHAPE_L)) != lit) return 0;
+#ifdef DC_SD_TEST
+    if (dc_sd_off) return 0;
+#endif
+    const uint32_t n = b->n, top = b->top;
+    if (n > lim || top + 113 + 3 * n > 1024) { dc_sd_stats.v_declined++; return 0; }
+    sd_gather(v->mem[top].u, b);
+    if (fn(v, b->pc) >= 0) { dc_sd_stats.v_declined++; return 0; }
+    dc_sd_stats.v_taken++; dc_sd_stats.v_verts += n;
+    return -1;
+}
+static int sd_6acba9e3(dc_vu1_t *v, const dc_sd_batch_t *b) { return sd_vm(v, b, dc_vu1n_6acba9e3, 0, 35); }
+static int sd_db955cfa(dc_vu1_t *v, const dc_sd_batch_t *b) { return sd_vm(v, b, dc_vu1n_db955cfa, DC_SD_SHAPE_L, 35); }
+static int sd_fa46111f(dc_vu1_t *v, const dc_sd_batch_t *b) { return sd_vm(v, b, dc_vu1n_fa46111f, DC_SD_SHAPE_L, 35); }
+static int sd_61ab6261(dc_vu1_t *v, const dc_sd_batch_t *b) { return sd_vm(v, b, dc_vu1n_61ab6261, DC_SD_SHAPE_L, 26); }
 static int sd_41493c4e(dc_vu1_t *v, const dc_sd_batch_t *b) { return sd_lit(v, b, 0); }
 static int sd_5914e443(dc_vu1_t *v, const dc_sd_batch_t *b) { return sd_lit(v, b, 1); }
 
 const dc_sd_prog_t dc_sd_progs[] = { { 0xc7a466dau, sd_c7a466da }, { 0xd8dd38e2u, sd_d8dd38e2 }, { 0x51e3322au, sd_51e3322a },
-                                     { 0x3c86d23cu, sd_3c86d23c }, { 0x41493c4eu, sd_41493c4e }, { 0x5914e443u, sd_5914e443 } };
+                                     { 0x3c86d23cu, sd_3c86d23c }, { 0x41493c4eu, sd_41493c4e }, { 0x5914e443u, sd_5914e443 },
+                                     { 0x6acba9e3u, sd_6acba9e3 }, { 0xdb955cfau, sd_db955cfa }, { 0xfa46111fu, sd_fa46111f },
+                                     { 0x61ab6261u, sd_61ab6261 } };
 const unsigned dc_sd_nprogs = sizeof dc_sd_progs / sizeof dc_sd_progs[0];
 
 void dc_sd_report(void) {
@@ -501,8 +541,9 @@ void dc_sd_report(void) {
            (unsigned long)s->matched, (unsigned long)s->taken, (unsigned long)s->verts, (unsigned long)s->culled,
            (unsigned long)s->near, (unsigned long)s->polys, (unsigned long)s->d_entry, (unsigned long)s->d_shape,
            (unsigned long)s->d_guess, (unsigned long)s->d_const, (unsigned long)s->d_near, (unsigned long)s->d_xy);
-    printf("VU1SD: skinned taken %lu (%lu v) declined %lu | lit taken %lu (%lu v) declined %lu\n", (unsigned long)s->s_taken,
-           (unsigned long)s->s_verts, (unsigned long)s->s_declined, (unsigned long)s->l_taken, (unsigned long)s->l_verts,
-           (unsigned long)s->l_declined);
+    printf("VU1SD: skinned taken %lu (%lu v) declined %lu | lit taken %lu (%lu v) declined %lu | no-clip / env taken %lu (%lu v)"
+           " declined %lu\n", (unsigned long)s->s_taken, (unsigned long)s->s_verts, (unsigned long)s->s_declined,
+           (unsigned long)s->l_taken, (unsigned long)s->l_verts, (unsigned long)s->l_declined, (unsigned long)s->v_taken,
+           (unsigned long)s->v_verts, (unsigned long)s->v_declined);
 }
 #endif

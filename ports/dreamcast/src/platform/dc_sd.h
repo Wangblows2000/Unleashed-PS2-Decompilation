@@ -15,6 +15,8 @@
  * Shape L (lit 41493c4e / 5914e443; fmt DC_SD_SHAPE_L): shape P with the third UNPACK V3-32 / V3-16 normals -> TOP+3
  * (col points at them; DC_SD_N16, DC_SD_N_USN); gathered as the UNPACKs write VU memory into a local input buffer and
  * run by the native kernel from there (dc_vu1n_sd_lit); TOPS / ITOP set first as for S.
+ * dc_vu1_native2.c's programs (no-clip 6acba9e3 P, db955cfa / fa46111f L; env-mapped 61ab6261 L): their kernels read
+ * past the batch in VU memory, so the input is written there as the UNPACKs would and the kernel called directly.
  * Return -1: done.  0: declined before any state change -- dc_vu1.c then runs the batch code by code as before.
  * Runs in the VU FPSCR (RZ|DN, dc_vu1_caller_fp available), as a kernel inside dc_vu1_run. */
 #ifndef DC_SD_H
@@ -39,10 +41,11 @@ void dc_sd_report(void) __attribute__((weak));                     /* "VU1SD:" c
 /* counters (dc_sd.c): matched = handler calls; taken; declined by reason; culled = taken batches dropped whole;
  * near = taken batches with a vertex outside (VF16.w, VF17.w) (the near-plane path), polys = their clipped triangles;
  * d_guess = declined because the kernel would first ask the off-target query or start in library mode (its state from
- * the last batch); s_* / l_* = shape S (skinned) / L (lit) batches taken / their vertices / declined (by the kernel) */
+ * the last batch); s_* / l_* / v_* = shape S (skinned) / L (lit) / VU-memory (no-clip, env) batches taken / their
+ * vertices / declined */
 typedef struct {
     uint32_t matched, taken, d_entry, d_shape, d_guess, d_const, d_near, d_xy, culled, verts, near, polys, s_taken, s_verts, s_declined,
-             l_taken, l_verts, l_declined;
+             l_taken, l_verts, l_declined, v_taken, v_verts, v_declined;
 } dc_sd_stats_t;
 extern dc_sd_stats_t dc_sd_stats;
 #ifdef DC_SD_TEST
