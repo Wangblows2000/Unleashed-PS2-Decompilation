@@ -150,6 +150,9 @@ GAME_WRAPS += func_006AE8C8 func_006AE668 func_006AB8B8 func_006AB278 func_006AB
 GAME_WRAPS += func_006B1360 func_006B13D0 func_006B16B8 func_006B0F48 func_006B17A0 func_006B1E90 func_006B2CD0 func_006B2E70
 # ADXT_Finish AIXP_Finish (the last Finish destroys objects without the wrapped Destroy: native slots released first)
 GAME_WRAPS += func_006A4168 func_006B09C0
+# native exact replacements of hot small game functions (src/platform/dc_gamefast.c, host test th-gamefast):
+# 0x1FF820 bitset<128>x2 map comparator (with its per-bit test 0x1FF940), 0x28A8B0 CSD vertex colour tint
+GAME_WRAPS += func_001FF820 func_0028A8B0
 GAME_WRAPS += $(if $(SQCHECK),func_0014B650 func_0014B7D0 func_00122000 func_0030A0C0 func_0030A2B0 func_00308580 func_0013EAD0)
 # Variables gamelink (or mips2c under it) reads: only these re-run it. A new variable that reaches gamelink, exported
 # ones included, goes here too. DIAG/WATCH/SQCHECK/FPUDETECT/DBGRING/WDDUMP/PAD change platform objects and the link
@@ -287,7 +290,7 @@ test_mmi: tools/test_mmi.py tools/mips2c.py
 # Host test bundle (docs/TESTING.md): the host-side regression tests that need no emulator (translator rules, VU0/MMI,
 # VU1 runtime, SE bank, ADXF/inflate, VMU fs, M1V decoder, heap release, zram codec, EE scheduler). Minutes, no game
 # build (reads the converted assets and ~/Desktop/game). tools/gates.sh runs `make -k test-host`.
-TEST_HOST = test_vu0 test_mmi test_sebank test th-vu1rt th-vif1 th-mem th-vmu th-gdrom th-movie th-rules th-eesched
+TEST_HOST = test_vu0 test_mmi test_sebank test th-vu1rt th-vif1 th-mem th-vmu th-gdrom th-movie th-rules th-eesched th-gamefast
 test-host: $(TEST_HOST)
 th-vu1rt:
 	$(MAKE) -f tests/vu1/Makefile build-vu1/vu1_rt
@@ -312,7 +315,10 @@ th-rules:
 	python3 tests/translator/test_rules.py && python3 tests/mem/test_family_index.py
 th-eesched:
 	python3 tests/audit/eesched/run.py --quick
-.PHONY: test-host test_mmi th-vu1rt th-vif1 th-mem th-vmu th-gdrom th-movie th-rules th-eesched
+# native game-function replacements (src/platform/dc_gamefast.c) == the translated originals (bin2asm + mips2c)
+th-gamefast:
+	sh tests/asm_c/test_gamefast.sh
+.PHONY: test-host test_mmi th-vu1rt th-vif1 th-mem th-vmu th-gdrom th-movie th-rules th-eesched th-gamefast
 
 # ---------------- reproducible GDI pipeline (all translation/conversion at build time) ----------------
 # make gdi   : extract -> convert assets -> translate+compile+link game code -> pack disc -> GDI -> validate

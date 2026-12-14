@@ -1,6 +1,6 @@
 ! VU1 native kernels, pass 2 (dc_vu1_native.c): per vertex clip = MVP * (pos, 1), Q, ST, screen, guard band,
 ! fog, backface (ADC), XYZF2, prelit colour copy.  Float operations in the VU program's order (RZ set by dc_vu1_run).
-! int vu1n_p2_<v>(vu1n_p2_t *a): 0 = batch written, 1 = a vertex is outside the guard band (nothing but the GIF
+! int vu1n_p2_<v>(vu1n_p2_t *a): 0 = batch written, 1 = a vertex has w outside the guard band (nothing but the GIF
 ! area and the skin records written: the caller runs the translated program).  a: K, in, rec, out, n, M, -, -,
 ! h[8] (a0 a1 a2 b0 b1 b2 cs q).  rec (skinned, 32 B / vertex, 8-byte aligned): A, B bone rows (C), N, P; N written here (exact variants:
 ! the skin of each vertex in the XF bank, so a guard-band exit wastes no later vertex) or by the C pass (FTRV variants).
@@ -372,8 +372,9 @@
 	ftrc	fr4,fpul
 	sts	fpul,r3
 .else
-	! ---- screen x y w, guard band VF16 < s < VF17 on x y w; screen z, fog = VF24.w + VF25.w * Q: the constants as
-	! FMOV.D pairs into DR6 (DR4 for the last), the operations as one constant at a time (FPSCR.SZ = 1 throughout)
+	! ---- screen x y w, guard band VF16.w < w < VF17.w (x / y beyond the guard band: batch(), the TA clips them);
+	! screen z, fog = VF24.w + VF25.w * Q: the constants as FMOV.D pairs into DR6 (DR4 for the last), the operations
+	! as one constant at a time (FPSCR.SZ = 1 throughout)
 	fschg
 	fmov	@r12+,dr6
 	fmul	fr6,fr0
@@ -385,16 +386,8 @@
 	fadd	fr7,fr1
 	fmov	@r12+,dr6
 	fmul	fr6,fr3
-	fcmp/gt	fr7,fr0
-	bf	1f
+	add	#8,r12
 	fmov	@r12+,dr6
-	fcmp/gt	fr0,fr6
-	bf	1f
-	fcmp/gt	fr7,fr1
-	bf	1f
-	fmov	@r12+,dr6
-	fcmp/gt	fr1,fr6
-	bf	1f
 	fcmp/gt	fr7,fr3
 	bf	1f
 	fmov	@r12+,dr6
@@ -462,7 +455,7 @@
 	sts	fpul,r0
 	mov.l	r0,@(40,r7)
 .else
-	! ---- XYZF2: FTOI4 x y z (FTRC: saturating; x y inside the guard band), fog | ADC
+	! ---- XYZF2: FTOI4 x y z (FTRC: saturating, as the program's FTOI4; x y may be beyond the guard band), fog | ADC
 	fmov	fr0,fr4
 	fmul	fr8,fr4
 	ftrc	fr4,fpul
@@ -980,15 +973,14 @@
 	mov.l	@r15+,r9
 	rts
 	mov.l	@r15+,r8
-	! ---- one entry: r1 = vertex words (ST S T Q -, RGBAQ, XYZF2 X Y Z F) -> @r8; clobbers r0-r3, fr0-fr5, fpul
+	! ---- one entry: r1 = vertex words (ST S T Q -, RGBAQ, XYZF2 X Y Z F) -> @r8; clobbers r0-r3, fr0-fr5, fpul.
+	! X / Y: the whole words (dc_vu1_ta.h)
 	.align 2
 .Lconv\@:
 	mov.l	@(32,r1),r0
-	extu.w	r0,r0
 	lds	r0,fpul
 	mov.l	@(36,r1),r0
 	float	fpul,fr1
-	extu.w	r0,r0
 	lds	r0,fpul
 	fsub	fr10,fr1
 	float	fpul,fr2

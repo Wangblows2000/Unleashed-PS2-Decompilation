@@ -325,6 +325,44 @@ Exactness evidence:
   (close 7,488 -> 3,505), ea11290f 4,201 -> 2,855 (close 6,105 -> 3,103). vstress (no state-0x10000 content): the 7
   per-phase PNGs byte-identical to the base, phase times equal (the FTRC FTOI changes no output).
 
+### Relaxed guard band and off-target packets (2026-12-13, i10; approved visual cuts, game path only)
+With the direct TA path on (`rx_on`: `dc_vu1_ta_on`, gs_pvr.c linked, the program's clipping on: mem[220].x & mem[221].x),
+the kernels stop emulating the GS's coordinate limits; tests with the TA off (host meshrun, meshview's comparisons) still
+take the exact paths (host scene: 375,040 runs, 0 mismatching):
+- Guard band on w only: pass 2 (`native_sh4.s` lib 0, `pass2_c`) leaves for the library only for a vertex with w outside
+  (VF16.w, VF17.w) (behind the near plane); x / y beyond (VF16, VF17) are FTOI4'd with saturation and the packet goes
+  to the TA unclipped (`kick_ta`; the PVR clips at the tile / screen edges, ~2000 px outside the screen for the GS
+  window; the same geometry on screen, but vertex colour / fog gradients across such a triangle are no longer those of
+  the clipped polygon: vstress PNGs differ by mean 1-3 levels per pixel, <16 for 85-90 % of the differing pixels,
+  on near-camera terrain). The TA entry takes the whole X / Y words (`ta_vert`, pass 4 `.Lconv`: no 16-bit mask;
+  identical for every packet inside the guard band). Such a packet never reaches the GS parser (its 16-bit fields
+  would wrap): `xy_in` (the XYZF2 integers with a margin) decides, and a refused or clipping-off packet runs the exact
+  library (`lib_path` guess 2).
+- Library (`lib_emit`): only the w plane is clipped; triangles with x / y beyond the window join the strip pieces. A
+  piece the TA refuses is redone exactly (`lib_redo`: window pieces / `lib_clip`). A library batch with every w inside
+  leaves as the direct path (`kick_ta`).
+- Near plane (`near_fast`): a triangle with a vertex behind is clipped against w = VF16.w alone in clip space (xyzw,
+  S / Q, T / Q, RGBA linear; the new vertex as the clipper's `c_near_isect`: Q = 1 / VF16.w, x y = clip * Q +
+  mem[731], Z = mem[730].z * Q + mem[731].z, F = mem[220].w, FTOI4), front vertices the program's qwords; dropped when
+  every vertex is beyond one window plane, culled as the clipper (winding of the first three polygon vertices,
+  cullsign mem[506].z, odd triangles flipped), and sent as a fan; refused or |Q| > 2^60: `lib_clip`. Host check
+  against `lib_clip` on c0c (231 polygons inside the window): XY / RGBA / Z / F equal, STQ within 7.4e-7 relative.
+- All behind (`lib_behind`, unskinned): every vertex's w (M3 . (pos, 1) * VF26.w) below VF16.w with a 2^-10 margin:
+  the library's exit before the triangle loop (empty packet, registers) without computing the packet.
+- Off-target packets (gs_pvr.c): `gs_pvr_vu_begin` returns 2 when the draw state is off-target (e.g. alpha test NEVER):
+  the packet is consumed with the parser's bookkeeping (counters, GS vertex registers, zero history), no XGKICK /
+  parse. After such a packet the kernel's next batch (`off_guess`, families and the silhouette kernels) first calls
+  `gs_pvr_vu_off(tag)` (PRIM write, state build) and skips the whole batch when it is off-target (registers as the
+  direct path; VF28 / VF29 / Q, read only by the next batch's first two backface tests, which draw nothing, are not
+  computed).
+Scene corpus (host count, the exact library's classification): 52,396 library batches, 4,529 with every w inside,
+18,462 all behind; triangles 259,610 inside, 546,508 all behind, 116,094 crossing the w plane, 99,233 clipped only
+at x / y (46 % of the clipped).
+SH-4 (Deck flycast, vstress 7 phases, frame time vs i9): objects 82.4 -> 82.1 ms, terrain 51.6 -> 31.4, 1x 132.1 ->
+113.5, 2x 268.4 -> 231.6, 4x 552.5 -> 475.1, high camera 139.8 -> 119.4, GS parser 146.2 -> 149.0 (noise); the
+VIF1RUN variant the same. PNGs vs i9: objects and GS-parser phases identical; terrain mean 0.27 levels per pixel, 4x
+2.2, high camera 3.0 (85-99 % of the differing pixels < 16 levels). meshview meshcheck (TA off) 114/114 exact.
+
 ### Library path and VIF cuts (2026-12-13; g55 Dragon Road: 81 % of the native batches take the library path)
 All exact (same VU memory, registers and GIF / TA output as before):
 - Library-mode guess (`lib_guess[fl]`, unskinned programs): after a library batch the program's next batch starts in

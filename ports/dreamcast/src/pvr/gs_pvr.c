@@ -2201,6 +2201,27 @@ static inline __attribute__((always_inline)) int vu_zmerge(dc_vu1_ta_t *k, int b
     return !(qlo <= qhi && (bn ? (qlo < bqlo || qhi > bqhi) : qlo < qhi)   /* zfit_batch would solve */
              && !(qhi - qlo < 0.05f * qhi) && !((zhi - zlo) / (qhi - qlo) > 0.0f));   /* ... and fail on b */
 }
+/* an off-target packet of n >= 3 strip / fan vertices after its PRIM write and state build: what the parser's
+ * vertex_kick leaves (each vertex converts nothing and is counted; types 4 / 5 end with three zero history vertices,
+ * no open strip) */
+static inline void vu_last_regs(const uint32_t *gif, uint32_t n);
+static void vu_off_hist(uint32_t n) {
+    S.off_target += n;
+    memset(vq, 0, sizeof vq); vn = 3; vq_end = 0;
+    strip_end();
+}
+/* dc_vu1_ta.h: before the kernel computes a packet, 1 = its draw state is off-target (the packet consumed) */
+int gs_pvr_vu_off(const uint32_t *tag) {
+    const uint32_t n = tag[0] & 0x7FFF, w1 = tag[1], ty = (w1 >> 15) & 7;
+    if (gif.left || n < 3 || !((tag[0] >> 15) & 1) || ((w1 >> 26) & 3) || (w1 >> 28) != 3 || (tag[2] & 0xFFF) != 0x412
+        || !((w1 >> 14) & 1) || (ty != 4 && ty != 5)) return 0;
+    gs_write(0x00, (w1 >> 15) & 0x7FF);             /* the tag's PRIM (PRE) */
+    if (dirty) { strip_end(); build_state(); }      /* the first vertex_kick */
+    if (cur.ok) return 0;
+    VSC(r_off);
+    vu_off_hist(n);
+    return 1;
+}
 int gs_pvr_vu_begin(const uint32_t *tag, dc_vu1_ta_t *k) {
     const uint32_t n = tag[0] & 0x7FFF, w1 = tag[1];
 #ifdef GS_PVR_PROFILE
@@ -2217,7 +2238,12 @@ int gs_pvr_vu_begin(const uint32_t *tag, dc_vu1_ta_t *k) {
     const int ds = dirty;
     if (ds) { strip_end(); build_state(); }         /* the first vertex_kick */
     if (fan) VSA(d_fan, ds != 0); else VSA(d_strip, ds != 0);
-    if (!cur.ok) { VSC(r_off); return 0; }          /* parser: off-target vertices (state already built: same) */
+    if (!cur.ok) {                                  /* off-target: the parser would draw none of the vertices */
+        VSC(r_off);
+        vu_last_regs(tag + 4, n);
+        vu_off_hist(n);
+        return 2;
+    }
     /* OP-moved alpha test and a vertex below avmin: the parser (PT lock). The kernel writes the packet's vertices
      * after this call (pass 4), so their alpha comes from the kernel's pre-scan (k->amin). */
     if (cur.avmin && k->amin < cur.avmin) { VSC(r_amin); return 0; }
