@@ -7,12 +7,12 @@ Root instructions: `/home/wobbles/Desktop/unleashedps2/CLAUDE.md` (authoritative
 - `assets/tools/` — deterministic extraction/catalogue scripts; `assets/extracted/`, `assets/converted/` — git-ignored game data.
 - `docs/COMPATIBILITY.md` — compatibility ledger. `HANDOFF.md` / `PROGRESS.md` — current state. `docs/AGENT_RULES.md` — workstream-agent rules.
 
-## Build / run (updated 2026-12-10)
-**Rules:** stock 16 MiB only (`RAM32=1` / `--ram32` are hard errors); no new build switches (proven paths are the defaults, superseded paths are deleted); all translation/conversion at build time, nothing at runtime; stability (crashes, load times, transitions) before perf.
+## Build / run (updated 2026-12-14)
+**Rules:** Dreamcast work is pushed ONLY to branch `dreamcast-port`; `main` stays the PS2 baseline (restored 2026-12-14 after an accidental merge). Stock 16 MiB only (`RAM32=1` / `--ram32` are hard errors); no new build switches (proven paths are the defaults, superseded paths are deleted); all translation/conversion at build time, nothing at runtime; stability (crashes, load times, transitions) before perf.
 **Pipeline:** `. ./env.sh && tools/memguard.sh 4200 env MEMGUARD_EXCL=gamelink make -j6 gdi` -> `build/gdi/disc.gdi` (extract -> textures -> AFS -> audio -> PSDATA -> gamelink translate/compile/link -> overlays -> GDI -> `tools/validate_gdi.py`). Asset stages are stamps in `build/stamps/`; game objects are cached per unit (`tools/gamelink.py` OBJ_RECIPE: bump to force a full rebuild). The SH-4 runs AOT-compiled code only.
 - Release: `make dist` (GDI, real movies) / `make dist-cdi` (CDI, real movies); DIST_VARS forces every debug instrument off plus NOSTATS=1 (src/pvr/dc_stats.h: stat reports/counters compiled out) and PROF=0. End-user builder: `easybuild/` (GUI, ISO or game folder in; README-EASYBUILD.md).
-- `MOVIES=0` (default): dev GDIs carry stub movies. `make MOVIES=1 gdi` = final master with real movies. `make cdi` (CD-R) is low priority; the GDI cap is 1 GiB.
-- `make run` launches build/gdi in flycast (no verdict); `make test-host` host test bundle (minutes); `make test_vu0` host VU0 test; `make dist` release profile.
+- `MOVIES=0` (default): dev GDIs carry dummy movies (dev only). `make MOVIES=1 gdi` = dev GDI with real movies. The GDI cap is 1 GiB; the release CDI (real movies, 684 MB) fits a 700 MB CD-R.
+- `make run` launches build/gdi in flycast (no verdict); `make test-host` host test bundle (minutes); `make test_vu0` host VU0 test.
 ```
 python3 tools/input/run_script.py tests/stage/dragon_road_a1.pad build/gdi/disc.gdi --out build/run_dr --wall 2400 --png-every 600
 tools/gates.sh N
@@ -28,7 +28,7 @@ tools/gates.sh N
   - `WATCH=0xADDR` UBC write watch on one longword (pc/pr/value). `WDDUMP=0xADDR` dumps 512 bytes of PS2 memory around ADDR on a watchdog report.
   - `DBGRING=1` ring of the last 96 virtual calls, printed on a null computed call. `SQCHECK=1` Squirrel hash-table integrity checks around Get/NewSlot.
   - `FPUDETECT=1` EE float-semantics trap detector (docs/ABI_AUDIT.md). `PAD=bytes` shifts all game code by that many bytes (address- vs timing-dependent bugs).
-  - `DEVHEAP=1` heap-scaling experiment; only matters above 16 MiB, so inert under the 16 MiB rule.
+  - `DEVHEAP=1` heap-scaling experiment (inert at stock 16 MiB).
 - Emulator: `tools/run_flycast.sh` always sets `reicast_emulate_framebuffer=enabled`. `FLYCAST_FULLMMU=1` is the default; `FLYCAST_FULLMMU=0` = stock Flycast 2.7 (boots via dc_mmucheck.c).
 - Caps (7.7 GB laptop): every heavy job through `tools/memguard.sh <MiB> cmd` (dcport.slice 7 GiB); at most 4 emulators, 4 game links (`MEMGUARD_SLOTS`). Pad wait steps are capped at 2 emulated minutes.
 - Code paging: `.cold` code is on disc as `COLD.BIN`, CLZ1 64 KiB pages decoded in place (`src/mem/dc_lzp.c`, packer `src/mem/tools/coldlz.c`; order `src/mem/cold_order.txt`); VRAM L2 code cache is adaptive; ANON paging in docs/MEMORY_FIT.md §19.3. Plan and state: HANDOFF.md, docs/ROADMAP_30FPS.md.

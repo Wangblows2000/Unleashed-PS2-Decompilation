@@ -1,6 +1,6 @@
-# Testing: the per-build gate and on-demand tests (2026-12-13)
+# Testing: the per-build gate and on-demand tests (current at b169)
 
-Code-first sprint mode (docs/AGENT_RULES.md): one gate per build, six emulator runs (DR, stage 0x3C, stage 0x12, VMU
+One gate per build, six emulator runs (DR, stage 0x3C, stage 0x12, VMU
 save->reload, title BGM seam, stock Flycast title idle), all started at once (save->reload ordered; the slot queue
 caps concurrent emulators; gate runs are FLYCAST_PRIO=0: first pick, and the last slot is theirs alone) on the host GPU where there is one (laptop i915, `run_script.py
 gpu_env`; the Deck stays on llvmpipe); everything else runs only when its code changes (map below). Stock 16 MiB only; emulated-time metrics (fields), so laptop and Steam Deck results compare.
