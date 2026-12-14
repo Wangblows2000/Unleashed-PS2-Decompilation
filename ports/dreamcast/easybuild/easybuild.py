@@ -5,11 +5,12 @@ GUI:  python3 easybuild.py
 CLI:  python3 easybuild.py --iso game.iso --gdi        (or --folder DIR, --cdi)
       --dry-run      print the exact commands, run nothing (ISO is not extracted)
       --extract-only extract the ISO into the work folder and stop
-      --mode native|docker   force the build mode (default: native when the local toolchain is complete, else docker)
+      --mode native|docker|bundle   force the build mode (default: bundle when run from the self-contained builder zip,
+                     else native when the local toolchain is complete, else docker)
       --work DIR  --out DIR  --jobs N
 No game data is bundled or downloaded; python standard library only.
 """
-import argparse, os, platform, queue, shutil, subprocess, sys, threading, time
+import argparse, os, platform, queue, re, shutil, subprocess, sys, threading, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -24,6 +25,10 @@ WIN = platform.system() == 'Windows'
 DEF_WORK = os.path.join(HOME, 'UnleashedDC-work')
 DEF_OUT = os.path.join(HOME, 'UnleashedDC-disc')
 NEED_GAME = [('SLUS_218.46',), ('PS2ROOT', 'ONEPS2.AFS'), ('PS2ROOT', 'BIN'), ('PS2ROOT', 'ADX'), ('PS2ROOT', 'MODULES', 'SNDFI.IRX')]
+# self-contained builder zip (easybuild/package.sh): easybuild/ sits next to sonicdc-run.sh, which runs the build in the
+# bundled rootfs (toolchain, python, tools); the host only needs python3 + tkinter for this window
+BUNDLE_RUN = os.path.join(os.path.dirname(HERE), 'sonicdc-run.sh')
+BUNDLED = os.path.exists(BUNDLE_RUN) and not WIN
 HINT_DOCKER = ('Docker is needed but not found/running. Windows: install "Docker Desktop" (free, needs WSL2: run '
                '"wsl --install" in an admin PowerShell, reboot), start it, then run this again. '
                'Linux: install docker or podman.')
@@ -122,7 +127,7 @@ def default_jobs():
 
 def make_target(kind, dev=False):
     # release (default): the dist profile, every debug switch off + NOSTATS=1, explicit PROF=0 so config left by an
-    # earlier dev build cannot leak in. dev (--debug-tools): the plain dev profile of the same disc (CDI: dummy movies).
+    # earlier dev build cannot leak in. dev (--debug-tools): the plain dev profile of the same disc (dev GDI / CDI: dummy movies; release GDI / CDI: real movies).
     if dev:
         return 'gdi' if kind == 'gdi' else 'MOVIES=0 cdi'
     return 'PROF=0 dist' if kind == 'gdi' else 'PROF=0 dist-cdi'
@@ -131,8 +136,19 @@ def make_target(kind, dev=False):
 def plan(kind, game, out, mode, jobs, tool=None, dev=False):
     """-> (steps, result_path_or_None). steps = list of (title, argv, env, cwd)"""
     steps = []
+    if mode == 'bundle':
+        argv = [BUNDLE_RUN, '--folder' if os.path.isdir(game) else '--iso', game, '--' + kind, '--out', out, '--jobs', str(jobs)]
+        if WORK_ARG[0]:
+            argv += ['--work', WORK_ARG[0]]
+        steps.append(('Build with the bundled tools (takes hours)', argv + (['--debug-tools'] if dev else []), {}, None))
+        return steps, out
     if mode == 'native':
         env = {'CDI4DC': cdi4dc_path() or ''}
+        # tools read the original executable at REPO/orig/SLUS_218.46 (vu1_extract, gamelink, overlays, ...): a fresh
+        # source tree (bundle snapshot, clean checkout) has no orig/, so it links to the user's disc
+        orig = os.path.join(REPO, 'orig')
+        if not os.path.exists(os.path.join(orig, 'SLUS_218.46')):
+            steps.append(('Link the game executable into the source tree', ['@origlink', game, orig], {}, None))
         script = '. ./env.sh && unset PROF && make -j%d GAME=%s %s' % (jobs, shell_q(game), make_target(kind, dev))
         steps.append(('Build (takes hours)', ['bash', '-c', script], env, DC))
         src = os.path.join(DC, 'build', 'gdi' if dev else 'dist') if kind == 'gdi' else os.path.join(DC, 'build', 'unleashed.cdi')
@@ -148,6 +164,9 @@ def plan(kind, game, out, mode, jobs, tool=None, dev=False):
     return steps, out
 
 
+WORK_ARG = [None]   # bundle mode: --work passed through when not the default
+
+
 def shell_q(s):
     return "'" + s.replace("'", "'\\''") + "'"
 
@@ -157,6 +176,11 @@ def run_steps(steps, log, dry=False, tick=None):
     for i, (title, argv, env, cwd) in enumerate(steps, 1):
         log('== Step %d/%d: %s' % (i, len(steps), title))
         shown = ' '.join(argv)
+        if argv[0] == '@origlink':
+            log('$ link %s/{SLUS_218.46,SYSTEM.CNF,PS2ROOT/BIN,PS2ROOT/MODULES} -> %s' % (argv[1], argv[2]))
+            if not dry:
+                link_orig(argv[1], argv[2])
+            continue
         if argv[0] == '@copy':
             log('$ copy %s -> %s' % (argv[1], argv[2]))
             if dry:
@@ -175,6 +199,16 @@ def run_steps(steps, log, dry=False, tick=None):
                 tick()
         if p.wait():
             raise RuntimeError('Step "%s" failed (exit %d). Scroll up in the log for the first error.' % (title, p.returncode))
+
+
+def link_orig(game, orig):
+    os.makedirs(os.path.join(orig, 'PS2ROOT'), exist_ok=True)
+    for rel in ('SLUS_218.46', 'SYSTEM.CNF', 'PS2ROOT/BIN', 'PS2ROOT/MODULES'):
+        d, s = os.path.join(orig, rel), os.path.join(game, rel)
+        if os.path.exists(s) and not os.path.exists(d):
+            if os.path.lexists(d):
+                os.remove(d)
+            os.symlink(s, d)
 
 
 def copy_result(src, out):
@@ -201,8 +235,10 @@ def open_folder(p):
 
 
 def choose_mode(forced, log):
-    if forced in ('native', 'docker'):
+    if forced in ('native', 'docker', 'bundle'):
         return forced
+    if BUNDLED:
+        return 'bundle'
     miss = native_missing()
     if not miss:
         log('Local Dreamcast toolchain found: building natively.')
@@ -213,11 +249,20 @@ def choose_mode(forced, log):
 
 def execute(src, is_iso, kind, work, out, mode, jobs, dry, extract_only, log, progress=None, tick=None, dev=False):
     """whole job; returns the output folder"""
+    mode = choose_mode(mode, log)
+    if mode == 'bundle':   # the bundled builder extracts the ISO itself (its python); the host only checks a folder
+        if extract_only:
+            raise SystemExit('--extract-only: run sonicdc-run.sh --extract-only instead')
+        if not is_iso and not find_game_root(src):
+            raise SystemExit('This folder does not look like the Sonic Unleashed PS2 disc (missing: %s).' % ', '.join(missing_parts(src)))
+        WORK_ARG[0] = work if work != DEF_WORK else None
+        steps, res = plan(kind, src, out, mode, jobs, None, dev)
+        run_steps(steps, log, dry, tick)
+        return res
     os.makedirs(work, exist_ok=True) if not dry else None
     game = prepare_game(src, is_iso, work, log, progress, dry)
     if extract_only:
         return game
-    mode = choose_mode(mode, log)
     tool = None
     if mode == 'docker':
         tool = container_tool()
@@ -265,7 +310,7 @@ def gui():
     tk.Label(root, text='Step 2: choose your disc type', font=big).pack(pady=(14, 4))
     f2 = tk.Frame(root); f2.pack()
     b1 = tk.Button(f2, text='Make GDI\n(best for emulators / GDEMU)', font=big, width=26, height=3, state='disabled', command=lambda: go('gdi'))
-    b2 = tk.Button(f2, text='Make CDI\n(burn a CD-R, dummy movies)', font=big, width=26, height=3, state='disabled', command=lambda: go('cdi'))
+    b2 = tk.Button(f2, text='Make CDI\n(burn a CD-R)', font=big, width=26, height=3, state='disabled', command=lambda: go('cdi'))
     b1.pack(side='left', padx=8); b2.pack(side='left', padx=8)
     devvar = tk.BooleanVar(value=False)
     tk.Checkbutton(root, text='Include developer debug tools (slower)', variable=devvar).pack(pady=(8, 0))
@@ -310,7 +355,7 @@ def gui():
     def go(kind):
         if st['busy']:
             return
-        miss = native_missing()
+        miss = [] if BUNDLED else native_missing()
         if miss and not container_tool():
             messagebox.showerror('Docker needed', HINT_DOCKER)
             return
@@ -327,7 +372,10 @@ def gui():
                     q.put(('pct', 100.0 * d / max(t, 1)))
                 def after_extract_log(s):
                     log(s)
-                    if s.startswith('== Step'):
+                    m = re.match(r'\s*extracting\s+(\d+)%', s)   # bundled builder: its ISO extraction progress
+                    if m:
+                        q.put(('pct', float(m.group(1))))
+                    elif s.startswith('== Step') or (BUNDLED and s.startswith('Extracted ')):
                         q.put(('busy', 0))
                 res = execute(st['src'], st['iso'], kind, DEF_WORK, DEF_OUT, None, default_jobs(), False, False, after_extract_log, prog, None, dev)
                 q.put(('done', res))
@@ -349,7 +397,7 @@ def main(argv):
     k = ap.add_mutually_exclusive_group()
     k.add_argument('--gdi', action='store_true'); k.add_argument('--cdi', action='store_true')
     ap.add_argument('--work', default=DEF_WORK); ap.add_argument('--out', default=DEF_OUT)
-    ap.add_argument('--mode', choices=('native', 'docker')); ap.add_argument('--jobs', type=int, default=default_jobs())
+    ap.add_argument('--mode', choices=('native', 'docker', 'bundle')); ap.add_argument('--jobs', type=int, default=default_jobs())
     ap.add_argument('--dry-run', action='store_true'); ap.add_argument('--extract-only', action='store_true')
     ap.add_argument('--gui', action='store_true')
     ap.add_argument('--debug-tools', action='store_true', help='include developer debug tools (dev profile, slower)')
