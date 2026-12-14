@@ -187,10 +187,10 @@ runtime.
 ## Texture diet (non-UI textures stored smaller; build time only)
 User directive 2026-12-13: every non-UI texture may be stored at down to 1/5 of its resolution per side (goal: 33 ms
 frames on stock 16 MiB). Texture bytes cost VRAM (squeezes the VRAM L2 code cache), game-heap pages of the stage file
-buffers (ANON paging) and VRAM load CPU. Policy (`pvrtex.DIET`, power-of-two PVR sizes, so 1/4 per side is the deepest
-step; each side keeps >= 8 texels):
-- 'world' (stage textures, enemies, gimmicks, havok sets, 3D NPCs) and 'fx' (.nep particles): larger side >= 128 ->
-  1/4 per side (1/16 texels), 32 / 64 -> 1/2 per side, smaller: full. 'chr' (sonic / evil / ssonic packages, 21 unique
+buffers (ANON paging) and VRAM load CPU. Policy (`pvrtex.DIET`, power-of-two PVR sizes; each side keeps >= 8 texels):
+- 'world' (stage textures, enemies, gimmicks, havok sets, 3D NPCs) and 'fx' (.nep particles): larger side >= 256 (the
+  heaviest views, ~14% of the converted bytes) -> 1/8 per side (1/6 is no PVR size; 1/8 is the next step beyond 1/5),
+  128 -> 1/4 per side (1/16 texels), 32 / 64 -> 1/2 per side, smaller: full. 'chr' (sonic / evil / ssonic packages, 21 unique
   SVRs, 140 KB): 1/2 per side. 'ui' and 'btn': never. A full-size VQ form that is smaller than the reduced one wins
   (T8 64x64: 1.5 KiB VQ vs 2 KiB 32x32 16-bit).
 - Game-visible layout unchanged: the SVR header (PVRT size / length -> mip count), the upload packets, every transfer's

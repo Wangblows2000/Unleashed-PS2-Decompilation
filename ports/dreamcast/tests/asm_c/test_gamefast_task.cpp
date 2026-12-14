@@ -111,6 +111,11 @@ static u32 s_cbfirst(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32,
 static u32 s_cbnext(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
 static u32 s_cbchild(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
 static u32 s_cbvalid(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
+/* test_bpu stubs */
+static u32 s_bubp(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
+static u32 s_bualloc(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
+static u32 s_bufree(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
+static u32 s_butask(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
 extern "C" u32 func_001F3360(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
 static void *resolve(u32 addr) {   /* vtable words: 0x00100000 | slot */
     switch (addr) {
@@ -136,6 +141,10 @@ static void *resolve(u32 addr) {   /* vtable words: 0x00100000 | slot */
     case 0x001000B4: return (void *)s_cbnext;   /* test_cab */
     case 0x001000B8: return (void *)s_cbchild;   /* test_cab */
     case 0x001000BC: return (void *)s_cbvalid;   /* test_cab */
+    case 0x001000C0: return (void *)s_bubp;   /* test_bpu: broadphase +0x34 */
+    case 0x001000C4: return (void *)s_bualloc;   /* test_bpu: stack allocator +0x1C */
+    case 0x001000C8: return (void *)s_bufree;   /* test_bpu: stack allocator +0x20 */
+    case 0x001000CC: return (void *)s_butask;   /* test_bpu: task +0x68 */
     }
     printf("resolve: bad address %08x\n", addr); exit(2);
 }
@@ -2001,8 +2010,11 @@ static u32 s_cbf(u32 a0, u32 a1, u32, u32, u32, u32, u32, u32, f32, f32, f32, f3
     T(0xF4EE); T(a0); T(a1);
     return hsh(++ncall, a1);
 }
-static u32 s_cbaabb(u32 a0, u32 a1, u32 a2, u32, u32, u32, u32, u32, f32 f12, f32, f32, f32, f32, f32, f32, f32) {   /* shape getAabb */
+static u32 cb_regs;   /* test_bpu: also a3 / t0 (what 0x636AB0 left for its 0x5CABB0 call; the 0x5CABB0 native passes its
+                       * entry a3 / t0 here, the translation the previous entity's quantisation leftovers: not getAabb arguments) */
+static u32 s_cbaabb(u32 a0, u32 a1, u32 a2, u32 a3, u32 t0, u32, u32, u32, f32 f12, f32, f32, f32, f32, f32, f32, f32) {   /* shape getAabb */
     T(0xAABB); T(a0); T(a1); T(cb_fbits(f12));
+    if (cb_regs) { T(a3); T(t0); }
     const u32 h0 = hsh(++ncall, a0 ^ a1);
     for (u32 k = 0; k < 4; k++) {
         const u32 h = hsh(h0, k);
@@ -2214,5 +2226,155 @@ int test_rmi(void) {
         }
     }
     printf("func_005D46C0: %ld batches, %ld mismatches\n", n_, bad);
+    return bad != 0;
+}
+
+/* ---- func_00636AB0 (translated, the translated 0x5CABB0 with test_cab's getAabb stub for stale AABBs) vs native:
+ * 1-40 entities (0 and negative counts too, an entity twice now and then), quantised AABBs with expansion bytes and
+ * shifts up to 31, stale ones; the stack allocator fast / slow per block and the frees at the block start; the
+ * broadphase lock flag; broadphase / duplicate-removal mocks that add / remove pairs, grow the arrays to owned memory
+ * (0x552AF0 frees) or empty them; the task vtable +0x68 result byte; the done byte (null / set); the monitor stream
+ * with room at one of its 8 timer sites now and then (the translation's mfc0 trap: both stop there). Compared:
+ * memory, the call trace with every register argument (the native's host frame is the translation's: h_frame), v0 ---- */
+extern "C" {
+u32 func_00636AB0(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
+u32 __wrap_func_00636AB0(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
+}
+#include <setjmp.h>
+#define BUT_LO 0x01060000u
+#define BUT_SZ 0x00020000u
+static u8 buS[BUT_SZ], buA[BUT_SZ];
+static jmp_buf bu_jb;
+static u32 bu_mon_at, bu_ncheck, bu_dz, bu_sticky;   /* room after stub call bu_mon_at - 1 (1: at entry); bu_dz: done byte 0 */
+static void bu_rec(u32 id, u32 a0, u32 a1, u32 a2, u32 a3, u32 t0, u32 t1, u32 t2, u32 t3) {
+    T(id); T(a0); T(a1); T(a2); T(a3); T(t0); T(t1); T(t2); T(t3);
+}
+#define BU_REC(id) bu_rec(id, a0, a1, a2, a3, t0, t1, t2, t3)
+#define BU_P u32 a0, u32 a1, u32 a2, u32 a3, u32 t0, u32 t1, u32 t2, u32 t3, f32, f32, f32, f32, f32, f32, f32, f32
+extern "C" void mips_trap_insn(const char *, const char *) { T(0x7EA9); longjmp(bu_jb, 1); }
+static void bu_pairs(u32 arr, u32 h) {   /* a mock's pair output: 0-6 pairs, the array grown to owned memory now and then */
+    const u32 cap = M32(arr + 8) & 0x3FFFFFFFu, n = bu_dz ? 1 + h % 6 : h % 7;
+    if (n > cap || (h >> 3 & 7) == 0) { M32(arr) = BUT_LO + 0x18000 + (h >> 6 & 0xF) * 0x100; M32(arr + 8) = (h >> 14 & 1) ? 0x10000000u | n : n + (h >> 10 & 3); }   /* bit 28: a negative free size (a2 hi) */
+    for (u32 k = 0; k < n; k++) { M32(M32(arr) + 8 * k) = hsh(h, k); M32(M32(arr) + 8 * k + 4) = hsh(h, k + 100); }
+    M32(arr + 4) = (h >> 12 & 15) == 0 && !bu_dz ? (u32)-(int32_t)(h >> 16 & 3) : n;
+}
+static void bu_mon(void) {   /* room in the monitor stream after the chosen stub call, else none */
+    if (bu_sticky) return;
+    const u32 m = M32(0x00872F68u);
+    M32(m + 0xC) = ++bu_ncheck + 1 == bu_mon_at ? BUT_LO + 0x7100 : BUT_LO + 0x7000;
+}
+static u32 s_bualloc(BU_P) { BU_REC(0xA1C0); bu_mon(); return BUT_LO + 0x10000 + 0x1000 * (++ncall & 7); }
+static u32 s_bufree(BU_P) { BU_REC(0xF4E2); bu_mon(); return hsh(++ncall, a1); }
+static u32 s_bubp(BU_P) {
+    BU_REC(0xB9B9);
+    const u32 n = (int32_t)a3 > 40 ? 40 : (int32_t)a3 < 0 ? 0 : a3;
+    for (u32 k = 0; k < n; k++) { T(M32(a1 + 4 * k)); for (u32 w = 0; w < 0x20; w += 4) T(M32(a2 + 0x20 * k + w)); }
+    const u32 h = hsh(++ncall, 0xB9);
+    bu_pairs(t0, h); bu_pairs(t1, h >> 7 ^ 0x5555);
+    bu_mon();
+    return h;
+}
+static u32 s_butask(BU_P) {
+    BU_REC(0x6868);
+    const u32 h = hsh(++ncall, 0x68);
+    *(volatile u8 *)(uintptr_t)a0 = (h & 3) == 0 ? 0 : (u8)(h >> 8 | 1);
+    bu_mon();
+    return h;
+}
+extern "C" u32 func_006153C0(BU_P) { BU_REC(0x6153C0); bu_mon(); return hsh(++ncall, 1); }
+extern "C" u32 func_006153D0(BU_P) { BU_REC(0x6153D0); bu_mon(); return hsh(++ncall, 2); }
+extern "C" u32 func_005838C0(BU_P) {
+    BU_REC(0x5838C0);
+    for (u32 k = 0; k < 2; k++) T(M32(a0 + 4 * k)), T(M32(a1 + 4 * k));
+    const u32 h = hsh(++ncall, 3);
+    if (bu_dz) { M32(M32(0x00872F68u) + 0xC) = BUT_LO + 0x7100; bu_sticky = 1; return h; }   /* the done-byte wait traps at its timer */
+    if ((h & 3) == 0) { M32(a0 + 4) = 0; M32(a1 + 4) = 0; }
+    else if ((h & 3) == 1 && (int32_t)M32(a0 + 4) > 0) M32(a0 + 4) -= 1;
+    bu_mon();
+    return h;
+}
+static void bu_list(u32 d, u32 n) { for (u32 k = 0; k < 8 && k < n; k++) T(M32(d + 8 * k)), T(M32(d + 8 * k + 4)); }
+extern "C" u32 func_005F38D0(BU_P) { BU_REC(0x5F38D0); bu_mon(); return hsh(++ncall, 4); }
+extern "C" u32 func_005F38E0(BU_P) { BU_REC(0x5F38E0); bu_mon(); return hsh(++ncall, 5); }
+extern "C" u32 func_00583840(BU_P) { BU_REC(0x583840); bu_list(a1, a2); bu_mon(); return hsh(++ncall, 6); }
+extern "C" u32 func_00583770(BU_P) { BU_REC(0x583770); bu_list(a1, a2); bu_mon(); return hsh(++ncall, 7); }
+extern "C" u32 func_00552AF0(BU_P) { BU_REC(0x552AF0); bu_mon(); return hsh(++ncall, 8); }
+int test_bpu(void) {
+    long bad = 0, n_ = 0, traps = 0, calls = 0;
+    cb_regs = 1;
+    const u32 W = BUT_LO, info = BUT_LO + 0x400, bp = BUT_LO + 0x500, vtB = BUT_LO + 0x580, A = BUT_LO + 0x600;
+    const u32 vtA = BUT_LO + 0x680, mon = BUT_LO + 0x700, task = BUT_LO + 0x780, vtT = BUT_LO + 0xC00, list = BUT_LO + 0x800;
+    const u32 vtS = BUT_LO + 0x900, sh = BUT_LO + 0x940, done = BUT_LO + 0x980;
+    for (u32 seed = 1; seed <= 60000; seed++) {
+        seedv = seed * 0xC2B2AE3D27D4EB4Full;
+        memset((void *)(uintptr_t)BUT_LO, 0, BUT_SZ);
+        const u32 g = hsh(seed, 0);
+        for (u32 k = 0; k < 4; k++) {   /* 0x5CABB0's quantisation limits */
+            *(volatile f32 *)(uintptr_t)(0x0076D750u + 4 * k) = (f32)(int32_t)(200 + hsh(seed, 10 + k) % 800);
+            *(volatile f32 *)(uintptr_t)(0x008198A0u + 4 * k) = -(f32)(int32_t)(hsh(seed, 20 + k) % 40);
+        }
+        rt_put(info + 4, (f32)(int32_t)(hsh(seed, 1) % 9) * 0.25f);
+        for (u32 k = 0; k < 4; k++) {
+            rt_put(info + 0x20 + 4 * k, (f32)(int32_t)(hsh(seed, 30 + k) % 100) - 50.0f);
+            rt_put(info + 0x30 + 4 * k, (f32)(int32_t)(hsh(seed, 40 + k) % 100) - 50.0f);
+            rt_put(info + 0x40 + 4 * k, (f32)(int32_t)(1 + hsh(seed, 50 + k) % 16) * 0.5f);
+        }
+        M32(W + 0x2FC) = (g & 7) == 0 ? 0 : 1 + (g >> 3) % 12;
+        M32(W + 0x6C) = info; M32(W + 0x54) = bp; M32(W + 0x58) = BUT_LO + 0xA00;
+        M32(W + 0x70) = (g >> 7 & 1) ? BUT_LO + 0xB00 : 0;
+        M32(bp) = vtB; M32(bp + 0x10) = (g >> 8 & 3) == 0; M32(vtB + 0x34) = 0x001000C0u;
+        M32(0x00872F58u) = A; M32(A) = vtA; M32(vtA + 0x1C) = 0x001000C4u; M32(vtA + 0x20) = 0x001000C8u;
+        const u32 cur = BUT_LO + 0x8000;
+        M32(A + 0xC) = cur; M32(A + 0x14) = (g >> 10 & 3) == 0 ? cur + 0x10 * (g >> 12 & 3) : BUT_LO + 0x7F00;
+        M32(A + 0x18) = cur + ((g >> 14 & 3) == 0 ? 0x20 * (g >> 16 & 15) : 0x4000);
+        M32(0x00872F68u) = mon; M32(mon + 4) = BUT_LO + 0x7000; M32(mon + 0xC) = BUT_LO + 0x7000;
+        M32(0x00872F64u) = task; M32(task) = vtT; M32(vtT + 0x68) = 0x001000CCu;
+        M32(vtS + 0x24) = 0x001000ACu; M32(sh) = vtS;
+        const u32 dmode = g >> 20 & 7;
+        *(volatile u8 *)(uintptr_t)done = dmode == 1 ? 1 : dmode == 2 ? 0 : 2;
+        const int32_t n = (g >> 23 & 15) == 0 ? -(int32_t)(g >> 27 & 1) : (g >> 23 & 15) == 1 ? 40 : (int32_t)(g >> 27) % 12 + 1;
+        for (u32 k = 0; k < 40; k++) {
+            const u32 h = hsh(seed, 100 + k), e = BUT_LO + 0x1000 + 0x200 * ((h & 15) == 0 && k ? k - 1 : k);
+            M32(list + 4 * k) = e;
+            if ((h & 15) == 0 && k) continue;
+            M32(e + 0x10) = sh;
+            for (u32 w = 0x30; w < 0x4C; w += 4) M32(e + w) = (h >> 4 & 3) == 0 ? hsh(h, w) : hsh(h, w) & 0xFFFF;
+            if ((h >> 6 & 3) == 0) { M32(e + 0x40) = M32(e + 0x30) >> 1; M32(e + 0x30) |= 0x10000; }   /* stale */
+            for (u32 b = 0; b < 3; b++) { *(volatile u8 *)(uintptr_t)(e + 0x3C + b) = (u8)hsh(h, b); *(volatile u8 *)(uintptr_t)(e + 0x4C + b) = (u8)hsh(h, b + 9); }
+            *(volatile u8 *)(uintptr_t)(e + 0x3F) = (h >> 8 & 3) == 0 ? (u8)(h >> 10) : (u8)(h >> 10 & 7);
+            for (u32 j = 0; j < 4; j++) {
+                rt_put(e + 0x130 + 4 * j, (f32)(int32_t)(hsh(h, 200 + j) % 200) - 100.0f);
+                rt_put(e + 0x120 + 4 * j, (f32)(int32_t)(hsh(h, 300 + j) % 200) - 100.0f);
+                rt_put(e + 0x160 + 4 * j, (f32)(int32_t)(hsh(h, 400 + j) % 20) - 10.0f);
+            }
+            rt_put(e + 0x17C, (f32)(int32_t)(hsh(h, 500) % 5) * 0.25f);
+            rt_put(e + 0x180, (f32)(int32_t)(hsh(h, 501) % 9) * 0.5f);
+            M32(e + 0xB8) = 0xE0000000u | k;
+        }
+        for (u32 k = 0; k < 0x200; k += 4) M32(cur + k) = hsh(seed, 0x9000 + k);   /* stale allocator memory */
+        const u32 at = (g >> 28 & 3) == 0 ? 1 + hsh(seed, 7) % 9 : 0;
+        memcpy(buS, (void *)(uintptr_t)BUT_LO, BUT_SZ);
+        u32 rv[2];
+        for (int v = 0; v < 2; v++) {
+            memcpy((void *)(uintptr_t)BUT_LO, buS, BUT_SZ);
+            M32(0x00872F58u) = A; M32(0x00872F68u) = mon; M32(0x00872F64u) = task;
+            ntr = 0; ncall = 0; h_sp = 0; bu_mon_at = dmode == 2 ? 0 : at; bu_ncheck = 0; bu_dz = dmode == 2; bu_sticky = 0;
+            if (at == 1 && dmode != 2) M32(mon + 0xC) = BUT_LO + 0x7100;
+            if (!setjmp(bu_jb))
+                rv[v] = (v ? __wrap_func_00636AB0 : func_00636AB0)(0x1234u, list, (u32)n, W, dmode == 0 ? 0 : done, 0x5555u, 0x6666u, 0x7777u, 1.5f, 2, 3, 4, 5, 6, 7, -8.5f);
+            else { rv[v] = 0xDEADu; traps += !v; }
+            if (!v) { memcpy(buA, (void *)(uintptr_t)BUT_LO, BUT_SZ); memcpy(trA, tr, ntr * 4); ntrA = ntr; }
+        }
+        n_++; calls += ncall;
+        if ((rv[0] != rv[1] || memcmp(buA, (void *)(uintptr_t)BUT_LO, BUT_SZ) || ntrA != ntr || memcmp(trA, tr, ntr * 4)) && bad++ < 6) {
+            u32 o = 0; while (o < BUT_SZ && buA[o] == ((u8 *)(uintptr_t)BUT_LO)[o]) o++;
+            u32 k = 0; while (k < ntr && k < ntrA && trA[k] == tr[k]) k++;
+            printf("636AB0 MISMATCH seed %u n %d: v0 %08x/%08x trace %u/%u (first diff %u: %08x/%08x), mem diff at %08x (%08x/%08x)\n", seed, n, rv[0], rv[1],
+                   ntrA, ntr, k, k < ntrA ? trA[k] : 0, k < ntr ? tr[k] : 0, BUT_LO + o,
+                   o < BUT_SZ ? ((u32 *)(void *)buA)[o / 4] : 0, o < BUT_SZ ? M32(BUT_LO + (o & ~3u)) : 0);
+        }
+    }
+    cb_regs = 0;
+    printf("func_00636AB0: %ld updates (%ld stub calls, %ld timer traps), %ld mismatches\n", n_, calls, traps, bad);
     return bad != 0;
 }

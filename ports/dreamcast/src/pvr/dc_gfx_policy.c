@@ -5,6 +5,7 @@
 #include <stdio.h>
 #include <stdint.h>
 #include <arch/timer.h>
+#include "dc_stats.h"
 #include "dc_gfx_policy.h"
 
 /* ---- game draw dispatch: DisplayerBase_vfunc01 (0x000D28B0) ----
@@ -25,8 +26,14 @@ static inline int ps2_ptr(uint32_t a) { return a >= 0x00100000u && a < 0x0200000
 #define DC_GFX_HIST 24
 #define DC_GFX_TIME_1_IN 8
 static struct { uint32_t vt, n; uint64_t ns; } hist[DC_GFX_HIST];
-static uint32_t hist_tframes, timing;
+static uint32_t timing;
+#ifndef DC_NOSTATS
+static uint32_t hist_tframes;
+#endif
 static int hist_add(uint32_t vt) {
+#ifdef DC_NOSTATS
+    (void)vt; return -1;
+#endif
     for (int i = 0; i < DC_GFX_HIST; i++) {
         if (hist[i].vt == vt) { hist[i].n++; return i; }
         if (!hist[i].vt) { hist[i].vt = vt; hist[i].n = 1; hist[i].ns = 0; return i; }
@@ -50,6 +57,9 @@ static uint32_t cap_game, last_frame = ~0u;
 static struct { uint32_t size, used, peak, minbig, samples; } ph;
 
 static void part_heap_sample(void) {
+#ifdef DC_NOSTATS
+    return;   /* report-only meter (dc_gfx_owner_report) */
+#endif
     uint32_t d = HEAP_DESC + HEAP_PARTICLE * 0x30, size = rd32(d + 4), tot = 0, big = 0;
     if ((int32_t)size <= 0) return;
     if ((int32_t)rd32(d + 8) > 0) {
@@ -69,15 +79,17 @@ static void part_heap_sample(void) {
 }
 
 static void frame_tick(void) {   /* first displayer dispatch of each presented frame */
+#ifndef DC_NOSTATS
     timing = dc_gfx_stats.frames % DC_GFX_TIME_1_IN == 0;
     hist_tframes += timing;
+#endif
     if (!cap_game) { uint32_t v = rd32(D_PART_CAP); cap_game = v && v <= 1024 ? v : 200; }
     if (rd32(D_PART_CAP) != DC_GFX_PART_CAP) *(volatile uint32_t *)(uintptr_t)D_PART_CAP = DC_GFX_PART_CAP;
     part_heap_sample();
 }
 
 static int skip_owner(uint32_t disp, int *hi) {
-    dc_gfx_stats.disp++;
+    DC_STAT(dc_gfx_stats.disp++);
     *hi = -1;
     if (dc_gfx_stats.frames != last_frame) { last_frame = dc_gfx_stats.frames; frame_tick(); }
     if (!ps2_ptr(disp)) return 0;
@@ -93,11 +105,11 @@ static int skip_owner(uint32_t disp, int *hi) {
             keep = (h >> 16) % DC_GFX_PART_KEEP_1_IN == 0;
         }
         dc_gfx_stats.part_frame++;
-        if (keep) dc_gfx_stats.part_drawn++; else dc_gfx_stats.part_skip++;
+        DC_STAT(if (keep) dc_gfx_stats.part_drawn++; else dc_gfx_stats.part_skip++);
         return !keep;
     }
     for (unsigned i = 0; i < sizeof decor_vt / sizeof decor_vt[0]; i++)
-        if (vt == decor_vt[i]) { dc_gfx_stats.decor_skip++; return 1; }
+        if (vt == decor_vt[i]) { DC_STAT(dc_gfx_stats.decor_skip++); return 1; }
     return 0;
 }
 
@@ -108,8 +120,48 @@ static int skip_owner(uint32_t disp, int *hi) {
 /* func_000D28B0 is an alias of DisplayerBase_vfunc01 in build/game/syms.ld: wrapping the name covers both */
 extern uint32_t __real_DisplayerBase_vfunc01(DC_GFX_ARGS);
 static uint32_t tdep; static uint64_t tsub[8];   /* nested draws: elapsed time of the children per open level */
+
+/* ---- frame skip (options menu "Frame Skip") ----
+ * dc_fskip_mode: -1 Auto (default), 0 Off, N (2..16) = draw one game frame of every N. A skipped frame runs the whole
+ * game update but no displayer draw (no draw packets, VU1 or TA work) and presents nothing: the PVR keeps showing the
+ * last drawn picture. Frames without displayer draws (boot, movies, plain loading screens) are never skipped.
+ * Game frame end = the first flip (DISPFB change, gs_pvr.c dc_gs_pvr_flip) after displayer calls; the second DISPFB
+ * write of the same frame finds no calls and is ignored. Auto: the smallest N (1..FS_AUTO_MAX) whose predicted mean
+ * update time (drawn + (N-1) skipped) / N is <= FS_AUTO_TARGET_US, from running means of drawn and skipped frame times. */
+#define FS_AUTO_MAX 6
+#define FS_AUTO_TARGET_US 70000u
+int dc_fskip_mode = -1;
+static int fs_now;                       /* the frame being built is skipped */
+static uint32_t fs_calls, fs_phase, fs_n = 1, fs_td, fs_ts;   /* fs_td/fs_ts: mean drawn / skipped frame time, us */
+static uint64_t fs_t0;
+static uint32_t fs_auto_n(void) {
+    uint32_t td = fs_td, ts = fs_ts ? fs_ts : fs_td / 3;
+    for (uint32_t n = 1; n < FS_AUTO_MAX; n++) if (td + (n - 1) * ts <= n * FS_AUTO_TARGET_US) return n;
+    return FS_AUTO_MAX;
+}
+int dc_fskip_flip(void) {                /* 1: the frame that just ended was skipped (its scenes are dropped) */
+    if (!fs_calls) return 0;
+    fs_calls = 0;
+    const int was = fs_now;
+    const uint64_t t = timer_us_gettime64();
+    if (fs_t0) {
+        uint32_t dt = (uint32_t)(t - fs_t0); if (dt > 1000000u) dt = 1000000u;
+        if (was) fs_ts = fs_ts ? (fs_ts * 7 + dt) / 8 : dt; else fs_td = fs_td ? (fs_td * 7 + dt) / 8 : dt;
+    }
+    fs_t0 = t;
+    if (++fs_phase >= fs_n) {            /* new cycle: draw this frame, pick N for the cycle */
+        fs_phase = 0;
+        const int m = dc_fskip_mode;
+        fs_n = m < 0 ? fs_auto_n() : m >= 2 && m <= 16 ? (uint32_t)m : 1u;
+    }
+    fs_now = fs_phase != 0;
+    return was;
+}
+
 uint32_t __wrap_DisplayerBase_vfunc01(DC_GFX_ARGS) {
     int hi;
+    fs_calls++;
+    if (fs_now) return 0;
     if (skip_owner(a0, &hi)) return 0;
     if (!timing || hi < 0 || tdep >= 8) return __real_DisplayerBase_vfunc01(DC_GFX_PASS);
     const uint64_t ts = timer_ns_gettime64();
@@ -136,14 +188,36 @@ extern uint32_t __real_func_0052F570(DC_GFX_ARGS);
 extern uint32_t __real_func_00522F20(DC_GFX_ARGS);
 static inline int silhouette_state(void) { return (rd32(D_RSTATE) & 0x1C000u) == 0x10000u; }
 uint32_t __wrap_func_0052F570(DC_GFX_ARGS) {
-    if (silhouette_state()) { dc_gfx_stats.shadow_cut++; return 0; }
+    if (silhouette_state()) { DC_STAT(dc_gfx_stats.shadow_cut++); return 0; }
     return __real_func_0052F570(DC_GFX_PASS);
 }
 uint32_t __wrap_func_00522F20(DC_GFX_ARGS) {
-    if (silhouette_state()) { dc_gfx_stats.shadow_cut++; return 0; }
+    if (silhouette_state()) { DC_STAT(dc_gfx_stats.shadow_cut++); return 0; }
     return __real_func_00522F20(DC_GFX_PASS);
 }
 
+/* ---- draw distance: far x DC_GFX_FAR_SCALE at the NN view setters ----
+ * Every view setter (camera viewports 0x29D540 / 0x29D710 / 0x29D780 / 0x29D950 / 0x29DF20, the projection message
+ * 0x521DD0, the restore in 0x5053B0, NN init 0x5214A0) passes the camera's near / far (cam+0xA4 / +0xA8) to
+ * func_00521160 (perspective matrix: a0 out, a1 fovy, f12 aspect, f13 near, f14 far) and to func_005290F0 (stores
+ * near -> D_0089C794, far -> D_0089C790; its only writer). The NN cull func_005157C0 / func_005160C0 tests each
+ * object's bounds against D_0089C790 before its draw packet is built. Scaling the argument (never cam+0xA8 itself)
+ * keeps the camera state original and cannot compound. Fog func_000F62A0 (a0 cam, a1 colour, a2 n, f12 start: < 0 =
+ * camera near; f13 end: < 0 = no fog) is scaled by the same factor so the cut sits in the fog; signs are kept. */
+extern uint32_t __real_func_00521160(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1,
+    uint32_t t2, uint32_t t3, float f12, float f13, float f14);
+uint32_t __wrap_func_00521160(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1,
+    uint32_t t2, uint32_t t3, float f12, float f13, float f14) {
+    return __real_func_00521160(a0, a1, a2, a3, t0, t1, t2, t3, f12, f13, f14 * DC_GFX_FAR_SCALE);
+}
+extern void __real_func_005290F0(float zn, float zf);
+void __wrap_func_005290F0(float zn, float zf) { __real_func_005290F0(zn, zf * DC_GFX_FAR_SCALE); }
+extern uint32_t __real_func_000F62A0(uint32_t a0, uint32_t a1, uint32_t a2, float f12, float f13, float f14, float f15);
+uint32_t __wrap_func_000F62A0(uint32_t a0, uint32_t a1, uint32_t a2, float f12, float f13, float f14, float f15) {
+    return __real_func_000F62A0(a0, a1, a2, f12 * DC_GFX_FAR_SCALE, f13 * DC_GFX_FAR_SCALE, f14, f15);
+}
+
+#ifndef DC_NOSTATS
 void dc_gfx_owner_report(void) {   /* called by dc_gfx_report (gs_pvr.c) when this file is linked */
     char b[DC_GFX_HIST * 32 + 8]; int n = 0;
     const uint32_t tf = hist_tframes ? hist_tframes : 1;
@@ -158,3 +232,4 @@ void dc_gfx_owner_report(void) {   /* called by dc_gfx_report (gs_pvr.c) when th
                (unsigned)rd32(D_PART_CAP), (unsigned)cap_game, (unsigned)dc_gfx_stats.part_hw, (unsigned)ph.size,
                (unsigned)ph.used, (unsigned)ph.peak, ph.minbig == ~0u ? 0u : (unsigned)ph.minbig, (unsigned)ph.samples);
 }
+#endif

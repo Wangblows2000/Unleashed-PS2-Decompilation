@@ -16,6 +16,7 @@
  * Skinned 51e3322a / 3c86d23c (shape S): the native kernel on the VIF source (dc_vu1n_sd_skin). */
 #pragma GCC optimize("fp-contract=off")
 #include <math.h>
+#include "../pvr/dc_stats.h"
 #include <stdio.h>
 #include <string.h>
 #include "dc_sd.h"
@@ -256,7 +257,7 @@ static __attribute__((noinline)) int sd_near(dc_vu1_t *v, const dc_sd_batch_t *b
     v->q = q; v->i = vu_u2f(0x437F0000u);
     v->vi[6] = 506; v->vi[7] = 730; v->vi[8] = 218;
     v->tpc = 96;
-    dc_vu1_stats.native_lib++; dc_vu1_stats.lib_clip += np;
+    DC_STAT(dc_vu1_stats.native_lib++; dc_vu1_stats.lib_clip += np);
     dc_vu1n_sd_done(kf, offc0, 1);
     dc_sd_stats.taken++; dc_sd_stats.verts += n; dc_sd_stats.near++; dc_sd_stats.polys += np;
 #ifdef DC_SD_TEST
@@ -284,7 +285,7 @@ static __attribute__((noinline)) int sd_behind(dc_vu1_t *v, const dc_sd_batch_t 
     v->i = vu_u2f(0x437F0000u);
     v->vi[6] = 506; v->vi[7] = 730; v->vi[8] = 218;
     v->tpc = 96;
-    dc_vu1_stats.native_lib++;
+    DC_STAT(dc_vu1_stats.native_lib++);
     dc_vu1n_sd_done(kf, offc0, 1);
     dc_sd_stats.behind++; dc_sd_stats.b_verts += n;
 #ifdef DC_SD_TEST
@@ -649,13 +650,13 @@ static __attribute__((noinline)) int sd_vm(dc_vu1_t *v, const dc_sd_batch_t *b, 
  * else sd_vm */
 static __attribute__((noinline)) int sd_nc(dc_vu1_t *v, const dc_sd_batch_t *b, int (*const fn)(dc_vu1_t *, uint32_t),
                                            const int itof) {
-    if (fn && dc_vu1n_sd_nc && b->fmt == (itof ? (uint32_t)(DC_SD_UV16 | DC_SD_COL_USN) : (uint32_t)DC_SD_COL_USN)
-        && (b->hdr[0] & 0xFFFF) == b->n) {
+    if ((fn != NULL) & (dc_vu1n_sd_nc != NULL) & (b->fmt == (itof ? (uint32_t)(DC_SD_UV16 | DC_SD_COL_USN) : (uint32_t)DC_SD_COL_USN))
+        & ((b->hdr[0] & 0xFFFF) == b->n)) {                     /* ORed: one branch */
 #ifdef DC_SD_TEST
         if (dc_sd_off) return 0;
 #endif
         const uint32_t n = b->n, top = b->top;
-        if (n > 35 || top + 113 + 3 * n > 1024) { dc_sd_stats.v_declined++; return 0; }
+        if ((n > 35) | (top + 113 + 3 * n > 1024)) { dc_sd_stats.v_declined++; return 0; }
         int vif = 0;                  /* SH-4: the assembly loop on the VIF streams, else gathered into VU memory */
 #if defined(DC_VU_SH4) && DC_SD_ASM
         vif = 1;
@@ -667,10 +668,11 @@ static __attribute__((noinline)) int sd_nc(dc_vu1_t *v, const dc_sd_batch_t *b, 
         const int r = dc_vu1n_sd_nc(v, b, itof, vif);
         if (r >= 0) { dc_sd_stats.v_declined++; return 0; }
         dc_sd_stats.v_taken++; dc_sd_stats.v_verts += n;
-        if (r == -2) {                /* the compact packet taken by the TA: TOP+113.. holds only the last vertex */
-            dc_sd_stats.iv++; dc_sd_stats.iv_verts += n;
+        {                             /* the compact packet taken by the TA: TOP+113.. holds only the last vertex */
+            const uint32_t c = (uint32_t)(r == -2);
+            dc_sd_stats.iv += c; dc_sd_stats.iv_verts += n & -c;
 #ifdef DC_SD_TEST
-            if (dc_sd_iv_hook) dc_sd_iv_hook(top + 113, top + 110 + 3 * n);
+            if (c && dc_sd_iv_hook) dc_sd_iv_hook(top + 113, top + 110 + 3 * n);
 #endif
         }
         return -1;

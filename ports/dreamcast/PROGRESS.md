@@ -67,3 +67,6 @@
 ## Session 7 (2026-12-13/14 sprint, b57-b150)
 - DR 5.43 -> 7.33 game updates/s (g147, 136.5 ms/update); 30 fps not reached. Direct VIF->TA render path, ~60 exact game natives, translator 64-bit correctness fixes, ANON/zram/L2 paging work, VMU saves 96 -> 24 free blocks required.
 - Newgame talk crash fixed (mwabi implicit-ctor vptr, b147). Final release: dist (MOVIES=1) GDI + dummy-movie CDI from the tip, gated as gF (see HANDOFF.md).
+
+## Session 8 (2026-12-14 evening, b151-b164 release)
+- Frame skip (Auto default, options menu row), draw distance x0.75, heaviest textures 1/8, GIF parse speedup, Havok broadphase native, release builds strip stats/profiler, easy builder GUI + self-contained zips. DR 134.7 -> 82.05 ms per update (g151, frame skip Auto).

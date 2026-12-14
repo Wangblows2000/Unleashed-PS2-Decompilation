@@ -2420,3 +2420,131 @@ uint32_t __wrap_func_005D46C0(GF_ARGS) {
     }
     return (uint32_t)best;
 }
+
+/* func_00636AB0 (-, entities, n, world, done): Havok broadphase update of n entities (bin2asm unit, MW -O0). n == 0:
+ * nothing. From the stack allocator D_00872F58 (bump, vtable +0x1C when full): the added / removed pair arrays
+ * (capacity world+0x2FC, "not owned" flag), n AABBs (0x20 each) and n handle pointers. Per entity: handle = +0x24; a
+ * stale quantised AABB (max.x < min.x unsigned) is refreshed by 0x5CABB0(world+0x6C, &entity, 1); min = +0x30 - (byte
+ * +0x3C << +0x3F), max = +0x40 + (byte +0x4C << +0x3F). Broadphase (world+0x54) vtable +0x34 (handles, AABBs, n, added,
+ * removed), inside 0x6153C0 / 0x6153D0 when its +0x10 is set; the AABB / handle blocks go back to the allocator (vtable
+ * +0x20 at the block start). Pairs: 0x5838C0 (both lists), the done byte waited for (1 / 2) when it is 0; then
+ * 0x5F38D0, 0x583840 (removed), task D_00872F64 vtable +0x68 (added << 10) and either its +4 = 1 or 0x583770 (added,
+ * world+0x70 + 8), 0x5F38E0; the pair arrays freed (allocator, then 0x552AF0 when owned). The hkMonitorStream timer
+ * entries (D_00872F68 with room: mfc0 of the cycle counter, a trap in the translation) are reproduced up to the trap.
+ * Every call gets the translation's register values (a0-t3 as left by the preceding code, a2 hi at the wide +0x20
+ * sites); host build: the frame from the harness' h_frame, as the translation's. v0: the translation's last value.
+ * g55 DR PROF: 1.24 ms/frame. */
+#define BU_ALLOC 0x00872F58u
+#define BU_MON   0x00872F68u
+#define BU_TASK  0x00872F64u
+void mips_trap_insn(const char *insn, const char *fn);
+#ifndef __sh__
+unsigned char *h_frame(unsigned);
+#endif
+uint32_t func_006153C0(GF_ARGS); uint32_t func_006153D0(GF_ARGS); uint32_t func_005838C0(GF_ARGS);
+uint32_t func_005F38D0(GF_ARGS); uint32_t func_005F38E0(GF_ARGS); uint32_t func_00583840(GF_ARGS);
+uint32_t func_00583770(GF_ARGS); uint32_t func_00552AF0(GF_ARGS); uint32_t func_005CABB0(GF_ARGS);
+static __attribute__((noinline, cold)) uint32_t gf_bu_trap(uint32_t at, uint32_t tag, uint32_t tag2) {
+    S32(at) = tag;
+    if (tag2) S32(at + 0xC) = tag2;
+    mips_trap_insn("mfc0", "func_00636AB0");
+    return 0;
+}
+#define BU_F f12, f13, f14, f15, f16, f17, f18, f19
+#define BU_MONCHK(tag) do { const uint32_t m_ = S32(BU_MON); if (S32(m_ + 4) < S32(m_ + 0xC)) return gf_bu_trap(S32(m_ + 4), tag, 0); } while (0)
+#define BU_ALLOC_(dst, sz) do { const uint32_t A_ = S32(BU_ALLOC), c_ = S32(A_ + 0xC); ra0 = A_; ra1 = (sz); ra2 = c_ + ra1; \
+    if (S32(A_ + 0x18) < ra2) dst = gf_rm(S32(S32(A_) + 0x1C))(A_, ra1, ra2, ra3, rt0, rt1, t2, t3, BU_F); \
+    else { S32(A_ + 0xC) = ra2; dst = c_; } } while (0)
+#define BU_FREE(p) do { const uint32_t A_ = S32(BU_ALLOC); ra0 = A_; S32(A_ + 0xC) = (p); \
+    if ((p) == S32(A_ + 0x14)) { ra1 = (p); \
+        v0 = ((gf_fn)mips_resolve_w(S32(S32(A_) + 0x20), 0u, gf_cb_sgn(ra2), 0u))(A_, ra1, ra2, ra3, rt0, rt1, t2, t3, BU_F); } } while (0)
+#define BU_HFREE(arr) do { ra0 = S32((arr) + 8); if (!(ra0 & 0x80000000u)) { ra0 = S32(BU_ALLOC); ra3 = 0x16; ra1 = S32(arr); \
+    ra2 = (S32((arr) + 8) & 0x3FFFFFFFu) << 3; v0 = func_00552AF0(ra0, ra1, ra2, ra3, rt0, rt1, t2, t3, BU_F); } } while (0)
+uint32_t __wrap_func_00636AB0(GF_ARGS) {
+#ifdef __sh__
+    uint8_t fr_[0x110] __attribute__((aligned(16)));
+    const uint32_t sp = (uint32_t)(uintptr_t)fr_;
+#else
+    const uint32_t sp = (uint32_t)(uintptr_t)h_frame(336);
+#endif
+    const uint32_t s7 = t0, s6 = a1, s4 = a2, s3 = a3, ad = sp + 0xD0, rm = sp + 0xC0;
+    uint32_t v0 = 0, ra0, ra1, ra2, ra3 = a3, rt0 = t0, rt1 = t1;
+    if (s4 == 0) return 0;
+    { const uint32_t m = S32(BU_MON); if (S32(m + 4) < S32(m + 0xC)) return gf_bu_trap(S32(m + 4), 0x00779908u, 0x00779918u); }
+    uint32_t s2 = S32(s3 + 0x2FC);
+    S32(ad) = 0; S32(ad + 4) = 0; S32(ad + 8) = 0x80000000u;
+    BU_ALLOC_(v0, ((s2 << 3) + 0x10) & ~15u);
+    S32(ad) = v0; S32(ad + 8) = s2 | 0x80000000u; S32(ad + 0xC) = S32(ad);
+    const uint32_t s0 = S32(s3 + 0x2FC);
+    S32(rm) = 0; S32(rm + 4) = 0; S32(rm + 8) = 0x80000000u;
+    BU_ALLOC_(v0, ((s0 << 3) + 0x10) & ~15u);
+    S32(rm) = v0; S32(rm + 8) = s0 | 0x80000000u; S32(rm + 0xC) = S32(rm);
+    BU_ALLOC_(v0, ((s4 << 5) + 0x10) & ~15u);
+    s2 = v0;
+    BU_ALLOC_(v0, ((s4 << 2) + 0x10) & ~15u);
+    const uint32_t s5 = v0;
+    {
+        uint32_t pl = s6, ph = s5, s1 = s2;
+        for (int32_t fp = (int32_t)(s4 - 1u); fp >= 0; fp--, pl += 4, ph += 4, s1 += 0x20) {
+            const uint32_t e = S32(pl), c = e + 0x10;
+            S32(sp + 0x10C) = e;
+            S32(ph) = c + 0x14;
+            if (S32(e + 0x40) < S32(e + 0x30))
+                v0 = func_005CABB0(S32(s3 + 0x6C), sp + 0x10C, 1, ra3, rt0, rt1, t2, t3, BU_F);
+            const uint32_t sh = U8M(c + 0x2F) & 31u;
+            S32(s1) = S32(c + 0x20) - ((uint32_t)U8M(c + 0x2C) << sh);
+            S32(s1 + 4) = S32(c + 0x24) - ((uint32_t)U8M(c + 0x2D) << sh);
+            S32(s1 + 8) = S32(c + 0x28) - ((uint32_t)U8M(c + 0x2E) << sh);
+            rt0 = (uint32_t)U8M(c + 0x3C) << sh; ra2 = (uint32_t)U8M(c + 0x3D) << sh; ra0 = U8M(c + 0x3E);
+            ra3 = S32(c + 0x30) + rt0; ra1 = S32(c + 0x34) + ra2; v0 = S32(c + 0x38) + (ra0 << sh);
+            S32(s1 + 0x10) = ra3; S32(s1 + 0x14) = ra1; S32(s1 + 0x18) = v0;
+        }
+    }
+    { const uint32_t m = S32(BU_MON); ra1 = m; if (S32(m + 4) < S32(m + 0xC)) return gf_bu_trap(S32(m + 4), 0x00779928u, 0); v0 = 0; }
+    ra0 = S32(s3 + 0x54);
+    if ((v0 = S32(ra0 + 0x10)) != 0) v0 = func_006153C0(ra0, ra1, ra2, ra3, rt0, rt1, t2, t3, BU_F);
+    ra0 = S32(s3 + 0x54); ra1 = s5; ra2 = s2; ra3 = s4; rt0 = ad; rt1 = rm;
+    v0 = gf_rm(S32(S32(ra0) + 0x34))(ra0, ra1, ra2, ra3, rt0, rt1, t2, t3, BU_F);
+    ra0 = S32(s3 + 0x54);
+    if (S32(ra0 + 0x10)) v0 = func_006153D0(ra0, ra1, ra2, ra3, rt0, rt1, t2, t3, BU_F);
+    BU_FREE(s5);
+    BU_FREE(s2);
+    if ((int32_t)(S32(ad + 4) + S32(rm + 4)) > 0) {
+        { const uint32_t m = S32(BU_MON); if (S32(m + 4) < S32(m + 0xC)) return gf_bu_trap(S32(m + 4), 0x00779938u, 0); }
+        v0 = func_005838C0(ad, rm, ra2, ra3, rt0, rt1, t2, t3, BU_F);
+    }
+    if (s7 != 0 && S8(s7) == 0) {
+        { const uint32_t m = S32(BU_MON); ra2 = m; if (S32(m + 4) < S32(m + 0xC)) return gf_bu_trap(S32(m + 4), 0x008279D0u, 0); }
+        while (S8(s7) != 1 && S8(s7) != 2) {}
+        { const uint32_t m = S32(BU_MON); ra2 = m; if (S32(m + 4) < S32(m + 0xC)) return gf_bu_trap(S32(m + 4), 0x008182D8u, 0); }
+    }
+    if ((int32_t)(S32(ad + 4) + S32(rm + 4)) > 0) {
+        BU_MONCHK(0x008279B8u);
+        v0 = func_005F38D0(s3, S32(S32(s6) + 0xB8), ra2, ra3, rt0, rt1, t2, t3, BU_F);
+        ra2 = S32(rm + 4);
+        v0 = func_00583840(S32(s3 + 0x58), S32(rm), ra2, ra3, rt0, rt1, t2, t3, BU_F);
+        const uint32_t o = S32(BU_TASK);
+        ra2 = S32(ad + 4) << 10;
+        v0 = gf_rm(S32(S32(o) + 0x68))(sp + 0xEC, o, ra2, ra3, rt0, rt1, t2, t3, BU_F);
+        if (S8(sp + 0xEC) == 0) {
+            S32(o + 4) = 1;
+            v0 = func_005F38E0(s3, S32(S32(s6) + 0xB8), ra2, ra3, rt0, rt1, t2, t3, BU_F);
+        } else {
+            BU_MONCHK(0x008279A8u);
+            ra3 = S32(s3 + 0x70);
+            if (ra3) ra3 += 8;
+            ra2 = S32(ad + 4);
+            v0 = func_00583770(S32(s3 + 0x58), S32(ad), ra2, ra3, rt0, rt1, t2, t3, BU_F);
+            v0 = func_005F38E0(s3, S32(S32(s6) + 0xB8), ra2, ra3, rt0, rt1, t2, t3, BU_F);
+        }
+    }
+    { const uint32_t m = S32(BU_MON); ra2 = m; if (S32(m + 4) < S32(m + 0xC)) return gf_bu_trap(S32(m + 4), 0x00779948u, 0); }
+    ra1 = S32(rm + 0xC);
+    BU_FREE(ra1);
+    BU_HFREE(rm);
+    ra1 = S32(ad + 0xC);
+    BU_FREE(ra1);
+    BU_HFREE(ad);
+    (void)ra0;
+    return v0;
+}

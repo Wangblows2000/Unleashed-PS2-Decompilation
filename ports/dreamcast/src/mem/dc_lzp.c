@@ -16,6 +16,7 @@
  * the block's last DC_LZP_SIDE bytes leaves its output below the next unread input byte; the decoder moves those last
  * bytes to a stack buffer before it reads them. No byte is overwritten before it is read; no 64 KiB staging buffer. */
 #include "dc_lzp.h"
+#include "../pvr/dc_stats.h"
 #include <string.h>
 
 /* forward copy, two bytes per step (each pair is loaded before it is stored): exact for d <= s (literals in place, the
@@ -113,9 +114,9 @@ int dc_lzp_open(const dc_disc_file *f, uint32_t plain_size) {
 
 static int decode(uint32_t p, uint8_t *frame, const uint8_t *in, uint8_t *side) {
     uint32_t cs = idx[p].info, len = page_len(p);
-    uint64_t t0 = timer_us_gettime64();
+    uint64_t t0 = (DC_STAT_NS() / 1000);
     if (dc_lzp_decode(frame, len, in, cs, side) != 0) { printf("cold: lzp: page %lu corrupt\n", (unsigned long)p); return -1; }
-    dc_lzp_stats.dec_us += (uint32_t)(timer_us_gettime64() - t0);
+    dc_lzp_stats.dec_us += (uint32_t)((DC_STAT_NS() / 1000) - t0);
     dc_lzp_stats.pages++;
     return 0;
 }

@@ -318,6 +318,13 @@ def main(root, png=None):
                 os.replace(p + '.tmp', p)
             mp.append([key, ext, hashlib.sha1(ob).hexdigest(), name + '/' + fn, edits if ext == '.fco' else len(borrow_req)])
         print('vmutext: %s: %d cells reworded, %d glyphs added %s' % (name, edits, len(borrow_req), ''.join(ch for _, ch in borrow_req)))
+    # options screen: vibration row -> 'Frame Skip' (fskip_menu.py; textures disjoint from the tables above and buttons)
+    import fskip_menu
+    fs = fskip_menu.rows('.', OUT)
+    if os.path.exists(bmap): assert not {r[0] for r in fs} & btn, 'fskip_menu: a buttons leaf'
+    assert not {r[0] for r in fs} & {r[0] for r in mp}, 'fskip_menu: a vmutext leaf'
+    mp += fs
+    print('vmutext: fskip_menu: %d option label/value textures' % len(fs))
     with open(os.path.join(OUT, 'map.csv.tmp'), 'w', newline='') as f:
         w = csv.writer(f); w.writerow(['orig_sha1', 'ext', 'out_sha1', 'name', 'edits']); w.writerows(mp)
     os.replace(os.path.join(OUT, 'map.csv.tmp'), os.path.join(OUT, 'map.csv'))

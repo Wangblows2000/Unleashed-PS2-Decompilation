@@ -25,6 +25,7 @@
  */
 #pragma GCC optimize("fp-contract=off")   /* the game Makefile builds src/platform with plain KOS_CFLAGS */
 #include <math.h>
+#include "../pvr/dc_stats.h"
 #include <stdio.h>
 #include <string.h>
 #include "dc_vu1.h"
@@ -414,7 +415,7 @@ static void bf_note(uint32_t t, uint32_t a) {
         bfc_j = j;
     }
     bfc[j].tri += t; bfc[j].adc += a;
-    dc_vu1_stats.ta_tris += t; dc_vu1_stats.ta_adc += a;
+    DC_STAT(dc_vu1_stats.ta_tris += t; dc_vu1_stats.ta_adc += a);
 }
 void dc_vu1n_bf_report(void) {
     if (!bfc_n) return;
@@ -520,7 +521,7 @@ AI int ta_direct(dc_vu1_t *v, uint32_t ta, uint32_t n, uint32_t batch) {   /* in
     dc_vu1_ta_t k __attribute__((aligned(32)));
     const ta_arg_t a = { batch ? &fb_k : &k, v->mem[ta].u, v->mem[ta + 1].u, n, batch };
     if (!dc_vu1_caller_fp(ta_run, (void *)&a)) return 0;
-    dc_vu1_stats.xgkick++; dc_vu1_stats.ta_direct++;
+    DC_STAT(dc_vu1_stats.xgkick++; dc_vu1_stats.ta_direct++);
 #if defined(DC_VU1_PROF) && defined(DC_VU_SH4)
     dc_vu1_prof_direct(n);
 #endif
@@ -594,7 +595,7 @@ int dc_vu1n_ta_iv(dc_vu1_t *v, uint32_t tagqw, const uint32_t *iv, uint32_t n) {
     dc_vu1_ta_t k __attribute__((aligned(32)));
     const ta_iv_arg_t a = { batch ? &fb_k : &k, v->mem[tagqw].u, iv, n, batch };
     if (!dc_vu1_caller_fp(ta_iv_run, (void *)&a)) return 0;
-    dc_vu1_stats.xgkick++; dc_vu1_stats.ta_direct++;
+    DC_STAT(dc_vu1_stats.xgkick++; dc_vu1_stats.ta_direct++);
 #if defined(DC_VU1_PROF) && defined(DC_VU_SH4)
     dc_vu1_prof_direct(n);
 #endif
@@ -813,7 +814,7 @@ int dc_vu1n_ta_packet(dc_vu1_t *v, const uint32_t *tag, const uint32_t *gif, uin
     const ta_arg_t a = { b ? &fb_k : &k, tag, gif, n, b };
     if (!dc_vu1_caller_fp(ta_run, (void *)&a)) return 0;
     if (fb_open && fb_g == gif) { memcpy(fb_fan, gif, 48); memcpy(fb_fan + 12, gif + 12 * (n - 2), 96); fb_g = fb_fan; fb_n = 3; }
-    dc_vu1_stats.xgkick++; dc_vu1_stats.ta_direct++;
+    DC_STAT(dc_vu1_stats.xgkick++; dc_vu1_stats.ta_direct++);
 #if defined(DC_VU1_PROF) && defined(DC_VU_SH4)
     dc_vu1_prof_direct(n);
 #endif
@@ -1162,7 +1163,7 @@ uint32_t dc_vu1n_pock[2];           /* tests: polygons compared (assembly out, C
 static void lib_clip(dc_vu1_t *v, lib_t *L, const uint32_t t, const uint32_t vi7) {
     dc_vq_t *const restrict m = v->mem;   /* writes: TOP+110.. scratch, save areas, polygon buffers, pieces, mem[220].z;
                                              never the packet (L->g) or the clip values (L->cq) read here */
-    dc_vu1_stats.lib_clip++;
+    DC_STAT(dc_vu1_stats.lib_clip++);
     SP_T(t16);
     const uint32_t top = L->top, *oc = L->oc;
     const dc_vq_t *const g = L->g;
@@ -1381,7 +1382,7 @@ static int near_fast(dc_vu1_t *v, lib_t *L, const uint32_t t) {
     }
     cpq(&m[pt], &L->tag); m[pt].u[0] = no | 0x8000; m[pt].u[1] = m[220].u[1];
     if (!ta_direct(v, pt, no, 1)) return 0;
-    dc_vu1_stats.lib_clip++;
+    DC_STAT(dc_vu1_stats.lib_clip++);
     L->np++;
     L->p4 = L->top + 224 + (L->np & 1) * 80;
     return 1;
@@ -1505,7 +1506,7 @@ AI int lib_cull(dc_vq_t *m, const uint32_t top, const dc_vq_t *g, const float (*
     vwin_t w;
     if (!(r && lib_out(g, cq, oc, n, r, qn, K, mixed) && win_now(m[top + 112].u, &w)
           && lib_out(g, cq, oc, n, w.r, qn, K, mixed) && lib_qin(g, oc, n, w.r, qn, mixed))) return 0;
-    dc_vu1_stats.cull_lib++;
+    DC_STAT(dc_vu1_stats.cull_lib++);
     return 1;
 }
 #endif
@@ -1698,7 +1699,7 @@ static int lib_drop(dc_vq_t *m, const uint32_t top, const dc_vq_t *o0, const uin
     const float *r = n >= 3 ? win_pre(m[top + 112].u) : NULL;
     vwin_t w;
     if (!r || !xy_out(o0, n, r) || !win_now(m[top + 112].u, &w) || !xy_out(o0, n, w.r) || !q_in(o0, n, w.r)) return 0;
-    dc_vu1_stats.native_cull++;
+    DC_STAT(dc_vu1_stats.native_cull++);
     return 1;
 #else
     (void)m; (void)top; (void)o0; (void)n; return 0;
@@ -1722,7 +1723,7 @@ static __attribute__((noinline)) int lib_path(dc_vu1_t *v, const uint32_t top, c
         v->i = vu_u2f(0x437F0000u);
         v->vi[6] = 506; v->vi[7] = 730; v->vi[8] = 218;
         v->tpc = cont;
-        dc_vu1_stats.native_lib++;
+        DC_STAT(dc_vu1_stats.native_lib++);
         return -1;
     }
     dc_vq_t *const o0 = &m[top + 113];
