@@ -77,3 +77,10 @@ History: `git log`; PROGRESS.md for milestones; docs/ROADMAP_30FPS.md for the 30
 - Hardware state to carry into that build:
   - b182/b183 (no store queues, AICA 32-bit MSLC monitor) are pushed but not yet tested on the console.
   - b183 has a Flycast movie frame-drop regression versus b179 (b179 ~4%, b183 ~76%), parked by the user.
+
+## b189 performance pass (untested, user request: no testing)
+- Draw distance x0.6 (DC_GFX_FAR_SCALE, was 0.75).
+- Auto frame skip aims at 33 ms per update, max 8 (FS_AUTO_TARGET_US / FS_AUTO_MAX in dc_gfx_policy.c, was 70 ms / 6).
+- .cold L2 slot writes no longer read the 64 KiB VRAM copy back; one checksum per page-in (L2 hits are verified in
+  l2_get only).
+- Published as gdi_b189_expdisc (EXPDISC=1). If it crashes, revert ecd2081b and the following b189 commit first.
