@@ -58,6 +58,8 @@
   `sh tests/asm_c/run_sprintf_host.sh build/game/argmask_eff.txt OUT` (translated newlib sprintf closure vs host
   snprintf, 306 integer conversions), `sh tests/asm_c/run_libm_host.sh build/game/argmask_eff.txt OUT` (libm double
   wrappers 0x67B3C8..0x67B470 vs host libm). All three fail with the b112 masks.
+- `sh tests/asm_c/run_hashmap_host.sh build/game/argmask_eff.txt OUT` (u64-keyed map 0x5496A0 / 0x5495C0, 195 edge
+  keys sharing their low word); fails with the b127 masks, as does test_di64.sh's 0x659DE0 part.
 - `make -C tests/mem memfast` + `tools/run_flycast.sh build-mem/memfast_eq.elf`: SH4ZAM memcpy/memset dispatch vs newlib byte for byte (P1/P2/P0 views, guards, FPSCR, XMTRX, device and overlap fallbacks, under a 10 kHz IRQ); host predicate table + 40 M random checks (docs/SH4ZAM_ADOPTION.md).
 - `tests/vmu/stackarg/run.sh [ELF]`: incoming stack-arg slot stores (mips2c volatile stack params): the b5 func_004FDCE0 fixture is flagged unpatched and clean with volatile; every mips2c definition with >4 int slots is volatile; the ELF's translated functions store into no incoming slot.
 - Inflate: `make -f tests/gdrom/Makefile host` (host_inflate: every DCZ1 entry vs zlib; part of `make test-host`). History: tests/test_adx.c (unlinked dc_adx.c decoder, PCM == vgmstream) and tests/test_inflate.c were removed 2026-12-13.
@@ -180,9 +182,12 @@ GCC destructors lack the flag/delete/vptr stores, so slot-called destructors nee
   %d INT_MIN and %l printed wrong digits or ran away, and 0x663FE0 (sec/usec -> 147.456 MHz bus cycles) truncated
   for usec >= 15. The libm double wrappers 0x67B3C8..0x67B470 (Squirrel math 0x159C70..0x15A070) lost the high word
   of every result. Rows are now forced or derived (docs/ABI_AUDIT.md section 38; test_di64.sh, run_sprintf_host.sh,
-  run_libm_host.sh). Still open: argmask takes no 64-bit arithmetic on ARGUMENTS as evidence (MW code daddu / dsllv
-  on 32-bit values). The A64 scan lists about 50 such argument rows, mostly SDK, and each one needs checking against
-  its callers first.
+  run_libm_host.sh). The 64-bit argument candidates were triaged in integration23 (docs/ABI_AUDIT.md section 39): right
+  shifts, dsll'ed copies and code past `b` are now evidence. Fixed: the u64-keyed edge map 0x5496A0 / 0x5495C0 (keys
+  sharing a low word collapsed and every value was 0), the sce printf double path 0x659DE0, INT_MIN in 0x2D4230, and
+  doubles in 0x3115B0. Indirect-call targets are guarded, and the new evidence is not forwarded to callers. Open:
+  forwarders that still truncate (the alarm chain 0x664190 -> 0x663EB8 -> 0x663DA8, 0x311A10, 0x6B81C8). Widening
+  them needs a decomp-caller prototype check (ABI audit class 1).
 - PS2 non-IEEE float behaviour: quantified in docs/ABI_AUDIT.md section 17 (b18 boot: 0 deviations in the fixed classes; open: the singular-camera chain above, fused madd until fpsem_flags.patch lands). EE 128-bit register usage.
 | Code paging L2 (2026-12-10) | Added (platform) | `src/mem/dc_cold.c`: adaptive VRAM slots (18 head + victims in spare VRAM, yielding to textures and movies) cache raw .cold pages; co-access order `src/mem/cold_order.txt`. No game-code change; DR load cold seeks 2455 -> 60. |
 | MMU presence check | Added (platform) | `src/platform/dc_mmucheck.c`: TTB guard + dummy LDTLB + miss probe at boot; halts with an on-screen message on emulators without SH-4 MMU. |

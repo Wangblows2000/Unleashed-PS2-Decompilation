@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Vectors and checks for tests/asm_c/test_di64.sh (libgcc2 DImode helpers, tools/argmask.py DI64).
+"""Vectors and checks for tests/asm_c/test_di64.sh (libgcc2 DImode helpers, tools/argmask.py DI64; the sce printf
+double -> int helper 0x659DE0, a double in a0).
 usage: test_di64.py gen VECFILE | test_di64.py check VECFILE M2CDIFF_OUTPUT
 Run whole in the harness (no calls): __muldi3 0x686360 (v0 = n * d mod 2^64) and the udivmoddi4 cores 0x6868C0,
 0x6870B8, 0x687798, 0x687E80 (v0 = the 64-bit quotient, the 64-bit remainder stored through a2 when a2 != 0).
@@ -38,6 +39,28 @@ def words(n, d, a2):
 def s64(x): return x - (1 << 64) if x >> 63 else x
 
 
+def dbl_round(x):
+    """0x659DE0 (sce printf float path, a0 = double bits): |x| to int, +1 when the two bits below the point are 11;
+    0 below 2^-53 relative, 9999 from 2^65 (read from its code)"""
+    a2 = ((x >> 52) & 0x7FF) - 1075
+    if a2 < -53: return 0
+    if a2 >= 13: return 9999
+    m = (x & ((1 << 52) - 1)) | (1 << 52)
+    if a2 >= 0: r = (m << a2) & M64
+    else:
+        m2 = m >> ((-a2 - 2) & 63)
+        r = (m2 >> 2) + 1 if (m2 & 3) == 3 else m2 >> 2
+    return r & 0xFFFFFFFF
+
+
+def doubles():
+    import struct
+    r = random.Random(0xD0B1)
+    xs = [0.0, 0.3, 0.5, 0.75, 1.0, 1.25, 1.75, 2.5, 3.99, 123.456, 9998.9, 1e4, 1e10, 2.0 ** 40 + 0.75, 1e20, -2.75, 1e-30]
+    xs += [r.uniform(0, 2 ** r.randrange(1, 40)) for _ in range(200)]
+    return [struct.unpack('<Q', struct.pack('<d', x))[0] for x in xs]
+
+
 def gen(path):
     with open(path, 'w') as f:
         for n, d in pairs():
@@ -46,6 +69,7 @@ def gen(path):
                     f.write(f'{c} {" ".join(f"{w:x}" for w in words(n, d, a2))} {a2:x}\n')
             f.write(f'func_00686360 {" ".join(f"{w:x}" for w in words(n, d, 0))} 0\n')
             for w in WRAP: f.write(f'{w} {" ".join(f"{x:x}" for x in words(n, d, 0))} 1\n')   # ADDR 1: first call's a2
+        for x in doubles(): f.write(f'func_00659DE0 {" ".join(f"{w:x}" for w in words(x, 0, 0))} 0\n')
 
 
 def check(vpath, opath):
@@ -65,7 +89,9 @@ def check(vpath, opath):
         tr = [int(x, 16) for x in o[6:]]
         tag = f'{name} n={n:#x} d={d:#x}'
         if outcome != 'ok': fail(f'{tag}: outcome {outcome}'); continue
-        if name == 'func_00686360':
+        if name == 'func_00659DE0':
+            if ret & 0xFFFFFFFF != dbl_round(n): fail(f'{name} x={n:#x}: v0 {ret & 0xFFFFFFFF:#x}, expected {dbl_round(n):#x}'); continue
+        elif name == 'func_00686360':
             if ret != (n * d) & M64: fail(f'{tag}: v0 {ret:#x}, product {(n * d) & M64:#x}'); continue
         elif name in CORES:
             if ret != n // d: fail(f'{tag} a2={a2:#x}: v0 {ret:#x}, quotient {n // d:#x}'); continue

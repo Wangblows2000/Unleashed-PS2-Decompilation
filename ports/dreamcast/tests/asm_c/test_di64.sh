@@ -8,7 +8,7 @@
 cd "$(dirname "$0")/../.."
 MASKS=${1:-build/game/argmask_eff.txt}; MASKS=$(cd "$(dirname $MASKS)" && pwd)/$(basename $MASKS)
 O=${TMPDIR:-/tmp}/di64_test.$$; mkdir -p $O
-for a in 00686360 006863B0 00686448 00686510 00686618 00686798 006868C0 00686F88 006870B8 00687780 00687798 00687E60 00687E80; do echo func_$a.cpp; done > $O/list.txt
+for a in 00659DE0 00686360 006863B0 00686448 00686510 00686618 00686798 006868C0 00686F88 006870B8 00687780 00687798 00687E60 00687E80; do echo func_$a.cpp; done > $O/list.txt
 G=$(pwd)/build/game
 ENV="MIPS2C_TRACE=0,MIPS2C_ARGSP=sel,MIPS2C_MAYDEF=$G/maydef.txt,MIPS2C_NOSP=$G/nosp.txt,MIPS2C_DEVIRT=$G/devirt.txt,MIPS2C_INLINE=$G/inline.txt,MIPS2C_HOTIND=$(pwd)/src/game/hot_indirect.txt"
 CSZ_LIST=$O/list.txt python3 tools/prof/csz_m2c.py tools/mips2c.py $MASKS $O "t=$ENV" > $O/m2c.log 2>&1 || { cat $O/m2c.log; exit 1; }

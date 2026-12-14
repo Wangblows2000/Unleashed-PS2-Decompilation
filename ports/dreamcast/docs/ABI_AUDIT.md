@@ -2278,3 +2278,44 @@ Tests: all three FAIL with the b112 masks and PASS with the new ones.
 
 Open: 64-bit arithmetic on ARGUMENTS outside DI64 is still not evidence. An A64 scan lists about 50 argument rows,
 mostly SDK, to check against their callers.
+
+## 39. 64-bit arguments: right shifts, dsll'ed copies, code past `b` (`tools/argmask.py` wider evidence, i23, 2026-12-14)
+This triages the 64-bit-arithmetic argument candidates that section 38 left open. An A64 scan flagged 29 rows: any
+daddu / dsubu / dsll / right shift of an argument copy. Most of them are 32-bit idioms: MW `daddu` address arithmetic,
+or the `dsllv` shift amount (6 bits). Others have no translated caller. Three kinds of evidence hold up:
+- a right shift (`dsrl` / `dsra` / `dsrlv` / `dsrav`) of an argument copy, which moves upper bits into the low word.
+- a right shift of a `dsll`'ed copy. 0x659DE0 takes a double and reads its exponent with
+  `dsll v0, a1, 1; dsrl32 a2, v0, 21`.
+- `sd` / forwarding in the code past an unconditional `b`. The old scan stopped at the first `b`; the callee-saved
+  copies are kept past it (0x5496A0 stores its key and value with `sd s2` / `sd s1` behind `b`).
+
+Fixed. The callers pass values that mips2c's SX analysis cannot prove sign-extended 32-bit, and all of them are
+translated:
+- u64-keyed open-addressing map: insert 0x5496A0 (a1 key, a2 value) and find 0x5495C0 (a1). Its user 0x5838C0 keys
+  edges by `max << 32 | min` and stores `(index * 2 + 1) << 32`. With b127, 195 edge keys collapsed into 5 entries,
+  every stored value was 0, and every lookup returned the wrong slot.
+- sce printf float path: 0x65A048 -> 0x659E70 a3 -> 0x659DE0 a0 (double -> rounded int). With b127, 1.0 -> 0.
+- 0x2D4230 a1 (game number formatter): its caller 0x2D3CC0 negates with `dsubu`, so INT_MIN arrives as 2^31.
+- 0x3115B0 a1 (a double; %e / %f of the game's string formatting) from 0x310E80.
+- 0x65FDD8 a1 and 0x663DA8 a1: rows only (see open).
+
+Guards:
+- The wider evidence marks only functions that are not indirect-call targets (argmask's address-taken set). An
+  indirect call passes one u32 slot per register unless src/game/wide_indirect.txt lists the target.
+- It is not forwarded to callers. A forwarder passes its own exact register image. Forwarding would have widened
+  0x2D3D90 / 0x2D3E10, which decomp C (s29_func_002D3B10 / 2D3B80) calls with an `int`, and a wide row there would shift
+  the C call's slots.
+- Rows that change with no translated definition are unreachable: 0x663B80, 0x6642C0, 0x689A8C, 0x689CE4, 0x689FC4,
+  0x68A7A8, 0x68AD40.
+
+Tests:
+- tests/asm_c/run_hashmap_host.sh: the map closure with 195 edge keys sharing their low word. FAIL with b127, PASS
+  with the new masks.
+- tests/asm_c/test_di64.sh also runs 0x659DE0 on 217 doubles against Python. 210 of them fail with b127; all pass
+  with the new masks.
+
+Open:
+- Forwarders still pass truncated values: the PS2 alarm chain 0x6592D8 -> 0x664190 a0 -> 0x663EB8 a1 -> 0x663DA8
+  (147.456 MHz cycle counts >= 2^31 after 14.5 s), 0x311A10 -> 0x3115B0, and 0x6B7968 -> 0x6B81C8 -> 0x65FDD8.
+- Widening a forwarder needs proof that no decomp C caller declares a narrower prototype (ABI audit class 1).
+  argmask cannot see decomp callers. A grep shows none for these three chains.
