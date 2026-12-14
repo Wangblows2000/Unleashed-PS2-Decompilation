@@ -99,6 +99,17 @@ static struct { uint32_t drops, rereads, rr_fail, rr_bad, forgot, prefill, hashm
 #define FCOLD_MS 10000u                 /* a re-read page (FR_RR) the codec refuses is dropped again only after this long unseen:
                                          * a re-read is a disc read + inflate (~100 ms), a frame for the working set saves
                                          * about 10 ms/s of zram (docs/MEMORY_FIT.md 19.4), break-even about 10 s */
+/* Hot entries: the files (record word fsa = the AFS entry's first sector) of the last FHOT_N re-reads. A page of a hot
+ * entry is evicted as a re-read page (FR_RR: compressed, or kept FCOLD_MS when the codec refuses it), not dropped: g62 DR
+ * play re-read 32 pages of 4 entries in 30 s (3051 x13, 737 x12, 3043 x4, 3053 x2; 1474 ms disc + 503 ms inflate), each
+ * page dropped once at its first eviction although a sibling page had been re-read already. */
+#define FHOT_N 16u
+static uint32_t fhot[FHOT_N], fhotn;
+static struct { uint32_t add, kept; } fh;
+static inline int fhot_has(uint32_t sa) {
+    for (unsigned k = 0; k < FHOT_N; k++) if (fhot[k] == sa) return sa != 0;
+    return 0;
+}
 /* last file-page events (printed with a fatal fault): va page | kind (1 drop, 2 re-read, 3 forget dropped, 4 forget resident) */
 static uint32_t fev[64], fevn;
 #define FEV(r, pg, k) (fev[fevn++ & 63] = ((r)->va + ((uint32_t)(pg) << 16)) | (k))
@@ -1403,6 +1414,7 @@ static uint32_t zr_reclaim_(unsigned *bgv, uint32_t *bgh) {
         if ((uint32_t)(now - fpin[i]) < PIN_MS && fpin[i]) continue;
         if (flr && (fref[i] & FR_REF)) flr[i] = zs.stored;       /* a use seen (protected set: recency, reuse distance) */
         unsigned nz = fref[i] & FR_NZ;
+        if (!(fref[i] & FR_RR) && frec(i) && fhot_has(reg[fown[i] >> 16].fsa[fown[i] & 0xFFFFu])) { fref[i] |= FR_RR; fh.kept++; }   /* hot entry */
         /* dropped instead of compressed (the disc holds it): a CLEAN file page not re-read since its last drop, or a file
          * page the codec refuses (CLEAN, or stored to: DELTA-DROPPED); a re-read one only after FCOLD_MS unseen */
         if (nz ? frec(i) : ffile(i) && !(fref[i] & FR_RR)) {
@@ -2526,6 +2538,7 @@ static int file_refill(region_t *r, uint32_t pg, uint32_t pc) {
         r->pst[pg] = dh ? PST_DIRTIED : PST_CLEAN;       /* CLEAN: D=0 from the next miss, a store makes it DIRTIED */
         fown[fidx(f)] = ((uint32_t)(r - reg) << 16) | pg;
         fref[fidx(f)] = FR_REF | FR_RR;
+        if (!fhot_has(sa)) { fhot[fhotn++ % FHOT_N] = sa; fh.add++; }   /* its entry's other pages: not dropped from now on */
         bg_mark(fidx(f));
         fseen[fidx(f)] = now64();
         dc_vm_stats.anon_pages++;
@@ -2891,7 +2904,7 @@ static void *anon_rate(void *a) {
             }
             uint32_t zms = (uint32_t)((cpu - l_cpu) / 1000000u), rms = (uint32_t)((rns - l_rns) / 1000000u);
             printf("anon: rate st %lu rs %lu drop %lu reread %lu /s (%lu/%lu/%lu/%lu in %lu ms) cpu %lu ms/s (zram %lu ms, reread %lu ms,"
-                   " max reread %lu ms) | file pages %u resident %u dropped, frames free %lu, reread fail %lu bad %lu, written %lu, delta %lu (%lu KiB) drops %lu rereads %lu big %lu | kept %lu (%lu KiB) clean re-evictions %lu changed %lu | store %lu pages %lu KiB in %lu zframes, nz %u | refills %lu/s (vector %lu/s) | squeeze %lu (found %lu), re-read waits %lu retries %lu\n",
+                   " max reread %lu ms) | file pages %u resident %u dropped, frames free %lu, reread fail %lu bad %lu, written %lu, delta %lu (%lu KiB) drops %lu rereads %lu big %lu | kept %lu (%lu KiB) clean re-evictions %lu changed %lu | store %lu pages %lu KiB in %lu zframes, nz %u | refills %lu/s (vector %lu/s) | squeeze %lu (found %lu), re-read waits %lu retries %lu, hot entries %lu (pages kept %lu)\n",
                    (unsigned long)((st - l_st) * 1000u / ms), (unsigned long)((rs - l_rs) * 1000u / ms), (unsigned long)((dr - l_dr) * 1000u / ms),
                    (unsigned long)((rr - l_rr) * 1000u / ms), (unsigned long)(st - l_st), (unsigned long)(rs - l_rs), (unsigned long)(dr - l_dr),
                    (unsigned long)(rr - l_rr), (unsigned long)ms, (unsigned long)((zms + rms) * 1000u / ms), (unsigned long)zms, (unsigned long)rms,
@@ -2900,7 +2913,7 @@ static void *anon_rate(void *a) {
                    (unsigned long)zs.kcur, (unsigned long)(zs.kbytes >> 10), (unsigned long)zs.khit, (unsigned long)zs.kmiss,
                    (unsigned long)zs.pcur, (unsigned long)(zs.bytes >> 10), (unsigned long)dc_zr_frames(), nz,
                    (unsigned long)((ma - l_ma) * 1000u / ms), (unsigned long)((mv - l_mv) * 1000u / ms), (unsigned long)zs.squeeze,
-                   (unsigned long)zs.squeezed, (unsigned long)fs.rr_wait, (unsigned long)fs.rr_retry);
+                   (unsigned long)zs.squeezed, (unsigned long)fs.rr_wait, (unsigned long)fs.rr_retry, (unsigned long)fh.add, (unsigned long)fh.kept);
             if (fprot) printf("anon: prot %lu frames protected (of %u), admitted %lu swapped %lu rejected %lu went cold %lu, returns left by the evictor %lu\n",
                               (unsigned long)prs.np, zn, (unsigned long)prs.adm, (unsigned long)prs.swap, (unsigned long)prs.rej, (unsigned long)prs.cold,
                               (unsigned long)prs.ret);

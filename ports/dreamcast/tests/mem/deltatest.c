@@ -17,9 +17,11 @@ static int fails;
 #define POOLF 10u                       /* frames: 1 scratch + 9 */
 #define FPG   6u                        /* file pages */
 static uint8_t *file;                   /* the "disc": FPG pages of incompressible bytes */
+static uint32_t *file2;                 /* entries 8 (page 0-1) and 9 (page 2): compressible pages (hot entry test) */
 static unsigned nrefill;
 static int refill(void *dst, uint32_t sa, uint32_t sb, uint32_t eoff, void *t1, void *t2) {
     (void)sb; (void)t1; (void)t2;
+    if ((sa == 8 || sa == 9) && file2 && eoff + PGB <= 4 * PGB) { memcpy(dst, (uint8_t *)file2 + eoff, PGB); nrefill++; return 0; }
     if (sa != 7 || eoff + PGB > FPG * PGB) return -1;
     memcpy(dst, file + eoff, PGB);
     nrefill++;
@@ -525,6 +527,45 @@ int main(int argc, char **argv) {
                    (unsigned long)wt, (unsigned long)sq, (unsigned long)zs.squeezed, (unsigned long)nh0, (unsigned long)sv_rel_n, (unsigned long)sv_rel_ms,
                    (unsigned long)(ad.made + ad.nofit - am0));
         } else CHECK("starve_refill", 0, "file pages with a record %u", nf);
+    }
+    {   /* hot entry: a re-read page makes its entry hot; the entry's other CLEAN pages are compressed at their eviction (record
+         * forgotten), not dropped; another entry's pages are still dropped */
+        const uint32_t VA5 = 0x16000000u;
+        int hid = dc_vm_add_anon(VA5, 4 * PGB), o;
+        file2 = memalign(32, 4 * PGB);
+        int okh = hid >= 0 && file2 && !fhot_has(8) && !fhot_has(9);
+        for (uint32_t q = 0; okh && q < 4; q++) reg[hid].spx[q] = 255;
+        for (uint32_t w = 0; okh && w < 4 * 16384; w++) { file2[w] = (w & 63u) < 6u ? xr() : 0; wrw(VA5 + 4 * w, file2[w]); }
+        #define HVERIFY(k) ({ int ok_ = 1; for (uint32_t w_ = 0; w_ < 16384 && ok_; w_++) ok_ = rdw(VA5 + (k) * PGB + 4 * w_) == file2[(k) * 16384 + w_]; ok_; })
+        if (okh) { (void)rdw(VA5); dc_vm_note_file(VA5, PGB, 8, 0, 0); }   /* page 0 first: entry 8 */
+        okh &= okh && reg[hid].fsa[0] == 8;
+        o = irq_disable();
+        if (okh && reg[hid].apt[0]) fdrop(fidx(reg[hid].apt[0]), 0);
+        tlb_flush_dyn();
+        irq_restore(o);
+        uint32_t rr0 = fs.rereads, a0 = fh.add, k0 = fh.kept;
+        okh &= fdropped(&reg[hid], 0) && HVERIFY(0);    /* the re-read: entry 8 hot */
+        CHECK("hot_entry_add", okh && fs.rereads == rr0 + 1 && fh.add == a0 + 1 && fhot_has(8) && !fhot_has(9), "ok %d rereads %lu add %lu",
+              okh, (unsigned long)(fs.rereads - rr0), (unsigned long)(fh.add - a0));
+        /* then pages 1 (entry 8, never re-read) and 2 (entry 9) get their records: resident at the note */
+        if (okh) { (void)rdw(VA5 + PGB); (void)rdw(VA5 + 2 * PGB); dc_vm_note_file(VA5 + PGB, PGB, 8, 0, PGB); dc_vm_note_file(VA5 + 2 * PGB, PGB, 9, 0, 2 * PGB); }
+        okh &= okh && reg[hid].fsa[1] == 8 && reg[hid].fsa[2] == 9 && HVERIFY(1) && HVERIFY(2);
+        if (!okh) printf("INFO hot entry setup: fsa %lu %lu %lu apt %lx %lx %lx\n", (unsigned long)reg[hid].fsa[0], (unsigned long)reg[hid].fsa[1],
+                         (unsigned long)reg[hid].fsa[2], (unsigned long)reg[hid].apt[0], (unsigned long)reg[hid].apt[1], (unsigned long)reg[hid].apt[2]);
+        uint32_t d0 = fs.drops, zr0 = zs.refused, lzl = 0;
+        { uint8_t *lb = malloc(DC_ZR_MAXLEN); if (lb) { lzl = dc_lz_compress((const uint8_t *)(file2 + 16384), lb, DC_ZR_MAXLEN - ZT_AB); free(lb); } }
+        for (unsigned r = 0; okh && r < 400 && (reg[hid].apt[1] || reg[hid].apt[2]); r++) { (void)rdw(VA5 + 100); pressure(1); }   /* page 0 stays in use */
+        printf("INFO hot entry: page 1 compresses to %lu B, stores refused meanwhile %lu, drops %lu\n", (unsigned long)lzl,
+               (unsigned long)(zs.refused - zr0), (unsigned long)(fs.drops - d0));
+        CHECK("hot_entry_kept", okh && !reg[hid].apt[1] && !reg[hid].fsa[1] && reg[hid].czh[1] && fh.kept > k0,
+              "apt1 %lx fsa1 %lu czh1 %u kept %lu", (unsigned long)reg[hid].apt[1], (unsigned long)reg[hid].fsa[1], reg[hid].czh[1], (unsigned long)(fh.kept - k0));
+        CHECK("hot_entry_other_dropped", okh && fdropped(&reg[hid], 2) && reg[hid].fsa[2] == 9 && fs.drops > d0, "apt2 %lx fsa2 %lu drops %lu",
+              (unsigned long)reg[hid].apt[2], (unsigned long)reg[hid].fsa[2], (unsigned long)(fs.drops - d0));
+        uint32_t rr1 = fs.rereads;
+        okh &= HVERIFY(1) && HVERIFY(2) && HVERIFY(3) && HVERIFY(0);
+        CHECK("hot_entry_contents", okh && fs.rereads >= rr1 + 1 && fs.rr_bad == 0 && fhot_has(9), "rereads %lu rr_bad %lu",
+              (unsigned long)(fs.rereads - rr1), (unsigned long)fs.rr_bad);
+        if (hid >= 0) dc_vm_anon_release(VA5, 4 * PGB);
     }
     {   /* a cyclic working set larger than the pool (DR b55: half the restores within 16 stores of the page's eviction, hot
          * pages restored 7 times per 2 s by the same code): with a plain clock every touch of the cycle misses; the protected

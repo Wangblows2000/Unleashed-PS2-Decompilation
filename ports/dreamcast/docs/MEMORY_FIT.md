@@ -1835,6 +1835,23 @@ against a reference copy. It checks:
   - SQ fills: stale clean O-cache lines would need the same 2048 line operations.
   - The owner census "touched" counts come from misses, so with fewer flushes they can undercount in quiet gameplay. They are diagnostics only.
 
+### 19.22 Hot entries: a re-read file's other pages are compressed, not dropped (2026-12-14, i16)
+- **What re-reads cost.** g62 and g67 DR play (30 s) each re-read 32 dropped file pages (adxf census): 62 disc commands, 1448 ms of disc and 501 ms of inflate, about 61 ms per page. They come from 4 dcz2 AFS entries: 3051 (14 re-reads, 4 of them pages re-read a second time), 737 (12, 0), 3043 (4, 2), 3053 (1, 0). So most are first re-reads of different pages of one entry. Each page was dropped at its first eviction although a sibling page had been re-read already.
+- **Change.** file_refill files the re-read page's entry in a 16-entry FIFO (fhot). The record word fsa is the entry's first sector (cri_adxf_dc.c), so it names the entry. At its next clock visit, a file page of a hot entry gets FR_RR, as if it had been re-read itself:
+  - CLEAN and compressible: compressed (its record forgotten), not dropped. That is a ~4 ms compress and a store slot instead of a ~61 ms re-read.
+  - Refused by the codec: dropped only after FCOLD_MS unseen (the 19.4 rule for re-read pages).
+  - Carve and squeeze drops are unchanged: they need the frame now.
+- **Census.** The "anon: rate" line ends with "hot entries N (pages kept M)": entries filed, and pages that got FR_RR from their entry.
+- **Test.** deltatest hot_entry_add, hot_entry_kept, hot_entry_other_dropped, hot_entry_contents: page 0 of entry 8 is dropped and re-read, which makes entry 8 hot. Then pages 1 (entry 8, never re-read) and 2 (entry 9) get their records. Under pressure, page 1 is compressed (record gone) while page 2 is still dropped, and every page reads back correctly. A negative control (the clock mark removed) fails hot_entry_kept.
+- **Not changed.** Refused pages of hot entries do not go to the raw tier. The raw tier holds only pages without a record (rt_store), and a refused page without a record can never be dropped again. Under VRAM pressure it would move back into a RAM frame for good. The 4 + 2 second re-reads above are probably such pages, unseen for FCOLD_MS (or carve drops, which skip FR_RR).
+- **TLB-flush check (i15, in b65+).** g67 census "TLB flushes":
+  - DR, end of run: code evictions flushed 244, saved 2916 (92%); evictor commits saved 97.
+  - Night (n3c), end of run: code evictions flushed 325, saved 3701 (92%); evictor commits saved 125.
+- **anon_evict at night** (g67 n3c PROF windows 9-11, 99.5 ms/frame, 16.5% idle):
+  - The anonevict thread is 1.6% of the samples (1.6 ms/frame), and anon_evict's own samples are 0.6 ms/frame.
+  - Of those own samples: 40% are the IRQs-off pick (clock sweep plus victim hash), 25% idle checks (thd_each, the reserve test), and 15% the IRQs-off cheap stores. lz_compress_n is 0.77 ms/frame, fault path included.
+  - Not the 4 ms/frame expected, so nothing was changed. The night frame goes to the kernel thread (71%), dc_vu1_vif1_run (4.2 ms/frame), inflate (3.3), dc_vm_peek (2.5) and vram_copy (L2 code fills, 2.5).
+
 ## 21. Main RAM map at Dragon Road gameplay, ranked reductions, i12 (2026-12-13; b53 serial + ELF + code)
 
 **Sources.**
