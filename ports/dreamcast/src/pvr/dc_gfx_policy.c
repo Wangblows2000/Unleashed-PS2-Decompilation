@@ -196,6 +196,27 @@ uint32_t __wrap_func_00522F20(DC_GFX_ARGS) {
     return __real_func_00522F20(DC_GFX_PASS);
 }
 
+/* ---- draw distance: far x DC_GFX_FAR_SCALE at the NN view setters ----
+ * Every view setter (camera viewports 0x29D540 / 0x29D710 / 0x29D780 / 0x29D950 / 0x29DF20, the projection message
+ * 0x521DD0, the restore in 0x5053B0, NN init 0x5214A0) passes the camera's near / far (cam+0xA4 / +0xA8) to
+ * func_00521160 (perspective matrix: a0 out, a1 fovy, f12 aspect, f13 near, f14 far) and to func_005290F0 (stores
+ * near -> D_0089C794, far -> D_0089C790; its only writer). The NN cull func_005157C0 / func_005160C0 tests each
+ * object's bounds against D_0089C790 before its draw packet is built. Scaling the argument (never cam+0xA8 itself)
+ * keeps the camera state original and cannot compound. Fog func_000F62A0 (a0 cam, a1 colour, a2 n, f12 start: < 0 =
+ * camera near; f13 end: < 0 = no fog) is scaled by the same factor so the cut sits in the fog; signs are kept. */
+extern uint32_t __real_func_00521160(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1,
+    uint32_t t2, uint32_t t3, float f12, float f13, float f14);
+uint32_t __wrap_func_00521160(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1,
+    uint32_t t2, uint32_t t3, float f12, float f13, float f14) {
+    return __real_func_00521160(a0, a1, a2, a3, t0, t1, t2, t3, f12, f13, f14 * DC_GFX_FAR_SCALE);
+}
+extern void __real_func_005290F0(float zn, float zf);
+void __wrap_func_005290F0(float zn, float zf) { __real_func_005290F0(zn, zf * DC_GFX_FAR_SCALE); }
+extern uint32_t __real_func_000F62A0(uint32_t a0, uint32_t a1, uint32_t a2, float f12, float f13, float f14, float f15);
+uint32_t __wrap_func_000F62A0(uint32_t a0, uint32_t a1, uint32_t a2, float f12, float f13, float f14, float f15) {
+    return __real_func_000F62A0(a0, a1, a2, f12 * DC_GFX_FAR_SCALE, f13 * DC_GFX_FAR_SCALE, f14, f15);
+}
+
 #ifndef DC_NOSTATS
 void dc_gfx_owner_report(void) {   /* called by dc_gfx_report (gs_pvr.c) when this file is linked */
     char b[DC_GFX_HIST * 32 + 8]; int n = 0;

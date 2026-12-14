@@ -29,6 +29,12 @@
  *   decor       same dispatch: owner class in the decor vtable table        not drawn
  *               (GimCommonDecoration 0x00859CD0). Draw only: update,
  *               collision and physics of the object run unchanged.
+ *   distance    game: the NN view setters (ld --wrap, dc_gfx_policy.c):     far x DC_GFX_FAR_SCALE (0.75), every
+ *               perspective matrix func_00521160 (far = f14), the clip     stage and camera: the NN object cull
+ *               planes func_005290F0 (far -> D_0089C790, read by the NN    (func_005157C0 / 005160C0) drops what
+ *               object cull func_005157C0 / 005160C0 before any packet     lies past 0.75 far before packet build
+ *               build), the camera fog func_000F62A0 (start f12, end       and VU1; the matrix clips the rest;
+ *               f13: TObjCamera init, stage fog func_00111890)             fog start / end x 0.75 (signs kept)
  *
  * Nothing here reads or writes game state other than the owner's vtable word (draw dispatch), the particle cap word
  * and the PARTICLE heap descriptor / free list (read-only meter), and the GS state already decoded by the backend: collision, physics, gameplay logic and hit detection are untouched.
@@ -40,6 +46,7 @@
 #define DC_GFX_PART_KEEP_1_IN 3    /* otherwise 1 effect instance in N (stable per instance) */
 #define DC_GFX_PART_CAP 64         /* the game's live-effect cap D_008714B4 (game: 200) */
 #define DC_GFX_BLOB_ALPHA 0x50     /* GS alpha 0..0x80 of the shadow blob centre */
+#define DC_GFX_FAR_SCALE 0.75f     /* draw distance: far clip, NN object-cull far and fog start / end (game: 1) */
 
 typedef struct {
     uint32_t shadow_drop, shadow_blob, postfx_drop;    /* GS draw states (build_full decisions) */
