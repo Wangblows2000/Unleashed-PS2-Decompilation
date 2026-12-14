@@ -65,7 +65,7 @@ extern void dc_gif_stream(const uint64_t *p, uint32_t qwc);
 
 /* statistics */
 typedef struct { unsigned mpg, mpg_unknown, mscal, runs, dispatch_miss, unpack, xgkick, progs_used; uint32_t last_unknown_key, last_miss_key, last_miss_pc;
-                 unsigned native, native_fallback, ta_direct, native_lib, lib_clip, native_cull, cull_behind, cull_bf, cull_bf_tris,
+                 unsigned native, native_fallback, ta_direct, native_lib, lib_clip, native_cull, cull_lib, cull_bf, cull_bf_tris,
                  ta_tris, ta_adc; } dc_vu1_stats_t;   /* native: batches run by a
                                                                        * dc_vu1_native.c kernel; native_fallback: kernel entries
                                                                        * handed back; ta_direct: kernel packets converted into

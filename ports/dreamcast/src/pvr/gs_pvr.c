@@ -2272,7 +2272,8 @@ int gs_pvr_vu_begin(const uint32_t *tag, dc_vu1_ta_t *k) {
     if (gif.left || n < 3 || !((tag[0] >> 15) & 1) || ((w1 >> 26) & 3) || (w1 >> 28) != 3 || (tag[2] & 0xFFF) != 0x412
         || !((w1 >> 14) & 1) || (((w1 >> 15) & 7) != 4 && !fan)) { VSC(r_tag); return 0; }
     const uint32_t room = fan ? 3 * n + 16 : 2 * n + 16;   /* entries: strip <= 1.5 n + 2, fan 3 (n - 2); header */
-    for (int l = 0; l < TA_NLISTS; l++) if (!ta_avail(l, room)) { VSC(r_room); return 0; }
+    if ((TA_NCHUNKS - ta_used + ta_nfree) * TA_CHUNK < room)   /* the unused chunks alone cover every list */
+        for (int l = 0; l < TA_NLISTS; l++) if (!ta_avail(l, room)) { VSC(r_room); return 0; }
     if (k->npos && !vu_zmerge(k, zc.n, zc.qlo, zc.zlo, zc.qhi, zc.zhi)) { VSC(r_zhaz); return 0; }   /* depth-fit samples */
     gs_write(0x00, (w1 >> 15) & 0x7FF);             /* the tag's PRIM (PRE) */
     const int ds = dirty;
@@ -2337,8 +2338,9 @@ int gs_pvr_vu_next(const uint32_t *tag, dc_vu1_ta_t *k) {
     if (cur.avmin && k->amin < cur.avmin) { VSC(n_ref); return 0; }
     const int l = cur.list;
     ta_commit(l, (uint32_t)(k->d - ta_wp[l]) / 8);
-    const uint32_t room = vb.fan ? 3 * n + 16 : 2 * n + 16;   /* as begin */
-    for (int i = 0; i < TA_NLISTS; i++) if (!ta_avail(i, room)) { VSC(n_ref); return 0; }
+    const uint32_t room = vb.fan ? 3 * n + 16 : 2 * n + 16;   /* as begin (the unused chunks alone: every list) */
+    if ((TA_NCHUNKS - ta_used + ta_nfree) * TA_CHUNK < room)
+        for (int i = 0; i < TA_NLISTS; i++) if (!ta_avail(i, room)) { VSC(n_ref); return 0; }
     if (k->npos) {
         const float q0 = k->qlo, z0 = k->zlo, q1 = k->qhi, z1 = k->zhi;
         int ok = vb.npos ? vu_zmerge(k, 1, vb.qlo, vb.zlo, vb.qhi, vb.zhi) : vu_zmerge(k, zc.n, zc.qlo, zc.zlo, zc.qhi, zc.zhi);

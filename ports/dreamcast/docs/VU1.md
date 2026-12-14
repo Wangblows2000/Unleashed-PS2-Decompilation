@@ -325,28 +325,41 @@ Exactness evidence:
   (close 7,488 -> 3,505), ea11290f 4,201 -> 2,855 (close 6,105 -> 3,103). vstress (no state-0x10000 content): the 7
   per-phase PNGs byte-identical to the base, phase times equal (the FTRC FTOI changes no output).
 
-### Whole-batch cull, back-face census and VIF run loop (2026-12-14, i12; cull: game path only)
+### Whole-batch cull, back-face census and VIF run loop (2026-12-14, i12 / i12b; cull: game path only)
 With the direct TA path on and the program's clipping on (`rx_on`), a family batch (`batch_k`) that would draw nothing
 and change nothing is dropped. `gs_pvr_vu_window` gives the area the PVR draws (the target's buffer from XYOFFSET,
 tw / sx by th / sy, 2 px margin, XYZF2 / 16 units) and the depth fit's Q extremes, only when the state is clean with the
 tag's PRIM, on-target and the target's scene already open (a packet's first draw would open the scene: capture, clear,
 clear-only detection), so the query changes nothing. A dropped packet must also leave the depth fit (zc, `vu_zmerge`)
 alone: every Q > 0 strictly inside the extremes.
-- unskinned, before passes 2-4 (`batch_out`, positions through the MVP rows in C, every bound widened by 2^-12 x the
-  row's term magnitudes so the program's FTRV results fall on the same side): every vertex surely behind the near plane
-  (lib_behind's test: the library clips it all away), or every vertex surely in front, surely beyond the same edge
-  (homogeneous: c0 VF26.x + (VF27.x - x0) c3 < 0, ...) with Q = 1 / c3 surely inside the fit (2^-10 margin: rcp).
-  A batch with vertices on both sides of the near plane is kept: the library places its near-plane vertices at
-  clip * (1 / VF16.w) + VF27, off the projection when VF26.w != 1 (i11 culled those: visible terrain lost in vstress;
-  i11 also opened no scene for culled packets and skipped their depth-fit samples; reverted in b80);
+- (i12b) where each test sees exact values, at no per-batch cost for kept batches. `batch_out` is gone: it was a C
+  transform before pass 2 with widened bounds, and with the per-batch window query it cost more than it saved
+  (vstress terrain +2.5 ms/f). All-behind batches go to `lib_behind` again (pass 2's exit at vertex 0). The window is
+  cached (`wc`). A batch is pre-selected against the cached copy and dropped only after a fresh query agrees: same state,
+  target, open scene and depth fit. An unknown window is asked again after 16 batches.
 - after pass 2 (no library exit: every vertex in front, inside the guard band; exact packet values): every XYZF2 X or Y
-  beyond the same edge (`xy_out`, the only test for skinned batches) or every triangle ADC (`all_adc`: the program's own
-  backface test marked them all), with every Q inside the fit (`q_in`): no pass 3, no packet.
-Exit registers: before pass 2 the direct path's (VF16 with the cullsign flipped by n parity, VF28 / VF29 = screen xyz of
-the last two vertices, Q, I, VI6, VI7, TPC; read only by the next batch's first two backface tests, which draw nothing);
-after pass 2 pass 2's. The GS vertex registers keep the previous packet's values. "VU1:" line: `cull` (beyond an edge),
-`behind`, `bf` (all-ADC batches, their triangles), and `TA tris` / `adc`: the triangles of the packets reaching the TA
-path and how many the program marked ADC; `VU1BF:` the same per program (key adc/tris; 0 adc = drawn double-sided).
+  beyond the same edge (`xy_out`; skinned batches too) or every triangle ADC (`all_adc`: the program's own backface test
+  marked them all), with every Q inside the fit (`q_in`): no pass 3, no packet. Not when the packet overlaps a cached
+  constant qword (pass 3 would write it).
+- the library's relaxed packet (every w inside, x / y beyond the guard band; `lib_drop`): `xy_out` + `q_in`. It is not
+  sent; the registers are as when the TA takes it.
+- the library proper (`lib_emit`, a vertex behind the near plane; relaxed, so the clipper cuts only w): front vertices
+  are tested as pass 2 wrote them. The near-plane vertices it adds are `clip_lerp * (1 / VF16.w) + VF27` (`c_near_isect`,
+  `near_fast`), lerps of two vertices' clip values, so every vertex's `clip * (1 / VF16.w) + VF27` must be beyond the
+  same edge by more than the lerp's rounding (2^-20 x the largest magnitude; `lib_out`). Front Q values must lie inside
+  the fit, and the near-plane Q (1 / VF16.w) must not exceed its maximum (`lib_qin`). The batch is not dropped when the
+  piece buffers / save areas (TOP+224..495) hold a cached constant. A dropped batch leaves what the triangle loop leaves
+  without its pieces: TOP+110.z of the last triangle with a vertex behind, CLIP from the last two vertices' flags, the
+  closing empty packet (PRIM write) when that triangle is the last one, and the loop's register tail (VF13-15, VF18.w,
+  VF19, VF20-22, VF28-30 from the packet). Q and I stay as `near_fast` leaves them: pass 2's Q, I = 255.
+Exit registers are those of the path the batch would have taken. The GS vertex registers keep the previous packet's
+values. "VU1:" line: `cull` (direct or relaxed packet beyond an edge), `libcull` (library batches), `bf` (all-ADC
+batches, their triangles), and `TA tris` / `adc`: the triangles of the packets reaching the TA path and how many the
+program marked ADC. `VU1BF:` gives the same per program (key adc/tris; 0 adc = drawn double-sided).
+vstress (Deck, 1.25 MiB TA pool so phases 0-2 / 5 / 6 have no mid-frame flush): PNGs equal to i10b in those phases;
+frame time terrain 31.0 -> 26.4 ms, 1x 112.4 -> 108.7, 4x 469.9 -> 456.9 (i12: 33.5 / 117.0 / 491.7). Phases 3 / 4
+(2x / 4x) still flush, at points that move when packets are dropped.
+Program entries (`n_<key>`) test the entry pc before `batch` builds its frame: runs at other pcs return at once.
 The PVR's own culling stays off: ADC is the program's per-triangle decision (cullsign VF16.z, 0 = both faces) and the
 TA path already leaves ADC triangles out.
 Scene corpus (host, window 640 x 448 at 2048): of 2,585,680 unskinned vertices 375,810 are in all-behind batches and up

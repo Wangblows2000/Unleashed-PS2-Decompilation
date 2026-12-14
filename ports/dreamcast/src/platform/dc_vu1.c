@@ -904,9 +904,9 @@ void dc_vu1n_bf_report(void) __attribute__((weak));
 void dc_vu1_report(void) {
     const dc_vu1_stats_t *s = &dc_vu1_stats;
     printf("VU1: runs %u native %u fb %u lib %u clip %u direct %u xgkick %u unpack %u mscal %u miss %u progs %u cull %u"
-           " behind %u bf %u (%u tris) | TA tris %u adc %u\n",
+           " libcull %u bf %u (%u tris) | TA tris %u adc %u\n",
            s->runs, s->native, s->native_fallback, s->native_lib, s->lib_clip, s->ta_direct, s->xgkick, s->unpack, s->mscal,
-           s->dispatch_miss, s->progs_used, s->native_cull, s->cull_behind, s->cull_bf, s->cull_bf_tris, s->ta_tris, s->ta_adc);
+           s->dispatch_miss, s->progs_used, s->native_cull, s->cull_lib, s->cull_bf, s->cull_bf_tris, s->ta_tris, s->ta_adc);
 #if DC_VU1_NATIVE
     if (dc_vu1n_bf_report) dc_vu1n_bf_report();    /* weak here: dc_vu1.c alone (tests/vu1 vif1run_eq, unpack_eq) links */
 #endif
