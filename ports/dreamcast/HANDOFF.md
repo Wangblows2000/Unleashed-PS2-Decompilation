@@ -46,12 +46,5 @@ History: `git log`; PROGRESS.md for milestones; docs/ROADMAP_30FPS.md for the 30
 - First suspects: frame skip (b151) drops whole frames' scenes, including render-to-texture captures that later frames sample, so try dropping only the to-FB scenes. Texture parking / VRAM ageing across skipped frames. Heaviest-texture 1/8 diet (b158). Check with FLYCAST runs of a stage start and a tutorial pop-up at `dc_fskip_mode = 0` against Auto.
 - b170 raises the UI VQ gate to 40 dB (unreadable text); its UI RAM growth is unmeasured.
 
-## REAL HARDWARE REGRESSION (user, 2026-12-14 evening) - TOP PRIORITY
-- A b170 release disc on a real Dreamcast rendered nothing and played no sound. Flycast runs of the same release GDI PASS (DR, Frame Skip option pad), so the fault is one that the emulator tolerates and hardware does not.
-- Release b170 copies: laptop ~/Desktop/unleashedps2/final/gdi_b170_release, Deck ~/Desktop/unleashedps2/final/gdi_b170_release, CDI repo/ports/dreamcast/build/unleashed.cdi (785 MB, over the build's 700 MB check).
-- Bisect on hardware first: the last known-good hardware build is unknown, so test b150's final GDI (final/gdi_final_movies) and a dev build of b169. Suspects, in order:
-  - CDI only: the over-size image, and session/IP layout from make_cdi.py.
-  - Release-only code: NOSTATS (b154) compiles timer reads out of dc_cold/dc_vmem/dc_zram/dc_lzp/pvr_ta. Check that no compiled-out timer fed a decision or a wait.
-  - Frame skip (b151): flips without presenting.
-  - Draw-distance wraps (b156): float ABI of func_00521160/005290F0/000F62A0.
-  - Hardware-only behaviour: the store queue / TA path (GIF parse b163) and MMU (FLYCAST_FULLMMU=1 is what the gates use).
+## Release CDI size (2026-12-14)
+- The b170 release CDI with real movies is 785 MB (ISO 687 MB) and does not work burned: over the CD-R limit. Release CDIs need dummy movies (revert b169's dist-cdi to MOVIES=0) or a smaller image. The GDI is fine.
