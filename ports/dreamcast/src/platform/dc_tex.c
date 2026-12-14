@@ -1,3 +1,4 @@
+#include "../dma/dc_dma.h"
 #include "dc_tex.h"
 #include "third_party/file_dctex.h"
 #include <string.h>
@@ -15,7 +16,7 @@ int dc_tex_upload(const void *data, uint32_t size, dc_tex *out) {
     if (fDtGetHeaderSize(h) + tsz > size) return -1;
     out->vram = pvr_mem_malloc(tsz);
     if (!out->vram) return -1;
-    pvr_txr_load(fDtGetPvrTexData(h), out->vram, tsz);
+    dc_vram_put(out->vram, fDtGetPvrTexData(h), tsz, 1);   /* through the PVR (src/dma/dc_dma.c) */
     out->pvr_type = h->pvr_type; out->w = (uint16_t)fDtGetWidth(h); out->h = (uint16_t)fDtGetHeight(h); out->size = tsz;
     {   /* keep the 32-byte header so TA parameters can be derived later */
         fDtHeader *c = (fDtHeader *)malloc(sizeof *c);

@@ -10,6 +10,7 @@
  * the SPU2 would loop or stop. Differences from SPU2 (envelope curve shapes, 3 dB pan steps, no reverb) are listed
  * in docs/AICA.md. */
 #include <kos.h>
+#include <arch/timer.h>
 #include <dc/spu.h>
 #include <dc/g2bus.h>
 #include <dc/sound/sound.h>
@@ -24,11 +25,10 @@ aica_sd_stats_t aica_sd_stats;
 
 /* ---- CPU -> sound RAM transfers (src/dma, weak: the plain KOS copy is used when src/dma is not linked) ----
  * Rules from the DMA workstream (docs/DMA.md): G2 DMA for >= 512 bytes with source and sound RAM 32-byte aligned,
- * store queues for 4-byte aligned sources, CPU copy otherwise. Synchronous: the data is in sound RAM on return. */
+ * CPU copy (KOS spu_memload, 32-bit G2 writes) otherwise; no store queues. Synchronous: the data is in sound RAM on return. */
 typedef uint32_t dc_dma_ticket_t;
 extern dc_dma_ticket_t dc_dma_aica(uint32_t aram_off, const void *src, size_t len, unsigned flags, void (*cb)(void *), void *arg) __attribute__((weak));
 extern void dc_dma_wait(int engine, dc_dma_ticket_t t) __attribute__((weak));
-extern void dc_sq_copy_aram(uint32_t aram_off, const void *src, size_t n) __attribute__((weak));
 void aica_xfer(uint32_t aram, const void *src, uint32_t n) {    /* aram, src, n: multiples of 4 */
     const uint8_t *s = src;
     uint32_t head = (32 - (aram & 31)) & 31;
@@ -45,12 +45,6 @@ void aica_xfer(uint32_t aram, const void *src, uint32_t n) {    /* aram, src, n:
         }
         s += head; aram += head; n -= head;            /* rejected: fall through for the rest */
     }
-    if (!(aram & 31) && !((uintptr_t)s & 3) && n >= 32 && dc_sq_copy_aram) {
-        uint32_t b = n & ~31u;
-        dc_sq_copy_aram(aram, s, b);
-        aica_sd_stats.sq_bytes += b;
-        s += b; aram += b; n -= b;
-    }
     if (n) spu_memload(aram, (void *)s, n);
 }
 int aica_sd_trace;              /* 1: log every key-on / key-off (tests) */
@@ -63,6 +57,23 @@ int aica_sd_trace;              /* 1: log every key-on / key-off (tests) */
 
 static inline void wr(uint32_t a, uint32_t v) { g2_write_32(a, v); aica_sd_stats.aica_writes++; }
 static inline uint32_t rd(uint32_t a) { return g2_read_32(a); }
+/* Channel monitor (EG / LP / SGC at 0x2810, CA at 0x2814) of channel c. Hardware: AICA registers take 32-bit SH-4
+ * accesses only (a g2_write_8 to MSLC at 0x280D is not guaranteed to reach it: the read then returns the channel
+ * selected before, the stream player sees no progress and the game waits on the Sega logo audio), and the monitor
+ * may follow a new MSLC only after a short delay (KOS's ARM driver waits ~20 cycles after its select). So: MSLC by a
+ * 32-bit write of 0x280C (AFSET 0: EG is the amplitude envelope; MOBUF 0), a read-back so the write has landed, 2 us,
+ * then the read. (A 30 us settle cost the movie half its frames: the IOP driver polls ENVX of 24 voices per tick.)
+ * Interrupts masked: the select and the read belong together. Flycast follows MSLC at once and takes byte writes. */
+static uint32_t chan_monitor(int c, uint32_t reg) {
+    int old = irq_disable();
+    wr(REGBASE + 0x280C, (uint32_t)(c & 0x3F) << 8);
+    (void)rd(REGBASE + 0x280C);                          /* the write has reached the AICA (G2 FIFO drained) */
+    uint64_t t0 = timer_us_gettime64();
+    while (timer_us_gettime64() - t0 < 2) ;              /* settle, as KOS's ARM driver waits after its select */
+    uint32_t v = rd(REGBASE + reg);
+    irq_restore(old);
+    return v;
+}
 
 /* ---------------- SPU2 state ---------------- */
 typedef struct {
@@ -315,10 +326,7 @@ int aica_sd_set_param(uint32_t e, uint32_t val) {
 static int envx_of(int v) {
     if (!vc[v].on && !vc[v].reg0) return 0;
     aica_sd_stats.envx_reads++;
-    int old = irq_disable();
-    g2_write_8(REGBASE + 0x280D, (uint8_t)v);
-    uint32_t m = rd(REGBASE + 0x2810);
-    irq_restore(old);
+    uint32_t m = chan_monitor(v, 0x2810);
     uint32_t eg = m & 0x1FFF, lp = (m >> 15) & 1, sgc = (m >> 13) & 3;
     /* ended: one-shot passed its end (LP), or released to <= -90 dB (SGC 3 = release; flycast reports EG 0x1FFF above
      * attenuation 0x3BF). A slow attack also starts near 0x3FF, so attenuation alone does not mean "ended". */
@@ -406,12 +414,18 @@ static inline void blk14(uint8_t *o, const uint8_t *blk) {
     uint16_t h0 = q[0], h1 = q[1], h2 = q[2], h3 = q[3], h4 = q[4], h5 = q[5], h6 = q[6];
     d[0] = h0; d[1] = h1; d[2] = h2; d[3] = h3; d[4] = h4; d[5] = h5; d[6] = h6;
 }
+/* one 16-bit half of sound RAM by a 32-bit read-modify-write (32-bit SH-4 accesses only, as KOS spu_memload) */
+static void ram_put16(uint32_t dst, uint16_t h) {
+    uint32_t a = SPU_RAM_UNCACHED_BASE + (dst & ~3u), w = g2_read_32(a);
+    w = dst & 2 ? (w & 0x0000FFFFu) | (uint32_t)h << 16 : (w & 0xFFFF0000u) | h;
+    g2_write_32(a, w);
+}
 static void aica_put(uint32_t dst, const uint8_t *src, uint32_t n) {   /* n even, dst even */
     /* src is laid out at the same alignment (mod 32) as dst */
-    if (dst & 3) { g2_write_16(SPU_RAM_UNCACHED_BASE + dst, (uint16_t)(src[0] | src[1] << 8)); dst += 2; src += 2; n -= 2; }
+    if (dst & 3) { ram_put16(dst, (uint16_t)(src[0] | src[1] << 8)); dst += 2; src += 2; n -= 2; }
     uint32_t body = n & ~3u;
     if (body) aica_xfer(dst, src, body);
-    if (n & 2) g2_write_16(SPU_RAM_UNCACHED_BASE + dst + body, (uint16_t)(src[body] | src[body + 1] << 8));
+    if (n & 2) ram_put16(dst + body, (uint16_t)(src[body] | src[body + 1] << 8));
 }
 int aica_sd_voice_trans(int ch, uint32_t mode, const void *iop, uint32_t spu, uint32_t size) {
     (void)ch;
@@ -508,9 +522,5 @@ void aica_stream_stop(int c) {
     kyonex((uint32_t)c, r0);
 }
 uint32_t aica_chan_pos(int c) {
-    int old = irq_disable();
-    g2_write_8(REGBASE + 0x280D, (uint8_t)c);
-    uint32_t p = rd(REGBASE + 0x2814) & 0xFFFF;
-    irq_restore(old);
-    return p;
+    return chan_monitor(c, 0x2814) & 0xFFFF;
 }
