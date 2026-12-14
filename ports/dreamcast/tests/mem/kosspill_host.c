@@ -3,7 +3,9 @@
  * with NCARVE-like slots and a frame limit. Random malloc / memalign / calloc / realloc / free through the wraps;
  * every live block carries a pattern that is checked on free, on realloc (the kept prefix) and in full sweeps; spill
  * blocks are checked for alignment and overlap; a carve block is poisoned when it goes back. At the end everything is
- * freed: no arena, no carve and no live spill byte may remain.   make -C tests/mem kosspill_host */
+ * freed: no arena, no carve and no live spill byte may remain. i24: a clock (1 ms per op) drives the kept-arena
+ * release; the refusal floor sends requests straight to the arenas (counted), the end advances the clock so the kept
+ * arena goes back too.   make -C tests/mem kosspill_host */
 #define _GNU_SOURCE
 #include <stdio.h>
 #include <stdint.h>
@@ -67,6 +69,7 @@ int ksp_uncarve(void *p) {
     }
     printf("FAIL: uncarve of %p, not a carve block\n", p); exit(1);
 }
+uint32_t ksp_host_ms;
 #include "../../src/mem/dc_kosspill.c"
 void ksp_stats(uint32_t *v);
 
@@ -88,6 +91,7 @@ int main(void) {
     long ops = 0, nsp = 0, nnull = 0;
     for (long it = 0; it < 2000000; it++) {
         int i = rnd() % NL;
+        ksp_host_ms++;
         if (it % 200000 == 100000) budget = budget == (768u << 10) ? (256u << 10) : (768u << 10);   /* pressure swings */
         if (L[i].p) {
             uint32_t r = rnd() % 4;
@@ -136,10 +140,14 @@ int main(void) {
         if (!check(i, L[i].n) && fails++ < 10) printf("FAIL final block %d\n", i);
         __wrap_free(L[i].p); L[i].p = NULL;
     }
-    uint32_t v[8]; ksp_stats(v);
-    if ((v[6] || v[4] || carves_live) && fails++ < 10) printf("FAIL end: %u arenas, %u live bytes, %d carves left\n", v[6], v[4], carves_live);
-    printf("kosspill_host: %ld ops, %ld blocks spilled, %ld NULL (pool and KOS full); spills %u (failed %u), carves %u, "
-           "uncarves %u, live peak %u KiB, arenas peak %u; %s (%ld failures)\n", ops, nsp, nnull, v[0], v[1], v[2], v[3],
-           v[5] >> 10, v[7], fails ? "FAIL" : "PASS", fails);
+    uint32_t v[10]; ksp_stats(v);
+    if (v[6] != (uint32_t)v[9] && fails++ < 10) printf("FAIL end: %u arenas with everything freed, kept %u\n", v[6], v[9]);
+    ksp_host_ms += 10000; __wrap_free(NULL);                 /* the kept arena's time is up */
+    ksp_stats(v);
+    if ((v[6] || v[4] || v[9] || carves_live) && fails++ < 10) printf("FAIL end: %u arenas, %u live bytes, %d carves left\n", v[6], v[4], carves_live);
+    if (!v[8] && fails++ < 10) printf("FAIL: the refusal floor never sent a request straight to the arenas\n");
+    printf("kosspill_host: %ld ops, %ld blocks spilled, %ld NULL (pool and KOS full); spills %u (%u past a refusal, failed %u), "
+           "carves %u, uncarves %u, live peak %u KiB, arenas peak %u; %s (%ld failures)\n", ops, nsp, nnull, v[0], v[8], v[1],
+           v[2], v[3], v[5] >> 10, v[7], fails ? "FAIL" : "PASS", fails);
     return fails != 0;
 }

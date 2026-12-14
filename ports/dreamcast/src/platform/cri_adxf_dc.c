@@ -174,7 +174,8 @@ static uint32_t rd32(const unsigned char *b) {
 #define RF_OV   57344u
 #define RF_NOV  ((RF_PAGE - RF_OV) / 16u)
 #define RF_TCN  8u                                       /* segment-index cache: entries */
-#define RF_TCR  32u                                      /* rows per entry (16 B each; 4 KiB in all) */
+#define RF_TCR  64u                                      /* rows per entry (16 B each; 8 KiB in all; i24: 32 rows left
+                                                          * 18 of g62 DR's 32 re-reads as index misses) */
 typedef char rf_ctx_fits[sizeof(dc_inflate_ctx) <= RF_OV - RF_CTX ? 1 : -1];
 typedef struct { uint8_t *buf; const uint8_t *mem; uint32_t lba, skip, left; int err; } RFIN;   /* stream: in memory, or
                                                                                               * at absolute LBA + first-sector skip */

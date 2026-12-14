@@ -231,8 +231,8 @@ uint32_t __wrap_func_000D5680(uint32_t p) {
 
 void dc_heaprel_report(void) {
     static uint32_t low = 0xFFFFFFFFu;   /* KOS heap free (arena + top), sampled at each report: reserve sizing */
-    struct mallinfo mi = mallinfo();
-    uint32_t kf = (uint32_t)(_arch_mem_top - ((uintptr_t)sbrk(0) | 0x80000000u)) + (uint32_t)mi.fordblks;
+    extern uint32_t dc_psmem_kos_free(void) __attribute__((weak));   /* src/platform/dc_psmem.c (host tests: none) */
+    uint32_t kf = dc_psmem_kos_free ? dc_psmem_kos_free() : 0;   /* usable: sbrk stops THD_KERNEL_STACK_SIZE below _arch_mem_top */
     if (kf < low) low = kf;
     printf("heaprel: kos free %lu KiB (low %lu KiB); ", (unsigned long)(kf >> 10), (unsigned long)(low >> 10));
     printf("%s; %lu switches gave back %lu frames, %lu frees gave back %lu (%lu skipped); stale frees: %lu blocks"

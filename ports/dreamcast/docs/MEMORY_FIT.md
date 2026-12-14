@@ -2014,6 +2014,47 @@ against a reference copy. It checks:
   - PROF stk: hw of the trimmed threads under 50% of 8 KiB.
   - "cold: rate": L2 copies and disc page-ins down (resident's gate).
 
+**i24: KOS heap at its top (g62 sbrk print storm), reserve right-sized.**
+- g62 (b62, reserve 320 KiB) printed "Out of memory. Requested sbrk_base ..." 4.6 k times in DR and 14 k times at
+  night, about 100/s in night play; the night run timed out.
+  - The KOS heap reached its sbrk limit at boot (EE thread starts, "arena free 1 KiB").
+  - From then on, every allocation that missed a free fragment ran the KOS allocator into mm_sbrk, which printed, then
+    spilled (kosspill).
+  - 99.8% were 4 KiB increments: small blocks.
+- Two sizing errors.
+  - KOS sbrk stops THD_KERNEL_STACK_SIZE (64 KiB, the main stack) below _arch_mem_top. psmem's free count (pool sizing,
+    "KOS low-water", heaprel) counted that 64 KiB as free, so the usable reserve was 256 then 224 KiB, and every
+    low-water read 64 KiB high.
+  - The demand after psmem init is about 450 KiB: g57's usable peak was 551 KiB at 640, minus the i23 / i15 stack cuts.
+- Fixes.
+  - dc_psmem_kos_free(): usable free = malloc free + sbrk room below the kernel stack. Used by the pool sizing, the
+    low-water sampler and "heaprel: kos free".
+  - PSHEAP_RESERVE_ANON: release 288 -> 512 KiB, dev 928 -> 1152, usable. The pool is 288 KiB smaller than b64's on
+    paper; most of that was already held by spill arenas.
+  - mm_sbrk is wrapped: the same refusal, silent and counted ("KOS sbrk refusals").
+  - kosspill sends a request straight to its arenas when the KOS allocator refused that size or less since its last
+    free (no doomed bin search + sbrk); any KOS free clears that.
+  - A spill that meets another thread's carve waits for it instead of failing.
+  - An emptied arena is kept 2 s, one at a time, so a trickle of transient spills does not carve / uncarve each time.
+    It makes room when all slots are full.
+  - "kosspill:" status lines without a report build: on carve / uncarve (at most one per 2 s), every 4096 spills, and
+    on the first 16 failures. Each line has the top spilling callers (return address:count/KiB).
+- AFS reads in DR play (g62, 30 s, about 104 AFS commands):
+  - 31 are the game's own ADXF reads (no new opens).
+  - About 63 come from 32 re-reads of dropped file-backed ANON pages: 1474 ms disc, 503 ms inflate.
+    - Four entries: id 3051 x13 (3 dropped again), 737 x12, 3043 x4, 3053 x2.
+    - 18 of the 32 missed the DCZ2 segment-index cache. RF_TCR 32 -> 64 rows doubles its window to 4 MiB.
+  - The re-reads themselves are ANON's drop policy under the smaller pool (pages of those entries could be compressed
+    instead of dropped).
+- Host test: tests/mem/kosspill_host (2 M ops, clock-driven kept arena, refusal floor counted): PASS.
+  - Mutations detected: no zero fill on a direct calloc, kept arena never released, no floor, memalign served by
+    malloc.
+- **Gate checks.**
+  - No "Out of memory. Requested sbrk_base" line.
+  - "psmem: KOS low-water" (usable now) above 0 in play.
+  - "kosspill:" failed 0, arenas in play at most 1, callers listed if any.
+  - Night run completes; "adxf: page re-reads" index misses down.
+
 ## Needs physical hardware
 
 - UTLB/ITLB miss cost: the emulator gives 4.2 µs per soft miss including a flush.
