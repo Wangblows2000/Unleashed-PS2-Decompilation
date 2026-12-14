@@ -870,13 +870,57 @@ static __attribute__((noinline)) dc_sd_fn sd_find(unsigned s) {
     return sd_fn[s];
 }
 static inline uint32_t sd_dest(uint32_t c) { uint32_t a = c & 0x3FF; if (c & 0x8000) a = (a + vif.tops_cur) & 0x3FF; return a; }
-/* p at a STCYCL 4/4 whose TPC program s has handler fn: the whole prelit batch (dc_sd.h) inside [p, e) and taken by fn
- * -> the words through its MSCNT (*nz NOPs before it, *pw UNPACK payload words), with the VIF / VU1 state, TOPS / ITOP /
- * DBF and the counters the per-code path leaves (the caller adds the loop's own: STCYCL x2, UNPACK x4, NOPs, MSCNT,
- * payload bytes, the snooped CL / WL 3 / 1); 0 = no match or declined: nothing changed */
+/* shape S (dc_sd.h): p at the STCYCL 4/4, u at the V4-32 UNPACK after its NOPs */
+static __attribute__((noinline)) uint32_t sd_try_s(const uint32_t *p, const uint32_t *u, const uint32_t *const e, const dc_sd_fn fn,
+                                                   const unsigned s, unsigned *nz, unsigned *pw) {
+    const uint32_t top = vif.tops_cur, cu = u[0], num = (cu >> 16) & 0xFF;
+    if (((cu >> 24) & 0x6F) != 0x6C || num < 5 || (num - 2) % 3 || sd_dest(cu) != top || top + num > 1024
+        || ((cu & 0x10000000u) && vif.mask)) return 0;
+    const uint32_t n = (num - 2) / 3, *const d = u + 1;
+    if (((uintptr_t)d & 15) || e - d <= 4 * (ptrdiff_t)num || (d[0] & 0xFFFF) != n) return 0;
+    const uint32_t *q = d + 4 * num;                                   /* NOP*, MSCNT */
+    while (q < e && !(q[0] & 0x7F000000u)) q++;
+    if (q >= e || ((q[0] >> 24) & 0x7F) != 0x17) return 0;
+    const uint32_t hi = top + num - 1;                                 /* a constant the kernels cache: per code */
+    if (hi >= 218 && (top <= 219 || (top <= 731 && hi >= 730) || hi >= 1016)) return 0;
+    const dc_sd_batch_t b = { d, d + 4, d + 8, NULL, NULL, n, top, dc_vu1.tpc & 0x7FF, DC_SD_SHAPE_S };
+    const uint32_t t0 = dc_vu1.tops, i0 = dc_vu1.itop;
+    dc_vu1.tops = top; dc_vu1.itop = vif.itops;                       /* MSCNT: start_program (the kernel reads TOPS) */
+    dc_vu1_cur_prog = (uint16_t)s;
+    ctx_check();
+#if defined(DC_VU1_PROF) && defined(DC_VU_SH4)
+    const uint64_t prun_ = timer_ns_gettime64(); pp_cur = pp_slot(s);
+#endif
+    const uint32_t fp = fpscr_enter();
+    run_fpscr = fp; in_run = 1;
+    const int r = fn(&dc_vu1, &b);
+    in_run = 0;
+    fpscr_leave(fp);
+    if (r >= 0) { dc_vu1.tops = t0; dc_vu1.itop = i0; return 0; }
+    vif.dbf ^= 1;
+    vif.tops_cur = (vif.base + (vif.dbf ? vif.offset : 0)) & 0x3FF;
+    if (vif.cl != 4 || vif.wl != 4) { vif.cl = 4; vif.wl = 4; vif_cyc(); }
+    dc_vu1_stats.mscal++; dc_vu1_stats.runs++; dc_vu1_stats.native++; dc_vu1_stats.unpack++;
+    dc_vu1_prog_calls[s]++;
+#if defined(DC_VU1_PROF) && defined(DC_VU_SH4)
+    { const uint64_t d_ = timer_ns_gettime64() - prun_; pp_cur->runs++; pp_cur->native++; pp_cur->ns += d_; dc_vu1_prof_ns[0] += d_; }
+#endif
+    *nz = 0x80000000u | (unsigned)((u - (p + 1)) + (q - (d + 4 * num))); *pw = 4 * num;
+    return (uint32_t)(q + 1 - p);
+}
+/* p at a STCYCL 4/4 whose TPC program s has handler fn: the whole batch (dc_sd.h shape P or S) inside [p, e) and taken
+ * by fn -> the words through its MSCNT (*nz NOPs, bit 31: shape S; *pw UNPACK payload words), with the VIF / VU1 state,
+ * TOPS / ITOP / DBF and the counters the per-code path leaves (the caller adds the loop's own: STCYCLs, UNPACKs, NOPs,
+ * MSCNT, payload bytes, the snooped CL / WL: P 3 / 1, S 4 / 4); 0 = no match or declined: nothing changed */
 static __attribute__((noinline)) uint32_t sd_try(const uint32_t *p, const uint32_t *const e, const dc_sd_fn fn, const unsigned s,
                                                  unsigned *nz, unsigned *pw) {
-    if (vif.mode || e - p < 17 || !dc_vu1_prog_calls[s]) return 0;   /* first call: dc_vu1_run logs it */
+    if (vif.mode || e - p < 6 || !dc_vu1_prog_calls[s]) return 0;    /* first call: dc_vu1_run logs it */
+    if (((p[1] >> 16) & 0x6FFF) != 0x6C02) {                          /* not P: S (NOPs, one V4-32 UNPACK)? */
+        const uint32_t *u = p + 1;
+        while (u < e && !(u[0] & 0x7F000000u)) u++;
+        return u < e ? sd_try_s(p, u, e, fn, s, nz, pw) : 0;
+    }
+    if (e - p < 17) return 0;
     const uint32_t top = vif.tops_cur, c1 = p[1], c2 = p[11];
     /* V4-32 n 2 -> TOP, STCYCL 3/1, V3-32 n -> TOP+2 (0x6FFF: without the IRQ and M bits) */
     if (((c1 >> 16) & 0x6FFF) != 0x6C02 || sd_dest(c1) != top || (p[10] & 0x7FFFFFFFu) != 0x01000103u) return 0;
@@ -952,7 +996,11 @@ uint32_t dc_vu1_vif1_run(const uint32_t *w, uint32_t nwords, unsigned *vifcnt, u
                 if (s < DC_VU1_MAXPROG && ((f = sd_fn[s]) || (!sd_idx[s] && (f = sd_find(s))))) {
                     unsigned nz, pw;
                     const uint32_t k = sd_try(p, e, f, s, &nz, &pw);
-                    if (k) { *cl = c = 3; *wl = l = 1; ns += 2; nu += 4; nn += nz; ub += 4 * pw; vifcnt[0x17]++; p += k; continue; }
+                    if (k) {
+                        if (nz >> 31) { *cl = c = 4; *wl = l = 4; ns += 1; nu += 1; }   /* S: STCYCL 4/4, V4-32 */
+                        else { *cl = c = 3; *wl = l = 1; ns += 2; nu += 4; }           /* P: ... STCYCL 3/1, 3 UNPACKs */
+                        nn += nz & 0x7FFFFFFFu; ub += 4 * pw; vifcnt[0x17]++; p += k; continue;
+                    }
                 }
             }
 #endif

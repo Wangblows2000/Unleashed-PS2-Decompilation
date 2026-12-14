@@ -1288,6 +1288,21 @@ AI int q_in(const dc_vq_t *o0, const uint32_t n, const float *r) {
     for (uint32_t i = 0; i < n; i++) { const float q = o0[3 * i].f[2]; if (q > 0.0f && !(q > lo && q < hi)) return 0; }
     return 1;
 }
+#if DC_VU1_TA
+/* lib_emit's drop test (below; also dc_sd.c's near-plane batches): relaxed, clipping on, the piece buffers free of
+ * cached constants, every output vertex beyond one edge of the drawn area and the depth fit left alone (cull_lib) */
+AI int lib_cull(dc_vq_t *m, const uint32_t top, const dc_vq_t *g, const float (*cq)[4], const uint32_t *oc, const uint32_t n,
+                const uint32_t front, const float f16w, const float *K) {
+    if (!(rx_on(m) && (m[220].u[0] & m[221].u[0] & 0xFFFF) && !kc_hit(top + 224, top + 495))) return 0;
+    const float *r = win_pre(m[top + 112].u), qn = 1.0f / f16w;
+    const int mixed = front < n;
+    vwin_t w;
+    if (!(r && lib_out(g, cq, oc, n, r, qn, K, mixed) && win_now(m[top + 112].u, &w)
+          && lib_out(g, cq, oc, n, w.r, qn, K, mixed) && lib_qin(g, oc, n, w.r, qn, mixed))) return 0;
+    dc_vu1_stats.cull_lib++;
+    return 1;
+}
+#endif
 /* returns 0 (done, after the triangle loop), 2 (done, an exit before it: the program's VF registers stay) */
 static int lib_emit(dc_vu1_t *v, const uint32_t top, const uint32_t n, const uint32_t gsum, const float (*cq)[4], const float *f16,
                     const uint32_t ret, float *q, float *ii) {
@@ -1332,13 +1347,8 @@ static int lib_emit(dc_vu1_t *v, const uint32_t top, const uint32_t n, const uin
      * and the depth fit left alone -> what the loop leaves without its pieces: TOP+110.z of the last triangle with a
      * vertex behind, CLIP, the closing empty packet when that triangle is the last, the loop's registers below; Q / I as
      * near_fast leaves them.  Not when the piece buffers / save areas (TOP+224..495) hold a cached constant. */
-    if (rx_on(m) && (m[220].u[0] & m[221].u[0] & 0xFFFF) && !kc_hit(top + 224, top + 495)) {
-        const float *r = win_pre(m[top + 1].u), qn = 1.0f / f16[3];
-        const int mixed = front < n;
-        vwin_t w;
-        if (r && lib_out(g, cq, oc, n, r, qn, kc.K2, mixed) && win_now(m[top + 1].u, &w)
-            && lib_out(g, cq, oc, n, w.r, qn, kc.K2, mixed) && lib_qin(g, oc, n, w.r, qn, mixed)) {
-            dc_vu1_stats.cull_lib++;
+    {
+        if (lib_cull(m, top, g, cq, oc, n, front, f16[3], kc.K2)) {
             uint32_t tl = n - 2;
             while (tl-- > 0 && !((oc[tl] | oc[tl + 1] | oc[tl + 2]) & 16)) {}
             if (tl < n - 2) m[top + 110].u[2] = (n - 2 - tl) & 0xFFFF;
@@ -1479,9 +1489,9 @@ AI int lib_behind(const float *K, const dc_vq_t *in, const uint32_t n) {
  * left alone -> not sent (the registers as when the TA takes it) */
 static int lib_drop(dc_vq_t *m, const uint32_t top, const dc_vq_t *o0, const uint32_t n) {
 #if DC_VU1_TA
-    const float *r = n >= 3 ? win_pre(m[top + 1].u) : NULL;
+    const float *r = n >= 3 ? win_pre(m[top + 112].u) : NULL;
     vwin_t w;
-    if (!r || !xy_out(o0, n, r) || !win_now(m[top + 1].u, &w) || !xy_out(o0, n, w.r) || !q_in(o0, n, w.r)) return 0;
+    if (!r || !xy_out(o0, n, r) || !win_now(m[top + 112].u, &w) || !xy_out(o0, n, w.r) || !q_in(o0, n, w.r)) return 0;
     dc_vu1_stats.native_cull++;
     return 1;
 #else
@@ -1490,11 +1500,11 @@ static int lib_drop(dc_vq_t *m, const uint32_t top, const dc_vq_t *o0, const uin
 }
 /* guess: 1 the guess entry above; 2 the TA refused the relaxed packet (no second try) */
 static __attribute__((noinline)) int lib_path(dc_vu1_t *v, const uint32_t top, const uint32_t n, const int fl, const uint32_t ret,
-                                              const uint32_t cont, const skrec_t *rec, const hist_t *h0, const int guess) {
+                                              const uint32_t cont, const skrec_t *rec, const hist_t *h0, const int guess,
+                                              const dc_vq_t *in) {   /* in: the batch input (TOP+2, or its DMA source) */
     dc_vq_t *m = v->mem;
     if (top > 528) return 1;                                      /* the library's scratch up to TOP+495 */
     const float *K = kc.K2, *K3 = kc.K3;
-    const dc_vq_t *in = &m[top + 2];
     if (!(fl & (K_SKIN2 | K_SKIN1)) && rx_on(m) && n >= 3 && (m[top + 112].u[0] & 0x7FFF) == n && lib_behind(K, in, n)) {
         /* all behind (direct TA path on): the library's exit before the triangle loop without computing the packet --
          * the empty packet (its PRIM write), the registers it leaves; VF28 / VF29 / Q (pass 2's, not computed) are
@@ -1568,13 +1578,32 @@ static __attribute__((noinline)) int lib_path(dc_vu1_t *v, const uint32_t top, c
 #if defined(DC_VU1N_SPROF) && defined(DC_VU_SH4)
 uint64_t dc_vu1n_sp[29]; uint32_t dc_vu1n_spc[29], dc_vu1n_spv;
 #endif
-AI int batch_k(dc_vu1_t *v, uint32_t pc, const uint32_t first, const uint32_t cont, const uint32_t ret, const int fl) {
+#if DC_VU1_TA
+/* batch_k's drop after pass 2 (also dc_sd.c's prelit batches): every vertex beyond one edge of the drawn area or every
+ * triangle ADC, the depth fit left alone; not when the packet covers a cached constant (pass 3 would write it) */
+AI int post_drop(dc_vq_t *m, const uint32_t top, const uint32_t *tag, const dc_vq_t *o0, const uint32_t n) {
+    if (!(n >= 3 && rx_on(m) && !kc_hit(top + 112, top + 112 + 3 * n))) return 0;
+    const float *r = win_pre(tag);
+    if (!(r && (xy_out(o0, n, r) || all_adc(o0, n)))) return 0;
+    vwin_t w;
+    if (!win_now(tag, &w)) return 0;
+    const int xo = xy_out(o0, n, w.r), bf = !xo && all_adc(o0, n);
+    if (!((xo || bf) && q_in(o0, n, w.r))) return 0;
+    if (xo) dc_vu1_stats.native_cull++; else { dc_vu1_stats.cull_bf++; dc_vu1_stats.cull_bf_tris += n - 2; }
+    return 1;
+}
+#endif
+/* src: the batch's header, tag and input (TOP, TOP+1, TOP+2..), NULL = VU memory at TOP; else its 16-byte aligned VIF
+ * source (dc_vu1n_sd_skin: the UNPACK skipped, VU memory [TOP, TOP+2+3n) keeps its old words) */
+AI int batch_k(dc_vu1_t *v, uint32_t pc, const uint32_t first, const uint32_t cont, const uint32_t ret, const int fl,
+               const dc_vq_t *const src) {
     if (pc != first && pc != cont) return 0;
     SP_T(t0); { SP_T(tc); SP_ACC(13, tc); }
     dc_vq_t *m = v->mem;
     const uint32_t top = v->tops & 0x3FF;
     if (top + 192 + NV_MAX > 1024) return 1;
-    const uint32_t n = m[top].u[0] & 0xFFFF, hw = m[top].u[3] & 0xFFFF;
+    const dc_vq_t *const S = src ? src : &m[top];
+    const uint32_t n = S[0].u[0] & 0xFFFF, hw = S[0].u[3] & 0xFFFF;
     if (n - 1 >= NV_MAX || hw != ((n * 208) & 0xFFFF)) return 1;   /* hw = n * 208: "every vertex inside" sum */
     const int skin = fl & (K_SKIN2 | K_SKIN1);
     const float *f16 = pc == cont ? m[v->vi[6] & 0x3FF].f : v->vf[16];  /* cont entry: LQ VF16 in the branch delay slot */
@@ -1586,7 +1615,7 @@ AI int batch_k(dc_vu1_t *v, uint32_t pc, const uint32_t first, const uint32_t co
 #if DC_VU1_TA
     if (off_guess[fl] && dc_vu1_ta_on && gs_pvr_vu_off) {         /* the last batch was off-target: ask first */
         fan_close();
-        if (dc_vu1_caller_fp(ta_off_fn, (void *)m[top + 1].u)) {  /* consumed: the registers the direct path leaves */
+        if (dc_vu1_caller_fp(ta_off_fn, (void *)S[1].u)) {        /* consumed: the registers the direct path leaves */
             v->vf[16][0] = g0; v->vf[16][1] = g1; v->vf[16][2] = (n & 1) ? -f16[2] : f16[2]; v->vf[16][3] = g3;
             v->i = vu_u2f(0x437F0000u);                           /* (VF28 / VF29 / Q: pass 2's, not computed; read */
             v->vi[6] = 506; v->vi[7] = v->tops & 0xFFFF;          /* only by the next batch's first two backface */
@@ -1597,7 +1626,7 @@ AI int batch_k(dc_vu1_t *v, uint32_t pc, const uint32_t first, const uint32_t co
 #endif
     /* cull history: VF28 = previous screen xyz, VF29 = the one before; cullsign VF16.z; Q */
     hist_t h = { v->vf[28][0], v->vf[28][1], v->vf[28][2], v->vf[29][0], v->vf[29][1], v->vf[29][2], f16[2], v->q };
-    const dc_vq_t *in = &m[top + 2];
+    const dc_vq_t *in = S + 2;
     skrec_t rec[skin ? NV_MAX : 1];
     SP_ACC(0, t0); SP_T(t1);
     if (skin) {                       /* pass 1: bone rows (the program skins in place; here into rec) */
@@ -1628,10 +1657,10 @@ AI int batch_k(dc_vu1_t *v, uint32_t pc, const uint32_t first, const uint32_t co
     }
     SP_ACC(1, t1); SP_T(t2);
     dc_vq_t *const o0 = &m[top + 113];                            /* vertex i: ST o0[3i], RGBAQ o0[3i+1], XYZF2 o0[3i+2] */
-    cpq(&m[top + 112], &m[top + 1]);                              /* GIF tag */
+    cpq(&m[top + 112], &S[1]);                                    /* GIF tag */
     const hist_t h0 = h;
     int lg = 0;                                                   /* lib_path's guess argument */
-    if (!skin && lib_guess[fl] && top <= 528) return lib_path(v, top, n, fl, ret, cont, rec, &h0, 1);
+    if (!skin && lib_guess[fl] && top <= 528) return lib_path(v, top, n, fl, ret, cont, rec, &h0, 1, in);
 #if defined(DC_VU_SH4) && DC_VU1N_ASM
     {   /* pass 2 (assembly; skinned: with the skin of each vertex) */
         vu1n_p2_t a __attribute__((aligned(8))) = { K, in, rec, o0, n, v->vf[1], { 0, 0 }, { h.a0, h.a1, h.a2, h.b0, h.b1, h.b2, h.cs, h.q } };
@@ -1649,20 +1678,7 @@ AI int batch_k(dc_vu1_t *v, uint32_t pc, const uint32_t first, const uint32_t co
     /* pass 2 took no library exit (every vertex in front, inside the guard band): every vertex beyond one edge of the
      * drawn area (skinned: the positions exist only now) or every triangle ADC (back-facing), and the depth fit left
      * alone -> no colours, no packet (the registers are pass 2's) */
-    int drop = 0;
-    if (n >= 3 && rx_on(m) && !kc_hit(top + 112, top + 112 + 3 * n)) {   /* (pass 3 would write constants: keep) */
-        const float *r = win_pre(m[top + 1].u);
-        if (r && (xy_out(o0, n, r) || all_adc(o0, n))) {
-            vwin_t w;
-            if (win_now(m[top + 1].u, &w)) {
-                const int xo = xy_out(o0, n, w.r), bf = !xo && all_adc(o0, n);
-                if ((xo || bf) && q_in(o0, n, w.r)) {
-                    drop = 1;
-                    if (xo) dc_vu1_stats.native_cull++; else { dc_vu1_stats.cull_bf++; dc_vu1_stats.cull_bf_tris += n - 2; }
-                }
-            }
-        }
-    }
+    const int drop = post_drop(m, top, S[1].u, o0, n);
 #else
     const int drop = 0;
 #endif
@@ -1692,13 +1708,48 @@ lib:
 #if SKIN_IN_P2
     if (skin && top <= 528) for (uint32_t i = 0; i < n; i++) skin_c(&rec[i], &in[3 * i], fl, 1);
 #endif
-    return lib_path(v, top, n, fl, ret, cont, rec, &h0, lg);
+    return lib_path(v, top, n, fl, ret, cont, rec, &h0, lg, in);
 }
 AI int batch(dc_vu1_t *v, uint32_t pc, const uint32_t first, const uint32_t cont, const uint32_t ret, const int fl) {
     const uint32_t c0 = ta_offc;
-    const int r = batch_k(v, pc, first, cont, ret, fl);
+    const int r = batch_k(v, pc, first, cont, ret, fl, NULL);
     if (r < 0) off_guess[fl] = ta_offc != c0;
     return r;
+}
+/* dc_vu1.h: a skinned batch (51e3322a / 3c86d23c) from its VIF source (dc_sd.c shape S: header, tag, 3n input qwords
+ * contiguous, 16-byte aligned), the UNPACK into TOP skipped; as n_51e3322a / n_3c86d23c otherwise (-1 done, else
+ * nothing sent: the caller unpacks and runs it code by code) */
+int dc_vu1n_sd_skin(dc_vu1_t *v, const dc_vq_t *src, uint32_t pc, int two) {
+    const uint32_t c0 = ta_offc;
+    const int fl = two ? K_SKIN2 : K_SKIN1;
+    const int r = two ? batch_k(v, pc, 33, 196, 185, K_SKIN2, src) : batch_k(v, pc, 33, 170, 159, K_SKIN1, src);
+    if (r < 0) off_guess[fl] = ta_offc != c0;
+    return r;
+}
+/* dc_vu1.h: dc_sd.c's prelit batches (fl = K_PRELIT [| K_ITOF_UV]) keep batch_k's state and decisions */
+int dc_vu1n_sd_guess(int fl, uint32_t top) {     /* 1: the off-target query first (SD declines); 2: library mode first */
+    return off_guess[fl] ? 1 : lib_guess[fl] && top <= 528 ? 2 : 0;
+}
+void dc_vu1n_sd_done(int fl, uint32_t offc0, int lib) {        /* after a taken batch (batch()); lib: 1 the library path */
+    off_guess[fl] = ta_offc != offc0;                          /* ran, -1 library mode left through its direct exit */
+    if (lib) lib_guess[fl] = lib > 0;
+}
+int dc_vu1n_sd_libdrop(dc_vu1_t *v, uint32_t top, uint32_t n) { return lib_drop(v->mem, top, &v->mem[top + 113], n); }
+uint32_t dc_vu1n_sd_offc(void) { return ta_offc; }
+int dc_vu1n_sd_drop(dc_vu1_t *v, uint32_t top, uint32_t n) {   /* post_drop on the packet at TOP+112 */
+#if DC_VU1_TA
+    return post_drop(v->mem, top, v->mem[top + 112].u, &v->mem[top + 113], n);
+#else
+    (void)v; (void)top; (void)n; return 0;
+#endif
+}
+int dc_vu1n_sd_libcull(dc_vu1_t *v, uint32_t top, const float (*cq)[4], const uint32_t *oc, uint32_t n, uint32_t front,
+                       float f16w, const float *K) {          /* lib_cull on the packet at TOP+112 */
+#if DC_VU1_TA
+    return lib_cull(v->mem, top, &v->mem[top + 113], cq, oc, n, front, f16w, K);
+#else
+    (void)v; (void)top; (void)cq; (void)oc; (void)n; (void)front; (void)f16w; (void)K; return 0;
+#endif
 }
 
 /* MSCAL 0: the programs' init chunk exactly (build-vu1/gen, L0 to the E-bit XGKICK): constant registers from VU memory,

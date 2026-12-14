@@ -104,6 +104,21 @@ int dc_vu1n_kick_relaxed(dc_vu1_t *v, uint32_t tagqw, uint32_t n);
 /* a packet from any buffer (tag + n vertices of 12 words) to the direct TA path: PRIM 4 strip / PRIM 5 fan, joining
  * the open batch when batch != 0; 1 = taken, 0 = refused (dc_sd.c: the SD near-plane pieces and fans) */
 int dc_vu1n_ta_packet(dc_vu1_t *v, const uint32_t *tag, const uint32_t *gif, uint32_t n, int batch);
+/* a skinned batch (51e3322a two = 1 / 3c86d23c two = 0) from its VIF source instead of TOP (dc_sd.c shape S);
+ * -1 done, else nothing sent */
+int dc_vu1n_sd_skin(dc_vu1_t *v, const dc_vq_t *src, uint32_t pc, int two);
+/* dc_sd.c's prelit batches keep the native kernel's state and decisions (dc_vu1_native.c; fl = 1 d8dd38e2, 3 c7a466da):
+ * guess: 1 batch_k would ask the off-target query first (decline), 2 it starts in library mode (lib_path guess 1);
+ * done: after a taken batch (offc0 = dc_vu1n_sd_offc() before its kick; lib 1: the library path's output, -1 library
+ * mode's direct exit); drop: batch_k's post-pass drop of
+ * the packet at TOP+112; libcull: lib_emit's drop test (cq: clip x y per vertex, oc: 16 = behind) */
+int dc_vu1n_sd_guess(int fl, uint32_t top);
+void dc_vu1n_sd_done(int fl, uint32_t offc0, int lib);
+uint32_t dc_vu1n_sd_offc(void);
+int dc_vu1n_sd_drop(dc_vu1_t *v, uint32_t top, uint32_t n);
+int dc_vu1n_sd_libdrop(dc_vu1_t *v, uint32_t top, uint32_t n);   /* lib_path's lib_drop (library mode, every w inside) */
+int dc_vu1n_sd_libcull(dc_vu1_t *v, uint32_t top, const float (*cq)[4], const uint32_t *oc, uint32_t n, uint32_t front,
+                       float f16w, const float *K);
 void dc_vu1n_bf_report(void);                                        /* VU1BF: back-face census per program */
 extern uint16_t dc_vu1_cur_prog;                                     /* dc_vu1_progs index of the running chunk */   /* every w inside, x / y beyond: 1 = the TA took it */
 /* Bumped whenever VU1 state a kernel may cache can have changed (translated runs, dc_vu1_init, EE access to VU1 data,

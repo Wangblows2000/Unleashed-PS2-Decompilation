@@ -15,6 +15,9 @@ static uint32_t pool[POOL * 8] __attribute__((aligned(32)));
 static uint32_t used, committed;          /* entries: chunk starts at multiples of CH */
 static uint8_t c8[256], alut[256];
 static int open_, inited;
+static uint32_t *open_last;               /* the last entry of a strip a batch end left open (gs_pvr.c strip_last) */
+/* the next tag (a packet's PRIM write: prim_reset -> strip_end) closes the open strip: EOL on its last entry */
+void ta_stub_eol(void) { if (open_last) { open_last[0] = 0xF0000000u; open_last = NULL; } }
 static uint32_t bt[4];
 uint32_t ta_stub_calls[8];                /* begin, begin refused, next, next refused, grow, end, window, off */
 float ta_stub_win[6] = { 2048.0f - 320.0f - 2.0f, 2048.0f + 320.0f + 2.0f, 2048.0f - 224.0f - 2.0f, 2048.0f + 224.0f + 2.0f, 3.0e38f, -3.0e38f };
@@ -40,6 +43,7 @@ static int tag_ok(const uint32_t *tag) {
 int gs_pvr_vu_begin(const uint32_t *tag, dc_vu1_ta_t *k) {
     if (!inited) init();
     if (!tag_ok(tag) || used + 3 * (tag[0] & 0x7FFF) + 16 > POOL) { ta_stub_calls[1]++; seq(0xB0); return 0; }
+    ta_stub_eol();
     ta_stub_calls[0]++; seq(0xB1); seq(tag[0]); seq(tag[1]); seq(k->npos); seq(k->ndraw); seq(k->amin);
     if (k->npos) { uint32_t u; memcpy(&u, &k->qlo, 4); seq(u); memcpy(&u, &k->qhi, 4); seq(u); memcpy(&u, &k->zlo, 4); seq(u); memcpy(&u, &k->zhi, 4); seq(u); }
     fill(k);
@@ -71,6 +75,7 @@ void gs_pvr_vu_end(dc_vu1_ta_t *k, const uint32_t *gif, uint32_t n) {
     ta_stub_calls[5]++;
     used = committed = (uint32_t)(k->d - pool) / 8;
     seq(0xE0); seq(k->nput); seq(k->ntri); seq(k->pre);
+    open_last = !k->fan && k->pre == 3 ? k->last : NULL;
     const uint32_t *w = gif + 12 * (n - 1);     /* the GS registers from the last vertex */
     for (int i = 0; i < 12; i++) seq(w[i]);
     open_ = 0;
@@ -84,6 +89,7 @@ int gs_pvr_vu_window(const uint32_t *tag, float *r) {
 }
 /* FNV of every committed entry word and the call sequence */
 uint32_t ta_stub_hash(uint32_t *nent) {
+    ta_stub_eol();
     uint32_t h = seqh;
     for (uint32_t i = 0; i < 8 * committed; i++) h = (h ^ pool[i]) * 16777619u;
     if (nent) *nent = committed;

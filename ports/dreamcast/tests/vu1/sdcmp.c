@@ -20,12 +20,12 @@ static uint32_t gh = 2166136261u; static uint64_t gq; static FILE *gf;
 static uint32_t fnv(uint32_t h, const void *p, size_t n) { const uint8_t *b = p; while (n--) h = (h ^ *b++) * 16777619u; return h; }
 #ifdef SD_TA          /* tests/vu1/ta_stub.c linked: the direct TA path runs; a GIF packet closes an open strip batch first */
 void dc_vu1_ta_close(void);
-uint32_t ta_stub_hash(uint32_t *nent); uint32_t ta_stub_pool_hash(void);
+uint32_t ta_stub_hash(uint32_t *nent); uint32_t ta_stub_pool_hash(void); void ta_stub_eol(void);
 extern uint32_t ta_stub_calls[8];
 #endif
 void dc_gif_stream(const uint64_t *p, uint32_t qwc) {
 #ifdef SD_TA
-    dc_vu1_ta_close();
+    dc_vu1_ta_close(); ta_stub_eol();
 #endif
     gh = fnv(gh, p, (size_t)qwc * 16); gq += qwc; if (gf) fwrite(p, 16, qwc, gf);
 }
@@ -33,6 +33,8 @@ void dc_gif_stream(const uint64_t *p, uint32_t qwc) {
 typedef struct {
     uint32_t mesh, round, gh; uint64_t gq;
     uint32_t th, tp, tn;              /* SD_TA: TA pool + call sequence hash, pool hash, committed entries */
+    uint32_t nr;                      /* on: near-plane batches taken so far (from then on GIF, TA calls and counters
+                                       * differ by design: compared are the TA entries, registers and memory) */
     uint8_t regs[offsetof(dc_vu1_t, mem)];
     dc_vq_t mem[1024];
     uint8_t mask[1024];               /* 1: not written by the SD path (excluded from the memory compare) */
@@ -42,7 +44,11 @@ static uint8_t mask[1024];
 static int poison;
 #ifdef DC_SD_TEST
 static void taken(uint32_t top, uint32_t n) {
-    static uint32_t culled;
+    static uint32_t culled, nr;
+    if (dc_sd_stats.near != nr) {             /* the near-plane path: the library's piece buffers are not written */
+        nr = dc_sd_stats.near;
+        for (uint32_t i = top + 224; i < top + 496 && i < 1024; i++) mask[i] = 1;
+    }
     if (dc_sd_stats.culled != culled) {       /* a dropped batch: its packet area (TOP+112..) is dead, and the per-code
                                                * path's pre-pass drop (batch_out) leaves it unwritten */
         culled = dc_sd_stats.culled;
@@ -59,18 +65,21 @@ static int compare(const char *fa, const char *fb) {
     FILE *a = fopen(fa, "rb"), *b = fopen(fb, "rb");
     if (!a || !b) { perror("open"); return 2; }
     static rec_t ra, rb;
-    unsigned nm = 0, bad = 0, bg = 0, br = 0, bm = 0, bs = 0, excl = 0;
+    unsigned nm = 0, bad = 0, bg = 0, br = 0, bm = 0, bs = 0, excl = 0, nap = 0;
     while (fread(&ra, sizeof ra, 1, a) == 1) {
         if (fread(&rb, sizeof rb, 1, b) != 1 || ra.mesh != rb.mesh || ra.round != rb.round) { printf("record mismatch at %u\n", nm); return 1; }
         nm++; excl = 0;
         for (int i = 0; i < 1024; i++) excl += rb.mask[i];
-        const int g = ra.gh != rb.gh || ra.gq != rb.gq || ra.th != rb.th || ra.tn != rb.tn, r = memcmp(ra.regs, rb.regs, sizeof ra.regs) != 0;
+        const int ap = rb.nr != 0;
+        const int g = ap ? ra.tp != rb.tp || ra.tn != rb.tn : ra.gh != rb.gh || ra.gq != rb.gq || ra.th != rb.th || ra.tn != rb.tn;
+        const int r = memcmp(ra.regs, rb.regs, sizeof ra.regs) != 0;
         int mm = 0;
         for (int i = 0; i < 1024; i++) {
             if (rb.mask[i]) continue;
             if (memcmp(&ra.mem[i], &rb.mem[i], 16)) { if (!mm) mm = i + 1; }
         }
-        const int s = memcmp(&ra.st, &rb.st, sizeof ra.st) != 0;
+        const int s = !ap && memcmp(&ra.st, &rb.st, sizeof ra.st) != 0;
+        nap += ap;
         if (g || r || mm || s) {
             if (bad < 10) {
                 printf("mesh %u round %u:%s%s%s%s", ra.mesh, ra.round, g ? " GIF/TA" : "", r ? " regs" : "", s ? " counters" : "", mm ? " mem" : "");
@@ -85,8 +94,8 @@ static int compare(const char *fa, const char *fb) {
             bad++; bg += g; br += r; bm += mm != 0; bs += s;
         }
     }
-    printf("sdcmp: %u mesh records, %u differing (GIF %u, regs %u, mem %u, counters %u); last GIF %llu qw; excluded input qwords at the end %u\n",
-           nm, bad, bg, br, bm, bs, (unsigned long long)ra.gq, excl);
+    printf("sdcmp: %u mesh records, %u differing (GIF %u, regs %u, mem %u, counters %u); last GIF %llu qw; excluded input qwords at the end %u"
+           "; %u records after a near-plane batch (TA entries compared)\n", nm, bad, bg, br, bm, bs, (unsigned long long)ra.gq, excl, nap);
     return bad != 0;
 }
 
@@ -97,7 +106,13 @@ int main(int argc, char **argv) {
     for (int i = 3; i < argc; i++) {
         if (!strcmp(argv[i], "-r") && i + 1 < argc) rounds = atoi(argv[++i]);
         else if (!strcmp(argv[i], "-g") && i + 1 < argc) { gf = fopen(argv[++i], "wb"); if (!gf) { perror(argv[i]); return 2; } }
-        else if (!strcmp(argv[i], "-P")) poison = 1;
+        else if (!strcmp(argv[i], "-P")) {
+            poison = 1;
+#ifdef DC_SD_TEST
+            extern int dc_sd_poison_pre;
+            dc_sd_poison_pre = 1;
+#endif
+        }
 #ifdef SD_TA
         else if (!strcmp(argv[i], "-w")) {        /* a small drawn area (the window's top-left part) and a wide depth fit:
                                                    * batches beyond its edges are dropped (batch_out / the post-pass drop) */
@@ -129,6 +144,9 @@ int main(int argc, char **argv) {
             r.th = ta_stub_hash(&r.tn); r.tp = ta_stub_pool_hash();
 #endif
             r.mesh = i; r.round = (uint32_t)k; r.gh = gh; r.gq = gq;
+#ifdef DC_SD_TEST
+            r.nr = dc_sd_stats.near;
+#endif
             memcpy(r.regs, &dc_vu1, sizeof r.regs); memcpy(r.mem, dc_vu1.mem, sizeof r.mem); memcpy(r.mask, mask, sizeof mask);
             r.st = dc_vu1_stats;
             fwrite(&r, sizeof r, 1, d);

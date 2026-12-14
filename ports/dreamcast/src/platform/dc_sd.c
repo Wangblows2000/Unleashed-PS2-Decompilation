@@ -5,11 +5,13 @@
  * memory outside the batch input identical to the per-code path).  Decisions as batch_k:
  *   - entry pc not 24 / 96, n outside 1-26, header != n * 208, TOP > 806, a guard-band constant outside gb_ok,
  *     VF0.w != 1: declined (the kernel hands those back);
- *   - a vertex with w outside (VF16.w, VF17.w): declined before anything is written (the kernel's library path);
- *   - direct TA path (rx_on): the packet dropped when the drawn area shows every vertex beyond one edge or every
- *     triangle ADC with the depth fit unchanged (batch_k's post-pass-2 drop; its pre-pass batch_out decides a subset
- *     of these and leaves the same registers); x / y beyond the guard band: the TA, else declined (library);
- *   - TA off: x / y beyond the guard band declined (library), else XGKICK. */
+ *   - batch_k would first ask the off-target query or start in library mode (its guesses): declined;
+ *   - a vertex with w outside (VF16.w, VF17.w): the library's output (sd_near) with the direct TA path on, else
+ *     declined before anything is written (the kernel's library path);
+ *   - direct TA path (rx_on): batch_k's post-pass drop (dc_vu1n_sd_drop); x / y beyond the guard band: the TA, else
+ *     declined (library);
+ *   - TA off: x / y beyond the guard band declined (library), else XGKICK.
+ * Skinned 51e3322a / 3c86d23c (shape S): the native kernel on the VIF source (dc_vu1n_sd_skin). */
 #pragma GCC optimize("fp-contract=off")
 #include <math.h>
 #include <stdio.h>
@@ -28,7 +30,6 @@ void (*dc_sd_taken_hook)(uint32_t top, uint32_t n);
 int dc_sd_off;                        /* tests: every batch declined (the per-code path) */
 #endif
 extern __typeof__(gs_pvr_vu_begin) gs_pvr_vu_begin __attribute__((weak));
-extern __typeof__(gs_pvr_vu_window) gs_pvr_vu_window __attribute__((weak));
 
 #define SD_NV 26                  /* the kernels' vertex limit (NV_MAX) */
 #define FMIN_N 1.17549435e-38f
@@ -93,10 +94,169 @@ AI void uv_raw(const dc_sd_batch_t *b, const int fl, uint32_t i, uint32_t *u, ui
 }
 
 #if DC_VU1_TA
-/* drawn area / depth-fit query (gs_pvr_vu_window), in the caller's FPSCR */
-typedef struct { const uint32_t *tag; float r[6]; } sd_win_t;
-static int win_fn(void *p) { sd_win_t *q = p; return gs_pvr_vu_window(q->tag, q->r); }
 AI int rx_on(const dc_vq_t *m) { return dc_vu1_ta_on && gs_pvr_vu_begin && (m[220].u[0] & m[221].u[0] & 0xFFFF); }
+#endif
+
+#if DC_VU1_TA
+AI uint32_t le0(const float d) { const uint32_t u = vu_f2u(d); return (u >> 31) | (((u >> 23) & 255) == 0); }   /* MAC S | Z */
+AI void itof4_x(float *d, const dc_vq_t *x, const float zc) {   /* dc_vu1_native.c */
+    d[0] = (float)(int32_t)x->u[0] * 0.0625f - zc; d[1] = (float)(int32_t)x->u[1] * 0.0625f - zc; d[2] = (float)(int32_t)x->u[2] * 0.0625f;
+}
+AI uint32_t clipj(const float *p, const float wl) {
+    return (p[0] > wl) | (p[0] < -wl) << 1 | (p[1] > wl) << 2 | (p[1] < -wl) << 3 | (p[2] > wl) << 4 | (p[2] < -wl) << 5;
+}
+AI void vldq(float *d, const dc_vq_t *s) { const float a = s->f[0], b = s->f[1], c = s->f[2], e = s->f[3]; d[0] = a; d[1] = b; d[2] = c; d[3] = e; }
+AI int kc_hit(const uint32_t lo, const uint32_t hi) { return hi >= 218 && (lo <= 219 || (lo <= 731 && hi >= 730) || hi >= 1016); }
+/* one GS vertex (12 words) into the near packet; adc: the triangle it ends is not drawn */
+AI uint32_t *nslot(uint32_t *d, const uint32_t *w, const uint32_t adc) {
+    for (int j = 0; j < 11; j++) d[j] = w[j];
+    d[11] = w[11] | adc;
+    return d + 12;
+}
+#define SD_NSLOT (6 * (SD_NV - 2))    /* per triangle at most a piece start (3) or a clipped quad (6) */
+static uint32_t nbuf[12 * SD_NSLOT] __attribute__((aligned(32)));
+/* A batch with a vertex outside (VF16.w, VF17.w), direct TA path on (the library would be the relaxed one: only the
+ * w plane clipped, x / y left to the PVR).  The library's output (dc_vu1_native.c lib_path -> lib_emit -> near_fast)
+ * as ONE strip packet joining the open strip batch: per strip triangle in order, a run of triangles with every vertex
+ * in front (w >= VF16.w) is a strip piece (its vertices as the program wrote them, the first two marked ADC: the piece
+ * restarts the strip), a triangle with every vertex behind is dropped, any other is clipped against w = VF16.w as
+ * near_fast clips it (same arithmetic, window-plane reject, winding cull) and its polygon's fan triangles
+ * (v0, v[j-1], v[j]), v[j] not ADC, follow as 3-vertex pieces.  dc_vu1_ta.h's strip rules then give the library's TA
+ * entries (a piece's EOL comes from the next piece's ADC restart instead of a packet end).  Not sent: the library's
+ * empty XGKICK when the last triangle is not a piece (closes the batch; draws nothing).  Registers, TOP+110 and the
+ * tag's NLOOP word as lib_path / lib_emit leave them; the library's piece buffers (TOP+224..) are not written.
+ * 0 = declined with nothing sent (a polygon vertex with |Q| >= 2^60: lib_clip; the TA refused the packet). */
+static __attribute__((noinline)) int sd_near(dc_vu1_t *v, const dc_sd_batch_t *b, const float *wa, const float q, const float cs,
+                                             const int kf) {
+    dc_vq_t *const m = v->mem;
+    const uint32_t n = b->n, top = b->top, P = top + 112;
+    const float *const K = sk.K;
+    const float g0 = K[29], g1 = K[31], g3 = K[33];
+    const dc_vq_t *const g = &m[P + 1];
+    const float qn = 1.0f / g3, zn = m[730].f[2] * qn + m[731].f[2];
+    const uint32_t fn = vu_f2u(vu_ftoi(m[220].f[3], 16.0f));
+    const float wl = fabsf(m[731].f[3]), zc = v->vf[17][2], lo = zc - wl, hi = zc + wl, cus = m[506].f[2];
+    const int cull = ((vu_f2u(cus) >> 23) & 255) != 0;
+    uint32_t fr[SD_NV], oc[SD_NV] = { 0 }, nf = 0;             /* (zeroed: -Wmaybe-uninitialized) */
+    float cq[SD_NV][4];                                   /* clip x y (* VF26) per vertex, as pass 2's clip array */
+    for (uint32_t i = 0; i < n; i++) {
+        fr[i] = !(vu_f2u(wa[i] - g3) >> 31); oc[i] = fr[i] ? 0 : 16; nf += fr[i];
+        const float *Pp = (const float *)(b->pos + 3 * i);
+        const float px = Pp[0], py = Pp[1], pz = Pp[2];
+        cq[i][0] = (((K[KMVP(0, 0)] * px + K[KMVP(0, 1)] * py) + K[KMVP(0, 2)] * pz) + K[KMVP(0, 3)]) * K[24];
+        cq[i][1] = (((K[KMVP(1, 0)] * px + K[KMVP(1, 1)] * py) + K[KMVP(1, 2)] * pz) + K[KMVP(1, 3)]) * K[26];
+        cq[i][2] = 0.0f; cq[i][3] = wa[i];
+    }
+    uint32_t *d = nbuf, cnt = 0, t0 = 0, tl = 0, any = 0, np = 0;
+    /* lib_emit's drop (every output vertex beyond one edge of the drawn area, the fit left alone): no triangle loop */
+    const int lcull = dc_vu1n_sd_libcull(v, top, (const float (*)[4])cq, oc, n, nf, g3, K);
+    if (lcull) {
+        for (uint32_t t = 0; t + 2 < n; t++) if (!(fr[t] & fr[t + 1] & fr[t + 2])) { tl = t; any = 1; }
+    } else
+    for (uint32_t t = 0; t + 2 < n; t++) {
+        if (fr[t] & fr[t + 1] & fr[t + 2]) { if (!cnt) { t0 = t; cnt = 2; } else cnt++; continue; }
+        if (cnt) {                                        /* the piece ends: vertices t0 .. t0 + cnt */
+            const uint32_t *w = g[3 * t0].u;
+            d = nslot(d, w, 0x8000); d = nslot(d, w + 12, 0x8000);
+            for (uint32_t i = 2; i <= cnt; i++) d = nslot(d, w + 12 * i, 0);
+            cnt = 0;
+        }
+        tl = t; any = 1;
+        if (!(fr[t] | fr[t + 1] | fr[t + 2])) continue;  /* every vertex behind */
+        /* near_fast: the polygon (front vertices as written, a new vertex per crossing edge) */
+        float sv[3][2], xy[4][2];
+        uint32_t pw[4][12] __attribute__((aligned(8))), no = 0;
+        for (int k = 0; k < 3; k++) {
+            const dc_vq_t *const st = &g[3 * (t + k)];
+            const float Q = st->f[2];
+            if (!(fabsf(Q) < 0x1p60f)) { dc_sd_stats.d_near++; return 0; }
+            sv[k][0] = st->f[0] / Q; sv[k][1] = st->f[1] / Q;
+        }
+        for (int k = 0; k < 3; k++) {
+            const int k1 = k == 2 ? 0 : k + 1;
+            const uint32_t ia = t + k, ib = t + k1;
+            if (fr[ia]) {
+                const uint32_t *w = g[3 * ia].u;
+                for (int j = 0; j < 12; j++) pw[no][j] = w[j];
+                const float Q = g[3 * ia].f[2];
+                xy[no][0] = cq[ia][0] * Q + K[25]; xy[no][1] = cq[ia][1] * Q + K[27];
+                no++;
+            }
+            if (fr[ia] != fr[ib]) {
+                const uint32_t a = fr[ia] ? ia : ib, bb = fr[ia] ? ib : ia;
+                const int ka = fr[ia] ? k : k1, kb = fr[ia] ? k1 : k;
+                const float Aw = wa[a], Bw = wa[bb];
+                const float u = (Aw - g3) / (Aw - Bw);
+                const float c0 = cq[a][0] + (cq[bb][0] - cq[a][0]) * u, c1 = cq[a][1] + (cq[bb][1] - cq[a][1]) * u;
+                const float x = c0 * qn + K[25], y = c1 * qn + K[27];
+                const float ss = sv[ka][0] + (sv[kb][0] - sv[ka][0]) * u, tt = sv[ka][1] + (sv[kb][1] - sv[ka][1]) * u;
+                uint32_t *o = pw[no];
+                o[0] = vu_f2u(ss * qn); o[1] = vu_f2u(tt * qn); o[2] = vu_f2u(qn); o[3] = g[3 * a].u[3];
+                for (int j = 0; j < 4; j++) {
+                    const float ca = (float)(int32_t)g[3 * a + 1].u[j], cb = (float)(int32_t)g[3 * bb + 1].u[j];
+                    o[4 + j] = (uint32_t)(int32_t)(ca + (cb - ca) * u);
+                }
+                o[8] = vu_f2u(vu_ftoi(x, 16.0f)); o[9] = vu_f2u(vu_ftoi(y, 16.0f)); o[10] = vu_f2u(vu_ftoi(zn, 16.0f)); o[11] = fn;
+                xy[no][0] = x; xy[no][1] = y;
+                no++;
+            }
+        }
+        np++;
+        {   /* every vertex beyond one window plane */
+            uint32_t and_ = 15;
+            for (uint32_t k = 0; k < no; k++)
+                and_ &= (uint32_t)(xy[k][0] < lo) | (uint32_t)(xy[k][0] > hi) << 1 | (uint32_t)(xy[k][1] < lo) << 2 | (uint32_t)(xy[k][1] > hi) << 3;
+            if (and_) continue;
+        }
+        if (cull) {   /* the clipper's winding cull: first three polygon vertices, cullsign mem[506].z, odd t flipped */
+            const float e = (xy[1][0] - xy[0][0]) * (xy[2][1] - xy[0][1]) - (xy[2][0] - xy[0][0]) * (xy[1][1] - xy[0][1]);
+            if (le0(e * ((t & 1) ? -cus : cus))) continue;
+        }
+        for (uint32_t j = 2; j < no; j++)                 /* ta_fan: (v0, v[j-1], v[j]) unless v[j] is ADC */
+            if (!((pw[j][11] >> 15) & 1)) { d = nslot(d, pw[0], 0x8000); d = nslot(d, pw[j - 1], 0x8000); d = nslot(d, pw[j], 0); }
+    }
+    const uint32_t last = !(any && tl == n - 3);         /* the last triangle ends a piece (else the empty packet) */
+    if (cnt) {
+        const uint32_t *w = g[3 * t0].u;
+        d = nslot(d, w, 0x8000); d = nslot(d, w + 12, 0x8000);
+        for (uint32_t i = 2; i <= cnt; i++) d = nslot(d, w + 12 * i, 0);
+    }
+    const uint32_t ns = (uint32_t)(d - nbuf) / 12, offc0 = dc_vu1n_sd_offc();
+    if (ns) {
+        const uint32_t tag[4] __attribute__((aligned(8))) = { ns | 0x8000u, b->tag[1], b->tag[2], b->tag[3] };
+        if (!dc_vu1n_ta_packet(v, tag, nbuf, ns, 1)) { dc_sd_stats.d_near++; return 0; }
+    }
+    /* lib_emit / lib_path: TOP+110, the empty packet's NLOOP word, registers */
+    m[top + 110].u[0] = P & 0xFFFF; m[top + 110].u[1] = (n - 2) & 0xFFFF;
+    if (any) m[top + 110].u[2] = (n - 2 - tl) & 0xFFFF;
+    const uint32_t tag0 = m[P].u[0];
+    if (!last) m[P].u[0] = 0x8000;
+    float (*f)[4] = v->vf;
+    {
+        float X[3];
+        itof4_x(X, &g[3 * (n - 2) + 2], zc); const uint32_t ja = clipj(X, wl);
+        itof4_x(X, &g[3 * (n - 1) + 2], zc); const uint32_t jb = clipj(X, wl);
+        v->clip = (ja << 18 | jb << 6) & 0xFFFFFF;
+    }
+    itof4_x(f[13], &g[2], zc); itof4_x(f[14], &g[5], zc); itof4_x(f[15], &g[3 * n - 1], zc);
+    if (any && tl == n - 3 && (fr[n - 3] | fr[n - 2] | fr[n - 1])) f[15][1] = m[220].f[1];   /* lastclip */
+    f[18][3] = m[731].f[3];
+    f[19][0] = vu_u2f(tag0); f[19][1] = m[P].f[1]; f[19][2] = m[P].f[2]; f[19][3] = m[P].f[3];
+    for (int k = 0; k < 3; k++) { vldq(f[20 + k], &g[3 * n - 9 + k]); vldq(f[28 + k], &g[3 * n - 3 + k]); }
+    f[16][0] = g0; f[16][1] = g1; f[16][2] = cs; f[16][3] = g3;
+    if (kc_hit(top + 110, P + 3 * n) || kc_hit(top + 224, top + 495)) dc_vu1_kgen++;
+    vldq(f[26], &m[730]); vldq(f[27], &m[731]); vldq(f[24], &m[218]); vldq(f[25], &m[219]);
+    v->q = q; v->i = vu_u2f(0x437F0000u);
+    v->vi[6] = 506; v->vi[7] = 730; v->vi[8] = 218;
+    v->tpc = 96;
+    dc_vu1_stats.native_lib++; dc_vu1_stats.lib_clip += np;
+    dc_vu1n_sd_done(kf, offc0, 1);
+    dc_sd_stats.taken++; dc_sd_stats.verts += n; dc_sd_stats.near++; dc_sd_stats.polys += np;
+#ifdef DC_SD_TEST
+    if (dc_sd_taken_hook) dc_sd_taken_hook(top, n);
+#endif
+    return -1;
+}
 #endif
 
 /* the batch: -1 done, 0 declined (nothing changed) */
@@ -110,6 +270,9 @@ AI int sd_prelit(dc_vu1_t *v, const dc_sd_batch_t *b, const int fl) {
     if (n > SD_NV || top + 192 + SD_NV > 1024 || (b->hdr[0] & 0xFFFF) != n || (b->hdr[3] & 0xFFFF) != ((n * 208) & 0xFFFF)) {
         dc_sd_stats.d_shape++; return 0;
     }
+    const int kf = (fl & F_ITOF) ? 3 : 1;                 /* dc_vu1_native.c fl: K_PRELIT (| K_ITOF_UV) */
+    const int gm = dc_vu1n_sd_guess(kf, top);           /* batch_k: the off-target query first: declined; 2: library mode */
+    if (gm == 1) { dc_sd_stats.d_guess++; return 0; }
     dc_vq_t *const m = v->mem;
     const float *f16 = pc == 96 ? m[v->vi[6] & 0x3FF].f : v->vf[16];   /* cont entry: LQ VF16 in the delay slot */
     if (sk.gen != dc_vu1_kgen) sk_build(v);
@@ -118,19 +281,26 @@ AI int sd_prelit(dc_vu1_t *v, const dc_sd_batch_t *b, const int fl) {
     float *const K = sk.K;
     K[29] = g0; K[31] = g1; K[33] = g3;
     const float h3 = K[34], s26w = K[28];
-    /* w of every vertex first: one outside (VF16.w, VF17.w) takes the kernel's library path -> declined */
+    /* w of every vertex first: one outside (VF16.w, VF17.w) takes the kernel's library path: the near-plane path
+     * (sd_near) when the library would be the relaxed one (direct TA path), else declined */
+    float wa[SD_NV];
+    uint32_t out = 0;
     for (uint32_t i = 0; i < n; i++) {
         const float *P = (const float *)(b->pos + 3 * i);
         const float px = P[0], py = P[1], pz = P[2];
         const float w = (((K[KMVP(3, 0)] * px + K[KMVP(3, 1)] * py) + K[KMVP(3, 2)] * pz) + K[KMVP(3, 3)]) * s26w;
-        if (!(g3 < w && w < h3)) { dc_sd_stats.d_near++; return 0; }
+        wa[i] = w; out |= !(g3 < w && w < h3);
     }
 #if DC_VU1_TA
     const int rx = rx_on(m);
-    sd_win_t wq = { b->tag, { 0, 0, 0, 0, 0, 0 } };
-    const int wv = rx && n >= 2 && gs_pvr_vu_window && dc_vu1_caller_fp(win_fn, &wq);
+    if (out) {                    /* the library's own conditions (lib_path / lib_emit), a front vertex, the tag's NLOOP */
+        uint32_t fr = 0;
+        for (uint32_t i = 0; i < n; i++) fr |= !(vu_f2u(wa[i] - g3) >> 31);
+        if (!(rx && n >= 3 && top <= 528 && fr && (b->tag[0] & 0x7FFF) == n)) { dc_sd_stats.d_near++; return 0; }
+    }
 #else
-    const int rx = 0, wv = 0;
+    if (out) { dc_sd_stats.d_near++; return 0; }
+    const int rx = 0;
 #endif
     /* pass 2: the GIF packet at TOP+112 (tag copy; per vertex ST, RGBAQ, XYZF2) */
     {
@@ -190,6 +360,9 @@ AI int sd_prelit(dc_vu1_t *v, const dc_sd_batch_t *b, const int fl) {
 #if defined(DC_VU_SH4) && DC_SD_ASM
 decide:;
 #endif
+#if DC_VU1_TA
+    if (out) return sd_near(v, b, wa, q, cs, kf);
+#endif
     /* every vertex of the packet inside the guard band on x and y (dc_vu1_native.c xy_in) */
     uint32_t bad = 0;
     {
@@ -197,33 +370,31 @@ decide:;
         const uint32_t yl = (uint32_t)(int32_t)(g1 * 16.0f) + 1u, ys = (uint32_t)(int32_t)(K[32] * 16.0f) - 1u - yl;
         for (uint32_t i = 0; i < n; i++) bad |= (uint32_t)(o0[3 * i + 2].u[0] - xl >= xs) | (uint32_t)(o0[3 * i + 2].u[1] - yl >= ys);
     }
-    int drop = 0;
-#if DC_VU1_TA
-    if (wv) {                     /* batch_k: every vertex beyond one edge, or every triangle ADC; every Q inside the fit */
-        const float *r = wq.r;
-        const int32_t x0 = (int32_t)(r[0] * 16.0f), x1 = (int32_t)(r[1] * 16.0f), y0 = (int32_t)(r[2] * 16.0f), y1 = (int32_t)(r[3] * 16.0f);
-        uint32_t a = 15, adc = n >= 3 ? 0x8000 : 0;
-        for (uint32_t i = 0; i < n; i++) {
-            const int32_t X = (int32_t)o0[3 * i + 2].u[0], Y = (int32_t)o0[3 * i + 2].u[1];
-            a &= (uint32_t)(X < x0) | (uint32_t)(X > x1) << 1 | (uint32_t)(Y < y0) << 2 | (uint32_t)(Y > y1) << 3;
-            if (i >= 2) adc &= o0[3 * i + 2].u[3];
+    const uint32_t offc0 = dc_vu1n_sd_offc();
+    int lgx = 0;                  /* library mode (lib_path guess 1, every w inside): its direct exit -> -1 (mode left) */
+    if (gm == 2) {
+        /* the program's guard-band sum VI6 = n * 208 (x, y, w strictly inside on the floats): the packet as it is;
+         * else (direct TA path) lib_drop or the TA; else the library: declined */
+        uint32_t in = 1;
+        for (uint32_t i = 0; i < n && in; i++) {
+            const float *Pp = (const float *)(b->pos + 3 * i), qq = o0[3 * i].f[2];
+            const float px = Pp[0], py = Pp[1], pz = Pp[2];
+            const float c0 = ((K[KMVP(0, 0)] * px + K[KMVP(0, 1)] * py) + K[KMVP(0, 2)] * pz) + K[KMVP(0, 3)];
+            const float c1 = ((K[KMVP(1, 0)] * px + K[KMVP(1, 1)] * py) + K[KMVP(1, 2)] * pz) + K[KMVP(1, 3)];
+            const float x = c0 * K[24] * qq + K[25], y = c1 * K[26] * qq + K[27];
+            in = (vu_f2u(g0 - x) & vu_f2u(x - K[30]) & vu_f2u(g1 - y) & vu_f2u(y - K[32])) >> 31;
         }
-        if (a || adc) {
-            const float lo = r[4], hi = r[5];
-            uint32_t qin = 1;
-            for (uint32_t i = 0; i < n; i++) { const float qq = o0[3 * i].f[2]; if (qq > 0.0f && !(qq > lo && qq < hi)) { qin = 0; break; } }
-            if (qin) {
-                drop = 1;
-                if (a) dc_vu1_stats.native_cull++; else { dc_vu1_stats.cull_bf++; dc_vu1_stats.cull_bf_tris += n - 2; }
-                dc_sd_stats.culled++;
-            }
-        }
-    }
-#endif
+        if (in) dc_vu1n_kick(v, top + 112, n);
+        else if (!(rx && (dc_vu1n_sd_libdrop(v, top, n) || dc_vu1n_kick_relaxed(v, top + 112, n)))) { dc_sd_stats.d_xy++; return 0; }
+        lgx = -1;
+    } else {
+    const int drop = dc_vu1n_sd_drop(v, top, n);         /* batch_k's post-pass drop (its window cache) */
+    if (drop) dc_sd_stats.culled++;
     if (!drop) {
         if (bad) {                /* x / y beyond the guard band: the TA (relaxed), else the kernel's library path */
             if (!(rx && dc_vu1n_kick_relaxed(v, top + 112, n))) { dc_sd_stats.d_xy++; return 0; }
         } else if (!(rx && dc_vu1n_kick_relaxed(v, top + 112, n))) dc_vu1n_kick(v, top + 112, n);
+    }
     }
     {
         const uint32_t lo = top + 112, hi = top + 112 + 3 * n;   /* the packet over a cached constant qword */
@@ -236,6 +407,7 @@ decide:;
     v->i = vu_u2f(0x437F0000u);
     v->vi[6] = 506; v->vi[7] = top & 0xFFFF;
     v->tpc = 96;
+    dc_vu1n_sd_done(kf, offc0, lgx);
     dc_sd_stats.taken++; dc_sd_stats.verts += n;
 #ifdef DC_SD_TEST
     if (dc_sd_taken_hook) dc_sd_taken_hook(top, n);
@@ -247,20 +419,47 @@ static __attribute__((noinline)) int sd_gen(dc_vu1_t *v, const dc_sd_batch_t *b,
     return itof ? sd_prelit(v, b, F_ITOF | F_GEN) : sd_prelit(v, b, F_GEN);
 }
 static int sd_c7a466da(dc_vu1_t *v, const dc_sd_batch_t *b) {
+    if (b->fmt & DC_SD_SHAPE_S) return 0;
     return b->fmt == (DC_SD_UV16 | DC_SD_COL_USN) ? sd_prelit(v, b, F_ITOF | F_UV16 | F_CUSN) : sd_gen(v, b, 1);
 }
 static int sd_d8dd38e2(dc_vu1_t *v, const dc_sd_batch_t *b) {
+    if (b->fmt & DC_SD_SHAPE_S) return 0;
     return b->fmt == DC_SD_COL_USN ? sd_prelit(v, b, F_CUSN) : sd_gen(v, b, 0);
 }
+/* shape S: the native kernel (batch_k) on the VIF source in place (the V4-32 copy, dc_vu1_run and its dispatch skipped) */
+#ifdef DC_SD_TEST
+int dc_sd_poison_pre;                 /* tests: the input range [TOP, TOP+2+3n) poisoned before the kernel runs */
+#endif
+AI int sd_skin(dc_vu1_t *v, const dc_sd_batch_t *b, const int two) {
+    if (!(b->fmt & DC_SD_SHAPE_S)) return 0;
+#ifdef DC_SD_TEST
+    if (dc_sd_off) return 0;
+    if (dc_sd_poison_pre)
+        for (uint32_t i = b->top; i < b->top + 2 + 3 * b->n && i < 1024; i++)
+            for (int k = 0; k < 4; k++) v->mem[i].u[k] = 0x7F7F03FFu;
+#endif
+    if (dc_vu1n_sd_skin(v, (const dc_vq_t *)b->hdr, b->pc, two) >= 0) { dc_sd_stats.s_declined++; return 0; }
+    dc_sd_stats.s_taken++; dc_sd_stats.s_verts += b->n;
+#ifdef DC_SD_TEST
+    if (dc_sd_taken_hook) dc_sd_taken_hook(b->top, b->n);
+#endif
+    return -1;
+}
+static int sd_51e3322a(dc_vu1_t *v, const dc_sd_batch_t *b) { return sd_skin(v, b, 1); }
+static int sd_3c86d23c(dc_vu1_t *v, const dc_sd_batch_t *b) { return sd_skin(v, b, 0); }
 
-const dc_sd_prog_t dc_sd_progs[] = { { 0xc7a466dau, sd_c7a466da }, { 0xd8dd38e2u, sd_d8dd38e2 } };
+const dc_sd_prog_t dc_sd_progs[] = { { 0xc7a466dau, sd_c7a466da }, { 0xd8dd38e2u, sd_d8dd38e2 }, { 0x51e3322au, sd_51e3322a },
+                                     { 0x3c86d23cu, sd_3c86d23c } };
 const unsigned dc_sd_nprogs = sizeof dc_sd_progs / sizeof dc_sd_progs[0];
 
 void dc_sd_report(void) {
     const dc_sd_stats_t *s = &dc_sd_stats;
-    printf("VU1SD: matched %lu taken %lu (%lu v, culled %lu) declined entry %lu shape %lu const %lu near %lu xy %lu\n",
+    printf("VU1SD: matched %lu taken %lu (%lu v, culled %lu, near %lu: %lu clipped) declined entry %lu shape %lu guess %lu"
+           " const %lu near %lu xy %lu\n",
            (unsigned long)s->matched, (unsigned long)s->taken, (unsigned long)s->verts, (unsigned long)s->culled,
-           (unsigned long)s->d_entry, (unsigned long)s->d_shape, (unsigned long)s->d_const, (unsigned long)s->d_near,
-           (unsigned long)s->d_xy);
+           (unsigned long)s->near, (unsigned long)s->polys, (unsigned long)s->d_entry, (unsigned long)s->d_shape,
+           (unsigned long)s->d_guess, (unsigned long)s->d_const, (unsigned long)s->d_near, (unsigned long)s->d_xy);
+    printf("VU1SD: skinned taken %lu (%lu v) declined %lu\n", (unsigned long)s->s_taken, (unsigned long)s->s_verts,
+           (unsigned long)s->s_declined);
 }
 #endif

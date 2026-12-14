@@ -8,6 +8,10 @@
  * copy, no dc_vu1_run) and leaves what the per-code path + the native kernel leave: the GIF packet at TOP+112 (direct
  * TA or XGKICK), VF16 / VF28 / VF29 / Q / I / VI6 / VI7 / TPC, the counters.  VU memory [TOP, TOP+2+3n) (the batch's
  * input) is not written: nothing reads it after the program (tests/vu1/sdcmp.c -P poisons it after every taken batch).
+ * Shape S (skinned 51e3322a / 3c86d23c; fmt DC_SD_SHAPE_S): STCYCL 4/4, NOP*, UNPACK V4-32 2 + 3n -> TOP (header,
+ * tag, per vertex pos+w, normal, s t bones), NOP*, MSCNT, the payload 16-byte aligned: hdr / tag / pos point at it
+ * (contiguous qwords, col / uv NULL); dc_vu1.c has set TOPS / ITOP (restored when declined), the native kernel reads
+ * the source in place (dc_vu1n_sd_skin; -P also poisons the input range before the kernel runs).
  * Return -1: done.  0: declined before any state change -- dc_vu1.c then runs the batch code by code as before.
  * Runs in the VU FPSCR (RZ|DN, dc_vu1_caller_fp available), as a kernel inside dc_vu1_run. */
 #ifndef DC_SD_H
@@ -15,7 +19,7 @@
 #include <stdint.h>
 #include "dc_vu1.h"
 
-enum { DC_SD_COL_USN = 1, DC_SD_UV16 = 2, DC_SD_UV_USN = 4 };
+enum { DC_SD_COL_USN = 1, DC_SD_UV16 = 2, DC_SD_UV_USN = 4, DC_SD_SHAPE_S = 8 };
 typedef struct {
     const uint32_t *hdr, *tag;        /* header qword, GIF tag qword (in the packet, 4-byte aligned) */
     const uint32_t *pos;              /* V3-32: x y z per vertex */
@@ -29,8 +33,13 @@ extern const dc_sd_prog_t dc_sd_progs[] __attribute__((weak));
 extern const unsigned dc_sd_nprogs __attribute__((weak));
 void dc_sd_report(void) __attribute__((weak));                     /* "VU1SD:" counters line (dc_vu1_report) */
 
-/* counters (dc_sd.c): matched = handler calls; taken; declined by reason; culled = taken batches dropped whole */
-typedef struct { uint32_t matched, taken, d_entry, d_shape, d_const, d_near, d_xy, culled, verts; } dc_sd_stats_t;
+/* counters (dc_sd.c): matched = handler calls; taken; declined by reason; culled = taken batches dropped whole;
+ * near = taken batches with a vertex outside (VF16.w, VF17.w) (the near-plane path), polys = their clipped triangles;
+ * d_guess = declined because the kernel would first ask the off-target query or start in library mode (its state from
+ * the last batch); s_* = shape S (skinned) batches taken / their vertices / declined (by the kernel) */
+typedef struct {
+    uint32_t matched, taken, d_entry, d_shape, d_guess, d_const, d_near, d_xy, culled, verts, near, polys, s_taken, s_verts, s_declined;
+} dc_sd_stats_t;
 extern dc_sd_stats_t dc_sd_stats;
 #ifdef DC_SD_TEST
 extern void (*dc_sd_taken_hook)(uint32_t top, uint32_t n);         /* tests: after every taken batch */
