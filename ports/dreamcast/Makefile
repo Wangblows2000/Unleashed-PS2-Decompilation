@@ -118,8 +118,6 @@ GAME_WRAPS += arch_abort arch_reboot
 # graphics policy (src/pvr/dc_gfx_policy.h): the displayer draw dispatch 0x000D28B0 (syms.ld aliases func_000D28B0 to
 # it) decides particle / decoration draws per owner class (fixed policy)
 GAME_WRAPS += DisplayerBase_vfunc01
-# ... and the CStageChip cull 0x1139B0 runs against a nearer far plane (stage geometry draw distance)
-GAME_WRAPS += func_001139B0
 GAME_WRAPS += func_000D57A0 func_000D56E0 func_000D5680   # game heap frees -> ANON frames (src/mem/dc_heaprel.c)
 # game heap best-fit search + frees against a native free-list shadow (no header reads in the walk), heap inits drop
 # it: src/mem/dc_heapshadow.c (the frees go through dc_heaprel.c's wraps above)
@@ -161,6 +159,18 @@ GAME_WRAPS += $(if $(WATCH),,func_000E48A0)
 GAME_WRAPS += func_001FF1D0 func_001EF830
 # 0x60C890 broadphase endpoint pair insert, 0x60CB60 its record index fix-up
 GAME_WRAPS += func_0060C890 func_0060CB60
+# 0x60A860 broadphase update of moved handles (3-axis insertion sort, pair add / remove calls)
+GAME_WRAPS += func_0060A860
+# 0x289BA0 CSD cast tree draw walk (native recursion, no per-node stack-argument copy), 0x289F10 its per-cast step
+GAME_WRAPS += func_00289BA0 func_00289F10
+# 0x28D560 / 0x28D5D0 CSD node stack push / pop (the push's vector insert 0xD71D0 fast path native)
+GAME_WRAPS += func_0028D560 func_0028D5D0
+# 0x5184C0 Matrix4_Multiply (VU0 macro code; syms.ld aliases func_005184C0 to it, callers use both names)
+GAME_WRAPS += Matrix4_Multiply func_005184C0
+# 0x1F7B00 per-task switch-state step with its leaf chain inlined (0x2EA850/860/8A0/8B0, 0x2D97D0, 0x1F7C00/60)
+GAME_WRAPS += func_001F7B00
+# 0x109E00 timer-owner tree update with 0xFEA60 / 0x10BBE0 and the no-expiry case of 0x10C0E0 inlined
+GAME_WRAPS += func_00109E00
 GAME_WRAPS += $(if $(SQCHECK),func_0014B650 func_0014B7D0 func_00122000 func_0030A0C0 func_0030A2B0 func_00308580 func_0013EAD0)
 # Variables gamelink (or mips2c under it) reads: only these re-run it. A new variable that reaches gamelink, exported
 # ones included, goes here too. DIAG/WATCH/SQCHECK/FPUDETECT/DBGRING/WDDUMP/PAD change platform objects and the link
@@ -175,7 +185,7 @@ build/mwret.so: tools/gccplugin/mwret.cc
 	@mkdir -p build
 	g++ -shared -fPIC -fno-rtti -O2 -I$(GCC_PLUGIN_DIR)/include $(if $(wildcard $(HOME)/src/gmpdev/root/usr/include),-I$(HOME)/src/gmpdev/root/usr/include/x86_64-linux-gnu -I$(HOME)/src/gmpdev/root/usr/include) -o $@ $<   # gmp.h: local dev headers (no sudo)
 
-build/game/objs.list: build/mwret.so tools/gamelink.py tools/passthru_scan.py tools/mips2c.py tools/argmask.py tools/bin2asm.py tools/mwabi.py src/game/sdk_map.txt src/game/mw_vtables.csv src/game/force_bin.txt src/game/wide_indirect.txt src/game/hot_indirect.txt src/game/unit_order.txt $(wildcard src/game/asm_c/*) build/game.stamp
+build/game/objs.list: build/mwret.so tools/gamelink.py tools/passthru_scan.py tools/mips2c.py tools/argmask.py tools/bin2asm.py tools/mwabi.py src/game/sdk_map.txt src/game/mw_vtables.csv src/game/force_bin.txt src/game/wide_indirect.txt src/game/hot_indirect.txt src/game/unit_order.txt src/mem/hot.txt src/mem/demote.txt $(wildcard src/game/asm_c/*) build/game.stamp
 	python3 tools/gamelink.py $(GAME_ROOTS)
 build/game/stubs.o: build/game/objs.list tools/audit/gen_wide_ind.py src/platform/dc_resolve_memo.h
 	kos-cc -c build/game/stubs.c -o $@
@@ -242,7 +252,9 @@ build/hot_eff.txt: src/mem/hot.txt src/mem/demote.txt
 # Makefile is a prerequisite: the COLDSPLIT command is part of the split (b44 added --order; a cold.ld made before kept the objs.list order)
 # cold.ld places the cold game objects through the symlink farm build/cold.lnk (one sorted pattern per tier segment; ld
 # took ~150 s for one statement per object); build/cold.objs = objs.list naming each cold object by its link (link line)
-build/cold.ld build/cold.objs &: build/game/objs.list build/hot_eff.txt build/pinned.txt tests/mem/coldsplit.py src/mem/cold_order.txt Makefile
+# $(VU1_OBJS): coldsplit reads their .text.<fn> section sizes (--objdir build/obj/vu1); b91 ran it before the VU1
+# objects were rebuilt and 5 VU1 programs straddled a page (coldcross)
+build/cold.ld build/cold.objs &: build/game/objs.list build/hot_eff.txt build/pinned.txt tests/mem/coldsplit.py src/mem/cold_order.txt Makefile $(VU1_OBJS)
 	$(COLDSPLIT)
 COLD_LD  = build/cold.ld
 COLD_LDF = KOS_LDFLAGS="$(subst $(KOS_BASE)/utils/ldscripts/shlelf.xc,$(abspath build/cold.ld),$(KOS_LDFLAGS))"

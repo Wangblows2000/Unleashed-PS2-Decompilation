@@ -13,6 +13,11 @@
  *                              off-target, the packet is consumed as by begin's 2 (the GS vertex registers keep their
  *                              values: the kernel did not compute the vertices); 0 = draw it (PRIM written, state built:
  *                              begin repeats both as no-ops);
+ *   gs_pvr_vu_window(tag, r)   the area the PVR draws for the tag in the current state, in the kernel's screen units
+ *                              (XYZF2 X / 16, Y / 16), when known without changing any state (clean, the tag's PRIM,
+ *                              on-target, the target's scene open), and the depth-fit Q extremes: a kernel drops a
+ *                              batch that draws nothing (every vertex behind, or beyond one edge, or every triangle
+ *                              ADC) and whose every Q > 0 lies strictly inside them (the fit unchanged);
  *   the kernel                 writes the TA vertex entries (below), calling gs_pvr_vu_grow() at a pool chunk end;
  *   gs_pvr_vu_end(...)         leaves the parser state the packet leaves (GS vertex registers, strip history, depth
  *                              fit, counters).
@@ -77,6 +82,7 @@ typedef struct dc_vu1_ta {
 /* gs_pvr.c */
 int gs_pvr_vu_begin(const uint32_t *tag, dc_vu1_ta_t *k);
 int gs_pvr_vu_off(const uint32_t *tag);
+int gs_pvr_vu_window(const uint32_t *tag, float *r);   /* r[6] = x0 x1 y0 y1 (screen units, 2 px margin), Q lo hi */
 uint32_t *gs_pvr_vu_grow(dc_vu1_ta_t *k);           /* k->d == k->dend: entries so far committed, next chunk */
 void gs_pvr_vu_end(dc_vu1_ta_t *k, const uint32_t *gif, uint32_t n);   /* gif: first vertex qword of the packet */
 /* Batch (DC_VU1_TA_BATCH): a run of fan packets with identical tag words and nothing for the GS between them (the

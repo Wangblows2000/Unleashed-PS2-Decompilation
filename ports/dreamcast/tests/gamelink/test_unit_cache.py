@@ -71,9 +71,9 @@ def reset_run_caches():   # a new gamelink process: per-run caches start empty
     gl._MT.clear(); gl._RW[0] = None; gl._CS.clear()
     if PATCHED: gl._KP.clear(); gl._PITEMS.clear()
     if hasattr(gl, '_NMV'): gl._NMV.clear()
-COMPILES = []; _run = subprocess.run
+COMPILES = []; CMDS = []; _run = subprocess.run
 def _spy(cmd, *a, **k):   # compiler runs that produce an object (not `--version` probes)
-    if cmd and cmd[0] == gl.CXX and '-c' in cmd: COMPILES.append(cmd[-1])
+    if cmd and cmd[0] == gl.CXX and '-c' in cmd: COMPILES.append(cmd[-1]); CMDS.append(cmd)
     return _run(cmd, *a, **k)
 subprocess.run = _spy
 def build(step):
@@ -119,7 +119,8 @@ got, _ = build('S8'); expect('S8 decomp-only flag added: decomp units only', got
 gl.DECOMP_FLAGS = gl.DECOMP_FLAGS[:-1]
 got, _ = build('S9'); expect('S9 flag removed again: no compile (object store)', got, BAD, DEC | BAD)
 gl.FLAGS = ['-O2' if f == '-Os' else f for f in gl.FLAGS]
-got, _ = build('S10'); expect('S10 -Os -> -O2: every unit (mips2c units too)', got, ALL3 | BAD)
+got, R10 = build('S10'); expect('S10 -Os -> -O2: every unit (mips2c units too)', got, ALL3 | BAD)
+O10 = {k: open(r[0], 'rb').read() for k, r in R10.items() if r[0]}   # the -O2 objects (hot_o2 steps below)
 gl.FLAGS = ['-Os' if f == '-O2' else f for f in gl.FLAGS]
 got, RES = build('S11'); expect('S11 -Os again: no compile (object store)', got, BAD, ALL3 | BAD)
 if PATCHED: check('S11 objects equal the first build', snap() == O0)
@@ -210,11 +211,29 @@ if PATCHED:
     check('S17 objects of the copy unchanged', all(open(res2[k][0], 'rb').read() == O1[k] for k in res2))
     shutil.rmtree(T2, ignore_errors=True)
 
+# ---- resident hot set at -O2 (hot_o2, docs/MEMORY_FIT.md 19.23): only the unit at a hot address, back to -Os on leaving ----
+if hasattr(gl, 'hot_o2'):
+    A = 0x00123450; pp = U['plain'][0]
+    def one(addr):
+        reset_run_caches(); n0 = len(COMPILES); r = gl.compile_one(pp, None, addr); return r, COMPILES[n0:], CMDS[n0:]
+    os0 = open(RES['plain'][0], 'rb').read() if RES['plain'][0] else None
+    gl._HOT_O2 = {A}
+    r, ran, cm = one(A)
+    check('O2: hot unit at -O2 (compiled once, or the S10 -O2 object from the store), marked', r[0] and os.path.exists(r[0] + '.o2') and
+          (len(ran) == 1 and '-O2' in cm[0] and '-Os' not in cm[0] or not ran and open(r[0], 'rb').read() == O10.get('plain')), f'{ran} {cm[0][:4] if cm else ""}')
+    r, ran, _ = one(A); check('O2: next run up to date', r[0] and not ran, str(ran))
+    r, ran, _ = one(None); check('O2: same unit, no address (not hot) compiled back at -Os', r[0] and not os.path.exists(r[0] + '.o2') and open(r[0], 'rb').read() == os0,
+                                 f'{ran}')
+    gl._HOT_O2 = set(); r, ran, _ = one(A)
+    check('O2: address left the hot set: -Os object, no compile', r[0] and not ran and not os.path.exists(r[0] + '.o2') and open(r[0], 'rb').read() == os0, str(ran))
+    gl._HOT_O2 = None
+
 # ---- Makefile: which variables re-run gamelink (make -q on a stub tree) ----
 M = os.path.join(T, 'mk'); os.makedirs(M)
 shutil.copy(MK, os.path.join(M, 'Makefile'))
 deps = ['build/mwret.so'] + [f'tools/{x}.py' for x in ('gamelink', 'passthru_scan', 'mips2c', 'argmask', 'bin2asm', 'mwabi')] + \
-       [f'src/game/{x}' for x in ('sdk_map.txt', 'mw_vtables.csv', 'force_bin.txt', 'wide_indirect.txt', 'hot_indirect.txt', 'overlay_roots.txt', 'unit_order.txt')]
+       [f'src/game/{x}' for x in ('sdk_map.txt', 'mw_vtables.csv', 'force_bin.txt', 'wide_indirect.txt', 'hot_indirect.txt', 'overlay_roots.txt', 'unit_order.txt')] + \
+       ['src/mem/hot.txt', 'src/mem/demote.txt']
 for d in deps:
     os.makedirs(os.path.dirname(os.path.join(M, d)), exist_ok=True); open(os.path.join(M, d), 'w').write('')
     os.utime(os.path.join(M, d), (1e9, 1e9))
@@ -234,6 +253,8 @@ for var, want_patched, want_base in (('FPUDETECT=1', 0, 1), ('DIAG=1', 0, 1), ('
 fresh(); os.utime(os.path.join(M, 'Makefile'))
 w = 0 if 'game.stamp' in open(MK).read() else 1
 check(f'make: Makefile edit {"re-runs" if w else "does not re-run"} gamelink', mq() == w)
+if hasattr(gl, 'hot_o2'):   # the -O2 set is read by gamelink
+    fresh(); os.utime(os.path.join(M, 'src', 'mem', 'hot.txt')); check('make: src/mem/hot.txt edit re-runs gamelink', mq() == 1)
 
 shutil.rmtree(T, ignore_errors=True)
 print(f'{"PASS" if not FAILS else "FAIL"}: {len(FAILS)} failures ({"patched" if PATCHED else "base"} gamelink {GL})')

@@ -206,3 +206,311 @@ uint32_t __wrap_func_0060CB60(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3
     }
     return 0;
 }
+
+/* func_0060A860 (sap, ids, bounds, count, add_vec, rem_vec): broadphase update of moved handles (bin2asm, called
+ * through vtable word 0x861164). Per entry (a pointer to an object whose first word is the handle id; handle =
+ * *(sap+0xA0) + id * 16; bounds record 32 B: u32 min xyz at
+ * +0/4/8, max at +0x10/14/18, edge key = value >> 15, min & ~1, max | 1), for the three edge lists (sap+0xAC: handle
+ * edge indices +8/+0xA, sap+0xB8: +0/+4, sap+0xC4: +2/+6) in that order: min down, max up, max down, min up
+ * (insertion steps over {u16 key, u16 id} entries; key bit 0 = max edge). Passing another handle's edge moves its
+ * index by one; passing its opposite edge with the other two axes overlapping (bit 15 of the index differences; the
+ * first list tests the packed words +0/+4 with one 32-bit subtract each, as the original) adds the pair (min down /
+ * max up) or removes it (max down / min up): list 1 through func_006091A0 / func_00609290 (*(sap+0xD8), h, id,
+ * other, vec), lists 2-3 through func_006090A0 / func_00609120 (h, other, vec). Same loads / stores in the same
+ * order as the translation; the callees (translated) read only those arguments. b57 DR PROF: 2.2 ms/frame. */
+uint32_t func_006090A0(GF_ARGS);
+uint32_t func_00609120(GF_ARGS);
+uint32_t func_006091A0(GF_ARGS);
+uint32_t func_00609290(GF_ARGS);
+typedef uint16_t __attribute__((may_alias)) gf_u16a;
+typedef uint32_t __attribute__((may_alias)) gf_u32a;
+#define S16(a) (*(gf_u16a *)(uintptr_t)(a))
+#define S32(a) (*(gf_u32a *)(uintptr_t)(a))
+#define SAP_SEP0(h, o) (((S32((h) + 4) - S32(o)) | (S32((o) + 4) - S32(h))) & 0x80008000u)
+#define SAP_SEP1(h, o) ((((uint32_t)S16((h) + 0xA) - S16((o) + 8)) | ((uint32_t)S16((o) + 0xA) - S16((h) + 8)) | \
+                         ((uint32_t)S16((h) + 6) - S16((o) + 2)) | ((uint32_t)S16((o) + 6) - S16((h) + 2))) & 0x8000u)
+#define SAP_SEP2(h, o) ((((uint32_t)S16((h) + 4) - S16(o)) | ((uint32_t)S16((o) + 4) - S16(h)) | \
+                         ((uint32_t)S16((h) + 0xA) - S16((o) + 8)) | ((uint32_t)S16((o) + 0xA) - S16((h) + 8))) & 0x8000u)
+#define SAP_ADD0(o) (v0 = func_006091A0(S32(a0 + 0xD8), h, id, o, t0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0))
+#define SAP_REM0(o) (v0 = func_00609290(S32(a0 + 0xD8), h, id, o, t1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0))
+#define SAP_ADD12(o) (v0 = func_006090A0(h, o, t0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0))
+#define SAP_REM12(o) (v0 = func_00609120(h, o, t1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0))
+#define SAP_AXIS(L, MI, MA, SEP, ADD, REM, nmin, nmax) do { \
+    uint32_t c = S16(h + MI), p = S32(L) + (c << 2), k = S16(p - 4); \
+    while (nmin < k) {   /* min down */ \
+        const uint32_t oid = S16(p - 2), o = hb + (oid << 4); \
+        S16(p) = (uint16_t)k; S16(p + 2) = (uint16_t)oid; \
+        if (!(k & 1)) S16(o + MI) = (uint16_t)c; \
+        else { const uint32_t sep = SEP(h, o); S16(o + MA) = (uint16_t)c; if (!sep) ADD(o); } \
+        p -= 4; S16(p + 2) = (uint16_t)id; k = S16(p - 4); c--; \
+    } \
+    S16(h + MI) = (uint16_t)c; S16(p) = (uint16_t)nmin; \
+    p = S32(L) + ((uint32_t)S16(h + MA) << 2); k = S16(p + 4); c = 0; \
+    while (k < nmax) {   /* max up */ \
+        p += 4; c++; \
+        const uint32_t oid = S16(p + 2), o = hb + (oid << 4); \
+        S16(p - 4) = (uint16_t)k; S16(p - 2) = (uint16_t)oid; S16(p + 2) = (uint16_t)id; \
+        if (k & 1) S16(o + MA) = (uint16_t)(S16(o + MA) - 1); \
+        else { const uint32_t sep = SEP(h, o); S16(o + MI) = (uint16_t)(S16(o + MI) - 1); if (!sep) ADD(o); } \
+        k = S16(p + 4); \
+    } \
+    S16(h + MA) = (uint16_t)(S16(h + MA) + c); \
+    p = S32(L) + ((uint32_t)S16(h + MA) << 2); k = S16(p - 4); c = 0; \
+    while (nmax < k) {   /* max down */ \
+        p -= 4; c--; \
+        const uint32_t oid = S16(p + 2), o = hb + (oid << 4); \
+        S16(p + 4) = (uint16_t)k; S16(p + 6) = (uint16_t)oid; S16(p + 2) = (uint16_t)id; \
+        if (k & 1) S16(o + MA) = (uint16_t)(S16(o + MA) + 1); \
+        else { const uint32_t sep = SEP(h, o); S16(o + MI) = (uint16_t)(S16(o + MI) + 1); if (!sep) REM(o); } \
+        k = S16(p - 4); \
+    } \
+    S16(h + MA) = (uint16_t)(S16(h + MA) + c); S16(p) = (uint16_t)nmax; \
+    p = S32(L) + ((uint32_t)S16(h + MI) << 2); k = S16(p + 4); c = 0; \
+    while (k < nmin) {   /* min up */ \
+        p += 4; c++; \
+        const uint32_t oid = S16(p + 2), o = hb + (oid << 4); \
+        S16(p - 4) = (uint16_t)k; S16(p - 2) = (uint16_t)oid; S16(p + 2) = (uint16_t)id; \
+        if (!(k & 1)) S16(o + MI) = (uint16_t)(S16(o + MI) - 1); \
+        else { const uint32_t sep = SEP(h, o); S16(o + MA) = (uint16_t)(S16(o + MA) - 1); if (!sep) REM(o); } \
+        k = S16(p + 4); \
+    } \
+    S16(h + MI) = (uint16_t)(S16(h + MI) + c); S16(p) = (uint16_t)nmin; \
+} while (0)
+uint32_t __wrap_func_0060A860(GF_ARGS) {
+    uint32_t v0 = 0;
+    const uint32_t end = a1 + (a3 << 2);
+    for (uint32_t ip = a1, b = a2; ip < end; ip += 4, b += 0x20) {
+        const uint32_t n0 = (S32(b) >> 15) & 0xFFFEu, n1 = (S32(b + 4) >> 15) & 0xFFFEu, n2 = (S32(b + 8) >> 15) & 0xFFFEu,
+                       x0 = (S32(b + 0x10) >> 15) | 1u, x1 = (S32(b + 0x14) >> 15) | 1u, x2 = (S32(b + 0x18) >> 15) | 1u;
+        const uint32_t hb = S32(a0 + 0xA0), id = S32(S32(ip)), h = hb + (id << 4);
+        SAP_AXIS(a0 + 0xAC, 8, 0xA, SAP_SEP0, SAP_ADD0, SAP_REM0, n0, x0);
+        SAP_AXIS(a0 + 0xB8, 0, 4, SAP_SEP1, SAP_ADD12, SAP_REM12, n1, x1);
+        SAP_AXIS(a0 + 0xC4, 2, 6, SAP_SEP2, SAP_ADD12, SAP_REM12, n2, x2);
+    }
+    return v0;
+}
+
+/* CSD (HUD) cast tree draw walk, bin2asm units (decomp reading: src/gameplay/v20_func_00289BA0.cpp).
+ * func_00289BA0 (ctx, i, src, src3, src4, a5, parent, a7, f12, f13; stack: flags, depth): node = ctx->nodes + i * 0x144;
+ *   +0x80 = depth > 0 ? parent : 0; flags & 8: func_0028E290 (node, src->p4[i], a7, a5), node +0x7C = 0; flags & 2:
+ *   +0x7C = 0; flag bits 0x78000 from a parent with 0x8000, else a node with 0x100000 skips its own draw and subtree;
+ *   draw: node stack push func_0028D560 (node), func_00289F10 (below), 0x100000 from 0x80000, first child
+ *   (src->pC[i].a) recursion with depth + 1, parent / ctx+8 updates, node stack pop func_0028D5D0 (); then the next
+ *   sibling (src->pC[i].b) at the same depth; node +0x140 = 1. Push / pop native (below).
+ * func_00289F10 (node, anim, e8, a3, parent, a7, flags, t3, f12, f13): with node +0x8C and anim +8 set and !(flags & 1)
+ *   and !(+0x7C & 0x80000): func_0028A0A0 (all arguments, t0 = a7), dirty bits 0x18000 / 0x28000 / 0x48000 for changed
+ *   +0x28 / +0x44 / +0x40, func_0028ACE0 on a +0x40 change, func_0028A7D0 + 0x48000 unless the colour bits 0xF00 are all
+ *   set; then func_0028A380 (node, anim, parent, a7) when +0x7C & 0x8000.
+ * Same loads / stores / calls in the same order as the translations; the callees get the arguments their argument masks
+ * read (build/game/argmask_eff.txt: 0028E290 4, 0028A0A0 8+8, 0028ACE0 3 (+ f14-f19 at this
+ * site), 0028A7D0 1, 0028A380 4). Native, the recursion takes flags / depth as plain arguments (no 64 B stack-argument
+ * copy per node). v0 = the last call's. g67 DR PROF: 00289BA0 0.59 ms/frame + its stack-argument memcpy ~0.37,
+ * 00289F10 0.16. */
+uint32_t func_0028E290(GF_ARGS);
+uint32_t func_0028A0A0(GF_ARGS);
+uint32_t func_0028ACE0(GF_ARGS);
+uint32_t func_0028A7D0(GF_ARGS);
+uint32_t func_0028A380(GF_ARGS);
+#define GF_FREST f12, f13, f14, f15, f16, f17, f18, f19
+/* CSD node stack (bin2asm units): vector<u32> {cap, size, data} at *gp-0x4E0C (0x873164).
+ * func_0028D560 (node): gp-0x4E08 = data[size - 1]; func_000D71D0 (vec, data + size, 1, &node) (vector insert of 1);
+ *   gp-0x4E04 = data[size - 1] (re-read). The insert's own fast path is native: size <= 0x3FFFFFFE, cap >= size + 1,
+ *   the value pointer outside [end + 4 .. end) (it is a static here, never in the vector): data[size] = node,
+ *   size + 1 (v0 0: the translated insert never sets it there); anything else runs the translated insert.
+ * func_0028D5D0 (): size - 1. g67 DR PROF: 000D71D0 0.23 ms/frame (every caller is 0028D560). */
+#define CSD_STK 0x00873164u
+uint32_t func_000D71D0(GF_ARGS);
+static uint32_t gf_csd_val;
+static uint32_t gf_csd_push(uint32_t node) {
+    uint32_t v0 = 0;
+    const uint32_t vec = S32(CSD_STK);
+    S32(CSD_STK + 4) = S32(S32(vec + 8) + (S32(vec + 4) << 2) - 4);
+    const uint32_t size = S32(vec + 4), pos = S32(vec + 8) + (size << 2), vp = (uint32_t)(uintptr_t)&gf_csd_val;
+    gf_csd_val = node;
+    if (size <= 0x3FFFFFFEu && !(S32(vec) < size + 1)) {
+        const uint32_t end = S32(vec + 8) + (S32(vec + 4) << 2);
+        uint32_t s3 = vp;
+        if (!(s3 < end + 4) && s3 < end) s3 += 4;   /* the original's aliasing fix-up (never taken: vp is native) */
+        S32(pos) = S32(s3);
+        S32(vec + 4) = S32(vec + 4) + 1;
+    } else v0 = func_000D71D0(vec, pos, 1, vp, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    const uint32_t v = S32(CSD_STK);
+    S32(CSD_STK + 8) = S32(S32(v + 8) + (S32(v + 4) << 2) - 4);
+    return v0;
+}
+uint32_t __wrap_func_0028D560(uint32_t a0) { return gf_csd_push(a0); }
+static void gf_csd_pop(void) { const uint32_t vec = S32(CSD_STK); S32(vec + 4) = S32(vec + 4) - 1; }
+uint32_t __wrap_func_0028D5D0(void) { gf_csd_pop(); return 0; }
+static uint32_t gf_csd_cast(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2,
+                            uint32_t t3, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19) {
+    uint32_t v0 = 0, v1;
+    if (!S32(a0 + 0x8C)) return v0;
+    if (!S32(a1 + 8)) return v0;
+    if (t2 & 1) v1 = S32(a0 + 0x7C);
+    else {
+        const uint32_t s2 = S32(a0 + 0x7C);
+        if (!(s2 & 0x80000)) {
+            const uint32_t s1 = S32(a0 + 0x28), s0 = S32(a0 + 0x44);
+            const float f20 = *(volatile float *)(uintptr_t)(a0 + 0x40);
+            const int s7 = (s2 & 0xF00) == 0xF00;
+            v0 = func_0028A0A0(a0, a1, a2, a3, t1, t1, t2, t3, GF_FREST);
+            if (!(s2 & 0x200000)) S32(a0 + 0x7C) = S32(a0 + 0x7C) | 0x18000;
+            if (s1 != S32(a0 + 0x28)) S32(a0 + 0x7C) = S32(a0 + 0x7C) | 0x28000;
+            if (s0 != S32(a0 + 0x44)) S32(a0 + 0x7C) = S32(a0 + 0x7C) | 0x48000;
+            const float f0 = *(volatile float *)(uintptr_t)(a0 + 0x40);
+            if (!(f20 == f0)) v0 = func_0028ACE0(a0, a1, t1, 0, 0, 0, 0, 0, 0, 0, f14, f15, f16, f17, f18, f19);
+            if (!s7) {
+                v0 = func_0028A7D0(a0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+                S32(a0 + 0x7C) = S32(a0 + 0x7C) | 0x48000;
+            }
+        }
+        v1 = S32(a0 + 0x7C);
+    }
+    if (v1 & 0x8000) v0 = func_0028A380(a0, a1, t0, t1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    return v0;
+}
+uint32_t __wrap_func_00289F10(GF_ARGS) { return gf_csd_cast(a0, a1, a2, a3, t0, t1, t2, t3, GF_FREST); }
+static uint32_t gf_csd_tree(uint32_t ctx, uint32_t i, uint32_t s, uint32_t s3, uint32_t s4, uint32_t a5, uint32_t parent,
+                            uint32_t a7, uint32_t flags, uint32_t depth, float f12, float f13, float f14, float f15,
+                            float f16, float f17, float f18, float f19) {
+    uint32_t v0 = 0;
+    const uint32_t s0 = i * 0x144u, node = S32(ctx + 4) + s0;
+    S32(node + 0x80) = (int32_t)depth > 0 ? parent : 0;
+    if (flags & 8) {
+        const uint32_t an = S32(S32(s + 4) + (i << 2));
+        v0 = func_0028E290(S32(ctx + 4) + s0, an, a7, a5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        S32(S32(ctx + 4) + s0 + 0x7C) = 0;
+    }
+    if (flags & 2) S32(S32(ctx + 4) + s0 + 0x7C) = 0;
+    int skip = 0;
+    if (parent && (S32(parent + 0x7C) & 0x8000)) {
+        const uint32_t w = S32(node + 0x7C) & 0xFFF87FFFu;
+        S32(node + 0x7C) = w;
+        S32(node + 0x7C) = w | (S32(parent + 0x7C) & 0x78000u);
+    } else {
+        const uint32_t w = S32(node + 0x7C);
+        if (w & 0x100000) skip = 1;
+        else S32(node + 0x7C) = w & 0xFFF87FFFu;
+    }
+    if (!skip) {
+        v0 = gf_csd_push(S32(ctx + 4) + s0);
+        if (s3) {
+            const uint32_t n = S32(ctx + 4) + s0, ap = S32(s + 4) + (i << 2), e8 = S32(s3 + 4) + (i << 3);
+            const uint32_t x = s4 ? S32(S32(s4) + (i << 2)) : 0;
+            v0 = gf_csd_cast(n, S32(ap), e8, x, parent, a7, flags, a7, GF_FREST);
+        } else {
+            const uint32_t an = S32(S32(s + 4) + (i << 2));
+            v0 = gf_csd_cast(S32(ctx + 4) + s0, an, 0, 0, parent, a7, flags, a7, GF_FREST);
+        }
+        const uint32_t w = S32(node + 0x7C);
+        if (w & 0x80000) S32(node + 0x7C) = w | 0x100000;
+        else {
+            S32(node + 0x7C) = w & 0xFFEFFFFFu;
+            if (parent) S32(node + 0x7C) = S32(node + 0x7C) & 0xFFEFFFFFu;
+        }
+        const int32_t c = (int32_t)S32(S32(s + 0xC) + (i << 3));
+        if (c >= 0) v0 = gf_csd_tree(ctx, (uint32_t)c, s, s3, s4, a5, node, a7, flags, depth + 1, GF_FREST);
+        if (!(S32(node + 0x7C) & 0x100000)) {
+            if (parent) S32(parent + 0x7C) = S32(parent + 0x7C) & 0xFFEFFFFFu;
+            S32(ctx + 8) = 0;
+        }
+        gf_csd_pop(); v0 = 0;
+    }
+    const int32_t c2 = (int32_t)S32(S32(s + 0xC) + (i << 3) + 4);
+    if (c2 >= 0) v0 = gf_csd_tree(ctx, (uint32_t)c2, s, s3, s4, a5, parent, a7, flags, depth, GF_FREST);
+    S32(node + 0x140) = 1;
+    return v0;
+}
+uint32_t __wrap_func_00289BA0(GF_ARGS) {   /* stack arguments: flags at caller sp+0, depth at sp+8 */
+    const uint32_t sp = dc_mips_argsp;
+    return gf_csd_tree(a0, a1, a2, a3, t0, t1, t2, t3, S32(sp), S32(sp + 8), GF_FREST);
+}
+
+/* Matrix4_Multiply (dst, a, b) = func_005184C0, VU0 macro code (src/gameplay/Matrix4_Multiply_005184C0.cpp): vf1-vf4 =
+ * a's rows, vf5-vf8 = b's rows (lqc2: 16-byte aligned), row j of dst = vf1 * b[j].x + vf2 * b[j].y + vf3 * b[j].z +
+ * vf4 * b[j].w through ACC (each product rounded, then added: fp-contract off, as the game objects), vf10-vf13 = the
+ * rows, stored with sqc2 after all loads. As the translation: the same float operations in the same order, and the VU0
+ * register file it leaves (vf1-vf8, ACC after the last MADDA, vf10-vf13) written back. Callers reach it under both
+ * names (syms.ld aliases func_005184C0 to it, so both are wrapped). g67 DR PROF: 0.32 ms/frame. */
+extern float dc_vu0_vf[32][4], dc_vu0_acc[4];
+__attribute__((optimize("fp-contract=off"))) uint32_t __wrap_Matrix4_Multiply(uint32_t a0, uint32_t a1, uint32_t a2) {
+    const volatile float *A = (const volatile float *)(uintptr_t)(a1 & ~15u), *B = (const volatile float *)(uintptr_t)(a2 & ~15u);
+    float m[16], v[16], r[16], acc[4] = {0, 0, 0, 0};
+    for (int k = 0; k < 16; k++) m[k] = A[k];
+    for (int k = 0; k < 16; k++) v[k] = B[k];
+    for (int j = 0; j < 4; j++)
+        for (int l = 0; l < 4; l++) {
+            float a = m[l] * v[4 * j];
+            a = a + m[4 + l] * v[4 * j + 1];
+            a = a + m[8 + l] * v[4 * j + 2];
+            acc[l] = a;
+            r[4 * j + l] = a + m[12 + l] * v[4 * j + 3];
+        }
+    for (int k = 0; k < 16; k++) { dc_vu0_vf[1 + (k >> 2)][k & 3] = m[k]; dc_vu0_vf[5 + (k >> 2)][k & 3] = v[k]; dc_vu0_vf[10 + (k >> 2)][k & 3] = r[k]; }
+    for (int l = 0; l < 4; l++) dc_vu0_acc[l] = acc[l];
+    volatile float *D = (volatile float *)(uintptr_t)(a0 & ~15u);
+    for (int k = 0; k < 16; k++) D[k] = r[k];
+    return 0;
+}
+uint32_t __wrap_func_005184C0(uint32_t a0, uint32_t a1, uint32_t a2) { return __wrap_Matrix4_Multiply(a0, a1, a2); }
+
+/* func_001F7B00 (obj): per-task switch-state step (called by the task walk for many tasks; src/asm/asm_func_001F7B00.cpp),
+ * with its leaf callees inlined: on the s8 state block o = obj+0xA8 (+0xC enable, +0xD current, +0xE previous, +4 / +8
+ * pointers to two input bytes): 0 if !enable -> 1; else (func_002EA860) previous = current, current = (input0 == 1 ||
+ * input1 == 1) (func_002D97D0); if current != previous (func_002EA8B0): obj's virtual 0x64 (obj, current) (resolved as
+ * the translation's jalr, stack-argument pointer published), then bit 0 of obj+0x54 and obj+0x80 (func_001F7C00 /
+ * func_001F7C60) cleared when current (re-read) != 0, set otherwise; returns current (re-read) != 0. Same loads / stores
+ * in the same order as the translated chain. g67 DR PROF: 0.29 ms/frame self + 0.31 in its leaves (002EA850 0.14,
+ * 002D97D0 0.09, 002EA860 0.08), all paged code. */
+#define S8(a) (*(volatile int8_t *)(uintptr_t)(a))
+static gf_ic_t gf_ic_sw;
+uint32_t __wrap_func_001F7B00(GF_ARGS) {
+    const uint32_t o = a0 + 0xA8;
+    if (!S8(o + 0xC)) return 1;
+    S8(o + 0xE) = S8(o + 0xD);
+    int8_t cur = 0;
+    for (uint32_t i = 0; i < 2; i++)
+        if (*(volatile uint8_t *)(uintptr_t)GF_W32(o + 4 + 4 * i) == 1) { cur = 1; break; }
+    S8(o + 0xD) = cur;
+    if (S8(o + 0xD) != S8(o + 0xE)) {
+        const uint32_t v = (uint32_t)(int32_t)S8(o + 0xD), jt = GF_VT(a0, 0x64);
+        uint32_t frame[2] = { 0, 0 };
+        dc_mips_argsp = (uint32_t)(uintptr_t)frame;
+        gf_ic(&gf_ic_sw, jt)(a0, v, a2, a3, t0, t1, t2, t3, f12, f13, f14, f15, f16, f17, f18, f19);
+        if (S8(o + 0xD)) { GF_W32(a0 + 0x54) = GF_W32(a0 + 0x54) & ~1u; GF_W32(a0 + 0x80) = GF_W32(a0 + 0x80) & ~1u; }
+        else { GF_W32(a0 + 0x54) = GF_W32(a0 + 0x54) | 1u; GF_W32(a0 + 0x80) = GF_W32(a0 + 0x80) | 1u; }
+    }
+    return S8(o + 0xD) != 0;
+}
+
+/* func_00109E00 (tree, dt): timer-owner tree update (decomp src/gameplay/t01_func_00109E00.cpp; MSL red-black tree:
+ * count +0, header +4, leftmost +0xC; node: left +0, right +4, parent | colour +8, owner +0x10), with its leaves
+ * inlined: per owner whose first byte is 0 (func_0010BBE0), func_0010C0E0 (owner, dt) (src/gameplay/t06_func_0010C0E0.cpp):
+ * owner list {count +0x1C, end node +0x20, head +0x24}, node {next +4, t +8}: each t -= dt; a node reaching t <= 0 runs
+ * the owner's virtual and is erased. Native: when no node of the list reaches t - dt <= 0 (a side-effect-free pre-scan),
+ * the t -= dt stores in list order; otherwise the whole call goes to func_0010C0E0 (owner, dt: all the decomp C reads; its
+ * virtual gets (owner, value)) with nothing written. Iterator
+ * increment (func_000FEA60) inline: leftmost of the right subtree, else climb while not the parent's left child. v0 0
+ * (the translation's last call is func_000FEA60). g67 DR PROF: 00109E00 0.25 ms/frame, 000FEA60 0.19, 0010C0E0 0.14,
+ * 0010BBE0 0.05 (00109E00 / 0010C0E0 paged code). */
+uint32_t func_0010C0E0(GF_ARGS);
+#define GF_F32(a) (*(volatile float *)(uintptr_t)(a))
+uint32_t __wrap_func_00109E00(GF_ARGS) {
+    if (!S32(a0)) return 0;
+    const uint32_t e = a0 + 4;
+    uint32_t i = S32(a0 + 0xC);
+    while (i != e) {
+        const uint32_t o = S32(i + 0x10);
+        if (!*(volatile uint8_t *)(uintptr_t)o && S32(o + 0x1C)) {
+            const uint32_t le = o + 0x20;
+            uint32_t n = S32(o + 0x24);
+            while (n != le && !(GF_F32(n + 8) - f12 <= 0.0f)) n = S32(n + 4);
+            if (n != le) func_0010C0E0(o, 0, 0, 0, 0, 0, 0, 0, f12, 0, 0, 0, 0, 0, 0, 0);
+            else for (n = S32(o + 0x24); n != le; n = S32(n + 4)) GF_F32(n + 8) = GF_F32(n + 8) - f12;
+        }
+        uint32_t r = S32(i + 4);
+        if (r) { uint32_t l; while ((l = S32(r))) r = l; i = r; }
+        else { uint32_t p; while (p = S32(i + 8) & ~1u, i != S32(p)) i = p; i = p; }
+    }
+    return 0;
+}

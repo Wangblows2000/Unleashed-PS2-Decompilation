@@ -10,10 +10,12 @@ cd "$(dirname "$0")/../.."
 PY=${GAMELINK_PY:-$HOME/src/venv/bin/python}
 if [ ! -e ../../orig/SLUS_218.46 ] || [ ! -x $PY ]; then echo "test_gamefast: SKIP (no ../../orig/SLUS_218.46 or $PY)"; exit 0; fi
 mkdir -p build; T=$(mktemp -d build/test_gamefast.XXXXXX); trap 'rm -rf $T' EXIT   # on disk: /tmp is a shared RAM tmpfs
-for a in 001FF820 001FF930 001FF940 001FF9A0 001E8710 002003A0 0028A8B0 001EF830 001FF1D0 001FF6F0 001FF5E0 001FF6B0 0060C890 0060CB60; do
+for a in 001FF820 001FF930 001FF940 001FF9A0 001E8710 002003A0 0028A8B0 001EF830 001FF1D0 001FF6F0 001FF5E0 001FF6B0 0060C890 0060CB60 0060A860 00289BA0 00289F10 0028D560 0028D5D0 001F7B00 002EA850 002EA860 002D97D0 002EA8B0 002EA8A0 001F7C00 001F7C60 00109E00 0010BBE0 0010C0E0 0010C8A0 000FEA60; do
   $PY tools/bin2asm.py $a > $T/a_$a.cpp
 done
 cp ../../src/asm/asm_func_000E48A0.cpp $T/a_000E48A0.cpp
+cp ../../src/gameplay/Matrix4_Multiply_005184C0.cpp $T/a_005184C0.cpp
+cp ../../src/asm/asm_func_000D71D0.cpp $T/a_000D71D0.cpp
 for f in $T/a_*.cpp; do
   o=$T/m_${f##*/a_}
   MIPS2C_TRACE=0 python3 tools/mips2c.py $f $o
@@ -37,3 +39,17 @@ neg "task walk ignores 0x20" task 's/if (!(fl \& 0x20) \&\& s1) {/if (s1) {/'
 neg "pair filter one-way" ktable 's/if (__wrap_func_001FF1D0(a, b)) return 1;/return __wrap_func_001FF1D0(a, b);/'
 neg "endpoint insert on equal keys" sap 's/while (lo < GF_W16(p));/while (lo <= GF_W16(p));/'
 neg "record fix-up threshold" sap 's/GF_ADJ(2, y1, y3);/GF_ADJ(2, x0, y3);/'
+neg "broadphase packed overlap as 16-bit lanes" a860 's/& 0x80008000u)/\& 0x00008000u)/'
+neg "broadphase min-up index step" a860 's/if (!(k \& 1)) S16(o + MI) = (uint16_t)(S16(o + MI) - 1);/if (!(k \& 1)) S16(o + MI) = (uint16_t)(S16(o + MI));/'
+neg "CSD parent bit mask" csd 's/S32(node + 0x7C) = w | (S32(parent + 0x7C) \& 0x78000u);/S32(node + 0x7C) = w | (S32(parent + 0x7C) \& 0x70000u);/'
+neg "CSD +0x40 compare unordered" csd 's/if (!(f20 == f0))/if (f20 < f0 || f20 > f0)/'
+neg "CSD sibling depth" csd 's/a7, flags, depth, GF_FREST);/a7, flags, 1, GF_FREST);/'
+neg "CSD node stack capacity" csd 's/!(S32(vec) < size + 1)/!(S32(vec) < size)/'
+neg "CSD node stack previous top" csd 's/S32(CSD_STK + 4) = S32(S32(vec + 8) + (S32(vec + 4) << 2) - 4);/S32(CSD_STK + 4) = S32(S32(vec + 8) + (S32(vec + 4) << 2) - 8);/'
+neg "Matrix4 ACC state" m4 's/            acc\[l\] = a;/            acc[l] = a + m[12 + l] * v[4 * j + 3];/'
+neg "Matrix4 lqc2 alignment" m4 's/(a1 \& ~15u)/(a1)/'
+neg "Matrix4 single rounding of a product + sum" m4 's/a = a + m\[8 + l\] \* v\[4 \* j + 2\];/a = (float)((double)a + (double)m[8 + l] * v[4 * j + 2]);/'
+neg "switch state previous byte" sw 's/    S8(o + 0xE) = S8(o + 0xD);/    (void)0;/'
+neg "switch state re-read after the virtual" sw 's/        if (S8(o + 0xD)) { GF_W32(a0 + 0x54)/        if (v) { GF_W32(a0 + 0x54)/'
+neg "timer pre-scan expiry at t == dt" tt 's/!(GF_F32(n + 8) - f12 <= 0.0f)/!(GF_F32(n + 8) - f12 < 0.0f)/'
+neg "timer tree increment leftmost descent" tt 's/        if (r) { uint32_t l; while ((l = S32(r))) r = l; i = r; }/        if (r) { i = r; }/'

@@ -28,6 +28,11 @@ resident, and no code block of Flycast's dynarec spans two frames (a jsr whose d
 instruction let the dynarec bind that block's literal loads from the next page to the physical frame that page held at
 compile time; after the page moved to another frame the block read whatever page the old frame held: b52 + resident
 i2..i4 night 0x3C, call through page 20's word at page 19 +0xd0). A unit larger than 64 KiB starts on a page boundary.
+A function-section unit (VU1 microcode, one statement each) also gets a link-time guard before its statement,
+". = ((ALIGN(al) & 0xFFFF) + size > 0x10000) ? ALIGN(0x10000) : .;", so it starts on the next page whenever the link's
+own location counter would make it straddle, whatever the computed placement assumed (b91: the VU1 objects were rebuilt
+after this script read their section sizes; 5 VU1 programs straddled, coldcross failed). Game objects sit in sorted
+farm patterns (no per-object statement): their sizes are the objs.list objects', read when objs.list changes.
 Cold game objects are named through a symlink farm OUT.lnk/sNNN/<rank>_<basename> (rank = place in .cold): each run of
 consecutive object statements (between tier symbols and page ALIGNs, at most SEG objects) becomes one
 SORT_BY_NAME(<farm>/sNNN/*)(.text) statement, same order. ld matched one quoted statement per object in ~150 s (22k
@@ -169,20 +174,24 @@ def main():
             k = len(out)
             while out[k - 1].startswith('    __cold_'): k -= 1
             if out[k - 1] != '    . = ALIGN(0x10000);': out.insert(k, '    . = ALIGN(0x10000);')
+        def guard(u):
+            """link-time straddle guard for a function-section unit (its own statement): the link's counter decides"""
+            if u[1] != '.text' and u[2]:
+                out.append('    . = ((ALIGN(%d) & 0xFFFF) + %d > 0x10000) ? ALIGN(0x10000) : .;' % (u[3], u[2]))
         while units:
             u = units[0]
             if not fits(u):
                 j = next((j for j in range(1, min(len(units), LOOK)) if units[j][2] and fits(units[j])), 0)
                 if j:
                     v = units.pop(j); page_start(v); pos = al_up(pos, v[3]) + v[2]; moved += 1
-                    out.append('    %s(%s)' % (q(v[0]), v[1])); continue
+                    guard(v); out.append('    %s(%s)' % (q(v[0]), v[1])); continue
                 k = len(out)                      # before the tier / range symbols just emitted: they name the new page
                 while out[k - 1].startswith('    __cold_'): k -= 1
                 out.insert(k, '    . = ALIGN(0x10000);'); pads += 1; pad_b += 0x10000 - (al_up(pos, u[3]) & 0xFFFF)
                 pos = al_up(pos, 0x10000)
             units.pop(0); page_start(u)
             if u[2]: pos = al_up(pos, u[3]) + u[2]
-            out.append('    %s(%s)' % (q(u[0]), u[1]))
+            guard(u); out.append('    %s(%s)' % (q(u[0]), u[1]))
     body = ['  /* coldsplit.py: %d objects + %d sections cold (%d bytes), %d bytes hot */' % (len(cold_files), len(cold_secs), cold_b, hot_b),
             '  .cold 0x%08x : AT(0x%08x)' % (VMA, VMA), '  {', '    __cold_start = .;']
     seg, tier_at = [], []

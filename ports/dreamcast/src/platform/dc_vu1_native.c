@@ -25,6 +25,7 @@
  */
 #pragma GCC optimize("fp-contract=off")   /* the game Makefile builds src/platform with plain KOS_CFLAGS */
 #include <math.h>
+#include <stdio.h>
 #include <string.h>
 #include "dc_vu1.h"
 #include "dc_vu1_rt.h"
@@ -201,6 +202,7 @@ static uint8_t off_guess[34];
 #include "dc_vu1_ta.h"
 extern __typeof__(gs_pvr_vu_begin) gs_pvr_vu_begin __attribute__((weak));
 extern __typeof__(gs_pvr_vu_off) gs_pvr_vu_off __attribute__((weak));
+extern __typeof__(gs_pvr_vu_window) gs_pvr_vu_window __attribute__((weak));
 extern __typeof__(gs_pvr_vu_grow) gs_pvr_vu_grow __attribute__((weak));
 extern __typeof__(gs_pvr_vu_end) gs_pvr_vu_end __attribute__((weak));
 extern __typeof__(gs_pvr_vu_next) gs_pvr_vu_next __attribute__((weak));
@@ -349,6 +351,28 @@ AI void fb_keep(const uint32_t *g, const uint32_t n) {    /* VU memory: the vert
 }
 #endif
 typedef struct { dc_vu1_ta_t *k; const uint32_t *tag, *g; uint32_t n, batch; } ta_arg_t;
+/* Back-face census per VU1 program (dc_vu1_cur_prog): triangles of the packets reaching the TA path and how many the
+ * program marked ADC (its backface test; 0 = draws both faces).  Printed by dc_vu1_report (VU1BF:). */
+static struct { uint16_t s; uint32_t tri, adc; } bfc[24];
+static unsigned bfc_n, bfc_j;
+static void bf_note(uint32_t t, uint32_t a) {
+    const unsigned s = dc_vu1_cur_prog;
+    unsigned j = bfc_j;
+    if (j >= bfc_n || bfc[j].s != s) {
+        for (j = 0; j < bfc_n && bfc[j].s != s; j++) {}
+        if (j == bfc_n) { if (bfc_n == 24) return; bfc[j].s = (uint16_t)s; bfc[j].tri = bfc[j].adc = 0; bfc_n++; }
+        bfc_j = j;
+    }
+    bfc[j].tri += t; bfc[j].adc += a;
+    dc_vu1_stats.ta_tris += t; dc_vu1_stats.ta_adc += a;
+}
+void dc_vu1n_bf_report(void) {
+    if (!bfc_n) return;
+    printf("VU1BF:");
+    for (unsigned j = 0; j < bfc_n; j++)
+        printf(" %08lx %lu/%lu", (unsigned long)dc_vu1_progs[bfc[j].s].key, (unsigned long)bfc[j].adc, (unsigned long)bfc[j].tri);
+    printf("\n");
+}
 static int ta_run(void *p) {      /* caller FPSCR: scan, begin, convert, end; 0 = not taken */
     const ta_arg_t *a = (const ta_arg_t *)p;
     dc_vu1_ta_t *k = a->k;
@@ -372,6 +396,7 @@ static int ta_run(void *p) {      /* caller FPSCR: scan, begin, convert, end; 0 
         ndraw += i >= 2 && !((w[11] >> 15) & 1);
     }
     k->npos = npos; k->ndraw = ndraw; k->amin = amin;
+    if (n >= 3) bf_note(n - 2, n - 2 - ndraw);   /* census: triangles reaching the TA path, ADC-marked */
     if (npos) { k->qlo = qlo; k->zlo = ta_zf(g + 12 * ilo); k->qhi = qhi; k->zhi = ta_zf(g + 12 * ihi); }
     const int sf = ((a->tag[1] >> 15) & 7) == 5 ? 19 : 0;   /* stage profile: fans in stages 24-27 */
     (void)sf;
@@ -411,6 +436,8 @@ static int ta_run(void *p) {      /* caller FPSCR: scan, begin, convert, end; 0 
     SP_ACC(8 + sf, t8);
     return 1;
 }
+typedef struct { const uint32_t *tag; float r[6]; } vwin_t;
+static int win_fn(void *p) { vwin_t *q = p; return gs_pvr_vu_window(q->tag, q->r); }   /* caller FPSCR */
 static int ta_off_fn(void *p) {   /* caller FPSCR: gs_pvr_vu_off(tag) */
     if (!gs_pvr_vu_off((const uint32_t *)p)) return 0;
     ta_offc++;
@@ -1306,6 +1333,76 @@ static uint32_t pass2_lib(const float *K, const dc_vq_t *in, dc_vq_t *o0, const 
 static uint8_t lib_guess[8];
 /* every vertex clearly behind the w plane (clip w = M3 . (pos, 1) * VF26.w below VF16.w with a margin that covers any
  * rounding of the exact pass): the library draws nothing of such a batch (its exit before the triangle loop) */
+/* Whole-batch cull (direct TA path, unskinned, clipping on), before pass 2, from bounds: this C chain differs from the
+ * program's (FTRV) by far less than e = 2^-12 x the sum of the row's term magnitudes.  1: every vertex surely behind the
+ * near plane (lib_behind's margin: the library clips it all away, no packet); 2: every vertex surely in front
+ * (VF16.w < w), surely beyond the same edge of the drawn area r (gs_pvr_vu_window: x = c0 VF26.x / c3 + VF27.x < r0
+ * as c0 VF26.x + (VF27.x - r0) c3 < 0, ...) and its Q = 1 / c3 surely strictly inside the depth-fit extremes r[4], r[5]
+ * (the packet would draw nothing and change nothing).  r NULL: behind only.  A batch with vertices on both sides of the
+ * near plane is kept (i11 dropped those: the library places its near-plane vertices at clip * (1 / VF16.w) + VF27, off
+ * the projection when VF26.w != 1, and they were visible).  0 = keep. */
+#define CE 0x1p-12f
+AI float rowe(const float *K, int r, const float *p) {         /* the row's term magnitudes x CE */
+    return (((fabsf(K[KMVP(r, 0)] * p[0]) + fabsf(K[KMVP(r, 1)] * p[1])) + fabsf(K[KMVP(r, 2)] * p[2])) + fabsf(K[KMVP(r, 3)])) * CE;
+}
+AI int batch_out(const float *K, const dc_vq_t *in, const uint32_t n, const float *r) {
+    const float s = K[28], g3 = K[33];
+    if (!(s > 0.0f)) return 0;
+    const float k24 = K[24], k26 = K[26], ak24 = fabsf(k24), ak26 = fabsf(k26);
+    const float ax0 = r ? K[25] - r[0] : 0.0f, ax1 = r ? r[1] - K[25] : 0.0f, ay0 = r ? K[27] - r[2] : 0.0f, ay1 = r ? r[3] - K[27] : 0.0f;
+    const float gf = g3 + fabsf(g3) * 0x1p-10f + 0x1p-10f;       /* surely in front: (c3 - e) s > gf */
+    uint32_t a = r ? 15 : 0, b = 1;                               /* a: surely beyond each edge, all in front; b: all behind */
+    for (uint32_t i = 0; i < n; i++) {
+        const float *p = in[3 * i].f;
+        const float c3 = ((K[KMVP(3, 0)] * p[0] + K[KMVP(3, 1)] * p[1]) + K[KMVP(3, 2)] * p[2]) + K[KMVP(3, 3)];
+        const float w = c3 * s, e3 = rowe(K, 3, p);
+        b &= (uint32_t)(w + fabsf(w) * 0x1p-10f + 0x1p-10f + e3 * s < g3);   /* lib_behind's test, widened by e */
+        if (a) {
+            if (!((c3 - e3) * s > gf)) a = 0;
+            else {
+                const float c0 = ((K[KMVP(0, 0)] * p[0] + K[KMVP(0, 1)] * p[1]) + K[KMVP(0, 2)] * p[2]) + K[KMVP(0, 3)];
+                const float c1 = ((K[KMVP(1, 0)] * p[0] + K[KMVP(1, 1)] * p[1]) + K[KMVP(1, 2)] * p[2]) + K[KMVP(1, 3)];
+                const float X = c0 * k24, Y = c1 * k26, ex = ak24 * rowe(K, 0, p), ey = ak26 * rowe(K, 1, p);
+                a &= (uint32_t)(X + ax0 * c3 + ex + fabsf(ax0) * e3 < 0.0f) | (uint32_t)(ax1 * c3 - X + ex + fabsf(ax1) * e3 < 0.0f) << 1
+                   | (uint32_t)(Y + ay0 * c3 + ey + fabsf(ay0) * e3 < 0.0f) << 2 | (uint32_t)(ay1 * c3 - Y + ey + fabsf(ay1) * e3 < 0.0f) << 3;
+            }
+        }
+        if (!b && !a) return 0;
+    }
+    if (b) return 1;
+    const float qlo = r[4] * (1.0f + 0x1p-10f), qhi = r[5] * (1.0f - 0x1p-10f);   /* rcp: an approximation on the SH-4 */
+    for (uint32_t i = 0; i < n; i++) {                            /* every Q surely strictly inside the fit's extremes */
+        const float *p = in[3 * i].f;
+        const float c3 = ((K[KMVP(3, 0)] * p[0] + K[KMVP(3, 1)] * p[1]) + K[KMVP(3, 2)] * p[2]) + K[KMVP(3, 3)];
+        const float e3 = rowe(K, 3, p);
+        if (!(c3 - e3 > 0.0f && 1.0f / (c3 + e3) > qlo && 1.0f / (c3 - e3) < qhi)) return 0;
+    }
+    return 2;
+}
+#undef CE
+/* pass 2's packet (every w in front, inside the guard band): every triangle ADC (the program's backface test: nothing
+ * drawn); every Q > 0 strictly inside the depth-fit extremes r[4], r[5] (the packet leaves the fit alone) */
+AI int all_adc(const dc_vq_t *o0, const uint32_t n) {
+    if (n < 3) return 0;
+    uint32_t a = 0x8000;
+    for (uint32_t i = 2; i < n && a; i++) a &= o0[3 * i + 2].u[3];
+    return a != 0;
+}
+AI int q_in(const dc_vq_t *o0, const uint32_t n, const float *r) {
+    const float lo = r[4], hi = r[5];
+    for (uint32_t i = 0; i < n; i++) { const float q = o0[3 * i].f[2]; if (q > 0.0f && !(q > lo && q < hi)) return 0; }
+    return 1;
+}
+/* pass 2's packet (every w in front): every XYZF2 X (or Y, 1/16 px) beyond the same edge of r (x0 x1 y0 y1, screen units) */
+AI int xy_out(const dc_vq_t *o0, const uint32_t n, const float *r) {
+    const int32_t x0 = (int32_t)(r[0] * 16.0f), x1 = (int32_t)(r[1] * 16.0f), y0 = (int32_t)(r[2] * 16.0f), y1 = (int32_t)(r[3] * 16.0f);
+    uint32_t a = 15;
+    for (uint32_t i = 0; i < n && a; i++) {
+        const int32_t X = (int32_t)o0[3 * i + 2].u[0], Y = (int32_t)o0[3 * i + 2].u[1];
+        a &= (uint32_t)(X < x0) | (uint32_t)(X > x1) << 1 | (uint32_t)(Y < y0) << 2 | (uint32_t)(Y > y1) << 3;
+    }
+    return a != 0;
+}
 AI int lib_behind(const float *K, const dc_vq_t *in, const uint32_t n) {
     const float m0 = K[KMVP(3, 0)], m1 = K[KMVP(3, 1)], m2 = K[KMVP(3, 2)], m3 = K[KMVP(3, 3)], s = K[28], g3 = K[33];
     for (uint32_t i = 0; i < n; i++) {
@@ -1421,6 +1518,29 @@ AI int batch_k(dc_vu1_t *v, uint32_t pc, const uint32_t first, const uint32_t co
             return -1;
         }
     }
+    vwin_t wq = { m[top + 1].u, { 0, 0, 0, 0, 0, 0 } };
+    const int rx = n >= 2 && rx_on(m);
+    const int wv = rx && gs_pvr_vu_window && dc_vu1_caller_fp(win_fn, &wq);   /* the drawn area, the depth-fit extremes */
+    if (!skin && rx) {                                            /* nothing of the batch drawn: dropped */
+        const int bo = batch_out(K, &m[top + 2], n, wv ? wq.r : NULL);
+        if (bo) {
+            float hx[2][3], qq = v->q;                            /* the registers of the direct path: screen x y z of */
+            for (uint32_t j = 0; j < 2; j++) {                    /* the last two vertices (VF29, VF28), Q of the last */
+                const float *p = m[top + 2 + 3 * (n - 2 + j)].f;
+                float c[4];
+                for (int r = 0; r < 4; r++) c[r] = ((K[KMVP(r, 0)] * p[0] + K[KMVP(r, 1)] * p[1]) + K[KMVP(r, 2)] * p[2]) + K[KMVP(r, 3)];
+                qq = rcp(c[3]);
+                hx[j][0] = c[0] * K[24] * qq + K[25]; hx[j][1] = c[1] * K[26] * qq + K[27]; hx[j][2] = c[2] * K[35] * qq + K[36];
+            }
+            v->vf[16][0] = g0; v->vf[16][1] = g1; v->vf[16][2] = (n & 1) ? -f16[2] : f16[2]; v->vf[16][3] = g3;
+            v->vf[28][0] = hx[1][0]; v->vf[28][1] = hx[1][1]; v->vf[28][2] = hx[1][2];
+            v->vf[29][0] = hx[0][0]; v->vf[29][1] = hx[0][1]; v->vf[29][2] = hx[0][2];
+            v->q = qq; v->i = vu_u2f(0x437F0000u);
+            v->vi[6] = 506; v->vi[7] = v->tops & 0xFFFF; v->tpc = cont;
+            if (bo == 1) dc_vu1_stats.cull_behind++; else dc_vu1_stats.native_cull++;
+            return -1;
+        }
+    }
 #endif
     /* cull history: VF28 = previous screen xyz, VF29 = the one before; cullsign VF16.z; Q */
     hist_t h = { v->vf[28][0], v->vf[28][1], v->vf[28][2], v->vf[29][0], v->vf[29][1], v->vf[29][2], f16[2], v->q };
@@ -1472,9 +1592,24 @@ AI int batch_k(dc_vu1_t *v, uint32_t pc, const uint32_t first, const uint32_t co
     if (pass2_c(K, in, rec, o0, n, &h, fl, 0, NULL)) goto lib;
 #endif
     SP_ACC(2, t2); SP_T(t3);
-    if (!(fl & K_PRELIT)) pass3(K3, in, rec, o0, n, fl);
+#if DC_VU1_TA
+    /* pass 2 took no library exit (every vertex in front, inside the guard band): every vertex beyond one edge of the
+     * drawn area (skinned: the positions exist only now) or every triangle ADC (back-facing), and the depth fit left
+     * alone -> no colours, no packet (the registers are pass 2's) */
+    int drop = 0;
+    if (wv) {
+        const int xo = xy_out(o0, n, wq.r), bf = !xo && all_adc(o0, n);
+        if ((xo || bf) && q_in(o0, n, wq.r)) {
+            drop = 1;
+            if (xo) dc_vu1_stats.native_cull++; else { dc_vu1_stats.cull_bf++; dc_vu1_stats.cull_bf_tris += n - 2; }
+        }
+    }
+#else
+    const int drop = 0;
+#endif
+    if (!drop && !(fl & K_PRELIT)) pass3(K3, in, rec, o0, n, fl);
     SP_ACC(3, t3); SP_T(t4);
-    if (rx_on(m) ? !kick_ta(v, top + 112, n) : 1) {                /* relaxed: the TA first (x / y may be beyond) */
+    if (!drop && (rx_on(m) ? !kick_ta(v, top + 112, n) : 1)) {     /* relaxed: the TA first (x / y may be beyond) */
         if (!xy_in(o0, n, K)) { lg = 2; goto lib; }               /* not taken: beyond the guard band -> the library */
         kick(v, top + 112, n);                                    /* inside: as before (XGKICK when not taken) */
     }
@@ -1677,6 +1812,16 @@ extern int dc_vu1n_fa46111f(dc_vu1_t *v, uint32_t pc) __attribute__((weak));
  * path or XGKICK; any other packet: XGKICK after the open strip batch */
 void dc_vu1n_kick(dc_vu1_t *v, uint32_t tagqw, uint32_t n) { kick(v, tagqw, n); }
 void dc_vu1n_xgkick(dc_vu1_t *v, uint32_t addr) { fan_close(); dc_vu1_xgkick(v, addr); }
+/* the relaxed guard band (game path, the program's clipping on): a packet whose every w is inside but x / y beyond the
+ * guard band, taken by the direct TA path (the PVR clips); 0 = not taken (TA off, clipping off, refused): the caller
+ * runs its exact path */
+int dc_vu1n_kick_relaxed(dc_vu1_t *v, uint32_t tagqw, uint32_t n) {
+#if DC_VU1_TA
+    return rx_on(v->mem) && kick_ta(v, tagqw, n);
+#else
+    (void)v; (void)tagqw; (void)n; return 0;
+#endif
+}
 
 const dc_vu1n_t dc_vu1_natives[] = {   /* sorted by key */
     { 0x3c86d23cu, n_3c86d23c }, { 0x41493c4eu, n_41493c4e }, { 0x51e3322au, n_51e3322a },

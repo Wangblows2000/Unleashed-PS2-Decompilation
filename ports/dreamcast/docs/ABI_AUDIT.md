@@ -2209,3 +2209,22 @@ Result on the laptop build (b56 objects; abidump sweep of all 12,968 linked GCC 
     (IND 0), and native code calls game code with at most 8 slots (MIPS_CALL_, the 16-register ABI).
 - fwd 161: GCC calls with 8 or fewer slots into R? forwarders. No stack arguments are involved; listed with --all.
 Exit status 1 on LOST / FWD / IND. `run_all.sh` runs it after abi_sweep.py.
+
+## 37. setjmp / longjmp across translated code (`tools/mips2c.py` SETJMP, `src/game/sdk_map.txt`, `src/platform/dc_mips_rt.c`, 2026-12-14)
+EE newlib setjmp 0x00680CC0 (sq s0-s7/fp, swc1 f24-f31, sq sp/ra into a0, v0 = 0) and longjmp 0x00680D18 (restores them,
+v0 = a1 ?: 1, jr ra) were translated like any other function: the setjmp stored its own zeroed register locals, and the
+longjmp returned to its caller. So no error path that leaves through longjmp worked.
+- Squirrel compiler: SQCompiler::Compile 0x00135630 setjmp(_errorjmp at this+128); SQCompiler::Error 0x00126960 formats
+  the message and longjmps. On the port every compile error returned into the parser, which kept going. Stage 0x0D
+  (build-sweep S0D): Statement 0x0012B1A0 popped the target stack past empty (_targetstack.size 0 -> -639030) and then
+  faulted on a wild read (pc 4036b65a, tea 0a65d92c). On the PS2 the error leaves Compile through its own error branch,
+  which calls the compiler error handler, sets _lasterror, and returns false.
+- sqstd_rex_compile 0x0015BE80 (decomp C, 0xD0-byte buffer) with the longjmps in 0x0015A2F0 / 0x0015ACF0.
+Fix: translated call sites of setjmp get a native setjmp in the caller's own frame (`setjmp_call()`). The registers the
+EE setjmp saves are copied to a volatile local first and reloaded on the second return, as the EE longjmp restores them.
+GCC keeps locals that cross a setjmp in memory, so without the reload they would hold their latest values instead.
+Decomp C callers link to newlib setjmp (sdk_map; `setjmp` is in gamelink's LIBC set, so the generated reference gets
+no trap stub). longjmp is `dc_mips_longjmp` (sdk_map): a native longjmp that passes the
+value as given, with 0 -> 1, through `dc_mips_ljval` for translated sites (a C setjmp result may only be tested). The
+native jmp_buf (80 bytes) lives in the game's own buffer. No overlay or paging state is unwound: overlay thunks jump
+rather than call, and code pages fault back in on return. Only the units calling setjmp change (SQCompiler::Compile).

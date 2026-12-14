@@ -298,15 +298,22 @@ static int us_le(uint32_t b) {                 /* entries with ub0 <= b */
 static int us_lt(uint32_t b) { return b ? us_le(b - 1) : 0; }                                    /* entries with ub0 < b */
 static int us_at(uint32_t blk) { const int k = us_le(blk) - 1; return k >= 0 && blk < ub1[us[k]] ? us[k] : -1; }   /* holds blk */
 static int us_start(uint32_t blk) { const int k = us_le(blk) - 1; return k >= 0 && ub0[us[k]] == blk ? us[k] : -1; }
-static void us_add(int i) {
+/* the shifts by one entry: halfword loops (newlib's memmove copies an overlapping move to a higher address, and any
+ * move not 4-byte aligned on both sides, byte by byte: g67 2.2 ms per frame in DR, 5.0 at night); kept loops (no
+ * conversion back into a memmove call) */
+static __attribute__((optimize("no-tree-loop-distribute-patterns"))) void us_add(int i) {
     const int k = us_le(ub0[i]);
-    memmove(&us[k + 1], &us[k], (size_t)(nus - k) * sizeof us[0]); us[k] = (uint16_t)i; nus++;
+    uint16_t *p = &us[nus];
+    for (int j = nus - k; j > 0; j--, p--) p[0] = p[-1];
+    us[k] = (uint16_t)i; nus++;
     uu[i / 32] |= 1u << (i % 32);
 }
-static void us_del(int i) {
+static __attribute__((optimize("no-tree-loop-distribute-patterns"))) void us_del(int i) {
     const int k = us_le(ub0[i]) - 1;           /* us[k] == i: ub0 is unique among live uploads */
     if (k < 0 || us[k] != i) return;
-    memmove(&us[k], &us[k + 1], (size_t)(nus - k - 1) * sizeof us[0]); nus--;
+    uint16_t *p = &us[k];
+    for (int j = nus - k - 1; j > 0; j--, p++) p[0] = p[1];
+    nus--;
     uu[i / 32] &= ~(1u << (i % 32));
 }
 static int us_put(uint16_t *o, int n, int i) {   /* insert slot i into o[0..n) kept ascending */
@@ -492,32 +499,44 @@ static uint32_t vram_short(uint32_t bytes) {   /* bytes to release before KOS ca
     uint32_t a = (uint32_t)pvr_mem_available();
     return a >= want ? 0 : want - a;
 }
+/* pvr_mem_malloc, a refusal counted and logged (KOS's own line has no size): the size, the free VRAM; first 8, then
+ * every 64th */
+static pvr_ptr_t vram_kos(uint32_t bytes) {
+    pvr_ptr_t p = pvr_mem_malloc(bytes);
+    if (!p && (++S.vram_kos <= 8 || !(S.vram_kos & 63)))
+        printf("GS-PVR: VRAM %lu B refused by KOS (#%u, free %lu B: fragmented; tex %lu rtt %lu)\n", (unsigned long)bytes,
+               S.vram_kos, (unsigned long)pvr_mem_available(), (unsigned long)vram_tex, (unsigned long)vram_rtt);
+    return p;
+}
 static pvr_ptr_t vram_alloc(uint32_t bytes, int is_tex) {
     if (is_tex && vram_tex + bytes > tex_budget) tex_evict(vram_tex + bytes - tex_budget);
     uint32_t s = vram_short(bytes);
     if (s) { zq_reap(); s = vram_short(bytes); }
     /* VRAM tenants by what giving the bytes back costs: L2 slots holding nothing unique (empty, or a page a RAM frame also
-     * holds: src/mem/dc_cold.c), re-creatable textures of retired frames (they come back from RAM), ANON pages held in
-     * VRAM (raw tier, then zvram zframes: back into RAM frames), then L2 code pages down to the floor (a code page that
-     * leaves L2 comes back from the disc) */
+     * holds: src/mem/dc_cold.c), re-creatable textures of retired frames (they come back from RAM), raw-tier ANON pages
+     * (a 64 KiB copy back into a RAM frame each, src/mem/dc_vmem.c), L2 code pages down to the floor (play code is
+     * pinned in RAM since b84: a victim slot is rarely hit), zvram zframes last (each one moves compressed ANON blocks
+     * into main RAM frames: g75 DR f7000-7300, zvram 1024 -> 384 KiB, RAM zframes 18 -> 33, 5 s of ANON thrash) */
     if (s && dc_cold_l2_release_idle && dc_cold_l2_release_idle(s)) s = vram_short(bytes);
     for (int tries = 0; s && tries < 4; tries++) { if (!tex_evict(s)) break; s = vram_short(bytes); }
     if (s && dc_vm_vraw_release && dc_vm_vraw_release(s)) s = vram_short(bytes);
-    if (s && dc_zvram_release && dc_zvram_release(s)) s = vram_short(bytes);
     if (s && dc_cold_l2_release_keep && dc_cold_l2_release_keep(s)) s = vram_short(bytes);
+    if (s && dc_zvram_release && dc_zvram_release(s)) s = vram_short(bytes);
     /* the bytes themselves still not free: frees waiting on this frame (a mid-frame flush; not for the margin alone) */
     if (s > VRAM_SLACK(bytes) && is_tex && vram_zq >= s - VRAM_SLACK(bytes) && vram_drain()) s = vram_short(bytes);
     if (s > VRAM_SLACK(bytes)) { S.vram_short++; return NULL; }   /* KOS would fail */
-    pvr_ptr_t p = pvr_mem_malloc(bytes);   /* free >= bytes (+ margin unless s): fails only on fragmentation */
-    if (!p) S.vram_kos++;
-    /* fragmented: the same cost order, then this frame's deferred frees before the L2 code pages (before: L2 slots first,
-     * drained to 0 -> a disc burst, g62 DR 28 page-ins in 2 s) */
-    while (!p && dc_cold_l2_release_idle && dc_cold_l2_release_idle(bytes)) if (!(p = pvr_mem_malloc(bytes))) S.vram_kos++;
-    for (int tries = 0; !p && tries < 4 && tex_evict(bytes); tries++) if (!(p = pvr_mem_malloc(bytes))) S.vram_kos++;
-    while (!p && dc_vm_vraw_release && dc_vm_vraw_release(bytes)) if (!(p = pvr_mem_malloc(bytes))) S.vram_kos++;
-    while (!p && dc_zvram_release && dc_zvram_release(bytes)) if (!(p = pvr_mem_malloc(bytes))) S.vram_kos++;
-    if (!p && is_tex && vram_zq >= bytes && vram_drain() && !(p = pvr_mem_malloc(bytes))) S.vram_kos++;
-    while (!p && dc_cold_l2_release_keep && dc_cold_l2_release_keep(bytes)) if (!(p = pvr_mem_malloc(bytes))) S.vram_kos++;
+    pvr_ptr_t p = vram_kos(bytes);         /* free >= bytes (+ margin unless s): fails only on fragmentation */
+    /* fragmented: the same cost order, then this frame's deferred frees (a mid-frame flush) as the last resort */
+    while (!p && dc_cold_l2_release_idle && dc_cold_l2_release_idle(bytes)) p = vram_kos(bytes);
+    for (int tries = 0; !p && tries < 4 && tex_evict(bytes); tries++) p = vram_kos(bytes);
+    while (!p && dc_vm_vraw_release && dc_vm_vraw_release(bytes)) p = vram_kos(bytes);
+    while (!p && dc_cold_l2_release_keep && dc_cold_l2_release_keep(bytes)) p = vram_kos(bytes);
+    while (!p && dc_zvram_release && dc_zvram_release(bytes)) p = vram_kos(bytes);
+    if (!p && is_tex && vram_zq >= bytes && vram_drain()) p = vram_kos(bytes);
+    static unsigned nns;
+    if (!p && (++nns <= 8 || !(nns & 63)))
+        printf("GS-PVR: VRAM %lu B (%s) not served (#%u): free %lu B, nothing left to release\n", (unsigned long)bytes,
+               is_tex ? "texture" : "target", nns, (unsigned long)pvr_mem_available());
     if (p) {
         if (is_tex) { vram_tex += bytes; if (vram_tex > vram_tex_peak) vram_tex_peak = vram_tex; }
         else { vram_rtt += bytes; if (vram_rtt > vram_rtt_peak) vram_rtt_peak = vram_rtt; }
@@ -1187,16 +1206,19 @@ static int tgt_buf(tgt_t *T, int k) {
 }
 /* GS memory occupied by a target, in 256-byte blocks */
 static void tgt_range(const tgt_t *T, uint32_t *b0, uint32_t *b1) {
-    unsigned ph = T->psm == 2 || T->psm == 10 ? 64 : 32;
-    uint32_t h = T->gh ? T->gh : 32;
-    *b0 = T->fbp * 32u; *b1 = *b0 + T->fbw * ((h + ph - 1) / ph) * 32u;
+    const uint32_t h = T->gh ? T->gh : 32;                      /* page rows: 64 (PSMCT16 / 16S) or 32 lines */
+    const uint32_t rows = T->psm == 2 || T->psm == 10 ? (h + 63) >> 6 : (h + 31) >> 5;
+    *b0 = T->fbp * 32u; *b1 = *b0 + T->fbw * rows * 32u;
 }
 static void tgt_invalidate_range(uint32_t b0, uint32_t b1) {
     for (int i = 0; i < TGT_MAX; i++) {
-        if (tg[i].used && tg[i].gpend) { uint32_t t0, t1; tgt_range(&tg[i], &t0, &t1); if (b0 < t1 && t0 < b1) tg[i].gpend = 0; }
-        if (!tg[i].used || (tg[i].latest < 0 && !tg[i].flat)) continue;
-        uint32_t t0, t1; tgt_range(&tg[i], &t0, &t1);
-        if (b0 < t1 && t0 < b1) { tg[i].latest = -1; tg[i].flat = 0; }
+        tgt_t *T = &tg[i];
+        const int live = T->latest >= 0 || T->flat;
+        if (!T->used || !(T->gpend || live)) continue;
+        uint32_t t0, t1; tgt_range(T, &t0, &t1);
+        if (!(b0 < t1 && t0 < b1)) continue;
+        T->gpend = 0;
+        if (live) { T->latest = -1; T->flat = 0; }
     }
 }
 static int tgt_overlaps_range(uint32_t b0, uint32_t b1) {   /* 1: tgt_invalidate_range(b0, b1) would change a target */
@@ -1654,7 +1676,6 @@ static void build_full(void) {
     cur.list = list; cur.use_fix = fix && list == TA_TR; cur.fixalpha = gk == GK_BLOB ? DC_GFX_BLOB_ALPHA : (gs.alpha[c] >> 32) & 0xFF;
     if (gk == GK_BLOB) cur.decal = 0;   /* black texels x vertex colour; alpha = blob x blob_alpha */
     cur.fge = fge;
-    if (cur.ztest) { dc_gfx_stats.zstates++; dc_gfx_stats.zstates_fge += (uint32_t)fge; }   /* game fog use (GFX line) */
     /* header */
     pvr_poly_cxt_t cx;
     static const pvr_list_t lid[3] = { PVR_LIST_OP_POLY, PVR_LIST_PT_POLY, PVR_LIST_TR_POLY };
@@ -1895,7 +1916,7 @@ static void gs_write(unsigned reg, uint64_t v) {
     case 0x1A: SETR(gs.prmodecont, v & 1); break;
     case 0x1B: SETR(gs.prmode, v & 0x7FF); break;
     case 0x3B: gs.texa = v; break;
-    case 0x3D: gs.fogcol = v; dc_gfx_stats.fogcol = (uint32_t)(v & 0xFFFFFF); dc_gfx_stats.fogcol_w++; PVR_SET(PVR_FOG_VERTEX_COLOR, 0xFF000000u | (uint32_t)(v & 0xFFFFFF)); break;
+    case 0x3D: gs.fogcol = v; PVR_SET(PVR_FOG_VERTEX_COLOR, 0xFF000000u | (uint32_t)(v & 0xFFFFFF)); break;
     case 0x40: case 0x41: SETR(gs.scissor[reg - 0x40], v); break;
     case 0x42: case 0x43: SETR(gs.alpha[reg - 0x42], v); break;
     case 0x47: case 0x48: SETR(gs.test[reg - 0x47], v); break;
@@ -2221,6 +2242,23 @@ int gs_pvr_vu_off(const uint32_t *tag) {
     if (cur.ok) return 0;
     VSC(r_off);
     vu_off_hist(n);
+    return 1;
+}
+/* dc_vu1_ta.h: the target area the PVR draws, in the kernel's screen units (XYZF2 X / 16), for a packet with this tag
+ * drawn in the current state (clean, same PRIM, on-target, the target's scene open: a packet drawing nothing
+ * visible changes nothing else then), and the depth-fit extremes r[4] = Q lo, r[5] = Q hi a packet leaves alone with
+ * every Q > 0 strictly between them (lo > hi: none yet, any Q > 0 changes the fit); 0 = not known (nothing changed) */
+int gs_pvr_vu_window(const uint32_t *tag, float *r) {
+    if (dirty || gif.left || !cur.ok || (gs.prim & 0x7FF) != ((tag[1] >> 15) & 0x7FF)) return 0;
+    const tgt_t *T = &tg[cur.tgt];
+    if (!(T->sx > 0.0f) || !(T->sy > 0.0f) || !T->tw || !T->th) return 0;
+    if (!vb.on && T->open < 0) return 0;          /* the packet's first draw would open the scene (a capture, a clear) */
+    if (vb.on && vb.npos) { r[4] = vb.qlo; r[5] = vb.qhi; }   /* the open batch's extremes, merged with zc */
+    else if (zc.n) { r[4] = zc.qlo; r[5] = zc.qhi; }
+    else { r[4] = 3.0e38f; r[5] = -3.0e38f; }
+    const float x0 = cur.ofx * (1.0f / 16.0f), y0 = cur.ofy * (1.0f / 16.0f);   /* PVR (0, 0); the buffer: tw x th */
+    r[0] = x0 - 2.0f; r[1] = x0 + (float)T->tw / T->sx + 2.0f;
+    r[2] = y0 - 2.0f; r[3] = y0 + (float)T->th / T->sy + 2.0f;
     return 1;
 }
 int gs_pvr_vu_begin(const uint32_t *tag, dc_vu1_ta_t *k) {

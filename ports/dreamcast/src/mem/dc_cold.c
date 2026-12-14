@@ -257,14 +257,20 @@ void dc_cold_frame_put(void *dst, uint32_t key) {
     if (ftag && key >= (cold_hi - cold_lo) / DC_VM_FRAME && key < sizeof l2_of) { ftag[((uint8_t *)dst - fpool) / DC_VM_FRAME] = (uint16_t)key; }
 }
 /* texture backend thread (owner of pvr_mem_*), once per flip: victim slots from the VRAM above L2_KEEP */
+/* A refused slot (free VRAM above the margin but no 64 KiB block: fragmented) is asked for again only when the free
+ * VRAM rose by a slot or after 64 flips: KOS prints "out of PVR memory" per failed pvr_mem_malloc (g75 DR: up to 2 a
+ * flip through stage loads, 188 in the run, each a serial line) */
+static uint32_t l2_gfail_free, l2_gfail_flip;
 unsigned dc_cold_l2_grow(uint32_t vram_free) {
     unsigned n = 0;
     l2_flip++;                                            /* the idle clock of dc_cold_l2_release_idle */
     if (!l2s[0]) return 0;                                /* no L2 (no .cold or no head block) */
+    if (l2_gfail_flip && vram_free < l2_gfail_free + L2_BLK && l2_flip - l2_gfail_flip < 64) return 0;
+    l2_gfail_flip = 0;
     for (uint32_t s = L2_HEAD; s < L2_MAX && vram_free >= L2_KEEP + L2_BLK; s++) {
         if (l2s[s]) continue;
         pvr_ptr_t p = pvr_mem_malloc(DC_VM_FRAME);
-        if (!p) break;
+        if (!p) { l2_gfail_free = vram_free; l2_gfail_flip = l2_flip; break; }
         int old = irq_disable();
         l2_page[s] = 0xFFFF; l2_use[s] = 0; l2_fl[s] = l2_flip; l2s[s] = (uint8_t *)p; l2_nv++;
         irq_restore(old);
@@ -358,7 +364,8 @@ static int cold_fill(void *dst, uint32_t va, uint32_t len, void *arg) {
     if (len == DC_VM_FRAME && l2_get(pg, dst) == 0) {   /* L2 hit */
         if (ftag) ftag[((uint8_t *)dst - fpool) / DC_VM_FRAME] = (uint16_t)pg;
 #ifndef DC_VM_FAULTLOG
-        if (pg >= L2_HEAD)                              /* victim hits (head hits only in test builds): tests/mem/l2sim.py */
+        if (pg >= L2_HEAD || play_on)                   /* victim hits, and head hits during stage play (g84 night: head
+                                                         * pages 18-21 = 500 hits / 29 s from code outside the cluster) */
 #endif
         { extern volatile uint32_t dc_vm_fault_va; printf("cold: pi %lu %08lx l2\n", (unsigned long)pg, (unsigned long)dc_vm_fault_va); }
         count_thread();

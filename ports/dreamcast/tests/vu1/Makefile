@@ -69,6 +69,14 @@ $(B)/meshrun: tests/vu1/meshrun.c tests/vu1/vscene.h tests/vu1/vmc.c tests/vu1/v
 $(B)/obj/dc_vu1_native_fm.o: $(VU1_SRC)/dc_vu1_native.c $(VU1_SRC)/dc_vu1.h $(VU1_SRC)/dc_vu1_rt.h tests/vu1/ftrv_meas.h
 	@mkdir -p $(B)/obj
 	$(CC) $(CFL) -DDC_VU1N_FTRV_MEAS -Wall -c $< -o $@
+# The corpus through vmc_kick with the natives, per code (vif1run_mesh_code) and through dc_vu1_vif1_run
+# (vif1run_mesh_run, the game's VIF1 path): make -f tests/vu1/Makefile vif1run_mesh (outputs must be identical)
+$(B)/vif1run_mesh_code $(B)/vif1run_mesh_run: tests/vu1/vif1run_mesh.c tests/vu1/vmc.c tests/vu1/vmc.h $(GENO) $(B)/obj/dc_vu1.o $(B)/obj/dc_vu1_native.o
+	$(CC) $(CFL) $(if $(findstring _run,$@),-DVMC_VIF1RUN) -o $@ tests/vu1/vif1run_mesh.c tests/vu1/vmc.c $(GENO) $(B)/obj/dc_vu1.o $(B)/obj/dc_vu1_native.o -lm
+vif1run_mesh: $(B)/vif1run_mesh_code $(B)/vif1run_mesh_run $(B)/meshes/corpus.vmc
+	$(B)/vif1run_mesh_code $(B)/meshes/corpus.vmc > $(B)/meshes/vmesh_code.txt
+	$(B)/vif1run_mesh_run $(B)/meshes/corpus.vmc > $(B)/meshes/vmesh_run.txt
+	cmp $(B)/meshes/vmesh_code.txt $(B)/meshes/vmesh_run.txt && echo "vif1run_mesh: per code == dc_vu1_vif1_run"
 $(B)/meshrun_fm: tests/vu1/meshrun.c tests/vu1/vscene.h tests/vu1/vmc.c tests/vu1/vmc.h tests/vu1/vu1ref.h $(GENO) $(B)/obj/dc_vu1.o $(B)/obj/dc_vu1_native_fm.o $(B)/obj/vu1ref.o
 	$(CC) $(CFL) -DDC_VU1N_FTRV_MEAS -o $@ tests/vu1/meshrun.c tests/vu1/vmc.c $(GENO) $(B)/obj/dc_vu1.o $(B)/obj/dc_vu1_native_fm.o $(B)/obj/vu1ref.o -lm
 mesh: $(B)/meshrun $(B)/meshes/corpus.vmc

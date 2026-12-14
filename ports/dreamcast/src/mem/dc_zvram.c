@@ -19,6 +19,12 @@ extern uint32_t zv_host_ms;
 
 static uint32_t zv_a[DC_ZV_MAX];              /* zframe slot -> VRAM address, 0 = released */
 static uint32_t zv_n, zv_have, zv_rel_ms;     /* slots, zframes held, last release (ms | 1) */
+/* grow probes (i30): VRAM is taken back only inside the boot blocks' range [zv_lo, zv_hi) (a block KOS places elsewhere
+ * goes straight back: zframes never scatter through texture space), and after a failed probe (KOS refused: it prints
+ * "out of PVR memory" each time; or a block outside the range) the next one waits until vram_free is DC_ZV_BLK above
+ * its lowest value since (zv_fail) or ZV_FAIL_FLIPS grow calls passed (a heap that defragments at the same total) */
+#define ZV_FAIL_FLIPS 64u
+static uint32_t zv_lo, zv_hi, zv_fail, zv_fail_n;
 /* src/mem/dc_vmem.c: one VRAM zframe out of the store (its blocks moved; IRQs masked inside), 0 = none could go */
 extern uint32_t dc_vm_zv_yield(void) __attribute__((weak));
 extern int dc_zr_vadd(uint32_t a) __attribute__((weak));   /* src/mem/dc_zram.c: a VRAM zframe joins the store (IRQs off) */
@@ -33,6 +39,11 @@ uint32_t dc_zvram_init(uint32_t bytes) {
         zv_a[zv_n++] = (uint32_t)(uintptr_t)p;
     }
     zv_have = zv_n;
+    zv_lo = 0xFFFFFFFFu; zv_hi = 0;
+    for (uint32_t k = 0; k < zv_n; k++) {
+        if (zv_a[k] < zv_lo) zv_lo = zv_a[k];
+        if (zv_a[k] + DC_ZV_FRAME > zv_hi) zv_hi = zv_a[k] + DC_ZV_FRAME;
+    }
     if (!zv_n) { printf("zvram: no VRAM for %lu zframes: the compressed store stays in main RAM\n", (unsigned long)n); return 0; }
     printf("zvram: %lu KiB of VRAM from %p: %lu zframes of the compressed ANON store (main RAM zframes only past them; "
            "they yield to textures before L2 code slots)\n", (unsigned long)(zv_n * DC_ZV_FRAME >> 10),
@@ -61,10 +72,16 @@ uint32_t dc_zvram_release(uint32_t bytes) {
 unsigned dc_zvram_grow(uint32_t vram_free) {
     unsigned n = 0;
     if (zv_have == zv_n || !dc_zr_vadd || (zv_rel_ms && ZV_NOW_MS() - zv_rel_ms < DC_ZV_CALM_MS)) return 0;
+    if (zv_fail) {                                       /* backoff after a failed probe */
+        if (vram_free < zv_fail) zv_fail = vram_free ? vram_free : 1u;
+        if (vram_free < zv_fail + DC_ZV_BLK && ++zv_fail_n < ZV_FAIL_FLIPS) return 0;
+        zv_fail = 0;
+    }
     for (uint32_t k = 0; k < zv_n && n < DC_ZV_STEP && vram_free >= DC_ZV_KEEP + DC_ZV_BLK; k++) {
         if (zv_a[k]) continue;
         void *p = pvr_mem_malloc(DC_ZV_FRAME);
-        if (!p) break;
+        if (p && ((uint32_t)(uintptr_t)p < zv_lo || (uint32_t)(uintptr_t)p + DC_ZV_FRAME > zv_hi)) { pvr_mem_free(p); p = NULL; }
+        if (!p) { zv_fail = vram_free ? vram_free : 1u; zv_fail_n = 0; break; }
         int old = irq_disable();
         int ok = dc_zr_vadd((uint32_t)(uintptr_t)p);
         irq_restore(old);
