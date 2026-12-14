@@ -319,6 +319,7 @@ def main(root, png=None):
             mp.append([key, ext, hashlib.sha1(ob).hexdigest(), name + '/' + fn, edits if ext == '.fco' else len(borrow_req)])
         print('vmutext: %s: %d cells reworded, %d glyphs added %s' % (name, edits, len(borrow_req), ''.join(ch for _, ch in borrow_req)))
     # options screen: vibration row -> 'Frame Skip' (fskip_menu.py; textures disjoint from the tables above and buttons)
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # python3 -I (Makefile) drops the script dir
     import fskip_menu
     fs = fskip_menu.rows('.', OUT)
     if os.path.exists(bmap): assert not {r[0] for r in fs} & btn, 'fskip_menu: a buttons leaf'
