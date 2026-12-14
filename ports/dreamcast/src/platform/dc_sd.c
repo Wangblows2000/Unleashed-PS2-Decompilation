@@ -42,9 +42,9 @@ enum { F_ITOF = 1, F_GEN = 2, F_UV16 = 4, F_CUSN = 8 };   /* F_GEN: stream forma
 AI float rcp(float b) { return fabsf(b) < FMIN_N ? vu_u2f((vu_f2u(b) & 0x80000000u) | VU_MAXF_BITS) : 1.0f / b; }
 AI float vmax(float a, float b) { return a > b ? a : b; }
 AI float vmin(float a, float b) { return a < b ? a : b; }
-AI int gb_ok(float g) {           /* dc_vu1_native.c gb_ok */
+AI int gb_ok(float g) {           /* dc_vu1_native.c gb_ok (bitwise: no branch) */
     const float a = fabsf(g);
-    return a <= 67108864.0f && (a >= 7.88860905e-31f || vu_f2u(g) == 0u);
+    return (a <= 67108864.0f) & ((a >= 7.88860905e-31f) | (vu_f2u(g) == 0u));
 }
 
 /* constants: dc_vu1_native.c kc_build's K2 (prelit part, same layout: native_sh4.s / sd_sh4.s read it as FMOV.D pairs),
@@ -97,10 +97,12 @@ AI void uv_raw(const dc_sd_batch_t *b, const int fl, uint32_t i, uint32_t *u, ui
 }
 
 #if DC_VU1_TA
-AI int rx_on(const dc_vq_t *m) { return dc_vu1_ta_on && gs_pvr_vu_begin && (m[220].u[0] & m[221].u[0] & 0xFFFF); }
+AI int rx_on(const dc_vq_t *m) {
+    return (dc_vu1_ta_on != 0) & (gs_pvr_vu_begin != 0) & ((m[220].u[0] & m[221].u[0] & 0xFFFF) != 0);
+}
 #endif
 
-AI int kc_hit(const uint32_t lo, const uint32_t hi) { return hi >= 218 && (lo <= 219 || (lo <= 731 && hi >= 730) || hi >= 1016); }
+AI int kc_hit(const uint32_t lo, const uint32_t hi) { return (hi >= 218) & ((lo <= 219) | ((lo <= 731) & (hi >= 730)) | (hi >= 1016)); }
 static uint32_t sd_iv[8 * SD_NV] __attribute__((aligned(32)));   /* the compact packet (dc_vu1.h) */
 #if DC_VU1_TA
 AI uint32_t le0(const float d) { const uint32_t u = vu_f2u(d); return (u >> 31) | (((u >> 23) & 255) == 0); }   /* MAC S | Z */
@@ -295,8 +297,8 @@ AI int sd_prelit(dc_vu1_t *v, const dc_sd_batch_t *b, const int fl) {
 #endif
     dc_sd_stats.matched++;
     const uint32_t pc = b->pc, n = b->n, top = b->top;
-    if (pc != 24 && pc != 96) { dc_sd_stats.d_entry++; return 0; }
-    if (n > SD_NV || top + 192 + SD_NV > 1024 || (b->hdr[0] & 0xFFFF) != n || (b->hdr[3] & 0xFFFF) != ((n * 208) & 0xFFFF)) {
+    if ((pc != 24) & (pc != 96)) { dc_sd_stats.d_entry++; return 0; }
+    if ((n > SD_NV) | (top + 192 + SD_NV > 1024) | ((b->hdr[0] & 0xFFFF) != n) | ((b->hdr[3] & 0xFFFF) != ((n * 208) & 0xFFFF))) {
         dc_sd_stats.d_shape++; return 0;
     }
     const int kf = (fl & F_ITOF) ? 3 : 1;                 /* dc_vu1_native.c fl: K_PRELIT (| K_ITOF_UV) */
@@ -305,7 +307,7 @@ AI int sd_prelit(dc_vu1_t *v, const dc_sd_batch_t *b, const int fl) {
     const float *f16 = pc == 96 ? m[v->vi[6] & 0x3FF].f : v->vf[16];   /* cont entry: LQ VF16 in the delay slot */
     if (sk.gen != dc_vu1_kgen) sk_build(v);
     const float g0 = f16[0], g1 = f16[1], g3 = f16[3];
-    if (!(sk.ok && gb_ok(g0) && gb_ok(g1) && gb_ok(g3))) { dc_sd_stats.d_const++; return 0; }
+    if (!(sk.ok & gb_ok(g0) & gb_ok(g1) & gb_ok(g3))) { dc_sd_stats.d_const++; return 0; }
     if (gm & 1) {                 /* batch_k's off-target query; consumed: the registers its direct path leaves */
         const uint32_t offc0 = dc_vu1n_sd_offc();
         if (dc_vu1n_sd_off(b->tag)) {
@@ -328,12 +330,23 @@ AI int sd_prelit(dc_vu1_t *v, const dc_sd_batch_t *b, const int fl) {
     /* w of every vertex first: one outside (VF16.w, VF17.w) takes the kernel's library path: the near-plane path
      * (sd_near) when the library would be the relaxed one (direct TA path), else declined */
     float wa[SD_NV];
-    uint32_t out = 0;
-    for (uint32_t i = 0; i < n; i++) {
-        const float *P = (const float *)(b->pos + 3 * i);
-        const float px = P[0], py = P[1], pz = P[2];
-        const float w = (((K[KMVP(3, 0)] * px + K[KMVP(3, 1)] * py) + K[KMVP(3, 2)] * pz) + K[KMVP(3, 3)]) * s26w;
-        wa[i] = w; out |= !(g3 < w && w < h3);
+    uint32_t out;
+    {   /* two vertices per iteration, no branch inside (flycast: a block per branch, its first 3 memory ops 5 cycles
+         * each with the MMU) */
+        const float k0 = K[KMVP(3, 0)], k1 = K[KMVP(3, 1)], k2 = K[KMVP(3, 2)], k3 = K[KMVP(3, 3)];
+        const float *P = (const float *)b->pos;
+        uint32_t in = 1, i = 0;
+        for (; i + 2 <= n; i += 2, P += 6) {
+            const float w0 = (((k0 * P[0] + k1 * P[1]) + k2 * P[2]) + k3) * s26w;
+            const float w1 = (((k0 * P[3] + k1 * P[4]) + k2 * P[5]) + k3) * s26w;
+            wa[i] = w0; wa[i + 1] = w1;
+            in &= (uint32_t)(g3 < w0) & (uint32_t)(w0 < h3) & (uint32_t)(g3 < w1) & (uint32_t)(w1 < h3);
+        }
+        if (i < n) {
+            const float w0 = (((k0 * P[0] + k1 * P[1]) + k2 * P[2]) + k3) * s26w;
+            wa[i] = w0; in &= (uint32_t)(g3 < w0) & (uint32_t)(w0 < h3);
+        }
+        out = !in;
     }
 #if DC_VU1_TA
     const int rx = rx_on(m);
@@ -354,8 +367,8 @@ AI int sd_prelit(dc_vu1_t *v, const dc_sd_batch_t *b, const int fl) {
     /* the compact packet (dc_vu1.h) instead of the GIF packet when the direct TA path may take the batch: relaxed,
      * every w inside, not library mode, USN colour, a strip tag with NLOOP n, no cached constant under the packet */
     const int cusn = (fl & F_GEN) ? (b->fmt & DC_SD_COL_USN) : (fl & F_CUSN);
-    uint32_t *const ivb = rx && !out && !gm && cusn && n >= 3 && (b->tag[0] & 0x7FFF) == n && ((b->tag[1] >> 15) & 7) != 5
-                          && !kc_hit(top + 112, top + 112 + 3 * n) ? sd_iv : NULL;
+    uint32_t *const ivb = rx & !out & !gm & (cusn != 0) & (n >= 3) & ((b->tag[0] & 0x7FFF) == n) & (((b->tag[1] >> 15) & 7) != 5)
+                          & !kc_hit(top + 112, top + 112 + 3 * n) ? sd_iv : NULL;
     /* pass 2: the GIF packet at TOP+112 (tag copy; per vertex ST, RGBAQ, XYZF2), or the tag and the compact packet */
     {
         const uint32_t *t = b->tag; uint32_t *d = m[top + 112].u;
@@ -532,13 +545,14 @@ AI int sd_skin(dc_vu1_t *v, const dc_sd_batch_t *b, const int two) {
 static int sd_51e3322a(dc_vu1_t *v, const dc_sd_batch_t *b) { return sd_skin(v, b, 1); }
 static int sd_3c86d23c(dc_vu1_t *v, const dc_sd_batch_t *b) { return sd_skin(v, b, 0); }
 /* the batch's input (header, tag, 3 qwords per vertex) written to d as the UNPACKs write it (unpack_fast): V3 lane 3 = 0,
- * V4-8 / V3-16 / V2-16 sign- or zero-extended, V2 lanes 2 / 3 = 0 */
-static void sd_gather(uint32_t *d, const dc_sd_batch_t *b) {
+ * V4-8 / V3-16 / V2-16 sign- or zero-extended, V2 lanes 2 / 3 = 0.  One loop per format (f constant: no branch in the
+ * loop; flycast: a block per branch, its first 3 memory ops 5 cycles each with the MMU) */
+static inline __attribute__((always_inline)) void sd_gather_f(uint32_t *d, const dc_sd_batch_t *b, const uint32_t f) {
     typedef int16_t __attribute__((may_alias)) s16a;
     typedef uint16_t __attribute__((may_alias)) u16a;
     typedef int8_t __attribute__((may_alias)) s8a;
-    const uint32_t n = b->n, f = b->fmt;
-    for (int k = 0; k < 4; k++) { d[k] = b->hdr[k]; d[4 + k] = b->tag[k]; }
+    const uint32_t n = b->n, *const h = b->hdr, *const t = b->tag;
+    d[0] = h[0]; d[1] = h[1]; d[2] = h[2]; d[3] = h[3]; d[4] = t[0]; d[5] = t[1]; d[6] = t[2]; d[7] = t[3];
     d += 8;
     const uint32_t *ps = b->pos, *ns = b->col, *us = b->uv;
     const s16a *nh = (const s16a *)b->col; const u16a *nu = (const u16a *)b->col;
@@ -561,6 +575,18 @@ static void sd_gather(uint32_t *d, const dc_sd_batch_t *b) {
         else { d[8] = (uint32_t)(int32_t)uh[2 * i]; d[9] = (uint32_t)(int32_t)uh[2 * i + 1]; }
         d[10] = 0; d[11] = 0;
     }
+}
+static __attribute__((noinline)) void sd_gather(uint32_t *d, const dc_sd_batch_t *b) {
+    enum { L = DC_SD_SHAPE_L, N16 = DC_SD_N16, NU = DC_SD_N_USN, CU = DC_SD_COL_USN, U16 = DC_SD_UV16, UU = DC_SD_UV_USN };
+    const uint32_t f = b->fmt;
+    const uint32_t at = (f & L) ? ((f & N16) ? ((f & NU) ? 4 : 3) : 2) : ((f & CU) ? 1 : 0);
+    const uint32_t uv = (f & U16) ? ((f & UU) ? 2 : 1) : 0;
+#define G(a, u) case (a) * 3 + (u): sd_gather_f(d, b, (const uint32_t[]){ 0, CU, L, L | N16, L | N16 | NU }[a] | (const uint32_t[]){ 0, U16, U16 | UU }[u]); return;
+    switch (at * 3 + uv) {
+    G(0, 0) G(0, 1) G(0, 2) G(1, 0) G(1, 1) G(1, 2) G(2, 0) G(2, 1) G(2, 2)
+    G(3, 0) G(3, 1) G(3, 2) G(4, 0) G(4, 1) G(4, 2)
+    }
+#undef G
 }
 /* shape L (41493c4e / 5914e443): the input gathered into a local buffer, the native kernel run from it (the UNPACKs
  * into VU memory, the VIF codes one by one and dc_vu1_run skipped) */

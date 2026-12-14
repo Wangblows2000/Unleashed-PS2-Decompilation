@@ -425,7 +425,12 @@ Prelit mesh batches (c7a466da, d8dd38e2) skip the UNPACK copies and dc_vu1_run: 
   (NOPs before the MSCNT: a loop off that path); sd_try's bookkeeping with few branches and no ctx_check (an SD handler
   runs no translated program).  Flycast cost model: a block per branch, its first 3 memory ops 5 cycles each with
   the MMU on (2 without), so a C matcher with a branch per check and spilled registers was 16 ms per frame of
-  self time in DR (b132 PROF, ~4 us per batch).  sdview runs with the MMU on (as the game).
+  self time in DR (b132 PROF, ~4 us per batch).  sdview runs with the MMU on (as the game).  The same discipline in
+  the kernels (i10): SD_NC with its constants (255, FMIN) in registers and its loads ahead of the Q guard, the rare
+  MAXF Q a forward branch; SD_P2's ADC select branch-free (FCMP / MOVT mask) with FMIN preloaded; sd_prelit's w pass
+  two vertices per iteration without a branch, its entry checks ORed; sd_gather one loop per format (the format
+  tests out of the loop).  sdview vs b142 (local flycast, MMU on): DR 3900 -> 3842 ns/v, DR TA 4874 -> 4740,
+  corpus_nc TA 3175 -> 3075, corpus_em 3474 -> 3406; asm == C, sd-off 0 mismatches.
 - dc_sd.c handler = batch_k for prelit programs, the same decisions: where batch_k first asks the off-target query
   (`dc_vu1n_sd_guess` bit 0: its off_guess), the same query after the constant checks (`dc_vu1n_sd_off`: fan_close,
   gs_pvr_vu_off); consumed: VF16 (cull sign flipped n times), I, VI6 / VI7, TPC as batch_k leaves them, nothing

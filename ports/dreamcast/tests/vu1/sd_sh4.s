@@ -8,9 +8,10 @@
 !   b1 b2 cs q, in and out) }; K: dc_vu1_native.c's K2 layout (native_sh4.s header), 8-byte aligned.
 ! iv 1 (dc_sd_p2_<v>v): out is the compact packet (dc_vu1.h "Compact packet": 32 B / vertex T Q S Z X Y RGBA F, the
 !   colour word as read: V4-8 USN).
-! Registers: fr0-3 clip / screen x y z w, fr4-8 temporaries (fr8 = 16.0), fr9 Q, fr11 b1, fr12 b0, fr13 a1, fr14 a0,
-!   fr15 cull sign; r4 K cursor start, r5 K, r6 pos, r7 out, r8 count, r9 uv, r10 a2 bits, r11 b2 bits, r12 K cursor,
-!   r13 0x8000, r14 col.
+! Registers: fr0-3 clip / screen x y z w, fr4-8 temporaries (fr8 = 16.0), fr9 Q, fr10 FMIN, fr11 b1, fr12 b0, fr13 a1,
+!   fr14 a0, fr15 cull sign; r4 K cursor start, r5 K, r6 pos, r7 out, r8 count, r9 uv, r10 a2 bits, r11 b2 bits,
+!   r12 K cursor, r13 0x8000, r14 col.  The fog clamps' blocks without memory ops, the ADC bit without a branch (flycast:
+!   a block's first 3 memory ops 5 cycles each with the MMU).
 .macro SD_P2 name, uv16, iv=0
 	.text
 	.align 5
@@ -48,6 +49,10 @@
 	extu.w	r13,r13
 	mov	r5,r4
 	add	#16,r4
+	mov	r4,r1
+	add	#120,r1
+	add	#28,r1
+	fmov.s	@r1,fr10
 .Lloop\@:
 	mov	r4,r12
 	! ---- clip = MVP * (pos, 1): lanes in pairs (x y into DR0, z w into DR2), per lane c = M0 * x, c += M1 * y,
@@ -183,6 +188,7 @@
 	fmov	@r12+,dr4
 	fadd	fr4,fr7
 	fschg
+	fmov.s	@r12+,fr8
 	! ---- fog = clamp(fr7, 0, 255) (fr5 = 255)
 	fldi0	fr4
 	fcmp/gt	fr4,fr7
@@ -191,8 +197,7 @@
 3:	fcmp/gt	fr7,fr5
 	bt	4f
 	fmov	fr5,fr7
-4:	fmov.s	@r12+,fr8
-	fmul	fr8,fr7
+4:	fmul	fr8,fr7
 	ftrc	fr7,fpul
 	sts	fpul,r3
 	! ---- backface: t = ((a0 - b0) * (y - b1) - (x - b0) * (a1 - b1)) * cullsign, ADC when t >= FMIN
@@ -209,11 +214,11 @@
 	fmul	fr6,fr5
 	fsub	fr5,fr4
 	fmul	fr15,fr4
-	fmov.s	@r12+,fr5
-	fcmp/gt	fr4,fr5
-	bt	5f
-	or	r13,r3
-5:
+	fcmp/gt	fr4,fr10
+	movt	r1
+	add	#-1,r1
+	and	r13,r1
+	or	r1,r3
 	! ---- XYZF2: FTOI4 x y z (FTRC: saturating), fog | ADC
 	fmov	fr0,fr4
 	fmul	fr8,fr4
@@ -300,8 +305,10 @@
 ! void dc_sd_nc_<v>(dc_sd_nc_t *a): a = { 0 KP (MVP pairs, 8-byte aligned), 4 pos, 8 uv, 12 out (packet vertex 0),
 !   16 n, 20 col, 24 in (VU memory TOP+2), 28 c (fa fb 255 16 FMIN MAXF 2^-12 w27), 32 r[8] (out: Q X Y Z F S T) }.
 !   iv 1 (dc_sd_nc_<v>v): out is the compact packet (dc_vu1.h "compact packet"), the input as above.
-! Registers: fr0-3 clip, fr4-6 pos, fr7-9 temporaries, fr10 Q, fr11 S, fr12 16.0, fr13 T; r5 KP, r6 pos, r7 out,
-!   r8 count, r9 uv, r10 in, r11 w27, r12 KP cursor, r13 c, r14 col.
+! Registers: fr0-3 clip, fr4-6 pos, fr7-9 temporaries (fr8 fa, fr9 fb then F), fr10 Q, fr11 S, fr12 16.0, fr13 T,
+!   fr14 255, fr15 FMIN; r5 KP, r6 pos, r7 out, r8 count, r9 uv, r10 in, r11 w27, r12 KP cursor, r13 c, r14 col.
+! Flycast charges a block's first 3 memory ops 5 cycles each (MMU on): the loads and the input / colour copies sit in
+!   the block before the w guard, the packet stores in the last one, the blocks between without memory ops.
 .macro SD_NC name, uv16, iv=0
 	.text
 	.align 5
@@ -316,6 +323,8 @@
 	mov.l	r14,@-r15
 	fmov.s	fr12,@-r15
 	fmov.s	fr13,@-r15
+	fmov.s	fr14,@-r15
+	fmov.s	fr15,@-r15
 	mov.l	r4,@-r15
 	mov.l	@r4,r5
 	mov.l	@(4,r4),r6
@@ -328,6 +337,10 @@
 	mov.l	@(28,r13),r11
 	mov	#12,r0
 	fmov.s	@(r0,r13),fr12
+	mov	#8,r0
+	fmov.s	@(r0,r13),fr14
+	mov	#16,r0
+	fmov.s	@(r0,r13),fr15
 .Lnloop\@:
 	mov	r5,r12
 	! ---- pos; the input copy (x y z 0)
@@ -376,24 +389,6 @@
 	fadd	fr8,fr2
 	fadd	fr9,fr3
 	fschg
-	! ---- Q = 1 / c.w (VU DIV: |w| < FMIN -> +-MAXF)
-	fmov	fr3,fr7
-	fabs	fr7
-	mov	#16,r0
-	fmov.s	@(r0,r13),fr10
-	fcmp/gt	fr7,fr10
-	bf	7f
-	mov	#20,r0
-	fmov.s	@(r0,r13),fr10
-	flds	fr3,fpul
-	sts	fpul,r1
-	cmp/pz	r1
-	bt	9f
-	bra	9f
-	fneg	fr10
-7:	fldi1	fr10
-	fdiv	fr3,fr10
-9:
 	! ---- colour: the four bytes zero-extended into the input and RGBAQ
 	mov.l	@r14+,r0
 .if \iv
@@ -450,21 +445,35 @@
 .endif
 	mov.l	r2,@(40,r10)
 	mov.l	r2,@(44,r10)
-	! ---- F = min(max(fa + fb * Q, 0), 255)
-	mov	#4,r0
-	fmov.s	@(r0,r13),fr7
-	fmul	fr10,fr7
+	! ---- fa, fb; Q = 1 / c.w (VU DIV: |w| < FMIN -> +-MAXF)
 	fmov.s	@r13,fr8
-	fadd	fr8,fr7
+	mov	#4,r0
+	fmov.s	@(r0,r13),fr9
+	fmov	fr3,fr7
+	fabs	fr7
+	fcmp/gt	fr7,fr15
+	bf	7f
+	mov	#20,r0
+	fmov.s	@(r0,r13),fr10
+	flds	fr3,fpul
+	sts	fpul,r1
+	cmp/pz	r1
+	bt	9f
+	bra	9f
+	fneg	fr10
+7:	fldi1	fr10
+	fdiv	fr3,fr10
+9:
+	! ---- F = min(max(fa + fb * Q, 0), 255) (fr9; fr14 = 255)
+	fmul	fr10,fr9
+	fadd	fr8,fr9
 	fldi0	fr8
-	fcmp/gt	fr8,fr7
+	fcmp/gt	fr8,fr9
 	bt	3f
-	fmov	fr8,fr7
-3:	mov	#8,r0
-	fmov.s	@(r0,r13),fr8
-	fcmp/gt	fr7,fr8
+	fmov	fr8,fr9
+3:	fcmp/gt	fr9,fr14
 	bt	4f
-	fmov	fr8,fr7
+	fmov	fr14,fr9
 4:
 	! ---- ST = (S * Q, T * Q, Q, w27)
 	fmul	fr10,fr11
@@ -513,7 +522,7 @@
 .else
 	mov.l	r0,@(40,r7)
 .endif
-	fmov	fr7,fr8
+	fmov	fr9,fr8
 	fmul	fr12,fr8
 	ftrc	fr8,fpul
 	sts	fpul,r0
@@ -537,12 +546,14 @@
 	add	#60,r1
 	fmov.s	fr13,@-r1
 	fmov.s	fr11,@-r1
-	fmov.s	fr7,@-r1
+	fmov.s	fr9,@-r1
 	fmov.s	fr2,@-r1
 	fmov.s	fr1,@-r1
 	fmov.s	fr0,@-r1
 	fmov.s	fr10,@-r1
 	add	#4,r15
+	fmov.s	@r15+,fr15
+	fmov.s	@r15+,fr14
 	fmov.s	@r15+,fr13
 	fmov.s	@r15+,fr12
 	mov.l	@r15+,r14
