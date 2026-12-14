@@ -598,6 +598,7 @@ extern char __cold_tier_night[] __asm__("__cold_tier_night") __attribute__((weak
 extern char __cold_tier_play2[] __asm__("__cold_tier_play2") __attribute__((weak));
 extern char __cold_tier_pt[] __asm__("__cold_tier_pt") __attribute__((weak));
 extern char __cold_tier_menu[] __asm__("__cold_tier_menu") __attribute__((weak));
+extern unsigned dc_overlay_hot_pages(uint32_t *va, unsigned max) __attribute__((weak));   /* src/platform/dc_overlay.c */
 #define MODE_VA     0x0087099Cu
 #define MODE_ACTION 4u
 #define NIGHT_VA    0x0087F7C4u
@@ -628,7 +629,10 @@ static void play_watch(void) {
     if (mp && ok) ms = game_word(mp + 0x1C, &ok);
     if (m != MODE_ACTION || !ok || ms != MS_PLAY) {           /* not in gameplay: release the core */
         if (m && m != MODE_ACTION) other = 1;
-        if (core_pinned) dc_vm_pin(d0, e - d0, 0);
+        if (core_pinned) {
+            dc_vm_pin(d0, e - d0, 0);
+            for (uint32_t k = 0; k < core_pages; k++) if (pg[k] < d0 || pg[k] >= e) dc_vm_pin(pg[k], 1, 0);   /* overlay hot pages */
+        }
         if (active) { printf("cold: play end\n"); l3_adapt_reset(); }   /* tests/mem/faultphase.py: stage play spans */
         core_pinned = 0; active = 0;
         return;
@@ -639,6 +643,8 @@ static void play_watch(void) {
         core_night = game_word(NIGHT_VA, &ok) == 1 && ok;
         printf("cold: play start%s\n", core_night ? " (night)" : "");
         l3_adapt_reset();
+        /* the resident overlays' hot blocks first (ENM_NIGH at night: ovl_fill refilled its hot page at every eviction) */
+        if (dc_overlay_hot_pages) core_pages = dc_overlay_hot_pages(pg, PW_MAX / 4);
         if (core_night)
             for (uint32_t va = n0; va < n1 && core_pages < PW_MAX; va += DC_VM_FRAME) pg[core_pages++] = va;
         for (uint32_t va = d0; va < e && core_pages < PW_MAX; va += DC_VM_FRAME) {   /* day core, then pt + play2 */
