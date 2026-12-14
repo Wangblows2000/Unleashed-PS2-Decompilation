@@ -3,7 +3,8 @@
 (ui_option_ps2_us, AFS 4720) is repurposed. Rewrites, in copies of the label/value textures of EVERY language
 (all get the English words):
   ui_option_txt0100/0101_*.svr : rows 'Rumble Settings' (1, 3) and 'Vibration Settings' (6) -> 'Frame Skip'
-  ui_option_txt0300/0301_*.svr : value row 'ON' (3) -> 'AUTO' ('OFF' kept: the original image)
+  ui_option_txt0300/0301_*.svr : value row 'ON' (3) -> 'AUTO' ('OFF' kept: the original image), values 2..12 (VALUES)
+  ui_option_txt0100/0101_*.svr : values 14, 16 in the free rows (VALUES)
 The value sub-images of the sncp are full-width rows (u 0..1, v 72..96 / 95..119 px), so a value is centred on x 128.
 Text is rendered with DejaVu Sans Bold at the row's height; fill colour per scanline, outline and soft outer edge
 are the original row's own palette entries (4-bit CLUT kept, only indices change). The leading bar of a label is kept.
@@ -25,6 +26,13 @@ EDITS = {'0100': ((1, 'Frame Skip'), (3, 'Frame Skip'), (6, 'Frame Skip')),
          '0101': ((1, 'Frame Skip'), (3, 'Frame Skip'), (6, 'Frame Skip')),
          '0300': ((3, 'AUTO'),),
          '0301': ((3, 'AUTO'),)}
+# Frame skip values 2..16 (src/platform/dc_fskip_menu.c FS_RECT: same tops, same texture pairs). A value sub-image is
+# a full-width 24-row rect whose text sits in rows +5..+21 (as ON in [72, 96)); tops 20 apart keep every rect free of
+# its neighbours' text. 0300/0301: rows 117.. (Progressive / Normal / Wii controller items, unused on PS2) cleared;
+# 0100/0101: the free rows between the last label and '60Hz'. Style: the ON row (0300) / the first label (0100).
+VALUES = {'0300': (3, ((117, '2'), (137, '4'), (157, '6'), (177, '8'), (197, '10'), (217, '12')), 117),
+          '0100': (0, ((189, '14'), (210, '16')), None)}
+VALUES['0301'] = VALUES['0300']; VALUES['0101'] = VALUES['0100']
 
 
 def bands(a):
@@ -44,7 +52,8 @@ def lum(c):
     return 0.299 * c[..., 0] + 0.587 * c[..., 1] + 0.114 * c[..., 2]
 
 
-def render(t, a, band, text, label):
+def render(t, a, band, text, label, style=None, src=None):
+    """style: (y0, y1) rows of the pristine texture (src = its index plane) whose colours are used"""
     y0, y1, x0, x1 = band
     idx = t.idx
     clear = _clear_index(t)
@@ -57,13 +66,14 @@ def render(t, a, band, text, label):
         tx0 = x
     else:      # value rows: the sub-image is the whole texture width; centre on it
         tx0, x1 = 0, t.w
-    reg = idx[y0:y1, tx0:x1]
-    ra = a[y0:y1, tx0:x1]
+    sy0, sy1 = style if style else (y0, y1)
+    reg = (src if src is not None else idx)[sy0:sy1, tx0:x1]
+    ra = a[sy0:sy1, tx0:x1]
     opaque = ra[..., 3] > 0
     L = lum(ra.astype(float))
     # fill index per scanline = the brightest opaque index of that row; outline = most common dark index
     fill_rows = []
-    for r in range(y1 - y0):
+    for r in range(sy1 - sy0):
         m = opaque[r]
         if m.any():
             ii = reg[r][m]; ll = L[r][m]
@@ -74,13 +84,14 @@ def render(t, a, band, text, label):
     al = ra[..., 3]
     dk = opaque & (L <= L[opaque].min() + 8)
     cand = np.unique(reg[dk])
-    alpha = {int(i): int(a[..., 3][y0:y1, tx0:x1][reg == i].max()) for i in cand}
+    alpha = {int(i): int(ra[..., 3][reg == i].max()) for i in cand}
     outline = max(cand, key=lambda i: (alpha[int(i)], -int(i)))
     soft = min(cand, key=lambda i: (abs(alpha[int(i)] - 128), int(i)))
     # last-resort fill for empty rows
     known = [f for f in fill_rows if f is not None]
     fill_rows = [f if f is not None else known[len(known) // 2] for f in fill_rows]
     H = y1 - y0
+    fill_rows = [fill_rows[r * len(fill_rows) // H] for r in range(H)]
     W = x1 - tx0
     # font size: largest whose ink (+2 px outline/shadow) fits the band height
     best = None
@@ -122,8 +133,15 @@ def edit(b, which):
     a = svrio.rgba(t)
     bs = bands(a)
     assert len(bs) == (LABEL_BANDS if which in ('0100', '0101') else VALUE_BANDS), (which, bs)
+    src = t.idx.copy()
     for row, text in EDITS[which]:
         render(t, a, bs[row], text, which in ('0100', '0101'))
+    srow, vals, clear_from = VALUES[which]
+    if clear_from is not None:
+        t.idx[clear_from:, :] = _clear_index(t)
+    for top, text in vals:
+        assert not (t.idx[top:top + 24] != _clear_index(t)).any(), (which, top, 'slot not empty')
+        render(t, a, (top + 5, top + 21, 0, t.w), text, False, style=bs[srow][:2], src=src)
     return svrio.write(t)
 
 
