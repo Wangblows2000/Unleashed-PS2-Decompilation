@@ -3,6 +3,7 @@
 #include "dc_vmem.h"
 #include "../platform/dc_disc.h"
 #include "dc_lzp.h"
+#include "../platform/dc_overlay.h"   /* window VA / L2 keys of overlay pages (play_hot) */
 #include <malloc.h>
 #include <stdio.h>
 #include <string.h>
@@ -123,8 +124,13 @@ static uint32_t l2_due(uint32_t pg) {        /* page-ins until pg's expected nex
  * printed every 16 s of play and at play end ("cold: play pages N: PAGE:COUNT ..."), so a gate serial names the whole
  * play set, head hits included (the "cold: pi" lines name only the disc and victim page-ins). 8-bit saturating. */
 static uint8_t play_pi[512];
+static uint8_t play_win[512];                /* the same, since play_hot last looked (4 s) */
 static volatile uint32_t play_on;
-static void play_count(uint32_t pg) { if (play_on && pg < sizeof play_pi && play_pi[pg] < 255) play_pi[pg]++; }
+static void play_count(uint32_t pg) {
+    if (!play_on || pg >= sizeof play_pi) return;
+    if (play_pi[pg] < 255) play_pi[pg]++;
+    if (play_win[pg] < 255) play_win[pg]++;
+}
 static void play_pages(void) {
     char line[176];
     uint32_t np = 0;
@@ -483,12 +489,32 @@ extern char __cold_tier_menu[] __asm__("__cold_tier_menu") __attribute__((weak))
 extern char __cold_vu1_play[] __asm__("__cold_vu1_play") __attribute__((weak));          /* coldsplit.py: the VU1 */
 extern char __cold_vu1_play_end[] __asm__("__cold_vu1_play_end") __attribute__((weak));  /* microcode of the gameplay tiers */
 extern unsigned dc_overlay_hot_pages(uint32_t *va, unsigned max) __attribute__((weak));   /* src/platform/dc_overlay.c */
+extern int dc_overlay_contains(uint32_t a) __attribute__((weak));
 #define MODE_VA     0x0087099Cu
 #define MODE_ACTION 4u
 #define NIGHT_VA    0x0087F7C4u
 #define MS_PTR_VA   0x00872CACu                               /* action mode object; +0x1C = its state word */
 #define MS_PLAY     8u
 static uint32_t core_pinned, core_pages, core_night;
+/* Stage play pages the stage list does not name but that keep paging (g84 night: ENM_NIGH window pages 34 / 37, past
+ * the overlay's hot prefix, ~12 L2 copies/s at 0.29 ms each; code a relayout has not placed yet) are pinned while the
+ * pin limit allows: every 4 s of play the page with the most page-ins in those 4 s, if >= 8 (2/s), at most PH_MAX. */
+#define PH_MAX 4u
+static uint32_t ph_va[PH_MAX], ph_n;
+static void play_hot(void) {
+    uint32_t best = 0, bn = 7;
+    for (uint32_t i = 0; i < sizeof play_win; i++) if (play_win[i] > bn) { bn = play_win[i]; best = i; }
+    memset(play_win, 0, sizeof play_win);
+    if (bn < 8 || ph_n >= PH_MAX) return;
+    uint32_t va;
+    if (best < (cold_hi - cold_lo) / DC_VM_FRAME) va = cold_lo + best * DC_VM_FRAME;
+    else if (best >= DC_OVL_L2KEY && best < DC_OVL_L2KEY + 2 * DC_OVL_MAXPG && dc_overlay_contains) {
+        va = DC_OVL_VA + (best - DC_OVL_L2KEY) * DC_VM_FRAME;
+        if (!dc_overlay_contains(va)) return;                 /* no resident overlay code there now */
+    } else return;
+    (void)*(volatile uint32_t *)(uintptr_t)va;               /* in (L2 or disc), then pin */
+    if (dc_vm_pin(va, 1, 1)) { ph_va[ph_n++] = va; printf("cold: play pin %lu (%lu page-ins in 4 s)\n", (unsigned long)best, (unsigned long)bn); }
+}
 static uint32_t game_word(uint32_t va, int *ok) {             /* a PS2 data-window word without backing a page */
     uint32_t m = 0;
     int k = dc_vm_peek(va, &m, 4);
@@ -500,7 +526,7 @@ static uint32_t game_word(uint32_t va, int *ok) {             /* a PS2 data-wind
 #define PW_MAX 24u   /* pages listed at stage entry: core first, then the rest of the gameplay cluster (pinned up to the
                       * pin limit, frames - DC_VM_PIN_SPARE; past it they are only copied in and the clock keeps them) */
 static void play_watch(void) {
-    static uint32_t other, next, tries, active, pg[PW_MAX];
+    static uint32_t other, next, tries, active, hot_tick, pg[PW_MAX];
     if (!__cold_tier_play || !__cold_tier_night || !__cold_tier_play2 || !cold_lo) return;
     int ok;
     uint32_t m = game_word(MODE_VA, &ok);
@@ -517,6 +543,8 @@ static void play_watch(void) {
             dc_vm_pin(d0, e - d0, 0);
             for (uint32_t k = 0; k < core_pages; k++) if (pg[k] < d0 || pg[k] >= e) dc_vm_pin(pg[k], 1, 0);   /* overlay hot pages */
         }
+        for (uint32_t k = 0; k < ph_n; k++) dc_vm_pin(ph_va[k], 1, 0);   /* play_hot pins */
+        ph_n = 0;
         if (active) { play_pages(); printf("cold: play end\n"); }   /* tests/mem/faultphase.py: stage play spans */
         core_pinned = 0; active = 0; play_on = 0;
         return;
@@ -524,7 +552,7 @@ static void play_watch(void) {
     if (!other) return;
     if (!active) {                                            /* stage entry: the page list of this stage type */
         active = 1; next = 0; tries = 0; core_pages = 0;
-        memset(play_pi, 0, sizeof play_pi); play_on = 1;
+        memset(play_pi, 0, sizeof play_pi); memset(play_win, 0, sizeof play_win); ph_n = 0; play_on = 1;
         core_night = game_word(NIGHT_VA, &ok) == 1 && ok;
         printf("cold: play start%s\n", core_night ? " (night)" : "");
         /* the resident overlays' hot blocks first (ENM_NIGH at night: ovl_fill refilled its hot page at every eviction) */
@@ -548,6 +576,7 @@ static void play_watch(void) {
         if (dc_vm_pin(va, 1, 1)) { core_pinned++; next++; }
         else if (dc_vm_resident(va)) next++;                  /* resident, not pinnable (pin limit): the clock keeps it */
     }
+    if (next >= core_pages && !(++hot_tick & 15)) play_hot(); /* list done: every 4 s (16 reporter ticks) */
 }
 static void *rate_reporter(void *a) {
     (void)a;
