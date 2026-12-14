@@ -201,7 +201,6 @@ static uint8_t off_guess[34];
 #include "dc_vu1_ta.h"
 extern __typeof__(gs_pvr_vu_begin) gs_pvr_vu_begin __attribute__((weak));
 extern __typeof__(gs_pvr_vu_off) gs_pvr_vu_off __attribute__((weak));
-extern __typeof__(gs_pvr_vu_window) gs_pvr_vu_window __attribute__((weak));
 extern __typeof__(gs_pvr_vu_grow) gs_pvr_vu_grow __attribute__((weak));
 extern __typeof__(gs_pvr_vu_end) gs_pvr_vu_end __attribute__((weak));
 extern __typeof__(gs_pvr_vu_next) gs_pvr_vu_next __attribute__((weak));
@@ -412,8 +411,6 @@ static int ta_run(void *p) {      /* caller FPSCR: scan, begin, convert, end; 0 
     SP_ACC(8 + sf, t8);
     return 1;
 }
-typedef struct { const uint32_t *tag; float r[4]; } vwin_t;
-static int win_fn(void *p) { vwin_t *q = p; return gs_pvr_vu_window(q->tag, q->r); }   /* caller FPSCR */
 static int ta_off_fn(void *p) {   /* caller FPSCR: gs_pvr_vu_off(tag) */
     if (!gs_pvr_vu_off((const uint32_t *)p)) return 0;
     ta_offc++;
@@ -1309,27 +1306,6 @@ static uint32_t pass2_lib(const float *K, const dc_vq_t *in, dc_vq_t *o0, const 
 static uint8_t lib_guess[8];
 /* every vertex clearly behind the w plane (clip w = M3 . (pos, 1) * VF26.w below VF16.w with a margin that covers any
  * rounding of the exact pass): the library draws nothing of such a batch (its exit before the triangle loop) */
-/* Whole-batch cull (direct TA path, unskinned, clipping on): every vertex outside one half-space of the drawn area
- * r (gs_pvr_vu_window) in homogeneous clip space -- behind the near plane (w <= VF16.w), or beyond the same edge
- * (x = c0 VF26.x / c3 + VF27.x < r0 as c0 VF26.x + (VF27.x - r0) c3 < 0, ...: the polygon's every point too, either
- * sign of c3); the PVR would draw none of its pixels.  1 = drop the batch. */
-AI int batch_out(const float *K, const dc_vq_t *in, const uint32_t n, const float *r) {
-    const float k24 = K[24], k26 = K[26], ax0 = K[25] - r[0], ax1 = r[1] - K[25], ay0 = K[27] - r[2], ay1 = r[3] - K[27];
-    const float s = K[28], g3 = K[33];
-    if (!(s > 0.0f)) return 0;
-    uint32_t a = 31;
-    for (uint32_t i = 0; i < n; i++) {
-        const float *p = in[3 * i].f;
-        const float c0 = ((K[KMVP(0, 0)] * p[0] + K[KMVP(0, 1)] * p[1]) + K[KMVP(0, 2)] * p[2]) + K[KMVP(0, 3)];
-        const float c1 = ((K[KMVP(1, 0)] * p[0] + K[KMVP(1, 1)] * p[1]) + K[KMVP(1, 2)] * p[2]) + K[KMVP(1, 3)];
-        const float c3 = ((K[KMVP(3, 0)] * p[0] + K[KMVP(3, 1)] * p[1]) + K[KMVP(3, 2)] * p[2]) + K[KMVP(3, 3)];
-        const float X = c0 * k24, Y = c1 * k26;
-        a &= (uint32_t)(c3 * s <= g3) | (uint32_t)(X + ax0 * c3 < 0.0f) << 1 | (uint32_t)(ax1 * c3 - X < 0.0f) << 2
-           | (uint32_t)(Y + ay0 * c3 < 0.0f) << 3 | (uint32_t)(ay1 * c3 - Y < 0.0f) << 4;
-        if (!a) return 0;
-    }
-    return 1;
-}
 AI int lib_behind(const float *K, const dc_vq_t *in, const uint32_t n) {
     const float m0 = K[KMVP(3, 0)], m1 = K[KMVP(3, 1)], m2 = K[KMVP(3, 2)], m3 = K[KMVP(3, 3)], s = K[28], g3 = K[33];
     for (uint32_t i = 0; i < n; i++) {
@@ -1442,26 +1418,6 @@ AI int batch_k(dc_vu1_t *v, uint32_t pc, const uint32_t first, const uint32_t co
             v->i = vu_u2f(0x437F0000u);                           /* (VF28 / VF29 / Q: pass 2's, not computed; read */
             v->vi[6] = 506; v->vi[7] = v->tops & 0xFFFF;          /* only by the next batch's first two backface */
             v->tpc = cont;                                        /* tests, which draw nothing) */
-            return -1;
-        }
-    }
-    if (!skin && n >= 2 && gs_pvr_vu_window && rx_on(m)) {       /* nothing of the batch in the drawn area: dropped */
-        vwin_t q = { m[top + 1].u, { 0, 0, 0, 0 } };
-        if (dc_vu1_caller_fp(win_fn, &q) && batch_out(K, &m[top + 2], n, q.r)) {
-            float hx[2][3], qq = v->q;                            /* the registers of the direct path: screen x y z of */
-            for (uint32_t j = 0; j < 2; j++) {                    /* the last two vertices (VF29, VF28), Q of the last */
-                const float *p = m[top + 2 + 3 * (n - 2 + j)].f;
-                float c[4];
-                for (int r = 0; r < 4; r++) c[r] = ((K[KMVP(r, 0)] * p[0] + K[KMVP(r, 1)] * p[1]) + K[KMVP(r, 2)] * p[2]) + K[KMVP(r, 3)];
-                qq = rcp(c[3]);
-                hx[j][0] = c[0] * K[24] * qq + K[25]; hx[j][1] = c[1] * K[26] * qq + K[27]; hx[j][2] = c[2] * K[35] * qq + K[36];
-            }
-            v->vf[16][0] = g0; v->vf[16][1] = g1; v->vf[16][2] = (n & 1) ? -f16[2] : f16[2]; v->vf[16][3] = g3;
-            v->vf[28][0] = hx[1][0]; v->vf[28][1] = hx[1][1]; v->vf[28][2] = hx[1][2];
-            v->vf[29][0] = hx[0][0]; v->vf[29][1] = hx[0][1]; v->vf[29][2] = hx[0][2];
-            v->q = qq; v->i = vu_u2f(0x437F0000u);
-            v->vi[6] = 506; v->vi[7] = v->tops & 0xFFFF; v->tpc = cont;
-            dc_vu1_stats.native_cull++;
             return -1;
         }
     }

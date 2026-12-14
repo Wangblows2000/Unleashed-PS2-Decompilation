@@ -325,19 +325,6 @@ Exactness evidence:
   (close 7,488 -> 3,505), ea11290f 4,201 -> 2,855 (close 6,105 -> 3,103). vstress (no state-0x10000 content): the 7
   per-phase PNGs byte-identical to the base, phase times equal (the FTRC FTOI changes no output).
 
-### Whole-batch cull (2026-12-14, i11; game path only)
-With the direct TA path on and the program's clipping on (`rx_on`), an unskinned family batch (`batch_k`) is dropped
-before passes 2-4 when every vertex lies outside one half-space of the area the PVR draws: behind the near plane
-(w <= VF16.w), or beyond the same edge of `gs_pvr_vu_window` (the target's buffer from XYOFFSET, tw / sx by th / sy,
-2 px margin, in XYZF2 / 16 units; known only when the state is clean with the tag's PRIM and on-target, so the query
-changes nothing). The edge tests are homogeneous (c0 VF26.x + (VF27.x - x0) c3 < 0, ...), so they hold for the whole
-polygon whatever the sign of c3. Nothing the PVR would draw is lost; the exit registers are the direct path's (VF16
-with the cullsign flipped by n parity, VF28 / VF29 = screen xyz of the last two vertices, Q of the last, I, VI6, VI7,
-TPC); the GS vertex registers keep their values (the packet is never computed). Counted as `cull` in the "VU1:" line.
-Scene corpus (host, window 640 x 448 at 2048): 163,472 unskinned batches / 2,585,680 vertices, of which 18,462 /
-375,810 all behind and 32,992 / 655,204 all beyond one edge (40 % of the unskinned vertices). Host meshrun (TA off)
-unchanged: c0 / c0c / st1c GIF identical.
-
 ### Relaxed guard band and off-target packets (2026-12-13, i10; approved visual cuts, game path only)
 With the direct TA path on (`rx_on`: `dc_vu1_ta_on`, gs_pvr.c linked, the program's clipping on: mem[220].x & mem[221].x),
 the kernels stop emulating the GS's coordinate limits; tests with the TA off (host meshrun, meshview's comparisons) still
