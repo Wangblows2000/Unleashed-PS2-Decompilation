@@ -327,6 +327,7 @@ static void dc_watch_install(void) {
     static ubc_breakpoint_t bp;
     bp.address = (void *)(uintptr_t)DC_WATCH_ADDR; bp.address_mask = ubc_address_mask_none; bp.access = ubc_access_operand;
     bp.operand.rw = ubc_rw_write; bp.operand.size = ubc_size_any;
+    extern volatile int dc_watch_armed; dc_watch_armed = 1;   /* dc_watchsw.c */
     printf("WATCH: UBC write breakpoint at %08lx %s\n", (unsigned long)DC_WATCH_ADDR, ubc_add_breakpoint(&bp, dc_watch_cb, 0) ? "set" : "FAILED");
 }
 #endif
