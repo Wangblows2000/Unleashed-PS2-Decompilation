@@ -147,6 +147,9 @@ GAME_WRAPS += func_00222D40
 # the full-rate run-in, an outside node rebuild 0x28E420 forces the next update); Havok pool GC 0x1F0DB0 1 in 16
 # steady-play frames (page growth >= 2 forces a run)
 GAME_WRAPS += func_003B5FA0 CsdDisp_vfunc02 func_0028E420 func_001F0DB0
+# EE newlib sprintf 0x681230 / snprintf 0x681140: native exact integer path (c d i o u x X s %, flags, widths,
+# precisions, h; arguments in registers), the rest to the originals (src/platform/dc_sprintf.c, host test th-sprintf)
+GAME_WRAPS += func_00681230 func_00681140
 GAME_WRAPS += $(if $(filter 1,$(PROF)),func_00681890)   # PROF: strcmp callers of game code, "PROF SC" (src/prof/dc_prof.c)
 # EE scheduling across KOS waits (src/platform/dc_ps2k_thread.c, docs/ABI_AUDIT.md section 31): a token holder that
 # blocks in KOS (cold page-in, disc / DMA / RPC wait) is an EE interrupt window; a mutex wait hands the token on
@@ -374,6 +377,10 @@ th-gamefast:
 th-gamecut:
 	sh tests/asm_c/test_gamecut.sh
 test-host: th-gamecut
+# native sprintf / snprintf integer path (src/platform/dc_sprintf.c) == the translated originals and their callees
+th-sprintf:
+	sh tests/asm_c/test_sprintf.sh
+test-host: th-sprintf
 # COLD.BIN pages (src/mem/dc_lzp.c, coldlz.c): synthetic in-place hazards, the last link's .cold image if built, mutants
 th-lzp:
 	sh tests/mem/lzp/host.sh $(wildcard build/COLD.plain)
