@@ -169,6 +169,8 @@ GAME_WRAPS += func_0028D560 func_0028D5D0
 GAME_WRAPS += Matrix4_Multiply func_005184C0
 # 0x1F7B00 per-task switch-state step with its leaf chain inlined (0x2EA850/860/8A0/8B0, 0x2D97D0, 0x1F7C00/60)
 GAME_WRAPS += func_001F7B00
+# 0x109E00 timer-owner tree update with 0xFEA60 / 0x10BBE0 and the no-expiry case of 0x10C0E0 inlined
+GAME_WRAPS += func_00109E00
 GAME_WRAPS += $(if $(SQCHECK),func_0014B650 func_0014B7D0 func_00122000 func_0030A0C0 func_0030A2B0 func_00308580 func_0013EAD0)
 # Variables gamelink (or mips2c under it) reads: only these re-run it. A new variable that reaches gamelink, exported
 # ones included, goes here too. DIAG/WATCH/SQCHECK/FPUDETECT/DBGRING/WDDUMP/PAD change platform objects and the link

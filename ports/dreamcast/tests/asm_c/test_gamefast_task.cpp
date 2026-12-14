@@ -8,6 +8,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <math.h>
 #include <sys/mman.h>
 typedef uint8_t u8; typedef uint32_t u32; typedef uint64_t u64; typedef float f32;
 #define WLO 0x00700000u
@@ -79,11 +80,25 @@ static u32 stub(u32 slot, u32 a0, u32 a1, u32 a2, u32 a3, u32 t0, u32 t1, u32 t2
 #define STUB(S) static u32 s_##S(u32 a0, u32 a1, u32 a2, u32 a3, u32 t0, u32 t1, u32 t2, u32 t3, f32 f12, f32 f13, \
     f32 f14, f32 f15, f32 f16, f32 f17, f32 f18, f32 f19) { return stub(S, a0, a1, a2, a3, t0, t1, t2, t3, f12, f13, f14, f15, f16, f17, f18, f19); }
 STUB(0x08) STUB(0x10) STUB(0x14) STUB(0x1C) STUB(0x64)
+/* test_tt: the timer owner's expiry virtual (decomp func_0010C0E0 passes (owner, value) only): may flip the owner's
+ * first byte or rewrite the head timer of another owner's list (seen by the walk later) */
+static u32 tt_own[32], tt_nown;
+static u32 s_tv(u32 a0, u32 a1, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32) {
+    T(0xCA110070u); T(a0); T(a1);
+    const u32 h = hsh(++ncall, a0 ^ a1);
+    if ((h & 3) == 0) *(volatile u8 *)(uintptr_t)a0 ^= 1;
+    if ((h & 0xC) == 0 && tt_nown) {
+        const u32 o = tt_own[(h >> 8) % tt_nown], n = M32(o + 0x24);
+        if (n != o + 0x20) *(volatile f32 *)(uintptr_t)(n + 8) = (f32)((int32_t)(h >> 16) % 5) * 0.25f;
+    }
+    return h;
+}
 static void *resolve(u32 addr) {   /* vtable words: 0x00100000 | slot */
     switch (addr) {
     case 0x00100008: return (void *)s_0x08; case 0x00100010: return (void *)s_0x10;
     case 0x00100014: return (void *)s_0x14; case 0x0010001C: return (void *)s_0x1C;
     case 0x00100064: return (void *)s_0x64;   /* test_sw: switch-state change virtual */
+    case 0x00100070: return (void *)s_tv;     /* test_tt: timer expiry virtual */
     }
     printf("resolve: bad address %08x\n", addr); exit(2);
 }
@@ -636,5 +651,93 @@ int test_sw(void) {
         }
     }
     printf("func_001F7B00: %ld steps, %ld mismatches\n", n_, bad);
+    return bad != 0;
+}
+
+/* ---- func_00109E00 (timer-owner tree update) with its translated leaves (0010BBE0, 0010C0E0 + erase 0010C8A0,
+ * 000FEA60) vs native: random binary trees (parent pointers with colour bits, header left = root), owners shared by
+ * tree nodes (first byte 0 / 1, list count 0 / n), circular owner lists of 0-12 timers (NaN, -0, t == dt, t just
+ * above dt, random short / long), smart-pointer fields 0 or counted (never reaching 0), the expiry virtual recording
+ * (owner, value) and changing state. Compared: memory, trace (virtual calls, frees), v0 ---- */
+extern "C" {
+u32 func_00109E00(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
+u32 __wrap_func_00109E00(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
+}
+#define TT_LO 0x00E40000u
+#define TT_SZ 0x00010000u
+static u8 ttS[TT_SZ], ttA[TT_SZ];
+static void tt_f(u32 a, f32 v) { *(volatile f32 *)(uintptr_t)a = v; }
+int test_tt(void) {
+    long bad = 0, n_ = 0, calls = 0;
+    static const f32 dts[6] = {0.0166667f, 0.0333333f, 0.5f, 0.0f, 1.25f, 0.1f};
+    for (u32 seed = 1; seed <= 20000; seed++) {
+        seedv = seed * 0x94D049BB133111EBull;
+        memset((void *)(uintptr_t)TT_LO, 0, TT_SZ);
+        const u32 t = TT_LO, vt = TT_LO + 0x1F00, n = hsh(seed, 1) % 41, lng = hsh(seed, 2) & 1;
+        const f32 dt = dts[hsh(seed, 3) % 6];
+        M32(vt + 0x10) = 0x00100070u;
+        u32 root = 0;
+        for (u32 k = 0; k < n; k++) {
+            const u32 nd = TT_LO + 0x100 + 0x20 * k, key = hsh(seed, 100 + k), col = hsh(seed, 200 + k) & 1;
+            M32(nd + 0xC) = key;
+            if (!root) { root = nd; M32(nd + 8) = (t + 4) | col; continue; }
+            u32 p = root;
+            for (;;) {
+                const u32 side = key < M32(p + 0xC) ? 0 : 4;
+                if (M32(p + side)) { p = M32(p + side); continue; }
+                M32(p + side) = nd; M32(nd + 8) = p | col; break;
+            }
+        }
+        u32 lm = root; while (lm && M32(lm)) lm = M32(lm);
+        const u32 hc = hsh(seed, 4);
+        M32(t) = n ? ((hc & 7) == 0 ? 0 : n) : ((hc & 7) == 0 ? 5 : 0);
+        M32(t + 4) = root; M32(t + 8) = hsh(seed, 5); M32(t + 0xC) = n ? lm : t + 4;
+        tt_nown = 1 + hsh(seed, 6) % 32;
+        u32 ln = 0;
+        for (u32 j = 0; j < tt_nown; j++) {
+            const u32 o = TT_LO + 0x1000 + 0x40 * j, h = hsh(seed, 300 + j), m = h % 13, e = o + 0x20;
+            tt_own[j] = o;
+            M32(o) = hsh(seed, 400 + j) & ~0xFFu; *(volatile u8 *)(uintptr_t)o = ((h >> 4) & 7) == 0;
+            M32(o + 0x1C) = ((h >> 7) & 7) == 0 ? 0 : ((h >> 7) & 7) == 1 ? hsh(seed, 500 + j) | 1 : m;
+            M32(o + 0x28) = vt;
+            u32 prev = e;
+            for (u32 q = 0; q < m; q++, ln++) {
+                const u32 nd = TT_LO + 0x2000 + 0x20 * ln, g = hsh(seed, 1000 + ln);
+                M32(prev + 4) = nd; M32(nd) = prev; prev = nd;
+                f32 tv;
+                switch (g & 7) {
+                case 0: { const u32 nanb = 0x7FC00000u; memcpy(&tv, &nanb, 4); break; }
+                case 1: tv = -0.0f; break;
+                case 2: tv = dt; break;
+                case 3: tv = nextafterf(dt, 1e30f); break;
+                default: tv = lng ? 2.0f + (f32)((g >> 8) % 1000) / 100.0f : (f32)((g >> 8) % 1000) / 200.0f - 0.5f;
+                }
+                if (lng && (g & 7) < 4) tv = 3.0f;
+                tt_f(nd + 8, tv); M32(nd + 0xC) = hsh(seed, 2000 + ln);
+                if ((g >> 20) & 1) {
+                    const u32 r = TT_LO + 0x8000 + 0x20 * ln;
+                    M32(r) = 2 + ((g >> 21) & 3); M32(r + 8) = hsh(seed, 3000 + ln) | 1; M32(nd + 0x10) = r;
+                }
+            }
+            M32(prev + 4) = e; M32(e) = prev;
+        }
+        for (u32 k = 0; k < n; k++) M32(TT_LO + 0x100 + 0x20 * k + 0x10) = tt_own[hsh(seed, 600 + k) % tt_nown];
+        memcpy(ttS, (void *)(uintptr_t)TT_LO, TT_SZ);
+        u32 rv[2];
+        for (int v = 0; v < 2; v++) {
+            memcpy((void *)(uintptr_t)TT_LO, ttS, TT_SZ);
+            ntr = 0; ncall = 0; h_sp = 0;
+            rv[v] = (v ? __wrap_func_00109E00 : func_00109E00)(t, hsh(seed, 7), hsh(seed, 8), 0x3333u, 0x4444u, 0x5555u, 0x6666u, 0x7777u,
+                                                              dt, 2.0f, 3.0f, 4.0f, 5.0f, 6.0f, 7.0f, 8.0f);
+            if (!v) { memcpy(ttA, (void *)(uintptr_t)TT_LO, TT_SZ); memcpy(trA, tr, ntr * 4); ntrA = ntr; }
+        }
+        n_++; calls += ncall;
+        if ((rv[0] != rv[1] || memcmp(ttA, (void *)(uintptr_t)TT_LO, TT_SZ) || ntrA != ntr || memcmp(trA, tr, ntr * 4)) && bad++ < 6) {
+            u32 off = 0; while (off < TT_SZ && ttA[off] == ((u8 *)(uintptr_t)TT_LO)[off]) off++;
+            printf("109E00 MISMATCH seed %u (n %u owners %u): v0 %08x/%08x trace %u/%u, mem diff at %08x\n", seed, n, tt_nown, rv[0], rv[1],
+                   ntrA, ntr, TT_LO + off);
+        }
+    }
+    printf("func_00109E00: %ld walks (%ld expiry calls), %ld mismatches\n", n_, calls, bad);
     return bad != 0;
 }

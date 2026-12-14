@@ -482,3 +482,35 @@ uint32_t __wrap_func_001F7B00(GF_ARGS) {
     }
     return S8(o + 0xD) != 0;
 }
+
+/* func_00109E00 (tree, dt): timer-owner tree update (decomp src/gameplay/t01_func_00109E00.cpp; MSL red-black tree:
+ * count +0, header +4, leftmost +0xC; node: left +0, right +4, parent | colour +8, owner +0x10), with its leaves
+ * inlined: per owner whose first byte is 0 (func_0010BBE0), func_0010C0E0 (owner, dt) (src/gameplay/t06_func_0010C0E0.cpp):
+ * owner list {count +0x1C, end node +0x20, head +0x24}, node {next +4, t +8}: each t -= dt; a node reaching t <= 0 runs
+ * the owner's virtual and is erased. Native: when no node of the list reaches t - dt <= 0 (a side-effect-free pre-scan),
+ * the t -= dt stores in list order; otherwise the whole call goes to func_0010C0E0 (owner, dt: all the decomp C reads; its
+ * virtual gets (owner, value)) with nothing written. Iterator
+ * increment (func_000FEA60) inline: leftmost of the right subtree, else climb while not the parent's left child. v0 0
+ * (the translation's last call is func_000FEA60). g67 DR PROF: 00109E00 0.25 ms/frame, 000FEA60 0.19, 0010C0E0 0.14,
+ * 0010BBE0 0.05 (00109E00 / 0010C0E0 paged code). */
+uint32_t func_0010C0E0(GF_ARGS);
+#define GF_F32(a) (*(volatile float *)(uintptr_t)(a))
+uint32_t __wrap_func_00109E00(GF_ARGS) {
+    if (!S32(a0)) return 0;
+    const uint32_t e = a0 + 4;
+    uint32_t i = S32(a0 + 0xC);
+    while (i != e) {
+        const uint32_t o = S32(i + 0x10);
+        if (!*(volatile uint8_t *)(uintptr_t)o && S32(o + 0x1C)) {
+            const uint32_t le = o + 0x20;
+            uint32_t n = S32(o + 0x24);
+            while (n != le && !(GF_F32(n + 8) - f12 <= 0.0f)) n = S32(n + 4);
+            if (n != le) func_0010C0E0(o, 0, 0, 0, 0, 0, 0, 0, f12, 0, 0, 0, 0, 0, 0, 0);
+            else for (n = S32(o + 0x24); n != le; n = S32(n + 4)) GF_F32(n + 8) = GF_F32(n + 8) - f12;
+        }
+        uint32_t r = S32(i + 4);
+        if (r) { uint32_t l; while ((l = S32(r))) r = l; i = r; }
+        else { uint32_t p; while (p = S32(i + 8) & ~1u, i != S32(p)) i = p; i = p; }
+    }
+    return 0;
+}
