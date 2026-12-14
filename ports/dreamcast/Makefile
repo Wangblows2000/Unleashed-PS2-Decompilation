@@ -86,6 +86,7 @@ build/obj/prof/dc_prof.o: KOS_CFLAGS += -O2 -DDC_PROF_AUTO $(if $(PROF_HZ),-DDC_
 # AICA audio (src/aica, docs/AICA.md): Sega SNDF driver SNDFI.IRX translated ahead of time to C (IOP side of the
 # game's SNDF/SFSV/libsd RPCs). Generated code: no strict aliasing (MIPS register file in memory), warnings off.
 GAME ?= $(HOME)/Desktop/game
+export UNLEASHED_GAME := $(GAME)   # tools that read the PS2 BINs directly (overlays.py, argmask.py) follow GAME
 build/aica/sndfi_gen.c: $(GAME)/PS2ROOT/MODULES/SNDFI.IRX src/aica/tools/irx2c.py
 	@mkdir -p $(dir $@)
 	python3 src/aica/tools/irx2c.py $< $@ sndfi
@@ -591,7 +592,7 @@ assets: $(ASSET_DEPS)
 # hot functions of src/platform/dc_overlay_hot.txt (overlays.py hot, PROF samples) linked first in each window.
 OVL = build/overlays
 # overlays.py imports rabbitizer (venv)
-VPY = $(HOME)/src/venv/bin/python
+VPY ?= $(HOME)/src/venv/bin/python
 $(OVL)/stamp: tools/overlays.py tools/mips2c.py build/game/objs.list build/game.stamp
 	$(VPY) tools/overlays.py build --out $(OVL) --funcs build/game/funcaddrs.txt --masks build/game/argmask_eff.txt --jobs 2 && touch $@
 $(ST)/ovl: $(TARGET) $(OVL)/stamp src/platform/dc_overlay.h src/platform/dc_overlay_hot.txt tests/mem/pinned.py
@@ -641,3 +642,7 @@ dist:
 cdi: $(TARGET) assets $(ST)/ovl tools/make_cdi.py
 	tools/memguard.sh 1500 python3 tools/make_cdi.py $(TARGET) $(DISC) build/unleashed.cdi $(GDI_EXCL)
 .PHONY: cdi
+# Release CDI (easybuild): the dist profile with dummy movies (the final CDI's content: 58 dummy M1V, real movies do not fit 700 MB). Output build/unleashed.cdi.
+dist-cdi:
+	$(MAKE) $(subst MOVIES=1,MOVIES=0,$(DIST_VARS)) cdi
+.PHONY: dist-cdi
