@@ -62,8 +62,10 @@ History: `git log`; PROGRESS.md for milestones; docs/ROADMAP_30FPS.md for the 30
 ## Experimental disc I/O (ports/dreamcast/experimental_disc, started 2026-12-14)
 - Goal: cut CPU spent on disc waits by replacing the PS2-shaped async path (gdrom reader thread + queue, adxf inflate
   worker, GetStat polling) with synchronous minimum-command reads on the caller's thread. Longer loads are accepted.
-- Status: design, current-path map and integration plan in experimental_disc/README.md. No code yet. The default
-  build is unchanged.
+- Status: first cut implemented (b186). Build with `make dist EXPDISC=1`; Deck: `tools/deck/deck.sh build TAG dist
+  EXPDISC=1`. The default build is unchanged. Details and next steps: experimental_disc/README.md.
+- b185 reverted b182's everything-through-PVR-DMA change: it caused unbearable flicker on hardware. The AICA 32-bit
+  monitor fix stays.
 - Next build:
   1. Copy src/platform/dc_disc.c and cri_adxf_dc.c into experimental_disc/ and slim them as the README says.
   2. Add the Makefile EXPDISC=1 switch.

@@ -26,7 +26,14 @@ SRCS   += $(if $(filter 1,$(PROF)),src/prof/dc_prof.c)
 # One profile (stock 16 MiB; the dev profile was removed 2026-12-09: +11 frames, no longer fits): -DDC_RELEASE compiles
 # out main.c's self-tests and boot diagnostics; the showcase and its dc_adx player (256 KiB bss) are not linked.
 SRCS   := $(filter-out src/showcase.c src/platform/dc_adx.c,$(SRCS))
-OBJS    = $(patsubst src/%.c,build/obj/%.o,$(SRCS)) build/aica/sndfi_gen.o build/vmu/vmuicon_gen.o
+# EXPDISC=1: experimental slim disc I/O (experimental_disc/README.md): its dc_disc.c / cri_adxf_dc.c replace the
+# src/platform ones (synchronous reads on the caller's thread, no gdrom/queue, ReadNw completes before returning).
+EXPDISC ?= 0
+EXPDISC_SRCS = experimental_disc/dc_disc.c experimental_disc/cri_adxf_dc.c
+ifeq ($(EXPDISC),1)
+SRCS   := $(filter-out src/platform/dc_disc.c src/platform/cri_adxf_dc.c,$(SRCS))
+endif
+OBJS    = $(patsubst src/%.c,build/obj/%.o,$(SRCS)) build/aica/sndfi_gen.o build/vmu/vmuicon_gen.o $(if $(filter 1,$(EXPDISC)),$(patsubst experimental_disc/%.c,build/obj/expdisc/%.o,$(EXPDISC_SRCS)))
 # SH4ZAM (MIT): third_party/sh4zam = the whole upstream tree (third_party/sync_sh4zam.sh, commit in sh4zam.UPSTREAM),
 # built by its own CMake through kos-cmake, Release (-DNDEBUG: no ___assert). The archive sits under build/obj so relink
 # snapshots carry it; its members stay hot .text (coldsplit pages game and vu1 objects only). docs/SH4ZAM_ADOPTION.md.
@@ -43,7 +50,7 @@ KOS_CFLAGS += -Isrc -Wall $(if $(filter 1,$(DIAG)),-DDC_DIAG=1) $(if $(WATCH),-D
 TRACE  ?= 0
 export MIPS2C_TRACE = $(TRACE)
 export MIPS2C_ARGSP = sel
-CONFIG_VARS = DIAG=$(DIAG) WATCH=$(WATCH) DBGRING=$(DBGRING) SQCHECK=$(SQCHECK) WDDUMP=$(WDDUMP) PAD=$(PAD) FPUDETECT=$(FPUDETECT) TRACE=$(TRACE) DEVHEAP=$(DEVHEAP) ADXFTRACE=$(ADXFTRACE) VU1PROF=$(VU1PROF) GSDISP=$(GSDISP) PROF=$(PROF) HEAPLOG=$(HEAPLOG) NOSTATS=$(NOSTATS) PROF_HZ=$(PROF_HZ) PROF_PERIOD=$(PROF_PERIOD) PROF_FRAMES=$(PROF_FRAMES)
+CONFIG_VARS = EXPDISC=$(EXPDISC) DIAG=$(DIAG) WATCH=$(WATCH) DBGRING=$(DBGRING) SQCHECK=$(SQCHECK) WDDUMP=$(WDDUMP) PAD=$(PAD) FPUDETECT=$(FPUDETECT) TRACE=$(TRACE) DEVHEAP=$(DEVHEAP) ADXFTRACE=$(ADXFTRACE) VU1PROF=$(VU1PROF) GSDISP=$(GSDISP) PROF=$(PROF) HEAPLOG=$(HEAPLOG) NOSTATS=$(NOSTATS) PROF_HZ=$(PROF_HZ) PROF_PERIOD=$(PROF_PERIOD) PROF_FRAMES=$(PROF_FRAMES)
 ifneq ($(MAKECMDGOALS),dist)   # make dist: only its inner make (release variables) writes the stamps
 $(shell mkdir -p build; echo '$(CONFIG_VARS)' | cmp -s - build/config.stamp || echo '$(CONFIG_VARS)' > build/config.stamp)
 endif
@@ -78,6 +85,9 @@ SHZ_CFLAGS = -isystem third_party/sh4zam/include -DNDEBUG
 build/obj/platform/dc_memfast.o: KOS_CFLAGS += $(SHZ_CFLAGS) -fno-builtin -fno-tree-loop-distribute-patterns
 build/obj/platform/dc_ee_math.o: KOS_CFLAGS += $(SHZ_CFLAGS)
 build/obj/platform/dc_memfast.o build/obj/platform/dc_ee_math.o: third_party/sh4zam.UPSTREAM
+build/obj/expdisc/%.o: experimental_disc/%.c build/config.stamp
+	@mkdir -p $(dir $@)
+	kos-cc $(KOS_CFLAGS) -Isrc/platform -MMD -c $< -o $@
 build/obj/%.o: src/%.c build/config.stamp
 	@mkdir -p $(dir $@)
 	kos-cc $(KOS_CFLAGS) -MMD -c $< -o $@

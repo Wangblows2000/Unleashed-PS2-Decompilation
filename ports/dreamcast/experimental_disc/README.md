@@ -1,4 +1,4 @@
-# experimental_disc: slim, minimum-ping disc I/O (experiment, not built yet)
+# experimental_disc: slim, minimum-ping disc I/O (experiment)
 
 User goal (2026-12-14): CPU load is the biggest performance cost, mostly disc waits. Replace the PS2-shaped disc path
 with a slim Dreamcast one that works with the original game code and assets without crashing. Load times and loading
@@ -21,6 +21,12 @@ screens may get longer. This directory holds that experiment; the default build 
   COLD.BIN pager (mem/dc_lzp.c, dc_cold.c).
 - Cost per async AFS read: game thread → queue → `adxf` ↔ `gdrom` → cond broadcast → the game polls GetStat. That is
   four thread switches plus a poll loop that burns CPU (func_006A62F8 runs CRI server steps between polls).
+
+## Implemented (b186, `make dist EXPDISC=1`)
+- dc_disc.c: no reader thread or queue. dc_disc_submit runs the read (and its done() chain, iteratively) on the
+  caller's thread under one recursive mutex; dc_disc_wait returns at once. Everything else is as in src/platform.
+- cri_adxf_dc.c: ADXF_ReadNw waits for its transfer (wait_job) before returning. The `adxf` inflate worker and
+  the read-ahead are still there; removing them and the 64-sector chunking is the next step (design items 2-4).
 
 ## Design (slim path)
 1. **dc_disc without a thread.** Every read runs cdrom_read_sectors_ex on the caller's thread. KOS serialises the drive
