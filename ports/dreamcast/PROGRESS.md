@@ -63,3 +63,7 @@
 - DR gameplay is CPU-bound: zram churn about 830 ms/s, SNDFI copy about 14%, scheduler about 14%. See docs/ROADMAP_30FPS.md.
 - The VRAM L2 (fmov.d to 64-bit VRAM) is unverified on real hardware.
 - SE during gameplay is not verified. Reverb is not reproduced. ARAM is full (SPU2 mirror).
+
+## Session 7 (2026-12-13/14 sprint, b57-b150)
+- DR 5.43 -> 7.33 game updates/s (g147, 136.5 ms/update); 30 fps not reached. Direct VIF->TA render path, ~60 exact game natives, translator 64-bit correctness fixes, ANON/zram/L2 paging work, VMU saves 96 -> 24 free blocks required.
+- Newgame talk crash fixed (mwabi implicit-ctor vptr, b147). Final release: dist (MOVIES=1) GDI + dummy-movie CDI from the tip, gated as gF (see HANDOFF.md).

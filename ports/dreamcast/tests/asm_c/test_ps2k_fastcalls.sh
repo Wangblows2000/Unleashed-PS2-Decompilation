@@ -7,18 +7,20 @@
 # 0xC0 / 0xC1, mostly as pairs with other calls -- every syscall kind, from the holder, foreign threads and interrupts --
 # inside the lock window): every syscall through dc_ps2k_thread_call (A) against dc_ps2k_ee_cri_lock / _unlock (lazy:
 # B's state is printed as the game would see it, the pending lock applied on a copy) plus the fast entry points for the
-# rest (B); and native KOS mutex waits of EE threads (0xC2 / 0xC3: pick_slow's inherited priorities).
+# rest (B); and native KOS mutex waits of EE threads (0xC2 / 0xC3: pick_slow's inherited priorities); and whole idle pairs
+# (0xC4: cri_adxlock_dc.c's server step, lock then at once unlock): A's sequences against dc_ps2k_ee_cri_idle (B).
 # A is built from BASE_SRC when set (e.g. the previous dc_ps2k_thread.c: its general path checks a new fast-path rule
-# independently), else from the same file. Eighteen mutants of B (resume without the priority test; priority change keeping
+# independently), else from the same file. Twenty-one mutants of B (resume without the priority test; priority change keeping
 # a lowering holder that is outranked; make_ready without the mask update; combined unlock skipping a READY server's
 # suspend; combined lock skipping a resume that needs the general path; mutex-wait priority change without the
 # outranked test; mutex-wait resume without the test that nothing is above the holder; five of the lazy lock and four of
-# its repeated pairs, two of the repeat unlock's own entry, below)
+# its repeated pairs, two of the repeat unlock's own entry, three of the whole pair, below)
 # must differ.
 # usage (from ports/dreamcast): [BASE_SRC=old.c] tools/memguard.sh 600 bash tests/asm_c/test_ps2k_fastcalls.sh [STEPS] [SEEDS]
+#   default seeds: three CRI-heavy (>= 100: every call CRI-like, so lazy pairs and whole pairs occur often) and two mixed
 set -e
 T=$(cd "$(dirname "$0")" && pwd); PORT=$(cd "$T/../.." && pwd)
-SRC=$PORT/src/platform/dc_ps2k_thread.c; STEPS=${1:-200000}; SEEDS=${2:-"1 2 3 4 5"}
+SRC=$PORT/src/platform/dc_ps2k_thread.c; STEPS=${1:-200000}; SEEDS=${2:-"100 101 102 1 2"}
 BASE=$(realpath "${BASE_SRC:-$SRC}")
 O=$PORT/build-sh4/test_ps2kfc.$$; mkdir -p $O; trap 'rm -rf $O' EXIT
 cc_() { cc -O1 -w -DDC_EESCHED_HOST -DPS2KT_ROUTE=$3 -I$T/ps2kt_stub -I$PORT/src/platform -DPS2KT_SRC="\"$1\"" $T/test_ps2k_thread.c -o $2; }
@@ -63,7 +65,13 @@ mut 16 'if (!sus && (chg ? np : vp) == lz.op) {' 'if ((chg ? np : vp) == lz.op) 
 # the repeat unlock's own entry (integration18): without the same saved priority; without the same server
 mut 17 'if (lz.on == 1 && lz.pairs && (int)sv_prio == lz.svp && (int)srv == lz.srv' 'if (lz.on == 1 && lz.pairs && (int)srv == lz.srv'
 mut 18 'if (lz.on == 1 && lz.pairs && (int)sv_prio == lz.svp && (int)srv == lz.srv' 'if (lz.on == 1 && lz.pairs && (int)sv_prio == lz.svp'
-for m in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18; do
+# the whole pair in one step (integration20, pseudo-call 0xC4): without the pair count; without the same lock priority;
+# without the same server (its test of the saved priority the lock stores against the pair's is kept as in the unlock's
+# repeat entry, though a pure pair whose saved priority differs repeats with the same net state)
+mut 19 '        lz.pairs++; st_lzu++;                          /* the unlock' '        st_lzu++;                          /* the unlock'
+mut 20 'if (lz.on == 2 && (int)lprio == lz.np && (int)srv == lz.srv && lz.pairs && lz.op == lz.svp' 'if (lz.on == 2 && (int)srv == lz.srv && lz.pairs && lz.op == lz.svp'
+mut 21 'if (lz.on == 2 && (int)lprio == lz.np && (int)srv == lz.srv && lz.pairs && lz.op == lz.svp' 'if (lz.on == 2 && (int)lprio == lz.np && lz.pairs && lz.op == lz.svp'
+for m in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21; do
   cc_ $O/m$m.c $O/tm$m 2; d=""
   for s in $SEEDS; do   # the first seed whose trace differs
     if ! d=$(cmp <($O/ta $STEPS $s 2>/dev/null) <($O/tm$m $STEPS $s 2>/dev/null) 2>&1); then d="seed $s: ${d#*differ: }"; break; fi; d=""

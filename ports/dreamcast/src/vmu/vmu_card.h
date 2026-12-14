@@ -5,11 +5,16 @@
  * BASLUS-21846DAT0..5, each holding the data file, vew.ico and icon.sys).
  *
  * Storage: one VMU file per PS2 top-level directory ("SONICUL" + 4-char code + copy letter A/B, e.g. SONICULDAT0A),
- * each a standard VMS data file (BIOS-visible header + 32x32 icon) whose payload is a versioned container:
- *   0x00 u32 'SUVM'  0x04 u16 version (1)  0x06 u16 flags (bit0 LZ body)  0x08 u32 generation
+ * each a standard VMS data file (BIOS-visible header + one 32x32 icon frame, no eyecatch) whose payload is a
+ * versioned container:
+ *   0x00 u32 'SUVM'  0x04 u16 version (2; 1 is still read)  0x06 u16 flags (bit0 LZ body)  0x08 u32 generation
  *   0x0C u32 body length  0x10 u32 stored length  0x14 u32 CRC-32(body)  0x18 u32 CRC-32(header 0..0x17)  0x1C body
- *   body: u8 namelen, dir name, u16 nfiles, per file {u8 namelen, name, u32 size, u16 attr, u8 flags (bit0 virtual),
- *         u8 time[8] (sceMcStDateTime)}, then the stored file contents in table order.
+ *   body: u8 namelen, dir name, u16 nfiles, per file {u8 namelen, name, u32 size, u16 attr, u8 flags (bit0 virtual,
+ *         bit1 (v2) stored as XOR with the directory's icon.sys template, see mcc_isys_template), u8 time[8]
+ *         (sceMcStDateTime)}, then the stored file contents in table order.
+ * The game writes icon.sys (964 B) from fixed data: colours, lights, the title "SONIC UNLEASHED SYSTEM DATA" /
+ * "SONIC UNLEASHED GAME DATA<n>" and "vew.ico" three times; XOR with the template rebuilds it exactly (lossless for
+ * any bytes; all zero, so nearly free after LZ, when the game's bytes equal the template).
  * Atomic update: a directory is rewritten as the OTHER copy letter with generation+1, read back and compared, and
  * only then is the previous copy deleted. Load picks the valid copy with the highest generation, so an interruption
  * at any point leaves either the previous or the new save (never neither). Copies failing magic/version/CRC are
@@ -49,19 +54,23 @@
  * directory; the boot auto-load decision (0x50BE30) uses DAT0 + SYS = 155 when the card holds neither, SYS alone when
  * only DAT slots exist, DAT0 alone when only SYS exists. 123 of those 155 KiB are the two vew.ico 3D icons, which
  * the VMU does not store (virtual files); the real payload is 0x10 + 964 B (SYS) and 21,648 + 964 B (DAT).
- * Worst-case (incompressible) VMU copies, VMS header + icon included, are MCC_SYS_BLOCKS and MCC_SLOT_BLOCKS
- * (host-tested), and one worst-case DAT copy must stay free for an atomic rewrite. With
+ * Block budgets of one VMU copy, VMS header + icon included: MCC_SYS_BLOCKS (the game's SYS: 16 B + the template
+ * icon.sys, always 2 blocks) and MCC_SLOT_BLOCKS (a DAT slot: real early saves 3 blocks, a synthesized complete save
+ * with every stage record and table of the 0x546C-byte progress object filled 10 blocks, host_test test_real; an
+ * incompressible 21,648 B slot would need 46). One budget DAT copy stays free for an atomic rewrite. With
  * avail = free blocks - MCC_SLOT_BLOCKS the reported count is the PS2 size of the largest SYS + n DAT combination
- * whose worst-case copies fit in avail:
+ * whose budget copies fit in avail:
  *   avail / MCC_SLOT_BLOCKS * MCC_PS2_SLOT_CLUSTERS + (avail % MCC_SLOT_BLOCKS >= MCC_SYS_BLOCKS ? MCC_PS2_SYS_CLUSTERS : 0)
  * (0 below MCC_SYS_BLOCKS). Both orders agree (SYS < DAT < SYS+DAT < 2 DAT ... in clusters and in blocks), so every
- * check against such a sum passes exactly when those copies fit: SYS >= 50 free blocks, DAT >= 92, SYS + DAT >= 96;
+ * check against such a sum passes exactly when those copies fit: SYS >= 13 free blocks, DAT >= 22, SYS + DAT >= 24;
  * see mcc_free_clusters (assets/tools/vmutext words the game's "at least N KB" messages in VMU blocks with the same
- * mapping). */
+ * mapping). A copy larger than its budget (data no real save reaches) is still written when it fits; when it does
+ * not, the commit fails with MC_FULL and the previous copy stays (the game reports the save as failed). */
 #define MCC_PS2_SLOT_CLUSTERS 88
 #define MCC_PS2_SYS_CLUSTERS 67
-#define MCC_SLOT_BLOCKS 46
-#define MCC_SYS_BLOCKS 4
+#define MCC_SLOT_BLOCKS 11
+#define MCC_SYS_BLOCKS 2
+#define MCC_ISYS_LEN 964
 
 typedef struct {
     char name[MC_NAMELEN];
@@ -120,6 +129,7 @@ typedef struct {
 void mcc_init(mcc_t *c, int (*bread)(void *, int, uint8_t *), int (*bwrite)(void *, int, const uint8_t *), void *ctx);
 void mcc_reset(mcc_t *c);                          /* card removed/changed: drop everything (fds too) */
 int mcc_free_clusters(int free_blocks);                 /* the mapping above */
+void mcc_isys_template(const char *dir, uint8_t *out);   /* the MCC_ISYS_LEN-byte icon.sys the game writes into dir */
 int mcc_getinfo(mcc_t *c, int io, int *type, int *free_clusters, int *formatted);
 int mcc_open(mcc_t *c, int io, const char *path, uint32_t flags);   /* returns fd (>= 0) or MC_* */
 int mcc_close(mcc_t *c, int io, int fd);

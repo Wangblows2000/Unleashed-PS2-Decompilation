@@ -1495,7 +1495,7 @@ All numbers are flycast at 16 MiB, Dragon Road (DR) run window unless noted.
   - A fragmented store still chains blocks (zrtest block_store covers both paths).
 - **Not done.**
   - A per-handle page hash to skip the restore-time hash: it adds a hash per compress, nets about 0 at 64 compressions vs 73 kept restores per second.
-  - An asm compressor: a constant search step did not change the time (2146 vs 2175 us), and GCC's search loop is within ~10% of a hand version.
+  - An asm compressor: a constant search step did not change the time (2146 vs 2175 us), and GCC's search loop is within ~10% of a hand version. (Done for the whole main loop in 19.26: -10% with the MMU on.)
 
 ### 19.9 Page patches: recompress only the changed 4 KiB sub-blocks (2026-12-13, code-first batch)
 - **Problem.** A retained copy whose page changed is freed, and the whole page is compressed again.
@@ -1665,6 +1665,97 @@ against a reference copy. It checks:
 - dc_zr_ptr is never a VRAM pointer;
 - every byte read back is exact;
 - the copy routines' head and tail handling at every alignment.
+
+### 20.1 Lent L2-head VRAM during stage play (2026-12-14, plan item A)
+
+**Why.**
+- In g84 Dragon Road the compressed store held 40-44 RAM zframes, and steady play ran 2-3 frames short.
+- The w10/w11 bursts came from zvram yielding to texture pressure (1024 -> 0 KiB).
+- At the same time, the L2-head slots of the code pages pinned for stage play (core 21/21 pinned) held copies that
+  nothing could use until the pins went. 'cold: play pages' named only pages 11 and 16.
+
+**Change.**
+- src/mem/dc_cold.c play_watch, after 4 s of play: each head slot whose page the stage list pinned is lent.
+  - The lend checks, with IRQs masked, that the slot is not busy, l2_page = p and l2_of = p + 1. It then clears both
+    and sets the lent bit in the same section, so l2_victim never files into a lent slot.
+  - dc_vm_zr_lend then adds the slot to the store as a zframe with zfv = 2.
+- Every tick, dc_vm_zr_migrate(4) runs one dc_zr_compact per IRQ-off step while half a zframe of VRAM is free. This
+  moves RAM zframes into the lent VRAM, and their pool frames go back to ANON.
+- The store already fills VRAM first, both on store and on compaction.
+- Texture pressure never takes a lent zframe: dc_zr_vyield considers only zfv = 1. The head block is a single pvr_mem
+  block the texture allocator never had, so texture VRAM and its order are unchanged.
+- Out of play, each tick calls dc_vm_zr_reclaim, which uses dc_zr_vtake, the vyield protocol aimed at one zframe.
+  - Blocks go to free blocks elsewhere, plus free pool frames above the evictor's reserve. It never compresses, so a
+    pause causes no storm. With no room it is asked again on the next tick.
+  - On the first tick out of play the pinned pages are still pinned. A slot reclaimed then gets its page copied back
+    from the frame, before the unpins.
+  - A slot reclaimed later stays empty. l2_victim refiles the page into its own head slot when its frame is taken.
+  - A lent page (l2_of = 0) that faults after the unpin pages in from a victim slot or the disc.
+- play_hot pins are never lent. The menu and load head pages (18-21: 371-500 hits at night) keep their slots.
+- l2s[] keeps every head address, so dc_cold_l2_grow's test of l2s[0] still works.
+- Census:
+  - zram line: "vram U of T KiB (yielded Y, back B, lent L)".
+  - anon bg evict: "free blocks F, lent L (migrated M, back K, no room N)".
+  - cold: "l2 lent N head slots" and "l2 took back N head slots".
+
+**Fixed on the way.** blk_alloc / blk_free1 now count a lent block as 1 in vfree (zfv was added as a number). Found by
+zvram_rt: vfree drifted to 184 blocks over the VRAM total.
+
+**Tests.**
+- tests/mem/zvram_rt.c test_lend (host):
+  - 6 zframes are lent while zvram is full and pool zframes are in use.
+  - A texture release of every zvram zframe leaves the lent ones alone.
+  - Compaction migrates 14 pool zframes into the lent VRAM.
+  - With fewer than 32 blocks free and no pool frame, every vtake fails with need > 0, changes nothing, and blocks
+    compaction (dc_zr_excl) until vabort.
+  - With pool frames, all 6 leave. The lent memory is then poisoned, and every entry reads back exactly.
+- deltatest:
+  - lend_migrate: 3 lent, migrated; RAM zframes go down and free frames go up.
+  - lend_contents: restores and stores go through the lent zframes.
+  - lend_reclaim: reclaim uses only free frames above the reserve. While there is no room it is refused (counted);
+    room appears once the pressure pages are stored, as menus free frames in the game. Then a pause-like second lend
+    and reclaim, and the poisoned slots. Every page and the pressure pages verify.
+  - Result: 85/85. Host zvram_rt and zram_rt pass.
+
+**Gate.** In DR after 'cold: play start' plus 4 s:
+- "cold: l2 lent ~21 head slots".
+- zram "vram" total up by about 1.3 MiB, and "lent 21".
+- RAM zframes in "anon: bg evict ... zframes" down by up to 21.
+- "anon: rate" st/rs and the reuse <16 count fall in steady play.
+- "cold: pi ... disc" at the next play start shows what the lazy reclaim cost.
+- The 0x3C, 0x12 and VMU gates pass.
+
+### 20.2 The second screen capture buffer: one contiguous hole (2026-12-14, i19z)
+
+**What squeezes zvram** (g105 DR; also the b84 w10/w11 bursts). It is not texture growth and not L2 grow.
+- Play starts background copies (bgcopy 0 -> 4 -> 80). The first one that needs both screen capture buffers asks gs_pvr for the second 614400 B buffer (rtt 614400 -> 1228800).
+- KOS refuses it with 842 KiB free: the free VRAM is fragmented.
+- The fragmentation chain then frees the idle L2 slots, textures, the raw tier and L2 code slots down to the floor. L2 victims go 33 -> 8 and free VRAM reaches 1.9 MiB, still with no hole.
+- Then 10 zvram zframes go. They are the only adjacent 64 KiB blocks, and they make the hole.
+- The buffer lands in the zvram range and stays there all stage: zvram 1024 -> 384 KiB, "back 0".
+- b84 freed the buffer after 3 s idle and made it again (zvram 1024 -> 384 -> 640 -> 0). Since scr_idle_ms doubles, g105 has one squeeze and no oscillation.
+
+**Change.**
+- gs_pvr vram_alloc: when KOS refuses a target of 256 KiB or more for fragmentation, it calls dc_zvram_release_run right after the idle L2 slots, before textures, the raw tier and L2 code slots.
+- dc_zvram_release_run picks a run of adjacent held zframes that coalesce into one chunk of at least the request (10 for 614400 B).
+  - It takes the run with the fewest blocks in use, and the highest run of equals.
+  - It frees them with targeted yields (dc_zr_vyield_at through dc_vm_zv_yield_at).
+  - Census line: "zvram: N adjacent zframes from A for a B B VRAM request (U blocks moved), H held".
+- Tried and dropped: letting a yield that lacks room drop aged retained copies before taking pool frames. Its deltatest
+  showed a kept-copy count off by one after a yield that also took a pool frame. Not chased: the gain was unmeasured.
+
+**Not done: a zvram floor during play.** VRAM is zero-sum: the buffer has to displace 600 KiB of something.
+- With a floor, the request either fails (the effect breaks) or takes scattered L2 slots and textures that make no hole.
+- The steady state is the same either way: 6 zvram zframes plus about 21 lent head zframes (20.1).
+
+**Tests.**
+- zvram_rt test 6: the run choice, exactly those zframes, a run longer than the zframes held changes nothing, contents exact, grow back.
+- deltatest zvram_yield_at: a zvram zframe holding stored pages is yielded by address; it leaves the store, and every page is exact.
+
+**Measure on the gate.** At the first in-play bgcopy:
+- the "zvram: ... adjacent zframes" line;
+- L2 victim slots do not drop (cold: rate min);
+- zram cpu ms/s in that window vs g105 (300 ms/s).
 
 ### 19.15 Sub-page residency (SP) (2026-12-13, code-first batch)
 - **Problem.** Carve's DR measurement: the heap working set is ~210 x 64 KiB pages against ~128 frames. Restores by heap: TEMP 50%, TEMP_SMALL 15%, STATIC 13%, AREA1 10%, PLAYER 8%. 62% of re-touched pages come back within 16 evictions. If those pages are touched in only a few 4 KiB parts per update, whole-page residency wastes most of each frame.
@@ -1954,6 +2045,76 @@ instead of 3.5-4 ms full compresses.
   - stress_after_age: the model-checked stress continues and verifies every slot;
   - 78/78 pass.
 - Measure on the next gate: in steady DR, full stores per window, and clean + patched re-evictions.
+
+### 19.25 Aged copies give way to frames (2026-12-14, i18b)
+
+**The problem.** The ping-pong in 19.24 is a cyclic working set 2-3 frames over the pool, while the compressed store
+holds 8 frames of retained copies (509 KiB, 37 copies) of pages that stay resident.
+- A copy saves 3-4 ms only if its page is evicted again.
+- A frame stops the cycle: no store, no restore.
+
+**The change.** Before the clock compresses a page for a frame, kept_frame tries the aged copies first. This happens at
+three points: the fault path (anon_frame_opt), the evictor with no frame free, and the evictor's full-compress victim.
+- Aged means kept KEEP_AGE or more stores ago; they go oldest first.
+- It stops when dc_zr_compact can empty a zframe (ZC_SLACK free blocks), or when a drop empties one. That frame goes
+  back to the pool.
+- It only starts when the aged copies' blocks plus the free blocks reach ZC_SLACK, so no copy is dropped for nothing.
+- It also needs those blocks, counted as zframes, to cover the cycle's excess. That excess is rd16: the EMA of the
+  restores' reuse distance (stores since the page's eviction). In a cyclic set over the pool, a page comes back after
+  the excess's other evictions.
+  - A cycle far over the pool (a stage load, deltatest's pressure) gains nothing from a few frames, and its copies make
+    most of its evictions cheap, so its copies stay. A first version without this gate lost every patch in deltatest's
+    pressure (patch_count: 0 held).
+- Cost: one zframe of block moves (at most 31 × 2 KiB) with IRQs off, instead of a 3.5-4 ms compress plus a 1.4 ms restore.
+- A clean or patched re-eviction still comes first: the evictor calls kept_frame only for a victim that needs a full compress.
+- It is bounded by the copies: at most KEEP_MAX (8 frames). New copies are fresh until KEEP_AGE more stores, so in steady
+  play the store gives back frames until the cycle fits, then evictions stop.
+
+**Census.** "kept ... aged out A, D for F frames (reuse ~E)": D copies dropped to make F frames; E is the excess estimate.
+
+**Tests (deltatest).**
+- kept_frame_long: with a long cycle (excess 20), every copy stays.
+- kept_frame: every copy is marked aged, with a short cycle. A frame is made exactly when the aged blocks plus the free
+  blocks reach ZC_SLACK; zframes go down, and the kept count and bytes stay exact.
+- kept_frame_contents: contents, then a store and a restore.
+- fault_kept_frame: 6 zero-fill faults back to back with no frame free, as a short cycle. The fault path takes aged
+  copies first, and the new pages and the copy pages verify.
+- The block runs first, on the empty 9-frame pool: 5 pages of 16 KiB compressed plus their copies fit only there.
+- patch_count now requires its patches before pverify's restores, not after. How many patches survive those restores
+  depends on the evictor's timing: the longer census printf alone took it from 32 to 0, and the same code with the old
+  format passed.
+
+**Measure on the gate:** in steady DR and night, the zram store/restore rates, cpu ms/s, and "for F frames".
+
+### 19.26 Compressor main loop in SH-4 assembly (2026-12-14, i19)
+
+**What.** lz_seg_sh4 (dc_zram.c) runs lz_compress_t's loop between two output checks: search, backward extension,
+match_end, room check, literal copy, token and extension bytes, table update. The C keeps the output check, the yield, the
+last literal run and the compaction. Same bytes written in the same order and the same table writes.
+- The search keeps ip as a pointer and an offset. The skip step (4 + 4 × floor(d / 128)) is recomputed only where it
+  changes. A probe is 19 instructions with a stale table entry and 23 when the first word differs (C: 29 / 32).
+- match_end compares 8 words per block with one branch (as the C). A first version that branched per word was slower than
+  the C under Flycast's MMU model.
+
+**Emulator cost model.** Flycast charges the first 3 memory operations of each block 5 cycles with the MMU on (2 without),
+plus issue cycles with pairing. A probe costs at least one such block (two loads, the table load and store), so cutting
+instructions gains less than their count suggests. zrtest now runs with the MMU on, as the game does.
+
+**Result (zrtest, MMU on, 35 record-like pages).**
+- Page compress: 3127 -> 2800 us (-10.5%).
+- 4 KiB sub-block (patches, SP parts): 201 -> 179 us (-11%).
+- On real hardware the instruction cut (and no spills) should count more.
+
+**Exactness.** compress_same compares the compressor with its all-C twin from the same starting table: output bytes,
+length, refusal reason and estimate, and the whole table. 807 cases, 0 differ: the 35 pages, their sub-blocks, and 160
+more pages at caps 32/16/6/2 KiB (records, runs of random / zero / repeated words up to 600, 463 refusals). Output buffers
+are pre-filled: the compaction keeps the 0-3 bytes below the first control byte as they were (both runs see the same).
+
+**(2) Partial paths, checked on g84 DR.** Patches already take the 1-4 changed sub-block re-evictions: kchg[1..4] = 123,
+patched stores 122. Most full stores have no retained copy to diff against (about 690 stores vs 172 changed re-evictions
+with a copy), so a wider PT_MAX reaches few (kchg 5-15: 43). One-part restores of pages that came back are SP part
+restores (636, 207 us vs 1.3 ms); the full restores are pages stored whole (first store, a file record, or the SP_DENSE
+evictions after a promote).
 
 ## 21. Main RAM map at Dragon Road gameplay, ranked reductions, i12 (2026-12-13; b53 serial + ELF + code)
 

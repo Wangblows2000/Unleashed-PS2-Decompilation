@@ -109,7 +109,7 @@ static void test_28a8b0(void) {
     for (int t = 0; t < 4000; t++) tint_case(rnd() | rnd() << 16, (int)(rnd() & 1), (int)(rnd() % 65), (int)(rnd() & 1), (int)(rnd() & 1));
 }
 
-int map_window(void), test_task(void), test_ktable(void), test_sap(void), test_sapu(void), test_csd(void), test_m4(void), test_sw(void), test_tt(void);   /* test_gamefast_task.cpp */
+int map_window(void), test_task(void), test_ktable(void), test_sap(void), test_sapu(void), test_csd(void), test_m4(void), test_sw(void), test_tt(void), test_tx(void), test_hk1(void), test_hk2(void), test_hk3(void), test_cu(void), test_pk(void), test_gp(void), test_po(void), test_rc(void), test_sw3(void), test_nn(void), test_mopp(void), test_ray(void), test_tsm(void), test_cab(void), test_rmi(void);   /* test_gamefast_task.cpp */
 int main(void) {
     const char *only = getenv("GF_ONLY");   /* negative controls: run only the test of the mutated function */
 #define RUN(x) (!only || strstr(only, x))
@@ -121,7 +121,7 @@ int main(void) {
     if (h_trap) printf("range-check trap reached %d times\n", h_trap);
     const int ht = h_trap;
     int tb = map_window();
-    if (!tb) tb = (RUN("task") ? test_task() : 0) | (RUN("ktable") ? test_ktable() : 0) | (RUN("sap") ? test_sap() : 0) | (RUN("a860") ? test_sapu() : 0) | (RUN("csd") ? test_csd() : 0) | (RUN("m4") ? test_m4() : 0) | (RUN("sw") ? test_sw() : 0) | (RUN("tt") ? test_tt() : 0);
+    if (!tb) tb = (RUN("task") ? test_task() : 0) | (RUN("ktable") ? test_ktable() : 0) | (RUN("sap") ? test_sap() : 0) | (RUN("a860") ? test_sapu() : 0) | (RUN("csd") ? test_csd() : 0) | (RUN("m4") ? test_m4() : 0) | (RUN("sw") ? test_sw() : 0) | (RUN("tt") ? test_tt() : 0) | (RUN("tx") ? test_tx() : 0) | (RUN("hk1") ? test_hk1() : 0) | (RUN("hk2") ? test_hk2() : 0) | (RUN("hk3") ? test_hk3() : 0) | (RUN("cu") ? test_cu() : 0) | (RUN("pk") ? test_pk() : 0) | (RUN("gp") ? test_gp() : 0) | (RUN("po") ? test_po() : 0) | (RUN("rc") ? test_rc() : 0) | (RUN("axs") ? test_sw3() : 0) | (RUN("nnm") ? test_nn() : 0) | (RUN("mopp") ? test_mopp() : 0) | (RUN("ray") ? test_ray() : 0) | (RUN("tsm") ? test_tsm() : 0) | (RUN("cab") ? test_cab() : 0) | (RUN("rmi") ? test_rmi() : 0);
     h_trap = ht;   /* test_ktable's out-of-range cases reach the fprintf / abort stubs by design (counted equal there) */
     printf("test_gamefast: %s\n", bad || h_trap || tb ? "FAIL" : "PASS");
     return bad || h_trap || tb;

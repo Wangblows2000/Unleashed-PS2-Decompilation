@@ -23,7 +23,11 @@ DEF = re.compile(r'^extern "C" (u32|u64|f32) (\w+)\((.*)\) \{$', re.M)
 CAST = re.compile(r'\(\((u32|f32|u64) \(\*\)\(([^()]*)\)\)&(\w+)\)\(')
 FNP = re.compile(r'\(\(MIPS_FN_([IF])\)\(&(\w+)\)\)\(')
 RES = re.compile(r'\(\(MIPS_FN_([IF])\)\(mips_resolve(_w)?\(')
-RESIC = re.compile(r'\(\(MIPS_FN_([IF])\)\(mips_ic(_w)?\(&\w+, ')   # mips2c B56-I per-site inline cache: same arguments after &ic
+RESIC = re.compile(r'\(\(MIPS_FN_([IF])\)\(mips_ic(_w)?\(&\w+, ')
+# a computed call cast to its narrowed prototype (mips2c: union row of the site): a typed recording thunk HT_<sig> of
+# exactly that prototype, returned by HR[W]_<sig> (records the address like h_resolve[_w]_I/F)
+RESC = re.compile(r'\(\((u32|f32|u64) \(\*\)\(([^()]*)\)\)\((?:mips_resolve(_w)?\(|mips_ic(_w)?\(&\w+, )')
+tres = {}   # HR name -> (rt, [arg types], wide)   # mips2c B56-I per-site inline cache: same arguments after &ic
 FRAME = re.compile(r'u8 frame\[(\d+)\] __attribute__\(\(aligned\((?:16|4)\)\)\);')   # 4: no 128-bit frame access (mips2c B55-R)
 U8F8 = ', '.join(['u32'] * 8 + ['f32'] * 8)
 stubs = {}     # stub name -> (rt, [arg types], callee)
@@ -99,6 +103,9 @@ def stub(rt, args, callee):
 
 def rewrite(src):
     defs = DEF.findall(src)
+    # mips2c XGI / XGF (an unspecified argument value, SH-4 inline asm "=f" has no host form): a fixed poison value in
+    # both variants (a stub records it only where the callee view says the callee reads that argument)
+    src = src.replace('({ u32 g_; __asm__("" : "=r"(g_)); g_; })', '((u32)0x5A5A0001u)').replace('({ f32 g_; __asm__("" : "=f"(g_)); g_; })', '(-1.25e-7f)')
     if KVF: src = KVC.sub(lambda m: '' if m.group(1) in KVF else m.group(0), src)
     if APF: src = apub(src)
     # B56-S: a tail call at the entry sp forwards the caller's dc_mips_argsp; the harness has no MIPS caller frame (the
@@ -108,6 +115,11 @@ def rewrite(src):
     src = FNP.sub(lambda m: f'((MIPS_FN_{m.group(1)})(&{stub("u32" if m.group(1) == "I" else "f32", U8F8, m.group(2))}))(', src)
     src = RES.sub(lambda m: f'((MIPS_FN_{m.group(1)})(h_resolve{m.group(2) or ""}_{m.group(1)}(', src)
     src = RESIC.sub(lambda m: f'((MIPS_FN_{m.group(1)})(h_resolve{m.group(2) or ""}_{m.group(1)}(', src)
+    def rc(m):
+        s_, a_ = sig(m.group(1), m.group(2)); w_ = bool(m.group(3) or m.group(4))
+        n_ = f'HR{"W" if w_ else ""}_{s_}'; tres[n_] = (m.group(1), a_, w_)
+        return f'(({m.group(1)} (*)({m.group(2)}))({n_}('
+    src = RESC.sub(rc, src)
     src, nf = FRAME.subn(lambda m: f'HFrame hf_({m.group(1)}); u8 *frame = hf_.p;', src)
     if nf != len(defs): raise SystemExit(f'm2cdiff_gen: {nf} frames for {len(defs)} functions')
     if S1:
@@ -121,6 +133,8 @@ def rewrite(src):
         src = re.sub(r'&' + n + r'\b', '&HADDR_' + n, src); dummies.add('HADDR_' + n)
     decl = ''.join(f'extern "C" void HADDR_{n}(void);\n' for _, n, _ in defs)
     decl += ''.join(f'extern "C" void {n}(void);\n' for n in sorted(set(re.findall(r'&(H_[a-z]_[if]*_\w+)\)', src))))
+    decl += ''.join(f'extern "C" void *{n}(unsigned{", unsigned, unsigned, unsigned" if n.startswith("HRW") else ""});\n'
+                    for n in sorted(set(re.findall(r'\b(HRW?_[a-z]_[if]*)\(', src))))
     for n in re.findall(r'^extern "C" void (\w+)\(void\);$', src, re.M): dummies.add(n)
     return '#include "m2cdiff.h"\n' + (S1DEF if S1 else '') + decl + src, defs
 
@@ -199,7 +213,7 @@ def tstub(n, rt, a, callee):   # transparent stub of an inlinable callee (M2CDIF
         else: L.append({'u32': f'  return (u32){call};', 'u64': f'  return {call};', 'f32': f'  return h_f32({call});'}[rt])
     else: L.append({'u32': '  return (u32)r_v0;', 'u64': '  return r_v0;', 'f32': '  return f0;'}[rt])
     return '\n'.join(pre + L + ['}'])
-S = ['#include "m2cdiff_rt.h"']
+S = ['#include "m2cdiff_rt.h"', 'extern "C" u64 h_icall_typed(char rt, const u32 *i, int ni, const f32 *f, int nf);', 'extern "C" void *h_resolve_I(unsigned); extern "C" void *h_resolve_F(unsigned); extern "C" void *h_resolve_w_I(unsigned, unsigned, unsigned, unsigned); extern "C" void *h_resolve_w_F(unsigned, unsigned, unsigned, unsigned);']; S_T = set()
 if INL: S.append('typedef int8_t s8; typedef uint8_t u8; typedef int16_t s16; typedef uint16_t u16; typedef int32_t s32; typedef int64_t s64;')
 for n, (rt, a, callee) in sorted(stubs.items()):
     if callee in INL: S.append(tstub(n, rt, a, callee)); continue
@@ -213,6 +227,17 @@ for n, (rt, a, callee) in sorted(stubs.items()):
     ret = {'u32': f'return (u32){call};', 'u64': f'return {call};', 'f32': f'return h_f32({call});'}[rt]
     S.append(f'extern "C" {rt} {n}({ps}) {{ {iv} {fv} {ret} }}')
 for n in sorted(dummies): S.append(f'extern "C" void {n}(void) {{ h_dummy(0x{cid(n):08X}u); }}')
+for n, (rt, a, w) in sorted(tres.items()):   # typed computed-call thunks (h_icall_typed applies M2CDIFF_INDMASK)
+    t = 'HT_' + n.split('_', 1)[1]
+    ii = [f'a{k}' for k, x in enumerate(a) if x == 'u32']; ff = [f'a{k}' for k, x in enumerate(a) if x == 'f32']
+    ps = ', '.join(f'{x} a{k}' for k, x in enumerate(a)) or 'void'
+    call = f"h_icall_typed('{rt[0]}', i_, {len(ii)}, f_, {len(ff)})"
+    ret = {'u32': f'return (u32){call};', 'u64': f'return {call};', 'f32': f'return h_f32({call});'}[rt]
+    if t not in S_T:
+        S_T.add(t); S.append(f'extern "C" {rt} {t}({ps}) {{ u32 i_[] = {{{", ".join(ii) or "0"}}}; f32 f_[] = {{{", ".join(ff) or "0"}}}; {ret} }}')
+    fk = 'F' if rt == 'f32' else 'I'
+    if w: S.append(f'extern "C" void *{n}(unsigned a, unsigned x, unsigned y, unsigned z) {{ h_resolve_w_{fk}(a, x, y, z); return (void *){t}; }}')
+    else: S.append(f'extern "C" void *{n}(unsigned a) {{ h_resolve_{fk}(a); return (void *){t}; }}')
 put(os.path.join(out, 'stubs.cpp'), '\n'.join(S) + '\n')
 put(os.path.join(out, 'build.txt'), '\n'.join(build) + '\n')
 T = ['#include "m2cdiff_rt.h"']

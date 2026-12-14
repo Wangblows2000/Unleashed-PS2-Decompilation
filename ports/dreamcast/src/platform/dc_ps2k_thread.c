@@ -1206,3 +1206,19 @@ int dc_ps2k_ee_cri_unlock(uint32_t srv, uint32_t sv_prio) {
     }
     return cri_unlock_rest(old, srv, sv_prio);
 }
+/* A whole repeated pure pair in one masked step: the lock's re-arm entry above, then at once the unlock's repeat entry
+ * with the saved priority that lock stores (lz.op) -- for cri_adxlock_dc.c's CRI server step, whose lock / idle test /
+ * unlock runs nothing in between (32 of the ~54 pairs per vsync in Dragon Road, g84). 1: both made (*sv_prio / *sv_tid
+ * stored as the lock stores them; the caller then polls if an interrupt is pending, as the unlock does after it), 0:
+ * nothing done. Same state as dc_ps2k_ee_cri_lock + dc_ps2k_ee_cri_unlock (tests/asm_c/test_ps2k_fastcalls.sh, 0xC4). */
+int dc_ps2k_ee_cri_idle(uint32_t lprio, uint32_t srv, volatile int32_t *sv_prio, volatile int32_t *sv_tid) {
+    int old = irq_disable(), k = 0;
+    if (lz.on == 2 && (int)lprio == lz.np && (int)srv == lz.srv && lz.pairs && lz.op == lz.svp && lz.me
+        && holder() == lz.me && fast_ok()) {
+        *sv_prio = lz.op; *sv_tid = lz.me; st_lzr++;   /* the lock (lz.on 2 -> 1) */
+        lz.pairs++; st_lzu++;                          /* the unlock (lz.on 1 -> 2) */
+        k = 1;
+    }
+    irq_restore(old);
+    return k;
+}

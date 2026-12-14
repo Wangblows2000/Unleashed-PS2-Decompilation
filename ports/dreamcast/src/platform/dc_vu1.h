@@ -65,7 +65,7 @@ extern void dc_gif_stream(const uint64_t *p, uint32_t qwc);
 
 /* statistics */
 typedef struct { unsigned mpg, mpg_unknown, mscal, runs, dispatch_miss, unpack, xgkick, progs_used; uint32_t last_unknown_key, last_miss_key, last_miss_pc;
-                 unsigned native, native_fallback, ta_direct, native_lib, lib_clip, native_cull, cull_behind, cull_bf, cull_bf_tris,
+                 unsigned native, native_fallback, ta_direct, native_lib, lib_clip, native_cull, cull_lib, cull_bf, cull_bf_tris,
                  ta_tris, ta_adc; } dc_vu1_stats_t;   /* native: batches run by a
                                                                        * dc_vu1_native.c kernel; native_fallback: kernel entries
                                                                        * handed back; ta_direct: kernel packets converted into
@@ -101,6 +101,53 @@ extern int dc_vu1_native_on;
 void dc_vu1n_kick(dc_vu1_t *v, uint32_t tagqw, uint32_t n);
 void dc_vu1n_xgkick(dc_vu1_t *v, uint32_t addr);
 int dc_vu1n_kick_relaxed(dc_vu1_t *v, uint32_t tagqw, uint32_t n);
+/* a packet from any buffer (tag + n vertices of 12 words) to the direct TA path: PRIM 4 strip / PRIM 5 fan, joining
+ * the open batch when batch != 0; 1 = taken, 0 = refused (dc_sd.c: the SD near-plane pieces and fans) */
+int dc_vu1n_ta_packet(dc_vu1_t *v, const uint32_t *tag, const uint32_t *gif, uint32_t n, int batch);
+/* a skinned batch (51e3322a two = 1 / 3c86d23c two = 0) from its VIF source instead of TOP (dc_sd.c shape S);
+ * -1 done, else nothing sent */
+int dc_vu1n_sd_skin(dc_vu1_t *v, const dc_vq_t *src, uint32_t pc, int two);
+/* a lit batch (41493c4e itof = 0 / 5914e443 itof = 1) from its input gathered elsewhere (dc_sd.c shape L); as dc_vu1n_sd_skin */
+int dc_vu1n_sd_lit(dc_vu1_t *v, const dc_vq_t *src, uint32_t pc, int itof);
+/* dc_sd.c's prelit batches keep the native kernel's state and decisions (dc_vu1_native.c; fl = 1 d8dd38e2, 3 c7a466da):
+ * guess: bit 0 batch_k asks the off-target query first (dc_vu1n_sd_off: its fan_close and gs_pvr_vu_off, 1 = the
+ * packet consumed), bit 1 it starts in library mode (lib_path guess 1);
+ * done: after a taken batch (offc0 = dc_vu1n_sd_offc() before its kick; lib 1: the library path's output, -1 library
+ * mode's direct exit); drop: batch_k's post-pass drop of
+ * the packet at TOP+112; libcull: lib_emit's drop test (cq: clip x y per vertex, oc: 16 = behind) */
+int dc_vu1n_sd_guess(int fl, uint32_t top);
+int dc_vu1n_sd_off(const uint32_t *tag);
+/* dc_sd.c's no-clip prelit batch (6acba9e3 itof 1 / c515657b 0; dc_vu1_native2.c): vif 1 (SH-4) from its VIF
+ * streams, the input written to VU memory in the same pass, else from VU memory at TOP (the caller gathered); as
+ * dc_vu1n_6acba9e3, with the compact packet when the direct TA path can take it */
+struct dc_sd_batch;
+int dc_vu1n_sd_nc(dc_vu1_t *v, const struct dc_sd_batch *b, int itof, int vif);
+/* Compact packet (dc_sd.c's batches to the direct TA path without the GIF packet): per vertex 8 words (DC_IV_*), T Q S
+ * (ST words 1 2 0), Z (XYZF2 word 2), X Y (XYZF2 words 0 1), R | G << 8 | B << 16 | A << 24 (the RGBAQ words' low
+ * bytes; USN colour only: the GIF words are those bytes), F (XYZF2 word 3: fog << 4, ADC bit 15); 32-byte aligned,
+ * n <= 35 (the order puts T Q and S Z in the FMOV.D pairs the TA conversion wants).
+ * The batch's tag stays at qword tagqw with its last vertex's GIF words at tagqw + 1 + 3 (n - 1) (gs_pvr reads the GS
+ * registers there); qwords between are not written.
+ * dc_vu1n_ta_iv: as dc_vu1n_kick's direct TA attempt (strip tags only: PRIM type not 5; NLOOP = n >= 3); 1 = taken,
+ * 0 = not: the caller writes the GIF packet (dc_vu1_iv_gif) and goes on as after a refused attempt (XGKICK, ...).
+ * dc_vu1n_sd_drop_iv: dc_vu1n_sd_drop on it. */
+#define DC_VU1_IV_MAX 35
+#include "dc_vu1_ta.h"                                            /* DC_IV_*: the record's words */
+int dc_vu1n_ta_iv(dc_vu1_t *v, uint32_t tagqw, const uint32_t *iv, uint32_t n);
+int dc_vu1n_ta_iv_on(void);                                   /* the direct TA path is on (dc_vu1n_ta_iv may take) */
+int dc_vu1n_sd_drop_iv(dc_vu1_t *v, uint32_t top, const uint32_t *iv, uint32_t n);
+static inline void dc_vu1_iv_gif(dc_vq_t *g, const uint32_t *e, const uint32_t l3) {   /* one vertex; l3: ST lane 3 */
+    const uint32_t c = e[DC_IV_C];
+    g[0].u[0] = e[DC_IV_S]; g[0].u[1] = e[DC_IV_T]; g[0].u[2] = e[DC_IV_Q]; g[0].u[3] = l3;
+    g[1].u[0] = c & 255; g[1].u[1] = (c >> 8) & 255; g[1].u[2] = (c >> 16) & 255; g[1].u[3] = c >> 24;
+    g[2].u[0] = e[DC_IV_X]; g[2].u[1] = e[DC_IV_Y]; g[2].u[2] = e[DC_IV_Z]; g[2].u[3] = e[DC_IV_F];
+}
+void dc_vu1n_sd_done(int fl, uint32_t offc0, int lib);
+uint32_t dc_vu1n_sd_offc(void);
+int dc_vu1n_sd_drop(dc_vu1_t *v, uint32_t top, uint32_t n);
+int dc_vu1n_sd_libdrop(dc_vu1_t *v, uint32_t top, uint32_t n);   /* lib_path's lib_drop (library mode, every w inside) */
+int dc_vu1n_sd_libcull(dc_vu1_t *v, uint32_t top, const float (*cq)[4], const uint32_t *oc, uint32_t n, uint32_t front,
+                       float f16w, const float *K);
 void dc_vu1n_bf_report(void);                                        /* VU1BF: back-face census per program */
 extern uint16_t dc_vu1_cur_prog;                                     /* dc_vu1_progs index of the running chunk */   /* every w inside, x / y beyond: 1 = the TA took it */
 /* Bumped whenever VU1 state a kernel may cache can have changed (translated runs, dc_vu1_init, EE access to VU1 data,

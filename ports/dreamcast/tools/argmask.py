@@ -54,6 +54,33 @@ ARGF = [f'f{n}' for n in range(12, 20)]
 BIT = {r: 1 << i for i, r in enumerate(ARGI + ARGF)}
 FULL = (1 << 16) - 1
 TEXT_END = 0x006FF1E4     # end of the original main text (overlays are separate)
+# libgcc2 DImode helpers (EE GCC: `long` / `long long` are 64-bit; the R5900 has no 64-bit multiply / divide). The EE
+# passes a DImode operand in ONE 64-bit register and returns a DImode / DFmode result in v0; callers hold operands and
+# results in 64-bit registers and use them through 64-bit arithmetic (daddu / dsubu / dsrl) that the sd / dsrl32 rules
+# below do not follow: b112 translated __udivdi3 / __umoddi3 with 32-bit operands and results (newlib vfprintf printed
+# wrong digits or looped for %u >= 2^31, %d INT_MIN and %l; the timer math of 0x663FE0), __floatdisf with a 32-bit
+# operand and __fixunsdfdi with a 32-bit result. Forced here: (wide argument registers, 64-bit v0). Identified by code;
+# the libgcc2 text is 0x686360-0x688050 (fp-bit follows at 0x688548). DI shifts, negation and compares are native EE
+# instructions (no __ashldi3 / __negdi2 / __cmpdi2); __fixsfdi-class 0x686688 and the inner entries 0x687288 /
+# 0x687968 / 0x688050 have no caller. tests/asm_c/test_di64.sh, run_sprintf_host.sh.
+# decomp C/C++ callers that declare a parameter 32-bit where the wider argument evidence (below) would forward a 64-bit
+# one (tools/audit/wide_callers.py): these functions keep their rows. The callers pass an `int`, and the translated
+# body widens nothing from it.
+DECOMP_NARROW = {0x002D3D90: 's29_func_002D3B10: func_002D3D90(void*, int, F*, void*, int, int) -> t0 to 0x2D4230 a1',
+                 0x002D3E10: 's29_func_002D3B10 / s29_func_002D3B80: func_002D3E10(void*, int, F*, void*, int, int)'}
+DI64 = {0x00686360: (('a0', 'a1'), True, '__muldi3 (mult / multu1 / madd of the halves)'),
+        0x006863B0: (('a0',), True, '__floatdidf (dsra32 a0 -> 0x689008 * 2^32 + unsigned low word)'),
+        0x00686448: (('a0',), False, '__floatdisf (sticky rounding: a0 + 0x7FF...; float result in v0)'),
+        0x00686510: (('a0',), True, '__fixunsdfdi (double a0 -> u64; caller 0x65A048 dsubu on v0)'),
+        0x00686618: (('a0',), True, '__fixdfdi (sign test, `j 0x686510`)'),
+        0x00686798: (('a0', 'a1'), True, '__divdi3 (negates both operands and the quotient)'),
+        0x006868C0: (('a0', 'a1'), True, 'udivmoddi4 core of __divdi3'),
+        0x00686F88: (('a0', 'a1'), True, '__moddi3 (negates the dividend and the remainder)'),
+        0x006870B8: (('a0', 'a1'), True, 'udivmoddi4 core of __moddi3'),
+        0x00687780: (('a0', 'a1'), True, '__udivdi3 (a2 = 0, `j 0x687798`)'),
+        0x00687798: (('a0', 'a1'), True, 'udivmoddi4 core of __udivdi3 (__clz_tab 0x0082E6C8, divu steps)'),
+        0x00687E60: (('a0', 'a1'), True, '__umoddi3 (a2 = sp, `ld v0, 0(sp)`)'),
+        0x00687E80: (('a0', 'a1'), True, 'udivmoddi4 core of __umoddi3 (remainder through a2)')}
 DATA_END = 0x00872C00
 STORE = {'sw', 'sd', 'sb', 'sh', 'sq', 'swc1', 'sdc1', 'swl', 'swr', 'sdl', 'sdr', 'sqc2', 'cache', 'pref',
          'mtc0', 'mthi', 'mtlo', 'mthi1', 'mtlo1', 'ctc1', 'ctc2', 'qmtc2', 'mtsab', 'mtsah',
@@ -328,16 +355,17 @@ def main():
                     jkey[n] = ('s', sl) if sl is not None and sl < nslot else 'cb'
         succ[ds] = dss; isds[ds] = 1
     # ---- ARGMASK_FIXED=<file of `func_XXXXXXXX ni nf`>: functions the link defines natively (decomp C/C++ with a
-    # prototype, SDK aliases; gamelink's native-prototype rows, src/prof/patches/argmask_proto.patch). What runs at such
-    # an address reads exactly that row of the translated register file and nothing else (its own calls are native),
-    # so its entry is fixed to the row instead of the MIPS body's liveness.
+    # prototype, SDK aliases; written by tools/gamelink.py, ARGMASK_FIXED_TXT). What runs when such an address is CALLED
+    # reads exactly that row of the translated register file and nothing else (its own calls are native). Liveness
+    # only (the worklist below): every call edge to the entry (jal / j delay slot, vtable-slot and callback unions) goes
+    # to a proxy node holding the row. The entry's own node keeps the MIPS body, so its row (min'd with the prototype by
+    # gamelink) and any other flow into that address (fall-through, branch, a call's return point) stay the original's
+    # liveness. May-def, 64-bit and v0 analyses keep the unmodified graph.
     fixed = {}
     if os.environ.get('ARGMASK_FIXED'):
         for l in open(os.environ['ARGMASK_FIXED']):
             q = l.split()
             if len(q) >= 3 and q[0].startswith('func_') and int(q[0][5:], 16) in fset: fixed[int(q[0][5:], 16)] = (int(q[1]), int(q[2]))
-        for a, (ni, nf) in fixed.items():
-            n = ix(a); use[n] = bits(ARGI[:ni] + ARGF[:nf]); dfn[n] = 0; succ[n] = ()
     preds = [[] for _ in range(total)]
     for n in range(total):
         for s in succ[n]: preds[s].append(n)
@@ -393,20 +421,38 @@ def main():
         if MDOUT:   # may-def summary per function (16 bits: a0-a3 t0-t3 f12-f19), consumed by mips2c (build-xlate review X3)
             with open(MDOUT, 'w') as fh:
                 for k, a in enumerate(addrs): fh.write(f'func_{a:08X} {md[k]:04x}\n')
+    # ---- ARGMASK_FIXED: liveness graph with the call edges to fixed entries redirected to their proxy nodes
+    lsucc, lpreds, luse, ldfn, ltot, nred = succ, preds, use, dfn, total, 0
+    if fixed:
+        prox = {}
+        luse = list(use); ldfn = list(dfn); lsucc = list(succ)
+        for a, (ni, nf) in sorted(fixed.items()):
+            prox[ix(a)] = len(luse); luse.append(bits(ARGI[:ni] + ARGF[:nf])); ldfn.append(0); lsucc.append(())
+        for p in range(total):
+            if not any(x in prox for x in succ[p]): continue
+            if CBNODE <= p < OVB: call = True                       # callback / vtable-slot unions: calls
+            elif isds[p] and p >= 1 and dec[p - 1][0] in ('jal', 'j'): call = True   # delay slot of a direct call / jump
+            else: call = False
+            if not call: continue
+            lsucc[p] = tuple(prox[x] if x in prox and x != p + 1 else x for x in succ[p])   # p + 1: a jal's return point
+            nred += sum(1 for x in succ[p] if x in prox and x != p + 1)
+        ltot = len(luse); lpreds = [[] for _ in range(ltot)]
+        for n in range(ltot):
+            for x in lsucc[n]: lpreds[x].append(n)
     # ---- worklist least fixed point
-    live = [0] * total; live[FULLNODE] = use[FULLNODE]; rmn = {d for d, _ in retmask}
-    work = list(range(total)); inw = bytearray(b'\1') * total
+    live = [0] * ltot; live[FULLNODE] = luse[FULLNODE]; rmn = {d for d, _ in retmask}
+    work = list(range(ltot)); inw = bytearray(b'\1') * ltot
     while work:
         n = work.pop(); inw[n] = 0
         o = 0
         if retmask and n in rmn:
-            for s in succ[n]: o |= live[s] & retmask.get((n, s), -1)
+            for s in lsucc[n]: o |= live[s] & retmask.get((n, s), -1)
         else:
-            for s in succ[n]: o |= live[s]
-        v = use[n] | (o & ~dfn[n])
+            for s in lsucc[n]: o |= live[s]
+        v = luse[n] | (o & ~ldfn[n])
         if v != live[n]:
             live[n] = v
-            for p in preds[n]:
+            for p in lpreds[n]:
                 if not inw[p]: inw[p] = 1; work.append(p)
     # ---- incoming stack args: mips2c's rule (a translation copies its incoming area only when its code reads at or
     # above its own frame). Extent: the inventory extent; when that has no `jr ra` (mid-function / tail-call entry)
@@ -476,13 +522,32 @@ def main():
     # with sd/sdl/sdr/sq, or dsrl32/dsra32 of it, directly or through register copies (daddu/or x, a, zero; callee-saved
     # copies survive calls), or when it is forwarded unchanged to a callee that reads it wide (least fixed point).
     # Scan: linear from the entry over the function extent (superset of paths; defs kill aliases).
+    # Wider evidence (i23): any right shift (dsrl / dsra / dsrlv / dsrav: upper bits reach the low word), a right shift
+    # of a dsll'ed copy (0x659DE0 takes a double: dsll a1, 1; dsrl32 = its exponent), and the code past an
+    # unconditional `b` with the callee-saved copies (0x5496A0 stores its 64-bit key and value with sd there). It marks
+    # only functions that are not indirect-call targets (data words, code-built addresses): an indirect call passes one
+    # u32 slot per register unless src/game/wide_indirect.txt (tools/audit/jalr_wide.py) lists the target, so a new
+    # wide row there would shift its arguments. Those keep the b127 rule, and so does DECOMP_NARROW (below).
+    # Tail-call entries (`j` targets outside the inventory, rows below) are entries too: each is scanned over its
+    # extent up to the next inventory start, so a 64-bit argument read there (0x687798, the udivmoddi4 core that
+    # __udivdi3 0x687780 jumps to) makes the entry and, by forwarding, its callers wide.
+    assert isinstance(taken, set)
+    itaken = set(taken)   # indirect-call targets (wider evidence not applied, see above)
+    tails = sorted({t for mn, ops, t in dec[:N] if mn == 'j' and t is not None and B.BASE <= t < TEXT_END
+                    and t not in fset and t not in excl})
+    tailset = set(tails)
+    ents = [(a, min(addrs[k + 1] if k + 1 < len(addrs) else TEXT_END, a + 0x10000)) for k, a in enumerate(addrs)]
+    for t in tails:
+        k = bisect.bisect_right(addrs, t)
+        ents.append((t, min(addrs[k] if k < len(addrs) else TEXT_END, t + 0x10000)))
     MOVE = {'daddu', 'or', 'dadd'}
+    RSH = ('dsrl', 'dsra', 'dsrlv', 'dsrav', 'dsrl32', 'dsra32')
     CALLEE_SAVED = {'s0', 's1', 's2', 's3', 's4', 's5', 's6', 's7', 'fp'}
-    wide = {}; fwd = {}
-    for k, a in enumerate(addrs):
+    wide = {}; fwd = {}; widex = {}; fwdx = {}
+    for a, end in ents:
         # whole extent (<= 0x10000, as inargs): a 0x800 window missed 64-bit uses past +2 KiB of long functions
-        end = min(addrs[k + 1] if k + 1 < len(addrs) else TEXT_END, a + 0x10000)
         al = {r: r for r in ARGI}; wd = set(); fw = []; b = a; stop = None
+        hx = {}; pastb = False; wdx = set(); fwx = []   # hx: dsll'ed argument copies; pastb: past an unconditional b
         # stores below the register save area go to the outgoing argument area: EABI stack args (9+) take 8-byte
         # slots written with sd whatever their type
         save_lo = min([M.num(ops[1].split('(')[0]) for mn, ops, t in (dec[ix(x)] for x in range(a, min(end, a + 64), 4))
@@ -505,74 +570,136 @@ def main():
             if mn in ('sd', 'sdl', 'sdr', 'sq') and ops and ops[0] in al and not (
                     len(ops) == 2 and ops[1].endswith('(sp)') and M.num(ops[1].split('(')[0]) < save_lo
                     and M.num(ops[1].split('(')[0]) not in local
-                    and not (tmin is not None and M.num(ops[1].split('(')[0]) >= tmin)): wd.add(al[ops[0]])
-            if mn in ('dsrl32', 'dsra32') and len(ops) > 1 and ops[1] in al: wd.add(al[ops[1]])
+                    and not (tmin is not None and M.num(ops[1].split('(')[0]) >= tmin)): (wdx if pastb else wd).add(al[ops[0]])
+            if mn in ('dsrl32', 'dsra32') and len(ops) > 1 and ops[1] in al: (wdx if pastb else wd).add(al[ops[1]])
+            if mn in RSH and len(ops) > 1 and ops[1] in al: wdx.add(al[ops[1]])
+            if mn in RSH and len(ops) > 1 and ops[1] in hx: wdx.add(hx[ops[1]])
             if stop is None and mn in ('jal', 'j', 'jr', 'jalr', 'b'): stop = b + 4   # acts after its delay slot
             # defs (delay slot included before the transfer takes effect)
             if not (mn in STORE or mn in COND or mn in ('b', 'j', 'jal', 'jr', 'jalr') or not ops):
                 d, ismem = toks(ops[0])
                 if not ismem:
                     d = d[0]
-                    if mn in MOVE and len(ops) == 3 and 'zero' in ops[1:] and (ops[1] if ops[2] == 'zero' else ops[2]) in al:
-                        al[d] = al[ops[1] if ops[2] == 'zero' else ops[2]]
-                    else: al.pop(d, None)
+                    c = (ops[1] if ops[2] == 'zero' else ops[2]) if mn in MOVE and len(ops) == 3 and 'zero' in ops[1:] else None
+                    sh = ops[1] if mn in ('dsll', 'dsllv') and len(ops) > 1 else None
+                    if c is not None and c in al: al[d] = al[c]; hx.pop(d, None)
+                    elif c is not None and c in hx: hx[d] = hx[c]; al.pop(d, None)
+                    elif sh is not None and (sh in al or sh in hx): hx[d] = al[sh] if sh in al else hx[sh]; al.pop(d, None)
+                    else: al.pop(d, None); hx.pop(d, None)
             if b == stop:
                 pm, pops, pt = dec[ix(b - 4)]
                 if pm in ('jal', 'j') and pt is not None:
-                    fw.append((pt, {r: al[r] for r in ARGI if r in al}))
-                if pm in ('jr', 'j') or (pm == 'b'): break
-                if pm in ('jal', 'jalr'):   # caller-saved registers are dead after the call
-                    al = {r: v for r, v in al.items() if r in CALLEE_SAVED}
+                    (fwx if pastb else fw).append((pt, {r: al[r] for r in ARGI if r in al}))
+                if pm in ('jr', 'j'): break
+                if pm == 'b': pastb = True
+                if pm in ('jal', 'jalr', 'b'):   # caller-saved registers are dead after the call (and taken as
+                    # unknown past an unconditional branch, where the callee-saved copies are kept)
+                    al = {r: v for r, v in al.items() if r in CALLEE_SAVED}; hx = {r: v for r, v in hx.items() if r in CALLEE_SAVED}
                 stop = None
             b += 4
-        st = sorted(ARGI.index(x) for x in wd)   # varargs prologue spills a_k..t3 with sd: not wide (before propagation)
-        if 't3' in wd and len(st) >= 3 and st == list(range(st[0], 8)): wd = set()
-        wide[a] = wd; fwd[a] = fw
+        va = lambda x: 't3' in x and len(x) >= 3 and sorted(ARGI.index(r) for r in x) == list(range(min(ARGI.index(r) for r in x), 8))
+        if va(wd): wd = set()   # varargs prologue spills a_k..t3 with sd: not wide (before propagation)
+        if va(wd | wdx): wdx = set()
+        wide[a] = wd; fwd[a] = fw; widex[a] = wdx - wd; fwdx[a] = fwx
+    for a, (regs, _, _) in DI64.items():   # libgcc2 DImode helpers: forced (DI64)
+        if a in wide: wide[a] |= set(regs)
+    def fixpoint(w, fw):
+        changed = True
+        while changed:
+            changed = False
+            for a, _ in ents:
+                for c, m in fw[a]:
+                    for cr, ours in m.items():
+                        if cr in w.get(c, ()) and ours not in w[a]: w[a].add(ours); changed = True
+        return w
+    wide = fixpoint(wide, fwd)
+    # wider evidence: the function's own code (its sinks, its arguments passed past a `b`) and forwarding to callees
+    # wide by it (least fixed point), except into indirect-call targets and DECOMP_NARROW (decomp C/C++ callers that
+    # declare the forwarded parameter 32-bit; tools/audit/wide_callers.py, docs/ABI_AUDIT.md section 40). The alarm
+    # chain 0x6592D8 -> 0x664190 a0 -> 0x663EB8 a1 -> 0x663DA8 a1 forwards 147.456 MHz cycle counts that pass 2^31 after
+    # 14.6 s; 0x311A10 -> 0x3115B0 a double; 0x6B7968 -> 0x6B81C8 -> 0x65FDD8.
+    guard = itaken | set(DECOMP_NARROW)
+    old = {a: set(v) for a, v in wide.items()}
+    for a in wide:
+        if a not in guard: wide[a] = wide[a] | widex[a]
     changed = True
     while changed:
         changed = False
-        for a in addrs:
-            for c, m in fwd[a]:
+        for a, _ in ents:
+            if a in guard: continue
+            for c, m in fwd[a] + fwdx[a]:
                 for cr, ours in m.items():
                     if cr in wide.get(c, ()) and ours not in wide[a]: wide[a].add(ours); changed = True
+    nwx = sum(1 for a in wide if wide[a] != old[a])
     # ---- 64-bit returns (fp-bit doubles come back in ONE 64-bit v0; the translated ABI returned u32). A function
     # returns wide when a caller reads the upper half of its v0 after the call (sd/sq/sdl/sdr, dsrl32/dsra32, or v0
-    # passed on as a wide argument of the next call), or when it returns, unchanged, the v0 of a callee whose result
-    # is read wide (least fixed point over `jal g ... jr ra` with v0 intact). mips2c then defines it with a u64 return
+    # passed on as a wide argument of the next call; GCC runtime callees also through 64-bit arithmetic, see GCC_RT), or when it returns, unchanged, the v0 of a callee whose result
+    # is read wide (least fixed point over `jal g ... jr ra` with v0 intact, and over tail calls `j g`). mips2c then defines it with a u64 return
     # and keeps the full v0 at direct call sites; 32-bit callers still see the low word (GCC SH-4: u64 in r0:r1).
-    wret = set(); retfrom = {}
-    for k, a in enumerate(addrs):
+    wret = {a for a, (_, w, _) in DI64.items() if w and a in wide}; retfrom = {}   # DI64: DImode / DFmode v0
+    # GCC runtime (newlib libm 0x673328.., libc, libgcc2; fp-bit 0x688548.. has native softfp rows): `long` / double
+    # live in 64-bit registers there, so a v0 upper half that reaches a 64-bit sink through 64-bit bitwise / add / dsll
+    # ops, a right shift or a callee-saved copy across later calls is a 64-bit result (__ieee754_acos 0x673328:
+    # `jal __ieee754_sqrt 0x6760B0; daddu s4, v0, zero; ... and s4, s4, 0xFFFFFFFF00000000` -> fp-bit, after calls).
+    # MW game code does the same arithmetic on 32-bit ints, and decomp C / native callees return 32 bits: this wider
+    # evidence (wret_x) only marks callees inside the GCC runtime that sdk_map does not replace. Compares are never
+    # evidence (bltz / beq test int results everywhere).
+    GCC_RT = (0x00673328, 0x00688548)
+    UPROP = {'and', 'or', 'xor', 'nor', 'daddu', 'dadd', 'dsubu', 'dsub', 'daddiu', 'daddi', 'dsll', 'dsllv', 'movn', 'movz'}
+    CSAVED = {'s0', 's1', 's2', 's3', 's4', 's5', 's6', 's7', 'fp', 's8'}
+    wret_x = set(); retfrom_x = {}
+    for a, end in ents:
         # whole extent (<= 0x10000): newlib _strtod_r reads ratio()'s double v0 at +0x950 (b16: strtod never converged)
-        end = min(addrs[k + 1] if k + 1 < len(addrs) else TEXT_END, a + 0x10000)
-        b = a; V = None; src = None; stop = None; pend = None
+        # V: register -> {callee: exact}; exact = an unchanged copy of that callee's v0 since its call (the b112 rule)
+        b = a; V = {}; stop = None
+        def mark(srcs, strict=True):
+            for g, ex in srcs.items(): (wret if ex and strict else wret_x).add(g)
         while b < end:
             mn, ops, t = dec[ix(b)]
-            if V is not None:
-                if mn in ('sd', 'sdl', 'sdr', 'sq') and ops and ops[0] in V: wret.add(src)
-                if mn in ('dsrl32', 'dsra32') and len(ops) > 1 and ops[1] in V: wret.add(src)
+            if V:
+                if mn in ('sd', 'sdl', 'sdr', 'sq') and ops and ops[0] in V: mark(V[ops[0]])
+                if mn in ('dsrl32', 'dsra32') and len(ops) > 1 and ops[1] in V: mark(V[ops[1]])
+                if mn in ('dsrl', 'dsra', 'dsrlv', 'dsrav') and len(ops) > 1 and ops[1] in V: mark(V[ops[1]], False)
             if stop is None and mn in ('jal', 'j', 'jr', 'jalr', 'b'): stop = b + 4
-            if V is not None and not (mn in STORE or mn in COND or mn in ('b', 'j', 'jal', 'jr', 'jalr') or not ops):
+            if V and not (mn in STORE or mn in COND or mn in ('b', 'j', 'jal', 'jr', 'jalr') or not ops):
                 d, ismem = toks(ops[0])
                 if not ismem:
                     d = d[0]
-                    if mn in MOVE and len(ops) == 3 and 'zero' in ops[1:] and (ops[1] if ops[2] == 'zero' else ops[2]) in V: V.add(d)
-                    else: V.discard(d)
-                if not V: V = None
+                    if mn in MOVE and len(ops) == 3 and 'zero' in ops[1:]:
+                        c = ops[1] if ops[2] == 'zero' else ops[2]
+                        if c in V: V[d] = V[c]
+                        else: V.pop(d, None)
+                    elif mn in UPROP:
+                        vals = ops[1:2] if mn in ('dsll', 'dsllv', 'daddiu', 'daddi', 'movn', 'movz') else ops[1:]
+                        u = {g: False for r in vals if r in V for g in V[r]}
+                        if mn in ('movn', 'movz') and d in V: u.update({g: False for g in V[d]})   # conditional write
+                        if u: V[d] = u
+                        else: V.pop(d, None)
+                    else: V.pop(d, None)
             if b == stop:
                 pm, pops, pt = dec[ix(b - 4)]
-                if V is not None and pm in ('jal', 'j') and pt is not None and V & wide.get(pt, set()): wret.add(src)
-                if V is not None and pm == 'jr' and pops and pops[0] == 'ra' and 'v0' in V: retfrom.setdefault(a, set()).add(src)
-                if pm in ('jal',) and pt is not None: V = {'v0'}; src = pt
-                elif pm in ('jalr',): V = None
-                elif pm in ('jr', 'j', 'b'): V = None
+                if V and pm in ('jal', 'j') and pt is not None:
+                    for r in wide.get(pt, ()):
+                        if r in V: mark(V[r])
+                if V and pm == 'jr' and pops and pops[0] == 'ra' and 'v0' in V:
+                    for g, ex in V['v0'].items(): (retfrom if ex else retfrom_x).setdefault(a, set()).add(g)
+                if pm == 'j' and pt is not None and (pt in fset or pt in tailset): retfrom.setdefault(a, set()).add(pt)   # tail call
+                if pm in ('jal', 'jalr'):
+                    V = {r: {g: False for g in x} for r, x in V.items() if r in CSAVED}
+                    if pm == 'jal' and pt is not None: V['v0'] = {pt: True}
+                elif pm in ('jr', 'j', 'b'): V = {}
                 stop = None
             b += 4
+    rt_ok = lambda g: GCC_RT[0] <= g < GCC_RT[1] and g not in excl
+    wret |= {g for g in wret_x if rt_ok(g)}
     changed = True
     while changed:
         changed = False
         for a in list(wret):
             for g in retfrom.get(a, ()):
                 if g not in wret: wret.add(g); changed = True
+            for g in retfrom_x.get(a, ()):
+                if g not in wret and rt_ok(g): wret.add(g); changed = True
     # ---- v0 keepers (column 6 'k', docs/ABI_AUDIT.md section 35). The EE leaves v0 alone across a call to code that never
     # writes it (hand-written VU0 leaves such as func_005B6DE8: callers keep a pointer in v0 over the jal); the
     # translated call assigns `r_v0 = callee()` and a translated callee returns its own (zeroed) r_v0. A function keeps
@@ -624,12 +751,12 @@ def main():
     # function) and gamelink generates func_<t> on demand, so a `j` target outside the inventory can be a separate
     # translated function. Without a row it is defined and called with 8+8. Every such target gets its node's
     # liveness as row (the callers' rows already flow through it; a target that stays a label in its function is an
-    # unused name). Columns 4-6 keep the row-less behaviour: publishes dc_mips_argsp, no 64-bit argument or return.
-    tails = sorted({t for mn, ops, t in dec[:N] if mn == 'j' and t is not None and B.BASE <= t < TEXT_END
-                    and t not in fset and t not in excl})
+    # unused name). Column 4 keeps the row-less rule (dc_mips_argsp published); columns 5-6 come from the scans above.
     for t in tails:   # column 4: the same rule up to the next inventory start (mips2c's callee guard checks it)
         ni, nf = counts(live[ix(t)]); k = bisect.bisect_right(addrs, t)
-        lines.append(f'func_{t:08X} {ni} {nf} {inargs(None, t, min(addrs[k] if k < len(addrs) else TEXT_END, t + 0x10000))} -\n')
+        wd = ','.join(r for r in ARGI[:ni] if r in wide[t]) or '-'   # columns 5-6: scanned like inventory entries
+        lines.append(f'func_{t:08X} {ni} {nf} {inargs(None, t, min(addrs[k] if k < len(addrs) else TEXT_END, t + 0x10000))} {wd}'
+                     + (' w' if t in wret else '') + '\n')
     # vtable-slot call sites (ARGMASK_VSITES_OUT, build-xlate/REVIEW.md B53-A): `J <jalr address> <slot>` for every
     # main-text jalr argmask resolves to a slot union, `S <slot> <overlay members 0/1> <member addresses>` per slot. gamelink
     # unions the members' effective column 4 (linked code) and lets mips2c skip dc_mips_argsp where no member reads it.
@@ -729,12 +856,12 @@ def main():
         with open(os.environ['ARGMASK_VSITES_OUT'], 'w') as fh: fh.write(''.join(vl))
     txt = ''.join(lines)
     if not os.path.exists(out) or open(out).read() != txt: open(out, 'w').write(txt)
-    print(f'argmask: {sum(1 for a in addrs if wide[a])} functions take 64-bit register arguments; {len(wret & set(addrs))} return 64-bit v0; '
+    print(f'argmask: {sum(1 for a in addrs if wide[a])} functions take 64-bit register arguments ({nwx} by the wider evidence); {len(wret & set(addrs))} return 64-bit v0; '
           f'{len(keepv0 - excl)} keep v0')
     print(f'argmask: {len(addrs)} functions, avg {si / len(addrs):.2f} int + {sf / len(addrs):.2f} float args (was 8+8), '
           f'{full} all-live; jalr unknown/vtable {nt[0]}/{nt[1]}, jr table/other {nt[2]}/{nt[3]}; {len(starts)} vtables; '
           f'{len(ovl)} overlays ({total - OVB} nodes): {len(slotn)} of {nslot} vtable slots reach overlay code, {len(tnodes)} overlay entries address-taken'
-          + ('; ARGMASK_CLOBBER' if CLOBBER else '') + (f'; {len(fixed)} fixed rows' if fixed else '') + (f'; {len(tails)} tail-call entries' if tails else ''))
+          + ('; ARGMASK_CLOBBER' if CLOBBER else '') + (f'; {len(fixed)} fixed rows, {nred} call edges to them' if fixed else '') + (f'; {len(tails)} tail-call entries' if tails else ''))
 
 if __name__ == '__main__':
     main()

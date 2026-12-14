@@ -1,8 +1,9 @@
 /* zrtest: DC-side check of the SH-4 zram codec paths against the C reference (src/mem/dc_zram.c included).
  * Pages: synthetic patterns (zero runs, fills, offsets 1-3, short and long matches, sparse words in noise) plus real
  * game data embedded at build time (ZT_DATA: a file whose 64 KiB pages are used, e.g. PSDATA.BIN or COLD.BIN).
- * Per page: C compress -> C decode and asm decode must both give the page back; asm compress (when present) must give
- * the same bytes as C compress. Prints TEST lines and the time per page of each path. */
+ * Per page: compress -> C decode and asm decode must both give the page back; the compressor (lz_seg_sh4 inside) must
+ * give the same bytes, refusals and hash table as its all-C twin (lz_compress_n_c) from the same starting table, also on
+ * 160 more pages at 4 caps (compress_same). Prints TEST lines and the time per page of each path. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -41,10 +42,15 @@ static void synth(uint32_t *w, unsigned kind) {   /* kind >= 5: records */
     }
     }
 }
+#include <arch/mmu.h>
 int main(int argc, char **argv) {
     (void)argc; (void)argv;
+    mmu_init_basic();   /* MMU on, as in the game: Flycast charges memory accesses 5 cycles with it (2 without) */
     uint32_t *pg = memalign(32, DC_ZR_PAGE), *a = memalign(32, DC_ZR_PAGE + 64), *b = memalign(32, DC_ZR_PAGE + 64);
-    uint8_t *z = memalign(32, DC_ZR_MAXLEN), *z2 = memalign(32, DC_ZR_MAXLEN);
+    uint8_t *z = memalign(32, DC_ZR_MAXLEN), *z2 = memalign(32, DC_ZR_MAXLEN), *z3 = memalign(32, DC_ZR_MAXLEN);
+    uint64_t tc_ref = 0;
+    unsigned nsame = 0, ndiff = 0, nrefc = 0;
+    static uint16_t ht0[1u << HB], ht1[1u << HB];   /* the hash table is carried between pages: both runs start from the same one */
     uint64_t tc = 0, td_c = 0, td_a = 0, zbytes = 0, tsub_c = 0, tsub_d = 0, sub_bytes = 0;
     unsigned nsub = 0, nsub_ref = 0, oks = 1;
     unsigned npg = 0, nz = 0, okd = 1, oka = 1, guard = 1;
@@ -58,10 +64,21 @@ int main(int argc, char **argv) {
 #ifdef ZT_DATA
         else memcpy(pg, zt_data + (t - 40) * DC_ZR_PAGE, DC_ZR_PAGE);
 #endif
+        memcpy(ht0, ht, sizeof ht);
+        memset(z, 0x5A, DC_ZR_MAXLEN); memset(z3, 0x5A, DC_ZR_MAXLEN);   /* compaction keeps the 0-3 bytes below the first control byte */
         uint64_t t0 = timer_ns_gettime64();
         uint32_t n = lz_compress((const uint8_t *)pg, z, DC_ZR_MAXLEN);
         uint64_t t1 = timer_ns_gettime64();
         npg++;
+        if (probe_ok(pg)) {   /* the compressor with the C search, same starting table: the same bytes, refusals and table */
+            memcpy(ht1, ht, sizeof ht); memcpy(ht, ht0, sizeof ht);
+            uint64_t t2 = timer_ns_gettime64();
+            uint32_t n3 = lz_compress_n_c((const uint8_t *)pg, N_W, z3, DC_ZR_MAXLEN);
+            uint64_t t3 = timer_ns_gettime64();
+            if (n3 == n && !memcmp(z3, z, n) && !memcmp(ht, ht1, sizeof ht)) nsame++;
+            else { if (!ndiff) printf("INFO page %u: C-search output %lu B, SH-4 search %lu B\n", t, (unsigned long)n3, (unsigned long)n); ndiff++; }
+            if (n) tc_ref += t3 - t2;
+        }
         if (!n) continue;
         nz++; tc += t1 - t0; zbytes += n;
         printf("INFO page %u: %lu B\n", t, (unsigned long)n);
@@ -77,7 +94,11 @@ int main(int argc, char **argv) {
         /* page patch sub-blocks (dc_lz_compress_n / _decompress_n): 4 KiB at a time into the restored page, neighbours untouched */
         for (unsigned sb = t % 3; sb < 16; sb += 5) {
             const uint8_t *sp = (const uint8_t *)(pg + sb * 1024);
+            memcpy(ht0, ht, sizeof ht);
+            memset(z2, 0x5A, 8192); memset(z3, 0x5A, 8192);
             t0 = timer_ns_gettime64(); uint32_t m = dc_lz_compress_n(sp, 4096, z2, 8192); t1 = timer_ns_gettime64();
+            memcpy(ht1, ht, sizeof ht); memcpy(ht, ht0, sizeof ht);
+            { uint32_t m3 = lz_compress_n_c(sp, 1024, z3, 8192); if (m3 == m && !memcmp(z3, z2, m) && !memcmp(ht, ht1, sizeof ht)) nsame++; else ndiff++; }
             if (!m) { nsub_ref++; continue; }
             nsub++; tsub_c += t1 - t0; sub_bytes += m;
             memcpy(a, pg, DC_ZR_PAGE); memset(a + sb * 1024, 0x5A, 4096);
@@ -92,8 +113,34 @@ int main(int argc, char **argv) {
            (unsigned long)(nsub ? tsub_c / 1000u / nsub : 0), (unsigned long)(nsub ? tsub_d / 1000u / nsub : 0));
     CHECK("sub_block", oks && nsub > 0, "nsub %u", nsub);
     printf("INFO compressed bytes total %lu\n", (unsigned long)zbytes);
-    printf("INFO pages %u compressed %u (real %u); per page: compress %lu us, decode C %lu us, asm %lu us\n", npg, nz, nreal,
-           (unsigned long)(nz ? tc / 1000u / nz : 0), (unsigned long)(nz ? td_c / 1000u / nz : 0), (unsigned long)(nz ? td_a / 1000u / nz : 0));
+    printf("INFO pages %u compressed %u (real %u); per page: compress %lu us (all-C twin %lu us), decode C %lu us, asm %lu us\n", npg, nz, nreal,
+           (unsigned long)(nz ? tc / 1000u / nz : 0), (unsigned long)(nz ? tc_ref / 1000u / nz : 0), (unsigned long)(nz ? td_c / 1000u / nz : 0),
+           (unsigned long)(nz ? td_a / 1000u / nz : 0));
+    {   /* more pages for the comparison only: records of other shapes, long literal runs and long matches (extension
+         * bytes), every cap path (refusal at an output check, no room for a token), carried tables */
+        static const uint32_t caps[4] = { DC_ZR_MAXLEN, 16384, 6144, 2048 };
+        for (unsigned v = 0; v < 160; v++) {
+            if (v < 120) synth(pg, 40 + v);
+            else for (unsigned i = 0; i < 16384;) {   /* random / zero / repeat runs of up to 600 words */
+                uint32_t r = xr(), len = 1 + (xr() % 600), kind = r & 3;
+                for (uint32_t k = 0; k < len && i < 16384; k++, i++)
+                    pg[i] = kind == 0 ? xr() : kind == 1 ? 0 : kind == 2 && i >= 300 ? pg[i - 300] : (r & 0xFFFF0000u) + k;
+            }
+            for (unsigned c = 0; c < 4; c++) {
+                memcpy(ht0, ht, sizeof ht);
+                memset(z, 0x5A, DC_ZR_MAXLEN); memset(z3, 0x5A, DC_ZR_MAXLEN);
+                uint32_t n = lz_compress_n((const uint8_t *)pg, N_W, z, caps[c]);
+                unsigned why = dc_lz_why, est = dc_lz_est;
+                memcpy(ht1, ht, sizeof ht); memcpy(ht, ht0, sizeof ht);
+                uint32_t n3 = lz_compress_n_c((const uint8_t *)pg, N_W, z3, caps[c]);
+                if (n3 == n && !memcmp(z3, z, n) && !memcmp(ht, ht1, sizeof ht) && (n || (why == dc_lz_why && est == dc_lz_est))) nsame++;
+                else { if (ndiff < 8) printf("INFO var %u cap %lu: C %lu B, SH-4 %lu B\n", v, (unsigned long)caps[c], (unsigned long)n3, (unsigned long)n); ndiff++; }
+                if (!n) nrefc++;
+            }
+        }
+    }
+    printf("INFO SH-4 vs C compressor: %u outputs the same, %u differ (%u refused)\n", nsame, ndiff, nrefc);
+    CHECK("compress_same", nsame > 0 && !ndiff, "same %u differ %u", nsame, ndiff);
     CHECK("decode_c", okd, "-");
     CHECK("decode_asm", oka, "-");
     CHECK("decode_asm_no_overrun", guard, "-");

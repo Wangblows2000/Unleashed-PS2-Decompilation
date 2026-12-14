@@ -241,15 +241,51 @@ static inline __attribute__((always_inline)) void vif1_packet(const uint32_t *w,
     }
     vif_stream(1, w, nwords, 0);
 }
+/* VIF1 codes whose only effect here is their count (dc_vu1.c: NOP in dc_vu1_vif1_run; MSKPATH3, MARK, FLUSHE, FLUSH,
+ * FLUSHA in vif_cmd, synchronous model): bit cmd, cmd < 32 */
+#define VIF1_COUNT_ONLY ((1u << 0x00) | (1u << 0x06) | (1u << 0x07) | (1u << 0x10) | (1u << 0x11) | (1u << 0x13))
+static inline __attribute__((always_inline)) int vif1_count_only(uint32_t cmd) { return cmd < 32 && ((VIF1_COUNT_ONLY >> cmd) & 1); }
+/* A TTE tag's two VIFcodes (tag + 2, the 16-byte aligned tag's upper 64 bits) in the normal state: count-only codes and
+ * DIRECT / DIRECTHL in place, exactly as dc_vu1_vif1_run + vif_stream take them (DIRECT: the qwords owed are the tag's
+ * packet, nothing to align at tag + 4); any other second code through vif1_packet alone (the first changed nothing it
+ * reads). The game's DMA chains are ~3,400 tags per frame (g132 DR), 63 % ref tags with NOP + DIRECT: each paid a
+ * dc_vu1_vif1_run call for its NOP and a vif_stream call for its DIRECT, then a vif_stream call for the payload. */
+static inline __attribute__((always_inline)) void vif1_tag(const uint32_t *tag) {
+    vif_state_t *s = &vifs[1];
+    const uint32_t c1 = tag[3], m0 = (tag[2] >> 24) & 0x7F, m1 = (c1 >> 24) & 0x7F;
+    if (__builtin_expect(!(s->direct | s->need) && vu1_ready && vif1_count_only(m0), 1)) {
+        st.vif[m0]++;
+        if (vif1_count_only(m1)) { st.vif[m1]++; return; }
+        if ((m1 & 0x7E) == 0x50) { st.vif[m1]++; s->direct = (c1 & 0xFFFF) ? (c1 & 0xFFFF) : 65536; return; }
+        vif1_packet(tag + 3, 1);
+        return;
+    }
+    vif1_packet(tag + 2, 2);
+}
+/* A VIF1 DMA packet of qwc > 0 qwords: DIRECT qwords still owed go to the GIF in place (vif_stream's first case, without
+ * its call), the rest as vif1_packet */
+static inline __attribute__((always_inline)) void vif1_data(const uint32_t *w, uint32_t qwc) {
+    vif_state_t *s = &vifs[1];
+    const uint32_t d = s->direct;
+    if (d) {
+        const uint32_t q = qwc < d ? qwc : d;
+        st.direct_qw += q; dc_gs_gif_stream((const uint64_t *)w, q);
+        s->direct = d - q;
+        if (q == qwc) return;
+        w += 4 * q; qwc -= q;
+    }
+    vif1_packet(w, qwc * 4);
+}
 static inline __attribute__((always_inline)) void dma_data(int ch, uint32_t addr, uint32_t qwc) {
     if (!qwc) return;
     const void *p = dma_ptr(addr);
     st.bytes[ch] += qwc * 16;
-    if (ch == 2) dc_gif_stream((const uint64_t *)p, qwc);
-    else if (ch == 1) vif1_packet((const uint32_t *)p, qwc * 4);
+    if (ch == 2) dc_gs_gif_stream((const uint64_t *)p, qwc);
+    else if (ch == 1) vif1_data((const uint32_t *)p, qwc);
     else vif_stream(0, (const uint32_t *)p, qwc * 4, 0);
 }
-static void dma_run(int ch) {
+/* out of line (dc_hw_w32's other registers keep a small frame); ch 1 (VIF1, the game's chains) is its own copy */
+static inline __attribute__((always_inline)) void dma_chain(const int ch) {
     uint32_t base = 0x10008000u + ch * 0x1000u;
     uint32_t chcr = R10(base), mod = (chcr >> 2) & 3, tte = (chcr >> 6) & 1;
     st.kicks[ch]++;
@@ -260,8 +296,8 @@ static void dma_run(int ch) {
         const uint32_t *tag = (const uint32_t *)dma_ptr(tadr);
         uint32_t qwc = tag[0] & 0xFFFF, id = (tag[0] >> 28) & 7, irq = tag[0] >> 31, addr = tag[1];
         st.tags++; st.tag_id[id]++;
-        if (ch < 2 && tte) { if (ch) vif1_packet(tag + 2, 2); else vif_stream(0, tag + 2, 2, 0); }   /* VIF receives the
-                                                                                     * tag's upper 64 bits as VIFcodes */
+        if (ch < 2 && tte) { if (ch) vif1_tag(tag); else vif_stream(0, tag + 2, 2, 0); }   /* VIF receives the tag's
+                                                                                          * upper 64 bits as VIFcodes */
         uint32_t next = tadr + 16;
         switch (id) {
         case 0: dma_data(ch, addr, qwc); goto done;                                  /* refe */
@@ -278,6 +314,7 @@ static void dma_run(int ch) {
 done:
     R10(base + 0x30) = tadr;
 }
+static __attribute__((noinline)) void dma_run(int ch) { if (ch == 1) dma_chain(1); else dma_chain(ch); }
 
 /* ---------------- register access ---------------- */
 static uint32_t ps2_timer_count(int t) {

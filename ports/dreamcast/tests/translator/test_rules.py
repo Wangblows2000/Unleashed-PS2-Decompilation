@@ -416,6 +416,11 @@ try:
     check('cmp32: movz on the v0 of a 32-bit callee is 32-bit, movn on an ld result 64-bit',
           has('if ((u32)r_v0 == 0) r_a3 = r_s0;') and has('if (r_t0 != 0) r_a3 = r_s0;'))
     check('cmp32: bne of two proven registers', has('int bc = ((u32)r_s0 != (u32)r_a1);'))
+    decl = next((l for l in lines if 'dc_sx r_' in l), '')
+    n32 = set(decl.split('dc_sx', 1)[1].split(';')[0].replace(',', ' ').split()) if decl else set()
+    check('sx32: registers sign-extended after every write are 32-bit images (s0: entry-valued restore, v1 slt, a3 movz/movn)',
+          {'r_s0', 'r_v1', 'r_a1', 'r_a3', 'r_sp'} <= n32, decl[:200])
+    check('sx32: ld / likely ld / 64-bit-return v0 keep u64 images', not n32 & {'r_t0', 'r_a2', 'r_v0'}, decl[:200])
     saved = mips2c.CMP32; mips2c.CMP32 = False
     try: mips2c.translate_file(src, dst0)
     finally: mips2c.CMP32 = saved
@@ -425,6 +430,47 @@ try:
     if CXXC:
         r = subprocess.run([CXXC, '-Os', '-m4-single', '-ml', '-w', '-c', dst, '-o', dst + '.o'], capture_output=True, text=True)
         check('cmp32: generated unit compiles (sh-elf-g++)', r.returncode == 0, r.stderr[-300:])
+finally:
+    shutil.rmtree(tmp); mips2c.MASKS.clear(); mips2c.WIDE.clear(); mips2c.WRET.clear()
+# --- 11b. 32-bit register images: the dsll32 / dsra32 sign-extension pair is one sext32 write (its shifted intermediate
+# is never observable), the zero-extension pair stays 64-bit, an untranslated COP0 read (trap) writes no register ---
+ASMX = """#include "common.h"
+extern "C" asm void t_sx32(void) {
+    ld t0, 0x0(a0)
+    dsll32 v1, t0, 0
+    dsra32 v1, v1, 0
+    dsll32 t1, t0, 0
+    dsrl32 t1, t1, 0
+    mfc0 t2, Reserved25
+    sd t1, 0x8(a0)
+    sw v1, 0x10(a0)
+    sw t2, 0x14(a0)
+    jr ra
+    nop
+}
+extern "C" asm void t_sx32w(void) {
+    addiu v0, zero, 0x1
+    j ext_w
+    nop
+}
+"""
+tmp = tempfile.mkdtemp()
+try:
+    src = os.path.join(tmp, 't_sx32_00100300.cpp'); dst = os.path.join(tmp, 'outx.cpp')
+    open(src, 'w').write(ASMX)
+    mips2c.FUNCS = set(); mips2c.MASKS.clear(); mips2c.WIDE.clear(); mips2c.WRET.clear()
+    mips2c.MASKS.update({'ext_w': (0, 0, 0)}); mips2c.WRET.update({'ext_w', 't_sx32w'})
+    mips2c.translate_file(src, dst); out = open(dst).read(); lines = out.splitlines()
+    wdecl = out.split('t_sx32w(', 1)[1].split('dc_sx', 1)[1].split(';')[0] if 'dc_sx' in out.split('t_sx32w(', 1)[-1] else ''
+    check('sx32: a u64-returning function keeps v0 u64 (its tail call returns the callee\'s 64-bit v0)', 'r_v0' not in wdecl, wdecl[:120])
+    decl = next((l for l in lines if 'dc_sx r_' in l), '')
+    n32 = set(decl.split('dc_sx', 1)[1].split(';')[0].replace(',', ' ').split()) if decl else set()
+    check('sx32: dsll32 / dsra32 pair -> one sign extension, a 32-bit image', 'r_v1 = (u64)(s64)(s32)r_t0;' in out and 'r_v1' in n32, decl[:200])
+    check('sx32: zero-extension pair and ld keep u64 images; trapped mfc0 leaves t2 32-bit', not n32 & {'r_t0', 'r_t1'} and 'r_t2' in n32)
+    CXXC = shutil.which('sh-elf-g++')
+    if CXXC:
+        r = subprocess.run([CXXC, '-Os', '-m4-single', '-ml', '-w', '-c', dst, '-o', dst + '.o'], capture_output=True, text=True)
+        check('sx32: generated unit compiles (sh-elf-g++)', r.returncode == 0, r.stderr[-300:])
 finally:
     shutil.rmtree(tmp); mips2c.MASKS.clear(); mips2c.WIDE.clear(); mips2c.WRET.clear()
 # delay-slot label: the slot is also reached by a (likely) jump whose annulled-otherwise slot loads a1 -> its slt stays 64-bit
@@ -567,6 +613,7 @@ F = {B0: [jal(G), NOP, jal(H), NOP, JR, NOP],                                   
      G: [r3(0x21, 't3', 'zero', 'zero'), JR, NOP], H: [r3(0x21, 'v0', 't3', 'zero'), JR, NOP],   # G writes t3
      B0 + 0x180: [i(5, 'zero', 'a0', 1), r3(0x2D, 'a3', 'zero', 'zero'), r3(0x21, 'v0', 'a3', 'zero'), JR, NOP],   # Bf
      Q: [r3(0x21, 'v0', 'a0', 'zero'), JR, NOP], RR: [r3(0x21, 'v0', 't0', 'zero'), JR, NOP],
+     B0 + 0x1D0: [i(4, 'zero', 'a0', (H - (B0 + 0x1D4)) >> 2), NOP, JR, NOP],   # F5: branches (not calls) into H
      **{B0 + 0x240 + 0x20 * k: [i(0x23, 'v0', 'a0', 0), i(0x23, 't9', 'v0', 8 + 4 * k), (R['t9'] << 21) | (31 << 11) | 9, NOP, JR, NOP]
         for k in range(3)},   # V, V2, V3: vcalls of slots 0, 1, 2
      B0 + 0x2A0: [jal(0x140040), NOP, JR, NOP],   # F4: calls overlay code OVF directly
@@ -648,7 +695,9 @@ if os.path.exists(vpy):
     f = rows['0f']
     if f != d:   # the file under test has ARGMASK_FIXED
         check('argmask fixed: a natively defined callee reads only its row (H 1 0: caller F1 and slot-1 vcall V2 read a0)',
-              (f.get('00100140'), f.get('00100000'), f.get('00100260')) == ((1, 0), (1, 0), (1, 0)), str((f.get('00100140'), f.get('00100000'), f.get('00100260'))))
+              (f.get('00100000'), f.get('00100260')) == ((1, 0), (1, 0)), str((f.get('00100000'), f.get('00100260'))))
+        check('argmask fixed: call edges only -- H keeps its MIPS row, a branch into H (F5) keeps H\'s body (t3)',
+              (f.get('00100140'), f.get('001001D0'), d.get('001001D0')) == ((8, 0), (8, 0), (8, 0)), str((f.get('00100140'), f.get('001001D0'), d.get('001001D0'))))
     else: print('info argmask: ARGMASK_FIXED not in the file under test')
 else: print('info argmask: ~/src/venv/bin/python (rabbitizer) missing, section 14 skipped')
 shutil.rmtree(tmp, ignore_errors=True)
@@ -836,6 +885,57 @@ if hasattr(gamelink, 'ovl_thunk_asm'):
               and w(0xE8D14) == (3 << 26) | (0x53B870 >> 2), [hex(c) for c in calls])
     else: print('info ovl: orig/SLUS_218.46 missing, loader disassembly check skipped')
 else: print('info ovl: tools/audit/patches/ovl_gamelink.patch not in the gamelink under test')
+
+# 18. implicit constructors of (formerly) polymorphic classes (tools/mwabi.py, docs/ABI_AUDIT.md section 41): a class
+# with virtuals and no user-declared constructor, default-constructed in the unit (new X(), X x;, as a member or base),
+# and default-constructible (Vec: member without a default constructor, only copied -> none) gets a default constructor
+# storing its MW vtable address; without it `new X()` value-initialised __mwvp to 0
+# (CSoundSq, t107_func_0035FAF0: null+8 call in its Squirrel release hook). Host g++ compiles and runs the output.
+vpy = os.path.expanduser('~/src/venv/bin/python')
+if os.path.exists(vpy) and shutil.which('g++'):
+    tmp = tempfile.mkdtemp()
+    try:
+        csv = os.path.join(tmp, 'vt.csv'); src = os.path.join(tmp, 'imp.cpp'); dst = os.path.join(tmp, 'imp.out.cpp')
+        open(csv, 'w').write('class_symbol,vtable_address\n__vt__4Snd0,0x00854D20\n__vt__4Base,0x00800010\n'
+                             '__vt__4Derv,0x00800020\n__vt__4Memb,0x00800030\n__vt__4User,0x00800040\n__vt__3Vec,0x00800050\n')
+        open(src, 'w').write(
+            'class Snd0 { public: virtual void v0(); };\n'
+            'class Base { public: virtual void f(); int b; };\n'
+            'class Derv : public Base { public: virtual void g(); };\n'
+            'class Memb { public: virtual void h(); };\n'
+            'struct Hold { int k; Memb m[2]; };\n'
+            'class User { public: User(int); virtual void u(); Memb m; };\n'
+            'User::User(int) {}\n'
+            'class Copy { public: virtual void c(); };\n'
+            'void Snd0::v0() {} void Base::f() {} void Derv::g() {} void Memb::h() {} void User::u() {} void Copy::c() {}\n'
+            'void *mk_snd() { return new Snd0(); }\n'
+            'void *mk_derv() { return new Derv; }\n'
+            'void *mk_hold() { return new Hold(); }\n'
+            'void *mk_user() { return new User(1); }\n'
+            'void cp(Copy *a, Copy *b) { *a = *b; }\n'
+            'struct NoDf { NoDf(const NoDf &o); int x; };\n'
+            'class Vec { public: virtual void w(); NoDf v; };\n'
+            'struct Trio { Vec a; Trio(const Trio &o); };\n'
+            'NoDf::NoDf(const NoDf &o) : x(o.x) {} void Vec::w() {} Trio::Trio(const Trio &o) : a(o.a) {}\n')
+        r = subprocess.run([vpy, os.path.join(PORT, 'tools', 'mwabi.py'), src, dst, f'--vtables={csv}'], capture_output=True, text=True)
+        out = open(dst).read() if r.returncode == 0 else ''
+        check('mwabi implicit ctor: Snd0/Derv/Memb get one, Base too (base of Derv), User/Copy/Hold/Vec not',
+              all(f'{n}() {{' in out for n in ('Snd0', 'Derv', 'Memb', 'Base')) and 'Copy() {' not in out
+              and 'Hold() {' not in out and 'User() {' not in out and 'Vec() {' not in out, r.stderr.strip()[-300:])
+        main = dst + '.main.cpp'
+        open(main, 'w').write(open(dst).read() + '\n#include <cstdio>\n#include <cstdint>\n'
+            'extern "C" void dc_mw_null_slot(const void *, const void *, int, const char *) {}\n'
+            'static unsigned vp(void *p) { return (unsigned)(uintptr_t)*(void **)p; }\n'
+            'int main() { Hold *h = (Hold *)mk_hold(); User *u = (User *)mk_user();\n'
+            '  printf("%x %x %x %x %x\\n", vp(mk_snd()), vp(mk_derv()), vp(&h->m[0]), vp(&h->m[1]), vp(&u->m)); return 0; }\n')
+        exe = os.path.join(tmp, 'imp')
+        c = subprocess.run(['g++', '-w', '-o', exe, main], capture_output=True, text=True)
+        run = subprocess.run([exe], capture_output=True, text=True).stdout.split() if c.returncode == 0 else []
+        check('mwabi implicit ctor: host run stores the MW vtables (new X(), new D, members of new Hold(), member of User(int))',
+              run == ['854d20', '800020', '800030', '800030', '800030'], run or c.stderr.strip()[-300:])
+    finally:
+        shutil.rmtree(tmp)
+else: print('info mwabi implicit ctor: ~/src/venv/bin/python (libclang) or g++ missing, section 18 skipped')
 
 print(f'{len(FAILS)} failures')
 sys.exit(1 if FAILS else 0)

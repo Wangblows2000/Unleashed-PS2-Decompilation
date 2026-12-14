@@ -397,17 +397,27 @@ static void zr_unkeep(region_t *r, uint32_t page) {     /* resident page: free i
     r->czh[page] = 0;
 }
 static uint32_t kage;                   /* census: copies dropped for age (kept_trim) */
+static int32_t rd16 = 1024 * 16;        /* reuse distance of the restores (stores since the page's eviction, capped at 1023),
+                                         * EMA 1/8, x16: in a cyclic working set over the pool, the cycle's excess (kept_frame) */
+static unsigned kept_oldest(uint32_t *blocks) {          /* the frame whose copy was kept longest ago, if KEEP_AGE+ stores
+                                                         * ago (~0u: none); *blocks += the store blocks of every aged copy */
+    unsigned best = ~0u; uint16_t ba = 0;
+    for (unsigned i = 0; fkt && i < zn; i++) {
+        uint32_t own = fown[i];
+        if (own == NOWN) continue;
+        const region_t *q = &reg[own >> 16];
+        uint16_t h = q->kind == K_ANON && q->ashift == 16 && q->czh && q->apt[own & 0xFFFFu] ? q->czh[own & 0xFFFFu] : 0;
+        if (!h || h == DC_ZR_ZERO) continue;
+        uint16_t a = (uint16_t)(zs.stored - fkt[i]);
+        if (a < KEEP_AGE) continue;
+        if (blocks) *blocks += (dc_zr_len(h) + DC_ZR_BLOCK - 1u) / DC_ZR_BLOCK + (pth[h] ? (dc_zr_len(pth[h]) + DC_ZR_BLOCK - 1u) / DC_ZR_BLOCK : 0u);
+        if (a >= ba) { ba = a; best = i; }
+    }
+    return best;
+}
 static void kept_trim(uint32_t need) {                  /* aged copies out, oldest first, until need more bytes fit (IRQs off) */
     while (fkt && zs.kbytes + need > KEEP_MAX) {
-        unsigned best = ~0u; uint16_t ba = 0;
-        for (unsigned i = 0; i < zn; i++) {
-            uint32_t own = fown[i];
-            if (own == NOWN) continue;
-            const region_t *q = &reg[own >> 16];
-            if (q->kind != K_ANON || q->ashift != 16 || !q->czh || !q->czh[own & 0xFFFFu] || !q->apt[own & 0xFFFFu]) continue;
-            uint16_t a = (uint16_t)(zs.stored - fkt[i]);
-            if (a >= KEEP_AGE && a >= ba) { ba = a; best = i; }
-        }
+        unsigned best = kept_oldest(NULL);
         if (best == ~0u) return;
         zr_unkeep(&reg[fown[best] >> 16], fown[best] & 0xFFFFu);
         kage++;
@@ -502,8 +512,10 @@ static uint32_t anon_frame_raw(void) {                   /* one 64 KiB frame (P1
 }
 static uint32_t sp_shrink(void);
 static uint32_t zr_squeeze(void);
+static int kept_frame(void);
 static uint32_t anon_frame_opt(void) {                  /* a frame for optional work (prefetch, AD): the clock, the slabs */
     uint32_t f = anon_frame_raw();
+    if (!f && fown && kept_frame()) f = anon_frame_raw();   /* aged retained copies before any page */
     if (!f && fown) f = zr_reclaim();                    /* the coldest ANON page goes to the compressed store */
     if (!f && fown) f = sp_shrink();                     /* nothing else to take: a slab's parts go back to their blobs */
     return f;
@@ -1194,6 +1206,7 @@ static uint32_t zr_restore(region_t *r, uint32_t off, int purge, int pf) {   /* 
          * anon_evict never takes a max-count page. Relative to the pool: with a working set far over it, every page would
          * qualify and the counts would mean nothing */
         uint16_t d = r->aes && r->aes[page] ? (uint16_t)(zs.stored - r->aes[page]) : 0xFFFFu;
+        if (!pf && d != 0xFFFFu) rd16 += ((int32_t)(d > 1023u ? 1023u : d) * 16 - rd16) >> 3;
         fown[fidx(f)] = ((uint32_t)(r - reg) << 16) | page;
         if (pf) fref[fidx(f)] = FR_PF | 2 * FR_CNT1;
         else if (!fprot) fref[fidx(f)] = FR_REF | (d < zn / 2 ? FR_CNT : d < 2 * zn ? FR_CNT1 : 0);
@@ -1630,6 +1643,34 @@ static uint32_t zr_squeeze(void) {
 #define ZC_SLACK 48u                    /* free blocks (1.5 zframes) before anon_evict compacts: 16+ stay free after the reap */
 static void (*bg_mid)(unsigned v);       /* tests: called between the compress and the commit */
 static inline uint32_t frames_free(void) { return (abytes - aused) / DC_VM_FRAME + nafree; }
+/* Aged copies give way to frames (i18b). g84 DR steady play: the cyclic working set was 2-3 frames over the pool while
+ * 37 retained copies (509 KiB, 8 frames of zram) sat on pages resident since their restore, unused (clean +0 / changed
+ * +0-4 per 2 s): every eviction a 3.5-4 ms compress of a page wanted back within 16 stores, + a 1.4 ms restore. A copy
+ * saves 3-4 ms only if its page is evicted again; a frame stops the cycle. So before the clock compresses a page for a
+ * frame (fault path, anon_evict), copies kept KEEP_AGE+ stores ago go, oldest first, until the holes let dc_zr_compact
+ * empty a zframe (ZC_SLACK free blocks) or a drop empties one: that frame goes back to the pool (afree). Only when the
+ * aged copies and the free blocks reach ZC_SLACK (no copy dropped for nothing) and, as zframes, the cycle's excess (rd16:
+ * a page comes back after the excess's other evictions): a cycle far over the pool (a load, deltatest's pressure) gets
+ * nothing from a few frames and its copies make most of its evictions cheap. Costs the block moves of one zframe (at
+ * most 31 x 2 KiB). 1 = a frame freed. IRQs off. */
+static uint32_t kfr, kfd;                /* census: frames made this way, copies dropped for them */
+static int kept_frame(void) {
+    uint32_t blk = dc_zr_free_blocks(), na0 = nafree;
+    if (!dc_zr_frames() || dc_zr_excl() || kept_oldest(&blk) == ~0u || blk < ZC_SLACK) return 0;   /* no pool zframe / a VRAM
+                                                         * yield running (dc_vm_zv_yield): nothing to compact */
+    if (blk / (DC_VM_FRAME / DC_ZR_BLOCK) < (uint32_t)(rd16 + 8) >> 4) return 0;   /* fewer frames than the cycle's excess */
+    for (;;) {
+        if (dc_zr_free_blocks() >= ZC_SLACK && dc_zr_compact()) for (uint32_t zf; (zf = dc_zr_reap()); ) afree[nafree++] = zf | 0x80000000u;
+        if (nafree > na0) break;
+        unsigned i = kept_oldest(NULL);
+        if (i == ~0u) break;
+        zr_unkeep(&reg[fown[i] >> 16], fown[i] & 0xFFFFu);   /* zr_drop reaps a zframe it empties */
+        kfd++;
+    }
+    if (nafree == na0) return 0;
+    kfr++; anon_used_update();
+    return 1;
+}
 static int ready_cb(kthread_t *t, void *d) { (void)d; return t != thd_current && t->state == STATE_READY && t->prio < PRIO_MAX; }
 static int bg_yield(void) {                     /* dc_lz_yield during anon_evict's compress: another thread wants the CPU and a
                                                  * frame is still free (with none, finishing beats a fault-path store) */
@@ -1678,12 +1719,14 @@ static void *anon_evict(void *a) {
                 continue;
             }
             if (!ff) {                                   /* no frame for the compress output: one store with IRQs off */
+                if (kept_frame()) { irq_restore(o); continue; }   /* aged retained copies before any page */
                 if ((x = zr_reclaim())) { afree[nafree++] = x | 0x80000000u; bg.sync++; }
                 irq_restore(o);
                 if (!x) break;
                 continue;
             }
             if ((x = zr_reclaim_(&v, &h1))) { afree[nafree++] = x | 0x80000000u; bg.cheap++; irq_restore(o); continue; }
+            if (v != ~0u && kept_frame()) { irq_restore(o); continue; }   /* a full compress next: aged retained copies first */
             uint32_t own = v != ~0u ? fown[v] : NOWN, f = (uint32_t)(uintptr_t)apool + (v << 16), sf = own != NOWN ? anon_frame_raw() : 0;
             int spv = own != NOWN && sp_ok(&reg[own >> 16], own & 0xFFFFu);
             bg_v = sf ? v : ~0u; bg_touched = 0;         /* in flight: any change of the frame from now on rejects the commit */
@@ -1798,12 +1841,13 @@ uint32_t dc_vm_vraw_release(uint32_t bytes) {
 /* VRAM zframe of the compressed store back to VRAM (i25, carve; src/mem/dc_zvram.c dc_zvram_release, texture backend,
  * after the raw tier and before L2 code slots): its blocks move to free blocks of the other zframes; a pool frame is
  * added (anon_frame_opt: may store the coldest page) while they lack room. Returns the zframe's VRAM address once it
- * left the store, 0 = none left or no frame (nothing changed but the reaped frames). */
-uint32_t dc_vm_zv_yield(void) {
+ * left the store, 0 = none left or no frame (nothing changed but the reaped frames). at != 0: the zvram zframe at that
+ * address (dc_zvram_release_run: adjacent zframes for one large request), else the emptiest. */
+static uint32_t zv_yield_(uint32_t at) {
     if (!fown) return 0;
     int o = irq_disable();
     uint32_t need = 0, a = 0;
-    for (int k = 0; k < 4 && !(a = dc_zr_vyield(&need)) && need; k++) {
+    for (int k = 0; k < 4 && !(a = at ? dc_zr_vyield_at(at, &need) : dc_zr_vyield(&need)) && need; k++) {
         uint32_t f = anon_frame_opt();
         if (!f) break;
         dc_zr_addframe(f);
@@ -1812,6 +1856,53 @@ uint32_t dc_vm_zv_yield(void) {
     for (uint32_t zf; (zf = dc_zr_reap()); ) afree[nafree++] = zf | 0x80000000u;
     irq_restore(o);
     return a;
+}
+uint32_t dc_vm_zv_yield(void) { return zv_yield_(0); }
+uint32_t dc_vm_zv_yield_at(uint32_t a) { return a ? zv_yield_(a) : 0; }
+/* Lent VRAM (plan item A; src/mem/dc_cold.c play_watch, thread context). g84 DR: 40-44 RAM zframes while the L2-head
+ * slots of the 21 code pages pinned for stage play (1.3 MiB of VRAM) held copies nothing could use until the pins went.
+ * lend: such a slot joins the store as a zframe texture pressure never takes (dc_zr_vlend). migrate: RAM zframes move
+ * into free VRAM, one dc_zr_compact per IRQ-off step (at most 31 x 2 KiB of block moves), their pool frames back to
+ * ANON. reclaim: the lent zframe leaves the store (dc_zr_vtake); its blocks go to free blocks elsewhere, plus free pool
+ * frames above the evictor's reserve, never a compress (no storm at a pause): 0 = no room now, ask again later. */
+static struct { uint32_t lend, migr, take, nroom; } zls;   /* census: lent, zframes migrated, taken back, no room */
+int dc_vm_zr_lend(uint32_t a) {
+    if (!fown || !a) return 0;
+    int o = irq_disable(), ok = dc_zr_vlend(a);
+    irq_restore(o);
+    zls.lend += ok != 0;
+    return ok;
+}
+unsigned dc_vm_zr_migrate(unsigned max) {
+    unsigned n = 0;
+    if (!fown) return 0;
+    while (n < max) {
+        int o = irq_disable();
+        uint32_t vt, vu = dc_zr_vblocks(&vt);
+        int ok = vt - vu >= 16u && !dc_zr_excl() && dc_zr_compact();   /* free VRAM blocks: half a zframe at least */
+        if (ok) { for (uint32_t zf; (zf = dc_zr_reap()); ) afree[nafree++] = zf | 0x80000000u; anon_used_update(); }
+        irq_restore(o);
+        if (!ok) break;
+        n++;
+    }
+    zls.migr += n;
+    return n;
+}
+int dc_vm_zr_reclaim(uint32_t a) {
+    if (!fown || !a) return 0;
+    int o = irq_disable();
+    uint32_t need = 0, got = 0;
+    for (int k = 0; k < 4 && !(got = dc_zr_vtake(a, &need)) && need; k++) {
+        if (frames_free() <= BG_RESERVE) break;          /* the evictor's reserve stays: no compress for this */
+        uint32_t f = anon_frame_raw();
+        if (!f) break;
+        dc_zr_addframe(f);
+    }
+    if (!got) { dc_zr_vabort(); zls.nroom++; } else zls.take++;
+    for (uint32_t zf; (zf = dc_zr_reap()); ) afree[nafree++] = zf | 0x80000000u;
+    anon_used_update();
+    irq_restore(o);
+    return got != 0;
 }
 void dc_vm_zram_report(void) {
     if (!fown) return;
@@ -3037,13 +3128,13 @@ static void *anon_rate(void *a) {
             }
             uint32_t zms = (uint32_t)((cpu - l_cpu) / 1000000u), rms = (uint32_t)((rns - l_rns) / 1000000u);
             printf("anon: rate st %lu rs %lu drop %lu reread %lu /s (%lu/%lu/%lu/%lu in %lu ms) cpu %lu ms/s (zram %lu ms, reread %lu ms,"
-                   " max reread %lu ms) | file pages %u resident %u dropped, frames free %lu, reread fail %lu bad %lu, written %lu, delta %lu (%lu KiB) drops %lu rereads %lu big %lu | kept %lu (%lu KiB) clean re-evictions %lu changed %lu aged out %lu | store %lu pages %lu KiB in %lu zframes, nz %u | refills %lu/s (vector %lu/s) | squeeze %lu (found %lu), re-read waits %lu retries %lu, hot entries %lu (pages kept %lu)\n",
+                   " max reread %lu ms) | file pages %u resident %u dropped, frames free %lu, reread fail %lu bad %lu, written %lu, delta %lu (%lu KiB) drops %lu rereads %lu big %lu | kept %lu (%lu KiB) clean re-evictions %lu changed %lu aged out %lu, %lu for %lu frames (reuse ~%lu) | store %lu pages %lu KiB in %lu zframes, nz %u | refills %lu/s (vector %lu/s) | squeeze %lu (found %lu), re-read waits %lu retries %lu, hot entries %lu (pages kept %lu)\n",
                    (unsigned long)((st - l_st) * 1000u / ms), (unsigned long)((rs - l_rs) * 1000u / ms), (unsigned long)((dr - l_dr) * 1000u / ms),
                    (unsigned long)((rr - l_rr) * 1000u / ms), (unsigned long)(st - l_st), (unsigned long)(rs - l_rs), (unsigned long)(dr - l_dr),
                    (unsigned long)(rr - l_rr), (unsigned long)ms, (unsigned long)((zms + rms) * 1000u / ms), (unsigned long)zms, (unsigned long)rms,
                    (unsigned long)(fs.rr_max / 1000000u), fp, fd, (unsigned long)((abytes - aused) / DC_VM_FRAME + nafree), (unsigned long)fs.rr_fail, (unsigned long)fs.rr_bad, (unsigned long)fs.hashmiss,
                    (unsigned long)zs.dcur, (unsigned long)(zs.dbytes >> 10), (unsigned long)fs.ddrops, (unsigned long)fs.drr, (unsigned long)fs.dbig,
-                   (unsigned long)zs.kcur, (unsigned long)(zs.kbytes >> 10), (unsigned long)zs.khit, (unsigned long)zs.kmiss, (unsigned long)kage,
+                   (unsigned long)zs.kcur, (unsigned long)(zs.kbytes >> 10), (unsigned long)zs.khit, (unsigned long)zs.kmiss, (unsigned long)kage, (unsigned long)kfd, (unsigned long)kfr, (unsigned long)((rd16 + 8) >> 4),
                    (unsigned long)zs.pcur, (unsigned long)(zs.bytes >> 10), (unsigned long)dc_zr_frames(), nz,
                    (unsigned long)((ma - l_ma) * 1000u / ms), (unsigned long)((mv - l_mv) * 1000u / ms), (unsigned long)zs.squeeze,
                    (unsigned long)zs.squeezed, (unsigned long)fs.rr_wait, (unsigned long)fs.rr_retry, (unsigned long)fh.add, (unsigned long)fh.kept);
@@ -3104,10 +3195,11 @@ static void *anon_rate(void *a) {
             if (pfs.pf) printf("anon: prefetch %lu (%lu ms) hit %lu wasted %lu\n", (unsigned long)pfs.pf, (unsigned long)(pfs.ns / 1000000u),
                                (unsigned long)pfs.hit, (unsigned long)pfs.waste);
             if (bg.ev | bg.cheap | bg.sync) printf("anon: bg evict: compressed %lu (%lu ms wall, IRQs on; thread cpu %lu ms) cheap %lu sync %lu raced %lu refused %lu yielded %lu, free frames %lu"
-                                                   " | zframes %lu compacted %lu, free blocks %lu | zero-fill backings %lu | TLB flushes: code evictions %lu (saved %lu), commits saved %lu\n",
+                                                   " | zframes %lu compacted %lu, free blocks %lu, lent %lu (migrated %lu, back %lu, no room %lu) | zero-fill backings %lu | TLB flushes: code evictions %lu (saved %lu), commits saved %lu\n",
                                                    (unsigned long)bg.ev, (unsigned long)(bg.ns / 1000000u), (unsigned long)(bg_thd ? thd_get_cpu_time(bg_thd) : 0), (unsigned long)bg.cheap, (unsigned long)bg.sync,
                                                    (unsigned long)bg.raced, (unsigned long)bg.nz, (unsigned long)bg.yield, (unsigned long)frames_free(), (unsigned long)dc_zr_frames(),
-                                                   (unsigned long)bg.compact, (unsigned long)dc_zr_free_blocks(), (unsigned long)bg.zfill, (unsigned long)tfs.done, (unsigned long)tfs.skip, (unsigned long)tfs.bg);
+                                                   (unsigned long)bg.compact, (unsigned long)dc_zr_free_blocks(), (unsigned long)dc_zr_vlent(), (unsigned long)zls.migr, (unsigned long)zls.take,
+                                                   (unsigned long)zls.nroom, (unsigned long)bg.zfill, (unsigned long)tfs.done, (unsigned long)tfs.skip, (unsigned long)tfs.bg);
             if (ad.q) printf("anon: ad queued %lu made %lu refused %lu nofit %lu raced %lu | held %lu (%lu KiB) drops %lu | %lu ms, passes skipped (squeeze) %lu\n", (unsigned long)ad.q,
                              (unsigned long)ad.made, (unsigned long)ad.refused, (unsigned long)ad.nofit, (unsigned long)ad.raced, (unsigned long)ad.cur,
                              (unsigned long)(ad.bytes >> 10), (unsigned long)ad.drops, (unsigned long)ad.ms, (unsigned long)ad.starved);

@@ -26,6 +26,12 @@ BIN2ASM = os.environ.get('GAMELINK_BIN2ASM', '1') == '1'
 VTCSV = os.path.join(PORT, 'src', 'game', 'mw_vtables.csv')
 ARGMASK = os.path.join(PORT, 'build', 'game', 'argmask.txt')
 ARGMASK_EFF = os.path.join(PORT, 'build', 'game', 'argmask_eff.txt')   # argmask.txt + link decisions (mips2c input)
+# Natively defined callees for argmask.py's ARGMASK_FIXED (i30): `func_X ni nf` = the effective row of every address the
+# link defines by a decomp C/C++ function with a 32-bit scalar prototype (native_proto) or by an SDK alias with one
+# (sdk_proto). What runs there reads only that row, so translated callers' liveness stops at it instead of following
+# the MIPS body (computed jalr -> 8+8). Warm start: written from this link, read by the next argmask run; a row the
+# current link no longer backs (address now linked otherwise, wider row) forces an immediate argmask rerun.
+ARGMASK_FIXED_TXT = os.path.join(PORT, 'build', 'game', 'argmask_fixed.txt')
 MAYDEF = os.path.join(PORT, 'build', 'game', 'maydef.txt')   # argmask may-def summaries: mips2c kills stale call arguments (build-xlate/REVIEW.md X3)
 VSITES = os.path.join(PORT, 'build', 'game', 'vsites.txt')   # argmask vtable-slot jalr sites + slot members (B53-A)
 NOSP = os.path.join(PORT, 'build', 'game', 'nosp.txt')       # slot jalr sites no member reads dc_mips_argsp at (mips2c)
@@ -1557,12 +1563,17 @@ def main(roots):
     # longer re-runs argmask (serial: laptop 231 s in b56, 985 s in b53; Deck 273-389 s)
     import hashlib
     ins = [fa, os.path.join(PORT, 'src', 'game', 'sdk_map.txt'), VTCSV] + [os.path.join(HERE, x) for x in ('argmask.py', 'bin2asm.py', 'mips2c.py')]
-    key = hashlib.sha1(b''.join(open(x, 'rb').read() for x in ins[:5]) + argmask_m2c_part(ins[3], ins[5])).hexdigest()
+    fx_used = open(ARGMASK_FIXED_TXT).read() if PROTO_MASKS and os.path.exists(ARGMASK_FIXED_TXT) else ''
+    fixed_used = {int(q[0][5:], 16): (int(q[1]), int(q[2])) for q in (x.split() for x in fx_used.splitlines()) if len(q) >= 3}
+    key = hashlib.sha1(b''.join(open(x, 'rb').read() for x in ins[:5]) + argmask_m2c_part(ins[3], ins[5])
+                       + (b'FIXED\n' + fx_used.encode() if fx_used else b'')).hexdigest()
     kf = ARGMASK + '.key'
     if not all(os.path.exists(x) for x in (ARGMASK, MAYDEF, VSITES, kf)) or open(kf).read() != key:
+        aenv = dict(os.environ, ARGMASK_MAYDEF_OUT=MAYDEF + '.tmp', ARGMASK_VSITES_OUT=VSITES + '.tmp')
+        aenv.pop('ARGMASK_FIXED', None)
+        if fx_used: aenv['ARGMASK_FIXED'] = ARGMASK_FIXED_TXT
         r = subprocess.run([os.path.expanduser('~/src/venv/bin/python'), os.path.join(HERE, 'argmask.py'), ARGMASK, ins[1], fa],
-                           capture_output=True, text=True, env=dict(os.environ, ARGMASK_MAYDEF_OUT=MAYDEF + '.tmp',
-                                                                    ARGMASK_VSITES_OUT=VSITES + '.tmp'))
+                           capture_output=True, text=True, env=aenv)
         for x in (MAYDEF, VSITES):   # rewritten only on change: unchanged summaries keep units cached
             if not r.returncode and (not os.path.exists(x) or open(x).read() != open(x + '.tmp').read()): os.replace(x + '.tmp', x)
         print(r.stdout.strip() or r.stderr.strip()[-300:])
@@ -1679,15 +1690,18 @@ def main(roots):
     # addresses an earlier link resolved to another definition).
     eff, nat, pub = [], 0, 0
     proto_rows = {}; proto_excl = set(); proto_sdk = 0
+    nat_fix = {}; nat_path = {}   # ARGMASK_FIXED rows of this link (natives with a scalar prototype, SDK aliases)
     if PROTO_MASKS and os.path.exists(PROTO_EXCL): proto_excl = {int(x, 16) for x in open(PROTO_EXCL).read().split()}
     for l in open(ARGMASK):
         p = l.split()
-        if PROTO_MASKS and len(p) >= 5 and p[4] == '-' and (p[1] != '0' or p[2] != '0'):
+        # a 0 0 row narrows nothing; it is still evaluated when the argmask run used it as a fixed row (re-check below)
+        if PROTO_MASKS and len(p) >= 5 and p[4] == '-' and (p[1] != '0' or p[2] != '0' or int(p[0][5:], 16) in fixed_used):
             a = int(p[0][5:], 16); ss = srcs_for(a)
             if (a not in sdk and a not in proto_excl and ss and ss[0][1] is None and ss[0][0].startswith(SRC + os.sep)
                     and ss[0][0].endswith('.cpp') and '/families/' not in ss[0][0] and unit_class(ss[0][0])[:2] == (False, False)
                     and f'func_{a:08X}' not in XARGS_NAMES and (pr := native_proto(ss[0][0], a))):
                 ni, nf = min(int(p[1]), pr[0]), min(int(p[2]), pr[1])
+                nat_fix[a] = (ni, nf); nat_path[a] = ss[0][0]
                 if (ni, nf) != (int(p[1]), int(p[2])):
                     l = ' '.join([p[0], str(ni), str(nf)] + p[3:]) + '\n'; proto_rows[a] = ss[0][0]
             p = l.split()
@@ -1708,6 +1722,20 @@ def main(roots):
         for a2, n2 in sorted(sdk.items()):
             if f'func_{a2:08X}' not in have and (pr := sdk_proto(n2)):
                 eff.append(f'func_{a2:08X} {pr[0]} {pr[1]} {1 if sdk_reads_argsp(n2) else 0} -\n'); proto_sdk += 1
+                nat_fix[a2] = (pr[0], pr[1])
+    if PROTO_MASKS:   # ARGMASK_FIXED (i30): the rows the argmask run cut at must still be native and no wider here
+        fx_new = ''.join(f'func_{a:08X} {ni} {nf}\n' for a, (ni, nf) in sorted(nat_fix.items()))
+        fbad = sorted(a for a, (ni, nf) in fixed_used.items() if a not in nat_fix or nat_fix[a][0] > ni or nat_fix[a][1] > nf)
+        if fx_new != fx_used:   # warm start: the next argmask run (key above) uses this link's rows
+            open(ARGMASK_FIXED_TXT + '.tmp', 'w').write(fx_new); os.replace(ARGMASK_FIXED_TXT + '.tmp', ARGMASK_FIXED_TXT)
+        if fbad:   # translations would pass a fixed callee more than its callers' masks assumed: rerun argmask now
+            print(f'gamelink: ARGMASK_FIXED: {len(fbad)} rows no longer backed by a native definition '
+                  f'({", ".join(f"{x:08X}" for x in fbad[:8])}): {os.path.relpath(ARGMASK_FIXED_TXT, PORT)} rewritten, rerunning')
+            nm_save()
+            k = int(os.environ.get('GAMELINK_PROTO_RERUN', '0'))
+            if k >= 3: raise SystemExit('gamelink: ARGMASK_FIXED rows still unbacked after 3 reruns')
+            os.environ['GAMELINK_PROTO_RERUN'] = str(k + 1); sys.stdout.flush(); sys.stderr.flush()
+            os.execv(sys.executable, [sys.executable] + sys.argv)
     # tail calls (B56-S, argmask `T F G` / `R F` lines): a translation leaving through `j G` at its entry sp hands G its
     # caller's dc_mips_argsp (mips2c pubsp), so its callers must publish when G may read stack args (effective column 4,
     # no row = reader) or the jump is computed; fixpoint over thunk chains. Only functions linked as translations
@@ -1778,7 +1806,8 @@ def main(roots):
     if not os.path.exists(M2C_CFG) or open(M2C_CFG).read() != cfg: open(M2C_CFG, 'w').write(cfg)
     print(f'wide returns: {eff.count(" w\n")} translated, {nat} dropped (C/C++ callee); '
           f'stack-arg rows forced to publish (linked code may read dc_mips_argsp): {pub}; '
-          f'native-prototype masks narrowed: {len(proto_rows)} ({len(proto_excl)} excluded), SDK alias rows: {proto_sdk}')
+          f'native-prototype masks narrowed: {len(proto_rows)} ({len(proto_excl)} excluded), SDK alias rows: {proto_sdk}, '
+          f'ARGMASK_FIXED rows: {len(fixed_used)} used, {len(nat_fix)} for the next run')
     # warm start: queue the units the previous run linked (link order). A source basename shared by two units (e.g. a
     # decomp func_X.cpp and the bin2asm func_X.cpp) maps to one generated mips2c/hw path: those stay walk-ordered.
     UL = os.path.join(OUT, 'units.list')
@@ -1977,6 +2006,7 @@ def main(roots):
         for p, i in linked_units: f.write(f'{p}\t{"-" if i is None else i}\t{unit_addr[(p, i)]:08X}\n')
     os.replace(UL + '.tmp', UL)
     fno_weak_fixup(objs, owner_obj, names, defined, undef)
+    proto_rows.update({a: nat_path[a] for a in fixed_used if a in nat_path})   # i30: callers cut at these natives too
     if proto_rows:   # proto_guard: a narrowed row is exact only where the link uses the native definition it was read from
         first = {}   # symbol -> object holding its strong definition (duplicates were weakened: first unit wins)
         for o in objs:

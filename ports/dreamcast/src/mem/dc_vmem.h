@@ -108,10 +108,19 @@ int dc_vm_owns(uint32_t va);                           /* va lies in a DIRECT or
 int dc_vm_resident(uint32_t va);                       /* PAGED page of va is resident in a frame (diagnostics/tests) */
 /* Pin (on) / unpin (off) the frames of the resident PAGED pages in [va, va+size): the clock never takes a pinned frame.
  * Returns the pages pinned / released; a page that is not resident is skipped (touch it, then pin again). At most
- * nframes - DC_VM_PIN_SPARE frames are pinned at a time (the rest serve the other .cold and overlay pages). 10 (i16):
- * with 32 frames 22 pin = the gameplay cluster (~18 pages), its VU1 microcode (2) and the overlay hot pages (1-2). */
-#define DC_VM_PIN_SPARE 10u
+ * nframes - DC_VM_PIN_SPARE frames are pinned at a time (the rest serve the other .cold and overlay pages). 6 (i18):
+ * with 29 frames (dc_cold.h DC_COLD_FRAMES) 23 pin = the gameplay cluster (~18-21 pages), its VU1 microcode (2), the
+ * overlay hot pages (1-2) and dc_cold.c play_hot's pages (pages that keep paging in play); 6 frames rotate for the
+ * unpinned .cold and overlay pages (refills from the VRAM L2, ~0.3 ms each). The frames come from the fixed PAGED pool
+ * (dc_cold_prealloc), not from ANON: a pin costs no RAM, only one of the frames the clock rotates. */
+#define DC_VM_PIN_SPARE 6u
 int dc_vm_pin(uint32_t va, uint32_t size, int on);
+/* Lent VRAM (plan item A, src/mem/dc_cold.c): an L2-head slot (64 KiB, 32-byte aligned) of a code page pinned for stage
+ * play joins the compressed store (lend, 1 = ok); migrate: up to max RAM zframes move into free VRAM, their frames back
+ * to ANON (returns how many); reclaim: the slot leaves the store again, 1 = done, 0 = no room now (no compress). Threads. */
+int dc_vm_zr_lend(uint32_t a);
+unsigned dc_vm_zr_migrate(unsigned max);
+int dc_vm_zr_reclaim(uint32_t a);
 
 /* fatal (unserviceable) fault report. Without a hook: printed, then arch_abort(). A hook (tests) that returns
  * nonzero has repaired the faulting context (e.g. skipped the access) and execution resumes from it. */

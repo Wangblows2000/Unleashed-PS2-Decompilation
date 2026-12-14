@@ -108,3 +108,6 @@
 0x006C4910 dc_cri_sj_unlock_o1        # a0 = 1 -> dc_cri_sj_unlock
 0x006C49A0 dc_cri_sj_unlock_o2        # a0 = 2 -> dc_cri_sj_unlock
 0x006C49D0 dc_cri_sj_unlock_o4        # a0 = 4 -> dc_cri_sj_unlock
+# CRI server handle step (bin2asm 0x006B47A0, 44 bytes: jal 0x6B07E8 (j 0x6C48F8, SJ lock owner 1); jal 0x6B47D0 (a0 =
+# the handle); j 0x6B0800 (j 0x6C4910, SJ unlock owner 1)) -> cri_adxlock_dc.c: idle handles' pairs in one scheduler step.
+0x006B47A0 dc_cri_adx_step            # SJ lock o1; func_006B47D0(a0); SJ unlock o1 (returned)

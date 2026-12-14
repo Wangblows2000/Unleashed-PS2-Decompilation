@@ -857,6 +857,146 @@ static __attribute__((noinline)) uint32_t vif1_one(const uint32_t *w, const uint
         return 1 + dw;
     }
 }
+#if DC_VU1_NATIVE
+/* ---------------------------------------------------------------- stream-direct batches (dc_sd.h, docs/VU1.md) */
+#include "dc_sd.h"
+/* dc_vu1_progs index -> SD handler, looked up on the program's first match (sd_idx 1 once looked up) */
+static dc_sd_fn sd_fn[DC_VU1_MAXPROG];
+static uint8_t sd_idx[DC_VU1_MAXPROG];
+static __attribute__((noinline)) dc_sd_fn sd_find(unsigned s) {
+    sd_idx[s] = 1;
+    if (&dc_sd_nprogs)
+        for (unsigned k = 0; k < dc_sd_nprogs && k < 16; k++) if (dc_sd_progs[k].key == dc_vu1_progs[s].key) { sd_fn[s] = dc_sd_progs[k].fn; break; }
+    return sd_fn[s];
+}
+/* UNPACK code c writes to TOP + k (relative, the game's form: one mask compare; else absolute) */
+static inline int sd_at(const uint32_t c, const uint32_t k) {
+    return (c & 0x83FF) == (0x8000 | k) || (!(c & 0x8000) && (c & 0x3FF) == ((vif.tops_cur + k) & 0x3FF));
+}
+/* a matched batch: the descriptor the handler gets, the handler, its program; out: NOPs (bit 31: shape S), payload words */
+typedef struct { dc_sd_batch_t b; dc_sd_fn fn; uint32_t s, nz, pw; } sd_m_t;
+typedef char sd_m_check[sizeof(void *) != 4 || (offsetof(sd_m_t, b.col) == 12 && offsetof(sd_m_t, b.n) == 20 && offsetof(sd_m_t, b.fmt) == 32
+                         && offsetof(sd_m_t, nz) == 44 && offsetof(sd_m_t, pw) == 48) ? 1 : -1];   /* sd_sh4.s dc_sd_match_p */
+/* [TOP, hi] (qwords) holds a constant the kernels cache (per code: the batch declined) */
+static inline int sd_kc(const uint32_t top, const uint32_t hi) { return hi >= 218 && (top <= 219 || (top <= 731 && hi >= 730) || hi >= 1016); }
+/* shape S (dc_sd.h) at p (the STCYCL 4/4): NOP*, V4-32 (num 2 + 3n) -> TOP with its payload qword-aligned (the header's
+ * first halfword n), NOP*, MSCNT inside [p, e) -> the words through the MSCNT, m's b (but pc), nz (bit 31 set), pw;
+ * 0 = no match */
+static __attribute__((noinline)) uint32_t sd_match_s(const uint32_t *const p, const uint32_t *const e, sd_m_t *const m) {
+    const uint32_t *u = p + 1;
+    while (u < e && !(u[0] & 0x7F000000u)) u++;
+    if (u >= e) return 0;
+    const uint32_t top = vif.tops_cur, cu = u[0], num = (cu >> 16) & 0xFF;
+    if (((cu >> 24) & 0x6F) != 0x6C || num < 5 || (num - 2) % 3 || !sd_at(cu, 0) || top + num > 1024
+        || ((cu & 0x10000000u) && vif.mask) || sd_kc(top, top + num - 1)) return 0;
+    const uint32_t n = (num - 2) / 3, *const d = u + 1;
+    if (((uintptr_t)d & 15) || e - d <= 4 * (ptrdiff_t)num || (d[0] & 0xFFFF) != n) return 0;
+    const uint32_t *q = d + 4 * num;                                   /* NOP*, MSCNT */
+    while (q < e && !(q[0] & 0x7F000000u)) q++;
+    if (q >= e || ((q[0] >> 24) & 0x7F) != 0x17) return 0;
+    m->b = (dc_sd_batch_t){ d, d + 4, d + 8, NULL, NULL, n, top, 0, DC_SD_SHAPE_S };
+    m->nz = 0x80000000u | (unsigned)((u - (p + 1)) + (q - (d + 4 * num))); m->pw = 4 * num;
+    return (uint32_t)(q + 1 - p);
+}
+/* shape P / L (dc_sd.h) at p (the STCYCL 4/4, e - p >= 6): V4-32 n 2 -> TOP, STCYCL 3/1, V3-32 n -> TOP+2, V4-8 / V3-32 /
+ * V3-16 n -> TOP+3, V2-16 / V2-32 n -> TOP+4, NOP*, MSCNT inside [p, e), no masked form under a write mask, the input
+ * clear of the cached constants -> the words through the MSCNT, m's b.hdr tag pos col uv n top fmt, nz, pw; 0 = no
+ * match, ~0 = p[1] not V4-32 n 2 (not P / L).  topm = TOP | (VIF MASK != 0) << 31.  dc_sd_match_p: this (weak), on
+ * SH-4 sd_sh4.s's (the same checks; GCC 15's SH register allocation spilled most of this to the stack: b132 DR,
+ * sd_try 16 ms per frame of self time) */
+static __attribute__((noinline)) uint32_t sd_match_c(const uint32_t *p, const uint32_t *const e, sd_m_t *const m, const uint32_t topm) {
+    const uint32_t top = topm & 0x3FF, c1 = p[1];
+    if (((c1 >> 16) & 0x6FFF) != 0x6C02) return ~0u;
+    if (e - p < 17) return 0;
+    const uint32_t c2 = p[11];
+    if (!sd_at(c1, 0) || (p[10] & 0x7FFFFFFFu) != 0x01000103u || ((c2 >> 16) & 0x6F00) != 0x6800 || !sd_at(c2, 2)) return 0;
+    const uint32_t n = (c2 >> 16) & 0xFF, hi = top + 1 + 3 * n;        /* the last input qword */
+    if (!n || hi > 1023 || sd_kc(top, hi)) return 0;
+    m->b.n = n; m->b.top = top;
+    const uint32_t *q = p + 12 + 3 * n;
+    if (e - q < 3) return 0;
+    uint32_t c = q[0], cm = c1 | c2 | c, fmt;
+    if (!sd_at(c, 3)) return 0;
+    m->b.col = q + 1;
+    {
+        const uint32_t k = (c >> 16) & 0x6FFF;
+        if (k == (0x6E00 | n)) { fmt = (c & 0x4000) ? DC_SD_COL_USN : 0; q += 1 + n; }
+        else if (k == (0x6800 | n)) { fmt = DC_SD_SHAPE_L; q += 1 + 3 * n; }
+        else if (k == (0x6900 | n)) { fmt = DC_SD_SHAPE_L | DC_SD_N16 | ((c & 0x4000) ? DC_SD_N_USN : 0); q += 1 + ((3 * n + 1) >> 1); }
+        else return 0;
+    }
+    if (e - q < 2) return 0;
+    c = q[0]; cm |= c;
+    if (!sd_at(c, 4)) return 0;
+    m->b.uv = q + 1;
+    {
+        const uint32_t k = (c >> 16) & 0x6FFF;
+        if (k == (0x6500 | n)) { fmt |= DC_SD_UV16 | ((c & 0x4000) ? DC_SD_UV_USN : 0); q += 1 + n; }
+        else if (k == (0x6400 | n)) q += 1 + 2 * n;
+        else return 0;
+    }
+    if ((cm & 0x10000000u) && (topm >> 31)) return 0;
+    const uint32_t *r = q;
+    while (r < e && !(r[0] & 0x7F000000u)) r++;
+    if (r >= e || ((r[0] >> 24) & 0x7F) != 0x17) return 0;
+    m->b.fmt = fmt; m->b.hdr = p + 2; m->b.tag = p + 6; m->b.pos = p + 12;
+    m->nz = (unsigned)(r - q); m->pw = (unsigned)(q - p) - 6;          /* payload: [p, q) but its 6 codes */
+    return (uint32_t)(r + 1 - p);
+}
+__attribute__((weak)) uint32_t dc_sd_match_p(const uint32_t *p, const uint32_t *e, sd_m_t *m, uint32_t topm) {
+    return sd_match_c(p, e, m, topm);
+}
+#ifdef DC_VU1_SDCHK
+unsigned dc_vu1_sdchk[2];         /* tests (SH-4 sdview): matches compared, differing (dc_sd_match_p vs sd_match_c) */
+#endif
+/* p at a STCYCL 4/4 whose TPC program m->s has handler m->fn: the whole batch (dc_sd.h shape P / L or S) inside [p, e) and
+ * taken by it -> the words through its MSCNT (m->nz NOPs, bit 31: shape S; m->pw UNPACK payload words), with the VIF /
+ * VU1 state, TOPS / ITOP / DBF and the counters the per-code path leaves (the caller adds the loop's own: STCYCLs,
+ * UNPACKs, NOPs, MSCNT, payload bytes, the snooped CL / WL: P 3 / 1, S 4 / 4); 0 = no match or declined: nothing changed.
+ * Few branches (flycast: a block per branch, its first 3 memory ops 5 cycles each with the MMU); no ctx_check: an SD
+ * handler runs no translated program (VU1CTX: where those run) */
+static __attribute__((noinline)) uint32_t sd_try(const uint32_t *p, const uint32_t *const e, sd_m_t *const m) {
+    if (vif.mode | (e - p < 6) | !dc_vu1_prog_calls[m->s]) return 0;  /* first call: dc_vu1_run logs it */
+    const uint32_t topm = vif.tops_cur | (uint32_t)(vif.mask != 0) << 31;
+#ifdef DC_VU1_SDCHK
+    sd_m_t mc = *m;
+    const uint32_t kc = sd_match_c(p, e, &mc, topm);
+#endif
+    uint32_t k = dc_sd_match_p(p, e, m, topm), cl = 3, wl = 1, st = 3, nu = 4;   /* P: CL / WL, stride, UNPACKs */
+#ifdef DC_VU1_SDCHK
+    dc_vu1_sdchk[0]++;
+    if (k != kc || (k + 1 > 1 && (memcmp(&mc.b, &m->b, offsetof(dc_sd_batch_t, pc)) || mc.b.fmt != m->b.fmt || mc.nz != m->nz
+                                  || mc.pw != m->pw)))
+        dc_vu1_sdchk[1]++;
+#endif
+    if (__builtin_expect(k + 1 <= 1, 0)) {                             /* 0: no match; ~0: S (NOPs, one V4-32 UNPACK)? */
+        if (!k || !(k = sd_match_s(p, e, m))) return 0;
+        cl = 4; wl = 4; st = 1; nu = 1;
+    }
+    const uint32_t t0 = dc_vu1.tops, i0 = dc_vu1.itop, s = m->s;
+    m->b.pc = dc_vu1.tpc & 0x7FF;
+    dc_vu1.tops = m->b.top; dc_vu1.itop = vif.itops;                  /* MSCNT: start_program (the kernel reads TOPS) */
+    dc_vu1_cur_prog = (uint16_t)s;
+#if defined(DC_VU1_PROF) && defined(DC_VU_SH4)
+    const uint64_t prun_ = timer_ns_gettime64(); pp_cur = pp_slot(s);
+#endif
+    const uint32_t fp = fpscr_enter();
+    run_fpscr = fp; in_run = 1;
+    const int r = m->fn(&dc_vu1, &m->b);
+    in_run = 0;
+    fpscr_leave(fp);
+    if (r >= 0) { dc_vu1.tops = t0; dc_vu1.itop = i0; return 0; }    /* declined */
+    vif.dbf ^= 1;
+    vif.tops_cur = (vif.base + (vif.offset & -vif.dbf)) & 0x3FF;
+    vif.cl = cl; vif.wl = wl; vif.fast = 1; vif.st = st;              /* vif_cyc with MODE 0 */
+    dc_vu1_stats.mscal++; dc_vu1_stats.runs++; dc_vu1_stats.native++; dc_vu1_stats.unpack += nu;
+    dc_vu1_prog_calls[s]++;
+#if defined(DC_VU1_PROF) && defined(DC_VU_SH4)
+    { const uint64_t d_ = timer_ns_gettime64() - prun_; pp_cur->runs++; pp_cur->native++; pp_cur->ns += d_; dc_vu1_prof_ns[0] += d_; }
+#endif
+    return k;
+}
+#endif
 uint32_t dc_vu1_vif1_run(const uint32_t *w, uint32_t nwords, unsigned *vifcnt, unsigned *ubytes, unsigned *mbytes,
                          uint32_t *cl, uint32_t *wl) {
     const uint32_t *p = w, *const e = w + nwords;
@@ -881,6 +1021,22 @@ uint32_t dc_vu1_vif1_run(const uint32_t *w, uint32_t nwords, unsigned *vifcnt, u
             }
         } else if (cmd == 0x00) { nn++; p++; continue; }                     /* NOP */
         else if (cmd == 0x01) {                                              /* STCYCL */
+#if DC_VU1_NATIVE
+            if ((code & 0xFFFF) == 0x0404 && dc_vu1_native_on) {           /* STCYCL 4/4: a stream-direct batch? */
+                const uint32_t s = seg_at[dc_vu1.tpc & 0x7FF];
+                dc_sd_fn f;
+                if (s < DC_VU1_MAXPROG && ((f = sd_fn[s]) || (!sd_idx[s] && (f = sd_find(s))))) {
+                    sd_m_t m;
+                    m.fn = f; m.s = s;
+                    const uint32_t k = sd_try(p, e, &m);
+                    if (k) {
+                        if (m.nz >> 31) { *cl = c = 4; *wl = l = 4; ns += 1; nu += 1; }   /* S: STCYCL 4/4, V4-32 */
+                        else { *cl = c = 3; *wl = l = 1; ns += 2; nu += 4; }             /* P: ... STCYCL 3/1, 3 UNPACKs */
+                        nn += m.nz & 0x7FFFFFFFu; ub += 4 * m.pw; vifcnt[0x17]++; p += k; continue;
+                    }
+                }
+            }
+#endif
             if ((code & 0xFF) != vif.cl || ((code >> 8) & 0xFF) != vif.wl) {   /* vif_cyc: a function of CL, WL, MODE */
                 vif.cl = code & 0xFF; vif.wl = (code >> 8) & 0xFF; vif_cyc();
             }
@@ -904,11 +1060,12 @@ void dc_vu1n_bf_report(void) __attribute__((weak));
 void dc_vu1_report(void) {
     const dc_vu1_stats_t *s = &dc_vu1_stats;
     printf("VU1: runs %u native %u fb %u lib %u clip %u direct %u xgkick %u unpack %u mscal %u miss %u progs %u cull %u"
-           " behind %u bf %u (%u tris) | TA tris %u adc %u\n",
+           " libcull %u bf %u (%u tris) | TA tris %u adc %u\n",
            s->runs, s->native, s->native_fallback, s->native_lib, s->lib_clip, s->ta_direct, s->xgkick, s->unpack, s->mscal,
-           s->dispatch_miss, s->progs_used, s->native_cull, s->cull_behind, s->cull_bf, s->cull_bf_tris, s->ta_tris, s->ta_adc);
+           s->dispatch_miss, s->progs_used, s->native_cull, s->cull_lib, s->cull_bf, s->cull_bf_tris, s->ta_tris, s->ta_adc);
 #if DC_VU1_NATIVE
     if (dc_vu1n_bf_report) dc_vu1n_bf_report();    /* weak here: dc_vu1.c alone (tests/vu1 vif1run_eq, unpack_eq) links */
+    if (dc_sd_report) dc_sd_report();
 #endif
 }
 

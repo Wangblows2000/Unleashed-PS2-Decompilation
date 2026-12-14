@@ -58,6 +58,14 @@ build/obj/pvr/%.o: KOS_CFLAGS += -Isrc/pvr -Isrc/platform $(if $(GSDISP),-DDC_GS
 
 build/obj/platform/dc_vu1.o build/obj/platform/dc_vu1_native.o build/obj/platform/dc_mips_rt.o: KOS_CFLAGS += $(if $(filter 1,$(VU1PROF)),-DDC_VU1_PROF)
 build/obj/platform/dc_heapcfg.o: KOS_CFLAGS += $(if $(filter 1,$(HEAPLOG)),-DDC_HEAPLOG)
+# native VU0 macro code: every MUL / ADD a separately rounded fmul / fadd (no fmac), inlined helpers included
+build/obj/platform/dc_drawsub.o: KOS_CFLAGS += -ffp-contract=off
+build/obj/platform/dc_csdfast.o: KOS_CFLAGS += -ffp-contract=off
+build/obj/platform/dc_gamecut.o: KOS_CFLAGS += -ffp-contract=off
+build/obj/platform/dc_hkasample.o: KOS_CFLAGS += -ffp-contract=off
+# game-function natives == the translation, which gamelink builds with -ffp-contract=off -fno-math-errno (madd.s: product
+# rounded, then the add)
+build/obj/platform/dc_gamefast.o: KOS_CFLAGS += -ffp-contract=off -fno-math-errno
 $(SHZ_LIB): third_party/sh4zam.UPSTREAM
 	rm -rf build/third_party/sh4zam
 	kos-cmake -S third_party/sh4zam -B build/third_party/sh4zam -DCMAKE_BUILD_TYPE=Release > /dev/null
@@ -103,6 +111,7 @@ GAME_ROOTS = func_004DEE60 func_004FF610 func_0067CBF8 table:0x00849AF0:0x0084A0
 # main functions the code overlays call (tools/overlays.py roots; the overlay images link against them)
 GAME_ROOTS += func_0053B900 $(shell cat src/game/overlay_roots.txt)   # + the original read dc_overlay_load calls
 GAME_ROOTS += func_006C4A28   # called by src/platform/cri_adxlock_dc.c (CRI SJ owner-mismatch report; its translated caller 0x6C4868 is native)
+GAME_ROOTS += func_006B47D0   # called by src/platform/cri_adxlock_dc.c (CRI server handle test; its translated caller 0x6B47A0 is native)
 build/game/objs.list: src/game/overlay_roots.txt
 # Original functions wrapped (ld --wrap): callers reach __wrap_<f> (platform), which calls the original __real_<f>.
 GAME_WRAPS = func_000D61D0 Heap_Alloc $(if $(filter 1,$(DIAG)),func_00670B98 StartupDump_UpdateLoad func_0010D150 func_00462890 func_000D54F0)
@@ -118,6 +127,8 @@ GAME_WRAPS += arch_abort arch_reboot
 # graphics policy (src/pvr/dc_gfx_policy.h): the displayer draw dispatch 0x000D28B0 (syms.ld aliases func_000D28B0 to
 # it) decides particle / decoration draws per owner class (fixed policy)
 GAME_WRAPS += DisplayerBase_vfunc01
+# and the skinned mesh draws 0x52F570 / 0x522F20, skipped for the character silhouette render state (0x10000)
+GAME_WRAPS += func_0052F570 func_00522F20
 GAME_WRAPS += func_000D57A0 func_000D56E0 func_000D5680   # game heap frees -> ANON frames (src/mem/dc_heaprel.c)
 # game heap best-fit search + frees against a native free-list shadow (no header reads in the walk), heap inits drop
 # it: src/mem/dc_heapshadow.c (the frees go through dc_heaprel.c's wraps above)
@@ -128,6 +139,10 @@ GAME_WRAPS += func_0067B5B0
 # CSD scene map: lower / upper bound by scene name memoised per (tree, name, element count); node insert and the two
 # erases flush it (src/mem/dc_csdmemo.c)
 GAME_WRAPS += func_00285930 func_002859A0 RbTree_InsertNode_U32KeyScenePtr2 func_00285CC0 func_00285E60
+# CsdmProject_GetSceneByKey 0x2843D0 (syms.ld aliases func_002843D0 to it) native: both bounds from one probe keyed by
+# (tree, name pointer) with the name bytes verified, the decomp's RCPtr calls in order; trees and tables in the CSD
+# arena are memoised too (src/mem/dc_csdmemo.c)
+GAME_WRAPS += CsdmProject_GetSceneByKey func_002843D0
 # KOS heap full -> spill arenas carved from the ANON pool (src/mem/dc_kosspill.c; dc_psmem.c reserve 256 KiB smaller)
 GAME_WRAPS += malloc free calloc realloc memalign
 # KOS mm_sbrk prints on every refused increment: the same refusal, silent and counted (i24, src/mem/dc_kosspill.c)
@@ -135,6 +150,33 @@ GAME_WRAPS += mm_sbrk
 # CSD library blocks bound for TEMP -> a never-paged 576 KiB arena (DIRECT, carved from the ANON pool) on a 13th heap
 # descriptor with TEMP's lifetime: the HUD's per-frame project / scene / cast reads stop faulting (src/mem/dc_csdarena.c)
 GAME_WRAPS += func_00222D40
+# game behaviour policy (src/platform/dc_gamecut.c, host test th-gamecut; not exact, docs/ROADMAP_30FPS.md): HUD update
+# CsdDisp_vfunc03 0x3B5FA0 every 2nd steady-play frame with the dt carried (HUD still drawn every frame; vfunc02 starts
+# the full-rate run-in, an outside node rebuild 0x28E420 forces the next update); Havok pool GC 0x1F0DB0 1 in 16
+# steady-play frames (page growth >= 2 forces a run)
+GAME_WRAPS += func_003B5FA0 CsdDisp_vfunc02 func_0028E420 func_001F0DB0
+# EE newlib sprintf 0x681230 / snprintf 0x681140: native exact integer path (c d i o u x X s %, flags, widths,
+# precisions, h; arguments in registers), the rest to the originals (src/platform/dc_sprintf.c, host test th-sprintf)
+GAME_WRAPS += func_00681230 func_00681140
+# gamecut native exact replacements (src/platform/dc_gamefast_gc.c, host test th-gamefast-gc): 0x167170 parameter-set
+# lookup up the parent chain (map<u32, any> find + map<u32, s32> index; not found anywhere: the original)
+GAME_WRAPS += func_00167170
+# draw submission native exact replacements (src/platform/dc_drawsub.c, host test th-drawsub): the NN node-matrix walk
+# 0x51D6D0 with its matrix stack (0x51CD00 / 0x51CD20 / 0x51CD90) and VU0 helpers (copy 0x5182E0, translate 0x5188A0,
+# scale 0x518850, quaternion rotate 0x518590) inline; the VU0 register file is left as the translation leaves it
+GAME_WRAPS += func_0051D6D0 func_0051CD00 func_0051CD20 func_0051CD90 func_005182E0 func_005188A0 func_00518850 func_00518590
+# CSD native exact replacements (src/platform/dc_csdfast.c, host test th-csdfast): per-node channel evaluation 0x28A0A0,
+# node texlist state 0x28C620 (setters inline), scene frame update 0x2896A0 (getters inline)
+GAME_WRAPS += func_0028A0A0 func_0028C620 func_002896A0
+# CRI DTR / SJ / server native exact replacements (src/platform/dc_cridtr.c, host test th-cridtr): DTR event scan of the
+# ADX handles 0x6BF8B8, SJ chunk drain 0x6C4380, SJ GetChunk 0x6C3450 (+ 0x6C34B0 inline), server callbacks 0x6C5078
+GAME_WRAPS += func_006BF8B8 func_006C4380 func_006C3450 func_006C5078
+# NN material setup native exact replacement (src/platform/dc_nnmat.c, host test th-nnmat): 0x52AF30 with its packet
+# entry / GIF tag / GS state / 0x51E4D0 leaves inline
+GAME_WRAPS += func_0052AF30
+# Havok animation sample-and-combine native exact replacement (src/platform/dc_hkasample.c, host test th-hkasample):
+# 0x543FF0 (stack-allocator blocks, pose / weight clears, reference-pose fill inline)
+GAME_WRAPS += func_00543FF0
 GAME_WRAPS += $(if $(filter 1,$(PROF)),func_00681890)   # PROF: strcmp callers of game code, "PROF SC" (src/prof/dc_prof.c)
 # EE scheduling across KOS waits (src/platform/dc_ps2k_thread.c, docs/ABI_AUDIT.md section 31): a token holder that
 # blocks in KOS (cold page-in, disc / DMA / RPC wait) is an EE interrupt window; a mutex wait hands the token on
@@ -171,6 +213,34 @@ GAME_WRAPS += Matrix4_Multiply func_005184C0
 GAME_WRAPS += func_001F7B00
 # 0x109E00 timer-owner tree update with 0xFEA60 / 0x10BBE0 and the no-expiry case of 0x10C0E0 inlined
 GAME_WRAPS += func_00109E00
+# 0x509500 / 0x5096A0 texture-swap list lookups (paged, 10 / 16 callers)
+GAME_WRAPS += func_00509500 func_005096A0
+# 0x5465C0 / 0x5469F0 / 0x547380 Havok wavelet block decode / dequantise / inverse transform (night; bin2asm units)
+GAME_WRAPS += func_005465C0 func_005469F0 func_00547380
+# 0x28C0A0 CSD scene update walk with 0x28C150 / 0x28C200 inlined; 0x28C810 texlist getter fast path (all paged)
+GAME_WRAPS += func_0028C0A0 func_0028C810
+# 0x537B60 DMA packet close (bin2asm unit, 5 draw callers)
+GAME_WRAPS += func_00537B60
+# 0x525A30 GS point / sprite packet build (bin2asm unit)
+GAME_WRAPS += func_00525A30
+# 0x363200 CIdPostOffice switch-box update (decomp, helpers inlined); 0x1F9760 vec3 copy (decomp: movmem call)
+GAME_WRAPS += func_00363200 func_001F9760
+# 0x587280 Havok ray hit path (bin2asm unit; CCollisionFilter thunk chain 0x1F3360 / 0x1F3260 collapsed)
+GAME_WRAPS += func_00587280
+# 0x611EC0 hkp3AxisSweep::castRay (bin2asm unit; marking / scan / DDA native, collector + allocator calls computed)
+GAME_WRAPS += func_00611EC0
+# 0x39BAD0 NNOptMotionObject pose sample, rotation / translation / scale channel helpers and key advances inlined (P10)
+GAME_WRAPS += func_0039BAD0
+# 0x630FE0 hkpMoppAabbVirtualMachine tree walk (bin2asm unit; byte-code switch, query copy-on-write, hit array push)
+GAME_WRAPS += func_00630FE0
+# 0x62F5E0 hkpMoppLongRayVirtualMachine tree walk (bin2asm unit; byte-code switch, ray clipping, recursion, leaf casts)
+GAME_WRAPS += func_0062F5E0
+# 0x5F3840 TtSimulate per-element buffer maximum; 0x5CABB0 batch entity AABB update (bin2asm units, MW -O0 Havok)
+GAME_WRAPS += func_005F3840 func_005CABB0
+# 0x5D46C0 rigid-motion integration (bin2asm unit, MW -O0 Havok; leaves 0x54CCD0 / 0x54F7E0 / 0x54F760 / 0x54F8E0 inlined)
+GAME_WRAPS += func_005D46C0
+# 0x53FD00 wavelet block decode: hkaChunkCache sizing statistics (src/platform/dc_hkachunk.c, "hkachunk:" line)
+GAME_WRAPS += func_0053FD00
 GAME_WRAPS += $(if $(SQCHECK),func_0014B650 func_0014B7D0 func_00122000 func_0030A0C0 func_0030A2B0 func_00308580 func_0013EAD0)
 # Variables gamelink (or mips2c under it) reads: only these re-run it. A new variable that reaches gamelink, exported
 # ones included, goes here too. DIAG/WATCH/SQCHECK/FPUDETECT/DBGRING/WDDUMP/PAD change platform objects and the link
@@ -190,7 +260,7 @@ build/game/objs.list: build/mwret.so tools/gamelink.py tools/passthru_scan.py to
 build/game/stubs.o: build/game/objs.list tools/audit/gen_wide_ind.py src/platform/dc_resolve_memo.h
 	kos-cc -c build/game/stubs.c -o $@
 	python3 tools/audit/gen_wide_ind.py src/game/wide_indirect.txt build/game/wide_ind.c   # docs/ABI_AUDIT.md class 2
-	kos-cc -c -Os build/game/wide_ind.c -o build/game/wide_ind.o
+	kos-cc -c -O2 build/game/wide_ind.c -o build/game/wide_ind.o   # -O2: memo probes and fill budget inline in dc_ic_miss[_w] (P3)
 # fnptr.c (gamelink): game_funcs (PS2 -> SH-4 function, resident) and game_fnptr (code pointers in the data window).
 # game_fnptr goes to the non-loaded section .fnptr_build: the link resolves it (--wrap included), tools/make_psdata.py
 # patches PSDATA.BIN from it, and it costs no RAM (was 166,808 B of .rodata plus a boot loop). make_psdata.py reads
@@ -348,6 +418,39 @@ th-eesched:
 # native game-function replacements (src/platform/dc_gamefast.c) == the translated originals (bin2asm + mips2c)
 th-gamefast:
 	sh tests/asm_c/test_gamefast.sh
+# game behaviour policy (src/platform/dc_gamecut.c) against stub originals, with negative controls
+th-gamecut:
+	sh tests/asm_c/test_gamecut.sh
+test-host: th-gamecut
+# native sprintf / snprintf integer path (src/platform/dc_sprintf.c) == the translated originals and their callees
+th-sprintf:
+	sh tests/asm_c/test_sprintf.sh
+test-host: th-sprintf
+# gamecut native exact replacements (src/platform/dc_gamefast_gc.c) == the translated originals (bin2asm + mips2c)
+th-gamefast-gc:
+	sh tests/asm_c/test_gamefast_gc.sh
+test-host: th-gamefast-gc
+# draw submission native exact replacements (src/platform/dc_drawsub.c) == the translated originals (bin2asm + mips2c;
+# the VU0 helpers from their matched decomp asm)
+th-drawsub:
+	sh tests/asm_c/test_drawsub.sh
+test-host: th-drawsub
+# CSD native exact replacements (src/platform/dc_csdfast.c) == the translated originals (bin2asm + mips2c, game masks)
+th-csdfast:
+	sh tests/asm_c/test_csdfast.sh
+test-host: th-csdfast
+# CRI DTR / SJ / server native exact replacements (src/platform/dc_cridtr.c) == the translated originals
+th-cridtr:
+	sh tests/asm_c/test_cridtr.sh
+test-host: th-cridtr
+# NN material setup native exact replacement (src/platform/dc_nnmat.c) == the translated original
+th-nnmat:
+	sh tests/asm_c/test_nnmat.sh
+test-host: th-nnmat
+# Havok animation sample-and-combine native exact replacement (src/platform/dc_hkasample.c) == the translated original
+th-hkasample:
+	sh tests/asm_c/test_hkasample.sh
+test-host: th-hkasample
 # COLD.BIN pages (src/mem/dc_lzp.c, coldlz.c): synthetic in-place hazards, the last link's .cold image if built, mutants
 th-lzp:
 	sh tests/mem/lzp/host.sh $(wildcard build/COLD.plain)

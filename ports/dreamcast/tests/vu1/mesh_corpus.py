@@ -161,12 +161,15 @@ def norm(v): l = math.sqrt(sum(x * x for x in v)) or 1.0; return [x / l for x in
 def cross(a, b): return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
 
 VP_W, VP_H = 640, 448                                 # viewport (func_00501480: display w/2, -h/2)
-def camera(center, radius, yaw=0.0, pitch=0.25, dist=2.6, fov=55.0):
+def camera(center, radius, yaw=0.0, pitch=0.25, dist=2.6, fov=55.0, turn=0.0):
     """view * projection for the VU: clip x,y in [-w,w], clip w = view depth, clip z = near (z/w = near/depth)"""
     c = list(center)
     d = [math.sin(yaw) * math.cos(pitch), math.sin(pitch), math.cos(yaw) * math.cos(pitch)]
     eye = [c[i] + d[i] * dist * radius for i in range(3)]
-    f = norm([c[i] - eye[i] for i in range(3)]); s = norm(cross(f, [0, 1, 0])); u = cross(s, f)
+    f = norm([c[i] - eye[i] for i in range(3)])
+    if turn:                                          # the view direction turned about the vertical (pi: away from it)
+        ct, st = math.cos(turn), math.sin(turn); f = norm([f[0] * ct + f[2] * st, f[1], -f[0] * st + f[2] * ct])
+    s = norm(cross(f, [0, 1, 0])); u = cross(s, f)
     V = [[s[0], s[1], s[2], -sum(s[i] * eye[i] for i in range(3))],
          [u[0], u[1], u[2], -sum(u[i] * eye[i] for i in range(3))],
          [-f[0], -f[1], -f[2], sum(f[i] * eye[i] for i in range(3))], [0, 0, 0, 1]]
@@ -230,6 +233,8 @@ def main():
     ap.add_argument('--dist', type=float, default=2.6, help='camera distance in bounding radii (close: < 1.5 puts '
                     'vertices outside the guard band, i.e. the clipper path)')
     ap.add_argument('--yaw', type=float, default=0.0, help='camera yaw, radians')
+    ap.add_argument('--turn', type=float, default=0.0, help='view direction turned from the model, radians (2.4: most '
+                    'of it behind the camera, the library\'s all-behind exit)')
     ap.add_argument('--state', type=lambda x: int(x, 0), default=0, help='render state ORed into the program key '
                     '(D_0089C934; 0x10000: the extruded-silhouette programs, 8a6fabee for 2-bone skins)')
     ap.add_argument('--bones-seed', type=int, help='random test bones (rotation + translation) instead of the bind pose')
@@ -251,7 +256,7 @@ def main():
     for mp in a.models:
         path = mp if os.path.isabs(mp) else os.path.join(a.assets, mp)
         m = Sno(open(path, 'rb').read()); tex = m.textures()
-        mvp_cam, view = camera(m.center, m.radius, yaw=a.yaw, dist=a.dist)
+        mvp_cam, view = camera(m.center, m.radius, yaw=a.yaw, dist=a.dist, turn=a.turn)
         light = norm([-0.35, 0.55, 0.75])
         for i, ms in enumerate(m.meshsets()):
             v = m.vtxlist(ms['vtx']); mat = m.material(ms['mat'])

@@ -4,7 +4,10 @@
  * category.
  *
  *   category    decision point                                         behaviour
- *   shadow      src/pvr/gs_pvr.c build_full: offscreen render targets     silhouette pass not drawn; the pass that
+ *   shadow      game: skinned mesh draws func_0052F570 / func_00522F20      not built (dc_gfx_policy.c; their alpha-
+ *               with render state D_0089C934 & 0x1C000 == 0x10000 (the     test-NEVER batches were never drawn)
+ *               character silhouette programs; ld --wrap)
+ *               src/pvr/gs_pvr.c build_full: offscreen render targets     silhouette pass not drawn; the pass that
  *               classified SHADOW (first non-clear draw untextured) and   projects it onto the ground draws a radial
  *               every draw that samples one                                blob texture with the same geometry and UVs
  *                                                                          (position + grounding kept)
@@ -41,6 +44,7 @@
 typedef struct {
     uint32_t shadow_drop, shadow_blob, postfx_drop;    /* GS draw states (build_full decisions) */
     uint32_t part_drawn, part_skip, decor_skip, disp;  /* displayer dispatches */
+    uint32_t shadow_cut;                               /* skinned silhouette mesh draws skipped at the game */
     uint32_t part_frame, part_prev;                    /* particle draws this / last presented frame */
     uint32_t frames, part_hw;                          /* presented frames; max part_prev (live effects drawn) */
 } dc_gfx_stats_t;

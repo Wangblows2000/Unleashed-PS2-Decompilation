@@ -20,11 +20,13 @@
 #include <stdlib.h>
 #include <string.h>
 #include "dc_sifrpc.h"
+#include "vmu/vmu_card.h"   /* capacity budgets, the game's icon.sys (mcc_isys_template) */
 
 extern int dc_vmu_trace_writes;
 void dc_rpc_mc_stats(void);
 
 static int fails;
+#define FULLFREE (2 * MCC_SLOT_BLOCKS - 1)   /* phase 4: VMU free blocks left by the other games' files */
 #define CHECK(c) do { if (!(c)) { fails++; printf("VMUTEST: FAIL line %d: %s\n", __LINE__, #c); } } while (0)
 
 /* ---------------- SIF RPC stand-ins (dc_sifrpc.c is not linked) */
@@ -137,7 +139,7 @@ static int save_new(int port, int slot, unsigned seed, int random) {
     if ((rc = put(port, dn, 0x202, databuf, dsize(slot)))) return rc;
     memset(icobuf, 0x3C, ICOSZ);
     if ((rc = put(port, "vew.ico", 0x202, icobuf, ICOSZ))) return rc;
-    memset(isys, 0, sizeof isys); memcpy(isys, "PS2D", 4);
+    mcc_isys_template(dn, isys);   /* the bytes the game writes */
     return put(port, "icon.sys", 0x202, isys, 964);
 }
 static int save_over(int port, int slot, unsigned seed, int random) {
@@ -148,6 +150,7 @@ static int save_over(int port, int slot, unsigned seed, int random) {
     if ((rc = mc_chdir(port, path))) return rc;
     if ((rc = mc_delete(port, "icon.sys"))) return rc;
     if ((rc = put(port, dn, 0x2, databuf, dsize(slot)))) return rc;
+    mcc_isys_template(dn, isys);
     return put(port, "icon.sys", 0x202, isys, 964);
 }
 /* 0 = data matches seed, 1 = damaged (icon.sys missing/size), 2 = no save, 3 = other data, <0 = error */
@@ -284,9 +287,10 @@ int main(int argc, char **argv) {
                 free(dir);
             }
             memset(junk, 0xE5, sizeof junk);
-            while (vmufs_free_blocks(d) > 40) {
+            /* one block short of the game's DAT threshold (2 x MCC_SLOT_BLOCKS: a new slot + the rewrite reserve) */
+            while (vmufs_free_blocks(d) > FULLFREE) {
                 char n[24]; sprintf(n, "OTHERGAME%03d", (k++) % 1000);
-                if (vmufs_write(d, n, junk, vmufs_free_blocks(d) - 40 >= 20 ? 512 * 20 : 512 * (vmufs_free_blocks(d) - 40), VMUFS_OVERWRITE) < 0) break;
+                if (vmufs_write(d, n, junk, vmufs_free_blocks(d) - FULLFREE >= 20 ? 512 * 20 : 512 * (vmufs_free_blocks(d) - FULLFREE), VMUFS_OVERWRITE) < 0) break;
             }
             printf("VMUTEST: other games' files: %d, VMU free blocks now %d\n", k, vmufs_free_blocks(d));
         }

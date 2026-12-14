@@ -268,6 +268,7 @@ draws; owner-class histogram `vptr:draws`, to map further classes from `analysis
 | Category | Decision point | Rule | Switch |
 |---|---|---|---|
 | Shadow | `gs_pvr.c` `gfx_class` (build_full) | offscreen target (not screen-class) whose first non-clear draw is untextured geometry = SHADOW (silhouette pass; a blur of it stays SHADOW). Its draws are not recorded (no scene, no RTT); a draw that samples it (the ground projection) gets a 64x64 ARGB4444 radial blob over the target's extent, with the game's geometry, UVs, depth test and order, TR SRCALPHA/INVSRCALPHA, alpha `blob_alpha` (0x50), no depth write | BLOB / OFF / FULL |
+| Silhouettes | game skinned mesh draws func_0052F570 / func_00522F20 (`ld --wrap`, `dc_gfx_policy.c`) | render state D_0089C934 & 0x1C000 == 0x10000 (extruded-silhouette programs 8a6fabee / ea11290f; their batches test alpha NEVER, which the backend never draws): the mesh draw is not built (no packets, UNPACK, VU1 runs). The shadow target keeps its clear-only scene; output unchanged. Counter `silhouette mesh draws cut` on the GFX line | fixed |
 | Post-processing | same | offscreen target fed from a render target = POSTFX (reduction / blur / glare buffers); draws into it, draws sampling it, and a screen target sampled into itself are dropped. The present copy (screen target -> another screen target, the game's FBP 0 -> FBP 0x70 copy) is never touched | OFF / FULL |
 | Particles | game draw dispatch `DisplayerBase_vfunc01` 0x000D28B0 (`ld --wrap`, `dc_gfx_policy.c`) | owner (displayer +0x28) with vptr (+0x1C) NepsTask 0x00850EF0: THIN draws every effect while the previous frame drew at most `part_keep_below` (4) of them (lone hit / ring / damage cues), else 1 in `part_keep_1_in` (3) by a stable per-instance hash; simulation (NepsTask_vfunc03) runs unchanged. Spawn: the game's own live-effect cap `D_008714B4` (200; read only by the spawn func_002AF480, never written by the game) is set once per presented frame to `part_cap` (64) under THIN, 0 under OFF, the game's value under FULL; at the cap the game kills its oldest killable effect (node flag b2 == 1) or refuses the spawn with -1, its own heap-low path | THIN / OFF / FULL |
 | Decoration | same dispatch | owner vptr in the decor table (GimCommonDecoration 0x00859CD0): draw skipped; its update and the collision it sets up (func_00461570) run unchanged | CULL / FULL |
@@ -300,8 +301,8 @@ Main RAM behind the skipped features (2026-12-09, for the 16 MiB fit, docs/MEMOR
 ## Hardware ledger
 | PS2 operation | Replacement | DC hardware | Status | Differences | Evidence |
 |---|---|---|---|---|---|
-| GIF PACKED/REGLIST/IMAGE parsing | stateful parser; register ids decoded once per tag | SH-4 | done | none known | pvrtest cells, both runs 12/12 |
-| GS vertex kick (strips, lists, fans, sprites, lines, points) | fast path for PACKED {RGBAQ,ST,UV,FOG}+XYZ(F)2 strips/lists and sprites (`PF_SPR`: a pair -> emit_sprite's 4-vertex strip, z / colour / fog of the second vertex; states that can make a clear piece, OP untextured no-depth-test no-fog, stay generic), written straight into the arena with MOVCA; untextured {ST,RGBAQ} strips (`PF_ST0`, the VU1 mesh layout when the direct TA path does not take the packet; VU1 agent, 2026-12-08); generic path for the rest | SH-4 -> RAM arena | done | the fast path starts a new strip only with >= 3 non-ADC vertices in the tag (otherwise generic path, same output) | bench below; 3-vertex-strip microbench |
+| GIF PACKED/REGLIST/IMAGE parsing | stateful parser; register ids decoded once per tag; A+D-only tags written in the tag loop, keeping the previous layout (the vertex tag after its state tag decodes nothing); A+D / REGLIST writes gs_write would ignore (SETR-only register rewritten with its value, register without a case) dropped before the call (i14) | SH-4 | done | none known | pvrtest cells, both runs 12/12; vstress i14 below |
+| GS vertex kick (strips, lists, fans, sprites, lines, points) | fast path for PACKED {RGBAQ,ST,UV,FOG}+XYZ(F)2 strips/lists and sprites (`PF_SPR`: a pair -> emit_sprite's 4-vertex strip, z / colour / fog of the second vertex; states that can make a clear piece, OP untextured no-depth-test no-fog, stay generic), written straight into the arena with MOVCA; untextured {ST,RGBAQ} strips (`PF_ST0`, the VU1 mesh layout when the direct TA path does not take the packet; VU1 agent, 2026-12-08); generic path for the rest. i14: a dirty state at a fast-layout group is built there and the run goes fast when its first primitive is drawn (no GS history, closing vertex without ADC, no alpha lock); an off-target state (policy drop, no target) skips all but the tag's last group (GS history only, `off_run`); depth fit of a fast run: zfit_batch, or the per-vertex samples replayed (`zfit_replay`) when the batch could differ | SH-4 -> RAM arena | done | the fast path starts a new strip only with >= 3 non-ADC vertices in the tag (otherwise generic path, same output) | bench below; 3-vertex-strip microbench; vstress i14 below |
 | GS draw state (TEX0/ALPHA/TEST/FRAME...) | TA polygon header per state; re-sending an unchanged register keeps the header | TA header | done | | kind 3 bench: 6 headers for 750 strips |
 | GIF -> GS transfer (PATH3) | shared chunked TA pool, one TA DMA per run of pool-contiguous chunks at flip (or mid-frame batch flush when the pool / scene table is full); SQ fallback | DMAC ch2 -> TA FIFO | done | a flushed batch loses depth continuity | submit 56-120 us/frame (DMA) vs 190-873 us (SQ); `pvrtest_flush` 12/12 with 5 flushes per frame |
 | GS primitive order | in-list order kept, TR autosort off (presort); no-depth-test prims after TR/PT are promoted to TR/PT so 2D layering survives OP->PT->TR list order | ISP/TSP | done | promoted OP prims are drawn with ONE/ZERO in TR | cell (3,2) |
@@ -606,6 +607,19 @@ Fixes:
   `vtx_buffer_used_max` ("used max"): hardware only. Flycast never advances TA_ITP_CURRENT for the Dreamcast TA, so it
   reads 0 there, and flycast does not enforce TA_VERTBUF_END either, so an emulator run cannot show an overflow.
   The tests/stress big-pool variant now also sets `DC_GS_PVR_VBUF`. A 2 MiB pool cannot be VRAM-correct: it needs
+  2026-12-14 (i13): the bound is 5/4, the TA's own storage rule. A strip is stored in units of at most 6 triangles.
+  Each unit holds a 12-byte ISP/TSP/TCW header and its vertices (28 B at most: xyz, uv, base, offset colour). Units
+  after the first repeat the 2 vertices before them, so 6 input vertices (192 B) store 236 B, a ratio of 1.229. Short
+  strips, with their 32-byte input header, and the 3-entry strips of fans and ADC restarts store at most 1.0.
+  The scene budget is now dynamic: a streamed scene may hold sent + pooled TA data up to SCN_IN (396 KiB of input).
+  While a scene streams, the pool may use only (SCN_IN - sent) / 4 KiB chunks (`ta_lim`, checked by `ta_avail` /
+  `ta_grow`). A spill keeps the sum, so the mid-frame flush comes only when the scene is really full. Before, the
+  streamed list was capped at 202 KiB with the whole 128 KiB pool reserved; Dragon Road g84 flushed at scene peaks of
+  ~291,008 B, 100 pool flushes in the run. Each flush that no longer happens saves a capture + background copy and
+  keeps the depth buffer, and the second 600 KiB screen capture buffer stays unallocated (`scr_idle_free` gives it
+  back after 3 s unused).
+  `gs_pvr_vu_window` (the whole-batch VU1 cull) now uses the PVR pixel clip (pw x ph, KOS PCLIP_X / PCLIP_Y)
+  instead of the pow2 buffer. For a screen target that is 640 x 480, not 1024 x 512.
   3,328 KiB per buffer set, which with the OPBs and the framebuffer passes the 4 MiB half.
 - Deferred VRAM frees (`vfree`). A full queue (96) used to call `pvr_wait_ready()`. While a streamed scene is open,
   that call cannot return before its 100 ms timeout: KOS clears `ta_busy` only when all lists of the open scene
@@ -708,8 +722,25 @@ order as the scans did; `uu` (used-slot bits) gives the lowest free slot (b55a D
 two `upl_hi` scans each, 2.1 ms per frame). Verified against the scans by `build-zam/mk_uschk.py` (test-only copy
 of gs_pvr.c running both, every lookup compared). The native-leaf record copies moved out of `upl_t` (2 x 32 B in all
 512 slots) into a 64-pair pool (`rcp`, a malloc'd pair beyond it): -32 KiB bss. The report line ends with
-`tables: upl live / peak (hi, max) views live / peak (n, max) rc live / peak (max) ovf`, the measured sizes for
-`UPL_MAX` / `VIEW_MAX` / `RC_MAX`. The
+`tables: upl live / peak (hi, max) views live / peak (n, max) rc live / peak (max) ovf us repl fp memo`, the measured
+sizes for `UPL_MAX` / `VIEW_MAX` / `RC_MAX` (96 since b93+ri4: g67 peaks 76 Dragon Road, 94 night). Upload bookkeeping
+cuts (render-helper i4, 2026-12-14; plan b93 #1 / #4), all giving the same tables, VRAM and PVR data:
+- `us repl`: an IMAGE upload replaces the run of `us[]` entries it overlapped (released with `us_keep`) in place, one
+  tail shift by n - 1 (none for the usual same-DBP re-upload) instead of n deletes + 1 insert (`src/pvr/gs_pvr_us.h`;
+  host test `tests/pvr/us_shift_eq.c`: 1e6 random add / replace / delete against the memmove reference, us / uu equal
+  after each; its no-shift control fails).
+- Leaf reads: each `dc_vm_peek` costs ~1.2-2.4 us per call plus the copy (g67 Dragon Road: ~3.8 calls per upload,
+  ~880 per frame). A .svr leaf keeps stub, block and the first record's data contiguous (blk 16): the first transfer
+  reads up to 256 B at the stub in one `lrd` (window `lw`, valid inside that `xfer_feed` call) and its stub, block,
+  records and the first record's head come from there; `ivc` (128 entries, was 32) remembers stubs whose block follows
+  them, so a known one is one read. A next transfer whose address falls in the hashed part of the block copy (a 16-entry
+  CLUT's src offset 64) is known not to be a stub without reading it. `fpm` keeps data fingerprints by asset (block
+  address + check) and record: a leaf's native data is written once by its load (the game addresses the original
+  payload, which the leaf no longer holds), so while the stub and check are in place the fingerprint is the one
+  computed before. `rec_fp` of a texture <= 128 B is one read. `park_take` compares a 4 B key (hlo ^ fp) first.
+  Exactness: a test build comparing every window-served read, memo hit, skipped probe, `park_take` and `us[]` against the
+  b93 reads (`tests/pvr/mk_lwchk.py`): Dragon Road, 0 differences.
+The
 only vertices left undrawn are 1,632 in the texture wall: 408 failed palette binds of its 425 textures, which are not
 planned for baking.
 A run without spills is the reference: 1 MiB pool, 1.5 MiB vertex buffer, phases 4 and 11 (`run_w6g`). The streamed
@@ -796,6 +827,35 @@ Screenshots (`build-pvr/stress/run_<run>/ram_<phase>006.png`; game data, git-ign
     0 / 114. vstress b23 vs memo + trim: counts and GS-PVR lines identical in every phase.
   - vstress terrain 60.1 -> 54.5 ms, objects 93.1 -> 91.5 ms, 1x 153.6 -> 146.1 ms, 4x 639.7 -> 610.3 ms.
   - SPROF: terrain fan begin 17.1 -> 5.6 us; phase 0 strip begin 3,048 -> 2,760 ns, strip end 1,264 -> 1,117 ns.
+
+### GS parser fast paths (i14, package D, 2026-12-14, emulator)
+- Dirty state at a fast-layout group (`fast_pre` / `fast_build`): vertex_kick's vq_sync + strip_end + build_state done
+  at the group. The run then opens its primitive (list_ready / strip_begin) before its vertices, which the generic path
+  does at the first drawn primitive, so only when that is the run's first primitive: vn 0, closing vertex (strip /
+  list: third, sprite: second) without ADC, no avmin. Before, every packet that set PRIM in its tag sent its first
+  vertices (a strip's three) through vertex_kick.
+- Depth fit (`zfit_run`): zfit_batch from a fast run's merged extremes equals the per-vertex fit except when it would
+  solve and fail on b (an intermediate per-vertex solve may succeed: vu_zmerge's hazard). That case now replays the
+  run's samples through zfit_sample (Q of the group's last ST, Z of its XYZ), so fast mode-2 runs are exact, clean or
+  dirty. Only the `zfit` counter (solves) can differ.
+- A+D: an A+D-only tag (PACKED, NREG 1, REGS 0xE) is written in the tag loop and leaves `gif`'s layout alone (the
+  stream alternates state and vertex tags: each vertex tag decoded its layout again). `gs_write_ad` (A+D and REGLIST):
+  `gw_reg` gives the gs word of a SETR-only register (equal value: no call) or GW_NOP (no case in gs_write).
+- Off-target (`off_run`): cur.ok 0, no avmin: k = groups - 1 vertices only shift zero vertices through the GS history
+  and count S.off_target; the last group goes generic (its register writes).
+- view_get / view_free / bind_dt clear the view with `ZCLEAR` (memset + compiler barrier): GCC trimmed the memset head
+  the field stores overwrite, and the unaligned remainder became an SH-4 byte loop (g97 DR: view_get 36 of its 71
+  samples on that line).
+- vstress (laptop, `build-zam/t14_local.sh`, vs b105's gs_pvr.c, same tree): 0 differing pixels in all 7 phases of
+  the huge-pool and stock builds; prims, verts, flushes and scene peaks equal; fast vertices +10,798 (phase 6). Phase 6
+  (1x through the GS parser) 147.95 -> 146.75 ms, stock 148.09 -> 146.89; phases 0-5 -0.02 to -0.2 ms.
+- Test variants (not in the tree): replay and batch both computed on every mode-2 fast run, 38,473 runs: replayed zc
+  = batched zc on every non-hazard run, 0 hazard runs. Every packet split into 3-quadword pieces (tags, A+D tags and
+  groups across packet ends): i14 = b105 under the same split, 0 px, all counters equal.
+- Under that split (b105 and i14 alike) the vertex counts equal the unsplit run's in phases 0-2 (no mid-frame flush)
+  and differ only in the flushing phases (phase 3 1,920,032 -> 1,920,002; stock pool: flush points move, pixels
+  differ). The fast and generic paths fill pool chunks differently (chunk tails), so a flush lands in another strip,
+  and a strip cut by a flush is restarted with its last two vertices again.
 
 ## Open issues
 - Stress stg031 band (resolved 2026-12-09, harness fault, not the backend): `tests/stress` accepted screen

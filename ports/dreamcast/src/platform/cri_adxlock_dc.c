@@ -182,3 +182,47 @@ SJ_THUNK(dc_cri_sj_lock_o4, dc_cri_sj_lock, 4u)     /* 0x006C4958 */
 SJ_THUNK(dc_cri_sj_unlock_o1, dc_cri_sj_unlock, 1u) /* 0x006C4910 */
 SJ_THUNK(dc_cri_sj_unlock_o2, dc_cri_sj_unlock, 2u) /* 0x006C49A0 */
 SJ_THUNK(dc_cri_sj_unlock_o4, dc_cri_sj_unlock, 4u) /* 0x006C49D0 */
+
+/* CRI server handle step (CRI middleware, bin2asm 0x006B47A0, 44 bytes; mips2c build/game/mips2c/func_006B47A0.cpp):
+ *   SJ lock with owner 1 (jal 0x6B07E8 -> j 0x6C48F8, every argument register passed on), v0 = func_006B47D0(handle)
+ *   (the translation passes a0 only: argmask), SJ unlock with owner 1 (j 0x6B0800 -> j 0x6C4910, a0 = the handle again,
+ *   a1.. as at entry); returns the unlock's result.
+ * Its caller 0x6B4888 runs it 8 times over each of 4 handles (0x78F0A8 + k * 0x32C) every server tick: 32 of the ~54 SJ
+ * lock / unlock pairs per vsync in Dragon Road (g84 DR: the pairs cost ~7 us each, ~22 ms/s for all), and the handles
+ * there are idle (byte 0 != 1: 0x6B47D0 reads it and returns, no store; 0x6B4070 / 4258 / 46A0 took no sample in g84
+ * windows 9-12). With both SJ callbacks native, both nests 0, an idle handle and the scheduler's repeated pure pair
+ * pending (dc_ps2k_ee_cri_idle), the pair is made in one step and only its net stores are written: SVPRIO / SVTID (the
+ * lock's), SJ owner 0 (set 1 by the lock, cleared by the unlock); both nests end where they were (0). Then, as the
+ * unlock: a pending interrupt is polled after those stores and the ADX nest is read (clamped at 0) after the poll for
+ * the result. Nothing runs between the original's lock and unlock either (no syscall, no poll: the scheduler's
+ * re-arm entry does not poll). Otherwise the original sequence through the native lock / unlock above.
+ * Exactness against the translation: tests/asm_c/test_cri_adxlock.sh (op 6). */
+extern volatile int dc_ps2k_pending;   /* dc_ps2k.h */
+void dc_ps2k_thread_poll(void);
+int dc_ps2k_ee_cri_idle(uint32_t lprio, uint32_t srv, volatile int32_t *sv_prio, volatile int32_t *sv_tid);
+uint32_t func_006B47D0(uint32_t a0);   /* translated (Makefile GAME_ROOTS) */
+/* the original sequence (out of line: the whole-pair path saves none of the argument registers) */
+static __attribute__((noinline)) uint32_t adx_step_rest(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0,
+                        uint32_t t1, uint32_t t2, uint32_t t3, float f12, float f13, float f14, float f15, float f16,
+                        float f17, float f18, float f19) {
+    uint32_t in = dc_mips_argsp;
+    dc_cri_sj_lock(1u, a1, a2, a3, t0, t1, t2, t3, f12, f13, f14, f15, f16, f17, f18, f19);
+    func_006B47D0(a0);
+    dc_mips_argsp = in;   /* as the translation leaves it before its tail call */
+    return dc_cri_sj_unlock(1u, a1, a2, a3, t0, t1, t2, t3, f12, f13, f14, f15, f16, f17, f18, f19);
+}
+uint32_t dc_cri_adx_step(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2,
+                         uint32_t t3, float f12, float f13, float f14, float f15, float f16, float f17, float f18,
+                         float f19) {   /* 0x006B47A0 */
+    if ((uint32_t)W(SJL_FN) == (uint32_t)(uintptr_t)&dc_cri_adxps2_lock
+        && (uint32_t)W(SJU_FN) == (uint32_t)(uintptr_t)&dc_cri_adxps2_unlock && !W(SJ_NEST) && !W(NEST)
+        && *(const int8_t *)(uintptr_t)a0 != 1
+        && dc_ps2k_ee_cri_idle((uint32_t)W(LPRIO), (uint32_t)W(SRVTID), &W(SVPRIO), &W(SVTID))) {
+        W(SJ_OWNER) = 0;   /* set 1 by the lock, cleared by the unlock */
+        if (dc_ps2k_pending) dc_ps2k_thread_poll();
+        int32_t n = W(NEST);
+        if (n < 0) W(NEST) = 0;
+        return (uint32_t)n;
+    }
+    return adx_step_rest(a0, a1, a2, a3, t0, t1, t2, t3, f12, f13, f14, f15, f16, f17, f18, f19);
+}

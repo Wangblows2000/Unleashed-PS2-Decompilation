@@ -103,4 +103,13 @@ int gs_pvr_vu_next(const uint32_t *tag, dc_vu1_ta_t *k);
 extern volatile uint32_t dc_vu1_ta_sopen;
 void dc_vu1_ta_close(void);
 #endif
+/* Compact vertex records (the strip convert's input): 8 words per GS vertex, record i at iv + 8 i, 8-byte aligned
+ * (32 preferred): T Q S (the ST words), Z (XYZF2 word 2), X Y (XYZF2 words 0 1, raw), C = R | G << 8 | B << 16 | A << 24
+ * (the RGBAQ words' low bytes), F (XYZF2 word 3, raw: fog bits 4-11, ADC bit 15).  The order puts Q in the odd lane of
+ * a 64-bit FMOV (= TA z) and T / S where FMAC wants them.  dc_vu1n_ta_conv (dc_vu1_native.c) converts a strip packet of
+ * n records into the pool with the strip rules above: k from gs_pvr_vu_begin / next, its scan fields (npos ... ndraw,
+ * amin) already set (ndraw == n - 2 selects the no-ADC path); sum = 1 for a joined strip packet (nput / ntri keep
+ * summing); sets last / pre / pfx, adds nput / ntri.  Producers: ta_run's scan, dc_sd.c's pass 2. */
+enum { DC_IV_T, DC_IV_Q, DC_IV_S, DC_IV_Z, DC_IV_X, DC_IV_Y, DC_IV_C, DC_IV_F };
+void dc_vu1n_ta_conv(dc_vu1_ta_t *k, const uint32_t *iv, uint32_t n, int sum);
 #endif

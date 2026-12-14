@@ -13,10 +13,10 @@ gameplay working set stays in a few dc_cold frames; its core (play: code run in 
 windows, ~3 pages) is paged in at stage start and pinned for the stage (dc_cold.c play_watch). c1213b = coverage of a link whose hot set also held every gameplay
 candidate (covpatch.py gametext, cov.c COV_WIN_MS=1000, DC_VM_FAULTLOG) on DR and 0x12 with a 30 s run.
   T=src/mem/cold_phases; B=$T/b44; G=$T/g1210; C=$T/c1213; D=$T/c1213b
-  GP=$D/gp_order.tsv,$D/gp_faults.tsv,$D/np_prof.tsv,$D/pf_dr.tsv,$D/nf_play.tsv,$D/pg55.tsv,$D/pg57.tsv,$D/pg62n.tsv,$D/pg67d.tsv,$D/pf67n.tsv,$D/pf67d.tsv,$D/pf75n.tsv,$D/pf75d.tsv,$D/pf84n.tsv,$D/pf84d.tsv
+  GP=$D/gp_order.tsv,$D/gp_faults.tsv,$D/np_prof.tsv,$D/pf_dr.tsv,$D/nf_play.tsv,$D/pg55.tsv,$D/pg57.tsv,$D/pg62n.tsv,$D/pg67d.tsv,$D/pf67n.tsv,$D/pf67d.tsv,$D/pf75n.tsv,$D/pf75d.tsv,$D/pf84n.tsv,$D/pf84d.tsv,$D/pf88n.tsv,$D/pf88d.tsv
   MENU=$D/tf_title.tsv,$D/ti_cov2.tsv,$B/w1_title.tsv,$B/w1_attract.tsv,$B/w1_title2.tsv,$B/selfile.tsv,$B/title.tsv,$B/attract3.tsv,$B/attract.tsv,$C/loop.tsv
-  tests/mem/coldtiers.py src/mem/cold_order.txt play=$D/gp_order.tsv@5000000,$D/pf_dr.tsv@5000000,$D/pg57.tsv@5000000,$D/pg67d.tsv@5000000,$D/pf67d.tsv@2,$D/pf75d.tsv@2,$D/pf84d.tsv@2 \
-    night=$D/np_prof.tsv@5000000,$D/pg62n.tsv@5000000,$D/pf67n.tsv@2,$D/pf75n.tsv@2,$D/pf84n.tsv@2 \
+  tests/mem/coldtiers.py src/mem/cold_order.txt play=$D/gp_order.tsv@5000000,$D/pf_dr.tsv@5000000,$D/pg57.tsv@5000000,$D/pg67d.tsv@5000000,$D/pf67d.tsv@2,$D/pf75d.tsv@2,$D/pf84d.tsv@2,$D/pf88d.tsv@2 \
+    night=$D/np_prof.tsv@5000000,$D/pg62n.tsv@5000000,$D/pf67n.tsv@2,$D/pf75n.tsv@2,$D/pf84n.tsv@2,$D/pf88n.tsv@2 \
     "pt=$GP&$MENU" play2=$GP menu=$MENU load=$D/ld_dr.tsv,$D/ld_s12.tsv,$D/ld_faults.tsv,$D/nf_load.tsv,$D/nl_prof.tsv@5000000 \
     rare=$G/dr_g2.tsv,$G/s12_g2.tsv,$G/dr_g1.tsv,$C/play.tsv $G/cal_g2.tsv,$G/cal_g2s.tsv,$G/cal_g1.tsv \
     $B/w1_dr7.tsv,$B/dr7.tsv,$T/dr_seen.tsv@4,$T/a_dr_seen.tsv@4 $B/w1_boot.tsv,$B/sysdlg.tsv,$B/autoload.tsv,$B/boot.tsv \
@@ -35,7 +35,8 @@ candidate (covpatch.py gametext, cov.c COV_WIN_MS=1000, DC_VM_FAULTLOG) on DR an
   20-page L2 head (dc_cold.c L2_HEAD, i12). pg62n: the same over the 5 night 0x3C gameplay windows of g62 (b62, fields
   6108-12863; i13): 57 of its functions (65 KB) lay outside the head on 24 rare pages, the night disc page-ins.
   pf67n / pf67d: tests/mem/faultphase.py over the gate runs of b67 (i15, gate g67): every gameplay page-in that was not an L2 hit
-  ("cold: pi PAGE VA disc|l3", always on since b64) by the function holding the faulting address; n = night 0x3C,
+  ("cold: pi PAGE VA disc|l3", always on since b64; L2 page-ins as "cold: pl PAGE:VA:N" summaries from F1, b108) by
+  the function holding the faulting address; n = night 0x3C,
   d = DR + 0x12 + dragoon. Exact where PROF sampling under-counts the code a disc-bound game waits for: functions that
   paged in at least twice join their stage type's core (pinned), all of them the gameplay cluster (L2 head). g67 night:
   578 play page-ins on 39 pages came from 63 functions (22.6 KB). play..load then end near page 20: L2_HEAD 21 (i15).
@@ -48,6 +49,8 @@ candidate (covpatch.py gametext, cov.c COV_WIN_MS=1000, DC_VM_FAULTLOG) on DR an
   pf84n / pf84d: the same over g84 (b84): night 2919 play page-ins (12 disc) from 65 functions (13 KB), DR 754 from 63
   (20 KB), none of them in the b84 order (they shared pages with code moved in by i15/i16 and faulted only once
   alone: each pass names the next layer). Head hits during stage play are logged from i17 on (pages 18-21 at night).
+  pf88n / pf88d: the same over g88 (b88 = i17), head hits included: night 1362 play page-ins (10 disc) from 61 functions
+  (11 KB) on 24 pages, DR 705 from 68 (26 KB) on 31 pages.
   DEFS.pkl: name -> size of the linked ELF's text symbols ({elf: [(name, size)]}; sh-elf-nm -S) or tests/mem/coldorder.py
   report build/game/objs.list build/hot_eff.txt build/pinned.txt PHASES.tsv --cache DEFS.pkl
   c1213 (menu/load/boot phases of the demoted code): covphase.py COV.tsv DIR dr=RUN s12=RUN sv=RUN, per phase the

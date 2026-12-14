@@ -2228,3 +2228,176 @@ no trap stub). longjmp is `dc_mips_longjmp` (sdk_map): a native longjmp that pas
 value as given, with 0 -> 1, through `dc_mips_ljval` for translated sites (a C setjmp result may only be tested). The
 native jmp_buf (80 bytes) lives in the game's own buffer. No overlay or paging state is unwound: overlay thunks jump
 rather than call, and code pages fault back in on return. Only the units calling setjmp change (SQCompiler::Compile).
+
+## 38. 64-bit results of the GCC runtime: libgcc2 DImode helpers, libm through tail calls (`tools/argmask.py` DI64, GCC_RT, 2026-12-14)
+EE GCC (newlib, libm, libgcc2) has 64-bit `long` / `long long`, and doubles live in GPRs. The R5900 has no 64-bit
+multiply or divide, so those go through libgcc2. The EE passes each DImode / DFmode value in ONE 64-bit register and
+returns it in v0. argmask's rules were narrower than that:
+- An argument was wide only when stored (sd/sq) or used by `dsrl32` / `dsra32`.
+- A return was wide only when a caller did the same to v0 before its next call.
+- `j` tail-call entries were not scanned at all.
+
+What this missed:
+- __udivdi3 0x687780 -> core 0x687798 (`j`) and __umoddi3 0x687E60 ran on 32 bits (b112 rows `5 0 0 -` / `a0,a1`,
+  no `w`). newlib _vfprintf_r 0x683A68 converts through `_uquad / 10`, `% 10`, so %u >= 2^31, %d INT_MIN and %l
+  printed wrong digits or ran past the buffer (`r_v0 < 10` compared 32 bits). asm_func_002D4230 has the same loop.
+- 0x663FE0 (sec, usec -> 147.456 MHz bus cycles: usec * 147456000 / 1000000) truncated the product for usec >= 15.
+  The other callers lost the upper half too: 0x65A048, 0x67DE20, 0x67ED88, 0x67F0C0, 0x683110, 0x683380.
+- __fixunsdfdi 0x686510 returned u32: its caller 0x65A048 `dsubu`s the result.
+- __floatdisf 0x686448 took a 32-bit operand.
+- The libm double wrappers 0x67B3C8..0x67B470 (`j __ieee754_*`) are 64-bit returns, but their tail targets were not.
+  Every result kept only its low word. These are acos, asin, atan2, exp, fmod, log10 and pow of the Squirrel math
+  library 0x159C70..0x15A070. With the b112 masks every wrapper returned garbage (NaN or denormal results).
+- __ieee754_acos / __ieee754_asin mask __ieee754_sqrt's v0 with `and x, x, 0xFFFFFFFF00000000` and pass it on after
+  further calls, so sqrt 0x6760B0 was narrow as well.
+
+Fix:
+- DI64 forces the libgcc2 rows (identified by code in its text 0x686360-0x688050):
+  - __muldi3 0x686360, __divdi3 0x686798 + core 0x6868C0, __moddi3 0x686F88 + 0x6870B8, __udivdi3 0x687780 +
+    0x687798, __umoddi3 0x687E60 + 0x687E80: a0, a1 and v0 wide.
+  - __fixunsdfdi 0x686510, __fixdfdi 0x686618, __floatdidf 0x6863B0 (native softfp, unchanged): a0 and v0 wide.
+  - __floatdisf 0x686448: a0 wide; its result is a float.
+  - Not needed: DI shifts, negation and compares are native EE instructions. 0x686688 and the inner entries
+    0x687288 / 0x687968 / 0x688050 have no caller.
+- Tail-call entries are scanned like inventory entries (columns 5-6). `j g` returns g's v0, so g inherits a wide
+  return from the function that jumps to it.
+- Wider return evidence, used only inside the GCC runtime: GCC_RT 0x673328-0x688548 minus sdk_map. A callee there also
+  returns wide when its v0 reaches a 64-bit sink through 64-bit bitwise / add / dsll ops, through a right shift, or
+  through a callee-saved copy that survives later calls. Outside that range, MW game code does the same arithmetic on
+  32-bit ints, and decomp C / native callees return 32 bits. Compares are never evidence.
+
+Rows changed: the DI64 rows; callers forwarding an operand (0x663F38, 0x664050, 0x68A218 a0); the seven
+__ieee754 tail targets; sqrt 0x6760B0 and _malloc_r 0x67E280 (`w`; a translated callee returns its exact
+64-bit v0, so an extra `w` costs nothing).
+
+Tests: all three FAIL with the b112 masks and PASS with the new ones.
+- `tests/asm_c/test_di64.sh`: the helpers in the m2cdiff harness against Python arithmetic, 10,302 vectors.
+- `run_sprintf_host.sh`: the translated newlib sprintf closure, 306 integer conversions, against the host snprintf.
+  It also passes with b112 masks plus only the DI rows (attribution).
+- `run_libm_host.sh`: the seven wrappers against host libm, 70 cases, within 2 ulp.
+
+Open: 64-bit arithmetic on ARGUMENTS outside DI64 is still not evidence. An A64 scan lists about 50 argument rows,
+mostly SDK, to check against their callers.
+
+## 39. 64-bit arguments: right shifts, dsll'ed copies, code past `b` (`tools/argmask.py` wider evidence, i23, 2026-12-14)
+This triages the 64-bit-arithmetic argument candidates that section 38 left open. An A64 scan flagged 29 rows: any
+daddu / dsubu / dsll / right shift of an argument copy. Most of them are 32-bit idioms: MW `daddu` address arithmetic,
+or the `dsllv` shift amount (6 bits). Others have no translated caller. Three kinds of evidence hold up:
+- a right shift (`dsrl` / `dsra` / `dsrlv` / `dsrav`) of an argument copy, which moves upper bits into the low word.
+- a right shift of a `dsll`'ed copy. 0x659DE0 takes a double and reads its exponent with
+  `dsll v0, a1, 1; dsrl32 a2, v0, 21`.
+- `sd` / forwarding in the code past an unconditional `b`. The old scan stopped at the first `b`; the callee-saved
+  copies are kept past it (0x5496A0 stores its key and value with `sd s2` / `sd s1` behind `b`).
+
+Fixed. The callers pass values that mips2c's SX analysis cannot prove sign-extended 32-bit, and all of them are
+translated:
+- u64-keyed open-addressing map: insert 0x5496A0 (a1 key, a2 value) and find 0x5495C0 (a1). Its user 0x5838C0 keys
+  edges by `max << 32 | min` and stores `(index * 2 + 1) << 32`. With b127, 195 edge keys collapsed into 5 entries,
+  every stored value was 0, and every lookup returned the wrong slot.
+- sce printf float path: 0x65A048 -> 0x659E70 a3 -> 0x659DE0 a0 (double -> rounded int). With b127, 1.0 -> 0.
+- 0x2D4230 a1 (game number formatter): its caller 0x2D3CC0 negates with `dsubu`, so INT_MIN arrives as 2^31.
+- 0x3115B0 a1 (a double; %e / %f of the game's string formatting) from 0x310E80.
+- 0x65FDD8 a1 and 0x663DA8 a1: rows only (see open).
+
+Guards:
+- The wider evidence marks only functions that are not indirect-call targets (argmask's address-taken set). An
+  indirect call passes one u32 slot per register unless src/game/wide_indirect.txt lists the target.
+- It is not forwarded to callers. A forwarder passes its own exact register image. Forwarding would have widened
+  0x2D3D90 / 0x2D3E10, which decomp C (s29_func_002D3B10 / 2D3B80) calls with an `int`, and a wide row there would shift
+  the C call's slots.
+- Rows that change with no translated definition are unreachable: 0x663B80, 0x6642C0, 0x689A8C, 0x689CE4, 0x689FC4,
+  0x68A7A8, 0x68AD40.
+
+Tests:
+- tests/asm_c/run_hashmap_host.sh: the map closure with 195 edge keys sharing their low word. FAIL with b127, PASS
+  with the new masks.
+- tests/asm_c/test_di64.sh also runs 0x659DE0 on 217 doubles against Python. 210 of them fail with b127; all pass
+  with the new masks.
+
+Forwarders that still truncated (the PS2 alarm chain, 0x311A10, 0x6B81C8) were fixed in section 40, together with the
+decomp-caller check.
+
+## 40. Forwarded 64-bit arguments; decomp-caller check (`tools/argmask.py`, `tools/audit/wide_callers.py`, i24, 2026-12-14)
+Section 39 kept the wider evidence inside each function, so forwarders still truncated what they passed on:
+- PS2 alarms: 0x6592D8 converts its delay into bus cycles with 0x663FE0 (seconds * 147456000 + microseconds *
+  147456000 / 10^6, via __udivdi3) and passes them to 0x664190 a0 -> 0x663EB8 a1 -> 0x663DA8 a1. In b130,
+  0x663FE0 returned only the low word and the forwarders passed one sign-extended word. Any alarm of 2^31 cycles
+  (14.6 s) or more fired at the wrong time.
+- 0x311A10 -> 0x3115B0 a1: a double (%e / %f in the game's string formatting).
+- 0x6B7968 -> 0x6B81C8 a1 -> 0x65FDD8 a1 (the path taken when the word at 0x78FE08 is 1).
+
+Rule: forwarding now propagates the wider evidence to callers (least fixed point together with the section 39
+sinks). The evidence never enters indirect-call targets or `DECOMP_NARROW`. `DECOMP_NARROW` holds the functions that
+decomp C/C++ calls with a 32-bit parameter where forwarding would make it 64-bit: 0x2D3D90 and 0x2D3E10, which
+s29_func_002D3B10 / 2D3B80 call with an `int` t0 that they forward to 0x2D4230 a1. Rows changed vs b130: 0x664190 a0,
+0x663EB8 a1, 0x311A10 a1, 0x6B81C8 a1, plus 0x663FE0 `w`, whose v0 is now passed on as a wide argument. maydef and
+vsites are unchanged.
+
+Decomp-caller check (ABI class 1 for wide rows): `tools/audit/wide_callers.py ARGMASK [UNITS_LIST] [FUNC ...]`.
+- It scans the original `jal` / `j` sites of every wide row that lie in units linked as decomp C/C++. A unit counts
+  as decomp when its units.list path is outside bin2asm and src/asm and it has no MW `asm` body.
+- It reads the callee's declaration in that unit, counting the hidden return pointer of an aggregate return as a0.
+- Verdicts: ok (declared 64-bit); MISMATCH (a 32-bit scalar or pointer, or too few parameters; exit 1); unknown (an
+  8-byte aggregate by value, which takes two registers, or no declaration: the call goes through a header, a symbol,
+  or a reimplementation).
+- b132 units.list with the new masks: the 20 rows changed since b127 have no decomp caller site. All 149 wide rows:
+  2 ok, 0 MISMATCH, 323 unknown.
+- Widening 0x2D3D90 / 0x2D3E10 gives MISMATCH at their 3 sites.
+- Rerun the check when decomp work adds callers of wide rows; argmask cannot see them, because it runs before
+  units.list exists.
+
+Tests: tests/asm_c/test_di64.sh runs the m2cdiff harness on fixed vectors.
+- M2CDIFF_POKE forces the free-alarm list 0x8AC9C0 and the flag 0x78FE08 so that the paths are taken.
+- Each forwarder gets 60 random 64-bit values whose high word is never the low word's sign extension. The callee's
+  call record must hold the (lo, hi) pair.
+- 0x663FE0 gets 120 (seconds, microseconds) pairs. Its v0 must be seconds * 147456000 + the division, and __udivdi3
+  must get the 64-bit microseconds * 147456000 and 1000000.
+- With the b130 masks: 124 failures (all 4 forwarders and the 120 0x663FE0 vectors). With the new masks: PASS.
+- run_hashmap_host.sh, run_sprintf_host.sh and run_libm_host.sh still PASS.
+
+## 41. Implicit constructors of (formerly) polymorphic classes (`tools/mwabi.py` implicit, integration11, 2026-12-14)
+
+Symptom: newgame -> M0_06 -> talk (tests/movie/newgame_to_play.pad) faulted at about 282 emulated s with a call
+through null+8. The faulting call was in CSoundSq's Squirrel release hook, and the CSoundSq object 0x01844860 had
+vptr 0. The address was the same on b67, b97 and b132.
+
+Cause: there was no writer at all.
+- A software diag (alloc / free / memset / memcpy / hook on 0x01844860, local MAIN run ngcs1) logged
+  `alloc 01844860 n 4` (the `new CSoundSq()` in t107_func_0035FAF0). Nothing touched the word after that until the
+  hook read `00000000`.
+- CSoundSq has virtuals and no user-declared constructor. Rewrite 1 turns it into `struct { void *__mwvp; }`, so GCC
+  value-initialises the vptr to 0 for `new CSoundSq()`. MWCC's implicit constructor stores `__vt__8CSoundSq`
+  (0x00854D20, which is in mw_vtables.csv).
+- mwabi only emitted vptr stores in constructors / destructors defined in the file. For implicit default construction
+  it printed `NEEDS_VTABLE` to stderr, which gamelink discards.
+
+Rule: a class gets the injected default constructor `X() { __mwvp = (void*)<__vt__X>; }` when all of these hold:
+- it is defined in the unit, has virtuals and has no user-declared constructor;
+- it is default-constructed in the unit: `new X()`, `new X`, `X x;`, `new X[n]`, or as a base or member (arrays
+  included) of such a construction, or of a constructor defined in the unit. Plain structs are searched for
+  polymorphic members;
+- its default constructor is definable: no reference member, and every base / member either has a default constructor
+  or has no user-declared constructor and is itself definable (recursively). A class that can only be copied keeps no
+  injected constructor; its copy takes `__mwvp` from the source.
+
+A class without a `__vt__` row prints `mwabi: NO_VTABLE_ADDR ... (implicit constructor)` and gets nothing. In b143
+that is only `Bv`, the stand-in base of SquirrelObject in 3 Squirrel units: SquirrelObject's own constructor stores
+`__vt__14SquirrelObject` right after the base, so Bv's store would be dead in MWCC too.
+
+Audit (i11 audit.py: the fixed mwabi over every MW decomp `.cpp` of b143 units.list that contains `virtual`, then
+kos-c++ -fsyntax-only with the gamelink + decomp flags on each changed output):
+- 4386 unit instances scanned; 518 get injections, 14 classes in all. Most are std_exception (488) / std_bad_alloc
+  (483): the `std_bad_alloc()` temporary that the family templates' inlined operator new passes to 0xD15C0.
+- The rest: CVector 15, CMessageTypeSet 13, CMessage 9, CMessageTypeGet 7, boost_any_placeholder 3, and 1 each for
+  CSoundSq, CCameraController, CStateMachine_CPlayerContext_CState, CStateMachine_TObjCamera_CState,
+  Message_MsgGetMaxSpeed, Message_MsgGetBoostMaxSpeed and Message_MsgGetBattleChain.
+- Before the definability rule there was 1 compile failure: w16_cc_vobj3_str2 (CVector whose member CC_001F9760 has
+  only a copy constructor). With the rule: 0 compile failures, 0 mwabi failures (the 522 listed units rerun).
+
+Tests: tests/translator/test_rules.py section 18 runs mwabi on a host unit:
+- Snd0 via `new Snd0()`, Derv via `new Derv` (and its base Base), and Memb as an array member of `new Hold()` and as a
+  member of User(int) get constructors.
+- User (user constructor), Copy (copy only), Hold (not polymorphic) and Vec (member without a default constructor)
+  get none.
+- Host g++ runs the output and reads the vptrs `854d20 800020 800030 800030 800030`.
+- With the b143 mwabi: 2 failures (all vptrs 0). With the fix: PASS.

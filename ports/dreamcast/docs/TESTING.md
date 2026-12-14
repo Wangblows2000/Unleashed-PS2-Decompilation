@@ -36,8 +36,8 @@ gpu_env`; the Deck stays on llvmpipe); everything else runs only when its code c
 
 | path | tests |
 |---|---|
-| tools/mips2c.py | test-host (test_rules, test_vu0, test_mmi); tests/asm_c/run_m2cdiff.sh (behaviour-preserving changes); run_strtod_host.sh; tests/vmu/f0ds/run.sh; tests/vmu/stackarg/run.sh; run_softfp.sh; tests/audit/test_audit.py (retabi, fnaddr) |
-| tools/argmask.py | test_rules; run_argsp.sh + run_argsp_native.sh; run_strtod_host.sh; audit fwd |
+| tools/mips2c.py | test-host (test_rules incl. cmp32 / sx32, test_vu0, test_mmi); tests/asm_c/run_m2cdiff.sh (behaviour-preserving changes); run_strtod_host.sh; run_sprintf_host.sh; run_libm_host.sh; test_di64.sh; tests/vmu/f0ds/run.sh; tests/vmu/stackarg/run.sh; run_softfp.sh; tests/audit/test_audit.py (retabi, fnaddr) |
+| tools/argmask.py | test_rules; run_argsp.sh + run_argsp_native.sh; run_strtod_host.sh; run_sprintf_host.sh + run_libm_host.sh + test_di64.sh (DI64 / GCC_RT rows); run_hashmap_host.sh (wider argument evidence); tools/audit/wide_callers.py (decomp callers of wide rows); audit fwd |
 | tools/gamelink.py, Makefile game stamp | test_rules, test_family_index; tests/gamelink/test_unit_cache.py; run_argsp_native.sh; test_audit.py (dshadow_link, xlfail, pmf, tailpad, datafn, fnaddr, xargs) |
 | tools/gccplugin/mwret.cc | audit eediv, stackarg, recdiff, fpsem |
 | tools/overlays.py | audit ovl, ovlfn |
@@ -48,9 +48,10 @@ gpu_env`; the Deck stays on llvmpipe); everything else runs only when its code c
 | dc_stackguard.c | test_stackguard.sh; tests/mem htoptest.elf |
 | dc_ps2timer.c | test_ps2timer.c |
 | dc_resolve_memo.h, mips_resolve | test_resolve_memo.sh |
+| gen_wide_ind.py (wide_ind.c: mips_resolve_w, dc_ic_miss[_w]), hot_indirect.txt | test_resolve_w.sh; run_m2cdiff.sh on re-listed units |
 | dc_dbgio.c | test_dbgio.sh; dbgio/run.sh (IRQ / abort paths) |
 | DMA: src/dma/** | dmatest.elf; DR |
-| dc_ps2hw.c | viftest_new.elf; bss_trim_check.py |
+| dc_ps2hw.c | viftest_new.elf; vifbench (`make -C tests/dma vifbench PS2HW_OLD=<previous dc_ps2hw.c>`: hash + HW lines equal, ns/tag); bss_trim_check.py |
 | dc_disc.c, cri_adxf_dc.c, dc_inflate.c | `make test`, gdrom host, test_sebank (all test-host); `make -f tests/gdrom/Makefile runbench` (GDB_P0 + verify) |
 | assets/tools/build_dc_afs.py, AFS plugins | afs_rt.py; audit afsone; ram_delta.py; test_afs_plugin.py; check_btn_pvn.py |
 | audio: aica_ast.c, adx2aica | test_ast_odd, test_ast, test_adxt (tests/aica); loop seam = gate bgm run |
@@ -60,6 +61,7 @@ gpu_env`; the Deck stays on llvmpipe); everything else runs only when its code c
 | movies: src/movie/**, dc_mwsfd.c | movie hostcheck (test-host); movietest.elf + check_png.py; movietest_sq.elf; shimtest.elf; movietest_av.pad; attract_movies.pad; final master: opening_full.pad on MOVIES=1 |
 | src/pvr/** | pvrtest, _pressure, _flush, _inl, _adc + _adc_c8, _disp, _gfx; vstress.mk; sh4.mk meshview; tests/stress at PVR checkpoints |
 | dc_vu1*.c, tools/vu1c.py, vu1dec.py, vu1flow.py | vu1_rt (test-host); `make test_vu1 ARGS="-s 1 -r 1"` (full suite at checkpoints); mesh, mesh_close, mesh_scene; sh4.mk all; unpack_eq; gen_cmp.py; vu1_hot.py (also after scheduler / DMA changes) |
+| dc_sd*.c, dc_vu1.c sd_try, tests/vu1/sd_sh4.s | `tools/memguard.sh 3000 make -f tests/vu1/sd.mk -j2 sdtest sdtest_ta` (host, needs build-vu1/meshes/*.vmc incl. corpus_nc / corpus_em from sd.mk; _ta: direct TA path over tests/vu1/ta_stub.c); `make -f tests/vu1/sd.mk sdview` + flycast (asm vs C vs per-code, ns/v); th-vif1 |
 | dc_rpc_pad.c, tools/input/** | `make input-padtest`; input_engine.c: `--compile-only` on all pads + tests/input/title_state.pad |
 | saves: dc_rpc_mc.c, src/vmu/** | vmu host (test-host); `make -f tests/vmu/Makefile run`; b19 pair (gate); full_vmu.pad; b19_bound.pad; `make input-regress`; sys_create.pad -> sys_reload.pad (SYS-only card) |
 | vmuicon / vmutext | `make -f tests/vmu/Makefile icon` / check_vmutext.py |

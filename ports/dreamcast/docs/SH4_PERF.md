@@ -185,6 +185,7 @@ b19 = b18 + b19_platform + eeinline, built with ADXFTRACE=1. Tables: build-sh4/p
 | timer without 64-bit division | src/prof/patches/dc_ps2timer.patch | tests/asm_c/test_ps2timer.c: 40.2 M cases, 0 mismatches | removes __udivdi3 (13.7 % of busy in the wait loop) |
 | soft-float: all 10 fp-bit entry points | src/game/asm_c/softfp_*.cpp (ASM_C=1; moved for b6) | prototypes = merged-tree mips2c (fret.txt, native_ret64); host 24.6 M comparisons 0 mismatches under RN and RZ; SH-4 3584 ops 0 mismatches (game FPSCR RZ+DN) | add 2.7x, sub 2.5x, mul 2.5x, div 5.8x, cmp 1.8x, floatsidf 4.9x, fixdfsi 1.7x, truncdfsf2 3.1x, extendsfdf2 3.7x, floatdidf 5.5x; real callers 1.6-2.5x |
 | mips2c TRACE=0 + selective dc_mips_argsp | src/prof/patches/mips2c_trace_argsp.patch | tests/asm_c/run_argsp.sh (arg 9 at incoming +0, negative control, callee guard) | translated fp-bit 4-16 % faster; sample .text -8.63 % |
+| mips2c 32-bit register images (i25) | tools/mips2c.py `dc_sx`: a register sign-extended after EVERY write and at entry (sx_states, with entry-valued restores and the dsll32 / dsra32 pair as one sign extension) is stored as u32 and read sign-extended | test_rules sx32; run_m2cdiff b132 vs i25: hot top-60 (g97) 158 seeds, 3655 byte-exact runs; csz sample 100 seeds, 21335 byte-exact runs in 303 functions, 0 mismatches | .text hot top-60 -1.60 % (115239 -> 113391 B), sample -0.50 % (82835 -> 82419 B); 81 % of the used registers of the hot set qualify; the rest hold ld / lq / zero-extended values |
 -O2 instead of -Os for translated code = +11 % time on the soft-float bench, so keep -Os.
 
 ## Code size (build-snap 93fa61db, tools/prof/codesize.py)
@@ -465,6 +466,24 @@ targets outside funcaddrs, which bin2asm translates as functions; exact):
     open waits stay flat.
   - Main-thread idle in the same windows: 12.5 ms/f, all disc: cold_fill 9.3, ovl_fill 1.3, ADXF refills of
     dropped ANON file pages (rf_read) 1.2, file_refill mutex 0.6.
+  - g84 DR (b84, windows 8-12, 2026-12-14, integration20): the "3.8-10.3 ms/f" is the same per-second cost over slower
+    frames. Per window, ms/s: sndfi_call 5.1-10.6, IMP_sifman_7 3.5-8.9, CRI lock chain 17-23, CRI library 11-18;
+    flat from window 8 (21 ms/f) to 12 (278 ms/f), and the same in g75 (w8-12: 5.7-8.0 / 4.3-8.2 / 19-21 / 9-14). The
+    frames got slower on the main thread (w12: dc_vu1_vif1_run 1380 samples, VU1 kernels, ta_run, gs_pvr upl_release /
+    xfer_start memmove 241), so 17 vblanks of server work land in one frame. Off the main thread (P minus K records,
+    w10-12): 114 ms/s, of it the audio servers ~55 (sndfi 8.0, sif_copy 6.9, CRI lock chain ~22.5 for ~3.23k lazy
+    pairs/s: ~7 us a pair, CRI library ~10) and ANON (anon_evict 8.0, lz_compress_n 7.7) plus re-read inflate 8.4.
+  - Where the pairs come from: CRI 0x6B4888 (once per server tick) runs 0x6B47A0 8 times over each of 4 handles at
+    0x78F0A8 (0x32C bytes each): SJ lock, 0x6B47D0 (handle byte 0 != 1: return), SJ unlock -- 32 pairs of the ~54
+    per vsync, the handles idle in DR (0x6B4070 / 4258 / 46A0: no sample in windows 9-12). integration20:
+    0x6B47A0 is native (dc_cri_adx_step, cri_adxlock_dc.c): with both SJ callbacks native, both nests 0, an idle
+    handle and the scheduler's repeated pure pair pending, the pair is one masked step in the scheduler
+    (dc_ps2k_ee_cri_idle: the lock's re-arm then the unlock's repeat entry) plus the net stores (SVPRIO / SVTID,
+    SJ owner 0), the poll and the clamped nest read the unlock makes after them; else the original sequence through
+    the native lock / unlock (out of line). Estimated ~12-14 ms/s off the ~22.5 (an idle step: ~100 SH-4
+    instructions instead of the 8-call chain). test_cri_adxlock.sh: op 6 against the translated 0x6B47A0 + 0x6B47D0
+    (SJ slots now also hold the native callback addresses), mutants 6-9 (no idle test, no SJ / ADX nest test, owner
+    kept) differ; test_ps2k_fastcalls.sh: pseudo-call 0xC4 (whole pair) against route 1's sequences, mutants 19-21.
 - Serial never waits (2026-12-13, i14; src/platform/dc_dbgio.c, src/prof/dc_prof.c): g55 DR PROF (16 x 10 s windows,
   152.8 s): dc_scif_write_buffer 26,393 samples = 21.3% of busy, 6.70 ms/f overall, 48-67% of windows 0/1/6/11/12
   (loads), all in the kernel thread. The writers were busy-polling a full 8 KiB ring: non-PROF census is 65-110 KB
@@ -483,6 +502,21 @@ targets outside funcaddrs, which bin2asm translates as functions; exact):
   no-TEND-clear, no-TIE, sync-in-int, wait-when-full, drop-uncounted, no-report each FAIL.
 - m2cdiff_gen.py: parameter types ignore top-level qualifiers (b18's `volatile u32 t0_` stack-argument guard broke
   the run-wrapper declarations).
+- Computed-call resolve v2 (P3, build-plan/nonrender_plan_b94.md #7; exact). g84 b84 PROF, DR + night n3c summed:
+  mips_resolve 280, mips_resolve_w 277, dc_ic_fill 187 + its dc_rmemo_get 113, resolve_slow 57, dc_ic_miss[_w] 45,
+  dc_overlay_contains 25 samples. (a) src/game/hot_indirect.txt regenerated from g84 by tools/prof/hotind.py (from
+  build-xlate/b56; now several serials, dc_ic_* samples counted, listed functions kept): +22 functions / 50 sites
+  (611EC0, 587280, 543E90, 5EE440, 55C830, 583770, 5D9080, 5DAAB0, ...). (b) dc_ic_miss[_w] answer a memo hit
+  themselves (dc_rmemo / dc_wmemo probe inline, no second dc_rmemo_get, no call) and refill a site at most 8 times per
+  window of 4096 budget checks (all sites), so the 5 megamorphic sites listed since b56 (67B5B0, 6B8F98, 6B5988,
+  6C5078, the task walk) stop paying irq_disable + stores per call; wide_ind.c at -O2 (+632 B text, +1 KiB bss).
+  (c) dc_rmemo 512 direct-mapped -> 1024 entries 2-way (+4 KiB bss): resolve_slow's samples are the SH-4 entry search
+  of memoisable addresses (no overlay resolve samples), i.e. conflict misses. Tests: test_resolve_memo.sh (old and
+  new header PASS; mutants key-ignored, way-1 returns way 0, move stores new fn FAIL); test_resolve_w.sh (new; old
+  generator PASS too; 3M calls on 96 sites incl. shared budget words, W_ adapters called and dc_wide_hi checked,
+  overlay answers flip every 997 calls; megamorphic refills 3.6% of misses vs 70% without the budget; 6 mutants incl.
+  overlay answer cached FAIL); run_m2cdiff.sh on the 22 newly listed units, 1000 seeds: 0 mismatches (5349 byte-exact
+  runs in 17 functions).
 
 ## Physical-DC checks needed
 TMU1 sampling rate and ISR overhead; SCIF at SCBRR2 = 0 (profiler dumps); FPU double results under KOS FPSCR (DN=1,

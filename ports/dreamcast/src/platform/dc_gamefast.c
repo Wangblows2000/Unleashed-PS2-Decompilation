@@ -15,6 +15,7 @@
  *   p = c * k in [0, 65025]: (p + 1 + (p >> 8)) >> 8, two bytes per 32-bit word (16-bit lanes, <= 65280: no carry);
  *   k = 0xFFFFFFFF (c * 255 / 255 = c): a plain colour copy. */
 #include <stdint.h>
+#include <string.h>
 
 #define GF_U32(a) (*(const uint32_t *)(uintptr_t)(a))
 
@@ -89,7 +90,22 @@ static inline __attribute__((always_inline)) gf_fn gf_ic_w(gf_ic_t *ic, uint32_t
 #define GF_REST a2, a3, t0, t1, t2, t3, f12, f13, f14, f15, f16, f17, f18, f19
 uint32_t __real_func_000E48A0(GF_ARGS);
 #ifndef DC_WATCH_ADDR   /* WATCH= builds wrap the original walker with the tree check instead (dc_watchsw.c) */
-static gf_ic_t gf_ic_task[7];
+/* The walk's virtual sites are megamorphic (every task class has its own targets): a single-entry inline cache missed
+ * almost every call and refilled under irq_disable (dc_ic_fill). Sites 1-6 probe the resolve memo inline instead
+ * (dc_resolve_memo.h, the answer mips_resolve memoises: same target); site 0 (start, wide a1) calls mips_resolve_w,
+ * whose wide memo serves it (P3(d), build-plan/nonrender_plan_b94.md #7). */
+typedef struct { volatile uint32_t key; void *volatile fn; } gf_rmemo_t;   /* = dc_rmemo_t */
+extern gf_rmemo_t dc_rmemo[];   /* RMEMO_SETS 512 x 2 ways (dc_resolve_memo.h) */
+void *mips_resolve(uint32_t);
+void *mips_resolve_w(uint32_t, uint32_t, uint32_t, uint32_t);
+static inline __attribute__((always_inline)) gf_fn gf_rm(uint32_t a) {
+    gf_rmemo_t *e = &dc_rmemo[2u * (((a >> 2) ^ (a >> 11)) & 511u)];
+    uint32_t k1 = e[0].key; void *f = e[0].fn; uint32_t k2 = e[0].key;
+    if (__builtin_expect(k1 == a && k2 == a && a != 0, 1)) return (gf_fn)f;
+    k1 = e[1].key; f = e[1].fn; k2 = e[1].key;
+    if (k1 == a && k2 == a && a != 0) return (gf_fn)f;
+    return (gf_fn)mips_resolve(a);
+}
 uint32_t __wrap_func_000E48A0(GF_ARGS) {
     if (!GF_W32(TASK_MAIN)) return __real_func_000E48A0(a0, a1, GF_REST);
     uint32_t frame[2] = { 0, 0 }, v0 = 0;
@@ -102,7 +118,7 @@ uint32_t __wrap_func_000E48A0(GF_ARGS) {
         s2 = GF_W32(s1 + 0xC);
         if (!(fl & 0x80)) {
             const uint32_t jt = GF_VT(s1, 0x10);
-            dc_mips_argsp = ap; v0 = gf_ic_w(&gf_ic_task[0], jt, (uint32_t)((int32_t)a1 >> 31))(s1, a1, GF_REST);
+            dc_mips_argsp = ap; v0 = ((gf_fn)mips_resolve_w(jt, (uint32_t)((int32_t)a1 >> 31), 0u, 0u))(s1, a1, GF_REST);
             GF_W16(s1 + 4) = (uint16_t)(GF_W16(s1 + 4) | 0x80);
         }
         fl = GF_W16(s1 + 4);
@@ -110,7 +126,7 @@ uint32_t __wrap_func_000E48A0(GF_ARGS) {
             if (fl & 0x10) {
                 if (!(fl & 0x20) && s1) {
                     const uint32_t jt = GF_VT(s1, 0x08);
-                    a1 = 1; dc_mips_argsp = ap; v0 = gf_ic(&gf_ic_task[1], jt)(s1, a1, GF_REST);
+                    a1 = 1; dc_mips_argsp = ap; v0 = gf_rm(jt)(s1, a1, GF_REST);
                 }
                 continue;
             }
@@ -119,20 +135,20 @@ uint32_t __wrap_func_000E48A0(GF_ARGS) {
                 GF_W16(s1 + 4) = (uint16_t)(GF_W16(s1 + 4) & 0xFFFD);
                 for (uint32_t c; (c = GF_W32(s1 + 0x14)) != 0;) {
                     const uint32_t jt = GF_VT(c, 0x08);
-                    a1 = 1; dc_mips_argsp = ap; v0 = gf_ic(&gf_ic_task[2], jt)(c, a1, GF_REST);
+                    a1 = 1; dc_mips_argsp = ap; v0 = gf_rm(jt)(c, a1, GF_REST);
                 }
                 if (!s0 || !(GF_W16(s1 + 0x1A) & s0)) {
                     uint32_t jt = GF_VT(s1, 0x1C);
-                    dc_mips_argsp = ap; v0 = gf_ic(&gf_ic_task[3], jt)(s1, a1, GF_REST);
-                    if (v0) { jt = GF_VT(s1, 0x14); dc_mips_argsp = ap; v0 = gf_ic(&gf_ic_task[4], jt)(s1, a1, GF_REST); }
+                    dc_mips_argsp = ap; v0 = gf_rm(jt)(s1, a1, GF_REST);
+                    if (v0) { jt = GF_VT(s1, 0x14); dc_mips_argsp = ap; v0 = gf_rm(jt)(s1, a1, GF_REST); }
                 }
             }
             continue;
         }
         if (!s0 || !(GF_W16(s1 + 0x1A) & s0)) {
             uint32_t jt = GF_VT(s1, 0x1C);
-            dc_mips_argsp = ap; v0 = gf_ic(&gf_ic_task[5], jt)(s1, a1, GF_REST);
-            if (v0) { jt = GF_VT(s1, 0x14); dc_mips_argsp = ap; v0 = gf_ic(&gf_ic_task[6], jt)(s1, a1, GF_REST); }
+            dc_mips_argsp = ap; v0 = gf_rm(jt)(s1, a1, GF_REST);
+            if (v0) { jt = GF_VT(s1, 0x14); dc_mips_argsp = ap; v0 = gf_rm(jt)(s1, a1, GF_REST); }
         }
         if (!(GF_W16(s1 + 4) & 0x8000)) v0 = __wrap_func_000E48A0(s1, a1, GF_REST);
     }
@@ -434,22 +450,33 @@ uint32_t __wrap_func_00289BA0(GF_ARGS) {   /* stack arguments: flags at caller s
  * names (syms.ld aliases func_005184C0 to it, so both are wrapped). g67 DR PROF: 0.32 ms/frame. */
 extern float dc_vu0_vf[32][4], dc_vu0_acc[4];
 __attribute__((optimize("fp-contract=off"))) uint32_t __wrap_Matrix4_Multiply(uint32_t a0, uint32_t a1, uint32_t a2) {
-    const volatile float *A = (const volatile float *)(uintptr_t)(a1 & ~15u), *B = (const volatile float *)(uintptr_t)(a2 & ~15u);
-    float m[16], v[16], r[16], acc[4] = {0, 0, 0, 0};
-    for (int k = 0; k < 16; k++) m[k] = A[k];
-    for (int k = 0; k < 16; k++) v[k] = B[k];
-    for (int j = 0; j < 4; j++)
-        for (int l = 0; l < 4; l++) {
-            float a = m[l] * v[4 * j];
-            a = a + m[4 + l] * v[4 * j + 1];
-            a = a + m[8 + l] * v[4 * j + 2];
-            acc[l] = a;
-            r[4 * j + l] = a + m[12 + l] * v[4 * j + 3];
-        }
-    for (int k = 0; k < 16; k++) { dc_vu0_vf[1 + (k >> 2)][k & 3] = m[k]; dc_vu0_vf[5 + (k >> 2)][k & 3] = v[k]; dc_vu0_vf[10 + (k >> 2)][k & 3] = r[k]; }
-    for (int l = 0; l < 4; l++) dc_vu0_acc[l] = acc[l];
-    volatile float *D = (volatile float *)(uintptr_t)(a0 & ~15u);
-    for (int k = 0; k < 16; k++) D[k] = r[k];
+    /* vf1-vf8 = the a / b rows first (every input read before dst is written: dst may be a or b), then each row from
+     * those copies straight into vf10-vf13 and dst (b105 DR PROF: 2.28 ms/frame for the loop version) */
+    typedef uint32_t gf_m4w __attribute__((may_alias));
+    const gf_m4w *A = (const gf_m4w *)(uintptr_t)(a1 & ~15u), *B = (const gf_m4w *)(uintptr_t)(a2 & ~15u);
+    gf_m4w *VA = (gf_m4w *)&dc_vu0_vf[1][0], *VB = (gf_m4w *)&dc_vu0_vf[5][0];
+    float *D = (float *)(uintptr_t)(a0 & ~15u);
+#define GF_M4_CP(k) VA[k] = A[k], VB[k] = B[k]
+    GF_M4_CP(0); GF_M4_CP(1); GF_M4_CP(2); GF_M4_CP(3); GF_M4_CP(4); GF_M4_CP(5); GF_M4_CP(6); GF_M4_CP(7);
+    GF_M4_CP(8); GF_M4_CP(9); GF_M4_CP(10); GF_M4_CP(11); GF_M4_CP(12); GF_M4_CP(13); GF_M4_CP(14); GF_M4_CP(15);
+#undef GF_M4_CP
+    {   /* restrict in this block only: nothing here writes the copies; dst never points into the VU0 file */
+    const float *__restrict V = &dc_vu0_vf[0][0];
+    float *__restrict R = &dc_vu0_vf[10][0];
+    /* two output columns at a time: their 8 a-elements stay in registers while the 4 b rows stream past */
+#define GF_M4_EL(j, l) { float a = m0##l * b0; a = a + m1##l * b1; a = a + m2##l * b2; \
+                         if ((j) == 3) dc_vu0_acc[l] = a; \
+                         const float r = a + m3##l * b3; R[4 * (j) + (l)] = r; D[4 * (j) + (l)] = r; }
+#define GF_M4_ROW(j, l, k) { const float b0 = V[20 + 4 * (j)], b1 = V[21 + 4 * (j)], b2 = V[22 + 4 * (j)], b3 = V[23 + 4 * (j)]; \
+                             GF_M4_EL(j, l) GF_M4_EL(j, k) }
+#define GF_M4_COLS(l, k) { const float m0##l = V[4 + (l)], m1##l = V[8 + (l)], m2##l = V[12 + (l)], m3##l = V[16 + (l)], \
+                                       m0##k = V[4 + (k)], m1##k = V[8 + (k)], m2##k = V[12 + (k)], m3##k = V[16 + (k)]; \
+                           GF_M4_ROW(0, l, k) GF_M4_ROW(1, l, k) GF_M4_ROW(2, l, k) GF_M4_ROW(3, l, k) }
+    GF_M4_COLS(0, 1) GF_M4_COLS(2, 3)
+    }
+#undef GF_M4_COLS
+#undef GF_M4_ROW
+#undef GF_M4_EL
     return 0;
 }
 uint32_t __wrap_func_005184C0(uint32_t a0, uint32_t a1, uint32_t a2) { return __wrap_Matrix4_Multiply(a0, a1, a2); }
@@ -513,4 +540,1883 @@ uint32_t __wrap_func_00109E00(GF_ARGS) {
         else { uint32_t p; while (p = S32(i + 8) & ~1u, i != S32(p)) i = p; i = p; }
     }
     return 0;
+}
+
+/* Texture-swap list lookups (decomp src/gameplay/t76_func_00509500.cpp, s171_func_005096A0.cpp; both paged code with
+ * 10 / 16 callers). List: count +0x14, end node +0x18, head +0x1C; node {next +4, key +0x10, ...}.
+ * func_00509500 (self, &key, b): -1 for key 0 or an empty list; 1 when (key, b) equals the cached pair (+0xC, +0x10);
+ * else the first node with that key (the end node if none, as the original), cache = (key, b), then
+ * func_00509C50 (node+8, self+8 word) when node+0x2C is 0, func_00509D80 (node+8, b), and
+ * func_0051EDE0 (node+0x1C word, re-read after the calls) as the result. func_005096A0 (list, &key): the value
+ * (+0x1C) of the first node with that key, 0 if none or the count is 0. Same loads / stores in the same order; the
+ * callees get the arguments the decomp passes. g75 W10 DR: 00509500 0.28 ms/frame, 005096A0 0.21. */
+uint32_t func_00509C50(uint32_t, uint32_t);
+uint32_t func_00509D80(uint32_t, uint32_t);
+uint32_t func_0051EDE0(uint32_t);
+uint32_t __wrap_func_00509500(uint32_t a0, uint32_t a1, uint32_t a2) {
+    const uint32_t key = S32(a1);
+    if (!key || !S32(a0 + 0x14)) return (uint32_t)-1;
+    if (S32(a0 + 0xC) == key && S32(a0 + 0x10) == a2) return 1;
+    const uint32_t e = a0 + 0x18;
+    uint32_t n = S32(a0 + 0x1C);
+    while (n != e && S32(n + 0x10) != key) n = S32(n + 4);
+    S32(a0 + 0xC) = key;
+    S32(a0 + 0x10) = a2;
+    if (!S32(n + 0x2C)) func_00509C50(n + 8, S32(a0 + 8));
+    func_00509D80(n + 8, a2);
+    return func_0051EDE0(S32(n + 0x1C));
+}
+uint32_t __wrap_func_005096A0(uint32_t a0, uint32_t a1) {
+    if (!S32(a0 + 0x14)) return 0;
+    const uint32_t e = a0 + 0x18, key = S32(a1);
+    for (uint32_t n = S32(a0 + 0x1C); n != e; n = S32(n + 4))
+        if (S32(n + 0x10) == key) return S32(n + 0x1C);
+    return 0;
+}
+
+/* Havok wavelet block decode, step 1: func_005465C0 (src, hdr, dst, size) (bin2asm unit; night stages). hdr {bits +0,
+ * fill +4, n0 +8}: n0 raw words copied (the count re-read per word), then n = ((size - 4 n0) * 8) / bits elements (the
+ * translation leaves n 0 for bits 0), each either the fill value (its bit set in the byte mask that follows the raw
+ * words, LSB first) or the next `bits`-wide code from the 16-bit little-endian stream after the mask: bits 8 -> one
+ * byte, 16 -> two, else packed into a 16-bit output stream (+ a final partial byte pair). Returns the bytes read,
+ * (bits * coded + 32 n0 + n + 7) / 8. Same loads / stores in the same order as the translation, all in 32 bits (the
+ * translation's 64-bit register images only ever feed their low words). g67 n3c PROF: 0.84 ms/frame. */
+#define U8M(a) (*(volatile uint8_t *)(uintptr_t)(a))
+uint32_t __wrap_func_005465C0(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3) {
+    uint32_t t0 = S32(a1 + 8), v0 = S32(a1), n = 0, t1 = 0;
+    const uint32_t v1 = (a3 - (t0 << 2)) << 3;
+    if (v0) n = v1 / v0;
+    if (t0) {
+        uint32_t s = a0, d = a2;
+        do { t1++; S32(d) = S32(s); s += 4; t0 = S32(a1 + 8); d += 4; } while (t1 < t0);
+    }
+    a0 += t0 << 2; a2 += t0 << 2;
+    const uint32_t bits = S32(a1);
+    uint32_t mp = a0;                                   /* fill mask bytes */
+    a0 += (n + 7) >> 3;
+    uint32_t t6 = (U8M(a0) | ((uint32_t)U8M(a0 + 1) << 8)) & 0xFFFF, t5 = 0, t4 = 16, m = 1;
+    uint32_t mask = ((1u << (bits & 31)) - 1) & 0xFFFF;
+    t0 = 0; t1 = 0; a0 += 2;
+    if (bits == 16) {
+        const uint32_t fv = S32(a1 + 4), lo = fv & 0xFF, hi = (fv >> 8) & 0xFF;
+        for (uint32_t i = 0; i < n; i++) {
+            if (U8M(mp) & m) { U8M(a2) = (uint8_t)lo; U8M(a2 + 1) = (uint8_t)hi; a2 += 2; }
+            else {
+                const uint32_t s0 = t4;
+                if ((int32_t)s0 < 16) {
+                    t4 = (t4 + 16) & 0xFF;
+                    t6 |= ((U8M(a0) | ((uint32_t)U8M(a0 + 1) << 8)) & 0xFFFF) << (s0 & 31); a0 += 2;
+                }
+                const uint32_t w = t6 & 0xFFFF;
+                U8M(a2) = (uint8_t)w; t6 >>= 16; t1++; U8M(a2 + 1) = (uint8_t)(w >> 8); a2 += 2;
+                t4 = (t4 - 16) & 0xFF;
+            }
+            m = (m << 1) & 0xFF; if (!m) { m = 1; mp++; }
+        }
+    } else if (bits == 8) {
+        for (uint32_t i = 0; i < n; i++) {
+            if (U8M(mp) & m) { U8M(a2) = (uint8_t)S32(a1 + 4); a2++; }
+            else {
+                const uint32_t t5b = t4;
+                if ((int32_t)t5b < 8) {
+                    t4 = (t4 + 16) & 0xFF;
+                    t6 |= ((U8M(a0) | ((uint32_t)U8M(a0 + 1) << 8)) & 0xFFFF) << (t5b & 31); a0 += 2;
+                }
+                const uint32_t w = t6 & 0xFFFF & mask;
+                t6 >>= 8; t1++; U8M(a2) = (uint8_t)w; a2++;
+                t4 = (t4 - 8) & 0xFF;
+            }
+            m = (m << 1) & 0xFF; if (!m) { m = 1; mp++; }
+        }
+    } else {
+        for (uint32_t i = 0; i < n; i++) {
+            const uint32_t s0 = t0;
+            if (U8M(mp) & m) {
+                const uint32_t v = S32(a1 + 4) << (s0 & 31);
+                t0 = (s0 + U8M(a1)) & 0xFF;
+                t5 |= v;
+            } else {
+                const uint32_t s1 = S32(a1);
+                if (t4 < s1) {
+                    const uint32_t hi = U8M(a0 + 1), lo = U8M(a0), o4 = t4;
+                    t4 = (t4 + 16) & 0xFF;
+                    t6 |= ((lo | (hi << 8)) & 0xFFFF) << (o4 & 31); a0 += 2;
+                }
+                t0 = (s0 + (s1 & 0xFF)) & 0xFF;
+                t5 |= ((t6 & 0xFFFF & mask) & 0xFFFF) << (s0 & 31);
+                if ((int32_t)t0 >= 16) { U8M(a2) = (uint8_t)t5; U8M(a2 + 1) = (uint8_t)(t5 >> 8); t0 = (t0 - 16) & 0xFF; t5 >>= 16; a2 += 2; }
+                const uint32_t b = S32(a1);
+                t1++; t6 >>= (b & 31); t4 = (t4 - (b & 0xFF)) & 0xFF;
+                goto next;
+            }
+            if ((int32_t)t0 >= 16) { U8M(a2) = (uint8_t)t5; U8M(a2 + 1) = (uint8_t)(t5 >> 8); t0 = (t0 - 16) & 0xFF; t5 >>= 16; a2 += 2; }
+        next:
+            m = (m << 1) & 0xFF; if (!m) { m = 1; mp++; }
+        }
+        if ((int32_t)t0 > 0) {
+            U8M(a2) = (uint8_t)t5;
+            if ((int32_t)t0 >= 8) U8M(a2 + 1) = (uint8_t)(t5 >> 8);
+        }
+    }
+    return (t1 * S32(a1) + (S32(a1 + 8) << 5) + n + 7) >> 3;
+}
+
+/* Havok wavelet block decode, step 2: func_005469F0 (src, hdr, dst, size, ...) (bin2asm unit). hdr {bits +0 (u8),
+ * nraw +1 (u8), scale +4, offset +8}: nraw raw floats (byte copies), then once func_00546DE0 (the table init, while
+ * D_008A4658 is 0; skipped return when it stays 0), then size - nraw dequantised values
+ * dst[i] = offset + (q + 0.5) * (table[bits] * scale), q unsigned codes of `bits` bits: 8 / 16 from bytes, else a
+ * 16-bit little-endian bit stream (the translation's past-the-end consume steps kept). bits 8 with a count divisible
+ * by 4 is the VU0 macro path: VF7.x = 0.5 * s + offset, VF10.x = s, per 4 bytes ACC = VF0 + VF7.x, ACC -= VF0 * VF0.w,
+ * VF9 = ITOF0 (bytes), VF11 = ACC + VF9 * VF10.x stored 16-aligned; the lane constants are formed once and the VU0
+ * registers (VF7 VF8 VF9 VF10 VF11 ACC, with the 128-bit GPR images the translation moves in) end as the
+ * translation's. Float operations as the translation's, fp-contract off. v0 = func_00546DE0's when it ran, else 0.
+ * g67 n3c PROF: 0.65 ms/frame. */
+#define F32M(a) (*(volatile float *)(uintptr_t)(a))
+uint32_t func_00546DE0(GF_ARGS);
+static inline uint32_t gf_fbits(float f) { uint32_t u; memcpy(&u, &f, 4); return u; }
+static inline void gf_vf_gpr(float *vf, uint32_t lo) {   /* qmtc2 of a sign-extended 32-bit GPR image (upper 64 bits 0) */
+    const uint32_t w[4] = { lo, (uint32_t)((int32_t)lo >> 31), 0, 0 };
+    memcpy(vf, w, 16);
+}
+__attribute__((optimize("fp-contract=off")))
+uint32_t __wrap_func_005469F0(GF_ARGS) {
+    uint32_t v0 = 0, s2 = a0, ra0 = a0, i = 0;
+    const uint32_t s1 = a1;
+    uint32_t s0 = a2;
+    for (; (int32_t)i < (int32_t)U8M(s1 + 1); i++) {
+        uint8_t b[4];
+        b[0] = U8M(s2); b[1] = U8M(s2 + 1); b[2] = U8M(s2 + 2); ra0 = b[3] = U8M(s2 + 3); s2 += 4;
+        uint32_t w; memcpy(&w, b, 4); S32(s0 + 4 * i) = w;
+    }
+    if (!*(volatile int8_t *)(uintptr_t)0x008A4658u) {
+        v0 = func_00546DE0(ra0, i, a2, a3, t0, t1, t2, t3, f12, f13, f14, f15, f16, f17, f18, f19);
+        if (!*(volatile int8_t *)(uintptr_t)0x008A4658u) return v0;
+    }
+    const uint32_t nraw = U8M(s1 + 1), bits = U8M(s1);
+    const float sc = F32M(s1 + 4);
+    uint32_t cnt = a3 - nraw;
+    s0 += nraw << 2;
+    const float f3 = F32M(0x00819390u + (bits << 2)) * sc;
+    if (bits == 16) {
+        for (uint32_t k = 0; k < cnt; k++) {
+            const uint32_t lo = U8M(s2);
+            const float off = F32M(s1 + 8);
+            const uint32_t q = (((U8M(s2 + 1) << 8) & 0xFFFF) | lo) & 0xFFFF;
+            s2 += 2;
+            float x = (float)(int32_t)q;
+            x = 0.5f + x; x = x * f3; F32M(s0 + 4 * k) = off + x;
+        }
+    } else if (bits == 8) {
+        if (!(cnt & 3)) {
+            const float base = 0.5f * f3 + F32M(s1 + 8);
+            float *vf = &dc_vu0_vf[0][0];
+            gf_vf_gpr(dc_vu0_vf[7], gf_fbits(base));
+            gf_vf_gpr(dc_vu0_vf[10], gf_fbits(f3));
+            uint32_t n4 = cnt >> 2;
+            if (n4) {
+                float c[4], x[4], o[4];
+                uint32_t q[4] = { 0, 0, 0, 0 };
+                const float b7 = dc_vu0_vf[7][0], s10 = dc_vu0_vf[10][0];
+                for (int l = 0; l < 4; l++) { const float a = vf[l] + b7; c[l] = a - vf[l] * vf[3]; }
+                for (; n4; n4--) {
+                    const uint32_t w = S32(s2);
+                    for (int l = 0; l < 4; l++) { q[l] = (w >> (8 * l)) & 0xFF; x[l] = (float)(int32_t)q[l] / 1.0f; o[l] = c[l] + x[l] * s10; }
+                    float *d = (float *)(uintptr_t)(s0 & ~15u);
+                    d[0] = o[0]; d[1] = o[1]; d[2] = o[2]; d[3] = o[3];
+                    s2 += 4; s0 += 16;
+                }
+                for (int l = 0; l < 4; l++) {
+                    dc_vu0_acc[l] = c[l]; dc_vu0_vf[9][l] = x[l]; dc_vu0_vf[11][l] = o[l];
+                    memcpy(&dc_vu0_vf[8][l], &q[l], 4);
+                }
+            }
+        } else {
+            for (uint32_t k = 0; k < cnt; k++) {
+                const uint32_t q = U8M(s2);
+                const float off = F32M(s1 + 8);
+                float x = (float)(int32_t)q;
+                s2++;
+                x = 0.5f + x; x = x * f3; F32M(s0 + 4 * k) = off + x;
+            }
+        }
+    } else {
+        const uint32_t mask = ((1u << (bits & 31)) - 1) & 0xFFFF;
+        int32_t nb = 0;
+        uint32_t buf = 0, k = 0;
+        if (cnt)
+        for (;;) {
+            /* L00546D20: refill while fewer than `bits` bits are buffered (loop exit checked after each refill) */
+            uint32_t bb = U8M(s1);
+            if (nb < (int32_t)bb) {
+                const uint32_t lo = U8M(s2), hi = U8M(s2 + 1);
+                s2 += 2;
+                buf |= ((((hi << 8) & 0xFFFF) | lo) & 0xFFFF) << (nb & 31);
+                nb += 16;
+                if (!(k < cnt)) break;
+                continue;
+            }
+            const uint32_t q = buf & 0xFFFF & mask & 0xFFFF;
+            if (k < cnt) {
+                const float off = F32M(s1 + 8);
+                float x = (float)(int32_t)q;
+                x = 0.5f + x; x = x * f3; F32M(s0 + 4 * k) = off + x;
+            }
+            bb = U8M(s1);
+            k++; buf >>= (bb & 31); nb -= (int32_t)bb;
+        }
+    }
+    return v0;
+}
+
+/* Havok wavelet block decode, step 3: func_00547380 (data, n) (bin2asm unit): inverse transform in place. Once each,
+ * the two 8-row coefficient tables are copied 0x819400 -> 0x819500 and 0x819480 -> 0x819580 (flags D_008A4660 /
+ * D_008A4668). First 8 values: out[j] = d0 + sum over rows r = 1..7 of d[r] * T[r][j] (rows 0x819510 / 0x819590, 16 B
+ * per half), accumulated row by row; d[0] is stored after every row as the original does. Then per level s = 8, 16,
+ * ... while s < n: lo[i] += -0.25 (hi[i-1] + hi[i]) for i = 1..s-1, lo[0] += -0.5 hi[0], hi[i] += 0.5 (lo[i] + lo[i+1])
+ * for i = 0..s-2, hi[s-1] += 1.0 lo[s-1] (hi = lo + s), then func_005470A0 (data, data, 2s) (interleave) with the
+ * other argument registers the translation passes it (a3 = s - 9, t0 = s - 1, t2 / t3 the row pointers' end values,
+ * f12-f16 the last row's products; t1, a frame address there, is 0). Float operations as the translation's,
+ * fp-contract off. v0: the last func_005470A0 result, else 0. g67 n3c PROF: 0.58 ms/frame. */
+uint32_t func_005470A0(GF_ARGS);
+__attribute__((optimize("fp-contract=off")))
+uint32_t __wrap_func_00547380(GF_ARGS) {
+    uint32_t v0 = 0;
+    const uint32_t s2 = a0, s1 = a1;
+    if (!*(volatile int8_t *)(uintptr_t)0x008A4660u) {
+        for (uint32_t k = 0; k < 0x80; k += 16) memcpy((void *)(uintptr_t)(0x00819500u + k), (const void *)(uintptr_t)(0x00819400u + k), 16);
+        *(volatile int8_t *)(uintptr_t)0x008A4660u = 1;
+    }
+    if (!*(volatile int8_t *)(uintptr_t)0x008A4668u) {
+        for (uint32_t k = 0; k < 0x80; k += 16) memcpy((void *)(uintptr_t)(0x00819580u + k), (const void *)(uintptr_t)(0x00819480u + k), 16);
+        *(volatile int8_t *)(uintptr_t)0x008A4668u = 1;
+    }
+    float acc[8], p[8] = { 0 }, x = 0;
+    const float d0 = F32M(s2);
+    for (int j = 0; j < 8; j++) acc[j] = d0;
+    for (uint32_t r = 1; r < 8; r++) {
+        F32M(s2) = acc[0];
+        float A[4], B[4];
+        memcpy(A, (const void *)(uintptr_t)(0x00819510u + 16 * (r - 1)), 16);
+        memcpy(B, (const void *)(uintptr_t)(0x00819590u + 16 * (r - 1)), 16);
+        x = F32M(s2 + 4 * r);
+        for (int j = 0; j < 4; j++) { p[j] = x * A[j]; p[4 + j] = x * B[j]; }
+        for (int j = 0; j < 8; j++) acc[j] = acc[j] + p[j];
+    }
+    for (int j = 0; j < 8; j++) F32M(s2 + 4 * j) = acc[j];
+    if (s1 < 9) return v0;
+    for (uint32_t s = 8; s < s1; s <<= 1) {
+        const uint32_t hi = s2 + 4 * s;
+        for (uint32_t i = 1; i < s; i++) F32M(s2 + 4 * i) = F32M(s2 + 4 * i) + -0.25f * (F32M(hi + 4 * i - 4) + F32M(hi + 4 * i));
+        F32M(s2) = F32M(s2) + -0.5f * F32M(hi);
+        for (uint32_t i = 0; i + 1 < s; i++) F32M(hi + 4 * i) = F32M(hi + 4 * i) + 0.5f * (F32M(s2 + 4 * i) + F32M(s2 + 4 * i + 4));
+        F32M(hi + 4 * s - 4) = F32M(hi + 4 * s - 4) + 1.0f * F32M(s2 + 4 * s - 4);
+        v0 = func_005470A0(s2, s2, s << 1, s - 9, s - 1, 0, s2 + 0x20, 0x00819600u, p[3], p[2], p[1], p[0], x, f17, f18, f19);
+    }
+    return v0;
+}
+
+/* CSD scene update walk (decomp src/gameplay/s70_func_0028C0A0.cpp, s70_func_0028C150.cpp, m02_func_0028C200.cpp; all
+ * paged code), fused: func_0028C0A0 (scene, b, c, d): func_0028CC20 (texlist ()); per layer i < scene+0x24 (re-read):
+ * l = scene+0x28 word + 16 i, m = d+4 word + 16 i; per cast j < l+0 (re-read): cast = (l+4 word)[j], node = m+4 word
+ * + 0x144 j: when cast+8 (on) and !node+0x20 (busy) and node+0x140 (ready): kind cast+4 == 1 -> func_0028C2D0 (scene,
+ * cast, b, node), 2 -> func_0028C400 (scene, cast, b, c, node); then func_0028CC60 (texlist ()), whose result is v0.
+ * texlist () is func_0028C810, a function-local static getter (w4_local_static_getter instance 6): guard byte
+ * D_00873160 set -> D_00881350, else its first-use construction (the decomp). Its other callers (28C620 / 28C2D0 /
+ * 28C400, 0.18 ms/frame in the getter) take the same resident fast path through the wrap. g67 DR PROF: 0028C200 0.23
+ * ms/frame, 0028C150 0.10, 0028C0A0 0.07, 0028C810 0.18. */
+uint32_t __real_func_0028C810(void);
+static inline uint32_t gf_csd_texlist(void) {
+    return *(volatile int8_t *)(uintptr_t)0x00873160u ? 0x00881350u : __real_func_0028C810();
+}
+uint32_t __wrap_func_0028C810(void) { return gf_csd_texlist(); }
+uint32_t func_0028CC20(uint32_t);
+uint32_t func_0028CC60(uint32_t);
+uint32_t func_0028C2D0(uint32_t, uint32_t, uint32_t, uint32_t);
+uint32_t func_0028C400(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t);
+uint32_t __wrap_func_0028C0A0(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3) {
+    func_0028CC20(gf_csd_texlist());
+    for (int32_t i = 0; i < (int32_t)S32(a0 + 0x24); i++) {
+        const uint32_t l = S32(a0 + 0x28) + 16 * i, m = S32(a3 + 4) + 16 * i;
+        for (int32_t j = 0; j < (int32_t)S32(l); j++) {
+            const uint32_t cast = S32(S32(l + 4) + 4 * j), node = S32(m + 4) + 0x144 * j;
+            if (!S32(cast + 8) || S32(node + 0x20) || !S32(node + 0x140)) continue;
+            const uint32_t kind = S32(cast + 4);
+            if (kind == 2) func_0028C400(a0, cast, a1, a2, node);
+            else if (kind == 1) func_0028C2D0(a0, cast, a1, node);
+        }
+    }
+    return func_0028CC60(gf_csd_texlist());
+}
+
+/* func_00537B60 (ctx, p): packet close of the current DMA chain (bin2asm unit; called per packet by the draw code). p
+ * zero-padded to 16 B; the chain c = ctx + 0x20 + (ctx+4 u16) * 64 gets qwc = ((p & 0x0FFFFFFF) - c+0x10 word) >> 4;
+ * qwc 0: nothing (v0 0). ctx+0x10 bit 0 clear: a REF tag {qwc, 0x3000, start, c+0x28 word, 0x51000000 | qwc} at the
+ * c+4 tag pointer and c+0x28 = 0; set: (bit 1 set: an extra 0x17000000 qword at p, qwc + 1) a tag {qwc, 0x3000,
+ * c+0x10 word, c+0x28 word, 0}; tag pointer += 16, tag count (+0x1C) + 1; then the byte cursor c+0xC advances by
+ * qwc * 16 rounded up to 64 B (c+0x20 += the rounded size) and ctx+0 bit 7 calls func_00537AE0 (ctx, new c+0x20, size),
+ * whose result is v0. Same loads / stores in the same order (the translation's 64-bit p & 0x0FFFFFFF as a mask).
+ * g75 W10 DR: 0.26 ms/frame. */
+uint32_t func_00537AE0(uint32_t, uint32_t, uint32_t);
+uint32_t __wrap_func_00537B60(uint32_t a0, uint32_t a1) {
+    while (a1 & 15) { S32(a1) = 0; a1 += 4; }
+    const uint32_t c = a0 + ((uint32_t)S16(a0 + 4) << 6), t0f = S32(a0 + 0x10), t1 = S32(c + 0x30);
+    uint32_t n = ((a1 & 0x0FFFFFFFu) - t1) >> 4;
+    if (!n) return 0;
+    const uint32_t v1 = c + 0x20;
+    if (t0f & 1) {
+        if (t0f & 2) { n++; S32(a1) = 0x17000000u; S32(a1 + 4) = 0; S32(a1 + 8) = 0; S32(a1 + 0xC) = 0; }
+        const uint32_t w = S32(v1 + 0x10), tg = S32(v1 + 4);
+        S16(tg + 2) = 0x3000; S16(tg) = (uint16_t)n; S32(tg + 4) = w; S32(tg + 8) = S32(v1 + 0x28); S32(tg + 0xC) = 0;
+    } else {
+        const uint32_t tg = S32(v1 + 4);
+        S16(tg + 2) = 0x3000; S16(tg) = (uint16_t)n; S32(tg + 4) = t1; S32(tg + 8) = S32(v1 + 0x28); S32(tg + 0xC) = n | 0x51000000u;
+        S32(v1 + 0x28) = 0;
+    }
+    S32(v1 + 4) = S32(v1 + 4) + 16;
+    S32(v1 + 0x1C) = S32(v1 + 0x1C) + 1;
+    const uint32_t cur = S32(v1 + 0xC), e = cur + (n << 4);
+    S32(v1 + 0xC) = e;
+    const uint32_t al = (e + 0x3F) & ~0x3Fu, sz = al - cur;
+    S32(v1 + 0xC) = al;
+    const uint32_t tot = S32(v1 + 0x20) + sz;
+    S32(v1 + 0x20) = tot;
+    if (S32(a0) & 0x80) return func_00537AE0(a0, tot, sz);
+    return 0;
+}
+
+/* func_00525A30 (mode, pts, n, z): GS point / sprite packet at the cursor D_00873DD0 (bin2asm unit). z < 0: func_00536A40
+ * (the 32 B camera block) and, unless D_00873CD0, z = 1 / z (EE division); Z = u32 (0 + cam[6] + -z * cam[2]) << 4,
+ * else Z = (u32 (255 z) + 0xFFFF00) << 4 (u32 = the translation's cvt.w.s with the 2^31 split). mode 1 / 0: PRIM =
+ * D_00873DB8 u64 | 4 / 3, else return. D_00873DB0 == 1: GIF tag {NLOOP n (sign-extended), PRE, PRIM, NREG 2; 0x41}, per
+ * point (x, y, rgba; 12 B) the qwords {r, g, b, (a + 1) >> 1} {u32 x', u32 y', Z, 0}; else tag {.., NREG 3; 0x412} and
+ * per point (x, y, rgba, s, t; 20 B) {s, t, 1.0, -} {(r + 1) >> 1 .. (a + 1) >> 1} {x', y', Z, 0}, where x' = 0 +
+ * D_0089C7B0 + x * D_0089C7B4 (y: 0x89C7B8 / BC). The tag address goes to D_00873DD4. Same loads / stores in the same
+ * order as the translation (the cursor re-read before every store), fp-contract off. v0: func_00536A40's, else 0.
+ * g75 W10 DR PROF: 0.27 ms/frame. */
+#define GP_CUR 0x00873DD0u
+uint32_t func_00536A40(uint32_t);
+__attribute__((optimize("fp-contract=off")))
+static inline float gf_ee_divf(float a, float b) {   /* mips2c dc_ee_divf: EE division (+-Fmax for a zero / denormal divisor, saturated) */
+    const uint32_t ub = gf_fbits(b);
+    float q;
+    if (!(ub & 0x7F800000u)) { const uint32_t u = ((gf_fbits(a) ^ ub) & 0x80000000u) | 0x7F7FFFFFu; memcpy(&q, &u, 4); return q; }
+    q = a / b;
+    const uint32_t u = gf_fbits(q);
+    if ((u & 0x7F800000u) == 0x7F800000u) { const uint32_t s = (u & 0x80000000u) | 0x7F7FFFFFu; memcpy(&q, &s, 4); }
+    return q;
+}
+__attribute__((optimize("fp-contract=off")))
+static inline uint32_t gf_cvt_u(float f) {
+    const float c = 2147483648.0f;
+    if (c <= f) { const float d = f - c; return (uint32_t)(int32_t)d | 0x80000000u; }
+    return (uint32_t)(int32_t)f;
+}
+__attribute__((optimize("fp-contract=off")))
+static inline uint32_t gf_gp_xy(uint32_t off, uint32_t p) {
+    const float o = F32M(off), x = F32M(p), s = F32M(off + 4);
+    const float acc = 0.0f + o;
+    return gf_cvt_u(acc + x * s);
+}
+__attribute__((optimize("fp-contract=off")))
+uint32_t __wrap_func_00525A30(uint32_t a0, uint32_t a1, uint32_t a2, float f12) {
+    static uint32_t cam[8] __attribute__((aligned(16)));
+    uint32_t v0 = 0, z;
+    float f20 = f12;
+    const uint64_t s2 = *(volatile uint64_t *)(uintptr_t)0x00873DB8u;
+    if (f20 < 0.0f) {
+        v0 = func_00536A40((uint32_t)(uintptr_t)cam);
+        if (!S32(0x00873CD0u)) f20 = gf_ee_divf(1.0f, f20);
+        float c6, c2;
+        memcpy(&c6, &cam[6], 4); memcpy(&c2, &cam[2], 4);
+        const float f4 = -f20, acc = 0.0f + c6;
+        z = gf_cvt_u(acc + f4 * c2) << 4;
+    } else {
+        z = (gf_cvt_u(255.0f * f20) + 0x00FFFF00u) << 4;
+    }
+    uint64_t prim;
+    if (a0 == 1) prim = s2 | 4; else if (a0 == 0) prim = s2 | 3; else return v0;
+    const uint64_t nl = (uint64_t)(int64_t)(int32_t)a2;
+    const uint32_t tg = S32(GP_CUR);
+    if (S32(0x00873DB0u) == 1) {
+        *(volatile uint64_t *)(uintptr_t)tg = nl | (0x4000ull << 32) | (prim << 47) | (0x20000000ull << 32);
+        *(volatile uint64_t *)(uintptr_t)(tg + 8) = 0x41;
+        uint32_t t0 = S32(GP_CUR) + 16;
+        S32(0x00873DD4u) = tg;
+        S32(GP_CUR) = t0;
+        if ((int32_t)a2 <= 0) return v0;
+        for (int32_t i = 0; i < (int32_t)a2; i++, a1 += 12) {
+            const uint32_t c = S32(a1 + 8);
+            S32(t0) = c >> 24;
+            S32(S32(GP_CUR) + 4) = (c >> 16) & 0xFF;
+            S32(S32(GP_CUR) + 8) = (c >> 8) & 0xFF;
+            S32(S32(GP_CUR) + 12) = ((c & 0xFF) + 1) >> 1;
+            const uint32_t x = gf_gp_xy(0x0089C7B0u, a1);
+            S32(S32(GP_CUR) + 16) = x;
+            const uint32_t y = gf_gp_xy(0x0089C7B8u, a1 + 4);
+            S32(S32(GP_CUR) + 20) = y;
+            S32(S32(GP_CUR) + 24) = z;
+            S32(S32(GP_CUR) + 28) = 0;
+            t0 = S32(GP_CUR) + 32;
+            S32(GP_CUR) = t0;
+        }
+    } else {
+        *(volatile uint64_t *)(uintptr_t)tg = nl | (0x4000ull << 32) | (prim << 47) | (0x30000000ull << 32);
+        *(volatile uint64_t *)(uintptr_t)(tg + 8) = 0x412;
+        uint32_t t0 = S32(GP_CUR) + 16;
+        S32(0x00873DD4u) = tg;
+        S32(GP_CUR) = t0;
+        if ((int32_t)a2 <= 0) return v0;
+        for (int32_t i = 0; i < (int32_t)a2; i++, a1 += 20) {
+            const uint32_t c = S32(a1 + 8);
+            S32(t0) = S32(a1 + 12);
+            S32(S32(GP_CUR) + 4) = S32(a1 + 16);
+            S32(S32(GP_CUR) + 8) = 0x3F800000u;
+            S32(S32(GP_CUR) + 16) = ((c >> 24) + 1) >> 1;
+            S32(S32(GP_CUR) + 20) = (((c >> 16) & 0xFF) + 1) >> 1;
+            S32(S32(GP_CUR) + 24) = (((c >> 8) & 0xFF) + 1) >> 1;
+            S32(S32(GP_CUR) + 28) = ((c & 0xFF) + 1) >> 1;
+            const uint32_t x = gf_gp_xy(0x0089C7B0u, a1);
+            S32(S32(GP_CUR) + 32) = x;
+            const uint32_t y = gf_gp_xy(0x0089C7B8u, a1 + 4);
+            S32(S32(GP_CUR) + 36) = y;
+            S32(S32(GP_CUR) + 40) = z;
+            S32(S32(GP_CUR) + 44) = 0;
+            t0 = S32(GP_CUR) + 48;
+            S32(GP_CUR) = t0;
+        }
+    }
+    return v0;
+}
+
+/* CIdPostOffice switch-box update, decomp func_00363200 (t, pos, office) (src/gameplay/t98_func_00363200.cpp) with its
+ * helpers inlined: 0x363560 (t92: sphere test (py-y)^2 + (px-x)^2 + (pz-z)^2 > r, then 0x3636C0 (s32: pos to box space,
+ * row sums (a0 x + a1 y) + a2 z, then + t), the box test against +-h and t = (lx + hx) / (2 hx) clamped to [0, 1]
+ * into q->b), 0x3634A0 / 0x3634E0 / 0x363520 (s166 / w20: bit i of the set at t+0xC). Boxes are 0x68 B from t+8, out
+ * pairs 8 B from t+0x1C, count t+4 -> +8 (re-read per box); per box: hit -> cnt[id]++ (s8), and t+0x20 == 0 -> q->a =
+ * hit. Then for i < 128: the bit is read; cnt[i] > 0: clear bit -> CIdPostOffice_NotifySwitchId (office, 1, i) when
+ * office, set the bit; r++. Else a set bit -> notify (office, 0, i), clear it. t+0x20 == 1 -> func_00363490 (t).
+ * Returns r. Semantics of the current decomp build: the same comparisons (NaN as the decomp's C), IEEE division,
+ * fp-contract off, the bit re-read in each set / clear after the notify. g67 DR PROF: 363200 0.21 ms/frame, its
+ * helpers 0.16 at night. */
+void CIdPostOffice_NotifySwitchId(uint32_t, int32_t, int32_t);
+void func_00363490(uint32_t);
+__attribute__((optimize("fp-contract=off")))
+int32_t __wrap_func_00363200(uint32_t t, uint32_t a, uint32_t b) {
+    int8_t cnt[0x80];
+    memset(cnt, 0, sizeof cnt);
+    uint32_t e = S32(t + 8), q = S32(t + 0x1C);
+    int32_t r = 0;
+    for (int32_t i = 0; i < (int32_t)S32(S32(t + 4) + 8); i++, e += 0x68, q += 8) {
+        int32_t v = 0;
+        const float dx = F32M(e + 8) - F32M(a), dy = F32M(e + 0xC) - F32M(a + 4), dz = F32M(e + 0x10) - F32M(a + 8);
+        if (!(dx * dx + dy * dy + dz * dz > F32M(e + 0x14))) {
+            float l[3];
+            for (int k = 0; k < 3; k++)
+                l[k] = F32M(e + 0x58 + 4 * k) + (F32M(e + 0x28 + 4 * k) * F32M(a) + F32M(e + 0x38 + 4 * k) * F32M(a + 4) +
+                                                 F32M(e + 0x48 + 4 * k) * F32M(a + 8));
+            const float hx = F32M(e + 0x18);
+            if (!(l[0] < -hx || hx < l[0])) {
+                const float hy = F32M(e + 0x1C);
+                if (!(l[1] < -hy || hy < l[1])) {
+                    const float hz = F32M(e + 0x20);
+                    if (!(l[2] < -hz || hz < l[2])) {
+                        const float tt = (l[0] + hx) / (2.0f * hx);
+                        F32M(q + 4) = tt;
+                        if (tt < 0.0f) F32M(q + 4) = 0.0f;
+                        else if (tt > 1.0f) F32M(q + 4) = 1.0f;
+                        v = 1;
+                    }
+                }
+            }
+        }
+        if (v) cnt[(int16_t)S16(e + 2)]++;
+        if (S32(t + 0x20) == 0) S32(q) = (uint32_t)v;
+    }
+    for (int32_t i = 0; i < 0x80; i++) {
+        const uint32_t w = t + 0xC + 4 * (i >> 5), m = 1u << (i & 31);
+        const int st = (S32(w) & m) != 0;
+        if (cnt[i] > 0) {
+            if (st == 0) {
+                if (b) CIdPostOffice_NotifySwitchId(b, 1, i);
+                S32(w) = S32(w) | m;
+            }
+            r++;
+        } else if (st == 1) {
+            if (b) CIdPostOffice_NotifySwitchId(b, 0, i);
+            S32(w) = S32(w) & ~m;
+        }
+    }
+    if (S32(t + 0x20) == 1) func_00363490(t);
+    return r;
+}
+/* func_001F9760 (dst, src): 3-word copy (w4_vec3_copy instance 0; the decomp's struct assignment compiles to a
+ * __movmemSI12_i4 call). Word by word, each load then its store, as the original MIPS (lwc1 / swc1 pairs), so
+ * overlapping copies match it.
+ * 876 callers; g75 DR PROF 0.14 ms/frame + movmem. */
+void __wrap_func_001F9760(uint32_t d, uint32_t s) {
+    S32(d) = S32(s);
+    S32(d + 4) = S32(s + 4);
+    S32(d + 8) = S32(s + 8);
+}
+
+/* func_00587280 (this, handle, i): hkpWorldRayCaster::addBroadPhaseHandle (bin2asm unit; 0x611EC0 calls it per
+ * broadphase candidate). collidable c = handle + (s8) handle[5]; shape = c[0]; out o = this[0xC] + this[0x10] * i;
+ * shape 0: return o[1]. Filter this[8], ray input in = this[4] + 48 i: filter vtable +0xC (hkBool by hidden pointer;
+ * (ret, filter, in, c)). The game's CCollisionFilter slot word 0x1F3360 (thunk this - 0x14 -> 0x1F3260: ret =
+ * func_001EF830 (filter - 0x14, in[0x24], c[0x1C])) is called natively; any other filter takes the translated
+ * computed call (wide resolve with a1's upper half, as the translation). Byte 0: return o[1]. Else, transform t =
+ * c[8]: this+0x20 = R (this[4] point - t+0x30), this+0x30 = R (in+0x10 point - t+0x30), each row (dx r0 + dy r1) + dz r2
+ * with every product and sum rounded (EE MUL / ADDA / MADD as the translation), +0x2C / +0x3C = 0, +0x40 = in[0x24];
+ * then shape vtable +0x18 (shape, this + 0x20, c, o) computed. Returns o[1] read after the calls. t0-t3 / f12-f19
+ * pass through as the translation's. g67: 587280 0.15 DR / 0.27 night ms/frame + 1F3360 / 1F3260 thunks 0.07-0.1. */
+#define GF_FILTER_THUNK 0x001F3360u
+static gf_ic_t gf_ic_rf, gf_ic_rc;
+static volatile uint8_t gf_rc_ret[16] __attribute__((aligned(16)));   /* the filter's hkBool (translated filters) */
+__attribute__((optimize("fp-contract=off")))
+static inline void gf_rc_point(uint32_t d, uint32_t p, uint32_t t) {
+    const float dx = F32M(p) - F32M(t + 0x30), dy = F32M(p + 4) - F32M(t + 0x34), dz = F32M(p + 8) - F32M(t + 0x38);
+    for (uint32_t r = 0; r < 3; r++) {
+        const float x = dx * F32M(t + 0x10 * r), y = dy * F32M(t + 0x10 * r + 4);
+        const float acc = x + y;
+        F32M(d + 4 * r) = acc + dz * F32M(t + 0x10 * r + 8);
+    }
+    S32(d + 0xC) = 0;
+}
+__attribute__((optimize("fp-contract=off")))
+float __wrap_func_00587280(GF_ARGS) {
+    const uint32_t c = a1 + (uint32_t)(int32_t)S8(a1 + 5), shape = S32(c);
+    const uint32_t o = S32(a0 + 0xC) + S32(a0 + 0x10) * a2;
+    if (shape) {
+        const uint32_t flt = S32(a0 + 8), in = S32(a0 + 4) + a2 * 48, jt = S32(S32(flt) + 0xC);
+        uint32_t frame[4] = { 0, 0, 0, 0 };
+        int8_t hit;
+        if (jt == GF_FILTER_THUNK) {
+            hit = (int8_t)(uint8_t)__wrap_func_001EF830(flt - 0x14, S32(in + 0x24), S32(c + 0x1C));
+        } else {
+            dc_mips_argsp = (uint32_t)(uintptr_t)frame;
+            gf_ic_w(&gf_ic_rf, jt, (uint32_t)((int32_t)flt >> 31))((uint32_t)(uintptr_t)gf_rc_ret, flt, in, c, t0, t1, t2, t3, f12, f13, f14,
+                                                                  f15, f16, f17, f18, f19);
+            hit = (int8_t)gf_rc_ret[0];
+        }
+        if (hit) {
+            const uint32_t t = S32(c + 8);
+            gf_rc_point(a0 + 0x20, S32(a0 + 4), t);
+            gf_rc_point(a0 + 0x30, in + 0x10, t);
+            S32(a0 + 0x40) = S32(in + 0x24);
+            const uint32_t js = S32(S32(shape) + 0x18);
+            dc_mips_argsp = (uint32_t)(uintptr_t)frame;
+            gf_ic(&gf_ic_rc, js)(shape, a0 + 0x20, c, o, t0, t1, t2, t3, f12, f13, f14, f15, f16, f17, f18, f19);
+        }
+    }
+    return F32M(o + 4);
+}
+
+/* func_00611EC0 (sweep, in, collectors, stride): hkp3AxisSweep::castRay (bin2asm unit; DR 0.76 ms/frame self in g75).
+ * in: from (+0..0xC), ray count +0x10, "to" points base +0x14 / stride +0x18 (lq: aligned down to 16 B), optional axis
+ * lists +0x1C (else sweep+0xAC; per axis {endpoints, n} 12 B, endpoint {u16 value, u16 object}). The from point is
+ * offset (sweep+0x40) and scaled (+0x60), clamped (min [0x7792A0..], then max [0x826F00..]), biased ([0x826ED0..]) and
+ * quantised (float bits >> 7). A byte per object (sweep+0xA4 bytes from the frame allocator D_00872F58) collects the
+ * three axis overlaps of the from point (masks 0x11 / 0x22 / 0x44: endpoints at or below the quantised value, walked
+ * from whichever list end is nearer); objects whose byte is 0x77 (word scan (w + 0x01010101) & 0x08080808, 3 words
+ * at a time) and whose handle (+0xC of the 16 B object at sweep+0xA0) has bit 0 clear go to every ray's collector
+ * (vtable +0xC: (collector, handle, ray) -> fraction; per-ray min kept in a frame-allocated array preset to 1.0).
+ * Then per ray (fraction f20): a 3D DDA over the endpoint lists (per axis: step 1 / (scale dir) by EE division, or a
+ * parallel axis: step 0, offset -2), toggling the high nibble mask 1 << (axis + 4) at each crossed endpoint and
+ * calling the collector for objects whose byte reaches 0x70+ (object 0 = the list end: that axis stops at t 2.0),
+ * keeping the smaller fraction; between rays each byte's high nibble is reset from its low one (8 B steps, as the
+ * translation, past the last object byte within the allocation). The arrays are popped back to the frame allocator
+ * (vtable +0x20 when a block empties). Same loads / stores / calls in the same order as the translation, float
+ * operations as its plain C (fp-contract off, EE division); a3 / t0-t3 at the collector calls (loop temporaries and
+ * frame addresses there) are passed as 0: a collector reads (collector, handle, ray). v0: the last allocator call's. */
+#define SW_ALLOC 0x00872F58u
+static gf_ic_t gf_ic_swc;
+typedef float (*gf_fn_f)(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t,
+                         float, float, float, float, float, float, float, float);
+void *mips_resolve(uint32_t);
+void *mips_resolve_w(uint32_t, uint32_t, uint32_t, uint32_t);
+static uint32_t gf_sw_alloc(uint32_t size, uint32_t *v0) {   /* frame allocator push (vtable +0x1C on overflow) */
+    const uint32_t a = S32(SW_ALLOC), cur = S32(a + 0xC), end = S32(a + 0x18), nc = cur + size;
+    if (!(end < nc)) { S32(a + 0xC) = nc; return cur; }
+    uint32_t frame[4] = { 0, 0, 0, 0 };
+    dc_mips_argsp = (uint32_t)(uintptr_t)frame;
+    *v0 = ((gf_fn)mips_resolve(S32(S32(a) + 0x1C)))(a, size, nc, cur, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    return *v0;
+}
+static void gf_sw_free(uint32_t p, uint32_t *v0) {   /* frame allocator pop (vtable +0x20 when the block empties) */
+    const uint32_t a = S32(SW_ALLOC);
+    S32(a + 0xC) = p;
+    if (p != S32(a + 0x14)) return;
+    uint32_t frame[4] = { 0, 0, 0, 0 };
+    dc_mips_argsp = (uint32_t)(uintptr_t)frame;
+    *v0 = ((gf_fn)mips_resolve_w(S32(S32(a) + 0x20), 0, 0, 0))(a, p, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+static inline float gf_sw_call(uint32_t col, uint32_t h, uint32_t ray, uint32_t a3, float f12, float f13, float f14, float f15,
+                               float f16, float f17, float f18, float f19) {
+    uint32_t frame[4] = { 0, 0, 0, 0 };
+    dc_mips_argsp = (uint32_t)(uintptr_t)frame;
+    const uint32_t jt = S32(S32(col) + 0xC);
+    return ((gf_fn_f)gf_ic_w(&gf_ic_swc, jt, (uint32_t)((int32_t)h >> 31)))(col, h, ray, a3, 0, 0, 0, 0, f12, f13, f14, f15, f16, f17, f18, f19);
+}
+__attribute__((optimize("fp-contract=off")))
+uint32_t __wrap_func_00611EC0(GF_ARGS) {
+    const uint32_t sw = a0, in = a1, cstride = a3;
+    uint32_t col = a2, v0 = 0;
+    float q[4];
+    for (int k = 0; k < 4; k++) q[k] = F32M(in + 4 * k) + F32M(sw + 0x40 + 4 * k);
+    for (int k = 0; k < 4; k++) q[k] = q[k] * F32M(sw + 0x60 + 4 * k);
+    for (int k = 0; k < 4; k++) { const float c = F32M(0x007792A0u + 4 * k); q[k] = q[k] < c ? q[k] : c; }
+    for (int k = 0; k < 4; k++) { const float c = F32M(0x00826F00u + 4 * k); if (q[k] <= c) q[k] = c; }
+    for (int k = 0; k < 4; k++) q[k] = q[k] + F32M(0x00826ED0u + 4 * k);
+    uint32_t qi[4];
+    for (int k = 0; k < 4; k++) qi[k] = (gf_fbits(q[k]) >> 7) & 0xFFFFu;
+    /* object bytes */
+    const uint32_t bytes = gf_sw_alloc((S32(sw + 0xA4) + 0x20) & ~0xFu, &v0);
+    for (int32_t n = (int32_t)S32(sw + 0xA4) >> 4, p = 0; n >= 0; n--, p += 16) {
+        S32(bytes + p) = 0; S32(bytes + p + 4) = 0; S32(bytes + p + 8) = 0; S32(bytes + p + 12) = 0;
+    }
+    uint32_t ax = S32(in + 0x1C);
+    if (!ax) ax = sw + 0xAC;
+    uint32_t ep[3];
+    for (uint32_t k = 0, m = 0x11; k < 3; k++, m <<= 1, ax += 12) {
+        const uint32_t n = S32(ax + 4), d = S32(ax), qv = qi[k], mb = m & 0xFF;
+        uint32_t t1;
+        if (qv < S16(d + 4 * ((int32_t)n >> 1))) {   /* forward from the first endpoint */
+            const uint32_t lim = d + ((n - 4) << 2);
+            t1 = d + 4;
+            while (t1 < lim && !(qv < S16(t1 + 12))) {
+                for (uint32_t j = 0; j < 16; j += 4) { const uint32_t b = bytes + S16(t1 + j + 2); U8M(b) = (uint8_t)(U8M(b) ^ mb); }
+                t1 += 16;
+            }
+            while (!(qv < S16(t1))) { const uint32_t b = bytes + S16(t1 + 2); t1 += 4; U8M(b) = (uint8_t)(U8M(b) ^ mb); }
+        } else {   /* backward from the last endpoint */
+            const uint32_t lim = d + 16;
+            t1 = d + ((n - 2) << 2);
+            while (!(t1 < lim) && qv < S16(t1 - 12)) {
+                static const int8_t o[4] = { 2, -2, -6, -10 };
+                for (int j = 0; j < 4; j++) { const uint32_t b = bytes + S16(t1 + o[j]); U8M(b) = (uint8_t)(U8M(b) ^ mb); }
+                t1 -= 16;
+            }
+            while (qv < S16(t1)) { const uint32_t b = bytes + S16(t1 + 2); t1 -= 4; U8M(b) = (uint8_t)(U8M(b) ^ mb); }
+            t1 += 4;
+        }
+        ep[k] = t1;
+    }
+    /* per-ray fractions */
+    const uint32_t fr = gf_sw_alloc(((S32(in + 0x10) << 2) + 0x10) & ~0xFu, &v0);
+    for (int32_t r = 0; r < (int32_t)S32(in + 0x10); r++) S32(fr + 4 * r) = 0x3F800000u;
+    /* objects overlapping the from point */
+    {
+        uint32_t s0 = bytes, s6 = S32(sw + 0xA0);
+        const uint32_t end = bytes + (S32(sw + 0xA4) & ~3u) + 4;
+        while (s0 < end) {
+            if (!((S32(s0) + 0x01010101u) & 0x08080808u)) {
+                if (!((S32(s0 + 4) + 0x01010101u) & 0x08080808u)) {
+                    if (!((S32(s0 + 8) + 0x01010101u) & 0x08080808u)) { s6 += 192; s0 += 12; }
+                    else { s6 += 128; s0 += 8; }
+                } else { s6 += 64; s0 += 4; }
+                continue;
+            }
+            for (uint32_t j = 0; j < 4; j++) {
+                if (U8M(s0 + j) != 0x77 || (S32(s6 + 0xC + 16 * j) & 1)) continue;
+                uint32_t c = col;
+                for (int32_t r = 0; r < (int32_t)S32(in + 0x10); r++, c += cstride) {
+                    const float f = gf_sw_call(c, S32(s6 + 0xC + 16 * j), (uint32_t)r, fr, f12, f13, f14, f15, f16, f17, f18, f19);
+                    const float o = F32M(fr + 4 * r);
+                    F32M(fr + 4 * r) = o < f ? o : f;
+                }
+            }
+            s6 += 64; s0 += 4;
+        }
+    }
+    U8M(bytes) = 0x88;
+    const uint32_t nib = S32(sw + 0xA4) & ~3u;
+    for (int32_t r = 0; r < (int32_t)S32(in + 0x10); r++, col += cstride) {
+        float f20 = F32M(fr + 4 * r);
+        uint32_t cur[3] = { ep[0], ep[1], ep[2] };
+        int32_t stp[3];
+        float step[3], off[3], tn[3], to[4], dir[4];
+        const uint32_t tp = (S32(in + 0x14) + S32(in + 0x18) * (uint32_t)r) & ~15u;
+        for (int k = 0; k < 4; k++) memcpy(&to[k], (const void *)(uintptr_t)(tp + 4 * k), 4);
+        for (int k = 0; k < 4; k++) dir[k] = to[k] - F32M(in + 4 * k);
+        for (int k = 0; k < 3; k++) {
+            const float sc = F32M(sw + 0x60 + 4 * k), of = F32M(sw + 0x40 + 4 * k);
+            const float f8 = sc * dir[k], tf = to[k] + of, ff = F32M(in + 4 * k) + of;
+            const float sf = sc * ff, st = sc * tf, eps = 0x1p-23f;
+            const float ad = __builtin_fabsf(f8);
+            if (ad < eps * sf || ad < eps * st) { memset(&step[k], 0, 4); { const uint32_t u = 0xC0000000u; memcpy(&off[k], &u, 4); } continue; }
+            stp[k] = 4;
+            const float inv = gf_ee_divf(1.0f, f8);
+            if (f8 < 0.0f) { stp[k] = -4; cur[k] -= 4; }
+            step[k] = inv;
+            off[k] = (sf - F32M(sw + 0xDC)) * inv;
+        }
+        for (int k = 0; k < 3; k++) tn[k] = (float)(int32_t)S16(cur[k]) * step[k] - off[k];
+        for (;;) {
+            const float t2 = tn[2], t1 = tn[1], t0 = tn[0];
+            float m12 = t1 < t2 ? t1 : t2, mn = t0 < t1 ? t0 : t1;
+            if (!(mn < m12)) mn = m12;
+            const float f4 = (t0 - t2 < 0.0f) ? 0.0f : 2.0f;
+            float f3 = (t1 - t2 < 0.0f) ? 1.0f : 2.0f;
+            if (t0 - t1 < 0.0f) f3 = f4;
+            const int a = (int32_t)f3;
+            if (!(mn <= f20)) break;
+            const uint32_t mask = (1u << (a + 4)) & 0xFF;
+            for (;;) {
+                const uint32_t e = cur[a], id = S16(e + 2), b = bytes + id;
+                U8M(b) = (uint8_t)(U8M(b) ^ mask);
+                if (!((int32_t)U8M(b) < 112)) {
+                    if (!id) { const uint32_t u = 0x40000000u; memcpy(&tn[a], &u, 4); goto next; }
+                    const uint32_t h = S32(S32(sw + 0xA0) + (id << 4) + 0xC);
+                    if (!(h & 1)) {
+                        const float f = gf_sw_call(col, h, (uint32_t)r, 0, f12, f13, f14, f15, f16, f17, f18, f19);
+                        if (!(f20 < f)) f20 = f;
+                    }
+                }
+                const uint32_t old = S16(cur[a]);
+                cur[a] = cur[a] + (uint32_t)stp[a];
+                if (old != S16(cur[a])) break;
+            }
+            tn[a] = (float)(int32_t)S16(cur[a]) * step[a] - off[a];
+        next:;
+        }
+        if (r < (int32_t)S32(in + 0x10) - 1) {   /* high nibbles from the low ones for the next ray */
+            uint32_t p = bytes;
+            const uint32_t e = bytes + nib + 4;
+            if (p < e) {
+                if ((int32_t)(e - p + 7) >> 3 >= 9)
+                    do {
+                        for (uint32_t j = 0; j < 64; j += 4) { const uint32_t w = S32(p + j) & 0x0F0F0F0Fu; S32(p + j) = w | (w << 4); }
+                        p += 64;
+                    } while (p < e - 64);
+                while (p < e) {
+                    for (uint32_t j = 0; j < 8; j += 4) { const uint32_t w = S32(p + j) & 0x0F0F0F0Fu; S32(p + j) = w | (w << 4); }
+                    p += 8;
+                }
+            }
+        }
+    }
+    gf_sw_free(fr, &v0);
+    gf_sw_free(bytes, &v0);
+    return v0;
+}
+
+/* ---- 0x39BAD0 NNOptMotionObject pose sample (P10, build-plan/nonrender_plan_b94.md) with its channel helpers inlined:
+ * rotation 0x39B210 (+ key advance 0x39B510), translation 0x39B390 (+ 0x39B730, decomp), scale 0x39B450 (+ 0x39B850).
+ * The key frame still comes from 0x518EE0 (0 -> 0x51CF00 bind pose), a frame before the last one resets through
+ * 0x39AC60, and key decoding stays in 0x39B6B0 / 0x39B9B0 / 0x39BA60. A key advance whose entry test fails (frame
+ * before the next key, or the channel's end flag) does nothing in the original, so 0x39B730 is called only past it.
+ * Float operations in the original's order and rounding (adda / madd / msub as a product then a sum, div.s
+ * dc_ee_divf, sqrt.s of |x|); memory writes in the original's order. b105 DR PROF: 0x39A000-0x39BFFF 0.48 ms/f. ---- */
+#include <math.h>
+typedef float __attribute__((may_alias)) gf_f32a;
+#define NF(a) (*(gf_f32a *)(uintptr_t)(a))
+uint32_t func_00518EE0(GF_ARGS);
+uint32_t func_0051CF00(GF_ARGS);
+uint32_t func_0039AC60(GF_ARGS);
+uint32_t func_0039B730(GF_ARGS);
+uint32_t func_0039B6B0(GF_ARGS);
+uint32_t func_0039B9B0(GF_ARGS);
+uint32_t func_0039BA60(GF_ARGS);
+static inline __attribute__((always_inline)) float gf_nn_cvt11(uint32_t k) { return (float)(int32_t)(S16(k) & 0x7FFu); }
+/* 0x39B390 / 0x39B450 after the key advance: linear, or (kind 0x4000) the cubic in Horner form */
+static inline __attribute__((always_inline)) float gf_nn_lin(uint32_t ch, float t) {
+    const float k0 = NF(ch + 4);
+    const uint32_t h = S16(ch + 2);
+    const float w = NF(ch + 0x24), p0 = NF(ch + 0xC), p1 = NF(ch + 0x10);
+    const float d = t - k0, u = w * d, z = 0.0f;
+    if ((h & 0xC000u) == 0x4000u) {
+        float c = p1 - p0;
+        const float m0 = NF(ch + 0x1C), m1 = NF(ch + 0x20);
+        c = c - m0; c = c - m1;
+        float acc = z + m1;
+        const float b = acc + m0 * u;
+        acc = z + c;
+        const float e = acc + u * b;
+        acc = z + p0;
+        return acc + u * e;
+    }
+    const float acc = p1 * u, om = 1.0f - u;
+    return acc + p0 * om;
+}
+static inline __attribute__((always_inline)) float gf_nn_trans(uint32_t ch, float t) {   /* 0x39B390 */
+    if (S32(ch) == 0xFFFFFFFFu) return NF(ch + 4);
+    if (!(t < NF(ch + 8)) && !(S16(ch + 2) & 0x2000u)) func_0039B730(ch, 0, 0, 0, 0, 0, 0, 0, t, 0, 0, 0, 0, 0, 0, 0);
+    return gf_nn_lin(ch, t);
+}
+static inline __attribute__((always_inline)) float gf_nn_scale(uint32_t ch, float t) {   /* 0x39B450 (+ 0x39B850) */
+    if (S32(ch) == 0xFFFFFFFFu) return NF(ch + 4);
+    if (!(t < NF(ch + 8)) && !(S16(ch + 2) & 0x2000u)) {
+        do {
+            S16(ch) = S16(ch + 2);
+            NF(ch + 4) = NF(ch + 8);
+            NF(ch + 0xC) = NF(ch + 0x10);
+            const uint32_t k = S32(ch + 0x18);
+            S32(ch + 0x14) = k;
+            S16(ch + 2) = S16(k);
+            NF(ch + 8) = gf_nn_cvt11(k);
+            const uint32_t kind = S16(k) & 0xC000u;
+            uint32_t nx;
+            if (kind == 0x8000u) nx = k + 2;
+            else if (kind) nx = func_0039BA60(ch + 0x10, ch + 0x1C, ch + 0x20, k, 0, 0, 0, 0, t, 0, 0, 0, 0, 0, 0, 0);
+            else nx = func_0039B9B0(ch + 0x10, k, 0, 0, 0, 0, 0, 0, t, 0, 0, 0, 0, 0, 0, 0);
+            S32(ch + 0x18) = nx;
+        } while (NF(ch + 8) <= t);
+        const float kn = NF(ch + 8), kp = NF(ch + 4);
+        NF(ch + 0x24) = gf_ee_divf(1.0f, kn - kp);
+    }
+    return gf_nn_lin(ch, t);
+}
+/* returns the translation's v0 of 0x39B210: 0x39B6B0's last return in this key advance, else 0 */
+static inline __attribute__((always_inline)) uint32_t gf_nn_rot(uint32_t o, uint32_t ch, float t) {   /* 0x39B210 (+ 0x39B510) */
+    uint32_t v0 = 0;
+    if (S32(ch) == 0xFFFFFFFFu) {
+        const float q0 = NF(ch + 4), q1 = NF(ch + 8), q2 = NF(ch + 0xC), q3 = NF(ch + 0x10);
+        NF(o) = q0; NF(o + 4) = q1; NF(o + 8) = q2; NF(o + 0xC) = q3;
+        return 0;
+    }
+    if (!(t < NF(ch + 8)) && !(S16(ch + 2) & 0x800u)) {
+        do {
+            S16(ch) = S16(ch + 2);
+            NF(ch + 4) = NF(ch + 8);
+            const float a0 = NF(ch + 0x1C), a1 = NF(ch + 0x20), a2 = NF(ch + 0x24), a3 = NF(ch + 0x28);
+            NF(ch + 0xC) = a0; NF(ch + 0x10) = a1; NF(ch + 0x14) = a2; NF(ch + 0x18) = a3;
+            const uint32_t k = S32(ch + 0x30);
+            S32(ch + 0x2C) = k;
+            S16(ch + 2) = S16(k);
+            NF(ch + 8) = gf_nn_cvt11(k);
+            const uint32_t nx = (S16(k) & 0xC000u) == 0x8000u ? k + 2
+                              : (v0 = func_0039B6B0(ch + 0x1C, k, 0, 0, 0, 0, 0, 0, t, 0, 0, 0, 0, 0, 0, 0));
+            S32(ch + 0x30) = nx;
+        } while (NF(ch + 8) <= t);
+        const float kn = NF(ch + 8), kp = NF(ch + 4);
+        NF(ch + 0x34) = gf_ee_divf(1.0f, kn - kp);
+        const float b1 = NF(ch + 0x10), c1 = NF(ch + 0x20), b0 = NF(ch + 0xC), c0 = NF(ch + 0x1C);
+        const float b2 = NF(ch + 0x14), c2 = NF(ch + 0x24), b3 = NF(ch + 0x18), c3 = NF(ch + 0x28);
+        float acc = b1 * c1;
+        acc = acc + b0 * c0;
+        acc = acc + b2 * c2;
+        float dot = acc + b3 * c3;
+        if (dot < 0.0f) {
+            dot = -dot;
+            NF(ch + 0x1C) = -NF(ch + 0x1C); NF(ch + 0x20) = -NF(ch + 0x20);
+            NF(ch + 0x24) = -NF(ch + 0x24); NF(ch + 0x28) = -NF(ch + 0x28);
+        }
+        NF(ch + 0x38) = dot;
+        NF(ch + 0x3C) = gf_ee_divf(1.0f, 1.0f + dot);
+    }
+    const float one = 1.0f, k0 = NF(ch + 4), inv = NF(ch + 0x34), dot = NF(ch + 0x38);
+    float f6 = inv * (t - k0), f7 = one - f6;
+    float lim; { const uint32_t u = 0x3F7FFF58u; memcpy(&lim, &u, 4); }
+    if (dot < lim) {   /* the blend weights corrected towards the arc */
+        const float z = 0.0f, two = 2.0f;
+        float c; { const uint32_t u = 0x403504F3u; memcpy(&c, &u, 4); }
+        const float r = gf_ee_divf(one, sqrtf(fabsf(one + dot)));
+        float acc = z + two;
+        float g = acc - c * r;
+        g = g * f6;
+        acc = z + f6;
+        const float h = one - g;
+        const float w0 = f7 * h;
+        const float ng = -g;
+        const float w1 = acc + ng * f7;
+        float s = two * w0;
+        s = s * w1;
+        acc = w1 * w1;
+        acc = acc + w0 * w0;
+        s = acc + dot * s;
+        const float n = gf_ee_divf(one, sqrtf(fabsf(s)));
+        f7 = w0 * n; f6 = w1 * n;
+    }
+    for (uint32_t k = 0; k < 16; k += 4) {
+        const float e = NF(ch + 0x1C + k), b = NF(ch + 0xC + k);
+        const float acc = e * f6;
+        NF(o + k) = acc + b * f7;
+    }
+    return v0;
+}
+uint32_t __wrap_func_0039BAD0(GF_ARGS) {
+#ifdef __sh__
+    float kf_;   /* 0x518EE0's key-frame output: a stack slot, as the original's */
+    const uint32_t kfa = (uint32_t)(uintptr_t)&kf_;
+#else
+    static float kf_;   /* host test: below 4 GiB */
+    const uint32_t kfa = (uint32_t)(uintptr_t)&kf_;
+#endif
+    const uint32_t pose = a0, mo = a2, md = S32(mo + 4);
+    const float t = f12, h4 = (float)(int32_t)(int16_t)S16(md + 4), h6 = (float)(int32_t)(int16_t)S16(md + 6);
+    uint32_t v0 = func_00518EE0(kfa, S32(md), a2, a3, t0, t1, t2, t3, h4, h6, t, f15, f16, f17, f18, f19);
+    if (!v0) return func_0051CF00(pose, a1, a2, a3, t0, t1, t2, t3, h4, h6, t, f15, f16, f17, f18, f19);
+    const float fr = NF(kfa);
+    if (fr < NF(mo + 8)) v0 = func_0039AC60(mo, S32(mo + 4), a2, a3, t0, t1, t2, t3, h4, h6, t, f15, f16, f17, f18, f19);
+    const int32_t n = (int32_t)S32(S32(mo + 4) + 0xC);
+    if (n > 0) {
+        uint32_t o = pose, c = S32(mo + 0xC);
+        for (int32_t i = 0; i < n; i++, o += 0x30, c += 0x40) v0 = gf_nn_rot(o + 0x10, c, fr);   /* the translation keeps 0x39B210's v0 */
+        uint32_t cx = S32(mo + 0x10), cy = S32(mo + 0x14), cz = S32(mo + 0x18);
+        o = pose;
+        for (int32_t i = 0; i < n; i++, o += 0x30, cx += 0x28, cy += 0x28, cz += 0x28) {
+            NF(o) = gf_nn_trans(cx, fr);
+            NF(o + 4) = gf_nn_trans(cy, fr);
+            NF(o + 8) = gf_nn_trans(cz, fr);
+        }
+        cx = S32(mo + 0x1C); cy = S32(mo + 0x20); cz = S32(mo + 0x24);
+        o = pose;
+        for (int32_t i = 0; i < n; i++, o += 0x30, cx += 0x28, cy += 0x28, cz += 0x28) {
+            NF(o + 0x20) = gf_nn_scale(cx, fr);
+            NF(o + 0x24) = gf_nn_scale(cy, fr);
+            NF(o + 0x28) = gf_nn_scale(cz, fr);
+        }
+    }
+    NF(mo + 8) = fr;
+    return v0;
+}
+
+/* ---- 0x630FE0 hkpMoppAabbVirtualMachine query on the MOPP tree (recursive byte-code walk). The opcode table at
+ * 0x827770 is constant data (.rodata): its targets are written as the switch below. Query struct (a1 / the frame copy,
+ * 0x38 bytes): +0x00 / +0x10 the scaled AABB (signed, x y z), +0x20 offsets, +0x2C primitive offset, +0x30 shift,
+ * +0x34 properties (slots 1-3 follow in the frame); the walk reads it through a pointer and copies it into its own frame
+ * before the first change (rescale, primitive offset, properties), so a child never writes its parent's. Hits
+ * ((primitive + offset) | ((chunk << 8) & this+0x34)) go to the hkArray this+0 (0x5484A0 grows it). Every compare is
+ * the original's (signed), every load and store in its order; v0 is the last call's return as in the translation.
+ * Unknown opcodes take the original's hkError report and re-dispatch (it loops, as the original does). b105 DR PROF:
+ * 0.22 ms/f self in the translation. ---- */
+uint32_t func_005B6E50(GF_ARGS);
+uint32_t func_005484A0(GF_ARGS);
+uint32_t func_00554BF0(GF_ARGS);
+uint32_t func_00555C20(GF_ARGS);
+uint32_t func_00555B10(GF_ARGS);
+uint32_t __wrap_func_00630FE0(GF_ARGS);
+#define MQ_ONCE 0x008A4D40u
+#define MQ_PB(k) ((uint32_t)U8M(pc + (k)))
+static uint8_t gf_mq_err[832] __attribute__((aligned(16)));   /* the error report's frame (never in valid code) */
+static void gf_mq_cow(uint32_t *q, uint32_t cp) {   /* the frame copy of the query, once */
+    if (*q == cp) return;
+    for (uint32_t k = 0; k < 0x34; k += 4) S32(cp + k) = S32(*q + k);
+    S32(cp + 0x34) = S32(*q + 0x34);
+    *q = cp;
+}
+static uint32_t gf_mq_run(uint32_t th, uint32_t q, uint32_t pc, uint32_t s1, uint32_t cp, uint32_t v0) {
+    for (;;) {
+        const uint32_t op = MQ_PB(0);
+        int32_t lo, hi, mn, mx;
+        uint32_t off;
+        switch (op) {
+        case 0x00: return v0;
+        case 0x01: case 0x02: case 0x03: case 0x04: {   /* rescale */
+            const uint32_t sh = op & 31u;
+            S32(cp + 0x20) = (MQ_PB(1) + S32(q + 0x20)) << sh;
+            S32(cp + 0x24) = (MQ_PB(2) + S32(q + 0x24)) << sh;
+            S32(cp + 0x28) = (MQ_PB(3) + S32(q + 0x28)) << sh;
+            pc += 4;
+            S32(cp + 0x30) = S32(q + 0x30) + op;
+            const uint32_t r = (16u - S32(cp + 0x30)) & 31u;
+            S32(cp + 0x10) = (uint32_t)((int32_t)S32(th + 0x20) >> r) - S32(cp + 0x20);
+            S32(cp + 0x14) = (uint32_t)((int32_t)S32(th + 0x24) >> r) - S32(cp + 0x24);
+            S32(cp + 0x18) = (uint32_t)((int32_t)S32(th + 0x28) >> r) - S32(cp + 0x28);
+            S32(cp + 0x00) = (1u - S32(cp + 0x20)) + (uint32_t)((int32_t)S32(th + 0x10) >> r);
+            S32(cp + 0x04) = (1u - S32(cp + 0x24)) + (uint32_t)((int32_t)S32(th + 0x14) >> r);
+            S32(cp + 0x08) = (1u - S32(cp + 0x28)) + (uint32_t)((int32_t)S32(th + 0x18) >> r);
+            S32(cp + 0x34) = S32(q + 0x34);
+            S32(cp + 0x2C) = S32(q + 0x2C);
+            q = cp;
+            continue;
+        }
+        case 0x05: pc += 2 + MQ_PB(1); continue;
+        case 0x06: pc += 3 + ((MQ_PB(1) << 8) + MQ_PB(2)); continue;
+        case 0x07: pc += 4 + (MQ_PB(3) + ((MQ_PB(1) << 16) + (MQ_PB(2) << 8))); continue;
+        case 0x09: { const uint32_t a = MQ_PB(1); gf_mq_cow(&q, cp); pc += 2; S32(cp + 0x2C) = S32(cp + 0x2C) + a; continue; }
+        case 0x0A: { const uint32_t a = (MQ_PB(1) << 8) + MQ_PB(2); gf_mq_cow(&q, cp); pc += 3; S32(cp + 0x2C) = S32(cp + 0x2C) + a; continue; }
+        case 0x0B: {
+            const uint32_t a = MQ_PB(4) + ((MQ_PB(3) << 8) + ((MQ_PB(1) << 24) + (MQ_PB(2) << 16)));
+            gf_mq_cow(&q, cp); S32(cp + 0x2C) = a; pc += 5; continue;
+        }
+        case 0x0C: s1 = (MQ_PB(1) << 8) | MQ_PB(2); pc = S32(S32(th + 0x30) + 0x20) + (s1 << 9); continue;
+        case 0x0D: pc += 5; continue;
+        case 0x10: case 0x11: case 0x12: {   /* split on an axis */
+            const uint32_t k = 4 * (op - 0x10);
+            mx = (int32_t)S32(q + 0x10 + k); lo = (int32_t)MQ_PB(2); hi = (int32_t)MQ_PB(1); mn = (int32_t)S32(q + k);
+            pc += 4;
+            if (!(lo < mn)) { if (!(mx < hi)) return v0; continue; }
+            off = MQ_PB(-1); pc += off;
+            if (!(mx < hi)) continue;
+            v0 = __wrap_func_00630FE0(th, q, pc - off, s1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+            continue;
+        }
+        case 0x13: hi = (int32_t)(MQ_PB(1) << 1); lo = (int32_t)(MQ_PB(2) << 1);
+            mx = (int32_t)(S32(q + 0x14) + S32(q + 0x18)); mn = (int32_t)(S32(q + 0x04) + S32(q + 0x08)); goto diag;
+        case 0x14: hi = (int32_t)((MQ_PB(1) << 1) - 0xFFu); lo = (int32_t)((MQ_PB(2) << 1) - 0xFFu);
+            mx = (int32_t)(S32(q + 0x14) - S32(q + 0x08)); mn = (int32_t)(S32(q + 0x04) - S32(q + 0x18)); goto diag;
+        case 0x15: hi = (int32_t)(MQ_PB(1) << 1); lo = (int32_t)(MQ_PB(2) << 1);
+            mx = (int32_t)(S32(q + 0x10) + S32(q + 0x18)); mn = (int32_t)(S32(q + 0x00) + S32(q + 0x08)); goto diag;
+        case 0x16: hi = (int32_t)((MQ_PB(1) << 1) - 0xFFu); lo = (int32_t)((MQ_PB(2) << 1) - 0xFFu);
+            mx = (int32_t)(S32(q + 0x10) - S32(q + 0x08)); mn = (int32_t)(S32(q + 0x00) - S32(q + 0x18)); goto diag;
+        case 0x17: hi = (int32_t)(MQ_PB(1) << 1); lo = (int32_t)(MQ_PB(2) << 1);
+            mx = (int32_t)(S32(q + 0x10) + S32(q + 0x14)); mn = (int32_t)(S32(q + 0x00) + S32(q + 0x04)); goto diag;
+        case 0x18: hi = (int32_t)((MQ_PB(1) << 1) - 0xFFu); lo = (int32_t)((MQ_PB(2) << 1) - 0xFFu);
+            mx = (int32_t)(S32(q + 0x10) - S32(q + 0x04)); mn = (int32_t)(S32(q + 0x00) - S32(q + 0x14)); goto diag;
+        case 0x19: hi = (int32_t)(MQ_PB(1) * 3u); lo = (int32_t)(MQ_PB(2) * 3u);
+            mx = (int32_t)(S32(q + 0x18) + (S32(q + 0x10) + S32(q + 0x14))); mn = (int32_t)(S32(q + 0x08) + (S32(q + 0x00) + S32(q + 0x04))); goto diag;
+        case 0x1A: hi = (int32_t)(MQ_PB(1) * 3u - 0xFFu); lo = (int32_t)(MQ_PB(2) * 3u - 0xFFu);
+            mx = (int32_t)((S32(q + 0x10) + S32(q + 0x14)) - S32(q + 0x08)); mn = (int32_t)((S32(q + 0x00) + S32(q + 0x04)) - S32(q + 0x18)); goto diag;
+        case 0x1B: hi = (int32_t)(MQ_PB(1) * 3u - 0xFFu); lo = (int32_t)(MQ_PB(2) * 3u - 0xFFu);
+            mx = (int32_t)(S32(q + 0x18) + (S32(q + 0x10) - S32(q + 0x04))); mn = (int32_t)(S32(q + 0x08) + (S32(q + 0x00) - S32(q + 0x14))); goto diag;
+        case 0x1C: hi = (int32_t)(MQ_PB(1) * 3u - 0x1FEu); lo = (int32_t)(MQ_PB(2) * 3u - 0x1FEu);
+            mx = (int32_t)((S32(q + 0x10) - S32(q + 0x04)) - S32(q + 0x08)); mn = (int32_t)((S32(q + 0x00) - S32(q + 0x14)) - S32(q + 0x18)); goto diag;
+        diag:   /* 0x6312E0 */
+            pc += 4;
+            if (!(lo < mn)) { if (!(mx < hi)) return v0; continue; }
+            off = MQ_PB(-1);
+            if (!(mx < hi)) { pc += off; continue; }
+            v0 = __wrap_func_00630FE0(th, q, pc, s1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+            pc += off;
+            continue;
+        case 0x20: case 0x21: case 0x22: {   /* double cut, 8-bit right offset */
+            const uint32_t k = 4 * (op - 0x20);
+            mx = (int32_t)S32(q + 0x10 + k); hi = (int32_t)MQ_PB(1); mn = (int32_t)S32(q + k);
+            pc += 3;
+            if (!(hi < mn)) continue;
+            off = MQ_PB(-1); pc += off;
+            if (hi < mx) continue;
+            v0 = __wrap_func_00630FE0(th, q, pc - off, s1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+            continue;
+        }
+        case 0x23: case 0x24: case 0x25: {   /* split, 16-bit offsets */
+            const uint32_t k = 4 * (op - 0x23);
+            mx = (int32_t)S32(q + 0x10 + k); hi = (int32_t)MQ_PB(1); lo = (int32_t)MQ_PB(2); mn = (int32_t)S32(q + k);
+            const uint32_t o1 = (MQ_PB(3) << 8) + MQ_PB(4);
+            pc += 7;
+            if (!(lo < mn)) { if (!(mx < hi)) return v0; pc += o1; continue; }
+            off = (MQ_PB(-2) << 8) + MQ_PB(-1);
+            pc += off;
+            if (!(mx < hi)) continue;
+            v0 = __wrap_func_00630FE0(th, q, (pc - off) + o1, s1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+            continue;
+        }
+        case 0x26: case 0x27: case 0x28: {   /* single cut */
+            const uint32_t k = 4 * (op - 0x26);
+            mx = (int32_t)S32(q + 0x10 + k); mn = (int32_t)S32(q + k);
+            if (mn < (int32_t)MQ_PB(1)) return v0;
+            if (!(mx < (int32_t)MQ_PB(2))) return v0;
+            pc += 3; continue;
+        }
+        case 0x29: case 0x2A: case 0x2B: {   /* 24-bit cut on the unscaled query */
+            const uint32_t k = 4 * (op - 0x29);
+            const int32_t umx = (int32_t)S32(th + 0x20 + k), umn = (int32_t)S32(th + 0x10 + k);
+            const int32_t a = (int32_t)(MQ_PB(3) + ((MQ_PB(1) << 16) + (MQ_PB(2) << 8)));
+            const int32_t b = (int32_t)(MQ_PB(6) + ((MQ_PB(4) << 16) + (MQ_PB(5) << 8)));
+            if (umn < a) return v0;
+            if (b < umx) return v0;
+            pc += 7; continue;
+        }
+        case 0x50: off = MQ_PB(1); goto term;
+        case 0x51: off = (MQ_PB(1) << 8) + MQ_PB(2); goto term;
+        case 0x52: off = (MQ_PB(1) << 16) + ((MQ_PB(2) << 8) + MQ_PB(3)); goto term;
+        case 0x53: off = (((MQ_PB(1) << 24) + (MQ_PB(2) << 16)) + MQ_PB(4)) + (MQ_PB(3) << 8); goto term;
+        case 0x60: case 0x61: case 0x62: case 0x63:   /* properties: frame-only values (never read by this walk) */
+            S32(cp + 0x34 + 4 * (op - 0x60)) = MQ_PB(1); pc += 2; goto prop;
+        case 0x64: case 0x65: case 0x66: case 0x67:
+            S32(cp + 0x34 + 4 * (op - 0x64)) = (MQ_PB(1) << 8) + MQ_PB(2); pc += 3; goto prop;
+        case 0x68: case 0x69: case 0x6A: case 0x6B:
+            S32(cp + 0x34 + 4 * (op - 0x68)) = MQ_PB(4) + ((MQ_PB(3) << 8) + ((MQ_PB(1) << 24) + (MQ_PB(2) << 16))); pc += 5;
+        prop: {
+            const uint32_t p0 = S32(cp + 0x34);
+            gf_mq_cow(&q, cp);
+            S32(cp + 0x34) = p0;
+            continue;
+        }
+        default:
+            if (op >= 0x30 && op <= 0x4F) { off = op - 0x30; goto term; }
+            {   /* 0x631B08: hkError report, then the same opcode again (as the original) */
+                const uint32_t e = (uint32_t)(uintptr_t)gf_mq_err;
+                func_00554BF0(e + 752, e + 176, 512, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+                func_00555C20(e + 752, 0x00779740u, 512, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+                const uint32_t eh = S32(0x00872F5Cu);
+                ((gf_fn)mips_resolve(S32(S32(eh) + 0x14)))(eh, 3, 0x1297FEDDu, e + 176, 0x007797E0u, 450, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+                S32(e + 752) = 0x0084F1E0u;
+                v0 = func_00555B10(e + 752, 0, 0x1297FEDDu, e + 176, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+                continue;
+            }
+        }
+    term: {   /* 0x631970: hit = (primitive + offset) | ((chunk << 8) & this+0x34), pushed on the hkArray this+0 */
+            const uint32_t key = off + S32(q + 0x2C);
+            const uint32_t h = key | ((s1 << 8) & S32(th + 0x34));
+            const uint32_t arr = S32(th);
+            if (S32(arr + 4) == (S32(arr + 8) & 0x3FFFFFFFu)) v0 = func_005484A0(arr, 4, key, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+            const uint32_t n = S32(arr + 4);
+            S32(arr + 4) = n + 1;
+            S32(S32(arr) + (n << 2)) = h;
+            return v0;
+        }
+    }
+}
+uint32_t __wrap_func_00630FE0(GF_ARGS) {
+    uint32_t v0 = 0;
+    if (!S8(MQ_ONCE)) {
+        v0 = func_005B6E50(4, a1, a2, a3, t0, t1, t2, t3, f12, f13, f14, f15, f16, f17, f18, f19);
+        U8M(MQ_ONCE) = (uint8_t)v0;
+        if (!S8(MQ_ONCE)) return v0;
+    }
+#ifdef __sh__
+    uint32_t f[17] __attribute__((aligned(8)));   /* the query copy (+ property slots 1-3), on the stack as the original's */
+    return gf_mq_run(a0, a1, a2, a3, (uint32_t)(uintptr_t)f, v0);
+#else
+    static uint32_t pool[1024][17];   /* host test: frames below 4 GiB */
+    static unsigned depth;
+    const uint32_t r = gf_mq_run(a0, a1, a2, a3, (uint32_t)(uintptr_t)pool[depth++ & 1023], v0);
+    depth--;
+    return r;
+#endif
+}
+
+/* ---- 0x62F5E0 hkpMoppLongRayVirtualMachine query on the MOPP tree (recursive byte-code walk with ray clipping).
+ * Opcode table 0x8275C0 (constant data) written as the switch. Args: this, the rescaled query (a1: +0x00 offsets,
+ * +0x10 shift, +0x14 scale, +0x18 primitive offset, +0x1C properties), pc, the ray (a3: from[4], to[4], clipped in
+ * place) and the chunk id (t0). A split the ray straddles recurses on the near child with a clipped frame copy of the
+ * ray, clips the ray to the far child, and after a hit (this+0x54 early-out fraction < 1) re-derives the ray end from
+ * this+0x20 / +0x30 in the rescaled space. Leaves fetch the child shape (container vtable +0x1C into a frame buffer),
+ * ask the filter (+0x8, hkBool out), then cast (shape +0x28 with the output this+0x58, or +0x18 with the collector).
+ * Float operations in the original's order and rounding (madd as product then sum, div.s dc_ee_divf); every load and
+ * store in its order (the 16-byte ray copies of the slab cuts from 16-byte-aligned addresses, as lq); v0 is the last
+ * call's return as in the translation. b105 DR PROF: 0.41 ms/f self in the translation. ---- */
+uint32_t __wrap_func_0062F5E0(GF_ARGS);
+#define MR_ONCE 0x008A4D38u
+static uint8_t gf_mr_err[544] __attribute__((aligned(16)));   /* the error report's frame (never in valid code) */
+static inline __attribute__((always_inline)) float gf_mr_u8f(uint32_t b) { return (float)(int32_t)b; }
+static void gf_mr_cow(uint32_t *q, uint32_t lq) {   /* the frame copy of the query, once */
+    if (*q == lq) return;
+    for (uint32_t k = 0; k < 0x20; k += 4) S32(lq + k) = S32(*q + k);
+    *q = lq;
+}
+static inline __attribute__((always_inline)) void gf_mr_lerp(uint32_t dst, uint32_t a, uint32_t b, float t) {
+    const float u = 1.0f - t;
+    for (uint32_t k = 0; k < 16; k += 4) {
+        const float x = NF(a + k), y = NF(b + k);
+        const float acc = u * x;
+        NF(dst + k) = acc + t * y;
+    }
+}
+static inline __attribute__((always_inline)) void gf_mr_reend(uint32_t th, uint32_t q, uint32_t s1, float f2) {   /* ray end at the early-out fraction */
+    const float f3 = 1.0f - f2;
+    float e[4];
+    for (uint32_t k = 0; k < 16; k += 4) {
+        const float a = NF(th + 0x20 + k), b = NF(th + 0x30 + k);
+        const float acc = f3 * a;
+        e[k >> 2] = acc + f2 * b;
+    }
+    const uint32_t ci = S32(th + 0x10);
+    for (uint32_t k = 0; k < 16; k += 4) NF(s1 + 16 + k) = e[k >> 2] - NF(ci + 16 + k);
+    const float sc = NF(q + 0x14);
+    for (uint32_t k = 0; k < 16; k += 4) NF(s1 + 16 + k) = NF(s1 + 16 + k) * sc;
+    for (uint32_t k = 0; k < 16; k += 4) NF(s1 + 16 + k) = NF(s1 + 16 + k) - NF(q + k);
+}
+#ifdef __sh__
+#define MR_TFRAME(n) uint8_t n##_[0x220] __attribute__((aligned(16))); const uint32_t n = (uint32_t)(uintptr_t)n##_
+#else
+static uint8_t gf_mr_tpool[64][0x220] __attribute__((aligned(16)));
+static unsigned gf_mr_tdepth;
+#define MR_TFRAME(n) const uint32_t n = (uint32_t)(uintptr_t)gf_mr_tpool[gf_mr_tdepth++ & 63]
+#endif
+/* leaf (0x6306D0): t = 0x20-byte call structs at +0x200, the shape buffer at +0 */
+static __attribute__((noinline)) uint32_t gf_mr_leaf(uint32_t th, uint32_t q, uint32_t chunk, uint32_t key) {
+    MR_TFRAME(tf);
+    uint32_t v0;
+    const uint32_t ctr = S32(th + 0x64);
+    key = key + S32(q + 0x18);
+    const uint32_t s1 = key | ((chunk << 8) & S32(th + 0x68));
+    const uint32_t sh = v0 = gf_rm(S32(S32(ctr) + 0x1C))(ctr, s1, tf, key, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    const uint32_t flt = S32(th + 0x44);
+    if (flt) {
+        v0 = gf_rm(S32(S32(flt) + 8))(tf + 0x218, flt, th + 0x20, sh, S32(th + 0x64), s1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        if (!S8(tf + 0x218)) goto out;
+    }
+    const uint32_t o = S32(th + 0x58);
+    if (o) {
+        S32(o + 0x40) = S32(o + 0x40) + 1;
+        v0 = gf_rm(S32(S32(sh) + 0x28))(tf + 0x21C, sh, th + 0x20, S32(th + 0x58), 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        const uint32_t o2 = S32(th + 0x58);
+        S32(o2 + 0x40) = S32(o2 + 0x40) - 1;
+        if (!S8(tf + 0x21C)) goto out;
+        U8M(th + 0x50) = (uint8_t)S8(tf + 0x21C);
+        S32(th + 0x54) = S32(S32(th + 0x58) + 0x10);
+        const uint32_t o3 = S32(th + 0x58);
+        S32(o3 + (S32(o3 + 0x40) << 2) + 0x20) = s1;
+        goto out;
+    }
+    {
+        const uint32_t col = S32(th + 0x60);
+        S32(tf + 0x20C) = col;
+        S32(tf + 0x208) = S32(col + 8);
+        S32(tf + 0x204) = s1;
+        S32(tf + 0x200) = sh;
+        v0 = gf_rm(S32(S32(sh) + 0x18))(sh, th + 0x20, tf + 0x200, S32(th + 0x5C), 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        S32(th + 0x54) = S32(S32(th + 0x5C) + 4);
+    }
+out:
+#ifndef __sh__
+    gf_mr_tdepth--;
+#endif
+    return v0;
+}
+static uint32_t gf_mr_run(uint32_t th, uint32_t q, uint32_t pc, uint32_t s1, uint32_t chunk, uint32_t lr, uint32_t lq, uint32_t v0) {
+    for (;;) {
+        const uint32_t op = MQ_PB(0);
+        uint32_t s0 = 999, s6, s7 = 0, ax, key;
+        float f24, f25, f0, f6, clo, chi;
+        switch (op) {
+        case 0x00: return v0;
+        case 0x01: case 0x02: case 0x03: case 0x04: {   /* rescale: the ray in place, the query into the frame copy */
+            const float f1 = gf_mr_u8f(MQ_PB(3)), f2 = gf_mr_u8f(MQ_PB(2)), f3 = gf_mr_u8f(MQ_PB(1)), z = 0.0f;
+            const float f4 = (float)(int32_t)(1u << (op & 31));
+            pc += 4;
+            NF(s1 + 0x00) = NF(s1 + 0x00) - f3; NF(s1 + 0x04) = NF(s1 + 0x04) - f2;
+            NF(s1 + 0x08) = NF(s1 + 0x08) - f1; NF(s1 + 0x0C) = NF(s1 + 0x0C) - z;
+            NF(s1 + 0x10) = NF(s1 + 0x10) - f3; NF(s1 + 0x14) = NF(s1 + 0x14) - f2;
+            NF(s1 + 0x18) = NF(s1 + 0x18) - f1; NF(s1 + 0x1C) = NF(s1 + 0x1C) - z;
+            for (uint32_t k = 0; k < 0x20; k += 4) NF(s1 + k) = NF(s1 + k) * f4;
+            NF(lq + 0x00) = NF(q + 0x00) + f3; NF(lq + 0x04) = NF(q + 0x04) + f2;
+            NF(lq + 0x08) = NF(q + 0x08) + f1; NF(lq + 0x0C) = NF(q + 0x0C) + z;
+            for (uint32_t k = 0; k < 0x10; k += 4) NF(lq + k) = NF(lq + k) * f4;
+            S32(lq + 0x10) = S32(q + 0x10) + op;
+            NF(lq + 0x14) = NF(q + 0x14) * f4;
+            S32(lq + 0x1C) = S32(q + 0x1C);
+            S32(lq + 0x18) = S32(q + 0x18);
+            q = lq;
+            continue;
+        }
+        case 0x05: pc += 2 + MQ_PB(1); continue;
+        case 0x06: pc += 3 + ((MQ_PB(1) << 8) + MQ_PB(2)); continue;
+        case 0x07: pc += 4 + (MQ_PB(3) + ((MQ_PB(1) << 16) + (MQ_PB(2) << 8))); continue;
+        case 0x09: { const uint32_t a = MQ_PB(1); gf_mr_cow(&q, lq); pc += 2; S32(lq + 0x18) = S32(lq + 0x18) + a; continue; }
+        case 0x0A: { const uint32_t a = (MQ_PB(1) << 8) + MQ_PB(2); gf_mr_cow(&q, lq); pc += 3; S32(lq + 0x18) = S32(lq + 0x18) + a; continue; }
+        case 0x0B: {
+            const uint32_t a = MQ_PB(4) + ((MQ_PB(3) << 8) + ((MQ_PB(1) << 24) + (MQ_PB(2) << 16)));
+            gf_mr_cow(&q, lq); S32(lq + 0x18) = a; pc += 5; continue;
+        }
+        case 0x0C: chunk = (MQ_PB(1) << 8) | MQ_PB(2); pc = S32(S32(th + 0x10) + 0x20) + (chunk << 9); continue;
+        case 0x0D: pc += 5; continue;
+        case 0x10: case 0x11: case 0x12:
+            s0 = op - 0x10; f25 = gf_mr_u8f(MQ_PB(1)); f24 = gf_mr_u8f(MQ_PB(2));
+            f0 = NF(s1 + 4 * s0); f6 = NF(s1 + 4 * s0 + 16); goto sp4;
+        case 0x13: f0 = NF(s1 + 4) + NF(s1 + 8); f6 = NF(s1 + 20) + NF(s1 + 24);
+            f25 = (float)(int32_t)(MQ_PB(1) << 1); f24 = (float)(int32_t)(MQ_PB(2) << 1); goto sp4;
+        case 0x14: f6 = NF(s1 + 20) - NF(s1 + 24); f0 = NF(s1 + 4) - NF(s1 + 8);
+            f25 = (float)(int32_t)((MQ_PB(1) << 1) - 255u); f24 = (float)(int32_t)((MQ_PB(2) << 1) - 255u); goto sp4;
+        case 0x15: f0 = NF(s1 + 0) + NF(s1 + 8); f6 = NF(s1 + 16) + NF(s1 + 24);
+            f25 = (float)(int32_t)(MQ_PB(1) << 1); f24 = (float)(int32_t)(MQ_PB(2) << 1); goto sp4;
+        case 0x16: f6 = NF(s1 + 16) - NF(s1 + 24); f0 = NF(s1 + 0) - NF(s1 + 8);
+            f25 = (float)(int32_t)((MQ_PB(1) << 1) - 255u); f24 = (float)(int32_t)((MQ_PB(2) << 1) - 255u); goto sp4;
+        case 0x17: f0 = NF(s1 + 0) + NF(s1 + 4); f6 = NF(s1 + 16) + NF(s1 + 20);
+            f25 = (float)(int32_t)(MQ_PB(1) << 1); f24 = (float)(int32_t)(MQ_PB(2) << 1); goto sp4;
+        case 0x18: f6 = NF(s1 + 16) - NF(s1 + 20); f0 = NF(s1 + 0) - NF(s1 + 4);
+            f25 = (float)(int32_t)((MQ_PB(1) << 1) - 255u); f24 = (float)(int32_t)((MQ_PB(2) << 1) - 255u); goto sp4;
+        case 0x19: { const float a = NF(s1 + 0) + NF(s1 + 4); f0 = NF(s1 + 8) + a; const float b = NF(s1 + 16) + NF(s1 + 20); f6 = NF(s1 + 24) + b;
+            f25 = (float)(int32_t)(MQ_PB(1) * 3u); f24 = (float)(int32_t)(MQ_PB(2) * 3u); goto sp4; }
+        case 0x1A: { const float a = NF(s1 + 0) + NF(s1 + 4); f0 = a - NF(s1 + 8); const float b = NF(s1 + 16) + NF(s1 + 20); f6 = b - NF(s1 + 24);
+            f25 = (float)(int32_t)(MQ_PB(1) * 3u - 255u); f24 = (float)(int32_t)(MQ_PB(2) * 3u - 255u); goto sp4; }
+        case 0x1B: { const float a = NF(s1 + 0) - NF(s1 + 4); f0 = NF(s1 + 8) + a; const float b = NF(s1 + 16) - NF(s1 + 20); f6 = NF(s1 + 24) + b;
+            f25 = (float)(int32_t)(MQ_PB(1) * 3u - 255u); f24 = (float)(int32_t)(MQ_PB(2) * 3u - 255u); goto sp4; }
+        case 0x1C: { const float a = NF(s1 + 0) - NF(s1 + 4); f0 = a - NF(s1 + 8); const float b = NF(s1 + 16) - NF(s1 + 20); f6 = b - NF(s1 + 24);
+            f25 = (float)(int32_t)(MQ_PB(1) * 3u - 510u); f24 = (float)(int32_t)(MQ_PB(2) * 3u - 510u); goto sp4; }
+        sp4:   /* 0x62FB28 */
+            pc += 4; s6 = MQ_PB(-1); s7 = 0; goto split;
+        case 0x20: case 0x21: case 0x22:   /* double cut: planes pc1, pc1 + 1 */
+            s0 = op - 0x20; f24 = gf_mr_u8f(MQ_PB(1));
+            pc += 3; s6 = MQ_PB(-1); f0 = NF(s1 + 4 * s0); s7 = 0; f6 = NF(s1 + 4 * s0 + 16); f25 = 1.0f + f24;
+            goto split;
+        case 0x23: case 0x24: case 0x25:   /* 16-bit offsets */
+            s0 = op - 0x23; f25 = gf_mr_u8f(MQ_PB(1)); f24 = gf_mr_u8f(MQ_PB(2));
+            f0 = NF(s1 + 4 * s0); f6 = NF(s1 + 4 * s0 + 16);
+            s7 = (MQ_PB(3) << 8) + MQ_PB(4); pc += 7; s6 = (MQ_PB(-2) << 8) + MQ_PB(-1);
+            goto split;
+        case 0x26: case 0x27: case 0x28:   /* slab cut */
+            ax = op - 0x26; clo = gf_mr_u8f(MQ_PB(1)); chi = gf_mr_u8f(MQ_PB(2)); pc += 3; goto cut;
+        case 0x29: case 0x2A: case 0x2B: {   /* 24-bit slab cut on the unscaled range */
+            ax = op - 0x29;
+            const float off = NF(q + 4 * ax), s24 = NF(th + 0x14), sc = NF(q + 0x14);
+            const float a = (float)(int32_t)(MQ_PB(3) + ((MQ_PB(1) << 16) + (MQ_PB(2) << 8)));
+            const float b = (float)(int32_t)(MQ_PB(6) + ((MQ_PB(4) << 16) + (MQ_PB(5) << 8)));
+            pc += 7;
+            clo = s24 * a; chi = s24 * b; clo = clo * sc; chi = chi * sc; clo = clo - off; chi = chi - off;
+            goto cut;
+        }
+        case 0x50: key = MQ_PB(1); goto leaf;
+        case 0x51: key = MQ_PB(2) + (MQ_PB(1) << 8); goto leaf;
+        case 0x52: key = (MQ_PB(1) << 16) + ((MQ_PB(2) << 8) + MQ_PB(3)); goto leaf;
+        case 0x53: key = (((MQ_PB(1) << 24) + (MQ_PB(2) << 16)) + MQ_PB(4)) + (MQ_PB(3) << 8); goto leaf;
+        case 0x60: case 0x61: case 0x62: case 0x63: S32(lq + 0x1C + 4 * (op - 0x60)) = MQ_PB(1); pc += 2; goto prop;
+        case 0x64: case 0x65: case 0x66: case 0x67: S32(lq + 0x1C + 4 * (op - 0x64)) = (MQ_PB(1) << 8) + MQ_PB(2); pc += 3; goto prop;
+        case 0x68: case 0x69: case 0x6A: case 0x6B:
+            S32(lq + 0x1C + 4 * (op - 0x68)) = MQ_PB(4) + ((MQ_PB(3) << 8) + ((MQ_PB(1) << 24) + (MQ_PB(2) << 16))); pc += 5;
+        prop: {
+            const uint32_t p0 = S32(lq + 0x1C);
+            gf_mr_cow(&q, lq);
+            S32(lq + 0x1C) = p0;
+            continue;
+        }
+        default:
+            if (op >= 0x30 && op <= 0x4F) { key = op - 0x30; goto leaf; }
+            {   /* 0x630AB0: hkError report (message buffer, then the stream object), then the same opcode again (as the original) */
+                const uint32_t b = (uint32_t)(uintptr_t)gf_mr_err, st = b + 512;
+                func_00554BF0(st, b, 512, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+                func_00555C20(st, 0x00779670u, 512, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+                const uint32_t eh = S32(0x00872F5Cu);
+                ((gf_fn)mips_resolve(S32(S32(eh) + 0x14)))(eh, 3, 0x1298FEDDu, b, 0x00779710u, 546, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+                S32(st) = 0x0084F1E0u;
+                v0 = func_00555B10(st, 0, 0x1298FEDDu, b, 0x00779710u, 546, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+                continue;
+            }
+        }
+    leaf:
+        return gf_mr_leaf(th, q, chunk, key);
+    split:   /* 0x62FB38 */
+        if (f6 < f24 && f0 < f24) { pc += s7; continue; }
+        pc += s6;
+        if (!(f0 <= f25) && !(f6 <= f25)) continue;
+        {   /* 0x62FB70: the ray straddles */
+            const float f23 = f0 - f25, f22 = f0 - f24, f21 = f6 - f25, f20 = f6 - f24;
+            for (uint32_t k = 0; k < 0x20; k += 4) S32(lr + k) = S32(s1 + k);
+            if (f23 < f21) {
+                if (f23 * f21 < 0.0f) gf_mr_lerp(lr + 16, s1, s1 + 16, gf_ee_divf(f23, f23 - f21));
+                v0 = __wrap_func_0062F5E0(th, q, (pc - s6) + s7, lr, chunk, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+                if (f22 * f20 < 0.0f) gf_mr_lerp(s1, s1, s1 + 16, gf_ee_divf(f22, f22 - f20));
+                const float hf = NF(th + 0x54);
+                if (!(hf < 1.0f)) continue;
+                gf_mr_reend(th, q, s1, hf);
+                if (!((int32_t)s0 < 3)) continue;
+                if (!(NF(s1 + 16 + 4 * s0) < f24)) continue;
+                return v0;
+            }
+            if (f22 * f20 < 0.0f) gf_mr_lerp(lr + 16, s1, s1 + 16, gf_ee_divf(f22, f22 - f20));
+            v0 = __wrap_func_0062F5E0(th, q, pc, lr, chunk, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+            if (f23 * f21 < 0.0f) gf_mr_lerp(s1, s1, s1 + 16, gf_ee_divf(f23, f23 - f21));
+            const float hf = NF(th + 0x54);
+            if (hf < 1.0f) {
+                gf_mr_reend(th, q, s1, hf);
+                if ((int32_t)s0 < 3 && !(NF(s1 + 16 + 4 * s0) <= f25)) return v0;
+            }
+            pc = (pc - s6) + s7;
+            continue;
+        }
+    cut: {   /* 0x6301F0: clip the ray to [clo, chi] on axis ax */
+            const float f5 = NF(s1 + 4 * ax), f4 = NF(s1 + 16 + 4 * ax);
+            uint32_t e;
+            if (f5 < f4) { if (f4 < clo) return v0; if (!(f5 <= chi)) return v0; e = 0; }
+            else { if (f5 < clo) return v0; if (!(f4 <= chi)) return v0; e = 1; }
+            uint32_t tfr[4], tto[4];
+            float tf[4], tt[4];
+            for (uint32_t k = 0; k < 4; k++) tfr[k] = S32((s1 & ~15u) + 4 * k);
+            for (uint32_t k = 0; k < 4; k++) tto[k] = S32(((s1 + 16) & ~15u) + 4 * k);
+            memcpy(tf, tfr, 16); memcpy(tt, tto, 16);
+            const float f7 = f5 - chi, f2 = f4 - chi;
+            if (f7 * f2 < 0.0f) {
+                const float t = gf_ee_divf(f7, f7 - f2), u = 1.0f - t;
+                const uint32_t d = s1 + ((1u - e) << 4);
+                for (uint32_t k = 0; k < 4; k++) { const float acc = u * tf[k]; NF(d + 4 * k) = acc + t * tt[k]; }
+            }
+            const float g5 = f5 - clo, g2 = f4 - clo;
+            if (!(g5 * g2 < 0.0f)) continue;
+            const float t = gf_ee_divf(g5, g5 - g2), u = 1.0f - t;
+            const uint32_t d = s1 + (e << 4);
+            for (uint32_t k = 0; k < 4; k++) { const float acc = u * tf[k]; NF(d + 4 * k) = acc + t * tt[k]; }
+            continue;
+        }
+    }
+}
+uint32_t __wrap_func_0062F5E0(GF_ARGS) {
+    uint32_t v0 = 0;
+    if (!S8(MR_ONCE)) {
+        v0 = func_005B6E50(4, a1, a2, a3, t0, t1, t2, t3, f12, f13, f14, f15, f16, f17, f18, f19);
+        U8M(MR_ONCE) = (uint8_t)v0;
+        if (!S8(MR_ONCE)) return v0;
+    }
+#ifdef __sh__
+    uint32_t f[20] __attribute__((aligned(16)));   /* ray copy (8) + query copy (8 + property slots 1-3) */
+    return gf_mr_run(a0, a1, a2, a3, t0, (uint32_t)(uintptr_t)f, (uint32_t)(uintptr_t)(f + 8), v0);
+#else
+    static uint32_t pool[512][20] __attribute__((aligned(16)));   /* host test: frames below 4 GiB */
+    static unsigned depth;
+    uint32_t *f = pool[depth++ & 511];
+    const uint32_t r = gf_mr_run(a0, a1, a2, a3, t0, (uint32_t)(uintptr_t)f, (uint32_t)(uintptr_t)(f + 8), v0);
+    depth--;
+    return r;
+#endif
+}
+
+/* ---- 0x5F3840 (called from the TtSimulate step 0x5DD240): the largest per-element buffer size over this+0x28[0..n)
+ * (n = this+0x2C), walked from the last element down: e+0xC + ((e+0x50 << 7) + 0x90) + ((e+0x14 << 2) + 8) + 0x10,
+ * a signed maximum starting at 0 (slt / movz: a later equal value wins, same value). 32-bit wrapping adds as addu.
+ * g55 DR PROF: 46 samples self (5CABB0 60, 611EC0 32). ---- */
+uint32_t __wrap_func_005F3840(GF_ARGS) {
+    int32_t i = (int32_t)(S32(a0 + 0x2C) - 1u);
+    uint32_t v0 = 0;
+    if (i < 0) return v0;
+    const uint32_t arr = S32(a0 + 0x28);
+    for (; i >= 0; i--) {
+        const uint32_t e = S32(arr + 4u * (uint32_t)i);
+        const uint32_t v = S32(e + 0xC) + (((S32(e + 0x50) << 7) + 0x90u) + ((S32(e + 0x14) << 2) + 8u)) + 0x10u;
+        if (!((int32_t)v < (int32_t)v0)) v0 = v;
+    }
+    return v0;
+}
+
+/* ---- 0x5CABB0 batch entity AABB update (MW -O0 Havok code; called from the broadphase gather 0x636AB0 and the
+ * integrate step 0x5DE980). a0 = the collision input (+0x04 tolerance, halved; +0x20 / +0x30 quantisation offsets for
+ * min / max, +0x40 scale), a1 = entity array, a2 = count. Per entity E (collidable at E+0x10, motion at E+0xE0):
+ * - no child AABBs (u16 E+0x50 == 0): shape getAabb (vtable +0x24) into a frame AABB, widened by E+0x180 * E+0x17C,
+ *   bounded by the sphere E+0x130 +- (E+0x180 + tol) and the shape AABB, swept to the motion position (+0x40);
+ * - child AABBs: 0x5A9530 fills a frame block (transforms at +0x120 / +0x160, +0x110 sub-step records), then per
+ *   container key (+0x10 first, +0x14 next, +0x20 enabled, +0x1C child shape into a frame buffer) the child's AABB
+ *   centre is transformed and swept, the child entry (32 bytes at E+0x54[i]) quantised, and the entity AABB merged;
+ *   the entries then get their min.x sort rank in byte +0x1F (0x5CD2A0 on (min.x, index) pairs from the 0x872F58
+ *   stack allocator; 256 or more children: ranks 0-255 in order).
+ * The collidable's AABB (E+0x30) is (v + offset) * scale clamped to [0x8198A0, 0x76D750] then cvt.w.s, the swept
+ * bounds as byte offsets with a common shift. Every float operation in the original's order and rounding (adda / madd:
+ * product then sum), min / max as their c.lt / c.le selects. v0 and the translation's a2 (hi word given to
+ * mips_resolve_w at the +0x20 / free sites) are reproduced. g55 DR PROF: 60 samples self, the hottest Havok
+ * function still translated. ---- */
+uint32_t func_005A9530(GF_ARGS);
+uint32_t func_005CD2A0(GF_ARGS);
+#define CB_HI 0x0076D750u   /* quantised AABB upper limits (x y z w) */
+#define CB_LO 0x008198A0u   /* lower limits */
+#define CB_ALLOC 0x00872F58u   /* stack allocator object pointer */
+static inline __attribute__((always_inline)) uint32_t gf_cb_sgn(uint32_t v) { return (uint32_t)((int32_t)v >> 31); }
+static inline __attribute__((always_inline)) float gf_cb_min(float m, float p) { return (m < p) ? m : p; }    /* c.lt m, p */
+static inline __attribute__((always_inline)) float gf_cb_max(float m, float p) { return (m <= p) ? p : m; }   /* c.le m, p */
+static inline __attribute__((always_inline)) int32_t gf_cb_q(float v, float off, float sc, float hi, float lo) {
+    float q = v + off;
+    q = q * sc;
+    if (!(q < hi)) q = hi;
+    if (q <= lo) q = lo;
+    return (int32_t)q;
+}
+static __attribute__((noinline)) void gf_cb_q4(uint32_t d, const float *v, uint32_t s5, uint32_t off) {
+    for (uint32_t k = 0; k < 4; k++)
+        S32(d + 4 * k) = (uint32_t)gf_cb_q(v[k], NF(s5 + off + 4 * k), NF(s5 + 0x40 + 4 * k), NF(CB_HI + 4 * k), NF(CB_LO + 4 * k));
+}
+/* swept bounds as offsets from the stored ints: shifted until their OR fits a byte (by 4 while >= 0x800, then by 1 while
+ * >= 0x100; signed compares, so a negative offset means no shift). Returns d2 (z min offset) and d4 (y max offset). */
+static __attribute__((noinline)) void gf_cb_exp(uint32_t d, const float *lo, const float *hi, uint32_t s5,
+                                                            int32_t *od2, int32_t *od4) {
+    int32_t l[3], h[3];
+    for (uint32_t k = 0; k < 3; k++)
+        l[k] = gf_cb_q(lo[k], NF(s5 + 0x20 + 4 * k), NF(s5 + 0x40 + 4 * k), NF(CB_HI + 4 * k), NF(CB_LO + 4 * k));
+    for (uint32_t k = 0; k < 3; k++)
+        h[k] = gf_cb_q(hi[k], NF(s5 + 0x30 + 4 * k), NF(s5 + 0x40 + 4 * k), NF(CB_HI + 4 * k), NF(CB_LO + 4 * k));
+    const uint32_t d0 = S32(d) - (uint32_t)l[0], d1 = S32(d + 4) - (uint32_t)l[1], d2 = S32(d + 8) - (uint32_t)l[2];
+    const uint32_t d3 = (uint32_t)h[0] - S32(d + 0x10), d4 = (uint32_t)h[1] - S32(d + 0x14), d5 = (uint32_t)h[2] - S32(d + 0x18);
+    uint32_t t = d0 | d1 | d2 | d3 | d4 | d5, s = 0;
+    while (!((int32_t)t < 0x800)) { t >>= 4; s += 4; }
+    while (!((int32_t)t < 0x100)) { t >>= 1; s += 1; }
+    U8M(d + 0xF) = (uint8_t)s;
+    U8M(d + 0xC) = (uint8_t)((int32_t)d0 >> s);
+    U8M(d + 0xD) = (uint8_t)((int32_t)d1 >> s);
+    U8M(d + 0xE) = (uint8_t)((int32_t)d2 >> s);
+    U8M(d + 0x1C) = (uint8_t)((int32_t)d3 >> s);
+    U8M(d + 0x1D) = (uint8_t)((int32_t)d4 >> s);
+    U8M(d + 0x1E) = (uint8_t)((int32_t)d5 >> s);
+    *od2 = (int32_t)d2 >> s;
+    *od4 = (int32_t)d4 >> s;
+}
+/* p = T+0x30 + ((x * T+0 + y * T+0x10) + z * T+0x20) per row, w = 0 */
+static inline __attribute__((always_inline)) void gf_cb_xf(float *o, uint32_t T, float x, float y, float z) {
+    for (uint32_t j = 0; j < 3; j++) {
+        const float acc = x * NF(T + 4 * j) + y * NF(T + 0x10 + 4 * j);
+        const float s = acc + z * NF(T + 0x20 + 4 * j);
+        o[j] = NF(T + 0x30 + 4 * j) + s;
+    }
+    o[3] = 0.0f;
+}
+static inline __attribute__((always_inline)) void gf_cb_merge(float *mn, float *mx, const float *p) {
+    for (uint32_t k = 0; k < 4; k++) mn[k] = gf_cb_min(mn[k], p[k]);
+    for (uint32_t k = 0; k < 4; k++) mx[k] = gf_cb_max(mx[k], p[k]);
+}
+/* frame: AABB out +0x000 (0x20), child shape buffer +0x030 (0x200), 0x5A9530 block +0x230 (0x1A0) */
+#define CB_FRAME 0x3D0
+#ifndef __sh__
+static uint8_t gf_cb_pool[4][CB_FRAME] __attribute__((aligned(16)));
+static unsigned gf_cb_depth;
+#endif
+uint32_t __wrap_func_005CABB0(GF_ARGS) {
+#ifdef __sh__
+    uint8_t fr_[CB_FRAME] __attribute__((aligned(16)));
+    const uint32_t fr = (uint32_t)(uintptr_t)fr_;
+#else
+    const uint32_t fr = (uint32_t)(uintptr_t)gf_cb_pool[gf_cb_depth++ & 3];
+#endif
+    const uint32_t ab = fr, buf = fr + 0x30, ms = fr + 0x230, hfr = gf_cb_sgn(fr);
+    const uint32_t s5 = a0;
+    const float tol = 0.5f * NF(a0 + 4);
+    uint32_t v0 = 0, ra2 = a2;   /* the translation's v0 / a2 */
+    for (int32_t i = 0; i < (int32_t)a2; i++) {
+        const uint32_t E = S32(a1 + 4u * (uint32_t)i), C = E + 0x10, shape = S32(E + 0x10);
+        const uint32_t n = S16(E + 0x50);
+        if (n == 0) {   /* 0x5CC8F8 */
+            v0 = gf_rm(S32(S32(shape) + 0x24))(shape, E + 0xE0, ab, a3, t0, t1, t2, t3, tol, f13, f14, f15, f16, f17, f18, f19);
+            const float mn[4] = { NF(ab), NF(ab + 4), NF(ab + 8), NF(ab + 0xC) };
+            const float mx[4] = { NF(ab + 0x10), NF(ab + 0x14), NF(ab + 0x18), NF(ab + 0x1C) };
+            const float r = NF(E + 0x180), R = r + tol, d = r * NF(E + 0x17C);
+            float lo[3], hi[3];
+            for (uint32_t k = 0; k < 3; k++) { lo[k] = mn[k] - d; hi[k] = mx[k] + d; }
+            const float cx = NF(E + 0x130), cy = NF(E + 0x134), cz = NF(E + 0x138);
+            const float cmn[3] = { cx - R, cy - R, cz - R }, cmx[3] = { cx + R, cy + R, cz + R };
+            for (uint32_t k = 0; k < 3; k++) lo[k] = gf_cb_max(lo[k], cmn[k]);
+            for (uint32_t k = 0; k < 3; k++) lo[k] = gf_cb_min(lo[k], mn[k]);
+            for (uint32_t k = 0; k < 3; k++) hi[k] = gf_cb_min(hi[k], cmx[k]);
+            for (uint32_t k = 0; k < 3; k++) hi[k] = gf_cb_max(hi[k], mx[k]);
+            const uint32_t M = E + 0xE0;
+            const float mv[3] = { NF(M + 0x40) - cx, NF(M + 0x44) - cy, NF(M + 0x48) - cz };
+            float slo[3], shi[3];
+            for (uint32_t k = 0; k < 3; k++) {
+                const float ng = (0.0f < mv[k]) ? 0.0f : mv[k], ps = (0.0f <= mv[k]) ? mv[k] : 0.0f;
+                slo[k] = lo[k] + ng;
+                shi[k] = hi[k] + ps;
+            }
+            gf_cb_q4(C + 0x20, mn, s5, 0x20);
+            gf_cb_q4(C + 0x30, mx, s5, 0x30);
+            int32_t d2, d4;
+            gf_cb_exp(C + 0x20, slo, shi, s5, &d2, &d4);
+            ra2 = (uint32_t)d4;
+            continue;
+        }
+        const uint32_t ch0 = S32(C + 0x44);
+        const uint32_t cont = v0 = gf_rm(S32(S32(shape) + 0x1C))(shape, a1, ra2, a3, t0, t1, t2, t3, tol, f13, f14, f15, f16, f17, f18, f19);
+        v0 = func_005A9530(E + 0xE0, ms, ra2, a3, t0, t1, t2, t3, tol, f13, f14, f15, f16, f17, f18, f19);
+        float emn[4], emx[4], smn[4], smx[4];
+        for (uint32_t k = 0; k < 4; k++) emn[k] = NF(E + 0x130 + 4 * k);
+        for (uint32_t k = 0; k < 4; k++) emx[k] = NF(E + 0x130 + 4 * k);
+        for (uint32_t k = 0; k < 4; k++) { smn[k] = emn[k]; smx[k] = emx[k]; }
+        uint32_t key = v0 = ((gf_fn)mips_resolve_w(S32(S32(cont) + 0x10), hfr, 0u, 0u))(cont, fr, ra2, a3, t0, t1, t2, t3, tol, f13, f14, f15, f16, f17, f18, f19);
+        uint32_t s4 = ch0;
+        while (key != 0xFFFFFFFFu) {
+            v0 = ((gf_fn)mips_resolve_w(S32(S32(cont) + 0x20), 0u, gf_cb_sgn(ra2), 0u))(cont, key, ra2, a3, t0, t1, t2, t3, tol, f13, f14, f15, f16, f17, f18, f19);
+            if (!v0) {   /* disabled child */
+                S32(s4) = 0x7FFFFFFFu; S32(s4 + 4) = 0x7FFFFFFFu; S32(s4 + 8) = 0x7FFFFFFFu; S32(s4 + 0xC) = 0;
+                S32(s4 + 0x10) = 0; S32(s4 + 0x14) = 0; S32(s4 + 0x18) = 0; S32(s4 + 0x1C) = 0;
+            } else {
+                const uint32_t chd = v0 = gf_rm(S32(S32(cont) + 0x1C))(cont, key, buf, a3, t0, t1, t2, t3, tol, f13, f14, f15, f16, f17, f18, f19);
+                v0 = gf_rm(S32(S32(chd) + 0x24))(chd, E + 0xE0, ab, a3, t0, t1, t2, t3, tol, f13, f14, f15, f16, f17, f18, f19);
+                const uint32_t cb = ab;
+                const float mn[4] = { NF(cb), NF(cb + 4), NF(cb + 8), NF(cb + 0xC) };
+                const float mx[4] = { NF(cb + 0x10), NF(cb + 0x14), NF(cb + 0x18), NF(cb + 0x1C) };
+                float h[4], c[4];
+                for (uint32_t k = 0; k < 4; k++) {
+                    h[k] = (mx[k] - mn[k]) * 0.5f;
+                    const float acc = 0.5f * mx[k];
+                    c[k] = acc + 0.5f * mn[k];
+                }
+                float t0c[4], p[4], amn[4], amx[4];
+                gf_cb_xf(t0c, ms + 0x160, c[0], c[1], c[2]);
+                for (uint32_t k = 0; k < 4; k++) { amn[k] = c[k]; amx[k] = c[k]; }
+                gf_cb_xf(p, ms + 0x120, t0c[0], t0c[1], t0c[2]);
+                gf_cb_merge(amn, amx, p);
+                const uint32_t pva = (S32(ms) + 0x80) & ~15u;
+                const float pvx = NF(pva), pvy = NF(pva + 4), pvz = NF(pva + 8);
+                const int32_t nrec = (int32_t)S32(ms + 0x110);
+                for (int32_t k = 0; k < nrec; k++) {
+                    const uint32_t rv = ms + 0x40u * (uint32_t)k;
+                    const float sc = NF(rv + 0x4C);
+                    float x = t0c[0] - pvx, y = t0c[1] - pvy, z = t0c[2] - pvz;
+                    x = x * sc; y = y * sc; z = z * sc;
+                    x = x + pvx; y = y + pvy; z = z + pvz;
+                    gf_cb_xf(p, rv + 0x10, x, y, z);
+                    gf_cb_merge(amn, amx, p);
+                }
+                const float hh = h[0] * h[0] + h[1] * h[1];
+                const float rr = sqrtf(fabsf(hh + h[2] * h[2]));
+                const float g = NF(S32(ms) + 0x9C) * rr;
+                float e[4];
+                for (uint32_t k = 0; k < 4; k++) e[k] = h[k] + g;
+                for (uint32_t k = 0; k < 3; k++) e[k] = gf_cb_min(rr, e[k]);
+                e[3] = gf_cb_min(rr, e[3]);
+                float lo[4], hi[4];
+                for (uint32_t k = 0; k < 4; k++) { lo[k] = amn[k] - e[k]; hi[k] = amx[k] + e[k]; }
+                for (uint32_t k = 0; k < 4; k++) lo[k] = gf_cb_min(mn[k], lo[k]);
+                for (uint32_t k = 0; k < 4; k++) hi[k] = gf_cb_max(mx[k], hi[k]);
+                for (uint32_t k = 0; k < 4; k++) emn[k] = gf_cb_min(emn[k], mn[k]);
+                for (uint32_t k = 0; k < 4; k++) emx[k] = gf_cb_max(emx[k], mx[k]);
+                for (uint32_t k = 0; k < 4; k++) smn[k] = gf_cb_min(smn[k], lo[k]);
+                for (uint32_t k = 0; k < 4; k++) smx[k] = gf_cb_max(smx[k], hi[k]);
+                gf_cb_q4(s4, mn, s5, 0x20);
+                gf_cb_q4(s4 + 0x10, mx, s5, 0x30);
+                int32_t d2, d4;
+                gf_cb_exp(s4, lo, hi, s5, &d2, &d4);
+                ra2 = (uint32_t)d2;
+            }
+            s4 += 0x20;
+            key = v0 = gf_rm(S32(S32(cont) + 0x14))(cont, key, ra2, a3, t0, t1, t2, t3, tol, f13, f14, f15, f16, f17, f18, f19);
+        }
+        gf_cb_q4(C + 0x20, emn, s5, 0x20);   /* 0x5CBF80 */
+        gf_cb_q4(C + 0x30, emx, s5, 0x30);
+        {
+            int32_t d2, d4;
+            gf_cb_exp(C + 0x20, smn, smx, s5, &d2, &d4);
+            ra2 = (uint32_t)d4;
+        }
+        if (!(n < 0x100)) {   /* 0x5CC850: ranks 0-255 in order */
+            for (uint32_t k = 0; k < 0x100; k++) U8M(ch0 + 0x20 * k + 0x1F) = (uint8_t)k;
+            ra2 = 0xFF;
+            continue;
+        }
+        uint32_t A = S32(CB_ALLOC);
+        const uint32_t size = ((n << 3) + 0x10) & ~0xFu;
+        const uint32_t cur = S32(A + 0xC), nw = cur + size;
+        uint32_t pb;
+        ra2 = nw;
+        if (S32(A + 0x18) < nw) pb = v0 = gf_rm(S32(S32(A) + 0x1C))(A, size, nw, a3, t0, t1, t2, t3, tol, f13, f14, f15, f16, f17, f18, f19);
+        else { S32(A + 0xC) = nw; pb = v0 = cur; }
+        for (uint32_t k = 0; k < n; k++) {
+            S32(pb + 8 * k + 4) = k;
+            S32(pb + 8 * k) = ra2 = S32(ch0 + 0x20 * k);
+        }
+        v0 = func_005CD2A0(pb, n, ra2, a3, t0, t1, t2, t3, tol, f13, f14, f15, f16, f17, f18, f19);
+        {
+            uint32_t k = 0;
+            if (n >= 9) {
+                do {
+                    for (uint32_t j = 0; j < 8; j++) {
+                        const uint32_t ix = S32(pb + 8 * (k + j) + 4);
+                        U8M(ch0 + (ix << 5) + 0x1F) = (uint8_t)(k + j);
+                        if (j == 7) ra2 = ix << 5;
+                    }
+                    k += 8;
+                } while ((int32_t)k < (int32_t)n - 8);
+            }
+            for (; k < n; k++) U8M(ch0 + (S32(pb + 8 * k + 4) << 5) + 0x1F) = (uint8_t)k;
+        }
+        A = S32(CB_ALLOC);
+        S32(A + 0xC) = pb;
+        if (pb == S32(A + 0x14))
+            v0 = ((gf_fn)mips_resolve_w(S32(S32(A) + 0x20), 0u, gf_cb_sgn(ra2), 0u))(A, pb, ra2, a3, t0, t1, t2, t3, tol, f13, f14, f15, f16, f17, f18, f19);
+    }
+#ifndef __sh__
+    gf_cb_depth--;
+#endif
+    return v0;
+}
+
+/* func_005D46C0 (info, step, gravity, motions, n, off): Havok rigid-motion integration over n motions (motion = *motions[i]
+ * + off; bin2asm unit, MW -O0 code, leaves 0x54CCD0 / 0x54F7E0 / 0x54F760 / 0x54F8E0 inlined). Per motion by type byte +8:
+ * 7 skipped; 8 / other: linear velocity += gravity; 8 / 9 / other: velocity damping (1 - dt d, floored at 0); 8: world
+ * angular momentum R (1 / invI) R^T w from the old rotation. Then: any |v|, |w| x / y / z not below the limits
+ * D_00776C60 (NaN included) resets both to D_0076D680; old position / rotation saved (+0x50 / +0x70, time from the step);
+ * |v| clamped to the table D_0081B710[+0xBC]; position += dt v; rotation integrated with the half-angle delta (|delta| ->
+ * dt D_0081B710[+0xBD], at most 0.9, the cosine polynomial), renormalised (zero norm: zero quaternion), rotation matrix +
+ * centre of mass; 8: w = R' invI R'^T L, both velocities clamped again (NaN: reset). Every 4th step (counter +9, slot 1
+ * and counter reset every 16th, 255 sticks): the slot's energy maximum, then position / packed-rotation distance against
+ * the info thresholds ([+0xBE] row) either counts the slot up (saturating at 64) or restarts it from the current state.
+ * v0: min over the non-type-7 motions of max(slot counts) (0x7FFFFFFF if none). Same float operations in the same order
+ * as the translation (madd: product rounded, then the sum; EE division / rsqrt saturation), fp-contract off.
+ * g55 DR PROF: 1.44 ms/frame. */
+#define MI_LIM  0x00776C60u   /* |v|, |w| limits (x y z w) */
+#define MI_ZERO 0x0076D680u   /* reset vector */
+#define MI_VMAX 0x0081B710u   /* max-velocity table, indexed by u8 */
+#define MI_QB   0x00819880u   /* rotation packing bias (x y z w) */
+#define MI_QS   0x00819890u   /* rotation packing scale */
+static inline __attribute__((always_inline)) float gf_mi_c(uint32_t u) { float f; memcpy(&f, &u, 4); return f; }
+__attribute__((optimize("fp-contract=off")))
+static inline __attribute__((always_inline)) float gf_ee_rsqrtf(float a, float b) {   /* mips2c dc_ee_rsqrtf */
+    if (!(gf_fbits(b) & 0x7F800000u)) return gf_mi_c((gf_fbits(a) & 0x80000000u) | 0x7F7FFFFFu);
+    const float q = a / sqrtf(fabsf(b));
+    const uint32_t u = gf_fbits(q);
+    return (u & 0x7F800000u) == 0x7F800000u ? gf_mi_c((u & 0x80000000u) | 0x7F7FFFFFu) : q;
+}
+static inline __attribute__((always_inline)) void gf_mi_reset(float *v) {
+    for (uint32_t k = 0; k < 4; k++) v[k] = NF(MI_ZERO + 4 * k);
+}
+static inline __attribute__((always_inline)) uint32_t gf_mi_pb(float q, uint32_t k) {   /* 0x54F8E0 one byte */
+    const float t = q * NF(MI_QS + 4 * k);
+    return (gf_fbits(t + NF(MI_QB + 4 * k)) >> 6) & 0xFFu;
+}
+__attribute__((optimize("fp-contract=off")))
+uint32_t __wrap_func_005D46C0(GF_ARGS) {
+    int32_t best = 0x7FFFFFFF;
+    uint32_t pp = a3;
+    for (int32_t cnt = (int32_t)(t0 - 1u); cnt >= 0; cnt--, pp += 4) {
+        const uint32_t M = S32(pp) + t1;
+        const uint32_t ty = U8M(M + 8);
+        if (ty == 7) continue;
+        const float dt = NF(a1 + 8);
+        float lin[4], ang[4], L[3] = { 0, 0, 0 };
+        for (uint32_t k = 0; k < 4; k++) { lin[k] = NF(M + 0xD0 + 4 * k); ang[k] = NF(M + 0xE0 + 4 * k); }
+        if (ty != 9 && ty != 6)
+            for (uint32_t k = 0; k < 4; k++) lin[k] = lin[k] + NF(a2 + 4 * k);
+        if (ty != 6) {
+            float d = 1.0f - dt * NF(M + 0xB4);
+            if (!(0.0f <= d)) d = 0.0f;
+            for (uint32_t k = 0; k < 4; k++) lin[k] = lin[k] * d;
+            d = 1.0f - dt * NF(M + 0xB8);
+            if (!(0.0f <= d)) d = 0.0f;
+            for (uint32_t k = 0; k < 4; k++) ang[k] = ang[k] * d;
+        }
+        if (ty == 8) {   /* 0x54F7E0, 1 / invI, 0x54F760 */
+            float v[3];
+            for (uint32_t j = 0; j < 3; j++) {
+                const uint32_t c = M + 0x10 + 0x10 * j;
+                const float s = ang[0] * NF(c) + ang[1] * NF(c + 4);
+                v[j] = s + ang[2] * NF(c + 8);
+            }
+            for (uint32_t j = 0; j < 3; j++) v[j] = v[j] * gf_ee_divf(1.0f, NF(M + 0xC0 + 4 * j));
+            for (uint32_t j = 0; j < 3; j++) {
+                const uint32_t c = M + 0x10 + 4 * j;
+                const float s = v[0] * NF(c) + v[1] * NF(c + 0x10);
+                L[j] = s + v[2] * NF(c + 0x20);
+            }
+        }
+        {
+            const float l0 = NF(MI_LIM), l1 = NF(MI_LIM + 4), l2 = NF(MI_LIM + 8);
+            if (!(fabsf(ang[0]) < l0 && fabsf(ang[1]) < l1 && fabsf(ang[2]) < l2 &&
+                  fabsf(lin[0]) < l0 && fabsf(lin[1]) < l1 && fabsf(lin[2]) < l2)) { gf_mi_reset(lin); gf_mi_reset(ang); }
+        }
+        for (uint32_t k = 0; k < 4; k++) { NF(M + 0xD0 + 4 * k) = lin[k]; NF(M + 0xE0 + 4 * k) = ang[k]; }
+        NF(M + 0x50) = NF(M + 0x60); NF(M + 0x54) = NF(M + 0x64); NF(M + 0x58) = NF(M + 0x68);
+        NF(M + 0x5C) = NF(a1);
+        {
+            const float m = NF(MI_VMAX + 4 * U8M(M + 0xBC));
+            const float s2 = lin[0] * lin[0] + lin[1] * lin[1], lsq = s2 + lin[2] * lin[2];
+            if (!(lsq <= m * m)) {
+                const float s = m * gf_ee_rsqrtf(1.0f, lsq);
+                for (uint32_t k = 0; k < 4; k++) NF(M + 0xD0 + 4 * k) = lin[k] = lin[k] * s;
+            }
+        }
+        float p[3];
+        for (uint32_t k = 0; k < 3; k++) NF(M + 0x60 + 4 * k) = p[k] = NF(M + 0x60 + 4 * k) + dt * lin[k];
+        const float p3 = NF(a1 + 0xC);
+        NF(M + 0x6C) = p3;
+        float q[4], dq[4];
+        { const uint32_t qa = (M + 0x80) & ~15u; for (uint32_t k = 0; k < 4; k++) q[k] = NF(qa + 4 * k); }
+        for (uint32_t k = 0; k < 4; k++) NF(M + 0x70 + 4 * k) = q[k];
+        const float h = 0.5f * dt;
+        for (uint32_t k = 0; k < 4; k++) dq[k] = h * ang[k];
+        float x;
+        {
+            const float s2 = dq[0] * dq[0] + dq[1] * dq[1], qsq = s2 + dq[2] * dq[2];
+            float lim = dt * NF(MI_VMAX + 4 * U8M(M + 0xBD));
+            x = gf_mi_c(0x3ECF817Au) * qsq;   /* 4 / pi^2 */
+            if (gf_mi_c(0x3F666666u) < lim) lim = gf_mi_c(0x3F666666u);
+            const float l2 = lim * lim;
+            float c = x;
+            if (!(x <= l2)) {
+                const float s = lim * gf_ee_rsqrtf(1.0f, x);
+                for (uint32_t k = 0; k < 4; k++) NF(M + 0xE0 + 4 * k) = ang[k] = ang[k] * s;
+                for (uint32_t k = 0; k < 4; k++) dq[k] = dq[k] * s;
+                c = x = l2;
+            }
+            const float c2 = c * c, a = 1.0f - gf_mi_c(0x3F52ACB8u) * c, b = a - gf_mi_c(0x3E05A965u) * c2;
+            dq[3] = b - c2 * (gf_mi_c(0x3D35E52Au) * c);
+        }
+        float n[4];
+        {
+            const float cx = dq[1] * q[2] - dq[2] * q[1], cy = dq[2] * q[0] - dq[0] * q[2], cz = dq[0] * q[1] - dq[1] * q[0];
+            const float d2 = dq[0] * q[0] + dq[1] * q[1], dot = d2 + dq[2] * q[2];
+            const float ax = cx + dq[3] * q[0], ay = cy + dq[3] * q[1], az = cz + dq[3] * q[2];
+            n[0] = ax + q[3] * dq[0]; n[1] = ay + q[3] * dq[1]; n[2] = az + q[3] * dq[2];
+            n[3] = dq[3] * q[3] - dot;
+        }
+        {
+            const float s01 = n[0] * n[0] + n[1] * n[1], s = n[2] * n[2] + s01, nsq = s + n[3] * n[3];
+            const float inv = nsq == 0.0f ? 0.0f : gf_ee_rsqrtf(1.0f, nsq);
+            const float ang2 = gf_mi_c(0x40490FDBu) * sqrtf(fabsf(x));
+            for (uint32_t k = 0; k < 4; k++) n[k] = n[k] * inv;
+            NF(M + 0xA0) = dq[0] + dq[0]; NF(M + 0xA4) = dq[1] + dq[1]; NF(M + 0xA8) = dq[2] + dq[2];
+            NF(M + 0xAC) = ang2;
+            for (uint32_t k = 0; k < 4; k++) NF(M + 0x80 + 4 * k) = n[k];
+        }
+        float R[12];   /* 0x54CCD0: columns (x y z) at +0x10 / +0x20 / +0x30 */
+        {
+            const float x2 = n[0] + n[0], z2 = n[2] + n[2], y2 = n[1] + n[1];
+            const float xx = x2 * n[0], xy = y2 * n[0], xz = z2 * n[0], yy = y2 * n[1], yz = z2 * n[1], zz = z2 * n[2];
+            const float xw = x2 * n[3], yw = y2 * n[3], zw = z2 * n[3];
+            R[0] = 1.0f - (yy + zz); R[1] = xy + zw; R[2] = xz - yw;
+            R[3] = xy - zw; R[4] = 1.0f - (xx + zz); R[5] = yz + xw;
+            R[6] = xz + yw; R[7] = yz - xw; R[8] = 1.0f - (xx + yy);
+            for (uint32_t j = 0; j < 3; j++) {
+                for (uint32_t k = 0; k < 3; k++) NF(M + 0x10 + 0x10 * j + 4 * k) = R[3 * j + k];
+                S32(M + 0x1C + 0x10 * j) = 0;
+            }
+        }
+        {
+            const float c0 = NF(M + 0x90), c1 = NF(M + 0x94), c2 = NF(M + 0x98);
+            for (uint32_t k = 0; k < 3; k++) {
+                const float s = c0 * R[k] + c1 * R[3 + k];
+                NF(M + 0x40 + 4 * k) = p[k] - (s + c2 * R[6 + k]);
+            }
+            NF(M + 0x4C) = p3 - 0.0f;
+        }
+        if (ty == 8) {   /* 0x54F7E0, invI, 0x54F760; clamps */
+            float u[3];
+            for (uint32_t j = 0; j < 3; j++) {
+                const float s = L[0] * R[3 * j] + L[1] * R[3 * j + 1];
+                u[j] = (s + L[2] * R[3 * j + 2]) * NF(M + 0xC0 + 4 * j);
+            }
+            for (uint32_t j = 0; j < 3; j++) {
+                const float s = u[0] * R[j] + u[1] * R[3 + j];
+                ang[j] = s + u[2] * R[6 + j];
+            }
+            ang[3] = 0.0f;
+            for (uint32_t k = 0; k < 3; k++) NF(M + 0xE0 + 4 * k) = ang[k];
+            S32(M + 0xEC) = 0;
+            const float ml = NF(MI_VMAX + 4 * U8M(M + 0xBC)), ma = NF(MI_VMAX + 4 * U8M(M + 0xBD));
+            const float l01 = lin[0] * lin[0] + lin[1] * lin[1], lsq = l01 + lin[2] * lin[2];
+            const float a01 = ang[0] * ang[0] + ang[1] * ang[1], asq = a01 + ang[2] * ang[2];
+            if (!(lsq <= ml * ml)) {
+                const float s = ml * gf_ee_rsqrtf(1.0f, lsq);
+                for (uint32_t k = 0; k < 4; k++) lin[k] = lin[k] * s;
+                if (lsq != lsq) gf_mi_reset(lin);
+                for (uint32_t k = 0; k < 4; k++) NF(M + 0xD0 + 4 * k) = lin[k];
+            }
+            if (!(asq <= ma * ma)) {
+                const float s = ma * gf_ee_rsqrtf(1.0f, asq);
+                for (uint32_t k = 0; k < 4; k++) ang[k] = ang[k] * s;
+                if (asq != asq) gf_mi_reset(ang);
+                for (uint32_t k = 0; k < 4; k++) NF(M + 0xE0 + 4 * k) = ang[k];
+            }
+        }
+        const uint32_t c = U8M(M + 9) + 1u;
+        U8M(M + 9) = (uint8_t)c;
+        if (!(c & 3)) {
+            uint32_t slot = 0;
+            if (!(c & 15)) {
+                if (c == 256) { U8M(M + 9) = 255; slot = 2; }
+                else { U8M(M + 9) = 0; slot = 1; }
+            }
+            if (slot < 2) {
+                float d = NF(M + 0xB0);
+                if (1.0f < d) d = 1.0f;
+                const uint32_t S = M + 0xF0 + 0x10 * slot;
+                const float a01 = ang[0] * ang[0] + ang[1] * ang[1], asq = a01 + ang[2] * ang[2];
+                const float l01 = lin[0] * lin[0] + lin[1] * lin[1], lsq = l01 + lin[2] * lin[2];
+                const float e = lsq + asq * (d * d);
+                if (NF(S + 0xC) <= e) NF(S + 0xC) = e;
+                const uint32_t P = a0 + 28u * U8M(M + 0xBE) + 100u;
+                const float dx = NF(S) - p[0], dy = NF(S + 4) - p[1], dz = NF(S + 8) - p[2];
+                const float d01 = dx * dx + dy * dy;
+                int keep = d01 + dz * dz <= NF(P + 4 * slot + 0x10);
+                if (keep) {
+                    const uint32_t pk = S32(M + 0x110 + 4 * slot);
+                    const float sc = gf_mi_c(0x3C0CCCCDu);
+                    const float ex = sc * (float)(int32_t)((pk & 255u) - 128u) - n[0];
+                    const float ey = sc * (float)(int32_t)((pk >> 8 & 255u) - 128u) - n[1];
+                    const float ez = sc * (float)(int32_t)((pk >> 16 & 255u) - 128u) - n[2];
+                    const float ew = sc * (float)(int32_t)((pk >> 24) - 128u) - n[3];
+                    const float e01 = ex * ex + ey * ey, e2 = ez * ez + e01;
+                    keep = e2 + ew * ew <= gf_mi_c((uint32_t)S16(P + 2 * slot + 0x18) << 16);
+                }
+                const uint32_t A = M + 0xA + 2 * slot, hb = (uint32_t)U8M(a0 + slot + 293) << 14, cur = S16(A) & 127u;
+                if (keep) S16(A) = (uint16_t)(((cur + 1u) - (cur >> 6)) | (cur << 7) | hb);
+                else {
+                    S16(A) = (uint16_t)((cur << 7) | hb);
+                    const uint32_t pa = (M + 0x60) & ~15u;
+                    const uint32_t w0 = S32(pa), w1 = S32(pa + 4), w2 = S32(pa + 8);
+                    S32(S) = w0; S32(S + 4) = w1; S32(S + 8) = w2; S32(S + 0xC) = 0;
+                    S32(M + 0x110 + 4 * slot) = gf_mi_pb(n[0], 0) | gf_mi_pb(n[1], 1) << 8 | gf_mi_pb(n[2], 2) << 16 |
+                                                gf_mi_pb(n[3], 3) << 24;
+                }
+            }
+        }
+        {
+            const int32_t a = (int32_t)(S16(M + 0xC) & 127u), b = (int32_t)(S16(M + 0xA) & 127u), m = a < b ? b : a;
+            if (!(best < m)) best = m;
+        }
+    }
+    return (uint32_t)best;
 }

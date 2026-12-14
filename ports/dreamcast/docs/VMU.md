@@ -25,6 +25,17 @@ verified by disassembly and are listed in that file's header. `src/vmu/` holds t
   access (0x4F9040 -> status -20, "Save failed") and 0x4FC2A0 sizes SYS as 6 clusters.
 - **Real payload.** 123,776 of those 155 KiB are the two `vew.ico` 3D icons, which the VMU stores virtually (size
   only). What is stored per directory: SYS 16 B data + 964 B `icon.sys`; DAT 21,648 B data + 964 B `icon.sys`.
+- **DAT data file.** u32 checksum (0x4F7630 over the next 0x5488 B), u32, then the slot record (0x34DD50 before
+  every save): u8 slot, date/time at +8, u64 at +0x10, and at +0x18 a copy of the progress object P (0x546C B,
+  func_00420340). File offset = P offset + 0x20. In P only these regions are ever written after the init memset
+  (decomp audit): 8 areas x 30 stage records of 0x30 B at P+4 (only 109 records are real stages: 26/1/13/12/13/14/15/15
+  per area), the {96,48,36,36} tables at P+0x2D50 (values 0..3), bit arrays at P+0x30B0, sub-object A at P+0x30CC
+  (flags, small tables) and B at P+0x369C (selections, 0..3 tables, 8 x 30 stage-state records of 20 B). The other
+  ~11 KB stay zero; an early save has 438 nonzero bytes. The stage-record words have no writer in the decomp (scores /
+  times assumed).
+- **icon.sys** is the same 964 bytes for every save of a directory: fixed colours/lights, the title
+  "SONIC UNLEASHED SYSTEM DATA" / "...GAME DATA<n>" in full-width Shift-JIS, `vew.ico` x3 (`mcc_isys_template`,
+  equal to the bytes the game wrote, host_test test_real). The game reads only its size.
 
 ## Storage format
 - **Files.** Each PS2 top-level directory is stored as one VMU file, `SONICUL` + 4-char code + copy letter.
@@ -32,9 +43,17 @@ verified by disassembly and are listed in that file's header. `src/vmu/` holds t
   - Other directory names use code `h` + 3 hex digits of the name's CRC.
 - **File contents.** Each file is a standard VMS data file: description, app id `SONICUNLEASHED`, CRC-16, and one
   32x32 16-colour icon frame made at build time from the game's own save icon (see "VMS icon and LCD emblem").
-- **Payload.** The payload is container `SUVM` v1. The layout is documented in `src/vmu/vmu_card.h`:
+- **Payload.** The payload is container `SUVM` v2. The layout is documented in `src/vmu/vmu_card.h`:
   - header: generation number, body CRC-32, header CRC-32
-  - body: LZSS-compressed file table and file data
+  - body: LZSS-compressed file table and file data. v2 LZ stream: extension byte 255 + u16 = matches up to 65,808 B
+    (`src/vmu/vmu_util.h`), so P's zero regions cost a few bytes.
+  - `icon.sys` (964 B) is stored XOR the directory's template: all zero for the game's own bytes, exact for any bytes.
+  - Copies of earlier builds (v1: 273-byte matches, `icon.sys` as is, incompressible ones up to 46 blocks) are read
+    unchanged; the game's next overwrite of that directory replaces them with a v2 copy (host_test test_oldformat,
+    test_real; in game: old-format reload run below).
+- **Size per copy** (VMS header 128 B + icon 512 B + container): SYS 2 blocks; DAT real early save 3 blocks (v1: 4);
+  synthesized complete save 10 blocks (every stage record with scores up to 999,999, times, rings, ranks and counters,
+  every table and flag of P filled); every stage-record byte random 16 blocks; incompressible 21,648 B 46 blocks.
 - **Virtual `.ico` files.** These keep their size but not their bytes, and they read back as zeros.
 - **Atomic update.**
   1. Write the other copy letter with generation+1.
@@ -50,25 +69,30 @@ verified by disassembly and are listed in that file's header. `src/vmu/` holds t
   - an operation on another directory
   - GetInfo or Format
   - 3 s with no activity
-- **GetInfo free clusters** (`mcc_free_clusters`, `src/vmu/vmu_card.h`). Worst-case (incompressible) VMU copies,
-  VMS header and icon included: SYS 4 blocks, DAT 46 blocks (host-tested). One worst-case DAT copy stays reserved for
-  the atomic rewrite. With avail = free blocks - 46, the reported count is the PS2 size of the largest SYS + n DAT
-  combination whose worst-case copies fit: `avail / 46 * 88 + (avail % 46 >= 4 ? 67 : 0)` (0 below 4).
+- **GetInfo free clusters** (`mcc_free_clusters`, `src/vmu/vmu_card.h`). Budgets per VMU copy, VMS header and
+  icon included: SYS 2 blocks (`MCC_SYS_BLOCKS`), DAT 11 blocks (`MCC_SLOT_BLOCKS`: the synthesized complete save's
+  10 + 1 block margin). One budget DAT copy stays reserved for the atomic rewrite. With avail = free blocks - 11,
+  the reported count is the PS2 size of the largest SYS + n DAT combination whose budget copies fit:
+  `avail / 11 * 88 + (avail % 11 >= 2 ? 67 : 0)` (0 below 2).
 
   | free blocks | avail | reported | game check passes for |
   |---|---|---|---|
-  | < 50 | < 4 | 0 | nothing |
-  | 50..91 | 4..45 | 67 | SYS (67) |
-  | 92..95 | 46..49 | 88 | SYS or DAT (88) |
-  | 96..137 | 50..91 | 155 | SYS + DAT (155), the boot check of a card with neither |
-  | 200 (empty) | 154 | 331 | SYS + 3 DAT |
+  | < 13 | < 2 | 0 | nothing |
+  | 13..21 | 2..10 | 67 | SYS (67) |
+  | 22..23 | 11..12 | 88 | SYS or DAT (88) |
+  | 24..32 | 13..21 | 155 | SYS + DAT (155), the boot check of a card with neither |
+  | 200 (empty) | 189 | 1563 | SYS + 17 DAT |
 
   Cluster order and block order of these combinations agree (SYS < DAT < SYS+DAT < 2 DAT ...), so every check
   against such a sum passes exactly when those copies fit (host_test: every block count 0..255 x SYS 0/1 x 0-4 DAT).
-  The reported number never makes a save that cannot be stored look possible, and a save that fails anyway (other
-  games' files changed the card) returns -3 with the old copy kept. Before this mapping SYS needed 82 free blocks;
-  the previous linear mapping (88 + (avail - 46) * 88 / 46) also passed the single checks at 50 / 92 but the boot
-  SYS + DAT0 check only at 128 free blocks (b18 boundary runs, below).
+  A save larger than its budget (no real save: the 10-block complete save is the largest content found) is still
+  written when the card has room; when it has not, the commit returns -3 with the old copy kept and the game reports
+  the save as failed (host_test test_real: random stage records, 16 blocks, at exactly 22 free: saved, the next
+  overwrite -3, previous save intact). The same holds when other games' files changed the card. Earlier mappings:
+  worst-case (incompressible) budgets SYS 4 / DAT 46 = 50 / 92 / 96 free blocks (b18-b77); before that SYS 82.
+- **Files not merged.** SYS and each DAT slot stay separate VMU files: the game commits one PS2 directory at a time,
+  so a merged file would rewrite every slot on each save and need a rewrite reserve of the whole file. Separate files
+  cost one 640-byte header + icon per directory (SYS 2 blocks in total).
 - **Ports.** PS2 port n = the memory card in Controller A, Expansion Socket n+1 (A1, A2), fixed.
   - libmc ports are physical slots: a card keeps its port when another card is inserted or removed, and the game's
     messages name the slot ("MEMORY CARD slot 1", reworded to "Controller A, Expansion Socket 1"). The old
@@ -97,10 +121,11 @@ verified by disassembly and are listed in that file's header. `src/vmu/` holds t
 | SetFileInfo rename | `mcc_rename` (files only) | done (host) | host tests; not exercised by the game paths seen |
 | Format / Unformat | removes only this game's files; an unformatted VMU gets a real format | done | phase 5: 0 game files, 200 free blocks |
 | Save atomicity | A/B generations, read-back verify | done | flycast kill at writes 1,20,46,47 -> old save; 48,49,50 -> new save; host power-loss sweep: 41 old / 15 new / 0 lost |
-| Corrupted save | CRC-32 failure -> no files -> game "damaged" (-60 path) | done | phase 4: 1 bit flipped in DAT2 -> load reports damaged, other slots intact |
+| Corrupted save | CRC-32 / length / flag failure -> no files -> game "damaged" (-60 path) | done | phase 4: 1 bit flipped in DAT2 -> load reports damaged, other slots intact; host: copy truncated by one block, one-block garbage file under a game name -> damaged, other slots intact |
+| Save size (v2 container) | icon.sys XOR template, long LZ matches, budgets SYS 2 / DAT 11 blocks | done | host test_real: real save SYS 2 + DAT0 3 blocks (v1 2 + 4), complete 10, old v1 saves load and are rewritten as v2; game runs below |
 | Save icon `ICONS/ICON.ICO` (vew.ico source) | copied to the DC disc; ADXF_GetFsizeByte mapped (sdk_map) | done | b15 + icon: "Save failed" (-20, no card access) -> SYS created in game |
-| Space checks (0x4F9100 per directory, boot 0x50BE30 SYS + DAT0) | `mcc_free_clusters` combination mapping | done | host: thresholds 49/50, 91/92, 95/96 blocks, every SYS + n DAT sum 0..255 blocks, monotonic, VMU at exactly 50 free -> worst-case SYS saves, DAT refused, reload OK; game (b18 relink): boundary runs below |
-| Full VMU | free count per directory; commit failure -> -3, rollback | done | phase 4: other files fill VMU to 40 free blocks -> free 0, new save refused (-90), overwrite -3, old save intact |
+| Space checks (0x4F9100 per directory, boot 0x50BE30 SYS + DAT0) | `mcc_free_clusters` combination mapping over the save budgets (SYS 2, DAT 11 blocks) | done | host: thresholds 12/13, 21/22, 23/24 blocks, every SYS + n DAT sum 0..255 blocks, monotonic, VMU at exactly 13 free -> SYS saves, DAT refused, reload OK; real + synthesized complete saves within budget (test_real); game (Deck): full VMU at 12 free -> "24 free blocks" dialog, no save; save + reload, v1-card reload PASS (Tests) |
+| Full VMU | free count per directory; commit failure -> -3, rollback | done | phase 4: other files fill VMU to 21 free blocks (40 before the budgets) -> new save refused (-90), overwrite -3, old save intact; host: over-budget save at 22 free, next overwrite -3 |
 | No VMU / pulled mid-write | -10 (game: no card); rollback | done | no-VMU run (ports 0 and 1); hotplug: pulled at write 10 -> close -10, previous save loads after re-insert |
 | Multiple VMUs | port n = A(n+1) | done | two-VMU run (A1 + A2): separate saves, both persist across restart; b1only run: B1 VMU -> -10 on both ports |
 | Memory-card messages | build-time Dreamcast wording (`assets/tools/vmutext`) | done (asset checks) | `tests/vmu/text/check_vmutext.py`; in-game look needs a build with the plugin |
@@ -126,6 +151,7 @@ Without the deferral patch every figure below is time the calling (game) thread 
 | format (game files only) | 1,162-1,167 ms | - |
 | refused overwrite on a full VMU | 17 ms | 0 / 0 |
 | in game: create SYS (AUTO_LOAD, b15 + icon) | 376 ms | 2 / 4; SYS = 2 VMU blocks (272-273 B compressed payload) |
+| in game, v2 container (b77 + save budgets, Deck): create SYS / new DAT0 / SYS overwrite (Options) | 386 / 494 / 558 ms | 2 / 4, 3 / 5, 2 / 6; SYS 2 blocks (121 B payload), DAT0 3 blocks (750 B payload) |
 | VMU pull seen / insert seen | 180 ms / 419-469 ms (includes mount) | - |
 | VMU LCD emblem draw (`vmu_draw_lcd_rotated`, caller's time) | 35-36 us | one 200-byte Maple frame, answered 5.9 ms later (next vblank) |
 
@@ -134,7 +160,8 @@ Without the deferral patch every figure below is time the calling (game) thread 
   7 saves + flush, 35-36 us each on the calling thread (the mcserv worker); save times unchanged (SYS 385 ms, DAT
   1,103-1,224 ms). The frame shares the vblank Maple DMA with pad polling; the next block I/O waits for it at most.
 - **Space used.** 7 slots of the synthetic data used 59 of 200 blocks. PS2 free clusters went from 294 to 181
-  under the old linear mapping (331 to 176 under the combination mapping).
+  under the old linear mapping (331 to 176 under the combination mapping, 1563 to 1035 under the save budgets).
+  The game's own SYS + DAT0 (early story): 6 blocks (v1), 5 blocks (v2).
 - **Baseline before this workstream.**
   - The old `dc_rpc_mc.c` kept one 100 KiB non-atomic `vmufs` file.
   - GetInfo/Format used the wrong port/slot offsets, GetDir put the size at the wrong offset, and Read did not clear head/tail.
@@ -148,9 +175,10 @@ Without the deferral patch every figure below is time the calling (game) thread 
 - Renaming top-level directories is not supported (the game never does it).
 - Capacity:
   - A VMU has 200 blocks (100 KiB); the PS2 layout of SYS + one DAT is 155 KiB, of which 123,776 B are 3D icons.
-  - Worst case, all 7 slots incompressible: 4 + 6 × 46 blocks, which is more than 200.
-  - Real save data is expected to compress well (SYS in game: see Measurements); DAT is unmeasured until the game
-    saves a slot.
+  - The game asks for 24 free blocks for system data + one game slot (13 for system data, 22 for a slot): budgets
+    for real saves (SYS 2, DAT 11 incl. the rewrite reserve logic above), not incompressible data (46 per slot).
+  - A slot whose content would exceed its 11-block budget is still saved when the card has room, otherwise the
+    commit fails with -3 and the previous save stays (the PS2 check would have passed).
   - The reported free space makes the game itself refuse the save gracefully, with Dreamcast wording.
 - Fixed controller ports: PS2 pad 0 = Maple port A, memory-card port n = A(n+1); a VMU in B1-D2 is not used.
 
@@ -160,7 +188,7 @@ The PS2 browser shows each save with the game's 3D icon `ICONS/ICON.ICO` (Chip h
 top 80 %, z-buffered, 4x4 supersampled) and writes `build/vmu/vmuicon_gen.c` (Makefile rule; never tracked):
 - `dc_vmu_icon_pal/bmp`: the VMS file icon of every save (SYS and DAT0-5), 32x32, 4 bpp, ARGB4444 palette: entry 0
   transparent, a dark outline ring, 14 colours (deterministic median cut + k-means in 4-bit space). One frame, no
-  eyecatch: the block counts behind the capacity mapping (SYS 4 / DAT 46 worst case) stay as tested.
+  eyecatch (a VMS icon frame is always 4 bpp: a mono icon would not be smaller): header + icon = 640 B per file.
 - `dc_vmu_lcd_bmp`: 48x32 mono emblem (silhouette outline + dark areas), drawn by `dc_rpc_mc.c` on the LCD of the VMU
   in use at the first card access of a session (boot check, card inserted) and again after each committed save.
   `vmu_draw_lcd` only queues one Maple frame (sent at the next vblank), so the caller is not held.
@@ -176,17 +204,19 @@ and glyph pixels in empty atlas rows change.
 - Tables: `4218_CautionMessage_ps2_Caution`, `4229_SaveMain_ps2_Save`, `4233_telop_text` (73 cells: 14 + 58 + 1).
   English only: the DC disc stores only the English tables, every language id aliases them (build_dc_afs.py).
 - Rules (`wording.csv`): "memory card (PS2)" -> "VMU"; "MEMORY CARD slot N" -> "Controller A, Expansion Socket N";
-  "at least N KB" -> VMU blocks under the same capacity mapping (system data 50, game data 92 blocks). The four
+  "at least N KB" -> VMU blocks under the same capacity mapping (system data 13, game data 22 blocks). The four
   messages naming both sizes (no VMU, SaveQuestionPS2_00/01; boot space check, _38/39) state the combined count
-  instead ("At least 96 free blocks are needed to save system data and game data"): the PS2 sizes add up
-  (67 + 88 = 155 KiB) but the DC counts share one rewrite reserve (50 + 92 would overstate it by 46).
+  instead ("At least 24 free blocks are needed to save system data and game data"): the PS2 sizes add up
+  (67 + 88 = 155 KiB) but the DC counts share one rewrite reserve (13 + 22 would overstate it by 11).
 - Glyphs a table lacks (V, x, 9, 0) are copied from a same-font table, fitted to the target font's metrics
   (or a 6 turned half a turn) into free atlas rows.
 - Fit: text re-wrapped to the cell's widest original line (group window width at most); no cell gets more lines.
 
 ## Tests
 ```
-. ./env.sh && make -f tests/vmu/Makefile host           # host: ASan/UBSan, power-loss injection at every write
+. ./env.sh && make -f tests/vmu/Makefile host           # host: ASan/UBSan, power-loss injection at every write;
+                                                        # VMU_REAL_IMAGE=<game-written vmu_save_A1.bin> (default
+                                                        # build-vmu/real/vmu_save_A1.bin): real + complete saves
 make -f tests/vmu/Makefile -j2 elfs                     # build-vmu/vmutest{,_sync,_novmu,_hotplug}.elf
 sh tests/vmu/run_dc.sh                                  # phases 1-5 (async + sync), kill at write 20, no-VMU
 KILLS="1 20 46 47 48 49 50" sh tests/vmu/run_dc.sh kills
@@ -197,9 +227,15 @@ sh tests/vmu/run_dc.sh lcd                              # LCD overlay on screen 
 # in game (scripted input, tests/vmu/game/*.pad; VMU image kept in SYS between boots):
 rm -rf build-vmu/sys_g; FLYCAST_FULLMMU=1 python3 tools/input/run_script.py tests/vmu/game/sys_create.pad GDI --system build-vmu/sys_g --out build-vmu/run_g1   # creates SYS
 FLYCAST_FULLMMU=1 python3 tools/input/run_script.py tests/vmu/game/sys_reload.pad GDI --system build-vmu/sys_g --out build-vmu/run_g2   # reloads it (SYS-only card)
-python3 tests/vmu/vmu_fill.py build-vmu/sys_f/dc/vmu_save_A1.bin 49   # full VMU: 49 free -> "not enough space"
+python3 tests/vmu/vmu_fill.py build-vmu/sys_f/dc/vmu_save_A1.bin 12   # full VMU: 12 free -> "not enough space"
 OUT=build/run_vmu sh tools/run_game_vmu.sh GDI 3600                    # lead boot: VMU in A1, PNGs, fresh system dir
 ```
+- Save budgets in game (b77 + v2 container, PROF=1 GDI on the Deck, 2026-12-14): b19_save.pad PASS (SYS 2 + DAT0 3
+  blocks), b19_reload.pad on that card PASS (SYS overwritten in Options, DATA:1 loaded, story resumed), b19_reload.pad
+  on a v1 card written by an earlier build (SYS 2 + DAT0 4 blocks) PASS (SYS rewritten as v2, the v1 DAT0 loaded),
+  full_vmu.pad at 12 free PASS (no commit; dialog "At least 24 free blocks are needed to save system data and game
+  data"); b19_bound.pad at 22 free with SYS on the card PASS (boot check and pre-save check pass, DAT0 saved, 19
+  free after); `check_vmutext.py` ALL PASS (system 13, game 22, both 24).
 - `run_dc.sh` builds a private copy of the headless frontend, `tests/vmu/mkfrontend.py` → `build-vmu/flycast-headless-vmu`.
   - The stock frontend sets only controller port 0, so flycast never configures expansion slots and no VMU is ever attached.
   - The copy also adds `--opt-at` and `--opt-on-serial`, which pull or insert devices at an exact point, and

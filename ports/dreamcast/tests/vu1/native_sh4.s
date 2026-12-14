@@ -75,7 +75,7 @@
 ! lib 1 (vu1n_p2l_*, unskinned): pass2_c lib 1, the library path's pass 2: every vertex, the guard-band flag sum
 ! returned (low 16 bits are the program's VI6), x / y FTOI4 saturating, the clip array (clip * VF26: x y z w) at
 ! a->pad[0] (16 B / vertex).  r4 flag sum, r14 clip array cursor.
-.macro VU1N_P2 name, prelit, itof, skin, ftrv, lib=0
+.macro VU1N_P2 name, prelit, itof, skin, ftrv, lib=0, iv=0
 	.text
 	.align 5
 	.global \name
@@ -136,9 +136,16 @@
 .if \lib
 	mov	#0,r4
 .else
+  .if \iv
+	mov	#-1,r14
+	extu.b	r14,r14
+	shll2	r14
+	shll2	r14
+  .else
 	fldi1	fr7
 	flds	fr7,fpul
 	sts	fpul,r14
+  .endif
 	mov	r5,r4
   .if \ftrv
 	add	#80,r4
@@ -281,10 +288,12 @@
 	add	#32,r1
 	fmov.s	@r1+,fr4
 	fmov.s	@r1,fr5
-.if \skin == 2
+.if \iv == 0
+  .if \skin == 2
 	mov	r14,r2
-.else
+  .else
 	mov.l	@(44,r6),r2
+  .endif
 .endif
 .if \itof
 	flds	fr4,fpul
@@ -305,13 +314,38 @@
 	fadd	fr7,fr5
 	fmul	fr9,fr5
 	fschg
+.if \iv
+	! ---- record (iv): T Q S at +0 +4 +8; prelit: C = the colour words' low bytes R | G << 8 | B << 16 | A << 24 at +24
+	mov	r7,r1
+	add	#12,r1
+	fmov.s	fr4,@-r1
+	fmov.s	fr9,@-r1
+	fmov.s	fr5,@-r1
+  .if \prelit
+	mov.l	@(16,r6),r0
+	mov.l	@(20,r6),r1
+	mov.l	@(24,r6),r2
+	mov.l	@(28,r6),r3
+	extu.b	r0,r0
+	extu.b	r1,r1
+	shll8	r1
+	or	r1,r0
+	extu.b	r2,r2
+	shll16	r2
+	or	r2,r0
+	shll16	r3
+	shll8	r3
+	or	r3,r0
+	mov.l	r0,@(24,r7)
+  .endif
+.else
 	mov	r7,r1
 	add	#12,r1
 	fmov.s	fr9,@-r1
 	fmov.s	fr5,@-r1
 	fmov.s	fr4,@-r1
 	mov.l	r2,@(12,r7)
-.if \prelit
+  .if \prelit
 	mov.l	@(16,r6),r0
 	mov.l	@(20,r6),r1
 	mov.l	@(24,r6),r2
@@ -320,6 +354,7 @@
 	mov.l	r1,@(20,r7)
 	mov.l	r2,@(24,r7)
 	mov.l	r3,@(28,r7)
+  .endif
 .endif
 .if \lib
 	! ---- clip array (clip * VF26: x y z w), screen x y w, guard-band flags (x 0x80, y 0x40, w 0x10) summed in r4
@@ -374,7 +409,9 @@
 .else
 	! ---- screen x y w, guard band VF16.w < w < VF17.w (x / y beyond the guard band: batch(), the TA clips them);
 	! screen z, fog = VF24.w + VF25.w * Q: the constants as FMOV.D pairs into DR6 (DR4 for the last), the operations
-	! as one constant at a time (FPSCR.SZ = 1 throughout)
+	! as one constant at a time (FPSCR.SZ = 1 throughout).  No branch from here to the record's F word (flycast: one
+	! block, so only its first 3 memory ops pay the block-start cost): the guard band as a flag in r2 (1 = inside),
+	! tested at the vertex's end (the exit writes nothing the caller keeps); the fog clamp and ADC as integer masks.
 	fschg
 	fmov	@r12+,dr6
 	fmul	fr6,fr0
@@ -389,14 +426,11 @@
 	add	#8,r12
 	fmov	@r12+,dr6
 	fcmp/gt	fr7,fr3
-	bf	1f
+	movt	r2
 	fmov	@r12+,dr6
 	fcmp/gt	fr3,fr6
-	bt	2f
-1:	fschg
-	bra	.Lfail\@
-	nop
-2:
+	movt	r0
+	and	r0,r2
 	fmul	fr7,fr2
 	fmul	fr9,fr2
 	fmov	@r12+,dr6
@@ -405,18 +439,24 @@
 	fmov	@r12+,dr4
 	fadd	fr4,fr7
 	fschg
-	! ---- fog = clamp(fr7, 0, 255) (fr5 = 255)
-	fldi0	fr4
-	fcmp/gt	fr4,fr7
-	bt	3f
-	fmov	fr4,fr7
-3:	fcmp/gt	fr7,fr5
-	bt	4f
-	fmov	fr5,fr7
-4:	fmov.s	@r12+,fr8
+	! ---- fog: FTRC(fog * 16) clamped to [0, 4080] (r14) = FTRC(clamp(fog, 0, 255) * 16): x 16 is exact, FTRC
+	! saturates (NaN -> 0x80000000 -> 0, as the float clamp's NaN -> 0)
+	fmov.s	@r12+,fr8
 	fmul	fr8,fr7
 	ftrc	fr7,fpul
 	sts	fpul,r3
+	cmp/pz	r3
+	movt	r0
+	neg	r0,r0
+	and	r0,r3
+	cmp/gt	r14,r3
+	movt	r0
+	neg	r0,r0
+	mov	r14,r1
+	and	r0,r1
+	not	r0,r0
+	and	r0,r3
+	or	r1,r3
 .endif
 	! ---- backface: t = ((a0 - b0) * (y - b1) - (x - b0) * (a1 - b1)) * cullsign, ADC when t >= FMIN
 	fneg	fr15
@@ -434,9 +474,16 @@
 	fmul	fr15,fr4
 	fmov.s	@r12+,fr5
 	fcmp/gt	fr4,fr5
+.if \lib
 	bt	5f
 	or	r13,r3
 5:
+.else
+	movt	r0
+	add	#-1,r0
+	and	r13,r0
+	or	r0,r3
+.endif
 .if \lib
 	! ---- XYZF2: FTOI4 x y z (FTRC: saturating), fog | ADC (K's 2^31 at r12 is no longer read)
 	fmov	fr0,fr4
@@ -456,23 +503,40 @@
 	mov.l	r0,@(40,r7)
 .else
 	! ---- XYZF2: FTOI4 x y z (FTRC: saturating, as the program's FTOI4; x y may be beyond the guard band), fog | ADC
+	! (iv: the record's X Y Z F at +16 +20 +12 +28)
 	fmov	fr0,fr4
 	fmul	fr8,fr4
 	ftrc	fr4,fpul
 	sts	fpul,r0
+  .if \iv
+	mov.l	r0,@(16,r7)
+  .else
 	mov.l	r0,@(32,r7)
+  .endif
 	fmov	fr1,fr4
 	fmul	fr8,fr4
 	ftrc	fr4,fpul
 	sts	fpul,r0
+  .if \iv
+	mov.l	r0,@(20,r7)
+  .else
 	mov.l	r0,@(36,r7)
+  .endif
 	fmov	fr2,fr4
 	fmul	fr8,fr4
 	ftrc	fr4,fpul
 	sts	fpul,r0
+  .if \iv
+	mov.l	r0,@(12,r7)
+  .else
 	mov.l	r0,@(40,r7)
+  .endif
 .endif
+.if \iv
+	mov.l	r3,@(28,r7)
+.else
 	mov.l	r3,@(44,r7)
+.endif
 	! ---- cull history: b = a, a = (x, y, z)
 	fmov	fr14,fr12
 	fmov	fr13,fr11
@@ -482,12 +546,19 @@
 	flds	fr2,fpul
 	sts	fpul,r10
 	add	#48,r6
+.if \iv
+	add	#32,r7
+.else
 	add	#48,r7
+.endif
 .if \skin
 	add	#32,r9
 .endif
 .if \lib
 	add	#16,r14
+.else
+	tst	r2,r2
+	bt	.Lfail\@
 .endif
 	dt	r8
 	bt	.Ldone\@
@@ -527,22 +598,22 @@
 	bra	.Lret\@
 	mov	#1,r0
 .endm
-	VU1N_P2 _vu1n_p2_P,  1, 0, 0, 0
-	VU1N_P2 _vu1n_p2_PI, 1, 1, 0, 0
-	VU1N_P2 _vu1n_p2_L,  0, 0, 0, 0
-	VU1N_P2 _vu1n_p2_LI, 0, 1, 0, 0
-	VU1N_P2 _vu1n_p2_S2, 0, 0, 2, 0
-	VU1N_P2 _vu1n_p2_S1, 0, 0, 1, 0
+	VU1N_P2 _vu1n_p2_P,  1, 0, 0, 0, 0, 1
+	VU1N_P2 _vu1n_p2_PI, 1, 1, 0, 0, 0, 1
+	VU1N_P2 _vu1n_p2_L,  0, 0, 0, 0, 0, 1
+	VU1N_P2 _vu1n_p2_LI, 0, 1, 0, 0, 0, 1
+	VU1N_P2 _vu1n_p2_S2, 0, 0, 2, 0, 0, 1
+	VU1N_P2 _vu1n_p2_S1, 0, 0, 1, 0, 0, 1
 	VU1N_P2 _vu1n_p2l_P,  1, 0, 0, 0, 1
 	VU1N_P2 _vu1n_p2l_PI, 1, 1, 0, 0, 1
 	VU1N_P2 _vu1n_p2l_L,  0, 0, 0, 0, 1
 	VU1N_P2 _vu1n_p2l_LI, 0, 1, 0, 0, 1
-	VU1N_P2 _vu1n_p2f_P,  1, 0, 0, 1
-	VU1N_P2 _vu1n_p2f_PI, 1, 1, 0, 1
-	VU1N_P2 _vu1n_p2f_L,  0, 0, 0, 1
-	VU1N_P2 _vu1n_p2f_LI, 0, 1, 0, 1
-	VU1N_P2 _vu1n_p2f_S2, 0, 0, 2, 1
-	VU1N_P2 _vu1n_p2f_S1, 0, 0, 1, 1
+	VU1N_P2 _vu1n_p2f_P,  1, 0, 0, 1, 0, 1
+	VU1N_P2 _vu1n_p2f_PI, 1, 1, 0, 1, 0, 1
+	VU1N_P2 _vu1n_p2f_L,  0, 0, 0, 1, 0, 1
+	VU1N_P2 _vu1n_p2f_LI, 0, 1, 0, 1, 0, 1
+	VU1N_P2 _vu1n_p2f_S2, 0, 0, 2, 1, 0, 1
+	VU1N_P2 _vu1n_p2f_S1, 0, 0, 1, 1, 0, 1
 ! ---- pass 3 (lit programs): colour = clamp(C * max(L * (n, 1), 0)), RGBAQ = FTOI0.
 ! int vu1n_p3_<v>(vu1n_p3_t *a): a = { K3, normals (in + 16, 48 B / vertex; skinned: rec N, 32 B, unnormalised:
 ! normalised here as the program's skin pass), out (RGBAQ of vertex 0, 48 B / vertex), n, a3 }.
@@ -570,7 +641,29 @@
 	sts	fpul,r0
 	mov.l	r0,@(\off,r7)
 .endm
-.macro VU1N_P3 name, itofn, skin, k3
+.macro P3CV r, cap, sh
+	! iv: clamp and FTRC as P3CC, the low byte into r3 at bit sh (sh 0 starts r3)
+	fcmp/gt	\r,\cap
+	bt	2f
+	fmov	\cap,\r
+2:	fcmp/gt	fr9,\r
+	bt	3f
+	fmov	fr9,\r
+3:	ftrc	\r,fpul
+	sts	fpul,r0
+.if \sh == 0
+	extu.b	r0,r3
+.elseif \sh == 24
+	shll16	r0
+	shll8	r0
+	or	r0,r3
+.else
+	extu.b	r0,r0
+	shll\sh	r0
+	or	r0,r3
+.endif
+.endm
+.macro VU1N_P3G name, itofn, skin, k3, iv=0
 	.text
 	.align 5
 	.global \name
@@ -585,6 +678,11 @@
 	mov.l	@(12,r4),r2
 .if \k3
 	mov.l	@(16,r4),r4
+  .if \iv
+	extu.b	r4,r4
+	shll16	r4
+	shll8	r4
+  .endif
 .endif
 	mov	r5,r1
 	add	#4,r1
@@ -702,10 +800,18 @@
 	fadd	fr14,fr6
 	fadd	fr15,fr6
 	fschg
+    .if \iv
+	P3CV	fr12, fr10, 0
+	P3CV	fr13, fr10, 8
+	P3CV	fr6, fr10, 16
+	or	r4,r3
+	mov.l	r3,@r7
+    .else
 	P3CC	fr12, fr10, 0
 	P3CC	fr13, fr10, 4
 	P3CC	fr6, fr10, 8
 	mov.l	r4,@(12,r7)
+    .endif
   .else
 	fschg
 	fmov	@r1+,dr0
@@ -784,12 +890,24 @@
 	fmul	fr3,fr15
 	fadd	fr15,fr4
 	fschg
+    .if \iv
+	P3CV	fr12, fr10, 0
+	P3CV	fr13, fr10, 8
+	P3CV	fr6, fr10, 16
+	P3CV	fr4, fr11, 24
+	mov.l	r3,@r7
+    .else
 	P3CC	fr12, fr10, 0
 	P3CC	fr13, fr10, 4
 	P3CC	fr6, fr10, 8
 	P3CC	fr4, fr11, 12
+    .endif
   .endif
+.if \iv
+	add	#32,r7
+.else
 	add	#48,r7
+.endif
 	dt	r2
 	bt	.Ldone\@
 	bra	.Lloop\@
@@ -802,57 +920,233 @@
 	rts
 	mov	#0,r0
 .endm
+.macro VU1N_P3K name, itofn, skin, iv
+	! k3 (flycast blocks: every branch ends one, and a block's first 3 memory ops cost 5 cycles): the constants
+	! outside the per-vertex loads: C (6 pairs) and L lane 2 (2 pairs) in the XF bank (pair moves), L3 lanes 0 / 1 in
+	! fr8 / fr11; the loop head (n, L0-L2 pairs) is the only block with memory ops besides the store (iv: the previous
+	! vertex's C word, stored there: r0 = 0 the first time (a dead store to vertex 0's C), then 32).  r5 = K3 + 24 in
+	! the loop.  Same operations, same order.  XF: scratch in batch_k (pass 2's skin uses it too).
+	.text
+	.align 5
+	.global \name
+\name:
+	fmov.s	fr12,@-r15
+	fmov.s	fr13,@-r15
+	fmov.s	fr14,@-r15
+	fmov.s	fr15,@-r15
+	mov.l	@r4,r5
+	mov.l	@(4,r4),r6
+	mov.l	@(8,r4),r7
+	mov.l	@(12,r4),r2
+	mov.l	@(16,r4),r4
+.if \iv
+	extu.b	r4,r4
+	shll16	r4
+	shll8	r4
+.endif
+	mov	r5,r1
+	add	#4,r1
+	fmov.s	@r1,fr10
+	mov	#48,r0
+	fmov.s	@(r0,r5),fr8
+	mov	#52,r0
+	fmov.s	@(r0,r5),fr11
+	fldi0	fr9
+	mov	r5,r1
+	add	#56,r1
+	fschg
+	fmov	@r1+,xd12
+	fmov	@r1+,xd14
+	add	#16,r1
+	fmov	@r1+,xd0
+	fmov	@r1+,xd2
+	fmov	@r1+,xd4
+	fmov	@r1+,xd6
+	fmov	@r1+,xd8
+	fmov	@r1+,xd10
+	fschg
+	add	#24,r5
+.if \iv
+	mov	#0,r0
+.endif
+.Lloop\@:
+	fmov.s	@r6+,fr4
+	fmov.s	@r6+,fr5
+	fmov.s	@r6,fr6
+.if \iv
+	mov.l	r3,@r7
+	add	r0,r7
+.endif
+.if \skin
+	add	#24,r6
+.else
+	add	#40,r6
+.endif
+	mov	r5,r1
+	fschg
+	fmov	@r1+,dr12
+	fmov	@r1+,dr14
+	fmov	@r1,dr2
+	fschg
+.if \skin
+	! n = N * rcp(sqrt(|(N0 N0 + N1 N1) + N2 N2|)), rcp(s < FMIN) = +MAXF
+	fmov	fr4,fr0
+	fmul	fr4,fr0
+	fmov	fr5,fr7
+	fmul	fr5,fr7
+	fadd	fr7,fr0
+	fmov	fr6,fr7
+	fmul	fr6,fr7
+	fadd	fr7,fr0
+	fabs	fr0
+	fsqrt	fr0
+	mov	#-12,r0
+	fmov.s	@(r0,r5),fr7
+	fcmp/gt	fr0,fr7
+	bf	4f
+	mov	#-8,r0
+	bra	5f
+	fmov.s	@(r0,r5),fr1
+4:	fldi1	fr1
+	fdiv	fr0,fr1
+5:	fmul	fr1,fr4
+	fmul	fr1,fr5
+	fmul	fr1,fr6
+.endif
+.if \itofn
+	mov	#-24,r0
+	fmov.s	@(r0,r5),fr7
+	flds	fr4,fpul
+	float	fpul,fr4
+	fmul	fr7,fr4
+	flds	fr5,fpul
+	float	fpul,fr5
+	fmul	fr7,fr5
+	flds	fr6,fpul
+	float	fpul,fr6
+	fmul	fr7,fr6
+.endif
+	! l lanes 0 1: L0 (dr12) n0, L1 (dr14) n1, L2 (dr2) n2, L3 (fr8 fr11); lane 2: (xd12) n0 n1, (xd14) n2, + c3
+	fschg
+	fmov	dr12,dr0
+	fmul	fr4,fr0
+	fmul	fr4,fr1
+	fmul	fr5,fr14
+	fmul	fr5,fr15
+	fadd	fr14,fr0
+	fadd	fr15,fr1
+	fmul	fr6,fr2
+	fmul	fr6,fr3
+	fadd	fr2,fr0
+	fadd	fr3,fr1
+	fadd	fr8,fr0
+	fadd	fr11,fr1
+	fmov	xd12,dr2
+	fmul	fr4,fr2
+	fmul	fr5,fr3
+	fadd	fr3,fr2
+	fmov	xd14,dr12
+	fmul	fr6,fr12
+	fadd	fr12,fr2
+	fadd	fr13,fr2
+	fschg
+	P3LC	fr0
+	P3LC	fr1
+	P3LC	fr2
+	fschg
+	fmov	xd0,dr12
+	fmul	fr0,fr12
+	fmul	fr0,fr13
+	fmov	xd2,dr14
+	fmul	fr1,fr14
+	fmul	fr1,fr15
+	fadd	fr14,fr12
+	fadd	fr15,fr13
+	fmov	xd4,dr14
+	fmul	fr2,fr14
+	fmul	fr2,fr15
+	fadd	fr14,fr12
+	fadd	fr15,fr13
+	fmov	xd6,dr14
+	fadd	fr14,fr12
+	fadd	fr15,fr13
+	fmov	xd8,dr6
+	fmul	fr0,fr6
+	fmul	fr1,fr7
+	fadd	fr7,fr6
+	fmov	xd10,dr14
+	fmul	fr2,fr14
+	fadd	fr14,fr6
+	fadd	fr15,fr6
+	fschg
+.if \iv
+	P3CV	fr12, fr10, 0
+	P3CV	fr13, fr10, 8
+	P3CV	fr6, fr10, 16
+	or	r4,r3
+	mov	#32,r0
+.else
+	P3CC	fr12, fr10, 0
+	P3CC	fr13, fr10, 4
+	P3CC	fr6, fr10, 8
+	mov.l	r4,@(12,r7)
+	add	#48,r7
+.endif
+	dt	r2
+	bf	.Lloop\@
+.if \iv
+	mov.l	r3,@r7
+.endif
+	fmov.s	@r15+,fr15
+	fmov.s	@r15+,fr14
+	fmov.s	@r15+,fr13
+	fmov.s	@r15+,fr12
+	rts
+	mov	#0,r0
+.endm
+.macro VU1N_P3 name, itofn, skin, k3, iv=0
+.if \k3
+	VU1N_P3K \name, \itofn, \skin, \iv
+.else
+	VU1N_P3G \name, \itofn, \skin, 0, \iv
+.endif
+.endm
 	VU1N_P3 _vu1n_p3_L,  0, 0, 0
 	VU1N_P3 _vu1n_p3_LI, 1, 0, 0
 	VU1N_P3 _vu1n_p3_S,  0, 1, 0
 	VU1N_P3 _vu1n_p3k_L,  0, 0, 1
 	VU1N_P3 _vu1n_p3k_LI, 1, 0, 1
 	VU1N_P3 _vu1n_p3k_S,  0, 1, 1
-! ---- pass 4 (direct TA path, dc_vu1_ta.h): GIF packet vertices -> TA vertex entries, in the caller's FPSCR.
-! uint32_t vu1n_ta_<m>(dc_vu1_ta_t *k, const uint32_t *w, uint32_t i, uint32_t n): w = words of vertex i (>= 2); runs
-! the strip rules from vertex i while the pool chunk has room for 3 entries; returns the first vertex not done (n when
-! all were); k->d / k->last updated.  m = s (modes 1/2: STQ) or z (mode 0: constant u v, depth from Z).
-! Entry conversion: subroutine .Lconv (r1 = vertex words -> entry at r8, r10 = it, r8 += 32).
-! k offsets: 0 d, 4 dend, 8 kx ky ofx ofy ua ub va vb (s) / 40 fu0 fv0 zsub zmul zadd (z), 60 fogmask, 64 rgbor,
-!   68 alut, 72 c8, 104 last.
-! Registers: r5 w, r6 i, r7 n, r8 d, r9 dend - 96, r10 last, r11 c8, r12 alut, r13 rgbor, r14 fogmask; fr8 kx, fr9 ky,
-!   fr10 ofx, fr11 ofy, fr7 ZMIN; s: fr12 ua, fr13 ub, fr14 va, fr15 vb (fr0-fr6 temporaries); z: fr12 fu0, fr13 fv0,
-!   fr14 zsub, fr15 zmul, fr6 zadd.  Strip state = code position (.Lopen: vertex i - 1 >= 2 drawn, .Lclosed).
-.macro TA_COL o
-	! col = alut[A] << 24 | rgbor | c8[R] << 16 | c8[G] << 8 | c8[B]  (RGBAQ at r1 + o); oargb into r3
-	mov.l	@(\o,r1),r0
-	extu.b	r0,r0
-	mov.b	@(r0,r11),r2
-	mov.l	@(\o+4,r1),r0
-	extu.b	r2,r2
-	shll16	r2
-	extu.b	r0,r0
-	mov.b	@(r0,r11),r3
-	mov.l	@(\o+8,r1),r0
-	extu.b	r3,r3
-	shll8	r3
-	or	r3,r2
-	extu.b	r0,r0
-	mov.b	@(r0,r11),r3
-	mov.l	@(\o+12,r1),r0
-	extu.b	r3,r3
-	or	r3,r2
-	extu.b	r0,r0
-	mov.b	@(r0,r12),r3
-	shll16	r3
-	shll8	r3
-	or	r3,r2
-	or	r13,r2
-	! oargb = ((255 - ((F >> 4) & 255)) << 24) & fogmask
-	mov.l	@(\o+28,r1),r3
-	shlr2	r3
-	shlr2	r3
-	not	r3,r3
-	shll16	r3
-	shll8	r3
-	and	r14,r3
-.endm
-.macro VU1N_TA name, stq
+	VU1N_P3 _vu1n_p3v_L,  0, 0, 0, 1
+	VU1N_P3 _vu1n_p3v_LI, 1, 0, 0, 1
+	VU1N_P3 _vu1n_p3v_S,  0, 1, 0, 1
+	VU1N_P3 _vu1n_p3kv_L,  0, 0, 1, 1
+	VU1N_P3 _vu1n_p3kv_LI, 1, 0, 1, 1
+	VU1N_P3 _vu1n_p3kv_S,  0, 1, 1, 1
+! ---- pass 4 (direct TA path, dc_vu1_ta.h): compact vertex records -> TA vertex entries, in the caller's FPSCR.
+! void vu1n_ta_iv_<m>(const dc_vu1_ta_t *k, const uint32_t *v, uint32_t m, uint32_t *d): m >= 1 records (T Q S Z X Y C F,
+! 8-byte aligned) -> m entries at d (32-byte aligned, room for m), one entry per record, no strip logic (dc_vu1n_ta_conv
+! runs the strip rules and the pool chunks).  s = modes 1/2 (STQ: z = Q, u v from S T Q), z = mode 0 (u v = fu0 fv0,
+! z from the Z word).  FPSCR.SZ = 1 in the loop (64-bit FMOV pairs, FR2n = the lower address); the XF bank is untouched.
+! Words as ta_ivert (dc_vu1_native.c):
+!   x / y: ((float)(int32)X - ofx) * kx (FLOAT from FPUL: LDS.L @+);
+!   s: Q > ZMIN in the loop: z = Q, rq = FSRRA(Q * Q), u = FMAC(S * rq, ua, ub), v = FMAC(va, T * rq, vb); otherwise
+!      (out of line) rq = recip_q(Q) (0 if !(Q * Q > 0), sign of Q), z = ZMIN;
+!   z: zf = (float)(Z & 0x0FFFFFE0) / 16 (= (float)((((Z >> 4) & 0xFFFFFF) >> 1) * 2, exact), z = FMAC(zmul, zf - zsub,
+!      zadd), ZMIN if !(z > ZMIN) (out of line);
+!   colour: c8 = min(2 x, 255) on the 4 bytes at once (SWAR: h = C & 0x80808080, (C ^ h) * 2 | (2 h - (h >> 7))), bytes
+!      0 / 2 swapped (R G B A -> B G R A), then & cm | co (alut == c8: cm ~0, co rgbor; else cm 0xFFFFFF,
+!      co alut[0] << 24 | rgbor: dc_vu1_native.c ta_iv_fn checks c8 and alut first);
+!   fog: (~F << 20) & fogmask (= ((255 - ((F >> 4) & 255)) << 24) & fogmask).
+! Entry stores: MOVCA.L PVR_CMD_VERTEX (no line fetch), then F, C, (u v), (y z), (cmd x) pre-decrement.  The ZMIN test
+! branches after them (flycast: one block per entry, so 3 block-start memory ops, not 5); the rare path rewrites the
+! entry's (y z) / (u v) pairs (z = ZMIN: 0 + ZMIN, exact).
+! Registers: r0 PVR_CMD_VERTEX, r1-r3 temporaries, r4 k + 32 (s: va vb pair) / 0x0FFFFFE0 (z), r5 v, r6 m, r7 d,
+!   r8 0x80808080, r9 -7, r10 0x00FF00FF, r11 cm, r12 co, r13 20, r14 fogmask; stack (8-byte aligned): [sp] ub vb (s) /
+!   - zadd (z), [sp + 8] caller sp, ZMIN.  FP: fr2 PVR_CMD_VERTEX bits, fr3 x, fr8 y, fr9 z, fr6 fr7 u v, fr10 ZMIN,
+!   fr12-fr15 ofx kx ofy ky; s: fr11 ua, fr0 fr1 fr4 fr5 temporaries; z: fr0 zmul, fr1 temporary, fr4 1/16, fr5 zsub,
+!   fr6 fr7 fu0 fv0 (constant).
+.macro VU1N_TAIV name, stq
 	.text
 	.align 5
 	.global \name
@@ -868,99 +1162,161 @@
 	fmov.s	fr13,@-r15
 	fmov.s	fr14,@-r15
 	fmov.s	fr15,@-r15
-	sts.l	pr,@-r15
-	mov.l	@r4,r8
-	mov.l	@(4,r4),r9
-	add	#-96,r9
+	mov	r15,r3
+	add	#-16,r15
+	mov	#-8,r1
+	and	r1,r15
+	mov.l	r3,@(8,r15)
+	mova	.Lzmin\@,r0
+	mov.l	@r0,r1
+	fmov.s	@r0,fr10
+	mov.l	r1,@(12,r15)
+	mova	.Lvtx\@,r0
+	fmov.s	@r0,fr2
 	mov	r4,r1
 	add	#8,r1
-	fmov.s	@r1+,fr8
-	fmov.s	@r1+,fr9
-	fmov.s	@r1+,fr10
-	fmov.s	@r1+,fr11
+	fmov.s	@r1+,fr13
+	fmov.s	@r1+,fr15
+	fmov.s	@r1+,fr12
+	fmov.s	@r1+,fr14
 .if \stq
-	fmov.s	@r1+,fr12
-	fmov.s	@r1+,fr13
-	fmov.s	@r1+,fr14
-	fmov.s	@r1+,fr15
+	fmov.s	@r1+,fr11
+	mov.l	@(28,r4),r1
+	mov.l	r1,@r15
+	mov.l	@(36,r4),r1
+	mov.l	r1,@(4,r15)
 .else
-	add	#16,r1
-	fmov.s	@r1+,fr12
-	fmov.s	@r1+,fr13
-	fmov.s	@r1+,fr14
-	fmov.s	@r1+,fr15
-	fmov.s	@r1+,fr6
+	mov.l	@(56,r4),r1
+	mov.l	r1,@(4,r15)
+	mov	r4,r1
+	add	#48,r1
+	fmov.s	@r1+,fr5
+	fmov.s	@r1,fr0
+	mova	.Lc16\@,r0
+	fmov.s	@r0,fr4
 .endif
-	mov.l	@(60,r4),r14
-	mov	#64,r0
-	mov.l	@(r0,r4),r13
-	mov	#68,r0
-	mov.l	@(r0,r4),r12
-	mov	#72,r0
-	mov.l	@(r0,r4),r11
-	mov	#104,r0
-	mov.l	@(r0,r4),r10
-	mova	.Lzmin\@,r0
-	fmov.s	@r0,fr7
-	! state: open (vertex i - 1 >= 2 drawn) or closed
-	mov	#3,r0
-	cmp/hs	r0,r6
-	bf	.Lclosed\@
-	mov	r5,r1
-	add	#-4,r1
-	mov.l	@r1,r0
-	shll16	r0
-	cmp/pz	r0
-	bf	.Lclosed\@
-.Lopen\@:		! previous vertex drawn: a drawn vertex appends, an ADC ends the strip
-	cmp/hs	r7,r6
-	bt	.Ldone\@
-	cmp/hi	r9,r8
-	bt	.Ldone\@
-	mov.l	@(44,r5),r0
-	shll16	r0
-	cmp/pz	r0
-	bf	.Lend\@
-	bsr	.Lconv\@
-	mov	r5,r1
-	add	#1,r6
-	bra	.Lopen\@
-	add	#48,r5
-.Lend\@:
-	mov.l	.Leol\@,r0
-	mov.l	r0,@r10
-	add	#1,r6
-	add	#48,r5
-.Lclosed\@:		! previous vertex not drawn: a drawn vertex starts a strip (i - 2, i - 1, i)
-	cmp/hs	r7,r6
-	bt	.Ldone\@
-	cmp/hi	r9,r8
-	bt	.Ldone\@
-	mov.l	@(44,r5),r0
-	shll16	r0
-	cmp/pz	r0
-	bt	.Lstart\@
-	add	#1,r6
-	bra	.Lclosed\@
-	add	#48,r5
-.Lstart\@:
-	mov	r5,r1
-	bsr	.Lconv\@
-	add	#-96,r1
-	mov	r5,r1
-	bsr	.Lconv\@
-	add	#-48,r1
-	bsr	.Lconv\@
-	mov	r5,r1
-	add	#1,r6
-	bra	.Lopen\@
-	add	#48,r5
-.Ldone\@:
-	mov.l	r8,@r4
-	mov	#104,r0
-	mov.l	r10,@(r0,r4)
-	mov	r6,r0
-	lds.l	@r15+,pr
+	mov	r4,r3
+	add	#64,r3
+	mov.l	@r3+,r12
+	mov.l	@r3+,r1
+	mov.l	@r3,r2
+	cmp/eq	r1,r2
+	bt/s	1f
+	mov	#-1,r11
+	mov.b	@r1,r3
+	shlr8	r11
+	shll16	r3
+	shll8	r3
+	or	r3,r12
+1:	mov.l	@(60,r4),r14
+	mov.l	.Lm80\@,r8
+	mov	#-7,r9
+	mov.l	.Lmff\@,r10
+	mov	#20,r13
+	mov.l	.Lvtx\@,r0
+.if \stq
+	add	#32,r4
+	fschg
+	.align 2
+.Lloop\@:
+	fmov	@r5,dr8
+	fmov	@r5+,dr4
+	fmul	fr5,fr5
+	fcmp/gt	fr10,fr9
+	fsrra	fr5
+	mov.l	@(16,r5),r1
+	fmul	fr5,fr4
+	fmov	@r5+,dr0
+	mov	r1,r2
+	fmul	fr5,fr0
+	and	r8,r2
+	fmov	@r15,dr6
+	xor	r2,r1
+	fmac	fr0,fr11,fr6
+	add	r1,r1
+	fmov	@r4,dr0
+	mov	r2,r3
+	fmac	fr0,fr4,fr7
+	shld	r9,r3
+	lds.l	@r5+,fpul
+	add	r2,r2
+	float	fpul,fr3
+	sub	r3,r2
+	fsub	fr12,fr3
+	or	r2,r1
+	fmul	fr13,fr3
+	swap.w	r1,r2
+	lds.l	@r5+,fpul
+	xor	r1,r2
+	float	fpul,fr8
+	and	r10,r2
+	fsub	fr14,fr8
+	xor	r2,r1
+	fmul	fr15,fr8
+	and	r11,r1
+	mov.l	@(4,r5),r2
+	or	r12,r1
+.else
+	add	#40,r4
+	fschg
+	fmov	@r4,dr6
+	mov.l	.Lzm\@,r4
+	.align 2
+.Lloop\@:
+	mov.l	@(12,r5),r2
+	and	r4,r2
+	lds	r2,fpul
+	float	fpul,fr1
+	fmul	fr4,fr1
+	fsub	fr5,fr1
+	fmov	@r15,dr8
+	fmac	fr0,fr1,fr9
+	fcmp/gt	fr10,fr9
+	mov.l	@(24,r5),r1
+	add	#16,r5
+	lds.l	@r5+,fpul
+	mov	r1,r2
+	float	fpul,fr3
+	and	r8,r2
+	fsub	fr12,fr3
+	xor	r2,r1
+	fmul	fr13,fr3
+	add	r1,r1
+	lds.l	@r5+,fpul
+	mov	r2,r3
+	float	fpul,fr8
+	shld	r9,r3
+	fsub	fr14,fr8
+	add	r2,r2
+	fmul	fr15,fr8
+	sub	r3,r2
+	or	r2,r1
+	swap.w	r1,r2
+	xor	r1,r2
+	and	r10,r2
+	xor	r2,r1
+	and	r11,r1
+	mov.l	@(4,r5),r2
+	or	r12,r1
+.endif
+	not	r2,r2
+	shld	r13,r2
+	and	r14,r2
+	movca.l	r0,@r7
+	add	#32,r7
+	mov.l	r2,@-r7
+	mov.l	r1,@-r7
+	fmov	dr6,@-r7
+	fmov	dr8,@-r7
+	fmov	dr2,@-r7
+	bf	.Lrare\@
+.Lback\@:
+	add	#8,r5
+	dt	r6
+	bf/s	.Lloop\@
+	add	#32,r7
+	fschg
+	mov.l	@(8,r15),r15
 	fmov.s	@r15+,fr15
 	fmov.s	@r15+,fr14
 	fmov.s	@r15+,fr13
@@ -973,96 +1329,59 @@
 	mov.l	@r15+,r9
 	rts
 	mov.l	@r15+,r8
-	! ---- one entry: r1 = vertex words (ST S T Q -, RGBAQ, XYZF2 X Y Z F) -> @r8; clobbers r0-r3, fr0-fr5, fpul.
-	! X / Y: the whole words (dc_vu1_ta.h)
-	.align 2
-.Lconv\@:
-	mov.l	@(32,r1),r0
-	lds	r0,fpul
-	mov.l	@(36,r1),r0
-	float	fpul,fr1
-	lds	r0,fpul
-	fsub	fr10,fr1
-	float	fpul,fr2
-	fmul	fr8,fr1
-	fsub	fr11,fr2
-	fmul	fr9,fr2
 .if \stq
-	! rq = recip_q(Q): FSRRA(Q * Q) with the sign of Q, 0 if !(Q * Q > 0); u = fmac(S * rq, ua, ub), v likewise;
-	! z = Q > ZMIN ? Q : ZMIN
-	fmov.s	@r1+,fr5
-	fmov.s	@r1+,fr6
-	fmov.s	@r1+,fr3
-	fmov	fr3,fr4
-	fmul	fr4,fr4
-	fldi0	fr0
-	fcmp/gt	fr0,fr4
-	bt	1f
-	bra	2f
-	fmov	fr0,fr4
-1:	fsrra	fr4
-	fcmp/gt	fr3,fr0
-	bf	2f
-	fneg	fr4
-2:	fmov	fr5,fr0
-	fmul	fr4,fr0
-	fmov	fr13,fr5
-	fmac	fr0,fr12,fr5
-	fmov	fr6,fr0
-	fmul	fr4,fr0
-	fmov	fr15,fr6
-	fmac	fr0,fr14,fr6
-	fcmp/gt	fr7,fr3
-	bt	3f
-	fmov	fr7,fr3
-3:	TA_COL	4
-	mov.l	.Lvtx\@,r0
-	movca.l	r0,@r8
-	mov.l	r2,@(24,r8)
-	mov.l	r3,@(28,r8)
-	mov	r8,r0
-	add	#24,r0
-	fmov.s	fr6,@-r0
-	fmov.s	fr5,@-r0
+	! Q not > ZMIN (or NaN), after the entry was stored with the loop's values (r7 = the entry, r5 = the record + 24,
+	! fr9 = Q, fr8 = y): rq = 0 if !(Q * Q > 0), else FSRRA(Q * Q) with the sign of Q; u v as the loop computes them;
+	! z = ZMIN; the entry's (y z) and (u v) pairs rewritten
+.Lrare\@:
+	mov	r5,r3
+	add	#-24,r3
+	fmov	@r3+,dr4
+	fmul	fr5,fr5
+	fldi0	fr1
+	fcmp/gt	fr1,fr5
+	bt	2f
+	bra	3f
+	fldi0	fr5
+2:	fsrra	fr5
+	fcmp/gt	fr9,fr1
+	bf	3f
+	fneg	fr5
+3:	fmul	fr5,fr4
+	fmov	@r3,dr0
+	fmul	fr5,fr0
+	fmov	@r15,dr6
+	fmac	fr0,fr11,fr6
+	fmov	@r4,dr0
+	fmac	fr0,fr4,fr7
+	fldi0	fr9
+	fadd	fr10,fr9
+	mov	r7,r3
+	add	#8,r3
+	fmov	dr8,@r3
+	add	#8,r3
+	bra	.Lback\@
+	fmov	dr6,@r3
 .else
-	! z = fmac(zf - zsub, zmul, zadd) (ZMIN if !(z > ZMIN)), zf = (float)((((Z word) >> 4) & 0xFFFFFF) >> 1) * 2
-	mov.l	@(40,r1),r0
-	shll2	r0
-	shll2	r0
-	shlr8	r0
-	shlr	r0
-	lds	r0,fpul
-	float	fpul,fr0
-	fadd	fr0,fr0
-	fsub	fr14,fr0
-	fmov	fr6,fr3
-	fmac	fr0,fr15,fr3
-	fcmp/gt	fr7,fr3
-	bt	3f
-	fmov	fr7,fr3
-3:	TA_COL	16
-	mov.l	.Lvtx\@,r0
-	movca.l	r0,@r8
-	mov.l	r2,@(24,r8)
-	mov.l	r3,@(28,r8)
-	mov	r8,r0
-	add	#24,r0
-	fmov.s	fr13,@-r0
-	fmov.s	fr12,@-r0
+	! !(z > ZMIN), after the entry was stored (r7 = the entry, fr8 = y): z = ZMIN, the entry's (y z) pair rewritten
+.Lrare\@:
+	fldi0	fr9
+	fadd	fr10,fr9
+	mov	r7,r3
+	add	#8,r3
+	bra	.Lback\@
+	fmov	dr8,@r3
 .endif
-	fmov.s	fr3,@-r0
-	fmov.s	fr2,@-r0
-	fmov.s	fr1,@-r0
-	mov	r8,r10
-	rts
-	add	#32,r8
 	.align 2
 .Lvtx\@:	.long	0xE0000000
-.Leol\@:	.long	0xF0000000
 .Lzmin\@:	.long	0x322BCC77
+.Lm80\@:	.long	0x80808080
+.Lmff\@:	.long	0x00FF00FF
+.Lc16\@:	.long	0x3D800000
+.Lzm\@:	.long	0x0FFFFFE0
 .endm
-	VU1N_TA _vu1n_ta_s, 1
-	VU1N_TA _vu1n_ta_z, 0
+	VU1N_TAIV _vu1n_ta_iv_s, 1
+	VU1N_TAIV _vu1n_ta_iv_z, 0
 ! ---- library path, clipper x / y plane (dc_vu1_native.c lib_clip, micro 1710 / 1759: c_xy_edge + c_xy_isect over the
 ! polygon's k edges for one plane).  int vu1n_xyplane(vu1n_xyp_t *a): 0 = done, 1 = not taken (|w| zero or denormal:
 ! the C loop runs).  a: 0 cur (the edge's next vertex in the input buffer, 4 qwords / vertex; the previous one is 64 B

@@ -41,4 +41,18 @@ $(B)/obj/ps2hw_new.o: $(PORT)/src/platform/dc_ps2hw.c
 $(B)/viftest_new.elf: $(B)/obj/viftest.o $(B)/obj/ps2hw_new.o
 	kos-cc -o $@ $^
 
-.PHONY: all
+# VIF1 walker equivalence / timing (vifbench.c); PS2HW_OLD=<dc_ps2hw.c> builds vifbench_old.elf from another version:
+# the two ELFs' "VIFBENCH hash" and "HW:" lines must match
+vifbench: $(B)/vifbench_new.elf $(if $(PS2HW_OLD),$(B)/vifbench_old.elf)
+$(B)/obj/vifbench.o: vifbench.c
+	@mkdir -p $(B)/obj
+	kos-cc $(CFLAGS_T) -c $< -o $@
+$(B)/vifbench_new.elf: $(B)/obj/vifbench.o $(B)/obj/ps2hw_new.o
+	kos-cc -o $@ $^
+$(B)/obj/ps2hw_old.o: $(PS2HW_OLD)
+	@mkdir -p $(B)/obj
+	kos-cc $(CFLAGS_T) -I$(PORT)/src -I$(PORT)/src/platform -c $< -o $@
+$(B)/vifbench_old.elf: $(B)/obj/vifbench.o $(B)/obj/ps2hw_old.o
+	kos-cc -o $@ $^
+
+.PHONY: all vifbench

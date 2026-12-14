@@ -10,13 +10,16 @@
 #include "dc_memfast.h"   /* memcpy/memset are always wrapped (GAME_WRAPS): these override dc_memfast.c's weak wraps */
 #define W ((uintptr_t)DC_WATCH_ADDR)
 static int nlog;
+/* armed by dc_watch_install (dc_watchdog_start, after the PS2 window and ANON regions are mapped): a game-heap address
+ * read earlier (zvram / psmem init memsets) takes an unhandled TLB miss and hangs the boot */
+volatile int dc_watch_armed;
 static void rep(const char *what, const void *d, size_t n, uint32_t before, void *ra) {
-    if ((uintptr_t)d <= W && W < (uintptr_t)d + n && nlog++ < 200) {
+    if (dc_watch_armed && (uintptr_t)d <= W && W < (uintptr_t)d + n && nlog++ < 200) {
         char b[160]; snprintf(b, sizeof b, "SWATCH %s dst %p n %u: %08lx -> %08lx caller %p\n", what, d, (unsigned)n,
                               (unsigned long)before, (unsigned long)*(volatile uint32_t *)W, ra); dbgio_write_str(b);
     }
 }
-#define B (*(volatile uint32_t *)W)
+#define B (dc_watch_armed ? *(volatile uint32_t *)W : 0u)
 void *__wrap_memcpy(void *d, const void *s, size_t n) { uint32_t o = B; void *r = dc_memfast_cpy(d, s, n); rep("memcpy", d, n, o, __builtin_return_address(0)); return r; }
 void *__real_memmove(void *, const void *, size_t); void *__wrap_memmove(void *d, const void *s, size_t n) { uint32_t o = B; void *r = __real_memmove(d, s, n); rep("memmove", d, n, o, __builtin_return_address(0)); return r; }
 void *__wrap_memset(void *d, int c, size_t n) { uint32_t o = B; void *r = dc_memfast_set(d, c, n); rep("memset", d, n, o, __builtin_return_address(0)); return r; }

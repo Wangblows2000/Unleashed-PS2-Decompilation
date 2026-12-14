@@ -401,6 +401,14 @@ void dc_prof_dump(const char *tag, int reset) {
         extern void dc_csdmemo_report(void) __attribute__((weak));
         if (dc_csdmemo_report) dc_csdmemo_report();
     }
+    {   /* game behaviour policy counts (src/platform/dc_gamecut.c) */
+        extern void dc_gamecut_report(void) __attribute__((weak));
+        if (dc_gamecut_report) dc_gamecut_report();
+    }
+    {   /* native sprintf share (src/platform/dc_sprintf.c) */
+        extern void dc_sprintf_report(void) __attribute__((weak));
+        if (dc_sprintf_report) dc_sprintf_report();
+    }
     snprintf(b, sizeof b, "PROF E %lu\n", (unsigned long)seq);
     put(b);
     if (reset) {

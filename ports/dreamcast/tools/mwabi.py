@@ -215,10 +215,55 @@ def main():
             if any(t.spelling == '::' for t in toks): continue   # qualified: non-virtual call in MWCC too
             name = [t for t in toks if t.spelling == c.referenced.spelling][-1]
             edits.append((name.extent.start.offset, name.extent.end.offset, '__mw_' + name.spelling))
-        if c.kind == K.CALL_EXPR and c.referenced is not None and c.referenced.kind == K.CONSTRUCTOR:
-            p = c.referenced.semantic_parent
-            if p is not None and info(p)['slots'] is not None:
-                print(f'mwabi: NEEDS_VTABLE {p.spelling} at {src}:{c.location.line}', file=sys.stderr)
+    # Implicit constructors: a (formerly) polymorphic class without a user-declared constructor, default-constructed here
+    # (`new X()`, `X x;`, `new X[n]`, or as a base / member of such a construction or of a constructor defined here).
+    # MWCC's implicit constructor stores the class's vtable; after rewrite 1 the class is a plain struct, so GCC left
+    # __mwvp unset (`new X()` value-initialises it to 0). Give each such class a default constructor with the store
+    # (CSoundSq in t107_func_0035FAF0: vptr 0 at its Squirrel release hook -> null+8 call; build-ovl integration11).
+    implicit = {}   # usr -> class cursor
+    def user_ctor(cls): return any(ch.kind == K.CONSTRUCTOR for ch in cls.get_children())
+    def sub_records(cls):   # bases and member objects (arrays included) default-constructed by cls's constructors
+        for b in bases(cls): yield b
+        for f in cls.get_children():
+            if f.kind != K.FIELD_DECL: continue
+            t = f.type.get_canonical()
+            while t.kind == ci.TypeKind.CONSTANTARRAY: t = t.element_type.get_canonical()
+            if t.kind == ci.TypeKind.RECORD: yield t.get_declaration()
+    def default_ok(cls):    # cls() is definable: no reference member, every base/member has a default constructor
+        cls = cls.get_definition() or cls
+        if any(f.kind == K.FIELD_DECL and f.type.get_canonical().kind in
+               (ci.TypeKind.LVALUEREFERENCE, ci.TypeKind.RVALUEREFERENCE) for f in cls.get_children()): return False
+        for r in sub_records(cls):
+            r = r.get_definition() or r
+            if user_ctor(r):
+                if not any(ch.kind == K.CONSTRUCTOR and ch.is_default_constructor() for ch in r.get_children()): return False
+            elif not default_ok(r): return False
+        return True
+    def want(cls):
+        if cls is None: return
+        cls = cls.get_definition() or cls
+        if not cls.is_definition() or not in_file(cls) or cls.get_usr() in implicit or user_ctor(cls): return
+        if info(cls)['slots'] is None:
+            for r in sub_records(cls): want(r)   # a plain struct can still hold polymorphic members
+            return
+        if not default_ok(cls): return   # no default construction possible (only copied: __mwvp comes with the copy)
+        implicit[cls.get_usr()] = cls
+        for r in sub_records(cls): want(r)
+    for c in tu.cursor.walk_preorder():
+        if not in_file(c): continue
+        if c.kind == K.CALL_EXPR and c.referenced is not None and c.referenced.kind == K.CONSTRUCTOR \
+                and c.referenced.is_default_constructor():
+            want(c.referenced.semantic_parent)
+        if c.kind == K.CONSTRUCTOR and c.is_definition():
+            for r in sub_records(c.semantic_parent): want(r)
+    for u, cls in sorted(implicit.items()):
+        d = info(cls); name = cls.spelling; key = f'__vt__{len(name)}{name}'
+        if not name or key not in vt:
+            print(f'mwabi: NO_VTABLE_ADDR {key} (implicit constructor) at {src}:{cls.location.line}', file=sys.stderr); continue
+        end = cls.extent.end.offset - 1
+        while raw[end:end + 1] != b'}': end -= 1
+        edits.append((end, end, f' public: {name}() {{ {d["vp"]} = (void*)0x{vt[key]:08X}u; }} '))
+        print(f'mwabi: IMPLICIT_CTOR {name} 0x{vt[key]:08X} at {src}:{cls.location.line}', file=sys.stderr)
     # `delete p` where p's class has a (formerly) virtual destructor: MWCC calls the destructor's vtable slot with
     # flag 1 (deleting: destroys the DYNAMIC type and frees through the game operator delete). GCC would call the
     # static type's D1 non-virtually after rewrite 1, so the expression becomes that slot call.

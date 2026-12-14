@@ -307,6 +307,9 @@ int main(int argc, char **argv) {
                 extern uint32_t dc_vu1n_p2ck[2];   /* library-mode pass 2: assembly vs C */
                 printf("VSTRESS: phase %d lib pass 2 check: %lu batches compared, %lu differing\n", ph,
                        (unsigned long)dc_vu1n_p2ck[0], (unsigned long)dc_vu1n_p2ck[1]);
+                extern uint32_t dc_vu1n_tack[2];   /* direct TA strip convert: assembly vs C (ta_ivert) */
+                printf("VSTRESS: phase %d TA convert check: %lu entries compared, %lu differing\n", ph,
+                       (unsigned long)dc_vu1n_tack[0], (unsigned long)dc_vu1n_tack[1]);
                 extern uint32_t dc_vu1_upck[2];    /* strided V2 / V3 UNPACK with FMOV.D pairs: elements vs the source */
                 printf("VSTRESS: phase %d UNPACK pair check: %lu elements compared, %lu differing\n", ph,
                        (unsigned long)dc_vu1_upck[0], (unsigned long)dc_vu1_upck[1]);

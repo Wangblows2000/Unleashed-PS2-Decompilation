@@ -26,7 +26,7 @@ static int save(mcc_t *c, const char *dir, const char *dataname, uint32_t datasz
     static uint8_t data[0x5490], ico[61888], isys[964];
     char path[64]; int rc;
     for (uint32_t i = 0; i < sizeof data; i++) data[i] = (uint8_t)(i * 7 + datasz);
-    memset(isys, 0, sizeof isys); memcpy(isys, "PS2D", 4);
+    mcc_isys_template(dir, isys);   /* the icon.sys the game writes */
     sprintf(path, "/%s", dir);
     if ((rc = mcc_open(c, 1, path, 0x40))) return rc;
     if ((rc = mcc_chdir(c, 1, path, NULL))) return rc;
