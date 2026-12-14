@@ -34,6 +34,36 @@ static uint32_t cri_srv, cri_svp; static int cri_lk;   /* the last CRI lock's se
 static uint32_t cri_la0, cri_la1; static int cri_lhave, cri_pair;   /* the last lock's arguments; the last call was an unlock */
 #ifdef PS2KT_ROUTE
 static long ncombo[3];   /* CRI sequences by how far the combined call got (route 2) */
+static long nidle[2];    /* 0xC4 pairs: made by dc_ps2k_ee_cri_idle / not (route 2) */
+/* cri_adxlock_dc.c lock (lprio, server) / unlock (saved priority, server) as the native code issues them: route 1 =
+ * every syscall through dc_ps2k_thread_call; 2 = dc_ps2k_ee_cri_lock / _unlock, the rest through the fast entry points.
+ * Returns how far the combined call got (route 2). */
+static int cri_lock_seq(uint32_t lprio, uint32_t srv, int32_t *svp, int32_t *svt) {
+    int k = 0;
+#if PS2KT_ROUTE == 2   /* route 1 may be built from a file without them (test_ps2k_fastcalls.sh BASE_SRC) */
+    k = dc_ps2k_ee_cri_lock(lprio, srv, svp, svt);
+#endif
+    if (!k) { *svt = (int32_t)(PS2KT_ROUTE == 1 ? dc_ps2k_thread_call(0x2F, 0, 0) : dc_ps2k_ee_get_tid());
+              *svp = (int32_t)(PS2KT_ROUTE == 1 ? dc_ps2k_thread_call(0x29, (uint32_t)*svt, lprio) : dc_ps2k_ee_change_prio((uint32_t)*svt, lprio)); }
+    if (k < 2 && srv) {
+        int32_t st = (int32_t)(PS2KT_ROUTE == 1 ? dc_ps2k_thread_call(0x30, srv, 0) : dc_ps2k_ee_refer(srv, 0));
+        if (st == 8 || st == 0xC) PS2KT_ROUTE == 1 ? dc_ps2k_thread_call(0x39, srv, 0) : dc_ps2k_ee_resume(srv);
+    }
+    return k;
+}
+static int cri_unlock_seq(uint32_t srv, uint32_t svprio) {
+    int k = 0;
+#if PS2KT_ROUTE == 2
+    k = dc_ps2k_ee_cri_unlock(srv, svprio);
+#endif
+    if (!k && srv) {
+        int32_t st = (int32_t)(PS2KT_ROUTE == 1 ? dc_ps2k_thread_call(0x30, srv, 0) : dc_ps2k_ee_refer(srv, 0));
+        if (st != 8 && st != 0xC) PS2KT_ROUTE == 1 ? dc_ps2k_thread_call(0x37, srv, 0) : dc_ps2k_ee_suspend(srv);
+    }
+    if (k < 2) { uint32_t id = PS2KT_ROUTE == 1 ? dc_ps2k_thread_call(0x2F, 0, 0) : dc_ps2k_ee_get_tid();
+                 PS2KT_ROUTE == 1 ? dc_ps2k_thread_call(0x29, id, svprio) : dc_ps2k_ee_change_prio(id, svprio); }
+    return k;
+}
 /* native KOS mutex waits of EE threads (pseudo-calls 0xC2 begin / 0xC3 end): fake mutexes whose holder is an EE thread's
  * kthread, a foreign one or none; mxw[i] = mutex index + 1 of waiter i (driver bookkeeping) */
 static mutex_t fmx[3]; static int mxw[MAX_THR]; static long nmxb, nmxe, mxmax;
@@ -98,6 +128,7 @@ int main(int argc, char **argv) {
         if (seed0 >= 100 || (s / 4000) % 3 == 2) n = cri_calls[rnd(sizeof cri_calls / sizeof *cri_calls)];   /* seeds >= 100: always */
         if (cri_lk && rnd(3) == 0) n = 0xC1;   /* a CRI unlock right after its lock, else other calls inside the window */
         else if (cri_pair && rnd(2) == 0) n = 0xC0;   /* back-to-back pairs (integration15 repeats), as the CRI server makes */
+        if (n == 0xC0 && cri_pair && rnd(4) == 0) n = 0xC4;   /* the whole next pair in one call (integration20) */
 #endif
         /* caller: mostly the token holder, else a foreign KOS thread or an interrupt */
         int ctx = rnd(100);
@@ -124,11 +155,16 @@ int main(int argc, char **argv) {
                    a[0] = (uint32_t)(uintptr_t)sp; break;
         case 0x41: case 0x42: case 0x43: case 0x44: case 0x45: case 0x49: a[0] = rnd(12); break;
         case 0x47: a[0] = rnd(12); a[1] = (uint32_t)(uintptr_t)sp; break;
-        case 0xC0: case 0xC1: a[0] = rnd(5) ? rnd(hi) : rnd(3) ? 0 : 0xFFFFFFFFu; a[1] = rnd(10) ? 1 + rnd(16) : rnd(200);
-                   if (n == 0xC1 && cri_lk) { uint32_t k = rnd(10);   /* the lock's own server and priority; its server only;
-                                                                       * its priority with another server (integration18) */
-                       if (k < 8) { a[0] = cri_srv; a[1] = cri_svp; } else if (k == 8) a[0] = cri_srv; else if (rnd(2)) a[1] = cri_svp; }
-                   if (n == 0xC0 && cri_lhave && rnd(3)) { a[0] = cri_la0; a[1] = cri_la1; }   /* the previous lock again */
+        case 0xC0: case 0xC1: case 0xC4: a[0] = rnd(5) ? rnd(hi) : rnd(3) ? 0 : 0xFFFFFFFFu; a[1] = rnd(10) ? 1 + rnd(16) : rnd(200);
+                   if (n == 0xC1 && cri_lk) { uint32_t k = rnd(12);   /* the lock's own server and priority; its server only;
+                                                                       * its priority with another server (integration18, 20) */
+                       if (k < 8) { a[0] = cri_srv; a[1] = cri_svp; } else if (k == 8) a[0] = cri_srv; else if (k == 9) { if (rnd(2)) a[1] = cri_svp; }
+                       else { a[1] = cri_svp; if (a[0] == cri_srv) a[0]++; } }
+                   if ((n == 0xC0 || n == 0xC4) && cri_lhave && rnd(3)) {   /* the previous lock again; 0xC4: or its priority with
+                                                                           * another server (integration20) */
+                       a[0] = cri_la0; a[1] = cri_la1;
+                       if (n == 0xC4 && rnd(4) == 0) a[0] = cri_la0 + 1 + rnd(3);
+                   }
                    break;
         default: a[0] = rnd(hi); a[1] = rnd(1000); break;
         }
@@ -162,31 +198,26 @@ int main(int argc, char **argv) {
                 }
             } else
             if (n == 0xC0 || n == 0xC1) {
-                /* cri_adxlock_dc.c lock (0xC0: lprio a[1], server a[0]) / unlock (0xC1: saved priority a[1], server a[0]):
-                 * 1 = every syscall through dc_ps2k_thread_call; 2 = dc_ps2k_ee_cri_lock / _unlock, the rest through the
-                 * fast entry points as the native lock does. ret = the stored old priority (lock) / -, sv = stored id */
-                int k = 0; int32_t svp = -7, svt = -7;
-#if PS2KT_ROUTE == 2   /* route 1 may be built from a file without them (test_ps2k_fastcalls.sh BASE_SRC) */
-                k = n == 0xC0 ? dc_ps2k_ee_cri_lock(a[1], a[0], &svp, &svt) : dc_ps2k_ee_cri_unlock(a[0], a[1]);
-#endif
-                if (n == 0xC0) {
-                    if (!k) { svt = (int32_t)(PS2KT_ROUTE == 1 ? dc_ps2k_thread_call(0x2F, 0, 0) : dc_ps2k_ee_get_tid());
-                              svp = (int32_t)(PS2KT_ROUTE == 1 ? dc_ps2k_thread_call(0x29, (uint32_t)svt, a[1]) : dc_ps2k_ee_change_prio((uint32_t)svt, a[1])); }
-                    if (k < 2 && a[0]) {
-                        int32_t st = (int32_t)(PS2KT_ROUTE == 1 ? dc_ps2k_thread_call(0x30, a[0], 0) : dc_ps2k_ee_refer(a[0], 0));
-                        if (st == 8 || st == 0xC) PS2KT_ROUTE == 1 ? dc_ps2k_thread_call(0x39, a[0], 0) : dc_ps2k_ee_resume(a[0]);
-                    }
-                } else {
-                    if (!k && a[0]) {
-                        int32_t st = (int32_t)(PS2KT_ROUTE == 1 ? dc_ps2k_thread_call(0x30, a[0], 0) : dc_ps2k_ee_refer(a[0], 0));
-                        if (st != 8 && st != 0xC) PS2KT_ROUTE == 1 ? dc_ps2k_thread_call(0x37, a[0], 0) : dc_ps2k_ee_suspend(a[0]);
-                    }
-                    if (k < 2) { uint32_t id = PS2KT_ROUTE == 1 ? dc_ps2k_thread_call(0x2F, 0, 0) : dc_ps2k_ee_get_tid();
-                                 PS2KT_ROUTE == 1 ? dc_ps2k_thread_call(0x29, id, a[1]) : dc_ps2k_ee_change_prio(id, a[1]); }
-                }
+                /* cri_adxlock_dc.c lock (0xC0: lprio a[1], server a[0]) / unlock (0xC1: saved priority a[1], server a[0]).
+                 * ret = the stored old priority (lock) / -, sv = stored id */
+                int32_t svp = -7, svt = -7;
+                int k = n == 0xC0 ? cri_lock_seq(a[1], a[0], &svp, &svt) : cri_unlock_seq(a[0], a[1]);
                 ret = (uint32_t)svp ^ (uint32_t)svt << 16;
                 if (n == 0xC0) { cri_lk = 1; cri_srv = a[0]; cri_svp = (uint32_t)svp; cri_la0 = a[0]; cri_la1 = a[1]; cri_lhave = 1; } else cri_lk = 0;
                 if (PS2KT_ROUTE == 2) ncombo[k]++;
+            } else if (n == 0xC4) {
+                /* cri_adxlock_dc.c CRI server step with an idle handle: the lock (lprio a[1], server a[0]), at once the
+                 * unlock with the priority that lock stored. Route 2: dc_ps2k_ee_cri_idle, then the poll the native step
+                 * makes; else the sequences as 0xC0 / 0xC1. */
+                int32_t svp = -7, svt = -7; int k = 0;
+#if PS2KT_ROUTE == 2
+                k = dc_ps2k_ee_cri_idle(a[1], a[0], &svp, &svt);
+                nidle[!k]++;
+                if (k && pending) dc_ps2k_thread_poll();
+#endif
+                if (!k) { cri_lock_seq(a[1], a[0], &svp, &svt); cri_unlock_seq(a[0], (uint32_t)svp); }
+                ret = (uint32_t)svp ^ (uint32_t)svt << 16;
+                cri_lk = 0;
             } else
             if (n == 0x2F || n == 0x29 || n == 0x30 || n == 0x37 || n == 0x39) {
                 if (PS2KT_ROUTE == 1) ret = dc_ps2k_thread_call(n, a[0], a[1]);
@@ -196,7 +227,7 @@ int main(int argc, char **argv) {
 #endif
             if (!dc_ps2k_thread(n, n, a, &ret)) ret = 0xBADBAD;
         }
-        cri_pair = n == 0xC1;
+        cri_pair = n == 0xC1 || n == 0xC4;
         uint32_t L = (uint32_t)(uintptr_t)lo, a0 = a[0] - L < 4096 ? a[0] - L : a[0], a1 = a[1] - L < 4096 ? a[1] - L : a[1];
         fprintf(o, "%ld %02x %x %x c%d j%d r%08x", s, n, a0, a1, ctx, jumped, ret);   /* parameter blocks as offsets */
         if ((n == 0x30 || n == 0x31) && a[1]) fprintf(o, " st%x,%x", ts->p.status, ts->p.cur_prio);
@@ -214,7 +245,8 @@ int main(int argc, char **argv) {
     fprintf(stderr, "ps2k_thread host test: %ld steps, cap %d live, %d kthreads created, highest slot used %d, highest live "
             "at end %d", steps, cap, nk, ever, hiwater);
 #ifdef PS2KT_ROUTE
-    if (PS2KT_ROUTE == 2) fprintf(stderr, ", CRI sequences combined none / part / all %ld / %ld / %ld", ncombo[0], ncombo[1], ncombo[2]);
+    if (PS2KT_ROUTE == 2) fprintf(stderr, ", CRI sequences combined none / part / all %ld / %ld / %ld, whole pairs in one step %ld"
+                                  " (not %ld)", ncombo[0], ncombo[1], ncombo[2], nidle[0], nidle[1]);
     fprintf(stderr, ", mutex waits begun / ended %ld / %ld (at most %ld at once)", nmxb, nmxe, mxmax);
 #ifdef LZ
     if (PS2KT_ROUTE == 2) fprintf(stderr, ", lazy CRI locks %lu, unlocks cancelling one %lu, states shown with one pending %ld",
