@@ -825,9 +825,9 @@ uint32_t dc_vu1_vif1_run(const uint32_t *w, uint32_t nwords, unsigned *vifcnt, u
 /* One stats line (dc_ps2hw.c report, every DC_PS2HW_REPORT_MS): cumulative VU1 counters of every build. */
 void dc_vu1_report(void) {
     const dc_vu1_stats_t *s = &dc_vu1_stats;
-    printf("VU1: runs %u native %u fb %u lib %u clip %u direct %u xgkick %u unpack %u mscal %u miss %u progs %u\n",
+    printf("VU1: runs %u native %u fb %u lib %u clip %u direct %u xgkick %u unpack %u mscal %u miss %u progs %u cull %u\n",
            s->runs, s->native, s->native_fallback, s->native_lib, s->lib_clip, s->ta_direct, s->xgkick, s->unpack, s->mscal,
-           s->dispatch_miss, s->progs_used);
+           s->dispatch_miss, s->progs_used, s->native_cull);
 }
 
 /* ================================================================ VU0 micro mode

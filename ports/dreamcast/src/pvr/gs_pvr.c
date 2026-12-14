@@ -298,15 +298,22 @@ static int us_le(uint32_t b) {                 /* entries with ub0 <= b */
 static int us_lt(uint32_t b) { return b ? us_le(b - 1) : 0; }                                    /* entries with ub0 < b */
 static int us_at(uint32_t blk) { const int k = us_le(blk) - 1; return k >= 0 && blk < ub1[us[k]] ? us[k] : -1; }   /* holds blk */
 static int us_start(uint32_t blk) { const int k = us_le(blk) - 1; return k >= 0 && ub0[us[k]] == blk ? us[k] : -1; }
-static void us_add(int i) {
+/* the shifts by one entry: halfword loops (newlib's memmove copies an overlapping move to a higher address, and any
+ * move not 4-byte aligned on both sides, byte by byte: g67 2.2 ms per frame in DR, 5.0 at night); kept loops (no
+ * conversion back into a memmove call) */
+static __attribute__((optimize("no-tree-loop-distribute-patterns"))) void us_add(int i) {
     const int k = us_le(ub0[i]);
-    memmove(&us[k + 1], &us[k], (size_t)(nus - k) * sizeof us[0]); us[k] = (uint16_t)i; nus++;
+    uint16_t *p = &us[nus];
+    for (int j = nus - k; j > 0; j--, p--) p[0] = p[-1];
+    us[k] = (uint16_t)i; nus++;
     uu[i / 32] |= 1u << (i % 32);
 }
-static void us_del(int i) {
+static __attribute__((optimize("no-tree-loop-distribute-patterns"))) void us_del(int i) {
     const int k = us_le(ub0[i]) - 1;           /* us[k] == i: ub0 is unique among live uploads */
     if (k < 0 || us[k] != i) return;
-    memmove(&us[k], &us[k + 1], (size_t)(nus - k - 1) * sizeof us[0]); nus--;
+    uint16_t *p = &us[k];
+    for (int j = nus - k - 1; j > 0; j--, p++) p[0] = p[1];
+    nus--;
     uu[i / 32] &= ~(1u << (i % 32));
 }
 static int us_put(uint16_t *o, int n, int i) {   /* insert slot i into o[0..n) kept ascending */
@@ -2221,6 +2228,17 @@ int gs_pvr_vu_off(const uint32_t *tag) {
     if (cur.ok) return 0;
     VSC(r_off);
     vu_off_hist(n);
+    return 1;
+}
+/* dc_vu1_ta.h: the target area the PVR draws, in the kernel's screen units (XYZF2 X / 16), for a packet with this tag
+ * drawn in the current state (clean, same PRIM, on-target); 0 = not known (nothing changed here) */
+int gs_pvr_vu_window(const uint32_t *tag, float *r) {
+    if (dirty || gif.left || !cur.ok || (gs.prim & 0x7FF) != ((tag[1] >> 15) & 0x7FF)) return 0;
+    const tgt_t *T = &tg[cur.tgt];
+    if (!(T->sx > 0.0f) || !(T->sy > 0.0f) || !T->tw || !T->th) return 0;
+    const float x0 = cur.ofx * (1.0f / 16.0f), y0 = cur.ofy * (1.0f / 16.0f);   /* PVR (0, 0); the buffer: tw x th */
+    r[0] = x0 - 2.0f; r[1] = x0 + (float)T->tw / T->sx + 2.0f;
+    r[2] = y0 - 2.0f; r[3] = y0 + (float)T->th / T->sy + 2.0f;
     return 1;
 }
 int gs_pvr_vu_begin(const uint32_t *tag, dc_vu1_ta_t *k) {
