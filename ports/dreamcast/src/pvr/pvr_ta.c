@@ -1,3 +1,4 @@
+#include <stdio.h>
 /* PVR TA submission layer: shared chunked RAM pool -> TA FIFO by DMA (default) or store queues. See pvr_ta.h. */
 #include <stdint.h>
 #include "dc_stats.h"
@@ -81,7 +82,19 @@ static uint64_t open_t0, open_t1;
 static uint32_t open_b0;
 void ta_open(pvr_ptr_t rtt, uint32_t rw, uint32_t rh, uint32_t stride) {
     open_t0 = DC_STAT_NS(); open_b0 = ta_cur.bytes;
-    pvr_wait_ready();                       /* previous scene's TA data handed to the renderer */
+    static uint32_t tmo, last_rtt, lw, lh, ls;  /* hang report: the scene whose render is awaited */
+    if (pvr_wait_ready() < 0) {             /* previous scene's TA data handed to the renderer; < 0: render timed out */
+        extern void dc_hw_report(const char *const *l, int n) __attribute__((weak));
+        if (++tmo == 20 && dc_hw_report) {  /* PVR hung (hardware rejects something Flycast accepts): report on screen */
+            static char b[4][48]; const char *l[4] = { b[0], b[1], b[2], b[3] };
+            snprintf(b[0], 48, "PVR HANG: 20 render timeouts");
+            snprintf(b[1], 48, "ISTNRM %08lx ISTERR %08lx", (unsigned long)*(volatile uint32_t *)0xA05F6900u, (unsigned long)*(volatile uint32_t *)0xA05F6908u);
+            snprintf(b[2], 48, "rtt %lu %lux%lu stride %lu", (unsigned long)last_rtt, (unsigned long)lw, (unsigned long)lh, (unsigned long)ls);
+            snprintf(b[3], 48, "TA B op %lu pt %lu tr %lu", (unsigned long)ta_last.lbytes[0], (unsigned long)ta_last.lbytes[1], (unsigned long)ta_last.lbytes[2]);
+            dc_hw_report(l, 4);
+        }
+    }
+    last_rtt = rtt != 0; lw = rw; lh = rh; ls = stride;
     open_t1 = DC_STAT_NS();
     if (rtt) pvr_scene_begin_rtt(rtt, rw, rh, stride); else pvr_scene_begin();
     ta_is_open = 1;

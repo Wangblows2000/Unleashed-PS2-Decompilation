@@ -33,6 +33,13 @@ static void *watch(void *arg) {
     }
     return NULL;
 }
+/* Paint up to 4 report lines (serial too); used by the hang thread and by pvr_ta.c on repeated PVR render timeouts. */
+void dc_hw_report(const char *const *l, int n) {
+    for (int i = 0; i < n; i++) printf("%s%s", l[i], i + 1 < n ? " | " : "\n");
+    vid_set_start(0);
+    for (int y = 352; y < 476; y++) for (int x = 0; x < 640; x++) vram_s[y * 640 + x] = 0;
+    for (int i = 0; i < n && i < 4; i++) bfont_draw_str(vram_s + (356 + i * 28) * 640 + 24, 640, 1, l[i]);
+}
 void dc_hw_watch_start(void) {
     main_thd = thd_get_current();
     kthread_t *t = thd_create(1, watch, NULL);
