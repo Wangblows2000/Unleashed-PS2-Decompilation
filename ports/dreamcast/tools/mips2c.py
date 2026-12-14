@@ -120,7 +120,7 @@ CMP32 = True
 SX_NOW = 0         # bit set of REGS indices (+ SX_HL pseudo registers) proven sign-extended at the emitted instruction
 SX_HL = {'hi': 32, 'lo': 33, 'hi1': 34, 'lo1': 35}
 SX_ALL = (1 << 36) - 1
-SX_ALWAYS = {'addiu', 'addi', 'addu', 'add', 'subu', 'sub', 'negu', 'lui', 'andi', 'slt', 'sltu', 'slti', 'sltiu',
+SX_ALWAYS = {'sext32', 'addiu', 'addi', 'addu', 'add', 'subu', 'sub', 'negu', 'lui', 'andi', 'slt', 'sltu', 'slti', 'sltiu',
              'sll', 'srl', 'sra', 'sllv', 'srlv', 'srav', 'lb', 'lbu', 'lh', 'lhu', 'lw', 'lwl', 'lwr', 'mfc1',
              'cfc2', 'cfc2.ni', 'dsra32', 'la'}   # destination always (u64)(s64)(s32)-shaped (or 0..0xFFFF / 0..1)
 SX_SRC1 = {'ori', 'xori', 'not', 'dsra'}          # sign-extended iff operand 1 is
@@ -154,6 +154,7 @@ def sx_step(S, mn, o):
     if mn == 'syscall': return S | sx_bit('v0')
     if mn in SX_ALWAYS: return put(o[0], True)
     if mn == 'mfc0' and len(o) > 1 and o[1].strip() in ('Status', '12', '$12', 'Count', '9', '$9'): return put(o[0], True)
+    if mn == 'mfc0': return S   # any other COP0 register: translated as mips_trap_insn, which writes no register
     if mn in SX_SRC1 and len(o) >= 2: return put(o[0], sx_is(S, o[1]))
     if mn in SX_SRC12 and len(o) == 3: return put(o[0], sx_is(S, o[1]) and sx_is(S, o[2]))
     if mn == 'daddu' and len(o) == 3:   # move (daddu rd, rs, zero); a real 64-bit add can leave the 32-bit range
@@ -170,11 +171,19 @@ def sx_step(S, mn, o):
         if b: S &= ~b
     return S
 
-def sx_states(body, entry, call_v0):
+def sx_states(body, entry, call_v0, rest=None, narrow=None):
     """-> per body index: bit set of registers proven sign-extended whenever that instruction executes (as itself, as a
     branch delay slot, or re-emitted after a delay-slot label); 0 for unreached indices.
-    call_v0(i) -> True (v0 sign-extended after the call at i), False (v0 of unknown shape), None (v0 unchanged: f0 call)."""
+    call_v0(i) -> True (v0 sign-extended after the call at i), False (v0 of unknown shape), None (v0 unchanged: f0 call).
+    rest: {body index: reg} of restores emitted as the register's entry value (x_saves: 0 / gp, sign-extended).
+    narrow (a list): gets the bit set of registers sign-extended after EVERY write on every executed path and at entry
+    (32-bit register images, below)."""
     n = len(body); lab = {b[1]: k for k, b in enumerate(body) if b[0] == 'label'}
+    rest = rest or {}
+    def step(j, S, mn, o):
+        if j in rest:
+            b = sx_bit(rest[j]); return S | b if b else S
+        return sx_step(S, mn, o)
     jt_labels = [k for L, k in lab.items() if re.fullmatch(r'[LA]([0-9A-F]{8})', L)]
     st = [None] * n; work = [0] if n else []
     if n: st[0] = entry
@@ -184,11 +193,11 @@ def sx_states(body, entry, call_v0):
     def succ(i, S):
         out = []; k, mn, ops = body[i]
         if k == 'label': flow(i + 1, S, out); return out
-        if mn not in BRANCH: flow(i + 1, sx_step(S, mn, ops), out); return out
+        if mn not in BRANCH: flow(i + 1, step(i, S, mn, ops), out); return out
         d = i + 1
         if d < n and body[d][0] == 'label': d += 1
         ds = body[d] if d < n else ('ins', 'nop', [])
-        Sd = sx_step(S, ds[1], ds[2]) if ds[0] == 'ins' else S
+        Sd = step(d, S, ds[1], ds[2]) if ds[0] == 'ins' else S
         nxt = d + 1
         if mn in ('jal', 'jalr'):
             v = call_v0(i)
@@ -217,6 +226,17 @@ def sx_states(body, entry, call_v0):
             d = i + 1
             if d < n and body[d][0] == 'label': d += 1
             if d < n: use[d] &= st[i]; ran[d] = True
+    if narrow is not None:
+        E = entry & ((1 << len(REGS)) - 1)
+        for i in range(n):
+            if not ran[i] or body[i][0] != 'ins': continue
+            S = use[i]; mn, ops = body[i][1], body[i][2]
+            if mn in ('jal', 'jalr'):
+                v = call_v0(i); P = S if v is None else S | sx_bit('v0') if v else S & ~sx_bit('v0')
+            elif mn in BRANCH: P = S
+            else: P = step(i, S, mn, ops)
+            E &= S & P
+        narrow.append(E)
     return [use[i] if ran[i] else 0 for i in range(n)]
 
 # ---------------- lui-built addresses over the control flow (docs/ABI_AUDIT.md section 33) ----------------
@@ -552,6 +572,7 @@ def simple_raw(mn, o):
     if mn == 'dsll': return f'{R(o[0])} = {R(o[1])} << {num(o[2])};'
     if mn == 'dsrl': return f'{R(o[0])} = {R(o[1])} >> {num(o[2])};'
     if mn == 'dsll32': return f'{R(o[0])} = {R(o[1])} << {32 + num(o[2])};'
+    if mn == 'sext32': return f'{R(o[0])} = (u64)(s64)(s32){R(o[1])};'   # sext32_pairs()
     if mn == 'dsrl32': return f'{R(o[0])} = {R(o[1])} >> {32 + num(o[2])};'
     if mn == 'dsra32': return f'{R(o[0])} = (u64)((s64){R(o[1])} >> {32 + num(o[2])});'
     if mn == 'dsllv': return f'{R(o[0])} = {R(o[1])} << ({R(o[2])} & 63);'
@@ -1438,6 +1459,7 @@ def translate_func(name, body, decls, ret_float):
         body = inline_calls(name, body)
         NOSPI = {k for k, b in enumerate(body) if id(b) in ns_}; DVI = {k: dv_[id(b)] for k, b in enumerate(body) if id(b) in dv_}
         labels = [b[1] for b in body if b[0] == 'label']
+    body = sext32_pairs(body)
     calls = set()
     fs = [num(o[2]) for k2, m2, o in body if k2 == 'ins' and m2 in ('addiu', 'daddiu') and o[:2] == ['sp', 'sp'] and num(o[2]) < 0]
     own = max([-x for x in fs] + [0])
@@ -1553,11 +1575,15 @@ def translate_func(name, body, decls, ret_float):
         if v not in FUNCS: return None
         f = f'func_{v:08X}'; calls.add(f)
         return f'{R(ops[0])} = (u64)(s64)(s32)(u32)(uintptr_t)&{f};'
-    sxs = sx_states(body, SX_ALL & ~sum(sx_bit(r) for r in WIDE.get(name, ())), call_v0) if CMP32 else [0] * len(body)
     jt = jt_target_labels(body, addr_of) if addr_of is not None else None
+    XDROP, XREST = x_saves(body, jt) if XSAVE else (set(), {})
+    NARROW = []
+    sxs = sx_states(body, SX_ALL & ~sum(sx_bit(r) for r in WIDE.get(name, ())), call_v0, XREST, NARROW) if CMP32 \
+        else [0] * len(body)
+    NARROW = NARROW[0] if NARROW else 0
+    if name in WRET: NARROW &= ~sx_bit('v0')   # a tail call (`j G`, computed `jr`) returns G's u64 v0 through r_v0
     LUI_MUST, LUI_FACTS, LUI_AT = lui_states(body, jt, False) if FUNCS else ([0] * len(body), {}, [0] * len(body))
     XK, XST = x_analyse(body, jt, ret_float) if XKILL else ({}, {})
-    XDROP, XREST = x_saves(body, jt) if XSAVE else (set(), {})
     def xsimple(j, mn, ops):   # entry-valued save dropped / its restore = the entry value (REVIEW.md X4)
         if j in XDROP: return ''
         if j in XREST:
@@ -1689,7 +1715,9 @@ def translate_func(name, body, decls, ret_float):
     for m in re.finditer(r'q_(\w+)', '\n'.join(out)): used_q.add(m.group(1))
     ret = 'f0' if ret_float else 'r_v0' if name in WRET else '(u32)r_v0'
     rtype = 'f32' if ret_float else 'u64' if name in WRET else 'u32'
-    regs = ', '.join('r_' + r for r in REGS[1:]) + ', r_jt'
+    regs = ', '.join(['r_' + r for r in REGS[1:] if not NARROW >> REGS.index(r) & 1] + ['r_jt'])
+    regs32 = ', '.join('r_' + r for r in REGS[1:] if NARROW >> REGS.index(r) & 1)
+    if regs32: regs += f'; dc_sx {regs32}'
     qs = ''.join(f' u64 q_{q} = 0;' for q in sorted(used_q) if q != 'zero') + ''.join(f' u32 jea{k:08X} = 0;' for k in sorted(JEA))
     ni, nf = (MASKS[name][0], MASKS[name][1]) if name in MASKS else (8, 8)
     sl = gcc_slots(ARGI[:ni], WIDE.get(name, ()))
@@ -1772,6 +1800,13 @@ PRELUDE = '''/* generated by ports/dreamcast/tools/mips2c.py from a decomp asm f
 #include <math.h>
 typedef uint8_t u8; typedef int8_t s8; typedef uint16_t u16; typedef int16_t s16;
 typedef uint32_t u32; typedef int32_t s32; typedef uint64_t u64; typedef int64_t s64; typedef float f32;
+/* 32-bit register image (mips2c sx_states narrow): a register that holds a sign-extended 32-bit value after every write is stored in
+ * 32 bits and read sign-extended, which is exact for every read; GCC then keeps one SH-4 register, not two */
+struct dc_sx {
+    u32 w;
+    __attribute__((always_inline)) operator u64() const { return (u64)(s64)(s32)w; }
+    __attribute__((always_inline)) dc_sx &operator=(u64 x) { w = (u32)x; return *this; }
+};
 typedef u32 (*MIPS_FN_I)(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
 typedef f32 (*MIPS_FN_F)(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
 extern "C" void mips_bad_jump(const char *fn, u32 target);
@@ -1920,6 +1955,20 @@ def inline_calls(name, body):
         body = nb
         if not ch: break
     return body
+
+def sext32_pairs(body):
+    """`dsll32 d, s, 0; dsra32 d, d, 0` (the EE sign-extension idiom) -> `sext32 d, s; nop`, same length (the body index
+    maps stay valid). Only adjacent pairs with no label between and the dsll32 not in a delay slot: nothing else can
+    observe the shifted intermediate, whose upper word would keep d from being a 32-bit register image (sx_states)."""
+    out = list(body)
+    for i in range(len(out) - 1):
+        a, b = out[i], out[i + 1]
+        if a[0] != 'ins' or b[0] != 'ins' or a[1] != 'dsll32' or b[1] != 'dsra32' or len(a[2]) != 3 or len(b[2]) != 3: continue
+        if i and out[i - 1][0] == 'ins' and out[i - 1][1] in BRANCH: continue
+        d = a[2][0].strip()
+        if a[2][2].strip() not in ('0', '0x0') or b[2][2].strip() not in ('0', '0x0') or b[2][0].strip() != d or b[2][1].strip() != d: continue
+        out[i] = ('ins', 'sext32', [d, a[2][1].strip()]); out[i + 1] = ('ins', 'nop', [])
+    return out
 
 def gcc_slots(regs, wide):
     """GCC SH-4 argument slots for MW integer argument registers `regs`: a 64-bit argument (MW: one GPR) takes two

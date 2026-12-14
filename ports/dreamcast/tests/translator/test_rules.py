@@ -416,6 +416,11 @@ try:
     check('cmp32: movz on the v0 of a 32-bit callee is 32-bit, movn on an ld result 64-bit',
           has('if ((u32)r_v0 == 0) r_a3 = r_s0;') and has('if (r_t0 != 0) r_a3 = r_s0;'))
     check('cmp32: bne of two proven registers', has('int bc = ((u32)r_s0 != (u32)r_a1);'))
+    decl = next((l for l in lines if 'dc_sx r_' in l), '')
+    n32 = set(decl.split('dc_sx', 1)[1].split(';')[0].replace(',', ' ').split()) if decl else set()
+    check('sx32: registers sign-extended after every write are 32-bit images (s0: entry-valued restore, v1 slt, a3 movz/movn)',
+          {'r_s0', 'r_v1', 'r_a1', 'r_a3', 'r_sp'} <= n32, decl[:200])
+    check('sx32: ld / likely ld / 64-bit-return v0 keep u64 images', not n32 & {'r_t0', 'r_a2', 'r_v0'}, decl[:200])
     saved = mips2c.CMP32; mips2c.CMP32 = False
     try: mips2c.translate_file(src, dst0)
     finally: mips2c.CMP32 = saved
@@ -425,6 +430,47 @@ try:
     if CXXC:
         r = subprocess.run([CXXC, '-Os', '-m4-single', '-ml', '-w', '-c', dst, '-o', dst + '.o'], capture_output=True, text=True)
         check('cmp32: generated unit compiles (sh-elf-g++)', r.returncode == 0, r.stderr[-300:])
+finally:
+    shutil.rmtree(tmp); mips2c.MASKS.clear(); mips2c.WIDE.clear(); mips2c.WRET.clear()
+# --- 11b. 32-bit register images: the dsll32 / dsra32 sign-extension pair is one sext32 write (its shifted intermediate
+# is never observable), the zero-extension pair stays 64-bit, an untranslated COP0 read (trap) writes no register ---
+ASMX = """#include "common.h"
+extern "C" asm void t_sx32(void) {
+    ld t0, 0x0(a0)
+    dsll32 v1, t0, 0
+    dsra32 v1, v1, 0
+    dsll32 t1, t0, 0
+    dsrl32 t1, t1, 0
+    mfc0 t2, Reserved25
+    sd t1, 0x8(a0)
+    sw v1, 0x10(a0)
+    sw t2, 0x14(a0)
+    jr ra
+    nop
+}
+extern "C" asm void t_sx32w(void) {
+    addiu v0, zero, 0x1
+    j ext_w
+    nop
+}
+"""
+tmp = tempfile.mkdtemp()
+try:
+    src = os.path.join(tmp, 't_sx32_00100300.cpp'); dst = os.path.join(tmp, 'outx.cpp')
+    open(src, 'w').write(ASMX)
+    mips2c.FUNCS = set(); mips2c.MASKS.clear(); mips2c.WIDE.clear(); mips2c.WRET.clear()
+    mips2c.MASKS.update({'ext_w': (0, 0, 0)}); mips2c.WRET.update({'ext_w', 't_sx32w'})
+    mips2c.translate_file(src, dst); out = open(dst).read(); lines = out.splitlines()
+    wdecl = out.split('t_sx32w(', 1)[1].split('dc_sx', 1)[1].split(';')[0] if 'dc_sx' in out.split('t_sx32w(', 1)[-1] else ''
+    check('sx32: a u64-returning function keeps v0 u64 (its tail call returns the callee\'s 64-bit v0)', 'r_v0' not in wdecl, wdecl[:120])
+    decl = next((l for l in lines if 'dc_sx r_' in l), '')
+    n32 = set(decl.split('dc_sx', 1)[1].split(';')[0].replace(',', ' ').split()) if decl else set()
+    check('sx32: dsll32 / dsra32 pair -> one sign extension, a 32-bit image', 'r_v1 = (u64)(s64)(s32)r_t0;' in out and 'r_v1' in n32, decl[:200])
+    check('sx32: zero-extension pair and ld keep u64 images; trapped mfc0 leaves t2 32-bit', not n32 & {'r_t0', 'r_t1'} and 'r_t2' in n32)
+    CXXC = shutil.which('sh-elf-g++')
+    if CXXC:
+        r = subprocess.run([CXXC, '-Os', '-m4-single', '-ml', '-w', '-c', dst, '-o', dst + '.o'], capture_output=True, text=True)
+        check('sx32: generated unit compiles (sh-elf-g++)', r.returncode == 0, r.stderr[-300:])
 finally:
     shutil.rmtree(tmp); mips2c.MASKS.clear(); mips2c.WIDE.clear(); mips2c.WRET.clear()
 # delay-slot label: the slot is also reached by a (likely) jump whose annulled-otherwise slot loads a1 -> its slt stays 64-bit
