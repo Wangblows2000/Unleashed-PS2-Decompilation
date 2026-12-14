@@ -3,6 +3,7 @@
  * frame, 6 s without a beat (25 s if no frame was ever shown) paints the main thread's saved PC / PR / SP with the BIOS font into VRAM offset 0 and makes
  * it the displayed buffer (vid_set_start), and prints the same line on serial. Symbolize the PC with the release ELF.
  * Costs one thread waking once a second; a hang with IRQs masked cannot be reported. */
+#include "platform/dc_crumb.h"
 #include <kos.h>
 #include <dc/biosfont.h>
 #include <dc/video.h>
@@ -39,6 +40,7 @@ static void *watch(void *arg) {
     for (;;) {
         thd_sleep(1000);
         uint32_t b = dc_hw_beat;
+        { static uint32_t tick; DC_CRUMB(CR_TICK, ++tick, b); }
         if (b != last) { last = b; still = 0; continue; }
         if (++still != (b ? 6 : 25)) continue;          /* no frame at all: report after 25 s */
         thd_list_report(b);

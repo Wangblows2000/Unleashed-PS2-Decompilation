@@ -43,6 +43,7 @@
  *    through specialised per-layout functions writing TA vertices straight into the arena (packed_fast);
  *    re-sending a register with its current value keeps the state and header (SETR).
  *  - Scene: finished when DISPFB1/2.FBP changes (double buffer flip) or dc_gs_pvr_flip(). */
+#include "platform/dc_crumb.h"
 #include "../mem/dc_vmem.h"
 #include "../mem/dc_cold.h"
 /* weak: the backend test harnesses (tests/pvr) link without the cold-code pager */
@@ -2880,7 +2881,7 @@ static void pool_short(int l, uint32_t need) {
 
 extern int dc_fskip_flip(void) __attribute__((weak));
 void dc_gs_pvr_flip(void) {
-    { extern volatile uint32_t dc_hw_beat __attribute__((weak)); if (&dc_hw_beat) dc_hw_beat++; }   /* hang reporter (dc_hwwatch.c) */
+    { extern volatile uint32_t dc_hw_beat __attribute__((weak)); if (&dc_hw_beat) dc_hw_beat++; DC_CRUMB(CR_FLIP, dc_hw_beat, 0); }   /* hang reporter (dc_hwwatch.c) */
     VU_SCLOSE();
 #ifdef DC_FPU_DETECT
     {   /* game frame: re-arm FPU traps after a native fallback, per-site summary every 600 flips (src/fpu); same hook
