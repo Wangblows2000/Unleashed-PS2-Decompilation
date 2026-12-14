@@ -55,13 +55,14 @@ void dc_dma_purge(const void *p, size_t n);     /* write back + invalidate (devi
 
 /* ---------------- CPU copies ---------------- */
 /* RAM -> RAM bulk copies: plain memcpy (src/platform/dc_memfast.c runs SH4ZAM movca.l + FMOV.D blocks where exact). */
+/* Store-queue burst copy to an external area (VRAM 0xA4/0xA5xxxxxx or texture path 0x11/0x13xxxxxx, TA 0x10000000,
+ * main RAM, sound RAM 0xA0800000+). dst 32-byte aligned, src 4-byte aligned, n multiple of 32. Synchronous. */
+void dc_sq_copy(void *hw_dst, const void *src, size_t n);
+/* Sound RAM by store queues (G2 FIFO handled; KOS spu_memload_sq). Synchronous. */
+void dc_sq_copy_aram(uint32_t aram_off, const void *src, size_t n);
 
 /* ---------------- asynchronous DMA ---------------- */
 /* PVR: dst_off = VRAM offset or pvr_ptr_t (DC_DMA_VRAM64/32), ignored for TA/YUV. */
-/* RAM -> texture VRAM (dst: pvr_mem pointer) through the PVR (DMA, or CPU stores when DMA cannot take it); never store
- * queues. Returns a ticket to wait on (0 = already done). */
-dc_dma_ticket dc_vram_put(void *dst, const void *src, size_t n, int sync);
-void dc_vram_fill32(void *dst, uint32_t v, size_t n);
 dc_dma_ticket dc_dma_pvr(const void *src, uint32_t dst_off, size_t len, int kind, unsigned flags, dc_dma_cb cb, void *arg);
 dc_dma_ticket dc_dma_aica(uint32_t aram_off, const void *src, size_t len, unsigned flags, dc_dma_cb cb, void *arg);
 int  dc_dma_done(int engine, dc_dma_ticket t);  /* nonzero when t (and everything before it) completed */

@@ -31,7 +31,7 @@ int dcmv_create(dcmv *m, int w, int h, void *work, size_t worksz, int flags) {
     if (worksz < dcmv_work_size(w, h) || w > 1024 || h > 1024) return -1;
     m->w = w; m->h = h; m->mbw = (w + 15) / 16; m->mbh = (h + 15) / 16;
     m->texw = pow2ge(m->mbw * 16); m->texh = pow2ge(m->mbh * 16);
-    m->flags = flags;
+    m->flags = flags; m->use_sq = flags & DCMV_F_SQ;
     m->row_bytes = (uint32_t)row_bytes_for(w);
     dc_dma_init();                                      /* idempotent; YUV rows fall back to store queues without it */
     m1v_init(&m->dec, w, h, p); p += m1v_mem_size(w, h);
@@ -48,7 +48,7 @@ int dcmv_create(dcmv *m, int w, int h, void *work, size_t worksz, int flags) {
         m->tex[k] = pvr_mem_malloc(sz);
         while (!m->tex[k] && dc_cold_l2_release((uint32_t)sz)) m->tex[k] = pvr_mem_malloc(sz);   /* fragmented: more slots */
         if (!m->tex[k]) { dcmv_destroy(m); return -1; }
-        dc_vram_fill32(m->tex[k], 0x10801080u, sz);     /* black: U 128, Y 16, V 128, Y 16 */
+        sq_set32(m->tex[k], 0x10801080u, sz);           /* black: U 128, Y 16, V 128, Y 16 */
     }
     m->front = 0; m->back = 1;
     m->db = 0;
@@ -88,14 +88,16 @@ static void row_cb(void *ctx, const m1v_dec *d, const m1v_frame *f, int row) {
     }
     t0 = now_us();
     rb = m->rowbuf[m->rowi];
-    if (m->rowt[m->rowi]) { dc_dma_wait(DC_DMA_PVR, m->rowt[m->rowi]); m->rowt[m->rowi] = 0; }
+    if (!m->use_sq && m->rowt[m->rowi]) { dc_dma_wait(DC_DMA_PVR, m->rowt[m->rowi]); m->rowt[m->rowi] = 0; }
     t1 = now_us();
     pack_row(m, f, row, rb);
     m->st_.pack_us += now_us() - t1;
-    {   /* YUV converter input by PVR DMA only (no store queues); a rejected transfer waits for the queue and retries */
+    if (!m->use_sq) {
         dc_dma_ticket t = dc_dma_pvr(rb, 0, m->row_bytes, DC_DMA_YUV, 0, NULL, NULL);
-        if (!t) { dc_dma_wait_all(); t = dc_dma_pvr(rb, 0, m->row_bytes, DC_DMA_YUV, 0, NULL, NULL); }
         if (t) { m->rowt[m->rowi] = t; m->rowi ^= 1; }
+        else { dc_dma_wait_all(); dc_sq_copy((void *)PVR_TA_YUV_CONV, rb, m->row_bytes); }
+    } else {
+        dc_sq_copy((void *)PVR_TA_YUV_CONV, rb, m->row_bytes);
     }
     m->st_.fifo_wait_us += t1 - t0;
     m->st_.yuv_rows++;

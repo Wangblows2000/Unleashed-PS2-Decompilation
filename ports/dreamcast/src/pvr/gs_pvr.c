@@ -626,8 +626,9 @@ static int rec_vram(const pvtx_rec_t *R, const uint8_t *src, int sync, pvr_ptr_t
         toff = (int32_t)pre;
     }
     uint8_t *dst = (uint8_t *)v + toff;
-    dc_vram_put(dst, src, bytes, sync);                  /* PVR DMA (CPU stores when DMA cannot take it); no store queues */
-    TS.dma++;
+    dc_dma_ticket t = bytes >= 4096 ? dc_dma_pvr(src, (uint32_t)(uintptr_t)dst, bytes, DC_DMA_VRAM64, 0, NULL, NULL) : 0;
+    if (t) { TS.dma++; if (sync) dc_dma_wait(DC_DMA_PVR, t); }
+    else { pvr_txr_load(src, dst, bytes); TS.sq++; }
     if (dc_vm_note_consumed) dc_vm_note_consumed((uint32_t)(uintptr_t)src, bytes);   /* census: the source bytes are dead after the upload (docs/MEMORY_FIT.md 17); weak: backend harnesses link without dc_vmem */
     TS.upload_bytes += bytes;
     *pv = v; *pbytes = alloc; *ptoff = toff - (int32_t)pre;
@@ -1555,7 +1556,7 @@ static pvr_ptr_t blob_get(void) {
         px[y * BLOB_N + x] = (uint16_t)((unsigned)(a * 15.0f + 0.5f) << 12);
     }
     blob_tex = vram_alloc(BLOB_N * BLOB_N * 2, 1);
-    if (blob_tex) dc_vram_put(blob_tex, px, BLOB_N * BLOB_N * 2, 1);
+    if (blob_tex) pvr_txr_load(px, blob_tex, BLOB_N * BLOB_N * 2);
     free(px);
     return blob_tex;
 }
@@ -2696,7 +2697,7 @@ void dc_gs_pvr_report(void) {
            S.uploads, S.upl_bytes, S.baked, S.hits, S.pal_new, S.pal_hit,
            U_(vram_tex), U_(vram_tex_peak), U_(vram_rtt), U_(vram_rtt_peak), U_(vram_zq), S.evict, S.evict_bytes, S.vram_fail, S.vram_short, S.vram_kos, U_(pvr_mem_available()),
            U_(gs_pvr_stats.gif_ns / 1000), U_(ta_last.wait_ns / 1000), U_(ta_last.submit_ns / 1000),
-           U_(ta_last.bytes), U_(ta_last.xfers), "dma", U_(st.rnd_last_time / 1000),
+           U_(ta_last.bytes), U_(ta_last.xfers), ta_mode == TA_SUBMIT_DMA ? "dma" : "sq", U_(st.rnd_last_time / 1000),
            U_(TS.xfers), U_(TS.xfer_bytes), U_(TS.hash_ns / 1000), U_(TS.tex_hit), U_(TS.clut_hit), U_(TS.miss), U_(TS.miss_view), U_(TS.miss_clut),
            U_(TS.pal_steal), U_(TS.pal_full), U_(TS.dma), U_(TS.sq), U_(TS.upload_bytes), U_(TS.upload_ns / 1000),
            U_(TS.inl), U_(TS.inl_bytes), U_(TS.inl_ns / 1000), U_(TS.inl_stub), U_(TS.inl_bad), U_(TS.inl_vram), U_(TS.inl_fail),
