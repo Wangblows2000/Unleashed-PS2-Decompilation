@@ -35,6 +35,7 @@
  *  - a line that does not drain (dead transmitter) is waited for with the old bounds: no progress for TMO_LONG polls
  *    gives up (-1, EIO) and never disables the console; later waits are short until the line moves again.
  * Reads, detection, IRQ-driven receive: KOS's scif device. */
+#include "platform/dc_crumb.h"
 #include <kos.h>
 #include <kos/dbgio.h>
 #include <arch/irq.h>
@@ -229,8 +230,8 @@ void dc_dbgio_sync(void) {
  * (the wrappers are then never called, and queued text before an abort can be lost). */
 void __real_arch_abort(void) __attribute__((noreturn, weak));
 void __real_arch_reboot(void) __attribute__((noreturn, weak));
-void __wrap_arch_abort(void) { dc_dbgio_sync(); __real_arch_abort(); }
-void __wrap_arch_reboot(void) { dc_dbgio_sync(); __real_arch_reboot(); }
+void __wrap_arch_abort(void) { DC_CRUMB(CR_ABORT, 0xAB0, (uint32_t)(uintptr_t)__builtin_return_address(0)); dc_dbgio_sync(); __real_arch_abort(); }
+void __wrap_arch_reboot(void) { DC_CRUMB(CR_ABORT, 0xEB0, (uint32_t)(uintptr_t)__builtin_return_address(0)); dc_dbgio_sync(); __real_arch_reboot(); }
 #endif
 
 /* Replace the console device when it is KOS's scif (dcload / framebuffer consoles are left alone). Call first in
