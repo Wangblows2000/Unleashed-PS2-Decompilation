@@ -410,13 +410,6 @@ decide:;
 #if DC_VU1_TA
     if (out) return sd_near(v, b, wa, q, cs, kf);
 #endif
-    /* every vertex of the packet inside the guard band on x and y (dc_vu1_native.c xy_in) */
-    uint32_t bad = 0;
-    {
-        const uint32_t xl = (uint32_t)(int32_t)(g0 * 16.0f) + 1u, xs = (uint32_t)(int32_t)(K[30] * 16.0f) - 1u - xl;
-        const uint32_t yl = (uint32_t)(int32_t)(g1 * 16.0f) + 1u, ys = (uint32_t)(int32_t)(K[32] * 16.0f) - 1u - yl;
-        for (uint32_t i = 0; i < n; i++) bad |= (uint32_t)(o0[3 * i + 2].u[0] - xl >= xs) | (uint32_t)(o0[3 * i + 2].u[1] - yl >= ys);
-    }
     const uint32_t offc0 = dc_vu1n_sd_offc();
     int lgx = 0;                  /* library mode (lib_path guess 1, every w inside): its direct exit -> -1 (mode left) */
     if (gm == 2) {
@@ -437,10 +430,15 @@ decide:;
     } else {
     const int drop = dc_vu1n_sd_drop(v, top, n);         /* batch_k's post-pass drop (its window cache) */
     if (drop) dc_sd_stats.culled++;
-    if (!drop) {
-        if (bad) {                /* x / y beyond the guard band: the TA (relaxed), else the kernel's library path */
-            if (!(rx && dc_vu1n_kick_relaxed(v, top + 112, n))) { dc_sd_stats.d_xy++; return 0; }
-        } else if (!(rx && dc_vu1n_kick_relaxed(v, top + 112, n))) dc_vu1n_kick(v, top + 112, n);
+    /* the TA first (relaxed: x / y may be beyond the guard band); not taken: every vertex inside the guard band on x
+     * and y (dc_vu1_native.c xy_in, as batch_k after kick_ta) -> XGKICK, else the kernel's library path (declined) */
+    if (!drop && !(rx && dc_vu1n_kick_relaxed(v, top + 112, n))) {
+        const uint32_t xl = (uint32_t)(int32_t)(g0 * 16.0f) + 1u, xs = (uint32_t)(int32_t)(K[30] * 16.0f) - 1u - xl;
+        const uint32_t yl = (uint32_t)(int32_t)(g1 * 16.0f) + 1u, ys = (uint32_t)(int32_t)(K[32] * 16.0f) - 1u - yl;
+        uint32_t bad = 0;
+        for (uint32_t i = 0; i < n; i++) bad |= (uint32_t)(o0[3 * i + 2].u[0] - xl >= xs) | (uint32_t)(o0[3 * i + 2].u[1] - yl >= ys);
+        if (bad) { dc_sd_stats.d_xy++; return 0; }
+        dc_vu1n_kick(v, top + 112, n);
     }
     }
     {
@@ -571,11 +569,29 @@ static __attribute__((noinline)) int sd_vm(dc_vu1_t *v, const dc_sd_batch_t *b, 
     dc_sd_stats.v_taken++; dc_sd_stats.v_verts += n;
     return -1;
 }
-static int sd_6acba9e3(dc_vu1_t *v, const dc_sd_batch_t *b) { return sd_vm(v, b, dc_vu1n_6acba9e3, 0, 35); }
+/* 6acba9e3 / c515657b in the game's formats (V4-8 USN colour; V2-16 signed / V2-32 uv; header n = the UNPACK count) on
+ * SH-4: the loop on the VIF streams in assembly, the input written to VU memory in the same pass (dc_vu1n_sd_nc);
+ * else sd_vm */
+static __attribute__((noinline)) int sd_nc(dc_vu1_t *v, const dc_sd_batch_t *b, int (*const fn)(dc_vu1_t *, uint32_t),
+                                           const int itof) {
+#if defined(DC_VU_SH4) && DC_SD_ASM
+    if (fn && b->fmt == (itof ? (uint32_t)(DC_SD_UV16 | DC_SD_COL_USN) : (uint32_t)DC_SD_COL_USN) && (b->hdr[0] & 0xFFFF) == b->n
+#ifdef DC_SD_TEST
+        && !dc_sd_use_c && !dc_sd_off
+#endif
+       ) {
+        if (dc_vu1n_sd_nc(v, b, itof) >= 0) { dc_sd_stats.v_declined++; return 0; }
+        dc_sd_stats.v_taken++; dc_sd_stats.v_verts += b->n;
+        return -1;
+    }
+#endif
+    return sd_vm(v, b, fn, 0, 35);
+}
+static int sd_6acba9e3(dc_vu1_t *v, const dc_sd_batch_t *b) { return sd_nc(v, b, dc_vu1n_6acba9e3, 1); }
 static int sd_db955cfa(dc_vu1_t *v, const dc_sd_batch_t *b) { return sd_vm(v, b, dc_vu1n_db955cfa, DC_SD_SHAPE_L, 35); }
 static int sd_fa46111f(dc_vu1_t *v, const dc_sd_batch_t *b) { return sd_vm(v, b, dc_vu1n_fa46111f, DC_SD_SHAPE_L, 35); }
 static int sd_61ab6261(dc_vu1_t *v, const dc_sd_batch_t *b) { return sd_vm(v, b, dc_vu1n_61ab6261, DC_SD_SHAPE_L, 26); }
-static int sd_c515657b(dc_vu1_t *v, const dc_sd_batch_t *b) { return sd_vm(v, b, dc_vu1n_c515657b, 0, 35); }
+static int sd_c515657b(dc_vu1_t *v, const dc_sd_batch_t *b) { return sd_nc(v, b, dc_vu1n_c515657b, 0); }
 static int sd_7b747471(dc_vu1_t *v, const dc_sd_batch_t *b) { return sd_vm(v, b, dc_vu1n_7b747471, DC_SD_SHAPE_L, 26); }
 static int sd_41493c4e(dc_vu1_t *v, const dc_sd_batch_t *b) { return sd_lit(v, b, 0); }
 static int sd_5914e443(dc_vu1_t *v, const dc_sd_batch_t *b) { return sd_lit(v, b, 1); }

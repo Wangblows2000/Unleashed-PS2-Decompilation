@@ -452,7 +452,10 @@ Prelit mesh batches (c7a466da, d8dd38e2) skip the UNPACK copies and dc_vu1_run: 
   skipped).  Counters as P.
 - dc_vu1_native2.c programs (no-clip 6acba9e3 / c515657b shape P, db955cfa / fa46111f shape L; environment-mapped
   61ab6261 / 7b747471 shape L; c515657b = 6acba9e3 with V2-32 uv, 7b747471 = 61ab6261 with V3-32 normals, the same
-  kernels without the ITOF12: meshrun -N with dc_vu1_native2.o on corpus_nc / corpus_em 0 mismatching runs): their kernels' register tails read VU memory past the batch, so SD writes the input there as unpack_fast would
+  kernels without the ITOF12: meshrun -N with dc_vu1_native2.o on corpus_nc / corpus_em 0 mismatching runs; SH-4,
+  6acba9e3 / c515657b in the game's formats (V4-8 USN, V2-16 signed / V2-32, header n = UNPACK count): sd_sh4.s
+  `dc_sd_nc_PI` / `dc_sd_nc_P` run nc_batch's loop on the VIF streams and write the input to VU memory in the same
+  pass, `dc_vu1n_sd_nc`; sdview corpus_nc checks it against the C path): their kernels' register tails read VU memory past the batch, so SD writes the input there as unpack_fast would
   and calls the kernel directly (the VIF codes one by one, the UNPACK dispatch and dc_vu1_run skipped); their
   hand-back limits (n <= 35 / 26, packet below 1024) are checked first.  Host corpora: `corpus_nc.vmc` /
   `corpus_em.vmc` (mesh_corpus.py --state 0x2000 / 0x10), `corpus_turn.vmc` (--dist 1.2 --turn 2.0: most batches

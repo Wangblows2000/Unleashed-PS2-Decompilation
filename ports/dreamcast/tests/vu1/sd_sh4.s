@@ -258,3 +258,224 @@
 .endm
 	SD_P2 _dc_sd_p2_PI, 1
 	SD_P2 _dc_sd_p2_P, 0
+! No-clip prelit batch (6acba9e3 / c515657b, dc_vu1_native2.c nc_batch with sb): per vertex the input written to VU
+! memory as the UNPACKs write it (pos x y z 0; RGBA bytes zero-extended; uv V2-16 sign-extended / V2-32, lanes 2 3 = 0)
+! and the packet: c = MVP * (pos, 1) (lanes in pairs, ((k0 x + k1 y) + k2 z) + k3), Q = 1 / c.w (VU DIV), RGBAQ = the
+! colour words, F = min(max(fa + fb * Q, 0), 255), ST = (uv (PI: ITOF12) * Q, Q, w27), XYZF2 = FTOI4(c.xyz * Q, F).
+! void dc_sd_nc_<v>(dc_sd_nc_t *a): a = { 0 KP (MVP pairs, 8-byte aligned), 4 pos, 8 uv, 12 out (packet vertex 0),
+!   16 n, 20 col, 24 in (VU memory TOP+2), 28 c (fa fb 255 16 FMIN MAXF 2^-12 w27), 32 r[8] (out: Q X Y Z F S T) }.
+! Registers: fr0-3 clip, fr4-6 pos, fr7-9 temporaries, fr10 Q, fr11 S, fr12 16.0, fr13 T; r5 KP, r6 pos, r7 out,
+!   r8 count, r9 uv, r10 in, r11 w27, r12 KP cursor, r13 c, r14 col.
+.macro SD_NC name, uv16
+	.text
+	.align 5
+	.global \name
+\name:
+	mov.l	r8,@-r15
+	mov.l	r9,@-r15
+	mov.l	r10,@-r15
+	mov.l	r11,@-r15
+	mov.l	r12,@-r15
+	mov.l	r13,@-r15
+	mov.l	r14,@-r15
+	fmov.s	fr12,@-r15
+	fmov.s	fr13,@-r15
+	mov.l	r4,@-r15
+	mov.l	@r4,r5
+	mov.l	@(4,r4),r6
+	mov.l	@(8,r4),r9
+	mov.l	@(12,r4),r7
+	mov.l	@(16,r4),r8
+	mov.l	@(20,r4),r14
+	mov.l	@(24,r4),r10
+	mov.l	@(28,r4),r13
+	mov.l	@(28,r13),r11
+	mov	#12,r0
+	fmov.s	@(r0,r13),fr12
+.Lnloop\@:
+	mov	r5,r12
+	! ---- pos; the input copy (x y z 0)
+	fmov.s	@r6+,fr4
+	fmov.s	@r6+,fr5
+	fmov.s	@r6+,fr6
+	mov	r10,r1
+	add	#12,r1
+	fmov.s	fr6,@-r1
+	fmov.s	fr5,@-r1
+	fmov.s	fr4,@-r1
+	mov	#0,r2
+	mov.l	r2,@(12,r10)
+	! ---- clip = MVP * (pos, 1): lanes in pairs (x y into DR0, z w into DR2)
+	fschg
+	fmov	@r12+,dr0
+	fmul	fr4,fr0
+	fmul	fr4,fr1
+	fmov	@r12+,dr8
+	fmul	fr5,fr8
+	fmul	fr5,fr9
+	fadd	fr8,fr0
+	fadd	fr9,fr1
+	fmov	@r12+,dr8
+	fmul	fr6,fr8
+	fmul	fr6,fr9
+	fadd	fr8,fr0
+	fadd	fr9,fr1
+	fmov	@r12+,dr8
+	fadd	fr8,fr0
+	fadd	fr9,fr1
+	fmov	@r12+,dr2
+	fmul	fr4,fr2
+	fmul	fr4,fr3
+	fmov	@r12+,dr8
+	fmul	fr5,fr8
+	fmul	fr5,fr9
+	fadd	fr8,fr2
+	fadd	fr9,fr3
+	fmov	@r12+,dr8
+	fmul	fr6,fr8
+	fmul	fr6,fr9
+	fadd	fr8,fr2
+	fadd	fr9,fr3
+	fmov	@r12+,dr8
+	fadd	fr8,fr2
+	fadd	fr9,fr3
+	fschg
+	! ---- Q = 1 / c.w (VU DIV: |w| < FMIN -> +-MAXF)
+	fmov	fr3,fr7
+	fabs	fr7
+	mov	#16,r0
+	fmov.s	@(r0,r13),fr10
+	fcmp/gt	fr7,fr10
+	bf	7f
+	mov	#20,r0
+	fmov.s	@(r0,r13),fr10
+	flds	fr3,fpul
+	sts	fpul,r1
+	cmp/pz	r1
+	bt	9f
+	bra	9f
+	fneg	fr10
+7:	fldi1	fr10
+	fdiv	fr3,fr10
+9:
+	! ---- colour: the four bytes zero-extended into the input and RGBAQ
+	mov.l	@r14+,r0
+	extu.b	r0,r1
+	mov.l	r1,@(16,r10)
+	mov.l	r1,@(16,r7)
+	shlr8	r0
+	extu.b	r0,r1
+	mov.l	r1,@(20,r10)
+	mov.l	r1,@(20,r7)
+	shlr8	r0
+	extu.b	r0,r1
+	mov.l	r1,@(24,r10)
+	mov.l	r1,@(24,r7)
+	shlr8	r0
+	mov.l	r0,@(28,r10)
+	mov.l	r0,@(28,r7)
+	! ---- uv into the input (lanes 2 3 zero) and S T
+.if \uv16
+	mov.w	@r9+,r0
+	mov.l	r0,@(32,r10)
+	lds	r0,fpul
+	float	fpul,fr11
+	mov.w	@r9+,r0
+	mov.l	r0,@(36,r10)
+	lds	r0,fpul
+	float	fpul,fr13
+	mov	#24,r0
+	fmov.s	@(r0,r13),fr7
+	fmul	fr7,fr11
+	fmul	fr7,fr13
+.else
+	mov.l	@r9+,r0
+	mov.l	r0,@(32,r10)
+	lds	r0,fpul
+	fsts	fpul,fr11
+	mov.l	@r9+,r0
+	mov.l	r0,@(36,r10)
+	lds	r0,fpul
+	fsts	fpul,fr13
+.endif
+	mov.l	r2,@(40,r10)
+	mov.l	r2,@(44,r10)
+	! ---- F = min(max(fa + fb * Q, 0), 255)
+	mov	#4,r0
+	fmov.s	@(r0,r13),fr7
+	fmul	fr10,fr7
+	fmov.s	@r13,fr8
+	fadd	fr8,fr7
+	fldi0	fr8
+	fcmp/gt	fr8,fr7
+	bt	3f
+	fmov	fr8,fr7
+3:	mov	#8,r0
+	fmov.s	@(r0,r13),fr8
+	fcmp/gt	fr7,fr8
+	bt	4f
+	fmov	fr8,fr7
+4:
+	! ---- ST = (S * Q, T * Q, Q, w27)
+	fmul	fr10,fr11
+	fmul	fr10,fr13
+	mov	r7,r1
+	add	#12,r1
+	fmov.s	fr10,@-r1
+	fmov.s	fr13,@-r1
+	fmov.s	fr11,@-r1
+	mov.l	r11,@(12,r7)
+	! ---- XYZF2 = FTOI4(c.xyz * Q, F) (FTRC: saturating)
+	fmul	fr10,fr0
+	fmul	fr10,fr1
+	fmul	fr10,fr2
+	fmov	fr0,fr8
+	fmul	fr12,fr8
+	ftrc	fr8,fpul
+	sts	fpul,r0
+	mov.l	r0,@(32,r7)
+	fmov	fr1,fr8
+	fmul	fr12,fr8
+	ftrc	fr8,fpul
+	sts	fpul,r0
+	mov.l	r0,@(36,r7)
+	fmov	fr2,fr8
+	fmul	fr12,fr8
+	ftrc	fr8,fpul
+	sts	fpul,r0
+	mov.l	r0,@(40,r7)
+	fmov	fr7,fr8
+	fmul	fr12,fr8
+	ftrc	fr8,fpul
+	sts	fpul,r0
+	mov.l	r0,@(44,r7)
+	add	#48,r7
+	add	#48,r10
+	dt	r8
+	bt	.Lndone\@
+	bra	.Lnloop\@
+	nop
+.Lndone\@:
+	mov.l	@r15,r1
+	add	#60,r1
+	fmov.s	fr13,@-r1
+	fmov.s	fr11,@-r1
+	fmov.s	fr7,@-r1
+	fmov.s	fr2,@-r1
+	fmov.s	fr1,@-r1
+	fmov.s	fr0,@-r1
+	fmov.s	fr10,@-r1
+	add	#4,r15
+	fmov.s	@r15+,fr13
+	fmov.s	@r15+,fr12
+	mov.l	@r15+,r14
+	mov.l	@r15+,r13
+	mov.l	@r15+,r12
+	mov.l	@r15+,r11
+	mov.l	@r15+,r10
+	mov.l	@r15+,r9
+	rts
+	mov.l	@r15+,r8
+.endm
+	SD_NC _dc_sd_nc_PI, 1
+	SD_NC _dc_sd_nc_P, 0

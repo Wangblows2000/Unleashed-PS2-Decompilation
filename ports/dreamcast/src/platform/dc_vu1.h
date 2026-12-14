@@ -117,6 +117,10 @@ int dc_vu1n_sd_lit(dc_vu1_t *v, const dc_vq_t *src, uint32_t pc, int itof);
  * the packet at TOP+112; libcull: lib_emit's drop test (cq: clip x y per vertex, oc: 16 = behind) */
 int dc_vu1n_sd_guess(int fl, uint32_t top);
 int dc_vu1n_sd_off(const uint32_t *tag);
+/* SH-4: dc_sd.c's no-clip prelit batch (6acba9e3 itof 1 / c515657b 0) from its VIF streams, the input written to VU
+ * memory in the same pass (dc_vu1_native2.c; as dc_vu1n_6acba9e3 otherwise) */
+struct dc_sd_batch;
+int dc_vu1n_sd_nc(dc_vu1_t *v, const struct dc_sd_batch *b, int itof);
 void dc_vu1n_sd_done(int fl, uint32_t offc0, int lib);
 uint32_t dc_vu1n_sd_offc(void);
 int dc_vu1n_sd_drop(dc_vu1_t *v, uint32_t top, uint32_t n);

@@ -82,6 +82,9 @@ $(SV)/dc_vu1.o: $(VU1_SRC)/dc_vu1.c $(SDDEP) $(VU1_SRC)/dc_vumem.h
 $(SV)/native.o: $(VU1_SRC)/dc_vu1_native.c $(SDDEP)
 	@mkdir -p $(SV)
 	kos-cc $(SVCFL) -ffp-contract=off -c $< -o $@
+$(SV)/native2.o: $(VU1_SRC)/dc_vu1_native2.c $(SDDEP)
+	@mkdir -p $(SV)
+	kos-cc $(SVCFL) -ffp-contract=off -c $< -o $@
 $(SV)/native_sh4.o: $(VU1_SRC)/dc_vu1_native_sh4.c
 	@mkdir -p $(SV)
 	kos-cc $(SVCFL) -c $< -o $@
@@ -101,8 +104,8 @@ $(SV)/c_%.o: $(B)/meshes/%.vmc
 	@mkdir -p $(SV)
 	printf '\t.section .data\n\t.balign 32\n\t.global _sd_corpus, _sd_corpus_end\n_sd_corpus:\n\t.incbin "%s"\n_sd_corpus_end:\n' $< > $(SV)/c_$*.S
 	kos-cc -c $(SV)/c_$*.S -o $@
-$(B)/sh4/sdview_%.elf: $(SV)/sdview.o $(SV)/vmc.o $(SV)/dc_vu1.o $(SV)/native.o $(SV)/native_sh4.o $(SV)/sd.o $(SV)/sd_sh4.o $(SV)/c_%.o $(SVGEN)
+$(B)/sh4/sdview_%.elf: $(SV)/sdview.o $(SV)/vmc.o $(SV)/dc_vu1.o $(SV)/native.o $(SV)/native2.o $(SV)/native_sh4.o $(SV)/sd.o $(SV)/sd_sh4.o $(SV)/c_%.o $(SVGEN)
 	kos-cc -o $@ $^ -lm
-sdview: $(B)/sh4/sdview_dr.elf $(B)/sh4/sdview_corpus.elf
+sdview: $(B)/sh4/sdview_dr.elf $(B)/sh4/sdview_corpus.elf $(B)/sh4/sdview_corpus_nc.elf $(B)/sh4/sdview_corpus_turn.elf
 .PHONY: sdview
 .SECONDARY:

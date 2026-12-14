@@ -34,6 +34,7 @@
 #include <string.h>
 #include "dc_vu1.h"
 #include "dc_vu1_rt.h"
+#include "dc_sd.h"
 
 #ifndef DC_VU1_NATIVE
 #define DC_VU1_NATIVE 1
@@ -90,6 +91,8 @@ AI float l4t(const float **p, const float x, const float y, const float z, const
  *   copied per batch: no generation covers them) ... */
 static struct {
     float K[64] __attribute__((aligned(32)));
+    float KP[16] __attribute__((aligned(32)));   /* MVP lanes in pairs (dc_sd_nc_*: FMOV.D): KP[8 (i / 2) + 2 j + i % 2] = K[4 i + j] */
+    float C[8];                                  /* dc_sd_nc_*: fa fb 255 16 FMIN MAXF 2^-12 w27 */
     float fa, fb, capc, capa, h0, h1, h3, s26[4], s27[4];
     uint32_t gen, key, w27, a3; int k3, ok;
 } nk = { .gen = ~0u };
@@ -113,6 +116,9 @@ static void nk_build(const dc_vu1_t *v, const int fl) {
     if (fl & NC_EM) { nk.fa = v->vf[28][3]; nk.fb = v->vf[29][3]; vld(nk.s26, &v->mem[730]); vld(nk.s27, &v->mem[731]); }
     else { nk.fa = v->vf[15][3]; nk.fb = v->vf[24][3]; }
     nk.w27 = vu_f2u(v->vf[27][3]);
+    for (int i = 0; i < 4; i++) for (int j = 0; j < 4; j++) nk.KP[8 * (i >> 1) + 2 * j + (i & 1)] = K[4 * i + j];
+    nk.C[0] = nk.fa; nk.C[1] = nk.fb; nk.C[2] = 255.0f; nk.C[3] = 16.0f; nk.C[4] = FMIN_N; nk.C[5] = vu_u2f(VU_MAXF_BITS);
+    nk.C[6] = 0.000244140625f; nk.C[7] = vu_u2f(nk.w27);
     nk.h0 = v->vf[17][0]; nk.h1 = v->vf[17][1]; nk.h3 = v->vf[17][3];
     nk.ok = gb_ok(nk.h0) && gb_ok(nk.h1) && gb_ok(nk.h3);
 }
@@ -145,12 +151,24 @@ AI void lit_regs(dc_vu1_t *v, const float nx, const float ny, const float nz, co
     if (acc) for (int j = 0; j < 4; j++) v->acc[j] = C[j] * l[0] + C[4 + j] * l[1];
 }
 
-AI int nc_batch(dc_vu1_t *v, const uint32_t pc, const uint32_t cont, const int fl) {
+#if defined(DC_VU_SH4)
+/* dc_sd_sh4.c (tests/vu1/sd_sh4.s SD_NC): the prelit no-clip loop on the batch's VIF streams (sb: dc_sd.c shape P,
+ * V4-8 USN colour; PI: V2-16 signed uv + ITOF12, P: V2-32), writing the input to VU memory as the UNPACKs do and the
+ * packet, the C loop's operations in its order; r = the last vertex's Q X Y Z F S T */
+typedef struct {
+    const float *K; const uint32_t *pos, *uv; dc_vq_t *out; uint32_t n; const uint32_t *col; dc_vq_t *in; const float *c;
+    float r[8];
+} dc_sd_nc_t;
+void dc_sd_nc_PI(dc_sd_nc_t *a); void dc_sd_nc_P(dc_sd_nc_t *a);
+#endif
+/* sb (SH-4, prelit only): the batch from its VIF streams (dc_vu1n_sd_nc), else VU memory at TOP */
+AI int nc_batch(dc_vu1_t *v, const uint32_t pc, const uint32_t cont, const int fl, const dc_sd_batch_t *const sb) {
     if (pc != 47 && pc != cont) return 0;
     dc_vq_t *const m = v->mem;
     const uint32_t t16 = v->tops & 0xFFFF, top = t16 & 0x3FF;
-    const uint32_t n = m[top].u[0] & 0xFFFF;
+    const uint32_t n = sb ? sb->n : m[top].u[0] & 0xFFFF;
     if (n - 1 >= NC_MAX || top + 113 + 3 * n > 1024) return 1;
+    if (sb) for (int k = 0; k < 4; k++) { m[top].u[k] = sb->hdr[k]; m[top + 1].u[k] = sb->tag[k]; }   /* V4-32 n 2 */
     nk_get(v, fl);
     const float *const K = nk.K;
     const float fa = nk.fa, fb = nk.fb, capc = nk.capc, capa = nk.capa;
@@ -160,6 +178,14 @@ AI int nc_batch(dc_vu1_t *v, const uint32_t pc, const uint32_t cont, const int f
     dc_vq_t *o = &m[top + 113];
     cpq(&m[top + 112], &m[top + 1]);                              /* GIF tag */
     float q = 0.0f, X = 0.0f, Y = 0.0f, Z = 0.0f, F = 0.0f, S = 0.0f, T = 0.0f;
+#if defined(DC_VU_SH4)
+    if (sb) {
+        dc_sd_nc_t a __attribute__((aligned(8))) = { nk.KP, sb->pos, sb->uv, o, n, sb->col, &m[top + 2], nk.C, { 0 } };
+        if (fl & NC_ITOF_UV) dc_sd_nc_PI(&a); else dc_sd_nc_P(&a);
+        q = a.r[0]; X = a.r[1]; Y = a.r[2]; Z = a.r[3]; F = a.r[4]; S = a.r[5]; T = a.r[6];
+        in += 3 * n; o += 3 * n;
+    } else
+#endif
     for (uint32_t i = 0; i < n; i++, in += 3, o += 3) {
         const float x = in[0].f[0], y = in[0].f[1], z = in[0].f[2];
         const float *k = K;
@@ -220,10 +246,17 @@ AI int nc_batch(dc_vu1_t *v, const uint32_t pc, const uint32_t cont, const int f
     return -1;
 }
 
-int dc_vu1n_6acba9e3(dc_vu1_t *v, uint32_t pc) { return nc_batch(v, pc, 93, NC_PRELIT | NC_ITOF_UV); }
-int dc_vu1n_c515657b(dc_vu1_t *v, uint32_t pc) { return nc_batch(v, pc, 93, NC_PRELIT); }
-int dc_vu1n_db955cfa(dc_vu1_t *v, uint32_t pc) { return nc_batch(v, pc, 96, 0); }
-int dc_vu1n_fa46111f(dc_vu1_t *v, uint32_t pc) { return nc_batch(v, pc, 98, NC_ITOF_UV | NC_ITOF_N); }
+int dc_vu1n_6acba9e3(dc_vu1_t *v, uint32_t pc) { return nc_batch(v, pc, 93, NC_PRELIT | NC_ITOF_UV, NULL); }
+int dc_vu1n_c515657b(dc_vu1_t *v, uint32_t pc) { return nc_batch(v, pc, 93, NC_PRELIT, NULL); }
+int dc_vu1n_db955cfa(dc_vu1_t *v, uint32_t pc) { return nc_batch(v, pc, 96, 0, NULL); }
+int dc_vu1n_fa46111f(dc_vu1_t *v, uint32_t pc) { return nc_batch(v, pc, 98, NC_ITOF_UV | NC_ITOF_N, NULL); }
+#if defined(DC_VU_SH4)
+/* dc_vu1.h: dc_sd.c's 6acba9e3 (itof 1) / c515657b (0) batch from its VIF streams in one pass (the caller checked the
+ * formats: V4-8 USN colour, V2-16 signed / V2-32 uv, header n = the UNPACK count) */
+int dc_vu1n_sd_nc(dc_vu1_t *v, const dc_sd_batch_t *b, int itof) {
+    return itof ? nc_batch(v, b->pc, 93, NC_PRELIT | NC_ITOF_UV, b) : nc_batch(v, b->pc, 93, NC_PRELIT, b);
+}
+#endif
 
 /* 61ab6261: k 0x80000810 (render state 0x10: environment-mapped rigid lit meshes; 5914e443 with ST from the normal).
  * Init (translated): VF1-4 = MVP (mem[508], no viewport), VF5-8 L, VF9-12 C, VF16 / VF17 guard band (mem[506] /

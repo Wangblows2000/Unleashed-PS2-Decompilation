@@ -25,7 +25,7 @@
 #include "dc_vu1.h"
 
 enum { DC_SD_COL_USN = 1, DC_SD_UV16 = 2, DC_SD_UV_USN = 4, DC_SD_SHAPE_S = 8, DC_SD_SHAPE_L = 16, DC_SD_N16 = 32, DC_SD_N_USN = 64 };
-typedef struct {
+typedef struct dc_sd_batch {
     const uint32_t *hdr, *tag;        /* header qword, GIF tag qword (in the packet, 4-byte aligned) */
     const uint32_t *pos;              /* V3-32: x y z per vertex */
     const uint32_t *col;              /* V4-8: R G B A bytes per vertex */
