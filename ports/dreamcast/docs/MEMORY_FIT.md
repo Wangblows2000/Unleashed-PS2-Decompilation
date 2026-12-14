@@ -1955,6 +1955,46 @@ instead of 3.5-4 ms full compresses.
   - 78/78 pass.
 - Measure on the next gate: in steady DR, full stores per window, and clean + patched re-evictions.
 
+### 19.25 Aged copies give way to frames (2026-12-14, i18b)
+
+**The problem.** The ping-pong in 19.24 is a cyclic working set 2-3 frames over the pool, while the compressed store
+holds 8 frames of retained copies (509 KiB, 37 copies) of pages that stay resident.
+- A copy saves 3-4 ms only if its page is evicted again.
+- A frame stops the cycle: no store, no restore.
+
+**The change.** Before the clock compresses a page for a frame, kept_frame tries the aged copies first. This happens at
+three points: the fault path (anon_frame_opt), the evictor with no frame free, and the evictor's full-compress victim.
+- Aged means kept KEEP_AGE or more stores ago; they go oldest first.
+- It stops when dc_zr_compact can empty a zframe (ZC_SLACK free blocks), or when a drop empties one. That frame goes
+  back to the pool.
+- It only starts when the aged copies' blocks plus the free blocks reach ZC_SLACK, so no copy is dropped for nothing.
+- It also needs those blocks, counted as zframes, to cover the cycle's excess. That excess is rd16: the EMA of the
+  restores' reuse distance (stores since the page's eviction). In a cyclic set over the pool, a page comes back after
+  the excess's other evictions.
+  - A cycle far over the pool (a stage load, deltatest's pressure) gains nothing from a few frames, and its copies make
+    most of its evictions cheap, so its copies stay. A first version without this gate lost every patch in deltatest's
+    pressure (patch_count: 0 held).
+- Cost: one zframe of block moves (at most 31 × 2 KiB) with IRQs off, instead of a 3.5-4 ms compress plus a 1.4 ms restore.
+- A clean or patched re-eviction still comes first: the evictor calls kept_frame only for a victim that needs a full compress.
+- It is bounded by the copies: at most KEEP_MAX (8 frames). New copies are fresh until KEEP_AGE more stores, so in steady
+  play the store gives back frames until the cycle fits, then evictions stop.
+
+**Census.** "kept ... aged out A, D for F frames (reuse ~E)": D copies dropped to make F frames; E is the excess estimate.
+
+**Tests (deltatest).**
+- kept_frame_long: with a long cycle (excess 20), every copy stays.
+- kept_frame: every copy is marked aged, with a short cycle. A frame is made exactly when the aged blocks plus the free
+  blocks reach ZC_SLACK; zframes go down, and the kept count and bytes stay exact.
+- kept_frame_contents: contents, then a store and a restore.
+- fault_kept_frame: 6 zero-fill faults back to back with no frame free, as a short cycle. The fault path takes aged
+  copies first, and the new pages and the copy pages verify.
+- The block runs first, on the empty 9-frame pool: 5 pages of 16 KiB compressed plus their copies fit only there.
+- patch_count now requires its patches before pverify's restores, not after. How many patches survive those restores
+  depends on the evictor's timing: the longer census printf alone took it from 32 to 0, and the same code with the old
+  format passed.
+
+**Measure on the gate:** in steady DR and night, the zram store/restore rates, cpu ms/s, and "for F frames".
+
 ## 21. Main RAM map at Dragon Road gameplay, ranked reductions, i12 (2026-12-13; b53 serial + ELF + code)
 
 **Sources.**

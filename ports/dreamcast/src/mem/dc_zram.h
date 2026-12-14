@@ -14,6 +14,7 @@ extern "C" {
 #define DC_ZR_MAXLEN 32768u          /* largest compressed page kept (the gather / compress scratch is 32 KiB) */
 #define DC_ZR_ZERO 0xFFFFu           /* handle of an all-zero page: no storage */
 #define DC_ZR_NENT 512u              /* handles are below this */
+#define DC_ZR_BLOCK 2048u            /* block store unit: a handle takes ceil(len / DC_ZR_BLOCK) blocks */
 #define DC_ZR_META 14336u            /* block store metadata bytes (dc_zr_init): 192 zframes x 32 blocks x 2 + handles x 4 */
 
 /* src: 64 KiB, 4-byte aligned (may be read up to 4 bytes past its end: on the DC the next frame / a RAM mirror).
@@ -49,7 +50,9 @@ uint32_t dc_zr_reap(void);                                /* P1 frame of a zfram
 uint32_t dc_zr_frames(void);              /* pool frames in use as zframes (main RAM; VRAM zframes: dc_zr_vblocks) */
 uint32_t dc_zr_vblocks(uint32_t *total);  /* blocks in use in the VRAM zframes (src/mem/dc_zvram.c); *total = all of them */
 uint32_t dc_zr_free_blocks(void);         /* free blocks, VRAM zframes included */
-int dc_zr_compact(void);                  /* empty the emptiest pool zframe into the others (VRAM first); 1 = done (dc_zr_reap) */
+int dc_zr_compact(void);                  /* empty the emptiest pool zframe into the others (VRAM first); 1 = done (dc_zr_reap);
+                                           * 0 while a VRAM yield is emptying a zframe (dc_zr_excl) */
+int dc_zr_excl(void);                     /* 1 = a VRAM yield is emptying a zframe (dc_zr_vyield until it leaves / dc_zr_vabort) */
 /* VRAM zframes under texture pressure (i25, src/mem/dc_zvram.c via dc_vmem.c dc_vm_zv_yield; IRQs off): vyield empties
  * one and takes it out (its address; 0 + *need = blocks missing elsewhere, add pool zframes and call again; 0 + *need 0 =
  * none left), vabort drops the pending one, vadd puts one (back) in (0 = no slot). */

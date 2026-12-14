@@ -117,6 +117,84 @@ int main(int argc, char **argv) {
     int id = dc_vm_add_anon(VA, NPG * PGB);
     preg = id;
     CHECK("add", id >= 0 && reg[id].fsi && reg[id].apc, "id %d", id);
+    {   /* aged copies give way to frames (kept_frame), first on the empty pool (the 9-frame pool has room for 5 dense pages
+         * and their copies only before the other tests fill it): with a short cycle (rd16) and the aged copies' blocks + the
+         * free ones at ZC_SLACK, copies go (oldest first) until a zframe empties, its frame back to the pool; with a long
+         * cycle none goes; census and contents stay exact; then the fault path does it (zero-fill faults, no frame free) */
+        const uint32_t VA7 = 0x17000000u, NF = 5;
+        int fid = dc_vm_add_anon(VA7, NF * PGB), o;
+        #define FV(q_, w_) (((w_) & 7u) ? 0u : (((q_) + 1u) * 2654435761u ^ (w_) * 40503u) + 1u)   /* 16.4 KiB compressed (1 in 4: refused) */
+        for (uint32_t q = 0; fid >= 0 && q < NF; q++) { reg[fid].spx[q] = 255; for (uint32_t w = 0; w < 16384; w += 8) wrw(VA7 + q * PGB + 4 * w, FV(q, w)); }
+        o = irq_disable();
+        for (uint32_t q = 0; fid >= 0 && q < NF; q++) if (reg[fid].apt[q]) { unsigned i = fidx(reg[fid].apt[q]); fpin[i] = 0; zr_store(i, 1); }
+        tlb_flush_dyn();
+        irq_restore(o);
+        for (uint32_t q = 0; fid >= 0 && q < NF; q++) (void)rdw(VA7 + q * PGB + 64);   /* restored whole: copies kept */
+        o = irq_disable();
+        unsigned nk = 0;
+        for (unsigned i = 0; i < zn; i++) {
+            uint32_t own = fown[i];
+            if (own == NOWN || reg[own >> 16].kind != K_ANON || reg[own >> 16].ashift != 16 || !reg[own >> 16].czh) continue;
+            uint16_t h = reg[own >> 16].apt[own & 0xFFFFu] ? reg[own >> 16].czh[own & 0xFFFFu] : 0;
+            if (h && h != DC_ZR_ZERO) { fkt[i] = (uint16_t)(zs.stored - KEEP_AGE - 5u - i); nk++; }
+        }
+        int32_t rd0 = rd16;
+        rd16 = 20 * 16;                                  /* a long cycle (a load): every copy stays */
+        uint32_t kd2 = kfd, kc2 = zs.kcur;
+        int got2 = kept_frame();
+        uint32_t blk = dc_zr_free_blocks(), fb0 = blk, na0 = nafree, kf0 = kfr, kd0 = kfd, kc0 = zs.kcur, kb0 = zs.kbytes, zf0 = dc_zr_frames();
+        (void)kept_oldest(&blk);
+        rd16 = 0;                                        /* a short one (g84 DR: every restore within 16 stores) */
+        int feas = blk >= ZC_SLACK && zf0, got = kept_frame();
+        rd16 = rd0;
+        uint32_t sum = 0, cnt = 0;
+        for (unsigned i = 0; i < zn; i++) {
+            uint32_t own = fown[i];
+            if (own == NOWN || reg[own >> 16].kind != K_ANON || reg[own >> 16].ashift != 16 || !reg[own >> 16].czh) continue;
+            uint16_t h = reg[own >> 16].apt[own & 0xFFFFu] ? reg[own >> 16].czh[own & 0xFFFFu] : 0;
+            if (h && h != DC_ZR_ZERO) { cnt++; sum += zr_len(h); }
+        }
+        uint32_t na1 = nafree, zf1 = dc_zr_frames(), fb1 = dc_zr_free_blocks();
+        irq_restore(o);
+        printf("INFO kept frame: %u copies (%lu KiB) aged, free blocks %lu, reachable %lu: %s, %lu copies dropped, frames free %lu -> %lu, zframes %lu -> %lu, free blocks -> %lu\n",
+               nk, (unsigned long)(kb0 >> 10), (unsigned long)fb0, (unsigned long)blk, got ? "frame" : "none", (unsigned long)(kfd - kd0),
+               (unsigned long)na0, (unsigned long)na1, (unsigned long)zf0, (unsigned long)zf1, (unsigned long)fb1);
+        CHECK("kept_frame_long", !got2 && kd0 == kd2 && kc0 == kc2, "got %d dropped %lu", got2, (unsigned long)(kd0 - kd2));
+        CHECK("kept_frame", fid >= 0 && nk && feas && got && na1 > na0 && zf1 < zf0 && kfr == kf0 + 1u && kc0 - zs.kcur == kfd - kd0
+              && zs.kcur == cnt && zs.kbytes == sum, "fid %d copies %u feasible %d got %d frames %lu -> %lu zframes %lu -> %lu kfr %lu dropped %lu kcur %lu cnt %lu kbytes %lu sum %lu",
+              fid, nk, feas, got, (unsigned long)na0, (unsigned long)na1, (unsigned long)zf0, (unsigned long)zf1, (unsigned long)(kfr - kf0), (unsigned long)(kfd - kd0),
+              (unsigned long)zs.kcur, (unsigned long)cnt, (unsigned long)zs.kbytes, (unsigned long)sum);
+        int okf = fid >= 0;
+        for (uint32_t q = 0; okf && q < NF; q++) for (uint32_t w = 0; w < 16384 && okf; w++) okf &= rdw(VA7 + q * PGB + 4 * w) == FV(q, w);
+        o = irq_disable();
+        for (uint32_t q = 0; okf && q < NF; q++) if (reg[fid].apt[q]) { unsigned i = fidx(reg[fid].apt[q]); fpin[i] = 0; okf &= zr_store(i, 1) > 0; }
+        tlb_flush_dyn();
+        irq_restore(o);
+        for (uint32_t q = 0; okf && q < NF; q++) for (uint32_t w = 0; w < 16384 && okf; w++) okf &= rdw(VA7 + q * PGB + 4 * w) == FV(q, w);
+        CHECK("kept_frame_contents", okf, "fid %d", fid);
+        uint32_t kf1 = kfr, kd1 = kfd;                 /* the fault path: zero-fill faults with no frame free take aged copies */
+        const uint32_t VA8 = 0x18000000u, NZ = 6;
+        int zid = dc_vm_add_anon(VA8, NZ * PGB), okz = zid >= 0;
+        o = irq_disable();
+        for (unsigned i = 0; i < zn; i++) {
+            uint32_t own = fown[i];
+            if (own == NOWN || reg[own >> 16].kind != K_ANON || reg[own >> 16].ashift != 16 || !reg[own >> 16].czh) continue;
+            uint16_t h = reg[own >> 16].apt[own & 0xFFFFu] ? reg[own >> 16].czh[own & 0xFFFFu] : 0;
+            if (h && h != DC_ZR_ZERO) fkt[i] = (uint16_t)(zs.stored - KEEP_AGE - 5u - i);
+        }
+        uint32_t kc1 = zs.kcur;
+        rd16 = 0;                                        /* a short cycle */
+        irq_restore(o);
+        for (uint32_t q = 0; okz && q < NZ; q++) wrw(VA8 + q * PGB + 4 * q, 0xC0DE0000u + q);   /* back to back: the evictor does not run */
+        rd16 = rd0;
+        for (uint32_t q = 0; okz && q < NZ; q++) okz &= rdw(VA8 + q * PGB + 4 * q) == 0xC0DE0000u + q;
+        for (uint32_t q = 0; okf && q < NF; q++) for (uint32_t w = 0; w < 16384 && okf; w++) okf &= rdw(VA7 + q * PGB + 4 * w) == FV(q, w);
+        printf("INFO kept frame on faults: %lu frames from %lu aged copies (of %lu)\n", (unsigned long)(kfr - kf1), (unsigned long)(kfd - kd1), (unsigned long)kc1);
+        CHECK("fault_kept_frame", okz && okf && kfr > kf1, "VA8 ok %d VA7 ok %d frames %lu", okz, okf, (unsigned long)(kfr - kf1));
+        if (zid >= 0) dc_vm_anon_release(VA8, NZ * PGB);
+        if (fid >= 0) dc_vm_anon_release(VA7, NF * PGB);
+        #undef FV
+    }
     {   /* dc_vm_peek want sets: line ranges (xw_add / xc_line), merged at the smallest gap past XWR */
         static xw_t w;
         static uint8_t in[2048];
@@ -291,13 +369,22 @@ int main(int argc, char **argv) {
         kh = reg[id].czh[P];
         CHECK("patch_full", !reg[id].apt[P] && kh && kh != DC_ZR_ZERO && !pth[kh], "czh %u pth %u", kh, kh && kh != DC_ZR_ZERO ? pth[kh] : 0);
         CHECK("patch_contents3", PVERIFY(), "-");
+        uint32_t held0 = 0, pt0;                         /* the count now: how many patches survive pverify's restores below
+                                                         * depends on the evictor's timing (a longer census printf: 32 -> 0) */
+        {
+            int o_ = irq_disable();
+            for (unsigned h = 1; h < DC_ZR_NENT; h++) held0 += pth[h] != 0;
+            pt0 = zs.ptcur;
+            irq_restore(o_);
+        }
         printf("INFO patches: stores %lu held %lu failed %lu, kchg", (unsigned long)zs.ptst, (unsigned long)zs.ptcur, (unsigned long)zs.ptfail);
         for (unsigned k = 0; k <= NSUBB; k++) printf(" %lu", (unsigned long)kchg[k]);
         printf("\n");
         CHECK("pressure_contents", pverify(), "-");
         uint32_t held = 0;
         for (unsigned h = 1; h < DC_ZR_NENT; h++) held += pth[h] != 0;
-        CHECK("patch_count", held == zs.ptcur && zs.ptcur > 0, "held %lu ptcur %lu", (unsigned long)held, (unsigned long)zs.ptcur);
+        CHECK("patch_count", held0 == pt0 && pt0 > 0 && held == zs.ptcur, "before pverify held %lu ptcur %lu, after held %lu ptcur %lu",
+              (unsigned long)held0, (unsigned long)pt0, (unsigned long)held, (unsigned long)zs.ptcur);
         dc_vm_anon_release(pa, PGB);
         held = 0;
         for (unsigned h = 1; h < DC_ZR_NENT; h++) held += pth[h] != 0;

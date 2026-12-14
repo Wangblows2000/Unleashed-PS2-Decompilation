@@ -669,7 +669,7 @@ void dc_lz_decompress_n(const uint8_t *src, uint32_t n, uint8_t *dst, uint32_t b
  * VRAM zframes (src/mem/dc_zvram.c, registered by dc_zr_init) are filled before any pool zframe, are never reaped (they
  * are not pool frames) and are only reached through zb_put / zb_get: no direct pointer (dc_zr_ptr NULL). i25: under
  * texture pressure one leaves the store (dc_zr_vyield: emptied into the others first) and comes back later (dc_zr_vadd). */
-#define ZB 2048u
+#define ZB DC_ZR_BLOCK
 #define ZBPF 32u
 #define NZF 192
 #define NENT DC_ZR_NENT
@@ -813,8 +813,10 @@ static void zf_empty(int z) {                            /* zexcl == z: its bloc
         }
     }
 }
-int dc_zr_compact(void) {
+int dc_zr_excl(void) { return zexcl >= 0; }
+int dc_zr_compact(void) {                 /* never inside a yield's exclusion: its blocks would move into the leaving zframe */
     int z = -1;
+    if (zexcl >= 0) return 0;
     for (int k = 0; k < NZF; k++) if (zfp[k] && !zfv[k] && zfn[k] < ZBPF && (z < 0 || zfn[k] > zfn[z])) z = k;
     if (z < 0 || bfree - zfn[z] < ZBPF - zfn[z]) return 0;
     zexcl = z;
