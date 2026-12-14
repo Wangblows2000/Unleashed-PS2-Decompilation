@@ -18,6 +18,8 @@
 # EE newlib/fdlibm, identified from disassembly (argument use, loop shape, constants); same C signatures on SH-4 newlib.
 0x0067E998 memchr   # a0 buf, a1 byte, a2 count; quad pxor/psubb scan, returns ptr or 0
 0x0067EA78 memcmp   # quad compare then byte loop, returns byte difference
+0x00680CC0 setjmp   # EE newlib setjmp: sq s0-s7 fp, swc1 f24-f31, sq sp ra into a0, v0 = 0 (show_asm.py 0x00680CC0). Decomp C callers (sqstd_rex_compile 0x0015BE80); translated call sites get it inline (tools/mips2c.py SETJMP)
+0x00680D18 dc_mips_longjmp   # EE newlib longjmp: lq s0-s7 fp, lwc1 f24-f31, lq sp ra from a0, v0 = a1 ?: 1, jr ra (show_asm.py 0x00680D18). src/platform/dc_mips_rt.c
 0x00681700 strchr   # NUL-terminated scan, returns ptr if byte==c else 0
 0x006819D8 strcpy   # copies until NUL, returns original dst
 0x00681AF0 strlen   # zero-byte detect scan, returns end-start

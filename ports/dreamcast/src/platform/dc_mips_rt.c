@@ -12,6 +12,22 @@
 #include <arch/arch.h>
 #include <kos/irq.h>
 #include <kos/thread.h>
+#include <setjmp.h>
+/* EE newlib setjmp 0x00680CC0 / longjmp 0x00680D18 (sq s0-s7/fp, swc1 f24-f31, sq sp/ra; longjmp returns a1, 0 -> 1).
+ * Translated, setjmp stored its own zeroed register locals and longjmp returned to its caller, so every Squirrel
+ * compile error (SQCompiler::Error 0x00126960 -> longjmp) fell through into the compiler, which then popped its
+ * target stack past empty and faulted (stage 0x0D, build-sweep). Now: tools/mips2c.py emits a native setjmp at each
+ * translated call site (in the caller's own frame; the caller's s0-s7/fp/sp/ra/f24-f31 restored on the second return
+ * as the EE longjmp does), decomp C callers (sqstd_rex_compile 0x0015BE80) link to newlib setjmp, and longjmp is this
+ * function (src/game/sdk_map.txt). The native jmp_buf lives in the game's own buffer (EE: 208 bytes, rex: 0xD0
+ * allocated). dc_mips_ljval hands the value to translated sites (a C setjmp result may only be tested). */
+_Static_assert(sizeof(jmp_buf) <= 208, "native jmp_buf must fit in the EE jmp_buf");
+volatile uint32_t dc_mips_ljval;
+void *const dc_mips_setjmp_ref = (void *)setjmp;   /* links newlib setjmp for the sdk_map alias */
+uint32_t dc_mips_longjmp(uint32_t buf, uint32_t val) {
+    dc_mips_ljval = val ? val : 1;
+    longjmp(*(jmp_buf *)(uintptr_t)buf, (int)dc_mips_ljval);
+}
 void mips_bad_jump(const char *fn, uint32_t target) {
     printf("GAME: bad computed jump in %s to %08x\n", fn, (unsigned)target);
     arch_exit();

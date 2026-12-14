@@ -1,0 +1,58 @@
+# Cutscene -> gameplay transition 2 (stability gate, MOVIES=0 dev GDI; full-length video-only dummy movies): the LOAD
+# route into the same story hand-over as newgame_to_play.pad. Needs the VMU that newgame_to_play.pad leaves behind
+# (SYS data + the DATA:1 file saved right before the story movie): run both against one system dir, new game first.
+# AUTO_LOAD loads SYS -> attract -> title -> Start Game -> SELECT FILE -> DATA:1 -> A loads the file (MLoad) -> story
+# movie M0_06 (MMovie, mode 13, 181.5 s) -> MOVIE END -> MAdventure (Apotos day: TWN/MYK_DAY.ADX) with the first Chip
+# talk scene -> 40 A taps through the talk -> 20 s of stick forward.
+#   python3 tools/input/run_script.py tests/movie/newgame_to_play.pad <GDI> --out RUN1 --system SYS --wall 2400 --png-every 1200
+#   python3 tools/input/run_script.py tests/movie/loadgame_to_play.pad <GDI> --out RUN2 --system SYS --wall 2400 --png-every 1200
+set timeout 3600
+expect_absent "HEAP EXHAUSTED"
+expect_absent "FATAL out of ANON frames"
+expect_absent /^GAME: MISSING/
+expect_absent /^GAME: computed call to PS2 code .* not linked/
+expect_absent /^GAME: PS2 instruction/
+expect_absent /^FAULT:/
+expect_absent "UNLEASHED-DC: exit -> halted"
+expect "MMU check ok"
+expect "MOVIE END PS2_MOV/MOVIE1/M0_06"
+expect "TWN/MYK_DAY.ADX"
+trace 0x0087099C mode
+trace 0x00874524 updates
+wait_serial "psmem: mapped" 1800
+wait_mode autoload 5400
+press_until A mode attract|title every 120 timeout 5400
+press_until START mode title every 60 timeout 7200
+wait_mem 0x00872CAC,0x40 == 3 1800
+wait_mem 0x00872CAC,0x80 >= 660 3000
+wait_mode title 1800
+press_until START mode savemain every 60 timeout 1200
+mark start game: left MTitle
+png file_select
+press_until A mode movie every 90 timeout 7200
+mark bench:movie_start
+png movie_start
+wait 6000
+png movie_100s
+wait_serial "MOVIE END PS2_MOV/MOVIE1/M0_06" 7200
+mark bench:movie_end
+wait_mode adventure 3600
+mark bench:loaded
+png town_00
+repeat 20 press A 20 25
+wait 30
+png talk_a20
+repeat 20 press A 20 25
+wait 600
+png talk_a40
+mark bench:run_start
+stick 0 -128
+wait 600
+png run_10s
+wait 600
+png run_20s
+stick 0 0
+mark bench:run_end
+wait 120
+png end
+end
