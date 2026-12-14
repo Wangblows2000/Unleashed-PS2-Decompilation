@@ -140,3 +140,24 @@ uint32_t __wrap_func_000E48A0(GF_ARGS) {
     return v0;
 }
 #endif
+
+/* func_001FF1D0 (a, b): KeyTable pair test (decomp src/gameplay/s174_func_001FF1D0.cpp): table = *gp-0x4FE0
+ *   {?, n, entries}, entry 32 B = two bitset<128>; func_001FF6F0 indexes with a range check (i >= n: fprintf + abort),
+ *   then (entry[b].first & entry[a].second).any() (func_001FF5E0 AND, func_001FF6B0 any). Native: 4 word ANDs; an
+ *   index out of range runs the original (its error path).
+ * func_001EF830 (self, a, b): pair filter on top of it (decomp t02_func_001EF830.cpp): 0 if a or b is 1, else
+ *   test(a, b) || test(b, a). b57 DR PROF: 1EF830 + 1FF1D0 + 1FF6F0 = 0.6 ms/frame. */
+#define KT_TABLE 0x00872F90u
+uint32_t __real_func_001FF1D0(uint32_t a, uint32_t b);
+uint32_t __wrap_func_001FF1D0(uint32_t a, uint32_t b) {
+    const uint32_t t = GF_U32(KT_TABLE), n = GF_U32(t + 4), d = GF_U32(t + 8);
+    if (a >= n || b >= n) return __real_func_001FF1D0(a, b);
+    const uint32_t *p = (const uint32_t *)(uintptr_t)(d + (a << 5)) + 4, *q = (const uint32_t *)(uintptr_t)(d + (b << 5));
+    return ((p[0] & q[0]) | (p[1] & q[1]) | (p[2] & q[2]) | (p[3] & q[3])) != 0;
+}
+uint32_t __wrap_func_001EF830(uint32_t self, uint32_t a, uint32_t b) {
+    (void)self;
+    if (a == 1 || b == 1) return 0;
+    if (__wrap_func_001FF1D0(a, b)) return 1;
+    return __wrap_func_001FF1D0(b, a);
+}

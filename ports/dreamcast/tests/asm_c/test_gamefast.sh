@@ -10,7 +10,7 @@ cd "$(dirname "$0")/../.."
 PY=${GAMELINK_PY:-$HOME/src/venv/bin/python}
 if [ ! -e ../../orig/SLUS_218.46 ] || [ ! -x $PY ]; then echo "test_gamefast: SKIP (no ../../orig/SLUS_218.46 or $PY)"; exit 0; fi
 T=$(mktemp -d); trap 'rm -rf $T' EXIT
-for a in 001FF820 001FF930 001FF940 001FF9A0 001E8710 002003A0 0028A8B0; do
+for a in 001FF820 001FF930 001FF940 001FF9A0 001E8710 002003A0 0028A8B0 001EF830 001FF1D0 001FF6F0 001FF5E0 001FF6B0; do
   $PY tools/bin2asm.py $a > $T/a_$a.cpp
 done
 cp ../../src/asm/asm_func_000E48A0.cpp $T/a_000E48A0.cpp
@@ -34,3 +34,4 @@ neg() {   # neg NAME SED-EXPR: the mutant must fail
 neg "comparator reads b" 's/return (a\[\([0-3]\)\] & (x\([0-3]\) & -x[0-3])) != 0;/return (b[\1] \& (x\2 \& -x\2)) != 0;/'
 neg "tint lane rounding" 's/0x00010001u/0x00000001u/'
 neg "task walk ignores 0x20" 's/if (!(fl \& 0x20) \&\& s1) {/if (s1) {/'
+neg "pair filter one-way" 's/if (__wrap_func_001FF1D0(a, b)) return 1;/return __wrap_func_001FF1D0(a, b);/'

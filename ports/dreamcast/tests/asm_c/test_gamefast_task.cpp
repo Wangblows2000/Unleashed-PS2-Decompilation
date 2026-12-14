@@ -3,15 +3,15 @@
  * stub (slot, all 16 argument registers, the wide-resolve upper halves) whose scripted effects (flag changes, child
  * destroy = unlink, child spawn, pause bits, may-update result) are a pure function of the call's position and
  * arguments, so both runs evolve alike exactly when they make the same calls. Compared: call traces, the PS2 memory
- * window, the return value. PS2 addresses: the window 0x00800000-0x01100000 is mapped at its own address. */
+ * window, the return value. PS2 addresses: the window 0x00700000-0x01100000 is mapped at its own address. */
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/mman.h>
 typedef uint8_t u8; typedef uint32_t u32; typedef uint64_t u64; typedef float f32;
-#define WLO 0x00800000u
-#define WSZ 0x00900000u
+#define WLO 0x00700000u
+#define WSZ 0x00A00000u
 #define TASK_MAIN 0x00872CD8u
 #define TASK_DEPTH 0x00872CE0u
 #define TASK_INIT 0x00872C48u
@@ -161,5 +161,53 @@ int test_task(void) {
         }
     }
     printf("func_000E48A0: %ld walks (%ld virtual calls), %ld mismatches\n", runs, calls, bad);
+    return bad != 0;
+}
+
+/* ---- func_001FF1D0 (KeyTable pair test) and func_001EF830 (pair filter): translated originals (FF6F0 index check,
+ * FF5E0 bitset AND, FF6B0 any) vs native on random tables, every in-range pair, out-of-range indices (error path;
+ * run after test_task, which maps the window) ---- */
+extern "C" {
+extern int h_trap;
+u32 func_001FF1D0(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
+u32 func_001EF830(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
+u32 __wrap_func_001FF1D0(u32 a, u32 b);
+u32 __wrap_func_001EF830(u32 self, u32 a, u32 b);
+u32 __real_func_001FF1D0(u32 a, u32 b) { return func_001FF1D0(a, b, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0); }
+}
+#define KT_TABLE 0x00872F90u
+#define KT_OBJ 0x00873000u    /* {?, n, data} */
+#define KT_DATA 0x00900000u
+int test_ktable(void) {
+    long bad = 0, n_ = 0;
+    M32(0x0077F760) = 0x0077F800;   /* error path: the stderr FILE pointer word func_001FF6F0 reads */
+    for (u32 seed = 1; seed <= 400; seed++) {
+        seedv = seed * 0x2545F4914F6CDD1Dull;
+        const u32 n = 1 + hsh(seed, 1) % 64;
+        M32(KT_TABLE) = KT_OBJ; M32(KT_OBJ + 4) = n; M32(KT_OBJ + 8) = KT_DATA;
+        for (u32 i = 0; i < (n + 4) * 8; i++) {   /* dense or sparse masks (a bit in 1 word of 8), past n too */
+            const u32 h = hsh(seed, 100 + i);
+            M32(KT_DATA + 4 * i) = (seed & 1) ? h : ((h & 7) == 0 ? 1u << (h >> 27) : 0);
+        }
+        for (u32 a = 0; a < n + 2; a++)
+            for (u32 b = 0; b < n + 2; b++) {
+                const u32 aa = a == n + 1 ? 0xFFFFFFFFu : a, bb = b == n + 1 ? 0x80000000u : b;
+                h_sp = 0;
+                const int t0 = h_trap;
+                const u32 r0 = func_001FF1D0(aa, bb, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+                const int t1 = h_trap;
+                const u32 r1 = __wrap_func_001FF1D0(aa, bb);
+                const int t2 = h_trap;
+                const u32 e0 = func_001EF830(0x1234u, aa, bb, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+                const int t3 = h_trap;
+                const u32 e1 = __wrap_func_001EF830(0x1234u, aa, bb);
+                const int t4 = h_trap;
+                n_ += 2;
+                if ((r0 != r1 || e0 != e1 || t1 - t0 != t2 - t1 || t3 - t2 != t4 - t3) && bad++ < 6)
+                    printf("1FF1D0/1EF830 MISMATCH seed %u a %08x b %08x: pair %u/%u filter %u/%u traps %d/%d %d/%d\n", seed,
+                           aa, bb, r0, r1, e0, e1, t1 - t0, t2 - t1, t3 - t2, t4 - t3);
+            }
+    }
+    printf("func_001FF1D0 / func_001EF830: %ld checks, %ld mismatches\n", n_, bad);
     return bad != 0;
 }
