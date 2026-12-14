@@ -161,3 +161,48 @@ uint32_t __wrap_func_001EF830(uint32_t self, uint32_t a, uint32_t b) {
     if (__wrap_func_001FF1D0(a, b)) return 1;
     return __wrap_func_001FF1D0(b, a);
 }
+
+/* Broadphase sweep-and-prune endpoint lists (bin2asm; caller func_0060D270): a list is {data, s32 n, cap (low 30
+ * bits)} of n {u16 key, u16 id} entries, sorted by key between sentinels.
+ * func_0060C890 (list, -, id, lo, hi, &lo_index, &hi_index): n += 2 (grow first through func_005483E0 (list,
+ *   max(2 cap, n + 2), 4) when cap < n + 2); from the old last entry down, entries with key >= hi move up 2 slots, hi
+ *   goes in (&hi_index = its index + 1 below); then entries below it with key > lo move up 1 slot, lo goes in;
+ *   &hi_index = slot + 2, &lo_index = slot + 1 (slot = signed byte offset / 4). Returns the grow call's v0, else 0.
+ * func_0060CB60 (-, records, count, bounds): per 16-byte record, each of its 6 u16 endpoint indices += the number of
+ *   the two matching insert positions (bounds[i] - 1 or - 2) below it (32-bit difference sign bits). Returns 0.
+ * Both as the translation: same loads / stores in the same order. b57 DR PROF: 0.63 + 0.35 ms/frame. */
+uint32_t func_005483E0(GF_ARGS);
+uint32_t __wrap_func_0060C890(GF_ARGS) {
+    uint32_t v0 = 0;
+    const uint32_t cap = GF_W32(a0 + 8) & 0x3FFFFFFFu;
+    const int32_t n2 = (int32_t)GF_W32(a0 + 4) + 2;
+    if ((int32_t)cap < n2) {
+        int32_t nc = (int32_t)(cap << 1);
+        if (!(n2 < nc)) nc = n2;
+        v0 = func_005483E0(a0, (uint32_t)nc, 4, a3, t0, t1, t2, t3, f12, f13, f14, f15, f16, f17, f18, f19);
+    }
+    GF_W32(a0 + 4) = (uint32_t)n2;
+    uint32_t p = GF_W32(a0) + ((uint32_t)(n2 - 3) << 2);
+    const uint32_t hi = t0 & 0xFFFF, lo = a3 & 0xFFFF;
+    if (!(GF_W16(p) < hi))
+        do { GF_W16(p + 8) = GF_W16(p); GF_W16(p + 10) = GF_W16(p + 2); p -= 4; } while (!(GF_W16(p) < hi));
+    GF_W16(p + 10) = (uint16_t)a2; GF_W16(p + 8) = (uint16_t)t0;
+    GF_W16(t2) = (uint16_t)((int32_t)(p - GF_W32(a0)) / 4 + 2);
+    if (lo < GF_W16(p))
+        do { GF_W16(p + 4) = GF_W16(p); GF_W16(p + 6) = GF_W16(p + 2); p -= 4; } while (lo < GF_W16(p));
+    GF_W16(p + 4) = (uint16_t)a3; GF_W16(p + 6) = (uint16_t)a2;
+    GF_W16(t1) = (uint16_t)((int32_t)(p - GF_W32(a0)) / 4 + 1);
+    return v0;
+}
+#define GF_ADJ(o, A, B) do { const uint32_t f_ = GF_W16(r + (o)); \
+    GF_W16(r + (o)) = (uint16_t)(f_ + (((A) - f_) >> 31) + (((B) - f_) >> 31)); } while (0)
+uint32_t __wrap_func_0060CB60(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3) {
+    const uint32_t x0 = (GF_W16(a3) - 1u) & 0xFFFF, y1 = (GF_W16(a3 + 2) - 1u) & 0xFFFF, x2 = (GF_W16(a3 + 4) - 2u) & 0xFFFF,
+                   y3 = (GF_W16(a3 + 6) - 2u) & 0xFFFF, z4 = (GF_W16(a3 + 8) - 1u) & 0xFFFF, z5 = (GF_W16(a3 + 10) - 2u) & 0xFFFF;
+    const uint32_t end = a1 + (a2 << 4);
+    (void)a0;
+    for (uint32_t r = a1; r < end; r += 16) {
+        GF_ADJ(8, z4, z5); GF_ADJ(0, x0, x2); GF_ADJ(10, z4, z5); GF_ADJ(4, x0, x2); GF_ADJ(2, y1, y3); GF_ADJ(6, y1, y3);
+    }
+    return 0;
+}

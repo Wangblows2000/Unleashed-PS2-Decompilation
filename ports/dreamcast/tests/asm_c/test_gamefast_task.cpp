@@ -124,10 +124,13 @@ static u8 snapG[GSZ], snapH[0x100000], memG[GSZ], memH[0x100000];
 static void save(u8 *g, u8 *h, u32 htop) { memcpy(g, (void *)(uintptr_t)GLO, GSZ); memcpy(h, (void *)(uintptr_t)HEAP, htop - HEAP); }
 static void load(const u8 *g, const u8 *h, u32 htop) { memcpy((void *)(uintptr_t)GLO, g, GSZ); memcpy((void *)(uintptr_t)HEAP, h, htop - HEAP); }
 static u32 trA[1 << 20], ntrA;
-int test_task(void) {
+int map_window(void) {   /* before test_task / test_ktable / test_sap */
     if (mmap((void *)(uintptr_t)WLO, WSZ, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED_NOREPLACE, -1, 0) != (void *)(uintptr_t)WLO) {
-        printf("test_task: cannot map the PS2 window at %08x\n", WLO); return 1;
+        printf("test_gamefast: cannot map the PS2 window at %08x\n", WLO); return 1;
     }
+    return 0;
+}
+int test_task(void) {
     for (u32 k = 0; k < 8; k++) for (u32 s = 8; s <= 0x1C; s += 4) M32(VTB + k * 0x40 + s) = 0x00100000u | s;
     long bad = 0, runs = 0, calls = 0;
     for (u32 seed = 1; seed <= 4000; seed++) {
@@ -209,5 +212,86 @@ int test_ktable(void) {
             }
     }
     printf("func_001FF1D0 / func_001EF830: %ld checks, %ld mismatches\n", n_, bad);
+    return bad != 0;
+}
+
+/* ---- func_0060C890 (endpoint pair insert) and func_0060CB60 (record index fix-up): translated originals vs native on
+ * random sorted endpoint lists with sentinels (key 0 first, 0xFFFF last), lists at capacity (the grow stub
+ * func_005483E0 records its arguments and moves the data to a new block), random record arrays / bounds ---- */
+extern "C" {
+u32 func_0060C890(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
+u32 func_0060CB60(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
+u32 __wrap_func_0060C890(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
+u32 __wrap_func_0060CB60(u32 a0, u32 a1, u32 a2, u32 a3);
+static u32 grow_top;
+u32 func_005483E0(u32 a0, u32 a1, u32 a2, u32 a3, u32 t0, u32 t1, u32 t2, u32 t3, f32 f12, f32, f32, f32, f32, f32, f32, f32) {
+    T(0x6E0 << 16); T(a0); T(a1); T(a2); T(a3); T(t0); T(t1); T(t2); T(t3); T(fbits(f12));
+    const u32 nd = grow_top; grow_top += a1 * a2 + 16;
+    memcpy((void *)(uintptr_t)nd, (void *)(uintptr_t)M32(a0), (M32(a0 + 8) & 0x3FFFFFFFu) * 4);
+    M32(a0) = nd; M32(a0 + 8) = (M32(a0 + 8) & 0xC0000000u) | a1;
+    return nd ^ 0x5A5A;
+}
+}
+#define SAP_LIST 0x00874000u
+#define SAP_OUT 0x00874100u
+#define SAP_DATA 0x00A00000u   /* .. 0x00A80000 list data, grown blocks after it */
+#define SAP_REC 0x00B00000u
+#define SAP_RSZ 0x00010000u
+#define SAP_LSZ 0x00100000u
+static u8 sapA[SAP_LSZ], sapS[SAP_LSZ], recA[SAP_RSZ], recS[SAP_RSZ];
+int test_sap(void) {
+    long bad = 0, n_ = 0;
+    for (u32 seed = 1; seed <= 20000; seed++) {
+        seedv = seed * 0xD1B54A32D192ED03ull;
+        /* list: n entries, keys sorted in [1, 0xFFFE] between sentinels 0 / 0xFFFF; capacity n (grow) or more */
+        const u32 n = 2 + hsh(seed, 1) % 300, cap = (hsh(seed, 2) & 3) ? n + 2 + hsh(seed, 3) % 8 : n + (hsh(seed, 3) & 1);
+        memset((void *)(uintptr_t)SAP_DATA, 0, SAP_LSZ);
+        M32(SAP_LIST) = SAP_DATA; M32(SAP_LIST + 4) = n; M32(SAP_LIST + 8) = cap | (hsh(seed, 4) & 0xC0000000u);
+        const u32 span = 1 + hsh(seed, 5) % 0xFFFD;
+        u32 k = 0;
+        for (u32 i = 0; i < n; i++) {
+            if (i == 0) k = 0; else if (i == n - 1) k = 0xFFFF;
+            else { k += hsh(seed, 10 + i) % (2 * span / n + 1); if (k > 0xFFFE) k = 0xFFFE; if (k < 1) k = 1; }
+            M16(SAP_DATA + 4 * i) = (uint16_t)k; M16(SAP_DATA + 4 * i + 2) = (uint16_t)hsh(seed, 5000 + i);
+        }
+        u32 lo = 1 + hsh(seed, 6) % 0xFFFE, hi = 1 + hsh(seed, 7) % 0xFFFE;
+        if (lo > hi) { u32 t = lo; lo = hi; hi = t; }
+        if (hsh(seed, 8) % 5 == 0) { const u32 j = 1 + hsh(seed, 9) % (n - 1); lo = hi = M16(SAP_DATA + 4 * (j < n - 1 ? j : 1)); }
+        if (lo == 0) lo = hi = 1;
+        const u32 id = hsh(seed, 11) & 0xFFFF, a3 = lo | (hsh(seed, 12) & 0xFFFF0000u), t0 = hi | (hsh(seed, 13) & 0xFFFF0000u);
+        M32(SAP_OUT) = 0xEEEEEEEEu;
+        memcpy(sapS, (void *)(uintptr_t)SAP_DATA, SAP_LSZ);
+        const u32 l0 = M32(SAP_LIST), l1 = M32(SAP_LIST + 4), l2 = M32(SAP_LIST + 8);
+        u32 rv[2], lst[2][3], outv[2];
+        for (int v = 0; v < 2; v++) {
+            memcpy((void *)(uintptr_t)SAP_DATA, sapS, SAP_LSZ);
+            M32(SAP_LIST) = l0; M32(SAP_LIST + 4) = l1; M32(SAP_LIST + 8) = l2; M32(SAP_OUT) = 0xEEEEEEEEu;
+            grow_top = SAP_DATA + 0x80000; ntr = 0; h_sp = 0;
+            rv[v] = (v ? __wrap_func_0060C890 : func_0060C890)(SAP_LIST, 0x77u, id | (hsh(seed, 14) & 0xFFFF0000u), a3, t0,
+                                                               SAP_OUT, SAP_OUT + 2, 0x99u, 0.5f, 1.5f, 2.5f, 3.5f, 4.5f, 5.5f, 6.5f, 7.5f);
+            lst[v][0] = M32(SAP_LIST); lst[v][1] = M32(SAP_LIST + 4); lst[v][2] = M32(SAP_LIST + 8); outv[v] = M32(SAP_OUT);
+            if (!v) { memcpy(sapA, (void *)(uintptr_t)SAP_DATA, SAP_LSZ); memcpy(trA, tr, ntr * 4); ntrA = ntr; }
+        }
+        n_++;
+        if ((rv[0] != rv[1] || memcmp(lst[0], lst[1], 12) || outv[0] != outv[1] || memcmp(sapA, (void *)(uintptr_t)SAP_DATA, SAP_LSZ) ||
+             ntrA != ntr || memcmp(trA, tr, ntr * 4)) && bad++ < 6)
+            printf("60C890 MISMATCH seed %u: v0 %08x/%08x out %08x/%08x n %u/%u\n", seed, rv[0], rv[1], outv[0], outv[1], lst[0][1], lst[1][1]);
+        /* records: random u16 indices, random bounds (0 and 1 included: wrap to 0xFFFF / 0xFFFE) */
+        const u32 cnt = hsh(seed, 20) % 200;
+        for (u32 i = 0; i < SAP_RSZ / 4; i++) M32(SAP_REC + 4 * i) = hsh(seed, 30 + i) % 5 == 0 ? hsh(seed, 90000 + i) : (hsh(seed, 30 + i) & 0x01FF01FFu);
+        for (u32 i = 0; i < 6; i++) { const u32 h = hsh(seed, 40 + i); M16(SAP_OUT + 0x10 + 2 * i) = (uint16_t)((h & 3) == 0 ? (h >> 8) % 3 : (h >> 8) % 0x220); }
+        memcpy(recS, (void *)(uintptr_t)SAP_REC, SAP_RSZ);
+        u32 rr[2];
+        for (int v = 0; v < 2; v++) {
+            memcpy((void *)(uintptr_t)SAP_REC, recS, SAP_RSZ); h_sp = 0;
+            rr[v] = v ? __wrap_func_0060CB60(0x55u, SAP_REC + 16, cnt, SAP_OUT + 0x10)
+                      : func_0060CB60(0x55u, SAP_REC + 16, cnt, SAP_OUT + 0x10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+            if (!v) memcpy(recA, (void *)(uintptr_t)SAP_REC, SAP_RSZ);
+        }
+        n_++;
+        if ((rr[0] != rr[1] || memcmp(recA, (void *)(uintptr_t)SAP_REC, SAP_RSZ)) && bad++ < 6)
+            printf("60CB60 MISMATCH seed %u count %u\n", seed, cnt);
+    }
+    printf("func_0060C890 / func_0060CB60: %ld cases, %ld mismatches\n", n_, bad);
     return bad != 0;
 }

@@ -109,16 +109,19 @@ static void test_28a8b0(void) {
     for (int t = 0; t < 4000; t++) tint_case(rnd() | rnd() << 16, (int)(rnd() & 1), (int)(rnd() % 65), (int)(rnd() & 1), (int)(rnd() & 1));
 }
 
-int test_task(void), test_ktable(void);   /* test_gamefast_task.cpp: func_000E48A0; func_001FF1D0 / func_001EF830 */
+int map_window(void), test_task(void), test_ktable(void), test_sap(void);   /* test_gamefast_task.cpp */
 int main(void) {
-    test_1ff820();
+    const char *only = getenv("GF_ONLY");   /* negative controls: run only the test of the mutated function */
+#define RUN(x) (!only || strstr(only, x))
+    if (RUN("1ff820")) test_1ff820();
     long n1 = n, b1 = bad;
     printf("func_001FF820: %ld comparisons, %ld mismatches\n", n1, b1);
-    test_28a8b0();
+    if (RUN("28a8b0")) test_28a8b0();
     printf("func_0028A8B0: %ld checks, %ld mismatches\n", n - n1, bad - b1);
     if (h_trap) printf("range-check trap reached %d times\n", h_trap);
     const int ht = h_trap;
-    const int tb = test_task() | test_ktable();
+    int tb = map_window();
+    if (!tb) tb = (RUN("task") ? test_task() : 0) | (RUN("ktable") ? test_ktable() : 0) | (RUN("sap") ? test_sap() : 0);
     h_trap = ht;   /* test_ktable's out-of-range cases reach the fprintf / abort stubs by design (counted equal there) */
     printf("test_gamefast: %s\n", bad || h_trap || tb ? "FAIL" : "PASS");
     return bad || h_trap || tb;
