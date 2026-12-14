@@ -108,8 +108,9 @@ int dc_vm_owns(uint32_t va);                           /* va lies in a DIRECT or
 int dc_vm_resident(uint32_t va);                       /* PAGED page of va is resident in a frame (diagnostics/tests) */
 /* Pin (on) / unpin (off) the frames of the resident PAGED pages in [va, va+size): the clock never takes a pinned frame.
  * Returns the pages pinned / released; a page that is not resident is skipped (touch it, then pin again). At most
- * nframes - DC_VM_PIN_SPARE frames are pinned at a time (the rest serve the other .cold and overlay pages). */
-#define DC_VM_PIN_SPARE 12u
+ * nframes - DC_VM_PIN_SPARE frames are pinned at a time (the rest serve the other .cold and overlay pages). 10 (i16):
+ * with 32 frames 22 pin = the gameplay cluster (~18 pages), its VU1 microcode (2) and the overlay hot pages (1-2). */
+#define DC_VM_PIN_SPARE 10u
 int dc_vm_pin(uint32_t va, uint32_t size, int on);
 
 /* fatal (unserviceable) fault report. Without a hook: printed, then arch_abort(). A hook (tests) that returns

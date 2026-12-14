@@ -226,12 +226,13 @@ build/obj/vu1/%.o: build/vu1/gen/%.c src/platform/dc_vu1_rt.h src/platform/dc_vu
 # (src/mem/tools/coldlz.c, "CLZ1": LZ4-format pages decoded in place, 1.39x; a page-in reads only its compressed
 # sectors into the frame and decodes them there, src/mem/dc_lzp.c; docs/MEMORY_FIT.md sections 12b, 18-19).
 # Pinned set (never paged, tests/mem/pinned.py, docs/MEMORY_FIT.md section 8) from the current link, never a stale
-# list. build/pinned.txt starts as a copy of src/mem/pinned.txt. After every link, PINCHECK runs the link's own
+# list. build/pinned.txt is a copy of src/mem/pinned.txt (again whenever that changes: an order-only copy kept each tree's
+# first seed, so trees linked different layouts: g67 Deck 747 names, seed 1201). After every link, PINCHECK runs the link's own
 # analysis (PS2 closure cached in build/pinned_ps2.pkl: ~8 s unless pinned.py, the inventory or the linked function
 # set changed, then ~60 s). If a function that must stay resident landed in .cold, it rewrites build/pinned.txt
 # with the link's set (exit 3) and the recipe regenerates cold.ld and relinks once. The set depends only on the
 # objects, so the second link converges; a second miss fails the build and removes the ELF.
-build/pinned.txt: | src/mem/pinned.txt
+build/pinned.txt: src/mem/pinned.txt
 	cp src/mem/pinned.txt $@
 COLDSPLIT = python3 tests/mem/coldsplit.py build/game/objs.list build/hot_eff.txt build/cold.ld --objdir build/obj/vu1 --pinned build/pinned.txt --order src/mem/cold_order.txt
 PINCHECK  = python3 tests/mem/pinned.py $@ build/pinned.txt --cache build/pinned_ps2.pkl --report build/pinned.tsv --verify

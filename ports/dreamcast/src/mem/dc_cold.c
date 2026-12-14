@@ -72,8 +72,8 @@ static int cold_read(uint32_t pg, void *buf) {
  * masked per 256-byte block while FPSCR.SZ = 1. Slot bookkeeping is done with interrupts masked (page-ins come from
  * several threads, the release from the texture backend); a slot being copied is busy and is neither reused nor
  * freed. */
-#define L2_HEAD  21u                         /* pinned head pages: the gameplay tiers, menu loops and stage loads (i15: 21, the
-                                              * g67 fault functions in the gameplay tiers push the load tier ~0.1 page on) */
+#define L2_HEAD  22u                         /* pinned head pages: the gameplay tiers, menu loops and stage loads (i15: 21, the
+                                              * g67 fault functions; i16: 22, the g75 L2-hit functions + DR PROF set) */
 #define L2_MAX   128u                        /* slot table (8 MiB: never the limit) */
 #define L2_KEEP  (256u << 10)                /* free VRAM the victims leave to the texture allocators */
 #define L2_BLK   (DC_VM_FRAME + 64u)         /* VRAM taken per victim slot, with the pvr_mem chunk overhead */
@@ -118,6 +118,24 @@ static uint32_t l2_due(uint32_t pg) {        /* page-ins until pg's expected nex
     uint32_t per = l2_per[pg], age = (uint16_t)(l2_fc - l2_last[pg]);   /* 16 bits: ~30 min of page-ins at night rates */
     if (!per || per == 0xFFFFu || age > per + per / 2 + 8) return ~0u;
     return per > age ? per - age : 0;
+}
+/* Stage play page-ins per page, every source (pinning copies, L2 head and victim hits, disc), since "cold: play start":
+ * printed every 16 s of play and at play end ("cold: play pages N: PAGE:COUNT ..."), so a gate serial names the whole
+ * play set, head hits included (the "cold: pi" lines name only the disc and victim page-ins). 8-bit saturating. */
+static uint8_t play_pi[512];
+static volatile uint32_t play_on;
+static void play_count(uint32_t pg) { if (play_on && pg < sizeof play_pi && play_pi[pg] < 255) play_pi[pg]++; }
+static void play_pages(void) {
+    char line[176];
+    uint32_t np = 0;
+    for (uint32_t i = 0; i < sizeof play_pi; i++) np += play_pi[i] != 0;
+    int k = snprintf(line, sizeof line, "cold: play pages %lu:", (unsigned long)np);
+    for (uint32_t i = 0; i < sizeof play_pi; i++) {
+        if (!play_pi[i]) continue;
+        k += snprintf(line + k, sizeof line - (size_t)k, " %lu:%u", (unsigned long)i, (unsigned)play_pi[i]);
+        if (k > 150) { printf("%s\n", line); k = snprintf(line, sizeof line, "cold: play pages +"); }
+    }
+    printf("%s\n", line);
 }
 
 /* Page copy VRAM <-> frame: n % 256 == 0, both 32-aligned. Per 32-byte line four 64-bit loads, then the four stores
@@ -230,7 +248,7 @@ static int l2_get(uint32_t pg, void *dst) {
 int dc_cold_frame_get(void *dst, uint32_t key) {
     l2_victim(dst);
     if (!ftag || key < (cold_hi - cold_lo) / DC_VM_FRAME || key >= sizeof l2_of) return -1;
-    l2_note(key);
+    l2_note(key); play_count(key);
     if (l2_get(key, dst)) return -1;
     ftag[((uint8_t *)dst - fpool) / DC_VM_FRAME] = (uint16_t)key;
     return 0;
@@ -335,7 +353,7 @@ static int cold_fill(void *dst, uint32_t va, uint32_t len, void *arg) {
     (void)arg;
     uint32_t off = va - cold_lo, pg = off / DC_VM_FRAME, nsct;
     int rc;
-    l2_note(pg);
+    l2_note(pg); play_count(pg);
     l2_victim(dst);
     if (len == DC_VM_FRAME && l2_get(pg, dst) == 0) {   /* L2 hit */
         if (ftag) ftag[((uint8_t *)dst - fpool) / DC_VM_FRAME] = (uint16_t)pg;
@@ -455,6 +473,8 @@ extern char __cold_tier_night[] __asm__("__cold_tier_night") __attribute__((weak
 extern char __cold_tier_play2[] __asm__("__cold_tier_play2") __attribute__((weak));
 extern char __cold_tier_pt[] __asm__("__cold_tier_pt") __attribute__((weak));
 extern char __cold_tier_menu[] __asm__("__cold_tier_menu") __attribute__((weak));
+extern char __cold_vu1_play[] __asm__("__cold_vu1_play") __attribute__((weak));          /* coldsplit.py: the VU1 */
+extern char __cold_vu1_play_end[] __asm__("__cold_vu1_play_end") __attribute__((weak));  /* microcode of the gameplay tiers */
 extern unsigned dc_overlay_hot_pages(uint32_t *va, unsigned max) __attribute__((weak));   /* src/platform/dc_overlay.c */
 #define MODE_VA     0x0087099Cu
 #define MODE_ACTION 4u
@@ -490,17 +510,22 @@ static void play_watch(void) {
             dc_vm_pin(d0, e - d0, 0);
             for (uint32_t k = 0; k < core_pages; k++) if (pg[k] < d0 || pg[k] >= e) dc_vm_pin(pg[k], 1, 0);   /* overlay hot pages */
         }
-        if (active) printf("cold: play end\n");         /* tests/mem/faultphase.py: stage play spans */
-        core_pinned = 0; active = 0;
+        if (active) { play_pages(); printf("cold: play end\n"); }   /* tests/mem/faultphase.py: stage play spans */
+        core_pinned = 0; active = 0; play_on = 0;
         return;
     }
     if (!other) return;
     if (!active) {                                            /* stage entry: the page list of this stage type */
         active = 1; next = 0; tries = 0; core_pages = 0;
+        memset(play_pi, 0, sizeof play_pi); play_on = 1;
         core_night = game_word(NIGHT_VA, &ok) == 1 && ok;
         printf("cold: play start%s\n", core_night ? " (night)" : "");
         /* the resident overlays' hot blocks first (ENM_NIGH at night: ovl_fill refilled its hot page at every eviction) */
         if (dc_overlay_hot_pages) core_pages = dc_overlay_hot_pages(pg, PW_MAX / 4);
+        /* then the gameplay VU1 microcode (run every frame; placed past the game code, outside the cluster): <= 3 pages */
+        if (__cold_vu1_play && __cold_vu1_play_end)
+            for (uint32_t va = (uint32_t)(uintptr_t)__cold_vu1_play & ~(DC_VM_FRAME - 1), k = 0;
+                 va < (uint32_t)(uintptr_t)__cold_vu1_play_end && k < 3 && core_pages < PW_MAX; va += DC_VM_FRAME, k++) pg[core_pages++] = va;
         if (core_night)
             for (uint32_t va = n0; va < n1 && core_pages < PW_MAX; va += DC_VM_FRAME) pg[core_pages++] = va;
         for (uint32_t va = d0; va < e && core_pages < PW_MAX; va += DC_VM_FRAME) {   /* day core, then pt + play2 */
@@ -524,6 +549,7 @@ static void *rate_reporter(void *a) {
     for (;;) {
         thd_sleep(250);
         play_watch();
+        if (play_on && !((tick + 1) & 63)) play_pages();   /* every 16 s of stage play */
         if (++tick & 7) continue;
         uint32_t n = pageins, h = l2_hits; uint64_t t1 = timer_ms_gettime64();
         if (n != last || h != last_h) {

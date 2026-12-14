@@ -11,7 +11,11 @@ usage: coldsplit.py OBJS_LIST HOT.txt OUT.ld [--ldscript KOS.xc] [--objdir DIR .
   --order    co-access order (tests/mem/coldorder.py make): cold objects defining a listed name are placed first in .cold in
              list order (each phase's working set packs into few 64 KiB pages); unlisted objects keep the objs.list order.
              A line "#tier NAME" (tests/mem/coldtiers.py) defines the symbol __cold_tier_NAME at the start of that tier's
-             objects (src/mem/dc_cold.c: the gameplay core pages [__cold_tier_play, __cold_tier_play2) are pinned in stages)
+             objects (src/mem/dc_cold.c: the gameplay core pages [__cold_tier_play, __cold_tier_play2) are pinned in stages);
+             function sections (VU1) ranked before "#tier menu" come first after the game code, as
+             [__cold_vu1_play, __cold_vu1_play_end) (pinned with the gameplay cluster too)
+  Resident besides HOT and --pinned: the objects defining the targets of HOT names that are link-script aliases
+  (gamelink syms.ld next to OBJS_LIST), and the link's definition of each C++ runtime weak symbol (RESIDENT_WEAK).
   --pinned   never-paged set (tests/mem/pinned.py: interrupt handlers + code that may run with interrupts masked);
              default src/mem/pinned.txt, always applied unless --no-pinned
 Unit of placement: a game object (one translated function per file, plain .text) is cold unless it defines a hot
@@ -31,15 +35,17 @@ objects); the sorted patterns take seconds (its file sort is an insertion sort: 
 with each cold object replaced, in place, by its link: the link line keeps the command-line order (.text, .rodata,
 .data placement and weak-symbol winners unchanged).
 """
-import sys, os, subprocess
+import sys, os, re, subprocess
 
 NM = 'sh-elf-nm'
 READELF = 'sh-elf-readelf'
 VMA = 0x40000000
 SEG = 1024   # objects per farm segment (one SORT_BY_NAME pattern each)
 
-def nm_defs(files):
-    """object -> list of (name, size) of defined text symbols"""
+def nm_defs(files, weak=None):
+    """object -> list of (name, size) of defined text symbols, sizeless ones too (size 0: aliases such as
+    _CAnalysisPad_vfunc01 = _func_005028E0, which hot.txt may name; b67 put 5 such hot objects in .cold, one of them
+    holding the linked operator new). weak: dict filled with name -> [objects defining it weak, link order]"""
     out = {}
     for i in range(0, len(files), 400):
         chunk = files[i:i + 400]
@@ -47,9 +53,17 @@ def nm_defs(files):
         for l in r.splitlines():
             f, _, rest = l.partition(':')
             p = rest.split()
+            if len(p) == 3: p = [p[0], '0'] + p[1:]
             if len(p) == 4 and p[2] in 'Tt':
                 out.setdefault(f, []).append((p[3], int(p[1], 16)))
+            elif len(p) == 4 and p[2] in 'Ww' and weak is not None:
+                weak.setdefault(p[3], []).append(f)
     return out
+
+# C++ runtime entry points the game's own objects define weak (no libstdc++ definition is linked): the link takes the
+# first definition in link order (objs.list order), and that object stays resident -- every allocation of the native
+# and translated C++ code runs through them (b67: both in .cold, operator delete on a tail page)
+RESIDENT_WEAK = ('__Znwj', '__Znaj', '__ZdlPv', '__ZdaPv', '__ZdlPvj', '__ZdaPvj', '__ZnwjRKSt9nothrow_t', '__ZnajRKSt9nothrow_t')
 
 def text_info(files):
     """object -> {section name: (size, alignment)} of its .text* sections (readelf, batched)"""
@@ -97,12 +111,23 @@ def main():
     for d in objdirs:
         for root, _, fs in os.walk(d):
             fs_files += sorted(os.path.join(root, f) for f in fs if f.endswith('.o'))
-    defs = nm_defs(files)
+    # hot / pinned names that are link-script aliases (gamelink syms.ld "_CAnalysisPad_vfunc01 = _func_005028E0;"): the
+    # object defines the target only, so the target is the hot name (b67: 5 hot.txt aliases left their objects in .cold)
+    syms_ld = os.path.join(os.path.dirname(os.path.abspath(objs_list)), 'syms.ld')
+    if os.path.exists(syms_ld):
+        for l in open(syms_ld):
+            m = re.match(r'\s*(\S+)\s*=\s*(_[A-Za-z_][\w.$]*)\s*;', l)
+            if m and m.group(1) in hot: hot.add(m.group(2))
+    weak = {}
+    defs = nm_defs(files, weak)
+    strong = {n for d in defs.values() for n, _ in d}
+    rt = {w[0] for n, w in weak.items() if n in RESIDENT_WEAK and n not in strong}   # the link's (first) definition
+    hot |= set(RESIDENT_WEAK)                    # a strong definition (none linked in b67) stays resident too
     cold_files, hot_b, cold_b = [], 0, 0
     for f in files:
         d = defs.get(f, [])
         sz = sum(s for _, s in d)
-        if not d or any(n in hot for n, _ in d): hot_b += sz
+        if not d or f in rt or any(n in hot for n, _ in d): hot_b += sz
         else: cold_files.append(f); cold_b += sz
     if order_f:
         rank, tiers = {}, []
@@ -119,8 +144,10 @@ def main():
             name = sec[len('.text.'):] if sec.startswith('.text.') else None
             if name is None or name in hot or ('_' + name) in hot or sz == 0: hot_b += sz   # nm names carry the SH '_' prefix
             else: cold_secs.append((f, sec)); cold_b += sz
+    menu_rank = next((i for i, t in tiers if t == 'menu'), 1 << 30) if order_f else 1 << 30
+    srank = lambda fs: min(rank.get('_' + fs[1][6:], 1 << 30), rank.get(fs[1][6:], 1 << 30)) if order_f else 1 << 30
     if order_f:   # function sections (VU1) in co-access order too; they stay after __cold_game_end
-        cold_secs.sort(key=lambda fs: min(rank.get('_' + fs[1][6:], big), rank.get(fs[1][6:], big)))
+        cold_secs.sort(key=srank)
     q = lambda s: '"' + s + '"'
     info = text_info(cold_files + sorted({f for f, _ in cold_secs}))
     pos, pads, pad_b, moved = VMA, 0, 0, 0
@@ -149,7 +176,9 @@ def main():
                 if j:
                     v = units.pop(j); page_start(v); pos = al_up(pos, v[3]) + v[2]; moved += 1
                     out.append('    %s(%s)' % (q(v[0]), v[1])); continue
-                out.append('    . = ALIGN(0x10000);'); pads += 1; pad_b += 0x10000 - (al_up(pos, u[3]) & 0xFFFF)
+                k = len(out)                      # before the tier / range symbols just emitted: they name the new page
+                while out[k - 1].startswith('    __cold_'): k -= 1
+                out.insert(k, '    . = ALIGN(0x10000);'); pads += 1; pad_b += 0x10000 - (al_up(pos, u[3]) & 0xFFFF)
                 pos = al_up(pos, 0x10000)
             units.pop(0); page_start(u)
             if u[2]: pos = al_up(pos, u[3]) + u[2]
@@ -170,7 +199,14 @@ def main():
     # (asynchronous EE preemption range, src/platform/dc_ps2k_thread.c, docs/ABI_AUDIT.md section 34)
     body += ['    __cold_game_end = .;']
     pos_game = pos
-    segment(list(cold_secs), body)
+    # [__cold_vu1_play, __cold_vu1_play_end) = the VU1 microcode ranked in the gameplay tiers (before "#tier menu"): run
+    # every frame of stage play, pinned with the gameplay cluster (dc_cold.c play_watch; g67 DR: 7 of them on 2 pages
+    # past the game code, outside every tier)
+    vplay = [fs for fs in cold_secs if srank(fs) < menu_rank]
+    body += ['    __cold_vu1_play = .;']
+    segment(vplay, body)
+    body += ['    __cold_vu1_play_end = .;']
+    segment([fs for fs in cold_secs if srank(fs) >= menu_rank], body)
     if tier_at: print('coldsplit: tiers start at .cold page ' + ', '.join('%s %.2f' % (t, (a - VMA) / 65536.0) for t, a in tier_at)
                       + '; game code ends at %.2f' % ((pos_game - VMA) / 65536.0))
     print('coldsplit: no unit straddles a 64 KiB page: %d units moved up to fill page ends (same tier), %d page starts '
