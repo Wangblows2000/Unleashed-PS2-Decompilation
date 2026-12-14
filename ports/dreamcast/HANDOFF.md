@@ -84,3 +84,13 @@ History: `git log`; PROGRESS.md for milestones; docs/ROADMAP_30FPS.md for the 30
 - .cold L2 slot writes no longer read the 64 KiB VRAM copy back; one checksum per page-in (L2 hits are verified in
   l2_get only).
 - Published as gdi_b189_expdisc (EXPDISC=1). If it crashes, revert ecd2081b and the following b189 commit first.
+- Next perf work (user: no profiling run needed; do these directly):
+  1. AFS entry codec: replace DCZ1 raw-deflate with the CLZ1/LZ4-style codec COLD.BIN already uses (src/mem/dc_lzp.c
+     decoder, src/mem/tools/coldlz.c packer). Packer: assets/tools/build_dc_afs.py. Reader: cri_adxf_dc.c run_z.
+     Deflate was 4.6 ms per picture late in Dragon Road. Caution: under EXPDISC the inflate now runs on the game
+     thread (no idle-priority worker), so a faster codec matters more there.
+  2. L2 code-page copies (vram_copy 3.2 ms per picture): grow the main-RAM frame pool for hot .cold pages, or pin the
+     stage-play pages (cold_order.txt) so fewer pages cycle through VRAM.
+  3. Translated-code quality (tools/mips2c.py, gamelink): drop the universal 8+8 argument spills for leaf calls;
+     inline hot getters.
+  4. Direct render kernels (VIF -> native kernel -> compact TA records) for the remaining VU1 programs.
