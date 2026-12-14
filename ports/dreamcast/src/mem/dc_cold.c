@@ -185,7 +185,7 @@ static void play_pages(void) {
  * are uncached: plain stores. */
 _Static_assert(DC_VM_FRAME % 256 == 0, "vram_copy: whole 256-byte blocks");
 static uint32_t l2_sum[L2_MAX];               /* checksum of each slot's page as written (verified on every read back) */
-static uint32_t l2_bad_w, l2_bad_r, pg_bad, *pg_sum, pg_nsum;   /* pg_sum: COLDSUM.BIN, expected sum per page */
+static uint32_t l2_bad_r, pg_bad, *pg_sum, pg_nsum;   /* pg_sum: COLDSUM.BIN, expected sum per page */
 static uint32_t sum64k(const void *p) {        /* 32-bit loads only (any memory, VRAM included) */
     const volatile uint32_t *w = (const volatile uint32_t *)p;
     uint32_t a = 0, b = 0;
@@ -196,9 +196,8 @@ static void vram_copy(void *dst, const void *src, uint32_t n, int to_ram);
 /* page into slot s, then read the slot back: a mismatch is a VRAM write fault (breadcrumb row E) */
 static void l2_write(uint32_t s, uint32_t pg, const void *src) {
     vram_copy(l2s[s], src, DC_VM_FRAME, 0);
-    uint32_t want = sum64k(src), got = sum64k(l2s[s]);
-    l2_sum[s] = want;
-    if (got != want) { l2_bad_w++; DC_CRUMB(CR_L2W, s << 16 | pg, l2_bad_w); }
+    l2_sum[s] = sum64k(src);         /* b189: no VRAM read-back (64 KiB of slow VRAM reads per slot write); the read side
+                                      * still checks every copy against this sum and COLDSUM.BIN */
 }
 static void vram_copy(void *dst, const void *src, uint32_t n, int to_ram) {
     uint8_t *d = dst; const uint8_t *s = src;

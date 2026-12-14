@@ -46,7 +46,7 @@
 #define DC_GFX_PART_KEEP_1_IN 3    /* otherwise 1 effect instance in N (stable per instance) */
 #define DC_GFX_PART_CAP 64         /* the game's live-effect cap D_008714B4 (game: 200) */
 #define DC_GFX_BLOB_ALPHA 0x50     /* GS alpha 0..0x80 of the shadow blob centre */
-#define DC_GFX_FAR_SCALE 0.75f     /* draw distance: far clip, NN object-cull far and fog start / end (game: 1) */
+#define DC_GFX_FAR_SCALE 0.6f      /* draw distance: far clip, NN object-cull far and fog start / end (game: 1; b189: 0.75 -> 0.6, fewer objects drawn and culled-in) */
 
 typedef struct {
     uint32_t shadow_drop, shadow_blob, postfx_drop;    /* GS draw states (build_full decisions) */
