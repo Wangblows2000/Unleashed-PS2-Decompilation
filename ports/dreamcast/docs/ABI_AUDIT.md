@@ -2314,8 +2314,43 @@ Tests:
 - tests/asm_c/test_di64.sh also runs 0x659DE0 on 217 doubles against Python. 210 of them fail with b127; all pass
   with the new masks.
 
-Open:
-- Forwarders still pass truncated values: the PS2 alarm chain 0x6592D8 -> 0x664190 a0 -> 0x663EB8 a1 -> 0x663DA8
-  (147.456 MHz cycle counts >= 2^31 after 14.5 s), 0x311A10 -> 0x3115B0, and 0x6B7968 -> 0x6B81C8 -> 0x65FDD8.
-- Widening a forwarder needs proof that no decomp C caller declares a narrower prototype (ABI audit class 1).
-  argmask cannot see decomp callers. A grep shows none for these three chains.
+Forwarders that still truncated (the PS2 alarm chain, 0x311A10, 0x6B81C8) were fixed in section 40, together with the
+decomp-caller check.
+
+## 40. Forwarded 64-bit arguments; decomp-caller check (`tools/argmask.py`, `tools/audit/wide_callers.py`, i24, 2026-12-14)
+Section 39 kept the wider evidence inside each function, so forwarders still truncated what they passed on:
+- PS2 alarms: 0x6592D8 converts its delay into bus cycles with 0x663FE0 (seconds * 147456000 + microseconds *
+  147456000 / 10^6, via __udivdi3) and passes them to 0x664190 a0 -> 0x663EB8 a1 -> 0x663DA8 a1. In b130,
+  0x663FE0 returned only the low word and the forwarders passed one sign-extended word. Any alarm of 2^31 cycles
+  (14.6 s) or more fired at the wrong time.
+- 0x311A10 -> 0x3115B0 a1: a double (%e / %f in the game's string formatting).
+- 0x6B7968 -> 0x6B81C8 a1 -> 0x65FDD8 a1 (the path taken when the word at 0x78FE08 is 1).
+
+Rule: forwarding now propagates the wider evidence to callers (least fixed point together with the section 39
+sinks). The evidence never enters indirect-call targets or `DECOMP_NARROW`. `DECOMP_NARROW` holds the functions that
+decomp C/C++ calls with a 32-bit parameter where forwarding would make it 64-bit: 0x2D3D90 and 0x2D3E10, which
+s29_func_002D3B10 / 2D3B80 call with an `int` t0 that they forward to 0x2D4230 a1. Rows changed vs b130: 0x664190 a0,
+0x663EB8 a1, 0x311A10 a1, 0x6B81C8 a1, plus 0x663FE0 `w`, whose v0 is now passed on as a wide argument. maydef and
+vsites are unchanged.
+
+Decomp-caller check (ABI class 1 for wide rows): `tools/audit/wide_callers.py ARGMASK [UNITS_LIST] [FUNC ...]`.
+- It scans the original `jal` / `j` sites of every wide row that lie in units linked as decomp C/C++. A unit counts
+  as decomp when its units.list path is outside bin2asm and src/asm and it has no MW `asm` body.
+- It reads the callee's declaration in that unit, counting the hidden return pointer of an aggregate return as a0.
+- Verdicts: ok (declared 64-bit); MISMATCH (a 32-bit scalar or pointer, or too few parameters; exit 1); unknown (an
+  8-byte aggregate by value, which takes two registers, or no declaration: the call goes through a header, a symbol,
+  or a reimplementation).
+- b132 units.list with the new masks: the 20 rows changed since b127 have no decomp caller site. All 149 wide rows:
+  2 ok, 0 MISMATCH, 323 unknown.
+- Widening 0x2D3D90 / 0x2D3E10 gives MISMATCH at their 3 sites.
+- Rerun the check when decomp work adds callers of wide rows; argmask cannot see them, because it runs before
+  units.list exists.
+
+Tests: tests/asm_c/test_di64.sh runs the m2cdiff harness on fixed vectors.
+- M2CDIFF_POKE forces the free-alarm list 0x8AC9C0 and the flag 0x78FE08 so that the paths are taken.
+- Each forwarder gets 60 random 64-bit values whose high word is never the low word's sign extension. The callee's
+  call record must hold the (lo, hi) pair.
+- 0x663FE0 gets 120 (seconds, microseconds) pairs. Its v0 must be seconds * 147456000 + the division, and __udivdi3
+  must get the 64-bit microseconds * 147456000 and 1000000.
+- With the b130 masks: 124 failures (all 4 forwarders and the 120 0x663FE0 vectors). With the new masks: PASS.
+- run_hashmap_host.sh, run_sprintf_host.sh and run_libm_host.sh still PASS.

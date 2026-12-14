@@ -37,7 +37,7 @@ gpu_env`; the Deck stays on llvmpipe); everything else runs only when its code c
 | path | tests |
 |---|---|
 | tools/mips2c.py | test-host (test_rules, test_vu0, test_mmi); tests/asm_c/run_m2cdiff.sh (behaviour-preserving changes); run_strtod_host.sh; run_sprintf_host.sh; run_libm_host.sh; test_di64.sh; tests/vmu/f0ds/run.sh; tests/vmu/stackarg/run.sh; run_softfp.sh; tests/audit/test_audit.py (retabi, fnaddr) |
-| tools/argmask.py | test_rules; run_argsp.sh + run_argsp_native.sh; run_strtod_host.sh; run_sprintf_host.sh + run_libm_host.sh + test_di64.sh (DI64 / GCC_RT rows); run_hashmap_host.sh (wider argument evidence); audit fwd |
+| tools/argmask.py | test_rules; run_argsp.sh + run_argsp_native.sh; run_strtod_host.sh; run_sprintf_host.sh + run_libm_host.sh + test_di64.sh (DI64 / GCC_RT rows); run_hashmap_host.sh (wider argument evidence); tools/audit/wide_callers.py (decomp callers of wide rows); audit fwd |
 | tools/gamelink.py, Makefile game stamp | test_rules, test_family_index; tests/gamelink/test_unit_cache.py; run_argsp_native.sh; test_audit.py (dshadow_link, xlfail, pmf, tailpad, datafn, fnaddr, xargs) |
 | tools/gccplugin/mwret.cc | audit eediv, stackarg, recdiff, fpsem |
 | tools/overlays.py | audit ovl, ovlfn |

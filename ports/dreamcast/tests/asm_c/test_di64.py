@@ -10,7 +10,7 @@ The wrappers' calls are recording stubs there: their first call must receive bot
 word of n converted first) and v0 must be the whole 64-bit result: __udivdi3 the core's v0, __divdi3 it negated when
 the signs differ, __umoddi3 / __moddi3 the slot the core's a2 points to (__moddi3 negates it in place); __fixunsdfdi /
 __fixdfdi / __floatdidf build v0 from the stubs' results: their upper half must not be lost (some v0 >= 2^32)."""
-import random, sys
+import zlib, random, sys
 M64 = (1 << 64) - 1
 EDGE = [0, 1, 2, 3, 7, 10, 0x7FFFFFFF, 0x80000000, 0xFFFFFFFF, 0x100000000, 0x100000001, 0x7FFFFFFFFFFFFFFF,
         0x8000000000000000, 0xFFFFFFFFFFFFFFFF, 1000000007, 0x123456789ABCDEF0, 0xFFFFFFFF00000000, 0x80000001]
@@ -53,6 +53,39 @@ def dbl_round(x):
     return r & 0xFFFFFFFF
 
 
+# forwarders of a 64-bit argument (argmask wider evidence, docs/ABI_AUDIT.md section 39): (register, row ni, callee).
+# The forwarded value must reach the callee as its (lo, hi) slot pair: a call record of that callee holds both words,
+# adjacent. 0x664190 calls 0x663EB8 only when its free-alarm list 0x8AC9C0 is not empty, and 0x6B81C8 calls 0x65FDD8
+# only when the word at 0x78FE08 is 1 (test_di64.sh pokes both words).
+FWD = {'func_00664190': ('a0', 3, 'func_00663EB8'), 'func_00663EB8': ('a1', 4, 'func_00663DA8'),
+       'func_00311A10': ('a1', 8, 'func_003115B0'), 'func_006B81C8': ('a1', 8, 'func_0065FDD8')}
+
+
+# 0x663FE0 (sce timer: seconds a0, microseconds a1 -> 147.456 MHz bus cycles, 64-bit v0):
+# a0 * 147456000 + __udivdi3(a1 * 147456000, 1000000). The harness stub returns the division (last call).
+CYC = 0x8CA0000
+
+
+def records(tr):
+    """call records of a trace (m2cdiff h_call_v): id, ni | nf << 8 | rt << 16, ints, floats, argsp word"""
+    k = 0
+    while k + 2 <= len(tr):
+        ni, nf = tr[k + 1] & 0xFF, (tr[k + 1] >> 8) & 0xFF
+        yield tr[k], tr[k + 2:k + 2 + ni]
+        k += 3 + ni + nf
+
+
+def fwd_words(reg, ni, v, k):
+    """argument slots (mips2c gcc_slots, `reg` wide) with v in reg and small nonzero pointers in the others"""
+    o = []
+    for j, r in enumerate(['a0', 'a1', 'a2', 'a3', 't0', 't1', 't2', 't3'][:ni]):
+        if r == reg:
+            if len(o) == 3: o.append(0)
+            o += [v & 0xFFFFFFFF, v >> 32]
+        else: o.append(0x20000000 + 0x1000 * j + 0x40 * k)
+    return (o + [0] * 16)[:16]
+
+
 def doubles():
     import struct
     r = random.Random(0xD0B1)
@@ -70,13 +103,21 @@ def gen(path):
             f.write(f'func_00686360 {" ".join(f"{w:x}" for w in words(n, d, 0))} 0\n')
             for w in WRAP: f.write(f'{w} {" ".join(f"{x:x}" for x in words(n, d, 0))} 1\n')   # ADDR 1: first call's a2
         for x in doubles(): f.write(f'func_00659DE0 {" ".join(f"{w:x}" for w in words(x, 0, 0))} 0\n')
+        r = random.Random(0xF0D)
+        for fn, (reg, ni, _) in FWD.items():
+            for k in range(60):
+                v = r.getrandbits(64) | (1 << 40)   # high word never the low word's sign extension
+                f.write(f'{fn} {" ".join(f"{w:x}" for w in fwd_words(reg, ni, v, k))} 0\n')
+        for k in range(120):
+            sec, usec = (r.randrange(1 << 32) if k & 1 else r.randrange(100000)), r.randrange(1000000)
+            f.write(f'func_00663FE0 {sec:x} {usec:x} {" ".join(["0"] * 14)} 0\n')
 
 
 def check(vpath, opath):
     vec = [l.split() for l in open(vpath)]
     out = [l.split() for l in open(opath) if l.startswith('VEC ')]
     if len(vec) != len(out): print(f'test_di64: {len(out)} results for {len(vec)} vectors'); return 1
-    bad = 0; n_ok = {}; hi_seen = {w: 0 for w in WIDE_RET}; nbad = {}
+    bad = 0; n_ok = {}; hi_seen = {w: 0 for w in WIDE_RET}; nbad = {}; fwd_seen = {}
     def fail(msg):
         nonlocal bad
         if nbad.get(msg[:13], 0) < 3: print('test_di64: FAIL ' + msg)
@@ -88,8 +129,21 @@ def check(vpath, opath):
         outcome, ret, mem, cret = o[2], int(o[3], 16), int(o[4], 16), int(o[5], 16)
         tr = [int(x, 16) for x in o[6:]]
         tag = f'{name} n={n:#x} d={d:#x}'
-        if outcome != 'ok': fail(f'{tag}: outcome {outcome}'); continue
-        if name == 'func_00659DE0':
+        if outcome != 'ok' and name not in FWD: fail(f'{tag}: outcome {outcome}'); continue
+        if name in FWD:
+            reg, ni, callee = FWD[name]
+            k0 = fwd_words(reg, ni, 0xFFFFFFFF, 0).index(0xFFFFFFFF)   # slot of the low word
+            lo, hi = w[k0], w[k0 + 1]; cid = zlib.crc32(callee.encode()) & 0xFFFFFFFF
+            seen = any(i == cid and any(a[q] == lo and a[q + 1] == hi for q in range(len(a) - 1)) for i, a in records(tr))
+            fwd_seen[name] = fwd_seen.get(name, 0) + seen
+            n_ok[name] = n_ok.get(name, 0) + 1
+            continue
+        if name == 'func_00663FE0':
+            p = w[1] * CYC; cid = zlib.crc32(b'func_00687780') & 0xFFFFFFFF
+            if not any(i == cid and a[:3] == [p & 0xFFFFFFFF, p >> 32, 1000000] for i, a in records(tr)):
+                fail(f'{name} usec={w[1]}: __udivdi3 did not get {p:#x} / 1000000'); continue
+            if ret != (w[0] * CYC + cret) & M64: fail(f'{name} sec={w[0]}: v0 {ret:#x}, expected {(w[0] * CYC + cret) & M64:#x}'); continue
+        elif name == 'func_00659DE0':
             if ret & 0xFFFFFFFF != dbl_round(n): fail(f'{name} x={n:#x}: v0 {ret & 0xFFFFFFFF:#x}, expected {dbl_round(n):#x}'); continue
         elif name == 'func_00686360':
             if ret != (n * d) & M64: fail(f'{tag}: v0 {ret:#x}, product {(n * d) & M64:#x}'); continue
@@ -116,6 +170,8 @@ def check(vpath, opath):
                 if got[0] != n >> 32: fail(f'{tag}: first conversion of {got[0]:#x}, expected the high word {n >> 32:#x}'); continue
             if name in hi_seen and ret >> 32: hi_seen[name] += 1
         n_ok[name] = n_ok.get(name, 0) + 1
+    for k in FWD:
+        if not fwd_seen.get(k): fail(f'{k}: the 64-bit argument never reached {FWD[k][2]} as its (lo, hi) pair')
     for k, c in hi_seen.items():
         if not c: fail(f'{k}: v0 never above 2^32 (upper half of the 64-bit result lost)')
     print('test_di64: ok ' + ', '.join(f'{k[5:]} {v}' for k, v in sorted(n_ok.items())) + f'; {bad} failures'

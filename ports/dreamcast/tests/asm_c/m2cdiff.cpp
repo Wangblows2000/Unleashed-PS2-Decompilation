@@ -65,11 +65,13 @@ static u32 word(u64 h) {
     default: return (u32)(h >> 16);
     }
 }
+static uintptr_t poke_a[8]; static u32 poke_v[8]; static int npoke;   /* M2CDIFF_POKE=ADDR=VAL,..: forced words */
 static void fill(uintptr_t pg, u8 *dst) {   /* initial content of a lazily materialised page */
     for (uintptr_t k = 0; k < PG; k += 4) {
         uintptr_t a = pg + k; u32 w;
         if (ps && a >= 0x600000 && a + 4 <= 0x600000 + psn) memcpy(&w, ps + (a - 0x600000), 4);
         else w = word(mix(a ^ (seed << 32) ^ seed));
+        for (int q = 0; q < npoke; q++) if (a == poke_a[q]) w = poke_v[q];
         memcpy(dst + k, &w, 4);
     }
 }
@@ -307,6 +309,11 @@ int main(int argc, char **argv) {
         if (!f) { perror(pm); return 2; }
         while (fscanf(f, "%255s %x", nm, &mk) == 2) imask.push_back({nm, (u32)mk});
         fclose(f);
+    }
+    for (const char *pp = getenv("M2CDIFF_POKE"); pp && *pp && npoke < 8;) {
+        unsigned long pa; unsigned pv2; int used = 0;
+        if (sscanf(pp, "%lx=%x%n", &pa, &pv2, &used) != 2) break;
+        poke_a[npoke] = pa; poke_v[npoke++] = pv2; pp += used; if (*pp == ',') pp++;
     }
     if (const char *pv = getenv("M2CDIFF_VEC")) {
         /* fixed vectors (tests/asm_c/test_di64.sh): lines `NAME i0 .. i15 ADDR` (hex; floats 0) run variant A once;

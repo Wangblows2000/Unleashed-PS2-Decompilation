@@ -63,6 +63,11 @@ TEXT_END = 0x006FF1E4     # end of the original main text (overlays are separate
 # the libgcc2 text is 0x686360-0x688050 (fp-bit follows at 0x688548). DI shifts, negation and compares are native EE
 # instructions (no __ashldi3 / __negdi2 / __cmpdi2); __fixsfdi-class 0x686688 and the inner entries 0x687288 /
 # 0x687968 / 0x688050 have no caller. tests/asm_c/test_di64.sh, run_sprintf_host.sh.
+# decomp C/C++ callers that declare a parameter 32-bit where the wider argument evidence (below) would forward a 64-bit
+# one (tools/audit/wide_callers.py): these functions keep their rows. The callers pass an `int`, and the translated
+# body widens nothing from it.
+DECOMP_NARROW = {0x002D3D90: 's29_func_002D3B10: func_002D3D90(void*, int, F*, void*, int, int) -> t0 to 0x2D4230 a1',
+                 0x002D3E10: 's29_func_002D3B10 / s29_func_002D3B80: func_002D3E10(void*, int, F*, void*, int, int)'}
 DI64 = {0x00686360: (('a0', 'a1'), True, '__muldi3 (mult / multu1 / madd of the halves)'),
         0x006863B0: (('a0',), True, '__floatdidf (dsra32 a0 -> 0x689008 * 2^32 + unsigned low word)'),
         0x00686448: (('a0',), False, '__floatdisf (sticky rounding: a0 + 0x7FF...; float result in v0)'),
@@ -522,7 +527,7 @@ def main():
     # unconditional `b` with the callee-saved copies (0x5496A0 stores its 64-bit key and value with sd there). It marks
     # only functions that are not indirect-call targets (data words, code-built addresses): an indirect call passes one
     # u32 slot per register unless src/game/wide_indirect.txt (tools/audit/jalr_wide.py) lists the target, so a new
-    # wide row there would shift its arguments. Those keep the b127 rule. It is not forwarded to callers (below).
+    # wide row there would shift its arguments. Those keep the b127 rule, and so does DECOMP_NARROW (below).
     # Tail-call entries (`j` targets outside the inventory, rows below) are entries too: each is scanned over its
     # extent up to the next inventory start, so a 64-bit argument read there (0x687798, the udivmoddi4 core that
     # __udivdi3 0x687780 jumps to) makes the entry and, by forwarding, its callers wide.
@@ -608,17 +613,24 @@ def main():
                         if cr in w.get(c, ()) and ours not in w[a]: w[a].add(ours); changed = True
         return w
     wide = fixpoint(wide, fwd)
-    # wider evidence: a function's own code only (its sinks, and its arguments passed past a `b` to a callee that is
-    # wide by the b127 rule); never propagated to its callers through forwarding: a forwarder passes its own register
-    # image, exact for its callers (0x2D3D90 / 0x2D3E10 forward a decomp-C `int` to 0x2D4230: they stay narrow).
-    nwx = 0
+    # wider evidence: the function's own code (its sinks, its arguments passed past a `b`) and forwarding to callees
+    # wide by it (least fixed point), except into indirect-call targets and DECOMP_NARROW (decomp C/C++ callers that
+    # declare the forwarded parameter 32-bit; tools/audit/wide_callers.py, docs/ABI_AUDIT.md section 40). The alarm
+    # chain 0x6592D8 -> 0x664190 a0 -> 0x663EB8 a1 -> 0x663DA8 a1 forwards 147.456 MHz cycle counts that pass 2^31 after
+    # 14.6 s; 0x311A10 -> 0x3115B0 a double; 0x6B7968 -> 0x6B81C8 -> 0x65FDD8.
+    guard = itaken | set(DECOMP_NARROW)
+    old = {a: set(v) for a, v in wide.items()}
     for a in wide:
-        if a in itaken: continue
-        add = set(widex[a])
-        for c, m in fwdx[a]:
-            for cr, ours in m.items():
-                if cr in wide.get(c, ()): add.add(ours)
-        if add - wide[a]: wide[a] = wide[a] | add; nwx += 1
+        if a not in guard: wide[a] = wide[a] | widex[a]
+    changed = True
+    while changed:
+        changed = False
+        for a, _ in ents:
+            if a in guard: continue
+            for c, m in fwd[a] + fwdx[a]:
+                for cr, ours in m.items():
+                    if cr in wide.get(c, ()) and ours not in wide[a]: wide[a].add(ours); changed = True
+    nwx = sum(1 for a in wide if wide[a] != old[a])
     # ---- 64-bit returns (fp-bit doubles come back in ONE 64-bit v0; the translated ABI returned u32). A function
     # returns wide when a caller reads the upper half of its v0 after the call (sd/sq/sdl/sdr, dsrl32/dsra32, or v0
     # passed on as a wide argument of the next call; GCC runtime callees also through 64-bit arithmetic, see GCC_RT), or when it returns, unchanged, the v0 of a callee whose result
