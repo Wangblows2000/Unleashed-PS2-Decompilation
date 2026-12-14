@@ -504,13 +504,13 @@ def convert_transfers(xf, vq_cache=None, vq_psnr=VQ_PSNR, t8_pal=False, t4_bake=
 # ---------------------------------------------------------------- native leaves (PVN1, src/pvr/pvrtex.h)
 PVN_MAGIC = 0x314E5650                    # 'PVN1'
 # T8 VQ gate per texture class (PSNR dB the VQ form must reach against the exact colour-baked image). A T8 texture that
-# fails stays exact 16-bit = 2 B/texel, twice the PS2 asset in RAM. UI 32 dB: text and line art below it keep exact
+# fails stays exact 16-bit = 2 B/texel, twice the PS2 asset in RAM. UI 40 dB since b170 (32 dB text was unreadable, user 2026-12-14); was 32 dB: text and line art below it keep exact
 # colour (visual check: 32.7 dB banner, 34.7 dB logo with small print readable); world / character surfaces 30 dB,
 # particles 28 dB (checked on backgrounds at 31.5-32.4 dB). At these gates UI T8 RAM stays below the PS2 size in
 # aggregate (docs/PVR.md, Native leaves). 'btn' (None = never VQ): textures carrying Dreamcast button prompts
 # (assets/tools/buttons, map.csv original and substituted sha1s), so glyph edges stay exact (T4 -> PAL4, T8 -> PAL8).
 # Below the gate a T8 can still be forced to VQ by the RAM plan (FORCE_VQ, ram_plan.py).
-VQ_GATE = {'ui': 32.0, 'world': 30.0, 'chr': 30.0, 'fx': 28.0, 'btn': None}
+VQ_GATE = {'ui': 40.0, 'world': 30.0, 'chr': 30.0, 'fx': 28.0, 'btn': None}
 # Texture classes from the SOURCE CONTAINERS of a texture (inventory path: AFS entry, its nested 'one.' containers,
 # then the leaf name), never from pixel content. 'ui' (never reduced by the diet, VQ gate 32 dB): 2D interface art =
 #   - CSD projects and their texture sets: entries *.sncp, containers csd_* and the *cp* sets (cp_so_result, sonic_ncp,
@@ -537,7 +537,7 @@ def ui_name(name):
     """True when one container / leaf name (lower case, '.one.d' suffix and extension stripped) marks 2D interface art"""
     return bool(UI_TOKEN.search(name))
 
-CLASS_VERSION = 8   # 4: baked T8 CLUT entries dropped (KNOWN), RAM plan (FORCE_VQ); 5: 'btn' T8 -> PAL8;
+CLASS_VERSION = 9   # 4: baked T8 CLUT entries dropped (KNOWN), RAM plan (FORCE_VQ); 5: 'btn' T8 -> PAL8;
                     # 6: alpha level flags (FL_AMIN), PAL4 used-index mask (aux), T4 bake plan (FORCE_T4BAKE)
                     # 7: container-based UI class (path_class), diet 1/4 per side (2026-12-13)
                     # 8: diet tier: larger side >= 256 -> 1/8 per side
