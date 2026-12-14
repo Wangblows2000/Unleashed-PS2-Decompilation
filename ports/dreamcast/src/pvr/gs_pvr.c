@@ -49,8 +49,11 @@
 extern unsigned dc_cold_l2_grow(uint32_t vram_free) __attribute__((weak));
 extern uint32_t dc_cold_l2_release(uint32_t bytes) __attribute__((weak));
 extern uint32_t dc_cold_l2_release_idle(uint32_t bytes) __attribute__((weak));
+extern uint32_t dc_cold_l2_release_keep(uint32_t bytes) __attribute__((weak));
 extern unsigned dc_vm_vraw_grow(uint32_t vram_free) __attribute__((weak));   /* src/mem/dc_vmem.c raw tier: ANON pages the codec */
 extern uint32_t dc_vm_vraw_release(uint32_t bytes) __attribute__((weak));    /* refuses, in VRAM (docs/MEMORY_FIT.md 19.20) */
+extern unsigned dc_zvram_grow(uint32_t vram_free) __attribute__((weak));     /* src/mem/dc_zvram.c: compressed ANON blocks in */
+extern uint32_t dc_zvram_release(uint32_t bytes) __attribute__((weak));      /* VRAM zframes (whole 64 KiB zframes back to RAM) */
 extern void dc_vm_note_consumed(uint32_t va, uint32_t len) __attribute__((weak));
 #include <stdint.h>
 #include <stdio.h>
@@ -493,22 +496,28 @@ static pvr_ptr_t vram_alloc(uint32_t bytes, int is_tex) {
     if (is_tex && vram_tex + bytes > tex_budget) tex_evict(vram_tex + bytes - tex_budget);
     uint32_t s = vram_short(bytes);
     if (s) { zq_reap(); s = vram_short(bytes); }
-    /* code pages in VRAM (src/mem/dc_cold.c L2) against textures: slots unused for 2 s first, then re-creatable textures of
-     * retired frames (they come back from RAM), then any slot (a code page that leaves L2 comes back from the disc) */
+    /* VRAM tenants by what giving the bytes back costs: L2 slots holding nothing unique (empty, or a page a RAM frame also
+     * holds: src/mem/dc_cold.c), re-creatable textures of retired frames (they come back from RAM), ANON pages held in
+     * VRAM (raw tier, then zvram zframes: back into RAM frames), then L2 code pages down to the floor (a code page that
+     * leaves L2 comes back from the disc) */
     if (s && dc_cold_l2_release_idle && dc_cold_l2_release_idle(s)) s = vram_short(bytes);
     for (int tries = 0; s && tries < 4; tries++) { if (!tex_evict(s)) break; s = vram_short(bytes); }
-    /* then ANON pages in VRAM (raw tier): back into RAM frames (a frame each), before code pages that would come from the disc */
     if (s && dc_vm_vraw_release && dc_vm_vraw_release(s)) s = vram_short(bytes);
-    if (s && dc_cold_l2_release && dc_cold_l2_release(s)) s = vram_short(bytes);
+    if (s && dc_zvram_release && dc_zvram_release(s)) s = vram_short(bytes);
+    if (s && dc_cold_l2_release_keep && dc_cold_l2_release_keep(s)) s = vram_short(bytes);
     /* the bytes themselves still not free: frees waiting on this frame (a mid-frame flush; not for the margin alone) */
     if (s > VRAM_SLACK(bytes) && is_tex && vram_zq >= s - VRAM_SLACK(bytes) && vram_drain()) s = vram_short(bytes);
     if (s > VRAM_SLACK(bytes)) { S.vram_short++; return NULL; }   /* KOS would fail */
     pvr_ptr_t p = pvr_mem_malloc(bytes);   /* free >= bytes (+ margin unless s): fails only on fragmentation */
     if (!p) S.vram_kos++;
-    while (!p && dc_cold_l2_release && dc_cold_l2_release(bytes)) if (!(p = pvr_mem_malloc(bytes))) S.vram_kos++;   /* fragmented: more L2 slots */
-    while (!p && dc_vm_vraw_release && dc_vm_vraw_release(bytes)) if (!(p = pvr_mem_malloc(bytes))) S.vram_kos++;   /* and raw-tier slots */
+    /* fragmented: the same cost order, then this frame's deferred frees before the L2 code pages (before: L2 slots first,
+     * drained to 0 -> a disc burst, g62 DR 28 page-ins in 2 s) */
+    while (!p && dc_cold_l2_release_idle && dc_cold_l2_release_idle(bytes)) if (!(p = pvr_mem_malloc(bytes))) S.vram_kos++;
     for (int tries = 0; !p && tries < 4 && tex_evict(bytes); tries++) if (!(p = pvr_mem_malloc(bytes))) S.vram_kos++;
+    while (!p && dc_vm_vraw_release && dc_vm_vraw_release(bytes)) if (!(p = pvr_mem_malloc(bytes))) S.vram_kos++;
+    while (!p && dc_zvram_release && dc_zvram_release(bytes)) if (!(p = pvr_mem_malloc(bytes))) S.vram_kos++;
     if (!p && is_tex && vram_zq >= bytes && vram_drain() && !(p = pvr_mem_malloc(bytes))) S.vram_kos++;
+    while (!p && dc_cold_l2_release_keep && dc_cold_l2_release_keep(bytes)) if (!(p = pvr_mem_malloc(bytes))) S.vram_kos++;
     if (p) {
         if (is_tex) { vram_tex += bytes; if (vram_tex > vram_tex_peak) vram_tex_peak = vram_tex; }
         else { vram_rtt += bytes; if (vram_rtt > vram_rtt_peak) vram_rtt_peak = vram_rtt; }
@@ -2660,7 +2669,8 @@ void dc_gs_pvr_flip(void) {
     scr_idle_free();
     zq_reap();
     vram_snap();
-    if (dc_vm_vraw_grow && dc_vm_vraw_grow(av_snap)) vram_snap();   /* first the ANON pages the codec refuses (src/mem/dc_vmem.c raw tier) */
+    if (dc_zvram_grow && dc_zvram_grow(av_snap)) vram_snap();       /* first zvram zframes given back earlier (src/mem/dc_zvram.c) */
+    if (dc_vm_vraw_grow && dc_vm_vraw_grow(av_snap)) vram_snap();   /* then the ANON pages the codec refuses (src/mem/dc_vmem.c raw tier) */
     if (dc_cold_l2_grow && dc_cold_l2_grow(av_snap)) vram_snap();   /* free VRAM above a margin -> code-page cache (src/mem/dc_cold.c) */
     S.frames++;
     if (S.frames % REPORT_FRAMES == 0) dc_gs_pvr_report();
