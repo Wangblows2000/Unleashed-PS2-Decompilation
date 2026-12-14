@@ -155,6 +155,8 @@ GAME_WRAPS += func_006A4168 func_006B09C0
 # native exact replacements of hot small game functions (src/platform/dc_gamefast.c, host test th-gamefast):
 # 0x1FF820 bitset<128>x2 map comparator (with its per-bit test 0x1FF940), 0x28A8B0 CSD vertex colour tint
 GAME_WRAPS += func_001FF820 func_0028A8B0
+# 0xE48A0 task-tree walk (WATCH= builds wrap the original with the tree check instead: WATCH_WRAPS, dc_watchsw.c)
+GAME_WRAPS += $(if $(WATCH),,func_000E48A0)
 GAME_WRAPS += $(if $(SQCHECK),func_0014B650 func_0014B7D0 func_00122000 func_0030A0C0 func_0030A2B0 func_00308580 func_0013EAD0)
 # Variables gamelink (or mips2c under it) reads: only these re-run it. A new variable that reaches gamelink, exported
 # ones included, goes here too. DIAG/WATCH/SQCHECK/FPUDETECT/DBGRING/WDDUMP/PAD change platform objects and the link

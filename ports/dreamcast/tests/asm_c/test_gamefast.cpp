@@ -12,7 +12,7 @@ typedef uint32_t u32; typedef uint64_t u64; typedef float f32; typedef uint8_t u
 #define Z15 0, 0, Z13
 extern "C" {
 volatile u32 dc_mips_argsp, dc_trace[32], dc_trace_i;
-static u8 h_stack[1 << 16] __attribute__((aligned(16))); static u32 h_sp;
+static u8 h_stack[1 << 20] __attribute__((aligned(16))); u32 h_sp;   /* bump allocator, reset per run */
 u8 *h_frame(unsigned n) { h_sp = (h_sp + n + 15) & ~15u; if (h_sp > sizeof h_stack) abort(); return h_stack + sizeof h_stack - h_sp; }
 static int h_trap;
 u32 func_0067D008(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32) { h_trap++; return 0; }
@@ -109,6 +109,7 @@ static void test_28a8b0(void) {
     for (int t = 0; t < 4000; t++) tint_case(rnd() | rnd() << 16, (int)(rnd() & 1), (int)(rnd() % 65), (int)(rnd() & 1), (int)(rnd() & 1));
 }
 
+int test_task(void);   /* test_gamefast_task.cpp: func_000E48A0 */
 int main(void) {
     test_1ff820();
     long n1 = n, b1 = bad;
@@ -116,6 +117,7 @@ int main(void) {
     test_28a8b0();
     printf("func_0028A8B0: %ld checks, %ld mismatches\n", n - n1, bad - b1);
     if (h_trap) printf("range-check trap reached %d times\n", h_trap);
-    printf("test_gamefast: %s\n", bad || h_trap ? "FAIL" : "PASS");
-    return bad || h_trap;
+    const int tb = test_task();
+    printf("test_gamefast: %s\n", bad || h_trap || tb ? "FAIL" : "PASS");
+    return bad || h_trap || tb;
 }

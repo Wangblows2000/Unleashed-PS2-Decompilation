@@ -52,3 +52,91 @@ void __wrap_func_0028A8B0(uint32_t self) {
         }
     }
 }
+
+/* func_000E48A0: the task-tree walk (TObject: flags u16 +4, sibling +0xC, first child +0x14, pause bits u16 +0x1A,
+ *   vptr +0x1C; MW vtable slots at +0x08 deleting dtor (this, 1), +0x10 start (this, dt), +0x14 update (this, dt),
+ *   +0x1C "may update" (this) -> bool; decomp asm fallback src/asm/asm_func_000E48A0.cpp). Per child, sibling read
+ *   first: not started (flags & 0x80 clear) -> start, flags |= 0x80; then flags & 0x1F == 0: unless paused
+ *   (main task u16 +0x20 & child +0x1A), may-update ? update; recurse unless flags & 0x8000. flags & 0x10: destroy
+ *   unless & 0x20. flags & 1 (not & 0x20): flags |= 0x10. flags & 2: flags &= ~2, destroy every child, then the
+ *   may-update / update pair; no recursion. The depth word gp-0x5290 counts nested walks. First call ever (main task
+ *   word gp-0x5298 still 0: TMainTask_Construct + atexit registration): the translated original.
+ *   The virtual calls take the translated computed-call path at the same sites with the same register values as the
+ *   translation (a1 = the caller's until the first destroy call sets it to 1, a2-t3 / f13-f19 the caller's, f12 dt;
+ *   site 0 resolves wide with a1's upper half, the others plain; stack-argument pointer published); returns the last
+ *   call's v0 (0 without one), as the translation. b57 DR PROF: 1.09 ms/frame self in the translation. */
+typedef struct { volatile uint32_t key; void *volatile fn; } gf_ic_t;   /* = mips2c's dc_ic_t (wide_ind.c) */
+void *dc_ic_miss(gf_ic_t *ic, uint32_t addr);
+void *dc_ic_miss_w(gf_ic_t *ic, uint32_t addr, uint32_t h1, uint32_t h2, uint32_t h3);
+extern volatile uint32_t dc_mips_argsp;
+typedef uint32_t (*gf_fn)(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t,
+                          float, float, float, float, float, float, float, float);
+static inline __attribute__((always_inline)) gf_fn gf_ic(gf_ic_t *ic, uint32_t a) {
+    uint32_t k1 = ic->key; void *f = ic->fn; uint32_t k2 = ic->key;
+    return (gf_fn)(__builtin_expect(k1 == a && k2 == a && a != 0, 1) ? f : dc_ic_miss(ic, a));
+}
+static inline __attribute__((always_inline)) gf_fn gf_ic_w(gf_ic_t *ic, uint32_t a, uint32_t h1) {
+    uint32_t k1 = ic->key; void *f = ic->fn; uint32_t k2 = ic->key;
+    return (gf_fn)(__builtin_expect(k1 == a && k2 == a && a != 0, 1) ? f : dc_ic_miss_w(ic, a, h1, 0u, 0u));
+}
+#define GF_W32(a) (*(volatile uint32_t *)(uintptr_t)(a))
+#define GF_W16(a) (*(volatile uint16_t *)(uintptr_t)(a))
+#define GF_VT(o, s) GF_W32(GF_W32((o) + 0x1C) + (s))   /* vtable slot word */
+#define TASK_MAIN  0x00872CD8u   /* gp-0x5298 */
+#define TASK_DEPTH 0x00872CE0u   /* gp-0x5290 */
+#define GF_ARGS uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2, uint32_t t3, \
+    float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19
+#define GF_REST a2, a3, t0, t1, t2, t3, f12, f13, f14, f15, f16, f17, f18, f19
+uint32_t __real_func_000E48A0(GF_ARGS);
+#ifndef DC_WATCH_ADDR   /* WATCH= builds wrap the original walker with the tree check instead (dc_watchsw.c) */
+static gf_ic_t gf_ic_task[7];
+uint32_t __wrap_func_000E48A0(GF_ARGS) {
+    if (!GF_W32(TASK_MAIN)) return __real_func_000E48A0(a0, a1, GF_REST);
+    uint32_t frame[2] = { 0, 0 }, v0 = 0;
+    const uint32_t ap = (uint32_t)(uintptr_t)frame, main = GF_W32(TASK_MAIN), d = GF_W32(TASK_DEPTH);
+    const uint32_t s0 = GF_W16(main + 0x20);
+    GF_W32(TASK_DEPTH) = d + 1;
+    for (uint32_t s1, s2 = GF_W32(a0 + 0x14); s2;) {
+        s1 = s2;
+        uint32_t fl = GF_W16(s1 + 4);
+        s2 = GF_W32(s1 + 0xC);
+        if (!(fl & 0x80)) {
+            const uint32_t jt = GF_VT(s1, 0x10);
+            dc_mips_argsp = ap; v0 = gf_ic_w(&gf_ic_task[0], jt, (uint32_t)((int32_t)a1 >> 31))(s1, a1, GF_REST);
+            GF_W16(s1 + 4) = (uint16_t)(GF_W16(s1 + 4) | 0x80);
+        }
+        fl = GF_W16(s1 + 4);
+        if (fl & 0x1F) {
+            if (fl & 0x10) {
+                if (!(fl & 0x20) && s1) {
+                    const uint32_t jt = GF_VT(s1, 0x08);
+                    a1 = 1; dc_mips_argsp = ap; v0 = gf_ic(&gf_ic_task[1], jt)(s1, a1, GF_REST);
+                }
+                continue;
+            }
+            if ((fl & 1) && !(fl & 0x20)) { GF_W16(s1 + 4) = (uint16_t)(fl | 0x10); continue; }
+            if (fl & 2) {
+                GF_W16(s1 + 4) = (uint16_t)(GF_W16(s1 + 4) & 0xFFFD);
+                for (uint32_t c; (c = GF_W32(s1 + 0x14)) != 0;) {
+                    const uint32_t jt = GF_VT(c, 0x08);
+                    a1 = 1; dc_mips_argsp = ap; v0 = gf_ic(&gf_ic_task[2], jt)(c, a1, GF_REST);
+                }
+                if (!s0 || !(GF_W16(s1 + 0x1A) & s0)) {
+                    uint32_t jt = GF_VT(s1, 0x1C);
+                    dc_mips_argsp = ap; v0 = gf_ic(&gf_ic_task[3], jt)(s1, a1, GF_REST);
+                    if (v0) { jt = GF_VT(s1, 0x14); dc_mips_argsp = ap; v0 = gf_ic(&gf_ic_task[4], jt)(s1, a1, GF_REST); }
+                }
+            }
+            continue;
+        }
+        if (!s0 || !(GF_W16(s1 + 0x1A) & s0)) {
+            uint32_t jt = GF_VT(s1, 0x1C);
+            dc_mips_argsp = ap; v0 = gf_ic(&gf_ic_task[5], jt)(s1, a1, GF_REST);
+            if (v0) { jt = GF_VT(s1, 0x14); dc_mips_argsp = ap; v0 = gf_ic(&gf_ic_task[6], jt)(s1, a1, GF_REST); }
+        }
+        if (!(GF_W16(s1 + 4) & 0x8000)) v0 = __wrap_func_000E48A0(s1, a1, GF_REST);
+    }
+    GF_W32(TASK_DEPTH) = GF_W32(TASK_DEPTH) - 1;
+    return v0;
+}
+#endif
