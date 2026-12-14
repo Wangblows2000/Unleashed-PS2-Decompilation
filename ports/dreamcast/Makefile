@@ -212,7 +212,7 @@ build/game/objs.list: build/mwret.so tools/gamelink.py tools/passthru_scan.py to
 build/game/stubs.o: build/game/objs.list tools/audit/gen_wide_ind.py src/platform/dc_resolve_memo.h
 	kos-cc -c build/game/stubs.c -o $@
 	python3 tools/audit/gen_wide_ind.py src/game/wide_indirect.txt build/game/wide_ind.c   # docs/ABI_AUDIT.md class 2
-	kos-cc -c -Os build/game/wide_ind.c -o build/game/wide_ind.o
+	kos-cc -c -O2 build/game/wide_ind.c -o build/game/wide_ind.o   # -O2: memo probes and fill budget inline in dc_ic_miss[_w] (P3)
 # fnptr.c (gamelink): game_funcs (PS2 -> SH-4 function, resident) and game_fnptr (code pointers in the data window).
 # game_fnptr goes to the non-loaded section .fnptr_build: the link resolves it (--wrap included), tools/make_psdata.py
 # patches PSDATA.BIN from it, and it costs no RAM (was 166,808 B of .rodata plus a boot loop). make_psdata.py reads

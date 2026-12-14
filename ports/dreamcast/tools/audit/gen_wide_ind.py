@@ -15,8 +15,11 @@ is a W_ adapter (SH-4 code is 2-byte aligned). A hit costs the dc_rmemo-style lo
 used to call mips_resolve and then compare the result with every wide target (8 literal loads + compares) on every
 call. An answer is stored only when mips_resolve's own memo holds it right after the slow path (exactly the answers
 mips_resolve memoises: never overlay residents, failed or null targets), so the result is a pure function of addr as
-before. Host test: build-xlate/test_resolve_w.sh (every game_funcs PS2 and SH-4 address, old vs new).
+before.
 dc_ic_miss[_w]: the miss path of the per-site inline caches mips2c emits at hot computed calls (build-xlate/REVIEW.md B56-I).
+A memo hit is answered there without a call; refills follow a per-site budget, so megamorphic sites stop refilling under
+irq_disable (P3, build-plan/nonrender_plan_b94.md #7). Host test: tests/asm_c/test_resolve_w.sh (every answer, the
+dc_wide_hi halves and the inline caches against a model of mips_resolve; negative controls).
 usage: python3 tools/audit/gen_wide_ind.py src/game/wide_indirect.txt OUT.c"""
 import sys, os
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -81,13 +84,51 @@ def gen(rs):
     # prelude, src/game/hot_indirect.txt): a miss resolves as before and stores the answer in the site's {key, fn} only
     # when mips_resolve memoised that very pointer (a pure function of addr: never an overlay resident, a failed or null
     # target, or a W_ adapter, which needs dc_wide_hi set on every call); same store protocol as dc_rmemo_put
-    o.append('typedef struct { volatile uint32_t key; void *volatile fn; } dc_ic_t;')
-    o.append('static void *dc_ic_fill(dc_ic_t *ic, void *p, uint32_t addr) {')
-    o.append('    if (addr && p && dc_rmemo_get(addr) == p) { RMEMO_LOCK(); ic->key = 0; ic->fn = p; ic->key = addr; RMEMO_UNLOCK(); }')
+    # A memo hit is answered in the miss function itself: dc_rmemo's answer is what mips_resolve returns first
+    # (DC_RELEASE: no dc_stack_quick), dc_wmemo's what mips_resolve_w returns, and either is memoised, so it may go
+    # into the site without the second dc_rmemo_get. Fill budget (P3(b), build-plan/nonrender_plan_b94.md #7):
+    # megamorphic sites missed on most calls and refilled under irq_disable every time (g84: dc_ic_fill + its
+    # dc_rmemo_get 300 samples, DR + night). A site may refill IC_FILLS times per window of 4096 budget checks (all
+    # sites); past that it only resolves until the window turns. Sites whose addresses hash alike share a budget
+    # word. The budget decides only whether an answer is stored, never which answer is returned, so sharing or an
+    # unlocked update that is lost changes only when a site refills.
+    o.append('typedef struct { volatile uint32_t key; void *volatile fn; } dc_ic_t;   /* = mips2c prelude, dc_gamefast.c gf_ic_t */')
+    o.append('#define IC_FILLS 8u        /* refills per site per window */')
+    o.append('#define IC_WIN_SHIFT 12    /* window = 4096 budget checks */')
+    o.append('static uint32_t dc_ic_nchk;      /* budget checks (all sites) */')
+    o.append('static uint16_t dc_ic_bud[512];  /* hashed site -> (window & 0xFF) << 8 | refills in that window */')
+    o.append('static inline int dc_ic_budget(const dc_ic_t *ic) {')
+    o.append('    uint32_t w = (++dc_ic_nchk >> IC_WIN_SHIFT) & 0xFFu;')
+    o.append('    uint16_t *b = &dc_ic_bud[((uintptr_t)ic >> 3) & 511u]; uint32_t v = *b;')
+    o.append('    if ((v >> 8) != w) { *b = (uint16_t)(w << 8 | 1u); return 1; }')
+    o.append('    if ((v & 0xFFu) >= IC_FILLS) return 0;')
+    o.append('    *b = (uint16_t)(v + 1u); return 1;')
+    o.append('}')
+    o.append('static inline void dc_ic_store(dc_ic_t *ic, void *p, uint32_t addr) {   /* same store protocol as dc_rmemo_put */')
+    o.append('    RMEMO_LOCK(); ic->key = 0; ic->fn = p; ic->key = addr; RMEMO_UNLOCK();')
+    o.append('}')
+    o.append('static void *__attribute__((noinline)) dc_ic_fill(dc_ic_t *ic, void *p, uint32_t addr) {   /* answer of a memo miss */')
+    o.append('    if (addr && p && dc_rmemo_get(addr) == p && dc_ic_budget(ic)) dc_ic_store(ic, p, addr);')
     o.append('    return p;')
     o.append('}')
-    o.append('void *dc_ic_miss(dc_ic_t *ic, uint32_t addr) { return dc_ic_fill(ic, mips_resolve(addr), addr); }')
-    o.append('void *dc_ic_miss_w(dc_ic_t *ic, uint32_t addr, uint32_t h1, uint32_t h2, uint32_t h3) { return dc_ic_fill(ic, mips_resolve_w(addr, h1, h2, h3), addr); }')
+    o.append('void *dc_ic_miss(dc_ic_t *ic, uint32_t addr) {')
+    o.append('    void *p;')
+    o.append('    if (__builtin_expect(addr != 0, 1) && (p = dc_rmemo_get(addr)) != 0) {   /* mips_resolve\'s memo hit */')
+    o.append('        if (dc_ic_budget(ic)) dc_ic_store(ic, p, addr);')
+    o.append('        return p;')
+    o.append('    }')
+    o.append('    return dc_ic_fill(ic, mips_resolve(addr), addr);')
+    o.append('}')
+    o.append('void *dc_ic_miss_w(dc_ic_t *ic, uint32_t addr, uint32_t h1, uint32_t h2, uint32_t h3) {')
+    o.append('    uint32_t i = dc_wmemo_hash(addr); uint32_t k1 = dc_wmemo[i].key; uintptr_t t = dc_wmemo[i].fn; uint32_t k2 = dc_wmemo[i].key;')
+    o.append('    if (__builtin_expect(k1 == addr && k2 == addr && addr != 0, 1)) {   /* mips_resolve_w\'s memo hit */')
+    o.append('        /* W_ adapter: never cached (dc_wide_hi is set on every call) */')
+    o.append('        if (t & 1u) { dc_wide_hi[1] = h1; dc_wide_hi[2] = h2; dc_wide_hi[3] = h3; return (void *)(t & ~(uintptr_t)1u); }')
+    o.append('        if (dc_ic_budget(ic)) dc_ic_store(ic, (void *)t, addr);   /* stored in dc_wmemo only when memoised by mips_resolve */')
+    o.append('        return (void *)t;')
+    o.append('    }')
+    o.append('    return dc_ic_fill(ic, mips_resolve_w_slow(addr, h1, h2, h3), addr);')
+    o.append('}')
     return '\n'.join(o) + '\n'
 
 

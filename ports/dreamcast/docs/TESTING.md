@@ -48,6 +48,7 @@ gpu_env`; the Deck stays on llvmpipe); everything else runs only when its code c
 | dc_stackguard.c | test_stackguard.sh; tests/mem htoptest.elf |
 | dc_ps2timer.c | test_ps2timer.c |
 | dc_resolve_memo.h, mips_resolve | test_resolve_memo.sh |
+| gen_wide_ind.py (wide_ind.c: mips_resolve_w, dc_ic_miss[_w]), hot_indirect.txt | test_resolve_w.sh; run_m2cdiff.sh on re-listed units |
 | dc_dbgio.c | test_dbgio.sh; dbgio/run.sh (IRQ / abort paths) |
 | DMA: src/dma/** | dmatest.elf; DR |
 | dc_ps2hw.c | viftest_new.elf; bss_trim_check.py |

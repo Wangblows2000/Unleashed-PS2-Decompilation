@@ -501,6 +501,21 @@ targets outside funcaddrs, which bin2asm translates as functions; exact):
   no-TEND-clear, no-TIE, sync-in-int, wait-when-full, drop-uncounted, no-report each FAIL.
 - m2cdiff_gen.py: parameter types ignore top-level qualifiers (b18's `volatile u32 t0_` stack-argument guard broke
   the run-wrapper declarations).
+- Computed-call resolve v2 (P3, build-plan/nonrender_plan_b94.md #7; exact). g84 b84 PROF, DR + night n3c summed:
+  mips_resolve 280, mips_resolve_w 277, dc_ic_fill 187 + its dc_rmemo_get 113, resolve_slow 57, dc_ic_miss[_w] 45,
+  dc_overlay_contains 25 samples. (a) src/game/hot_indirect.txt regenerated from g84 by tools/prof/hotind.py (from
+  build-xlate/b56; now several serials, dc_ic_* samples counted, listed functions kept): +22 functions / 50 sites
+  (611EC0, 587280, 543E90, 5EE440, 55C830, 583770, 5D9080, 5DAAB0, ...). (b) dc_ic_miss[_w] answer a memo hit
+  themselves (dc_rmemo / dc_wmemo probe inline, no second dc_rmemo_get, no call) and refill a site at most 8 times per
+  window of 4096 budget checks (all sites), so the 5 megamorphic sites listed since b56 (67B5B0, 6B8F98, 6B5988,
+  6C5078, the task walk) stop paying irq_disable + stores per call; wide_ind.c at -O2 (+632 B text, +1 KiB bss).
+  (c) dc_rmemo 512 direct-mapped -> 1024 entries 2-way (+4 KiB bss): resolve_slow's samples are the SH-4 entry search
+  of memoisable addresses (no overlay resolve samples), i.e. conflict misses. Tests: test_resolve_memo.sh (old and
+  new header PASS; mutants key-ignored, way-1 returns way 0, move stores new fn FAIL); test_resolve_w.sh (new; old
+  generator PASS too; 3M calls on 96 sites incl. shared budget words, W_ adapters called and dc_wide_hi checked,
+  overlay answers flip every 997 calls; megamorphic refills 3.6% of misses vs 70% without the budget; 6 mutants incl.
+  overlay answer cached FAIL); run_m2cdiff.sh on the 22 newly listed units, 1000 seeds: 0 mismatches (5349 byte-exact
+  runs in 17 functions).
 
 ## Physical-DC checks needed
 TMU1 sampling rate and ISR overhead; SCIF at SCBRR2 = 0 (profiler dumps); FPU double results under KOS FPSCR (DN=1,

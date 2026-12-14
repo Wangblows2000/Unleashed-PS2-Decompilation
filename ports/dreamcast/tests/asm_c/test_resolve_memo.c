@@ -6,7 +6,10 @@
  * NOT_LINKED (the real code exits). The memo wrapper is mips_resolve's (store only successful answers).
  * Queries: every fnptr word in PS2 and SH-4 form (fill, then hit), then random mixes of fnptr words, game functions,
  * random bad / non-entry / unlinked addresses and 0. Every answer must equal the reference.
- * -DMUTANT: the lookup ignores the key (accepts any filled slot): must FAIL (the test can see a wrong hit). */
+ * Collision stress: groups of 3-5 addresses of one memo set (fnptr words and game functions), cycled and mixed, so
+ * entries are stored, moved to way 1, dropped and found again in either way.
+ * -DMUTANT=1: the lookup ignores the key; =2 (2-way): a way-1 hit returns way 0's function; =3 (2-way): the move to
+ * way 1 stores the new function under the moved key. Each must FAIL (the test can see a wrong hit). */
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdint.h>
@@ -14,9 +17,30 @@
 #define RMEMO_LOCK()   do {} while (0)
 #define RMEMO_UNLOCK() do {} while (0)
 #include RMEMO_HDR
-#ifdef MUTANT
+#ifndef RMEMO_SETS   /* direct-mapped header (before P3): one way per set */
+#define RMEMO_SETS RMEMO_N
+#define RMEMO_WAYS 1
+#else
+#define RMEMO_WAYS 2
+#endif
+#if MUTANT == 1   /* lookup ignores the key: accepts any filled way-0 slot */
 #define dc_rmemo_get mutant_get
-static void *mutant_get(uint32_t a) { dc_rmemo_t *e = &dc_rmemo[dc_rmemo_hash(a)]; return e->key ? e->fn : 0; }
+static void *mutant_get(uint32_t a) { dc_rmemo_t *e = &dc_rmemo[RMEMO_WAYS * dc_rmemo_hash(a)]; return e->key ? e->fn : 0; }
+#elif MUTANT == 2   /* way-1 hit returns way 0's function */
+#define dc_rmemo_get mutant_get
+static void *mutant_get(uint32_t a) {
+    dc_rmemo_t *e = &dc_rmemo[2 * dc_rmemo_hash(a)];
+    if (e[0].key == a) return e[0].fn;
+    return e[1].key == a ? e[0].fn : 0;
+}
+#elif MUTANT == 3   /* the move to way 1 stores the new function under the moved key */
+#define dc_rmemo_put mutant_put
+static void mutant_put(uint32_t a, void *f) {
+    dc_rmemo_t *e = &dc_rmemo[2 * dc_rmemo_hash(a)];
+    uint32_t k = e[0].key;
+    if (k && k != a) { e[1].key = 0; e[1].fn = f; e[1].key = k; }
+    e[0].key = 0; e[0].fn = f; e[0].key = a;
+}
 #endif
 dc_rmemo_t dc_rmemo[RMEMO_N];
 
@@ -91,7 +115,23 @@ int main(int argc, char **argv) {
         for (int i = 0; i < 300; i++) { uint32_t w = fp[rnd() % nfp]; void *s = ref(w); hot[i] = (i & 1) && s != NOTLINKED && s != BAD ? (uint32_t)(uintptr_t)s : w; }
         for (unsigned long k = 0; k < 2000000; k++) Q(hot[rnd() % 300]);
     }
-    printf("resolve memo: %u game functions, %u fnptr words, %lu queries, %lu memo hits, %lu stores, %u slots: %lu "
-           "mismatches; %s\n", nfn, nfp, n, hits, stores, (unsigned)RMEMO_N, bad, bad ? "FAIL" : "PASS");
+    {   /* collision stress: per memo set, the queryable addresses (fnptr words, game functions, their SH-4 forms) */
+        static uint32_t grp[RMEMO_SETS][6]; static unsigned ng[RMEMO_SETS];
+        for (unsigned i = 0; i < nfn; i++) {
+            uint32_t c[2] = {fns[i].ps2, fns[i].sh4};
+            for (int j = 0; j < 2; j++) { uint32_t h = dc_rmemo_hash(c[j]); if (ng[h] < 6) grp[h][ng[h]++] = c[j]; }
+        }
+        unsigned long full = 0;
+        for (unsigned h = 0; h < RMEMO_SETS; h++) full += ng[h] >= 3;
+        for (unsigned long k = 0; k < 3000000; k++) {
+            uint32_t h = rnd() % RMEMO_SETS; if (ng[h] < 3) continue;
+            unsigned m = 3 + rnd() % (ng[h] - 2);          /* group of 3..ng addresses of set h */
+            if (rnd() & 1) for (unsigned j = 0; j < m; j++) Q(grp[h][j]);       /* cycle */
+            else for (unsigned j = 0; j < 2 * m; j++) Q(grp[h][rnd() % m]);     /* mix */
+        }
+        printf("collision stress: %lu sets with >= 3 addresses\n", full);
+    }
+    printf("resolve memo: %u game functions, %u fnptr words, %lu queries, %lu memo hits, %lu stores, %u slots (%u-way): %lu "
+           "mismatches; %s\n", nfn, nfp, n, hits, stores, (unsigned)RMEMO_N, (unsigned)RMEMO_WAYS, bad, bad ? "FAIL" : "PASS");
     return bad != 0;
 }
