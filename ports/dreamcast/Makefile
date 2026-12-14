@@ -150,6 +150,9 @@ GAME_WRAPS += func_003B5FA0 CsdDisp_vfunc02 func_0028E420 func_001F0DB0
 # EE newlib sprintf 0x681230 / snprintf 0x681140: native exact integer path (c d i o u x X s %, flags, widths,
 # precisions, h; arguments in registers), the rest to the originals (src/platform/dc_sprintf.c, host test th-sprintf)
 GAME_WRAPS += func_00681230 func_00681140
+# gamecut native exact replacements (src/platform/dc_gamefast_gc.c, host test th-gamefast-gc): 0x167170 parameter-set
+# lookup up the parent chain (map<u32, any> find + map<u32, s32> index; not found anywhere: the original)
+GAME_WRAPS += func_00167170
 GAME_WRAPS += $(if $(filter 1,$(PROF)),func_00681890)   # PROF: strcmp callers of game code, "PROF SC" (src/prof/dc_prof.c)
 # EE scheduling across KOS waits (src/platform/dc_ps2k_thread.c, docs/ABI_AUDIT.md section 31): a token holder that
 # blocks in KOS (cold page-in, disc / DMA / RPC wait) is an EE interrupt window; a mutex wait hands the token on
@@ -387,6 +390,10 @@ test-host: th-gamecut
 th-sprintf:
 	sh tests/asm_c/test_sprintf.sh
 test-host: th-sprintf
+# gamecut native exact replacements (src/platform/dc_gamefast_gc.c) == the translated originals (bin2asm + mips2c)
+th-gamefast-gc:
+	sh tests/asm_c/test_gamefast_gc.sh
+test-host: th-gamefast-gc
 # COLD.BIN pages (src/mem/dc_lzp.c, coldlz.c): synthetic in-place hazards, the last link's .cold image if built, mutants
 th-lzp:
 	sh tests/mem/lzp/host.sh $(wildcard build/COLD.plain)
