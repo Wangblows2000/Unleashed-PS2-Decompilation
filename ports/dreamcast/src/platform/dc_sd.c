@@ -649,13 +649,13 @@ static __attribute__((noinline)) int sd_vm(dc_vu1_t *v, const dc_sd_batch_t *b, 
  * else sd_vm */
 static __attribute__((noinline)) int sd_nc(dc_vu1_t *v, const dc_sd_batch_t *b, int (*const fn)(dc_vu1_t *, uint32_t),
                                            const int itof) {
-    if (fn && dc_vu1n_sd_nc && b->fmt == (itof ? (uint32_t)(DC_SD_UV16 | DC_SD_COL_USN) : (uint32_t)DC_SD_COL_USN)
-        && (b->hdr[0] & 0xFFFF) == b->n) {
+    if ((fn != NULL) & (dc_vu1n_sd_nc != NULL) & (b->fmt == (itof ? (uint32_t)(DC_SD_UV16 | DC_SD_COL_USN) : (uint32_t)DC_SD_COL_USN))
+        & ((b->hdr[0] & 0xFFFF) == b->n)) {                     /* ORed: one branch */
 #ifdef DC_SD_TEST
         if (dc_sd_off) return 0;
 #endif
         const uint32_t n = b->n, top = b->top;
-        if (n > 35 || top + 113 + 3 * n > 1024) { dc_sd_stats.v_declined++; return 0; }
+        if ((n > 35) | (top + 113 + 3 * n > 1024)) { dc_sd_stats.v_declined++; return 0; }
         int vif = 0;                  /* SH-4: the assembly loop on the VIF streams, else gathered into VU memory */
 #if defined(DC_VU_SH4) && DC_SD_ASM
         vif = 1;
@@ -667,10 +667,11 @@ static __attribute__((noinline)) int sd_nc(dc_vu1_t *v, const dc_sd_batch_t *b, 
         const int r = dc_vu1n_sd_nc(v, b, itof, vif);
         if (r >= 0) { dc_sd_stats.v_declined++; return 0; }
         dc_sd_stats.v_taken++; dc_sd_stats.v_verts += n;
-        if (r == -2) {                /* the compact packet taken by the TA: TOP+113.. holds only the last vertex */
-            dc_sd_stats.iv++; dc_sd_stats.iv_verts += n;
+        {                             /* the compact packet taken by the TA: TOP+113.. holds only the last vertex */
+            const uint32_t c = (uint32_t)(r == -2);
+            dc_sd_stats.iv += c; dc_sd_stats.iv_verts += n & -c;
 #ifdef DC_SD_TEST
-            if (dc_sd_iv_hook) dc_sd_iv_hook(top + 113, top + 110 + 3 * n);
+            if (c && dc_sd_iv_hook) dc_sd_iv_hook(top + 113, top + 110 + 3 * n);
 #endif
         }
         return -1;

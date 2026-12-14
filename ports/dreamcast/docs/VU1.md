@@ -446,7 +446,11 @@ Prelit mesh batches (c7a466da, d8dd38e2) skip the UNPACK copies and dc_vu1_run: 
   memory-paying block less per vertex (cost-model replay 150 -> 139 cycles); sd_prelit's entry with fewer branches
   (gb_ok as (x == x) & !(x > c), gcc branching on <=; the pc / shape checks one branch; VF16's source a select; kgen
   via kc_hit; the c7a466da / d8dd38e2 wrappers one format branch).  sdview DR 3863 -> 3778 ns/v, output hash and
-  asm == C unchanged; host sdtest / sdtest_ta / ta_iv_eq pass.
+  asm == C unchanged; host sdtest / sdtest_ta / ta_iv_eq pass.  i13 (6acba9e3 / c515657b per batch): sd_nc's checks
+  and nc_batch's entry / size checks one branch each, the V4-32 header copy unrolled, the compact-packet conditions
+  ORed before the TA query, kc_hit bitwise (kgen added, no branch), the end Q via rcpb, sd_nc's iv counters without a
+  branch (dc_vu1n_sd_nc 76 -> 52 conditional branches).  sdview vs b150: corpus_nc 2659 -> 2619 ns/v, TA 3061 ->
+  3036; output hashes (corpus_nc, its TA run, DR) unchanged; host sdtest / sdtest_ta / ta_iv_eq pass.
 - dc_sd.c handler = batch_k for prelit programs, the same decisions: where batch_k first asks the off-target query
   (`dc_vu1n_sd_guess` bit 0: its off_guess), the same query after the constant checks (`dc_vu1n_sd_off`: fan_close,
   gs_pvr_vu_off); consumed: VF16 (cull sign flipped n times), I, VI6 / VI7, TPC as batch_k leaves them, nothing

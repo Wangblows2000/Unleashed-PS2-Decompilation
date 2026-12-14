@@ -103,7 +103,9 @@ AI uint32_t ftoi4f(float x) {
 AI void cpq(dc_vq_t *d, const dc_vq_t *s) { const uint32_t a = s->u[0], b = s->u[1], c = s->u[2], e = s->u[3]; d->u[0] = a; d->u[1] = b; d->u[2] = c; d->u[3] = e; }
 AI void vld(float *d, const dc_vq_t *s) { const float a = s->f[0], b = s->f[1], c = s->f[2], e = s->f[3]; d[0] = a; d[1] = b; d[2] = c; d[3] = e; }
 /* [lo, hi] (qwords) holds a constant the dc_vu1_native.c kernels cache (218-219, 730-731, 1016-1019) */
-AI int kc_hit(const uint32_t lo, const uint32_t hi) { return hi >= 218 && (lo <= 219 || (lo <= 731 && hi >= 730) || hi >= 1016); }
+AI int kc_hit(const uint32_t lo, const uint32_t hi) {   /* bitwise: no branch */
+    return (hi >= 218) & ((lo <= 219) | ((lo <= 731) & (hi >= 730)) | (hi >= 1016));
+}
 /* guard band limit usable with a direct compare (dc_vu1_native.c gb_ok): g - s < 0 <=> g < s when g is +0 or
  * 2^-100 <= |g| <= 2^26 (no flushed difference; s is a computed value, never denormal) */
 AI int gb_ok(float g) {
@@ -210,12 +212,16 @@ void dc_sd_nc_PI(dc_sd_nc_t *a); void dc_sd_nc_P(dc_sd_nc_t *a); void dc_sd_nc_P
  * not written: TOP+112 holds the tag and the last vertex only) */
 AI int nc_batch(dc_vu1_t *v, const uint32_t pc, const uint32_t cont, const int fl, const dc_sd_batch_t *const sb,
                 uint32_t *const ivb, const int k3c) {
-    if (pc != 47 && pc != cont) return 0;
+    const uint32_t be = (pc != 47) & (pc != cont);          /* per batch: one branch for the entry and size checks */
     dc_vq_t *const m = v->mem;
     const uint32_t t16 = v->tops & 0xFFFF, top = t16 & 0x3FF;
     const uint32_t n = sb ? sb->n : m[top].u[0] & 0xFFFF;
-    if (n - 1 >= NC_MAX || top + 113 + 3 * n > 1024) return 1;
-    if (sb) for (int k = 0; k < 4; k++) { m[top].u[k] = sb->hdr[k]; m[top + 1].u[k] = sb->tag[k]; }   /* V4-32 n 2 */
+    if (be | (n - 1 >= NC_MAX) | (top + 113 + 3 * n > 1024)) return (int)(be ^ 1u);
+    if (sb) {                                                     /* V4-32 n 2 */
+        const uint32_t *const h = sb->hdr, *const t = sb->tag;
+        uint32_t *const d = m[top].u;
+        d[0] = h[0]; d[1] = h[1]; d[2] = h[2]; d[3] = h[3]; d[4] = t[0]; d[5] = t[1]; d[6] = t[2]; d[7] = t[3];
+    }
     nk_get(v, fl);
     const float *const K = nk.K;
     const float fa = nk.fa, fb = nk.fb, capc = nk.capc, capa = nk.capa;
@@ -225,8 +231,10 @@ AI int nc_batch(dc_vu1_t *v, const uint32_t pc, const uint32_t cont, const int f
     dc_vq_t *o = &m[top + 113];
     cpq(&m[top + 112], &m[top + 1]);                              /* GIF tag */
     const uint32_t *const tg = m[top + 112].u;                    /* compact: a strip tag with NLOOP n, no cached constant */
-    uint32_t *const iv = ivb && n >= 3 && (tg[0] & 0x7FFF) == n && ((tg[1] >> 15) & 7) != 5 && !kc_hit(top + 112, top + 112 + 3 * n)
-                         && dc_vu1n_ta_iv && dc_vu1n_ta_iv_on && dc_vu1n_xgkick && dc_vu1n_ta_iv_on() ? ivb : NULL;
+    const uint32_t ivc = (ivb != NULL) & (n >= 3) & ((tg[0] & 0x7FFF) == n) & (((tg[1] >> 15) & 7) != 5)
+                         & !kc_hit(top + 112, top + 112 + 3 * n) & (dc_vu1n_ta_iv != NULL) & (dc_vu1n_ta_iv_on != NULL)
+                         & (dc_vu1n_xgkick != NULL);    /* ORed: one branch before the query */
+    uint32_t *const iv = ivc && dc_vu1n_ta_iv_on() ? ivb : NULL;
     float q = 0.0f, X = 0.0f, Y = 0.0f, Z = 0.0f, F = 0.0f, S = 0.0f, T = 0.0f;
 #if defined(DC_VU_SH4)
     if (sb) {
@@ -275,7 +283,7 @@ AI int nc_batch(dc_vu1_t *v, const uint32_t pc, const uint32_t cont, const int f
         }
     } else if (dc_vu1n_kick && (m[top + 112].u[0] & 0x7FFF) == n) dc_vu1n_kick(v, top + 112, n);
     else dc_vu1_xgkick(v, top + 112);
-    if (kc_hit(top + 112, top + 112 + 3 * n)) dc_vu1_kgen++;
+    dc_vu1_kgen += (uint32_t)kc_hit(top + 112, top + 112 + 3 * n);
     /* registers: the last vertex, then the software pipeline's reads past it (vertex n, position / normal of n + 1) */
     const float *const M = v->vf[1];
     const dc_vq_t *const g = &m[top + 2 + 3 * n];                 /* vertex n (top + 113 + 3n <= 1024: no wrap) */
@@ -293,7 +301,7 @@ AI int nc_batch(dc_vu1_t *v, const uint32_t pc, const uint32_t cont, const int f
         else { v->vf[22][0] = g[2].f[0]; v->vf[22][1] = g[2].f[1]; }
         v->vf[22][2] = 1.0f;
         v->vf[28][0] = X; v->vf[28][1] = Y; v->vf[28][2] = Z; v->vf[28][3] = F;
-        v->q = rcp(v->vf[25][3]);
+        v->q = rcpb(v->vf[25][3]);
         for (int j = 0; j < 4; j++) v->acc[j] = a[j];
     } else {                                                      /* VF26 = the last vertex, VF14 its colour, VF13 = vertex n's l */
         if (fl & NC_ITOF_N) lit_regs(v, itof12(g[1].f[0]), itof12(g[1].f[1]), itof12(g[1].f[2]), 1);
@@ -412,7 +420,7 @@ AI int em_batch(dc_vu1_t *v, const uint32_t pc, const int itofn, const int k3c) 
         if (dc_vu1n_kick && (m[top + 112].u[0] & 0x7FFF) == n) dc_vu1n_kick(v, top + 112, n);
         else dc_vu1_xgkick(v, top + 112);
     }
-    if (kc_hit(top + 112, top + 112 + 3 * n)) dc_vu1_kgen++;
+    dc_vu1_kgen += (uint32_t)kc_hit(top + 112, top + 112 + 3 * n);
     /* registers as the program leaves them: the last vertex, then its pipeline's reads of vertex n */
     const float *const M = v->vf[1];
     const dc_vq_t *const g = &m[top + 2 + 3 * n];
