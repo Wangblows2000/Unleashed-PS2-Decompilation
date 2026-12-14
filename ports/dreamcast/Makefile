@@ -227,6 +227,12 @@ GAME_WRAPS += func_00587280
 GAME_WRAPS += func_00611EC0
 # 0x39BAD0 NNOptMotionObject pose sample, rotation / translation / scale channel helpers and key advances inlined (P10)
 GAME_WRAPS += func_0039BAD0
+# 0x630FE0 hkpMoppAabbVirtualMachine tree walk (bin2asm unit; byte-code switch, query copy-on-write, hit array push)
+GAME_WRAPS += func_00630FE0
+# 0x62F5E0 hkpMoppLongRayVirtualMachine tree walk (bin2asm unit; byte-code switch, ray clipping, recursion, leaf casts)
+GAME_WRAPS += func_0062F5E0
+# 0x5F3840 TtSimulate per-element buffer maximum; 0x5CABB0 batch entity AABB update (bin2asm units, MW -O0 Havok)
+GAME_WRAPS += func_005F3840 func_005CABB0
 # 0x53FD00 wavelet block decode: hkaChunkCache sizing statistics (src/platform/dc_hkachunk.c, "hkachunk:" line)
 GAME_WRAPS += func_0053FD00
 GAME_WRAPS += $(if $(SQCHECK),func_0014B650 func_0014B7D0 func_00122000 func_0030A0C0 func_0030A2B0 func_00308580 func_0013EAD0)
