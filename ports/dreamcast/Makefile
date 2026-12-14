@@ -161,6 +161,10 @@ GAME_WRAPS += func_001FF1D0 func_001EF830
 GAME_WRAPS += func_0060C890 func_0060CB60
 # 0x60A860 broadphase update of moved handles (3-axis insertion sort, pair add / remove calls)
 GAME_WRAPS += func_0060A860
+# 0x289BA0 CSD cast tree draw walk (native recursion, no per-node stack-argument copy), 0x289F10 its per-cast step
+GAME_WRAPS += func_00289BA0 func_00289F10
+# 0x5184C0 Matrix4_Multiply (VU0 macro code; syms.ld aliases func_005184C0 to it, callers use both names)
+GAME_WRAPS += Matrix4_Multiply func_005184C0
 GAME_WRAPS += $(if $(SQCHECK),func_0014B650 func_0014B7D0 func_00122000 func_0030A0C0 func_0030A2B0 func_00308580 func_0013EAD0)
 # Variables gamelink (or mips2c under it) reads: only these re-run it. A new variable that reaches gamelink, exported
 # ones included, goes here too. DIAG/WATCH/SQCHECK/FPUDETECT/DBGRING/WDDUMP/PAD change platform objects and the link

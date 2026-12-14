@@ -396,3 +396,180 @@ int test_sapu(void) {
     printf("func_0060A860: %ld updates (%ld pair calls), %ld mismatches\n", n_, calls, bad);
     return bad != 0;
 }
+
+/* ---- func_00289BA0 / func_00289F10 (CSD cast tree draw walk): translated originals vs native on random node forests
+ * (first child / next sibling, optional src3 / src4, flag words from the bits the walk tests, +0x40 floats incl. -0 and
+ * NaN, anim +8 zero or not), random flags / depth stack arguments; the callees are recording stubs (the arguments their
+ * masks read) whose scripted effects on node / parent flags and +0x28 / +0x40 / +0x44 are a pure function of the
+ * call's position and arguments. Compared: the whole CSD memory block, call trace, v0 ---- */
+extern "C" {
+u32 func_00289BA0(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
+u32 __wrap_func_00289BA0(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
+extern volatile u32 dc_mips_argsp;
+static const u32 cs_bits[] = {0x8000, 0x10000, 0x8000, 0x80000, 0x100000, 0x200000, 0xF00, 0x700, 0x18000, 0x40000, 0x100, 0x78000};
+static u32 cs_rbits(u32 h) { u32 w = 0; for (int k = 0; k < 4; k++, h >>= 5) if (h & 1) w |= cs_bits[(h >> 1) % 12]; return w; }
+static const u32 cs_fl[] = {0x00000000u, 0x80000000u, 0x3F800000u, 0x40200000u, 0x7FC00000u, 0x3F800001u};
+static u32 cs_hit(u32 tag, u32 a0) { return hsh(++ncall, tag ^ a0); }
+u32 func_0028E290(u32 a0, u32 a1, u32 a2, u32 a3, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32) {
+    T(0xE290); T(a0); T(a1); T(a2); T(a3); const u32 h = cs_hit(0xE290, a0);
+    if ((h & 3) == 0) M32(a0 + 0x7C) = cs_rbits(h >> 8);
+    return h;
+}
+u32 func_0028D560(u32 a0, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32) {
+    T(0xD560); T(a0); const u32 h = cs_hit(0xD560, a0);
+    if ((h & 7) == 0) M32(a0 + 0x7C) ^= 0x80000;
+    if ((h & 0x38) == 0) M32(a0 + 0x8C) ^= 1;
+    return h;
+}
+u32 func_0028D5D0(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32) { T(0xD5D0); return cs_hit(0xD5D0, 0); }
+u32 func_0028A0A0(u32 a0, u32 a1, u32 a2, u32 a3, u32 t0, u32 t1, u32 t2, u32 t3, f32 f12, f32 f13, f32 f14, f32 f15, f32 f16,
+                  f32 f17, f32 f18, f32 f19) {
+    T(0xA0A0); T(a0); T(a1); T(a2); T(a3); T(t0); T(t1); T(t2); T(t3);
+    T(fbits(f12)); T(fbits(f13)); T(fbits(f14)); T(fbits(f15)); T(fbits(f16)); T(fbits(f17)); T(fbits(f18)); T(fbits(f19));
+    const u32 h = cs_hit(0xA0A0, a0);
+    if (h & 1) M32(a0 + 0x28) += 1;
+    if (h & 2) M32(a0 + 0x44) ^= 4;
+    if (h & 4) M32(a0 + 0x40) = cs_fl[(h >> 8) % 6];
+    if ((h & 0x18) == 0) M32(a0 + 0x7C) ^= cs_bits[(h >> 12) % 12];
+    return h;
+}
+u32 func_0028ACE0(u32 a0, u32 a1, u32 a2, u32, u32, u32, u32, u32, f32, f32, f32 f14, f32 f15, f32 f16, f32 f17, f32 f18, f32 f19) {
+    T(0xACE0); T(a0); T(a1); T(a2); T(fbits(f14)); T(fbits(f15)); T(fbits(f16)); T(fbits(f17)); T(fbits(f18)); T(fbits(f19));
+    const u32 h = cs_hit(0xACE0, a0);
+    if (h & 1) M32(a0 + 0x7C) ^= 0x8000;
+    return h;
+}
+u32 func_0028A7D0(u32 a0, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32) {
+    T(0xA7D0); T(a0); const u32 h = cs_hit(0xA7D0, a0);
+    if ((h & 3) == 0) M32(a0 + 0x7C) ^= 0x8000;
+    return h;
+}
+u32 func_0028A380(u32 a0, u32 a1, u32 a2, u32 a3, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32) {
+    T(0xA380); T(a0); T(a1); T(a2); T(a3); const u32 h = cs_hit(0xA380, a0);
+    if (a2 && (h & 3) == 0) M32(a2 + 0x7C) ^= 0x100000;
+    if ((h & 0x1C) == 0) M32(a0 + 0x7C) ^= 0x100000;
+    return h;
+}
+}
+#define CS_LO 0x00D00000u
+#define CS_SZ 0x00080000u
+#define CS_CTX 0x00D00000u
+#define CS_NODES 0x00D01000u
+#define CS_S 0x00D20000u
+#define CS_P4 0x00D20100u
+#define CS_PC 0x00D21000u
+#define CS_ANIM 0x00D30000u
+#define CS_S3 0x00D40000u
+#define CS_E8 0x00D40100u
+#define CS_S4 0x00D50000u
+#define CS_X4 0x00D50100u
+#define CS_ARGS 0x00D7F000u
+static u8 csS[CS_SZ], csA[CS_SZ];
+int test_csd(void) {
+    long bad = 0, n_ = 0, calls = 0;
+    for (u32 seed = 1; seed <= 6000; seed++) {
+        seedv = seed * 0xA24BAED4963EE407ull;
+        memset((void *)(uintptr_t)CS_LO, 0, CS_SZ);
+        const u32 n = 1 + hsh(seed, 1) % 150;
+        static int32_t par[256], first[256], last[256], next[256];
+        for (u32 i = 0; i < n; i++) { first[i] = last[i] = next[i] = -1; par[i] = i && (hsh(seed, 10 + i) % 5) ? (int32_t)(hsh(seed, 20 + i) % i) : -1; }
+        int32_t top_last = -1;
+        for (u32 i = 0; i < n; i++) {
+            if (par[i] < 0) { if (top_last >= 0) next[top_last] = (int32_t)i; top_last = (int32_t)i; }
+            else { const u32 p = (u32)par[i]; if (last[p] >= 0) next[last[p]] = (int32_t)i; else first[p] = (int32_t)i; last[p] = (int32_t)i; }
+        }
+        M32(CS_CTX + 4) = CS_NODES; M32(CS_CTX + 8) = hsh(seed, 2);
+        M32(CS_S + 4) = CS_P4; M32(CS_S + 0xC) = CS_PC; M32(CS_S3 + 4) = CS_E8; M32(CS_S4) = CS_X4;
+        for (u32 k = 0; k < 8; k++) M32(CS_ANIM + 16 * k + 8) = (hsh(seed, 30 + k) & 3) ? hsh(seed, 40 + k) | 1 : 0;
+        for (u32 i = 0; i < n; i++) {
+            const u32 nd = CS_NODES + 0x144 * i, h = hsh(seed, 1000 + i);
+            M32(nd + 0x7C) = cs_rbits(h); M32(nd + 0x8C) = (h >> 20) % 5 ? 0x00D00010u : 0;
+            M32(nd + 0x28) = h & 3; M32(nd + 0x44) = (h >> 2) & 3; M32(nd + 0x40) = cs_fl[(h >> 4) % 6];
+            M32(nd + 0x80) = hsh(seed, 2000 + i); M32(nd + 0x140) = hsh(seed, 3000 + i);
+            M32(CS_P4 + 4 * i) = CS_ANIM + 16 * (hsh(seed, 4000 + i) % 8);
+            M32(CS_PC + 8 * i) = (u32)first[i]; M32(CS_PC + 8 * i + 4) = (u32)next[i];
+            M32(CS_E8 + 8 * i) = hsh(seed, 5000 + i); M32(CS_X4 + 4 * i) = hsh(seed, 6000 + i);
+        }
+        const u32 m = hsh(seed, 3);
+        const u32 s3 = (m & 1) ? CS_S3 : 0, s4 = (m & 2) ? CS_S4 : 0, flags = (m >> 4) & 0xF, depth = (m >> 8) % 3 == 0 ? 0 : (m >> 10) % 3;
+        const u32 parent = (m >> 12) % 3 == 0 && n > 1 ? CS_NODES + 0x144 * (n - 1) : 0;   /* a caller-supplied parent (also a node) */
+        M32(CS_ARGS) = flags; M32(CS_ARGS + 4) = 0; M32(CS_ARGS + 8) = depth; M32(CS_ARGS + 12) = 0;
+        const f32 fa[8] = {1.5f, -2.0f, 3.25f, 0.0f, -0.0f, 7.0f, 8.5f, 9.0f};
+        memcpy(csS, (void *)(uintptr_t)CS_LO, CS_SZ);
+        u32 rv[2];
+        for (int v = 0; v < 2; v++) {
+            memcpy((void *)(uintptr_t)CS_LO, csS, CS_SZ);
+            ntr = 0; ncall = 0; h_sp = 0; dc_mips_argsp = CS_ARGS;
+            rv[v] = (v ? __wrap_func_00289BA0 : func_00289BA0)(CS_CTX, 0, CS_S, s3, s4, 0x5A5Au, parent, 0x7A7Au, fa[0], fa[1], fa[2], fa[3],
+                                                              fa[4], fa[5], fa[6], fa[7]);
+            if (!v) { memcpy(csA, (void *)(uintptr_t)CS_LO, CS_SZ); memcpy(trA, tr, ntr * 4); ntrA = ntr; }
+        }
+        n_++; calls += ncall;
+        if ((rv[0] != rv[1] || memcmp(csA, (void *)(uintptr_t)CS_LO, CS_SZ) || ntrA != ntr || memcmp(trA, tr, ntr * 4)) && bad++ < 6) {
+            u32 off = 0; while (off < CS_SZ && csA[off] == ((u8 *)(uintptr_t)CS_LO)[off]) off++;
+            u32 t = 0; while (t < ntr && t < ntrA && trA[t] == tr[t]) t++;
+            printf("289BA0 MISMATCH seed %u (n %u flags %x depth %u s3 %x s4 %x): v0 %08x/%08x trace %u/%u (first diff %u), mem diff at %08x\n",
+                   seed, n, flags, depth, s3, s4, rv[0], rv[1], ntrA, ntr, t, CS_LO + off);
+        }
+    }
+    printf("func_00289BA0 / func_00289F10: %ld walks (%ld calls), %ld mismatches\n", n_, calls, bad);
+    return bad != 0;
+}
+
+/* ---- Matrix4_Multiply (func_005184C0, VU0 macro code): translated original vs native on random matrices (mixed
+ * magnitudes, +-0, inf, NaN, denormals), unaligned / aliased operands; compared bitwise: the destination, the VU0
+ * register file (vf0-vf31, ACC), v0 ---- */
+extern "C" {
+float dc_vu0_vf[32][4] __attribute__((aligned(16))), dc_vu0_acc[4], dc_vu0_q, dc_vu0_i, dc_vu0_sink[4];
+u32 dc_vu0_vi[32];
+u32 Matrix4_Multiply(u32, u32, u32);
+u32 __wrap_Matrix4_Multiply(u32, u32, u32);
+}
+#define M4_LO 0x00E00000u
+static float m4_val(u32 h) {
+    static const u32 sp[] = {0x00000000u, 0x80000000u, 0x7F800000u, 0xFF800000u, 0x7FC00000u, 0x00000001u, 0x807FFFFFu, 0x7F7FFFFFu};
+    u32 b;
+    switch (h & 7) {
+    case 0: b = sp[(h >> 3) & 7]; break;
+    case 1: case 2: b = (h & 0x807FFFFFu) | ((0x70u + ((h >> 8) & 0x1F)) << 23); break;   /* ~[2^-15, 2^16] */
+    default: b = (h & 0x807FFFFFu) | ((0x60u + ((h >> 8) & 0x3F)) << 23); break;        /* wider */
+    }
+    float f; memcpy(&f, &b, 4); return f;
+}
+/* word compare, any NaN equal to any NaN: the host's NaN payload depends on the operand order GCC picks for a
+ * commutative fmul / fadd; the SH-4 FPU returns its one default qNaN whatever the inputs */
+static int m4_diff(const u8 *x, const u8 *y, u32 n) {
+    for (u32 k = 0; k < n; k += 4) {
+        u32 a, b; memcpy(&a, x + k, 4); memcpy(&b, y + k, 4);
+        if (a != b && !((a & 0x7FFFFFFFu) > 0x7F800000u && (b & 0x7FFFFFFFu) > 0x7F800000u)) return 1;
+    }
+    return 0;
+}
+int test_m4(void) {
+    long bad = 0, n_ = 0;
+    static u8 vs[2][sizeof dc_vu0_vf + 16], mem[2][0x200];
+    for (u32 seed = 1; seed <= 200000; seed++) {
+        seedv = seed * 0x94D049BB133111EBull;
+        for (u32 k = 0; k < 0x200 / 4; k++) { float f = m4_val(hsh(seed, k)); memcpy((void *)(uintptr_t)(M4_LO + 4 * k), &f, 4); }
+        for (u32 k = 0; k < 32; k++) for (u32 l = 0; l < 4; l++) dc_vu0_vf[k][l] = (float)(int)(hsh(seed, 1000 + 4 * k + l) & 0xFF);
+        for (u32 l = 0; l < 4; l++) dc_vu0_acc[l] = (float)l;
+        const u32 m = hsh(seed, 9);
+        const u32 a1 = M4_LO + 0x40 * (m & 3) + ((m >> 2) & 15), a2 = M4_LO + 0x40 * ((m >> 6) & 3) + ((m >> 8) & 15);
+        const u32 a0 = (m >> 12) & 1 ? a1 : M4_LO + 0x100 + 0x40 * ((m >> 13) & 3) + ((m >> 15) & 15);
+        static u8 sv[0x200]; static float svf[32][4], sacc[4];
+        memcpy(sv, (void *)(uintptr_t)M4_LO, 0x200); memcpy(svf, dc_vu0_vf, sizeof svf); memcpy(sacc, dc_vu0_acc, 16);
+        u32 rv[2];
+        for (int v = 0; v < 2; v++) {
+            memcpy((void *)(uintptr_t)M4_LO, sv, 0x200); memcpy(dc_vu0_vf, svf, sizeof svf); memcpy(dc_vu0_acc, sacc, 16); h_sp = 0;
+            rv[v] = v ? __wrap_Matrix4_Multiply(a0, a1, a2) : Matrix4_Multiply(a0, a1, a2);
+            memcpy(mem[v], (void *)(uintptr_t)M4_LO, 0x200); memcpy(vs[v], dc_vu0_vf, sizeof dc_vu0_vf); memcpy(vs[v] + sizeof dc_vu0_vf, dc_vu0_acc, 16);
+        }
+        n_++;
+        const int dm = m4_diff(mem[0], mem[1], 0x200), dv = m4_diff(vs[0], vs[1], sizeof vs[0]);
+        if ((rv[0] != rv[1] || dm || dv) && bad++ < 6)
+            printf("Matrix4_Multiply MISMATCH seed %u (dst %08x a %08x b %08x): mem %d vu0 %d v0 %08x/%08x\n", seed, a0, a1, a2, dm, dv,
+                   rv[0], rv[1]);
+    }
+    printf("Matrix4_Multiply: %ld products, %ld mismatches\n", n_, bad);
+    return bad != 0;
+}

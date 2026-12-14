@@ -289,3 +289,140 @@ uint32_t __wrap_func_0060A860(GF_ARGS) {
     }
     return v0;
 }
+
+/* CSD (HUD) cast tree draw walk, bin2asm units (decomp reading: src/gameplay/v20_func_00289BA0.cpp).
+ * func_00289BA0 (ctx, i, src, src3, src4, a5, parent, a7, f12, f13; stack: flags, depth): node = ctx->nodes + i * 0x144;
+ *   +0x80 = depth > 0 ? parent : 0; flags & 8: func_0028E290 (node, src->p4[i], a7, a5), node +0x7C = 0; flags & 2:
+ *   +0x7C = 0; flag bits 0x78000 from a parent with 0x8000, else a node with 0x100000 skips its own draw and subtree;
+ *   draw: func_0028D560 (node), func_00289F10 (below), 0x100000 from 0x80000, first child (src->pC[i].a) recursion with
+ *   depth + 1, parent / ctx+8 updates, func_0028D5D0 (); then the next sibling (src->pC[i].b) at the same depth;
+ *   node +0x140 = 1.
+ * func_00289F10 (node, anim, e8, a3, parent, a7, flags, t3, f12, f13): with node +0x8C and anim +8 set and !(flags & 1)
+ *   and !(+0x7C & 0x80000): func_0028A0A0 (all arguments, t0 = a7), dirty bits 0x18000 / 0x28000 / 0x48000 for changed
+ *   +0x28 / +0x44 / +0x40, func_0028ACE0 on a +0x40 change, func_0028A7D0 + 0x48000 unless the colour bits 0xF00 are all
+ *   set; then func_0028A380 (node, anim, parent, a7) when +0x7C & 0x8000.
+ * Same loads / stores / calls in the same order as the translations; the callees get the arguments their argument masks
+ * read (build/game/argmask_eff.txt: 0028E290 4, 0028D560 1, 0028D5D0 0, 0028A0A0 8+8, 0028ACE0 3 (+ f14-f19 at this
+ * site), 0028A7D0 1, 0028A380 4). Native, the recursion takes flags / depth as plain arguments (no 64 B stack-argument
+ * copy per node). v0 = the last call's. g67 DR PROF: 00289BA0 0.59 ms/frame + its stack-argument memcpy ~0.37,
+ * 00289F10 0.16. */
+uint32_t func_0028E290(GF_ARGS);
+uint32_t func_0028D560(GF_ARGS);
+uint32_t func_0028D5D0(GF_ARGS);
+uint32_t func_0028A0A0(GF_ARGS);
+uint32_t func_0028ACE0(GF_ARGS);
+uint32_t func_0028A7D0(GF_ARGS);
+uint32_t func_0028A380(GF_ARGS);
+#define GF_FREST f12, f13, f14, f15, f16, f17, f18, f19
+static uint32_t gf_csd_cast(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2,
+                            uint32_t t3, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19) {
+    uint32_t v0 = 0, v1;
+    if (!S32(a0 + 0x8C)) return v0;
+    if (!S32(a1 + 8)) return v0;
+    if (t2 & 1) v1 = S32(a0 + 0x7C);
+    else {
+        const uint32_t s2 = S32(a0 + 0x7C);
+        if (!(s2 & 0x80000)) {
+            const uint32_t s1 = S32(a0 + 0x28), s0 = S32(a0 + 0x44);
+            const float f20 = *(volatile float *)(uintptr_t)(a0 + 0x40);
+            const int s7 = (s2 & 0xF00) == 0xF00;
+            v0 = func_0028A0A0(a0, a1, a2, a3, t1, t1, t2, t3, GF_FREST);
+            if (!(s2 & 0x200000)) S32(a0 + 0x7C) = S32(a0 + 0x7C) | 0x18000;
+            if (s1 != S32(a0 + 0x28)) S32(a0 + 0x7C) = S32(a0 + 0x7C) | 0x28000;
+            if (s0 != S32(a0 + 0x44)) S32(a0 + 0x7C) = S32(a0 + 0x7C) | 0x48000;
+            const float f0 = *(volatile float *)(uintptr_t)(a0 + 0x40);
+            if (!(f20 == f0)) v0 = func_0028ACE0(a0, a1, t1, 0, 0, 0, 0, 0, 0, 0, f14, f15, f16, f17, f18, f19);
+            if (!s7) {
+                v0 = func_0028A7D0(a0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+                S32(a0 + 0x7C) = S32(a0 + 0x7C) | 0x48000;
+            }
+        }
+        v1 = S32(a0 + 0x7C);
+    }
+    if (v1 & 0x8000) v0 = func_0028A380(a0, a1, t0, t1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    return v0;
+}
+uint32_t __wrap_func_00289F10(GF_ARGS) { return gf_csd_cast(a0, a1, a2, a3, t0, t1, t2, t3, GF_FREST); }
+static uint32_t gf_csd_tree(uint32_t ctx, uint32_t i, uint32_t s, uint32_t s3, uint32_t s4, uint32_t a5, uint32_t parent,
+                            uint32_t a7, uint32_t flags, uint32_t depth, float f12, float f13, float f14, float f15,
+                            float f16, float f17, float f18, float f19) {
+    uint32_t v0 = 0;
+    const uint32_t s0 = i * 0x144u, node = S32(ctx + 4) + s0;
+    S32(node + 0x80) = (int32_t)depth > 0 ? parent : 0;
+    if (flags & 8) {
+        const uint32_t an = S32(S32(s + 4) + (i << 2));
+        v0 = func_0028E290(S32(ctx + 4) + s0, an, a7, a5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        S32(S32(ctx + 4) + s0 + 0x7C) = 0;
+    }
+    if (flags & 2) S32(S32(ctx + 4) + s0 + 0x7C) = 0;
+    int skip = 0;
+    if (parent && (S32(parent + 0x7C) & 0x8000)) {
+        const uint32_t w = S32(node + 0x7C) & 0xFFF87FFFu;
+        S32(node + 0x7C) = w;
+        S32(node + 0x7C) = w | (S32(parent + 0x7C) & 0x78000u);
+    } else {
+        const uint32_t w = S32(node + 0x7C);
+        if (w & 0x100000) skip = 1;
+        else S32(node + 0x7C) = w & 0xFFF87FFFu;
+    }
+    if (!skip) {
+        v0 = func_0028D560(S32(ctx + 4) + s0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        if (s3) {
+            const uint32_t n = S32(ctx + 4) + s0, ap = S32(s + 4) + (i << 2), e8 = S32(s3 + 4) + (i << 3);
+            const uint32_t x = s4 ? S32(S32(s4) + (i << 2)) : 0;
+            v0 = gf_csd_cast(n, S32(ap), e8, x, parent, a7, flags, a7, GF_FREST);
+        } else {
+            const uint32_t an = S32(S32(s + 4) + (i << 2));
+            v0 = gf_csd_cast(S32(ctx + 4) + s0, an, 0, 0, parent, a7, flags, a7, GF_FREST);
+        }
+        const uint32_t w = S32(node + 0x7C);
+        if (w & 0x80000) S32(node + 0x7C) = w | 0x100000;
+        else {
+            S32(node + 0x7C) = w & 0xFFEFFFFFu;
+            if (parent) S32(node + 0x7C) = S32(node + 0x7C) & 0xFFEFFFFFu;
+        }
+        const int32_t c = (int32_t)S32(S32(s + 0xC) + (i << 3));
+        if (c >= 0) v0 = gf_csd_tree(ctx, (uint32_t)c, s, s3, s4, a5, node, a7, flags, depth + 1, GF_FREST);
+        if (!(S32(node + 0x7C) & 0x100000)) {
+            if (parent) S32(parent + 0x7C) = S32(parent + 0x7C) & 0xFFEFFFFFu;
+            S32(ctx + 8) = 0;
+        }
+        v0 = func_0028D5D0(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    }
+    const int32_t c2 = (int32_t)S32(S32(s + 0xC) + (i << 3) + 4);
+    if (c2 >= 0) v0 = gf_csd_tree(ctx, (uint32_t)c2, s, s3, s4, a5, parent, a7, flags, depth, GF_FREST);
+    S32(node + 0x140) = 1;
+    return v0;
+}
+uint32_t __wrap_func_00289BA0(GF_ARGS) {   /* stack arguments: flags at caller sp+0, depth at sp+8 */
+    const uint32_t sp = dc_mips_argsp;
+    return gf_csd_tree(a0, a1, a2, a3, t0, t1, t2, t3, S32(sp), S32(sp + 8), GF_FREST);
+}
+
+/* Matrix4_Multiply (dst, a, b) = func_005184C0, VU0 macro code (src/gameplay/Matrix4_Multiply_005184C0.cpp): vf1-vf4 =
+ * a's rows, vf5-vf8 = b's rows (lqc2: 16-byte aligned), row j of dst = vf1 * b[j].x + vf2 * b[j].y + vf3 * b[j].z +
+ * vf4 * b[j].w through ACC (each product rounded, then added: fp-contract off, as the game objects), vf10-vf13 = the
+ * rows, stored with sqc2 after all loads. As the translation: the same float operations in the same order, and the VU0
+ * register file it leaves (vf1-vf8, ACC after the last MADDA, vf10-vf13) written back. Callers reach it under both
+ * names (syms.ld aliases func_005184C0 to it, so both are wrapped). g67 DR PROF: 0.32 ms/frame. */
+extern float dc_vu0_vf[32][4], dc_vu0_acc[4];
+__attribute__((optimize("fp-contract=off"))) uint32_t __wrap_Matrix4_Multiply(uint32_t a0, uint32_t a1, uint32_t a2) {
+    const volatile float *A = (const volatile float *)(uintptr_t)(a1 & ~15u), *B = (const volatile float *)(uintptr_t)(a2 & ~15u);
+    float m[16], v[16], r[16], acc[4] = {0, 0, 0, 0};
+    for (int k = 0; k < 16; k++) m[k] = A[k];
+    for (int k = 0; k < 16; k++) v[k] = B[k];
+    for (int j = 0; j < 4; j++)
+        for (int l = 0; l < 4; l++) {
+            float a = m[l] * v[4 * j];
+            a = a + m[4 + l] * v[4 * j + 1];
+            a = a + m[8 + l] * v[4 * j + 2];
+            acc[l] = a;
+            r[4 * j + l] = a + m[12 + l] * v[4 * j + 3];
+        }
+    for (int k = 0; k < 16; k++) { dc_vu0_vf[1 + (k >> 2)][k & 3] = m[k]; dc_vu0_vf[5 + (k >> 2)][k & 3] = v[k]; dc_vu0_vf[10 + (k >> 2)][k & 3] = r[k]; }
+    for (int l = 0; l < 4; l++) dc_vu0_acc[l] = acc[l];
+    volatile float *D = (volatile float *)(uintptr_t)(a0 & ~15u);
+    for (int k = 0; k < 16; k++) D[k] = r[k];
+    return 0;
+}
+uint32_t __wrap_func_005184C0(uint32_t a0, uint32_t a1, uint32_t a2) { return __wrap_Matrix4_Multiply(a0, a1, a2); }
