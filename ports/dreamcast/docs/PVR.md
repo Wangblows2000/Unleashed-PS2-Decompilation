@@ -852,9 +852,10 @@ Screenshots (`build-pvr/stress/run_<run>/ram_<phase>006.png`; game data, git-ign
 - Test variants (not in the tree): replay and batch both computed on every mode-2 fast run, 38,473 runs: replayed zc
   = batched zc on every non-hazard run, 0 hazard runs. Every packet split into 3-quadword pieces (tags, A+D tags and
   groups across packet ends): i14 = b105 under the same split, 0 px, all counters equal.
-- Open (b105 behaviour, not from i14): under that split the vertex count differs from the unsplit run (phase 3
-  1,920,032 -> 1,920,002, 0 px in the huge pool; the stock pool's flush points move), so the fast path and the
-  generic path do not write the same TA vertices in some ADC / strip-restart case.
+- Under that split (b105 and i14 alike) the vertex counts equal the unsplit run's in phases 0-2 (no mid-frame flush)
+  and differ only in the flushing phases (phase 3 1,920,032 -> 1,920,002; stock pool: flush points move, pixels
+  differ). The fast and generic paths fill pool chunks differently (chunk tails), so a flush lands in another strip,
+  and a strip cut by a flush is restarted with its last two vertices again.
 
 ## Open issues
 - Stress stg031 band (resolved 2026-12-09, harness fault, not the backend): `tests/stress` accepted screen

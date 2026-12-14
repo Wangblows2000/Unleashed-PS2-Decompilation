@@ -257,7 +257,8 @@ Kernel = batch(), parameterised per program:
   constants prove lane 3 (kc_build `kc.k3`; every lit batch of the game): L lane 3 = (+-0, +-0, +-0, 1) gives l3 = 1
   for any finite normal, so C3 * l3 = C3 (C3 normal or zero), and C lane 3 = (+-0, +-0, +-0, c) makes alpha the
   per-batch constant FTOI0(clamp(c)) (`kc.a3`). Same values, ~37 fewer instructions per vertex ("Per-vertex cost").
-- Then XGKICK of the packet, or pass 4 (SH-4 asm `vu1n_ta_s` / `vu1n_ta_z`): the packet straight into the TA pool
+- Then XGKICK of the packet, or pass 4 (compact records, SH-4 asm `vu1n_ta_iv_s` / `vu1n_ta_iv_z`): the packet straight
+  into the TA pool
   ("Direct TA path" below).
 - Exactness:
   - Every float operation is the program's, in its order, under the VU1 FPSCR (RZ + DN set by dc_vu1_run).
@@ -852,8 +853,13 @@ the header comment of dc_vu1_ta.h is the specification.
   exact. The PVR side uses it for its PT -> OP decision (a state promoted to OP whose vertex alpha is below its avmin
   goes to the parser). The field sits after `nput` (offset 120, padding before `pfx`), because the pass-4 assembly
   addresses the struct up to `last`.
-- Pass 4 writes the entries (asm `vu1n_ta_s` STQ modes 1 / 2, `vu1n_ta_z` mode 0; C on the host and with
-  `DC_VU1N_ASM=0`). At a pool chunk end the asm returns and C does that vertex with `gs_pvr_vu_grow`.
+- Pass 4 writes the entries from compact records (dc_vu1_ta.h `DC_IV_*`, 8 words per vertex: T Q S Z X Y C F, C the
+  four colour bytes, X / Y / F raw): ta_run's scan builds them for a strip packet (`ta_ivb`), dc_sd.c's passes write
+  them directly. `dc_vu1n_ta_conv` runs the strip rules as runs (drawn vertices a..b: entries a - 2 .. b, EOL on b
+  when an ADC vertex follows; one run when ndraw == n - 2) and calls, per pool chunk, the asm `vu1n_ta_iv_s` (STQ
+  modes 1 / 2) / `vu1n_ta_iv_z` (mode 0): one entry per record, no strip state, no per-vertex branch on the common
+  path ("Pass 4 from compact records" below). C `ta_iv_lin` on the host, with `DC_VU1N_ASM=0`, and when c8 / alut
+  are not gs_pvr.c's tables. Fans keep `ta_fan` on the GIF words.
 - Triangle fans (`DC_VU1_TA_FAN`, `fan` at offset 124, 2026-12-08; src/pvr side build-pvr/vu_fan.patch): the
   clipper's polygon packet (lib_clip, PRIM 5) goes through `kick` like the batch packets. ta_run clears `k->fan`
   before begin (a gs_pvr.c without fans takes strips only and never sets it). Begin accepts PRIM 4 or 5 and sets
@@ -987,7 +993,7 @@ Exactness evidence (flycast):
   only (EOL on the open strip, history dropped), which `gs_pvr_vu_next` replays. Kernel side (dc_vu1_native.c):
   - `kick` passes batch mode; the first strip packet: begin, convert, the batch stays open (`fb_k`,
     `dc_vu1_ta_sopen` = `fb_open`); a later one: the scan, `gs_pvr_vu_next(tag, k)` with k->pre / last still the
-    previous packet's, then `ta_conv(k, g, n, 1)` (nput / ntri summed; last / pre / pfx this packet's); refused: end,
+    previous packet's, then `dc_vu1n_ta_conv(k, ta_ivb, n, 1)` (nput / ntri summed; last / pre / pfx this packet's); refused: end,
     then begin as before.
   - end needs only the last vertex's 12 words: `fb_keep` copies them per packet (48 B), end gets (copy, 1), so a close
     after the packet's VU buffer is reused reads the right words.
@@ -1179,6 +1185,7 @@ Instruction level (loop bodies from the assembler listing, per vertex):
   S2 ~312 (151 FP: the 12-element two-bone blend is 60 of them).
 - Pass 3: ~143 (61 FP, 35 loads); the k3 variant ~110 (43 FP).
 - Pass 4: ~93 per drawn vertex (TA_COL 33, x / y / z / uv ~35, strip state 13, 8 stores, the first through movca.l).
+  From compact records (2026-12-14): ~52 per entry (below).
 
 The four suggested cuts, against the kernels:
 - VU flag liveness: the native kernels compute no MAC, status or clip flags; only the translated code and the library
@@ -1190,7 +1197,13 @@ The four suggested cuts, against the kernels:
   which is the program's output and is written anyway. The constants are reloaded (40 + 35 loads per vertex); a load
   beside an FP op costs ~3.8 ns on flycast, so keeping them in the XF bank or loading FMOV.D pairs saves < 0.1 us (pairs: done, exact cut 3).
 - Store queues: pass 4 fills the TA pool with movca.l (no read before the write). Store queues straight to the TA FIFO
-  replace the PVR side's pool-to-FIFO step, so they belong with the gs_pvr_vu interface.
+  replace the PVR side's pool-to-FIFO step, so they belong with the gs_pvr_vu interface. Store queues into the RAM
+  pool (2026-12-14, not done): with the MMU on, the SQ target is KOS's wired UTLB entry (`sq_lock`: SQ mutex +
+  `mmu_set_sq_addr` per lock, shared with pvr_prim / pvr_txr_load / spu_memload_sq), and pool lines left in the
+  operand cache by the parser's movca.l path would need OCBI first (a stale dirty line written back later
+  overwrites the SQ data). On flycast (no cache model) that is ~7 instructions per entry more than movca.l; the
+  hardware gain (no allocation / eviction in the 16 KiB operand cache, no write-back before the TA DMA) needs a
+  private wired SQ window for the pool and a measurement on real hardware.
 
 Exact cuts:
 1. UNPACK mesh entry (dc_vu1.c `dc_vu1_vifcode`, "UNPACK fast path" above): 448 -> 294 ns/v. What is left is the copy
@@ -1198,6 +1211,43 @@ Exact cuts:
 2. Pass 3 k3 variants (`vu1n_p3k_*`, "Native kernels"): no l3 lane, no C3 * l3 multiplies, alpha a stored constant:
    740 -> 590 ns/v. Every lit batch of the scene qualifies (host count: 280,000 of 280,000).
 Tried and dropped: pass 4's entry conversion inlined in the open-strip loop (421 -> 418 ns/v, +340 bytes).
+### Pass 4 from compact records (integration15, 2026-12-14)
+- One strip converter for every producer. A record is 8 words per GS vertex: T Q S Z X Y C F (dc_vu1_ta.h `DC_IV_*`).
+  - ta_run's scan writes it into `ta_ivb`: the first word by MOVCA.L, the colour as 4 byte stores.
+  - dc_sd.c's passes write it themselves (SD integration8).
+  - `dc_vu1n_ta_conv` keeps ta_conv's semantics (last / pre / pfx / nput / ntri, grow at chunk ends). The strip
+    rules run as runs of drawn vertices.
+- The SH-4 loop (`vu1n_ta_iv_s` / `_z`, native_sh4.s) is one entry per record, about 52 instructions:
+  - FPSCR.SZ = 1. T Q, S Z, the u v constants and the output pairs move as FMOV.D pairs. The record order puts Q in
+    the odd lane (TA z) and T / S into FR0 for FMAC.
+  - X / Y go by LDS.L @+ into FLOAT.
+  - s mode has one compare per vertex (Q > ZMIN). Q <= ZMIN, zero, negative or NaN goes out of line.
+  - z mode: zf = FLOAT(Z & 0x0FFFFFE0) / 16, which is exact.
+  - Colour: c8 = min(2x, 255) on 4 bytes at once (SWAR), the byte swap by SWAP.W, then & cm | co for the
+    alut / rgbor cases. Fog is (~F << 20) & fogmask.
+  - Stores: MOVCA.L, then 5 pre-decrement stores.
+  - Each run's chunk-limited piece is one call.
+  - The XF bank is untouched (XMTRX users).
+- Stage profile (vstress, ns per native-batch vertex, objects / 1x):
+
+  | Stage | Before | After |
+  |---|---|---|
+  | TA convert | 445 / 459 | 301 / 309 |
+  | TA scan, now with the records | 162 / 169 | 293 / 307 |
+  | kick | 963 / 932 | 947 / 919 |
+
+  - ta_run's own records cost about what the convert saves. The gain is in producers that write the records in
+    their passes: dc_sd.c now, batch_k's passes 2 / 3 as the next step, which also drops the scan.
+- Exactness:
+  - tests/vu1/ta_iv_eq.c (host): 400,000 random strip packets against the replaced GIF-word convert, 0 differing
+    over 8,465,099 entries. The packets cover ADC runs, Q edge cases, colour words above 255, modes 0-2, alut c8 or
+    constant, random chunk sizes / start room, and joined packets.
+  - vstress -DDC_VU1N_XYCHECK (assembly vs ta_ivert, every entry, all phases): 4,138,803 compared, 0 differing.
+  - meshview MV_TACMP, models 0 / 5, normal and close corpus: the direct pool hash and the direct-vs-parser line of every
+  mesh equal b129's (912 of 912; the close corpus's parser differences are b129's own).
+  - vstress stock pool: 0 px in all 7 phases, every counter equal (TA bytes, entries, prims, verts).
+  - A slip found on the way: an asm operand number in the scan's MOVCA.L stored to the T word's value as an address.
+    meshview caught it (32,426 differing words), XYCHECK could not (same records on both sides).
 3. Constant pair loads (2026-12-09, build-vu1/pv8): kc_build lays K2 / K3 out so pass 2 and pass 3 read their
    constants as FMOV.D pairs (FPSCR.SZ = 1 only around pair loads and FP arithmetic; register moves and clamps run
    with SZ = 0). K2: MVP in lane pairs (KMVP), the scalars in order of use from index 20, every pair 8-byte aligned;

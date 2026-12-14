@@ -109,3 +109,8 @@ $(B)/sh4/sdview_%.elf: $(SV)/sdview.o $(SV)/vmc.o $(SV)/dc_vu1.o $(SV)/native.o 
 sdview: $(B)/sh4/sdview_dr.elf $(B)/sh4/sdview_corpus.elf $(B)/sh4/sdview_corpus_nc.elf $(B)/sh4/sdview_corpus_turn.elf
 .PHONY: sdview
 .SECONDARY:
+# the direct TA strip convert from compact records vs the GIF-word convert it replaced (tests/vu1/ta_iv_eq.c; host C paths)
+$(B)/ta_iv_eq: tests/vu1/ta_iv_eq.c $(VU1_SRC)/dc_vu1_native.c $(SDDEP) $(GENO) $(B)/obj/dc_vu1.o $(B)/obj/dc_vu1_native2.o
+	$(CC) $(CFL) -o $@ tests/vu1/ta_iv_eq.c $(GENO) $(B)/obj/dc_vu1.o $(B)/obj/dc_vu1_native2.o -lm
+ta_iv_eq: $(B)/ta_iv_eq
+	$(B)/ta_iv_eq
