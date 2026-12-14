@@ -1,7 +1,7 @@
 # Handoff (2026-12-14 evening, b164 = release)
 
 ## Release b164 (2026-12-14)
-- Release = b164 (branch tex-b57 11bb09e7, merged to dreamcast-port and main). `make dist` GDI (real movies) + `make dist-cdi` CDI (dummy movies); both NOSTATS=1 PROF=0 (no stat reports, counters, profiler or debug instruments).
+- Release = b164 (branch tex-b57 11bb09e7, merged to dreamcast-port and main). `make dist` GDI (real movies) + `make dist-cdi` CDI (real movies); both NOSTATS=1 PROF=0 (no stat reports, counters, profiler or debug instruments).
 - Since b150: frame skip (b151, Auto default / Off / 2..16, options menu row b157/b159), draw distance x0.75 (b156), heaviest non-UI textures 1/8 per side (b158), Havok broadphase native 636AB0 (b155), SD i13 (b153), GIF parse speedup (b163), release stat strip (b154/b161), easy builder GUI (b152/b162).
 - Measured: g151 (b151, frame skip Auto, dev PROF build) Dragon Road 82.05 ms per update (12.19 updates/s) vs 134.7 on b150 (gF). b156-b164 gains (draw distance, textures, i20, GIF) not yet measured in DR.
 - Frame skip: dc_gfx_policy.c (dc_fskip_mode, dc_fskip_flip; skipped frames run the update, skip all DisplayerBase_vfunc01 draws and drop the frame's scenes). Menu: src/platform/dc_fskip_menu.c + assets/tools/vmutext/fskip_menu.py (Rumble row repurposed; value in the vibration save byte). The options-screen run (tests/input/game/fskip_option.pad) has NOT been run yet.

@@ -651,5 +651,5 @@ cdi: $(TARGET) assets $(ST)/ovl tools/make_cdi.py
 .PHONY: cdi
 # Release CDI (easybuild): the dist profile with dummy movies (the final CDI's content: 58 dummy M1V, real movies do not fit 700 MB). Output build/unleashed.cdi.
 dist-cdi:
-	$(MAKE) $(subst MOVIES=1,MOVIES=0,$(DIST_VARS)) cdi
+	$(MAKE) $(DIST_VARS) cdi
 .PHONY: dist-cdi
