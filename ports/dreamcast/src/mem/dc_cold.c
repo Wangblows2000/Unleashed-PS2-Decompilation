@@ -155,7 +155,7 @@ static void l2_count(void) { if (l2_nv < l2_nv_min) l2_nv_min = l2_nv; if (l2_nv
  * over a slot's range takes it back first (dc_cold_l3_release_range, sound thread). At most L3_QMAX transfers of this
  * cache are queued on G2 ch0, the FIFO of every sound upload (a stream refill behind them waits <= ~15 ms): a filing
  * that would exceed it is skipped, a read waits for the oldest. No slots (L3 off) without the src/aica allocator and
- * the src/dma read (dc_dma_aica_read). */
+ * the src/dma read (dc_dma_aica_read). Filing pauses while it does not pay (l3_adapt). */
 #define L3_MAX   32u
 #define L3_QMAX  2u
 #define DMA_AICA 1                                   /* src/dma/dc_dma.h DC_DMA_AICA */
@@ -176,6 +176,7 @@ static uint32_t *ftk;                                /* frame -> filing DMA read
 static uint32_t l3_q[L3_QMAX];                       /* this cache's queued transfers (fills are serialised: pager) */
 static uint32_t l3_n, l3_hits, l3_files, l3_skips, l3_grown, l3_lost, l3_bad;
 static uint64_t l3_hit_ns;
+static uint32_t l3_w_files, l3_w_hits, l3_pause, l3_backoff, l3_paused;   /* adaptive filing (l3_adapt) */
 static int l3_on(void) { return dc_aica_ram_alloc && dc_aica_ram_free && dc_dma_aica && dc_dma_aica_read && dc_dma_done && dc_dma_wait && ftk && !l3_bad; }
 static uint32_t page_sum(const void *p) {
     const uint32_t *w = p; uint32_t a = 0, b = 0;
@@ -196,6 +197,7 @@ static void l3_frame_wait(uint32_t k) {              /* frame k is about to be r
 /* page pg was just read into frame dst: file it in the least recently used slot (asynchronous) */
 static void l3_file(uint32_t pg, void *dst) {
     if (!l3_n || l3_bad || pg >= sizeof l3_of) return;
+    if (l3_pause) { l3_paused++; return; }
     uint32_t k = (uint32_t)((uint8_t *)dst - fpool) / DC_VM_FRAME;
     if (k >= nfpool) return;
     if (l3_queued() >= L3_QMAX) { l3_skips++; return; }
@@ -219,7 +221,7 @@ static void l3_file(uint32_t pg, void *dst) {
     else { l3_of[pg] = 0; l3_page[s] = 0xFFFF; }      /* rejected: the slot holds nothing usable */
     l3_busy[s]--;
     irq_restore(old);
-    if (t) { ftk[k] = t; l3_push(t); l3_files++; }
+    if (t) { ftk[k] = t; l3_push(t); l3_files++; l3_w_files++; }
 }
 /* L3 hit: page pg from its slot into dst (0), or -1 (not held, transfer refused, or the sum check failed) */
 static int l3_get(uint32_t pg, void *dst) {
@@ -253,7 +255,7 @@ static int l3_get(uint32_t pg, void *dst) {
                (unsigned long)s, (unsigned long)off, (unsigned long)pg);
     }
     if (!ok) return -1;
-    l3_hits++; l3_hit_ns += timer_ns_gettime64() - t0;
+    l3_hits++; l3_w_hits++; l3_hit_ns += timer_ns_gettime64() - t0;
     return 0;
 }
 /* rate thread, every 2 s: slots from the sound RAM the allocator can lend, up to L3_MAX */
@@ -269,6 +271,22 @@ static void l3_grow(void) {
         l3_grown++;
     }
 }
+/* rate thread, every 2 s: a filing costs a 64 KiB page sum, a cache write-back, ~6-8 ms of the G2 bus the sound streams
+ * share and a frame that waits for it before its next fill; it pays only if the slots hold pages that fault again
+ * before they are refiled. Night stages leave 8 slots under the sound banks against a ~20-page fault cycle: LRU refiles
+ * every slot before its page returns (g62: 4 hits for 2000 filings). A 2 s window that filed >= 8 pages for no hit
+ * (< 1 per 32 filings) pauses filing for 4 s, doubled per such window up to 64 s; the slots keep their pages and still
+ * serve hits (a frozen set catches a cycle that LRU misses). Then one 2 s window files again (probe). Stage entry and
+ * exit (play_watch) clear the pause: new working set. */
+static void l3_adapt(void) {
+    if (l3_pause) { if (!--l3_pause) l3_w_files = l3_w_hits = 0; return; }
+    if (l3_w_files >= 8) {
+        if (l3_w_hits * 32 < l3_w_files) { if (l3_backoff < 5) l3_backoff++; l3_pause = 1u << l3_backoff; }
+        else l3_backoff = 0;
+    }
+    l3_w_files = l3_w_hits = 0;
+}
+static void l3_adapt_reset(void) { l3_pause = 0; l3_backoff = 0; l3_w_files = l3_w_hits = 0; }
 /* sound thread (src/aica/aica_sd.c, before a transfer to [off, off + len)): every slot overlapping the range is given
  * back once its last read / filing transfer completed (G2 IRQ). A transfer queued later on the same FIFO cannot reach a
  * freed slot: dead slots are never picked, and a read in flight on a slot being refiled finishes first (FIFO order). */
@@ -586,6 +604,7 @@ static void play_watch(void) {
     if (m != MODE_ACTION || !ok || ms != MS_PLAY) {           /* not in gameplay: release the core */
         if (m && m != MODE_ACTION) other = 1;
         if (core_pinned) dc_vm_pin(d0, e - d0, 0);
+        if (active) { printf("cold: play end\n"); l3_adapt_reset(); }   /* tests/mem/faultphase.py: stage play spans */
         core_pinned = 0; active = 0;
         return;
     }
@@ -593,6 +612,8 @@ static void play_watch(void) {
     if (!active) {                                            /* stage entry: the page list of this stage type */
         active = 1; next = 0; tries = 0; core_pages = 0;
         core_night = game_word(NIGHT_VA, &ok) == 1 && ok;
+        printf("cold: play start%s\n", core_night ? " (night)" : "");
+        l3_adapt_reset();
         if (core_night)
             for (uint32_t va = n0; va < n1 && core_pages < PW_MAX; va += DC_VM_FRAME) pg[core_pages++] = va;
         for (uint32_t va = d0; va < e && core_pages < PW_MAX; va += DC_VM_FRAME) {   /* day core, then pt + play2 */
@@ -618,6 +639,7 @@ static void *rate_reporter(void *a) {
         play_watch();
         if (++tick & 7) continue;
         l3_grow();
+        l3_adapt();
         uint32_t n = pageins, h = l2_hits + l3_hits; uint64_t t1 = timer_ms_gettime64();
         if (n != last || h != last_h) {
             last_h = h;
@@ -629,10 +651,11 @@ static void *rate_reporter(void *a) {
                    (unsigned long)(l2_victims ? l2_vict_ns / 1000 / l2_victims : 0), (unsigned long)l2_head, (unsigned long)l2_nv,
                    (unsigned long)(l2_nv_min == ~0u ? 0 : l2_nv_min), (unsigned long)l2_nv_max, (unsigned long)l2_grown, (unsigned long)l2_released,
                    (unsigned long)l2_released_idle, (unsigned long)core_pinned, (unsigned long)core_pages, core_night ? " (night)" : "");
-            if (l3_n || l3_hits || l3_files || l3_bad) printf("cold: l3 %lu.%lu hits/s (%lu in %lu ms, total %lu, %lu us each) files %lu (skipped %lu, queue full) slots %lu "
+            if (l3_n || l3_hits || l3_files || l3_bad) printf("cold: l3 %lu.%lu hits/s (%lu in %lu ms, total %lu, %lu us each) files %lu (skipped %lu, queue full; %lu paused%s) slots %lu "
                    "(grown %lu, released %lu)%s\n", (unsigned long)((l3_hits - last_l3) * 1000 / ms), (unsigned long)((l3_hits - last_l3) * 10000 / ms % 10),
                    (unsigned long)(l3_hits - last_l3), (unsigned long)ms, (unsigned long)l3_hits,
                    (unsigned long)(l3_hits ? l3_hit_ns / 1000 / l3_hits : 0), (unsigned long)l3_files, (unsigned long)l3_skips,
+                   (unsigned long)l3_paused, l3_pause ? ", no hits: filing off" : "",
                    (unsigned long)l3_n, (unsigned long)l3_grown, (unsigned long)l3_lost,
                    l3_bad ? " OFF (read-back mismatch)" : "");
             last_l3 = l3_hits;
