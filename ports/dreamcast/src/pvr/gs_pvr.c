@@ -2880,6 +2880,7 @@ static void pool_short(int l, uint32_t need) {
 
 extern int dc_fskip_flip(void) __attribute__((weak));
 void dc_gs_pvr_flip(void) {
+    { extern volatile uint32_t dc_hw_beat __attribute__((weak)); if (&dc_hw_beat) dc_hw_beat++; }   /* hang reporter (dc_hwwatch.c) */
     VU_SCLOSE();
 #ifdef DC_FPU_DETECT
     {   /* game frame: re-arm FPU traps after a native fallback, per-site summary every 600 flips (src/fpu); same hook
