@@ -577,9 +577,36 @@ def mtime(p, shared=False):   # shared tool/header files: stat once per run
     except OSError: m = None
     if shared: _MT[p] = m
     return m
+# Resident hot code at -O2 (docs/MEMORY_FIT.md section 19.23): the units of the measured hot set (src/mem/hot.txt minus
+# src/mem/demote.txt: never paged; ~4.3 ms/frame of game self time in g67 DR + night, 99.9% of the resident game samples)
+# compile at -O2, every other unit (.cold, pinned-only: no samples) stays -Os. Same C at another optimisation level (the
+# behaviour flags after it still apply); +11.2 KiB resident text (267 units, 77.8 -> 89.0 KiB). By unit address; named
+# entries through config/symbols.txt. <obj>.o2 marks an object built at -O2 (the up-to-date check below sees a set change).
+_HOT_O2 = None
+def hot_o2():
+    global _HOT_O2
+    if _HOT_O2 is None:
+        def rd(f): return {l.strip() for l in open(f) if l.strip() and not l.startswith('#')} if os.path.exists(f) else set()
+        mem = os.path.join(PORT, 'src', 'mem')
+        hot = rd(os.path.join(mem, 'hot.txt')) - rd(os.path.join(mem, 'demote.txt'))
+        names, sy = {}, os.path.join(REPO, 'config', 'symbols.txt')
+        for l in open(sy) if os.path.exists(sy) else ():
+            m = re.match(r'\s*(\w+)\s*=\s*0x([0-9A-Fa-f]+)', l)
+            if m: names[m.group(1)] = int(m.group(2), 16)
+        _HOT_O2 = set()
+        for n in hot:
+            m = re.match(r'_func_([0-9A-Fa-f]{8})$', n)
+            if m: _HOT_O2.add(int(m.group(1), 16))
+            elif n[1:] in names: _HOT_O2.add(names[n[1:]])
+    return _HOT_O2
+def o2_mark(obj, o2):
+    if o2: open(obj + '.o2', 'w').close()
+    elif os.path.exists(obj + '.o2'): os.remove(obj + '.o2')
+
 def compile_one(path, inst, addr=None):
     rel = os.path.relpath(path, SRC) if path.startswith(SRC) else os.path.relpath(path, OUT); tag = '' if inst is None else f'.{inst}'
     obj = os.path.join(OUT, 'obj', rel + tag + '.o')
+    o2 = addr is not None and addr in hot_o2()
     defs = [f'-DFAMILY_INSTANCE={inst}'] if inst is not None else (['-DFAMILY_INSTANCE=-1'] if '/families/' in path else [])   # never the instance-0 body by default
     # cache key: object newer than its source AND the translator that produced it (deterministic regen on change)
     deps = [path]
@@ -601,7 +628,8 @@ def compile_one(path, inst, addr=None):
         ma = mtime(vt_src); dm = [mtime(x) for x in (path, os.path.join(HERE, 'mwabi.py'))]   # the old mtime rule, once
         if ma >= max(m for m in dm if m is not None): put_text(vt_src + '.mwkey', mwabi_key(path, defs))
     vt_new = vt_slice_changed(path, vt_src) if vt_src else None   # None: slice unchanged; else the new key to record
-    if vt_new is None and om is not None and om >= max(m for m in (mtime(d, d != path) for d in deps) if m is not None):
+    if vt_new is None and om is not None and om >= max(m for m in (mtime(d, d != path) for d in deps) if m is not None) \
+            and os.path.exists(obj + '.o2') == o2:
         stat_add('cache: object up to date')
     else:
         os.makedirs(os.path.dirname(obj), exist_ok=True)
@@ -674,7 +702,7 @@ def compile_one(path, inst, addr=None):
         # unreachable (cp_maybe_instrument_return); trap mode needs no runtime and turns explicit ones into traps.
         abi = M2C_FLAGS if m2c else ['-fpcc-struct-return', '-fplugin=' + MWRET] + DECOMP_FLAGS
         lang = ['-x', 'c'] if src.endswith('.c') else []   # decomp C units keep C linkage (g++ would mangle them)
-        cmd = [CXX] + FLAGS + abi + ([] if m2c else xinc) + defs + lang + [src, '-o', obj]
+        cmd = [CXX] + ([('-O2' if f == '-Os' else f) for f in FLAGS] if o2 else FLAGS) + abi + ([] if m2c else xinc) + defs + lang + [src, '-o', obj]
         if not m2c and os.path.basename(path) in INLINE_MEMCPY: cmd[1:1] = ['-finline-stringops=memcpy']
         # content key: the exact compiler input (generated source text), command line, shared headers/plugin/compiler
         # identity and the post-processing recipe. A dependency touched without a content change (tool edit that does
@@ -685,9 +713,9 @@ def compile_one(path, inst, addr=None):
             open(obj + '.key', 'w').write(key); old = key; stat_add('cache: absolute-path key migrated')   # only .key: obj carries the walk's fixups
         if old == key:
             st0 = os.stat(obj); os.utime(obj); nm_carry(obj, st0)   # same bytes: the nm cache entry stays valid
-            stat_add('cache: content key unchanged'); return obj, None
+            o2_mark(obj, o2); stat_add('cache: content key unchanged'); return obj, None
         if ocache_get(key, obj):   # these exact inputs were compiled before (flag / plugin / header revert)
-            open(obj + '.key', 'w').write(key); stat_add('cache: object store hit'); return obj, None
+            open(obj + '.key', 'w').write(key); o2_mark(obj, o2); stat_add('cache: object store hit'); return obj, None
         fail = obj + '.fail'   # deterministic error for exactly these inputs: not recompiled on every run
         if os.path.exists(fail) and open(fail).read().split('\n', 1)[0] == key:
             stat_add('cache: known compile failure'); return None, open(fail).read().split('\n', 1)[1]
@@ -717,7 +745,7 @@ def compile_one(path, inst, addr=None):
             loc = [p[-1] for p in syms if p[-1].startswith('__GLOBAL__sub_I_')]
             if len(loc) == 1:
                 subprocess.run(['sh-elf-objcopy', f'--redefine-sym={loc[0]}=_func_{addr:08X}', f'--globalize-symbol=_func_{addr:08X}', obj])
-        open(obj + '.key', 'w').write(key); ocache_put(key, obj)
+        open(obj + '.key', 'w').write(key); ocache_put(key, obj); o2_mark(obj, o2)
         if os.path.exists(obj + '.fail'): os.remove(obj + '.fail')
     return obj, None
 

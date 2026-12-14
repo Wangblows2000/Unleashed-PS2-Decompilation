@@ -538,14 +538,16 @@ static region_t *find(uint32_t va) {
 #define NXW 64u                         /* pages with a want set */
 #define XWR 12u                         /* line ranges per want set */
 #define NXL ((DC_VM_FRAME - DC_ZR_MAXLEN - DC_ZR_META) / XL)   /* snapshot lines in the scratch frame's tail */
-typedef struct { uint8_t *slot; uint32_t use; uint16_t base, n; uint8_t nr; uint16_t rs[XWR], rn[XWR]; } xw_t;   /* slot:
+typedef struct { uint8_t *slot; uint32_t use; uint16_t base, n; uint8_t nr, lk; uint16_t rs[XWR], rn[XWR]; } xw_t;   /* slot:
                                          * &xwi[page] of the owner (NULL = free); n: lines in the snapshot (0 = none), from
-                                         * line base; nr ranges [rs, rs + rn), ascending, disjoint, not adjacent */
+                                         * line base; nr ranges [rs, rs + rn), ascending, disjoint, not adjacent; lk: the
+                                         * range the last xw_add found or made (a hint, checked against rs / rn / nr) */
 static xw_t xw[NXW];
+static uint8_t xg[NXW];                 /* per set: generation, bumped when the set is given to a page (dc_vm_peek memo) */
 static uint8_t (*xln)[XL];              /* zscratch + DC_ZR_MAXLEN + DC_ZR_META; NULL until the store is set up */
 static uint32_t xused[(NXL + 31) / 32];
 static uint32_t xuse;
-static struct { uint32_t res, snap, miss, cap, capfail, lines, lines_hw, wfull, wpages; } xs;
+static struct { uint32_t res, snap, miss, cap, capfail, lines, lines_hw, wfull, wpages, mmiss, spk, msp, mnw, mns, mnl; } xs;
 static int xl_alloc(unsigned n) {                       /* first fit: n contiguous free lines, -1 = none */
     if (!xln) return -1;
     for (unsigned s0 = 0; s0 + n <= NXL; ) {
@@ -591,10 +593,14 @@ static int xc_line(const xw_t *w, unsigned l) {         /* snapshot line of page
 }
 static void xw_add(xw_t *w, unsigned a, unsigned b) {   /* lines [a, b] into the want set */
     for (;;) {
-        unsigned k = 0, nr = w->nr;
-        while (k < nr && (unsigned)w->rs[k] + w->rn[k] < a) k++;   /* first range that ends at a - 1 or later */
+        unsigned k = 0, nr = w->nr, hi = nr;
+        while (k < hi) {                                 /* first range that ends at a - 1 or later (ends ascend) */
+            unsigned m = (k + hi) >> 1;
+            if ((unsigned)w->rs[m] + w->rn[m] < a) k = m + 1; else hi = m;
+        }
         if (k < nr && w->rs[k] <= b + 1) {               /* overlaps or touches [a, b]: grow it, absorb the ranges it reaches */
             unsigned s0 = w->rs[k], e = s0 + w->rn[k], j = k + 1;
+            w->lk = (uint8_t)k;
             if (s0 <= a && e > b) return;                /* (the usual case: read again) */
             if (a < s0) s0 = a;
             if (b + 1 > e) e = b + 1;
@@ -606,7 +612,7 @@ static void xw_add(xw_t *w, unsigned a, unsigned b) {   /* lines [a, b] into the
         }
         if (nr < XWR) {                                  /* a new range at k */
             for (unsigned q = nr; q > k; q--) { w->rs[q] = w->rs[q - 1]; w->rn[q] = w->rn[q - 1]; }
-            w->rs[k] = (uint16_t)a; w->rn[k] = (uint16_t)(b - a + 1); w->nr = (uint8_t)(nr + 1);
+            w->rs[k] = (uint16_t)a; w->rn[k] = (uint16_t)(b - a + 1); w->nr = (uint8_t)(nr + 1); w->lk = (uint8_t)k;
             return;
         }
         unsigned m = 0, gap = ~0u;                       /* full: the two neighbours with the smallest gap become one */
@@ -628,20 +634,60 @@ static void xc_want(region_t *r, uint32_t pg, uint32_t po, uint32_t n) {   /* re
         if (best < 0) { xs.wfull++; return; }
         xw_t *w = &xw[best];
         if (w->slot) *w->slot = 0; else xs.wpages++;
-        w->nr = 0; w->n = 0;
+        w->nr = 0; w->n = 0; xg[best]++;
         w->slot = &r->xwi[pg]; r->xwi[pg] = (uint8_t)(best + 1); wi = (unsigned)best + 1;
     }
     xw_t *w = &xw[wi - 1];
     w->use = ++xuse;
     if (w->n) return;                                    /* (never: a resident page has no snapshot) */
-    xw_add(w, po / XL, (po + n - 1) / XL);
+    unsigned a = po / XL, b = (po + n - 1) / XL, k = w->lk;
+    if (k < w->nr && w->rs[k] <= a && (unsigned)w->rs[k] + w->rn[k] > b) return;   /* the range of the last add */
+    xw_add(w, a, b);
 }
+/* dc_vm_peek fast path. The backend peeks the same leaf bytes of every texture it uploads, every frame: ~14k peeks/s at
+ * night (g67), ~3 us each in flycast, most of it xc_want (a call and a linear range scan) and the memcpy call. Here: the
+ * last region, one resident page, lines known to be wanted already, small word copies inline; anything else is
+ * peek_slow, the general loop. Known: xm, the last peeks whose lines were in their page's want set (va, length, set,
+ * its generation: xg bumps when the set is given to another page, the only time its ranges shrink); else xc_want (its
+ * range search is binary). A stale or colliding xm entry could only skip a registration, and a line missing from a
+ * snapshot is a peek miss (the caller reads in place): never wrong bytes. Flycast, resident 16 B peeks (pbench): 3.0 ->
+ * 1.7 us repeated, 3.0 -> 2.5 us over 1536 spots. */
+_Static_assert(sizeof(xw_t) == 64, "xw_t: 64-byte stride");
+#define XM 256u
+static struct { uint32_t va; uint16_t n; uint8_t wi, gen; } xm[XM];
+static region_t *peek_r;                /* region of the last dc_vm_peek (the backend reads one ANON region) */
+static int __attribute__((noinline)) peek_slow(region_t *r, uint32_t off, uint8_t *d, uint32_t n);
 int dc_vm_peek(uint32_t va, void *dst, uint32_t n) {
-    region_t *r = find(va);
-    if (!r || r->kind != K_ANON || r->ashift != 16 || !fown || !n) return -1;
-    uint32_t off = va - r->va;
-    if (off + n > r->size || off + n < off) return -1;
-    uint8_t *d = (uint8_t *)dst;
+    region_t *r = peek_r;
+    if (!r || va - r->va >= r->size) {
+        r = find(va);
+        if (!r || r->kind != K_ANON || r->ashift != 16 || !fown) return -1;
+        peek_r = r;
+    }
+    uint32_t off = va - r->va, pg = off >> 16, po = off & 0xFFFFu;
+    if (!n || off + n > r->size || off + n < off) return -1;
+    if (po + n > DC_VM_FRAME || !r->xwi) return peek_slow(r, off, dst, n);
+    int o = irq_disable();
+    if (!r->apt[pg]) { irq_restore(o); return peek_slow(r, off, dst, n); }
+    const uint8_t *s = (const uint8_t *)(uintptr_t)((r->apt[pg] | 0x80000000u) + po);   /* inside one resident page */
+    if (n <= 64 && !(((uintptr_t)dst | (uintptr_t)s | n) & 3)) {   /* the stub / block headers: words, no memcpy call */
+        uint32_t *dw = (uint32_t *)dst;
+        const uint32_t *sw = (const uint32_t *)s;
+        for (uint32_t k = n >> 2; k; k--) { *dw++ = *sw++; __asm__("" : "+r"(dw), "+r"(sw)); }   /* (no memcpy pattern) */
+    } else memcpy(dst, s, n);
+    unsigned wi = r->xwi[pg], h = ((va >> 5) ^ (va >> 14)) & (XM - 1);
+    if (wi && xm[h].va == va && xm[h].n >= n && xm[h].wi == wi && xm[h].gen == xg[wi - 1]) xw[wi - 1].use = ++xuse;   /* known */
+    else {
+        xs.mmiss++;
+        xc_want(r, pg, po, n);
+        if ((wi = r->xwi[pg])) { xm[h].va = va; xm[h].n = (uint16_t)n; xm[h].wi = (uint8_t)wi; xm[h].gen = xg[wi - 1]; }
+    }
+    xs.res++;
+    irq_restore(o);
+    return 0;
+}
+static int sp_peek(const region_t *r, uint32_t pg, uint32_t po, uint32_t m, uint8_t *d);
+static int peek_slow(region_t *r, uint32_t off, uint8_t *d, uint32_t n) {
     int rc = 0, o = irq_disable();
     for (uint32_t e = off + n; off < e && !rc; ) {
         uint32_t pg = off >> 16, po = off & 0xFFFFu, m = e - off < DC_VM_FRAME - po ? e - off : DC_VM_FRAME - po;
@@ -650,6 +696,8 @@ int dc_vm_peek(uint32_t va, void *dst, uint32_t n) {
             xc_want(r, pg, po, m); xs.res++;
         } else if (r->rti && r->rti[pg]) {               /* raw tier: the page itself, in VRAM */
             rt_get(d, rta[r->rti[pg] - 1u] + po, m); xs.snap++;
+        } else if (r->spi && r->spi[pg] && sp_peek(r, pg, po, m, d)) {
+            xs.spk++;                                    /* SP page, the parts read are resident: their slots */
         } else {
             const xw_t *w = r->xwi && r->xwi[pg] ? &xw[r->xwi[pg] - 1] : NULL;
             for (uint32_t q = po; q < po + m && !rc; ) {
@@ -660,6 +708,10 @@ int dc_vm_peek(uint32_t va, void *dst, uint32_t n) {
                 q += k;
             }
             if (!rc) xs.snap++;
+            else if (r->spi && r->spi[pg]) xs.msp++;     /* miss causes: SP page (its snapshot went when it became SP), */
+            else if (!w) xs.mnw++;                       /* no want set, */
+            else if (!w->n) xs.mns++;                    /* no snapshot (capture found no room, or never captured), */
+            else xs.mnl++;                               /* lines never read while resident */
         }
         d += m; off += m;
     }
@@ -713,6 +765,19 @@ static uint8_t spf[NSLOT];              /* restored ahead by anon_evict, not tou
 static struct { uint32_t dm, pr, hit, ev, wb, wfail, pm, fb, mv, rel, shrink, pf, pfhit, pfwaste; uint64_t ns, pfns; } sps;
 static void anon_load(region_t *r, uint32_t off);
 static inline uint32_t slot_p1(unsigned s) { return slab[s >> 4] + ((s & 15u) << 12); }
+/* dc_vm_peek of an SP page: [po, po + m) from the slots of its resident parts (a slot has the cache colour of its VA, so
+ * the P1 read sees the lines the 4 KiB mapping wrote); 0 = a part is not resident (the caller's peek misses). */
+static int sp_peek(const region_t *r, uint32_t pg, uint32_t po, uint32_t m, uint8_t *d) {
+    if (r->spi[pg] == SPI_IDLE) return 0;
+    unsigned dd = r->spi[pg] - 1u;
+    for (uint32_t k = po >> 12; k <= (po + m - 1) >> 12; k++) if (!(spd[dd].res >> k & 1u)) return 0;
+    for (uint32_t q = po, e = po + m; q < e; ) {
+        uint32_t k = q >> 12, c = ((k + 1u) << 12) - q < e - q ? ((k + 1u) << 12) - q : e - q;
+        memcpy(d + (q - po), (const void *)(uintptr_t)(slot_p1(spd[dd].slot[k]) + (q & 0xFFFu)), c);
+        q += c;
+    }
+    return 1;
+}
 static inline uint32_t sum_hash(const uint32_t *ab) { return ab[0] ^ (ab[1] * 0x9E3779B1u); }   /* = ab_hash's sub-block hash */
 static void part_ab(uint32_t p1, uint32_t *ab) {        /* fhash_ab of one 4 KiB part */
     const uint32_t *w = (const uint32_t *)(uintptr_t)p1;
@@ -2812,8 +2877,9 @@ static void anon_attr(void) {
                   (unsigned long)rdh[5], (unsigned long)rdh[6], (unsigned long)rdh[7]);
     memset(rdh, 0, sizeof rdh);
     printf("%s\n", b);
-    printf("anon: peek resident %lu snapshot %lu miss %lu | snapshots %lu (lines %lu, hw %lu of %u, no room %lu), want pages %lu (full %lu)\n",
-           (unsigned long)xs.res, (unsigned long)xs.snap, (unsigned long)xs.miss, (unsigned long)xs.cap, (unsigned long)xs.lines,
+    printf("anon: peek resident %lu (want scans %lu) snapshot %lu SP %lu miss %lu (SP %lu, no want %lu, no snapshot %lu, lines %lu) | snapshots %lu (lines %lu, hw %lu of %u, no room %lu), want pages %lu (full %lu)\n",
+           (unsigned long)xs.res, (unsigned long)xs.mmiss, (unsigned long)xs.snap, (unsigned long)xs.spk, (unsigned long)xs.miss,
+           (unsigned long)xs.msp, (unsigned long)xs.mnw, (unsigned long)xs.mns, (unsigned long)xs.mnl, (unsigned long)xs.cap, (unsigned long)xs.lines,
            (unsigned long)xs.lines_hw, NXL, (unsigned long)xs.capfail, (unsigned long)xs.wpages, (unsigned long)xs.wfull);
     static uint32_t rrl, dll;
     if (rren != rrl) {

@@ -359,6 +359,20 @@ int main(int argc, char **argv) {
             p1 = 0;
             for (uint32_t p = 16; p < NPG && !p1; p++) if (reg[id].spi[p] && reg[id].spi[p] != SPI_IDLE) p1 = p;
         }
+        if (p1) {   /* dc_vm_peek of an SP page: a resident part from its slot (no restore), a part that is not resident misses */
+            unsigned dd = reg[id].spi[p1] - 1u, kr = 16, kn = 16;
+            for (unsigned k = 0; k < 16; k++) { if (spd[dd].res >> k & 1u) { if (kr == 16 || k < 6) kr = k; } else if (kn == 16) kn = k; }
+            uint32_t got[64], want[64], sk0 = xs.spk, ms0 = xs.msp, d0 = sps.pr;
+            for (uint32_t i = 0; i < 64; i++) {
+                uint32_t w = kr * 1024u + 8u + i, q = (w & 1023u) >> 4;   /* words 8..71 of the part: four 64-byte stamps */
+                want[i] = !(w & 15u) && q < 4 && kr < 6 ? pexp[p1][kr][q] : 0;
+            }
+            int okr = dc_vm_peek(VA + p1 * PGB + kr * 4096u + 32u, got, sizeof got) == 0 && !memcmp(got, want, sizeof got);
+            int okn = kn == 16 || dc_vm_peek(VA + p1 * PGB + kn * 4096u + 32u, got, 16) == 1;
+            CHECK("peek_sp_part", okr && okn && xs.spk == sk0 + 1 && (kn == 16 || xs.msp == ms0 + 1) && sps.pr == d0 && !reg[id].apt[p1]
+                  && reg[id].spi[p1] == dd + 1u, "p %u part %u (not %u) ok %d %d spk %lu msp %lu", p1, kr, kn, okr, okn,
+                  (unsigned long)(xs.spk - sk0), (unsigned long)(xs.msp - ms0));
+        } else CHECK("peek_sp_part", 0, "no SP page with parts resident");
         if (p1) {   /* the DMA view of an SP page with parts resident: one frame, the blob and the parts merged */
             uint32_t run = 0, pa = dc_vm_phys(VA + p1 * PGB, &run);
             CHECK("sp_flat_dma", reg[id].apt[p1] && !reg[id].spi[p1] && !reg[id].czh[p1] && pa == reg[id].apt[p1], "p %u apt %lx spi %u pa %lx",
@@ -566,6 +580,43 @@ int main(int argc, char **argv) {
         CHECK("hot_entry_contents", okh && fs.rereads >= rr1 + 1 && fs.rr_bad == 0 && fhot_has(9), "rereads %lu rr_bad %lu",
               (unsigned long)(fs.rereads - rr1), (unsigned long)fs.rr_bad);
         if (hid >= 0) dc_vm_anon_release(VA5, 4 * PGB);
+    }
+    {   /* stress with a model (ng67b, b67: a TEMP_SMALL pool item read back as zero, its pool trailer intact = the page's
+         * content from before the object was written): 52-byte objects in 64-byte slots of 14 pages, written at random
+         * with versions, over a 10-frame pool (stores, restores, kept copies, patches, SP parts, the evictor in the sleeps),
+         * peeked and read back against the model all along; at the end every slot of every page */
+        const uint32_t VA5 = 0x15000000u, NS = 14, ITER = 9000;
+        static uint8_t ver[14][1024];
+        int sid = dc_vm_add_anon(VA5, NS * PGB), oks = sid >= 0;
+        uint32_t bad_p = 0, bad_s = 0, bad_w = 0, bad_g = 0, bad_e = 0, bad_it = 0, npk = 0, npm = 0;
+        #define SV(p_, s_, v_, w_) ((v_) ? (((p_) << 24) ^ ((s_) << 12) ^ ((uint32_t)(v_) << 4) ^ (w_)) * 0x9E3779B1u | 1u : 0u)
+        #define SCHK(p_, s_, it_) do { for (uint32_t w_ = 0; w_ < 16 && oks; w_++) { uint32_t g_ = rdw(VA5 + (p_) * PGB + (s_) * 64u + 4 * w_), \
+            e_ = w_ < 13 ? SV(p_, s_, ver[p_][s_], w_) : 0; if (g_ != e_) { oks = 0; bad_p = p_; bad_s = s_; bad_w = w_; bad_g = g_; bad_e = e_; bad_it = it_; } } } while (0)
+        uint32_t st0 = zs.stored, rs0 = zs.restored, sp0 = sps.pr, pt0 = kchg[1] + kchg[2] + kchg[3], ev0 = bg.ev;
+        for (uint32_t it = 0; it < ITER && oks; it++) {
+            uint32_t p = (xr() & 3) ? xr() % 5u : xr() % NS, s = (xr() % 96u) * 10u + p % 10u, v = ver[p][s] == 255 ? 1u : ver[p][s] + 1u;
+            ver[p][s] = (uint8_t)v;
+            for (uint32_t w = 0; w < 13; w++) wrw(VA5 + p * PGB + s * 64u + 4 * w, SV(p, s, v, w));
+            if ((it & 7) == 0) { uint32_t q = xr() % NS, c = (xr() % 96u) * 10u + q % 10u; SCHK(q, c, it); }
+            if ((it & 15) == 3) {                        /* peek: resident, snapshot or SP slot; a miss reads nothing */
+                uint32_t q = xr() % NS, c = (xr() % 96u) * 10u + q % 10u, pk[13];
+                int rc = dc_vm_peek(VA5 + q * PGB + c * 64u, pk, 52);
+                npk++; if (rc) npm++;
+                for (uint32_t w = 0; !rc && w < 13 && oks; w++) if (pk[w] != SV(q, c, ver[q][c], w)) { oks = 0; bad_p = q; bad_s = c; bad_w = 100 + w; bad_g = pk[w]; bad_e = SV(q, c, ver[q][c], w); bad_it = it; }
+            }
+            if ((it & 511) == 511) { thd_sleep(15); pressure(1); }   /* the evictor runs (IRQs on), other pages move */
+        }
+        for (uint32_t p = 0; p < NS && oks; p++) for (uint32_t s = 0; s < 1024 && oks; s++) SCHK(p, s, ITER);
+        printf("INFO stress: stores %lu restores %lu SP part restores %lu patched re-evictions %lu evictor %lu | peeks %lu (miss %lu)\n",
+               (unsigned long)(zs.stored - st0), (unsigned long)(zs.restored - rs0), (unsigned long)(sps.pr - sp0),
+               (unsigned long)(kchg[1] + kchg[2] + kchg[3] - pt0), (unsigned long)(bg.ev - ev0), (unsigned long)npk, (unsigned long)npm);
+        CHECK("stress_contents", oks, "page %lu slot %lu word %lu: %08lx, model %08lx (version %u) at write %lu | page apt %lx czh %u spi %u rti %u",
+              (unsigned long)bad_p, (unsigned long)bad_s, (unsigned long)bad_w, (unsigned long)bad_g, (unsigned long)bad_e, ver[bad_p][bad_s], (unsigned long)bad_it,
+              sid >= 0 ? (unsigned long)reg[sid].apt[bad_p] : 0ul, sid >= 0 ? reg[sid].czh[bad_p] : 0u, sid >= 0 && reg[sid].spi ? reg[sid].spi[bad_p] : 0u,
+              sid >= 0 && reg[sid].rti ? reg[sid].rti[bad_p] : 0u);
+        if (sid >= 0) dc_vm_anon_release(VA5, NS * PGB);
+        #undef SV
+        #undef SCHK
     }
     {   /* a cyclic working set larger than the pool (DR b55: half the restores within 16 stores of the page's eviction, hot
          * pages restored 7 times per 2 s by the same code): with a plain clock every touch of the cycle misses; the protected

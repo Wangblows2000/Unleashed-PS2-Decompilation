@@ -1852,6 +1852,58 @@ against a reference copy. It checks:
   - Of those own samples: 40% are the IRQs-off pick (clock sweep plus victim hash), 25% idle checks (thd_each, the reserve test), and 15% the IRQs-off cheap stores. lz_compress_n is 0.77 ms/frame, fault path included.
   - Not the 4 ms/frame expected, so nothing was changed. The night frame goes to the kernel thread (71%), dc_vu1_vif1_run (4.2 ms/frame), inflate (3.3), dc_vm_peek (2.5) and vram_copy (L2 code fills, 2.5).
 
+### 19.23 dc_vm_peek fast path; the resident hot set at -O2 (2026-12-14, i17)
+
+**Peek.** g67 night: 10-14k `dc_vm_peek` calls/s from gs_pvr `lrd`, about 3 us each in flycast. Most of that cost is per
+call, not per byte (pbench, build-anon/test/pbench.c: resident 16 B 2980 ns vs a 490 ns memcpy). Now:
+- the last region is cached, so `find` is skipped;
+- a range inside one resident page takes the fast path: an inline word copy up to 64 B, and the lines are known to be
+  wanted already. "Known" means a 256-entry memo of (va, length, want set, set generation): `xg` bumps when a set is
+  given to another page, which is the only time its ranges shrink. Failing that, the last range `xw_add` found is
+  tried. Failing that, `xw_add` does a binary search;
+- everything else goes to `peek_slow`, the old loop.
+
+A stale memo entry can only skip a registration. A line missing from a snapshot is a peek miss: never wrong bytes.
+- Results (pbench): repeated 16 B peeks 2980 -> 1675 ns, 64 B 3707 -> 2520 ns. Cycling over 1536 spots: 16 B 2959 ->
+  2546 ns, 64 B 3508 -> 3248 ns.
+- New: an SP page peeks the parts it has resident from their slots (`sp_peek`). Before, SP pages always missed, because
+  their snapshot went when they became SP.
+- New census fields on "anon: peek": want scans, SP, and the miss causes: SP page, no want set, no snapshot, lines
+  never read while resident. render-helper cuts the calls on the gs_pvr side.
+
+**-O2 for the resident hot set** (tools/gamelink.py `hot_o2`). Units whose address is in src/mem/hot.txt minus
+src/mem/demote.txt compile at -O2. Named entries resolve through config/symbols.txt. Everything else stays -Os, the .cold
+tier and the pinned-only units included. The behaviour flags (-fno-strict-aliasing, -fno-optimize-sibling-calls,
+-ffp-contract=off, ...) still follow, so this is the same C at another optimisation level.
+- `<obj>.o2` marks an object built at -O2, so the up-to-date check sees a change of the set. The Makefile reruns
+  gamelink when hot.txt or demote.txt changes.
+- Measured over all 693 resident units (S/i17 meas17, exact compile inputs):
+
+| | -Os | -O2 |
+|---|---:|---:|
+| hot units (267) | 77,840 B | 89,008 B (+11,168) |
+| pinned-only units (426) | 96,160 B | 109,696 B (+13,536), not done |
+| rodata | | unchanged |
+
+- Samples (g67 night W10-12 + DR W9-11, 462 frames): resident game self time is 4.3 ms/frame. Hot units carry 1994 of
+  the 1995 samples, the top 100 functions 99% of them. So the pinned-only units stay -Os.
+- Host tests: test_unit_cache (4 new O2 checks + "hot.txt edit re-runs gamelink") and test_unitcc pass.
+
+**Model-checked paging stress** (deltatest `stress_contents`, after the ng67b zero-payload crash): 52-byte objects in
+64-byte slots of 14 pages, written at random with versions over the 10-frame pool, peeked and read back against the
+model, then every slot verified. 3423 stores, 3144 restores, 4233 SP part restores, 2907 patched re-evictions: PASS.
+
+**g75 DR f7000-7300 (367-633 ms frames).** The VRAM squeeze took the compressed store in VRAM from 1024 to 384 KiB, and
+zram zframes in RAM went 18 -> 33. The pool lost about 15 frames, and the DR working set thrashed for about 5 s:
+- 119 evictions and 90 restores per 2.16 s;
+- hot pages restored 9 times per window;
+- reuse under 16 stores: 111;
+- zram 544 ms.
+
+The lever is the order in which VRAM gives way: zvram before the L2 code slots costs RAM frames here. This is not a
+dc_vmem clock problem. A "clean first" fault reclaim was tried here and dropped: it takes recently restored pages before
+cold copyless ones, and deltatest peek_snapshot failed.
+
 ## 21. Main RAM map at Dragon Road gameplay, ranked reductions, i12 (2026-12-13; b53 serial + ELF + code)
 
 **Sources.**
