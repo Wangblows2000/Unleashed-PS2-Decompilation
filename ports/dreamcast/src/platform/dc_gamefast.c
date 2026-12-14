@@ -741,3 +741,83 @@ uint32_t __wrap_func_005469F0(GF_ARGS) {
     }
     return v0;
 }
+
+/* Havok wavelet block decode, step 3: func_00547380 (data, n) (bin2asm unit): inverse transform in place. Once each,
+ * the two 8-row coefficient tables are copied 0x819400 -> 0x819500 and 0x819480 -> 0x819580 (flags D_008A4660 /
+ * D_008A4668). First 8 values: out[j] = d0 + sum over rows r = 1..7 of d[r] * T[r][j] (rows 0x819510 / 0x819590, 16 B
+ * per half), accumulated row by row; d[0] is stored after every row as the original does. Then per level s = 8, 16,
+ * ... while s < n: lo[i] += -0.25 (hi[i-1] + hi[i]) for i = 1..s-1, lo[0] += -0.5 hi[0], hi[i] += 0.5 (lo[i] + lo[i+1])
+ * for i = 0..s-2, hi[s-1] += 1.0 lo[s-1] (hi = lo + s), then func_005470A0 (data, data, 2s) (interleave) with the
+ * other argument registers the translation passes it (a3 = s - 9, t0 = s - 1, t2 / t3 the row pointers' end values,
+ * f12-f16 the last row's products; t1, a frame address there, is 0). Float operations as the translation's,
+ * fp-contract off. v0: the last func_005470A0 result, else 0. g67 n3c PROF: 0.58 ms/frame. */
+uint32_t func_005470A0(GF_ARGS);
+__attribute__((optimize("fp-contract=off")))
+uint32_t __wrap_func_00547380(GF_ARGS) {
+    uint32_t v0 = 0;
+    const uint32_t s2 = a0, s1 = a1;
+    if (!*(volatile int8_t *)(uintptr_t)0x008A4660u) {
+        for (uint32_t k = 0; k < 0x80; k += 16) memcpy((void *)(uintptr_t)(0x00819500u + k), (const void *)(uintptr_t)(0x00819400u + k), 16);
+        *(volatile int8_t *)(uintptr_t)0x008A4660u = 1;
+    }
+    if (!*(volatile int8_t *)(uintptr_t)0x008A4668u) {
+        for (uint32_t k = 0; k < 0x80; k += 16) memcpy((void *)(uintptr_t)(0x00819580u + k), (const void *)(uintptr_t)(0x00819480u + k), 16);
+        *(volatile int8_t *)(uintptr_t)0x008A4668u = 1;
+    }
+    float acc[8], p[8] = { 0 }, x = 0;
+    const float d0 = F32M(s2);
+    for (int j = 0; j < 8; j++) acc[j] = d0;
+    for (uint32_t r = 1; r < 8; r++) {
+        F32M(s2) = acc[0];
+        float A[4], B[4];
+        memcpy(A, (const void *)(uintptr_t)(0x00819510u + 16 * (r - 1)), 16);
+        memcpy(B, (const void *)(uintptr_t)(0x00819590u + 16 * (r - 1)), 16);
+        x = F32M(s2 + 4 * r);
+        for (int j = 0; j < 4; j++) { p[j] = x * A[j]; p[4 + j] = x * B[j]; }
+        for (int j = 0; j < 8; j++) acc[j] = acc[j] + p[j];
+    }
+    for (int j = 0; j < 8; j++) F32M(s2 + 4 * j) = acc[j];
+    if (s1 < 9) return v0;
+    for (uint32_t s = 8; s < s1; s <<= 1) {
+        const uint32_t hi = s2 + 4 * s;
+        for (uint32_t i = 1; i < s; i++) F32M(s2 + 4 * i) = F32M(s2 + 4 * i) + -0.25f * (F32M(hi + 4 * i - 4) + F32M(hi + 4 * i));
+        F32M(s2) = F32M(s2) + -0.5f * F32M(hi);
+        for (uint32_t i = 0; i + 1 < s; i++) F32M(hi + 4 * i) = F32M(hi + 4 * i) + 0.5f * (F32M(s2 + 4 * i) + F32M(s2 + 4 * i + 4));
+        F32M(hi + 4 * s - 4) = F32M(hi + 4 * s - 4) + 1.0f * F32M(s2 + 4 * s - 4);
+        v0 = func_005470A0(s2, s2, s << 1, s - 9, s - 1, 0, s2 + 0x20, 0x00819600u, p[3], p[2], p[1], p[0], x, f17, f18, f19);
+    }
+    return v0;
+}
+
+/* CSD scene update walk (decomp src/gameplay/s70_func_0028C0A0.cpp, s70_func_0028C150.cpp, m02_func_0028C200.cpp; all
+ * paged code), fused: func_0028C0A0 (scene, b, c, d): func_0028CC20 (texlist ()); per layer i < scene+0x24 (re-read):
+ * l = scene+0x28 word + 16 i, m = d+4 word + 16 i; per cast j < l+0 (re-read): cast = (l+4 word)[j], node = m+4 word
+ * + 0x144 j: when cast+8 (on) and !node+0x20 (busy) and node+0x140 (ready): kind cast+4 == 1 -> func_0028C2D0 (scene,
+ * cast, b, node), 2 -> func_0028C400 (scene, cast, b, c, node); then func_0028CC60 (texlist ()), whose result is v0.
+ * texlist () is func_0028C810, a function-local static getter (w4_local_static_getter instance 6): guard byte
+ * D_00873160 set -> D_00881350, else its first-use construction (the decomp). Its other callers (28C620 / 28C2D0 /
+ * 28C400, 0.18 ms/frame in the getter) take the same resident fast path through the wrap. g67 DR PROF: 0028C200 0.23
+ * ms/frame, 0028C150 0.10, 0028C0A0 0.07, 0028C810 0.18. */
+uint32_t __real_func_0028C810(void);
+static inline uint32_t gf_csd_texlist(void) {
+    return *(volatile int8_t *)(uintptr_t)0x00873160u ? 0x00881350u : __real_func_0028C810();
+}
+uint32_t __wrap_func_0028C810(void) { return gf_csd_texlist(); }
+uint32_t func_0028CC20(uint32_t);
+uint32_t func_0028CC60(uint32_t);
+uint32_t func_0028C2D0(uint32_t, uint32_t, uint32_t, uint32_t);
+uint32_t func_0028C400(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t);
+uint32_t __wrap_func_0028C0A0(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3) {
+    func_0028CC20(gf_csd_texlist());
+    for (int32_t i = 0; i < (int32_t)S32(a0 + 0x24); i++) {
+        const uint32_t l = S32(a0 + 0x28) + 16 * i, m = S32(a3 + 4) + 16 * i;
+        for (int32_t j = 0; j < (int32_t)S32(l); j++) {
+            const uint32_t cast = S32(S32(l + 4) + 4 * j), node = S32(m + 4) + 0x144 * j;
+            if (!S32(cast + 8) || S32(node + 0x20) || !S32(node + 0x140)) continue;
+            const uint32_t kind = S32(cast + 4);
+            if (kind == 2) func_0028C400(a0, cast, a1, a2, node);
+            else if (kind == 1) func_0028C2D0(a0, cast, a1, node);
+        }
+    }
+    return func_0028CC60(gf_csd_texlist());
+}

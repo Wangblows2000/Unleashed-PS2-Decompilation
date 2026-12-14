@@ -918,3 +918,140 @@ int test_hk2(void) {
     printf("func_005469F0: %ld blocks (%ld init calls), %ld mismatches\n", n_, calls, bad);
     return bad != 0;
 }
+
+/* ---- func_00547380 (inverse transform) translated vs native: n 0-300 (levels up to 256), data of random / special
+ * floats, random coefficient tables, the two table-copy flags 0 / 1; the interleave stub (records the argument
+ * registers except t1, a frame address in the translation) rotates the 2s values. Compared: memory, trace, v0 ---- */
+extern "C" {
+u32 func_00547380(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
+u32 __wrap_func_00547380(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
+u32 func_005470A0(u32 a0, u32 a1, u32 a2, u32 a3, u32 t0, u32, u32 t2, u32 t3, f32 f12, f32 f13, f32 f14, f32 f15, f32 f16, f32 f17,
+                  f32 f18, f32 f19) {
+    T(0x70A0); T(a0); T(a1); T(a2); T(a3); T(t0); T(t2); T(t3);
+    T(fbits(f12)); T(fbits(f13)); T(fbits(f14)); T(fbits(f15)); T(fbits(f16)); T(fbits(f17)); T(fbits(f18)); T(fbits(f19));
+    const u32 h = hsh(++ncall, a2), r = a2 ? h % a2 : 0;
+    static u32 tmp[1024];
+    for (u32 i = 0; i < a2 && i < 1024; i++) tmp[i] = M32(a1 + 4 * ((i + r) % a2));
+    for (u32 i = 0; i < a2 && i < 1024; i++) M32(a0 + 4 * i) = tmp[i];
+    return h;
+}
+}
+int test_hk3(void) {
+    long bad = 0, n_ = 0, calls = 0;
+    for (u32 seed = 1; seed <= 20000; seed++) {
+        seedv = seed * 0x94D049BB133111EBull;
+        const u32 d = HK_LO + 0x1000 + 4 * (hsh(seed, 9) % 4), n = hsh(seed, 1) % 301;
+        for (u32 k = 0; k < HK_SZ; k += 4) M32(HK_LO + k) = hk_f(hsh(seed, 1000 + k));
+        for (u32 k = 0; k < 0x200; k += 4) M32(0x00819400u + k) = hk_f(hsh(seed, 7000 + k));
+        memcpy(hkS, (void *)(uintptr_t)HK_LO, HK_SZ);
+        static u8 tbS[0x200]; memcpy(tbS, (void *)(uintptr_t)0x00819400u, 0x200);
+        const u8 fa = (hsh(seed, 2) & 3) != 0, fb = (hsh(seed, 3) & 3) != 0;
+        u32 rv[2]; static u8 tbA[0x200]; u8 flA[2] = {0, 0};
+        for (int v = 0; v < 2; v++) {
+            memcpy((void *)(uintptr_t)HK_LO, hkS, HK_SZ); memcpy((void *)(uintptr_t)0x00819400u, tbS, 0x200);
+            *(volatile u8 *)(uintptr_t)0x008A4660u = fa; *(volatile u8 *)(uintptr_t)0x008A4668u = fb;
+            ntr = 0; ncall = 0; h_sp = 0;
+            rv[v] = (v ? __wrap_func_00547380 : func_00547380)(d, n, 0x2222u, 0x3333u, 0x4444u, 0x5555u, 0x6666u, 0x7777u, 1.0f, 2.0f, 3.0f, 4.0f,
+                                                              5.0f, 6.0f, 7.0f, 8.0f);
+            if (!v) {
+                memcpy(hkA, (void *)(uintptr_t)HK_LO, HK_SZ); memcpy(trA, tr, ntr * 4); ntrA = ntr;
+                memcpy(tbA, (void *)(uintptr_t)0x00819400u, 0x200);
+                flA[0] = *(volatile u8 *)(uintptr_t)0x008A4660u; flA[1] = *(volatile u8 *)(uintptr_t)0x008A4668u;
+            }
+        }
+        n_++; calls += ncall;
+        const int td = memcmp(tbA, (void *)(uintptr_t)0x00819400u, 0x200) || flA[0] != *(volatile u8 *)(uintptr_t)0x008A4660u ||
+                       flA[1] != *(volatile u8 *)(uintptr_t)0x008A4668u;
+        if ((rv[0] != rv[1] || td || memcmp(hkA, (void *)(uintptr_t)HK_LO, HK_SZ) || ntrA != ntr || memcmp(trA, tr, ntr * 4)) && bad++ < 6) {
+            u32 off = 0; while (off < HK_SZ && hkA[off] == ((u8 *)(uintptr_t)HK_LO)[off]) off++;
+            u32 t = 0; while (t < ntr && t < ntrA && trA[t] == tr[t]) t++;
+            printf("547380 MISMATCH seed %u (n %u): v0 %08x/%08x tables %d trace %u/%u (first diff %u), mem diff at %08x\n", seed, n, rv[0], rv[1],
+                   td, ntrA, ntr, t, HK_LO + off);
+        }
+    }
+    printf("func_00547380: %ld transforms (%ld interleaves), %ld mismatches\n", n_, calls, bad);
+    return bad != 0;
+}
+
+/* ---- CSD scene update walk func_0028C0A0 (+ 0028C150 / 0028C200 / getter 0028C810, translated) vs native: 0-5
+ * layers of 0-32 casts from a shared pool (kind 0-3, on / off), nodes busy / ready mixed, the getter's guard byte
+ * 0 / set; the per-cast updates record their arguments (what the decomp callees read) and change later casts, nodes
+ * and the layer's cast count. Compared: memory, guard, trace, v0 ---- */
+extern "C" {
+u32 func_0028C0A0(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
+u32 func_0028C810(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
+u32 __wrap_func_0028C0A0(u32, u32, u32, u32);
+u32 __wrap_func_0028C810(void);
+u32 __real_func_0028C810(void) { return func_0028C810(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0); }
+u32 func_0028C770(u32 a0) { T(0xC770); T(a0); return 0; }
+/* func_00539F80 (__register_global_object): the task test's recording stub above */
+u32 func_0028CC20(u32 a0) { T(0xCC20); T(a0); return hsh(++ncall, a0); }
+u32 func_0028CC60(u32 a0) { T(0xCC60); T(a0); return hsh(++ncall, a0 + 1); }
+u32 func_0028C2D0(u32 a0, u32 a1, u32 a2, u32 a3) {
+    T(0xC2D0); T(a0); T(a1); T(a2); T(a3); const u32 h = hsh(++ncall, a1 ^ a3);
+    if ((h & 7) == 0) M32(a3 + 0x144 + 0x20) ^= 1;          /* the next node turns busy / idle */
+    if ((h & 0x38) == 0) M32(a1 + 8) ^= 1;                   /* this cast turns off / on (shared casts) */
+    return h;
+}
+u32 func_0028C400(u32 a0, u32 a1, u32 a2, u32 a3, u32 t0) {
+    T(0xC400); T(a0); T(a1); T(a2); T(a3); T(t0); const u32 h = hsh(++ncall, a1 ^ t0);
+    if ((h & 7) == 1) M32(a1 + 4) = (h >> 8) & 3;            /* kind change (shared casts) */
+    if ((h & 0x1F) == 2 && (int32_t)M32(M32(a0 + 0x28)) > 0) M32(M32(a0 + 0x28)) -= 1;   /* layer 0 loses a cast */
+    if ((h & 0x3F) == 3) M32(t0 + 0x140) = 0;                /* this node no longer ready */
+    return h;
+}
+}
+#define CU_LO 0x00E80000u
+#define CU_SZ 0x00020000u
+static u8 cuS[CU_SZ], cuA[CU_SZ];
+int test_cu(void) {
+    long bad = 0, n_ = 0, calls = 0;
+    for (u32 seed = 1; seed <= 20000; seed++) {
+        seedv = seed * 0xD1B54A32D192ED03ull;
+        memset((void *)(uintptr_t)CU_LO, 0, CU_SZ);
+        const u32 a = CU_LO, d = CU_LO + 0x80, L = CU_LO + 0x100, M = CU_LO + 0x200, nl = hsh(seed, 1) % 6;
+        M32(a + 0x24) = nl; M32(a + 0x28) = L; M32(d + 4) = M;
+        for (u32 k = 0; k < 64; k++) {
+            const u32 c = CU_LO + 0x2000 + 16 * k, g = hsh(seed, 100 + k);
+            M32(c + 4) = g & 3; M32(c + 8) = (g >> 2) & 3 ? 1 : 0; M32(c) = hsh(seed, 200 + k);
+        }
+        for (u32 i = 0; i < nl; i++) {
+            const u32 nc = hsh(seed, 10 + i) % 33, arr = CU_LO + 0x1000 + 0x100 * i, nodes = CU_LO + 0x4000 + 0x3000 * i;
+            M32(L + 16 * i) = nc; M32(L + 16 * i + 4) = arr; M32(M + 16 * i + 4) = nodes;
+            for (u32 j = 0; j < 33; j++) {
+                M32(arr + 4 * j) = CU_LO + 0x2000 + 16 * (hsh(seed, 1000 + 64 * i + j) % 64);
+                const u32 g = hsh(seed, 3000 + 64 * i + j), nd = nodes + 0x144 * j;
+                M32(nd + 0x20) = (g & 3) == 0; M32(nd + 0x140) = (g >> 2) & 3 ? g | 1 : 0;
+            }
+        }
+        const u8 guard = (hsh(seed, 2) & 3) == 0 ? 0 : (hsh(seed, 2) & 4) ? 0x80 : 1;
+        memcpy(cuS, (void *)(uintptr_t)CU_LO, CU_SZ);
+        u32 rv[2]; u8 gA = 0;
+        for (int v = 0; v < 2; v++) {
+            memcpy((void *)(uintptr_t)CU_LO, cuS, CU_SZ);
+            *(volatile u8 *)(uintptr_t)0x00873160u = guard;
+            ntr = 0; ncall = 0; h_sp = 0;
+            rv[v] = v ? __wrap_func_0028C0A0(a, 0xB0B0u, 0xC0C0u, d) : func_0028C0A0(a, 0xB0B0u, 0xC0C0u, d, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+            if (!v) { memcpy(cuA, (void *)(uintptr_t)CU_LO, CU_SZ); memcpy(trA, tr, ntr * 4); ntrA = ntr; gA = *(volatile u8 *)(uintptr_t)0x00873160u; }
+        }
+        n_++; calls += ncall;
+        if ((rv[0] != rv[1] || gA != *(volatile u8 *)(uintptr_t)0x00873160u || memcmp(cuA, (void *)(uintptr_t)CU_LO, CU_SZ) || ntrA != ntr ||
+             memcmp(trA, tr, ntr * 4)) && bad++ < 6) {
+            u32 off = 0; while (off < CU_SZ && cuA[off] == ((u8 *)(uintptr_t)CU_LO)[off]) off++;
+            u32 t = 0; while (t < ntr && t < ntrA && trA[t] == tr[t]) t++;
+            printf("28C0A0 MISMATCH seed %u (layers %u guard %u): v0 %08x/%08x trace %u/%u (first diff %u), mem diff at %08x\n", seed, nl, guard,
+                   rv[0], rv[1], ntrA, ntr, t, CU_LO + off);
+        }
+    }
+    for (u32 g = 0; g < 256; g++) {   /* the getter alone, every guard byte */
+        u32 r[2];
+        for (int v = 0; v < 2; v++) {
+            *(volatile u8 *)(uintptr_t)0x00873160u = (u8)g; ntr = 0;
+            r[v] = v ? __wrap_func_0028C810() : func_0028C810(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+            if (!v) { memcpy(trA, tr, ntr * 4); ntrA = ntr; }
+        }
+        if ((r[0] != r[1] || ntrA != ntr || memcmp(trA, tr, ntr * 4)) && bad++ < 6) printf("28C810 MISMATCH guard %02x\n", g);
+    }
+    printf("func_0028C0A0 / func_0028C810: %ld walks (%ld calls), %ld mismatches\n", n_, calls, bad);
+    return bad != 0;
+}
