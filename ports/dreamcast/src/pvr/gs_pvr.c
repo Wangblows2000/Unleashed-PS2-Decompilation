@@ -2857,6 +2857,7 @@ static void pool_short(int l, uint32_t need) {
     batch_flush(1);
 }
 
+extern int dc_fskip_flip(void) __attribute__((weak));
 void dc_gs_pvr_flip(void) {
     VU_SCLOSE();
 #ifdef DC_FPU_DETECT
@@ -2867,7 +2868,9 @@ void dc_gs_pvr_flip(void) {
     }
 #endif
     strip_end();
+    const int fskip = dc_fskip_flip ? dc_fskip_flip() : 0;   /* frame skip (dc_gfx_policy.c; weak: backend-only harnesses) */
     if (!frame_prims && !nscn) { S.flip_empty++; return; }
+    if (fskip) for (int si = 0; si < nscn; si++) scn[si].drop = 1;   /* skipped frame: present nothing (clears etc.) */
     park_age();   /* per presented frame: the game writes DISPFB more than once per frame (DISPFB2 + DISPFB1); an empty
                    * write must not age parked textures, or a texture released in frame N is freed before its
                    * re-upload in frame N+1 */

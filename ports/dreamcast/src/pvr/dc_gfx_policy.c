@@ -108,8 +108,48 @@ static int skip_owner(uint32_t disp, int *hi) {
 /* func_000D28B0 is an alias of DisplayerBase_vfunc01 in build/game/syms.ld: wrapping the name covers both */
 extern uint32_t __real_DisplayerBase_vfunc01(DC_GFX_ARGS);
 static uint32_t tdep; static uint64_t tsub[8];   /* nested draws: elapsed time of the children per open level */
+
+/* ---- frame skip (options menu "Frame Skip") ----
+ * dc_fskip_mode: -1 Auto (default), 0 Off, N (2..16) = draw one game frame of every N. A skipped frame runs the whole
+ * game update but no displayer draw (no draw packets, VU1 or TA work) and presents nothing: the PVR keeps showing the
+ * last drawn picture. Frames without displayer draws (boot, movies, plain loading screens) are never skipped.
+ * Game frame end = the first flip (DISPFB change, gs_pvr.c dc_gs_pvr_flip) after displayer calls; the second DISPFB
+ * write of the same frame finds no calls and is ignored. Auto: the smallest N (1..FS_AUTO_MAX) whose predicted mean
+ * update time (drawn + (N-1) skipped) / N is <= FS_AUTO_TARGET_US, from running means of drawn and skipped frame times. */
+#define FS_AUTO_MAX 4
+#define FS_AUTO_TARGET_US 70000u
+int dc_fskip_mode = -1;
+static int fs_now;                       /* the frame being built is skipped */
+static uint32_t fs_calls, fs_phase, fs_n = 1, fs_td, fs_ts;   /* fs_td/fs_ts: mean drawn / skipped frame time, us */
+static uint64_t fs_t0;
+static uint32_t fs_auto_n(void) {
+    uint32_t td = fs_td, ts = fs_ts ? fs_ts : fs_td / 3;
+    for (uint32_t n = 1; n < FS_AUTO_MAX; n++) if (td + (n - 1) * ts <= n * FS_AUTO_TARGET_US) return n;
+    return FS_AUTO_MAX;
+}
+int dc_fskip_flip(void) {                /* 1: the frame that just ended was skipped (its scenes are dropped) */
+    if (!fs_calls) return 0;
+    fs_calls = 0;
+    const int was = fs_now;
+    const uint64_t t = timer_us_gettime64();
+    if (fs_t0) {
+        uint32_t dt = (uint32_t)(t - fs_t0); if (dt > 1000000u) dt = 1000000u;
+        if (was) fs_ts = fs_ts ? (fs_ts * 7 + dt) / 8 : dt; else fs_td = fs_td ? (fs_td * 7 + dt) / 8 : dt;
+    }
+    fs_t0 = t;
+    if (++fs_phase >= fs_n) {            /* new cycle: draw this frame, pick N for the cycle */
+        fs_phase = 0;
+        const int m = dc_fskip_mode;
+        fs_n = m < 0 ? fs_auto_n() : m >= 2 && m <= 16 ? (uint32_t)m : 1u;
+    }
+    fs_now = fs_phase != 0;
+    return was;
+}
+
 uint32_t __wrap_DisplayerBase_vfunc01(DC_GFX_ARGS) {
     int hi;
+    fs_calls++;
+    if (fs_now) return 0;
     if (skip_owner(a0, &hi)) return 0;
     if (!timing || hi < 0 || tdep >= 8) return __real_DisplayerBase_vfunc01(DC_GFX_PASS);
     const uint64_t ts = timer_ns_gettime64();
