@@ -26,6 +26,7 @@ audio is classed by content, so AST1 files at original .ADX/.AIX paths and PS2_M
   swapped red and blue and ignored the CT32 storage (PVR agent report). Regression test:
   `tools/test_svr_ct16.py ASSETS --old OLD_SVR_PY` compares texels with pvrtex.py. `svr.DECODE_VERSION` per pixel format
   makes convert_textures reconvert just that format (stamp `converted/tex/DECODER`).
+- Texture diet (pvrtex.DIET, AFS stage): non-UI textures per side 1/2 (32-64), 1/4 (128), 1/8 (larger side >= 256: the heaviest ~14% of converted bytes); UI exact. Cache tag `diet-v4`, CLASS_VERSION 8.
 - `convert_textures.py`: SVR -> pvrtex VQ `.DT` (`converted/tex/<sha1>.dt`, `converted/textures.csv`). Not on the disc
   unless `DC_AFS_TEX=dt` (the runtime path converts the original SVR/GS uploads to PAL4/PAL8/16-bit, src/pvr).
 - `build_dc_afs.py`: rebuilds `one.` containers (32-byte aligned leaves, SVR kept), English only (language ids alias the

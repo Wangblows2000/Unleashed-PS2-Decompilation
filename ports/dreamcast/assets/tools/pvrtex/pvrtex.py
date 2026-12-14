@@ -344,8 +344,9 @@ CLUT_DROPPED = 0xFFFFFFFE   # aux of a KNOWN record standing for a CLUT transfer
 # frames on stock 16 MiB: texture bytes cost VRAM, which squeezes the VRAM L2 code cache, game-heap pages that ANON
 # paging cycles, and upload CPU in gs_pvr.c). Power-of-two PVR sizes give 1/4 per side as the deepest step.
 # DIET[class] = tiers (min larger side, shift per side), first match wins; each side keeps >= DIET_MIN texels (its
-# shift is lowered until it does). World and effects: larger side >= 128 -> 1/4 per side (1/16 of the texels; these
-# hold ~85% of the world texel bytes), 32 or 64 -> 1/2 per side (small tiling detail would turn to mush at 1/4),
+# shift is lowered until it does). World and effects: larger side >= 256 (the heaviest views: ~14% of the converted
+# bytes) -> 1/8 per side (1/64 of the texels; 1/6 is no PVR size, 1/8 is the next power of two beyond 1/5), 128 -> 1/4
+# per side (1/16 of the texels; these hold ~85% of the world texel bytes), 32 or 64 -> 1/2 per side (small tiling detail would turn to mush at 1/4),
 # smaller: full size. Player characters ('chr', always on screen, 140 KB in all): 1/2 per side from 32 up. UI ('ui',
 # path_class) and button prompts ('btn') are never reduced; PAL8 views never. The record's fmt bits 0-1 / 2-3 (FMT_NS) carry the U / V shift; the game still uploads
 # the original transfer sizes and draws with its TEX0 TW/TH: src/pvr/gs_pvr.c keeps the UVs normalized to TW/TH and
@@ -358,7 +359,7 @@ CLUT_DROPPED = 0xFFFFFFFE   # aux of a KNOWN record standing for a CLUT transfer
 # chosen per block as the palette entry closest to the block average, with the SVR's own CLUT).
 FMT_NS = 15
 DIET_MIN = 8
-DIET = {'world': ((128, 2), (32, 1)), 'fx': ((128, 2), (32, 1)), 'chr': ((32, 1),)}
+DIET = {'world': ((256, 3), (128, 2), (32, 1)), 'fx': ((256, 3), (128, 2), (32, 1)), 'chr': ((32, 1),)}
 
 def ns_bits(s): return s[0] | s[1] << 2
 def ns_of(fmt): return fmt & 3, (fmt >> 2) & 3
@@ -414,8 +415,13 @@ def _direct(argb, w, h, s, vq_cache, vq_psnr, baked):
 
 def diet_direct(argb, w, h, s, vq_cache, vq_psnr, baked):
     '''ARGB raster (w, h) -> (fmt, flags, data, note) at the diet size: 16-bit by alpha content, or VQ when it passes the
-    gate and is smaller (fmt carries the shifts in FMT_NS)'''
-    return _direct(argb, w, h, s, vq_cache, vq_psnr, baked)
+    gate and is smaller (fmt carries the shifts in FMT_NS). A 1/8 step (shift 3) falls back to 1/4 when that form is
+    smaller (VQ needs >= 64x64 texels, so a 256x256 at 1/8 is a 2 KiB 16-bit 32x32 against a 1.4 KiB VQ 64x64)'''
+    r = _direct(argb, w, h, s, vq_cache, vq_psnr, baked)
+    if max(s) > 2:
+        r2 = _direct(argb, w, h, (min(s[0], 2), min(s[1], 2)), vq_cache, vq_psnr, baked)
+        if len(r2[2]) < len(r[2]): return r2
+    return r
 
 def diet_pal4(nat, w, h, s, clut_raw, clut_dpsm):
     '''PAL4 twiddled indices (w, h) -> ((u, v) shifts, indices at the diet size): per block, the palette entry closest
@@ -531,9 +537,10 @@ def ui_name(name):
     """True when one container / leaf name (lower case, '.one.d' suffix and extension stripped) marks 2D interface art"""
     return bool(UI_TOKEN.search(name))
 
-CLASS_VERSION = 7   # 4: baked T8 CLUT entries dropped (KNOWN), RAM plan (FORCE_VQ); 5: 'btn' T8 -> PAL8;
+CLASS_VERSION = 8   # 4: baked T8 CLUT entries dropped (KNOWN), RAM plan (FORCE_VQ); 5: 'btn' T8 -> PAL8;
                     # 6: alpha level flags (FL_AMIN), PAL4 used-index mask (aux), T4 bake plan (FORCE_T4BAKE)
                     # 7: container-based UI class (path_class), diet 1/4 per side (2026-12-13)
+                    # 8: diet tier: larger side >= 256 -> 1/8 per side
 # RAM plan (assets/tools/pvrtex/ram_plan.py, read by afs_plugin.py): sha1 of SVRs whose T8 view takes its VQ form at
 # any PSNR, chosen so that no stored AFS entry is larger in RAM than the PS2 original (best PSNR first, per-class floor).
 FORCE_VQ = frozenset()
