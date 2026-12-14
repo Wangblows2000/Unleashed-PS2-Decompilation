@@ -32,6 +32,24 @@ NOSP = os.path.join(PORT, 'build', 'game', 'nosp.txt')       # slot jalr sites n
 DEVIRT = os.path.join(PORT, 'build', 'game', 'devirt.txt')   # slot jalr sites with a predicted target (mips2c, B55-D)
 INLINE = os.path.join(PORT, 'build', 'game', 'inline.txt')   # tiny translated leaves / tail-call thunks (mips2c, B56-L)
 HOTIND = os.path.join(PORT, 'src', 'game', 'hot_indirect.txt')   # functions with hot computed calls (mips2c, B56-I)
+# decomp units compiled with -finline-stringops=memcpy (i27): their only memcpy calls are GCC block moves of aligned
+# structs (-Os emits a libcall for any copy over 8 bytes on SH-4: memcpy wrap + newlib per 16-byte copy); the flag
+# expands them inline. Listed only after checking the unit makes no explicit memcpy / memmove call (those would become
+# inline byte loops). Format: unit basename per line, # comments.
+INLINE_MEMCPY_TXT = os.path.join(PORT, 'src', 'game', 'inline_memcpy.txt')
+INLINE_MEMCPY = {l.split('#')[0].strip() for l in open(INLINE_MEMCPY_TXT)} - {''} if os.path.exists(INLINE_MEMCPY_TXT) else set()
+# EE 128-bit integer (quadword) types: no TImode on SH-4 -> 16-byte aligned value type (compile_one). Used only for
+# zero-fill / copy of 16-byte GS/VIF packet words: same size, alignment and semantics. i27: assignment copies the two
+# halves (inline 32-bit moves; the implicit one was a 16-byte block move, at -Os a memcpy call: g67 DR func_00537D40 /
+# 00536A40 / 00523300 packet copies). Same bytes: two aligned 16-byte objects are the same or disjoint. Copy
+# construction stays trivial (no change to how a value is passed or returned). Units carrying the rewrite depend on
+# ti_stamp() (these texts), so a change here recompiles just them.
+TI_Q128 = ('struct __attribute__((aligned(16))) dc_q128 { unsigned long long lo, hi; dc_q128() {} '
+           'dc_q128(long long v) : lo(v), hi(v < 0 ? ~0ull : 0) {} '
+           'dc_q128 &operator=(const dc_q128 &o) { lo = o.lo; hi = o.hi; return *this; } };\n')
+TI_STRUCT = ('struct __attribute__((aligned(16))) {0} {{ unsigned long long lo, hi; {0}() {{}} '
+             '{0}(long long v) : lo(v), hi(v < 0 ? ~0ull : 0) {{}} '
+             '{0} &operator=(const {0} &o) {{ lo = o.lo; hi = o.hi; return *this; }} }};')
 # Bump when compile flags / objcopy post-processing / source transforms change: all cached objects rebuild.
 OBJ_RECIPE = '2026-12-13.1'   # .13.1: full rebuild for the X1-X10 translator batch (unit cache key under audit); .1 08: -ffp-contract=off, mips2c units -fno-math-errno (EE float semantics: docs/ABI_AUDIT.md section 17), .2: -fno-optimize-sibling-calls (sibcalls wrote callers' unreserved stack-arg area: docs/COMPATIBILITY.md), .1: -Os (RAM: -18% translated code; 16 KiB I-cache), .2 06: hw register rewrite, sync barrier, __int128
 JOBS = int(os.environ.get('GAMELINK_JOBS', '8'))   # parallel compile workers
@@ -512,6 +530,15 @@ def content_stamp(name, files):
             _stamp_write(p, lambda root: _files_sha(files, root))
             _CS[name] = p
         return _CS[name]
+def ti_stamp():
+    """OUT/ti-rewrite.stamp: new only when the 128-bit rewrite texts (TI_Q128 / TI_STRUCT) change"""
+    import hashlib
+    with _CS_LOCK:
+        if 'ti-rewrite' not in _CS:
+            p = os.path.join(OUT, 'ti-rewrite.stamp')
+            _stamp_write(p, lambda root: hashlib.sha1((TI_Q128 + TI_STRUCT).encode()).hexdigest())
+            _CS['ti-rewrite'] = p
+        return _CS['ti-rewrite']
 _VTI = [None]; _VTI_LOCK = threading.Lock(); _IDENT = re.compile(r'[A-Za-z_]\w*')
 def vt_index():
     """mw_vtables.csv rows by the class's own (last) name component: __vt__10C_0084A660 -> C_0084A660,
@@ -564,6 +591,8 @@ def compile_one(path, inst, addr=None):
                         ARGMASK_EFF, MAYDEF, NOSP, DEVIRT, INLINE, content_stamp('hot-ind', [HOTIND]), M2C_CFG]
     elif is_mw: deps += [content_stamp('mwabi-src', [os.path.join(HERE, 'mwabi.py')])]   # vtable rows: per-unit slice key (vt_slice_changed), not the whole CSV
     deps += [rewrite_stamp()] + ([] if is_asm else [MWRET, content_stamp('common-h', [COMMON_WRAP])])   # rewrite.stamp hashes FLAGS: mips2c units too
+    if not is_asm and os.path.basename(path) in INLINE_MEMCPY: deps.append(content_stamp('inline-memcpy', [INLINE_MEMCPY_TXT]))
+    if not is_asm and os.path.exists(os.path.join(OUT, 'ti', rel + tag + os.path.splitext(path)[1])): deps.append(ti_stamp())
     xinc = []   # GCC-ABI renames for translated callees with stack args (src/game/include/xargs.h): only where used
     if uses_x: xinc = ['-include', XARGS_H]; deps.append(content_stamp('xargs-h', [XARGS_H]))
     om = mtime(obj)
@@ -630,17 +659,13 @@ def compile_one(path, inst, addr=None):
                 src2 = os.path.join(OUT, 'hw', rel + tag + os.path.splitext(src)[1]); os.makedirs(os.path.dirname(src2), exist_ok=True)
                 put_text(src2, txt2); src = src2; txt = txt2
         if '__int128' in txt:   # same EE quadword type spelled __int128: value type with identical size/alignment
-            txt = ('struct __attribute__((aligned(16))) dc_q128 { unsigned long long lo, hi; dc_q128() {} '
-                   'dc_q128(long long v) : lo(v), hi(v < 0 ? ~0ull : 0) {} };\n'
-                   + re.sub(r'(?:unsigned\s+|signed\s+)?__int128(?:_t)?', 'dc_q128', txt))
+            txt = (TI_Q128 + re.sub(r'(?:unsigned\s+|signed\s+)?__int128(?:_t)?', 'dc_q128', txt))
             src2 = os.path.join(OUT, 'ti', rel + tag + os.path.splitext(src)[1]); os.makedirs(os.path.dirname(src2), exist_ok=True)
             put_text(src2, txt); src = src2
-        if 'mode(TI)' in txt:   # EE 128-bit integer (quadword): no TImode on SH-4 -> 16-byte aligned value type
-            # used only for zero-fill / copy of 16-byte GS/VIF packet words: same size, alignment and semantics
+        if 'mode(TI)' in txt:   # EE 128-bit integer (quadword): TI_STRUCT
             src2 = os.path.join(OUT, 'ti', rel + tag + os.path.splitext(src)[1]); os.makedirs(os.path.dirname(src2), exist_ok=True)
             txt = re.sub(r'typedef\s+(?:unsigned\s+)?int\s+(\w+)\s+__attribute__\(\(mode\(TI\)\)\);',
-                         lambda m: (f'struct __attribute__((aligned(16))) {m.group(1)} {{ unsigned long long lo, hi; '
-                                    f'{m.group(1)}() {{}} {m.group(1)}(long long v) : lo(v), hi(v < 0 ? ~0ull : 0) {{}} }};'), txt)
+                         lambda m: TI_STRUCT.format(m.group(1)), txt)
             put_text(src2, txt); src = src2
         # decomp C/C++: MW aggregate-return ABI (hidden result pointer = first argument; tools/gccplugin/mwret.cc)
         # MW returns normally when a non-void function flows off its end (matched decomp relies on it: v0 = whatever);
@@ -650,6 +675,7 @@ def compile_one(path, inst, addr=None):
         abi = M2C_FLAGS if m2c else ['-fpcc-struct-return', '-fplugin=' + MWRET] + DECOMP_FLAGS
         lang = ['-x', 'c'] if src.endswith('.c') else []   # decomp C units keep C linkage (g++ would mangle them)
         cmd = [CXX] + FLAGS + abi + ([] if m2c else xinc) + defs + lang + [src, '-o', obj]
+        if not m2c and os.path.basename(path) in INLINE_MEMCPY: cmd[1:1] = ['-finline-stringops=memcpy']
         # content key: the exact compiler input (generated source text), command line, shared headers/plugin/compiler
         # identity and the post-processing recipe. A dependency touched without a content change (tool edit that does
         # not alter this unit's output, header re-saved) costs only the cheap source generation, never a recompile.

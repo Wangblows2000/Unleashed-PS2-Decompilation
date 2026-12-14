@@ -1,0 +1,8 @@
+# decomp units compiled with -finline-stringops=memcpy (tools/gamelink.py INLINE_MEMCPY, i27): the unit makes no
+# explicit memcpy / memmove call; its struct copies (GCC -Os block moves = memcpy calls on SH-4) expand inline.
+# g67 PROF memcpy callers (DR / night samples incl. the wrap): 0x1FF1D0 48 / 57
+s174_func_001FF1D0.cpp
+t86_func_0028D690.cpp
+p5_func_001FEE70.cpp
+t43_func_002664F0.cpp
+t116_func_00251A00.cpp

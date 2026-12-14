@@ -1152,6 +1152,74 @@ def frame_plan(body, jt, drop, rest, base, size):
     if esc or lo < 0: return a16, size
     return a16, max(4, min(size, (end + 3) // 4 * 4))
 
+# ---------------- incoming stack-argument copy: the words read (i27) ----------------
+# A function that reads its incoming stack arguments (EE EABI args 9+, at entry sp + 0..) copied the whole area from
+# dc_mips_argsp at entry: memcpy(frame + base, argsp, inarg >= 64) through the memcpy wrap and newlib on every call
+# (g67 DR: func_00289BA0, a recursive CSD node walk, 55 samples = 0.37 ms per frame in that copy). Here only the words
+# its own loads can read are copied, when nothing else can read the area:
+#   - sp is only moved by `addiu sp, sp, k` and only used as the base of loads / stores at a known sp offset (the
+#     frame_plan dataflow): no sp-derived pointer leaves the function, so only its own loads reach frame[];
+#   - every call that publishes dc_mips_argsp (its callee may read stack args at the sp it is called with) is made
+#     with sp at least R below the entry sp: R = this function's inarg for a direct self call, else INARG_RMAX (every
+#     translation's inarg is checked against it below; native readers take arg 9 (dc_sifrpc) or their dc_xargs slots).
+# Words written before they are read need no copy either, but are copied (the read set is a superset). The bytes of
+# the area this function never reads are never read by anyone, so their (uncopied) contents change nothing.
+INARG_RMAX = 256
+SP_UNK = object()
+def sp_states(body, jt):
+    """sp offset from the entry sp before each body index (frame_plan's dataflow): int, None (unreachable), SP_UNK"""
+    n = len(body); succ, _ = x_cfg(body, jt)
+    sp = [None] * n
+    if n: sp[0] = 0
+    work = [0] if n else []
+    while work:
+        i = work.pop(); o = sp_step(body, i, sp[i])
+        for s2 in succ[i]:
+            m = o if sp[s2] is None else (sp[s2] if sp[s2] == o else SP_UNK)
+            if m is not sp[s2] and m != sp[s2]: sp[s2] = m; work.append(s2)
+    return sp
+def sp_step(body, i, v):
+    b = body[i]
+    if v is None or v is SP_UNK or b[0] != 'ins' or not b[2]: return v
+    ops = [o.strip().lstrip('$') for o in b[2]]
+    if ops[0] != 'sp' or b[1] in BRANCH or b[1] in MEMW and b[1].startswith('s'): return v
+    if b[1] in ('addiu', 'daddiu') and len(ops) == 3 and ops[1] == 'sp': return v + num(ops[2])
+    return SP_UNK
+def inarg_words(body, jt, inarg, pubs, name):
+    """-> sorted byte offsets (multiples of 4, in [0, inarg)) of the incoming-area words this function's loads can
+    read; None: copy the whole area (rules above). pubs: (body index, direct target or None) of each call that
+    publishes dc_mips_argsp."""
+    sp = sp_states(body, jt); words = set()
+    for j, b in enumerate(body):
+        if b[0] != 'ins' or not b[2]: continue
+        ops = [o.strip().lstrip('$') for o in b[2]]
+        if not any(t == 'sp' for o in ops for t in re.findall(r'\w+', o)): continue
+        if b[1] in ('addiu', 'daddiu') and len(ops) == 3 and ops[:2] == ['sp', 'sp']: continue
+        m = re.fullmatch(r'(-?(?:0x[0-9A-Fa-f]+|\d+))?\((\w+)\)', ops[-1])
+        if not (m and m.group(2) == 'sp' and ops[0] != 'sp' and b[1] in MEMW
+                and not any(t == 'sp' for o in ops[1:-1] for t in re.findall(r'\w+', o))):
+            return None   # sp copied, combined, stored, loaded into: a pointer into frame[] may leave
+        if sp[j] is None: continue   # unreachable
+        if sp[j] is SP_UNK: return None
+        if b[1].startswith('s'): continue   # a store only changes this function's copy
+        a = sp[j] + (num(m.group(1)) if m.group(1) else 0); w = MEMW[b[1]]
+        if b[1] in Q128: lo = a & ~15; hi = lo + 16              # lq / lqc2 ignore the low 4 address bits
+        elif b[1] in ('lwl', 'lwr'): lo = a & ~3; hi = lo + 4
+        elif b[1] in ('ldl', 'ldr'): lo = a & ~7; hi = lo + 8
+        else: lo = a & ~3; hi = a + w
+        for k in range(max(lo, 0) & ~3, min(hi, inarg), 4): words.add(k)
+    n = len(body)
+    for i, tgt in pubs:
+        if i is None: return None
+        if sp[i] is None: continue
+        d = i + 1
+        while d < n and body[d][0] == 'label': d += 1
+        s = sp_step(body, d, sp_step(body, i, sp[i])) if d < n else sp[i]   # after the delay slot
+        if s is None: continue
+        if s is SP_UNK: return None
+        if s + (inarg if tgt == name else INARG_RMAX) > 0: return None
+    return sorted(words)
+
 def x_lazy(body, jt, tm):
     """-> (in[i], def[i]): ARGR bits of tm (t-params) that hold their entry value on every path reaching body[i]
     (forward must; a may-definition kills; calls and jumps write no t-register in the translation), and the may-defs"""
@@ -1387,16 +1455,19 @@ def translate_func(name, body, decls, ret_float):
         if not indirect and tgt in KEEPV0 and tgt not in PTMF: return None   # callee never writes v0: unchanged
         return True if not indirect and tgt in PTMF else not (not indirect and tgt in WRET)
     FWD = []   # B56-S: this function forwards its entry dc_mips_argsp at a tail call
+    PUBS = []; PUBAT = [None, None]   # i27: (body index, direct target) of each call that publishes dc_mips_argsp
     def pubsp(tail):
         """dc_mips_argsp store before a call. EE EABI: a callee reads its stack args 9+ at the sp it is entered with. A
         tail call (`j G` / computed `jr`) leaving at this function's entry sp hands G the caller's outgoing area: the
         caller's own dc_mips_argsp, unless this function copied that area (uses_inargs: its copy at r_sp, which also
         holds its stores there). Leaving with the frame still allocated (split function, G = a tail entry) hands G this
         frame, as before (build-xlate/REVIEW.md B56-S)."""
+        PUBS.append(tuple(PUBAT))
         if tail and not uses_inargs:
             FWD.append(1); return 'dc_mips_argsp = (u32)r_sp == sp0_ ? argsp_in_ : (u32)r_sp; '
         return 'dc_mips_argsp = (u32)r_sp; '
     def call(tgt, i, indirect=False, devirt=False):
+        PUBAT[:] = [i, None if indirect else tgt]
         # f0 result: read after the call, or handed back by an f32 function (tail `j`, `jal .. jr ra` with f0 intact)
         tail = body[i][1] == 'j'
         fl = (ret_float if tail else f0_read_after(body, i)) or (ret_float and f0_pass_after(body, i))
@@ -1462,6 +1533,7 @@ def translate_func(name, body, decls, ret_float):
         if name in HOTIND: return f'mips_ic(&{ICS.setdefault(i, f"dc_ic_{name}_{len(ICS)}")}, (u32)r_jt)'
         return 'mips_resolve((u32)r_jt)'
     def tailcall(i=None):
+        PUBAT[:] = [i, None]
         fn = f'((MIPS_FN_{"F" if ret_float else "I"})({resolver(i)}))'
         if ret_float: return f'{pubsp(True)}f0 = {fn}(ARGS);'
         return f'{pubsp(True)}r_v0 = (u64)(s64)(s32){fn}(ARGS);'
@@ -1631,6 +1703,18 @@ def translate_func(name, body, decls, ret_float):
     wset = WIDE.get(name, set())
     fa16, fsize = frame_plan(body, jt, XDROP, XREST, frame - inarg, frame)
     if uses_inargs: fsize = frame   # the incoming-area copy fills frame[frame - inarg, frame)
+    inarg_copy = ''
+    if uses_inargs:
+        rw = inarg_words(body, jt, inarg, PUBS, name)
+        full = f'memcpy(frame + {frame - inarg}, (const void *)(uintptr_t)dc_mips_argsp, {inarg});'
+        if rw is None: inarg_copy = f' {full}   /* incoming stack args */'
+        elif not rw: inarg_copy = '   /* incoming stack args: none read before written (i27) */'
+        else:   # 4-byte words (EE sp is 8-aligned; any other argsp takes the old byte copy)
+            cp = ' '.join(f'f_[{k // 4}] = a_[{k // 4}];' for k in rw)
+            inarg_copy = (f' {{ const u32 s_ = dc_mips_argsp; if (__builtin_expect(s_ & 3u, 0)) memcpy(frame + {frame - inarg}, '
+                          f'(const void *)(uintptr_t)s_, {inarg}); else {{ u32 *f_ = '
+                          f'(u32 *)(void *)(frame + {frame - inarg}); const u32 *a_ = (const u32 *)(uintptr_t)s_; {cp} }} }}'
+                          f'   /* incoming stack args: the words read (i27) */')
     body_txt = '\n'.join('  ' + l for l in out if l)
     body_txt = body_txt.replace('RET', ret).replace('ARGS', '(u32)r_a0, (u32)r_a1, (u32)r_a2, (u32)r_a3, (u32)r_t0, (u32)r_t1, (u32)r_t2, (u32)r_t3, f12, f13, f14, f15, f16, f17, f18, f19')
     # per t-param, all or nothing: the reads become param loads only if no read of the local is left (its entry copy
@@ -1650,11 +1734,12 @@ def translate_func(name, body, decls, ret_float):
             '  r_at=r_v0=r_v1=r_t4=r_t5=r_t6=r_t7=r_s0=r_s1=r_s2=r_s3=r_s4=r_s5=r_s6=r_s7=r_t8=r_t9=r_k0=r_k1=r_fp=r_ra=r_jt=0;',
             '  ' + ' '.join(f'r_{r}=' + ((f'(u64){r}_lo | ((u64){r}_hi << 32);' if r in wset else f'(u64)(s64)(s32){r}_;')
                                          if k < ni and r not in LZDROP else '0;') for k, r in enumerate(ARGI)),
-            f'  r_gp = 0x{GP:08X}u; r_sp = (u64)(s64)(s32)(u32)(uintptr_t)(frame + {frame - inarg});'
-            + (f' memcpy(frame + {frame - inarg}, (const void *)(uintptr_t)dc_mips_argsp, {inarg});   /* incoming stack args */' if uses_inargs else ''),
+            f'  r_gp = 0x{GP:08X}u; r_sp = (u64)(s64)(s32)(u32)(uintptr_t)(frame + {frame - inarg});' + inarg_copy,
             ] + (['  const u32 sp0_ = (u32)r_sp, argsp_in_ = dc_mips_argsp;   /* caller\'s area for tail calls (B56-S) */'] if FWD else []) + ([f'  dc_trace[dc_trace_i++ & 31] = 0x{(int(m0.group(1), 16) if m0 else 0):08X}u;'] if TRACE else [])
     # callee half of the selective dc_mips_argsp contract: a body that copies incoming stack args while its own row says
     # column 4 = 0 would read a stale area (its callers skip the store): fail the unit loudly instead
+    if uses_inargs and inarg > INARG_RMAX:   # i27: callers' partial copies assume a callee reads at most this far
+        head.insert(0, f'#error "mips2c: {name} reads incoming stack args up to +{inarg} > INARG_RMAX {INARG_RMAX}"')
     if ARGSP_SEL and uses_inargs and MASKS.get(NAME2F.get(name, name), (0, 0, 1))[2] == 0:
         head.insert(0, f'#error "mips2c: {name} reads incoming stack args (+{min(inoffs) - own}..+{max(inoffs) - own}) but its argmask column 4 is 0: callers skip dc_mips_argsp"')
     return ''.join(f'static dc_ic_t {v};\n' for v in ICS.values()) + '\n'.join(head) + '\n' + body_txt + '\n  return ' + ret + ';\n}\n', calls

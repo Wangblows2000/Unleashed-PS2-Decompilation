@@ -328,6 +328,8 @@ th-movie:
 	 else echo "th-movie: SKIP (no assets/converted/movie/MOVIE1/M3_04.M1V)"; fi
 th-rules:
 	python3 tests/translator/test_rules.py && python3 tests/mem/test_family_index.py
+	python3 tests/translator/test_inarg_copy.py
+	mkdir -p build && g++ -O2 -o build/ti_assign_eq tests/translator/ti_assign_eq.cpp && build/ti_assign_eq
 th-eesched:
 	python3 tests/audit/eesched/run.py --quick
 # native game-function replacements (src/platform/dc_gamefast.c) == the translated originals (bin2asm + mips2c)
