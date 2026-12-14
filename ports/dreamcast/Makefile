@@ -118,8 +118,6 @@ GAME_WRAPS += arch_abort arch_reboot
 # graphics policy (src/pvr/dc_gfx_policy.h): the displayer draw dispatch 0x000D28B0 (syms.ld aliases func_000D28B0 to
 # it) decides particle / decoration draws per owner class (fixed policy)
 GAME_WRAPS += DisplayerBase_vfunc01
-# ... and the CStageChip cull 0x1139B0 runs against a nearer far plane (stage geometry draw distance)
-GAME_WRAPS += func_001139B0
 GAME_WRAPS += func_000D57A0 func_000D56E0 func_000D5680   # game heap frees -> ANON frames (src/mem/dc_heaprel.c)
 # game heap best-fit search + frees against a native free-list shadow (no header reads in the walk), heap inits drop
 # it: src/mem/dc_heapshadow.c (the frees go through dc_heaprel.c's wraps above)
@@ -161,6 +159,8 @@ GAME_WRAPS += $(if $(WATCH),,func_000E48A0)
 GAME_WRAPS += func_001FF1D0 func_001EF830
 # 0x60C890 broadphase endpoint pair insert, 0x60CB60 its record index fix-up
 GAME_WRAPS += func_0060C890 func_0060CB60
+# 0x60A860 broadphase update of moved handles (3-axis insertion sort, pair add / remove calls)
+GAME_WRAPS += func_0060A860
 GAME_WRAPS += $(if $(SQCHECK),func_0014B650 func_0014B7D0 func_00122000 func_0030A0C0 func_0030A2B0 func_00308580 func_0013EAD0)
 # Variables gamelink (or mips2c under it) reads: only these re-run it. A new variable that reaches gamelink, exported
 # ones included, goes here too. DIAG/WATCH/SQCHECK/FPUDETECT/DBGRING/WDDUMP/PAD change platform objects and the link

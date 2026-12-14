@@ -10,7 +10,7 @@ cd "$(dirname "$0")/../.."
 PY=${GAMELINK_PY:-$HOME/src/venv/bin/python}
 if [ ! -e ../../orig/SLUS_218.46 ] || [ ! -x $PY ]; then echo "test_gamefast: SKIP (no ../../orig/SLUS_218.46 or $PY)"; exit 0; fi
 mkdir -p build; T=$(mktemp -d build/test_gamefast.XXXXXX); trap 'rm -rf $T' EXIT   # on disk: /tmp is a shared RAM tmpfs
-for a in 001FF820 001FF930 001FF940 001FF9A0 001E8710 002003A0 0028A8B0 001EF830 001FF1D0 001FF6F0 001FF5E0 001FF6B0 0060C890 0060CB60; do
+for a in 001FF820 001FF930 001FF940 001FF9A0 001E8710 002003A0 0028A8B0 001EF830 001FF1D0 001FF6F0 001FF5E0 001FF6B0 0060C890 0060CB60 0060A860; do
   $PY tools/bin2asm.py $a > $T/a_$a.cpp
 done
 cp ../../src/asm/asm_func_000E48A0.cpp $T/a_000E48A0.cpp
@@ -37,3 +37,5 @@ neg "task walk ignores 0x20" task 's/if (!(fl \& 0x20) \&\& s1) {/if (s1) {/'
 neg "pair filter one-way" ktable 's/if (__wrap_func_001FF1D0(a, b)) return 1;/return __wrap_func_001FF1D0(a, b);/'
 neg "endpoint insert on equal keys" sap 's/while (lo < GF_W16(p));/while (lo <= GF_W16(p));/'
 neg "record fix-up threshold" sap 's/GF_ADJ(2, y1, y3);/GF_ADJ(2, x0, y3);/'
+neg "broadphase packed overlap as 16-bit lanes" a860 's/& 0x80008000u)/\& 0x00008000u)/'
+neg "broadphase min-up index step" a860 's/if (!(k \& 1)) S16(o + MI) = (uint16_t)(S16(o + MI) - 1);/if (!(k \& 1)) S16(o + MI) = (uint16_t)(S16(o + MI));/'

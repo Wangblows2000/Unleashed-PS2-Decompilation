@@ -206,3 +206,86 @@ uint32_t __wrap_func_0060CB60(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3
     }
     return 0;
 }
+
+/* func_0060A860 (sap, ids, bounds, count, add_vec, rem_vec): broadphase update of moved handles (bin2asm, called
+ * through vtable word 0x861164). Per entry (a pointer to an object whose first word is the handle id; handle =
+ * *(sap+0xA0) + id * 16; bounds record 32 B: u32 min xyz at
+ * +0/4/8, max at +0x10/14/18, edge key = value >> 15, min & ~1, max | 1), for the three edge lists (sap+0xAC: handle
+ * edge indices +8/+0xA, sap+0xB8: +0/+4, sap+0xC4: +2/+6) in that order: min down, max up, max down, min up
+ * (insertion steps over {u16 key, u16 id} entries; key bit 0 = max edge). Passing another handle's edge moves its
+ * index by one; passing its opposite edge with the other two axes overlapping (bit 15 of the index differences; the
+ * first list tests the packed words +0/+4 with one 32-bit subtract each, as the original) adds the pair (min down /
+ * max up) or removes it (max down / min up): list 1 through func_006091A0 / func_00609290 (*(sap+0xD8), h, id,
+ * other, vec), lists 2-3 through func_006090A0 / func_00609120 (h, other, vec). Same loads / stores in the same
+ * order as the translation; the callees (translated) read only those arguments. b57 DR PROF: 2.2 ms/frame. */
+uint32_t func_006090A0(GF_ARGS);
+uint32_t func_00609120(GF_ARGS);
+uint32_t func_006091A0(GF_ARGS);
+uint32_t func_00609290(GF_ARGS);
+typedef uint16_t __attribute__((may_alias)) gf_u16a;
+typedef uint32_t __attribute__((may_alias)) gf_u32a;
+#define S16(a) (*(gf_u16a *)(uintptr_t)(a))
+#define S32(a) (*(gf_u32a *)(uintptr_t)(a))
+#define SAP_SEP0(h, o) (((S32((h) + 4) - S32(o)) | (S32((o) + 4) - S32(h))) & 0x80008000u)
+#define SAP_SEP1(h, o) ((((uint32_t)S16((h) + 0xA) - S16((o) + 8)) | ((uint32_t)S16((o) + 0xA) - S16((h) + 8)) | \
+                         ((uint32_t)S16((h) + 6) - S16((o) + 2)) | ((uint32_t)S16((o) + 6) - S16((h) + 2))) & 0x8000u)
+#define SAP_SEP2(h, o) ((((uint32_t)S16((h) + 4) - S16(o)) | ((uint32_t)S16((o) + 4) - S16(h)) | \
+                         ((uint32_t)S16((h) + 0xA) - S16((o) + 8)) | ((uint32_t)S16((o) + 0xA) - S16((h) + 8))) & 0x8000u)
+#define SAP_ADD0(o) (v0 = func_006091A0(S32(a0 + 0xD8), h, id, o, t0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0))
+#define SAP_REM0(o) (v0 = func_00609290(S32(a0 + 0xD8), h, id, o, t1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0))
+#define SAP_ADD12(o) (v0 = func_006090A0(h, o, t0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0))
+#define SAP_REM12(o) (v0 = func_00609120(h, o, t1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0))
+#define SAP_AXIS(L, MI, MA, SEP, ADD, REM, nmin, nmax) do { \
+    uint32_t c = S16(h + MI), p = S32(L) + (c << 2), k = S16(p - 4); \
+    while (nmin < k) {   /* min down */ \
+        const uint32_t oid = S16(p - 2), o = hb + (oid << 4); \
+        S16(p) = (uint16_t)k; S16(p + 2) = (uint16_t)oid; \
+        if (!(k & 1)) S16(o + MI) = (uint16_t)c; \
+        else { const uint32_t sep = SEP(h, o); S16(o + MA) = (uint16_t)c; if (!sep) ADD(o); } \
+        p -= 4; S16(p + 2) = (uint16_t)id; k = S16(p - 4); c--; \
+    } \
+    S16(h + MI) = (uint16_t)c; S16(p) = (uint16_t)nmin; \
+    p = S32(L) + ((uint32_t)S16(h + MA) << 2); k = S16(p + 4); c = 0; \
+    while (k < nmax) {   /* max up */ \
+        p += 4; c++; \
+        const uint32_t oid = S16(p + 2), o = hb + (oid << 4); \
+        S16(p - 4) = (uint16_t)k; S16(p - 2) = (uint16_t)oid; S16(p + 2) = (uint16_t)id; \
+        if (k & 1) S16(o + MA) = (uint16_t)(S16(o + MA) - 1); \
+        else { const uint32_t sep = SEP(h, o); S16(o + MI) = (uint16_t)(S16(o + MI) - 1); if (!sep) ADD(o); } \
+        k = S16(p + 4); \
+    } \
+    S16(h + MA) = (uint16_t)(S16(h + MA) + c); \
+    p = S32(L) + ((uint32_t)S16(h + MA) << 2); k = S16(p - 4); c = 0; \
+    while (nmax < k) {   /* max down */ \
+        p -= 4; c--; \
+        const uint32_t oid = S16(p + 2), o = hb + (oid << 4); \
+        S16(p + 4) = (uint16_t)k; S16(p + 6) = (uint16_t)oid; S16(p + 2) = (uint16_t)id; \
+        if (k & 1) S16(o + MA) = (uint16_t)(S16(o + MA) + 1); \
+        else { const uint32_t sep = SEP(h, o); S16(o + MI) = (uint16_t)(S16(o + MI) + 1); if (!sep) REM(o); } \
+        k = S16(p - 4); \
+    } \
+    S16(h + MA) = (uint16_t)(S16(h + MA) + c); S16(p) = (uint16_t)nmax; \
+    p = S32(L) + ((uint32_t)S16(h + MI) << 2); k = S16(p + 4); c = 0; \
+    while (k < nmin) {   /* min up */ \
+        p += 4; c++; \
+        const uint32_t oid = S16(p + 2), o = hb + (oid << 4); \
+        S16(p - 4) = (uint16_t)k; S16(p - 2) = (uint16_t)oid; S16(p + 2) = (uint16_t)id; \
+        if (!(k & 1)) S16(o + MI) = (uint16_t)(S16(o + MI) - 1); \
+        else { const uint32_t sep = SEP(h, o); S16(o + MA) = (uint16_t)(S16(o + MA) - 1); if (!sep) REM(o); } \
+        k = S16(p + 4); \
+    } \
+    S16(h + MI) = (uint16_t)(S16(h + MI) + c); S16(p) = (uint16_t)nmin; \
+} while (0)
+uint32_t __wrap_func_0060A860(GF_ARGS) {
+    uint32_t v0 = 0;
+    const uint32_t end = a1 + (a3 << 2);
+    for (uint32_t ip = a1, b = a2; ip < end; ip += 4, b += 0x20) {
+        const uint32_t n0 = (S32(b) >> 15) & 0xFFFEu, n1 = (S32(b + 4) >> 15) & 0xFFFEu, n2 = (S32(b + 8) >> 15) & 0xFFFEu,
+                       x0 = (S32(b + 0x10) >> 15) | 1u, x1 = (S32(b + 0x14) >> 15) | 1u, x2 = (S32(b + 0x18) >> 15) | 1u;
+        const uint32_t hb = S32(a0 + 0xA0), id = S32(S32(ip)), h = hb + (id << 4);
+        SAP_AXIS(a0 + 0xAC, 8, 0xA, SAP_SEP0, SAP_ADD0, SAP_REM0, n0, x0);
+        SAP_AXIS(a0 + 0xB8, 0, 4, SAP_SEP1, SAP_ADD12, SAP_REM12, n1, x1);
+        SAP_AXIS(a0 + 0xC4, 2, 6, SAP_SEP2, SAP_ADD12, SAP_REM12, n2, x2);
+    }
+    return v0;
+}

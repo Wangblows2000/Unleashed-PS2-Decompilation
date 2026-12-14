@@ -26,14 +26,9 @@
  *   decor       same dispatch: owner class in the decor vtable table        not drawn
  *               (GimCommonDecoration 0x00859CD0). Draw only: update,
  *               collision and physics of the object run unchanged.
- *   stage far   CStageChip cull func_001139B0 (ld --wrap): the far-plane     stage chips beyond far * DC_GFX_STAGE_FAR
- *               word D_0089C790 is far * factor during that test only       not drawn this frame; NN models (player,
- *                                                                          enemies, bosses) keep the game's far
  *
  * Nothing here reads or writes game state other than the owner's vtable word (draw dispatch), the particle cap word
- * and the PARTICLE heap descriptor / free list (read-only meter), the far-plane word (stage-chip cull only, the game's
- * value back after it), the stage chip's kind / bounding radius (read), and the GS state already decoded by the
- * backend: collision, physics, gameplay logic and hit detection are untouched.
+ * and the PARTICLE heap descriptor / free list (read-only meter), and the GS state already decoded by the backend: collision, physics, gameplay logic and hit detection are untouched.
  * GS decisions and counters: src/pvr/gs_pvr.c (linked by every backend harness); game draw dispatch:
  * src/pvr/dc_gfx_policy.c (game link only). tests/pvr/pvrtest_gfx.c checks the GS side. */
 #include <stdint.h>
@@ -48,8 +43,6 @@ typedef struct {
     uint32_t part_drawn, part_skip, decor_skip, disp;  /* displayer dispatches */
     uint32_t part_frame, part_prev;                    /* particle draws this / last presented frame */
     uint32_t frames, part_hw;                          /* presented frames; max part_prev (live effects drawn) */
-    uint32_t zstates, zstates_fge, fogcol, fogcol_w;   /* depth-tested draw states built / with GS fog (FGE); last
-                                                        * FOGCOL (BGR), FOGCOL writes */
 } dc_gfx_stats_t;
 extern dc_gfx_stats_t dc_gfx_stats;
 void dc_gfx_report(void);   /* "GFX:" line (with the GS-PVR report) */

@@ -295,3 +295,104 @@ int test_sap(void) {
     printf("func_0060C890 / func_0060CB60: %ld cases, %ld mismatches\n", n_, bad);
     return bad != 0;
 }
+
+/* ---- func_0060A860 (broadphase update of moved handles): translated original vs native from identical consistent
+ * sweep-and-prune states (N handles, 3 sorted edge lists between sentinels, handle edge indices matching), random
+ * moves (jitter, jumps, ties in a narrow key range, inverted min > max, repeated ids); the four pair callees are
+ * recording stubs (the arguments they read). Compared: handles + lists + bounds memory, call trace, v0 ---- */
+extern "C" {
+u32 func_0060A860(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
+u32 __wrap_func_0060A860(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
+static u32 pcall(u32 tag, u32 a0, u32 a1, u32 a2, u32 a3, u32 t0, int five) {
+    T(tag); T(a0); T(a1); T(a2); if (five) { T(a3); T(t0); }
+    return hsh(++ncall, tag ^ a1);
+}
+u32 func_006090A0(u32 a0, u32 a1, u32 a2, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32) { return pcall(0xA0A0, a0, a1, a2, 0, 0, 0); }
+u32 func_00609120(u32 a0, u32 a1, u32 a2, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32) { return pcall(0x9120, a0, a1, a2, 0, 0, 0); }
+u32 func_006091A0(u32 a0, u32 a1, u32 a2, u32 a3, u32 t0, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32) { return pcall(0x91A0, a0, a1, a2, a3, t0, 1); }
+u32 func_00609290(u32 a0, u32 a1, u32 a2, u32 a3, u32 t0, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32) { return pcall(0x9290, a0, a1, a2, a3, t0, 1); }
+}
+#define SU_OBJ 0x00C00000u
+#define SU_H 0x00C01000u      /* handles, 16 B */
+#define SU_L 0x00C10000u      /* list data, 0x10000 per axis */
+#define SU_B 0x00C40000u      /* bounds records, 32 B */
+#define SU_ID 0x00C48000u
+#define SU_LO 0x00C00000u
+#define SU_SZ 0x00050000u
+static u8 suS[SU_SZ], suA[SU_SZ];
+static void su_build(u32 seed, u32 nh, u32 span) {
+    memset((void *)(uintptr_t)SU_LO, 0, SU_SZ);
+    M32(SU_OBJ + 0xA0) = SU_H; M32(SU_OBJ + 0xD8) = 0x00876540u;
+    static const u32 fmi[3] = {8, 0, 2}, fma[3] = {0xA, 4, 6};
+    for (u32 ax = 0; ax < 3; ax++) {
+        static u32 key[2048], ord[2048];
+        const u32 n = 2 * nh + 2, L = SU_OBJ + 0xAC + 12 * ax, d = SU_L + 0x10000 * ax;
+        M32(L) = d; M32(L + 4) = n; M32(L + 8) = n + 8;
+        for (u32 i = 1; i <= nh; i++) {
+            u32 a = 2 + hsh(seed, 1000 * ax + 2 * i) % span, b = 2 + hsh(seed, 1000 * ax + 2 * i + 1) % span;
+            if (a > b) { u32 t = a; a = b; b = t; }
+            key[2 * i] = a & ~1u; key[2 * i + 1] = b | 1u;
+        }
+        u32 m = 0;
+        for (u32 e = 2; e < n; e++) ord[m++] = e;   /* edge e: handle e >> 1, max if e & 1 */
+        for (u32 i = 1; i < m; i++)   /* insertion sort by key, ties in random-ish order */
+            for (u32 j = i; j > 0 && (key[ord[j - 1]] > key[ord[j]] ||
+                                      (key[ord[j - 1]] == key[ord[j]] && (hsh(seed, ord[j] * 7 + ax) & 1))); j--) {
+                u32 t = ord[j]; ord[j] = ord[j - 1]; ord[j - 1] = t;
+            }
+        M16(d) = 0; M16(d + 2) = 0; M16(d + 4 * (n - 1)) = 0xFFFF; M16(d + 4 * (n - 1) + 2) = 0;
+        M16(SU_H + fmi[ax]) = 0; M16(SU_H + fma[ax]) = (uint16_t)(n - 1);
+        for (u32 s = 0; s < m; s++) {
+            const u32 e = ord[s], hid = e >> 1;
+            M16(d + 4 * (s + 1)) = (uint16_t)key[e]; M16(d + 4 * (s + 1) + 2) = (uint16_t)hid;
+            M16(SU_H + 16 * hid + ((e & 1) ? fma[ax] : fmi[ax])) = (uint16_t)(s + 1);
+        }
+    }
+    for (u32 i = 0; i <= nh; i++) M32(SU_H + 16 * i + 0xC) = hsh(seed, 77777 + i);
+}
+int test_sapu(void) {
+    long bad = 0, n_ = 0, calls = 0;
+    for (u32 seed = 1; seed <= 6000; seed++) {
+        seedv = seed * 0x9E3779B97F4A7C15ull;
+        const u32 nh = 1 + hsh(seed, 1) % 300;
+        const u32 spans[4] = {40, 700, 0x2000, 0xFFF8};
+        const u32 span = spans[hsh(seed, 2) & 3];
+        su_build(seed, nh, span);
+        const u32 cnt = hsh(seed, 3) % 24, mode = hsh(seed, 4);
+        for (u32 i = 0; i < cnt; i++) {
+            const u32 id = 1 + hsh(seed, 100 + i) % nh;
+            M32(SU_ID + 4 * i) = SU_ID + 0x400 + 16 * i; M32(SU_ID + 0x400 + 16 * i) = id;   /* entry -> object, first word = id */
+            for (u32 ax = 0; ax < 3; ax++) {
+                const u32 fmi = ax == 0 ? 8 : ax == 1 ? 0 : 2, fma = ax == 0 ? 0xA : ax == 1 ? 4 : 6, d = SU_L + 0x10000 * ax;
+                const u32 omin = M16(d + 4 * M16(SU_H + 16 * id + fmi)), omax = M16(d + 4 * M16(SU_H + 16 * id + fma));
+                u32 h1 = hsh(seed, 200 + 8 * i + ax), lo, hi;
+                switch ((mode >> (2 * (i & 3))) & 3) {
+                case 0: lo = omin + (h1 % 9) - 4; hi = omax + ((h1 >> 8) % 9) - 4; break;           /* jitter */
+                case 1: lo = 2 + h1 % span; hi = lo + (h1 >> 16) % 64; break;                         /* jump */
+                case 2: { int dlt = (int)(h1 % 41) - 20; lo = omin + dlt; hi = omax + dlt; break; }   /* translate */
+                default: lo = 2 + h1 % span; hi = 2 + (h1 >> 12) % span; break;                       /* may invert */
+                }
+                if ((int)lo < 2) lo = 2; if ((int)hi < 2) hi = 2; if (lo > 0xFFFC) lo = 0xFFFC; if (hi > 0xFFFC) hi = 0xFFFC;
+                M32(SU_B + 32 * i + 4 * ax) = lo << 15 | (hsh(seed, 300 + i * 8 + ax) & 0x7FFF);
+                M32(SU_B + 32 * i + 0x10 + 4 * ax) = hi << 15 | (hsh(seed, 400 + i * 8 + ax) & 0x7FFF);
+            }
+        }
+        memcpy(suS, (void *)(uintptr_t)SU_LO, SU_SZ);
+        u32 rv[2];
+        for (int v = 0; v < 2; v++) {
+            memcpy((void *)(uintptr_t)SU_LO, suS, SU_SZ);
+            ntr = 0; ncall = 0; h_sp = 0;
+            rv[v] = (v ? __wrap_func_0060A860 : func_0060A860)(SU_OBJ, SU_ID, SU_B, cnt, 0x00877700u, 0x00877800u, 0x1111u, 0x2222u,
+                                                              0, 0, 0, 0, 0, 0, 0, 0);
+            if (!v) { memcpy(suA, (void *)(uintptr_t)SU_LO, SU_SZ); memcpy(trA, tr, ntr * 4); ntrA = ntr; }
+        }
+        n_++; calls += ncall;
+        if ((rv[0] != rv[1] || memcmp(suA, (void *)(uintptr_t)SU_LO, SU_SZ) || ntrA != ntr || memcmp(trA, tr, ntr * 4)) && bad++ < 6) {
+            u32 off = 0; while (off < SU_SZ && suA[off] == ((u8 *)(uintptr_t)SU_LO)[off]) off++;
+            printf("60A860 MISMATCH seed %u (n %u span %u count %u): v0 %08x/%08x trace %u/%u, first byte diff at %08x\n", seed, nh,
+                   span, cnt, rv[0], rv[1], ntrA, ntr, SU_LO + off);
+        }
+    }
+    printf("func_0060A860: %ld updates (%ld pair calls), %ld mismatches\n", n_, calls, bad);
+    return bad != 0;
+}
