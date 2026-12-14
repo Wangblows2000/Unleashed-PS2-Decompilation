@@ -22,6 +22,7 @@
 #include <sys/mman.h>
 #include <sys/time.h>
 #include <vector>
+#include <string>
 #include <algorithm>
 typedef int32_t s32; typedef uint8_t u8;
 
@@ -122,14 +123,35 @@ extern "C" void h_fpop(unsigned n) { hsp += (n + 15) & ~15u; }
 #define F8 f32 b0, f32 b1, f32 b2, f32 b3, f32 b4, f32 b5, f32 b6, f32 b7
 #define ARR u32 i_[] = {a0, a1, a2, a3, a4, a5, a6, a7}; f32 f_[] = {b0, b1, b2, b3, b4, b5, b6, b7};
 static u32 icall_id() { return (u32)mix(last_res ^ 0x1CA11ull); }
-static u32 h_icall_I(U8, F8) { ARR return (u32)h_call(icall_id(), 'u', i_, 8, f_, 8); }
-static f32 h_icall_F(U8, F8) { ARR return h_f32(h_call(icall_id(), 'f', i_, 8, f_, 8)); }
+// M2CDIFF_INDMASK=<file of `func mask`> (argmask register bits: a0-t3 0-7, f12-f19 8-15): the argument registers the
+// function's computed calls / jumps can reach, the OR of argmask's union at each of its jalr / jr sites (vtable slot or
+// callback union; with ARGMASK_FIXED a union holding native entries reads their prototype rows). An indirect call of
+// that function records only those arguments: the others reach no target that reads them. Default: all 8 + 8.
+static u32 ind_mask = 0xFFFFu;
+static u64 h_icall(char rt, const u32 *i, const f32 *f) {
+    if (ind_mask == 0xFFFFu) return h_call(icall_id(), rt, i, 8, f, 8);
+    u32 ii[8]; f32 ff[8]; int ni = 0, nf = 0;
+    for (int k = 0; k < 8; k++) { if (ind_mask >> k & 1) ii[ni++] = i[k]; if (ind_mask >> (8 + k) & 1) ff[nf++] = f[k]; }
+    return h_call(icall_id() ^ ind_mask, rt, ii, ni, ff, nf);
+}
+static u32 h_icall_I(U8, F8) { ARR return (u32)h_icall('u', i_, f_); }
+// a computed call cast to a narrowed prototype (m2cdiff_gen HT_<sig>): its ni / nf arguments, under the same mask
+extern "C" u64 h_icall_typed(char rt, const u32 *i, int ni, const f32 *f, int nf) {
+    if (ind_mask == 0xFFFFu) return h_call(icall_id(), rt, i, ni, f, nf);
+    u32 ii[8]; f32 ff[8]; int mi = 0, mf = 0;
+    for (int k = 0; k < ni; k++) if (ind_mask >> k & 1) ii[mi++] = i[k];
+    for (int k = 0; k < nf; k++) if (ind_mask >> (8 + k) & 1) ff[mf++] = f[k];
+    return h_call(icall_id() ^ ind_mask, rt, ii, mi, ff, mf);
+}
+static f32 h_icall_F(U8, F8) { ARR return h_f32(h_icall('f', i_, f_)); }
 extern "C" void *h_resolve_I(unsigned addr) { trw(0x5E5E0001u); trw(addr); last_res = addr; return (void *)h_icall_I; }
 extern "C" void *h_resolve_F(unsigned addr) { trw(0x5E5E0002u); trw(addr); last_res = addr; return (void *)h_icall_F; }
+// the wide resolver's a1 / a2 / a3 upper words: recorded only for the registers the M2CDIFF_INDMASK row keeps
+static void trw_hi(unsigned x, unsigned y, unsigned z) { if (ind_mask & 2) trw(x); if (ind_mask & 4) trw(y); if (ind_mask & 8) trw(z); }
 extern "C" void *h_resolve_w_I(unsigned addr, unsigned x, unsigned y, unsigned z) {
-    trw(0x5E5E0003u); trw(addr); trw(x); trw(y); trw(z); last_res = addr; return (void *)h_icall_I; }
+    trw(0x5E5E0003u); trw(addr); trw_hi(x, y, z); last_res = addr; return (void *)h_icall_I; }
 extern "C" void *h_resolve_w_F(unsigned addr, unsigned x, unsigned y, unsigned z) {
-    trw(0x5E5E0004u); trw(addr); trw(x); trw(y); trw(z); last_res = addr; return (void *)h_icall_F; }
+    trw(0x5E5E0004u); trw(addr); trw_hi(x, y, z); last_res = addr; return (void *)h_icall_F; }
 extern "C" void *mips_resolve(u32 addr) { fprintf(stderr, "m2cdiff: unrewritten mips_resolve\n"); abort(); return (void *)(uintptr_t)addr; }
 extern "C" void *mips_resolve_w(u32 addr, u32, u32, u32) { return mips_resolve(addr); }
 /* runtime entry points named by the translator prelude */
@@ -278,11 +300,20 @@ int main(int argc, char **argv) {
     struct sigaction sa; memset(&sa, 0, sizeof sa); sa.sa_sigaction = on_sig; sa.sa_flags = SA_SIGINFO | SA_ONSTACK;
     sigaction(SIGSEGV, &sa, 0); sigaction(SIGBUS, &sa, 0); sigaction(SIGFPE, &sa, 0); sigaction(SIGVTALRM, &sa, 0);
     const int self = getenv("M2CDIFF_SELF") != 0;
+    std::vector<std::pair<std::string, u32>> imask;
+    if (const char *pm = getenv("M2CDIFF_INDMASK"); pm && *pm) {
+        FILE *f = fopen(pm, "r"); char nm[256]; unsigned mk;
+        if (!f) { perror(pm); return 2; }
+        while (fscanf(f, "%255s %x", nm, &mk) == 2) imask.push_back({nm, (u32)mk});
+        fclose(f);
+    }
     long cnt[O_N] = {0}; long bad = 0, runs = 0, deadld = 0; int deadshown = 0; int fns = 0, fns_cmp = 0, shown = 0;
     Snap A, B; char why[256];
     for (int fi = 0; fi < h_nfns; fi++) {
         const HFn &F = h_fns[fi];
         if (filt && !strstr(F.name, filt)) continue;
+        ind_mask = 0xFFFFu;
+        if (const char *fn = strchr(F.name, ':')) for (auto &e : imask) if (e.first == fn + 1) ind_mask = e.second;
         fns++; int fok = 0;
         for (int s = 0; s < seeds; s++) {
             seed = mix(((u64)fi << 24) ^ (u64)s ^ 0xD1FFull);

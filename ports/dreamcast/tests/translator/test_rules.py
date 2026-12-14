@@ -567,6 +567,7 @@ F = {B0: [jal(G), NOP, jal(H), NOP, JR, NOP],                                   
      G: [r3(0x21, 't3', 'zero', 'zero'), JR, NOP], H: [r3(0x21, 'v0', 't3', 'zero'), JR, NOP],   # G writes t3
      B0 + 0x180: [i(5, 'zero', 'a0', 1), r3(0x2D, 'a3', 'zero', 'zero'), r3(0x21, 'v0', 'a3', 'zero'), JR, NOP],   # Bf
      Q: [r3(0x21, 'v0', 'a0', 'zero'), JR, NOP], RR: [r3(0x21, 'v0', 't0', 'zero'), JR, NOP],
+     B0 + 0x1D0: [i(4, 'zero', 'a0', (H - (B0 + 0x1D4)) >> 2), NOP, JR, NOP],   # F5: branches (not calls) into H
      **{B0 + 0x240 + 0x20 * k: [i(0x23, 'v0', 'a0', 0), i(0x23, 't9', 'v0', 8 + 4 * k), (R['t9'] << 21) | (31 << 11) | 9, NOP, JR, NOP]
         for k in range(3)},   # V, V2, V3: vcalls of slots 0, 1, 2
      B0 + 0x2A0: [jal(0x140040), NOP, JR, NOP],   # F4: calls overlay code OVF directly
@@ -648,7 +649,9 @@ if os.path.exists(vpy):
     f = rows['0f']
     if f != d:   # the file under test has ARGMASK_FIXED
         check('argmask fixed: a natively defined callee reads only its row (H 1 0: caller F1 and slot-1 vcall V2 read a0)',
-              (f.get('00100140'), f.get('00100000'), f.get('00100260')) == ((1, 0), (1, 0), (1, 0)), str((f.get('00100140'), f.get('00100000'), f.get('00100260'))))
+              (f.get('00100000'), f.get('00100260')) == ((1, 0), (1, 0)), str((f.get('00100000'), f.get('00100260'))))
+        check('argmask fixed: call edges only -- H keeps its MIPS row, a branch into H (F5) keeps H\'s body (t3)',
+              (f.get('00100140'), f.get('001001D0'), d.get('001001D0')) == ((8, 0), (8, 0), (8, 0)), str((f.get('00100140'), f.get('001001D0'), d.get('001001D0'))))
     else: print('info argmask: ARGMASK_FIXED not in the file under test')
 else: print('info argmask: ~/src/venv/bin/python (rabbitizer) missing, section 14 skipped')
 shutil.rmtree(tmp, ignore_errors=True)

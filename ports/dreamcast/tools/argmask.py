@@ -328,16 +328,17 @@ def main():
                     jkey[n] = ('s', sl) if sl is not None and sl < nslot else 'cb'
         succ[ds] = dss; isds[ds] = 1
     # ---- ARGMASK_FIXED=<file of `func_XXXXXXXX ni nf`>: functions the link defines natively (decomp C/C++ with a
-    # prototype, SDK aliases; gamelink's native-prototype rows, src/prof/patches/argmask_proto.patch). What runs at such
-    # an address reads exactly that row of the translated register file and nothing else (its own calls are native),
-    # so its entry is fixed to the row instead of the MIPS body's liveness.
+    # prototype, SDK aliases; written by tools/gamelink.py, ARGMASK_FIXED_TXT). What runs when such an address is CALLED
+    # reads exactly that row of the translated register file and nothing else (its own calls are native). Liveness
+    # only (the worklist below): every call edge to the entry (jal / j delay slot, vtable-slot and callback unions) goes
+    # to a proxy node holding the row. The entry's own node keeps the MIPS body, so its row (min'd with the prototype by
+    # gamelink) and any other flow into that address (fall-through, branch, a call's return point) stay the original's
+    # liveness. May-def, 64-bit and v0 analyses keep the unmodified graph.
     fixed = {}
     if os.environ.get('ARGMASK_FIXED'):
         for l in open(os.environ['ARGMASK_FIXED']):
             q = l.split()
             if len(q) >= 3 and q[0].startswith('func_') and int(q[0][5:], 16) in fset: fixed[int(q[0][5:], 16)] = (int(q[1]), int(q[2]))
-        for a, (ni, nf) in fixed.items():
-            n = ix(a); use[n] = bits(ARGI[:ni] + ARGF[:nf]); dfn[n] = 0; succ[n] = ()
     preds = [[] for _ in range(total)]
     for n in range(total):
         for s in succ[n]: preds[s].append(n)
@@ -393,20 +394,38 @@ def main():
         if MDOUT:   # may-def summary per function (16 bits: a0-a3 t0-t3 f12-f19), consumed by mips2c (build-xlate review X3)
             with open(MDOUT, 'w') as fh:
                 for k, a in enumerate(addrs): fh.write(f'func_{a:08X} {md[k]:04x}\n')
+    # ---- ARGMASK_FIXED: liveness graph with the call edges to fixed entries redirected to their proxy nodes
+    lsucc, lpreds, luse, ldfn, ltot, nred = succ, preds, use, dfn, total, 0
+    if fixed:
+        prox = {}
+        luse = list(use); ldfn = list(dfn); lsucc = list(succ)
+        for a, (ni, nf) in sorted(fixed.items()):
+            prox[ix(a)] = len(luse); luse.append(bits(ARGI[:ni] + ARGF[:nf])); ldfn.append(0); lsucc.append(())
+        for p in range(total):
+            if not any(x in prox for x in succ[p]): continue
+            if CBNODE <= p < OVB: call = True                       # callback / vtable-slot unions: calls
+            elif isds[p] and p >= 1 and dec[p - 1][0] in ('jal', 'j'): call = True   # delay slot of a direct call / jump
+            else: call = False
+            if not call: continue
+            lsucc[p] = tuple(prox[x] if x in prox and x != p + 1 else x for x in succ[p])   # p + 1: a jal's return point
+            nred += sum(1 for x in succ[p] if x in prox and x != p + 1)
+        ltot = len(luse); lpreds = [[] for _ in range(ltot)]
+        for n in range(ltot):
+            for x in lsucc[n]: lpreds[x].append(n)
     # ---- worklist least fixed point
-    live = [0] * total; live[FULLNODE] = use[FULLNODE]; rmn = {d for d, _ in retmask}
-    work = list(range(total)); inw = bytearray(b'\1') * total
+    live = [0] * ltot; live[FULLNODE] = luse[FULLNODE]; rmn = {d for d, _ in retmask}
+    work = list(range(ltot)); inw = bytearray(b'\1') * ltot
     while work:
         n = work.pop(); inw[n] = 0
         o = 0
         if retmask and n in rmn:
-            for s in succ[n]: o |= live[s] & retmask.get((n, s), -1)
+            for s in lsucc[n]: o |= live[s] & retmask.get((n, s), -1)
         else:
-            for s in succ[n]: o |= live[s]
-        v = use[n] | (o & ~dfn[n])
+            for s in lsucc[n]: o |= live[s]
+        v = luse[n] | (o & ~ldfn[n])
         if v != live[n]:
             live[n] = v
-            for p in preds[n]:
+            for p in lpreds[n]:
                 if not inw[p]: inw[p] = 1; work.append(p)
     # ---- incoming stack args: mips2c's rule (a translation copies its incoming area only when its code reads at or
     # above its own frame). Extent: the inventory extent; when that has no `jr ra` (mid-function / tail-call entry)
@@ -734,7 +753,7 @@ def main():
     print(f'argmask: {len(addrs)} functions, avg {si / len(addrs):.2f} int + {sf / len(addrs):.2f} float args (was 8+8), '
           f'{full} all-live; jalr unknown/vtable {nt[0]}/{nt[1]}, jr table/other {nt[2]}/{nt[3]}; {len(starts)} vtables; '
           f'{len(ovl)} overlays ({total - OVB} nodes): {len(slotn)} of {nslot} vtable slots reach overlay code, {len(tnodes)} overlay entries address-taken'
-          + ('; ARGMASK_CLOBBER' if CLOBBER else '') + (f'; {len(fixed)} fixed rows' if fixed else '') + (f'; {len(tails)} tail-call entries' if tails else ''))
+          + ('; ARGMASK_CLOBBER' if CLOBBER else '') + (f'; {len(fixed)} fixed rows, {nred} call edges to them' if fixed else '') + (f'; {len(tails)} tail-call entries' if tails else ''))
 
 if __name__ == '__main__':
     main()
