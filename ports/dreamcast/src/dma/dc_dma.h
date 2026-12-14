@@ -2,7 +2,7 @@
  *
  * Engines
  *   DC_DMA_PVR : SH-4 DMAC ch2 -> PowerVR2 (TA polygon FIFO, texture VRAM 64/32-bit path, YUV converter).
- *   DC_DMA_AICA: G2 DMA ch0 (Holly) -> AICA sound RAM.
+ *   DC_DMA_AICA: G2 DMA ch0 (Holly) <-> AICA sound RAM (uploads; reads by dc_dma_aica_read).
  * Each engine has one FIFO queue. Requests complete in submission order. Every user of SH-4 DMAC ch2 or G2 DMA ch0
  * must go through this module (KOS pvr_dma_* / spu_dma_transfer called directly return EINPROGRESS while a queued
  * request runs, and this queue would stall on theirs).
@@ -65,6 +65,9 @@ void dc_sq_copy_aram(uint32_t aram_off, const void *src, size_t n);
 /* PVR: dst_off = VRAM offset or pvr_ptr_t (DC_DMA_VRAM64/32), ignored for TA/YUV. */
 dc_dma_ticket dc_dma_pvr(const void *src, uint32_t dst_off, size_t len, int kind, unsigned flags, dc_dma_cb cb, void *arg);
 dc_dma_ticket dc_dma_aica(uint32_t aram_off, const void *src, size_t len, unsigned flags, dc_dma_cb cb, void *arg);
+/* sound RAM -> SH-4 memory, same FIFO: dst / aram_off 32-byte aligned, len multiple of 32; dst purged at submit */
+enum { DC_DMA_AICA_RD = 1 };
+dc_dma_ticket dc_dma_aica_read(void *dst, uint32_t aram_off, size_t len, dc_dma_cb cb, void *arg);
 int  dc_dma_done(int engine, dc_dma_ticket t);  /* nonzero when t (and everything before it) completed */
 void dc_dma_wait(int engine, dc_dma_ticket t);  /* thread context only */
 dc_dma_ticket dc_dma_last(int engine);          /* last ticket issued (0 if none) */

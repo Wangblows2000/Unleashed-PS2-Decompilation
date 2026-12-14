@@ -49,7 +49,7 @@ def parse_serial(path):
             if k == 'W':
                 cur = dict(seq=int(t[2]), t_ms=int(t[3]), samples=int(t[4]), dropped=int(t[5]), hz=int(t[6]),
                            paused=int(t[7]), tag=t[8] if len(t) > 8 else '-', thr={}, pc=collections.Counter(),
-                           pr=collections.Counter(), done=False, frames=None, vbl=None)
+                           pr=collections.Counter(), sc=collections.Counter(), done=False, frames=None, vbl=None)
             elif cur is None:
                 continue
             elif k == 'T':
@@ -68,6 +68,12 @@ def parse_serial(path):
                     raise ValueError
                 for j in range(0, len(v), 3):
                     cur['pr'][(v[j], v[j + 1])] += v[j + 2]
+            elif k in ('SC', 'SC+'):   # strcmp callers (dc_prof.c sc_report): SC <calls> <lost> | (pr n)...
+                v = [int(x, 16) for x in t[(t.index('|') + 1) if k == 'SC' else 2:]]
+                if len(v) % 2:
+                    raise ValueError
+                for j in range(0, len(v), 2):
+                    cur['sc'][v[j]] += v[j + 1]
             elif k == 'E':
                 cur['done'] = True
                 wins.append(cur)
@@ -392,6 +398,14 @@ def main():
                 cs = [(cn, k) for (f, cn), k in pairs.items() if f == name]
                 cs.sort(key=lambda x: -x[1])
                 print('  %s (%d): ' % (disp(name), n) + ', '.join('%s %d' % (disp(cn), k) for cn, k in cs[:6]))
+        sc = collections.Counter()
+        for w in ws:
+            for pr, n in w['sc'].items():
+                sc[(func_of(pr)[0], pr)] += n
+        if sc:   # PROF builds: strcmp calls from game code per return address (top 16 per window)
+            print('-- strcmp callers (PROF SC; return address)')
+            for (name, pr), n in sc.most_common(16):
+                print('  %8d  %s+%x' % (n, disp(name), pr - func_of(pr)[1]))
         if a.csv:
             with open(a.csv, 'w') as f:
                 f.write('function,sh4_addr,ps2_addr,class,bytes,samples,pct,ms_per_frame\n')

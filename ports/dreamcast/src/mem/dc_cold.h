@@ -19,7 +19,8 @@ extern "C" {
 
 int dc_cold_init(const char *path, unsigned nframes);   /* 0 ok / no cold section; -1 error (printed) */
 #ifndef DC_COLD_FRAMES
-#define DC_COLD_FRAMES 16u                               /* 64 KiB frames passed to dc_cold_init by main.c */
+#define DC_COLD_FRAMES 32u                               /* 64 KiB frames passed to dc_cold_init by main.c (i12: 16 -> 32,
+                                                          the gameplay cluster pinned + the rest; carve pays the 1 MiB) */
 #endif
 int dc_cold_prealloc(unsigned nframes);                  /* frame pool before dc_psmem sizes the heap (0 ok / no .cold) */
 int dc_cold_contains(uint32_t addr);                     /* addr inside the linked .cold range */
@@ -34,6 +35,9 @@ void dc_cold_frame_put(void *frame, uint32_t key);      /* ... read and verified
 unsigned dc_cold_l2_grow(uint32_t vram_free);
 uint32_t dc_cold_l2_release(uint32_t bytes);
 uint32_t dc_cold_l2_release_idle(uint32_t bytes);   /* the same, only empty slots and slots unused for 2 s (before textures) */
+/* AICA sound RAM L3 (dc_cold.c "L3"): the sound code gives back every slot overlapping [off, off + len) before it writes
+ * there (thread context; waits only for the cache's own G2 transfers on those slots). No-op without slots. */
+void dc_cold_l3_release_range(uint32_t off, uint32_t len);
 
 #ifdef __cplusplus
 }

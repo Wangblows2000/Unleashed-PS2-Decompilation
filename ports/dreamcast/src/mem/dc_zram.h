@@ -28,6 +28,8 @@ uint32_t dc_lz_compress_n(const uint8_t *src, uint32_t bytes, uint8_t *dst, uint
 /* A compress running with IRQs on (dc_vmem.c anon_evict) sets dc_lz_yield: called about every 4 KiB of input, nonzero
  * stops it -- the call returns 0 and sets dc_lz_aborted (cleared by the caller), so another thread waits ~0.1 ms, not a
  * whole page. */
+extern uint8_t dc_lz_why;      /* last refusal of dc_lz_compress: 1 = no word repeats (probe), 2 = over the cap */
+extern uint16_t dc_lz_est;     /* why 2: projected compressed size, KiB */
 extern int (*dc_lz_yield)(void);
 extern int dc_lz_aborted;
 void dc_lz_decompress_n(const uint8_t *src, uint32_t n, uint8_t *dst, uint32_t bytes);

@@ -8,6 +8,7 @@
 #include <stdlib.h>
 #include <arch/irq.h>
 #include <dc/pvr.h>
+#include <dc/scif.h>
 
 /* Sample clock: TMU1. KOS uses TMU0 (thread/primary timer) and TMU2 (ms/us clock) and leaves TMU1 unused (default
  * handler only). The watchdog timer would be the other free source, but flycast does not raise its interval interrupt
@@ -263,43 +264,31 @@ static void tmu_stop(void) {
     irq_restore(old);
 }
 
-/* Serial output. Flycast models the SCIF baud rate: at KOS's 115200 a 100 KB window takes ~9 s, so the dump runs the
- * SCIF at its maximum rate (SCBRR2 = 0, 1.5625 Mbaud, ~140 KB/s measured in flycast) and restores it afterwards.
- * DC_PROF_FASTSER=0 keeps the console baud (needed with a real serial cable unless the host follows the change). */
+/* Serial output. Flycast models the SCIF baud rate: at KOS's 115200 a 100 KB window takes ~9 s, so the console runs
+ * at the SCIF's maximum rate (SCBRR2 = 0, 1.5625 Mbaud, ~140 KB/s measured in flycast) for the whole run: the profiler
+ * starts before main (constructor / inject entry) while the console is still KOS's synchronous "scif" device (every
+ * write waits for the line, so the transmitter is idle), and re-runs KOS's scif_init with that rate (TE/RE off, FIFOs
+ * reset, as at boot). KOS's dbgio "scif" device init is scif_init_fake: the real scif_init runs once in arch init,
+ * so a rate set with scif_set_parameters alone never reaches the hardware (integration14 relied on that: g62 dumps
+ * took 7-12 s at 115200 and the DR bench window's dump never finished; integration16). Before i14 each dump switched
+ * the rate and back, which waited for the transmitter to go idle with census text queued at 115200 behind it. A
+ * start after dc_dbgio_init (console "dc_scif") keeps the console rate. DC_PROF_FASTSER=0 keeps the console baud (needed with a real serial cable unless the host follows).
+ * The console ring (src/platform/dc_dbgio.c) never waits and drops a write that does not fit: the dump (prio 1,
+ * sampling paused) sleeps while the ring is short of room instead, so a window larger than the ring goes out whole
+ * while the game runs, and other printers keep DUMP_SLACK bytes. */
 #ifndef DC_PROF_FASTSER
 #define DC_PROF_FASTSER 1
 #endif
-#define SCBRR2 (*(volatile uint8_t *)0xFFE80004u)
-#define SCSCR2 (*(volatile uint16_t *)0xFFE80008u)
-#define SCFSR2 (*(volatile uint16_t *)0xFFE80010u)
-#define SCFDR2 (*(volatile uint16_t *)0xFFE8001Cu)
-/* Rate change only with the transmitter idle and disabled, as KOS scif_init does (SH7750 manual: SCBRR2 is written
- * with TE = RE = 0). Writing SCBRR2 while another thread's byte was in flight wedged flycast's SCIF for good -- no
- * serial output at all afterwards, the game itself kept running (b17 attract run, 2026-12-08, the dump preempted a
- * GS-PVR report mid-line). Bounded waits: TX FIFO empty, then TEND (last stop bit sent). */
-static void scif_rate(uint8_t brr) {
-    /* the idle check and the switch are one interrupt-masked step: between a plain drain loop and the BRR write,
-     * a higher-priority printer (GS-PVR report from the interrupt thread) could still queue a byte (b19 title run:
-     * wedged at window 23 after a report preempted the dump). Masked time per attempt: a few register reads; the
-     * switch itself ~10 us. */
-    for (int t = 0; t < 4000000; t++) {
-        irq_mask_t old = irq_disable();
-        if ((!((SCFDR2 >> 8) & 0x1F) && (SCFSR2 & 0x40)) || t == 3999999) {   /* FIFO empty and TEND (or give up) */
-            uint16_t scr = SCSCR2;
-            SCSCR2 = scr & ~0x30u;                          /* TE, RE off */
-            SCBRR2 = brr;
-            for (volatile int d = 0; d < 2000; d++) {}       /* >= 1 bit time at the slower rate (8.7 us at 115200) */
-            SCSCR2 = scr;
-            irq_restore(old);
-            return;
-        }
-        irq_restore(old);
-    }
+#define DUMP_SLACK 8192
+extern int dc_dbgio_room(void) __attribute__((weak));
+static void room_wait(size_t n) {   /* n bytes before xlat: at most 2n in the ring */
+    if (!dc_dbgio_room || irq_inside_int()) return;
+    for (int t = 0; t < 5000 && dc_dbgio_room() < (int)(2 * n + DUMP_SLACK); t++) thd_sleep(1);
 }
 static char line[192];
 static int  llen;
-static void flush_line(void) { if (llen) { line[llen++] = '\n'; line[llen] = 0; dbgio_write_str(line); llen = 0; } }
-static void put(const char *s) { dbgio_write_str(s); }
+static void flush_line(void) { if (llen) { line[llen++] = '\n'; line[llen] = 0; room_wait((size_t)llen); dbgio_write_str(line); llen = 0; } }
+static void put(const char *s) { room_wait(strlen(s)); dbgio_write_str(s); }
 static const char hexd[] = "0123456789abcdef";
 static void add_hex(uint32_t v) {
     char t[9]; int i = 8; t[8] = 0;
@@ -310,14 +299,48 @@ static void add_hex(uint32_t v) {
 /* entries per line: P lines carry (pc n) pairs, R lines (pc pr n) triples */
 static void begin(const char *hdr) { if (!llen) { strcpy(line, hdr); llen = (int)strlen(hdr); } }
 
+/* strcmp callers of game code (ld --wrap=func_00681890, PROF builds): which string compares run how often. The game's
+ * name lookups (CSD bsearch comparators func_00288FC0/FB0, the std::map finds func_00285930/002859A0/00285DB0, ...)
+ * read scattered name strings: this attributes the strcmp share of the ANON hot-page faults to its callers.
+ * "PROF SC <calls> <lost> | <pr> <n> ..." per window, PR = return address in the caller (symbolize.py). */
+#define NSC 128
+static struct { uint32_t pr, n; } scs[NSC];
+static volatile uint32_t sc_calls, sc_lost;
+extern int __real_func_00681890(const char *a, const char *b);
+int __wrap_func_00681890(const char *a, const char *b) {
+    uint32_t pr = (uint32_t)(uintptr_t)__builtin_return_address(0), h = (pr >> 1) * 2654435761u >> 25, k;
+    sc_calls++;
+    for (k = 0; k < 8; k++) {
+        uint32_t s = (h + k) & (NSC - 1);
+        if (scs[s].pr == pr) { scs[s].n++; break; }
+        if (!scs[s].pr) { scs[s].pr = pr; scs[s].n = 1; break; }
+    }
+    if (k == 8) sc_lost++;
+    return __real_func_00681890(a, b);
+}
+static void sc_report(int reset) {
+    char b[64];
+    uint8_t done[NSC] = { 0 };
+    snprintf(b, sizeof b, "PROF SC %lu %lu |", (unsigned long)sc_calls, (unsigned long)sc_lost);
+    begin(b);
+    for (int r = 0; r < 16; r++) {                   /* the 16 busiest callers */
+        int best = -1;
+        for (int s = 0; s < NSC; s++) if (scs[s].n && !done[s] && (best < 0 || scs[s].n > scs[best].n)) best = s;
+        if (best < 0) break;
+        done[best] = 1;
+        begin("PROF SC+");                           /* continuation lines (begin: only on an empty line) */
+        add_hex(scs[best].pr); add_hex(scs[best].n);
+        if ((r & 7) == 7) flush_line();
+    }
+    flush_line();
+    if (reset) { memset(scs, 0, sizeof scs); sc_calls = sc_lost = 0; }
+}
+
 void dc_prof_dump(const char *tag, int reset) {
     char b[224];
     if (!thds) return;   /* never started: no tables */
     paused = 1;   /* samples taken while dumping are counted as paused, not attributed */
     uint32_t ticks = n_ticks;
-#if DC_PROF_FASTSER
-    uint8_t brr = SCBRR2; scif_rate(0);
-#endif
     snprintf(b, sizeof b, "PROF W %lu %lu %lu %lu %u %lu %s\n", (unsigned long)seq, (unsigned long)(ticks / cur_hz * 1000u + ticks % cur_hz * 1000u / cur_hz),
              (unsigned long)n_samples, (unsigned long)n_dropped, cur_hz, (unsigned long)n_paused, tag ? tag : "-");
     put(b);
@@ -373,18 +396,20 @@ void dc_prof_dump(const char *tag, int reset) {
     }
 #endif
     dc_prof_stk_report("census");
+    sc_report(reset);
+    {   /* CSD lookup memo (src/mem/dc_csdmemo.c) */
+        extern void dc_csdmemo_report(void) __attribute__((weak));
+        if (dc_csdmemo_report) dc_csdmemo_report();
+    }
     snprintf(b, sizeof b, "PROF E %lu\n", (unsigned long)seq);
     put(b);
-#if DC_PROF_FASTSER
-    dbgio_flush();   /* the dump onto the line at the fast rate: an interrupt-driven console (dc_dbgio.c) queues it */
-    scif_rate(brr);
-#endif
     if (reset) {
         irq_mask_t old = irq_disable();
         memset(pcs, 0, NPC * sizeof *pcs); memset(prs, 0, NPR * sizeof *prs); memset(thds, 0, NTHD * sizeof *thds);
         if (idl) { memset(idl, 0, NIDLE * sizeof *idl); n_idle = n_idle_dropped = 0; }
         n_samples = n_dropped = n_paused = 0;
         n_ticks = 0;   /* the dump itself is outside every window */
+        frame_counts(&last_frames, &last_vbl);   /* frames and vblanks during the dump too (it may sleep, above) */
 #ifdef DC_PROF_TRACE
         if (trs) { memset(trs, 0, NTR * sizeof *trs); n_tr = n_tr_dropped = 0; tr_last = &dc_trace_i ? dc_trace_i : 0; }
 #endif
@@ -425,6 +450,14 @@ void dc_prof_start_frames(unsigned hz, unsigned period_ms, unsigned frames) {
     memset(pcs, 0, NPC * sizeof *pcs); memset(prs, 0, NPR * sizeof *prs); memset(thds, 0, NTHD * sizeof *thds);
     n_samples = n_dropped = n_paused = n_ticks = 0; n_idle = n_idle_dropped = 0; seq = 0; paused = 0;
     running = 1;
+#if DC_PROF_FASTSER
+    {   const char *con = dbgio_dev_get();
+        if (con && !strcmp(con, "scif")) {   /* KOS's synchronous device: nothing in flight */
+            scif_set_parameters(1562500, DEFAULT_SERIAL_FIFO);   /* SCBRR2 = 50 MHz / (32 * 1562500) - 1 = 0 */
+            scif_init();
+        }
+    }
+#endif
     snprintf(b, sizeof b, "PROF start %u Hz period %u ms\n", cur_hz, period_ms);
     put(b);
     frame_counts(&last_frames, &last_vbl);

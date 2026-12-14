@@ -381,6 +381,47 @@ running):
 **Remaining main-thread time** is waiting on worker futures: 50-60% of samples, mostly mwabi.py (6 units, 113-124 s)
 and the compiles. The walk's own Python is also on the main thread: `main`, regex matching and path joins.
 
+## Full rebuild after a translator change: PCH + Deck compile slots (2026-12-13, tools/unitcc.py)
+
+A translator round changes most mips2c bodies, so ~11.7k units really recompile (the content key already skips
+units whose generated text is unchanged, and re-translation is ~0.06 s per unit in the m2c pool). Laptop b56:
+gamelink 4,302 s, of which 11,736 compiles = 24,625 thread-s on 8 workers (~3,080 s wall), nm 1,230, mips2c 1,011,
+objcopy 248 thread-s, argmask 231 s serial.
+- Where a mips2c compile goes: its three system includes are libstdc++'s <cmath> in C++ (17.4k preprocessed lines);
+  a unit of only those includes costs as much as a median unit.
+- PCH: unitcc precompiles exactly the prelude's leading includes once per flag set (build/game/pch/<key>/) and
+  `-include`s them; the unit's own includes become no-ops. Unit key unchanged (no rebuild on landing); a rejected PCH
+  only costs time. Only units starting with mips2c.PRELUDE and including nothing else use it.
+- Deck slots: a laptop gamelink also compiles mips2c units on the Deck: one ssh session (`ssh dcdeck`, nice 10) runs
+  the compile server sent over stdin (no Deck tree involved); text out, object back, post-processing here. Enabled
+  when the Deck's /opt/toolchains/sh-elf fingerprint equals the laptop's and the PCH header's dependency closure lies
+  in the toolchain (the -I directories are then irrelevant and are not sent). Local slots (JOBS) first, up to 6 Deck
+  slots (Deck nproc - 2) take the overflow; a dropped link (the wired link flaps every ~10-20 min) recompiles its
+  in-flight units here and reconnects after 30 s. On the Deck itself there is no ssh alias: PCH only.
+- argmask re-runs when the part of mips2c.py it can observe changes (`py_slice`: num, inline_core, INL_*, BRANCH and
+  what they reach, ~5 KB of 128 KB), not on every translator edit: replaying mips2c.py history, 14 of the last 17
+  commits would not have re-run it.
+
+| measurement (laptop, load 9-11, b56 sources) | plain | PCH | PCH + Deck |
+|---|---|---|---|
+| 160 mips2c units, JOBS=4 | 40.0-52.8 s | 19.5 s (2.05x) | 12.9 s (4.1x; the Deck took 81) |
+| objects differing from plain (other samples) | | 0 / 160 (0 / 121, 0 / 49) | 0 / 160 (0 / 74) |
+
+Full population on the Deck (seeded worktree, b56 sources, PROF=1, every mips2c object deleted, store off, two other
+builds running): 11,509 PCH compiles = 2,820 thread-s (0.245 s each; b55 on the Deck: 11,735 plain compiles = 11,940
+thread-s, 1.02 s each). gamelink 2,145 s, including a one-time mwabi re-run of the seeded tree (9,562 runs, 2,232
+thread-s). All 24,471 objects both links share are byte-identical to the laptop b56 objects; argmask outputs identical.
+
+Unit choice is now host-independent: `index()` took the candidates of an address in os.walk (readdir) order, and 157
+addresses have several (families, decomp vs asm fallback). ext4 hash order differs per filesystem: the Deck tree
+ordered 33 of them differently and linked other units at 4 (b56 vs Deck: data_syms 6837 vs 6838, coldcross 49 vs 50
+straddles). The walk is sorted and src/game/unit_order.txt fixes the order of all 157, recorded from the laptop's
+order (every laptop tree had the same one), so laptop builds link what they linked before. Units the laptop picks and
+the Deck picked otherwise: 004DF2D0 / 004DF420 gameplay/s148_func_* (Deck: asm/asm_func_*), 001AD9C0
+gameplay/CSonicStateBobsleighSpring_MakeSharedPtr_001AD9C0 (Deck: families/w19_sp_new_chain4_zero2_last:1), 002DF920
+families/w13_ctor_vptr0_base_arg_then_call:3 (Deck: families/w20_g_002DF920:0). With readdir shuffled (3 seeds),
+index() returns the recorded order for all 157.
+
 ## Release profile: make dist (2026-12-08)
 
 `assets/tools/release_profile.patch` changes the Makefile and src/main.c. Apply it after gamelink_cache.patch; to

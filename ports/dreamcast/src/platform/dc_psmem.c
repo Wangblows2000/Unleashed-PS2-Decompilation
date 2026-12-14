@@ -4,6 +4,7 @@
 #include "../mem/dc_vmem.h"
 #include "../mem/dc_cold.h"
 #include <arch/arch.h>
+#include <arch/stack.h>   /* THD_KERNEL_STACK_SIZE: sbrk stops this far below _arch_mem_top */
 #include <arch/cache.h>
 #include <malloc.h>
 #include <string.h>
@@ -32,6 +33,7 @@ void fs_iso9660_shutdown(void) { }
  * non-window KOS heap in use at the first game frames; 1 MiB keeps headroom for thread stacks / file buffers. */
 #define PSHEAP_RESERVE (1024u << 10)
 #define PS2_HEAP_END 0x01F30000u   /* original EndOfHeap: 32 MiB EE RAM minus the 0xD0000 main stack (crt0) */
+/* [PS2_HEAP_END, 0x02000000): the CSD UI data arena (src/mem/dc_csdarena.c, DIRECT onto a pool carve) */
 #define UTLB_STATIC_MAX 62  /* SH-4 UTLB has 64 entries; KOS mmu_page_map_static does not bound-check */
 
 #if !defined(DC_WATCH_ADDR) && !defined(DC_PSMEM_PHYS)
@@ -57,13 +59,25 @@ void fs_iso9660_shutdown(void) { }
  * (src/aica/iop_env.c), so both profiles are 200 KiB smaller and the KOS free low-water stays where it was
  * (dc_psmem_kos_sample prints it). i14: three platform thread stacks cut from the KOS default 32 KiB (cold-rate 12,
  * pad 12, mcserv 16 KiB; dc_thd_create, canary-guarded) leave 56 KiB more of the reserve unused, so both profiles are
- * 56 KiB smaller again (docs/MEMORY_FIT.md section 21). -D overrides it for budget experiments. */
+ * 56 KiB smaller again (docs/MEMORY_FIT.md section 21). i21: an allocation that finds the KOS heap full is served from
+ * a spill arena carved out of the ANON pool (src/mem/dc_kosspill.c, "kosspill:" line), so the reserve no longer has to
+ * cover the run's worst low point (stage loads, about 90 KiB above empty): both profiles are 256 KiB smaller, the pool
+ * 4 frames larger, and a shortfall borrows pool frames only while it lasts. i23: five more stacks cut from the g57
+ * stk: census (intc 32 -> 8, iop x3 16 -> 8, adxf and aica-adxt 16 -> 8, pad 12 -> 8 KiB: 68 KiB), both profiles
+ * 64 KiB smaller. i15: EE thread stacks 2 x the PS2 size (8 KiB floor; g57 stk: high water <= 1748 B on tids 17-21):
+ * tid 20 32 -> 16 KiB, tids 18/19 16 -> 8 KiB, both profiles 32 KiB smaller. i24: g62 (reserve 320) printed 4.6 k /
+ * 14 k "Out of memory. Requested sbrk_base" lines in DR / night: the heap reached its top at boot (EE thread starts,
+ * "arena free 1 KiB") and every later allocation that did not fit a free fragment spilled (~100/s at night). Two
+ * errors: the free count included the 64 KiB kernel stack below _arch_mem_top that sbrk never hands out
+ * (dc_psmem_kos_free now excludes it: the real reserve was 256, then 224 KiB), and the demand after psmem init is
+ * ~450 KiB (g57: 551 KiB usable peak at 640, minus the i23 / i15 stack cuts). Release 512 KiB (usable), dev 1152;
+ * kosspill still covers peaks. -D overrides it for budget experiments. */
 #ifndef PSHEAP_RESERVE_ANON
 #ifdef DC_RELEASE
-#define PSHEAP_RESERVE_ANON (640u << 10)
+#define PSHEAP_RESERVE_ANON (512u << 10)
 #else   /* dev profile: showcase, self-tests, profiler and diagnostics take KOS heap too. 896 KiB starved the IOP sound
          * buffer (192 KiB SDR VoiceTrans staging, "is not IOP memory"), so stage loads waited forever (b37-b38). */
-#define PSHEAP_RESERVE_ANON (1280u << 10)
+#define PSHEAP_RESERVE_ANON (1152u << 10)
 #endif
 #endif
 /* KOS heap free (arena free + untouched top) low-water after psmem init: what PSHEAP_RESERVE_ANON has to cover.
@@ -71,10 +85,17 @@ void fs_iso9660_shutdown(void) { }
  * buffers); a new low at least 8 KiB below the last one printed is printed, so a run's serial ends with its low-water
  * ("psmem: KOS low-water"). Thread context only (mallinfo takes the malloc lock). */
 static uint32_t kos_low = 0xFFFFFFFFu, kos_low_said = 0xFFFFFFFFu;
+/* Usable KOS heap free: malloc free bytes + the sbrk room. KOS mm_sbrk stops THD_KERNEL_STACK_SIZE (64 KiB, the main
+ * thread's stack) below _arch_mem_top; before i24 that 64 KiB was counted as free here and in the pool sizing, so every
+ * reserve was 64 KiB smaller than its number and every low-water 64 KiB too optimistic. */
+uint32_t dc_psmem_kos_free(void) {
+    struct mallinfo mi = mallinfo();
+    uintptr_t brk = (uintptr_t)sbrk(0) | 0x80000000u, lim = (uintptr_t)_arch_mem_top - THD_KERNEL_STACK_SIZE;
+    return (uint32_t)(lim > brk ? lim - brk : 0) + (uint32_t)mi.fordblks;
+}
 uint32_t dc_psmem_kos_sample(const char *where) {
     if (!dc_psheap_mem) return 0;
-    struct mallinfo mi = mallinfo();
-    uint32_t kf = (uint32_t)(_arch_mem_top - ((uintptr_t)sbrk(0) | 0x80000000u)) + (uint32_t)mi.fordblks;
+    uint32_t kf = dc_psmem_kos_free();
     if (kf < kos_low) {
         kos_low = kf;
         if (kf + (8u << 10) <= kos_low_said) {
@@ -104,9 +125,7 @@ static int psmem_anon(const dc_disc_file *f) {
         extern int dc_cold_prealloc(unsigned nframes) __attribute__((weak));
         if (dc_cold_prealloc && dc_cold_prealloc(DC_COLD_FRAMES) != 0) printf("psmem: no memory for the dc_cold frame pool\n");
     }
-    struct mallinfo mi = mallinfo();
-    uintptr_t brk = (uintptr_t)sbrk(0);
-    uint32_t freeb = (uint32_t)(_arch_mem_top - (brk | 0x80000000u)) + (uint32_t)mi.fordblks;
+    uint32_t freeb = dc_psmem_kos_free();
     uint32_t avail = freeb > PSHEAP_RESERVE_ANON ? freeb - PSHEAP_RESERVE_ANON : 0;
     grain = dc_psmem_anon_grain == 16 ? DC_VM_64K : dc_psmem_anon_grain == 20 ? DC_VM_1M
           : avail >= need_g + PSMEM_OVL_ROOM ? DC_VM_1M : DC_VM_64K;   /* memalign slack: the loop below drops groups that do not fit */

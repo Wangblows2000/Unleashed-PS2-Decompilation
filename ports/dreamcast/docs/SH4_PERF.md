@@ -80,6 +80,30 @@ mode; stock 16 MiB only now, `RAM32=1` is a hard error) unless marked otherwise.
   BASE_SRC = the previous file's general path, 2 new mutants. Switch count: per vblank wake the INTC dispatcher costs 2
   of the 5 KOS switches (holder -> dispatcher -> holder, which then hands the token on); KOS switch resumes total ~7
   ms/s here, so running EE handlers in the holder's context would save at most ~3 ms/s (0.3 %): not done.
+- Lazy CRI ADXPS2 lock (integration11). A nest-0 lock whose calls would all be fast only records its changes (holder
+  priority + sequence, server resume) in `lz`; the matching unlock (same holder and server) then makes just the net
+  change of both sequences -- the sequence numbers the eager calls take, in their order, the holder's final priority,
+  the server suspend when it was not the lock's -- with its own fast-path tests evaluated on the state the lock would
+  have left. Anything else applies the record first: every masked section of dc_ps2k_thread.c opens with ee_lock(),
+  the unmasked readers (dc_ps2k_thread's read-only path, ReferThreadStatus, the state report) call LZ(), so syscalls,
+  interrupt-side i-calls, the INTC dispatcher's calls, native / mutex waits, I/O brackets and the async preemption all
+  see the eager state. Not applied for: dc_ps2k_prof_ee (profiler thread labels: a pending lock's server may show
+  SUSPEND for the window). The ps2k line shows "lazy CRI cancelled/recorded". Exactness: test_ps2k_fastcalls.sh,
+  seeds >= 100 a CRI-like world (lock / unlock pairs with sleep / wakeup / semaphore / status / priority / mutex-wait
+  calls from holder, foreign and interrupt contexts inside the windows; B's state printed as the game would see it,
+  the pending lock applied on a copy), against the eager module's general path; 5 lazy mutants (no server resume on
+  apply, dispatcher without LZ, no lock sequence number on cancel, cancel without the priority test, masked sections
+  not applying).
+- IOP side (integration12; g55 DR: about 3.8 % of busy samples). Most of it is the original SNDFI driver running at its
+  own timer rate: the status-block rebuild (F_0a8c8) and its SIF copy at 100 Hz, and the handler at 200 Hz. Per-vblank
+  batching would move SE key-on and envelope steps, so it is not done. Two exact cuts:
+  1. Tick duty (src/aica/iop_env.c). The sound thread waiting in SleepThread / DelayThread runs the due timer ticks
+     itself, at the timer's KOS priority. That is one KOS thread switch fewer per tick, and no semaphore wakeup. The
+     iop-timer thread only runs ticks while no IOP thread holds the duty. Checked by tests/aica/host_iop_tick.c (POSIX
+     threads; base and new must pass; 4 mutants must fail).
+  2. DTX reply clear (src/platform/dc_rna.c). Only the part that can be non-zero is cleared: the last reply's entries
+     and the EE packet's count + entries. The EE send callbacks 0x6C4380 / 0x6BF8B8 write nothing else. Before, all
+     0x840 bytes were cleared per packet. Checked by tests/aica/host_dtx_eq.c (byte-identical work area; 2 mutants).
 - Serial rate switch (fixed 2026-12-08): writing SCBRR2 while another thread's byte was in flight wedged flycast's
   SCIF for the rest of the run (b17: no serial output after the dump preempted a GS-PVR report mid-line; the game
   ran on). The dump now drains the FIFO, waits for TEND and changes the rate with TE/RE off (KOS scif_init order).
@@ -391,6 +415,52 @@ targets outside funcaddrs, which bin2asm translates as functions; exact):
   set apart from timing-dependent counters; in the polled run report lines were cut by a profiler dump mid-line
   (byte-level interleaving between threads; symbolize "bad lines" 35), whole in the async run (bad lines 1: a write
   that fits the ring is contiguous).
+- Idle in play (2026-12-14, integration16; tools/prof/idlewhy.py): what the CPU waits for.
+  - g57 DR play (fields 6282-8191, b57): 21% idle (48 ms/f).
+    - The [kernel] game thread is blocked in dc_disc_wait <- cond_wait_timed in 99.4% of idle samples;
+      pvr_wait_ready is 0.6%.
+    - Its stack holds a cold-code fault PC (func_000E48A0@pg0), so most of these waits are code page-ins; AFS reads
+      make up the rest.
+    - [io] lines: the drive is busy 36% of the time (cold 295, afs 104, stream 83, other 69 commands).
+  - g62 night (PROF windows 8-11): 76% idle, all of it in dc_disc_wait.
+    - "cold:" shows 18-21 code page-ins/s at 39 ms each, L3 hits 0/s.
+    - The drive is busy 82% of the time (1224 cold commands in 60 s).
+  - No vblank or frame-pacing wait, SIF RPC reply, sound-thread handoff or TA wait appears in any idle chain. The IOP
+    and CRI threads idle in their own sleeps.
+  - The EE token is not the obstacle either: sched_locked hands it on while the holder is in a native wait.
+  - So the idle time is code paging and AFS reads (L2/L3 code cache, ADXF), not a platform sync wait.
+  - The g62 DR bench window has no PROF data. integration14's fast console rate never reached the hardware: KOS's
+    dbgio "scif" init is scif_init_fake, so dumps ran at 115200 (7-12 s each) and window 7 never closed.
+    integration16 re-runs scif_init from the profiler's start (src/prof/dc_prof.c).
+- Repeated CRI pairs (2026-12-14, integration15; src/platform/dc_ps2k_thread.c): g57 (b57, before integration11's
+  lazy lock) dc_ps2k_ee_cri_lock + _unlock 4.6 ms/f in DR play (fields 6282-8191; 603 samples / 29.9 s = 2.0% CPU) and
+  12.9 ms/f at night (6000-9650; 1026 / 50 s = 2.1%), plus the SJ wrapper layer (night: sj_lock / _unlock / owner
+  thunks / adxps2_unlock 579 samples); callers func_006C3450 and func_006B47A0 (most), func_006A9A98, func_006C5400.
+  The CRI server makes pairs back to back with no scheduler operation between them. A lazy unlock whose pair is "pure"
+  (holder back at its old priority, server status unchanged: only ready-order sequence numbers move) stays pending
+  (lz.on = 2); the next lock with the same holder, server and lock priority only re-arms it, and its unlock with the
+  same saved priority only counts the pair: each is one interrupt-masked section of a few compares and stores, no
+  outranked()/refer_status()/sequence work. Applied by the next scheduler operation as n pairs: back_seq advances by
+  (n - 1) x the pair's count and the last pair's numbers are assigned, so counters and sequence numbers equal n eager
+  pairs (test_ps2k_fastcalls.sh: identical full-state traces, seeds 1-3 / 100-102, and against b61's file as A; up to 86
+  repeated pairs per 200k calls; mutants 13-16: re-arm without the parameter test, repeat unlock without the saved-priority test, apply without
+  the earlier pairs' numbers, a server-suspending pair kept pending, each differs). "ps2k:" line: "lazy CRI u/l repeat r".
+- Serial never waits (2026-12-13, i14; src/platform/dc_dbgio.c, src/prof/dc_prof.c): g55 DR PROF (16 x 10 s windows,
+  152.8 s): dc_scif_write_buffer 26,393 samples = 21.3% of busy, 6.70 ms/f overall, 48-67% of windows 0/1/6/11/12
+  (loads), all in the kernel thread. The writers were busy-polling a full 8 KiB ring: non-PROF census is 65-110 KB
+  per 10 s window in loads (HL A 50-91 KB, HL F, anon, GS-PVR) against 11.5 KB/s at 115200, and writes with
+  interrupts masked or from exceptions were synchronous. Now: 64 KiB ring (KOS heap at dc_dbgio_init, taken from the
+  ANON pool, agreed with carve; static 8 KiB + a "dbgio:" note if the heap has no room); every write from any
+  context is queued whole or dropped whole in one masked step (no wait), drops counted and reported by the next
+  thread write / flush as "\r\nserial: dropped N bytes in W writes\r\n"; nothing dropped = same bytes. Synchronous
+  only before init and after dc_dbgio_sync (exit, dc_halt, abort/reboot wraps). PROF builds run the console at
+  SCBRR2 = 0 for the whole run (scif_set_parameters before dc_dbgio_init's scif_init) instead of switching per dump,
+  which waited for 115200-queued census (paused 553/554 in windows 0/11); the dump sleeps (thd_sleep(1)) while the
+  ring has < 2 x line + 8 KiB free, so a ~100 KB window goes out whole while the game runs; last_frames/last_vbl are
+  re-read at the end of a dump (frames during it belong to no window, like its ticks). Host test
+  tests/asm_c/test_dbgio.sh: 64 KiB / 256 B / no-heap rings x 6 seeds x 20k calls, each write <= 60 register
+  accesses (thread, masked, interrupt context), drop accounting and report text checked byte by byte; mutants
+  no-TEND-clear, no-TIE, sync-in-int, wait-when-full, drop-uncounted, no-report each FAIL.
 - m2cdiff_gen.py: parameter types ignore top-level qualifiers (b18's `volatile u32 t0_` stack-argument guard broke
   the run-wrapper declarations).
 

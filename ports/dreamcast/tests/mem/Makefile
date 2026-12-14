@@ -5,7 +5,7 @@ PORT  := $(abspath ../..)
 B     := $(PORT)/build-mem
 CFLAGS_T := $(KOS_CFLAGS) -O2 -Wall -I$(PORT)/src -I$(PORT)/src/platform
 
-# Host tests (no emulator; part of `make test-host`): make -C tests/mem heaprel_host zram_rt zvram_rt
+# Host tests (no emulator; part of `make test-host`): make -C tests/mem heaprel_host csdmemo_host kosspill_host csdarena_host zram_rt zvram_rt
 all: $(B)/covtest_p.elf $(B)/vmtest.elf $(B)/coldtest_gdi/disc.gdi $(B)/coldtest_fatal_gdi/disc.gdi $(B)/htoptest.elf $(B)/eitest_old.elf $(B)/deltatest.elf
 
 $(B)/obj/%.o: %.c
@@ -127,6 +127,60 @@ $(B)/heaprel_host: heaprel_host.c $(PORT)/src/mem/dc_heaprel.c $(PORT)/src/mem/d
 	gcc -O1 -Wall -Wno-deprecated-declarations -o $@ $<
 heaprel_host: $(B)/heaprel_host
 	$(B)/heaprel_host
+# host proof of src/mem/dc_heapshadow.c: the free-list shadow allocator against the original decomp units, same op
+# streams on the same addresses (returns, image at checkpoints, final image byte for byte). Freestanding i386 (the
+# decomp structs need 32-bit pointers; no 32-bit libc needed). TRACE=<HEAPLOG=1 serial> adds that run's trace.
+HS_DEC   := $(PORT)/../../src/gameplay
+HS_UNITS := t116_func_000D5BE0 t116_func_000D59A0 s22_func_000D57A0 s22_func_000D56E0 s5_func_000D5860 s5_func_000D5900 \
+            s58_func_000D5E20 s58_func_000D5F50 s5_func_000D55A0
+HS_CF    := -m32 -ffreestanding -fno-pie -fno-stack-protector -fno-builtin -O1
+$(B)/heapshadow_%: heapshadow/hs.c heapshadow/rt.c $(PORT)/src/mem/dc_heapshadow.c $(HS_UNITS:%=$(HS_DEC)/%.cpp)
+	@mkdir -p $(B)/hs_$*
+	for u in $(HS_UNITS); do g++ $(HS_CF) -fno-exceptions -fno-rtti -fno-strict-aliasing -w -I$(PORT)/../../include \
+	    -c $(HS_DEC)/$$u.cpp -o $(B)/hs_$*/$$u.o || exit 1; done
+	gcc $(HS_CF) -Wall -c heapshadow/hs.c -o $(B)/hs_$*/hs.o
+	gcc $(HS_CF) -Wall -c heapshadow/rt.c -o $(B)/hs_$*/rt.o
+	gcc $(HS_CF) -Wall -DHS_HOST -DHS_N=$*u -c $(PORT)/src/mem/dc_heapshadow.c -o $(B)/hs_$*/shadow.o
+	gcc -m32 -nostdlib -static -no-pie $(B)/hs_$*/*.o -o $@
+# host proof of src/mem/dc_csdarena.c: CSD blocks bound for TEMP in the never-paged arena (routing, headers, overlap,
+# fallback when full, TEMP layouts reset it, everything back at the end) through the decomp heap units and
+# dc_heapshadow.c's wraps, as in the game; plus the carve / mapping failure variants (all original)
+$(B)/csdarena_host: csdarena/ca.c heapshadow/rt.c $(PORT)/src/mem/dc_csdarena.c $(PORT)/src/mem/dc_heapshadow.c $(HS_UNITS:%=$(HS_DEC)/%.cpp)
+	@mkdir -p $(B)/ca
+	for u in $(HS_UNITS); do g++ $(HS_CF) -fno-exceptions -fno-rtti -fno-strict-aliasing -w -I$(PORT)/../../include \
+	    -c $(HS_DEC)/$$u.cpp -o $(B)/ca/$$u.o || exit 1; done
+	gcc $(HS_CF) -Wall -c csdarena/ca.c -o $(B)/ca/ca.o
+	gcc $(HS_CF) -Wall -c heapshadow/rt.c -o $(B)/ca/rt.o
+	gcc $(HS_CF) -Wall -DHS_HOST -c $(PORT)/src/mem/dc_heapshadow.c -o $(B)/ca/shadow.o
+	gcc $(HS_CF) -Wall -DCA_HOST -c $(PORT)/src/mem/dc_csdarena.c -o $(B)/ca/arena.o
+	gcc -m32 -nostdlib -static -no-pie $(B)/ca/*.o -o $@
+csdarena_host: $(B)/csdarena_host
+	for s in 1 2 3; do $(B)/csdarena_host -$$s 400000 || exit 1; done
+	$(B)/csdarena_host -4 100000 carvefail
+	$(B)/csdarena_host -5 100000 mapfail
+.PHONY: csdarena_host
+heapshadow_host: $(B)/heapshadow_1024 $(B)/heapshadow_48
+	for s in 1 2 3; do $(B)/heapshadow_1024 -$$s 2000000 || exit 1; done
+	$(B)/heapshadow_48 -7 1000000
+	$(if $(TRACE),python3 heapshadow/mktrace.py $(TRACE) $(B)/hs_trace.ops && $(B)/heapshadow_1024 $(B)/hs_trace.ops && $(B)/heapshadow_48 $(B)/hs_trace.ops)
+.PHONY: heapshadow_host
+# host test of src/mem/dc_csdmemo.c (CSD find-by-name memo == direct search over every lookup; frees, layouts)
+$(B)/csdmemo_host: csdmemo_host.c $(PORT)/src/mem/dc_csdmemo.c
+	@mkdir -p $(dir $@)
+	gcc -O1 -Wall -no-pie -o $@ $<
+	gcc -O1 -Wall -no-pie -DDC_DIAG=1 -o $@_diag $<
+csdmemo_host: $(B)/csdmemo_host
+	$(B)/csdmemo_host
+	$(B)/csdmemo_host_diag
+.PHONY: csdmemo_host
+# host test of src/mem/dc_kosspill.c (KOS heap spill arenas carved from the ANON pool: contents, alignment, overlap,
+# every arena back at the end)
+$(B)/kosspill_host: kosspill_host.c $(PORT)/src/mem/dc_kosspill.c
+	@mkdir -p $(dir $@)
+	gcc -O1 -Wall -no-pie -o $@ $<
+kosspill_host: $(B)/kosspill_host
+	$(B)/kosspill_host
+.PHONY: kosspill_host
 # host round trip of the ANON compressed store codec (src/mem/dc_zram.c built for x86; synthetic pages)
 $(B)/zram_rt: zram_rt.c $(PORT)/src/mem/dc_zram.c $(PORT)/src/mem/dc_zram.h
 	@mkdir -p $(dir $@)

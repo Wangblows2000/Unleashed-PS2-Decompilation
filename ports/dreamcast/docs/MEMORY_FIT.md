@@ -1703,6 +1703,83 @@ against a reference copy. It checks:
   - starve_refill: the pool is starved. Two CLEAN incompressible file pages are all the clock can take (stores refused), and the third frame comes 150 ms later from a helper thread. Reading a dropped file page re-reads it without failing.
 - **i11 fix.** bg_yield now answers only on the evictor thread. Before, a fault-path compress that preempted the evictor's compress saw its yield hook; when that hook fired, the page counted as refused (FR_NZ) and stayed resident.
 
+### 19.19 Protected frames against cyclic thrash; census of refused pages (2026-12-13)
+- **Data (DR, b55a, windows w13-w19).** The working set cycles a little over the pool.
+  - 55% of restores were of pages evicted fewer than 16 stores earlier (about 100 ms), 81% under 32 and 95% under 64.
+  - The hot pages were restored 7 times per 2 s window by the same code.
+  - A clock evicts exactly the page the cycle needs next, so every touch of the cycle misses.
+- **Protected set (LIRS-like).** A demand restore whose reuse distance is under 2 pool turnovers is protected in either of two cases:
+  - The protected set has room: all evictable frames but max(zn / 16, BG_RESERVE + 2).
+  - Its reuse distance is shorter than the age of the protected page used longest ago. That page loses its protection.
+- **Reuse distance.** Measured in stores, from the page's last seen use (flr, kept per page as alu at its eviction), not from its eviction. Distance from the eviction undercounts by the time an unprotected page sits resident before the clock takes it. With it, every restore of a cycle looked hotter than the protected pages and swapped one out.
+- **Clock.** It never takes a protected frame before its fourth sweep of a call. It only notes the frame's uses (flr) and unprotects a frame unused for 4 pool turnovers.
+  - Restores that are not protected start with no use count, so a cycle's excess passes through the unprotected frames.
+  - The evictor's reserve comes from those unprotected frames too.
+  - A frame's protection belongs to the owner it was given to (pown). A frame freed or given to another page is unprotected.
+- **Measured (tests/mem/prottest.c, 40-frame pool, compressible pages), restores before → after:**
+  - 48-page cycle: 48.0 → 17.4 per cycle.
+  - The same cycle shifted by 16 pages (the set follows): 48.0 → 17.4.
+  - 40-page cycle: 24.7 → 8.0.
+  - Uniform random over 48 pages: 22.0 → 22.1 per 100 touches.
+  - Hot 24 pages + a scan of 40: 4.0 → 3.3 per round.
+- **Census.**
+  - "anon: prot N frames protected (of zn), admitted / swapped / rejected / went cold".
+  - "anon: nz N resident (touched, with a file record): no word repeats K, over the cap M (projected <40/<48/<56/<64/more KiB)". dc_lz_why / dc_lz_est give the reason for the codec's last refusal. DR b55a held 22-25 untouched refused frames in TEMP (17% of the pool); this line says whether a bigger cap or another codec would free them.
+- **Fixes.**
+  - A DMA pin stamp is now (now - 1) | 1. now | 1 was ahead of now_ms() for an even now, so the pin did not hold in its first millisecond.
+  - ad_pass (optional: 3 frames, and a temp frame may become a zframe) skips a report window in which a demand frame needed zr_squeeze ("passes skipped (squeeze)").
+  - deltatest's starvation tests hold the slab frames and pin with the same stamp.
+
+### 19.20 Raw tier: refused pages in VRAM; the evictor leaves predicted returns (2026-12-13, i14)
+- **Data (DR, b55a).** 28-40 pool frames held pages the codec refuses (FR_NZ), 13-15 of them touched in a 2 s window. So 22-25 frames (17% of the pool) held untouched TEMP pages and could never be evicted.
+- **Raw tier.** An unreferenced refused page goes to a 64 KiB VRAM slot as it is, and its frame is freed.
+  - The clock takes it like any victim: a refused page found unused since the last pass. Refused pages with a file record are still dropped instead. Protected ones keep their protection.
+  - The copy uses carve's 64-bit VRAM path (dc_zvram_write / dc_zvram_read). A touch or dc_vm_phys copies the page back into a frame, with no codec, and frees the slot.
+  - dc_vm_peek reads a raw page straight from its slot. anon_evict prefetches raw pages like compressed ones. carve (dc_vm_anon_carve) can now evict a refused page into the tier. dc_vm_anon_release frees its slot.
+  - Flycast: about 280 us per store and 290 us per restore, against about 1.5 ms per decode restore in the same test.
+- **No copy is kept while the page is resident.** A kept copy would be valid only while the page is unchanged, and that rests on the UTLB D bit. Flycast's dynarec skips the D=0 exception for a store after a read (see the fhash comment). deltatest showed it: the first version kept the copy, and a page written after a read came back stale. A hash at both ends would cost as much as the copy. So every eviction copies.
+- **Slots.** The texture backend thread owns pvr_mem_*, which has no lock, so only it takes or frees VRAM (src/pvr/gs_pvr.c, integration14-wire).
+  - dc_vm_vraw_grow(free VRAM) runs once per flip, before dc_cold_l2_grow. It adds at most 4 slots a call, for the demand: resident refused pages with no file record that the clock found unused. It leaves DC_VM_VRAW_KEEP (320 KiB) free and gives back spare empty slots (more than 2 over the demand, one a call). The L2 victim slots take the VRAM that is left.
+  - dc_vm_vraw_release(bytes) handles texture pressure. It runs after the texture evictions and before any L2 slot: a raw page costs a RAM frame, a code page a disc read. Empty slots go first, then pages moved back into frames the clock can give (anon_frame_opt; no raw stores meanwhile). After a release the tier does not grow for 2 s.
+- **Predicted returns (anon_evict).** A restore whose reuse distance is under 2 pool turnovers is a predicted return. When the protected set rejects it (the set is full), the frame is marked. anon_evict then does not store it ahead in its first 2 sweeps, because it would come back (a store and a restore for nothing). The faults' clock takes such a page as before.
+  - Giving those pages a use count was tried and dropped. prottest got worse: the 40-page cycle went from 8.0 to 9.0 restores per cycle.
+- **Measured.**
+  - prottest (40-frame pool): the 48-page cycle with idle time (2 ms per 4 touches, so anon_evict runs) went from 13.6 to 12.5 restores per cycle. Evictor stores went from 28.9 to 33.2 per cycle, all in idle time. The fault-path patterns are unchanged: 17.4 / 17.4 / 22.1 / 3.3 / 8.0.
+  - deltatest (68/68 pass, 10 of them for the raw tier). Refused pages are stored by the clock and directly, and read back through a fault, dc_vm_peek and dc_vm_phys. A page rewritten after a read is evicted again with its contents checked. A page released in the tier frees its slot. dc_vm_vraw_release moves every page back, and the tier does not regrow for 2 s.
+  - Flycast costs: 277 us per store, 291 us per restore or move. Decode restores in the same run average 1516 us.
+- **Census.** "anon: raw N VRAM slots, H pages held (hw) | stores (us each), restores (us each) ahead, moved back (failed), slots added / given back". The prot line adds "returns left by the evictor". Raw pages count as z in "anon: own".
+- **Fix.** dc_vm_phys pins the pages of a run with (now - 1) | 1 like its first page. now | 1 was not pinned in its first millisecond for an even now.
+- **Not done: an AICA RAM raw tier.**
+  - A G2 DMA completes by interrupt, and an ANON restore runs in the TLB-miss handler with interrupts off. AICA pages would need the thread pager (fatal for threads that cannot block, as for dropped file pages) or a PIO read of about 10 ms with the G2 DMA suspended.
+  - aica_sd.c's reclaim hook reaches dc_cold only. A VoiceTrans would overwrite raw pages unless dc_cold_l3_release_range chained a dc_vmem release.
+  - At DR the lendable sound RAM (about 0.45 MiB) is what the L3 code cache already takes.
+- **Next.** Measure the tier at DR on hardware-like timing: slots held, restores per window and their cost, and the VRAM that L2 and the textures give up.
+
+### 19.21 Pager CPU: where it goes, flushes only when a translation can exist (2026-12-13, i15)
+- **Where the time goes.** Most pager PROF samples sit on the first instruction after an IRQ re-enable. So they measure IRQ-masked sections, not the code at that PC (tools: per-PC counts from the PROF P records plus sh-elf-addr2line).
+- **g55 (b55a), DR windows 12-15.** This is the act start, at 534-3051 ms per frame; the gameplay frames are a few dozen in 34 s. The four pager functions take 1.8-2.5% of the samples each:
+  - pager_entry: 561 samples. 425 are frame_publish with IRQs masked (64 KiB D-cache write-back + CCR.ICI). 52 are pick + evict (TLB flush).
+  - anon_evict: 488 samples. 129 cheap or IRQs-off stores, 115 prefetch restores, 85 commits, 84 picks, 43 idle checks.
+  - lz_compress_n: 616 samples, IRQs on.
+  - dc_vm_peek: 126 samples, its IRQs-off copy.
+- **g58 (b58), DR gameplay windows 10-12, 195 ms/frame.** The data pager is small: the evictor thread is 0.5%, and lz_compress_n and inflate are not in the top 30. Code paging dominates:
+  - vram_copy (L2 code fills): 33.9 ms/frame, 300-700 page-ins/s. That is 16 frames for 7.7 MiB of .cold.
+  - pager_entry: 6.7 ms/frame. 759 of its 1028 samples are after frame_publish, about 50 us of IRQ masking per page-in.
+  - dc_vm_peek: 2.3 ms/frame.
+  - Each page-in also flushed the whole UTLB, so every dynamic translation (code and ANON data) missed again: hidden exception time, spread over game PCs.
+- **Flush generation.** tlb_flush_dyn counts flushes (tlb_gen; the count goes up before the TI). A PAGED frame records the count at each UTLB load (fr[i].ld, at both PAGED ldtlb sites).
+  - A frame with no load since the last flush has no translation anywhere: UTLB, ITLB copies, or flycast's lookup cache. All of them are filled only from loads and all are emptied by TI.
+  - Such a frame is evicted without a flush. A flush done elsewhere only makes a frame look mapped, which costs an extra flush and never leaves a stale entry.
+  - Census: "anon: bg evict ... | TLB flushes: code evictions N (saved M), commits saved K".
+- **pick_victim.** For the first two turns of the hand, a frame loaded since the last flush counts as used, like the second-chance bit. Victims are then frames untouched since the last flush (NRU per flush epoch). When every frame is loaded, the old second-chance pick applies and its flush starts a new epoch.
+- **Evictor commit.** The commit requires !bg_touched, which means no UTLB load of the victim since the pick's sweep flushed it. So its own flush was redundant; it is dropped with a 64 KiB grain (a 1 MiB entry covers frames that bg_mark does not see).
+- **Thread fill.** The 64 KiB write-back and CCR.ICI now run with IRQs on, between the fill and the IRQs-off map. The frame is busy and unmapped until then. The sync-fill path, inside the exception, is unchanged.
+- **Not changed.**
+  - Codec: the search-skip variants in zrtest were at most 11% faster for 5% bigger output.
+  - Single-entry invalidation: flycast keeps invalidated entries until TI (19.x note at tlb_flush_keep_wired_p2).
+  - SQ fills: stale clean O-cache lines would need the same 2048 line operations.
+  - The owner census "touched" counts come from misses, so with fewer flushes they can undercount in quiet gameplay. They are diagnostics only.
+
 ## 21. Main RAM map at Dragon Road gameplay, ranked reductions, i12 (2026-12-13; b53 serial + ELF + code)
 
 **Sources.**
@@ -1828,6 +1905,155 @@ against a reference copy. It checks:
   - No "STACK GUARD BREACHED".
   - The PROF run's stk: hw for cold-rate, pad and mcserv (VMU save run) below 75% of their new size.
   - A pool 56 KiB larger than b56's.
+
+**i21: elastic KOS reserve (spill into the ANON pool).**
+- Why: PSHEAP_RESERVE_ANON has to cover the KOS heap's worst low point over the whole run (stage loads, about
+  90 KiB above empty), so most of it sits unused in gameplay while the pool pages to zram.
+- src/mem/dc_kosspill.c wraps malloc / free / calloc / realloc / memalign (ld --wrap).
+  - Every KOS, newlib (_malloc_r via koslib), libstdc++ and port allocation goes through the wraps; a KOS link test
+    shows thd_create's aligned_alloc reaching them.
+  - The real allocator always runs first. When it returns NULL, the block comes from a spill arena: 64 KiB-multiple
+    dc_vm_anon_carve blocks, first fit with boundary tags.
+  - An arena goes back to the pool (uncarve) when its last block is freed. At most 6 arenas, because carve slots are
+    shared (NCARVE 16).
+  - There is no carve in interrupt context.
+- The reserve is 256 KiB smaller in both profiles (release 640 -> 384, dev 1280 -> 1024): 4 more pool frames. A
+  shortfall borrows pool frames only while it lasts.
+- "kosspill:" after the "heaprel:" line: KiB / arenas held now and at peak, allocations spilled and failed, live bytes.
+  If gameplay keeps arenas, they show how much of the cut came back.
+- Host test: tests/mem/kosspill_host, 2 M random operations against a budget-limited "KOS heap" and a 24-frame pool.
+  Contents, alignment (16-4096), calloc zeroing, realloc prefixes and spill-block overlap are checked, and every arena
+  is back at the end. A mutation without the previous-block merge leaves arenas behind and fails.
+- **Gate checks.**
+  - The "psmem: ANON" pool 256 KiB larger than b58's.
+  - "kosspill:" at DR / night / VMU save: arenas held in gameplay (0 = the whole cut reached the pool) and failed 0.
+  - No allocation failure messages; DR fps and the ANON restore rate.
+
+**i22: CSD UI data in a never-paged arena.**
+- Why: the HUD reads CSD project / scene / cast / keyframe data every frame (the 0x287070-0x28C200 walks and their
+  strcmp). In TEMP those blocks are spread over 30+ ANON pages shared with other owners, so every frame touches pages
+  the clock has just compressed.
+  - g55 DR peak (w13-w19, 14.9 s, tests/mem/heapws.py): CSD blocks own 411 of 1765 restores (TEMP 346, STATIC 61).
+  - CSD code is 47% of the faults on the per-window top-8 hot pages.
+  - TEMP CSD set: 930 KiB at DR, 530 KiB at night (g55 live sets).
+- src/mem/dc_csdarena.c wraps func_00222D40, the Alloc method (slot 3) of the allocator object the CSD library uses
+  (D_00873170: csd SetAllocator 0x28DEC0 / GetAllocator 0x28DEE0; Alloc 0x28DEF0 and the aligned slot 5 end in slot 3).
+  - Routed: calls on that object that the original Heap_Alloc would put in TEMP itself (heap stack top 11, not the
+    TEMP_SMALL path: flag bit 0 and size < 0x401).
+  - They go to the game's own block allocator (func_000D5BE0) on a 13th heap descriptor. Its memory is 832 KiB at
+    0x01F30000, the VA hole above EndOfHeap (the original crt0 main stack, unused on DC).
+  - The hole is mapped DIRECT (64 KiB pages, the three EE views) onto one block carved from the ANON pool at the
+    first routed call. It is never paged: no restores, stores or zram for those bytes.
+  - Same headers, 64-byte alignment and best fit as TEMP. Frees are the game's (func_000D54F0 -> func_000D57A0 by the
+    owner word). dc_heaprel.c hands non-ANON addresses to it; dc_heapshadow.c leaves foreign descriptors to the
+    originals.
+  - Lifetime is TEMP's: a func_000D5F50 / D5E20 on TEMP's descriptor (layout switch, heap reset) lays the arena out
+    again too (dc_heapshadow.c hook), and csdmemo forgets it.
+  - Arena full: the call goes to TEMP, as before. No carve or no mapping: everything stays original ("csdarena: off").
+- RAM: the pool is 13 frames smaller for good. The CSD bytes leave ANON, and so does the frame demand of the 30+ pages
+  they shared. Expected from g55 (upper bound, before b58's protected set):
+  - DR: about 21 restores/s cut of 119/s at peak (89% of the TEMP CSD set fits), plus the matching stores. That is
+    about 100 ms/s of zram CPU (restore 1.16 ms, store 3.6 ms).
+  - Night: about 5 restores/s of 49/s (all of it fits).
+  - STATIC's CSD block (192 KiB, 4 restores/s at DR) stays paged: it lives across layouts.
+- "csdarena:" after the "heaprel:" line: blocks / KiB now, high-water, extent, allocations served, fallbacks to TEMP
+  (count, KiB, largest), TEMP layouts and the blocks they dropped.
+- Host test: tests/mem/csdarena_host (freestanding i386, decomp heap units through dc_heapshadow.c's wraps).
+  - Checked: 3 x 400 k random operations over TEMP / STATIC / CSD / TEMP_SMALL, the routing rule, header size and owner,
+    overlap (patterns), arena used bytes = live blocks, fallback, TEMP layouts (arena empty, csdmemo told), and the
+    whole arena back at the end. The carve-fail and map-fail variants stay all-original.
+  - 9 mutations detected: flag rule, any object, any heap, no reset, no csdmemo, 0x20 headers, no fallback, pointer
+    off by a header, reset on any heap.
+- **Gate checks.**
+  - "csdarena:" at DR / night: served > 0, fallbacks few, high-water under 832 KiB; no "csdarena: off".
+  - "anon: hot" / pg: pages that held CSD blocks (g55 0x015c-0x0170, 0x01c0) gone from the hot lists; the DR restore
+    rate down.
+  - "psmem: ANON" pool 832 KiB smaller than b59's; no "FATAL out of ANON frames", no HEAP EXHAUSTED, HUD pixels
+    unchanged.
+
+**i23: 1 MiB for code frames (resident i12: DC_COLD_FRAMES 16 -> 32).**
+- Why: code paging is the top cost now. g57 (b57a): DR play touches 33-36 .cold pages per window with 12 unpinned
+  frames, so about 555 L2 copies/s at 300 us each (31 ms per frame). At night, disc code page-ins run at 15-19/s.
+- Where the RAM comes from: the ANON pool. dc_cold_prealloc takes the frames before dc_psmem sizes the pool, so 16 more
+  frames make the pool 1 MiB smaller with no other change.
+  - g57 data side: ANON restores about 0/s in DR and night play.
+  - Per 2 s window, 176-190 frames are resident but only 143-148 (DR) or 158-164 (night) are touched. That leaves 30-36
+    (DR) or 25-32 (night) untouched frames, plus 3-6 free. The clock compresses the untouched ones once.
+- Offsets in i23 (real cuts, about 5 frames):
+  - CSD arena 832 -> 576 KiB (4 frames). Night's TEMP CSD set is 530 KiB; DR's first-loaded project blocks are
+    233 + 202 + 75 KiB, the most-read ones. The rest falls back to TEMP. With data paging near 0 in g57, the arena only
+    matters under pressure.
+  - Thread stacks from the g57 stk: census (DR + night): 68 KiB in all. PSHEAP_RESERVE_ANON is 64 KiB smaller (release
+    384 -> 320, dev 1024 -> 960).
+
+    | Thread | Old | New | hw (B) |
+    |---|---|---|---|
+    | intc | 32 KiB | 8 KiB | 1772 |
+    | iop x3 | 16 KiB | 8 KiB | 776 |
+    | adxf | 16 KiB | 8 KiB | 1332 |
+    | aica-adxt | 16 KiB | 8 KiB | 808 |
+    | pad | 12 KiB | 8 KiB | 660 |
+
+    intc, adxf and aica-adxt are canary-guarded now (dc_thd_create). The iop threads keep KOS-owned stacks (the driver
+    may restart them).
+  - Not cut:
+    - mcserv (hw 7376 B of 16 KiB; no VMU-save numbers in g57).
+    - gdrom and iop-timer (8 KiB).
+    - cold-rate (12 KiB, hw 908 B; resident's file).
+    - The EE threads (4 x the PS2 size, 8-32 KiB, hw at most 1748 B; dc_ps2k_thread.c): cut in integration15 to 2 x
+      the PS2 size, 8 KiB floor (tid 20 32 -> 16, tids 18/19 16 -> 8 KiB); PSHEAP_RESERVE_ANON 32 KiB smaller again
+      (release 320 -> 288, dev 960 -> 928). Gate: "STACK GUARD" silent, stk: hw of tids 17-21 under 50%.
+- Net ANON pool against b59: -16 (code) - 9 (arena, which takes about 9 frames of CSD data out of ANON) + 1 (stacks).
+  The scheduler's 56 KiB serial ring is about -1 more.
+  - Expected headroom over the touched set: about 30 frames in DR and about 15 at night.
+- **Gate checks.**
+  - DR and night "anon: rate": restores under 10/s in play; "frames free" above 0.
+  - No "FATAL out of ANON frames" and no "zram: full".
+  - "kosspill:" arenas in play at most 1, failed 0.
+  - No "STACK GUARD BREACHED".
+  - PROF stk: hw of the trimmed threads under 50% of 8 KiB.
+  - "cold: rate": L2 copies and disc page-ins down (resident's gate).
+
+**i24: KOS heap at its top (g62 sbrk print storm), reserve right-sized.**
+- g62 (b62, reserve 320 KiB) printed "Out of memory. Requested sbrk_base ..." 4.6 k times in DR and 14 k times at
+  night, about 100/s in night play; the night run timed out.
+  - The KOS heap reached its sbrk limit at boot (EE thread starts, "arena free 1 KiB").
+  - From then on, every allocation that missed a free fragment ran the KOS allocator into mm_sbrk, which printed, then
+    spilled (kosspill).
+  - 99.8% were 4 KiB increments: small blocks.
+- Two sizing errors.
+  - KOS sbrk stops THD_KERNEL_STACK_SIZE (64 KiB, the main stack) below _arch_mem_top. psmem's free count (pool sizing,
+    "KOS low-water", heaprel) counted that 64 KiB as free, so the usable reserve was 256 then 224 KiB, and every
+    low-water read 64 KiB high.
+  - The demand after psmem init is about 450 KiB: g57's usable peak was 551 KiB at 640, minus the i23 / i15 stack cuts.
+- Fixes.
+  - dc_psmem_kos_free(): usable free = malloc free + sbrk room below the kernel stack. Used by the pool sizing, the
+    low-water sampler and "heaprel: kos free".
+  - PSHEAP_RESERVE_ANON: release 288 -> 512 KiB, dev 928 -> 1152, usable. The pool is 288 KiB smaller than b64's on
+    paper; most of that was already held by spill arenas.
+  - mm_sbrk is wrapped: the same refusal, silent and counted ("KOS sbrk refusals").
+  - kosspill sends a request straight to its arenas when the KOS allocator refused that size or less since its last
+    free (no doomed bin search + sbrk); any KOS free clears that.
+  - A spill that meets another thread's carve waits for it instead of failing.
+  - An emptied arena is kept 2 s, one at a time, so a trickle of transient spills does not carve / uncarve each time.
+    It makes room when all slots are full.
+  - "kosspill:" status lines without a report build: on carve / uncarve (at most one per 2 s), every 4096 spills, and
+    on the first 16 failures. Each line has the top spilling callers (return address:count/KiB).
+- AFS reads in DR play (g62, 30 s, about 104 AFS commands):
+  - 31 are the game's own ADXF reads (no new opens).
+  - About 63 come from 32 re-reads of dropped file-backed ANON pages: 1474 ms disc, 503 ms inflate.
+    - Four entries: id 3051 x13 (3 dropped again), 737 x12, 3043 x4, 3053 x2.
+    - 18 of the 32 missed the DCZ2 segment-index cache. RF_TCR 32 -> 64 rows doubles its window to 4 MiB.
+  - The re-reads themselves are ANON's drop policy under the smaller pool (pages of those entries could be compressed
+    instead of dropped).
+- Host test: tests/mem/kosspill_host (2 M ops, clock-driven kept arena, refusal floor counted): PASS.
+  - Mutations detected: no zero fill on a direct calloc, kept arena never released, no floor, memalign served by
+    malloc.
+- **Gate checks.**
+  - No "Out of memory. Requested sbrk_base" line.
+  - "psmem: KOS low-water" (usable now) above 0 in play.
+  - "kosspill:" failed 0, arenas in play at most 1, callers listed if any.
+  - Night run completes; "adxf: page re-reads" index misses down.
 
 ## Needs physical hardware
 

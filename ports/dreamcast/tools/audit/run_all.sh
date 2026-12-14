@@ -22,6 +22,7 @@ GMP=""; [ -d "$HOME/src/gmpdev/root/usr/include" ] && GMP="-I$HOME/src/gmpdev/ro
   $MG 1500 $PY tools/audit/argmask_exact.py   # argmask.py with overlay code / MI vtables (b13): ~1.2 GB peak
 $MG 800 $PY tools/audit/mw_probe.py > /dev/null
 $MG 1000 $PY tools/audit/abi_sweep.py -j "$J"
+$MG 1000 python3 tools/audit/argsp_edges.py || echo "argsp_edges: LOST/FWD/IND rows (section 36)"   # GCC -> translated args 9+
 $MG 1000 $PY tools/audit/passthru_exact.py
 $MG 1000 $PY tools/audit/jalr_wide.py
 $MG 1000 python3 tools/audit/abi_layout.py

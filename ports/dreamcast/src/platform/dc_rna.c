@@ -68,7 +68,7 @@ typedef struct {
     uint16_t lastpos[2]; uint32_t credit[2];
     uint32_t underrun;
 } obj_t;
-typedef struct { int used; uint32_t id, eewk, iopwk, wklen; } dtx_t;
+typedef struct { int used; uint32_t id, eewk, iopwk, wklen, ext; } dtx_t;   /* ext: see dma_one */
 
 static rmt_t rmt[MAXRMT];
 static sjx_t sjx[MAXSJX];
@@ -240,7 +240,7 @@ int dc_rna_rpc(uint32_t fno, const uint32_t *s, uint32_t ssize, uint32_t *r, uin
     if (rsize >= 4) r[0] = 0;
     if (fno == 2 && ns >= 4) {                        /* DTX_Create {id, eewk, iopwk, wklen} */
         for (int i = 0; i < MAXDTX; i++) if (!dtx[i].used) {
-            dtx[i] = (dtx_t){ 1, s[0], s[1], s[2], s[3] };
+            dtx[i] = (dtx_t){ 1, s[0], s[1], s[2], s[3], ~0u };
             if (rsize >= 4) r[0] = (uint32_t)i + 1;
             printf("RNA: DTX %u eewk %#x iopwk %#x len %#x -> %d\n", (unsigned)s[0], (unsigned)s[1], (unsigned)s[2], (unsigned)s[3], i + 1);
             return 1;
@@ -355,13 +355,23 @@ static int dma_one(uint32_t src, uint32_t dst, uint32_t size) {
         uint32_t n = W32(sp), nmax = (dl - 0x10) / 16;
         memcpy(pk, sp, 0x10 + (n > nmax ? nmax : n) * 16);
         uint32_t seq = W32(sp + dl + 0x3C);
-        if (!((uintptr_t)ee & 31) && !(dl & 31)) zero32(ee, dl);   /* reply: count 0 unless entries are added */
-        else memset(ee, 0, dl);
+        /* The reply area [0, dl) is all zero except its count and entries. Before the reply it holds the last reply
+         * (non-zero only below D->ext: its count word and entries; unknown after a DTX_Create) with the EE's packet
+         * written over it: the EE's send callbacks (SJX 0x6C4380, PS2RNA 0x6BF8B8) store the count word and the n
+         * entries they count, nothing else. So only up to the larger of the two is cleared, not all dl bytes (0x840 per
+         * packet, two to four packets a frame); the bytes left are the same. Exactness: tests/aica/host_dtx_eq.c. */
+        uint32_t z = n > nmax ? dl : 0x10 + n * 16;
+        if (z < D->ext) z = D->ext;
+        z = z >= dl ? dl : (z + 31) & ~31u;
+        if (z > dl) z = dl;
+        if (!((uintptr_t)ee & 31) && !(dl & 31)) zero32(ee, z);   /* reply: count 0 unless entries are added */
+        else memset(ee, 0, z);
         rp = ee; rcount = 0; rmax = (dl - 0x10) / 16;
         if (D->id == 0) sjx_packet(pk, dl);
         else if (D->id == 1) rna_packet(pk, dl);
         else once("DTX packet for unknown id", D->id, 0);
         W32(ee) = rcount;
+        D->ext = 0x10 + rcount * 16;
         W32(ee + dl + 0x3C) = seq + 1;
         return 1;
     }

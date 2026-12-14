@@ -183,10 +183,19 @@ def unpack(addr, data):
     assert len(data) % 16 == 0 and 0 < n <= 256
     return struct.pack('<I', 0x6C000000 | ((n & 0xFF) << 16) | addr) + data
 
-def const_stream(slus, mat, nmtx, mvp, light_local):
+def bone(rng):
+    """a test bone: rotation up to ~35 degrees about a random axis, translation up to 0.1 (--bones-seed)"""
+    ax = norm([rng.uniform(-1, 1) for _ in range(3)]); t = rng.uniform(-0.6, 0.6); c, s_ = math.cos(t), math.sin(t)
+    x, y, z = ax
+    R = [[c + x * x * (1 - c), x * y * (1 - c) - z * s_, x * z * (1 - c) + y * s_],
+         [y * x * (1 - c) + z * s_, c + y * y * (1 - c), y * z * (1 - c) - x * s_],
+         [z * x * (1 - c) - y * s_, z * y * (1 - c) + x * s_, c + z * z * (1 - c)]]
+    return [R[0] + [rng.uniform(-0.1, 0.1)], R[1] + [rng.uniform(-0.1, 0.1)], R[2] + [rng.uniform(-0.1, 0.1)], [0.0, 0.0, 0.0, 1.0]]
+
+def const_stream(slus, mat, nmtx, mvp, light_local, state=0, extrude=0.0, rng=None):
     """VIF1 stream: constants + BASE/OFFSET/MSCAL 0 (word offsets of the MVP data and the PRMODE value returned)"""
     s = struct.pack('<I', 0x01000404)                                  # STCYCL 4/4
-    if nmtx: s += unpack(0x180, b''.join(qw_cols(ident()) for _ in range(nmtx)))
+    if nmtx: s += unpack(0x180, b''.join(qw_cols(bone(rng) if rng else ident()) for _ in range(nmtx)))
     s += unpack(0x1F0, struct.pack('<16I', *mat[0:16]))                # material colours (func_00536390)
     s += unpack(0x1F4, bytes(64))
     prmode = mat[17]
@@ -197,6 +206,8 @@ def const_stream(slus, mat, nmtx, mvp, light_local):
     mvp_word = len(s) // 4 + 1
     s += unpack(0x1FC, qw_cols(mvp))
     s += unpack(0x2DA, f32(VP_W / 2) + f32(-VP_H / 2) + f32(16777215.0) + f32(1.0) + f32(2048.0) + f32(2048.0) + f32(0.0) + f32(2040.0))
+    if state & 0x10000:                                                # 8a6fabee family: light direction, extrusion length
+        s += unpack(0x2DC, b''.join(f32(x) for x in (light_local[0], light_local[1], light_local[2], extrude)))
     # fog (func_00536B80 -> func_00536BF0(1, 10000, 0, 255), func_00536CD0(1); D_008A4300 3 qw -> 0xDA)
     n_, f_, a_, b_, k_ = 1.0, 10000.0, 0.0, 255.0, 1.0
     t3 = (a_ - b_) * (f_ + n_) / (f_ - n_); c30c = (a_ + b_ + t3) / 2; c31c = f_ * n_ * (b_ - a_) / (f_ - n_)
@@ -219,8 +230,15 @@ def main():
     ap.add_argument('--dist', type=float, default=2.6, help='camera distance in bounding radii (close: < 1.5 puts '
                     'vertices outside the guard band, i.e. the clipper path)')
     ap.add_argument('--yaw', type=float, default=0.0, help='camera yaw, radians')
+    ap.add_argument('--state', type=lambda x: int(x, 0), default=0, help='render state ORed into the program key '
+                    '(D_0089C934; 0x10000: the extruded-silhouette programs, 8a6fabee for 2-bone skins)')
+    ap.add_argument('--bones-seed', type=int, help='random test bones (rotation + translation) instead of the bind pose')
     a = ap.parse_args()
     slus = Slus(a.slus)
+    rng = None
+    if a.bones_seed is not None:
+        import random
+        rng = random.Random(a.bones_seed)
     streams, skey, meshes, strs = [], {}, [], bytearray(b'\0')
     def stream(data, kind, key):
         k = (kind, key if kind < 2 else len(streams))
@@ -239,13 +257,13 @@ def main():
             v = m.vtxlist(ms['vtx']); mat = m.material(ms['mat'])
             skinned = v['nmtx'] > 0 or ms['mtx'] < 0
             fl = v['flags']
-            k = ((fl & 3) << 11) | (((fl & 0x70) << 1) if skinned else ((fl & 8) << 28))
+            k = a.state | ((fl & 3) << 11) | (((fl & 0x70) << 1) if skinned else ((fl & 8) << 28))
             idv, pk = slus.program(k)
             prog = slus.packet(pk); key = mpg_key(prog)
             W = ident() if skinned or ms['node'] < 0 else inverse(from_ps2(m.inv_bind(ms['node'])))
             R3 = [[W[r][c] for c in range(3)] for r in range(3)]
             ll = norm([sum(R3[r][c] * light[r] for r in range(3)) for c in range(3)])   # world light -> node space
-            cs, mvp_w, prm_w = const_stream(slus, mat, v['nmtx'], mmul(mvp_cam, W), ll)
+            cs, mvp_w, prm_w = const_stream(slus, mat, v['nmtx'], mmul(mvp_cam, W), ll, a.state, 0.15 * m.radius, rng)
             nb, nv = batches(v['data'])
             ti = mat[21] >> 16
             name = '%s#%d' % (os.path.basename(path), i)

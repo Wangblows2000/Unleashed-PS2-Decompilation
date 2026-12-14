@@ -664,9 +664,11 @@ static void unpack(struct vifst *vs, dc_vq_t *mem, uint32_t amask, uint32_t code
 }
 
 /* ---------------------------------------------------------------- VIF code dispatcher */
-int dc_vu1_vifcode(uint32_t code, const uint32_t *data, uint32_t avail) {
-    uint32_t cmd = (code >> 24) & 0x7F, num = (code >> 16) & 0xFF, imm = code & 0xFFFF;
-    if (cmd >= 0x60) {
+/* UNPACK (cmd >= 0x60): the mesh entry fast path, else unpack(); returns the words taken.  Inlined into dc_vu1_vifcode
+ * and dc_vu1_vif1_run (the game's VIF1 path: no call into the general dispatcher per UNPACK) */
+static inline __attribute__((always_inline)) int vif_unpack(uint32_t code, const uint32_t *data, uint32_t avail) {
+    const uint32_t cmd = (code >> 24) & 0x7F, num = (code >> 16) & 0xFF, imm = code & 0xFFFF;
+    {
         uint32_t vl = cmd & 3, vn = (cmd >> 2) & 3, n = num ? num : 256;
         if (vif.fast && (vl <= 1 ? vn : vl == 2 && vn == 3) && !((cmd & 0x10) && vif.mask)) {
             /* mesh entry (every V2 / V3 / V4-32, V2 / V3 / V4-16 and V4-8 UNPACK of the game's Ninja draw: STMOD 0, no write
@@ -752,6 +754,11 @@ int dc_vu1_vifcode(uint32_t code, const uint32_t *data, uint32_t avail) {
         PROF_ADD(2);
         return (int)words;
     }
+}
+/* every other code dc_vu1_vifcode takes (cmd < 0x60); -1 = not taken (NOP, DIRECT*, unknown: the caller).  Inlined
+ * into dc_vu1_vifcode and dc_vu1_vif1_run as vif_unpack */
+static inline __attribute__((always_inline)) int vif_cmd(uint32_t code, const uint32_t *data, uint32_t avail) {
+    const uint32_t cmd = (code >> 24) & 0x7F, num = (code >> 16) & 0xFF, imm = code & 0xFFFF;
     switch (cmd) {
     case 0x01: vif.cl = imm & 0xFF; vif.wl = (imm >> 8) & 0xFF; vif_cyc(); return 0;
     case 0x02: vif.offset = imm & 0x3FF; vif.dbf = 0; vif.tops_cur = vif.base; return 0;   /* OFFSET clears DBF, TOPS = BASE */
@@ -772,6 +779,10 @@ int dc_vu1_vifcode(uint32_t code, const uint32_t *data, uint32_t avail) {
     }
     default: return -1;                                                   /* NOP, DIRECT*, anything else: caller */
     }
+}
+int dc_vu1_vifcode(uint32_t code, const uint32_t *data, uint32_t avail) {
+    if (((code >> 24) & 0x7F) >= 0x60) return vif_unpack(code, data, avail);
+    return vif_cmd(code, data, avail);
 }
 
 /* VIF1 code run (dc_ps2hw.c vif_stream): every complete VIFcode in w[0..nwords) -- code and whole payload in the
@@ -795,13 +806,13 @@ uint32_t dc_vu1_vif1_run(const uint32_t *w, uint32_t nwords, unsigned *vifcnt, u
             dw = (reads * bits + 31) / 32;
             if (dw >= left) break;
             vifcnt[0x60]++;
-            dc_vu1_vifcode(code, w + 1, dw);
+            vif_unpack(code, w + 1, dw);
             *ubytes += dw * 4;
         } else {
             if (cmd == 0x50 || cmd == 0x51) break;
             dw = cmd == 0x20 ? 1 : cmd == 0x30 || cmd == 0x31 ? 4 : cmd == 0x4A ? (num ? num : 256) * 2 : 0;
             if (dw >= left) break;
-            if (dc_vu1_vifcode(code, w + 1, dw) < 0 && cmd) break;
+            if (vif_cmd(code, w + 1, dw) < 0 && cmd) break;
             vifcnt[cmd]++;
             if (cmd == 0x01) { *cl = code & 0xFF; *wl = (code >> 8) & 0xFF; }
             else if (cmd == 0x4A) *mbytes += dw * 4;

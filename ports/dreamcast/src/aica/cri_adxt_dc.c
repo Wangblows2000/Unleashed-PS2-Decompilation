@@ -33,6 +33,7 @@
 #include <limits.h>
 #include "aica_ast.h"
 #include "../platform/cri_adxf_dc.h"
+#include "../platform/dc_stackguard.h"   /* dc_thd_create: guarded worker stack */
 
 typedef uint32_t U;
 #define SIG U a0, U a1, U a2, U a3, U t0, U t1, U t2, U t3, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19
@@ -261,8 +262,9 @@ static void *worker(void *arg) {
 static void wake(void) { if (g_thr) sem_signal(&g_wake); }
 static int start_native(U h, int kind, ADXF f, int afs, U a1, U a2, const char *name) {   /* 0: no slot */
     if (!g_thr) {
-        static kthread_attr_t at = { .create_detached = true, .stack_size = 16384, .prio = PRIO_DEFAULT - 1, .label = "aica-adxt" };
-        if (!(g_thr = thd_create_ex(&at, worker, NULL))) { printf("AICA MISS stream: no worker thread\n"); return 0; }
+        /* g57 stk: hw 808 B: 8 KiB, canary-guarded (docs/MEMORY_FIT.md 21, i23) */
+        static const kthread_attr_t at = { .create_detached = true, .stack_size = 8192, .prio = PRIO_DEFAULT - 1, .label = "aica-adxt" };
+        if (!(g_thr = dc_thd_create(&at, worker, NULL))) { printf("AICA MISS stream: no worker thread\n"); return 0; }
     }
     mutex_lock(&g_mx);
     slot_t *s = find(h);

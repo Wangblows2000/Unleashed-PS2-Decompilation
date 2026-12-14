@@ -80,19 +80,22 @@ static uint32_t sv_hold[POOLF], sv_nh, sv_pin[POOLF];
 static void sv_starve(int except_a, int except_b) {   /* IRQs off: every free frame held, every owned frame pinned but two */
     uint32_t x, now = now_ms();
     sv_nh = 0;
-    while (sv_nh < POOLF && (x = anon_frame_raw())) sv_hold[sv_nh++] = x;
-    for (unsigned i = 0; i < zn; i++) { sv_pin[i] = fpin[i]; if (fown[i] != NOWN && (int)i != except_a && (int)i != except_b) fpin[i] = now | 1u; }
+    while (sv_nh < POOLF && ((x = anon_frame_raw()) || (x = sp_shrink()))) sv_hold[sv_nh++] = x;   /* free frames, then the slabs */
+    for (unsigned i = 0; i < zn; i++) { sv_pin[i] = fpin[i]; if (fown[i] != NOWN && (int)i != except_a && (int)i != except_b) fpin[i] = (now - 1u) | 1u; }
 }
 static void sv_end(void) {                             /* IRQs off: pins back, held frames to the pool */
     for (unsigned i = 0; i < zn; i++) fpin[i] = sv_pin[i];
     while (sv_nh) afree[nafree++] = sv_hold[--sv_nh] | 0x80000000u;
     anon_used_update();
 }
+static uint32_t sv_rel_ms, sv_rel_n;
 static void *sv_release(void *a) {                    /* the game frees memory a little later: one held frame back */
     (void)a;
+    uint32_t t0 = now_ms();
     thd_sleep(150);
     int o = irq_disable();
-    if (sv_nh) afree[nafree++] = sv_hold[--sv_nh] | 0x80000000u;
+    if (sv_nh) { afree[nafree++] = sv_hold[--sv_nh] | 0x80000000u; sv_rel_n++; }
+    sv_rel_ms = now_ms() - t0;
     irq_restore(o);
     return NULL;
 }
@@ -497,16 +500,18 @@ int main(int argc, char **argv) {
         for (unsigned q = 1; q < FPG && nf < 3; q += 2) if (reg[id].fsa[q] == 7) fp[nf++] = q;
         int okf = nf == 3;
         if (okf) {
+            o = irq_disable();
+            uint32_t x0 = anon_frame();                  /* the frame the helper hands back, taken before fp[1], fp[2] are resident */
+            irq_restore(o);
             okf &= verify(fp[1]) && verify(fp[2]);       /* resident, CLEAN */
             o = irq_disable();
             if (reg[id].apt[fp[0]]) fdrop(fidx(reg[id].apt[fp[0]]), 0);
             tlb_flush_dyn();
             okf &= fdropped(&reg[id], fp[0]) && reg[id].apt[fp[1]] && reg[id].apt[fp[2]];
             pf_left = 0;
-            uint32_t x0 = anon_frame();                  /* one frame for the helper to hand back */
-            if (x0) afree[nafree++] = x0 | 0x80000000u;
             sv_starve(reg[id].apt[fp[1]] ? (int)fidx(reg[id].apt[fp[1]]) : -1, reg[id].apt[fp[2]] ? (int)fidx(reg[id].apt[fp[2]]) : -1);
-            uint32_t rr0 = fs.rereads, rf0 = fs.rr_fail, w0 = fs.rr_wait, q0 = zs.squeeze;
+            if (x0 && sv_nh < POOLF) sv_hold[sv_nh++] = x0;   /* released first */
+            uint32_t rr0 = fs.rereads, rf0 = fs.rr_fail, w0 = fs.rr_wait, q0 = zs.squeeze, nh0 = sv_nh, am0 = ad.made + ad.nofit;
             kthread_t *ht = thd_create(0, sv_release, NULL);
             irq_restore(o);
             int okp = verify(fp[0]);                     /* the fault: file_refill */
@@ -516,8 +521,106 @@ int main(int argc, char **argv) {
             okp &= verify(fp[1]) && verify(fp[2]);
             CHECK("starve_refill", okp && rr >= 1 && !rf && sq >= 1 && wt >= 5 && wt < 100, "contents %d rereads %lu failed %lu waits %lu squeezes %lu", okp,
                   (unsigned long)rr, (unsigned long)rf, (unsigned long)wt, (unsigned long)sq);
-            printf("INFO starve: re-read waited %lu x 10 ms, squeezes %lu (found %lu in all)\n", (unsigned long)wt, (unsigned long)sq, (unsigned long)zs.squeezed);
+            printf("INFO starve: re-read waited %lu x 10 ms, squeezes %lu (found %lu in all) | held %lu, helper released %lu after %lu ms, ADs %lu\n",
+                   (unsigned long)wt, (unsigned long)sq, (unsigned long)zs.squeezed, (unsigned long)nh0, (unsigned long)sv_rel_n, (unsigned long)sv_rel_ms,
+                   (unsigned long)(ad.made + ad.nofit - am0));
         } else CHECK("starve_refill", 0, "file pages with a record %u", nf);
+    }
+    {   /* a cyclic working set larger than the pool (DR b55: half the restores within 16 stores of the page's eviction, hot
+         * pages restored 7 times per 2 s by the same code): with a plain clock every touch of the cycle misses; the protected
+         * set keeps part of the cycle resident (docs/MEMORY_FIT.md 19.19) */
+        const uint32_t VA3 = 0x13000000u, NC = 10, NCYC = 30, MEAS = 20;
+        int cid = dc_vm_add_anon(VA3, NC * PGB), okc = cid >= 0;
+        for (uint32_t q = 0; okc && q < NC; q++) reg[cid].spx[q] = 255;   /* full pages */
+        for (uint32_t q = 0; okc && q < NC; q++) for (uint32_t j = 0; j < 4; j++) wrw(VA3 + q * PGB + j * 4096u + 32u, q * 16u + j + 1u);
+        uint32_t r0 = 0;
+        for (uint32_t c = 0; okc && c < NCYC; c++) {
+            if (c == NCYC - MEAS) r0 = zs.restored;
+            for (uint32_t q = 0; q < NC; q++) okc &= rdw(VA3 + q * PGB + 32u) == q * 16u + 1u;
+        }
+        uint32_t per10 = (zs.restored - r0) * 10u / MEAS;
+        for (uint32_t q = 0; okc && q < NC; q++) for (uint32_t j = 0; j < 4; j++) okc &= rdw(VA3 + q * PGB + j * 4096u + 32u) == q * 16u + j + 1u;
+#ifdef PROT_COLD
+        printf("INFO cycle: %lu pages, %lu.%lu restores per cycle | protected %lu, admitted %lu swapped %lu rejected %lu cold %lu\n", (unsigned long)NC,
+               (unsigned long)(per10 / 10u), (unsigned long)(per10 % 10u), (unsigned long)prs.np, (unsigned long)prs.adm, (unsigned long)prs.swap,
+               (unsigned long)prs.rej, (unsigned long)prs.cold);
+        CHECK("cycle_contents", okc, "-");                /* restores per cycle: tests/mem/prottest.c (a pool the size of the game's) */
+#else
+        printf("INFO cycle: %lu pages, %lu.%lu restores per cycle (plain clock)\n", (unsigned long)NC, (unsigned long)(per10 / 10u), (unsigned long)(per10 % 10u));
+        CHECK("cycle_contents", okc, "-");
+#endif
+    }
+    {   /* raw tier (docs/MEMORY_FIT.md 19.20): refused pages go to VRAM slots uncompressed, come back by copy (the slot is
+         * free again: no copy is kept, a store after a read can skip the D=0 exception in flycast), a release frees the
+         * slot, texture pressure moves them back into frames */
+        const uint32_t VA4 = 0x14000000u, NR = 3;
+        static uint32_t rx[3][16384];
+        int rid = dc_vm_add_anon(VA4, 4 * PGB), o, okr = rid >= 0;
+        for (uint32_t q = 0; okr && q < 4; q++) reg[rid].spx[q] = 255;
+        pvr_init_defaults();
+        for (unsigned k = 0; okr && k < NR; k++) for (uint32_t w = 0; w < 16384; w++) { rx[k][w] = xr(); wrw(VA4 + k * PGB + 4 * w, rx[k][w]); }
+        #define RVERIFY(k) ({ int ok_ = 1; for (uint32_t w_ = 0; w_ < 16384 && ok_; w_++) if (rdw(VA4 + (k) * PGB + 4 * w_) != rx[k][w_]) { ok_ = 0; \
+            printf("INFO raw page %u word %lu: %08lx != %08lx\n", (unsigned)(k), (unsigned long)w_, (unsigned long)rdw(VA4 + (k) * PGB + 4 * w_), (unsigned long)rx[k][w_]); } ok_; })
+        int st[3] = { 9, 9, 9 };
+        o = irq_disable();                               /* refused as the clock finds them: FR_NZ, unused since a pass */
+        for (unsigned k = 0; okr && k < NR; k++) {
+            unsigned i = reg[rid].apt[k] ? fidx(reg[rid].apt[k]) : 0;
+            st[k] = reg[rid].apt[k] ? zr_store(i, 1) : 8;
+            if (!st[k]) fref[i] = FR_NZ;
+        }
+        tlb_flush_dyn();
+        unsigned dm = rt_demand();
+        irq_restore(o);
+        CHECK("raw_refused", okr && !st[0] && !st[1] && !st[2] && dm >= NR && !nrt, "rid %d store rc %d %d %d demand %u slots %u", rid, st[0], st[1], st[2], dm, nrt);
+        unsigned add = dc_vm_vraw_grow((uint32_t)pvr_mem_available());
+        CHECK("raw_grow", add >= NR && nrt == add && rta[0] && !(rta[0] & 31u), "added %u slots %u at %08lx (VRAM free %lu KiB)", add, nrt,
+              (unsigned long)rta[0], (unsigned long)(pvr_mem_available() >> 10));
+        uint32_t st0 = rts.st, rs0 = rts.rs;
+        o = irq_disable();                               /* page 0 directly, pages 1 and 2 by the faults' clock */
+        int s0 = reg[rid].apt[0] ? rt_store(fidx(reg[rid].apt[0])) : 0;
+        tlb_flush_dyn();
+        irq_restore(o);
+        /* pressure rounds, slots added as a flip would (other refused pages of earlier tests lost their file records) */
+        #define RPRESS(c) for (nr = 0; nr < 80 && (c); nr++) { pressure(1); dc_vm_vraw_grow((uint32_t)pvr_mem_available()); }
+        unsigned nr;
+        RPRESS(reg[rid].apt[1] || reg[rid].apt[2]);
+        int out3 = s0 && !reg[rid].apt[0] && !reg[rid].apt[1] && !reg[rid].apt[2] && reg[rid].rti[0] && reg[rid].rti[1] && reg[rid].rti[2];
+        CHECK("raw_store", out3 && rts.st - st0 >= NR, "store %d apt %lx %lx %lx rti %u %u %u stores %lu", s0, (unsigned long)reg[rid].apt[0],
+              (unsigned long)reg[rid].apt[1], (unsigned long)reg[rid].apt[2], reg[rid].rti[0], reg[rid].rti[1], reg[rid].rti[2], (unsigned long)(rts.st - st0));
+        uint8_t pk[64];
+        int okp = dc_vm_peek(VA4 + 2 * PGB + 100 * 4, pk, 64) == 0 && !memcmp(pk, &rx[2][100], 64) && !reg[rid].apt[2];
+        CHECK("raw_peek", okp, "apt2 %lx", (unsigned long)reg[rid].apt[2]);
+        int okc = RVERIFY(0) && RVERIFY(1);
+        CHECK("raw_restore", okc && rts.rs - rs0 >= 2 && !(reg[rid].apt[0] && reg[rid].rti[0]) && !(reg[rid].apt[1] && reg[rid].rti[1]),
+              "restores %lu apt0 %lx rti0 %u held %lu", (unsigned long)(rts.rs - rs0), (unsigned long)reg[rid].apt[0], reg[rid].rti[0], (unsigned long)rts.held);
+        wrw(VA4 + 1 * PGB + 4 * 33, rx[1][33] ^= 0x5A5A5A5Au);   /* page 1 stored to after a read (flycast: maybe no D=0 exception) */
+        uint32_t st1 = rts.st, f1 = reg[rid].apt[1] ? fref[fidx(reg[rid].apt[1])] : 0x100u;
+        RPRESS(reg[rid].apt[0] || reg[rid].apt[1]);
+        o = irq_disable();                               /* (a printf may let the evictor run: the state is taken first) */
+        uint32_t ra0 = reg[rid].apt[0], ra1 = reg[rid].apt[1], ri0 = reg[rid].rti[0], ri1 = reg[rid].rti[1], cp = rts.st - st1;
+        uint32_t g0 = ra0 ? fref[fidx(ra0)] : 0x100u, g1 = ra1 ? fref[fidx(ra1)] : 0x100u, p1 = ra1 && fprot ? fprot[fidx(ra1)] : 9u;
+        irq_restore(o);
+        int okw = !ra0 && !ra1 && ri0 && ri1 && cp >= 1;
+        CHECK("raw_rewrite", okw && RVERIFY(1), "apt %lx %lx rti %lu %lu copies %lu after %u rounds, fref %lx %lx (page 1 at the write %lx) prot1 %lu",
+              (unsigned long)ra0, (unsigned long)ra1, (unsigned long)ri0, (unsigned long)ri1, (unsigned long)cp, nr, (unsigned long)g0, (unsigned long)g1,
+              (unsigned long)f1, (unsigned long)p1);
+        uint32_t pa = dc_vm_phys(VA4 + 0 * PGB + 64, NULL);   /* DMA translation of a page in the tier: restored */
+        CHECK("raw_dma", pa != 0xFFFFFFFFu && reg[rid].apt[0] && !reg[rid].rti[0] && RVERIFY(0) && RVERIFY(1), "pa %lx apt0 %lx rti0 %u",
+              (unsigned long)pa, (unsigned long)reg[rid].apt[0], reg[rid].rti[0]);
+        fpin[fidx(reg[rid].apt[0])] = 0;
+        RPRESS(reg[rid].apt[0] || reg[rid].apt[1] || reg[rid].apt[2]);
+        uint32_t h0 = rts.held;
+        dc_vm_anon_release(VA4 + 2 * PGB, PGB);          /* released while in the tier: the slot is free, the page reads as zero */
+        uint32_t h1 = rts.held, ri2 = reg[rid].rti[2];
+        CHECK("raw_release", !ri2 && h1 == h0 - 1 && rdw(VA4 + 2 * PGB + 400) == 0, "rti2 %lu held %lu -> %lu", (unsigned long)ri2,
+              (unsigned long)h0, (unsigned long)h1);
+        uint32_t m0 = rts.mig, got = dc_vm_vraw_release(0xFFFFFFFFu);   /* texture pressure: every slot back, pages into frames */
+        CHECK("raw_vram_release", !nrt && got >= NR * DC_VM_FRAME && rts.mig > m0 && !reg[rid].rti[0] && !reg[rid].rti[1] && RVERIFY(0) && RVERIFY(1) && pverify(),
+              "slots %u released %lu KiB moved %lu failed %lu", nrt, (unsigned long)(got >> 10), (unsigned long)(rts.mig - m0), (unsigned long)rts.migfail);
+        CHECK("raw_calm", dc_vm_vraw_grow((uint32_t)pvr_mem_available()) == 0, "slots %u", nrt);
+        printf("INFO raw: slots added %lu, held at most %lu, stores %lu (%lu us each), restores %lu + moved %lu (%lu us each)\n",
+               (unsigned long)rts.grown, (unsigned long)rts.hw, (unsigned long)rts.st, (unsigned long)(rts.st ? rts.sns / rts.st / 1000u : 0), (unsigned long)rts.rs,
+               (unsigned long)rts.mig, (unsigned long)(rts.rs + rts.mig ? rts.rns / (rts.rs + rts.mig) / 1000u : 0));
     }
     printf("INFO restore: pages %lu (%lu us avg, max %lu us), prefetched %lu (%lu us avg), SP parts %lu (%lu us avg) | bg compress yielded %lu\n",
            (unsigned long)zs.restored, (unsigned long)(zs.restored ? zs.dns / 1000u / zs.restored : 0), (unsigned long)(zs.max_rest / 1000u),

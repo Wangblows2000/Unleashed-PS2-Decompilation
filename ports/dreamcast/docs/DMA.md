@@ -9,6 +9,7 @@ unless marked otherwise. They are not Dreamcast hardware timings; see "Emulator 
 |---|---|---|
 | `dc_dma_pvr(src, dst_off, len, DC_DMA_TA/VRAM64/VRAM32/YUV, flags, cb, arg)` | SH-4 DMAC ch2 -> Holly (KOS `pvr_dma_transfer`, async), FIFO queue, completion IRQ chains the next request | TA parameter lists, texture uploads >= ~4 KiB |
 | `dc_dma_aica(aram_off, src, len, flags, cb, arg)` | G2 DMA ch0 (KOS `spu_dma_transfer`, async), FIFO queue; `len % 32` tail by PIO | sound RAM uploads >= ~512 B |
+| `dc_dma_aica_read(dst, aram_off, len, cb, arg)` | G2 DMA ch0, direction G2 -> SH-4 (`g2_dma_transfer` dir 1), same FIFO; dst purged at submit; 32-byte aligned, len % 32 == 0 | sound RAM -> RAM (L3 code pages in lent sound RAM) |
 | `dc_dma_wait / dc_dma_done / dc_dma_last / dc_dma_wait_all / dc_dma_poll` | tickets (per-engine sequence numbers) | synchronisation |
 | `dc_dma_phys(p, &contig)` | P1/P2/P3 mask; P0 via UTLB array lookup (MRU cached) | DMA from/to PS2-original (dc_psmem) addresses |
 | `dc_dma_wback / dc_dma_purge` | `ocbwb` / `ocbp` per line; whole-cache op at >= 64 KiB / 40 KiB | cache maintenance before device access |

@@ -17,6 +17,9 @@ Callee side (exact original reads, build-abi/argmask_exact.txt), candidates per 
           hold the function (fwd_scan.py section 25);
   static  slot N of the vtables the decomp call's static receiver type can have: the dispatcher's class -> MW vtable
           (mw_vtables.csv) -> that class and every class whose RTTI base chain reaches it (typeinfo {name, bases});
+          a decomp-local type with no MW name maps by its declaration in the unit source: the boost shared_count
+          body (use_count_, weak_count_, dispose) -> sp_counted_base; Squirrel's release after the 0x08000000
+          (SQOBJECT_REF_COUNTED) test -> SQRefCounted;
   union   slot N over every vtable (receiver type without an MW vtable, or the slot is beyond it); other jalr: every
           address-taken function.
 A row counts when some candidate reads the register. Verdict (fwd_scan.py rule): DATA when the owner sets it, or a jal
@@ -189,7 +192,30 @@ def main():
         if inw(v) and inw(w(v)):
             rt = w(v); byrtti[rt].add(v)
             for b in ancestors(rt): byrtti[b].add(v)
-    def gcc_class(sym):
+    srcmemo = {}
+    def shape_alias(obj, cls):
+        """MW class a decomp-local receiver type stands for, from its declaration in the unit's source: the boost
+        shared_count body (use_count_, weak_count_, dispose / destroy) is boost::detail::sp_counted_base (0x84A720)"""
+        src = lk.units.get(obj, (None,))[0]
+        if not src: return None
+        if src not in srcmemo:
+            try: srcmemo[src] = open(src, errors='replace').read()
+            except OSError: srcmemo[src] = ''
+        t = srcmemo[src]; m = re.search(rf'\b(?:struct|class)\s+{re.escape(cls)}\s*[{{:]', t)
+        if not m: return None
+        body = t[m.start():t.find('};', m.start())]
+        if 'use_count_' in body and 'weak_count_' in body and 'dispose' in body: return '28boost_detail_sp_counted_base'
+        # Squirrel: an object whose type has SQOBJECT_REF_COUNTED (0x08000000) holds an SQRefCounted*; the decomp
+        # releases it through the class's slot 1 right after that flag test
+        # (the class itself is named in that release, or declares the SQRefCounted shape: ref count + slot-1 Release)
+        sq = re.compile(r'virtual[^;{]*\b(v1|release|Release)\s*\(\s*\)')
+        shape = len(re.findall(r'\bvirtual\b', body)) >= 2 and sq.search(body) and re.search(r'\b(rc|_uiRef|ref)\s*;', body)
+        for m in re.finditer(r'0x0?8000000\b', t):
+            w = t[m.end():m.end() + 240]
+            if re.search(r'->\s*(v1|release|Release)\s*\(', w) and (shape or re.search(rf'\b{re.escape(cls)}\s*\*', w)):
+                return '12SQRefCounted'
+        return None
+    def gcc_class(sym, obj=None):
         """MW vtable of the class of a mwabi dispatcher symbol (_ZN...<Class>...__mw_<f>E...), None if not a dispatcher,
         -1 if the class has no MW vtable (decomp-local / synthetic receiver type)"""
         if not sym.startswith('_ZN'): return None
@@ -201,14 +227,16 @@ def main():
         if len(comps) < 2 or not comps[-1].startswith('__mw_'): return None
         c = comps[:-1]
         mw = f'{len(c[0])}{c[0]}' if len(c) == 1 else f'Q{len(c)}_' + ''.join(f'{len(x)}{x}' for x in c)
-        return vtsym.get(mw, -1)
+        if mw in vtsym: return vtsym[mw]
+        al = shape_alias(obj, c[-1]) if obj is not None and len(c) == 1 else None
+        return vtsym.get(al, -1) if al else -1
     gcc = collections.defaultdict(list)   # owner address -> integer registers GCC passes at each indirect call it reaches
     rcls = collections.defaultdict(set)   # owner address -> receiver vtables of its decomp virtual calls (-1: unknown type)
     for o in lk.objs:
         if lk.kind(o) != 'decomp': continue
         for caller, callee, ret, args, nproto, va, defd in lk.dump(o)['C']:
             if callee != '*': continue
-            gc = gcc_class(caller)
+            gc = gcc_class(caller, o)
             for a in owners(o, caller):
                 gcc[a].append(8 if va else mw_int_regs(args))
                 if gc is not None: rcls[a].add(gc)

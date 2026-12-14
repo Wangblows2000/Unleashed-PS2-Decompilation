@@ -4,13 +4,17 @@
 # ChangeThreadPriority, ReferThreadStatus, SuspendThread and ResumeThread through dc_ps2k_thread_call (A) or through the
 # fast entry points (B); every call's return value and the full scheduler state after it must be identical (and the
 # selectable-thread mask equal to the table: harness EE_SELM check). Also the CRI lock / unlock sequences (pseudo-calls
-# 0xC0 / 0xC1): every syscall through dc_ps2k_thread_call (A) against dc_ps2k_ee_cri_lock / _unlock plus the fast entry
-# points for the rest (B); and native KOS mutex waits of EE threads (0xC2 / 0xC3: pick_slow's inherited priorities).
+# 0xC0 / 0xC1, mostly as pairs with other calls -- every syscall kind, from the holder, foreign threads and interrupts --
+# inside the lock window): every syscall through dc_ps2k_thread_call (A) against dc_ps2k_ee_cri_lock / _unlock (lazy:
+# B's state is printed as the game would see it, the pending lock applied on a copy) plus the fast entry points for the
+# rest (B); and native KOS mutex waits of EE threads (0xC2 / 0xC3: pick_slow's inherited priorities).
 # A is built from BASE_SRC when set (e.g. the previous dc_ps2k_thread.c: its general path checks a new fast-path rule
-# independently), else from the same file. Seven mutants of B (resume without the priority test; priority change keeping
+# independently), else from the same file. Sixteen mutants of B (resume without the priority test; priority change keeping
 # a lowering holder that is outranked; make_ready without the mask update; combined unlock skipping a READY server's
 # suspend; combined lock skipping a resume that needs the general path; mutex-wait priority change without the
-# outranked test; mutex-wait resume without the test that nothing is above the holder) must differ.
+# outranked test; mutex-wait resume without the test that nothing is above the holder; five of the lazy lock and four of
+# its repeated pairs, below)
+# must differ.
 # usage (from ports/dreamcast): [BASE_SRC=old.c] tools/memguard.sh 600 bash tests/asm_c/test_ps2k_fastcalls.sh [STEPS] [SEEDS]
 set -e
 T=$(cd "$(dirname "$0")" && pwd); PORT=$(cd "$T/../.." && pwd)
@@ -22,7 +26,8 @@ cc_ "$BASE" $O/ta 1; cc_ "$SRC" $O/tb 2
 r=0
 for s in $SEEDS; do
   if d=$(cmp <($O/ta $STEPS $s 2>/dev/null) <($O/tb $STEPS $s 2> $O/b.err) 2>&1); then
-    echo "seed $s: identical ($(sed 's/.*test: //' $O/b.err))"
+    if grep -q 'host test:' $O/b.err; then echo "seed $s: identical ($(sed 's/.*test: //' $O/b.err))"
+    else echo "seed $s: B did not finish (crash?)"; r=1; fi   # both traces ending early alike is no pass
   else echo "seed $s: DIFFER: $d"; r=1; fi
 done
 mut() {   # mutant N: fixed-string replacement $2 -> $3 in SRC (the anchor must exist)
@@ -40,7 +45,22 @@ mut 4 '|| fc_suspend(srv, &r)) {' '|| 1) {'
 mut 5 '|| fc_resume(me, srv, &r)) k = 2;' '|| (fc_resume(me, srv, &r), 1)) k = 2;'
 mut 6 'return calm_mw(me) && !outranked(me, np);' 'return calm_mw(me);'
 mut 7 '(p >= thr[me].prio && !outranked(me, thr[me].prio - 1))' '(p >= thr[me].prio)'
-for m in 1 2 3 4 5 6 7; do
+# lazy CRI lock (integration11): applied without the server resume; the syscall dispatcher not applying a pending one;
+# the cancelling unlock without the lock's sequence number; without its priority-change test; masked sections not
+# applying a pending one
+mut 8 'if (lz.sst == TH_SUSPEND) make_ready(lz.srv); else' 'if (0) make_ready(lz.srv); else'
+mut 9 'int dc_ps2k_thread(int n, int32_t num, const uint32_t *a, uint32_t *ret) {
+    LZ();' 'int dc_ps2k_thread(int n, int32_t num, const uint32_t *a, uint32_t *ret) {'
+mut 10 'if (lz.np != lz.op && run) thr[me].seq = ++back_seq;' 'if (0) thr[me].seq = ++back_seq;'
+mut 11 'if (chg && !((calm(me) && (np < vp || !outranked2(me, x, np))) || (calm_mw(me) && !outranked2(me, x, np)))) return 0;' ''
+mut 12 'int o = irq_disable(); if (__builtin_expect(lz.on, 0)) lz_apply(); return o;' 'int o = irq_disable(); return o;'
+# repeated pure pairs (integration15): a re-arm without the same lock priority / server; the repeat unlock without the
+# same saved priority; applying n pairs without the earlier pairs' numbers; a pair kept pending that suspends the server
+mut 13 '(int)lprio == lz.np && (int)srv == lz.srv && holder() == lz.me' 'holder() == lz.me'
+mut 14 'if ((int)svp == lz.svp) { lz.pairs++;' 'if (1) { lz.pairs++;'
+mut 15 'back_seq += (int64_t)(lz.pairs - 1) * lz.p;' ''
+mut 16 'if (!sus && (chg ? np : vp) == lz.op) {' 'if ((chg ? np : vp) == lz.op) {'
+for m in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16; do
   cc_ $O/m$m.c $O/tm$m 2; d=""
   for s in $SEEDS; do   # the first seed whose trace differs
     if ! d=$(cmp <($O/ta $STEPS $s 2>/dev/null) <($O/tm$m $STEPS $s 2>/dev/null) 2>&1); then d="seed $s: ${d#*differ: }"; break; fi; d=""

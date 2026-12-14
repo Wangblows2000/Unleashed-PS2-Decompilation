@@ -329,6 +329,10 @@ uint32_t __wrap_func_000D61D0(uint32_t cfg, uint32_t a1, uint32_t a2, uint32_t a
     extern void dc_heaprel_switch(uint32_t cfg) __attribute__((weak));
     if (dc_heaprel_switch) dc_heaprel_switch(cfg);   /* ANON frames of the old layout's free pages (src/mem/dc_heaprel.c) */
     uint32_t r = __real_func_000D61D0(cfg, a1, a2, a3, t0, t1, t2, t3, f12, f13, f14, f15, f16, f17, f18, f19);
+    extern void dc_heapshadow_reset(void) __attribute__((weak));
+    if (dc_heapshadow_reset) dc_heapshadow_reset();   /* free-list shadows of the old layout (src/mem/dc_heapshadow.c) */
+    extern void dc_csdmemo_freed(uint32_t lo, uint32_t hi) __attribute__((weak));
+    if (dc_csdmemo_freed) dc_csdmemo_freed(0, 0xFFFFFFFFu);   /* CSD lookups into the old layout (src/mem/dc_csdmemo.c) */
     uint32_t base = W32(HEAP_BLOCK_BASE), end = base + W32(HEAP_BLOCK_SIZE);
     for (int i = 0; i < NHEAP; i++) {
         uint32_t b = W32(HEAP_DESC + i * 0x30), s = W32(HEAP_DESC + i * 0x30 + 4);

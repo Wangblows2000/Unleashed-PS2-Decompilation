@@ -1,0 +1,236 @@
+/* CSD (UI library) find-by-name memo: bsearch (func_0067B5B0) over the CSD name tables with the string comparators.
+ *
+ * The CSD library finds scenes / nodes / casts by name with bsearch over sorted {char *name, ...} tables
+ * (func_00289090 recursive node find, func_00289AB0, func_002892A0, func_00289640, func_00289450 path find; comparators
+ * func_00288FC0 / func_00288FB0 = strcmp(*a, *b), every comparison a computed call). Each probe reads a table entry
+ * and its name string, scattered over the project data in the game heap: g55 hot-page faults at strcmp + the
+ * comparator are 37 of 356 in DR, 42+ of 452 at night (CSD pages 0x015c/0x015d/0x016d; strcmp's callers are not in
+ * the fault data: PROF builds print them, "PROF SC" lines, src/prof/dc_prof.c). Lookups the game repeats every frame
+ * (HUD elements by name) return the same element each time.
+ *
+ * Here: calls with those comparators whose table lies in the game heap block are memoised, keyed by (table, count,
+ * element size, comparator, the key string's bytes). A hit returns the element the original search returned for that
+ * key and table; a miss runs the original (func_0067B5B0, unchanged) and stores its result. Entries die when the
+ * heap block holding the table is freed (src/mem/dc_heaprel.c free wraps, block and pool frees) and at every heap
+ * layout (func_000D61D0). Assumption: a CSD table and its name strings do not change while their block is allocated
+ * (loaded project data). Checked: 1 hit in 64 also runs the original search and compares; a mismatch returns the
+ * original's result, prints "csdmemo: MISMATCH" and turns the memo off for good. DIAG=1 builds check every hit (and
+ * keep the memo on, counting). Counts: "csdmemo:" after the "heaprel:" line, and in PROF windows.
+ * Other comparators, tables outside the heap block and keys of CSDM_KL or more bytes go to the original unchanged.
+ * Cost: 128 entries x 68 B = 8.5 KiB KOS heap (calloc at the first lookup; none: original searches).
+ * i21: the scene multimap walks of CsdmProject_GetSceneByKey are memoised too (section below). */
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define BLK_BASE 0x00872C7Cu   /* game heap block base / size (gp-0x52F4 / -0x52F0) */
+#define BLK_SIZE 0x00872C80u
+#define RD(a)    (*(volatile uint32_t *)(uintptr_t)(a))
+#define CSDM_N   128u          /* entries: 64 sets x 2 ways */
+#define CSDM_KL  40u           /* key bytes kept (incl. NUL) */
+typedef struct { uint32_t base, n, size, cmp, res, use; uint8_t len, valid; char key[CSDM_KL]; } cm_ent;
+static cm_ent *cm;
+static int cm_state;           /* 0 not yet, 1 on, -1 off (no memory, or a checked hit mismatched) */
+#ifdef DC_DIAG
+#define CM_CHECK(h) 1                  /* every hit */
+#else
+#define CM_CHECK(h) (((h) & 63u) == 0)   /* 1 hit in 64 */
+#endif
+static uint32_t cm_lo = 0xFFFFFFFFu, cm_hi, cm_clock;   /* bounds of the valid entries' tables: cheap free checks */
+static struct { uint32_t calls, str, hits, miss, stores, skip, inval, chk, mism; } cs;
+
+extern int func_00288FC0();
+extern int func_00288FB0();
+extern uint32_t __real_func_0067B5B0(uint32_t key, uint32_t base, uint32_t n, uint32_t size, uint32_t cmp, uint32_t t1,
+                                     uint32_t t2, uint32_t t3, float f12, float f13, float f14, float f15, float f16,
+                                     float f17, float f18, float f19);
+static int cm_strcmp_cmp(uint32_t c) {
+    return c == (uint32_t)(uintptr_t)func_00288FC0 || c == (uint32_t)(uintptr_t)func_00288FB0 || c == 0x00288FC0u ||
+           c == 0x00288FB0u;
+}
+static uint32_t cm_hash(const char *k, uint32_t len, uint32_t base) {
+    uint32_t h = 2166136261u ^ base;
+    for (uint32_t i = 0; i < len; i++) h = (h ^ (uint8_t)k[i]) * 16777619u;
+    return h;
+}
+uint32_t __wrap_func_0067B5B0(uint32_t key, uint32_t base, uint32_t n, uint32_t size, uint32_t cmp, uint32_t t1,
+                              uint32_t t2, uint32_t t3, float f12, float f13, float f14, float f15, float f16, float f17,
+                              float f18, float f19) {
+#define REAL() __real_func_0067B5B0(key, base, n, size, cmp, t1, t2, t3, f12, f13, f14, f15, f16, f17, f18, f19)
+    cs.calls++;
+    if (!cm_strcmp_cmp(cmp)) return REAL();
+    cs.str++;
+    uint32_t hb = RD(BLK_BASE), hs = RD(BLK_SIZE);
+    if (!key || !n || !size || base < hb || base - hb >= hs || n > hs / size) { cs.skip++; return REAL(); }
+    if (!cm_state) {
+        cm = calloc(CSDM_N, sizeof *cm);
+        cm_state = cm ? 1 : -1;
+        if (!cm) printf("csdmemo: no memory, original searches\n");
+    }
+    if (cm_state < 0) return REAL();
+    const char *k = (const char *)(uintptr_t)RD(key);       /* the comparators compare *key: its name */
+    uint32_t len = 0;
+    if (!k) { cs.skip++; return REAL(); }
+    while (len < CSDM_KL && k[len]) len++;
+    if (len == CSDM_KL) { cs.skip++; return REAL(); }
+    uint32_t h = cm_hash(k, len, base), set = (h % (CSDM_N / 2)) * 2;
+    for (uint32_t w = 0; w < 2; w++) {
+        cm_ent *e = &cm[set + w];
+        if (e->valid && e->base == base && e->n == n && e->size == size && e->cmp == cmp && e->len == len &&
+            !memcmp(e->key, k, len)) {
+            e->use = ++cm_clock; cs.hits++;
+            if (!CM_CHECK(cs.hits)) return e->res;
+            cs.chk++;
+            uint32_t r = REAL();
+            if (r != e->res) {
+                if (cs.mism++ < 16)
+                    printf("csdmemo: MISMATCH key '%s' table %08lx n %lu: memo %08lx, search %08lx\n", e->key,
+                           (unsigned long)base, (unsigned long)n, (unsigned long)e->res, (unsigned long)r);
+#ifndef DC_DIAG
+                cm_state = -1;
+                printf("csdmemo: off, original searches from here\n");
+#endif
+            }
+            return r;
+        }
+    }
+    cs.miss++;
+    uint32_t r = REAL();
+    cm_ent *e = &cm[set + (cm[set].valid && (!cm[set + 1].valid || cm[set + 1].use < cm[set].use))];
+    e->base = base; e->n = n; e->size = size; e->cmp = cmp; e->res = r; e->len = (uint8_t)len; e->use = ++cm_clock;
+    memcpy(e->key, k, len); e->key[len] = 0; e->valid = 1; cs.stores++;
+    if (base < cm_lo) cm_lo = base;
+    if (base + n * size > cm_hi) cm_hi = base + n * size;
+    return r;
+#undef REAL
+}
+/* ---- CSD scene map: lower_bound / upper_bound by scene name (i21) ----
+ * CsdmProject_GetSceneByKey (0x2843D0; ~35 HUD helpers at 0x217340-0x219810 call it with a scene name, per frame)
+ * and the scene erase func_00284A20 run equal_range on the project's scene multimap at project+0x10: func_002859A0
+ * (upper_bound) then func_00285930 (lower_bound), each a root-to-leaf walk with strcmp on every node's name: nodes
+ * and names are scattered over the game heap (g55 night: func_002859A0+10 and strcmp+22 among the top fault PCs).
+ * Memo: (tree, name bytes) -> the node each walk returned, valid while the tree's element count (tree+0, ETree.size)
+ * is the one stored with it. Insert / erase change the count; on top of that every insert through the tree's node
+ * insert (RbTree_InsertNode_U32KeyScenePtr2, 0x285FD0) and every erase (func_00285CC0 / func_00285E60) drops all
+ * map entries, and a game heap free of the tree header or of a returned node drops the entries holding it
+ * (dc_csdmemo_freed). An erase only changes the bounds that returned the erased node, and that node is freed.
+ * Checked like the bsearch memo: 1 hit in 64 (DIAG: every hit) also walks and compares; a mismatch returns the walk's
+ * node and turns this memo off for good. Trees outside the game heap block and names of CSDM_ML or more bytes walk. */
+#define CSDM_MN 64u            /* entries: 32 sets x 2 ways */
+#define CSDM_ML 32u            /* name bytes kept (incl. NUL) */
+typedef struct { uint32_t tree, cnt, lb, ub, use; uint8_t has, len, valid, pad; char key[CSDM_ML]; } mm_ent;
+static mm_ent *mm;
+static int mm_state;           /* 0 not yet, 1 on, -1 off */
+static uint32_t mm_clock;
+static struct { uint32_t calls, hits, miss, skip, inval, flush, chk, mism; } ms;
+extern void __real_func_00285930(uint32_t out, uint32_t tree, uint32_t key);
+extern void __real_func_002859A0(uint32_t out, uint32_t tree, uint32_t key);
+static void mm_flush(void) {   /* the tree changed: every entry goes (inserts / erases are load-time events) */
+    if (mm_state <= 0) return;
+    for (uint32_t i = 0; i < CSDM_MN; i++) mm[i].valid = 0;
+    ms.flush++;
+}
+static void mm_bound(uint32_t out, uint32_t tree, uint32_t key, int ub) {
+    void (*real)(uint32_t, uint32_t, uint32_t) = ub ? __real_func_002859A0 : __real_func_00285930;
+    uint32_t hb = RD(BLK_BASE), hs = RD(BLK_SIZE), len = 0;
+    ms.calls++;
+    if (mm_state < 0 || !out || tree < hb || tree - hb >= hs) { ms.skip++; real(out, tree, key); return; }
+    if (!mm_state) {
+        mm = calloc(CSDM_MN, sizeof *mm);
+        mm_state = mm ? 1 : -1;
+        if (!mm) { real(out, tree, key); return; }
+    }
+    const char *k = key ? (const char *)(uintptr_t)RD(key) : 0;
+    if (!k) { ms.skip++; real(out, tree, key); return; }
+    while (len < CSDM_ML && k[len]) len++;
+    if (len == CSDM_ML) { ms.skip++; real(out, tree, key); return; }
+    uint32_t cnt = RD(tree), set = (cm_hash(k, len, tree) % (CSDM_MN / 2)) * 2, bit = ub ? 2u : 1u;
+    mm_ent *e = 0;
+    for (uint32_t w = 0; w < 2 && !e; w++) {
+        mm_ent *x = &mm[set + w];
+        if (x->valid && x->tree == tree && x->len == len && !memcmp(x->key, k, len)) e = x;
+    }
+    if (e && e->cnt == cnt && (e->has & bit)) {
+        uint32_t r = ub ? e->ub : e->lb;
+        e->use = ++mm_clock; ms.hits++;
+        if (CM_CHECK(ms.hits)) {
+            static uint32_t w;   /* static: a 32-bit address on the host test too; game code is single-threaded */
+            ms.chk++;
+            real((uint32_t)(uintptr_t)&w, tree, key);
+            if (w != r) {
+                if (ms.mism++ < 16)
+                    printf("csdmemo: MISMATCH scene '%s' tree %08lx %s: memo %08lx, walk %08lx\n", e->key,
+                           (unsigned long)tree, ub ? "upper" : "lower", (unsigned long)r, (unsigned long)w);
+#ifndef DC_DIAG
+                mm_state = -1;
+                printf("csdmemo: scene map off, walks from here\n");
+#endif
+                r = w;
+            }
+        }
+        *(volatile uint32_t *)(uintptr_t)out = r;
+        return;
+    }
+    ms.miss++;
+    real(out, tree, key);
+    uint32_t r = *(volatile uint32_t *)(uintptr_t)out;
+    if (!e || e->cnt != cnt) {   /* new entry, or the count moved: start it over */
+        if (!e) e = &mm[set + (mm[set].valid && (!mm[set + 1].valid || mm[set + 1].use < mm[set].use))];
+        e->tree = tree; e->cnt = cnt; e->has = 0; e->len = (uint8_t)len;
+        memcpy(e->key, k, len); e->key[len] = 0; e->valid = 1;
+    }
+    if (ub) e->ub = r; else e->lb = r;
+    e->has |= bit; e->use = ++mm_clock;
+}
+void __wrap_func_00285930(uint32_t out, uint32_t tree, uint32_t key) { mm_bound(out, tree, key, 0); }
+void __wrap_func_002859A0(uint32_t out, uint32_t tree, uint32_t key) { mm_bound(out, tree, key, 1); }
+/* node insert (translated asm unit: universal 8 + 8 argument ABI) and the two erases (decomp: tree, iterator) */
+extern uint32_t __real_RbTree_InsertNode_U32KeyScenePtr2(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t,
+                                                         uint32_t, uint32_t, float, float, float, float, float, float,
+                                                         float, float);
+uint32_t __wrap_RbTree_InsertNode_U32KeyScenePtr2(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0,
+                                                  uint32_t t1, uint32_t t2, uint32_t t3, float f12, float f13,
+                                                  float f14, float f15, float f16, float f17, float f18, float f19) {
+    uint32_t r = __real_RbTree_InsertNode_U32KeyScenePtr2(a0, a1, a2, a3, t0, t1, t2, t3, f12, f13, f14, f15, f16, f17,
+                                                          f18, f19);
+    mm_flush();
+    return r;
+}
+extern void __real_func_00285CC0(uint32_t t, uint32_t it, uint32_t a2, uint32_t a3);
+extern void __real_func_00285E60(uint32_t t, uint32_t it, uint32_t a2, uint32_t a3);
+void __wrap_func_00285CC0(uint32_t t, uint32_t it, uint32_t a2, uint32_t a3) { mm_flush(); __real_func_00285CC0(t, it, a2, a3); }
+void __wrap_func_00285E60(uint32_t t, uint32_t it, uint32_t a2, uint32_t a3) { mm_flush(); __real_func_00285E60(t, it, a2, a3); }
+static void mm_freed(uint32_t lo, uint32_t hi) {
+    if (mm_state <= 0) return;
+    for (uint32_t i = 0; i < CSDM_MN; i++) {
+        mm_ent *e = &mm[i];
+        if (e->valid && ((e->tree >= lo && e->tree < hi) || ((e->has & 1) && e->lb >= lo && e->lb < hi) ||
+                         ((e->has & 2) && e->ub >= lo && e->ub < hi))) { e->valid = 0; ms.inval++; }
+    }
+}
+/* Heap memory [lo, hi) was freed (or laid out again): entries whose table starts inside it die; scene map entries
+ * whose tree header or returned node lies inside it die. */
+void dc_csdmemo_freed(uint32_t lo, uint32_t hi) {
+    mm_freed(lo, hi);
+    if (cm_state <= 0 || hi <= cm_lo || lo >= cm_hi) return;
+    uint32_t nlo = 0xFFFFFFFFu, nhi = 0;
+    for (uint32_t i = 0; i < CSDM_N; i++) {
+        cm_ent *e = &cm[i];
+        if (!e->valid) continue;
+        if (e->base >= lo && e->base < hi) { e->valid = 0; cs.inval++; continue; }
+        if (e->base < nlo) nlo = e->base;
+        if (e->base + e->n * e->size > nhi) nhi = e->base + e->n * e->size;
+    }
+    cm_lo = nlo; cm_hi = nhi;
+}
+void dc_csdmemo_report(void) {
+    printf("csdmemo: %s; bsearch %lu calls, %lu by name: %lu hits, %lu misses, %lu not memoised, %lu dropped by frees; "
+           "%lu hits checked, %lu mismatches\n", cm_state > 0 ? "on" : cm_state ? "off" : "idle", (unsigned long)cs.calls,
+           (unsigned long)cs.str, (unsigned long)cs.hits, (unsigned long)cs.miss, (unsigned long)cs.skip,
+           (unsigned long)cs.inval, (unsigned long)cs.chk, (unsigned long)cs.mism);
+    printf("csdmemo: scene map %s; %lu bounds: %lu hits, %lu misses, %lu walked as is, %lu dropped by frees, %lu flushes "
+           "(insert / erase); %lu hits checked, %lu mismatches\n", mm_state > 0 ? "on" : mm_state ? "off" : "idle",
+           (unsigned long)ms.calls, (unsigned long)ms.hits, (unsigned long)ms.miss, (unsigned long)ms.skip,
+           (unsigned long)ms.inval, (unsigned long)ms.flush, (unsigned long)ms.chk, (unsigned long)ms.mism);
+}

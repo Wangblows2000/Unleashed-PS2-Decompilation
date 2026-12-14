@@ -16,7 +16,19 @@ int vmc_open(vmc_t *v, const void *blob, uint32_t size) {
 
 void (*vmc_vu_hook)(void);
 int vmc_feed_vif(const uint32_t *w, uint32_t n) {
+#ifdef VMC_VIF1RUN   /* the game's VIF1 path (dc_ps2hw.c vif_stream): dc_vu1_vif1_run over each run of whole codes */
+    static unsigned vifcnt[0x80], ub, mb;
+    static uint32_t cl = 1, wl = 1;          /* the snooped STCYCL (every STCYCL goes through vif1_run or the code below) */
+#endif
     while (n) {
+#ifdef VMC_VIF1RUN
+        if (!vmc_vu_hook) {
+            const uint32_t k = dc_vu1_vif1_run(w, n, vifcnt, &ub, &mb, &cl, &wl);
+            w += k; n -= k;
+            if (!n) break;
+        }
+        if (((*w >> 24) & 0x7F) == 0x01) { cl = *w & 0xFF; wl = (*w >> 8) & 0xFF; }
+#endif
         uint32_t code = *w++, cmd = (code >> 24) & 0x7F, imm = code & 0xFFFF; n--;
         if (cmd == 0x00) continue;                                            /* NOP */
         if (cmd == 0x50 || cmd == 0x51) {                                     /* DIRECT / DIRECTHL: qword-aligned GIF data */

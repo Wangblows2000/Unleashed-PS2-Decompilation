@@ -214,7 +214,7 @@ if PATCHED:
 M = os.path.join(T, 'mk'); os.makedirs(M)
 shutil.copy(MK, os.path.join(M, 'Makefile'))
 deps = ['build/mwret.so'] + [f'tools/{x}.py' for x in ('gamelink', 'passthru_scan', 'mips2c', 'argmask', 'bin2asm', 'mwabi')] + \
-       [f'src/game/{x}' for x in ('sdk_map.txt', 'mw_vtables.csv', 'force_bin.txt', 'wide_indirect.txt')]
+       [f'src/game/{x}' for x in ('sdk_map.txt', 'mw_vtables.csv', 'force_bin.txt', 'wide_indirect.txt', 'hot_indirect.txt', 'overlay_roots.txt', 'unit_order.txt')]
 for d in deps:
     os.makedirs(os.path.dirname(os.path.join(M, d)), exist_ok=True); open(os.path.join(M, d), 'w').write('')
     os.utime(os.path.join(M, d), (1e9, 1e9))
@@ -228,7 +228,7 @@ def fresh():   # stamps for the default variables, objs.list newer than everythi
     p = os.path.join(M, 'build', 'game', 'objs.list'); time.sleep(0.05); open(p, 'w').write(''); time.sleep(0.05)
 fresh(); check('make: objs.list up to date', mq() == 0)
 for var, want_patched, want_base in (('FPUDETECT=1', 0, 1), ('DIAG=1', 0, 1), ('WATCH=0x8C000000', 0, 1), ('SQCHECK=1', 0, 1),
-                                     ('ASM_C=1', 1, 1), ('TRACE=0', 1, 1), ('ARGSP=all', 1, 1), ('GAME_ROOTS=func_004DEE60', 1, 0)):
+                                     ('ASM_C=1', 0, 1), ('TRACE=1', 1, 1), ('ARGSP=all', 0, 1), ('GAME_ROOTS=func_004DEE60', 1, 0)):   # ASM_C / ARGSP: gone; TRACE ?= 0
     fresh(); r = mq(var); w = want_patched if 'game.stamp' in open(MK).read() else want_base
     check(f'make: {var} {"re-runs" if w else "does not re-run"} gamelink', r == w, f'make -q = {r}')
 fresh(); os.utime(os.path.join(M, 'Makefile'))

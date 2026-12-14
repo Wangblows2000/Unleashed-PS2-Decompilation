@@ -46,6 +46,7 @@
 #ifdef _arch_dreamcast
 #include "dc_disc.h"
 #include <kos/thread.h>
+#include "dc_stackguard.h"   /* dc_thd_create: guarded worker stack */
 #include "../mem/dc_vmem.h"   /* dc_vm_note_file: finished reads make covered ANON pages CLEAN (docs/MEMORY_FIT.md section 17) */
 #include <kos/mutex.h>
 #include <kos/cond.h>
@@ -173,7 +174,8 @@ static uint32_t rd32(const unsigned char *b) {
 #define RF_OV   57344u
 #define RF_NOV  ((RF_PAGE - RF_OV) / 16u)
 #define RF_TCN  8u                                       /* segment-index cache: entries */
-#define RF_TCR  32u                                      /* rows per entry (16 B each; 4 KiB in all) */
+#define RF_TCR  64u                                      /* rows per entry (16 B each; 8 KiB in all; i24: 32 rows left
+                                                          * 18 of g62 DR's 32 re-reads as index misses) */
 typedef char rf_ctx_fits[sizeof(dc_inflate_ctx) <= RF_OV - RF_CTX ? 1 : -1];
 typedef struct { uint8_t *buf; const uint8_t *mem; uint32_t lba, skip, left; int err; } RFIN;   /* stream: in memory, or
                                                                                               * at absolute LBA + first-sector skip */
@@ -924,8 +926,9 @@ static void start_job(ADXF f) {
         return;
     }
     if (!g_worker) {
-        static kthread_attr_t at = { .create_detached = true, .stack_size = 16384, .prio = PRIO_DEFAULT + 1, .label = "adxf" };
-        g_worker = thd_create_ex(&at, worker, 0);
+        /* g57 stk: hw 1332 B (inflate + disc submit): 8 KiB, canary-guarded (docs/MEMORY_FIT.md 21, i23) */
+        static const kthread_attr_t at = { .create_detached = true, .stack_size = 8192, .prio = PRIO_DEFAULT + 1, .label = "adxf" };
+        g_worker = dc_thd_create(&at, worker, 0);
         if (!g_worker) { run_z(f); return; }
     }
     mutex_lock(&g_am);

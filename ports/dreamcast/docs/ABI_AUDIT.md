@@ -2162,3 +2162,50 @@ Inverse case (a callee returns a result in a register other than v0/v1/f0 that t
 flow. The one real write is func_0053B540 -> func_0053A210 a0: a register-context save that ends in a jal with no
 return. It is not a call-return contract, so no change. Residual: an indirect jalr to a `k` function still assigns
 r_v0, because the target is unknown statically.
+
+## 36. GCC callers of translated functions that read args 9+ through dc_mips_argsp (`tools/audit/argsp_edges.py` -> `build-abi/argsp_edges.tsv`, 2026-12-13)
+
+Symptom. b56 and b57 faulted at boot in every run, about 3.8 s in: `FAULT pc 8c0f6414 (memcpy) pr 401be9b0 tea 0`.
+- The decomp static initialisers (171 units: src/sinit/func_0083E5D0.cpp and the families w5_sinit_rec4*_cc553b30 /
+  w5_hk_*) build Havok class records with `CC_00553B30::CC_00553B30(...)`, 12 arguments plus `this`.
+- syms.ld aliased that C++ name straight to the translated func_00553B30. A #define in xargs.h (section 26) cannot
+  rename a constructor.
+- The translated body copies args 9-13 from `*dc_mips_argsp`, which no GCC caller sets.
+- Up to b55 the stale pointer of an earlier translated call gave the records garbage members / counts.
+- From translator round 5 (MIPS2C_ARGSP=sel) the pointer is still 0 at the first static initialiser, so the copy reads
+  page 0.
+- Fix (carve integration12fix, b57a): `XARGS(func_00553B30)`, and gamelink points syms.ld aliases of C++ names at the
+  NAME__gcc entry of a callee listed in xargs.h.
+
+The audit covers every GCC-compiled -> translated edge.
+- Callee set R: translated functions with the entry copy of their incoming area (mips2c `uses_inargs`: stack args 9+,
+  varargs spill, or a split entry that reads its parent's frame).
+- R also takes the closure over B56-S forwarders (`argsp_in_`) whose direct tail callee is in R. A forwarder with an
+  indirect forwarding tail call is R?.
+- Edges, with arguments counted in MIPS EABI slots (GPR: int / pointer / 64-bit / aggregate / soft double plus the hidden
+  return pointer; FPR: float):
+  - decomp: every abidump call row of every linked decomp unit. Callee names resolve through syms.ld; bridged names
+    (xargs.h renames, the alias redirect) are dropped.
+  - native: platform objects, plus decomp units without dumps, by their undefined symbols.
+  - pointers: address-taken R functions (data-window words of the original image, `&func_X` in translated code, decomp
+    references without a call row).
+- Classes:
+  - LOST: a call with more than 8 GPR or FPR slots to R without the bridge.
+  - FWD: the same into an R? function.
+  - IND: a GCC indirect call with stack arguments.
+  - NATIVE: a platform reference to R.
+  - READ: a call with 8 or fewer slots to R.
+  - PTR: address-taken R.
+
+Result on the laptop build (b56 objects; abidump sweep of all 12,968 linked GCC decomp units, fresh):
+- 11,753 translated functions. R holds 70 (the forwarding closure adds none); R? holds 423.
+- With bc97464d's xargs.h: LOST 267 call sites in 171 units, all to func_00553B30 (the crash).
+- With d98d0940 (i12fix): LOST 0, FWD 0, IND 0, NATIVE 0, READ 0.
+- PTR 64:
+  - jump-table split entries (0x7B9AC0, 0x7FC390, 0x7FDF68, 0x7CB810 tables);
+  - Havok vtable slots (0x85E774, 0x85EF74, ...);
+  - addresses built in translated code.
+  - Their callers are translated jalr sites, which publish dc_mips_argsp. No GCC indirect call passes stack arguments
+    (IND 0), and native code calls game code with at most 8 slots (MIPS_CALL_, the 16-register ABI).
+- fwd 161: GCC calls with 8 or fewer slots into R? forwarders. No stack arguments are involved; listed with --all.
+Exit status 1 on LOST / FWD / IND. `run_all.sh` runs it after abi_sweep.py.

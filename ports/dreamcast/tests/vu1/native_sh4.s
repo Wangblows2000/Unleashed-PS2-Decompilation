@@ -51,8 +51,9 @@
 	fadd	\c,fr0
 	fadd	\cn,fr4
 .endm
-! ---- library-mode helpers (lib 1): GBF one guard-band lane into r3 (the sign flags of VF16 - s and s - VF17, both
-! set = inside: the sign bits ANDed, as pass2_c's vsgn), SATI the saturating FTOI4 of fr4 (fr10 2^31, fr5 -2^31) to r0
+! ---- library-mode helper (lib 1): GBF one guard-band lane into r3 (the sign flags of VF16 - s and s - VF17, both
+! set = inside: the sign bits ANDed, as pass2_c's vsgn).  FTOI: FTRC saturates as the VU and dc_vu1_rt.h vu_ftoi
+! (>= 2^31 -> 0x7FFFFFFF, <= -2^31 and NaN -> 0x80000000; flycast too, scratchpad probe 2026-12-13): no clamp code
 .macro GBF s, acc
 	fmov.s	@r12+,fr4
 	fsub	\s,fr4
@@ -70,21 +71,6 @@
 .else
 	movt	r3
 .endif
-.endm
-.macro SATI
-	fcmp/gt	fr4,fr10
-	bt	6f
-	mov	#-1,r0
-	bra	8f
-	shlr	r0
-6:	fcmp/gt	fr5,fr4
-	bt	7f
-	mov	#1,r0
-	bra	8f
-	rotr	r0
-7:	ftrc	fr4,fpul
-	sts	fpul,r0
-8:
 .endm
 ! lib 1 (vu1n_p2l_*, unskinned): pass2_c lib 1, the library path's pass 2: every vertex, the guard-band flag sum
 ! returned (low 16 bits are the program's VI6), x / y FTOI4 saturating, the clip array (clip * VF26: x y z w) at
@@ -459,24 +445,24 @@
 	or	r13,r3
 5:
 .if \lib
-	! ---- XYZF2: FTOI4 x y z (saturating), fog | ADC
-	fmov.s	@r12+,fr10
-	fmov	fr10,fr5
-	fneg	fr5
+	! ---- XYZF2: FTOI4 x y z (FTRC: saturating), fog | ADC (K's 2^31 at r12 is no longer read)
 	fmov	fr0,fr4
 	fmul	fr8,fr4
-	SATI
+	ftrc	fr4,fpul
+	sts	fpul,r0
 	mov.l	r0,@(32,r7)
 	fmov	fr1,fr4
 	fmul	fr8,fr4
-	SATI
+	ftrc	fr4,fpul
+	sts	fpul,r0
 	mov.l	r0,@(36,r7)
 	fmov	fr2,fr4
 	fmul	fr8,fr4
-	SATI
+	ftrc	fr4,fpul
+	sts	fpul,r0
 	mov.l	r0,@(40,r7)
 .else
-	! ---- XYZF2: FTOI4 x y (inside the guard band: no saturation), z (saturating), fog | ADC
+	! ---- XYZF2: FTOI4 x y z (FTRC: saturating; x y inside the guard band), fog | ADC
 	fmov	fr0,fr4
 	fmul	fr8,fr4
 	ftrc	fr4,fpul
@@ -489,21 +475,9 @@
 	mov.l	r0,@(36,r7)
 	fmov	fr2,fr4
 	fmul	fr8,fr4
-	fmov.s	@r12+,fr5
-	fcmp/gt	fr4,fr5
-	bt	6f
-	mov	#-1,r0
-	bra	8f
-	shlr	r0
-6:	fneg	fr5
-	fcmp/gt	fr5,fr4
-	bt	7f
-	mov	#1,r0
-	bra	8f
-	rotr	r0
-7:	ftrc	fr4,fpul
+	ftrc	fr4,fpul
 	sts	fpul,r0
-8:	mov.l	r0,@(40,r7)
+	mov.l	r0,@(40,r7)
 .endif
 	mov.l	r3,@(44,r7)
 	! ---- cull history: b = a, a = (x, y, z)

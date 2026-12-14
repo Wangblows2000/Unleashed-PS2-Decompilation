@@ -49,6 +49,8 @@
 extern unsigned dc_cold_l2_grow(uint32_t vram_free) __attribute__((weak));
 extern uint32_t dc_cold_l2_release(uint32_t bytes) __attribute__((weak));
 extern uint32_t dc_cold_l2_release_idle(uint32_t bytes) __attribute__((weak));
+extern unsigned dc_vm_vraw_grow(uint32_t vram_free) __attribute__((weak));   /* src/mem/dc_vmem.c raw tier: ANON pages the codec */
+extern uint32_t dc_vm_vraw_release(uint32_t bytes) __attribute__((weak));    /* refuses, in VRAM (docs/MEMORY_FIT.md 19.20) */
 extern void dc_vm_note_consumed(uint32_t va, uint32_t len) __attribute__((weak));
 #include <stdint.h>
 #include <stdio.h>
@@ -213,16 +215,15 @@ static uint32_t frame_prims;
 
 /* ---------------- textures ---------------- */
 /* id: pvr_hash of the completed transfer (native
- * leaf: the record's build-time hash); r0/nr: its records (in an attached pack, or rc[] = copies of the native-leaf
+ * leaf: the record's build-time hash); r0/nr: its records (in an attached pack, or an rcp pair = copies of the native-leaf
  * records; NULL: none); rdata: pack data base. inl (native leaf): CLUT entries copied to cdat and texture data loaded
  * into vram at upload time (the source buffer may be reused right after, e.g. the CSD staging buffer), released
- * with the upload like GS memory (parked for a re-upload of the same record, see park). vk: record of vram in rc[],
+ * with the upload like GS memory (parked for a re-upload of the same record, see park). vk: record of vram in r0[],
  * vfp: fingerprint of its data, vstamp: newest frame that may still read vram (from before a park). */
 typedef struct {
     uint32_t bytes; uint32_t dbp, seq; uint16_t rrw, rrh; uint8_t psm, used, done, nr, inl, vk;
     uint64_t id;
     const pvtx_rec_t *r0; const uint8_t *rdata;
-    pvtx_rec_t rc[2];
     uint32_t *cdat;
     pvr_ptr_t vram; uint32_t vbytes, vfp, vstamp; int32_t vtoff;
     uint16_t vhead;                          /* views of this upload: first view index + 1 (0: none), chained by unext */
@@ -244,6 +245,30 @@ typedef struct {
 static upl_t upl[UPL_MAX];
 static view_t views[VIEW_MAX];
 static int nviews;
+/* Table census (GS-PVR line "tables"): live / peak uploads, upl_hi, live / peak views (upl >= 0 or DT bound) and
+ * native-leaf record pairs, the measured sizes for UPL_MAX / VIEW_MAX / RC_MAX */
+static uint16_t upl_live, upl_peak, upl_hi_peak, view_live, view_peak, rc_live, rc_peak;
+static uint32_t rc_ovf;
+/* rcp: the record copies of native-leaf uploads (upl[].r0 of an inl upload, at most 2 records), out of the upload
+ * table (2 x 32 B in each of UPL_MAX entries, most never native leaves): first free pair by bit mask; more live
+ * native-leaf uploads than RC_MAX take a malloc'd pair (rc ovf) */
+#define RC_MAX 64
+static pvtx_rec_t rcp[RC_MAX][2];
+static uint32_t rcu[RC_MAX / 32];
+static pvtx_rec_t *rc_get(void) {
+    pvtx_rec_t *r = NULL;
+    for (unsigned w = 0; w < RC_MAX / 32; w++)
+        if (~rcu[w]) { unsigned b = __builtin_ctz(~rcu[w]); rcu[w] |= 1u << b; r = rcp[w * 32 + b]; break; }
+    if (!r) { r = malloc(2 * sizeof *r); rc_ovf++; }
+    if (r && ++rc_live > rc_peak) rc_peak = rc_live;
+    return r;
+}
+static void rc_put(const pvtx_rec_t *r) {
+    if (!r) return;
+    rc_live--;
+    if (r >= rcp[0] && r < rcp[RC_MAX]) { unsigned k = (unsigned)((r - rcp[0]) / 2); rcu[k / 32] &= ~(1u << (k % 32)); }
+    else free((void *)r);
+}
 /* Indexes (no O(uploads x views) scans: 384 views x 80 B and 512 uploads x 140 B miss the 16 KiB D-cache on every
  * IMAGE upload): ub0/ub1 = GS block range [dbp, dbp + blocks) of each upload (ub1 = 0: slot unused; capped at
  * 0xFFFF, above every block address), dtm = DT-bound views (bit per view index), upl[].vhead = the upload's views,
@@ -254,6 +279,49 @@ static uint16_t ub0[UPL_MAX], ub1[UPL_MAX];
  * free, so the table scans (one per IMAGE upload, view miss, CLUT bind, target clear) stop there: same slots visited
  * in the same order as a scan of all UPL_MAX (the b51 title spent 7% of its CPU in the full scan per upload) */
 static int upl_hi;
+/* us[0..nus): the live uploads' slots by first block (ub0). Live uploads never overlap (xfer_start releases every
+ * upload its range overlaps before it adds one; ranges are never empty), so this is also the order by ub1 and the
+ * uploads a range overlaps are one run of us[]: binary searches replace the scans of every slot below upl_hi (b55a DR
+ * gameplay: ~175 IMAGE uploads per frame, two scans each). Several matches are handled in ascending slot order, the
+ * scans' order (release order = VRAM free / park order). uu: used slots (bit per slot), for the lowest free one. */
+static uint16_t us[UPL_MAX], uo[UPL_MAX];
+static int nus;
+static uint32_t uu[UPL_MAX / 32];
+static int us_le(uint32_t b) {                 /* entries with ub0 <= b */
+    int lo = 0, hi = nus;
+    while (lo < hi) { const int m = (lo + hi) >> 1; if (ub0[us[m]] <= b) lo = m + 1; else hi = m; }
+    return lo;
+}
+static int us_lt(uint32_t b) { return b ? us_le(b - 1) : 0; }                                    /* entries with ub0 < b */
+static int us_at(uint32_t blk) { const int k = us_le(blk) - 1; return k >= 0 && blk < ub1[us[k]] ? us[k] : -1; }   /* holds blk */
+static int us_start(uint32_t blk) { const int k = us_le(blk) - 1; return k >= 0 && ub0[us[k]] == blk ? us[k] : -1; }
+static void us_add(int i) {
+    const int k = us_le(ub0[i]);
+    memmove(&us[k + 1], &us[k], (size_t)(nus - k) * sizeof us[0]); us[k] = (uint16_t)i; nus++;
+    uu[i / 32] |= 1u << (i % 32);
+}
+static void us_del(int i) {
+    const int k = us_le(ub0[i]) - 1;           /* us[k] == i: ub0 is unique among live uploads */
+    if (k < 0 || us[k] != i) return;
+    memmove(&us[k], &us[k + 1], (size_t)(nus - k - 1) * sizeof us[0]); nus--;
+    uu[i / 32] &= ~(1u << (i % 32));
+}
+static int us_put(uint16_t *o, int n, int i) {   /* insert slot i into o[0..n) kept ascending */
+    int j = n;
+    while (j > 0 && o[j - 1] > i) { o[j] = o[j - 1]; j--; }
+    o[j] = (uint16_t)i;
+    return n + 1;
+}
+static int us_overlap(uint32_t b0, uint32_t b1, uint16_t *o) {   /* uploads overlapping [b0, b1), ascending slot */
+    int n = 0;
+    for (int k = us_lt(b1) - 1; k >= 0 && ub1[us[k]] > b0; k--) n = us_put(o, n, us[k]);
+    return n;
+}
+static int upl_free_lo(void) {                 /* lowest free slot below upl_hi, -1: none */
+    for (int w = 0; w * 32 < upl_hi; w++)
+        if (~uu[w]) { const int i = w * 32 + __builtin_ctz(~uu[w]); return i < upl_hi ? i : -1; }
+    return -1;
+}
 /* vfm: free views (upl < 0, no DT) below nviews, bit per view index: lowest-index reuse without scanning views[] */
 static uint32_t vfm[(VIEW_MAX + 31) / 32];
 static inline void vfm_put(const view_t *v, int free_) {
@@ -300,7 +368,7 @@ static void view_drop_vram(view_t *v) {
     if (!v->dt && !v->borrow && v->vram) { vfree(v->vram, v->bytes, v->last_used); vram_tex -= v->bytes; }
     v->vram = NULL; v->bytes = 0; v->borrow = 0;
 }
-static void view_free(view_t *v) { view_drop_vram(v); view_unindex(v); memset(v, 0, sizeof *v); v->upl = -1; vfm_put(v, 1); }
+static void view_free(view_t *v) { if (v->upl >= 0 || v->dt) view_live--; view_drop_vram(v); view_unindex(v); memset(v, 0, sizeof *v); v->upl = -1; vfm_put(v, 1); }
 
 /* Native-leaf texture VRAM released by a GS overwrite, kept for a re-upload of the same record (the game uploads
  * the same asset to GS memory again: texture swapping, staging copies). Content-exact: key = record identity
@@ -341,7 +409,7 @@ static void park_free(int j) {
 }
 static int park_oldest(void) { int b = 0; for (int j = 1; j < npark; j++) if (park[j].tick < park[b].tick) b = j; return b; }
 static void park_put(const upl_t *U, uint32_t stamp) {
-    const pvtx_rec_t *R = &U->rc[U->vk];
+    const pvtx_rec_t *R = &U->r0[U->vk];
     if (npark == PARK_MAX) park_free(park_oldest());
     park_t *e = &park[npark++];
     e->p = U->vram; e->bytes = U->vbytes; e->toff = U->vtoff; e->stamp = stamp; e->tick = park_tick;
@@ -376,7 +444,9 @@ static void upl_release(int i) {
         if (U->inl) park_put(U, stamp);
         else { vfree(U->vram, U->vbytes, stamp); vram_tex -= U->vbytes; }
     }
-    free(U->cdat); memset(U, 0, sizeof *U); ub0[i] = ub1[i] = 0;
+    if (U->inl) rc_put(U->r0);
+    us_del(i);
+    free(U->cdat); memset(U, 0, sizeof *U); ub0[i] = ub1[i] = 0; upl_live--;
     while (upl_hi && !ub1[upl_hi - 1]) upl_hi--;
 }
 
@@ -427,6 +497,8 @@ static pvr_ptr_t vram_alloc(uint32_t bytes, int is_tex) {
      * retired frames (they come back from RAM), then any slot (a code page that leaves L2 comes back from the disc) */
     if (s && dc_cold_l2_release_idle && dc_cold_l2_release_idle(s)) s = vram_short(bytes);
     for (int tries = 0; s && tries < 4; tries++) { if (!tex_evict(s)) break; s = vram_short(bytes); }
+    /* then ANON pages in VRAM (raw tier): back into RAM frames (a frame each), before code pages that would come from the disc */
+    if (s && dc_vm_vraw_release && dc_vm_vraw_release(s)) s = vram_short(bytes);
     if (s && dc_cold_l2_release && dc_cold_l2_release(s)) s = vram_short(bytes);
     /* the bytes themselves still not free: frees waiting on this frame (a mid-frame flush; not for the margin alone) */
     if (s > VRAM_SLACK(bytes) && is_tex && vram_zq >= s - VRAM_SLACK(bytes) && vram_drain()) s = vram_short(bytes);
@@ -434,6 +506,7 @@ static pvr_ptr_t vram_alloc(uint32_t bytes, int is_tex) {
     pvr_ptr_t p = pvr_mem_malloc(bytes);   /* free >= bytes (+ margin unless s): fails only on fragmentation */
     if (!p) S.vram_kos++;
     while (!p && dc_cold_l2_release && dc_cold_l2_release(bytes)) if (!(p = pvr_mem_malloc(bytes))) S.vram_kos++;   /* fragmented: more L2 slots */
+    while (!p && dc_vm_vraw_release && dc_vm_vraw_release(bytes)) if (!(p = pvr_mem_malloc(bytes))) S.vram_kos++;   /* and raw-tier slots */
     for (int tries = 0; !p && tries < 4 && tex_evict(bytes); tries++) if (!(p = pvr_mem_malloc(bytes))) S.vram_kos++;
     if (!p && is_tex && vram_zq >= bytes && vram_drain() && !(p = pvr_mem_malloc(bytes))) S.vram_kos++;
     if (p) {
@@ -621,12 +694,13 @@ static int inl_identify(uint32_t bytes, const void *p, const pvn_blk_t **pB, con
 static void inl_attach(upl_t *U, const pvn_blk_t *B, const uint8_t *ba, uint32_t i, uint32_t j) {
     const pvtx_rec_t *rec = (const pvtx_rec_t *)(B + 1);
     uint64_t t0 = timer_ns_gettime64();
-    U->nr = (uint8_t)(j - i > 2 ? 2 : j - i);
-    memcpy(U->rc, &rec[i], U->nr * sizeof *rec);
-    U->r0 = U->rc; U->rdata = NULL; U->inl = 1; U->done = 1;
+    pvtx_rec_t *rc = rc_get();
+    U->nr = (uint8_t)(!rc ? 0 : j - i > 2 ? 2 : j - i);
+    if (rc) memcpy(rc, &rec[i], U->nr * sizeof *rec); else TS.inl_fail++;
+    U->r0 = rc; U->rdata = NULL; U->inl = 1; U->done = 1;
     U->id = ((uint64_t)rec[i].hhi << 32) | rec[i].hlo;
     for (uint32_t k = 0; k < U->nr; k++) {
-        const pvtx_rec_t *R = &U->rc[k];
+        const pvtx_rec_t *R = &U->r0[k];
         const uint8_t *d = ba + R->off;                  /* record data in the leaf */
         if (R->kind == PVTX_CLUT && !U->cdat && R->fmt && R->fmt <= 256) {
             if ((U->cdat = malloc(R->fmt * 4))) lrd(U->cdat, d, R->fmt * 4);
@@ -653,9 +727,9 @@ static int inl_same(const upl_t *O, const pvn_blk_t *B, const uint8_t *ba, uint3
     const pvtx_rec_t *rec = (const pvtx_rec_t *)(B + 1);
     const uint32_t nr = j - i > 2 ? 2 : j - i;
     int clut = 0, tex = 0;
-    if (!O->used || !O->inl || !O->done || O->nr != nr || memcmp(O->rc, &rec[i], nr * sizeof *rec)) return 0;
+    if (!O->used || !O->inl || !O->done || O->nr != nr || memcmp(O->r0, &rec[i], nr * sizeof *rec)) return 0;
     for (uint32_t k = 0; k < nr; k++) {
-        const pvtx_rec_t *R = &O->rc[k];
+        const pvtx_rec_t *R = &O->r0[k];
         const uint8_t *d = ba + R->off;
         if (R->kind == PVTX_CLUT && !clut && R->fmt && R->fmt <= 256) {
             uint32_t c[256];
@@ -684,12 +758,11 @@ static int tgt_overlaps_range(uint32_t b0, uint32_t b1);
 
 static void xfer_start(void) {   /* the begin of an IMAGE upload: overlapped uploads and DT bindings go, a new slot */
     const uint32_t dbp = xfer.b0, n1 = xfer.b1, bytes = xfer.bytes;
-    int slot = -1;
     xfer.u = -1; xfer.same = 0;
-    for (int i = 0; i < upl_hi; i++) {    /* replace same base, free overlapped older uploads */
-        if (!ub1[i]) { if (slot < 0) slot = i; continue; }
-        if (dbp < ub1[i] && ub0[i] < n1) { upl_release(i); if (slot < 0) slot = i; }
-    }
+    const int no = us_overlap(dbp, n1, uo);  /* replace same base, free overlapped older uploads */
+    int slot = upl_free_lo();                /* lowest slot free or freed here, as the scan took it */
+    if (no && (slot < 0 || uo[0] < slot)) slot = uo[0];
+    for (int k = 0; k < no; k++) upl_release(uo[k]);
     if (slot < 0 && upl_hi < UPL_MAX) slot = upl_hi;   /* lowest free slot: all from upl_hi up are free */
     DT_EACH(k)                             /* DT bindings overwritten by an IMAGE upload */
         if (views[k].tbp0 < n1 && dbp < views[k].tbp0 + views[k].blocks) view_free(&views[k]);
@@ -699,7 +772,10 @@ static void xfer_start(void) {   /* the begin of an IMAGE upload: overlapped upl
     upl[slot].bytes = bytes; upl[slot].dbp = dbp; upl[slot].seq = ++upl_seq;
     upl[slot].rrw = (uint16_t)xfer.rrw; upl[slot].rrh = (uint16_t)xfer.rrh; upl[slot].psm = (uint8_t)xfer.psm; upl[slot].used = 1;
     ub0[slot] = (uint16_t)dbp; ub1[slot] = (uint16_t)(n1 < 0xFFFF ? n1 : 0xFFFF);
+    us_add(slot);
     if (slot >= upl_hi) upl_hi = slot + 1;
+    if (++upl_live > upl_peak) upl_peak = upl_live;
+    if (upl_hi > upl_hi_peak) upl_hi_peak = (uint16_t)upl_hi;
     xfer.u = slot; xfer.got = 0; xfer.total = bytes;
     pvr_hash_init(&xfer.hs, bytes);
 }
@@ -716,11 +792,12 @@ static void xfer_begin(void) {
     uint32_t n1 = dbp + (bytes + 255) / 256;
     xfer.b0 = dbp; xfer.b1 = n1; xfer.bytes = bytes; xfer.rrw = rrw; xfer.rrh = rrh; xfer.psm = dpsm;
     int cand = -1;
-    for (int i = 0; i < upl_hi; i++) {       /* the one overlapped upload, a native leaf of the same geometry */
-        if (!ub1[i] || !(dbp < ub1[i] && ub0[i] < n1)) continue;
-        const upl_t *O = &upl[i];
-        if (cand >= 0 || !O->inl || !O->done || O->dbp != dbp || O->bytes != bytes || O->rrw != rrw || O->rrh != rrh || O->psm != dpsm) { cand = -1; break; }
-        cand = i;
+    {   /* the one overlapped upload (us[] run of length 1), a native leaf of the same geometry */
+        const int k = us_lt(n1) - 1;
+        if (k >= 0 && ub1[us[k]] > dbp && !(k >= 1 && ub1[us[k - 1]] > dbp)) {
+            const upl_t *O = &upl[us[k]];
+            if (O->inl && O->done && O->dbp == dbp && O->bytes == bytes && O->rrw == rrw && O->rrh == rrh && O->psm == dpsm) cand = us[k];
+        }
     }
     if (cand >= 0) DT_EACH(k) if (views[k].tbp0 < n1 && dbp < views[k].tbp0 + views[k].blocks) { cand = -1; break; }
     if (cand >= 0 && !tgt_overlaps_range(dbp, n1)) { xfer.u = cand; xfer.same = 1; xfer.got = 0; xfer.total = bytes; return; }
@@ -760,8 +837,8 @@ static void xfer_feed(const void *p, uint32_t n) {
 
 /* ---------------- CLUT / palette banks ---------------- */
 static int clut_upl(uint32_t cbp, uint32_t cpsm) {   /* complete CLUT-sized upload at CBP with a PSM matching CPSM */
-    for (int i = 0; i < upl_hi; i++)
-        if (ub0[i] == cbp && ub1[i] && upl[i].done && (cpsm == 0 ? upl[i].psm == 0 : upl[i].psm == 2 || upl[i].psm == 10) && upl[i].rrw * upl[i].rrh <= 256) return i;
+    const int i = us_start(cbp);                     /* the only live upload starting at CBP */
+    if (i >= 0 && upl[i].done && (cpsm == 0 ? upl[i].psm == 0 : upl[i].psm == 2 || upl[i].psm == 10) && upl[i].rrw * upl[i].rrh <= 256) return i;
     return -1;
 }
 static const pvtx_rec_t *rec_clut(const upl_t *U) {
@@ -865,10 +942,11 @@ static int view_load(view_t *V) {
                 uint32_t nb = (c->flags & PVTX_FL_BANDS) >> 4, step = (U->bytes + 255) / 256, ok = 1;
                 for (uint32_t b = 1; b <= nb && ok; b++) {
                     int f = 0;
-                    for (int i = 0; i < upl_hi && !f; i++) {
-                        const upl_t *B = &upl[i];
-                        if (!B->used || !B->done || B->dbp != U->dbp + b * step || !B->r0) continue;
-                        for (uint32_t q = 0; q < B->nr; q++) if (B->r0[q].kind == PVTX_KNOWN && B->r0[q].aux == c->hlo) f = 1;
+                    const int bi = us_start(U->dbp + b * step);   /* the only live upload starting there */
+                    if (bi >= 0) {
+                        const upl_t *B = &upl[bi];
+                        if (B->done && B->r0)
+                            for (uint32_t q = 0; q < B->nr; q++) if (B->r0[q].kind == PVTX_KNOWN && B->r0[q].aux == c->hlo) f = 1;
                     }
                     ok = f;
                 }
@@ -914,8 +992,7 @@ static view_t *view_get(uint32_t tbp0, unsigned psm, unsigned tw, unsigned th, i
     if (!baked && !v) DT_EACH(i)                             /* DT binding by block address (any PSM/size) */
         if (views[i].tbp0 == tbp0) { S.hits++; return &views[i]; }
     int ui = -1; uint32_t px = 0, py = 0;
-    for (int i = 0; i < upl_hi; i++) {
-        if (tbp0 < ub0[i] || tbp0 >= ub1[i]) continue;
+    for (int i = us_at(tbp0); i >= 0; ) {                    /* the only live upload holding TBP0 */
         uint32_t ofs = tbp0 - upl[i].dbp;
         if (ofs) {   /* texture inside a larger upload: page granular offset only */
             unsigned bpp = psm_bpp(upl[i].psm), pw = bpp == 4 ? 128 : bpp == 8 ? 128 : 64, ph = bpp == 4 ? 128 : bpp == 8 ? 64 : (bpp == 32 ? 32 : 64);
@@ -936,6 +1013,7 @@ static view_t *view_get(uint32_t tbp0, unsigned psm, unsigned tw, unsigned th, i
         }
         if (!v) { warn_once(13, "view table full"); return NULL; }
         vfm_put(v, 0);
+        if (++view_live > view_peak) view_peak = view_live;
         memset(v, 0, sizeof *v);
         v->upl = ui; v->px = px; v->py = py; v->psm = psm; v->tw = tw; v->th = th; v->tbp0 = tbp0; v->w = 1u << tw; v->h = 1u << th;
         v->baked = baked; v->cbp = cbp; v->csa = csa; v->cpsm = cpsm; v->cseq = cseq;
@@ -961,6 +1039,7 @@ int dc_gs_pvr_bind_dt_uv(uint32_t tbp0, uint32_t blocks, const dc_tex *t, float 
     v = vfm_first();
     if (!v) { if (nviews >= VIEW_MAX) return -1; v = &views[nviews++]; }
     vfm_put(v, 0);
+    if (++view_live > view_peak) view_peak = view_live;
     memset(v, 0, sizeof *v);
     v->upl = -1; v->tbp0 = tbp0; v->blocks = blocks ? blocks : 1; v->dt = t; v->w = t->w; v->h = t->h; v->state = 1;
     v->vram = t->vram; v->alpha = ((t->pvr_type >> 27) & 7) != 1;
@@ -971,7 +1050,7 @@ int dc_gs_pvr_bind_dt_uv(uint32_t tbp0, uint32_t blocks, const dc_tex *t, float 
 }
 void dc_gs_pvr_unbind(uint32_t tbp0) {
     VU_SCLOSE();
-    DT_EACH(i) if (views[i].tbp0 == tbp0) { view_unindex(&views[i]); memset(&views[i], 0, sizeof views[i]); views[i].upl = -1; vfm_put(&views[i], 1); }
+    DT_EACH(i) if (views[i].tbp0 == tbp0) { view_live--; view_unindex(&views[i]); memset(&views[i], 0, sizeof views[i]); views[i].upl = -1; vfm_put(&views[i], 1); }
     dirty = 1;
 }
 
@@ -1005,12 +1084,20 @@ static int nseg, cur_seg = -1;
 static uint32_t lserial[TA_NLISTS];
 
 static uint32_t pow2_at_least(uint32_t v) { uint32_t p = 8; while (p < v) p <<= 1; return p; }
-/* Screen-class targets share one pair of 1024x512 capture buffers: a capture is only needed inside the frame that
- * made it (the displayed scene renders to the framebuffer), and renders of consecutive frames are serialized. */
+/* Screen-class targets share one pair of capture buffers: a capture is only needed inside the frame that made it (the
+ * displayed scene renders to the framebuffer), and renders of consecutive frames are serialized. A capture is the
+ * 640x480 render area only (600 KiB, render pitch 640 pixels) and is sampled as a stride texture (PVR_TXRFMT_X32_STRIDE,
+ * TEXTURE_MODULO = 640 / 32, the only stride width in use): texture size and UVs stay 1024x512 as for the former
+ * 1024x512 buffers (1 MiB each; the 384 columns / 32 rows outside the render area were never written). Offscreen
+ * targets keep power-of-two buffers. */
+#define SCR_STRIDE 640u
 static pvr_ptr_t scr_buf[2];
 static uint32_t scr_stamp[2];
 static inline pvr_ptr_t *tgt_bufp(tgt_t *T, int k) { return T->screen ? &scr_buf[k] : &T->buf[k]; }
 static inline uint32_t *tgt_stampp(tgt_t *T, int k) { return T->screen ? &scr_stamp[k] : &T->stamp[k]; }
+static inline uint32_t tgt_pitch(const tgt_t *T) { return T->screen ? SCR_STRIDE : T->tw; }             /* render pitch, px */
+static inline uint32_t tgt_bytes(const tgt_t *T) { return T->screen ? SCR_STRIDE * T->ph * 2 : T->tw * T->th * 2; }
+static inline uint32_t tgt_txfmt(const tgt_t *T) { return PVR_TXRFMT_RGB565 | PVR_TXRFMT_NONTWIDDLED | (T->screen ? PVR_TXRFMT_X32_STRIDE : 0); }
 
 static void tgt_geometry(tgt_t *T) {
     if (T->screen) {
@@ -1061,7 +1148,7 @@ static int tgt_get(uint32_t fbp, uint32_t fbw, uint32_t psm) {
  * src/mem/dc_cold.c); tgt_buf makes it again when a scene needs it, and scr_idle_ms doubles (no ping-pong).
  * g55 Dragon Road: two background copies at the start of play made the 2nd 1 MiB buffer, then unused but kept - L2
  * code slots 18+32 -> 18+13, 14 disc page-ins/s. */
-static inline uint32_t scr_bytes(void) { return 1024u * 512u * 2u; }   /* tgt_geometry: screen 640x480 -> 1024x512 16-bit */
+static inline uint32_t scr_bytes(void) { return SCR_STRIDE * 480u * 2u; }   /* = tgt_bytes() of a screen target: 640x480 stride buffer, 614400 B */
 static uint32_t scr_seen[2], scr_ms[2], scr_idle_ms = 3000, scr_freed;
 /* screen buffer k holds the newest content of a used screen target other than `self`, or a screen scene is open */
 static int scr_held(int k, int self) {
@@ -1084,7 +1171,7 @@ static void scr_idle_free(void) {
 static int tgt_buf(tgt_t *T, int k) {
     pvr_ptr_t *p = tgt_bufp(T, k);
     if (*p) return 1;
-    *p = vram_alloc(T->tw * T->th * 2, 0);
+    *p = vram_alloc(tgt_bytes(T), 0);
     if (!*p) { warn_once(22, "PVR VRAM exhausted for render target"); return 0; }
     if (T->screen && scr_freed && scr_idle_ms < 192000) scr_idle_ms *= 2;
     return 1;
@@ -1196,7 +1283,9 @@ static int seg_ensure(int ti, int clear) {
         T->open = si; T->nscenes++;
         /* GS memory under the target is overwritten: textures uploaded there are gone */
         uint32_t b0, b1; tgt_range(T, &b0, &b1);
-        for (int i = 0; i < upl_hi; i++) if (ub1[i] && ub0[i] >= b0 && ub0[i] < b1) upl_release(i);
+        int no = 0;                                   /* uploads starting in [b0, b1): one us[] run, ascending slot */
+        for (int k = us_lt(b0), e = us_lt(b1); k < e; k++) no = us_put(uo, no, us[k]);
+        for (int k = 0; k < no; k++) upl_release(uo[k]);
     }
     cur_seg = nseg++;
     seg_scn[cur_seg] = si;
@@ -1215,7 +1304,7 @@ static void emit_bg(int si) {
     pvr_ptr_t src = *tgt_bufp(T, s->src);
     if (!src || !ta_avail(TA_OP, 5)) return;              /* header + 4 vertices, never a partial strip */
     pvr_poly_cxt_t cx; pvr_poly_hdr_t h;
-    pvr_poly_cxt_txr(&cx, PVR_LIST_OP_POLY, PVR_TXRFMT_RGB565 | PVR_TXRFMT_NONTWIDDLED, T->tw, T->th, src, PVR_FILTER_NEAREST);
+    pvr_poly_cxt_txr(&cx, PVR_LIST_OP_POLY, tgt_txfmt(T), T->tw, T->th, src, PVR_FILTER_NEAREST);
     cx.gen.culling = PVR_CULLING_NONE;
     cx.depth.comparison = PVR_DEPTHCMP_ALWAYS; cx.depth.write = PVR_DEPTHWRITE_DISABLE;
     cx.txr.env = PVR_TXRENV_REPLACE;
@@ -1471,7 +1560,7 @@ static void build_full(void) {
             if (TT->latest < 0) { warn_once(27, "sampled render target has no content (previous frame / dropped)"); S.no_tex++; cur.ok = 0; return; }
             TT->sampled = 1; *tgt_stampp(TT, TT->latest) = frame_no;
             tex_ptr = *tgt_bufp(TT, TT->latest); tex_w = TT->tw; tex_h = TT->th;
-            tex_fmt = PVR_TXRFMT_RGB565 | PVR_TXRFMT_NONTWIDDLED; tex_alpha = 0;
+            tex_fmt = tgt_txfmt(TT); tex_alpha = 0;
             cur.ua = (float)(1u << tw) * TT->sx / TT->tw; cur.ub = ox * TT->sx / TT->tw;
             cur.va = (float)(1u << th) * TT->sy / TT->th; cur.vb = oy * TT->sy / TT->th;
             cur.ufac = 1.0f / (16.0f * (1u << tw)); cur.vfac = 1.0f / (16.0f * (1u << th));
@@ -2349,7 +2438,8 @@ void dc_gs_pvr_report(void) {
            "pvrtex xfers %u (%u B, hash %u us) tex %u clut %u miss %u (view %u clut %u) pal steal %u full %u dma %u sq %u (%u B, %u us) | "
            "pvn %u (%u B, %u us) stub %u bad %u vram %u fail %u reuse %u (%u B) park %u drop %u | "
            "TA pool %u KiB (frame %u, peak %u) flush scn %u pool %u (split strips %u) | stream: spills %u scenes %u (%u KiB) present %u, scene peak %u B (vbuf %u, used max %u) zq wait %u force %u, flush vram %u | "
-           "alpha test -> OP %u states, PT kept %u, PT lock %u, T4 baked %u | DISPFB writes %u chg %u tick %u, empty flips %u, local->local %u\n",
+           "alpha test -> OP %u states, PT kept %u, PT lock %u, T4 baked %u | DISPFB writes %u chg %u tick %u, empty flips %u, local->local %u | "
+           "tables: upl live %u peak %u (hi %u, max %u) views live %u peak %u (n %u, max %u) rc live %u peak %u (max %u) ovf %u\n",
            S.frames, S.prims, S.verts, S.fastv, U_(S.fast_ns / 1000), U_(gs_pvr_stats.entries[0]), U_(gs_pvr_stats.entries[1]), U_(gs_pvr_stats.entries[2]), U_(ta_ovf),
            S.scenes, S.rtt_scenes, S.bgcopy, S.flat_bg, S.clear_only, S.promoted, S.zfit, S.off_target, S.no_tex,
            S.uploads, S.upl_bytes, S.baked, S.hits, S.pal_new, S.pal_hit,
@@ -2362,7 +2452,9 @@ void dc_gs_pvr_report(void) {
            U_(TS.inl_reuse), U_(TS.inl_reuse_bytes), U_(TS.inl_park), U_(TS.inl_drop),
            U_(TA_NCHUNKS * TA_CHUNK * 32 / 1024), U_(ta_last.chunks * TA_CHUNK * 32 / 1024), U_(ta_peak * TA_CHUNK * 32 / 1024),
            S.flush_scn, S.flush_pool, S.flush_split, S.spills, S.strm_scenes, S.strm_kib, S.present, U_(ta_last.scene_peak), U_(DC_GS_PVR_VBUF), U_(st.vtx_buffer_used_max), S.zq_wait, S.zq_force, S.flush_vram,
-           S.pt_op, S.pt_keep, S.pt_lock, S.t4baked, S.dispfb_w, S.dispfb_chg, S.dispfb_tick, S.flip_empty, S.l2l);
+           S.pt_op, S.pt_keep, S.pt_lock, S.t4baked, S.dispfb_w, S.dispfb_chg, S.dispfb_tick, S.flip_empty, S.l2l,
+           U_(upl_live), U_(upl_peak), U_(upl_hi_peak), U_(UPL_MAX), U_(view_live), U_(view_peak), U_(nviews), U_(VIEW_MAX),
+           U_(rc_live), U_(rc_peak), U_(RC_MAX), U_(rc_ovf));
     dc_gfx_report();
 #ifdef GS_PVR_VUSTATS
     printf("GS-PVR VU: begin refused tag %u room %u zhazard %u off-target %u amin %u | begin strip %u fan %u, dirty at begin "
@@ -2376,6 +2468,7 @@ static int scene_cmp_order(const void *a, const void *b) { return scn[*(const in
 /* Submit the sealed scenes of the batch in seal order. Returns 1 when one went to the framebuffer. */
 static int batch_submit(void) {
     int ord[SCN_MAX], n = 0, on_screen = 0;
+    PVR_SET(PVR_TEXTURE_MODULO, SCR_STRIDE / 32);   /* captures' stride (every frame: a PVR re-init by another user resets it) */
     for (int si = 0; si < nscn; si++) if (!scn[si].drop && scn[si].order > 0 && !scn[si].sent) ord[n++] = si;
     qsort(ord, n, sizeof ord[0], scene_cmp_order);
     for (int k = 0; k < n; k++) {
@@ -2384,7 +2477,7 @@ static int batch_submit(void) {
         for (int j = 0; j < nseg; j++) if (seg_scn[j] == si) sg[ns++] = segs[j];
         tgt_t *T = &tg[scn[si].tgt];
         if (scn[si].to_fb) { ta_scene(NULL, 0, 0, 0, sg, ns); on_screen = 1; }
-        else { ta_scene(*tgt_bufp(T, scn[si].dst), T->pw, T->ph, T->tw, sg, ns); S.rtt_scenes++; }
+        else { ta_scene(*tgt_bufp(T, scn[si].dst), T->pw, T->ph, tgt_pitch(T), sg, ns); S.rtt_scenes++; }
         S.scenes++; S.frame_scenes++;
     }
     return on_screen;
@@ -2495,10 +2588,10 @@ static int list_spill(void) {
         for (int q = 0; q < no; q++) {
             int k = ord[q]; ta_seg_t g2[SEG_MAX]; uint32_t n2 = seg_ranges(k, g2); tgt_t *U = &tg[scn[k].tgt];
             if (scn[k].to_fb) ta_scene(NULL, 0, 0, 0, g2, n2);
-            else { ta_scene(*tgt_bufp(U, scn[k].dst), U->pw, U->ph, U->tw, g2, n2); S.rtt_scenes++; }
+            else { ta_scene(*tgt_bufp(U, scn[k].dst), U->pw, U->ph, tgt_pitch(U), g2, n2); S.rtt_scenes++; }
             scn[k].sent = 1; S.scenes++; S.frame_scenes++;
         }
-        ta_open(*tgt_bufp(T, s->dst), T->pw, T->ph, T->tw);
+        ta_open(*tgt_bufp(T, s->dst), T->pw, T->ph, tgt_pitch(T));
         strm = si; strm_l = l; strm_bytes = 0; S.strm_scenes++;
     }
     strm_bytes += ta_send_list(l, sg, ns, 1);
@@ -2567,6 +2660,7 @@ void dc_gs_pvr_flip(void) {
     scr_idle_free();
     zq_reap();
     vram_snap();
+    if (dc_vm_vraw_grow && dc_vm_vraw_grow(av_snap)) vram_snap();   /* first the ANON pages the codec refuses (src/mem/dc_vmem.c raw tier) */
     if (dc_cold_l2_grow && dc_cold_l2_grow(av_snap)) vram_snap();   /* free VRAM above a margin -> code-page cache (src/mem/dc_cold.c) */
     S.frames++;
     if (S.frames % REPORT_FRAMES == 0) dc_gs_pvr_report();
@@ -2662,6 +2756,7 @@ int dc_gs_pvr_init(void) {
     }
     pvr_set_pal_format(PVR_PAL_ARGB8888);
     PVR_SET(PVR_PT_ALPHA_REF, 0x80);
+    PVR_SET(PVR_TEXTURE_MODULO, SCR_STRIDE / 32);   /* screen captures: stride textures (also set per batch_submit) */
     pvr_set_zclip(0.0f);               /* background depth below every mapped z (>= ZMIN) */
     for (int i = 0; i < VIEW_MAX; i++) views[i].upl = -1;
     for (int i = 0; i < 256; i++) c8lut[i] = i >= 128 ? 255 : (uint8_t)(i * 2);

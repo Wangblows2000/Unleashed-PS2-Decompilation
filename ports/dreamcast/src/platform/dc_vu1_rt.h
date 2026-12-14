@@ -28,20 +28,29 @@ static inline float vu_div(float a, float b) {
 }
 static inline float vu_atan2d(float y, float x) { return x == 0.0f ? (y >= 0 ? 1.57079633f : -1.57079633f) : atanf(y / x); }
 
-/* FTOI: truncate toward zero, saturate to int32; result bits stored in a vf lane. */
+/* FTOI: truncate toward zero, saturate to int32; result bits stored in a vf lane.  SH-4: FTRC saturates the same way
+ * (>= 2^31 and +inf -> 0x7FFFFFFF, <= -2^31 and -inf -> 0x80000000; NaN -> 0x80000000, what the C form's FTRC gives
+ * it too), and FSTS moves FPUL's bits straight into the lane: 3 instructions instead of two compare / branch pairs
+ * against literal-pool constants and an FPUL -> integer -> FPUL round trip (8 per vertex in the skinned programs). */
 static inline float vu_ftoi(float x, float sc) {
-    float y = x * sc; int32_t i;
+    float y = x * sc;
+#ifdef DC_VU_SH4
+    float r;
+    __asm__("ftrc %1,fpul\n\tfsts fpul,%0" : "=f"(r) : "f"(y) : "fpul");
+    return r;
+#else
+    int32_t i;
     if (y >= 2147483648.0f) i = 0x7FFFFFFF; else if (y <= -2147483648.0f) i = (int32_t)0x80000000; else i = (int32_t)y;
     return vu_u2f((uint32_t)i);
+#endif
 }
 
 /* MAC flag (VU manual / PCSX2 VU_MAC_UPDATE layout): Z bits 0-3, S 4-7, U 8-11, O 12-15; lane x = highest bit of each
- * nibble (Zx = bit 3, Sx = bit 7).  U is not reproduced (SH-4 DN flush); O only for inf results (RZ yields MAXF). */
+ * nibble (Zx = bit 3, Sx = bit 7).  U is not reproduced (SH-4 DN flush); O only for inf results (RZ yields MAXF).
+ * Branch-free (exponent field 0 -> Z, all ones -> O; the same bits as testing the 8-bit exponent). */
 static inline uint32_t vu_mac1(float f, int c) {
-    uint32_t u = vu_f2u(f), e = (u >> 23) & 255, b = 3u - (uint32_t)c, m = (u >> 31) << (4 + b);
-    if (e == 0) m |= 1u << b;
-    else if (e == 255) m |= 1u << (12 + b);
-    return m;
+    const uint32_t u = vu_f2u(f), e = u & 0x7F800000u, b = 3u - (uint32_t)c;
+    return (u >> 31) << (4 + b) | (uint32_t)(e == 0u) << b | (uint32_t)(e == 0x7F800000u) << (12 + b);
 }
 static inline uint32_t vu_mac4(float x, float y, float z, float w, unsigned mask) {
     uint32_t m = 0;
