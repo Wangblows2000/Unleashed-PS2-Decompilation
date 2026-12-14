@@ -301,8 +301,8 @@ Main RAM behind the skipped features (2026-12-09, for the 16 MiB fit, docs/MEMOR
 ## Hardware ledger
 | PS2 operation | Replacement | DC hardware | Status | Differences | Evidence |
 |---|---|---|---|---|---|
-| GIF PACKED/REGLIST/IMAGE parsing | stateful parser; register ids decoded once per tag | SH-4 | done | none known | pvrtest cells, both runs 12/12 |
-| GS vertex kick (strips, lists, fans, sprites, lines, points) | fast path for PACKED {RGBAQ,ST,UV,FOG}+XYZ(F)2 strips/lists and sprites (`PF_SPR`: a pair -> emit_sprite's 4-vertex strip, z / colour / fog of the second vertex; states that can make a clear piece, OP untextured no-depth-test no-fog, stay generic), written straight into the arena with MOVCA; untextured {ST,RGBAQ} strips (`PF_ST0`, the VU1 mesh layout when the direct TA path does not take the packet; VU1 agent, 2026-12-08); generic path for the rest | SH-4 -> RAM arena | done | the fast path starts a new strip only with >= 3 non-ADC vertices in the tag (otherwise generic path, same output) | bench below; 3-vertex-strip microbench |
+| GIF PACKED/REGLIST/IMAGE parsing | stateful parser; register ids decoded once per tag; A+D-only tags written in the tag loop, keeping the previous layout (the vertex tag after its state tag decodes nothing); A+D / REGLIST writes gs_write would ignore (SETR-only register rewritten with its value, register without a case) dropped before the call (i14) | SH-4 | done | none known | pvrtest cells, both runs 12/12; vstress i14 below |
+| GS vertex kick (strips, lists, fans, sprites, lines, points) | fast path for PACKED {RGBAQ,ST,UV,FOG}+XYZ(F)2 strips/lists and sprites (`PF_SPR`: a pair -> emit_sprite's 4-vertex strip, z / colour / fog of the second vertex; states that can make a clear piece, OP untextured no-depth-test no-fog, stay generic), written straight into the arena with MOVCA; untextured {ST,RGBAQ} strips (`PF_ST0`, the VU1 mesh layout when the direct TA path does not take the packet; VU1 agent, 2026-12-08); generic path for the rest. i14: a dirty state at a fast-layout group is built there and the run goes fast when its first primitive is drawn (no GS history, closing vertex without ADC, no alpha lock); an off-target state (policy drop, no target) skips all but the tag's last group (GS history only, `off_run`); depth fit of a fast run: zfit_batch, or the per-vertex samples replayed (`zfit_replay`) when the batch could differ | SH-4 -> RAM arena | done | the fast path starts a new strip only with >= 3 non-ADC vertices in the tag (otherwise generic path, same output) | bench below; 3-vertex-strip microbench; vstress i14 below |
 | GS draw state (TEX0/ALPHA/TEST/FRAME...) | TA polygon header per state; re-sending an unchanged register keeps the header | TA header | done | | kind 3 bench: 6 headers for 750 strips |
 | GIF -> GS transfer (PATH3) | shared chunked TA pool, one TA DMA per run of pool-contiguous chunks at flip (or mid-frame batch flush when the pool / scene table is full); SQ fallback | DMAC ch2 -> TA FIFO | done | a flushed batch loses depth continuity | submit 56-120 us/frame (DMA) vs 190-873 us (SQ); `pvrtest_flush` 12/12 with 5 flushes per frame |
 | GS primitive order | in-list order kept, TR autosort off (presort); no-depth-test prims after TR/PT are promoted to TR/PT so 2D layering survives OP->PT->TR list order | ISP/TSP | done | promoted OP prims are drawn with ONE/ZERO in TR | cell (3,2) |
@@ -827,6 +827,34 @@ Screenshots (`build-pvr/stress/run_<run>/ram_<phase>006.png`; game data, git-ign
     0 / 114. vstress b23 vs memo + trim: counts and GS-PVR lines identical in every phase.
   - vstress terrain 60.1 -> 54.5 ms, objects 93.1 -> 91.5 ms, 1x 153.6 -> 146.1 ms, 4x 639.7 -> 610.3 ms.
   - SPROF: terrain fan begin 17.1 -> 5.6 us; phase 0 strip begin 3,048 -> 2,760 ns, strip end 1,264 -> 1,117 ns.
+
+### GS parser fast paths (i14, package D, 2026-12-14, emulator)
+- Dirty state at a fast-layout group (`fast_pre` / `fast_build`): vertex_kick's vq_sync + strip_end + build_state done
+  at the group. The run then opens its primitive (list_ready / strip_begin) before its vertices, which the generic path
+  does at the first drawn primitive, so only when that is the run's first primitive: vn 0, closing vertex (strip /
+  list: third, sprite: second) without ADC, no avmin. Before, every packet that set PRIM in its tag sent its first
+  vertices (a strip's three) through vertex_kick.
+- Depth fit (`zfit_run`): zfit_batch from a fast run's merged extremes equals the per-vertex fit except when it would
+  solve and fail on b (an intermediate per-vertex solve may succeed: vu_zmerge's hazard). That case now replays the
+  run's samples through zfit_sample (Q of the group's last ST, Z of its XYZ), so fast mode-2 runs are exact, clean or
+  dirty. Only the `zfit` counter (solves) can differ.
+- A+D: an A+D-only tag (PACKED, NREG 1, REGS 0xE) is written in the tag loop and leaves `gif`'s layout alone (the
+  stream alternates state and vertex tags: each vertex tag decoded its layout again). `gs_write_ad` (A+D and REGLIST):
+  `gw_reg` gives the gs word of a SETR-only register (equal value: no call) or GW_NOP (no case in gs_write).
+- Off-target (`off_run`): cur.ok 0, no avmin: k = groups - 1 vertices only shift zero vertices through the GS history
+  and count S.off_target; the last group goes generic (its register writes).
+- view_get / view_free / bind_dt clear the view with `ZCLEAR` (memset + compiler barrier): GCC trimmed the memset head
+  the field stores overwrite, and the unaligned remainder became an SH-4 byte loop (g97 DR: view_get 36 of its 71
+  samples on that line).
+- vstress (laptop, `build-zam/t14_local.sh`, vs b105's gs_pvr.c, same tree): 0 differing pixels in all 7 phases of
+  the huge-pool and stock builds; prims, verts, flushes and scene peaks equal; fast vertices +10,798 (phase 6). Phase 6
+  (1x through the GS parser) 147.95 -> 146.75 ms, stock 148.09 -> 146.89; phases 0-5 -0.02 to -0.2 ms.
+- Test variants (not in the tree): replay and batch both computed on every mode-2 fast run, 38,473 runs: replayed zc
+  = batched zc on every non-hazard run, 0 hazard runs. Every packet split into 3-quadword pieces (tags, A+D tags and
+  groups across packet ends): i14 = b105 under the same split, 0 px, all counters equal.
+- Open (b105 behaviour, not from i14): under that split the vertex count differs from the unsplit run (phase 3
+  1,920,032 -> 1,920,002, 0 px in the huge pool; the stock pool's flush points move), so the fast path and the
+  generic path do not write the same TA vertices in some ADC / strip-restart case.
 
 ## Open issues
 - Stress stg031 band (resolved 2026-12-09, harness fault, not the backend): `tests/stress` accepted screen

@@ -339,13 +339,16 @@ static unsigned psm_bpp(unsigned psm) {
     switch (psm) { case 0: return 32; case 1: return 24; case 2: case 10: return 16; case 0x13: return 8; case 0x14: return 4; }
     return 0;
 }
+/* Whole-struct clear followed by field stores: the barrier keeps GCC from trimming the memset head the stores overwrite
+ * (a clear from an unaligned offset becomes an SH-4 byte loop: g97 Dragon Road, view_get + view_free ~0.3 ms per frame) */
+#define ZCLEAR(P) do { memset((P), 0, sizeof *(P)); __asm__ volatile("" ::: "memory"); } while (0)
 static uint32_t bs_epoch;
 static void view_drop_vram(view_t *v) {
     bs_epoch++;
     if (!v->dt && !v->borrow && v->vram) { vfree(v->vram, v->bytes, v->last_used); vram_tex -= v->bytes; }
     v->vram = NULL; v->bytes = 0; v->borrow = 0;
 }
-static void view_free(view_t *v) { if (v->upl >= 0 || v->dt) view_live--; view_drop_vram(v); view_unindex(v); memset(v, 0, sizeof *v); v->upl = -1; vfm_put(v, 1); }
+static void view_free(view_t *v) { if (v->upl >= 0 || v->dt) view_live--; view_drop_vram(v); view_unindex(v); ZCLEAR(v); v->upl = -1; vfm_put(v, 1); }
 
 /* Native-leaf texture VRAM released by a GS overwrite, kept for a re-upload of the same record (the game uploads
  * the same asset to GS memory again: texture swapping, staging copies). Content-exact: key = record identity
@@ -1100,7 +1103,7 @@ static view_t *view_get(uint32_t tbp0, unsigned psm, unsigned tw, unsigned th, i
         if (!v) { warn_once(13, "view table full"); return NULL; }
         vfm_put(v, 0);
         if (++view_live > view_peak) view_peak = view_live;
-        memset(v, 0, sizeof *v);
+        ZCLEAR(v);
         v->upl = ui; v->px = px; v->py = py; v->psm = psm; v->tw = tw; v->th = th; v->tbp0 = tbp0; v->w = 1u << tw; v->h = 1u << th;
         v->baked = baked; v->cbp = cbp; v->csa = csa; v->cpsm = cpsm; v->cseq = cseq;
         view_link(v);
@@ -1126,7 +1129,7 @@ int dc_gs_pvr_bind_dt_uv(uint32_t tbp0, uint32_t blocks, const dc_tex *t, float 
     if (!v) { if (nviews >= VIEW_MAX) return -1; v = &views[nviews++]; }
     vfm_put(v, 0);
     if (++view_live > view_peak) view_peak = view_live;
-    memset(v, 0, sizeof *v);
+    ZCLEAR(v);
     v->upl = -1; v->tbp0 = tbp0; v->blocks = blocks ? blocks : 1; v->dt = t; v->w = t->w; v->h = t->h; v->state = 1;
     v->vram = t->vram; v->alpha = ((t->pvr_type >> 27) & 7) != 1;
     if (us > 0.0f && vs > 0.0f) { v->dus = us; v->dvs = vs; }
@@ -1901,6 +1904,21 @@ static inline void vq_sync(void) {
     vq_end = 0;
 }
 static void prim_reset(void) { strip_end(); vn = 0; vq_end = 0; }
+/* vertex_kick for k off-target vertices (cur.ok 0, cur.avmin 0: nothing drawn, nv all zero): the GS history only */
+static const pv_t pv_zero;
+static __attribute__((noinline)) void off_run(uint32_t type, uint32_t k) {
+    vq_sync();
+    S.off_target += k;
+    for (; k; k--)
+        switch (type) {
+        case 1: case 6: vq[vn++] = pv_zero; if (vn == 2) vn = 0; break;
+        case 2: if (vn < 2) vq[vn++] = pv_zero; else { vq[0] = vq[1]; vq[1] = pv_zero; } break;
+        case 3: vq[vn++] = pv_zero; if (vn == 3) vn = 0; break;
+        case 4: if (vn < 3) vq[vn++] = pv_zero; else { vq[0] = vq[1]; vq[1] = vq[2]; vq[2] = pv_zero; } if (vn == 3) strip_end(); break;
+        case 5: if (vn < 3) vq[vn++] = pv_zero; else { vq[1] = vq[2]; vq[2] = pv_zero; } break;
+        default: break;
+        }
+}
 
 static void vertex_kick(uint32_t X, uint32_t Y, uint32_t Z, uint32_t F, int draw) {
     vq_sync();
@@ -1989,6 +2007,23 @@ static void gs_write(unsigned reg, uint64_t v) {
     default: break;   /* TEXFLUSH, TEXA/DTHE/COLCLAMP/PABE/FBA, SIGNAL/FINISH/LABEL, MIPTBP: no PVR equivalent */
     }
 }
+/* A+D writes gs_write would ignore: a state register (SETR only) rewritten with its value, or a register with no case.
+ * gw_reg[r]: 1 + index of the 64-bit gs word SETR keeps for r, GW_NOP: no case, 0: gs_write. */
+#define GW_NOP 0xFF
+#define GW(r, f) [r] = offsetof(__typeof__(gs), f) / 8 + 1
+static const uint8_t gw_reg[256] = {
+    GW(0x06, tex0[0]), GW(0x07, tex0[1]), GW(0x08, clamp[0]), GW(0x09, clamp[1]), GW(0x14, tex1[0]), GW(0x15, tex1[1]),
+    GW(0x18, xyoff[0]), GW(0x19, xyoff[1]), GW(0x40, scissor[0]), GW(0x41, scissor[1]), GW(0x42, alpha[0]), GW(0x43, alpha[1]),
+    GW(0x47, test[0]), GW(0x48, test[1]), GW(0x4C, frame[0]), GW(0x4D, frame[1]), GW(0x4E, zbuf[0]), GW(0x4F, zbuf[1]),
+    [0x0B] = GW_NOP, [0x0E] = GW_NOP, [0x0F] = GW_NOP, [0x10 ... 0x13] = GW_NOP, [0x1C ... 0x3A] = GW_NOP, [0x3C] = GW_NOP,
+    [0x3E ... 0x3F] = GW_NOP, [0x44 ... 0x46] = GW_NOP, [0x49 ... 0x4B] = GW_NOP, [0x55 ... 0xFF] = GW_NOP,
+};
+#undef GW
+static inline void gs_write_ad(unsigned reg, uint64_t v) {   /* gs_write, minus the calls that would change nothing */
+    const unsigned g = gw_reg[reg];
+    if (g == GW_NOP || (g && ((const uint64_t *)&gs)[g - 1] == v)) return;
+    gs_write(reg, v);
+}
 
 /* ---------------- GIF parser ---------------- */
 static struct { uint32_t left; uint32_t words; uint8_t flg, nreg, ri, fast; uint32_t key; uint64_t regs; uint8_t rid[16]; } gif;   /* rid: register id per slot (no 64-bit shifts per quadword) */
@@ -2014,8 +2049,27 @@ static inline float recip_q(float q) {
 /* Fast path entry: clean state and either an open strip (GS history complete) or the start of a new strip / triangle
  * list. A new strip is only started here when the tag holds at least three vertices without ADC, so the fast path
  * emits >= 3 vertices and the generic invariants hold afterwards (open strip <=> arena holds the GS history). */
+/* A dirty state at a fast-layout group: vertex_kick's first steps for the group's vertex (vq_sync, strip_end,
+ * build_state) are done here, so the group can still take the fast path (its other registers are RGBAQ / ST / UV / FOG,
+ * which the state build does not read). A new primitive's list_ready (segment, header) then runs before its vertices;
+ * the generic path runs it at the first DRAWN primitive, so only when the run's first primitive is drawn: no vertex
+ * history, its closing vertex (strip / list: the third, sprite: the second) without ADC, no alpha lock (avmin).
+ * fast_pre: the checks that need no build (a refusal leaves the build to vertex_kick, as before); fast_build: the build
+ * and the rest; 1 = go on with fast_ready's checks. */
+static inline int fast_pre(const uint64_t *p, uint32_t avail) {
+    const unsigned type = gs.prim & 7, nreg = gif.nreg, g = type == 6 ? 1 : 2;
+    return !(vn || (type != 3 && type != 4 && type != 6) || avail <= g
+             || ((((const uint32_t *)p)[4 * (g * nreg + nreg - 1) + 3] >> 15) & 1));
+}
+static __attribute__((noinline)) int fast_build(void) {
+    vq_sync(); strip_end(); build_state();
+    return !cur.ok || !cur.avmin;
+}
+/* 1: fast path; 0: generic; -1: an off-target state (policy drop, no target...) with no alpha lock: vertex_kick would
+ * only shift zero vertices through the GS history and count them (off_run) */
 static int fast_ready(const uint64_t *p, uint32_t avail) {
-    if (dirty || !cur.ok) return 0;
+    if (__builtin_expect(dirty, 0) && !(fast_pre(p, avail) && fast_build())) return 0;
+    if (__builtin_expect(!cur.ok, 0)) return avail >= 2 && !cur.avmin ? -1 : 0;
     const int type = gs.prim & 7, l = cur.list;
     /* header of the current state already in the current segment of list l (list_ready() ran for it: the scene's
      * TR/PT flags are set) */
@@ -2199,6 +2253,25 @@ static pf_fn_t pf_select(unsigned key) {
     }
 }
 
+/* Depth-fit samples of a fast-path run (fk.mode 2), from its merged extremes: zfit_batch gives the per-vertex fit
+ * (conv_vertex's zfit_sample) except when it would solve from them and fail on b, where a per-vertex solve on the way
+ * may have succeeded (vu_zmerge's hazard). Then zfit_replay: the run's samples again, in order, through zfit_sample
+ * (q0: Q before the run; Q from the group's last ST, Z from its XYZ quadword, as the templates read them). */
+static __attribute__((noinline)) void zfit_replay(const uint32_t *w, uint32_t n, float q) {
+    const unsigned nreg = gif.nreg, xyzf = (gif.key >> 16) & 1;
+    int si = -1;
+    for (unsigned k = 0; k + 1 < nreg; k++) if (gif.rid[k] == 2) si = (int)k;
+    for (; n; n--, w += 4 * nreg) {
+        const uint32_t *xw = w + 4 * (nreg - 1);
+        if (si >= 0) q = u2f(w[4 * si + 2]);
+        zfit_sample(q, (float)(int32_t)((xyzf ? (xw[2] >> 4) & 0xFFFFFF : xw[2]) >> 1) * 2.0f);
+    }
+}
+static inline void zfit_run(const uint32_t *w, uint32_t n, float q0, float qlo, float zlo, float qhi, float zhi) {
+    if (qlo <= qhi && (zc.n ? (qlo < zc.qlo || qhi > zc.qhi) : qlo < qhi)
+        && !(qhi - qlo < 0.05f * qhi) && !((zhi - zlo) / (qhi - qlo) > 0.0f)) zfit_replay(w, n, q0);
+    else zfit_batch(qlo, zlo, qhi, zhi);
+}
 static uint32_t packed_fast(const uint64_t *p, uint32_t ngroups) {
     static unsigned last_key = ~0u; static pf_fn_t last_fn;
     const int type = gs.prim & 7, l = cur.list;
@@ -2240,8 +2313,8 @@ static uint32_t packed_fast(const uint64_t *p, uint32_t ngroups) {
         uint32_t pend = type == 4 && io.pre < 3 ? io.pre : 0, nput = (uint32_t)(io.d - d0) / 8 - pend;
         ta_commit(l, nput);
         if (cw) { gs.r = cw[0] & 255; gs.g = cw[1] & 255; gs.b = cw[2] & 255; gs.a = cw[3] & 255; }
+        if (fk.mode == 2) zfit_run((const uint32_t *)p, done, gs.q, io.qlo, io.zlo, io.qhi, io.zhi);
         gs.u = io.u; gs.v = io.v; gs.fog = io.fog; gs.s = io.s; gs.t = io.t; gs.q = io.q;
-        if (fk.mode == 2) zfit_batch(io.qlo, io.zlo, io.qhi, io.zhi);
         uint32_t np = type == 3 ? done / 3 : io.ntri;
         S.verts += nput; S.fastv += done; S.prims += np; frame_prims += np;
         if (type == 4) {   /* GS strip history = the last three list vertices (with an unsent prefix: its two) */
@@ -2478,13 +2551,13 @@ static void gif_packed(unsigned reg, uint64_t d0, uint64_t d1) {
     case 0x5: case 0xD: vertex_kick(d0 & 0xFFFF, (d0 >> 32) & 0xFFFF, (uint32_t)d1, gs.fog, reg == 5 && !((d1 >> 47) & 1)); break;
     case 0x6: case 0x7: case 0x8: case 0x9: gs_write(reg, d0); break;
     case 0xA: gs.fog = (d1 >> 36) & 255; break;
-    case 0xE: gs_write(d1 & 0xFF, d0); break;
+    case 0xE: gs_write_ad(d1 & 0xFF, d0); break;
     default: break;
     }
 }
 static void gif_list(unsigned reg, uint64_t w) {
     if (reg == 0xE || reg == 0xF) return;
-    gs_write(reg, w);
+    gs_write_ad(reg, w);
 }
 
 /* GS_PVR_PROFILE (dev): per-packet time into S.build_ns ("frame: gif N us"); off, two timer reads per packet saved and
@@ -2501,6 +2574,18 @@ void dc_gs_gif_stream(const uint64_t *p, uint32_t qwc) {
             if (!nreg) nreg = 16;
             gif.ri = 0;
             if (t1 != gif.regs || flg != gif.flg || nreg != gif.nreg) {   /* register layout of the previous tag: kept */
+                if (flg == 0 && nreg == 1 && (t1 & 15) == 0xE && nloop) {
+                    /* A+D only: its register writes here, the same as the PACKED loop's (gif_packed 0xE per quadword);
+                     * the layout of the previous tag stays, so the vertex tag after its A+D state tag decodes none */
+                    if ((t0w >> 46) & 1) gs_write(0x00, (t0w >> 47) & 0x7FF);
+                    uint32_t n = nloop < qwc ? nloop : qwc, m = nloop;
+                    qwc -= n;
+                    for (; n; n--, p += 2) { gif.left = --m; gs_write_ad(((const uint32_t *)p)[2] & 0xFF, p[0]); }
+                    if (m) {   /* the packet ends inside the tag: the rest through the PACKED loop */
+                        gif.left = m; gif.flg = 0; gif.nreg = 1; gif.regs = t1; gif.fast = 0; gif.rid[0] = 0xE;
+                    }
+                    continue;
+                }
                 gif.flg = (uint8_t)flg; gif.nreg = (uint8_t)nreg; gif.regs = t1; gif.fast = 0;
                 { uint32_t lo = (uint32_t)t1, hi = (uint32_t)(t1 >> 32); for (unsigned k = 0; k < nreg; k++) gif.rid[k] = (k < 8 ? lo >> (4 * k) : hi >> (4 * (k - 8))) & 15; }
                 if (flg == 0 && nreg >= 2 && nreg <= 4) {
@@ -2523,8 +2608,9 @@ void dc_gs_gif_stream(const uint64_t *p, uint32_t qwc) {
             const uint32_t nreg = gif.nreg, fast = gif.fast;
             while (qwc && left) {
                 uint32_t avail;
-                if (fast && ri == 0 && (avail = (left < qwc ? left : qwc) / nreg) && fast_ready(p, avail)) {
-                    {
+                int fr;
+                if (fast && ri == 0 && (avail = (left < qwc ? left : qwc) / nreg) && (fr = fast_ready(p, avail))) {
+                    if (fr > 0) {
 #ifdef GS_PVR_PROFILE
                         uint64_t tf0 = timer_ns_gettime64();
 #endif
@@ -2534,6 +2620,12 @@ void dc_gs_gif_stream(const uint64_t *p, uint32_t qwc) {
 #endif
                         p += 2 * nq; qwc -= nq; left -= nq;
                         if (n == avail || !qwc || !left) continue;
+                    } else {
+                        /* off-target: the registers of the skipped groups are overwritten by the last one, which goes
+                         * through the generic path below */
+                        const uint32_t k = avail - 1, nq = k * nreg;
+                        off_run(gs.prim & 7, k);
+                        p += 2 * nq; qwc -= nq; left -= nq;
                     }
                 }
                 const unsigned reg = gif.rid[ri];
