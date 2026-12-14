@@ -416,6 +416,12 @@ Prelit mesh batches (c7a466da, d8dd38e2) skip the UNPACK copies and dc_vu1_run: 
   in the VU FPSCR with `in_run` set (dc_vu1_caller_fp works).  Taken: TOP / ITOP latched, DBF flipped, CL / WL 3 / 1
   (vif_cyc on a change), counters as the per-code path (vifcnt STCYCL 2, UNPACK 4, NOPs, MSCNT; payload bytes; stats
   unpack 4, mscal, runs, native).  Declined (handler 0, nothing changed): the codes run one by one as before.
+  SH-4: the P / L match is `dc_sd_match_p` (sd_sh4.s; C reference `sd_match_c`, sdview SDCHK compares them per batch):
+  branch-free, every check ORed into one flag, loads past a short packet redirected to p, one branch at the end
+  (NOPs before the MSCNT: a loop off that path); sd_try's bookkeeping with few branches and no ctx_check (an SD handler
+  runs no translated program).  Flycast cost model: a block per branch, its first 3 memory ops 5 cycles each with
+  the MMU on (2 without), so a C matcher with a branch per check and spilled registers was 16 ms per frame of
+  self time in DR (b132 PROF, ~4 us per batch).  sdview runs with the MMU on (as the game).
 - dc_sd.c handler = batch_k for prelit programs, the same decisions: where batch_k first asks the off-target query
   (`dc_vu1n_sd_guess` bit 0: its off_guess), the same query after the constant checks (`dc_vu1n_sd_off`: fan_close,
   gs_pvr_vu_off); consumed: VF16 (cull sign flipped n times), I, VI6 / VI7, TPC as batch_k leaves them, nothing

@@ -13,6 +13,9 @@
 const dc_vu1_prog_t dc_vu0_progs[1] __attribute__((weak));
 const unsigned dc_vu0_nprogs __attribute__((weak)) = 0;
 uint32_t dc_vu0_vi[32] __attribute__((weak));
+float dc_vu0_vf[32][4] __attribute__((weak)), dc_vu0_acc[4] __attribute__((weak)), dc_vu0_q __attribute__((weak)),
+      dc_vu0_i __attribute__((weak));
+void __attribute__((weak)) dc_gif_stream(const uint64_t *p, uint32_t qwc) { (void)p; (void)qwc; }   /* dc_vu1.c's GIF sink */
 #define PW (8 * 4096)
 static uint32_t pool[2][PW + 64];
 static uint32_t pcur[2], cs, side, glog[2][256], gn[2];

@@ -75,6 +75,7 @@ sdtest_ta: $(B)/sdcmp_off_ta $(B)/sdcmp_on_ta
 #   tools/memguard.sh 3000 make -f tests/vu1/sd.mk -j2 sdview
 #   OUT=build-vu1/run_sdv WALL=900 TMO=950 tools/run_flycast.sh build-vu1/sh4/sdview_dr.elf 6000 'SDVIEW: done'
 SV  := $(B)/sh4/sdv
+SDCHK ?= -DDC_VU1_SDCHK                     # the P / L matcher: asm vs C per batch (SDCHK= for kick times)
 SVCFL = $(KOS_CFLAGS) -g0 -O2 -DDC_VU1_NO_TRACE -I$(VU1_SRC) -Isrc/platform -Itests/vu1
 SVGEN := $(foreach g,00 01 02 03 04 05 06 07 tab,$(B)/sh4/O2/vu1_gen_$(g).o)
 $(B)/sh4/O2/%.o: $(B)/gen/%.c $(VU1_SRC)/dc_vu1_rt.h $(VU1_SRC)/dc_vu1.h
@@ -82,7 +83,7 @@ $(B)/sh4/O2/%.o: $(B)/gen/%.c $(VU1_SRC)/dc_vu1_rt.h $(VU1_SRC)/dc_vu1.h
 	kos-cc $(KOS_CFLAGS) -g0 -DDC_VU1_NO_TRACE -I$(VU1_SRC) -Isrc/platform -Itests/vu1 -O2 -ffp-contract=off -c $< -o $@
 $(SV)/dc_vu1.o: $(VU1_SRC)/dc_vu1.c $(SDDEP) $(VU1_SRC)/dc_vumem.h
 	@mkdir -p $(SV)
-	kos-cc $(SVCFL) -c $< -o $@
+	kos-cc $(SVCFL) $(SDCHK) -c $< -o $@
 $(SV)/native.o: $(VU1_SRC)/dc_vu1_native.c $(SDDEP)
 	@mkdir -p $(SV)
 	kos-cc $(SVCFL) -ffp-contract=off -c $< -o $@

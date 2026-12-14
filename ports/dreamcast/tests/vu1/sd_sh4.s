@@ -558,3 +558,319 @@
 	SD_NC _dc_sd_nc_P, 0
 	SD_NC _dc_sd_nc_PIv, 1, 1
 	SD_NC _dc_sd_nc_Pv, 0, 1
+! Stream-direct shape P / L matcher (dc_vu1.c sd_try; the C reference sd_match_c: the same checks).
+! uint32_t dc_sd_match_p(const uint32_t *p, const uint32_t *e, sd_m_t *m, uint32_t topm): p at the STCYCL 4/4, e the
+! packet end (e - p >= 6 words), topm = TOP | (VIF MASK != 0) << 31.  ~0: p[1] not V4-32 n 2 (not P / L).  Codes: V4-32 n 2 -> TOP,
+! STCYCL 3/1, V3-32 n -> TOP+2, V4-8 / V3-32 / V3-16 n -> TOP+3, V2-16 / V2-32 n -> TOP+4, NOP*, MSCNT inside [p, e);
+! destinations relative (the game's form) or absolute; no masked form under a write mask; the input clear of the cached
+! constants.  r0 = words through the MSCNT, 0 = no match; m: b.hdr tag pos col uv n top fmt, nz, pw (b.pc: the caller).
+! Branch-free: every check ORs into r8 (bad), the loads past a short packet are redirected to p (and set bad), one branch
+! at the end (NOPs before the MSCNT: a loop off that path).  Flycast charges the first 3 memory ops of each block 5 cycles
+! (MMU on): the C matcher, a block per check, was 16 ms per frame of self time in DR (b132).
+! Registers: r4 p, r5 e, r6 m, r7 cursor q, r8 bad, r9 n, r11 0x3FF, r12 TOP, r13 0x10000000 under a write mask else 0,
+!   r14 3n, r1 fmt (from the third UNPACK on).
+! PMAT c, k, t: bad |= c's destination != TOP + k: relative (bit 15) address k, absolute (TOP + k) & 0x3FF (t: scratch)
+.macro PMAT c, k, t
+	mov	\c,r0
+	shll16	r0
+	shll	r0
+	movt	r0
+	add	#-1,r0
+	and	r12,r0
+	mov	\c,\t
+	and	r11,\t
+	sub	r0,\t
+	.if \k
+	add	#-\k,\t
+	.endif
+	and	r11,\t
+	or	\t,r8
+	mov	\c,r0
+	and	r13,r0
+	or	r0,r8
+.endm
+! PCLAMP n: bad |= q + n bytes > e; then q = p if so (a load that stays inside the packet)
+.macro PCLAMP n
+	mov	r7,r0
+	add	#\n,r0
+	cmp/hi	r5,r0
+	movt	r0
+	or	r0,r8
+	neg	r0,r0
+	mov	r7,r3
+	xor	r4,r3
+	and	r0,r3
+	xor	r3,r7
+.endm
+	.text
+	.align 5
+	.global _dc_sd_match_p
+_dc_sd_match_p:
+	mov.l	@(4,r4),r1
+	mov	r1,r0
+	shlr16	r0
+	extu.b	r0,r3
+	shlr8	r0
+	and	#0x6F,r0
+	cmp/eq	#0x6C,r0
+	movt	r2
+	mov	r3,r0
+	cmp/eq	#2,r0
+	movt	r3
+	and	r3,r2
+	mov	r5,r0
+	sub	r4,r0
+	mov	#68,r3
+	cmp/ge	r3,r0
+	movt	r0
+	and	r2,r0
+	tst	r0,r0
+	bf	.Lpm_go
+	add	#-1,r2              ! not P / L: ~0; P / L in fewer than 17 words: 0
+	rts
+	mov	r2,r0
+.Lpm_go:	! P / L kind, 17 words at least: p[1] .. p[16] readable
+	mov.l	r8,@-r15
+	mov.l	r9,@-r15
+	mov.l	r10,@-r15
+	mov.l	r11,@-r15
+	mov.l	r12,@-r15
+	mov.l	r13,@-r15
+	mov.l	r14,@-r15
+	mov.l	@(40,r4),r2
+	mov.l	@(44,r4),r3
+	mov	#4,r11
+	shll8	r11
+	add	#-1,r11
+	mov	r7,r12
+	shll	r12
+	subc	r13,r13
+	shlr	r12
+	mov.l	.Lpm_m28,r0
+	and	r0,r13
+	mov	#0,r8
+	! V4-32 n 2 -> TOP, V3-32 n -> TOP+2, STCYCL 3/1 (without the IRQ bit)
+	PMAT	r1, 0, r7
+	PMAT	r3, 2, r7
+	shll	r2
+	mov.l	.Lpm_stc,r0
+	xor	r0,r2
+	or	r2,r8
+	! c2: V3-32 (0x68 without the IRQ and M bits), n = num != 0
+	mov	r3,r0
+	shlr16	r0
+	extu.b	r0,r9
+	shlr8	r0
+	and	#0x6F,r0
+	xor	#0x68,r0
+	or	r0,r8
+	tst	r9,r9
+	movt	r0
+	or	r0,r8
+	! hi = TOP + 1 + 3n (the last input qword) <= 1023 and clear of the cached constants: not (hi >= 218 and
+	! (TOP <= 219 or (TOP <= 731 and hi >= 730) or hi >= 1016))
+	mov	r9,r14
+	add	r14,r14
+	add	r9,r14
+	mov	r12,r1
+	add	r14,r1
+	add	#1,r1
+	mov	r1,r0
+	shlr8	r0
+	shlr2	r0
+	or	r0,r8
+	mov.w	.Lpm_218,r2
+	cmp/hs	r2,r1
+	movt	r3
+	add	#1,r2
+	cmp/hs	r12,r2
+	movt	r7
+	mov.w	.Lpm_730,r2
+	cmp/hs	r2,r1
+	movt	r0
+	add	#1,r2
+	cmp/hs	r12,r2
+	movt	r10
+	and	r10,r0
+	or	r0,r7
+	mov.w	.Lpm_1016,r2
+	cmp/hs	r2,r1
+	movt	r0
+	or	r0,r7
+	and	r3,r7
+	or	r7,r8
+	mov.l	r9,@(20,r6)
+	mov.l	r12,@(24,r6)
+	! the third UNPACK at p + 12 + 3n, 3 words left at least: V4-8 (P) / V3-32 / V3-16 (L) n -> TOP+3
+	mov	r14,r7
+	add	#12,r7
+	shll2	r7
+	add	r4,r7
+	PCLAMP	12
+	mov.l	@r7+,r2
+	mov.l	r7,@(12,r6)
+	PMAT	r2, 3, r3
+	mov	r2,r0
+	shlr16	r0
+	extu.b	r0,r3
+	xor	r9,r3
+	or	r3,r8
+	mov	r2,r1
+	shlr8	r0
+	and	#0x6F,r0
+	cmp/eq	#0x6E,r0
+	movt	r3
+	cmp/eq	#0x68,r0
+	movt	r10
+	cmp/eq	#0x69,r0
+	movt	r2
+	mov	r3,r0
+	or	r10,r0
+	or	r2,r0
+	xor	#1,r0
+	or	r0,r8
+	neg	r3,r3
+	neg	r10,r10
+	neg	r2,r2
+	! fmt: V4-8 COL_USN (USN), V3-32 SHAPE_L, V3-16 SHAPE_L | N16 (| N_USN)
+	mov	r1,r0
+	shlr8	r0
+	and	#0x40,r0
+	mov	r0,r1
+	or	#48,r0
+	and	r2,r0
+	shlr2	r1
+	shlr2	r1
+	shlr2	r1
+	and	r3,r1
+	or	r0,r1
+	mov	#16,r0
+	and	r10,r0
+	or	r0,r1
+	! its payload: n, 3n, (3n + 1) / 2 words
+	mov	r9,r0
+	and	r3,r0
+	and	r14,r10
+	or	r10,r0
+	mov	r14,r3
+	add	#1,r3
+	shlr	r3
+	and	r2,r3
+	or	r3,r0
+	shll2	r0
+	add	r0,r7
+	! the fourth, 2 words left at least: V2-16 / V2-32 n -> TOP+4
+	PCLAMP	8
+	mov.l	@r7+,r2
+	mov.l	r7,@(16,r6)
+	PMAT	r2, 4, r3
+	mov	r2,r0
+	shlr16	r0
+	extu.b	r0,r3
+	xor	r9,r3
+	or	r3,r8
+	mov	r2,r3
+	shlr8	r0
+	and	#0x6F,r0
+	cmp/eq	#0x65,r0
+	movt	r10
+	cmp/eq	#0x64,r0
+	movt	r2
+	mov	r10,r0
+	or	r2,r0
+	xor	#1,r0
+	or	r0,r8
+	neg	r10,r10
+	neg	r2,r2
+	! fmt: V2-16 UV16 (| UV_USN); payload n (V2-16), 2n (V2-32)
+	mov	r3,r0
+	shlr8	r0
+	and	#0x40,r0
+	shlr2	r0
+	shlr2	r0
+	or	#2,r0
+	and	r10,r0
+	or	r0,r1
+	and	r9,r10
+	mov	r9,r0
+	add	r0,r0
+	and	r2,r0
+	or	r10,r0
+	shll2	r0
+	add	r0,r7
+	! the next code: the MSCNT (no NOPs; else .Lpm_slow)
+	PCLAMP	4
+	mov.l	@r7,r2
+	mov	r2,r0
+	shlr16	r0
+	shlr8	r0
+	and	#0x7F,r0
+	tst	r0,r0
+	movt	r10
+	cmp/eq	#0x17,r0
+	movt	r0
+	xor	#1,r0
+	or	r8,r0
+	tst	r0,r0
+	bf	.Lpm_slow
+	mov	r7,r10
+.Lpm_ok:	! r7 at the MSCNT, r10 the payload end, r1 fmt
+	mov.l	r1,@(32,r6)
+	mov	r4,r0
+	add	#8,r0
+	mov.l	r0,@r6
+	add	#16,r0
+	mov.l	r0,@(4,r6)
+	add	#24,r0
+	mov.l	r0,@(8,r6)
+	mov	r7,r0
+	sub	r10,r0
+	shlr2	r0
+	mov.l	r0,@(44,r6)
+	mov	r10,r0
+	sub	r4,r0
+	shlr2	r0
+	add	#-6,r0
+	mov.l	r0,@(48,r6)
+	mov	r7,r0
+	sub	r4,r0
+	shlr2	r0
+	add	#1,r0
+.Lpm_ret:
+	mov.l	@r15+,r14
+	mov.l	@r15+,r13
+	mov.l	@r15+,r12
+	mov.l	@r15+,r11
+	mov.l	@r15+,r10
+	mov.l	@r15+,r9
+	rts
+	mov.l	@r15+,r8
+.Lpm_slow:	! bad, or NOPs (r10 = 1) before the MSCNT, or another code
+	tst	r8,r8
+	bf	.Lpm_fail
+	tst	r10,r10
+	bt	.Lpm_fail
+	mov	r7,r10
+	mov.l	.Lpm_7f,r3
+1:	add	#4,r7
+	cmp/hs	r5,r7
+	bt	.Lpm_fail
+	mov.l	@r7,r2
+	tst	r3,r2
+	bt	1b
+	mov	r2,r0
+	shlr16	r0
+	shlr8	r0
+	and	#0x7F,r0
+	cmp/eq	#0x17,r0
+	bt	.Lpm_ok
+.Lpm_fail:
+	bra	.Lpm_ret
+	mov	#0,r0
+	.align 2
+.Lpm_m28:	.long	0x10000000
+.Lpm_stc:	.long	0x02000206
+.Lpm_7f:	.long	0x7F000000
+.Lpm_218:	.word	218
+.Lpm_730:	.word	730
+.Lpm_1016:	.word	1016

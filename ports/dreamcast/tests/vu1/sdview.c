@@ -2,13 +2,14 @@
  * The embedded corpus, every mesh through the game's VIF1 path (dc_vu1_vif1_run) three times from the same VU1 state:
  * SD off (per code + native kernels), SD with the C pass, SD with the assembly pass (dc_sd_sh4.c).  Per mesh the GIF
  * stream hash and the VU1 registers are compared (all three), and VU1 memory (C vs assembly: both skip the same
- * input); the kick time is the minimum of REPS runs.  -DSD_TA (sdviewta_*): tests/vu1/ta_stub.c linked, the direct TA
+ * input); the kick time is the minimum of REPS runs (MMU on, as in the game).  -DSD_TA (sdviewta_*): tests/vu1/ta_stub.c linked, the direct TA
  * path on (the compact packets), its entries and call sequence compared too (reset per run, closed after it).  Lines:
  *   SDVIEW: mesh <i> v <n> | off <ns> C <ns> asm <ns> [MISMATCH ...]
  *   SDVIEW: done meshes M vertices V | ns/v off X C Y asm Z | mismatches asm-C A sd-off B
  * tests/vu1/sd.mk sdview; run: OUT=<dir> WALL=600 TMO=650 tools/run_flycast.sh build-vu1/sh4/sdview_dr.elf 3000 'SDVIEW: done' */
 #include <kos.h>
 #include <arch/timer.h>
+#include <arch/mmu.h>
 #include <stdio.h>
 #include <string.h>
 #include "dc_vu1.h"
@@ -40,6 +41,7 @@ static dc_vu1_t snap __attribute__((aligned(32)));
 
 int main(int argc, char **argv) {
     (void)argc; (void)argv;
+    mmu_init_basic();               /* MMU on, as in the game: flycast charges memory ops 5 cycles with it (2 without) */
     vmc_t v;
     if (vmc_open(&v, sd_corpus, (uint32_t)(sd_corpus_end - sd_corpus))) { printf("SDVIEW: corpus rejected\n"); return 1; }
 #ifdef SD_TA
@@ -103,6 +105,8 @@ int main(int argc, char **argv) {
                (unsigned long)best[1], (unsigned long)best[2], ac ? " MISMATCH asm-C" : "", so ? " MISMATCH sd-off" : "");
         if (so) printf("SDVIEW:  sd-off gif %d regs %d ta %d\n", gh[0] != gh[2], rh[0] != rh[2], th[0] != th[2]);
     }
+    { extern unsigned dc_vu1_sdchk[2] __attribute__((weak));       /* sd.mk SDCHK (default): the P / L matcher, asm vs C */
+      if (dc_vu1_sdchk) printf("SDVIEW: matcher asm vs C %u compared, %u differing\n", dc_vu1_sdchk[0], dc_vu1_sdchk[1]); }
     printf("SDVIEW: done meshes %u vertices %lu | ns/v off %lu C %lu asm %lu | mismatches asm-C %lu sd-off %lu\n",
            (unsigned)v.h->nmesh, (unsigned long)nv, (unsigned long)(tot[0] / nv), (unsigned long)(tot[1] / nv),
            (unsigned long)(tot[2] / nv), (unsigned long)bad_ac, (unsigned long)bad_so);
