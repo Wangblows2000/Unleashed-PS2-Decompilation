@@ -51,7 +51,7 @@ gpu_env`; the Deck stays on llvmpipe); everything else runs only when its code c
 | gen_wide_ind.py (wide_ind.c: mips_resolve_w, dc_ic_miss[_w]), hot_indirect.txt | test_resolve_w.sh; run_m2cdiff.sh on re-listed units |
 | dc_dbgio.c | test_dbgio.sh; dbgio/run.sh (IRQ / abort paths) |
 | DMA: src/dma/** | dmatest.elf; DR |
-| dc_ps2hw.c | viftest_new.elf; bss_trim_check.py |
+| dc_ps2hw.c | viftest_new.elf; vifbench (`make -C tests/dma vifbench PS2HW_OLD=<previous dc_ps2hw.c>`: hash + HW lines equal, ns/tag); bss_trim_check.py |
 | dc_disc.c, cri_adxf_dc.c, dc_inflate.c | `make test`, gdrom host, test_sebank (all test-host); `make -f tests/gdrom/Makefile runbench` (GDB_P0 + verify) |
 | assets/tools/build_dc_afs.py, AFS plugins | afs_rt.py; audit afsone; ram_delta.py; test_afs_plugin.py; check_btn_pvn.py |
 | audio: aica_ast.c, adx2aica | test_ast_odd, test_ast, test_adxt (tests/aica); loop seam = gate bgm run |
