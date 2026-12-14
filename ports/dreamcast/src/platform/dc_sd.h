@@ -40,12 +40,12 @@ void dc_sd_report(void) __attribute__((weak));                     /* "VU1SD:" c
 
 /* counters (dc_sd.c): matched = handler calls; taken; declined by reason; culled = taken batches dropped whole;
  * near = taken batches with a vertex outside (VF16.w, VF17.w) (the near-plane path), polys = their clipped triangles;
- * d_guess = declined because the kernel would first ask the off-target query or start in library mode (its state from
- * the last batch); s_* / l_* / v_* = shape S (skinned) / L (lit) / VU-memory (no-clip, env) batches taken / their
- * vertices / declined */
+ * s_* / l_* / v_* = shape S (skinned) / L (lit) / VU-memory (no-clip, env) batches taken / their
+ * vertices / declined; behind / b_verts = prelit batches with every vertex behind (the library's early exit; not in
+ * taken); off = prelit batches the off-target query consumed (not in taken) */
 typedef struct {
-    uint32_t matched, taken, d_entry, d_shape, d_guess, d_const, d_near, d_xy, culled, verts, near, polys, s_taken, s_verts, s_declined,
-             l_taken, l_verts, l_declined, v_taken, v_verts, v_declined;
+    uint32_t matched, taken, d_entry, d_shape, off, d_const, d_near, d_xy, culled, verts, near, polys, s_taken, s_verts, s_declined,
+             l_taken, l_verts, l_declined, v_taken, v_verts, v_declined, behind, b_verts;
 } dc_sd_stats_t;
 extern dc_sd_stats_t dc_sd_stats;
 #ifdef DC_SD_TEST

@@ -5,9 +5,11 @@
  * memory outside the batch input identical to the per-code path).  Decisions as batch_k:
  *   - entry pc not 24 / 96, n outside 1-26, header != n * 208, TOP > 806, a guard-band constant outside gb_ok,
  *     VF0.w != 1: declined (the kernel hands those back);
- *   - batch_k would first ask the off-target query or start in library mode (its guesses): declined;
+ *   - batch_k would first ask the off-target query (its guess): the same query; consumed: the registers it leaves;
+ *   - library mode first (its guess): the library's decisions below;
  *   - a vertex with w outside (VF16.w, VF17.w): the library's output (sd_near) with the direct TA path on, else
- *     declined before anything is written (the kernel's library path);
+ *     declined before anything is written (the kernel's library path); every vertex behind (lib_behind's margin):
+ *     the library's exit before its triangle loop (sd_behind: the empty packet, the registers it leaves);
  *   - direct TA path (rx_on): batch_k's post-pass drop (dc_vu1n_sd_drop); x / y beyond the guard band: the TA, else
  *     declined (library);
  *   - TA off: x / y beyond the guard band declined (library), else XGKICK.
@@ -260,6 +262,31 @@ static __attribute__((noinline)) int sd_near(dc_vu1_t *v, const dc_sd_batch_t *b
 #endif
 
 /* the batch: -1 done, 0 declined (nothing changed) */
+/* every vertex behind the w plane with lib_behind's margin (direct TA path, clipping on, n >= 3, NLOOP n, TOP <= 528):
+ * batch_k's library path (its guess, or pass 2's guard-band exit) leaves through lib_path's exit before the triangle
+ * loop -- the empty packet (tag NLOOP 0, EOP) XGKICKed, VF16 / VF24-27 / I / VI6-8 as it sets them, VF28 / VF29 / Q
+ * untouched; the packet area past the tag is dead (batch_k's pass 2 may have written part of it) */
+static __attribute__((noinline)) int sd_behind(dc_vu1_t *v, const dc_sd_batch_t *b, const float cs, const int kf) {
+    dc_vq_t *const m = v->mem;
+    const uint32_t n = b->n, top = b->top, offc0 = dc_vu1n_sd_offc();
+    const float *const K = sk.K;
+    m[top + 112].u[0] = 0x8000u; m[top + 112].u[1] = b->tag[1]; m[top + 112].u[2] = b->tag[2]; m[top + 112].u[3] = b->tag[3];
+    dc_vu1n_xgkick(v, top + 112);
+    v->vf[16][0] = K[29]; v->vf[16][1] = K[31]; v->vf[16][2] = (n & 1) ? -cs : cs; v->vf[16][3] = K[33];
+    for (int j = 0; j < 4; j++) {
+        v->vf[26][j] = m[730].f[j]; v->vf[27][j] = m[731].f[j]; v->vf[24][j] = m[218].f[j]; v->vf[25][j] = m[219].f[j];
+    }
+    v->i = vu_u2f(0x437F0000u);
+    v->vi[6] = 506; v->vi[7] = 730; v->vi[8] = 218;
+    v->tpc = 96;
+    dc_vu1_stats.native_lib++;
+    dc_vu1n_sd_done(kf, offc0, 1);
+    dc_sd_stats.behind++; dc_sd_stats.b_verts += n;
+#ifdef DC_SD_TEST
+    if (dc_sd_taken_hook) dc_sd_taken_hook(top, n);
+#endif
+    return -1;
+}
 AI int sd_prelit(dc_vu1_t *v, const dc_sd_batch_t *b, const int fl) {
 #ifdef DC_SD_TEST
     if (dc_sd_off) return 0;
@@ -271,13 +298,28 @@ AI int sd_prelit(dc_vu1_t *v, const dc_sd_batch_t *b, const int fl) {
         dc_sd_stats.d_shape++; return 0;
     }
     const int kf = (fl & F_ITOF) ? 3 : 1;                 /* dc_vu1_native.c fl: K_PRELIT (| K_ITOF_UV) */
-    const int gm = dc_vu1n_sd_guess(kf, top);           /* batch_k: the off-target query first: declined; 2: library mode */
-    if (gm == 1) { dc_sd_stats.d_guess++; return 0; }
+    int gm = dc_vu1n_sd_guess(kf, top);                 /* batch_k: bit 0 the off-target query first, 2 library mode */
     dc_vq_t *const m = v->mem;
     const float *f16 = pc == 96 ? m[v->vi[6] & 0x3FF].f : v->vf[16];   /* cont entry: LQ VF16 in the delay slot */
     if (sk.gen != dc_vu1_kgen) sk_build(v);
     const float g0 = f16[0], g1 = f16[1], g3 = f16[3];
     if (!(sk.ok && gb_ok(g0) && gb_ok(g1) && gb_ok(g3))) { dc_sd_stats.d_const++; return 0; }
+    if (gm & 1) {                 /* batch_k's off-target query; consumed: the registers its direct path leaves */
+        const uint32_t offc0 = dc_vu1n_sd_offc();
+        if (dc_vu1n_sd_off(b->tag)) {
+            v->vf[16][0] = g0; v->vf[16][1] = g1; v->vf[16][2] = (n & 1) ? -f16[2] : f16[2]; v->vf[16][3] = g3;
+            v->i = vu_u2f(0x437F0000u);
+            v->vi[6] = 506; v->vi[7] = top & 0xFFFF;
+            v->tpc = 96;
+            dc_vu1n_sd_done(kf, offc0, 0);
+            dc_sd_stats.off++;
+#ifdef DC_SD_TEST
+            if (dc_sd_taken_hook) dc_sd_taken_hook(top, n);
+#endif
+            return -1;
+        }
+        gm &= 2;
+    }
     float *const K = sk.K;
     K[29] = g0; K[31] = g1; K[33] = g3;
     const float h3 = K[34], s26w = K[28];
@@ -293,6 +335,11 @@ AI int sd_prelit(dc_vu1_t *v, const dc_sd_batch_t *b, const int fl) {
     }
 #if DC_VU1_TA
     const int rx = rx_on(m);
+    if (out && rx && n >= 3 && top <= 528 && (b->tag[0] & 0x7FFF) == n) {   /* lib_path's lib_behind, on the same w */
+        uint32_t bh = 1;
+        for (uint32_t i = 0; i < n && bh; i++) bh = wa[i] + fabsf(wa[i]) * 0x1p-10f + 0x1p-10f < g3;
+        if (bh) return sd_behind(v, b, f16[2], kf);
+    }
     if (out) {                    /* the library's own conditions (lib_path / lib_emit), a front vertex, the tag's NLOOP */
         uint32_t fr = 0;
         for (uint32_t i = 0; i < n; i++) fr |= !(vu_f2u(wa[i] - g3) >> 31);
@@ -536,11 +583,12 @@ const unsigned dc_sd_nprogs = sizeof dc_sd_progs / sizeof dc_sd_progs[0];
 
 void dc_sd_report(void) {
     const dc_sd_stats_t *s = &dc_sd_stats;
-    printf("VU1SD: matched %lu taken %lu (%lu v, culled %lu, near %lu: %lu clipped) declined entry %lu shape %lu guess %lu"
-           " const %lu near %lu xy %lu\n",
+    printf("VU1SD: matched %lu taken %lu (%lu v, culled %lu, near %lu: %lu clipped, behind %lu: %lu v, off-target %lu)"
+           " declined entry %lu shape %lu const %lu near %lu xy %lu\n",
            (unsigned long)s->matched, (unsigned long)s->taken, (unsigned long)s->verts, (unsigned long)s->culled,
-           (unsigned long)s->near, (unsigned long)s->polys, (unsigned long)s->d_entry, (unsigned long)s->d_shape,
-           (unsigned long)s->d_guess, (unsigned long)s->d_const, (unsigned long)s->d_near, (unsigned long)s->d_xy);
+           (unsigned long)s->near, (unsigned long)s->polys, (unsigned long)s->behind, (unsigned long)s->b_verts,
+           (unsigned long)s->off, (unsigned long)s->d_entry, (unsigned long)s->d_shape, (unsigned long)s->d_const,
+           (unsigned long)s->d_near, (unsigned long)s->d_xy);
     printf("VU1SD: skinned taken %lu (%lu v) declined %lu | lit taken %lu (%lu v) declined %lu | no-clip / env taken %lu (%lu v)"
            " declined %lu\n", (unsigned long)s->s_taken, (unsigned long)s->s_verts, (unsigned long)s->s_declined,
            (unsigned long)s->l_taken, (unsigned long)s->l_verts, (unsigned long)s->l_declined, (unsigned long)s->v_taken,

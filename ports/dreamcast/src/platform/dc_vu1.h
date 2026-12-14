@@ -110,11 +110,13 @@ int dc_vu1n_sd_skin(dc_vu1_t *v, const dc_vq_t *src, uint32_t pc, int two);
 /* a lit batch (41493c4e itof = 0 / 5914e443 itof = 1) from its input gathered elsewhere (dc_sd.c shape L); as dc_vu1n_sd_skin */
 int dc_vu1n_sd_lit(dc_vu1_t *v, const dc_vq_t *src, uint32_t pc, int itof);
 /* dc_sd.c's prelit batches keep the native kernel's state and decisions (dc_vu1_native.c; fl = 1 d8dd38e2, 3 c7a466da):
- * guess: 1 batch_k would ask the off-target query first (decline), 2 it starts in library mode (lib_path guess 1);
+ * guess: bit 0 batch_k asks the off-target query first (dc_vu1n_sd_off: its fan_close and gs_pvr_vu_off, 1 = the
+ * packet consumed), bit 1 it starts in library mode (lib_path guess 1);
  * done: after a taken batch (offc0 = dc_vu1n_sd_offc() before its kick; lib 1: the library path's output, -1 library
  * mode's direct exit); drop: batch_k's post-pass drop of
  * the packet at TOP+112; libcull: lib_emit's drop test (cq: clip x y per vertex, oc: 16 = behind) */
 int dc_vu1n_sd_guess(int fl, uint32_t top);
+int dc_vu1n_sd_off(const uint32_t *tag);
 void dc_vu1n_sd_done(int fl, uint32_t offc0, int lib);
 uint32_t dc_vu1n_sd_offc(void);
 int dc_vu1n_sd_drop(dc_vu1_t *v, uint32_t top, uint32_t n);

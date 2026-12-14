@@ -7,16 +7,22 @@
 include tests/vu1/Makefile
 .DEFAULT_GOAL := sdtest
 SD_CORPORA ?= $(wildcard $(B)/meshes/corpus.vmc $(B)/meshes/corpus_close.vmc $(B)/meshes/dr.vmc $(B)/meshes/dr_close.vmc \
-  $(B)/meshes/corpus_nc.vmc $(B)/meshes/corpus_em.vmc)
+  $(B)/meshes/corpus_nc.vmc $(B)/meshes/corpus_em.vmc $(B)/meshes/corpus_turn.vmc)
 SDDEP := $(VU1_SRC)/dc_vu1.h $(VU1_SRC)/dc_vu1_rt.h $(VU1_SRC)/dc_sd.h $(VU1_SRC)/dc_vu1_ta.h
 # the corpus models in render state 0x2000 (no-clip programs 6acba9e3 / db955cfa / fa46111f, dc_vu1_native2.c) and
 # 0x10 (environment-mapped 61ab6261): make -f tests/vu1/sd.mk build-vu1/meshes/corpus_nc.vmc build-vu1/meshes/corpus_em.vmc
+# build-vu1/meshes/corpus_turn.vmc
 $(B)/meshes/corpus_nc.vmc: tests/vu1/mesh_corpus.py $(addprefix $(U)/,$(MESH_MODELS))
 	@mkdir -p $(B)/meshes
 	$(PY) tests/vu1/mesh_corpus.py $@ --state 0x2000 $(MESH_MODELS)
 $(B)/meshes/corpus_em.vmc: tests/vu1/mesh_corpus.py $(addprefix $(U)/,$(MESH_MODELS))
 	@mkdir -p $(B)/meshes
 	$(PY) tests/vu1/mesh_corpus.py $@ --state 0x10 $(MESH_MODELS)
+# the camera turned from the models: most batches behind it (the library's all-behind exit, sd_behind), the rest
+# crossing the near plane
+$(B)/meshes/corpus_turn.vmc: tests/vu1/mesh_corpus.py $(addprefix $(U)/,$(MESH_MODELS))
+	@mkdir -p $(B)/meshes
+	$(PY) tests/vu1/mesh_corpus.py $@ --dist 1.2 --turn 2.0 $(MESH_MODELS)
 $(B)/obj/dc_vu1_native2.o: $(VU1_SRC)/dc_vu1_native2.c $(VU1_SRC)/dc_vu1.h $(VU1_SRC)/dc_vu1_rt.h
 	@mkdir -p $(B)/obj
 	$(CC) $(CFL) -Wall -c $< -o $@
@@ -54,7 +60,10 @@ sdtest_ta: $(B)/sdcmp_off_ta $(B)/sdcmp_on_ta
 	  $(B)/sdcmp_off_ta $$c $(B)/sd/$$n.toff -w; \
 	  $(B)/sdcmp_on_ta $$c $(B)/sd/$$n.ton -w; \
 	  $(B)/sdcmp_on_ta -c $(B)/sd/$$n.toff $(B)/sd/$$n.ton; \
-	  echo "sdtest_ta $$n: SD == per-code path with the direct TA path (full and small drawn area)"; \
+	  $(B)/sdcmp_off_ta $$c $(B)/sd/$$n.toff -o; \
+	  $(B)/sdcmp_on_ta $$c $(B)/sd/$$n.ton -o; \
+	  $(B)/sdcmp_on_ta -c $(B)/sd/$$n.toff $(B)/sd/$$n.ton; \
+	  echo "sdtest_ta $$n: SD == per-code path with the direct TA path (full and small drawn area, off-target meshes)"; \
 	done; rm -f $(B)/sd/*.toff $(B)/sd/*.ton
 .PHONY: sdtest sdtest_ta
 

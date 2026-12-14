@@ -22,6 +22,8 @@ static uint32_t bt[4];
 uint32_t ta_stub_calls[8];                /* begin, begin refused, next, next refused, grow, end, window, off */
 float ta_stub_win[6] = { 2048.0f - 320.0f - 2.0f, 2048.0f + 320.0f + 2.0f, 2048.0f - 224.0f - 2.0f, 2048.0f + 224.0f + 2.0f, 3.0e38f, -3.0e38f };
 int ta_stub_win_on = 1;
+int ta_stub_off;                          /* the draw state off-target (sdcmp -o: per mesh): begin 2, off 1, window /
+                                           * next refused */
 static uint32_t seqh = 2166136261u;
 static void seq(uint32_t x) { seqh = (seqh ^ x) * 16777619u; }
 
@@ -44,6 +46,7 @@ int gs_pvr_vu_begin(const uint32_t *tag, dc_vu1_ta_t *k) {
     if (!inited) init();
     if (!tag_ok(tag) || used + 3 * (tag[0] & 0x7FFF) + 16 > POOL) { ta_stub_calls[1]++; seq(0xB0); return 0; }
     ta_stub_eol();
+    if (ta_stub_off) { seq(0xB2); seq(tag[0]); seq(tag[1]); return 2; }
     ta_stub_calls[0]++; seq(0xB1); seq(tag[0]); seq(tag[1]); seq(k->npos); seq(k->ndraw); seq(k->amin);
     if (k->npos) { uint32_t u; memcpy(&u, &k->qlo, 4); seq(u); memcpy(&u, &k->qhi, 4); seq(u); memcpy(&u, &k->zlo, 4); seq(u); memcpy(&u, &k->zhi, 4); seq(u); }
     fill(k);
@@ -55,7 +58,7 @@ int gs_pvr_vu_begin(const uint32_t *tag, dc_vu1_ta_t *k) {
 int gs_pvr_vu_next(const uint32_t *tag, dc_vu1_ta_t *k) {
     const uint32_t n = tag[0] & 0x7FFF;
     if (!n && open_) { seq(0xA0); return 1; }
-    if (!open_ || n < 3 || (tag[0] & ~0x7FFFu) != (bt[0] & ~0x7FFFu) || tag[1] != bt[1] || tag[2] != bt[2] || tag[3] != bt[3]
+    if (!open_ || ta_stub_off || n < 3 || (tag[0] & ~0x7FFFu) != (bt[0] & ~0x7FFFu) || tag[1] != bt[1] || tag[2] != bt[2] || tag[3] != bt[3]
         || used + 3 * n + 16 > POOL) { ta_stub_calls[3]++; seq(0xA1); return 0; }
     ta_stub_calls[2]++; seq(0xA2); seq(tag[0]); seq(k->npos); seq(k->ndraw); seq(k->amin);
     used = (uint32_t)(k->d - pool) / 8;
@@ -80,10 +83,16 @@ void gs_pvr_vu_end(dc_vu1_ta_t *k, const uint32_t *gif, uint32_t n) {
     for (int i = 0; i < 12; i++) seq(w[i]);
     open_ = 0;
 }
-int gs_pvr_vu_off(const uint32_t *tag) { (void)tag; ta_stub_calls[7]++; return 0; }
+int gs_pvr_vu_off(const uint32_t *tag) {
+    ta_stub_calls[7]++;
+    if (!tag_ok(tag)) { seq(0xF0); return 0; }
+    ta_stub_eol();                        /* the tag's PRIM write */
+    seq(ta_stub_off ? 0xF1 : 0xF2); seq(tag[0]);
+    return ta_stub_off;
+}
 int gs_pvr_vu_window(const uint32_t *tag, float *r) {
     (void)tag; ta_stub_calls[6]++;
-    if (!ta_stub_win_on) return 0;
+    if (!ta_stub_win_on || ta_stub_off) return 0;
     memcpy(r, ta_stub_win, sizeof ta_stub_win);
     return 1;
 }

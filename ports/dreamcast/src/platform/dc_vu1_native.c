@@ -1735,8 +1735,17 @@ int dc_vu1n_sd_lit(dc_vu1_t *v, const dc_vq_t *src, uint32_t pc, int itof) {
     return r;
 }
 /* dc_vu1.h: dc_sd.c's prelit batches (fl = K_PRELIT [| K_ITOF_UV]) keep batch_k's state and decisions */
-int dc_vu1n_sd_guess(int fl, uint32_t top) {     /* 1: the off-target query first (SD declines); 2: library mode first */
-    return off_guess[fl] ? 1 : lib_guess[fl] && top <= 528 ? 2 : 0;
+int dc_vu1n_sd_guess(int fl, uint32_t top) {     /* bit 0: the off-target query first; bit 1: library mode first */
+    return (off_guess[fl] ? 1 : 0) | (lib_guess[fl] && top <= 528 ? 2 : 0);
+}
+int dc_vu1n_sd_off(const uint32_t *tag) {        /* batch_k's off-target query (after its constant checks) */
+#if DC_VU1_TA
+    if (!(dc_vu1_ta_on && gs_pvr_vu_off)) return 0;
+    fan_close();
+    return dc_vu1_caller_fp(ta_off_fn, (void *)tag);
+#else
+    (void)tag; return 0;
+#endif
 }
 void dc_vu1n_sd_done(int fl, uint32_t offc0, int lib) {        /* after a taken batch (batch()); lib: 1 the library path */
     off_guess[fl] = ta_offc != offc0;                          /* ran, -1 library mode left through its direct exit */

@@ -415,13 +415,17 @@ Prelit mesh batches (c7a466da, d8dd38e2) skip the UNPACK copies and dc_vu1_run: 
   in the VU FPSCR with `in_run` set (dc_vu1_caller_fp works).  Taken: TOP / ITOP latched, DBF flipped, CL / WL 3 / 1
   (vif_cyc on a change), counters as the per-code path (vifcnt STCYCL 2, UNPACK 4, NOPs, MSCNT; payload bytes; stats
   unpack 4, mscal, runs, native).  Declined (handler 0, nothing changed): the codes run one by one as before.
-- dc_sd.c handler = batch_k for prelit programs, the same decisions: declined while batch_k would first ask the
-  off-target query (`dc_vu1n_sd_guess` 1: its off_guess); in library mode (2: lib_guess, TOP <= 528) lib_path's direct
+- dc_sd.c handler = batch_k for prelit programs, the same decisions: where batch_k first asks the off-target query
+  (`dc_vu1n_sd_guess` bit 0: its off_guess), the same query after the constant checks (`dc_vu1n_sd_off`: fan_close,
+  gs_pvr_vu_off); consumed: VF16 (cull sign flipped n times), I, VI6 / VI7, TPC as batch_k leaves them, nothing
+  written; in library mode (2: lib_guess, TOP <= 528) lib_path's direct
   exit for every w inside (float guard-band sum n * 208: the packet as is, no drop; else lib_drop or the TA; else
   declined), the guesses updated after every SD batch by `dc_vu1n_sd_done`; entry pc 24 / 96, n 1-26, header n * 208, TOP <=
   806, guard-band constants gb_ok, VF0.w = 1 (else declined: the kernel hands those back); w of every vertex first
   (one outside (VF16.w, VF17.w): the near-plane path below with the direct TA path on, else declined before anything
-  is written: the kernel's library path runs); the pass
+  is written: the kernel's library path runs; every vertex behind with lib_behind's margin, rx_on, n >= 3, TOP <= 528,
+  NLOOP n: `sd_behind`, lib_path's exit before the triangle loop -- tag qword NLOOP 0 at TOP+112 XGKICKed, VF16 /
+  VF24-27 / I / VI6-8 / TPC as it sets them, lib_guess set; the packet area past the tag dead); the pass
   (pass2_c's operations in its order; SH-4: sd_sh4.s `dc_sd_p2_PI` / `dc_sd_p2_P`, the VU1N_P2 body with stream loads:
   pos 12 B, uv V2-16 signed 4 B (ITOF12) or V2-32 8 B, RGBA 4 bytes zero-extended; ST lane 3 = 0 as the V2 UNPACK
   writes) into the GIF packet at TOP+112; direct TA path on: batch_k's post-pass drop itself (`dc_vu1n_sd_drop`:
@@ -450,17 +454,19 @@ Prelit mesh batches (c7a466da, d8dd38e2) skip the UNPACK copies and dc_vu1_run: 
   L): their kernels' register tails read VU memory past the batch, so SD writes the input there as unpack_fast would
   and calls the kernel directly (the VIF codes one by one, the UNPACK dispatch and dc_vu1_run skipped); their
   hand-back limits (n <= 35 / 26, packet below 1024) are checked first.  Host corpora: `corpus_nc.vmc` /
-  `corpus_em.vmc` (mesh_corpus.py --state 0x2000 / 0x10, rules in tests/vu1/sd.mk).
+  `corpus_em.vmc` (mesh_corpus.py --state 0x2000 / 0x10), `corpus_turn.vmc` (--dist 1.2 --turn 2.0: most batches
+  behind the camera, the rest near-plane); rules in tests/vu1/sd.mk.
 - Not written: VU memory [TOP, TOP+2+3n) (the batch input; read by nothing after the program).
 - Counters: `VU1SD:` lines (dc_vu1_report): matched, taken (vertices, culled, near-plane batches and their clipped
-  triangles), declined entry / shape / guess / const / near / xy; skinned, lit and no-clip / env taken (vertices),
-  declined.
+  triangles, all-behind batches and their vertices, off-target batches), declined entry / shape / const / near / xy;
+  skinned, lit and no-clip / env taken (vertices), declined.
 - Tests: `tools/memguard.sh 3000 make -f tests/vu1/sd.mk -j2 sdtest` (host; tests/vu1/sdcmp.c): corpus, corpus_close,
   dr / dr_close (Dragon Road stg041 chips: 285 meshes, 7,783 c7a466da batches, 5.5 vertices per batch) through
   dc_vu1_vif1_run without and with dc_sd.o: GIF stream, VU1 registers, counters and VU1 memory outside the SD input
   identical per mesh, also with that input poisoned (0x7F7F03FF) after every taken batch (shape S: also before the
   kernel runs).  `sdtest_ta`: the same with tests/vu1/ta_stub.c (gs_pvr_vu_* over a RAM pool, gs_pvr.c's strip EOL
-  rule) and the direct TA path on, full window and a small one (drops): TA entries + call sequence identical; after
+  rule) and the direct TA path on, full window, a small one (drops) and every third mesh off-target (-o: begin 2,
+  the off query consumes): TA entries + call sequence identical; after
   a near-plane batch the TA entries (and registers, memory) are compared, not the GIF / call sequence.  Mutants
   caught (an XYZF2 bit, VF28.z, VI6; the near interpolation; shape S reading TOP).  The corpora never enable the
   clipper's winding cull (mem[506].z = 0): that branch is near_fast's code, untested here.  vif1run_mesh (code == run == b100), vif1run_eq, mpg_eq, unpack_eq identical to b100 (SD not

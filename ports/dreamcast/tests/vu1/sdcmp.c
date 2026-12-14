@@ -44,7 +44,12 @@ static uint8_t mask[1024];
 static int poison;
 #ifdef DC_SD_TEST
 static void taken(uint32_t top, uint32_t n) {
-    static uint32_t culled, nr;
+    static uint32_t culled, nr, bh;
+    if (dc_sd_stats.behind != bh) {           /* every vertex behind: the packet area past the tag is dead (batch_k's
+                                               * pass 2 may have written part of it before its library exit) */
+        bh = dc_sd_stats.behind;
+        for (uint32_t i = top + 113; i < top + 113 + 3 * n && i < 1024; i++) mask[i] = 1;
+    }
     if (dc_sd_stats.near != nr) {             /* the near-plane path: the library's piece buffers are not written */
         nr = dc_sd_stats.near;
         for (uint32_t i = top + 224; i < top + 496 && i < 1024; i++) mask[i] = 1;
@@ -102,7 +107,7 @@ static int compare(const char *fa, const char *fb) {
 int main(int argc, char **argv) {
     if (argc >= 4 && !strcmp(argv[1], "-c")) return compare(argv[2], argv[3]);
     if (argc < 3) { fprintf(stderr, "usage: sdcmp CORPUS.vmc DUMP [-r ROUNDS] [-g GIF] [-P] | sdcmp -c A B\n"); return 2; }
-    int rounds = 2;
+    int rounds = 2, offm = 0;
     for (int i = 3; i < argc; i++) {
         if (!strcmp(argv[i], "-r") && i + 1 < argc) rounds = atoi(argv[++i]);
         else if (!strcmp(argv[i], "-g") && i + 1 < argc) { gf = fopen(argv[++i], "wb"); if (!gf) { perror(argv[i]); return 2; } }
@@ -120,6 +125,7 @@ int main(int argc, char **argv) {
             const float w[6] = { 2048.0f - 322.0f, 2048.0f - 60.0f, 2048.0f - 226.0f, 2048.0f - 20.0f, 1e-30f, 1e30f };
             memcpy(ta_stub_win, w, sizeof w);
         }
+        else if (!strcmp(argv[i], "-o")) offm = 1;   /* every third mesh drawn off-target (begin 2, the off query) */
 #endif
     }
     FILE *f = fopen(argv[1], "rb"); if (!f) { perror(argv[1]); return 2; }
@@ -138,6 +144,9 @@ int main(int argc, char **argv) {
     int bad = 0;
     for (int k = 0; k < rounds; k++)
         for (uint32_t i = 0; i < v.h->nmesh; i++) {
+#ifdef SD_TA
+            { extern int ta_stub_off; ta_stub_off = offm && i % 3 == 1; }
+#endif
             if (vmc_kick(&v, i, VMC_PATH_VIF)) bad++;
 #ifdef SD_TA
             dc_vu1_ta_close();                                /* as the next GS entry would */
