@@ -636,7 +636,7 @@ input-padtest:
 # switch off), movies included, compact track 3 (no padding to the end of the high-density area), category size report,
 # whole-file content check, 700 MB cap (decimal, CD-R safe). Output build/dist/. Builds in build/ like a dev build: the
 # next dev build re-keys the TRACE-dependent mips2c objects (object-store hits once both sets were built).
-DIST_VARS = TRACE=0 MOVIES=1 DIAG=0 WATCH= DBGRING= SQCHECK= WDDUMP= PAD= FPUDETECT= DEVHEAP= ADXFTRACE= VU1PROF= HEAPLOG= NOSTATS=1
+DIST_VARS = TRACE=0 MOVIES=1 DIAG=0 WATCH= DBGRING= SQCHECK= WDDUMP= PAD= FPUDETECT= DEVHEAP= ADXFTRACE= VU1PROF= HEAPLOG= GSDISP= PROF=0 NOSTATS=1
 dist:
 	$(MAKE) $(DIST_VARS) $(TARGET) assets $(ST)/ovl
 	python3 tools/make_gdi.py $(TARGET) $(DISC) build/dist --layout compact
