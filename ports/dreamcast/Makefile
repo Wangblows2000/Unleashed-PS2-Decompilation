@@ -58,6 +58,8 @@ build/obj/pvr/%.o: KOS_CFLAGS += -Isrc/pvr -Isrc/platform $(if $(GSDISP),-DDC_GS
 
 build/obj/platform/dc_vu1.o build/obj/platform/dc_vu1_native.o build/obj/platform/dc_mips_rt.o: KOS_CFLAGS += $(if $(filter 1,$(VU1PROF)),-DDC_VU1_PROF)
 build/obj/platform/dc_heapcfg.o: KOS_CFLAGS += $(if $(filter 1,$(HEAPLOG)),-DDC_HEAPLOG)
+# native VU0 macro code: every MUL / ADD a separately rounded fmul / fadd (no fmac), inlined helpers included
+build/obj/platform/dc_drawsub.o: KOS_CFLAGS += -ffp-contract=off
 $(SHZ_LIB): third_party/sh4zam.UPSTREAM
 	rm -rf build/third_party/sh4zam
 	kos-cmake -S third_party/sh4zam -B build/third_party/sh4zam -DCMAKE_BUILD_TYPE=Release > /dev/null
@@ -153,6 +155,10 @@ GAME_WRAPS += func_00681230 func_00681140
 # gamecut native exact replacements (src/platform/dc_gamefast_gc.c, host test th-gamefast-gc): 0x167170 parameter-set
 # lookup up the parent chain (map<u32, any> find + map<u32, s32> index; not found anywhere: the original)
 GAME_WRAPS += func_00167170
+# draw submission native exact replacements (src/platform/dc_drawsub.c, host test th-drawsub): the NN node-matrix walk
+# 0x51D6D0 with its matrix stack (0x51CD00 / 0x51CD20 / 0x51CD90) and VU0 helpers (copy 0x5182E0, translate 0x5188A0,
+# scale 0x518850, quaternion rotate 0x518590) inline; the VU0 register file is left as the translation leaves it
+GAME_WRAPS += func_0051D6D0 func_0051CD00 func_0051CD20 func_0051CD90 func_005182E0 func_005188A0 func_00518850 func_00518590
 GAME_WRAPS += $(if $(filter 1,$(PROF)),func_00681890)   # PROF: strcmp callers of game code, "PROF SC" (src/prof/dc_prof.c)
 # EE scheduling across KOS waits (src/platform/dc_ps2k_thread.c, docs/ABI_AUDIT.md section 31): a token holder that
 # blocks in KOS (cold page-in, disc / DMA / RPC wait) is an EE interrupt window; a mutex wait hands the token on
@@ -394,6 +400,11 @@ test-host: th-sprintf
 th-gamefast-gc:
 	sh tests/asm_c/test_gamefast_gc.sh
 test-host: th-gamefast-gc
+# draw submission native exact replacements (src/platform/dc_drawsub.c) == the translated originals (bin2asm + mips2c;
+# the VU0 helpers from their matched decomp asm)
+th-drawsub:
+	sh tests/asm_c/test_drawsub.sh
+test-host: th-drawsub
 # COLD.BIN pages (src/mem/dc_lzp.c, coldlz.c): synthetic in-place hazards, the last link's .cold image if built, mutants
 th-lzp:
 	sh tests/mem/lzp/host.sh $(wildcard build/COLD.plain)
