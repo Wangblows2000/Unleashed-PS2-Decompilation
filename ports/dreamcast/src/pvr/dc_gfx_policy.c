@@ -5,6 +5,7 @@
 #include <stdio.h>
 #include <stdint.h>
 #include <arch/timer.h>
+#include "dc_stats.h"
 #include "dc_gfx_policy.h"
 
 /* ---- game draw dispatch: DisplayerBase_vfunc01 (0x000D28B0) ----
@@ -25,8 +26,14 @@ static inline int ps2_ptr(uint32_t a) { return a >= 0x00100000u && a < 0x0200000
 #define DC_GFX_HIST 24
 #define DC_GFX_TIME_1_IN 8
 static struct { uint32_t vt, n; uint64_t ns; } hist[DC_GFX_HIST];
-static uint32_t hist_tframes, timing;
+static uint32_t timing;
+#ifndef DC_NOSTATS
+static uint32_t hist_tframes;
+#endif
 static int hist_add(uint32_t vt) {
+#ifdef DC_NOSTATS
+    (void)vt; return -1;
+#endif
     for (int i = 0; i < DC_GFX_HIST; i++) {
         if (hist[i].vt == vt) { hist[i].n++; return i; }
         if (!hist[i].vt) { hist[i].vt = vt; hist[i].n = 1; hist[i].ns = 0; return i; }
@@ -50,6 +57,9 @@ static uint32_t cap_game, last_frame = ~0u;
 static struct { uint32_t size, used, peak, minbig, samples; } ph;
 
 static void part_heap_sample(void) {
+#ifdef DC_NOSTATS
+    return;   /* report-only meter (dc_gfx_owner_report) */
+#endif
     uint32_t d = HEAP_DESC + HEAP_PARTICLE * 0x30, size = rd32(d + 4), tot = 0, big = 0;
     if ((int32_t)size <= 0) return;
     if ((int32_t)rd32(d + 8) > 0) {
@@ -69,15 +79,17 @@ static void part_heap_sample(void) {
 }
 
 static void frame_tick(void) {   /* first displayer dispatch of each presented frame */
+#ifndef DC_NOSTATS
     timing = dc_gfx_stats.frames % DC_GFX_TIME_1_IN == 0;
     hist_tframes += timing;
+#endif
     if (!cap_game) { uint32_t v = rd32(D_PART_CAP); cap_game = v && v <= 1024 ? v : 200; }
     if (rd32(D_PART_CAP) != DC_GFX_PART_CAP) *(volatile uint32_t *)(uintptr_t)D_PART_CAP = DC_GFX_PART_CAP;
     part_heap_sample();
 }
 
 static int skip_owner(uint32_t disp, int *hi) {
-    dc_gfx_stats.disp++;
+    DC_STAT(dc_gfx_stats.disp++);
     *hi = -1;
     if (dc_gfx_stats.frames != last_frame) { last_frame = dc_gfx_stats.frames; frame_tick(); }
     if (!ps2_ptr(disp)) return 0;
@@ -93,11 +105,11 @@ static int skip_owner(uint32_t disp, int *hi) {
             keep = (h >> 16) % DC_GFX_PART_KEEP_1_IN == 0;
         }
         dc_gfx_stats.part_frame++;
-        if (keep) dc_gfx_stats.part_drawn++; else dc_gfx_stats.part_skip++;
+        DC_STAT(if (keep) dc_gfx_stats.part_drawn++; else dc_gfx_stats.part_skip++);
         return !keep;
     }
     for (unsigned i = 0; i < sizeof decor_vt / sizeof decor_vt[0]; i++)
-        if (vt == decor_vt[i]) { dc_gfx_stats.decor_skip++; return 1; }
+        if (vt == decor_vt[i]) { DC_STAT(dc_gfx_stats.decor_skip++); return 1; }
     return 0;
 }
 
@@ -176,14 +188,15 @@ extern uint32_t __real_func_0052F570(DC_GFX_ARGS);
 extern uint32_t __real_func_00522F20(DC_GFX_ARGS);
 static inline int silhouette_state(void) { return (rd32(D_RSTATE) & 0x1C000u) == 0x10000u; }
 uint32_t __wrap_func_0052F570(DC_GFX_ARGS) {
-    if (silhouette_state()) { dc_gfx_stats.shadow_cut++; return 0; }
+    if (silhouette_state()) { DC_STAT(dc_gfx_stats.shadow_cut++); return 0; }
     return __real_func_0052F570(DC_GFX_PASS);
 }
 uint32_t __wrap_func_00522F20(DC_GFX_ARGS) {
-    if (silhouette_state()) { dc_gfx_stats.shadow_cut++; return 0; }
+    if (silhouette_state()) { DC_STAT(dc_gfx_stats.shadow_cut++); return 0; }
     return __real_func_00522F20(DC_GFX_PASS);
 }
 
+#ifndef DC_NOSTATS
 void dc_gfx_owner_report(void) {   /* called by dc_gfx_report (gs_pvr.c) when this file is linked */
     char b[DC_GFX_HIST * 32 + 8]; int n = 0;
     const uint32_t tf = hist_tframes ? hist_tframes : 1;
@@ -198,3 +211,4 @@ void dc_gfx_owner_report(void) {   /* called by dc_gfx_report (gs_pvr.c) when th
                (unsigned)rd32(D_PART_CAP), (unsigned)cap_game, (unsigned)dc_gfx_stats.part_hw, (unsigned)ph.size,
                (unsigned)ph.used, (unsigned)ph.peak, ph.minbig == ~0u ? 0u : (unsigned)ph.minbig, (unsigned)ph.samples);
 }
+#endif

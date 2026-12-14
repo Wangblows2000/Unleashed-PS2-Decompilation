@@ -71,6 +71,7 @@ extern void dc_vm_note_consumed(uint32_t va, uint32_t len) __attribute__((weak))
 #include "gs_pvr_ext.h"
 #include "dc_vu1_ta.h"
 #include "dc_gfx_policy.h"
+#include "dc_stats.h"
 /* VU1 strip batch (dc_vu1_ta.h): the kernel keeps a batch open across VU program runs, with entries behind k->d not
  * committed yet.  Every external entry that can touch the GS state, the TA pool or the counters ends it first
  * (gs_pvr_vu_* excepted: the kernel's own calls).  Weak fallbacks for builds without the kernel side. */
@@ -765,7 +766,7 @@ static uint32_t rec_fpm(const pvtx_rec_t *R, const uint8_t *d, uint32_t idx) {
 /* An identified transfer becomes upload U: records copied, CLUT entries copied, texture data in VRAM (parked or loaded). */
 static void inl_attach(upl_t *U, const pvn_blk_t *B, const uint8_t *ba, uint32_t i, uint32_t j) {
     const pvtx_rec_t *rec = (const pvtx_rec_t *)(B + 1);
-    uint64_t t0 = timer_ns_gettime64();
+    uint64_t t0 = DC_STAT_NS();
     pvtx_rec_t *rc = rc_get();
     U->nr = (uint8_t)(!rc ? 0 : j - i > 2 ? 2 : j - i);
     if (rc) memcpy(rc, &rec[i], U->nr * sizeof *rec); else TS.inl_fail++;
@@ -790,7 +791,7 @@ static void inl_attach(upl_t *U, const pvn_blk_t *B, const uint8_t *ba, uint32_t
             else TS.inl_fail++;
         }
     }
-    TS.inl++; TS.inl_bytes += U->bytes; TS.inl_ns += timer_ns_gettime64() - t0;
+    TS.inl++; TS.inl_bytes += U->bytes; TS.inl_ns += DC_STAT_NS() - t0;
 }
 /* Would inl_attach turn the identified records into exactly what upload O holds? Same records, the CLUT entries it
  * would copy equal to O's copy, and its texture record = O's VRAM record with the same data fingerprint (park_take's
@@ -912,7 +913,7 @@ static void xfer_feed(const void *p, uint32_t n) {
         if (done) return;
     }
     upl_t *U = &upl[xfer.u];
-    uint64_t t0 = timer_ns_gettime64();
+    uint64_t t0 = DC_STAT_NS();
     if (npk) pvr_hash_update(&xfer.hs, p, n);
     xfer.got += n;
     if (xfer.got >= xfer.total) {           /* complete: identity -> pack records */
@@ -921,7 +922,7 @@ static void xfer_feed(const void *p, uint32_t n) {
         TS.xfers++; TS.xfer_bytes += U->bytes;
         xfer.u = -1; dirty = 1;              /* CLUT / texture content changed */
     }
-    TS.hash_ns += timer_ns_gettime64() - t0;
+    TS.hash_ns += DC_STAT_NS() - t0;
 }
 
 /* ---------------- CLUT / palette banks ---------------- */
@@ -995,7 +996,7 @@ static int pal_bind(uint32_t cbp, uint32_t csa, uint32_t cpsm, unsigned ncol) {
 /* Bind a build-time record. Pack: native data straight from the pack into VRAM (re-creatable after eviction).
  * Native leaf: the VRAM the upload loaded at transfer time (borrowed; released with the upload). */
 static int view_from_rec(view_t *V, const pvtx_rec_t *R) {
-    uint64_t t0 = timer_ns_gettime64();
+    uint64_t t0 = DC_STAT_NS();
     const upl_t *U = &upl[V->upl];
     const uint8_t *src = U->rdata ? U->rdata + R->off : NULL;
     if (U->inl) {
@@ -1010,7 +1011,7 @@ static int view_from_rec(view_t *V, const pvtx_rec_t *R) {
     V->alpha = (R->flags & PVTX_FL_KIND) != 0;
     V->amin = (R->flags & PVTX_FL_AMIN) >> PVTX_FL_AMIN_SHIFT;
     V->amask = V->pal == 4 && (R->aux & PVTX_PAL4_MASK) ? (uint16_t)R->aux : 0;
-    TS.tex_hit++; TS.upload_ns += timer_ns_gettime64() - t0;
+    TS.tex_hit++; TS.upload_ns += DC_STAT_NS() - t0;
     return 0;
 }
 static int view_load(view_t *V) {
@@ -1534,6 +1535,7 @@ static int gfx_class(tgt_t *T, int tme, uint64_t t0, unsigned prim_type) {
 }
 dc_gfx_stats_t dc_gfx_stats;
 void dc_gfx_report(void) {
+#ifndef DC_NOSTATS
     const dc_gfx_stats_t *g = &dc_gfx_stats;
     printf("GFX: GS states: shadow drop %u blob %u, postfx drop %u | "
            "displayer draws %u: particles drawn %u skipped %u, decor skipped %u | silhouette mesh draws cut %u\n",
@@ -1541,6 +1543,7 @@ void dc_gfx_report(void) {
            (unsigned)(g->postfx_drop), (unsigned)(g->disp), (unsigned)(g->part_drawn), (unsigned)(g->part_skip), (unsigned)(g->decor_skip),
            (unsigned)(g->shadow_cut));
     if (dc_gfx_owner_report) dc_gfx_owner_report();
+#endif
 }
 static pvr_ptr_t blob_get(void) {
     if (blob_tex) return blob_tex;
@@ -2568,7 +2571,7 @@ static void gif_list(unsigned reg, uint64_t w) {
 void dc_gs_gif_stream(const uint64_t *p, uint32_t qwc) {
     VU_SCLOSE();
 #ifdef GS_PVR_PROFILE
-    uint64_t t0 = timer_ns_gettime64();
+    uint64_t t0 = DC_STAT_NS();
 #endif
     while (qwc) {
         if (!gif.left) {
@@ -2661,6 +2664,7 @@ void dc_gs_gif_stream(const uint64_t *p, uint32_t qwc) {
 #define U_(x) ((unsigned)(x))
 void dc_gs_pvr_report(void) {
     VU_SCLOSE();
+#ifndef DC_NOSTATS
     pvr_stats_t st; pvr_get_stats(&st);
     printf("GS-PVR: frames %u prims %u verts %u (fast %u, %u us) | entries op %u pt %u tr %u ovf %u | scenes %u (rtt %u, bgcopy %u, flat bg %u, clear-only %u) promoted %u zfit %u | "
            "drop off-target %u no-tex %u | upl %u (%u B) baked %u hits %u pal new %u hit %u | "
@@ -2693,6 +2697,7 @@ void dc_gs_pvr_report(void) {
            VS.r_tag, VS.r_room, VS.r_zhaz, VS.r_off, VS.r_amin, VS.b_strip, VS.b_fan, VS.d_strip, VS.d_fan, VS.n_ok, VS.n_ref,
            VS.primty, VS.memo);
 #endif
+#endif /* !DC_NOSTATS */
 }
 
 static int scene_cmp_order(const void *a, const void *b) { return scn[*(const int *)a].order - scn[*(const int *)b].order; }

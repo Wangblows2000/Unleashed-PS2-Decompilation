@@ -1,5 +1,6 @@
 /* dc_cold: disc-backed demand paging of cold translated code (see dc_cold.h, docs/MEMORY_FIT.md). */
 #include "dc_cold.h"
+#include "../pvr/dc_stats.h"
 #include "dc_vmem.h"
 #include "../platform/dc_disc.h"
 #include "dc_lzp.h"
@@ -300,12 +301,12 @@ static void l2_victim(void *dst) {
     if (l2_page[s] != 0xFFFF) l2_of[l2_page[s]] = 0;
     l2_page[s] = 0xFFFF; l2_busy[s]++;
     irq_restore(old);
-    uint64_t t0 = timer_ns_gettime64();
+    uint64_t t0 = DC_STAT_NS();
     vram_copy(l2s[s], dst, DC_VM_FRAME, 0);
     old = irq_disable();
     l2_page[s] = (uint16_t)pg; l2_of[pg] = (uint8_t)(s + 1); l2_use[s] = ++l2_clock; l2_fl[s] = l2_flip; l2_busy[s]--;
     irq_restore(old);
-    l2_victims++; l2_vict_ns += timer_ns_gettime64() - t0;
+    l2_victims++; l2_vict_ns += DC_STAT_NS() - t0;
 }
 /* L2 hit: copy page pg from its slot into dst (0), or -1 when L2 does not hold it */
 static int l2_get(uint32_t pg, void *dst) {
@@ -315,13 +316,13 @@ static int l2_get(uint32_t pg, void *dst) {
     if (!s) { irq_restore(old); return -1; }   /* l2_of holds slot+1: test before the decrement (slot 0 hit was a miss + a leaked busy count) */
     l2_busy[--s]++;
     irq_restore(old);
-    uint64_t t0 = timer_ns_gettime64();
+    uint64_t t0 = DC_STAT_NS();
     vram_copy(dst, l2s[s], DC_VM_FRAME, 1);
     old = irq_disable();
     if (s >= L2_HEAD) { l2_use[s] = ++l2_clock; l2_fl[s] = l2_flip; }
     l2_busy[s]--;
     irq_restore(old);
-    l2_hits++; l2_hit_ns += timer_ns_gettime64() - t0;
+    l2_hits++; l2_hit_ns += DC_STAT_NS() - t0;
     return 0;
 }
 /* Pages of another PAGED region sharing the frame pool (code overlays, src/platform/dc_overlay.c), keyed above the
@@ -457,10 +458,10 @@ static int cold_fill(void *dst, uint32_t va, uint32_t len, void *arg) {
     }
     /* COLD.BIN (coldlz.c CLZ1 pages, or the plain image): the page's sectors into the frame, decoded in place */
     if (off >= cold_hi - cold_lo || len != DC_VM_FRAME) return -1;
-    uint64_t t0 = timer_ns_gettime64();
+    uint64_t t0 = DC_STAT_NS();
     rc = cold_read(pg, dst);
     nsct = rc > 0 ? (uint32_t)rc : 0;
-    fill_ns += timer_ns_gettime64() - t0; fill_sct += nsct;
+    fill_ns += DC_STAT_NS() - t0; fill_sct += nsct;
 #ifdef DC_COLD_DEBUG
     printf("cold: fill done rc %d first word %08lx\n", rc, (unsigned long)*(volatile uint32_t *)dst);
 #endif
@@ -665,14 +666,18 @@ static void play_watch(void) {
 }
 static void *rate_reporter(void *a) {
     (void)a;
-    uint32_t last = 0, last_h = 0, tick = 0;
+    uint32_t tick = 0;
+#ifndef DC_NOSTATS
+    uint32_t last = 0, last_h = 0;
     uint64_t t0 = timer_ms_gettime64();
+#endif
     for (;;) {
         thd_sleep(250);
         play_watch();
         if (play_on && !((tick + 1) & 63)) play_pages();   /* every 16 s of stage play */
         if (++tick & 7) continue;
         pl_flush();
+#ifndef DC_NOSTATS
         uint32_t n = pageins, h = l2_hits; uint64_t t1 = timer_ms_gettime64();
         if (n != last || h != last_h) {
             last_h = h;
@@ -687,7 +692,10 @@ static void *rate_reporter(void *a) {
             l2_nv_min = l2_nv_max = l2_nv;
             last = n;
         }
+#endif
+#ifndef DC_NOSTATS
         t0 = t1;
+#endif
     }
     return NULL;
 }

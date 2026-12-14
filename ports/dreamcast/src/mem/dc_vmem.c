@@ -1,4 +1,5 @@
 /* dc_vmem: software-refilled SH-4 TLB + demand-paged regions. Contract and rules: dc_vmem.h. */
+#include "../pvr/dc_stats.h"
 #include "dc_vmem.h"
 #include "dc_zram.h"
 #include <kos.h>
@@ -979,7 +980,7 @@ static uint32_t sp_flat(region_t *r, uint32_t page, int purge) {   /* the SP pag
 }
 static int sp_fault(region_t *r, uint32_t off) {        /* UTLB miss on an SP page: map the part, restoring it if needed */
     uint32_t page = off >> 16, k = (off >> 12) & 15u, own = ((uint32_t)(r - reg) << 16) | page, ab[2];
-    uint64_t t0 = timer_ns_gettime64();
+    uint64_t t0 = DC_STAT_NS();
     unsigned d = r->spi[page], s = NONE;
     if (d == SPI_IDLE) {
         for (d = 0; d < NSPD && spd[d].res; d++) ;
@@ -1003,7 +1004,7 @@ static int sp_fault(region_t *r, uint32_t off) {        /* UTLB miss on an SP pa
     ssum[s] = sum_hash(ab);
     spd[d].res |= (uint16_t)(1u << k); spd[d].slot[k] = (uint16_t)s;
     sown[s] = (uint16_t)(((d + 1u) << 4) | k); sref[s] = 1;
-    sps.pr++; sps.ns += timer_ns_gettime64() - t0; pev_add(r, page, k < 8 ? PE_SPPART : PE_SPPART8, k);
+    sps.pr++; sps.ns += DC_STAT_NS() - t0; pev_add(r, page, k < 8 ? PE_SPPART : PE_SPPART8, k);
     if (r->ars) { r->ars[page]++; r->apc[page] = cur_pc; }
     if (r->atm) r->atm[page] |= (uint16_t)(1u << k);
 map:
@@ -1054,7 +1055,7 @@ static unsigned sp_prefetch(region_t *r, uint32_t page) {
     unsigned d = r->spi[page], n = 0, s, ev = 0;
     uint16_t want = r->spl ? r->spl[page] : 0;
     uint32_t ab[2];
-    uint64_t t0 = timer_ns_gettime64();
+    uint64_t t0 = DC_STAT_NS();
     if (d == SPI_IDLE) {
         if (!want) return 0;
         for (d = 0; d < NSPD && spd[d].res; d++) ;
@@ -1073,7 +1074,7 @@ static unsigned sp_prefetch(region_t *r, uint32_t page) {
         n++;
     }
     if (ev) tlb_flush_dyn();                             /* the cold parts' 4 KiB entries (no VA touch in between: IRQs off, anon_evict) */
-    if (n) { sps.pf += n; sps.pfns += timer_ns_gettime64() - t0; }
+    if (n) { sps.pf += n; sps.pfns += DC_STAT_NS() - t0; }
     return n;
 }
 static int sp_compact(void) {                           /* anon_evict: the emptiest slab's parts into the others' free slots */
@@ -1111,7 +1112,7 @@ static int sp_compact(void) {                           /* anon_evict: the empti
 static uint32_t anon_back(region_t *r, uint32_t off, int purge) {
     uint32_t page = off >> r->ashift;
     if (r->apt[page]) return r->apt[page];
-    uint64_t t0 = timer_ns_gettime64();
+    uint64_t t0 = DC_STAT_NS();
     if (r->ashift == 12) {   /* 4 KiB page: a slot of the same cache colour (PA bits 13:12 = VA bits 13:12, the 16 KiB
                               * operand cache index), so the P1 zero fill and the P0 view share cache lines */
         uint32_t c = ((r->va + off) >> 12) & 3, f = 0;
@@ -1126,7 +1127,7 @@ static uint32_t anon_back(region_t *r, uint32_t off, int purge) {
         zero_lines(f, 4096, purge);
         r->apt[page] = f & 0x1FFFFFFFu;
         dc_vm_stats.anon_4k_pages++;
-        dc_vm_stats.anon_zero_ns += timer_ns_gettime64() - t0;
+        dc_vm_stats.anon_zero_ns += DC_STAT_NS() - t0;
         return r->apt[page];
     }
     uint32_t f;
@@ -1149,7 +1150,7 @@ static uint32_t anon_back(region_t *r, uint32_t off, int purge) {
     for (uint32_t k = 0; k < n; k++)                     /* grain 1 MiB: the group's pages inside the region */
         if (first + k < np) { r->apt[first + k] = (f & 0x1FFFFFFFu) + k * DC_VM_FRAME; dc_vm_stats.anon_pages++; }
     anon_used_update();
-    dc_vm_stats.anon_zero_ns += timer_ns_gettime64() - t0;
+    dc_vm_stats.anon_zero_ns += DC_STAT_NS() - t0;
     return r->apt[page];
 }
 
@@ -1181,7 +1182,7 @@ static void prot_admit(unsigned fi, uint32_t d) {      /* frame fi: a page resto
 static uint32_t zr_restore(region_t *r, uint32_t off, int purge, int pf) {   /* pf: a prefetch (anon_evict), not a fault */
     uint32_t page = off >> 16, f = pf ? anon_frame_opt() : anon_frame();
     if (!f) return 0;
-    uint64_t t0 = timer_ns_gettime64();
+    uint64_t t0 = DC_STAT_NS();
     uint16_t h = r->czh[page];
     uint32_t ab[2 * NSUBB];
     if (h == DC_ZR_ZERO) zero_lines(f, DC_VM_FRAME, purge);
@@ -1219,9 +1220,9 @@ static uint32_t zr_restore(region_t *r, uint32_t off, int purge, int pf) {   /* 
     }
     if (ftrk) { ftrk[fidx(f)] = !pf && r->atm ? ((((uint32_t)(r - reg) << 16) | page) + 1u) << 16 : 0; ftrt[fidx(f)] = now64(); }
     pev_add(r, page, PE_RESTORE, pf != 0);
-    if (pf) { pfs.ns += timer_ns_gettime64() - t0; pfs.pf++; }
+    if (pf) { pfs.ns += DC_STAT_NS() - t0; pfs.pf++; }
     else {
-        { uint64_t d = timer_ns_gettime64() - t0; zs.dns += d; if (d > zs.max_rest) zs.max_rest = d; }
+        { uint64_t d = DC_STAT_NS() - t0; zs.dns += d; if (d > zs.max_rest) zs.max_rest = d; }
         zs.restored++; zs.restore_win++;
         if (r->ars) { r->ars[page]++; r->apc[page] = cur_pc; }
         rd_note(r, page, zs.stored);
@@ -1237,7 +1238,7 @@ static uint32_t rt_restore(region_t *r, uint32_t page, int purge, int mode) {
     unsigned s = r->rti[page] - 1u;
     uint32_t f = mode ? anon_frame_opt() : anon_frame();   /* never takes slot s: it holds a page that is not resident */
     if (!f) return 0;
-    uint64_t t0 = timer_ns_gettime64();
+    uint64_t t0 = DC_STAT_NS();
     unsigned fi = fidx(f);
     uint32_t own = ((uint32_t)(r - reg) << 16) | page;
     rt_get((void *)(uintptr_t)f, rta[s], DC_VM_FRAME);
@@ -1263,7 +1264,7 @@ static uint32_t rt_restore(region_t *r, uint32_t page, int purge, int mode) {
         rd_note(r, page, zs.stored);
         pf_event(r, page);
     }
-    rts.rns += timer_ns_gettime64() - t0;
+    rts.rns += DC_STAT_NS() - t0;
     dc_vm_stats.anon_pages++;
     anon_used_update();
     return r->apt[page];
@@ -1277,7 +1278,7 @@ static int rt_store(unsigned i) {
     if (!r->rti || rt_hold || !nrt) return 0;
     while (s < RT_MAX && !(rta[s] && rto[s] == NOWN)) s++;
     if (s == RT_MAX) return 0;
-    uint64_t t0 = timer_ns_gettime64();
+    uint64_t t0 = DC_STAT_NS();
     rt_put(rta[s], f, DC_VM_FRAME);
     rto[s] = own; r->rti[page] = (uint8_t)(s + 1u); rtw[s] = fnzw ? fnzw[i] : 0;
     if (++rts.held > rts.hw) rts.hw = rts.held;
@@ -1293,7 +1294,7 @@ static int rt_store(unsigned i) {
     dc_vm_stats.anon_pages--;
     rd_stamp(r, page, zs.stored); lu_stamp(r, page, i);
     zs.stored++;                                         /* evictions (the reuse distances count every one) */
-    rts.sns += timer_ns_gettime64() - t0;
+    rts.sns += DC_STAT_NS() - t0;
     return 1;
 }
 static int rt_room(void) {                              /* rt_store has an empty slot */
@@ -1319,7 +1320,7 @@ static int zr_store_(unsigned i, int conv, uint8_t *pre, uint32_t plen, const ui
     region_t *r = &reg[own >> 16];
     uint32_t f = (uint32_t)(uintptr_t)apool + (i << 16);
     const uint32_t *w = (const uint32_t *)f;
-    uint64_t t0 = timer_ns_gettime64();
+    uint64_t t0 = DC_STAT_NS();
     uint32_t k;
     if (fref[i] & FR_PF) pfs.waste++;                    /* prefetched, never touched */
     bg_mark(i);
@@ -1344,7 +1345,7 @@ static int zr_store_(unsigned i, int conv, uint8_t *pre, uint32_t plen, const ui
             fforget(r, page);
             dc_vm_stats.anon_pages--;
             rd_stamp(r, page, zs.stored); lu_stamp(r, page, i);
-            zs.stored++; zs.store_win++; zs.cns += timer_ns_gettime64() - t0;
+            zs.stored++; zs.store_win++; zs.cns += DC_STAT_NS() - t0;
             return 1;
         }
         zs.kmiss++;
@@ -1416,7 +1417,7 @@ static int zr_store_(unsigned i, int conv, uint8_t *pre, uint32_t plen, const ui
     fforget(r, page);
     dc_vm_stats.anon_pages--;
     rd_stamp(r, page, zs.stored); lu_stamp(r, page, i);
-    zs.stored++; zs.store_win++; zs.cns += timer_ns_gettime64() - t0;
+    zs.stored++; zs.store_win++; zs.cns += DC_STAT_NS() - t0;
     if (zs.pcur + zs.zcur > zs.hw_pcur) zs.hw_pcur = zs.pcur + zs.zcur;
     return 1;
 }
@@ -1531,7 +1532,7 @@ static uint32_t zr_reclaim_(unsigned *bgv, uint32_t *bgh);
 static uint32_t zr_reclaim(void) { return zr_reclaim_(NULL, NULL); }
 static uint32_t zr_reclaim_(unsigned *bgv, uint32_t *bgh) {
     int o = irq_disable();
-    uint64_t rt0 = timer_ns_gettime64();
+    uint64_t rt0 = DC_STAT_NS();
     uint32_t out = 0, now = now_ms();
     uint16_t n64 = now64();
     int cleared = 0, changed = 0;
@@ -1591,7 +1592,7 @@ static uint32_t zr_reclaim_(unsigned *bgv, uint32_t *bgh) {
     if (out) fown[fidx(out)] = NOWN;
     else if (!bgv && (++zs.full <= 16 || !(zs.full & 255))) { printf("zram: full #%lu (pages %lu zero %lu, %lu KiB packed, %lu zframes, %lu refused)\n", (unsigned long)zs.full, (unsigned long)zs.pcur, (unsigned long)zs.zcur,
                              (unsigned long)(zs.bytes >> 10), (unsigned long)dc_zr_frames(), (unsigned long)zs.refused); }
-    { uint64_t d = timer_ns_gettime64() - rt0; if (d > zs.max_recl) zs.max_recl = d; }
+    { uint64_t d = DC_STAT_NS() - rt0; if (d > zs.max_recl) zs.max_recl = d; }
     irq_restore(o);
     return out;
 }
@@ -2674,10 +2675,10 @@ static void pager_entry(fault_t *f) {
         if (i < nfr) { evict(i); fr[i].busy = 1; }
         irq_restore(o);
         if (i >= nfr) fatal_r(DC_VM_F_NOFRAME, "no frame for thread fill", f->va, &f->ctx);
-        uint64_t t0 = timer_ns_gettime64();
+        uint64_t t0 = DC_STAT_NS();
         if (r->thread_fill(pool + i * DC_VM_FRAME, r->va + page * DC_VM_FRAME, DC_VM_FRAME, r->arg))
             fatal("thread fill failed", f->va, &f->ctx);
-        dc_vm_stats.thread_fill_ns += timer_ns_gettime64() - t0;
+        dc_vm_stats.thread_fill_ns += DC_STAT_NS() - t0;
         frame_clean(i);
         o = irq_disable();
         frame_map(i, r, page);
@@ -2892,9 +2893,9 @@ static void miss(irq_t code, irq_context_t *ctx, void *data) {
     unsigned v = pick_victim();
     if (v >= nfr) { fatal_r(DC_VM_F_NOFRAME, "no frame", va, ctx); return; }
     evict(v);
-    uint64_t t0 = timer_ns_gettime64();
+    uint64_t t0 = DC_STAT_NS();
     if (r->sync_fill(pool + v * DC_VM_FRAME, r->va + page * DC_VM_FRAME, DC_VM_FRAME, r->arg)) { fatal("sync fill failed", va, ctx); return; }
-    dc_vm_stats.sync_fill_ns += timer_ns_gettime64() - t0;
+    dc_vm_stats.sync_fill_ns += DC_STAT_NS() - t0;
     frame_publish(v, r, page);
     dc_vm_stats.pageins_sync++;
     fr[v].ld = tlb_gen;

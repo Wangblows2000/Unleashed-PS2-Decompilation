@@ -1,5 +1,6 @@
 /* VU1 runtime: VU1 data memory, VIF1 register/UNPACK/MPG/MSCAL, translated-program dispatch, XGKICK. See dc_vu1.h. */
 #include <stddef.h>
+#include "../pvr/dc_stats.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -161,7 +162,7 @@ static inline int mapped_whole(int idx, uint32_t addr, uint32_t n) {
 }
 static void mpg(uint32_t imm, const uint32_t *w, uint32_t nwords) {
     uint32_t n = nwords / 2, addr = imm & 0xFFFF;
-    dc_vu1_stats.mpg++;
+    DC_STAT(dc_vu1_stats.mpg++);
     const uint32_t key = hash_chunk(addr, w, nwords);
     int idx = find_prog(key);
     if (idx >= 0 && mapped_whole(idx, addr, n)) return;   /* the re-upload (integration19: g75 DR ~330 MPG/s, 0.3 ms/f
@@ -239,7 +240,7 @@ static inline void ctx_check(void) {}
 
 void dc_vu1_run(uint32_t pc) {
     SP_T(t10);
-    dc_vu1_stats.runs++;
+    DC_STAT(dc_vu1_stats.runs++);
     PROF_RUN0(pc);
     ctx_check();
     uint32_t fp = fpscr_enter();
@@ -298,7 +299,7 @@ static inline __attribute__((always_inline)) void start_program(uint32_t pc) {  
     dc_vu1.itop = vif.itops;
     vif.dbf ^= 1;
     vif.tops_cur = (vif.base + (vif.dbf ? vif.offset : 0)) & 0x3FF;
-    dc_vu1_stats.mscal++;
+    DC_STAT(dc_vu1_stats.mscal++);
     dc_vu1_run(pc);
 }
 
@@ -337,7 +338,7 @@ int dc_vu1_caller_fp(int (*fn)(void *), void *arg) {
 
 void dc_vu1_xgkick(dc_vu1_t *v, uint32_t a) {
     uint32_t start = a & 0x3FF, total = 0, cur = start;
-    dc_vu1_stats.xgkick++;
+    DC_STAT(dc_vu1_stats.xgkick++);
 #if defined(DC_VU1_PROF) && defined(DC_VU_SH4)
     pp_cur->kicks++;
 #endif
@@ -537,7 +538,7 @@ static void unpack(struct vifst *vs, dc_vq_t *mem, uint32_t amask, uint32_t code
         if (last >= 218 && (addr <= 219 || (addr <= 731 && last >= 730) || last >= 1016)) dc_vu1_kgen++;
     }
     if (!num) num = 256;
-    dc_vu1_stats.unpack++;
+    DC_STAT(dc_vu1_stats.unpack++);
     const uint8_t *src = (const uint8_t *)data;
     uint32_t bitpos = 0, srcbits = avail_words * 32;
     if (!vs->mode && vl != 3 && cl >= wl) {
@@ -702,7 +703,7 @@ static inline __attribute__((always_inline)) void unpack_fast(const uint32_t imm
     PROF_T0();
     SP_T(t12);
     if (last >= 218 && (addr <= 219 || (addr <= 731 && last >= 730) || last >= 1016)) dc_vu1_kgen++;
-    dc_vu1_stats.unpack++;
+    DC_STAT(dc_vu1_stats.unpack++);
     uint32_t *q = dc_vu1.mem[addr].u;
     const uint32_t *w = data, sw = 4 * st;
     if (vl == 2) {                            /* V4-8 (prelit vertex colours): one word per element */
@@ -989,7 +990,7 @@ static __attribute__((noinline)) uint32_t sd_try(const uint32_t *p, const uint32
     vif.dbf ^= 1;
     vif.tops_cur = (vif.base + (vif.offset & -vif.dbf)) & 0x3FF;
     vif.cl = cl; vif.wl = wl; vif.fast = 1; vif.st = st;              /* vif_cyc with MODE 0 */
-    dc_vu1_stats.mscal++; dc_vu1_stats.runs++; dc_vu1_stats.native++; dc_vu1_stats.unpack += nu;
+    DC_STAT(dc_vu1_stats.mscal++; dc_vu1_stats.runs++; dc_vu1_stats.native++; dc_vu1_stats.unpack += nu); (void)nu;
     dc_vu1_prog_calls[s]++;
 #if defined(DC_VU1_PROF) && defined(DC_VU_SH4)
     { const uint64_t d_ = timer_ns_gettime64() - prun_; pp_cur->runs++; pp_cur->native++; pp_cur->ns += d_; dc_vu1_prof_ns[0] += d_; }
@@ -1097,7 +1098,7 @@ static int find_prog0(uint32_t key) {
 }
 static void mpg0(uint32_t imm, const uint32_t *w, uint32_t nwords) {
     uint32_t n = nwords / 2, addr = imm & 0x1FF;
-    dc_vu0_stats.mpg++;
+    DC_STAT(dc_vu0_stats.mpg++);
     for (uint32_t k = 0; k < n; k++) {
         uint16_t s = seg_at0[(addr + k) & 0x1FF];
         if (s == SEG_NONE) continue;
@@ -1123,7 +1124,7 @@ static void vu0_run(uint32_t pc) {
     v->status = dc_vu0_vi[16]; v->mac = dc_vu0_vi[17]; v->clip = dc_vu0_vi[18];
     v->itop = vif0.itops;
     uint32_t fp = fpscr_enter();
-    dc_vu0_stats.runs++;
+    DC_STAT(dc_vu0_stats.runs++);
     for (int guard = 0; guard < 1000000; guard++) {
         uint16_t s = seg_at0[pc & 0x1FF];
         if (s == SEG_NONE) { dc_vu0_stats.dispatch_miss++; dc_vu0_stats.last_miss_pc = pc; break; }

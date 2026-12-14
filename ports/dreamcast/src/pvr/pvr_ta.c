@@ -1,5 +1,6 @@
 /* PVR TA submission layer: shared chunked RAM pool -> TA FIFO by DMA (default) or store queues. See pvr_ta.h. */
 #include <stdint.h>
+#include "dc_stats.h"
 #include <string.h>
 #include <kos.h>
 #include <arch/timer.h>
@@ -52,7 +53,7 @@ uint32_t *ta_grow(int l) {
 #define TA_DMA_MIN 4096u
 static dc_dma_ticket ta_pending;
 static void ta_sync(void) {
-    if (ta_pending) { uint64_t t = timer_ns_gettime64(); dc_dma_wait(DC_DMA_PVR, ta_pending); ta_pending = 0; ta_cur.dmawait_ns += timer_ns_gettime64() - t; }
+    if (ta_pending) { uint64_t t = DC_STAT_NS(); dc_dma_wait(DC_DMA_PVR, ta_pending); ta_pending = 0; ta_cur.dmawait_ns += DC_STAT_NS() - t; }
 }
 static void send_bytes(const uint8_t *src, uint32_t bytes) {
     ta_cur.bytes += bytes; ta_cur.xfers++;
@@ -79,14 +80,14 @@ static void send_range(int l, uint32_t s, uint32_t e) {
 static uint64_t open_t0, open_t1;
 static uint32_t open_b0;
 void ta_open(pvr_ptr_t rtt, uint32_t rw, uint32_t rh, uint32_t stride) {
-    open_t0 = timer_ns_gettime64(); open_b0 = ta_cur.bytes;
+    open_t0 = DC_STAT_NS(); open_b0 = ta_cur.bytes;
     pvr_wait_ready();                       /* previous scene's TA data handed to the renderer */
-    open_t1 = timer_ns_gettime64();
+    open_t1 = DC_STAT_NS();
     if (rtt) pvr_scene_begin_rtt(rtt, rw, rh, stride); else pvr_scene_begin();
     ta_is_open = 1;
 }
 uint32_t ta_send_list(int l, const ta_seg_t *seg, int nseg, int keep_open) {
-    uint64_t t0 = timer_ns_gettime64();
+    uint64_t t0 = DC_STAT_NS();
     uint32_t b0 = ta_cur.bytes;
     ta_cur.lbytes[l] -= b0;
     pvr_list_begin(list_id[l]);             /* same list still open: continues it (store queues locked again) */
@@ -102,7 +103,7 @@ uint32_t ta_send_list(int l, const ta_seg_t *seg, int nseg, int keep_open) {
     ta_sync();
     if (keep_open) sq_unlock();             /* list left open: no end-of-list; pvr_list_begin locks again */
     else pvr_list_finish();                 /* blank header if empty + end-of-list */
-    if (keep_open) ta_cur.submit_ns += timer_ns_gettime64() - t0;   /* outside ta_open..ta_close timing */
+    if (keep_open) ta_cur.submit_ns += DC_STAT_NS() - t0;   /* outside ta_open..ta_close timing */
     ta_cur.lbytes[l] += ta_cur.bytes;
     return ta_cur.bytes - b0;
 }
@@ -110,7 +111,7 @@ void ta_close(void) {
     { dc_dma_ticket t = dc_dma_last(DC_DMA_PVR); if (t) dc_dma_wait(DC_DMA_PVR, t); }   /* texture uploads of this scene */
     pvr_scene_finish();
     ta_is_open = 0;
-    uint64_t t2 = timer_ns_gettime64();
+    uint64_t t2 = DC_STAT_NS();
     ta_cur.wait_ns += open_t1 - open_t0; ta_cur.submit_ns += t2 - open_t1; ta_cur.scene_ns += t2 - open_t0; ta_cur.scenes++;
     if (ta_cur.bytes - open_b0 > ta_cur.scene_peak) ta_cur.scene_peak = ta_cur.bytes - open_b0;
 }

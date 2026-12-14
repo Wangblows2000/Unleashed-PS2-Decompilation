@@ -11,6 +11,7 @@
  * equals the current one, so stale entries from an earlier page cost hit rate, never correctness.
  * Incompressible pages (textures, ADX, DCZ1 data) are rejected by a 512-word probe spread over the page before any LZ. */
 #include "dc_zram.h"
+#include "../pvr/dc_stats.h"
 #include <string.h>
 #ifdef _arch_dreamcast
 #include <stdio.h>
@@ -944,7 +945,9 @@ void lz_dec_sh4(const uint8_t *src, uint32_t n, uint8_t *dst, uint32_t out);
 /* ---- rate line: "zram: rate" every ~2 s while the codec is in use (thread context; stats updated in any context) ---- */
 static uint32_t zv_out, zv_back;           /* VRAM zframes yielded / added back (i25, block store below) */
 #ifdef _arch_dreamcast
-static struct { uint32_t c, cref, d, p; uint64_t cns, dns, cout, pns; } zt, zt_last;
+static struct { uint32_t c, cref, d, p; uint64_t cns, dns, cout, pns; } zt;
+#ifndef DC_NOSTATS
+static typeof(zt) zt_last;
 static char *put_s(char *p, const char *s) { while (*s) *p++ = *s++; return p; }
 static char *put_u(char *p, const char *label, uint32_t v) {   /* label + decimal; no stdio formatting (2 KiB stack) */
     p = put_s(p, label);
@@ -998,28 +1001,29 @@ __attribute__((constructor)) static void zr_rate_ctor(void) {
     static kthread_attr_t at = { .create_detached = true, .stack_size = 2048, .prio = PRIO_DEFAULT, .label = "zram-rate", .disable_tls = true };
     thd_create_ex(&at, zr_rate_thread, NULL);
 }
+#endif
 uint32_t dc_lz_compress(const uint8_t *src, uint8_t *dst, uint32_t cap) {
-    uint64_t t0 = timer_ns_gettime64();
+    uint64_t t0 = DC_STAT_NS();
     uint32_t n = lz_compress(src, dst, cap);
-    zt.cns += timer_ns_gettime64() - t0; zt.c++;
+    zt.cns += DC_STAT_NS() - t0; zt.c++;
     if (n) zt.cout += n; else if (!dc_lz_aborted) zt.cref++;
     return n;
 }
 void dc_lz_decompress(const uint8_t *src, uint32_t n, uint8_t *dst) {
-    uint64_t t0 = timer_ns_gettime64();
+    uint64_t t0 = DC_STAT_NS();
     lz_dec_sh4(src, n, dst, DC_ZR_PAGE);
-    zt.dns += timer_ns_gettime64() - t0; zt.d++;
+    zt.dns += DC_STAT_NS() - t0; zt.d++;
 }
 uint32_t dc_lz_compress_n(const uint8_t *src, uint32_t bytes, uint8_t *dst, uint32_t cap) {
-    uint64_t t0 = timer_ns_gettime64();
+    uint64_t t0 = DC_STAT_NS();
     uint32_t n = lz_compress_n(src, bytes / 4, dst, cap);
-    zt.pns += timer_ns_gettime64() - t0; zt.p++;
+    zt.pns += DC_STAT_NS() - t0; zt.p++;
     return n;
 }
 void dc_lz_decompress_n(const uint8_t *src, uint32_t n, uint8_t *dst, uint32_t bytes) {
-    uint64_t t0 = timer_ns_gettime64();
+    uint64_t t0 = DC_STAT_NS();
     lz_dec_sh4(src, n, dst, bytes);
-    zt.dns += timer_ns_gettime64() - t0;
+    zt.dns += DC_STAT_NS() - t0;
 }
 #else
 uint32_t dc_lz_compress(const uint8_t *src, uint8_t *dst, uint32_t cap) { return lz_compress(src, dst, cap); }
