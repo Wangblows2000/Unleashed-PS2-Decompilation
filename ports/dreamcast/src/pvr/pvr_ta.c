@@ -1,3 +1,4 @@
+#include "platform/dc_crumb.h"
 #include <stdio.h>
 /* PVR TA submission layer: shared chunked RAM pool -> TA FIFO by DMA (default) or store queues. See pvr_ta.h. */
 #include <stdint.h>
@@ -82,6 +83,7 @@ static uint64_t open_t0, open_t1;
 static uint32_t open_b0;
 void ta_open(pvr_ptr_t rtt, uint32_t rw, uint32_t rh, uint32_t stride) {
     open_t0 = DC_STAT_NS(); open_b0 = ta_cur.bytes;
+    DC_CRUMB(CR_TA, 0xA, (uint32_t)(uintptr_t)rtt);
     static uint32_t tmo, last_rtt, lw, lh, ls;  /* hang report: the scene whose render is awaited */
     if (pvr_wait_ready() < 0) {             /* previous scene's TA data handed to the renderer; < 0: render timed out */
         extern void dc_hw_report(const char *const *l, int n) __attribute__((weak));
@@ -121,6 +123,7 @@ uint32_t ta_send_list(int l, const ta_seg_t *seg, int nseg, int keep_open) {
     return ta_cur.bytes - b0;
 }
 void ta_close(void) {
+    DC_CRUMB(CR_TA, 0xC, ta_cur.bytes);
     { dc_dma_ticket t = dc_dma_last(DC_DMA_PVR); if (t) dc_dma_wait(DC_DMA_PVR, t); }   /* texture uploads of this scene */
     pvr_scene_finish();
     ta_is_open = 0;

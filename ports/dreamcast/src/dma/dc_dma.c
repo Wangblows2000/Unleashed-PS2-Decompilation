@@ -1,4 +1,5 @@
 /* Dreamcast transfer primitives: see dc_dma.h (API, synchronisation rules) and docs/DMA.md (measurements). */
+#include "platform/dc_crumb.h"
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
@@ -126,6 +127,7 @@ static void irq_done(void *data) {                    /* interrupt context */
     int e = (int)(uintptr_t)data;
     engine_t *E = &eng[e];
     req_t *r = &E->q[E->head % QN];
+    DC_CRUMB(CR_DMAIRQ, (uint32_t)e << 28 | (E->head & 0xFFFFFFF), r->src_pa);
     if (r->last) {
         E->done_seq = r->seq;
         if (r->to_free && free_tail - free_head < QN) freeq[free_tail++ % QN] = r->to_free;
@@ -149,6 +151,7 @@ static void engine_start(int e) {
     engine_t *E = &eng[e];
     req_t *r = &E->q[E->head % QN];
     int rc;
+    DC_CRUMB(e == DC_DMA_PVR ? CR_PVRDMA : CR_AICADMA, r->src_pa | (uint32_t)r->kind << 29, r->dst ^ r->len << 20);
     if (e == DC_DMA_PVR)
         rc = pvr_dma_transfer((const void *)(uintptr_t)(0xA0000000u | r->src_pa), r->dst, r->len, pvr_kind[r->kind],
                               false, irq_done, (void *)(uintptr_t)e);

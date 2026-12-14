@@ -1,4 +1,5 @@
 /* Dreamcast movie player (see dc_movie.h). */
+#include "platform/dc_crumb.h"
 #include "dc_movie.h"
 #include <string.h>
 #include <kos.h>
@@ -81,6 +82,7 @@ static void row_cb(void *ctx, const m1v_dec *d, const m1v_frame *f, int row) {
     uint8_t *rb;
     (void)d;
     if (row == 0) {
+        DC_CRUMB(CR_MOVIE, 0xF0000000u | m->st_.yuv_rows, (uint32_t)(uintptr_t)m->tex[m->back]);
         PVR_SET(PVR_YUV_CFG, (uint32_t)((m->mbh - 1) << 8) | (uint32_t)(m->texw / 16 - 1));   /* 4:2:0 input, one texture */
         PVR_SET(PVR_YUV_ADDR, (uint32_t)(uintptr_t)m->tex[m->back] & 0x00FFFFFFu);
     }
@@ -115,6 +117,7 @@ static int yuv_converted(dcmv *m, uint32_t want) {
     }
 }
 static void yuv_finish(dcmv *m) {
+    DC_CRUMB(CR_MOVIE, 0xE0000000u | (PVR_GET(PVR_YUV_STAT) & 0x1FFFu), m->st_.yuv_rows);
     int k, r, tries;
     uint32_t want = (uint32_t)(m->texw / 16) * (uint32_t)m->mbh;
     uint64_t t0 = now_us();

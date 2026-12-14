@@ -4,6 +4,7 @@
  * the cursor has left (G2 DMA through src/dma when linked, CPU copy otherwise). Loops follow the file's transition
  * segment, so the AICA decodes every sample exactly as the converter encoded it; odd transition lengths continue
  * at a nibble offset. AICA channels come from the stream pool (aica_sd.c, channels 48..63). */
+#include "platform/dc_crumb.h"
 #include <kos.h>
 #include <dc/spu.h>
 #include <dc/g2bus.h>
@@ -138,6 +139,7 @@ static uint32_t produce(aica_ast_t *p, int c, uint8_t *o, uint32_t n) {
     return n;
 }
 static void put(aica_ast_t *p, int c, uint32_t aram, uint32_t n) {
+    DC_CRUMB(CR_AST, aram, n | (uint32_t)c << 28);
     if (dc_dma_aica && dc_dma_wait) {
         dc_dma_ticket t = dc_dma_aica(aram, p->out[c], n, 0, NULL, NULL);
         if (t) { p->tk[c] = t; aica_ast_stats.dma++; return; }

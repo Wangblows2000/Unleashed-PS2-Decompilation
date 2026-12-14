@@ -11,6 +11,7 @@
  * the transfer goes to the uncached P2 alias of the physical range. KOS then skips its own cache invalidation.
  * Only a sector that straddles a physical page break is read through the bounce buffer. Without the DMA module
  * in the link (weak symbols) every P0 transfer uses the bounce buffer, as before. */
+#include "platform/dc_crumb.h"
 #include "dc_disc.h"
 #include "dc_inflate.h"
 #include <stdlib.h>
@@ -187,8 +188,10 @@ static int cmd_read(uint32_t lba, uint32_t n, void *buf, int dma) {
     int r = -1, tries;
     for (tries = 0; tries <= RETRIES; tries++) {
         uint64_t t0 = timer_us_gettime64();
+        DC_CRUMB(CR_DISC, lba, (uint32_t)(uintptr_t)buf | (dma ? 1u : 0u));
         r = dma ? cdrom_read_sectors_ex(buf, lba + 150, n, true) : cdrom_read_sectors(buf, lba + 150, n);  /* FAD = LBA + 150 */
         io_account(lba, n, timer_us_gettime64() - t0);
+        DC_CRUMB(CR_DISC_END, lba, (uint32_t)r);
         if (r == ERR_OK) return 0;
         dc_disc_stats.retries++;
         printf("DISC: read lba %u x%u %s failed (%d), try %d\n", (unsigned)lba, (unsigned)n, dma ? "dma" : "pio", r, tries + 1);
