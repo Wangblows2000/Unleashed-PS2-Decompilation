@@ -2228,3 +2228,53 @@ no trap stub). longjmp is `dc_mips_longjmp` (sdk_map): a native longjmp that pas
 value as given, with 0 -> 1, through `dc_mips_ljval` for translated sites (a C setjmp result may only be tested). The
 native jmp_buf (80 bytes) lives in the game's own buffer. No overlay or paging state is unwound: overlay thunks jump
 rather than call, and code pages fault back in on return. Only the units calling setjmp change (SQCompiler::Compile).
+
+## 38. 64-bit results of the GCC runtime: libgcc2 DImode helpers, libm through tail calls (`tools/argmask.py` DI64, GCC_RT, 2026-12-14)
+EE GCC (newlib, libm, libgcc2) has 64-bit `long` / `long long`, and doubles live in GPRs. The R5900 has no 64-bit
+multiply or divide, so those go through libgcc2. The EE passes each DImode / DFmode value in ONE 64-bit register and
+returns it in v0. argmask's rules were narrower than that:
+- An argument was wide only when stored (sd/sq) or used by `dsrl32` / `dsra32`.
+- A return was wide only when a caller did the same to v0 before its next call.
+- `j` tail-call entries were not scanned at all.
+
+What this missed:
+- __udivdi3 0x687780 -> core 0x687798 (`j`) and __umoddi3 0x687E60 ran on 32 bits (b112 rows `5 0 0 -` / `a0,a1`,
+  no `w`). newlib _vfprintf_r 0x683A68 converts through `_uquad / 10`, `% 10`, so %u >= 2^31, %d INT_MIN and %l
+  printed wrong digits or ran past the buffer (`r_v0 < 10` compared 32 bits). asm_func_002D4230 has the same loop.
+- 0x663FE0 (sec, usec -> 147.456 MHz bus cycles: usec * 147456000 / 1000000) truncated the product for usec >= 15.
+  The other callers lost the upper half too: 0x65A048, 0x67DE20, 0x67ED88, 0x67F0C0, 0x683110, 0x683380.
+- __fixunsdfdi 0x686510 returned u32: its caller 0x65A048 `dsubu`s the result.
+- __floatdisf 0x686448 took a 32-bit operand.
+- The libm double wrappers 0x67B3C8..0x67B470 (`j __ieee754_*`) are 64-bit returns, but their tail targets were not.
+  Every result kept only its low word. These are acos, asin, atan2, exp, fmod, log10 and pow of the Squirrel math
+  library 0x159C70..0x15A070. With the b112 masks every wrapper returned garbage (NaN or denormal results).
+- __ieee754_acos / __ieee754_asin mask __ieee754_sqrt's v0 with `and x, x, 0xFFFFFFFF00000000` and pass it on after
+  further calls, so sqrt 0x6760B0 was narrow as well.
+
+Fix:
+- DI64 forces the libgcc2 rows (identified by code in its text 0x686360-0x688050):
+  - __muldi3 0x686360, __divdi3 0x686798 + core 0x6868C0, __moddi3 0x686F88 + 0x6870B8, __udivdi3 0x687780 +
+    0x687798, __umoddi3 0x687E60 + 0x687E80: a0, a1 and v0 wide.
+  - __fixunsdfdi 0x686510, __fixdfdi 0x686618, __floatdidf 0x6863B0 (native softfp, unchanged): a0 and v0 wide.
+  - __floatdisf 0x686448: a0 wide; its result is a float.
+  - Not needed: DI shifts, negation and compares are native EE instructions. 0x686688 and the inner entries
+    0x687288 / 0x687968 / 0x688050 have no caller.
+- Tail-call entries are scanned like inventory entries (columns 5-6). `j g` returns g's v0, so g inherits a wide
+  return from the function that jumps to it.
+- Wider return evidence, used only inside the GCC runtime: GCC_RT 0x673328-0x688548 minus sdk_map. A callee there also
+  returns wide when its v0 reaches a 64-bit sink through 64-bit bitwise / add / dsll ops, through a right shift, or
+  through a callee-saved copy that survives later calls. Outside that range, MW game code does the same arithmetic on
+  32-bit ints, and decomp C / native callees return 32 bits. Compares are never evidence.
+
+Rows changed: the DI64 rows; callers forwarding an operand (0x663F38, 0x664050, 0x68A218 a0); the seven
+__ieee754 tail targets; sqrt 0x6760B0 and _malloc_r 0x67E280 (`w`; a translated callee returns its exact
+64-bit v0, so an extra `w` costs nothing).
+
+Tests: all three FAIL with the b112 masks and PASS with the new ones.
+- `tests/asm_c/test_di64.sh`: the helpers in the m2cdiff harness against Python arithmetic, 10,302 vectors.
+- `run_sprintf_host.sh`: the translated newlib sprintf closure, 306 integer conversions, against the host snprintf.
+  It also passes with b112 masks plus only the DI rows (attribution).
+- `run_libm_host.sh`: the seven wrappers against host libm, 70 cases, within 2 ulp.
+
+Open: 64-bit arithmetic on ARGUMENTS outside DI64 is still not evidence. An A64 scan lists about 50 argument rows,
+mostly SDK, to check against their callers.

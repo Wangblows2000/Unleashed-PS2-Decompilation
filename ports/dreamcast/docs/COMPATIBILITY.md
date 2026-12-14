@@ -54,6 +54,10 @@
 - Singular camera matrix (EE stack garbage read as a float; docs/ABI_AUDIT.md section 17): the camera update 0x29DA80 inverts the camera object's 3x4 matrix (D_008775B8 +0x100) through 0xD7AF0 -> 0xD7B90 (asm fallback, translated). For det == 0, 0xD7B90 returns without writing its output, and 0xD7AF0 copies the unwritten stack local back. That local holds words left by the MW soft-float routines (0x6887A0 stores 0xFFB38A00). The EE reads them as finite ~1e38 values, so the frustum planes (D_008775B8 +0x00..+0x8C) and the normalise 0x517F30 / rsqrt 0x516E20 get finite garbage. The SH-4 reads them as NaN, so every compare against the planes is false. Recomputed on every call (no accumulation). b18 boot: 1,641 calls, 18,051 NaN operations, no compare reads them. No fix until gameplay shows an effect (culling against a singular camera). Detection: the fpsem probe (tools/audit/fpsem) and `fpu_detect.patch` on hardware.
 
 ## Regression tests
+- `sh tests/asm_c/test_di64.sh` (translated libgcc2 DImode helpers vs Python arithmetic),
+  `sh tests/asm_c/run_sprintf_host.sh build/game/argmask_eff.txt OUT` (translated newlib sprintf closure vs host
+  snprintf, 306 integer conversions), `sh tests/asm_c/run_libm_host.sh build/game/argmask_eff.txt OUT` (libm double
+  wrappers 0x67B3C8..0x67B470 vs host libm). All three fail with the b112 masks.
 - `make -C tests/mem memfast` + `tools/run_flycast.sh build-mem/memfast_eq.elf`: SH4ZAM memcpy/memset dispatch vs newlib byte for byte (P1/P2/P0 views, guards, FPSCR, XMTRX, device and overlap fallbacks, under a 10 kHz IRQ); host predicate table + 40 M random checks (docs/SH4ZAM_ADOPTION.md).
 - `tests/vmu/stackarg/run.sh [ELF]`: incoming stack-arg slot stores (mips2c volatile stack params): the b5 func_004FDCE0 fixture is flagged unpatched and clean with volatile; every mips2c definition with >4 int slots is volatile; the ELF's translated functions store into no incoming slot.
 - Inflate: `make -f tests/gdrom/Makefile host` (host_inflate: every DCZ1 entry vs zlib; part of `make test-host`). History: tests/test_adx.c (unlinked dc_adx.c decoder, PCM == vgmstream) and tests/test_inflate.c were removed 2026-12-13.
@@ -168,7 +172,15 @@ GCC destructors lack the flag/delete/vptr stores, so slot-called destructors nee
 ## Outstanding
 - Standalone syntax passing does not validate struct layouts; shared headers still needed before linking.
 - ~1,714 MIPS `asm` fallbacks need C translation (only those on the first-milestone path).
-- 64-bit divide helpers mistranslated (found 2026-12-14, tests/asm_c/test_sprintf.sh): build/game/argmask.txt marks u64 % 0x687E60/0x687E80 wide but not u64 / 0x687780 -> __udivmoddi4 0x687798 (reads both halves of a0/a1 via dsra32/dsll32), and none of them as 64-bit returns. Translated callers pass a sign-extended 32-bit dividend and get a truncated quotient: EE vfprintf prints wrong digits (long loops) for %u >= 2^31, %d of INT_MIN and any %l / %ll; other 0x687780 callers (e.g. 0x663FE0 timer math) are affected for operands >= 2^31. The native sprintf / snprintf integer path (src/platform/dc_sprintf.c) prints the EE digits; the fix belongs in tools/argmask.py wide detection.
+- 64-bit libgcc2 / libm results mistranslated (found 2026-12-14 by test_sprintf.sh; fixed by integration22):
+  argmask missed the udivmoddi4 tail entry 0x687798, every 64-bit v0 used through 64-bit arithmetic, and v0 returned
+  through `j` tail calls. So __udivdi3 / __umoddi3 / __fixunsdfdi / __floatdisf ran on 32 bits: vfprintf %u >= 2^31,
+  %d INT_MIN and %l printed wrong digits or ran away, and 0x663FE0 (sec/usec -> 147.456 MHz bus cycles) truncated
+  for usec >= 15. The libm double wrappers 0x67B3C8..0x67B470 (Squirrel math 0x159C70..0x15A070) lost the high word
+  of every result. Rows are now forced or derived (docs/ABI_AUDIT.md section 38; test_di64.sh, run_sprintf_host.sh,
+  run_libm_host.sh). Still open: argmask takes no 64-bit arithmetic on ARGUMENTS as evidence (MW code daddu / dsllv
+  on 32-bit values). The A64 scan lists about 50 such argument rows, mostly SDK, and each one needs checking against
+  its callers first.
 - PS2 non-IEEE float behaviour: quantified in docs/ABI_AUDIT.md section 17 (b18 boot: 0 deviations in the fixed classes; open: the singular-camera chain above, fused madd until fpsem_flags.patch lands). EE 128-bit register usage.
 | Code paging L2 (2026-12-10) | Added (platform) | `src/mem/dc_cold.c`: adaptive VRAM slots (18 head + victims in spare VRAM, yielding to textures and movies) cache raw .cold pages; co-access order `src/mem/cold_order.txt`. No game-code change; DR load cold seeks 2455 -> 60. |
 | MMU presence check | Added (platform) | `src/platform/dc_mmucheck.c`: TTB guard + dummy LDTLB + miss probe at boot; halts with an on-screen message on emulators without SH-4 MMU. |

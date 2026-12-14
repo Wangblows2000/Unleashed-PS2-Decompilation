@@ -93,6 +93,7 @@ static void trw(u32 w) { if (ntr >= TRMAX) siglongjmp(jb, O_CALLS); tr[ntr++] = 
 // ap = 0: a callee-view stub of a callee that never reads dc_mips_argsp (mask column 4 = 0): its value is not part
 // of what the callee observes, so a constant is recorded (selective publication may legitimately skip the store)
 extern "C" u64 h_call_v(u32 id, char rt, const u32 *i, int ni, const f32 *f, int nf, int ap);
+static u64 last_call_ret;   /* return value of the last recorded call (M2CDIFF_VEC report) */
 extern "C" u64 h_call(u32 id, char rt, const u32 *i, int ni, const f32 *f, int nf) { return h_call_v(id, rt, i, ni, f, nf, 1); }
 extern "C" u64 h_call_v(u32 id, char rt, const u32 *i, int ni, const f32 *f, int nf, int ap) {
     if (++ncalls > MAXCALLS) siglongjmp(jb, O_CALLS);
@@ -101,7 +102,7 @@ extern "C" u64 h_call_v(u32 id, char rt, const u32 *i, int ni, const f32 *f, int
     for (int k = 0; k < ni; k++) { trw(i[k]); h = mix(h ^ i[k]); }
     for (int k = 0; k < nf; k++) { u32 b; memcpy(&b, &f[k], 4); trw(b); h = mix(h ^ b); }
     trw(ap ? dc_mips_argsp : 0xA59A59A5u); h = mix(h ^ (u64)ncalls);
-    return (u64)word(h) | ((u64)(u32)(mix(h) >> 32) << 32);
+    return last_call_ret = (u64)word(h) | ((u64)(u32)(mix(h) >> 32) << 32);
 }
 extern "C" void h_dummy(u32 id) { h_call(id ^ 0xD0D0D0D0u, 'v', 0, 0, 0, 0); }
 extern "C" unsigned char *h_fpush(unsigned n) {
@@ -306,6 +307,31 @@ int main(int argc, char **argv) {
         if (!f) { perror(pm); return 2; }
         while (fscanf(f, "%255s %x", nm, &mk) == 2) imask.push_back({nm, (u32)mk});
         fclose(f);
+    }
+    if (const char *pv = getenv("M2CDIFF_VEC")) {
+        /* fixed vectors (tests/asm_c/test_di64.sh): lines `NAME i0 .. i15 ADDR` (hex; floats 0) run variant A once;
+         * prints its outcome, return value, the 8 bytes at ADDR afterwards (0: none) and its call trace */
+        FILE *f = fopen(pv, "r"); char nm[256]; long n = 0; Snap A;
+        if (!f) { perror(pv); return 2; }
+        while (fscanf(f, "%255s", nm) == 1) {
+            u32 ia[16]; f32 fa[16] = {0}; unsigned x; unsigned long ad;
+            for (int k = 0; k < 16; k++) { if (fscanf(f, "%x", &x) != 1) return 2; ia[k] = x; }
+            if (fscanf(f, "%lx", &ad) != 1) return 2;
+            int fi = 0;
+            for (; fi < h_nfns; fi++) { const char *c = strchr(h_fns[fi].name, ':'); if (!strcmp(c ? c + 1 : h_fns[fi].name, nm)) break; }
+            if (fi == h_nfns) { printf("VEC %s missing\n", nm); continue; }
+            seed = mix(0x5EC0ull ^ (u64)n++); last_call_ret = 0;
+            run(h_fns[fi], 0, ia, fa, A);
+            u8 tmp[PG]; u64 m = 0;
+            if (ad == 1) ad = A.tr.size() > 6 ? A.tr[6] : 0;   /* ADDR 1: the a2 argument of the first recorded call */
+            if (ad >= FR_LO && ad + 8 <= FR_HI && ad >= A.flow) memcpy(&m, &A.frame[ad - A.flow], 8);
+            else if (ad) { const u8 *p = page_of(A, ad & ~(PG - 1), tmp); memcpy(&m, p + (ad & (PG - 1)), 8); }
+            printf("VEC %s %s %016llx %016llx %016llx", nm, ONAME[A.out], (unsigned long long)A.ret, (unsigned long long)m,
+                   (unsigned long long)last_call_ret);
+            for (u32 w : A.tr) printf(" %08x", w);
+            printf("\n");
+        }
+        return 0;
     }
     long cnt[O_N] = {0}; long bad = 0, runs = 0, deadld = 0; int deadshown = 0; int fns = 0, fns_cmp = 0, shown = 0;
     Snap A, B; char why[256];

@@ -18,7 +18,7 @@ for l in open(os.path.join(port, 'src', 'game', 'sdk_map.txt')):
     m = re.match(r'\s*0x([0-9A-Fa-f]+)\s+(\w+)', l)
     if m: sdk[f'func_{int(m.group(1), 16):08X}'] = m.group(2)
 DEF = re.compile(r'^extern "C" (?:u32|u64|f32) (\w+)\(', re.M)
-FRAME = re.compile(r'u8 frame\[(\d+)\] __attribute__\(\(aligned\(16\)\)\);')
+FRAME = re.compile(r'u8 frame\[(\d+)\] __attribute__\(\(aligned\((?:16|4)\)\)\);')   # 4: no 128-bit frame access (mips2c B55-R)
 os.makedirs(os.path.join(out, 'asm'), exist_ok=True); os.makedirs(os.path.join(out, 'u'), exist_ok=True)
 todo = list(roots); done = set(); defs = {}; need_sdk = set(); other = set()
 while todo:
