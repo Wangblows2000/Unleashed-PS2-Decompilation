@@ -189,12 +189,18 @@ static void kc_build(const dc_vu1_t *v, const int fl) {
 #ifndef DC_VU1_TA
 #define DC_VU1_TA 1
 #endif
+/* Off-target packets (gs_pvr.c: the draw state draws nothing, e.g. the silhouette pass's alpha-NEVER state): ta_offc
+ * counts the packets the direct TA path consumed so; off_guess[k] (k = fl, 32 + two for the silhouette kernels): the
+ * kernel's last batch was off-target, so the next one asks gs_pvr_vu_off before computing anything. */
+static uint32_t ta_offc;
+static uint8_t off_guess[34];
 #if DC_VU1_TA
 /* ---- direct TA path (dc_vu1_ta.h, docs/VU1.md "Direct TA path"): the batch's GIF packet converted into the TA pool
  * here instead of XGKICK -> dc_gs_gif_stream, when src/pvr/gs_pvr.c takes it (weak: not linked in host tests).
  * Everything below runs in the caller's FPSCR (dc_vu1_caller_fp), the parser's arithmetic environment. */
 #include "dc_vu1_ta.h"
 extern __typeof__(gs_pvr_vu_begin) gs_pvr_vu_begin __attribute__((weak));
+extern __typeof__(gs_pvr_vu_off) gs_pvr_vu_off __attribute__((weak));
 extern __typeof__(gs_pvr_vu_grow) gs_pvr_vu_grow __attribute__((weak));
 extern __typeof__(gs_pvr_vu_end) gs_pvr_vu_end __attribute__((weak));
 extern __typeof__(gs_pvr_vu_next) gs_pvr_vu_next __attribute__((weak));
@@ -224,7 +230,7 @@ AI void ta_put(uint32_t *d, const uint32_t *e) {   /* one entry, first word by M
 AI float ta_zf(const uint32_t *w) { return (float)(int32_t)(((w[10] >> 4) & 0xFFFFFF) >> 1) * 2.0f; }
 /* GS vertex w (ST, RGBAQ, XYZF2 words) -> entry e (dc_vu1_ta.h) */
 AI void ta_vert(const dc_vu1_ta_t *k, const uint32_t *w, uint32_t *e) {
-    const float fx = ((float)(int32_t)(w[8] & 0xFFFF) - k->ofx) * k->kx, fy = ((float)(int32_t)(w[9] & 0xFFFF) - k->ofy) * k->ky;
+    const float fx = ((float)(int32_t)w[8] - k->ofx) * k->kx, fy = ((float)(int32_t)w[9] - k->ofy) * k->ky;   /* whole words */
     float fu, fv, z;
     if (k->mode) {
         const float q = vu_u2f(w[2]), rq = ta_rq(q);
@@ -384,7 +390,11 @@ static int ta_run(void *p) {      /* caller FPSCR: scan, begin, convert, end; 0 
         fb_end(NULL);
     }
     k->fan = 0;                                   /* a gs_pvr.c without fans takes strips only and leaves it */
-    if (!gs_pvr_vu_begin(a->tag, k)) return 0;
+    {
+        const int b = gs_pvr_vu_begin(a->tag, k);
+        if (!b) return 0;
+        if (b == 2) { ta_offc++; SP_ACC(6 + sf, t6); return 1; }   /* off-target: consumed, nothing to convert */
+    }
     SP_ACC(6 + sf, t6); SP_T(t7);
     if (k->fan) {
         k->nput = 0; k->ntri = 0; k->nvtx = 0;
@@ -399,6 +409,11 @@ static int ta_run(void *p) {      /* caller FPSCR: scan, begin, convert, end; 0 
     SP_ACC(7 + sf, t7); SP_T(t8);
     gs_pvr_vu_end(k, g, n);
     SP_ACC(8 + sf, t8);
+    return 1;
+}
+static int ta_off_fn(void *p) {   /* caller FPSCR: gs_pvr_vu_off(tag) */
+    if (!gs_pvr_vu_off((const uint32_t *)p)) return 0;
+    ta_offc++;
     return 1;
 }
 /* 1 = the packet at qword ta (tag, n vertices) went to the TA pool directly */
@@ -474,7 +489,7 @@ AI uint32_t pass2_c(const float *K, const dc_vq_t *in, const skrec_t *rec, dc_vq
         if (lib) {
             gsum += (vsgn(g0 - x) & vsgn(x - h0)) << 7 | (vsgn(g1 - y) & vsgn(y - h1)) << 6 | (vsgn(g3 - w) & vsgn(w - h3)) << 4;
             cq[i][0] = c0 * K[24]; cq[i][1] = c1 * K[26]; cq[i][2] = c2 * K[35]; cq[i][3] = w;
-        } else if (!(g0 < x && g1 < y && g3 < w && x < h0 && y < h1 && w < h3)) { FM_END(1); return 1; }   /* library path */
+        } else if (!(g3 < w && w < h3)) { FM_END(1); return 1; }   /* library path (x / y: batch(), xy_in) */
         const float z = c2 * K[35] * q + K[36];
         const float fog = vmin(vmax(K[38] + K[37] * q, 0.0f), 255.0f);
         /* backface: MAC Z/S of cross.z * cullsign; neither set (positive normal) -> ADC */
@@ -482,8 +497,7 @@ AI uint32_t pass2_c(const float *K, const dc_vq_t *in, const skrec_t *rec, dc_vq
         float cz = (a0 - b0) * (y - b1); cz = cz - (x - b0) * (a1 - b1);
         uint32_t w3 = (uint32_t)(int32_t)(fog * 16.0f);
         if (cz * cs >= FMIN_N) w3 |= 0x8000;
-        if (lib) { o[2].u[0] = vu_f2u(vu_ftoi(x, 16.0f)); o[2].u[1] = vu_f2u(vu_ftoi(y, 16.0f)); }
-        else { o[2].u[0] = (uint32_t)(int32_t)(x * 16.0f); o[2].u[1] = (uint32_t)(int32_t)(y * 16.0f); }
+        o[2].u[0] = vu_f2u(vu_ftoi(x, 16.0f)); o[2].u[1] = vu_f2u(vu_ftoi(y, 16.0f));   /* saturating (x / y unbounded) */
         o[2].u[2] = vu_f2u(vu_ftoi(z, 16.0f)); o[2].u[3] = w3;
         b0 = a0; b1 = a1; b2 = a2; a0 = x; a1 = y; a2 = z;
     }
@@ -557,6 +571,39 @@ static void kick_fan(dc_vu1_t *v, const uint32_t ta, const uint32_t n) {
     if (dc_vu1_ta_on && gs_pvr_vu_begin && ta_direct(v, ta, n, 1)) return;
 #endif
     (void)n; fan_close(); dc_vu1_xgkick(v, ta);
+}
+/* Relaxed guard band (direct TA path, clipping on): a packet with x / y beyond the guard band but every w inside goes
+ * to the TA unclipped -- the PVR clips at the tile / screen edges what the library clipped at the GS window, far
+ * outside the screen (same geometry on screen; colour / fog gradients over such a triangle differ slightly from the
+ * clipped polygon's; ta_vert takes the whole X / Y words).  Such a packet never
+ * reaches the GS parser (its 16-bit X / Y would wrap): when the TA does not take it, the exact library path runs. */
+AI int rx_on(const dc_vq_t *m) {
+#if DC_VU1_TA
+    return dc_vu1_ta_on && gs_pvr_vu_begin && (m[220].u[0] & m[221].u[0] & 0xFFFF);
+#else
+    (void)m; return 0;
+#endif
+}
+/* the packet to the TA only; 1 = taken */
+static int kick_ta(dc_vu1_t *v, const uint32_t ta, const uint32_t n) {
+#if DC_VU1_TA
+#if DC_VU1_TA_SBATCH
+    return dc_vu1_ta_on && gs_pvr_vu_begin && ta_direct(v, ta, n, gs_pvr_vu_next != 0);
+#else
+    return dc_vu1_ta_on && gs_pvr_vu_begin && ta_direct(v, ta, n, 0);
+#endif
+#else
+    (void)v; (void)ta; (void)n; return 0;
+#endif
+}
+/* every vertex of the packet (o0: first vertex qword, n) inside the guard band on x and y, judged on the XYZF2
+ * integers with a margin (X in (16 g0, 16 h0 - 1) implies g0 < x < h0 for the float the program truncated) */
+AI int xy_in(const dc_vq_t *o0, const uint32_t n, const float *K) {
+    const uint32_t xl = (uint32_t)(int32_t)(K[29] * 16.0f) + 1u, xs = (uint32_t)(int32_t)(K[30] * 16.0f) - 1u - xl;
+    const uint32_t yl = (uint32_t)(int32_t)(K[31] * 16.0f) + 1u, ys = (uint32_t)(int32_t)(K[32] * 16.0f) - 1u - yl;
+    uint32_t bad = 0;
+    for (uint32_t i = 0; i < n; i++) bad |= (uint32_t)(o0[3 * i + 2].u[0] - xl >= xs) | (uint32_t)(o0[3 * i + 2].u[1] - yl >= ys);
+    return !bad;
 }
 
 /* [lo, hi] (qwords) holds a constant the kernels cache (218-219, 730-731, 1016-1019) */
@@ -1005,6 +1052,121 @@ static void lib_clip(dc_vu1_t *v, lib_t *L, const uint32_t t, const uint32_t vi7
     L->np++;
     L->p4 = top + 224 + (L->np & 1) * 80;
 }
+/* Relaxed library (rx_on): triangle t with a vertex behind the w plane, clipped against that plane alone in clip space
+ * (the x / y planes are the PVR's), culled as the library's clipper culls (winding of the first three polygon vertices,
+ * cullsign mem[506].z, odd triangles flipped), sent to the TA as a fan packet in the piece buffer.  Front vertices are
+ * the packet's own qwords; a new vertex on edge A (front) -> B: clip xy, S / Q, T / Q and RGBA linear in clip space
+ * at w = VF16.w, then as the clipper's near-plane vertex (c_near_isect): Q = 1 / VF16.w, x y = clip * Q + mem[731],
+ * S T = (S / Q) * Q, Z = mem[730].z * Q + mem[731].z (clip setup's mem[220].z), F = mem[220].w, FTOI4.
+ * 0 = not done (a vertex with |Q| beyond 2^60, or the TA did not take it; nothing written that counts): lib_clip. */
+static int near_fast(dc_vu1_t *v, lib_t *L, const uint32_t t) {
+#if DC_VU1_TA
+    dc_vq_t *const m = v->mem;
+    const float *const K = kc.K2;
+    const dc_vq_t *const g = L->g;
+    const float g3 = L->f16[3], qn = 1.0f / g3, zn = m[730].f[2] * qn + m[731].f[2];
+    const uint32_t fn = vu_f2u(vu_ftoi(m[220].f[3], 16.0f));
+    float sv[3][2], xy[4][2];
+    uint32_t fr[3];
+    for (int k = 0; k < 3; k++) {
+        const dc_vq_t *const st = &g[3 * (t + k)];
+        const float Q = st->f[2];
+        if (!(fabsf(Q) < 0x1p60f)) return 0;
+        fr[k] = !(L->oc[t + k] & 16);
+        sv[k][0] = st->f[0] / Q; sv[k][1] = st->f[1] / Q;
+    }
+    const uint32_t pt = L->p4;
+    dc_vq_t *o = &m[pt + 1];
+    uint32_t no = 0;
+    for (int k = 0; k < 3; k++) {
+        const int k1 = k == 2 ? 0 : k + 1;
+        const uint32_t ia = t + k, ib = t + k1;
+        if (fr[k]) {                                       /* the front vertex as the program wrote it */
+            cpq(&o[0], &g[3 * ia]); cpq(&o[1], &g[3 * ia + 1]); cpq(&o[2], &g[3 * ia + 2]);
+            const float *c = L->cq[ia], Q = g[3 * ia].f[2];
+            xy[no][0] = c[0] * Q + K[25]; xy[no][1] = c[1] * Q + K[27];
+            o += 3; no++;
+        }
+        if (fr[k] != fr[k1]) {                             /* the edge crosses w = VF16.w */
+            const uint32_t a = fr[k] ? ia : ib, b = fr[k] ? ib : ia;
+            const int ka = fr[k] ? k : k1, kb = fr[k] ? k1 : k;
+            const float *A = L->cq[a], *B = L->cq[b];
+            const float u = (A[3] - g3) / (A[3] - B[3]);
+            const float c0 = A[0] + (B[0] - A[0]) * u, c1 = A[1] + (B[1] - A[1]) * u;
+            const float x = c0 * qn + K[25], y = c1 * qn + K[27];
+            const float ss = sv[ka][0] + (sv[kb][0] - sv[ka][0]) * u, tt = sv[ka][1] + (sv[kb][1] - sv[ka][1]) * u;
+            o[0].f[0] = ss * qn; o[0].f[1] = tt * qn; o[0].f[2] = qn; o[0].u[3] = g[3 * a].u[3];
+            for (int j = 0; j < 4; j++) {
+                const float ca = (float)(int32_t)g[3 * a + 1].u[j], cb = (float)(int32_t)g[3 * b + 1].u[j];
+                o[1].u[j] = (uint32_t)(int32_t)(ca + (cb - ca) * u);
+            }
+            o[2].u[0] = vu_f2u(vu_ftoi(x, 16.0f)); o[2].u[1] = vu_f2u(vu_ftoi(y, 16.0f)); o[2].u[2] = vu_f2u(vu_ftoi(zn, 16.0f));
+            o[2].u[3] = fn;
+            xy[no][0] = x; xy[no][1] = y;
+            o += 3; no++;
+        }
+    }
+    {   /* every vertex beyond one window plane: nothing visible (the clipper's window planes would empty it) */
+        const float wl = fabsf(m[731].f[3]), zc = v->vf[17][2], lo = zc - wl, hi = zc + wl;
+        uint32_t and_ = 15;
+        for (uint32_t k = 0; k < no; k++)
+            and_ &= (uint32_t)(xy[k][0] < lo) | (uint32_t)(xy[k][0] > hi) << 1 | (uint32_t)(xy[k][1] < lo) << 2 | (uint32_t)(xy[k][1] > hi) << 3;
+        if (and_) { dc_vu1_stats.lib_clip++; return 1; }
+    }
+    {   /* the clipper's winding cull (1787) */
+        const float cs = m[506].f[2];
+        if (((vu_f2u(cs) >> 23) & 255) != 0) {
+            const float e = (xy[1][0] - xy[0][0]) * (xy[2][1] - xy[0][1]) - (xy[2][0] - xy[0][0]) * (xy[1][1] - xy[0][1]);
+            if (le0(e * ((t & 1) ? -cs : cs))) { dc_vu1_stats.lib_clip++; return 1; }
+        }
+    }
+    cpq(&m[pt], &L->tag); m[pt].u[0] = no | 0x8000; m[pt].u[1] = m[220].u[1];
+    if (!ta_direct(v, pt, no, 1)) return 0;
+    dc_vu1_stats.lib_clip++;
+    L->np++;
+    L->p4 = L->top + 224 + (L->np & 1) * 80;
+    return 1;
+#else
+    (void)v; (void)L; (void)t; return 0;
+#endif
+}
+/* a strip piece: nv vertices from vertex s0 into the piece buffer, tag, kick (TA or XGKICK) */
+static void lib_piece(dc_vu1_t *v, lib_t *L, const uint32_t s0, const uint32_t nv) {
+    dc_vq_t *const m = v->mem;
+    fan_close();
+    const uint32_t pt = L->p4;
+    qrun(&m[pt + 1], &L->g[3 * s0], 3 * nv);
+    cpq(&m[pt], &L->tag); m[pt].u[0] = nv | 0x8000;
+    kick(v, pt, nv);
+    L->np++;
+    L->p4 = L->top + 224 + (L->np & 1) * 80;
+}
+/* a relaxed piece the TA did not take (triangles t0 .. t0 + nt - 1, none with a vertex behind): as the exact loop
+ * does them -- pieces of the triangles inside the window, the others clipped at the window planes (or dropped) */
+static void lib_redo(dc_vu1_t *v, lib_t *L, const uint32_t t0, const uint32_t nt) {
+    dc_vq_t *const m = v->mem;
+    const dc_vq_t *const g = L->g;
+    const uint32_t *const oc = L->oc, top = L->top, n = L->n;
+    uint32_t cnt = 0, s0 = 0;
+    for (uint32_t t = t0; t < t0 + nt; t++) {
+        const uint32_t a = oc[t], b = oc[t + 1], cc = oc[t + 2], o = (a | b | cc) & 976;
+        if (!o) { if (!cnt) { s0 = t; cnt = 2; } else cnt++; continue; }
+        if (cnt) { lib_piece(v, L, s0, cnt + 1); cnt = 0; }
+        m[top + 110].u[2] = (n - 2 - t) & 0xFFFF;
+        if ((g[3 * t + 8].u[3] & 0x8000) || (a & b & cc & 960)) continue;
+        lib_clip(v, L, t, 960);
+    }
+    if (cnt) lib_piece(v, L, s0, cnt + 1);
+}
+/* the end of a run of inside triangles (cnt vertices from t0, in the piece buffer at pt): relaxed (om 16) to the TA,
+ * else (or not taken) as the exact loop */
+AI void lib_pend(dc_vu1_t *v, lib_t *L, const uint32_t pt, const uint32_t t0, const uint32_t cnt, const uint32_t om) {
+    if (om == 16) {
+        if (!kick_ta(v, pt, cnt)) { lib_redo(v, L, t0, cnt - 2); return; }
+    } else kick(v, pt, cnt);
+    L->np++;
+    L->p4 = L->top + 224 + (L->np & 1) * 80;
+}
 /* returns 0 (done, after the triangle loop), 2 (done, an exit before it: the program's VF registers stay) */
 static int lib_emit(dc_vu1_t *v, const uint32_t top, const uint32_t n, const uint32_t gsum, const float (*cq)[4], const float *f16,
                     const uint32_t ret, float *q, float *ii) {
@@ -1043,9 +1205,11 @@ static int lib_emit(dc_vu1_t *v, const uint32_t top, const uint32_t n, const uin
     L.clip = ((v->clip << 12) | jj[0] << 6) & 0xFFFFFF;
     L.clip = ((L.clip << 12) | jj[1] << 6) & 0xFFFFFF;
     L.save_t = ~0u;                                       /* the last triangle the loop below clips */
+    /* relaxed (rx_on): only w is clipped here; a triangle with x / y beyond the window joins a piece for the TA */
+    const uint32_t om = rx_on(m) ? 16u : 976u;
     if (m[220].u[0] & m[221].u[0] & 0xFFFF)
         for (uint32_t t = n - 2; t-- > 0;) {
-            const uint32_t a = oc[t], b = oc[t + 1], cc = oc[t + 2], o = (a | b | cc) & 976;
+            const uint32_t a = oc[t], b = oc[t + 1], cc = oc[t + 2], o = (a | b | cc) & om;
             if (!o) continue;
             if (o & 16) { if (a & b & cc & 16) continue; }
             else if ((g[3 * t + 8].u[3] & 0x8000) || (a & b & cc & 960)) continue;
@@ -1056,7 +1220,7 @@ static int lib_emit(dc_vu1_t *v, const uint32_t top, const uint32_t n, const uin
     uint32_t pt = 0, cnt = 0, t0 = 0, lastclip = 0;
     for (uint32_t t = 0; t + 2 < n; t++) {
         L.clip = ((L.clip << 12) | jj[t + 2] << 6) & 0xFFFFFF;
-        const uint32_t a = oc[t], b = oc[t + 1], cc = oc[t + 2], o = (a | b | cc) & 976;
+        const uint32_t a = oc[t], b = oc[t + 1], cc = oc[t + 2], o = (a | b | cc) & om;
         if (!o) {
             if (!cnt) { t0 = t; cnt = 2; } else cnt++;
             continue;
@@ -1066,14 +1230,18 @@ static int lib_emit(dc_vu1_t *v, const uint32_t top, const uint32_t n, const uin
             cnt++;
             pt = L.p4; qrun(&m[pt + 1], &g[3 * t0], 3 * cnt);
             cpq(&m[pt], &L.tag); m[pt].u[0] = cnt | 0x8000;
-            { LP_T0(tk); SP_T(t23); kick(v, pt, cnt); SP_ACC(23, t23); LP_ADD(3, tk); }
-            cnt = 0; L.np++;
-            L.p4 = top + 224 + (L.np & 1) * 80;
+            { LP_T0(tk); SP_T(t23); lib_pend(v, &L, pt, t0, cnt, om); SP_ACC(23, t23); LP_ADD(3, tk); }
+            cnt = 0;
         }
         m[top + 110].u[2] = (n - 2 - t) & 0xFFFF;
         lastclip = 0;
         if (!(m[220].u[0] & m[221].u[0] & 0xFFFF)) continue;   /* clipping off: dropped */
-        if (o & 16) { if (a & b & cc & 16) continue; LP_T0(tc); lib_clip(v, &L, t, 16); LP_ADD(2, tc); lastclip = t + 2 == n - 1; continue; }
+        if (o & 16) {
+            if (a & b & cc & 16) continue;
+            LP_T0(tc);
+            if (!(om == 16 && near_fast(v, &L, t))) lib_clip(v, &L, t, 16);
+            LP_ADD(2, tc); lastclip = t + 2 == n - 1; continue;
+        }
         if ((g[3 * t + 8].u[3] & 0x8000) || (a & b & cc & 960)) continue;
         { LP_T0(tc); lib_clip(v, &L, t, 960); LP_ADD(2, tc); }
         lastclip = t + 2 == n - 1;
@@ -1085,7 +1253,7 @@ static int lib_emit(dc_vu1_t *v, const uint32_t top, const uint32_t n, const uin
             cnt++;
             pt = L.p4; qrun(&m[pt + 1], &g[3 * t0], 3 * cnt);
             cpq(&m[pt], &L.tag); m[pt].u[0] = cnt | 0x8000;
-            { SP_T(t23); kick(v, pt, cnt); SP_ACC(23, t23); }
+            { SP_T(t23); lib_pend(v, &L, pt, t0, cnt, om); SP_ACC(23, t23); }
         } else { m[P].u[0] = 0x8000; fan_close(), dc_vu1_xgkick(v, P); }
         LP_ADD(3, tk);
     }
@@ -1136,12 +1304,38 @@ static uint32_t pass2_lib(const float *K, const dc_vq_t *in, dc_vq_t *o0, const 
  * starts in library mode (lib_path with guess 1) instead of running pass 2 until its first vertex outside the guard
  * band and then again in library mode.  An all-inside batch found there leaves as the program's direct path does. */
 static uint8_t lib_guess[8];
+/* every vertex clearly behind the w plane (clip w = M3 . (pos, 1) * VF26.w below VF16.w with a margin that covers any
+ * rounding of the exact pass): the library draws nothing of such a batch (its exit before the triangle loop) */
+AI int lib_behind(const float *K, const dc_vq_t *in, const uint32_t n) {
+    const float m0 = K[KMVP(3, 0)], m1 = K[KMVP(3, 1)], m2 = K[KMVP(3, 2)], m3 = K[KMVP(3, 3)], s = K[28], g3 = K[33];
+    for (uint32_t i = 0; i < n; i++) {
+        const float *p = in[3 * i].f;
+        const float w = (((m0 * p[0] + m1 * p[1]) + m2 * p[2]) + m3) * s;
+        if (!(w + fabsf(w) * 0x1p-10f + 0x1p-10f < g3)) return 0;
+    }
+    return 1;
+}
+/* guess: 1 the guess entry above; 2 the TA refused the relaxed packet (no second try) */
 static __attribute__((noinline)) int lib_path(dc_vu1_t *v, const uint32_t top, const uint32_t n, const int fl, const uint32_t ret,
                                               const uint32_t cont, const skrec_t *rec, const hist_t *h0, const int guess) {
     dc_vq_t *m = v->mem;
     if (top > 528) return 1;                                      /* the library's scratch up to TOP+495 */
     const float *K = kc.K2, *K3 = kc.K3;
     const dc_vq_t *in = &m[top + 2];
+    if (!(fl & (K_SKIN2 | K_SKIN1)) && rx_on(m) && n >= 3 && (m[top + 112].u[0] & 0x7FFF) == n && lib_behind(K, in, n)) {
+        /* all behind (direct TA path on): the library's exit before the triangle loop without computing the packet --
+         * the empty packet (its PRIM write), the registers it leaves; VF28 / VF29 / Q (pass 2's, not computed) are
+         * read only by the next batch's first two backface tests, which draw nothing */
+        m[top + 112].u[0] = 0x8000; fan_close(); dc_vu1_xgkick(v, top + 112);
+        const float f16n[4] = { K[29], K[31], (n & 1) ? -h0->cs : h0->cs, K[33] };
+        vset(v->vf[16], f16n);
+        vld(v->vf[26], &m[730]); vld(v->vf[27], &m[731]); vld(v->vf[24], &m[218]); vld(v->vf[25], &m[219]);
+        v->i = vu_u2f(0x437F0000u);
+        v->vi[6] = 506; v->vi[7] = 730; v->vi[8] = 218;
+        v->tpc = cont;
+        dc_vu1_stats.native_lib++;
+        return -1;
+    }
     dc_vq_t *const o0 = &m[top + 113];
     float cq[NV_MAX][4];
     hist_t h = *h0;
@@ -1155,9 +1349,15 @@ static __attribute__((noinline)) int lib_path(dc_vu1_t *v, const uint32_t top, c
     if (!(fl & K_PRELIT)) pass3(K3, in, rec, o0, n, fl);
     SP_ACC(21, t21);
     LP_ADD(0, t0);
-    if (guess && (gsum & 0xFFFF) == ((n * 208) & 0xFFFF)) {      /* VI6 = n * 208: the program XGKICKs the packet */
-        lib_guess[fl] = 0;                                        /* (the same packet, history and Q: library mode */
-        kick(v, top + 112, n);                                    /* computes every vertex as pass 2 does) */
+    int dx = (guess & 1) && (gsum & 0xFFFF) == ((n * 208) & 0xFFFF);   /* VI6 = n * 208: the program XGKICKs the packet */
+    if (!dx && !(guess & 2) && rx_on(m)) {                        /* every w inside: relaxed, the TA (x / y beyond) */
+        uint32_t allw = 1;
+        for (uint32_t i = 0; i < n; i++) allw &= (uint32_t)(K[33] < cq[i][3]) & (uint32_t)(cq[i][3] < K[34]);
+        dx = allw && kick_ta(v, top + 112, n) ? 2 : 0;
+    }
+    if (dx) {
+        if (!(fl & (K_SKIN2 | K_SKIN1))) lib_guess[fl] = 0;       /* (the same packet, history and Q: library mode */
+        if (dx == 1) kick(v, top + 112, n);                       /* computes every vertex as pass 2 does) */
         if (kc_hit(top + 112, top + 112 + 3 * n)) dc_vu1_kgen++;
         v->vf[16][0] = K[29]; v->vf[16][1] = K[31]; v->vf[16][2] = h.cs; v->vf[16][3] = K[33];
         v->vf[28][0] = h.a0; v->vf[28][1] = h.a1; v->vf[28][2] = h.a2;
@@ -1195,7 +1395,7 @@ static __attribute__((noinline)) int lib_path(dc_vu1_t *v, const uint32_t top, c
 #if defined(DC_VU1N_SPROF) && defined(DC_VU_SH4)
 uint64_t dc_vu1n_sp[29]; uint32_t dc_vu1n_spc[29], dc_vu1n_spv;
 #endif
-AI int batch(dc_vu1_t *v, uint32_t pc, const uint32_t first, const uint32_t cont, const uint32_t ret, const int fl) {
+AI int batch_k(dc_vu1_t *v, uint32_t pc, const uint32_t first, const uint32_t cont, const uint32_t ret, const int fl) {
     if (pc != first && pc != cont) return 0;
     SP_T(t0); { SP_T(tc); SP_ACC(13, tc); }
     dc_vq_t *m = v->mem;
@@ -1210,6 +1410,18 @@ AI int batch(dc_vu1_t *v, uint32_t pc, const uint32_t first, const uint32_t cont
     if (!(kc.ok && gb_ok(g0) && gb_ok(g1) && gb_ok(g3))) return 1;
     kc.K2[29] = g0; kc.K2[31] = g1; kc.K2[33] = g3;
     const float *K = kc.K2, *K3 = kc.K3;
+#if DC_VU1_TA
+    if (off_guess[fl] && dc_vu1_ta_on && gs_pvr_vu_off) {         /* the last batch was off-target: ask first */
+        fan_close();
+        if (dc_vu1_caller_fp(ta_off_fn, (void *)m[top + 1].u)) {  /* consumed: the registers the direct path leaves */
+            v->vf[16][0] = g0; v->vf[16][1] = g1; v->vf[16][2] = (n & 1) ? -f16[2] : f16[2]; v->vf[16][3] = g3;
+            v->i = vu_u2f(0x437F0000u);                           /* (VF28 / VF29 / Q: pass 2's, not computed; read */
+            v->vi[6] = 506; v->vi[7] = v->tops & 0xFFFF;          /* only by the next batch's first two backface */
+            v->tpc = cont;                                        /* tests, which draw nothing) */
+            return -1;
+        }
+    }
+#endif
     /* cull history: VF28 = previous screen xyz, VF29 = the one before; cullsign VF16.z; Q */
     hist_t h = { v->vf[28][0], v->vf[28][1], v->vf[28][2], v->vf[29][0], v->vf[29][1], v->vf[29][2], f16[2], v->q };
     const dc_vq_t *in = &m[top + 2];
@@ -1245,6 +1457,7 @@ AI int batch(dc_vu1_t *v, uint32_t pc, const uint32_t first, const uint32_t cont
     dc_vq_t *const o0 = &m[top + 113];                            /* vertex i: ST o0[3i], RGBAQ o0[3i+1], XYZF2 o0[3i+2] */
     cpq(&m[top + 112], &m[top + 1]);                              /* GIF tag */
     const hist_t h0 = h;
+    int lg = 0;                                                   /* lib_path's guess argument */
     if (!skin && lib_guess[fl] && top <= 528) return lib_path(v, top, n, fl, ret, cont, rec, &h0, 1);
 #if defined(DC_VU_SH4) && DC_VU1N_ASM
     {   /* pass 2 (assembly; skinned: with the skin of each vertex) */
@@ -1261,7 +1474,10 @@ AI int batch(dc_vu1_t *v, uint32_t pc, const uint32_t first, const uint32_t cont
     SP_ACC(2, t2); SP_T(t3);
     if (!(fl & K_PRELIT)) pass3(K3, in, rec, o0, n, fl);
     SP_ACC(3, t3); SP_T(t4);
-    kick(v, top + 112, n);
+    if (rx_on(m) ? !kick_ta(v, top + 112, n) : 1) {                /* relaxed: the TA first (x / y may be beyond) */
+        if (!xy_in(o0, n, K)) { lg = 2; goto lib; }               /* not taken: beyond the guard band -> the library */
+        kick(v, top + 112, n);                                    /* inside: as before (XGKICK when not taken) */
+    }
     SP_ACC(4, t4); SP_T(t9);
     if (kc_hit(top + 112, top + 112 + 3 * n)) dc_vu1_kgen++;     /* the packet overwrote a cached constant qword */
     /* registers the program leaves that later runs read */
@@ -1282,7 +1498,13 @@ lib:
 #if SKIN_IN_P2
     if (skin && top <= 528) for (uint32_t i = 0; i < n; i++) skin_c(&rec[i], &in[3 * i], fl, 1);
 #endif
-    return lib_path(v, top, n, fl, ret, cont, rec, &h0, 0);
+    return lib_path(v, top, n, fl, ret, cont, rec, &h0, lg);
+}
+AI int batch(dc_vu1_t *v, uint32_t pc, const uint32_t first, const uint32_t cont, const uint32_t ret, const int fl) {
+    const uint32_t c0 = ta_offc;
+    const int r = batch_k(v, pc, first, cont, ret, fl);
+    if (r < 0) off_guess[fl] = ta_offc != c0;
+    return r;
 }
 
 static int n_d8dd38e2(dc_vu1_t *v, uint32_t pc) { return batch(v, pc, 24, 96, 85, K_PRELIT); }
@@ -1345,6 +1567,20 @@ AI int sil_batch(dc_vu1_t *v, const uint32_t pc, const int two, const uint32_t c
     fan_close();                                                  /* 26: the PRMODE packet goes through the GS parser */
     dc_vu1_xgkick(v, 504);
     cpq(&m[top + 112], &m[top + 1]);                              /* 34: GIF tag */
+#if DC_VU1_TA
+    if (off_guess[32 + two] && dc_vu1_ta_on && gs_pvr_vu_off && dc_vu1_caller_fp(ta_off_fn, (void *)m[top + 1].u)) {
+        /* off-target (the last batch was): consumed; the registers of the all-inside exit (VF28 / VF29 / Q: not
+         * computed, read only by the next batch's first two backface tests, which draw nothing) */
+        const dc_vq_t *const pl = &in[3 * (n - 1)];
+        const uint32_t bz = ((two ? pl[2].u[3] : pl[0].u[3]) + 384) & 0x3FF;
+        vld(v->vf[24], &m[bz]); vld(v->vf[25], &m[bz + 1]); vld(v->vf[26], &m[730]); vld(v->vf[27], &m[731]);
+        const float f16o[4] = { g0, g1, (n & 1) ? -f16[2] : f16[2], g3 };
+        vset(v->vf[16], f16o);
+        v->vi[6] = 506; v->tpc = cont;
+        v->i = vu_u2f(0xBF800000u); v->vi[7] = top; v->vi[8] = (top + 192 + n) & 0xFFFF;
+        return -1;
+    }
+#endif
     const float L0 = v->vf[5][0], L1 = v->vf[6][0], L2 = v->vf[7][0], E0 = v->vf[9][0], E1 = v->vf[9][1], E2 = v->vf[9][2];
     const float *const M = v->vf[1];                              /* VF1-4: M[4 * j + i] = coefficient j of clip lane i */
     const float *const s26 = m[730].f, *const s27 = m[731].f;
@@ -1423,13 +1659,30 @@ AI int sil_batch(dc_vu1_t *v, const uint32_t pc, const int two, const uint32_t c
     v->q = q; v->i = ii; v->vi[7] = 0x8000; v->vi[8] = 218;       /* VI7: the library's EOP word (clipping off) */
     return -1;
 }
-static __attribute__((noinline)) int n_8a6fabee(dc_vu1_t *v, uint32_t pc) { return sil_batch(v, pc, 1, 169, 160); }
-static __attribute__((noinline)) int n_ea11290f(dc_vu1_t *v, uint32_t pc) { return sil_batch(v, pc, 0, 150, 141); }
+AI int sil_k(dc_vu1_t *v, const uint32_t pc, const int two, const uint32_t cont, const uint32_t ret) {
+    const uint32_t c0 = ta_offc;
+    const int r = sil_batch(v, pc, two, cont, ret);
+    if (r < 0) off_guess[32 + two] = ta_offc != c0;
+    return r;
+}
+static __attribute__((noinline)) int n_8a6fabee(dc_vu1_t *v, uint32_t pc) { return sil_k(v, pc, 1, 169, 160); }
+static __attribute__((noinline)) int n_ea11290f(dc_vu1_t *v, uint32_t pc) { return sil_k(v, pc, 0, 150, 141); }
+
+/* kernels of other files (dc_vu1_native2.c): weak, NULL (translated) when not linked */
+extern int dc_vu1n_61ab6261(dc_vu1_t *v, uint32_t pc) __attribute__((weak));
+extern int dc_vu1n_6acba9e3(dc_vu1_t *v, uint32_t pc) __attribute__((weak));
+extern int dc_vu1n_db955cfa(dc_vu1_t *v, uint32_t pc) __attribute__((weak));
+extern int dc_vu1n_fa46111f(dc_vu1_t *v, uint32_t pc) __attribute__((weak));
+/* for those kernels: the batch's GIF packet (tag at qword tagqw + n PACKED ST / RGBAQ / XYZF2 vertices) to the direct TA
+ * path or XGKICK; any other packet: XGKICK after the open strip batch */
+void dc_vu1n_kick(dc_vu1_t *v, uint32_t tagqw, uint32_t n) { kick(v, tagqw, n); }
+void dc_vu1n_xgkick(dc_vu1_t *v, uint32_t addr) { fan_close(); dc_vu1_xgkick(v, addr); }
 
 const dc_vu1n_t dc_vu1_natives[] = {   /* sorted by key */
     { 0x3c86d23cu, n_3c86d23c }, { 0x41493c4eu, n_41493c4e }, { 0x51e3322au, n_51e3322a },
-    { 0x5914e443u, n_5914e443 }, { 0x8a6fabeeu, n_8a6fabee }, { 0xc7a466dau, n_c7a466da },
-    { 0xd8dd38e2u, n_d8dd38e2 }, { 0xea11290fu, n_ea11290f },
+    { 0x5914e443u, n_5914e443 }, { 0x61ab6261u, dc_vu1n_61ab6261 }, { 0x6acba9e3u, dc_vu1n_6acba9e3 },
+    { 0x8a6fabeeu, n_8a6fabee }, { 0xc7a466dau, n_c7a466da }, { 0xd8dd38e2u, n_d8dd38e2 },
+    { 0xdb955cfau, dc_vu1n_db955cfa }, { 0xea11290fu, n_ea11290f }, { 0xfa46111fu, dc_vu1n_fa46111f },
 };
 const unsigned dc_vu1_nnatives = sizeof dc_vu1_natives / sizeof dc_vu1_natives[0];
 #endif

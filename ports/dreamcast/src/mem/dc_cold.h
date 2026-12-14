@@ -33,11 +33,9 @@ void dc_cold_frame_put(void *frame, uint32_t key);      /* ... read and verified
  * VRAM estimate drops by 64 KiB each), release before a texture is evicted or an allocation fails (returns bytes
  * freed). No-ops without .cold. */
 unsigned dc_cold_l2_grow(uint32_t vram_free);
-uint32_t dc_cold_l2_release(uint32_t bytes);
-uint32_t dc_cold_l2_release_idle(uint32_t bytes);   /* the same, only empty slots and slots unused for 2 s (before textures) */
-/* AICA sound RAM L3 (dc_cold.c "L3"): the sound code gives back every slot overlapping [off, off + len) before it writes
- * there (thread context; waits only for the cache's own G2 transfers on those slots). No-op without slots. */
-void dc_cold_l3_release_range(uint32_t off, uint32_t len);
+uint32_t dc_cold_l2_release(uint32_t bytes);        /* any slot (the movie player) */
+uint32_t dc_cold_l2_release_idle(uint32_t bytes);   /* only slots holding nothing unique: empty, or a page a frame also holds (before textures) */
+uint32_t dc_cold_l2_release_keep(uint32_t bytes);   /* any slot, unused-for-64-flips pages first, but 8 slots with a page no frame holds stay */
 
 #ifdef __cplusplus
 }

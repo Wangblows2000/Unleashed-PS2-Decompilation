@@ -13,6 +13,12 @@
  *      zframe with 2 free blocks, the second with every other block free, so a 4-block entry takes 2 + 2. Then the
  *      first zframe is compacted: the entry wholly in it moves whole, the chain moves only its 2 blocks there, and the
  *      blocks after them must stay linked. Every entry reads back exactly (dc_zr_get and dc_zr_read).
+ *   4. (i25) VRAM yield: dc_zvram_release through a dc_vm_zv_yield stand-in (src/mem/dc_vmem.c's loop: pool frames
+ *      added while the other zframes lack room). Directed: VRAM full, all 16 zframes released (every block moves to
+ *      pool frames), then dc_zvram_grow takes them back and compaction moves the copies into VRAM again. Random (in 2):
+ *      releases and grows between the other operations. Released zframes are poisoned, so a handle left pointing into
+ *      one reads garbage. Checked: blocks in use unchanged by a release; VRAM total down by the zframes released; a
+ *      grow waits DC_ZV_CALM_MS; every entry reads back exactly.
  * Exit 0 = all checks passed. */
 #include "mem/dc_zram.h"
 #include "mem/dc_zvram.h"
@@ -22,13 +28,25 @@
 #include <sys/mman.h>
 
 #define NVF 16u                                  /* VRAM zframes (1 MiB, as gs_pvr.c DC_GS_PVR_ZVRAM) */
-static uint8_t *vlo, *vhi;                       /* the "VRAM" range */
+#define VSZ (4u << 20)
+static uint8_t *vlo, *vhi;                       /* the "VRAM" range: 64 KiB chunks, bump + a free list */
+static uint8_t *vfl[64];
+static unsigned nvfl, vbump, vchunks;
+uint32_t zv_host_ms = 1;
 void *zv_host_alloc(uint32_t n) {
-    void *p = mmap(NULL, n, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_32BIT, -1, 0);
-    if (p == MAP_FAILED) return NULL;
-    vlo = p; vhi = vlo + n;
-    return p;
+    if (!vlo) {
+        void *p = mmap(NULL, VSZ, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_32BIT, -1, 0);
+        if (p == MAP_FAILED) return NULL;
+        vlo = p; vhi = vlo + VSZ;
+    }
+    if (n != DC_ZV_FRAME) { printf("FAIL: zvram allocation of %u B\n", n); exit(1); }
+    vchunks++;
+    if (nvfl) return vfl[--nvfl];
+    if (vbump + n > VSZ) { vchunks--; return NULL; }
+    vbump += n;
+    return vlo + vbump - n;
 }
+void zv_host_free(void *p) { memset(p, 0xDB, DC_ZV_FRAME); vfl[nvfl++] = p; vchunks--; }
 static uint8_t *frame32(void) {                  /* a pool frame below 4 GiB */
     void *p = mmap(NULL, DC_ZR_PAGE, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_32BIT, -1, 0);
     if (p == MAP_FAILED) { printf("FAIL: mmap\n"); exit(1); }
@@ -89,6 +107,55 @@ static int check_ref(uint16_t h) {
     if (h) dc_zr_read(h, off, got, refn[h] - off);
     return ok && !memcmp(got, refd[h] + off, refn[h] - off);
 }
+/* src/mem/dc_vmem.c dc_vm_zv_yield's loop over the test's pool frames */
+static unsigned yields, yield_frames;
+uint32_t dc_vm_zv_yield(void) {
+    uint32_t need = 0, a = 0;
+    for (int k = 0; k < 4 && !(a = dc_zr_vyield(&need)) && need; k++) {
+        if (!npool) break;
+        dc_zr_addframe((uint32_t)(uintptr_t)pool[--npool]); added++; yield_frames++;
+    }
+    if (!a) dc_zr_vabort();
+    reap_all();
+    yields += a != 0;
+    return a;
+}
+static uint32_t inuse(void) { uint32_t vt; dc_zr_vblocks(&vt); return dc_zr_frames() * 32 + vt - dc_zr_free_blocks(); }
+static void test_yield(void) {
+    uint16_t v[32];
+    uint32_t vt, vu;
+    for (unsigned k = 0; k < 32; k++) v[k] = put_ref(16 * 2048 - 4 * k);   /* 32 x 16 blocks: VRAM full */
+    vu = dc_zr_vblocks(&vt);
+    CHECK(vu == vt && vt == NVF * 32 && dc_zr_frames() == 0, "yield: VRAM not full (%u of %u)", vu, vt);
+    {   /* no pool frame: the release fails and leaves the store as it was (the zframe it picked takes blocks again) */
+        unsigned np = npool;
+        npool = 0;
+        CHECK(dc_zvram_release(DC_ZV_FRAME) == 0 && vchunks == NVF, "yield: release without a pool frame");
+        npool = np;
+        free_ref(v[0]);
+        v[0] = put_ref(16 * 2048);
+        vu = dc_zr_vblocks(&vt);
+        CHECK(v[0] && vu == vt && dc_zr_frames() == 0, "yield: after a failed release VRAM refused blocks (%u of %u)", vu, vt);
+    }
+    uint32_t u0 = inuse(), got = dc_zvram_release(NVF * DC_ZV_FRAME);
+    vu = dc_zr_vblocks(&vt);
+    CHECK(got == NVF * DC_ZV_FRAME && vt == 0 && vchunks == 0, "yield: released %u B, VRAM left %u blocks, chunks %u", got, vt, vchunks);
+    CHECK(inuse() == u0 && dc_zr_frames() == NVF, "yield: blocks in use %u -> %u, pool frames %u", u0, inuse(), dc_zr_frames());
+    for (unsigned k = 0; k < 32; k++) CHECK(check_ref(v[k]), "yield: entry %u after the release", k);
+    CHECK(dc_zvram_release(DC_ZV_FRAME) == 0, "yield: a release with no zframe held freed VRAM");
+    CHECK(dc_zvram_grow(8u << 20) == 0, "yield: grow inside the calm time");
+    unsigned g = 0;
+    for (int k = 0; k < 8; k++) { zv_host_ms += DC_ZV_CALM_MS; g += dc_zvram_grow(8u << 20); }
+    vu = dc_zr_vblocks(&vt);
+    CHECK(g == NVF && vt == NVF * 32 && vu == 0, "yield: grow took %u zframes back (VRAM %u of %u)", g, vu, vt);
+    CHECK(dc_zvram_grow(DC_ZV_FRAME) == 0, "yield: grow with everything held");
+    for (int k = 0; k < 64 && dc_zr_compact(); k++) reap_all();
+    vu = dc_zr_vblocks(&vt);
+    CHECK(vu == vt && dc_zr_frames() == 0 && inuse() == u0, "yield: compaction back into VRAM (%u of %u, %u pool frames)", vu, vt, dc_zr_frames());
+    for (unsigned k = 0; k < 32; k++) { CHECK(check_ref(v[k]), "yield: entry %u back in VRAM", k); free_ref(v[k]); }
+    reap_all();
+    CHECK(inuse() == 0 && dc_zr_frames() == 0, "yield: store not empty after");
+}
 static void test_compact_chain(void) {
     uint16_t v[32], sg[32];
     uint32_t vt, vu;
@@ -131,6 +198,8 @@ int main(void) {
     for (unsigned k = 0; k < 64; k++) pool[npool++] = frame32();
     test_compact_chain();
     unsigned long chain_fails = fails;
+    test_yield();
+    unsigned long yield_fails = fails - chain_fails, rel = 0, relb = 0, grown = 0;
     unsigned long puts = 0, gets = 0, reads = 0, vput = 0, ptrs = 0, compacts = 0, emptied = 0, tovram = 0;
     static uint16_t live[NH];
     unsigned nlive = 0;
@@ -173,6 +242,22 @@ int main(void) {
             dc_zr_read(h, off, got + 3, n);
             CHECK(!memcmp(got + 3, refd[h] + off, n) && got[2] == 0xEE && got[3 + n] == 0xEE, "read h %u off %u n %u", h, off, n);
             reads++;
+        } else if (r == 72 || r == 73) {             /* i25: texture pressure (1-2 zframes), later a flip with free VRAM */
+            uint32_t u0 = inuse(), vt0, vt1;
+            dc_zr_vblocks(&vt0);
+            if (r == 72) {
+                uint32_t got = dc_zvram_release((1 + rnd() % 2) * DC_ZV_FRAME - 100);
+                dc_zr_vblocks(&vt1);
+                rel += got != 0; relb += got;
+                CHECK(vt0 - vt1 == got / DC_ZV_FRAME * 32 && vchunks * 32 == vt1, "release of %u B: VRAM %u -> %u blocks, chunks %u", got, vt0, vt1, vchunks);
+            } else {
+                zv_host_ms += 700;
+                grown += dc_zvram_grow(rnd() % (2u << 20));
+                dc_zr_vblocks(&vt1);
+                CHECK(vt1 >= vt0 && vchunks * 32 == vt1, "grow: VRAM %u -> %u blocks, chunks %u", vt0, vt1, vchunks);
+            }
+            CHECK(inuse() == u0, "VRAM %s changed the blocks in use (%u -> %u)", r == 72 ? "release" : "grow", u0, inuse());
+            if (h) CHECK(check_ref(h), "entry %u after a VRAM %s", h, r == 72 ? "release" : "grow");
         } else if (r < 72) {                         /* compaction (anon_evict in idle time), then the reap loop */
             uint32_t vu0 = dc_zr_vblocks(&vt), f0 = dc_zr_frames(), fb0 = dc_zr_free_blocks(), r0 = reaped;
             uint32_t inuse0 = f0 * 32 + vt - fb0;
@@ -200,5 +285,8 @@ int main(void) {
            "%lu blocks to VRAM); pool frames added %u reaped %u, in use %u; VRAM %u of %u blocks; %lu failures\n",
            puts, vput, gets, ptrs, reads, compacts, emptied, tovram, added, reaped, (unsigned)dc_zr_frames(), vu, vt, fails);
     printf("zvram_rt: chain across pool zframes + compaction: %s\n", chain_fails ? "FAIL" : "ok");
+    printf("zvram_rt: VRAM yield: directed %s; random %lu releases (%lu KiB), %lu zframes grown back, %u yields took %u "
+           "pool frames\n", yield_fails ? "FAIL" : "ok", rel, relb >> 10, grown, yields, yield_frames);
+    CHECK(rel > 50 && grown > 50, "yield not exercised (%lu releases, %lu grown)", rel, grown);
     return fails != 0;
 }

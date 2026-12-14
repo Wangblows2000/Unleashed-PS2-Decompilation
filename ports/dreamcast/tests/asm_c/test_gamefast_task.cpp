@@ -1,0 +1,297 @@
+/* func_000E48A0 (task-tree walk) part of tests/asm_c/test_gamefast.sh: the translated original (mips2c of the decomp
+ * asm fallback) and the native walker run from identical random task trees; every virtual call goes to a recording
+ * stub (slot, all 16 argument registers, the wide-resolve upper halves) whose scripted effects (flag changes, child
+ * destroy = unlink, child spawn, pause bits, may-update result) are a pure function of the call's position and
+ * arguments, so both runs evolve alike exactly when they make the same calls. Compared: call traces, the PS2 memory
+ * window, the return value. PS2 addresses: the window 0x00700000-0x01100000 is mapped at its own address. */
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/mman.h>
+typedef uint8_t u8; typedef uint32_t u32; typedef uint64_t u64; typedef float f32;
+#define WLO 0x00700000u
+#define WSZ 0x00A00000u
+#define TASK_MAIN 0x00872CD8u
+#define TASK_DEPTH 0x00872CE0u
+#define TASK_INIT 0x00872C48u
+#define MAINT 0x00877120u
+#define VTB 0x00880000u    /* vtables: 8 kinds x 0x40 */
+#define HEAP 0x01000000u   /* task nodes, 0x40 each */
+#define M32(a) (*(volatile u32 *)(uintptr_t)(a))
+#define M16(a) (*(volatile uint16_t *)(uintptr_t)(a))
+extern "C" {
+extern u32 h_sp;
+u32 func_000E48A0(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
+u32 __wrap_func_000E48A0(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
+u32 __real_func_000E48A0(u32 a0, u32 a1, u32 a2, u32 a3, u32 t0, u32 t1, u32 t2, u32 t3, f32 f12, f32 f13, f32 f14,
+                         f32 f15, f32 f16, f32 f17, f32 f18, f32 f19) {
+    return func_000E48A0(a0, a1, a2, a3, t0, t1, t2, t3, f12, f13, f14, f15, f16, f17, f18, f19);
+}
+}
+/* ---- trace + scripted callee effects ---- */
+static u32 tr[1 << 20]; static u32 ntr, ncall, heap_top;
+static u64 seedv;
+static void T(u32 w) { if (ntr < (1u << 20)) tr[ntr++] = w; }
+static u32 fbits(f32 f) { u32 u; memcpy(&u, &f, 4); return u; }
+static u32 hsh(u32 a, u32 b) { u64 x = seedv ^ ((u64)a << 32 | b); x ^= x >> 33; x *= 0xff51afd7ed558ccdull; x ^= x >> 33; x *= 0xc4ceb9fe1a85ec53ull; x ^= x >> 33; return (u32)x; }
+static u32 node_new(u32 parent, u32 kind);
+static void unlink_node(u32 n) {   /* parent pointer at +0x24 (harness field) */
+    u32 p = M32(n + 0x24); if (!p) return;
+    u32 *pp = (u32 *)(uintptr_t)(p + 0x14);
+    while (*pp && *pp != n) pp = (u32 *)(uintptr_t)(*pp + 0xC);
+    if (*pp == n) *pp = M32(n + 0xC);
+    M32(n + 0x24) = 0; M16(n + 4) = 0xDEAD;
+}
+static u32 stub(u32 slot, u32 a0, u32 a1, u32 a2, u32 a3, u32 t0, u32 t1, u32 t2, u32 t3, f32 f12, f32 f13, f32 f14,
+                f32 f15, f32 f16, f32 f17, f32 f18, f32 f19) {
+    T(0xCA11 << 16 | slot); T(a0); T(a1); T(a2); T(a3); T(t0); T(t1); T(t2); T(t3);
+    T(fbits(f12)); T(fbits(f13)); T(fbits(f14)); T(fbits(f15)); T(fbits(f16)); T(fbits(f17)); T(fbits(f18)); T(fbits(f19));
+    u32 h = hsh(++ncall, a0 ^ slot);
+    switch (slot) {
+    case 0x08: {   /* deleting dtor: children first (their own dtors), then unlink */
+        u32 c;
+        while ((c = M32(a0 + 0x14)) != 0 && (h & 1)) { unlink_node(c); }
+        unlink_node(a0);
+        return h & 0x10;
+    }
+    case 0x10:     /* start: sometimes sets state bits */
+        if ((h & 7) == 0) M16(a0 + 4) |= (uint16_t)(1u << ((h >> 3) % 6));
+        if ((h & 0x3F) == 1) M16(a0 + 4) |= 0x8000;
+        return h & 0x100;
+    case 0x1C:     /* may update */
+        if ((h & 0x1F) == 3) M16(MAINT + 0x20) ^= (uint16_t)(1u << ((h >> 5) & 3));
+        return (h >> 8) & 1 ? (h | 1) : 0;
+    case 0x14:     /* update: flag changes on itself / a child / a sibling, a new child, depth word read */
+        T(M32(TASK_DEPTH));
+        if ((h & 0xF) == 0) M16(a0 + 4) |= (uint16_t)(1u << ((h >> 4) % 6));
+        if ((h & 0xF) == 1 && M32(a0 + 0x14)) M16(M32(a0 + 0x14) + 4) |= (uint16_t)(1u << ((h >> 4) % 6));
+        if ((h & 0xF) == 2 && M32(a0 + 0xC)) M16(M32(a0 + 0xC) + 4) |= 0x20;
+        if ((h & 0x1F) == 3 && heap_top < HEAP + 0xF0000) node_new(a0, h >> 20);
+        if ((h & 0x3F) == 4) M16(a0 + 0x1A) = (uint16_t)(h >> 16);
+        return h & 0x200;
+    }
+    return 0;
+}
+#define STUB(S) static u32 s_##S(u32 a0, u32 a1, u32 a2, u32 a3, u32 t0, u32 t1, u32 t2, u32 t3, f32 f12, f32 f13, \
+    f32 f14, f32 f15, f32 f16, f32 f17, f32 f18, f32 f19) { return stub(S, a0, a1, a2, a3, t0, t1, t2, t3, f12, f13, f14, f15, f16, f17, f18, f19); }
+STUB(0x08) STUB(0x10) STUB(0x14) STUB(0x1C)
+static void *resolve(u32 addr) {   /* vtable words: 0x00100000 | slot */
+    switch (addr) {
+    case 0x00100008: return (void *)s_0x08; case 0x00100010: return (void *)s_0x10;
+    case 0x00100014: return (void *)s_0x14; case 0x0010001C: return (void *)s_0x1C;
+    }
+    printf("resolve: bad address %08x\n", addr); exit(2);
+}
+typedef struct { volatile u32 key; void *volatile fn; } dc_ic_t;
+extern "C" {
+void *mips_resolve(u32 addr) { T(0x5E50 << 16); T(addr); return resolve(addr); }
+void *mips_resolve_w(u32 addr, u32 h1, u32 h2, u32 h3) { T(0x5E57 << 16); T(addr); T(h1); T(h2); T(h3); return resolve(addr); }
+void *dc_ic_miss(dc_ic_t *, u32 addr) { return mips_resolve(addr); }
+void *dc_ic_miss_w(dc_ic_t *, u32 addr, u32 h1, u32 h2, u32 h3) { return mips_resolve_w(addr, h1, h2, h3); }
+u32 TMainTask_Construct(u32 a0) { T(0x7A57 << 16); T(a0); M16(a0 + 0x20) = 0; return a0; }
+u32 func_00539F80(u32 a0, u32 a1, u32 a2) { T(0x539F << 16); T(a0); T(a2); (void)a1; return 0; }
+u32 func_000E4CE0(void) { return 0; }
+}
+static u32 node_new(u32 parent, u32 kind) {
+    u32 n = heap_top; heap_top += 0x40;
+    memset((void *)(uintptr_t)n, 0, 0x40);
+    M32(n + 0x1C) = VTB + (kind & 7) * 0x40;
+    M16(n + 4) = 0; M32(n + 0x24) = parent;
+    if (parent) {   /* append at the tail of the child list */
+        u32 *pp = (u32 *)(uintptr_t)(parent + 0x14);
+        while (*pp) pp = (u32 *)(uintptr_t)(*pp + 0xC);
+        *pp = n;
+    }
+    return n;
+}
+static void build(u32 parent, int depth, u32 r) {
+    int nk = (int)(hsh(r, 77) % (depth ? 5 : 7));
+    for (int i = 0; i < nk; i++) {
+        u32 h = hsh(r, i + 1000), n = node_new(parent, h);
+        static const uint16_t fl[] = { 0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0, 0x81, 0x82, 0x90, 0xB0, 0x83, 0x8080, 0x80A0,
+                                       0x84, 0x22, 0x10, 0x01, 0x02, 0x0, 0x80, 0x80 };
+        M16(n + 4) = fl[h % (sizeof fl / sizeof fl[0])];
+        if ((h >> 4 & 7) == 0) M16(n + 4) |= 0x8000;
+        M16(n + 0x1A) = (h >> 8 & 3) == 0 ? (uint16_t)(1u << (h >> 10 & 3)) : 0;
+        if (depth < 4) build(n, depth + 1, h);
+    }
+}
+/* compared / restored memory: the globals + vtables page range and the used node heap */
+#define GLO 0x00872000u
+#define GSZ 0x0000F000u
+static u8 snapG[GSZ], snapH[0x100000], memG[GSZ], memH[0x100000];
+static void save(u8 *g, u8 *h, u32 htop) { memcpy(g, (void *)(uintptr_t)GLO, GSZ); memcpy(h, (void *)(uintptr_t)HEAP, htop - HEAP); }
+static void load(const u8 *g, const u8 *h, u32 htop) { memcpy((void *)(uintptr_t)GLO, g, GSZ); memcpy((void *)(uintptr_t)HEAP, h, htop - HEAP); }
+static u32 trA[1 << 20], ntrA;
+int map_window(void) {   /* before test_task / test_ktable / test_sap */
+    if (mmap((void *)(uintptr_t)WLO, WSZ, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED_NOREPLACE, -1, 0) != (void *)(uintptr_t)WLO) {
+        printf("test_gamefast: cannot map the PS2 window at %08x\n", WLO); return 1;
+    }
+    return 0;
+}
+int test_task(void) {
+    for (u32 k = 0; k < 8; k++) for (u32 s = 8; s <= 0x1C; s += 4) M32(VTB + k * 0x40 + s) = 0x00100000u | s;
+    long bad = 0, runs = 0, calls = 0;
+    for (u32 seed = 1; seed <= 4000; seed++) {
+        memset((void *)(uintptr_t)GLO, 0, GSZ); memset((void *)(uintptr_t)HEAP, 0, 0x100000);
+        for (u32 k = 0; k < 8; k++) for (u32 s = 8; s <= 0x1C; s += 4) M32(VTB + k * 0x40 + s) = 0x00100000u | s;
+        seedv = seed * 0x9E3779B97F4A7C15ull;
+        heap_top = HEAP;
+        M32(TASK_MAIN) = seed % 50 == 0 ? 0 : MAINT;   /* 1 run in 50: first-call lazy main-task path */
+        M32(TASK_DEPTH) = seed & 3;
+        M16(MAINT + 0x20) = (seed % 3 == 0) ? (uint16_t)(1u << (seed >> 2 & 3)) : 0;
+        u32 root = node_new(0, 0);
+        build(root, 0, seed);
+        const u32 a1 = (seed & 1) ? 0x80001234u : 0x00005678u;   /* caller registers flow into the calls */
+        const f32 dt = 1.0f / 60.0f * (float)(seed % 4 + 1);
+        u32 hsave = heap_top;
+        save(snapG, snapH, hsave);
+        u32 rv[2];
+        for (int v = 0; v < 2; v++) {
+            if (v) memset((void *)(uintptr_t)HEAP, 0, 0x100000);
+            load(snapG, snapH, hsave); heap_top = hsave; ntr = 0; ncall = 0; h_sp = 0;
+            rv[v] = (v ? __wrap_func_000E48A0 : func_000E48A0)(root, a1, 0x11112222u, 0xA3A3A3A3u, 0x7, 0x8, 0x9, 0xA, dt,
+                                                                1.5f, -2.5f, 3.25f, 0.0f, -0.0f, 7.0f, 8.0f);
+            if (!v) { save(memG, memH, 0x01100000u); memcpy(trA, tr, ntr * 4); ntrA = ntr; }
+        }
+        runs++; calls += ncall;
+        int same_tr = ntrA == ntr && !memcmp(trA, tr, ntr * 4), same_mem = !memcmp(memG, (void *)(uintptr_t)GLO, GSZ) && !memcmp(memH, (void *)(uintptr_t)HEAP, 0x100000);
+        if ((!same_tr || !same_mem || rv[0] != rv[1]) && bad++ < 6) {
+            u32 i = 0; while (i < ntr && i < ntrA && tr[i] == trA[i]) i++;
+            printf("E48A0 MISMATCH seed %u: trace %s (len %u/%u, first diff word %u: %08x/%08x) mem %s v0 %08x/%08x\n", seed,
+                   same_tr ? "same" : "DIFF", ntrA, ntr, i, i < ntrA ? trA[i] : 0, i < ntr ? tr[i] : 0, same_mem ? "same" : "DIFF", rv[0], rv[1]);
+        }
+    }
+    printf("func_000E48A0: %ld walks (%ld virtual calls), %ld mismatches\n", runs, calls, bad);
+    return bad != 0;
+}
+
+/* ---- func_001FF1D0 (KeyTable pair test) and func_001EF830 (pair filter): translated originals (FF6F0 index check,
+ * FF5E0 bitset AND, FF6B0 any) vs native on random tables, every in-range pair, out-of-range indices (error path;
+ * run after test_task, which maps the window) ---- */
+extern "C" {
+extern int h_trap;
+u32 func_001FF1D0(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
+u32 func_001EF830(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
+u32 __wrap_func_001FF1D0(u32 a, u32 b);
+u32 __wrap_func_001EF830(u32 self, u32 a, u32 b);
+u32 __real_func_001FF1D0(u32 a, u32 b) { return func_001FF1D0(a, b, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0); }
+}
+#define KT_TABLE 0x00872F90u
+#define KT_OBJ 0x00873000u    /* {?, n, data} */
+#define KT_DATA 0x00900000u
+int test_ktable(void) {
+    long bad = 0, n_ = 0;
+    M32(0x0077F760) = 0x0077F800;   /* error path: the stderr FILE pointer word func_001FF6F0 reads */
+    for (u32 seed = 1; seed <= 400; seed++) {
+        seedv = seed * 0x2545F4914F6CDD1Dull;
+        const u32 n = 1 + hsh(seed, 1) % 64;
+        M32(KT_TABLE) = KT_OBJ; M32(KT_OBJ + 4) = n; M32(KT_OBJ + 8) = KT_DATA;
+        for (u32 i = 0; i < (n + 4) * 8; i++) {   /* dense or sparse masks (a bit in 1 word of 8), past n too */
+            const u32 h = hsh(seed, 100 + i);
+            M32(KT_DATA + 4 * i) = (seed & 1) ? h : ((h & 7) == 0 ? 1u << (h >> 27) : 0);
+        }
+        for (u32 a = 0; a < n + 2; a++)
+            for (u32 b = 0; b < n + 2; b++) {
+                const u32 aa = a == n + 1 ? 0xFFFFFFFFu : a, bb = b == n + 1 ? 0x80000000u : b;
+                h_sp = 0;
+                const int t0 = h_trap;
+                const u32 r0 = func_001FF1D0(aa, bb, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+                const int t1 = h_trap;
+                const u32 r1 = __wrap_func_001FF1D0(aa, bb);
+                const int t2 = h_trap;
+                const u32 e0 = func_001EF830(0x1234u, aa, bb, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+                const int t3 = h_trap;
+                const u32 e1 = __wrap_func_001EF830(0x1234u, aa, bb);
+                const int t4 = h_trap;
+                n_ += 2;
+                if ((r0 != r1 || e0 != e1 || t1 - t0 != t2 - t1 || t3 - t2 != t4 - t3) && bad++ < 6)
+                    printf("1FF1D0/1EF830 MISMATCH seed %u a %08x b %08x: pair %u/%u filter %u/%u traps %d/%d %d/%d\n", seed,
+                           aa, bb, r0, r1, e0, e1, t1 - t0, t2 - t1, t3 - t2, t4 - t3);
+            }
+    }
+    printf("func_001FF1D0 / func_001EF830: %ld checks, %ld mismatches\n", n_, bad);
+    return bad != 0;
+}
+
+/* ---- func_0060C890 (endpoint pair insert) and func_0060CB60 (record index fix-up): translated originals vs native on
+ * random sorted endpoint lists with sentinels (key 0 first, 0xFFFF last), lists at capacity (the grow stub
+ * func_005483E0 records its arguments and moves the data to a new block), random record arrays / bounds ---- */
+extern "C" {
+u32 func_0060C890(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
+u32 func_0060CB60(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
+u32 __wrap_func_0060C890(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
+u32 __wrap_func_0060CB60(u32 a0, u32 a1, u32 a2, u32 a3);
+static u32 grow_top;
+u32 func_005483E0(u32 a0, u32 a1, u32 a2, u32 a3, u32 t0, u32 t1, u32 t2, u32 t3, f32 f12, f32, f32, f32, f32, f32, f32, f32) {
+    T(0x6E0 << 16); T(a0); T(a1); T(a2); T(a3); T(t0); T(t1); T(t2); T(t3); T(fbits(f12));
+    const u32 nd = grow_top; grow_top += a1 * a2 + 16;
+    memcpy((void *)(uintptr_t)nd, (void *)(uintptr_t)M32(a0), (M32(a0 + 8) & 0x3FFFFFFFu) * 4);
+    M32(a0) = nd; M32(a0 + 8) = (M32(a0 + 8) & 0xC0000000u) | a1;
+    return nd ^ 0x5A5A;
+}
+}
+#define SAP_LIST 0x00874000u
+#define SAP_OUT 0x00874100u
+#define SAP_DATA 0x00A00000u   /* .. 0x00A80000 list data, grown blocks after it */
+#define SAP_REC 0x00B00000u
+#define SAP_RSZ 0x00010000u
+#define SAP_LSZ 0x00100000u
+static u8 sapA[SAP_LSZ], sapS[SAP_LSZ], recA[SAP_RSZ], recS[SAP_RSZ];
+int test_sap(void) {
+    long bad = 0, n_ = 0;
+    for (u32 seed = 1; seed <= 20000; seed++) {
+        seedv = seed * 0xD1B54A32D192ED03ull;
+        /* list: n entries, keys sorted in [1, 0xFFFE] between sentinels 0 / 0xFFFF; capacity n (grow) or more */
+        const u32 n = 2 + hsh(seed, 1) % 300, cap = (hsh(seed, 2) & 3) ? n + 2 + hsh(seed, 3) % 8 : n + (hsh(seed, 3) & 1);
+        memset((void *)(uintptr_t)SAP_DATA, 0, SAP_LSZ);
+        M32(SAP_LIST) = SAP_DATA; M32(SAP_LIST + 4) = n; M32(SAP_LIST + 8) = cap | (hsh(seed, 4) & 0xC0000000u);
+        const u32 span = 1 + hsh(seed, 5) % 0xFFFD;
+        u32 k = 0;
+        for (u32 i = 0; i < n; i++) {
+            if (i == 0) k = 0; else if (i == n - 1) k = 0xFFFF;
+            else { k += hsh(seed, 10 + i) % (2 * span / n + 1); if (k > 0xFFFE) k = 0xFFFE; if (k < 1) k = 1; }
+            M16(SAP_DATA + 4 * i) = (uint16_t)k; M16(SAP_DATA + 4 * i + 2) = (uint16_t)hsh(seed, 5000 + i);
+        }
+        u32 lo = 1 + hsh(seed, 6) % 0xFFFE, hi = 1 + hsh(seed, 7) % 0xFFFE;
+        if (lo > hi) { u32 t = lo; lo = hi; hi = t; }
+        if (hsh(seed, 8) % 5 == 0) { const u32 j = 1 + hsh(seed, 9) % (n - 1); lo = hi = M16(SAP_DATA + 4 * (j < n - 1 ? j : 1)); }
+        if (lo == 0) lo = hi = 1;
+        const u32 id = hsh(seed, 11) & 0xFFFF, a3 = lo | (hsh(seed, 12) & 0xFFFF0000u), t0 = hi | (hsh(seed, 13) & 0xFFFF0000u);
+        M32(SAP_OUT) = 0xEEEEEEEEu;
+        memcpy(sapS, (void *)(uintptr_t)SAP_DATA, SAP_LSZ);
+        const u32 l0 = M32(SAP_LIST), l1 = M32(SAP_LIST + 4), l2 = M32(SAP_LIST + 8);
+        u32 rv[2], lst[2][3], outv[2];
+        for (int v = 0; v < 2; v++) {
+            memcpy((void *)(uintptr_t)SAP_DATA, sapS, SAP_LSZ);
+            M32(SAP_LIST) = l0; M32(SAP_LIST + 4) = l1; M32(SAP_LIST + 8) = l2; M32(SAP_OUT) = 0xEEEEEEEEu;
+            grow_top = SAP_DATA + 0x80000; ntr = 0; h_sp = 0;
+            rv[v] = (v ? __wrap_func_0060C890 : func_0060C890)(SAP_LIST, 0x77u, id | (hsh(seed, 14) & 0xFFFF0000u), a3, t0,
+                                                               SAP_OUT, SAP_OUT + 2, 0x99u, 0.5f, 1.5f, 2.5f, 3.5f, 4.5f, 5.5f, 6.5f, 7.5f);
+            lst[v][0] = M32(SAP_LIST); lst[v][1] = M32(SAP_LIST + 4); lst[v][2] = M32(SAP_LIST + 8); outv[v] = M32(SAP_OUT);
+            if (!v) { memcpy(sapA, (void *)(uintptr_t)SAP_DATA, SAP_LSZ); memcpy(trA, tr, ntr * 4); ntrA = ntr; }
+        }
+        n_++;
+        if ((rv[0] != rv[1] || memcmp(lst[0], lst[1], 12) || outv[0] != outv[1] || memcmp(sapA, (void *)(uintptr_t)SAP_DATA, SAP_LSZ) ||
+             ntrA != ntr || memcmp(trA, tr, ntr * 4)) && bad++ < 6)
+            printf("60C890 MISMATCH seed %u: v0 %08x/%08x out %08x/%08x n %u/%u\n", seed, rv[0], rv[1], outv[0], outv[1], lst[0][1], lst[1][1]);
+        /* records: random u16 indices, random bounds (0 and 1 included: wrap to 0xFFFF / 0xFFFE) */
+        const u32 cnt = hsh(seed, 20) % 200;
+        for (u32 i = 0; i < SAP_RSZ / 4; i++) M32(SAP_REC + 4 * i) = hsh(seed, 30 + i) % 5 == 0 ? hsh(seed, 90000 + i) : (hsh(seed, 30 + i) & 0x01FF01FFu);
+        for (u32 i = 0; i < 6; i++) { const u32 h = hsh(seed, 40 + i); M16(SAP_OUT + 0x10 + 2 * i) = (uint16_t)((h & 3) == 0 ? (h >> 8) % 3 : (h >> 8) % 0x220); }
+        memcpy(recS, (void *)(uintptr_t)SAP_REC, SAP_RSZ);
+        u32 rr[2];
+        for (int v = 0; v < 2; v++) {
+            memcpy((void *)(uintptr_t)SAP_REC, recS, SAP_RSZ); h_sp = 0;
+            rr[v] = v ? __wrap_func_0060CB60(0x55u, SAP_REC + 16, cnt, SAP_OUT + 0x10)
+                      : func_0060CB60(0x55u, SAP_REC + 16, cnt, SAP_OUT + 0x10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+            if (!v) memcpy(recA, (void *)(uintptr_t)SAP_REC, SAP_RSZ);
+        }
+        n_++;
+        if ((rr[0] != rr[1] || memcmp(recA, (void *)(uintptr_t)SAP_REC, SAP_RSZ)) && bad++ < 6)
+            printf("60CB60 MISMATCH seed %u count %u\n", seed, cnt);
+    }
+    printf("func_0060C890 / func_0060CB60: %ld cases, %ld mismatches\n", n_, bad);
+    return bad != 0;
+}

@@ -152,9 +152,6 @@ static void engine_start(int e) {
     if (e == DC_DMA_PVR)
         rc = pvr_dma_transfer((const void *)(uintptr_t)(0xA0000000u | r->src_pa), r->dst, r->len, pvr_kind[r->kind],
                               false, irq_done, (void *)(uintptr_t)e);
-    else if (r->kind == DC_DMA_AICA_RD)         /* sound RAM -> SH-4 memory: src_pa is the SH-4 side (destination) */
-        rc = g2_dma_transfer((void *)(uintptr_t)(0xA0000000u | r->src_pa), (void *)(uintptr_t)(SPU_RAM_BASE | r->dst), r->len, 0,
-                             irq_done, (void *)(uintptr_t)e, 1, 0, G2_DMA_CHAN_SPU, 0);
     else
         rc = spu_dma_transfer((void *)(uintptr_t)(0xA0000000u | r->src_pa), r->dst, r->len, 0, irq_done, (void *)(uintptr_t)e);
     if (rc == 0) { E->busy = 1; E->stalled = 0; }
@@ -215,8 +212,7 @@ static dc_dma_ticket submit(int e, const void *src, uint32_t dst, size_t len, in
     run_deferred();
     if (!len || ((uintptr_t)src & 31u) || (e == DC_DMA_PVR && (len & 31u))) { dc_dma_stats.rejected++; return 0; }
     uint64_t t0 = timer_ns_gettime64();
-    if (e == DC_DMA_AICA && kind == DC_DMA_AICA_RD) dc_dma_purge(src, len);   /* read: the range is the destination */
-    else dc_dma_wback(src, len);
+    dc_dma_wback(src, len);
     dc_dma_stats.wback_ns += timer_ns_gettime64() - t0;
     dc_dma_ticket seq = ++eng[e].issued_seq;
     if (!seq) seq = ++eng[e].issued_seq;        /* 0 is reserved */
@@ -259,15 +255,6 @@ dc_dma_ticket dc_dma_aica(uint32_t aram_off, const void *src, size_t len, unsign
     if (flags & DC_DMA_FREE_SRC) free((void *)src);
     dc_dma_stats.reqs[DC_DMA_AICA]++; dc_dma_stats.bytes[DC_DMA_AICA] += (uint32_t)len;
     return seq;
-}
-
-/* Sound RAM -> SH-4 memory on the same G2 ch0 FIFO as dc_dma_aica (sound uploads and reads complete in submission
- * order). dst / aram_off 32-byte aligned, len a multiple of 32; dst is purged from the operand cache here and must not
- * be touched by the CPU until the ticket is done. Split where dst is not physically contiguous. (integration13: the
- * L3 code-page cache in lent sound RAM, src/aica/aica_sd.c dc_aica_ram_alloc.) */
-dc_dma_ticket dc_dma_aica_read(void *dst, uint32_t aram_off, size_t len, dc_dma_cb cb, void *arg) {
-    if ((aram_off & 31u) || (len & 31u) || !len) { dc_dma_stats.rejected++; return 0; }
-    return submit(DC_DMA_AICA, dst, aram_off & 0x1FFFFFu, len, DC_DMA_AICA_RD, 0, cb, arg);
 }
 
 int dc_dma_done(int e, dc_dma_ticket t) { return (int32_t)(eng[e].done_seq - t) >= 0; }

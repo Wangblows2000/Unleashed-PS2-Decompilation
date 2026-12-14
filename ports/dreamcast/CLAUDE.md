@@ -30,7 +30,7 @@ tools/gates.sh N
   - `DEVHEAP=1` heap-scaling experiment; only matters above 16 MiB, so inert under the 16 MiB rule.
 - Emulator: `tools/run_flycast.sh` always sets `reicast_emulate_framebuffer=enabled`. `FLYCAST_FULLMMU=1` is the default; `FLYCAST_FULLMMU=0` = stock Flycast 2.7 (boots via dc_mmucheck.c).
 - Caps (7.7 GB laptop): every heavy job through `tools/memguard.sh <MiB> cmd` (dcport.slice 7 GiB); at most 4 emulators, 4 game links (`MEMGUARD_SLOTS`). Pad wait steps are capped at 2 emulated minutes.
-- Code paging: `.cold` code is on disc as raw `COLD.BIN` (order `src/mem/cold_order.txt`); VRAM L2 code cache is adaptive; ANON paging in docs/MEMORY_FIT.md §19.3. Plan and state: HANDOFF.md, docs/ROADMAP_30FPS.md.
+- Code paging: `.cold` code is on disc as `COLD.BIN`, CLZ1 64 KiB pages decoded in place (`src/mem/dc_lzp.c`, packer `src/mem/tools/coldlz.c`; order `src/mem/cold_order.txt`); VRAM L2 code cache is adaptive; ANON paging in docs/MEMORY_FIT.md §19.3. Plan and state: HANDOFF.md, docs/ROADMAP_30FPS.md.
 
 ## Game data source
 Complete disc copy: `~/Desktop/game/` (read only). `~/Desktop/unleashedps2/PS2ROOT` is INCOMPLETE (sparse ONEPS2.AFS: entries >=2054 are zero; PS2_MOV empty) — do not use.

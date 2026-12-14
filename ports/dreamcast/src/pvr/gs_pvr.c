@@ -49,8 +49,11 @@
 extern unsigned dc_cold_l2_grow(uint32_t vram_free) __attribute__((weak));
 extern uint32_t dc_cold_l2_release(uint32_t bytes) __attribute__((weak));
 extern uint32_t dc_cold_l2_release_idle(uint32_t bytes) __attribute__((weak));
+extern uint32_t dc_cold_l2_release_keep(uint32_t bytes) __attribute__((weak));
 extern unsigned dc_vm_vraw_grow(uint32_t vram_free) __attribute__((weak));   /* src/mem/dc_vmem.c raw tier: ANON pages the codec */
 extern uint32_t dc_vm_vraw_release(uint32_t bytes) __attribute__((weak));    /* refuses, in VRAM (docs/MEMORY_FIT.md 19.20) */
+extern unsigned dc_zvram_grow(uint32_t vram_free) __attribute__((weak));     /* src/mem/dc_zvram.c: compressed ANON blocks in */
+extern uint32_t dc_zvram_release(uint32_t bytes) __attribute__((weak));      /* VRAM zframes (whole 64 KiB zframes back to RAM) */
 extern void dc_vm_note_consumed(uint32_t va, uint32_t len) __attribute__((weak));
 #include <stdint.h>
 #include <stdio.h>
@@ -493,22 +496,28 @@ static pvr_ptr_t vram_alloc(uint32_t bytes, int is_tex) {
     if (is_tex && vram_tex + bytes > tex_budget) tex_evict(vram_tex + bytes - tex_budget);
     uint32_t s = vram_short(bytes);
     if (s) { zq_reap(); s = vram_short(bytes); }
-    /* code pages in VRAM (src/mem/dc_cold.c L2) against textures: slots unused for 2 s first, then re-creatable textures of
-     * retired frames (they come back from RAM), then any slot (a code page that leaves L2 comes back from the disc) */
+    /* VRAM tenants by what giving the bytes back costs: L2 slots holding nothing unique (empty, or a page a RAM frame also
+     * holds: src/mem/dc_cold.c), re-creatable textures of retired frames (they come back from RAM), ANON pages held in
+     * VRAM (raw tier, then zvram zframes: back into RAM frames), then L2 code pages down to the floor (a code page that
+     * leaves L2 comes back from the disc) */
     if (s && dc_cold_l2_release_idle && dc_cold_l2_release_idle(s)) s = vram_short(bytes);
     for (int tries = 0; s && tries < 4; tries++) { if (!tex_evict(s)) break; s = vram_short(bytes); }
-    /* then ANON pages in VRAM (raw tier): back into RAM frames (a frame each), before code pages that would come from the disc */
     if (s && dc_vm_vraw_release && dc_vm_vraw_release(s)) s = vram_short(bytes);
-    if (s && dc_cold_l2_release && dc_cold_l2_release(s)) s = vram_short(bytes);
+    if (s && dc_zvram_release && dc_zvram_release(s)) s = vram_short(bytes);
+    if (s && dc_cold_l2_release_keep && dc_cold_l2_release_keep(s)) s = vram_short(bytes);
     /* the bytes themselves still not free: frees waiting on this frame (a mid-frame flush; not for the margin alone) */
     if (s > VRAM_SLACK(bytes) && is_tex && vram_zq >= s - VRAM_SLACK(bytes) && vram_drain()) s = vram_short(bytes);
     if (s > VRAM_SLACK(bytes)) { S.vram_short++; return NULL; }   /* KOS would fail */
     pvr_ptr_t p = pvr_mem_malloc(bytes);   /* free >= bytes (+ margin unless s): fails only on fragmentation */
     if (!p) S.vram_kos++;
-    while (!p && dc_cold_l2_release && dc_cold_l2_release(bytes)) if (!(p = pvr_mem_malloc(bytes))) S.vram_kos++;   /* fragmented: more L2 slots */
-    while (!p && dc_vm_vraw_release && dc_vm_vraw_release(bytes)) if (!(p = pvr_mem_malloc(bytes))) S.vram_kos++;   /* and raw-tier slots */
+    /* fragmented: the same cost order, then this frame's deferred frees before the L2 code pages (before: L2 slots first,
+     * drained to 0 -> a disc burst, g62 DR 28 page-ins in 2 s) */
+    while (!p && dc_cold_l2_release_idle && dc_cold_l2_release_idle(bytes)) if (!(p = pvr_mem_malloc(bytes))) S.vram_kos++;
     for (int tries = 0; !p && tries < 4 && tex_evict(bytes); tries++) if (!(p = pvr_mem_malloc(bytes))) S.vram_kos++;
+    while (!p && dc_vm_vraw_release && dc_vm_vraw_release(bytes)) if (!(p = pvr_mem_malloc(bytes))) S.vram_kos++;
+    while (!p && dc_zvram_release && dc_zvram_release(bytes)) if (!(p = pvr_mem_malloc(bytes))) S.vram_kos++;
     if (!p && is_tex && vram_zq >= bytes && vram_drain() && !(p = pvr_mem_malloc(bytes))) S.vram_kos++;
+    while (!p && dc_cold_l2_release_keep && dc_cold_l2_release_keep(bytes)) if (!(p = pvr_mem_malloc(bytes))) S.vram_kos++;
     if (p) {
         if (is_tex) { vram_tex += bytes; if (vram_tex > vram_tex_peak) vram_tex_peak = vram_tex; }
         else { vram_rtt += bytes; if (vram_rtt > vram_rtt_peak) vram_rtt_peak = vram_rtt; }
@@ -1645,6 +1654,7 @@ static void build_full(void) {
     cur.list = list; cur.use_fix = fix && list == TA_TR; cur.fixalpha = gk == GK_BLOB ? DC_GFX_BLOB_ALPHA : (gs.alpha[c] >> 32) & 0xFF;
     if (gk == GK_BLOB) cur.decal = 0;   /* black texels x vertex colour; alpha = blob x blob_alpha */
     cur.fge = fge;
+    if (cur.ztest) { dc_gfx_stats.zstates++; dc_gfx_stats.zstates_fge += (uint32_t)fge; }   /* game fog use (GFX line) */
     /* header */
     pvr_poly_cxt_t cx;
     static const pvr_list_t lid[3] = { PVR_LIST_OP_POLY, PVR_LIST_PT_POLY, PVR_LIST_TR_POLY };
@@ -1885,7 +1895,7 @@ static void gs_write(unsigned reg, uint64_t v) {
     case 0x1A: SETR(gs.prmodecont, v & 1); break;
     case 0x1B: SETR(gs.prmode, v & 0x7FF); break;
     case 0x3B: gs.texa = v; break;
-    case 0x3D: gs.fogcol = v; PVR_SET(PVR_FOG_VERTEX_COLOR, 0xFF000000u | (uint32_t)(v & 0xFFFFFF)); break;
+    case 0x3D: gs.fogcol = v; dc_gfx_stats.fogcol = (uint32_t)(v & 0xFFFFFF); dc_gfx_stats.fogcol_w++; PVR_SET(PVR_FOG_VERTEX_COLOR, 0xFF000000u | (uint32_t)(v & 0xFFFFFF)); break;
     case 0x40: case 0x41: SETR(gs.scissor[reg - 0x40], v); break;
     case 0x42: case 0x43: SETR(gs.alpha[reg - 0x42], v); break;
     case 0x47: case 0x48: SETR(gs.test[reg - 0x47], v); break;
@@ -2192,6 +2202,27 @@ static inline __attribute__((always_inline)) int vu_zmerge(dc_vu1_ta_t *k, int b
     return !(qlo <= qhi && (bn ? (qlo < bqlo || qhi > bqhi) : qlo < qhi)   /* zfit_batch would solve */
              && !(qhi - qlo < 0.05f * qhi) && !((zhi - zlo) / (qhi - qlo) > 0.0f));   /* ... and fail on b */
 }
+/* an off-target packet of n >= 3 strip / fan vertices after its PRIM write and state build: what the parser's
+ * vertex_kick leaves (each vertex converts nothing and is counted; types 4 / 5 end with three zero history vertices,
+ * no open strip) */
+static inline void vu_last_regs(const uint32_t *gif, uint32_t n);
+static void vu_off_hist(uint32_t n) {
+    S.off_target += n;
+    memset(vq, 0, sizeof vq); vn = 3; vq_end = 0;
+    strip_end();
+}
+/* dc_vu1_ta.h: before the kernel computes a packet, 1 = its draw state is off-target (the packet consumed) */
+int gs_pvr_vu_off(const uint32_t *tag) {
+    const uint32_t n = tag[0] & 0x7FFF, w1 = tag[1], ty = (w1 >> 15) & 7;
+    if (gif.left || n < 3 || !((tag[0] >> 15) & 1) || ((w1 >> 26) & 3) || (w1 >> 28) != 3 || (tag[2] & 0xFFF) != 0x412
+        || !((w1 >> 14) & 1) || (ty != 4 && ty != 5)) return 0;
+    gs_write(0x00, (w1 >> 15) & 0x7FF);             /* the tag's PRIM (PRE) */
+    if (dirty) { strip_end(); build_state(); }      /* the first vertex_kick */
+    if (cur.ok) return 0;
+    VSC(r_off);
+    vu_off_hist(n);
+    return 1;
+}
 int gs_pvr_vu_begin(const uint32_t *tag, dc_vu1_ta_t *k) {
     const uint32_t n = tag[0] & 0x7FFF, w1 = tag[1];
 #ifdef GS_PVR_PROFILE
@@ -2208,7 +2239,12 @@ int gs_pvr_vu_begin(const uint32_t *tag, dc_vu1_ta_t *k) {
     const int ds = dirty;
     if (ds) { strip_end(); build_state(); }         /* the first vertex_kick */
     if (fan) VSA(d_fan, ds != 0); else VSA(d_strip, ds != 0);
-    if (!cur.ok) { VSC(r_off); return 0; }          /* parser: off-target vertices (state already built: same) */
+    if (!cur.ok) {                                  /* off-target: the parser would draw none of the vertices */
+        VSC(r_off);
+        vu_last_regs(tag + 4, n);
+        vu_off_hist(n);
+        return 2;
+    }
     /* OP-moved alpha test and a vertex below avmin: the parser (PT lock). The kernel writes the packet's vertices
      * after this call (pass 4), so their alpha comes from the kernel's pre-scan (k->amin). */
     if (cur.avmin && k->amin < cur.avmin) { VSC(r_amin); return 0; }
@@ -2660,7 +2696,8 @@ void dc_gs_pvr_flip(void) {
     scr_idle_free();
     zq_reap();
     vram_snap();
-    if (dc_vm_vraw_grow && dc_vm_vraw_grow(av_snap)) vram_snap();   /* first the ANON pages the codec refuses (src/mem/dc_vmem.c raw tier) */
+    if (dc_zvram_grow && dc_zvram_grow(av_snap)) vram_snap();       /* first zvram zframes given back earlier (src/mem/dc_zvram.c) */
+    if (dc_vm_vraw_grow && dc_vm_vraw_grow(av_snap)) vram_snap();   /* then the ANON pages the codec refuses (src/mem/dc_vmem.c raw tier) */
     if (dc_cold_l2_grow && dc_cold_l2_grow(av_snap)) vram_snap();   /* free VRAM above a margin -> code-page cache (src/mem/dc_cold.c) */
     S.frames++;
     if (S.frames % REPORT_FRAMES == 0) dc_gs_pvr_report();

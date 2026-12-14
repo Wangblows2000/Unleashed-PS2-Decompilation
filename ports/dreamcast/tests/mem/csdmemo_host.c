@@ -41,6 +41,19 @@ void dc_csdmemo_freed(uint32_t lo, uint32_t hi);
 void dc_csdmemo_report(void);
 #include "../../src/mem/dc_csdmemo.c"
 static uint32_t rnd(void);
+/* i25 free filter invariant: every address a valid entry dies by has its page bit (a missing bit = a free that would
+ * skip the scan and leave the entry alive) */
+static long cf_inv(void) {
+    long bad = 0;
+    for (uint32_t i = 0; cm && i < CSDM_N; i++) if (cm[i].valid && !cf_has(cm[i].base >> CF_SH)) bad++;
+    for (uint32_t i = 0; mm && i < CSDM_MN; i++) {
+        mm_ent *e = &mm[i];
+        if (!e->valid) continue;
+        bad += !cf_has(e->tree >> CF_SH) + ((e->has & 1) && !cf_has(e->lb >> CF_SH)) + ((e->has & 2) && !cf_has(e->ub >> CF_SH));
+    }
+    if (bad) printf("FAIL filter: %ld memoised addresses without their page bit\n", bad);
+    return bad;
+}
 
 /* ---- scene map (i21): lower / upper bound walks memoised per (tree, name, element count) ----
  * Trees live in the mapped range with the original's 32-bit layout: node {l, r, parent, name} (the bounds read l, r,
@@ -119,6 +132,7 @@ static int map_test(long iters) {
     long fails = 0, q = 0, found = 0;
     for (long it = 0; it < iters; it++) {
         uint32_t r = rnd() % 10000, t = rnd() % MT, tr = tree[t];
+        if (it % 1000 == 0 && cf_inv()) fails++;
         if (r < 40) {                                             /* hooked insert */
             if (W(tr) < 200) __wrap_RbTree_InsertNode_U32KeyScenePtr2(tr, names + (rnd() % 120) * 64, 0, 0, 0, 0, 0, 0,
                                                                      0, 0, 0, 0, 0, 0, 0, 0);
@@ -198,9 +212,17 @@ int main(void) {
         tb[t].blk_lo = tb[t].base - 0x40; tb[t].blk_hi = tb[t].base + 0x8000;
         build(t);
     }
-    long fails = 0, q = 0, found = 0;
+    long fails = 0, q = 0, found = 0, gapf = 0, gaps = 0;
     for (long it = 0; it < 3000000; it++) {
         uint32_t r = rnd() % 10000;
+        if (it % 1000 == 0 && cf_inv()) fails++;
+        if (r >= 9000) {   /* i25 filter: frees between the table blocks (other heap traffic) must not scan */
+            int t = rnd() % (NT - 1);
+            uint32_t lo = tb[t].base + 0x9000u + (rnd() % 0x6000u & ~15u), s0 = cs.scans;
+            dc_csdmemo_freed(lo, lo + 0x40u + (rnd() % 0x800u));
+            gapf++; gaps += cs.scans != s0;
+            continue;
+        }
         if (r < 3) {                                            /* free + rebuild one table's block */
             int t = rnd() % NT;
             dc_csdmemo_freed(tb[t].blk_lo, tb[t].blk_hi);
@@ -226,5 +248,8 @@ int main(void) {
     dc_csdmemo_report();
     printf("csdmemo_host: %ld lookups (%ld found), %u original searches, %s (%ld mismatches)\n", q, found, reals,
            fails ? "FAIL" : "PASS", fails);
+    printf("csdmemo_host filter: %ld frees outside memoised pages, %ld scanned: %s\n", gapf, gaps,
+           gaps * 100 > gapf ? "FAIL" : "PASS");
+    if (gaps * 100 > gapf) fails++;
     return map_test(3000000) | (fails != 0);
 }

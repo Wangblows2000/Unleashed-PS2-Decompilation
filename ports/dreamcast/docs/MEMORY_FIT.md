@@ -677,6 +677,61 @@ chunk 2 162.2 ms) because inflate (about 21 ms per page) is not hidden by the 12
 Partial packing (3.5 MB budget) cost +13.9 ms (+37 %) per boot page-in. The related fault found by those runs
 (paged fault with interrupts masked) is section 13.
 
+## 12b. COLD.BIN as CLZ1 pages (integration17, 2026-12-14)
+
+**Why.** g62 night: 18-21 disc page-ins/s at 38.9 ms each. The drive was 82 % busy and the main thread 76 % idle,
+all of it in dc_disc_wait. A least-squares fit over 115 `[io]` lines (g57/g62) gives flycast's drive as 7.75 ms per
+command + 0.92 ms per sector (median residual 5 %), so a 32-sector page-in is transfer-bound. Reading fewer sectors
+shortens both the wait and the drive's busy time.
+
+**Format.** `src/mem/tools/coldlz.c` (host, Makefile `build/coldlz`, run after `coldpack.py` writes `build/COLD.plain`):
+- each 64 KiB page is one independent LZ4-sequence block (no entropy stage, page-local offsets), the smaller of a lazy
+  and an optimal parse;
+- the blocks sit back to back after a sector-aligned index (`src/mem/dc_lzp.h`), each block at the END of its own
+  sectors;
+- a page is stored plain (32 sectors) unless it saves a sector and is safe to decode in place.
+
+**Reader.** `src/mem/dc_lzp.c`, `dc_lzp_read_page` reads the page's sectors into the end of its own frame with one
+urgent command, then decodes them towards the frame start. The frame is exactly 64 KiB and the next frame holds live
+code, so:
+- the decoder copies exactly (no wild copy, nothing past out + 64 KiB);
+- the packer accepts a page only if no sequence that starts before the block's last 256 bytes writes at or past its
+  next unread input byte. The decoder moves those last bytes to a 256-byte stack buffer first;
+- the packer then runs the decoder on that exact layout, with guard bytes after the frame.
+
+Without the side buffer, 40 of the 122 pages would have to be stored plain (1.23x). With 16 bytes 22 would, with 64
+bytes 6, with 256 none.
+
+Cache: KOS `cdrom_read_sectors_ex` invalidates the DMA target before the transfer, and dc_vmem's `frame_clean` writes
+back the decoded frame and invalidates the I-cache before mapping it (unchanged).
+
+L2 head at boot (`l2_init`): the head's compressed sectors are read with one command into pool frames 1.., each page
+is decoded into frame 0, then copied to VRAM. L2/L3 hold decoded pages. A plain COLD.BIN (`f->size == .cold size`,
+e.g. `tools/prof/mkgdi.sh`, tests/mem coldtest_fatal) still works: one read per page, as before.
+
+**Measured, real COLD.BIN (the main tree's assets/converted/disc/COLD.BIN of 2026-12-13, 7,995,392 bytes, 122 pages).**
+
+| codec | sectors | ratio | SH-4 decode per page (flycast) | flycast page-in, 7.75 + 0.92/sct + decode |
+|---|---|---|---|---|
+| plain | 3904 | 1.00x | 0 | 37.2 ms |
+| CLZ1 (this) | 2804 | 1.39x | 2.71 ms avg, 3.25 worst | 31.9 ms |
+| DEFLATE -9 per page, `dc_inflate` + SH-4 fast loop | 2493 | 1.57x | 8.96 ms avg, 12.1 worst | 35.5 ms |
+
+Per disc page-in, CLZ1 takes about 5.3 ms off the wait and 8.4 ms off the drive's busy time. The decoder's copy
+loops (two bytes per step, library memcpy only for runs of 32+ bytes) took 2.71 ms against 3.00 ms with
+memcpy / memmove for every copy. Word copies for co-aligned runs were slower (3.34 ms).
+
+Tests:
+- `tests/mem/lzp/host.sh [COLD.plain]` (`make th-lzp`, in test-host): every page through `dc_lzp_read_page` into an
+  exactly 64 KiB ASan frame, `dc_lzp_read_pages` with 5 stage sizes, the plain path, stale and corrupt index, 1,256
+  corrupt-block decodes, and synthetic in-place hazards;
+  - 8 mutants are each detected: no side buffer, read to the frame start, memcpy for overlapping matches, no zero
+    tail, no index check, stage offset, no in-place check, no front padding;
+- `tests/mem/lzp/run.sh COLD.plain`: the SH-4 decode time in flycast, with each page's hash checked against the
+  plain image;
+- `make -C tests/mem` coldtest (CLZ1, 10.67x on its blob pages) and coldtest_fatal (plain): check `lzp_pages` (each
+  page read in place == the paged .cold bytes); flycast: DONE 0, 16 PASS each.
+
 ## 13. "Paged fault with interrupts masked": DI/EI state leaked across threads (2026-12-08)
 
 **Symptom** (section 12 A/B, raw and chunk 8 boots, field ~818): `dc_vmem: FATAL paged fault with interrupts masked
@@ -1751,7 +1806,7 @@ against a reference copy. It checks:
 - **Fix.** dc_vm_phys pins the pages of a run with (now - 1) | 1 like its first page. now | 1 was not pinned in its first millisecond for an even now.
 - **Not done: an AICA RAM raw tier.**
   - A G2 DMA completes by interrupt, and an ANON restore runs in the TLB-miss handler with interrupts off. AICA pages would need the thread pager (fatal for threads that cannot block, as for dropped file pages) or a PIO read of about 10 ms with the G2 DMA suspended.
-  - aica_sd.c's reclaim hook reaches dc_cold only. A VoiceTrans would overwrite raw pages unless dc_cold_l3_release_range chained a dc_vmem release.
+  - Sound RAM lending (aica_sd.c, integration13) was removed with L3 (integration18): a tier there would need it back.
   - At DR the lendable sound RAM (about 0.45 MiB) is what the L3 code cache already takes.
 - **Next.** Measure the tier at DR on hardware-like timing: slots held, restores per window and their cost, and the VRAM that L2 and the textures give up.
 
@@ -1779,6 +1834,23 @@ against a reference copy. It checks:
   - Single-entry invalidation: flycast keeps invalidated entries until TI (19.x note at tlb_flush_keep_wired_p2).
   - SQ fills: stale clean O-cache lines would need the same 2048 line operations.
   - The owner census "touched" counts come from misses, so with fewer flushes they can undercount in quiet gameplay. They are diagnostics only.
+
+### 19.22 Hot entries: a re-read file's other pages are compressed, not dropped (2026-12-14, i16)
+- **What re-reads cost.** g62 and g67 DR play (30 s) each re-read 32 dropped file pages (adxf census): 62 disc commands, 1448 ms of disc and 501 ms of inflate, about 61 ms per page. They come from 4 dcz2 AFS entries: 3051 (14 re-reads, 4 of them pages re-read a second time), 737 (12, 0), 3043 (4, 2), 3053 (1, 0). So most are first re-reads of different pages of one entry. Each page was dropped at its first eviction although a sibling page had been re-read already.
+- **Change.** file_refill files the re-read page's entry in a 16-entry FIFO (fhot). The record word fsa is the entry's first sector (cri_adxf_dc.c), so it names the entry. At its next clock visit, a file page of a hot entry gets FR_RR, as if it had been re-read itself:
+  - CLEAN and compressible: compressed (its record forgotten), not dropped. That is a ~4 ms compress and a store slot instead of a ~61 ms re-read.
+  - Refused by the codec: dropped only after FCOLD_MS unseen (the 19.4 rule for re-read pages).
+  - Carve and squeeze drops are unchanged: they need the frame now.
+- **Census.** The "anon: rate" line ends with "hot entries N (pages kept M)": entries filed, and pages that got FR_RR from their entry.
+- **Test.** deltatest hot_entry_add, hot_entry_kept, hot_entry_other_dropped, hot_entry_contents: page 0 of entry 8 is dropped and re-read, which makes entry 8 hot. Then pages 1 (entry 8, never re-read) and 2 (entry 9) get their records. Under pressure, page 1 is compressed (record gone) while page 2 is still dropped, and every page reads back correctly. A negative control (the clock mark removed) fails hot_entry_kept.
+- **Not changed.** Refused pages of hot entries do not go to the raw tier. The raw tier holds only pages without a record (rt_store), and a refused page without a record can never be dropped again. Under VRAM pressure it would move back into a RAM frame for good. The 4 + 2 second re-reads above are probably such pages, unseen for FCOLD_MS (or carve drops, which skip FR_RR).
+- **TLB-flush check (i15, in b65+).** g67 census "TLB flushes":
+  - DR, end of run: code evictions flushed 244, saved 2916 (92%); evictor commits saved 97.
+  - Night (n3c), end of run: code evictions flushed 325, saved 3701 (92%); evictor commits saved 125.
+- **anon_evict at night** (g67 n3c PROF windows 9-11, 99.5 ms/frame, 16.5% idle):
+  - The anonevict thread is 1.6% of the samples (1.6 ms/frame), and anon_evict's own samples are 0.6 ms/frame.
+  - Of those own samples: 40% are the IRQs-off pick (clock sweep plus victim hash), 25% idle checks (thd_each, the reserve test), and 15% the IRQs-off cheap stores. lz_compress_n is 0.77 ms/frame, fault path included.
+  - Not the 4 ms/frame expected, so nothing was changed. The night frame goes to the kernel thread (71%), dc_vu1_vif1_run (4.2 ms/frame), inflate (3.3), dc_vm_peek (2.5) and vram_copy (L2 code fills, 2.5).
 
 ## 21. Main RAM map at Dragon Road gameplay, ranked reductions, i12 (2026-12-13; b53 serial + ELF + code)
 
@@ -2054,6 +2126,63 @@ against a reference copy. It checks:
   - "psmem: KOS low-water" (usable now) above 0 in play.
   - "kosspill:" failed 0, arenas in play at most 1, callers listed if any.
   - Night run completes; "adxf: page re-reads" index misses down.
+
+**i25: CSD free hook O(1); the VRAM compressed store yields before L2 code slots.**
+- dc_csdmemo_freed runs on every game heap free: block frees, pool frees, plus layouts.
+  - Before: each call walked the 64 scene-map entries. A free inside the bounds of the bsearch memo's tables (most of
+    the heap) also walked the 128 bsearch entries.
+  - Now: a 1 KiB filter with one bit per 2 KiB page (address bits 11-23) covers every address an entry dies by: table
+    starts, tree headers and returned nodes. A store sets its bit.
+  - A free whose pages have no bit returns after one to two word tests. A hit, or a range of more than 32 pages, scans
+    as before and rebuilds the filter from the entries left.
+  - The cm_lo / cm_hi bounds are gone.
+  - Report: "csdmemo: ... frees N, M scanned". M / N is the filter's hit rate in play.
+  - Host test csdmemo_host:
+    - adds 300 k frees between the memoised blocks: 0 scanned;
+    - checks the filter invariant every 1000 operations: every live entry's addresses have their bit.
+    - All 8 mutations are detected: no bit at table / tree / node store, no rebuild of the bsearch or bound bits, skip
+      always, last page unchecked, wrong bit index.
+- VRAM order under texture pressure, agreed with the src/pvr owner (sh4zam i10 wires it in gs_pvr.c vram_alloc,
+  shortfall and fragmented paths):
+  1. L2 slots that cost nothing: empty, or their page is also in a RAM frame.
+  2. The texture LRU.
+  3. The raw tier (dc_vm_vraw_release).
+  4. The compressed store's VRAM zframes (dc_zvram_release).
+  5. L2 slots holding unique code pages, down to an 8-slot floor only (dc_cold_l2_release_keep).
+- Why the zstore goes before L2: a released zframe costs about one RAM frame. Its blocks move to a pool zframe, as a
+  raw-tier slot's page moves to a frame. A code page that leaves L2 comes back from the disc: 38.8 ms each at night
+  in g62, 18 page-ins/s, against 0.29 ms for an L2 hit.
+- At each flip, regrowth runs in the reverse order: dc_zvram_grow, then the raw tier, then the L2 victims.
+- dc_zvram (carve):
+  - The zframes are 16 separate 64 KiB pvr_mem blocks, so each can go back alone. The extra chunk overhead is 1 KiB.
+  - dc_zvram_release(bytes) asks dc_vm_zv_yield (dc_vmem.c) for whole zframes and pvr_mem_frees them.
+  - dc_zvram_grow(free) takes them back:
+    - only above DC_ZV_KEEP (256 KiB) + 64 KiB of free VRAM;
+    - at most 4 per flip;
+    - only once 2 s have passed since the last release.
+- dc_vm_zv_yield (dc_vmem.c), with IRQs off:
+  - dc_zr_vyield (dc_zram.c) picks the VRAM zframe with the fewest blocks in use and excludes it from new blocks.
+  - If the other zframes have room, it empties that zframe into them, other VRAM zframes first, and unregisters it.
+  - Otherwise the caller adds a pool zframe (anon_frame_opt) and asks again, up to 4 times. If that fails,
+    dc_zr_vabort, and nothing has left the store.
+  - The pool copies move back into VRAM through the existing compaction once the zframes return.
+- Compaction's move loop is shared (zf_empty / blk_move). A VRAM source is read over the 64-bit bus. VRAM to VRAM
+  copies go through a 256 B bounce, in a noinline helper, so the fault-path stack is unchanged.
+- Report: "zram: rate ... vram U of T KiB (yielded N, back M)". T drops while zframes are out.
+- Host test zvram_rt:
+  - Directed:
+    - A release with no pool frame fails and leaves VRAM usable.
+    - All 16 zframes are released (512 blocks to pool frames), then grown back after the calm time and compacted
+      back into VRAM. Data stays exact throughout.
+  - Random: about 1.4 k releases and 2 k grows among 200 k store operations. Blocks in use stay unchanged, and
+    released zframes are poisoned.
+  - 10 of 11 mutations are detected. The one not detected is the room pre-check: without it the move is partial,
+    and the same frame-add retry completes it.
+- **Gate checks.**
+  - "csdmemo: ... frees N, M scanned" with M / N small.
+  - "zram: rate ... (yielded N, back M)": yields only around texture peaks.
+  - "cold: ... released" down from g62's 67 per night run.
+  - No "Out of memory. Requested sbrk_base" line; "kosspill:" failed 0.
 
 ## Needs physical hardware
 

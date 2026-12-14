@@ -6,7 +6,13 @@
  * skips the parse: the kernel converts its own packet into the TA pool, with the parser's words and strip rules.
  *   gs_pvr_vu_begin(tag, ...)  does what the parser does at the tag (PRIM write, draw state, list header) and fills
  *                              the conversion constants; 0 = not taken (the kernel XGKICKs as before, nothing changed
- *                              that the parser would not redo the same way);
+ *                              that the parser would not redo the same way); 2 = taken, nothing to draw (the draw state
+ *                              is off-target: the parser would convert no vertex; its counters, GS vertex registers and
+ *                              history are left as the parser leaves them, no gs_pvr_vu_end);
+ *   gs_pvr_vu_off(tag)         before the kernel computes the packet (no strip batch open): 1 = the tag's draw state is
+ *                              off-target, the packet is consumed as by begin's 2 (the GS vertex registers keep their
+ *                              values: the kernel did not compute the vertices); 0 = draw it (PRIM written, state built:
+ *                              begin repeats both as no-ops);
  *   the kernel                 writes the TA vertex entries (below), calling gs_pvr_vu_grow() at a pool chunk end;
  *   gs_pvr_vu_end(...)         leaves the parser state the packet leaves (GS vertex registers, strip history, depth
  *                              fit, counters).
@@ -15,7 +21,9 @@
  * Both run in the caller's FPSCR (dc_vu1_caller_fp).
  *
  * Vertex entry (8 words) of GS vertex i (packet words w = ST S T Q -, RGBAQ R G B A, XYZF2 X Y Z F):
- *   0 PVR_CMD_VERTEX (EOL patched on a strip's last entry), 1 x = ((float)(X & 0xFFFF) - ofx) * kx, 2 y (same),
+ *   0 PVR_CMD_VERTEX (EOL patched on a strip's last entry), 1 x = ((float)(int32_t)X - ofx) * kx, 2 y (same): the
+ *     whole X / Y word (the GS takes bits 0-15; a packet inside the guard band has nothing above them, a kernel's
+ *     packet with x / y beyond it goes only to the TA, which clips on the PVR),
  *   3 z: mode 1/2 Q (ZMIN if !(Q > ZMIN)), mode 0 fmac(zf - zsub, zmul, zadd) (ZMIN if !(z > ZMIN)) with
  *     zf = (float)(int32_t)((((F word 2) >> 4) & 0xFFFFFF) >> 1) * 2,
  *   4 u: mode 1/2 fmac(ua, S * rq, ub), rq = recip_q(Q) (FSRRA(Q * Q), sign of Q, 0 if !(Q * Q > 0)); mode 0 fu0,
@@ -68,6 +76,7 @@ typedef struct dc_vu1_ta {
 
 /* gs_pvr.c */
 int gs_pvr_vu_begin(const uint32_t *tag, dc_vu1_ta_t *k);
+int gs_pvr_vu_off(const uint32_t *tag);
 uint32_t *gs_pvr_vu_grow(dc_vu1_ta_t *k);           /* k->d == k->dend: entries so far committed, next chunk */
 void gs_pvr_vu_end(dc_vu1_ta_t *k, const uint32_t *gif, uint32_t n);   /* gif: first vertex qword of the packet */
 /* Batch (DC_VU1_TA_BATCH): a run of fan packets with identical tag words and nothing for the GS between them (the

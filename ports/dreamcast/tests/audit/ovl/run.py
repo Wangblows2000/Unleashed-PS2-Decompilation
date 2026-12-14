@@ -118,10 +118,10 @@ for n in sorted(man):
     if not os.path.exists(pth): print(f'info: {pth} missing (overlays.py image not run), image checks skipped for {n}'); continue
     d = open(pth, 'rb').read(); m = man[n]
     (magic, oid, load, va, code, npg, cstart, cend, fend, nfn, fn_off, nown, own_off, nmain, main_off, unres, msig,
-     mnfn) = struct.unpack_from('<18I', d); sums = struct.unpack_from('<32I', d, 88)
+     mnfn, hot) = struct.unpack_from('<19I', d); sums = struct.unpack_from('<32I', d, 92)
     b = d[2048:2048 + code]
     hdr_ok = (magic == 0x324F4344 and oid == m['id'] and load == m['load'] and 0x60000000 <= va and va + 0x10000 * npg <= 0x61000000
-              and npg == (code + 0xFFFF) // 0x10000 <= 32 and fn_off == 2048 + (code + 2047) // 2048 * 2048
+              and npg == (code + 0xFFFF) // 0x10000 <= 32 and hot <= code and fn_off == 2048 + (code + 2047) // 2048 * 2048
               and own_off == fn_off + 8 * nfn and main_off == own_off + 8 * nown and len(d) == main_off + 12 * nmain
               and all(sum(struct.unpack_from(f'<{min(0x10000, code - 0x10000 * k) // 4}I', b, 0x10000 * k)) & 0xFFFFFFFF == sums[k]
                       for k in range(npg)) and (cstart, cend, fend) == (load + 0x40, load + 0x40 + m['text'], load + 0x40 + m['text'] + m['data']))

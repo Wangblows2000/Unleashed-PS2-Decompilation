@@ -22,7 +22,7 @@ holds no overlay code. Each image is linked at its own fixed window (WIN, inside
 is read-only code + constants, demand-paged by dc_overlay.c through dc_vmem: no run-time relocation, no resident image.
 Image 'DCO2' (little endian; struct dc_ovl_hdr): sector 0 = header {magic, MWo3 id, load, window va, code size, pages,
 cstart, cend, fend, function count + offset, own / main code-pointer counts + offsets, unresolved, main ELF stamp
-(&dc_ovl_missing, game_funcs_count), name[16], sum32 per 64 KiB page}; then the code (page k at byte 2048 + 64 KiB k);
+(&dc_ovl_missing, game_funcs_count), hot block bytes, name[16], sum32 per 64 KiB page}; then the code (page k at byte 2048 + 64 KiB k);
 then the tables, every value fixed here: functions {PS2, SH-4} sorted, own-data words {at, SH-4 value}, main-data words
 {at, SH-4 value, PS2 value}. Build-time proofs (image fails otherwise): no overlay function is reached with interrupts
 masked or from an emulated interrupt handler (tests/mem/pinned.py overlay contexts: a page fault there cannot block),
@@ -689,8 +689,9 @@ def run_image(args):
         sums = [sum(struct.unpack_from(f'<{min(PAGE, len(b) - k * PAGE) // 4}I', b, k * PAGE)) & 0xFFFFFFFF for k in range(npg)]
         code = b + bytes(-len(b) % 2048)
         fn_off = DCO_HDR + len(code); own_off = fn_off + 8 * len(fn); main_off = own_off + 8 * len(own)
-        hdr = struct.pack('<18I16s', DCO2, m['id'], m['load'], va, len(b), npg, o.cstart, o.cend, o.fend, len(fn), fn_off,
-                          len(own), own_off, len(mainp), main_off, unres, main['_dc_ovl_missing'], gcount, n.encode())
+        he = max(sy[f'_{o.sym(a)}'] + fsz[f'_{o.sym(a)}'] for a in hot) if hot else va   # hot block end (checked below)
+        hdr = struct.pack('<19I16s', DCO2, m['id'], m['load'], va, len(b), npg, o.cstart, o.cend, o.fend, len(fn), fn_off,
+                          len(own), own_off, len(mainp), main_off, unres, main['_dc_ovl_missing'], gcount, he - va, n.encode())
         hdr += struct.pack(f'<{OVL_MAXPG}I', *(sums + [0] * (OVL_MAXPG - npg)))
         data = (hdr.ljust(DCO_HDR, b'\0') + code + b''.join(struct.pack('<2I', *x) for x in fn)
                 + b''.join(struct.pack('<2I', *x) for x in own) + b''.join(struct.pack('<3I', *x) for x in mainp))
@@ -700,7 +701,6 @@ def run_image(args):
                       unresolved=unres, main_syms=len(have), libgcc=sorted(s for s in miss if s in libdefs), traps=sorted(trap),
                       mips_text=m['text'], text=trep[n])
         if hot:   # the hot block must be the start of the window (the link placed it first)
-            he = max(sy[f'_{o.sym(a)}'] + fsz[f'_{o.sym(a)}'] for a in hot)
             if min(sy[f'_{o.sym(a)}'] for a in hot) != va: raise SystemExit(f'overlays: {n}: hot block not at the window start')
             rep[n]['hot'] = dict(functions=len(hot), bytes=he - va, pages=(he - va + PAGE - 1) // PAGE)
             print(f'overlay {n}: hot block {len(hot)} functions ({len(hotl.get(n, ()))} profiled + direct callees), {he - va} B = '

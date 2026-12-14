@@ -1143,16 +1143,13 @@ static int lz_unlock(uint32_t srv, uint32_t svp) {
     if (chg) { thr[me].prio = np; if (run) thr[me].seq = ++back_seq; }
     return 1;
 }
-int dc_ps2k_ee_cri_lock(uint32_t lprio, uint32_t srv, volatile int32_t *sv_prio, volatile int32_t *sv_tid) {
-    int old = irq_disable(), k = 0;
-    if (lz.on == 2) {   /* after a pure pair: the same lock again only re-arms it */
-        if ((int)lprio == lz.np && (int)srv == lz.srv && holder() == lz.me && fast_ok()) {
-            lz.on = 1; *sv_prio = lz.op; *sv_tid = lz.me; st_lzr++;
-            irq_restore(old);
-            return 2;
-        }
-        lz_apply();
-    } else if (lz.on) lz_apply();
+/* The repeated pure pair (g67 DR: 31.9k of 33.1k locks and 32.5k unlocks per 10 s) runs only the small entries below;
+ * everything else is the out-of-line rest, which repeats their tests (integration18: the one large function set up a
+ * 76-byte frame and saved registers for every call; 1.06 ms/f for both in g67 DR). */
+static __attribute__((noinline)) int cri_lock_rest(int old, uint32_t lprio, uint32_t srv, volatile int32_t *sv_prio,
+                                                   volatile int32_t *sv_tid) {
+    int k = 0;
+    if (lz.on) lz_apply();   /* a recorded lock, or a pending pair this lock does not repeat */
     if (fast_ok()) {
         int me = holder();
         uint32_t id = (uint32_t)(cur ? cur : 1), op, r;
@@ -1171,8 +1168,17 @@ int dc_ps2k_ee_cri_lock(uint32_t lprio, uint32_t srv, volatile int32_t *sv_prio,
     if (k && pending) dc_ps2k_thread_poll();
     return k;
 }
-int dc_ps2k_ee_cri_unlock(uint32_t srv, uint32_t sv_prio) {
-    int old = irq_disable(), k = 0;
+int dc_ps2k_ee_cri_lock(uint32_t lprio, uint32_t srv, volatile int32_t *sv_prio, volatile int32_t *sv_tid) {
+    int old = irq_disable();
+    if (lz.on == 2 && (int)lprio == lz.np && (int)srv == lz.srv && holder() == lz.me && fast_ok()) {
+        lz.on = 1; *sv_prio = lz.op; *sv_tid = lz.me; st_lzr++;   /* after a pure pair: the same lock again re-arms it */
+        irq_restore(old);
+        return 2;
+    }
+    return cri_lock_rest(old, lprio, srv, sv_prio, sv_tid);
+}
+static __attribute__((noinline)) int cri_unlock_rest(int old, uint32_t srv, uint32_t sv_prio) {
+    int k = 0;
     if (lz.on) {
         if (fast_ok() && lz_unlock(srv, sv_prio)) { k = 2; st_lzu++; }
         else lz_apply();
@@ -1188,4 +1194,15 @@ int dc_ps2k_ee_cri_unlock(uint32_t srv, uint32_t sv_prio) {
     irq_restore(old);
     if (k && pending) dc_ps2k_thread_poll();
     return k;
+}
+int dc_ps2k_ee_cri_unlock(uint32_t srv, uint32_t sv_prio) {
+    int old = irq_disable();
+    if (lz.on == 1 && lz.pairs && (int)sv_prio == lz.svp && (int)srv == lz.srv && fast_ok() && holder() == lz.me
+        && lz.me) {   /* lz_unlock's repeat case: the same pure pair again */
+        lz.pairs++; lz.on = 2; st_lzu++;
+        irq_restore(old);
+        if (pending) dc_ps2k_thread_poll();
+        return 2;
+    }
+    return cri_unlock_rest(old, srv, sv_prio);
 }

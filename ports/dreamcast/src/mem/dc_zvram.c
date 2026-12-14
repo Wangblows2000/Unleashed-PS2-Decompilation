@@ -7,25 +7,73 @@
 static inline int irq_disable(void) { return 0; }
 static inline void irq_restore(int o) { (void)o; }
 void *zv_host_alloc(uint32_t n);   /* the test: below 4 GiB (block store addresses are 32-bit) */
+void zv_host_free(void *p);
+extern uint32_t zv_host_ms;
 #define pvr_mem_malloc(n) zv_host_alloc(n)
+#define pvr_mem_free(p) zv_host_free(p)
+#define ZV_NOW_MS() zv_host_ms
 #else
 #include <kos.h>
+#define ZV_NOW_MS() ((uint32_t)timer_ms_gettime64())
 #endif
 
-static uint8_t *zv_base;
-static uint32_t zv_n;
+static uint32_t zv_a[DC_ZV_MAX];              /* zframe slot -> VRAM address, 0 = released */
+static uint32_t zv_n, zv_have, zv_rel_ms;     /* slots, zframes held, last release (ms | 1) */
+/* src/mem/dc_vmem.c: one VRAM zframe out of the store (its blocks moved; IRQs masked inside), 0 = none could go */
+extern uint32_t dc_vm_zv_yield(void) __attribute__((weak));
+extern int dc_zr_vadd(uint32_t a) __attribute__((weak));   /* src/mem/dc_zram.c: a VRAM zframe joins the store (IRQs off) */
 
 uint32_t dc_zvram_init(uint32_t bytes) {
     uint32_t n = bytes / DC_ZV_FRAME;
     if (zv_n || !n) return zv_n;
-    void *p = pvr_mem_malloc(n * DC_ZV_FRAME);          /* 32-byte aligned (KOS pvr_mem); fresh pool: one block */
-    if (!p) { printf("zvram: no VRAM for %lu zframes: the compressed store stays in main RAM\n", (unsigned long)n); return 0; }
-    zv_base = p; zv_n = n;
-    printf("zvram: %lu KiB of VRAM at %p: %lu zframes of the compressed ANON store (main RAM zframes only past them)\n",
-           (unsigned long)(n * DC_ZV_FRAME >> 10), p, (unsigned long)n);
+    if (n > DC_ZV_MAX) n = DC_ZV_MAX;
+    while (zv_n < n) {                                   /* one block each (a release frees single zframes) */
+        void *p = pvr_mem_malloc(DC_ZV_FRAME);           /* 32-byte aligned (KOS pvr_mem) */
+        if (!p) break;
+        zv_a[zv_n++] = (uint32_t)(uintptr_t)p;
+    }
+    zv_have = zv_n;
+    if (!zv_n) { printf("zvram: no VRAM for %lu zframes: the compressed store stays in main RAM\n", (unsigned long)n); return 0; }
+    printf("zvram: %lu KiB of VRAM from %p: %lu zframes of the compressed ANON store (main RAM zframes only past them; "
+           "they yield to textures before L2 code slots)\n", (unsigned long)(zv_n * DC_ZV_FRAME >> 10),
+           (void *)(uintptr_t)zv_a[0], (unsigned long)zv_n);
+    return zv_n;
+}
+uint32_t dc_zvram_frames(uint32_t *a) {
+    uint32_t n = 0;
+    for (uint32_t k = 0; k < zv_n; k++) if (zv_a[k]) a[n++] = zv_a[k];
     return n;
 }
-uint32_t dc_zvram_frames(uint32_t *base) { *base = (uint32_t)(uintptr_t)zv_base; return zv_n; }
+uint32_t dc_zvram_release(uint32_t bytes) {
+    uint32_t got = 0;
+    while (got < bytes && zv_have && dc_vm_zv_yield) {
+        uint32_t a = dc_vm_zv_yield(), k = 0;
+        if (!a) break;
+        while (k < zv_n && zv_a[k] != a) k++;
+        if (k < zv_n) zv_a[k] = 0;
+        zv_have--;
+        pvr_mem_free((void *)(uintptr_t)a);
+        got += DC_ZV_FRAME;
+        zv_rel_ms = ZV_NOW_MS() | 1u;
+    }
+    return got;
+}
+unsigned dc_zvram_grow(uint32_t vram_free) {
+    unsigned n = 0;
+    if (zv_have == zv_n || !dc_zr_vadd || (zv_rel_ms && ZV_NOW_MS() - zv_rel_ms < DC_ZV_CALM_MS)) return 0;
+    for (uint32_t k = 0; k < zv_n && n < DC_ZV_STEP && vram_free >= DC_ZV_KEEP + DC_ZV_BLK; k++) {
+        if (zv_a[k]) continue;
+        void *p = pvr_mem_malloc(DC_ZV_FRAME);
+        if (!p) break;
+        int old = irq_disable();
+        int ok = dc_zr_vadd((uint32_t)(uintptr_t)p);
+        irq_restore(old);
+        if (!ok) { pvr_mem_free(p); break; }
+        zv_a[k] = (uint32_t)(uintptr_t)p; zv_have++; n++;
+        vram_free -= DC_ZV_BLK;
+    }
+    return n;
+}
 
 /* 32-byte steps, 64-bit bus accesses (FPSCR.SZ = 1 inside; KOS runs handlers and threads with SZ = 0), at most 8 steps
  * (256 B) per interrupt-masked stretch. d and s 8-byte aligned. to_ram with d 32-byte aligned allocates the RAM line

@@ -118,6 +118,8 @@ GAME_WRAPS += arch_abort arch_reboot
 # graphics policy (src/pvr/dc_gfx_policy.h): the displayer draw dispatch 0x000D28B0 (syms.ld aliases func_000D28B0 to
 # it) decides particle / decoration draws per owner class (fixed policy)
 GAME_WRAPS += DisplayerBase_vfunc01
+# ... and the CStageChip cull 0x1139B0 runs against a nearer far plane (stage geometry draw distance)
+GAME_WRAPS += func_001139B0
 GAME_WRAPS += func_000D57A0 func_000D56E0 func_000D5680   # game heap frees -> ANON frames (src/mem/dc_heaprel.c)
 # game heap best-fit search + frees against a native free-list shadow (no header reads in the walk), heap inits drop
 # it: src/mem/dc_heapshadow.c (the frees go through dc_heaprel.c's wraps above)
@@ -150,6 +152,15 @@ GAME_WRAPS += func_006AE8C8 func_006AE668 func_006AB8B8 func_006AB278 func_006AB
 GAME_WRAPS += func_006B1360 func_006B13D0 func_006B16B8 func_006B0F48 func_006B17A0 func_006B1E90 func_006B2CD0 func_006B2E70
 # ADXT_Finish AIXP_Finish (the last Finish destroys objects without the wrapped Destroy: native slots released first)
 GAME_WRAPS += func_006A4168 func_006B09C0
+# native exact replacements of hot small game functions (src/platform/dc_gamefast.c, host test th-gamefast):
+# 0x1FF820 bitset<128>x2 map comparator (with its per-bit test 0x1FF940), 0x28A8B0 CSD vertex colour tint
+GAME_WRAPS += func_001FF820 func_0028A8B0
+# 0xE48A0 task-tree walk (WATCH= builds wrap the original with the tree check instead: WATCH_WRAPS, dc_watchsw.c)
+GAME_WRAPS += $(if $(WATCH),,func_000E48A0)
+# 0x1FF1D0 KeyTable pair test (bitset AND any), 0x1EF830 the pair filter on it
+GAME_WRAPS += func_001FF1D0 func_001EF830
+# 0x60C890 broadphase endpoint pair insert, 0x60CB60 its record index fix-up
+GAME_WRAPS += func_0060C890 func_0060CB60
 GAME_WRAPS += $(if $(SQCHECK),func_0014B650 func_0014B7D0 func_00122000 func_0030A0C0 func_0030A2B0 func_00308580 func_0013EAD0)
 # Variables gamelink (or mips2c under it) reads: only these re-run it. A new variable that reaches gamelink, exported
 # ones included, goes here too. DIAG/WATCH/SQCHECK/FPUDETECT/DBGRING/WDDUMP/PAD change platform objects and the link
@@ -211,15 +222,17 @@ build/obj/vu1/%.o: build/vu1/gen/%.c src/platform/dc_vu1_rt.h src/platform/dc_vu
 # tests/mem/covreport.py --hot) and the never-paged set (src/mem/pinned.txt, tests/mem/pinned.py: interrupt
 # handlers, code that may run with interrupts masked) are linked at VMA 0x40000000 (.cold) and paged from COLD.BIN
 # by src/mem/dc_cold.c.
-# COLD.BIN = the plain .cold image (src/mem/tools/coldpack.py; a page-in is one 32-sector read straight into the
-# frame, no inflate; docs/MEMORY_FIT.md sections 18-19).
+# COLD.BIN = the .cold image (src/mem/tools/coldpack.py -> build/COLD.plain) packed per 64 KiB page by build/coldlz
+# (src/mem/tools/coldlz.c, "CLZ1": LZ4-format pages decoded in place, 1.39x; a page-in reads only its compressed
+# sectors into the frame and decodes them there, src/mem/dc_lzp.c; docs/MEMORY_FIT.md sections 12b, 18-19).
 # Pinned set (never paged, tests/mem/pinned.py, docs/MEMORY_FIT.md section 8) from the current link, never a stale
-# list. build/pinned.txt starts as a copy of src/mem/pinned.txt. After every link, PINCHECK runs the link's own
+# list. build/pinned.txt is a copy of src/mem/pinned.txt (again whenever that changes: an order-only copy kept each tree's
+# first seed, so trees linked different layouts: g67 Deck 747 names, seed 1201). After every link, PINCHECK runs the link's own
 # analysis (PS2 closure cached in build/pinned_ps2.pkl: ~8 s unless pinned.py, the inventory or the linked function
 # set changed, then ~60 s). If a function that must stay resident landed in .cold, it rewrites build/pinned.txt
 # with the link's set (exit 3) and the recipe regenerates cold.ld and relinks once. The set depends only on the
 # objects, so the second link converges; a second miss fails the build and removes the ELF.
-build/pinned.txt: | src/mem/pinned.txt
+build/pinned.txt: src/mem/pinned.txt
 	cp src/mem/pinned.txt $@
 COLDSPLIT = python3 tests/mem/coldsplit.py build/game/objs.list build/hot_eff.txt build/cold.ld --objdir build/obj/vu1 --pinned build/pinned.txt --order src/mem/cold_order.txt
 PINCHECK  = python3 tests/mem/pinned.py $@ build/pinned.txt --cache build/pinned_ps2.pkl --report build/pinned.tsv --verify
@@ -240,12 +253,18 @@ EMIT_RELOCS = -Wl,--emit-relocs
 # the range dc_ps2k_thread.c preempts asynchronously (docs/ABI_AUDIT.md section 34; .cold: coldsplit.py __cold_game_end)
 GAMETEXT = build/obj/gametext/dc_gametext_begin.o build/obj/gametext/dc_gametext_end.o
 GAME_LINK = $(COLD_LDF) kos-c++ -o $@ $(OBJS) $(VU1_OBJS) $(VU0_OBJS) $(word 1,$(GAMETEXT)) @build/cold.objs $(word 2,$(GAMETEXT)) build/game/stubs.o build/game/fnptr.o build/game/wide_ind.o build/game/syms.ld $(foreach w,$(GAME_WRAPS),-Wl,--wrap=$(w)) $(EMIT_RELOCS)
-$(TARGET): $(OBJS) $(VU1_OBJS) $(VU0_OBJS) $(GAMETEXT) build/game/objs.list build/cold.objs build/game/stubs.o build/game/fnptr.o build/config.stamp $(COLD_LD) tools/entry_amb.py   # GAME_WRAPS
+$(TARGET): $(OBJS) $(VU1_OBJS) $(VU0_OBJS) $(GAMETEXT) build/game/objs.list build/cold.objs build/game/stubs.o build/game/fnptr.o build/config.stamp $(COLD_LD) tools/entry_amb.py | build/coldlz   # GAME_WRAPS
 	$(GAME_LINK)
 	$(PINCHECK) || { [ $$? = 3 ] && $(COLDSPLIT) && $(GAME_LINK) && $(PINCHECK); } || { rm -f $@; false; }
 	python3 tools/entry_amb.py $@ || { rm -f $@; false; }   # dc_entry_amb (mips_resolve's ambiguous game entries) into the ELF
 	python3 tests/mem/coldcross.py $@ || { rm -f $@; false; }   # no .cold function may straddle a 64 KiB page (Flycast dynarec literal hazard)
-	python3 src/mem/tools/coldpack.py $@ $(DISC)/COLD.BIN
+	python3 src/mem/tools/coldpack.py $@ build/COLD.plain
+	if [ -f build/COLD.plain ]; then build/coldlz build/COLD.plain $(DISC)/COLD.BIN; else rm -f $(DISC)/COLD.BIN; fi || { rm -f $@; false; }
+# the COLD.BIN packer (host); a new packer repacks the current image (the GDI depends on it)
+build/coldlz: src/mem/tools/coldlz.c src/mem/dc_lzp.c src/mem/dc_lzp.h
+	@mkdir -p build
+	cc -O2 -Wall -o $@ src/mem/tools/coldlz.c
+	[ ! -f build/COLD.plain ] || $@ build/COLD.plain $(DISC)/COLD.BIN
 
 clean:
 	rm -rf build
@@ -285,9 +304,9 @@ test_mmi: tools/test_mmi.py tools/mips2c.py
 	g++ -O1 -w build/test_mmi.cpp -o build/test_mmi && build/test_mmi | diff - build/test_mmi.exp && echo "test_mmi: OK"
 
 # Host test bundle (docs/TESTING.md): the host-side regression tests that need no emulator (translator rules, VU0/MMI,
-# VU1 runtime, SE bank, ADXF/inflate, VMU fs, M1V decoder, heap release, zram codec, EE scheduler). Minutes, no game
-# build (reads the converted assets and ~/Desktop/game). tools/gates.sh runs `make -k test-host`.
-TEST_HOST = test_vu0 test_mmi test_sebank test th-vu1rt th-vif1 th-mem th-vmu th-gdrom th-movie th-rules th-eesched
+# VU1 runtime, SE bank, ADXF/inflate, VMU fs, M1V decoder, heap release, zram codec, EE scheduler, COLD.BIN pages).
+# Minutes, no game build (reads the converted assets and ~/Desktop/game). tools/gates.sh runs `make -k test-host`.
+TEST_HOST = test_vu0 test_mmi test_sebank test th-vu1rt th-vif1 th-mem th-vmu th-gdrom th-movie th-rules th-eesched th-gamefast th-lzp
 test-host: $(TEST_HOST)
 th-vu1rt:
 	$(MAKE) -f tests/vu1/Makefile build-vu1/vu1_rt
@@ -310,9 +329,17 @@ th-movie:
 	 else echo "th-movie: SKIP (no assets/converted/movie/MOVIE1/M3_04.M1V)"; fi
 th-rules:
 	python3 tests/translator/test_rules.py && python3 tests/mem/test_family_index.py
+	python3 tests/translator/test_inarg_copy.py
+	mkdir -p build && g++ -O2 -o build/ti_assign_eq tests/translator/ti_assign_eq.cpp && build/ti_assign_eq
 th-eesched:
 	python3 tests/audit/eesched/run.py --quick
-.PHONY: test-host test_mmi th-vu1rt th-vif1 th-mem th-vmu th-gdrom th-movie th-rules th-eesched
+# native game-function replacements (src/platform/dc_gamefast.c) == the translated originals (bin2asm + mips2c)
+th-gamefast:
+	sh tests/asm_c/test_gamefast.sh
+# COLD.BIN pages (src/mem/dc_lzp.c, coldlz.c): synthetic in-place hazards, the last link's .cold image if built, mutants
+th-lzp:
+	sh tests/mem/lzp/host.sh $(wildcard build/COLD.plain)
+.PHONY: test-host test_mmi th-vu1rt th-vif1 th-mem th-vmu th-gdrom th-movie th-rules th-eesched th-gamefast th-lzp
 
 # ---------------- reproducible GDI pipeline (all translation/conversion at build time) ----------------
 # make gdi   : extract -> convert assets -> translate+compile+link game code -> pack disc -> GDI -> validate
@@ -455,7 +482,7 @@ $(OVL)/stamp: tools/overlays.py tools/mips2c.py build/game/objs.list build/game.
 $(ST)/ovl: $(TARGET) $(OVL)/stamp src/platform/dc_overlay.h src/platform/dc_overlay_hot.txt tests/mem/pinned.py
 	@mkdir -p $(ST)
 	$(VPY) tools/overlays.py image --out $(OVL) --elf $(TARGET) --disc $(DISC) && touch $@
-build/gdi/disc.gdi: $(TARGET) $(ASSET_DEPS) $(ST)/ovl tools/make_gdi.py tools/validate_gdi.py
+build/gdi/disc.gdi: $(TARGET) build/coldlz $(ASSET_DEPS) $(ST)/ovl tools/make_gdi.py tools/validate_gdi.py
 	python3 tools/make_gdi.py $(TARGET) $(DISC) build/gdi $(GDI_EXCL)
 	python3 tools/validate_gdi.py build/gdi $(DISC) $(GDI_EXCL)
 	@touch $@

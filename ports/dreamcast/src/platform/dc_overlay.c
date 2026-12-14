@@ -54,6 +54,16 @@ void *dc_overlay_resolve(uint32_t a) {
     return res[r].on && a >= res[r].h.cstart && a < res[r].h.fend ? find(res[r].fn, res[r].h.nfn, a) : 0;
 }
 
+unsigned dc_overlay_hot_pages(uint32_t *va, unsigned max) {
+    unsigned n = 0;
+    for (int r = 0; r < 2; r++) {
+        if (!res[r].on || !res[r].h.hot) continue;
+        uint32_t np = (res[r].h.hot + DC_VM_FRAME - 1) / DC_VM_FRAME;
+        for (uint32_t k = 0; k < np && k < res[r].h.npages && n < max; k++) va[n++] = res[r].h.va + k * DC_VM_FRAME;
+    }
+    return n;
+}
+
 int dc_overlay_contains(uint32_t a) {
     for (int r = 0; r < 2; r++)
         if (res[r].on && a - res[r].h.va < res[r].h.code) return 1;

@@ -27,10 +27,11 @@ typedef struct { uint32_t at, val; } dc_ovl_own;            /* word in the overl
 typedef struct { uint32_t at, val, ps2; } dc_ovl_main;      /* word in main data: val at attach, ps2 back at detach */
 /* 'DCO2' image file header (sector 0). Sectors 1..: code (page k = bytes [2048 + 64 KiB k, ...), linked at va), then
  * the tables at 2048-aligned offsets. sum[k] = sum32 of page k's code words (checked at every page-in). main_sig /
- * main_nfn: &dc_ovl_missing and game_funcs_count of the main ELF the image is linked against. */
+ * main_nfn: &dc_ovl_missing and game_funcs_count of the main ELF the image is linked against. hot: bytes of the hot
+ * block at the window start (the PROF-sampled functions and their callees, tools/overlays.py; 0 = none). */
 typedef struct {
     uint32_t magic, id, load, va, code, npages, cstart, cend, fend;
-    uint32_t nfn, fn_off, nown, own_off, nmain, main_off, unres, main_sig, main_nfn;
+    uint32_t nfn, fn_off, nown, own_off, nmain, main_off, unres, main_sig, main_nfn, hot;
     char name[16];
     uint32_t sum[DC_OVL_MAXPG];
 } dc_ovl_hdr;
@@ -44,6 +45,9 @@ int dc_overlay_contains(uint32_t addr);
 int32_t dc_overlay_load(const char *path, char *buf);
 /* gamelink thunk target: the resident function for ps2addr; reports and halts when no resident overlay defines it. */
 void *dc_ovl_thunk_target(uint32_t ps2addr);
+/* Page addresses (64 KiB) of the hot blocks of the resident overlays, up to max: src/mem/dc_cold.c pins them with the
+ * gameplay core at play start (an overlay's hot page is refilled at every eviction otherwise: ovl_fill at night). */
+unsigned dc_overlay_hot_pages(uint32_t *va, unsigned max);
 /* image trap stub target (main function the overlay calls that the main link does not hold): reports and halts. */
 void dc_ovl_missing(const char *name);
 #endif

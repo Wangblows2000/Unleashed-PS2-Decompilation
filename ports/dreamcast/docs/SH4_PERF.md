@@ -445,6 +445,26 @@ targets outside funcaddrs, which bin2asm translates as functions; exact):
   pairs (test_ps2k_fastcalls.sh: identical full-state traces, seeds 1-3 / 100-102, and against b61's file as A; up to 86
   repeated pairs per 200k calls; mutants 13-16: re-arm without the parameter test, repeat unlock without the saved-priority test, apply without
   the earlier pairs' numbers, a server-suspending pair kept pending, each differs). "ps2k:" line: "lazy CRI u/l repeat r".
+- IOP / SNDFI / CRI per-frame cost (2026-12-14, integration18; g67 DR play, PROF windows 10-11, 147 frames at 133.8 ms):
+  all of it scales with time, not frames (vsync / 100 Hz timer work), so ms/s is the fair unit: ~34 ms/s, 3.4% of
+  the CPU (about 1.1 ms of a 33 ms frame).
+  - CRI ADXPS2/SJ lock chain 12.7 ms/s (250 samples: ee_cri_lock 78, ee_cri_unlock 77, sj_lock 42, adxps2_unlock
+    35, adxps2_lock 13, poll 5) for ~3.25k pairs/s (ps2k: lazy CRI 32475/1207, repeat 31869 per 10 s): ~3.9 us a
+    pair. Per-PC (PROF P records): the masked sections' samples land on the first block after `ldc rN,sr`.
+    flycast costs (abd micro-bench): ~7 ns per instruction, an irq_disable/irq_restore pair ~60 ns, a call ~40 ns.
+    integration18 shortens the repeat path: the re-arming lock and the repeat unlock are small entries (no 76-byte
+    frame, no lz_unlock call; the rest is out of line and repeats their tests), and the SJ lock wrapper no longer
+    spills fr4-fr11 on every call (the computed-call path for other callbacks is out of line). dc_ps2k_ee_cri_lock
+    956 -> 92 objdump lines, dc_cri_sj_lock 128 -> 56. test_ps2k_fastcalls.sh: identical full-state traces (seeds 1-3 /
+    100-101, and seeds 4 / 102-103 with b75's file as A), mutants 1-18 differ; test_cri_adxlock.sh PASS (1.6M ops).
+  - sceSifSetDma (IMP_sifman_7) 6.9 ms/s: the 12416 B SNDFI status block compared with its shadow 100 times a second
+    (~69 us each, two 12 KiB streams: at the SH-4's load rate). sndfi_call (translated SNDFI) 7.2 ms/s.
+  - CRI library code (PS2 0x6A0000-0x700000, translated) 9.4 ms/s, no function above 1 ms/s.
+  - Not blocking the game: ADXF_ReadNw is asynchronous. In play, "caller blocked" grows only by the aica-adxt
+    worker's ADXF_DcReadSync of the BGM (30 x 32 KiB, ~27 ms each, its own thread); GetStat busy-wait boosts and
+    open waits stay flat.
+  - Main-thread idle in the same windows: 12.5 ms/f, all disc: cold_fill 9.3, ovl_fill 1.3, ADXF refills of
+    dropped ANON file pages (rf_read) 1.2, file_refill mutex 0.6.
 - Serial never waits (2026-12-13, i14; src/platform/dc_dbgio.c, src/prof/dc_prof.c): g55 DR PROF (16 x 10 s windows,
   152.8 s): dc_scif_write_buffer 26,393 samples = 21.3% of busy, 6.70 ms/f overall, 48-67% of windows 0/1/6/11/12
   (loads), all in the kernel thread. The writers were busy-polling a full 8 KiB ring: non-PROF census is 65-110 KB

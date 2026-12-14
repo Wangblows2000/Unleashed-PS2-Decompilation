@@ -18,6 +18,8 @@
  * keep the memo on, counting). Counts: "csdmemo:" after the "heaprel:" line, and in PROF windows.
  * Other comparators, tables outside the heap block and keys of CSDM_KL or more bytes go to the original unchanged.
  * Cost: 128 entries x 68 B = 8.5 KiB KOS heap (calloc at the first lookup; none: original searches).
+ * i25: dc_csdmemo_freed runs on every game heap free (block and pool frees): it tests a page filter (cf below) and
+ * scans the entries only when the freed range holds a page of a memoised address ("frees N, M scanned" in the report).
  * i21: the scene multimap walks of CsdmProject_GetSceneByKey are memoised too (section below). */
 #include <stdint.h>
 #include <stdio.h>
@@ -37,8 +39,18 @@ static int cm_state;           /* 0 not yet, 1 on, -1 off (no memory, or a check
 #else
 #define CM_CHECK(h) (((h) & 63u) == 0)   /* 1 hit in 64 */
 #endif
-static uint32_t cm_lo = 0xFFFFFFFFu, cm_hi, cm_clock;   /* bounds of the valid entries' tables: cheap free checks */
-static struct { uint32_t calls, str, hits, miss, stores, skip, inval, chk, mism; } cs;
+static uint32_t cm_clock;
+static struct { uint32_t calls, str, hits, miss, stores, skip, inval, chk, mism, frees, scans; } cs;
+/* Free filter (i25): one bit per 2 KiB page (address bits 11-23: a 16 MiB window, addresses 16 MiB apart share a bit,
+ * which costs a scan, never a miss) for every address an entry dies by: bsearch table starts, scene map tree headers
+ * and returned nodes. Set when an entry stores the address; cleared only by a rebuild after each scan (bits of entries
+ * evicted or dropped since then stay set: a stale bit costs a scan). A free of more than CF_SPAN pages scans. */
+#define CF_SH   11u
+#define CF_N    8192u
+#define CF_SPAN 32u
+static uint32_t cf[CF_N / 32];   /* 1 KiB */
+static inline void cf_set(uint32_t a) { uint32_t p = (a >> CF_SH) & (CF_N - 1u); cf[p >> 5] |= 1u << (p & 31u); }
+static inline int cf_has(uint32_t p) { p &= CF_N - 1u; return (int)(cf[p >> 5] >> (p & 31u) & 1u); }
 
 extern int func_00288FC0();
 extern int func_00288FB0();
@@ -100,8 +112,7 @@ uint32_t __wrap_func_0067B5B0(uint32_t key, uint32_t base, uint32_t n, uint32_t 
     cm_ent *e = &cm[set + (cm[set].valid && (!cm[set + 1].valid || cm[set + 1].use < cm[set].use))];
     e->base = base; e->n = n; e->size = size; e->cmp = cmp; e->res = r; e->len = (uint8_t)len; e->use = ++cm_clock;
     memcpy(e->key, k, len); e->key[len] = 0; e->valid = 1; cs.stores++;
-    if (base < cm_lo) cm_lo = base;
-    if (base + n * size > cm_hi) cm_hi = base + n * size;
+    cf_set(base);
     return r;
 #undef REAL
 }
@@ -179,8 +190,10 @@ static void mm_bound(uint32_t out, uint32_t tree, uint32_t key, int ub) {
         if (!e) e = &mm[set + (mm[set].valid && (!mm[set + 1].valid || mm[set + 1].use < mm[set].use))];
         e->tree = tree; e->cnt = cnt; e->has = 0; e->len = (uint8_t)len;
         memcpy(e->key, k, len); e->key[len] = 0; e->valid = 1;
+        cf_set(tree);
     }
     if (ub) e->ub = r; else e->lb = r;
+    cf_set(r);
     e->has |= bit; e->use = ++mm_clock;
 }
 void __wrap_func_00285930(uint32_t out, uint32_t tree, uint32_t key) { mm_bound(out, tree, key, 0); }
@@ -210,25 +223,41 @@ static void mm_freed(uint32_t lo, uint32_t hi) {
     }
 }
 /* Heap memory [lo, hi) was freed (or laid out again): entries whose table starts inside it die; scene map entries
- * whose tree header or returned node lies inside it die. */
+ * whose tree header or returned node lies inside it die. The filter first; a scan rebuilds it from the entries left. */
 void dc_csdmemo_freed(uint32_t lo, uint32_t hi) {
+    if ((cm_state <= 0 && mm_state <= 0) || hi <= lo) return;
+    cs.frees++;
+    uint32_t p0 = lo >> CF_SH, p1 = (hi - 1u) >> CF_SH;
+    if (p1 - p0 < CF_SPAN) {
+        uint32_t p = p0;
+        while (p <= p1 && !cf_has(p)) p++;
+        if (p > p1) return;
+    }
+    cs.scans++;
     mm_freed(lo, hi);
-    if (cm_state <= 0 || hi <= cm_lo || lo >= cm_hi) return;
-    uint32_t nlo = 0xFFFFFFFFu, nhi = 0;
+    memset(cf, 0, sizeof cf);
+    if (mm_state > 0)
+        for (uint32_t i = 0; i < CSDM_MN; i++) {
+            mm_ent *e = &mm[i];
+            if (!e->valid) continue;
+            cf_set(e->tree);
+            if (e->has & 1) cf_set(e->lb);
+            if (e->has & 2) cf_set(e->ub);
+        }
+    if (cm_state <= 0) return;
     for (uint32_t i = 0; i < CSDM_N; i++) {
         cm_ent *e = &cm[i];
         if (!e->valid) continue;
         if (e->base >= lo && e->base < hi) { e->valid = 0; cs.inval++; continue; }
-        if (e->base < nlo) nlo = e->base;
-        if (e->base + e->n * e->size > nhi) nhi = e->base + e->n * e->size;
+        cf_set(e->base);
     }
-    cm_lo = nlo; cm_hi = nhi;
 }
 void dc_csdmemo_report(void) {
     printf("csdmemo: %s; bsearch %lu calls, %lu by name: %lu hits, %lu misses, %lu not memoised, %lu dropped by frees; "
-           "%lu hits checked, %lu mismatches\n", cm_state > 0 ? "on" : cm_state ? "off" : "idle", (unsigned long)cs.calls,
-           (unsigned long)cs.str, (unsigned long)cs.hits, (unsigned long)cs.miss, (unsigned long)cs.skip,
-           (unsigned long)cs.inval, (unsigned long)cs.chk, (unsigned long)cs.mism);
+           "%lu hits checked, %lu mismatches; frees %lu, %lu scanned\n", cm_state > 0 ? "on" : cm_state ? "off" : "idle",
+           (unsigned long)cs.calls, (unsigned long)cs.str, (unsigned long)cs.hits, (unsigned long)cs.miss,
+           (unsigned long)cs.skip, (unsigned long)cs.inval, (unsigned long)cs.chk, (unsigned long)cs.mism,
+           (unsigned long)cs.frees, (unsigned long)cs.scans);
     printf("csdmemo: scene map %s; %lu bounds: %lu hits, %lu misses, %lu walked as is, %lu dropped by frees, %lu flushes "
            "(insert / erase); %lu hits checked, %lu mismatches\n", mm_state > 0 ? "on" : mm_state ? "off" : "idle",
            (unsigned long)ms.calls, (unsigned long)ms.hits, (unsigned long)ms.miss, (unsigned long)ms.skip,

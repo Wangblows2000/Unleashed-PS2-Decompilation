@@ -351,7 +351,7 @@ if os.path.exists(pb):
 # across src/ directories, and two units writing one file would compile each other's text ---
 gsrc = open(gamelink.__file__).read()
 check('gamelink hw/ti paths are per unit (rel + instance)', not re.search(r"OUT, '(?:hw|ti)', os\.path\.basename", gsrc)
-      and len(re.findall(r"OUT, '(?:hw|ti)', rel \+ tag", gsrc)) == 3)
+      and len(re.findall(r"OUT, '(?:hw|ti)', rel \+ tag", gsrc)) == 4)   # hw, ti x2, the ti_stamp dependency (i27)
 
 # --- 11. MIPS2C_CMP32: compares on registers proven sign-extended on every path are emitted 32-bit (forward dataflow
 # over delay slots, likely annulment, delay-slot labels, calls); anything else keeps the 64-bit compare ---
