@@ -375,12 +375,12 @@ clean:
 
 # Host-side tests (native cc): make test GAME=~/Desktop/game
 GAME ?= $(HOME)/Desktop/game
-build/test_adxf: tests/test_adxf.c src/platform/cri_adxf_dc.c src/platform/cri_adxf_dc.h src/platform/dc_inflate.c
+build/test_adxf: tests/test_adxf.c src/platform/cri_adxf_dc.c src/platform/cri_adxf_dc.h src/platform/dc_inflate.c src/platform/dc_lzs.c
 	@mkdir -p build
-	cc -O2 -Wall -Isrc/platform tests/test_adxf.c src/platform/cri_adxf_dc.c src/platform/dc_inflate.c -o $@
+	cc -O2 -Wall -Isrc/platform tests/test_adxf.c src/platform/cri_adxf_dc.c src/platform/dc_inflate.c src/platform/dc_lzs.c -o $@
 # SE bank pack host test: DCZ2 SKIP segments never written, partial reads zero them, pack bytes == converted SPU parts
-build/test_sebank: tests/aica/host_sebank.c src/aica/sebank.c src/aica/sebank.h src/platform/cri_adxf_dc.c src/platform/dc_inflate.c
-	cc -O2 -Wall -Isrc/platform -Isrc/aica tests/aica/host_sebank.c src/platform/cri_adxf_dc.c src/platform/dc_inflate.c src/aica/sebank.c -o $@
+build/test_sebank: tests/aica/host_sebank.c src/aica/sebank.c src/aica/sebank.h src/platform/cri_adxf_dc.c src/platform/dc_inflate.c src/platform/dc_lzs.c
+	cc -O2 -Wall -Isrc/platform -Isrc/aica tests/aica/host_sebank.c src/platform/cri_adxf_dc.c src/platform/dc_inflate.c src/platform/dc_lzs.c src/aica/sebank.c -o $@
 # reads the converted SE banks (assets/converted/aica, made by `make gdi`); no asset-stage prerequisite, so a host
 # test never starts the asset pipeline
 test_sebank: build/test_sebank

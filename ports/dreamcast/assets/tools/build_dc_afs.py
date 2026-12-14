@@ -20,7 +20,12 @@ usage: build_dc_afs.py ASSETS_DIR OUT.AFS [--jobs N] [--no-cache] [--dedupe] [--
   func_000FE1E0 can return resolves to stored English data (assets/tools/check_langalias.py).
 - Entries whose rebuilt bytes equal an earlier stored entry are not stored twice either: their table entry
   points at the earlier copy (same offset and size; --dedupe enables). The game sees identical bytes.
-- Each stored entry is raw-DEFLATE compressed when that is smaller: 'DCZ1', u32 raw size, u32 compressed
+- Codec (b190): every stream is LZ4 sequences without an entropy stage (dczcodec.py lz_compress = the COLD.BIN page
+  packer's parsers; runtime decoder src/platform/dc_lzs.c, which also verifies every stream at build time). The entry
+  tags are 'DCZ3' (layout of 'DCZ1') and 'DCZ4' (layout of 'DCZ2'); the reader still accepts the raw-DEFLATE tags
+  'DCZ1' / 'DCZ2' of older discs. Raw DEFLATE (zlib 9) was ~16% smaller but cost 4.6 ms per picture to inflate late in
+  Dragon Road; below, "DCZ1" / "DCZ2" / "inflate" describe the layouts, which did not change.
+- Each stored entry is compressed when that is smaller: 'DCZ1', u32 raw size, u32 compressed
   size, u32 0, then the stream (entries of <= CHUNK = 64 KiB). A larger entry is 'DCZ2' (below) whose streams each
   inflate to <= CHUNK bytes: inline runs are cut at entry offsets k * CHUNK, shared units at unit offsets k * CHUNK, so
   the segment table is a chunk index: a dropped 64 KiB RAM page is re-read by inflating only the (1-3) streams that
@@ -59,6 +64,7 @@ usage: build_dc_afs.py ASSETS_DIR OUT.AFS [--jobs N] [--no-cache] [--dedupe] [--
 """
 import csv, hashlib, multiprocessing, os, struct, sys, zlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from dczcodec import lz_compress
 
 def u32(b, o): return struct.unpack_from('<I', b, o)[0]
 
@@ -147,9 +153,10 @@ def rebuild_ex(buf, texdir):
         blob += sub + b'\0' * (-len(sub) % 32 if sub else 32)
     return bytes(table) + b'\0' * (pos - hdr) + bytes(blob), skips, keys
 
-ENC_TAG = b'zlib9'      # cache key part of every compressed stream (the tag of zlib level 9 since the 7z option)
-def deflate(buf):
-    c = zlib.compressobj(9, zlib.DEFLATED, -15); return c.compress(buf) + c.flush()
+ENC_TAG = b'clz1-v1'    # cache key part of every compressed stream (b190: LZ4 sequences, dczcodec.lz_compress)
+TAG1, TAG2 = b'DCZ3', b'DCZ4'   # single-stream entry / segment-list entry with LZ streams
+def deflate(buf):       # the stream encoder (name kept from the DEFLATE days); buf <= CHUNK
+    return lz_compress(buf)
 
 def worker_state():
     """what a worker must inherit from the main process: the --plugin converters, splits and the leaf cache"""
@@ -173,7 +180,7 @@ def stored_bytes(buf, cache):
         z = open(cp, 'rb').read()
         return buf if z == b'RAW' else z
     z = deflate(buf)
-    out = b'DCZ1' + struct.pack('<III', len(buf), len(z), 0) + z if 16 + len(z) < len(buf) else buf
+    out = TAG1 + struct.pack('<III', len(buf), len(z), 0) + z if 16 + len(z) < len(buf) else buf
     if cp:
         os.makedirs(os.path.dirname(cp), exist_ok=True)
         open(cp + '.%d.tmp' % os.getpid(), 'wb').write(b'RAW' if out is buf else out)
@@ -266,7 +273,7 @@ def dcz2_inline(pos, rawlen, segs):
         else: rows.append((oo, ln, cur, len(z))); inline.append(z); cur += len(z)
     rows.sort(key=lambda r: (r[2], r[0]))
     assert sum(r[1] for r in rows) == rawlen
-    return b'DCZ2' + struct.pack('<III', rawlen, nseg, hb) + b''.join(struct.pack('<IIII', *r) for r in rows) + b''.join(inline)
+    return TAG2 + struct.pack('<III', rawlen, nseg, hb) + b''.join(struct.pack('<IIII', *r) for r in rows) + b''.join(inline)
 
 def work_segments(job):         # pass 2: DCZ1/raw entry, or own inline streams + streams of the units it owns + skips
     i, rawpath, texdir, cache, refs, owned = job       # refs: sorted [(off, n)]; owned: {off}
@@ -365,7 +372,7 @@ def main_share(a, assets, out, jobs, cache, ex, texdir, entries, alias):
                     rows.append((oo, ln, src, zl))
             rows.sort(key=lambda r: (r[2], r[0]))
             assert sum(r[1] for r in rows) == rawlen
-            head = b'DCZ2' + struct.pack('<III', rawlen, nseg, hb) + b''.join(struct.pack('<IIII', *r) for r in rows)
+            head = TAG2 + struct.pack('<III', rawlen, nseg, hb) + b''.join(struct.pack('<IIII', *r) for r in rows)
             data = head + b''.join(inline) + b''.join(owned_streams)
             f.write(data); f.write(b'\0' * (-len(data) % 2048))
             table[i] = (pos, len(data)); pos += len(data) + (-len(data) % 2048)
@@ -381,7 +388,7 @@ def main_share(a, assets, out, jobs, cache, ex, texdir, entries, alias):
     os.replace(out + '.tmp', out)
     v = sorted(n_reads.get(i, 0) for i in first.values())
     print(f'{out}: {n} ids, {len(first)} stored, {len(alias)} language-aliased, {len(dup_of)} duplicate-aliased, '
-          f'{pos/1e6:.1f} MB (uncompressed {tot["raw"]/1e6:.1f} MB, encoder zlib-9); leaf-share >= {min_share} B: '
+          f'{pos/1e6:.1f} MB (uncompressed {tot["raw"]/1e6:.1f} MB, encoder clz1); leaf-share >= {min_share} B: '
           f'{n_groups} groups, {tot["shared"]/1e6:.1f} MB of shared streams, {tot["dcz2"]} DCZ2 entries, max {tot["nseg_max"]} '
           f'segments ({tot["hdr_max"]} header bytes); extra reads per entry median {v[len(v)//2]}, p90 {v[int(len(v)*.9)]}, '
           f'p99 {v[int(len(v)*.99)]}, max {v[-1]}; {tot["skip"]/1e6:.1f} MB in skip segments')
@@ -458,7 +465,7 @@ def main(a):
     write_coverage(assets, cov)
     write_packs(out, keys)
     print(f'{out}: {n} ids, {len(todo) - tot["dup"]} stored, {len(alias)} language-aliased, {tot["dup"]} duplicate-aliased '
-          f'({tot["dup_bytes"]/1e6:.1f} MB saved), {pos/1e6:.1f} MB (uncompressed {tot["raw"]/1e6:.1f} MB, encoder zlib-9); '
+          f'({tot["dup_bytes"]/1e6:.1f} MB saved), {pos/1e6:.1f} MB (uncompressed {tot["raw"]/1e6:.1f} MB, encoder clz1); '
           f'svr {STATS["svr"]} {STATS["svr_in"]/1e6:.1f} MB -> {STATS["svr_out"]/1e6:.1f} MB, missing dt {STATS["missing_dt"]}')
 
 if __name__ == '__main__':

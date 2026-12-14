@@ -33,6 +33,7 @@
 #define ADXF_DC_ASYNC_API
 #include "cri_adxf_dc.h"
 #include "dc_inflate.h"
+#include "dc_lzs.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -90,6 +91,7 @@ struct ADXF_OBJ {
     volatile int stat;
     uint32_t zsize;            /* compressed entry ('DCZ1'): stream bytes; 0 = stored; 'DCZ2': 1 (marker) */
     int      seg;              /* 'DCZ2' segment-list entry (build_dc_afs.py --leaf-share) */
+    int      lz;               /* 'DCZ3' / 'DCZ4': layout of DCZ1 / DCZ2, streams are LZ4 sequences (dc_lzs.h), not DEFLATE */
     uint8_t *zcache;           /* 'DCZ1': inflated copy, only for reads at a non-zero offset (<= 64 KiB) */
     uint8_t *sc_buf;           /* 'DCZ2' partial reads: whole output of the last segment that straddled a read end */
     uint32_t sc_cap, sc_src, sc_zl, sc_len;   /* buffer bytes; that segment's stream (src, zlen) and output length */
@@ -182,7 +184,7 @@ typedef struct { uint8_t *buf; const uint8_t *mem; uint32_t lba, skip, left; int
 static struct { uint32_t n, sct, cmds, una, segs, tmiss; uint64_t disc_us, inf_us, out; } rfs;
 /* rows {out_off, raw_len, src (AFS byte offset), zlen} of entry (sa, sb) in table order, covering entry bytes [lo, hi);
  * DCZ1: one row, its stream after the 16-byte header */
-static struct { uint32_t sa, sb, raw, lo, hi, n, use; } rtc[RF_TCN];
+static struct { uint32_t sa, sb, raw, lo, hi, n, use, lz; } rtc[RF_TCN];
 static uint32_t rtr[RF_TCN][RF_TCR][4];
 static uint32_t rtc_clock;
 static int rf_read(uint32_t lba, uint32_t n, void *buf) {
@@ -207,13 +209,13 @@ static int rf_refill(void *user, const uint8_t **p, size_t *n) {
 }
 /* Output bytes [lo, hi) of stream z (hi <= 64 KiB) to dst[0, hi - lo). lo > 0: bytes [0, hi) land in dst and are shifted
  * down, so dst must have hi bytes of room (the page, decoded before the streams after it). */
-static int rf_seg(uint8_t *t2, RFIN *z, uint32_t lo, uint32_t hi, uint8_t *dst) {
+static int rf_seg(uint8_t *t2, RFIN *z, uint32_t lo, uint32_t hi, uint8_t *dst, int lz) {
     dc_inflate_ctx *c = (dc_inflate_ctx *)(t2 + RF_CTX);
     uint64_t t0 = now_us(), d0 = rfs.disc_us;
     long r;
     if (hi > RF_PAGE) return -1;                         /* never on a build_dc_afs.py disc (CHUNK) */
     c->yield = 0; c->yield_bytes = 0;
-    r = dc_inflate_head(c, dst, hi, rf_refill, z);
+    r = lz ? dc_lzs_decode(dst, hi, 0, 0, rf_refill, z) : dc_inflate_head(c, dst, hi, rf_refill, z);
     if (lo && r == (long)hi) memmove(dst, dst + lo, hi - lo);
     rfs.inf_us += (now_us() - t0) - (rfs.disc_us - d0); rfs.out += hi; rfs.segs++;
     return r == (long)hi && !z->err ? 0 : -1;
@@ -229,7 +231,7 @@ static uint32_t rf_tc_slot(uint32_t sa, uint32_t sb) {
 }
 /* Rows of DCZ2 table tab (ns rows) around page [eoff, pe) into slot s: the widest window (from +-1 MiB, halving) whose
  * overlapping rows fit RF_TCR. Rows tile the entry, so the rows overlapping a window cover one interval [lo, hi). */
-static void rf_tc_fill(uint32_t s, uint32_t sa, uint32_t sb, uint32_t raw, const uint8_t *tab, uint32_t ns, uint32_t eoff, uint32_t pe) {
+static void rf_tc_fill(uint32_t s, uint32_t sa, uint32_t sb, uint32_t raw, const uint8_t *tab, uint32_t ns, uint32_t eoff, uint32_t pe, uint32_t lz) {
     uint32_t x = RF_TCR / 2 * RF_PAGE, k, n, wlo, whi;
     for (;;) {
         wlo = eoff > x ? eoff - x : 0; whi = pe + x;
@@ -241,7 +243,7 @@ static void rf_tc_fill(uint32_t s, uint32_t sa, uint32_t sb, uint32_t raw, const
         if (!x) { rtc[s].n = 0; return; }                /* more rows overlap the page than a slot holds: not cached */
         x = x > 4096 ? x / 2 : 0;
     }
-    rtc[s].sa = sa; rtc[s].sb = sb; rtc[s].raw = raw; rtc[s].lo = raw; rtc[s].hi = 0; rtc[s].n = 0; rtc[s].use = ++rtc_clock;
+    rtc[s].sa = sa; rtc[s].sb = sb; rtc[s].raw = raw; rtc[s].lo = raw; rtc[s].hi = 0; rtc[s].n = 0; rtc[s].use = ++rtc_clock; rtc[s].lz = lz;
     for (k = 0; k < ns; k++) {
         const uint8_t *e = tab + 16 * k;
         uint32_t oo = rd32(e), rl = rd32(e + 4), *r = rtr[s][rtc[s].n];
@@ -308,7 +310,7 @@ static int refill_page(uint8_t *dst, uint32_t sa, uint32_t sb, uint32_t eoff, ui
     uint32_t (*ov)[4] = (uint32_t (*)[4])(t2 + RF_OV);   /* segments overlapping the page, table (= disc) order */
     const uint32_t (*rows)[4] = 0;
     const uint8_t *tab = 0;
-    int rc = 0;
+    int rc = 0, lz = 0;
     RFIN z;
     if (kind == RF_RAW) {                                /* 32 sectors straight into the page, then shift by the sector phase */
         uint32_t s0 = eoff / ADXF_SCT_SIZE, d = eoff % ADXF_SCT_SIZE;
@@ -324,7 +326,7 @@ static int refill_page(uint8_t *dst, uint32_t sa, uint32_t sb, uint32_t eoff, ui
     s = rf_tc_slot(sa, sb);
     if (rtc[s].sa == sa && rtc[s].sb == sb && rtc[s].n &&
         (eoff >= rtc[s].raw || (rtc[s].lo <= eoff && (eoff + RF_PAGE < rtc[s].raw ? eoff + RF_PAGE : rtc[s].raw) <= rtc[s].hi))) {
-        raw = rtc[s].raw; rows = (const uint32_t (*)[4])rtr[s]; j = rtc[s].n; rtc[s].use = ++rtc_clock;
+        raw = rtc[s].raw; rows = (const uint32_t (*)[4])rtr[s]; j = rtc[s].n; rtc[s].use = ++rtc_clock; lz = (int)rtc[s].lz;
     } else {
         uint32_t hs = RF_HSCT;
         rfs.tmiss++;
@@ -332,19 +334,21 @@ static int refill_page(uint8_t *dst, uint32_t sa, uint32_t sb, uint32_t eoff, ui
         h0 = sa; hn = hs;
         raw = rd32(t1 + 4);
         if (kind == RF_DCZ1) {
-            if (memcmp(t1, "DCZ1", 4)) return -1;
+            if (memcmp(t1, "DCZ1", 4) && memcmp(t1, "DCZ3", 4)) return -1;
+            lz = t1[3] == '3'; rtc[s].lz = (uint32_t)lz;
             rtc[s].sa = sa; rtc[s].sb = sb; rtc[s].raw = raw; rtc[s].lo = 0; rtc[s].hi = raw; rtc[s].n = 1; rtc[s].use = ++rtc_clock;
             rtr[s][0][0] = 0; rtr[s][0][1] = raw; rtr[s][0][2] = (sa - afs) * ADXF_SCT_SIZE + 16; rtr[s][0][3] = rd32(t1 + 8);
             rows = (const uint32_t (*)[4])rtr[s]; j = 1;
         } else {
             uint32_t ns = rd32(t1 + 8), hb = rd32(t1 + 12);
-            if (memcmp(t1, "DCZ2", 4) || hb != 16 + 16 * ns || hb > RF_PAGE) return -1;
+            if ((memcmp(t1, "DCZ2", 4) && memcmp(t1, "DCZ4", 4)) || hb != 16 + 16 * ns || hb > RF_PAGE) return -1;
+            lz = t1[3] == '4';
             if (hb > hs * ADXF_SCT_SIZE) {               /* table longer than the header read (none on the current disc) */
                 hn = (hb + ADXF_SCT_SIZE - 1) / ADXF_SCT_SIZE;
                 if (rf_read(sa, hn, t1)) return -1;
             }
             tab = t1 + 16; j = ns;
-            rf_tc_fill(s, sa, sb, raw, tab, ns, eoff, eoff + RF_PAGE < raw ? eoff + RF_PAGE : raw);
+            rf_tc_fill(s, sa, sb, raw, tab, ns, eoff, eoff + RF_PAGE < raw ? eoff + RF_PAGE : raw, (uint32_t)lz);
         }
     }
     if (eoff >= raw) { memset(dst, 0, RF_PAGE); return 0; }   /* past the raw size: zero */
@@ -389,7 +393,7 @@ static int refill_page(uint8_t *dst, uint32_t sa, uint32_t sb, uint32_t eoff, ui
                 memset(&z, 0, sizeof z); z.buf = t1; z.left = ov[q][3];
                 if (base) z.mem = base + (ov[q][2] - l0 * ADXF_SCT_SIZE);
                 else { z.lba = afs + ov[q][2] / ADXF_SCT_SIZE; z.skip = ov[q][2] % ADXF_SCT_SIZE; }
-                rc = rf_seg(t2, &z, a - oo, b - oo, dst + (a - eoff));
+                rc = rf_seg(t2, &z, a - oo, b - oo, dst + (a - eoff), lz);
             }
         }
     }
@@ -607,7 +611,8 @@ static int inflate_entry(ADXF f, uint8_t *dst, int zero_skips, uint32_t cap) {
     z.nchunks = nsct > z.s0 ? (nsct - z.s0 + ZSLOT_SCT - 1) / ZSLOT_SCT : 0;
     if (z.nchunks && ring_get()) { if (z.pf) pf_release(f); return -1; }
     while (z.next < z.nchunks && z.next < NZSLOT) slot_fetch(&z);
-    r = cap < f->size_byte ? dc_inflate_head(&g_zctx, dst, cap, zrefill, &z) : dc_inflate_ex(&g_zctx, dst, f->size_byte, 0, 0, zrefill, &z);
+    r = f->lz ? dc_lzs_decode(dst, cap, 0, 0, zrefill, &z)
+      : cap < f->size_byte ? dc_inflate_head(&g_zctx, dst, cap, zrefill, &z) : dc_inflate_ex(&g_zctx, dst, f->size_byte, 0, 0, zrefill, &z);
     slot_drain(&z);
     if (z.pf) pf_release(f);
     adxf_stats.zin_bytes += z.total;
@@ -822,7 +827,7 @@ static int inflate_segments(ADXF f, uint8_t *dst, uint32_t lo, uint32_t hi, int 
             else if (!(o = sc_get(f, rl))) { printf("ADXF: no memory for a %u-byte segment cache\n", (unsigned)rl); rc = -1; break; }
             else f->sc_src = SEG_SKIP;                  /* cache invalid until the decode below succeeds */
             z.pos = src; z.seg_end = src + zl;
-            if (dc_inflate_ex(&g_zctx, o, rl, 0, 0, rrefill, &z) != (long)rl || z.err) { rc = -1; break; }
+            if ((f->lz ? dc_lzs_decode(o, rl, 0, 0, rrefill, &z) : dc_inflate_ex(&g_zctx, o, rl, 0, 0, rrefill, &z)) != (long)rl || z.err) { rc = -1; break; }
             if (o == f->sc_buf) { f->sc_src = src; f->sc_zl = zl; f->sc_len = rl; memcpy(dst + (a - lo), o + (a - oo), e - a); }
             lout = o; lvalid = rl; lsrc = src; lzl = zl;
             done += e - a;
@@ -953,9 +958,9 @@ static void hdr_parse(ADXF f, int ok) {               /* ok: entry sector 0 is i
     if (!ok) { f->open_err = 1; if (f->pf_sct) pf_release(f); }
     else {
         if (f->pf_sct) memcpy(HDR(f), g_pf, ADXF_SCT_SIZE);
-        if (!memcmp(HDR(f), "DCZ1", 4)) { f->zsize = rd32(HDR(f) + 8); f->size_byte = rd32(HDR(f) + 4); }
+        if (!memcmp(HDR(f), "DCZ1", 4) || !memcmp(HDR(f), "DCZ3", 4)) { f->lz = HDR(f)[3] == '3'; f->zsize = rd32(HDR(f) + 8); f->size_byte = rd32(HDR(f) + 4); }
         else {
-            if (!memcmp(HDR(f), "DCZ2", 4)) { f->seg = 1; f->zsize = 1; f->size_byte = rd32(HDR(f) + 4); }
+            if (!memcmp(HDR(f), "DCZ2", 4) || !memcmp(HDR(f), "DCZ4", 4)) { f->lz = HDR(f)[3] == '4'; f->seg = 1; f->zsize = 1; f->size_byte = rd32(HDR(f) + 4); }
             else if (f->pf_sct) pf_release(f);          /* stored entry: prefetch unused (DCZ2 streams from it) */
         }
     }
@@ -1210,8 +1215,8 @@ ADXF ADXF_OpenAfs(int32_t ptid, int32_t flid) {
         }
 #else
         if (io_read_sct(f->io, f->base_sct, 1, HDR(f))) f->open_err = 1;
-        else if (!memcmp(HDR(f), "DCZ1", 4)) { f->zsize = rd32(HDR(f) + 8); f->size_byte = rd32(HDR(f) + 4); }
-        else if (!memcmp(HDR(f), "DCZ2", 4)) { f->seg = 1; f->zsize = 1; f->size_byte = rd32(HDR(f) + 4); }
+        else if (!memcmp(HDR(f), "DCZ1", 4) || !memcmp(HDR(f), "DCZ3", 4)) { f->lz = HDR(f)[3] == '3'; f->zsize = rd32(HDR(f) + 8); f->size_byte = rd32(HDR(f) + 4); }
+        else if (!memcmp(HDR(f), "DCZ2", 4) || !memcmp(HDR(f), "DCZ4", 4)) { f->lz = HDR(f)[3] == '4'; f->seg = 1; f->zsize = 1; f->size_byte = rd32(HDR(f) + 4); }
 #endif
     }
     return f;
