@@ -655,7 +655,7 @@ cdi: $(TARGET) assets $(ST)/ovl tools/make_cdi.py
 .PHONY: cdi
 # Release CDI (easybuild): the dist profile with dummy movies (the final CDI's content: 58 dummy M1V, real movies do not fit 700 MB). Output build/unleashed.cdi.
 dist-cdi:
-	$(MAKE) $(DIST_VARS) cdi
+	$(MAKE) $(subst MOVIES=1,MOVIES=0,$(DIST_VARS)) cdi
 .PHONY: dist-cdi
 # Self-contained easy-builder zips (easybuild/package.sh; README-EASYBUILD.md): build-easy/SonicUnleashedDC-Builder-{Linux,Windows}.zip,
 # regenerated from the current tree (toolchain + tools + python + source snapshot; never game data, build outputs, tools/local)
