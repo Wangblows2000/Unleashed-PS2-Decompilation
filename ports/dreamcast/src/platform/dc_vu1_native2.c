@@ -62,6 +62,44 @@ AI float itof12(float x) { return (float)(int32_t)vu_f2u(x) * 0.000244140625f; }
 AI float vmax0(float a) { return a > 0.0f ? a : 0.0f; }
 AI float vmin(float a, float b) { return a < b ? a : b; }
 AI float rcp(float b) { return fabsf(b) < FMIN_N ? vu_u2f((vu_f2u(b) & 0x80000000u) | VU_MAXF_BITS) : 1.0f / b; }  /* vu_div(1, b) */
+/* Branch-free forms for the per-vertex loops (flycast: a block per branch, its first 3 memory ops 5 cycles each with
+ * the MMU on; a clamp branch split the loop into ~20 blocks): the results of the compare / select forms above for
+ * every input, NaN included (FTRC: truncate, saturate, NaN -> INT_MIN) */
+#ifdef DC_VU_SH4
+AI uint32_t fbits(float f) { uint32_t u; __asm__("flds %1,fpul\n\tsts fpul,%0" : "=r"(u) : "f"(f) : "fpul"); return u; }
+AI float ubits(uint32_t u) { float f; __asm__("lds %1,fpul\n\tfsts fpul,%0" : "=f"(f) : "r"(u) : "fpul"); return f; }
+AI int32_t ftrc_i(float x) { int32_t r; __asm__("ftrc %1,fpul\n\tsts fpul,%0" : "=r"(r) : "f"(x) : "fpul"); return r; }
+AI uint32_t fge(float a, float b) {             /* a >= b (FCMP/GT, FCMP/EQ) */
+    uint32_t r, t;
+    __asm__("fcmp/gt %3,%2\n\tmovt %0\n\tfcmp/eq %3,%2\n\tmovt %1\n\tor %1,%0" : "=&r"(r), "=&r"(t) : "f"(a), "f"(b) : "t");
+    return r;
+}
+#else
+AI uint32_t fbits(float f) { return vu_f2u(f); }
+AI float ubits(uint32_t u) { return vu_u2f(u); }
+AI int32_t ftrc_i(float x) { return (int32_t)vu_f2u(vu_ftoi(x, 1.0f)); }
+AI uint32_t fge(float a, float b) { return a >= b; }
+#endif
+AI uint32_t msk(uint32_t c) { uint32_t m = -c; __asm__("" : "+r"(m)); return m; }   /* 0 / ~0, opaque: gcc no branch */
+AI float itof12u(uint32_t u) { return (float)(int32_t)u * 0.000244140625f; }                  /* itof12 of the bits */
+AI float vmax0b(float a) { return ubits(fbits(a) & msk(a > 0.0f)); }                   /* vmax0 */
+AI float rcpb(float b) {                                                                       /* rcp */
+    const uint32_t t = msk(fabsf(b) < FMIN_N), r = fbits(1.0f / b);
+    return ubits((r & ~t) | (((fbits(b) & 0x80000000u) | VU_MAXF_BITS) & t));
+}
+/* vu_ftoi(vmax0(vmin(r, cap)), 1.0f) as an integer, tcap = FTRC(cap): FTRC is monotonic, so the select of the
+ * truncated values (r < cap, false for NaN) then max 0 */
+AI uint32_t ftoi0c(float r, float cap, int32_t tcap) {
+    const int32_t t = (int32_t)((uint32_t)tcap ^ (((uint32_t)ftrc_i(r) ^ (uint32_t)tcap) & msk(r < cap)));
+    return (uint32_t)(t & ~(t >> 31));
+}
+/* vu_ftoi(vmin(vmax0(x), 255), 16.0f) as an integer: FTRC(x * 16) clamped to 0 .. 4080 (x * 16 exact or saturating) */
+AI uint32_t ftoi4f(float x) {
+    int32_t t = ftrc_i(x * 16.0f);
+    t &= ~(t >> 31);
+    const int32_t d = t - 4080;
+    return (uint32_t)(t - (d & ~(d >> 31)));
+}
 AI void cpq(dc_vq_t *d, const dc_vq_t *s) { const uint32_t a = s->u[0], b = s->u[1], c = s->u[2], e = s->u[3]; d->u[0] = a; d->u[1] = b; d->u[2] = c; d->u[3] = e; }
 AI void vld(float *d, const dc_vq_t *s) { const float a = s->f[0], b = s->f[1], c = s->f[2], e = s->f[3]; d[0] = a; d[1] = b; d[2] = c; d[3] = e; }
 /* [lo, hi] (qwords) holds a constant the dc_vu1_native.c kernels cache (218-219, 730-731, 1016-1019) */
@@ -98,7 +136,7 @@ static struct {
     float KP[16] __attribute__((aligned(32)));   /* MVP lanes in pairs (dc_sd_nc_*: FMOV.D): KP[8 (i / 2) + 2 j + i % 2] = K[4 i + j] */
     float C[8];                                  /* dc_sd_nc_*: fa fb 255 16 FMIN MAXF 2^-12 w27 */
     float fa, fb, capc, capa, h0, h1, h3, s26[4], s27[4];
-    uint32_t gen, key, w27, a3; int k3, ok;
+    uint32_t gen, key, w27, a3; int k3, ok; int32_t tcc, tca;
 } nk = { .gen = ~0u };
 static void nk_build(const dc_vu1_t *v, const int fl) {
     const float *M = v->vf[1], *L = v->vf[5], *C = v->vf[9];
@@ -117,6 +155,7 @@ static void nk_build(const dc_vu1_t *v, const int fl) {
 #endif
     nk.capc = v->vf[18][1]; nk.capa = v->vf[18][2];
     nk.a3 = vu_f2u(vu_ftoi(vmax0(vmin(K[47], nk.capa)), 1.0f));
+    nk.tcc = ftrc_i(nk.capc); nk.tca = ftrc_i(nk.capa);
     if (fl & NC_EM) { nk.fa = v->vf[28][3]; nk.fb = v->vf[29][3]; vld(nk.s26, &v->mem[730]); vld(nk.s27, &v->mem[731]); }
     else { nk.fa = v->vf[15][3]; nk.fb = v->vf[24][3]; }
     nk.w27 = vu_f2u(v->vf[27][3]);
@@ -129,21 +168,22 @@ static void nk_build(const dc_vu1_t *v, const int fl) {
 AI void nk_get(const dc_vu1_t *v, const int fl) {
     if (nk.gen != dc_vu1_kgen || nk.key != (uint32_t)fl) { nk_build(v, fl); nk.gen = dc_vu1_kgen; nk.key = (uint32_t)fl; }
 }
-/* colour of a lit vertex: FTOI0(max(min(C * max(L * (n, 1), 0), caps), 0)) into o (4 lanes) */
+/* colour of a lit vertex: FTOI0(max(min(C * max(L * (n, 1), 0), caps), 0)) into o (4 lanes), branch-free (nk.tcc /
+ * nk.tca: the caps truncated) */
 AI void lit(const float *K, const int k3, const uint32_t a3, const float capc, const float capa, const float nx,
             const float ny, const float nz, dc_vq_t *o) {
+    const int32_t tcc = nk.tcc, tca = nk.tca;
     const float *k = K + 16;
-    const float l0 = vmax0(l3t(&k, nx, ny, nz)), l1 = vmax0(l3t(&k, nx, ny, nz)), l2 = vmax0(l3t(&k, nx, ny, nz));
+    const float l0 = vmax0b(l3t(&k, nx, ny, nz)), l1 = vmax0b(l3t(&k, nx, ny, nz)), l2 = vmax0b(l3t(&k, nx, ny, nz));
     if (k3) {
         k = K + 32;
         const float r = l3t(&k, l0, l1, l2), g = l3t(&k, l0, l1, l2), b = l3t(&k, l0, l1, l2);
-        o->f[0] = vu_ftoi(vmax0(vmin(r, capc)), 1.0f); o->f[1] = vu_ftoi(vmax0(vmin(g, capc)), 1.0f);
-        o->f[2] = vu_ftoi(vmax0(vmin(b, capc)), 1.0f); o->u[3] = a3;
+        o->u[0] = ftoi0c(r, capc, tcc); o->u[1] = ftoi0c(g, capc, tcc); o->u[2] = ftoi0c(b, capc, tcc); o->u[3] = a3;
     } else {
-        const float l3 = vmax0(l3t(&k, nx, ny, nz));
+        const float l3 = vmax0b(l3t(&k, nx, ny, nz));
         const float r = l4t(&k, l0, l1, l2, l3), g = l4t(&k, l0, l1, l2, l3), b = l4t(&k, l0, l1, l2, l3), a = l4t(&k, l0, l1, l2, l3);
-        o->f[0] = vu_ftoi(vmax0(vmin(r, capc)), 1.0f); o->f[1] = vu_ftoi(vmax0(vmin(g, capc)), 1.0f);
-        o->f[2] = vu_ftoi(vmax0(vmin(b, capc)), 1.0f); o->f[3] = vu_ftoi(vmax0(vmin(a, capa)), 1.0f);
+        o->u[0] = ftoi0c(r, capc, tcc); o->u[1] = ftoi0c(g, capc, tcc); o->u[2] = ftoi0c(b, capc, tcc);
+        o->u[3] = ftoi0c(a, capa, tca);
     }
 }
 /* L * (n, 1) clamped (the program's VF13), C * l partial (its ACC after MULA / MADDA of l.x / l.y): end registers */
@@ -169,7 +209,7 @@ void dc_sd_nc_PI(dc_sd_nc_t *a); void dc_sd_nc_P(dc_sd_nc_t *a); void dc_sd_nc_P
  * colour: dc_vu1n_sd_nc): the compact packet there when the direct TA path can take it (-2: taken, the GIF packet
  * not written: TOP+112 holds the tag and the last vertex only) */
 AI int nc_batch(dc_vu1_t *v, const uint32_t pc, const uint32_t cont, const int fl, const dc_sd_batch_t *const sb,
-                uint32_t *const ivb) {
+                uint32_t *const ivb, const int k3c) {
     if (pc != 47 && pc != cont) return 0;
     dc_vq_t *const m = v->mem;
     const uint32_t t16 = v->tops & 0xFFFF, top = t16 & 0x3FF;
@@ -180,7 +220,7 @@ AI int nc_batch(dc_vu1_t *v, const uint32_t pc, const uint32_t cont, const int f
     const float *const K = nk.K;
     const float fa = nk.fa, fb = nk.fb, capc = nk.capc, capa = nk.capa;
     const uint32_t w27 = nk.w27, a3 = nk.a3;
-    const int k3 = nk.k3;
+    const int k3 = (fl & NC_PRELIT) ? 0 : k3c;           /* == nk.k3 (the callers' nk_get): no branch per vertex */
     const dc_vq_t *in = &m[top + 2];
     dc_vq_t *o = &m[top + 113];
     cpq(&m[top + 112], &m[top + 1]);                              /* GIF tag */
@@ -197,28 +237,31 @@ AI int nc_batch(dc_vu1_t *v, const uint32_t pc, const uint32_t cont, const int f
         in += 3 * n; o += 3 * n;
     } else
 #endif
-    for (uint32_t i = 0; i < n; i++, in += 3, o += 3) {
+    {
+    for (uint32_t i = 0; i < n; i++, in += 3, o += 3) {   /* branch-free (vmax0b, rcpb, ftoi0c, ftoi4f) */
         const float x = in[0].f[0], y = in[0].f[1], z = in[0].f[2];
         const float *k = K;
         const float c0 = l3t(&k, x, y, z), c1 = l3t(&k, x, y, z), c2 = l3t(&k, x, y, z), c3 = l3t(&k, x, y, z);
-        q = rcp(c3);
+        q = rcpb(c3);
         if (fl & NC_PRELIT) { if (!iv) cpq(&o[1], &in[1]); }
-        else if (fl & NC_ITOF_N) lit(K, k3, a3, capc, capa, itof12(in[1].f[0]), itof12(in[1].f[1]), itof12(in[1].f[2]), &o[1]);
+        else if (fl & NC_ITOF_N) lit(K, k3, a3, capc, capa, itof12u(in[1].u[0]), itof12u(in[1].u[1]), itof12u(in[1].u[2]), &o[1]);
         else lit(K, k3, a3, capc, capa, in[1].f[0], in[1].f[1], in[1].f[2], &o[1]);
-        F = vmin(vmax0(fa + fb * q), 255.0f);
+        const uint32_t fi = ftoi4f(fa + fb * q);                 /* FTOI4(F), F = min(max(fa + fb Q, 0), 255) */
         X = c0 * q; Y = c1 * q; Z = c2 * q;
-        S = in[2].f[0]; T = in[2].f[1];
-        if (fl & NC_ITOF_UV) { S = itof12(S); T = itof12(T); }
+        if (fl & NC_ITOF_UV) { S = itof12u(in[2].u[0]); T = itof12u(in[2].u[1]); }
+        else { S = in[2].f[0]; T = in[2].f[1]; }
         S = S * q; T = T * q;
         if (iv) {                                                 /* prelit, USN: the colour words are bytes */
             uint32_t *const e = iv + 8 * i;
             e[DC_IV_X] = vu_f2u(vu_ftoi(X, 16.0f)); e[DC_IV_Y] = vu_f2u(vu_ftoi(Y, 16.0f)); e[DC_IV_S] = vu_f2u(S);
             e[DC_IV_T] = vu_f2u(T); e[DC_IV_Q] = vu_f2u(q); e[DC_IV_Z] = vu_f2u(vu_ftoi(Z, 16.0f));
-            e[DC_IV_C] = in[1].u[0] | in[1].u[1] << 8 | in[1].u[2] << 16 | in[1].u[3] << 24; e[DC_IV_F] = vu_f2u(vu_ftoi(F, 16.0f));
+            e[DC_IV_C] = in[1].u[0] | in[1].u[1] << 8 | in[1].u[2] << 16 | in[1].u[3] << 24; e[DC_IV_F] = fi;
             continue;
         }
         o[0].f[0] = S; o[0].f[1] = T; o[0].f[2] = q; o[0].u[3] = w27;
-        o[2].f[0] = vu_ftoi(X, 16.0f); o[2].f[1] = vu_ftoi(Y, 16.0f); o[2].f[2] = vu_ftoi(Z, 16.0f); o[2].f[3] = vu_ftoi(F, 16.0f);
+        o[2].f[0] = vu_ftoi(X, 16.0f); o[2].f[1] = vu_ftoi(Y, 16.0f); o[2].f[2] = vu_ftoi(Z, 16.0f); o[2].u[3] = fi;
+    }
+    F = vmin(vmax0(fa + fb * q), 255.0f);                         /* the last vertex's (end registers) */
     }
     /* the kick (XGKICK at TOP+112: the tag's NLOOP decides its size); compact: the last vertex's GIF words (gs_pvr's
      * GS registers, the tail's VF16), the TA, else the whole GIF packet and XGKICK as kick after a refused attempt */
@@ -273,10 +316,17 @@ AI int nc_batch(dc_vu1_t *v, const uint32_t pc, const uint32_t cont, const int f
     return out ? -2 : -1;
 }
 
-int dc_vu1n_6acba9e3(dc_vu1_t *v, uint32_t pc) { return nc_batch(v, pc, 93, NC_PRELIT | NC_ITOF_UV, NULL, NULL); }
-int dc_vu1n_c515657b(dc_vu1_t *v, uint32_t pc) { return nc_batch(v, pc, 93, NC_PRELIT, NULL, NULL); }
-int dc_vu1n_db955cfa(dc_vu1_t *v, uint32_t pc) { return nc_batch(v, pc, 96, 0, NULL, NULL); }
-int dc_vu1n_fa46111f(dc_vu1_t *v, uint32_t pc) { return nc_batch(v, pc, 98, NC_ITOF_UV | NC_ITOF_N, NULL, NULL); }
+int dc_vu1n_6acba9e3(dc_vu1_t *v, uint32_t pc) { return nc_batch(v, pc, 93, NC_PRELIT | NC_ITOF_UV, NULL, NULL, 0); }
+int dc_vu1n_c515657b(dc_vu1_t *v, uint32_t pc) { return nc_batch(v, pc, 93, NC_PRELIT, NULL, NULL, 0); }
+/* lit kernels: nk.k3 a constant of the loop (one copy per value) */
+int dc_vu1n_db955cfa(dc_vu1_t *v, uint32_t pc) {
+    nk_get(v, 0);
+    return nk.k3 ? nc_batch(v, pc, 96, 0, NULL, NULL, 1) : nc_batch(v, pc, 96, 0, NULL, NULL, 0);
+}
+int dc_vu1n_fa46111f(dc_vu1_t *v, uint32_t pc) {
+    nk_get(v, NC_ITOF_UV | NC_ITOF_N);
+    return nk.k3 ? nc_batch(v, pc, 98, NC_ITOF_UV | NC_ITOF_N, NULL, NULL, 1) : nc_batch(v, pc, 98, NC_ITOF_UV | NC_ITOF_N, NULL, NULL, 0);
+}
 /* dc_vu1.h: dc_sd.c's 6acba9e3 (itof 1) / c515657b (0) batch (the caller checked the formats: V4-8 USN colour, V2-16
  * signed / V2-32 uv, header n = the UNPACK count); vif 1 (SH-4): from its VIF streams in one pass, else VU memory */
 static uint32_t nc_iv[8 * NC_MAX] __attribute__((aligned(32)));
@@ -287,7 +337,7 @@ int dc_vu1n_sd_nc(dc_vu1_t *v, const dc_sd_batch_t *b, int itof, int vif) {
     const dc_sd_batch_t *const sb = NULL;
     (void)vif;
 #endif
-    return itof ? nc_batch(v, b->pc, 93, NC_PRELIT | NC_ITOF_UV, sb, nc_iv) : nc_batch(v, b->pc, 93, NC_PRELIT, sb, nc_iv);
+    return itof ? nc_batch(v, b->pc, 93, NC_PRELIT | NC_ITOF_UV, sb, nc_iv, 0) : nc_batch(v, b->pc, 93, NC_PRELIT, sb, nc_iv, 0);
 }
 
 /* 61ab6261: k 0x80000810 (render state 0x10: environment-mapped rigid lit meshes; 5914e443 with ST from the normal).
@@ -301,7 +351,7 @@ int dc_vu1n_sd_nc(dc_vu1_t *v, const dc_sd_batch_t *b, int itof, int vif) {
  *   guard band: VI6 += (S(VF16 - s) & S(s - VF17)) on x, y, w (w: cq.w); backface: cullsign VF16.z negated, ADC when
  *   (cross(a - b, s - b).z * cullsign) has neither MAC S nor Z (a, b: the previous two screens, VF28 / VF29 xyz).
  * VI6 == mem[TOP].w: XGKICK; else the program JALRs to the library (micro 1024).  A vertex with w outside the guard
- * band: this kernel hands the batch back (1) at that vertex (it changed only the packet area, which the program
+ * band: this kernel hands the batch back (1) after the loop (it changed only the packet area, which the program
  * rewrites before reading).  Every w inside but x / y beyond: the relaxed path (dc_vu1n_kick_relaxed, the approved
  * visual cut of the family kernels: the packet unclipped to the TA, registers as the all-inside exit), handed back
  * when the TA does not take it.  The clip array (TOP+192) is not written: only the library
@@ -310,7 +360,7 @@ int dc_vu1n_sd_nc(dc_vu1_t *v, const dc_sd_batch_t *b, int itof, int vif) {
 #define EM_MAX 26                 /* the packet below the clip array at TOP+192 */
 AI uint32_t sgn(float x) { return vu_f2u(x) >> 31; }
 AI int veq(const float *a, const dc_vq_t *b) { return !memcmp(a, b->f, 16); }
-AI int em_batch(dc_vu1_t *v, const uint32_t pc, const int itofn) {
+AI int em_batch(dc_vu1_t *v, const uint32_t pc, const int itofn, const int k3c) {
     if (pc != 34 && pc != 120) return 0;
     dc_vq_t *const m = v->mem;
     const uint32_t t16 = v->tops & 0xFFFF, top = t16 & 0x3FF;
@@ -325,36 +375,36 @@ AI int em_batch(dc_vu1_t *v, const uint32_t pc, const int itofn) {
     const float h0 = nk.h0, h1 = nk.h1, h3 = nk.h3, fa = nk.fa, fb = nk.fb, capc = nk.capc, capa = nk.capa;
     const float s0 = nk.s26[0], s1 = nk.s26[1], s2 = nk.s26[2], s3 = nk.s26[3], o0 = nk.s27[0], o1 = nk.s27[1], o2 = nk.s27[2];
     const uint32_t a3 = nk.a3;
-    const int k3 = nk.k3;
+    const int k3 = k3c;                                           /* == nk.k3 (the callers' nk_get) */
     float a0 = v->vf[28][0], a1 = v->vf[28][1], a2 = v->vf[28][2], b0 = v->vf[29][0], b1 = v->vf[29][1], b2 = v->vf[29][2];
     float cs = f16[2], q = 0.0f, d0 = 0.0f, d1 = 0.0f, d2 = 0.0f, e0 = 0.0f, e1 = 0.0f, e2 = 0.0f, tz = 0.0f;
-    uint32_t rx = 0;
+    uint32_t rx = 0, wo = 0;
     const dc_vq_t *in = &m[top + 2];
     dc_vq_t *o = &m[top + 113];
     cpq(&m[top + 112], &m[top + 1]);                              /* GIF tag */
-    for (uint32_t i = 0; i < n; i++, in += 3, o += 3) {
+    for (uint32_t i = 0; i < n; i++, in += 3, o += 3) {   /* branch-free (vmax0b, rcpb, ftoi0c, ftoi4f, fge) */
         const float x = in[0].f[0], y = in[0].f[1], z = in[0].f[2];
         const float *k = K;
         const float c0 = l3t(&k, x, y, z), c1 = l3t(&k, x, y, z), c2 = l3t(&k, x, y, z), c3 = l3t(&k, x, y, z);
-        q = rcp(c3);
+        q = rcpb(c3);
         const float t0 = c0 * s0, t1 = c1 * s1, t2 = c2 * s2, t3 = c3 * s3;
         const float sx = t0 * q + o0, sy = t1 * q + o1, sz = t2 * q + o2;
-        if (!((g3 < t3) & (t3 < h3))) return 1;                   /* w outside: the library path (translated) */
+        wo |= ((g3 < t3) & (t3 < h3)) ^ 1u;                      /* w outside: the library path, after the loop */
         rx |= ((g0 < sx) & (sx < h0) & (g1 < sy) & (sy < h1)) ^ 1u;  /* x / y beyond: relaxed (FTOI4 saturates) */
-        const float nx = itofn ? itof12(in[1].f[0]) : in[1].f[0], ny = itofn ? itof12(in[1].f[1]) : in[1].f[1];
-        const float nz = itofn ? itof12(in[1].f[2]) : in[1].f[2];
+        const float nx = itofn ? itof12u(in[1].u[0]) : in[1].f[0], ny = itofn ? itof12u(in[1].u[1]) : in[1].f[1];
+        const float nz = itofn ? itof12u(in[1].u[2]) : in[1].f[2];
         lit(K, k3, a3, capc, capa, nx, ny, nz, &o[1]);
         k = K + 48;
         const float u0 = l3t(&k, nx, ny, nz), u1 = l3t(&k, nx, ny, nz), u2 = l3t(&k, nx, ny, nz), u3 = l3t(&k, nx, ny, nz);
         o[0].f[0] = u0 * q; o[0].f[1] = u1 * q; o[0].f[2] = u2 * q; o[0].f[3] = u3;
-        const float F = vmin(vmax0(fa + fb * q), 255.0f);
         cs = -cs;
         d0 = a0 - b0; d1 = a1 - b1; d2 = a2 - b2; e0 = sx - b0; e1 = sy - b1; e2 = sz - b2;
         tz = d0 * e1; tz = tz - e0 * d1;
         o[2].f[0] = vu_ftoi(sx, 16.0f); o[2].f[1] = vu_ftoi(sy, 16.0f); o[2].f[2] = vu_ftoi(sz, 16.0f);
-        o[2].u[3] = (uint32_t)(int32_t)(F * 16.0f) | (tz * cs >= FMIN_N ? 0x8000u : 0u);
+        o[2].u[3] = ftoi4f(fa + fb * q) | fge(tz * cs, FMIN_N) << 15;   /* FTOI4(clamped F), ADC */
         b0 = a0; b1 = a1; b2 = a2; a0 = sx; a1 = sy; a2 = sz;
     }
+    if (wo) return 1;             /* a w outside (VF16.w, VF17.w): only the packet area written, the program rewrites it */
     if (rx) {                     /* the library would clip x / y: the TA unclipped when it takes it, else the library */
         if (!(dc_vu1n_kick_relaxed && (m[top + 112].u[0] & 0x7FFF) == n && dc_vu1n_kick_relaxed(v, top + 112, n))) return 1;
     } else {
@@ -396,6 +446,6 @@ AI int em_batch(dc_vu1_t *v, const uint32_t pc, const int itofn) {
     v->tpc = 120;
     return -1;
 }
-int dc_vu1n_61ab6261(dc_vu1_t *v, uint32_t pc) { return em_batch(v, pc, 1); }
-int dc_vu1n_7b747471(dc_vu1_t *v, uint32_t pc) { return em_batch(v, pc, 0); }
+int dc_vu1n_61ab6261(dc_vu1_t *v, uint32_t pc) { nk_get(v, NC_EM); return nk.k3 ? em_batch(v, pc, 1, 1) : em_batch(v, pc, 1, 0); }
+int dc_vu1n_7b747471(dc_vu1_t *v, uint32_t pc) { nk_get(v, NC_EM); return nk.k3 ? em_batch(v, pc, 0, 1) : em_batch(v, pc, 0, 0); }
 #endif

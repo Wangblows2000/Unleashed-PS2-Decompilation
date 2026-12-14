@@ -430,7 +430,16 @@ Prelit mesh batches (c7a466da, d8dd38e2) skip the UNPACK copies and dc_vu1_run: 
   MAXF Q a forward branch; SD_P2's ADC select branch-free (FCMP / MOVT mask) with FMIN preloaded; sd_prelit's w pass
   two vertices per iteration without a branch, its entry checks ORed; sd_gather one loop per format (the format
   tests out of the loop).  sdview vs b142 (local flycast, MMU on): DR 3900 -> 3842 ns/v, DR TA 4874 -> 4740,
-  corpus_nc TA 3175 -> 3075, corpus_em 3474 -> 3406; asm == C, sd-off 0 mismatches.
+  corpus_nc TA 3175 -> 3075, corpus_em 3474 -> 3406; asm == C, sd-off 0 mismatches.  i11: dc_vu1_native2.c's lit
+  loops (em_batch 61ab6261 / 7b747471, nc_batch db955cfa / fa46111f) without a branch per vertex: vmax0 / rcp as
+  FCMP-mask selects of the bits (vmax0b, rcpb), the colour FTOI0 clamps on the truncated values (ftoi0c: FTRC is
+  monotonic; the r < cap select keeps NaN's), fog FTOI4 as FTRC(x * 16) clamped to 0 .. 4080 (ftoi4f), ADC FCMP/GT |
+  FCMP/EQ (fge), em's w test ORed and handed back after the loop (only the packet area written), nk.k3 a constant
+  per copy of the loop: em loop 21 blocks / ~510 flycast cycles per vertex -> 2 blocks / ~346 (cost-model replay of
+  the compiled code; sdview: ~146 cycles less per em vertex).  sdview vs b142: corpus_em 3482 -> 3345 ns/v (em
+  ~9% of its vertices), corpus_nc 2761 -> 2662, DR TA 4874 -> 4751, corpus_nc TA 3190 -> 3058; SDVIEW output hash
+  (GIF, registers, VU memory, TA) equal to b142's on all five; host sdtest / sdtest_ta, also on a close-camera
+  em corpus (404 batches handed back on w) and new == b142 natives there.
 - dc_sd.c handler = batch_k for prelit programs, the same decisions: where batch_k first asks the off-target query
   (`dc_vu1n_sd_guess` bit 0: its off_guess), the same query after the constant checks (`dc_vu1n_sd_off`: fan_close,
   gs_pvr_vu_off); consumed: VF16 (cull sign flipped n times), I, VI6 / VI7, TPC as batch_k leaves them, nothing

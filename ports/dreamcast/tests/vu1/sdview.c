@@ -51,7 +51,7 @@ int main(int argc, char **argv) {
     printf("SDVIEW: start corpus %u meshes, REPS %d\n", (unsigned)v.h->nmesh, REPS);
 #endif
     dc_vu1_init(); memset(dc_vu1.mem, 0, sizeof dc_vu1.mem);
-    uint64_t tot[3] = { 0, 0, 0 }; uint32_t nv = 0, bad_ac = 0, bad_so = 0;
+    uint64_t tot[3] = { 0, 0, 0 }; uint32_t nv = 0, bad_ac = 0, bad_so = 0, oh = 2166136261u;
     for (uint32_t i = 0; i < v.h->nmesh; i++) {
         memcpy(&snap, &dc_vu1, sizeof snap);
         uint32_t gh[3], rh[3], mh[3], th[3] = { 0, 0, 0 }; uint64_t best[3];
@@ -99,6 +99,7 @@ int main(int argc, char **argv) {
         const int ac = gh[1] != gh[2] || rh[1] != rh[2] || mh[1] != mh[2] || th[1] != th[2],
                   so = gh[0] != gh[2] || rh[0] != rh[2] || th[0] != th[2];
         bad_ac += ac; bad_so += so;
+        oh = fnv(oh, &gh[2], 4); oh = fnv(oh, &rh[2], 4); oh = fnv(oh, &mh[2], 4); oh = fnv(oh, &th[2], 4);
         nv += v.m[i].nvert;
         for (int md = 0; md < 3; md++) tot[md] += best[md];
         printf("SDVIEW: mesh %u v %u | off %lu C %lu asm %lu%s%s\n", (unsigned)i, (unsigned)v.m[i].nvert, (unsigned long)best[0],
@@ -107,6 +108,8 @@ int main(int argc, char **argv) {
     }
     { extern unsigned dc_vu1_sdchk[2] __attribute__((weak));       /* sd.mk SDCHK (default): the P / L matcher, asm vs C */
       if (dc_vu1_sdchk) printf("SDVIEW: matcher asm vs C %u compared, %u differing\n", dc_vu1_sdchk[0], dc_vu1_sdchk[1]); }
+    printf("SDVIEW: output hash %08lx (assembly path: GIF, registers, VU memory, TA; equal across builds = same output)\n",
+           (unsigned long)oh);
     printf("SDVIEW: done meshes %u vertices %lu | ns/v off %lu C %lu asm %lu | mismatches asm-C %lu sd-off %lu\n",
            (unsigned)v.h->nmesh, (unsigned long)nv, (unsigned long)(tot[0] / nv), (unsigned long)(tot[1] / nv),
            (unsigned long)(tot[2] / nv), (unsigned long)bad_ac, (unsigned long)bad_so);
