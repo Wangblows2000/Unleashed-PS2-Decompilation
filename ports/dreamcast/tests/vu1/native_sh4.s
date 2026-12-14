@@ -136,9 +136,16 @@
 .if \lib
 	mov	#0,r4
 .else
+  .if \iv
+	mov	#-1,r14
+	extu.b	r14,r14
+	shll2	r14
+	shll2	r14
+  .else
 	fldi1	fr7
 	flds	fr7,fpul
 	sts	fpul,r14
+  .endif
 	mov	r5,r4
   .if \ftrv
 	add	#80,r4
@@ -402,7 +409,9 @@
 .else
 	! ---- screen x y w, guard band VF16.w < w < VF17.w (x / y beyond the guard band: batch(), the TA clips them);
 	! screen z, fog = VF24.w + VF25.w * Q: the constants as FMOV.D pairs into DR6 (DR4 for the last), the operations
-	! as one constant at a time (FPSCR.SZ = 1 throughout)
+	! as one constant at a time (FPSCR.SZ = 1 throughout).  No branch from here to the record's F word (flycast: one
+	! block, so only its first 3 memory ops pay the block-start cost): the guard band as a flag in r2 (1 = inside),
+	! tested at the vertex's end (the exit writes nothing the caller keeps); the fog clamp and ADC as integer masks.
 	fschg
 	fmov	@r12+,dr6
 	fmul	fr6,fr0
@@ -417,14 +426,11 @@
 	add	#8,r12
 	fmov	@r12+,dr6
 	fcmp/gt	fr7,fr3
-	bf	1f
+	movt	r2
 	fmov	@r12+,dr6
 	fcmp/gt	fr3,fr6
-	bt	2f
-1:	fschg
-	bra	.Lfail\@
-	nop
-2:
+	movt	r0
+	and	r0,r2
 	fmul	fr7,fr2
 	fmul	fr9,fr2
 	fmov	@r12+,dr6
@@ -433,18 +439,24 @@
 	fmov	@r12+,dr4
 	fadd	fr4,fr7
 	fschg
-	! ---- fog = clamp(fr7, 0, 255) (fr5 = 255)
-	fldi0	fr4
-	fcmp/gt	fr4,fr7
-	bt	3f
-	fmov	fr4,fr7
-3:	fcmp/gt	fr7,fr5
-	bt	4f
-	fmov	fr5,fr7
-4:	fmov.s	@r12+,fr8
+	! ---- fog: FTRC(fog * 16) clamped to [0, 4080] (r14) = FTRC(clamp(fog, 0, 255) * 16): x 16 is exact, FTRC
+	! saturates (NaN -> 0x80000000 -> 0, as the float clamp's NaN -> 0)
+	fmov.s	@r12+,fr8
 	fmul	fr8,fr7
 	ftrc	fr7,fpul
 	sts	fpul,r3
+	cmp/pz	r3
+	movt	r0
+	neg	r0,r0
+	and	r0,r3
+	cmp/gt	r14,r3
+	movt	r0
+	neg	r0,r0
+	mov	r14,r1
+	and	r0,r1
+	not	r0,r0
+	and	r0,r3
+	or	r1,r3
 .endif
 	! ---- backface: t = ((a0 - b0) * (y - b1) - (x - b0) * (a1 - b1)) * cullsign, ADC when t >= FMIN
 	fneg	fr15
@@ -462,9 +474,16 @@
 	fmul	fr15,fr4
 	fmov.s	@r12+,fr5
 	fcmp/gt	fr4,fr5
+.if \lib
 	bt	5f
 	or	r13,r3
 5:
+.else
+	movt	r0
+	add	#-1,r0
+	and	r13,r0
+	or	r0,r3
+.endif
 .if \lib
 	! ---- XYZF2: FTOI4 x y z (FTRC: saturating), fog | ADC (K's 2^31 at r12 is no longer read)
 	fmov	fr0,fr4
@@ -537,6 +556,9 @@
 .endif
 .if \lib
 	add	#16,r14
+.else
+	tst	r2,r2
+	bt	.Lfail\@
 .endif
 	dt	r8
 	bt	.Ldone\@
@@ -641,7 +663,7 @@
 	or	r0,r3
 .endif
 .endm
-.macro VU1N_P3 name, itofn, skin, k3, iv=0
+.macro VU1N_P3G name, itofn, skin, k3, iv=0
 	.text
 	.align 5
 	.global \name
@@ -898,6 +920,197 @@
 	rts
 	mov	#0,r0
 .endm
+.macro VU1N_P3K name, itofn, skin, iv
+	! k3 (flycast blocks: every branch ends one, and a block's first 3 memory ops cost 5 cycles): the constants
+	! outside the per-vertex loads: C (6 pairs) and L lane 2 (2 pairs) in the XF bank (pair moves), L3 lanes 0 / 1 in
+	! fr8 / fr11; the loop head (n, L0-L2 pairs) is the only block with memory ops besides the store (iv: the previous
+	! vertex's C word, stored there: r0 = 0 the first time (a dead store to vertex 0's C), then 32).  r5 = K3 + 24 in
+	! the loop.  Same operations, same order.  XF: scratch in batch_k (pass 2's skin uses it too).
+	.text
+	.align 5
+	.global \name
+\name:
+	fmov.s	fr12,@-r15
+	fmov.s	fr13,@-r15
+	fmov.s	fr14,@-r15
+	fmov.s	fr15,@-r15
+	mov.l	@r4,r5
+	mov.l	@(4,r4),r6
+	mov.l	@(8,r4),r7
+	mov.l	@(12,r4),r2
+	mov.l	@(16,r4),r4
+.if \iv
+	extu.b	r4,r4
+	shll16	r4
+	shll8	r4
+.endif
+	mov	r5,r1
+	add	#4,r1
+	fmov.s	@r1,fr10
+	mov	#48,r0
+	fmov.s	@(r0,r5),fr8
+	mov	#52,r0
+	fmov.s	@(r0,r5),fr11
+	fldi0	fr9
+	mov	r5,r1
+	add	#56,r1
+	fschg
+	fmov	@r1+,xd12
+	fmov	@r1+,xd14
+	add	#16,r1
+	fmov	@r1+,xd0
+	fmov	@r1+,xd2
+	fmov	@r1+,xd4
+	fmov	@r1+,xd6
+	fmov	@r1+,xd8
+	fmov	@r1+,xd10
+	fschg
+	add	#24,r5
+.if \iv
+	mov	#0,r0
+.endif
+.Lloop\@:
+	fmov.s	@r6+,fr4
+	fmov.s	@r6+,fr5
+	fmov.s	@r6,fr6
+.if \iv
+	mov.l	r3,@r7
+	add	r0,r7
+.endif
+.if \skin
+	add	#24,r6
+.else
+	add	#40,r6
+.endif
+	mov	r5,r1
+	fschg
+	fmov	@r1+,dr12
+	fmov	@r1+,dr14
+	fmov	@r1,dr2
+	fschg
+.if \skin
+	! n = N * rcp(sqrt(|(N0 N0 + N1 N1) + N2 N2|)), rcp(s < FMIN) = +MAXF
+	fmov	fr4,fr0
+	fmul	fr4,fr0
+	fmov	fr5,fr7
+	fmul	fr5,fr7
+	fadd	fr7,fr0
+	fmov	fr6,fr7
+	fmul	fr6,fr7
+	fadd	fr7,fr0
+	fabs	fr0
+	fsqrt	fr0
+	mov	#-12,r0
+	fmov.s	@(r0,r5),fr7
+	fcmp/gt	fr0,fr7
+	bf	4f
+	mov	#-8,r0
+	bra	5f
+	fmov.s	@(r0,r5),fr1
+4:	fldi1	fr1
+	fdiv	fr0,fr1
+5:	fmul	fr1,fr4
+	fmul	fr1,fr5
+	fmul	fr1,fr6
+.endif
+.if \itofn
+	mov	#-24,r0
+	fmov.s	@(r0,r5),fr7
+	flds	fr4,fpul
+	float	fpul,fr4
+	fmul	fr7,fr4
+	flds	fr5,fpul
+	float	fpul,fr5
+	fmul	fr7,fr5
+	flds	fr6,fpul
+	float	fpul,fr6
+	fmul	fr7,fr6
+.endif
+	! l lanes 0 1: L0 (dr12) n0, L1 (dr14) n1, L2 (dr2) n2, L3 (fr8 fr11); lane 2: (xd12) n0 n1, (xd14) n2, + c3
+	fschg
+	fmov	dr12,dr0
+	fmul	fr4,fr0
+	fmul	fr4,fr1
+	fmul	fr5,fr14
+	fmul	fr5,fr15
+	fadd	fr14,fr0
+	fadd	fr15,fr1
+	fmul	fr6,fr2
+	fmul	fr6,fr3
+	fadd	fr2,fr0
+	fadd	fr3,fr1
+	fadd	fr8,fr0
+	fadd	fr11,fr1
+	fmov	xd12,dr2
+	fmul	fr4,fr2
+	fmul	fr5,fr3
+	fadd	fr3,fr2
+	fmov	xd14,dr12
+	fmul	fr6,fr12
+	fadd	fr12,fr2
+	fadd	fr13,fr2
+	fschg
+	P3LC	fr0
+	P3LC	fr1
+	P3LC	fr2
+	fschg
+	fmov	xd0,dr12
+	fmul	fr0,fr12
+	fmul	fr0,fr13
+	fmov	xd2,dr14
+	fmul	fr1,fr14
+	fmul	fr1,fr15
+	fadd	fr14,fr12
+	fadd	fr15,fr13
+	fmov	xd4,dr14
+	fmul	fr2,fr14
+	fmul	fr2,fr15
+	fadd	fr14,fr12
+	fadd	fr15,fr13
+	fmov	xd6,dr14
+	fadd	fr14,fr12
+	fadd	fr15,fr13
+	fmov	xd8,dr6
+	fmul	fr0,fr6
+	fmul	fr1,fr7
+	fadd	fr7,fr6
+	fmov	xd10,dr14
+	fmul	fr2,fr14
+	fadd	fr14,fr6
+	fadd	fr15,fr6
+	fschg
+.if \iv
+	P3CV	fr12, fr10, 0
+	P3CV	fr13, fr10, 8
+	P3CV	fr6, fr10, 16
+	or	r4,r3
+	mov	#32,r0
+.else
+	P3CC	fr12, fr10, 0
+	P3CC	fr13, fr10, 4
+	P3CC	fr6, fr10, 8
+	mov.l	r4,@(12,r7)
+	add	#48,r7
+.endif
+	dt	r2
+	bf	.Lloop\@
+.if \iv
+	mov.l	r3,@r7
+.endif
+	fmov.s	@r15+,fr15
+	fmov.s	@r15+,fr14
+	fmov.s	@r15+,fr13
+	fmov.s	@r15+,fr12
+	rts
+	mov	#0,r0
+.endm
+.macro VU1N_P3 name, itofn, skin, k3, iv=0
+.if \k3
+	VU1N_P3K \name, \itofn, \skin, \iv
+.else
+	VU1N_P3G \name, \itofn, \skin, 0, \iv
+.endif
+.endm
 	VU1N_P3 _vu1n_p3_L,  0, 0, 0
 	VU1N_P3 _vu1n_p3_LI, 1, 0, 0
 	VU1N_P3 _vu1n_p3_S,  0, 1, 0
@@ -925,7 +1138,9 @@
 !      0 / 2 swapped (R G B A -> B G R A), then & cm | co (alut == c8: cm ~0, co rgbor; else cm 0xFFFFFF,
 !      co alut[0] << 24 | rgbor: dc_vu1_native.c ta_iv_fn checks c8 and alut first);
 !   fog: (~F << 20) & fogmask (= ((255 - ((F >> 4) & 255)) << 24) & fogmask).
-! Entry stores: MOVCA.L PVR_CMD_VERTEX (no line fetch), then F, C, (u v), (y z), (cmd x) pre-decrement.
+! Entry stores: MOVCA.L PVR_CMD_VERTEX (no line fetch), then F, C, (u v), (y z), (cmd x) pre-decrement.  The ZMIN test
+! branches after them (flycast: one block per entry, so 3 block-start memory ops, not 5); the rare path rewrites the
+! entry's (y z) / (u v) pairs (z = ZMIN: 0 + ZMIN, exact).
 ! Registers: r0 PVR_CMD_VERTEX, r1-r3 temporaries, r4 k + 32 (s: va vb pair) / 0x0FFFFFE0 (z), r5 v, r6 m, r7 d,
 !   r8 0x80808080, r9 -7, r10 0x00FF00FF, r11 cm, r12 co, r13 20, r14 fogmask; stack (8-byte aligned): [sp] ub vb (s) /
 !   - zadd (z), [sp + 8] caller sp, ZMIN.  FP: fr2 PVR_CMD_VERTEX bits, fr3 x, fr8 y, fr9 z, fr6 fr7 u v, fr10 ZMIN,
@@ -1008,9 +1223,7 @@
 	fmov	@r5+,dr4
 	fmul	fr5,fr5
 	fcmp/gt	fr10,fr9
-	bf	.Lrare\@
 	fsrra	fr5
-.Lback\@:
 	mov.l	@(16,r5),r1
 	fmul	fr5,fr4
 	fmov	@r5+,dr0
@@ -1059,8 +1272,6 @@
 	fmov	@r15,dr8
 	fmac	fr0,fr1,fr9
 	fcmp/gt	fr10,fr9
-	bf	.Lrare\@
-.Lback\@:
 	mov.l	@(24,r5),r1
 	add	#16,r5
 	lds.l	@r5+,fpul
@@ -1098,6 +1309,8 @@
 	fmov	dr6,@-r7
 	fmov	dr8,@-r7
 	fmov	dr2,@-r7
+	bf	.Lrare\@
+.Lback\@:
 	add	#8,r5
 	dt	r6
 	bf/s	.Lloop\@
@@ -1117,8 +1330,14 @@
 	rts
 	mov.l	@r15+,r8
 .if \stq
-	! Q not > ZMIN (or NaN): rq = 0 if !(Q * Q > 0), else FSRRA(Q * Q) with the sign of Q; z = ZMIN
+	! Q not > ZMIN (or NaN), after the entry was stored with the loop's values (r7 = the entry, r5 = the record + 24,
+	! fr9 = Q, fr8 = y): rq = 0 if !(Q * Q > 0), else FSRRA(Q * Q) with the sign of Q; u v as the loop computes them;
+	! z = ZMIN; the entry's (y z) and (u v) pairs rewritten
 .Lrare\@:
+	mov	r5,r3
+	add	#-24,r3
+	fmov	@r3+,dr4
+	fmul	fr5,fr5
 	fldi0	fr1
 	fcmp/gt	fr1,fr5
 	bt	2f
@@ -1128,17 +1347,30 @@
 	fcmp/gt	fr9,fr1
 	bf	3f
 	fneg	fr5
-3:	mov	r15,r3
+3:	fmul	fr5,fr4
+	fmov	@r3,dr0
+	fmul	fr5,fr0
+	fmov	@r15,dr6
+	fmac	fr0,fr11,fr6
+	fmov	@r4,dr0
+	fmac	fr0,fr4,fr7
+	fldi0	fr9
+	fadd	fr10,fr9
+	mov	r7,r3
+	add	#8,r3
+	fmov	dr8,@r3
 	add	#8,r3
 	bra	.Lback\@
-	fmov	@r3,dr8
+	fmov	dr6,@r3
 .else
-	! !(z > ZMIN): z = ZMIN
+	! !(z > ZMIN), after the entry was stored (r7 = the entry, fr8 = y): z = ZMIN, the entry's (y z) pair rewritten
 .Lrare\@:
-	mov	r15,r3
+	fldi0	fr9
+	fadd	fr10,fr9
+	mov	r7,r3
 	add	#8,r3
 	bra	.Lback\@
-	fmov	@r3,dr8
+	fmov	dr8,@r3
 .endif
 	.align 2
 .Lvtx\@:	.long	0xE0000000

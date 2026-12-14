@@ -11,8 +11,8 @@
  *   b1 b2 cs q, in and out) }; K: dc_vu1_native.c's K2 layout (native_sh4.s header), 8-byte aligned.
  * iv 1 (dc_sd_p2_<v>v): out is the compact packet (dc_vu1.h "Compact packet": 32 B / vertex T Q S Z X Y RGBA F, the
  *   colour word as read: V4-8 USN).
- * Registers: fr0-3 clip / screen x y z w, fr4-8 temporaries (fr8 = 16.0), fr9 Q, fr10 FMIN, fr11 b1, fr12 b0, fr13 a1,
- *   fr14 a0, fr15 cull sign; r4 K cursor start, r5 K, r6 pos, r7 out, r8 count, r9 uv, r10 a2 bits, r11 b2 bits,
+ * Registers: fr0-3 clip / screen x y z w (fr3 the clamped fog after Q), fr4-8 temporaries (fr8 = 16.0), fr9 Q, fr10 FMIN,
+ *   fr11 b1, fr12 b0, fr13 a1, fr14 a0, fr15 cull sign; r4 K cursor start, r5 K, r6 pos, r7 out, r8 count, r9 uv, r10 a2 bits, r11 b2 bits,
  *   r12 K cursor, r13 0x8000, r14 col.  The fog clamps' blocks without memory ops, the ADC bit without a branch (flycast:
  *   a block's first 3 memory ops 5 cycles each with the MMU).
  */
@@ -100,7 +100,14 @@ __asm__(
     "	fadd	fr8,fr2\n"
     "	fadd	fr9,fr3\n"
     "	fschg\n"
-    "	! ---- Q = 1 / clip.w (VU DIV: |w| < FMIN -> +-MAXF)\n"
+    "	! ---- Q = 1 / clip.w (VU DIV: |w| < FMIN -> +-MAXF); fog's K 37 / 38 / 39 (255) loaded first, so the blocks of\n"
+    "	! the Q guard and of the fog clamps after it have no memory op (flycast)\n"
+    "	mov	r4,r1\n"
+    "	add	#120,r1\n"
+    "	add	#12,r1\n"
+    "	fmov.s	@r1+,fr7\n"
+    "	fmov.s	@r1+,fr6\n"
+    "	fmov.s	@r1,fr5\n"
     "	fmov	fr3,fr8\n"
     "	fabs	fr8\n"
     "	mov	#8,r0\n"
@@ -118,6 +125,18 @@ __asm__(
     "7:	fldi1	fr9\n"
     "	fdiv	fr3,fr9\n"
     "9:\n"
+    "	! ---- fog = clamp(K38 + K37 * Q, 0, 255) into fr3 (clip.w not read after Q)\n"
+    "	fmul	fr9,fr7\n"
+    "	fmov	fr6,fr3\n"
+    "	fadd	fr7,fr3\n"
+    "	fldi0	fr4\n"
+    "	fcmp/gt	fr4,fr3\n"
+    "	bt	3f\n"
+    "	fmov	fr4,fr3\n"
+    "3:	fcmp/gt	fr3,fr5\n"
+    "	bt	4f\n"
+    "	fmov	fr5,fr3\n"
+    "4:\n"
     "	! ---- ST = (uv * VF25 + VF24) * Q, Q, 0 (the V2 UNPACK's lane 3)\n"
     ".if \\uv16\n"
     "	mov.w	@r9+,r0\n"
@@ -190,21 +209,12 @@ __asm__(
     "	fmul	fr9,fr2\n"
     "	fmov	@r12+,dr6\n"
     "	fadd	fr6,fr2\n"
-    "	fmul	fr9,fr7\n"
-    "	fmov	@r12+,dr4\n"
-    "	fadd	fr4,fr7\n"
+    "	add	#8,r12\n"
     "	fschg\n"
     "	fmov.s	@r12+,fr8\n"
-    "	! ---- fog = clamp(fr7, 0, 255) (fr5 = 255)\n"
-    "	fldi0	fr4\n"
-    "	fcmp/gt	fr4,fr7\n"
-    "	bt	3f\n"
-    "	fmov	fr4,fr7\n"
-    "3:	fcmp/gt	fr7,fr5\n"
-    "	bt	4f\n"
-    "	fmov	fr5,fr7\n"
-    "4:	fmul	fr8,fr7\n"
-    "	ftrc	fr7,fpul\n"
+    "	! ---- F = FTOI4(fog)\n"
+    "	fmul	fr8,fr3\n"
+    "	ftrc	fr3,fpul\n"
     "	sts	fpul,r3\n"
     "	! ---- backface: t = ((a0 - b0) * (y - b1) - (x - b0) * (a1 - b1)) * cullsign, ADC when t >= FMIN\n"
     "	fneg	fr15\n"

@@ -42,9 +42,10 @@ enum { F_ITOF = 1, F_GEN = 2, F_UV16 = 4, F_CUSN = 8 };   /* F_GEN: stream forma
 AI float rcp(float b) { return fabsf(b) < FMIN_N ? vu_u2f((vu_f2u(b) & 0x80000000u) | VU_MAXF_BITS) : 1.0f / b; }
 AI float vmax(float a, float b) { return a > b ? a : b; }
 AI float vmin(float a, float b) { return a < b ? a : b; }
-AI int gb_ok(float g) {           /* dc_vu1_native.c gb_ok (bitwise: no branch) */
+AI int gb_ok(float g) {           /* dc_vu1_native.c gb_ok without a branch: x <= c as (x == x) & !(x > c) (NaN: 0), as
+                                   * gcc emits <= / >= with a branch between FCMP/GT and FCMP/EQ */
     const float a = fabsf(g);
-    return (a <= 67108864.0f) & ((a >= 7.88860905e-31f) | (vu_f2u(g) == 0u));
+    return (a == a) & !(a > 67108864.0f) & (!(7.88860905e-31f > a) | (vu_f2u(g) == 0u));
 }
 
 /* constants: dc_vu1_native.c kc_build's K2 (prelit part, same layout: native_sh4.s / sd_sh4.s read it as FMOV.D pairs),
@@ -297,14 +298,22 @@ AI int sd_prelit(dc_vu1_t *v, const dc_sd_batch_t *b, const int fl) {
 #endif
     dc_sd_stats.matched++;
     const uint32_t pc = b->pc, n = b->n, top = b->top;
-    if ((pc != 24) & (pc != 96)) { dc_sd_stats.d_entry++; return 0; }
-    if ((n > SD_NV) | (top + 192 + SD_NV > 1024) | ((b->hdr[0] & 0xFFFF) != n) | ((b->hdr[3] & 0xFFFF) != ((n * 208) & 0xFFFF))) {
-        dc_sd_stats.d_shape++; return 0;
+    {   /* one branch for both checks (gcc branches on each != of the pc test alone) */
+        const uint32_t be = (pc != 24) & (pc != 96);
+        const uint32_t bs = (n > SD_NV) | (top + 192 + SD_NV > 1024) | ((b->hdr[0] & 0xFFFF) != n)
+                            | ((b->hdr[3] & 0xFFFF) != ((n * 208) & 0xFFFF));
+        if (be | bs) { if (be) dc_sd_stats.d_entry++; else dc_sd_stats.d_shape++; return 0; }
     }
     const int kf = (fl & F_ITOF) ? 3 : 1;                 /* dc_vu1_native.c fl: K_PRELIT (| K_ITOF_UV) */
     int gm = dc_vu1n_sd_guess(kf, top);                 /* batch_k: bit 0 the off-target query first, 2 library mode */
     dc_vq_t *const m = v->mem;
-    const float *f16 = pc == 96 ? m[v->vi[6] & 0x3FF].f : v->vf[16];   /* cont entry: LQ VF16 in the delay slot */
+    const float *f16;                                     /* cont entry: LQ VF16 in the delay slot (a select, no branch) */
+    {
+        const uintptr_t pa = (uintptr_t)m[v->vi[6] & 0x3FF].f, pb = (uintptr_t)v->vf[16];
+        uintptr_t k = -(uintptr_t)(pc == 96);
+        __asm__("" : "+r"(k));
+        f16 = (const float *)(pb ^ ((pa ^ pb) & k));
+    }
     if (sk.gen != dc_vu1_kgen) sk_build(v);
     const float g0 = f16[0], g1 = f16[1], g3 = f16[3];
     if (!(sk.ok & gb_ok(g0) & gb_ok(g1) & gb_ok(g3))) { dc_sd_stats.d_const++; return 0; }
@@ -495,7 +504,7 @@ decide:;
     }
     {
         const uint32_t lo = top + 112, hi = top + 112 + 3 * n;   /* the packet over a cached constant qword */
-        if (hi >= 218 && (lo <= 219 || (lo <= 731 && hi >= 730) || hi >= 1016)) dc_vu1_kgen++;
+        dc_vu1_kgen += (uint32_t)kc_hit(lo, hi);
     }
     v->vf[16][0] = g0; v->vf[16][1] = g1; v->vf[16][2] = cs; v->vf[16][3] = g3;
     v->vf[28][0] = a0; v->vf[28][1] = a1; v->vf[28][2] = a2;
@@ -515,13 +524,13 @@ decide:;
 static __attribute__((noinline)) int sd_gen(dc_vu1_t *v, const dc_sd_batch_t *b, const int itof) {
     return itof ? sd_prelit(v, b, F_ITOF | F_GEN) : sd_prelit(v, b, F_GEN);
 }
-static int sd_c7a466da(dc_vu1_t *v, const dc_sd_batch_t *b) {
-    if (b->fmt & (DC_SD_SHAPE_S | DC_SD_SHAPE_L)) return 0;
-    return b->fmt == (DC_SD_UV16 | DC_SD_COL_USN) ? sd_prelit(v, b, F_ITOF | F_UV16 | F_CUSN) : sd_gen(v, b, 1);
+static int sd_c7a466da(dc_vu1_t *v, const dc_sd_batch_t *b) {   /* the game's format first: one branch */
+    if (b->fmt != (DC_SD_UV16 | DC_SD_COL_USN)) return (b->fmt & (DC_SD_SHAPE_S | DC_SD_SHAPE_L)) ? 0 : sd_gen(v, b, 1);
+    return sd_prelit(v, b, F_ITOF | F_UV16 | F_CUSN);
 }
 static int sd_d8dd38e2(dc_vu1_t *v, const dc_sd_batch_t *b) {
-    if (b->fmt & (DC_SD_SHAPE_S | DC_SD_SHAPE_L)) return 0;
-    return b->fmt == DC_SD_COL_USN ? sd_prelit(v, b, F_CUSN) : sd_gen(v, b, 0);
+    if (b->fmt != DC_SD_COL_USN) return (b->fmt & (DC_SD_SHAPE_S | DC_SD_SHAPE_L)) ? 0 : sd_gen(v, b, 0);
+    return sd_prelit(v, b, F_CUSN);
 }
 /* shape S: the native kernel (batch_k) on the VIF source in place (the V4-32 copy, dc_vu1_run and its dispatch skipped) */
 #ifdef DC_SD_TEST

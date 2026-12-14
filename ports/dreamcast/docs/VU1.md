@@ -257,6 +257,8 @@ Kernel = batch(), parameterised per program:
   constants prove lane 3 (kc_build `kc.k3`; every lit batch of the game): L lane 3 = (+-0, +-0, +-0, 1) gives l3 = 1
   for any finite normal, so C3 * l3 = C3 (C3 normal or zero), and C lane 3 = (+-0, +-0, +-0, c) makes alpha the
   per-batch constant FTOI0(clamp(c)) (`kc.a3`). Same values, ~37 fewer instructions per vertex ("Per-vertex cost").
+  The k3 forms keep C and L lane 2 in the XF bank and L3 in fr8 / fr11 for the whole call, so the loop head is the
+  only block that loads ("Flycast block layout" below).
 - With the direct TA path (DC_VU1_TA), the SH-4 asm passes 2 / 3 write compact records (`ta_ivb`, 8 words per vertex),
   not the GIF packet ("batch_k records" below).
 - Then XGKICK of the packet, or pass 4 (compact records, SH-4 asm `vu1n_ta_iv_s` / `vu1n_ta_iv_z`): the packet straight
@@ -439,7 +441,12 @@ Prelit mesh batches (c7a466da, d8dd38e2) skip the UNPACK copies and dc_vu1_run: 
   the compiled code; sdview: ~146 cycles less per em vertex).  sdview vs b142: corpus_em 3482 -> 3345 ns/v (em
   ~9% of its vertices), corpus_nc 2761 -> 2662, DR TA 4874 -> 4751, corpus_nc TA 3190 -> 3058; SDVIEW output hash
   (GIF, registers, VU memory, TA) equal to b142's on all five; host sdtest / sdtest_ta, also on a close-camera
-  em corpus (404 batches handed back on w) and new == b142 natives there.
+  em corpus (404 batches handed back on w) and new == b142 natives there.  i12: SD_P2's fog clamp moved up to the Q
+  guard (K37 / K38 / 255 loaded with the clip loads, the clamped fog in fr3): the clamp blocks without memory ops, one
+  memory-paying block less per vertex (cost-model replay 150 -> 139 cycles); sd_prelit's entry with fewer branches
+  (gb_ok as (x == x) & !(x > c), gcc branching on <=; the pc / shape checks one branch; VF16's source a select; kgen
+  via kc_hit; the c7a466da / d8dd38e2 wrappers one format branch).  sdview DR 3863 -> 3778 ns/v, output hash and
+  asm == C unchanged; host sdtest / sdtest_ta / ta_iv_eq pass.
 - dc_sd.c handler = batch_k for prelit programs, the same decisions: where batch_k first asks the off-target query
   (`dc_vu1n_sd_guess` bit 0: its off_guess), the same query after the constant checks (`dc_vu1n_sd_off`: fan_close,
   gs_pvr_vu_off); consumed: VF16 (cull sign flipped n times), I, VI6 / VI7, TPC as batch_k leaves them, nothing
@@ -1354,6 +1361,49 @@ batch, packet, TA and flush counts are identical; kick errors and evictions 0:
 | 4x | 762.6 ms | 725.9 ms | -4.8 % |
 | 1x high camera | 193.7 ms | 184.1 ms | -5.0 % |
 | 1x GS parser | 191.0 ms | 182.7 ms | -4.4 % |
+
+5. Flycast block layout (integration18, 2026-12-14). Flycast's cost model (core decoder / sh4_cycles):
+   - Every branch ends a block.
+   - With the MMU on, the first 3 memory operations of a block cost 5 cycles each; later ones cost their normal
+     issue cycles.
+   - So a branch costs little unless the block after it starts with loads or stores.
+   The hot kernels were reshaped so that a vertex's memory operations sit in as few blocks as possible. Same
+   operations in the same order; exact.
+   - Pass 3 k3 (`VU1N_P3K`, all `vu1n_p3k*`):
+     - Per call, C (6 pairs) and L lane 2 (2 pairs) go into the XF bank, and L3 lanes 0 / 1 into fr8 / fr11.
+     - The loop head loads n and L0-L2. The L and C stages then use pair moves (`fmov xdN,drM`), so the blocks between
+       the clamps have no memory operations.
+     - The records form (`p3kv`) stores the previous vertex's C word in the next iteration's head, behind its loads.
+       r0 = 0 the first time, which is a dead store to vertex 0's C word.
+     - The XF bank is scratch in batch_k: pass 2's skin already uses it, nothing keeps XMTRX across a batch, and KOS
+       saves both banks on a context switch.
+   - Pass 2 (non-library forms, all records):
+     - No branch from ST to the record's F word.
+     - The guard band becomes a flag (r2), tested at the vertex's end. The exit writes only the scratch record and
+       registers that the exit path drops.
+     - Fog = FTRC(fog x 16) clamped to [0, 4080] in integers, which equals FTRC(clamp(fog, 0, 255) x 16): x 16 is
+       exact, and FTRC saturates with NaN -> 0x80000000 -> 0.
+     - ADC is a masked OR.
+     - Per vertex, 14 block-start memory operations become 6.
+   - Pass 4 (`vu1n_ta_iv_s` / `_z`): the ZMIN test branches after the entry's stores, giving one block per entry (5
+     -> 3). The rare path recomputes rq, u and v as the loop does, sets z = 0 + ZMIN (exact), and rewrites the entry's
+     (y z) / (u v) pairs.
+   - vstress -DDC_VU1N_SPROF, b144 -> this, in ns/v for objects / 1x / 4x:
+
+     | Stage | b144 | This |
+     |---|---|---|
+     | Pass 2 | 915 / 899 / 891 | 880 / 864 / 857 |
+     | Pass 3 | 544 / 514 / 521 | 496 / 470 / 477 |
+     | Kick (pass 4 inside) | 1246 / 1244 / 1263 | 1231 / 1230 / 1249 |
+     | dc_vu1_run total | 3115 / 3777 / 3769 | 3018 / 3683 / 3676 |
+
+     The gains are below the cost model's estimate (pass 3: 7 block-start operations fewer, about 28 cycles, measured
+     9 cycles).
+   - Exactness:
+     - vstress TA word hash (test-only) + every counter equal to b144, all phases.
+     - tests/vu1/ta_iv_eq.c built for SH-4 (assembly converter, random packets incl. Q / z <= ZMIN, zero, negative,
+       NaN): 4,000 packets, 84,898 entries, 0 differing.
+     - meshview MV_TACMP: not run (wrap-up).
 
 Why 1 us per vertex is out of reach bit-exactly on flycast: the arithmetic alone is ~0.45 us in pass 2 (L), ~0.25 in
 pass 3, ~0.35 in pass 4 and ~0.2 for the UNPACK copies, about 1.25 us before skinning (S2 adds ~0.4) and the per-batch

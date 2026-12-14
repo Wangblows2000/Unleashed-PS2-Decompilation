@@ -8,8 +8,8 @@
 !   b1 b2 cs q, in and out) }; K: dc_vu1_native.c's K2 layout (native_sh4.s header), 8-byte aligned.
 ! iv 1 (dc_sd_p2_<v>v): out is the compact packet (dc_vu1.h "Compact packet": 32 B / vertex T Q S Z X Y RGBA F, the
 !   colour word as read: V4-8 USN).
-! Registers: fr0-3 clip / screen x y z w, fr4-8 temporaries (fr8 = 16.0), fr9 Q, fr10 FMIN, fr11 b1, fr12 b0, fr13 a1,
-!   fr14 a0, fr15 cull sign; r4 K cursor start, r5 K, r6 pos, r7 out, r8 count, r9 uv, r10 a2 bits, r11 b2 bits,
+! Registers: fr0-3 clip / screen x y z w (fr3 the clamped fog after Q), fr4-8 temporaries (fr8 = 16.0), fr9 Q, fr10 FMIN,
+!   fr11 b1, fr12 b0, fr13 a1, fr14 a0, fr15 cull sign; r4 K cursor start, r5 K, r6 pos, r7 out, r8 count, r9 uv, r10 a2 bits, r11 b2 bits,
 !   r12 K cursor, r13 0x8000, r14 col.  The fog clamps' blocks without memory ops, the ADC bit without a branch (flycast:
 !   a block's first 3 memory ops 5 cycles each with the MMU).
 .macro SD_P2 name, uv16, iv=0
@@ -94,7 +94,14 @@
 	fadd	fr8,fr2
 	fadd	fr9,fr3
 	fschg
-	! ---- Q = 1 / clip.w (VU DIV: |w| < FMIN -> +-MAXF)
+	! ---- Q = 1 / clip.w (VU DIV: |w| < FMIN -> +-MAXF); fog's K 37 / 38 / 39 (255) loaded first, so the blocks of
+	! the Q guard and of the fog clamps after it have no memory op (flycast)
+	mov	r4,r1
+	add	#120,r1
+	add	#12,r1
+	fmov.s	@r1+,fr7
+	fmov.s	@r1+,fr6
+	fmov.s	@r1,fr5
 	fmov	fr3,fr8
 	fabs	fr8
 	mov	#8,r0
@@ -112,6 +119,18 @@
 7:	fldi1	fr9
 	fdiv	fr3,fr9
 9:
+	! ---- fog = clamp(K38 + K37 * Q, 0, 255) into fr3 (clip.w not read after Q)
+	fmul	fr9,fr7
+	fmov	fr6,fr3
+	fadd	fr7,fr3
+	fldi0	fr4
+	fcmp/gt	fr4,fr3
+	bt	3f
+	fmov	fr4,fr3
+3:	fcmp/gt	fr3,fr5
+	bt	4f
+	fmov	fr5,fr3
+4:
 	! ---- ST = (uv * VF25 + VF24) * Q, Q, 0 (the V2 UNPACK's lane 3)
 .if \uv16
 	mov.w	@r9+,r0
@@ -184,21 +203,12 @@
 	fmul	fr9,fr2
 	fmov	@r12+,dr6
 	fadd	fr6,fr2
-	fmul	fr9,fr7
-	fmov	@r12+,dr4
-	fadd	fr4,fr7
+	add	#8,r12
 	fschg
 	fmov.s	@r12+,fr8
-	! ---- fog = clamp(fr7, 0, 255) (fr5 = 255)
-	fldi0	fr4
-	fcmp/gt	fr4,fr7
-	bt	3f
-	fmov	fr4,fr7
-3:	fcmp/gt	fr7,fr5
-	bt	4f
-	fmov	fr5,fr7
-4:	fmul	fr8,fr7
-	ftrc	fr7,fpul
+	! ---- F = FTOI4(fog)
+	fmul	fr8,fr3
+	ftrc	fr3,fpul
 	sts	fpul,r3
 	! ---- backface: t = ((a0 - b0) * (y - b1) - (x - b0) * (a1 - b1)) * cullsign, ADC when t >= FMIN
 	fneg	fr15
