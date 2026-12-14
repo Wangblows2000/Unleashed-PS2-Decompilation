@@ -121,6 +121,29 @@ uint32_t __wrap_DisplayerBase_vfunc01(DC_GFX_ARGS) {
     return r;
 }
 
+/* ---- character shadow pass: skinned silhouette draws (render state 0x10000) ----
+ * The render state word D_0089C934 (reset per mesh by func_00523900, the material setup ORs D_0089C938 into it) with
+ * bits 0x1C000 == 0x10000 selects the extruded-silhouette programs (8a6fabee 2-bone, ea11290f 1-bone; docs/VU1.md) in
+ * both skinned mesh draws: func_0052F570 (palette skins; called by 5233A0, 52C140, 52C2E0) and func_00522F20 (5233A0).
+ * Their batches draw with alpha test NEVER into the shadow render target, and the backend draws no alpha-test-NEVER
+ * state (gs_pvr.c build_full), so skipping the whole call changes no output. Each call only builds that mesh's
+ * packets (bone upload, program upload when the key changes, DMA REF) and caches the program key in D_0089C954; the
+ * cache keeps the key of the program still loaded, which stays right because the silhouette program is not uploaded
+ * either. The state word bits the calls set are reset with the next mesh. No caller reads their return value. The
+ * shadow target keeps its per-frame clear (a clear-only scene) and the ground pass samples it exactly as before. */
+#define D_RSTATE 0x0089C934u
+extern uint32_t __real_func_0052F570(DC_GFX_ARGS);
+extern uint32_t __real_func_00522F20(DC_GFX_ARGS);
+static inline int silhouette_state(void) { return (rd32(D_RSTATE) & 0x1C000u) == 0x10000u; }
+uint32_t __wrap_func_0052F570(DC_GFX_ARGS) {
+    if (silhouette_state()) { dc_gfx_stats.shadow_cut++; return 0; }
+    return __real_func_0052F570(DC_GFX_PASS);
+}
+uint32_t __wrap_func_00522F20(DC_GFX_ARGS) {
+    if (silhouette_state()) { dc_gfx_stats.shadow_cut++; return 0; }
+    return __real_func_00522F20(DC_GFX_PASS);
+}
+
 void dc_gfx_owner_report(void) {   /* called by dc_gfx_report (gs_pvr.c) when this file is linked */
     char b[DC_GFX_HIST * 32 + 8]; int n = 0;
     const uint32_t tf = hist_tframes ? hist_tframes : 1;

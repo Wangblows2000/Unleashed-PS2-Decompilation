@@ -1475,9 +1475,10 @@ dc_gfx_stats_t dc_gfx_stats;
 void dc_gfx_report(void) {
     const dc_gfx_stats_t *g = &dc_gfx_stats;
     printf("GFX: GS states: shadow drop %u blob %u, postfx drop %u | "
-           "displayer draws %u: particles drawn %u skipped %u, decor skipped %u\n",
+           "displayer draws %u: particles drawn %u skipped %u, decor skipped %u | silhouette mesh draws cut %u\n",
            (unsigned)(g->shadow_drop), (unsigned)(g->shadow_blob),
-           (unsigned)(g->postfx_drop), (unsigned)(g->disp), (unsigned)(g->part_drawn), (unsigned)(g->part_skip), (unsigned)(g->decor_skip));
+           (unsigned)(g->postfx_drop), (unsigned)(g->disp), (unsigned)(g->part_drawn), (unsigned)(g->part_skip), (unsigned)(g->decor_skip),
+           (unsigned)(g->shadow_cut));
     if (dc_gfx_owner_report) dc_gfx_owner_report();
 }
 static pvr_ptr_t blob_get(void) {
