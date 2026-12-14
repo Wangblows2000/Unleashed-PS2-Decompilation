@@ -62,6 +62,7 @@ build/obj/platform/dc_heapcfg.o: KOS_CFLAGS += $(if $(filter 1,$(HEAPLOG)),-DDC_
 build/obj/platform/dc_drawsub.o: KOS_CFLAGS += -ffp-contract=off
 build/obj/platform/dc_csdfast.o: KOS_CFLAGS += -ffp-contract=off
 build/obj/platform/dc_gamecut.o: KOS_CFLAGS += -ffp-contract=off
+build/obj/platform/dc_hkasample.o: KOS_CFLAGS += -ffp-contract=off
 # game-function natives == the translation, which gamelink builds with -ffp-contract=off -fno-math-errno (madd.s: product
 # rounded, then the add)
 build/obj/platform/dc_gamefast.o: KOS_CFLAGS += -ffp-contract=off -fno-math-errno
@@ -173,6 +174,9 @@ GAME_WRAPS += func_006BF8B8 func_006C4380 func_006C3450 func_006C5078
 # NN material setup native exact replacement (src/platform/dc_nnmat.c, host test th-nnmat): 0x52AF30 with its packet
 # entry / GIF tag / GS state / 0x51E4D0 leaves inline
 GAME_WRAPS += func_0052AF30
+# Havok animation sample-and-combine native exact replacement (src/platform/dc_hkasample.c, host test th-hkasample):
+# 0x543FF0 (stack-allocator blocks, pose / weight clears, reference-pose fill inline)
+GAME_WRAPS += func_00543FF0
 GAME_WRAPS += $(if $(filter 1,$(PROF)),func_00681890)   # PROF: strcmp callers of game code, "PROF SC" (src/prof/dc_prof.c)
 # EE scheduling across KOS waits (src/platform/dc_ps2k_thread.c, docs/ABI_AUDIT.md section 31): a token holder that
 # blocks in KOS (cold page-in, disc / DMA / RPC wait) is an EE interrupt window; a mutex wait hands the token on
@@ -441,6 +445,10 @@ test-host: th-cridtr
 th-nnmat:
 	sh tests/asm_c/test_nnmat.sh
 test-host: th-nnmat
+# Havok animation sample-and-combine native exact replacement (src/platform/dc_hkasample.c) == the translated original
+th-hkasample:
+	sh tests/asm_c/test_hkasample.sh
+test-host: th-hkasample
 # COLD.BIN pages (src/mem/dc_lzp.c, coldlz.c): synthetic in-place hazards, the last link's .cold image if built, mutants
 th-lzp:
 	sh tests/mem/lzp/host.sh $(wildcard build/COLD.plain)
