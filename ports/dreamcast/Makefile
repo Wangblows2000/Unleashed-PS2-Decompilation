@@ -26,12 +26,12 @@ SRCS   += $(if $(filter 1,$(PROF)),src/prof/dc_prof.c)
 # One profile (stock 16 MiB; the dev profile was removed 2026-12-09: +11 frames, no longer fits): -DDC_RELEASE compiles
 # out main.c's self-tests and boot diagnostics; the showcase and its dc_adx player (256 KiB bss) are not linked.
 SRCS   := $(filter-out src/showcase.c src/platform/dc_adx.c,$(SRCS))
-# EXPDISC=1: experimental slim disc I/O (experimental_disc/README.md): its dc_disc.c / cri_adxf_dc.c replace the
-# src/platform ones (synchronous reads on the caller's thread, no gdrom/queue, ReadNw completes before returning).
+# EXPDISC=1: experimental slim disc I/O (experimental_disc/README.md): its cri_adxf_dc.c replaces src/platform's
+# (ReadNw completes before returning, no inflate worker / read-ahead / busy boost, 2 MiB commands) + 32-sector streams.
 EXPDISC ?= 0
-EXPDISC_SRCS = experimental_disc/dc_disc.c experimental_disc/cri_adxf_dc.c
+EXPDISC_SRCS = experimental_disc/cri_adxf_dc.c
 ifeq ($(EXPDISC),1)
-SRCS   := $(filter-out src/platform/dc_disc.c src/platform/cri_adxf_dc.c,$(SRCS))
+SRCS   := $(filter-out src/platform/cri_adxf_dc.c,$(SRCS))
 endif
 OBJS    = $(patsubst src/%.c,build/obj/%.o,$(SRCS)) build/aica/sndfi_gen.o build/vmu/vmuicon_gen.o $(if $(filter 1,$(EXPDISC)),$(patsubst experimental_disc/%.c,build/obj/expdisc/%.o,$(EXPDISC_SRCS)))
 # SH4ZAM (MIT): third_party/sh4zam = the whole upstream tree (third_party/sync_sh4zam.sh, commit in sh4zam.UPSTREAM),

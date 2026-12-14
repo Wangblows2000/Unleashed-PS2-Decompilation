@@ -62,9 +62,9 @@ History: `git log`; PROGRESS.md for milestones; docs/ROADMAP_30FPS.md for the 30
 ## Experimental disc I/O (ports/dreamcast/experimental_disc, started 2026-12-14)
 - Goal: cut CPU spent on disc waits by replacing the PS2-shaped async path (gdrom reader thread + queue, adxf inflate
   worker, GetStat polling) with synchronous minimum-command reads on the caller's thread. Longer loads are accepted.
-- Status: README items 1-4 implemented (b187). b186 hung on hardware before the first frame: main busy-waiting on
-  dc_GetTimerSystemTime, all other threads blocked. b187 is built both with and without EXPDISC to see which change
-  causes it.
+- Status (b188): ADXF synchronous, with no inflate worker, read-ahead or busy boost; 2 MiB commands; 32-sector
+  streams. dc_disc keeps its `gdrom` thread: b186's threadless version hung on hardware before the first frame.
+  Build: `make dist EXPDISC=1`.
 - Previous status: first cut implemented (b186). Build with `make dist EXPDISC=1`; Deck: `tools/deck/deck.sh build TAG dist
   EXPDISC=1`. The default build is unchanged. Details and next steps: experimental_disc/README.md.
 - b185 reverted b182's everything-through-PVR-DMA change: it caused unbearable flicker on hardware. The AICA 32-bit
