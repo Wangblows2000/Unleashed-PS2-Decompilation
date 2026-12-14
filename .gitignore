@@ -1,5 +1,5 @@
 # --- Proprietary game data: NEVER commit ---
-/orig
+/orig/
 *.iso
 *.ISO
 *.BIN
@@ -28,16 +28,3 @@ __pycache__/
 # Bulk Ghidra exports regenerate from the ELF and contain decompiled game code at scale.
 # Only small, curated per-function samples under analysis/functions/ are committed.
 /analysis/exports/
-
-# --- Dreamcast port: proprietary extracted/converted assets & build output ---
-/ports/dreamcast/assets/extracted/
-/ports/dreamcast/assets/converted/
-/ports/dreamcast/build/
-/ports/dreamcast/build-*/
-*.elf
-*.cdi
-*.gdi
-/ports/dreamcast/assets/manifest.csv
-
-# agent worktrees (full repo copies): searches from the repo root must not walk them (HDD saturation, 2026-12-13)
-/.claude/worktrees/

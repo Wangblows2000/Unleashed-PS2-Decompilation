@@ -1,1 +1,0 @@
-# empty since memory plan item 6 (2026-12-13): src/mem/hot.txt is the exact resident set (tests/mem/covphase.py --hot)
