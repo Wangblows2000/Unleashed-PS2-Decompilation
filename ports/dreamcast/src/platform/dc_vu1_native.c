@@ -523,7 +523,83 @@ AI int ta_direct(dc_vu1_t *v, uint32_t ta, uint32_t n, uint32_t batch) {   /* in
 #endif
     return 1;
 }
+/* ---- the compact packet (dc_vu1.h): ta_run / ta_direct on dc_sd.c's records (dc_vu1_ta.h) instead of the GIF packet ---- */
+AI float iv_zf(const uint32_t *e) { return (float)(int32_t)(((e[DC_IV_Z] >> 4) & 0xFFFFFF) >> 1) * 2.0f; }   /* ta_zf */
+typedef struct { dc_vu1_ta_t *k; const uint32_t *tag, *iv; uint32_t n, batch; } ta_iv_arg_t;
+/* ta_run (caller FPSCR) for a strip packet given as iv; tag + 4: its GIF packet with only the last vertex written
+ * (begin's off-target answer, end and fb_keep read that one) */
+static int ta_iv_run(void *p) {
+    const ta_iv_arg_t *a = (const ta_iv_arg_t *)p;
+    dc_vu1_ta_t *k = a->k;
+    const uint32_t n = a->n, *iv = a->iv, *g = a->tag + 4;
+    const uint32_t fo = fb_open;
+    uint32_t npos = 0, ndraw = 0, ilo = 0, ihi = 0, amin = 255; float qlo = 0.0f, qhi = 0.0f;
+    for (uint32_t i = 0; i < n; i++) {
+        const uint32_t *e = iv + 8 * i;
+        const uint32_t av = e[DC_IV_C] >> 24;
+        if (av < amin) amin = av;
+        const float q = vu_u2f(e[DC_IV_Q]);
+        if (q > 0.0f) {
+            if (!npos++) { qlo = qhi = q; ilo = ihi = i; }
+            else if (q < qlo) { qlo = q; ilo = i; }
+            else if (q > qhi) { qhi = q; ihi = i; }
+        }
+        ndraw += i >= 2 && !IV_ADC(e);
+    }
+    k->npos = npos; k->ndraw = ndraw; k->amin = amin;
+    bf_note(n - 2, n - 2 - ndraw);
+    if (npos) { k->qlo = qlo; k->zlo = iv_zf(iv + 8 * ilo); k->qhi = qhi; k->zhi = iv_zf(iv + 8 * ihi); }
+    if (__builtin_expect(fo, 0)) {   /* the open batch: a strip one (next joins only its own tag words, never a fan's) */
+        if (gs_pvr_vu_next(a->tag, k)) {
+#if DC_VU1_TA_SBATCH
+            dc_vu1n_ta_conv(k, iv, n, 1); fb_keep(g, n);
 #endif
+            return 1;
+        }
+        fb_end(NULL);
+    }
+    k->fan = 0;
+    {
+        const int b = gs_pvr_vu_begin(a->tag, k);
+        if (!b) return 0;
+        if (b == 2) { ta_offc++; return 1; }
+    }
+    dc_vu1n_ta_conv(k, iv, n, 0);
+#if DC_VU1_TA_SBATCH
+    if (a->batch) { fb_keep(g, n); fb_open = 1; return 1; }
+#endif
+    gs_pvr_vu_end(k, g, n);
+    return 1;
+}
+#endif
+/* dc_vu1.h: the compact packet as kick's direct TA attempt (ta_direct) */
+int dc_vu1n_ta_iv_on(void) {
+#if DC_VU1_TA
+    return dc_vu1_ta_on && gs_pvr_vu_begin;
+#else
+    return 0;
+#endif
+}
+int dc_vu1n_ta_iv(dc_vu1_t *v, uint32_t tagqw, const uint32_t *iv, uint32_t n) {
+#if DC_VU1_TA
+    if (!(dc_vu1_ta_on && gs_pvr_vu_begin)) return 0;
+#if DC_VU1_TA_SBATCH
+    const uint32_t batch = gs_pvr_vu_next != 0;
+#else
+    const uint32_t batch = 0;
+#endif
+    dc_vu1_ta_t k __attribute__((aligned(32)));
+    const ta_iv_arg_t a = { batch ? &fb_k : &k, v->mem[tagqw].u, iv, n, batch };
+    if (!dc_vu1_caller_fp(ta_iv_run, (void *)&a)) return 0;
+    dc_vu1_stats.xgkick++; dc_vu1_stats.ta_direct++;
+#if defined(DC_VU1_PROF) && defined(DC_VU_SH4)
+    dc_vu1_prof_direct(n);
+#endif
+    return 1;
+#else
+    (void)v; (void)tagqw; (void)iv; (void)n; return 0;
+#endif
+}
 
 /* library-path time split (profile builds, -DDC_VU1_PROF on SH-4): 0 pass 2 + 3 in C, 1 lib_emit (triangle loop, pieces,
  * clipper, kicks), 2 lib_clip (with its fan's XGKICK), 3 the piece / empty kicks of lib_emit */
@@ -1827,6 +1903,46 @@ int dc_vu1n_sd_drop(dc_vu1_t *v, uint32_t top, uint32_t n) {   /* post_drop on t
     return post_drop(v->mem, top, v->mem[top + 112].u, &v->mem[top + 113], n);
 #else
     (void)v; (void)top; (void)n; return 0;
+#endif
+}
+#if DC_VU1_TA
+/* xy_out / all_adc / q_in on the compact packet */
+AI int xy_out_iv(const uint32_t *iv, const uint32_t n, const float *r) {
+    const int32_t x0 = (int32_t)(r[0] * 16.0f), x1 = (int32_t)(r[1] * 16.0f), y0 = (int32_t)(r[2] * 16.0f), y1 = (int32_t)(r[3] * 16.0f);
+    uint32_t a = 15;
+    for (uint32_t i = 0; i < n && a; i++) {
+        const int32_t X = (int32_t)iv[8 * i + DC_IV_X], Y = (int32_t)iv[8 * i + DC_IV_Y];
+        a &= (uint32_t)(X < x0) | (uint32_t)(X > x1) << 1 | (uint32_t)(Y < y0) << 2 | (uint32_t)(Y > y1) << 3;
+    }
+    return a != 0;
+}
+AI int all_adc_iv(const uint32_t *iv, const uint32_t n) {
+    if (n < 3) return 0;
+    uint32_t a = 0x8000;
+    for (uint32_t i = 2; i < n && a; i++) a &= iv[8 * i + DC_IV_F];
+    return a != 0;
+}
+AI int q_in_iv(const uint32_t *iv, const uint32_t n, const float *r) {
+    const float lo = r[4], hi = r[5];
+    for (uint32_t i = 0; i < n; i++) { const float q = vu_u2f(iv[8 * i + DC_IV_Q]); if (q > 0.0f && !(q > lo && q < hi)) return 0; }
+    return 1;
+}
+#endif
+int dc_vu1n_sd_drop_iv(dc_vu1_t *v, uint32_t top, const uint32_t *iv, uint32_t n) {   /* post_drop, tag at TOP+112 */
+#if DC_VU1_TA
+    dc_vq_t *const m = v->mem;
+    const uint32_t *const tag = m[top + 112].u;
+    if (!(n >= 3 && rx_on(m) && !kc_hit(top + 112, top + 112 + 3 * n))) return 0;
+    const float *r = win_pre(tag);
+    if (!(r && (xy_out_iv(iv, n, r) || all_adc_iv(iv, n)))) return 0;
+    vwin_t w;
+    if (!win_now(tag, &w)) return 0;
+    const int xo = xy_out_iv(iv, n, w.r), bf = !xo && all_adc_iv(iv, n);
+    if (!((xo || bf) && q_in_iv(iv, n, w.r))) return 0;
+    if (xo) dc_vu1_stats.native_cull++; else { dc_vu1_stats.cull_bf++; dc_vu1_stats.cull_bf_tris += n - 2; }
+    return 1;
+#else
+    (void)v; (void)top; (void)iv; (void)n; return 0;
 #endif
 }
 int dc_vu1n_sd_libcull(dc_vu1_t *v, uint32_t top, const float (*cq)[4], const uint32_t *oc, uint32_t n, uint32_t front,

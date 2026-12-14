@@ -63,7 +63,11 @@ sdtest_ta: $(B)/sdcmp_off_ta $(B)/sdcmp_on_ta
 	  $(B)/sdcmp_off_ta $$c $(B)/sd/$$n.toff -o; \
 	  $(B)/sdcmp_on_ta $$c $(B)/sd/$$n.ton -o; \
 	  $(B)/sdcmp_on_ta -c $(B)/sd/$$n.toff $(B)/sd/$$n.ton; \
-	  echo "sdtest_ta $$n: SD == per-code path with the direct TA path (full and small drawn area, off-target meshes)"; \
+	  case $$n in *close*|*turn*) r="";; *) r=", refusals"; \
+	    $(B)/sdcmp_off_ta $$c $(B)/sd/$$n.toff -r; \
+	    $(B)/sdcmp_on_ta $$c $(B)/sd/$$n.ton -r; \
+	    $(B)/sdcmp_on_ta -c $(B)/sd/$$n.toff $(B)/sd/$$n.ton;; esac; \
+	  echo "sdtest_ta $$n: SD == per-code path with the direct TA path (full and small drawn area, off-target meshes$$r)"; \
 	done; rm -f $(B)/sd/*.toff $(B)/sd/*.ton
 .PHONY: sdtest sdtest_ta
 
@@ -106,7 +110,17 @@ $(SV)/c_%.o: $(B)/meshes/%.vmc
 	kos-cc -c $(SV)/c_$*.S -o $@
 $(B)/sh4/sdview_%.elf: $(SV)/sdview.o $(SV)/vmc.o $(SV)/dc_vu1.o $(SV)/native.o $(SV)/native2.o $(SV)/native_sh4.o $(SV)/sd.o $(SV)/sd_sh4.o $(SV)/c_%.o $(SVGEN)
 	kos-cc -o $@ $^ -lm
-sdview: $(B)/sh4/sdview_dr.elf $(B)/sh4/sdview_corpus.elf $(B)/sh4/sdview_corpus_nc.elf $(B)/sh4/sdview_corpus_turn.elf
+# the direct TA path on (tests/vu1/ta_stub.c, 16384-entry pool): SD's compact packets on SH-4
+$(SV)/sdview_ta.o: tests/vu1/sdview.c $(SDDEP) tests/vu1/vmc.h
+	@mkdir -p $(SV)
+	kos-cc $(SVCFL) -DSD_TA -c $< -o $@
+$(SV)/ta_stub.o: tests/vu1/ta_stub.c $(VU1_SRC)/dc_vu1_ta.h
+	@mkdir -p $(SV)
+	kos-cc $(SVCFL) -DTA_STUB_POOL=16384 -c $< -o $@
+$(B)/sh4/sdviewta_%.elf: $(SV)/sdview_ta.o $(SV)/ta_stub.o $(SV)/vmc.o $(SV)/dc_vu1.o $(SV)/native.o $(SV)/native2.o $(SV)/native_sh4.o $(SV)/sd.o $(SV)/sd_sh4.o $(SV)/c_%.o $(SVGEN)
+	kos-cc -o $@ $^ -lm
+sdview: $(B)/sh4/sdview_dr.elf $(B)/sh4/sdview_corpus.elf $(B)/sh4/sdview_corpus_nc.elf $(B)/sh4/sdview_corpus_turn.elf \
+        $(B)/sh4/sdviewta_dr.elf $(B)/sh4/sdviewta_corpus_nc.elf
 .PHONY: sdview
 .SECONDARY:
 # the direct TA strip convert from compact records vs the GIF-word convert it replaced (tests/vu1/ta_iv_eq.c; host C paths)

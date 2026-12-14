@@ -461,7 +461,16 @@ Prelit mesh batches (c7a466da, d8dd38e2) skip the UNPACK copies and dc_vu1_run: 
   hand-back limits (n <= 35 / 26, packet below 1024) are checked first.  Host corpora: `corpus_nc.vmc` /
   `corpus_em.vmc` (mesh_corpus.py --state 0x2000 / 0x10), `corpus_turn.vmc` (--dist 1.2 --turn 2.0: most batches
   behind the camera, the rest near-plane); rules in tests/vu1/sd.mk.
-- Not written: VU memory [TOP, TOP+2+3n) (the batch input; read by nothing after the program).
+- Compact packet (dc_vu1.h "Compact packet"; the direct TA path on, prelit P batches every w inside and not in library
+  mode, no-clip 6acba9e3 / c515657b; USN colour, a strip tag with NLOOP n >= 3, no cached constant under the packet):
+  the pass writes 8 words per vertex (T Q S Z X Y RGBA F, the TA conversion's FMOV.D pairs; sd_sh4.s `*v` variants)
+  instead of the 12-word GIF packet; batch_k's post-pass drop and `dc_vu1n_ta_iv` (ta_run's scan, begin / next,
+  `dc_vu1n_ta_conv`, end on it) take it with the tag at TOP+112 and only the last vertex's GIF words at
+  TOP+113+3(n-1) (gs_pvr's GS registers: off-target answer, end, the strip batch's kept vertex; the tails' VF16).  The
+  TA refusing it: the GIF packet is written from it (dc_vu1_iv_gif) and the batch goes on as after a refused attempt.
+  Counter `VU1SD: compact packets`.
+- Not written: VU memory [TOP, TOP+2+3n) (the batch input; read by nothing after the program); compact batches taken
+  or dropped: [TOP+113, TOP+110+3n) (their packet; sdcmp masks it).
 - Counters: `VU1SD:` lines (dc_vu1_report): matched, taken (vertices, culled, near-plane batches and their clipped
   triangles, all-behind batches and their vertices, off-target batches), declined entry / shape / const / near / xy;
   skinned, lit and no-clip / env taken (vertices), declined.
@@ -470,13 +479,18 @@ Prelit mesh batches (c7a466da, d8dd38e2) skip the UNPACK copies and dc_vu1_run: 
   dc_vu1_vif1_run without and with dc_sd.o: GIF stream, VU1 registers, counters and VU1 memory outside the SD input
   identical per mesh, also with that input poisoned (0x7F7F03FF) after every taken batch (shape S: also before the
   kernel runs).  `sdtest_ta`: the same with tests/vu1/ta_stub.c (gs_pvr_vu_* over a RAM pool, gs_pvr.c's strip EOL
-  rule) and the direct TA path on, full window, a small one (drops) and every third mesh off-target (-o: begin 2,
-  the off query consumes): TA entries + call sequence identical; after
+  rule) and the direct TA path on, full window, a small one (drops), every third mesh off-target (-o: begin 2, the off
+  query consumes; the stub hashes the last vertex's GS registers as gs_pvr reads them) and begin refusing packets with
+  ndraw % 3 == 1 (-r, a function of the packet as gs_pvr's refusals are; not on the close / turn corpora: SD's
+  near-plane packet joins the library's pieces, so a per-packet rule answers it differently, and a batch SD declines
+  after a refused attempt (xy, near) asks begin once more, which gs_pvr answers the same way without effect):
+  TA entries + call sequence identical; after
   a near-plane batch the TA entries (and registers, memory) are compared, not the GIF / call sequence.  Mutants
   caught (an XYZF2 bit, VF28.z, VI6; the near interpolation; shape S reading TOP).  The corpora never enable the
   clipper's winding cull (mem[506].z = 0): that branch is near_fast's code, untested here.  vif1run_mesh (code == run == b100), vif1run_eq, mpg_eq, unpack_eq identical to b100 (SD not
   linked there).  SH-4: `make -f tests/vu1/sd.mk sdview` (tests/vu1/sdview.c, flycast): per mesh SD asm vs SD C vs
-  the per-code path from the same VU1 state (GIF, registers; memory asm vs C) and kick ns/v.
+  the per-code path from the same VU1 state (GIF, registers; memory asm vs C) and kick ns/v; `sdviewta_*`: the same
+  with the stub linked and the direct TA path on (the compact packets; TA entries + call sequence compared too).
 
 ### Relaxed guard band and off-target packets (2026-12-13, i10; approved visual cuts, game path only)
 With the direct TA path on (`rx_on`: `dc_vu1_ta_on`, gs_pvr.c linked, the program's clipping on: mem[220].x & mem[221].x),

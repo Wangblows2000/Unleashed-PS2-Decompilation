@@ -6,10 +6,12 @@
 ! void dc_sd_p2_<v>(dc_sd_p2_t *a): a = { 0 K, 4 pos (V3-32, 12 B / vertex), 8 uv (PI: V2-16 signed, 4 B, ITOF12;
 !   P: V2-32, 8 B), 12 out (GIF vertex 0, 48 B / vertex), 16 n, 20 col (V4-8, 4 B), 24 -, 28 -, 32 h[8] (a0 a1 a2 b0
 !   b1 b2 cs q, in and out) }; K: dc_vu1_native.c's K2 layout (native_sh4.s header), 8-byte aligned.
+! iv 1 (dc_sd_p2_<v>v): out is the compact packet (dc_vu1.h "Compact packet": 32 B / vertex T Q S Z X Y RGBA F, the
+!   colour word as read: V4-8 USN).
 ! Registers: fr0-3 clip / screen x y z w, fr4-8 temporaries (fr8 = 16.0), fr9 Q, fr11 b1, fr12 b0, fr13 a1, fr14 a0,
 !   fr15 cull sign; r4 K cursor start, r5 K, r6 pos, r7 out, r8 count, r9 uv, r10 a2 bits, r11 b2 bits, r12 K cursor,
 !   r13 0x8000, r14 col.
-.macro SD_P2 name, uv16
+.macro SD_P2 name, uv16, iv=0
 	.text
 	.align 5
 	.global \name
@@ -131,14 +133,24 @@
 	fmul	fr9,fr5
 	fschg
 	mov	r7,r1
+.if \iv
+	add	#12,r1
+	fmov.s	fr4,@-r1
+	fmov.s	fr9,@-r1
+	fmov.s	fr5,@-r1
+.else
 	add	#12,r1
 	fmov.s	fr9,@-r1
 	fmov.s	fr5,@-r1
 	fmov.s	fr4,@-r1
 	mov	#0,r2
 	mov.l	r2,@(12,r7)
+.endif
 	! ---- RGBAQ: the four colour bytes zero-extended
 	mov.l	@r14+,r0
+.if \iv
+	mov.l	r0,@(24,r7)
+.else
 	extu.b	r0,r1
 	mov.l	r1,@(16,r7)
 	shlr8	r0
@@ -149,6 +161,7 @@
 	mov.l	r1,@(24,r7)
 	shlr8	r0
 	mov.l	r0,@(28,r7)
+.endif
 	! ---- screen x y (z below); the constants as FMOV.D pairs into DR6 (DR4 for the last), the operations as one
 	! constant at a time (FPSCR.SZ = 1 throughout); K 28-33 (w and the guard band) skipped
 	fschg
@@ -206,18 +219,34 @@
 	fmul	fr8,fr4
 	ftrc	fr4,fpul
 	sts	fpul,r0
+.if \iv
+	mov.l	r0,@(16,r7)
+.else
 	mov.l	r0,@(32,r7)
+.endif
 	fmov	fr1,fr4
 	fmul	fr8,fr4
 	ftrc	fr4,fpul
 	sts	fpul,r0
+.if \iv
+	mov.l	r0,@(20,r7)
+.else
 	mov.l	r0,@(36,r7)
+.endif
 	fmov	fr2,fr4
 	fmul	fr8,fr4
 	ftrc	fr4,fpul
 	sts	fpul,r0
+.if \iv
+	mov.l	r0,@(12,r7)
+.else
 	mov.l	r0,@(40,r7)
+.endif
+.if \iv
+	mov.l	r3,@(28,r7)
+.else
 	mov.l	r3,@(44,r7)
+.endif
 	! ---- cull history: b = a, a = (x, y, z)
 	fmov	fr14,fr12
 	fmov	fr13,fr11
@@ -226,7 +255,11 @@
 	mov	r10,r11
 	flds	fr2,fpul
 	sts	fpul,r10
+.if \iv
+	add	#32,r7
+.else
 	add	#48,r7
+.endif
 	dt	r8
 	bt	.Ldone\@
 	bra	.Lloop\@
@@ -258,15 +291,18 @@
 .endm
 	SD_P2 _dc_sd_p2_PI, 1
 	SD_P2 _dc_sd_p2_P, 0
+	SD_P2 _dc_sd_p2_PIv, 1, 1
+	SD_P2 _dc_sd_p2_Pv, 0, 1
 ! No-clip prelit batch (6acba9e3 / c515657b, dc_vu1_native2.c nc_batch with sb): per vertex the input written to VU
 ! memory as the UNPACKs write it (pos x y z 0; RGBA bytes zero-extended; uv V2-16 sign-extended / V2-32, lanes 2 3 = 0)
 ! and the packet: c = MVP * (pos, 1) (lanes in pairs, ((k0 x + k1 y) + k2 z) + k3), Q = 1 / c.w (VU DIV), RGBAQ = the
 ! colour words, F = min(max(fa + fb * Q, 0), 255), ST = (uv (PI: ITOF12) * Q, Q, w27), XYZF2 = FTOI4(c.xyz * Q, F).
 ! void dc_sd_nc_<v>(dc_sd_nc_t *a): a = { 0 KP (MVP pairs, 8-byte aligned), 4 pos, 8 uv, 12 out (packet vertex 0),
 !   16 n, 20 col, 24 in (VU memory TOP+2), 28 c (fa fb 255 16 FMIN MAXF 2^-12 w27), 32 r[8] (out: Q X Y Z F S T) }.
+!   iv 1 (dc_sd_nc_<v>v): out is the compact packet (dc_vu1.h "compact packet"), the input as above.
 ! Registers: fr0-3 clip, fr4-6 pos, fr7-9 temporaries, fr10 Q, fr11 S, fr12 16.0, fr13 T; r5 KP, r6 pos, r7 out,
 !   r8 count, r9 uv, r10 in, r11 w27, r12 KP cursor, r13 c, r14 col.
-.macro SD_NC name, uv16
+.macro SD_NC name, uv16, iv=0
 	.text
 	.align 5
 	.global \name
@@ -360,6 +396,19 @@
 9:
 	! ---- colour: the four bytes zero-extended into the input and RGBAQ
 	mov.l	@r14+,r0
+.if \iv
+	mov.l	r0,@(24,r7)
+	extu.b	r0,r1
+	mov.l	r1,@(16,r10)
+	shlr8	r0
+	extu.b	r0,r1
+	mov.l	r1,@(20,r10)
+	shlr8	r0
+	extu.b	r0,r1
+	mov.l	r1,@(24,r10)
+	shlr8	r0
+	mov.l	r0,@(28,r10)
+.else
 	extu.b	r0,r1
 	mov.l	r1,@(16,r10)
 	mov.l	r1,@(16,r7)
@@ -374,6 +423,7 @@
 	shlr8	r0
 	mov.l	r0,@(28,r10)
 	mov.l	r0,@(28,r7)
+.endif
 	! ---- uv into the input (lanes 2 3 zero) and S T
 .if \uv16
 	mov.w	@r9+,r0
@@ -420,11 +470,18 @@
 	fmul	fr10,fr11
 	fmul	fr10,fr13
 	mov	r7,r1
+.if \iv
+	add	#12,r1
+	fmov.s	fr11,@-r1
+	fmov.s	fr10,@-r1
+	fmov.s	fr13,@-r1
+.else
 	add	#12,r1
 	fmov.s	fr10,@-r1
 	fmov.s	fr13,@-r1
 	fmov.s	fr11,@-r1
 	mov.l	r11,@(12,r7)
+.endif
 	! ---- XYZF2 = FTOI4(c.xyz * Q, F) (FTRC: saturating)
 	fmul	fr10,fr0
 	fmul	fr10,fr1
@@ -433,23 +490,43 @@
 	fmul	fr12,fr8
 	ftrc	fr8,fpul
 	sts	fpul,r0
+.if \iv
+	mov.l	r0,@(16,r7)
+.else
 	mov.l	r0,@(32,r7)
+.endif
 	fmov	fr1,fr8
 	fmul	fr12,fr8
 	ftrc	fr8,fpul
 	sts	fpul,r0
+.if \iv
+	mov.l	r0,@(20,r7)
+.else
 	mov.l	r0,@(36,r7)
+.endif
 	fmov	fr2,fr8
 	fmul	fr12,fr8
 	ftrc	fr8,fpul
 	sts	fpul,r0
+.if \iv
+	mov.l	r0,@(12,r7)
+.else
 	mov.l	r0,@(40,r7)
+.endif
 	fmov	fr7,fr8
 	fmul	fr12,fr8
 	ftrc	fr8,fpul
 	sts	fpul,r0
+.if \iv
+	mov.l	r0,@(28,r7)
+.else
 	mov.l	r0,@(44,r7)
+.endif
+.if \iv
+	add	#32,r7
+.else
 	add	#48,r7
+.endif
 	add	#48,r10
 	dt	r8
 	bt	.Lndone\@
@@ -479,3 +556,5 @@
 .endm
 	SD_NC _dc_sd_nc_PI, 1
 	SD_NC _dc_sd_nc_P, 0
+	SD_NC _dc_sd_nc_PIv, 1, 1
+	SD_NC _dc_sd_nc_Pv, 0, 1

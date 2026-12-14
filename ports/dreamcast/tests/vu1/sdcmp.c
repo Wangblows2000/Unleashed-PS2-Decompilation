@@ -66,6 +66,9 @@ static void taken(uint32_t top, uint32_t n) {
 }
 #endif
 
+#ifdef DC_SD_TEST
+static void ivh(uint32_t lo, uint32_t hi) { for (uint32_t i = lo; i < hi && i < 1024; i++) mask[i] = 1; }   /* compact batches */
+#endif
 static int compare(const char *fa, const char *fb) {
     FILE *a = fopen(fa, "rb"), *b = fopen(fb, "rb");
     if (!a || !b) { perror("open"); return 2; }
@@ -126,6 +129,7 @@ int main(int argc, char **argv) {
             memcpy(ta_stub_win, w, sizeof w);
         }
         else if (!strcmp(argv[i], "-o")) offm = 1;   /* every third mesh drawn off-target (begin 2, the off query) */
+        else if (!strcmp(argv[i], "-r")) { extern int ta_stub_refuse; ta_stub_refuse = 1; }   /* begin refuses some packets */
 #endif
     }
     FILE *f = fopen(argv[1], "rb"); if (!f) { perror(argv[1]); return 2; }
@@ -138,6 +142,7 @@ int main(int argc, char **argv) {
     if (vmc_open(&v, blob, (uint32_t)sz)) { fprintf(stderr, "bad corpus\n"); return 2; }
 #ifdef DC_SD_TEST
     dc_sd_taken_hook = taken;
+    dc_sd_iv_hook = ivh;
 #endif
     dc_vu1_init(); memset(dc_vu1.mem, 0, sizeof dc_vu1.mem);
     static rec_t r;

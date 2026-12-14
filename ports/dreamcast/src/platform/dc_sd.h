@@ -42,13 +42,15 @@ void dc_sd_report(void) __attribute__((weak));                     /* "VU1SD:" c
  * near = taken batches with a vertex outside (VF16.w, VF17.w) (the near-plane path), polys = their clipped triangles;
  * s_* / l_* / v_* = shape S (skinned) / L (lit) / VU-memory (no-clip, env) batches taken / their
  * vertices / declined; behind / b_verts = prelit batches with every vertex behind (the library's early exit; not in
- * taken); off = prelit batches the off-target query consumed (not in taken) */
+ * taken); off = prelit batches the off-target query consumed (not in taken); iv / iv_verts = taken batches sent as the
+ * compact packet (dc_vu1.h) that the direct TA path took or that were dropped (their GIF packet never written) */
 typedef struct {
     uint32_t matched, taken, d_entry, d_shape, off, d_const, d_near, d_xy, culled, verts, near, polys, s_taken, s_verts, s_declined,
-             l_taken, l_verts, l_declined, v_taken, v_verts, v_declined, behind, b_verts;
+             l_taken, l_verts, l_declined, v_taken, v_verts, v_declined, behind, b_verts, iv, iv_verts;
 } dc_sd_stats_t;
 extern dc_sd_stats_t dc_sd_stats;
 #ifdef DC_SD_TEST
 extern void (*dc_sd_taken_hook)(uint32_t top, uint32_t n);         /* tests: after every taken batch */
+extern void (*dc_sd_iv_hook)(uint32_t lo, uint32_t hi);            /* tests: qwords [lo, hi) a compact batch left unwritten */
 #endif
 #endif

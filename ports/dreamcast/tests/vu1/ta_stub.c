@@ -10,7 +10,10 @@
 #include "dc_vu1_ta.h"
 
 #define CH 8                              /* entries per pool chunk */
-#define POOL (1u << 20)                   /* entries */
+#ifndef TA_STUB_POOL
+#define TA_STUB_POOL (1u << 20)
+#endif
+#define POOL TA_STUB_POOL                 /* entries (SH-4 sdview: smaller, reset per run) */
 static uint32_t pool[POOL * 8] __attribute__((aligned(32)));
 static uint32_t used, committed;          /* entries: chunk starts at multiples of CH */
 static uint8_t c8[256], alut[256];
@@ -24,6 +27,8 @@ float ta_stub_win[6] = { 2048.0f - 320.0f - 2.0f, 2048.0f + 320.0f + 2.0f, 2048.
 int ta_stub_win_on = 1;
 int ta_stub_off;                          /* the draw state off-target (sdcmp -o: per mesh): begin 2, off 1, window /
                                            * next refused */
+int ta_stub_refuse;                       /* sdcmp -r: begin refuses packets with ndraw % 3 == 1 (as gs_pvr's refusals:
+                                           * a function of the packet and state, so a retry gets the same answer) */
 static uint32_t seqh = 2166136261u;
 static void seq(uint32_t x) { seqh = (seqh ^ x) * 16777619u; }
 
@@ -44,9 +49,17 @@ static int tag_ok(const uint32_t *tag) {
 }
 int gs_pvr_vu_begin(const uint32_t *tag, dc_vu1_ta_t *k) {
     if (!inited) init();
-    if (!tag_ok(tag) || used + 3 * (tag[0] & 0x7FFF) + 16 > POOL) { ta_stub_calls[1]++; seq(0xB0); return 0; }
+    if (!tag_ok(tag) || used + 3 * (tag[0] & 0x7FFF) + 16 > POOL || (ta_stub_refuse && k->ndraw % 3 == 1)) {
+        ta_stub_calls[1]++; seq(0xB0); return 0;
+    }
     ta_stub_eol();
-    if (ta_stub_off) { seq(0xB2); seq(tag[0]); seq(tag[1]); return 2; }
+    if (ta_stub_off) {                    /* gs_pvr's off-target answer takes the GS registers from the packet's last
+                                           * vertex after the tag (vu_last_regs(tag + 4, n)) */
+        seq(0xB2); seq(tag[0]); seq(tag[1]);
+        const uint32_t *w = tag + 4 + 12 * ((tag[0] & 0x7FFF) - 1);
+        for (int i = 0; i < 12; i++) seq(w[i]);
+        return 2;
+    }
     ta_stub_calls[0]++; seq(0xB1); seq(tag[0]); seq(tag[1]); seq(k->npos); seq(k->ndraw); seq(k->amin);
     if (k->npos) { uint32_t u; memcpy(&u, &k->qlo, 4); seq(u); memcpy(&u, &k->qhi, 4); seq(u); memcpy(&u, &k->zlo, 4); seq(u); memcpy(&u, &k->zhi, 4); seq(u); }
     fill(k);
@@ -96,6 +109,9 @@ int gs_pvr_vu_window(const uint32_t *tag, float *r) {
     memcpy(r, ta_stub_win, sizeof ta_stub_win);
     return 1;
 }
+const uint32_t *ta_stub_pool(uint32_t *nent) { *nent = committed; return pool; }   /* sdview diagnostics */
+/* sdview: an empty pool and call sequence (per run) */
+void ta_stub_reset(void) { used = committed = 0; open_ = 0; open_last = NULL; seqh = 2166136261u; }
 /* FNV of every committed entry word and the call sequence */
 uint32_t ta_stub_hash(uint32_t *nent) {
     ta_stub_eol();

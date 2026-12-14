@@ -53,6 +53,10 @@ extern void dc_vu1n_kick(dc_vu1_t *v, uint32_t tagqw, uint32_t n) __attribute__(
  * every w is inside and x / y may be beyond the guard band (the PVR clips at the tile edges); 1 = taken, 0 = not
  * (TA off, clipping off, refused: nothing changed).  Weak: never taken without it. */
 extern int dc_vu1n_kick_relaxed(dc_vu1_t *v, uint32_t tagqw, uint32_t n) __attribute__((weak));
+/* dc_vu1_native.c (dc_vu1.h "Compact packet"): weak, never taken without it */
+extern int dc_vu1n_ta_iv(dc_vu1_t *v, uint32_t tagqw, const uint32_t *iv, uint32_t n) __attribute__((weak));
+extern int dc_vu1n_ta_iv_on(void) __attribute__((weak));
+extern void dc_vu1n_xgkick(dc_vu1_t *v, uint32_t addr) __attribute__((weak));
 
 AI float itof12(float x) { return (float)(int32_t)vu_f2u(x) * 0.000244140625f; }
 AI float vmax0(float a) { return a > 0.0f ? a : 0.0f; }
@@ -159,10 +163,13 @@ typedef struct {
     const float *K; const uint32_t *pos, *uv; dc_vq_t *out; uint32_t n; const uint32_t *col; dc_vq_t *in; const float *c;
     float r[8];
 } dc_sd_nc_t;
-void dc_sd_nc_PI(dc_sd_nc_t *a); void dc_sd_nc_P(dc_sd_nc_t *a);
+void dc_sd_nc_PI(dc_sd_nc_t *a); void dc_sd_nc_P(dc_sd_nc_t *a); void dc_sd_nc_PIv(dc_sd_nc_t *a); void dc_sd_nc_Pv(dc_sd_nc_t *a);
 #endif
-/* sb (SH-4, prelit only): the batch from its VIF streams (dc_vu1n_sd_nc), else VU memory at TOP */
-AI int nc_batch(dc_vu1_t *v, const uint32_t pc, const uint32_t cont, const int fl, const dc_sd_batch_t *const sb) {
+/* sb (SH-4, prelit only): the batch from its VIF streams (dc_vu1n_sd_nc), else VU memory at TOP; ivb (prelit, USN
+ * colour: dc_vu1n_sd_nc): the compact packet there when the direct TA path can take it (-2: taken, the GIF packet
+ * not written: TOP+112 holds the tag and the last vertex only) */
+AI int nc_batch(dc_vu1_t *v, const uint32_t pc, const uint32_t cont, const int fl, const dc_sd_batch_t *const sb,
+                uint32_t *const ivb) {
     if (pc != 47 && pc != cont) return 0;
     dc_vq_t *const m = v->mem;
     const uint32_t t16 = v->tops & 0xFFFF, top = t16 & 0x3FF;
@@ -177,11 +184,15 @@ AI int nc_batch(dc_vu1_t *v, const uint32_t pc, const uint32_t cont, const int f
     const dc_vq_t *in = &m[top + 2];
     dc_vq_t *o = &m[top + 113];
     cpq(&m[top + 112], &m[top + 1]);                              /* GIF tag */
+    const uint32_t *const tg = m[top + 112].u;                    /* compact: a strip tag with NLOOP n, no cached constant */
+    uint32_t *const iv = ivb && n >= 3 && (tg[0] & 0x7FFF) == n && ((tg[1] >> 15) & 7) != 5 && !kc_hit(top + 112, top + 112 + 3 * n)
+                         && dc_vu1n_ta_iv && dc_vu1n_ta_iv_on && dc_vu1n_xgkick && dc_vu1n_ta_iv_on() ? ivb : NULL;
     float q = 0.0f, X = 0.0f, Y = 0.0f, Z = 0.0f, F = 0.0f, S = 0.0f, T = 0.0f;
 #if defined(DC_VU_SH4)
     if (sb) {
-        dc_sd_nc_t a __attribute__((aligned(8))) = { nk.KP, sb->pos, sb->uv, o, n, sb->col, &m[top + 2], nk.C, { 0 } };
-        if (fl & NC_ITOF_UV) dc_sd_nc_PI(&a); else dc_sd_nc_P(&a);
+        dc_sd_nc_t a __attribute__((aligned(8))) = { nk.KP, sb->pos, sb->uv, iv ? (dc_vq_t *)iv : o, n, sb->col, &m[top + 2], nk.C, { 0 } };
+        if (iv) { if (fl & NC_ITOF_UV) dc_sd_nc_PIv(&a); else dc_sd_nc_Pv(&a); }
+        else if (fl & NC_ITOF_UV) dc_sd_nc_PI(&a); else dc_sd_nc_P(&a);
         q = a.r[0]; X = a.r[1]; Y = a.r[2]; Z = a.r[3]; F = a.r[4]; S = a.r[5]; T = a.r[6];
         in += 3 * n; o += 3 * n;
     } else
@@ -191,7 +202,7 @@ AI int nc_batch(dc_vu1_t *v, const uint32_t pc, const uint32_t cont, const int f
         const float *k = K;
         const float c0 = l3t(&k, x, y, z), c1 = l3t(&k, x, y, z), c2 = l3t(&k, x, y, z), c3 = l3t(&k, x, y, z);
         q = rcp(c3);
-        if (fl & NC_PRELIT) cpq(&o[1], &in[1]);
+        if (fl & NC_PRELIT) { if (!iv) cpq(&o[1], &in[1]); }
         else if (fl & NC_ITOF_N) lit(K, k3, a3, capc, capa, itof12(in[1].f[0]), itof12(in[1].f[1]), itof12(in[1].f[2]), &o[1]);
         else lit(K, k3, a3, capc, capa, in[1].f[0], in[1].f[1], in[1].f[2], &o[1]);
         F = vmin(vmax0(fa + fb * q), 255.0f);
@@ -199,11 +210,27 @@ AI int nc_batch(dc_vu1_t *v, const uint32_t pc, const uint32_t cont, const int f
         S = in[2].f[0]; T = in[2].f[1];
         if (fl & NC_ITOF_UV) { S = itof12(S); T = itof12(T); }
         S = S * q; T = T * q;
+        if (iv) {                                                 /* prelit, USN: the colour words are bytes */
+            uint32_t *const e = iv + 8 * i;
+            e[DC_IV_X] = vu_f2u(vu_ftoi(X, 16.0f)); e[DC_IV_Y] = vu_f2u(vu_ftoi(Y, 16.0f)); e[DC_IV_S] = vu_f2u(S);
+            e[DC_IV_T] = vu_f2u(T); e[DC_IV_Q] = vu_f2u(q); e[DC_IV_Z] = vu_f2u(vu_ftoi(Z, 16.0f));
+            e[DC_IV_C] = in[1].u[0] | in[1].u[1] << 8 | in[1].u[2] << 16 | in[1].u[3] << 24; e[DC_IV_F] = vu_f2u(vu_ftoi(F, 16.0f));
+            continue;
+        }
         o[0].f[0] = S; o[0].f[1] = T; o[0].f[2] = q; o[0].u[3] = w27;
         o[2].f[0] = vu_ftoi(X, 16.0f); o[2].f[1] = vu_ftoi(Y, 16.0f); o[2].f[2] = vu_ftoi(Z, 16.0f); o[2].f[3] = vu_ftoi(F, 16.0f);
     }
-    /* the kick (XGKICK at TOP+112: the tag's NLOOP decides its size) */
-    if (dc_vu1n_kick && (m[top + 112].u[0] & 0x7FFF) == n) dc_vu1n_kick(v, top + 112, n);
+    /* the kick (XGKICK at TOP+112: the tag's NLOOP decides its size); compact: the last vertex's GIF words (gs_pvr's
+     * GS registers, the tail's VF16), the TA, else the whole GIF packet and XGKICK as kick after a refused attempt */
+    int out = 0;
+    if (iv) {
+        dc_vu1_iv_gif(&m[top + 110 + 3 * n], iv + 8 * (n - 1), w27);
+        if (dc_vu1n_ta_iv(v, top + 112, iv, n)) out = 1;
+        else {
+            for (uint32_t i = 0; i + 1 < n; i++) dc_vu1_iv_gif(&m[top + 113 + 3 * i], iv + 8 * i, w27);
+            dc_vu1n_xgkick(v, top + 112);
+        }
+    } else if (dc_vu1n_kick && (m[top + 112].u[0] & 0x7FFF) == n) dc_vu1n_kick(v, top + 112, n);
     else dc_vu1_xgkick(v, top + 112);
     if (kc_hit(top + 112, top + 112 + 3 * n)) dc_vu1_kgen++;
     /* registers: the last vertex, then the software pipeline's reads past it (vertex n, position / normal of n + 1) */
@@ -243,20 +270,25 @@ AI int nc_batch(dc_vu1_t *v, const uint32_t pc, const uint32_t cont, const int f
     v->vi[1] = t16; v->vi[2] = 0; v->vi[3] = (t16 + 112) & 0xFFFF; v->vi[4] = (t16 + 113 + 3 * n) & 0xFFFF;
     v->vi[5] = (t16 + 5 + 3 * n) & 0xFFFF;
     v->tpc = cont;
-    return -1;
+    return out ? -2 : -1;
 }
 
-int dc_vu1n_6acba9e3(dc_vu1_t *v, uint32_t pc) { return nc_batch(v, pc, 93, NC_PRELIT | NC_ITOF_UV, NULL); }
-int dc_vu1n_c515657b(dc_vu1_t *v, uint32_t pc) { return nc_batch(v, pc, 93, NC_PRELIT, NULL); }
-int dc_vu1n_db955cfa(dc_vu1_t *v, uint32_t pc) { return nc_batch(v, pc, 96, 0, NULL); }
-int dc_vu1n_fa46111f(dc_vu1_t *v, uint32_t pc) { return nc_batch(v, pc, 98, NC_ITOF_UV | NC_ITOF_N, NULL); }
+int dc_vu1n_6acba9e3(dc_vu1_t *v, uint32_t pc) { return nc_batch(v, pc, 93, NC_PRELIT | NC_ITOF_UV, NULL, NULL); }
+int dc_vu1n_c515657b(dc_vu1_t *v, uint32_t pc) { return nc_batch(v, pc, 93, NC_PRELIT, NULL, NULL); }
+int dc_vu1n_db955cfa(dc_vu1_t *v, uint32_t pc) { return nc_batch(v, pc, 96, 0, NULL, NULL); }
+int dc_vu1n_fa46111f(dc_vu1_t *v, uint32_t pc) { return nc_batch(v, pc, 98, NC_ITOF_UV | NC_ITOF_N, NULL, NULL); }
+/* dc_vu1.h: dc_sd.c's 6acba9e3 (itof 1) / c515657b (0) batch (the caller checked the formats: V4-8 USN colour, V2-16
+ * signed / V2-32 uv, header n = the UNPACK count); vif 1 (SH-4): from its VIF streams in one pass, else VU memory */
+static uint32_t nc_iv[8 * NC_MAX] __attribute__((aligned(32)));
+int dc_vu1n_sd_nc(dc_vu1_t *v, const dc_sd_batch_t *b, int itof, int vif) {
 #if defined(DC_VU_SH4)
-/* dc_vu1.h: dc_sd.c's 6acba9e3 (itof 1) / c515657b (0) batch from its VIF streams in one pass (the caller checked the
- * formats: V4-8 USN colour, V2-16 signed / V2-32 uv, header n = the UNPACK count) */
-int dc_vu1n_sd_nc(dc_vu1_t *v, const dc_sd_batch_t *b, int itof) {
-    return itof ? nc_batch(v, b->pc, 93, NC_PRELIT | NC_ITOF_UV, b) : nc_batch(v, b->pc, 93, NC_PRELIT, b);
-}
+    const dc_sd_batch_t *const sb = vif ? b : NULL;
+#else
+    const dc_sd_batch_t *const sb = NULL;
+    (void)vif;
 #endif
+    return itof ? nc_batch(v, b->pc, 93, NC_PRELIT | NC_ITOF_UV, sb, nc_iv) : nc_batch(v, b->pc, 93, NC_PRELIT, sb, nc_iv);
+}
 
 /* 61ab6261: k 0x80000810 (render state 0x10: environment-mapped rigid lit meshes; 5914e443 with ST from the normal).
  * Init (translated): VF1-4 = MVP (mem[508], no viewport), VF5-8 L, VF9-12 C, VF16 / VF17 guard band (mem[506] /

@@ -2,7 +2,8 @@
  * The embedded corpus, every mesh through the game's VIF1 path (dc_vu1_vif1_run) three times from the same VU1 state:
  * SD off (per code + native kernels), SD with the C pass, SD with the assembly pass (dc_sd_sh4.c).  Per mesh the GIF
  * stream hash and the VU1 registers are compared (all three), and VU1 memory (C vs assembly: both skip the same
- * input); the kick time is the minimum of REPS runs.  Lines:
+ * input); the kick time is the minimum of REPS runs.  -DSD_TA (sdviewta_*): tests/vu1/ta_stub.c linked, the direct TA
+ * path on (the compact packets), its entries and call sequence compared too (reset per run, closed after it).  Lines:
  *   SDVIEW: mesh <i> v <n> | off <ns> C <ns> asm <ns> [MISMATCH ...]
  *   SDVIEW: done meshes M vertices V | ns/v off X C Y asm Z | mismatches asm-C A sd-off B
  * tests/vu1/sd.mk sdview; run: OUT=<dir> WALL=600 TMO=650 tools/run_flycast.sh build-vu1/sh4/sdview_dr.elf 3000 'SDVIEW: done' */
@@ -23,6 +24,11 @@ float dc_vu0_vf[32][4], dc_vu0_acc[4], dc_vu0_q, dc_vu0_i;
 uint32_t dc_vu0_vi[32];
 extern uint8_t sd_corpus[], sd_corpus_end[];
 extern int dc_sd_use_c, dc_sd_off;
+#ifdef SD_TA
+void dc_vu1_ta_close(void); uint32_t ta_stub_hash(uint32_t *nent); void ta_stub_reset(void);
+uint32_t ta_stub_pool_hash(void); const uint32_t *ta_stub_pool(uint32_t *nent);
+static uint32_t p0[8 * 16384] __attribute__((aligned(32))), p0n, ph[3];
+#endif
 
 static uint32_t g_h;
 void dc_gif_stream(const uint64_t *p, uint32_t qwc) {
@@ -36,12 +42,17 @@ int main(int argc, char **argv) {
     (void)argc; (void)argv;
     vmc_t v;
     if (vmc_open(&v, sd_corpus, (uint32_t)(sd_corpus_end - sd_corpus))) { printf("SDVIEW: corpus rejected\n"); return 1; }
+#ifdef SD_TA
+    dc_vu1_ta_on = 1;
+    printf("SDVIEW: start corpus %u meshes, REPS %d, direct TA (stub)\n", (unsigned)v.h->nmesh, REPS);
+#else
     printf("SDVIEW: start corpus %u meshes, REPS %d\n", (unsigned)v.h->nmesh, REPS);
+#endif
     dc_vu1_init(); memset(dc_vu1.mem, 0, sizeof dc_vu1.mem);
     uint64_t tot[3] = { 0, 0, 0 }; uint32_t nv = 0, bad_ac = 0, bad_so = 0;
     for (uint32_t i = 0; i < v.h->nmesh; i++) {
         memcpy(&snap, &dc_vu1, sizeof snap);
-        uint32_t gh[3], rh[3], mh[3]; uint64_t best[3];
+        uint32_t gh[3], rh[3], mh[3], th[3] = { 0, 0, 0 }; uint64_t best[3];
         dc_vu1_t after[1];
         for (int md = 0; md < 3; md++) {           /* 0 off, 1 C, 2 asm */
             dc_sd_off = md == 0; dc_sd_use_c = md == 1;
@@ -49,23 +60,48 @@ int main(int argc, char **argv) {
             for (int r = 0; r < REPS; r++) {
                 memcpy(&dc_vu1, &snap, sizeof snap);
                 g_h = 2166136261u;
+#ifdef SD_TA
+                ta_stub_reset();
+#endif
                 const uint64_t t0 = timer_ns_gettime64();
                 if (vmc_kick(&v, i, VMC_PATH_VIF)) printf("SDVIEW: kick error mesh %u\n", (unsigned)i);
+#ifdef SD_TA
+                dc_vu1_ta_close();
+#endif
                 const uint64_t t = timer_ns_gettime64() - t0;
                 if (t < best[md]) best[md] = t;
             }
             gh[md] = g_h;
+#ifdef SD_TA
+            th[md] = ta_stub_hash(NULL); ph[md] = ta_stub_pool_hash();
+            if (md == 0) { uint32_t ne; const uint32_t *pp = ta_stub_pool(&ne); p0n = ne; memcpy(p0, pp, 32 * ne); }
+            if (md == 2 && th[0] != th[2]) {
+                uint32_t ne; const uint32_t *pp = ta_stub_pool(&ne);
+                printf("SDVIEW:  ta pool %d entries %lu/%lu\n", ph[0] != ph[2], (unsigned long)p0n, (unsigned long)ne);
+                for (uint32_t e = 0; e < ne && e < p0n; e++)
+                    if (memcmp(pp + 8 * e, p0 + 8 * e, 32)) {
+                        printf("SDVIEW:  entry %lu off", (unsigned long)e);
+                        for (int j = 0; j < 8; j++) printf(" %08lx", (unsigned long)p0[8 * e + j]);
+                        printf(" | sd");
+                        for (int j = 0; j < 8; j++) printf(" %08lx", (unsigned long)pp[8 * e + j]);
+                        printf("\n");
+                        break;
+                    }
+            }
+#endif
             rh[md] = fnv(2166136261u, &dc_vu1, offsetof(dc_vu1_t, mem));
             mh[md] = fnv(2166136261u, dc_vu1.mem, sizeof dc_vu1.mem);
             if (md == 0) memcpy(after, &dc_vu1, sizeof dc_vu1);
         }
         memcpy(&dc_vu1, after, sizeof dc_vu1);    /* the next mesh starts from the per-code path's state */
-        const int ac = gh[1] != gh[2] || rh[1] != rh[2] || mh[1] != mh[2], so = gh[0] != gh[2] || rh[0] != rh[2];
+        const int ac = gh[1] != gh[2] || rh[1] != rh[2] || mh[1] != mh[2] || th[1] != th[2],
+                  so = gh[0] != gh[2] || rh[0] != rh[2] || th[0] != th[2];
         bad_ac += ac; bad_so += so;
         nv += v.m[i].nvert;
         for (int md = 0; md < 3; md++) tot[md] += best[md];
         printf("SDVIEW: mesh %u v %u | off %lu C %lu asm %lu%s%s\n", (unsigned)i, (unsigned)v.m[i].nvert, (unsigned long)best[0],
                (unsigned long)best[1], (unsigned long)best[2], ac ? " MISMATCH asm-C" : "", so ? " MISMATCH sd-off" : "");
+        if (so) printf("SDVIEW:  sd-off gif %d regs %d ta %d\n", gh[0] != gh[2], rh[0] != rh[2], th[0] != th[2]);
     }
     printf("SDVIEW: done meshes %u vertices %lu | ns/v off %lu C %lu asm %lu | mismatches asm-C %lu sd-off %lu\n",
            (unsigned)v.h->nmesh, (unsigned long)nv, (unsigned long)(tot[0] / nv), (unsigned long)(tot[1] / nv),
