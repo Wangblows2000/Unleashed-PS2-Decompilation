@@ -325,6 +325,68 @@ Exactness evidence:
   (close 7,488 -> 3,505), ea11290f 4,201 -> 2,855 (close 6,105 -> 3,103). vstress (no state-0x10000 content): the 7
   per-phase PNGs byte-identical to the base, phase times equal (the FTRC FTOI changes no output).
 
+### Whole-batch cull, back-face census and VIF run loop (2026-12-14, i12; cull: game path only)
+With the direct TA path on and the program's clipping on (`rx_on`), a family batch (`batch_k`) that would draw nothing
+and change nothing is dropped. `gs_pvr_vu_window` gives the area the PVR draws (the target's buffer from XYOFFSET,
+tw / sx by th / sy, 2 px margin, XYZF2 / 16 units) and the depth fit's Q extremes, only when the state is clean with the
+tag's PRIM, on-target and the target's scene already open (a packet's first draw would open the scene: capture, clear,
+clear-only detection), so the query changes nothing. A dropped packet must also leave the depth fit (zc, `vu_zmerge`)
+alone: every Q > 0 strictly inside the extremes.
+- unskinned, before passes 2-4 (`batch_out`, positions through the MVP rows in C, every bound widened by 2^-12 x the
+  row's term magnitudes so the program's FTRV results fall on the same side): every vertex surely behind the near plane
+  (lib_behind's test: the library clips it all away), or every vertex surely in front, surely beyond the same edge
+  (homogeneous: c0 VF26.x + (VF27.x - x0) c3 < 0, ...) with Q = 1 / c3 surely inside the fit (2^-10 margin: rcp).
+  A batch with vertices on both sides of the near plane is kept: the library places its near-plane vertices at
+  clip * (1 / VF16.w) + VF27, off the projection when VF26.w != 1 (i11 culled those: visible terrain lost in vstress;
+  i11 also opened no scene for culled packets and skipped their depth-fit samples; reverted in b80);
+- after pass 2 (no library exit: every vertex in front, inside the guard band; exact packet values): every XYZF2 X or Y
+  beyond the same edge (`xy_out`, the only test for skinned batches) or every triangle ADC (`all_adc`: the program's own
+  backface test marked them all), with every Q inside the fit (`q_in`): no pass 3, no packet.
+Exit registers: before pass 2 the direct path's (VF16 with the cullsign flipped by n parity, VF28 / VF29 = screen xyz of
+the last two vertices, Q, I, VI6, VI7, TPC; read only by the next batch's first two backface tests, which draw nothing);
+after pass 2 pass 2's. The GS vertex registers keep the previous packet's values. "VU1:" line: `cull` (beyond an edge),
+`behind`, `bf` (all-ADC batches, their triangles), and `TA tris` / `adc`: the triangles of the packets reaching the TA
+path and how many the program marked ADC; `VU1BF:` the same per program (key adc/tris; 0 adc = drawn double-sided).
+The PVR's own culling stays off: ADC is the program's per-triangle decision (cullsign VF16.z, 0 = both faces) and the
+TA path already leaves ADC triangles out.
+Scene corpus (host, window 640 x 448 at 2048): of 2,585,680 unskinned vertices 375,810 are in all-behind batches and up
+to 655,204 in batches beyond one edge. Host meshrun (TA off) unchanged.
+`dc_vu1_vif1_run` takes NOP, STCYCL and the mesh entry's UNPACKs (`unpack_fast`, shared with `vif_unpack`) in its own
+loop with the counters summed locally, every other code through `vif1_one` (the previous per-code body): g67 DR spent
+9.1 ms per frame in this function, ~60 % of it per-code overhead (~10,700 codes per frame: NOP x2.3, STCYCL x2, UNPACK
+x4 per batch). Exact: tests/vu1/vif1run_eq.c (77,581 lines equal), unpack_eq.c (200,000 lines equal to b73).
+
+### VIF1 packet path and VU1 dispatch (2026-12-14, i19, after i12; all exact)
+g75 DR (b75, PROF windows 10-11, 161 frames at 117.5 ms): VIF1 interpreter + VU1 dispatch 22.9 ms/f (dc_vu1_vif1_run
+14.0 with its UNPACK copies, dc_vu1_run 2.2, vif_stream 1.7, the chain walker in dc_hw_w32 1.5, vif_cyc 0.7, mpg 0.6,
+start_program 0.4), for ~2,200 VIF1 DMA packets, ~1,100-2,800 VU1 runs and ~5,000 UNPACKs per frame.
+- dc_ps2hw.c `vif1_packet`: a VIF1 DMA packet (and a TTE tag's two codes) goes straight to dc_vu1_vif1_run when nothing
+  is pending (no DIRECT data owed, no split payload, VU1 set up); vif_stream takes over only at the code the run stops
+  at (DIRECT*, split payload, unhandled), with `ran` set so it does not call the run again on it. dma_data is inlined
+  into the walker. Before: dma_data -> vif_stream -> dc_vu1_vif1_run per packet.
+- dc_vu1_vif1_run: MSCAL / MSCALF / MSCNT start the program in the loop (start_program inlined; was vif1_one ->
+  vif_cmd -> start_program per batch, counted the same); STCYCL calls vif_cyc only when CL or WL change (vif_cyc is a
+  function of CL, WL and MODE).
+- dc_vu1_run: the native kernel by one cached pointer per program (`nat_fn`; was index, weak-symbol test and table
+  entry per run); ctx_check compares the run's context id with the previous run's and scans only on a change (was a
+  thd_get_current call and a scan of up to 8 ids per run; the same VU1CTX lines).
+- mpg: an upload of a program already mapped at its address (key, address and size match, its first micro address
+  maps to it) returns after the hash: a program's seg_at mapping is all or nothing, so the invalidate-and-map loops
+  would rewrite the same entries.
+- dc_vu1_report calls dc_vu1n_bf_report through a weak reference: dc_vu1.c links alone again (vif1run_eq, unpack_eq).
+UNPACK copies, left as they are: the hot formats are at or near the SH-4 minimum already (V4-32 `qcopy` 5.5
+instructions per qword, V3-32 FMOV.D pairs, V2-16 9 per element, V4-8 13; gcc emits no post-increment loads, an
+assembly V4-8 loop would save 2 of 13). Store queues bypass the operand cache, and the kernels read the unpacked qwords
+right after (and a dirty cached line of VU memory would later overwrite the SQ data); MOVCA.L changes nothing in
+flycast (no cache model), a real-hardware-only line-fill saving.
+Tests (host): tests/vu1/vif1run_eq.c mode 2 (the packet entry: modes 0 / 1 / 2 of old and new identical, 77,581
+lines); unpack_eq 200,000 lines identical; meshrun -N identical (GIF 1,642,848 B); tests/vu1/vif1run_mesh.c (new: the
+corpus through vmc_kick with the natives, per code and through dc_vu1_vif1_run, old and new: identical GIF / VU1
+memory / counters per mesh, 2 rounds); tests/vu1/mpg_eq.c (new: the corpus' MPG uploads in random order with repeats
+and unknown uploads, seg_at hashed after each, 20,000 uploads identical; mutants without the seg_at test / counting
+the fast path differ). Mutants caught: STCYCL test without WL, MSCNT not counted (vif1run_eq); MSCNT from the
+immediate instead of TPC (vif1run_mesh: 114 meshes x 2 rounds, 3,964 VU1 runs, 3,736 native, GIF 203,374 qw).
+
 ### Relaxed guard band and off-target packets (2026-12-13, i10; approved visual cuts, game path only)
 With the direct TA path on (`rx_on`: `dc_vu1_ta_on`, gs_pvr.c linked, the program's clipping on: mem[220].x & mem[221].x),
 the kernels stop emulating the GS's coordinate limits; tests with the TA off (host meshrun, meshview's comparisons) still

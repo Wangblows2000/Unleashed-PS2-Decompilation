@@ -1,10 +1,12 @@
 /* VIF1 code-run regression: random VIF1 streams (UNPACK of every format, STCYCL / STMOD / STMASK / STROW / STCOL / BASE /
  * OFFSET / ITOP / MSCAL / MSCNT / MPG / NOP / FLUSH / MARK / DIRECT / an unhandled code) cut into qword DMA packets,
  * fed through a copy of dc_ps2hw.c vif_stream: mode 0 its per-code path only (vif_payload_words -> vif_dispatch ->
- * dc_vu1_vifcode), mode 1 with the dc_vu1_vif1_run hook.  After every packet: VU1 data memory, VIF / VU1 counters,
+ * dc_vu1_vifcode), mode 1 with the dc_vu1_vif1_run hook, mode 2 through dc_ps2hw.c's packet entry (vif1_packet:
+ * dc_vu1_vif1_run first, vif_stream from the code it stops at, without calling it again; integration19).  After every packet: VU1 data memory, VIF / VU1 counters,
  * the HW report counters, snooped STCYCL, GIF bytes.  TEST ONLY.  Both modes must print the same lines:
  *   cc -O1 -w -DDC_VU1_NO_TRACE -Isrc/platform tests/vu1/vif1run_eq.c src/platform/dc_vu1.c -lm -o build-vu1/vif1run_eq
- *   build-vu1/vif1run_eq 0 > a.txt; build-vu1/vif1run_eq 1 > b.txt; cmp a.txt b.txt */
+ *   build-vu1/vif1run_eq 0 > a.txt; build-vu1/vif1run_eq 1 > b.txt; build-vu1/vif1run_eq 2 > c.txt; cmp a.txt b.txt;
+ *   cmp a.txt c.txt */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -47,7 +49,7 @@ static void vif_dispatch(uint32_t code, const uint32_t *data, uint32_t words) {
     if (cmd == 0x4A) st.mpg_bytes += words * 4;
     else if (cmd >= 0x60) st.vif_bytes_unpack += words * 4;
 }
-static void vif_stream(const uint32_t *w, uint32_t nwords) {
+static void vif_stream(const uint32_t *w, uint32_t nwords, int ran) {
     vif_state_t *s = &vs;
     while (nwords) {
         if (s->direct) {
@@ -72,11 +74,12 @@ static void vif_stream(const uint32_t *w, uint32_t nwords) {
             if (s->got == s->need) { s->need = 0; vif_dispatch(s->code, s->buf, s->got); }
             continue;
         }
-        if (fused) {
+        if (fused && !ran) {
             uint32_t k = dc_vu1_vif1_run(w, nwords, st.vif, &st.vif_bytes_unpack, &st.mpg_bytes, &s->cl, &s->wl);
             w += k; nwords -= k;
             if (!nwords) break;
         }
+        ran = 0;
         uint32_t code = *w++, cmd = (code >> 24) & 0x7F, imm = code & 0xFFFF; nwords--;
         st.vif[cmd >= 0x60 ? 0x60 : cmd]++;
         if (cmd == 0x01) { s->cl = imm & 0xFF; s->wl = (imm >> 8) & 0xFF; }
@@ -94,6 +97,15 @@ static void vif_stream(const uint32_t *w, uint32_t nwords) {
     }
 }
 
+static void packet(const uint32_t *w, uint32_t nwords) {   /* one DMA packet (dc_ps2hw.c dma_data / the TTE tag codes) */
+    vif_state_t *s = &vs;
+    if (fused == 2 && !(s->direct | s->need)) {
+        const uint32_t k = dc_vu1_vif1_run(w, nwords, st.vif, &st.vif_bytes_unpack, &st.mpg_bytes, &s->cl, &s->wl);
+        if (k < nwords) vif_stream(w + k, nwords - k, 1);
+        return;
+    }
+    vif_stream(w, nwords, 0);
+}
 static uint32_t rs = 987654321u, gen_bad;
 static uint32_t rnd(void) { rs ^= rs << 13; rs ^= rs >> 17; rs ^= rs << 5; return rs; }
 static uint32_t fnv(const void *p, size_t n) {
@@ -107,7 +119,7 @@ static uint32_t stream[NW + 64] __attribute__((aligned(16)));
 static uint8_t isstart[NW + 64];                     /* a command starts here */
 
 int main(int argc, char **argv) {
-    fused = argc > 1 && atoi(argv[1]);
+    fused = argc > 1 ? atoi(argv[1]) : 0;
     int rounds = argc > 2 ? atoi(argv[2]) : 60;
     dc_vu1_init();
     for (int r = 0; r < rounds; r++) {
@@ -157,8 +169,8 @@ int main(int argc, char **argv) {
         while (pos < n) {
             uint32_t len = 4 * (1 + rnd() % 24);
             if (pos + len > n) len = n - pos;
-            if ((rnd() & 3) == 0 && isstart[pos] && isstart[pos + 2] && pos + 4 <= n) { vif_stream(stream + pos, 2); vif_stream(stream + pos + 2, 2); len = 4; }
-            else vif_stream(stream + pos, len);
+            if ((rnd() & 3) == 0 && isstart[pos] && isstart[pos + 2] && pos + 4 <= n) { packet(stream + pos, 2); packet(stream + pos + 2, 2); len = 4; }
+            else packet(stream + pos, len);
             pos += len;
             printf("%d %u %08x %u %u %u %u %u %u %08x %u %u %u %u %u %u %u %08x %u %u %u\n", r, pk++,
                    fnv(dc_vu1.mem, sizeof dc_vu1.mem), dc_vu1_stats.unpack, dc_vu1_stats.mscal, dc_vu1_stats.runs,

@@ -168,7 +168,9 @@ static void vif_dispatch(int unit, uint32_t code, const uint32_t *data, uint32_t
     else if (cmd >= 0x60) st.vif_bytes_unpack += words * 4;
 }
 
-static void vif_stream(int unit, const uint32_t *w, uint32_t nwords) {
+/* ran: dc_vu1_vif1_run already took w's complete codes and stopped at w[0] (vif1_packet): the first pass does not call it
+ * again (a second call would take nothing) */
+static void vif_stream(int unit, const uint32_t *w, uint32_t nwords, int ran) {
     vif_state_t *s = &vifs[unit];
     while (nwords) {
         if (s->direct) {                                   /* DIRECT payload: whole qwords to the GIF */
@@ -193,13 +195,14 @@ static void vif_stream(int unit, const uint32_t *w, uint32_t nwords) {
             if (s->got == s->need) { s->need = 0; vif_dispatch(unit, s->code, s->buf, s->got); }
             continue;
         }
-        if (unit == 1) {                                   /* complete VIF1 codes in one call (dc_vu1.c); the code it
+        if (unit == 1 && !ran) {                           /* complete VIF1 codes in one call (dc_vu1.c); the code it
                                                             * stops at (DIRECT*, split payload, unhandled) goes below */
             if (!vu1_ready) { dc_vu1_init(); vu1_ready = 1; }
             uint32_t k = dc_vu1_vif1_run(w, nwords, st.vif, &st.vif_bytes_unpack, &st.mpg_bytes, &s->cl, &s->wl);
             w += k; nwords -= k;
             if (!nwords) break;
         }
+        ran = 0;
         uint32_t code = *w++, cmd = (code >> 24) & 0x7F, imm = code & 0xFFFF; nwords--;
         st.vif[cmd >= 0x60 ? 0x60 : cmd]++;
         if (cmd == 0x01) { s->cl = imm & 0xFF; s->wl = (imm >> 8) & 0xFF; }
@@ -225,12 +228,26 @@ static const void *dma_ptr(uint32_t addr) {
     if (addr & 0x80000000u) return (const void *)(uintptr_t)(0x70000000u | (addr & 0x3FF0u));
     return (const void *)(uintptr_t)(addr & 0x0FFFFFF0u);
 }
-static void dma_data(int ch, uint32_t addr, uint32_t qwc) {
+/* A VIF1 DMA packet: in the normal state (no DIRECT data owed, no payload pending, VU1 set up) its complete codes go
+ * straight to dc_vu1_vif1_run and only the code it stops at (DIRECT*, split payload, unhandled) to vif_stream, which
+ * does the same in that state (integration19: the game's ~2,200 VIF1 packets per frame paid dma_data + vif_stream
+ * frames around every run, 1.8 ms/f in g75 DR) */
+static inline __attribute__((always_inline)) void vif1_packet(const uint32_t *w, uint32_t nwords) {
+    vif_state_t *s = &vifs[1];
+    if (__builtin_expect(!(s->direct | s->need) && vu1_ready, 1)) {
+        const uint32_t k = dc_vu1_vif1_run(w, nwords, st.vif, &st.vif_bytes_unpack, &st.mpg_bytes, &s->cl, &s->wl);
+        if (k < nwords) vif_stream(1, w + k, nwords - k, 1);
+        return;
+    }
+    vif_stream(1, w, nwords, 0);
+}
+static inline __attribute__((always_inline)) void dma_data(int ch, uint32_t addr, uint32_t qwc) {
     if (!qwc) return;
     const void *p = dma_ptr(addr);
     st.bytes[ch] += qwc * 16;
     if (ch == 2) dc_gif_stream((const uint64_t *)p, qwc);
-    else vif_stream(ch, (const uint32_t *)p, qwc * 4);
+    else if (ch == 1) vif1_packet((const uint32_t *)p, qwc * 4);
+    else vif_stream(0, (const uint32_t *)p, qwc * 4, 0);
 }
 static void dma_run(int ch) {
     uint32_t base = 0x10008000u + ch * 0x1000u;
@@ -243,7 +260,8 @@ static void dma_run(int ch) {
         const uint32_t *tag = (const uint32_t *)dma_ptr(tadr);
         uint32_t qwc = tag[0] & 0xFFFF, id = (tag[0] >> 28) & 7, irq = tag[0] >> 31, addr = tag[1];
         st.tags++; st.tag_id[id]++;
-        if (ch < 2 && tte) vif_stream(ch, tag + 2, 2);   /* VIF receives the tag's upper 64 bits as VIFcodes */
+        if (ch < 2 && tte) { if (ch) vif1_packet(tag + 2, 2); else vif_stream(0, tag + 2, 2, 0); }   /* VIF receives the
+                                                                                     * tag's upper 64 bits as VIFcodes */
         uint32_t next = tadr + 16;
         switch (id) {
         case 0: dma_data(ch, addr, qwc); goto done;                                  /* refe */
@@ -321,7 +339,7 @@ void dc_hw_w128(uint32_t a, uint64_t lo, uint64_t hi) {
     if (a == 0x10006000u) { uint64_t q[2] = { lo, hi }; dc_gif_stream(q, 1); return; }        /* GIF FIFO (PATH3 by CPU) */
     if (a == 0x10005000u || a == 0x10004000u) {                                                /* VIF1 / VIF0 FIFO */
         uint32_t q[4] __attribute__((aligned(16))) = { (uint32_t)lo, (uint32_t)(lo >> 32), (uint32_t)hi, (uint32_t)(hi >> 32) };
-        vif_stream(a == 0x10005000u, q, 4); return;
+        vif_stream(a == 0x10005000u, q, 4, 0); return;
     }
     dc_hw_w64(a, lo); dc_hw_w64(a + 8, hi);
 }
