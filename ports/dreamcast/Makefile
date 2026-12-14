@@ -189,6 +189,10 @@ GAME_WRAPS += func_00509500 func_005096A0
 GAME_WRAPS += func_005465C0 func_005469F0 func_00547380
 # 0x28C0A0 CSD scene update walk with 0x28C150 / 0x28C200 inlined; 0x28C810 texlist getter fast path (all paged)
 GAME_WRAPS += func_0028C0A0 func_0028C810
+# 0x537B60 DMA packet close (bin2asm unit, 5 draw callers)
+GAME_WRAPS += func_00537B60
+# 0x525A30 GS point / sprite packet build (bin2asm unit)
+GAME_WRAPS += func_00525A30
 GAME_WRAPS += $(if $(SQCHECK),func_0014B650 func_0014B7D0 func_00122000 func_0030A0C0 func_0030A2B0 func_00308580 func_0013EAD0)
 # Variables gamelink (or mips2c under it) reads: only these re-run it. A new variable that reaches gamelink, exported
 # ones included, goes here too. DIAG/WATCH/SQCHECK/FPUDETECT/DBGRING/WDDUMP/PAD change platform objects and the link

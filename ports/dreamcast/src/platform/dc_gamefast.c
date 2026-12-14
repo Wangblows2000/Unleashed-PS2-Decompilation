@@ -821,3 +821,143 @@ uint32_t __wrap_func_0028C0A0(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3
     }
     return func_0028CC60(gf_csd_texlist());
 }
+
+/* func_00537B60 (ctx, p): packet close of the current DMA chain (bin2asm unit; called per packet by the draw code). p
+ * zero-padded to 16 B; the chain c = ctx + 0x20 + (ctx+4 u16) * 64 gets qwc = ((p & 0x0FFFFFFF) - c+0x10 word) >> 4;
+ * qwc 0: nothing (v0 0). ctx+0x10 bit 0 clear: a REF tag {qwc, 0x3000, start, c+0x28 word, 0x51000000 | qwc} at the
+ * c+4 tag pointer and c+0x28 = 0; set: (bit 1 set: an extra 0x17000000 qword at p, qwc + 1) a tag {qwc, 0x3000,
+ * c+0x10 word, c+0x28 word, 0}; tag pointer += 16, tag count (+0x1C) + 1; then the byte cursor c+0xC advances by
+ * qwc * 16 rounded up to 64 B (c+0x20 += the rounded size) and ctx+0 bit 7 calls func_00537AE0 (ctx, new c+0x20, size),
+ * whose result is v0. Same loads / stores in the same order (the translation's 64-bit p & 0x0FFFFFFF as a mask).
+ * g75 W10 DR: 0.26 ms/frame. */
+uint32_t func_00537AE0(uint32_t, uint32_t, uint32_t);
+uint32_t __wrap_func_00537B60(uint32_t a0, uint32_t a1) {
+    while (a1 & 15) { S32(a1) = 0; a1 += 4; }
+    const uint32_t c = a0 + ((uint32_t)S16(a0 + 4) << 6), t0f = S32(a0 + 0x10), t1 = S32(c + 0x30);
+    uint32_t n = ((a1 & 0x0FFFFFFFu) - t1) >> 4;
+    if (!n) return 0;
+    const uint32_t v1 = c + 0x20;
+    if (t0f & 1) {
+        if (t0f & 2) { n++; S32(a1) = 0x17000000u; S32(a1 + 4) = 0; S32(a1 + 8) = 0; S32(a1 + 0xC) = 0; }
+        const uint32_t w = S32(v1 + 0x10), tg = S32(v1 + 4);
+        S16(tg + 2) = 0x3000; S16(tg) = (uint16_t)n; S32(tg + 4) = w; S32(tg + 8) = S32(v1 + 0x28); S32(tg + 0xC) = 0;
+    } else {
+        const uint32_t tg = S32(v1 + 4);
+        S16(tg + 2) = 0x3000; S16(tg) = (uint16_t)n; S32(tg + 4) = t1; S32(tg + 8) = S32(v1 + 0x28); S32(tg + 0xC) = n | 0x51000000u;
+        S32(v1 + 0x28) = 0;
+    }
+    S32(v1 + 4) = S32(v1 + 4) + 16;
+    S32(v1 + 0x1C) = S32(v1 + 0x1C) + 1;
+    const uint32_t cur = S32(v1 + 0xC), e = cur + (n << 4);
+    S32(v1 + 0xC) = e;
+    const uint32_t al = (e + 0x3F) & ~0x3Fu, sz = al - cur;
+    S32(v1 + 0xC) = al;
+    const uint32_t tot = S32(v1 + 0x20) + sz;
+    S32(v1 + 0x20) = tot;
+    if (S32(a0) & 0x80) return func_00537AE0(a0, tot, sz);
+    return 0;
+}
+
+/* func_00525A30 (mode, pts, n, z): GS point / sprite packet at the cursor D_00873DD0 (bin2asm unit). z < 0: func_00536A40
+ * (the 32 B camera block) and, unless D_00873CD0, z = 1 / z (EE division); Z = u32 (0 + cam[6] + -z * cam[2]) << 4,
+ * else Z = (u32 (255 z) + 0xFFFF00) << 4 (u32 = the translation's cvt.w.s with the 2^31 split). mode 1 / 0: PRIM =
+ * D_00873DB8 u64 | 4 / 3, else return. D_00873DB0 == 1: GIF tag {NLOOP n (sign-extended), PRE, PRIM, NREG 2; 0x41}, per
+ * point (x, y, rgba; 12 B) the qwords {r, g, b, (a + 1) >> 1} {u32 x', u32 y', Z, 0}; else tag {.., NREG 3; 0x412} and
+ * per point (x, y, rgba, s, t; 20 B) {s, t, 1.0, -} {(r + 1) >> 1 .. (a + 1) >> 1} {x', y', Z, 0}, where x' = 0 +
+ * D_0089C7B0 + x * D_0089C7B4 (y: 0x89C7B8 / BC). The tag address goes to D_00873DD4. Same loads / stores in the same
+ * order as the translation (the cursor re-read before every store), fp-contract off. v0: func_00536A40's, else 0.
+ * g75 W10 DR PROF: 0.27 ms/frame. */
+#define GP_CUR 0x00873DD0u
+uint32_t func_00536A40(uint32_t);
+__attribute__((optimize("fp-contract=off")))
+static inline float gf_ee_divf(float a, float b) {   /* mips2c dc_ee_divf: EE division (+-Fmax for a zero / denormal divisor, saturated) */
+    const uint32_t ub = gf_fbits(b);
+    float q;
+    if (!(ub & 0x7F800000u)) { const uint32_t u = ((gf_fbits(a) ^ ub) & 0x80000000u) | 0x7F7FFFFFu; memcpy(&q, &u, 4); return q; }
+    q = a / b;
+    const uint32_t u = gf_fbits(q);
+    if ((u & 0x7F800000u) == 0x7F800000u) { const uint32_t s = (u & 0x80000000u) | 0x7F7FFFFFu; memcpy(&q, &s, 4); }
+    return q;
+}
+__attribute__((optimize("fp-contract=off")))
+static inline uint32_t gf_cvt_u(float f) {
+    const float c = 2147483648.0f;
+    if (c <= f) { const float d = f - c; return (uint32_t)(int32_t)d | 0x80000000u; }
+    return (uint32_t)(int32_t)f;
+}
+__attribute__((optimize("fp-contract=off")))
+static inline uint32_t gf_gp_xy(uint32_t off, uint32_t p) {
+    const float o = F32M(off), x = F32M(p), s = F32M(off + 4);
+    const float acc = 0.0f + o;
+    return gf_cvt_u(acc + x * s);
+}
+__attribute__((optimize("fp-contract=off")))
+uint32_t __wrap_func_00525A30(uint32_t a0, uint32_t a1, uint32_t a2, float f12) {
+    static uint32_t cam[8] __attribute__((aligned(16)));
+    uint32_t v0 = 0, z;
+    float f20 = f12;
+    const uint64_t s2 = *(volatile uint64_t *)(uintptr_t)0x00873DB8u;
+    if (f20 < 0.0f) {
+        v0 = func_00536A40((uint32_t)(uintptr_t)cam);
+        if (!S32(0x00873CD0u)) f20 = gf_ee_divf(1.0f, f20);
+        float c6, c2;
+        memcpy(&c6, &cam[6], 4); memcpy(&c2, &cam[2], 4);
+        const float f4 = -f20, acc = 0.0f + c6;
+        z = gf_cvt_u(acc + f4 * c2) << 4;
+    } else {
+        z = (gf_cvt_u(255.0f * f20) + 0x00FFFF00u) << 4;
+    }
+    uint64_t prim;
+    if (a0 == 1) prim = s2 | 4; else if (a0 == 0) prim = s2 | 3; else return v0;
+    const uint64_t nl = (uint64_t)(int64_t)(int32_t)a2;
+    const uint32_t tg = S32(GP_CUR);
+    if (S32(0x00873DB0u) == 1) {
+        *(volatile uint64_t *)(uintptr_t)tg = nl | (0x4000ull << 32) | (prim << 47) | (0x20000000ull << 32);
+        *(volatile uint64_t *)(uintptr_t)(tg + 8) = 0x41;
+        uint32_t t0 = S32(GP_CUR) + 16;
+        S32(0x00873DD4u) = tg;
+        S32(GP_CUR) = t0;
+        if ((int32_t)a2 <= 0) return v0;
+        for (int32_t i = 0; i < (int32_t)a2; i++, a1 += 12) {
+            const uint32_t c = S32(a1 + 8);
+            S32(t0) = c >> 24;
+            S32(S32(GP_CUR) + 4) = (c >> 16) & 0xFF;
+            S32(S32(GP_CUR) + 8) = (c >> 8) & 0xFF;
+            S32(S32(GP_CUR) + 12) = ((c & 0xFF) + 1) >> 1;
+            const uint32_t x = gf_gp_xy(0x0089C7B0u, a1);
+            S32(S32(GP_CUR) + 16) = x;
+            const uint32_t y = gf_gp_xy(0x0089C7B8u, a1 + 4);
+            S32(S32(GP_CUR) + 20) = y;
+            S32(S32(GP_CUR) + 24) = z;
+            S32(S32(GP_CUR) + 28) = 0;
+            t0 = S32(GP_CUR) + 32;
+            S32(GP_CUR) = t0;
+        }
+    } else {
+        *(volatile uint64_t *)(uintptr_t)tg = nl | (0x4000ull << 32) | (prim << 47) | (0x30000000ull << 32);
+        *(volatile uint64_t *)(uintptr_t)(tg + 8) = 0x412;
+        uint32_t t0 = S32(GP_CUR) + 16;
+        S32(0x00873DD4u) = tg;
+        S32(GP_CUR) = t0;
+        if ((int32_t)a2 <= 0) return v0;
+        for (int32_t i = 0; i < (int32_t)a2; i++, a1 += 20) {
+            const uint32_t c = S32(a1 + 8);
+            S32(t0) = S32(a1 + 12);
+            S32(S32(GP_CUR) + 4) = S32(a1 + 16);
+            S32(S32(GP_CUR) + 8) = 0x3F800000u;
+            S32(S32(GP_CUR) + 16) = ((c >> 24) + 1) >> 1;
+            S32(S32(GP_CUR) + 20) = (((c >> 16) & 0xFF) + 1) >> 1;
+            S32(S32(GP_CUR) + 24) = (((c >> 8) & 0xFF) + 1) >> 1;
+            S32(S32(GP_CUR) + 28) = ((c & 0xFF) + 1) >> 1;
+            const uint32_t x = gf_gp_xy(0x0089C7B0u, a1);
+            S32(S32(GP_CUR) + 32) = x;
+            const uint32_t y = gf_gp_xy(0x0089C7B8u, a1 + 4);
+            S32(S32(GP_CUR) + 36) = y;
+            S32(S32(GP_CUR) + 40) = z;
+            S32(S32(GP_CUR) + 44) = 0;
+            t0 = S32(GP_CUR) + 48;
+            S32(GP_CUR) = t0;
+        }
+    }
+    return v0;
+}

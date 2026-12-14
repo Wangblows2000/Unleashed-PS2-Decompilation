@@ -10,7 +10,7 @@ cd "$(dirname "$0")/../.."
 PY=${GAMELINK_PY:-$HOME/src/venv/bin/python}
 if [ ! -e ../../orig/SLUS_218.46 ] || [ ! -x $PY ]; then echo "test_gamefast: SKIP (no ../../orig/SLUS_218.46 or $PY)"; exit 0; fi
 mkdir -p build; T=$(mktemp -d build/test_gamefast.XXXXXX); trap 'rm -rf $T' EXIT   # on disk: /tmp is a shared RAM tmpfs
-for a in 001FF820 001FF930 001FF940 001FF9A0 001E8710 002003A0 0028A8B0 001EF830 001FF1D0 001FF6F0 001FF5E0 001FF6B0 0060C890 0060CB60 0060A860 00289BA0 00289F10 0028D560 0028D5D0 001F7B00 002EA850 002EA860 002D97D0 002EA8B0 002EA8A0 001F7C00 001F7C60 00109E00 0010BBE0 0010C0E0 0010C8A0 000FEA60 00509500 005096A0 005465C0 005469F0 00547380 0028C0A0 0028C150 0028C200 0028C810; do
+for a in 001FF820 001FF930 001FF940 001FF9A0 001E8710 002003A0 0028A8B0 001EF830 001FF1D0 001FF6F0 001FF5E0 001FF6B0 0060C890 0060CB60 0060A860 00289BA0 00289F10 0028D560 0028D5D0 001F7B00 002EA850 002EA860 002D97D0 002EA8B0 002EA8A0 001F7C00 001F7C60 00109E00 0010BBE0 0010C0E0 0010C8A0 000FEA60 00509500 005096A0 005465C0 005469F0 00547380 0028C0A0 0028C150 0028C200 0028C810 00537B60 00525A30; do
   $PY tools/bin2asm.py $a > $T/a_$a.cpp
 done
 cp ../../src/asm/asm_func_000E48A0.cpp $T/a_000E48A0.cpp
@@ -63,3 +63,8 @@ neg "wavelet inverse lifting rounding" hk3 's/F32M(s2 + 4 \* i) + -0.25f \* (F32
 neg "wavelet inverse interleave a3" hk3 's/v0 = func_005470A0(s2, s2, s << 1, s - 9,/v0 = func_005470A0(s2, s2, s << 1, s - 8,/'
 neg "CSD update busy node" cu 's/            if (!S32(cast + 8) || S32(node + 0x20) || !S32(node + 0x140)) continue;/            if (!S32(cast + 8) || !S32(node + 0x140)) continue;/'
 neg "CSD update kind 3" cu 's/            if (kind == 2) func_0028C400(a0, cast, a1, a2, node);/            if (kind >= 2) func_0028C400(a0, cast, a1, a2, node);/'
+neg "packet close callback total" pk 's/    if (S32(a0) \& 0x80) return func_00537AE0(a0, tot, sz);/    if (S32(a0) \& 0x80) return func_00537AE0(a0, al, sz);/'
+neg "packet close REF chain reset" pk 's/        S32(v1 + 0x28) = 0;/        (void)0;/'
+neg "GS point packet unsigned conversion split" gp 's/    if (c <= f) { const float d = f - c; return (uint32_t)(int32_t)d | 0x80000000u; }/    (void)c;/'
+neg "GS point packet EE division" gp 's/        if (!S32(0x00873CD0u)) f20 = gf_ee_divf(1.0f, f20);/        if (!S32(0x00873CD0u)) f20 = 1.0f \/ f20;/'
+neg "GS point packet sprite alpha rounding" gp 's/            S32(S32(GP_CUR) + 16) = ((c >> 24) + 1) >> 1;/            S32(S32(GP_CUR) + 16) = (c >> 24) >> 1;/'

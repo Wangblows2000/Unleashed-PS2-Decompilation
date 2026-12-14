@@ -1055,3 +1055,98 @@ int test_cu(void) {
     printf("func_0028C0A0 / func_0028C810: %ld walks (%ld calls), %ld mismatches\n", n_, calls, bad);
     return bad != 0;
 }
+
+/* ---- func_00537B60 packet close (translated) vs native: p misaligned 0-12 B, chain index 0-3, flags bits 0 / 1, the
+ * start word above / equal to / below p (qwc 0 and wrap), cursor misaligned, ctx bit 7 calling func_00537AE0 (a
+ * recording stub). Compared: memory, trace, v0 ---- */
+extern "C" {
+u32 func_00537B60(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
+u32 __wrap_func_00537B60(u32, u32);
+u32 func_00537AE0(u32 a0, u32 a1, u32 a2) { T(0x7AE0); T(a0); T(a1); T(a2); return hsh(++ncall, a1 ^ a2); }
+}
+#define PK_LO 0x00EA0000u
+#define PK_SZ 0x00004000u
+static u8 pkS[PK_SZ], pkA[PK_SZ];
+int test_pk(void) {
+    long bad = 0, n_ = 0;
+    for (u32 seed = 1; seed <= 100000; seed++) {
+        seedv = seed * 0x2545F4914F6CDD1Dull;
+        for (u32 k = 0; k < PK_SZ; k += 4) M32(PK_LO + k) = hsh(seed, k);
+        const u32 ctx = PK_LO, idx = hsh(seed, 1) % 4, c = ctx + 64 * idx, p = PK_LO + 0x2000 + 4 * (hsh(seed, 2) % 64);
+        *(volatile uint16_t *)(uintptr_t)(ctx + 4) = (uint16_t)idx;
+        M32(ctx) = hsh(seed, 3); M32(ctx + 0x10) = hsh(seed, 4) & 3;
+        const u32 g = hsh(seed, 5) % 8;
+        M32(c + 0x30) = g == 0 ? (p + 15) & ~15u : g == 1 ? p + 0x100 : ((p & ~15u) - 16 * (1 + hsh(seed, 6) % 40)) | ((hsh(seed, 7) & 1) << 28);
+        M32(c + 0x24) = PK_LO + 0x3000 + 16 * (hsh(seed, 8) % 32);   /* tag pointer */
+        M32(c + 0x2C) = hsh(seed, 9) & 0xFFF;                          /* byte cursor */
+        memcpy(pkS, (void *)(uintptr_t)PK_LO, PK_SZ);
+        u32 rv[2];
+        for (int v = 0; v < 2; v++) {
+            memcpy((void *)(uintptr_t)PK_LO, pkS, PK_SZ);
+            ntr = 0; ncall = 0; h_sp = 0;
+            rv[v] = v ? __wrap_func_00537B60(ctx, p) : func_00537B60(ctx, p, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+            if (!v) { memcpy(pkA, (void *)(uintptr_t)PK_LO, PK_SZ); memcpy(trA, tr, ntr * 4); ntrA = ntr; }
+        }
+        n_++;
+        if ((rv[0] != rv[1] || memcmp(pkA, (void *)(uintptr_t)PK_LO, PK_SZ) || ntrA != ntr || memcmp(trA, tr, ntr * 4)) && bad++ < 6) {
+            u32 off = 0; while (off < PK_SZ && pkA[off] == ((u8 *)(uintptr_t)PK_LO)[off]) off++;
+            printf("537B60 MISMATCH seed %u: v0 %08x/%08x trace %u/%u, mem diff at %08x\n", seed, rv[0], rv[1], ntrA, ntr, PK_LO + off);
+        }
+    }
+    printf("func_00537B60: %ld closes, %ld mismatches\n", n_, bad);
+    return bad != 0;
+}
+
+/* ---- func_00525A30 GS point packet (translated) vs native: mode 0 / 1 / other, n -1..24, both packet layouts
+ * (D_00873DB0), z of every sign / NaN / denormal / huge (division and no-division flag), points / scales / camera
+ * block of special floats and values around 2^31 / 2^32 (the unsigned conversion split). func_00536A40 is a recording
+ * stub copying the camera block. Compared: the packet area, the D_00873Cxx-Dxx globals, trace, v0 ---- */
+extern "C" {
+u32 func_00525A30(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
+u32 __wrap_func_00525A30(u32, u32, u32, f32);
+u32 func_00536A40(u32 a0) { T(0x6A40); memcpy((void *)(uintptr_t)a0, (void *)(uintptr_t)0x008A4330u, 32); return hsh(++ncall, 7); }
+}
+static u32 gp_f(u32 g) {
+    static const u32 sp[16] = {0x4F000000u, 0x4EFFFFFFu, 0x4F32D05Eu, 0x4F9502F9u, 0xCF32D05Eu, 0x7FC00000u, 0x7F800000u, 0xFF800000u,
+                               0x00000001u, 0x80000001u, 0x4F7FFFFFu, 0x4F800000u, 0x3F000000u, 0xC3800000u, 0x447A0000u, 0x80000000u};
+    if ((g & 7) == 1) return sp[(g >> 3) & 15];
+    return hk_f(g >> 1);
+}
+#define GPT_LO 0x00EC0000u
+#define GPT_SZ 0x00002000u
+static u8 gpS[GPT_SZ], gpA[GPT_SZ], ggS[0x300], ggA[0x300];
+int test_gp(void) {
+    long bad = 0, n_ = 0;
+    for (u32 seed = 1; seed <= 60000; seed++) {
+        seedv = seed * 0x9E3779B97F4A7C15ull;
+        for (u32 k = 0; k < GPT_SZ; k += 4) M32(GPT_LO + k) = (hsh(seed, 50) & 1) ? gp_f(hsh(seed, k)) : hsh(seed, k);
+        for (u32 k = 0; k < 0x300; k += 4) M32(0x00873C00u + k) = hsh(seed, 9000 + k);
+        for (u32 k = 0; k < 16; k += 4) M32(0x0089C7B0u + k) = gp_f(hsh(seed, 8000 + k));
+        for (u32 k = 0; k < 32; k += 4) M32(0x008A4330u + k) = gp_f(hsh(seed, 8100 + k));
+        const u32 ms = hsh(seed, 1) % 8, mode = ms < 3 ? 1 : ms < 6 ? 0 : ms == 6 ? 2 : 0xFFFFFFFFu;
+        const int32_t n = (int32_t)(hsh(seed, 2) % 27) - 2;
+        const u32 pts = GPT_LO + 4 * (hsh(seed, 3) % 8), pk = GPT_LO + 0x800 + 16 * (hsh(seed, 4) % 4);
+        M32(0x00873DD0u) = pk; M32(0x00873DB0u) = (hsh(seed, 5) & 1) ? 1 : hsh(seed, 6) & 3;
+        M32(0x00873CD0u) = (hsh(seed, 7) & 3) ? 0 : 1;
+        const u32 zb = gp_f(hsh(seed, 8)) ^ ((hsh(seed, 9) & 1) << 31); f32 z; memcpy(&z, &zb, 4);
+        memcpy(gpS, (void *)(uintptr_t)GPT_LO, GPT_SZ); memcpy(ggS, (void *)(uintptr_t)0x00873C00u, 0x300);
+        u32 rv[2];
+        for (int v = 0; v < 2; v++) {
+            memcpy((void *)(uintptr_t)GPT_LO, gpS, GPT_SZ); memcpy((void *)(uintptr_t)0x00873C00u, ggS, 0x300);
+            ntr = 0; ncall = 0; h_sp = 0;
+            rv[v] = v ? __wrap_func_00525A30(mode, pts, (u32)n, z) : func_00525A30(mode, pts, (u32)n, 0x1111u, 0, 0, 0, 0, z, 0, 0, 0, 0, 0, 0, 0);
+            if (!v) { memcpy(gpA, (void *)(uintptr_t)GPT_LO, GPT_SZ); memcpy(ggA, (void *)(uintptr_t)0x00873C00u, 0x300); memcpy(trA, tr, ntr * 4); ntrA = ntr; }
+        }
+        n_++;
+        if ((rv[0] != rv[1] || memcmp(gpA, (void *)(uintptr_t)GPT_LO, GPT_SZ) || memcmp(ggA, (void *)(uintptr_t)0x00873C00u, 0x300) || ntrA != ntr ||
+             memcmp(trA, tr, ntr * 4)) && bad++ < 6) {
+            u32 off = 0; while (off < GPT_SZ && gpA[off] == ((u8 *)(uintptr_t)GPT_LO)[off]) off++;
+            u32 go = 0; while (go < 0x300 && ggA[go] == ((u8 *)(uintptr_t)0x00873C00u)[go]) go++;
+            printf("525A30 MISMATCH seed %u (mode %x n %d z %08x): v0 %08x/%08x trace %u/%u, mem diff at %08x (%08x/%08x), globals diff at %08x\n", seed,
+                   mode, n, zb, rv[0], rv[1], ntrA, ntr, GPT_LO + off, off < GPT_SZ ? *(u32 *)(gpA + (off & ~3u)) : 0,
+                   off < GPT_SZ ? M32(GPT_LO + (off & ~3u)) : 0, 0x00873C00u + go);
+        }
+    }
+    printf("func_00525A30: %ld packets, %ld mismatches\n", n_, bad);
+    return bad != 0;
+}
