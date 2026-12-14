@@ -13,16 +13,14 @@
  * is reset at the end of each frame (ta_frame_end); ta_release() returns one list's chunks early (OP streaming, see
  * gs_pvr.c op_spill). Previous layout: three fixed arenas (OP 384 + PT 64 + TR 128 KiB).
  *
- * Submission modes (ta_mode):
- *  TA_SUBMIT_DMA (default): ranges >= TA_DMA_MIN (4 KiB) by SH-4 DMAC ch2 -> TA FIFO through the shared queue of
- *                           src/dma (dc_dma_pvr DC_DMA_TA) straight from the pool; smaller ranges by store queues.
- *                           CPU cost: cache write-back of the range + DMA setup; the transfer runs on the bus.
- *  TA_SUBMIT_SQ           : store-queue copy (pvr_prim = sq_fast_cpy), the previous dc_gs_pvr.c behaviour. */
+ * Submission: every byte reaches the TA by PVR DMA (SH-4 DMAC ch2 -> TA FIFO through the shared queue of src/dma,
+ * dc_dma_pvr DC_DMA_TA) straight from the pool, list headers and end-of-list markers included; the store queues are
+ * not used (on hardware with the MMU on, every store-queue retarget rewrites UTLB entries 62-63: see
+ * src/platform/dc_sqmmu.c). CPU cost: cache write-back of the range + DMA setup; the transfer runs on the bus. */
 #include <stdint.h>
 #include <kos.h>
 
 enum { TA_OP = 0, TA_PT = 1, TA_TR = 2, TA_NLISTS = 3 };
-enum { TA_SUBMIT_DMA = 0, TA_SUBMIT_SQ = 1 };
 
 #ifndef TA_POOL_ENTRIES
 #define TA_POOL_ENTRIES 4096    /* 128 KiB for all lists (stock 16 MiB memory plan item 3; was 256 KiB). One list streams to
@@ -46,7 +44,6 @@ extern uint32_t ta_cnt[TA_NLISTS];                       /* entries of each list
 extern uint32_t ta_used, ta_peak;                        /* chunks handed out this frame / most in one frame */
 extern uint32_t ta_nfree;                                /* released chunks (ta_release) available for reuse */
 extern uint32_t ta_ovf;
-extern int ta_mode;
 extern int ta_is_open;                                   /* between ta_open and ta_close */
 
 uint32_t *ta_grow(int l);   /* new current chunk for list l (its current one is full); NULL when the pool is used up */
@@ -93,6 +90,7 @@ static inline int ta_put32(int l, const uint32_t *src) {
 
 typedef struct {
     uint64_t wait_ns, submit_ns, scene_ns;   /* last frame: pvr_wait_ready, list submission, whole ta_scene calls */
+    uint32_t dropped;                        /* TA bytes no DMA would take (address failure): not sent */
     uint64_t dmawait_ns;                     /* last frame: waits for queued TA DMA before CPU writes to the TA */
     uint32_t bytes, xfers, scenes, dma_xfers; /* last frame */
     uint32_t chunks, flushes;                /* last frame: most pool chunks used by one batch, mid-frame flushes */

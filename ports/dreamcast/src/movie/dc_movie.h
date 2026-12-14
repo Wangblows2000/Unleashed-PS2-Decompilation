@@ -55,7 +55,7 @@ typedef struct {
 
 typedef struct dcmv {
     m1v_dec dec;
-    int state, paused, use_sq, flags;
+    int state, paused, flags;
     int w, h, mbw, mbh, texw, texh;
     /* video bitstream */
     dcmv_src vsrc;
@@ -87,9 +87,8 @@ typedef struct dcmv {
 
 /* Work memory for a movie of at most w x h (all CPU-side buffers). */
 size_t dcmv_work_size(int w, int h);
-/* Allocate textures (2 x TW x (h+16) x 2 bytes VRAM) and set up buffers in work. flags: DCMV_F_SQ = store queues
- * instead of DMA for the YUV FIFO. 0 ok. */
-#define DCMV_F_SQ 1
+/* Allocate textures (2 x TW x (h+16) x 2 bytes VRAM) and set up buffers in work. flags: none defined (pass 0); the
+ * YUV FIFO is fed by PVR DMA. 0 ok. */
 int  dcmv_create(dcmv *m, int w, int h, void *work, size_t worksz, int flags);
 void dcmv_destroy(dcmv *m);
 /* Start playback of a video stream (+ optional AST1 audio stream, asrc NULL = video only). State -> PREP.

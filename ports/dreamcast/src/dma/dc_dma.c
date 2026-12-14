@@ -99,8 +99,28 @@ void dc_dma_purge(const void *p, size_t n) {
 }
 
 /* ================================================================ CPU copies */
-void dc_sq_copy(void *hw_dst, const void *src, size_t n) { if (n >= 32) sq_cpy(hw_dst, src, n & ~31u); }
-void dc_sq_copy_aram(uint32_t aram_off, const void *src, size_t n) { spu_memload_sq(aram_off, src, n); }
+/* RAM -> texture VRAM through the PVR: DMA (VRAM64 path) when the source is 32-byte aligned and the length a multiple
+ * of 32, else 32-bit CPU stores to the uncached 64-bit area (no store queues: see src/platform/dc_sqmmu.c). sync: wait
+ * for the DMA before returning. Returns the DMA ticket (0 = done by the CPU, or synchronous). */
+dc_dma_ticket dc_vram_put(void *dst, const void *src, size_t n, int sync) {
+    if (n >= 32 && !(n & 31u) && !((uintptr_t)src & 31u) && !((uintptr_t)dst & 31u)) {
+        dc_dma_ticket t = dc_dma_pvr(src, (uint32_t)(uintptr_t)dst, n, DC_DMA_VRAM64, 0, NULL, NULL);
+        if (t) { if (sync) { dc_dma_wait(DC_DMA_PVR, t); return 0; } return t; }
+    }
+    dc_dma_wait_all();                                   /* the CPU stores land after earlier queued uploads */
+    volatile uint32_t *d = (volatile uint32_t *)(((uintptr_t)dst & 0x1FFFFFFFu) | 0xA0000000u);
+    const uint8_t *s = src;
+    size_t w = n >> 2;
+    if (!((uintptr_t)s & 3u)) { const uint32_t *s4 = (const uint32_t *)s; for (size_t i = 0; i < w; i++) d[i] = s4[i]; }
+    else for (size_t i = 0; i < w; i++) d[i] = (uint32_t)s[4 * i] | (uint32_t)s[4 * i + 1] << 8 | (uint32_t)s[4 * i + 2] << 16 | (uint32_t)s[4 * i + 3] << 24;
+    if (n & 2u) *(volatile uint16_t *)(d + w) = (uint16_t)(s[4 * w] | s[4 * w + 1] << 8);
+    return 0;
+}
+/* texture VRAM fill with a 32-bit pattern (CPU stores, uncached 64-bit area) */
+void dc_vram_fill32(void *dst, uint32_t v, size_t n) {
+    volatile uint32_t *d = (volatile uint32_t *)(((uintptr_t)dst & 0x1FFFFFFFu) | 0xA0000000u);
+    for (size_t i = 0; i < n >> 2; i++) d[i] = v;
+}
 
 /* ================================================================ async DMA queues */
 #define QN 64   /* power of two */
