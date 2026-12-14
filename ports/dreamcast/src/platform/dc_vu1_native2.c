@@ -1,7 +1,9 @@
-/* Native SH-4 kernels for the no-clip Ninja programs (render state 0x2000; docs/VU1.md "Native kernels").
+/* Native SH-4 kernels for four more Ninja mesh programs (docs/VU1.md "Native kernels"; dc_vu1_native.c covers the
+ * family programs).  dc_vu1_run calls dc_vu1n_<key>(v, pc) at every dispatch of the program: -1 batch done (packet
+ * kicked, TPC and every register the program leaves set), 0 not a batch entry, 1 handed back (nothing the program
+ * reads changed; the translated program runs the batch).
  *
- * Program key k | 0x2000 selects a variant of the family program without guard band, backface cull or library call
- * (dc_vu1_native.c covers the family itself):
+ * No-clip programs (render state 0x2000: the family program without guard band, backface cull or library call):
  *   6acba9e3  k 0x80003000 (rigid prelit; c7a466da without clipping)   colour = the batch's RGBA qword, uv ITOF12
  *   db955cfa  k 0x2800 (lit; 41493c4e without clipping)                 colour = clamp(C * max(L * (n, 1), 0))
  *   fa46111f  k 0x80002800 (rigid lit; 5914e443 without clipping)       as db955cfa, uv + normal ITOF12
@@ -11,11 +13,19 @@
  * then the program's resume address), n = mem[TOP].x vertices (pos, RGBA or normal, uv) at TOP+2, per vertex:
  *   P = VF1-4 * (pos, 1), Q = 1 / P.w, STQ = (s, t, 1) * Q, XYZF2 = FTOI4(P.xyz * Q, clamp(VF15.w + VF24.w * Q, 0, 255))
  * written after the tag copy at TOP+112 (ST, RGBAQ, XYZF2 per vertex) and kicked.
- * Every float operation is the program's, in its order (fp-contract off; products by VF0.w = 1 dropped: exact).
- * Registers are left as the program leaves them, including its software pipeline's reads past the last vertex (the
- * vertex n and the position / normal of vertex n + 1: VF20-22, VF25, VF13, ACC, 6acba9e3's Q).
- * Hand back (1, nothing changed): n outside 1-35 (35: the reads past the last vertex stay below the packet at
- * TOP+112, so the order of the program's loads and stores does not matter) or the packet wrapping VU memory.
+ * Hand back: n outside 1-35 (35: the reads past the last vertex stay below the packet at TOP+112, so the order of the
+ * program's loads and stores does not matter) or the packet wrapping VU memory.
+ *
+ * 61ab6261 (k 0x80000810, render state 0x10: environment-mapped rigid lit meshes): see em_batch.
+ *
+ * Exactness: every float operation is the program's, in its order (fp-contract off; products by VF0.w = 1 dropped,
+ * exact); "k3" (the family's pass-3 shortcut, dc_vu1_native.c kc_build): L lane 3 = (+-0, +-0, +-0, 1) and C lane 3 =
+ * (+-0, +-0, +-0, c) give l3 = 1, C3 * l3 = C3 and the alpha lane the per-batch constant FTOI0(clamp(c)) exactly for
+ * finite normals.  Registers are left as the program leaves them, including its software pipeline's reads past the
+ * last vertex (vertex n, the position / normal of n + 1).  Host test: tests/vu1/meshrun.c -N on mesh_corpus.py
+ * --state 0x2000 / 0x10 corpora (GIF and every register / memory word equal to the translation).
+ * SH-4: the constant blocks are read with FMOV.S @Rn+ (inline asm loads; GCC otherwise keeps one address register per
+ * coefficient and spills them), all arithmetic stays C.
  */
 #pragma GCC optimize("fp-contract=off")   /* the game Makefile builds src/platform with plain KOS_CFLAGS */
 #include <math.h>
@@ -31,7 +41,7 @@
 #define AI static inline __attribute__((always_inline))
 #define NC_MAX 35
 #define FMIN_N 1.17549435e-38f
-enum { NC_PRELIT = 1, NC_ITOF_UV = 2, NC_ITOF_N = 4 };
+enum { NC_PRELIT = 1, NC_ITOF_UV = 2, NC_ITOF_N = 4, NC_EM = 8 };
 
 /* dc_vu1_native.c: the batch packet (tag at qword tagqw + n PACKED ST / RGBAQ / XYZF2 vertices) direct to the TA when
  * gs_pvr takes it, else XGKICK.  Weak: XGKICK without it (dc_gs_gif_stream closes an open TA batch first). */
@@ -45,12 +55,89 @@ AI void cpq(dc_vq_t *d, const dc_vq_t *s) { const uint32_t a = s->u[0], b = s->u
 AI void vld(float *d, const dc_vq_t *s) { const float a = s->f[0], b = s->f[1], c = s->f[2], e = s->f[3]; d[0] = a; d[1] = b; d[2] = c; d[3] = e; }
 /* [lo, hi] (qwords) holds a constant the dc_vu1_native.c kernels cache (218-219, 730-731, 1016-1019) */
 AI int kc_hit(const uint32_t lo, const uint32_t hi) { return hi >= 218 && (lo <= 219 || (lo <= 731 && hi >= 730) || hi >= 1016); }
+/* guard band limit usable with a direct compare (dc_vu1_native.c gb_ok): g - s < 0 <=> g < s when g is +0 or
+ * 2^-100 <= |g| <= 2^26 (no flushed difference; s is a computed value, never denormal) */
+AI int gb_ok(float g) {
+    const float a = fabsf(g);
+    return a <= 67108864.0f && (a >= 7.88860905e-31f || vu_f2u(g) == 0u);
+}
 
-/* M * (x, y, z, 1): VF1-4 columns (M[4 * j + i] = coefficient j of lane i), the program's MULA / MADDA / MADDA / MADD */
-#define XF(M, x, y, z, i) ((((M)[(i)] * (x) + (M)[4 + (i)] * (y)) + (M)[8 + (i)] * (z)) + (M)[12 + (i)])
-/* L * (n, 1) clamped at 0 (MAX VF0.x), then C * l (VF9-12) */
-#define LT(L, x, y, z, i) vmax0(XF(L, x, y, z, i))
-#define CT(C, a, b, c, d, i) ((((C)[(i)] * (a) + (C)[4 + (i)] * (b)) + (C)[8 + (i)] * (c)) + (C)[12 + (i)] * (d))
+/* the next constant of a block (SH-4: FMOV.S @Rn+) */
+#ifdef DC_VU_SH4
+AI float kl(const float **p) { float r; __asm__("fmov.s @%0+,%1" : "+r"(*p), "=f"(r) : "m"(**p)); return r; }
+#else
+AI float kl(const float **p) { return *(*p)++; }
+#endif
+/* one lane of a VU 4x4 chain, coefficients in order: ((k0 x + k1 y) + k2 z) + k3 (MADD by VF0.w), or + k3 w */
+AI float l3t(const float **p, const float x, const float y, const float z) {
+    float a = kl(p) * x; float b = kl(p) * y; a = a + b; b = kl(p) * z; a = a + b; return a + kl(p);
+}
+AI float l4t(const float **p, const float x, const float y, const float z, const float w) {
+    float a = kl(p) * x; float b = kl(p) * y; a = a + b; b = kl(p) * z; a = a + b; b = kl(p) * w; return a + b;
+}
+
+/* Constant block, rebuilt when dc_vu1_kgen (translated runs, which include every init; UNPACK into 218-219 /
+ * 730-731 / 1016-1019; EE access) or the kernel changes.  Every value is a register the init set (the batches leave
+ * them unchanged), plus 61ab6261's viewport mem[730] / mem[731] (its per-vertex reload).
+ *   K: 0-15 MVP lanes (VF1-4: lane i = coefficients i, 4 + i, 8 + i, 12 + i), 16-31 L lanes (VF5-8), 32-47 C lanes
+ *   (VF9-12; k3: lanes 0-2 as ((C0 l0 + C1 l1) + C2 l2) + C3 at 32-43); 48-51 E (61ab6261: mem[1008-1011] lanes,
+ *   copied per batch: no generation covers them) ... */
+static struct {
+    float K[64] __attribute__((aligned(32)));
+    float fa, fb, capc, capa, h0, h1, h3, s26[4], s27[4];
+    uint32_t gen, key, w27, a3; int k3, ok;
+} nk = { .gen = ~0u };
+static void nk_build(const dc_vu1_t *v, const int fl) {
+    const float *M = v->vf[1], *L = v->vf[5], *C = v->vf[9];
+    float *K = nk.K;
+    for (int i = 0; i < 4; i++) for (int j = 0; j < 4; j++) { K[4 * i + j] = M[4 * j + i]; K[16 + 4 * i + j] = L[4 * j + i]; K[32 + 4 * i + j] = C[4 * j + i]; }
+    uint32_t u[64];
+    memcpy(u, K, sizeof u);
+#define K_Z(i) (!(u[i] & 0x7FFFFFFFu))                             /* +-0 */
+#define K_NZ(i) (K_Z(i) || (u[i] & 0x7F800000u))                   /* +-0 or normal (exponent 255: documented) */
+    nk.k3 = K_Z(28) && K_Z(29) && K_Z(30) && u[31] == 0x3F800000u && K_NZ(35) && K_NZ(39) && K_NZ(43)
+            && K_Z(44) && K_Z(45) && K_Z(46) && K_NZ(47);
+#undef K_Z
+#undef K_NZ
+#ifdef DC_VU1N_NOK3                                                 /* test builds: the general colour path */
+    nk.k3 = 0;
+#endif
+    nk.capc = v->vf[18][1]; nk.capa = v->vf[18][2];
+    nk.a3 = vu_f2u(vu_ftoi(vmax0(vmin(K[47], nk.capa)), 1.0f));
+    if (fl & NC_EM) { nk.fa = v->vf[28][3]; nk.fb = v->vf[29][3]; vld(nk.s26, &v->mem[730]); vld(nk.s27, &v->mem[731]); }
+    else { nk.fa = v->vf[15][3]; nk.fb = v->vf[24][3]; }
+    nk.w27 = vu_f2u(v->vf[27][3]);
+    nk.h0 = v->vf[17][0]; nk.h1 = v->vf[17][1]; nk.h3 = v->vf[17][3];
+    nk.ok = gb_ok(nk.h0) && gb_ok(nk.h1) && gb_ok(nk.h3);
+}
+AI void nk_get(const dc_vu1_t *v, const int fl) {
+    if (nk.gen != dc_vu1_kgen || nk.key != (uint32_t)fl) { nk_build(v, fl); nk.gen = dc_vu1_kgen; nk.key = (uint32_t)fl; }
+}
+/* colour of a lit vertex: FTOI0(max(min(C * max(L * (n, 1), 0), caps), 0)) into o (4 lanes) */
+AI void lit(const float *K, const int k3, const uint32_t a3, const float capc, const float capa, const float nx,
+            const float ny, const float nz, dc_vq_t *o) {
+    const float *k = K + 16;
+    const float l0 = vmax0(l3t(&k, nx, ny, nz)), l1 = vmax0(l3t(&k, nx, ny, nz)), l2 = vmax0(l3t(&k, nx, ny, nz));
+    if (k3) {
+        k = K + 32;
+        const float r = l3t(&k, l0, l1, l2), g = l3t(&k, l0, l1, l2), b = l3t(&k, l0, l1, l2);
+        o->f[0] = vu_ftoi(vmax0(vmin(r, capc)), 1.0f); o->f[1] = vu_ftoi(vmax0(vmin(g, capc)), 1.0f);
+        o->f[2] = vu_ftoi(vmax0(vmin(b, capc)), 1.0f); o->u[3] = a3;
+    } else {
+        const float l3 = vmax0(l3t(&k, nx, ny, nz));
+        const float r = l4t(&k, l0, l1, l2, l3), g = l4t(&k, l0, l1, l2, l3), b = l4t(&k, l0, l1, l2, l3), a = l4t(&k, l0, l1, l2, l3);
+        o->f[0] = vu_ftoi(vmax0(vmin(r, capc)), 1.0f); o->f[1] = vu_ftoi(vmax0(vmin(g, capc)), 1.0f);
+        o->f[2] = vu_ftoi(vmax0(vmin(b, capc)), 1.0f); o->f[3] = vu_ftoi(vmax0(vmin(a, capa)), 1.0f);
+    }
+}
+/* L * (n, 1) clamped (the program's VF13), C * l partial (its ACC after MULA / MADDA of l.x / l.y): end registers */
+AI void lit_regs(dc_vu1_t *v, const float nx, const float ny, const float nz, const int acc) {
+    const float *L = v->vf[5], *C = v->vf[9];
+    float l[4];
+    for (int j = 0; j < 4; j++) l[j] = vmax0(((L[j] * nx + L[4 + j] * ny) + L[8 + j] * nz) + L[12 + j]);
+    for (int j = 0; j < 4; j++) v->vf[13][j] = l[j];
+    if (acc) for (int j = 0; j < 4; j++) v->acc[j] = C[j] * l[0] + C[4 + j] * l[1];
+}
 
 AI int nc_batch(dc_vu1_t *v, const uint32_t pc, const uint32_t cont, const int fl) {
     if (pc != 47 && pc != cont) return 0;
@@ -58,27 +145,23 @@ AI int nc_batch(dc_vu1_t *v, const uint32_t pc, const uint32_t cont, const int f
     const uint32_t t16 = v->tops & 0xFFFF, top = t16 & 0x3FF;
     const uint32_t n = m[top].u[0] & 0xFFFF;
     if (n - 1 >= NC_MAX || top + 113 + 3 * n > 1024) return 1;
-    const float *const M = v->vf[1], *const L = v->vf[5], *const C = v->vf[9];
-    const float c18y = v->vf[18][1], c18z = v->vf[18][2], fa = v->vf[15][3], fb = v->vf[24][3];
-    const uint32_t w27 = vu_f2u(v->vf[27][3]);
+    nk_get(v, fl);
+    const float *const K = nk.K;
+    const float fa = nk.fa, fb = nk.fb, capc = nk.capc, capa = nk.capa;
+    const uint32_t w27 = nk.w27, a3 = nk.a3;
+    const int k3 = nk.k3;
     const dc_vq_t *in = &m[top + 2];
     dc_vq_t *o = &m[top + 113];
     cpq(&m[top + 112], &m[top + 1]);                              /* GIF tag */
-    float q = v->q, X = 0.0f, Y = 0.0f, Z = 0.0f, F = 0.0f, S = 0.0f, T = 0.0f;
-    float k0 = 0.0f, k1 = 0.0f, k2 = 0.0f, k3 = 0.0f;
+    float q = 0.0f, X = 0.0f, Y = 0.0f, Z = 0.0f, F = 0.0f, S = 0.0f, T = 0.0f;
     for (uint32_t i = 0; i < n; i++, in += 3, o += 3) {
         const float x = in[0].f[0], y = in[0].f[1], z = in[0].f[2];
-        const float c0 = XF(M, x, y, z, 0), c1 = XF(M, x, y, z, 1), c2 = XF(M, x, y, z, 2), c3 = XF(M, x, y, z, 3);
+        const float *k = K;
+        const float c0 = l3t(&k, x, y, z), c1 = l3t(&k, x, y, z), c2 = l3t(&k, x, y, z), c3 = l3t(&k, x, y, z);
         q = rcp(c3);
         if (fl & NC_PRELIT) cpq(&o[1], &in[1]);
-        else {
-            float nx = in[1].f[0], ny = in[1].f[1], nz = in[1].f[2];
-            if (fl & NC_ITOF_N) { nx = itof12(nx); ny = itof12(ny); nz = itof12(nz); }
-            const float l0 = LT(L, nx, ny, nz, 0), l1 = LT(L, nx, ny, nz, 1), l2 = LT(L, nx, ny, nz, 2), l3 = LT(L, nx, ny, nz, 3);
-            k0 = vmax0(vmin(CT(C, l0, l1, l2, l3, 0), c18y)); k1 = vmax0(vmin(CT(C, l0, l1, l2, l3, 1), c18y));
-            k2 = vmax0(vmin(CT(C, l0, l1, l2, l3, 2), c18y)); k3 = vmax0(vmin(CT(C, l0, l1, l2, l3, 3), c18z));
-            o[1].f[0] = vu_ftoi(k0, 1.0f); o[1].f[1] = vu_ftoi(k1, 1.0f); o[1].f[2] = vu_ftoi(k2, 1.0f); o[1].f[3] = vu_ftoi(k3, 1.0f);
-        }
+        else if (fl & NC_ITOF_N) lit(K, k3, a3, capc, capa, itof12(in[1].f[0]), itof12(in[1].f[1]), itof12(in[1].f[2]), &o[1]);
+        else lit(K, k3, a3, capc, capa, in[1].f[0], in[1].f[1], in[1].f[2], &o[1]);
         F = vmin(vmax0(fa + fb * q), 255.0f);
         X = c0 * q; Y = c1 * q; Z = c2 * q;
         S = in[2].f[0]; T = in[2].f[1];
@@ -88,33 +171,30 @@ AI int nc_batch(dc_vu1_t *v, const uint32_t pc, const uint32_t cont, const int f
         o[2].f[0] = vu_ftoi(X, 16.0f); o[2].f[1] = vu_ftoi(Y, 16.0f); o[2].f[2] = vu_ftoi(Z, 16.0f); o[2].f[3] = vu_ftoi(F, 16.0f);
     }
     /* the kick (XGKICK at TOP+112: the tag's NLOOP decides its size) */
-    const dc_vq_t *const tg = &m[top + 112];
-    if (dc_vu1n_kick && (tg->u[0] & 0x7FFF) == n) dc_vu1n_kick(v, top + 112, n);
+    if (dc_vu1n_kick && (m[top + 112].u[0] & 0x7FFF) == n) dc_vu1n_kick(v, top + 112, n);
     else dc_vu1_xgkick(v, top + 112);
     if (kc_hit(top + 112, top + 112 + 3 * n)) dc_vu1_kgen++;
     /* registers: the last vertex, then the software pipeline's reads past it (vertex n, position / normal of n + 1) */
+    const float *const M = v->vf[1];
     const dc_vq_t *const g = &m[top + 2 + 3 * n];                 /* vertex n (top + 113 + 3n <= 1024: no wrap) */
     const dc_vq_t *const g1 = &m[(top + 5 + 3 * n) & 0x3FF], *const g1n = &m[(top + 6 + 3 * n) & 0x3FF];
     const float gx = g[0].f[0], gy = g[0].f[1], gz = g[0].f[2];
-    float a0 = (M[0] * gx + M[4] * gy) + M[8] * gz, a1 = (M[1] * gx + M[5] * gy) + M[9] * gz;
-    float a2 = (M[2] * gx + M[6] * gy) + M[10] * gz, a3 = (M[3] * gx + M[7] * gy) + M[11] * gz;
-    v->vf[25][0] = a0 + M[12]; v->vf[25][1] = a1 + M[13]; v->vf[25][2] = a2 + M[14]; v->vf[25][3] = a3 + M[15];
-    v->vf[16][0] = o[-1].f[0]; v->vf[16][1] = o[-1].f[1]; v->vf[16][2] = o[-1].f[2]; v->vf[16][3] = o[-1].f[3];
+    float a[4];
+    for (int j = 0; j < 4; j++) { a[j] = (M[j] * gx + M[4 + j] * gy) + M[8 + j] * gz; v->vf[25][j] = a[j] + M[12 + j]; }
+    for (int j = 0; j < 4; j++) v->vf[16][j] = o[-1].f[j];
     vld(v->vf[19], &m[top + 1]);
     vld(v->vf[20], g1);
     v->vf[27][0] = S; v->vf[27][1] = T; v->vf[27][2] = q;
     if (fl & NC_PRELIT) {                                         /* 6acba9e3: VF28 = the last vertex, Q = 1 / P(n).w */
-        v->vf[21][0] = g[1].f[0]; v->vf[21][1] = g[1].f[1]; v->vf[21][2] = g[1].f[2]; v->vf[21][3] = g[1].f[3];
+        vld(v->vf[21], &g[1]);
         v->vf[22][0] = itof12(g[2].f[0]); v->vf[22][1] = itof12(g[2].f[1]); v->vf[22][2] = 1.0f;
         v->vf[28][0] = X; v->vf[28][1] = Y; v->vf[28][2] = Z; v->vf[28][3] = F;
         v->q = rcp(v->vf[25][3]);
+        for (int j = 0; j < 4; j++) v->acc[j] = a[j];
     } else {                                                      /* VF26 = the last vertex, VF14 its colour, VF13 = vertex n's l */
-        float nx = g[1].f[0], ny = g[1].f[1], nz = g[1].f[2];
-        if (fl & NC_ITOF_N) { nx = itof12(nx); ny = itof12(ny); nz = itof12(nz); }
-        const float l0 = LT(L, nx, ny, nz, 0), l1 = LT(L, nx, ny, nz, 1), l2 = LT(L, nx, ny, nz, 2), l3 = LT(L, nx, ny, nz, 3);
-        v->vf[13][0] = l0; v->vf[13][1] = l1; v->vf[13][2] = l2; v->vf[13][3] = l3;
-        a0 = C[0] * l0 + C[4] * l1; a1 = C[1] * l0 + C[5] * l1; a2 = C[2] * l0 + C[6] * l1; a3 = C[3] * l0 + C[7] * l1;
-        v->vf[14][0] = o[-2].f[0]; v->vf[14][1] = o[-2].f[1]; v->vf[14][2] = o[-2].f[2]; v->vf[14][3] = o[-2].f[3];
+        if (fl & NC_ITOF_N) lit_regs(v, itof12(g[1].f[0]), itof12(g[1].f[1]), itof12(g[1].f[2]), 1);
+        else lit_regs(v, g[1].f[0], g[1].f[1], g[1].f[2], 1);
+        for (int j = 0; j < 4; j++) v->vf[14][j] = o[-2].f[j];
         v->vf[26][0] = X; v->vf[26][1] = Y; v->vf[26][2] = Z; v->vf[26][3] = F;
         if (fl & NC_ITOF_N) {                                     /* fa46111f: n + 1's normal converted (xyz), uv n raw */
             v->vf[21][0] = itof12(g1n->f[0]); v->vf[21][1] = itof12(g1n->f[1]); v->vf[21][2] = itof12(g1n->f[2]); v->vf[21][3] = g1n->f[3];
@@ -125,7 +205,6 @@ AI int nc_batch(dc_vu1_t *v, const uint32_t pc, const uint32_t cont, const int f
         }
         v->q = q;
     }
-    v->acc[0] = a0; v->acc[1] = a1; v->acc[2] = a2; v->acc[3] = a3;
     v->i = 255.0f;
     v->vi[1] = t16; v->vi[2] = 0; v->vi[3] = (t16 + 112) & 0xFFFF; v->vi[4] = (t16 + 113 + 3 * n) & 0xFFFF;
     v->vi[5] = (t16 + 5 + 3 * n) & 0xFFFF;
@@ -136,4 +215,102 @@ AI int nc_batch(dc_vu1_t *v, const uint32_t pc, const uint32_t cont, const int f
 int dc_vu1n_6acba9e3(dc_vu1_t *v, uint32_t pc) { return nc_batch(v, pc, 93, NC_PRELIT | NC_ITOF_UV); }
 int dc_vu1n_db955cfa(dc_vu1_t *v, uint32_t pc) { return nc_batch(v, pc, 96, 0); }
 int dc_vu1n_fa46111f(dc_vu1_t *v, uint32_t pc) { return nc_batch(v, pc, 98, NC_ITOF_UV | NC_ITOF_N); }
+
+/* 61ab6261: k 0x80000810 (render state 0x10: environment-mapped rigid lit meshes; 5914e443 with ST from the normal).
+ * Init (translated): VF1-4 = MVP (mem[508], no viewport), VF5-8 L, VF9-12 C, VF16 / VF17 guard band (mem[506] /
+ * mem[507]), VF18 caps, VF26 / VF27 viewport, VF28.w / VF29.w fog (mem[218] / mem[219]; their xyz lanes are the cull
+ * history), mem[221].x = 1 (the library clips).  Batch (entry 34, then 120: VF16 reloaded from mem[506]), per vertex
+ * (pos; normal ITOF12; the uv qword is dead):
+ *   c = MVP * (pos, 1), Q = 1 / c.w, cq = c * VF26 (the clip array value), screen s = cq.xyz * Q + VF27.xyz
+ *   STQ = E * Q (xyz; w = E.w), E = mem[1008..1011] * (n, 1)
+ *   RGBA = FTOI0(max(min(C * max(L * (n, 1), 0), caps), 0)); XYZF2 = FTOI4(s, clamp(VF28.w + VF29.w * Q, 0, 255))
+ *   guard band: VI6 += (S(VF16 - s) & S(s - VF17)) on x, y, w (w: cq.w); backface: cullsign VF16.z negated, ADC when
+ *   (cross(a - b, s - b).z * cullsign) has neither MAC S nor Z (a, b: the previous two screens, VF28 / VF29 xyz).
+ * VI6 == mem[TOP].w: XGKICK; else the program JALRs to the library (micro 1024): this kernel hands that batch back
+ * (1) after computing at most the vertices up to the first one outside the guard band (it changed only the packet
+ * area, which the program rewrites before reading).  The clip array (TOP+192) is not written: only the library
+ * reads it.  Also handed back: guard band limits outside gb_ok, or VF26 / VF27 (vertex 0) != mem[730] / mem[731]
+ * (the program reloads them per vertex; here one viewport per batch). */
+#define EM_MAX 26                 /* the packet below the clip array at TOP+192 */
+AI uint32_t sgn(float x) { return vu_f2u(x) >> 31; }
+AI int veq(const float *a, const dc_vq_t *b) { return !memcmp(a, b->f, 16); }
+AI int em_batch(dc_vu1_t *v, const uint32_t pc) {
+    if (pc != 34 && pc != 120) return 0;
+    dc_vq_t *const m = v->mem;
+    const uint32_t t16 = v->tops & 0xFFFF, top = t16 & 0x3FF;
+    const uint32_t n = m[top].u[0] & 0xFFFF, hw = m[top].u[3] & 0xFFFF;
+    if (n - 1 >= EM_MAX || top + 113 + 3 * n > 1024) return 1;
+    nk_get(v, NC_EM);
+    const float *const f16 = pc == 120 ? m[v->vi[6] & 0x3FF].f : v->vf[16];
+    const float g0 = f16[0], g1 = f16[1], g3 = f16[3];
+    if (!(nk.ok && gb_ok(g0) && gb_ok(g1) && gb_ok(g3) && veq(v->vf[26], &m[730]) && veq(v->vf[27], &m[731]))) return 1;
+    float *const K = nk.K;
+    for (int i = 0; i < 4; i++) for (int j = 0; j < 4; j++) K[48 + 4 * i + j] = m[1008 + j].f[i];   /* E lanes */
+    const float h0 = nk.h0, h1 = nk.h1, h3 = nk.h3, fa = nk.fa, fb = nk.fb, capc = nk.capc, capa = nk.capa;
+    const float s0 = nk.s26[0], s1 = nk.s26[1], s2 = nk.s26[2], s3 = nk.s26[3], o0 = nk.s27[0], o1 = nk.s27[1], o2 = nk.s27[2];
+    const uint32_t a3 = nk.a3;
+    const int k3 = nk.k3;
+    float a0 = v->vf[28][0], a1 = v->vf[28][1], a2 = v->vf[28][2], b0 = v->vf[29][0], b1 = v->vf[29][1], b2 = v->vf[29][2];
+    float cs = f16[2], q = 0.0f, d0 = 0.0f, d1 = 0.0f, d2 = 0.0f, e0 = 0.0f, e1 = 0.0f, e2 = 0.0f, tz = 0.0f;
+    const dc_vq_t *in = &m[top + 2];
+    dc_vq_t *o = &m[top + 113];
+    cpq(&m[top + 112], &m[top + 1]);                              /* GIF tag */
+    for (uint32_t i = 0; i < n; i++, in += 3, o += 3) {
+        const float x = in[0].f[0], y = in[0].f[1], z = in[0].f[2];
+        const float *k = K;
+        const float c0 = l3t(&k, x, y, z), c1 = l3t(&k, x, y, z), c2 = l3t(&k, x, y, z), c3 = l3t(&k, x, y, z);
+        q = rcp(c3);
+        const float t0 = c0 * s0, t1 = c1 * s1, t2 = c2 * s2, t3 = c3 * s3;
+        const float sx = t0 * q + o0, sy = t1 * q + o1, sz = t2 * q + o2;
+        if (!((g0 < sx) & (sx < h0) & (g1 < sy) & (sy < h1) & (g3 < t3) & (t3 < h3))) return 1;   /* the library path */
+        const float nx = itof12(in[1].f[0]), ny = itof12(in[1].f[1]), nz = itof12(in[1].f[2]);
+        lit(K, k3, a3, capc, capa, nx, ny, nz, &o[1]);
+        k = K + 48;
+        const float u0 = l3t(&k, nx, ny, nz), u1 = l3t(&k, nx, ny, nz), u2 = l3t(&k, nx, ny, nz), u3 = l3t(&k, nx, ny, nz);
+        o[0].f[0] = u0 * q; o[0].f[1] = u1 * q; o[0].f[2] = u2 * q; o[0].f[3] = u3;
+        const float F = vmin(vmax0(fa + fb * q), 255.0f);
+        cs = -cs;
+        d0 = a0 - b0; d1 = a1 - b1; d2 = a2 - b2; e0 = sx - b0; e1 = sy - b1; e2 = sz - b2;
+        tz = d0 * e1; tz = tz - e0 * d1;
+        o[2].f[0] = vu_ftoi(sx, 16.0f); o[2].f[1] = vu_ftoi(sy, 16.0f); o[2].f[2] = vu_ftoi(sz, 16.0f);
+        o[2].u[3] = (uint32_t)(int32_t)(F * 16.0f) | (tz * cs >= FMIN_N ? 0x8000u : 0u);
+        b0 = a0; b1 = a1; b2 = a2; a0 = sx; a1 = sy; a2 = sz;
+    }
+    if ((((uint32_t)n * 0xD0u) & 0xFFFF) != hw) return 1;         /* VI6 (n * 0xD0, all inside) != mem[TOP].w: the library */
+    if (dc_vu1n_kick && (m[top + 112].u[0] & 0x7FFF) == n) dc_vu1n_kick(v, top + 112, n);
+    else dc_vu1_xgkick(v, top + 112);
+    if (kc_hit(top + 112, top + 112 + 3 * n)) dc_vu1_kgen++;
+    /* registers as the program leaves them: the last vertex, then its pipeline's reads of vertex n */
+    const float *const M = v->vf[1];
+    const dc_vq_t *const g = &m[top + 2 + 3 * n];
+    const float gx = g[0].f[0], gy = g[0].f[1], gz = g[0].f[2];
+    for (int j = 0; j < 4; j++) v->vf[15][j] = ((M[j] * gx + M[4 + j] * gy) + M[8 + j] * gz) + M[12 + j];
+    const float nx = itof12(g[1].f[0]), ny = itof12(g[1].f[1]), nz = itof12(g[1].f[2]);
+    {
+        const float *L = v->vf[5];
+        for (int j = 0; j < 4; j++) v->acc[j] = (L[j] * nx + L[4 + j] * ny) + L[8 + j] * nz;
+    }
+    vld(v->vf[20], &g[0]);
+    v->vf[21][0] = nx; v->vf[21][1] = ny; v->vf[21][2] = nz; v->vf[21][3] = g[1].f[3];
+    vld(v->vf[22], &g[2]);
+    for (int j = 0; j < 4; j++) { v->vf[13][j] = o[-1].f[j]; v->vf[14][j] = o[-2].f[j]; }
+    v->vf[13][3] = vu_u2f(o[-1].u[3] & 0x7FFFu);                 /* FTOI4 before the ADC store */
+    v->vf[16][0] = g0; v->vf[16][1] = g1; v->vf[16][2] = cs; v->vf[16][3] = g3;
+    vld(v->vf[19], &m[top + 1]);
+    vld(v->vf[24], &m[1008]); vld(v->vf[25], &m[1009]); vld(v->vf[26], &m[730]); vld(v->vf[27], &m[731]);
+    v->vf[28][0] = a0; v->vf[28][1] = a1; v->vf[28][2] = a2;
+    v->vf[29][0] = b0; v->vf[29][1] = b1; v->vf[29][2] = b2;
+    v->vf[30][0] = d1 * e2 - e1 * d2; v->vf[30][1] = d2 * e0 - e2 * d0; v->vf[30][2] = tz;   /* the last cull test's */
+    v->vf[31][0] = e0; v->vf[31][1] = e1; v->vf[31][2] = e2;                                   /* OPMULA / OPMSUB */
+    v->q = q; v->i = 255.0f;
+    const float tc = tz * cs;
+    const uint32_t vi13 = o[-1].u[3] & 0x7FFF, adc = o[-1].u[3] & 0x8000;
+    v->vi[1] = (sgn(tc) << 5) | ((vu_f2u(tc) & 0x7F800000u) == 0) << 1;
+    v->vi[2] = 0; v->vi[3] = (t16 + 112) & 0xFFFF; v->vi[4] = (t16 + 113 + 3 * n) & 0xFFFF; v->vi[5] = (t16 + 5 + 3 * n) & 0xFFFF;
+    v->vi[6] = 506; v->vi[7] = t16; v->vi[8] = (t16 + 192 + n) & 0xFFFF; v->vi[9] = hw;
+    v->vi[13] = vi13; v->vi[14] = adc ? (vi13 | 0x8000) : 0x8000;
+    v->tpc = 120;
+    return -1;
+}
+int dc_vu1n_61ab6261(dc_vu1_t *v, uint32_t pc) { return em_batch(v, pc); }
 #endif
