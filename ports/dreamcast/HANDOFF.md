@@ -58,3 +58,17 @@ History: `git log`; PROGRESS.md for milestones; docs/ROADMAP_30FPS.md for the 30
 - b182 AICA: the channel monitor (MSLC) is selected by a 32-bit write of 0x280C followed by a 30 us settle before reading CA (0x2814) or EG (0x2810). Before, it was an 8-bit write to 0x280D read back at once: on hardware that can return the previously selected channel's position, so the AST stream player sees no progress and the game waits on the Sega logo audio. Flycast takes byte writes and updates the monitor at once. Sound RAM 16-bit edges are now 32-bit read-modify-writes.
 - Kept as safety nets and diagnostics: COLDSUM.BIN page checksums (every page-in verified, a bad page is re-read from the disc); dc_crumb.c breadcrumb rows drawn into the scanned-out framebuffer (0/1 disc, 2-4 DMA, 5 movie, 6 TA, 7 flip, 8 audio, 9 tick, A TLB miss, B/C page-in/resume, D abort, E/F VRAM/page checksum); dc_hwwatch.c hang report (thread list); PVR render-timeout report.
 - Gates should include a real-BIOS boot (system/dc/dc_boot.bin, reicast_hle_bios=disabled); Flycast does not model the caches, TLB write timing or VRAM corruption, so hardware remains the final check.
+
+## Experimental disc I/O (ports/dreamcast/experimental_disc, started 2026-12-14)
+- Goal: cut CPU spent on disc waits by replacing the PS2-shaped async path (gdrom reader thread + queue, adxf inflate
+  worker, GetStat polling) with synchronous minimum-command reads on the caller's thread. Longer loads are accepted.
+- Status: design, current-path map and integration plan in experimental_disc/README.md. No code yet. The default
+  build is unchanged.
+- Next build:
+  1. Copy src/platform/dc_disc.c and cri_adxf_dc.c into experimental_disc/ and slim them as the README says.
+  2. Add the Makefile EXPDISC=1 switch.
+  3. Build `make dist EXPDISC=1` on the Deck.
+  4. Run the real-BIOS Flycast boot to the opening movie, then Dragon Road.
+- Hardware state to carry into that build:
+  - b182/b183 (no store queues, AICA 32-bit MSLC monitor) are pushed but not yet tested on the console.
+  - b183 has a Flycast movie frame-drop regression versus b179 (b179 ~4%, b183 ~76%), parked by the user.
