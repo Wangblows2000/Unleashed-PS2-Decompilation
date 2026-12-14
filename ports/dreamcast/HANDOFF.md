@@ -46,5 +46,5 @@ History: `git log`; PROGRESS.md for milestones; docs/ROADMAP_30FPS.md for the 30
 - First suspects: frame skip (b151) drops whole frames' scenes, including render-to-texture captures that later frames sample, so try dropping only the to-FB scenes. Texture parking / VRAM ageing across skipped frames. Heaviest-texture 1/8 diet (b158). Check with FLYCAST runs of a stage start and a tutorial pop-up at `dc_fskip_mode = 0` against Auto.
 - b170 raises the UI VQ gate to 40 dB (unreadable text); its UI RAM growth is unmeasured.
 
-## Release CDI size (2026-12-14)
-- The b170 release CDI with real movies is 785 MB (ISO 687 MB) and does not work burned: over the CD-R limit. Release CDIs need dummy movies (revert b169's dist-cdi to MOVIES=0) or a smaller image. The GDI is fine.
+## Release CDI
+- `make dist-cdi` builds the CDI with dummy movies again (b172): the real-movie CDI (785 MB) failed burned. The GDI keeps the real movies.
