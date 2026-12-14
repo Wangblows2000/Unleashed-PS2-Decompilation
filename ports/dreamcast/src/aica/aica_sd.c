@@ -60,14 +60,16 @@ static inline uint32_t rd(uint32_t a) { return g2_read_32(a); }
 /* Channel monitor (EG / LP / SGC at 0x2810, CA at 0x2814) of channel c. Hardware: AICA registers take 32-bit SH-4
  * accesses only (a g2_write_8 to MSLC at 0x280D is not guaranteed to reach it: the read then returns the channel
  * selected before, the stream player sees no progress and the game waits on the Sega logo audio), and the monitor
- * follows a new MSLC only at the next sample tick (KOS's ARM driver waits after the select too). So: MSLC by a 32-bit
- * write of 0x280C (AFSET 0: EG is the amplitude envelope; MOBUF 0), 30 us (> one 44.1 kHz sample), then the read.
+ * may follow a new MSLC only after a short delay (KOS's ARM driver waits ~20 cycles after its select). So: MSLC by a
+ * 32-bit write of 0x280C (AFSET 0: EG is the amplitude envelope; MOBUF 0), a read-back so the write has landed, 2 us,
+ * then the read. (A 30 us settle cost the movie half its frames: the IOP driver polls ENVX of 24 voices per tick.)
  * Interrupts masked: the select and the read belong together. Flycast follows MSLC at once and takes byte writes. */
 static uint32_t chan_monitor(int c, uint32_t reg) {
     int old = irq_disable();
     wr(REGBASE + 0x280C, (uint32_t)(c & 0x3F) << 8);
+    (void)rd(REGBASE + 0x280C);                          /* the write has reached the AICA (G2 FIFO drained) */
     uint64_t t0 = timer_us_gettime64();
-    while (timer_us_gettime64() - t0 < 30) ;
+    while (timer_us_gettime64() - t0 < 2) ;              /* settle, as KOS's ARM driver waits after its select */
     uint32_t v = rd(REGBASE + reg);
     irq_restore(old);
     return v;
