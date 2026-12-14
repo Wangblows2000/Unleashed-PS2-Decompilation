@@ -39,3 +39,9 @@ Game data: `~/Desktop/game` (complete, read-only). Toolchain: KOS `/opt/toolchai
 - Dropped (measured, no gain): nncull flag-0x10 cull, disc read-ahead, sound-RAM zram tier.
 
 History: `git log`; PROGRESS.md for milestones; docs/ROADMAP_30FPS.md for the 30 fps plan.
+
+## User-reported issues on the b168 release (2026-12-14, not yet investigated)
+- Chip talk cutscenes run at ~7 fps.
+- Stage starts: the screen can flash pink. Tutorial pop-ups: textures can vanish. Typical 12 fps, 30 fps only when nothing is happening.
+- First suspects: frame skip (b151) drops whole frames' scenes, including render-to-texture captures that later frames sample, so try dropping only the to-FB scenes. Texture parking / VRAM ageing across skipped frames. Heaviest-texture 1/8 diet (b158). Check with FLYCAST runs of a stage start and a tutorial pop-up at `dc_fskip_mode = 0` against Auto.
+- b170 raises the UI VQ gate to 40 dB (unreadable text); its UI RAM growth is unmeasured.
