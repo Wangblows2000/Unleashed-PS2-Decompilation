@@ -170,6 +170,9 @@ GAME_WRAPS += func_0028A0A0 func_0028C620 func_002896A0
 # CRI DTR / SJ / server native exact replacements (src/platform/dc_cridtr.c, host test th-cridtr): DTR event scan of the
 # ADX handles 0x6BF8B8, SJ chunk drain 0x6C4380, SJ GetChunk 0x6C3450 (+ 0x6C34B0 inline), server callbacks 0x6C5078
 GAME_WRAPS += func_006BF8B8 func_006C4380 func_006C3450 func_006C5078
+# NN material setup native exact replacement (src/platform/dc_nnmat.c, host test th-nnmat): 0x52AF30 with its packet
+# entry / GIF tag / GS state / 0x51E4D0 leaves inline
+GAME_WRAPS += func_0052AF30
 GAME_WRAPS += $(if $(filter 1,$(PROF)),func_00681890)   # PROF: strcmp callers of game code, "PROF SC" (src/prof/dc_prof.c)
 # EE scheduling across KOS waits (src/platform/dc_ps2k_thread.c, docs/ABI_AUDIT.md section 31): a token holder that
 # blocks in KOS (cold page-in, disc / DMA / RPC wait) is an EE interrupt window; a mutex wait hands the token on
@@ -428,6 +431,10 @@ test-host: th-csdfast
 th-cridtr:
 	sh tests/asm_c/test_cridtr.sh
 test-host: th-cridtr
+# NN material setup native exact replacement (src/platform/dc_nnmat.c) == the translated original
+th-nnmat:
+	sh tests/asm_c/test_nnmat.sh
+test-host: th-nnmat
 # COLD.BIN pages (src/mem/dc_lzp.c, coldlz.c): synthetic in-place hazards, the last link's .cold image if built, mutants
 th-lzp:
 	sh tests/mem/lzp/host.sh $(wildcard build/COLD.plain)
