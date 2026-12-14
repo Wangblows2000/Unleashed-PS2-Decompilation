@@ -2547,15 +2547,19 @@ void gs_pvr_vu_end(dc_vu1_ta_t *k, const uint32_t *gif, uint32_t n) {
 #endif
 }
 
-static void gif_packed(unsigned reg, uint64_t d0, uint64_t d1) {
+/* PRIM write (tag PRE, PACKED PRIM): for an unchanged PRIM gs_write(0x00, v) is prim_reset() alone (SETR: no change) */
+static inline void gif_prim(uint32_t v) {
+    if (gs.prim == v) prim_reset(); else gs_write(0x00, v);
+}
+static inline void gif_packed(unsigned reg, uint64_t d0, uint64_t d1) {
     switch (reg) {
-    case 0x0: gs_write(0x00, d0 & 0x7FF); break;
+    case 0x0: gif_prim(d0 & 0x7FF); break;
     case 0x1: gs.r = d0 & 255; gs.g = (d0 >> 32) & 255; gs.b = d1 & 255; gs.a = (d1 >> 32) & 255; break;
     case 0x2: { uint32_t sb = (uint32_t)d0, tb = (uint32_t)(d0 >> 32), qb = (uint32_t)d1; gs.s = u2f(sb); gs.t = u2f(tb); gs.q = u2f(qb); } break;
     case 0x3: gs.u = d0 & 0x3FFF; gs.v = (d0 >> 32) & 0x3FFF; break;
     case 0x4: case 0xC: gs.fog = (d1 >> 36) & 255; vertex_kick(d0 & 0xFFFF, (d0 >> 32) & 0xFFFF, (d1 >> 4) & 0xFFFFFF, gs.fog, reg == 4 && !((d1 >> 47) & 1)); break;
     case 0x5: case 0xD: vertex_kick(d0 & 0xFFFF, (d0 >> 32) & 0xFFFF, (uint32_t)d1, gs.fog, reg == 5 && !((d1 >> 47) & 1)); break;
-    case 0x6: case 0x7: case 0x8: case 0x9: gs_write(reg, d0); break;
+    case 0x6: case 0x7: case 0x8: case 0x9: gs_write_ad(reg, d0); break;   /* SETR registers: unchanged value = no-op */
     case 0xA: gs.fog = (d1 >> 36) & 255; break;
     case 0xE: gs_write_ad(d1 & 0xFF, d0); break;
     default: break;
@@ -2567,31 +2571,38 @@ static void gif_list(unsigned reg, uint64_t w) {
 }
 
 /* GS_PVR_PROFILE (dev): per-packet time into S.build_ns ("frame: gif N us"); off, two timer reads per packet saved and
- * the field reads 0 (the loading screen sent ~60 packets per frame) */
+ * the field reads 0 (the loading screen sent ~60 packets per frame).
+ * The parser position (gif.left, gif.ri) stays in locals for the whole call, written back at the end: no handler reads
+ * it (gs_pvr_vu_* read gif.left, only from the VU1 kernels, never from inside a GS write). */
 void dc_gs_gif_stream(const uint64_t *p, uint32_t qwc) {
     VU_SCLOSE();
 #ifdef GS_PVR_PROFILE
     uint64_t t0 = DC_STAT_NS();
 #endif
+    uint32_t left = gif.left, ri = gif.ri;
     while (qwc) {
-        if (!gif.left) {
-            uint64_t t0w = p[0], t1 = p[1]; p += 2; qwc--;
-            uint32_t nloop = t0w & 0x7FFF, flg = (t0w >> 58) & 3, nreg = (t0w >> 60) & 15;
+        if (!left) {
+            const uint64_t t1 = p[1];
+            const uint32_t t0l = ((const uint32_t *)p)[0], t0h = ((const uint32_t *)p)[1];
+            const uint32_t nloop = t0l & 0x7FFF, flg = (t0h >> 26) & 3, pre = (t0h >> 14) & 1, prim = (t0h >> 15) & 0x7FF;
+            uint32_t nreg = t0h >> 28;
+            p += 2; qwc--;
             if (!nreg) nreg = 16;
-            gif.ri = 0;
-            if (t1 != gif.regs || flg != gif.flg || nreg != gif.nreg) {   /* register layout of the previous tag: kept */
-                if (flg == 0 && nreg == 1 && (t1 & 15) == 0xE && nloop) {
-                    /* A+D only: its register writes here, the same as the PACKED loop's (gif_packed 0xE per quadword);
-                     * the layout of the previous tag stays, so the vertex tag after its A+D state tag decodes none */
-                    if ((t0w >> 46) & 1) gs_write(0x00, (t0w >> 47) & 0x7FF);
-                    uint32_t n = nloop < qwc ? nloop : qwc, m = nloop;
-                    qwc -= n;
-                    for (; n; n--, p += 2) { gif.left = --m; gs_write_ad(((const uint32_t *)p)[2] & 0xFF, p[0]); }
-                    if (m) {   /* the packet ends inside the tag: the rest through the PACKED loop */
-                        gif.left = m; gif.flg = 0; gif.nreg = 1; gif.regs = t1; gif.fast = 0; gif.rid[0] = 0xE;
-                    }
-                    continue;
+            ri = 0;
+            if (flg == 0 && nreg == 1 && ((uint32_t)t1 & 15) == 0xE && nloop) {
+                /* A+D only: its register writes here, the same as the PACKED loop's (gif_packed 0xE per quadword);
+                 * the layout of the previous tag stays, so the vertex tag after its A+D state tag decodes none (with
+                 * a previous layout of A+D only the PACKED loop would keep it the same) */
+                if (pre) gif_prim(prim);
+                const uint32_t n = nloop < qwc ? nloop : qwc;
+                qwc -= n;
+                for (const uint64_t *e = p + 2 * n; p != e; p += 2) gs_write_ad(((const uint32_t *)p)[2] & 0xFF, p[0]);
+                if ((left = nloop - n)) {   /* the packet ends inside the tag: the rest through the PACKED loop */
+                    gif.flg = 0; gif.nreg = 1; gif.regs = t1; gif.fast = 0; gif.rid[0] = 0xE;
                 }
+                continue;
+            }
+            if (t1 != gif.regs || flg != gif.flg || nreg != gif.nreg) {   /* register layout of the previous tag: kept */
                 gif.flg = (uint8_t)flg; gif.nreg = (uint8_t)nreg; gif.regs = t1; gif.fast = 0;
                 { uint32_t lo = (uint32_t)t1, hi = (uint32_t)(t1 >> 32); for (unsigned k = 0; k < nreg; k++) gif.rid[k] = (k < 8 ? lo >> (4 * k) : hi >> (4 * (k - 8))) & 15; }
                 if (flg == 0 && nreg >= 2 && nreg <= 4) {
@@ -2602,59 +2613,64 @@ void dc_gs_gif_stream(const uint64_t *p, uint32_t qwc) {
                 }
             }
             if (!nloop) continue;
-            if ((t0w >> 46) & 1 && gif.flg < 2) gs_write(0x00, (t0w >> 47) & 0x7FF);
-            if (gif.flg == 0) gif.left = nloop * gif.nreg;
-            else if (gif.flg == 1) { gif.words = nloop * gif.nreg; gif.left = (gif.words + 1) / 2; }
-            else gif.left = nloop;
+            if (pre && flg < 2) gif_prim(prim);
+            if (flg == 0) left = nloop * nreg;
+            else if (flg == 1) { gif.words = nloop * nreg; left = (gif.words + 1) / 2; }
+            else left = nloop;
             continue;
         }
-        if (gif.flg == 0) {
-            /* loop state in registers (the register handlers never read it; written back before each call anyway) */
-            uint32_t left = gif.left, ri = gif.ri;
+        const uint32_t flg = gif.flg;
+        if (flg == 0) {
             const uint32_t nreg = gif.nreg, fast = gif.fast;
             while (qwc && left) {
-                uint32_t avail;
-                int fr;
-                if (fast && ri == 0 && (avail = (left < qwc ? left : qwc) / nreg) && (fr = fast_ready(p, avail))) {
-                    if (fr > 0) {
+                if (fast && ri == 0) {
+                    /* whole groups: x / nreg for the fast layouts' nreg 2..4; x <= NLOOP * NREG < 2^19, and the
+                     * multiply by ceil(2^32 / 3) is exact below 2^31 */
+                    const uint32_t x = left < qwc ? left : qwc;
+                    const uint32_t avail = nreg == 3 ? (uint32_t)(((uint64_t)x * 0x55555556u) >> 32) : x >> (nreg >> 1);
+                    int fr;
+                    if (avail && (fr = fast_ready(p, avail))) {
+                        if (fr > 0) {
 #ifdef GS_PVR_PROFILE
-                        uint64_t tf0 = timer_ns_gettime64();
+                            uint64_t tf0 = timer_ns_gettime64();
 #endif
-                        uint32_t n = packed_fast(p, avail), nq = n * nreg;
+                            uint32_t n = packed_fast(p, avail), nq = n * nreg;
 #ifdef GS_PVR_PROFILE
-                        S.fast_ns += timer_ns_gettime64() - tf0;
+                            S.fast_ns += timer_ns_gettime64() - tf0;
 #endif
-                        p += 2 * nq; qwc -= nq; left -= nq;
-                        if (n == avail || !qwc || !left) continue;
-                    } else {
-                        /* off-target: the registers of the skipped groups are overwritten by the last one, which goes
-                         * through the generic path below */
-                        const uint32_t k = avail - 1, nq = k * nreg;
-                        off_run(gs.prim & 7, k);
-                        p += 2 * nq; qwc -= nq; left -= nq;
+                            p += 2 * nq; qwc -= nq; left -= nq;
+                            if (n == avail || !qwc || !left) continue;
+                        } else {
+                            /* off-target: the registers of the skipped groups are overwritten by the last one, which
+                             * goes through the generic path below */
+                            const uint32_t k = avail - 1, nq = k * nreg;
+                            off_run(gs.prim & 7, k);
+                            p += 2 * nq; qwc -= nq; left -= nq;
+                        }
                     }
                 }
                 const unsigned reg = gif.rid[ri];
                 if (++ri == nreg) ri = 0;
-                gif.left = --left; gif.ri = (uint8_t)ri;
+                left--;
                 gif_packed(reg, p[0], p[1]);
                 p += 2; qwc--;
             }
-            gif.left = left; gif.ri = (uint8_t)ri;
-        } else if (gif.flg == 1) {
-            while (qwc && gif.left) {
+        } else if (flg == 1) {
+            const uint32_t nreg = gif.nreg;
+            while (qwc && left) {
                 for (int k = 0; k < 2 && gif.words; k++) {
-                    gif_list(gif.rid[gif.ri], p[k]); gif.words--;
-                    if (++gif.ri == gif.nreg) gif.ri = 0;
+                    gif_list(gif.rid[ri], p[k]); gif.words--;
+                    if (++ri == nreg) ri = 0;
                 }
-                p += 2; qwc--; gif.left--;
+                p += 2; qwc--; left--;
             }
         } else {
-            uint32_t n = gif.left < qwc ? gif.left : qwc;
-            if (gif.flg == 2) xfer_feed(p, n * 16);
-            p += n * 2; qwc -= n; gif.left -= n;
+            uint32_t n = left < qwc ? left : qwc;
+            if (flg == 2) xfer_feed(p, n * 16);
+            p += n * 2; qwc -= n; left -= n;
         }
     }
+    gif.left = left; gif.ri = (uint8_t)ri;
 #ifdef GS_PVR_PROFILE
     S.build_ns += timer_ns_gettime64() - t0;
 #endif
