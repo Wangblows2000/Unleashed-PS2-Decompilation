@@ -1654,6 +1654,7 @@ static void build_full(void) {
     cur.list = list; cur.use_fix = fix && list == TA_TR; cur.fixalpha = gk == GK_BLOB ? DC_GFX_BLOB_ALPHA : (gs.alpha[c] >> 32) & 0xFF;
     if (gk == GK_BLOB) cur.decal = 0;   /* black texels x vertex colour; alpha = blob x blob_alpha */
     cur.fge = fge;
+    if (cur.ztest) { dc_gfx_stats.zstates++; dc_gfx_stats.zstates_fge += (uint32_t)fge; }   /* game fog use (GFX line) */
     /* header */
     pvr_poly_cxt_t cx;
     static const pvr_list_t lid[3] = { PVR_LIST_OP_POLY, PVR_LIST_PT_POLY, PVR_LIST_TR_POLY };
@@ -1894,7 +1895,7 @@ static void gs_write(unsigned reg, uint64_t v) {
     case 0x1A: SETR(gs.prmodecont, v & 1); break;
     case 0x1B: SETR(gs.prmode, v & 0x7FF); break;
     case 0x3B: gs.texa = v; break;
-    case 0x3D: gs.fogcol = v; PVR_SET(PVR_FOG_VERTEX_COLOR, 0xFF000000u | (uint32_t)(v & 0xFFFFFF)); break;
+    case 0x3D: gs.fogcol = v; dc_gfx_stats.fogcol = (uint32_t)(v & 0xFFFFFF); dc_gfx_stats.fogcol_w++; PVR_SET(PVR_FOG_VERTEX_COLOR, 0xFF000000u | (uint32_t)(v & 0xFFFFFF)); break;
     case 0x40: case 0x41: SETR(gs.scissor[reg - 0x40], v); break;
     case 0x42: case 0x43: SETR(gs.alpha[reg - 0x42], v); break;
     case 0x47: case 0x48: SETR(gs.test[reg - 0x47], v); break;
