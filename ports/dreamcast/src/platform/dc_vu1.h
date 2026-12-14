@@ -93,6 +93,10 @@ typedef struct { uint32_t key; dc_vu1n_fn fn; } dc_vu1n_t;               /* sort
 extern const dc_vu1n_t dc_vu1_natives[] __attribute__((weak));
 extern const unsigned dc_vu1_nnatives __attribute__((weak));
 extern int dc_vu1_native_on;
+/* dc_vu1_native.c, for kernels in other files: the batch's GIF packet (tag at qword tagqw, n PACKED ST / RGBAQ / XYZF2
+ * vertices) to the direct TA path, else XGKICK; dc_vu1n_xgkick: any other packet (closes an open TA strip batch first) */
+void dc_vu1n_kick(dc_vu1_t *v, uint32_t tagqw, uint32_t n);
+void dc_vu1n_xgkick(dc_vu1_t *v, uint32_t addr);
 /* Bumped whenever VU1 state a kernel may cache can have changed (translated runs, dc_vu1_init, EE access to VU1 data,
  * UNPACK into the qwords the kernels read): kernels reuse constants built under the same value. */
 extern uint32_t dc_vu1_kgen;

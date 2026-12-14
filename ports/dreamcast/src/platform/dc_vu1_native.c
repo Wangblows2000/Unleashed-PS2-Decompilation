@@ -1668,10 +1668,21 @@ AI int sil_k(dc_vu1_t *v, const uint32_t pc, const int two, const uint32_t cont,
 static __attribute__((noinline)) int n_8a6fabee(dc_vu1_t *v, uint32_t pc) { return sil_k(v, pc, 1, 169, 160); }
 static __attribute__((noinline)) int n_ea11290f(dc_vu1_t *v, uint32_t pc) { return sil_k(v, pc, 0, 150, 141); }
 
+/* kernels of other files (dc_vu1_native2.c): weak, NULL (translated) when not linked */
+extern int dc_vu1n_61ab6261(dc_vu1_t *v, uint32_t pc) __attribute__((weak));
+extern int dc_vu1n_6acba9e3(dc_vu1_t *v, uint32_t pc) __attribute__((weak));
+extern int dc_vu1n_db955cfa(dc_vu1_t *v, uint32_t pc) __attribute__((weak));
+extern int dc_vu1n_fa46111f(dc_vu1_t *v, uint32_t pc) __attribute__((weak));
+/* for those kernels: the batch's GIF packet (tag at qword tagqw + n PACKED ST / RGBAQ / XYZF2 vertices) to the direct TA
+ * path or XGKICK; any other packet: XGKICK after the open strip batch */
+void dc_vu1n_kick(dc_vu1_t *v, uint32_t tagqw, uint32_t n) { kick(v, tagqw, n); }
+void dc_vu1n_xgkick(dc_vu1_t *v, uint32_t addr) { fan_close(); dc_vu1_xgkick(v, addr); }
+
 const dc_vu1n_t dc_vu1_natives[] = {   /* sorted by key */
     { 0x3c86d23cu, n_3c86d23c }, { 0x41493c4eu, n_41493c4e }, { 0x51e3322au, n_51e3322a },
-    { 0x5914e443u, n_5914e443 }, { 0x8a6fabeeu, n_8a6fabee }, { 0xc7a466dau, n_c7a466da },
-    { 0xd8dd38e2u, n_d8dd38e2 }, { 0xea11290fu, n_ea11290f },
+    { 0x5914e443u, n_5914e443 }, { 0x61ab6261u, dc_vu1n_61ab6261 }, { 0x6acba9e3u, dc_vu1n_6acba9e3 },
+    { 0x8a6fabeeu, n_8a6fabee }, { 0xc7a466dau, n_c7a466da }, { 0xd8dd38e2u, n_d8dd38e2 },
+    { 0xdb955cfau, dc_vu1n_db955cfa }, { 0xea11290fu, n_ea11290f }, { 0xfa46111fu, dc_vu1n_fa46111f },
 };
 const unsigned dc_vu1_nnatives = sizeof dc_vu1_natives / sizeof dc_vu1_natives[0];
 #endif
