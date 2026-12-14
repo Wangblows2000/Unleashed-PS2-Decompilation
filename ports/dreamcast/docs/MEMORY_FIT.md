@@ -1666,6 +1666,65 @@ against a reference copy. It checks:
 - every byte read back is exact;
 - the copy routines' head and tail handling at every alignment.
 
+### 20.1 Lent L2-head VRAM during stage play (2026-12-14, plan item A)
+
+**Why.**
+- In g84 Dragon Road the compressed store held 40-44 RAM zframes, and steady play ran 2-3 frames short.
+- The w10/w11 bursts came from zvram yielding to texture pressure (1024 -> 0 KiB).
+- At the same time, the L2-head slots of the code pages pinned for stage play (core 21/21 pinned) held copies that
+  nothing could use until the pins went. 'cold: play pages' named only pages 11 and 16.
+
+**Change.**
+- src/mem/dc_cold.c play_watch, after 4 s of play: each head slot whose page the stage list pinned is lent.
+  - The lend checks, with IRQs masked, that the slot is not busy, l2_page = p and l2_of = p + 1. It then clears both
+    and sets the lent bit in the same section, so l2_victim never files into a lent slot.
+  - dc_vm_zr_lend then adds the slot to the store as a zframe with zfv = 2.
+- Every tick, dc_vm_zr_migrate(4) runs one dc_zr_compact per IRQ-off step while half a zframe of VRAM is free. This
+  moves RAM zframes into the lent VRAM, and their pool frames go back to ANON.
+- The store already fills VRAM first, both on store and on compaction.
+- Texture pressure never takes a lent zframe: dc_zr_vyield considers only zfv = 1. The head block is a single pvr_mem
+  block the texture allocator never had, so texture VRAM and its order are unchanged.
+- Out of play, each tick calls dc_vm_zr_reclaim, which uses dc_zr_vtake, the vyield protocol aimed at one zframe.
+  - Blocks go to free blocks elsewhere, plus free pool frames above the evictor's reserve. It never compresses, so a
+    pause causes no storm. With no room it is asked again on the next tick.
+  - On the first tick out of play the pinned pages are still pinned. A slot reclaimed then gets its page copied back
+    from the frame, before the unpins.
+  - A slot reclaimed later stays empty. l2_victim refiles the page into its own head slot when its frame is taken.
+  - A lent page (l2_of = 0) that faults after the unpin pages in from a victim slot or the disc.
+- play_hot pins are never lent. The menu and load head pages (18-21: 371-500 hits at night) keep their slots.
+- l2s[] keeps every head address, so dc_cold_l2_grow's test of l2s[0] still works.
+- Census:
+  - zram line: "vram U of T KiB (yielded Y, back B, lent L)".
+  - anon bg evict: "free blocks F, lent L (migrated M, back K, no room N)".
+  - cold: "l2 lent N head slots" and "l2 took back N head slots".
+
+**Fixed on the way.** blk_alloc / blk_free1 now count a lent block as 1 in vfree (zfv was added as a number). Found by
+zvram_rt: vfree drifted to 184 blocks over the VRAM total.
+
+**Tests.**
+- tests/mem/zvram_rt.c test_lend (host):
+  - 6 zframes are lent while zvram is full and pool zframes are in use.
+  - A texture release of every zvram zframe leaves the lent ones alone.
+  - Compaction migrates 14 pool zframes into the lent VRAM.
+  - With fewer than 32 blocks free and no pool frame, every vtake fails with need > 0, changes nothing, and blocks
+    compaction (dc_zr_excl) until vabort.
+  - With pool frames, all 6 leave. The lent memory is then poisoned, and every entry reads back exactly.
+- deltatest:
+  - lend_migrate: 3 lent, migrated; RAM zframes go down and free frames go up.
+  - lend_contents: restores and stores go through the lent zframes.
+  - lend_reclaim: reclaim uses only free frames above the reserve. While there is no room it is refused (counted);
+    room appears once the pressure pages are stored, as menus free frames in the game. Then a pause-like second lend
+    and reclaim, and the poisoned slots. Every page and the pressure pages verify.
+  - Result: 85/85. Host zvram_rt and zram_rt pass.
+
+**Gate.** In DR after 'cold: play start' plus 4 s:
+- "cold: l2 lent ~21 head slots".
+- zram "vram" total up by about 1.3 MiB, and "lent 21".
+- RAM zframes in "anon: bg evict ... zframes" down by up to 21.
+- "anon: rate" st/rs and the reuse <16 count fall in steady play.
+- "cold: pi ... disc" at the next play start shows what the lazy reclaim cost.
+- The 0x3C, 0x12 and VMU gates pass.
+
 ### 19.15 Sub-page residency (SP) (2026-12-13, code-first batch)
 - **Problem.** Carve's DR measurement: the heap working set is ~210 x 64 KiB pages against ~128 frames. Restores by heap: TEMP 50%, TEMP_SMALL 15%, STATIC 13%, AREA1 10%, PLAYER 8%. 62% of re-touched pages come back within 16 evictions. If those pages are touched in only a few 4 KiB parts per update, whole-page residency wastes most of each frame.
 - **Store.** A page evicted after it has come back at least once (aes set, no file record, spx 0) is stored as an SP blob.

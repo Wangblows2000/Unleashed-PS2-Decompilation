@@ -53,6 +53,9 @@ uint32_t dc_zr_free_blocks(void);         /* free blocks, VRAM zframes included 
 int dc_zr_compact(void);                  /* empty the emptiest pool zframe into the others (VRAM first); 1 = done (dc_zr_reap);
                                            * 0 while a VRAM yield is emptying a zframe (dc_zr_excl) */
 int dc_zr_excl(void);                     /* 1 = a VRAM yield is emptying a zframe (dc_zr_vyield until it leaves / dc_zr_vabort) */
+int dc_zr_vlend(uint32_t a);              /* lent VRAM zframe at a joins the store (texture yields never take it); 1 = ok */
+uint32_t dc_zr_vtake(uint32_t a, uint32_t *need);   /* lent zframe a out of the store: a, or 0 (*need: blocks missing, as vyield) */
+uint32_t dc_zr_vlent(void);               /* lent zframes in the store */
 /* VRAM zframes under texture pressure (i25, src/mem/dc_zvram.c via dc_vmem.c dc_vm_zv_yield; IRQs off): vyield empties
  * one and takes it out (its address; 0 + *need = blocks missing elsewhere, add pool zframes and call again; 0 + *need 0 =
  * none left), vabort drops the pending one, vadd puts one (back) in (0 = no slot). */

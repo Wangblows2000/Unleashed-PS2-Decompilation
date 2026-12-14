@@ -29,6 +29,8 @@ static int refill(void *dst, uint32_t sa, uint32_t sb, uint32_t eoff, void *t1, 
 }
 static uint32_t rnd = 12345;
 static uint32_t xr(void) { rnd ^= rnd << 13; rnd ^= rnd >> 17; rnd ^= rnd << 5; return rnd; }
+void dc_zvram_write(void *vdst, const void *src, uint32_t n) { memcpy(vdst, src, n); }   /* lent "VRAM": plain RAM here */
+void dc_zvram_read(void *dst, const void *vsrc, uint32_t n) { memcpy(dst, vsrc, n); }
 static uint32_t rdw(uint32_t a) { uint32_t v = *(volatile uint32_t *)(uintptr_t)a; __asm__ volatile("" ::: "memory"); return v; }
 static void wrw(uint32_t a, uint32_t v) { *(volatile uint32_t *)(uintptr_t)a = v; __asm__ volatile("" ::: "memory"); }
 static uint32_t expect[FPG][16384];
@@ -194,6 +196,64 @@ int main(int argc, char **argv) {
         if (zid >= 0) dc_vm_anon_release(VA8, NZ * PGB);
         if (fid >= 0) dc_vm_anon_release(VA7, NF * PGB);
         #undef FV
+    }
+    {   /* lent VRAM (plan item A: src/mem/dc_cold.c lends the L2-head slots of pinned code pages; here 64 KiB of RAM each):
+         * lend, migrate (RAM zframes into the lent zframes, their frames back to the pool), restores and stores through
+         * them, reclaim (only with room: never a compress), then a pause-like second lend / reclaim; every page exact */
+        static uint8_t lbuf[3 * 65536] __attribute__((aligned(32)));
+        const uint32_t VA9 = 0x19000000u, NL = 3, NP = 6;
+        int lid = dc_vm_add_anon(VA9, NP * PGB), o, okl = lid >= 0;
+        #define LV(q_, w_) (((w_) & 7u) ? 0u : (((q_) + 7u) * 2246822519u ^ (w_) * 3266489917u) + 1u)
+        for (uint32_t q = 0; okl && q < NP; q++) { reg[lid].spx[q] = 255; for (uint32_t w = 0; w < 16384; w += 8) wrw(VA9 + q * PGB + 4 * w, LV(q, w)); }
+        o = irq_disable();
+        for (uint32_t q = 0; okl && q < NP; q++) if (reg[lid].apt[q]) { unsigned i = fidx(reg[lid].apt[q]); fpin[i] = 0; zr_store(i, 1); }
+        tlb_flush_dyn();
+        irq_restore(o);
+        uint32_t zf0 = dc_zr_frames(), ff0 = frames_free(), vt, vu;
+        unsigned nl = 0, mig = 0, rec = 0, tries = 0;
+        for (uint32_t k = 0; k < NL; k++) nl += dc_vm_zr_lend((uint32_t)(uintptr_t)(lbuf + k * 65536u)) != 0;
+        mig = dc_vm_zr_migrate(8);
+        vu = dc_zr_vblocks(&vt);
+        uint32_t zf1 = dc_zr_frames(), ff1 = frames_free();
+        printf("INFO lent: %u lent, %u zframes migrated: RAM zframes %lu -> %lu, frames free %lu -> %lu, VRAM %lu of %lu blocks\n", nl, mig,
+               (unsigned long)zf0, (unsigned long)zf1, (unsigned long)ff0, (unsigned long)ff1, (unsigned long)vu, (unsigned long)vt);
+        CHECK("lend_migrate", okl && nl == NL && dc_zr_vlent() == NL && mig && zf1 < zf0 && ff1 > ff0 && vt == NL * 32u && vu,
+              "lid %d lent %u migrated %u zframes %lu -> %lu free %lu -> %lu vram %lu/%lu", lid, nl, mig, (unsigned long)zf0, (unsigned long)zf1,
+              (unsigned long)ff0, (unsigned long)ff1, (unsigned long)vu, (unsigned long)vt);
+        for (uint32_t q = 0; okl && q < NP; q++) for (uint32_t w = 0; w < 16384 && okl; w++) okl &= rdw(VA9 + q * PGB + 4 * w) == LV(q, w);
+        o = irq_disable();                           /* stored again: the blocks go to the lent VRAM first */
+        for (uint32_t q = 0; okl && q < NP; q++) if (reg[lid].apt[q]) { unsigned i = fidx(reg[lid].apt[q]); fpin[i] = 0; zr_store(i, 1); }
+        tlb_flush_dyn();
+        irq_restore(o);
+        for (uint32_t q = 0; okl && q < NP; q += 2) for (uint32_t w = 0; w < 16384 && okl; w++) okl &= rdw(VA9 + q * PGB + 4 * w) == LV(q, w);
+        CHECK("lend_contents", okl, "-");
+        for (int round = 0; round < 2; round++) {    /* reclaim (no room: later, as play_watch's ticks), then a pause-like lend again */
+            for (tries = 0; dc_zr_vlent() && tries < 40; tries++) {
+                for (uint32_t k = 0; k < NL; k++) rec += dc_vm_zr_reclaim((uint32_t)(uintptr_t)(lbuf + k * 65536u)) != 0;
+                if (!dc_zr_vlent()) break;
+                o = irq_disable();                       /* no room: as the game's menus (the stage's heap released), frames
+                                                         * free up: the pressure pages go to the store */
+                for (unsigned i = 0; i < zn; i++) if (fown[i] != NOWN && (int)(fown[i] >> 16) == preg) { fpin[i] = 0; zr_store(i, 1); }
+                tlb_flush_dyn();
+                irq_restore(o);
+                thd_sleep(15);
+            }
+            okl &= !dc_zr_vlent();
+            if (okl) memset(lbuf, 0xDB, sizeof lbuf);   /* the slots are the L2's again (only once none is lent) */
+            for (uint32_t q = 0; okl && q < NP; q++) for (uint32_t w = 0; w < 16384 && okl; w++) okl &= rdw(VA9 + q * PGB + 4 * w) == LV(q, w);
+            okl &= pverify();
+            if (round) break;
+            for (uint32_t k = 0; k < NL; k++) dc_vm_zr_lend((uint32_t)(uintptr_t)(lbuf + k * 65536u));
+            o = irq_disable();
+            for (uint32_t q = 0; okl && q < NP; q++) if (reg[lid].apt[q]) { unsigned i = fidx(reg[lid].apt[q]); fpin[i] = 0; zr_store(i, 1); }
+            tlb_flush_dyn();
+            irq_restore(o);
+            mig += dc_vm_zr_migrate(8);
+        }
+        printf("INFO lent: reclaimed %u (no room %lu), %u migrations in all, lent now %lu\n", rec, (unsigned long)zls.nroom, mig, (unsigned long)dc_zr_vlent());
+        CHECK("lend_reclaim", okl && rec == 2 * NL && !dc_zr_vlent(), "contents %d reclaimed %u lent %lu", okl, rec, (unsigned long)dc_zr_vlent());
+        if (lid >= 0) dc_vm_anon_release(VA9, NP * PGB);
+        #undef LV
     }
     {   /* dc_vm_peek want sets: line ranges (xw_add / xc_line), merged at the smallest gap past XWR */
         static xw_t w;

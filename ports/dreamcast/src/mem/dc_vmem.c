@@ -1856,6 +1856,51 @@ uint32_t dc_vm_zv_yield(void) {
     irq_restore(o);
     return a;
 }
+/* Lent VRAM (plan item A; src/mem/dc_cold.c play_watch, thread context). g84 DR: 40-44 RAM zframes while the L2-head
+ * slots of the 21 code pages pinned for stage play (1.3 MiB of VRAM) held copies nothing could use until the pins went.
+ * lend: such a slot joins the store as a zframe texture pressure never takes (dc_zr_vlend). migrate: RAM zframes move
+ * into free VRAM, one dc_zr_compact per IRQ-off step (at most 31 x 2 KiB of block moves), their pool frames back to
+ * ANON. reclaim: the lent zframe leaves the store (dc_zr_vtake); its blocks go to free blocks elsewhere, plus free pool
+ * frames above the evictor's reserve, never a compress (no storm at a pause): 0 = no room now, ask again later. */
+static struct { uint32_t lend, migr, take, nroom; } zls;   /* census: lent, zframes migrated, taken back, no room */
+int dc_vm_zr_lend(uint32_t a) {
+    if (!fown || !a) return 0;
+    int o = irq_disable(), ok = dc_zr_vlend(a);
+    irq_restore(o);
+    zls.lend += ok != 0;
+    return ok;
+}
+unsigned dc_vm_zr_migrate(unsigned max) {
+    unsigned n = 0;
+    if (!fown) return 0;
+    while (n < max) {
+        int o = irq_disable();
+        uint32_t vt, vu = dc_zr_vblocks(&vt);
+        int ok = vt - vu >= 16u && !dc_zr_excl() && dc_zr_compact();   /* free VRAM blocks: half a zframe at least */
+        if (ok) { for (uint32_t zf; (zf = dc_zr_reap()); ) afree[nafree++] = zf | 0x80000000u; anon_used_update(); }
+        irq_restore(o);
+        if (!ok) break;
+        n++;
+    }
+    zls.migr += n;
+    return n;
+}
+int dc_vm_zr_reclaim(uint32_t a) {
+    if (!fown || !a) return 0;
+    int o = irq_disable();
+    uint32_t need = 0, got = 0;
+    for (int k = 0; k < 4 && !(got = dc_zr_vtake(a, &need)) && need; k++) {
+        if (frames_free() <= BG_RESERVE) break;          /* the evictor's reserve stays: no compress for this */
+        uint32_t f = anon_frame_raw();
+        if (!f) break;
+        dc_zr_addframe(f);
+    }
+    if (!got) { dc_zr_vabort(); zls.nroom++; } else zls.take++;
+    for (uint32_t zf; (zf = dc_zr_reap()); ) afree[nafree++] = zf | 0x80000000u;
+    anon_used_update();
+    irq_restore(o);
+    return got != 0;
+}
 void dc_vm_zram_report(void) {
     if (!fown) return;
     uint64_t now = timer_ns_gettime64();
@@ -3147,10 +3192,11 @@ static void *anon_rate(void *a) {
             if (pfs.pf) printf("anon: prefetch %lu (%lu ms) hit %lu wasted %lu\n", (unsigned long)pfs.pf, (unsigned long)(pfs.ns / 1000000u),
                                (unsigned long)pfs.hit, (unsigned long)pfs.waste);
             if (bg.ev | bg.cheap | bg.sync) printf("anon: bg evict: compressed %lu (%lu ms wall, IRQs on; thread cpu %lu ms) cheap %lu sync %lu raced %lu refused %lu yielded %lu, free frames %lu"
-                                                   " | zframes %lu compacted %lu, free blocks %lu | zero-fill backings %lu | TLB flushes: code evictions %lu (saved %lu), commits saved %lu\n",
+                                                   " | zframes %lu compacted %lu, free blocks %lu, lent %lu (migrated %lu, back %lu, no room %lu) | zero-fill backings %lu | TLB flushes: code evictions %lu (saved %lu), commits saved %lu\n",
                                                    (unsigned long)bg.ev, (unsigned long)(bg.ns / 1000000u), (unsigned long)(bg_thd ? thd_get_cpu_time(bg_thd) : 0), (unsigned long)bg.cheap, (unsigned long)bg.sync,
                                                    (unsigned long)bg.raced, (unsigned long)bg.nz, (unsigned long)bg.yield, (unsigned long)frames_free(), (unsigned long)dc_zr_frames(),
-                                                   (unsigned long)bg.compact, (unsigned long)dc_zr_free_blocks(), (unsigned long)bg.zfill, (unsigned long)tfs.done, (unsigned long)tfs.skip, (unsigned long)tfs.bg);
+                                                   (unsigned long)bg.compact, (unsigned long)dc_zr_free_blocks(), (unsigned long)dc_zr_vlent(), (unsigned long)zls.migr, (unsigned long)zls.take,
+                                                   (unsigned long)zls.nroom, (unsigned long)bg.zfill, (unsigned long)tfs.done, (unsigned long)tfs.skip, (unsigned long)tfs.bg);
             if (ad.q) printf("anon: ad queued %lu made %lu refused %lu nofit %lu raced %lu | held %lu (%lu KiB) drops %lu | %lu ms, passes skipped (squeeze) %lu\n", (unsigned long)ad.q,
                              (unsigned long)ad.made, (unsigned long)ad.refused, (unsigned long)ad.nofit, (unsigned long)ad.raced, (unsigned long)ad.cur,
                              (unsigned long)(ad.bytes >> 10), (unsigned long)ad.drops, (unsigned long)ad.ms, (unsigned long)ad.starved);

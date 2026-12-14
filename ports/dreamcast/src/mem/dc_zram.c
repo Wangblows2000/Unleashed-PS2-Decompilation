@@ -618,7 +618,7 @@ static void *zr_rate_thread(void *a) {
             irq_restore(o2);
             if (vt || zv_out) {
                 p = put_u(p, "; vram ", vu * 2u); p = put_u(p, " of ", vt * 2u);
-                p = put_u(p, " KiB (yielded ", zv_out); p = put_u(p, ", back ", zv_back); p = put_s(p, ")");
+                p = put_u(p, " KiB (yielded ", zv_out); p = put_u(p, ", back ", zv_back); p = put_u(p, ", lent ", dc_zr_vlent()); p = put_s(p, ")");
             }
         }
         p = put_s(p, "\n"); *p = 0;
@@ -676,20 +676,20 @@ void dc_lz_decompress_n(const uint8_t *src, uint32_t n, uint8_t *dst, uint32_t b
 #define BEND 0xFFFFu
 static uint32_t zfp[NZF], zfm[NZF];        /* zframe P1 address (0 = unused); free-block mask (bit set = free) */
 static uint8_t zfn[NZF];                   /* free blocks */
-static uint8_t zfv[NZF];                   /* 1 = VRAM zframe */
+static uint8_t zfv[NZF];                   /* 1 = VRAM zframe (src/mem/dc_zvram.c), 2 = lent VRAM zframe (dc_zr_vlend) */
 #include "dc_zvram.h"                      /* DC_ZV_MAX; the functions are weak below */
 extern uint32_t dc_zvram_frames(uint32_t *a) __attribute__((weak));               /* src/mem/dc_zvram.c (absent in */
 extern void dc_zvram_write(void *vdst, const void *src, uint32_t n) __attribute__((weak));   /* tests: no VRAM zframes) */
 extern void dc_zvram_read(void *dst, const void *vsrc, uint32_t n) __attribute__((weak));
 static uint16_t *bnext;                    /* [NZF * ZBPF] next block of the chain, BEND = last */
 static struct zent { uint16_t len, first; } *ent;   /* [NENT] handle -> length, first block; len 0 = unused */
-static uint32_t nzf_used, nzv, bfree, vfree, efree_hint = 1;   /* vfree: free blocks in VRAM zframes */
+static uint32_t nzf_used, nzv, nzl, bfree, vfree, efree_hint = 1;   /* vfree: free blocks in VRAM zframes; nzl: lent ones */
 static int zf_add(uint32_t a, int vram) {
     int z = 0;
     while (z < NZF && zfp[z]) z++;
     if (z == NZF) return 0;
     zfp[z] = a; zfm[z] = 0xFFFFFFFFu; zfn[z] = ZBPF; zfv[z] = (uint8_t)vram;
-    nzf_used++; bfree += ZBPF; nzv += (uint32_t)vram; vfree += vram ? ZBPF : 0u;
+    nzf_used++; bfree += ZBPF; nzv += vram != 0; nzl += vram == 2; vfree += vram ? ZBPF : 0u;
     return 1;
 }
 _Static_assert(NZF * ZBPF * 2 + NENT * sizeof(struct zent) == DC_ZR_META, "DC_ZR_META");
@@ -737,14 +737,14 @@ static uint32_t blk_alloc(uint32_t nb) {
         best = -1;
         for (int z = 0; z < NZF; z++) if (zfp[z] && zfn[z] && z != zexcl && (best < 0 || zrank(z) < zrank(best))) best = z;
         uint32_t sb = (uint32_t)__builtin_ctz(zfm[best]), b = ((uint32_t)best << 5) | sb;
-        zfm[best] &= ~(1u << sb); zfn[best]--; bfree--; vfree -= zfv[best];
+        zfm[best] &= ~(1u << sb); zfn[best]--; bfree--; vfree -= zfv[best] != 0;
         bnext[b] = BEND;
         if (prev == BEND) first = b; else bnext[prev] = (uint16_t)b;
         prev = b;
     }
     return first;
 }
-static inline void blk_free1(uint32_t b) { zfm[b >> 5] |= 1u << (b & 31u); zfn[b >> 5]++; bfree++; vfree += zfv[b >> 5]; }
+static inline void blk_free1(uint32_t b) { zfm[b >> 5] |= 1u << (b & 31u); zfn[b >> 5]++; bfree++; vfree += zfv[b >> 5] != 0; }
 static void blk_free(uint32_t b, uint32_t len) {
     for (uint32_t o = 0; o < len; o += ZB) {
         uint32_t nx = bnext[b];
@@ -829,22 +829,42 @@ int dc_zr_compact(void) {                 /* never inside a yield's exclusion: i
  * other VRAM zframes first, then pool zframes), then leaves the store. Returns its VRAM address; 0 with *need = blocks
  * still missing elsewhere (the caller adds pool zframes and asks again: the zframe stays excluded until it leaves or
  * dc_zr_vabort); 0 with *need = 0: no VRAM zframe left. dc_zr_vadd: a VRAM zframe (back) into the store, 0 = no slot. */
-uint32_t dc_zr_vyield(uint32_t *need) {
-    int z = zexcl >= 0 && zfv[zexcl] ? zexcl : -1;
-    if (z < 0) for (int k = 0; k < NZF; k++) if (zfp[k] && zfv[k] && (z < 0 || zfn[k] > zfn[z])) z = k;
-    *need = 0;
-    if (z < 0) return 0;
-    zexcl = z;
+static uint32_t zv_leave(int z, uint32_t *need) {      /* zexcl == z (VRAM): its blocks elsewhere, then out of the store */
     uint32_t used = ZBPF - zfn[z], room = bfree - zfn[z];
     if (room < used) { *need = used - room; return 0; }
     zf_empty(z);
     if (zfn[z] != ZBPF) { *need = ZBPF - zfn[z]; return 0; }
     uint32_t a = zfp[z];
+    nzl -= zfv[z] == 2;
     zfp[z] = 0; zfm[z] = 0; zfn[z] = 0; zfv[z] = 0;
-    nzf_used--; nzv--; bfree -= ZBPF; vfree -= ZBPF; zv_out++;
+    nzf_used--; nzv--; bfree -= ZBPF; vfree -= ZBPF;
     zexcl = -1;
     return a;
 }
+uint32_t dc_zr_vyield(uint32_t *need) {                 /* texture pressure: zvram zframes only, never a lent one */
+    int z = zexcl >= 0 && zfv[zexcl] == 1 ? zexcl : -1;
+    if (z < 0) for (int k = 0; k < NZF; k++) if (zfp[k] && zfv[k] == 1 && (z < 0 || zfn[k] > zfn[z])) z = k;
+    *need = 0;
+    if (z < 0) return 0;
+    zexcl = z;
+    uint32_t a = zv_leave(z, need);
+    zv_out += a != 0;
+    return a;
+}
+/* Lent VRAM (plan item A, src/mem/dc_cold.c play_watch): the L2-head slots of code pages pinned in RAM for stage play
+ * join the store as zframes (zfv 2) that texture pressure never takes (dc_zr_vyield). dc_zr_vtake(a): that zframe out
+ * again, the same protocol as dc_zr_vyield (0 with *need = blocks missing elsewhere: add pool frames and ask again, or
+ * dc_zr_vabort). IRQs off. */
+int dc_zr_vlend(uint32_t a) { return zf_add(a, 2); }
+uint32_t dc_zr_vtake(uint32_t a, uint32_t *need) {
+    int z = -1;
+    for (int k = 0; k < NZF; k++) if (zfp[k] == a && zfv[k] == 2) { z = k; break; }
+    *need = 0;
+    if (z < 0 || (zexcl >= 0 && zexcl != z)) return 0;
+    zexcl = z;
+    return zv_leave(z, need);
+}
+uint32_t dc_zr_vlent(void) { return nzl; }
 void dc_zr_vabort(void) { if (zexcl >= 0 && zfv[zexcl]) zexcl = -1; }
 int dc_zr_vadd(uint32_t a) { int ok = zf_add(a, 1); zv_back += (uint32_t)ok; return ok; }
 uint32_t dc_zr_len(uint16_t h) { return ent[h].len; }

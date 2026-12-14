@@ -19,6 +19,11 @@
  *      releases and grows between the other operations. Released zframes are poisoned, so a handle left pointing into
  *      one reads garbage. Checked: blocks in use unchanged by a release; VRAM total down by the zframes released; a
  *      grow waits DC_ZV_CALM_MS; every entry reads back exactly.
+ *   5. (plan item A) Lent VRAM: L2-head slots lent to the store (dc_zr_vlend) with the zvram zframes full and pool
+ *      zframes in use. A texture release of every zvram zframe never takes a lent one. Compaction moves the pool
+ *      zframes into the lent VRAM. dc_zr_vtake with less than a zframe free elsewhere and no pool frame fails with
+ *      need > 0 and changes nothing (compaction is refused while it is pending: dc_zr_excl); with pool frames every lent
+ *      zframe leaves. The lent memory is then poisoned and every entry reads back exactly.
  * Exit 0 = all checks passed. */
 #include "mem/dc_zram.h"
 #include "mem/dc_zvram.h"
@@ -157,6 +162,66 @@ static void test_yield(void) {
     reap_all();
     CHECK(inuse() == 0 && dc_zr_frames() == 0, "yield: store not empty after");
 }
+/* plan item A: lent VRAM zframes (src/mem/dc_cold.c head slots; here plain 64 KiB frames) */
+static uint16_t put_fit(uint32_t len) {          /* as dc_vmem: a pool frame only when the store cannot hold the entry */
+    if (!dc_zr_fits(len)) { if (!npool) return 0; dc_zr_addframe((uint32_t)(uintptr_t)pool[--npool]); added++; }
+    return put_ref(len);
+}
+static void test_lend(void) {
+    enum { NL = 6, NE = 40 };
+    uint8_t *lent[NL];
+    uint16_t v[NE + 64];
+    unsigned nv = 0, needs = 0;
+    uint32_t vt, vu;
+    for (unsigned k = 0; k < NE; k++) v[nv++] = put_fit(16 * 2048 - 4 * k);   /* VRAM full (32 x 16 blocks), then pool */
+    uint32_t f0 = dc_zr_frames(), u0 = inuse();
+    CHECK(f0 >= 4, "lend: no pool zframes in use (%u)", f0);
+    for (unsigned k = 0; k < NL; k++) { lent[k] = frame32(); CHECK(dc_zr_vlend((uint32_t)(uintptr_t)lent[k]), "lend: vlend %u", k); }
+    vu = dc_zr_vblocks(&vt);
+    CHECK(dc_zr_vlent() == NL && vt == (NVF + NL) * 32 && inuse() == u0, "lend: %u lent, VRAM %u of %u", dc_zr_vlent(), vu, vt);
+    zv_host_ms += DC_ZV_CALM_MS;
+    uint32_t got = dc_zvram_release((NVF + NL) * DC_ZV_FRAME);   /* texture pressure: every zvram zframe, never a lent one */
+    vu = dc_zr_vblocks(&vt);
+    CHECK(got == NVF * DC_ZV_FRAME && dc_zr_vlent() == NL && vt == NL * 32 && inuse() == u0, "lend: release took %u B, lent %u, VRAM %u blocks",
+          got, dc_zr_vlent(), vt);
+    for (unsigned k = 0; k < nv; k++) CHECK(check_ref(v[k]), "lend: entry %u after the texture release", k);
+    unsigned g = 0;
+    for (int k = 0; k < 8; k++) { zv_host_ms += DC_ZV_CALM_MS; g += dc_zvram_grow(8u << 20); }
+    CHECK(g == NVF, "lend: zvram grew back %u", g);
+    uint32_t fm = dc_zr_frames();
+    for (int k = 0; k < 64 && dc_zr_compact(); k++) reap_all();   /* migrate: pool zframes into the free (lent) VRAM */
+    vu = dc_zr_vblocks(&vt);
+    CHECK(dc_zr_frames() < fm && inuse() == u0, "lend: migration left %u of %u pool zframes (VRAM %u of %u)", dc_zr_frames(), fm, vu, vt);
+    for (unsigned k = 0; k < nv; k++) CHECK(check_ref(v[k]), "lend: entry %u after the migration", k);
+    while (dc_zr_free_blocks() >= 32 && nv < NE + 64) { uint16_t h = dc_zr_fits(8 * 2048) ? put_ref(8 * 2048 - 8) : 0; if (!h) break; v[nv++] = h; }
+    unsigned np = npool;
+    npool = 0;                                   /* no pool frame: every take needs one (fewer than 32 blocks free elsewhere) */
+    for (unsigned k = 0; k < NL; k++) {
+        uint32_t need = 0, u1 = inuse(), a = dc_zr_vtake((uint32_t)(uintptr_t)lent[k], &need);
+        needs += !a && need;
+        if (!a) {
+            CHECK(dc_zr_excl() && !dc_zr_compact(), "lend: compaction ran while a take was pending");
+            dc_zr_vabort();
+        }
+        CHECK(!a && need && !dc_zr_excl() && inuse() == u1 && dc_zr_vlent() == NL, "lend: take %u without room: a %08x need %u lent %u", k, a, need, dc_zr_vlent());
+    }
+    npool = np;
+    for (unsigned k = 0; k < NL; k++) {          /* with pool frames: each lent zframe leaves */
+        uint32_t need = 0, a = 0;
+        for (int j = 0; j < 4 && !(a = dc_zr_vtake((uint32_t)(uintptr_t)lent[k], &need)) && need && npool; j++) { dc_zr_addframe((uint32_t)(uintptr_t)pool[--npool]); added++; }
+        if (!a) dc_zr_vabort();
+        reap_all();
+        CHECK(a == (uint32_t)(uintptr_t)lent[k], "lend: take %u with pool frames: a %08x need %u", k, a, need);
+        memset(lent[k], 0xDB, DC_ZV_FRAME);      /* the slot is the L2's again */
+    }
+    vu = dc_zr_vblocks(&vt);
+    CHECK(dc_zr_vlent() == 0 && vt == NVF * 32, "lend: %u still lent, VRAM %u blocks", dc_zr_vlent(), vt);
+    for (unsigned k = 0; k < nv; k++) { CHECK(check_ref(v[k]), "lend: entry %u after the takes", k); free_ref(v[k]); }
+    reap_all();
+    for (int k = 0; k < 64 && dc_zr_compact(); k++) reap_all();
+    printf("zvram_rt: lent VRAM: %u zframes lent, %u pool zframes migrated, %u takes refused for room, %u entries\n", NL, fm - (fm > dc_zr_frames() ? dc_zr_frames() : fm), needs, nv);
+    CHECK(needs == NL && inuse() == 0 && dc_zr_frames() == 0, "lend: refused takes %u, store after: %u blocks in use, %u pool frames", needs, inuse(), dc_zr_frames());
+}
 /* i30 grow probes: VRAM comes back only inside the boot zframes' range (other tenants took part of it: a block KOS
  * places elsewhere goes straight back), and after a failed probe the next one waits for DC_ZV_BLK more free VRAM than the
  * lowest value seen since, or 64 grow calls */
@@ -241,6 +306,7 @@ int main(void) {
     test_compact_chain();
     unsigned long chain_fails = fails;
     test_yield();
+    test_lend();
     test_probe();
     unsigned long yield_fails = fails - chain_fails, rel = 0, relb = 0, grown = 0;
     unsigned long puts = 0, gets = 0, reads = 0, vput = 0, ptrs = 0, compacts = 0, emptied = 0, tovram = 0;
