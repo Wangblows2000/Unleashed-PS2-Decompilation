@@ -99,6 +99,356 @@ static inline __attribute__((always_inline)) const uint32_t *search(const uint32
     }
     return lim;
 }
+#ifdef ZR_SH4
+/* The compressor's main loop between two output checks in SH-4 assembly: search, backward extension, match_end, room
+ * check, literal copy, token and extension bytes, table update, exactly as lz_compress_t's C (same bytes written in the
+ * same order, same table writes; tests/mem/zrtest.c compares it with the C twin page by page). Returns 0: no match
+ * before lim (ip = lim), 2: a match ended at or past chk (ip = anc = its end), 1: no room (the caller refuses the page).
+ * The search keeps ip as both pointer and offset and recomputes the skip step only when the distance from anc crosses
+ * a multiple of 128 bytes (step = 4 + 4 * floor(d / 128) is constant in between): 19 instructions per probe whose
+ * table entry is stale, 23 when the first word differs (C: 29 / 32), and no call per search. */
+struct lzs { const uint32_t *ip, *anc, *lim, *chk, *last; uint32_t *lp; uint8_t *cp; const uint8_t *src; uint16_t *ht; };
+uint32_t lz_seg_sh4(struct lzs *s);
+_Static_assert(__builtin_offsetof(struct lzs, ht) == 32, "lz_seg_sh4 reads struct lzs at fixed offsets");
+__asm__(
+"    .section .text.lz_seg_sh4,\"ax\"\n"
+"    .align 5\n"
+"    .global _lz_seg_sh4\n"
+"_lz_seg_sh4:\n"
+"    mov.l   r8,@-r15\n"
+"    mov.l   r9,@-r15\n"
+"    mov.l   r10,@-r15\n"
+"    mov.l   r11,@-r15\n"
+"    mov.l   r12,@-r15\n"
+"    mov.l   r13,@-r15\n"
+"    mov.l   r14,@-r15\n"
+"    mov.l   r4,@-r15\n"          /* @r15: s */
+"    mov.l   @(28,r4),r12\n"      /* r12 src (= w) */
+"    mov.l   @(32,r4),r10\n"      /* r10 ht */
+"    mov.l   @(8,r4),r14\n"
+"    sub     r12,r14\n"           /* r14 L = lim - src */
+"    mov.l   @r4,r4\n"            /* r4 ip */
+"    mov     r4,r5\n"
+"    sub     r12,r5\n"            /* r5 o = ip - src */
+"    mov.l   .Lzc_k,r11\n"        /* r11 hash multiplier */
+"    mov     #-20,r13\n"          /* r13 >> (32 - HB) */
+".Lzc_seg:\n"                     /* step for d = o - (anc - src): 4 + 4k, k = d >> 7; r8 bound = where k changes (<= L) */
+"    mov.l   @r15,r3\n"
+".Lzc_seg1:\n"
+"    cmp/hs  r14,r5\n"
+"    bt/s    .Lzc_nom\n"
+"    mov.l   @(4,r3),r3\n"
+"    sub     r12,r3\n"
+"    mov     r5,r8\n"
+"    sub     r3,r8\n"
+"    mov     #-7,r0\n"
+"    shld    r0,r8\n"
+"    mov     r8,r7\n"
+"    shll2   r7\n"
+"    add     #4,r7\n"             /* r7 step */
+"    add     #1,r8\n"
+"    mov     #7,r0\n"
+"    shld    r0,r8\n"
+"    add     r3,r8\n"
+"    cmp/hs  r14,r8\n"
+"    bf      .Lzc_s1\n"
+"    mov     r14,r8\n"
+".Lzc_s1:\n"
+"    mov     r4,r9\n"
+"    add     #64,r9\n"           /* r9 prefetch pointer: ip + 16 words */
+".Lzc_loop:\n"
+"    mov.l   @r4,r1\n"            /* v */
+"    mov.l   @(4,r4),r2\n"        /* v2 */
+"    swap.w  r2,r0\n"
+"    xor     r1,r0\n"
+"    mul.l   r11,r0\n"
+"    pref    @r9\n"
+"    sts     macl,r0\n"
+"    shld    r13,r0\n"
+"    add     r0,r0\n"
+"    mov.w   @(r0,r10),r6\n"      /* e: last position with this hash */
+"    mov.w   r5,@(r0,r10)\n"      /* the table takes o */
+"    extu.w  r6,r6\n"
+"    cmp/hs  r5,r6\n"             /* e >= o: stale */
+"    bt      .Lzc_next\n"
+"    mov     r6,r0\n"
+"    mov.l   @(r0,r12),r3\n"
+"    cmp/eq  r3,r1\n"
+"    bt      .Lzc_cand\n"
+".Lzc_next:\n"
+"    add     r7,r4\n"
+"    add     r7,r5\n"
+"    cmp/hs  r8,r5\n"
+"    bf/s    .Lzc_loop\n"
+"    add     r7,r9\n"
+"    bra     .Lzc_seg1\n"
+"    mov.l   @r15,r3\n"
+".Lzc_nom:\n"                     /* no match before lim: ip = lim */
+"    mov.l   @r15,r9\n"
+"    mov     r14,r0\n"
+"    add     r12,r0\n"
+"    mov.l   r0,@r9\n"
+"    bra     .Lzc_ret\n"
+"    mov     #0,r0\n"
+".Lzc_cand:\n"
+"    add     #4,r0\n"
+"    mov.l   @(r0,r12),r3\n"
+"    cmp/eq  r3,r2\n"
+"    bf      .Lzc_next\n"
+                                  /* match at ip (r4) with mp = src + e (r6); r9 s, r1 anc */
+"    add     r12,r6\n"
+"    mov.l   @r15,r9\n"
+"    mov.l   @(4,r9),r1\n"
+"    mov.l   @(16,r9),r5\n"          /* r5 last */
+"    mov     #-4,r0\n"
+".Lzc_bx:\n"                      /* backward: while ip > anc && mp > w && ip[-1] == mp[-1] */
+"    cmp/hi  r1,r4\n"
+"    bf      .Lzc_bxd\n"
+"    cmp/hi  r12,r6\n"
+"    bf      .Lzc_bxd\n"
+"    mov.l   @(r0,r4),r2\n"
+"    mov.l   @(r0,r6),r3\n"
+"    cmp/eq  r2,r3\n"
+"    bf      .Lzc_bxd\n"
+"    add     #-4,r4\n"
+"    bra     .Lzc_bx\n"
+"    add     #-4,r6\n"
+".Lzc_bxd:\n"                     /* r7 a = ip + 2; if a < last && *a == mp[2]: match_end(a + 1, mp + 3, last) */
+"    mov     r4,r7\n"
+"    add     #8,r7\n"
+"    mov.l   @r7,r2\n"           /* (a <= last: ip < lim <= send = last - 1) */
+"    mov.l   @(8,r6),r3\n"
+"    cmp/hs  r5,r7\n"
+"    bt      .Lzc_med\n"
+"    cmp/eq  r2,r3\n"
+"    bf      .Lzc_med\n"
+"    add     #4,r7\n"
+"    mov     r6,r8\n"
+"    add     #12,r8\n"
+"    mov     r5,r3\n"
+"    add     #-32,r3\n"           /* e8 = last - 8 */
+"    cmp/hi  r3,r7\n"
+"    bt      .Lzc_mt\n"
+".Lzc_m8:\n"                      /* 8 words per block (one branch): r9 = OR of the XORs */
+"    mov.l   @r7,r0\n"
+"    mov.l   @r8,r9\n"
+"    xor     r0,r9\n"
+"    mov.l   @(4,r7),r0\n"
+"    mov.l   @(4,r8),r2\n"
+"    xor     r0,r2\n"
+"    or      r2,r9\n"
+"    mov.l   @(8,r7),r0\n"
+"    mov.l   @(8,r8),r2\n"
+"    xor     r0,r2\n"
+"    or      r2,r9\n"
+"    mov.l   @(12,r7),r0\n"
+"    mov.l   @(12,r8),r2\n"
+"    xor     r0,r2\n"
+"    or      r2,r9\n"
+"    mov.l   @(16,r7),r0\n"
+"    mov.l   @(16,r8),r2\n"
+"    xor     r0,r2\n"
+"    or      r2,r9\n"
+"    mov.l   @(20,r7),r0\n"
+"    mov.l   @(20,r8),r2\n"
+"    xor     r0,r2\n"
+"    or      r2,r9\n"
+"    mov.l   @(24,r7),r0\n"
+"    mov.l   @(24,r8),r2\n"
+"    xor     r0,r2\n"
+"    or      r2,r9\n"
+"    mov.l   @(28,r7),r0\n"
+"    mov.l   @(28,r8),r2\n"
+"    xor     r0,r2\n"
+"    or      r2,r9\n"
+"    tst     r9,r9\n"
+"    bf      .Lzc_mt\n"
+"    add     #32,r7\n"
+"    add     #32,r8\n"
+"    mov     r7,r0\n"
+"    add     #64,r0\n"
+"    pref    @r0\n"
+"    cmp/hi  r3,r7\n"
+"    bf      .Lzc_m8\n"
+".Lzc_mt:\n"                      /* the first differing word of this group, or last */
+"    cmp/hs  r5,r7\n"
+"    bt      .Lzc_me\n"
+"    mov.l   @r7,r0\n"
+"    mov.l   @r8,r2\n"
+"    cmp/eq  r0,r2\n"
+"    bf      .Lzc_me\n"
+"    add     #4,r7\n"
+"    bra     .Lzc_mt\n"
+"    add     #4,r8\n"
+".Lzc_me:\n"
+"    mov.l   @r15,r9\n"
+".Lzc_med:\n"                     /* r2 lit, r3 ml, r5 off (words); r8 lp, r6 cp, r4 lp + lit */
+"    mov     r4,r2\n"
+"    sub     r1,r2\n"
+"    shlr2   r2\n"
+"    mov     r7,r3\n"
+"    sub     r4,r3\n"
+"    shlr2   r3\n"
+"    mov     r4,r5\n"
+"    sub     r6,r5\n"
+"    shlr2   r5\n"
+"    mov.l   @(20,r9),r8\n"
+"    mov.l   @(24,r9),r6\n"
+"    mov     r2,r4\n"
+"    shll2   r4\n"
+"    add     r8,r4\n"
+"    mov     r2,r0\n"
+"    add     r3,r0\n"
+"    shlr2   r0\n"
+"    shlr2   r0\n"
+"    shlr2   r0\n"
+"    shlr    r0\n"
+"    add     r4,r0\n"
+"    add     #16,r0\n"
+"    cmp/hi  r6,r0\n"             /* lp + lit + 16 + (lit + ml) / 128 > cp: no room */
+"    bt      .Lzc_full\n"
+".Lzc_lc:\n"                      /* literals in groups of 4, at least one group */
+"    mov.l   @r1+,r0\n"
+"    mov.l   @r1+,r9\n"
+"    mov.l   r0,@r8\n"
+"    mov.l   r9,@(4,r8)\n"
+"    mov.l   @r1+,r0\n"
+"    mov.l   @r1+,r9\n"
+"    mov.l   r0,@(8,r8)\n"
+"    mov.l   r9,@(12,r8)\n"
+"    add     #16,r8\n"
+"    cmp/hs  r4,r8\n"
+"    bf      .Lzc_lc\n"
+"    mov.l   @r15,r9\n"
+"    mov.l   r4,@(20,r9)\n"       /* lp += lit */
+"    mov     #127,r0\n"
+"    cmp/hi  r0,r5\n"             /* off >= 128: 2 offset bytes */
+"    movt    r8\n"                /* r8 big */
+"    bf/s    .Lzc_b0\n"
+"    mov     r5,r1\n"             /* r1 b0 = off */
+"    shlr8   r1\n"
+"    mov     #-128,r0\n"
+"    or      r0,r1\n"             /* b0 = 0x80 | off >> 8 */
+".Lzc_b0:\n"
+"    mov     #14,r0\n"
+"    cmp/hi  r0,r2\n"
+"    bt      .Lzc_ext\n"          /* lit >= 15 */
+"    mov     #16,r0\n"
+"    cmp/hi  r0,r3\n"
+"    bt      .Lzc_ext\n"          /* ml >= 17 */
+"    mov     r6,r4\n"
+"    add     #-3,r4\n"
+"    mov     r2,r0\n"
+"    shll2   r0\n"
+"    shll2   r0\n"
+"    add     #-2,r3\n"
+"    or      r3,r0\n"
+"    mov.b   r0,@(2,r4)\n"        /* cp[-1] = lit << 4 | (ml - 2) */
+"    mov     r1,r0\n"
+"    mov.b   r0,@(1,r4)\n"        /* cp[-2] = b0 */
+"    mov.b   r5,@r4\n"            /* cp[-3] = off */
+"    add     #1,r4\n"
+"    sub     r8,r4\n"
+"    bra     .Lzc_tok\n"
+"    mov     r4,r6\n"             /* cp -= 2 + big */
+".Lzc_ext:\n"                     /* *--cp = min(lit, 15) << 4 | min(ml - 2, 15) */
+"    mov     #15,r4\n"
+"    mov     r2,r0\n"
+"    cmp/hi  r4,r0\n"
+"    bf      .Lzc_e1\n"
+"    mov     r4,r0\n"
+".Lzc_e1:\n"
+"    shll2   r0\n"
+"    shll2   r0\n"
+"    add     #-2,r3\n"
+"    cmp/hi  r4,r3\n"
+"    bt      .Lzc_e2\n"
+"    bra     .Lzc_e3\n"
+"    or      r3,r0\n"
+".Lzc_e2:\n"
+"    or      r4,r0\n"
+".Lzc_e3:\n"
+"    mov.b   r0,@-r6\n"
+"    mov     #14,r0\n"
+"    cmp/hi  r0,r2\n"
+"    bf      .Lzc_e5\n"
+"    add     #-15,r2\n"           /* EMIT_EXT(lit - 15) */
+"    mov     #-1,r0\n"
+"    extu.b  r0,r4\n"
+".Lzc_e4:\n"
+"    cmp/hs  r4,r2\n"
+"    bf      .Lzc_e4d\n"
+"    mov.b   r0,@-r6\n"
+"    bra     .Lzc_e4\n"
+"    sub     r4,r2\n"
+".Lzc_e4d:\n"
+"    mov.b   r2,@-r6\n"
+".Lzc_e5:\n"                      /* cp[-1] = b0; cp[-2] = off; cp -= 1 + big */
+"    mov     r6,r4\n"
+"    add     #-2,r4\n"
+"    mov     r1,r0\n"
+"    mov.b   r0,@(1,r4)\n"
+"    mov.b   r5,@r4\n"
+"    add     #1,r4\n"
+"    sub     r8,r4\n"
+"    mov     r4,r6\n"
+"    mov     #14,r0\n"
+"    cmp/hi  r0,r3\n"
+"    bf      .Lzc_tok\n"
+"    add     #-15,r3\n"           /* EMIT_EXT(ml - 17) */
+"    mov     #-1,r0\n"
+"    extu.b  r0,r4\n"
+".Lzc_e6:\n"
+"    cmp/hs  r4,r3\n"
+"    bf      .Lzc_e6d\n"
+"    mov.b   r0,@-r6\n"
+"    bra     .Lzc_e6\n"
+"    sub     r4,r3\n"
+".Lzc_e6d:\n"
+"    mov.b   r3,@-r6\n"
+".Lzc_tok:\n"                     /* ht[hsh(a[-2], a[-1])] = a - 2; ip = anc = a */
+"    mov.l   r6,@(24,r9)\n"
+"    mov     r7,r4\n"
+"    add     #-8,r4\n"
+"    mov.l   @r4,r1\n"
+"    mov.l   @(4,r4),r2\n"
+"    swap.w  r2,r0\n"
+"    xor     r1,r0\n"
+"    mul.l   r11,r0\n"
+"    sub     r12,r4\n"
+"    sts     macl,r0\n"
+"    shld    r13,r0\n"
+"    add     r0,r0\n"
+"    mov.w   r4,@(r0,r10)\n"
+"    mov.l   r7,@(4,r9)\n"
+"    mov.l   @(12,r9),r0\n"
+"    mov     r7,r4\n"
+"    mov     r7,r5\n"
+"    sub     r12,r5\n"
+"    cmp/hs  r0,r7\n"
+"    bt      .Lzc_chk\n"
+"    bra     .Lzc_seg1\n"
+"    mov     r9,r3\n"
+".Lzc_chk:\n"
+"    mov.l   r7,@r9\n"            /* a >= chk: back to the output check */
+"    bra     .Lzc_ret\n"
+"    mov     #2,r0\n"
+".Lzc_full:\n"
+"    mov     #1,r0\n"
+".Lzc_ret:\n"
+"    add     #4,r15\n"
+"    mov.l   @r15+,r14\n"
+"    mov.l   @r15+,r13\n"
+"    mov.l   @r15+,r12\n"
+"    mov.l   @r15+,r11\n"
+"    mov.l   @r15+,r10\n"
+"    mov.l   @r15+,r9\n"
+"    rts\n"
+"    mov.l   @r15+,r8\n"
+"    .align 2\n"
+".Lzc_k:  .long   0x9E3779B1\n"
+"    .previous\n");
+#endif
 /* end of the run where a[k] == b[k], a < e */
 static __attribute__((noinline)) const uint32_t *match_end(const uint32_t *a, const uint32_t *b, const uint32_t *e) {
     const uint32_t *const e8 = e - 8;
@@ -117,12 +467,15 @@ static uint32_t yq;   /* input words since the last dc_lz_yield call */
 uint8_t dc_lz_why;    /* last refusal: 1 = no word repeats in the probe, 2 = over the cap (dc_lz_est: projected KiB) */
 uint16_t dc_lz_est;
 /* nw words of src (a page, or one 4 KiB sub-block of a page patch: dc_vmem.c); matches stay inside [src, src + nw) */
-static __attribute__((noinline)) uint32_t lz_compress_n(const uint8_t *src, uint32_t nw, uint8_t *dst, uint32_t cap) {
+static inline __attribute__((always_inline)) uint32_t lz_compress_t(const uint8_t *src, uint32_t nw, uint8_t *dst, uint32_t cap, int fast) {
     const uint32_t *const w = (const uint32_t *)src, *const wend = w + nw, *const last = wend - 1, *const send = wend - 2;
     uint32_t *lp = (uint32_t *)dst;
     uint8_t *const ce = dst + (cap & ~3u);
     uint8_t *cp = ce;
     const uint32_t *ip = w, *anc = w, *chk = w, *lim = w;
+#ifdef ZR_SH4
+    struct lzs zs = { .last = last, .src = src, .ht = ht };
+#endif
     for (;;) {
         const uint32_t *mp;
         if (ip >= chk) {   /* every nw/16 words: output so far (pending literals included) ahead of the cap line by more than cap/4 -> give up */
@@ -132,6 +485,18 @@ static __attribute__((noinline)) uint32_t lz_compress_n(const uint8_t *src, uint
             chk = ip + nw / 16;
             lim = chk < send ? chk : send;   /* a match found before send ends by last */
         }
+#ifdef ZR_SH4
+        if (fast) {   /* the rest of this loop, repeated until the next output check, in SH-4 assembly (lz_seg_sh4) */
+            zs.ip = ip; zs.anc = anc; zs.lim = lim; zs.chk = chk; zs.lp = lp; zs.cp = cp;
+            uint32_t r = lz_seg_sh4(&zs);
+            ip = zs.ip; anc = zs.anc; lp = zs.lp; cp = zs.cp;
+            if (r == 1) { dc_lz_why = 2; dc_lz_est = (uint16_t)((cap >> 10) + 1u); return 0; }
+            if (!r && ip >= send) break;
+            continue;
+        }
+#else
+        (void)fast;
+#endif
         ip = search(ip, anc, lim, src, &mp);
         if (ip >= lim) { if (ip >= send) break; continue; }
         if ((ip > anc) & (mp > w) && ip[-1] == mp[-1]) { do { ip--; mp--; } while ((ip > anc) & (mp > w) && ip[-1] == mp[-1]); }
@@ -171,6 +536,9 @@ static __attribute__((noinline)) uint32_t lz_compress_n(const uint8_t *src, uint
     if (ct != cs) wcopy8(ct, cs, cw);
     return (uint32_t)((uint8_t *)(ct + cw) - dst);
 }
+static __attribute__((noinline)) uint32_t lz_compress_n(const uint8_t *src, uint32_t nw, uint8_t *dst, uint32_t cap) { return lz_compress_t(src, nw, dst, cap, 1); }
+/* the same compressor all in C (tests/mem/zrtest.c: lz_seg_sh4 must give the same bytes and table) */
+static __attribute__((noinline, unused)) uint32_t lz_compress_n_c(const uint8_t *src, uint32_t nw, uint8_t *dst, uint32_t cap) { return lz_compress_t(src, nw, dst, cap, 0); }
 static uint32_t lz_compress(const uint8_t *src, uint8_t *dst, uint32_t cap) {
     if (probe_ok((const uint32_t *)src)) return lz_compress_n(src, N_W, dst, cap);
     dc_lz_why = 1;

@@ -1495,7 +1495,7 @@ All numbers are flycast at 16 MiB, Dragon Road (DR) run window unless noted.
   - A fragmented store still chains blocks (zrtest block_store covers both paths).
 - **Not done.**
   - A per-handle page hash to skip the restore-time hash: it adds a hash per compress, nets about 0 at 64 compressions vs 73 kept restores per second.
-  - An asm compressor: a constant search step did not change the time (2146 vs 2175 us), and GCC's search loop is within ~10% of a hand version.
+  - An asm compressor: a constant search step did not change the time (2146 vs 2175 us), and GCC's search loop is within ~10% of a hand version. (Done for the whole main loop in 19.26: -10% with the MMU on.)
 
 ### 19.9 Page patches: recompress only the changed 4 KiB sub-blocks (2026-12-13, code-first batch)
 - **Problem.** A retained copy whose page changed is freed, and the whole page is compressed again.
@@ -2053,6 +2053,36 @@ three points: the fault path (anon_frame_opt), the evictor with no frame free, a
   format passed.
 
 **Measure on the gate:** in steady DR and night, the zram store/restore rates, cpu ms/s, and "for F frames".
+
+### 19.26 Compressor main loop in SH-4 assembly (2026-12-14, i19)
+
+**What.** lz_seg_sh4 (dc_zram.c) runs lz_compress_t's loop between two output checks: search, backward extension,
+match_end, room check, literal copy, token and extension bytes, table update. The C keeps the output check, the yield, the
+last literal run and the compaction. Same bytes written in the same order and the same table writes.
+- The search keeps ip as a pointer and an offset. The skip step (4 + 4 × floor(d / 128)) is recomputed only where it
+  changes. A probe is 19 instructions with a stale table entry and 23 when the first word differs (C: 29 / 32).
+- match_end compares 8 words per block with one branch (as the C). A first version that branched per word was slower than
+  the C under Flycast's MMU model.
+
+**Emulator cost model.** Flycast charges the first 3 memory operations of each block 5 cycles with the MMU on (2 without),
+plus issue cycles with pairing. A probe costs at least one such block (two loads, the table load and store), so cutting
+instructions gains less than their count suggests. zrtest now runs with the MMU on, as the game does.
+
+**Result (zrtest, MMU on, 35 record-like pages).**
+- Page compress: 3127 -> 2800 us (-10.5%).
+- 4 KiB sub-block (patches, SP parts): 201 -> 179 us (-11%).
+- On real hardware the instruction cut (and no spills) should count more.
+
+**Exactness.** compress_same compares the compressor with its all-C twin from the same starting table: output bytes,
+length, refusal reason and estimate, and the whole table. 807 cases, 0 differ: the 35 pages, their sub-blocks, and 160
+more pages at caps 32/16/6/2 KiB (records, runs of random / zero / repeated words up to 600, 463 refusals). Output buffers
+are pre-filled: the compaction keeps the 0-3 bytes below the first control byte as they were (both runs see the same).
+
+**(2) Partial paths, checked on g84 DR.** Patches already take the 1-4 changed sub-block re-evictions: kchg[1..4] = 123,
+patched stores 122. Most full stores have no retained copy to diff against (about 690 stores vs 172 changed re-evictions
+with a copy), so a wider PT_MAX reaches few (kchg 5-15: 43). One-part restores of pages that came back are SP part
+restores (636, 207 us vs 1.3 ms); the full restores are pages stored whole (first store, a file record, or the SP_DENSE
+evictions after a promote).
 
 ## 21. Main RAM map at Dragon Road gameplay, ranked reductions, i12 (2026-12-13; b53 serial + ELF + code)
 
