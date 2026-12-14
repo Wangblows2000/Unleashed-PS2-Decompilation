@@ -1,4 +1,5 @@
 /* dc_vmem: software-refilled SH-4 TLB + demand-paged regions. Contract and rules: dc_vmem.h. */
+#include "platform/dc_crumb.h"
 #include "../pvr/dc_stats.h"
 #include "dc_vmem.h"
 #include "dc_zram.h"
@@ -2616,6 +2617,7 @@ void dc_vm_census(const char *tag);
 void dc_vm_zram_report(void);
 static int fatal_r(int reason, const char *why, uint32_t va, irq_context_t *ctx) {
     dc_vm_stats.fatal++;
+    DC_CRUMB(CR_ABORT, va, ctx->pc);
     dc_vm_fatal_t *f = &dc_vm_last_fatal;
     f->reason = reason; f->why = why; f->va = va; f->page = va & ~(DC_VM_FRAME - 1);
     f->pc = ctx->pc; f->pr = ctx->pr; f->sr = ctx->sr;
@@ -2664,6 +2666,7 @@ static void fatal(const char *why, uint32_t va, irq_context_t *ctx) { fatal_r(DC
 /* thread context: page-in that may block, then resume the original context through a trap */
 volatile uint32_t dc_vm_fault_va;       /* faulting address of the thread fill in progress (dc_cold: "cold: pi" lines) */
 static void pager_entry(fault_t *f) {
+    DC_CRUMB(CR_PAGER, f->va, 0x1);
     region_t *r = &reg[f->region];
     uint32_t page = (f->va - r->va) / DC_VM_FRAME;
     tcg_t tg; tcg_save(&tg);
@@ -2679,7 +2682,9 @@ static void pager_entry(fault_t *f) {
         if (r->thread_fill(pool + i * DC_VM_FRAME, r->va + page * DC_VM_FRAME, DC_VM_FRAME, r->arg))
             fatal("thread fill failed", f->va, &f->ctx);
         dc_vm_stats.thread_fill_ns += DC_STAT_NS() - t0;
+        DC_CRUMB(CR_PAGER, f->va, 0x2);
         frame_clean(i);
+        DC_CRUMB(CR_PAGER, f->va, 0x3);
         o = irq_disable();
         frame_map(i, r, page);
         dc_vm_stats.pageins_thread++;
@@ -2812,6 +2817,7 @@ static void anon_pager_entry(fault_t *f) {
 static void resume_trap(irq_t code, irq_context_t *ctx, void *data) {
     (void)code; (void)data;
     fault_t *f = (fault_t *)ctx->r[4];
+    DC_CRUMB(CR_RESUME, f->va, f->ctx.pc);
     memcpy(ctx, &f->ctx, sizeof *ctx);                  /* complete original state; retries the faulting access */
     f->used = 0;
 }
@@ -2819,6 +2825,7 @@ static void resume_trap(irq_t code, irq_context_t *ctx, void *data) {
 static void miss(irq_t code, irq_context_t *ctx, void *data) {
     (void)data;
     uint32_t va = TEA;
+    DC_CRUMB(CR_MISS, va, ctx->pc);
     region_t *r = find(va);
     if (!r) {                                            /* not ours: previous handler (KOS: unhandled exception) */
         irq_cb_t *p = code == EXC_DTLB_MISS_WRITE ? &prev_w : &prev_r;

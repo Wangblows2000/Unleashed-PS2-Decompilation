@@ -27,18 +27,27 @@ static void draw(uint32_t base, uint32_t stride, int bpp, int x0, int y0, const 
         }
     }
 }
+static uint32_t va_[16], vb_[16], seen, last_f1;
+static void draw_row(int row, uint32_t a, uint32_t b, uint32_t f1, uint32_t f2, uint32_t stride, int bpp);
 void dc_crumb(int row, uint32_t a, uint32_t b) {
     static const int depth[4] = { 2, 2, 3, 4 };
     int bpp = depth[(FB_R_CTRL >> 2) & 3];
     uint32_t sz = FB_R_SIZE, w = (sz & 0x3FFu) + 1, mod = (sz >> 20) & 0x3FFu;
     uint32_t stride = (w + mod - 1) * 4;               /* bytes from one line of this field to its next */
     if (w * 4 / (uint32_t)bpp < 200 || stride > 8192) return;
+    uint32_t f1 = FB_R_SOF1 & 0x00FFFFFCu, f2 = FB_R_SOF2 & 0x00FFFFFCu;
+    row &= 15; va_[row] = a; vb_[row] = b; seen |= 1u << row;
+    if (f1 != last_f1 || row == CR_TICK) {           /* output moved to another buffer, or the 1 s tick: every row again */
+        last_f1 = f1;
+        for (int k = 0; k < 16; k++) if (seen >> k & 1) draw_row(k, va_[k], vb_[k], f1, f2, stride, bpp);
+    } else draw_row(row, a, b, f1, f2, stride, bpp);
+}
+static void draw_row(int row, uint32_t a, uint32_t b, uint32_t f1, uint32_t f2, uint32_t stride, int bpp) {
     uint8_t s[19];
     s[0] = (uint8_t)(row & 15); s[1] = 16;
     for (int i = 0; i < 8; i++) s[2 + i] = (uint8_t)((a >> (28 - 4 * i)) & 15);
     s[10] = 16;
     for (int i = 0; i < 8; i++) s[11 + i] = (uint8_t)((b >> (28 - 4 * i)) & 15);
-    uint32_t f1 = FB_R_SOF1 & 0x00FFFFFCu, f2 = FB_R_SOF2 & 0x00FFFFFCu;
     int y = 24 + row * 12;
     draw(f1, stride, bpp, 40, y, s, 19);
     if (f2 != f1) draw(f2, stride, bpp, 40, y, s, 19);
