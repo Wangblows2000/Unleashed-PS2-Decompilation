@@ -255,11 +255,12 @@ static int nviews;
 /* Table census (GS-PVR line "tables"): live / peak uploads, upl_hi, live / peak views (upl >= 0 or DT bound) and
  * native-leaf record pairs, the measured sizes for UPL_MAX / VIEW_MAX / RC_MAX */
 static uint16_t upl_live, upl_peak, upl_hi_peak, view_live, view_peak, rc_live, rc_peak;
-static uint32_t rc_ovf;
+static uint32_t rc_ovf, us_repl;   /* us_repl: IMAGE uploads that replaced overlapped ones in us[] in place (xfer_start) */
 /* rcp: the record copies of native-leaf uploads (upl[].r0 of an inl upload, at most 2 records), out of the upload
  * table (2 x 32 B in each of UPL_MAX entries, most never native leaves): first free pair by bit mask; more live
- * native-leaf uploads than RC_MAX take a malloc'd pair (rc ovf) */
-#define RC_MAX 64
+ * native-leaf uploads than RC_MAX take a malloc'd pair (rc ovf). g67 peaks: Dragon Road 76, night 94 (64: 2,676 / 13,226
+ * malloc'd pairs) */
+#define RC_MAX 96
 static pvtx_rec_t rcp[RC_MAX][2];
 static uint32_t rcu[RC_MAX / 32];
 static pvtx_rec_t *rc_get(void) {
@@ -294,48 +295,8 @@ static int upl_hi;
 static uint16_t us[UPL_MAX], uo[UPL_MAX];
 static int nus;
 static uint32_t uu[UPL_MAX / 32];
-static int us_le(uint32_t b) {                 /* entries with ub0 <= b */
-    int lo = 0, hi = nus;
-    while (lo < hi) { const int m = (lo + hi) >> 1; if (ub0[us[m]] <= b) lo = m + 1; else hi = m; }
-    return lo;
-}
-static int us_lt(uint32_t b) { return b ? us_le(b - 1) : 0; }                                    /* entries with ub0 < b */
-static int us_at(uint32_t blk) { const int k = us_le(blk) - 1; return k >= 0 && blk < ub1[us[k]] ? us[k] : -1; }   /* holds blk */
-static int us_start(uint32_t blk) { const int k = us_le(blk) - 1; return k >= 0 && ub0[us[k]] == blk ? us[k] : -1; }
-/* the shifts by one entry: halfword loops (newlib's memmove copies an overlapping move to a higher address, and any
- * move not 4-byte aligned on both sides, byte by byte: g67 2.2 ms per frame in DR, 5.0 at night); kept loops (no
- * conversion back into a memmove call) */
-static __attribute__((optimize("no-tree-loop-distribute-patterns"))) void us_add(int i) {
-    const int k = us_le(ub0[i]);
-    uint16_t *p = &us[nus];
-    for (int j = nus - k; j > 0; j--, p--) p[0] = p[-1];
-    us[k] = (uint16_t)i; nus++;
-    uu[i / 32] |= 1u << (i % 32);
-}
-static __attribute__((optimize("no-tree-loop-distribute-patterns"))) void us_del(int i) {
-    const int k = us_le(ub0[i]) - 1;           /* us[k] == i: ub0 is unique among live uploads */
-    if (k < 0 || us[k] != i) return;
-    uint16_t *p = &us[k];
-    for (int j = nus - k - 1; j > 0; j--, p++) p[0] = p[1];
-    nus--;
-    uu[i / 32] &= ~(1u << (i % 32));
-}
-static int us_put(uint16_t *o, int n, int i) {   /* insert slot i into o[0..n) kept ascending */
-    int j = n;
-    while (j > 0 && o[j - 1] > i) { o[j] = o[j - 1]; j--; }
-    o[j] = (uint16_t)i;
-    return n + 1;
-}
-static int us_overlap(uint32_t b0, uint32_t b1, uint16_t *o) {   /* uploads overlapping [b0, b1), ascending slot */
-    int n = 0;
-    for (int k = us_lt(b1) - 1; k >= 0 && ub1[us[k]] > b0; k--) n = us_put(o, n, us[k]);
-    return n;
-}
-static int upl_free_lo(void) {                 /* lowest free slot below upl_hi, -1: none */
-    for (int w = 0; w * 32 < upl_hi; w++)
-        if (~uu[w]) { const int i = w * 32 + __builtin_ctz(~uu[w]); return i < upl_hi ? i : -1; }
-    return -1;
-}
+static int us_keep;
+#include "gs_pvr_us.h"
 /* vfm: free views (upl < 0, no DT) below nviews, bit per view index: lowest-index reuse without scanning views[] */
 static uint32_t vfm[(VIEW_MAX + 31) / 32];
 static inline void vfm_put(const view_t *v, int free_) {
@@ -394,6 +355,7 @@ static void view_free(view_t *v) { if (v->upl >= 0 || v->dt) view_live--; view_d
 #define PARK_TICKS 2
 typedef struct { pvr_ptr_t p; uint32_t bytes, stamp, tick, hhi, hlo, usize, word, fmt, size, aux, fp; int32_t toff; } park_t;
 static park_t park[PARK_MAX];
+static uint32_t park_k[PARK_MAX];   /* hlo ^ fp of park[j]: park_take's first test, 4 bytes per entry (park_t is 52) */
 static int npark;
 static uint32_t park_tick;
 static uint32_t rec_word(const pvtx_rec_t *R) { uint32_t w; memcpy(&w, &R->kind, 4); return w; }   /* kind psm twth flags */
@@ -409,22 +371,48 @@ static void lrd(void *dst, const void *p, uint32_t n) {
     memcpy(dst, p, n);
     if (rc > 0) dc_vm_peek((uint32_t)(uintptr_t)p, dst, n);   /* resident now: its lines are registered */
 }
-static uint32_t rec_fp(const pvtx_rec_t *R, const uint8_t *d) {   /* first + last 64 bytes of the native data */
-    uint32_t n = R->size < 64 ? R->size : 64;
-    uint8_t h[64] __attribute__((aligned(8))), t[64] __attribute__((aligned(8)));
-    lrd(h, d, n); lrd(t, d + R->size - n, n);
-    return (uint32_t)pvr_hash(h, n) ^ (uint32_t)(pvr_hash(t, n) >> 32);
+/* lw: leaf bytes [a, a + n) copied by ONE lrd at the first bytes of an IMAGE transfer whose source is a native-leaf
+ * stub (xfer_feed -> stub_block), for the reads of that transfer's identification and attach (stub, block header,
+ * records, the first record's data head: .svr leaves keep them contiguous after the stub). A peek costs ~2.4 us per
+ * call on top of the copy (g67: ~880 per Dragon Road frame, 3-4 per upload); one call replaces up to four. n <= the
+ * transfer's first chunk (bytes the GIF packet reads at a). Valid only inside that xfer_feed call (no game code runs
+ * in between, nothing here writes game memory): the bytes are the ones the separate reads would copy. */
+#define LW_MAX 256u
+static struct { uintptr_t a; uint32_t n; uint8_t b[LW_MAX] __attribute__((aligned(32))); } lw;
+static inline const uint8_t *lw_at(const void *p, uint32_t n) {   /* [p, p + n) inside the window, else NULL */
+    const uintptr_t o = (uintptr_t)p - lw.a;
+    return o < lw.n && n <= lw.n - o ? lw.b + o : NULL;
 }
+static void lrdw(void *dst, const void *p, uint32_t n) {
+    const uint8_t *w = lw_at(p, n);
+    if (w) memcpy(dst, w, n); else lrd(dst, p, n);
+}
+static const uint8_t *lget(uint8_t *tmp, const void *p, uint32_t n) {   /* the bytes [p, p + n): window or tmp */
+    const uint8_t *w = lw_at(p, n);
+    if (w) return w;
+    lrd(tmp, p, n);
+    return tmp;
+}
+static uint32_t rec_fp(const pvtx_rec_t *R, const uint8_t *d) {   /* first + last 64 bytes of the native data */
+    const uint32_t n = R->size < 64 ? R->size : 64;
+    uint8_t h[128] __attribute__((aligned(8))), t[64] __attribute__((aligned(8)));
+    const uint8_t *hp, *tp;
+    if (R->size <= 128 && !lw_at(d, R->size)) { hp = h; lrd(h, d, R->size); tp = h + R->size - n; }   /* both in one read */
+    else { hp = lget(h, d, n); tp = lget(t, d + R->size - n, n); }
+    return (uint32_t)pvr_hash(hp, n) ^ (uint32_t)(pvr_hash(tp, n) >> 32);
+}
+static void park_del(int j) { park[j] = park[--npark]; park_k[j] = park_k[npark]; }
 static void park_free(int j) {
     park_t *e = &park[j];
     vfree(e->p, e->bytes, e->stamp); vram_tex -= e->bytes;
     gs_pvr_tex_stats.inl_park -= e->bytes; gs_pvr_tex_stats.inl_drop++;
-    park[j] = park[--npark];
+    park_del(j);
 }
 static int park_oldest(void) { int b = 0; for (int j = 1; j < npark; j++) if (park[j].tick < park[b].tick) b = j; return b; }
 static void park_put(const upl_t *U, uint32_t stamp) {
     const pvtx_rec_t *R = &U->r0[U->vk];
     if (npark == PARK_MAX) park_free(park_oldest());
+    park_k[npark] = R->hlo ^ U->vfp;
     park_t *e = &park[npark++];
     e->p = U->vram; e->bytes = U->vbytes; e->toff = U->vtoff; e->stamp = stamp; e->tick = park_tick;
     e->hhi = R->hhi; e->hlo = R->hlo; e->usize = R->usize; e->word = rec_word(R); e->fmt = R->fmt; e->size = R->size;
@@ -432,7 +420,9 @@ static void park_put(const upl_t *U, uint32_t stamp) {
     gs_pvr_tex_stats.inl_park += e->bytes;
 }
 static int park_take(const pvtx_rec_t *R, uint32_t fp) {   /* index of the parked copy of record R, -1 if none */
+    const uint32_t k = R->hlo ^ fp;
     for (int j = 0; j < npark; j++) {
+        if (park_k[j] != k) continue;
         const park_t *e = &park[j];
         if (e->hlo == R->hlo && e->hhi == R->hhi && e->usize == R->usize && e->word == rec_word(R) && e->fmt == R->fmt &&
             e->size == R->size && e->aux == R->aux && e->fp == fp) return j;
@@ -639,26 +629,39 @@ static int rec_vram(const pvtx_rec_t *R, const uint8_t *src, int sync, pvr_ptr_t
  * the next record's src offset, in order, as func_00534AB0 emits them). ivc: stubs whose block hash was checked. */
 #define BLK_MAX (16 + 40 * PVN_MAX_REC)            /* block header + records + src offsets */
 typedef union { pvn_blk_t h; uint8_t b[BLK_MAX]; } blkcopy_t;
-static struct { const uint8_t *stub, *ba; const pvn_blk_t *blk; uint32_t span, check, next; } ictx;   /* blk: copy (iblk), ba: in the leaf */
-static blkcopy_t iblk, sblk;
-static struct { const void *stub; uint32_t check; } ivc[32];
-/* validated block of the stub at a, copied to *out (header, records, src offsets), or NULL; *ba = block in the leaf */
-static const pvn_blk_t *stub_block(const uint8_t *a, uint32_t *check, uint32_t *span, const uint8_t **ba, blkcopy_t *out) {
+static struct { const uint8_t *stub, *ba; const pvn_blk_t *blk; uint32_t span, check, next; } ictx;   /* blk: ib[ibk], ba: in the leaf */
+static blkcopy_t ib[2];   /* ictx's block copy and the probe buffer of the next first bytes (swapped when that is a stub) */
+static unsigned ibk;
+/* ivc: stubs whose block hash was checked (g67 Dragon Road: 86 block hashes per frame with 32 entries); sk = stub
+ * address | 1 when its block follows it (.svr leaf, blk 16: stub_block reads stub + block + data head in one lrd) */
+#define IVC_N 128u
+static struct { uintptr_t sk; uint32_t check; } ivc[IVC_N];
+static inline unsigned ivc_slot(const void *a) { const uintptr_t x = (uintptr_t)a; return (unsigned)((x >> 4) ^ (x >> 11)) & (IVC_N - 1); }
+/* validated block of the stub at a, copied to *out (header, records, src offsets), or NULL; *ba = block in the leaf.
+ * avail: bytes readable at a (the transfer's first chunk; 0: none known): a stub followed by its block goes through
+ * the window (lw), one lrd when ivc knows it, else two. */
+static const pvn_blk_t *stub_block(const uint8_t *a, uint32_t avail, uint32_t *check, uint32_t *span, const uint8_t **ba, blkcopy_t *out) {
     pvn_stub_t st;
     if ((uintptr_t)a & 3) return NULL;
-    lrd(&st, a, sizeof st);
+    const unsigned slot = ivc_slot(a);
+    const uint32_t wn = avail < LW_MAX ? avail : LW_MAX;
+    if (wn >= 32 && ivc[slot].sk == ((uintptr_t)a | 1)) { lrd(lw.b, a, wn); lw.a = (uintptr_t)a; lw.n = wn; }
+    lrdw(&st, a, sizeof st);
     if (st.magic != PVN_MAGIC) return NULL;
     if ((st.blk & 3) || st.blk < 16 || st.blk > (1 << 22) || st.span > (1u << 22)) return NULL;
     const uint8_t *b = a + st.blk;
-    pvn_blk_t *B = &out->h;
-    lrd(B, b, 16);
-    if (!B->nrec || B->nrec > PVN_MAX_REC || B->data_off < 16 + 36 * B->nrec) return NULL;
-    lrd(out->b + 16, b + 16, 40 * B->nrec);
-    unsigned slot = ((uintptr_t)a >> 4) & 31;
-    if (ivc[slot].stub != a || ivc[slot].check != st.check) {
-        if ((uint32_t)pvr_hash(B, 16 + 36 * B->nrec) != st.check) return NULL;
-        ivc[slot].stub = a; ivc[slot].check = st.check; TS.inl_stub++;
+    if (st.blk == 16 && wn >= 32 && !lw_at(a, wn)) {   /* the rest of the window in one read */
+        memcpy(lw.b, &st, sizeof st); lrd(lw.b + 16, a + 16, wn - 16); lw.a = (uintptr_t)a; lw.n = wn;
     }
+    pvn_blk_t *B = &out->h;
+    lrdw(B, b, 16);
+    if (!B->nrec || B->nrec > PVN_MAX_REC || B->data_off < 16 + 36 * B->nrec) return NULL;
+    lrdw(out->b + 16, b + 16, 40 * B->nrec);
+    if ((ivc[slot].sk & ~(uintptr_t)1) != (uintptr_t)a || ivc[slot].check != st.check) {
+        if ((uint32_t)pvr_hash(B, 16 + 36 * B->nrec) != st.check) return NULL;
+        ivc[slot].check = st.check; TS.inl_stub++;
+    }
+    ivc[slot].sk = (uintptr_t)a | (st.blk == 16);
     *check = st.check; *span = st.span; *ba = b;
     return B;
 }
@@ -676,7 +679,7 @@ uint32_t gs_pvr_leaf_bytes(const void *payload) {
     static blkcopy_t lb;
     uint32_t check, span;
     const uint8_t *ba;
-    const pvn_blk_t *B = stub_block((const uint8_t *)payload, &check, &span, &ba, &lb);
+    const pvn_blk_t *B = stub_block((const uint8_t *)payload, 0, &check, &span, &ba, &lb);
     if (!B) return 0;
     const pvtx_rec_t *rec = (const pvtx_rec_t *)(B + 1);
     uint32_t e = B->data_off;
@@ -697,19 +700,31 @@ void *__wrap_func_005041B0(void *key, int32_t size, void *name) {
 }
 /* First bytes of an IMAGE transfer at address a: identify it from a native leaf (ictx sequence kept). 1 = identified:
  * records [*pi, *pj) of block *pB, data in the leaf at *pba. */
-static int inl_identify(uint32_t bytes, const void *p, const pvn_blk_t **pB, const uint8_t **pba, uint32_t *pi, uint32_t *pj) {
+/* stub_block's first test of a transfer at a without reading it: the word at a lies in the hashed part of ictx's block
+ * copy (header, records, src offsets: a .svr leaf's next transfer at a 16-entry CLUT's src offset, 64, lands there)
+ * and is not the PVN magic, so the read would return NULL. The copy holds the bytes the leaf had at the asset's first
+ * transfer; the transfer is identified only if the stub (magic + check of that block) is still there. */
+static int inl_nonstub(const uint8_t *a) {
+    if (!ictx.stub) return 0;
+    const uintptr_t o = (uintptr_t)a - (uintptr_t)ictx.ba;
+    if (o > 16 + 36 * ictx.blk->nrec - 4) return 0;
+    uint32_t w;
+    memcpy(&w, (const uint8_t *)ictx.blk + o, 4);
+    return w != PVN_MAGIC;
+}
+static int inl_identify(uint32_t bytes, const void *p, uint32_t avail, const pvn_blk_t **pB, const uint8_t **pba, uint32_t *pi, uint32_t *pj) {
     const uint8_t *a = (const uint8_t *)p, *ba;
     uint32_t check, off, span;
-    const pvn_blk_t *B = stub_block(a, &check, &span, &ba, &sblk);
+    const pvn_blk_t *B = inl_nonstub(a) ? NULL : stub_block(a, avail, &check, &span, &ba, &ib[ibk ^ 1]);
     if (B) {
-        memcpy(&iblk, &sblk, 16 + 40 * B->nrec); B = &iblk.h;
+        ibk ^= 1;                                        /* B = &ib[ibk].h: the probe buffer becomes ictx's copy */
         ictx.stub = a; ictx.blk = B; ictx.ba = ba; ictx.span = span; ictx.check = check; ictx.next = 0; off = 0;
     } else {
         if (!ictx.stub) return 0;
         off = (uint32_t)(a - ictx.stub);
         if (a < ictx.stub || off >= ictx.span || off == 0 || ictx.next >= ictx.blk->nrec) { ictx.stub = NULL; return 0; }
         pvn_stub_t st;                                   /* the asset must still be there */
-        lrd(&st, ictx.stub, sizeof st);
+        lrdw(&st, ictx.stub, sizeof st);
         if (st.magic != PVN_MAGIC || st.check != ictx.check) { ictx.stub = NULL; return 0; }
         B = ictx.blk; ba = ictx.ba;
     }
@@ -721,6 +736,22 @@ static int inl_identify(uint32_t bytes, const void *p, const pvn_blk_t **pB, con
     ictx.next = j;
     *pB = B; *pba = ba; *pi = i; *pj = j;
     return 1;
+}
+/* fpm: data fingerprints (rec_fp) by asset and record: block address + check of the identified asset (ictx) + record
+ * index. A leaf's native data is written once by the asset load and read only (the game addresses the original
+ * payload, which a native leaf no longer holds; its in-place CLUT entries are the stub's bytes): while its stub is in
+ * place with the same check (verified by this transfer's identification), the bytes rec_fp reads are the ones it read
+ * before. g67 Dragon Road: ~110 fingerprints per frame, two peeks and two 64-byte hashes each. */
+#define FPM_N 128u
+static struct { uintptr_t ba; uint32_t check, fp, idx; } fpm[FPM_N];
+static uint32_t fpm_hit;
+static uint32_t rec_fpm(const pvtx_rec_t *R, const uint8_t *d, uint32_t idx) {
+    const uintptr_t ba = (uintptr_t)ictx.ba;
+    const unsigned h = (unsigned)((ba >> 5) ^ (ba >> 12) ^ (idx * 0x9E37u)) & (FPM_N - 1);
+    if (fpm[h].ba == ba && fpm[h].check == ictx.check && fpm[h].idx == idx) { fpm_hit++; return fpm[h].fp; }
+    const uint32_t fp = rec_fp(R, d);
+    fpm[h].ba = ba; fpm[h].check = ictx.check; fpm[h].idx = idx; fpm[h].fp = fp;
+    return fp;
 }
 /* An identified transfer becomes upload U: records copied, CLUT entries copied, texture data in VRAM (parked or loaded). */
 static void inl_attach(upl_t *U, const pvn_blk_t *B, const uint8_t *ba, uint32_t i, uint32_t j) {
@@ -735,17 +766,17 @@ static void inl_attach(upl_t *U, const pvn_blk_t *B, const uint8_t *ba, uint32_t
         const pvtx_rec_t *R = &U->r0[k];
         const uint8_t *d = ba + R->off;                  /* record data in the leaf */
         if (R->kind == PVTX_CLUT && !U->cdat && R->fmt && R->fmt <= 256) {
-            if ((U->cdat = malloc(R->fmt * 4))) lrd(U->cdat, d, R->fmt * 4);
+            if ((U->cdat = malloc(R->fmt * 4))) lrdw(U->cdat, d, R->fmt * 4);
             else TS.inl_fail++;
         } else if (R->kind == PVTX_TEX && !U->vram) {
-            uint32_t fp = rec_fp(R, d);
+            uint32_t fp = rec_fpm(R, d, i + k);
             int j = park_take(R, fp);
             U->vk = (uint8_t)k; U->vfp = fp;
             if (j >= 0) {               /* same record released by a GS overwrite: its VRAM still holds the data */
                 const park_t *e = &park[j];
                 U->vram = e->p; U->vbytes = e->bytes; U->vtoff = e->toff; U->vstamp = e->stamp;
                 TS.inl_park -= e->bytes; TS.inl_reuse++; TS.inl_reuse_bytes += e->bytes; TS.inl_vram += e->bytes;
-                park[j] = park[--npark];
+                park_del(j);
             } else if (rec_vram(R, d, 1, &U->vram, &U->vbytes, &U->vtoff) == 0) TS.inl_vram += U->vbytes;
             else TS.inl_fail++;
         }
@@ -767,11 +798,10 @@ static int inl_same(const upl_t *O, const pvn_blk_t *B, const uint8_t *ba, uint3
             uint32_t c[256];
             clut = 1;
             if (!O->cdat) return 0;
-            lrd(c, d, R->fmt * 4);
-            if (memcmp(c, O->cdat, R->fmt * 4)) return 0;
+            if (memcmp(lget((uint8_t *)c, d, R->fmt * 4), O->cdat, R->fmt * 4)) return 0;
         } else if (R->kind == PVTX_TEX && !tex) {
             tex = 1;
-            if (!O->vram || O->vk != k || rec_fp(R, d) != O->vfp) return 0;
+            if (!O->vram || O->vk != k || rec_fpm(R, d, i + k) != O->vfp) return 0;
         }
     }
     return 1;
@@ -787,16 +817,30 @@ static int inl_same(const upl_t *O, const pvn_blk_t *B, const uint8_t *ba, uint3
 static struct { int u, same; uint32_t got, total; pvr_hash_t hs; uint32_t b0, b1, bytes, rrw, rrh, psm; } xfer = { -1, 0, 0, 0, { 0, 0, 0, 0, { 0 } }, 0, 0, 0, 0, 0, 0 };
 static void tgt_invalidate_range(uint32_t b0, uint32_t b1);
 static int tgt_overlaps_range(uint32_t b0, uint32_t b1);
+/* any DT-bound view: DT_EACH walks all VIEW_MAX / 32 mask words per IMAGE upload (g67: ~37% of xfer_start's time, most
+ * uploads with no DT binding at all); one OR pass in registers first */
+static inline int dt_any(void) {
+    uint32_t m = 0;
+    for (unsigned w = 0; w < (VIEW_MAX + 31) / 32; w++) m |= dtm[w];
+    return m != 0;
+}
 
 static void xfer_start(void) {   /* the begin of an IMAGE upload: overlapped uploads and DT bindings go, a new slot */
     const uint32_t dbp = xfer.b0, n1 = xfer.b1, bytes = xfer.bytes;
     xfer.u = -1; xfer.same = 0;
     const int no = us_overlap(dbp, n1, uo);  /* replace same base, free overlapped older uploads */
+    const int k0 = us_lt(n1) - no;           /* they are the run us[k0 .. k0 + no) */
     int slot = upl_free_lo();                /* lowest slot free or freed here, as the scan took it */
     if (no && (slot < 0 || uo[0] < slot)) slot = uo[0];
+    us_keep = 1;                             /* their us_del: one run replace below */
     for (int k = 0; k < no; k++) upl_release(uo[k]);
+    us_keep = 0;
+    if (no) {                                /* slot >= 0 here */
+        ub0[slot] = (uint16_t)dbp; ub1[slot] = (uint16_t)(n1 < 0xFFFF ? n1 : 0xFFFF);
+        us_run_replace(k0, no, uo, slot); us_repl++;
+    }
     if (slot < 0 && upl_hi < UPL_MAX) slot = upl_hi;   /* lowest free slot: all from upl_hi up are free */
-    DT_EACH(k)                             /* DT bindings overwritten by an IMAGE upload */
+    if (dt_any()) DT_EACH(k)               /* DT bindings overwritten by an IMAGE upload */
         if (views[k].tbp0 < n1 && dbp < views[k].tbp0 + views[k].blocks) view_free(&views[k]);
     tgt_invalidate_range(dbp, n1);
     if (slot < 0) { warn_once(4, "upload table full"); return; }
@@ -804,7 +848,7 @@ static void xfer_start(void) {   /* the begin of an IMAGE upload: overlapped upl
     upl[slot].bytes = bytes; upl[slot].dbp = dbp; upl[slot].seq = ++upl_seq;
     upl[slot].rrw = (uint16_t)xfer.rrw; upl[slot].rrh = (uint16_t)xfer.rrh; upl[slot].psm = (uint8_t)xfer.psm; upl[slot].used = 1;
     ub0[slot] = (uint16_t)dbp; ub1[slot] = (uint16_t)(n1 < 0xFFFF ? n1 : 0xFFFF);
-    us_add(slot);
+    if (!no) us_add(slot);
     if (slot >= upl_hi) upl_hi = slot + 1;
     if (++upl_live > upl_peak) upl_peak = upl_live;
     if (upl_hi > upl_hi_peak) upl_hi_peak = (uint16_t)upl_hi;
@@ -831,7 +875,7 @@ static void xfer_begin(void) {
             if (O->inl && O->done && O->dbp == dbp && O->bytes == bytes && O->rrw == rrw && O->rrh == rrh && O->psm == dpsm) cand = us[k];
         }
     }
-    if (cand >= 0) DT_EACH(k) if (views[k].tbp0 < n1 && dbp < views[k].tbp0 + views[k].blocks) { cand = -1; break; }
+    if (cand >= 0 && dt_any()) DT_EACH(k) if (views[k].tbp0 < n1 && dbp < views[k].tbp0 + views[k].blocks) { cand = -1; break; }
     if (cand >= 0 && !tgt_overlaps_range(dbp, n1)) { xfer.u = cand; xfer.same = 1; xfer.got = 0; xfer.total = bytes; return; }
     xfer_start();
 }
@@ -840,19 +884,23 @@ static void xfer_feed(const void *p, uint32_t n) {
     if (n > xfer.total - xfer.got) n = xfer.total - xfer.got;
     if (!xfer.got) {
         const pvn_blk_t *B = NULL; const uint8_t *ba = NULL; uint32_t i = 0, j = 0;
-        const int id = inl_identify(xfer.total, p, &B, &ba, &i, &j);
+        const int id = inl_identify(xfer.total, p, n, &B, &ba, &i, &j);   /* may open the window (lw) */
+        int done = 0;
         if (xfer.same) {
             const upl_t *O = &upl[xfer.u];
             if (id && inl_same(O, B, ba, i, j)) {   /* identical re-upload: nothing changes (counted as a park reuse) */
                 TS.inl++; TS.inl_bytes += O->bytes;
                 if (O->vram) { TS.inl_reuse++; TS.inl_reuse_bytes += O->vbytes; }
                 xfer.u = -1; xfer.same = 0;
-                return;
+                done = 1;
+            } else {
+                xfer_start();
+                done = xfer.u < 0;
             }
-            xfer_start();
-            if (xfer.u < 0) return;
         }
-        if (id) { inl_attach(&upl[xfer.u], B, ba, i, j); xfer.u = -1; dirty = 1; return; }
+        if (!done && id) { inl_attach(&upl[xfer.u], B, ba, i, j); xfer.u = -1; dirty = 1; done = 1; }
+        lw.n = 0;                                            /* the window ends with this call */
+        if (done) return;
     }
     upl_t *U = &upl[xfer.u];
     uint64_t t0 = timer_ns_gettime64();
@@ -2521,7 +2569,7 @@ void dc_gs_pvr_report(void) {
            "pvn %u (%u B, %u us) stub %u bad %u vram %u fail %u reuse %u (%u B) park %u drop %u | "
            "TA pool %u KiB (frame %u, peak %u) flush scn %u pool %u (split strips %u) | stream: spills %u scenes %u (%u KiB) present %u, scene peak %u B (vbuf %u, used max %u) zq wait %u force %u, flush vram %u | "
            "alpha test -> OP %u states, PT kept %u, PT lock %u, T4 baked %u | DISPFB writes %u chg %u tick %u, empty flips %u, local->local %u | "
-           "tables: upl live %u peak %u (hi %u, max %u) views live %u peak %u (n %u, max %u) rc live %u peak %u (max %u) ovf %u\n",
+           "tables: upl live %u peak %u (hi %u, max %u) views live %u peak %u (n %u, max %u) rc live %u peak %u (max %u) ovf %u us repl %u fp memo %u\n",
            S.frames, S.prims, S.verts, S.fastv, U_(S.fast_ns / 1000), U_(gs_pvr_stats.entries[0]), U_(gs_pvr_stats.entries[1]), U_(gs_pvr_stats.entries[2]), U_(ta_ovf),
            S.scenes, S.rtt_scenes, S.bgcopy, S.flat_bg, S.clear_only, S.promoted, S.zfit, S.off_target, S.no_tex,
            S.uploads, S.upl_bytes, S.baked, S.hits, S.pal_new, S.pal_hit,
@@ -2536,7 +2584,7 @@ void dc_gs_pvr_report(void) {
            S.flush_scn, S.flush_pool, S.flush_split, S.spills, S.strm_scenes, S.strm_kib, S.present, U_(ta_last.scene_peak), U_(DC_GS_PVR_VBUF), U_(st.vtx_buffer_used_max), S.zq_wait, S.zq_force, S.flush_vram,
            S.pt_op, S.pt_keep, S.pt_lock, S.t4baked, S.dispfb_w, S.dispfb_chg, S.dispfb_tick, S.flip_empty, S.l2l,
            U_(upl_live), U_(upl_peak), U_(upl_hi_peak), U_(UPL_MAX), U_(view_live), U_(view_peak), U_(nviews), U_(VIEW_MAX),
-           U_(rc_live), U_(rc_peak), U_(RC_MAX), U_(rc_ovf));
+           U_(rc_live), U_(rc_peak), U_(RC_MAX), U_(rc_ovf), U_(us_repl), U_(fpm_hit));
     dc_gfx_report();
 #ifdef GS_PVR_VUSTATS
     printf("GS-PVR VU: begin refused tag %u room %u zhazard %u off-target %u amin %u | begin strip %u fan %u, dirty at begin "

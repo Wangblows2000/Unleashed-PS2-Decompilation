@@ -722,8 +722,25 @@ order as the scans did; `uu` (used-slot bits) gives the lowest free slot (b55a D
 two `upl_hi` scans each, 2.1 ms per frame). Verified against the scans by `build-zam/mk_uschk.py` (test-only copy
 of gs_pvr.c running both, every lookup compared). The native-leaf record copies moved out of `upl_t` (2 x 32 B in all
 512 slots) into a 64-pair pool (`rcp`, a malloc'd pair beyond it): -32 KiB bss. The report line ends with
-`tables: upl live / peak (hi, max) views live / peak (n, max) rc live / peak (max) ovf`, the measured sizes for
-`UPL_MAX` / `VIEW_MAX` / `RC_MAX`. The
+`tables: upl live / peak (hi, max) views live / peak (n, max) rc live / peak (max) ovf us repl fp memo`, the measured
+sizes for `UPL_MAX` / `VIEW_MAX` / `RC_MAX` (96 since b93+ri4: g67 peaks 76 Dragon Road, 94 night). Upload bookkeeping
+cuts (render-helper i4, 2026-12-14; plan b93 #1 / #4), all giving the same tables, VRAM and PVR data:
+- `us repl`: an IMAGE upload replaces the run of `us[]` entries it overlapped (released with `us_keep`) in place, one
+  tail shift by n - 1 (none for the usual same-DBP re-upload) instead of n deletes + 1 insert (`src/pvr/gs_pvr_us.h`;
+  host test `tests/pvr/us_shift_eq.c`: 1e6 random add / replace / delete against the memmove reference, us / uu equal
+  after each; its no-shift control fails).
+- Leaf reads: each `dc_vm_peek` costs ~1.2-2.4 us per call plus the copy (g67 Dragon Road: ~3.8 calls per upload,
+  ~880 per frame). A .svr leaf keeps stub, block and the first record's data contiguous (blk 16): the first transfer
+  reads up to 256 B at the stub in one `lrd` (window `lw`, valid inside that `xfer_feed` call) and its stub, block,
+  records and the first record's head come from there; `ivc` (128 entries, was 32) remembers stubs whose block follows
+  them, so a known one is one read. A next transfer whose address falls in the hashed part of the block copy (a 16-entry
+  CLUT's src offset 64) is known not to be a stub without reading it. `fpm` keeps data fingerprints by asset (block
+  address + check) and record: a leaf's native data is written once by its load (the game addresses the original
+  payload, which the leaf no longer holds), so while the stub and check are in place the fingerprint is the one
+  computed before. `rec_fp` of a texture <= 128 B is one read. `park_take` compares a 4 B key (hlo ^ fp) first.
+  Exactness: a test build comparing every window-served read, memo hit, skipped probe, `park_take` and `us[]` against the
+  b93 reads (`tests/pvr/mk_lwchk.py`): Dragon Road, 0 differences.
+The
 only vertices left undrawn are 1,632 in the texture wall: 408 failed palette binds of its 425 textures, which are not
 planned for baking.
 A run without spills is the reference: 1 MiB pool, 1.5 MiB vertex buffer, phases 4 and 11 (`run_w6g`). The streamed
