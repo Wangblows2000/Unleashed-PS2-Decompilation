@@ -10,7 +10,7 @@ cd "$(dirname "$0")/../.."
 PY=${GAMELINK_PY:-$HOME/src/venv/bin/python}
 if [ ! -e ../../orig/SLUS_218.46 ] || [ ! -x $PY ]; then echo "test_gamefast: SKIP (no ../../orig/SLUS_218.46 or $PY)"; exit 0; fi
 mkdir -p build; T=$(mktemp -d build/test_gamefast.XXXXXX); trap 'rm -rf $T' EXIT   # on disk: /tmp is a shared RAM tmpfs
-for a in 001FF820 001FF930 001FF940 001FF9A0 001E8710 002003A0 0028A8B0 001EF830 001FF1D0 001FF6F0 001FF5E0 001FF6B0 0060C890 0060CB60 0060A860 00289BA0 00289F10; do
+for a in 001FF820 001FF930 001FF940 001FF9A0 001E8710 002003A0 0028A8B0 001EF830 001FF1D0 001FF6F0 001FF5E0 001FF6B0 0060C890 0060CB60 0060A860 00289BA0 00289F10 001F7B00 002EA850 002EA860 002D97D0 002EA8B0 002EA8A0 001F7C00 001F7C60; do
   $PY tools/bin2asm.py $a > $T/a_$a.cpp
 done
 cp ../../src/asm/asm_func_000E48A0.cpp $T/a_000E48A0.cpp
@@ -46,3 +46,5 @@ neg "CSD sibling depth" csd 's/a7, flags, depth, GF_FREST);/a7, flags, 1, GF_FRE
 neg "Matrix4 ACC state" m4 's/            acc\[l\] = a;/            acc[l] = a + m[12 + l] * v[4 * j + 3];/'
 neg "Matrix4 lqc2 alignment" m4 's/(a1 \& ~15u)/(a1)/'
 neg "Matrix4 single rounding of a product + sum" m4 's/a = a + m\[8 + l\] \* v\[4 \* j + 2\];/a = (float)((double)a + (double)m[8 + l] * v[4 * j + 2]);/'
+neg "switch state previous byte" sw 's/    S8(o + 0xE) = S8(o + 0xD);/    (void)0;/'
+neg "switch state re-read after the virtual" sw 's/        if (S8(o + 0xD)) { GF_W32(a0 + 0x54)/        if (v) { GF_W32(a0 + 0x54)/'

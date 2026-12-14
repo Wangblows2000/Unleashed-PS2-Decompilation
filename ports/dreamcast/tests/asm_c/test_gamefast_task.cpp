@@ -62,6 +62,9 @@ static u32 stub(u32 slot, u32 a0, u32 a1, u32 a2, u32 a3, u32 t0, u32 t1, u32 t2
     case 0x1C:     /* may update */
         if ((h & 0x1F) == 3) M16(MAINT + 0x20) ^= (uint16_t)(1u << ((h >> 5) & 3));
         return (h >> 8) & 1 ? (h | 1) : 0;
+    case 0x64:     /* test_sw: the switch-state change virtual may flip the current state byte */
+        if (h & 1) *(volatile u8 *)(uintptr_t)(a0 + 0xB5) ^= 1;
+        return h;
     case 0x14:     /* update: flag changes on itself / a child / a sibling, a new child, depth word read */
         T(M32(TASK_DEPTH));
         if ((h & 0xF) == 0) M16(a0 + 4) |= (uint16_t)(1u << ((h >> 4) % 6));
@@ -75,11 +78,12 @@ static u32 stub(u32 slot, u32 a0, u32 a1, u32 a2, u32 a3, u32 t0, u32 t1, u32 t2
 }
 #define STUB(S) static u32 s_##S(u32 a0, u32 a1, u32 a2, u32 a3, u32 t0, u32 t1, u32 t2, u32 t3, f32 f12, f32 f13, \
     f32 f14, f32 f15, f32 f16, f32 f17, f32 f18, f32 f19) { return stub(S, a0, a1, a2, a3, t0, t1, t2, t3, f12, f13, f14, f15, f16, f17, f18, f19); }
-STUB(0x08) STUB(0x10) STUB(0x14) STUB(0x1C)
+STUB(0x08) STUB(0x10) STUB(0x14) STUB(0x1C) STUB(0x64)
 static void *resolve(u32 addr) {   /* vtable words: 0x00100000 | slot */
     switch (addr) {
     case 0x00100008: return (void *)s_0x08; case 0x00100010: return (void *)s_0x10;
     case 0x00100014: return (void *)s_0x14; case 0x0010001C: return (void *)s_0x1C;
+    case 0x00100064: return (void *)s_0x64;   /* test_sw: switch-state change virtual */
     }
     printf("resolve: bad address %08x\n", addr); exit(2);
 }
@@ -571,5 +575,57 @@ int test_m4(void) {
                    rv[0], rv[1]);
     }
     printf("Matrix4_Multiply: %ld products, %ld mismatches\n", n_, bad);
+    return bad != 0;
+}
+
+/* ---- func_001F7B00 (switch-state step) with its translated leaf chain (002EA850 / 002EA860 / 002D97D0 / 002EA8B0 /
+ * 002EA8A0 / 001F7C00 / 001F7C60) vs native: random state bytes (0, 1, 2, -1), input bytes, flag words; the 0x64 virtual
+ * is the recording stub (may flip the current byte). Compared: memory, trace (resolves + call arguments), v0 ---- */
+extern "C" {
+u32 func_001F7B00(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
+u32 __wrap_func_001F7B00(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
+}
+#define SW_LO 0x00E10000u
+#define SW_SZ 0x00012000u
+#define SW_VT 0x00E20000u
+#define SW_IN 0x00E21000u
+static u8 swS[SW_SZ], swA[SW_SZ];
+int test_sw(void) {
+    long bad = 0, n_ = 0;
+    static const int8_t sv[4] = {0, 1, 2, -1};
+    for (u32 seed = 1; seed <= 3000; seed++) {
+        seedv = seed * 0xBF58476D1CE4E5B9ull;
+        memset((void *)(uintptr_t)SW_LO, 0, SW_SZ);
+        M32(SW_VT + 0x64) = 0x00100064u;
+        for (u32 k = 0; k < 16; k++) *(volatile u8 *)(uintptr_t)(SW_IN + k) = (u8)sv[hsh(seed, 50 + k) & 3];
+        for (u32 j = 0; j < 256; j++) {
+            const u32 s = SW_LO + 0x100 * j, o = s + 0xA8, h = hsh(seed, 100 + j);
+            M32(s + 0x1C) = SW_VT; M32(s + 0x54) = hsh(seed, 1000 + j); M32(s + 0x80) = hsh(seed, 2000 + j);
+            *(volatile int8_t *)(uintptr_t)(o + 0xC) = (h & 3) ? sv[(h >> 2) & 3] : 0;
+            *(volatile int8_t *)(uintptr_t)(o + 0xD) = sv[(h >> 4) & 3];
+            *(volatile int8_t *)(uintptr_t)(o + 0xE) = sv[(h >> 6) & 3];
+            M32(o + 4) = SW_IN + ((h >> 8) & 15); M32(o + 8) = SW_IN + ((h >> 12) & 15);
+        }
+        memcpy(swS, (void *)(uintptr_t)SW_LO, SW_SZ);
+        static u32 rv[2][256];
+        for (int v = 0; v < 2; v++) {
+            memcpy((void *)(uintptr_t)SW_LO, swS, SW_SZ);
+            ntr = 0; ncall = 0; h_sp = 0;
+            for (u32 j = 0; j < 256; j++) {
+                const u32 s = SW_LO + 0x100 * j;
+                rv[v][j] = (v ? __wrap_func_001F7B00 : func_001F7B00)(s, 0x1111u * j, 0x2222u, 0x3333u, 0x4444u, 0x5555u, 0x6666u, 0x7777u,
+                                                                    1.0f, 2.0f, 3.0f, 4.0f, 5.0f, 6.0f, 7.0f, (f32)j);
+            }
+            if (!v) { memcpy(swA, (void *)(uintptr_t)SW_LO, SW_SZ); memcpy(trA, tr, ntr * 4); ntrA = ntr; }
+        }
+        n_ += 256;
+        if ((memcmp(rv[0], rv[1], sizeof rv[0]) || memcmp(swA, (void *)(uintptr_t)SW_LO, SW_SZ) || ntrA != ntr || memcmp(trA, tr, ntr * 4)) &&
+            bad++ < 6) {
+            u32 off = 0; while (off < SW_SZ && swA[off] == ((u8 *)(uintptr_t)SW_LO)[off]) off++;
+            printf("1F7B00 MISMATCH seed %u: v0 %d, trace %u/%u, mem diff at %08x\n", seed, memcmp(rv[0], rv[1], sizeof rv[0]) != 0, ntrA,
+                   ntr, SW_LO + off);
+        }
+    }
+    printf("func_001F7B00: %ld steps, %ld mismatches\n", n_, bad);
     return bad != 0;
 }

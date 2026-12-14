@@ -426,3 +426,32 @@ __attribute__((optimize("fp-contract=off"))) uint32_t __wrap_Matrix4_Multiply(ui
     return 0;
 }
 uint32_t __wrap_func_005184C0(uint32_t a0, uint32_t a1, uint32_t a2) { return __wrap_Matrix4_Multiply(a0, a1, a2); }
+
+/* func_001F7B00 (obj): per-task switch-state step (called by the task walk for many tasks; src/asm/asm_func_001F7B00.cpp),
+ * with its leaf callees inlined: on the s8 state block o = obj+0xA8 (+0xC enable, +0xD current, +0xE previous, +4 / +8
+ * pointers to two input bytes): 0 if !enable -> 1; else (func_002EA860) previous = current, current = (input0 == 1 ||
+ * input1 == 1) (func_002D97D0); if current != previous (func_002EA8B0): obj's virtual 0x64 (obj, current) (resolved as
+ * the translation's jalr, stack-argument pointer published), then bit 0 of obj+0x54 and obj+0x80 (func_001F7C00 /
+ * func_001F7C60) cleared when current (re-read) != 0, set otherwise; returns current (re-read) != 0. Same loads / stores
+ * in the same order as the translated chain. g67 DR PROF: 0.29 ms/frame self + 0.31 in its leaves (002EA850 0.14,
+ * 002D97D0 0.09, 002EA860 0.08), all paged code. */
+#define S8(a) (*(volatile int8_t *)(uintptr_t)(a))
+static gf_ic_t gf_ic_sw;
+uint32_t __wrap_func_001F7B00(GF_ARGS) {
+    const uint32_t o = a0 + 0xA8;
+    if (!S8(o + 0xC)) return 1;
+    S8(o + 0xE) = S8(o + 0xD);
+    int8_t cur = 0;
+    for (uint32_t i = 0; i < 2; i++)
+        if (*(volatile uint8_t *)(uintptr_t)GF_W32(o + 4 + 4 * i) == 1) { cur = 1; break; }
+    S8(o + 0xD) = cur;
+    if (S8(o + 0xD) != S8(o + 0xE)) {
+        const uint32_t v = (uint32_t)(int32_t)S8(o + 0xD), jt = GF_VT(a0, 0x64);
+        uint32_t frame[2] = { 0, 0 };
+        dc_mips_argsp = (uint32_t)(uintptr_t)frame;
+        gf_ic(&gf_ic_sw, jt)(a0, v, a2, a3, t0, t1, t2, t3, f12, f13, f14, f15, f16, f17, f18, f19);
+        if (S8(o + 0xD)) { GF_W32(a0 + 0x54) = GF_W32(a0 + 0x54) & ~1u; GF_W32(a0 + 0x80) = GF_W32(a0 + 0x80) & ~1u; }
+        else { GF_W32(a0 + 0x54) = GF_W32(a0 + 0x54) | 1u; GF_W32(a0 + 0x80) = GF_W32(a0 + 0x80) | 1u; }
+    }
+    return S8(o + 0xD) != 0;
+}
