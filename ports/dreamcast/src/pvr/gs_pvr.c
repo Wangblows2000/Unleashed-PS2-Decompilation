@@ -88,7 +88,12 @@ __attribute__((weak)) void dc_vu1_ta_close(void) { }
  * every begin that returned 1 at once or through dc_vu1_ta_close with dc_vu1_ta_sopen set, and call next / fuse only
  * with it set; nothing here depends on that. */
 static uint32_t vb_gate;
-#define VU_SCLOSE() do { if (__builtin_expect(dc_vu1_ta_sopen != 0, 0)) dc_vu1_ta_close(); vb_gate = 0; } while (0)
+/* gs_pvr_vu_fgen (dc_vu1_ta.h): counts every point where gs_pvr_vu_fuse's answer can change other than by the
+ * kernel's own next / fuse / fuse_done calls and entry writes: each external entry (here: all register writes, draws,
+ * uploads, flips, flushes come through one), and gs_pvr_vu_off / begin / next's full path (list header, segment,
+ * pool chunk) / grow / end / end_iv / skip. */
+uint32_t gs_pvr_vu_fgen;
+#define VU_SCLOSE() do { if (__builtin_expect(dc_vu1_ta_sopen != 0, 0)) dc_vu1_ta_close(); vb_gate = 0; gs_pvr_vu_fgen++; } while (0)
 #include "pvr_hash.h"
 #include "pvrtex.h"
 #include "../dma/dc_dma.h"
@@ -2746,7 +2751,7 @@ int gs_pvr_vu_off(const uint32_t *tag) {
     const uint32_t n = tag[0] & 0x7FFF, w1 = tag[1], ty = (w1 >> 15) & 7;
     if (gif.left || n < 3 || !((tag[0] >> 15) & 1) || ((w1 >> 26) & 3) || (w1 >> 28) != 3 || (tag[2] & 0xFFF) != 0x412
         || !((w1 >> 14) & 1) || (ty != 4 && ty != 5)) return 0;
-    vb_gate = 0;
+    vb_gate = 0; gs_pvr_vu_fgen++;
     gs_write(0x00, (w1 >> 15) & 0x7FF);             /* the tag's PRIM (PRE) */
     if (dirty) { strip_end(); build_state(); }      /* the first vertex_kick */
     if (cur.ok) return 0;
@@ -2781,7 +2786,7 @@ int gs_pvr_vu_begin(const uint32_t *tag, dc_vu1_ta_t *k) {
 #endif
     /* one tag (EOP), PACKED, NREG 3 = ST RGBAQ XYZF2, PRE, triangle strip (or fan), >= 3 vertices; the parser between tags */
     const int fan = ((w1 >> 15) & 7) == 5;
-    vb_gate = 0;
+    vb_gate = 0; gs_pvr_vu_fgen++;
     if (gif.left || n < 3 || !((tag[0] >> 15) & 1) || ((w1 >> 26) & 3) || (w1 >> 28) != 3 || (tag[2] & 0xFFF) != 0x412
         || !((w1 >> 14) & 1) || (((w1 >> 15) & 7) != 4 && !fan)) { VSC(r_tag); return 0; }
     const uint32_t room = fan ? 3 * n + 16 : 2 * n + 16;   /* entries: strip <= 1.5 n + 2, fan 3 (n - 2); header */
@@ -2876,6 +2881,7 @@ int gs_pvr_vu_next(const uint32_t *tag, dc_vu1_ta_t *k) {
 }
 static __attribute__((noinline)) int vu_next_full(const uint32_t *tag, dc_vu1_ta_t *k) {
     const uint32_t n = tag[0] & 0x7FFF;
+    gs_pvr_vu_fgen++;
     if (!n && vb.on) { VSC(n_ok); return 1; }   /* NLOOP 0: the parser skips the tag */
     if (!vb.on || n < 3 || (tag[0] & ~0x7FFFu) != vb.t0 || tag[1] != vb.t1 || tag[2] != vb.t2 || tag[3] != vb.t3
         || dirty || gif.left || !cur.ok || k->amin < cur.avmin) { VSC(n_ref); return 0; }   /* avmin 0: none */
@@ -2908,20 +2914,22 @@ static __attribute__((noinline)) int vu_next_full(const uint32_t *tag, dc_vu1_ta
 }
 /* dc_vu1_ta.h "Fused strip packets": next's checks that need no scan, with the header in place and the packet inside
  * the current chunk (so next would neither call list_ready nor ta_grow, and d is where its entries go) */
-uint32_t *gs_pvr_vu_fuse(const uint32_t *tag, dc_vu1_ta_t *k) {
-    const uint32_t n = tag[0] & 0x7FFF;
+static inline __attribute__((always_inline)) uint32_t *vu_fuse_n(const uint32_t *tag, dc_vu1_ta_t *k, const uint32_t n, const uint32_t need) {
     if (vb.fan || n < 3 || (tag[0] & ~0x7FFFu) != vb.t0 || tag[1] != vb.t1 || tag[2] != vb.t2 || tag[3] != vb.t3 || !fk.mode) return NULL;
     const int l = cur.list;
     if (vb_gate != 3 && (!vb.on || dirty || gif.left || !cur.ok   /* vb_gate 3: these four are known */
                          || !(cur_seg >= 0 && seg_scn[cur_seg] == tg[cur.tgt].open && lserial[l] == cur.serial))) return NULL;
     ta_commit(l, (uint32_t)((uintptr_t)k->d - (uintptr_t)ta_wp[l]) >> 5);   /* as next: the batch's entries so far */
     k->d = ta_wp[l];
-    const uint32_t room = 2 * n + 16;
+    const uint32_t room = (need > 2 * n ? need : 2 * n) + 16;
     if (ta_free_chunks() * TA_CHUNK < room)
         for (int i = 0; i < TA_NLISTS; i++) if (!ta_avail(i, room)) return NULL;
-    if (ta_room(l) < n) return NULL;
+    if (ta_room(l) < need) return NULL;
     return ta_wp[l];
 }
+uint32_t *gs_pvr_vu_fuse(const uint32_t *tag, dc_vu1_ta_t *k) { const uint32_t n = tag[0] & 0x7FFF; return vu_fuse_n(tag, k, n, n); }
+/* the same with `need` entries of room in the list's current chunk (a packet whose entries are not one per vertex) */
+uint32_t *gs_pvr_vu_fuse2(const uint32_t *tag, dc_vu1_ta_t *k, uint32_t need) { return vu_fuse_n(tag, k, tag[0] & 0x7FFF, need); }
 int gs_pvr_vu_fuse_done(dc_vu1_ta_t *k, uint32_t n) {
     if (k->amin < cur.avmin) return 0;              /* avmin 0: none */
     if (k->npos) {                                  /* as next */
@@ -2939,6 +2947,7 @@ int gs_pvr_vu_fuse_done(dc_vu1_ta_t *k, uint32_t n) {
 }
 uint32_t *gs_pvr_vu_grow(dc_vu1_ta_t *k) {
     const int l = cur.list;
+    gs_pvr_vu_fgen++;
     ta_commit(l, (uint32_t)(k->d - ta_wp[l]) / 8);
     uint32_t *d = ta_grow(l);                       /* not NULL: begin checked the room */
     k->d = d; k->dend = ta_we[l];
@@ -2967,26 +2976,71 @@ static void __attribute__((noinline)) vu_fan_end(dc_vu1_ta_t *k, const uint32_t 
     vn = 3; vq_list = l;
     strip_open = 0; strip_last = NULL; vq_end = 0;
 }
+static inline void vu_last_regs_iv(const uint32_t *rec) {   /* the same from a vertex record (dc_vu1_ta.h: T Q S Z X Y C F) */
+    const uint32_t c = rec[6];
+    gs.s = u2f(rec[2]); gs.t = u2f(rec[0]); gs.q = u2f(rec[1]);
+    gs.r = c & 255; gs.g = (c >> 8) & 255; gs.b = (c >> 16) & 255; gs.a = c >> 24; gs.fog = (rec[7] >> 4) & 255;
+}
+static inline __attribute__((always_inline)) void vu_strip_end(dc_vu1_ta_t *k, int l) {   /* a strip batch's end after the registers */
+    if (fk.mode == 2 && vb.npos) zfit_batch(vb.qlo, vb.zlo, vb.qhi, vb.zhi);   /* the batch's merged extremes */
+    S.verts += k->nput; S.fastv += vb.nv; S.prims += k->ntri; frame_prims += k->ntri;   /* fastv: every vertex */
+    vb.on = 0;
+    vn = 3; vq_list = l;
+    if (k->pre == 3) { strip_open = 1; strip_last = k->last; vq_end = ta_cnt[l]; }   /* history: last 3 entries */
+    else {   /* unsent prefix = the last two GS vertices (vq[0] is never read by a strip: shifted out first) */
+        strip_open = 0; strip_last = NULL; vq_end = 0;
+        memcpy(&vq[0], &k->pfx[0][1], sizeof(pv_t)); memcpy(&vq[1], &k->pfx[0][1], sizeof(pv_t)); memcpy(&vq[2], &k->pfx[1][1], sizeof(pv_t));
+    }
+}
 void gs_pvr_vu_end(dc_vu1_ta_t *k, const uint32_t *gif, uint32_t n) {
     const int l = cur.list;
-    vb_gate = 0;
+    vb_gate = 0; gs_pvr_vu_fgen++;
     ta_commit(l, (uint32_t)(k->d - ta_wp[l]) / 8);
     if (k->fan) vu_fan_end(k, gif, n, l); else
     {
         vu_last_regs(gif, n);
-        if (fk.mode == 2 && vb.npos) zfit_batch(vb.qlo, vb.zlo, vb.qhi, vb.zhi);   /* the batch's merged extremes */
-        S.verts += k->nput; S.fastv += vb.nv; S.prims += k->ntri; frame_prims += k->ntri;   /* fastv: every vertex */
-        vb.on = 0;
-        vn = 3; vq_list = l;
-        if (k->pre == 3) { strip_open = 1; strip_last = k->last; vq_end = ta_cnt[l]; }   /* history: last 3 entries */
-        else {   /* unsent prefix = the last two GS vertices (vq[0] is never read by a strip: shifted out first) */
-            strip_open = 0; strip_last = NULL; vq_end = 0;
-            memcpy(&vq[0], &k->pfx[0][1], sizeof(pv_t)); memcpy(&vq[1], &k->pfx[0][1], sizeof(pv_t)); memcpy(&vq[2], &k->pfx[1][1], sizeof(pv_t));
-        }
+        vu_strip_end(k, l);
     }
 #ifdef GS_PVR_PROFILE
     S.build_ns += timer_ns_gettime64() - vu_t0;
 #endif
+}
+/* dc_vu1_ta.h: gs_pvr_vu_end for a strip batch whose last vertex comes as a record */
+void gs_pvr_vu_end_iv(dc_vu1_ta_t *k, const uint32_t *rec) {
+    const int l = cur.list;
+    vb_gate = 0; gs_pvr_vu_fgen++;
+    ta_commit(l, (uint32_t)(k->d - ta_wp[l]) / 8);
+    vu_last_regs_iv(rec);
+    vu_strip_end(k, l);
+#ifdef GS_PVR_PROFILE
+    S.build_ns += timer_ns_gettime64() - vu_t0;
+#endif
+}
+/* dc_vu1_ta.h: a strip packet the kernel drops whole (no vertex drawn: every triangle ADC or outside the drawn area,
+ * depth fit untouched): what the parser does with it besides drawing nothing.  The tag's PRIM write (an open strip
+ * batch is ended first, as at every entry), the state build and, with a clean state, fast_ready's list header and
+ * packed_fast's full-chunk grow at the first vertex (begin with ndraw 0), the last vertex in the GS vertex registers,
+ * every vertex counted as a fast-path vertex; off-target: as gs_pvr_vu_begin's 2. */
+void gs_pvr_vu_skip(const uint32_t *tag, const uint32_t *rec, const uint32_t (*pfx)[8]) {
+    const uint32_t n = tag[0] & 0x7FFF, w1 = tag[1];
+    VU_SCLOSE();
+    if (gif.left || n < 3 || ((w1 >> 15) & 7) != 4 || !((w1 >> 14) & 1)) return;   /* not such a packet: nothing (the caller's contract) */
+    gs_write(0x00, (w1 >> 15) & 0x7FF);             /* the tag's PRIM (PRE) */
+    const int ds = dirty;
+    if (ds) { strip_end(); build_state(); }         /* the first vertex_kick */
+    if (!cur.ok) { vu_last_regs_iv(rec); vu_off_hist(n); return; }
+    const int l = cur.list;
+    if (!ds) {
+        if (!(cur_seg >= 0 && seg_scn[cur_seg] == tg[cur.tgt].open && lserial[l] == cur.serial)) list_ready(0);
+        if (!ta_room(l)) ta_grow(l);
+    }
+    vu_last_regs_iv(rec);
+    S.fastv += n;               /* every vertex, as begin / end count a packet (a statistic: the parser's own count
+                                 * for such a packet depends on where its fast path hands over to vertex_kick) */
+    if (pfx) {   /* the unsent prefix (the last two vertices' entries): the strip history, as gs_pvr_vu_end with pre 2 */
+        vn = 3; vq_list = l; strip_open = 0; strip_last = NULL; vq_end = 0;
+        memcpy(&vq[0], &pfx[0][1], sizeof(pv_t)); memcpy(&vq[1], &pfx[0][1], sizeof(pv_t)); memcpy(&vq[2], &pfx[1][1], sizeof(pv_t));
+    }
 }
 
 /* PRIM write (tag PRE, PACKED PRIM): for an unchanged PRIM gs_write(0x00, v) is prim_reset() alone (SETR: no change) */

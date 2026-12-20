@@ -33,7 +33,7 @@ PVRTEX := python3 -I $(ROOT)/assets/tools/pvrtex/pvrtex.py
 SVRH := $(if $(HAVE_SVR),$(B)/svr_data.h)
 
 all: $(B)/pvrtest.elf $(B)/pvrtest_pressure.elf $(B)/pvrtest_inl.elf $(B)/pvrtest_inl_chain.elf $(B)/pvrtest_inl_tight.elf $(B)/pvrtest_flush.elf \
-     $(B)/pvrtest_adc.elf $(B)/pvrtest_adc_c8.elf $(B)/pvrtest_disp.elf $(B)/pvrtest_gfx.elf
+     $(B)/pvrtest_adc.elf $(B)/pvrtest_adc_c8.elf $(B)/pvrtest_disp.elf $(B)/pvrtest_gfx.elf $(B)/pvrtest_vuskip.elf
 
 $(B)/svr_data.h: $(ROOT)/tests/pvr/mk_svr.py $(SVR_FILES)
 	@mkdir -p $(B)
@@ -102,6 +102,15 @@ $(B)/obj/adc_t_adcc8.o: $(ROOT)/tests/pvr/pvrtest_adc.c $(ROOT)/tests/pvr/Makefi
 $(B)/pvrtest_adc.elf: $(B)/obj/adc_t_adc.o $(B)/obj/rel/gs_pvr.o $(B)/obj/rel/pvr_ta.o $(B)/obj/dma.o $(B)/obj/adc_pack.o
 	kos-cc -o $@ $^ -lm
 $(B)/pvrtest_adc_c8.elf: $(B)/obj/adc_t_adcc8.o $(B)/obj/adcc8/gs_pvr.o $(B)/obj/adcc8/pvr_ta.o $(B)/obj/dma.o $(B)/obj/adc_pack.o
+	kos-cc -o $@ $^ -lm
+
+# ---- gs_pvr_vu_skip (pvrtest_vuskip.c): an all-ADC strip packet through the parser vs handed to gs_pvr_vu_skip
+#   OUT=build-pvr/run_vuskip WALL=60 TMO=100 tools/run_flycast.sh build-pvr/pvrtest_vuskip.elf 200 'PVRSKIP: done'
+#   grep 'PVRSKIP:' build-pvr/run_vuskip/serial.txt | tail -2      (every pair equal, PASS)
+$(B)/obj/vuskip_t.o: $(ROOT)/tests/pvr/pvrtest_vuskip.c $(ROOT)/tests/pvr/Makefile
+	@mkdir -p $(dir $@)
+	kos-cc $(CFLAGS) -MMD -c $< -o $@
+$(B)/pvrtest_vuskip.elf: $(B)/obj/vuskip_t.o $(B)/obj/rel/gs_pvr.o $(B)/obj/rel/pvr_ta.o $(B)/obj/dma.o $(B)/obj/adc_pack.o
 	kos-cc -o $@ $^ -lm
 
 # ---- present rule (pvrtest_disp.c): DISPFB rewritten with the same FBP every frame (front buffer, offscreen + copy)
