@@ -304,9 +304,24 @@ static inline __attribute__((always_inline)) void dma_chain(const int ch) {
         const uint32_t *tag = (const uint32_t *)dma_ptr(tadr);
         uint32_t qwc = tag[0] & 0xFFFF, id = (tag[0] >> 28) & 7, irq = tag[0] >> 31, addr = tag[1];
         DC_STAT(st.tags++; st.tag_id[id]++);   /* report counters only (dc_ps2hw_report); the tag loop runs ~3,400 times a frame */
-        if (ch < 2 && tte) { if (ch) vif1_tag(tag); else vif_stream(0, tag + 2, 2, 0); }   /* VIF receives the tag's
-                                                                                          * upper 64 bits as VIFcodes */
         uint32_t next = tadr + 16;
+        if (ch == 1 && tte) {
+            /* the game's most frequent tag (63 % in DR): ref / refs, a count-only code + DIRECT / DIRECTHL n >= QWC > 0 in
+             * the normal state: vif1_tag + dma_data + vif1_data for it in one test -- the code counters, DIRECT owed n,
+             * the packet to the GIF in place, n - QWC still owed */
+            vif_state_t *const s = &vifs[1];
+            const uint32_t c0 = tag[2], c1 = tag[3], n = ((c1 - 1) & 0xFFFF) + 1;          /* DIRECT 0 = 65536 qwords */
+            if (__builtin_expect(((id - 3) < 2) & ((c1 & 0x7E000000u) == 0x50000000u) & vif1_count_only((c0 >> 24) & 0x7F)
+                                 & !(s->direct | s->need) & (vu1_ready != 0) & (qwc != 0) & (n >= qwc), 1)) {
+                DC_STAT(st.vif[(c0 >> 24) & 0x7F]++; st.vif[(c1 >> 24) & 0x7F]++; st.bytes[1] += qwc * 16; st.direct_qw += qwc);
+                dc_gs_gif_stream((const uint64_t *)dma_ptr(addr), qwc);
+                s->direct = n - qwc;
+                tadr = next;
+                if (irq && (chcr & 0x80)) goto done;
+                continue;
+            }
+            vif1_tag(tag);
+        } else if (ch == 0 && tte) vif_stream(0, tag + 2, 2, 0);    /* VIF receives the tag's upper 64 bits as VIFcodes */
         switch (id) {
         case 0: dma_data(ch, addr, qwc); goto done;                                  /* refe */
         case 1: dma_data(ch, next, qwc); tadr = next + qwc * 16; break;              /* cnt */

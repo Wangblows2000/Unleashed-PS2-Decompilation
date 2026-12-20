@@ -1527,6 +1527,15 @@ nor dual issue.
 - Measured (sdviewta corpus, 397 skinned batches a pass, ns/v off / C / asm): 3187 / 2929 / 2560 -> 3167 / 2904 / 2533
   (-2.3 us per skinned batch); hits 3,570 of 3,723. dr (no skinned batch) 4066 -> 4043.
 
+### DMA walker: ref + DIRECT tags in one test (2026-12-20, ws-mem; exact)
+- dc_ps2hw.c `dma_chain` (channel 1, TTE): a ref / refs tag with a count-only code + DIRECT / DIRECTHL n >= QWC > 0 in
+  the normal state (the game's GS packets, 63 % of DR's tags) is taken at the top of the tag loop: counters, the
+  packet to dc_gs_gif_stream in place, n - QWC owed. Every other tag as before (vif1_tag, dma_data).
+- Checks: walkeq identical to the previous commit (host); tests/dma vifbench old vs new on SH-4: hash 84ab6fb0 and HW
+  lines equal. Not in the chains: a ref DIRECT longer than its packet with TTE (the next tag's codes would land in
+  the GIF data; same code path as before by construction: n - QWC owed).
+- Measured (vifbench, flycast, stub consumers, 3,400-tag game mix): 2549 -> 2414 ns/tag best, 3608 -> 3474 mean.
+
 ### Chain-level VIF1 entry: measured, not kept; walker tests and the native-mesh hooks (2026-12-20, ws-mem)
 - Tests: `make -f tests/vu1/sd.mk walkeq [WALK_REF=<commit>]` (host, tests/dma/walk_eq.c): the work tree's dc_ps2hw.c +
   dc_vu1.c + kernels + dc_sd.c against another commit's, the 7 corpora as random-form source chains through dc_hw_w32
