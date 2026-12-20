@@ -136,6 +136,7 @@ static struct { int used; int32_t count, max, init; uint32_t attr, option; } sem
 static int cur;                          /* thread id holding the EE CPU token, 0 = EE idle */
 static int inited, dispatch_off;
 #define pending dc_ps2k_pending
+extern volatile uint32_t dc_dma_chain_serial __attribute__((weak));   /* dc_ps2hw.c "transfer serial" */
 volatile int dc_ps2k_pending;            /* deferred preemption / zap: the holder runs dc_ps2k_thread_poll at a poll point */
 kthread_t *volatile dc_ee_run_k;         /* thr[cur].k: ps2_di / ps2_ei track the holder's EIE in dc_ee_run_di */
 volatile int dc_ee_run_di;
@@ -294,6 +295,7 @@ static int sched_locked0(int me) {
     }
     if (cur) thr[cur].di = dc_ee_run_di;     /* EIE is part of the EE thread context */
     st_hand += best != cur;
+    if (&dc_dma_chain_serial) dc_dma_chain_serial += best != cur;   /* dc_ps2hw.c: another EE thread runs game code */
     cur = best;
     dc_ee_run_k = best ? thr[best].k : NULL; dc_ee_run_di = best ? thr[best].di : 0;
     int was_mlost = 0;
