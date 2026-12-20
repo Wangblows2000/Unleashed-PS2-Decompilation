@@ -12,6 +12,7 @@
 #define UPL_MAX 512
 static uint16_t ub0[UPL_MAX], ub1[UPL_MAX], us[UPL_MAX], uo[UPL_MAX];
 static int nus, upl_hi, us_keep;
+static uint32_t us_gen;
 static uint32_t uu[UPL_MAX / 32];
 #include "gs_pvr_us.h"
 

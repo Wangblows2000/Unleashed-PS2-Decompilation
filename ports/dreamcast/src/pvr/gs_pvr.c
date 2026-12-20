@@ -285,12 +285,17 @@ static uint32_t rc_ovf, us_repl;   /* us_repl: IMAGE uploads that replaced overl
 #define RC_MAX 96
 static pvtx_rec_t rcp[RC_MAX][2];
 static uint32_t rcu[RC_MAX / 32];
+/* rcx: where the pair's upload came from (inl_attach): the transfer's source address, its asset's stub (address,
+ * check, blk, span), the record range [i, j) and the block's record count; ok 0: unknown (see inl_fast) */
+static struct { uintptr_t src, stub; uint32_t check, span; int32_t blk; uint8_t i, j, nrec, ok; } rcx[RC_MAX];
+static inline int rc_idx(const pvtx_rec_t *r) { return r >= rcp[0] && r < rcp[RC_MAX] ? (int)((r - rcp[0]) / 2) : -1; }
 static pvtx_rec_t *rc_get(void) {
     pvtx_rec_t *r = NULL;
     for (unsigned w = 0; w < RC_MAX / 32; w++)
         if (~rcu[w]) { unsigned b = __builtin_ctz(~rcu[w]); rcu[w] |= 1u << b; r = rcp[w * 32 + b]; break; }
     if (!r) { r = malloc(2 * sizeof *r); rc_ovf++; }
     if (r && ++rc_live > rc_peak) rc_peak = rc_live;
+    if (r && rc_idx(r) >= 0) rcx[rc_idx(r)].ok = 0;
     return r;
 }
 static void rc_put(const pvtx_rec_t *r) {
@@ -315,6 +320,7 @@ static int upl_hi;
  * gameplay: ~175 IMAGE uploads per frame, two scans each). Several matches are handled in ascending slot order, the
  * scans' order (release order = VRAM free / park order). uu: used slots (bit per slot), for the lowest free one. */
 static uint16_t us[UPL_MAX], uo[UPL_MAX];
+static uint32_t us_gen;
 static int nus;
 static uint32_t uu[UPL_MAX / 32];
 static int us_keep;
@@ -737,7 +743,8 @@ static int rec_vram(const pvtx_rec_t *R, const uint8_t *src, int sync, pvr_ptr_t
  * the next record's src offset, in order, as func_00534AB0 emits them). ivc: stubs whose block hash was checked. */
 #define BLK_MAX (16 + 40 * PVN_MAX_REC)            /* block header + records + src offsets */
 typedef union { pvn_blk_t h; uint8_t b[BLK_MAX]; } blkcopy_t;
-static struct { const uint8_t *stub, *ba; const pvn_blk_t *blk; uint32_t span, check, next, ser; } ictx;   /* blk: ib[ibk], ba: in the leaf */
+static struct { const uint8_t *stub, *ba; const pvn_blk_t *blk; uint32_t span, check, next, ser, nrec; } ictx;   /* blk: ib[ibk] (NULL: not read
+                                                                                             * yet, ictx_blk; nrec records), ba: in the leaf */
 /* dc_dma_chain_serial (the DMA owner; weak: absent in the backend harnesses and until it is exported): incremented at
  * every DMA kick and on any path that lets game code run between two transfers.  ictx.ser = its value when the stub
  * was last read and found in place; a following transfer of the asset with the same value comes from the same chain
@@ -754,14 +761,16 @@ static inline unsigned ivc_slot(const void *a) { const uintptr_t x = (uintptr_t)
 /* validated block of the stub at a, copied to *out (header, records, src offsets), or NULL; *ba = block in the leaf.
  * avail: bytes readable at a (the transfer's first chunk; 0: none known): a stub followed by its block goes through
  * the window (lw), one lrd when ivc knows it, else two. */
+static int sb_nomagic;   /* last stub_block: NULL because the word at a is not the PVN magic (or a is unaligned) */
 static const pvn_blk_t *stub_block(const uint8_t *a, uint32_t avail, uint32_t *check, uint32_t *span, const uint8_t **ba, blkcopy_t *out) {
     pvn_stub_t st;
-    if ((uintptr_t)a & 3) return NULL;
+    sb_nomagic = 0;
+    if ((uintptr_t)a & 3) { sb_nomagic = 1; return NULL; }
     const unsigned slot = ivc_slot(a);
     const uint32_t wn = avail < LW_MAX ? avail : LW_MAX;
     if (wn >= 32 && ivc[slot].sk == ((uintptr_t)a | 1)) { lrd(lw.b, a, wn); lw.a = (uintptr_t)a; lw.n = wn; }
     lrdw(&st, a, sizeof st);
-    if (st.magic != PVN_MAGIC) return NULL;
+    if (st.magic != PVN_MAGIC) { sb_nomagic = 1; return NULL; }
     if ((st.blk & 3) || st.blk < 16 || st.blk > (1 << 22) || st.span > (1u << 22)) return NULL;
     const uint8_t *b = a + st.blk;
     if (st.blk == 16 && wn >= 32 && !lw_at(a, wn)) {   /* the rest of the window in one read */
@@ -819,32 +828,57 @@ void *__wrap_func_005041B0(void *key, int32_t size, void *name) {
  * and is not the PVN magic, so the read would return NULL. The copy holds the bytes the leaf had at the asset's first
  * transfer; the transfer is identified only if the stub (magic + check of that block) is still there. */
 static int inl_nonstub(const uint8_t *a) {
-    if (!ictx.stub) return 0;
+    if (!ictx.stub || !ictx.blk) return 0;
     const uintptr_t o = (uintptr_t)a - (uintptr_t)ictx.ba;
     if (o > 16 + 36 * ictx.blk->nrec - 4) return 0;
     uint32_t w;
     memcpy(&w, (const uint8_t *)ictx.blk + o, 4);
     return w != PVN_MAGIC;
 }
+/* ictx's block copy, read now when the asset was identified without it (inl_fast): the bytes stub_block copies, of a
+ * block whose stub was just found in place under the same check. NULL: not that block (record count). */
+static const pvn_blk_t *ictx_blk(void) {
+    if (ictx.blk) return ictx.blk;
+    blkcopy_t *o = &ib[ibk ^ 1];
+    lrd(o->b, ictx.ba, 16 + 40 * ictx.nrec);
+    if (o->h.nrec != ictx.nrec) return NULL;
+    ibk ^= 1; ictx.blk = &o->h;
+    return ictx.blk;
+}
+/* nsm: record data known not to begin with the PVN magic: (data address, its asset's stub address + check), noted when
+ * a transfer there was read, was no stub, and was identified as that asset's next record. Native record data is
+ * written once by the asset load (see fpm): with the stub in place under the same check the word is the one read
+ * then, so stub_block would return NULL again. Used only inside the chain that verified the stub (ictx.ser), where
+ * nothing wrote game memory since; otherwise the bytes are read, as before (one peek per following transfer). */
+#define NSM_N 128u
+static struct { uintptr_t a, stub; uint32_t check; } nsm[NSM_N];
+static inline unsigned nsm_slot(const uint8_t *a) { const uintptr_t x = (uintptr_t)a; return (unsigned)((x >> 4) ^ (x >> 11) ^ (x >> 18)) & (NSM_N - 1); }
 static int inl_identify(uint32_t bytes, const void *p, uint32_t avail, const pvn_blk_t **pB, const uint8_t **pba, uint32_t *pi, uint32_t *pj) {
     const uint8_t *a = (const uint8_t *)p, *ba;
     uint32_t check, off, span;
-    const pvn_blk_t *B = inl_nonstub(a) ? NULL : stub_block(a, avail, &check, &span, &ba, &ib[ibk ^ 1]);
+    const unsigned ns = nsm_slot(a);
+    int nomagic = 0;
+    const pvn_blk_t *B = NULL;
+    if (inl_nonstub(a)) { }
+    else if (ictx.stub && &dc_dma_chain_serial && ictx.ser == dc_dma_chain_serial && nsm[ns].a == (uintptr_t)a &&
+             nsm[ns].stub == (uintptr_t)ictx.stub && nsm[ns].check == ictx.check) { }
+    else { B = stub_block(a, avail, &check, &span, &ba, &ib[ibk ^ 1]); nomagic = sb_nomagic; }
     if (B) {
         ibk ^= 1;                                        /* B = &ib[ibk].h: the probe buffer becomes ictx's copy */
-        ictx.stub = a; ictx.blk = B; ictx.ba = ba; ictx.span = span; ictx.check = check; ictx.next = 0; off = 0;
+        ictx.stub = a; ictx.blk = B; ictx.ba = ba; ictx.span = span; ictx.check = check; ictx.next = 0; off = 0; ictx.nrec = B->nrec;
         if (&dc_dma_chain_serial) ictx.ser = dc_dma_chain_serial;
     } else {
         if (!ictx.stub) return 0;
         off = (uint32_t)(a - ictx.stub);
-        if (a < ictx.stub || off >= ictx.span || off == 0 || ictx.next >= ictx.blk->nrec) { ictx.stub = NULL; return 0; }
+        if (a < ictx.stub || off >= ictx.span || off == 0 || ictx.next >= ictx.nrec) { ictx.stub = NULL; return 0; }
         if (!&dc_dma_chain_serial || ictx.ser != dc_dma_chain_serial) {
             pvn_stub_t st;                               /* the asset must still be there */
             lrdw(&st, ictx.stub, sizeof st);
             if (st.magic != PVN_MAGIC || st.check != ictx.check) { ictx.stub = NULL; return 0; }
             if (&dc_dma_chain_serial) ictx.ser = dc_dma_chain_serial;
         }
-        B = ictx.blk; ba = ictx.ba;
+        B = ictx_blk(); ba = ictx.ba;
+        if (!B) { ictx.stub = NULL; return 0; }
     }
     const pvtx_rec_t *rec = (const pvtx_rec_t *)(B + 1);
     const uint32_t *src = (const uint32_t *)(rec + B->nrec);
@@ -852,6 +886,7 @@ static int inl_identify(uint32_t bytes, const void *p, uint32_t avail, const pvn
     while (j < B->nrec && src[j] == off) j++;
     if (j == i || rec[i].usize != bytes) { TS.inl_bad++; ictx.stub = NULL; return 0; }
     ictx.next = j;
+    if (nomagic) { nsm[ns].a = (uintptr_t)a; nsm[ns].stub = (uintptr_t)ictx.stub; nsm[ns].check = ictx.check; }
     *pB = B; *pba = ba; *pi = i; *pj = j;
     return 1;
 }
@@ -895,7 +930,7 @@ static uint32_t clut_fpm(const uint8_t *d, uint32_t n, uint32_t idx, const void 
     return fp;
 }
 /* An identified transfer becomes upload U: records copied, CLUT entries copied, texture data in VRAM (parked or loaded). */
-static void inl_attach(upl_t *U, const pvn_blk_t *B, const uint8_t *ba, uint32_t i, uint32_t j) {
+static void inl_attach(upl_t *U, const pvn_blk_t *B, const uint8_t *ba, uint32_t i, uint32_t j, const void *srca) {
     const pvtx_rec_t *rec = (const pvtx_rec_t *)(B + 1);
     uint64_t t0 = DC_STAT_NS();
     pvtx_rec_t *rc = rc_get();
@@ -929,16 +964,26 @@ static void inl_attach(upl_t *U, const pvn_blk_t *B, const uint8_t *ba, uint32_t
             else TS.inl_fail++;
         }
     }
+    const int x = rc ? rc_idx(rc) : -1;
+    if (x >= 0 && j <= 255) {
+        rcx[x].src = (uintptr_t)srca; rcx[x].stub = (uintptr_t)ictx.stub; rcx[x].check = ictx.check; rcx[x].span = ictx.span;
+        rcx[x].blk = (int32_t)(ictx.ba - ictx.stub); rcx[x].i = (uint8_t)i; rcx[x].j = (uint8_t)j; rcx[x].nrec = (uint8_t)B->nrec; rcx[x].ok = 1;
+    }
     TS.inl++; TS.inl_bytes += U->bytes; TS.inl_ns += DC_STAT_NS() - t0;
 }
 /* Would inl_attach turn the identified records into exactly what upload O holds? Same records, the CLUT entries it
  * would copy equal to O's copy (by fingerprint: cfm), and its texture record = O's VRAM record with the same data
  * fingerprint (park_take's test). Anything O lacks (a failed copy or load) -> no: the normal path retries it. */
+static int inl_same_recs(const upl_t *O, const uint8_t *ba, uint32_t i, uint32_t nr);
 static int inl_same(const upl_t *O, const pvn_blk_t *B, const uint8_t *ba, uint32_t i, uint32_t j) {
     const pvtx_rec_t *rec = (const pvtx_rec_t *)(B + 1);
     const uint32_t nr = j - i > 2 ? 2 : j - i;
-    int clut = 0, tex = 0;
     if (!O->used || !O->inl || !O->done || O->nr != nr || memcmp(O->r0, &rec[i], nr * sizeof *rec)) return 0;
+    return inl_same_recs(O, ba, i, nr);
+}
+/* the data part: O's records are the transfer's */
+static int inl_same_recs(const upl_t *O, const uint8_t *ba, uint32_t i, uint32_t nr) {
+    int clut = 0, tex = 0;
     for (uint32_t k = 0; k < nr; k++) {
         const pvtx_rec_t *R = &O->r0[k];
         const uint8_t *d = ba + R->off;
@@ -953,6 +998,54 @@ static int inl_same(const upl_t *O, const pvn_blk_t *B, const uint8_t *ba, uint3
     return 1;
 }
 
+/* inl_fast: the transfer at address a over upload O of its geometry (xfer.same) comes from where O came from (rcx: same
+ * source address, same stub address / check / blk / span, O's record range next in the asset's sequence). Then
+ * inl_identify would find O's record range again: the block of a stub in place under a check that was verified (ivc)
+ * is the block O's records were copied from, as ivc already assumes when it skips the block hash. So the block is not
+ * read (ictx.blk stays NULL until something needs it: ictx_blk), only what decides: the 16 stub bytes at a (first
+ * transfer: one small peek instead of the 256-byte window and the block copy), or that a holds no stub (a following
+ * transfer: nsm inside the chain, else its first word) and, outside the chain, the stub again, as inl_identify.
+ * 1: identified, ictx as inl_identify leaves it, records [*pi, *pj); 0: not identified (ictx reset, as inl_identify);
+ * -1: not this case, nothing changed: inl_identify decides. */
+static int inl_fast(const upl_t *O, const uint8_t *a, uint32_t *pi, uint32_t *pj) {
+    const int x = O->r0 ? rc_idx(O->r0) : -1;
+    if (x < 0 || !rcx[x].ok || rcx[x].src != (uintptr_t)a || ((uintptr_t)a & 3)) return -1;
+    pvn_stub_t st;
+    if (rcx[x].stub == (uintptr_t)a) {   /* the asset's first transfer: its stub */
+        const unsigned slot = ivc_slot(a);
+        if ((ivc[slot].sk & ~(uintptr_t)1) != (uintptr_t)a || ivc[slot].check != rcx[x].check) return -1;
+        lrd(&st, a, sizeof st);
+        if (st.magic != PVN_MAGIC || st.check != rcx[x].check || st.blk != rcx[x].blk || st.span != rcx[x].span) return -1;
+        ivc[slot].sk = (uintptr_t)a | (st.blk == 16);
+        ictx.stub = a; ictx.blk = NULL; ictx.ba = a + st.blk; ictx.span = st.span; ictx.check = st.check; ictx.nrec = rcx[x].nrec;
+        if (&dc_dma_chain_serial) ictx.ser = dc_dma_chain_serial;
+        ictx.next = rcx[x].j;
+        *pi = 0; *pj = rcx[x].j;
+        return 1;
+    }
+    if (!ictx.stub || rcx[x].stub != (uintptr_t)ictx.stub || rcx[x].check != ictx.check || rcx[x].i != ictx.next ||
+        rcx[x].nrec != ictx.nrec || rcx[x].span != ictx.span) return -1;
+    const unsigned ns = nsm_slot(a);
+    int nomagic = 0;
+    if (!inl_nonstub(a) &&
+        !(&dc_dma_chain_serial && ictx.ser == dc_dma_chain_serial && nsm[ns].a == (uintptr_t)a && nsm[ns].stub == (uintptr_t)ictx.stub &&
+          nsm[ns].check == ictx.check)) {
+        uint32_t w;
+        lrd(&w, a, 4);
+        if (w == PVN_MAGIC) return -1;
+        nomagic = 1;
+    }
+    if (!&dc_dma_chain_serial || ictx.ser != dc_dma_chain_serial) {
+        lrd(&st, ictx.stub, sizeof st);                  /* the asset must still be there */
+        if (st.magic != PVN_MAGIC || st.check != ictx.check) { ictx.stub = NULL; return 0; }
+        if (&dc_dma_chain_serial) ictx.ser = dc_dma_chain_serial;
+    }
+    ictx.next = rcx[x].j;
+    if (nomagic) { nsm[ns].a = (uintptr_t)a; nsm[ns].stub = (uintptr_t)ictx.stub; nsm[ns].check = ictx.check; }
+    *pi = rcx[x].i; *pj = rcx[x].j;
+    return 1;
+}
+
 /* current IMAGE transfer: identified from a native leaf (first bytes) or by a streaming hash as it arrives (no copy
  * of the bytes; skipped when no pack is attached outside development builds).
  * same: the transfer has the geometry (DBP, size, PSM) of the one live native-leaf upload it overlaps and touches no
@@ -960,7 +1053,9 @@ static int inl_same(const upl_t *O, const pvn_blk_t *B, const uint8_t *ba, uint3
  * parameters). An identical re-upload (the game re-sends its textures every frame: about half of the b51 title's 63
  * uploads per frame reused parked VRAM) keeps the upload, its views, its VRAM and the draw state; anything else runs
  * the begin then, before the bytes are identified, as before. */
-static struct { int u, same; uint32_t got, total; pvr_hash_t hs; uint32_t b0, b1, bytes, rrw, rrh, psm; } xfer = { -1, 0, 0, 0, { 0, 0, 0, 0, { 0 } }, 0, 0, 0, 0, 0, 0 };
+/* kl / kgen: us_lt(b1) of the begin and the us[] generation it was made in (us_gen: every change of us[]), for the
+ * begin a candidate runs at its first bytes after all: no second search while us[] is the one searched. */
+static struct { int u, same; uint32_t got, total; pvr_hash_t hs; uint32_t b0, b1, bytes, rrw, rrh, psm; int kl; uint32_t kgen; } xfer = { -1, 0, 0, 0, { 0, 0, 0, 0, { 0 } }, 0, 0, 0, 0, 0, 0, 0, 0 };
 static void tgt_invalidate_range(uint32_t b0, uint32_t b1);
 static int tgt_overlaps_range(uint32_t b0, uint32_t b1);
 /* any DT-bound view: DT_EACH walks all VIEW_MAX / 32 mask words per IMAGE upload (g67: ~37% of xfer_start's time, most
@@ -1029,7 +1124,7 @@ static void xfer_begin(void) {
         }
     }
     if (cand >= 0 && dt_any()) DT_EACH(k) if (views[k].tbp0 < n1 && dbp < views[k].tbp0 + views[k].blocks) { cand = -1; break; }
-    if (cand >= 0 && !tgt_overlaps_range(dbp, n1)) { xfer.u = cand; xfer.same = 1; xfer.got = 0; xfer.total = bytes; return; }
+    if (cand >= 0 && !tgt_overlaps_range(dbp, n1)) { xfer.u = cand; xfer.same = 1; xfer.got = 0; xfer.total = bytes; xfer.kl = kl; xfer.kgen = us_gen; return; }
     xfer_start(kl);
 }
 static void xfer_feed(const void *p, uint32_t n) {
@@ -1037,21 +1132,25 @@ static void xfer_feed(const void *p, uint32_t n) {
     if (n > xfer.total - xfer.got) n = xfer.total - xfer.got;
     if (!xfer.got) {
         const pvn_blk_t *B = NULL; const uint8_t *ba = NULL; uint32_t i = 0, j = 0;
-        const int id = inl_identify(xfer.total, p, n, &B, &ba, &i, &j);   /* may open the window (lw) */
+        const int fast = xfer.same ? inl_fast(&upl[xfer.u], (const uint8_t *)p, &i, &j) : -1;
+        const int id = fast >= 0 ? fast : inl_identify(xfer.total, p, n, &B, &ba, &i, &j);   /* may open the window (lw) */
         int done = 0;
+        if (fast > 0) ba = ictx.ba;
         if (xfer.same) {
             const upl_t *O = &upl[xfer.u];
-            if (id && inl_same(O, B, ba, i, j)) {   /* identical re-upload: nothing changes (counted as a park reuse) */
+            if (id && (fast > 0 ? inl_same_recs(O, ba, i, O->nr) : inl_same(O, B, ba, i, j))) {   /* identical re-upload: nothing changes (counted as a park reuse) */
                 TS.inl++; TS.inl_bytes += O->bytes;
                 if (O->vram) { TS.inl_reuse++; TS.inl_reuse_bytes += O->vbytes; }
                 xfer.u = -1; xfer.same = 0;
                 done = 1;
             } else {
-                xfer_start(-1);
+                xfer_start(xfer.kgen == us_gen ? xfer.kl : -1);
                 done = xfer.u < 0;
             }
         }
-        if (!done && id) { inl_attach(&upl[xfer.u], B, ba, i, j); xfer.u = -1; dirty = 1; done = 1; }
+        if (!done && id && fast > 0 && !(B = ictx_blk())) { ictx.stub = NULL; TS.inl_bad++; done = -1; }   /* (not that block: unidentified) */
+        if (!done && id) { inl_attach(&upl[xfer.u], B, ba, i, j, p); xfer.u = -1; dirty = 1; done = 1; }
+        if (done < 0) done = 0;
         lw.n = 0;                                            /* the window ends with this call */
         if (done) return;
     }
