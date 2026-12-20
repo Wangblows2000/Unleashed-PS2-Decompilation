@@ -674,3 +674,4 @@
 004ED160  void-ret C: r0 rewritten after the last jsr; address in data (indirect callers) (gameplay/t103_func_004ED160.cpp)
 004FE310  void-ret C: r0 rewritten after the last jsr; address in data (indirect callers) (gameplay/PS2Skeleton_vfunc01_004FE310.cpp)
 0053C430  void-ret C: r0 rewritten after the last jsr; address in data (indirect callers) (gameplay/p5_func_0053C430.cpp)
+003D32F0  void-ret C: r0 rewritten after the last jsr; address in data (indirect callers) (gameplay/s12c_func_003D32F0.cpp) [b197p link]
