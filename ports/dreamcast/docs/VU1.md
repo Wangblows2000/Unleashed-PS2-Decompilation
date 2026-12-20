@@ -1744,6 +1744,32 @@ and the Makefile has `GAME_WRAPS += func_00523060 func_0052CF60`.
 - meshview_0d does not apply: it links neither dc_sd.c nor the SD handlers this path calls. The real gs_pvr.c is
   reached only in a game build.
 
+### Kernel pairing and vertex pipelining (2026-12-20, ws-kern; exact)
+- Flycast's cycle model (core/hw/sh4/sh4_cycles.cpp) is the SH-4's dual issue without latencies: an instruction is free
+  when it follows one of another group (FE / LS / EX / BR; MT pairs with anything; CO never), else 1 cycle; plus 5 cycles
+  for each of a block's first 3 memory operations (MMU on). tests/vu1 has no tool for it; the scratch script used here
+  walks a path through `objdump -d` with that rule (cycles per block) and agreed with the measured ns per vertex.
+- SD_NC (dc_sd_nc_*), VU1N_P2S (vu1n_p2_S2 / S1; VU1N_P2 keeps the other variants) and SD_P2V (dc_sd_p2_PIv / Pv; SD_P2
+  keeps PI / P): every FE instruction beside an LS / EX / MT one where the code has one; one block with memory
+  operations per vertex (the stores of vertex i after the back edge, kept in registers; P2S / P2V: the whole second
+  half of vertex k - 1 after the transform of vertex k, which runs in the XF bank); FDIV issued as soon as w exists and
+  the |w| < FMIN guard applied to its result afterwards (the division is unconditional: FPSCR enables are 0); P2S /
+  P2V keep FPSCR.SZ = 1 in the loop (record written as T Q / S Z / X Y pairs, single moves through FPUL) and clamp
+  the fog word in integers (as VU1N_P2 did).  Same float operations with the same operands per value.
+- Every FMOV pair is on an 8-byte boundary (K / KP / c, VU memory, skin records, ta_ivb / sd_iv); the 4-byte aligned
+  VIF streams (pos, uv, colour) are read with MOV.L / FMOV.S only.  Hardware raises an address error on a misaligned
+  pair, Flycast does not.
+- P2S takes a guard-band exit after the next vertex's skin: one more N record (index <= n - 1) than before.
+- Checks: old vs new kernels linked in one ELF on random batches (|w| < FMIN, guard-band exits, fog beyond both
+  clamps, odd stream alignment): nc 8000, p2s 5000, sd_p2 iv 6000 batches, 0 differing.  sdviewta hashes dr d6959ea7,
+  corpus d2698325, corpus_nc 4111b28a, dr_bf 8ca59993, asm == C 0, sd-off 0; host sdtest / sdtest_ta pass.
+- Measured (flycast, kernel alone, ns per vertex | ns per call): nc PIv 466 -> 340 | 286 -> 360; p2 S2 982 -> 817,
+  S1 790 -> 641 | ~490 -> ~560; sd_p2 PIv 576 -> 462, Pv 556 -> 460 | 485 -> 533 / 581.  sdviewta asm ns/v: dr 4038 ->
+  3887, corpus 2532 -> 2384, corpus_nc 2754 -> 2630, dr_bf 4135 -> 3985.  Not measured: the game (DR PROF), hardware.
+- Hardware only (no latency or cache model in Flycast): FDIV's 12 cycles now overlap independent work; lanes are
+  interleaved so that an operand is 3 cycles old where the order allows.  No PREF / MOVCA added.
+- Not done: dc_sd_match_p (201 of its 305 instructions are EX, which do not pair with each other: fewer calls or fewer
+  checks, not scheduling); vu1n_ta_iv_s (already paired); VU1N_P3; SD_P2 PI / P and SD_NCF.
 ## Size
 - b5 -> b6: +380 KB in the lead build. Cause: the static entry labels (correctness: MSCNT E+2, BAL/JALR returns, JR
   targets, fall-through; b5 translation in vu1bench: 15 of 364 cases abort on dispatch miss) multiplied by a code-shape

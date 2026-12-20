@@ -306,8 +306,319 @@
 .endm
 	SD_P2 _dc_sd_p2_PI, 1
 	SD_P2 _dc_sd_p2_P, 0
-	SD_P2 _dc_sd_p2_PIv, 1, 1
-	SD_P2 _dc_sd_p2_Pv, 0, 1
+! ---- Compact-packet prelit pass, software-pipelined (dc_sd_p2_PIv / dc_sd_p2_Pv; SD_P2's operations per value with
+! its operands, the packet and h[] equal), as native_sh4.s VU1N_P2S.  Per iteration, one flycast block:
+!   X(k)   (XF bank): pos of vertex k (through FPUL: the stream is 4-byte aligned), clip = MVP * (pos, 1), FDIV;
+!          lag 1: the colour word of vertex k - 1 into its record (out, after the add);
+!   F(k-1) (FR bank): vertex k - 1 from its clip / Q: ST, screen, fog, FTOI4, backface, the record as T Q / S Z /
+!          X Y pairs (FPSCR.SZ = 1 in the whole loop); fog word clamped to [0, 4080] in integers (= SD_P2's float
+!          clamp to [0, 255] before FTOI4: x 16 is exact, FTRC saturates, NaN -> 0 both ways);
+!   T(k):  clip and Q of vertex k into the FR bank, then the guard |w| < FMIN (it replaces Q: the division is
+!          unconditional, FPSCR enables are 0).
+! Registers: XF bank: pos fr8 fr9 fr0, clip x y dr4, z w dr2, Q fr13.  FR bank: fr0-3 clip / screen, dr4 uv then S and
+!   the Z word, the X Y words, backface terms; dr6 the constant pair; fr8 T, fr9 Q (then backface terms); fr10 cull
+!   sign, fr11 fog, dr12 b0 b1, dr14 a0 a1.  r1 mask, r3 fog word, r4 col, r5 K, r6 pos, r7 out (vertex k - 1 after X(k)),
+!   r8 count, r9 uv, r10 a2 bits, r11 b2 bits, r12 K cursor, r13 0x8000, r14 4080.
+.macro SDPX uv16, lag
+	frchg
+	mov.l	@r6+,r0
+	add	#32,r7
+	mov.l	@r6+,r3
+	mov	r5,r12
+	lds	r0,fpul
+	add	#16,r12
+	fsts	fpul,fr8
+	fmov	@r12+,dr4
+	lds	r3,fpul
+	fmul	fr8,fr4
+	fsts	fpul,fr9
+	fmul	fr8,fr5
+	mov.l	@r6+,r0
+	fmov	@r12+,dr6
+	fmul	fr9,fr6
+	lds	r0,fpul
+	fmul	fr9,fr7
+	fsts	fpul,fr0
+	fmov	@r12+,dr10
+	fmul	fr0,fr10
+	fmov	@r12+,dr12
+	fmul	fr0,fr11
+	fmov	@r12+,dr2
+	fadd	fr6,fr4
+	fmov	@r12+,dr14
+	fadd	fr7,fr5
+	fmov	@r12+,dr6
+	fmul	fr8,fr2
+.if \lag
+	mov.l	@r4+,r0
+.endif
+	fmul	fr8,fr3
+.if \lag
+	mov.l	r0,@(24,r7)
+.endif
+	fadd	fr10,fr4
+	fadd	fr11,fr5
+	fmov	@r12+,dr10
+	fmul	fr9,fr14
+	fmul	fr9,fr15
+	fadd	fr12,fr4
+	fadd	fr13,fr5
+	fldi1	fr13
+	fmul	fr0,fr6
+	fmul	fr0,fr7
+	fadd	fr14,fr2
+	fadd	fr15,fr3
+	fadd	fr6,fr2
+	fadd	fr7,fr3
+	fadd	fr10,fr2
+	fadd	fr11,fr3
+	fdiv	fr3,fr13
+	frchg
+.endm
+.macro SDPF uv16, xfer
+	! ---- uv (PI: ITOF12); ST = (uv * VF25 + VF24) * Q; screen x y; T beside Q, the record's T Q
+.if \uv16
+	mov.w	@r9+,r0
+	mov.w	@r9+,r2
+	lds	r0,fpul
+	float	fpul,fr4
+	lds	r2,fpul
+	float	fpul,fr5
+	fmov	@r5,dr6
+	fmul	fr6,fr4
+	mov	r10,r11
+	fmul	fr6,fr5
+.else
+	mov.l	@r9+,r0
+	mov.l	@r9+,r2
+	lds	r0,fpul
+	fsts	fpul,fr4
+	lds	r2,fpul
+	fsts	fpul,fr5
+	mov	r10,r11
+.endif
+	fmov	@r12+,dr6
+	fmul	fr6,fr4
+	fadd	fr7,fr4
+	fmov	@r12+,dr6
+	fmul	fr6,fr5
+	fneg	fr10
+	fadd	fr7,fr5
+	fmov	@r12+,dr6
+	fmul	fr9,fr4
+	fmul	fr9,fr5
+	fmul	fr6,fr0
+	flds	fr5,fpul
+	fmul	fr9,fr0
+	fsts	fpul,fr8
+	fadd	fr7,fr0
+	fmov	@r12+,dr6
+	fmul	fr6,fr1
+	fmov	dr8,@r7
+	fmul	fr9,fr1
+	add	#24,r12
+	fadd	fr7,fr1
+	! ---- screen z; fog = K38 + K37 * Q (fr11)
+	fmov	@r12+,dr6
+	fmul	fr7,fr2
+	fmul	fr9,fr2
+	fmov	@r12+,dr6
+	fadd	fr6,fr2
+	flds	fr7,fpul
+	fsts	fpul,fr11
+	fmul	fr9,fr11
+	fmov	@r12+,dr6
+	fadd	fr6,fr11
+	fmov	@r12+,dr6
+	! ---- FTOI4 (FTRC: saturating): fog, z (its bits: a2), the record's S Z; x y, the record's X Y
+	fmul	fr6,fr11
+	flds	fr2,fpul
+	mov	#8,r0
+	fsts	fpul,fr5
+	fmul	fr6,fr5
+	sts	fpul,r10
+	ftrc	fr11,fpul
+	sts	fpul,r3
+	ftrc	fr5,fpul
+	fsts	fpul,fr5
+	cmp/pz	r3
+	fmov	dr4,@(r0,r7)
+	subc	r1,r1
+	fmov	dr0,dr4
+	and	r1,r3
+	fmul	fr6,fr4
+	sub	r14,r3
+	fmul	fr6,fr5
+	cmp/pl	r3
+	ftrc	fr4,fpul
+	movt	r1
+	fsts	fpul,fr4
+	ftrc	fr5,fpul
+	fsts	fpul,fr5
+	add	#-1,r1
+	mov	#16,r0
+	fmov	dr4,@(r0,r7)
+	and	r1,r3
+	! ---- backface: t = ((a0 - b0) * (y - b1) - (x - b0) * (a1 - b1)) * cullsign, ADC when t >= FMIN; history
+	fmov	dr14,dr4
+	fsub	fr12,fr4
+	add	r14,r3
+	fsub	fr13,fr5
+	fmov	dr0,dr8
+	fsub	fr12,fr8
+	fsub	fr13,fr9
+	fmov	dr14,dr12
+	fmul	fr9,fr4
+	fmov	dr0,dr14
+	fmul	fr5,fr8
+.if \xfer
+	fmov	xd4,dr0
+.endif
+	fsub	fr8,fr4
+.if \xfer
+	fmov	xd2,dr2
+.endif
+	fmul	fr10,fr4
+.if \xfer
+	fmov	xd12,dr8
+.endif
+	fcmp/gt	fr4,fr7
+	movt	r1
+.if \xfer
+	fmov	dr2,dr4
+.endif
+	add	#-1,r1
+.if \xfer
+	fabs	fr5
+.endif
+	and	r13,r1
+.if \xfer
+	mov	#8,r0
+	fmov	@(r0,r5),dr6
+.endif
+	or	r1,r3
+	mov.l	r3,@(28,r7)
+.if \xfer
+	fcmp/gt	fr5,fr6
+.endif
+.endm
+.macro SDPRARE back
+	mov.l	@(4,r5),r0
+	lds	r0,fpul
+	fsts	fpul,fr9
+	flds	fr3,fpul
+	sts	fpul,r1
+	cmp/pz	r1
+	bt	\back
+	bra	\back
+	fneg	fr9
+.endm
+.macro SDPT
+	fmov	xd4,dr0
+	fmov	xd2,dr2
+	mov	#8,r0
+	fmov	xd12,dr8
+	fmov	@(r0,r5),dr6
+	fmov	dr2,dr4
+	fabs	fr5
+	fcmp/gt	fr5,fr6
+.endm
+.macro SD_P2V name, uv16
+	.text
+	.align 5
+	.global \name
+\name:
+	mov.l	r8,@-r15
+	mov.l	r9,@-r15
+	mov.l	r10,@-r15
+	mov.l	r11,@-r15
+	mov.l	r12,@-r15
+	mov.l	r13,@-r15
+	mov.l	r14,@-r15
+	fmov.s	fr12,@-r15
+	fmov.s	fr13,@-r15
+	fmov.s	fr14,@-r15
+	fmov.s	fr15,@-r15
+	mov.l	r4,@-r15
+	mov.l	@r4,r5
+	mov.l	@(4,r4),r6
+	mov.l	@(8,r4),r9
+	mov.l	@(12,r4),r7
+	mov.l	@(16,r4),r8
+	mov.l	@(20,r4),r1
+	add	#32,r4
+	fmov.s	@r4+,fr14
+	fmov.s	@r4+,fr15
+	mov.l	@r4+,r10
+	fmov.s	@r4+,fr12
+	fmov.s	@r4+,fr13
+	mov.l	@r4+,r11
+	fmov.s	@r4+,fr10
+	mov	r1,r4
+	mov	#-128,r13
+	shll8	r13
+	extu.w	r13,r13
+	mov	#-1,r14
+	extu.b	r14,r14
+	shll2	r14
+	shll2	r14
+	add	#-64,r7
+	fschg
+	SDPX	\uv16, 0
+	SDPT
+	bf	.Lb0\@
+	SDPRARE	.Lb0\@
+.Lb0\@:
+	dt	r8
+	bf	.Ltop\@
+	bra	.Llast\@
+	nop
+.Ltop\@:
+	SDPX	\uv16, 1
+	SDPF	\uv16, 1
+	bt	.Lr1\@
+.Lb1\@:
+	dt	r8
+	bt	.Llast\@
+	bra	.Ltop\@
+	nop
+.Lr1\@:
+	SDPRARE	.Lb1\@
+.Llast\@:
+	mov	r5,r12
+	add	#80,r12
+	add	#32,r7
+	mov.l	@r4+,r0
+	mov.l	r0,@(24,r7)
+	SDPF	\uv16, 0
+	fschg
+	mov.l	@(4,r7),r0
+	mov.l	@r15,r1
+	add	#64,r1
+	mov.l	r0,@-r1
+	fmov.s	fr10,@-r1
+	mov.l	r11,@-r1
+	fmov.s	fr13,@-r1
+	fmov.s	fr12,@-r1
+	mov.l	r10,@-r1
+	fmov.s	fr15,@-r1
+	fmov.s	fr14,@-r1
+	add	#4,r15
+	fmov.s	@r15+,fr15
+	fmov.s	@r15+,fr14
+	fmov.s	@r15+,fr13
+	fmov.s	@r15+,fr12
+	mov.l	@r15+,r14
+	mov.l	@r15+,r13
+	mov.l	@r15+,r12
+	mov.l	@r15+,r11
+	mov.l	@r15+,r10
+	mov.l	@r15+,r9
+	rts
+	mov.l	@r15+,r8
+.endm
+	SD_P2V _dc_sd_p2_PIv, 1
+	SD_P2V _dc_sd_p2_Pv, 0
 ! No-clip prelit batch (6acba9e3 / c515657b, dc_vu1_native2.c nc_batch with sb): per vertex the input written to VU
 ! memory as the UNPACKs write it (pos x y z 0; RGBA bytes zero-extended; uv V2-16 sign-extended / V2-32, lanes 2 3 = 0)
 ! and the packet: c = MVP * (pos, 1) (lanes in pairs, ((k0 x + k1 y) + k2 z) + k3), Q = 1 / c.w (VU DIV), RGBAQ = the
