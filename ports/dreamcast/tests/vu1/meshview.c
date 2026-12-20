@@ -224,6 +224,7 @@ static uint32_t prog_calls(void) { uint32_t c = 0; for (int k = 0; k < DC_VU1_MA
 
 int main(int argc, char **argv) {
     (void)argc; (void)argv;
+    __builtin_sh_set_fpscr(__builtin_sh_get_fpscr() | 1u | (1u << 18));   /* the game's FPSCR (src/main.c): the fused strip join runs */
     dc_gs_pvr_init();
     pvr_set_bg_color(0.0f, 0.0f, 0.0f);
     gspriv[0x80 >> 3] = (2559ull << 32) | (447ull << 44) | (3ull << 23);   /* DISPLAY1 640 x 448 */

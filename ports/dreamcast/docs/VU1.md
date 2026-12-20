@@ -1444,6 +1444,9 @@ nor dual issue.
   sequence, registers after sync, memory, counters equal); meshrun -N corpus_nc / corpus_em against the reference
   interpreter 0 mismatching runs (every register). SH-4 flycast sdviewta with the game's FPSCR and 128-entry chunks:
   output hash (GIF, registers, VU memory, TA) equal to the previous tree on corpus_nc and dr, asm == C, sd-off 0.
+  Real gs_pvr.c: meshview_0d (`make -f tests/vu1/sh4.mk MV_VARS=d MV_MODELS=0 MVXF=-DGS_PVR_VUSTATS meshview`, game
+  FPSCR): direct vs GS parser 114 meshes x 2, 67,762 entries, 0 differing words, depth fit / VU1 state equal, with
+  1,399 of 3,345 joins fused (the rest: untextured mode 0 or ADC packets). "GS-PVR VU:" line: `next joined N (fused M)`.
 - Measured (sdviewta, flycast, ns per vertex, SD assembly path): corpus_nc 2967 -> 2936, dr 4449 -> 4390; the per-code
   path (not the game's for these programs) 3592 -> 3709 / 6176 -> 6263. In-game DR: not measured (Deck link down).
 

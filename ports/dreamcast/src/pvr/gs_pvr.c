@@ -134,7 +134,7 @@ static struct {
 /* VU1 direct path counters (report line GS-PVR VU): begin refusals by reason, accepted begins, dirty at begin, next(),
  * PRIM writes that change only the primitive type (bits 0-2) and of those the ones kept without a rebuild (PRIMSW) */
 #ifdef GS_PVR_VUSTATS
-static struct { unsigned r_tag, r_room, r_zhaz, r_off, r_amin, b_strip, b_fan, d_strip, d_fan, n_ok, n_ref, primty, memo; } VS;
+static struct { unsigned r_tag, r_room, r_zhaz, r_off, r_amin, b_strip, b_fan, d_strip, d_fan, n_ok, n_ref, n_fuse, primty, memo; } VS;
 #define VSC(x) (VS.x++)
 #define VSA(x, n) (VS.x += (n))
 #else
@@ -2525,7 +2525,7 @@ int gs_pvr_vu_fuse_done(dc_vu1_ta_t *k, uint32_t n) {
         }
     }
     if (k->pre == 3 && k->last) k->last[0] = PVR_CMD_VERTEX_EOL;   /* the tag's prim_reset: the previous packet's strip */
-    vb.nv += n; VSC(n_ok);
+    vb.nv += n; VSC(n_ok); VSC(n_fuse);
     return 1;
 }
 uint32_t *gs_pvr_vu_grow(dc_vu1_ta_t *k) {
@@ -2741,9 +2741,9 @@ void dc_gs_pvr_report(void) {
     dc_gfx_report();
 #ifdef GS_PVR_VUSTATS
     printf("GS-PVR VU: begin refused tag %u room %u zhazard %u off-target %u amin %u | begin strip %u fan %u, dirty at begin "
-           "strip %u fan %u | next joined %u refused %u | PRIM type-only writes %u, states replayed %u\n",
-           VS.r_tag, VS.r_room, VS.r_zhaz, VS.r_off, VS.r_amin, VS.b_strip, VS.b_fan, VS.d_strip, VS.d_fan, VS.n_ok, VS.n_ref,
-           VS.primty, VS.memo);
+           "strip %u fan %u | next joined %u (fused %u) refused %u | PRIM type-only writes %u, states replayed %u\n",
+           VS.r_tag, VS.r_room, VS.r_zhaz, VS.r_off, VS.r_amin, VS.b_strip, VS.b_fan, VS.d_strip, VS.d_fan, VS.n_ok, VS.n_fuse,
+           VS.n_ref, VS.primty, VS.memo);
 #endif
 #endif /* !DC_NOSTATS */
 }
