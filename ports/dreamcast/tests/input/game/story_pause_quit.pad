@@ -1,0 +1,28 @@
+# Pause menu -> Quit in stg011 (PauseMenu_ConfirmSelection case 2: func_000EFA20(.., 1) + 'select' motion), then A
+# probes in case a confirmation window is up but not drawn (story_pause.pad: Restart left the pause screen up).
+# Expected (original): the stage is left (mode != 4) to the world map / town. docs/STORY_PATH.md.
+#   python3 tools/input/run_script.py tests/input/game/story_pause_quit.pad GDI --out build-story/run_quit --wall 10800 --png-every 1200
+include common/new_game_to_stage1.pad
+press_until A serial /AICA-ADXT: ADXT .*C_TALK.*\.ADX go/ every 90 timeout 3600
+mark story: first Chip prompt
+wait 300
+press A 20 160
+press A 20 160
+mark pause: open (quit)
+press START 20 0
+wait 600
+press DOWN 20 60
+press DOWN 20 60
+png quit_cursor2
+press A 20 0
+mark pause: quit selected
+wait 1200
+png quit_after_1200
+mark pause: probe A
+press_until A mem 0x0087099C != 4 every 120 timeout 2400
+mark pause: stage left
+wait 1200
+png quit_left_a
+wait 2400
+png quit_left_b
+end

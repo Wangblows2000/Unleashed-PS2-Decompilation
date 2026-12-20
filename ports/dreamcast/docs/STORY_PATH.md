@@ -18,3 +18,8 @@ Classes: PASS, FAULT (symbolized), softlock, black screen, wrong behaviour (vers
 | step | pad | build | result | notes |
 |---|---|---|---|---|
 | new game -> movie (waited out, no cutskip) -> Chip talk (A) -> stg011 start -> first Chip prompt (V_014) | story_tutorial_clear.pad | b197p (laptop) | PASS to the first prompt; run stopped (laptop at 2.5 fields/s) | rendering OK at stage start (field_018000.png); ms/update: movie 16.9, Chip talk 44.7, stg011 start 96.6-116.0 (b197p) |
+| title -> Options: language change/cancel, sound apply, vibration apply -> MAutoSave -> title | options.pad | b197p (laptop) | PASS | DC prompts correct (D-pad Select, A Accept, B Back); row labels blurred to unreadable (UI texture compression; HANDOFF b170 note), opt_list.png |
+| new game -> movie skipped (Start, cutskip) -> Chip talk (A) -> stg011 -> first Chip prompt | story_pause.pad | b199p (laptop) | PASS | movie skip 148 fields; Chip talk 41.8, stg011 99.0-111.1 ms/update |
+| stg011 pause (Start) | story_pause.pad | b199p (laptop) | WRONG: only the blur and the top/bottom frame are drawn, no items, title or prompts; no HUD in the stage either | pause_open.png, pause_cursor0.png; pvr_mem out-of-memory lines at stage load (field 6800); pause 89.3 ms/update |
+| pause -> Continue (A on item 0) | story_pause.pad | b199p (laptop) | PASS | frame closes, play resumes (pause_continued.png) |
+| pause -> Down -> A (Restart, item 1) | story_pause.pad | b199p (laptop) | SOFTLOCK: pause screen stays, no reload in 3600 fields while the game keeps updating (82.7 ms/update, ms_state 8) | ConfirmSelection case 1 plays the so_pause_index02 'select' motion; with the item scenes not present it likely never ends. field_012000.png |
