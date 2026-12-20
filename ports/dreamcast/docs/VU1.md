@@ -2042,6 +2042,15 @@ and the Makefile has `GAME_WRAPS += func_00523060 func_0052CF60`.
     3017 of the 6000 batches through PI0 and the caller's F word, 0 differing.
   - Left, exact but not done: the input copy written lazily (needs a flush at the end of a VIF1 transfer: the streams
     are game memory), a fogless variant, the wrapper in assembly (5 of its 8 blocks are call or result boundaries).
+- sd_c7a466da / sd_d8dd38e2 (dc_sd.c sd_prelit inlined; b196p late DR 2.1 %): sd_fast, the compact path alone (no
+  guess, direct TA on, strip NLOOP n >= 3, no cached constant under the packet, VF16's guard-band words equal to the
+  last batch's that passed gb_ok in K[29 31 33]); every check accumulated without a branch (an asm barrier per term:
+  gcc otherwise splits the OR into branches and spills it), then the sphere test, the pass (static argument block),
+  sd_prelit's compact decisions.  Anything else is sd_prelit's from the start (sd_slow_PI / P, noinline), a vertex
+  outside with the compact attempt skipped.  fcost per batch on the taken path (callees not counted): 667 cycles, 22
+  blocks, 321 memory operations -> 484, 15, 219.  sdviewta hashes unchanged (dr 05aaa055, corpus 3676f8f6, corpus_nc
+  63b5b7a5, dr_bf d871c621, corpus_em 284c98f6), asm == C 0, sd-off 0; asm ns/v dr 3968, corpus 2295, corpus_nc 2656,
+  dr_bf 4179, corpus_em 3093.  meshview_0ds corpus_nc / dr 0 differing.
 - Not done: dc_sd_match_p (201 of its 305 instructions are EX, which do not pair with each other: fewer calls or fewer
   checks, not scheduling); vu1n_ta_iv_s (already paired); the other VU1N_P3 variants.
 ## Size
