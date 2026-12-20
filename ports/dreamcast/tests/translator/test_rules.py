@@ -972,6 +972,20 @@ try:
                           '    ld ra, 0x10(sp)\n    j func_00200100\n    addiu sp, sp, 0x20\n}\n')
     mips2c.translate_file(srct, dstt); t = [l for l in open(dstt).read().splitlines() if '&func_00200100' in l]
     check('E2: tail call after a call passes no leftovers', bool(t) and '((u32 (*)(void))&func_00200100)()' in t[0], t)
+    # E1 guard: own code reads t2 after the first call without writing it (hand-written asm) -> the whole unit keeps the
+    # may-def rule (t0-t3 / f12-f19 still passed); an ldr / ldl pair into a1 after a call is a definition, no such read
+    for nm_, mid, key in (('func_00100900', '    addu v1, t2, zero\n', 'g'), ('func_00100A00', '    ldr a1, 0x8(sp)\n    ldl a1, 0xF(sp)\n', 'p')):
+        srcg = os.path.join(tmp, nm_ + '.cpp'); dstg = os.path.join(tmp, nm_ + '_o.cpp')
+        open(srcg, 'w').write('#include "common.h"\nextern "C" void func_00200000(void);\nextern "C" void func_00200100(void);\n'
+                              f'extern "C" asm void {nm_}(void) {{\n    addiu sp, sp, -0x20\n    sd ra, 0x10(sp)\n    jal func_00200000\n    nop\n'
+                              + mid + '    jal func_00200100\n    nop\n    ld ra, 0x10(sp)\n    jr ra\n    addiu sp, sp, 0x20\n}\n')
+        mips2c.E1X.clear(); mips2c.translate_file(srcg, dstg); g = [l for l in open(dstg).read().splitlines() if '&func_00200100' in l]
+        if key == 'g':
+            check('E1 guard: a unit that reads an argument register after a call keeps the may-def rule',
+                  nm_ in mips2c.E1X and bool(g) and 'f19' in g[0] and g[0].count(XI) == 4, (dict(mips2c.E1X), g))
+        else:
+            check('E1 guard: ldr / ldl pair after a call is a definition (unit stays in E1, a1 passed)',
+                  nm_ not in mips2c.E1X and bool(g) and '(u32 (*)(u32, u32))&func_00200100)' in g[0] and '(u32)r_a1' in g[0], (dict(mips2c.E1X), g))
     mips2c.OWNIN = {}
     src = os.path.join(tmp, 'func_00100500.cpp'); dst = os.path.join(tmp, 'o2.cpp'); mips2c.translate_file(src, dst)
     o = [l for l in open(dst).read().splitlines() if '&func_00200100' in l]

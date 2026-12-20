@@ -2401,3 +2401,49 @@ Tests: tests/translator/test_rules.py section 18 runs mwabi on a host unit:
   get none.
 - Host g++ runs the output and reads the vptrs `854d20 800020 800030 800030 800030`.
 - With the b143 mwabi: 2 failures (all vptrs 0). With the fix: PASS.
+
+## 42. Argument registers held across a call (`tools/mips2c.py` E1 / E2 guard `E1X`, `tools/audit/e1_held.py`, 2026-12-20)
+
+E1 / E2 (mips2c `x_analyse`): after any call a0-a3 t0-t3 f12-f19 are leftovers and are no longer forwarded to later
+callees, unless the function's own code reads the register later or the next callee's own code reads it at entry
+(may-def file column 3). That is the EE convention, which MWCC / GCC output follows; hand-written asm need not.
+
+Static scan, per translated body, on the same analysis the rule uses: a call after which the body's OWN code reads an
+argument register without writing it first (own liveness at the return point; an adjacent `ldr`/`ldl` or `lwr`/`lwl`
+pair into one register is a definition, as in argmask) means the unit relies on a callee leaving that register alone.
+mips2c does this for every unit it translates and keeps such a unit out of E1 / E2 entirely (may-def rule only, the
+b189 behaviour, at every call site of that unit); nothing is listed by hand. `tools/audit/e1_held.py` prints the list.
+
+Result over all 11,825 translated units of the b172 link (decomp asm fallbacks and bin2asm units, SDK code included;
+argmask of this tree): 17 units. Before the pair rule the scan showed 122; the other 105 were MWCC units reading an
+8-byte SquirrelObject with `ldr a1 / ldl a1` after a call.
+
+| unit | callee (registers its caller reads afterwards) |
+|---|---|
+| clOneFileSp_SqAt | func_002E4660 (a1); jalr (a1); func_000D6BF0 (a1) |
+| func_00106950 | func_00106950 (a0,a1,a2,a3,t0,t1,t2,t3); func_000FF320 (t0,t1,t2,t3); func_000FF120 (t0,t1,t2,t3); func_00100AD0 (t0,t1,t2,t3); func_00106390 (t0,t1,t2,t3); func_00106090 (t0,t1,t2,t3) ... |
+| func_0016C100 | jalr (a1) |
+| func_00368010 | func_00420340 (a1,a2,a3,t0) |
+| func_003B39B0 | func_00364F90 (a2); func_003654E0 (a2); func_003653E0 (a2); jalr (a1,a2); func_003DF3A0 (a1,a2); func_003E4B70 (a2) ... |
+| func_00501EA0 | func_00501CA0 (t1) |
+| func_0052FD70 | func_0052FD30 (a0,a2,a3); func_0052FCB0 (a0,a2,a3) |
+| func_00546DE0 | func_00546D90 (a3) |
+| func_0059AC20 | func_0059A9C0 (a0,a2) |
+| func_005A7950 | func_005A7570 (a3,t0) |
+| func_005A79C0 | func_005A77F0 (t2) |
+| func_005B3F70 | func_005B6DE8 (t3) |
+| func_0061BD00 | func_0061BCC0 (a1) |
+| func_00655AC0 | func_00655A80 (a1) |
+| func_006B0140 | func_006AB9A8 (a0) |
+| func_006B94E0 | func_006B72B0 (a0) |
+| func_006BAFD8 | func_006B72B0 (a0) |
+
+Known among them: func_005B3F70 -> the VU0 leaf func_005B6DE8 (section 35 keeps v0 over the same leaf); func_003B39B0
+is a section 27b force_bin row; func_00106950 holds a computed `jr v0` (the scan gives a computed jump every label as
+successor, so its rows may be path artefacts). The other rows were not inspected one by one: the guard does not
+depend on why a unit is listed.
+Not covered by the guard: a unit that holds a register across a call without reading it itself and hands it to a
+callee that only forwards it (the test at a call site is the callee's own entry reads). The scan cannot see that case.
+Rerun after a link: `MIPS2C_MASKS=build/game/argmask_eff.txt MIPS2C_MAYDEF=build/game/maydef.txt
+MIPS2C_FUNCS=build/game/funcaddrs.txt MIPS2C_INLINE=build/game/inline.txt MIPS2C_ARGSP=sel MIPS2C_TRACE=0 python3
+tools/audit/e1_held.py` (about 15 minutes on the laptop).

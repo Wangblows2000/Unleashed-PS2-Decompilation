@@ -1002,6 +1002,8 @@ XKILL = bool(os.environ.get('MIPS2C_MAYDEF'))   # gamelink always sets it (argma
 XSAVE = True
 MAYDEF = {}       # func -> 16-bit may-def mask of ARGR (argmask CLOBBER summaries); missing = AFULL
 OWNIN = {}        # func / `slot<N>` -> ARGR bits its own code reads at entry (argmask column 3); missing = AFULL (E1)
+XPAIR = {'ldr': ('ldl', 7), 'ldl': ('ldr', -7), 'lwr': ('lwl', 3), 'lwl': ('lwr', -3)}   # second op, its offset - first's
+E1X = {}         # function -> [(callee, ARGR bits its own code reads after that call)]: units kept out of E1
 XBASE = 0x30F     # a0-a3 f12 f13: always passed to a vtable-slot callee (register arguments, no cost)
 if os.environ.get('MIPS2C_MAYDEF'):   # argmask_x.py ARGMASK_MAYDEF_OUT (same bit order: a0-a3 t0-t3 f12-f19)
     MAYDEF = {l.split()[0]: int(l.split()[1], 16) for l in open(os.environ['MIPS2C_MAYDEF']) if l.strip() and not l.startswith('slot')}
@@ -1098,7 +1100,7 @@ def x_calluse(body, i, lab):
     sl = x_vslot(body, i)
     return AFULL if sl is None or f'slot{sl}' not in OWNIN else XBASE | OWNIN[f'slot{sl}']
 
-def x_analyse(body, jt, ret_float):
+def x_analyse(body, jt, ret_float, name=None):
     """-> (kill[i], stale[i]) for call instructions i (jal/jalr): kill = ARGR bits the call leaves as leftovers,
     stale = ARGR bits that hold a previous callee's leftover on every path at the call (unspecified / dropped args)."""
     n = len(body); succ, dslot = x_cfg(body, jt)
@@ -1112,6 +1114,15 @@ def x_analyse(body, jt, ret_float):
         if mn in ('jal', 'j'): continue                     # call / tail: argument reads are not the function's own
         if mn in ('jalr', 'jr'): use[i] = xregs(ops[-1]) if ops else 0; continue
         use[i], dfn[i] = x_use_def(mn, ops)
+        # first of an adjacent ldr/ldl (lwr/lwl) pair into one register: with the second a full definition, no read
+        # of the old value (argmask.py PAIR, ULD_L / ULD_R)
+        if mn in XPAIR and len(ops) == 2 and i + 1 < n and body[i + 1][0] == 'ins' and i not in dslot and i + 1 not in dslot:
+            m2, o2 = body[i + 1][1], body[i + 1][2]
+            ma = re.fullmatch(r'(-?(?:0x[0-9A-Fa-f]+|\d+))\((\w+)\)', ops[1].strip())
+            mb = re.fullmatch(r'(-?(?:0x[0-9A-Fa-f]+|\d+))\((\w+)\)', o2[1].strip()) if len(o2) == 2 else None
+            if (m2 == XPAIR[mn][0] and ma and mb and o2[0].strip() == ops[0].strip() and ma.group(2) == mb.group(2) != ops[0].strip()
+                    and num(mb.group(1)) - num(ma.group(1)) == XPAIR[mn][1]):
+                use[i] &= ~xregs(ops[0])
     # own liveness (backward, may): calls neither read nor write (the translation keeps every register over a call)
     live = [0] * n; work = list(range(n)); inw = [True] * n
     while work:
@@ -1126,14 +1137,21 @@ def x_analyse(body, jt, ret_float):
     # per call: bits 0-15 = leftovers by the may-def rule, bits 16-31 = leftovers by the EE convention (E1: every
     # argument register the function's own code does not read afterwards)
     lab = {b[1] for b in body if b[0] == 'label'}
-    calls = {}
+    calls = {}; held = []
     for d, i in dslot.items():
         b = body[i]
         if b[1] in ('jal', 'jalr'):
             tgt = b[2][0] if b[1] == 'jal' else None
             md = AFULL if tgt is None or tgt in PTMF else MAYDEF.get(NAME2F.get(tgt, tgt), AFULL)
             after = live[d + 1] if d + 1 < n else 0
+            if after & AFULL: held.append((tgt or 'jalr', after & AFULL))
             calls[i] = (d, (md & ~after) | ((AFULL & ~after) << 16))
+    # E1 guard: a body whose own code reads an argument register after a call without writing it first relies on the
+    # callee leaving that register alone: not compiler output (hand-written asm). Such a unit keeps the may-def rule
+    # only, at every site (E1X lists it: tools/audit/e1_held.py, docs/ABI_AUDIT.md section 42).
+    if held:
+        E1X[name] = held
+        calls = {i: (d, k & AFULL) for i, (d, k) in calls.items()}
     # staleness (forward, must; both rules at once): set by a call's kill, cleared by any (may-)definition
     TOP = -1; st = [TOP] * n
     if n: st[0] = 0
@@ -1630,7 +1648,7 @@ def translate_func(name, body, decls, ret_float):
     NARROW = NARROW[0] if NARROW else 0
     if name in WRET: NARROW &= ~sx_bit('v0')   # a tail call (`j G`, computed `jr`) returns G's u64 v0 through r_v0
     LUI_MUST, LUI_FACTS, LUI_AT = lui_states(body, jt, False) if FUNCS else ([0] * len(body), {}, [0] * len(body))
-    XK, XST = x_analyse(body, jt, ret_float) if XKILL else ({}, {})
+    XK, XST = x_analyse(body, jt, ret_float, name) if XKILL else ({}, {})
     def xsimple(j, mn, ops):   # entry-valued save dropped / its restore = the entry value (REVIEW.md X4)
         if j in XDROP: return ''
         if j in XREST:
