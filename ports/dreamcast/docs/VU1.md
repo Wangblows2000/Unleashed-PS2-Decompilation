@@ -1501,6 +1501,30 @@ nor dual issue.
   content check as expensive as the w pass (one dot product per vertex, ~5.5 vertices per DR batch), and mesh bounds
   live in the game's draw code (nncull), outside src/platform's VIF path.
 
+### Mesh-set cull at the NN draw loops (2026-12-20, ws-render; src/platform/dc_meshcull.c)
+- Where: rigid sub-objects are drawn mesh set by mesh set in func_00523640 (matrix palette; func_005239A0),
+  func_005327C0 (one matrix; func_00532A40) and func_00532C40 (one matrix; func_00532F30 = CStageChip via
+  func_000D9580 with flags 0x60). Each iteration calls the per-mesh reset func_00523900 / func_0052BEB0 (node status,
+  sub-object flags); non-zero = node hidden, the mesh set is skipped before material setup. The game's own mesh-set
+  cull (func_0052C270 -> 0x516560 -> 0x5160C0) exists only in 0x532C40 and only under draw flag 0x10, which the stage
+  does not pass (and which also changes the program selection: the dropped "nncull flag-0x10" trial).
+- What: `--wrap` of the three loops (context: object, sub-object, matrix) and the two resets. A mesh set whose sphere
+  {centre, radius} x its matrix is wholly outside the frustum gets the original reset with status | 1. Test =
+  func_005160C0's 0x10 case, natively: near / far (D_0089C794 / D_0089C790 and the projection's own, the wider range;
+  far carries DC_GFX_FAR_SCALE) and the four side planes of func_00528C40, recomputed from the projection matrix
+  D_0089C6E0 the draw multiplies with, the view centre and the clip rectangle (cached on those 24 words, compared
+  per mesh set). Radius x Gershgorin bound of the matrix stretch x 1.02 + 1e-4 (|x| + |y| + |z|).
+- Fallback to the uncut original: see the file header (projection form, orthographic, radius, primitive lists, repeat
+  pass, state mismatch). Not wrapped: skinned 0x5233A0, instanced 0x533680, 0x52CA90 palette variants.
+- Checks: tests/asm_c/test_meshcull.sh (th-meshcull): 400,000 cameras / matrices / spheres against an exact double
+  frustum (fovy 10..170 deg, inset and oversize rectangles, shear), culled => original 0x516560 == 0x10, outside by
+  the margin => culled; 60,000 loop runs, wrapped == original with the culled nodes hidden (call logs, globals pages,
+  v0); 21 negative controls. tests/asm_c/meshcull_bounds.py: all 37,797 rigid mesh sets of the disc's 8,362 models
+  contain their vertices. kos-cc -Wall -Werror -Wextra, no libcalls (FSQRT inline), disassembly read.
+- Makefile (lead): `GAME_WRAPS += func_00523640 func_005327C0 func_00532C40 func_00523900 func_0052BEB0`; without it
+  the file links and is inert (weak `__real_*`). PROF windows print `meshcull:` (tested / near / far / side).
+- Not measured in-game yet. b190p DR: CStageChip ~129 draws per frame.
+
 ## Size
 - b5 -> b6: +380 KB in the lead build. Cause: the static entry labels (correctness: MSCNT E+2, BAL/JALR returns, JR
   targets, fall-through; b5 translation in vu1bench: 15 of 364 cases abort on dispatch miss) multiplied by a code-shape
