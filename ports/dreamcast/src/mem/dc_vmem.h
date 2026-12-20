@@ -115,6 +115,12 @@ int dc_vm_resident(uint32_t va);                       /* PAGED page of va is re
  * (dc_cold_prealloc), not from ANON: a pin costs no RAM, only one of the frames the clock rotates. */
 #define DC_VM_PIN_SPARE 6u
 int dc_vm_pin(uint32_t va, uint32_t size, int on);
+/* Adaptive pins (src/mem/dc_cold.c play_hot, b190). dc_vm_tlb_gen: the count of dynamic-translation flushes (one per
+ * eviction of a loaded page). dc_vm_pin_idle: VA of a pinned PAGED page with no UTLB load after generation `since`
+ * (its translation went with the flush that ended `since` and was never loaded again: the page was not executed
+ * since then), skipping the first `skip` such pages; 0 = none. */
+uint32_t dc_vm_tlb_gen(void);
+uint32_t dc_vm_pin_idle(uint32_t since, unsigned skip);
 /* Lent VRAM (plan item A, src/mem/dc_cold.c): an L2-head slot (64 KiB, 32-byte aligned) of a code page pinned for stage
  * play joins the compressed store (lend, 1 = ok); migrate: up to max RAM zframes move into free VRAM, their frames back
  * to ANON (returns how many); reclaim: the slot leaves the store again, 1 = done, 0 = no room now (no compress). Threads. */

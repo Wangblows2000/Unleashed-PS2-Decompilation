@@ -2610,6 +2610,18 @@ int dc_vm_pin(uint32_t va, uint32_t size, int on) {
     irq_restore(o);
     return n;
 }
+uint32_t dc_vm_tlb_gen(void) { return tlb_gen; }
+uint32_t dc_vm_pin_idle(uint32_t since, unsigned skip) {
+    uint32_t va = 0;
+    int o = irq_disable();
+    for (unsigned i = 0; i < nfr && !va; i++) {
+        if (fr[i].busy != 2 || fr[i].region < 0 || fr[i].ld > since) continue;
+        if (skip) { skip--; continue; }
+        va = reg[fr[i].region].va + fr[i].page * DC_VM_FRAME;
+    }
+    irq_restore(o);
+    return va;
+}
 
 /* Unserviceable fault: report and stop (or let a test hook repair the context). Returns 1 if the hook repaired it
  * (the caller returns from the exception), never returns otherwise. */
