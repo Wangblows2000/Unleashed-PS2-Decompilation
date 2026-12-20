@@ -535,7 +535,12 @@ AFS_PLUGINS = --plugin $(A)/tools/pvrtex/afs_plugin.py --plugin src/aica/tools/a
 # Leaves are shared by their bytes AFTER the plugins (PVN1 / substituted prompts), so a prompt never shares with a PS2
 # copy, and identical PVN1 leaves of different entries are stored once. Streams are zlib level 9 (the only encoder:
 # 7-Zip's DEFLATE was ~4-5% smaller but 19% slower to inflate on the SH-4, its many small blocks; build_dc_afs.py).
-AFS_FLAGS ?= --jobs 2 --leaf-share 65536
+# --leaf-share MIN: a leaf group several entries contain is stored once only when that saves >= MIN bytes per extra
+# read, since every other entry holding it then seeks to the owner's copy (70-200 ms on a GD-ROM). 4 MiB: no group
+# of the AFS qualifies today, each entry reads one contiguous extent; repeats inside one entry stay shared (no extra
+# read). 2026-12-20, LZ AFS rebuilt from its own entries (tests/gdrom/host_loadcount.c):
+# 154.0 -> 211.7 MB, 378 -> 0 seeks inside whole-entry reads, 1146 DCZ4 reads 161.5 -> 122.5 s projected HW.
+AFS_FLAGS ?= --jobs 2 --leaf-share 4194304
 # RAM rule (docs/PVR.md "RAM rule"): no stored AFS entry may be larger in RAM (inflated) than its PS2 original.
 # ram_plan.py measures every stored entry with the gates only and lists the T8 SVRs that take their VQ form below the
 # gate (best PSNR first, class floors ui 26 / world, chr, fx 24 dB), written to PVRTEX_OUT/ram_plan.tsv and read by the
