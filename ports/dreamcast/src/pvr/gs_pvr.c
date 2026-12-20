@@ -653,7 +653,13 @@ static int rec_vram(const pvtx_rec_t *R, const uint8_t *src, int sync, pvr_ptr_t
  * the next record's src offset, in order, as func_00534AB0 emits them). ivc: stubs whose block hash was checked. */
 #define BLK_MAX (16 + 40 * PVN_MAX_REC)            /* block header + records + src offsets */
 typedef union { pvn_blk_t h; uint8_t b[BLK_MAX]; } blkcopy_t;
-static struct { const uint8_t *stub, *ba; const pvn_blk_t *blk; uint32_t span, check, next; } ictx;   /* blk: ib[ibk], ba: in the leaf */
+static struct { const uint8_t *stub, *ba; const pvn_blk_t *blk; uint32_t span, check, next, ser; } ictx;   /* blk: ib[ibk], ba: in the leaf */
+/* dc_dma_chain_serial (the DMA owner; weak: absent in the backend harnesses and until it is exported): incremented at
+ * every DMA kick and on any path that lets game code run between two transfers.  ictx.ser = its value when the stub
+ * was last read and found in place; a following transfer of the asset with the same value comes from the same chain
+ * (nothing wrote game memory since), so the stub is still there: no second read of it (b190p Dragon Road: ~140 peeks
+ * per frame).  Absent or changed: the stub is read again, as before. */
+extern volatile uint32_t dc_dma_chain_serial __attribute__((weak));
 static blkcopy_t ib[2];   /* ictx's block copy and the probe buffer of the next first bytes (swapped when that is a stub) */
 static unsigned ibk;
 /* ivc: stubs whose block hash was checked (g67 Dragon Road: 86 block hashes per frame with 32 entries); sk = stub
@@ -743,13 +749,17 @@ static int inl_identify(uint32_t bytes, const void *p, uint32_t avail, const pvn
     if (B) {
         ibk ^= 1;                                        /* B = &ib[ibk].h: the probe buffer becomes ictx's copy */
         ictx.stub = a; ictx.blk = B; ictx.ba = ba; ictx.span = span; ictx.check = check; ictx.next = 0; off = 0;
+        if (&dc_dma_chain_serial) ictx.ser = dc_dma_chain_serial;
     } else {
         if (!ictx.stub) return 0;
         off = (uint32_t)(a - ictx.stub);
         if (a < ictx.stub || off >= ictx.span || off == 0 || ictx.next >= ictx.blk->nrec) { ictx.stub = NULL; return 0; }
-        pvn_stub_t st;                                   /* the asset must still be there */
-        lrdw(&st, ictx.stub, sizeof st);
-        if (st.magic != PVN_MAGIC || st.check != ictx.check) { ictx.stub = NULL; return 0; }
+        if (!&dc_dma_chain_serial || ictx.ser != dc_dma_chain_serial) {
+            pvn_stub_t st;                               /* the asset must still be there */
+            lrdw(&st, ictx.stub, sizeof st);
+            if (st.magic != PVN_MAGIC || st.check != ictx.check) { ictx.stub = NULL; return 0; }
+            if (&dc_dma_chain_serial) ictx.ser = dc_dma_chain_serial;
+        }
         B = ictx.blk; ba = ictx.ba;
     }
     const pvtx_rec_t *rec = (const pvtx_rec_t *)(B + 1);
