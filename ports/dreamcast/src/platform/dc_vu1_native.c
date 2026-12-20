@@ -797,28 +797,55 @@ static int skip_fn(void *p) { const skip_arg_t *a = (const skip_arg_t *)p; gs_pv
 #if DC_VU1_TA_SBATCH
 static int drop_next_fn(void *p) { dc_vu1_ta_t *const k = &fb_k; k->npos = 0; k->ndraw = 0; k->amin = 255; return gs_pvr_vu_next((const uint32_t *)p, k); }
 #endif
+#ifdef DC_VU1N_TA_CAP             /* tests/vu1/sdview.c tabench: dropped packets; how they went: fused join, next join, skip */
+void (*dc_vu1n_ta_dcap)(const uint32_t *tag, const uint32_t *r2, uint32_t n);
+uint32_t dc_vu1n_ta_dropc[4];
+#define DROPC(i) (dc_vu1n_ta_dropc[i]++)
+#else
+#define DROPC(i) ((void)0)
+#endif
+static struct { uint32_t gen, t[4]; } dropz;   /* the last drop join: gs_pvr_vu_fgen after it, its tag words */
 static void ta_drop(const uint32_t *tag, const uint32_t *r2, const uint32_t n) {
     if (!gs_pvr_vu_skip) return;
+#ifdef DC_VU1N_TA_CAP
+    if (dc_vu1n_ta_dcap) dc_vu1n_ta_dcap(tag, r2, n);
+#endif
 #if DC_VU1_TA_SBATCH
     dc_vu1_ta_t *const k = &fb_k;
     if (fb_open && !k->fan && (tag[0] & 0x7FFF) == n) {
+        /* the packet before it in the batch was dropped too, with the same tag words, and nothing came between
+         * (gs_pvr_vu_fgen; any other join rewrites pre / fb_pfx): the parser's second PRIM write finds no open strip,
+         * the header in and room in the chunk, so only the last vertices change (gs_pvr.c's vertex statistic misses
+         * these n) */
+        if ((fb_pfx == 2) & (k->pre == 2) & (gs_pvr_vu_fgen == dropz.gen) & ((tag[0] & ~0x7FFFu) == dropz.t[0]) & (tag[1] == dropz.t[1])
+            & (tag[2] == dropz.t[2]) & (tag[3] == dropz.t[3])) {
+            for (int i = 0; i < 16; i++) fb_pv[i] = r2[i];
+            DROPC(3);
+            return;
+        }
         int j = 0;
-        if (gs_pvr_vu_fuse2 && dc_vu1_fp_same() && gs_pvr_vu_fuse2(tag, k, 1)) {
+        if (gs_pvr_vu_fuse2 && dc_vu1_fp_same() && ta_fuse_d(tag, k, n, 1)) {
             k->npos = 0; k->ndraw = 0; k->amin = 255;
             j = gs_pvr_vu_fuse_done(k, n);
+            if (j) DROPC(0);
         }
-        if (!j) j = dc_vu1_caller_fp(drop_next_fn, (void *)tag);   /* the same join by gs_pvr_vu_next */
+        if (!j) { j = dc_vu1_caller_fp(drop_next_fn, (void *)tag); if (j) DROPC(1); }   /* the same join by gs_pvr_vu_next */
         if (j) {
             k->last = NULL; k->pre = 2;
             for (int i = 0; i < 16; i++) fb_pv[i] = r2[i];
-            fb_pfx = 1; fb_g = NULL;
+            fb_pfx = 2; fb_g = NULL;
+            dropz.gen = gs_pvr_vu_fgen; dropz.t[0] = tag[0] & ~0x7FFFu; dropz.t[1] = tag[1]; dropz.t[2] = tag[2]; dropz.t[3] = tag[3];
             return;
         }
     }
 #endif
     const skip_arg_t a = { tag, r2 + 8 };
+    DROPC(2);
     dc_vu1_caller_fp(skip_fn, (void *)&a);
 }
+#ifdef DC_VU1N_TA_CAP
+void dc_vu1n_ta_drop_test(const uint32_t *tag, const uint32_t *r2, uint32_t n) { ta_drop(tag, r2, n); }
+#endif
 AI void ta_drop_gif(const uint32_t *tag, const dc_vq_t *o0, const uint32_t n) {   /* the same from the packet's GIF words */
     uint32_t r2[16] __attribute__((aligned(8)));
     for (int j = 0; j < 2; j++) {
