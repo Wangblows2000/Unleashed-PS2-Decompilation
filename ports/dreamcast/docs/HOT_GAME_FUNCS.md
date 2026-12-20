@@ -108,6 +108,20 @@ cited 5.4 ms/f for the 1FF820 / 1FF940 / 2003A0 group before replacement).
 - Next by self time in window 15, all <= 0.2 %: func_00168CF0 21, func_004C9A50 17, func_0016EF40 17, func_001DAEC0 17,
   func_00418300 16, func_00538210 15, func_005187D0 15, CSonicStatePluginWater_vfunc02 15. `_cold_end` 47 samples
   (PR func_00161D50 29) is code outside the symbol table (cold pages), not attributed.
+## b194p translated-code pass (2026-12-20, ws-xlate; same serial and ELF, all PROF P samples)
+- Cold-page boundary, not codegen: of 28,113 samples in `.cold` code, 28.3 % land on a function's first instruction
+  and 25.1 % on the instruction after a call returns (the halfword at PC-4 is jsr/bsr/bsrf); in `.text` 5.9 % and
+  5.2 %. The ~42-point excess (~11,900 samples, ~7 % of all CPU, on top of l2_get's 6.6 %) is where execution
+  enters or returns into a cold page (TLB refill / page-in; the sample lands on the faulting PC). Window-15 examples:
+  func_001C7480 97 samples all at entry (body 0), func_001DAEC0 83/0, func_001C8340 82/0; func_00516C70's body
+  samples sit after its jsr instructions. Owner: the paging workstream (placement, page size / UTLB reservation).
+- Bodies: the GCC output of the hottest translated functions has no dominant waste pattern. Visible costs: EE float
+  semantics around div.s (divisor exponent test through FPUL, result saturation; exact, docs/ABI_AUDIT.md class 8),
+  16-byte frame realignment (4 shifts) only where frame_plan needs it, t0-t3 on the SH-4 stack only for wider rows.
+- func_0067EB10 (PS2 libc memcpy, 439 samples over the run in its unaligned byte loop): now the sdk_map alias
+  dc_ps2_memcpy (src/platform/dc_ps2mem.c, th-ps2mem).
+- Method: bucket every `PROF P` pc by .cold/.text range, nm function starts and the halfword at pc-4 (script in the
+  ws-xlate commit message of this section).
 
 ## Method notes / caveats
 - Self time only. Inclusive cost of a caller chain (e.g. the HUD update path, 3.4 ms/f DR after the b97+ natives per

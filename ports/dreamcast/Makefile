@@ -466,6 +466,9 @@ th-csdfast:
 test-host: th-csdfast
 # CSD per-node transform native (src/game/asm_c/csd_node_0028A380.cpp) == the decomp units it folds into one
 th-csd-node: ; sh tests/asm_c/test_csd_node.sh
+# PS2 libc memcpy alias (src/platform/dc_ps2mem.c, sdk_map 0x0067EB10) == the translated original, overlaps included
+th-ps2mem: ; sh tests/asm_c/test_ps2mem.sh
+test-host: th-ps2mem
 # CRI DTR / SJ / server native exact replacements (src/platform/dc_cridtr.c) == the translated originals
 th-cridtr:
 	sh tests/asm_c/test_cridtr.sh
@@ -487,7 +490,7 @@ th-lzp:
 th-easybuild:
 	python3 tests/easybuild/test_easybuild.py
 test-host: th-easybuild
-.PHONY: test-host test_mmi th-vu1rt th-vif1 th-mem th-vmu th-gdrom th-movie th-rules th-eesched th-gamefast th-lzp th-meshcull th-easybuild th-csd-node
+.PHONY: test-host test_mmi th-vu1rt th-vif1 th-mem th-vmu th-gdrom th-movie th-rules th-eesched th-gamefast th-lzp th-meshcull th-easybuild th-csd-node th-ps2mem
 
 # ---------------- reproducible GDI pipeline (all translation/conversion at build time) ----------------
 # make gdi   : extract -> convert assets -> translate+compile+link game code -> pack disc -> GDI -> validate
