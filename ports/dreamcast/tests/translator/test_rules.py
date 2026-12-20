@@ -965,6 +965,13 @@ try:
     check('E1: the register the callee\'s own code reads is still passed (t1), the rest are unspecified / dropped',
           b.count(XI) == 5 and 't1' in b and 'f12' not in b and '(u32, u32, u32, u32, u32, u32))&func_00200200)' in b, b)
     check('E1: no call before it -> the full row', c.count('u32') >= 16 and 'f19' in c and XI not in c, c)
+    # E2: a tail call (`j`) after a call drops its leftovers the same way
+    srct = os.path.join(tmp, 'func_00100800.cpp'); dstt = os.path.join(tmp, 'ot.cpp')
+    open(srct, 'w').write('#include "common.h"\nextern "C" void func_00200000(void);\nextern "C" void func_00200100(void);\n'
+                          'extern "C" asm void func_00100800(void) {\n    addiu sp, sp, -0x20\n    sd ra, 0x10(sp)\n    jal func_00200000\n    nop\n'
+                          '    ld ra, 0x10(sp)\n    j func_00200100\n    addiu sp, sp, 0x20\n}\n')
+    mips2c.translate_file(srct, dstt); t = [l for l in open(dstt).read().splitlines() if '&func_00200100' in l]
+    check('E2: tail call after a call passes no leftovers', bool(t) and '((u32 (*)(void))&func_00200100)()' in t[0], t)
     mips2c.OWNIN = {}
     src = os.path.join(tmp, 'func_00100500.cpp'); dst = os.path.join(tmp, 'o2.cpp'); mips2c.translate_file(src, dst)
     o = [l for l in open(dst).read().splitlines() if '&func_00200100' in l]

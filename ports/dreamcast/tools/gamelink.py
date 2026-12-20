@@ -57,7 +57,7 @@ TI_STRUCT = ('struct __attribute__((aligned(16))) {0} {{ unsigned long long lo, 
              '{0}(long long v) : lo(v), hi(v < 0 ? ~0ull : 0) {{}} '
              '{0} &operator=(const {0} &o) {{ lo = o.lo; hi = o.hi; return *this; }} }};')
 # Bump when compile flags / objcopy post-processing / source transforms change: all cached objects rebuild.
-OBJ_RECIPE = '2026-12-20.1'   # .20.1: E1 call-leftover rule (may-def file column 3; every translated unit changes); .13.1: .13.1: full rebuild for the X1-X10 translator batch (unit cache key under audit); .1 08: -ffp-contract=off, mips2c units -fno-math-errno (EE float semantics: docs/ABI_AUDIT.md section 17), .2: -fno-optimize-sibling-calls (sibcalls wrote callers' unreserved stack-arg area: docs/COMPATIBILITY.md), .1: -Os (RAM: -18% translated code; 16 KiB I-cache), .2 06: hw register rewrite, sync barrier, __int128
+OBJ_RECIPE = '2026-12-20.2'   # .20.2: E2 tail calls; .20.1: E1 call-leftover rule (may-def file column 3; every translated unit changes); .13.1: .13.1: full rebuild for the X1-X10 translator batch (unit cache key under audit); .1 08: -ffp-contract=off, mips2c units -fno-math-errno (EE float semantics: docs/ABI_AUDIT.md section 17), .2: -fno-optimize-sibling-calls (sibcalls wrote callers' unreserved stack-arg area: docs/COMPATIBILITY.md), .1: -Os (RAM: -18% translated code; 16 KiB I-cache), .2 06: hw register rewrite, sync barrier, __int128
 JOBS = int(os.environ.get('GAMELINK_JOBS', '8'))   # parallel compile workers
 CXX = os.environ.get('KOS_CCPLUS', 'kos-c++')
 MWRET = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'build', 'mwret.so')

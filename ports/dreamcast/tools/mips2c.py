@@ -1148,6 +1148,9 @@ def x_analyse(body, jt, ret_float):
             m = o if st[s] == TOP else st[s] & o
             if m != st[s]: st[s] = m; work.append(s)
     kill = {}; stale = {}
+    # E2: a tail call (`j` out of the body) passes arguments like a call and leaves nothing behind
+    for d, i in dslot.items():
+        if body[i][1] == 'j' and body[i][2] and body[i][2][0] not in lab: calls[i] = (d, 0)
     for i, (d, k) in calls.items():
         kill[i] = k & AFULL
         sd = st[d] if st[d] != TOP else 0
@@ -1548,7 +1551,7 @@ def translate_func(name, body, decls, ret_float):
         wr = not indirect and not devirt and not fl and tgt in WRET   # 64-bit v0 (argmask column 6): keep the upper half
         kv = not indirect and not devirt and not fl and tgt in KEEPV0   # callee never writes v0 (column 6 'k'): r_v0 stays the caller's
         if wr: rt = 'u64'
-        stl = XST.get(i, 0) if body[i][1] in ('jal', 'jalr') else 0
+        stl = XST.get(i, 0) if body[i][1] in ('jal', 'jalr', 'j') else 0
         if mk or (not indirect and tgt in WIDE) or (stl and not (not indirect and tgt in PTMF)):
             ni, nf = (mk[0], mk[1]) if mk else (8, 8)
             ni, nf = x_trunc(ni, nf, stl, WIDE.get(tgt, ()) if not indirect else ())
