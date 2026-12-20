@@ -1517,6 +1517,16 @@ nor dual issue.
 - Measured (sdviewta, local flycast, ns/v off / C / asm): dr 5916 / 4644 / 4177 -> 5866 / 4516 / 4049 (-0.70 us per
   batch at 5.5 vertices); corpus_nc 3311 / 3055 / 2731 -> 3401 / 3083 / 2759 (misses pay the compare). In-game: not measured.
 
+### Shape S match memo (2026-12-20, ws-mem; exact)
+- dc_vu1.c `sd_memo_s` / `sd_memo_s_fill`: as the shape P memo for the skinned programs' batches (STCYCL 4/4, NOP*,
+  V4-32 2 + 3n -> TOP, NOP*, MSCNT): two 16-byte entries (per DBF state) with the NOP counts before the UNPACK and the
+  MSCNT, the code without NUM, topm and the largest NUM clear of the cached constants; programs whose last match was
+  shape S (`sd_sf`) try it before the P memo / matcher / `sd_match_s`. Both memos together: 96 bytes + 1 byte per program.
+- Checks: SDCHK (memo result vs `sd_match_s` per hit) sdviewta corpus 0 differing, output hash d2698325 before and
+  after; host sdtest / sdtest_ta pass; walkeq identical to the previous commit but the memo counter line.
+- Measured (sdviewta corpus, 397 skinned batches a pass, ns/v off / C / asm): 3187 / 2929 / 2560 -> 3167 / 2904 / 2533
+  (-2.3 us per skinned batch); hits 3,570 of 3,723. dr (no skinned batch) 4066 -> 4043.
+
 ### Chain-level VIF1 entry: measured, not kept; walker tests and the native-mesh hooks (2026-12-20, ws-mem)
 - Tests: `make -f tests/vu1/sd.mk walkeq [WALK_REF=<commit>]` (host, tests/dma/walk_eq.c): the work tree's dc_ps2hw.c +
   dc_vu1.c + kernels + dc_sd.c against another commit's, the 7 corpora as random-form source chains through dc_hw_w32

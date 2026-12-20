@@ -1020,6 +1020,49 @@ static __attribute__((noinline)) void sd_memo_fill(const uint32_t *const p, cons
     k->k1 = p[1]; k->k10 = p[10]; k->k2 = p[11] & nm; k->kq = m->b.col[-1] & nm; k->kuv = m->b.uv[-1] & nm;
     k->topm = topm; k->fmt = f; k->nmax = room >= 3 ? (uint32_t)room / 3 : 0;
 }
+/* Shape S memo (skinned 51e3322a / 3c86d23c; b190p DR ~180 batches a frame through sd_memo_p's miss, dc_sd_match_p's
+ * exit and sd_match_s's scans): as the shape P memo, one 20-byte entry per DBF state: the NOPs before the UNPACK (a)
+ * and before the MSCNT (z) of the last full match, its V4-32 code without NUM, topm, and nummax, the NUM up to which
+ * the input stays clear of the cached constants and the memory end for this TOP (TOP + NUM - 1 below sd_kc's limit).
+ * Hit: the a words after the STCYCL are NOPs, the next is the entry's code with a NUM in 5 .. nummax, its payload
+ * starts a qword and lies inside the packet with the z NOPs and the MSCNT, the header's n gives NUM = 2 + 3n: these
+ * are sd_match_s's checks on the same words, so its result is rebuilt from them.  Programs whose last match was shape
+ * S (sd_sf) try it first; a miss takes the old order (P memo, P matcher, sd_match_s) and refills. */
+typedef struct { uint32_t cu, topm, nummax; uint8_t a, z, ok; } sd_sm_t;
+static sd_sm_t sd_sm[2];
+static uint8_t sd_sf[DC_VU1_MAXPROG];
+#ifndef DC_NOSTATS
+static unsigned sd_sm_n[2];                            /* hits, misses */
+#endif
+static inline __attribute__((always_inline)) uint32_t sd_memo_s(const uint32_t *const p, const uint32_t *const e, sd_m_t *const m,
+                                                                const uint32_t topm) {
+    const sd_sm_t *const k = &sd_sm[vif.dbf & 1];
+    const uint32_t a = k->a, z = k->z;
+    if (!k->ok | (e - p < (ptrdiff_t)(a + 2))) return 0;
+    uint32_t x = 0;
+    for (uint32_t i = 1; i <= a; i++) x |= p[i] & 0x7F000000u;
+    const uint32_t cu = p[1 + a], num = (cu >> 16) & 0xFF;
+    const uint32_t *const d = p + 2 + a, *const q = d + 4 * num;
+    if (x | ((cu & 0xFF00FFFFu) ^ k->cu) | (topm ^ k->topm) | (uint32_t)(num < 5) | (uint32_t)(num > k->nummax)
+        | (uint32_t)((uintptr_t)d & 15) | (uint32_t)(e - q <= (ptrdiff_t)z)) return 0;
+    const uint32_t n = d[0] & 0xFFFF;
+    x = (2 + 3 * n) ^ num;
+    for (uint32_t i = 0; i < z; i++) x |= q[i] & 0x7F000000u;
+    if (x | (((q[z] >> 24) & 0x7F) ^ 0x17)) return 0;
+    m->b = (dc_sd_batch_t){ d, d + 4, d + 8, NULL, NULL, n, topm & 0x3FF, 0, DC_SD_SHAPE_S };
+    m->nz = 0x80000000u | (a + z); m->pw = 4 * num;
+    return (uint32_t)(q + z + 1 - p);
+}
+/* after sd_match_s matched p (k words): the entry for this DBF state */
+static __attribute__((noinline)) void sd_memo_s_fill(const uint32_t *const p, const sd_m_t *const m, const uint32_t topm, const uint32_t k) {
+    sd_sm_t *const s = &sd_sm[vif.dbf & 1];
+    const uint32_t top = topm & 0x3FF, a = (uint32_t)(m->b.hdr - p) - 2, z = (m->nz & 0x7FFFFFFFu) - a;
+    const int32_t lim = top <= 219 ? 218 : top <= 731 ? 730 : 1016, room = lim - (int32_t)top;    /* top + num - 1 < lim */
+    s->ok = 0;
+    if (a > 255 || z > 255 || p + 2 + a + m->pw + z + 1 != p + k) return;
+    s->cu = m->b.hdr[-1] & 0xFF00FFFFu; s->topm = topm; s->nummax = room >= 5 ? (uint32_t)room : 0;
+    s->a = (uint8_t)a; s->z = (uint8_t)z; s->ok = 1;
+}
 #ifdef DC_VU1_SDCHK
 unsigned dc_vu1_sdchk[2];         /* tests (SH-4 sdview): matches compared, differing (dc_sd_match_p vs sd_match_c) */
 #endif
@@ -1060,6 +1103,20 @@ static inline __attribute__((always_inline)) int sd_run(sd_m_t *const m, const u
 static __attribute__((noinline)) uint32_t sd_try(const uint32_t *p, const uint32_t *const e, sd_m_t *const m) {
     if (vif.mode | (e - p < 6) | !dc_vu1_prog_calls[m->s]) return 0;  /* first call: dc_vu1_run logs it */
     const uint32_t topm = vif.tops_cur | (uint32_t)(vif.mask != 0) << 31;
+    if (__builtin_expect(sd_sf[m->s], 0)) {                            /* the program's batches are shape S */
+        const uint32_t ks = sd_memo_s(p, e, m, topm);
+        DC_STAT(sd_sm_n[!ks]++);
+#ifdef DC_VU1_SDCHK
+        if (ks) {
+            sd_m_t ms = *m;
+            const uint32_t kr = sd_match_s(p, e, &ms);
+            dc_vu1_sdchk[0]++;
+            if (kr != ks || memcmp(&ms.b, &m->b, offsetof(dc_sd_batch_t, pc)) || ms.b.fmt != m->b.fmt || ms.nz != m->nz || ms.pw != m->pw)
+                dc_vu1_sdchk[1]++;
+        }
+#endif
+        if (ks) return sd_run(m, 4, 4, 1, 1) ? ks : 0;
+    }
 #ifdef DC_VU1_SDCHK
     sd_m_t mc = *m;
     const uint32_t kc = sd_match_c(p, e, &mc, topm);
@@ -1078,6 +1135,7 @@ static __attribute__((noinline)) uint32_t sd_try(const uint32_t *p, const uint32
 #endif
     if (__builtin_expect(k + 1 <= 1, 0)) {                             /* 0: no match; ~0: S (NOPs, one V4-32 UNPACK)? */
         if (!k || !(k = sd_match_s(p, e, m))) return 0;
+        sd_memo_s_fill(p, m, topm, k); sd_sf[m->s] = 1;
         cl = 4; wl = 4; st = 1; nu = 1;
     }
     return sd_run(m, cl, wl, st, nu) ? k : 0;
@@ -1239,7 +1297,7 @@ void dc_vu1_report(void) {
 #if DC_VU1_NATIVE
     if (dc_vu1n_bf_report) dc_vu1n_bf_report();    /* weak here: dc_vu1.c alone (tests/vu1 vif1run_eq, unpack_eq) links */
     if (dc_sd_report) dc_sd_report();
-    DC_STAT(printf("VU1SD memo: shape P hits %u misses %u\n", sd_pm_n[0], sd_pm_n[1]));
+    DC_STAT(printf("VU1SD memo: shape P hits %u misses %u | shape S hits %u misses %u\n", sd_pm_n[0], sd_pm_n[1], sd_sm_n[0], sd_sm_n[1]));
 #endif
 }
 
