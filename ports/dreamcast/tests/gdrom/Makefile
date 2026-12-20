@@ -2,7 +2,8 @@
 #  host     host tests: inflate vs zlib (all DCZ1 entries), ADXF over the DC AFS (CRC reference list)
 #  bench    KOS test ELF build-gdrom/gdbench.elf + GDI (build-snap disc data, this ELF as 1ST_READ.BIN)
 #  runbench boot it in flycast (stock 16 MiB), serial -> build-gdrom/run/serial.txt
-#  hostab   reader A/B over a real AFS pair: REF=deflate AFS NEW=its LZ copy (whole/head/partial reads + page re-reads)
+#  hostab   reader A/B over a real AFS pair: REF=deflate AFS NEW=its LZ copy (whole/head/partial reads + page re-reads);
+#           host_loadcount: drive commands, sectors and reader copies of the game's whole-entry reads of NEW
 #  lzenc    the AFS LZ encoder (assets/tools/dclz.c) vs the coldlz.c parsers it must equal, on NEW's streams
 #           (LZENC_STRIDE=k: every k-th stream; 1 = all, ~25 min on the laptop)
 #  lzbench  KOS ELF build-gdrom/lzbench.elf: SH-4 decode cost DEFLATE vs LZ on a real-stream sample (REF AFS);
@@ -56,11 +57,12 @@ runbench: bench
 # Reader A/B on real data (REF / NEW: two builds of ONEPS2.AFS, any codecs)
 REF ?= build-gdrom/ref/ONEPS2.AFS
 NEW ?= build-gdrom/lz/ONEPS2.AFS
-hostab: $(B)/host_afs_ab $(B)/host_rf $(B)/afs_equiv $(B)/host_lzs_spans
+hostab: $(B)/host_afs_ab $(B)/host_rf $(B)/afs_equiv $(B)/host_lzs_spans $(B)/host_loadcount
 	$(B)/afs_equiv $(NEW) $(REF)
 	$(B)/host_lzs_spans $(NEW)
 	$(B)/host_afs_ab $(REF) $(NEW) | grep -v '^ADXF:'
 	$(B)/host_rf $(NEW) | grep -v '^ADXF:'
+	$(B)/host_loadcount $(NEW) | grep -v '^ADXF:'
 $(B)/host_lzs_spans: tests/gdrom/host_lzs_spans.c src/platform/dc_lzs.c src/platform/dc_lzs.h
 	@mkdir -p $(B)
 	cc -O2 -Wall -Isrc/platform $< src/platform/dc_lzs.c -o $@
@@ -75,6 +77,10 @@ $(B)/rf_extract.inc: tests/gdrom/rf_extract.py src/platform/cri_adxf_dc.c
 	python3 $^ $@
 $(B)/host_rf: tests/gdrom/host_rf.c $(B)/rf_extract.inc src/platform/cri_adxf_dc.c src/platform/dc_inflate.c src/platform/dc_lzs.c
 	cc -O2 -Wall -Isrc/platform -I$(B) $< src/platform/cri_adxf_dc.c src/platform/dc_inflate.c src/platform/dc_lzs.c -o $@
+$(B)/host_loadcount: tests/gdrom/host_loadcount.c tests/gdrom/count_shim.h src/platform/cri_adxf_dc.c src/platform/dc_inflate.c src/platform/dc_lzs.c
+	@mkdir -p $(B)
+	cc -O2 -Wall -Isrc/platform -include tests/gdrom/count_shim.h -c src/platform/cri_adxf_dc.c -o $(B)/cri_count.o
+	cc -O2 -Wall -Isrc/platform $< $(B)/cri_count.o src/platform/dc_inflate.c src/platform/dc_lzs.c -o $@
 LZENC_STRIDE ?= 16
 lzenc: $(B)/host_lzenc
 	$(B)/host_lzenc $(NEW) $(LZENC_STRIDE)
