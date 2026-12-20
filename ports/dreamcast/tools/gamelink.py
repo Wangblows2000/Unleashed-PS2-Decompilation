@@ -1254,15 +1254,35 @@ def walked_tables(elf, inv_sorted, a, cache):
     return out
 
 def strided_run(img, c, s, starts):
-    """Function starts at a fixed offset of >= 3 consecutive records of stride s from c (one record's offsets)."""
+    """Function starts at a fixed offset of >= 3 consecutive records of stride s from c (one record's offsets).
+    The dense walk of a column stops at its first word that is not a main-code start. The class table 0x7BFE58
+    (stride 0x54, 145 records {create-info, Construct_New, optional callback}) breaks it twice (docs/COMPLETENESS.md):
+    the optional callback at +8 is NULL in 22 classes, so 73 `return 0` callbacks after the first NULL were never
+    linked, and records 101.. hold overlay code, so the three main-code classes after them (ENM_KILLERBEE 0x37C140 /
+    0x37C1E0 / 0x37C220, ENM_EGG_TYPHOON_NIGHT 0x4A5540.., BOSS_EGGBEETLE 0x4D7790..) were never linked either: their
+    table words stay raw MIPS addresses ('computed call to PS2 code ... not linked' when the class is created).
+    So after the dense walk: the array's extent = its longest column of functions (main starts or overlay code); a
+    column whose words over that extent are all NULL, a main start or overlay code, with >= 3 main starts, contributes
+    every main start in it. The dense results come first, unchanged."""
     import struct
     def W(x): return struct.unpack_from('<I', img, x - 0x00600000)[0] if 0x00600000 <= x <= 0x00600000 + len(img) - 4 else None
-    out = []
+    out = []; dense = set(); n = 0
     if not 0x00600000 <= c < 0x00600000 + len(img) or c & 3: return out
     for k in range(0, s, 4):
         if W(c + k) not in starts or W(c + k + s) not in starts or W(c + k + 2 * s) not in starts: continue
-        i = 0
+        i = 0; dense.add(k)
         while W(c + k + s * i) in starts: out.append(W(c + k + s * i)); i += 1
+    code = lambda v: v in starts or (v is not None and 0x008CEA00 <= v < 0x009A6980 and not v & 3)   # main start / overlay code
+    for k in dense:
+        i = 0
+        while i < 4096 and code(W(c + k + s * i)): i += 1
+        n = max(n, i)
+    for k in range(0, s, 4):
+        if n < 3: break
+        col = [W(c + k + s * i) for i in range(n)]
+        if sum(1 for v in col if v in starts) >= 3 and all(v == 0 or code(v) for v in col):
+            got = set(out) if k in dense else ()
+            out += [v for v in col if v in starts and v not in got]
     return out
 
 FN_TABLE_HOLE = 16   # NULL words a function table may hold between two entries
