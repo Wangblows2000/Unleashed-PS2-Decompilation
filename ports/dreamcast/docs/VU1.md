@@ -1563,6 +1563,42 @@ nor dual issue.
 - Exactness gate: meshview_0d against the real gs_pvr.c (TA entries, depth fit, VU1 / VIF state equal to the
   per-code chain) plus sdviewta hashes, as for the fused kernel.
 
+### NN mesh registry and packet runner (2026-12-20, ws-render; src/platform/dc_nnmesh.h / dc_nnmesh.c; exact)
+The chain-time path of the design above. Inert until hooks A-D (tests/vu1/nnmesh_hooks.patch, ws-mem's files) are in
+and the Makefile has `GAME_WRAPS += func_00523060 func_0052CF60`.
+- Registry: the draw leaves 0x523060 / 0x52CF60 register the packet they REF (vertex list {flags, qwc, packet}). Parse
+  once = sd_match_c per batch without the VIF state: STCYCL 4/4, V4-32 2, STCYCL 3/1, V3-32 n, colour / normals, uv,
+  NOP*, MSCNT; the game's packets address TOP absolutely (0x200 / 0x000 alternately), so the batch's TOP is kept.
+  16 bytes per batch (offset, n, format, NOP counts, TOP, sphere on a 16-bit grid), 32 bytes per packet; 32 KiB in
+  all (128 packets in 16 sets x 8 ways, 1,792 batches). The dr corpus is 285 packets / 7,783 batches (124 KiB if all
+  were held): the registry holds about a quarter of that corpus; DR's per-frame set is read from the `nnmesh:` line
+  (refused / evicted) of a PROF run.
+- Lifetime: (1) hook D `dc_nnmesh_freed(lo, hi)` beside dc_csdmemo_freed on every game heap free and layout switch
+  drops the packets in the range (page filter: one test per free otherwise); (2) a 32-word sampled signature + size
+  at every registration and lookup; (3) LRU with compaction; a packet used within the last 512 registrations is
+  never evicted, so a working set larger than the pool refuses the newcomers (they run through dc_vu1_vif1_run and
+  are not parsed again for 512 registrations) instead of thrashing.
+- Run (hook A, dc_ps2hw.c vif1_packet): `dc_nnmesh_run` has dc_vu1_vif1_run's contract. Per batch `dc_sd_batch`
+  (hook B, dc_vu1.c: sd_try's second half `sd_take` with the match from the table; checks natives on, handler for
+  TPC's program, MODE, first run, TOP == the batch's, TOP range / cached constants, write mask) -> taken (all of the
+  loop's bookkeeping and tail peek), not attempted (the batch's codes through dc_vu1_vif1_run), or declined by the
+  handler (tail synced, STCYCL consumed as the loop does, the rest of the batch through dc_vu1_vif1_run; the handler
+  is not called twice). What is left after the last table batch goes to dc_vu1_vif1_run.
+- Per-batch sphere (hook C, dc_sd.c sd_prelit): `dc_sd_bound` set around the handler call; when the sphere proves
+  every vertex behind with lib_behind's margin (w is linear in the position; float slack 2^-18 of the magnitudes,
+  margin 2^-9 for the test's 2^-10) sd_behind is taken without the w pass. Same exit, same state (sd_behind does not
+  use the w values). Radius is measured from the decoded grid centre, so the grid error is inside it.
+- Checks (tests/vu1/nntest.sh): registry unit test nnmesh_reg (descriptors == independent parse, every vertex inside
+  its sphere, frees drop exactly the touched packets, stale content, overload / eviction / compaction); sdcmp with SD
+  vs sdcmp with every mesh packet through dc_nnmesh_run on the 7 corpora: record files byte-equal (GIF, registers,
+  memory, counters; TA pool + call sequence default / -w / -r; -o by the record comparator), GIF streams, -P, VIF
+  counters; once with a registry holding the whole corpus (dr: 15,566 of 15,566 batches from the table) and once at
+  32 KiB (LRU and refusals live). corpus_turn: 2,274 of 2,312 all-behind batches decided by the sphere. SH-4 (flycast sdviewta, game FPSCR): output
+  hash dr d6959ea7 and corpus_turn fd245584 = the tree before, asm == C, sd-off 0 (the declined path). 9 negative
+  controls. Not seen by the corpora (kept, unverified): a batch whose TOP differs from TOPS, NOPs before the MSCNT.
+- meshview_0d does not apply: it links neither dc_sd.c nor the SD handlers this path calls. The real gs_pvr.c is
+  reached only in a game build.
+
 ## Size
 - b5 -> b6: +380 KB in the lead build. Cause: the static entry labels (correctness: MSCNT E+2, BAL/JALR returns, JR
   targets, fall-through; b5 translation in vu1bench: 15 of 364 cases abort on dispatch miss) multiplied by a code-shape

@@ -1,0 +1,183 @@
+--- a/ports/dreamcast/src/platform/dc_vu1.c
++++ b/ports/dreamcast/src/platform/dc_vu1.c
+@@ -882,6 +882,7 @@
+ #if DC_VU1_NATIVE
+ /* ---------------------------------------------------------------- stream-direct batches (dc_sd.h, docs/VU1.md) */
+ #include "dc_sd.h"
++#include "dc_nnmesh.h"
+ /* dc_vu1_progs index -> SD handler, looked up on the program's first match (sd_idx 1 once looked up) */
+ static dc_sd_fn sd_fn[DC_VU1_MAXPROG];
+ static uint8_t sd_idx[DC_VU1_MAXPROG];
+@@ -982,6 +983,7 @@
+  * UNPACKs, NOPs, MSCNT, payload bytes, the snooped CL / WL: P 3 / 1, S 4 / 4); 0 = no match or declined: nothing changed.
+  * Few branches (flycast: a block per branch, its first 3 memory ops 5 cycles each with the MMU); no ctx_check: an SD
+  * handler runs no translated program (VU1CTX: where those run) */
++static inline __attribute__((always_inline)) uint32_t sd_take(sd_m_t *m, uint32_t k, uint32_t cl, uint32_t wl, uint32_t st, uint32_t nu);
+ static __attribute__((noinline)) uint32_t sd_try(const uint32_t *p, const uint32_t *const e, sd_m_t *const m) {
+     if (vif.mode | (e - p < 6) | !dc_vu1_prog_calls[m->s]) return 0;  /* first call: dc_vu1_run logs it */
+     const uint32_t topm = vif.tops_cur | (uint32_t)(vif.mask != 0) << 31;
+@@ -1000,6 +1002,11 @@
+         if (!k || !(k = sd_match_s(p, e, m))) return 0;
+         cl = 4; wl = 4; st = 1; nu = 1;
+     }
++    return sd_take(m, k, cl, wl, st, nu);
++}
++/* the matched batch m (k words) to its handler: sd_try's second half, also dc_sd_batch's (dc_nnmesh.h) */
++static inline __attribute__((always_inline)) uint32_t sd_take(sd_m_t *const m, const uint32_t k, const uint32_t cl, const uint32_t wl,
++                                                               const uint32_t st, const uint32_t nu) {
+     const uint32_t t0 = dc_vu1.tops, i0 = dc_vu1.itop, s = m->s;
+     if (__builtin_expect((dc_vu1_tail != 0) & !sd_tb[s], 0)) tail_run();
+     m->b.pc = dc_vu1.tpc & 0x7FF;
+@@ -1039,6 +1046,40 @@
+ #endif
+ }
+ #define TAIL_PEEK(q) do { if (__builtin_expect(dc_vu1_tail != 0, 0)) tail_peek(q, e); } while (0)
++#if DC_VU1_NATIVE
++/* dc_nnmesh.h hook B: the stream-direct attempt of dc_vu1_vif1_run at p (a STCYCL 4/4) with the match taken from b
++ * (dc_nnmesh.c: sd_match_c's static part). What sd_match_c takes from the VIF state is checked here: TOP's range and
++ * (b->top: the absolute UNPACK forms' TOP, sd_at) and its range, the cached constants, the write mask. */
++const float *dc_sd_bound;
++uint32_t dc_sd_batch(const uint32_t *p, const uint32_t *e, const dc_nnmesh_batch_t *b, unsigned *vifcnt, unsigned *ubytes,
++                     uint32_t *cl, uint32_t *wl) {
++    if (!dc_vu1_native_on) return 0;
++    const uint32_t s = seg_at[dc_vu1.tpc & 0x7FF];
++    dc_sd_fn f;
++    if (!(s < DC_VU1_MAXPROG && ((f = sd_fn[s]) || (!sd_idx[s] && (f = sd_find(s)))))) return 0;
++    const uint32_t top = vif.tops_cur, n = b->n, hi = top + 1 + 3 * n;
++    if (vif.mode | !dc_vu1_prog_calls[s] | (hi > 1023) | (uint32_t)sd_kc(top, hi) | ((b->fmt >> 7) & (vif.mask != 0))
++        | ((b->top != DC_NNMESH_REL) & (b->top != top))) return 0;
++    sd_m_t m;
++    m.fn = f; m.s = s;
++    m.b.hdr = p + 2; m.b.tag = p + 6; m.b.pos = p + 12; m.b.col = p + b->col; m.b.uv = p + b->uv;
++    m.b.n = n; m.b.top = top; m.b.fmt = b->fmt & 0x7Fu;
++    m.nz = b->nz; m.pw = b->pw;
++    dc_sd_bound = b->bound;
++    const uint32_t k = sd_take(&m, b->k, 3, 1, 3, 4);
++    dc_sd_bound = 0;
++    if (k) {                                                              /* as dc_vu1_vif1_run's taken branch (shape P) */
++        *cl = 3; *wl = 1;
++        vifcnt[0x01] += 2; vifcnt[0x60] += 4; vifcnt[0x00] += m.nz; *ubytes += 4 * m.pw; vifcnt[0x17]++;
++        TAIL_PEEK(p + k);
++        return k;
++    }
++    TAIL_SYNC();                                                          /* declined: the STCYCL 4/4 as the loop takes it */
++    if (4 != vif.cl || 4 != vif.wl) { vif.cl = 4; vif.wl = 4; vif_cyc(); }
++    *cl = 4; *wl = 4; vifcnt[0x01]++;
++    return ~0u;
++}
++#endif
+ uint32_t dc_vu1_vif1_run(const uint32_t *w, uint32_t nwords, unsigned *vifcnt, unsigned *ubytes, unsigned *mbytes,
+                          uint32_t *cl, uint32_t *wl) {
+     const uint32_t *p = w, *const e = w + nwords;
+--- a/ports/dreamcast/src/platform/dc_sd.c
++++ b/ports/dreamcast/src/platform/dc_sd.c
+@@ -20,6 +20,7 @@
+ #include <stdio.h>
+ #include <string.h>
+ #include "dc_sd.h"
++#include "dc_nnmesh.h"
+ #include "dc_vu1_rt.h"
+ #include "dc_vu1_ta.h"
+ 
+@@ -55,6 +56,7 @@
+ static struct {
+     float K[44] __attribute__((aligned(32)));
+     uint32_t gen; int ok;
++    float wn;                             /* |clip lane 3's x y z coefficients|, rounded up (the sphere test in sd_prelit) */
+ } sk = { .gen = ~0u };
+ static __attribute__((noinline)) void sk_build(const dc_vu1_t *v) {
+     const float *M = v->vf[1], *f24 = v->vf[24], *f25 = v->vf[25], *f26 = v->vf[26], *f27 = v->vf[27], *f17 = v->vf[17];
+@@ -67,6 +69,7 @@
+     K[35] = f26[2]; K[36] = f27[2]; K[37] = f25[3]; K[38] = f24[3]; K[39] = 255.0f; K[40] = 16.0f; K[41] = FMIN_N;
+     K[42] = 2147483648.0f; K[43] = 0.0f;
+     sk.ok = gb_ok(K[30]) && gb_ok(K[32]) && gb_ok(K[34]) && v->vf[0][3] == 1.0f;
++    sk.wn = sqrtf(K[KMVP(3, 0)] * K[KMVP(3, 0)] + K[KMVP(3, 1)] * K[KMVP(3, 1)] + K[KMVP(3, 2)] * K[KMVP(3, 2)]) * 1.0001f;
+     sk.gen = dc_vu1_kgen;
+ }
+ #if defined(DC_VU_SH4) && !defined(DC_SD_ASM)
+@@ -342,6 +345,20 @@
+     const float h3 = K[34], s26w = K[28];
+     /* w of every vertex first: one outside (VF16.w, VF17.w) takes the kernel's library path: the near-plane path
+      * (sd_near) when the library would be the relaxed one (direct TA path), else declined */
++#if DC_VU1_TA
++    /* dc_nnmesh.h hook C: the batch's sphere (dc_sd_bound: centre, radius) proves every vertex behind with lib_behind's
++     * margin -> sd_behind at once, as the w pass below would decide (its exit does not use the w values). ub bounds
++     * every vertex's w from above: w is linear in the position, the float evaluation is off by less than mag * 2^-18 */
++    if (&dc_sd_bound && dc_sd_bound && n >= 3 && top <= 528 && (b->tag[0] & 0x7FFF) == n && rx_on(m)) {
++        const float *const S = dc_sd_bound;
++        const float k0 = K[KMVP(3, 0)], k1 = K[KMVP(3, 1)], k2 = K[KMVP(3, 2)], k3 = K[KMVP(3, 3)], r = S[3];
++        const float as = fabsf(s26w);
++        const float ext = r * sk.wn;
++        const float mag = (fabsf(k0) * (fabsf(S[0]) + r) + fabsf(k1) * (fabsf(S[1]) + r) + fabsf(k2) * (fabsf(S[2]) + r) + fabsf(k3)) * as;
++        const float ub = (((k0 * S[0] + k1 * S[1]) + k2 * S[2]) + k3) * s26w + ext * as + mag * 0x1p-18f;
++        if (ub + fabsf(ub) * 0x1p-9f + 0x1p-9f < g3) { dc_sd_stats.b_sphere++; return sd_behind(v, b, f16[2], kf); }
++    }
++#endif
+     float wa[SD_NV];
+     uint32_t out;
+     {   /* two vertices per iteration, no branch inside (flycast: a block per branch, its first 3 memory ops 5 cycles
+--- a/ports/dreamcast/src/platform/dc_sd.h
++++ b/ports/dreamcast/src/platform/dc_sd.h
+@@ -46,7 +46,8 @@
+  * compact packet (dc_vu1.h) that the direct TA path took or that were dropped (their GIF packet never written) */
+ typedef struct {
+     uint32_t matched, taken, d_entry, d_shape, off, d_const, d_near, d_xy, culled, verts, near, polys, s_taken, s_verts, s_declined,
+-             l_taken, l_verts, l_declined, v_taken, v_verts, v_declined, behind, b_verts, iv, iv_verts;
++             l_taken, l_verts, l_declined, v_taken, v_verts, v_declined, behind, b_verts, iv, iv_verts,
++             b_sphere;                    /* of behind: decided by the batch's sphere (dc_nnmesh.h hook C), no w pass */
+ } dc_sd_stats_t;
+ extern dc_sd_stats_t dc_sd_stats;
+ #ifdef DC_SD_TEST
+--- a/ports/dreamcast/src/platform/dc_ps2hw.c
++++ b/ports/dreamcast/src/platform/dc_ps2hw.c
+@@ -21,6 +21,7 @@
+ #include <arch/timer.h>
+ #include "dc_gs_pvr.h"
+ #include "dc_vu1.h"
++#include "dc_nnmesh.h"
+ #include "dc_vumem.h"
+ 
+ /* EE register page 0x10000000..0x1000FFFF. Only the 256-byte blocks that hold registers are backed (EE register map:
+@@ -235,7 +236,9 @@
+ static inline __attribute__((always_inline)) void vif1_packet(const uint32_t *w, uint32_t nwords) {
+     vif_state_t *s = &vifs[1];
+     if (__builtin_expect(!(s->direct | s->need) && vu1_ready, 1)) {
+-        const uint32_t k = dc_vu1_vif1_run(w, nwords, st.vif, &st.vif_bytes_unpack, &st.mpg_bytes, &s->cl, &s->wl);
++        const dc_nnmesh_t *const nm = dc_nnmesh_lookup ? dc_nnmesh_lookup(w, nwords) : 0;   /* dc_nnmesh.h hook A */
++        const uint32_t k = nm ? dc_nnmesh_run(nm, w, nwords, st.vif, &st.vif_bytes_unpack, &st.mpg_bytes, &s->cl, &s->wl)
++                              : dc_vu1_vif1_run(w, nwords, st.vif, &st.vif_bytes_unpack, &st.mpg_bytes, &s->cl, &s->wl);
+         if (k < nwords) vif_stream(1, w + k, nwords - k, 1);
+         return;
+     }
+--- a/ports/dreamcast/src/platform/dc_heapcfg.c
++++ b/ports/dreamcast/src/platform/dc_heapcfg.c
+@@ -332,6 +332,8 @@
+     extern void dc_heapshadow_reset(void) __attribute__((weak));
+     if (dc_heapshadow_reset) dc_heapshadow_reset();   /* free-list shadows of the old layout (src/mem/dc_heapshadow.c) */
+     extern void dc_csdmemo_freed(uint32_t lo, uint32_t hi) __attribute__((weak));
++    extern void dc_nnmesh_freed(uint32_t lo, uint32_t hi) __attribute__((weak));
++    if (dc_nnmesh_freed) dc_nnmesh_freed(0, 0xFFFFFFFFu);   /* mesh packets of the old layout (dc_nnmesh.h hook D) */
+     if (dc_csdmemo_freed) dc_csdmemo_freed(0, 0xFFFFFFFFu);   /* CSD lookups into the old layout (src/mem/dc_csdmemo.c) */
+     uint32_t base = W32(HEAP_BLOCK_BASE), end = base + W32(HEAP_BLOCK_SIZE);
+     for (int i = 0; i < NHEAP; i++) {
+--- a/ports/dreamcast/src/mem/dc_heaprel.c
++++ b/ports/dreamcast/src/mem/dc_heaprel.c
+@@ -184,8 +184,10 @@
+  * of the merged free block's payload that no stale entry touches go back. Headers stay: the block's own (below the
+  * payload) and the next block's (at its end) are outside the whole pages. */
+ extern void dc_csdmemo_freed(uint32_t lo, uint32_t hi) __attribute__((weak));
++extern void dc_nnmesh_freed(uint32_t lo, uint32_t hi) __attribute__((weak));   /* src/platform/dc_nnmesh.h hook D */
+ static uint32_t free_block(uint32_t p, uint32_t h, uint32_t doff, uint32_t (*real)(uint32_t)) {
+     uint32_t m = 0, sz = 0, r;
++    if (dc_nnmesh_freed && p >= h) dc_nnmesh_freed(p - h, p - h + (RD(p - h + 0x10) >> 1));   /* mesh packets in the block */
+     if (dc_csdmemo_freed && p >= h) dc_csdmemo_freed(p - h, p - h + (RD(p - h + 0x10) >> 1));   /* CSD lookups (src/mem/dc_csdmemo.c); the free reads this header too */
+     if (!dc_heaprel_on || p < A_LO + h || p >= A_HI) return do_free(p, h, doff, real, 0, 0);
+     uint32_t n = p - h;
+@@ -216,6 +218,7 @@
+ uint32_t __wrap_func_000D56E0(uint32_t p) { return free_block(p, 0x20u, 0x1Cu, __real_func_000D56E0); }
+ uint32_t __wrap_func_000D5680(uint32_t p) {
+     uint32_t d = DESC + 10 * 0x30u;
++    if (dc_nnmesh_freed) dc_nnmesh_freed(p, p + 0x40u);
+     if (dc_csdmemo_freed) dc_csdmemo_freed(p, p + 0x40u);   /* a TEMP_SMALL pool item (0x40 bytes) */
+     int cur = p >= RD(d + 0x18) && p < RD(d + 0x1C);   /* also an item of the current pool: ambiguous, stays pinned */
+     for (int i = 0; i < nsp && !cur; i++) {
