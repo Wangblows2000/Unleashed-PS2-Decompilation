@@ -1501,6 +1501,75 @@ nor dual issue.
   content check as expensive as the w pass (one dot product per vertex, ~5.5 vertices per DR batch), and mesh bounds
   live in the game's draw code (nncull), outside src/platform's VIF path.
 
+### Shape P match memo (2026-12-20, ws-mem; exact)
+- dc_vu1.c `sd_memo_p` / `sd_memo_fill` (in `sd_try`, ahead of `dc_sd_match_p`): two 32-byte entries, one per DBF state
+  (64 bytes), each the six code words of the last fully matched batch in the game's layout (V4-8 colours, V2-16 uv, no
+  NOP before the MSCNT; NUM cleared), topm, fmt and nmax (the largest n clear of the cached constants / memory end for
+  that TOP). A batch hits when every word the matcher reads equals the entry's apart from NUM, the three UNPACKs carry
+  the same n <= nmax and the MSCNT follows the uv payload inside the packet: the matcher's result is a function of
+  those words, so the descriptor is the entry's with n. Misses (other layouts, shape L / S, NOPs, short packets) run
+  the matcher as before and refill the entry.
+- Checks: sdview / sdviewta with SDCHK (memo-or-matcher result vs `sd_match_c` per batch): dr 72,611 compared, corpus
+  17,808, corpus_nc 14,083, 0 differing; output hashes unchanged (dr d6959ea7, corpus_nc 4111b28a); host sdtest /
+  sdtest_ta on the 7 corpora pass (the host runs the memo too).
+- Hit rate ("VU1SD memo:" line, dc_vu1_report): dr 70,045 / 72,611 (96.5 %); corpus_nc 2,086 / 14,083 (its batches are
+  mostly shape L and V2-32 uv).
+- Measured (sdviewta, local flycast, ns/v off / C / asm): dr 5916 / 4644 / 4177 -> 5866 / 4516 / 4049 (-0.70 us per
+  batch at 5.5 vertices); corpus_nc 3311 / 3055 / 2731 -> 3401 / 3083 / 2759 (misses pay the compare). In-game: not measured.
+
+### Shape S match memo (2026-12-20, ws-mem; exact)
+- dc_vu1.c `sd_memo_s` / `sd_memo_s_fill`: as the shape P memo for the skinned programs' batches (STCYCL 4/4, NOP*,
+  V4-32 2 + 3n -> TOP, NOP*, MSCNT): two 16-byte entries (per DBF state) with the NOP counts before the UNPACK and the
+  MSCNT, the code without NUM, topm and the largest NUM clear of the cached constants; programs whose last match was
+  shape S (`sd_sf`) try it before the P memo / matcher / `sd_match_s`. Both memos together: 96 bytes + 1 byte per program.
+- Checks: SDCHK (memo result vs `sd_match_s` per hit) sdviewta corpus 0 differing, output hash d2698325 before and
+  after; host sdtest / sdtest_ta pass; walkeq identical to the previous commit but the memo counter line.
+- Measured (sdviewta corpus, 397 skinned batches a pass, ns/v off / C / asm): 3187 / 2929 / 2560 -> 3167 / 2904 / 2533
+  (-2.3 us per skinned batch); hits 3,570 of 3,723. dr (no skinned batch) 4066 -> 4043.
+
+### DMA walker: ref + DIRECT tags in one test (2026-12-20, ws-mem; exact)
+- dc_ps2hw.c `dma_chain` (channel 1, TTE): a ref / refs tag with a count-only code + DIRECT / DIRECTHL n >= QWC > 0 in
+  the normal state (the game's GS packets, 63 % of DR's tags) is taken at the top of the tag loop: counters, the
+  packet to dc_gs_gif_stream in place, n - QWC owed. Every other tag as before (vif1_tag, dma_data).
+- Checks: walkeq identical to the previous commit (host); tests/dma vifbench old vs new on SH-4: hash 84ab6fb0 and HW
+  lines equal. Not in the chains: a ref DIRECT longer than its packet with TTE (the next tag's codes would land in
+  the GIF data; same code path as before by construction: n - QWC owed).
+- Measured (vifbench, flycast, stub consumers, 3,400-tag game mix): 2549 -> 2414 ns/tag best, 3608 -> 3474 mean.
+
+### Chain-level VIF1 entry: measured, not kept; walker tests and the native-mesh hooks (2026-12-20, ws-mem)
+- Tests: `make -f tests/vu1/sd.mk walkeq [WALK_REF=<commit>]` (host, tests/dma/walk_eq.c): the work tree's dc_ps2hw.c +
+  dc_vu1.c + kernels + dc_sd.c against another commit's, the 7 corpora as random-form source chains through dc_hw_w32
+  (ref / refs / cnt / call-ret / next / refe / end, count-only tag codes, ref NOP + DIRECT packets, streams cut at code
+  boundaries, a quarter TTE-less with payloads split at any qword, a dense game-shaped round) plus vifbench's synthetic
+  chain and edge chains (tag IRQ with / without TIE, calls three deep, ret on an empty stack); TADR, CHCR, VU1 state,
+  every GIF qword and the HW / VU1 / VU1SD lines must be identical. `walkbench`: the same on SH-4 (flycast) with the dr
+  corpus as dense chains (~14,000 tags and ~7,700 batches a round), the two ELFs' lines equal, plus the time inside
+  the kicks. Not covered by the chains: scratchpad addresses, CHCR.ASP != 0 at the start.
+- Tried: `dc_vu1_vif1_chain`, the channel-1 tag walk moved into dc_vu1.c with dc_vu1_vif1_run's body inlined (one call
+  per kick). Exact (walkeq identical on host and SH-4; 5 mutants of the walk caught: call stack, TIE, ret TADR, DIRECT
+  owed, refs address), but slower: walkbench dr rounds 1 / 2 213.3 / 214.9 ms -> 221.5 / 220.5 ms with the run inlined
+  (GCC 15 spills the merged loop's state), 214.3 / 215.8 ms with the run out of line (no gain: the per-packet call is
+  not where the time goes). Not committed; the walker stays in dc_ps2hw.c.
+- Native mesh path hooks (src/platform/dc_nnmesh.h, the render side's registry; prototypes as given there; the header
+  is a copy of ws-render's until both merge):
+  - A, dc_ps2hw.c `vif1_packet`: `dc_nnmesh_lookup(w, nwords)` (weak) -> `dc_nnmesh_run(...)` with dc_vu1_vif1_run's
+    arguments and result, else the code run. dc_nnmesh_run is weak there (#pragma), so builds without the registry
+    link and behave as before (walkeq identical to the previous commit).
+  - B, dc_vu1.c `dc_sd_batch(p, e, b, vifcnt, ubytes, cl, wl)`: `sd_run` (sd_try's part after the match: handler,
+    TOPS / ITOP / DBF, CL / WL, counters, lazy tail) with the descriptor from b; here: natives on, handler, STMOD,
+    first run, b's TOP against TOPS (absolute forms), n / TOP range and sd_kc, masked forms under a write mask. Taken:
+    the run loop's taken branch (cl / wl 3 / 1, vifcnt STCYCL 2 / UNPACK 4 / NOP nz / MSCNT, ubytes, tail peek) -> b->k.
+    Handler declined: tail synced, the STCYCL 4/4 consumed as per code -> ~0. Else 0, nothing changed.
+  - C, dc_sd.c `sd_prelit`: with `dc_sd_bound` set (dc_sd_batch, around the handler) and the conditions of the
+    all-behind exit (rx_on, n >= 3, TOP <= 528, NLOOP n), `up + a (2^-10 + 2^-15) + 2^-9 < VF16.w` takes sd_behind
+    before the w pass: up = w(centre) + r (|k0| + |k1| + |k2|) |s|, a = the terms' magnitude sum over the sphere; the
+    slack covers lib_behind's margin and both computations' rounding, so it implies the per-vertex test (same exit,
+    same state). Counter dc_sd_stats.b_sphere.
+  - Check: `sdtest_batch` (dc_vu1.c with -DDC_VU1_SDBATCH_TEST: at every STCYCL 4/4 the table entry dc_nnmesh.c would
+    hold is built from sd_match_c, with the positions' sphere, and the batch goes through dc_sd_batch) against the
+    per-code path on the 7 corpora, plain and direct TA (full / small area, off-target). The registry itself
+    (dc_nnmesh.c, lookups, hook A taken) is the render side's test.
+
 ### Mesh-set cull at the NN draw loops (2026-12-20, ws-render; src/platform/dc_meshcull.c)
 - Where: rigid sub-objects are drawn mesh set by mesh set in func_00523640 (matrix palette; func_005239A0),
   func_005327C0 (one matrix; func_00532A40) and func_00532C40 (one matrix; func_00532F30 = CStageChip via
@@ -1562,56 +1631,6 @@ nor dual issue.
      reject before the w pass that the stream path could not have (no content check needed).
 - Exactness gate: meshview_0d against the real gs_pvr.c (TA entries, depth fit, VU1 / VIF state equal to the
   per-code chain) plus sdviewta hashes, as for the fused kernel.
-
-### Shape P match memo (2026-12-20, ws-mem; exact)
-- dc_vu1.c `sd_memo_p` / `sd_memo_fill` (in `sd_try`, ahead of `dc_sd_match_p`): two 32-byte entries, one per DBF state
-  (64 bytes), each the six code words of the last fully matched batch in the game's layout (V4-8 colours, V2-16 uv, no
-  NOP before the MSCNT; NUM cleared), topm, fmt and nmax (the largest n clear of the cached constants / memory end for
-  that TOP). A batch hits when every word the matcher reads equals the entry's apart from NUM, the three UNPACKs carry
-  the same n <= nmax and the MSCNT follows the uv payload inside the packet: the matcher's result is a function of
-  those words, so the descriptor is the entry's with n. Misses (other layouts, shape L / S, NOPs, short packets) run
-  the matcher as before and refill the entry.
-- Checks: sdview / sdviewta with SDCHK (memo-or-matcher result vs `sd_match_c` per batch): dr 72,611 compared, corpus
-  17,808, corpus_nc 14,083, 0 differing; output hashes unchanged (dr d6959ea7, corpus_nc 4111b28a); host sdtest /
-  sdtest_ta on the 7 corpora pass (the host runs the memo too).
-- Hit rate ("VU1SD memo:" line, dc_vu1_report): dr 70,045 / 72,611 (96.5 %); corpus_nc 2,086 / 14,083 (its batches are
-  mostly shape L and V2-32 uv).
-- Measured (sdviewta, local flycast, ns/v off / C / asm): dr 5916 / 4644 / 4177 -> 5866 / 4516 / 4049 (-0.70 us per
-  batch at 5.5 vertices); corpus_nc 3311 / 3055 / 2731 -> 3401 / 3083 / 2759 (misses pay the compare). In-game: not measured.
-
-### Chain-level VIF1 entry: measured, not kept; walker tests and the native-mesh hooks (2026-12-20, ws-mem)
-- Tests: `make -f tests/vu1/sd.mk walkeq [WALK_REF=<commit>]` (host, tests/dma/walk_eq.c): the work tree's dc_ps2hw.c +
-  dc_vu1.c + kernels + dc_sd.c against another commit's, the 7 corpora as random-form source chains through dc_hw_w32
-  (ref / refs / cnt / call-ret / next / refe / end, count-only tag codes, ref NOP + DIRECT packets, streams cut at code
-  boundaries, a quarter TTE-less with payloads split at any qword, a dense game-shaped round) plus vifbench's synthetic
-  chain and edge chains (tag IRQ with / without TIE, calls three deep, ret on an empty stack); TADR, CHCR, VU1 state,
-  every GIF qword and the HW / VU1 / VU1SD lines must be identical. `walkbench`: the same on SH-4 (flycast) with the dr
-  corpus as dense chains (~14,000 tags and ~7,700 batches a round), the two ELFs' lines equal, plus the time inside
-  the kicks. Not covered by the chains: scratchpad addresses, CHCR.ASP != 0 at the start.
-- Tried: `dc_vu1_vif1_chain`, the channel-1 tag walk moved into dc_vu1.c with dc_vu1_vif1_run's body inlined (one call
-  per kick). Exact (walkeq identical on host and SH-4; 5 mutants of the walk caught: call stack, TIE, ret TADR, DIRECT
-  owed, refs address), but slower: walkbench dr rounds 1 / 2 213.3 / 214.9 ms -> 221.5 / 220.5 ms with the run inlined
-  (GCC 15 spills the merged loop's state), 214.3 / 215.8 ms with the run out of line (no gain: the per-packet call is
-  not where the time goes). Not committed; the walker stays in dc_ps2hw.c.
-- Native mesh path hooks (src/platform/dc_nnmesh.h, the render side's registry; prototypes as given there; the header
-  is a copy of ws-render's until both merge):
-  - A, dc_ps2hw.c `vif1_packet`: `dc_nnmesh_lookup(w, nwords)` (weak) -> `dc_nnmesh_run(...)` with dc_vu1_vif1_run's
-    arguments and result, else the code run. dc_nnmesh_run is weak there (#pragma), so builds without the registry
-    link and behave as before (walkeq identical to the previous commit).
-  - B, dc_vu1.c `dc_sd_batch(p, e, b, vifcnt, ubytes, cl, wl)`: `sd_run` (sd_try's part after the match: handler,
-    TOPS / ITOP / DBF, CL / WL, counters, lazy tail) with the descriptor from b; here: natives on, handler, STMOD,
-    first run, b's TOP against TOPS (absolute forms), n / TOP range and sd_kc, masked forms under a write mask. Taken:
-    the run loop's taken branch (cl / wl 3 / 1, vifcnt STCYCL 2 / UNPACK 4 / NOP nz / MSCNT, ubytes, tail peek) -> b->k.
-    Handler declined: tail synced, the STCYCL 4/4 consumed as per code -> ~0. Else 0, nothing changed.
-  - C, dc_sd.c `sd_prelit`: with `dc_sd_bound` set (dc_sd_batch, around the handler) and the conditions of the
-    all-behind exit (rx_on, n >= 3, TOP <= 528, NLOOP n), `up + a (2^-10 + 2^-15) + 2^-9 < VF16.w` takes sd_behind
-    before the w pass: up = w(centre) + r (|k0| + |k1| + |k2|) |s|, a = the terms' magnitude sum over the sphere; the
-    slack covers lib_behind's margin and both computations' rounding, so it implies the per-vertex test (same exit,
-    same state). Counter dc_sd_stats.b_sphere.
-  - Check: `sdtest_batch` (dc_vu1.c with -DDC_VU1_SDBATCH_TEST: at every STCYCL 4/4 the table entry dc_nnmesh.c would
-    hold is built from sd_match_c, with the positions' sphere, and the batch goes through dc_sd_batch) against the
-    per-code path on the 7 corpora, plain and direct TA (full / small area, off-target). The registry itself
-    (dc_nnmesh.c, lookups, hook A taken) is the render side's test.
 
 ## Size
 - b5 -> b6: +380 KB in the lead build. Cause: the static entry labels (correctness: MSCNT E+2, BAL/JALR returns, JR
