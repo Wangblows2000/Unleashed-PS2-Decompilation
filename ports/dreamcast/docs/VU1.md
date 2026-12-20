@@ -2051,6 +2051,12 @@ and the Makefile has `GAME_WRAPS += func_00523060 func_0052CF60`.
   blocks, 321 memory operations -> 484, 15, 219.  sdviewta hashes unchanged (dr 05aaa055, corpus 3676f8f6, corpus_nc
   63b5b7a5, dr_bf d871c621, corpus_em 284c98f6), asm == C 0, sd-off 0; asm ns/v dr 3968, corpus 2295, corpus_nc 2656,
   dr_bf 4179, corpus_em 3093.  meshview_0ds corpus_nc / dr 0 differing.
+- tests/vu1/pairsched.py: regions may hold nested `.if` / `.else` on macro arguments (`== != < >` too) and macro
+  invocations (expanded; no labels): every argument combination is scheduled whole and emitted under `.if` per argument;
+  an argument whose invocations give values other than 0 / 1 (VU1N_P2S skin 1 / 2) takes those values; FSCHG is a
+  barrier like FRCHG.  Existing regions regenerate byte for byte.  fcost.py follows BRAF through its MOV.W offset.
+- SD_P2V (dc_sd_p2_PIv / Pv / PI / P): X(k) + F(k - 1) of the loop, the prologue's X(0) and the last F as regions:
+  loop 89 -> 83 / 81 / 82 / 79 slots (PIv / Pv / PI / P), fcost per vertex 104 -> 98, 104 -> 96, 98 -> 98, 98 -> 95.
 - Not done: dc_sd_match_p (201 of its 305 instructions are EX, which do not pair with each other: fewer calls or fewer
   checks, not scheduling); vu1n_ta_iv_s (already paired); the other VU1N_P3 variants.
 ## Size

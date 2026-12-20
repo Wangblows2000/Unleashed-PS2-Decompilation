@@ -386,11 +386,13 @@
 	add	#-96,r7
 .endif
 	fschg
+	! SCHED-BEGIN
 .if \iv
 	mov	#1,r11
 .endif
 	SDPX	\uv16, 0, \iv
 	SDPT
+	! SCHED-END
 .if \iv
 	movt	r0
 	cmp/hi	r0,r11			! w inside and not |w| < FMIN
@@ -410,8 +412,10 @@
 	bra	.Llast\@
 	nop
 .Ltop\@:
+	! SCHED-BEGIN
 	SDPX	\uv16, 1, \iv
 	SDPF	\uv16, 1, \iv
+	! SCHED-END
 	bt	.Lr1\@
 .Lb1\@:
 	dt	r8
@@ -421,6 +425,7 @@
 .Lr1\@:
 	SDPRARE	.Lb1\@
 .Llast\@:
+	! SCHED-BEGIN
 	mov	r5,r12
 	add	#80,r12
 .if \iv
@@ -444,6 +449,7 @@
 	mov.l	r2,@(12,r7)
 .endif
 	SDPF	\uv16, 0, \iv
+	! SCHED-END
 	fschg
 .if \iv
 	mov.l	@(4,r7),r0
