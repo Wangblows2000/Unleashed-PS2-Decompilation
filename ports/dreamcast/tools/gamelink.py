@@ -2104,12 +2104,21 @@ def main(roots):
                     f'defmw={r and defmw.get(r[0])}\n')
     os.makedirs(OUT, exist_ok=True)
     open(os.path.join(OUT, 'objs.list'), 'w').write('\n'.join(objs) + '\n')
+    rawcode = []
     with open(os.path.join(OUT, 'syms.ld'), 'w') as f:
         for d in data:
             a = int(d[2:], 16)
             t = addr_sym.get(a) or (f'func_{d[2:]}' if f'func_{d[2:]}' in undef else None)
+            # a code address whose unit defines it only under its GCC C++ name (family destructors `__dt__11CD_<addr>Fv`
+            # passed as data: func_00539F80(obj, D_<dtor>, node), __construct_array(p, D_<ctor>, D_<dtor>, size, n)):
+            # that member, not the raw PS2 number (mips_resolve cannot resolve it: no game_funcs entry), and the
+            # reference keeps the member in the link (docs/COMPLETENESS.md section 5.2: D_000E2FD0, D_001FF440,
+            # D_001FF4C0, D_0034DEF0, D_0034E050)
+            if not t and TEXT_LO <= a < TEXT_END and a in defmw: t = defmw[a][0]
             if TEXT_LO <= a < TEXT_END and t: f.write(f'_{d} = _{t};\n')   # code address -> the SH-4 function
-            else: f.write(f'_{d} = 0x{d[2:]};\n')
+            else:
+                f.write(f'_{d} = 0x{d[2:]};\n')
+                if TEXT_LO <= a < TEXT_END and a in inv_set2: rawcode.append(d)   # a known function start left as a PS2 number
         # an alias (C++ ctor / method name) of a translated callee with stack args 9+ goes to its GCC-ABI entry
         # (src/platform/dc_xargs.c): GCC callers pass those args on the SH-4 stack, never in dc_mips_argsp
         for s, t in sorted(aliases.items()): f.write(f'_{s} = _{XARGS_MAP.get(t, t) if s.startswith("_Z") else t};\n')
@@ -2179,6 +2188,7 @@ def main(roots):
         for r, v in sorted(fnskip.items()): f.write(f'fnptr_skip {r} {len(v)}: ' + ' '.join(f'{x:08X}' for x in v[:16]) + '\n')
         f.write(f'objects {len(objs)} data_syms {len(data)} sdk_aliases {len(aliases)} missing {len(missing)} compile_fail {len(fails)}\n')
         for m in missing: f.write(f'missing {m}\n')
+        for m in rawcode: f.write(f'rawcode {m}\n')   # data symbols of function starts with no linked function
         f.write(f'overlay_refs {len(ovlref)} thunks {len(othunk)}\n' + ''.join(f'ovlthunk {s} {a:08X}\n' for s, a in othunk))
         for s, p, e in fails: f.write(f'fail {s} {p}: {e}\n')
     with open(os.path.join(OUT, 'report.txt'), 'a') as f:
