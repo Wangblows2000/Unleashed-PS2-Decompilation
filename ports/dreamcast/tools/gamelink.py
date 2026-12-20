@@ -71,7 +71,7 @@ os.environ.setdefault('MIPS2C_TRACE', '1'); os.environ.setdefault('MIPS2C_ARGSP'
 M2C_CFG = os.path.join(PORT, 'build', 'game', 'mips2c_cfg.txt')
 XARGS_MAP = dict(re.findall(r'^#define (\w+) (\w+__gcc)\b', open(XARGS_H).read(), re.M))
 XARGS_NAMES = list(XARGS_MAP)   # func_X or the name a unit is linked under (ABI audit section 26)
-DECOMP_FLAGS = ['-fsanitize=unreachable', '-fsanitize-trap=unreachable', '-fno-weak', '-fno-lifetime-dse', '-fno-delete-null-pointer-checks', '-fwrapv', '-fno-aggressive-loop-optimizations']   # -fno-weak: decomp TUs redeclare same-named inline helpers/classes with file-specific bodies and
+DECOMP_FLAGS = ['-fsanitize=unreachable', '-fsanitize-trap=unreachable', '-fno-weak', '-fno-lifetime-dse', '-fno-delete-null-pointer-checks', '-fwrapv', '-fwrapv-pointer', '-fno-aggressive-loop-optimizations', '-fno-store-merging']   # -fno-weak: decomp TUs redeclare same-named inline helpers/classes with file-specific bodies and
 # layouts (e.g. 8 different inline inst() singletons); weak/COMDAT linkage merged them across files (0xD8640 wrote a mode id
 # into the TMainTask root list). Each TU keeps its own copy, as MW inlined them per function.   # decomp units only (see compile()); in rewrite.stamp
 # -fwrapv / -fno-aggressive-loop-optimizations (2026-12-20, same class: GCC exploiting UB MW never exploited): signed
@@ -86,6 +86,12 @@ DECOMP_FLAGS = ['-fsanitize=unreachable', '-fsanitize-trap=unreachable', '-fno-w
 # (CPhantomUnit: `while (r->h6 > 0) rel(r)` re-reads the count of the just deleted object).
 # -fno-delete-null-pointer-checks: MW keeps every null test, also after a dereference and on `this` (`beqz s2` at the
 # top of each MW destructor); address 0 is readable on the PS2, so a deref before the test proves nothing there.
+# -fwrapv-pointer: pointer arithmetic wraps too (`p + n < p` is a real test on the EE; GCC folds it to `n < 0`).
+# -fno-store-merging: GCC fuses adjacent narrow stores into one wide store whenever the DECLARED type promises the wider
+# alignment (`s->a = 1; s->b = 2;` on two u16 fields -> one mov.l). MW stores each field as written, so the original
+# never needed more than each field's own alignment, and the per-file decomp layouts (fields widened or added by the
+# decompiler) do not prove more (a 2-aligned object would take an SH-4 address error). Shift counts, bool bytes:
+# tools/gccplugin/mwret.cc (MW semantics, docs/COMPATIBILITY.md); polling loads: tools/mips2c.py poll_loads.
 # -ffp-contract=off: no FMAC (fused, one rounding) for a*b+c; the EE rounds the product first (MADD.S, MUL.S + ADD.S),
 # as the VU code already is (Makefile VU_CFLAGS). docs/ABI_AUDIT.md section 17.
 FLAGS = ['-c', '-Os', '-fno-optimize-sibling-calls', '-ffp-contract=off', '-fno-exceptions', '-fno-rtti', '-fno-strict-aliasing', '-w',
@@ -242,6 +248,72 @@ def rl_invisible(clean, m, pack):
         if re.search(r'\b(?:struct|class)\s*$', clean[:u.start()]) and re.match(r'\s*;', clean[u.end():]): continue   # forward declaration
         return False
     return True
+
+
+DSYM = re.compile(r'\bD_([0-9A-F]{8})\b')
+DSYM_EXT = re.compile(r'\bextern\b(?!\s*"C"\s*\{)[^;{}]*;')
+DSYM_NEUTRAL = re.compile(r'(?:\bextern\s*"C"|\bnamespace(?:\s+\w+)?)\s*$')
+DSYM_KW = {'return', 'else', 'case', 'goto', 'delete', 'new', 'throw', 'sizeof', 'do', 'typeof', '__typeof__'}
+def dsym_abs(txt):
+    """Decomp data symbols D_XXXXXXXX -> accesses at their absolute address.
+
+    Every D_ data symbol is an absolute address in the mapped PS2 data window (syms.ld), carved out of the original
+    image wherever a matched function referred to it. The original objects are larger: `D_00872C90[8]` IS D_00872C98,
+    a loop over `D_0076C440[i]` runs through D_0076C480. GCC treats two distinct declarations as two objects that can
+    never overlap (no option or attribute turns that off: -fno-strict-aliasing is type-based only), so it forwards a
+    store to one over a store through the other and caches loads (`D_B[0] = 1; D_A[1] = 2; return D_B[0];` returns 1).
+    It also keeps a `const`-declared one cached across calls although the game writes it. MW compiled these as plain
+    absolute loads and stores. After each `extern` declaration of such a symbol the name becomes
+    `(*(__typeof__(D_X) *)0xXu)`: same type, same address, same initialiser-constant, but GCC sees the real addresses
+    and disambiguates by offset. Left alone: code addresses (syms.ld binds those to SH-4 functions), addresses outside
+    PS2 RAM (hardware: hw_rewrite), and a symbol the unit also declares without `extern` (its own definition, a local
+    or class static: data_shadow). -> (text, number of symbols rewritten)"""
+    if 'D_' not in txt or 'extern' not in txt: return txt, 0
+    t = re.sub(r'/\*.*?\*/', lambda m: re.sub(r'[^\n]', ' ', m.group(0)), txt, flags=re.S)
+    t = re.sub(r'//[^\n]*', lambda m: ' ' * len(m.group(0)), t)
+    t = re.sub(r'"(?:\\.|[^"\\\n])*"', lambda m: '"' + ' ' * (len(m.group(0)) - 2) + '"' if len(m.group(0)) > 3 else m.group(0), t)   # keep "C"
+    exts = []
+    for m in DSYM_EXT.finditer(t):
+        if not DSYM.search(m.group(0)): continue
+        ls = t.rfind('\n', 0, m.start()) + 1
+        exts.append((m.start(), m.end(), t[ls:m.start()].lstrip().startswith('#') or t[max(0, ls - 2):ls - 1] == '\\'))
+    if not exts: return txt, 0
+    inext = bytearray(len(t))
+    for s0, e0, _ in exts: inext[s0:e0] = b'\1' * (e0 - s0)
+    depth = []; d = 0; neutral = []
+    for i, c in enumerate(t):   # brace depth; `extern "C" {` / `namespace X {` do not count
+        depth.append(d)
+        if c == '{':
+            if DSYM_NEUTRAL.search(t, max(0, i - 80), i): neutral.append(True)
+            else: neutral.append(False); d += 1
+        elif c == '}' and neutral:
+            if not neutral.pop(): d -= 1
+    bad = {m.group(0) for s0, e0, pp in exts if pp for m in DSYM.finditer(t, s0, e0)}
+    for m in DSYM.finditer(t):
+        a = int(m.group(1), 16)
+        if not TEXT_END <= a < 0x02000000: bad.add(m.group(0)); continue
+        if inext[m.start()]: continue
+        st = max(t.rfind(';', 0, m.start()), t.rfind('{', 0, m.start()), t.rfind('}', 0, m.start()), t.rfind('\n#', 0, m.start())) + 1
+        seg = t[st:m.start()]
+        if '#' in seg and seg.lstrip().startswith(('define', 'if', 'elif', 'undef')): bad.add(m.group(0)); continue   # preprocessor line
+        if depth[m.start()] == 0:
+            if '=' not in seg and '(' not in seg: bad.add(m.group(0))   # the unit's own definition
+        else:
+            w = re.findall(r'[A-Za-z_]\w*', seg)
+            if 'static' in w and re.fullmatch(r'[\w\s\*&:<>,]*', seg) and not (set(w) & DSYM_KW) and re.match(r'\s*(?:\[[^\]]*\]\s*)*[;=,]', t[m.end():m.end() + 40]):
+                bad.add(m.group(0))   # a local (static) object of that name
+    out = []; pos = 0; done = set()
+    for s0, e0, pp in exts:
+        names = []
+        for m in DSYM.finditer(t, s0, e0):
+            if m.group(0) not in bad and m.group(0) not in names: names.append(m.group(0))
+        if not names: continue
+        out.append(txt[pos:s0])
+        out.append('\n' + ''.join(f'#undef {n}\n' for n in names) + txt[s0:e0] + '\n'
+                   + ''.join(f'#define {n} (*(__typeof__({n}) *)0x{n[2:]}u)\n' for n in names))
+        pos = e0; done.update(names)
+    out.append(txt[pos:])
+    return ''.join(out), len(done)
 
 
 def reclayout(txt):
@@ -548,7 +620,7 @@ def rewrite_stamp():
     with _RW_LOCK:   # compile workers call it concurrently: one writer
       if _RW[0] is None:
         import inspect, hashlib
-        fpf = lambda root: hashlib.sha1((inspect.getsource(hw_rewrite) + inspect.getsource(long64) + inspect.getsource(long_kind) + inspect.getsource(tailpad) + inspect.getsource(reclayout) + RL_PACKED.pattern + RL_PRAGMA.pattern + RL_ZFIELD.pattern + RL_LDBL.pattern + RL_EAI.pattern + RL_ENUM.pattern + inspect.getsource(tp_bases) + TP_HEAD.pattern + repr([rx.pattern for rx, _ in W64]) + SYNC_RE + repr([_rp(f, root) for f in FLAGS + DECOMP_FLAGS + M2C_FLAGS])).encode()).hexdigest()
+        fpf = lambda root: hashlib.sha1((inspect.getsource(hw_rewrite) + inspect.getsource(long64) + inspect.getsource(long_kind) + inspect.getsource(tailpad) + inspect.getsource(reclayout) + inspect.getsource(dsym_abs) + RL_PACKED.pattern + RL_PRAGMA.pattern + RL_ZFIELD.pattern + RL_LDBL.pattern + RL_EAI.pattern + RL_ENUM.pattern + inspect.getsource(tp_bases) + TP_HEAD.pattern + repr([rx.pattern for rx, _ in W64]) + SYNC_RE + repr([_rp(f, root) for f in FLAGS + DECOMP_FLAGS + M2C_FLAGS])).encode()).hexdigest()
         _stamp_write(REWRITE_STAMP, fpf)
         _RW[0] = REWRITE_STAMP
       return _RW[0]
@@ -744,6 +816,7 @@ def compile_one(path, inst, addr=None):
             if src.endswith('.cpp'):   # MW layout: derived fields start at sizeof(base), no tail-padding reuse
                 txt2, ntp = tailpad(txt2); nhw += ntp
             txt2, nrl = reclayout(txt2); nhw += nrl; ntp += nrl   # MW: pack(push) / record packed ignored, 1-byte zero-size records
+            txt2, nds = dsym_abs(txt2); nhw += nds   # D_ data symbols: absolute-address accesses (overlapping carved objects)
             if nhw:   # literal PS2 hardware register accesses -> dc_ps2hw.c
                 # one file per unit + instance: basenames repeat across directories (overlays, 2,815 in src/)
                 src2 = os.path.join(OUT, 'hw', rel + tag + os.path.splitext(src)[1]); os.makedirs(os.path.dirname(src2), exist_ok=True)
@@ -777,6 +850,7 @@ def compile_one(path, inst, addr=None):
             st0 = os.stat(obj); os.utime(obj); nm_carry(obj, st0)   # same bytes: the nm cache entry stays valid
             o2_mark(obj, o2); stat_add('cache: content key unchanged'); return obj, None
         if ocache_get(key, obj):   # these exact inputs were compiled before (flag / plugin / header revert)
+            if os.path.exists(obj + '.uninit'): os.remove(obj + '.uninit')   # belonged to the previous content
             open(obj + '.key', 'w').write(key); o2_mark(obj, o2); stat_add('cache: object store hit'); return obj, None
         fail = obj + '.fail'   # deterministic error for exactly these inputs: not recompiled on every run
         if os.path.exists(fail) and open(fail).read().split('\n', 1)[0] == key:
@@ -789,6 +863,8 @@ def compile_one(path, inst, addr=None):
         lw = [l for l in r.stderr.splitlines() if l.startswith('mwret-layout:')]   # write past a GCC local (docs/ABI_AUDIT.md 12)
         if lw: print('\n'.join(lw), flush=True)
         if lw or os.path.exists(obj + '.layout'): open(obj + '.layout', 'w').write(''.join(l + '\n' for l in lw))
+        un = [l for l in r.stderr.splitlines() if l.startswith('mwret-uninit:')]   # uninitialised locals (tools/audit/mwsem.py uninit)
+        if un or os.path.exists(obj + '.uninit'): open(obj + '.uninit', 'w').write(''.join(l + '\n' for l in un))
         # decomp files may each define the game's operator new/delete (identical bodies): keep one
         # D_XXXXXXXX storage lives in the mapped PS2 data window (syms.ld absolute symbols win over weak defs)
         # one listing for both uses below (defined = 3 fields, as --defined-only): the objcopy in between only weakens
