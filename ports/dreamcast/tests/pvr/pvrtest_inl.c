@@ -42,9 +42,24 @@ static void flush(void) { dc_gs_gif_stream(pk, pq); pq = 0; }
 enum { TEX0_1 = 0x06, CLAMP_1 = 0x08, TEX1_1 = 0x14, XYOFFSET_1 = 0x18, PRMODECONT = 0x1A, SCISSOR_1 = 0x40, TEST_1 = 0x47,
        FRAME_1 = 0x4C, ZBUF_1 = 0x4E, BITBLTBUF = 0x50, TRXPOS = 0x51, TRXREG = 0x52, TRXDIR = 0x53 };
 
+/* -DINL_CHAIN (pvrtest_inl_chain.elf): the DMA owner's chain serial, one kick per texture (upload_tex: its transfers
+ * are one chain) and per single transfer elsewhere; the backend then skips the stub re-read inside a chain. Same
+ * output as pvrtest_inl.elf. */
+#ifdef INL_CHAIN
+volatile uint32_t dc_dma_chain_serial;
+static int in_chain;
+#define CHAIN_KICK() do { if (!in_chain) dc_dma_chain_serial++; } while (0)
+#define CHAIN_BEGIN() do { dc_dma_chain_serial++; in_chain = 1; } while (0)
+#define CHAIN_END() do { in_chain = 0; } while (0)
+#else
+#define CHAIN_KICK() do { } while (0)
+#define CHAIN_BEGIN() do { } while (0)
+#define CHAIN_END() do { } while (0)
+#endif
 /* one IMAGE transfer whose data the GIF reads in place from src (a DMA REF tag) */
 static void upload_ref(uint32_t dbp, uint32_t dpsm, uint32_t rrw, uint32_t rrh, const void *src, uint32_t bytes) {
     uint32_t dbw = rrw / 64 ? rrw / 64 : 1;
+    CHAIN_KICK();
     ad_begin();
     ad(BITBLTBUF, ((uint64_t)dbp << 32) | ((uint64_t)dbw << 48) | ((uint64_t)dpsm << 56));
     ad(TRXPOS, 0); ad(TRXREG, rrw | ((uint64_t)rrh << 32)); ad(TRXDIR, 0);
@@ -66,6 +81,7 @@ static void upload_tex(int r, int i, const uint8_t *pay) {
     view_t *v = &vw[r][i];
     gs_next = (gs_next + 31) & ~31u;
     tbase[r][i] = gs_next;
+    CHAIN_BEGIN();
     for (uint32_t k = 0; k < T->nx; k++) {
         const inl_xfer_t *x = &T->x[k];
         if (x->kind == 0) v->cbp = gs_next;
@@ -74,6 +90,7 @@ static void upload_tex(int r, int i, const uint8_t *pay) {
         gs_next += (x->bytes + 255) / 256;
         if (r && counting) expect_inl++;
     }
+    CHAIN_END();
     v->ok = 1;
 }
 
