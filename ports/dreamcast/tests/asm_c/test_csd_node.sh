@@ -41,3 +41,31 @@ neg "h aspect divide" 's|h = h \* (D_008813F8 / sc);|h = h * D_008813F8 / sc;|'
 neg "copy4 p18 e" 's/            D_0087316C->p18->e = D_00873168->p18->e;//'
 neg "colour multiply / 255" 's|me.b\[i\] \* pc.b\[i\] / 255|me.b[i] * pc.b[i] / 256|'
 neg "0x800 keep reads p18 e" 's/                sy = m->p18->e;/                sy = m->p18->a;/'
+
+# --- func_0028AA10 (src/game/asm_c/csd_quad_0028AA10.cpp) against v01 0028AA10 + s161 0028C280 + the family leaves
+for s in 008813D0 008813D4; do SYMS="$SYMS -Wl,--defsym,D_$s=0x$s"; done
+CQ="g++ -m32 -msse2 -mfpmath=sse -O1 -w -fno-pie -no-pie -fno-strict-aliasing -ffp-contract=off -fno-exceptions -fno-rtti -ffreestanding -fno-stack-protector -fno-builtin -I$R/include"
+$CQ -c $R/src/gameplay/v01_func_0028AA10.cpp -o $T/q1.o
+$CQ -c $R/src/gameplay/s161_func_0028C280.cpp -o $T/q2.o
+$CQ -DFAMILY_INSTANCE=0 -c $R/src/families/w20_g_0028F6D0.cpp -o $T/q3.o
+$CQ -DFAMILY_INSTANCE=2 -c $R/src/families/w20_two_f32_out_globals.cpp -o $T/q4.o
+$CQ -DFAMILY_INSTANCE=0 -c $R/src/families/w13_small_scale_two_f32_by_data.cpp -o $T/q5.o
+$CQ -DFAMILY_INSTANCE=0 -c $R/src/families/w13_leaf_get_f32_data.cpp -o $T/q6.o
+QOBJ="$T/q1.o $T/q2.o $T/q3.o $T/q4.o $T/q5.o $T/q6.o"
+$CQ -c tests/asm_c/test_csd_quad.cpp -o $T/qt.o
+$CQ -Dfunc_0028AA10=nat_0028AA10 -c src/game/asm_c/csd_quad_0028AA10.cpp -o $T/qn.o
+$CQ $SYMS -o $T/q $T/qt.o $T/qn.o $QOBJ
+$T/q
+negq() {
+  sed "$2" src/game/asm_c/csd_quad_0028AA10.cpp > $T/mut.cpp
+  if cmp -s src/game/asm_c/csd_quad_0028AA10.cpp $T/mut.cpp; then echo "test_csd_quad: negative control ($1) did not apply"; exit 1; fi
+  $CQ -Dfunc_0028AA10=nat_0028AA10 -c $T/mut.cpp -o $T/m.o && $CQ $SYMS -o $T/m $T/qt.o $T/m.o $QOBJ
+  if ! $T/m > $T/mut.out; then echo "test_csd_quad: negative control ($1) FAILs as required"
+  else echo "test_csd_quad: negative control passed: the test cannot see a wrong $1"; exit 1; fi
+}
+negq "C280 both results before the stores" 's/    out\[0\] = x;//; s/    f32 x = m\[2\] + (m\[0\] \* v\[0\] + m\[1\] \* v\[1\]);/    out[1] = y; f32 x = m[2] + (m[0] * v[0] + m[1] * v[1]); out[0] = x; if (0)/'
+negq "C280 sum order" 's/f32 y = m\[5\] + (m\[3\] \* v\[0\] + m\[4\] \* v\[1\]);/f32 y = (m[5] + m[3] * v[0]) + m[4] * v[1];/'
+negq "offset scale word" 's/    oy = oy \* D_008813C4;/    oy = oy * D_008813C0;/'
+negq "aspect k / global" 's|f32 inv = k / D_008813F8;|f32 inv = D_008813F8 / k;|'
+negq "source y restored" '0,/                \*py \*= inv;/ s/                \*py \*= inv;//'
+negq "12-byte path pivot order" 's/                d->y \*= sy;\n                d->x += cx;/XX/; /V12\* d = /,/^    }/ s/                d->x \*= sx;/                d->x *= sy;/'
