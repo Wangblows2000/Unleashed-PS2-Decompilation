@@ -2215,7 +2215,7 @@ AI int batch_k(dc_vu1_t *v, uint32_t pc, const uint32_t first, const uint32_t co
     const int drop = sd_drop_iv_test(v, top, iv, n);
     if (!(fl & K_PRELIT)) {                      /* dropped: the last two vertices' colours (ta_drop: GS registers, history) */
         if (!drop) pass3_iv(K3, in, rec, o0, iv, n, fl);
-        else pass3_iv(K3, in + 3 * (n - 2), rec ? rec + (n - 2) : rec, o0 + 3 * (n - 2), iv + 8 * (n - 2), 2, fl);
+        else pass3_iv(K3, in + 3 * (n - 2), skin ? rec + (n - 2) : rec, o0 + 3 * (n - 2), iv + 8 * (n - 2), 2, fl);
     }
     if (drop) ta_drop(v->mem[top + 112].u, iv + 8 * (n - 2), n);
     SP_ACC(3, t3); SP_T(t4);
