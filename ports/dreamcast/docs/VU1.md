@@ -1878,8 +1878,16 @@ and the Makefile has `GAME_WRAPS += func_00523060 func_0052CF60`.
   infinite normals, both clamps, l <= 0, n 1..38), 0 differing.  sdviewta at cd56f09c with and without the kernel:
   dr 05aaa055, corpus 3676f8f6, corpus_nc 63b5b7a5, dr_bf d871c621 (the hashes above are older than the ws-ta / ws-gs
   merges), asm == C 0, sd-off 0.
+- SD_P2 PI / P (the 48-byte GIF vertices) now SD_P2V with iv 0; the unpipelined SD_P2 macro is deleted.  S T and X Y
+  as pairs, Q, Z and F | ADC through integer registers, the colour bytes and lane 3's 0 of vertex k - 1 beside the
+  transform's FE instructions in X(k).  PIv / Pv: the same instructions as before.  fcost 139 -> 100 (PI), 134 -> 100
+  (P) cycles per vertex; kernel PI 699 -> 499, P 678 -> 502 ns per vertex, per call 557 -> 732 / 572 -> 667 (MMU on).
+  kdiff sp2: 12000 batches over Pv PIv P PI, 0 differing.  sdview (GIF path) dr 4360e8bd, corpus 9a468eb8 with and
+  without, asm == C 0, sd-off 0, asm ns/v dr 4199 -> 4006, corpus 2709 -> 2574; sdviewta hashes as above.
+  A kernel's ns in a kdiff ELF moves with its address (dc_sd_nc_P 407 -> 480 in the nc ELF, code unchanged: a page
+  boundary inside the loop ends a flycast block).
 - Not done: dc_sd_match_p (201 of its 305 instructions are EX, which do not pair with each other: fewer calls or fewer
-  checks, not scheduling); vu1n_ta_iv_s (already paired); the other VU1N_P3 variants; SD_P2 PI / P.
+  checks, not scheduling); vu1n_ta_iv_s (already paired); the other VU1N_P3 variants.
 ## Size
 - b5 -> b6: +380 KB in the lead build. Cause: the static entry labels (correctness: MSCNT E+2, BAL/JALR returns, JR
   targets, fall-through; b5 translation in vu1bench: 15 of 364 cases abort on dispatch miss) multiplied by a code-shape
