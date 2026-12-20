@@ -1,5 +1,5 @@
 # Story from a save to the hub: DATA:1 loaded (common/boot_load_data1.pad), then played blind until the game reaches
-# the town (MAdventure 6) or the world map (MWorld 14): X (boost) held, A tapped every 2 s (jump / homing attack; also
+# the town (MAdventure 6) or the world map (MWorld 14): X (boost) held (story_to_hub_nb.pad: no boost), A tapped every 2 s (jump / homing attack; also
 # advances talk text and result screens), the stick cycling forward, forward-right, forward, forward-left every 1200
 # fields (gets Sonic off fences and walls on curved paths). Segments use soft timeouts (press_until ... soft): play goes
 # on across stage sections, results and saves. docs/STORY_PATH.md.
