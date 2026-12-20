@@ -82,6 +82,7 @@ typedef struct {
     int on;                     /* keyed on (KON seen, no KOFF since) */
     int oneshot;                /* LPCTL 0 at key-on */
     uint32_t reg0;              /* AICA reg 0 as last programmed (without KYONB/KYONEX) */
+    int ended;                  /* envx_of saw the envelope end since the last key-on: ENVX is 0 until the next one */
 } voice_t;
 static voice_t vc[NV];
 static uint32_t vmix[4][2] = { { 0xFFFFFF, 0xFFFFFF }, { 0, 0 }, { 0xFFFFFF, 0xFFFFFF }, { 0, 0 } };  /* L, EL, R, ER */
@@ -323,8 +324,30 @@ int aica_sd_set_param(uint32_t e, uint32_t val) {
     }
     return 0;
 }
+/* ENVX of an EG attenuation 0..0x3FF: (int)(10^(-(eg * 96 / 1024) / 20) * 32767), at least 1. The value is computed
+ * once per attenuation (double pow) and kept: the IOP driver polls ENVX of its voices on every 5 ms tick. 0 = not yet
+ * computed (a value is never 0). tests/aica/host_envx.c: every entry equals the formula. */
+static uint16_t envx_tab[0x400];
+static int envx_amp(uint32_t eg) {
+    uint32_t x = envx_tab[eg];
+    if (!x) {
+        double amp = pow(10.0, -(eg * 96.0 / 1024.0) / 20.0);
+        int a = (int)(amp * 32767.0);
+        envx_tab[eg] = (uint16_t)(x = a < 1 ? 1u : (uint32_t)a);
+    }
+    return (int)x;
+}
+/* The SNDFI driver reads ENVX of all 24 voices of a core on every tick (200 Hz) to find the finished ones, and every
+ * voice that ever played kept costing a channel-monitor read (chan_monitor: MSLC select, read-back and 2 us settle with
+ * IRQs masked) on each of them: up to 4800 a second in steady play. An envelope that has ended stays ended until the
+ * voice is keyed on again (SPU2: ENVX 0 after the release / the end of a one-shot), so the end is latched (ended) and
+ * the monitor is read only for voices still sounding; KON clears the latch. Same results wherever the monitor kept
+ * reporting the end (Flycast: a finished channel sits in release at full attenuation); on hardware LP clears when read,
+ * so a finished one-shot with KYONB only cleared (no KYONEX yet) could read as sounding again on the next tick: the
+ * latch keeps the SPU2 answer there. The MSLC / monitor read order of the remaining reads is unchanged. */
 static int envx_of(int v) {
     if (!vc[v].on && !vc[v].reg0) return 0;
+    if (vc[v].ended) return 0;
     aica_sd_stats.envx_reads++;
     uint32_t m = chan_monitor(v, 0x2810);
     uint32_t eg = m & 0x1FFF, lp = (m >> 15) & 1, sgc = (m >> 13) & 3;
@@ -332,12 +355,11 @@ static int envx_of(int v) {
      * attenuation 0x3BF). A slow attack also starts near 0x3FF, so attenuation alone does not mean "ended". */
     if ((vc[v].oneshot && lp) || (sgc == 3 && eg >= 0x3C0)) {
         if (vc[v].on) { vc[v].on = 0; wr(CH(v, 0x00), vc[v].reg0); }   /* clear KYONB: a later KYONEX must not restart it */
+        vc[v].ended = 1;
         return 0;
     }
     if (eg > 0x3FF) eg = 0x3FF;
-    double amp = pow(10.0, -(eg * 96.0 / 1024.0) / 20.0);
-    int x = (int)(amp * 32767.0);
-    return x < 1 ? 1 : x;
+    return envx_amp(eg);
 }
 uint32_t aica_sd_get_param(uint32_t e) {
     uint32_t reg = e >> 8, core = e & 1, v = core * 24 + ((e >> 1) & 31);
@@ -362,7 +384,7 @@ void aica_sd_set_switch(uint32_t e, uint32_t val) {
             int v = (int)core * 24 + i;
             if (vc[v].on) { wr(CH(v, 0x00), vc[v].reg0); kyonex((uint32_t)v, vc[v].reg0); timer_spin_delay_us(20); }
             voice_keyon_prog(v);
-            vc[v].on = 1; vc[v].lsax_set = 0;
+            vc[v].on = 1; vc[v].lsax_set = 0; vc[v].ended = 0;
             wr(CH(v, 0x00), vc[v].reg0 | 0x4000u);
             last = (uint32_t)v; any = 1;
             aica_sd_stats.keyon++;
