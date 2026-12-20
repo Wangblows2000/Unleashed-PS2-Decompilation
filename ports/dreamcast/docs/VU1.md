@@ -2032,6 +2032,14 @@ and the Makefile has `GAME_WRAPS += func_00523060 func_0052CF60`.
   - sdviewta hashes as above, asm == C 0, sd-off 0; asm ns/v dr 4391 -> 4173, dr_bf 4603 -> 4384 (with ws-mem's SD_P2
     change in between: not this change alone).  meshview_0d does not link dc_vu1_native2.c / dc_sd.c: it never runs
     dc_vu1n_sd_ncf, so the fused kernel has no real-gs_pvr.c test below the game.
+  - meshview `s` variants (sh4.mk: dc_sd.c, dc_vu1_native2.c and the VIF1 run loop linked, MV_CORPUS): the fused
+    kernel on the real gs_pvr.c, direct vs parser.  meshview_0ds corpus_nc 67,762 entries, dr 88,624: 0 differing
+    words, depth fit and VU1 state equal.  Only corpus_nc reaches dc_sd_ncf_* (about 200 batches, 12 vertices each;
+    a flipped entry word shows as 204 differing words); the dr corpus takes none.
+  - dc_sd_ncf_PI0 for fogmask 0 (the entries' fog word is 0 then; every ncf batch of corpus_nc: PRMODE FGE off; the
+    game's share not measured): no F word per vertex, the last vertex's by ftoi4f in the caller; chosen with the
+    frame's constants (ncf_fn).  NCFF 38 -> 26 slots; 662 -> 600 ns per vertex, n 6 call 4464 -> 4169.  kdiff ncf:
+    3017 of the 6000 batches through PI0 and the caller's F word, 0 differing.
   - Left, exact but not done: the input copy written lazily (needs a flush at the end of a VIF1 transfer: the streams
     are game memory), a fogless variant, the wrapper in assembly (5 of its 8 blocks are call or result boundaries).
 - Not done: dc_sd_match_p (201 of its 305 instructions are EX, which do not pair with each other: fewer calls or fewer

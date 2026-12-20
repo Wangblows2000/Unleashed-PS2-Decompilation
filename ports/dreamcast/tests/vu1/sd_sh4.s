@@ -824,6 +824,8 @@
 ! (VU1N_TAIV's STQ conversion, native_sh4.s: same operations) and the packet's scan (ta_iv_run: A minimum, the first
 ! vertices with the smallest / largest Q > 0 and their Z words, their count).  No compact record.
 ! F word = FTRC((fa + fb Q) * 16) clamped to 0 .. 4080 in integers (dc_vu1_native2.c ftoi4f).
+! dc_sd_ncf_PI0: for fogmask 0 (the entries' fog word is 0 whatever F is): no F word per vertex, a + 4 not written
+! (the caller computes the last vertex's with ftoi4f).
 ! void dc_sd_ncf_<v>(dc_sd_ncf_t *a), a (dc_vu1_native2.c; 8-byte aligned, as KP and in: FMOV pairs) =
 !   0 KP, 4 pos (out: the last F word), 8 uv (out: the last colour word), 12 d (TA entries, 32-byte aligned), 16 n,
 !   20 col, 24 in, 28 MAXF, 32 2^-12, 36 FMIN, 40 fa, 44 fb, 48 ZMIN, 52 ub, 56 ua, 60 vb, 64 va, 68 ofx, 72 kx, 76 ofy,
@@ -962,7 +964,7 @@
 	! SCHED-END
 	frchg
 .endm
-.macro NCFF
+.macro NCFF fog
 	fschg
 	! SCHED-BEGIN
 	mov	#84,r0
@@ -971,29 +973,51 @@
 	fmul	fr10,fr11
 	add	#40,r3
 	fmul	fr10,fr13
+	! the F word (a + 4) and the entry's fog word; fog 0 (fogmask 0: the word is 0): neither, the caller has the last F
+.if \fog
 	fmov.s	@r3+,fr8
-	fmul	fr10,fr0
 	fmov.s	@r3+,fr9
 	fmul	fr10,fr9
-	fmul	fr10,fr1
 	fadd	fr8,fr9
-	fmul	fr10,fr2
 	fmul	fr12,fr9
 	ftrc	fr9,fpul
 	sts	fpul,r2
+	mov	r2,r1
+	shll	r1
+	subc	r1,r1
+	not	r1,r1
+	and	r1,r2
+	mov.l	@r13,r1
+	cmp/gt	r1,r2
+	movt	r0
+	neg	r0,r0
+	xor	r2,r1
+	and	r0,r1
+	xor	r1,r2
+	mov.l	r2,@(4,r4)
+	not	r2,r2
+	shll16	r2
+	shll2	r2
+	shll2	r2
+	mov.l	@(24,r13),r0
+	and	r0,r2
+.else
+	add	#8,r3
+	mov	#0,r2
+.endif
+	fmul	fr10,fr0
+	fmul	fr10,fr1
+	fmul	fr10,fr2
 	fmov	fr0,fr8
 	fmul	fr12,fr8
 	ftrc	fr8,fpul
 	float	fpul,fr4
 	fmov	fr1,fr8
 	fmul	fr12,fr8
-	mov	r2,r1
 	ftrc	fr8,fpul
-	shll	r1
 	float	fpul,fr5
 	fmov.s	@r3+,fr7
 	fmov	fr0,fr3
-	subc	r1,r1
 	fmov	fr10,fr6
 	fmul	fr6,fr6
 	fsrra	fr6
@@ -1005,32 +1029,16 @@
 	fmov	fr13,fr9
 	fmul	fr6,fr9
 	fmov.s	@r3+,fr6
-	not	r1,r1
 	fmov.s	@r3+,fr0
 	fmac	fr0,fr9,fr6
 	fmov.s	@r3+,fr9
 	fsub	fr9,fr4
-	and	r1,r2
-	mov.l	@r13,r1
-	cmp/gt	r1,r2
-	movt	r0
 	fmov.s	@r3+,fr9
-	neg	r0,r0
 	fmul	fr9,fr4
-	xor	r2,r1
 	fmov.s	@r3+,fr9
-	and	r0,r1
 	fsub	fr9,fr5
-	xor	r1,r2
-	mov.l	r2,@(4,r4)
-	not	r2,r2
 	fmov.s	@r3+,fr9
-	shll16	r2
 	fmul	fr9,fr5
-	shll2	r2
-	shll2	r2
-	mov.l	@(24,r13),r0
-	and	r0,r2
 	mov	r7,r1
 	mov.l	r2,@-r1
 	add	#-4,r1
@@ -1139,7 +1147,7 @@
 	bra	\back
 	fneg	fr10
 .endm
-.macro SD_NCF name, uv16
+.macro SD_NCF name, uv16, fog=1
 	.text
 	.align 5
 	.global \name
@@ -1183,7 +1191,7 @@
 	nop
 .Ltop\@:
 	NCFX
-	NCFF
+	NCFF	\fog
 	bf	.Lfrare_a\name
 .Lfback_a\name:
 	NCFSCAN	_a\name
@@ -1200,7 +1208,7 @@
 	NCFSCANX _a\name
 .Llast\@:
 	add	#32,r7
-	NCFF
+	NCFF	\fog
 	bf	.Lfrare_b\name
 .Lfback_b\name:
 	NCFSCAN	_b\name
@@ -1233,6 +1241,7 @@
 	NCFSCANX _b\name
 .endm
 	SD_NCF _dc_sd_ncf_PI, 1
+	SD_NCF _dc_sd_ncf_PI0, 1, 0
 ! Stream-direct shape P / L matcher (dc_vu1.c sd_try; the C reference sd_match_c: the same checks).
 ! uint32_t dc_sd_match_p(const uint32_t *p, const uint32_t *e, sd_m_t *m, uint32_t topm): p at the STCYCL 4/4, e the
 ! packet end (e - p >= 6 words), topm = TOP | (VIF MASK != 0) << 31.  ~0: p[1] not V4-32 n 2 (not P / L).  Codes: V4-32 n 2 -> TOP,

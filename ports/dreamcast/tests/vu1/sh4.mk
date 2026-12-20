@@ -136,19 +136,35 @@ $(MV)/vmc.o: $(dir $(MVSRC))vmc.c $(dir $(MVSRC))vmc.h $(VU1_SRC)/dc_vu1.h
 	@mkdir -p $(MV)
 	kos-cc $(MVCFL) -c $< -o $@
 # corpus.o / corpus_close.o (a pattern stem cannot be empty: one static pattern rule for both)
-$(MV)/corpus.o $(MV)/corpus_close.o: $(MV)/%.o: $(B)/meshes/%.vmc
+$(MV)/corpus.o $(MV)/corpus_close.o $(MV)/corpus_nc.o $(MV)/dr.o: $(MV)/%.o: $(B)/meshes/%.vmc
 	@mkdir -p $(MV)
 	printf '\t.section .data\n\t.balign 32\n\t.global _mv_corpus, _mv_corpus_end\n_mv_corpus:\n\t.incbin "%s"\n_mv_corpus_end:\n' $< > $(MV)/$*.S
 	kos-cc -c $(MV)/$*.S -o $@
 MVGEN = $(foreach g,$(GEN),$(S)/O2/$(g).o)
-MVCOM = $(MV)/vmc.o $(MV)/native_sh4.o $(MV)/pvr_pvr_ta.o $(MV)/dma.o $(MVGEN)
+MVCOM = $(MV)/native_sh4.o $(MV)/pvr_pvr_ta.o $(MV)/dma.o $(MVGEN)
+# s: the game's stream-direct path on the real gs_pvr.c (dc_sd.c, dc_vu1_native2.c and the VIF1 run loop linked: the
+# fused no-clip kernel dc_vu1n_sd_ncf with dc_vu1n_fuse_begin / finish); MV_CORPUS: the corpus of an s variant
+# (corpus_nc, dr: the no-clip programs), e.g. make -f tests/vu1/sh4.mk MV_VARS=ds MV_MODELS=0 MV_CORPUS=corpus_nc meshview
+MV_CORPUS ?= corpus_nc
+$(MV)/vmc_vif1.o: $(dir $(MVSRC))vmc.c $(dir $(MVSRC))vmc.h $(VU1_SRC)/dc_vu1.h
+	@mkdir -p $(MV)
+	kos-cc $(MVCFL) -DVMC_VIF1RUN -c $< -o $@
+$(MV)/native2.o: $(VU1_SRC)/dc_vu1_native2.c $(VU1_SRC)/dc_vu1.h $(VU1_SRC)/dc_vu1_rt.h $(VU1_SRC)/dc_sd.h
+	@mkdir -p $(MV)
+	kos-cc $(MVCFL) -ffp-contract=off -c $< -o $@
+$(MV)/sd.o: $(VU1_SRC)/dc_sd.c $(VU1_SRC)/dc_vu1.h $(VU1_SRC)/dc_sd.h
+	@mkdir -p $(MV)
+	kos-cc $(MVCFL) -DDC_SD_TEST -c $< -o $@
+$(MV)/sd_sh4.o: $(VU1_SRC)/dc_sd_sh4.c
+	@mkdir -p $(MV)
+	kos-cc $(MVCFL) -c $< -o $@
 define MVELF
 $(MV)/meshview_$(1)$(2).o: $(MVSRC) tests/vu1/vmc.h tests/vu1/gifcmp.h $(VU1_SRC)/dc_vu1.h
 	@mkdir -p $(MV)
 	kos-cc $(MVCFL) -DMV_MODEL=$(1) $(if $(filter t,$(2)),-DMV_RENDER_NATIVE=0) $(if $(filter p,$(2)),-DMV_PROF) \
 	  $(if $(findstring d,$(2)),-DMV_TACMP) $(if $(findstring x,$(2)),-DMV_TEX) $(if $(findstring u,$(2)),-DMV_TA_RENDER=0) -c $$< -o $$@
 $(MVOUT)/meshview_$(1)$(2).elf: $(MV)/meshview_$(1)$(2).o $(if $(filter f,$(2)),$(MV)/native_f.o,$(if $(filter p,$(2)),$(MV)/native_prof.o,$(MV)/native.o)) \
-  $(if $(filter p,$(2)),$(MV)/dc_vu1_prof.o,$(MV)/dc_vu1_trace.o) $(if $(findstring c,$(2)),$(MV)/corpus_close.o,$(MV)/corpus.o) $(MVCOM) \
+  $(if $(filter p,$(2)),$(MV)/dc_vu1_prof.o,$(MV)/dc_vu1_trace.o) $(if $(findstring s,$(2)),$(MV)/$(MV_CORPUS).o $(MV)/vmc_vif1.o $(MV)/native2.o $(MV)/sd.o $(MV)/sd_sh4.o,$(if $(findstring c,$(2)),$(MV)/corpus_close.o,$(MV)/corpus.o) $(MV)/vmc.o) $(MVCOM) \
   $(if $(filter g,$(2)),$(MV)/pvrprof_gs_pvr.o,$(MV)/pvr_gs_pvr.o)
 	kos-cc -o $$@ $$^ -lm
 endef
