@@ -12,13 +12,13 @@
  *      when only such packets are left the new one is refused (it runs through dc_vu1_vif1_run as before) and not
  *      parsed again for NM_HOT registrations, so a working set larger than the pool does not thrash.
  * Parse (once per packet) = dc_vu1.c sd_match_c on every batch, with what depends on the VIF state left to
- * dc_sd_batch: the four UNPACKs must address TOP + 0 / 2 / 3 / 4 all relatively (0x8000 | k) or all absolutely with
- * one TOP (kept: dc_sd_batch compares it with TOPS); TOP's range / cached constants and the write mask are checked
+ * dc_sd_table: the four UNPACKs must address TOP + 0 / 2 / 3 / 4 all relatively (0x8000 | k) or all absolutely with
+ * one TOP (kept: dc_sd_table compares it with TOPS); TOP's range / cached constants and the write mask are checked
  * at run time. The table stops at the first thing that is not such a batch; the rest of the packet runs through
  * dc_vu1_vif1_run. A packet without a leading batch takes no entry (remembered among the refused ones).
  * Sphere per batch: centre = the box centre of its positions on a 16-bit grid over the packet's box of centres, radius
  * = the largest distance from the DECODED centre, rounded up to the grid (65535: unknown / not finite -> Inf).
- * Without hook B (dc_sd_batch not linked) nothing is registered and lookups miss. */
+ * Without hook B (dc_sd_table not linked) nothing is registered and lookups miss. */
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
@@ -39,9 +39,9 @@ struct dc_nnmesh {
     const uint32_t *w;                   /* the packet; NULL = free */
     uint32_t sig;
     uint16_t nwords, nb, first, stamp;   /* batches (0: none memoisable), first pool index, last use (nm_tick) */
-    float org[3], scale;                 /* the sphere grid: centre = org + q * scale, radius = r * scale */
+    float org[4];                        /* the sphere grid {origin xyz, step}: centre = org + q * step, radius = r * step */
 };
-typedef struct { uint16_t off; uint8_t n, fmt, nz, lead; uint16_t top, q[3], r; } nm_pk_t;
+typedef dc_nnmesh_pk_t nm_pk_t;
 typedef char nm_sizes[sizeof(nm_pk_t) == 16 && (sizeof(void *) != 4 || sizeof(struct dc_nnmesh) == 32) && NM_POOL <= 65535u ? 1 : -1];
 static struct dc_nnmesh nm_tab[NM_SETS * NM_WAYS];
 static nm_pk_t nm_pool[NM_POOL];
@@ -124,7 +124,7 @@ static float nm_centre(const float *P, uint32_t n, float *c, float rm) {
     }
     return s > rm ? s : rm;
 }
-static inline float nm_dec(const struct dc_nnmesh *m, uint32_t q, int j) { return m->org[j] + (float)q * m->scale; }
+static inline float nm_dec(const struct dc_nnmesh *m, uint32_t q, int j) { return m->org[j] + (float)q * m->org[3]; }   /* as dc_sd_table decodes */
 
 /* pool compaction: the live packets' blocks slide down in pool order */
 static void nm_compact(void) {
@@ -202,7 +202,7 @@ int dc_nnmesh_register(const uint32_t *w, uint32_t nwords) {
     }
     dc_nnmesh_stats.parsed++;
     m->w = w; m->sig = sig; m->nwords = (uint16_t)nwords; m->nb = (uint16_t)nb; m->first = (uint16_t)nm_used; m->stamp = nm_tick;
-    m->org[0] = m->org[1] = m->org[2] = 0.0f; m->scale = 1.0f;
+    m->org[0] = m->org[1] = m->org[2] = 0.0f; m->org[3] = 1.0f;
     nm_page_set(w, nwords);
     /* pass 2: the entries, the box of the batch centres */
     nm_pk_t *const B = &nm_pool[nm_used];
@@ -231,7 +231,7 @@ int dc_nnmesh_register(const uint32_t *w, uint32_t nwords) {
     float scale = (ext > rmax ? ext : rmax) * (1.0f / 65535.0f) * 1.0001f;
     if (!(scale > 1.0e-20f)) scale = 1.0e-20f;
     bad |= !nm_fin(ext) || !nm_fin(mag) || !nm_fin(rmax);
-    if (!bad) { m->org[0] = lo[0]; m->org[1] = lo[1]; m->org[2] = lo[2]; m->scale = scale; }
+    if (!bad) { m->org[0] = lo[0]; m->org[1] = lo[1]; m->org[2] = lo[2]; m->org[3] = scale; }
     /* pass 3: centre on the grid, radius from the decoded centre (so the grid error is inside the radius) */
     for (uint32_t i = 0; i < nb; i++) {
         nm_pk_t *const b = &B[i];
@@ -263,7 +263,7 @@ int dc_nnmesh_register(const uint32_t *w, uint32_t nwords) {
 const dc_nnmesh_t *dc_nnmesh_lookup(const uint32_t *w, uint32_t nwords) {
     struct dc_nnmesh *m = &nm_tab[nm_set(w) * NM_WAYS], *const me = m + NM_WAYS;
     while (m < me && m->w != w) m++;
-    if (m == me || m->nwords != nwords || !m->nb || !dc_sd_batch) { dc_nnmesh_stats.miss++; return 0; }
+    if (m == me || m->nwords != nwords || !m->nb || !dc_sd_table) { dc_nnmesh_stats.miss++; return 0; }
     if (m->sig != dc_nnmesh_sig(w, nwords)) { dc_nnmesh_stats.stale++; nm_free(m); return 0; }
     m->stamp = nm_tick;
     dc_nnmesh_stats.hit++;
@@ -291,34 +291,8 @@ void dc_nnmesh_freed(uint32_t lo, uint32_t hi) { dc_nnmesh_drop((const void *)(u
 
 uint32_t dc_nnmesh_run(const dc_nnmesh_t *m, const uint32_t *w, uint32_t nwords, unsigned *vifcnt, unsigned *ubytes,
                        unsigned *mbytes, uint32_t *cl, uint32_t *wl) {
-    const uint32_t *const e = w + nwords, *p = w;
-    const nm_pk_t *k = &nm_pool[m->first];
-    dc_nnmesh_batch_t b;
-    for (uint32_t i = m->nb; i; i--, k++) {
-        const uint32_t n = k->n, fmt = k->fmt & 0x7Fu;
-        b.off = k->off; b.n = (uint8_t)n; b.fmt = k->fmt; b.nz = k->nz; b.lead = k->lead; b.top = k->top;
-        b.col = (uint16_t)(13 + 3 * n);
-        b.uv = (uint16_t)(b.col + nm_colw(n, fmt) + 1);
-        const uint32_t qe = b.uv + nm_uvw(n, fmt);
-        b.pw = (uint16_t)(qe - 6); b.k = (uint16_t)(qe + k->nz + 1);
-        b.bound[0] = nm_dec(m, k->q[0], 0); b.bound[1] = nm_dec(m, k->q[1], 1); b.bound[2] = nm_dec(m, k->q[2], 2);
-        b.bound[3] = k->r == 65535 ? __builtin_inff() : (float)k->r * m->scale;
-        const uint32_t *const q = w + b.off;
-        dc_nnmesh_stats.batches++;
-        const uint32_t r = dc_sd_batch(q, e, &b, vifcnt, ubytes, cl, wl);
-        if (r == b.k) { vifcnt[0x00] += b.lead; p = q + r; dc_nnmesh_stats.taken++; continue; }
-        /* not taken: this batch's codes one by one, then the next batch from the table again */
-        const uint32_t *s = p;
-        if (r) { vifcnt[0x00] += b.lead; s = q + 1; dc_nnmesh_stats.declined++; } else dc_nnmesh_stats.pre++;
-        const uint32_t *const be = q + b.k;
-        p = s + dc_vu1_vif1_run(s, (uint32_t)(be - s), vifcnt, ubytes, mbytes, cl, wl);
-        if (p != be) return (uint32_t)(p - w);             /* stopped inside: the walker's stream path takes over */
-    }
-    if (p < e) {
-        dc_nnmesh_stats.tail_words += (uint32_t)(e - p);
-        p += dc_vu1_vif1_run(p, (uint32_t)(e - p), vifcnt, ubytes, mbytes, cl, wl);
-    }
-    return (uint32_t)(p - w);
+    dc_nnmesh_stats.batches += m->nb;
+    return dc_sd_table(w, nwords, &nm_pool[m->first], m->nb, m->org, vifcnt, ubytes, mbytes, cl, wl);
 }
 
 /* ---- game: the draw leaves that REF a mesh packet (ld --wrap; weak: inert without the GAME_WRAPS line) ----
@@ -327,7 +301,7 @@ uint32_t dc_nnmesh_run(const dc_nnmesh_t *m, const uint32_t *w, uint32_t nwords,
 #define NM_W(a) (*(volatile uint32_t *)(uintptr_t)(a))
 static inline int nm_ptr(uint32_t a) { return a >= 0x00100000u && a < 0x02000000u && !(a & 3u); }
 static void nm_leaf(uint32_t ent) {
-    if (!dc_sd_batch || !nm_ptr(ent)) return;
+    if (!dc_sd_table || !nm_ptr(ent)) return;
     const uint32_t d = NM_W(ent + 4);
     if (!nm_ptr(d)) return;
     const uint32_t qwc = NM_W(d + 4), pk = NM_W(d + 8);
@@ -344,10 +318,8 @@ void dc_nnmesh_report(void) {
     uint32_t live = 0;
     for (uint32_t i = 0; i < NM_SETS * NM_WAYS; i++) live += nm_tab[i].w != 0;
     printf("nnmesh: registered %lu (parsed %lu, refused %lu, evicted %lu, freed %lu, compactions %lu; %lu packets, %lu / %u "
-           "batch entries); packets hit %lu miss %lu stale %lu; batches %lu: taken %lu, handler declined %lu, not attempted "
-           "%lu; %lu words left to the VIF1 loop\n",
+           "batch entries); packets hit %lu (%lu table batches) miss %lu stale %lu\n",
            (unsigned long)s->reg, (unsigned long)s->parsed, (unsigned long)s->full, (unsigned long)s->evict,
            (unsigned long)s->freed, (unsigned long)s->compact, (unsigned long)live, (unsigned long)nm_live, (unsigned)NM_POOL,
-           (unsigned long)s->hit, (unsigned long)s->miss, (unsigned long)s->stale, (unsigned long)s->batches,
-           (unsigned long)s->taken, (unsigned long)s->declined, (unsigned long)s->pre, (unsigned long)s->tail_words);
+           (unsigned long)s->hit, (unsigned long)s->batches, (unsigned long)s->miss, (unsigned long)s->stale);
 }

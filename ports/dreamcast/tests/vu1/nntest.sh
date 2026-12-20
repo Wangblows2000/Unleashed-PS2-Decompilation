@@ -15,7 +15,7 @@ cd "$(dirname "$0")/../.."
 B=build-vu1; D=$B/nn
 ls $B/obj/vu1_gen_*.o >/dev/null 2>&1 && ls $B/meshes/*.vmc >/dev/null 2>&1 || { echo "nntest: SKIP (no $B/obj/vu1_gen_*.o or $B/meshes/*.vmc: make -f tests/vu1/sd.mk sdtest first)"; exit 0; }
 mkdir -p $D/out
-if grep -q 'dc_sd_batch(' src/platform/dc_vu1.c; then S=src
+if grep -q 'dc_sd_table(' src/platform/dc_vu1.c; then S=src
 else
   rm -rf $D/src; mkdir -p $D/src; cp -r src/platform src/mem src/pvr $D/src/
   (cd $D && patch -p3 -s < ../../tests/vu1/nnmesh_hooks.patch)
@@ -54,7 +54,7 @@ run() {    # run NNSRC "extra cflags" label -> 0 equal, 1 a difference (lines "n
       if [ "$v" = "-o" ]; then $D/sdcmp_on_ta -c $D/out/$n.ton$v $D/out/$n.tnn >/dev/null 2>&1 || { echo "nntest $n ta $v: DIFF"; rc=1; }
       else cmp -s $D/out/$n.ton$v $D/out/$n.tnn || { echo "nntest $n ta $v: DIFF"; rc=1; }; fi
       [ "$(grep ^VIFCNT $D/out/$n.ton$v.txt)" = "$(grep ^VIFCNT $D/out/$n.tnn.txt)" ] || { echo "nntest $n ta $v: VIF counters DIFF"; rc=1; }
-      [ -n "$v" ] || echo "nntest $n ($3): $(grep '^nnmesh: reg' $D/out/$n.tnn.txt | sed 's/.*packets hit/packets hit/' | cut -c1-110) | $(grep 'all-behind' $D/out/$n.tnn.txt | cut -c9-)"
+      [ -n "$v" ] || echo "nntest $n ($3): $(grep '^nnmesh: reg' $D/out/$n.tnn.txt | sed 's/.*packets hit/packets hit/' | cut -c1-110) | $(grep '^VU1SD: matched' $D/out/$n.tnn.txt | cut -c8-40) | $(grep 'all-behind' $D/out/$n.tnn.txt | cut -c9-)"
     done
   done
   return $rc
@@ -78,13 +78,14 @@ neg() {   # name nn|vu1|sd sed-expr
   if echo "$out" | grep -q DIFF; then echo "nntest: negative control ($1) seen ($(echo "$out" | grep -c DIFF) differences)"
   else echo "nntest: negative control NOT seen: $1"; fail=1; fi
 }
-neg "leading NOP count" nn 's/if (r == b.k) { vifcnt\[0x00\] += b.lead; /if (r == b.k) { /'
-neg "colour stream offset" nn 's|b.col = (uint16_t)(13 + 3 \* n);|b.col = (uint16_t)(14 + 3 * n);|'
-neg "payload words" nn 's|b.pw = (uint16_t)(qe - 6);|b.pw = (uint16_t)(qe - 5);|'
 neg "sphere radius halved" nn 's|const float rad = __builtin_sqrtf(d2) \* 1.0001f + mag \* 0x1p-18f;|const float rad = __builtin_sqrtf(d2) * 0.5f;|'
-neg "sphere centre decode" nn 's|b.bound\[0\] = nm_dec(m, k->q\[0\], 0);|b.bound[0] = -nm_dec(m, k->q[0], 0);|'
-neg "declined batch resumes after the STCYCL" nn 's/if (r) { vifcnt\[0x00\] += b.lead; s = q + 1;/if (r) { vifcnt[0x00] += b.lead; s = q;/'
-neg "hook B: counters" vu1 's/vifcnt\[0x01\] += 2; vifcnt\[0x60\] += 4; vifcnt\[0x00\] += m.nz;/vifcnt[0x01] += 2; vifcnt[0x60] += 3; vifcnt[0x00] += m.nz;/'
-neg "hook B: declined STCYCL" vu1 's/    \*cl = 4; \*wl = 4; vifcnt\[0x01\]++;/    *cl = 4; *wl = 4;/'
+neg "batch offset" nn 's|B\[i\].off = (uint16_t)(q - w); B\[i\].lead = (uint8_t)(q - p);|B[i].off = (uint16_t)(q - w + 1); B[i].lead = (uint8_t)(q - p);|'
+neg "leading NOP count" nn 's|B\[i\].off = (uint16_t)(q - w); B\[i\].lead = (uint8_t)(q - p);|B[i].off = (uint16_t)(q - w); B[i].lead = (uint8_t)(q - p + 1);|'
+neg "hook B: colour stream offset" vu1 's|const uint32_t col = 13 + 3 \* n, cw|const uint32_t col = 14 + 3 * n, cw|'
+neg "hook B: payload bytes" vu1 's|nn += t->nz + t->lead; ub += 4 \* (qe - 6); p = q + k;|nn += t->nz + t->lead; ub += 4 * (qe - 5); p = q + k;|'
+neg "hook B: counters" vu1 's|vifcnt\[0x01\] += 2 \* nt; vifcnt\[0x60\] += 4 \* nt;|vifcnt[0x01] += 2 * nt; vifcnt[0x60] += 3 * nt;|'
+neg "hook B: declined STCYCL" vu1 's|            \*cl = 4; \*wl = 4; vifcnt\[0x01\]++; nn += t->lead;|            *cl = 4; *wl = 4; nn += t->lead;|'
+neg "hook B: declined batch resumes after the STCYCL" vu1 's|            p = q + 1;|            p = q;|'
+neg "hook B: sphere radius decode" vu1 's|sb\[3\] = t->r == 65535 ? __builtin_inff() : (float)t->r \* gs;|sb[3] = (float)t->r * gs * 0.25f;|'
 neg "hook C: margin sign" sd 's/const float ub = (((k0 \* S\[0\] + k1 \* S\[1\]) + k2 \* S\[2\]) + k3) \* s26w + ext \* as + mag \* 0x1p-18f;/const float ub = (((k0 * S[0] + k1 * S[1]) + k2 * S[2]) + k3) * s26w - ext * as;/'
 exit $fail

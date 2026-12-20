@@ -1,8 +1,8 @@
 /* Host unit test of the NN mesh registry (src/platform/dc_nnmesh.c): tests/vu1/nntest.sh. TEST ONLY.
- * Synthetic packets of prelit batches (absolute TOP 0x200 / 0x000 alternately, as the game's). dc_sd_batch and
- * dc_vu1_vif1_run are recording stubs, so what is checked is the registry itself:
- *  - every descriptor the runner hands out equals an independent parse (offsets, counts, TOP, format), and its
- *    sphere holds every position of the batch (the quantised grid included);
+ * Synthetic packets of prelit batches (absolute TOP 0x200 / 0x000 alternately, as the game's). dc_sd_table is a
+ * checking stub, so what is checked is the registry itself:
+ *  - every table entry the runner hands out equals an independent parse (offsets, counts, TOP, format), and its
+ *    sphere, decoded from the grid as dc_sd_table decodes it, holds every position of the batch;
  *  - a free over the packet (dc_nnmesh_drop, hook D) drops exactly the packets it touches; other frees none;
  *  - changed content at the same address is stale (signature) and parsed again;
  *  - more packets than the 32 KiB hold: recently used ones stay and still decode right (compaction), new ones are
@@ -64,23 +64,30 @@ static void build(int i, float spread) {
 
 /* recording stubs */
 static int cur; static uint32_t seen, tailw;
-uint32_t dc_sd_batch(const uint32_t *p, const uint32_t *e, const dc_nnmesh_batch_t *b, unsigned *vifcnt, unsigned *ubytes,
-                     uint32_t *cl, uint32_t *wl) {
-    (void)e; (void)vifcnt; (void)ubytes; (void)cl; (void)wl;
-    const ref_t *r = &pk[cur].b[seen];
-    if (seen >= pk[cur].nb) { FAIL("packet %d: more batches than built", cur); return 0; }
-    if (p != pk[cur].w + r->off || b->off != r->off || b->n != r->n || b->lead != r->lead || b->nz != r->nz || b->top != r->top
-        || b->col != r->col || b->uv != r->uv || b->k != r->k || b->pw != r->pw || b->fmt != r->fmt)
-        FAIL("packet %d batch %u: descriptor differs (off %u/%u k %u/%u pw %u/%u col %u/%u uv %u/%u)", cur, seen, b->off, r->off,
-             b->k, r->k, b->pw, r->pw, b->col, r->col, b->uv, r->uv);
-    const float *P = (const float *)(p + 12);
-    for (uint32_t v = 0; v < r->n; v++) {
-        const double dx = (double)P[3 * v] - b->bound[0], dy = (double)P[3 * v + 1] - b->bound[1], dz = (double)P[3 * v + 2] - b->bound[2];
-        if (!(sqrt(dx * dx + dy * dy + dz * dz) <= (double)b->bound[3])) { FAIL("packet %d batch %u: vertex %u outside its sphere", cur, seen, v); break; }
+uint32_t dc_sd_table(const uint32_t *w, uint32_t nwords, const dc_nnmesh_pk_t *t, uint32_t nb, const float *grid,
+                     unsigned *vifcnt, unsigned *ubytes, unsigned *mbytes, uint32_t *cl, uint32_t *wl) {
+    (void)vifcnt; (void)ubytes; (void)mbytes; (void)cl; (void)wl;
+    uint32_t end = 0;
+    if (w != pk[cur].w || nwords != pk[cur].nwords || nb != pk[cur].nb) { FAIL("packet %d: table of %u batches, built %u", cur, nb, pk[cur].nb); return nwords; }
+    for (uint32_t i = 0; i < nb; i++, t++) {
+        const ref_t *r = &pk[cur].b[i];
+        const uint32_t n = t->n, fmt = t->fmt & 0x7F, col = 13 + 3 * n, uv = col + n + 1, qe = uv + ((fmt & DC_SD_UV16) ? n : 2 * n);
+        if (t->off != r->off || n != r->n || t->lead != r->lead || t->nz != r->nz || t->top != r->top || col != r->col || uv != r->uv
+            || qe + t->nz + 1 != r->k || qe - 6 != r->pw || t->fmt != r->fmt)
+            FAIL("packet %d batch %u: entry differs (off %u/%u n %u/%u nz %u/%u lead %u/%u top %x/%x fmt %x/%x)", cur, i, t->off, r->off, n, r->n,
+                 t->nz, r->nz, t->lead, r->lead, t->top, r->top, t->fmt, r->fmt);
+        const float c[3] = { grid[0] + (float)t->q[0] * grid[3], grid[1] + (float)t->q[1] * grid[3], grid[2] + (float)t->q[2] * grid[3] };
+        const float rad = t->r == 65535 ? INFINITY : (float)t->r * grid[3];
+        const float *P = (const float *)(w + t->off + 12);
+        for (uint32_t v = 0; v < n; v++) {
+            const double dx = (double)P[3 * v] - c[0], dy = (double)P[3 * v + 1] - c[1], dz = (double)P[3 * v + 2] - c[2];
+            if (!(sqrt(dx * dx + dy * dy + dz * dz) <= (double)rad)) { FAIL("packet %d batch %u: vertex %u outside its sphere", cur, i, v); break; }
+        }
+        if (!(rad < 200.0f)) FAIL("packet %d batch %u: sphere radius %g (positions span 40)", cur, i, (double)rad);
+        end = t->off + r->k; seen++;
     }
-    if (!(b->bound[3] < 200.0f)) FAIL("packet %d batch %u: sphere radius %g (positions span 40)", cur, seen, (double)b->bound[3]);
-    seen++;
-    return b->k;
+    tailw += nwords - end;
+    return nwords;
 }
 const float *dc_sd_bound;
 uint32_t dc_vu1_vif1_run(const uint32_t *w, uint32_t nwords, unsigned *vifcnt, unsigned *ubytes, unsigned *mbytes, uint32_t *cl, uint32_t *wl) {
