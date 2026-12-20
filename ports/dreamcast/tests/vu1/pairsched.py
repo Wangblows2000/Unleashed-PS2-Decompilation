@@ -28,6 +28,7 @@ def parse(line):
     R, W = set(), set()
     if op in ('mov', 'mov.l', 'mov.w', 'fmov.s', 'fmov'):
         src, dst = re.match(r'(@\([^)]*\)|[^,]+),(.+)', s).groups()
+        pair = lambda o: {'fr%d' % int(o[2:]), 'fr%d' % (int(o[2:]) + 1)} if o.startswith('dr') else {o}   # FMOV pair (SZ = 1)
         for o, isdst in ((src, 0), (dst, 1)):
             m = re.match(r'@\((\w+),(\w+)\)$', o)
             if m:
@@ -38,7 +39,7 @@ def parse(line):
             elif o.endswith('+'): b = o[1:-1]; R.add(b); W.add(b); R.add(mem(b, '*')); assert not isdst
             elif o.startswith('@'): b = o[1:]; R.add(b); (W if isdst else R).add(mem(b, '0'))
             elif o.startswith('#'): pass
-            else: (W if isdst else R).add(o)
+            else: (W if isdst else R).update(pair(o))
         g = 'MT' if op == 'mov' and not src.startswith('#') else 'EX' if op == 'mov' else 'LS'
         return g, R, W
     g = 'FE' if op in FE else 'LS' if op in LS else 'EX' if op in EX else 'MT' if op in MT else None

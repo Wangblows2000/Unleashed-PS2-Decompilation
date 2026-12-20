@@ -11,7 +11,7 @@
 typedef union { float f[4]; uint32_t u[4]; } dc_vq_t;
 typedef struct {
     float cs; const dc_vq_t *in; dc_vq_t *out; uint32_t n; const float *vf, *e; float *hist; int32_t tcc; uint32_t a3;
-    uint32_t scratch[4]; float q, k[20];
+    uint32_t scratch[5]; float q; uint32_t pad; float k[20];
 } dc_em_t;
 uint32_t dc_em_k3_I(dc_em_t *a); uint32_t dc_em_k3_F(dc_em_t *a);
 #define AI static inline __attribute__((always_inline))
@@ -49,9 +49,9 @@ AI float l3(const float *k, int i, const float x, const float y, const float z) 
 /* em_batch's loop (k3) on the kernel's inputs; the same outputs */
 AI uint32_t refv(dc_em_t *e, const int itofn) {
     const float *M = e->vf, *L = e->vf + 16, *C = e->vf + 32, *E = e->e, *k = e->k;
-    const float s0 = k[1], s1 = k[2], s2 = k[3], s3 = k[4], g3 = k[5], h3 = k[6], o0 = k[7], o1 = k[8], o2 = k[9];
-    const float g0 = k[10], h0 = k[11], g1 = k[12], h1 = k[13], fb = k[17], fa = k[18], capc = k[19];
-    float a0 = e->hist[0], a1 = e->hist[1], a2 = e->hist[2], b0 = e->hist[3], b1 = e->hist[4], b2 = e->hist[5];
+    const float s0 = k[0], s1 = k[1], s2 = k[2], s3 = k[3], g3 = k[4], h3 = k[5], o0 = k[6], o1 = k[7], o2 = k[8];
+    const float g0 = k[9], h0 = k[10], g1 = k[11], h1 = k[12], fb = k[16], fa = k[17], capc = k[18];
+    float a0 = e->hist[0], a1 = e->hist[1], a2 = e->hist[2], b0 = e->hist[4], b1 = e->hist[5], b2 = e->hist[6];
     float cs = e->cs, q = 0.0f, *h = e->hist;
     uint32_t rx = 0, wo = 0;
     const dc_vq_t *in = e->in; dc_vq_t *o = e->out;
@@ -74,9 +74,9 @@ AI uint32_t refv(dc_em_t *e, const int itofn) {
         const float d0 = a0 - b0, d1 = a1 - b1, e0 = sx - b0, e1 = sy - b1;
         float tz = d0 * e1; tz = tz - e0 * d1;
         o[2].f[0] = vu_ftoi16(sx); o[2].f[1] = vu_ftoi16(sy); o[2].f[2] = vu_ftoi16(sz);
-        o[2].u[3] = ftoi4f(fa + fb * q) | fge(tz * cs, k[15]) << 15;      /* em_batch: FMIN_N; here also 0 / 0.5 (the == half of fge) */
+        o[2].u[3] = ftoi4f(fa + fb * q) | fge(tz * cs, k[14]) << 15;      /* em_batch: FMIN_N; here also 0 / 0.5 (the == half of fge) */
         b0 = a0; b1 = a1; b2 = a2; a0 = sx; a1 = sy; a2 = sz;
-        h -= 3; h[0] = sx; h[1] = sy; h[2] = sz;
+        h -= 4; h[0] = sx; h[1] = sy; h[2] = sz; h[3] = t3;     /* the kernel's pair store: z and the register beside it */
     }
     (void)b2;
     e->q = q; e->cs = cs;
@@ -91,8 +91,8 @@ static float rf(float s) { return ((int32_t)rnd() / 2147483648.0f) * s; }
 static float vf[48] __attribute__((aligned(32))), E[16] __attribute__((aligned(32)));
 static dc_vq_t in[3 * NMAX + 3] __attribute__((aligned(32)));
 static dc_vq_t o1[3 * NMAX + 8] __attribute__((aligned(32))), o2[3 * NMAX + 8] __attribute__((aligned(32)));
-static float h1[3 * (NMAX + 2) + 6], h2[3 * (NMAX + 2) + 6];
-static dc_em_t A, B;
+static float h1[4 * (NMAX + 2) + 8] __attribute__((aligned(8))), h2[4 * (NMAX + 2) + 8] __attribute__((aligned(8)));
+static dc_em_t A __attribute__((aligned(8))), B __attribute__((aligned(8)));
 static int nflag[4], nrare;
 static void setup(int itof, int n, int mode) {
     const float ms = mode == 3 ? 1e22f : 3.0f;
@@ -108,19 +108,19 @@ static void setup(int itof, int n, int mode) {
         if (mode == 4 && !(rnd() & 3)) in[3 * i + (itof ? 0 : (rnd() & 1))].u[rnd() % 3] = (rnd() & 1) ? 0x7FC00000u : (rnd() & 1) ? 0x7F800000u : 0xFF800000u;
     }
     memset(o1, 0x5A, sizeof o1); memset(o2, 0x5A, sizeof o2); memset(h1, 0x33, sizeof h1); memset(h2, 0x33, sizeof h2);
-    float *hb = h1 + 3 * NMAX + 3;
-    for (int i = 0; i < 6; i++) hb[i] = rf(2000.0f);
+    float *hb = h1 + 4 * NMAX + 4;
+    for (int i = 0; i < 8; i++) hb[i] = rf(2000.0f);
     memcpy(h2, h1, sizeof h1);
     memset(&A, 0, sizeof A);
     A.cs = (rnd() & 1) ? 1.0f : -1.0f; A.in = in; A.out = o1 + 2; A.n = n; A.vf = vf; A.e = E; A.hist = hb;
     const float cap = (rnd() & 3) ? 255.0f : 128.0f, wide = (mode == 2) ? 1.0f : 1e6f;
     A.tcc = (int32_t)cap; A.a3 = rnd() & 255;
-    const float kk[20] = { FMIN_N, rf(300.0f), rf(300.0f), rf(1e4f), rf(2.0f), -30.0f * wide, 30.0f * wide, 2048.0f + rf(100.0f), 2048.0f + rf(100.0f),
+    const float kk[20] = { rf(300.0f), rf(300.0f), rf(1e4f), rf(2.0f), -30.0f * wide, 30.0f * wide, 2048.0f + rf(100.0f), 2048.0f + rf(100.0f),
                            rf(1e5f), 2048.0f - 600.0f * wide, 2048.0f + 600.0f * wide, 2048.0f - 500.0f * wide, 2048.0f + 500.0f * wide,
-                           0.000244140625f, FMIN_N, 16.0f, rf(400.0f), rf(300.0f), cap };
+                           0.000244140625f, FMIN_N, 16.0f, rf(400.0f), rf(300.0f), cap, 0.0f };
     memcpy(A.k, kk, sizeof kk);
-    if (mode == 1) A.k[15] = (rnd() & 1) ? 0.5f : 0.0f;           /* the backface threshold (fge: > and ==) */
-    B = A; B.out = o2 + 2; B.hist = h2 + 3 * NMAX + 3;
+    if (mode == 1) A.k[14] = (rnd() & 1) ? 0.5f : 0.0f;           /* the backface threshold (fge: > and ==) */
+    B = A; B.out = o2 + 2; B.hist = h2 + 4 * NMAX + 4;
 }
 static int run(int itof, int n, int mode) {
     setup(itof, n, mode);
@@ -132,7 +132,7 @@ static int run(int itof, int n, int mode) {
 }
 static uint64_t bench(uint32_t (*f)(dc_em_t *), int n, int reps) {
     uint64_t t0 = timer_ns_gettime64();
-    for (int i = 0; i < reps; i++) { dc_em_t a = A; a.n = n; f(&a); }
+    for (int i = 0; i < reps; i++) { dc_em_t a __attribute__((aligned(8))) = A; a.n = n; f(&a); }
     return timer_ns_gettime64() - t0;
 }
 int main(void) {

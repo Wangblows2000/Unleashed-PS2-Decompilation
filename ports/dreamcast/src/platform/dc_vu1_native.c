@@ -857,20 +857,31 @@ AI void ta_drop_gif(const uint32_t *tag, const dc_vq_t *o0, const uint32_t n) { 
     ta_drop(tag, r2, n);
 }
 #endif
-/* dc_vu1.h "Fused kernels": the open strip batch's k when a kernel may write a joined packet's entries itself with the
- * assembly converter's arithmetic (vu1n_ta_iv_s: STQ mode, gs_pvr.c's colour tables, the caller's FPSCR the VU mode),
- * else NULL; dc_vu1n_fuse_end: the packet (tag at VU memory `tag`, its last vertex's GIF words written) joined at d */
-dc_vu1_ta_t *dc_vu1n_fuse_k(void) {
+/* dc_vu1.h "Fused kernels".  dc_vu1n_fuse_begin: a kernel may write the entries of the packet with this tag itself,
+ * joined to the open strip batch, with the assembly converter's arithmetic (vu1n_ta_iv_s: STQ mode, gs_pvr.c's colour
+ * tables, the caller's FPSCR the VU mode) and gs_pvr_vu_fuse takes it: where its entries go, else NULL (one call per
+ * batch for the kernel: the gs_pvr_vu_fuse call is this function's tail).  The batch's k: dc_vu1n_fuse_kp.
+ * dc_vu1n_fuse_finish: gs_pvr_vu_fuse_done (0: not joined, nothing kept), then the packet (tag at VU memory `tag`, its
+ * last vertex's GIF words written) joined at d; 1 = joined. */
+#if DC_VU1_TA && DC_VU1_TA_SBATCH
+dc_vu1_ta_t *const dc_vu1n_fuse_kp = &fb_k;
+#else
+dc_vu1_ta_t *const dc_vu1n_fuse_kp = 0;
+#endif
+uint32_t *dc_vu1n_fuse_begin(const uint32_t *tag) {
 #if DC_VU1_TA && DC_VU1_TA_SBATCH && defined(DC_VU_SH4) && DC_VU1N_ASM
     dc_vu1_ta_t *const k = &fb_k;
     if (!(dc_vu1_ta_on && gs_pvr_vu_fuse) | !fb_open | (k->fan != 0) | !dc_vu1_fp_same()) return NULL;
-    return ta_iv_fn(k) == vu1n_ta_iv_s ? k : NULL;
+    if (ta_iv_fn(k) != vu1n_ta_iv_s) return NULL;
+    return gs_pvr_vu_fuse(tag, k);
 #else
+    (void)tag;
     return NULL;
 #endif
 }
-void dc_vu1n_fuse_end(dc_vu1_ta_t *k, uint32_t *d, const uint32_t *tag, uint32_t n) {
+int dc_vu1n_fuse_finish(dc_vu1_ta_t *k, uint32_t *d, const uint32_t *tag, uint32_t n) {
 #if DC_VU1_TA && DC_VU1_TA_SBATCH
+    if (!gs_pvr_vu_fuse_done(k, n)) return 0;
     bf_note(n - 2, 0);
     k->d = d + 8 * n; k->last = d + 8 * (n - 1); k->pre = 3; k->nput += n; k->ntri += n - 2;
     fb_keep(tag + 4, n);
@@ -878,8 +889,10 @@ void dc_vu1n_fuse_end(dc_vu1_ta_t *k, uint32_t *d, const uint32_t *tag, uint32_t
 #if defined(DC_VU1_PROF) && defined(DC_VU_SH4)
     dc_vu1_prof_direct(n);
 #endif
+    return 1;
 #else
     (void)k; (void)d; (void)tag; (void)n;
+    return 0;
 #endif
 }
 #if DC_VU1_TA
@@ -2215,7 +2228,7 @@ AI int batch_k(dc_vu1_t *v, uint32_t pc, const uint32_t first, const uint32_t co
     const int drop = sd_drop_iv_test(v, top, iv, n);
     if (!(fl & K_PRELIT)) {                      /* dropped: the last two vertices' colours (ta_drop: GS registers, history) */
         if (!drop) pass3_iv(K3, in, rec, o0, iv, n, fl);
-        else pass3_iv(K3, in + 3 * (n - 2), rec ? rec + (n - 2) : rec, o0 + 3 * (n - 2), iv + 8 * (n - 2), 2, fl);
+        else pass3_iv(K3, in + 3 * (n - 2), skin ? rec + (n - 2) : rec, o0 + 3 * (n - 2), iv + 8 * (n - 2), 2, fl);
     }
     if (drop) ta_drop(v->mem[top + 112].u, iv + 8 * (n - 2), n);
     SP_ACC(3, t3); SP_T(t4);
@@ -2306,6 +2319,10 @@ void dc_vu1n_sd_done(int fl, uint32_t offc0, int lib) {        /* after a taken 
 }
 int dc_vu1n_sd_libdrop(dc_vu1_t *v, uint32_t top, uint32_t n) { return lib_drop(v->mem, top, &v->mem[top + 113], n); }
 uint32_t dc_vu1n_sd_offc(void) { return ta_offc; }
+/* the same three for dc_sd.c inline (its per-batch path: three calls less): the guesses and the off-target counter */
+extern __typeof__(off_guess) dc_vu1n_off_guess __attribute__((alias("off_guess")));
+extern __typeof__(lib_guess) dc_vu1n_lib_guess __attribute__((alias("lib_guess")));
+extern __typeof__(ta_offc) dc_vu1n_ta_offc __attribute__((alias("ta_offc")));
 int dc_vu1n_sd_drop(dc_vu1_t *v, uint32_t top, uint32_t n) {   /* post_drop on the packet at TOP+112 */
 #if DC_VU1_TA
     return post_drop(v->mem, top, v->mem[top + 112].u, &v->mem[top + 113], n);

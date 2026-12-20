@@ -306,6 +306,40 @@ uint32_t __wrap_func_0060A860(GF_ARGS) {
     return v0;
 }
 
+/* func_006093C0 (sap, ids, aabbs, count, add_vec, rem_vec): the same broadphase update from float AABBs (bin2asm, MW
+ * -O0 Havok, 5280 B; 32 B per entry: min xyzw at +0, max xyzw at +0x10). Each bound is quantised first:
+ *   v = (bound + offset) * scale (offset: sap+0x40.. for min, sap+0x50.. for max; scale sap+0x60..);
+ *   v = v < D_007792A0[i] ? v : D_007792A0[i] (65532);  v = v <= D_0081CB90[i] ? D_0081CB90[i] : v (0);
+ *   v += D_00826ED0[i] (65536);  key = (u16)(bits(v) >> 7); min & 0xFFFE, max | 1
+ * (same float operations in the same order, the constants read from the game's data as the original does; the w
+ * lane is computed by the original and never read). Then the three axes exactly as func_0060A860 above.
+ * b194p DR PROF, windows 14-16: 1.2-1.4 % of all samples (3.6 ms per rendered frame), 8 samples in window 11. */
+static inline uint32_t sap_q(uint32_t bound, uint32_t off, uint32_t sc, uint32_t i) {
+    float v = *(const float *)(uintptr_t)(bound + i) + *(const float *)(uintptr_t)(off + i);
+    v = v * *(const float *)(uintptr_t)(sc + i);
+    const float c1 = *(const float *)(uintptr_t)(0x007792A0u + i), c2 = *(const float *)(uintptr_t)(0x0081CB90u + i);
+    v = v < c1 ? v : c1;
+    v = v <= c2 ? c2 : v;
+    v = v + *(const float *)(uintptr_t)(0x00826ED0u + i);
+    union { float f; uint32_t u; } w; w.f = v;
+    return (w.u >> 7) & 0xFFFFu;
+}
+uint32_t __wrap_func_006093C0(GF_ARGS) {
+    uint32_t v0 = 0;
+    const uint32_t end = a1 + (a3 << 2);
+    for (uint32_t ip = a1, b = a2; ip < end; ip += 4, b += 0x20) {
+        const uint32_t n0 = sap_q(b, a0 + 0x40, a0 + 0x60, 0) & 0xFFFEu, n1 = sap_q(b, a0 + 0x40, a0 + 0x60, 4) & 0xFFFEu,
+                       n2 = sap_q(b, a0 + 0x40, a0 + 0x60, 8) & 0xFFFEu;
+        const uint32_t x0 = sap_q(b + 0x10, a0 + 0x50, a0 + 0x60, 0) | 1u, x1 = sap_q(b + 0x10, a0 + 0x50, a0 + 0x60, 4) | 1u,
+                       x2 = sap_q(b + 0x10, a0 + 0x50, a0 + 0x60, 8) | 1u;
+        const uint32_t hb = S32(a0 + 0xA0), id = S32(S32(ip)), h = hb + (id << 4);
+        SAP_AXIS(a0 + 0xAC, 8, 0xA, SAP_SEP0, SAP_ADD0, SAP_REM0, n0, x0);
+        SAP_AXIS(a0 + 0xB8, 0, 4, SAP_SEP1, SAP_ADD12, SAP_REM12, n1, x1);
+        SAP_AXIS(a0 + 0xC4, 2, 6, SAP_SEP2, SAP_ADD12, SAP_REM12, n2, x2);
+    }
+    return v0;
+}
+
 /* CSD (HUD) cast tree draw walk, bin2asm units (decomp reading: src/gameplay/v20_func_00289BA0.cpp).
  * func_00289BA0 (ctx, i, src, src3, src4, a5, parent, a7, f12, f13; stack: flags, depth): node = ctx->nodes + i * 0x144;
  *   +0x80 = depth > 0 ? parent : 0; flags & 8: func_0028E290 (node, src->p4[i], a7, a5), node +0x7C = 0; flags & 2:

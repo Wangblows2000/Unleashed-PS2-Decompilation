@@ -221,6 +221,8 @@ GAME_WRAPS += func_001FF1D0 func_001EF830
 GAME_WRAPS += func_0060C890 func_0060CB60
 # 0x60A860 broadphase update of moved handles (3-axis insertion sort, pair add / remove calls)
 GAME_WRAPS += func_0060A860
+# 0x6093C0 the same update from float AABBs (quantise, then the three axes; b194p DR 1.2-1.4 % in the late windows)
+GAME_WRAPS += func_006093C0
 # 0x289BA0 CSD cast tree draw walk (native recursion, no per-node stack-argument copy), 0x289F10 its per-cast step
 GAME_WRAPS += func_00289BA0 func_00289F10
 # 0x28D560 / 0x28D5D0 CSD node stack push / pop (the push's vector insert 0xD71D0 fast path native)
@@ -465,6 +467,9 @@ th-csdfast:
 test-host: th-csdfast
 # CSD per-node transform native (src/game/asm_c/csd_node_0028A380.cpp) == the decomp units it folds into one
 th-csd-node: ; sh tests/asm_c/test_csd_node.sh
+# PS2 libc memcpy alias (src/platform/dc_ps2mem.c, sdk_map 0x0067EB10) == the translated original, overlaps included
+th-ps2mem: ; sh tests/asm_c/test_ps2mem.sh
+test-host: th-ps2mem
 # CRI DTR / SJ / server native exact replacements (src/platform/dc_cridtr.c) == the translated originals
 th-cridtr:
 	sh tests/asm_c/test_cridtr.sh
@@ -486,7 +491,7 @@ th-lzp:
 th-easybuild:
 	python3 tests/easybuild/test_easybuild.py
 test-host: th-easybuild
-.PHONY: test-host test_mmi th-vu1rt th-vif1 th-mem th-vmu th-gdrom th-movie th-rules th-eesched th-gamefast th-lzp th-meshcull th-easybuild th-csd-node
+.PHONY: test-host test_mmi th-vu1rt th-vif1 th-mem th-vmu th-gdrom th-movie th-rules th-eesched th-gamefast th-lzp th-meshcull th-easybuild th-csd-node th-ps2mem
 
 # ---------------- reproducible GDI pipeline (all translation/conversion at build time) ----------------
 # make gdi   : extract -> convert assets -> translate+compile+link game code -> pack disc -> GDI -> validate
