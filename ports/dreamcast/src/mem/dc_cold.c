@@ -269,21 +269,27 @@ static void l2_lend(void) {
     }
     if (n) printf("cold: l2 lent %u head slots to zram (%u KiB)\n", n, n * 64u);
 }
+/* head slot p out of the compressed store (0: no room there now, nothing changed); copy: page p is pinned in a frame and
+ * goes back into the slot, else the slot stays empty (l2_victim refiles the page there) */
+static int l2_unlend(uint32_t p, int copy) {
+    if (!dc_vm_zr_reclaim((uint32_t)(uintptr_t)l2s[p])) return 0;
+    int old = irq_disable();
+    l2_lent &= ~(1u << p);
+    if (copy) l2_busy[p]++;                               /* l2_victim leaves a busy slot alone */
+    irq_restore(old);
+    if (!copy) return 1;
+    l2_write(p, p, (const void *)(uintptr_t)(cold_lo + p * DC_VM_FRAME));   /* the pinned page */
+    old = irq_disable();
+    l2_page[p] = (uint16_t)p; l2_of[p] = (uint8_t)(p + 1); l2_busy[p]--;
+    irq_restore(old);
+    return 1;
+}
 static void l2_reclaim(int pinned) {          /* pinned: lend_pg pages are still pinned (copy them back) */
     unsigned n = 0;
     for (uint32_t p = 0; l2_lent && p < 32; p++) {
         if (!(l2_lent >> p & 1u)) continue;
-        if (!dc_vm_zr_reclaim((uint32_t)(uintptr_t)l2s[p])) break;   /* no room now: the next tick */
-        int copy = pinned && (lend_pg >> p & 1u), old = irq_disable();
-        l2_lent &= ~(1u << p);
-        if (copy) l2_busy[p]++;                           /* l2_victim leaves a busy slot alone */
-        irq_restore(old);
+        if (!l2_unlend(p, pinned && (lend_pg >> p & 1u))) break;   /* no room now: the next tick */
         n++;
-        if (!copy) continue;
-        l2_write(p, p, (const void *)(uintptr_t)(cold_lo + p * DC_VM_FRAME));   /* the pinned page */
-        old = irq_disable();
-        l2_page[p] = (uint16_t)p; l2_of[p] = (uint8_t)(p + 1); l2_busy[p]--;
-        irq_restore(old);
     }
     if (n) printf("cold: l2 took back %u head slots from zram (%u still lent)%s\n", n, (unsigned)__builtin_popcount(l2_lent), pinned ? "" : " (refiled on eviction)");
 }
@@ -625,24 +631,49 @@ static uint32_t core_pinned, core_pages, core_night;
 /* Stage play pages the stage list does not name but that keep paging (g84 night: ENM_NIGH window pages 34 / 37, past
  * the overlay's hot prefix, ~12 L2 copies/s at 0.29 ms each; code a relayout has not placed yet) are pinned: every 2 s
  * of play the (up to PH_ROUND) pages with the most page-ins in those 2 s, if >= PH_MIN (2/s), at most PH_MAX.
- * b190: the stage list alone reaches the pin limit (core 21 + VU1 + overlay hot pages = nframes - DC_VM_PIN_SPARE), so
- * these pins never happened and the hot unlisted pages cycled through the 6 free frames (vram_copy 3.2 ms per picture).
- * At the limit a hot page now takes the pin of a listed page that is not executed in this stage: no UTLB load for the
- * last 2-4 s although every translation was flushed in between (dc_vm_pin_idle), and L2 still holds it (its eviction
- * files nothing and it returns with one VRAM copy, never from the disc; a page whose head slot is lent is not taken). */
-#define PH_MAX   12u
-#define PH_ROUND 3u
-#define PH_MIN   4u
-static uint32_t ph_va[PH_MAX], ph_n, ph_gen[3], ph_swaps;
-static uint32_t ph_idle(void) {                               /* a pinned .cold page to give up, 0 = none */
+ * Frame budget of stage play (b190): the stage list alone reaches the pin limit (core 21 + VU1 + overlay hot pages =
+ * nframes - DC_VM_PIN_SPARE), so these pins never happened and the hot unlisted pages cycled through the 6 free frames
+ * (run_l132 DR: ~15 pages, ~80 L2 copies/s; vram_copy 3.2 ms per picture in b189). At the limit a hot page now takes
+ * the pin of a listed page that this stage does not execute: no UTLB load for the last 2-4 s although every translation
+ * was flushed in between (dc_vm_pin_idle). Only a head page is given up, and its head slot holds it afterwards: its
+ * eviction files nothing and it returns with one VRAM copy, never from the disc.
+ *  - slot not lent: the pin moves, and the page leaves lend_pg (l2_lend / l2_reclaim treat it as unpinned);
+ *  - slot lent to the compressed ANON store (l2_lend, from 4 s of play: nearly every pinned head page): the slot is
+ *    taken back first and the page copied into it (l2_unlend). ANON-pressure guard: dc_vm_zr_reclaim refuses when the
+ *    store cannot take the slot's contents without compressing or without the evictor's frame reserve (then no trade,
+ *    "noroom" on the pin line), and at most PH_UNLEND slots are taken back per stage (each is 64 KiB of store that
+ *    kept about one ANON frame free; the code frames gained are the same number). */
+#define PH_MAX    12u
+#define PH_ROUND  3u
+#define PH_MIN    4u
+#define PH_UNLEND 6u
+static uint32_t ph_va[PH_MAX], ph_n, ph_gen[3], ph_swaps, ph_unlent, ph_noroom;
+static uint32_t ph_idle(int lent) {                           /* a pinned head page to give up (lent: its slot is), 0 = none */
     if (ph_gen[1] == ph_gen[2]) return 0;                    /* no flush 4 to 2 s ago: nothing known */
     for (unsigned skip = 0; skip < 64; skip++) {
         uint32_t v = dc_vm_pin_idle(ph_gen[2], skip);
         if (!v) return 0;
         if (v < cold_lo || v >= cold_hi) continue;            /* an overlay's hot page */
         uint32_t pg = (v - cold_lo) / DC_VM_FRAME;
-        if (pg < l2_head && pg < 32 && l2_of[pg] == pg + 1 && !(l2_lent >> pg & 1u)) return v;   /* its head slot holds it */
+        if (pg >= l2_head || pg >= 32) continue;
+        if (!lent ? l2_of[pg] == pg + 1 && !(l2_lent >> pg & 1u) : (l2_lent >> pg & 1u) && (lend_pg >> pg & 1u) && !l2_busy[pg]) return v;
     }
+    return 0;
+}
+static int ph_trade(uint32_t va) {                            /* at the pin limit: 1 = va holds the pin of an idle page */
+    int lent = 0;
+    uint32_t idle = ph_idle(0);
+    if (!idle && ph_unlent < PH_UNLEND && (idle = ph_idle(1)) != 0) lent = 1;
+    if (!idle || idle == va) return 0;
+    uint32_t pg = (idle - cold_lo) / DC_VM_FRAME;
+    if (lent) {                                               /* still pinned: the frame is the only copy until the slot has it */
+        if (!l2_unlend(pg, 1)) { ph_noroom++; return 0; }
+        ph_unlent++;
+    }
+    lend_pg &= ~(1u << pg);                                   /* not lent later, not copied back as a pinned page */
+    dc_vm_pin(idle, 1, 0);
+    if (dc_vm_pin(va, 1, 1)) { ph_swaps++; return 1; }
+    if (dc_vm_pin(idle, 1, 1) && !lent) lend_pg |= 1u << pg;  /* va left meanwhile: as before (a slot taken back stays) */
     return 0;
 }
 static void play_hot(void) {
@@ -652,27 +683,18 @@ static void play_hot(void) {
         for (uint32_t i = 0; i < sizeof play_win; i++) if (play_win[i] > bn) { bn = play_win[i]; best = i; }
         if (bn < PH_MIN) break;
         play_win[best] = 0;
-        uint32_t va, idle = 0;
+        uint32_t va;
         if (best < (cold_hi - cold_lo) / DC_VM_FRAME) va = cold_lo + best * DC_VM_FRAME;
         else if (best >= DC_OVL_L2KEY && best < DC_OVL_L2KEY + 2 * DC_OVL_MAXPG && dc_overlay_contains) {
             va = DC_OVL_VA + (best - DC_OVL_L2KEY) * DC_VM_FRAME;
             if (!dc_overlay_contains(va)) continue;           /* no resident overlay code there now */
         } else continue;
         (void)*(volatile uint32_t *)(uintptr_t)va;           /* in (L2 or disc), then pin */
-        int ok = dc_vm_pin(va, 1, 1);
-        if (!ok && (idle = ph_idle()) != 0 && idle != va) {  /* at the pin limit: trade with a page this stage does not run */
-            dc_vm_pin(idle, 1, 0);
-            ok = dc_vm_pin(va, 1, 1);
-            if (!ok) dc_vm_pin(idle, 1, 1);
-            else {                                            /* its head slot is not lent later (l2_lend) and l2_reclaim does
-                                                               * not copy it back as a pinned page: the slot keeps the page */
-                ph_swaps++;
-                if (idle - cold_lo < 32u * DC_VM_FRAME) lend_pg &= ~(1u << ((idle - cold_lo) / DC_VM_FRAME));
-            }
-        }
-        if (!ok) break;
+        int swap = 0;
+        if (!dc_vm_pin(va, 1, 1) && !(swap = ph_trade(va))) break;
         ph_va[ph_n++] = va;
-        printf("cold: play pin %lu (%lu page-ins in 2 s%s, %lu swaps)\n", (unsigned long)best, (unsigned long)bn, idle ? ", swap" : "", (unsigned long)ph_swaps);
+        printf("cold: play pin %lu (%lu page-ins in 2 s%s; swaps %lu, slots taken back %lu, noroom %lu)\n", (unsigned long)best, (unsigned long)bn,
+               swap ? ", swap" : "", (unsigned long)ph_swaps, (unsigned long)ph_unlent, (unsigned long)ph_noroom);
     }
     memset(play_win, 0, sizeof play_win);
 }
@@ -715,7 +737,7 @@ static void play_watch(void) {
     if (!active) {                                            /* stage entry: the page list of this stage type */
         active = 1; next = 0; tries = 0; core_pages = 0;
         memset(play_pi, 0, sizeof play_pi); memset(play_win, 0, sizeof play_win); ph_n = 0; play_on = 1;
-        ph_gen[0] = ph_gen[1] = ph_gen[2] = dc_vm_tlb_gen();
+        ph_gen[0] = ph_gen[1] = ph_gen[2] = dc_vm_tlb_gen(); ph_unlent = 0;
         core_night = game_word(NIGHT_VA, &ok) == 1 && ok;
         pl_flush();
         printf("cold: play start%s\n", core_night ? " (night)" : "");
