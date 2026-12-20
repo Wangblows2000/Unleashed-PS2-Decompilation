@@ -456,3 +456,12 @@
 # 0x00539630 as the original. b58 n3c: CNutsScenario teardown destroyed element 0x05FEED0C (garbage count) -> FAULT.
 00228570  array-cookie: KeyframedPathScene dtor, delete[] of CD_00228410 / CD_00228360 arrays (built by MW __construct_new_array in func_00228680) (families/w7_dt_v_memoo_sp_arrowner2.cpp)
 0038DEE0  array-cookie: CNutsScenario dtor, delete[] of the CVector pair array (MW __construct_new_array(cnt * 0x60 + 0x10, ..., 0x60, cnt) in CNutsScenario_vfunc00) (families/w7_dt_v_base1oo_body_delarr_clear.cpp)
+# boost::any holder<T>::clone (vtable slot 2), matched as `void f(self) { p = operator new(8); if (p) { vptr; copy } }`:
+# the original returns p in v0 (left over from func_000D6BD0); GCC reuses r0 after the call (0x176180 returned the held
+# bool -> the any map copy of a player state stored "1" and ~CStateBase deleted it: FAULT pc func_000FBE70+0x2a, tea 1,
+# first short jump in the Apotos tutorial). Complete list by tools/audit/void_new_ret.py (test_rules.py section 21).
+00176180  void-new-ret: boost::any::holder<bool>::clone (families/w19_clone8_copy_byte.cpp)
+001926A0  void-new-ret: boost::any::holder<float>::clone (families/w19_clone8_copy_f32.cpp)
+00194980  void-new-ret: boost::any::holder<int>::clone (families/w19_clone8_copy_word.cpp)
+001CD030  void-new-ret: boost::any::holder<unsigned int>::clone (families/w19_clone8_copy_word.cpp)
+001EB9B0  void-new-ret: boost::any::holder<unsigned char>::clone (families/w19_clone8_copy_byte.cpp)
