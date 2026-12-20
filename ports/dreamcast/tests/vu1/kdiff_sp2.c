@@ -1,5 +1,6 @@
 #include <kos.h>
 #include <arch/timer.h>
+#include <arch/mmu.h>
 #include <stdio.h>
 #include <string.h>
 #include <stdint.h>
@@ -43,6 +44,7 @@ static uint64_t bench(void (*f)(p2_t *), int n, int reps) {
 }
 int main(void) {
     __builtin_sh_set_fpscr(__builtin_sh_get_fpscr() | 1u | (1u << 18));
+    mmu_init_basic();               /* MMU on, as in the game: flycast charges a block's first 3 memory ops 5 cycles with it (2 without) */
     int bad = 0, tot = 0;
     for (int u16 = 0; u16 < 2; u16++) for (int mode = 0; mode < 5; mode++) for (int k = 0; k < 600; k++) {
         const int n = 1 + (int)(rnd() % 64);
