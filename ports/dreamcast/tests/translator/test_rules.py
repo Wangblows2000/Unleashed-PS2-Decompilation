@@ -1285,5 +1285,32 @@ if os.path.exists(os.path.join(PORT, '..', '..', 'orig', 'SLUS_218.46')):
           [hex(a) for a, _ in vn if a not in fb])
 else: print('info void-new-ret: orig/SLUS_218.46 missing, section 21 skipped')
 
+# 22. void-defined decomp functions whose original v0 at `jr ra` is a value GCC's r0 does not carry
+# (tools/audit/void_ret.py; rest of the class of section 21). Static part: class E (v0 written, never read, at every
+# return) and the callers-read-v0 cases must be in force_bin.txt; branch-likely delay slots must not count as writes
+# (func_00160900: `bnel v1, zero, body; sll v0, s0, 3` is a loop, a real void). With a linked build
+# (build/unleashed.elf + build/game/objs.list) the whole audit must report nothing missing.
+if os.path.exists(os.path.join(PORT, '..', '..', 'orig', 'SLUS_218.46')):
+    import void_ret
+    vc = void_ret.classify()
+    fb = {int(l.split()[0], 16) for l in open(os.path.join(PORT, 'src', 'game', 'force_bin.txt')) if l.strip() and not l.startswith('#')}
+    ve = sorted(a for a, v in vc.items() if v[0] == 'E')
+    check('void-ret: class E is exactly 0xF1C20, 0x1E6920, 0x1F5C10 (loops with likely branches are not E)',
+          ve == [0xF1C20, 0x1E6920, 0x1F5C10] and 0x160900 not in ve, [hex(a) for a in ve])
+    check('void-ret: class E and the functions whose callers read v0 are in force_bin.txt',
+          all(a in fb for a in ve + [0x2C1FC0, 0x34BD30, 0x368960, 0x2F9150]), [hex(a) for a in ve if a not in fb])
+    check('void-ret: the any-holder clones are class C (v0 = operator new result at every return)',
+          all(vc.get(a, ('',))[0] == 'C' for a in (0x176180, 0x1926A0, 0x194980, 0x1CD030, 0x1EB9B0)))
+    cons = void_ret.consumers([0x176180, 0x2C1FC0, 0x160900])
+    check('void-ret consumers: 0x176180 in data (vtable slot), 0x2C1FC0 read by a direct caller, 0x160900 none',
+          'data' in (cons.get(0x176180) or '') and 'reads v0' in (cons.get(0x2C1FC0) or '') and 0x160900 not in cons, cons)
+    elf_ = os.path.join(PORT, 'build', 'unleashed.elf'); ol_ = os.path.join(PORT, 'build', 'game', 'objs.list')
+    if os.path.exists(elf_) and os.path.exists(ol_) and os.path.isdir('/opt/toolchains/sh-elf/bin'):
+        r = subprocess.run([sys.executable, os.path.join(PORT, 'tools', 'audit', 'void_ret.py'), elf_, ol_], capture_output=True, text=True)
+        check('void-ret: the linked build has no unforced function that loses a possibly consumed v0', r.returncode == 0,
+              [l for l in r.stdout.splitlines() if 'MISSING' in l][:8])
+    else: print('info void-ret: no linked build here, SH-4 r0 check skipped')
+else: print('info void-ret: orig/SLUS_218.46 missing, section 22 skipped')
+
 print(f'{len(FAILS)} failures')
 sys.exit(1 if FAILS else 0)
