@@ -25,6 +25,7 @@ static void setup(int u16, int n, int mode) {
     if (mode == 2) { K[13] = K[15] = K[17] = 0; K[19] = (rnd() & 1) ? 0.0f : rf(1e-6f); }
     if (mode == 4) { K[37] = rf(3000.0f); K[38] = rf(300.0f); }
     K[39] = 255.0f; K[40] = 16.0f; K[41] = 7.88860905e-31f; K[42] = 2147483648.0f;
+    K[28] = 0.0f; K[33] = -1.0f; K[34] = 1.0f;      /* the compact kernels' w test (kdiff_sw.c): w = clip.w * 0 is inside */
     const int off = rnd() & 1;
     for (int i = 0; i < n * 3 + 9; i++) { float f = rf(mode == 3 ? 1e15f : 30.0f); memcpy(&posb[i], &f, 4); }
     for (int i = 0; i < n * 2 + 9; i++) { if (u16) uvb[i] = rnd(); else { float f = rf(8.0f); memcpy(&uvb[i], &f, 4); } }

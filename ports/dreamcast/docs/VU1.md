@@ -1702,6 +1702,31 @@ nor dual issue.
   1752. Not kept.
 - Not done: one pass that computes w and the clip-space values once and writes the packet only when every w is inside
   (the w pass folded into dc_sd_p2_*): that is the kernels' assembly, outside this workstream's files.
+- Done since (next entry): the w test inside dc_sd_p2_PIv / Pv.
+
+### The w pass inside the compact prelit pass (2026-12-20, ws-mem; exact)
+- dc_sd_p2_PIv / Pv (sd_sh4.s SD_P2V iv 1) return `every w inside`: X(k) multiplies its clip.w by K[28] and ANDs
+  (K[33] < w) & (w < K[34]) into r11 (FCMP/GT + MOVT, no branch; the three constants loaded beside the transform's FE
+  instructions; b2's bits through a stack slot to free r11).  Same product of the same clip.w and the same strict
+  compares as sd_prelit's C w pass, so the decision is the C one.  Vertex 0 outside: return before anything is stored
+  (one branch shared with the |w| < FMIN test).  dc_sd_p2_PI / P (GIF vertices): unchanged instructions.
+- sd_prelit: a batch that would be compact if every w is inside (ivc: relaxed, not library mode, USN colour, strip tag
+  with NLOOP n, no cached constant under the packet; not F_GEN) runs that pass first into sd_iv (scratch).  1: tag
+  copy, h[] taken, straight to the decision: no C w pass, wa[] not needed.  0: nothing is kept and the batch goes
+  through the unchanged C path (w pass -> wa[], all-behind test, sd_near with that wa[], the GIF pass).  Batches after
+  a library one come with the library guess (gm = 2: not ivc), so runs of behind batches do not pay for the attempt
+  (corpus_turn: 9,248 behind batches, 70 compact).
+- Checks: kdiff sw (tests/vu1/kdiff_sw.c, new): 12000 batches (wide / random windows, a bound equal to one vertex's
+  w, w = +-0, |w| < FMIN, infinite / NaN / huge positions): flag == the C w pass, vertex 0 outside -> out and the
+  argument block untouched, every w inside -> packet and h[] == 58267bf1's kernel, else nothing beyond the n records
+  written; 0 mismatching.  kdiff sp2 12000, 0 mismatching (MMU on).  sdviewta dr 05aaa055, corpus 3676f8f6, corpus_nc
+  63b5b7a5, corpus_turn af814e9d (unchanged), asm == C 0, sd-off 0; host sdtest / sdtest_ta (7 corpora), walkeq
+  identical.
+- Measured (flycast, MMU on): the loop block 99 -> 104 cycles per vertex (fcost), kernel 507 -> 532 ns per vertex; the
+  C w pass it replaces 97 ns per vertex + ~450 per batch.  sdviewta asm ns/v: dr 3736 -> 3522, corpus 2243 -> 2135,
+  corpus_nc 2497 -> 2490 (other path), corpus_turn 1754 -> 1758.  Not measured: the game (DR PROF), hardware.
+- Not covered: F_GEN batches and library-guess batches (gm = 2) keep the C w pass; so do GIF-packet batches (the pass
+  would write VU memory before the decision).
 
 ### Chain-level VIF1 entry: measured, not kept; walker tests and the native-mesh hooks (2026-12-20, ws-mem)
 - Tests: `make -f tests/vu1/sd.mk walkeq [WALK_REF=<commit>]` (host, tests/dma/walk_eq.c): the work tree's dc_ps2hw.c +
