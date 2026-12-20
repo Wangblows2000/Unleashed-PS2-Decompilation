@@ -290,8 +290,8 @@ static void lifetime(void) {
 /* ---- churn: the game's texture swapping. Every frame the textures go through ONE GS address in turn, each drawn
  * before the next replaces it (band below row A, not probed by check_inl.py): the replaced upload's VRAM is parked
  * and taken back a frame later, with its views. Variations by frame: the order, textures left out for a few frames
- * (parked VRAM ages out), a second address, uploads that are replaced undrawn, an identical re-upload, and a draw with
- * another texture's CLUT before the right one. */
+ * (parked VRAM ages out), a second address, uploads that are replaced undrawn, an identical re-upload, a re-upload
+ * after only the texture's blocks were overwritten, and a draw with another texture's CLUT before the right one. */
 static uint32_t churn_base;
 static void churn_draw(int i, const view_t *v, uint32_t cbp, int slot) {
     const inl_xfer_t *x = NULL;
@@ -318,6 +318,12 @@ static void churn(int frame) {
         cv = vw[0][i];
         if ((frame + n) % 6 == 1) continue;                        /* replaced undrawn */
         if ((frame + n) % 4 == 2) { gs_next = cv.cbp ? cv.cbp : cv.tbp0; upload_tex(0, i, inl_blob + inl_tex[i].leaf_pay); }   /* identical */
+        if (cv.cbp && (frame + n) % 7 == 3) {   /* the texture's blocks overwritten, then the asset again: its first transfer is
+                                                 * identical, the following one is not */
+            memset(staging, 0x33, 1024);
+            upload_ref(cv.tbp0, 0, 16, 16, staging, 1024);
+            gs_next = cv.cbp; upload_tex(0, i, inl_blob + inl_tex[i].leaf_pay);
+        }
         if (cv.cbp && (frame + n) % 5 == 0) churn_draw(i, &cv, vw[1][(i + 1) % INL_N].cbp ? vw[1][(i + 1) % INL_N].cbp : cv.cbp, n);
         churn_draw(i, &cv, cv.cbp, n);
         if ((frame + n) % 3 == 0) churn_draw(i, &cv, cv.cbp, n);   /* a second state on the same view */
