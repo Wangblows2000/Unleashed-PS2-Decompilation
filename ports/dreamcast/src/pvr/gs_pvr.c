@@ -78,7 +78,17 @@ extern void dc_vm_note_consumed(uint32_t va, uint32_t len) __attribute__((weak))
  * (gs_pvr_vu_* excepted: the kernel's own calls).  Weak fallbacks for builds without the kernel side. */
 __attribute__((weak)) volatile uint32_t dc_vu1_ta_sopen;
 __attribute__((weak)) void dc_vu1_ta_close(void) { }
-#define VU_SCLOSE() do { if (__builtin_expect(dc_vu1_ta_sopen != 0, 0)) dc_vu1_ta_close(); } while (0)
+/* vb_gate: the open VU1 batch's state word, for gs_pvr_vu_next / gs_pvr_vu_fuse.  Bit 0: a batch is open (vb.on) and
+ * nothing but gs_pvr_vu_next / fuse / grow ran since the begin or next that set it, so what they left still holds: a
+ * clean draw state (dirty 0), on-target (cur.ok), the parser between tags (gif.left 0).  Bit 1: the list header of that
+ * state is in the current segment (list_ready would write nothing).  Every external entry clears it here (all of them
+ * but the gs_pvr_vu_* calls and the ones that touch no draw / list / parser state: leaf-size queries, reports of
+ * counters, init), as do gs_pvr_vu_off / begin / end; with the word clear next and fuse make the full tests, as before.
+ * The kernels (dc_vu1_native.c ta_direct / ta_iv_run / ta_iv_fuse, dc_vu1_native2.c nc_fuse: the only callers) end
+ * every begin that returned 1 at once or through dc_vu1_ta_close with dc_vu1_ta_sopen set, and call next / fuse only
+ * with it set; nothing here depends on that. */
+static uint32_t vb_gate;
+#define VU_SCLOSE() do { if (__builtin_expect(dc_vu1_ta_sopen != 0, 0)) dc_vu1_ta_close(); vb_gate = 0; } while (0)
 #include "pvr_hash.h"
 #include "pvrtex.h"
 #include "../dma/dc_dma.h"
@@ -2402,6 +2412,7 @@ int gs_pvr_vu_off(const uint32_t *tag) {
     const uint32_t n = tag[0] & 0x7FFF, w1 = tag[1], ty = (w1 >> 15) & 7;
     if (gif.left || n < 3 || !((tag[0] >> 15) & 1) || ((w1 >> 26) & 3) || (w1 >> 28) != 3 || (tag[2] & 0xFFF) != 0x412
         || !((w1 >> 14) & 1) || (ty != 4 && ty != 5)) return 0;
+    vb_gate = 0;
     gs_write(0x00, (w1 >> 15) & 0x7FF);             /* the tag's PRIM (PRE) */
     if (dirty) { strip_end(); build_state(); }      /* the first vertex_kick */
     if (cur.ok) return 0;
@@ -2427,6 +2438,8 @@ int gs_pvr_vu_window(const uint32_t *tag, float *r) {
     r[2] = y0 - 2.0f; r[3] = y0 + (float)T->ph / T->sy + 2.0f;
     return 1;
 }
+/* the word for the state as it is now (after begin's / next's own list_ready, which may have flushed the batch) */
+#define VB_GATE_NOW(l) (dirty || gif.left || !cur.ok ? 0u : 1u | (cur_seg >= 0 && seg_scn[cur_seg] == tg[cur.tgt].open && lserial[l] == cur.serial ? 2u : 0u))
 int gs_pvr_vu_begin(const uint32_t *tag, dc_vu1_ta_t *k) {
     const uint32_t n = tag[0] & 0x7FFF, w1 = tag[1];
 #ifdef GS_PVR_PROFILE
@@ -2434,6 +2447,7 @@ int gs_pvr_vu_begin(const uint32_t *tag, dc_vu1_ta_t *k) {
 #endif
     /* one tag (EOP), PACKED, NREG 3 = ST RGBAQ XYZF2, PRE, triangle strip (or fan), >= 3 vertices; the parser between tags */
     const int fan = ((w1 >> 15) & 7) == 5;
+    vb_gate = 0;
     if (gif.left || n < 3 || !((tag[0] >> 15) & 1) || ((w1 >> 26) & 3) || (w1 >> 28) != 3 || (tag[2] & 0xFFF) != 0x412
         || !((w1 >> 14) & 1) || (((w1 >> 15) & 7) != 4 && !fan)) { VSC(r_tag); return 0; }
     const uint32_t room = fan ? 3 * n + 16 : 2 * n + 16;   /* entries: strip <= 1.5 n + 2, fan 3 (n - 2); header */
@@ -2473,6 +2487,7 @@ int gs_pvr_vu_begin(const uint32_t *tag, dc_vu1_ta_t *k) {
     if (vb.npos) { vb.qlo = k->qlo; vb.zlo = k->zlo; vb.qhi = k->qhi; vb.zhi = k->zhi; }
     vb.drawn = k->ndraw != 0;
     vb.t0 = tag[0] & ~0x7FFFu; vb.t1 = w1; vb.t2 = tag[2]; vb.t3 = tag[3];
+    vb_gate = VB_GATE_NOW(l);
     return 1;
 }
 /* The next packet of a VU1 batch (fans, or strips with the same tag), after begin (or next) returned 1 and before end:
@@ -2495,7 +2510,37 @@ int gs_pvr_vu_begin(const uint32_t *tag, dc_vu1_ta_t *k) {
  * changes nothing the parser keeps.  end's gif / n stay those of the last joined packet WITH vertices (registers and
  * history come from it; the kernel may as well skip the call for n = 0).  n = 1, 2 (not produced by the clipper): 0.
  * Fans: what follows. */
+static __attribute__((noinline)) int vu_next_full(const uint32_t *tag, dc_vu1_ta_t *k);
+/* With vb_gate set the tests on dirty / gif.left / cur.ok / vb.on (and, strips, the header-in-segment test) are known:
+ * the join in the full function's order (commit, depth-fit merge, the previous strip's EOL) when neither list_ready
+ * nor ta_grow would run and the unused chunks cover the room; anything else, from the same state, the full function. */
 int gs_pvr_vu_next(const uint32_t *tag, dc_vu1_ta_t *k) {
+    const uint32_t t0 = tag[0], n = t0 & 0x7FFF, g = vb_gate;
+    if (g && n >= 3 && !((t0 ^ vb.t0) & ~0x7FFFu) && tag[1] == vb.t1 && tag[2] == vb.t2 && tag[3] == vb.t3 && k->amin >= cur.avmin) {
+        const int l = cur.list, fan = vb.fan;
+        uint32_t *const d = k->d;
+        if (ta_free_chunks() * TA_CHUNK >= (fan ? 3 * n + 16 : 2 * n + 16)
+            && (fan ? vb.drawn || !k->ndraw : g == 3 && d != ta_we[l])) {
+            ta_commit(l, (uint32_t)((uintptr_t)d - (uintptr_t)ta_wp[l]) >> 5);   /* ta_wp[l] = d */
+            if (k->npos) {
+                if (vb.npos && !(k->qlo < vb.qlo) && !(k->qhi > vb.qhi)) {
+                    k->qlo = vb.qlo; k->zlo = vb.zlo; k->qhi = vb.qhi; k->zhi = vb.zhi;
+                } else {
+                    const float q0 = k->qlo, z0 = k->zlo, q1 = k->qhi, z1 = k->zhi;
+                    int ok = vb.npos ? vu_zmerge(k, 1, vb.qlo, vb.zlo, vb.qhi, vb.zhi) : vu_zmerge(k, zc.n, zc.qlo, zc.zlo, zc.qhi, zc.zhi);
+                    if (!ok) { k->qlo = q0; k->zlo = z0; k->qhi = q1; k->zhi = z1; VSC(n_ref); return 0; }
+                    vb.npos = 1; vb.qlo = k->qlo; vb.zlo = k->zlo; vb.qhi = k->qhi; vb.zhi = k->zhi;
+                }
+            }
+            if (!fan && k->pre == 3 && k->last) k->last[0] = PVR_CMD_VERTEX_EOL;
+            k->dend = ta_we[l];
+            vb.nv += n; VSC(n_ok);
+            return 1;
+        }
+    }
+    return vu_next_full(tag, k);
+}
+static __attribute__((noinline)) int vu_next_full(const uint32_t *tag, dc_vu1_ta_t *k) {
     const uint32_t n = tag[0] & 0x7FFF;
     if (!n && vb.on) { VSC(n_ok); return 1; }   /* NLOOP 0: the parser skips the tag */
     if (!vb.on || n < 3 || (tag[0] & ~0x7FFFu) != vb.t0 || tag[1] != vb.t1 || tag[2] != vb.t2 || tag[3] != vb.t3
@@ -2524,16 +2569,17 @@ int gs_pvr_vu_next(const uint32_t *tag, dc_vu1_ta_t *k) {
     }
     k->d = ta_wp[l]; k->dend = ta_we[l];
     vb.nv += n; VSC(n_ok);
+    vb_gate = VB_GATE_NOW(l);
     return 1;
 }
 /* dc_vu1_ta.h "Fused strip packets": next's checks that need no scan, with the header in place and the packet inside
  * the current chunk (so next would neither call list_ready nor ta_grow, and d is where its entries go) */
 uint32_t *gs_pvr_vu_fuse(const uint32_t *tag, dc_vu1_ta_t *k) {
     const uint32_t n = tag[0] & 0x7FFF;
-    if (!vb.on || vb.fan || n < 3 || (tag[0] & ~0x7FFFu) != vb.t0 || tag[1] != vb.t1 || tag[2] != vb.t2 || tag[3] != vb.t3
-        || dirty || gif.left || !cur.ok || !fk.mode) return NULL;
+    if (vb.fan || n < 3 || (tag[0] & ~0x7FFFu) != vb.t0 || tag[1] != vb.t1 || tag[2] != vb.t2 || tag[3] != vb.t3 || !fk.mode) return NULL;
     const int l = cur.list;
-    if (!(cur_seg >= 0 && seg_scn[cur_seg] == tg[cur.tgt].open && lserial[l] == cur.serial)) return NULL;
+    if (vb_gate != 3 && (!vb.on || dirty || gif.left || !cur.ok   /* vb_gate 3: these four are known */
+                         || !(cur_seg >= 0 && seg_scn[cur_seg] == tg[cur.tgt].open && lserial[l] == cur.serial))) return NULL;
     ta_commit(l, (uint32_t)((uintptr_t)k->d - (uintptr_t)ta_wp[l]) >> 5);   /* as next: the batch's entries so far */
     k->d = ta_wp[l];
     const uint32_t room = 2 * n + 16;
@@ -2589,6 +2635,7 @@ static void __attribute__((noinline)) vu_fan_end(dc_vu1_ta_t *k, const uint32_t 
 }
 void gs_pvr_vu_end(dc_vu1_ta_t *k, const uint32_t *gif, uint32_t n) {
     const int l = cur.list;
+    vb_gate = 0;
     ta_commit(l, (uint32_t)(k->d - ta_wp[l]) / 8);
     if (k->fan) vu_fan_end(k, gif, n, l); else
     {
