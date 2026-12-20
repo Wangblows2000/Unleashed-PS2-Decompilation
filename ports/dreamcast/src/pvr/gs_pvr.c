@@ -51,6 +51,7 @@ extern unsigned dc_cold_l2_grow(uint32_t vram_free) __attribute__((weak));
 extern uint32_t dc_cold_l2_release(uint32_t bytes) __attribute__((weak));
 extern uint32_t dc_cold_l2_release_idle(uint32_t bytes) __attribute__((weak));
 extern uint32_t dc_cold_l2_release_keep(uint32_t bytes) __attribute__((weak));
+extern int dc_cold_l2_release_span(uint32_t bytes) __attribute__((weak));   /* a contiguous run of L2 slots: one hole of >= bytes */
 extern unsigned dc_vm_vraw_grow(uint32_t vram_free) __attribute__((weak));   /* src/mem/dc_vmem.c raw tier: ANON pages the codec */
 extern uint32_t dc_vm_vraw_release(uint32_t bytes) __attribute__((weak));    /* refuses, in VRAM (docs/MEMORY_FIT.md 19.20) */
 extern unsigned dc_zvram_grow(uint32_t vram_free) __attribute__((weak));     /* src/mem/dc_zvram.c: compressed ANON blocks in */
@@ -638,6 +639,9 @@ static pvr_ptr_t vram_alloc(uint32_t bytes, int is_tex) {
     if (s > VRAM_SLACK(bytes)) { S.vram_short++; return NULL; }   /* KOS would fail */
     pvr_ptr_t p = vram_kos(bytes);         /* free >= bytes (+ margin unless s): fails only on fragmentation */
     /* fragmented: the same cost order, then this frame's deferred frees (a mid-frame flush) as the last resort */
+    /* a request larger than one tenant frame (64 KiB) is refused with VRAM free in tenant-sized pieces (b194p title
+     * frame: 131 KiB textures, 450 KiB free): scattered releases seldom join; one run of adjacent L2 slots does */
+    if (!p && bytes > (64u << 10) && dc_cold_l2_release_span && dc_cold_l2_release_span(bytes + 64)) p = vram_kos(bytes);
     while (!p && dc_cold_l2_release_idle && dc_cold_l2_release_idle(bytes)) p = vram_kos(bytes);
     /* a large target (screen capture buffer, 600 KiB) needs one contiguous hole: scattered 64 KiB L2 slots, textures and
      * raw pages seldom make it (g105 DR: 25 L2 slots and the raw tier went for nothing, then 10 zvram zframes did), a run
