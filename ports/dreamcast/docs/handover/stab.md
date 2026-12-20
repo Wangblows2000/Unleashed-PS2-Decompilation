@@ -1,4 +1,4 @@
-# Stability workstream handover (ws-stab, 2026-12-20 evening)
+# Stability workstream handover (ws-stab, 2026-12-20 late)
 
 ## Done and merged into tex-b57 (see docs/COMPATIBILITY.md rows)
 - 08a9305c mwabi vtable words under multiple inheritance (DR FAULT func_000D3110).
@@ -7,35 +7,26 @@
 - 134033b4 DECOMP_FLAGS -fno-lifetime-dse -fno-delete-null-pointer-checks (DR FAULT func_000D57A0+0x18, tea 0x14);
   main added -fwrapv -fno-aggressive-loop-optimizations (7641bc2f).
 
-## Confirmation runs in flight / to do
-- b197p (int-b196 Deck tree, = 6ab53307): stab3C PASS; stabDR FAULT (the lifetime-DSE one, fixed in 134033b4);
-  stab0C was still QUEUED (int-b196 .deck-jobs/stab0C.*, out build-deck-run/stab0C). b196s0C fault = any-clone bug.
-- b199p (int-b198 Deck tree, = 7641bc2f, all four flags + void-ret forces): when `deck.sh status` shows `b199p: rc 0`:
-  `DECK_TREE=.../worktrees/int-b198 DECK_NOSYNC=1 tools/deck/deck.sh run stabDR2 -- python3 tools/input/run_script.py
-  /home/wobbles/Desktop/unleashedps2/repo/.claude/worktrees/agent-a8f8dd9b71f4b41c3/ports/dreamcast/build-deck-run/dr_xl.pad
-  build/gdi/disc.gdi --out build-deck-run/stabDR2 --wall 3600`; same with st0C.pad -> stab0C2. Pass = DR past BENCH u 5100, no FAULT.
-  Then fetch its ELF + build/game/objs.list and run `tools/audit/void_ret.py ELF objs.list` (must print no MISSING).
-- No waiter loops of mine are running (all stopped).
+## On ws-stab, NOT merged (built on the Deck as stab2 = f270185d; bed5c84b = + merge of tex-b57 20a03e90)
+GCC-vs-MW semantics class (COMPATIBILITY row "MW semantics GCC treats as undefined, beyond the flags"):
+- 6ddf55d2 gamelink dsym_abs (extern D_ data symbols -> absolute-address accesses; overlapping carved objects),
+  -fwrapv-pointer.
+- e81a2868 mwret plugin: variable shift counts & 31 / & 63; bool reads from memory normalised in truth uses, raw
+  otherwise; `mwret-uninit:` report (<obj>.uninit). DECOMP_FLAGS -fno-store-merging. mips2c poll_loads (volatile
+  polling reads; 10 linked SDK functions). tools/audit/mwsem.py poll|uninit.
+- f270185d plugin: bool-declared calls used as truth values test the whole r0.
+- test_rules sections 23-24: 0 failures (bed5c84b too).
+- Every decomp unit re-keys; ~10 translated units and every overlay function re-translate (mips2c changed).
 
-## This commit (NOT merged, NOT linked, NOT run): GCC-vs-MW semantics class
-- tools/gamelink.py dsym_abs(): every `extern` D_ data symbol (address in [TEXT_END, 0x02000000)) becomes
-  `(*(__typeof__(D_X) *)0xXu)` after its declaration. Reason: GCC assumes distinct declarations never overlap (no flag
-  turns it off; probe: `D_B[0]=1; D_A[1]=2; return D_B[0]` folds to 1) and caches `const`-declared symbols across calls;
-  D_ symbols are carved from larger original objects (static audit tools/audit/dsym_overlap.py: 16 units with a constant
-  index landing exactly on another declared symbol, e.g. HeapStack_Push / Heap_Alloc D_00872C90[8] = D_00872C98; 62
-  more with a variable index next to another symbol). 6,015 decomp files / 23,698 symbol rewrites; every decomp unit re-keys.
-- DECOMP_FLAGS += -fwrapv-pointer (`p + n < p` was folded to `n < 0`).
-- Tests: test_rules.py section 23 (dsym_abs) + section 3 pointer-wrap row: 0 failures.
-- Validation: tools/audit/dsym_validate.py all (syntax-only, before vs after): the PREVIOUS revision of dsym_abs gave
-  7,963 ok / 21 pre-fail / 0 regressions; the final revision (local-static rule needs `static`, +452 rewrites) passed a
-  600-unit sample before that tweak only: re-run `python3 tools/audit/dsym_validate.py all` (30 min, 3 threads) first.
-- Not checked: effect on gamelink bookkeeping that reads undefined `_D_` symbols (syms.ld `data` list only; closure does
-  not follow D_ refs: gamelink.py `if not u.startswith('D_')`), code size, a real link. Build it alone before batching.
-
-## Open in the class (nothing done yet)
-- Uninitialised locals / missing returns (MW register leftovers): run `python3 tools/audit/decomp_warn.py` from
-  ports/dreamcast (writes scratch warn.json; edit path S): -Wuninitialized = definite -> force_bin candidates.
-- bool loaded from a byte that is not 0/1: GCC `!b` = xor 1, `(int)b` raw; no GCC flag; needs a runtime detector or
-  a typed rewrite. tools/audit/ub_probe.cpp holds all probes (compile with FLAGS + DECOMP_FLAGS, read -fdump-tree-optimized).
-- void_ret.py does not cover src/overlays. Header-declared D_ symbols (none found in include/) are not rewritten.
-- ws-cut reported black Chip scene / pink stage with its stale Dec 14 assets: rendering owner.
+## Next steps
+1. stab2 (ws-stab Deck tree): when rc 0 compare build/game/report.txt with b199p's (objects 24563, compile_fail 155,
+   missing 47: a dsym_abs compile regression shows up as more compile_fail -> bin2asm fallback), then on the Deck:
+   `python3 tools/audit/mwsem.py uninit build/game` (definite reads -> src/game/force_bin.txt rows `ADDR uninit: ...`),
+   `python3 tools/audit/mwsem.py poll build/game` (0 not covered), `python3 tools/audit/void_ret.py build/unleashed.elf
+   build/game/objs.list` (no MISSING). Then DR (dr_xl.pad, past BENCH u 5100) + st0C + the 0x3A->0x46 chain on stab2.
+2. b199p confirmations (int-b198 Deck tree): b199dr (dr_xl.pad) and b199s0C were queued by main; 0x3A->0x46 chain
+   (sweep audit M2, CEventCollision delete -> free_block) run on the laptop: scratch s3a/3a46.pad
+   (`tests/stage/sweep_pad.py 0x3A,0x46 --play-fields 3600` in ws-sweep) on ws-sweep build-sweep/b199p/gdi.
+   M2 is very likely the lifetime-DSE class (Havok pool block, 0x20 mod 0x40 in TEMP, freed to the game heap).
+3. Not covered: bool PARAMETERS (MW tests the whole argument register, GCC `tst #255`); void_ret.py does not cover
+   src/overlays (translated anyway).
