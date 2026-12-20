@@ -95,6 +95,7 @@ static uint8_t l2_busy[L2_MAX];              /* copies in progress */
 static uint16_t *ftag;                       /* frame -> page it holds (0xFFFF = none) */
 static uint8_t *fpool;                       /* the frame pool (ftag index = (dst - fpool) / DC_VM_FRAME) */
 static uint32_t nfpool;
+static uint32_t l2_span;                     /* slots freed as runs (dc_cold_l2_release_span) */
 static uint32_t l2_hits, l2_victims, l2_fill_ms, l2_grown, l2_released, l2_released_idle, l2_released_dup, l2_floor_hits, l2_nv_min = ~0u, l2_nv_max;
 static uint64_t l2_hit_ns, l2_vict_ns;
 /* Victim admission (i15, scan resistant): LRU victims kept ~0 hits on a cyclic working set slightly larger than the
@@ -437,6 +438,59 @@ static uint32_t l2_release(uint32_t bytes, int mode) {
 uint32_t dc_cold_l2_release(uint32_t bytes) { return l2_release(bytes, 0); }
 uint32_t dc_cold_l2_release_idle(uint32_t bytes) { return l2_release(bytes, 1); }
 uint32_t dc_cold_l2_release_keep(uint32_t bytes) { return l2_release(bytes, 2); }
+/* A contiguous run of victim slots freed at once (the texture allocator: a request larger than one slot that pvr_mem
+ * refuses while the free VRAM is in 64 KiB pieces between slots; releasing slots one by one by class freed scattered
+ * pieces -- title, first frame: 35 -> 8 slots for one 131 KiB texture).  Slots are single pvr_mem blocks; two are
+ * neighbours when their addresses differ by the block pitch, the smallest distance between any two slots (nothing fits
+ * between such blocks).  Among the runs of ceil((bytes + 96) / 64 KiB) neighbours without a busy slot, the one whose
+ * most recently used slot is the oldest (empty slots and pages a frame also holds count as never used) is freed, unless
+ * that would leave fewer than L2_FLOOR slots with a page no frame holds (dc_cold_l2_release_keep's rule).  1 = freed
+ * (at least bytes contiguous, plus whatever free VRAM borders the run); 0 = no such run, nothing changed. */
+int dc_cold_l2_release_span(uint32_t bytes) {
+    const uint32_t need = (bytes + 96u + DC_VM_FRAME - 1) / DC_VM_FRAME;
+    uint8_t idx[L2_MAX]; uint32_t n = 0;
+    if (!need || !l2s[0]) return 0;
+    for (uint32_t i = L2_HEAD; i < L2_MAX; i++) if (l2s[i]) idx[n++] = (uint8_t)i;
+    if (n < need) return 0;
+    for (uint32_t i = 1; i < n; i++) {                    /* by address (the table changes only under the pager / here) */
+        const uint8_t v = idx[i]; uint32_t j = i;
+        for (; j && l2s[idx[j - 1]] > l2s[v]; j--) idx[j] = idx[j - 1];
+        idx[j] = v;
+    }
+    uint32_t pitch = ~0u;
+    for (uint32_t i = 1; i < n; i++) { const uint32_t d = (uint32_t)(l2s[idx[i]] - l2s[idx[i - 1]]); if (d < pitch) pitch = d; }
+    if (need > 1 && (pitch < DC_VM_FRAME || pitch > DC_VM_FRAME + 256u)) return 0;   /* no two slots are neighbours */
+    uint8_t inf[sizeof l2_of / 8];                        /* pages a frame holds now (as l2_release) */
+    memset(inf, 0, sizeof inf);
+    if (ftag) for (uint32_t k = 0; k < nfpool; k++) { uint32_t pg = ftag[k]; if (pg < sizeof l2_of) inf[pg >> 3] |= (uint8_t)(1u << (pg & 7)); }
+    uint32_t uniq = 0;
+    for (uint32_t i = 0; i < n; i++) { const uint32_t pg = l2_page[idx[i]]; uniq += l2_busy[idx[i]] || (pg != 0xFFFF && !(inf[pg >> 3] >> (pg & 7) & 1)); }
+    uint32_t best = ~0u, best_use = ~0u;
+    for (uint32_t a = 0; a + need <= n; a++) {
+        uint32_t ok = 1, use = 0, u = 0;
+        for (uint32_t k = 0; k < need && ok; k++) {
+            const uint32_t sl = idx[a + k], pg = l2_page[sl];
+            if (l2_busy[sl] || (k && (uint32_t)(l2s[sl] - l2s[idx[a + k - 1]]) != pitch)) { ok = 0; break; }
+            if (pg != 0xFFFF && !(inf[pg >> 3] >> (pg & 7) & 1)) { u++; if (l2_use[sl] > use) use = l2_use[sl]; }
+        }
+        if (!ok || (u && uniq - u < L2_FLOOR)) continue;
+        if (best == ~0u || use < best_use) { best = a; best_use = use; }
+    }
+    if (best == ~0u) { l2_floor_hits++; return 0; }
+    uint8_t *blk[L2_MAX]; uint32_t nb = 0;
+    int old = irq_disable();
+    for (uint32_t k = 0; k < need; k++) if (l2_busy[idx[best + k]] || !l2s[idx[best + k]]) { irq_restore(old); return 0; }   /* a copy started */
+    for (uint32_t k = 0; k < need; k++) {
+        const uint32_t sl = idx[best + k];
+        if (l2_page[sl] != 0xFFFF) l2_of[l2_page[sl]] = 0;
+        blk[nb++] = l2s[sl]; l2_page[sl] = 0xFFFF; l2s[sl] = NULL; l2_nv--;
+    }
+    irq_restore(old);
+    for (uint32_t k = 0; k < nb; k++) pvr_mem_free(blk[k]);
+    l2_released += nb; l2_span += nb;
+    l2_count();
+    return 1;
+}
 /* dc_cold_init, before the region is added (no page mapped, the pool is free): head pages -> VRAM, read straight into
  * the pool (as many pages per disc command as the pool holds) and copied to VRAM; then the victim slots */
 static pvr_ptr_t l2_head_vram;
@@ -791,13 +845,13 @@ static void *rate_reporter(void *a) {
         if (n != last || h != last_h) {
             last_h = h;
             uint32_t d = n - last, ms = (uint32_t)(t1 - t0);
-            printf("cold: rate %lu.%lu pi/s (%lu in %lu ms, total %lu, fill %lu ms, %lu us each) | l2 hits %lu (%lu us each) victims %lu (%lu us each, refused %lu) slots %lu+%lu (min %lu max %lu, grown %lu released %lu, idle %lu, dup %lu, floor %lu) core %lu/%lu pinned%s | sum bad l2 %lu disc %lu\n",
+            printf("cold: rate %lu.%lu pi/s (%lu in %lu ms, total %lu, fill %lu ms, %lu us each) | l2 hits %lu (%lu us each) victims %lu (%lu us each, refused %lu) slots %lu+%lu (min %lu max %lu, grown %lu released %lu, idle %lu, dup %lu, span %lu, floor %lu) core %lu/%lu pinned%s | sum bad l2 %lu disc %lu\n",
                    (unsigned long)(d * 1000 / ms), (unsigned long)(d * 10000 / ms % 10), (unsigned long)d, (unsigned long)ms,
                    (unsigned long)n, (unsigned long)(fill_ns / 1000000), (unsigned long)(n ? fill_ns / 1000 / n : 0), (unsigned long)l2_hits,
                    (unsigned long)(l2_hits ? l2_hit_ns / 1000 / l2_hits : 0), (unsigned long)l2_victims,
                    (unsigned long)(l2_victims ? l2_vict_ns / 1000 / l2_victims : 0), (unsigned long)l2_refused, (unsigned long)l2_head, (unsigned long)l2_nv,
                    (unsigned long)(l2_nv_min == ~0u ? 0 : l2_nv_min), (unsigned long)l2_nv_max, (unsigned long)l2_grown, (unsigned long)l2_released,
-                   (unsigned long)l2_released_idle, (unsigned long)l2_released_dup, (unsigned long)l2_floor_hits, (unsigned long)core_pinned, (unsigned long)core_pages, core_night ? " (night)" : "",
+                   (unsigned long)l2_released_idle, (unsigned long)l2_released_dup, (unsigned long)l2_span, (unsigned long)l2_floor_hits, (unsigned long)core_pinned, (unsigned long)core_pages, core_night ? " (night)" : "",
                    (unsigned long)l2_bad_r, (unsigned long)pg_bad);
             l2_nv_min = l2_nv_max = l2_nv;
             last = n;
