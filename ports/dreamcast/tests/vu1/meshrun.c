@@ -78,6 +78,7 @@ static long fieldbad[12];
 static const char *FN[] = { "rc", "vf", "vi", "acc", "q", "p", "i", "clip", "tpc", "mem", "kick", "top" };
 static int compare(int rrc, char *why, int n) {
     int bad = 0; char *p = why; why[0] = 0;
+    dc_vu1_sync();
 #define NOTE(fi, ...) do { fieldbad[fi]++; if (p - why < n - 80) p += snprintf(p, n - (p - why), __VA_ARGS__); bad++; } while (0)
     for (int r = 1; r < 32; r++) for (int c = 0; c < 4; c++) {
         uint32_t a = R.vf[r][c], b = F2U(dc_vu1.vf[r][c]);
@@ -111,6 +112,7 @@ static int compare(int rrc, char *why, int n) {
  * path, the w lanes of VF13-15 in the clipper's register save area (TOP+489 .. 491: program loop temporaries). */
 static int compare_native(char *why, int n, int lib) {
     int bad = 0; char *p = why; why[0] = 0;
+    dc_vu1_sync();
 #define NOTE(fi, ...) do { fieldbad[fi]++; if (p - why < n - 80) p += snprintf(p, n - (p - why), __VA_ARGS__); bad++; } while (0)
     static const int rr[3] = { 16, 28, 29 };
     for (int k = 0; k < 3; k++) for (int c = 0; c < (rr[k] == 16 ? 4 : 3); c++) {

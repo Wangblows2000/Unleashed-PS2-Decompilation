@@ -351,7 +351,11 @@ static inline unsigned fidx(uint32_t f) { return ((f & 0x1FFFFFFFu) - ((uint32_t
 static unsigned bg_v = ~0u;
 static volatile uint8_t bg_touched;
 static inline void bg_mark(unsigned i) { if (i == bg_v) bg_touched = 1; }
-static uint32_t now_ms(void) { return (uint32_t)(timer_ns_gettime64() / 1000000u); }
+/* milliseconds since boot, low 32 bits. Equal to (uint32_t)(timer_ns_gettime64() / 1000000) (s * 1e9 is a multiple of
+ * 1e6), without its 64-bit software division (libgcc __udivdi3, ~0.5 k instructions): dc_vm_phys stamps every ANON page
+ * of every DMA lookup with it, the evictor and the clock compare against it per pinned frame (tests/mem/nowms_host.c) */
+#include "dc_nowms.h"
+static uint32_t now_ms(void) { struct timespec t = timer_gettimespec(); return dc_nowms((uint64_t)t.tv_sec, (uint32_t)t.tv_nsec); }
 static uint32_t zr_reclaim(void);
 static int zr_store(unsigned i, int conv);
 static uint32_t now_ms(void);
@@ -712,8 +716,19 @@ static void xc_want(region_t *r, uint32_t pg, uint32_t po, uint32_t n) {   /* re
  * snapshot is a peek miss (the caller reads in place): never wrong bytes. Flycast, resident 16 B peeks (pbench): 3.0 ->
  * 1.7 us repeated, 3.0 -> 2.5 us over 1536 spots. */
 _Static_assert(sizeof(xw_t) == 64, "xw_t: 64-byte stride");
-#define XM 256u
-static struct { uint32_t va; uint16_t n; uint8_t wi, gen; } xm[XM];
+/* b190p DR (PROF, frame skip off): 492,573 resident peeks, 147,361 of them (30 %) missed xm and ran xc_want with IRQs
+ * masked; dc_vm_peek was 1.47 ms per frame. xm was 256 direct-mapped entries indexed by (va >> 5) ^ (va >> 14): two
+ * peeks in one 32-byte line (a block header and the records 16 bytes after it) shared an entry, and any two spots
+ * that shared one evicted each other on every upload, for good. Now 256 sets of 4 entries (8 KiB, +6 KiB .bss), the
+ * set from a multiplicative hash of va >> 2 (peeks are word aligned), round-robin replacement: spots only evict each
+ * other when more than 4 share a set. The entry check is unchanged, so only the hit rate moves: "peek resident N
+ * (want scans M)" in the anon report. tests/mem/peekmemo_host.c: hit rates of both forms on upload-shaped spot sets. */
+#define XM_SETS 256u
+#define XM_WAYS 4u
+#define XM_H(va) ((((va) >> 2) * 0x9E3779B1u) >> 24)
+_Static_assert(XM_SETS == 1u << 8 && XM_WAYS == 4, "XM_H: 8 set bits; xm_rr wraps at 4");
+static struct { uint32_t va; uint16_t n; uint8_t wi, gen; } xm[XM_SETS][XM_WAYS];
+static uint8_t xm_rr[XM_SETS];          /* next way to replace */
 static region_t *peek_r;                /* region of the last dc_vm_peek (the backend reads one ANON region) */
 static int __attribute__((noinline)) peek_slow(region_t *r, uint32_t off, uint8_t *d, uint32_t n);
 int dc_vm_peek(uint32_t va, void *dst, uint32_t n) {
@@ -734,12 +749,18 @@ int dc_vm_peek(uint32_t va, void *dst, uint32_t n) {
         const uint32_t *sw = (const uint32_t *)s;
         for (uint32_t k = n >> 2; k; k--) { *dw++ = *sw++; __asm__("" : "+r"(dw), "+r"(sw)); }   /* (no memcpy pattern) */
     } else memcpy(dst, s, n);
-    unsigned wi = r->xwi[pg], h = ((va >> 5) ^ (va >> 14)) & (XM - 1);
-    if (wi && xm[h].va == va && xm[h].n >= n && xm[h].wi == wi && xm[h].gen == xg[wi - 1]) xw[wi - 1].use = ++xuse;   /* known */
+    unsigned wi = r->xwi[pg], h = XM_H(va), k = XM_WAYS;
+    if (wi) for (k = 0; k < XM_WAYS; k++)
+        if (xm[h][k].va == va && xm[h][k].n >= n && xm[h][k].wi == wi && xm[h][k].gen == xg[wi - 1]) break;
+    if (k < XM_WAYS) xw[wi - 1].use = ++xuse;            /* known */
     else {
         xs.mmiss++;
         xc_want(r, pg, po, n);
-        if ((wi = r->xwi[pg])) { xm[h].va = va; xm[h].n = (uint16_t)n; xm[h].wi = (uint8_t)wi; xm[h].gen = xg[wi - 1]; }
+        if ((wi = r->xwi[pg])) {
+            for (k = 0; k < XM_WAYS && xm[h][k].va != va; k++) ;         /* its own entry (larger n, new set), else the next way */
+            if (k == XM_WAYS) { k = xm_rr[h]; xm_rr[h] = (uint8_t)((k + 1) & (XM_WAYS - 1)); }
+            xm[h][k].va = va; xm[h][k].n = (uint16_t)n; xm[h][k].wi = (uint8_t)wi; xm[h][k].gen = xg[wi - 1];
+        }
     }
     xs.res++;
     irq_restore(o);
@@ -2560,13 +2581,14 @@ uint32_t dc_vm_phys(uint32_t va, uint32_t *run) {
         int o = irq_disable();
         uint32_t had = r->apt[page], pa = anon_back(r, off, 1);
         if (!had && pa) dc_vm_stats.anon_dma_backed++;
-        if (pa && fpin && sh == 16) { fpin[fidx(pa)] = (now_ms() - 1u) | 1u; bg_mark(fidx(pa)); }   /* DMA / P1 copy: not evictable for PIN_MS
+        uint32_t stamp = pa && fpin && sh == 16 ? (now_ms() - 1u) | 1u : 0;   /* one clock read for the run (IRQs are off) */
+        if (stamp) { fpin[fidx(pa)] = stamp; bg_mark(fidx(pa)); }   /* DMA / P1 copy: not evictable for PIN_MS
                                                          * (the stamp is never ahead of now_ms(): now | 1 was, for an even now) */
         if (pa && run) {                                 /* extend over following backed, physically adjacent pages */
             uint32_t n = pg - (off & (pg - 1));
             for (uint32_t q = page + 1; q < np && r->apt[q] == pa + (q - page) * pg; q++) {
                 n += pg;
-                if (fpin && sh == 16) { fpin[fidx(r->apt[q])] = (now_ms() - 1u) | 1u; bg_mark(fidx(r->apt[q])); }
+                if (stamp) { fpin[fidx(r->apt[q])] = stamp; bg_mark(fidx(r->apt[q])); }
             }
             *run = n;
         }
@@ -2609,6 +2631,18 @@ int dc_vm_pin(uint32_t va, uint32_t size, int on) {
     }
     irq_restore(o);
     return n;
+}
+uint32_t dc_vm_tlb_gen(void) { return tlb_gen; }
+uint32_t dc_vm_pin_idle(uint32_t since, unsigned skip) {
+    uint32_t va = 0;
+    int o = irq_disable();
+    for (unsigned i = 0; i < nfr && !va; i++) {
+        if (fr[i].busy != 2 || fr[i].region < 0 || fr[i].ld > since) continue;
+        if (skip) { skip--; continue; }
+        va = reg[fr[i].region].va + fr[i].page * DC_VM_FRAME;
+    }
+    irq_restore(o);
+    return va;
 }
 
 /* Unserviceable fault: report and stop (or let a test hook repair the context). Returns 1 if the hook repaired it

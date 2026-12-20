@@ -131,6 +131,9 @@ static uint32_t tdep; static uint64_t tsub[8];   /* nested draws: elapsed time o
 #define FS_AUTO_MAX 8               /* b189: 6 -> 8 */
 #define FS_AUTO_TARGET_US 33000u    /* b189: aim the game update rate at 30 Hz (was 70 ms): skip rendering more often */
 int dc_fskip_mode = -1;
+/* PROF builds (src/prof/dc_prof.c linked, Makefile PROF=1) never skip: the perf metric is ms per game update with frame
+ * skip off. The -DDC_PROF_AUTO define is per-object (dc_prof.o only), so the link-time presence of its export is the test. */
+extern void dc_prof_stk_report(const char *) __attribute__((weak));
 static int fs_now;                       /* the frame being built is skipped */
 static uint32_t fs_calls, fs_phase, fs_n = 1, fs_td, fs_ts;   /* fs_td/fs_ts: mean drawn / skipped frame time, us */
 static uint64_t fs_t0;
@@ -152,7 +155,7 @@ int dc_fskip_flip(void) {                /* 1: the frame that just ended was ski
     if (++fs_phase >= fs_n) {            /* new cycle: draw this frame, pick N for the cycle */
         fs_phase = 0;
         const int m = dc_fskip_mode;
-        fs_n = m < 0 ? fs_auto_n() : m >= 2 && m <= 16 ? (uint32_t)m : 1u;
+        fs_n = dc_prof_stk_report ? 1u : m < 0 ? fs_auto_n() : m >= 2 && m <= 16 ? (uint32_t)m : 1u;
     }
     fs_now = fs_phase != 0;
     return was;

@@ -497,11 +497,11 @@ static int ta_run(void *p) {      /* caller FPSCR: scan, begin, convert, end; 0 
     if (k->fan) {
         k->nput = 0; k->ntri = 0; k->nvtx = 0;
         ta_fan(k, g, n);
-        if (a->batch && gs_pvr_vu_next) { fb_g = g; fb_n = n; fb_open = 1; SP_ACC(7 + sf, t7); return 1; }
+        if (a->batch && gs_pvr_vu_next) { fb_g = g; fb_n = n; fb_open = 1; dc_vu1n_fb_gen++; SP_ACC(7 + sf, t7); return 1; }
     } else {
         dc_vu1n_ta_conv(k, ta_ivb, n, 0);
 #if DC_VU1_TA_SBATCH
-        if (a->batch) { fb_keep(g, n); fb_open = 1; SP_ACC(7 + sf, t7); return 1; }   /* end at the close */
+        if (a->batch) { fb_keep(g, n); fb_open = 1; dc_vu1n_fb_gen++; SP_ACC(7 + sf, t7); return 1; }   /* end at the close */
 #endif
     }
     SP_ACC(7 + sf, t7); SP_T(t8);
@@ -570,7 +570,7 @@ static int ta_iv_run(void *p) {
     }
     dc_vu1n_ta_conv(k, iv, n, 0);
 #if DC_VU1_TA_SBATCH
-    if (a->batch) { fb_keep(g, n); fb_open = 1; return 1; }
+    if (a->batch) { fb_keep(g, n); fb_open = 1; dc_vu1n_fb_gen++; return 1; }
 #endif
     gs_pvr_vu_end(k, g, n);
     return 1;
@@ -584,9 +584,83 @@ int dc_vu1n_ta_iv_on(void) {
     return 0;
 #endif
 }
+#if DC_VU1_TA && DC_VU1_TA_SBATCH
+/* dc_vu1_ta.h "Fused strip packets": a compact packet without ADC joining the open strip batch, with no FPSCR switch
+ * (the caller's FPSCR is the VU mode: dc_vu1_fp_same), gs_pvr_vu_next or dc_vu1n_ta_conv: the scan (ta_iv_run's), the
+ * join's checks, the entries in one piece.  0 = not this way, nothing changed: ta_iv_run decides as before. */
+extern __typeof__(gs_pvr_vu_fuse) gs_pvr_vu_fuse __attribute__((weak));
+extern __typeof__(gs_pvr_vu_fuse_done) gs_pvr_vu_fuse_done __attribute__((weak));
+static int ta_iv_fuse(const uint32_t *tag, const uint32_t *iv, const uint32_t n) {
+    dc_vu1_ta_t *const k = &fb_k;
+    if (!fb_open | (k->fan != 0) | !dc_vu1_fp_same()) return 0;
+    if ((tag[0] & 0x7FFF) != n) return 0;   /* gs_pvr_vu_fuse sizes its room check by NLOOP: writes must match it */
+    uint32_t *const d = gs_pvr_vu_fuse(tag, k);
+    if (!d) return 0;
+    uint32_t npos = 0, adc = 0, ilo = 0, ihi = 0, amin = 255; float qlo = 0.0f, qhi = 0.0f;
+    for (uint32_t i = 0; i < n; i++) {
+        const uint32_t *e = iv + 8 * i;
+        const uint32_t av = e[DC_IV_C] >> 24;
+        if (av < amin) amin = av;
+        const float q = vu_u2f(e[DC_IV_Q]);
+        if (q > 0.0f) {
+            if (!npos++) { qlo = qhi = q; ilo = ihi = i; }
+            else if (q < qlo) { qlo = q; ilo = i; }
+            else if (q > qhi) { qhi = q; ihi = i; }
+        }
+        adc |= e[DC_IV_F];
+    }
+    if (adc & 0x8000) return 0;                   /* an ADC vertex: strip runs (dc_vu1n_ta_conv) */
+    k->npos = npos; k->ndraw = n - 2; k->amin = amin;
+    if (npos) { k->qlo = qlo; k->zlo = iv_zf(iv + 8 * ilo); k->qhi = qhi; k->zhi = iv_zf(iv + 8 * ihi); }
+    if (!gs_pvr_vu_fuse_done(k, n)) return 0;
+    bf_note(n - 2, 0);
+    ta_iv_fn(k)(k, iv, n, d);
+#if defined(DC_VU1N_XYCHECK) && defined(DC_VU_SH4) && DC_VU1N_ASM
+    if (ta_iv_fn(k) != ta_iv_lin) ta_iv_chk(k, iv, n, d);
+#endif
+    k->d = d + 8 * n; k->last = d + 8 * (n - 1); k->pre = 3; k->nput += n; k->ntri += n - 2;
+    fb_keep(tag + 4, n);
+    return 1;
+}
+#endif
+/* dc_vu1.h "Fused kernels": the open strip batch's k when a kernel may write a joined packet's entries itself with the
+ * assembly converter's arithmetic (vu1n_ta_iv_s: STQ mode, gs_pvr.c's colour tables, the caller's FPSCR the VU mode),
+ * else NULL; dc_vu1n_fuse_end: the packet (tag at VU memory `tag`, its last vertex's GIF words written) joined at d */
+uint32_t dc_vu1n_fb_gen;            /* bumped when a batch opens: fb_k's conversion constants are new (dc_vu1.h) */
+dc_vu1_ta_t *dc_vu1n_fuse_k(void) {
+#if DC_VU1_TA && DC_VU1_TA_SBATCH && defined(DC_VU_SH4) && DC_VU1N_ASM
+    dc_vu1_ta_t *const k = &fb_k;
+    if (!(dc_vu1_ta_on && gs_pvr_vu_fuse) | !fb_open | (k->fan != 0) | !dc_vu1_fp_same()) return NULL;
+    return ta_iv_fn(k) == vu1n_ta_iv_s ? k : NULL;
+#else
+    return NULL;
+#endif
+}
+void dc_vu1n_fuse_end(dc_vu1_ta_t *k, uint32_t *d, const uint32_t *tag, uint32_t n) {
+#if DC_VU1_TA && DC_VU1_TA_SBATCH
+    bf_note(n - 2, 0);
+    k->d = d + 8 * n; k->last = d + 8 * (n - 1); k->pre = 3; k->nput += n; k->ntri += n - 2;
+    fb_keep(tag + 4, n);
+    DC_STAT(dc_vu1_stats.xgkick++; dc_vu1_stats.ta_direct++);
+#if defined(DC_VU1_PROF) && defined(DC_VU_SH4)
+    dc_vu1_prof_direct(n);
+#endif
+#else
+    (void)k; (void)d; (void)tag; (void)n;
+#endif
+}
 int dc_vu1n_ta_iv(dc_vu1_t *v, uint32_t tagqw, const uint32_t *iv, uint32_t n) {
 #if DC_VU1_TA
     if (!(dc_vu1_ta_on && gs_pvr_vu_begin)) return 0;
+#if DC_VU1_TA_SBATCH
+    if (gs_pvr_vu_fuse && ta_iv_fuse(v->mem[tagqw].u, iv, n)) {
+        DC_STAT(dc_vu1_stats.xgkick++; dc_vu1_stats.ta_direct++);
+#if defined(DC_VU1_PROF) && defined(DC_VU_SH4)
+        dc_vu1_prof_direct(n);
+#endif
+        return 1;
+    }
+#endif
 #if DC_VU1_TA_SBATCH
     const uint32_t batch = gs_pvr_vu_next != 0;
 #else

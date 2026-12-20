@@ -60,13 +60,13 @@ def main(a):
     refs = collections.Counter(); seg_bad = []; hdr_bad = []; by_src = collections.defaultdict(set)
     for e in set(tab[i] for i, r in rows.items() if r['conversion_status'].startswith('stored')):
         f.seek(e[0]); h = f.read(16)
-        if h[:4] == b'DCZ2':
+        if h[:4] in (b'DCZ2', b'DCZ4'):
             raw, ns, _ = struct.unpack_from('<III', h, 4); f.seek(e[0] + 16); segs = f.read(16 * ns)
             for k in range(ns):
                 oo, rl, src, zl = struct.unpack_from('<IIII', segs, 16 * k)
                 if src + zl > size or oo + rl > raw: seg_bad.append(e)
                 by_src[(src, zl)].add(e); refs[(src, zl)] += 1
-        elif h[:4] != b'DCZ1' and not rows[min(i for i in range(n) if tab[i] == e)]['conversion_status'].startswith('stored raw'):
+        elif h[:4] not in (b'DCZ1', b'DCZ3') and not rows[min(i for i in range(n) if tab[i] == e)]['conversion_status'].startswith('stored raw'):
             hdr_bad.append(e)
     groups = {frozenset(v) for v in by_src.values() if len(v) > 1}    # build_dc_afs.py's groups: one per entry set
     groups |= {frozenset(v) for k, v in by_src.items() if len(v) == 1 and refs[k] > 1}   # ... and leaves repeated in one entry

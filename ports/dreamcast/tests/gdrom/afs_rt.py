@@ -1,6 +1,8 @@
 """afs_rt.py OLD.AFS NEW.AFS [nrand]: every id decodes identically; new DCZ2 segments <= 64 KiB raw; random 64 KiB
 page re-reads through the segment index (reader emulation: per overlapping segment decode from its start) match."""
-import struct, sys, zlib, random, mmap
+import os, struct, sys, zlib, random, mmap
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'assets', 'tools'))
+from dczcodec import stream_decode
 C = 65536
 def load(p):
     f = open(p, 'rb'); return mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ)
@@ -9,14 +11,15 @@ def segs(d, o):
     ns = u(d, o + 8); return [struct.unpack_from('<IIII', d, o + 16 + 16 * k) for k in range(ns)]
 def decode(d, o, s):
     m = d[o:o + 4]
-    if m == b'DCZ1':
-        raw = u(d, o + 4); b = zlib.decompress(d[o + 16:o + 16 + u(d, o + 8)], -15); assert len(b) == raw; return b
-    if m == b'DCZ2':
+    lz = m in (b'DCZ3', b'DCZ4')
+    if m in (b'DCZ1', b'DCZ3'):
+        raw = u(d, o + 4); b = stream_decode(lz, d[o + 16:o + 16 + u(d, o + 8)], raw); assert len(b) == raw; return b
+    if m in (b'DCZ2', b'DCZ4'):
         raw = u(d, o + 4); out = bytearray(raw); cov = 0
         for oo, rl, src, zl in segs(d, o):
             cov += rl
             if src == 0xFFFFFFFF: continue
-            b = zlib.decompress(d[src:src + zl], -15); assert len(b) == rl; out[oo:oo + rl] = b
+            b = stream_decode(lz, d[src:src + zl], rl); assert len(b) == rl; out[oo:oo + rl] = b
         assert cov == raw; return bytes(out)
     return bytes(d[o:o + s])
 def page(d, o, eoff):
@@ -27,7 +30,7 @@ def page(d, o, eoff):
         if oo >= eoff + C or oo + rl <= eoff or not rl: continue
         assert src != 0xFFFFFFFF and rl <= C, (oo, rl)
         a, b = max(oo, eoff), min(oo + rl, eoff + C)
-        x = zlib.decompressobj(-15).decompress(d[src:src + zl], b - oo)
+        x = stream_decode(True, d[src:src + zl], b - oo) if d[o:o + 4] == b'DCZ4' else zlib.decompressobj(-15).decompress(d[src:src + zl], b - oo)
         assert len(x) >= b - oo
         pg[a - eoff:b - eoff] = x[a - oo:b - oo]; work += b - oo; n += 1
     return bytes(pg), work, n
@@ -41,8 +44,8 @@ def main(a):
         A = decode(od, oo_, os_); B = decode(nd, no, ns_)
         assert A == B, 'id %d differs' % i
         st['ids'] += 1
-        if nd[no:no + 4] == b'DCZ1': assert u(nd, no + 4) <= C, 'big DCZ1 id %d' % i
-        if nd[no:no + 4] != b'DCZ2': continue
+        if nd[no:no + 4] in (b'DCZ1', b'DCZ3'): assert u(nd, no + 4) <= C, 'big DCZ1 id %d' % i
+        if nd[no:no + 4] not in (b'DCZ2', b'DCZ4'): continue
         st['dcz2'] += 1
         sg = segs(nd, no)
         if any(s[2] == 0xFFFFFFFF for s in sg): st['skipent'] += 1; continue   # never file-noted (SKIP)

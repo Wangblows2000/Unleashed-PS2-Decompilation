@@ -131,3 +131,10 @@ $(B)/obj/test_movie.o: test_movie.c $(P)/src/aica/aica_movie.h $(P)/src/aica/aic
 	kos-cc $(CF) -c $< -o $@
 $(B)/test_movie.elf: $(B)/obj/test_movie.o $(B)/obj/movie.o $(B)/obj/aica_movie.o $(B)/obj/aica_ast.o $(B)/obj/dc_dma.o $(AICA_OBJ)
 	kos-cc -o $@ $^ -lm
+
+# host: ENVX (src/aica/aica_sd.c envx_of) against a model channel monitor: values, MSLC read order, ended-voice latch
+host_envx:
+	@mkdir -p $(B)/host
+	cc -O1 -w -Ihoststub -I$(P)/src/aica -DAICA_SD_SRC='"$(abspath $(P))/src/aica/aica_sd.c"' host_envx.c -lm -o $(B)/host/host_envx
+	$(B)/host/host_envx
+.PHONY: host_envx

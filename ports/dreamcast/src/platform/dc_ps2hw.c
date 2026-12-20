@@ -19,9 +19,12 @@ void dc_ps2k_dmac_complete(int channel);
 #include <stdio.h>
 #include <string.h>
 #include <arch/timer.h>
+#include "../pvr/dc_stats.h"   /* DC_STAT: report-only counters (compiled out with DC_NOSTATS, the dist profile) */
 #include "dc_gs_pvr.h"
 #include "dc_vu1.h"
 #include "dc_vumem.h"
+#include "dc_nnmesh.h"
+#pragma weak dc_nnmesh_run          /* with dc_nnmesh_lookup (weak): builds without the registry link */
 
 /* EE register page 0x10000000..0x1000FFFF. Only the 256-byte blocks that hold registers are backed (EE register map:
  * timers 0x0000/0x0800/0x1000/0x1800, IPU 0x2000, GIF 0x3000, VIF0 0x3800-0x39FF, VIF1 0x3C00-0x3DFF, FIFOs
@@ -103,6 +106,7 @@ void dc_ps2hw_report(void) {
 #ifndef DC_PS2HW_REPORT_MS
 #define DC_PS2HW_REPORT_MS 10000u
 #endif
+#ifndef DC_NOSTATS
 static void maybe_report(void) {
     static uint64_t last_ms;
     unsigned k = st.kicks[0] + st.kicks[1] + st.kicks[2];
@@ -110,6 +114,7 @@ static void maybe_report(void) {
     uint64_t now = timer_ms_gettime64();
     if (k <= 4 || now - last_ms >= DC_PS2HW_REPORT_MS) { last_ms = now; dc_ps2hw_report(); }
 }
+#endif
 
 /* ---------------- GIF (PATH1/2/3 packets) ---------------- */
 /* Parsing and rendering live in dc_gs_pvr.c (GS -> PowerVR2); any path (DMA ch1 DIRECT, ch2, GIF FIFO, VU1 XGKICK) calls this. */
@@ -235,7 +240,11 @@ static const void *dma_ptr(uint32_t addr) {
 static inline __attribute__((always_inline)) void vif1_packet(const uint32_t *w, uint32_t nwords) {
     vif_state_t *s = &vifs[1];
     if (__builtin_expect(!(s->direct | s->need) && vu1_ready, 1)) {
-        const uint32_t k = dc_vu1_vif1_run(w, nwords, st.vif, &st.vif_bytes_unpack, &st.mpg_bytes, &s->cl, &s->wl);
+        /* dc_nnmesh.h hook A: a registered mesh packet runs from its batch table (the same arguments and result;
+         * no registry linked or no entry: the code run as before) */
+        const dc_nnmesh_t *const nm = dc_nnmesh_lookup ? dc_nnmesh_lookup(w, nwords) : 0;
+        const uint32_t k = nm ? dc_nnmesh_run(nm, w, nwords, st.vif, &st.vif_bytes_unpack, &st.mpg_bytes, &s->cl, &s->wl)
+                              : dc_vu1_vif1_run(w, nwords, st.vif, &st.vif_bytes_unpack, &st.mpg_bytes, &s->cl, &s->wl);
         if (k < nwords) vif_stream(1, w + k, nwords - k, 1);
         return;
     }
@@ -254,9 +263,9 @@ static inline __attribute__((always_inline)) void vif1_tag(const uint32_t *tag) 
     vif_state_t *s = &vifs[1];
     const uint32_t c1 = tag[3], m0 = (tag[2] >> 24) & 0x7F, m1 = (c1 >> 24) & 0x7F;
     if (__builtin_expect(!(s->direct | s->need) && vu1_ready && vif1_count_only(m0), 1)) {
-        st.vif[m0]++;
-        if (vif1_count_only(m1)) { st.vif[m1]++; return; }
-        if ((m1 & 0x7E) == 0x50) { st.vif[m1]++; s->direct = (c1 & 0xFFFF) ? (c1 & 0xFFFF) : 65536; return; }
+        DC_STAT(st.vif[m0]++);
+        if (vif1_count_only(m1)) { DC_STAT(st.vif[m1]++); return; }
+        if ((m1 & 0x7E) == 0x50) { DC_STAT(st.vif[m1]++); s->direct = (c1 & 0xFFFF) ? (c1 & 0xFFFF) : 65536; return; }
         vif1_packet(tag + 3, 1);
         return;
     }
@@ -269,7 +278,7 @@ static inline __attribute__((always_inline)) void vif1_data(const uint32_t *w, u
     const uint32_t d = s->direct;
     if (d) {
         const uint32_t q = qwc < d ? qwc : d;
-        st.direct_qw += q; dc_gs_gif_stream((const uint64_t *)w, q);
+        DC_STAT(st.direct_qw += q); dc_gs_gif_stream((const uint64_t *)w, q);
         s->direct = d - q;
         if (q == qwc) return;
         w += 4 * q; qwc -= q;
@@ -279,7 +288,7 @@ static inline __attribute__((always_inline)) void vif1_data(const uint32_t *w, u
 static inline __attribute__((always_inline)) void dma_data(int ch, uint32_t addr, uint32_t qwc) {
     if (!qwc) return;
     const void *p = dma_ptr(addr);
-    st.bytes[ch] += qwc * 16;
+    DC_STAT(st.bytes[ch] += qwc * 16);
     if (ch == 2) dc_gs_gif_stream((const uint64_t *)p, qwc);
     else if (ch == 1) vif1_data((const uint32_t *)p, qwc);
     else vif_stream(0, (const uint32_t *)p, qwc * 4, 0);
@@ -288,14 +297,13 @@ static inline __attribute__((always_inline)) void dma_data(int ch, uint32_t addr
 static inline __attribute__((always_inline)) void dma_chain(const int ch) {
     uint32_t base = 0x10008000u + ch * 0x1000u;
     uint32_t chcr = R10(base), mod = (chcr >> 2) & 3, tte = (chcr >> 6) & 1;
-    st.kicks[ch]++;
-    maybe_report();
+    DC_STAT(st.kicks[ch]++; maybe_report());   /* dist builds: no HW report (it was ~600 bytes of serial every 10 s) */
     if (mod == 0) { dma_data(ch, R10(base + 0x10), R10(base + 0x20) & 0xFFFF); R10(base + 0x20) = 0; return; }
     uint32_t tadr = R10(base + 0x30), asr[2] = { 0, 0 }, asp = (chcr >> 4) & 3;
     for (int guard = 0; guard < 65536; guard++) {
         const uint32_t *tag = (const uint32_t *)dma_ptr(tadr);
         uint32_t qwc = tag[0] & 0xFFFF, id = (tag[0] >> 28) & 7, irq = tag[0] >> 31, addr = tag[1];
-        st.tags++; st.tag_id[id]++;
+        DC_STAT(st.tags++; st.tag_id[id]++);   /* report counters only (dc_ps2hw_report); the tag loop runs ~3,400 times a frame */
         if (ch < 2 && tte) { if (ch) vif1_tag(tag); else vif_stream(0, tag + 2, 2, 0); }   /* VIF receives the tag's
                                                                                           * upper 64 bits as VIFcodes */
         uint32_t next = tadr + 16;

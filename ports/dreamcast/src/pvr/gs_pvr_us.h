@@ -15,13 +15,13 @@ static int us_start(uint32_t blk) { const int k = us_le(blk) - 1; return k >= 0 
 /* the shifts by one entry: halfword loops (newlib's memmove copies an overlapping move to a higher address, and any
  * move not 4-byte aligned on both sides, byte by byte: g67 2.2 ms per frame in DR, 5.0 at night); kept loops (no
  * conversion back into a memmove call) */
-static __attribute__((optimize("no-tree-loop-distribute-patterns"))) void us_add(int i) {
-    const int k = us_le(ub0[i]);
+static __attribute__((optimize("no-tree-loop-distribute-patterns"))) void us_add_at(int i, int k) {   /* k = us_le(ub0[i]) */
     uint16_t *p = &us[nus];
     for (int j = nus - k; j > 0; j--, p--) p[0] = p[-1];
     us[k] = (uint16_t)i; nus++;
     uu[i / 32] |= 1u << (i % 32);
 }
+static __attribute__((unused)) void us_add(int i) { us_add_at(i, us_le(ub0[i])); }
 static __attribute__((optimize("no-tree-loop-distribute-patterns"))) void us_del(int i) {
     if (us_keep) return;                       /* xfer_start's releases: us_run_replace updates us[] / uu */
     const int k = us_le(ub0[i]) - 1;           /* us[k] == i: ub0 is unique among live uploads */
@@ -37,11 +37,15 @@ static int us_put(uint16_t *o, int n, int i) {   /* insert slot i into o[0..n) k
     o[j] = (uint16_t)i;
     return n + 1;
 }
-static int us_overlap(uint32_t b0, uint32_t b1, uint16_t *o) {   /* uploads overlapping [b0, b1), ascending slot */
+/* uploads overlapping [b0, b1), ascending slot; kl = us_lt(b1).  An IMAGE upload makes that search once (xfer_begin)
+ * for its candidate test, the overlap run and its place in us[]: with nothing overlapped every entry below b1 ends at
+ * or before b0, so kl = us_le(b0), the new upload's us_add position. */
+static int us_overlap_k(int kl, uint32_t b0, uint16_t *o) {
     int n = 0;
-    for (int k = us_lt(b1) - 1; k >= 0 && ub1[us[k]] > b0; k--) n = us_put(o, n, us[k]);
+    for (int k = kl - 1; k >= 0 && ub1[us[k]] > b0; k--) n = us_put(o, n, us[k]);
     return n;
 }
+static __attribute__((unused)) int us_overlap(uint32_t b0, uint32_t b1, uint16_t *o) { return us_overlap_k(us_lt(b1), b0, o); }
 static int upl_free_lo(void) {                 /* lowest free slot below upl_hi, -1: none */
     for (int w = 0; w * 32 < upl_hi; w++)
         if (~uu[w]) { const int i = w * 32 + __builtin_ctz(~uu[w]); return i < upl_hi ? i : -1; }

@@ -91,7 +91,7 @@ MVOUT   ?= $(S)
 # close corpus), -DGS_PVR_PRIMSW=1 for gs_pvr.c.  `d` variants print "MESHVIEW: tacanon" per mesh: the direct pool
 # with duplicate headers dropped (encoding A/B compares: equal canon hashes = only duplicate headers differ)
 MVXF    ?=
-MVCFL    = $(KOS_CFLAGS) -g0 -O2 -Isrc/pvr -I$(VU1_SRC) -Isrc/platform -Itests/vu1 $(MVXF)
+MVCFL    = $(KOS_CFLAGS) -g0 -O2 -Isrc -Isrc/pvr -I$(VU1_SRC) -Isrc/platform -Itests/vu1 $(MVXF)
 MV_MODELS ?= 0 5
 MV_VARS  ?= _ f t
 # MVSRC: the meshview source (a work copy elsewhere)

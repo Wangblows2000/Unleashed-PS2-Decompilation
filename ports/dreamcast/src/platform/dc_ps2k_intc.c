@@ -45,6 +45,11 @@ static uint32_t vtlb_h[4], vcommon_h[16], vint_h[16];
 static uint32_t cpu_timer_handler;
 static uint64_t cpu_deadline_ns;               /* 0 = disarmed */
 static struct { int used; uint16_t ticks; uint64_t deadline_ns; uint32_t addr, arg; } alarm_t[MAX_ALARM];
+/* One past the highest alarm slot ever used (SetAlarm takes the lowest free slot: 1-2 with the CRI server's alarm).
+ * The dispatcher's scans stop there: slots at or above it were never used, so every scan's result is unchanged. They ran
+ * over all 64 slots three times per wake (fire_timers twice, each slot under its own IRQ mask pair, and
+ * next_deadline), ~500-1000 wakes a second with the CRI alarm. Grows with IRQs masked, before the SetAlarm kick. */
+static volatile int alarm_hi;
 
 static semaphore_t intc_wake;
 static kthread_t *intc_thr;
@@ -63,7 +68,8 @@ static void intc_kick(void) {
     sem_signal(&intc_wake);
     if (waiting && irq_inside_int()) thd_schedule(true);
 }
-static uint64_t hsync_ticks_to_ns(uint32_t t) { return (uint64_t)t * 1000000000000ull / 15734264ull; }   /* NTSC HSYNC 15.734264 kHz */
+#include "dc_ps2k_time.h"   /* the conversions below without 64-bit division */
+static uint64_t hsync_ticks_to_ns(uint32_t t) { return dc_hsync_ticks_ns(t); }   /* NTSC HSYNC 15.734264 kHz; t = u16 */
 
 static void *resolve(struct hnd *h) {
     if (!h->fn) h->fn = mips_resolve(h->addr);
@@ -187,7 +193,7 @@ static void process(void) {
 
 static uint64_t next_deadline(void) {
     uint64_t d = cpu_deadline_ns;
-    for (int i = 0; i < MAX_ALARM; i++)
+    for (int i = 0; i < alarm_hi; i++)
         if (alarm_t[i].used && (!d || alarm_t[i].deadline_ns < d)) d = alarm_t[i].deadline_ns;
     return d;
 }
@@ -195,7 +201,9 @@ static void fire_timers(void) {
     for (;;) {
         uint64_t t = now_ns();
         int fired = 0;
-        for (int i = 0; i < MAX_ALARM; i++) {
+        for (int i = 0; i < alarm_hi; i++) {
+            if (!alarm_t[i].used) continue;                /* free slot: no mask pair (one armed after this look kicks
+                                                            * the dispatcher, as one armed after the masked look did) */
             irq_mask_t m = irq_disable();
             if (alarm_t[i].used && alarm_t[i].deadline_ns <= t) {
                 uint32_t addr = alarm_t[i].addr, arg = alarm_t[i].arg, ticks = alarm_t[i].ticks;
@@ -238,7 +246,7 @@ static void *intc_thread(void *p) {
         if (!d) { sem_wait(&intc_wake); continue; }
         uint64_t t = now_ns();
         if (d <= t) continue;
-        uint64_t ms = (d - t) / 1000000ull;
+        uint64_t ms = dc_ns_ms(d - t);
         /* block, never spin: this thread has the top priority, and a periodic sub-2 ms alarm (CRI server tick)
          * turned the old busy-wait into 100% CPU, starving the game's main thread. KOS sleeps in 1 ms units, so a
          * callback may run up to ~1 ms late (TODO: TMU-based wake for HSYNC-unit accuracy). */
@@ -430,6 +438,7 @@ static uint32_t intc_call(int n, int32_t num, uint32_t a0, uint32_t a1, uint32_t
             if (!alarm_t[i].used) {
                 alarm_t[i].used = 1; alarm_t[i].ticks = ticks; alarm_t[i].addr = a1; alarm_t[i].arg = a2;
                 alarm_t[i].deadline_ns = now_ns() + hsync_ticks_to_ns(ticks);
+                if (i >= alarm_hi) alarm_hi = i + 1;
                 id = i + 1; break;
             }
         irq_restore(m);
@@ -450,7 +459,7 @@ static uint32_t intc_call(int n, int32_t num, uint32_t a0, uint32_t a1, uint32_t
     case 0x6C: { uint32_t old = cpu_timer_handler; cpu_timer_handler = a0; return old; }   /* SetCPUTimerHandler(handler) -> old */
     case 0x6D: {   /* SetCPUTimer(compare): fire when COP0 Count == compare; 0 disarms. One-shot. */
         irq_mask_t m = irq_disable();
-        cpu_deadline_ns = a0 ? now_ns() + (uint64_t)(uint32_t)(a0 - ps2_cop0_count()) * 1000000ull / 294912ull : 0;
+        cpu_deadline_ns = a0 ? now_ns() + dc_cop0_ticks_ns((uint32_t)(a0 - ps2_cop0_count())) : 0;
         irq_restore(m);
         intc_kick();
         return 0;

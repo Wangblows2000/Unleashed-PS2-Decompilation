@@ -55,7 +55,7 @@ def main(a):
     rows, seen = [], {}
     for i, (o, s) in enumerate(tab):
         f.seek(o); h = f.read(8)
-        dc = struct.unpack_from('<I', h, 4)[0] if h[:4] in (b'DCZ1', b'DCZ2') else s
+        dc = struct.unpack_from('<I', h, 4)[0] if h[:4] in (b'DCZ1', b'DCZ2', b'DCZ3', b'DCZ4') else s
         e = src.get(i, i)
         rows.append((i, e, ent[e]['raw_file'], int(ent[e]['size']), dc))
     if '--csv' in a:
