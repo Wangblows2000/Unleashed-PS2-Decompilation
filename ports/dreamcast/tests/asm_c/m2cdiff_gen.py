@@ -36,6 +36,7 @@ dummies = set()
 # float arguments, the ones it reads (native prototype or mask row: src/prof/patches/argmask_proto.patch,
 # mips2c_named.patch), and dc_mips_argsp only when argsp = 1 (mask column 4; default 1)
 # M2CDIFF_S1=1 (src/prof/patches/argmask_clobber.patch): both variants get `S1_CLOBBER;` after every jal / jalr call
+# (an unspecified / dropped argument is recorded as the same poison value: mips2c E1, the EE-convention leftover rule)
 # line, which sets the caller-saved argument registers (a0-a3, t0-t3, f12-f19) to fixed poison values: the MIPS
 # calling convention leaves them undefined after a call, so the comparison then proves a mask narrowing exact under
 # that convention (values the translation would carry over a call are the same poison in both variants)
@@ -105,7 +106,7 @@ def rewrite(src):
     defs = DEF.findall(src)
     # mips2c XGI / XGF (an unspecified argument value, SH-4 inline asm "=f" has no host form): a fixed poison value in
     # both variants (a stub records it only where the callee view says the callee reads that argument)
-    src = src.replace('({ u32 g_; __asm__("" : "=r"(g_)); g_; })', '((u32)0x5A5A0001u)').replace('({ f32 g_; __asm__("" : "=f"(g_)); g_; })', '(-1.25e-7f)')
+    src = src.replace('({ u32 g_; __asm__("" : "=r"(g_)); g_; })', '((u32)0x5A5A0001u)').replace('({ f32 g_; __asm__("" : "=f"(g_)); g_; })', '(-1.25e-3f)' if S1 else '(-1.25e-7f)')
     if KVF: src = KVC.sub(lambda m: '' if m.group(1) in KVF else m.group(0), src)
     if APF: src = apub(src)
     # B56-S: a tail call at the entry sp forwards the caller's dc_mips_argsp; the harness has no MIPS caller frame (the
@@ -218,6 +219,8 @@ if INL: S.append('typedef int8_t s8; typedef uint8_t u8; typedef int16_t s16; ty
 for n, (rt, a, callee) in sorted(stubs.items()):
     if callee in INL: S.append(tstub(n, rt, a, callee)); continue
     ii = [f'a{k}' for k, t in enumerate(a) if t == 'u32']; ff = [f'a{k}' for k, t in enumerate(a) if t == 'f32']
+    if S1:   # E1: a site drops trailing leftovers (x_trunc): the callee sees S1_CLOBBER's values there, as in the reference
+        ii += ['0x5A5A0001u'] * (8 - len(ii)); ff += ['-1.25e-3f'] * (8 - len(ff))
     if callee in VIEW: ii, ff = ii[:VIEW[callee][0]], ff[:VIEW[callee][1]]
     ps = ', '.join(f'{t} a{k}' for k, t in enumerate(a)) or 'void'
     iv = f'u32 i_[] = {{{", ".join(ii)}}};' if ii else 'u32 *i_ = 0;'
@@ -230,6 +233,7 @@ for n in sorted(dummies): S.append(f'extern "C" void {n}(void) {{ h_dummy(0x{cid
 for n, (rt, a, w) in sorted(tres.items()):   # typed computed-call thunks (h_icall_typed applies M2CDIFF_INDMASK)
     t = 'HT_' + n.split('_', 1)[1]
     ii = [f'a{k}' for k, x in enumerate(a) if x == 'u32']; ff = [f'a{k}' for k, x in enumerate(a) if x == 'f32']
+    if S1: ii += ['0x5A5A0001u'] * (8 - len(ii)); ff += ['-1.25e-3f'] * (8 - len(ff))   # dropped leftovers (E1), as the direct stubs
     ps = ', '.join(f'{x} a{k}' for k, x in enumerate(a)) or 'void'
     call = f"h_icall_typed('{rt[0]}', i_, {len(ii)}, f_, {len(ff)})"
     ret = {'u32': f'return (u32){call};', 'u64': f'return {call};', 'f32': f'return h_f32({call});'}[rt]

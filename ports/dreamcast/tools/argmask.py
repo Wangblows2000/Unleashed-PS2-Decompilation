@@ -419,8 +419,66 @@ def main():
         if CLOBBER:
             for d, x, c in rets: retmask[(d, x)] = ~(FULL & ~own[x] & callmd(c))
         if MDOUT:   # may-def summary per function (16 bits: a0-a3 t0-t3 f12-f19), consumed by mips2c (build-xlate review X3)
+            # Column 3 (ws-xlate E1): the function's OWN entry reads, same bit order = argument registers its own code
+            # (tail-jumped code included, calls' arguments not) reads before writing them on some path: own[] at the
+            # entry. mips2c keeps passing a register that was not written since the previous call only to a callee
+            # whose own code reads it. Not this body's reads: an ARGMASK_FIXED row (native code) reads its prototype;
+            # FULL for an SDK alias, a computed tail jump that is neither a recognised table nor a vtable slot, flow
+            # to code outside the graph; a syscall adds a0-a3 t0 (own[] leaves kernel reads out).
+            # `slot<N> mask` rows: the union over every vtable's slot N member, overlay members included. A member that
+            # tail-jumps through a non-vtable pointer (FULL as a direct callee), and an overlay 'member' whose flow runs
+            # off its image (4 data words read as entries), count with their own reads only: the row is the
+            # hand-written pass-through net of a C++ virtual call site, where a compiled caller has written every
+            # argument after its previous call anyway.
+            oin = []; odep = {}; ocb = {}   # odep: entry -> vtable slots its computed tail jumps go through; ocb: see slot rows
+            def oscan(n0, key):
+                """own entry reads of the code entered at node n0, over what own[] covers (its flow, tail-jumped code
+                included; a call continues at its return point)"""
+                v = own[n0] & FULL; seen = {n0}; st = [n0]; cb = False
+                while st:
+                    n = st.pop(); mn, ops, t = dec[n]
+                    if mn == 'syscall': v |= bits(ARGI[:5])
+                    elif mn == 'jr' and n in jkey:
+                        if jkey[n] == 'cb': cb = True
+                        else: odep.setdefault(key, set()).add(jkey[n][1])
+                    nx = rds[n] if n in rds else succ[n]
+                    if FULLNODE in nx or len(seen) > 50000:
+                        if key[0] == 'o': ocb[key] = v   # runs off its image: a data word read as an overlay entry
+                        return FULL
+                    for x in nx:
+                        if code(x) and x not in seen: seen.add(x); st.append(x)
+                if cb: ocb[key] = v; return FULL
+                return v
+            for k, a in enumerate(addrs):
+                if a in fixed: v = bits(ARGI[:fixed[a][0]] + ARGF[:fixed[a][1]])   # native: reads its prototype
+                elif a in excl: v = FULL
+                else: v = oscan(ix(a), ('m', k))
+                oin.append(v)
+            ovn = {n: oscan(n, ('o', n)) for k in range(nslot) for n in slotn.get(k, ())}   # overlay members
+            sm = dict(ocb)   # slot-union value of a member that tail-jumps through a non-vtable pointer
+            sown = [0] * nslot; ch = True
+            while ch:   # a this-adjusting thunk (`jr` through slot N) reads what slot N's members read: least fixed point
+                ch = False
+                for k in range(nslot):
+                    v = 0
+                    for f in slotf.get(k, ()): v |= sm.get(('m', fk(f)), oin[fk(f)]) if fk(f) >= 0 and addrs[fk(f)] == f else FULL
+                    for n in slotn.get(k, ()): v |= sm.get(('o', n), ovn[n])
+                    if v != sown[k]: sown[k] = v; ch = True
+                for key, ks in odep.items():
+                    v = 0
+                    for k in ks: v |= sown[k]
+                    if key in sm:
+                        if sm[key] | v != sm[key]: sm[key] |= v; ch = True
+                    elif key[0] == 'm' and oin[key[1]] | v != oin[key[1]]: oin[key[1]] |= v; ch = True
+                    elif key[0] == 'o' and key[1] in ovn and ovn[key[1]] | v != ovn[key[1]]: ovn[key[1]] |= v; ch = True
+            if os.environ.get('ARGMASK_DEBUG'):
+                for k in range(nslot):
+                    fm = sorted(f for f in slotf.get(k, ()) if not (fk(f) >= 0 and addrs[fk(f)] == f) or oin[fk(f)] == FULL)
+                    print(f'slot {k}: {sown[k]:04x}; FULL members {len(fm)} main ({" ".join(f"{f:08X}{chr(33) if f in excl else chr(64) if f in fixed else chr(32)}" for f in fm[:12])}), '
+                          f'{sum(1 for n in slotn.get(k, ()) if ovn[n] == FULL)} of {len(slotn.get(k, ()))} overlay')
             with open(MDOUT, 'w') as fh:
-                for k, a in enumerate(addrs): fh.write(f'func_{a:08X} {md[k]:04x}\n')
+                for k, a in enumerate(addrs): fh.write(f'func_{a:08X} {md[k]:04x} {oin[k]:04x}\n')
+                for k in range(nslot): fh.write(f'slot{k} ffff {sown[k]:04x}\n')
     # ---- ARGMASK_FIXED: liveness graph with the call edges to fixed entries redirected to their proxy nodes
     lsucc, lpreds, luse, ldfn, ltot, nred = succ, preds, use, dfn, total, 0
     if fixed:

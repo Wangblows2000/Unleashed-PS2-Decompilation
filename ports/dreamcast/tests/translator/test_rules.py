@@ -937,5 +937,52 @@ if os.path.exists(vpy) and shutil.which('g++'):
         shutil.rmtree(tmp)
 else: print('info mwabi implicit ctor: ~/src/venv/bin/python (libclang) or g++ missing, section 18 skipped')
 
+# 19. E1 (tools/mips2c.py x_analyse / x_calluse): after ANY call the EE argument registers are leftovers; one that was
+# not written since is still passed only when the next callee's own code reads it at entry (may-def file column 3).
+def e1_asm(name, calls):
+    return ('#include "common.h"\n' + ''.join(f'extern "C" void {c}(void);\n' for c in sorted(set(calls)))
+            + f'extern "C" asm void {name}(void) {{\n    addiu sp, sp, -0x20\n    sd ra, 0x10(sp)\n'
+            + ''.join(f'    jal {c}\n    nop\n' for c in calls) + '    ld ra, 0x10(sp)\n    jr ra\n    addiu sp, sp, 0x20\n}\n')
+tmp = tempfile.mkdtemp(); env0 = {k: os.environ.get(k) for k in ('MIPS2C_MASKS', 'MIPS2C_ARGSP')}
+sv = (mips2c.XKILL, mips2c.MAYDEF, mips2c.OWNIN)
+try:
+    mf = os.path.join(tmp, 'masks.txt')
+    open(mf, 'w').write('func_00200000 1 0 0 -\nfunc_00200100 8 8 0 -\nfunc_00200200 8 8 0 -\n'
+                        + ''.join(f'func_0010{k}00 8 8 0 -\n' for k in (5, 6, 7)))
+    os.environ.update({'MIPS2C_MASKS': mf, 'MIPS2C_ARGSP': 'sel'}); mips2c.load_tables(); mips2c.FUNCS = set()
+    mips2c.XKILL = True
+    mips2c.MAYDEF = {'func_00200000': 0x000F, 'func_00200100': 0xFFFF, 'func_00200200': 0xFFFF}
+    mips2c.OWNIN = {'func_00200000': 0x0001, 'func_00200100': 0x0000, 'func_00200200': 0x0020}
+    outs = {}
+    for nm_, calls in (('func_00100500', ['func_00200000', 'func_00200100']), ('func_00100600', ['func_00200000', 'func_00200200']),
+                       ('func_00100700', ['func_00200200'])):
+        src = os.path.join(tmp, nm_ + '.cpp'); dst = os.path.join(tmp, nm_ + '_out.cpp'); open(src, 'w').write(e1_asm(nm_, calls))
+        mips2c.translate_file(src, dst); outs[nm_] = [l for l in open(dst).read().splitlines() if '&func_002001' in l or '&func_002002' in l]
+    a, b, c = (outs[k][0] if outs[k] else '' for k in ('func_00100500', 'func_00100600', 'func_00100700'))
+    XI = mips2c.XGI
+    check('E1: nothing written since the previous call, callee reads nothing itself -> no arguments',
+          '((u32 (*)(void))&func_00200100)()' in a, a)
+    check('E1: the register the callee\'s own code reads is still passed (t1), the rest are unspecified / dropped',
+          b.count(XI) == 5 and 't1' in b and 'f12' not in b and '(u32, u32, u32, u32, u32, u32))&func_00200200)' in b, b)
+    check('E1: no call before it -> the full row', c.count('u32') >= 16 and 'f19' in c and XI not in c, c)
+    mips2c.OWNIN = {}
+    src = os.path.join(tmp, 'func_00100500.cpp'); dst = os.path.join(tmp, 'o2.cpp'); mips2c.translate_file(src, dst)
+    o = [l for l in open(dst).read().splitlines() if '&func_00200100' in l]
+    check('E1: no column 3 (own reads unknown) -> may-def rule only (a0-a3 unspecified, t0-t3 / f12-f19 passed)',
+          bool(o) and o[0].count(XI) == 4 and 'f19' in o[0], o)
+    CXXN = shutil.which('sh-elf-g++')
+    if CXXN:
+        for k in ('func_00100500', 'func_00100600'):
+            r = subprocess.run([CXXN, '-Os', '-m4-single', '-ml', '-w', '-c', os.path.join(tmp, k + '_out.cpp'), '-o', os.path.join(tmp, k + '.o')],
+                               capture_output=True, text=True)
+            check(f'E1: generated unit {k} compiles (sh-elf-g++)', r.returncode == 0, r.stderr[-300:])
+finally:
+    shutil.rmtree(tmp)
+    mips2c.XKILL, mips2c.MAYDEF, mips2c.OWNIN = sv
+    for k, v in env0.items():
+        if v is None: os.environ.pop(k, None)
+        else: os.environ[k] = v
+    mips2c.load_tables(); mips2c.MASKS.clear(); mips2c.WIDE.clear(); mips2c.WRET.clear()
+
 print(f'{len(FAILS)} failures')
 sys.exit(1 if FAILS else 0)

@@ -985,14 +985,27 @@ SRC_ADDR = None
 # call changes. In the original that register holds the previous callee's leftover: ARGMASK_CLOBBER's documented
 # delta (exact under the EE convention, where a0-a3 t0-t3 f12-f19 are undefined after a call; checked with
 # tests/asm_c/run_m2cdiff.sh M2CDIFF_S1=1).
+# E1 (ws-xlate): the may-def summary left most leftovers alive (operator delete 0xD6BF0 may write a0-a3 only, so a
+# destructor kept t0-t3 / f12-f19 in callee-saved registers over it and handed all 16 to the next all-live callee:
+# 8 float spills and reloads for values no compiled caller ever set). The EE convention itself is the rule now: after
+# ANY call a0-a3 t0-t3 f12-f19 are leftovers, whatever the callee writes. Kept alive as before (may-def rule) is
+# only what could be a deliberate hand-written pass-through: a register the function's own code reads later (as
+# before), and, at each later call, a register that the OWN code of that callee reads at its entry (argmask column 3
+# of the may-def file, cut to the callee's row; a vtable-slot call: a0-a3 f12 f13 plus the slot members' union; any
+# other computed call, PTMF helper, setjmp or row-less callee: every register); the may-def rule still applies to
+# those. So a leaf asm helper pair that shares a register across a call still gets it, while a value that would only
+# be forwarded unread is dropped.
 ARGR = ['a0', 'a1', 'a2', 'a3', 't0', 't1', 't2', 't3'] + [f'f{n}' for n in range(12, 20)]
 ABIT = {r: 1 << k for k, r in enumerate(ARGR)}
 AFULL = (1 << 16) - 1
 XKILL = bool(os.environ.get('MIPS2C_MAYDEF'))   # gamelink always sets it (argmask may-def summaries); never AFULL-only
 XSAVE = True
 MAYDEF = {}       # func -> 16-bit may-def mask of ARGR (argmask CLOBBER summaries); missing = AFULL
+OWNIN = {}        # func / `slot<N>` -> ARGR bits its own code reads at entry (argmask column 3); missing = AFULL (E1)
+XBASE = 0x30F     # a0-a3 f12 f13: always passed to a vtable-slot callee (register arguments, no cost)
 if os.environ.get('MIPS2C_MAYDEF'):   # argmask_x.py ARGMASK_MAYDEF_OUT (same bit order: a0-a3 t0-t3 f12-f19)
-    MAYDEF = {l.split()[0]: int(l.split()[1], 16) for l in open(os.environ['MIPS2C_MAYDEF']) if l.strip()}
+    MAYDEF = {l.split()[0]: int(l.split()[1], 16) for l in open(os.environ['MIPS2C_MAYDEF']) if l.strip() and not l.startswith('slot')}
+    OWNIN = {p[0]: int(p[2], 16) for p in (l.split() for l in open(os.environ['MIPS2C_MAYDEF'])) if len(p) >= 3}
 NODEF = {'sb', 'sh', 'sw', 'sd', 'sq', 'swc1', 'sqc2', 'sdl', 'sdr', 'swl', 'swr', 'nop', 'sync', 'pref', 'cache', 'mtc0',
          'mthi', 'mtlo', 'mthi1', 'mtlo1', 'mult', 'multu', 'div', 'divu', 'mult1', 'multu1', 'div1', 'divu1', 'ctc1',
          'ctc2', 'ctc2.i', 'ctc2.ni', 'qmtc2', 'qmtc2.i', 'qmtc2.ni', 'mtsab', 'mtsah', 'mtsa', 'adda.s', 'mula.s',
@@ -1059,6 +1072,32 @@ def x_cfg(body, jt):
         succ[d] += [t for t in ts if t < n]
     return succ, dslot
 
+def x_vslot(body, i):
+    """vtable slot N of the computed call / jump at body[i]: its register comes from `lw R, 8+4N(Y)` in the same
+    straight-line block (MW virtual call); None otherwise"""
+    reg = body[i][2][-1] if body[i][2] else None
+    for j in range(i - 1, -1, -1):
+        b = body[j]
+        if b[0] != 'ins' or b[1] in BRANCH: break
+        if b[2] and b[2][0] == reg:
+            mm = re.fullmatch(r'(-?(?:0x[0-9A-Fa-f]+|\d+))\((\w+)\)', b[2][1]) if b[1] == 'lw' and len(b[2]) > 1 else None
+            if mm and num(mm.group(1)) >= 8 and not (num(mm.group(1)) - 8) % 4: return (num(mm.group(1)) - 8) // 4
+            break
+    return None
+
+def x_calluse(body, i, lab):
+    """ARGR bits the callee's own code may read at the call / tail jump body[i] (E1); 0 for a jump inside the body"""
+    mn, ops = body[i][1], body[i][2]
+    if mn in ('jal', 'j'):
+        tgt = ops[0] if ops else None
+        if mn == 'j' and tgt in lab: return 0
+        if tgt is None or tgt in PTMF or tgt in SETJMP or tgt not in MASKS: return AFULL
+        ni, nf = MASKS[tgt][0], MASKS[tgt][1]
+        return OWNIN.get(NAME2F.get(tgt, tgt), AFULL) & (((1 << ni) - 1) | (((1 << nf) - 1) << 8))
+    if mn == 'jr' and ops and ops[0] == 'ra': return 0
+    sl = x_vslot(body, i)
+    return AFULL if sl is None or f'slot{sl}' not in OWNIN else XBASE | OWNIN[f'slot{sl}']
+
 def x_analyse(body, jt, ret_float):
     """-> (kill[i], stale[i]) for call instructions i (jal/jalr): kill = ARGR bits the call leaves as leftovers,
     stale = ARGR bits that hold a previous callee's leftover on every path at the call (unspecified / dropped args)."""
@@ -1084,6 +1123,9 @@ def x_analyse(body, jt, ret_float):
             live[i] = v
             for p in preds[i]:
                 if not inw[p]: inw[p] = True; work.append(p)
+    # per call: bits 0-15 = leftovers by the may-def rule, bits 16-31 = leftovers by the EE convention (E1: every
+    # argument register the function's own code does not read afterwards)
+    lab = {b[1] for b in body if b[0] == 'label'}
     calls = {}
     for d, i in dslot.items():
         b = body[i]
@@ -1091,13 +1133,13 @@ def x_analyse(body, jt, ret_float):
             tgt = b[2][0] if b[1] == 'jal' else None
             md = AFULL if tgt is None or tgt in PTMF else MAYDEF.get(NAME2F.get(tgt, tgt), AFULL)
             after = live[d + 1] if d + 1 < n else 0
-            calls[i] = (d, md & ~after)
-    # staleness (forward, must): set by a call's kill, cleared by any (may-)definition
+            calls[i] = (d, (md & ~after) | ((AFULL & ~after) << 16))
+    # staleness (forward, must; both rules at once): set by a call's kill, cleared by any (may-)definition
     TOP = -1; st = [TOP] * n
     if n: st[0] = 0
     work = [0] if n else []
     def out(i, s):
-        s &= ~dfn[i]
+        s &= ~(dfn[i] | dfn[i] << 16)
         if i in dslot and dslot[i] in calls: s |= calls[dslot[i]][1]
         return s
     while work:
@@ -1107,9 +1149,11 @@ def x_analyse(body, jt, ret_float):
             if m != st[s]: st[s] = m; work.append(s)
     kill = {}; stale = {}
     for i, (d, k) in calls.items():
-        kill[i] = k
+        kill[i] = k & AFULL
         sd = st[d] if st[d] != TOP else 0
-        stale[i] = sd & ~dfn[d] if st[i] != TOP else 0   # at the call: after its delay slot, before its own kill
+        sd = sd & ~(dfn[d] | dfn[d] << 16) if st[i] != TOP else 0   # at the call: after its delay slot, before its own kill
+        # a convention leftover stays an argument only for a callee whose own code reads that register (x_calluse)
+        stale[i] = (sd & AFULL) | (sd >> 16 & AFULL & ~x_calluse(body, i, lab))
     return kill, stale
 
 XGI = '({ u32 g_; __asm__("" : "=r"(g_)); g_; })'   # unspecified value: no instruction, no live range before the call
