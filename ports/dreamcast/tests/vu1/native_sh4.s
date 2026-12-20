@@ -1126,7 +1126,14 @@
 ! ---- pass 4 (direct TA path, dc_vu1_ta.h): compact vertex records -> TA vertex entries, in the caller's FPSCR.
 ! void vu1n_ta_iv_<m>(const dc_vu1_ta_t *k, const uint32_t *v, uint32_t m, uint32_t *d): m >= 1 records (T Q S Z X Y C F,
 ! 8-byte aligned) -> m entries at d (32-byte aligned, room for m), one entry per record, no strip logic (dc_vu1n_ta_conv
-! runs the strip rules and the pool chunks).  s = modes 1/2 (STQ: z = Q, u v from S T Q), z = mode 0 (u v = fu0 fv0,
+! runs the strip rules and the pool chunks).  uint32_t vu1n_ta_ivf_s(k, v, n, d) (STQ, alut == c8 only): the same loop with
+! the packet scan folded in, stopping at the first ADC vertex i >= 2.  Returns p = n, or (i + 1) | 0x80000000: records
+! 0 .. p - 1 scanned, entries 0 .. n - 1 (or 0 .. i - 1; entry i is scratch) written.  Scan results in k: npos (96; of
+! the scanned records), amin (120), qlo / qhi (80 / 88) and, in zlo / zhi (84 / 92), the raw Z WORDS of those vertices
+! (the caller converts them); qlo .. zhi are meaningless with npos 0.  Q > ZMIN: positive, compared as integers (same
+! order); else (out of line) Q > 0 by FCMP as the C scan.  r9 qlo, r13 qhi, r11 min C word (A in the top byte), r3 F;
+! [sp + 16] vertices with Q not > 0, [sp + 20] n.  The -7 / 20 shifts are fixed shift sequences (SHLR clears the loop's
+! early ZMIN test from T: it is made again before the branch).  s = modes 1/2 (STQ: z = Q, u v from S T Q), z = mode 0 (u v = fu0 fv0,
 ! z from the Z word).  FPSCR.SZ = 1 in the loop (64-bit FMOV pairs, FR2n = the lower address); the XF bank is untouched.
 ! Words as ta_ivert (dc_vu1_native.c):
 !   x / y: ((float)(int32)X - ofx) * kx (FLOAT from FPUL: LDS.L @+);
@@ -1146,7 +1153,7 @@
 !   - zadd (z), [sp + 8] caller sp, ZMIN.  FP: fr2 PVR_CMD_VERTEX bits, fr3 x, fr8 y, fr9 z, fr6 fr7 u v, fr10 ZMIN,
 !   fr12-fr15 ofx kx ofy ky; s: fr11 ua, fr0 fr1 fr4 fr5 temporaries; z: fr0 zmul, fr1 temporary, fr4 1/16, fr5 zsub,
 !   fr6 fr7 fu0 fv0 (constant).
-.macro VU1N_TAIV name, stq
+.macro VU1N_TAIV name, stq, fold=0
 	.text
 	.align 5
 	.global \name
@@ -1163,10 +1170,19 @@
 	fmov.s	fr14,@-r15
 	fmov.s	fr15,@-r15
 	mov	r15,r3
+.if \fold
+	add	#-24,r15
+.else
 	add	#-16,r15
+.endif
 	mov	#-8,r1
 	and	r1,r15
 	mov.l	r3,@(8,r15)
+.if \fold
+	mov.l	r6,@(20,r15)
+	mov	#0,r1
+	mov.l	r1,@(16,r15)
+.endif
 	mova	.Lzmin\@,r0
 	mov.l	@r0,r1
 	fmov.s	@r0,fr10
@@ -1210,9 +1226,15 @@
 	or	r3,r12
 1:	mov.l	@(60,r4),r14
 	mov.l	.Lm80\@,r8
-	mov	#-7,r9
 	mov.l	.Lmff\@,r10
+.if \fold
+	mov	#-1,r11
+	mov	#-1,r9
+	mov	#0,r13
+.else
+	mov	#-7,r9
 	mov	#20,r13
+.endif
 	mov.l	.Lvtx\@,r0
 .if \stq
 	add	#32,r4
@@ -1237,7 +1259,14 @@
 	fmov	@r4,dr0
 	mov	r2,r3
 	fmac	fr0,fr4,fr7
+.if \fold
+	shlr2	r3
+	shlr2	r3
+	shlr2	r3
+	shlr	r3
+.else
 	shld	r9,r3
+.endif
 	lds.l	@r5+,fpul
 	add	r2,r2
 	float	fpul,fr3
@@ -1253,7 +1282,9 @@
 	fsub	fr14,fr8
 	xor	r2,r1
 	fmul	fr15,fr8
+.if \fold == 0
 	and	r11,r1
+.endif
 	mov.l	@(4,r5),r2
 	or	r12,r1
 .else
@@ -1299,8 +1330,16 @@
 	mov.l	@(4,r5),r2
 	or	r12,r1
 .endif
+.if \fold
+	mov	r2,r3
+	not	r2,r2
+	shll16	r2
+	shll2	r2
+	shll2	r2
+.else
 	not	r2,r2
 	shld	r13,r2
+.endif
 	and	r14,r2
 	movca.l	r0,@r7
 	add	#32,r7
@@ -1309,12 +1348,50 @@
 	fmov	dr6,@-r7
 	fmov	dr8,@-r7
 	fmov	dr2,@-r7
+.if \fold
+	fcmp/gt	fr10,fr9
+.endif
 	bf	.Lrare\@
 .Lback\@:
+.if \fold
+	flds	fr9,fpul
+	sts	fpul,r1
+.Lscq\@:
+	cmp/hi	r1,r9
+	bt	.Lupd\@
+	cmp/hi	r13,r1
+	bt	.Lupd\@
+.Lscc\@:
+	mov.l	@r5,r1
+	cmp/hi	r1,r11
+	bf	5f
+	mov	r1,r11
+5:	shll16	r3
+	cmp/pz	r3
+	bf	.Ladc\@
+.Ltail\@:
+.endif
 	add	#8,r5
 	dt	r6
 	bf/s	.Lloop\@
 	add	#32,r7
+.if \fold
+	mov.l	@(20,r15),r1
+	mov	#0,r2
+.Lout\@:
+	mov.l	@(16,r15),r3
+	mov	r1,r0
+	sub	r3,r1
+	or	r2,r0
+	mov	r4,r2
+	add	#64,r2
+	mov.l	r1,@r2
+	shlr16	r11
+	shlr8	r11
+	mov.l	r11,@(24,r2)
+	mov.l	r9,@(48,r4)
+	mov.l	r13,@(56,r4)
+.endif
 	fschg
 	mov.l	@(8,r15),r15
 	fmov.s	@r15+,fr15
@@ -1360,8 +1437,60 @@
 	add	#8,r3
 	fmov	dr8,@r3
 	add	#8,r3
+.if \fold
+	fmov	dr6,@r3
+	mov.l	@(4,r5),r3
+	mov	r5,r2
+	add	#-24,r2
+	fmov	@r2,dr4
+	fldi0	fr1
+	fcmp/gt	fr1,fr5
+	bf	.Lnp\@
+	flds	fr5,fpul
+	bra	.Lscq\@
+	sts	fpul,r1
+.Lnp\@:
+	mov.l	@(16,r15),r1
+	add	#1,r1
+	bra	.Lscc\@
+	mov.l	r1,@(16,r15)
+	! a new Q extreme (r1 = Q bits, positive: integer order = float order): the first sets both
+.Lupd\@:
+	mov	r5,r2
+	add	#-12,r2
+	mov.l	@r2,r2
+	tst	r13,r13
+	bf	.Lnf\@
+	mov	r1,r9
+	mov	r1,r13
+	mov.l	r2,@(52,r4)
+	bra	.Lscc\@
+	mov.l	r2,@(60,r4)
+.Lnf\@:
+	cmp/hi	r1,r9
+	bf	.Lhi\@
+	mov	r1,r9
+	bra	.Lscc\@
+	mov.l	r2,@(52,r4)
+.Lhi\@:
+	mov	r1,r13
+	bra	.Lscc\@
+	mov.l	r2,@(60,r4)
+	! an ADC vertex i = n - r6: the first two do not count; else out with i + 1 | 0x80000000
+.Ladc\@:
+	mov.l	@(20,r15),r1
+	sub	r6,r1
+	mov	#2,r2
+	cmp/hs	r2,r1
+	bf	.Ltail\@
+	add	#1,r1
+	mov	#1,r2
+	bra	.Lout\@
+	rotr	r2
+.else
 	bra	.Lback\@
 	fmov	dr6,@r3
+.endif
 .else
 	! !(z > ZMIN), after the entry was stored (r7 = the entry, fr8 = y): z = ZMIN, the entry's (y z) pair rewritten
 .Lrare\@:
@@ -1382,6 +1511,7 @@
 .endm
 	VU1N_TAIV _vu1n_ta_iv_s, 1
 	VU1N_TAIV _vu1n_ta_iv_z, 0
+	VU1N_TAIV _vu1n_ta_ivf_s, 1, 1
 ! ---- library path, clipper x / y plane (dc_vu1_native.c lib_clip, micro 1710 / 1759: c_xy_edge + c_xy_isect over the
 ! polygon's k edges for one plane).  int vu1n_xyplane(vu1n_xyp_t *a): 0 = done, 1 = not taken (|w| zero or denormal:
 ! the C loop runs).  a: 0 cur (the edge's next vertex in the input buffer, 4 qwords / vertex; the previous one is 64 B

@@ -15,3 +15,17 @@ Window alignment differs per run (b193p windows 10/11 = 97.6/144.6): quote the 2
 
 Gate b190p: 47 trap stubs, 154 compile_fail, 0 `GAME: MISSING` (build-gate/b190p.txt).
 Gate b191p: 0 trap stubs, 47 platform_provided, 154 compile_fail, 0 GAME: MISSING. Gate b192p: same plus compile_fail +1 (EnmDarkGaiaEye_Construct: taking address of rvalue, falls back to bin2asm).
+
+## Per update range (tools/prof/bench.py; origin = stage music start + 5 s countdown, 60-update ranges, BENCH lines, fs=1 throughout)
+Run: tests/stage/dragon_road_a1.pad with the forward hold extended (build-deck-run/dr_long.pad = 110 s of forward); only ~360 updates are reached because Dragon Road gets slow (the act end is far beyond that).
+| range (updates) | b190q ms | b194p ms |
+|---|---|---|
+| 0-60 | 108.6 | 121.2 |
+| 60-120 | 75.8 | 97.5 |
+| 120-180 | 153.5 | 182.6 |
+| 180-240 | 243.8 | 224.1 |
+| 240-300 | 255.0 | 245.8 |
+| 300-360 | - | 263.1 |
+Mean of the 5 common ranges: b190q 167.3, b194p 174.2. b190q = b190p + BENCH instrumentation + aica pid fix (branch bench-b190q, 6cd7d788); b194p = tex-b57 58280ee3.
+b194p heaviest PROF window (fields 8969-9567, 303 ms/frame): draw.constprop.0 14.2% (texture upload/paging), l2_get 6.6% (paging), dc_sd_ncf_PI 5.2%, sd_try 3.1%, dc_vu1_vif1_run 3.0%, dc_vu1n_61ab6261 2.4%, sd_c7a466da 2.4%, dc_vu1n_sd_ncf 2.3%, dma_run 1.8%, vu1n_ta_iv_s 1.4%, gs_pvr_vu_fuse 1.4%, vu1n_p2... classes platform 70%, translated/decomp 23%, kos 2.6%.
+Class tests on b194p: stage 0x36 PASS, stage 0x2E PASS (wait on "BOSS/LAST1.ADX go"; the earlier wait string STG_S/EGB.AIX was wrong), no "not linked", no FAULT, no GAME: MISSING.

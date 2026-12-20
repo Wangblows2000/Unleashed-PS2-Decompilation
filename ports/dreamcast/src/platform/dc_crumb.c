@@ -35,9 +35,19 @@ static void draw_row(int row, uint32_t a, uint32_t b, uint32_t f1, uint32_t f2, 
  * frames (b178/b179: 22 -> 173 per 20 s in flycast). */
 #define CR_NOW ((1u << CR_DISC) | (1u << CR_DISC_END) | (1u << CR_MOVIE) | (1u << CR_PAGER) | (1u << CR_RESUME) | \
                 (1u << CR_ABORT) | (1u << CR_L2W) | (1u << CR_L2R) | (1u << CR_TICK))
+/* Immediate rows other than the tick and an abort draw at most once per 8 flips: disc reads, ANON page faults and
+ * resumes reach hundreds per second in late Dragon Road, and drawing each cost 42 ms/frame (b194p PROF window 15,
+ * draw.constprop.0 14 % of samples). A suppressed row is stored and drawn on the next tick, so after a hang (no flips)
+ * the first event still draws at once and the tick keeps every row at most ~1 s old. */
+static uint32_t flips, last_now = 0x80000000u;
 void dc_crumb(int row, uint32_t a, uint32_t b) {
     row &= 15;
-    if (!(CR_NOW >> row & 1u)) { va_[row] = a; vb_[row] = b; seen |= 1u << row; return; }
+    if (row == CR_FLIP) flips++;
+    int now = CR_NOW >> row & 1u;
+    if (now && row != CR_TICK && row != CR_ABORT) {
+        if (flips - last_now < 8u) now = 0; else last_now = flips;
+    }
+    if (!now) { va_[row] = a; vb_[row] = b; seen |= 1u << row; return; }
     static const int depth[4] = { 2, 2, 3, 4 };
     int bpp = depth[(FB_R_CTRL >> 2) & 3];
     uint32_t sz = FB_R_SIZE, w = (sz & 0x3FFu) + 1, mod = (sz >> 20) & 0x3FFu;

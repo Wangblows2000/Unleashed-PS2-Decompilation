@@ -70,6 +70,8 @@ u32 func_00523640(FA); u32 __real_func_00523640(FA);
 u32 func_005327C0(FA); u32 __real_func_005327C0(FA);
 u32 func_00532C40(FA); u32 __real_func_00532C40(FA);
 u32 func_0052C660(FA); u32 __real_func_0052C660(FA);
+u32 func_00533680(FA); u32 __real_func_00533680(FA);
+u32 func_00533220(u32);
 u32 func_00532A40(FA); u32 __real_func_00532A40(FA);
 u32 func_00532F30(FA); u32 __real_func_00532F30(FA);
 u32 func_00523900(u32, u32);
@@ -287,7 +289,7 @@ static u32 draw(u32 id, u32 a0, u32 a1) {
     if ((h >> 3) % 5 == 0) {   /* a foreign reset call inside the loop: another object's draw state */
         const u32 so = M32(D_OBJ);
         M32(D_OBJ) = OBJ2;
-        foreign_ret |= func_00523900(0, M32(SUBS)); foreign_ret |= func_0052BEB0(0, M32(SUBS));
+        foreign_ret |= func_00523900(0, M32(SUBS)); foreign_ret |= func_0052BEB0(0, M32(SUBS)); foreign_ret |= func_00533220(0);
         M32(D_OBJ) = so;
     }
     return 0;
@@ -410,7 +412,7 @@ static void loop_tests(void) {
     /* outside any loop the resets pass through */
     M32(D_OBJ) = OBJ; M32(D_MSIDX) = 0;
     const struct dc_meshcull_stats s0 = dc_meshcull_st;
-    if (func_00523900(0, M32(SUBS)) || func_0052BEB0(0, M32(SUBS))) FAIL("reset outside a loop returned non-zero");
+    if (func_00523900(0, M32(SUBS)) || func_0052BEB0(0, M32(SUBS)) || func_00533220(0)) FAIL("reset outside a loop returned non-zero");
     if (memcmp(&s0, &dc_meshcull_st, sizeof s0)) FAIL("reset outside a loop was tested");
     if (lost) FAIL("log overflow");
     u32 cn = 0, cq = 0, cls = 0;
@@ -524,12 +526,109 @@ static void object_tests(void) {
     if (c_skip < 3000 || c_keep < 3000 || c_flagkeep < 500) FAIL("object coverage too thin");
 }
 
+/* ---------------------------------------------------------------- D: instanced
+ * The translated func_00533680 (obj, subobj, matrices, status lists, count, mode) with the real 0x523900 / 0x533220.
+ * W = wrapped; R = original with bit 0 set in the instance's status list for exactly the (mesh set, instance) pairs
+ * the cull takes. Compared: call logs, globals, v0. Modes: matrices in a row or through a pointer list (NULL =
+ * instance skipped by the original); with status lists or none (then W runs without and only the logs are compared:
+ * the original stores the list pointer). */
+#define LP    (HEAP + 0x0C00u)
+#define LISTS (HEAP + 0x0D00u)   /* 5 x 0x40 */
+#define PTRS  (HEAP + 0x0F00u)
+static long d_cases, d_pairs, d_culled, d_hidden, d_null, d_nolist;
+static void inst_tests(void) {
+    for (u32 it = 0; it < 40000; it++) {
+        seed_case = it + 2000000;
+        Cam c = cam_rand(); c.zn = 1.0; c.zf = lrange(200.0, 5000.0);
+        cam_set(c, c.zn, c.zf);
+        for (u32 a = 0x0089C8B0u; a < 0x0089C900u; a += 4) M32(a) = rnd() % 4 == 0;
+        M32(0x0089C870u) = M32(0x0089C878u) = 0xFFFFFFFFu;
+        M32(D_REPEAT) = 0;
+        const u32 nset = 1 + rnd() % 6, ninst = 1 + rnd() % 5, mode = rnd() % 2, nolist = it % 8 == 0;
+        const u32 sub = SUBS + 0x14 * (rnd() % 4), subidx = (sub - SUBS) / 0x14;
+        for (u32 a = OBJ; a < OBJ + 0x40; a += 4) M32(a) = 0;
+        M32(OBJ + 0x14) = MATL; M32(OBJ + 0x18) = 16; M32(OBJ + 0x1C) = VTXL; M32(OBJ + 0x24) = PRIML;
+        M32(OBJ + 0x38) = 4; M32(OBJ + 0x3C) = SUBS;
+        M32(sub) = (rnd() & 0x1FF) | 0x100; M32(sub + 4) = nset; M32(sub + 8) = MSETS;
+        M32(D_OBJ) = OBJ; M32(D_SUBIDX) = subidx;
+        u32 mx[5], st[5][16]; int pred[5][16];
+        for (u32 k = 0; k < ninst; k++) {
+            double m[16]; mat_rand(m, rnd() % 3 == 0);
+            m[12] = range(-50, 50); m[13] = range(-50, 50); m[14] = range(-100, 20);
+            for (int q = 0; q < 16; q++) MF(PAL + 0x40 * k + 4 * q) = (f32)m[q];
+            mx[k] = PAL + 0x40 * k;
+            if (!mode && rnd() % 6 == 0) { mx[k] = 0; d_null++; }
+            M32(PTRS + 4 * k) = mx[k]; M32(LP + 4 * k) = LISTS + 0x40 * k;
+        }
+        u32 np = 0, ne = 0;
+        for (u32 i = 0; i < nset; i++) {
+            const u32 ms = MSETS + 0x24 * i, a = rnd() % ninst;   /* aimed through one instance's matrix */
+            double fm[16]; for (int q = 0; q < 16; q++) fm[q] = MF(PAL + 0x40 * a + 4 * q);
+            const double d = lrange(0.3, c.zf * 1.6) * (rnd() % 4 == 0 ? -1.0 : 1.0);
+            const double v[3] = { range(-2, 2) * tan(c.fovy / 2) * c.aspect * fabs(d) - fm[12], range(-2, 2) * tan(c.fovy / 2) * fabs(d) - fm[13], -d - fm[14] };
+            const double det = fm[0] * (fm[5] * fm[10] - fm[9] * fm[6]) - fm[4] * (fm[1] * fm[10] - fm[9] * fm[2]) + fm[8] * (fm[1] * fm[6] - fm[5] * fm[2]);
+            double lc[3] = { 0, 0, 0 };
+            if (fabs(det) > 1e-9) {
+                lc[0] = (v[0] * (fm[5] * fm[10] - fm[9] * fm[6]) - fm[4] * (v[1] * fm[10] - fm[9] * v[2]) + fm[8] * (v[1] * fm[6] - fm[5] * v[2])) / det;
+                lc[1] = (fm[0] * (v[1] * fm[10] - fm[9] * v[2]) - v[0] * (fm[1] * fm[10] - fm[9] * fm[2]) + fm[8] * (fm[1] * v[2] - v[1] * fm[2])) / det;
+                lc[2] = (fm[0] * (fm[5] * v[2] - v[1] * fm[6]) - fm[4] * (fm[1] * v[2] - v[1] * fm[2]) + v[0] * (fm[1] * fm[6] - fm[5] * fm[2])) / det;
+            }
+            MF(ms) = (f32)lc[0]; MF(ms + 4) = (f32)lc[1]; MF(ms + 8) = (f32)lc[2]; MF(ms + 12) = (f32)lrange(0.05, 40.0);
+            M32(ms + 0x10) = i; M32(ms + 0x14) = rnd() % 16; M32(ms + 0x18) = rnd() % 16; M32(ms + 0x1C) = i; M32(ms + 0x20) = rnd() % 16;
+            const u32 vf = rnd() % 8 == 0 ? 0x00010000u : rnd() & 1;
+            M32(VTXL + 8 * i) = vf; M32(VTXL + 8 * i + 4) = VTXD + 0x20 * i;
+            rep_done[i] = 0;
+            M32(D_MSIDX) = i;                                    /* the material stub's verdict for this set (0: the set is skipped) */
+            const int matok = (hsh(1) >> 8) % 6 != 0;
+            for (u32 k = 0; k < ninst; k++) {
+                st[k][i] = nolist ? 0 : rnd() % 5 == 0 ? 1 | (rnd() & 0x22) : rnd() % 3 == 0 ? rnd() & 0x22 : 0;
+                const int el = mx[k] && !(st[k][i] & 1) && !(vf & 0x00FF0000u);
+                pred[k][i] = el && dc_meshcull_test(ms, mx[k]) > 0;
+                d_pairs++; d_hidden += st[k][i] & 1; np += matok && pred[k][i]; ne += matok && el;
+            }
+        }
+        d_culled += np; d_nolist += nolist;
+        const u32 a2 = mode ? PAL : PTRS;
+        snap(snap0);
+        const struct dc_meshcull_stats s0 = dc_meshcull_st;
+        for (u32 k = 0; k < ninst; k++) for (u32 i = 0; i < 16; i++) M32(LISTS + 0x40 * k + 4 * i) = i < nset ? st[k][i] : 0;
+        pass_ = 0; nlg[0] = 0; foreign_ret = 0; h_sp = 0;
+        const u32 rw = func_00533680(OBJ, sub, a2, nolist ? 0 : LP, ninst, mode, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        const u32 fw = foreign_ret;
+        const struct dc_meshcull_stats s1 = dc_meshcull_st;
+        snap(snapw);
+        put(snap0);
+        for (u32 k = 0; k < ninst; k++) for (u32 i = 0; i < 16; i++) M32(LISTS + 0x40 * k + 4 * i) = i < nset ? st[k][i] | (pred[k][i] ? 1u : 0u) : 0;
+        for (u32 i = 0; i < nset; i++) rep_done[i] = 0;
+        pass_ = 1; nlg[1] = 0; foreign_ret = 0; h_sp = 0;
+        const u32 rr = __real_func_00533680(OBJ, sub, a2, LP, ninst, mode, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        d_cases++;
+        const u32 dcull = (s1.cull_near - s0.cull_near) + (s1.cull_far - s0.cull_far) + (s1.cull_side - s0.cull_side);
+        if (rw != rr) FAIL("instanced case %u: v0 %x != %x", it, rw, rr);
+        if (fw || foreign_ret) FAIL("instanced case %u: a foreign reset call was culled", it);
+        if (nlg[0] != nlg[1] || memcmp(lg[0], lg[1], nlg[0] * sizeof lg[0][0]))
+            FAIL("instanced case %u: call logs differ (%u / %u entries, %u predicted culls, %u sets x %u instances, mode %u)", it, nlg[0], nlg[1], np, nset, ninst, mode);
+        if (dcull != np) FAIL("instanced case %u: %u culls counted, %u predicted", it, dcull, np);
+        /* a set the material stub skips reaches no instance: its pairs are neither tested nor counted */
+        if (s1.tested - s0.tested != ne) FAIL("instanced case %u: %u tests, %u eligible pairs", it, s1.tested - s0.tested, ne);
+        if (!nolist) for (u32 i = 0; i < NCR; i++) {
+            const u8 *w = snapw[i], *r = (const u8 *)(uintptr_t)cmp_rng[i][0];
+            for (u32 k = 0; k < cmp_rng[i][1]; k++) if (w[k] != r[k]) {
+                FAIL("instanced case %u: memory differs at %08x (W %02x, R %02x)", it, cmp_rng[i][0] + k, w[k], r[k]); break; }
+        }
+    }
+    printf("meshcull instanced: %ld cases, %ld (mesh set, instance) pairs: %ld culled, %ld hidden by status, %ld instances "
+           "without a matrix, %ld cases without status lists\n", d_cases, d_pairs, d_culled, d_hidden, d_null, d_nolist);
+    if (d_culled < 5000 || d_hidden < 5000 || d_null < 1000 || d_nolist < 1000) FAIL("instanced coverage too thin");
+}
+
 int main(void) {
     if (mmap((void *)(uintptr_t)WLO, WSZ, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED_NOREPLACE, -1, 0)
         != (void *)(uintptr_t)WLO) { perror("mmap"); return 2; }
     math_tests();
     loop_tests();
     object_tests();
+    inst_tests();
     dc_meshcull_report();
     if (fails) { printf("test_meshcull: FAIL (%ld)\n", fails); return 1; }
     printf("test_meshcull: PASS\n");

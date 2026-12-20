@@ -12,7 +12,7 @@ mkdir -p build; T=$(mktemp -d build/test_meshcull.XXXXXX); [ -n "$KEEP" ] || tra
 $PY - $T <<'PYEOF'
 import re, subprocess, sys
 T = sys.argv[1]; seen = set()
-todo = ['00523640', '005327C0', '00532C40', '00523900', '0052BEB0', '00516560', '00529070', '00532A40', '00532F30', '0052C660']
+todo = ['00523640', '005327C0', '00532C40', '00523900', '0052BEB0', '00516560', '00529070', '00532A40', '00532F30', '0052C660', '00533680', '00533220']
 stub = {'00522D50', '00522D90', '00523300', '0052BAA0', '00536A60', '0051E640', '00523060', '0052F940', '0052CF60',
         '0052C140', '0052C090', '0052C270', '005184C0', '0067B078', '005371C0', '00523B80', '0051E810', '0051E9E0', '00536420'}   # harness: recording stubs, Matrix4_Multiply, sqrtf
 while todo:
@@ -24,14 +24,14 @@ while todo:
     todo += re.findall(r'\b(?:jal|j)\s+func_([0-9A-F]{8})\b', src)
 PYEOF
 # build/game/argmask_eff.txt rows of the closure
-printf 'func_005160C0 2 1 0 -\nfunc_00516560 2 1 0 -\nfunc_00516C70 1 0 0 -\nfunc_00516E00 0 1 0 - k\nfunc_00518130 1 3 0 - k\nfunc_00518190 2 0 0 - k\nfunc_005181E0 1 0 0 - k\nfunc_00518230 3 0 0 - k\nfunc_005184C0 3 0 0 - k\nfunc_00523640 8 8 0 -\nfunc_00523900 2 0 0 -\nfunc_00528C40 0 0 0 -\nfunc_00529070 1 0 0 -\nfunc_0052BEB0 2 0 0 -\nfunc_005327C0 8 8 0 -\nfunc_00532C40 8 8 0 -\nfunc_0067B078 0 1 0 - k\nfunc_00532A40 8 8 0 -\nfunc_00532F30 8 8 0 -\nfunc_0052BC00 1 0 0 -\nfunc_0052C660 8 8 0 -\n' > $T/masks.txt
+printf 'func_005160C0 2 1 0 -\nfunc_00516560 2 1 0 -\nfunc_00516C70 1 0 0 -\nfunc_00516E00 0 1 0 - k\nfunc_00518130 1 3 0 - k\nfunc_00518190 2 0 0 - k\nfunc_005181E0 1 0 0 - k\nfunc_00518230 3 0 0 - k\nfunc_005184C0 3 0 0 - k\nfunc_00523640 8 8 0 -\nfunc_00523900 2 0 0 -\nfunc_00528C40 0 0 0 -\nfunc_00529070 1 0 0 -\nfunc_0052BEB0 2 0 0 -\nfunc_005327C0 8 8 0 -\nfunc_00532C40 8 8 0 -\nfunc_0067B078 0 1 0 - k\nfunc_00532A40 8 8 0 -\nfunc_00532F30 8 8 0 -\nfunc_0052BC00 1 0 0 -\nfunc_0052C660 8 8 0 -\nfunc_00533680 8 8 0 -\nfunc_00533220 1 0 0 -\n' > $T/masks.txt
 for f in $T/a_*.cpp; do
   o=$T/m_${f##*/a_}
   MIPS2C_TRACE=0 MIPS2C_MASKS=$T/masks.txt python3 tools/mips2c.py $f $o
   sed -i -e 's/u8 frame\[\([0-9]*\)\] __attribute__((aligned([0-9]*)));/u8 *frame = h_frame(\1);/' \
          -e '1i extern "C" unsigned char *h_frame(unsigned);' $o
 done
-W="-Wl,--wrap=func_00523640,--wrap=func_005327C0,--wrap=func_00532C40,--wrap=func_00523900,--wrap=func_0052BEB0,--wrap=func_00532A40,--wrap=func_00532F30,--wrap=func_0052C660"
+W="-Wl,--wrap=func_00523640,--wrap=func_005327C0,--wrap=func_00532C40,--wrap=func_00523900,--wrap=func_0052BEB0,--wrap=func_00532A40,--wrap=func_00532F30,--wrap=func_0052C660,--wrap=func_00533680,--wrap=func_00533220"
 CXX="g++ -O1 -w -fno-pie -no-pie -fno-strict-aliasing -ffp-contract=off -Wl,-Ttext-segment=0x58000000 $W"
 H="tests/asm_c/test_meshcull.cpp $T/m_*.cpp -x c"
 $CXX -o $T/t $H src/platform/dc_meshcull.c -lm
@@ -58,7 +58,7 @@ neg "projection near ignored" 's/if (pn < zn) zn = pn;/;/'
 neg "projection far ignored" 's/if (pf > zf) zf = pf;/;/'
 neg "culled set returns without the original reset" 's/if (mc_kind == 2 \&\& !(st \& 1u) \&\& mc_decide(fl)) st |= 1u;/if (mc_kind == 2 \&\& !(st \& 1u) \&\& mc_decide(fl)) return 1;/'
 neg "mesh-set index" 's/const uint32_t ms = MC_W(sub + 8) + idx \* 0x24u;/const uint32_t ms = MC_W(sub + 8) + (idx ? idx - 1 : 0) * 0x24u;/'
-neg "palette matrix index" 's/mc.mtx + (MC_W(ms + 0x14) << 6)/mc.mtx + (MC_W(ms + 0x10) << 6)/'
+neg "palette matrix index" 's/mc.pal ? mtx + (MC_W(ms + 0x14) << 6)/mc.pal ? mtx + (MC_W(ms + 0x10) << 6)/'
 neg "repeat pass" 's/if (MC_W(D_REPEAT)) return 0;/;/'
 neg "primitive-list vertices" 's/if (MC_W(ve) \& 0x00FF0000u) { mc_census(mc_kind, ve); return 0; }/;/'
 neg "foreign object" 's/if (MC_W(D_OBJ) != obj || /if (/'
@@ -72,3 +72,7 @@ neg "object: flags" 's/if ((flags \& 0x1101u) || MC_W(D_REPEAT)) return 0;/if (M
 neg "object: repeat pass" 's/if ((flags \& 0x1101u) || MC_W(D_REPEAT)) return 0;/if (flags \& 0x1101u) return 0;/'
 neg "object: one visible set is enough" 's/            if (dc_meshcull_test(ms, mtx) <= 0) return 0;/            if (dc_meshcull_test(ms, mtx) <= 0 \&\& k) return 0;/'
 neg "object: primitive-list set" 's/if (vi >= nvtx || (MC_W(vl + vi \* 8u) \& 0x00FF0000u)) return 0;/;/'
+neg "instanced: the instance's matrix" 's/fl = MC_W(sub); mtx = MC_W(D_IMTX);/fl = MC_W(sub); mtx = mc.mtx;/'
+neg "instanced: loop state" 's/        fl = MC_W(sub); mtx = MC_W(D_IMTX);/        mtx = MC_W(D_IMTX);/'
+neg "instanced: the per-set reset passes through" 's/if (mc_kind == 1 \&\& !(st \& 1u)/if (mc_kind \&\& !(st \& 1u)/'
+neg "instanced: status bit already set" 's/if (mc_kind == 3 \&\& !(st \& 1u) \&\& mc_decide(0)) st |= 1u;/if (mc_kind == 3 \&\& mc_decide(0)) st |= 1u;/'

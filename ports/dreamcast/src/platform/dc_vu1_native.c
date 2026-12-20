@@ -369,20 +369,24 @@ static ta_lin_fn ta_iv_fn(const dc_vu1_ta_t *k) {
  * are never converted: the next joined packet replaces pre / pfx. */
 static uint32_t fb_pv[16] __attribute__((aligned(8)));
 static uint32_t fb_pfx;
+AI void ta_runs(dc_vu1_ta_t *k, const uint32_t *iv, const uint32_t n, uint32_t i, const ta_lin_fn fn) {   /* from vertex i >= 2 */
+    while (i < n) {                              /* drawn vertices a..i-1 (after an ADC or from 2): entries a-2..i-1, */
+        if (IV_ADC(iv + 8 * i)) { i++; continue; }   /* EOL on the last when an ADC vertex follows */
+        const uint32_t a = i;
+        while (++i < n && !IV_ADC(iv + 8 * i)) {}
+        ta_iv_seq(k, iv + 8 * (a - 2), i - a + 2, fn);
+        if (i < n) k->last[0] = TA_EOL;
+    }
+}
+AI void ta_conv_tail(dc_vu1_ta_t *k, const uint32_t *iv, const uint32_t n, const int lazy);
 AI void ta_conv(dc_vu1_ta_t *k, const uint32_t *iv, const uint32_t n, const int sum, const int lazy) {
     k->last = NULL;
     if (!sum) { k->nput = 0; k->ntri = 0; }
     if (n >= 3 && k->ndraw == n - 2) ta_iv_seq(k, iv, n, ta_iv_fn(k));   /* no ADC from vertex 2 on: one strip */
-    else if (k->ndraw) {                         /* (ndraw 0: every vertex from 2 on is ADC, no entry) */
-        const ta_lin_fn fn = ta_iv_fn(k);
-        for (uint32_t i = 2; i < n;) {           /* drawn vertices a..i-1 (after an ADC or from 2): entries a-2..i-1, */
-            if (IV_ADC(iv + 8 * i)) { i++; continue; }   /* EOL on the last when an ADC vertex follows */
-            const uint32_t a = i;
-            while (++i < n && !IV_ADC(iv + 8 * i)) {}
-            ta_iv_seq(k, iv + 8 * (a - 2), i - a + 2, fn);
-            if (i < n) k->last[0] = TA_EOL;
-        }
-    }
+    else if (k->ndraw) ta_runs(k, iv, n, 2, ta_iv_fn(k));   /* (ndraw 0: every vertex from 2 on is ADC, no entry) */
+    ta_conv_tail(k, iv, n, lazy);
+}
+AI void ta_conv_tail(dc_vu1_ta_t *k, const uint32_t *iv, const uint32_t n, const int lazy) {   /* ntri, pre, the unsent prefix */
     k->ntri += k->ndraw;
     const uint32_t *const v = iv + 8 * (n - 2);
     if (!IV_ADC(v + 8)) { k->pre = 3; if (lazy) fb_pfx = 0; return; }
@@ -633,12 +637,60 @@ static __attribute__((noinline)) int ta_iv_fuse_adc(dc_vu1_ta_t *k, const uint32
     fb_keep(tag + 4, n);
     return 1;
 }
+#if defined(DC_VU_SH4) && DC_VU1N_ASM
+/* The same join with the scan inside the converter loop (native_sh4.s vu1n_ta_ivf_s: STQ, gs_pvr.c's colour table as
+ * alut too, vertex 2 drawn): one pass over the records up to the first ADC vertex i (entries 0 .. i - 1 = the first
+ * strip run, in place), then the scan of the records after i here, the join's checks and the remaining runs. */
+uint32_t vu1n_ta_ivf_s(dc_vu1_ta_t *k, const uint32_t *v, uint32_t n, uint32_t *d);
+AI float ta_zw(uint32_t zw) { return (float)(int32_t)(((zw >> 4) & 0xFFFFFF) >> 1) * 2.0f; }   /* iv_zf of the Z word */
+static int ta_iv_fuse_fold(dc_vu1_ta_t *k, const uint32_t *tag, const uint32_t *iv, const uint32_t n, uint32_t *const d) {
+    const uint32_t r = vu1n_ta_ivf_s(k, iv, n, d);
+    uint32_t zl = vu_f2u(k->zlo), zh = vu_f2u(k->zhi);    /* the Z words of the extremes so far */
+    if (!(r >> 31)) {                                     /* no ADC vertex: the n entries are the strip */
+        k->ndraw = n - 2;
+        if (k->npos) { k->zlo = ta_zw(zl); k->zhi = ta_zw(zh); }
+        if (!gs_pvr_vu_fuse_done(k, n)) return 0;
+        bf_note(n - 2, 0);
+        k->d = d + 8 * n; k->last = d + 8 * (n - 1); k->pre = 3; k->nput += n; k->ntri += n - 2;
+        fb_keep(tag + 4, n);
+        return 1;
+    }
+    const uint32_t p = r & 0x7FFFFFFFu, i = p - 1;        /* vertex i >= 3 is ADC; records 0 .. i scanned */
+    uint32_t npos = k->npos, amin = k->amin, ndraw = i - 2; float qlo = k->qlo, qhi = k->qhi;
+    for (uint32_t j = p; j < n; j++) {
+        const uint32_t *e = iv + 8 * j;
+        const uint32_t av = e[DC_IV_C] >> 24;
+        if (av < amin) amin = av;
+        const float q = vu_u2f(e[DC_IV_Q]);
+        if (q > 0.0f) {
+            if (!npos++) { qlo = qhi = q; zl = zh = e[DC_IV_Z]; }
+            else if (q < qlo) { qlo = q; zl = e[DC_IV_Z]; }
+            else if (q > qhi) { qhi = q; zh = e[DC_IV_Z]; }
+        }
+        ndraw += !IV_ADC(e);
+    }
+    k->npos = npos; k->ndraw = ndraw; k->amin = amin;
+    if (npos) { k->qlo = qlo; k->zlo = ta_zw(zl); k->qhi = qhi; k->zhi = ta_zw(zh); }
+    if (!gs_pvr_vu_fuse_done(k, n)) return 0;
+    bf_note(n - 2, n - 2 - ndraw);
+    uint32_t *const e1 = d + 8 * i;                       /* the first run: vertices 2 .. i - 1, the ADC vertex follows */
+    e1[-8] = TA_EOL;
+    k->nput += i; k->d = e1; k->last = e1 - 8;
+    if (ndraw != i - 2) ta_runs(k, iv, n, p, vu1n_ta_iv_s);
+    ta_conv_tail(k, iv, n, 1);
+    fb_keep(tag + 4, n);
+    return 1;
+}
+#endif
 static int ta_iv_fuse(const uint32_t *tag, const uint32_t *iv, const uint32_t n) {
     dc_vu1_ta_t *const k = &fb_k;
     if (!fb_open | (k->fan != 0) | !dc_vu1_fp_same()) return 0;
     if ((tag[0] & 0x7FFF) != n) return 0;   /* gs_pvr_vu_fuse sizes its room check by NLOOP: writes must match it */
     uint32_t *const d = gs_pvr_vu_fuse(tag, k);
     if (!d) return 0;
+#if defined(DC_VU_SH4) && DC_VU1N_ASM && !defined(DC_VU1N_XYCHECK)
+    if ((k->alut == k->c8) & !IV_ADC(iv + 16) && ta_iv_fn(k) == vu1n_ta_iv_s) return ta_iv_fuse_fold(k, tag, iv, n, d);
+#endif
     uint32_t npos = 0, adc = 0, ilo = 0, ihi = 0, amin = 255; float qlo = 0.0f, qhi = 0.0f;
     for (uint32_t i = 0; i < n; i++) {
         const uint32_t *e = iv + 8 * i;
@@ -692,9 +744,15 @@ void dc_vu1n_fuse_end(dc_vu1_ta_t *k, uint32_t *d, const uint32_t *tag, uint32_t
     (void)k; (void)d; (void)tag; (void)n;
 #endif
 }
+#ifdef DC_VU1N_TA_CAP             /* tests/vu1/sdview.c tabench: every packet offered to dc_vu1n_ta_iv */
+void (*dc_vu1n_ta_cap)(const uint32_t *tag, const uint32_t *iv, uint32_t n);
+#endif
 int dc_vu1n_ta_iv(dc_vu1_t *v, uint32_t tagqw, const uint32_t *iv, uint32_t n) {
 #if DC_VU1_TA
     if (!(dc_vu1_ta_on && gs_pvr_vu_begin)) return 0;
+#ifdef DC_VU1N_TA_CAP
+    if (dc_vu1n_ta_cap) dc_vu1n_ta_cap(v->mem[tagqw].u, iv, n);
+#endif
 #if DC_VU1_TA_SBATCH
     if (gs_pvr_vu_fuse && ta_iv_fuse(v->mem[tagqw].u, iv, n)) {
         DC_STAT(dc_vu1_stats.xgkick++; dc_vu1_stats.ta_direct++);

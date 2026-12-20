@@ -12,6 +12,7 @@ import argparse, re, sys
 ap = argparse.ArgumentParser()
 ap.add_argument('serial', nargs='+')
 ap.add_argument('--input-log'); ap.add_argument('--origin-field', type=float); ap.add_argument('--origin-t', type=float); ap.add_argument('--origin-u', type=int)
+ap.add_argument('--windows-for', metavar='A-B', help='print the PROF windows overlapping update range A-B (relative to the origin) and the symbolize --windows argument; needs one serial')
 ap.add_argument('--countdown-ms', type=float, default=5000); ap.add_argument('--step', type=int, default=300); ap.add_argument('--countdown-fields', type=float, default=300)
 a = ap.parse_args()
 def load(path):
@@ -39,22 +40,27 @@ def origin_t(path):
     return (f + a.countdown_fields) * 1000.0 / 59.94
 def ranges(path):
     pts, fsbad = load(path)
-    if not pts: sys.exit('bench: no BENCH lines in ' + path)
-    if a.origin_u is not None: o = min(pts, key=lambda p: abs(p[0] - a.origin_u))
+    if len(pts) < 2: sys.exit('bench: fewer than 2 BENCH lines in ' + path)
+    def u_at(t):      # update count at emulated time t (linear between samples)
+        for (u0, t0), (u1, t1) in zip(pts, pts[1:]):
+            if t0 <= t <= t1 and t1 > t0: return u0 + (u1 - u0) * (t - t0) / float(t1 - t0)
+        return None
+    def t_at(u):      # emulated time at update count u (linear between samples)
+        for (u0, t0), (u1, t1) in zip(pts, pts[1:]):
+            if u0 <= u <= u1 and u1 > u0: return t0 + (t1 - t0) * (u - u0) / float(u1 - u0)
+        return None
+    if a.origin_u is not None: ou = float(a.origin_u)
     else:
-        t0 = origin_t(path); o = next((p for p in pts if p[1] >= t0), None)
-        if o is None: sys.exit('bench: run ends before the origin (t=%.0f ms; last sample t=%d)' % (t0, pts[-1][1]))
-    rel = [(u - o[0], t - o[1]) for u, t in pts if u >= o[0]]
-    res = {}
-    k = 0
+        ou = u_at(origin_t(path))
+        if ou is None: sys.exit('bench: origin time outside the run (last sample t=%d)' % pts[-1][1])
+    res = {}; k = 0
     while True:
-        lo, hi = k * a.step, (k + 1) * a.step
-        a0 = next((p for p in rel if p[0] >= lo), None); a1 = next((p for p in rel if p[0] >= hi), None)
-        if not a0 or not a1: break
-        res[k] = (a1[1] - a0[1]) / float(a1[0] - a0[0]); k += 1
-    return res, fsbad, o
+        t0, t1 = t_at(ou + k * a.step), t_at(ou + (k + 1) * a.step)
+        if t0 is None or t1 is None: break
+        res[k] = (t1 - t0) / float(a.step); k += 1
+    return res, fsbad, (ou, t_at(ou))
 out = [ranges(p) for p in a.serial]
-for (r, fsbad, o), p in zip(out, a.serial): print('%s: origin u=%d t=%d ms; %d ranges of %d updates; %s' % (p, o[0], o[1], len(r), a.step, 'fs=1 throughout' if not fsbad else 'fs!=1 in %d samples' % fsbad))
+for (r, fsbad, o), p in zip(out, a.serial): print('%s: origin u=%.1f t=%.0f ms; %d ranges of %d updates; %s' % (p, o[0], o[1], len(r), a.step, 'fs=1 throughout' if not fsbad else 'fs!=1 in %d samples' % fsbad))
 n = max(len(r) for r, _, _ in out)
 print('range(updates)   ' + '   '.join('%10s' % ('A' if i == 0 else 'B') for i in range(len(out))) + ('     B-A   B/A' if len(out) == 2 else ''))
 for k in range(n):
@@ -64,3 +70,27 @@ for k in range(n):
     print(line)
 for (r, _, _), p in zip(out, a.serial):
     if r: print('mean(all ranges) %s: %.1f ms/update' % (p, sum(r.values()) / len(r)))
+
+if a.windows_for:
+    lo, _, hi = a.windows_for.partition('-'); lo, hi = float(lo), float(hi)
+    path = a.serial[0]; pts, _ = load(path); r, _, (ou, ot) = out[0]
+    # window k is dumped at its end (`PROF W k ...` line): its span is [t of window k-1's dump, t of window k's dump], t = last BENCH before the line
+    last_t = None; wt = {}
+    for l in open(path, errors='replace'):
+        m = re.search(r'BENCH u=(\d+) t=(\d+)', l)
+        if m: last_t = int(m.group(2))
+        m = re.match(r'PROF W (\d+) ', l)
+        if m and last_t is not None: wt[int(m.group(1))] = last_t
+    def u_at(t):
+        for (u0, t0), (u1, t1) in zip(pts, pts[1:]):
+            if t0 <= t <= t1 and t1 > t0: return u0 + (u1 - u0) * (t - t0) / float(t1 - t0)
+        return None
+    hit = []
+    for k in sorted(wt):
+        t1 = wt[k]; t0 = wt.get(k - 1, t1 - 10000)
+        u0, u1 = u_at(t0), u_at(t1)
+        if u0 is None or u1 is None: continue
+        u0 -= ou; u1 -= ou
+        if u1 > lo and u0 < hi: hit.append((k, u0, u1))
+    for k, u0, u1 in hit: print('window %d: updates %.0f..%.0f (overlap %.0f%%)' % (k, u0, u1, 100 * (min(u1, hi) - max(u0, lo)) / max(1e-9, u1 - u0)))
+    if hit: print('symbolize --windows %d-%d' % (hit[0][0], hit[-1][0]))
