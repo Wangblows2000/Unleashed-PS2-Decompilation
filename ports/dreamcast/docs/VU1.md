@@ -1554,6 +1554,21 @@ nor dual issue.
   0 differing, zfit / VU1 equal; corpus_bf as before. Host: unchanged paths (sdtest_ta 11 corpora, ta_iv_eq).
 - Measured (tabench ns/packet, stub included): dr 8754 -> 8592, dr_bf 9322 -> 8837, corpus_bf 17112 -> 16069.
 
+### TA output stage: per-packet glue (2026-12-20, ws-ta; exact)
+- `fb_keep_iv`: a compact packet's last vertex is kept as its record (8 words in fb_pv + 8; none when the prefix was
+  kept) instead of 12 GIF words; `fb_end` builds the words gs_pvr_vu_end reads (`fb_rec_gif`) until gs_pvr.c takes the
+  record itself. The converter choice (colour tables, mode) is asked once per batch (`dc_vu1n_fb_gen`), and the
+  non-fused path with its local k is out of line (`ta_iv_slow`), so `dc_vu1n_ta_iv`'s fused path has a small frame.
+- ta_stub.c hashes of a last vertex what gs_pvr.c reads (`seq_last`: ST / Q, RGBA bytes, FOG).
+- Checks: host sdtest_ta 11 corpora (8- and 128-entry chunks; the per-code path keeps GIF words, the SD path records),
+  ta_iv_eq; tabench / sdviewta hashes equal before / after (dr ca971218 / 05aaa055, dr_bf 1ab20f98 / d871c621,
+  corpus_bf cc28a616 / 93720474).
+- Measured (tabench ns/packet): dr 8841 -> 8347, dr_bf 9068 -> 8721, corpus_bf 16299 -> 15960.
+- `bf_join`: fused joins sum their census and the xgkick / ta_direct / ta_tris / ta_adc counts in `bfp` (one program)
+  and `bf_flush` adds them at the batch's end, a program change or the VU1BF report; the VU1: counter line can lag by
+  the open batch's joined packets. Same checks (the host counters compare included), hashes equal; tabench dr 8347 ->
+  8248, dr_bf 8721 -> 8623, corpus_bf 15960 -> 15922.
+
 ### All-behind batches: no empty XGKICK (2026-12-20, ws-render; same TA entries)
 - dc_sd.c `sd_behind` (every vertex behind the w plane, direct TA path on) no longer XGKICKs the library's empty packet
   (tag NLOOP 0), as `sd_near` already did not: the GS parser skips an NLOOP 0 tag before PRE / PRIM, so the kick only

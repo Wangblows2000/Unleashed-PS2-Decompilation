@@ -36,6 +36,10 @@ int ta_stub_refuse;                       /* sdcmp -r: begin refuses packets wit
 static uint32_t seqh = 2166136261u;
 static void seq(uint32_t x) { seqh = (seqh ^ x) * 16777619u; }
 
+/* what gs_pvr.c takes from a packet's last vertex (vu_last_regs): ST / Q words, the RGBA bytes, FOG */
+static void seq_last(const uint32_t *w) {
+    seq(w[0]); seq(w[1]); seq(w[2]); seq(w[4] & 255); seq(w[5] & 255); seq(w[6] & 255); seq(w[7] & 255); seq((w[11] >> 4) & 255);
+}
 static void init(void) {
     for (int i = 0; i < 256; i++) { c8[i] = (uint8_t)(i >= 128 ? 255 : 2 * i); alut[i] = c8[i]; }   /* gs_pvr.c c8lut */
     inited = 1;
@@ -60,8 +64,7 @@ int gs_pvr_vu_begin(const uint32_t *tag, dc_vu1_ta_t *k) {
     if (ta_stub_off) {                    /* gs_pvr's off-target answer takes the GS registers from the packet's last
                                            * vertex after the tag (vu_last_regs(tag + 4, n)) */
         seq(0xB2); seq(tag[0]); seq(tag[1]);
-        const uint32_t *w = tag + 4 + 12 * ((tag[0] & 0x7FFF) - 1);
-        for (int i = 0; i < 12; i++) seq(w[i]);
+        seq_last(tag + 4 + 12 * ((tag[0] & 0x7FFF) - 1));
         return 2;
     }
     ta_stub_calls[0]++; seq(0xB1); seq(tag[0]); seq(tag[1]); seq(k->npos); seq(k->ndraw); seq(k->amin);
@@ -123,8 +126,7 @@ void gs_pvr_vu_end(dc_vu1_ta_t *k, const uint32_t *gif, uint32_t n) {
     if (!k->fan && k->pre == 2)                  /* the unsent prefix gs_pvr.c takes its strip history from (words 1-7) */
         for (int j = 0; j < 2; j++) for (int i = 1; i < 8; i++) seq(k->pfx[j][i]);
     open_last = !k->fan && k->pre == 3 ? k->last : NULL;
-    const uint32_t *w = gif + 12 * (n - 1);     /* the GS registers from the last vertex */
-    for (int i = 0; i < 12; i++) seq(w[i]);
+    seq_last(gif + 12 * (n - 1));               /* the GS registers from the last vertex */
     open_ = 0;
 }
 int gs_pvr_vu_off(const uint32_t *tag) {
