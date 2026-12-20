@@ -1953,7 +1953,17 @@ and the Makefile has `GAME_WRAPS += func_00523060 func_0052CF60`.
   clamps, l <= 0, NaN / infinite / huge positions and normals, backface == threshold), 0 differing (packet, flags, q,
   cs, history).  sdviewta corpus_em 284c98f6, sdview corpus_em cb94b16a with and without, asm == C 0, sd-off 0; its em
   batches average 8 vertices (1,630 of 33,197 vertices per pass): asm ns/v 3278 -> 3256.  Not measured: the game.
-  Not done: FMOV pairs for the matrices and the stream (about 50 instructions less, ~173 cycles).
+  FMOV pairs since (FPSCR.SZ = 1 in the loop; VF, E, pos, the constant stream, the ST store and the 16-byte history
+  entries as pairs; contract: dc_em_t, hist, VU memory, VF1, mem[1008] 8-byte aligned; rcpb's |w| < FMIN compare on the
+  bits; q stored from the body): 316 instructions, 173 slots (bound 158: the FE-rich matrix phases keep 27 FE alone),
+  fcost 201 -> 190 cycles per vertex; I 1009 -> 952, F 979 -> 908 ns per vertex.  em_batch copies E into K[48..] only
+  for its C loop.  kdiff em 12000 batches, 0 differing; corpus_em hashes as above.
+- dc_vu1n_sd_ncf (the C around dc_sd_ncf_PI), per batch on the taken path, callees not counted (fcost, which now walks
+  on behind a call through a register): 545 cycles in 24 blocks -> 377 in 12.  One branch for the entry / size / tag /
+  cached-constant checks, one test for nk and the frame's constants (ncf_refresh out of line), the F clamp of the
+  lazy tail left to nc_tail_run (nct.fq, fa, fb: no clamp branches per batch).  Same output: sdviewta hashes as
+  above; asm ns/v dr 4553 -> 4492, dr_bf 4764 -> 4703.  Left: its four calls (dc_vu1n_fuse_k, gs_pvr_vu_fuse,
+  gs_pvr_vu_fuse_done, dc_vu1n_fuse_end: 8 of the 12 blocks end or start at one).
 - Not done: dc_sd_match_p (201 of its 305 instructions are EX, which do not pair with each other: fewer calls or fewer
   checks, not scheduling); vu1n_ta_iv_s (already paired); the other VU1N_P3 variants.
 ## Size

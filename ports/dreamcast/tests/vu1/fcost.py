@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Flycast cycle model (core/hw/sh4/sh4_cycles.cpp, MMU on) over a path through a function.
 usage: fcost.py elf func start_off [-t off,off..] [-n maxsteps] [-v]
- walks from func+start_off; conditional branches not taken unless their offset is in -t; stops on return to start or rts."""
+ walks from func+start_off; conditional branches not taken unless their offset is in -t; a call through a register
+ (the callee not counted) goes on behind it; stops on return to start or rts."""
 import os,sys,re,subprocess
 OD=os.environ.get('SH_OBJDUMP','/opt/toolchains/dc/sh-elf/bin/sh-elf-objdump')
 TAB=[]
@@ -61,6 +62,7 @@ def main():
             endblk()
             if txt.startswith('rts') and not LIN: break
             if LIN and pc+(4 if delayed else 2) not in ins: break
+            if tgt is None and not txt.startswith('rts'): tk = False          # jsr / bsrf / jmp @r: the call returns, the walk goes on behind it
             pc = (tgt if tk else pc+(4 if delayed else 2)) if not LIN else pc+(4 if delayed else 2)
             blkstart=pc
             if pc==base+start: break

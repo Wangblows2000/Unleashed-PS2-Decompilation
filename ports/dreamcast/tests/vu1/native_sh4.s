@@ -1862,22 +1862,23 @@
 ! rcpb, vmax0b, ftoi0c, ftoi4f, fge).  Per vertex: c = MVP * (pos, 1), q, screen, the w / x y guard-band flags,
 ! n = ITOF12, STQ = E * (n, 1) * q, RGBA = FTOI0(clamp(C * max(L * (n, 1), 0))), backface (ADC), XYZF2.
 ! uint32_t dc_em_k3_<I F>(dc_em_t *a): bit 0 = a w outside (g3, h3), bit 1 = an x / y outside.  a (words; filled by the
-!   caller but 36-52): 0 cs (in / out), 4 in (pos qword of vertex 0, 48 B / vertex: pos, normal, -), 8 out (ST qword of
+!   caller but 36-56): 0 cs (in / out), 4 in (pos qword of vertex 0, 48 B / vertex: pos, normal, -), 8 out (ST qword of
 !   vertex 0, 48 B / vertex), 12 n, 16 VF1 (VF1-12 = MVP, L, C: 48 floats), 20 E (mem[1008]: 16 floats), 24 hist,
-!   28 FTRC(cap rgb), 32 a3, 36-48 scratch (sign bit, MAXF, 4080, 0x8000), 52 q of the last vertex (out), 56 the
-!   constants in the order of their loads: FMIN, s26 x y z w, g3, h3, s27 x y z, g0, h0, g1, h1, 2^-12, FMIN, 16.0,
-!   fb, fa, cap rgb.
-!   hist: the screens (x y z floats) downwards: vertex i at hist - 12 (i + 1); the caller puts a at hist, b at
-!   hist + 12 and reads the last three back (a, b and the b before: d / e / tz of the last vertex).
-! No alignment contract: every FP access is FMOV.S (FPSCR.SZ = 0), the rest MOV.L.  E and VF are read per vertex:
-!   the caller keeps the packet clear of mem[1008-1011].
+!   28 FTRC(cap rgb), 32 a3, 36-52 scratch (sign bit, MAXF, 4080, 0x8000, 2 FMIN's bits), 56 q of the last vertex
+!   (out), 60 -, 64 the constants in the order of their pair loads: s26 x y z w, g3, h3, s27 x y z, g0, h0, g1, h1,
+!   2^-12, FMIN, 16.0, fb, fa, cap rgb, -.
+!   hist: the screens downwards, 16 B each (x y z and a word not used): vertex i at hist - 16 (i + 1); the caller
+!   puts a at hist, b at hist + 16 and reads the last three back (a, b and the b before: d / e / tz of the last
+!   vertex).
+! Alignment contract: FPSCR.SZ = 1 in the loop, every FP access an FMOV pair: a, in, out (VU memory), VF1, E and hist
+!   8-byte aligned.  E and VF are read per vertex: the caller keeps the packet clear of mem[1008-1011].
 ! One flycast block per vertex (no branch; every memory operation after the third is free), constants loaded where
 ! they are used through three cursors (VF, E, the constant stream).  The loop body below is in its logical order;
 ! gen_native_sh4.py reorders it for dual issue (tests/vu1/pairsched.py: FE beside LS / EX / MT).
 ! Registers: r4 a, r5 VF cursor, r6 E cursor, r7 constant cursor, r8 in, r9 out (vertex), r10 ST store cursor,
 !   r11 hist, r12 count, r13 / r14 w / x y inside so far, r0-r3 scratch (r3 ADC from the backface test to the F word);
-!   fr0-2 pos, then n, then RGB; fr3 q; fr4-6 c / screen (fr7 c.w); fr7 fr10-12 STQ, then backface terms, 16.0, cap;
-!   fr13-15 l; fr8 fr9 temporaries.
+!   dr0 fr2 pos, then n, then RGB; fr3 q (until RGB's pair load); dr4 dr6 c, then screen x y, z (fr7 c.w); dr12 dr14
+!   STQ, then backface terms / FMIN, 16.0, then l; dr8 dr10 temporaries (fr11 2^-12 from the x y test to n).
 .macro DC_EM name, itof
 	.text
 	.align 5
@@ -1908,70 +1909,64 @@
 	mov.l	r0,@(44,r4)
 	mov.l	.Lem_8000\@,r0
 	mov.l	r0,@(48,r4)
+	mov.l	.Lem_2fmin\@,r0
+	mov.l	r0,@(52,r4)
 	mov	r4,r7
-	add	#56,r7
+	add	#64,r7
+	fschg
 	mov	r9,r10
 	add	#16,r10
 	mov	#1,r13
 	mov	#1,r14
 .Lem_top\@:
 	! SCHED-BEGIN
-	! pos; c = MVP * (pos, 1) (VF1-4 in memory order: coefficient-major)
-	fmov.s	@r8+,fr0
-	fmov.s	@r8+,fr1
-	fmov.s	@r8+,fr2
-	fmov.s	@r5+,fr4
+	! pos; c = MVP * (pos, 1) (VF1-4 in memory order: per coefficient the lane pairs 0 1 / 2 3)
+	fmov	@r8+,dr0
+	fmov	@r8+,dr2
+	fmov	@r5+,dr4
 	fmul	fr0,fr4
-	fmov.s	@r5+,fr5
 	fmul	fr0,fr5
-	fmov.s	@r5+,fr6
+	fmov	@r5+,dr6
 	fmul	fr0,fr6
-	fmov.s	@r5+,fr7
 	fmul	fr0,fr7
-	fmov.s	@r5+,fr8
+	fmov	@r5+,dr8
 	fmul	fr1,fr8
 	fadd	fr8,fr4
-	fmov.s	@r5+,fr9
 	fmul	fr1,fr9
 	fadd	fr9,fr5
-	fmov.s	@r5+,fr10
+	fmov	@r5+,dr10
 	fmul	fr1,fr10
 	fadd	fr10,fr6
-	fmov.s	@r5+,fr11
 	fmul	fr1,fr11
 	fadd	fr11,fr7
-	fmov.s	@r5+,fr8
+	fmov	@r5+,dr8
 	fmul	fr2,fr8
 	fadd	fr8,fr4
-	fmov.s	@r5+,fr9
 	fmul	fr2,fr9
 	fadd	fr9,fr5
-	fmov.s	@r5+,fr10
+	fmov	@r5+,dr10
 	fmul	fr2,fr10
 	fadd	fr10,fr6
-	fmov.s	@r5+,fr11
 	fmul	fr2,fr11
 	fadd	fr11,fr7
-	fmov.s	@r5+,fr8
+	fmov	@r5+,dr8
 	fadd	fr8,fr4
-	fmov.s	@r5+,fr9
 	fadd	fr9,fr5
-	fmov.s	@r5+,fr10
+	fmov	@r5+,dr10
 	fadd	fr10,fr6
-	fmov.s	@r5+,fr11
 	fadd	fr11,fr7
-	! q = rcpb(c.w): 1 / w, or +-MAXF when FMIN > |w| (select on the bits)
+	! q = rcpb(c.w): 1 / w, or +-MAXF when FMIN > |w| (the compare on the bits: 2 |w| < 2 FMIN unsigned; select on the bits)
 	fldi1	fr3
 	fdiv	fr7,fr3
-	fmov	fr7,fr8
-	fabs	fr8
-	fmov.s	@r7+,fr9
-	fcmp/gt	fr8,fr9
+	flds	fr7,fpul
+	sts	fpul,r2
+	mov	r2,r0
+	add	r0,r0
+	mov.l	@(52,r4),r1
+	cmp/hi	r0,r1
 	subc	r0,r0
 	flds	fr3,fpul
 	sts	fpul,r1
-	flds	fr7,fpul
-	sts	fpul,r2
 	mov.l	@(36,r4),r3
 	and	r3,r2
 	mov.l	@(40,r4),r3
@@ -1979,176 +1974,153 @@
 	xor	r1,r2
 	and	r0,r2
 	xor	r2,r1
+	mov.l	r1,@(56,r4)
 	lds	r1,fpul
 	fsts	fpul,fr3
 	! cq = c * VF26; w inside (g3 < cq.w < h3) into r13; screen = cq.xyz * q + VF27; x y inside into r14
-	fmov.s	@r7+,fr8
+	fmov	@r7+,dr8
 	fmul	fr8,fr4
-	fmov.s	@r7+,fr9
 	fmul	fr9,fr5
-	fmov.s	@r7+,fr8
-	fmul	fr8,fr6
-	fmov.s	@r7+,fr9
-	fmul	fr9,fr7
-	fmov.s	@r7+,fr8
+	fmov	@r7+,dr10
+	fmul	fr10,fr6
+	fmul	fr11,fr7
+	fmov	@r7+,dr8
 	fcmp/gt	fr8,fr7
 	movt	r0
-	fmov.s	@r7+,fr9
 	fcmp/gt	fr7,fr9
 	movt	r1
 	and	r1,r0
 	and	r0,r13
 	fmul	fr3,fr4
-	fmov.s	@r7+,fr8
-	fadd	fr8,fr4
 	fmul	fr3,fr5
-	fmov.s	@r7+,fr9
-	fadd	fr9,fr5
 	fmul	fr3,fr6
-	fmov.s	@r7+,fr8
-	fadd	fr8,fr6
-	fmov.s	@r7+,fr8
-	fcmp/gt	fr8,fr4
+	fmov	@r7+,dr8
+	fadd	fr8,fr4
+	fadd	fr9,fr5
+	fmov	@r7+,dr10
+	fadd	fr10,fr6
+	fcmp/gt	fr11,fr4
 	movt	r0
-	fmov.s	@r7+,fr9
-	fcmp/gt	fr4,fr9
+	fmov	@r7+,dr8
+	fcmp/gt	fr4,fr8
 	movt	r1
 	and	r1,r0
-	fmov.s	@r7+,fr8
-	fcmp/gt	fr8,fr5
+	fcmp/gt	fr9,fr5
 	movt	r1
 	and	r1,r0
-	fmov.s	@r7+,fr9
-	fcmp/gt	fr5,fr9
+	fmov	@r7+,dr10
+	fcmp/gt	fr5,fr10
 	movt	r1
 	and	r1,r0
 	and	r0,r14
-	! n = the normal (itof: ITOF12)
+	! n = the normal (itof: ITOF12, 2^-12 in fr11)
 .if \itof
-	mov.l	@(4,r8),r0
+	mov.l	@r8,r0
 	lds	r0,fpul
 	float	fpul,fr0
-	mov.l	@(8,r8),r0
+	mov.l	@(4,r8),r0
 	lds	r0,fpul
 	float	fpul,fr1
-	mov.l	@(12,r8),r0
+	mov.l	@(8,r8),r0
 	lds	r0,fpul
 	float	fpul,fr2
-	fmov.s	@r7+,fr8
-	fmul	fr8,fr0
-	fmul	fr8,fr1
-	fmul	fr8,fr2
-	add	#36,r8
+	fmul	fr11,fr0
+	fmul	fr11,fr1
+	fmul	fr11,fr2
+	add	#32,r8
 .else
-	add	#4,r8
-	fmov.s	@r8+,fr0
-	fmov.s	@r8+,fr1
-	fmov.s	@r8+,fr2
-	add	#20,r8
-	add	#4,r7
+	fmov	@r8+,dr0
+	fmov	@r8+,dr8
+	flds	fr8,fpul
+	fsts	fpul,fr2
+	add	#16,r8
 .endif
 	! STQ = (E * (n, 1)).xyz * q, .w (mem[1008-1011] in memory order)
-	fmov.s	@r6+,fr7
-	fmul	fr0,fr7
-	fmov.s	@r6+,fr10
-	fmul	fr0,fr10
-	fmov.s	@r6+,fr11
-	fmul	fr0,fr11
-	fmov.s	@r6+,fr12
+	fmov	@r6+,dr12
 	fmul	fr0,fr12
-	fmov.s	@r6+,fr8
+	fmul	fr0,fr13
+	fmov	@r6+,dr14
+	fmul	fr0,fr14
+	fmul	fr0,fr15
+	fmov	@r6+,dr8
 	fmul	fr1,fr8
-	fadd	fr8,fr7
-	fmov.s	@r6+,fr9
+	fadd	fr8,fr12
 	fmul	fr1,fr9
-	fadd	fr9,fr10
-	fmov.s	@r6+,fr8
-	fmul	fr1,fr8
-	fadd	fr8,fr11
-	fmov.s	@r6+,fr9
-	fmul	fr1,fr9
-	fadd	fr9,fr12
-	fmov.s	@r6+,fr8
+	fadd	fr9,fr13
+	fmov	@r6+,dr10
+	fmul	fr1,fr10
+	fadd	fr10,fr14
+	fmul	fr1,fr11
+	fadd	fr11,fr15
+	fmov	@r6+,dr8
 	fmul	fr2,fr8
-	fadd	fr8,fr7
-	fmov.s	@r6+,fr9
+	fadd	fr8,fr12
 	fmul	fr2,fr9
-	fadd	fr9,fr10
-	fmov.s	@r6+,fr8
-	fmul	fr2,fr8
-	fadd	fr8,fr11
-	fmov.s	@r6+,fr9
-	fmul	fr2,fr9
-	fadd	fr9,fr12
-	fmov.s	@r6+,fr8
-	fadd	fr8,fr7
-	fmov.s	@r6+,fr9
-	fadd	fr9,fr10
-	fmov.s	@r6+,fr8
-	fadd	fr8,fr11
-	fmov.s	@r6+,fr9
-	fadd	fr9,fr12
-	fmul	fr3,fr7
-	fmul	fr3,fr10
-	fmul	fr3,fr11
-	fmov.s	fr12,@-r10
-	fmov.s	fr11,@-r10
-	fmov.s	fr10,@-r10
-	fmov.s	fr7,@-r10
+	fadd	fr9,fr13
+	fmov	@r6+,dr10
+	fmul	fr2,fr10
+	fadd	fr10,fr14
+	fmul	fr2,fr11
+	fadd	fr11,fr15
+	fmov	@r6+,dr8
+	fadd	fr8,fr12
+	fadd	fr9,fr13
+	fmov	@r6+,dr10
+	fadd	fr10,fr14
+	fadd	fr11,fr15
+	fmul	fr3,fr12
+	fmul	fr3,fr13
+	fmul	fr3,fr14
+	fmov	dr14,@-r10
+	fmov	dr12,@-r10
 	add	#64,r10
 	add	#-64,r6
 	! backface: d = a - b, e = s - b (a, b: the two screens before, from the history), tz = d0 e1 - e0 d1, cs = -cs,
-	! ADC (r3) when tz * cs >= FMIN; this screen into the history
+	! ADC (r3) when tz * cs >= FMIN; this screen into the history (x y, z + a word not used)
 	mov	r11,r1
-	fmov.s	@r1+,fr10
-	fmov.s	@r1+,fr11
-	add	#4,r1
-	fmov.s	@r1+,fr7
-	fmov.s	@r1+,fr9
-	fmov	fr4,fr8
-	fsub	fr7,fr8
-	fsub	fr7,fr10
-	fmov	fr5,fr7
-	fsub	fr9,fr7
-	fsub	fr9,fr11
-	fmul	fr7,fr10
-	fmul	fr11,fr8
-	fsub	fr8,fr10
-	fmov.s	@r4,fr9
-	fneg	fr9
-	fmov.s	fr9,@r4
-	fmul	fr9,fr10
-	fmov.s	@r7+,fr8
-	fcmp/gt	fr8,fr10
+	fmov	@r1+,dr12
+	add	#8,r1
+	fmov	@r1,dr14
+	fmov	dr4,dr8
+	fsub	fr14,fr8
+	fsub	fr15,fr9
+	fsub	fr14,fr12
+	fsub	fr15,fr13
+	fmul	fr9,fr12
+	fmul	fr13,fr8
+	fsub	fr8,fr12
+	fmov	@r4,dr10
+	fneg	fr10
+	fmov	dr10,@r4
+	fmul	fr10,fr12
+	fmov	@r7+,dr14
+	fcmp/gt	fr14,fr12
 	movt	r0
-	fcmp/eq	fr8,fr10
+	fcmp/eq	fr14,fr12
 	movt	r3
 	or	r0,r3
 	neg	r3,r3
 	mov.l	@(48,r4),r0
 	and	r0,r3
-	fmov.s	fr6,@-r11
-	fmov.s	fr5,@-r11
-	fmov.s	fr4,@-r11
-	! XYZ = FTOI4(screen); F = FTRC((fa + fb q) * 16) clamped to 0 .. 4080, | ADC
-	fmov.s	@r7+,fr11
-	fmul	fr11,fr4
+	fmov	dr6,@-r11
+	fmov	dr4,@-r11
+	! XYZ = FTOI4(screen) (16.0 in fr15); F = FTRC((fa + fb q) * 16) clamped to 0 .. 4080, | ADC
+	fmul	fr15,fr4
 	ftrc	fr4,fpul
 	sts	fpul,r1
 	mov.l	r1,@(32,r9)
-	fmul	fr11,fr5
+	fmul	fr15,fr5
 	ftrc	fr5,fpul
 	sts	fpul,r1
 	mov.l	r1,@(36,r9)
-	fmul	fr11,fr6
+	fmul	fr15,fr6
 	ftrc	fr6,fpul
 	sts	fpul,r1
 	mov.l	r1,@(40,r9)
-	fmov.s	@r7+,fr8
+	fmov	@r7+,dr8
 	fmul	fr3,fr8
-	fmov.s	@r7+,fr9
 	fadd	fr8,fr9
-	fmul	fr11,fr9
+	fmul	fr15,fr9
 	ftrc	fr9,fpul
 	sts	fpul,r1
 	cmp/pz	r1
@@ -2164,40 +2136,40 @@
 	or	r3,r1
 	mov.l	r1,@(44,r9)
 	! l = max(L * (n, 1), 0), lanes 0-2 (VF5-8; vmax0b: the bits & (l > 0))
-	fmov.s	@r5+,fr13
+	fmov	@r5+,dr12
+	fmul	fr0,fr12
 	fmul	fr0,fr13
-	fmov.s	@r5+,fr14
+	fmov	@r5+,dr14
 	fmul	fr0,fr14
-	fmov.s	@r5+,fr15
-	fmul	fr0,fr15
-	add	#4,r5
-	fmov.s	@r5+,fr8
+	fmov	@r5+,dr8
 	fmul	fr1,fr8
-	fadd	fr8,fr13
-	fmov.s	@r5+,fr9
+	fadd	fr8,fr12
 	fmul	fr1,fr9
-	fadd	fr9,fr14
-	fmov.s	@r5+,fr8
-	fmul	fr1,fr8
-	fadd	fr8,fr15
-	add	#4,r5
-	fmov.s	@r5+,fr8
+	fadd	fr9,fr13
+	fmov	@r5+,dr10
+	fmul	fr1,fr10
+	fadd	fr10,fr14
+	fmov	@r5+,dr8
 	fmul	fr2,fr8
-	fadd	fr8,fr13
-	fmov.s	@r5+,fr9
+	fadd	fr8,fr12
 	fmul	fr2,fr9
-	fadd	fr9,fr14
-	fmov.s	@r5+,fr8
-	fmul	fr2,fr8
-	fadd	fr8,fr15
-	add	#4,r5
-	fmov.s	@r5+,fr8
-	fadd	fr8,fr13
-	fmov.s	@r5+,fr9
-	fadd	fr9,fr14
-	fmov.s	@r5+,fr8
-	fadd	fr8,fr15
-	add	#4,r5
+	fadd	fr9,fr13
+	fmov	@r5+,dr10
+	fmul	fr2,fr10
+	fadd	fr10,fr14
+	fmov	@r5+,dr8
+	fadd	fr8,fr12
+	fadd	fr9,fr13
+	fmov	@r5+,dr10
+	fadd	fr10,fr14
+	fldi0	fr8
+	fcmp/gt	fr8,fr12
+	subc	r0,r0
+	flds	fr12,fpul
+	sts	fpul,r1
+	and	r0,r1
+	lds	r1,fpul
+	fsts	fpul,fr12
 	fldi0	fr8
 	fcmp/gt	fr8,fr13
 	subc	r0,r0
@@ -2214,54 +2186,39 @@
 	and	r0,r1
 	lds	r1,fpul
 	fsts	fpul,fr14
-	fldi0	fr8
-	fcmp/gt	fr8,fr15
-	subc	r0,r0
-	flds	fr15,fpul
-	sts	fpul,r1
-	and	r0,r1
-	lds	r1,fpul
-	fsts	fpul,fr15
 	! RGB = ftoi0c(C * (l, 1)) (VF9-12, lanes 0-2): FTRC, the cap word unless r < cap, max 0; A = a3
-	fmov.s	@r5+,fr0
-	fmul	fr13,fr0
-	fmov.s	@r5+,fr1
-	fmul	fr13,fr1
-	fmov.s	@r5+,fr2
-	fmul	fr13,fr2
-	add	#4,r5
-	fmov.s	@r5+,fr8
+	fmov	@r5+,dr0
+	fmul	fr12,fr0
+	fmul	fr12,fr1
+	fmov	@r5+,dr2
+	fmul	fr12,fr2
+	fmov	@r5+,dr8
+	fmul	fr13,fr8
+	fadd	fr8,fr0
+	fmul	fr13,fr9
+	fadd	fr9,fr1
+	fmov	@r5+,dr10
+	fmul	fr13,fr10
+	fadd	fr10,fr2
+	fmov	@r5+,dr8
 	fmul	fr14,fr8
 	fadd	fr8,fr0
-	fmov.s	@r5+,fr9
 	fmul	fr14,fr9
 	fadd	fr9,fr1
-	fmov.s	@r5+,fr8
-	fmul	fr14,fr8
-	fadd	fr8,fr2
-	add	#4,r5
-	fmov.s	@r5+,fr8
-	fmul	fr15,fr8
+	fmov	@r5+,dr10
+	fmul	fr14,fr10
+	fadd	fr10,fr2
+	fmov	@r5+,dr8
 	fadd	fr8,fr0
-	fmov.s	@r5+,fr9
-	fmul	fr15,fr9
 	fadd	fr9,fr1
-	fmov.s	@r5+,fr8
-	fmul	fr15,fr8
-	fadd	fr8,fr2
-	add	#4,r5
-	fmov.s	@r5+,fr8
-	fadd	fr8,fr0
-	fmov.s	@r5+,fr9
-	fadd	fr9,fr1
-	fmov.s	@r5+,fr8
-	fadd	fr8,fr2
+	fmov	@r5+,dr10
+	fadd	fr10,fr2
 	mov.l	@(16,r4),r5
-	fmov.s	@r7+,fr12
+	fmov	@r7+,dr8
 	mov.l	@(28,r4),r2
 	ftrc	fr0,fpul
 	sts	fpul,r1
-	fcmp/gt	fr0,fr12
+	fcmp/gt	fr0,fr8
 	subc	r0,r0
 	xor	r2,r1
 	and	r0,r1
@@ -2272,7 +2229,7 @@
 	mov.l	r1,@(16,r9)
 	ftrc	fr1,fpul
 	sts	fpul,r1
-	fcmp/gt	fr1,fr12
+	fcmp/gt	fr1,fr8
 	subc	r0,r0
 	xor	r2,r1
 	and	r0,r1
@@ -2283,7 +2240,7 @@
 	mov.l	r1,@(20,r9)
 	ftrc	fr2,fpul
 	sts	fpul,r1
-	fcmp/gt	fr2,fr12
+	fcmp/gt	fr2,fr8
 	subc	r0,r0
 	xor	r2,r1
 	and	r0,r1
@@ -2302,9 +2259,7 @@
 	bra	.Lem_top\@
 	nop
 .Lem_out\@:
-	flds	fr3,fpul
-	sts	fpul,r0
-	mov.l	r0,@(52,r4)
+	fschg
 	mov	#1,r0
 	xor	r0,r13
 	xor	r0,r14
@@ -2328,6 +2283,7 @@
 .Lem_maxf\@:	.long	0x7F7FFFFF
 .Lem_4080\@:	.long	4080
 .Lem_8000\@:	.long	0x8000
+.Lem_2fmin\@:	.long	0x01000000
 .endm
 	DC_EM _dc_em_k3_I, 1
 	DC_EM _dc_em_k3_F, 0
