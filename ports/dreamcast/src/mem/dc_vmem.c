@@ -567,9 +567,36 @@ static void __attribute__((noinline)) tlb_flush_keep_wired_p2(void) {
  * one elsewhere just makes a frame look mapped (an extra flush, never a stale entry). */
 static uint32_t tlb_gen = 1;
 static struct { uint32_t done, skip, bg; } tfs;   /* PAGED eviction flushes made / saved, evictor commits without one (census) */
-static void tlb_flush_dyn(void) {
+static void tlb_flush_dyn_(void) {
     tlb_gen++;
     ((void (*)(void))((uintptr_t)tlb_flush_keep_wired_p2 | 0xA0000000u))();
+}
+/* flushes by call site (source line), for the 'cold: tlb' line (dc_vm_flush_sites): every flush drops every dynamic
+ * translation, so each costs one refill of every code / ANON page touched after it (b199 DR play: 484 flushes/s) */
+#define FSITES 24u
+static struct { uint32_t line, n, last; } fsite[FSITES];
+static void tlb_flush_site(uint32_t line) {
+    for (uint32_t k = 0; k < FSITES; k++)
+        if (fsite[k].line == line || !fsite[k].line) { fsite[k].line = line; fsite[k].n++; break; }
+    tlb_flush_dyn_();
+}
+#define tlb_flush_dyn() tlb_flush_site(__LINE__)
+/* " L:N" per site with flushes since the previous call, most first, into buf; returns the length */
+int dc_vm_flush_sites(char *buf, int len) {
+    uint32_t d[FSITES], k, m = 0;
+    int o = irq_disable();
+    for (k = 0; k < FSITES; k++) { d[k] = fsite[k].n - fsite[k].last; fsite[k].last = fsite[k].n; }
+    irq_restore(o);
+    if (len > 0) buf[0] = 0;
+    for (int t = 0; t < 8; t++) {
+        uint32_t b = 0, bi = FSITES;
+        for (k = 0; k < FSITES; k++) if (d[k] > b) { b = d[k]; bi = k; }
+        if (bi == FSITES) break;
+        m += (uint32_t)snprintf(buf + m, len > (int)m ? (size_t)len - m : 0, " %lu:%lu", (unsigned long)fsite[bi].line, (unsigned long)b);
+        d[bi] = 0;
+        if ((int)m >= len) break;
+    }
+    return (int)m;
 }
 void dc_vm_flush(void) {
     int o = irq_disable();
@@ -2025,6 +2052,40 @@ static void vmf_add(const region_t *r) {               /* a 64 KiB ANON region (
     dc_vm_fast.off = !fref || agrain != DC_VM_FRAME || !r->cached || r->prot != DC_VM_RW;
     irq_restore(o);
 }
+/* PAGED regions (.cold code, overlay windows) in the same vector: a UTLB read / instruction-fetch miss on a resident page
+ * does exactly what miss() does for it -- fr.ref = 1, fr.ld = tlb_gen, a 64 KiB RO cached entry (D = 1, SH),
+ * dc_vm_stats.miss_paged_resident++ -- and returns with RTE (b194p DR: 28 % of the .cold PROF samples sat on function
+ * entries and 25 % after call returns, the deferred cost of these refills through _irq_save_regs + the hook chain).
+ * A write miss (EXPEVT 0x060: the C path reports it), a page that is not resident (pt NONE: the pager), or an address
+ * outside both regions takes the C path as before. Checked after the ANON regions, so their path is unchanged. */
+typedef struct { uint32_t va, size; uint16_t *pt; } vmf_pg_t;
+#define VMF_NPG 2u
+struct dc_vm_fpg {                      /* offsets are used by the vector below */
+    uint32_t n;                         /* 0: PAGED regions served */
+    uint32_t poolpa;                    /* 4: pool & 0x1FFFFFFF (frame i at poolpa + i * 64 KiB) */
+    frame_t *fr;                        /* 8 */
+    uint32_t *gen;                      /* 12: &tlb_gen */
+    uint32_t *nmiss;                    /* 16: &dc_vm_stats.miss_paged_resident */
+    uint32_t ptel;                      /* 20: PTEL bits other than PPN (V, SZ 64 KiB, PR RO, C, D, SH) */
+    uint32_t hits;                      /* 24: misses served by the vector */
+    vmf_pg_t rg[VMF_NPG];               /* 28, 12 bytes each */
+};
+struct dc_vm_fpg dc_vm_fpg;
+_Static_assert(__builtin_offsetof(struct dc_vm_fpg, rg) == 28 && sizeof(vmf_pg_t) == 12, "dc_vm_fpg layout (vector)");
+_Static_assert(sizeof(frame_t) == 12 && __builtin_offsetof(frame_t, ref) == 2 && __builtin_offsetof(frame_t, ld) == 8 && NONE == 0xFFFFu,
+               "frame_t / pt layout (vector)");
+static void vmf_pool(void) { dc_vm_fpg.poolpa = (uint32_t)(uintptr_t)pool & 0x1FFFFFFFu; dc_vm_fpg.fr = fr; }   /* IRQs off */
+static void vmf_add_paged(const region_t *r) {
+    if (r->kind != K_PAGED || r->pgsz != DC_VM_64K || r->prot != DC_VM_RO || !r->cached || dc_vm_fpg.n >= VMF_NPG) return;
+    vmf_pg_t *g = &dc_vm_fpg.rg[dc_vm_fpg.n];
+    int o = irq_disable();
+    g->va = r->va; g->size = r->size; g->pt = r->pt;
+    vmf_pool(); dc_vm_fpg.gen = &tlb_gen; dc_vm_fpg.nmiss = &dc_vm_stats.miss_paged_resident;
+    dc_vm_fpg.ptel = 0x100u | ((uint32_t)(DC_VM_64K & 2) << 6) | ((uint32_t)DC_VM_RO << 5) | ((uint32_t)(DC_VM_64K & 1) << 4) | (1u << 3) | (1u << 2) | 0x2u;
+    dc_vm_fpg.n++;
+    irq_restore(o);
+}
+uint32_t dc_vm_paged_vector_hits(void) { return dc_vm_fpg.hits; }
 __asm__(
 "    .section .text.dc_vm_vbr,\"ax\"\n"
 "    .align 5\n"
@@ -2041,17 +2102,23 @@ __asm__(
 "    .org    0x400\n"                    /* TLB miss */
 "    nop\n"
 "    mov.l   .Lvb_fast,r2\n"
-"    mov.l   @r2,r0\n"
-"    tst     r0,r0\n"
-"    bf      .Lvb_slow\n"
-"    mov.l   @(4,r2),r6\n"
 "    mov.l   .Lvb_tea,r1\n"
 "    mov.l   @r1,r1\n"
+"    mov.l   @r2,r0\n"
+"    tst     r0,r0\n"
+"    bt      .Lvb_an\n"
+"    bra     .Lvb_pg\n"                    /* ANON fast path off: the PAGED regions still are served */
+"    nop\n"
+".Lvb_an:\n"
+"    mov.l   @(4,r2),r6\n"
 "    mov     r2,r3\n"
 "    add     #44,r3\n"
 ".Lvb_rg:\n"
 "    tst     r6,r6\n"
-"    bt      .Lvb_slow\n"
+"    bf      .Lvb_rg1\n"
+"    bra     .Lvb_pg\n"                    /* no ANON region holds va: the PAGED regions */
+"    nop\n"
+".Lvb_rg1:\n"
 "    mov.l   @r3,r4\n"
 "    mov     r1,r5\n"
 "    sub     r4,r5\n"
@@ -2160,6 +2227,83 @@ __asm__(
 ".Lvb_pteh:\n"
 "    .long   0xFF000000\n"
 ".Lvb_hi:\n"
+"    .long   0xFFFF0000\n"
+".Lvb_pg:\n"                            /* PAGED: r1 va */
+"    mov.l   .Lvp_expevt,r0\n"
+"    mov.l   @r0,r0\n"
+"    cmp/eq  #64,r0\n"                   /* 0x040: read / instruction fetch (0x060 write: C path) */
+"    bf      .Lvb_slow\n"
+"    mov.l   .Lvp_fpg,r2\n"
+"    mov.l   @r2,r6\n"                   /* n */
+"    mov     r2,r3\n"
+"    add     #28,r3\n"
+".Lvp_rg:\n"
+"    tst     r6,r6\n"
+"    bt      .Lvb_slow\n"
+"    mov.l   @r3,r4\n"
+"    mov     r1,r5\n"
+"    sub     r4,r5\n"
+"    mov.l   @(4,r3),r4\n"
+"    cmp/hs  r4,r5\n"
+"    bf      .Lvp_in\n"
+"    add     #12,r3\n"
+"    bra     .Lvp_rg\n"
+"    add     #-1,r6\n"
+".Lvp_in:\n"                            /* r2 fpg, r3 region, r5 offset */
+"    shlr16  r5\n"
+"    mov     r5,r0\n"
+"    add     r0,r0\n"
+"    mov.l   @(8,r3),r4\n"
+"    mov.w   @(r0,r4),r7\n"              /* frame index; NONE (0xFFFF) reads as -1 */
+"    cmp/pz  r7\n"
+"    bf      .Lvb_slow\n"                /* not resident: the pager */
+"    mov     r7,r0\n"
+"    shll2   r0\n"
+"    mov     r0,r5\n"
+"    add     r0,r0\n"
+"    add     r5,r0\n"                    /* i * 12 */
+"    mov.l   @(8,r2),r4\n"
+"    add     r0,r4\n"                    /* &fr[i] */
+"    mov     #1,r0\n"
+"    mov.b   r0,@(2,r4)\n"               /* ref = 1 */
+"    mov.l   @(12,r2),r6\n"
+"    mov.l   @r6,r6\n"
+"    mov.l   r6,@(8,r4)\n"               /* ld = tlb_gen */
+"    mov.l   @(4,r2),r4\n"
+"    mov     r7,r0\n"
+"    shll16  r0\n"
+"    add     r0,r4\n"
+"    mov.l   @(20,r2),r6\n"
+"    or      r6,r4\n"                    /* PTEL */
+"    mov.l   .Lvp_pteh,r6\n"
+"    mov.l   @r6,r0\n"
+"    extu.b  r0,r0\n"
+"    mov.l   .Lvp_hi,r5\n"
+"    and     r5,r1\n"
+"    or      r0,r1\n"
+"    mov.l   r1,@r6\n"                   /* PTEH: VPN of the 64 KiB page, ASID kept */
+"    mov.l   r4,@(4,r6)\n"
+"    mov     #0,r0\n"
+"    mov.l   r0,@(52,r6)\n"              /* PTEA */
+"    ldtlb\n"
+"    nop\n"
+"    mov.l   @(16,r2),r6\n"
+"    mov.l   @r6,r0\n"
+"    add     #1,r0\n"
+"    mov.l   r0,@r6\n"                   /* dc_vm_stats.miss_paged_resident++ */
+"    mov.l   @(24,r2),r0\n"
+"    add     #1,r0\n"
+"    mov.l   r0,@(24,r2)\n"              /* dc_vm_fpg.hits++ */
+"    rte\n"
+"    nop\n"
+"    .align 2\n"
+".Lvp_fpg:\n"
+"    .long   _dc_vm_fpg\n"
+".Lvp_expevt:\n"
+"    .long   0xFF000024\n"
+".Lvp_pteh:\n"
+"    .long   0xFF000000\n"
+".Lvp_hi:\n"
 "    .long   0xFFFF0000\n"
 "    .org    0x600\n"                    /* interrupts: as KOS */
 "    nop\n"
@@ -3324,14 +3468,16 @@ int dc_vm_init(void *frame_pool, unsigned nframes) {
     if (((uintptr_t)frame_pool & (DC_VM_FRAME - 1)) || nframes > 256 || (nframes && !frame_pool)) return -1;
     if (inited) {                                        /* later call (e.g. dc_cold after dc_psmem): set the pool only */
         for (unsigned i = 0; i < nfr; i++) if (fr[i].region >= 0) return -1;
-        pool = frame_pool; nfr = nframes; hand = 0;
+        int o = irq_disable();
+        pool = frame_pool; nfr = nframes; hand = 0; vmf_pool();
+        irq_restore(o);
         for (unsigned i = 0; i < nframes; i++) { fr[i].region = -1; fr[i].busy = 0; fr[i].ref = 0; }
         return 0;
     }
     inited = 1;
     if (!(*(volatile uint32_t *)0xFF000010u & 1u))      /* MMUCR.AT off: P0 would hit physical memory untranslated */
         mmu_init_basic();                                /* MMU on, SQ entries wired (62-63); once only (resets KOS static map count) */
-    pool = frame_pool; nfr = nframes; fr = frames; hand = 0;
+    pool = frame_pool; nfr = nframes; fr = frames; hand = 0; vmf_pool();
     for (unsigned i = 0; i < nframes; i++) { fr[i].region = -1; fr[i].busy = 0; fr[i].ref = 0; }
     pager_fpscr = __builtin_sh_get_fpscr();
     int o = irq_disable();
@@ -3374,5 +3520,6 @@ int dc_vm_add_paged(uint32_t va, uint32_t size, dc_vm_fill_fn sync_fill, dc_vm_f
     r->va = va; r->size = np * DC_VM_FRAME; r->kind = K_PAGED; r->pgsz = DC_VM_64K; r->prot = DC_VM_RO; r->cached = 1;
     r->sync_fill = sync_fill; r->thread_fill = thread_fill; r->arg = arg; r->pt = pt;
     nreg++;
+    vmf_add_paged(r);                                    /* resident refills in the TLB-miss vector */
     return 0;
 }

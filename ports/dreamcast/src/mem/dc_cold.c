@@ -179,16 +179,16 @@ static void play_pages(void) {
     printf("%s\n", line);
 }
 
-/* Page copy VRAM <-> frame: n % 256 == 0, both 32-aligned. Per 32-byte line four 64-bit loads, then the four stores
- * descending with pre-decrement (no pointer add between stores). to_ram (VRAM -> P1 frame): movca.l first allocates
- * the destination line in the operand cache without reading RAM (the four stores then overwrite all 32 bytes, the
- * dummy longword included), so no RAM line fetch per line; frame_publish writes the frame back. VRAM destinations
- * are uncached: plain stores. */
-_Static_assert(DC_VM_FRAME % 256 == 0, "vram_copy: whole 256-byte blocks");
+/* Page copies VRAM <-> frame, 64 KiB, both 32-aligned, in 256-byte blocks with interrupts masked (FPSCR.SZ = 1 inside).
+ * Per 32-byte line four 64-bit loads, then the four stores descending with pre-decrement (no pointer add between stores).
+ * Frame -> VRAM (vram_put): VRAM is uncached, plain stores. VRAM -> P1 frame (l2_copy_sum, L2 hits): movca.l first
+ * allocates the destination line in the operand cache without reading RAM (the four stores then overwrite all 32
+ * bytes, the dummy longword included), so no RAM line fetch per line; frame_publish writes the frame back. */
+_Static_assert(DC_VM_FRAME % 256 == 0, "L2 page copies: whole 256-byte blocks");
 static uint32_t l2_sum[L2_MAX];               /* checksum of each slot's page as written (verified on every read back) */
 static uint32_t l2_bad_r, pg_bad, *pg_sum, pg_nsum;   /* pg_sum: COLDSUM.BIN, expected sum per page */
 #include "dc_coldsum.h"                       /* sum64k */
-static void vram_copy(void *dst, const void *src, uint32_t n, int to_ram);
+static void vram_put(void *dst, const void *src);
 /* page pg into slot s. No VRAM read-back (b189: 64 KiB of slow VRAM reads per slot write): the read side checks every
  * copy out of the slot against l2_sum. A .cold page's sum is its COLDSUM.BIN sum: the frame was checked against it when
  * the page came in (disc: cold_fill; L2: l2_get against a slot sum that is this same value), so hashing the frame again
@@ -196,55 +196,69 @@ static void vram_copy(void *dst, const void *src, uint32_t n, int to_ram);
  * since its page-in would have been filed with a matching sum; now its read back fails and the page comes from the disc.
  * Overlay keys (>= the .cold pages) and builds without COLDSUM.BIN keep the sum of the frame. */
 static void l2_write(uint32_t s, uint32_t pg, const void *src) {
-    vram_copy(l2s[s], src, DC_VM_FRAME, 0);
+    vram_put(l2s[s], src);
     l2_sum[s] = pg_sum && pg < pg_nsum ? pg_sum[pg] : sum64k(src);
 }
-static void vram_copy(void *dst, const void *src, uint32_t n, int to_ram) {
+/* L2 hit: VRAM slot -> frame, returning sum64k of the copy (dc_coldsum.h, the same function: a = rotl(a, 1) + w[2i],
+ * b = rotl(b, 3) ^ w[2i+1], a ^ b * 2654435761). The sum is taken per 256-byte block right after that block's copy:
+ * movca.l has just allocated the block's 8 lines in the operand cache, so the hash reads the cache, not a second pass
+ * over the 64 KiB frame in RAM after the copy (2,048 line fills per hit on hardware; the emulator models no cache).
+ * VRAM accesses unchanged (64-bit, uncached P2, 256 bytes per IRQ-masked block). */
+static uint32_t l2_copy_sum(void *dst, const void *src) {
     uint8_t *d = dst; const uint8_t *s = src;
-    while (n) {                                 /* 256-byte blocks with interrupts masked (FPSCR.SZ = 1 inside) */
+    uint32_t a = 0, b = 0;
+    for (uint32_t n = DC_VM_FRAME / 256; n; n--) {
+        const uint32_t *w = (const uint32_t *)d;
         uint32_t k = 256 / 32;
         int old = irq_disable();
-        if (to_ram)
-            __asm__ volatile(
-                "fschg\n"
-                "1:\n\t"
-                "fmov.d @%1+,dr0\n\t"
-                "fmov.d @%1+,dr2\n\t"
-                "fmov.d @%1+,dr4\n\t"
-                "fmov.d @%1+,dr6\n\t"
-                "movca.l r0,@%0\n\t"
-                "add #32,%0\n\t"
-                "fmov.d dr6,@-%0\n\t"
-                "fmov.d dr4,@-%0\n\t"
-                "fmov.d dr2,@-%0\n\t"
-                "fmov.d dr0,@-%0\n\t"
-                "dt %2\n\t"
-                "bf/s 1b\n\t"
-                "add #32,%0\n\t"
-                "fschg\n"
-                : "+r"(d), "+r"(s), "+r"(k) :: "r0", "fr0", "fr1", "fr2", "fr3", "fr4", "fr5", "fr6", "fr7", "memory", "t");
-        else {
-            d += 32;                            /* end of the first line: the stores pre-decrement */
-            __asm__ volatile(
-                "fschg\n"
-                "1:\n\t"
-                "fmov.d @%1+,dr0\n\t"
-                "fmov.d @%1+,dr2\n\t"
-                "fmov.d @%1+,dr4\n\t"
-                "fmov.d @%1+,dr6\n\t"
-                "fmov.d dr6,@-%0\n\t"
-                "fmov.d dr4,@-%0\n\t"
-                "fmov.d dr2,@-%0\n\t"
-                "fmov.d dr0,@-%0\n\t"
-                "dt %2\n\t"
-                "bf/s 1b\n\t"
-                "add #64,%0\n\t"
-                "fschg\n"
-                : "+r"(d), "+r"(s), "+r"(k) :: "fr0", "fr1", "fr2", "fr3", "fr4", "fr5", "fr6", "fr7", "memory", "t");
-            d -= 32;
-        }
+        __asm__ volatile(
+            "fschg\n"
+            "1:\n\t"
+            "fmov.d @%1+,dr0\n\t"
+            "fmov.d @%1+,dr2\n\t"
+            "fmov.d @%1+,dr4\n\t"
+            "fmov.d @%1+,dr6\n\t"
+            "movca.l r0,@%0\n\t"
+            "add #32,%0\n\t"
+            "fmov.d dr6,@-%0\n\t"
+            "fmov.d dr4,@-%0\n\t"
+            "fmov.d dr2,@-%0\n\t"
+            "fmov.d dr0,@-%0\n\t"
+            "dt %2\n\t"
+            "bf/s 1b\n\t"
+            "add #32,%0\n\t"
+            "fschg\n"
+            : "+r"(d), "+r"(s), "+r"(k) :: "r0", "fr0", "fr1", "fr2", "fr3", "fr4", "fr5", "fr6", "fr7", "memory", "t");
         irq_restore(old);
-        n -= 256;
+#pragma GCC unroll 8
+        for (uint32_t i = 0; i < 256 / 8; i++) { uint32_t x = w[2 * i], y = w[2 * i + 1]; a = (a << 1 | a >> 31) + x; b = (b << 3 | b >> 29) ^ y; }
+    }
+    return a ^ (b * 2654435761u);
+}
+static void vram_put(void *dst, const void *src) {
+    uint8_t *d = dst; const uint8_t *s = src;
+    for (uint32_t n = DC_VM_FRAME / 256; n; n--) {
+        uint32_t k = 256 / 32;
+        int old = irq_disable();
+        d += 32;                                /* end of the first line: the stores pre-decrement */
+        __asm__ volatile(
+            "fschg\n"
+            "1:\n\t"
+            "fmov.d @%1+,dr0\n\t"
+            "fmov.d @%1+,dr2\n\t"
+            "fmov.d @%1+,dr4\n\t"
+            "fmov.d @%1+,dr6\n\t"
+            "fmov.d dr6,@-%0\n\t"
+            "fmov.d dr4,@-%0\n\t"
+            "fmov.d dr2,@-%0\n\t"
+            "fmov.d dr0,@-%0\n\t"
+            "dt %2\n\t"
+            "bf/s 1b\n\t"
+            "add #64,%0\n\t"
+            "fschg\n"
+            : "+r"(d), "+r"(s), "+r"(k) :: "fr0", "fr1", "fr2", "fr3", "fr4", "fr5", "fr6", "fr7", "memory", "t");
+        d -= 32;
+        irq_restore(old);
     }
 }
 static void l2_count(void) { if (l2_nv < l2_nv_min) l2_nv_min = l2_nv; if (l2_nv > l2_nv_max) l2_nv_max = l2_nv; }
@@ -339,8 +353,7 @@ static int l2_get(uint32_t pg, void *dst) {
     l2_busy[--s]++;
     irq_restore(old);
     uint64_t t0 = DC_STAT_NS();
-    vram_copy(dst, l2s[s], DC_VM_FRAME, 1);
-    uint32_t got = sum64k(dst);
+    uint32_t got = l2_copy_sum(dst, l2s[s]);
     if (got != l2_sum[s]) {                      /* corrupt copy (row F): drop the slot, the page comes from the disc */
         l2_bad_r++; DC_CRUMB(CR_L2R, 0x10000000u | s << 16 | pg, l2_bad_r);
         old = irq_disable();
@@ -855,6 +868,23 @@ static void *rate_reporter(void *a) {
                    (unsigned long)l2_bad_r, (unsigned long)pg_bad);
             l2_nv_min = l2_nv_max = l2_nv;
             last = n;
+        }
+        {   /* UTLB-miss split of the same 2 s: resident code-page refills (C handler) vs page-ins (frame fills) vs ANON
+             * refills (vector + C) and DIRECT refills; flushes = dc_vm tlb_gen steps (each drops every dynamic entry) */
+            extern uint32_t dc_vm_paged_vector_hits(void) __attribute__((weak));   /* dc_vmem.c: refills served in the vector */
+            static uint32_t lr, la, ld, lg, lp, lv;
+            uint32_t cr = dc_vm_stats.miss_paged_resident, ca = dc_vm_stats.miss_anon, cd = dc_vm_stats.miss_direct, cg = dc_vm_tlb_gen();
+            uint32_t cv = dc_vm_paged_vector_hits ? dc_vm_paged_vector_hits() : 0;
+            if (cr != lr || cg != lg || n != lp) {
+                extern int dc_vm_flush_sites(char *buf, int len) __attribute__((weak));   /* dc_vmem.c: flushes by source line */
+                char fs[96] = "";
+                if (dc_vm_flush_sites) dc_vm_flush_sites(fs, sizeof fs);
+                uint32_t ms = (uint32_t)(t1 - t0) ? (uint32_t)(t1 - t0) : 1;
+                printf("cold: tlb %lu ms: code refills %lu (vector %lu), page-ins %lu, anon refills %lu, direct %lu, flushes %lu%s | dc_vmem.c lines%s\n", (unsigned long)ms,
+                       (unsigned long)(cr - lr), (unsigned long)(cv - lv), (unsigned long)(n - lp), (unsigned long)(ca - la), (unsigned long)(cd - ld),
+                       (unsigned long)(cg - lg), play_on ? " (play)" : "", fs);
+                lr = cr; la = ca; ld = cd; lg = cg; lp = n; lv = cv;
+            }
         }
 #endif
 #ifndef DC_NOSTATS
