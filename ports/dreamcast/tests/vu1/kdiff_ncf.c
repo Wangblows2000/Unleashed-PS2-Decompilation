@@ -67,6 +67,14 @@ int main(void) {
     uint64_t a35 = bench(old_dc_sd_ncf_PI, 35, 2000), a5 = bench(old_dc_sd_ncf_PI, 5, 2000), b35 = bench(dc_sd_ncf_PI, 35, 2000), b5 = bench(dc_sd_ncf_PI, 5, 2000);
     printf("KDIFF: ncf PI ns/vertex old %u new %u | per call old %u new %u\n", (unsigned)((a35 - a5) / (30 * 2000)), (unsigned)((b35 - b5) / (30 * 2000)),
            (unsigned)((a5 * 7 - a35) / (6 * 2000)), (unsigned)((b5 * 7 - b35) / (6 * 2000)));
+    {   /* small batches (the game's strips are short): ns per call, the frame copy of bench() taken off */
+        static ncf_t c __attribute__((aligned(32)));
+        uint64_t t0 = timer_ns_gettime64();
+        for (int i = 0; i < 4000; i++) { c = A; c.n = 3; __asm__ volatile("" : : "r"(&c) : "memory"); }
+        const uint64_t cp = timer_ns_gettime64() - t0;
+        for (int n = 3; n <= 6; n++)
+            printf("KDIFF: ncf PI n %d ns/call old %u new %u\n", n, (unsigned)((bench(old_dc_sd_ncf_PI, n, 4000) - cp) / 4000), (unsigned)((bench(dc_sd_ncf_PI, n, 4000) - cp) / 4000));
+    }
     printf("KDIFF: done\n");
     return 0;
 }

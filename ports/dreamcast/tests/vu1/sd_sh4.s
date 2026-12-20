@@ -843,6 +843,7 @@
 ! T (flag): the Q > ZMIN compare is the last T write before its branch.
 .macro NCFX
 	frchg
+	! SCHED-BEGIN
 	mov.l	@r6+,r0
 	add	#32,r7
 	mov.l	@r6+,r1
@@ -958,10 +959,12 @@
 	movt	r11
 	fmul	fr6,fr13
 	fmul	fr6,fr15
+	! SCHED-END
 	frchg
 .endm
 .macro NCFF
 	fschg
+	! SCHED-BEGIN
 	mov	#84,r0
 	fmov.s	@(r0,r4),fr12
 	mov	r4,r3
@@ -1037,6 +1040,7 @@
 	fmov.s	fr10,@-r1
 	fmov.s	fr5,@-r1
 	fmov.s	fr4,@-r1
+	! SCHED-END
 .endm
 ! the scan of the vertex in fr10 (Q) / fr2 (Z); stubs: NCFSCANX
 .macro NCFSCAN t
