@@ -188,11 +188,15 @@ static uint32_t l2_sum[L2_MAX];               /* checksum of each slot's page as
 static uint32_t l2_bad_r, pg_bad, *pg_sum, pg_nsum;   /* pg_sum: COLDSUM.BIN, expected sum per page */
 #include "dc_coldsum.h"                       /* sum64k */
 static void vram_copy(void *dst, const void *src, uint32_t n, int to_ram);
-/* page into slot s, then read the slot back: a mismatch is a VRAM write fault (breadcrumb row E) */
+/* page pg into slot s. No VRAM read-back (b189: 64 KiB of slow VRAM reads per slot write): the read side checks every
+ * copy out of the slot against l2_sum. A .cold page's sum is its COLDSUM.BIN sum: the frame was checked against it when
+ * the page came in (disc: cold_fill; L2: l2_get against a slot sum that is this same value), so hashing the frame again
+ * here bought nothing (one 64 KiB pass per victim write, slot take-back and boot head page) and a frame damaged in RAM
+ * since its page-in would have been filed with a matching sum; now its read back fails and the page comes from the disc.
+ * Overlay keys (>= the .cold pages) and builds without COLDSUM.BIN keep the sum of the frame. */
 static void l2_write(uint32_t s, uint32_t pg, const void *src) {
     vram_copy(l2s[s], src, DC_VM_FRAME, 0);
-    l2_sum[s] = sum64k(src);         /* b189: no VRAM read-back (64 KiB of slow VRAM reads per slot write); the read side
-                                      * still checks every copy against this sum and COLDSUM.BIN */
+    l2_sum[s] = pg_sum && pg < pg_nsum ? pg_sum[pg] : sum64k(src);
 }
 static void vram_copy(void *dst, const void *src, uint32_t n, int to_ram) {
     uint8_t *d = dst; const uint8_t *s = src;
