@@ -2341,6 +2341,10 @@ static void vertex_kick(uint32_t X, uint32_t Y, uint32_t Z, uint32_t F, int draw
  * does not rebuild the state: the TA header already in the list stays valid. Anything that changes what build_state()
  * would see without a register change (uploads, flips, texture binds, scene switches) sets dirty / resets lserial. */
 #define SETR(R, V) do { uint64_t v_ = (V); if ((uint64_t)(R) != v_) { (R) = v_; dirty = 1; pt_lock = 0; } } while (0)
+static void gs_trxdir(uint64_t v) {   /* TRXDIR write */
+    gs.trxdir = v;
+    if ((v & 3) == 0) xfer_begin(); else { xfer.u = -1; if ((v & 3) == 2) { S.l2l++; l2l_last = gs.bitbltbuf; } }
+}
 static void gs_write(unsigned reg, uint64_t v) {
     int c;
     switch (reg) {
@@ -2377,7 +2381,7 @@ static void gs_write(unsigned reg, uint64_t v) {
     case 0x50: gs.bitbltbuf = v; break;
     case 0x51: gs.trxpos = v; break;
     case 0x52: gs.trxreg = v; break;
-    case 0x53: gs.trxdir = v; if ((v & 3) == 0) xfer_begin(); else { xfer.u = -1; if ((v & 3) == 2) { S.l2l++; l2l_last = gs.bitbltbuf; } } break;
+    case 0x53: gs_trxdir(v); break;
     case 0x54: xfer_feed(&v, 8); break;
     default: break;   /* TEXFLUSH, TEXA/DTHE/COLCLAMP/PABE/FBA, SIGNAL/FINISH/LABEL, MIPTBP: no PVR equivalent */
     }
@@ -3142,8 +3146,44 @@ static __attribute__((noinline)) void gif_front(const uint64_t *p, uint32_t qwc)
 #endif
     if (qwc) gif_stream_full(p, qwc);
 }
+/* The upload header (per texture transfer: an A+D tag of exactly BITBLTBUF, TRXPOS, TRXREG, TRXDIR, no PRE, between
+ * tags, whole inside the packet; then usually the IMAGE tag as the packet's last quadword): gif_front's steps for
+ * these two tags without its frame, the register table and gs_write's switch (b194p Dragon Road: ~3,000 uploads per
+ * second through gif_front, 1.7 us each). gs_write_ad stores the first three registers plainly (gw_reg GWP) and calls
+ * gs_write for TRXDIR (gs_trxdir); an IMAGE tag with no data in the packet only sets the parser (layout, left).
+ * The same for the data packet that follows: the rest of an IMAGE tag's data goes to xfer_feed from here.
+ * Anything else, and whatever follows, goes on as before. */
 void dc_gs_gif_stream(const uint64_t *p, uint32_t qwc) {
     VU_SCLOSE();
+    if (gif.left) {
+        if (gif.flg == 2 && qwc) {   /* the rest of an IMAGE tag's data (gif_front's first step); what follows: its tag loop */
+            const uint32_t left = gif.left, n = left < qwc ? left : qwc;
+            xfer_feed(p, n * 16);
+            gif.left = left - n;
+            if (n == qwc) return;
+            gif_front(p + 2 * n, qwc - n);
+            return;
+        }
+    } else if (qwc >= 5) {
+        const uint32_t *w = (const uint32_t *)p;
+        if ((w[0] & 0x7FFF) == 4 && (w[1] & 0xFC004000u) == 0x10000000u && (w[2] & 15) == 0xE &&
+            (w[6] & 0xFF) == 0x50 && (w[10] & 0xFF) == 0x51 && (w[14] & 0xFF) == 0x52 && (w[18] & 0xFF) == 0x53) {
+            gs.bitbltbuf = p[2]; gs.trxpos = p[4]; gs.trxreg = p[6];
+            gs_trxdir(p[8]);
+            gif.ri = 0;
+            p += 10; qwc -= 5;
+            if (!qwc) return;
+            w += 20;
+            if (qwc == 1 && (w[0] & 0x7FFF) && ((w[1] >> 26) & 3) == 2) {   /* the IMAGE tag, its data in the next packet */
+                const uint64_t t1 = p[1];
+                uint32_t nreg = w[1] >> 28;
+                if (!nreg) nreg = 16;
+                if (t1 != gif.regs || gif.flg != 2 || nreg != gif.nreg) gif_layout(t1, 2, nreg);
+                gif.left = w[0] & 0x7FFF;
+                return;
+            }
+        }
+    }
     if (qwc && gif_front_ok(p, qwc)) gif_front(p, qwc); else gif_stream_full(p, qwc);
 }
 static __attribute__((noinline)) void gif_stream_full(const uint64_t *p, uint32_t qwc) {
