@@ -275,7 +275,11 @@ struct sa_pass : gimple_opt_pass {
  *    A bool read from memory (field, array element, dereference, global; not a local or parameter) is rewritten:
  *    as an operand of !, &&, ||, ?: and the if/while/do/for conditions -> `(unsigned char)byte != 0`; converted to
  *    another integer type -> the raw byte; == / != against a bool constant or another such read -> raw byte compare.
- *    bool-to-bool copies stay as they are (a byte copy in both). */
+ *    bool-to-bool copies stay as they are (a byte copy in both). A call declared to return bool, used as a truth
+ *    value, is tested on the whole register like MW (`!f()` = sltu+xori, `f() && g()` = sltu each; GCC: xor #1 and
+ *    the raw r0): per-file decomp declarations often give bool to functions that return an int or a pointer, which
+ *    the MW caller's code cannot tell apart. Not covered: bool parameters (MW tests the whole argument register,
+ *    GCC the low byte, `tst #255`). */
 static unsigned ms_nshift, ms_nbool;
 static bool ms_bool_mem(tree e) {   /* a non-volatile bool lvalue in memory */
     if (!e || TREE_CODE(TREE_TYPE(e)) != BOOLEAN_TYPE || TREE_THIS_VOLATILE(e)) return false;
@@ -294,9 +298,28 @@ static tree *ms_strip(tree *tp) {   /* through location wrappers, NON_LVALUE_EXP
     return tp;
 }
 static tree ms_byte(tree e) { return build1(VIEW_CONVERT_EXPR, unsigned_char_type_node, e); }
-static void ms_truth(tree *tp) {   /* truth-value use: byte != 0 */
+static tree ms_int_call(tree c) {   /* a bool-returning call -> the same call returning the whole int register, or NULL */
+    if (TREE_CODE(c) != CALL_EXPR || !CALL_EXPR_FN(c) || TREE_CODE(TREE_TYPE(c)) != BOOLEAN_TYPE) return NULL_TREE;
+    tree fn = CALL_EXPR_FN(c), pt = TREE_TYPE(fn);
+    if (!pt || !POINTER_TYPE_P(pt)) return NULL_TREE;
+    tree ft = TREE_TYPE(pt);
+    if (TREE_CODE(ft) != FUNCTION_TYPE && TREE_CODE(ft) != METHOD_TYPE) return NULL_TREE;
+    tree d = get_callee_fndecl(c);
+    if (d && fndecl_built_in_p(d)) return NULL_TREE;
+    tree nt = build_function_type(integer_type_node, TYPE_ARG_TYPES(ft));
+    tree n = copy_node(c);
+    CALL_EXPR_FN(n) = build1(NOP_EXPR, build_pointer_type(nt), fn);
+    TREE_TYPE(n) = integer_type_node;
+    return n;
+}
+static void ms_truth(tree *tp) {   /* truth-value use: byte != 0; a bool call result: register != 0 */
     if (!*tp) return;
     tree *p = ms_strip(tp);
+    if (tree n = ms_int_call(*p)) {
+        *p = build2(NE_EXPR, boolean_type_node, n, integer_zero_node);
+        ms_nbool++;
+        return;
+    }
     if (!ms_bool_mem(*p)) return;
     *p = fold_build2(NE_EXPR, boolean_type_node, ms_byte(*p), build_int_cst(unsigned_char_type_node, 0));
     ms_nbool++;

@@ -1384,7 +1384,8 @@ if CXX and os.path.exists(PLUGIN):
             'u64 shl64(u64 x, u32 n) { return x << n; }  u32 shc(u32 x) { return x >> 3; }\n'
             'int un1(int c) { int x; if (c) x = 5; return x; }  int un2(int c) { int y; return y + c; }\n'
             'enum E { A, B, C }; int en(E e) { switch (e) { case A: return 1; case B: return 2; case C: return 3; } return 81000; }\n'
-            'struct H { unsigned short a, b; int c; }; void sm(H* h) { h->a = 1; h->b = 2; } }\n')
+            'struct H { unsigned short a, b; int c; }; void sm(H* h) { h->a = 1; h->b = 2; }\n'
+            'bool br(int); int bcn(int x) { return !br(x); }  int bca(int x) { return br(x) && br(x + 1); } }\n')
         def ms(extra):
             r = subprocess.run([CXX, '-Os', '-m4-single', '-ml', '-w', '-g0', '-fno-strict-aliasing'] + gamelink.DECOMP_FLAGS + extra
                                + ['-S', 'ms.cpp', '-o', 'ms.s'], capture_output=True, text=True, cwd=tmp)
@@ -1401,6 +1402,8 @@ if CXX and os.path.exists(PLUGIN):
               all('tst' in p0[f] and 'xor\t#1' not in p0[f] for f in ('bnot', 'beqf', 'bcpn', 'bglob')), {f: p0[f] for f in ('bnot', 'beqf', 'bcpn', 'bglob')})
         check('plugin: `b == true` compares the raw byte with 1, `(int)b` is the raw byte, `b && d` is 0/1',
               'cmp/eq\t#1' in p0['beqt'] and 'tst' not in p0['bint'] and p0['band'].count('tst') == 2, (p0['beqt'], p0['bint'], p0['band']))
+        check('plugin: a call declared bool, used as a truth value, tests the whole r0 (`!f()` tst, no xor #1; `f() && g()` 0/1)',
+              'tst' in p0['bcn'] and 'xor\t#1' not in p0['bcn'] and 'xor\t#1' in b0['bcn'] and p0['bca'].count('tst') == 2, (b0['bcn'], p0['bcn'], p0['bca']))
         check('plugin: a bool local is not rewritten (no byte load: always 0/1)', 'mov.b' not in p0['bloc'], p0['bloc'])
         check('plugin: variable shift counts masked like sllv/srlv/srav (& 31; 64-bit & 63), constant shifts untouched',
               all('#31' in p0[f] for f in ('shr', 'sar', 'shl', 'msk')) and '#63' in p0['shl64'] and '#31' not in p0['shc'],
