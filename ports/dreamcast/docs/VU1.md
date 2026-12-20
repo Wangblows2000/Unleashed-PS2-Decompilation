@@ -1487,6 +1487,49 @@ nor dual issue.
   6acba9e3 meshes, FTRV saved 5.8 % (above): exact per-vertex kernels are near their floor. Larger render gains need
   fewer vertices / batches (draw distance, detail) or the non-kernel path, ranked by a DR profile.
 
+### TA output stage: ADC packets in the fused join (2026-12-20, ws-ta; exact)
+- b190p DR profile (106 ms/frame): VU1 output -> TA about 11 ms/frame (ta_iv_run 3.44, vu1n_ta_iv_s 2.54,
+  dc_vu1n_ta_conv 1.46, ta_iv_seq 0.73, bf_note 0.60, dc_vu1n_ta_iv 0.58, ta_run 0.54) + gs_pvr_vu_next 2.83. The
+  programs' backface test marks 37 % of DR's triangles ADC (VU1BF), so most packets carry ADC vertices: the fused join
+  above refused them after its scan, and `ta_iv_run` scanned them again behind an FPSCR switch and `gs_pvr_vu_next`.
+- `ta_iv_fuse_adc` (dc_vu1_native.c): such a packet joins through `gs_pvr_vu_fuse` / `gs_pvr_vu_fuse_done` as well
+  (one scan, ndraw from the F words, no FPSCR switch, no next), then `dc_vu1n_ta_conv` writes its strip runs at `k->d`
+  (fuse checked room for n entries in the chunk, so next would not have grown; the runs grow the pool at a chunk end
+  as after next). No gs_pvr.c change.
+- Test corpora had no ADC triangle (cull sign 0 in mesh_corpus.py's constants): `tests/vu1/vmc_cull.py` makes
+  `<corpus>_bf.vmc` with the cull sign +1 / -1 per mesh (sd.mk rule; dr_bf / corpus_bf / dr_close_bf / corpus_close_bf
+  are in SD_CORPORA). dr_bf, host, 128-entry chunks: fused joins 1,779 -> 14,387 of 14,996.
+- Checks: host sdtest_ta on 11 corpora (8-entry chunks) and the same loop with 128-entry chunks: 0 differing (TA
+  entries, call sequence, registers, memory, counters); ta_iv_eq 0 differing. sdviewta (flycast, game FPSCR, 128-entry
+  chunks): output hash dr d6959ea7, dr_bf 04232ca2, equal before / after; asm == C, sd-off 0.
+- Measured (sdviewta, SDCHK on, ns/v off / C / asm): dr_bf 7032 / 5734 / 5257 -> 6692 / 5446 / 4968; dr (no ADC)
+  6363 / 5055 / 4588 -> 6333 / 5075 / 4608. Real gs_pvr.c: see the next section. Not run: in-game DR.
+
+### TA output stage: lazy unsent prefix, all-ADC packets, census fast path (2026-12-20, ws-ta; exact)
+- Unsent prefix (`k->pfx`, pre == 2: the packet's last vertex is ADC): only `gs_pvr_vu_end` reads it, and a packet
+  joining a strip batch is rarely the batch's last. `ta_conv(.., lazy)` for packets that leave the batch open
+  (`ta_conv_fb`: ta_run / ta_iv_run / ta_iv_fuse_adc on fb_k) keeps the two records (`fb_pv`, 16 words) instead of two
+  C conversions; `fb_end` converts them when that packet still is the last (fb_pfx && pre == 2), with fb_k's
+  constants (fixed per batch) in the caller's FPSCR, as the packet was converted. `dc_vu1n_ta_conv` (public, local k,
+  end at once) stays eager.
+- A packet with ndraw 0 (every vertex from 2 on ADC; dr_bf: 76 % of the ADC packets) skips the colour-table check and
+  the run loop. `bf_note` is inline for the same program as the last packet (`bf_note_prog` otherwise).
+- tests/vu1/ta_stub.c hashes the prefix entries (words 1-7, what gs_pvr.c copies) at end when pre == 2, so the call
+  sequence hash covers them (sdviewta hashes changed: dr_bf 8ca59993, corpus_bf 6430dc2f; dr d6959ea7 has no pre 2).
+- Checks: host sdtest_ta 11 corpora + ta_iv_eq; the previous tree's per-code path against this tree's SD path (8- and
+  128-entry chunks, 4 modes, 11 corpora): 0 differing. sdviewta dr_bf / corpus_bf / dr: hash equal before / after,
+  asm == C, sd-off 0. Real gs_pvr.c, meshview_0d (MV_TACMP, game FPSCR): corpus 114 x 2 meshes, 67,762 entries, 0
+  differing words, zfit / VU1 state equal; with corpus_bf linked as the corpus 54,292 entries and the same result on
+  the tree before ws-ta, after the fused ADC join and after this item.
+- Open (before ws-ta as well, real gs_pvr.c, corpus_bf): direct path vs GS parser differ on mesh 40 (entry count;
+  direct 1 of 2 kicks) and mesh 85 (word 0 of the last entry, direct 4 of 5 kicks): a mesh mixing direct and parser
+  packets with ADC vertices. Not seen without backface ADC.
+- Measured (sdviewta, ns/v off / C / asm): dr_bf 6706 / 5432 / 4952 -> 6576 / 5378 / 4824; corpus_bf 3379 / 3070 /
+  2689 -> 3299 / 3049 / 2662; dr 6344 / 5057 / 4589 -> 6305 / 5095 / 4553. Unrelated code moves shift these by up to
+  ~60 ns/v on flycast (a neutral edit measured +79), so smaller steps are not resolved by the whole-corpus number.
+- Tried, not kept: one converter call per packet over a run list (`vu1n_ta_ivr_*`, exact): dr_bf 4968 -> 4973,
+  corpus_bf 2689 -> 2693. Two or more runs: 10 % of dr_bf's ADC packets, 62 % of corpus_bf's; within the noise above on both.
+
 ### All-behind batches: no empty XGKICK (2026-12-20, ws-render; same TA entries)
 - dc_sd.c `sd_behind` (every vertex behind the w plane, direct TA path on) no longer XGKICKs the library's empty packet
   (tag NLOOP 0), as `sd_near` already did not: the GS parser skips an NLOOP 0 tag before PRE / PRIM, so the kick only

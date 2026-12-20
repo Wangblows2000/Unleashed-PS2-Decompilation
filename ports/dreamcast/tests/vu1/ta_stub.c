@@ -4,7 +4,8 @@
  * (kx 1/16, ky 480/448/16, ofx / ofy the GS offsets), mode 1 (STQ: z = Q, u v = S T / Q), gs_pvr.c's c8 table as c8 and alut, fog on.
  * The pool is one list of 8-entry chunks (gs_pvr_vu_grow every 8 entries); strip batches as gs_pvr.c: next joins a
  * packet with the open batch's tag words (EOL on the open strip), end closes.  ta_stub_hash() = FNV of every committed
- * entry word and the begin / next / end / grow call sequence; ta_stub_win sets the window gs_pvr_vu_window answers. */
+ * entry word and the begin / next / end / grow call sequence (end: nput, ntri, pre, the prefix entries when pre == 2,
+ * the last vertex's words); ta_stub_win sets the window gs_pvr_vu_window answers. */
 #include <stdint.h>
 #include <string.h>
 #include "dc_vu1_ta.h"
@@ -117,6 +118,8 @@ void gs_pvr_vu_end(dc_vu1_ta_t *k, const uint32_t *gif, uint32_t n) {
     ta_stub_calls[5]++;
     used = committed = (uint32_t)(k->d - pool) / 8;
     seq(0xE0); seq(k->nput); seq(k->ntri); seq(k->pre);
+    if (!k->fan && k->pre == 2)                  /* the unsent prefix gs_pvr.c takes its strip history from (words 1-7) */
+        for (int j = 0; j < 2; j++) for (int i = 1; i < 8; i++) seq(k->pfx[j][i]);
     open_last = !k->fan && k->pre == 3 ? k->last : NULL;
     const uint32_t *w = gif + 12 * (n - 1);     /* the GS registers from the last vertex */
     for (int i = 0; i < 12; i++) seq(w[i]);

@@ -7,7 +7,8 @@
 include tests/vu1/Makefile
 .DEFAULT_GOAL := sdtest
 SD_CORPORA ?= $(wildcard $(B)/meshes/corpus.vmc $(B)/meshes/corpus_close.vmc $(B)/meshes/dr.vmc $(B)/meshes/dr_close.vmc \
-  $(B)/meshes/corpus_nc.vmc $(B)/meshes/corpus_em.vmc $(B)/meshes/corpus_turn.vmc)
+  $(B)/meshes/corpus_nc.vmc $(B)/meshes/corpus_em.vmc $(B)/meshes/corpus_turn.vmc \
+  $(B)/meshes/dr_bf.vmc $(B)/meshes/corpus_bf.vmc $(B)/meshes/dr_close_bf.vmc $(B)/meshes/corpus_close_bf.vmc)
 SDDEP := $(VU1_SRC)/dc_vu1.h $(VU1_SRC)/dc_vu1_rt.h $(VU1_SRC)/dc_sd.h $(VU1_SRC)/dc_vu1_ta.h
 # the corpus models in render state 0x2000 (no-clip programs 6acba9e3 / db955cfa / fa46111f, dc_vu1_native2.c) and
 # 0x10 (environment-mapped 61ab6261): make -f tests/vu1/sd.mk build-vu1/meshes/corpus_nc.vmc build-vu1/meshes/corpus_em.vmc
@@ -18,6 +19,10 @@ $(B)/meshes/corpus_nc.vmc: tests/vu1/mesh_corpus.py $(addprefix $(U)/,$(MESH_MOD
 $(B)/meshes/corpus_em.vmc: tests/vu1/mesh_corpus.py $(addprefix $(U)/,$(MESH_MODELS))
 	@mkdir -p $(B)/meshes
 	$(PY) tests/vu1/mesh_corpus.py $@ --state 0x10 $(MESH_MODELS)
+# the programs' backface test on (ADC triangles: strip runs in the TA paths; tests/vu1/vmc_cull.py):
+#   make -f tests/vu1/sd.mk build-vu1/meshes/dr_bf.vmc build-vu1/meshes/corpus_bf.vmc build-vu1/meshes/dr_close_bf.vmc build-vu1/meshes/corpus_close_bf.vmc
+$(B)/meshes/%_bf.vmc: tests/vu1/vmc_cull.py $(B)/meshes/%.vmc
+	$(PY) tests/vu1/vmc_cull.py $(B)/meshes/$*.vmc $@
 # the camera turned from the models: most batches behind it (the library's all-behind exit, sd_behind), the rest
 # crossing the near plane
 $(B)/meshes/corpus_turn.vmc: tests/vu1/mesh_corpus.py $(addprefix $(U)/,$(MESH_MODELS))
