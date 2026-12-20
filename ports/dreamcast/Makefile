@@ -262,6 +262,7 @@ GAME_WRAPS += func_00636AB0
 GAME_WRAPS += func_0053FD00
 GAME_WRAPS += func_00523640 func_005327C0 func_00532C40 func_00523900 func_0052BEB0 func_00532A40 func_00532F30 func_005239A0 func_0052CA90 func_005339B0   # dc_meshcull.c: NN rigid mesh-set cull (docs/VU1.md "Mesh-set cull")
 GAME_WRAPS += func_00523060 func_0052CF60   # dc_nnmesh.c: the draw leaves register the mesh packet they REF (docs/VU1.md "NN mesh registry"; hooks A-D in dc_ps2hw.c / dc_vu1.c / dc_sd.c / dc_heaprel.c / dc_heapcfg.c)
+GAME_WRAPS += func_0052C660
 GAME_WRAPS += $(if $(SQCHECK),func_0014B650 func_0014B7D0 func_00122000 func_0030A0C0 func_0030A2B0 func_00308580 func_0013EAD0)
 # Variables gamelink (or mips2c under it) reads: only these re-run it. A new variable that reaches gamelink, exported
 # ones included, goes here too. DIAG/WATCH/SQCHECK/FPUDETECT/DBGRING/WDDUMP/PAD change platform objects and the link
