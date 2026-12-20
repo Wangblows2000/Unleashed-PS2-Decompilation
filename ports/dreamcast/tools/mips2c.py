@@ -1934,8 +1934,11 @@ extern "C" void dc_hw_w128(u32, u64, u64); extern "C" u32 dc_hw_r8(u32); extern 
 extern "C" u64 dc_hw_r64(u32); extern "C" u64 dc_hw_r128(u32, u64 *);   /* PS2 hardware registers (dc_ps2hw.c) */
 extern "C" volatile u32 dc_mips_argsp;   /* caller sp at the last translated call (stack args, dc_mips_rt.c) */
 extern "C" volatile u32 dc_trace[32]; extern "C" volatile u32 dc_trace_i;   /* debug entry trace */   /* PS2 code address -> SH-4 function (dc_mips_rt.c) */
+/* ldl (little-endian EE): memory [ea & ~7 .. ea] -> the n + 1 most-significant bytes of r, the 7 - n low bytes kept (PCSX2
+ * LDL_MASK); ldr: [ea .. (ea | 7)] -> the 8 - n low bytes, the n high bytes kept. An ldl 7(x) / ldr 0(x) pair defines all
+ * 8 bytes (argmask PAIR). ULD_L kept the n + 1 low bytes until 2026-12-20: a pair at x & 7 = 5..7 ORed old bytes in. */
 #define ULD_L(r, ea) do { u32 b_ = (ea) & ~7u; u32 n_ = (ea) & 7u; u64 w_ = *(u64*)b_; \\
-    r = n_ == 7 ? w_ : (r & ((1ull << ((n_ + 1) * 8)) - 1)) | (w_ << ((7 - n_) * 8)); } while (0)
+    r = n_ == 7 ? w_ : (r & ((1ull << ((7 - n_) * 8)) - 1)) | (w_ << ((7 - n_) * 8)); } while (0)
 #define ULD_R(r, ea) do { u32 b_ = (ea) & ~7u; u32 n_ = (ea) & 7u; u64 w_ = *(u64*)b_; \\
     r = n_ == 0 ? w_ : (r & ~((~0ull) >> (n_ * 8))) | (w_ >> (n_ * 8)); } while (0)
 ''' + PTMF_DECL

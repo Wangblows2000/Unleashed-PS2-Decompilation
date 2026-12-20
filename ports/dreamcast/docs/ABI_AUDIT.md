@@ -2483,3 +2483,17 @@ Tests.
   M2CDIFF_MAYDEF=<may-def file> records only what the callee's column 3 reads (64-bit slots mapped through VIEW
   column 5). 308-unit sample, LAZYP off, 100 seeds, view = fixed column 3: may-def rule vs c9e9baf1 E1: 47
   functions, 1,403 mismatches (FAIL); vs this fix: 17 functions, 1,064 byte-exact runs, 0 mismatches (PASS).
+
+## 44. Unaligned doubleword loads (`tools/mips2c.py` ULD_L, 2026-12-20)
+
+Defect: mips2c's `ldl` macro kept the n + 1 low bytes of the old register (n = ea & 7). The EE (PCSX2 `LDL_MASK`) keeps
+the 7 - n low bytes. The two agree only at n = 3 and n = 7. A lone `ldl` was wrong at the other six offsets. The usual
+`ldl 7(x)` / `ldr 0(x)` pair was wrong when x & 7 = 5, 6 or 7, where the old register's bytes were ORed into the result.
+argmask PAIR, E1 and E2 treat the pair as a definition, so they did not pass the old register. In the game the result
+was the unaligned doubleword ORed with whatever the register held before. Found because tests/asm_c/test_drawsub.sh
+00518590 (quaternion `ldl` / `ldr` at any byte offset) failed with a count that varied by how the process was started:
+the translation read the host's uninitialised argument registers t0 / t1.
+Fix: keep the 7 - n low bytes. Tests: test_rules 14a checks ULD_L / ULD_R against byte-level LDL / LDR, lone at 40
+addresses and as pairs at every alignment with a nonzero old register (old macro: 30 lone and 36 pair failures).
+test_drawsub calls the translation with the full signature and poison in a3 / t0-t3: the old macro fails
+deterministically (3,253 mismatches) and the fix passes (0).

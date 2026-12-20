@@ -716,6 +716,52 @@ if os.path.exists(vpy):
 else: print('info argmask: ~/src/venv/bin/python (rabbitizer) missing, section 14 skipped')
 shutil.rmtree(tmp, ignore_errors=True)
 
+# 14a. unaligned doubleword loads (mips2c PRELUDE ULD_L / ULD_R) == byte-level MIPS LDL / LDR (little-endian EE), lone and
+# as the ldl 7(x) / ldr 0(x) pair at every alignment, with a nonzero old register (the pair must not read it: argmask
+# PAIR, E1/E2 do not pass it). ULD_L kept the n + 1 low bytes (PCSX2 LDL_MASK: 7 - n): pairs at x & 7 = 5..7 ORed old
+# bytes in, and the translation read the uninitialised argument register (tests/asm_c/test_drawsub.sh 00518590).
+ULD_SRC = r"""
+#include <stdio.h>
+#include <stdint.h>
+#include <string.h>
+typedef uint32_t u32; typedef uint64_t u64;
+static uint8_t m_[96] __attribute__((aligned(8)));
+#define MEMBASE ((uintptr_t)m_)
+@MACROS@
+static u64 ref_l(u64 r, u32 ea) { u32 n = ea & 7, b = ea & ~7u; uint8_t x[8]; memcpy(x, &r, 8); for (u32 k = 0; k <= n; k++) x[7 - n + k] = m_[b + k]; memcpy(&r, x, 8); return r; }
+static u64 ref_r(u64 r, u32 ea) { u32 n = ea & 7; uint8_t x[8]; memcpy(x, &r, 8); for (u32 k = 0; k < 8 - n; k++) x[k] = m_[ea + k]; memcpy(&r, x, 8); return r; }
+int main(void) {
+    int bl = 0, br = 0, bp = 0;
+    for (int i = 0; i < 96; i++) m_[i] = (uint8_t)(0x31 + 7 * i);
+    for (u32 ea = 8; ea < 48; ea++) {
+        const u64 o = 0xA1B2C3D4E5F60718ull; u64 r = o, q = o;
+        ULD_L(r, ea); ULD_R(q, ea);
+        bl += r != ref_l(o, ea); br += q != ref_r(o, ea);
+    }
+    for (u32 a = 8; a < 40; a++) {
+        u64 want; memcpy(&want, m_ + a, 8);
+        u64 r = 0xA1B2C3D4E5F60718ull; ULD_L(r, a + 7); ULD_R(r, a); bp += r != want;
+        r = ~0ull; ULD_R(r, a); ULD_L(r, a + 7); bp += r != want;
+    }
+    printf("%d %d %d\n", bl, br, bp);
+    return 0;
+}
+"""
+cc_ = shutil.which('cc') or shutil.which('gcc')
+if cc_:
+    mac = re.findall(r'#define ULD_[LR]\(r, ea\).*?while \(0\)', mips2c.PRELUDE, re.S)
+    tmp = tempfile.mkdtemp()
+    try:
+        src = ULD_SRC.replace('@MACROS@', '\n'.join(m.replace('*(u64*)b_', '*(u64*)(MEMBASE + b_)') for m in mac))
+        open(os.path.join(tmp, 'u.c'), 'w').write(src)
+        r = subprocess.run([cc_, '-O1', '-w', '-o', os.path.join(tmp, 'u'), os.path.join(tmp, 'u.c')], capture_output=True, text=True)
+        out = subprocess.run([os.path.join(tmp, 'u')], capture_output=True, text=True).stdout.split() if not r.returncode else r.stderr[-300:]
+        check('mips2c ULD_L / ULD_R == byte-level LDL / LDR (40 addresses each), ldl/ldr pairs at every alignment ignore the old register',
+              len(mac) == 2 and out == ['0', '0', '0'], (len(mac), out))
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+else: print('skip ULD test (no host cc)')
+
 # 14b. ARGMASK_FIXED warm start from a seeded build/game (gamelink.argmask_fixed_next): a tree seeded with another tree's
 # argmask_fixed.txt holds foreign rows (X: a function this link translates) and narrow rows of its own natives. Each
 # pass = the real argmask on a synthetic chain A -> B -> C -> D -> X (natives A-D forward a0-a2 unread, X reads them;
