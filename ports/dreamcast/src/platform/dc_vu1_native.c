@@ -111,6 +111,7 @@ int vu1n_p3_L(vu1n_p3_t *a); int vu1n_p3_LI(vu1n_p3_t *a); int vu1n_p3_S(vu1n_p3
 int vu1n_p3k_L(vu1n_p3_t *a); int vu1n_p3k_LI(vu1n_p3_t *a); int vu1n_p3k_S(vu1n_p3_t *a);
 /* batch_k's pass 3 into the compact records (out = the first record's C word, 32 B / record) */
 int vu1n_p3v_L(vu1n_p3_t *a); int vu1n_p3v_LI(vu1n_p3_t *a); int vu1n_p3v_S(vu1n_p3_t *a);
+/* vu1n_p3kv_S: K3 and the skin records 8-byte aligned (FMOV pairs; reads rec N[0..2] and P[0]) */
 int vu1n_p3kv_L(vu1n_p3_t *a); int vu1n_p3kv_LI(vu1n_p3_t *a); int vu1n_p3kv_S(vu1n_p3_t *a);
 #if DC_VU1N_FTRV
 #define P2FN(v) vu1n_p2f_##v

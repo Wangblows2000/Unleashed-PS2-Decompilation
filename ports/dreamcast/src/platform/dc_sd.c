@@ -81,7 +81,7 @@ typedef struct {
     const float *K; const uint32_t *pos, *uv; dc_vq_t *out; uint32_t n; const uint32_t *col; uint32_t pad[2];
     float h[8];                       /* a0 a1 a2 b0 b1 b2 cs q, in and out */
 } dc_sd_p2_t;
-/* dc_sd_p2_PIv / Pv: K and out must be 8-byte aligned (FMOV pairs); pos / uv / col may be 4-byte aligned */
+/* dc_sd_p2_PI / P / PIv / Pv: K and out must be 8-byte aligned (FMOV pairs); pos / uv / col may be 4-byte aligned */
 void dc_sd_p2_PI(dc_sd_p2_t *a); void dc_sd_p2_P(dc_sd_p2_t *a); void dc_sd_p2_PIv(dc_sd_p2_t *a); void dc_sd_p2_Pv(dc_sd_p2_t *a);
 #ifdef DC_SD_TEST
 int dc_sd_use_c;                      /* tests (SH-4 asm vs C): the C pass */
