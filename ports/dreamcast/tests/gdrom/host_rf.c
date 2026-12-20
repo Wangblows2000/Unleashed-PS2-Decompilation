@@ -2,8 +2,9 @@
  * block, extracted by tests/gdrom/rf_extract.py into build-gdrom/rf_extract.inc) over a real ONEPS2.AFS file: every
  * 64 KiB page of every compressed entry without SKIP segments (as dc_vmem asks for it: aligned, in order, so the
  * segment-index cache hits), plus unaligned pages in random order (cache misses, the stream that starts before the
- * page), each compared with the whole-entry read of the ADXF reader (zero past the raw size).
- * usage: host_rf AFS [unaligned pages per entry (default 3)] */
+ * page), each compared with the whole-entry read of the ADXF reader (zero past the raw size). As on the DC, the whole
+ * read of a DCZ2/4 entry prefills the segment-index cache (rf_tc_prefill) unless the third argument is 0.
+ * usage: host_rf AFS [unaligned pages per entry (default 3)] [prefill (default 1)] */
 #define ADXF_DC_ASYNC_API
 #include "cri_adxf_dc.h"
 #include "dc_inflate.h"
@@ -30,7 +31,7 @@ static uint32_t rd32(const unsigned char *b) { return b[0] | (b[1] << 8) | (b[2]
 int main(int argc, char **argv) {
     static uint8_t t1[RF_ISCT * ADXF_SCT_SIZE + 4096] __attribute__((aligned(32))), t2[RF_PAGE + sizeof(dc_inflate_ctx)] __attribute__((aligned(32))),
                    page[RF_PAGE + 64];
-    int n, i, fail = 0, per = argc > 2 ? atoi(argv[2]) : 3;
+    int n, i, fail = 0, per = argc > 2 ? atoi(argv[2]) : 3, prefill = argc > 3 ? atoi(argv[3]) : 1;
     unsigned long pages = 0, una = 0, skipped = 0, ent = 0;
     unsigned seed = 777;
     uint64_t t_rf = 0;
@@ -40,7 +41,7 @@ int main(int argc, char **argv) {
     n = ADXF_GetPtNumFiles(0);
     for (i = 0; i < n; i++) {
         uint8_t hdr[2048], *whole;
-        uint32_t off, kind, raw, sa, ns, k;
+        uint32_t off, kind, raw, sa, ns, k, nrow = 0, *rows = 0;
         int nsct, nb;
         ADXF f;
         fseek(g_afs, 8 + 8 * i, SEEK_SET);
@@ -53,18 +54,20 @@ int main(int argc, char **argv) {
         else if (!memcmp(hdr, "DCZ2", 4) || !memcmp(hdr, "DCZ4", 4)) kind = RF_DCZ2;
         else continue;                                   /* raw entries: plain sector reads, codec-independent */
         if (kind == RF_DCZ2) {                           /* SKIP entries are never noted as file-backed (finish) */
-            uint32_t nrow = rd32(hdr + 8), *rows = malloc(16 * nrow), sk = 0;
+            uint32_t sk = 0;
+            nrow = rd32(hdr + 8); rows = malloc(16 * nrow);
             fseek(g_afs, off + 16, SEEK_SET);
             if (fread(rows, 16, nrow, g_afs) != nrow) return 2;
             for (k = 0; k < nrow; k++) sk |= rows[4 * k + 2] == 0xFFFFFFFFu;
-            free(rows);
-            if (sk) { skipped++; continue; }
+            if (sk) { free(rows); skipped++; continue; }
         }
         raw = rd32(hdr + 4); sa = off / 2048; ns = (raw + RF_PAGE - 1) / RF_PAGE;
         f = ADXF_OpenAfs(0, i); nsct = ADXF_GetFsizeSct(f); nb = ADXF_GetFsizeByte(f);
         whole = calloc(1, (size_t)ns * RF_PAGE + 2 * RF_PAGE);
-        if ((uint32_t)nb != raw || ADXF_ReadNw(f, nsct, whole) != nsct) { printf("FAIL whole %d\n", i); fail++; ADXF_Close(f); free(whole); continue; }
+        if ((uint32_t)nb != raw || ADXF_ReadNw(f, nsct, whole) != nsct) { printf("FAIL whole %d\n", i); fail++; ADXF_Close(f); free(whole); free(rows); rows = 0; continue; }
         ADXF_Close(f);
+        if (rows && prefill) rf_tc_prefill(sa, kind << 30, raw, (const uint8_t *)rows, nrow, hdr[3] == '4');
+        free(rows); rows = 0;
         memset(whole + raw, 0, (size_t)ns * RF_PAGE + 2 * RF_PAGE - raw);
         ent++;
         for (k = 0; k < ns + per; k++) {
@@ -82,7 +85,7 @@ int main(int argc, char **argv) {
         }
         free(whole);
     }
-    printf("host_rf: %lu entries, %lu pages (%lu unaligned), %lu SKIP entries left out, %lu disc commands, %.2f s, %d failures\n",
-           ent, pages, una, skipped, g_cmds, t_rf / 1e6, fail);
+    printf("host_rf: %lu entries, %lu pages (%lu unaligned), %lu SKIP entries left out, %lu disc commands (%lu index misses%s), %.2f s, %d failures\n",
+           ent, pages, una, skipped, g_cmds, (unsigned long)rfs.tmiss, prefill ? ", prefilled" : "", t_rf / 1e6, fail);
     return fail != 0;
 }
