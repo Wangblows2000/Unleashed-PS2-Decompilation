@@ -12,7 +12,7 @@
  *    3. not vacuous: for those matrices, a sphere outside by more than the margin is culled.
  *    4. not culled: orthographic, non-standard projection, radius 0 / negative / NaN / Inf, rectangle not containing
  *       the centre; a camera word changed behind the cache is seen.
- * B. loops. The translated func_00523640 / 0x5327C0 / 0x532C40 with the real per-mesh reset (0x523900 / 0x52BEB0)
+ * B. loops. The translated func_00523640 / 0x5327C0 / 0x532C40 / 0x52C660 with the real per-mesh reset (0x523900 / 0x52BEB0)
  *    and recording stubs for the callees. Run W = wrapped loop; run R = the ORIGINAL loop with node status bit 0 set
  *    for exactly the mesh sets the cull takes (one node per mesh set). Compared: call logs, the globals pages, v0.
  *    So a culled mesh set is the game's hidden-node path, and nothing else differs. Covered: node status list or
@@ -69,6 +69,7 @@ void *mips_resolve_w(u32 a, u32, u32, u32) { printf("indirect call %08x\n", a); 
 u32 func_00523640(FA); u32 __real_func_00523640(FA);
 u32 func_005327C0(FA); u32 __real_func_005327C0(FA);
 u32 func_00532C40(FA); u32 __real_func_00532C40(FA);
+u32 func_0052C660(FA); u32 __real_func_0052C660(FA);
 u32 func_00532A40(FA); u32 __real_func_00532A40(FA);
 u32 func_00532F30(FA); u32 __real_func_00532F30(FA);
 u32 func_00523900(u32, u32);
@@ -296,6 +297,7 @@ u32 func_0052F940(u32 a0, u32 a1) { return draw(8, a0, a1); }
 u32 func_0052CF60(u32 a0) { return draw(9, a0, 0); }
 u32 func_0052C140(u32 a0, u32 a1, u32 a2, u32 a3) { return draw(10, a0, a1 ^ mh(a2) ^ a3 * 3u); }
 u32 func_0052C090(void) { logc(11); return 0; }
+u32 func_00536420(u32 a0) { logc(17, a0); return 0; }
 u32 func_005371C0(u32 a0, u32 a1) { logc(13, a0, a1); return 0; }
 u32 func_00523B80(void) { logc(14); return 0; }
 u32 func_0051E810(void) { logc(15); return 0; }
@@ -311,9 +313,10 @@ static u32 c_n, c_qwc;
 static long b_cases, b_sets, b_culled, b_hidden, b_prim, b_repeat;
 static void loop_tests(void) {
     typedef u32 (*LF)(FA);
-    static const LF wrapf[3] = { func_00523640, func_005327C0, func_00532C40 }, realf[3] = { __real_func_00523640, __real_func_005327C0, __real_func_00532C40 };
+    static const LF wrapf[4] = { func_00523640, func_005327C0, func_00532C40, func_0052C660 },
+                    realf[4] = { __real_func_00523640, __real_func_005327C0, __real_func_00532C40, __real_func_0052C660 };
     for (u32 it = 0; it < 60000; it++) {
-        const u32 which = it % 3;
+        const u32 which = it % 4, palette = which == 0 || which == 3;
         seed_case = it;
         /* camera */
         Cam c = cam_rand(); c.zn = 1.0; c.zf = lrange(200.0, 5000.0);
@@ -342,7 +345,7 @@ static void loop_tests(void) {
         const u32 mtx1 = PAL + 0x40 * (rnd() % 16);
         for (u32 i = 0; i < nset; i++) {
             const u32 ms = MSETS + 0x24 * i, mi = rnd() % 16, vi = i;
-            const u32 mx = which == 0 ? PAL + 0x40 * mi : mtx1;
+            const u32 mx = palette ? PAL + 0x40 * mi : mtx1;
             /* centre: a view-space point around the frustum, pulled back through the matrix (affine inverse by solve) */
             double fm[16]; for (int k = 0; k < 16; k++) fm[k] = MF(mx + 4 * k);
             const double d = lrange(0.3, c.zf * 1.6) * (rnd() % 5 == 0 ? -1.0 : 1.0);
@@ -369,7 +372,7 @@ static void loop_tests(void) {
             if (!(st[i] & 1) && !pred[i]) { c_n++; c_qwc += M32(VTXD + 0x20 * vi + 4); }
             b_sets++; b_culled += pred[i]; b_hidden += st[i] & 1; b_prim += (vfl[i] & 0x00FF0000u) != 0;
         }
-        const u32 a2 = which == 0 ? PAL : mtx1;
+        const u32 a2 = palette ? PAL : mtx1;
         snap(snap0);
         const struct dc_meshcull_stats s0 = dc_meshcull_st;
         /* W: the wrapped loop */

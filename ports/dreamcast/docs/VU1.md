@@ -1660,6 +1660,11 @@ nor dual issue.
   0x5339B0 carry. Counting wraps of func_005239A0 / func_0052CA90 / func_005339B0 (calls, mesh sets of their objects;
   `meshcull: other object draws` line; `GAME_WRAPS += func_005239A0 func_0052CA90 func_005339B0`, inert without)
   decide it at the next PROF run.
+- Prepared for 0x52CA90: its rigid loop func_0052C660 (palette, reset 0x52BEB0, same loop state) is wrapped like
+  0x523640 (`GAME_WRAPS += func_0052C660`, inert without; th-meshcull runs it with the other three loops, wrapped ==
+  original with the culled nodes hidden). Its skinned loop 0x52C2E0 stays. The instanced 0x533680 (0x5339B0) needs
+  another hook, not built: its per-instance reset func_00533220 (status; non-zero skips the instance) with the
+  instance matrix D_0089C898 the loop stores just before, i.e. a cull per (mesh set, instance).
 - Census for a native NN draw path (dc_meshcull.c `mc_census`): the mesh sets the three loops keep, per class (loop,
   vertex-list type, vertex-list flags, first VIF word), with their packet quadwords; `meshcull: kept class ...` lines
   in PROF windows. Disc data (all stg* models, 29,785 mesh sets, 10.2 M qw): rigid with vertex flags 0xA (prelit

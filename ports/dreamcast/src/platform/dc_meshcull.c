@@ -7,6 +7,7 @@
  *   func_00523640 (obj, subobj, matrix palette, node status)   from func_005239A0: M = palette[meshset.matrix]
  *   func_005327C0 (obj, subobj, matrix, node status)           from func_00532A40: M = the one matrix
  *   func_00532C40 (obj, subobj, matrix, node status)           from func_00532F30 (CStageChip, flags 0x60): same
+ *   func_0052C660 (obj, subobj, matrix palette, node status)   from func_0052CA90: M = palette[meshset.matrix]
  * Each iteration stores the mesh-set index in D_0089C884 and its node in D_0089C880, then calls the per-mesh reset
  * func_00523900 (status, subobj flags) (func_0052BEB0 in 0x532C40); a non-zero result (node status bit 0: the node
  * is hidden / clipped) skips the mesh set: no material setup, no matrix upload, no packet. The vertices are drawn
@@ -33,8 +34,8 @@
  * a non-standard projection, radius <= 0 or not finite, a repeat pass (D_0089C8AC), vertex lists with a primitive
  * list (flags & 0xFF0000: func_0052F940), and any call that does not match the loop state (index, node, sub-object
  * flags, D_0089C894 / D_0089C888 of the enclosing draw). Skinned sub-objects (0x5233A0), instanced draws (0x533680)
- * and the palette variants of 0x52CA90 are not wrapped.
- * Loop kinds in the report: 1 = 0x523640 / 0x5327C0 (reset 0x523900), 2 = 0x532C40 (reset 0x52BEB0).
+ * and 0x52CA90's skinned loop 0x52C2E0 are not wrapped.
+ * Loop kinds in the report: 1 = 0x523640 / 0x5327C0 (reset 0x523900), 2 = 0x532C40 / 0x52C660 (reset 0x52BEB0).
  * Mesh-set spheres checked against every vertex of the disc's 8,362 .sno models: 37,797 rigid mesh sets, none outside
  * (tests/asm_c/meshcull_bounds.py).
  * The backend's depth fit sees fewer off-screen vertices (it can only get tighter). */
@@ -230,6 +231,7 @@ static int mc_decide(uint32_t fl) {
 uint32_t __real_func_00523640(MC_ARGS) __attribute__((weak));
 uint32_t __real_func_005327C0(MC_ARGS) __attribute__((weak));
 uint32_t __real_func_00532C40(MC_ARGS) __attribute__((weak));
+uint32_t __real_func_0052C660(MC_ARGS) __attribute__((weak));
 uint32_t __real_func_00523900(uint32_t st, uint32_t fl) __attribute__((weak));
 uint32_t __real_func_0052BEB0(uint32_t st, uint32_t fl) __attribute__((weak));
 
@@ -245,6 +247,7 @@ uint32_t __wrap_##name(MC_ARGS) { \
 MC_LOOP(func_00523640, 1, 1)
 MC_LOOP(func_005327C0, 1, 0)
 MC_LOOP(func_00532C40, 2, 0)
+MC_LOOP(func_0052C660, 2, 1)   /* the rigid loop of func_0052CA90: palette, reset 0x52BEB0 */
 
 uint32_t __wrap_func_00523900(uint32_t st, uint32_t fl) {
     if (mc_kind == 1 && !(st & 1u) && mc_decide(fl)) st |= 1u;   /* the hidden-node path of the original */
@@ -316,7 +319,9 @@ uint32_t __wrap_func_005239A0(MC_ARGS) { mc_count(0, a0); return __real_func_005
 uint32_t __wrap_func_0052CA90(MC_ARGS) { mc_count(1, a0); return __real_func_0052CA90(MC_PASS); }
 uint32_t __wrap_func_005339B0(MC_ARGS) { mc_count(2, a0); return __real_func_005339B0(MC_PASS); }
 
+void dc_nnmesh_report(void) __attribute__((weak));   /* src/platform/dc_nnmesh.c: the "nnmesh:" line */
 void dc_meshcull_report(void) {   /* PROF windows, after the "gamecut:" line (src/platform/dc_gamecut.c) */
+    if (dc_nnmesh_report) dc_nnmesh_report();
     const struct dc_meshcull_stats *s = &dc_meshcull_st;
     printf("meshcull: %lu mesh sets tested, culled %lu near, %lu far, %lu side; not tested: %lu no camera, %lu loop "
            "state mismatch; one-matrix object draws %lu, skipped whole %lu\n", (unsigned long)s->tested,
