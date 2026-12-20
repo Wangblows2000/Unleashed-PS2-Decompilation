@@ -97,6 +97,23 @@ void gs_pvr_vu_end(dc_vu1_ta_t *k, const uint32_t *gif, uint32_t n);   /* gif: f
  * last vertex's 12 words (gif + 12 (n - 1)): when the packet may be gone from VU memory at the close, pass a copy of
  * those words with n = 1. */
 int gs_pvr_vu_next(const uint32_t *tag, dc_vu1_ta_t *k);
+/* Fused strip packets (DC_VU1_TA_FUSE; dc_vu1_native2.c nc_fuse): a kernel that writes a joined strip packet's TA
+ * entries in its own vertex loop, before the packet's scan (npos .. amin) exists.  Only the common join: the open
+ * strip batch (begin / next returned 1 for k), the same tag words, a clean on-target STQ state (mode 1 / 2) whose list
+ * header is in the segment, and the packet's n entries fitting the list's current pool chunk.
+ *   gs_pvr_vu_fuse(tag, k)      NULL = not this way (nothing changed but the batch's entries so far being committed,
+ *                               as next does first: the kernel takes the usual path, whose next / begin decide);
+ *                               else the entry pointer d (= k->d): the kernel writes n entries there (dc_vu1_ta.h
+ *                               words, one per vertex: no ADC in the packet) and sets k's scan fields;
+ *   gs_pvr_vu_fuse_done(k, n)   the checks next makes on the scan (alpha minimum, depth-fit hazard): 0 = refused,
+ *                               nothing changed (the n entries are not committed; k's scan fields are scratch): the
+ *                               usual path redoes the packet; 1 = joined as by next (the previous packet's open strip
+ *                               closed, the fit extremes merged): the kernel then sets k->d += 8 n, last, pre = 3 and
+ *                               adds nput / ntri as dc_vu1n_ta_conv does.
+ * The result equals next + dc_vu1n_ta_conv for that packet (tests/vu1 sdtest_ta, sdviewta). */
+#define DC_VU1_TA_FUSE 1
+uint32_t *gs_pvr_vu_fuse(const uint32_t *tag, dc_vu1_ta_t *k);
+int gs_pvr_vu_fuse_done(dc_vu1_ta_t *k, uint32_t n);
 #ifdef DC_VU1_TA_SBATCH
 /* dc_vu1_native.c: a strip batch is open (entries behind k->d uncommitted); dc_vu1_ta_close ends it (gs_pvr_vu_end).
  * gs_pvr.c calls it at every external entry except gs_pvr_vu_* (weak no-op fallbacks there for builds without it). */
