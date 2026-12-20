@@ -186,17 +186,7 @@ static void play_pages(void) {
 _Static_assert(DC_VM_FRAME % 256 == 0, "vram_copy: whole 256-byte blocks");
 static uint32_t l2_sum[L2_MAX];               /* checksum of each slot's page as written (verified on every read back) */
 static uint32_t l2_bad_r, pg_bad, *pg_sum, pg_nsum;   /* pg_sum: COLDSUM.BIN, expected sum per page */
-/* a = rotl(a, 1) + w[2i], b = rotl(b, 3) ^ w[2i+1] over the page (the sums of COLDSUM.BIN, tools/coldsum.py); eight
- * pairs per turn (8.4 instructions a pair, 11 with one pair per turn: one hash per page-in is ~2/3 of an L2 hit's
- * instructions, the copy is the rest) */
-#define SUM_PAIR { uint32_t x = *w++, y = *w++; a = (a << 1 | a >> 31) + x; b = (b << 3 | b >> 29) ^ y; }
-_Static_assert(DC_VM_FRAME % 64 == 0, "sum64k: whole 64-byte turns");
-static uint32_t sum64k(const void *p) {        /* 32-bit loads only (any memory, VRAM included) */
-    const volatile uint32_t *w = (const volatile uint32_t *)p;
-    uint32_t a = 0, b = 0;
-    for (uint32_t n = DC_VM_FRAME / 64; n; n--) { SUM_PAIR SUM_PAIR SUM_PAIR SUM_PAIR SUM_PAIR SUM_PAIR SUM_PAIR SUM_PAIR }
-    return a ^ (b * 2654435761u);
-}
+#include "dc_coldsum.h"                       /* sum64k */
 static void vram_copy(void *dst, const void *src, uint32_t n, int to_ram);
 /* page into slot s, then read the slot back: a mismatch is a VRAM write fault (breadcrumb row E) */
 static void l2_write(uint32_t s, uint32_t pg, const void *src) {
