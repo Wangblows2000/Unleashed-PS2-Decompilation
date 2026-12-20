@@ -1615,26 +1615,12 @@ nor dual issue.
   owed, refs address), but slower: walkbench dr rounds 1 / 2 213.3 / 214.9 ms -> 221.5 / 220.5 ms with the run inlined
   (GCC 15 spills the merged loop's state), 214.3 / 215.8 ms with the run out of line (no gain: the per-packet call is
   not where the time goes). Not committed; the walker stays in dc_ps2hw.c.
-- Native mesh path hooks (src/platform/dc_nnmesh.h, the render side's registry; prototypes as given there; the header
-  is a copy of ws-render's until both merge):
-  - A, dc_ps2hw.c `vif1_packet`: `dc_nnmesh_lookup(w, nwords)` (weak) -> `dc_nnmesh_run(...)` with dc_vu1_vif1_run's
-    arguments and result, else the code run. dc_nnmesh_run is weak there (#pragma), so builds without the registry
-    link and behave as before (walkeq identical to the previous commit).
-  - B, dc_vu1.c `dc_sd_batch(p, e, b, vifcnt, ubytes, cl, wl)`: `sd_run` (sd_try's part after the match: handler,
-    TOPS / ITOP / DBF, CL / WL, counters, lazy tail) with the descriptor from b; here: natives on, handler, STMOD,
-    first run, b's TOP against TOPS (absolute forms), n / TOP range and sd_kc, masked forms under a write mask. Taken:
-    the run loop's taken branch (cl / wl 3 / 1, vifcnt STCYCL 2 / UNPACK 4 / NOP nz / MSCNT, ubytes, tail peek) -> b->k.
-    Handler declined: tail synced, the STCYCL 4/4 consumed as per code -> ~0. Else 0, nothing changed.
-  - C, dc_sd.c `sd_prelit`: with `dc_sd_bound` set (dc_sd_batch, around the handler) and the conditions of the
-    all-behind exit (rx_on, n >= 3, TOP <= 528, NLOOP n), `up + a (2^-10 + 2^-15) + 2^-9 < VF16.w` takes sd_behind
-    before the w pass: up = w(centre) + r (|k0| + |k1| + |k2|) |s|, a = the terms' magnitude sum over the sphere; the
-    slack covers lib_behind's margin and both computations' rounding, so it implies the per-vertex test (same exit,
-    same state). Counter dc_sd_stats.b_sphere.
-  - Check: `sdtest_batch` (dc_vu1.c with -DDC_VU1_SDBATCH_TEST: at every STCYCL 4/4 the table entry dc_nnmesh.c would
-    hold is built from sd_match_c, with the positions' sphere, and the batch goes through dc_sd_batch) against the
-    per-code path on the 7 corpora, plain and direct TA (full / small area, off-target). The registry itself
-    (dc_nnmesh.c, lookups, hook A taken) is the render side's test.
-
+- Native mesh path hooks, second form (src/platform/dc_nnmesh.h, ws-render's registry; tests/vu1/nnmesh_hooks.patch
+  ported by hand onto this tree): A dc_ps2hw.c `vif1_packet` (`dc_nnmesh_lookup` weak -> `dc_nnmesh_run`, weak there by
+  #pragma), B dc_vu1.c `dc_sd_table` (a registered packet from its batch table; the handler call is `sd_run`, sd_try's
+  part after the match; replaces the first form `dc_sd_batch` and its `sdtest_batch` rule), C dc_sd.c `sd_prelit`
+  (the render side's sphere test with `sk.wn`; `dc_sd_bound` is defined in dc_vu1.c), D `dc_nnmesh_freed` calls in
+  dc_heapcfg.c and src/mem/dc_heaprel.c. Gate: `sh tests/vu1/nntest.sh` (NEG=1), sdtest / sdtest_ta, walkeq, sdviewta.
 ### Mesh-set cull at the NN draw loops (2026-12-20, ws-render; src/platform/dc_meshcull.c)
 - Where: rigid sub-objects are drawn mesh set by mesh set in func_00523640 (matrix palette; func_005239A0),
   func_005327C0 (one matrix; func_00532A40) and func_00532C40 (one matrix; func_00532F30 = CStageChip via

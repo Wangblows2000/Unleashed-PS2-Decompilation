@@ -183,27 +183,3 @@ $(B)/sh4/walkbench_ref_%.elf: $(B)/sh4/wb_ref/walk_eq.o $(addprefix $(B)/sh4/wb_
 walkbench: $(B)/sh4/walkbench_new_dr.elf $(B)/sh4/walkbench_ref_dr.elf
 .PHONY: walkbench
 
-# dc_sd_batch (dc_sd.h: the pre-parsed entry of the native mesh path): dc_vu1.c built so that every matched shape P / L
-# batch goes through it (-DDC_VU1_SDBATCH_TEST) against the per-code path, as sdtest / sdtest_ta (outputs stay in $(B)/sd)
-$(B)/obj/dc_vu1_bt.o: $(VU1_SRC)/dc_vu1.c $(SDDEP) $(VU1_SRC)/dc_vumem.h
-	@mkdir -p $(B)/obj
-	$(CC) $(CFL) -DDC_VU1_SDBATCH_TEST -c $< -o $@
-SDBT := tests/vu1/sdcmp.c tests/vu1/vmc.c $(GENO) $(B)/obj/dc_vu1_bt.o $(B)/obj/dc_vu1_native.o $(B)/obj/dc_vu1_native2.o $(B)/obj/dc_sd_t.o
-$(B)/sdcmp_bt: $(SDBT) tests/vu1/vmc.h
-	$(CC) $(CFL) -DVMC_VIF1RUN -DDC_SD_TEST -o $@ $(SDBT) -lm
-$(B)/sdcmp_bt_ta: $(SDBT) tests/vu1/ta_stub.c tests/vu1/vmc.h
-	$(CC) $(CFL) -DVMC_VIF1RUN -DSD_TA -DDC_SD_TEST -o $@ tests/vu1/ta_stub.c $(SDBT) -lm
-sdtest_batch: $(B)/sdcmp_off $(B)/sdcmp_bt $(B)/sdcmp_off_ta $(B)/sdcmp_bt_ta
-	@mkdir -p $(B)/sd
-	@set -e; for c in $(SD_CORPORA); do n=$$(basename $$c .vmc); \
-	  $(B)/sdcmp_off $$c $(B)/sd/$$n.boff -g $(B)/sd/$$n.boff.gif; \
-	  $(B)/sdcmp_bt $$c $(B)/sd/$$n.bon -g $(B)/sd/$$n.bon.gif; \
-	  $(B)/sdcmp_bt -c $(B)/sd/$$n.boff $(B)/sd/$$n.bon; \
-	  cmp $(B)/sd/$$n.boff.gif $(B)/sd/$$n.bon.gif; \
-	  for o in "" -w -o; do \
-	    $(B)/sdcmp_off_ta $$c $(B)/sd/$$n.btoff $$o; \
-	    $(B)/sdcmp_bt_ta $$c $(B)/sd/$$n.bton $$o; \
-	    $(B)/sdcmp_bt_ta -c $(B)/sd/$$n.btoff $(B)/sd/$$n.bton; done; \
-	  echo "sdtest_batch $$n: dc_sd_batch == per-code path (GIF, registers, counters, memory; direct TA: full / small area, off-target)"; \
-	done
-.PHONY: sdtest_batch
