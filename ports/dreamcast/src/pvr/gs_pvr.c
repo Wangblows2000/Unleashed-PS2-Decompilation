@@ -257,17 +257,23 @@ typedef struct {
     uint8_t nsu, nsv;                        /* texture diet (pvrtex.h PVTX_FMT_NS): PVR texture (w >> nsu, h >> nsv);
                                               * UVs stay normalized to w / h = the game's TEX0 TW / TH */
     uint32_t tbp0, fmt, bytes, last_used, fail_frame;
-    uint32_t cbp, csa, cpsm, cseq;           /* baked CLUT identity */
+    uint16_t cbp; uint8_t csa, cpsm;         /* baked CLUT identity (with cseq) */
+    uint16_t vidx;                           /* table index (order of the chains and of every scan's ties); the entry's
+                                              * place in views[] is only storage */
+    uint8_t ghost;                           /* kept across a replaced upload (see park): 1 with the parked VRAM,
+                                              * 2 attached to the upload that took it, not a view yet (no index) */
+    uint32_t cseq;
     pvr_ptr_t vram; const dc_tex *dt; uint32_t blocks;
     float dus, dvs;                          /* DT binding with a UV map (dc_gs_pvr_bind_dt_uv): DC texture units per
                                               * TEX0-normalized unit; 0 = plain binding (UVs normalized to dt->w/h) */
     int32_t toff; const pvtx_rec_t *rec;     /* texture address = vram + toff (VQ small codebook); pack record (re-creatable)
                                               * borrow: vram belongs to the upload (native leaf), not to the view */
-    uint16_t unext, hnext;                   /* next view of the same upload / TBP0 bucket (index + 1, ascending; 0: end) */
+    uint16_t unext, hnext;                   /* next view of the same upload / TBP0 bucket (place + 1, ascending vidx; 0: end) */
 } view_t;
 static upl_t upl[UPL_MAX];
 static view_t views[VIEW_MAX];
-static int nviews;
+static int nviews;   /* indices handed out (vidx < nviews) */
+static int npv;      /* places of views[] handed out */
 /* Table census (GS-PVR line "tables"): live / peak uploads, upl_hi, live / peak views (upl >= 0 or DT bound) and
  * native-leaf record pairs, the measured sizes for UPL_MAX / VIEW_MAX / RC_MAX */
 static uint16_t upl_live, upl_peak, upl_hi_peak, view_live, view_peak, rc_live, rc_peak;
@@ -313,15 +319,19 @@ static int nus;
 static uint32_t uu[UPL_MAX / 32];
 static int us_keep;
 #include "gs_pvr_us.h"
-/* vfm: free views (upl < 0, no DT) below nviews, bit per view index: lowest-index reuse without scanning views[] */
-static uint32_t vfm[(VIEW_MAX + 31) / 32];
-static inline void vfm_put(const view_t *v, int free_) {
-    unsigned k = (unsigned)(v - views);
+/* View indices and places. A view's index (vidx) is what the table position was before views could outlive their
+ * upload: view_get takes nviews++ up to VIEW_MAX, then the lowest free index (vfm: free indices below nviews, bit per
+ * index), dc_gs_pvr_bind_dt_uv the lowest free one first. Everything that depends on the order of views goes by vidx
+ * (the chains below, the LRU ties in tex_evict and view_valloc), so the views a frame creates, finds, evicts and frees
+ * are the same ones in the same order whatever places they occupy. The place in views[] (pfm: freed places, bit per
+ * place; npv: places handed out) only stores the entry: a ghost keeps its place without an index. */
+static uint32_t vfm[(VIEW_MAX + 31) / 32], pfm[(VIEW_MAX + 31) / 32];
+static inline void vfm_put(unsigned k, int free_) {
     if (free_) vfm[k / 32] |= 1u << (k % 32); else vfm[k / 32] &= ~(1u << (k % 32));
 }
-static view_t *vfm_first(void) {
-    for (unsigned w = 0; w < (VIEW_MAX + 31) / 32; w++) if (vfm[w]) return &views[w * 32 + __builtin_ctz(vfm[w])];
-    return NULL;
+static int vfm_first(void) {
+    for (unsigned w = 0; w < (VIEW_MAX + 31) / 32; w++) if (vfm[w]) return (int)(w * 32 + __builtin_ctz(vfm[w]));
+    return -1;
 }
 static uint32_t dtm[(VIEW_MAX + 31) / 32];
 static uint8_t dtm_any, dtm_chg = 1;   /* dt_any(): any dtm bit, recomputed after a bit changed */
@@ -330,22 +340,38 @@ static uint8_t dtm_any, dtm_chg = 1;   /* dt_any(): any dtm bit, recomputed afte
 #define VH_N 128
 static uint16_t vh[VH_N];
 #define VH(t) (((t) ^ ((t) >> 5)) & (VH_N - 1))
-static void view_link(view_t *v) {   /* v->tbp0 and v->upl (or v->dt) set */
+static void vh_link(view_t *v) {
     uint16_t me = (uint16_t)(v - views) + 1, *p = &vh[VH(v->tbp0)];
-    while (*p && *p < me) p = &views[*p - 1].hnext;
+    while (*p && views[*p - 1].vidx < v->vidx) p = &views[*p - 1].hnext;
     v->hnext = *p; *p = me;
-    if (v->dt) { dtm[(me - 1) / 32] |= 1u << ((me - 1) % 32); dtm_chg = 1; return; }
-    for (p = &upl[v->upl].vhead; *p && *p < me; p = &views[*p - 1].unext) {}
+}
+static void ul_link(view_t *v) {
+    uint16_t me = (uint16_t)(v - views) + 1, *p;
+    for (p = &upl[v->upl].vhead; *p && views[*p - 1].vidx < v->vidx; p = &views[*p - 1].unext) {}
     v->unext = *p; *p = me;
 }
-static void view_unindex(view_t *v) {   /* before v is cleared */
+static void vh_unlink(view_t *v) {
     uint16_t me = (uint16_t)(v - views) + 1, *p;
-    if (!v->dt && v->upl < 0) return;
     for (p = &vh[VH(v->tbp0)]; *p && *p != me; p = &views[*p - 1].hnext) {}
     if (*p) *p = v->hnext;
-    if (v->dt) { dtm[(me - 1) / 32] &= ~(1u << ((me - 1) % 32)); dtm_chg = 1; return; }
+}
+static void ul_unlink(view_t *v) {
+    uint16_t me = (uint16_t)(v - views) + 1, *p;
     for (p = &upl[v->upl].vhead; *p && *p != me; p = &views[*p - 1].unext) {}
     if (*p) *p = v->unext;
+}
+static void view_link(view_t *v) {   /* v->vidx, v->tbp0 and v->upl (or v->dt) set */
+    const unsigned k = (unsigned)(v - views);
+    vh_link(v);
+    if (v->dt) { dtm[k / 32] |= 1u << (k % 32); dtm_chg = 1; return; }
+    ul_link(v);
+}
+static void view_unindex(view_t *v) {   /* before v is cleared */
+    const unsigned k = (unsigned)(v - views);
+    if (!v->dt && v->upl < 0) return;
+    vh_unlink(v);
+    if (v->dt) { dtm[k / 32] &= ~(1u << (k % 32)); dtm_chg = 1; return; }
+    ul_unlink(v);
 }
 static uint32_t upl_seq;
 static uint32_t tex_budget = 0xFFFFFFFFu;
@@ -363,7 +389,29 @@ static void view_drop_vram(view_t *v) {
     if (!v->dt && !v->borrow && v->vram) { vfree(v->vram, v->bytes, v->last_used); vram_tex -= v->bytes; }
     v->vram = NULL; v->bytes = 0; v->borrow = 0;
 }
-static void view_free(view_t *v) { if (v->upl >= 0 || v->dt) view_live--; view_drop_vram(v); view_unindex(v); ZCLEAR(v); v->upl = -1; vfm_put(v, 1); }
+static void view_pfree(view_t *v) {   /* the place: unlinked, index given back (or none) */
+    const unsigned k = (unsigned)(v - views);
+    ZCLEAR(v); v->upl = -1; pfm[k / 32] |= 1u << (k % 32);
+}
+static void view_free(view_t *v) {   /* a view (not a ghost) */
+    if (v->upl >= 0 || v->dt) view_live--;
+    view_drop_vram(v); view_unindex(v); vfm_put(v->vidx, 1); view_pfree(v);
+}
+static void ghost_kill(view_t *v) {   /* a ghost out of the chains it is in (its park entry's list: the caller) */
+    vh_unlink(v);
+    if (v->ghost == 2) ul_unlink(v);
+    view_pfree(v);
+}
+static void ghost_drop_one(void);
+static view_t *view_palloc(void) {    /* a place for a view that has its index: there is one, or a ghost holds it */
+    if (npv < VIEW_MAX) return &views[npv++];
+    for (int pass = 0; pass < 2; pass++) {
+        for (unsigned w = 0; w < (VIEW_MAX + 31) / 32; w++)
+            if (pfm[w]) { const unsigned b = __builtin_ctz(pfm[w]); pfm[w] &= ~(1u << b); return &views[w * 32 + b]; }
+        ghost_drop_one();
+    }
+    return NULL;
+}
 
 /* Native-leaf texture VRAM released by a GS overwrite, kept for a re-upload of the same record (the game uploads
  * the same asset to GS memory again: texture swapping, staging copies). Content-exact: key = record identity
@@ -373,7 +421,13 @@ static void view_free(view_t *v) { if (v->upl >= 0 || v->dt) view_live--; view_d
  * been; freed first under VRAM pressure (tex_evict). */
 #define PARK_MAX 64
 #define PARK_TICKS 2
-typedef struct { pvr_ptr_t p; uint32_t bytes, stamp, tick, hhi, hlo, usize, word, fmt, size, aux, fp; int32_t toff; } park_t;
+/* Ghosts: the views of the released upload that are a function of that record alone (the record's texture view, the
+ * marker of a T4 record baked at build time; at most one of each) stay in views[] with the parked VRAM (vg: first
+ * place + 1, chained by unext), without an index and out of every count, exactly as if freed. The upload that takes
+ * the VRAM back gets them attached (ghost 2); view_get turns one into the view it would otherwise build, after the same
+ * record selection (view_pick), with the index, counters and stamps of a new view. Freed with the park entry, or when
+ * a view needs the place (view_palloc). */
+typedef struct { pvr_ptr_t p; uint32_t bytes, stamp, tick, hhi, hlo, usize, word, fmt, size, aux, fp; int32_t toff; uint16_t vg; } park_t;
 static park_t park[PARK_MAX];
 static uint32_t park_k[PARK_MAX];   /* hlo ^ fp of park[j]: park_take's first test, 4 bytes per entry (park_t is 52) */
 static int npark;
@@ -424,19 +478,31 @@ static uint32_t rec_fp(const pvtx_rec_t *R, const uint8_t *d) {   /* first + las
 static void park_del(int j) { park[j] = park[--npark]; park_k[j] = park_k[npark]; }
 static void park_free(int j) {
     park_t *e = &park[j];
+    for (uint16_t k = e->vg; k; ) { view_t *v = &views[k - 1]; k = v->unext; ghost_kill(v); }
     vfree(e->p, e->bytes, e->stamp); vram_tex -= e->bytes;
     gs_pvr_tex_stats.inl_park -= e->bytes; gs_pvr_tex_stats.inl_drop++;
     park_del(j);
 }
 static int park_oldest(void) { int b = 0; for (int j = 1; j < npark; j++) if (park[j].tick < park[b].tick) b = j; return b; }
-static void park_put(const upl_t *U, uint32_t stamp) {
+static void ghost_drop_one(void) {   /* view_palloc: every place taken, at least one by a ghost */
+    for (int i = 0; i < npv; i++) {
+        view_t *v = &views[i];
+        if (!v->ghost) continue;
+        if (v->ghost == 1)
+            for (int j = 0; j < npark; j++)
+                for (uint16_t *p = &park[j].vg; *p; p = &views[*p - 1].unext) if (*p == i + 1) { *p = v->unext; break; }
+        ghost_kill(v);
+        return;
+    }
+}
+static void park_put(const upl_t *U, uint32_t stamp, uint16_t vg) {
     const pvtx_rec_t *R = &U->r0[U->vk];
     if (npark == PARK_MAX) park_free(park_oldest());
     park_k[npark] = R->hlo ^ U->vfp;
     park_t *e = &park[npark++];
     e->p = U->vram; e->bytes = U->vbytes; e->toff = U->vtoff; e->stamp = stamp; e->tick = park_tick;
     e->hhi = R->hhi; e->hlo = R->hlo; e->usize = R->usize; e->word = rec_word(R); e->fmt = R->fmt; e->size = R->size;
-    e->aux = R->aux; e->fp = U->vfp;
+    e->aux = R->aux; e->fp = U->vfp; e->vg = vg;
     gs_pvr_tex_stats.inl_park += e->bytes;
 }
 static int park_take(const pvtx_rec_t *R, uint32_t fp) {   /* index of the parked copy of record R, -1 if none */
@@ -458,14 +524,32 @@ static void upl_release(int i) {
     bs_epoch++;
     upl_t *U = &upl[i];
     uint32_t stamp = U->vstamp;
+    const pvtx_rec_t *R = U->inl && U->vram ? &U->r0[U->vk] : NULL;   /* parked below */
+    view_t *keep[2] = { NULL, NULL };   /* ghosts: the record's view, the T4 marker */
+    uint16_t vg = 0;
     while (U->vhead) {   /* its views, ascending index (view_free unlinks the head) */
         view_t *v = &views[U->vhead - 1];
-        if (v->last_used > stamp) stamp = v->last_used;
-        view_free(v);
+        if (!v->ghost && v->last_used > stamp) stamp = v->last_used;
+        if (R && !(R->flags & PVTX_FL_BANDS) && !v->px && !v->py && v->psm == R->psm && (v->tw | (v->th << 4)) == R->twth &&
+            ((v->state == 1 && v->borrow) || v->state == 4)) {
+            view_t **k = &keep[v->state == 4], *o = *k;
+            if (!o || (o->ghost && !v->ghost) || (!o->ghost == !v->ghost && v->last_used >= o->last_used)) {
+                U->vhead = v->unext; *k = v;   /* out of the upload's chain; stays in its TBP0 bucket */
+                v = o;
+                if (!v) continue;
+            }
+        }
+        if (v->ghost) ghost_kill(v); else view_free(v);   /* (a replaced candidate is out of the chain already) */
+    }
+    for (int k = 0; k < 2; k++) {
+        view_t *v = keep[k];
+        if (!v) continue;
+        if (!v->ghost) { view_live--; vfm_put(v->vidx, 1); }   /* as view_free: no longer a view, its index is free */
+        v->ghost = 1; v->upl = -1; v->unext = vg; vg = (uint16_t)(v - views) + 1;
     }
     if (U->vram) {   /* GS copy overwritten: park the native copy (same record re-uploaded -> no load) */
         gs_pvr_tex_stats.inl_vram -= U->vbytes;
-        if (U->inl) park_put(U, stamp);
+        if (U->inl) park_put(U, stamp, vg);
         else { vfree(U->vram, U->vbytes, stamp); vram_tex -= U->vbytes; }
     }
     if (U->inl) rc_put(U->r0);
@@ -482,11 +566,11 @@ static uint32_t tex_evict(uint32_t need) {
     while (got < need && npark) { int j = park_oldest(); got += park[j].bytes; park_free(j); }   /* unused by any draw */
     while (got < need) {
         view_t *best = NULL;
-        for (int k = 0; k < nviews; k++) {
+        for (int k = 0; k < npv; k++) {
             view_t *v = &views[k];
             if (!v->vram || v->dt || v->pinned || v->borrow || v->state != 1 || v->last_used > r) continue;
             if (v->upl < 0 || !v->rec) continue;   /* not re-creatable */
-            if (!best || v->last_used < best->last_used) best = v;
+            if (!best || v->last_used < best->last_used || (v->last_used == best->last_used && v->vidx < best->vidx)) best = v;
         }
         if (!best) break;
         got += best->bytes; S.evict++; S.evict_bytes += best->bytes;
@@ -833,6 +917,13 @@ static void inl_attach(upl_t *U, const pvn_blk_t *B, const uint8_t *ba, uint32_t
                 const park_t *e = &park[j];
                 U->vram = e->p; U->vbytes = e->bytes; U->vtoff = e->toff; U->vstamp = e->stamp;
                 TS.inl_park -= e->bytes; TS.inl_reuse++; TS.inl_reuse_bytes += e->bytes; TS.inl_vram += e->bytes;
+                for (uint16_t g = e->vg; g; ) {   /* its ghosts: attached to this upload (view_get) */
+                    view_t *v = &views[g - 1];
+                    g = v->unext;
+                    v->ghost = 2; v->upl = (int16_t)(U - upl); v->vram = U->vram; v->toff = U->vtoff;
+                    if (v->tbp0 != U->dbp) { vh_unlink(v); v->tbp0 = U->dbp; vh_link(v); }
+                    ul_link(v);
+                }
                 park_del(j);
             } else if (rec_vram(R, d, 1, &U->vram, &U->vbytes, &U->vtoff) == 0) TS.inl_vram += U->vbytes;
             else TS.inl_fail++;
@@ -1066,20 +1157,21 @@ static int view_from_rec(view_t *V, const pvtx_rec_t *R) {
     TS.tex_hit++; TS.upload_ns += DC_STAT_NS() - t0;
     return 0;
 }
-static int view_load(view_t *V) {
-    upl_t *U = &upl[V->upl];
+/* The record of upload U (done) a view with this key binds: 0 and *Rp, -3: none, a T4 record baked at build time
+ * (bound through its CLUT pairing), -1: none. */
+static int view_pick(const upl_t *U, int at0, unsigned psm, unsigned tw, unsigned th, int baked, uint32_t cbp, uint32_t csa,
+                     uint32_t cpsm, const pvtx_rec_t **Rp) {
     const pvtx_rec_t *R = NULL;
-    if (!U->done) return -1;
-    if (U->r0 && !V->px && !V->py) {
-        uint8_t twth = (uint8_t)(V->tw | (V->th << 4));
+    const uint8_t twth = (uint8_t)(tw | (th << 4));
+    if (U->r0 && at0) {
         for (uint32_t k = 0; k < U->nr && !R; k++) {
             const pvtx_rec_t *c = &U->r0[k];
-            if (c->kind != PVTX_TEX || c->psm != V->psm || c->twth != twth) continue;
+            if (c->kind != PVTX_TEX || c->psm != psm || c->twth != twth) continue;
             if (c->flags & PVTX_FL_BAKED) {   /* colour applied at build time: the bound CLUT must be the paired one */
-                if (!V->baked || V->csa) continue;
-                int ci = clut_upl(V->cbp, V->cpsm);
+                if (!baked || csa) continue;
+                int ci = clut_upl(cbp, cpsm);
                 if (ci < 0 || (uint32_t)upl[ci].id != c->aux) continue;
-            } else if (V->baked && c->psm != 0x13) continue;   /* T8 view: baked record, or PAL8 (CLUT bound at draw) */
+            } else if (baked && c->psm != 0x13) continue;   /* T8 view: baked record, or PAL8 (CLUT bound at draw) */
             if (c->flags & PVTX_FL_BANDS) {   /* banded level: every extra band must be resident and the paired one */
                 uint32_t nb = (c->flags & PVTX_FL_BANDS) >> 4, step = (U->bytes + 255) / 256, ok = 1;
                 for (uint32_t b = 1; b <= nb && ok; b++) {
@@ -1097,33 +1189,64 @@ static int view_load(view_t *V) {
             R = c;
         }
     }
-    if (R) return view_from_rec(V, R);
-    if (U->r0 && !V->baked && V->psm == 0x14 && !V->px && !V->py) {   /* T4 baked at build time (palette RAM plan,
-                                                                       * t4_plan.py): bound through its CLUT pairing */
-        uint8_t twth = (uint8_t)(V->tw | (V->th << 4));
+    *Rp = R;
+    if (R) return 0;
+    if (U->r0 && !baked && psm == 0x14 && at0) {   /* T4 baked at build time (palette RAM plan, t4_plan.py): bound
+                                                    * through its CLUT pairing */
         for (uint32_t k = 0; k < U->nr; k++) {
             const pvtx_rec_t *c = &U->r0[k];
             if (c->kind == PVTX_TEX && c->psm == 0x14 && c->twth == twth && (c->flags & PVTX_FL_BAKED)) return -3;
         }
     }
+    return -1;
+}
+static int view_load(view_t *V) {
+    upl_t *U = &upl[V->upl];
+    const pvtx_rec_t *R = NULL;
+    if (!U->done) return -1;
+    const int rc = view_pick(U, !V->px && !V->py, V->psm, V->tw, V->th, V->baked, V->cbp, V->csa, V->cpsm, &R);
+    if (R) return view_from_rec(V, R);
+    if (rc == -3) return -3;
     if (U->r0) TS.miss_view++;
     tex_miss(U, U->r0 ? "view" : "tex", V->psm, V->w, V->h);
     return -1;
 }
 
-static view_t *view_find(uint32_t tbp0, unsigned psm, unsigned tw, unsigned th, int baked, uint32_t cbp, uint32_t csa, uint32_t cpsm, uint32_t cseq) {
+/* The view with this key; *gp: the upload's attached ghost of this texture (ghost 2: any CLUT), when there is one */
+static view_t *view_find(uint32_t tbp0, unsigned psm, unsigned tw, unsigned th, int baked, uint32_t cbp, uint32_t csa, uint32_t cpsm, uint32_t cseq, view_t **gp) {
     for (uint16_t k = vh[VH(tbp0)]; k; k = views[k - 1].hnext) {
         view_t *v = &views[k - 1];
         if (v->tbp0 != tbp0 || v->psm != psm || v->tw != tw || v->th != th || (v->upl < 0 && !v->dt)) continue;
         if (v->baked != baked) continue;
+        if (v->ghost) { *gp = v; continue; }
         if (baked && (v->cbp != cbp || v->csa != csa || v->cpsm != cpsm || v->cseq != cseq)) continue;
         return v;
     }
     return NULL;
 }
+/* The index of a new view: nviews++ up to VIEW_MAX, then the lowest free one, else that of the least recently used
+ * view whose frame retired (freed here; lowest index among equals); counted. -1: none. */
+static int view_valloc(void) {
+    int k;
+    if (nviews < VIEW_MAX) k = nviews++;
+    else if ((k = vfm_first()) < 0) {
+        uint32_t r = retired(); view_t *best = NULL;
+        for (int i = 0; i < npv; i++) {
+            view_t *c = &views[i];
+            if (c->ghost || c->upl < 0 || c->pinned || c->last_used > r) continue;   /* not a view, or DT (upl -1) */
+            if (!best || c->last_used < best->last_used || (c->last_used == best->last_used && c->vidx < best->vidx)) best = c;
+        }
+        if (!best) return -1;
+        k = best->vidx; view_free(best);
+    }
+    vfm_put((unsigned)k, 0);
+    if (++view_live > view_peak) view_peak = view_live;
+    return k;
+}
 static int view_t4baked;   /* last view_get: NULL because the T4 view is baked (view_load -3): get it with its CLUT */
 static view_t *view_get(uint32_t tbp0, unsigned psm, unsigned tw, unsigned th, int baked, uint32_t cbp, uint32_t csa, uint32_t cpsm, uint32_t cseq) {
-    view_t *v = view_find(tbp0, psm, tw, th, baked, cbp, csa, cpsm, cseq);
+    view_t *g = NULL;
+    view_t *v = view_find(tbp0, psm, tw, th, baked, cbp, csa, cpsm, cseq, &g);
     view_t4baked = 0;
     if (v) {
         if (v->state == 4) { view_t4baked = 1; return NULL; }
@@ -1133,6 +1256,23 @@ static view_t *view_get(uint32_t tbp0, unsigned psm, unsigned tw, unsigned th, i
     }
     if (!baked && !v) DT_EACH(i)                             /* DT binding by block address (any PSM/size) */
         if (views[i].tbp0 == tbp0) { S.hits++; return &views[i]; }
+    if (g && !v) {   /* a ghost of this texture on its upload (TBP0 = the upload's DBP): the view built below, if the
+                      * record selection gives what the ghost holds */
+        const upl_t *U = &upl[g->upl];
+        const pvtx_rec_t *R = NULL;
+        const int rc = view_pick(U, 1, psm, tw, th, baked, cbp, csa, cpsm, &R);
+        if (rc == (g->state == 4 ? -3 : 0) && (rc || (R == &U->r0[U->vk] && U->vram))) {
+            const int k = view_valloc();
+            if (k < 0) { warn_once(13, "view table full"); return NULL; }
+            if (k != g->vidx) { vh_unlink(g); ul_unlink(g); g->vidx = (uint16_t)k; vh_link(g); ul_link(g); }
+            g->ghost = 0; g->cbp = (uint16_t)cbp; g->csa = (uint8_t)csa; g->cpsm = (uint8_t)cpsm; g->cseq = cseq;
+            g->last_used = frame_no;
+            if (rc) { view_t4baked = 1; return NULL; }
+            g->fmt = R->fmt & ~PVTX_FMT_NS; g->alpha = (R->flags & PVTX_FL_KIND) != 0;   /* as loaded (a palette bind rewrites them) */
+            TS.tex_hit++;
+            return g;
+        }
+    }
     int ui = -1; uint32_t px = 0, py = 0;
     for (int i = us_at(tbp0); i >= 0; ) {                    /* the only live upload holding TBP0 */
         uint32_t ofs = tbp0 - upl[i].dbp;
@@ -1146,17 +1286,11 @@ static view_t *view_get(uint32_t tbp0, unsigned psm, unsigned tw, unsigned th, i
     }
     if (ui < 0) return NULL;
     if (!v) {
-        if (nviews < VIEW_MAX) v = &views[nviews++];
-        else v = vfm_first();
-        if (!v) {   /* table full: recycle the least recently used converted view whose frame retired */
-            uint32_t r = retired(); view_t *best = NULL;
-            for (int i = 0; i < nviews; i++) { view_t *c = &views[i]; if (!c->dt && !c->pinned && c->last_used <= r && (!best || c->last_used < best->last_used)) best = c; }
-            if (best) { view_free(best); v = best; }
-        }
-        if (!v) { warn_once(13, "view table full"); return NULL; }
-        vfm_put(v, 0);
-        if (++view_live > view_peak) view_peak = view_live;
+        const int k = view_valloc();
+        if (k < 0) { warn_once(13, "view table full"); return NULL; }
+        v = view_palloc();
         ZCLEAR(v);
+        v->vidx = (uint16_t)k;
         v->upl = ui; v->px = px; v->py = py; v->psm = psm; v->tw = tw; v->th = th; v->tbp0 = tbp0; v->w = 1u << tw; v->h = 1u << th;
         v->baked = baked; v->cbp = cbp; v->csa = csa; v->cpsm = cpsm; v->cseq = cseq;
         view_link(v);
@@ -1178,11 +1312,13 @@ int dc_gs_pvr_bind_dt_uv(uint32_t tbp0, uint32_t blocks, const dc_tex *t, float 
     VU_SCLOSE();
     dc_gs_pvr_unbind(tbp0);
     view_t *v = NULL;
-    v = vfm_first();
-    if (!v) { if (nviews >= VIEW_MAX) return -1; v = &views[nviews++]; }
-    vfm_put(v, 0);
+    int k = vfm_first();
+    if (k < 0) { if (nviews >= VIEW_MAX) return -1; k = nviews++; }
+    vfm_put((unsigned)k, 0);
     if (++view_live > view_peak) view_peak = view_live;
+    v = view_palloc();
     ZCLEAR(v);
+    v->vidx = (uint16_t)k;
     v->upl = -1; v->tbp0 = tbp0; v->blocks = blocks ? blocks : 1; v->dt = t; v->w = t->w; v->h = t->h; v->state = 1;
     v->vram = t->vram; v->alpha = ((t->pvr_type >> 27) & 7) != 1;
     if (us > 0.0f && vs > 0.0f) { v->dus = us; v->dvs = vs; }
@@ -1192,7 +1328,7 @@ int dc_gs_pvr_bind_dt_uv(uint32_t tbp0, uint32_t blocks, const dc_tex *t, float 
 }
 void dc_gs_pvr_unbind(uint32_t tbp0) {
     VU_SCLOSE();
-    DT_EACH(i) if (views[i].tbp0 == tbp0) { view_live--; view_unindex(&views[i]); memset(&views[i], 0, sizeof views[i]); views[i].upl = -1; vfm_put(&views[i], 1); }
+    DT_EACH(i) if (views[i].tbp0 == tbp0) { view_live--; view_unindex(&views[i]); vfm_put(views[i].vidx, 1); view_pfree(&views[i]); }
     dirty = 1;
 }
 
