@@ -351,7 +351,11 @@ static inline unsigned fidx(uint32_t f) { return ((f & 0x1FFFFFFFu) - ((uint32_t
 static unsigned bg_v = ~0u;
 static volatile uint8_t bg_touched;
 static inline void bg_mark(unsigned i) { if (i == bg_v) bg_touched = 1; }
-static uint32_t now_ms(void) { return (uint32_t)(timer_ns_gettime64() / 1000000u); }
+/* milliseconds since boot, low 32 bits. Equal to (uint32_t)(timer_ns_gettime64() / 1000000) (s * 1e9 is a multiple of
+ * 1e6), without its 64-bit software division (libgcc __udivdi3, ~0.5 k instructions): dc_vm_phys stamps every ANON page
+ * of every DMA lookup with it, the evictor and the clock compare against it per pinned frame (tests/mem/nowms_host.c) */
+#include "dc_nowms.h"
+static uint32_t now_ms(void) { struct timespec t = timer_gettimespec(); return dc_nowms((uint64_t)t.tv_sec, (uint32_t)t.tv_nsec); }
 static uint32_t zr_reclaim(void);
 static int zr_store(unsigned i, int conv);
 static uint32_t now_ms(void);
@@ -2560,13 +2564,14 @@ uint32_t dc_vm_phys(uint32_t va, uint32_t *run) {
         int o = irq_disable();
         uint32_t had = r->apt[page], pa = anon_back(r, off, 1);
         if (!had && pa) dc_vm_stats.anon_dma_backed++;
-        if (pa && fpin && sh == 16) { fpin[fidx(pa)] = (now_ms() - 1u) | 1u; bg_mark(fidx(pa)); }   /* DMA / P1 copy: not evictable for PIN_MS
+        uint32_t stamp = pa && fpin && sh == 16 ? (now_ms() - 1u) | 1u : 0;   /* one clock read for the run (IRQs are off) */
+        if (stamp) { fpin[fidx(pa)] = stamp; bg_mark(fidx(pa)); }   /* DMA / P1 copy: not evictable for PIN_MS
                                                          * (the stamp is never ahead of now_ms(): now | 1 was, for an even now) */
         if (pa && run) {                                 /* extend over following backed, physically adjacent pages */
             uint32_t n = pg - (off & (pg - 1));
             for (uint32_t q = page + 1; q < np && r->apt[q] == pa + (q - page) * pg; q++) {
                 n += pg;
-                if (fpin && sh == 16) { fpin[fidx(r->apt[q])] = (now_ms() - 1u) | 1u; bg_mark(fidx(r->apt[q])); }
+                if (stamp) { fpin[fidx(r->apt[q])] = stamp; bg_mark(fidx(r->apt[q])); }
             }
             *run = n;
         }
