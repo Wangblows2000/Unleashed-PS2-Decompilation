@@ -102,7 +102,12 @@ int main(int argc, char **argv) {
         dc_vu1_sync();
         memcpy(&dc_vu1, after, sizeof dc_vu1);    /* the next mesh starts from the per-code path's state */
         const int ac = gh[1] != gh[2] || rh[1] != rh[2] || mh[1] != mh[2] || th[1] != th[2],
+#ifdef SD_TA      /* TA entries (pool), not the GIF stream / call sequence: SD does not XGKICK the all-behind and near-plane
+                   * batches' empty packets, so its strip batches stay open where the per-code path ends and begins them */
+                  so = rh[0] != rh[2] || ph[0] != ph[2];
+#else
                   so = gh[0] != gh[2] || rh[0] != rh[2] || th[0] != th[2];
+#endif
         bad_ac += ac; bad_so += so;
         oh = fnv(oh, &gh[2], 4); oh = fnv(oh, &rh[2], 4); oh = fnv(oh, &mh[2], 4); oh = fnv(oh, &th[2], 4);
         nv += v.m[i].nvert;

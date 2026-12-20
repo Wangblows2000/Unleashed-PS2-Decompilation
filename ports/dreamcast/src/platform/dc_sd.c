@@ -270,14 +270,17 @@ static __attribute__((noinline)) int sd_near(dc_vu1_t *v, const dc_sd_batch_t *b
 /* the batch: -1 done, 0 declined (nothing changed) */
 /* every vertex behind the w plane with lib_behind's margin (direct TA path, clipping on, n >= 3, NLOOP n, TOP <= 528):
  * batch_k's library path (its guess, or pass 2's guard-band exit) leaves through lib_path's exit before the triangle
- * loop -- the empty packet (tag NLOOP 0, EOP) XGKICKed, VF16 / VF24-27 / I / VI6-8 as it sets them, VF28 / VF29 / Q
+ * loop -- the empty packet (tag NLOOP 0, EOP; not XGKICKed, see below), VF16 / VF24-27 / I / VI6-8 as it sets them, VF28 / VF29 / Q
  * untouched; the packet area past the tag is dead (batch_k's pass 2 may have written part of it) */
 static __attribute__((noinline)) int sd_behind(dc_vu1_t *v, const dc_sd_batch_t *b, const float cs, const int kf) {
     dc_vq_t *const m = v->mem;
     const uint32_t n = b->n, top = b->top, offc0 = dc_vu1n_sd_offc();
     const float *const K = sk.K;
+    /* the empty packet stays in VU memory but is not XGKICKed (as sd_near's): dc_gs_gif_stream skips an NLOOP 0 tag
+     * before PRE / PRIM (only its register-layout cache, recomputed at the next tag, would change), so the kick's
+     * effect was to close the open TA strip batch (gs_pvr_vu_end, then gs_pvr_vu_begin for the next packet instead
+     * of a join) and a pass through the parser: the same TA entries either way (sdtest_ta: pool compared) */
     m[top + 112].u[0] = 0x8000u; m[top + 112].u[1] = b->tag[1]; m[top + 112].u[2] = b->tag[2]; m[top + 112].u[3] = b->tag[3];
-    dc_vu1n_xgkick(v, top + 112);
     v->vf[16][0] = K[29]; v->vf[16][1] = K[31]; v->vf[16][2] = (n & 1) ? -cs : cs; v->vf[16][3] = K[33];
     for (int j = 0; j < 4; j++) {
         v->vf[26][j] = m[730].f[j]; v->vf[27][j] = m[731].f[j]; v->vf[24][j] = m[218].f[j]; v->vf[25][j] = m[219].f[j];
