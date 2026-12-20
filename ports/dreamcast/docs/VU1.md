@@ -1537,6 +1537,32 @@ nor dual issue.
   in PROF windows. Disc data (all stg* models, 29,785 mesh sets, 10.2 M qw): rigid with vertex flags 0xA (prelit
   V3-32 / V4-8 / V2-32 streams) = 28,217 sets, 94.2 % of the quadwords; rigid 0x6 2.3 %; skinned 0x11 / 0x31 3.5 %. Every packet starts with STCYCL 4/4, so the flags word is the class key.
 
+### Native NN mesh path: finding and design (2026-12-20, ws-render; not implemented)
+- A mesh cannot go to the TA at draw-call time and stay exact. Every NN draw function only appends to the DMA chain
+  of the display list at gp-0x4028: the mesh is a REF to its prebuilt VIF packet (0x523060 / 0x52CF60 -> 0x537220 ->
+  0x537A30), and the material (0x52AF30: GS register packets), PRMODECONT (0x5371C0 = GIF A+D 0x1A), light matrix and
+  MVP uploads (0x52BAA0, 0x536A60) are chain entries too. The GS / VU1 state a mesh draws with exists only when the
+  chain runs (dma_run -> dc_vu1_vif1_run -> gs_pvr.c), in chain order. So no gs_pvr.c "state clean / strip open" query
+  helps at draw time; a draw-time path would need its own material -> PVR state translation (a second renderer).
+- The transform is not skippable either: the kernel (dc_sd_nc / fused 6acba9e3 loop) is the per-vertex work.
+- What a native path can drop is the per-batch decode at chain time. b190p DR (106.1 ms/frame, before the fused
+  kernel), self time per frame: dc_vu1_vif1_run 3.84, dc_sd_match_p 2.17, sd_try 1.70, sd_c7a466da 2.28 (part),
+  dma_run 2.12 (part): about 8 ms of 106 is VIF code walking and stream matching for packets that never change.
+- Design (chain time, two hooks in ws-mem's files, nothing in gs_pvr.c):
+  1. Registry (ws-render, new file): at the draw leaf (wrap of 0x52CF60 / 0x523060, vertex flags 0xA only: 94 % of
+     stage quadwords) the packet {address, qwc} is entered once with a batch table parsed from its VIF codes: per
+     batch {nvert, V3-32 / V4-8 / V2-32 stream addresses, the VIF state it leaves}. Table storage is bounded and
+     dropped when the model's memory is freed (hook the NN object release) or the header words differ.
+  2. Hook A, dma_run: a REF whose address is registered calls `dc_nnmesh_run(entry)` instead of feeding
+     dc_vu1_vif1_run. Hook B, dc_sd.c: `dc_sd_batch(kind, nvert, pos, col, uv)` = the body of the matched handler
+     without the match, so the runner calls exactly the code a matched batch runs today (kernel, cull decisions,
+     counters, lazy tail). Preconditions checked per packet (else the interpreter runs it): VIF1 idle at a packet
+     boundary, STCYCL / MASK / MODE as the packet expects, the loaded program one of the prelit family.
+  3. Then per-batch bounds in the table (computed from the registered, immutable streams) give the all-behind / side
+     reject before the w pass that the stream path could not have (no content check needed).
+- Exactness gate: meshview_0d against the real gs_pvr.c (TA entries, depth fit, VU1 / VIF state equal to the
+  per-code chain) plus sdviewta hashes, as for the fused kernel.
+
 ## Size
 - b5 -> b6: +380 KB in the lead build. Cause: the static entry labels (correctness: MSCNT E+2, BAL/JALR returns, JR
   targets, fall-through; b5 translation in vu1bench: 15 of 364 cases abort on dispatch miss) multiplied by a code-shape
