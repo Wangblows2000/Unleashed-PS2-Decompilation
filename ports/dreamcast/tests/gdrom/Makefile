@@ -54,10 +54,14 @@ runbench: bench
 # Reader A/B on real data (REF / NEW: two builds of ONEPS2.AFS, any codecs)
 REF ?= build-gdrom/ref/ONEPS2.AFS
 NEW ?= build-gdrom/lz/ONEPS2.AFS
-hostab: $(B)/host_afs_ab $(B)/host_rf $(B)/afs_equiv
+hostab: $(B)/host_afs_ab $(B)/host_rf $(B)/afs_equiv $(B)/host_lzs_spans
 	$(B)/afs_equiv $(NEW) $(REF)
+	$(B)/host_lzs_spans $(NEW)
 	$(B)/host_afs_ab $(REF) $(NEW) | grep -v '^ADXF:'
 	$(B)/host_rf $(NEW) | grep -v '^ADXF:'
+$(B)/host_lzs_spans: tests/gdrom/host_lzs_spans.c src/platform/dc_lzs.c src/platform/dc_lzs.h
+	@mkdir -p $(B)
+	cc -O2 -Wall -Isrc/platform $< src/platform/dc_lzs.c -o $@
 $(B)/afs_equiv: assets/tools/afs_equiv.c src/platform/dc_inflate.c src/platform/dc_lzs.c
 	@mkdir -p $(B)
 	cc -O2 -Isrc/platform $^ -o $@
@@ -72,11 +76,16 @@ $(B)/host_rf: tests/gdrom/host_rf.c $(B)/rf_extract.inc src/platform/cri_adxf_dc
 # SH-4 decode cost, DEFLATE vs LZ (sample of REF's streams)
 $(B)/lzbench.bin: tests/gdrom/mk_lzbench.py $(REF)
 	python3 tests/gdrom/mk_lzbench.py $(REF) $@ $${LZB_N:-96}
-$(B)/obj/lzbench.o: tests/gdrom/lzbench.c $(B)/lzbench.bin src/platform/dc_inflate.h src/platform/dc_lzs.h
+# LZS_OLD=path/to/older/dc_lzs.c: also times that decoder (renamed dc_lzs_decode_old) in the same run
+LZS_OLD ?=
+$(B)/obj/lzbench.o: tests/gdrom/lzbench.c $(B)/lzbench.bin src/platform/dc_inflate.h src/platform/dc_lzs.h FORCE
 	@mkdir -p $(B)/obj
-	kos-cc $(CFL) -DLZB_BIN='"$(B)/lzbench.bin"' -c $< -o $@
-$(B)/lzbench.elf: $(B)/obj/lzbench.o $(B)/obj/dc_inflate.o $(B)/obj/dc_lzs.o
+	kos-cc $(CFL) -DLZB_BIN='"$(B)/lzbench.bin"' $(if $(LZS_OLD),-DLZB_OLD) -c $< -o $@
+$(B)/obj/dc_lzs_old.o: $(LZS_OLD) FORCE
+	kos-cc $(CFL) -Ddc_lzs_decode=dc_lzs_decode_old -c $(LZS_OLD) -o $@
+$(B)/lzbench.elf: $(B)/obj/lzbench.o $(B)/obj/dc_inflate.o $(B)/obj/dc_lzs.o $(if $(LZS_OLD),$(B)/obj/dc_lzs_old.o)
 	kos-cc -o $@ $^
+FORCE:
 lzbench: $(B)/lzbench.elf
 runlzbench: lzbench
 	OUT=$(B)/run_lzb WALL=$${WALL:-300} TMO=$${TMO:-330} tools/run_flycast.sh $(B)/lzbench.elf $${FIELDS:-36000} "LZB: done"

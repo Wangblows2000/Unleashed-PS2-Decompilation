@@ -25,10 +25,11 @@ usage: build_dc_afs.py ASSETS_DIR OUT.AFS [--jobs N] [--no-cache] [--dedupe] [--
   tags are 'DCZ3' (layout of 'DCZ1') and 'DCZ4' (layout of 'DCZ2'); the reader still accepts the raw-DEFLATE tags
   'DCZ1' / 'DCZ2' of older discs. Below, "DCZ1" / "DCZ2" / "inflate" describe the layouts, which did not change.
   Audit 2026-12-20 (kept; the b189 laptop AFS, zlib 9, transcoded stream by stream by tests/gdrom/afs_lz_transcode.py
-  with this encoder and rule): size 146.6 MiB vs 120.8 MiB DEFLATE (+21%, 928 MB raw); MOVIES=1 disc 715 MB of the
-  1 GiB GDI cap (disc_budget.py). SH-4 decode from RAM, 96 real streams, 4.1 MB out (tests/gdrom/lzbench.c, Flycast,
-  EMULATOR: no cache model): LZ 29.5 MB/s vs inflate 14.5 MB/s, 0.49x the time (0.47-0.53 in every ratio class, 0.24
-  for streams DEFLATE barely compresses). Reader (make -f tests/gdrom/Makefile hostab): all 4783 ids byte-exact vs the
+  with this encoder and rule): size 146.6 MiB vs 120.8 MiB DEFLATE (+21%; 681 MB in the 2008 stored entries, 484 MB
+  of distinct stream data); MOVIES=1 disc 715 MB of the 1 GiB GDI cap (disc_budget.py). SH-4 decode from RAM, 96 real
+  streams, 4.1 MB out (tests/gdrom/lzbench.c, Flycast, EMULATOR: no cache model): inflate 14.5 MB/s; LZ 29.5 MB/s
+  (b190 decoder, 0.49x the inflate time), 34.6 MB/s since the fast-path decoder (0.42x; 0.39-0.45 in every
+  deflate-ratio class, 0.23 for streams DEFLATE barely compresses). Reader (make -f tests/gdrom/Makefile hostab): all 4783 ids byte-exact vs the
   DEFLATE AFS (afs_equiv), whole + head + partial ADXF reads and 32610 dc_vmem page re-reads (refill_page) identical.
   Encoder cost: ~0.4 MB/s per job (the optimal parse), paid once per stream (afs_cache).
 - Each stored entry is compressed when that is smaller: 'DCZ1', u32 raw size, u32 compressed
