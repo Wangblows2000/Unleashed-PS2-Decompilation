@@ -33,7 +33,7 @@
 #define CS_F8   0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f
 
 uint32_t __real_func_0040E680(CS_ARGS);
-uint32_t __real_func_0031C470(CS_ARGS);     /* = CPadInfo_SqDispatch0031C860 (both names are wrapped) */
+uint32_t __real_CPadInfo_SqDispatch0031C860(CS_ARGS);     /* 0x0031C470; func_0031C470 is a link-script alias of it (build/game/syms.ld) and must not be wrapped too */
 uint32_t func_00135A20(CS_ARGS);    /* sq_stackinfos(v, level, {funcname, source, line}) */
 uint32_t sq_getstring(CS_ARGS);     /* (v, idx, const char **) */
 uint32_t func_001F42F0(CS_ARGS);    /* SqPlus push of a bool result (v, value) */
@@ -81,7 +81,7 @@ static void cs_disarm(const char *why)
     printf("CUTSKIP: talk off (%s)\n", why);
 }
 
-uint32_t __wrap_func_0031C470(CS_ARGS)
+uint32_t __wrap_CPadInfo_SqDispatch0031C860(CS_ARGS)
 {
     struct { const char *fn, *src; int32_t line; } si;
     const char *kind = 0, *btn = 0;
@@ -98,21 +98,20 @@ uint32_t __wrap_func_0031C470(CS_ARGS)
     }
     if (!talk) {
         cs_disarm("other pad reader");
-        return __real_func_0031C470(CS_PASS);
+        return __real_CPadInfo_SqDispatch0031C860(CS_PASS);
     }
     if ((int32_t)sq_getstring(a0, 2, (uint32_t)(uintptr_t)&kind, 0, 0, 0, 0, 0, CS_F8) < 0 ||
         (int32_t)sq_getstring(a0, 3, (uint32_t)(uintptr_t)&btn, 0, 0, 0, 0, 0, CS_F8) < 0 ||
         !kind || !btn || strcmp(kind, "PRESS") || strcmp(btn, "OK"))
-        return __real_func_0031C470(CS_PASS);
+        return __real_CPadInfo_SqDispatch0031C860(CS_PASS);
     cs_last = now;
     if (!cs_armed && (pad = cs_pad()) != 0 && (pad[2] & CS_START)) {
         cs_armed = 1;
         cs_mode = mode;
         printf("CUTSKIP: talk on (update %u)\n", (unsigned)now);
     }
-    if (!cs_armed) return __real_func_0031C470(CS_PASS);
+    if (!cs_armed) return __real_CPadInfo_SqDispatch0031C860(CS_PASS);
     func_001F42F0(a0, 1, 0, 0, 0, 0, 0, 0, CS_F8);
     return 1;
 }
 
-uint32_t __wrap_CPadInfo_SqDispatch0031C860(CS_ARGS) __attribute__((alias("__wrap_func_0031C470")));
