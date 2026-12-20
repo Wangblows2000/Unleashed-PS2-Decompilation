@@ -1,41 +1,14 @@
 # VMU continue: power-on with the card a story pad left (run_script.py --system DIR = a copy of that run's system dir:
-# the console was switched off after the game's own save). AUTO_LOAD finds the system data, title -> Start Game ->
-# SELECT FILE (MSaveMain 17) -> DATA:1 -> A loads it -> the game must continue where the save was made: after the first
-# stage clear that is the world map / town (mode 14 world or 6 adventure), never the opening movie (13) or stage 1 (4).
+# the console was switched off after the game's own save), DATA:1 loaded (common/boot_load_data1.pad). The game must
+# continue where the save was made (town / world map / the next stage section), never the opening movie M0_06 again.
 # docs/STORY_PATH.md.
-#   cp -a build-story/run_tc1/system build-story/vmu_s1; python3 tools/input/run_script.py tests/input/game/story_continue.pad
-#     GDI --system build-story/vmu_s1 --out build-story/run_cont --wall 3600
-set timeout 3600
-expect_absent "HEAP EXHAUSTED"
-expect_absent "is not IOP memory"
-expect_absent "FATAL out of ANON frames"
-expect_absent /^FAULT:/
-expect_absent /^GAME: MISSING/
-expect_absent /^GAME: computed call to PS2 code .* not linked/
-trace 0x0087099C mode
-trace 0x00874524 updates
-wait_serial "psmem: mapped" 1800
-wait_mode attract 9000
-wait_mode autoload 5400
-wait_serial /VMU: getdir icon.sys -> 1,/ 3600
-mark vmu: system data found
-wait_mode attract 5400
-press_until START mode title every 60 timeout 9000
-wait_mem 0x00872CAC,0x40 == 3 1800
-wait_mem 0x00872CAC,0x80 >= 660 3000
-press_until START mode savemain every 60 timeout 1200
-mark vmu: SELECT FILE
-wait 1800
-png cont_select_file
-press A
-wait 120
-png cont_data1
-press_until A mode world|adventure|movie|actionsonic every 90 timeout 2400
-mark vmu: DATA:1 loaded
+#   cp -a <run>/system build-story/vmu_X; python3 tools/input/run_script.py tests/input/game/story_continue.pad
+#     GDI --system build-story/vmu_X --out build-story/run_cont --wall 3600
+include common/boot_load_data1.pad
 wait 1200
 png cont_loaded_a
-wait_mode world|adventure 3600
-mark vmu: continued in world / town
-wait 1800
+wait 2400
 png cont_loaded_b
+wait 2400
+png cont_loaded_c
 end

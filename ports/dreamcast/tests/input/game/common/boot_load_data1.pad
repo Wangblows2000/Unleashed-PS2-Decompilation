@@ -1,0 +1,35 @@
+# Power-on with a card holding a story save (run_script.py --system DIR): AUTO_LOAD finds the system data -> title ->
+# Start Game -> SELECT FILE (MSaveMain 17) -> DATA:1 -> A loads it -> left the file select (mode != 17 / 15).
+# Never the opening movie M0_06 (the story continues from the save). Included by story_continue.pad and the story
+# pads that start from a save (docs/STORY_PATH.md).
+set timeout 3600
+expect_absent "HEAP EXHAUSTED"
+expect_absent "is not IOP memory"
+expect_absent "FATAL out of ANON frames"
+expect_absent /^FAULT:/
+expect_absent /^GAME: MISSING/
+expect_absent /M0_06/
+expect_absent /^GAME: computed call to PS2 code .* not linked/
+expect_absent /^GAME: PS2 instruction/
+trace 0x0087099C mode
+trace 0x00874524 updates
+trace 0x0087F7B0 stage
+trace 0x00872CAC,0x1C ms_state
+wait_serial "psmem: mapped" 1800
+wait_mode attract 9000
+wait_mode autoload 5400
+wait_serial /VMU: getdir icon.sys -> 1,/ 3600
+mark vmu: system data found
+wait_mode attract 5400
+press_until START mode title every 60 timeout 9000
+wait_mem 0x00872CAC,0x40 == 3 1800
+wait_mem 0x00872CAC,0x80 >= 660 3000
+press_until START mode savemain every 60 timeout 1200
+mark vmu: SELECT FILE
+wait 1800
+png cont_select_file
+press A
+wait 120
+png cont_data1
+press_until A mode world|adventure|movie|actionsonic every 90 timeout 2400
+mark vmu: DATA:1 loaded
