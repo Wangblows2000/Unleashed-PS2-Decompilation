@@ -202,6 +202,13 @@ $(B)/zvram_rt: zvram_rt.c $(PORT)/src/mem/dc_zram.c $(PORT)/src/mem/dc_zram.h $(
 zvram_rt: $(B)/zvram_rt
 	$(B)/zvram_rt
 .PHONY: heaprel_host zram_rt zvram_rt
+# host: hit rate of the dc_vm_peek memo, old direct-mapped form against the 4-way sets (src/mem/dc_vmem.c xm)
+$(B)/peekmemo_host: peekmemo_host.c
+	@mkdir -p $(dir $@)
+	cc -O2 -Wall -Werror peekmemo_host.c -o $@
+peekmemo_host: $(B)/peekmemo_host
+	$(B)/peekmemo_host
+.PHONY: peekmemo_host
 # host: dc_vmem.c now_ms without the 64-bit division (src/mem/dc_nowms.h) == the 64-bit form
 $(B)/nowms_host: nowms_host.c $(PORT)/src/mem/dc_nowms.h
 	@mkdir -p $(dir $@)
