@@ -142,6 +142,13 @@ static inline void dc_vu1_iv_gif(dc_vq_t *g, const uint32_t *e, const uint32_t l
     g[1].u[0] = c & 255; g[1].u[1] = (c >> 8) & 255; g[1].u[2] = (c >> 16) & 255; g[1].u[3] = c >> 24;
     g[2].u[0] = e[DC_IV_X]; g[2].u[1] = e[DC_IV_Y]; g[2].u[2] = e[DC_IV_Z]; g[2].u[3] = e[DC_IV_F];
 }
+/* Fused kernels (dc_vu1_native2.c nc_fuse, dc_sd_sh4.c dc_sd_ncf_*; dc_vu1_ta.h "Fused strip packets"): see
+ * dc_vu1_native.c */
+dc_vu1_ta_t *dc_vu1n_fuse_k(void);
+extern uint32_t dc_vu1n_fb_gen;      /* unchanged = the k dc_vu1n_fuse_k returns has the same conversion constants */
+struct dc_sd_batch;
+int dc_vu1n_sd_ncf(dc_vu1_t *v, const struct dc_sd_batch *b);   /* dc_vu1_native2.c: a 6acba9e3 batch fused; 1 = taken */
+void dc_vu1n_fuse_end(dc_vu1_ta_t *k, uint32_t *d, const uint32_t *tag, uint32_t n);
 void dc_vu1n_sd_done(int fl, uint32_t offc0, int lib);
 uint32_t dc_vu1n_sd_offc(void);
 int dc_vu1n_sd_drop(dc_vu1_t *v, uint32_t top, uint32_t n);
@@ -155,8 +162,9 @@ extern uint16_t dc_vu1_cur_prog;                                     /* dc_vu1_p
 extern uint32_t dc_vu1_kgen;
 /* Lazy register tail: a native kernel may leave the registers its batch ends with (never TPC) unwritten and set
  * dc_vu1_tail to the function that writes them from state it kept plus VU memory.  dc_vu1_sync() runs and clears it
- * (in the VU FPSCR); dc_vu1.c calls it before anything else can read or write VU1 registers or VU memory (dc_vu1_run,
- * dc_vu1_vifcode, dc_vu1_vif1_run's tail_peek, EE access, reset, stream-direct handlers not known to be tail-blind).  Code that reads dc_vu1 directly
+ * (in the VU FPSCR); dc_vu1.c calls it before anything else can read or write VU1 registers or VU memory
+ * (dc_vu1_vifcode, dc_vu1_vif1_run's tail_peek, EE access, reset, stream-direct handlers not known to be tail-blind).
+ * Only a stream-direct handler may leave a tail pending (dc_vu1_run itself does not sync).  Code that reads dc_vu1 directly
  * (tests) calls dc_vu1_sync() first.  dc_vu1_native2.c nc_tail_run. */
 extern void (*dc_vu1_tail)(dc_vu1_t *v);
 void dc_vu1_sync(void);

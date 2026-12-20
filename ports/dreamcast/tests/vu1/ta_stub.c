@@ -1,7 +1,7 @@
 /* Host TA stub for the direct TA path (src/platform/dc_vu1_ta.h): strong gs_pvr_vu_begin / next / grow / end / off /
  * window over a RAM pool, so the native kernels' and the SD path's TA code runs on the host (TEST ONLY; dc_vu1_native.c
  * references these weakly, gs_pvr.c is not linked).  Fixed conversion state: GS 640 x 448 at 2048 -> PVR 640 x 480
- * (kx 1/16, ky 480/448/16, ofx / ofy the GS offsets), mode 1 (STQ: z = Q, u v = S T / Q), identity c8 / alut, fog on.
+ * (kx 1/16, ky 480/448/16, ofx / ofy the GS offsets), mode 1 (STQ: z = Q, u v = S T / Q), gs_pvr.c's c8 table as c8 and alut, fog on.
  * The pool is one list of 8-entry chunks (gs_pvr_vu_grow every 8 entries); strip batches as gs_pvr.c: next joins a
  * packet with the open batch's tag words (EOL on the open strip), end closes.  ta_stub_hash() = FNV of every committed
  * entry word and the begin / next / end / grow call sequence; ta_stub_win sets the window gs_pvr_vu_window answers. */
@@ -36,14 +36,14 @@ static uint32_t seqh = 2166136261u;
 static void seq(uint32_t x) { seqh = (seqh ^ x) * 16777619u; }
 
 static void init(void) {
-    for (int i = 0; i < 256; i++) { c8[i] = (uint8_t)i; alut[i] = (uint8_t)i; }
+    for (int i = 0; i < 256; i++) { c8[i] = (uint8_t)(i >= 128 ? 255 : 2 * i); alut[i] = c8[i]; }   /* gs_pvr.c c8lut */
     inited = 1;
 }
 static uint32_t *chunk_end(uint32_t *d) { const uint32_t e = (uint32_t)(d - pool) / 8; return pool + 8 * ((e / CH + 1) * CH); }
 static void fill(dc_vu1_ta_t *k) {
     k->kx = 1.0f / 16.0f; k->ky = (480.0f / 448.0f) / 16.0f; k->ofx = 16.0f * (2048.0f - 320.0f); k->ofy = 16.0f * (2048.0f - 224.0f);
     k->ua = 1.0f; k->ub = 0.0f; k->va = 1.0f; k->vb = 0.0f; k->fu0 = 0.0f; k->fv0 = 0.0f;
-    k->zsub = 0.0f; k->zmul = 1.0f; k->zadd = 0.0f; k->fogmask = 0xFF000000u; k->rgbor = 0; k->alut = alut; k->c8 = c8; k->mode = 1;
+    k->zsub = 0.0f; k->zmul = 1.0f; k->zadd = 0.0f; k->fogmask = 0xFF000000u; k->rgbor = 0; k->alut = c8; k->c8 = c8;   /* alut == c8: the assembly converters run (dc_vu1_native.c ta_iv_fn) */ k->mode = 1;
 }
 static int tag_ok(const uint32_t *tag) {
     const uint32_t n = tag[0] & 0x7FFF, w1 = tag[1], ty = (w1 >> 15) & 7;

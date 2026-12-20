@@ -31,6 +31,7 @@
  */
 #pragma GCC optimize("fp-contract=off")   /* the game Makefile builds src/platform with plain KOS_CFLAGS */
 #include <math.h>
+#include <stddef.h>
 #include <string.h>
 #include "dc_vu1.h"
 #include "dc_vu1_rt.h"
@@ -206,13 +207,13 @@ AI void lit_regs(dc_vu1_t *v, const float nx, const float ny, const float nz, co
  * prelit no-clip ones (they read none of these registers and replace the pending record; dc_sd.c syncs before it
  * gathers their input into VU memory itself).  A no-clip batch after a
  * no-clip batch thus skips the previous tail (DR: ~27 batches per mesh).  Same values as the eager tail
- * (tests/vu1 sdtest / meshrun: registers compared after dc_vu1_sync). */
+ * (tests/vu1 sdtest / meshrun: registers compared after dc_vu1_sync).  Only batches from the VIF streams (sb, SH-4) are
+ * lazy: a batch through dc_vu1_run is followed by codes taken one by one, which would sync at once. */
 static struct { uint32_t t16, n, fl; float q, X, Y, Z, F, S, T; } nct;
-static void nc_tail_run(dc_vu1_t *v) {
+AI void nc_tail(dc_vu1_t *v, const uint32_t t16, const uint32_t n, const int fl, const float q, const float X, const float Y,
+                const float Z, const float F, const float S, const float T) {
     dc_vq_t *const m = v->mem;
-    const uint32_t t16 = nct.t16, top = t16 & 0x3FF, n = nct.n;
-    const int fl = (int)nct.fl;
-    const float q = nct.q, X = nct.X, Y = nct.Y, Z = nct.Z, F = nct.F, S = nct.S, T = nct.T;
+    const uint32_t top = t16 & 0x3FF;
     const dc_vq_t *const o = &m[top + 113 + 3 * n];
     /* registers: the last vertex, then the software pipeline's reads past it (vertex n, position / normal of n + 1) */
     const float *const M = v->vf[1];
@@ -250,6 +251,9 @@ static void nc_tail_run(dc_vu1_t *v) {
     v->i = 255.0f;
     v->vi[1] = t16; v->vi[2] = 0; v->vi[3] = (t16 + 112) & 0xFFFF; v->vi[4] = (t16 + 113 + 3 * n) & 0xFFFF;
     v->vi[5] = (t16 + 5 + 3 * n) & 0xFFFF;
+}
+static void nc_tail_run(dc_vu1_t *v) {
+    nc_tail(v, nct.t16, nct.n, (int)nct.fl, nct.q, nct.X, nct.Y, nct.Z, nct.F, nct.S, nct.T);
 }
 #if defined(DC_VU_SH4)
 /* dc_sd_sh4.c (tests/vu1/sd_sh4.s SD_NC): the prelit no-clip loop on the batch's VIF streams (sb: dc_sd.c shape P,
@@ -339,8 +343,13 @@ AI int nc_batch(dc_vu1_t *v, const uint32_t pc, const uint32_t cont, const int f
     else dc_vu1_xgkick(v, top + 112);
     dc_vu1_kgen += (uint32_t)kc_hit(top + 112, top + 112 + 3 * n);
     /* registers: lazily (nc_tail_run), nothing here reads them; TPC now (the next MSCNT's entry) */
-    nct.t16 = t16; nct.n = n; nct.fl = (uint32_t)fl; nct.q = q; nct.X = X; nct.Y = Y; nct.Z = Z; nct.F = F; nct.S = S; nct.T = T;
-    dc_vu1_tail = nc_tail_run;
+    if (sb) {
+        nct.t16 = t16; nct.n = n; nct.fl = (uint32_t)fl; nct.q = q; nct.X = X; nct.Y = Y; nct.Z = Z; nct.F = F; nct.S = S; nct.T = T;
+        dc_vu1_tail = nc_tail_run;
+    } else {                      /* through dc_vu1_run / a gathered input: the codes after it are taken one by one */
+        dc_vu1_tail = 0;          /* (a pending record of an earlier batch: this tail writes the same registers) */
+        nc_tail(v, t16, n, fl, q, X, Y, Z, F, S, T);
+    }
     v->tpc = cont;
     return out ? -2 : -1;
 }
@@ -359,6 +368,90 @@ int dc_vu1n_fa46111f(dc_vu1_t *v, uint32_t pc) {
 /* dc_vu1.h: dc_sd.c's 6acba9e3 (itof 1) / c515657b (0) batch (the caller checked the formats: V4-8 USN colour, V2-16
  * signed / V2-32 uv, header n = the UNPACK count); vif 1 (SH-4): from its VIF streams in one pass, else VU memory */
 static uint32_t nc_iv[8 * NC_MAX] __attribute__((aligned(32)));
+#if defined(DC_VU_SH4)
+/* Fused batch (SH-4; docs/VU1.md "Fused no-clip kernel"): the batch joins the open TA strip batch with its entries
+ * written by the vertex loop itself (dc_sd_sh4.c dc_sd_ncf_*: nc_batch's VU operations, then the TA conversion of
+ * vu1n_ta_iv_s, per vertex; the scan in registers): no compact record, no second pass.  dc_sd.c's sd_6acba9e3 calls it first.  Only nc_batch's compact case
+ * (strip tag with NLOOP n >= 3, no cached constant under the packet) under dc_vu1n_fuse_k / gs_pvr_vu_fuse's
+ * conditions; 0 = not taken: nc_batch runs the batch whole (what was written here it writes again: the input, and the
+ * uncommitted entries are dropped).  Taken: VU memory, TPC, the lazy tail and the counters as nc_batch's compact path. */
+typedef struct {
+    const float *KP; const uint32_t *pos, *uv; uint32_t *d; uint32_t n; const uint32_t *col; dc_vq_t *in; float maxf;
+    float i12, fmin, fa, fb, zmin, ub, ua, vb, va, ofx, kx, ofy, ky, f16;
+    uint32_t c4080, cmd, m80, mff, cm, co, fogmask, zlo, zhi;
+    float q, X, Y, Z, S, T;
+    uint32_t amin, npos; float qlo, qhi;
+} dc_sd_ncf_t;
+typedef char ncf_check[(offsetof(dc_sd_ncf_t, maxf) == 28 && offsetof(dc_sd_ncf_t, f16) == 84 && offsetof(dc_sd_ncf_t, c4080) == 88
+                        && offsetof(dc_sd_ncf_t, zlo) == 116 && offsetof(dc_sd_ncf_t, q) == 124 && offsetof(dc_sd_ncf_t, amin) == 148
+                        && offsetof(dc_sd_ncf_t, qhi) == 160 && offsetof(dc_vu1_ta_t, kx) == 8) ? 1 : -1];
+void dc_sd_ncf_PI(dc_sd_ncf_t *a);
+extern __typeof__(dc_vu1n_fuse_k) dc_vu1n_fuse_k __attribute__((weak));
+extern __typeof__(dc_vu1n_fuse_end) dc_vu1n_fuse_end __attribute__((weak));
+extern __typeof__(gs_pvr_vu_fuse) gs_pvr_vu_fuse __attribute__((weak));
+extern __typeof__(gs_pvr_vu_fuse_done) gs_pvr_vu_fuse_done __attribute__((weak));
+extern uint32_t dc_vu1n_fb_gen __attribute__((weak));
+/* the frame is kept: its constants are rewritten only when nk (dc_vu1_kgen) or the open batch (dc_vu1n_fb_gen) changed */
+static dc_sd_ncf_t ncf __attribute__((aligned(32)));
+static uint32_t ncf_ng = ~0u, ncf_fg = ~0u;
+static __attribute__((noinline)) void ncf_consts(const dc_vu1_ta_t *k) {
+    dc_sd_ncf_t *const a = &ncf;
+    a->KP = nk.KP;
+    a->maxf = vu_u2f(VU_MAXF_BITS); a->i12 = 0.000244140625f; a->fmin = FMIN_N; a->fa = nk.fa; a->fb = nk.fb;
+    a->zmin = 1e-8f; a->ub = k->ub; a->ua = k->ua; a->vb = k->vb; a->va = k->va;
+    a->ofx = k->ofx; a->kx = k->kx; a->ofy = k->ofy; a->ky = k->ky; a->f16 = 16.0f;
+    a->c4080 = 4080; a->cmd = 0xE0000000u; a->m80 = 0x80808080u; a->mff = 0x00FF00FFu;
+    if (k->alut == k->c8) { a->cm = ~0u; a->co = k->rgbor; }     /* as vu1n_ta_iv_s */
+    else { a->cm = 0x00FFFFFFu; a->co = k->rgbor | (uint32_t)k->alut[0] << 24; }
+    a->fogmask = k->fogmask;
+    ncf_ng = nk.gen; ncf_fg = dc_vu1n_fb_gen;
+}
+int dc_vu1n_sd_ncf(dc_vu1_t *v, const dc_sd_batch_t *sb) {
+    const int fl = NC_PRELIT | NC_ITOF_UV;
+    const uint32_t pc = sb->pc, n = sb->n, t16 = v->tops & 0xFFFF, top = t16 & 0x3FF;
+    const uint32_t *const tg = sb->tag;
+    if ((pc != 47) & (pc != 93)) return 0;
+    if ((n - 3 >= NC_MAX - 2) | (top + 113 + 3 * n > 1024) | ((tg[0] & 0x7FFF) != n) | (((tg[1] >> 15) & 7) == 5)
+        | (uint32_t)kc_hit(top + 112, top + 112 + 3 * n) | !dc_vu1n_fuse_k | !gs_pvr_vu_fuse | !&dc_vu1n_fb_gen) return 0;
+    dc_vu1_ta_t *const k = dc_vu1n_fuse_k();
+    if (!k) return 0;
+    uint32_t *const d = gs_pvr_vu_fuse(tg, k);
+    if (!d) return 0;
+    nk_get(v, fl);
+    dc_vq_t *const m = v->mem;
+    {                                                             /* V4-32 n 2: header, tag */
+        const uint32_t *const h = sb->hdr;
+        uint32_t *const o = m[top].u;
+        o[0] = h[0]; o[1] = h[1]; o[2] = h[2]; o[3] = h[3]; o[4] = tg[0]; o[5] = tg[1]; o[6] = tg[2]; o[7] = tg[3];
+    }
+    if ((ncf_ng != nk.gen) | (ncf_fg != dc_vu1n_fb_gen) | (nk.key != (uint32_t)fl)) ncf_consts(k);
+    dc_sd_ncf_t *const ap = &ncf;
+    ap->pos = sb->pos; ap->uv = sb->uv; ap->d = d; ap->n = n; ap->col = sb->col; ap->in = &m[top + 2];
+#define a (*ap)
+    dc_sd_ncf_PI(&a);
+    const uint32_t fw = (uint32_t)(uintptr_t)a.pos, cw = (uint32_t)(uintptr_t)a.uv;
+    k->npos = a.npos; k->ndraw = n - 2; k->amin = a.amin;
+    if (a.npos) {
+        k->qlo = a.qlo; k->zlo = (float)(int32_t)(((a.zlo >> 4) & 0xFFFFFF) >> 1) * 2.0f;
+        k->qhi = a.qhi; k->zhi = (float)(int32_t)(((a.zhi >> 4) & 0xFFFFFF) >> 1) * 2.0f;
+    }
+    if (!gs_pvr_vu_fuse_done(k, n)) return 0;
+    cpq(&m[top + 112], &m[top + 1]);                              /* the tag and the last vertex's GIF words */
+    {
+        dc_vq_t *const g = &m[top + 110 + 3 * n];
+        g[0].f[0] = a.S; g[0].f[1] = a.T; g[0].f[2] = a.q; g[0].u[3] = nk.w27;
+        g[1].u[0] = cw & 255; g[1].u[1] = (cw >> 8) & 255; g[1].u[2] = (cw >> 16) & 255; g[1].u[3] = cw >> 24;
+        g[2].f[0] = vu_ftoi(a.X, 16.0f); g[2].f[1] = vu_ftoi(a.Y, 16.0f); g[2].f[2] = vu_ftoi(a.Z, 16.0f); g[2].u[3] = fw;
+    }
+    dc_vu1n_fuse_end(k, d, m[top + 112].u, n);
+    nct.t16 = t16; nct.n = n; nct.fl = (uint32_t)fl; nct.q = a.q; nct.X = a.X; nct.Y = a.Y; nct.Z = a.Z;
+    nct.F = vmin(vmax0(nk.fa + nk.fb * a.q), 255.0f); nct.S = a.S; nct.T = a.T;
+    dc_vu1_tail = nc_tail_run;
+    v->tpc = 93;
+    return 1;
+#undef a
+}
+#endif
 int dc_vu1n_sd_nc(dc_vu1_t *v, const dc_sd_batch_t *b, int itof, int vif) {
 #if defined(DC_VU_SH4)
     const dc_sd_batch_t *const sb = vif ? b : NULL;

@@ -680,7 +680,27 @@ static __attribute__((noinline)) int sd_nc(dc_vu1_t *v, const dc_sd_batch_t *b, 
     }
     return sd_vm(v, b, fn, 0, 35);
 }
-static int sd_6acba9e3(dc_vu1_t *v, const dc_sd_batch_t *b) { return sd_nc(v, b, dc_vu1n_6acba9e3, 1); }
+/* 6acba9e3: the fused kernel first (dc_vu1_native2.c dc_vu1n_sd_ncf: SH-4, the game's formats, joining the open TA
+ * strip batch; counted as sd_nc's compact packet), else sd_nc */
+extern int dc_vu1n_sd_ncf(dc_vu1_t *v, const struct dc_sd_batch *b) __attribute__((weak));
+static int sd_6acba9e3(dc_vu1_t *v, const dc_sd_batch_t *b) {
+#if defined(DC_VU_SH4) && DC_SD_ASM
+    uint32_t go = (dc_vu1n_sd_ncf != NULL) & (dc_vu1n_6acba9e3 != NULL) & (b->fmt == (uint32_t)(DC_SD_UV16 | DC_SD_COL_USN))
+                  & ((b->hdr[0] & 0xFFFF) == b->n);
+#ifdef DC_SD_TEST
+    go &= !dc_sd_off & !dc_sd_use_c;
+#endif
+    if (go && dc_vu1n_sd_ncf(v, b)) {
+        const uint32_t n = b->n;
+        dc_sd_stats.v_taken++; dc_sd_stats.v_verts += n; dc_sd_stats.iv++; dc_sd_stats.iv_verts += n;
+#ifdef DC_SD_TEST
+        if (dc_sd_iv_hook) dc_sd_iv_hook(b->top + 113, b->top + 110 + 3 * n);
+#endif
+        return -1;
+    }
+#endif
+    return sd_nc(v, b, dc_vu1n_6acba9e3, 1);
+}
 static int sd_db955cfa(dc_vu1_t *v, const dc_sd_batch_t *b) { return sd_vm(v, b, dc_vu1n_db955cfa, DC_SD_SHAPE_L, 35); }
 static int sd_fa46111f(dc_vu1_t *v, const dc_sd_batch_t *b) { return sd_vm(v, b, dc_vu1n_fa46111f, DC_SD_SHAPE_L, 35); }
 static int sd_61ab6261(dc_vu1_t *v, const dc_sd_batch_t *b) { return sd_vm(v, b, dc_vu1n_61ab6261, DC_SD_SHAPE_L, 26); }
