@@ -88,13 +88,19 @@ __attribute__((weak)) void dc_vu1_ta_close(void) { }
  * The kernels (dc_vu1_native.c ta_direct / ta_iv_run / ta_iv_fuse, dc_vu1_native2.c nc_fuse: the only callers) end
  * every begin that returned 1 at once or through dc_vu1_ta_close with dc_vu1_ta_sopen set, and call next / fuse only
  * with it set; nothing here depends on that. */
-static uint32_t vb_gate;
-/* gs_pvr_vu_fgen (dc_vu1_ta.h): counts every point where gs_pvr_vu_fuse's answer can change other than by the
- * kernel's own next / fuse / fuse_done calls and entry writes: each external entry (here: all register writes, draws,
- * uploads, flips, flushes come through one), and gs_pvr_vu_off / begin / next's full path (list header, segment,
- * pool chunk) / grow / end / end_iv / skip. */
+/* The word lives in the low 3 bits of gs_pvr_vu_fgen (bit 2: the open batch is a strip batch with fk.mode != 0, what
+ * gs_pvr_vu_fuse needs besides bits 0-1), so an external entry clears the gate and moves the generation with ONE store.
+ * gs_pvr_vu_fgen (dc_vu1_ta.h): a value that changes at every point where gs_pvr_vu_fuse's answer can change other
+ * than by the kernel's own next (fast join) / fuse / fuse_done calls and entry writes.  Bits 3-31: a serial, new at
+ * each such point inside the gs_pvr_vu_* entries that leave a batch usable (begin, next's full path, grow); 0 = the
+ * whole word after an external entry (all register writes, draws, uploads, flips, flushes come through one) and after
+ * off / end / end_iv / skip.  A fuse that succeeds while the serial is 0 takes a new one, so the kernel never caches
+ * the value 0, and no nonzero value comes twice. */
 uint32_t gs_pvr_vu_fgen;
-#define VU_SCLOSE() do { if (__builtin_expect(dc_vu1_ta_sopen != 0, 0)) dc_vu1_ta_close(); vb_gate = 0; gs_pvr_vu_fgen++; } while (0)
+static uint32_t vu_fser;
+#define vb_gate (gs_pvr_vu_fgen & 7u)
+#define VU_FGEN(g) (gs_pvr_vu_fgen = (++vu_fser << 3) | (g))
+#define VU_SCLOSE() do { if (__builtin_expect(dc_vu1_ta_sopen != 0, 0)) dc_vu1_ta_close(); gs_pvr_vu_fgen = 0; } while (0)
 #include "pvr_hash.h"
 #include "pvrtex.h"
 #include "../dma/dc_dma.h"
@@ -2759,7 +2765,7 @@ int gs_pvr_vu_off(const uint32_t *tag) {
     const uint32_t n = tag[0] & 0x7FFF, w1 = tag[1], ty = (w1 >> 15) & 7;
     if (gif.left || n < 3 || !((tag[0] >> 15) & 1) || ((w1 >> 26) & 3) || (w1 >> 28) != 3 || (tag[2] & 0xFFF) != 0x412
         || !((w1 >> 14) & 1) || (ty != 4 && ty != 5)) return 0;
-    vb_gate = 0; gs_pvr_vu_fgen++;
+    gs_pvr_vu_fgen = 0;
     gs_write(0x00, (w1 >> 15) & 0x7FF);             /* the tag's PRIM (PRE) */
     if (dirty) { strip_end(); build_state(); }      /* the first vertex_kick */
     if (cur.ok) return 0;
@@ -2786,7 +2792,8 @@ int gs_pvr_vu_window(const uint32_t *tag, float *r) {
     return 1;
 }
 /* the word for the state as it is now (after begin's / next's own list_ready, which may have flushed the batch) */
-#define VB_GATE_NOW(l) (dirty || gif.left || !cur.ok ? 0u : 1u | (cur_seg >= 0 && seg_scn[cur_seg] == tg[cur.tgt].open && lserial[l] == cur.serial ? 2u : 0u))
+#define VB_GATE_NOW(l) (dirty || gif.left || !cur.ok ? 0u : 1u | (cur_seg >= 0 && seg_scn[cur_seg] == tg[cur.tgt].open && lserial[l] == cur.serial ? 2u : 0u) \
+                                                           | (!vb.fan && fk.mode ? 4u : 0u))
 int gs_pvr_vu_begin(const uint32_t *tag, dc_vu1_ta_t *k) {
     const uint32_t n = tag[0] & 0x7FFF, w1 = tag[1];
 #ifdef GS_PVR_PROFILE
@@ -2794,7 +2801,7 @@ int gs_pvr_vu_begin(const uint32_t *tag, dc_vu1_ta_t *k) {
 #endif
     /* one tag (EOP), PACKED, NREG 3 = ST RGBAQ XYZF2, PRE, triangle strip (or fan), >= 3 vertices; the parser between tags */
     const int fan = ((w1 >> 15) & 7) == 5;
-    vb_gate = 0; gs_pvr_vu_fgen++;
+    gs_pvr_vu_fgen = 0;
     if (gif.left || n < 3 || !((tag[0] >> 15) & 1) || ((w1 >> 26) & 3) || (w1 >> 28) != 3 || (tag[2] & 0xFFF) != 0x412
         || !((w1 >> 14) & 1) || (((w1 >> 15) & 7) != 4 && !fan)) { VSC(r_tag); return 0; }
     const uint32_t room = fan ? 3 * n + 16 : 2 * n + 16;   /* entries: strip <= 1.5 n + 2, fan 3 (n - 2); header */
@@ -2834,7 +2841,7 @@ int gs_pvr_vu_begin(const uint32_t *tag, dc_vu1_ta_t *k) {
     if (vb.npos) { vb.qlo = k->qlo; vb.zlo = k->zlo; vb.qhi = k->qhi; vb.zhi = k->zhi; }
     vb.drawn = k->ndraw != 0;
     vb.t0 = tag[0] & ~0x7FFFu; vb.t1 = w1; vb.t2 = tag[2]; vb.t3 = tag[3];
-    vb_gate = VB_GATE_NOW(l);
+    VU_FGEN(VB_GATE_NOW(l));
     return 1;
 }
 /* The next packet of a VU1 batch (fans, or strips with the same tag), after begin (or next) returned 1 and before end:
@@ -2867,7 +2874,7 @@ int gs_pvr_vu_next(const uint32_t *tag, dc_vu1_ta_t *k) {
         const int l = cur.list, fan = vb.fan;
         uint32_t *const d = k->d;
         if (ta_free_chunks() * TA_CHUNK >= (fan ? 3 * n + 16 : 2 * n + 16)
-            && (fan ? vb.drawn || !k->ndraw : g == 3 && d != ta_we[l])) {
+            && (fan ? vb.drawn || !k->ndraw : (g & 3) == 3 && d != ta_we[l])) {
             ta_commit(l, (uint32_t)((uintptr_t)d - (uintptr_t)ta_wp[l]) >> 5);   /* ta_wp[l] = d */
             if (k->npos) {
                 if (vb.npos && !(k->qlo < vb.qlo) && !(k->qhi > vb.qhi)) {
@@ -2889,7 +2896,7 @@ int gs_pvr_vu_next(const uint32_t *tag, dc_vu1_ta_t *k) {
 }
 static __attribute__((noinline)) int vu_next_full(const uint32_t *tag, dc_vu1_ta_t *k) {
     const uint32_t n = tag[0] & 0x7FFF;
-    gs_pvr_vu_fgen++;
+    VU_FGEN(vb_gate);
     if (!n && vb.on) { VSC(n_ok); return 1; }   /* NLOOP 0: the parser skips the tag */
     if (!vb.on || n < 3 || (tag[0] & ~0x7FFFu) != vb.t0 || tag[1] != vb.t1 || tag[2] != vb.t2 || tag[3] != vb.t3
         || dirty || gif.left || !cur.ok || k->amin < cur.avmin) { VSC(n_ref); return 0; }   /* avmin 0: none */
@@ -2917,28 +2924,68 @@ static __attribute__((noinline)) int vu_next_full(const uint32_t *tag, dc_vu1_ta
     }
     k->d = ta_wp[l]; k->dend = ta_we[l];
     vb.nv += n; VSC(n_ok);
-    vb_gate = VB_GATE_NOW(l);
+    VU_FGEN(VB_GATE_NOW(l));
     return 1;
 }
 /* dc_vu1_ta.h "Fused strip packets": next's checks that need no scan, with the header in place and the packet inside
  * the current chunk (so next would neither call list_ready nor ta_grow, and d is where its entries go) */
-static inline __attribute__((always_inline)) uint32_t *vu_fuse_n(const uint32_t *tag, dc_vu1_ta_t *k, const uint32_t n, const uint32_t need) {
-    if (vb.fan || n < 3 || (tag[0] & ~0x7FFFu) != vb.t0 || tag[1] != vb.t1 || tag[2] != vb.t2 || tag[3] != vb.t3 || !fk.mode) return NULL;
+/* the general form: any gate (the tests the gate stands for made here), the room over every list */
+static __attribute__((noinline)) uint32_t *vu_fuse_full(const uint32_t *tag, dc_vu1_ta_t *k, const uint32_t n, const uint32_t need) {
+    const uint32_t g = gs_pvr_vu_fgen;
+    if (n < 3 || (tag[0] & ~0x7FFFu) != vb.t0 || tag[1] != vb.t1 || tag[2] != vb.t2 || tag[3] != vb.t3) return NULL;
     const int l = cur.list;
-    if (vb_gate != 3 && (!vb.on || dirty || gif.left || !cur.ok   /* vb_gate 3: these four are known */
-                         || !(cur_seg >= 0 && seg_scn[cur_seg] == tg[cur.tgt].open && lserial[l] == cur.serial))) return NULL;
+    if (__builtin_expect((g & 7) != 7, 0)) {   /* gate 7: a strip batch with fk.mode, and the four tests below, are known */
+        if (vb.fan || !fk.mode) return NULL;
+        if ((g & 3) != 3 && (!vb.on || dirty || gif.left || !cur.ok
+                             || !(cur_seg >= 0 && seg_scn[cur_seg] == tg[cur.tgt].open && lserial[l] == cur.serial))) return NULL;
+    }
     ta_commit(l, (uint32_t)((uintptr_t)k->d - (uintptr_t)ta_wp[l]) >> 5);   /* as next: the batch's entries so far */
     k->d = ta_wp[l];
     const uint32_t room = (need > 2 * n ? need : 2 * n) + 16;
     if (ta_free_chunks() * TA_CHUNK < room)
         for (int i = 0; i < TA_NLISTS; i++) if (!ta_avail(i, room)) return NULL;
     if (ta_room(l) < need) return NULL;
+    if (__builtin_expect(g < 8, 0)) VU_FGEN(g);   /* no serial (the gate was cleared): one the kernel can keep */
     return ta_wp[l];
+}
+/* Gate 7 (the usual call: ws-ta's kernels ask per joined packet): the same answer from the gate word, the batch's
+ * tag, the list's pool pointers and the free-chunk count alone, in a leaf frame.  The commit is ta_commit's (entries
+ * are 32 bytes: the list's write pointer becomes k->d, which is what k->d = ta_wp[l] then stores back); the room
+ * over every list holds when the unused chunks alone cover it, else the general form (which commits nothing more). */
+static inline __attribute__((always_inline)) uint32_t *vu_fuse_n(const uint32_t *tag, dc_vu1_ta_t *k, const uint32_t n, const uint32_t need) {
+    /* (one test for the gate and the four tag words, one for the two room conditions: few branches) */
+    const uint32_t x = ((gs_pvr_vu_fgen & 7) ^ 7) | ((tag[0] & ~0x7FFFu) ^ vb.t0) | (tag[1] ^ vb.t1) | (tag[2] ^ vb.t2) | (tag[3] ^ vb.t3);
+    if (__builtin_expect(!x & (n >= 3), 1)) {
+        const uint32_t room = (need > 2 * n ? need : 2 * n) + 16, u = ta_used - ta_nfree, lim = ta_lim;
+        if (__builtin_expect((u < lim) & ((lim - u) * TA_CHUNK >= room), 1)) {   /* = ta_free_chunks() * TA_CHUNK >= room */
+            const int l = cur.list;
+            uint32_t *const d = k->d;
+            ta_cnt[l] += (uint32_t)((uintptr_t)d - (uintptr_t)ta_wp[l]) >> 5;
+            ta_wp[l] = d;
+            return (uint32_t)((uintptr_t)ta_we[l] - (uintptr_t)d) >> 5 >= need ? d : NULL;
+        }
+    }
+    return vu_fuse_full(tag, k, n, need);
 }
 uint32_t *gs_pvr_vu_fuse(const uint32_t *tag, dc_vu1_ta_t *k) { const uint32_t n = tag[0] & 0x7FFF; return vu_fuse_n(tag, k, n, n); }
 /* the same with `need` entries of room in the list's current chunk (a packet whose entries are not one per vertex) */
 uint32_t *gs_pvr_vu_fuse2(const uint32_t *tag, dc_vu1_ta_t *k, uint32_t need) { return vu_fuse_n(tag, k, tag[0] & 0x7FFF, need); }
+static __attribute__((noinline)) int vu_fuse_done_full(dc_vu1_ta_t *k, uint32_t n);
+/* the usual outcome in a leaf frame: alpha above the minimum and no Q sample, or every sample inside the batch's
+ * extremes (the first branch of the merge below); anything else: the general form, from the start */
 int gs_pvr_vu_fuse_done(dc_vu1_ta_t *k, uint32_t n) {
+    if (__builtin_expect(k->amin >= cur.avmin, 1)) {
+        if (k->npos) {
+            if (!(vb.npos && !(k->qlo < vb.qlo) && !(k->qhi > vb.qhi))) return vu_fuse_done_full(k, n);
+            k->qlo = vb.qlo; k->zlo = vb.zlo; k->qhi = vb.qhi; k->zhi = vb.zhi;
+        }
+        if (k->pre == 3 && k->last) k->last[0] = PVR_CMD_VERTEX_EOL;   /* the tag's prim_reset: the previous packet's strip */
+        vb.nv += n; VSC(n_ok); VSC(n_fuse);
+        return 1;
+    }
+    return 0;
+}
+static __attribute__((noinline)) int vu_fuse_done_full(dc_vu1_ta_t *k, uint32_t n) {
     if (k->amin < cur.avmin) return 0;              /* avmin 0: none */
     if (k->npos) {                                  /* as next */
         if (vb.npos && !(k->qlo < vb.qlo) && !(k->qhi > vb.qhi)) {
@@ -2955,7 +3002,7 @@ int gs_pvr_vu_fuse_done(dc_vu1_ta_t *k, uint32_t n) {
 }
 uint32_t *gs_pvr_vu_grow(dc_vu1_ta_t *k) {
     const int l = cur.list;
-    gs_pvr_vu_fgen++;
+    VU_FGEN(vb_gate);
     ta_commit(l, (uint32_t)(k->d - ta_wp[l]) / 8);
     uint32_t *d = ta_grow(l);                       /* not NULL: begin checked the room */
     k->d = d; k->dend = ta_we[l];
@@ -3002,7 +3049,7 @@ static inline __attribute__((always_inline)) void vu_strip_end(dc_vu1_ta_t *k, i
 }
 void gs_pvr_vu_end(dc_vu1_ta_t *k, const uint32_t *gif, uint32_t n) {
     const int l = cur.list;
-    vb_gate = 0; gs_pvr_vu_fgen++;
+    gs_pvr_vu_fgen = 0;
     ta_commit(l, (uint32_t)(k->d - ta_wp[l]) / 8);
     if (k->fan) vu_fan_end(k, gif, n, l); else
     {
@@ -3016,7 +3063,7 @@ void gs_pvr_vu_end(dc_vu1_ta_t *k, const uint32_t *gif, uint32_t n) {
 /* dc_vu1_ta.h: gs_pvr_vu_end for a strip batch whose last vertex comes as a record */
 void gs_pvr_vu_end_iv(dc_vu1_ta_t *k, const uint32_t *rec) {
     const int l = cur.list;
-    vb_gate = 0; gs_pvr_vu_fgen++;
+    gs_pvr_vu_fgen = 0;
     ta_commit(l, (uint32_t)(k->d - ta_wp[l]) / 8);
     vu_last_regs_iv(rec);
     vu_strip_end(k, l);
