@@ -1545,6 +1545,26 @@ _func_00404310
 _func_004E3EB0
 __ZN11CD_0010C2B0D2Ev
 _func_003EBAF0
+_func_004CFE60
+_func_001EDDE0
+_func_00466470
+_func_00466480
+_func_00274970
+_func_004CF670
+_func_00211690
+_func_004CF6B0
+_func_0056CBF0
+_func_000D82A0
+_func_003EC380
+_func_00273880
+_func_005B1388
+_func_004E48B0
+_func_005E0660
+_func_002677B0
+_func_0025F890
+_func_003C3970
+_func_00465B80
+_func_005E0730
 #tier pt
 _func_005E9590
 _func_000FCC00
@@ -4982,7 +5002,6 @@ __ZN25CPlayerSpeedPostureCommonD2Ev
 _func_000D0230
 _func_000D15C0
 _func_000D2F60
-_func_000D82A0
 _func_000D9250
 _func_000D9720
 _func_000D9B00
@@ -5186,7 +5205,6 @@ _func_00200B20
 _func_00200B60
 _func_00200FE0
 _func_002011E0
-_func_00211690
 _func_00211700
 _func_00212E90
 _func_002131B0
@@ -5625,7 +5643,6 @@ _func_00584CF0
 _func_00549F00
 _func_000D55A0
 _func_001FE6E0
-_func_004CFE60
 _CNutsBattleField_vfunc00
 _CNutsEnemyLink_vfunc00
 _SQArray_Construct
@@ -6434,8 +6451,6 @@ _func_005DC990
 _func_005DCA50
 _func_005DCB20
 _func_005DD110
-_func_005E0660
-_func_005E0730
 _func_005E08D0
 _func_005E4780
 _func_005EDCB0
@@ -6821,7 +6836,6 @@ _func_00849730
 _func_008497C0
 _func_004C35D0
 _func_002511C0
-_func_004E48B0
 _func_002347E0
 _func_004C34F0
 _func_000F0060
@@ -6868,7 +6882,6 @@ _func_002F9FA0
 _func_002FA150
 _func_0035E430
 _func_0039CC40
-_func_003C3970
 _func_003D4140
 _func_004043B0
 _func_00420080
@@ -6920,8 +6933,6 @@ _func_0042D140
 _func_004C2930
 _func_004C55E0
 _func_004CF660
-_func_004CF670
-_func_004CF6B0
 _func_004D07C0
 _func_004E3EC0
 _func_004F6240
