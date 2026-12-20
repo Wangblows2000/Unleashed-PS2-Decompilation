@@ -1228,5 +1228,48 @@ finally:
         else: os.environ[k] = v
     mips2c.load_tables(); mips2c.MASKS.clear(); mips2c.WIDE.clear(); mips2c.WRET.clear()
 
+# 20. vtable words under multiple inheritance (tools/mwabi.py info(): words / size). MWCC embeds the vtables of the
+# further polymorphic bases ({rtti, -offset, slots...}) after the primary base's slots; the class's new virtuals and
+# those of its derived classes follow. The dispatchers used 2+N for every slot, so ~SetObjectCharacter (0x001F7A30,
+# original loads vptr+0x58 / +0x60) called +0x4C / +0x54 = func_001F7BD0 with leftover arguments: FAULT in Dragon Road
+# when the first Enemy is destroyed (b195p, tea 029b4350). Expected offsets are the original instructions' (SLUS).
+if os.path.exists(vpy):
+    tmp = tempfile.mkdtemp()
+    try:
+        src = os.path.join(tmp, 'mi.cpp'); dst = os.path.join(tmp, 'mi.out.cpp')
+        open(src, 'w').write(
+            'struct P { char pad[0x1C]; virtual ~P(); virtual void p1(); virtual void p2(); };\n'      # 3 slots: words 2-4
+            'struct Q { virtual ~Q(); };\n'                                                            # embedded: 3 words
+            'struct R { virtual void r0(); virtual void r1(); };\n'                                    # embedded: 4 words
+            'struct D : P, Q { virtual ~D(); virtual void d0(); };\n'                                  # d0: word 5+3 = 8
+            'struct E : D { virtual void p2(); virtual void e0(); };\n'                                # p2 stays 4, e0: 9
+            'struct F : E, R { virtual void f0(); };\n'                             # f0: 10+4 = 14
+            'struct S { virtual void s0(); virtual void s1(); };\n'                                    # single: 2+N
+            'void use(F *f, S *s, R *r) { f->p1(); f->p2(); f->d0(); f->e0(); f->f0(); s->s1(); r->r1(); }\n')
+        r = subprocess.run([vpy, os.path.join(PORT, 'tools', 'mwabi.py'), src, dst], capture_output=True, text=True)
+        out = open(dst).read() if r.returncode == 0 else ''
+        got = {(c, n): int(w) for c, body in re.findall(r'^struct (\w) ([^\n]*)$', out, re.M)
+               for n, w in re.findall(r'__mw_(\w+)\([^)]*\) \{ void \*__f = \(\(void\*\*\)[^)]*\)\[(\d+)\]', body)}
+        exp = {('P', 'p1'): 3, ('P', 'p2'): 4, ('D', 'd0'): 8, ('E', 'p2'): 4, ('E', 'e0'): 9, ('F', 'f0'): 14,
+               ('R', 'r0'): 2, ('R', 'r1'): 3, ('S', 's0'): 2, ('S', 's1'): 3}
+        exp.update({(c, 'dtor'): 2 for c in 'PQDEF'})
+        check('mwabi MI vtable words: new slots follow the embedded secondary vtables', got == exp,
+              (sorted(got.items()), r.stderr.strip()[-300:]))
+        real = os.path.join(PORT, '..', '..', 'src')
+        for rel, defs, want in (('families/w14_a_m_001F7A30.cpp', ['-DFAMILY_INSTANCE=0'], {'unk_v17': 0x58, 'unk_v19': 0x60}),
+                                ('gameplay/GimSonicPulley_Construct_00413530.cpp', [], {'nv': 0x54}),
+                                ('families/w14_dt_mi2k9_1089_vcall3_mem2oo.cpp', ['-DFAMILY_INSTANCE=0'],
+                                 {'unk_v27': 0x80, 'unk_v25': 0x78, 'unk_v23': 0x70}),
+                                ('families/w14_a_m_00179EE0.cpp', ['-DFAMILY_INSTANCE=0'], {'unk_v28': 0x84})):
+            r = subprocess.run([vpy, os.path.join(PORT, 'tools', 'mwabi.py'), os.path.join(real, rel), dst] + defs,
+                               capture_output=True, text=True)
+            out = open(dst).read() if r.returncode == 0 else ''
+            got = {n: 4 * int(w) for n, w in re.findall(r'__mw_(\w+)\([^)]*\) \{ void \*__f = \(\(void\*\*\)[^)]*\)\[(\d+)\]', out)}
+            check(f'mwabi MI vtable words: {rel} calls the original offsets', all(got.get(k) == v for k, v in want.items()),
+                  ({k: hex(got.get(k, 0)) for k in want}, r.stderr.strip()[-200:]))
+    finally:
+        shutil.rmtree(tmp)
+else: print('info mwabi MI vtable words: ~/src/venv/bin/python (libclang) missing, section 20 skipped')
+
 print(f'{len(FAILS)} failures')
 sys.exit(1 if FAILS else 0)
