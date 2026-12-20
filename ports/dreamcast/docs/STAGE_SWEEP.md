@@ -14,7 +14,13 @@ This file is the unit list, the method and the result table. Fixes go to the own
   save's "default start" (save object `func_00420340()` = `0x008922F0`, `+0x3EA0`, read by world.nut CheckDefaultStart
   through CScenarioManager::GetDefaultStart `func_0036F600`; range 0..18 checked by the save reader against
   `D_007605C0..C4`) = sce_list.nut `ar_def_start_`: world, title, then 8 places x day/night (myk, eu, afr, tun, chi,
-  pet, bea, egg), none. Unit `town:K` pokes it before the mode 6 request.
+  pet, bea, egg), none. Unit `town:K` pokes it before the mode 6 request. Result (b197p): with a fresh profile the
+  scenario sequence wins (world.nut CheckScenarioSequence -> CScenarioManager func_00370D80 -> func_0036F910): mode 6
+  -> MScenario 15 -> MMovie 13 (opening) with K = 2 (myk_day), i.e. the story start path (covered by the story tests,
+  tests/input/game/opening_*.pad / tutorial.pad). Towns past Apotos need a mid-story scenario state: open.
+- MWorld (mode 14) has no MOBJECT_MODULE_* name (the script ChangeMode table) and no native request: debug-only. From
+  the title it shows the world map, then hangs ~30 s into input (b197p run mode_14: main thread 92 % in
+  func_001575E0 = SQVM::Pop with a huge count, called from sq_pop func_00119B60). Not a retail path: not reported.
 
 ## Method
 
@@ -38,3 +44,15 @@ python3 tests/stage/sweep_table.py build-sweep/runs    # the table below
   (fallback: the update counter trace). 33 ms is the goal.
 
 ## Results
+
+### Findings (newest first; each reported to main when found)
+
+- b197p, stage teardown (mode 4 -> 4 request; the same MActionSonic teardown as every stage exit):
+  - stg033 0x14 exit: HANG, main 93 % in ~CPhantomUnit (CPhantomUnit_Destruct_001FBA10) `while (r->h6 > 0) rel(r)` with
+    `r->h4 == 0` (rel never decrements): a phantom ref object with memSizeAndFlags 0 (freed / overwritten / never set).
+  - stg125 0x3A exit: FAULT evt 0040 pc func_000D57A0+0x2E pr free_block+0x1B2 tea 0x40A00010 (5.0f used as a
+    pointer); stack ~CEventCollision -> func_00200760 -> free_block.
+- b197p stg155 0x4C (night boss) load end, at the BOSS/NIGHT.ADX request: FAULT evt 0040 pc = pr = 0x3F800000 (1.0f
+  used as a return address); stack words full of 3f800000 = stack overrun (fixer ws-stab2).
+- b197p MWorld mode 14 (debug-only): SQVM::Pop loop hang (above), not reported.
+- The hex-row panel seen in dev PNGs is dc_crumb (dev hang-diagnostic overlay; not in NOSTATS / release builds).
