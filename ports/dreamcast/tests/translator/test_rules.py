@@ -716,6 +716,79 @@ if os.path.exists(vpy):
 else: print('info argmask: ~/src/venv/bin/python (rabbitizer) missing, section 14 skipped')
 shutil.rmtree(tmp, ignore_errors=True)
 
+# 14b. ARGMASK_FIXED warm start from a seeded build/game (gamelink.argmask_fixed_next): a tree seeded with another tree's
+# argmask_fixed.txt holds foreign rows (X: a function this link translates) and narrow rows of its own natives. Each
+# pass = the real argmask on a synthetic chain A -> B -> C -> D -> X (natives A-D forward a0-a2 unread, X reads them;
+# prototypes 3 ints) + gamelink's decision; a rerun re-reads the file. Writing nat_fix widened one native per rerun
+# (Deck ws-mem: rows still unbacked after 3 reruns); the prototypes converge in one, then the warm start stays backed.
+AM14B_SRC = r"""
+import os, sys, struct
+am, tools, outd, fx = sys.argv[1:5]
+sys.path.insert(0, tools)
+import importlib.util
+spec = importlib.util.spec_from_loader('argmask_t', loader=None); A = importlib.util.module_from_spec(spec)
+A.__file__ = os.path.join(outd, 'tools', 'argmask.py'); src = open(am).read()
+exec(compile(src.replace("sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))", "pass"), am, 'exec'), A.__dict__)
+R = {'zero': 0, 'v0': 2, 'a0': 4, 'a1': 5, 'a2': 6, 'ra': 31}
+def r3(f, d, s, t): return (R[s] << 21) | (R[t] << 16) | (R[d] << 11) | f
+def jal(a): return (3 << 26) | ((a >> 2) & 0x3FFFFFF)
+JR, NOP = (31 << 21) | 8, 0
+B0 = 0x00100000; FA, FB, FC, FD, FX = (B0 + 0x20 * k for k in range(5))
+FN = {FA: [jal(FB), NOP, JR, NOP], FB: [jal(FC), NOP, JR, NOP], FC: [jal(FD), NOP, JR, NOP], FD: [jal(FX), NOP, JR, NOP],
+      FX: [r3(0x21, 'v0', 'a0', 'a1'), r3(0x21, 'v0', 'v0', 'a2'), JR, NOP]}
+img = bytearray(0xC0)
+for a, ws in FN.items():
+    for k, x in enumerate(ws): struct.pack_into('<I', img, a - B0 + 4 * k, x)
+A.B.ELF, A.B.BASE, A.B.FOFF = bytes(img), B0, 0
+A.TEXT_END, A.DATA_END = B0 + 0xA0, B0 + 0xC0
+os.makedirs(os.path.join(outd, 'nogame'), exist_ok=True); os.environ['UNLEASHED_GAME'] = os.path.join(outd, 'nogame')
+if os.path.getsize(fx): os.environ['ARGMASK_FIXED'] = fx
+fa = os.path.join(outd, 'fa.txt'); open(fa, 'w').write(''.join(f'{a:08X}\n' for a in sorted(FN)))
+sys.argv = ['argmask.py', os.path.join(outd, 'am.txt'), '-', fa]
+A.main()
+"""
+tmp = tempfile.mkdtemp()
+try:
+    if not os.path.exists(vpy): raise FileNotFoundError
+    os.makedirs(os.path.join(tmp, 'tools')); os.makedirs(os.path.join(tmp, 'src', 'game'))
+    open(os.path.join(tmp, 'src', 'game', 'mw_vtables.csv'), 'w').write('class_symbol,vtable_address\n')
+    open(os.path.join(tmp, 't.py'), 'w').write(AM14B_SRC)
+    fxp = os.path.join(tmp, 'argmask_fixed.txt')
+    NAT = {0x00100000 + 0x20 * k: (3, 0) for k in range(4)}   # A-D: natives with a 3-int prototype; X (0x100080) is not
+    SEED = ''.join(f'func_{a:08X} 1 0\n' for a in sorted(NAT)) + 'func_00100080 1 0\n'
+    def gl_pass(nxt):   # one gamelink pass up to the ARGMASK_FIXED decision -> rows of the fixed file it cut at, fbad
+        fx_used = open(fxp).read()
+        fixed_used = {int(q[0][5:], 16): (int(q[1]), int(q[2])) for q in (x.split() for x in fx_used.splitlines()) if len(q) >= 3}
+        r = subprocess.run([vpy, os.path.join(tmp, 't.py'), ampy, os.path.join(PORT, 'tools'), tmp, fxp], capture_output=True, text=True)
+        if r.returncode: print(r.stderr[-600:]); return None
+        rows = {int(q[0][5:], 16): (int(q[1]), int(q[2])) for q in (l.split() for l in open(os.path.join(tmp, 'am.txt'))) if q}
+        nat_fix = {a: (min(rows[a][0], p[0]), min(rows[a][1], p[1])) for a, p in NAT.items() if a in rows and (rows[a] != (0, 0) or a in fixed_used)}
+        fxw, fbad = nxt(fixed_used, fx_used, nat_fix, dict(NAT))
+        if fxw is not None: open(fxp, 'w').write(fxw)
+        return fbad
+    def old_next(fixed_used, fx_used, nat_fix, nat_pr):   # the rule before: nat_fix written whatever happened
+        fbad = sorted(a for a, (ni, nf) in fixed_used.items() if a not in nat_fix or nat_fix[a][0] > ni or nat_fix[a][1] > nf)
+        fx = ''.join(f'func_{a:08X} {ni} {nf}\n' for a, (ni, nf) in sorted(nat_fix.items()))
+        return (fx if fx != fx_used else None), fbad
+    def reruns(nxt, limit=5):
+        open(fxp, 'w').write(SEED); n = 0
+        while n <= limit:
+            fb = gl_pass(nxt)
+            if fb is None: return None
+            if not fb: return n
+            n += 1
+        return n
+    nold = reruns(old_next)
+    check('ARGMASK_FIXED seeded with foreign rows: writing nat_fix widens one native per rerun (the Deck failure, > 3 reruns)',
+          nold is not None and nold > 3, str(nold))
+    nnew = reruns(gamelink.argmask_fixed_next)
+    fb2 = [gl_pass(gamelink.argmask_fixed_next) for _ in range(2)]   # two more links: warm start (nat_fix) stays backed
+    check('ARGMASK_FIXED seeded with foreign rows: gamelink converges in one rerun (prototypes), the warm start stays backed',
+          nnew == 1 and fb2 == [[], []] and 'func_00100080' not in open(fxp).read(), (nnew, fb2, open(fxp).read()))
+except FileNotFoundError: print('info argmask fixed: ~/src/venv/bin/python (rabbitizer) missing, section 14b skipped')
+finally:
+    shutil.rmtree(tmp, ignore_errors=True)
+
 # 15. rare EE forms (tools/audit/patches/xl_mips2c.patch, docs/ABI_AUDIT.md section 18): MW inline-asm local labels
 # (@L<address> keeps the jump-table form, other @name -> at_name), D_XXXXXXXX operands (absolute: syms.ld defines every
 # D_ symbol at its PS2 address) in loads / stores / la, rabbitizer's `move` (= or rd, rs, zero), pcpyh and padduw (host
