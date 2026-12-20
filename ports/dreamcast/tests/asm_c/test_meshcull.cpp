@@ -1,0 +1,534 @@
+/* Host part of tests/asm_c/test_meshcull.sh: src/platform/dc_meshcull.c against the translated originals (bin2asm +
+ * mips2c of SLUS_218.46, game argmask rows) and against an independent double-precision frustum.
+ * PS2 window 0x00700000-0x01100000 mapped at its own address; linked with the game's --wrap list for this file.
+ *
+ * A. cull math. Random cameras (fovy 10..170 deg, aspect 0.5..2.5, clip rectangle = screen, inset or wider than the
+ *    screen), the planes set by the original func_00529070 -> func_00528C40. Random matrices (rotation x uniform /
+ *    non-uniform scale / shear) and spheres aimed at the near plane, the far plane, the four screen edges and inside.
+ *    1. conservative, exact: a culled sphere's image (an ellipsoid) lies wholly outside one frustum half-space, with
+ *       the half-spaces built here in double from fovy / aspect / rectangle (support function of the ellipsoid).
+ *    2. never beyond the game: for rotation x uniform scale, culled => the original func_00516560 (-> 0x516C70,
+ *       0x5160C0) says 0x10.
+ *    3. not vacuous: for those matrices, a sphere outside by more than the margin is culled.
+ *    4. not culled: orthographic, non-standard projection, radius 0 / negative / NaN / Inf, rectangle not containing
+ *       the centre; a camera word changed behind the cache is seen.
+ * B. loops. The translated func_00523640 / 0x5327C0 / 0x532C40 with the real per-mesh reset (0x523900 / 0x52BEB0)
+ *    and recording stubs for the callees. Run W = wrapped loop; run R = the ORIGINAL loop with node status bit 0 set
+ *    for exactly the mesh sets the cull takes (one node per mesh set). Compared: call logs, the globals pages, v0.
+ *    So a culled mesh set is the game's hidden-node path, and nothing else differs. Covered: node status list or
+ *    none, status bit 0 already set, primitive-list vertex lists (not culled), repeat passes (D_0089C8AC), a foreign
+ *    reset call inside the loop (other object: not culled, counted as mismatch), calls outside any loop. */
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
+#include <sys/mman.h>
+typedef uint8_t u8; typedef uint32_t u32; typedef uint64_t u64; typedef float f32;
+#define WLO 0x00700000u
+#define WSZ 0x00A00000u
+#define M32(a) (*(volatile u32 *)(uintptr_t)(a))
+#define MF(a) (*(volatile f32 *)(uintptr_t)(a))
+#define FA u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32
+#define D_PROJ 0x0089C6E0u
+#define D_ORTHO 0x00873CD0u
+#define D_CX 0x0089C748u
+#define D_CY 0x0089C74Cu
+#define D_FAR 0x0089C790u
+#define D_NEAR 0x0089C794u
+#define D_NODE 0x0089C880u
+#define D_MSIDX 0x0089C884u
+#define D_SUBIDX 0x0089C888u
+#define D_OBJ 0x0089C894u
+#define D_REPEAT 0x0089C8ACu
+#define HEAP 0x00900000u
+#define OBJ   (HEAP + 0x0000u)
+#define SUBS  (HEAP + 0x0100u)   /* 4 x 0x14 */
+#define MSETS (HEAP + 0x0200u)   /* 16 x 0x24 */
+#define VTXL  (HEAP + 0x0600u)   /* 16 x 8 */
+#define VTXD  (HEAP + 0x0700u)   /* 16 x 0x20 */
+#define MATL  (HEAP + 0x0900u)
+#define PRIML (HEAP + 0x0A00u)
+#define NSTAT (HEAP + 0x0B00u)
+#define PAL   (HEAP + 0x1000u)   /* 16 x 0x40 */
+#define MS1   (HEAP + 0x2000u)   /* part A: one mesh set, one matrix */
+#define MX1   (HEAP + 0x2040u)
+#define RECT  (HEAP + 0x2080u)
+#define OBJ2  (HEAP + 0x3000u)
+struct dc_meshcull_stats { u32 tested, cull_near, cull_far, cull_side, nocam, nomatch, objskip, objdraw; };
+extern "C" {
+volatile u32 dc_mips_argsp, dc_trace[32], dc_trace_i; u32 dc_ee_sa;
+f32 dc_vu0_vf[32][4] __attribute__((aligned(16))), dc_vu0_acc[4], dc_vu0_q, dc_vu0_i, dc_vu0_sink[4]; u32 dc_vu0_vi[32];
+static u8 h_stack[1 << 20] __attribute__((aligned(16))); u32 h_sp;
+u8 *h_frame(unsigned n) { h_sp = (h_sp + n + 15) & ~15u; if (h_sp > sizeof h_stack) abort(); return h_stack + sizeof h_stack - h_sp; }
+void mips_bad_jump(const char *fn, u32 t) { printf("bad jump %s %08x\n", fn, t); abort(); }
+void mips_trap_insn(const char *i, const char *fn) { printf("trap %s %s\n", i, fn); abort(); }
+void dc_mips_cache_line(u32) {}
+void *mips_resolve(u32 a) { printf("indirect call %08x\n", a); abort(); }
+void *mips_resolve_w(u32 a, u32, u32, u32) { printf("indirect call %08x\n", a); abort(); }
+u32 func_00523640(FA); u32 __real_func_00523640(FA);
+u32 func_005327C0(FA); u32 __real_func_005327C0(FA);
+u32 func_00532C40(FA); u32 __real_func_00532C40(FA);
+u32 func_00532A40(FA); u32 __real_func_00532A40(FA);
+u32 func_00532F30(FA); u32 __real_func_00532F30(FA);
+u32 func_00523900(u32, u32);
+u32 func_0052BEB0(u32, u32);
+u32 func_00516560(u32, u32, f32);
+u32 func_00529070(u32);
+int dc_meshcull_test(u32 ms, u32 m);
+extern struct dc_meshcull_stats dc_meshcull_st;
+struct dc_meshcull_class { u32 kind, type, flags, vif0, n, qwc; };
+extern struct dc_meshcull_class dc_meshcull_census[16];
+void dc_meshcull_report(void);
+f32 func_0067B078(f32 x) { return sqrtf(fabsf(x)); }   /* EE sqrtf */
+}
+static u64 rs = 0x9E3779B97F4A7C15ull;
+static u32 rnd(void) { rs ^= rs << 13; rs ^= rs >> 7; rs ^= rs << 17; return (u32)(rs >> 16); }
+static double urand(void) { return (rnd() & 0xFFFFFF) / 16777216.0; }
+static double range(double a, double b) { return a + (b - a) * urand(); }
+static double lrange(double a, double b) { return exp(range(log(a), log(b))); }
+static long fails;
+#define FAIL(...) do { if (fails++ < 12) { printf("FAIL: " __VA_ARGS__); printf("\n"); } } while (0)
+
+/* ---------------------------------------------------------------- A: math */
+struct Cam { double fovy, aspect, zn, zf, cx, cy, x0, x1, y0, y1; };   /* rectangle - centre */
+static void cam_set(const Cam &c, double pn, double pf) {
+    const double t = 1.0 / tan(c.fovy * 0.5);
+    for (u32 k = 0; k < 0x40; k += 4) M32(D_PROJ + k) = 0;
+    MF(D_PROJ) = (f32)(t / c.aspect); MF(D_PROJ + 0x14) = (f32)t;
+    MF(D_PROJ + 0x28) = (f32)(-pn / (pf - pn)); MF(D_PROJ + 0x38) = (f32)(-(pf * pn) / (pf - pn));
+    M32(D_PROJ + 0x2C) = 0xBF800000u;
+    M32(D_ORTHO) = 0;
+    MF(D_CX) = (f32)c.cx; MF(D_CY) = (f32)c.cy;
+    MF(RECT) = (f32)(c.cx + c.x0); MF(RECT + 4) = (f32)(c.cy + c.y0);
+    MF(RECT + 8) = (f32)(c.cx + c.x1); MF(RECT + 12) = (f32)(c.cy + c.y1);
+    h_sp = 0; func_00529070(RECT);   /* the original: rectangle offsets + func_00528C40 */
+    MF(D_NEAR) = (f32)c.zn; MF(D_FAR) = (f32)c.zf;
+}
+static Cam cam_rand(void) {
+    Cam c;
+    c.fovy = range(10.0, 170.0) * M_PI / 180.0; c.aspect = range(0.5, 2.5);
+    c.zn = lrange(0.05, 5.0); c.zf = c.zn * lrange(10.0, 1.0e5);
+    if (rnd() % 2) { c.cx = 320; c.cy = 224; } else { c.cx = 256; c.cy = 256; }
+    switch (rnd() % 4) {
+    case 0: c.x0 = -c.cx; c.x1 = c.cx; c.y0 = -c.cy; c.y1 = c.cy; break;                       /* the screen */
+    case 1: c.x0 = -c.cx * 1.25; c.x1 = c.cx * 1.25; c.y0 = -c.cy * 1.25; c.y1 = c.cy * 1.25; break;   /* wider */
+    default: c.x0 = -c.cx * urand(); c.x1 = c.cx * urand(); c.y0 = -c.cy * urand(); c.y1 = c.cy * urand(); break;
+    }
+    return c;
+}
+/* the planes as the game's words give them (the f32 values the draw uses), in double: outward normal n, offset d:
+ * outside where n.p + d > 0 */
+struct Pl { double n[3], d; };
+static void planes(const Cam &c, Pl *p) {
+    const double p00 = MF(D_PROJ), p11 = MF(D_PROJ + 0x14);
+    const double cx = MF(D_CX), cy = MF(D_CY);
+    const double x0 = (double)MF(RECT) - cx, y0 = (double)MF(RECT + 4) - cy, x1 = (double)MF(RECT + 8) - cx, y1 = (double)MF(RECT + 12) - cy;
+    const double tr = (x1 / cx) / p00, tl = (-x0 / cx) / p00, tt = (-y0 / cy) / p11, tb = (y1 / cy) / p11;
+    const double zn = c.zn, zf = c.zf;
+    /* visible: x <= tr * (-z), -x <= tl * (-z), y <= tt * (-z) (screen y points down), -y <= tb * (-z) */
+    Pl q[6] = { { { 1, 0, tr }, 0 }, { { -1, 0, tl }, 0 }, { { 0, 1, tt }, 0 }, { { 0, -1, tb }, 0 },
+                { { 0, 0, 1 }, zn }, { { 0, 0, -1 }, -zf } };
+    for (int i = 0; i < 6; i++) {
+        const double l = sqrt(q[i].n[0] * q[i].n[0] + q[i].n[1] * q[i].n[1] + q[i].n[2] * q[i].n[2]);
+        for (int k = 0; k < 3; k++) q[i].n[k] /= l;
+        q[i].d /= l; p[i] = q[i];
+    }
+}
+static void mat_rand(double m[16], int kind) {   /* column major, like the game's */
+    double q[4]; double l = 0;
+    for (int i = 0; i < 4; i++) { q[i] = range(-1, 1); l += q[i] * q[i]; }
+    l = sqrt(l) + 1e-9; for (int i = 0; i < 4; i++) q[i] /= l;
+    const double x = q[0], y = q[1], z = q[2], w = q[3];
+    double r[9] = { 1 - 2 * (y * y + z * z), 2 * (x * y + z * w), 2 * (x * z - y * w),
+                    2 * (x * y - z * w), 1 - 2 * (x * x + z * z), 2 * (y * z + x * w),
+                    2 * (x * z + y * w), 2 * (y * z - x * w), 1 - 2 * (x * x + y * y) };
+    double s[3]; s[0] = s[1] = s[2] = lrange(0.05, 20.0);
+    if (kind >= 1) { s[1] = s[0] * lrange(0.2, 5.0); s[2] = s[0] * lrange(0.2, 5.0); }
+    for (int c = 0; c < 3; c++) for (int k = 0; k < 3; k++) m[4 * c + k] = r[3 * c + k] * s[c];
+    if (kind == 2) for (int k = 0; k < 3; k++) m[4 + k] += m[k] * range(-1.5, 1.5), m[8 + k] += m[4 + k] * range(-1.5, 1.5);
+    m[3] = m[7] = m[11] = 0; m[15] = 1; m[12] = m[13] = m[14] = 0;
+}
+static long a_cases, a_culled[4], a_orig10, a_tight;
+static void math_tests(void) {
+    for (long it = 0; it < 400000; it++) {
+        static Cam c; static Pl pl[6];
+        if (it % 16 == 0) {
+            c = cam_rand();
+            double pn = c.zn, pf = c.zf;
+            cam_set(c, pn, pf);
+            planes(c, pl);
+        }
+        const int kind = rnd() % 3;
+        double m[16]; mat_rand(m, kind);
+        const double rad = lrange(0.01, 500.0);
+        double lc[3] = { range(-300, 300), range(-300, 300), range(-300, 300) };
+        /* the view-space point the centre goes to: near one of the planes, or anywhere */
+        double d = lrange(c.zn * 0.2, c.zf * 1.5);
+        const double tx = tan(c.fovy / 2) * c.aspect, ty = tan(c.fovy / 2);
+        double vx = range(-1.6, 1.6) * tx * d, vy = range(-1.6, 1.6) * ty * d;
+        const int aim = rnd() % 8;
+        double sm = 0;   /* a stretch scale of m for aiming */
+        for (int k = 0; k < 12; k++) sm += m[k] * m[k];
+        sm = sqrt(sm / 3.0);
+        const double off = rad * sm * range(-1.6, 1.6);
+        if (aim == 0) d = c.zn - off;
+        else if (aim == 1) d = c.zf + off;
+        else if (aim == 2) vx = (c.x1 / c.cx) * tx * d + off;
+        else if (aim == 3) vx = (c.x0 / c.cx) * tx * d + off;
+        else if (aim == 4) vy = -(c.y0 / c.cy) * ty * d + off;
+        else if (aim == 5) vy = -(c.y1 / c.cy) * ty * d + off;
+        const double v[3] = { vx, vy, -d };
+        for (int k = 0; k < 3; k++) m[12 + k] = v[k] - (m[k] * lc[0] + m[4 + k] * lc[1] + m[8 + k] * lc[2]);
+        for (int k = 0; k < 16; k++) MF(MX1 + 4 * k) = (f32)m[k];
+        MF(MS1) = (f32)lc[0]; MF(MS1 + 4) = (f32)lc[1]; MF(MS1 + 8) = (f32)lc[2]; MF(MS1 + 12) = (f32)rad;
+        const int r = dc_meshcull_test(MS1, MX1);
+        a_cases++; a_culled[r < 0 ? 0 : r]++;
+        if (r < 0) { FAIL("no camera for a standard projection (it %ld)", it); continue; }
+        /* exact: the f32 values the game holds, in double */
+        double fm[16], fc[3]; for (int k = 0; k < 16; k++) fm[k] = MF(MX1 + 4 * k);
+        for (int k = 0; k < 3; k++) fc[k] = MF(MS1 + 4 * k);
+        const double fr = MF(MS1 + 12);
+        double cv[3]; for (int k = 0; k < 3; k++) cv[k] = fm[12 + k] + fm[k] * fc[0] + fm[4 + k] * fc[1] + fm[8 + k] * fc[2];
+        double best = -1e300, bestrel = -1e300;
+        for (int i = 0; i < 6; i++) {
+            const double *n = pl[i].n;
+            double an[3]; for (int k = 0; k < 3; k++) an[k] = fm[4 * k] * n[0] + fm[4 * k + 1] * n[1] + fm[4 * k + 2] * n[2];
+            const double ext = fr * sqrt(an[0] * an[0] + an[1] * an[1] + an[2] * an[2]);
+            const double val = n[0] * cv[0] + n[1] * cv[1] + n[2] * cv[2] + pl[i].d - ext;
+            if (val > best) best = val;
+            const double mar = val - (0.03 * ext + 3e-4 * (fabs(cv[0]) + fabs(cv[1]) + fabs(cv[2])));
+            if (mar > bestrel) bestrel = mar;
+        }
+        if (r > 0 && !(best > 0.0))
+            FAIL("culled (%d) a sphere that reaches into the frustum: it %ld kind %d aim %d best %g rad %g", r, it, kind, aim, best, fr);
+        if (kind == 0) {
+            h_sp = 0; const u32 o = func_00516560(MS1, MX1, (f32)fr);
+            a_orig10 += o == 0x10;
+            if (r > 0 && o != 0x10) FAIL("culled (%d) where the original returns %x: it %ld aim %d", r, o, it, aim);
+            if (bestrel > 0.0) { a_tight++; if (r == 0) FAIL("kept a sphere outside by the margin: it %ld aim %d best %g rad %g", it, aim, best, fr); }
+        }
+    }
+    /* not culled */
+    Cam c = cam_rand(); c.x0 = -c.cx; c.x1 = c.cx; c.y0 = -c.cy; c.y1 = c.cy; c.zn = 1; c.zf = 1000; c.fovy = 1.0; c.aspect = 1.3;
+    cam_set(c, c.zn, c.zf);
+    for (int k = 0; k < 16; k++) MF(MX1 + 4 * k) = k % 5 == 0 ? 1.0f : 0.0f;
+    MF(MS1) = 0; MF(MS1 + 4) = 0; MF(MS1 + 8) = 500.0f; MF(MS1 + 12) = 10.0f;   /* far behind the camera */
+    if (dc_meshcull_test(MS1, MX1) != 1) FAIL("reference sphere behind the camera not culled");
+    M32(D_ORTHO) = 1; if (dc_meshcull_test(MS1, MX1) > 0) FAIL("culled under an orthographic projection"); M32(D_ORTHO) = 0;
+    static const u32 offs[] = { 4, 8, 0xC, 0x10, 0x18, 0x1C, 0x20, 0x24, 0x30, 0x34, 0x3C };
+    for (unsigned i = 0; i < sizeof offs / sizeof offs[0]; i++) {
+        MF(D_PROJ + offs[i]) = 0.25f; if (dc_meshcull_test(MS1, MX1) > 0) FAIL("culled with projection word +%x set", offs[i]);
+        MF(D_PROJ + offs[i]) = 0.0f;
+    }
+    MF(D_PROJ + 0x2C) = 1.0f; if (dc_meshcull_test(MS1, MX1) > 0) FAIL("culled with w = +z"); MF(D_PROJ + 0x2C) = -1.0f;
+    if (dc_meshcull_test(MS1, MX1) != 1) FAIL("camera cache did not recover");
+    static const u32 badr[] = { 0, 0x80000000u, 0xC1200000u, 0x7F800000u, 0x7FC00000u, 0xFF800000u };
+    for (unsigned i = 0; i < 6; i++) { M32(MS1 + 12) = badr[i]; if (dc_meshcull_test(MS1, MX1) > 0) FAIL("culled with radius %08x", badr[i]); }
+    MF(MS1 + 12) = 10.0f;
+    MF(0x0089C79Cu) = 5.0f; if (dc_meshcull_test(MS1, MX1) > 0) FAIL("culled with the rectangle beside the centre");
+    MF(0x0089C79Cu) = -(f32)c.cx;
+    M32(D_PROJ) = 0x7FC00000u; if (dc_meshcull_test(MS1, MX1) > 0) FAIL("culled with a NaN projection");
+    cam_set(c, c.zn, c.zf);
+    MF(D_NEAR) = 600.0f; MF(D_FAR) = 700.0f;   /* cull range narrower than the projection's: the wider one counts */
+    MF(MS1 + 8) = -100.0f; if (dc_meshcull_test(MS1, MX1) != 0) FAIL("culled inside the projection's range (cull near beyond it)");
+    MF(D_NEAR) = 1.0f; MF(D_FAR) = 50.0f;
+    if (dc_meshcull_test(MS1, MX1) != 0) FAIL("culled inside the projection's range (cull far before it)");
+    cam_set(c, 0.5, 100.0);                     /* projection narrower than the cull range: the cull range counts */
+    MF(MS1 + 8) = -500.0f; if (dc_meshcull_test(MS1, MX1) != 0) FAIL("culled inside the cull range");
+    MF(MS1 + 8) = -1200.0f; if (dc_meshcull_test(MS1, MX1) != 2) FAIL("far cull missing");
+    printf("meshcull math: %ld cases: kept %ld, near %ld, far %ld, side %ld; original 0x10 on %ld uniform cases, "
+           "%ld outside by the margin\n", a_cases, a_culled[0], a_culled[1], a_culled[2], a_culled[3], a_orig10, a_tight);
+    if (a_culled[1] < 1000 || a_culled[2] < 1000 || a_culled[3] < 1000 || a_culled[0] < 1000 || a_tight < 1000)
+        FAIL("math coverage too thin");
+}
+
+/* ---------------------------------------------------------------- B: loops */
+#define LOGN 512
+static u32 lg[2][LOGN][6], nlg[2], pass_, lost;
+static u32 seed_case, rep_done[16], foreign_ret;
+static void logc(u32 id, u32 a = 0, u32 b = 0, u32 c = 0, u32 d = 0) {
+    if (nlg[pass_] >= LOGN) { lost++; return; }
+    u32 *L = lg[pass_][nlg[pass_]++];
+    L[0] = id; L[1] = M32(D_MSIDX); L[2] = a; L[3] = b; L[4] = c; L[5] = d;
+}
+static u32 hsh(u32 id) { u32 h = (seed_case * 2654435761u) ^ (M32(D_MSIDX) * 40503u) ^ (id * 0x9E3779B1u); h ^= h >> 15; h *= 0x2C1B3C6Du; h ^= h >> 12; return h; }
+static u32 mh(u32 a) { u32 h = 2166136261u; for (u32 k = 0; k < 0x40; k += 4) h = (h ^ M32(a + k)) * 16777619u; return h; }
+extern "C" {
+u32 func_005184C0(u32 d, u32 a, u32 b) {   /* Matrix4_Multiply: d = a x b */
+    f32 t[16];
+    for (int c = 0; c < 4; c++) for (int r = 0; r < 4; r++) {
+        f32 s = 0; for (int k = 0; k < 4; k++) s += MF(a + 4 * (4 * k + r)) * MF(b + 4 * (4 * c + k));
+        t[4 * c + r] = s;
+    }
+    for (int k = 0; k < 16; k++) MF(d + 4 * k) = t[k];
+    return d;
+}
+static u32 material(u32 id) {   /* 0x522D50 / 0x522D90: material setup; picks the environment branch */
+    const u32 h = hsh(id);
+    static const u32 env[4] = { 0, 2, 8, 0 };
+    M32(0x0089C938u) = (M32(0x0089C938u) & ~0x1Fu) | env[h & 3];
+    M32(0x0089C698u) = (h >> 4) & 1;                 /* -0x3968: light matrix reload */
+    logc(id, M32(0x0089C870u), M32(0x0089C878u), M32(0x0089C88Cu), M32(0x0089C890u));
+    return (h >> 8) % 6 != 0;
+}
+u32 func_00522D50(void) { return material(1); }
+u32 func_00522D90(u32 a0) { return material(2) + 0 * a0; }
+u32 func_00523300(u32 a0) { logc(3, mh(a0)); return 0; }
+u32 func_0052BAA0(u32 a0) { logc(4, mh(a0)); return 0; }
+u32 func_00536A60(u32 a0, u32 a1) { logc(5, a0, mh(a1)); return 0; }
+u32 func_0051E640(u32 a0, u32 a1) { logc(6, mh(a0), a1); return 0; }
+static u32 draw(u32 id, u32 a0, u32 a1) {
+    const u32 i = M32(D_MSIDX), h = hsh(id);
+    logc(id, a0, a1, M32(D_NODE));
+    if ((h & 7) == 0 && i < 16 && !rep_done[i]) { rep_done[i] = 1; M32(D_REPEAT) = 1; }   /* draw this one again */
+    else M32(D_REPEAT) = 0;
+    if ((h >> 3) % 5 == 0) {   /* a foreign reset call inside the loop: another object's draw state */
+        const u32 so = M32(D_OBJ);
+        M32(D_OBJ) = OBJ2;
+        foreign_ret |= func_00523900(0, M32(SUBS)); foreign_ret |= func_0052BEB0(0, M32(SUBS));
+        M32(D_OBJ) = so;
+    }
+    return 0;
+}
+u32 func_00523060(u32 a0) { return draw(7, a0, 0); }
+u32 func_0052F940(u32 a0, u32 a1) { return draw(8, a0, a1); }
+u32 func_0052CF60(u32 a0) { return draw(9, a0, 0); }
+u32 func_0052C140(u32 a0, u32 a1, u32 a2, u32 a3) { return draw(10, a0, a1 ^ mh(a2) ^ a3 * 3u); }
+u32 func_0052C090(void) { logc(11); return 0; }
+u32 func_005371C0(u32 a0, u32 a1) { logc(13, a0, a1); return 0; }
+u32 func_00523B80(void) { logc(14); return 0; }
+u32 func_0051E810(void) { logc(15); return 0; }
+u32 func_0051E9E0(void) { logc(16); return 0; }
+u32 func_0052C270(u32 a0, u32 a1) { logc(12, a0, mh(a1)); return hsh(12) % 4 ? 1 : (u32)-1; }
+}
+static const u32 cmp_rng[][2] = { { 0x00873000u, 0x1000 }, { 0x0089C000u, 0x1000 }, { HEAP, 0xB00 }, { PAL, 0x400 } };
+#define NCR 4
+static u8 snap0[NCR][0x1000], snapw[NCR][0x1000];
+static void snap(u8 (*s)[0x1000]) { for (u32 i = 0; i < NCR; i++) memcpy(s[i], (void *)(uintptr_t)cmp_rng[i][0], cmp_rng[i][1]); }
+static void put(u8 (*s)[0x1000]) { for (u32 i = 0; i < NCR; i++) memcpy((void *)(uintptr_t)cmp_rng[i][0], s[i], cmp_rng[i][1]); }
+static u32 c_n, c_qwc;
+static long b_cases, b_sets, b_culled, b_hidden, b_prim, b_repeat;
+static void loop_tests(void) {
+    typedef u32 (*LF)(FA);
+    static const LF wrapf[3] = { func_00523640, func_005327C0, func_00532C40 }, realf[3] = { __real_func_00523640, __real_func_005327C0, __real_func_00532C40 };
+    for (u32 it = 0; it < 60000; it++) {
+        const u32 which = it % 3;
+        seed_case = it;
+        /* camera */
+        Cam c = cam_rand(); c.zn = 1.0; c.zf = lrange(200.0, 5000.0);
+        cam_set(c, c.zn, c.zf);
+        /* state words the loops and the reset read */
+        for (u32 a = 0x0089C8B0u; a < 0x0089C900u; a += 4) M32(a) = rnd() % 4 == 0;
+        M32(0x0089C8E4u) = rnd() % 3 ? 0 : 2;          /* -0x371C: 0x532C40's 0x52C090 / 0x52C140 branch */
+        M32(0x0089C8C4u) = rnd() % 3 == 0;             /* -0x373C: 0x532C40's own mesh-set cull (flag 0x10) */
+        M32(0x0089C870u) = M32(0x0089C878u) = 0xFFFFFFFFu;
+        M32(D_REPEAT) = 0;
+        const u32 nset = 1 + rnd() % 12, sub = SUBS + 0x14 * (rnd() % 4), subidx = (sub - SUBS) / 0x14;
+        for (u32 a = OBJ; a < OBJ + 0x40; a += 4) M32(a) = 0;
+        M32(OBJ + 0x14) = MATL; M32(OBJ + 0x18) = 16; M32(OBJ + 0x1C) = VTXL; M32(OBJ + 0x24) = PRIML;
+        M32(OBJ + 0x38) = 4; M32(OBJ + 0x3C) = SUBS;
+        M32(sub) = (rnd() & 0x1FF) | (rnd() % 2 ? 0x100 : 0); M32(sub + 4) = nset; M32(sub + 8) = MSETS;
+        M32(D_OBJ) = OBJ; M32(D_SUBIDX) = subidx;
+        const int use_list = rnd() % 4 != 0;
+        u32 st[16], vfl[16]; int pred[16];
+        /* one view matrix x world for the single-matrix loops; a palette for 0x523640 */
+        double m[16];
+        for (u32 i = 0; i < 16; i++) {
+            mat_rand(m, rnd() % 3 == 0);
+            m[12] = range(-50, 50); m[13] = range(-50, 50); m[14] = range(-100, 20);
+            for (int k = 0; k < 16; k++) MF(PAL + 0x40 * i + 4 * k) = (f32)m[k];
+        }
+        const u32 mtx1 = PAL + 0x40 * (rnd() % 16);
+        for (u32 i = 0; i < nset; i++) {
+            const u32 ms = MSETS + 0x24 * i, mi = rnd() % 16, vi = i;
+            const u32 mx = which == 0 ? PAL + 0x40 * mi : mtx1;
+            /* centre: a view-space point around the frustum, pulled back through the matrix (affine inverse by solve) */
+            double fm[16]; for (int k = 0; k < 16; k++) fm[k] = MF(mx + 4 * k);
+            const double d = lrange(0.3, c.zf * 1.6) * (rnd() % 5 == 0 ? -1.0 : 1.0);
+            const double v[3] = { range(-2, 2) * tan(c.fovy / 2) * c.aspect * fabs(d) - fm[12], range(-2, 2) * tan(c.fovy / 2) * fabs(d) - fm[13], -d - fm[14] };
+            const double det = fm[0] * (fm[5] * fm[10] - fm[9] * fm[6]) - fm[4] * (fm[1] * fm[10] - fm[9] * fm[2]) + fm[8] * (fm[1] * fm[6] - fm[5] * fm[2]);
+            double lc[3] = { 0, 0, 0 };
+            if (fabs(det) > 1e-9) {
+                lc[0] = (v[0] * (fm[5] * fm[10] - fm[9] * fm[6]) - fm[4] * (v[1] * fm[10] - fm[9] * v[2]) + fm[8] * (v[1] * fm[6] - fm[5] * v[2])) / det;
+                lc[1] = (fm[0] * (v[1] * fm[10] - fm[9] * v[2]) - v[0] * (fm[1] * fm[10] - fm[9] * fm[2]) + fm[8] * (fm[1] * v[2] - v[1] * fm[2])) / det;
+                lc[2] = (fm[0] * (fm[5] * v[2] - v[1] * fm[6]) - fm[4] * (fm[1] * v[2] - v[1] * fm[2]) + v[0] * (fm[1] * fm[6] - fm[5] * fm[2])) / det;
+            }
+            MF(ms) = (f32)lc[0]; MF(ms + 4) = (f32)lc[1]; MF(ms + 8) = (f32)lc[2]; MF(ms + 12) = (f32)lrange(0.05, 40.0);
+            M32(ms + 0x10) = i; M32(ms + 0x14) = mi; M32(ms + 0x18) = rnd() % 16; M32(ms + 0x1C) = vi; M32(ms + 0x20) = rnd() % 16;
+            vfl[i] = rnd() % 6 == 0 ? 0x00010000u | (rnd() & 1) : rnd() & 0x01000001u;
+            M32(VTXL + 8 * vi) = vfl[i]; M32(VTXL + 8 * vi + 4) = VTXD + 0x20 * vi;
+            M32(VTXD + 0x20 * vi) = rnd() % 3; M32(VTXD + 0x20 * vi + 4) = 1 + rnd() % 900; M32(VTXD + 0x20 * vi + 8) = VTXD + 0x20 * vi + 0x10;
+            M32(VTXD + 0x20 * vi + 0x10) = rnd() % 2 ? 0x01000103u : 0x01000404u;
+            st[i] = rnd() % 5 == 0 ? 1 | (rnd() & 0x422) : rnd() % 3 == 0 ? rnd() & 0x422 : 0;
+            if (!use_list) st[i] = 0;
+            rep_done[i] = 0;
+            const int t = dc_meshcull_test(ms, mx);
+            if (t < 0) FAIL("loop case without camera");
+            pred[i] = !(st[i] & 1) && !(vfl[i] & 0x00FF0000u) && t > 0;
+            if (!(st[i] & 1) && !pred[i]) { c_n++; c_qwc += M32(VTXD + 0x20 * vi + 4); }
+            b_sets++; b_culled += pred[i]; b_hidden += st[i] & 1; b_prim += (vfl[i] & 0x00FF0000u) != 0;
+        }
+        const u32 a2 = which == 0 ? PAL : mtx1;
+        snap(snap0);
+        const struct dc_meshcull_stats s0 = dc_meshcull_st;
+        /* W: the wrapped loop */
+        for (u32 i = 0; i < nset; i++) M32(NSTAT + 4 * i) = st[i];
+        pass_ = 0; nlg[0] = 0; foreign_ret = 0; h_sp = 0;
+        const u32 rw = wrapf[which](OBJ, sub, a2, use_list ? NSTAT : 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        const u32 fw = foreign_ret;
+        const struct dc_meshcull_stats s1 = dc_meshcull_st;
+        snap(snapw);
+        /* R: the original loop, the culled mesh sets' nodes hidden */
+        put(snap0);
+        for (u32 i = 0; i < nset; i++) { M32(NSTAT + 4 * i) = st[i] | (pred[i] ? 1u : 0u); rep_done[i] = 0; }
+        pass_ = 1; nlg[1] = 0; foreign_ret = 0; h_sp = 0;
+        const u32 rr = realf[which](OBJ, sub, a2, NSTAT, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        b_cases++;
+        u32 np = 0, ne = 0; for (u32 i = 0; i < nset; i++) { np += pred[i]; ne += !(st[i] & 1) && !(vfl[i] & 0x00FF0000u); }
+        const u32 dcull = (s1.cull_near - s0.cull_near) + (s1.cull_far - s0.cull_far) + (s1.cull_side - s0.cull_side);
+        if (rw != rr) FAIL("loop %u case %u: v0 %x != %x", which, it, rw, rr);
+        if (fw || foreign_ret) FAIL("loop %u case %u: a foreign reset call was culled", which, it);
+        if (nlg[0] != nlg[1] || memcmp(lg[0], lg[1], nlg[0] * sizeof lg[0][0])) {
+            FAIL("loop %u case %u: call logs differ (%u / %u entries, %u predicted culls of %u)", which, it, nlg[0], nlg[1], np, nset);
+            for (u32 k = 0; k < nlg[0] && k < nlg[1] && fails < 3; k++) if (memcmp(lg[0][k], lg[1][k], sizeof lg[0][0])) {
+                printf("  first difference at %u: W id %u ms %u %x %x | R id %u ms %u %x %x\n", k, lg[0][k][0], lg[0][k][1], lg[0][k][2], lg[0][k][3], lg[1][k][0], lg[1][k][1], lg[1][k][2], lg[1][k][3]); break; }
+        }
+        /* the culls counted are the predicted ones: a repeat pass must not test again and cull */
+        if (s1.tested - s0.tested != ne) FAIL("loop %u case %u: %u tests, %u mesh sets to test", which, it, s1.tested - s0.tested, ne);
+        if (dcull != np) FAIL("loop %u case %u: %u culls counted, %u predicted", which, it, dcull, np);
+        for (u32 i = 0; i < NCR; i++) {
+            const u8 *w = snapw[i], *r = (const u8 *)(uintptr_t)cmp_rng[i][0];
+            for (u32 k = 0; k < cmp_rng[i][1]; k++) if (w[k] != r[k]) {
+                FAIL("loop %u case %u: memory differs at %08x (W %02x, R %02x)", which, it, cmp_rng[i][0] + k, w[k], r[k]); break; }
+        }
+        for (u32 i = 0; i < 16; i++) b_repeat += rep_done[i];
+    }
+    /* outside any loop the resets pass through */
+    M32(D_OBJ) = OBJ; M32(D_MSIDX) = 0;
+    const struct dc_meshcull_stats s0 = dc_meshcull_st;
+    if (func_00523900(0, M32(SUBS)) || func_0052BEB0(0, M32(SUBS))) FAIL("reset outside a loop returned non-zero");
+    if (memcmp(&s0, &dc_meshcull_st, sizeof s0)) FAIL("reset outside a loop was tested");
+    if (lost) FAIL("log overflow");
+    u32 cn = 0, cq = 0, cls = 0;
+    for (int i = 0; i < 16; i++) { cn += dc_meshcull_census[i].n; cq += dc_meshcull_census[i].qwc; cls += dc_meshcull_census[i].n != 0; }
+    if (cn != c_n || cq != c_qwc || cls < 8) FAIL("census: %u mesh sets / %u qw in %u classes, expected %u / %u", cn, cq, cls, c_n, c_qwc);
+    printf("meshcull loops: %ld cases, %ld mesh sets: %ld culled, %ld hidden by status, %ld primitive-list, %ld repeat "
+           "passes, %u foreign calls seen as mismatch\n", b_cases, b_sets, b_culled, b_hidden, b_prim, b_repeat, dc_meshcull_st.nomatch);
+    if (b_culled < 5000 || b_hidden < 5000 || b_prim < 5000 || b_repeat < 1000 || dc_meshcull_st.nomatch < 1000 ||
+        b_sets - b_culled - b_hidden < 5000) FAIL("loop coverage too thin");
+}
+
+/* ---------------------------------------------------------------- C: whole objects
+ * The translated func_00532A40 / func_00532F30 (with the real 0x52BC00 and the loops of B). W = wrapped, R = original
+ * with the culled nodes hidden. When every mesh set the walk reaches is hidden or culled (and flags & 0x1101 == 0)
+ * W must submit nothing and R must reach no material setup / draw; otherwise W == R (logs, globals, v0). */
+static long c_cases, c_skip, c_keep, c_flagkeep;
+static void object_tests(void) {
+    typedef u32 (*LF)(FA);
+    static const LF wrapf[2] = { func_00532A40, func_00532F30 }, realf[2] = { __real_func_00532A40, __real_func_00532F30 };
+    static const u32 masks[5] = { 0x80000000u, 0x305, 0x307, 0x101, 0x102 };
+    static const u32 flagv[10] = { 0x60, 0x60, 0x60, 0, 2, 0x20, 0x40, 0x100, 0x1000, 1 };
+    for (u32 it = 0; it < 60000; it++) {
+        const u32 which = it % 2;
+        seed_case = it + 1000000;
+        Cam c = cam_rand(); c.zn = 1.0; c.zf = lrange(200.0, 5000.0);
+        cam_set(c, c.zn, c.zf);
+        for (u32 a = 0x0089C8B0u; a < 0x0089C900u; a += 4) M32(a) = rnd() % 4 == 0;
+        M32(0x0089C870u) = M32(0x0089C878u) = 0xFFFFFFFFu;
+        M32(D_REPEAT) = 0;
+        const u32 nsub = 1 + rnd() % 3, mask = masks[rnd() % 5], flags = flagv[rnd() % 10];
+        for (u32 a = OBJ; a < OBJ + 0x40; a += 4) M32(a) = 0;
+        M32(OBJ + 0x14) = MATL; M32(OBJ + 0x18) = 16; M32(OBJ + 0x1C) = VTXL; M32(OBJ + 0x24) = PRIML;
+        M32(OBJ + 0x38) = nsub; M32(OBJ + 0x3C) = SUBS;
+        double m[16]; mat_rand(m, rnd() % 3 == 0);
+        m[12] = range(-50, 50); m[13] = range(-50, 50); m[14] = range(-100, 20);
+        for (int k = 0; k < 16; k++) MF(PAL + 4 * k) = (f32)m[k];
+        const u32 mtx1 = PAL;
+        const int outside = rnd() % 5 < 3;
+        u32 st[16], g = 0; int pred[16], allskip = 1;
+        for (u32 sI = 0; sI < nsub; sI++) {
+            const u32 sub = SUBS + 0x14 * sI, n = 1 + rnd() % 4;
+            const u32 ty = (1u << (rnd() % 3)) | (rnd() % 4 == 0 ? 0x200u : 0x100u) | (rnd() % 8 == 0 ? 0x300u : 0);
+            M32(sub) = ty; M32(sub + 4) = n; M32(sub + 8) = MSETS + 0x24 * g;
+            const int reached = (mask == 0x80000000u || ((ty & mask & 7) && (ty & mask & 0x300))) && !(ty & 0x200);
+            for (u32 k = 0; k < n; k++, g++) {
+                const u32 ms = MSETS + 0x24 * g;
+                double fm[16]; for (int q = 0; q < 16; q++) fm[q] = MF(mtx1 + 4 * q);
+                const double d = lrange(0.3, c.zf * 1.2) * (outside || rnd() % 5 == 0 ? -1.0 : 1.0);
+                const double v[3] = { range(-2, 2) * tan(c.fovy / 2) * c.aspect * fabs(d) - fm[12], range(-2, 2) * tan(c.fovy / 2) * fabs(d) - fm[13], -d - fm[14] };
+                const double det = fm[0] * (fm[5] * fm[10] - fm[9] * fm[6]) - fm[4] * (fm[1] * fm[10] - fm[9] * fm[2]) + fm[8] * (fm[1] * fm[6] - fm[5] * fm[2]);
+                double lc[3] = { 0, 0, 0 };
+                if (fabs(det) > 1e-9) {
+                    lc[0] = (v[0] * (fm[5] * fm[10] - fm[9] * fm[6]) - fm[4] * (v[1] * fm[10] - fm[9] * v[2]) + fm[8] * (v[1] * fm[6] - fm[5] * v[2])) / det;
+                    lc[1] = (fm[0] * (v[1] * fm[10] - fm[9] * v[2]) - v[0] * (fm[1] * fm[10] - fm[9] * fm[2]) + fm[8] * (fm[1] * v[2] - v[1] * fm[2])) / det;
+                    lc[2] = (fm[0] * (fm[5] * v[2] - v[1] * fm[6]) - fm[4] * (fm[1] * v[2] - v[1] * fm[2]) + v[0] * (fm[1] * fm[6] - fm[5] * fm[2])) / det;
+                }
+                MF(ms) = (f32)lc[0]; MF(ms + 4) = (f32)lc[1]; MF(ms + 8) = (f32)lc[2]; MF(ms + 12) = (f32)lrange(0.05, 10.0);
+                M32(ms + 0x10) = g; M32(ms + 0x14) = 0; M32(ms + 0x18) = rnd() % 16; M32(ms + 0x1C) = g; M32(ms + 0x20) = rnd() % 16;
+                const u32 vf = rnd() % 12 == 0 ? 0x00010000u : rnd() & 1;
+                M32(VTXL + 8 * g) = vf; M32(VTXL + 8 * g + 4) = VTXD + 0x20 * g;
+                st[g] = rnd() % 5 == 0 ? 1 | (rnd() & 0x422) : rnd() % 3 == 0 ? rnd() & 0x422 : 0;
+                rep_done[g] = 0;
+                pred[g] = !(st[g] & 1) && !(vf & 0x00FF0000u) && dc_meshcull_test(ms, mtx1) > 0;
+                if (reached && !(st[g] & 1) && !pred[g]) allskip = 0;
+            }
+        }
+        const int expect = allskip && !(flags & 0x1101u);
+        snap(snap0);
+        const struct dc_meshcull_stats s0 = dc_meshcull_st;
+        for (u32 i = 0; i < g; i++) M32(NSTAT + 4 * i) = st[i];
+        pass_ = 0; nlg[0] = 0; foreign_ret = 0; h_sp = 0;
+        const u32 rw = wrapf[which](OBJ, mtx1, NSTAT, mask, flags, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        const struct dc_meshcull_stats s1 = dc_meshcull_st;
+        snap(snapw);
+        put(snap0);
+        for (u32 i = 0; i < g; i++) { M32(NSTAT + 4 * i) = st[i] | (pred[i] ? 1u : 0u); rep_done[i] = 0; }
+        pass_ = 1; nlg[1] = 0; foreign_ret = 0; h_sp = 0;
+        const u32 rr = realf[which](OBJ, mtx1, NSTAT, mask, flags, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        c_cases++;
+        if ((int)(s1.objskip - s0.objskip) != expect || (int)(s1.objdraw - s0.objdraw) != !expect)
+            FAIL("object %u case %u: skipped %u, expected %d (mask %x flags %x)", which, it, s1.objskip - s0.objskip, expect, mask, flags);
+        if (allskip && (flags & 0x1101u)) c_flagkeep++;
+        if (expect) {
+            c_skip++;
+            if (nlg[0]) FAIL("object %u case %u: skipped but %u calls", which, it, nlg[0]);
+            for (u32 k = 0; k < nlg[1]; k++) { const u32 id = lg[1][k][0];
+                if (id == 1 || id == 2 || (id >= 7 && id <= 10) || id == 12) { FAIL("object %u case %u: the original reaches a mesh (id %u)", which, it, id); break; } }
+            continue;
+        }
+        c_keep++;
+        if (rw != rr) FAIL("object %u case %u: v0 %x != %x", which, it, rw, rr);
+        if (nlg[0] != nlg[1] || memcmp(lg[0], lg[1], nlg[0] * sizeof lg[0][0])) FAIL("object %u case %u: call logs differ (%u / %u)", which, it, nlg[0], nlg[1]);
+        for (u32 i = 0; i < NCR; i++) {
+            const u8 *w = snapw[i], *r = (const u8 *)(uintptr_t)cmp_rng[i][0];
+            for (u32 k = 0; k < cmp_rng[i][1]; k++) if (w[k] != r[k]) {
+                FAIL("object %u case %u: memory differs at %08x (W %02x, R %02x)", which, it, cmp_rng[i][0] + k, w[k], r[k]); break; }
+        }
+    }
+    /* no node status list: culled sets alone decide */
+    M32(OBJ + 0x38) = 1; M32(SUBS) = 0x101; M32(SUBS + 4) = 1; M32(SUBS + 8) = MSETS; M32(VTXL) = 0; M32(MSETS + 0x1C) = 0;
+    for (int k = 0; k < 16; k++) MF(PAL + 4 * k) = k % 5 == 0 ? 1.0f : 0.0f;
+    MF(MSETS) = 0; MF(MSETS + 4) = 0; MF(MSETS + 8) = 900.0f; MF(MSETS + 12) = 1.0f; M32(D_REPEAT) = 0;
+    const u32 k0 = dc_meshcull_st.objskip; nlg[0] = 0; pass_ = 0; h_sp = 0;
+    func_00532F30(OBJ, PAL, 0, 0x80000000u, 0x60, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    if (dc_meshcull_st.objskip != k0 + 1 || nlg[0]) FAIL("object without a status list not skipped");
+    M32(D_REPEAT) = 1; h_sp = 0; rep_done[0] = 1;
+    M32(NSTAT) = 1; func_00532A40(OBJ, PAL, NSTAT, 0x80000000u, 0x60, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    if (dc_meshcull_st.objskip != k0 + 1) FAIL("object skipped with a repeat pass pending");
+    M32(D_REPEAT) = 0;
+    printf("meshcull objects: %ld cases: %ld skipped whole, %ld drawn, %ld all-skipped but kept for their flags\n", c_cases, c_skip, c_keep, c_flagkeep);
+    if (c_skip < 3000 || c_keep < 3000 || c_flagkeep < 500) FAIL("object coverage too thin");
+}
+
+int main(void) {
+    if (mmap((void *)(uintptr_t)WLO, WSZ, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED_NOREPLACE, -1, 0)
+        != (void *)(uintptr_t)WLO) { perror("mmap"); return 2; }
+    math_tests();
+    loop_tests();
+    object_tests();
+    dc_meshcull_report();
+    if (fails) { printf("test_meshcull: FAIL (%ld)\n", fails); return 1; }
+    printf("test_meshcull: PASS\n");
+    return 0;
+}

@@ -103,9 +103,11 @@ void __wrap_func_001F0DB0(void) {
     gc_pages = gc_pool ? GC_W32(gc_pool + 0xD2C) : 0;
 }
 
+void dc_meshcull_report(void) __attribute__((weak));   /* src/platform/dc_meshcull.c (not in tests/asm_c/test_gamecut.sh) */
 void dc_gamecut_report(void) {   /* PROF windows (src/prof/dc_prof.c) */
     printf("gamecut: hud %lu run, %lu skipped, %lu forced by node rebuilds; hkgc %lu run, %lu skipped, %lu forced by "
            "page growth\n", (unsigned long)dc_gamecut_st.hud_run, (unsigned long)dc_gamecut_st.hud_skip,
            (unsigned long)dc_gamecut_st.hud_forced, (unsigned long)dc_gamecut_st.gc_run,
            (unsigned long)dc_gamecut_st.gc_skip, (unsigned long)dc_gamecut_st.gc_grow);
+    if (dc_meshcull_report) dc_meshcull_report();
 }

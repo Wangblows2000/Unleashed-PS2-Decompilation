@@ -1551,6 +1551,68 @@ nor dual issue.
     per-code path on the 7 corpora, plain and direct TA (full / small area, off-target). The registry itself
     (dc_nnmesh.c, lookups, hook A taken) is the render side's test.
 
+### Mesh-set cull at the NN draw loops (2026-12-20, ws-render; src/platform/dc_meshcull.c)
+- Where: rigid sub-objects are drawn mesh set by mesh set in func_00523640 (matrix palette; func_005239A0),
+  func_005327C0 (one matrix; func_00532A40) and func_00532C40 (one matrix; func_00532F30 = CStageChip via
+  func_000D9580 with flags 0x60). Each iteration calls the per-mesh reset func_00523900 / func_0052BEB0 (node status,
+  sub-object flags); non-zero = node hidden, the mesh set is skipped before material setup. The game's own mesh-set
+  cull (func_0052C270 -> 0x516560 -> 0x5160C0) exists only in 0x532C40 and only under draw flag 0x10, which the stage
+  does not pass (and which also changes the program selection: the dropped "nncull flag-0x10" trial).
+- What: `--wrap` of the three loops (context: object, sub-object, matrix) and the two resets. A mesh set whose sphere
+  {centre, radius} x its matrix is wholly outside the frustum gets the original reset with status | 1. Test =
+  func_005160C0's 0x10 case, natively: near / far (D_0089C794 / D_0089C790 and the projection's own, the wider range;
+  far carries DC_GFX_FAR_SCALE) and the four side planes of func_00528C40, recomputed from the projection matrix
+  D_0089C6E0 the draw multiplies with, the view centre and the clip rectangle (cached on those 24 words, compared
+  per mesh set). Radius x Gershgorin bound of the matrix stretch x 1.02 + 1e-4 (|x| + |y| + |z|).
+- Fallback to the uncut original: see the file header (projection form, orthographic, radius, primitive lists, repeat
+  pass, state mismatch). Not wrapped: skinned 0x5233A0, instanced 0x533680, 0x52CA90 palette variants.
+- Checks: tests/asm_c/test_meshcull.sh (th-meshcull): 400,000 cameras / matrices / spheres against an exact double
+  frustum (fovy 10..170 deg, inset and oversize rectangles, shear), culled => original 0x516560 == 0x10, outside by
+  the margin => culled; 60,000 loop runs, wrapped == original with the culled nodes hidden (call logs, globals pages,
+  v0); 21 negative controls. tests/asm_c/meshcull_bounds.py: all 37,797 rigid mesh sets of the disc's 8,362 models
+  contain their vertices. kos-cc -Wall -Werror -Wextra, no libcalls (FSQRT inline), disassembly read.
+- Whole object (same file, `mc_object_skipped`): `--wrap` of the one-matrix object draws func_00532A40 / func_00532F30.
+  When every mesh set their walk would reach (type mask, rigid sub-objects) is hidden by node status or culled, the
+  draw is not called: no begin / end list entries (0x5371C0 PRMODECONT packet, 0x523B80), no light matrix / MVP upload,
+  no per-set tests. The node status pass 0x5325B0 before it stays (0x5165D0 writes globals). Called unchanged with
+  flags & 0x1101, a pending repeat pass, primitive-list sets, no camera. Host: 60,000 object runs (skipped => the
+  original reaches no material setup or draw; else wrapped == original, logs / globals / v0), 7 more negative controls
+  (30 in all). `meshcull:` line: `one-matrix object draws N, skipped whole M`.
+  Makefile (lead): `GAME_WRAPS += func_00532A40 func_00532F30` (inert without it).
+- Makefile (lead): `GAME_WRAPS += func_00523640 func_005327C0 func_00532C40 func_00523900 func_0052BEB0`; without it
+  the file links and is inert (weak `__real_*`). PROF windows print `meshcull:` (tested / near / far / side).
+- Not measured in-game yet. b190p DR: CStageChip ~129 draws per frame.
+- Census for a native NN draw path (dc_meshcull.c `mc_census`): the mesh sets the three loops keep, per class (loop,
+  vertex-list type, vertex-list flags, first VIF word), with their packet quadwords; `meshcull: kept class ...` lines
+  in PROF windows. Disc data (all stg* models, 29,785 mesh sets, 10.2 M qw): rigid with vertex flags 0xA (prelit
+  V3-32 / V4-8 / V2-32 streams) = 28,217 sets, 94.2 % of the quadwords; rigid 0x6 2.3 %; skinned 0x11 / 0x31 3.5 %. Every packet starts with STCYCL 4/4, so the flags word is the class key.
+
+### Native NN mesh path: finding and design (2026-12-20, ws-render; not implemented)
+- A mesh cannot go to the TA at draw-call time and stay exact. Every NN draw function only appends to the DMA chain
+  of the display list at gp-0x4028: the mesh is a REF to its prebuilt VIF packet (0x523060 / 0x52CF60 -> 0x537220 ->
+  0x537A30), and the material (0x52AF30: GS register packets), PRMODECONT (0x5371C0 = GIF A+D 0x1A), light matrix and
+  MVP uploads (0x52BAA0, 0x536A60) are chain entries too. The GS / VU1 state a mesh draws with exists only when the
+  chain runs (dma_run -> dc_vu1_vif1_run -> gs_pvr.c), in chain order. So no gs_pvr.c "state clean / strip open" query
+  helps at draw time; a draw-time path would need its own material -> PVR state translation (a second renderer).
+- The transform is not skippable either: the kernel (dc_sd_nc / fused 6acba9e3 loop) is the per-vertex work.
+- What a native path can drop is the per-batch decode at chain time. b190p DR (106.1 ms/frame, before the fused
+  kernel), self time per frame: dc_vu1_vif1_run 3.84, dc_sd_match_p 2.17, sd_try 1.70, sd_c7a466da 2.28 (part),
+  dma_run 2.12 (part): about 8 ms of 106 is VIF code walking and stream matching for packets that never change.
+- Design (chain time, two hooks in ws-mem's files, nothing in gs_pvr.c):
+  1. Registry (ws-render, new file): at the draw leaf (wrap of 0x52CF60 / 0x523060, vertex flags 0xA only: 94 % of
+     stage quadwords) the packet {address, qwc} is entered once with a batch table parsed from its VIF codes: per
+     batch {nvert, V3-32 / V4-8 / V2-32 stream addresses, the VIF state it leaves}. Table storage is bounded and
+     dropped when the model's memory is freed (hook the NN object release) or the header words differ.
+  2. Hook A, dma_run: a REF whose address is registered calls `dc_nnmesh_run(entry)` instead of feeding
+     dc_vu1_vif1_run. Hook B, dc_sd.c: `dc_sd_batch(kind, nvert, pos, col, uv)` = the body of the matched handler
+     without the match, so the runner calls exactly the code a matched batch runs today (kernel, cull decisions,
+     counters, lazy tail). Preconditions checked per packet (else the interpreter runs it): VIF1 idle at a packet
+     boundary, STCYCL / MASK / MODE as the packet expects, the loaded program one of the prelit family.
+  3. Then per-batch bounds in the table (computed from the registered, immutable streams) give the all-behind / side
+     reject before the w pass that the stream path could not have (no content check needed).
+- Exactness gate: meshview_0d against the real gs_pvr.c (TA entries, depth fit, VU1 / VIF state equal to the
+  per-code chain) plus sdviewta hashes, as for the fused kernel.
+
 ## Size
 - b5 -> b6: +380 KB in the lead build. Cause: the static entry labels (correctness: MSCNT E+2, BAL/JALR returns, JR
   targets, fall-through; b5 translation in vu1bench: 15 of 364 cases abort on dispatch miss) multiplied by a code-shape

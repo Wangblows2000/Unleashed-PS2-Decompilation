@@ -164,7 +164,9 @@ static uint32_t rd32(const unsigned char *b) {
  *    stream to <= 64 KiB of output (inline runs at entry offsets k * 64 KiB), so the segment table is a chunk index.
  * A GD-ROM command costs ~14 ms whatever its length (emulator, b46 DR) and a seek far more on a real drive, so commands,
  * not sectors, are minimised: a page costs ONE read covering the compressed span of every stream it overlaps (up to
- * RF_ISCT sectors, the common case; else one read per cluster of streams within RF_ISCT sectors). The segment index
+ * RF_ISCT sectors, the common case; else one read per cluster of streams within RF_ISCT sectors; the stream holding
+ * the page end is decoded only up to it, so it joins a read that holds its start and the rest is read only if the
+ * decoder gets that far). The segment index
  * comes from a small cache (RF_TCN entries, a window of up to RF_TCR rows around the page: the whole table of most
  * entries); a miss reads the header first (one more command, RF_HSCT sectors, which also serve the stream bytes they
  * hold) and fills the cache. Each stream is decoded up to the page end only; a stream that starts before the page is
@@ -185,8 +187,8 @@ static uint32_t rd32(const unsigned char *b) {
 #define RF_TCR  64u                                      /* rows per entry (16 B each; 8 KiB in all; i24: 32 rows left
                                                           * 18 of g62 DR's 32 re-reads as index misses) */
 typedef char rf_ctx_fits[sizeof(dc_inflate_ctx) <= RF_OV - RF_CTX ? 1 : -1];
-typedef struct { uint8_t *buf; const uint8_t *mem; uint32_t lba, skip, left; int err; } RFIN;   /* stream: in memory, or
-                                                                                              * at absolute LBA + first-sector skip */
+typedef struct { uint8_t *buf; const uint8_t *mem; uint32_t mem_n, lba, skip, left; int err; } RFIN;   /* stream: mem_n
+                                              * bytes in memory, then (or only) at absolute LBA + first-sector skip */
 static struct { uint32_t n, sct, cmds, una, segs, tmiss; uint64_t disc_us, inf_us, out; } rfs;
 /* rows {out_off, raw_len, src (AFS byte offset), zlen} of entry (sa, sb) in table order, covering entry bytes [lo, hi);
  * DCZ1: one row, its stream after the 16-byte header */
@@ -203,7 +205,11 @@ static int rf_refill(void *user, const uint8_t **p, size_t *n) {
     RFIN *z = user;
     uint32_t want, nsct, len;
     if (z->err || !z->left) return 1;
-    if (z->mem) { *p = z->mem; *n = z->left; z->left = 0; return 0; }
+    if (z->mem) {
+        len = z->mem_n < z->left ? z->mem_n : z->left;
+        *p = z->mem; *n = len; z->mem = 0; z->left -= len;
+        return 0;
+    }
     want = z->skip + z->left; nsct = (want + ADXF_SCT_SIZE - 1) / ADXF_SCT_SIZE;
     if (nsct > RF_ISCT) nsct = RF_ISCT;
     if (rf_read(z->lba, nsct, z->buf)) { z->err = 1; return 1; }
@@ -235,19 +241,24 @@ static uint32_t rf_tc_slot(uint32_t sa, uint32_t sb) {
     }
     return m;
 }
-/* Rows of DCZ2 table tab (ns rows) around page [eoff, pe) into slot s: the widest window (from +-1 MiB, halving) whose
- * overlapping rows fit RF_TCR. Rows tile the entry, so the rows overlapping a window cover one interval [lo, hi). */
+/* Rows of DCZ2 table tab (ns rows) around page [eoff, pe) into slot s: the widest window (from +-2 MiB, one page less
+ * per step; moved inside [0, raw) at the entry's ends) whose overlapping rows fit RF_TCR. Rows tile the entry, so the
+ * rows overlapping a window cover one interval [lo, hi). Halving from +-2 MiB left an own-chunk-only table (one row
+ * per 64 KiB) at +-1 MiB, 33 of the 64 rows. */
 static void rf_tc_fill(uint32_t s, uint32_t sa, uint32_t sb, uint32_t raw, const uint8_t *tab, uint32_t ns, uint32_t eoff, uint32_t pe, uint32_t lz) {
-    uint32_t x = RF_TCR / 2 * RF_PAGE, k, n, wlo, whi;
+    uint32_t x = RF_TCR / 2 * RF_PAGE, k, n, wlo, whi, w;
     for (;;) {
-        wlo = eoff > x ? eoff - x : 0; whi = pe + x;
+        w = pe - eoff + 2 * x;
+        wlo = eoff > x ? eoff - x : 0;
+        if (wlo + w > raw) wlo = raw > w ? raw - w : 0;
+        whi = wlo + w;
         for (n = k = 0; k < ns; k++) {
             uint32_t oo = rd32(tab + 16 * k), rl = rd32(tab + 16 * k + 4);
             n += rl && oo < whi && oo + rl > wlo;
         }
         if (n <= RF_TCR) break;
         if (!x) { rtc[s].n = 0; return; }                /* more rows overlap the page than a slot holds: not cached */
-        x = x > 4096 ? x / 2 : 0;
+        x = x > RF_PAGE ? x - RF_PAGE : 0;
     }
     rtc[s].sa = sa; rtc[s].sb = sb; rtc[s].raw = raw; rtc[s].lo = raw; rtc[s].hi = 0; rtc[s].n = 0; rtc[s].use = ++rtc_clock; rtc[s].lz = lz;
     for (k = 0; k < ns; k++) {
@@ -258,6 +269,14 @@ static void rf_tc_fill(uint32_t s, uint32_t sa, uint32_t sb, uint32_t raw, const
         if (oo < rtc[s].lo) rtc[s].lo = oo;
         if (oo + rl > rtc[s].hi) rtc[s].hi = oo + rl;
     }
+}
+/* Whole read of a DCZ2 entry (inflate_segments, worker): its table is in memory, so when every row fits one slot the
+ * index goes into the cache then (least recently used slot, as a re-read's miss would) and the first re-read of the
+ * entry's pages needs no header read: after a stage load the cache holds the index of the last RF_TCN such entries. */
+static void rf_tc_prefill(uint32_t sa, uint32_t sb, uint32_t raw, const uint8_t *tab, uint32_t ns, uint32_t lz) {
+    uint32_t k, n = 0;
+    for (k = 0; k < ns; k++) n += rd32(tab + 16 * k + 4) != 0;
+    if (n && n <= RF_TCR) rf_tc_fill(rf_tc_slot(sa, sb), sa, sb, raw, tab, ns, 0, raw, lz);
 }
 /* Re-read attribution, printed after the "page re-reads" line (every 32 re-reads): the entries whose pages come back
  * most (AFS id, kind, re-reads, how many of them hit a page re-read before = dropped again, time in disc + inflate).
@@ -297,6 +316,7 @@ static void rf_top(void) {
     printf("%s\n", b);
 }
 static int refill_page(uint8_t *dst, uint32_t sa, uint32_t sb, uint32_t eoff, uint8_t *t1, uint8_t *t2);
+static mutex_t g_rtc_mtx;                      /* index cache: re-reads (caller thread) vs prefills (worker, trylock) */
 static int adxf_refill(void *dstv, uint32_t sa, uint32_t sb, uint32_t eoff, void *t1v, void *t2v) {
     uint64_t t0 = now_us();
     rfs.n++; rfs.una += (eoff & (RF_PAGE - 1)) != 0;
@@ -307,7 +327,9 @@ static int adxf_refill(void *dstv, uint32_t sa, uint32_t sb, uint32_t eoff, void
                (unsigned long)(rfs.inf_us / 1000));
         rf_top();
     }
+    mutex_lock(&g_rtc_mtx);
     int rc = refill_page(dstv, sa, sb, eoff, t1v, t2v);
+    mutex_unlock(&g_rtc_mtx);
     rf_note(sa, sb >> 30, eoff, (uint32_t)(now_us() - t0));
     return rc;
 }
@@ -376,9 +398,19 @@ static int refill_page(uint8_t *dst, uint32_t sa, uint32_t sb, uint32_t eoff, ui
         for (k = 0; k < nov && !rc; k = j) {
             uint32_t l0 = ov[k][2] / ADXF_SCT_SIZE, end = ov[k][2] + ov[k][3], n, a0, i;
             const uint8_t *base = 0;
+            uint32_t part = nov;                         /* a stream the read holds only the head of (see below) */
             for (j = k + 1; j < nov && ov[j][2] >= l0 * ADXF_SCT_SIZE; j++) {
                 uint32_t e = ov[j][2] + ov[j][3] > end ? ov[j][2] + ov[j][3] : end;
-                if ((e + ADXF_SCT_SIZE - 1) / ADXF_SCT_SIZE - l0 > RF_ISCT) break;
+                if ((e + ADXF_SCT_SIZE - 1) / ADXF_SCT_SIZE - l0 > RF_ISCT) {
+                    /* The stream holding the page end is decoded only up to it: when it starts inside this read's
+                     * RF_ISCT sectors it joins the read as its last member; the decoder takes the bytes the read holds
+                     * and reads the rest only if it needs them (an unaligned page: tail of chunk k + head of k + 1) */
+                    if ((end + ADXF_SCT_SIZE - 1) / ADXF_SCT_SIZE - l0 <= RF_ISCT && ov[j][2] < (l0 + RF_ISCT) * ADXF_SCT_SIZE
+                        && ov[j][0] + ov[j][1] > pe && j != ia) {
+                        part = j++; end = (l0 + RF_ISCT) * ADXF_SCT_SIZE;
+                    }
+                    break;
+                }
                 end = e;
             }
             if ((ia >= k && ia < j) != !pass) continue;
@@ -397,9 +429,14 @@ static int refill_page(uint8_t *dst, uint32_t sa, uint32_t sb, uint32_t eoff, ui
                 uint32_t q = !pass ? (!i ? ia : k + i - 1 + (k + i - 1 >= ia)) : k + i, oo, a, b;
                 oo = ov[q][0]; a = oo > eoff ? oo : eoff; b = oo + ov[q][1] < pe ? oo + ov[q][1] : pe;
                 memset(&z, 0, sizeof z); z.buf = t1; z.left = ov[q][3];
-                if (base) z.mem = base + (ov[q][2] - l0 * ADXF_SCT_SIZE);
+                if (base) { z.mem = base + (ov[q][2] - l0 * ADXF_SCT_SIZE); z.mem_n = z.left; }
                 else { z.lba = afs + ov[q][2] / ADXF_SCT_SIZE; z.skip = ov[q][2] % ADXF_SCT_SIZE; }
+                if (q == part) {                         /* last member (table order = decode order here) */
+                    uint32_t at = ov[q][2] + (z.mem_n = (l0 + RF_ISCT) * ADXF_SCT_SIZE - ov[q][2]);
+                    z.lba = afs + at / ADXF_SCT_SIZE; z.skip = at % ADXF_SCT_SIZE;
+                }
                 rc = rf_seg(t2, &z, a - oo, b - oo, dst + (a - eoff), lz);
+                if (q == part && z.mem_n < ov[q][3] && z.left < ov[q][3] - z.mem_n) hn = 0;   /* t1 took the rest */
             }
         }
     }
@@ -417,7 +454,7 @@ static semaphore_t g_wsem;
 static int g_sync_ok;                          /* .bss: cleared by a soft restart, unlike initialised .data */
 static void sync_init(void) {                  /* first ADXF call of a run (boot is single-threaded here) */
     if (g_sync_ok) return;
-    mutex_init(&g_am, MUTEX_TYPE_NORMAL); cond_init(&g_acv); sem_init(&g_wsem, 0);
+    mutex_init(&g_am, MUTEX_TYPE_NORMAL); cond_init(&g_acv); sem_init(&g_wsem, 0); mutex_init(&g_rtc_mtx, MUTEX_TYPE_NORMAL);
     dc_vm_set_refill(adxf_refill);
     g_sync_ok = 1;
 }
@@ -853,6 +890,13 @@ static int inflate_segments(ADXF f, uint8_t *dst, uint32_t lo, uint32_t hi, int 
         }
     }
     slot_drain((ZSRC *)0);                              /* read-ahead of a span never reached, unconsumed chunks */
+#ifdef _arch_dreamcast
+    if (!rc && !lo && hi == f->size_byte && done == hi && !f->skipped && !mutex_trylock(&g_rtc_mtx)) {   /* page index */
+        rf_tc_prefill(f->io->f.lba + f->base_sct, (RF_DCZ2 << 30) | (f->io->f.lba & 0x3FFFFFFFu), f->size_byte, h + 16, ns,
+                      (uint32_t)f->lz);
+        mutex_unlock(&g_rtc_mtx);
+    }
+#endif
 #undef SEG_IN
 #undef SEG
     free(hb_buf);

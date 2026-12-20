@@ -57,7 +57,9 @@ usage: build_dc_afs.py ASSETS_DIR OUT.AFS [--jobs N] [--no-cache] [--dedupe] [--
   stream in the AFS file), then its own inline streams. Together the segments tile [0, raw size) exactly;
   each stream inflates to raw_len (<= CHUNK) bytes at out_off. A group's streams sit contiguously right after the inline
   streams of its lowest-id entry (the owner; its AFS extent covers them), so the owner reads one sequential span and
-  every other entry one extra span per group. The inflated bytes equal the DCZ1/raw entry exactly (afs_equiv.c).
+  every other entry one extra span per group (a seek: 70-200 ms on a GD-ROM). The inflated bytes equal the DCZ1/raw
+  entry exactly (afs_equiv.c). The Makefile's MIN (4 MiB since 2026-12-20, was 64 KiB) shares no cross-entry group of
+  the current AFS: +58 MB of disc for 300 fewer extra spans (Makefile AFS_FLAGS).
 - Split leaves (a plugin's SPLIT = {'.ext': fn}; fn(converted_leaf, name) -> (leaf', key, [(off, len)]) or None): part
   of a leaf moves to a separate disc pack and the leaf keeps its size with a stub in its place (SE banks:
   src/aica/tools/afs_plugin_aica.py, wave data -> SEBANK.BIN). The (off, len) ranges are bytes the game never reads:

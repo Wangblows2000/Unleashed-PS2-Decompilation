@@ -112,3 +112,8 @@ History: `git log`; PROGRESS.md for milestones; docs/ROADMAP_30FPS.md for the 30
   several agents. Fix: the user restarted sshd. Rule: one Deck user at a time, ConnectTimeout >= 120, poll >= 3 min.
 - Open: mesh-level cull in the game draw dispatch (ws-render round 4); per-mesh gs_pvr state/upload caching (needs a
   profile); hot translated gameplay natives (docs/HOT_GAME_FUNCS.md); overlay closure audit (ws-mem).
+- CSD/HUD native render path (ws-xlate investigation, not built). The CSD 2.3 ms/frame is mostly the scene walk; the
+  packet path already takes packed_fast. A direct emitter must keep chain order (525A30 writes into the DMA chain, which
+  is parsed at the ch1 kick), the shared depth fit (textured CSD verts Q=1, depth on), c8lut RGB doubling, list choice
+  and SCISSOR clip. Minimal hook: gs_pvr_vu_begin accepts a CSD tag without EOP plus an NREG 2 variant, and 525A30
+  emits an in-chain record expanded at parse time. Probe the kick order and measure the packet share before building.
