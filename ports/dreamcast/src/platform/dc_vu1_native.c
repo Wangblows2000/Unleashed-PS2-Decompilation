@@ -593,6 +593,7 @@ extern __typeof__(gs_pvr_vu_fuse_done) gs_pvr_vu_fuse_done __attribute__((weak))
 static int ta_iv_fuse(const uint32_t *tag, const uint32_t *iv, const uint32_t n) {
     dc_vu1_ta_t *const k = &fb_k;
     if (!fb_open | (k->fan != 0) | !dc_vu1_fp_same()) return 0;
+    if ((tag[0] & 0x7FFF) != n) return 0;   /* gs_pvr_vu_fuse sizes its room check by NLOOP: writes must match it */
     uint32_t *const d = gs_pvr_vu_fuse(tag, k);
     if (!d) return 0;
     uint32_t npos = 0, adc = 0, ilo = 0, ihi = 0, amin = 255; float qlo = 0.0f, qhi = 0.0f;
