@@ -45,7 +45,9 @@ u32 func_0051D6D0(u32); u32 __wrap_func_0051D6D0(u32);
 u32 func_005182E0(u32, u32); u32 __wrap_func_005182E0(u32, u32);
 u32 func_005188A0(u32, u32, f32, f32, f32); u32 __wrap_func_005188A0(u32, u32, f32, f32, f32);
 u32 func_00518850(u32, u32, f32, f32, f32); u32 __wrap_func_00518850(u32, u32, f32, f32, f32);
-u32 func_00518590(u32, u32, u32); u32 __wrap_func_00518590(u32, u32, u32);
+/* the translation's full signature (no argmask masks here): a3 / t0-t3 get poison, so a read of an old register (the
+ * ldl / ldr pair loads t0 / t1) is a deterministic mismatch, not whatever the host left in those argument registers */
+u32 func_00518590(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32); u32 __wrap_func_00518590(u32, u32, u32);
 u32 func_0051CD00(u32); u32 __wrap_func_0051CD00(u32);
 u32 func_0051CD20(u32, u32); u32 __wrap_func_0051CD20(u32, u32);
 u32 func_0051CD90(u32); u32 __wrap_func_0051CD90(u32);
@@ -151,6 +153,7 @@ static void test_helpers(void) {
         u32 st = STK, cap = rnd() % 4 == 0 ? (rnd() | 0x80000000u) : rnd() % 8, cnt = rnd() % 3 == 0 ? (rnd() | 0x80000000u) : rnd() % 9;
         M32(st) = cap; M32(st + 4) = cnt; M32(st + 8) = rnd(); M32(st + 0xC) = SBUF + 0x40 * (rnd() % 8) + (rnd() % 4 == 0 ? 8 : 0);
         const u32 src = rnd() % 2 ? 0 : SCR + 0x40 * (rnd() % 8);
+        const u32 pz = rnd() | 0x80808080u;   /* poison of the unread argument registers (func_00518590) */
         save(s0);
         u32 r[2];
         for (int p = 0; p < 2; p++) {
@@ -159,7 +162,7 @@ static void test_helpers(void) {
             case 0: r[p] = (p ? __wrap_func_005182E0 : func_005182E0)(d, s); break;
             case 1: r[p] = (p ? __wrap_func_005188A0 : func_005188A0)(d, s, x, y, z); break;
             case 2: r[p] = (p ? __wrap_func_00518850 : func_00518850)(d, s, x, y, z); break;
-            case 3: r[p] = (p ? __wrap_func_00518590 : func_00518590)(d, s, q); break;
+            case 3: r[p] = p ? __wrap_func_00518590(d, s, q) : func_00518590(d, s, q, pz, pz, ~pz, pz ^ 0x5A5A5A5Au, ~pz, 0, 0, 0, 0, 0, 0, 0, 0); break;
             case 4: r[p] = (p ? __wrap_func_0051CD00 : func_0051CD00)(st); break;
             case 5: (p ? __wrap_func_0051CD20 : func_0051CD20)(st, src); r[p] = 0; break;
             default: (p ? __wrap_func_0051CD90 : func_0051CD90)(st); r[p] = 0; break;
