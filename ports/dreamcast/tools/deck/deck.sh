@@ -119,11 +119,14 @@ build|run)
   tag=${1:?TAG}; shift
   if [ "$cmd" = build ]; then [ $# = 0 ] && set -- gdi; line="make -j\${DECK_JOBS:-\$(nproc)} $*"; lock=build
   else [ "${1:-}" = -- ] && shift; line="$*"; lock=run.$tag; fi
+  # builds go first: a waiting build keeps a fresh ~/.deck-want.TAG marker and runs back off while one exists (user 2026-12-20)
+  if [ $lock = build ]; then wpre='touch $HOME/.deck-want.'$tag';'; wchk=$wpre; wpost='rm -f $HOME/.deck-want.'$tag';'
+  else wpre=; wchk='find $HOME -maxdepth 1 -name ".deck-want.*" -mmin -5 | grep -q . && { sleep 10; continue; };'; wpost=; fi
   [ -n "${DECK_NOSYNC:-}" ] || DECK_TREE=$R "$0" sync
   b64=$(printf '%s\n' "$line" | base64 -w0)   # the command travels encoded: no premature expansion on either side
   nonce=$$.$(date +%s%N)   # a retried ssh (rc 255 after the remote side already ran) must not start a second job
   ssh_ "cd '$P' && mkdir -p $J && { [ \"\$(cat $J/$tag.nonce 2>/dev/null)\" = $nonce ] && exit 0; echo $nonce > $J/$tag.nonce; } && rm -f $J/$tag.rc && echo $b64 | base64 -d > $J/$tag.cmd && nohup setsid bash -c '
-          exec 9>$J/$lock.lock; flock 9; while :; do for k in 0 1 2; do exec 8>\$HOME/.deck-build-slot.\$k; flock -n 8 && break 2; exec 8>&-; done; sleep 10; done; . ./env.sh >/dev/null 2>&1; export PATH=\$HOME/.local/bin:\$PATH DECK_JOBS=${DECK_JOBS:-\$((\$(nproc)-2))} LP_NUM_THREADS=\${LP_NUM_THREADS:-2}
+          exec 9>$J/$lock.lock; flock 9; $wpre while :; do $wchk for k in 0 1 2; do exec 8>\$HOME/.deck-build-slot.\$k; flock -n 8 && break 2; exec 8>&-; done; sleep 10; done; $wpost . ./env.sh >/dev/null 2>&1; export PATH=\$HOME/.local/bin:\$PATH DECK_JOBS=${DECK_JOBS:-\$((\$(nproc)-2))} LP_NUM_THREADS=\${LP_NUM_THREADS:-2}
           s=\$(date +%s); nice -n 10 bash -c \"\$(cat $J/$tag.cmd)\" > $J/$tag.log 2>&1; rc=\$?
           echo \"deck: rc \$rc in \$((\$(date +%s)-s)) s\" >> $J/$tag.log; echo \$rc > $J/$tag.rc' >/dev/null 2>&1 < /dev/null &"
   echo "deck: started $cmd $tag in $P: $line" ;;
