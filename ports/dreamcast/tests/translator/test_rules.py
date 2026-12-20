@@ -1271,5 +1271,19 @@ if os.path.exists(vpy):
         shutil.rmtree(tmp)
 else: print('info mwabi MI vtable words: ~/src/venv/bin/python (libclang) missing, section 20 skipped')
 
+# 21. void-defined decomp functions that return a fresh `operator new` object in v0 (tools/audit/void_new_ret.py):
+# GCC does not keep r0 after the call, so they must be translated from the binary (src/game/force_bin.txt).
+# boost::any holder<bool>::clone 0x176180 returned 1: FAULT pc func_000FBE70+0x2a at the first short jump (Apotos).
+if os.path.exists(os.path.join(PORT, '..', '..', 'orig', 'SLUS_218.46')):
+    sys.path.insert(0, os.path.join(PORT, 'tools', 'audit'))
+    import void_new_ret
+    vn = void_new_ret.scan()
+    fb = {int(l.split()[0], 16) for l in open(os.path.join(PORT, 'src', 'game', 'force_bin.txt')) if l.strip() and not l.startswith('#')}
+    check('void-new-ret: the scan finds the five boost::any holder clones',
+          {0x176180, 0x1926A0, 0x194980, 0x1CD030, 0x1EB9B0} <= {a for a, _ in vn}, [hex(a) for a, _ in vn])
+    check('void-new-ret: every such function is in force_bin.txt', all(a in fb for a, _ in vn),
+          [hex(a) for a, _ in vn if a not in fb])
+else: print('info void-new-ret: orig/SLUS_218.46 missing, section 21 skipped')
+
 print(f'{len(FAILS)} failures')
 sys.exit(1 if FAILS else 0)
