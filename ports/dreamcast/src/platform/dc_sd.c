@@ -20,6 +20,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "dc_sd.h"
+#include "dc_nnmesh.h"
 #include "dc_vu1_rt.h"
 #include "dc_vu1_ta.h"
 
@@ -31,6 +32,7 @@ dc_sd_stats_t dc_sd_stats;
 #ifdef DC_SD_TEST
 void (*dc_sd_taken_hook)(uint32_t top, uint32_t n);
 void (*dc_sd_iv_hook)(uint32_t lo, uint32_t hi);
+const float *dc_sd_bound;             /* dc_nnmesh.h hook C: the running batch's sphere (dc_vu1.c dc_sd_batch), else NULL */
 int dc_sd_off;                        /* tests: every batch declined (the per-code path) */
 #endif
 extern __typeof__(gs_pvr_vu_begin) gs_pvr_vu_begin __attribute__((weak));
@@ -340,6 +342,26 @@ AI int sd_prelit(dc_vu1_t *v, const dc_sd_batch_t *b, const int fl) {
     float *const K = sk.K;
     K[29] = g0; K[31] = g1; K[33] = g3;
     const float h3 = K[34], s26w = K[28];
+#if DC_VU1_TA
+    /* dc_nnmesh.h hook C: a registered batch's sphere (centre, radius >= every vertex's distance) proving the w test
+     * below for every vertex takes sd_behind without the w pass.  For a vertex P, |P - c| <= r, the pass computes
+     * w = (((k0 x + k1 y) + k2 z) + k3) * s26w <= wc + r (|k0| + |k1| + |k2|) |s26w| in exact arithmetic, and |w| <= a
+     * (the sum of the terms' magnitudes over the sphere); the pass's and this bound's float rounding (5-10 operations
+     * of at most 2^-23 a each) and lib_behind's margin |w| 2^-10 + 2^-10 are covered by a (2^-10 + 2^-15) + 2^-9.
+     * Then every w < g3 (out), so with the same conditions the w path below reaches the same sd_behind call.  Any
+     * NaN / infinity compares false: the w pass decides. */
+    if (dc_sd_bound) {
+        const float *const B = dc_sd_bound;
+        const float k0 = K[KMVP(3, 0)], k1 = K[KMVP(3, 1)], k2 = K[KMVP(3, 2)], k3 = K[KMVP(3, 3)], r = B[3], as = fabsf(s26w);
+        const float wc = (((k0 * B[0] + k1 * B[1]) + k2 * B[2]) + k3) * s26w;
+        const float up = wc + r * ((fabsf(k0) + fabsf(k1)) + fabsf(k2)) * as;
+        const float a = (((fabsf(k0) * (fabsf(B[0]) + r) + fabsf(k1) * (fabsf(B[1]) + r)) + fabsf(k2) * (fabsf(B[2]) + r)) + fabsf(k3)) * as;
+        if ((r >= 0) & (up + a * (0x1p-10f + 0x1p-15f) + 0x1p-9f < g3) && rx_on(m) && n >= 3 && top <= 528 && (b->tag[0] & 0x7FFF) == n) {
+            dc_sd_stats.b_sphere++;
+            return sd_behind(v, b, f16[2], kf);
+        }
+    }
+#endif
     /* w of every vertex first: one outside (VF16.w, VF17.w) takes the kernel's library path: the near-plane path
      * (sd_near) when the library would be the relaxed one (direct TA path), else declined */
     float wa[SD_NV];
@@ -730,6 +752,6 @@ void dc_sd_report(void) {
            " declined %lu\n", (unsigned long)s->s_taken, (unsigned long)s->s_verts, (unsigned long)s->s_declined,
            (unsigned long)s->l_taken, (unsigned long)s->l_verts, (unsigned long)s->l_declined, (unsigned long)s->v_taken,
            (unsigned long)s->v_verts, (unsigned long)s->v_declined);
-    printf("VU1SD: compact packets %lu (%lu v)\n", (unsigned long)s->iv, (unsigned long)s->iv_verts);
+    printf("VU1SD: compact packets %lu (%lu v) | all-behind by sphere %lu\n", (unsigned long)s->iv, (unsigned long)s->iv_verts, (unsigned long)s->b_sphere);
 }
 #endif

@@ -1517,6 +1517,40 @@ nor dual issue.
 - Measured (sdviewta, local flycast, ns/v off / C / asm): dr 5916 / 4644 / 4177 -> 5866 / 4516 / 4049 (-0.70 us per
   batch at 5.5 vertices); corpus_nc 3311 / 3055 / 2731 -> 3401 / 3083 / 2759 (misses pay the compare). In-game: not measured.
 
+### Chain-level VIF1 entry: measured, not kept; walker tests and the native-mesh hooks (2026-12-20, ws-mem)
+- Tests: `make -f tests/vu1/sd.mk walkeq [WALK_REF=<commit>]` (host, tests/dma/walk_eq.c): the work tree's dc_ps2hw.c +
+  dc_vu1.c + kernels + dc_sd.c against another commit's, the 7 corpora as random-form source chains through dc_hw_w32
+  (ref / refs / cnt / call-ret / next / refe / end, count-only tag codes, ref NOP + DIRECT packets, streams cut at code
+  boundaries, a quarter TTE-less with payloads split at any qword, a dense game-shaped round) plus vifbench's synthetic
+  chain and edge chains (tag IRQ with / without TIE, calls three deep, ret on an empty stack); TADR, CHCR, VU1 state,
+  every GIF qword and the HW / VU1 / VU1SD lines must be identical. `walkbench`: the same on SH-4 (flycast) with the dr
+  corpus as dense chains (~14,000 tags and ~7,700 batches a round), the two ELFs' lines equal, plus the time inside
+  the kicks. Not covered by the chains: scratchpad addresses, CHCR.ASP != 0 at the start.
+- Tried: `dc_vu1_vif1_chain`, the channel-1 tag walk moved into dc_vu1.c with dc_vu1_vif1_run's body inlined (one call
+  per kick). Exact (walkeq identical on host and SH-4; 5 mutants of the walk caught: call stack, TIE, ret TADR, DIRECT
+  owed, refs address), but slower: walkbench dr rounds 1 / 2 213.3 / 214.9 ms -> 221.5 / 220.5 ms with the run inlined
+  (GCC 15 spills the merged loop's state), 214.3 / 215.8 ms with the run out of line (no gain: the per-packet call is
+  not where the time goes). Not committed; the walker stays in dc_ps2hw.c.
+- Native mesh path hooks (src/platform/dc_nnmesh.h, the render side's registry; prototypes as given there; the header
+  is a copy of ws-render's until both merge):
+  - A, dc_ps2hw.c `vif1_packet`: `dc_nnmesh_lookup(w, nwords)` (weak) -> `dc_nnmesh_run(...)` with dc_vu1_vif1_run's
+    arguments and result, else the code run. dc_nnmesh_run is weak there (#pragma), so builds without the registry
+    link and behave as before (walkeq identical to the previous commit).
+  - B, dc_vu1.c `dc_sd_batch(p, e, b, vifcnt, ubytes, cl, wl)`: `sd_run` (sd_try's part after the match: handler,
+    TOPS / ITOP / DBF, CL / WL, counters, lazy tail) with the descriptor from b; here: natives on, handler, STMOD,
+    first run, b's TOP against TOPS (absolute forms), n / TOP range and sd_kc, masked forms under a write mask. Taken:
+    the run loop's taken branch (cl / wl 3 / 1, vifcnt STCYCL 2 / UNPACK 4 / NOP nz / MSCNT, ubytes, tail peek) -> b->k.
+    Handler declined: tail synced, the STCYCL 4/4 consumed as per code -> ~0. Else 0, nothing changed.
+  - C, dc_sd.c `sd_prelit`: with `dc_sd_bound` set (dc_sd_batch, around the handler) and the conditions of the
+    all-behind exit (rx_on, n >= 3, TOP <= 528, NLOOP n), `up + a (2^-10 + 2^-15) + 2^-9 < VF16.w` takes sd_behind
+    before the w pass: up = w(centre) + r (|k0| + |k1| + |k2|) |s|, a = the terms' magnitude sum over the sphere; the
+    slack covers lib_behind's margin and both computations' rounding, so it implies the per-vertex test (same exit,
+    same state). Counter dc_sd_stats.b_sphere.
+  - Check: `sdtest_batch` (dc_vu1.c with -DDC_VU1_SDBATCH_TEST: at every STCYCL 4/4 the table entry dc_nnmesh.c would
+    hold is built from sd_match_c, with the positions' sphere, and the batch goes through dc_sd_batch) against the
+    per-code path on the 7 corpora, plain and direct TA (full / small area, off-target). The registry itself
+    (dc_nnmesh.c, lookups, hook A taken) is the render side's test.
+
 ## Size
 - b5 -> b6: +380 KB in the lead build. Cause: the static entry labels (correctness: MSCNT E+2, BAL/JALR returns, JR
   targets, fall-through; b5 translation in vu1bench: 15 of 364 cases abort on dispatch miss) multiplied by a code-shape

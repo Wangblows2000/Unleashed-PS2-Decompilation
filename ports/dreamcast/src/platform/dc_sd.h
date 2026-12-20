@@ -46,7 +46,8 @@ void dc_sd_report(void) __attribute__((weak));                     /* "VU1SD:" c
  * compact packet (dc_vu1.h) that the direct TA path took or that were dropped (their GIF packet never written) */
 typedef struct {
     uint32_t matched, taken, d_entry, d_shape, off, d_const, d_near, d_xy, culled, verts, near, polys, s_taken, s_verts, s_declined,
-             l_taken, l_verts, l_declined, v_taken, v_verts, v_declined, behind, b_verts, iv, iv_verts;
+             l_taken, l_verts, l_declined, v_taken, v_verts, v_declined, behind, b_verts, iv, iv_verts,
+             b_sphere;                    /* of behind: decided by the batch's sphere (dc_nnmesh.h hook C), no w pass */
 } dc_sd_stats_t;
 extern dc_sd_stats_t dc_sd_stats;
 #ifdef DC_SD_TEST
