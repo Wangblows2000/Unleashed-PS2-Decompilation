@@ -1738,6 +1738,12 @@ nor dual issue.
     leaf call suppressed for the culled sets (30,397; call logs, globals pages with D_0089C954, v0); eligibility is
     decided in the harness from the live loop state. 19 more negative controls (53 in all).
   - `meshcull: skinned mesh sets N after material setup: T tested, culled ...; not tested: render state, format, ...`.
+  - In game (Deck build rsk1 PROF=1 of this tree, DR pad run rsk1dr, rc 0, 0 `GAME: MISSING`, cumulative at the last
+    window): 1,591 skinned sets after material setup, 1,253 tested, 32 culled (all side, 2.6 %), 338 not tested for
+    their render state, 0 format / mismatch / repeat. DR's skinned sets are mostly Sonic, who is on screen: the gain
+    there is small; the cull pays where characters stand off screen (hubs, crowds: not measured). One in-stage frame
+    viewed (field 7200): Sonic complete, nothing missing. Rigid counters in the same run: 14,573 tested, 978 near /
+    1,143 side.
   - Far: the far used was 6000.0 = the cull far word D_0089C790 (func_005290F0, x DC_GFX_FAR_SCALE). "projection far
     0.0" in that line was the last camera BUILT, not necessarily the one drawn with, and it only means the z row of
     D_0089C6E0 was not func_00521160's (checked: the translated 0x521160 gives m10 = -n / (f - n), m14 = -f n /
