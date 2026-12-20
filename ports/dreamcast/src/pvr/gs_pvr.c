@@ -2011,22 +2011,33 @@ static void gs_write(unsigned reg, uint64_t v) {
     default: break;   /* TEXFLUSH, TEXA/DTHE/COLCLAMP/PABE/FBA, SIGNAL/FINISH/LABEL, MIPTBP: no PVR equivalent */
     }
 }
-/* A+D writes gs_write would ignore: a state register (SETR only) rewritten with its value, or a register with no case.
- * gw_reg[r]: 1 + index of the 64-bit gs word SETR keeps for r, GW_NOP: no case, 0: gs_write. */
+/* A+D writes straight into the register block: the registers whose gs_write case is one 64-bit store of the value.
+ * gw_reg[r]: 1 + index of the 64-bit gs word of r, for a draw-state register (SETR: a new value sets dirty and clears
+ * pt_lock, the same value changes nothing); the same | GW_PLAIN for a register gs_write only stores (TEXA, BITBLTBUF,
+ * TRXPOS, TRXREG: no dirty); GW_NOP: no case in gs_write; 0: gs_write (PRIM, vertex registers, TEX2, PRMODE*, FOGCOL,
+ * TRXDIR, HWREG: masks, kicks, transfers). */
 #define GW_NOP 0xFF
+#define GW_PLAIN 0x80
 #define GW(r, f) [r] = offsetof(__typeof__(gs), f) / 8 + 1
+#define GWP(r, f) [r] = (offsetof(__typeof__(gs), f) / 8 + 1) | GW_PLAIN
 static const uint8_t gw_reg[256] = {
     GW(0x06, tex0[0]), GW(0x07, tex0[1]), GW(0x08, clamp[0]), GW(0x09, clamp[1]), GW(0x14, tex1[0]), GW(0x15, tex1[1]),
     GW(0x18, xyoff[0]), GW(0x19, xyoff[1]), GW(0x40, scissor[0]), GW(0x41, scissor[1]), GW(0x42, alpha[0]), GW(0x43, alpha[1]),
     GW(0x47, test[0]), GW(0x48, test[1]), GW(0x4C, frame[0]), GW(0x4D, frame[1]), GW(0x4E, zbuf[0]), GW(0x4F, zbuf[1]),
+    GWP(0x3B, texa), GWP(0x50, bitbltbuf), GWP(0x51, trxpos), GWP(0x52, trxreg),
     [0x0B] = GW_NOP, [0x0E] = GW_NOP, [0x0F] = GW_NOP, [0x10 ... 0x13] = GW_NOP, [0x1C ... 0x3A] = GW_NOP, [0x3C] = GW_NOP,
     [0x3E ... 0x3F] = GW_NOP, [0x44 ... 0x46] = GW_NOP, [0x49 ... 0x4B] = GW_NOP, [0x55 ... 0xFF] = GW_NOP,
 };
 #undef GW
-static inline void gs_write_ad(unsigned reg, uint64_t v) {   /* gs_write, minus the calls that would change nothing */
+#undef GWP
+_Static_assert(offsetof(__typeof__(gs), trxreg) / 8 + 1 < GW_PLAIN, "gw_reg index");
+static inline void gs_write_ad(unsigned reg, uint64_t v) {   /* = gs_write(reg, v) */
     const unsigned g = gw_reg[reg];
-    if (g == GW_NOP || (g && ((const uint64_t *)&gs)[g - 1] == v)) return;
-    gs_write(reg, v);
+    if (g == GW_NOP) return;
+    if (!g) { gs_write(reg, v); return; }
+    uint64_t *const w = &((uint64_t *)&gs)[(g & (GW_PLAIN - 1)) - 1];
+    if (g & GW_PLAIN) { *w = v; return; }
+    if (*w != v) { *w = v; dirty = 1; pt_lock = 0; }   /* SETR */
 }
 
 /* ---------------- GIF parser ---------------- */
@@ -2606,8 +2617,79 @@ static void gif_list(unsigned reg, uint64_t w) {
  * the field reads 0 (the loading screen sent ~60 packets per frame).
  * The parser position (gif.left, gif.ri) stays in locals for the whole call, written back at the end: no handler reads
  * it (gs_pvr_vu_* read gif.left, only from the VU1 kernels, never from inside a GS write). */
+static void gif_layout(uint64_t t1, uint32_t flg, uint32_t nreg) {   /* a tag with another register layout than the last */
+    gif.flg = (uint8_t)flg; gif.nreg = (uint8_t)nreg; gif.regs = t1; gif.fast = 0;
+    { uint32_t lo = (uint32_t)t1, hi = (uint32_t)(t1 >> 32); for (unsigned k = 0; k < nreg; k++) gif.rid[k] = (k < 8 ? lo >> (4 * k) : hi >> (4 * (k - 8))) & 15; }
+    if (flg == 0 && nreg >= 2 && nreg <= 4) {
+        unsigned last = gif.rid[nreg - 1], ok = last == 4 || last == 5;
+        for (unsigned k = 0; k + 1 < nreg; k++) { unsigned r = gif.rid[k]; if (!(r == 1 || r == 2 || r == 3 || r == 0xA)) ok = 0; }
+        gif.fast = ok;   /* fast-path layout key: register ids before XYZ, NREG, XYZF */
+        gif.key = (uint32_t)(t1 & ((1u << (4 * (nreg - 1))) - 1)) | (nreg << 12) | ((last == 4) << 16);
+    }
+}
+static __attribute__((noinline)) void gif_stream_full(const uint64_t *p, uint32_t qwc);
+/* Front door: the state / upload packets (per material: an A+D tag with its registers, an IMAGE tag, its data in the
+ * same or the next packet) without the parser's frame (vertex fast paths: ~20 saved registers per call).  Each step
+ * does what the parser does there:
+ *  - the rest of an IMAGE tag's data at the start of the packet: the parser's FLG 2 branch (xfer_feed, left);
+ *  - an A+D-only tag whole inside the packet: the parser's A+D branch (PRE's PRIM write, the register writes, layout
+ *    of the previous tag kept);
+ *  - an IMAGE tag: the tag's layout update, then the data in the packet to xfer_feed in one piece (none: no call), the
+ *    rest left for the next packet.
+ * ri is 0 after a tag (set at the tag, advanced by neither kind) and untouched by IMAGE data.  Anything else (another
+ * kind of tag, NLOOP 0, an A+D tag ending beyond the packet, a packet starting inside a PACKED / REGLIST tag) goes to
+ * the parser with the rest of the packet, from the state the parser would have there.
+ * gif_front_ok: the packet starts with one of the three (a vertex packet pays these few tests, no frame). */
+static inline int gif_front_ok(const uint64_t *p, uint32_t qwc) {
+    if (gif.left) return gif.flg == 2;
+    const uint32_t t0h = ((const uint32_t *)p)[1], nloop = ((const uint32_t *)p)[0] & 0x7FFF, flg = (t0h >> 26) & 3;
+    if (!nloop) return 0;
+    return flg == 2 || (flg == 0 && (t0h >> 28) == 1 && (((const uint32_t *)p)[2] & 15) == 0xE && nloop < qwc);
+}
+static __attribute__((noinline)) void gif_front(const uint64_t *p, uint32_t qwc) {
+#ifdef GS_PVR_PROFILE
+    const uint64_t tp0 = DC_STAT_NS();
+#endif
+    if (gif.left && gif.flg == 2 && qwc) {
+        const uint32_t left = gif.left, n = left < qwc ? left : qwc;
+        xfer_feed(p, n * 16);
+        p += 2 * n; qwc -= n; gif.left = left - n;
+    }
+    if (!gif.left && qwc) {
+        const uint32_t q0 = qwc;
+        do {
+            const uint32_t t0l = ((const uint32_t *)p)[0], t0h = ((const uint32_t *)p)[1], nloop = t0l & 0x7FFF;
+            const uint32_t flg = (t0h >> 26) & 3;
+            if (!nloop) break;
+            if (flg == 0 && (t0h >> 28) == 1 && (((const uint32_t *)p)[2] & 15) == 0xE) {
+                if (nloop >= qwc) break;
+                if ((t0h >> 14) & 1) gif_prim((t0h >> 15) & 0x7FF);
+                p += 2;
+                for (const uint64_t *e = p + 2 * nloop; p != e; p += 2) gs_write_ad(((const uint32_t *)p)[2] & 0xFF, p[0]);
+                qwc -= nloop + 1;
+            } else if (flg == 2) {
+                const uint64_t t1 = p[1];
+                uint32_t nreg = t0h >> 28;
+                if (!nreg) nreg = 16;
+                if (t1 != gif.regs || flg != gif.flg || nreg != gif.nreg) gif_layout(t1, flg, nreg);
+                const uint32_t n = nloop < qwc - 1 ? nloop : qwc - 1;
+                if (n) xfer_feed(p + 2, n * 16);
+                p += 2 * (n + 1); qwc -= n + 1;
+                gif.left = nloop - n;                    /* > 0: the packet ends here */
+            } else break;
+        } while (qwc);
+        if (qwc != q0) gif.ri = 0;
+    }
+#ifdef GS_PVR_PROFILE
+    S.build_ns += timer_ns_gettime64() - tp0;
+#endif
+    if (qwc) gif_stream_full(p, qwc);
+}
 void dc_gs_gif_stream(const uint64_t *p, uint32_t qwc) {
     VU_SCLOSE();
+    if (qwc && gif_front_ok(p, qwc)) gif_front(p, qwc); else gif_stream_full(p, qwc);
+}
+static __attribute__((noinline)) void gif_stream_full(const uint64_t *p, uint32_t qwc) {
 #ifdef GS_PVR_PROFILE
     uint64_t t0 = DC_STAT_NS();
 #endif
@@ -2634,16 +2716,7 @@ void dc_gs_gif_stream(const uint64_t *p, uint32_t qwc) {
                 }
                 continue;
             }
-            if (t1 != gif.regs || flg != gif.flg || nreg != gif.nreg) {   /* register layout of the previous tag: kept */
-                gif.flg = (uint8_t)flg; gif.nreg = (uint8_t)nreg; gif.regs = t1; gif.fast = 0;
-                { uint32_t lo = (uint32_t)t1, hi = (uint32_t)(t1 >> 32); for (unsigned k = 0; k < nreg; k++) gif.rid[k] = (k < 8 ? lo >> (4 * k) : hi >> (4 * (k - 8))) & 15; }
-                if (flg == 0 && nreg >= 2 && nreg <= 4) {
-                    unsigned last = gif.rid[nreg - 1], ok = last == 4 || last == 5;
-                    for (unsigned k = 0; k + 1 < nreg; k++) { unsigned r = gif.rid[k]; if (!(r == 1 || r == 2 || r == 3 || r == 0xA)) ok = 0; }
-                    gif.fast = ok;   /* fast-path layout key: register ids before XYZ, NREG, XYZF */
-                    gif.key = (uint32_t)(t1 & ((1u << (4 * (nreg - 1))) - 1)) | (nreg << 12) | ((last == 4) << 16);
-                }
-            }
+            if (t1 != gif.regs || flg != gif.flg || nreg != gif.nreg) gif_layout(t1, flg, nreg);   /* else the previous tag's: kept */
             if (!nloop) continue;
             if (pre && flg < 2) gif_prim(prim);
             if (flg == 0) left = nloop * nreg;

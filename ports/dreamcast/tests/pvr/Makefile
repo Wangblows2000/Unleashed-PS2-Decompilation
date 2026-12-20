@@ -28,7 +28,7 @@ HAVE_SVR := $(if $(SVR_FILES),1,)
 # PVRSRC: backend sources (and headers) under test; WIP copies: make PVRSRC=$(ROOT)/build-pvr/wip B=<own output dir>
 # (src/pvr holds tested states only)
 PVRSRC ?= $(ROOT)/src/pvr
-CFLAGS := $(KOS_CFLAGS) -Wall -Wextra -Wno-unused-parameter -I$(PVRSRC) -I$(ROOT)/src/pvr -I$(ROOT)/src/platform -I$(B) $(if $(HAVE_SVR),-DHAVE_SVR)
+CFLAGS := $(KOS_CFLAGS) -Wall -Wextra -Wno-unused-parameter -I$(ROOT)/src -I$(PVRSRC) -I$(ROOT)/src/pvr -I$(ROOT)/src/platform -I$(B) $(if $(HAVE_SVR),-DHAVE_SVR)
 PVRTEX := python3 -I $(ROOT)/assets/tools/pvrtex/pvrtex.py
 SVRH := $(if $(HAVE_SVR),$(B)/svr_data.h)
 
