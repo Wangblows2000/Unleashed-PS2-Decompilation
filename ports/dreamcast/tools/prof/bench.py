@@ -12,6 +12,7 @@ import argparse, re, sys
 ap = argparse.ArgumentParser()
 ap.add_argument('serial', nargs='+')
 ap.add_argument('--input-log'); ap.add_argument('--origin-field', type=float); ap.add_argument('--origin-t', type=float); ap.add_argument('--origin-u', type=int)
+ap.add_argument('--windows-for', metavar='A-B', help='print the PROF windows overlapping update range A-B (relative to the origin) and the symbolize --windows argument; needs one serial')
 ap.add_argument('--countdown-ms', type=float, default=5000); ap.add_argument('--step', type=int, default=300); ap.add_argument('--countdown-fields', type=float, default=300)
 a = ap.parse_args()
 def load(path):
@@ -69,3 +70,27 @@ for k in range(n):
     print(line)
 for (r, _, _), p in zip(out, a.serial):
     if r: print('mean(all ranges) %s: %.1f ms/update' % (p, sum(r.values()) / len(r)))
+
+if a.windows_for:
+    lo, _, hi = a.windows_for.partition('-'); lo, hi = float(lo), float(hi)
+    path = a.serial[0]; pts, _ = load(path); r, _, (ou, ot) = out[0]
+    # window k is dumped at its end (`PROF W k ...` line): its span is [t of window k-1's dump, t of window k's dump], t = last BENCH before the line
+    last_t = None; wt = {}
+    for l in open(path, errors='replace'):
+        m = re.search(r'BENCH u=(\d+) t=(\d+)', l)
+        if m: last_t = int(m.group(2))
+        m = re.match(r'PROF W (\d+) ', l)
+        if m and last_t is not None: wt[int(m.group(1))] = last_t
+    def u_at(t):
+        for (u0, t0), (u1, t1) in zip(pts, pts[1:]):
+            if t0 <= t <= t1 and t1 > t0: return u0 + (u1 - u0) * (t - t0) / float(t1 - t0)
+        return None
+    hit = []
+    for k in sorted(wt):
+        t1 = wt[k]; t0 = wt.get(k - 1, t1 - 10000)
+        u0, u1 = u_at(t0), u_at(t1)
+        if u0 is None or u1 is None: continue
+        u0 -= ou; u1 -= ou
+        if u1 > lo and u0 < hi: hit.append((k, u0, u1))
+    for k, u0, u1 in hit: print('window %d: updates %.0f..%.0f (overlap %.0f%%)' % (k, u0, u1, 100 * (min(u1, hi) - max(u0, lo)) / max(1e-9, u1 - u0)))
+    if hit: print('symbolize --windows %d-%d' % (hit[0][0], hit[-1][0]))
