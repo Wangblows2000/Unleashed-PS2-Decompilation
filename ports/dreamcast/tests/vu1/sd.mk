@@ -129,3 +129,26 @@ $(B)/ta_iv_eq: tests/vu1/ta_iv_eq.c $(VU1_SRC)/dc_vu1_native.c $(SDDEP) $(GENO) 
 	$(CC) $(CFL) -o $@ tests/vu1/ta_iv_eq.c $(GENO) $(B)/obj/dc_vu1.o $(B)/obj/dc_vu1_native2.o -lm
 ta_iv_eq: $(B)/ta_iv_eq
 	$(B)/ta_iv_eq
+
+# VIF1 DMA chain walker equivalence, host (tests/dma/walk_eq.c): the work tree's dc_ps2hw.c + VU1 path against WALK_REF's
+# (git archive into $(B)/walk_ref), the corpora as random-form source chains + a synthetic chain; outputs must be identical.
+#   tools/memguard.sh 3000 make -f tests/vu1/sd.mk -j2 walkeq [WALK_REF=<commit>]
+WALK_REF ?= HEAD
+WALK_SRC := dc_ps2hw.c dc_vu1.c dc_vu1_native.c dc_vu1_native2.c dc_sd.c
+WALK_CFL = $(CFL) -DDC_SD_TEST -Itests/dma/host
+$(B)/walk_ref/stamp: FORCE
+	@mkdir -p $(B)/walk_ref
+	@r=$$(git rev-parse $(WALK_REF)); if [ "$$(cat $@ 2>/dev/null)" != "$$r" ]; then rm -rf $(B)/walk_ref/src; \
+	  git archive $(WALK_REF) src/platform src/pvr/dc_stats.h | tar -x -C $(B)/walk_ref; echo $$r > $@; fi
+$(B)/walk_eq_ref: $(B)/walk_ref/stamp tests/dma/walk_eq.c tests/vu1/vmc.c $(GENO)
+	$(CC) $(subst -I$(VU1_SRC),-I$(B)/walk_ref/src/platform,$(subst -Isrc/platform,-I$(B)/walk_ref/src/platform,$(WALK_CFL))) -o $@ \
+	  tests/dma/walk_eq.c tests/vu1/vmc.c $(addprefix $(B)/walk_ref/src/platform/,$(WALK_SRC)) $(GENO) -lm
+$(B)/walk_eq_new: tests/dma/walk_eq.c tests/vu1/vmc.c $(addprefix $(VU1_SRC)/,$(WALK_SRC)) $(SDDEP) $(GENO)
+	$(CC) $(WALK_CFL) -o $@ tests/dma/walk_eq.c tests/vu1/vmc.c $(addprefix $(VU1_SRC)/,$(WALK_SRC)) $(GENO) -lm
+walkeq: $(B)/walk_eq_ref $(B)/walk_eq_new
+	@mkdir -p $(B)/sd
+	$(B)/walk_eq_ref $(SD_CORPORA) > $(B)/sd/walk_ref.txt
+	$(B)/walk_eq_new $(SD_CORPORA) > $(B)/sd/walk_new.txt
+	@cmp $(B)/sd/walk_ref.txt $(B)/sd/walk_new.txt && grep -c . $(B)/sd/walk_new.txt | sed 's/$$/ lines identical: walker == $(WALK_REF)/' && grep '^WALKEQ\|^HW: kicks\|^VU1SD: matched' $(B)/sd/walk_new.txt
+FORCE:
+.PHONY: walkeq FORCE
