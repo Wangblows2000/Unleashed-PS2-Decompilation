@@ -186,10 +186,15 @@ static void play_pages(void) {
 _Static_assert(DC_VM_FRAME % 256 == 0, "vram_copy: whole 256-byte blocks");
 static uint32_t l2_sum[L2_MAX];               /* checksum of each slot's page as written (verified on every read back) */
 static uint32_t l2_bad_r, pg_bad, *pg_sum, pg_nsum;   /* pg_sum: COLDSUM.BIN, expected sum per page */
+/* a = rotl(a, 1) + w[2i], b = rotl(b, 3) ^ w[2i+1] over the page (the sums of COLDSUM.BIN, tools/coldsum.py); eight
+ * pairs per turn (8.4 instructions a pair, 11 with one pair per turn: one hash per page-in is ~2/3 of an L2 hit's
+ * instructions, the copy is the rest) */
+#define SUM_PAIR { uint32_t x = *w++, y = *w++; a = (a << 1 | a >> 31) + x; b = (b << 3 | b >> 29) ^ y; }
+_Static_assert(DC_VM_FRAME % 64 == 0, "sum64k: whole 64-byte turns");
 static uint32_t sum64k(const void *p) {        /* 32-bit loads only (any memory, VRAM included) */
     const volatile uint32_t *w = (const volatile uint32_t *)p;
     uint32_t a = 0, b = 0;
-    for (uint32_t i = 0; i < DC_VM_FRAME / 4; i += 2) { a = (a << 1 | a >> 31) + w[i]; b = (b << 3 | b >> 29) ^ w[i + 1]; }
+    for (uint32_t n = DC_VM_FRAME / 64; n; n--) { SUM_PAIR SUM_PAIR SUM_PAIR SUM_PAIR SUM_PAIR SUM_PAIR SUM_PAIR SUM_PAIR }
     return a ^ (b * 2654435761u);
 }
 static void vram_copy(void *dst, const void *src, uint32_t n, int to_ram);
@@ -770,13 +775,14 @@ static void *rate_reporter(void *a) {
         if (n != last || h != last_h) {
             last_h = h;
             uint32_t d = n - last, ms = (uint32_t)(t1 - t0);
-            printf("cold: rate %lu.%lu pi/s (%lu in %lu ms, total %lu, fill %lu ms, %lu us each) | l2 hits %lu (%lu us each) victims %lu (%lu us each, refused %lu) slots %lu+%lu (min %lu max %lu, grown %lu released %lu, idle %lu, dup %lu, floor %lu) core %lu/%lu pinned%s\n",
+            printf("cold: rate %lu.%lu pi/s (%lu in %lu ms, total %lu, fill %lu ms, %lu us each) | l2 hits %lu (%lu us each) victims %lu (%lu us each, refused %lu) slots %lu+%lu (min %lu max %lu, grown %lu released %lu, idle %lu, dup %lu, floor %lu) core %lu/%lu pinned%s | sum bad l2 %lu disc %lu\n",
                    (unsigned long)(d * 1000 / ms), (unsigned long)(d * 10000 / ms % 10), (unsigned long)d, (unsigned long)ms,
                    (unsigned long)n, (unsigned long)(fill_ns / 1000000), (unsigned long)(n ? fill_ns / 1000 / n : 0), (unsigned long)l2_hits,
                    (unsigned long)(l2_hits ? l2_hit_ns / 1000 / l2_hits : 0), (unsigned long)l2_victims,
                    (unsigned long)(l2_victims ? l2_vict_ns / 1000 / l2_victims : 0), (unsigned long)l2_refused, (unsigned long)l2_head, (unsigned long)l2_nv,
                    (unsigned long)(l2_nv_min == ~0u ? 0 : l2_nv_min), (unsigned long)l2_nv_max, (unsigned long)l2_grown, (unsigned long)l2_released,
-                   (unsigned long)l2_released_idle, (unsigned long)l2_released_dup, (unsigned long)l2_floor_hits, (unsigned long)core_pinned, (unsigned long)core_pages, core_night ? " (night)" : "");
+                   (unsigned long)l2_released_idle, (unsigned long)l2_released_dup, (unsigned long)l2_floor_hits, (unsigned long)core_pinned, (unsigned long)core_pages, core_night ? " (night)" : "",
+                   (unsigned long)l2_bad_r, (unsigned long)pg_bad);
             l2_nv_min = l2_nv_max = l2_nv;
             last = n;
         }
