@@ -5,9 +5,9 @@ ms/update = PROF window ms / rendered frames, window = fields 6580-7179 (gamepla
 | build | commit | ms/update | conditions | top hotspots (window self time) | hardware |
 |---|---|---|---|---|---|
 | b190p (PROF=1) | 9ac42693 | 106.1 (94 frames in 10.0 s; non-idle CPU 102.5 ms/frame; 6.36 vblanks/frame). Previous window (fields 5983-6580, countdown tail) 124 ms | gdi PROF=1, run_script dragon_road_a1.pad, wall 2400 (ran 7200 fields), Deck | dc_vu1_vif1_run 3.7%, dc_sd_nc_PIv 3.4%, ta_iv_run 3.4%, dc_gs_gif_stream 3.1%, dc_vu1n_sd_nc 2.8%, gs_pvr_vu_next 2.8%, vu1n_p2_S2 2.5%, vu1n_ta_iv_s 2.5%, draw.constprop.0 2.3%, dc_vu1n_sd_skin 2.3%, sd_c7a466da 2.2%, dc_sd_match_p 2.1%, dma_run 2.1%, sd_try 1.7%, gs_write 1.5%. Classes: platform 65%, decomp 25.5%, kos 2.7% | untested |
-
 | b191p (PROF=1) | tex-b57 1a741361 | 138.5 (72 frames/10.0 s; next window 232.5, 43 frames) | same as b190p, same window | dc_sd_ncf_PI 5.8%, draw.constprop.0 5.1%, dc_vu1_vif1_run 4.0%, dc_vu1n_sd_ncf 3.4%, dc_gs_gif_stream 2.6%, sd_try 2.5%, dc_sd_match_p 2.3%, sd_c7a466da 2.1%, vu1n_p2_S2 2.1%, gs_pvr_vu_fuse 2.1%, dma_run 2.0% | untested |
 | b192p (PROF=1) | batch2 b8ca80c5 | 109.7 (91 frames/10.0 s; window 12: 232.5) | same | dc_sd_ncf_PI 5.1%, dc_vu1_vif1_run 3.8%, draw.constprop.0 3.6%, dc_vu1n_sd_ncf 2.6%, dc_gs_gif_stream 2.6%, vu1n_p2_S2 2.4%, sd_c7a466da 2.3%, sd_try 2.3%, dma_run 2.1%, dc_sd_match_p 2.1% | untested |
+
 Note: run-to-run spread between builds in this window is large (b190p 106, b191p 138.5, b192p 109.7 ms/update): the window mixes stage start-up and paging; do not read small deltas.
 
 Gate b190p: 47 trap stubs, 154 compile_fail, 0 `GAME: MISSING` (build-gate/b190p.txt).
