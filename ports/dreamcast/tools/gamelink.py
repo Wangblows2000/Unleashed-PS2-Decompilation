@@ -106,20 +106,45 @@ M2C_FLAGS = ['-fno-math-errno', '-mno-ieee', '-fno-caller-saves', '-fira-loop-pr
 W64 = ((re.compile(r'\bunsigned\s+long\s+long(?:\s+int)?\b'), 'u64'), (re.compile(r'\b(?:signed\s+)?long\s+long(?:\s+int)?\b'), 's64'),
        (re.compile(r'\b(?<!long )double\b'), 'f64'))
 # MWCC PS2 `long` is 64-bit, 8-aligned (measured with the matched compiler: sizeof(long) = 8, {long; long; int} = 0x18,
-# long++ = ld/daddiu/sd; boost sp_counted_base: use @0, weak @8, vptr @0x10); GCC SH-4 long is 32-bit. Storage
-# (members, globals, locals: paren depth 0, not a function declarator) -> s64/u64. Parameters and return types stay
+# long++ = ld/daddiu/sd; boost sp_counted_base: use @0, weak @8, vptr @0x10); GCC SH-4 long is 32-bit. Every `long` that
+# names storage or a value of the program -> s64/u64: members, globals, locals (for / if / while declarations
+# included), pointer and reference targets anywhere (`long*` parameters, `(long*)p`, `long&`), casts (`(long)x`,
+# `static_cast<long>`), sizeof / alignof / decltype operands. Only BY-VALUE parameter and return declarators stay
 # 32-bit: MW passes/returns a long in ONE register, the slot an int uses (per-file prototypes mix long and int), while
 # GCC would give s64 two slots and shift every later argument (func_00288120(self, d, long a2, ...) regression).
+# Casts and pointers used to stay 32-bit as well (every token inside parentheses was skipped): boost refcount stores
+# `*(long*)c = 1; *(long*)(c + 8) = 1;` (0x33ED40, 0x40D3B0, 0x215E40, 0x481080, 0x4828A0; original `sd`) left the high
+# words of use_count_ / weak_count_ as heap garbage -> counts never reach 0 (ABI audit 2026-12-20 F1-long-cast-refcount).
 LONG_RX = re.compile(r'\b(unsigned\s+|signed\s+)?long(?:\s+int)?\b(?!\s+(?:long|double)\b)')
 FNDECL_RX = re.compile(r'[\s*&]*(?:[A-Za-z_][\w:~]*\s*)\(')
+LONG_STMT_KW = {'sizeof', 'alignof', '__alignof__', '_Alignof', 'decltype', 'typeof', '__typeof__', 'for', 'if', 'while', 'switch'}
+LONG_EXPR_KW = {'return', 'case', 'else', 'do', 'throw', 'new', 'delete', 'sizeof', 'alignof', '__alignof__', '_Alignof'}
+def long_kind(clean, m, depth, opens):
+    """How long64() treats one `long` token: 'ret' / 'param' (by-value declarators: stay 32-bit), 'template' (a
+    template argument other than a cast's: left alone), else the 64-bit context ('storage', 'ptr', 'cast', 'stmt')."""
+    s, e = m.start(), m.end()
+    if re.match(r'\s*[*&]', clean[e:e + 8]): return 'ptr'
+    before = clean[max(0, s - 40):s]
+    if re.search(r'_cast\s*<\s*$', before): return 'cast'
+    if re.search(r'<\s*$', before): return 'template'
+    if depth[s] == 0: return 'ret' if FNDECL_RX.match(clean, e) else 'storage'
+    op = opens[s]                                   # innermost unclosed '(' before the token
+    pm = re.search(r'([A-Za-z_@][\w@]*|[)\]>])\s*$', clean[max(0, op - 40):op])   # @: family template names
+    prev = pm.group(1) if pm else ''
+    if prev in LONG_STMT_KW: return 'stmt'
+    fn = bool(prev) and prev not in LONG_EXPR_KW    # `f(long a)`, `(*fp)(long)`, `g<T>(long)`: a parameter list
+    if not fn and not clean[op + 1:s].strip() and re.match(r'\s*\)', clean[e:e + 8]): return 'cast'   # `(long)x`
+    return 'param' if fn else 'stmt'
 def long64(txt):
     clean = re.sub(r'/\*.*?\*/|//[^\n]*|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'', lambda m: ' ' * len(m.group(0)), txt, flags=re.S)
-    depth = [0] * (len(clean) + 1); d = 0
+    depth = [0] * (len(clean) + 1); opens = [-1] * (len(clean) + 1); d = 0; st = []
     for i, c in enumerate(clean):
-        depth[i] = d; d += (c == '(') - (c == ')')
+        depth[i] = d; opens[i] = st[-1] if st else -1
+        if c == '(': d += 1; st.append(i)
+        elif c == ')': d -= 1; st and st.pop()
     out = []; last = 0; n = 0
     for m in LONG_RX.finditer(clean):
-        if depth[m.start()] != 0 or clean[m.start() - 1:m.start()] == '<' or FNDECL_RX.match(clean, m.end()): continue
+        if long_kind(clean, m, depth, opens) in ('ret', 'param', 'template'): continue
         out.append(txt[last:m.start()]); out.append('u64' if m.group(1) and m.group(1).startswith('unsigned') else 's64')
         last = m.end(); n += 1
     out.append(txt[last:])
@@ -523,7 +548,7 @@ def rewrite_stamp():
     with _RW_LOCK:   # compile workers call it concurrently: one writer
       if _RW[0] is None:
         import inspect, hashlib
-        fpf = lambda root: hashlib.sha1((inspect.getsource(hw_rewrite) + inspect.getsource(long64) + inspect.getsource(tailpad) + inspect.getsource(reclayout) + RL_PACKED.pattern + RL_PRAGMA.pattern + RL_ZFIELD.pattern + RL_LDBL.pattern + RL_EAI.pattern + RL_ENUM.pattern + inspect.getsource(tp_bases) + TP_HEAD.pattern + repr([rx.pattern for rx, _ in W64]) + SYNC_RE + repr([_rp(f, root) for f in FLAGS + DECOMP_FLAGS + M2C_FLAGS])).encode()).hexdigest()
+        fpf = lambda root: hashlib.sha1((inspect.getsource(hw_rewrite) + inspect.getsource(long64) + inspect.getsource(long_kind) + inspect.getsource(tailpad) + inspect.getsource(reclayout) + RL_PACKED.pattern + RL_PRAGMA.pattern + RL_ZFIELD.pattern + RL_LDBL.pattern + RL_EAI.pattern + RL_ENUM.pattern + inspect.getsource(tp_bases) + TP_HEAD.pattern + repr([rx.pattern for rx, _ in W64]) + SYNC_RE + repr([_rp(f, root) for f in FLAGS + DECOMP_FLAGS + M2C_FLAGS])).encode()).hexdigest()
         _stamp_write(REWRITE_STAMP, fpf)
         _RW[0] = REWRITE_STAMP
       return _RW[0]

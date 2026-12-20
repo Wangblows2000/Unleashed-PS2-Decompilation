@@ -1410,6 +1410,29 @@ if os.path.exists(vpy) and os.path.exists(os.path.join(PORT, '..', '..', 'orig',
         shutil.rmtree(tmp)
 else: print('info mwabi MI vptr: libclang or orig/SLUS_218.46 missing, section 25 skipped')
 
+# 26. long64() contexts (ABI audit 2026-12-20 F1-long-cast-refcount): MW `long` is 64-bit wherever it names storage or
+# a value -- pointer / reference targets, casts, sizeof, for-statement declarations -- and stays 32-bit only as a
+# by-value parameter or return declarator. `*(long*)c = 1; *(long*)(c + 8) = 1;` (boost refcounts, original `sd`)
+# compiled to two 32-bit stores before: the high words stayed heap garbage and the counts never reached 0.
+src26 = ('long g; long f(long a, unsigned long *b, long &c);\n'
+         'void h(char *c, void *p, int x) { *(long*)c = 1; *(long*)(c + 8) = 1; g = (long)x + sizeof(long);\n'
+         '  for (unsigned long i = 0; i < 3; i++) {} long v = static_cast<long>(x); void (*fp)(long) = 0;\n'
+         '  if ((unsigned long)x >= 0x80) {} }\n'
+         'static inline long k(long n) { return (long)n; }\n')
+out26, n26 = gamelink.long64(src26)
+exp26 = ('s64 g; long f(long a, u64 *b, s64 &c);\n'
+         'void h(char *c, void *p, int x) { *(s64*)c = 1; *(s64*)(c + 8) = 1; g = (s64)x + sizeof(s64);\n'
+         '  for (u64 i = 0; i < 3; i++) {} s64 v = static_cast<s64>(x); void (*fp)(long) = 0;\n'
+         '  if ((u64)x >= 0x80) {} }\n'
+         'static inline long k(long n) { return (s64)n; }\n')
+check('long64: pointers, casts, sizeof, for declarations 64-bit; by-value parameters / returns 32-bit', out26 == exp26, out26)
+for rel in ('gameplay/SharedPtr_ConstructFromRawPtr_B_0033ED40.cpp', 'twins/SharedPtr_ConstructFromRawPtr_0040D3B0.cpp',
+            'twins/SharedPtr_ConstructFromRawPtr_C_00215E40.cpp', 'twins/t_SLUS_218_func_00481080.cpp',
+            'twins/t_SLUS_218_func_004828A0.cpp', 'gameplay/s53_func_00525660.cpp'):
+    t26, _ = gamelink.long64(open(os.path.join(PORT, '..', '..', 'src', rel), errors='replace').read())
+    check(f'long64: {rel} keeps no 32-bit long cast / pointer', not re.search(r'\(\s*(?:unsigned\s+)?long\s*\*?\s*\)', t26)
+          and '*(s64*)c = 1' in t26 if 'SharedPtr' in rel or 't_SLUS' in rel else not re.search(r'\(\s*long\s*\)', t26))
+
 # 27. 64-bit integer argument widths (tools/abiwidth.py; ABI audit 2026-12-20 F1-u64-mask-1FF660): a native definition
 # `u64* func_001FF660(u64* p, u64 m)` reads m from r5:r6; translated callers pass a1 by the argmask row (not wide ->
 # one slot), decomp callers by their own declaration (`s32`). gamelink makes the row's wide column the native
