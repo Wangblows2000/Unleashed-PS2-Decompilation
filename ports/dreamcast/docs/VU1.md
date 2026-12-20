@@ -1472,6 +1472,21 @@ nor dual issue.
   vertex. Per batch the glue costs more than a vertex: about 0.75 us/v at 17 vertices per batch is not arithmetic
   (call chain sd_try -> handler -> sd_nc -> dc_vu1n_sd_nc -> nc_fuse, the 40-word frame, fb_keep, bf_note).
 
+### Per-batch trims and the per-code path (2026-12-20, ws-render; exact)
+- Per-code regression of the lazy tail (off path +3 %): a kernel run through dc_vu1_run now writes its tail at once
+  (only batches from the VIF streams are lazy), so dc_vu1_run, the program starts and vif1_one carry no tail test;
+  dc_vu1_vif1_run looks at a pending tail on entry and after a taken stream-direct batch only.
+- Fused kernel glue: sd_6acba9e3 calls `dc_vu1n_sd_ncf` directly (two call levels less); its frame is static and its
+  constants are rewritten only when nk (dc_vu1_kgen) or the open batch (`dc_vu1n_fb_gen`, bumped when a strip batch
+  opens) changed.
+- sdviewta (flycast, game FPSCR, 128-entry chunks, gs_pvr.c colour tables; ns/v off / C / asm), tex-b57 9ac42693 ->
+  this tree: corpus_nc 3231 / 2913 / 2607 -> 3240 / 2902 / 2551; dr 5720 / 4474 / 3992 -> 5652 / 4385 / 3917. Output
+  hashes equal (corpus_nc 4111b28a, dr d6959ea7), asm == C, sd-off 0. Host sdtest / sdtest_ta pass (the host runs the
+  eager tail and the C kernels: the lazy tail and the fused loop are SH-4 only, checked by the sdviewta hash).
+- Finding: on flycast the vertex arithmetic is the cost. The fused loop (~215 instructions) saved 4 % on the SD
+  6acba9e3 meshes, FTRV saved 5.8 % (above): exact per-vertex kernels are near their floor. Larger render gains need
+  fewer vertices / batches (draw distance, detail) or the non-kernel path, ranked by a DR profile.
+
 ## Size
 - b5 -> b6: +380 KB in the lead build. Cause: the static entry labels (correctness: MSCNT E+2, BAL/JALR returns, JR
   targets, fall-through; b5 translation in vu1bench: 15 of 364 cases abort on dispatch miss) multiplied by a code-shape

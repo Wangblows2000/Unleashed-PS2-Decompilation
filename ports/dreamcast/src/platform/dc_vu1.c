@@ -252,7 +252,6 @@ static inline void ctx_check(void) {}
 #endif
 
 void dc_vu1_run(uint32_t pc) {
-    TAIL_SYNC();
     SP_T(t10);
     DC_STAT(dc_vu1_stats.runs++);
     PROF_RUN0(pc);
@@ -1027,8 +1026,9 @@ static __attribute__((noinline)) uint32_t sd_try(const uint32_t *p, const uint32
 }
 #endif
 /* dc_vu1.h "Lazy register tail" in dc_vu1_vif1_run: a pending tail survives only NOPs and a STCYCL 4/4 (the
- * stream-direct attempt, which syncs unless the handler is tail-blind and taken); it is looked at where it can appear
- * (entry, after a program start, a taken batch or vif1_one), so the UNPACK loop carries no test.  The codes left at a
+ * stream-direct attempt, which syncs unless the handler is tail-blind and taken); only a taken stream-direct batch
+ * leaves one (kernels run through dc_vu1_run write their tail at once), so it is looked at on entry and after a
+ * taken batch: the UNPACK loop and the program starts carry no test.  The codes left at a
  * packet's end are the next call's. */
 static __attribute__((noinline)) void tail_peek(const uint32_t *q, const uint32_t *const e) {
     while (q < e && !(q[0] & 0x7F000000u)) q++;
@@ -1091,14 +1091,11 @@ uint32_t dc_vu1_vif1_run(const uint32_t *w, uint32_t nwords, unsigned *vifcnt, u
         }
         else if (cmd == 0x17 || cmd == 0x14 || cmd == 0x15) {               /* MSCNT, MSCAL, MSCALF: one VU1 batch */
             start_program(cmd == 0x17 ? dc_vu1.tpc : code & 0xFFFF);        /* as vif_cmd; counted as vif1_one does */
-            vifcnt[cmd]++; p++;
-            TAIL_PEEK(p);
-            continue;
+            vifcnt[cmd]++; p++; continue;
         }
         const uint32_t k = vif1_one(p, (uint32_t)(e - p), vifcnt, ubytes, mbytes, cl, wl);
         if (!k) break;
         p += k; c = *cl; l = *wl ? *wl : 1;
-        TAIL_PEEK(p);
     }
     vifcnt[0x60] += nu; vifcnt[0x00] += nn; vifcnt[0x01] += ns; *ubytes += ub;
     return (uint32_t)(p - w);
