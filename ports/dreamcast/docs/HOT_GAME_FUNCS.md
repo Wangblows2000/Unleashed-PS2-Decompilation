@@ -91,6 +91,24 @@ cited 5.4 ms/f for the 1FF820 / 1FF940 / 2003A0 group before replacement).
 - platform natives that serve game calls: dc_vm_peek 1.5 % (ANON peek), __wrap_func_000E48A0's callee set, sd_try / sd_near / sd_c7a466da.
 - func_0067ECC8 (EE memset, dr4 2.1 % pre-native): now `__wrap_memset` (SH4ZAM, dc_memfast.c); memcpy 1.26 ms/f in w11 is the same path.
 
+## b194p re-check (2026-12-20, ws-render; build-deck/b194pdr/serial.txt + build-deck/b194p/unleashed.elf of the tex-b57 tree)
+- Window 15 (33 rendered frames in 10 s, 9,865 busy samples): functions with a PS2 address = 1,507 samples (15.3 %) over
+  435 functions; 367 of those samples are native wraps already. >= 10 samples each: 657; 4-9: 358; < 4: 492. Windows 11-16:
+  1,128-1,333 samples (12-14 %).
+- The profile's "decomp" class is 24 % (2,397 samples), but 1,259 of them have no PS2 address: generated VU1 kernels and
+  memcpy (dc_sd_ncf_PI 511, vu1n_ta_iv_s 136, dc_sd_p2_PIv 127, vu1n_p2_S2 86, memcpy 74, ...). Not game code.
+- strcmp: the `PROF SC` table counts CALLS per caller (func_0010C6C0+52 2,590, func_00167E80+42 1,800, func_002859A0 1,209,
+  func_00285930 1,154 per 10 s), not samples. Self time in window 15: strcmp 4 samples, func_0010C6C0 3, func_00167E80 1,
+  func_002859A0 1. No string lookup is worth a replacement.
+- The one function >= 1 %: func_006093C0 (hkp3AxisSweep update from float AABBs, 5,280 B MW -O0): window 11 8 samples,
+  12 6, 13 47, 14 133, 15 120, 16 122 (3.6 ms per rendered frame in 14-16). Now native: `__wrap_func_006093C0` in
+  dc_gamefast.c (quantise each bound as the original, then the three axes with the 0x60A860 code), `GAME_WRAPS +=
+  func_006093C0`. th-gamefast `93c0`: 6,000 updates, 3,095,579 pair calls, 8,116 out-of-range / non-finite bounds, 0
+  mismatches against the translation (handles, lists, call trace, v0); 6 negative controls. Not measured in game yet.
+- Next by self time in window 15, all <= 0.2 %: func_00168CF0 21, func_004C9A50 17, func_0016EF40 17, func_001DAEC0 17,
+  func_00418300 16, func_00538210 15, func_005187D0 15, CSonicStatePluginWater_vfunc02 15. `_cold_end` 47 samples
+  (PR func_00161D50 29) is code outside the symbol table (cold pages), not attributed.
+
 ## Method notes / caveats
 - Self time only. Inclusive cost of a caller chain (e.g. the HUD update path, 3.4 ms/f DR after the b97+ natives per
   build-plan/nonrender_plan_b94.md) is larger than the sum of its leaves; the PR-based caller table is exact only for leaves.
