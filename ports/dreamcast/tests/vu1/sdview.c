@@ -46,11 +46,23 @@ static void cap_fn(const uint32_t *tag, const uint32_t *iv, uint32_t n) {
     c[0] = n; memcpy(c + 4, tag, 16); memcpy(c + 8, tag + 4 + 12 * (n - 1), 48); memcpy(c + 24, iv, 32 * n);
     capn += 24 + 8 * n;
 }
+/* dropped packets (ta_drop): n | 0x80000000, tag, the last two vertices' records in words 8-23, no records after */
+extern void (*dc_vu1n_ta_dcap)(const uint32_t *tag, const uint32_t *r2, uint32_t n) __attribute__((weak));
+extern uint32_t dc_vu1n_ta_dropc[4] __attribute__((weak));
+void dc_vu1n_ta_drop_test(const uint32_t *tag, const uint32_t *r2, uint32_t n) __attribute__((weak));
+static uint32_t capnd, cap_nodrop;
+static void dcap_fn(const uint32_t *tag, const uint32_t *r2, uint32_t n) {
+    if (capn + 48 > CAPW) { capov = 1; return; }
+    uint32_t *c = cap + capn;
+    c[0] = n | 0x80000000u; memcpy(c + 4, tag, 16); memcpy(c + 8, r2, 64);
+    capn += 24; capnd++;
+}
 static uint64_t cap_play(uint32_t *hash, uint32_t *np, uint32_t *nvp) {
     uint32_t h = 2166136261u, npk = 0, nvt = 0;
     const uint64_t t0 = timer_ns_gettime64();
     for (uint32_t o = 0; o < capn;) {
         const uint32_t *c = cap + o, n = c[0];
+        if (n >> 31) { o += 24; if (!cap_nodrop) dc_vu1n_ta_drop_test(c + 4, c + 8, n & 0x7FFF); continue; }
         o += 24 + 8 * n;
         if (!n) { dc_vu1_ta_close(); if (hash) { const uint32_t x = ta_stub_hash(NULL); h = (h ^ x) * 16777619u; } ta_stub_reset(); continue; }
         uint32_t *m = dc_vu1.mem[0].u;
@@ -167,6 +179,30 @@ int main(int argc, char **argv) {
         for (int r = 0; r < REPS + 2; r++) { const uint64_t t = cap_play(NULL, &np, &nvt); if (t < best) best = t; }
         printf("SDVIEW: tabench packets %lu vertices %lu%s | ns/packet %lu ns/v %lu | hash %08lx\n", (unsigned long)np, (unsigned long)nvt,
                capov ? " (capture full)" : "", (unsigned long)(best / (np ? np : 1)), (unsigned long)(best / (nvt ? nvt : 1)), (unsigned long)h);
+        /* the same with dropped packets: a narrower drawn area and a wide depth fit (the stub's window), so batches
+         * beyond its right edge or all back-facing are dropped; replayed with and without the drops' joins */
+        if (&dc_vu1n_ta_dcap) {
+            extern float ta_stub_win[6];
+            const float w[6] = { 2048.0f - 322.0f, 2048.0f + 100.0f, 2048.0f - 226.0f, 2048.0f + 226.0f, 1e-30f, 1e30f };
+            memcpy(ta_stub_win, w, sizeof w);
+            capn = 0; capov = 0;
+            for (uint32_t i = 0; i < v.h->nmesh; i++) {
+                if (capn + 24 <= CAPW) { cap[capn] = 0; capn += 24; }
+                dc_vu1_sync(); ta_stub_reset();
+                dc_vu1n_ta_cap = cap_fn; dc_vu1n_ta_dcap = dcap_fn; vmc_kick(&v, i, VMC_PATH_VIF); dc_vu1n_ta_cap = NULL; dc_vu1n_ta_dcap = NULL;
+                dc_vu1_ta_close();
+            }
+            dc_vu1_sync(); ta_stub_reset();
+            uint64_t b2[2] = { ~0ull, ~0ull }; uint32_t h2 = 0;
+            dc_vu1n_ta_dropc[0] = dc_vu1n_ta_dropc[1] = dc_vu1n_ta_dropc[2] = dc_vu1n_ta_dropc[3] = 0;
+            cap_play(&h2, &np, &nvt);
+            const uint32_t dj[4] = { dc_vu1n_ta_dropc[0], dc_vu1n_ta_dropc[1], dc_vu1n_ta_dropc[2], dc_vu1n_ta_dropc[3] };
+            for (int md = 0; md < 2; md++) { cap_nodrop = md; for (int r = 0; r < REPS + 2; r++) { const uint64_t t = cap_play(NULL, &np, &nvt); if (t < b2[md]) b2[md] = t; } }
+            cap_nodrop = 0;
+            printf("SDVIEW: tabench drops: packets %lu dropped %lu%s (fused join %lu, next join %lu, skip %lu, after a drop %lu) | total ns %lu, without the drops %lu: ns/drop %ld | hash %08lx\n",
+                   (unsigned long)np, (unsigned long)capnd, capov ? " (capture full)" : "", (unsigned long)dj[0], (unsigned long)dj[1], (unsigned long)dj[2], (unsigned long)dj[3],
+                   (unsigned long)b2[0], (unsigned long)b2[1], capnd ? (long)((int64_t)(b2[0] - b2[1]) / (int64_t)capnd) : 0, (unsigned long)h2);
+        }
     }
 #endif
     { extern unsigned dc_vu1_sdchk[2] __attribute__((weak));       /* sd.mk SDCHK (default): the P / L matcher, asm vs C */

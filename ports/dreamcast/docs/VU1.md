@@ -1588,6 +1588,20 @@ nor dual issue.
 - Measured (tabench ns/packet): dr 8361 -> 7915, dr_bf 8730 -> 8176, corpus_bf 16033 -> 15875. Dropped packets cost
   a join each now (not in tabench: drops happen before dc_vu1n_ta_iv); in-game not measured.
 
+### TA output stage: cost of dropped packets (2026-12-20, ws-ta)
+- tabench drops (sdviewta "SDVIEW: tabench drops"): the stub's window narrowed on the right with a wide depth fit, so
+  batches beyond that edge or all back-facing are dropped; dropped packets are recorded too (`dc_vu1n_ta_dcap`) and
+  the stream is replayed with and without their joins. dr_bf: 3,914 of 7,783 packets dropped; dr: 1,191.
+- Per dropped packet (stub's cost included; before 0858d61d a drop cost nothing here): 3534 ns (dr_bf) / 3778 ns (dr)
+  as wired first. 45 % of the drops follow a drop of the same batch.
+- A drop after a drop (same tag words, `gs_pvr_vu_fgen` unmoved, the batch's pre / fb_pfx still the drop's): no join,
+  only the last two vertices are replaced (gs_pvr.c's vertex statistic misses those packets). The first drop's fuse2
+  goes through `ta_fuse_d`. Now 2551 / 2723 ns per drop; dr_bf's 3,914 = 1,231 fused joins, 20 next joins, 906
+  skips (no batch open or another tag), 1,757 after a drop.
+- Checks: host sdtest_ta 11 corpora, ta_iv_eq; meshview_0d real gs_pvr.c corpus / corpus_bf 0 differing words (mesh
+  40's two consecutive drops included). The stub's call-sequence hash changes with the coalescing (fewer joins);
+  tabench without drops is unchanged (dr ca971218, dr_bf 1ab20f98).
+
 ### All-behind batches: no empty XGKICK (2026-12-20, ws-render; same TA entries)
 - dc_sd.c `sd_behind` (every vertex behind the w plane, direct TA path on) no longer XGKICKs the library's empty packet
   (tag NLOOP 0), as `sd_near` already did not: the GS parser skips an NLOOP 0 tag before PRE / PRIM, so the kick only
