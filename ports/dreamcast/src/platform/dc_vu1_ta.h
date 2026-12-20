@@ -118,11 +118,13 @@ int gs_pvr_vu_fuse_done(dc_vu1_ta_t *k, uint32_t n);
  * vertex (fuse = fuse2 with need = NLOOP); the room over all lists is checked for max(need, 2 NLOOP) + 16 entries. */
 #define DC_VU1_TA_FUSE2 1
 uint32_t *gs_pvr_vu_fuse2(const uint32_t *tag, dc_vu1_ta_t *k, uint32_t need);
-/* gs_pvr_vu_fgen: a counter that moves whenever gs_pvr_vu_fuse's answer can change other than through the kernel's
+/* gs_pvr_vu_fgen: a value that changes whenever gs_pvr_vu_fuse's answer can change other than through the kernel's
  * own gs_pvr_vu_next (its fast join) / fuse / fuse2 / fuse_done calls and the entries it writes: every external entry
  * of the backend (any register write, draw, upload, flip, flush: dirty, gif.left, cur.*, fk.mode, list headers and
  * segments change only inside one), gs_pvr_vu_off, begin, next when it takes its full path (list header, segment or
- * pool chunk may change there), grow (pool chunk), end, end_iv, skip.  Equal value = none of those happened. */
+ * pool chunk may change there), grow (pool chunk), end, end_iv, skip.  Equal value = none of those happened.  Not a
+ * counter: compare for equality only, and take the value after a fuse / fuse2 that returned an entry pointer (it is
+ * never 0 then and no such value comes twice; 0 is what an external entry leaves). */
 #define DC_VU1_TA_FGEN 1
 extern uint32_t gs_pvr_vu_fgen;
 /* gs_pvr_vu_end_iv: gs_pvr_vu_end for a STRIP batch whose last vertex is a compact record (below: T Q S Z X Y C F):
