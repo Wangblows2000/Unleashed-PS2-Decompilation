@@ -4,7 +4,14 @@
 positions inside the mesh set sphere, bone reference words. Prints per-invocation totals (xargs splits: sum them).
 usage: find assets/extracted/oneps2/unpacked -name "*.sno" -type f | xargs -d "\\n" python3 tests/asm_c/meshcull_skin.py
 2026-12-20, full disc: 1,908 skinned sets (flags 0x11 737, 0x31 1,156, 0x12 10, 0x32 5), 798,227 vertices, 576,692
-2-bone weights in [0.0011, 1.0], 0 outside [0, 1]; 0 positions outside their sphere."""
+2-bone weights in [0.0011, 1.0], 0 outside [0, 1]; 0 positions outside their sphere.
+Bone references (check (a)): the programs read bone rows at VU qword 0x180 + ref (dc_vu1_native.c: 2-bone 51e3322a
+A = uv word 3, B = uv word 2; 1-bone 3c86d23c pos.w as an integer), func_00522E50 uploads nmtx bones at 0x180 + 4 i:
+a reference is inside when it is a multiple of 4 below 4 * nmtx. Counted per vertex-list flags ("ref_bad <flags>"),
+with nmtx > 28 (the upload would run past 0x1F0: "nmtx_over") and palette indices at or beyond the object's palette
+size (NSOB word 13 = obj + 0x34: "mtxpal_outside_palette").
+2026-12-20, full disc: 1,374,919 references (0x11 1,150,404, 0x31 220,626, 0x12 2,980, 0x32 909), 0 outside; nmtx 1..28;
+0 palette indices outside."""
 import struct, sys, collections, math
 B=0x20; st=collections.Counter(); wmin=9e9; wmax=-9e9; refs=collections.Counter(); worst=[]
 for path in sys.argv[1:]:
@@ -27,6 +34,11 @@ for path in sys.argv[1:]:
             vl=struct.unpack_from('<i',b,pm+B+36*i+28)[0]
             t,vp=struct.unpack_from('<II',b,pvtx+B+8*vl)
             fl,qwc,pk,nm,mp=struct.unpack_from('<5I',b,vp+B)
+            mpal=struct.unpack_from('<%dI'%nm,b,mp+B) if 0<nm<=64 else ()
+            st['mtxpal_max']=max(st['mtxpal_max'],max(mpal) if mpal else 0); st['nmtx_max']=max(st['nmtx_max'],nm)
+            if nm>28 or nm<1: st['nmtx_over']+=1
+            if mpal and max(mpal)>=w[13]: st['mtxpal_outside_palette']+=1
+            setbad=0
             st['sets']+=1; st['flags %x type %x'%(fl,t)]+=1; st['nmtx %d'%min(nm,9)]+=1
             data=b[pk+B:pk+B+16*qwc]; q=0
             while q+4<=len(data):
@@ -43,6 +55,10 @@ for path in sys.argv[1:]:
                             wi=struct.unpack_from('<I',data,o+12)[0]
                             u=struct.unpack_from('<4I',data,o+32)
                             st['verts']+=1
+                            rr=(u[3],u[2]) if (fl&0x70)==0x10 else (wi,)
+                            for r in rr:
+                                st['refs %x'%fl]+=1
+                                if r&3 or r>=4*nm: st['ref_bad %x'%fl]+=1; setbad=1
                             d=math.dist((x,y,z),(cx,cy,cz))
                             if d>rad*1.001: st['pos_outside']+=1
                             if (fl&0x70)==0x10:
@@ -57,6 +73,7 @@ for path in sys.argv[1:]:
                 elif cmd in (0x30,0x31): q+=16
                 elif cmd==0x4A: q+=8*(num or 256)
                 elif cmd in (0x50,0x51): q=(q+15)&~15; q+=16*(imm or 65536)
+            st['sets_ref_bad %x'%fl]+=setbad
 for k in sorted(st): print(k,st[k])
 print('w range',wmin,wmax)
 print(refs.most_common(24))

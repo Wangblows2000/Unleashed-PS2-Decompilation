@@ -1659,7 +1659,7 @@ nor dual issue.
   D_0089C6E0 the draw multiplies with, the view centre and the clip rectangle (cached on those 24 words, compared
   per mesh set). Radius x Gershgorin bound of the matrix stretch x 1.02 + 1e-4 (|x| + |y| + |z|).
 - Fallback to the uncut original: see the file header (projection form, orthographic, radius, primitive lists, repeat
-  pass, state mismatch). Not wrapped: skinned 0x5233A0, instanced 0x533680, 0x52CA90 palette variants.
+  pass, state mismatch). Skinned 0x5233A0 / 0x52C2E0: "Skinned cull" below.
 - Checks: tests/asm_c/test_meshcull.sh (th-meshcull): 400,000 cameras / matrices / spheres against an exact double
   frustum (fovy 10..170 deg, inset and oversize rectangles, shear), culled => original 0x516560 == 0x10, outside by
   the margin => culled; 60,000 loop runs, wrapped == original with the culled nodes hidden (call logs, globals pages,
@@ -1700,9 +1700,44 @@ nor dual issue.
     1-bone 1,156, 0x12 10, 0x32 5), 798,227 vertices. Weights: the 2-bone blend is A * (1 - w) + B * w with w =
     pos.w; all 576,692 lie in [0.0011, 1.0], none outside [0, 1]: convex. Sphere: every packet position lies inside
     its mesh set's sphere (0 outside), so sphere and positions share the space the uploaded bone matrices transform.
-    Still open before building: (a) that every bone reference of a set (uv qword words 2 / 3, byte offsets 0, 4,
-    8, ...; 1-bone: pos.w) stays inside the vertex list's nmtx uploaded bones, (b) that func_0052F570 uploads
-    palette[mtxpal[i]] as bone i (then the per-bone view sphere is palette[mtxpal[i]] x sphere). Cull not built.
+    Both open checks closed (round 3):
+    (a) bone references: the programs read a bone's rows at VU qword 0x180 + ref (dc_vu1_native.c: 2-bone A = uv
+    word 3, B = uv word 2; 1-bone pos.w as an integer). meshcull_skin.py, all 8,362 models: 1,374,919 references
+    (flags 0x11 1,150,404, 0x31 220,626, 0x12 2,980, 0x32 909), every one a multiple of 4 below 4 x nmtx; nmtx 1..28
+    (0x180 + 4 x 28 = 0x1F0, the material block); no palette index at or beyond the object's palette size (obj + 0x34).
+    (b) bone upload: it is func_00522E50 (palette, mtxpal, nmtx), called first thing by the leaves func_00522F20
+    (0x5233A0) and func_0052CD10 (0x52C2E0): one UNPACK V4-32 of 4 x nmtx qwords to 0x180, qwords 4 i .. 4 i + 3 =
+    palette[mtxpal[i]] (read). func_0052F570 is NOT that: it is the leaf for primitive-list vertex lists (type &
+    0xFF0000) and uploads the whole palette (obj + 0x34 matrices, 0x52F290 above 28); those sets are not culled.
+    Both loops upload the projection D_0089C6E0 as the MVP (0x536A60 slot 1 -> 0x1FC) before the first set, so the
+    bones map to view space as the rigid matrices do.
+    Formats 0x12 / 0x32 (15 sets): key bit 0x1000 instead of 0x800, i.e. programs other than 51e3322a / 3c86d23c, not
+    read: excluded (the original draws them).
+- Skinned cull (round 3, dc_meshcull.c "skinned mesh sets"; `GAME_WRAPS += func_005233A0 func_0052C2E0 func_00522D50
+  func_00522D90`, inert without):
+  - Not at the reset. The render state is only final after the material setup (D_0089C934 |= D_0089C938), and state
+    0x10000 selects the silhouette programs, which push vertices along the light direction: outside the bones' hull.
+    (dc_gfx_policy.c already skips those leaves in 0x522F20, which is why that leaf cannot be wrapped a second time.)
+  - At the return of the material setup instead (func_00522D50 in 0x5233A0, func_00522D90 in 0x52C2E0): its result 0
+    is the game's own "skip this mesh set" path. For a culled set the wrap does the light matrix reload the loop
+    would do next (D_0089C698: 0x523300 / 0x52BAA0) and returns 0, so the iteration runs complete except for the
+    leaf: no bone upload, program select, MSCAL 0, packet REF. The leaf writes nothing a later draw reads (bones are
+    uploaded per leaf; the key cache D_0089C954 keeps naming the program loaded).
+  - Culled only with: loop state matching (object, sub-object type 0x200, index, node, vertex-list entry
+    D_0089C890), no repeat pass, no primitive list, vertex flags exactly 0x11 / 0x31, render state D_0089C934 |
+    D_0089C938 == 0 and no 0x2000 (D_0089C900 && D_0089C940): key 0x820 / 0x860, no environment matrix upload; in
+    0x52C2E0 also D_0089C924 & 0xFE == 0 (0x52CD10's other programs / 0x529FC0). Anything else: the original result.
+  - Test `dc_meshcull_skin_test`: the rigid sphere test per bone palette[mtxpal[i]], i < nmtx, as a plane mask; cull
+    when one plane has the sphere outside under EVERY bone. Radius x Gershgorin stretch bound per bone (>= the largest
+    axis scale) x 1.02 + 1e-4 L1. Kept: nmtx outside 1..28, palette index >= obj + 0x34, any non-finite value.
+  - th-meshcull: E. 300,000 cases of 1-6 bones against an exact double frustum: culled => one half-space with every
+    bone's ellipsoid outside (44,127 side / 11,343 near / 6,781 far), 373,506 blended points of culled sets all
+    outside; outside by the margin => culled (41,890); 50,115 cases with one bone inside, 55,889 with a bone cutting
+    the plane, 55,416 with every bone outside but no common plane: none culled. F. 60,000 runs of the translated
+    0x5233A0 / 0x52C2E0 with the real resets and the real leaves 0x522F20 / 0x52CD10: wrapped == original with the
+    leaf call suppressed for the culled sets (30,397; call logs, globals pages with D_0089C954, v0); eligibility is
+    decided in the harness from the live loop state. 19 more negative controls (53 in all).
+  - `meshcull: skinned mesh sets N after material setup: T tested, culled ...; not tested: render state, format, ...`.
   - Far: the far used was 6000.0 = the cull far word D_0089C790 (func_005290F0, x DC_GFX_FAR_SCALE). "projection far
     0.0" in that line was the last camera BUILT, not necessarily the one drawn with, and it only means the z row of
     D_0089C6E0 was not func_00521160's (checked: the translated 0x521160 gives m10 = -n / (f - n), m14 = -f n /
