@@ -98,6 +98,7 @@ void dc_ps2hw_report(void) {
     { extern volatile uint32_t dc_hwtrap_count; printf("HW: trapped pointer accesses %u\n", (unsigned)dc_hwtrap_count); }
     dc_gs_pvr_report();
     dc_vu1_report();
+    if (dc_nnmesh_report) dc_nnmesh_report();   /* "nnmesh:" registry counters (weak: with the registry linked) */
 }
 /* First kicks, then at most every DC_PS2HW_REPORT_MS: a report is ~600 bytes of polled serial output (tens of ms on
  * a 115200-baud console), so a per-N-kicks report scaled its cost with the frame rate (docs/DMA.md). The clock is read
