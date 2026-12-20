@@ -100,9 +100,10 @@ static struct {
     uint32_t key[MC_NKEY];
     int ok;                      /* 1: planes valid */
     float zn, zf;                /* cull where z > -zn + r or z < -zf - r */
+    float gf, pf;                /* report: the cull far word and the projection's own far (0: not derived) */
     float xa, xb, ya, yb;        /* side planes: nx = +-c, nz = c t; kept as t (slope) and c = 1 / sqrt(1 + t^2) */
     float xac, xbc, yac, ybc;
-} mc_cam = { { 1, 0 }, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+} mc_cam = { .key = { 1, 0 } };
 
 /* no libcalls on the SH-4: FSQRT directly (sqrtf would go through errno handling and the game's --wrap=sqrtf), and
  * sign / range tests on the bit patterns (GCC turns !(a > b) into an __unordsf2 call) */
@@ -130,6 +131,7 @@ static __attribute__((noinline)) void mc_cam_build(void) {
     const float cx = MC_F(D_CX), cy = MC_F(D_CY);
     const float x1 = MC_F(D_RX1), x0 = MC_F(D_RX0), y1 = MC_F(D_RY1), y0 = MC_F(D_RY0);
     float zn = MC_F(D_NEAR), zf = MC_F(D_FAR);
+    mc_cam.gf = zf; mc_cam.pf = 0.0f;
     if (!(mc_fin(p22) && mc_fin(p32))) return;
     if (!(mc_pos(p00) && mc_pos(p11) && mc_pos(cx) && mc_pos(cy) && mc_pos(zn) && mc_pos(zf))) return;
     if (mc_bits(zf) <= mc_bits(zn)) return;   /* both positive: the bit patterns order like the values */
@@ -142,6 +144,7 @@ static __attribute__((noinline)) void mc_cam_build(void) {
         if (mc_pos(pf) && mc_pos(pn) && mc_bits(pf) > mc_bits(pn)) {
             if (pn < zn) zn = pn;
             if (pf > zf) zf = pf;
+            mc_cam.pf = pf;
         }
     }
     mc_cam.zn = zn; mc_cam.zf = zf;
@@ -293,12 +296,38 @@ uint32_t __wrap_func_00532F30(MC_ARGS) {
     return __real_func_00532F30(MC_PASS);
 }
 
+/* ---- census of the object draws that are not culled here (measurement only; weak: inert without the wraps) ----
+ * func_005239A0 (palette: rigid sub-objects reach 0x523640 above, skinned ones 0x5233A0), func_0052CA90 (the palette
+ * draw with flags: 0x52C2E0 / 0x52C660, no mesh-set cull) and func_005339B0 (instanced: 0x533680, no cull): calls and
+ * the mesh sets of the object's sub-objects they were given. Tells whether 0x52CA90 / 0x5339B0 carry enough mesh sets
+ * in a stage to be worth the same cull. */
+static struct { uint32_t calls, sets; } mc_other[3];
+static void mc_count(int i, uint32_t obj) {
+    mc_other[i].calls++;
+    const uint32_t nsub = MC_W(obj + 0x38);
+    uint32_t sub = MC_W(obj + 0x3C);
+    if (nsub > 64u) return;
+    for (uint32_t k = 0; k < nsub; k++, sub += 0x14u) mc_other[i].sets += MC_W(sub + 4);
+}
+uint32_t __real_func_005239A0(MC_ARGS) __attribute__((weak));
+uint32_t __real_func_0052CA90(MC_ARGS) __attribute__((weak));
+uint32_t __real_func_005339B0(MC_ARGS) __attribute__((weak));
+uint32_t __wrap_func_005239A0(MC_ARGS) { mc_count(0, a0); return __real_func_005239A0(MC_PASS); }
+uint32_t __wrap_func_0052CA90(MC_ARGS) { mc_count(1, a0); return __real_func_0052CA90(MC_PASS); }
+uint32_t __wrap_func_005339B0(MC_ARGS) { mc_count(2, a0); return __real_func_005339B0(MC_PASS); }
+
 void dc_meshcull_report(void) {   /* PROF windows, after the "gamecut:" line (src/platform/dc_gamecut.c) */
     const struct dc_meshcull_stats *s = &dc_meshcull_st;
     printf("meshcull: %lu mesh sets tested, culled %lu near, %lu far, %lu side; not tested: %lu no camera, %lu loop "
            "state mismatch; one-matrix object draws %lu, skipped whole %lu\n", (unsigned long)s->tested,
            (unsigned long)s->cull_near, (unsigned long)s->cull_far, (unsigned long)s->cull_side, (unsigned long)s->nocam,
            (unsigned long)s->nomatch, (unsigned long)s->objdraw, (unsigned long)s->objskip);
+    printf("meshcull: last camera: near %.3f far %.1f (cull far word %.1f, projection far %.1f)\n", (double)mc_cam.zn,
+           (double)mc_cam.zf, (double)mc_cam.gf, (double)mc_cam.pf);
+    printf("meshcull: other object draws (calls / mesh sets of their objects): 0x5239A0 %lu / %lu, 0x52CA90 %lu / %lu, "
+           "0x5339B0 %lu / %lu\n", (unsigned long)mc_other[0].calls, (unsigned long)mc_other[0].sets,
+           (unsigned long)mc_other[1].calls, (unsigned long)mc_other[1].sets, (unsigned long)mc_other[2].calls,
+           (unsigned long)mc_other[2].sets);
     for (int i = 0; i < MC_NCLASS; i++) {
         const struct dc_meshcull_class *c = &dc_meshcull_census[i];
         if (!c->n) continue;

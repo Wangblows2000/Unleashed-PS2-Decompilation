@@ -1665,7 +1665,15 @@ nor dual issue.
   Makefile (lead): `GAME_WRAPS += func_00532A40 func_00532F30` (inert without it).
 - Makefile (lead): `GAME_WRAPS += func_00523640 func_005327C0 func_00532C40 func_00523900 func_0052BEB0`; without it
   the file links and is inert (weak `__real_*`). PROF windows print `meshcull:` (tested / near / far / side).
-- Not measured in-game yet. b190p DR: CStageChip ~129 draws per frame.
+- b193p DR (lead's PROF run): 12,342 mesh sets tested, culled 965 near, 0 far, 1,550 side (20 %).
+  Kept: loop 2 (0x532C40) flags 0xA 6,494 sets / 2,205,393 qw; loop 1 flags 0xA 1,357 / 209,802, 0x9 114 / 15,314,
+  0x5 1,862 / 116,888: prelit 0xA is 95 % of the kept quadwords. 0 far culls: the far test fires on host (13,006 of
+  400,000 cases) and takes the larger of the cull far word and the projection's far; the `meshcull: last camera` line
+  (near, far used, cull far word, projection far) shows at the next PROF run which far DR draws with.
+- The census only sees the three wrapped loops, so it cannot say what 0x52CA90 (0x52C2E0 / 0x52C660) and the instanced
+  0x5339B0 carry. Counting wraps of func_005239A0 / func_0052CA90 / func_005339B0 (calls, mesh sets of their objects;
+  `meshcull: other object draws` line; `GAME_WRAPS += func_005239A0 func_0052CA90 func_005339B0`, inert without)
+  decide it at the next PROF run.
 - Census for a native NN draw path (dc_meshcull.c `mc_census`): the mesh sets the three loops keep, per class (loop,
   vertex-list type, vertex-list flags, first VIF word), with their packet quadwords; `meshcull: kept class ...` lines
   in PROF windows. Disc data (all stg* models, 29,785 mesh sets, 10.2 M qw): rigid with vertex flags 0xA (prelit
@@ -1696,6 +1704,54 @@ nor dual issue.
      reject before the w pass that the stream path could not have (no content check needed).
 - Exactness gate: meshview_0d against the real gs_pvr.c (TA entries, depth fit, VU1 / VIF state equal to the
   per-code chain) plus sdviewta hashes, as for the fused kernel.
+
+### NN mesh registry and packet runner (2026-12-20, ws-render; src/platform/dc_nnmesh.h / dc_nnmesh.c; exact)
+The chain-time path of the design above. Inert until hooks A-D (tests/vu1/nnmesh_hooks.patch, ws-mem's files) are in
+and the Makefile has `GAME_WRAPS += func_00523060 func_0052CF60`.
+- Registry: the draw leaves 0x523060 / 0x52CF60 register the packet they REF (vertex list {flags, qwc, packet}). Parse
+  once = sd_match_c per batch without the VIF state: STCYCL 4/4, V4-32 2, STCYCL 3/1, V3-32 n, colour / normals, uv,
+  NOP*, MSCNT; the game's packets address TOP absolutely (0x200 / 0x000 alternately), so the batch's TOP is kept.
+  16 bytes per batch (offset, n, format, NOP counts, TOP, sphere on a 16-bit grid), 32 bytes per packet; 32 KiB in
+  all (128 packets in 16 sets x 8 ways, 1,792 batches). The dr corpus is 285 packets / 7,783 batches (124 KiB if all
+  were held): the registry holds about a quarter of that corpus; DR's per-frame set is read from the `nnmesh:` line
+  (refused / evicted) of a PROF run.
+- Lifetime: (1) hook D `dc_nnmesh_freed(lo, hi)` beside dc_csdmemo_freed on every game heap free and layout switch
+  drops the packets in the range (page filter: one test per free otherwise); (2) a 32-word sampled signature + size
+  at every registration and lookup; (3) LRU with compaction; a packet used within the last 512 registrations is
+  never evicted, so a working set larger than the pool refuses the newcomers (they run through dc_vu1_vif1_run and
+  are not parsed again for 512 registrations) instead of thrashing.
+- Run (hook A, dc_ps2hw.c vif1_packet): `dc_nnmesh_run` has dc_vu1_vif1_run's contract and hands the packet's table to
+  `dc_sd_table` (hook B, dc_vu1.c): one loop over the 16-byte entries beside sd_try, filling sd_m_t once per batch and
+  calling its second half `sd_take`. Checked once per packet: natives on, MODE; when TPC's program changes: its
+  handler and first run; per batch: TOP == the batch's, TOP range / cached constants, write mask. Taken: the loop's
+  bookkeeping (counters summed, the tail peek only where the loop takes over: between two table batches the next code
+  is a STCYCL 4/4). Not attempted: the batch's codes through dc_vu1_vif1_run. Declined by the handler: tail synced,
+  STCYCL consumed as the loop does, the rest of the batch through dc_vu1_vif1_run (the handler is not called twice).
+  What is left after the last table batch goes to dc_vu1_vif1_run.
+- Per-batch sphere (hook C, dc_sd.c sd_prelit): `dc_sd_bound` (the entry's sphere decoded from the grid) set around the handler call; when the sphere proves
+  every vertex behind with lib_behind's margin (w is linear in the position; float slack 2^-18 of the magnitudes,
+  margin 2^-9 for the test's 2^-10) sd_behind is taken without the w pass. Same exit, same state (sd_behind does not
+  use the w values). Radius is measured from the decoded grid centre, so the grid error is inside it.
+- Checks (tests/vu1/nntest.sh): registry unit test nnmesh_reg (descriptors == independent parse, every vertex inside
+  its sphere, frees drop exactly the touched packets, stale content, overload / eviction / compaction); sdcmp with SD
+  vs sdcmp with every mesh packet through dc_nnmesh_run on the 7 corpora: record files byte-equal (GIF, registers,
+  memory, counters; TA pool + call sequence default / -w / -r; -o by the record comparator), GIF streams, -P, VIF
+  counters; once with a registry holding the whole corpus (dr: 15,566 of 15,566 batches from the table) and once at
+  32 KiB (LRU and refusals live). corpus_turn: 2,274 of 2,312 all-behind batches decided by the sphere. SH-4 (flycast sdviewta, game FPSCR): output
+  hash dr d6959ea7 and corpus_turn fd245584 = the tree before, asm == C, sd-off 0 (the declined path). 10 negative
+  controls. Not seen by the corpora (kept, unverified): a batch whose TOP differs from TOPS, NOPs before the MSCNT.
+- Measured (flycast sdviewta, game FPSCR, same sources and flags with / without the registered path, SDCHK off, ns
+  per vertex, assembly kernels; output hashes equal in every run):
+  | | without | first version (dc_sd_batch per batch) | dc_sd_table |
+  |---|---|---|---|
+  | dr | 4180 | 4262 (+2.0 %) | 4064 (-2.8 %) |
+  | corpus_turn | 1760 | 1641 (-6.8 %) | 1593 (-9.5 %) |
+  The first version built a descriptor per batch and copied it into sd_m_t, with every program / handler / MODE check
+  per batch: slower than the assembly matcher it replaced. dr has no all-behind batch, so its gain is the skipped code
+  walk and match alone; corpus_turn adds the sphere. One run each (the "without" numbers repeated exactly in two runs).
+  The harness registers all four streams of every kick; the game registers the mesh packet only.
+- meshview_0d does not apply: it links neither dc_sd.c nor the SD handlers this path calls. The real gs_pvr.c is
+  reached only in a game build.
 
 ## Size
 - b5 -> b6: +380 KB in the lead build. Cause: the static entry labels (correctness: MSCNT E+2, BAL/JALR returns, JR

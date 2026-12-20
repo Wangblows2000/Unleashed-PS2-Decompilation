@@ -13,6 +13,9 @@
 #include "dc_vu1.h"
 #include "dc_sd.h"
 #include "vmc.h"
+#ifdef VMC_NNMESH
+#include "dc_nnmesh.h"
+#endif
 
 const dc_vu1_prog_t dc_vu0_progs[1]; const unsigned dc_vu0_nprogs = 0;
 float dc_vu0_vf[32][4], dc_vu0_acc[4], dc_vu0_q, dc_vu0_i; uint32_t dc_vu0_vi[32];
@@ -181,6 +184,15 @@ int main(int argc, char **argv) {
 #endif
 #ifdef DC_SD_TEST
     if (dc_sd_report) dc_sd_report();
+    {   /* the VIF counters the feed left (vmc.c): equal for two paths that take the same codes */
+        extern unsigned vmc_vifcnt[0x80], vmc_vifb[2]; extern uint32_t vmc_vifcyc[2];
+        printf("VIFCNT: %08x ub %u mb %u cl %u wl %u\n", (unsigned)fnv(2166136261u, vmc_vifcnt, sizeof vmc_vifcnt), vmc_vifb[0], vmc_vifb[1],
+               (unsigned)vmc_vifcyc[0], (unsigned)vmc_vifcyc[1]);
+    }
+#ifdef VMC_NNMESH     /* the registered-packet path (dc_nnmesh.h): its counters, and sd_behind decided by the batch sphere */
+    dc_nnmesh_report();
+    printf("nnmesh: all-behind batches %lu, of them by their sphere %lu\n", (unsigned long)dc_sd_stats.behind, (unsigned long)dc_sd_stats.b_sphere);
+#endif
 #endif
     return bad != 0;
 }
