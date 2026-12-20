@@ -1672,6 +1672,13 @@ nor dual issue.
     influencing palette matrix, so a set whose bind-pose sphere lies outside the SAME frustum plane under every such
     matrix is outside it. Bones = the vertex list's palette index list {nmtx, mtxpal}. To check first: weights
     non-negative with sum 1 in the packets, and that the sphere is in the space the palette matrices map from.
+    Disc check (tests/asm_c/meshcull_skin.py, all models): 1,908 skinned sets (vertex flags 0x11 2-bone 737, 0x31
+    1-bone 1,156, 0x12 10, 0x32 5), 798,227 vertices. Weights: the 2-bone blend is A * (1 - w) + B * w with w =
+    pos.w; all 576,692 lie in [0.0011, 1.0], none outside [0, 1]: convex. Sphere: every packet position lies inside
+    its mesh set's sphere (0 outside), so sphere and positions share the space the uploaded bone matrices transform.
+    Still open before building: (a) that every bone reference of a set (uv qword words 2 / 3, byte offsets 0, 4,
+    8, ...; 1-bone: pos.w) stays inside the vertex list's nmtx uploaded bones, (b) that func_0052F570 uploads
+    palette[mtxpal[i]] as bone i (then the per-bone view sphere is palette[mtxpal[i]] x sphere). Cull not built.
   - Far: the far used was 6000.0 = the cull far word D_0089C790 (func_005290F0, x DC_GFX_FAR_SCALE). "projection far
     0.0" in that line was the last camera BUILT, not necessarily the one drawn with, and it only means the z row of
     D_0089C6E0 was not func_00521160's (checked: the translated 0x521160 gives m10 = -n / (f - n), m14 = -f n /
