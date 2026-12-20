@@ -2305,6 +2305,10 @@ void dc_vu1n_sd_done(int fl, uint32_t offc0, int lib) {        /* after a taken 
 }
 int dc_vu1n_sd_libdrop(dc_vu1_t *v, uint32_t top, uint32_t n) { return lib_drop(v->mem, top, &v->mem[top + 113], n); }
 uint32_t dc_vu1n_sd_offc(void) { return ta_offc; }
+/* the same three for dc_sd.c inline (its per-batch path: three calls less): the guesses and the off-target counter */
+extern __typeof__(off_guess) dc_vu1n_off_guess __attribute__((alias("off_guess")));
+extern __typeof__(lib_guess) dc_vu1n_lib_guess __attribute__((alias("lib_guess")));
+extern __typeof__(ta_offc) dc_vu1n_ta_offc __attribute__((alias("ta_offc")));
 int dc_vu1n_sd_drop(dc_vu1_t *v, uint32_t top, uint32_t n) {   /* post_drop on the packet at TOP+112 */
 #if DC_VU1_TA
     return post_drop(v->mem, top, v->mem[top + 112].u, &v->mem[top + 113], n);

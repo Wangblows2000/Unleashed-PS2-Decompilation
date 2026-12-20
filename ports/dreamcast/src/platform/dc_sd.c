@@ -24,6 +24,19 @@
 #include "dc_vu1_rt.h"
 #include "dc_vu1_ta.h"
 
+/* dc_vu1_native.c's dc_vu1n_sd_guess / dc_vu1n_sd_offc / dc_vu1n_sd_done inline (the same statements on its variables,
+ * exported there as aliases): three calls per batch were ~110 cycles of the flycast model (tests/vu1/fcost.py) */
+extern uint8_t dc_vu1n_off_guess[34], dc_vu1n_lib_guess[8];
+extern uint32_t dc_vu1n_ta_offc;
+static inline __attribute__((always_inline)) int sd_guess(int fl, uint32_t top) {
+    return (dc_vu1n_off_guess[fl] ? 1 : 0) | (dc_vu1n_lib_guess[fl] && top <= 528 ? 2 : 0);
+}
+static inline __attribute__((always_inline)) uint32_t sd_offc(void) { return dc_vu1n_ta_offc; }
+static inline __attribute__((always_inline)) void sd_done(int fl, uint32_t offc0, int lib) {
+    dc_vu1n_off_guess[fl] = dc_vu1n_ta_offc != offc0;
+    if (lib) dc_vu1n_lib_guess[fl] = lib > 0;
+}
+
 #ifndef DC_VU1_TA
 #define DC_VU1_TA 1
 #endif
@@ -233,7 +246,7 @@ static __attribute__((noinline)) int sd_near(dc_vu1_t *v, const dc_sd_batch_t *b
         d = nslot(d, w, 0x8000); d = nslot(d, w + 12, 0x8000);
         for (uint32_t i = 2; i <= cnt; i++) d = nslot(d, w + 12 * i, 0);
     }
-    const uint32_t ns = (uint32_t)(d - nbuf) / 12, offc0 = dc_vu1n_sd_offc();
+    const uint32_t ns = (uint32_t)(d - nbuf) / 12, offc0 = sd_offc();
     if (ns) {
         const uint32_t tag[4] __attribute__((aligned(8))) = { ns | 0x8000u, b->tag[1], b->tag[2], b->tag[3] };
         if (!dc_vu1n_ta_packet(v, tag, nbuf, ns, 1)) { dc_sd_stats.d_near++; return 0; }
@@ -262,7 +275,7 @@ static __attribute__((noinline)) int sd_near(dc_vu1_t *v, const dc_sd_batch_t *b
     v->vi[6] = 506; v->vi[7] = 730; v->vi[8] = 218;
     v->tpc = 96;
     DC_STAT(dc_vu1_stats.native_lib++; dc_vu1_stats.lib_clip += np);
-    dc_vu1n_sd_done(kf, offc0, 1);
+    sd_done(kf, offc0, 1);
     dc_sd_stats.taken++; dc_sd_stats.verts += n; dc_sd_stats.near++; dc_sd_stats.polys += np;
 #ifdef DC_SD_TEST
     if (dc_sd_taken_hook) dc_sd_taken_hook(top, n);
@@ -278,7 +291,7 @@ static __attribute__((noinline)) int sd_near(dc_vu1_t *v, const dc_sd_batch_t *b
  * untouched; the packet area past the tag is dead (batch_k's pass 2 may have written part of it) */
 static __attribute__((noinline)) int sd_behind(dc_vu1_t *v, const dc_sd_batch_t *b, const float cs, const int kf) {
     dc_vq_t *const m = v->mem;
-    const uint32_t n = b->n, top = b->top, offc0 = dc_vu1n_sd_offc();
+    const uint32_t n = b->n, top = b->top, offc0 = sd_offc();
     const float *const K = sk.K;
     /* the empty packet stays in VU memory but is not XGKICKed (as sd_near's): dc_gs_gif_stream skips an NLOOP 0 tag
      * before PRE / PRIM (only its register-layout cache, recomputed at the next tag, would change), so the kick's
@@ -293,7 +306,7 @@ static __attribute__((noinline)) int sd_behind(dc_vu1_t *v, const dc_sd_batch_t 
     v->vi[6] = 506; v->vi[7] = 730; v->vi[8] = 218;
     v->tpc = 96;
     DC_STAT(dc_vu1_stats.native_lib++);
-    dc_vu1n_sd_done(kf, offc0, 1);
+    sd_done(kf, offc0, 1);
     dc_sd_stats.behind++; dc_sd_stats.b_verts += n;
 #ifdef DC_SD_TEST
     if (dc_sd_taken_hook) dc_sd_taken_hook(top, n);
@@ -313,7 +326,7 @@ AI int sd_prelit(dc_vu1_t *v, const dc_sd_batch_t *b, const int fl) {
         if (be | bs) { if (be) dc_sd_stats.d_entry++; else dc_sd_stats.d_shape++; return 0; }
     }
     const int kf = (fl & F_ITOF) ? 3 : 1;                 /* dc_vu1_native.c fl: K_PRELIT (| K_ITOF_UV) */
-    int gm = dc_vu1n_sd_guess(kf, top);                 /* batch_k: bit 0 the off-target query first, 2 library mode */
+    int gm = sd_guess(kf, top);                 /* batch_k: bit 0 the off-target query first, 2 library mode */
     dc_vq_t *const m = v->mem;
     const float *f16;                                     /* cont entry: LQ VF16 in the delay slot (a select, no branch) */
     {
@@ -326,13 +339,13 @@ AI int sd_prelit(dc_vu1_t *v, const dc_sd_batch_t *b, const int fl) {
     const float g0 = f16[0], g1 = f16[1], g3 = f16[3];
     if (!(sk.ok & gb_ok(g0) & gb_ok(g1) & gb_ok(g3))) { dc_sd_stats.d_const++; return 0; }
     if (gm & 1) {                 /* batch_k's off-target query; consumed: the registers its direct path leaves */
-        const uint32_t offc0 = dc_vu1n_sd_offc();
+        const uint32_t offc0 = sd_offc();
         if (dc_vu1n_sd_off(b->tag)) {
             v->vf[16][0] = g0; v->vf[16][1] = g1; v->vf[16][2] = (n & 1) ? -f16[2] : f16[2]; v->vf[16][3] = g3;
             v->i = vu_u2f(0x437F0000u);
             v->vi[6] = 506; v->vi[7] = top & 0xFFFF;
             v->tpc = 96;
-            dc_vu1n_sd_done(kf, offc0, 0);
+            sd_done(kf, offc0, 0);
             dc_sd_stats.off++;
 #ifdef DC_SD_TEST
             if (dc_sd_taken_hook) dc_sd_taken_hook(top, n);
@@ -473,7 +486,7 @@ decide:;
 #if DC_VU1_TA
     if (out) return sd_near(v, b, wa, q, cs, kf);
 #endif
-    const uint32_t offc0 = dc_vu1n_sd_offc();
+    const uint32_t offc0 = sd_offc();
     int lgx = 0;                  /* library mode (lib_path guess 1, every w inside): its direct exit -> -1 (mode left) */
     if (gm == 2) {
         /* the program's guard-band sum VI6 = n * 208 (x, y, w strictly inside on the floats): the packet as it is;
@@ -535,7 +548,7 @@ decide:;
     v->i = vu_u2f(0x437F0000u);
     v->vi[6] = 506; v->vi[7] = top & 0xFFFF;
     v->tpc = 96;
-    dc_vu1n_sd_done(kf, offc0, lgx);
+    sd_done(kf, offc0, lgx);
     dc_sd_stats.taken++; dc_sd_stats.verts += n;
 #ifdef DC_SD_TEST
     if (dc_sd_taken_hook) dc_sd_taken_hook(top, n);

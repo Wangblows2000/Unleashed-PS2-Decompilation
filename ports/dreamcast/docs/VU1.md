@@ -1676,6 +1676,21 @@ nor dual issue.
   no difference.
 - Not tried: MOVCA.L / PREF block copies (no cache model in flycast: a hardware-only measurement).
 
+### sd_try hit path and the per-batch calls of sd_prelit (2026-12-20, ws-mem; exact)
+- Cycle model: tests/vu1/fcost.py over the P memo hit path of `sd_try` (handler excluded): 322 cycles, 262
+  instructions, 13 blocks -> 291 cycles, 8 blocks: `sd_memo_p` one branch (a short packet and the second stage after a
+  failed first one read a block of zeros), `sd_run` one branch before the handler (pending tail | FPSCR not the VU
+  mode) and one after (declined | FPSCR to restore), the shape S hint looked at only after a P memo miss. Still C: the
+  rest is instruction count (299, with spills), which only an assembly version would cut.
+- dc_sd.c: `dc_vu1n_sd_guess` / `dc_vu1n_sd_offc` / `dc_vu1n_sd_done` inline (`sd_guess` / `sd_offc` / `sd_done`, the
+  same statements on dc_vu1_native.c's variables through three aliases there): 77 model cycles in the callees per
+  taken batch plus their call blocks.
+- Checks: host sdtest / sdtest_ta (7 corpora), nntest, SDCHK 0 differing (dr 88,747, corpus 21,766, corpus_nc 17,213),
+  walkeq identical but the memo counter line (shape S programs now count a P memo miss first); sdviewta hashes equal to
+  the tree before both changes: dr 05aaa055, corpus 3676f8f6, corpus_nc 63b5b7a5, corpus_turn af814e9d.
+- Measured (sdviewta asm ns/v, before -> sd_try -> both): dr 3845 -> 3796 -> 3736 (-0.60 us per batch); corpus 2264 ->
+  2243, corpus_nc 2511 -> 2497, corpus_turn 1781 -> 1754 (both changes).
+
 ### Chain-level VIF1 entry: measured, not kept; walker tests and the native-mesh hooks (2026-12-20, ws-mem)
 - Tests: `make -f tests/vu1/sd.mk walkeq [WALK_REF=<commit>]` (host, tests/dma/walk_eq.c): the work tree's dc_ps2hw.c +
   dc_vu1.c + kernels + dc_sd.c against another commit's, the 7 corpora as random-form source chains through dc_hw_w32
