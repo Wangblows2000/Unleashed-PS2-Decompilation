@@ -8,6 +8,8 @@
 #      plain store on the host).
 #   4. host_iop_tick.c: IOP timer ticks and threads (src/aica/iop_env.c) on POSIX threads: timing and ordering checks
 #      that the base and the new tree must both pass (scheduling differs run to run, so no output comparison).
+#   5. host_param_eq.c: every G2 register write of the SPU2 parameter path (volumes, pitch, ADSR, KON / KOFF, stream
+#      level / rate) for a seeded stream of calls.
 #   Each built from both trees; outputs must be identical per seed. Mutants of the new tree must differ.
 set -e
 T=$(cd "$(dirname "$0")" && pwd); A=$(realpath "$1"); B=$(realpath "$2"); SEEDS=${3:-"1 2 3"}
@@ -20,6 +22,8 @@ dx() { sed 's/register uint32_t z __asm__("r0") = 0;/uint32_t z = 0;/; s/__asm__
        grep -q __asm__ $3.c && { echo "movca.l line not replaced in $1"; exit 1; }
        cc -O1 -w -I$T/hoststub -I$2/src -I$2/src/platform -DRNA_SRC="\"$3.c\"" $T/host_dtx_eq.c -o $3; }
 up $A/src/aica/aica_sd.c $A $O/ua; up $B/src/aica/aica_sd.c $B $O/ub
+pm() { cc -O1 -w -I$T/hoststub -I$2/src/aica -DAICA_SD_SRC="\"$1\"" $T/host_param_eq.c -lm -o $3; }   # parameter path: G2 register writes
+pm $A/src/aica/aica_sd.c $A $O/pa; pm $B/src/aica/aica_sd.c $B $O/pb
 dx $A/src/platform/dc_rna.c $A $O/da; dx $B/src/platform/dc_rna.c $B $O/db
 sx $A/src/aica/iop_env.c $O/sa; sx $B/src/aica/iop_env.c $O/sb
 ti() { cc -O1 -w -pthread -I$T/hoststub_iop -DIOP_SRC="\"$1\"" $T/host_iop_tick.c -o $2; }
@@ -32,6 +36,8 @@ for x in A:$A B:$B; do
   if timeout 120 $O/ti > /dev/null 2> $O/e; then echo "iop_tick ${x%%:*}: $(tail -1 $O/e | sed 's/^host_iop_tick: //')"; else echo "iop_tick ${x%%:*}: $(cat $O/e)"; r=1; fi
 done
 for s in $SEEDS; do
+  if d=$(cmp <($O/pa 200000 $s 2>/dev/null) <($O/pb 200000 $s 2> $O/e) 2>&1); then echo "params seed $s: identical ($(cat $O/e | sed 's/^host_param_eq: //'))"
+  else echo "params seed $s: DIFFER: $d"; r=1; fi
   if d=$(cmp <($O/ua 3000 $s 2>/dev/null) <($O/ub 3000 $s 2> $O/e) 2>&1); then echo "voice_trans seed $s: identical ($(cat $O/e | sed 's/^host_upload_eq: //'))"
   else echo "voice_trans seed $s: DIFFER: $d"; r=1; fi
   if d=$(cmp <($O/sa 20000 $s 2>/dev/null) <($O/sb 20000 $s 2> $O/e) 2>&1); then echo "sif_copy seed $s: identical ($(cat $O/e | sed 's/^host_sifcopy_eq: //'))"

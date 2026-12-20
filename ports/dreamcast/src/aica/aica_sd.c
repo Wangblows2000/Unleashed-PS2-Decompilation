@@ -135,7 +135,7 @@ static int wave_add(uint32_t start) {
  * For OCT < 0 flycast steps the channel with (1024|FNS) >> -OCT (10-bit fraction, truncated): measured -0.14 % at
  * 16 kHz with the nearest FNS. Whether the hardware truncates too is unverified, so FNS is chosen to minimise the
  * worse of the two errors (exact model and truncated model). */
-static uint32_t aica_pitch(uint32_t p) {
+static uint32_t aica_pitch_calc(uint32_t p) {
     if (!p) p = 1;
     double r = 48000.0 * p / (4096.0 * 44100.0);
     int oct = (int)floor(log2(r));
@@ -154,9 +154,20 @@ static uint32_t aica_pitch(uint32_t p) {
     if (fns > 1023) fns = 1023;
     return ((uint32_t)(oct & 15) << 11) | (uint32_t)fns;
 }
+/* The three conversions below are pure functions of their arguments made of double libm calls (log2 / ldexp; two
+ * log10; up to four 31-step log() searches: ~100 calls per envelope). The driver repeats a small set of arguments (a
+ * bank's ADSR pairs, pitches and volume steps) at every key-on and parameter write, so each keeps its last results by
+ * argument: the same register values (tests/aica/host_param_eq.c: the G2 write stream of random parameter traffic is
+ * identical with and without the kept results). */
+static uint32_t aica_pitch(uint32_t p) {
+    static struct { uint32_t key, val; } m[256];          /* key = p + 1 (0 = empty) */
+    uint32_t h = (p ^ p >> 8) & 255u;
+    if (m[h].key != p + 1u) { m[h].val = aica_pitch_calc(p); m[h].key = p + 1u; }
+    return m[h].val;
+}
 static uint32_t aica_pitch_hz(uint32_t hz) { return aica_pitch((uint32_t)((uint64_t)hz * 4096u / 48000u)); }
 /* amplitude (0..1) pair -> TL (0.375 dB units), DIPAN (3 dB units, bit4 = attenuate right) */
-static void level_regs(double l, double r, uint32_t *tl, uint32_t *pan) {
+static void level_regs_calc(double l, double r, uint32_t *tl, uint32_t *pan) {
     double m = l > r ? l : r, s = l > r ? r : l;
     if (m < 1e-5) { *tl = 255; *pan = 0; return; }
     double db = -20.0 * log10(m);
@@ -165,6 +176,15 @@ static void level_regs(double l, double r, uint32_t *tl, uint32_t *pan) {
     int n = s < 1e-5 ? 15 : (int)(20.0 * log10(m / s) / 3.0 + 0.5);
     if (n > 15) n = 15;
     *pan = n == 0 ? 0 : (l > r ? (0x10u | (uint32_t)n) : (uint32_t)n);
+}
+static void level_regs(double l, double r, uint32_t *tl, uint32_t *pan) {
+    static struct { double l, r; uint32_t tl, pan; int used; } m[64];
+    union { double d; uint32_t w[2]; } ul = { l }, ur = { r };   /* keyed by the bit patterns (0.0 and -0.0 differ: both fine) */
+    uint32_t h = (ul.w[0] ^ ul.w[1] * 0x9E3779B1u ^ ur.w[0] * 0x85EBCA6Bu ^ ur.w[1] * 0xC2B2AE35u) >> 26;
+    if (!m[h].used || memcmp(&m[h].l, &l, sizeof l) || memcmp(&m[h].r, &r, sizeof r)) {
+        level_regs_calc(l, r, &m[h].tl, &m[h].pan); m[h].l = l; m[h].r = r; m[h].used = 1;
+    }
+    *tl = m[h].tl; *pan = m[h].pan;
 }
 static void voice_level(int v, uint32_t *tl, uint32_t *pan) {
     int core = v / 24, bit = 1 << (v % 24);
@@ -216,8 +236,7 @@ static int decay_rate_for(int rate, int expo) {       /* SPU decreasing phase ->
     double full_ms = expo ? 96.0 / db_per_ms_exp_dec(rate) : 2.0 * ms_lin_dec(rate);   /* linear: -48 dB at its end */
     return pick(dr_ms, full_ms);
 }
-static void eg_regs(int v, uint32_t *r10, uint32_t *r14) {
-    uint32_t a1 = vc[v].adsr1, a2 = vc[v].adsr2;
+static void eg_regs_calc(uint32_t a1, uint32_t a2, uint32_t *r10, uint32_t *r14) {
     int ar = (a1 >> 8) & 0x7F, dr = (a1 >> 4) & 15, sl = a1 & 15;
     int sr = (a2 >> 6) & 0x7F, sdec = (a2 >> 14) & 1, sexp = (a2 >> 15) & 1, rexp = (a2 >> 5) & 1, rr = a2 & 31;
     int AR = ar >= 127 ? 0 : pick(ar_ms, ms_lin_inc(ar, (a1 >> 15) & 1));
@@ -231,6 +250,12 @@ static void eg_regs(int v, uint32_t *r10, uint32_t *r14) {
     if (!RR) RR = 1;
     *r10 = (uint32_t)(D2R << 11 | D1R << 6 | AR);
     *r14 = (uint32_t)(0xF << 10 | DL << 5 | RR);
+}
+static void eg_regs(int v, uint32_t *r10, uint32_t *r14) {
+    static struct { uint32_t key, r10, r14; int used; } m[64];
+    uint32_t key = (uint32_t)vc[v].adsr1 << 16 | vc[v].adsr2, h = (key * 0x9E3779B1u) >> 26;
+    if (!m[h].used || m[h].key != key) { eg_regs_calc(vc[v].adsr1, vc[v].adsr2, &m[h].r10, &m[h].r14); m[h].key = key; m[h].used = 1; }
+    *r10 = m[h].r10; *r14 = m[h].r14;
 }
 
 /* ---------------- channel programming ---------------- */
