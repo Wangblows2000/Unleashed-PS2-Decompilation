@@ -499,8 +499,10 @@ int dc_vu1n_sd_nc(dc_vu1_t *v, const dc_sd_batch_t *b, int itof, int vif) {
  * place per vertex: only for packets clear of mem[1008]. */
 typedef struct {
     float cs; const dc_vq_t *in; dc_vq_t *out; uint32_t n; const float *vf, *e; float *hist; int32_t tcc; uint32_t a3;
-    uint32_t scratch[4]; float q, k[20];
+    uint32_t scratch[5]; float q; uint32_t pad; float k[20];
 } dc_em_t;
+typedef char em_check[(offsetof(dc_em_t, q) == 56 && offsetof(dc_em_t, k) == 64) ? 1 : -1];
+/* dc_em_k3_*: a, hist, in / out (VU memory), VF1 and mem[1008] must be 8-byte aligned (FMOV pairs) */
 uint32_t dc_em_k3_I(dc_em_t *a); uint32_t dc_em_k3_F(dc_em_t *a);    /* ITOF12 / float normals */
 #endif
 AI uint32_t sgn(float x) { return vu_f2u(x) >> 31; }
@@ -516,7 +518,12 @@ AI int em_batch(dc_vu1_t *v, const uint32_t pc, const int itofn, const int k3c) 
     const float g0 = f16[0], g1 = f16[1], g3 = f16[3];
     if (!(nk.ok && gb_ok(g0) && gb_ok(g1) && gb_ok(g3) && veq(v->vf[26], &m[730]) && veq(v->vf[27], &m[731]))) return 1;
     float *const K = nk.K;
-    for (int i = 0; i < 4; i++) for (int j = 0; j < 4; j++) K[48 + 4 * i + j] = m[1008 + j].f[i];   /* E lanes */
+#if defined(DC_VU_SH4)
+    const int easm = k3c && top + 113 + 3 * n <= 1008;           /* the assembly loop: it reads mem[1008-1011] in place */
+#else
+    const int easm = 0;
+#endif
+    if (!easm) for (int i = 0; i < 4; i++) for (int j = 0; j < 4; j++) K[48 + 4 * i + j] = m[1008 + j].f[i];   /* E lanes */
     const float h0 = nk.h0, h1 = nk.h1, h3 = nk.h3, fa = nk.fa, fb = nk.fb, capc = nk.capc, capa = nk.capa;
     const float s0 = nk.s26[0], s1 = nk.s26[1], s2 = nk.s26[2], s3 = nk.s26[3], o0 = nk.s27[0], o1 = nk.s27[1], o2 = nk.s27[2];
     const uint32_t a3 = nk.a3;
@@ -528,16 +535,16 @@ AI int em_batch(dc_vu1_t *v, const uint32_t pc, const int itofn, const int k3c) 
     dc_vq_t *o = &m[top + 113];
     cpq(&m[top + 112], &m[top + 1]);                              /* GIF tag */
 #if defined(DC_VU_SH4)
-    if (k3 && top + 113 + 3 * n <= 1008) {
-        float hist[3 * (EM_MAX + 2)];                             /* screens, downwards: a, b at the top */
-        float *const hb = hist + 3 * EM_MAX;
-        hb[0] = a0; hb[1] = a1; hb[2] = a2; hb[3] = b0; hb[4] = b1; hb[5] = b2;
-        dc_em_t ea = { cs, in, o, n, v->vf[1], m[1008].f, hb, nk.tcc, a3, { 0, 0, 0, 0 }, 0.0f,
-                       { FMIN_N, s0, s1, s2, s3, g3, h3, o0, o1, o2, g0, h0, g1, h1, 0.000244140625f, FMIN_N, 16.0f, fb, fa, capc } };
+    if (easm) {
+        float hist[4 * (EM_MAX + 2)] __attribute__((aligned(8)));   /* screens (x y z -), downwards: a, b at the top */
+        float *const hb = hist + 4 * EM_MAX;
+        hb[0] = a0; hb[1] = a1; hb[2] = a2; hb[4] = b0; hb[5] = b1; hb[6] = b2;
+        dc_em_t ea __attribute__((aligned(8))) = { cs, in, o, n, v->vf[1], m[1008].f, hb, nk.tcc, a3, { 0, 0, 0, 0, 0 }, 0.0f, 0,
+            { s0, s1, s2, s3, g3, h3, o0, o1, o2, g0, h0, g1, h1, 0.000244140625f, FMIN_N, 16.0f, fb, fa, capc, 0.0f } };
         const uint32_t r = itofn ? dc_em_k3_I(&ea) : dc_em_k3_F(&ea);
         wo = r & 1u; rx = r >> 1; q = ea.q; cs = ea.cs; o += 3 * n;
-        const float *const ha = hb - 3 * n, *const ho = ha + 6;   /* the last vertex, the b of its backface test */
-        a0 = ha[0]; a1 = ha[1]; a2 = ha[2]; b0 = ha[3]; b1 = ha[4]; b2 = ha[5];
+        const float *const ha = hb - 4 * n, *const ho = ha + 8;   /* the last vertex, the b of its backface test */
+        a0 = ha[0]; a1 = ha[1]; a2 = ha[2]; b0 = ha[4]; b1 = ha[5]; b2 = ha[6];
         d0 = b0 - ho[0]; d1 = b1 - ho[1]; d2 = b2 - ho[2]; e0 = a0 - ho[0]; e1 = a1 - ho[1]; e2 = a2 - ho[2];
         tz = d0 * e1; tz = tz - e0 * d1;
     } else
