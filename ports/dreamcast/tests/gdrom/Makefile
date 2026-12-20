@@ -3,6 +3,8 @@
 #  bench    KOS test ELF build-gdrom/gdbench.elf + GDI (build-snap disc data, this ELF as 1ST_READ.BIN)
 #  runbench boot it in flycast (stock 16 MiB), serial -> build-gdrom/run/serial.txt
 #  hostab   reader A/B over a real AFS pair: REF=deflate AFS NEW=its LZ copy (whole/head/partial reads + page re-reads)
+#  lzenc    the AFS LZ encoder (assets/tools/dclz.c) vs the coldlz.c parsers it must equal, on NEW's streams
+#           (LZENC_STRIDE=k: every k-th stream; 1 = all, ~25 min on the laptop)
 #  lzbench  KOS ELF build-gdrom/lzbench.elf: SH-4 decode cost DEFLATE vs LZ on a real-stream sample (REF AFS);
 #           runlzbench boots it in flycast (EMULATOR timings)
 #  P0 + read-ahead test: GDBFLAGS='-DGDB_P0 -DGDB_IDS=3,4198,1,4199,1842,4723,4217,4229,12,4218' (rebuild obj/gdbench.o)
@@ -73,6 +75,12 @@ $(B)/rf_extract.inc: tests/gdrom/rf_extract.py src/platform/cri_adxf_dc.c
 	python3 $^ $@
 $(B)/host_rf: tests/gdrom/host_rf.c $(B)/rf_extract.inc src/platform/cri_adxf_dc.c src/platform/dc_inflate.c src/platform/dc_lzs.c
 	cc -O2 -Wall -Isrc/platform -I$(B) $< src/platform/cri_adxf_dc.c src/platform/dc_inflate.c src/platform/dc_lzs.c -o $@
+LZENC_STRIDE ?= 16
+lzenc: $(B)/host_lzenc
+	$(B)/host_lzenc $(NEW) $(LZENC_STRIDE)
+$(B)/host_lzenc: tests/gdrom/host_lzenc.c assets/tools/dclz.c src/mem/tools/coldlz.c src/platform/dc_lzs.c
+	@mkdir -p $(B)
+	cc -O2 -Wall -Isrc/platform $< -o $@
 # SH-4 decode cost, DEFLATE vs LZ (sample of REF's streams)
 $(B)/lzbench.bin: tests/gdrom/mk_lzbench.py $(REF)
 	python3 tests/gdrom/mk_lzbench.py $(REF) $@ $${LZB_N:-96}
@@ -89,4 +97,4 @@ FORCE:
 lzbench: $(B)/lzbench.elf
 runlzbench: lzbench
 	OUT=$(B)/run_lzb WALL=$${WALL:-300} TMO=$${TMO:-330} tools/run_flycast.sh $(B)/lzbench.elf $${FIELDS:-36000} "LZB: done"
-.PHONY: host lzafs bench runbench hostab lzbench runlzbench
+.PHONY: host lzafs bench runbench hostab lzenc lzbench runlzbench

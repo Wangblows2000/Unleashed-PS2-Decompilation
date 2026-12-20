@@ -31,7 +31,8 @@ usage: build_dc_afs.py ASSETS_DIR OUT.AFS [--jobs N] [--no-cache] [--dedupe] [--
   (b190 decoder, 0.49x the inflate time), 35.5 MB/s with the fast-path decoder (0.41x; 0.38-0.44 in every
   deflate-ratio class, 0.22 for streams DEFLATE barely compresses). Reader (make -f tests/gdrom/Makefile hostab): all 4783 ids byte-exact vs the
   DEFLATE AFS (afs_equiv), whole + head + partial ADXF reads and 32610 dc_vmem page re-reads (refill_page) identical.
-  Encoder cost: ~0.4 MB/s per job (the optimal parse), paid once per stream (afs_cache).
+  Encoder cost (paid once per stream, afs_cache): ~2.3 MB/s per job on the laptop since 2026-12-20 (assets/tools/dclz.c,
+  same bytes as before; was ~0.4): the 484 MB of distinct streams take ~4 min of CPU, ~2 min with --jobs 2.
 - Each stored entry is compressed when that is smaller: 'DCZ1', u32 raw size, u32 compressed
   size, u32 0, then the stream (entries of <= CHUNK = 64 KiB). A larger entry is 'DCZ2' (below) whose streams each
   inflate to <= CHUNK bytes: inline runs are cut at entry offsets k * CHUNK, shared units at unit offsets k * CHUNK, so

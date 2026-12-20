@@ -3,7 +3,7 @@
 same ids, same segment rows (out_off, raw_len), every stream re-encoded with dczcodec.lz_compress (the packer's
 encoder, verified by the runtime decoder), the packer's raw-vs-compressed rule per entry.
 usage: afs_lz_transcode.py PORT_ROOT REF.AFS OUT.AFS [jobs] [--stats CSV]   (input for make -f tests/gdrom/Makefile hostab;
-~8 min with 3 jobs on the laptop: the encoder is ~0.4 MB/s per job)"""
+~4 min of CPU on the laptop, the encoder ~2.3 MB/s per job)"""
 import multiprocessing, os, struct, sys, zlib, collections
 PORT = sys.argv[1]
 sys.path.insert(0, os.path.join(PORT, 'assets', 'tools'))   # dczcodec of the tree under test
