@@ -270,6 +270,14 @@ static void rf_tc_fill(uint32_t s, uint32_t sa, uint32_t sb, uint32_t raw, const
         if (oo + rl > rtc[s].hi) rtc[s].hi = oo + rl;
     }
 }
+/* Whole read of a DCZ2 entry (inflate_segments, worker): its table is in memory, so when every row fits one slot the
+ * index goes into the cache then (least recently used slot, as a re-read's miss would) and the first re-read of the
+ * entry's pages needs no header read: after a stage load the cache holds the index of the last RF_TCN such entries. */
+static void rf_tc_prefill(uint32_t sa, uint32_t sb, uint32_t raw, const uint8_t *tab, uint32_t ns, uint32_t lz) {
+    uint32_t k, n = 0;
+    for (k = 0; k < ns; k++) n += rd32(tab + 16 * k + 4) != 0;
+    if (n && n <= RF_TCR) rf_tc_fill(rf_tc_slot(sa, sb), sa, sb, raw, tab, ns, 0, raw, lz);
+}
 /* Re-read attribution, printed after the "page re-reads" line (every 32 re-reads): the entries whose pages come back
  * most (AFS id, kind, re-reads, how many of them hit a page re-read before = dropped again, time in disc + inflate).
  * Says which entries a stored-raw build or the ANON keep rule would help. */
@@ -308,6 +316,7 @@ static void rf_top(void) {
     printf("%s\n", b);
 }
 static int refill_page(uint8_t *dst, uint32_t sa, uint32_t sb, uint32_t eoff, uint8_t *t1, uint8_t *t2);
+static mutex_t g_rtc_mtx;                      /* index cache: re-reads (caller thread) vs prefills (worker, trylock) */
 static int adxf_refill(void *dstv, uint32_t sa, uint32_t sb, uint32_t eoff, void *t1v, void *t2v) {
     uint64_t t0 = now_us();
     rfs.n++; rfs.una += (eoff & (RF_PAGE - 1)) != 0;
@@ -318,7 +327,9 @@ static int adxf_refill(void *dstv, uint32_t sa, uint32_t sb, uint32_t eoff, void
                (unsigned long)(rfs.inf_us / 1000));
         rf_top();
     }
+    mutex_lock(&g_rtc_mtx);
     int rc = refill_page(dstv, sa, sb, eoff, t1v, t2v);
+    mutex_unlock(&g_rtc_mtx);
     rf_note(sa, sb >> 30, eoff, (uint32_t)(now_us() - t0));
     return rc;
 }
@@ -443,7 +454,7 @@ static semaphore_t g_wsem;
 static int g_sync_ok;                          /* .bss: cleared by a soft restart, unlike initialised .data */
 static void sync_init(void) {                  /* first ADXF call of a run (boot is single-threaded here) */
     if (g_sync_ok) return;
-    mutex_init(&g_am, MUTEX_TYPE_NORMAL); cond_init(&g_acv); sem_init(&g_wsem, 0);
+    mutex_init(&g_am, MUTEX_TYPE_NORMAL); cond_init(&g_acv); sem_init(&g_wsem, 0); mutex_init(&g_rtc_mtx, MUTEX_TYPE_NORMAL);
     dc_vm_set_refill(adxf_refill);
     g_sync_ok = 1;
 }
@@ -879,6 +890,13 @@ static int inflate_segments(ADXF f, uint8_t *dst, uint32_t lo, uint32_t hi, int 
         }
     }
     slot_drain((ZSRC *)0);                              /* read-ahead of a span never reached, unconsumed chunks */
+#ifdef _arch_dreamcast
+    if (!rc && !lo && hi == f->size_byte && done == hi && !f->skipped && !mutex_trylock(&g_rtc_mtx)) {   /* page index */
+        rf_tc_prefill(f->io->f.lba + f->base_sct, (RF_DCZ2 << 30) | (f->io->f.lba & 0x3FFFFFFFu), f->size_byte, h + 16, ns,
+                      (uint32_t)f->lz);
+        mutex_unlock(&g_rtc_mtx);
+    }
+#endif
 #undef SEG_IN
 #undef SEG
     free(hb_buf);
