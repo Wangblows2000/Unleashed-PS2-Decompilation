@@ -187,13 +187,14 @@ if CXX:
             '  static void* operator new(unsigned n) { void* p = al(n); ((unsigned short*)p)[0] = 0x1234; return p; } };\n'
             'struct D : B { D() { ref = 1; m8 = 0; } };\n'
             'extern "C" void* mk() { return new D; }\n'
-            'extern "C" int nz(int* p) { int v = *p; if (!p) g(p); return v; }\n')
+            'extern "C" int nz(int* p) { int v = *p; if (!p) g(p); return v; }\n'
+            'extern "C" int pw(char* p, unsigned n) { if (p + n < p) return 77003; return 77004; }\n')
         def lt(extra):
             subprocess.run([CXX, '-Os', '-m4-single', '-ml', '-w', '-fno-strict-aliasing', '-fno-store-merging', '-fdump-tree-optimized=' + o + '.lt'] + extra + ['-c', 'lt.cpp', '-o', 'lt.o'], check=True, cwd=tmp)
-            t = open(o + '.lt').read(); return '4660' in t, 'g (' in t
+            t = open(o + '.lt').read(); return '4660' in t, 'g (' in t, 'n.0' not in t
         base_, dec_ = lt([]), lt(gamelink.DECOMP_FLAGS)
-        check('baseline: GCC drops the pre-constructor store of operator new and the null test after a dereference', base_ == (False, False), base_)
-        check('DECOMP_FLAGS: pre-constructor store kept (-fno-lifetime-dse), null test kept (-fno-delete-null-pointer-checks)', dec_ == (True, True), dec_)
+        check('baseline: GCC drops the pre-constructor store of operator new and the null test after a dereference, folds the pointer-wrap test', base_ == (False, False, False), base_)
+        check('DECOMP_FLAGS: pre-constructor store kept (-fno-lifetime-dse), null test kept (-fno-delete-null-pointer-checks), pointer-wrap test kept (-fwrapv-pointer)', dec_ == (True, True, True), dec_)
         for nm_, body in (('a', 'struct I { int p[10]; int f; }; extern "C" I X; inline I* inst() { return &X; } extern "C" int fa() { return inst()->f; }'),
                           ('b', 'struct I { int p[12]; int f; }; extern "C" I Y; inline I* inst() { return &Y; } extern "C" int fb() { return inst()->f; }')):
             open(os.path.join(tmp, nm_ + '.cpp'), 'w').write(body)
@@ -1325,6 +1326,45 @@ if os.path.exists(os.path.join(PORT, '..', '..', 'orig', 'SLUS_218.46')):
               [l for l in r.stdout.splitlines() if 'MISSING' in l][:8])
     else: print('info void-ret: no linked build here, SH-4 r0 check skipped')
 else: print('info void-ret: orig/SLUS_218.46 missing, section 22 skipped')
+
+# 23. decomp data symbols as absolute-address accesses (tools/gamelink.py dsym_abs). GCC assumes two distinct
+# declarations never overlap, but D_ symbols are carved out of larger original objects (D_00872C90[8] IS D_00872C98)
+# and no option turns that assumption off; `const`-declared ones are also cached across calls.
+da = gamelink.dsym_abs
+t23, n23 = da('extern "C" {\nextern s32 D_0076062C[]; extern s32 D_00760630[];\nextern s32 D_0076062C[];\n'
+              'extern void D_000E2FD0(void); extern u32 D_10000000; extern u8 D_00872C98, D_00872C99;\n'
+              'u32 D_00880000 = 1; void* tbl[] = { &D_00760630 };\n'
+              'int f() { static int D_00890000; extern u8 D_008A0000; return D_00890000 + D_008A0000 + D_0076062C[1]; }\n}\n')
+check('dsym_abs: data symbols rewritten after each extern declaration (redeclaration re-armed), code / hardware addresses, '
+      'the unit\'s own definition and a local static left alone',
+      n23 == 5 and t23.count('#define D_0076062C (*(__typeof__(D_0076062C) *)0x0076062Cu)') == 2
+      and t23.count('#undef D_0076062C') == 2 and '#define D_00872C99' in t23 and '#define D_008A0000' in t23
+      and not any(f'#define {x}' in t23 for x in ('D_000E2FD0', 'D_10000000', 'D_00880000', 'D_00890000')), (n23, t23))
+check('dsym_abs: a unit without extern data declarations is returned unchanged',
+      da('int f(int a) { return a + 1; }\n') == ('int f(int a) { return a + 1; }\n', 0)
+      and da('#define X extern u8 D_00872C98;\nX\nint g() { return D_00872C98; }\n')[1] == 0)
+if CXX:
+    tmp = tempfile.mkdtemp()
+    try:
+        srcs = ('typedef int s32; typedef unsigned char u8;\nextern "C" { void h(int);\nextern s32 D_0076062C[]; extern s32 D_00760630[]; '
+                'extern const s32 D_00700000; extern u8 D_00760900[0x10]; struct G { char pad[0xC]; s32 c; }; extern G D_00760700;\n'
+                'int al(int i) { D_00760630[0] = 1; D_0076062C[i] = 2; return D_00760630[0] + 91000; }\n'
+                'int cs() { int a = D_00700000; h(2); return a + D_00700000 + 5; }\n'
+                'void* tbl[] = { &D_00760700, D_00760900, D_0076062C + 2 };\n'
+                'int mm() { return D_00760700.c + sizeof(D_00760900); }\n}\n')
+        def al(txt, tag):
+            open(os.path.join(tmp, tag + '.cpp'), 'w').write(txt)
+            subprocess.run([CXX, '-Os', '-m4-single', '-ml', '-w', '-fno-strict-aliasing', '-fdump-tree-optimized=' + os.path.join(tmp, tag + '.opt')]
+                           + gamelink.DECOMP_FLAGS + ['-S', tag + '.cpp', '-o', tag + '.s'], check=True, cwd=tmp)
+            o_ = open(os.path.join(tmp, tag + '.opt')).read(); a_ = open(os.path.join(tmp, tag + '.s')).read()
+            return 'return 91001' in o_, '* 2' in o_, a_
+        b0, b1, _ = al(srcs, 'base'); r0, r1, ra = al(da(srcs)[0], 'abs')
+        check('baseline: GCC forwards a store past an overlapping symbol and caches a const-declared symbol across a call', b0 and b1, (b0, b1))
+        check('dsym_abs: the load after the overlapping store and the second const load are kept', not r0 and not r1, (r0, r1))
+        check('dsym_abs: static initialisers keep the addresses (0x760700, 0x760900, 0x760634), no D_ symbol left undefined',
+              all(f'.long\t{v}' in ra for v in (0x760700, 0x760900, 0x760634)) and '_D_00' not in ra, [l for l in ra.splitlines() if 'long' in l][:8])
+    finally:
+        shutil.rmtree(tmp)
 
 print(f'{len(FAILS)} failures')
 sys.exit(1 if FAILS else 0)
