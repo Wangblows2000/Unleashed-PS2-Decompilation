@@ -248,7 +248,9 @@ typedef struct {
     uint32_t *cdat;
     pvr_ptr_t vram; uint32_t vbytes, vfp, vstamp; int32_t vtoff;
     uint16_t vhead;                          /* views of this upload: first view index + 1 (0: none), chained by unext */
+    uint32_t cfp;                            /* fingerprint of cdat (clut_fp; in the struct's tail padding) */
 } upl_t;
+_Static_assert(sizeof(upl_t) == 72, "upl_t: cfp in the tail padding");
 typedef struct {
     int16_t upl; uint16_t px, py, w, h; uint8_t psm, tw, th, state, alpha, pal, baked, pinned, borrow;
     uint8_t amin; uint16_t amask;            /* lowest texel alpha level (pvrtex.h FL_AMIN); PAL4: used indices (0 unknown) */
@@ -775,6 +777,29 @@ static uint32_t rec_fpm(const pvtx_rec_t *R, const uint8_t *d, uint32_t idx) {
     fpm[h].ba = ba; fpm[h].check = ictx.check; fpm[h].idx = idx; fpm[h].fp = fp;
     return fp;
 }
+/* cfm: the same for a CLUT record's entries (all of them: at most 1 KiB), so the identical re-upload of a CLUT (the
+ * game re-sends every CLUT each frame) compares fingerprints, as it does for the texture record, instead of reading
+ * the entries from the leaf and comparing them with the upload's copy: the entries are native data of the leaf like
+ * the texture's, trusted the same way, under the stub check of this transfer's identification (b190p Dragon Road:
+ * a 1 KiB peek, copy and compare per 256-colour CLUT re-upload).  Separate table: fpm is full with texture records.
+ * A miss hashes the entries (inl_attach: its copy; inl_same: read from the leaf). */
+#define CFM_N 256u
+static struct { uintptr_t ba; uint32_t check, fp, idx; } cfm[CFM_N];
+static inline uint32_t clut_fp(const void *e, uint32_t n) { const uint64_t h = pvr_hash(e, n); return (uint32_t)h ^ (uint32_t)(h >> 32); }
+static inline unsigned cfm_slot(uint32_t idx) { const uintptr_t ba = (uintptr_t)ictx.ba; return (unsigned)((ba >> 5) ^ (ba >> 12) ^ (idx * 0x9E37u)) & (CFM_N - 1); }
+static void cfm_put(uint32_t idx, uint32_t fp) {
+    const unsigned h = cfm_slot(idx);
+    cfm[h].ba = (uintptr_t)ictx.ba; cfm[h].check = ictx.check; cfm[h].idx = idx; cfm[h].fp = fp;
+}
+/* e: the record's entries when the caller has them (n bytes), else NULL: read from the leaf at d */
+static uint32_t clut_fpm(const uint8_t *d, uint32_t n, uint32_t idx, const void *e) {
+    const unsigned h = cfm_slot(idx);
+    if (cfm[h].ba == (uintptr_t)ictx.ba && cfm[h].check == ictx.check && cfm[h].idx == idx) return cfm[h].fp;
+    uint32_t c[256];
+    const uint32_t fp = clut_fp(e ? e : lget((uint8_t *)c, d, n), n);
+    cfm_put(idx, fp);
+    return fp;
+}
 /* An identified transfer becomes upload U: records copied, CLUT entries copied, texture data in VRAM (parked or loaded). */
 static void inl_attach(upl_t *U, const pvn_blk_t *B, const uint8_t *ba, uint32_t i, uint32_t j) {
     const pvtx_rec_t *rec = (const pvtx_rec_t *)(B + 1);
@@ -788,7 +813,7 @@ static void inl_attach(upl_t *U, const pvn_blk_t *B, const uint8_t *ba, uint32_t
         const pvtx_rec_t *R = &U->r0[k];
         const uint8_t *d = ba + R->off;                  /* record data in the leaf */
         if (R->kind == PVTX_CLUT && !U->cdat && R->fmt && R->fmt <= 256) {
-            if ((U->cdat = malloc(R->fmt * 4))) lrdw(U->cdat, d, R->fmt * 4);
+            if ((U->cdat = malloc(R->fmt * 4))) { lrdw(U->cdat, d, R->fmt * 4); U->cfp = clut_fpm(d, R->fmt * 4, i + k, U->cdat); }
             else TS.inl_fail++;
         } else if (R->kind == PVTX_TEX && !U->vram) {
             uint32_t fp = rec_fpm(R, d, i + k);
@@ -806,8 +831,8 @@ static void inl_attach(upl_t *U, const pvn_blk_t *B, const uint8_t *ba, uint32_t
     TS.inl++; TS.inl_bytes += U->bytes; TS.inl_ns += DC_STAT_NS() - t0;
 }
 /* Would inl_attach turn the identified records into exactly what upload O holds? Same records, the CLUT entries it
- * would copy equal to O's copy, and its texture record = O's VRAM record with the same data fingerprint (park_take's
- * test). Anything O lacks (a failed copy or load) -> no: the normal path retries it. */
+ * would copy equal to O's copy (by fingerprint: cfm), and its texture record = O's VRAM record with the same data
+ * fingerprint (park_take's test). Anything O lacks (a failed copy or load) -> no: the normal path retries it. */
 static int inl_same(const upl_t *O, const pvn_blk_t *B, const uint8_t *ba, uint32_t i, uint32_t j) {
     const pvtx_rec_t *rec = (const pvtx_rec_t *)(B + 1);
     const uint32_t nr = j - i > 2 ? 2 : j - i;
@@ -817,10 +842,8 @@ static int inl_same(const upl_t *O, const pvn_blk_t *B, const uint8_t *ba, uint3
         const pvtx_rec_t *R = &O->r0[k];
         const uint8_t *d = ba + R->off;
         if (R->kind == PVTX_CLUT && !clut && R->fmt && R->fmt <= 256) {
-            uint32_t c[256];
             clut = 1;
-            if (!O->cdat) return 0;
-            if (memcmp(lget((uint8_t *)c, d, R->fmt * 4), O->cdat, R->fmt * 4)) return 0;
+            if (!O->cdat || clut_fpm(d, R->fmt * 4, i + k, NULL) != O->cfp) return 0;
         } else if (R->kind == PVTX_TEX && !tex) {
             tex = 1;
             if (!O->vram || O->vk != k || rec_fpm(R, d, i + k) != O->vfp) return 0;
