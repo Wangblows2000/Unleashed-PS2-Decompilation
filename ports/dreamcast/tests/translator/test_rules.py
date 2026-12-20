@@ -1484,5 +1484,145 @@ if os.path.exists(os.path.join(PORT, '..', '..', 'orig', 'SLUS_218.46')):
     dp_ = [hex(b) for b in pb if src_(b).startswith('src/') and not src_(b).startswith('src/asm/')]
     check('mwsem poll: no decomp-sourced function has one (the plugin needs no polling rewrite)', not dp_, dp_)
 
+# 25. mw_vtables.py entry mapping (ABI audit 2026-12-20 F1-grindpath): a single-function unit names its entry by
+# `// SYMBOL:`, by the `/* X was func_ADDR */` trailer or by its file stem; a unit that also defines operator new had
+# two global MW functions and no row at all -> no __vt__54boost_detail_sp_counted_impl_p_Message_MsgHitGrindPath, so
+# its counted block kept the abstract base vptr 0x84A720 (dispose slot 0: exit at the first grind rail).
+import mw_vtables
+tg = mw_vtables.targets('/x/gameplay/Message_MsgHitGrindPath_MakeSharedPtr_00232960.cpp',
+                        '/* Message_MsgHitGrindPath_MakeSharedPtr was func_00232960 (address 0x00232960) */\n')
+check('mw_vtables targets: file stem / renaming trailer name the entry',
+      tg.get('Message_MsgHitGrindPath_MakeSharedPtr') == 0x232960 and tg.get('func_00232960') == 0x232960, tg)
+vtrows = dict(l.split(',') for l in open(os.path.join(PORT, 'src', 'game', 'mw_vtables.csv')).read().splitlines()[1:])
+check('mw_vtables.csv: grind-path counted block, CObjNutsBattle, SQStream rows present',
+      vtrows.get('__vt__54boost_detail_sp_counted_impl_p_Message_MsgHitGrindPath') == '0x00850B00'
+      and vtrows.get('__vt__14CObjNutsBattle') == '0x00853C40' and vtrows.get('__vt__8SQStream') == '0x0084B240')
+if os.path.exists(os.path.join(PORT, '..', '..', 'tools', 'local', 'wibo')) and os.path.exists(os.path.join(PORT, '..', '..', 'orig', 'SLUS_218.46')):
+    _, rows_ = mw_vtables.one(os.path.join(PORT, '..', '..', 'src', 'gameplay', 'Message_MsgHitGrindPath_MakeSharedPtr_00232960.cpp'))
+    check('mw_vtables: the grind-path unit resolves its counted-block vtable 0x850B00 (MW compile)',
+          isinstance(rows_, list) and ('__vt__54boost_detail_sp_counted_impl_p_Message_MsgHitGrindPath', 0x850B00) in [(r[0], r[1]) for r in rows_], rows_)
+else: print('info mw_vtables MW compile: tools/local/wibo or orig/SLUS_218.46 missing, skipped')
+
+# 26. mwabi diagnostics -> gamelink (tools/gamelink.py mwabi_bad): a polymorphic constructor without its vtable store
+# (no mw_vtables.csv row, or an MI embedded vtable that does not check out) fails the unit (bin2asm fallback);
+# destructor findings and implicit constructors of classes built only as a base subobject (Bv under SquirrelObject in
+# s81_func_001F4A20: the derived constructor stores its own vptr) do not. tools/audit/mwabi_audit.py: 0 linked.
+tmp = tempfile.mkdtemp()
+try:
+    o = os.path.join(tmp, 'u.cpp')
+    open(o + '.diag', 'w').write('mwabi: NO_VTABLE_ADDR __vt__4Dtor (destructor) at x.cpp:3\n'
+                                 'mwabi: NO_VTABLE_ADDR __vt__2Bv (implicit base constructor) at x.cpp:15\n')
+    ok1 = gamelink.mwabi_bad(o) is None
+    open(o + '.diag', 'a').write('mwabi: NO_VTABLE_ADDR __vt__1X (constructor) at x.cpp:9\n')
+    e1 = gamelink.mwabi_bad(o)
+    open(o + '.diag', 'w').write('mwabi: MI_VTABLE_MISMATCH E base B word 11 of 0x008546D0 (implicit constructor) at x.cpp:4: x\n')
+    e2 = gamelink.mwabi_bad(o)
+    check('gamelink mwabi_bad: constructor findings fail the unit, destructor / base-only implicit ones do not',
+          ok1 and e1 and '__vt__1X (constructor)' in e1 and e2 and 'MI_VTABLE_MISMATCH' in e2, (ok1, e1, e2))
+finally:
+    shutil.rmtree(tmp)
+
+# 27. MI secondary vptr stores (tools/mwabi.py vt_stores; ABI audit 2026-12-20 F2): MWCC constructors / destructors
+# store the vptr of every further polymorphic base subobject (its embedded vtable VT + 4k), not only the primary one.
+# TResult 0x33AF70 `sw 0x854700,0x48(s1)` (else CMessageActor keeps 0x84AF40: slot 2 = `return 0`, the message
+# manager drops every result-screen message); MAutoSave 0x481CB8 0x85A740 @+0x34. Each embedded vtable is checked in
+# the original image ({RTTI of the class, negative offset}); a stand-in base with too few virtuals is reported.
+if os.path.exists(vpy) and os.path.exists(os.path.join(PORT, '..', '..', 'orig', 'SLUS_218.46')):
+    tmp = tempfile.mkdtemp()
+    try:
+        real = os.path.join(PORT, '..', '..', 'src'); dst = os.path.join(tmp, 'o.cpp'); csv0 = os.path.join(PORT, 'src', 'game', 'mw_vtables.csv')
+        for rel, want in (('gameplay/TResult_Construct_0033AED0.cpp', '__mwvp = (void*)0x008546D0u; ((CC_CMessageActor*)this)->__mwvp = (void*)0x00854700u;'),
+                          ('gameplay/MAutoSave_Construct_00481C80.cpp', '__mwvp = (void*)0x0085A6F0u; ((CC_CMessageActor*)this)->__mwvp = (void*)0x0085A740u;')):
+            r = subprocess.run([vpy, os.path.join(PORT, 'tools', 'mwabi.py'), os.path.join(real, rel), dst, f'--vtables={csv0}'], capture_output=True, text=True)
+            check(f'mwabi MI vptr: {rel} stores the primary and the embedded vtable', r.returncode == 0 and want in open(dst).read(), r.stderr.strip()[-300:])
+        # synthetic classes on TResult's real vtable: 10 primary slots -> CMessageActor table at word 12 (checks out);
+        # a primary base with 9 virtuals puts it at word 11 (a slot word): reported, no store
+        src = os.path.join(tmp, 'mi2.cpp'); csv = os.path.join(tmp, 'vt.csv')
+        open(csv, 'w').write('class_symbol,vtable_address\n__vt__1D,0x008546D0\n__vt__1E,0x008546D0\n__vt__1F,0x008546D0\n')
+        v10 = ''.join(f'virtual void a{i}(); ' for i in range(10)); v9 = ''.join(f'virtual void a{i}(); ' for i in range(9))
+        open(src, 'w').write(
+            f'struct A {{ char pad[0x1C]; {v10}}};\nstruct A9 {{ char pad[0x1C]; {v9}}};\n'
+            'struct B { char pad[0x28]; virtual void b0(); };\n'
+            'struct D : A, B { D(); ~D(); };\nD::D() {}\nD::~D() {}\n'
+            'struct E : A9, B { E(); };\nE::E() {}\n'
+            'struct F : A, B { virtual void f0(); };\nvoid *mk_f() { return new F(); }\n'
+            + ''.join(f'void A::a{i}() {{}} ' for i in range(10)) + ''.join(f'void A9::a{i}() {{}} ' for i in range(9))
+            + 'void B::b0() {} void F::f0() {}\n')
+        r = subprocess.run([vpy, os.path.join(PORT, 'tools', 'mwabi.py'), src, dst, f'--vtables={csv}'], capture_output=True, text=True)
+        out = open(dst).read() if r.returncode == 0 else ''
+        check('mwabi MI vptr: ctor, dtor and implicit ctor store B at 0x854700; a mis-declared primary base is reported, not stored',
+              out.count('((B*)this)->__mwvp = (void*)0x00854700u;') == 3 and '0x008546FCu' not in out
+              and 'MI_VTABLE_MISMATCH E base B word 11' in r.stderr, r.stderr.strip()[-400:])
+        if shutil.which('g++') and out:
+            main = dst + '.main.cpp'
+            open(main, 'w').write(out + '\n#include <cstdio>\n#include <cstdint>\n'
+                'extern "C" void dc_mw_null_slot(const void *, const void *, int, const char *) {}\n'
+                'int main() { D d; F *f = (F *)mk_f(); printf("%x %x %x %x\\n", (unsigned)(uintptr_t)((A *)&d)->__mwvp, (unsigned)(uintptr_t)((B *)&d)->__mwvp,'
+                ' (unsigned)(uintptr_t)((A *)f)->__mwvp, (unsigned)(uintptr_t)((B *)f)->__mwvp); return 0; }\n')
+            exe = os.path.join(tmp, 'mi2')
+            c = subprocess.run(['g++', '-w', '-o', exe, main], capture_output=True, text=True)
+            run = subprocess.run([exe], capture_output=True, text=True).stdout.split() if c.returncode == 0 else []
+            check('mwabi MI vptr: host run (D(), new F()) leaves both subobjects on the MW vtables', run == ['8546d0', '854700'] * 2,
+                  run or c.stderr.strip()[-300:])
+    finally:
+        shutil.rmtree(tmp)
+else: print('info mwabi MI vptr: libclang or orig/SLUS_218.46 missing, section 27 skipped')
+
+# 28. long64() contexts (ABI audit 2026-12-20 F1-long-cast-refcount): MW `long` is 64-bit wherever it names storage or
+# a value -- pointer / reference targets, casts, sizeof, for-statement declarations -- and stays 32-bit only as a
+# by-value parameter or return declarator. `*(long*)c = 1; *(long*)(c + 8) = 1;` (boost refcounts, original `sd`)
+# compiled to two 32-bit stores before: the high words stayed heap garbage and the counts never reached 0.
+src26 = ('long g; long f(long a, unsigned long *b, long &c);\n'
+         'void h(char *c, void *p, int x) { *(long*)c = 1; *(long*)(c + 8) = 1; g = (long)x + sizeof(long);\n'
+         '  for (unsigned long i = 0; i < 3; i++) {} long v = static_cast<long>(x); void (*fp)(long) = 0;\n'
+         '  if ((unsigned long)x >= 0x80) {} }\n'
+         'static inline long k(long n) { return (long)n; }\n')
+out26, n26 = gamelink.long64(src26)
+exp26 = ('s64 g; long f(long a, u64 *b, s64 &c);\n'
+         'void h(char *c, void *p, int x) { *(s64*)c = 1; *(s64*)(c + 8) = 1; g = (s64)x + sizeof(s64);\n'
+         '  for (u64 i = 0; i < 3; i++) {} s64 v = static_cast<s64>(x); void (*fp)(long) = 0;\n'
+         '  if ((u64)x >= 0x80) {} }\n'
+         'static inline long k(long n) { return (s64)n; }\n')
+check('long64: pointers, casts, sizeof, for declarations 64-bit; by-value parameters / returns 32-bit', out26 == exp26, out26)
+for rel in ('gameplay/SharedPtr_ConstructFromRawPtr_B_0033ED40.cpp', 'twins/SharedPtr_ConstructFromRawPtr_0040D3B0.cpp',
+            'twins/SharedPtr_ConstructFromRawPtr_C_00215E40.cpp', 'twins/t_SLUS_218_func_00481080.cpp',
+            'twins/t_SLUS_218_func_004828A0.cpp', 'gameplay/s53_func_00525660.cpp'):
+    t26, _ = gamelink.long64(open(os.path.join(PORT, '..', '..', 'src', rel), errors='replace').read())
+    check(f'long64: {rel} keeps no 32-bit long cast / pointer', not re.search(r'\(\s*(?:unsigned\s+)?long\s*\*?\s*\)', t26)
+          and '*(s64*)c = 1' in t26 if 'SharedPtr' in rel or 't_SLUS' in rel else not re.search(r'\(\s*long\s*\)', t26))
+
+# 29. 64-bit integer argument widths (tools/abiwidth.py; ABI audit 2026-12-20 F1-u64-mask-1FF660): a native definition
+# `u64* func_001FF660(u64* p, u64 m)` reads m from r5:r6; translated callers pass a1 by the argmask row (not wide ->
+# one slot), decomp callers by their own declaration (`s32`). gamelink makes the row's wide column the native
+# definition's (eff_row) and fails the link on a declaration whose widths differ (decl_def_mismatches).
+import abiwidth
+r27 = abiwidth.regs('u64*', 'u64* p, u64 m')
+check('abiwidth regs: pointer -> a0 i, u64 -> a1 L; floats skipped; aggregate return takes a0',
+      r27 == [('a0', 'i'), ('a1', 'L')] and abiwidth.regs('void', 'f32 x, s64 y, int z') == [('a0', 'L'), ('a1', 'i')]
+      and abiwidth.regs('CVec', 'int a') == [('a0', 'i'), ('a1', 'i')] and abiwidth.regs('void', 'Foo f') is None, r27)
+check('abiwidth eff_row: `2 0 0 -` + u64 a1 -> a1; agreeing rows unchanged; a wide row of a 32-bit definition narrowed',
+      abiwidth.eff_row(['func_001FF660', '2', '0', '0', '-'], r27) == 'a1'
+      and abiwidth.eff_row(['f', '2', '0', '0', 'a1'], r27) is None
+      and abiwidth.eff_row(['f', '2', '0', '0', 'a1'], [('a0', 'i'), ('a1', 'i')]) == '-')
+tmp = tempfile.mkdtemp()
+try:
+    for n, t in (('def.cpp', 'extern "C" u64* func_001FF660(u64* p, u64 m) { return p; }\n'),
+                 ('bad.cpp', 'extern "C" void func_001FF660(void* p, s32 v);\nvoid g(void *p) { func_001FF660(p, 0); }\n'),
+                 ('good.cpp', 'extern "C" u64* func_001FF660(u64* p, u64 m);\n')):
+        open(os.path.join(tmp, n), 'w').write(t)
+    us = [(os.path.join(tmp, n), None) for n in ('def.cpp', 'bad.cpp', 'good.cpp')]
+    mm27 = abiwidth.decl_def_mismatches(us, {'func_001FF660': us[0]})
+    check('abiwidth decl_def_mismatches: the s32 declaration of a u64 definition is reported, the u64 one is not',
+          [(os.path.basename(u[0]), n, g, a, b) for u, n, g, a, b in mm27] == [('bad.cpp', 'func_001FF660', 'a1', 'i', 'L')], mm27)
+finally:
+    shutil.rmtree(tmp)
+fb27 = {int(l.split()[0], 16) for l in open(os.path.join(PORT, 'src', 'game', 'force_bin.txt')) if l.strip() and not l.startswith('#')}
+check('force_bin.txt: func_001FF660 translated from the binary (callers declare s32, row a1 narrow)', 0x1FF660 in fb27)
+ul27 = os.path.join(PORT, 'build', 'game', 'units.list')
+if os.path.exists(ul27):
+    r = subprocess.run([sys.executable, os.path.join(PORT, 'tools', 'abiwidth.py'), ul27], capture_output=True, text=True)
+    check('abiwidth: the linked build has no declaration / definition width mismatch', r.returncode == 0, r.stdout.strip()[-400:])
+else: print('info abiwidth: no linked build here, units.list check skipped')
+
 print(f'{len(FAILS)} failures')
 sys.exit(1 if FAILS else 0)

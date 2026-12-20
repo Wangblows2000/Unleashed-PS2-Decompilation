@@ -6,6 +6,7 @@ SDK refs -> src/game/sdk_map.txt aliases; anything unresolved -> trap stub (repo
 import os, re, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import mwmangle
+import abiwidth
 HERE = os.path.dirname(os.path.abspath(__file__)); PORT = os.path.dirname(HERE); REPO = os.path.dirname(os.path.dirname(PORT))
 SRC = os.path.join(REPO, 'src'); OUT = os.path.join(PORT, 'build', 'game')
 # Keys, stamps and caches spell paths relative to REPO, so a tree seeded with another tree's build/ (deck.sh DECK_TREE,
@@ -111,20 +112,45 @@ M2C_FLAGS = ['-fno-math-errno', '-mno-ieee', '-fno-caller-saves', '-fira-loop-pr
 W64 = ((re.compile(r'\bunsigned\s+long\s+long(?:\s+int)?\b'), 'u64'), (re.compile(r'\b(?:signed\s+)?long\s+long(?:\s+int)?\b'), 's64'),
        (re.compile(r'\b(?<!long )double\b'), 'f64'))
 # MWCC PS2 `long` is 64-bit, 8-aligned (measured with the matched compiler: sizeof(long) = 8, {long; long; int} = 0x18,
-# long++ = ld/daddiu/sd; boost sp_counted_base: use @0, weak @8, vptr @0x10); GCC SH-4 long is 32-bit. Storage
-# (members, globals, locals: paren depth 0, not a function declarator) -> s64/u64. Parameters and return types stay
+# long++ = ld/daddiu/sd; boost sp_counted_base: use @0, weak @8, vptr @0x10); GCC SH-4 long is 32-bit. Every `long` that
+# names storage or a value of the program -> s64/u64: members, globals, locals (for / if / while declarations
+# included), pointer and reference targets anywhere (`long*` parameters, `(long*)p`, `long&`), casts (`(long)x`,
+# `static_cast<long>`), sizeof / alignof / decltype operands. Only BY-VALUE parameter and return declarators stay
 # 32-bit: MW passes/returns a long in ONE register, the slot an int uses (per-file prototypes mix long and int), while
 # GCC would give s64 two slots and shift every later argument (func_00288120(self, d, long a2, ...) regression).
+# Casts and pointers used to stay 32-bit as well (every token inside parentheses was skipped): boost refcount stores
+# `*(long*)c = 1; *(long*)(c + 8) = 1;` (0x33ED40, 0x40D3B0, 0x215E40, 0x481080, 0x4828A0; original `sd`) left the high
+# words of use_count_ / weak_count_ as heap garbage -> counts never reach 0 (ABI audit 2026-12-20 F1-long-cast-refcount).
 LONG_RX = re.compile(r'\b(unsigned\s+|signed\s+)?long(?:\s+int)?\b(?!\s+(?:long|double)\b)')
 FNDECL_RX = re.compile(r'[\s*&]*(?:[A-Za-z_][\w:~]*\s*)\(')
+LONG_STMT_KW = {'sizeof', 'alignof', '__alignof__', '_Alignof', 'decltype', 'typeof', '__typeof__', 'for', 'if', 'while', 'switch'}
+LONG_EXPR_KW = {'return', 'case', 'else', 'do', 'throw', 'new', 'delete', 'sizeof', 'alignof', '__alignof__', '_Alignof'}
+def long_kind(clean, m, depth, opens):
+    """How long64() treats one `long` token: 'ret' / 'param' (by-value declarators: stay 32-bit), 'template' (a
+    template argument other than a cast's: left alone), else the 64-bit context ('storage', 'ptr', 'cast', 'stmt')."""
+    s, e = m.start(), m.end()
+    if re.match(r'\s*[*&]', clean[e:e + 8]): return 'ptr'
+    before = clean[max(0, s - 40):s]
+    if re.search(r'_cast\s*<\s*$', before): return 'cast'
+    if re.search(r'<\s*$', before): return 'template'
+    if depth[s] == 0: return 'ret' if FNDECL_RX.match(clean, e) else 'storage'
+    op = opens[s]                                   # innermost unclosed '(' before the token
+    pm = re.search(r'([A-Za-z_@][\w@]*|[)\]>])\s*$', clean[max(0, op - 40):op])   # @: family template names
+    prev = pm.group(1) if pm else ''
+    if prev in LONG_STMT_KW: return 'stmt'
+    fn = bool(prev) and prev not in LONG_EXPR_KW    # `f(long a)`, `(*fp)(long)`, `g<T>(long)`: a parameter list
+    if not fn and not clean[op + 1:s].strip() and re.match(r'\s*\)', clean[e:e + 8]): return 'cast'   # `(long)x`
+    return 'param' if fn else 'stmt'
 def long64(txt):
     clean = re.sub(r'/\*.*?\*/|//[^\n]*|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'', lambda m: ' ' * len(m.group(0)), txt, flags=re.S)
-    depth = [0] * (len(clean) + 1); d = 0
+    depth = [0] * (len(clean) + 1); opens = [-1] * (len(clean) + 1); d = 0; st = []
     for i, c in enumerate(clean):
-        depth[i] = d; d += (c == '(') - (c == ')')
+        depth[i] = d; opens[i] = st[-1] if st else -1
+        if c == '(': d += 1; st.append(i)
+        elif c == ')': d -= 1; st and st.pop()
     out = []; last = 0; n = 0
     for m in LONG_RX.finditer(clean):
-        if depth[m.start()] != 0 or clean[m.start() - 1:m.start()] == '<' or FNDECL_RX.match(clean, m.end()): continue
+        if long_kind(clean, m, depth, opens) in ('ret', 'param', 'template'): continue
         out.append(txt[last:m.start()]); out.append('u64' if m.group(1) and m.group(1).startswith('unsigned') else 's64')
         last = m.end(); n += 1
     out.append(txt[last:])
@@ -594,7 +620,7 @@ def rewrite_stamp():
     with _RW_LOCK:   # compile workers call it concurrently: one writer
       if _RW[0] is None:
         import inspect, hashlib
-        fpf = lambda root: hashlib.sha1((inspect.getsource(hw_rewrite) + inspect.getsource(long64) + inspect.getsource(tailpad) + inspect.getsource(reclayout) + inspect.getsource(dsym_abs) + RL_PACKED.pattern + RL_PRAGMA.pattern + RL_ZFIELD.pattern + RL_LDBL.pattern + RL_EAI.pattern + RL_ENUM.pattern + inspect.getsource(tp_bases) + TP_HEAD.pattern + repr([rx.pattern for rx, _ in W64]) + SYNC_RE + repr([_rp(f, root) for f in FLAGS + DECOMP_FLAGS + M2C_FLAGS])).encode()).hexdigest()
+        fpf = lambda root: hashlib.sha1((inspect.getsource(hw_rewrite) + inspect.getsource(long64) + inspect.getsource(long_kind) + inspect.getsource(tailpad) + inspect.getsource(reclayout) + inspect.getsource(dsym_abs) + RL_PACKED.pattern + RL_PRAGMA.pattern + RL_ZFIELD.pattern + RL_LDBL.pattern + RL_EAI.pattern + RL_ENUM.pattern + inspect.getsource(tp_bases) + TP_HEAD.pattern + repr([rx.pattern for rx, _ in W64]) + SYNC_RE + repr([_rp(f, root) for f in FLAGS + DECOMP_FLAGS + M2C_FLAGS])).encode()).hexdigest()
         _stamp_write(REWRITE_STAMP, fpf)
         _RW[0] = REWRITE_STAMP
       return _RW[0]
@@ -734,8 +760,9 @@ def compile_one(path, inst, addr=None):
         if ma >= max(m for m in dm if m is not None): put_text(vt_src + '.mwkey', mwabi_key(path, defs))
     vt_new = vt_slice_changed(path, vt_src) if vt_src else None   # None: slice unchanged; else the new key to record
     if vt_new is None and om is not None and om >= max(m for m in (mtime(d, d != path) for d in deps) if m is not None) \
-            and os.path.exists(obj + '.o2') == o2:
+            and os.path.exists(obj + '.o2') == o2 and (not vt_src or os.path.exists(vt_src + '.diag')):
         stat_add('cache: object up to date')
+        if vt_src and (bad := mwabi_bad(vt_src)): return None, bad
     else:
         os.makedirs(os.path.dirname(obj), exist_ok=True)
         src = path
@@ -756,7 +783,7 @@ def compile_one(path, inst, addr=None):
             # Content key (<out>.mwkey): source bytes, mwabi.py, its arguments; a synced or checked-out source with
             # a new mtime but the same bytes keeps the output (Deck w0: 9,562 mwabi runs on a seeded tree).
             mk = mwabi_key(path, defs); mko = open(src + '.mwkey').read() if os.path.exists(src + '.mwkey') else None
-            if vt_new is None and mko == mk and os.path.exists(src):
+            if vt_new is None and mko == mk and os.path.exists(src) and os.path.exists(src + '.diag'):
                 stat_add('cache: mwabi output')
             else:
                 t = time.time()
@@ -767,9 +794,11 @@ def compile_one(path, inst, addr=None):
                 if os.path.exists(src) and open(src, 'rb').read() == open(src + '.new', 'rb').read():
                     os.remove(src + '.new'); stat_add('cache: mwabi output unchanged')
                 else: os.replace(src + '.new', src)
+                put_text(src + '.diag', ''.join(l + '\n' for l in r.stderr.splitlines() if l.startswith('mwabi: ')))
                 put_text(src + '.mwkey', mk)
             if vt_new is not None:   # record the slice only once the output matches it (an interrupted run re-checks)
                 with open(src + '.vtkey', 'w') as fh: fh.write(vt_new)
+            if (bad := mwabi_bad(src)): return None, bad
         txt = open(src, errors='replace').read()
         # translation-derived asm_c (src/game/asm_c/m2c_*: mips2c output, hand-tightened and m2cdiff-proven) compiles
         # exactly like a translation: no decomp rewrites, mips2c flags (build-xlate/REVIEW.md B57-C)
@@ -962,6 +991,18 @@ def unit_key(cmd, text, root=''):
         h.update(_kpart(('inc', root) + tuple(names), lambda: _files_sha([os.path.join(d, n) for n in names for d in INC_DIRS], root)).encode())
     if forced: h.update(_files_sha(forced, root).encode())
     return h.hexdigest()
+def mwabi_bad(out):
+    """mwabi diagnostics (<out>.diag) that make the GCC object wrong: a constructor (user-declared or injected implicit)
+    of a polymorphic class without its MW vtable address (mw_vtables.csv row), or an embedded MI vtable that does not
+    check out in the original image (stand-in base with too few virtuals). The object would construct with the base
+    class's vptr (F1-grindpath 0x232960: abstract sp_counted_base dispose slot 0 -> exit at the first grind rail).
+    -> error text (the unit fails: one-function units are translated from the binary instead), or None.
+    Destructor-only diagnostics, and implicit constructors of classes constructed here only as a base subobject (the
+    derived constructor stores its own vptr: Bv under SquirrelObject), do not fail the unit."""
+    try: d = open(out + '.diag').read().splitlines()
+    except OSError: return None
+    bad = [l for l in d if l.startswith(('mwabi: NO_VTABLE_ADDR', 'mwabi: MI_VTABLE_MISMATCH')) and re.search(r'\((?:implicit )?constructor\)', l)]
+    return f'{bad[0][7:].split(" at ")[0]} ({len(bad)} constructor vptr store(s) missing)' if bad else None
 def mwabi_key(path, defs):
     """Content key of a mwabi output: source bytes, mwabi.py, the arguments (tree-relative). The vtable rows have their
     own per-unit key (vt_slice_changed)."""
@@ -1812,6 +1853,8 @@ def main(roots):
     # Native callees with a full-arity row get min(row, declared prototype) per class (native_proto; PROTO_EXCL lists
     # addresses an earlier link resolved to another definition).
     eff, nat, pub = [], 0, 0
+    width_rows = []; rev_names = collections.defaultdict(set)   # native 64-bit argument widths (abiwidth.eff_row)
+    for n2, v2 in names.items(): rev_names[v2].add(n2)
     proto_rows = {}; proto_excl = set(); proto_sdk = 0
     nat_fix = {}; nat_path = {}   # ARGMASK_FIXED rows of this link (natives with a scalar prototype, SDK aliases)
     nat_pr = {}   # their declared prototypes: upper bounds of nat_fix whatever the argmask rows (argmask_fixed_next)
@@ -1828,6 +1871,19 @@ def main(roots):
                 nat_fix[a] = (ni, nf); nat_path[a] = ss[0][0]; nat_pr[a] = (pr[0], pr[1])
                 if (ni, nf) != (int(p[1]), int(p[2])):
                     l = ' '.join([p[0], str(ni), str(nf)] + p[3:]) + '\n'; proto_rows[a] = ss[0][0]
+            p = l.split()
+        if len(p) >= 5 and int(p[1]) > 0:   # 64-bit integer arguments of a native callee (tools/abiwidth.py, F1-u64)
+            a = int(p[0][5:], 16); ss = srcs_for(a)
+            if (a not in sdk and ss and ss[0][0].endswith((".cpp", ".c")) and not ss[0][0].startswith(os.path.join(OUT, "bin2asm"))
+                    and '/asm_c/' not in ss[0][0] and not unit_class(ss[0][0])[0]
+                    and (p[4] != '-' or abiwidth.has_wide(abiwidth._file(ss[0][0])[0]))):
+                r = None
+                for n2, ret2, ps2, k2 in abiwidth.sigs(abiwidth.unit_text(*ss[0]), {f'func_{a:08X}'} | rev_names[a]):
+                    if k2 == 'def': r = abiwidth.regs(ret2, ps2); break
+                nw = abiwidth.eff_row(p, r)
+                if nw is not None:   # translated callers pass what the linked native definition reads
+                    width_rows.append(f'{p[0]} {p[4]} -> {nw} ({os.path.relpath(ss[0][0], REPO)})')
+                    l = ' '.join(p[:4] + [nw] + p[5:]) + '\n'
             p = l.split()
         if len(p) >= 6 and p[5] == 'w':
             ss = srcs_for(int(p[0][5:], 16))
@@ -1928,6 +1984,7 @@ def main(roots):
     print(f'argsp: {nosp.count(chr(10))} of {len(sites)} vtable-slot call sites skip dc_mips_argsp (no slot member reads it)')
     cfg = f'TRACE={os.environ["MIPS2C_TRACE"]} ARGSP={os.environ["MIPS2C_ARGSP"]}\n'
     if not os.path.exists(M2C_CFG) or open(M2C_CFG).read() != cfg: open(M2C_CFG, 'w').write(cfg)
+    for w in width_rows: print(f'argwidth: {w}')
     print(f'wide returns: {eff.count(" w\n")} translated, {nat} dropped (C/C++ callee); '
           f'stack-arg rows forced to publish (linked code may read dc_mips_argsp): {pub}; '
           f'native-prototype masks narrowed: {len(proto_rows)} ({len(proto_excl)} excluded), SDK alias rows: {proto_sdk}, '
@@ -2126,6 +2183,21 @@ def main(roots):
                 if w not in vt_done: vt_done.add(w); want += [f'func_{x:08X}' for x in sl]
     print(f'custom-delete MW destructors translated from the binary: {len(custom_del)}')
     pool.close(); UCC[0].close(); ocache_prune()
+    # decomp declarations vs the linked native definition: 64-bit integer arguments must agree in width (the caller's
+    # GCC code fills one slot per 32-bit argument, two per 64-bit one; tools/abiwidth.py). F1-u64: 0x2A6520 declared
+    # func_001FF660(void*, s32) against `u64 m`: r6 = whatever its caller left -> mask applied to a 128-bit flag key.
+    dec = [(p2, i2) for p2, i2 in linked_units if p2.endswith(('.cpp', '.c')) and not p2.startswith(OUT)
+           and '/asm_c/' not in p2 and not unit_class(p2)[0]]
+    nat_names = {}
+    for p2, i2 in dec:
+        a2 = unit_addr[(p2, i2)]
+        for n2 in {f'func_{a2:08X}'} | rev_names[a2]: nat_names.setdefault(n2, (p2, i2))
+    wm = abiwidth.decl_def_mismatches(dec, nat_names)
+    if wm:
+        raise SystemExit('gamelink: 64-bit argument width mismatch between a decomp declaration and the linked definition '
+                         '(declare the same width on both sides; tools/abiwidth.py):\n' + '\n'.join(
+                             f'  {os.path.relpath(u[0], REPO)}{"" if u[1] is None else f" [{u[1]}]"}: {n2} {g} declared {x}, defined {y}'
+                             for u, n2, g, x, y in wm))
     with open(UL + '.tmp', 'w') as f:
         for p, i in linked_units: f.write(f'{p}\t{"-" if i is None else i}\t{unit_addr[(p, i)]:08X}\n')
     os.replace(UL + '.tmp', UL)
