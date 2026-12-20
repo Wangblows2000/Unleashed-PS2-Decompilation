@@ -1,91 +1,184 @@
-# Story from a save to the hub: DATA:1 loaded (common/boot_load_data1.pad), then played blind (input B: X held, A every
-# 2 s, stick forward with a wiggle each segment; A also advances talk text and result screens) until the game reaches
-# the town (MAdventure 6) or the world map (MWorld 14). docs/STORY_PATH.md.
-# Segments use soft timeouts (press_until ... soft): play goes on across stage sections, results and saves.
+# Story from a save to the hub: DATA:1 loaded (common/boot_load_data1.pad), then played blind until the game reaches
+# the town (MAdventure 6) or the world map (MWorld 14): X (boost) held, A tapped every 2 s (jump / homing attack; also
+# advances talk text and result screens), the stick cycling forward, forward-right, forward, forward-left every 1200
+# fields (gets Sonic off fences and walls on curved paths). Segments use soft timeouts (press_until ... soft): play goes
+# on across stage sections, results and saves. docs/STORY_PATH.md.
 #   python3 tools/input/run_script.py tests/input/game/story_to_hub.pad GDI --system build-story/vmu_X --out build-story/run_hub --wall 14400 --png-every 1200
 include common/boot_load_data1.pad
-stick 0 -128
 hold X
-press_until A mem 0x0087099C in 0x4040 every 120 timeout 7200 soft
-png hub_seg00
-stick 90 -100
-wait 60
 stick 0 -128
-press_until A mem 0x0087099C in 0x4040 every 120 timeout 7200 soft
-png hub_seg01
-stick -90 -100
-wait 60
+press_until A mem 0x0087099C in 0x4040 every 120 timeout 1200 soft
+stick 70 -105
+press_until A mem 0x0087099C in 0x4040 every 120 timeout 1200 soft
 stick 0 -128
-press_until A mem 0x0087099C in 0x4040 every 120 timeout 7200 soft
-png hub_seg02
-stick 90 -100
-wait 60
+press_until A mem 0x0087099C in 0x4040 every 120 timeout 1200 soft
+stick -70 -105
+press_until A mem 0x0087099C in 0x4040 every 120 timeout 1200 soft
 stick 0 -128
-press_until A mem 0x0087099C in 0x4040 every 120 timeout 7200 soft
-png hub_seg03
-stick -90 -100
-wait 60
-stick 0 -128
-press_until A mem 0x0087099C in 0x4040 every 120 timeout 7200 soft
-png hub_seg04
-stick 90 -100
-wait 60
-stick 0 -128
-press_until A mem 0x0087099C in 0x4040 every 120 timeout 7200 soft
+press_until A mem 0x0087099C in 0x4040 every 120 timeout 1200 soft
+stick 70 -105
+press_until A mem 0x0087099C in 0x4040 every 120 timeout 1200 soft
 png hub_seg05
-stick -90 -100
-wait 60
 stick 0 -128
-press_until A mem 0x0087099C in 0x4040 every 120 timeout 7200 soft
-png hub_seg06
-stick 90 -100
-wait 60
+press_until A mem 0x0087099C in 0x4040 every 120 timeout 1200 soft
+stick -70 -105
+press_until A mem 0x0087099C in 0x4040 every 120 timeout 1200 soft
 stick 0 -128
-press_until A mem 0x0087099C in 0x4040 every 120 timeout 7200 soft
-png hub_seg07
-stick -90 -100
-wait 60
+press_until A mem 0x0087099C in 0x4040 every 120 timeout 1200 soft
+stick 70 -105
+press_until A mem 0x0087099C in 0x4040 every 120 timeout 1200 soft
 stick 0 -128
-press_until A mem 0x0087099C in 0x4040 every 120 timeout 7200 soft
-png hub_seg08
-stick 90 -100
-wait 60
-stick 0 -128
-press_until A mem 0x0087099C in 0x4040 every 120 timeout 7200 soft
-png hub_seg09
-stick -90 -100
-wait 60
-stick 0 -128
-press_until A mem 0x0087099C in 0x4040 every 120 timeout 7200 soft
-png hub_seg10
-stick 90 -100
-wait 60
-stick 0 -128
-press_until A mem 0x0087099C in 0x4040 every 120 timeout 7200 soft
+press_until A mem 0x0087099C in 0x4040 every 120 timeout 1200 soft
+stick -70 -105
+press_until A mem 0x0087099C in 0x4040 every 120 timeout 1200 soft
 png hub_seg11
-stick -90 -100
-wait 60
 stick 0 -128
-press_until A mem 0x0087099C in 0x4040 every 120 timeout 7200 soft
-png hub_seg12
-stick 90 -100
-wait 60
+press_until A mem 0x0087099C in 0x4040 every 120 timeout 1200 soft
+stick 70 -105
+press_until A mem 0x0087099C in 0x4040 every 120 timeout 1200 soft
 stick 0 -128
-press_until A mem 0x0087099C in 0x4040 every 120 timeout 7200 soft
-png hub_seg13
-stick -90 -100
-wait 60
+press_until A mem 0x0087099C in 0x4040 every 120 timeout 1200 soft
+stick -70 -105
+press_until A mem 0x0087099C in 0x4040 every 120 timeout 1200 soft
 stick 0 -128
-press_until A mem 0x0087099C in 0x4040 every 120 timeout 7200 soft
-png hub_seg14
-stick 90 -100
-wait 60
+press_until A mem 0x0087099C in 0x4040 every 120 timeout 1200 soft
+stick 70 -105
+press_until A mem 0x0087099C in 0x4040 every 120 timeout 1200 soft
+png hub_seg17
 stick 0 -128
-press_until A mem 0x0087099C in 0x4040 every 120 timeout 7200 soft
-png hub_seg15
-stick -90 -100
-wait 60
+press_until A mem 0x0087099C in 0x4040 every 120 timeout 1200 soft
+stick -70 -105
+press_until A mem 0x0087099C in 0x4040 every 120 timeout 1200 soft
 stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 120 timeout 1200 soft
+stick 70 -105
+press_until A mem 0x0087099C in 0x4040 every 120 timeout 1200 soft
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 120 timeout 1200 soft
+stick -70 -105
+press_until A mem 0x0087099C in 0x4040 every 120 timeout 1200 soft
+png hub_seg23
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 120 timeout 1200 soft
+stick 70 -105
+press_until A mem 0x0087099C in 0x4040 every 120 timeout 1200 soft
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 120 timeout 1200 soft
+stick -70 -105
+press_until A mem 0x0087099C in 0x4040 every 120 timeout 1200 soft
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 120 timeout 1200 soft
+stick 70 -105
+press_until A mem 0x0087099C in 0x4040 every 120 timeout 1200 soft
+png hub_seg29
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 120 timeout 1200 soft
+stick -70 -105
+press_until A mem 0x0087099C in 0x4040 every 120 timeout 1200 soft
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 120 timeout 1200 soft
+stick 70 -105
+press_until A mem 0x0087099C in 0x4040 every 120 timeout 1200 soft
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 120 timeout 1200 soft
+stick -70 -105
+press_until A mem 0x0087099C in 0x4040 every 120 timeout 1200 soft
+png hub_seg35
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 120 timeout 1200 soft
+stick 70 -105
+press_until A mem 0x0087099C in 0x4040 every 120 timeout 1200 soft
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 120 timeout 1200 soft
+stick -70 -105
+press_until A mem 0x0087099C in 0x4040 every 120 timeout 1200 soft
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 120 timeout 1200 soft
+stick 70 -105
+press_until A mem 0x0087099C in 0x4040 every 120 timeout 1200 soft
+png hub_seg41
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 120 timeout 1200 soft
+stick -70 -105
+press_until A mem 0x0087099C in 0x4040 every 120 timeout 1200 soft
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 120 timeout 1200 soft
+stick 70 -105
+press_until A mem 0x0087099C in 0x4040 every 120 timeout 1200 soft
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 120 timeout 1200 soft
+stick -70 -105
+press_until A mem 0x0087099C in 0x4040 every 120 timeout 1200 soft
+png hub_seg47
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 120 timeout 1200 soft
+stick 70 -105
+press_until A mem 0x0087099C in 0x4040 every 120 timeout 1200 soft
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 120 timeout 1200 soft
+stick -70 -105
+press_until A mem 0x0087099C in 0x4040 every 120 timeout 1200 soft
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 120 timeout 1200 soft
+stick 70 -105
+press_until A mem 0x0087099C in 0x4040 every 120 timeout 1200 soft
+png hub_seg53
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 120 timeout 1200 soft
+stick -70 -105
+press_until A mem 0x0087099C in 0x4040 every 120 timeout 1200 soft
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 120 timeout 1200 soft
+stick 70 -105
+press_until A mem 0x0087099C in 0x4040 every 120 timeout 1200 soft
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 120 timeout 1200 soft
+stick -70 -105
+press_until A mem 0x0087099C in 0x4040 every 120 timeout 1200 soft
+png hub_seg59
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 120 timeout 1200 soft
+stick 70 -105
+press_until A mem 0x0087099C in 0x4040 every 120 timeout 1200 soft
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 120 timeout 1200 soft
+stick -70 -105
+press_until A mem 0x0087099C in 0x4040 every 120 timeout 1200 soft
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 120 timeout 1200 soft
+stick 70 -105
+press_until A mem 0x0087099C in 0x4040 every 120 timeout 1200 soft
+png hub_seg65
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 120 timeout 1200 soft
+stick -70 -105
+press_until A mem 0x0087099C in 0x4040 every 120 timeout 1200 soft
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 120 timeout 1200 soft
+stick 70 -105
+press_until A mem 0x0087099C in 0x4040 every 120 timeout 1200 soft
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 120 timeout 1200 soft
+stick -70 -105
+press_until A mem 0x0087099C in 0x4040 every 120 timeout 1200 soft
+png hub_seg71
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 120 timeout 1200 soft
+stick 70 -105
+press_until A mem 0x0087099C in 0x4040 every 120 timeout 1200 soft
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 120 timeout 1200 soft
+stick -70 -105
+press_until A mem 0x0087099C in 0x4040 every 120 timeout 1200 soft
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 120 timeout 1200 soft
+stick 70 -105
+press_until A mem 0x0087099C in 0x4040 every 120 timeout 1200 soft
+png hub_seg77
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 120 timeout 1200 soft
+stick -70 -105
+press_until A mem 0x0087099C in 0x4040 every 120 timeout 1200 soft
 release
 wait_mode adventure|world 60
 mark story: hub reached (town 6 / world 14)
