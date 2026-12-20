@@ -1564,6 +1564,10 @@ nor dual issue.
   ta_iv_eq; tabench / sdviewta hashes equal before / after (dr ca971218 / 05aaa055, dr_bf 1ab20f98 / d871c621,
   corpus_bf cc28a616 / 93720474).
 - Measured (tabench ns/packet): dr 8841 -> 8347, dr_bf 9068 -> 8721, corpus_bf 16299 -> 15960.
+- `bf_join`: fused joins sum their census and the xgkick / ta_direct / ta_tris / ta_adc counts in `bfp` (one program)
+  and `bf_flush` adds them at the batch's end, a program change or the VU1BF report; the VU1: counter line can lag by
+  the open batch's joined packets. Same checks (the host counters compare included), hashes equal; tabench dr 8347 ->
+  8248, dr_bf 8721 -> 8623, corpus_bf 15960 -> 15922.
 
 ### All-behind batches: no empty XGKICK (2026-12-20, ws-render; same TA entries)
 - dc_sd.c `sd_behind` (every vertex behind the w plane, direct TA path on) no longer XGKICKs the library's empty packet

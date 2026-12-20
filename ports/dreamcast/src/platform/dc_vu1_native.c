@@ -369,6 +369,8 @@ static ta_lin_fn ta_iv_fn(const dc_vu1_ta_t *k) {
  * are never converted: the next joined packet replaces pre / pfx. */
 static uint32_t fb_pv[16] __attribute__((aligned(8)));
 static uint32_t fb_pfx;
+static struct { uint32_t prog, np, tri, adc; } bfp;   /* bf_join */
+static void bf_flush(void);
 AI void ta_runs(dc_vu1_ta_t *k, const uint32_t *iv, const uint32_t n, uint32_t i, const ta_lin_fn fn) {   /* from vertex i >= 2 */
     while (i < n) {                              /* drawn vertices a..i-1 (after an ADC or from 2): entries a-2..i-1, */
         if (IV_ADC(iv + 8 * i)) { i++; continue; }   /* EOL on the last when an ADC vertex follows */
@@ -436,6 +438,7 @@ static void ta_conv_fb(const uint32_t *iv, const uint32_t n, const int sum) { ta
 static int fb_end(void *p) {
     (void)p; SP_T(t8);
     fb_open = 0;
+    if (bfp.np) bf_flush();
     if (fb_pfx) {                                 /* ta_conv: the last packet's unsent prefix, if it still is the last */
         fb_pfx = 0;
         if (fb_k.pre == 2) { ta_ivert(&fb_k, fb_pv, fb_k.pfx[0]); ta_ivert(&fb_k, fb_pv + 8, fb_k.pfx[1]); }
@@ -475,7 +478,26 @@ AI void bf_note(uint32_t t, uint32_t a) {
     if (__builtin_expect(j < bfc_n && bfc[j].s == dc_vu1_cur_prog, 1)) { bfc[j].tri += t; bfc[j].adc += a; }
     else bf_note_prog(t, a);
 }
+/* Fused joins (ta_iv_fuse*): the census and the xgkick / ta_direct / ta_tris / ta_adc counters of the packets joined
+ * since the last flush are summed here (one program) and added at the batch's end, a program change or the report:
+ * 3 loads and stores per packet instead of 12.  The counters lag by the open batch's joined packets until then. */
+static __attribute__((noinline)) void bf_flush(void) {
+    if (bfp.np) {
+        unsigned j;
+        for (j = 0; j < bfc_n && bfc[j].s != bfp.prog; j++) {}
+        if (j == bfc_n && bfc_n < 24) { bfc[j].s = (uint16_t)bfp.prog; bfc[j].tri = bfc[j].adc = 0; bfc_n++; }
+        if (j < bfc_n) { bfc[j].tri += bfp.tri; bfc[j].adc += bfp.adc; }
+        DC_STAT(dc_vu1_stats.ta_tris += bfp.tri; dc_vu1_stats.ta_adc += bfp.adc; dc_vu1_stats.xgkick += bfp.np; dc_vu1_stats.ta_direct += bfp.np);
+        bfp.np = 0; bfp.tri = 0; bfp.adc = 0;
+    }
+    bfp.prog = dc_vu1_cur_prog;
+}
+AI void bf_join(uint32_t t, uint32_t a) {
+    if (__builtin_expect(bfp.prog != dc_vu1_cur_prog, 0)) bf_flush();
+    bfp.np++; bfp.tri += t; bfp.adc += a;
+}
 void dc_vu1n_bf_report(void) {
+    bf_flush();
     if (!bfc_n) return;
     printf("VU1BF:");
     for (unsigned j = 0; j < bfc_n; j++)
@@ -658,7 +680,7 @@ static __attribute__((noinline)) int ta_iv_fuse_adc(dc_vu1_ta_t *k, const uint32
     for (uint32_t i = 2; i < n; i++) ndraw += !IV_ADC(iv + 8 * i);
     k->ndraw = ndraw;
     if (!gs_pvr_vu_fuse_done(k, n)) return 0;
-    bf_note(n - 2, n - 2 - ndraw);
+    bf_join(n - 2, n - 2 - ndraw);
     ta_conv_fb(iv, n, 1);
     fb_keep_iv(k, iv, n);
     return 1;
@@ -676,7 +698,7 @@ static int ta_iv_fuse_fold(dc_vu1_ta_t *k, const uint32_t *tag, const uint32_t *
         k->ndraw = n - 2;
         if (k->npos) { k->zlo = ta_zw(zl); k->zhi = ta_zw(zh); }
         if (!gs_pvr_vu_fuse_done(k, n)) return 0;
-        bf_note(n - 2, 0);
+        bf_join(n - 2, 0);
         k->d = d + 8 * n; k->last = d + 8 * (n - 1); k->pre = 3; k->nput += n; k->ntri += n - 2;
         fb_keep_iv(k, iv, n);
         return 1;
@@ -698,7 +720,7 @@ static int ta_iv_fuse_fold(dc_vu1_ta_t *k, const uint32_t *tag, const uint32_t *
     k->npos = npos; k->ndraw = ndraw; k->amin = amin;
     if (npos) { k->qlo = qlo; k->zlo = ta_zw(zl); k->qhi = qhi; k->zhi = ta_zw(zh); }
     if (!gs_pvr_vu_fuse_done(k, n)) return 0;
-    bf_note(n - 2, n - 2 - ndraw);
+    bf_join(n - 2, n - 2 - ndraw);
     uint32_t *const e1 = d + 8 * i;                       /* the first run: vertices 2 .. i - 1, the ADC vertex follows */
     e1[-8] = TA_EOL;
     k->nput += i; k->d = e1; k->last = e1 - 8;
@@ -738,7 +760,7 @@ static int ta_iv_fuse(const uint32_t *tag, const uint32_t *iv, const uint32_t n)
     if (npos) { k->qlo = qlo; k->zlo = iv_zf(iv + 8 * ilo); k->qhi = qhi; k->zhi = iv_zf(iv + 8 * ihi); }
     if (__builtin_expect(adc & 0x8000, 0)) return ta_iv_fuse_adc(k, tag, iv, n);   /* ADC vertices: strip runs */
     if (!gs_pvr_vu_fuse_done(k, n)) return 0;
-    bf_note(n - 2, 0);
+    bf_join(n - 2, 0);
     ta_iv_fn(k)(k, iv, n, d);
 #if defined(DC_VU1N_XYCHECK) && defined(DC_VU_SH4) && DC_VU1N_ASM
     if (ta_iv_fn(k) != ta_iv_lin) ta_iv_chk(k, iv, n, d);
@@ -801,8 +823,7 @@ int dc_vu1n_ta_iv(dc_vu1_t *v, uint32_t tagqw, const uint32_t *iv, uint32_t n) {
     if (dc_vu1n_ta_cap) dc_vu1n_ta_cap(v->mem[tagqw].u, iv, n);
 #endif
 #if DC_VU1_TA_SBATCH
-    if (gs_pvr_vu_fuse && ta_iv_fuse(v->mem[tagqw].u, iv, n)) {
-        DC_STAT(dc_vu1_stats.xgkick++; dc_vu1_stats.ta_direct++);
+    if (gs_pvr_vu_fuse && ta_iv_fuse(v->mem[tagqw].u, iv, n)) {   /* (counted by bf_join) */
 #if defined(DC_VU1_PROF) && defined(DC_VU_SH4)
         dc_vu1_prof_direct(n);
 #endif
