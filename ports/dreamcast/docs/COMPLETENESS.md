@@ -100,9 +100,48 @@ All under `<ws-mem worktree>/ports/dreamcast/build-mem/completeness/` (git-ignor
    change is not wanted. The words then get patched by fnptr rule K2 (neighbouring code pointers).
 3. Not written: removing jump-table labels from the inventory (section 2); a serial trace of record +0x50 calls.
 
-## 5. Not covered by this audit
-- Overlay images (stage overlays 0x8CEA00..0x9A6980): their own closures (tools/overlays.py) were not analysed. The
-  class table shows 41 classes living in overlays; whether each overlay links all three of its record functions is the
-  same question one level down.
-- Function pointers built at run time in ways the discovery does not model.
-- Whether the 144 `data?` rows are pointers.
+## 5. Overlay closures and code pointers built at run time (part 2, 2026-12-20)
+
+Tool: `tests/mem/completeness_ovl.py BUILD_DIR SLUS_ELF BIN_DIR` (checks O1-O5). Same local build as above
+(build/overlays of 2026-12-14); static only. Result: the overlay side is complete; no new patch is needed.
+
+| check | result | class |
+|---|---|---|
+| O5 overlay images (tools/overlays.py report) | 11 images, 8,522 functions; 0 unresolved words, 0 trap stubs, 0 compile failures, 0 unknown static initialisers, 0 invalid instructions | complete |
+| O1 class table 0x7BFE10, the 41 overlay classes | every record's three pointers are function starts of exactly one overlay (ENM_DAY 16, ENM_NIGH 16, one per boss overlay x 9) and each word has that overlay's main-data patch, so dc_overlay attach rewrites it | reachable-and-linked |
+| O3 overlay data words pointing into the main text | 0 pointers (101 words in that value range, none a known function start: numbers / strings). manifest: own_patches_main 0 for all 11 | nothing to link |
+| O4 pointers built in overlay code (lui + addiu / ori) to main functions | 0 to an unlinked function | complete |
+| O2 main-data words pointing into an overlay's text at a non-start | 92 words, 13 values: round numbers (0x900000, 0x900400, 0x910000, 0x960000, 0x8D0000) and mid-function offsets; 0x009A0568 alone is 72 of them (a 0x330-stride table 0x727D3C.., text only in MORAY, past the end of every other boss image). None is a function start in any overlay, so none is a call target; 855 more words are data / bss addresses of another overlay of the same region | not code pointers (low) |
+
+One structural limit, same as the PS2: ENM_DAY and ENM_NIGH share 0x8CEA00 and the nine boss overlays share
+0x983B00. A class-table word is only valid while its home overlay is resident. Creating a night enemy with ENM_DAY
+resident runs whatever DAY code sits at that address on the PS2 too; this is stage data, not a port gap.
+
+### 5.1 Main text: pointers built in code (O4), 3 hits
+| target | built in | verdict |
+|---|---|---|
+| func_006D7B40, func_006D9600 (CRI Sofdec) | func_006D7B58, func_006D4F08 | reachable-and-replaced: both holders are native (`dc_mwPlyInitSfdFx`, `dc_mwPlyCreateSofdec`, sdk_map.txt); the original code that would pass the pointers never runs |
+| func_0034DEF0 | func_0034DFA0 at 0x34DFC4 | see 5.2 |
+
+### 5.2 Destructor pointers left as raw PS2 addresses in syms.ld (LOW)
+Decomp family units name code addresses as data (`D_<address>`). gamelink maps 23 of them to the linked function
+and leaves 5 as the raw PS2 number (the sixth raw one, D_00681890, is strcmp and resolves through game_funcs):
+
+| symbol | passed to | linked code for it |
+|---|---|---|
+| D_000E2FD0, D_0034E050 | `func_00539F80(obj, dtor, node)` (MW global-object registration, static initialisers) | yes, under the GCC names `_ZN11CD_...D1Ev`; only the D_ symbol is raw |
+| D_001FF440, D_001FF4C0 | the same | none |
+| D_0034DEF0 | `__construct_array(p, ctor, dtor, 0x5490, 6)` in func_0034DFA0 | none |
+
+These destructors are called only by the exit-time global destructor chain or when a constructor throws (the game
+is built with exceptions off and never leaves main). If either ever ran, `mips_resolve` would stop on the raw
+address. Truly unreachable in play; listed so the next audit does not rediscover them. Possible fix (not written:
+low value, ws-xlate file): in gamelink's syms.ld loop fall back to `defmw[a]` for a `D_<code address>`, and want
+`func_<address>` for the three without code.
+
+## 6. Not covered by this audit
+- Which stages place ENM_KILLERBEE / ENM_EGG_TYPHOON_NIGHT / BOSS_EGGBEETLE (needs the stage set data).
+- The call site of the class record's third callback (+0x50).
+- Function pointers computed arithmetically at run time (table index + base formed in separate functions): not
+  findable statically here; the `data?` rows of section 3 (144) are the residue.
+- A fresh `build/game`: every number is from the 2026-12-14 local build, re-checked on the b190p ELF only for 3.1.
