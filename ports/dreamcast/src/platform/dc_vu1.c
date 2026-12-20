@@ -997,14 +997,27 @@ static sd_pm_t sd_pm[2];
 #ifndef DC_NOSTATS
 static unsigned sd_pm_n[2];                            /* hits, misses (dc_vu1_report "VU1SD memo") */
 #endif
+static const uint32_t sd_zb[12];                       /* zeros: where sd_memo_p's loads go once it has failed */
+#define SD_OPAQUE(v) __asm__("" : "+r"(v))             /* keeps a mask select a select (gcc would branch) */
 static inline __attribute__((always_inline)) uint32_t sd_memo_p(const uint32_t *const p, const uint32_t *const e, sd_m_t *const m,
                                                                 const uint32_t topm) {
-    if (e - p < 20) return 0;                                          /* 14 + 5n words through the MSCNT, n >= 1 */
+    /* one branch (flycast: a block per branch, its first three memory operations 5 cycles each): a packet under 20
+     * words (14 + 5n through the MSCNT, n >= 1) and, after the first stage failed, the second stage read a block of
+     * zeros instead (a zero code word matches no entry: k1 is a V4-32 code, the MSCNT test fails) */
     const sd_pm_t *const k = &sd_pm[vif.dbf & 1];
-    const uint32_t c2 = p[11], n = (c2 >> 16) & 0xFF, nn = n << 16;
+    uintptr_t ok = -(uintptr_t)(e - p >= 20);
+    SD_OPAQUE(ok);
+    const uint32_t *const h = (const uint32_t *)(((uintptr_t)p & ok) | ((uintptr_t)sd_zb & ~ok));
+    const uint32_t c2 = h[11], n = (c2 >> 16) & 0xFF, nn = n << 16;
     const uint32_t *const q = p + 12 + 3 * n, *const u = q + 1 + n, *const r = u + 1 + n;
-    if ((p[1] ^ k->k1) | (p[10] ^ k->k10) | (c2 ^ nn ^ k->k2) | (topm ^ k->topm) | (uint32_t)(n - 1 >= k->nmax) | (uint32_t)(r >= e)) return 0;
-    if ((q[0] ^ nn ^ k->kq) | (u[0] ^ nn ^ k->kuv) | (((r[0] >> 24) & 0x7F) ^ 0x17)) return 0;
+    uint32_t x = (h[1] ^ k->k1) | (h[10] ^ k->k10) | (c2 ^ nn ^ k->k2) | (topm ^ k->topm) | (uint32_t)(n - 1 >= k->nmax) | (uint32_t)(r >= e);
+    uintptr_t g = -(uintptr_t)(x == 0);
+    SD_OPAQUE(g);
+    const uint32_t *const q2 = (const uint32_t *)(((uintptr_t)q & g) | ((uintptr_t)sd_zb & ~g));
+    const uint32_t *const u2 = (const uint32_t *)(((uintptr_t)u & g) | ((uintptr_t)sd_zb & ~g));
+    const uint32_t *const r2 = (const uint32_t *)(((uintptr_t)r & g) | ((uintptr_t)sd_zb & ~g));
+    x |= (q2[0] ^ nn ^ k->kq) | (u2[0] ^ nn ^ k->kuv) | (((r2[0] >> 24) & 0x7F) ^ 0x17);
+    if (x) return 0;
     m->b.hdr = p + 2; m->b.tag = p + 6; m->b.pos = p + 12; m->b.col = q + 1; m->b.uv = u + 1;
     m->b.n = n; m->b.top = topm & 0x3FF; m->b.fmt = k->fmt;
     m->nz = 0; m->pw = (uint32_t)(r - p) - 6;
@@ -1074,22 +1087,37 @@ unsigned dc_vu1_sdchk[2];         /* tests (SH-4 sdview): matches compared, diff
  * handler runs no translated program (VU1CTX: where those run) */
 /* a matched batch m (b but pc; fn, s) through its handler: 1 = taken, with TOPS / ITOP / DBF, CL / WL, the stride and
  * the VU1 counters as after the batch's MSCNT; 0 = declined, nothing changed */
+static inline __attribute__((always_inline)) uint32_t sd_fpscr(void) {
+#ifdef DC_VU_SH4
+    uint32_t o; __asm__ volatile("sts fpscr,%0" : "=r"(o));
+    return o;
+#else
+    return 1u | (1u << 18);
+#endif
+}
 static inline __attribute__((always_inline)) int sd_run(sd_m_t *const m, const uint32_t cl, const uint32_t wl, const uint32_t st,
                                                         const uint32_t nu) {
+    /* the rare cases around the handler call one branch each side: before, a pending tail the handler must see written
+     * or an FPSCR that is not the VU mode; after, a declined batch or an FPSCR to put back */
     const uint32_t t0 = dc_vu1.tops, i0 = dc_vu1.itop, s = m->s;
-    if (__builtin_expect((dc_vu1_tail != 0) & !sd_tb[s], 0)) tail_run();
+    const uint32_t fp = sd_fpscr(), fpv = fp | 1u | (1u << 18);
+    if (__builtin_expect((uint32_t)((dc_vu1_tail != 0) & !sd_tb[s]) | (fp ^ fpv), 0)) {
+        if ((dc_vu1_tail != 0) & !sd_tb[s]) tail_run();
+        if (fp != fpv) (void)fpscr_enter();
+    }
     m->b.pc = dc_vu1.tpc & 0x7FF;
     dc_vu1.tops = m->b.top; dc_vu1.itop = vif.itops;                  /* MSCNT: start_program (the kernel reads TOPS) */
     dc_vu1_cur_prog = (uint16_t)s;
 #if defined(DC_VU1_PROF) && defined(DC_VU_SH4)
     const uint64_t prun_ = timer_ns_gettime64(); pp_cur = pp_slot(s);
 #endif
-    const uint32_t fp = fpscr_enter();
     run_fpscr = fp; in_run = 1;
     const int r = m->fn(&dc_vu1, &m->b);
     in_run = 0;
-    fpscr_leave(fp);
-    if (r >= 0) { dc_vu1.tops = t0; dc_vu1.itop = i0; return 0; }    /* declined */
+    if (__builtin_expect((uint32_t)(r >= 0) | (sd_fpscr() ^ fp), 0)) {
+        fpscr_leave(fp);
+        if (r >= 0) { dc_vu1.tops = t0; dc_vu1.itop = i0; return 0; }    /* declined */
+    }
     vif.dbf ^= 1;
     vif.tops_cur = (vif.base + (vif.offset & -vif.dbf)) & 0x3FF;
     vif.cl = cl; vif.wl = wl; vif.fast = 1; vif.st = st;              /* vif_cyc with MODE 0 */
@@ -1103,20 +1131,6 @@ static inline __attribute__((always_inline)) int sd_run(sd_m_t *const m, const u
 static __attribute__((noinline)) uint32_t sd_try(const uint32_t *p, const uint32_t *const e, sd_m_t *const m) {
     if (vif.mode | (e - p < 6) | !dc_vu1_prog_calls[m->s]) return 0;  /* first call: dc_vu1_run logs it */
     const uint32_t topm = vif.tops_cur | (uint32_t)(vif.mask != 0) << 31;
-    if (__builtin_expect(sd_sf[m->s], 0)) {                            /* the program's batches are shape S */
-        const uint32_t ks = sd_memo_s(p, e, m, topm);
-        DC_STAT(sd_sm_n[!ks]++);
-#ifdef DC_VU1_SDCHK
-        if (ks) {
-            sd_m_t ms = *m;
-            const uint32_t kr = sd_match_s(p, e, &ms);
-            dc_vu1_sdchk[0]++;
-            if (kr != ks || memcmp(&ms.b, &m->b, offsetof(dc_sd_batch_t, pc)) || ms.b.fmt != m->b.fmt || ms.nz != m->nz || ms.pw != m->pw)
-                dc_vu1_sdchk[1]++;
-        }
-#endif
-        if (ks) return sd_run(m, 4, 4, 1, 1) ? ks : 0;
-    }
 #ifdef DC_VU1_SDCHK
     sd_m_t mc = *m;
     const uint32_t kc = sd_match_c(p, e, &mc, topm);
@@ -1124,6 +1138,20 @@ static __attribute__((noinline)) uint32_t sd_try(const uint32_t *p, const uint32
     uint32_t k = sd_memo_p(p, e, m, topm), cl = 3, wl = 1, st = 3, nu = 4;       /* P: CL / WL, stride, UNPACKs */
     DC_STAT(sd_pm_n[!k]++);
     if (__builtin_expect(!k, 0)) {
+        if (__builtin_expect(sd_sf[m->s], 0)) {                            /* the program's batches are shape S */
+            const uint32_t ks = sd_memo_s(p, e, m, topm);
+            DC_STAT(sd_sm_n[!ks]++);
+#ifdef DC_VU1_SDCHK
+            if (ks) {
+                sd_m_t ms = *m;
+                const uint32_t kr = sd_match_s(p, e, &ms);
+                dc_vu1_sdchk[0]++;
+                if (kr != ks || memcmp(&ms.b, &m->b, offsetof(dc_sd_batch_t, pc)) || ms.b.fmt != m->b.fmt || ms.nz != m->nz || ms.pw != m->pw)
+                    dc_vu1_sdchk[1]++;
+            }
+#endif
+            if (ks) return sd_run(m, 4, 4, 1, 1) ? ks : 0;
+        }
         k = dc_sd_match_p(p, e, m, topm);
         if (k + 1 > 1) sd_memo_fill(p, m, topm);
     }
