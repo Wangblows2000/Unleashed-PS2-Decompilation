@@ -102,6 +102,7 @@ typedef struct {
     float h[8];                       /* a0 a1 a2 b0 b1 b2 cullsign Q, in and out */
 } vu1n_p2_t;
 #define P2DECL(v) int vu1n_p2_##v(vu1n_p2_t *a); int vu1n_p2f_##v(vu1n_p2_t *a);
+/* vu1n_p2_S2 / S1 (FMOV pairs; hardware faults on a misaligned pair, Flycast does not): K, in, rec and out must be 8-byte aligned */
 P2DECL(P) P2DECL(PI) P2DECL(L) P2DECL(LI) P2DECL(S2) P2DECL(S1)
 /* library mode (unskinned): pass2_c lib 1; returns the guard-band flag sum, the clip array at pad[0] */
 uint32_t vu1n_p2l_P(vu1n_p2_t *a); uint32_t vu1n_p2l_PI(vu1n_p2_t *a); uint32_t vu1n_p2l_L(vu1n_p2_t *a); uint32_t vu1n_p2l_LI(vu1n_p2_t *a);

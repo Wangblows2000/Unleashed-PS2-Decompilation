@@ -263,6 +263,7 @@ typedef struct {
     const float *K; const uint32_t *pos, *uv; dc_vq_t *out; uint32_t n; const uint32_t *col; dc_vq_t *in; const float *c;
     float r[8];
 } dc_sd_nc_t;
+/* dc_sd_nc_*: KP, c and in must be 8-byte aligned (FMOV pairs); pos / uv / col / out may be 4-byte aligned */
 void dc_sd_nc_PI(dc_sd_nc_t *a); void dc_sd_nc_P(dc_sd_nc_t *a); void dc_sd_nc_PIv(dc_sd_nc_t *a); void dc_sd_nc_Pv(dc_sd_nc_t *a);
 #endif
 /* sb (SH-4, prelit only): the batch from its VIF streams (dc_vu1n_sd_nc), else VU memory at TOP; ivb (prelit, USN
