@@ -196,11 +196,18 @@ static void mpg(uint32_t imm, const uint32_t *w, uint32_t nwords) {
 }
 
 /* ---------------------------------------------------------------- execution */
+/* FPSCR is written only when its value changes. The game's threads already run in the VU mode (RZ | DN: src/main.c,
+ * the KOS thread default 0x00040001), so entering a run, the GIF / TA consumer's switch to the caller's mode and back
+ * (gif_out, dc_vu1_caller_fp) and leaving wrote the value FPSCR already held: four to five LDS per stream-direct batch,
+ * ~1,500 batches a frame in Dragon Road (b190p: dc_vu1_caller_fp alone 0.80 ms per frame for a 26-instruction
+ * wrapper; LDS FPSCR serialises the FPU pipeline on the SH-4 and ends a Flycast block). FPSCR after each helper is
+ * what it was before this rule, sticky flag bits included: a write is skipped only when it would store the value
+ * already there. */
 static inline uint32_t fpscr_enter(void) {
 #ifdef DC_VU_SH4
     uint32_t o, n; __asm__ volatile("sts fpscr,%0" : "=r"(o));
     n = o | 1u | (1u << 18);                          /* RM=round-to-zero (VU truncates), DN=flush denormals */
-    __asm__ volatile("lds %0,fpscr" : : "r"(n));
+    if (__builtin_expect(n != o, 0)) __asm__ volatile("lds %0,fpscr" : : "r"(n));
     return o;
 #else
     return 0;
@@ -208,7 +215,8 @@ static inline uint32_t fpscr_enter(void) {
 }
 static inline void fpscr_leave(uint32_t o) {
 #ifdef DC_VU_SH4
-    __asm__ volatile("lds %0,fpscr" : : "r"(o));
+    uint32_t x; __asm__ volatile("sts fpscr,%0" : "=r"(x));
+    if (__builtin_expect(x != o, 0)) __asm__ volatile("lds %0,fpscr" : : "r"(o));
 #else
     (void)o;
 #endif
@@ -322,7 +330,7 @@ static void gif_out(const uint64_t *p, uint32_t qwc) {
 #ifdef DC_VU_SH4
     if (in_run) {
         uint32_t m; __asm__ volatile("sts fpscr,%0" : "=r"(m));
-        fpscr_leave(run_fpscr);
+        if (__builtin_expect(m != run_fpscr, 0)) __asm__ volatile("lds %0,fpscr" : : "r"(run_fpscr));
         PROF_T0();
         dc_gif_stream(p, qwc);
         PROF_ADDG();
@@ -345,7 +353,7 @@ int dc_vu1_caller_fp(int (*fn)(void *), void *arg) {
 #ifdef DC_VU_SH4
     if (in_run) {
         uint32_t m; __asm__ volatile("sts fpscr,%0" : "=r"(m));
-        fpscr_leave(run_fpscr);
+        if (__builtin_expect(m != run_fpscr, 0)) __asm__ volatile("lds %0,fpscr" : : "r"(run_fpscr));
         PROF_T0();
         int r = fn(arg);
         PROF_ADDG();
