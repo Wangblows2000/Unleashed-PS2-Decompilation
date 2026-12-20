@@ -1329,11 +1329,12 @@ static const uint8_t blk16yx[32] = { 0x00,0x10,0x01,0x11,0x20,0x30,0x21,0x31,0x0
                                      0x40,0x50,0x41,0x51,0x60,0x70,0x61,0x71,0x42,0x52,0x43,0x53,0x62,0x72,0x63,0x73 };
 /* Target whose pages contain tbp0 (with valid or pending content); pixel offset of tbp0 in the target. */
 static int tgt_lookup_tex_any(uint32_t tbp0, uint32_t *ox, uint32_t *oy, int pend) {
+    if (__builtin_expect(tgr_chg, 0)) tgr_update();
     for (int i = 0; i < TGT_MAX; i++) {
+        const uint32_t b0 = tgr0[i];                     /* the cached tgt_range first (unused: empty), as the uploads' tests */
+        if (tbp0 < b0 || tbp0 >= tgr1[i]) continue;
         tgt_t *T = &tg[i];
         if (!T->used || (pend ? !T->gpend : (T->latest < 0 && T->open < 0 && !T->flat))) continue;
-        uint32_t b0, b1; tgt_range(T, &b0, &b1);
-        if (tbp0 < b0 || tbp0 >= b1) continue;
         uint32_t off = tbp0 - b0, page = off / 32, blk = off % 32;
         int c16 = T->psm == 2 || T->psm == 10;
         uint32_t yx = c16 ? blk16yx[blk] : blk32yx[blk], bx = yx & 15, by = yx >> 4;
