@@ -2,12 +2,12 @@
 """Every record array gamelink walks (walked_tables: a formed base stepped by a constant) under the old and the
 current strided_run: which function pointers the NULL-hole / overlay-stop rule adds (docs/COMPLETENESS.md section 9).
 usage (from a ports/dreamcast tree whose tools/gamelink.py is the one to test, ~/src/venv python):
-  strided_tables.py MAIN_PORT_DIR   # MAIN_PORT_DIR: a tree with build/game/{funcaddrs.txt, fnptr.c} and build/psdata.bin"""
+  strided_tables.py MAIN_PORT_DIR [SLUS_ELF]   # SLUS default MAIN_PORT_DIR/../../orig/SLUS_218.46; MAIN_PORT_DIR: a tree with build/game/{funcaddrs.txt, fnptr.c} and build/psdata.bin"""
 import sys,os,struct,re,collections,time
 sys.path.insert(0,'tools')
 import gamelink as gl
 M=sys.argv[1] if len(sys.argv) > 1 else '.'
-elf=open(os.path.join(gl.REPO, 'orig', 'SLUS_218.46'),'rb').read()
+elf=open(sys.argv[2] if len(sys.argv) > 2 else os.path.join(M, '..', '..', 'orig', 'SLUS_218.46'),'rb').read()
 img=open(M+'/build/psdata.bin','rb').read()
 inv=sorted(int(l,16) for l in open(M+'/build/game/funcaddrs.txt') if l.strip()); invs=set(inv)
 fp=open(M+'/build/game/fnptr.c').read(); k=fp.index('game_funcs[]')
