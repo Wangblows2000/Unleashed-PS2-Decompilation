@@ -822,10 +822,13 @@ static void *rate_reporter(void *a) {
             uint32_t cr = dc_vm_stats.miss_paged_resident, ca = dc_vm_stats.miss_anon, cd = dc_vm_stats.miss_direct, cg = dc_vm_tlb_gen();
             uint32_t cv = dc_vm_paged_vector_hits ? dc_vm_paged_vector_hits() : 0;
             if (cr != lr || cg != lg || n != lp) {
+                extern int dc_vm_flush_sites(char *buf, int len) __attribute__((weak));   /* dc_vmem.c: flushes by source line */
+                char fs[96] = "";
+                if (dc_vm_flush_sites) dc_vm_flush_sites(fs, sizeof fs);
                 uint32_t ms = (uint32_t)(t1 - t0) ? (uint32_t)(t1 - t0) : 1;
-                printf("cold: tlb %lu ms: code refills %lu (vector %lu), page-ins %lu, anon refills %lu, direct %lu, flushes %lu%s\n", (unsigned long)ms,
+                printf("cold: tlb %lu ms: code refills %lu (vector %lu), page-ins %lu, anon refills %lu, direct %lu, flushes %lu%s | dc_vmem.c lines%s\n", (unsigned long)ms,
                        (unsigned long)(cr - lr), (unsigned long)(cv - lv), (unsigned long)(n - lp), (unsigned long)(ca - la), (unsigned long)(cd - ld),
-                       (unsigned long)(cg - lg), play_on ? " (play)" : "");
+                       (unsigned long)(cg - lg), play_on ? " (play)" : "", fs);
                 lr = cr; la = ca; ld = cd; lg = cg; lp = n; lv = cv;
             }
         }

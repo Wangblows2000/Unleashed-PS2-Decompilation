@@ -567,9 +567,36 @@ static void __attribute__((noinline)) tlb_flush_keep_wired_p2(void) {
  * one elsewhere just makes a frame look mapped (an extra flush, never a stale entry). */
 static uint32_t tlb_gen = 1;
 static struct { uint32_t done, skip, bg; } tfs;   /* PAGED eviction flushes made / saved, evictor commits without one (census) */
-static void tlb_flush_dyn(void) {
+static void tlb_flush_dyn_(void) {
     tlb_gen++;
     ((void (*)(void))((uintptr_t)tlb_flush_keep_wired_p2 | 0xA0000000u))();
+}
+/* flushes by call site (source line), for the 'cold: tlb' line (dc_vm_flush_sites): every flush drops every dynamic
+ * translation, so each costs one refill of every code / ANON page touched after it (b199 DR play: 484 flushes/s) */
+#define FSITES 24u
+static struct { uint32_t line, n, last; } fsite[FSITES];
+static void tlb_flush_site(uint32_t line) {
+    for (uint32_t k = 0; k < FSITES; k++)
+        if (fsite[k].line == line || !fsite[k].line) { fsite[k].line = line; fsite[k].n++; break; }
+    tlb_flush_dyn_();
+}
+#define tlb_flush_dyn() tlb_flush_site(__LINE__)
+/* " L:N" per site with flushes since the previous call, most first, into buf; returns the length */
+int dc_vm_flush_sites(char *buf, int len) {
+    uint32_t d[FSITES], k, m = 0;
+    int o = irq_disable();
+    for (k = 0; k < FSITES; k++) { d[k] = fsite[k].n - fsite[k].last; fsite[k].last = fsite[k].n; }
+    irq_restore(o);
+    if (len > 0) buf[0] = 0;
+    for (int t = 0; t < 8; t++) {
+        uint32_t b = 0, bi = FSITES;
+        for (k = 0; k < FSITES; k++) if (d[k] > b) { b = d[k]; bi = k; }
+        if (bi == FSITES) break;
+        m += (uint32_t)snprintf(buf + m, len > (int)m ? (size_t)len - m : 0, " %lu:%lu", (unsigned long)fsite[bi].line, (unsigned long)b);
+        d[bi] = 0;
+        if ((int)m >= len) break;
+    }
+    return (int)m;
 }
 void dc_vm_flush(void) {
     int o = irq_disable();
