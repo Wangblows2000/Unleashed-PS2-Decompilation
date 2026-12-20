@@ -51,7 +51,7 @@ store() {   # no --partial (rs): an interrupted copy must not leave a truncated 
     if out=$(ionice -c3 nice -n 10 rsync -a --ignore-existing --exclude='*.tmp' --info=stats1 -e ssh "$DECK:.cache/dcport/ocache/" ~/.cache/dcport/ocache/); then
       echo "$out" | grep -E 'Number of regular files transferred' | sed 's/^/deck: store: /'; return 0; fi
     echo "deck: store rsync retry $i" >&2; sleep 3; done; return 1; }
-ssh_() { local i rc; for i in 1 2 3 4; do ssh -o ConnectTimeout=15 "$DECK" "$@"; rc=$?; [ $rc != 255 ] && return $rc; sleep 5; done; return 255; }   # 255 = link/ssh failure (the wired link flaps briefly)
+ssh_() { local i rc; for i in 1 2 3 4; do ssh -o ConnectTimeout=120 "$DECK" "$@"; rc=$?; [ $rc != 255 ] && return $rc; sleep 5; done; return 255; }   # 255 = link/ssh failure (the wired link flaps briefly)
 rs() { local i; for i in 1 2 3; do ionice -c3 nice -n 10 rsync -a --partial --info=stats1 -e ssh "$@" && return 0; echo "deck: rsync retry $i" >&2; sleep 3; done; return 1; }   # the WSL portproxy drops links now and then
 
 cmd=${1:-}; shift || true
