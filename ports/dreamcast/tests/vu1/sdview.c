@@ -25,12 +25,48 @@ float dc_vu0_vf[32][4], dc_vu0_acc[4], dc_vu0_q, dc_vu0_i;
 uint32_t dc_vu0_vi[32];
 extern uint8_t sd_corpus[], sd_corpus_end[];
 extern int dc_sd_use_c, dc_sd_off;
+extern void (*dc_vu1n_ta_cap)(const uint32_t *tag, const uint32_t *iv, uint32_t n) __attribute__((weak));
 #ifdef SD_TA
 void dc_vu1_ta_close(void); uint32_t ta_stub_hash(uint32_t *nent); void ta_stub_reset(void);
 uint32_t ta_stub_pool_hash(void); const uint32_t *ta_stub_pool(uint32_t *nent);
 static uint32_t p0[8 * 16384] __attribute__((aligned(32))), p0n, ph[3];
 #endif
 
+#ifdef SD_TA
+/* TA output stage alone ("SDVIEW: tabench"): every compact packet dc_vu1n_ta_iv gets in the assembly path's run (tag,
+ * the last vertex's GIF words, the records: dc_vu1_native.c -DDC_VU1N_TA_CAP) is recorded and replayed REPS times through
+ * dc_vu1n_ta_iv with nothing else running (per mesh: batch close, stub reset); the minimum, and the stub's hash of one
+ * untimed replay (entries + call sequence: equal across builds = same output).  Record: 24 words n, 3 -, tag[4],
+ * last[12], 4 -; then 8 n record words (32-byte aligned); n = 0: a mesh starts. */
+#define CAPW (720u << 10)
+static uint32_t cap[CAPW] __attribute__((aligned(32))), capn, capov;
+static void cap_fn(const uint32_t *tag, const uint32_t *iv, uint32_t n) {
+    if (capn + 24 + 8 * n + 24 > CAPW) { capov = 1; return; }
+    uint32_t *c = cap + capn;
+    c[0] = n; memcpy(c + 4, tag, 16); memcpy(c + 8, tag + 4 + 12 * (n - 1), 48); memcpy(c + 24, iv, 32 * n);
+    capn += 24 + 8 * n;
+}
+static uint64_t cap_play(uint32_t *hash, uint32_t *np, uint32_t *nvp) {
+    uint32_t h = 2166136261u, npk = 0, nvt = 0;
+    const uint64_t t0 = timer_ns_gettime64();
+    for (uint32_t o = 0; o < capn;) {
+        const uint32_t *c = cap + o, n = c[0];
+        o += 24 + 8 * n;
+        if (!n) { dc_vu1_ta_close(); if (hash) { const uint32_t x = ta_stub_hash(NULL); h = (h ^ x) * 16777619u; } ta_stub_reset(); continue; }
+        uint32_t *m = dc_vu1.mem[0].u;
+        for (int j = 0; j < 4; j++) m[j] = c[4 + j];
+        for (int j = 0; j < 12; j++) m[4 + 12 * (n - 1) + j] = c[8 + j];
+        dc_vu1n_ta_iv(&dc_vu1, 0, c + 24, n);
+        npk++; nvt += n;
+    }
+    dc_vu1_ta_close();
+    const uint64_t t = timer_ns_gettime64() - t0;
+    if (hash) { const uint32_t x = ta_stub_hash(NULL); *hash = (h ^ x) * 16777619u; }
+    ta_stub_reset();
+    *np = npk; *nvp = nvt;
+    return t;
+}
+#endif
 static uint32_t g_h;
 void dc_gif_stream(const uint64_t *p, uint32_t qwc) {
     const uint32_t *w = (const uint32_t *)p;
@@ -116,6 +152,23 @@ int main(int argc, char **argv) {
                (unsigned long)best[1], (unsigned long)best[2], ac ? " MISMATCH asm-C" : "", so ? " MISMATCH sd-off" : "");
         if (so) printf("SDVIEW:  sd-off gif %d regs %d ta %d\n", gh[0] != gh[2], rh[0] != rh[2], th[0] != th[2]);
     }
+#ifdef SD_TA
+    if (&dc_vu1n_ta_cap) {
+        dc_sd_off = 0; dc_sd_use_c = 0;
+        for (uint32_t i = 0; i < v.h->nmesh; i++) {
+            if (capn + 24 <= CAPW) { cap[capn] = 0; capn += 24; }
+            dc_vu1_sync(); ta_stub_reset();
+            dc_vu1n_ta_cap = cap_fn; vmc_kick(&v, i, VMC_PATH_VIF); dc_vu1n_ta_cap = NULL;
+            dc_vu1_ta_close();
+        }
+        dc_vu1_sync(); ta_stub_reset();
+        uint32_t h = 0, np = 0, nvt = 0; uint64_t best = ~0ull;
+        cap_play(&h, &np, &nvt);
+        for (int r = 0; r < REPS + 2; r++) { const uint64_t t = cap_play(NULL, &np, &nvt); if (t < best) best = t; }
+        printf("SDVIEW: tabench packets %lu vertices %lu%s | ns/packet %lu ns/v %lu | hash %08lx\n", (unsigned long)np, (unsigned long)nvt,
+               capov ? " (capture full)" : "", (unsigned long)(best / (np ? np : 1)), (unsigned long)(best / (nvt ? nvt : 1)), (unsigned long)h);
+    }
+#endif
     { extern unsigned dc_vu1_sdchk[2] __attribute__((weak));       /* sd.mk SDCHK (default): the P / L matcher, asm vs C */
       if (dc_vu1_sdchk) printf("SDVIEW: matcher asm vs C %u compared, %u differing\n", dc_vu1_sdchk[0], dc_vu1_sdchk[1]); }
     printf("SDVIEW: output hash %08lx (assembly path: GIF, registers, VU memory, TA; equal across builds = same output)\n",
