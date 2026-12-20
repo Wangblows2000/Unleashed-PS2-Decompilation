@@ -15,7 +15,18 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stddef.h>
+#ifdef _arch_dreamcast          /* sd.mk walkbench: the same on SH-4 (flycast) with the embedded corpus, dense chains, kick time */
+#include <kos.h>
+#include <malloc.h>
+#include <arch/mmu.h>
+#include <arch/timer.h>
+#define NOW() timer_ns_gettime64()
+#define REG (4u << 20)
+#else
 #include <sys/mman.h>
+#define NOW() 0ull
+#define REG (8u << 20)
+#endif
 #include "dc_vu1.h"
 #include "vmc.h"
 
@@ -39,10 +50,9 @@ extern uint32_t dc_hw_r32(uint32_t a);
 extern void dc_ps2hw_report(void);
 
 #define PS2 0x00600000u                 /* the chains live at PS2 addresses (dma_ptr: the low 28 bits) */
-#define REG (8u << 20)
 #define CH  PS2                         /* chain area */
-#define DA  (PS2 + (2u << 20))          /* stream copies / GIF data */
-#define SB  (PS2 + (6u << 20))          /* subroutines, next targets */
+#define DA  (PS2 + REG / 4)          /* stream copies / GIF data */
+#define SB  (PS2 + REG / 4 * 3)          /* subroutines, next targets */
 static uint32_t *W(uint32_t a) { return (uint32_t *)(uintptr_t)a; }
 static uint32_t seed = 12345;
 static uint32_t rnd(uint32_t n) { seed = seed * 1103515245u + 12345u; return (seed >> 8) % n; }
@@ -53,10 +63,15 @@ static const uint32_t cnt0[] = { 0x00000000u, 0x00000000u, 0x00000000u, 0x130000
 static uint32_t c0(void) { return cnt0[rnd(8)] | (rnd(4) == 0 ? rnd(0x10000) : 0); }   /* count-only (imm ignored) */
 static uint32_t SH = 2166136261u;
 static uint32_t fnv(uint32_t h, const void *p, size_t n) { const uint8_t *b = p; while (n--) h = (h ^ *b++) * 16777619u; return h; }
-static void kick(uint32_t tadr, int tte) {
+static uint64_t kns;                    /* time inside the kicks (SH-4) */
+static void kickc(uint32_t tadr, uint32_t chcr);
+static void kick(uint32_t tadr, int tte) { kickc(tadr, 0x100 | (1 << 2) | ((uint32_t)tte << 6) | 1); }
+static void kickc(uint32_t tadr, uint32_t chcr) {
     dc_hw_w32(0x10009020u, 0);
     dc_hw_w32(0x10009030u, tadr);
-    dc_hw_w32(0x10009000u, 0x100 | (1 << 2) | ((uint32_t)tte << 6) | 1);
+    const uint64_t t0 = NOW();
+    dc_hw_w32(0x10009000u, chcr);
+    kns += NOW() - t0;
     const uint32_t t = dc_hw_r32(0x10009030u), c = dc_hw_r32(0x10009000u);
     dc_vu1_sync();
     SH = fnv(SH, &t, 4); SH = fnv(SH, &c, 4);
@@ -87,7 +102,7 @@ static void piece(const uint32_t *w, uint32_t q) {      /* q qwords of a stream 
 }
 /* With TTE a tag's two code words are part of the VIF stream, so a stream is cut only where a code starts on a qword
  * boundary (cut[]: those qword offsets); without TTE anywhere (payloads split over packets: vif_stream's staging). */
-static int tte;
+static int tte, dense;                   /* dense: the game's shape, a tag every few codes and GIF packets between */
 static uint32_t scl = 1, swl = 1, cut[1 << 16], ncut;
 static void bounds(const uint32_t *w, uint32_t nw) {
     uint32_t i = 0; ncut = 0;
@@ -110,11 +125,11 @@ static void bounds(const uint32_t *w, uint32_t nw) {
 static void stream(const uint32_t *w, uint32_t q) {
     if (tte && rnd(3) == 0) gif_ref();
     bounds(w, 4 * q);
-    if (rnd(3) == 0) {
+    if (dense || rnd(3) == 0) {
         uint32_t at = 0;
         if (tte) {
             for (uint32_t k = 0; k < ncut; k++)
-                if (cut[k] > at && rnd(4) == 0) { piece(w + 4 * at, cut[k] - at); at = cut[k]; }
+                if (cut[k] > at && rnd(dense ? 2 : 4) == 0) { piece(w + 4 * at, cut[k] - at); at = cut[k]; if (dense && rnd(2)) gif_ref(); }
         } else
             while (q - at > 1 && rnd(8)) { const uint32_t k = 1 + rnd(q - at - 1 < 12 ? q - at - 1 : 12); piece(w + 4 * at, k); at += k; }
         if (q > at) piece(w + 4 * at, q - at);
@@ -127,7 +142,7 @@ static int mesh_chain(vmc_t *v, uint32_t i) {
     if (v->cur_prog != m->s_prog) { si[ns++] = m->s_prog; v->cur_prog = m->s_prog; }
     si[ns++] = m->s_const; si[ns++] = m->s_mesh;
     a = CH; d = DA; s = SB;
-    tte = rnd(4) != 0;
+    tte = dense || rnd(4) != 0;
     for (int k = 0; k < ns; k++) { uint32_t n; const uint32_t *w = vmc_stream(v, si[k], &n); stream(w, n / 4); }
     if (!tte || rnd(2)) tag(a, 7, 0, 0, c0(), c0());    /* end / refe with a last GIF packet */
     else { W(d)[0] = 1; W(d)[1] = W(d)[2] = W(d)[3] = 0; tag(a, 0, 1, d, 0, 0x50000001u); d += 16; }
@@ -184,6 +199,22 @@ static int synth_run(void) {
     tag(e, 1, 2, 0, 0, 0); W(e + 16)[3] = 0x50000005u; W(e + 32)[0] = 1;
     tag(e + 48, 1, 2, 0, 0, 0); tag(e + 96, 1, 2, 0, 0, 0); W(e + 128)[0] = 0x14000001u;
     tag(e + 144, 7, 0, 0, 0, 0);
+    /* edge chains: a tag IRQ with and without CHCR.TIE; calls nested three deep (ASR holds two) and a ret on an empty
+     * stack; QWC 0 in several tag forms */
+    const uint32_t g = SB + 0x2000, cq[4] = { 0x01000404u, 0x6C010010u, 0, 0 };
+    memset(W(g), 0, 0x1000);
+    tag(g, 1, 1, 0, 0, 0); memcpy(W(g + 16), cq, 16);
+    tag(g + 32, 1, 1, 0, 0, 0); W(g + 32)[0] |= 0x80000000u; W(g + 48)[0] = 0x14000002u;
+    tag(g + 64, 1, 1, 0, 0, 0); W(g + 80)[0] = 0x14000003u;
+    tag(g + 96, 7, 0, 0, 0, 0);
+    kickc(g, 0x145 | 0x80); kickc(g, 0x145);
+    const uint32_t h = SB + 0x3000;
+    memset(W(h), 0, 0x1000);
+    tag(h, 5, 0, h + 0x100, 0, 0); tag(h + 16, 1, 1, 0, 0, 0); W(h + 32)[0] = 0x14000004u; tag(h + 48, 6, 0, 0, 0, 0);
+    tag(h + 0x100, 5, 1, h + 0x200, 0, 0); W(h + 0x110)[0] = 0x14000005u; tag(h + 0x120, 6, 0, 0, 0, 0);
+    tag(h + 0x200, 5, 0, h + 0x300, 0, 0); tag(h + 0x210, 6, 0, 0, 0, 0);
+    tag(h + 0x300, 2, 0, h + 0x310, 0, 0); tag(h + 0x310, 4, 0, dd, 0, 0); tag(h + 0x320, 6, 1, 0, 0, 0); W(h + 0x330)[0] = 0x14000006u;
+    kickc(h, 0x145);
     for (int r = 0; r < 8; r++) {
         memset(W(CH), 0, 1u << 20);
         const uint32_t at = synth(CH, dd, 3400, sub);
@@ -196,27 +227,59 @@ static int synth_run(void) {
 }
 
 int main(int argc, char **argv) {
+#ifdef _arch_dreamcast
+    extern uint8_t sd_corpus[], sd_corpus_end[];
+    static char *av[2] = { "walkbench", "corpus" };
+    (void)argc; argv = av; argc = 2;
+    __builtin_sh_set_fpscr(__builtin_sh_get_fpscr() | 1u | (1u << 18));   /* the game's FPSCR (src/main.c) */
+    uint8_t *mem = memalign(1 << 20, REG);
+    mmu_init_basic();
+    for (uint32_t k = 0; k < REG >> 20; k++)
+        mmu_page_map_static(PS2 + (k << 20), ((uint32_t)(uintptr_t)mem & 0x1FFFFFFFu) + (k << 20), PAGE_SIZE_1M, MMU_ALL_RDWR, true);
+    printf("WALKEQ START\n");
+#else
     if (argc < 2) { fprintf(stderr, "usage: walk_eq corpus.vmc...\n"); return 2; }
     void *mem = mmap((void *)(uintptr_t)PS2, REG, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED_NOREPLACE, -1, 0);
     if (mem != (void *)(uintptr_t)PS2) { perror("mmap PS2 window"); return 2; }
+#endif
     for (int c = 1; c < argc; c++) {
+#ifdef _arch_dreamcast
+        void *blob = sd_corpus; const long sz = sd_corpus_end - sd_corpus;
+#else
         FILE *f = fopen(argv[c], "rb"); if (!f) { perror(argv[c]); return 2; }
         fseek(f, 0, SEEK_END); const long sz = ftell(f); fseek(f, 0, SEEK_SET);
         void *blob = aligned_alloc(32, ((size_t)sz + 31) & ~(size_t)31);
         if (fread(blob, 1, (size_t)sz, f) != (size_t)sz) { perror("read"); return 2; }
         fclose(f);
+#endif
         vmc_t v;
         if (vmc_open(&v, blob, (uint32_t)sz)) { fprintf(stderr, "bad corpus %s\n", argv[c]); return 2; }
         int bad = 0;
-        for (int round = 0; round < 3; round++)          /* other tag forms each round (the seed runs on) */
+        for (int round = 0; round < 3; round++) {        /* other tag forms each round (the seed runs on); the third dense */
+#ifdef _arch_dreamcast
+            dense = 1;
+#else
+            dense = round == 2;
+#endif
+            const uint64_t k0 = kns;
             for (uint32_t i = 0; i < v.h->nmesh; i++) bad += mesh_chain(&v, i) != 0;
+#ifdef _arch_dreamcast
+            printf("WALKEQ round %d: kicks %lu us\n", round, (unsigned long)((kns - k0) / 1000));
+#else
+            (void)k0;
+#endif
+        }
+        dense = 0;
         printf("WALKEQ %s: %u meshes x 3, %d not kicked | gif %08x (%u qw) state %08x\n", argv[c], (unsigned)v.h->nmesh, bad,
                (unsigned)GH, (unsigned)ngq, (unsigned)SH);
+#ifndef _arch_dreamcast
         free(blob);
+#endif
     }
     const int sb = synth_run();
     printf("WALKEQ synthetic: %s | gif %08x (%u qw) state %08x\n", sb ? "TOO LONG" : "8 x (TTE-less + 3400 tags)", (unsigned)GH,
            (unsigned)ngq, (unsigned)SH);
     dc_ps2hw_report();
+    printf("WALKEQ done\n");
     return 0;
 }
