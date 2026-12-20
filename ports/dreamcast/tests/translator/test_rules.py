@@ -1326,5 +1326,89 @@ if os.path.exists(os.path.join(PORT, '..', '..', 'orig', 'SLUS_218.46')):
     else: print('info void-ret: no linked build here, SH-4 r0 check skipped')
 else: print('info void-ret: orig/SLUS_218.46 missing, section 22 skipped')
 
+# 23. mw_vtables.py entry mapping (ABI audit 2026-12-20 F1-grindpath): a single-function unit names its entry by
+# `// SYMBOL:`, by the `/* X was func_ADDR */` trailer or by its file stem; a unit that also defines operator new had
+# two global MW functions and no row at all -> no __vt__54boost_detail_sp_counted_impl_p_Message_MsgHitGrindPath, so
+# its counted block kept the abstract base vptr 0x84A720 (dispose slot 0: exit at the first grind rail).
+import mw_vtables
+tg = mw_vtables.targets('/x/gameplay/Message_MsgHitGrindPath_MakeSharedPtr_00232960.cpp',
+                        '/* Message_MsgHitGrindPath_MakeSharedPtr was func_00232960 (address 0x00232960) */\n')
+check('mw_vtables targets: file stem / renaming trailer name the entry',
+      tg.get('Message_MsgHitGrindPath_MakeSharedPtr') == 0x232960 and tg.get('func_00232960') == 0x232960, tg)
+vtrows = dict(l.split(',') for l in open(os.path.join(PORT, 'src', 'game', 'mw_vtables.csv')).read().splitlines()[1:])
+check('mw_vtables.csv: grind-path counted block, CObjNutsBattle, SQStream rows present',
+      vtrows.get('__vt__54boost_detail_sp_counted_impl_p_Message_MsgHitGrindPath') == '0x00850B00'
+      and vtrows.get('__vt__14CObjNutsBattle') == '0x00853C40' and vtrows.get('__vt__8SQStream') == '0x0084B240')
+if os.path.exists(os.path.join(PORT, '..', '..', 'tools', 'local', 'wibo')) and os.path.exists(os.path.join(PORT, '..', '..', 'orig', 'SLUS_218.46')):
+    _, rows_ = mw_vtables.one(os.path.join(PORT, '..', '..', 'src', 'gameplay', 'Message_MsgHitGrindPath_MakeSharedPtr_00232960.cpp'))
+    check('mw_vtables: the grind-path unit resolves its counted-block vtable 0x850B00 (MW compile)',
+          isinstance(rows_, list) and ('__vt__54boost_detail_sp_counted_impl_p_Message_MsgHitGrindPath', 0x850B00) in [(r[0], r[1]) for r in rows_], rows_)
+else: print('info mw_vtables MW compile: tools/local/wibo or orig/SLUS_218.46 missing, skipped')
+
+# 24. mwabi diagnostics -> gamelink (tools/gamelink.py mwabi_bad): a polymorphic constructor without its vtable store
+# (no mw_vtables.csv row, or an MI embedded vtable that does not check out) fails the unit (bin2asm fallback);
+# destructor findings and implicit constructors of classes built only as a base subobject (Bv under SquirrelObject in
+# s81_func_001F4A20: the derived constructor stores its own vptr) do not. tools/audit/mwabi_audit.py: 0 linked.
+tmp = tempfile.mkdtemp()
+try:
+    o = os.path.join(tmp, 'u.cpp')
+    open(o + '.diag', 'w').write('mwabi: NO_VTABLE_ADDR __vt__4Dtor (destructor) at x.cpp:3\n'
+                                 'mwabi: NO_VTABLE_ADDR __vt__2Bv (implicit base constructor) at x.cpp:15\n')
+    ok1 = gamelink.mwabi_bad(o) is None
+    open(o + '.diag', 'a').write('mwabi: NO_VTABLE_ADDR __vt__1X (constructor) at x.cpp:9\n')
+    e1 = gamelink.mwabi_bad(o)
+    open(o + '.diag', 'w').write('mwabi: MI_VTABLE_MISMATCH E base B word 11 of 0x008546D0 (implicit constructor) at x.cpp:4: x\n')
+    e2 = gamelink.mwabi_bad(o)
+    check('gamelink mwabi_bad: constructor findings fail the unit, destructor / base-only implicit ones do not',
+          ok1 and e1 and '__vt__1X (constructor)' in e1 and e2 and 'MI_VTABLE_MISMATCH' in e2, (ok1, e1, e2))
+finally:
+    shutil.rmtree(tmp)
+
+# 25. MI secondary vptr stores (tools/mwabi.py vt_stores; ABI audit 2026-12-20 F2): MWCC constructors / destructors
+# store the vptr of every further polymorphic base subobject (its embedded vtable VT + 4k), not only the primary one.
+# TResult 0x33AF70 `sw 0x854700,0x48(s1)` (else CMessageActor keeps 0x84AF40: slot 2 = `return 0`, the message
+# manager drops every result-screen message); MAutoSave 0x481CB8 0x85A740 @+0x34. Each embedded vtable is checked in
+# the original image ({RTTI of the class, negative offset}); a stand-in base with too few virtuals is reported.
+if os.path.exists(vpy) and os.path.exists(os.path.join(PORT, '..', '..', 'orig', 'SLUS_218.46')):
+    tmp = tempfile.mkdtemp()
+    try:
+        real = os.path.join(PORT, '..', '..', 'src'); dst = os.path.join(tmp, 'o.cpp'); csv0 = os.path.join(PORT, 'src', 'game', 'mw_vtables.csv')
+        for rel, want in (('gameplay/TResult_Construct_0033AED0.cpp', '__mwvp = (void*)0x008546D0u; ((CC_CMessageActor*)this)->__mwvp = (void*)0x00854700u;'),
+                          ('gameplay/MAutoSave_Construct_00481C80.cpp', '__mwvp = (void*)0x0085A6F0u; ((CC_CMessageActor*)this)->__mwvp = (void*)0x0085A740u;')):
+            r = subprocess.run([vpy, os.path.join(PORT, 'tools', 'mwabi.py'), os.path.join(real, rel), dst, f'--vtables={csv0}'], capture_output=True, text=True)
+            check(f'mwabi MI vptr: {rel} stores the primary and the embedded vtable', r.returncode == 0 and want in open(dst).read(), r.stderr.strip()[-300:])
+        # synthetic classes on TResult's real vtable: 10 primary slots -> CMessageActor table at word 12 (checks out);
+        # a primary base with 9 virtuals puts it at word 11 (a slot word): reported, no store
+        src = os.path.join(tmp, 'mi2.cpp'); csv = os.path.join(tmp, 'vt.csv')
+        open(csv, 'w').write('class_symbol,vtable_address\n__vt__1D,0x008546D0\n__vt__1E,0x008546D0\n__vt__1F,0x008546D0\n')
+        v10 = ''.join(f'virtual void a{i}(); ' for i in range(10)); v9 = ''.join(f'virtual void a{i}(); ' for i in range(9))
+        open(src, 'w').write(
+            f'struct A {{ char pad[0x1C]; {v10}}};\nstruct A9 {{ char pad[0x1C]; {v9}}};\n'
+            'struct B { char pad[0x28]; virtual void b0(); };\n'
+            'struct D : A, B { D(); ~D(); };\nD::D() {}\nD::~D() {}\n'
+            'struct E : A9, B { E(); };\nE::E() {}\n'
+            'struct F : A, B { virtual void f0(); };\nvoid *mk_f() { return new F(); }\n'
+            + ''.join(f'void A::a{i}() {{}} ' for i in range(10)) + ''.join(f'void A9::a{i}() {{}} ' for i in range(9))
+            + 'void B::b0() {} void F::f0() {}\n')
+        r = subprocess.run([vpy, os.path.join(PORT, 'tools', 'mwabi.py'), src, dst, f'--vtables={csv}'], capture_output=True, text=True)
+        out = open(dst).read() if r.returncode == 0 else ''
+        check('mwabi MI vptr: ctor, dtor and implicit ctor store B at 0x854700; a mis-declared primary base is reported, not stored',
+              out.count('((B*)this)->__mwvp = (void*)0x00854700u;') == 3 and '0x008546FCu' not in out
+              and 'MI_VTABLE_MISMATCH E base B word 11' in r.stderr, r.stderr.strip()[-400:])
+        if shutil.which('g++') and out:
+            main = dst + '.main.cpp'
+            open(main, 'w').write(out + '\n#include <cstdio>\n#include <cstdint>\n'
+                'extern "C" void dc_mw_null_slot(const void *, const void *, int, const char *) {}\n'
+                'int main() { D d; F *f = (F *)mk_f(); printf("%x %x %x %x\\n", (unsigned)(uintptr_t)((A *)&d)->__mwvp, (unsigned)(uintptr_t)((B *)&d)->__mwvp,'
+                ' (unsigned)(uintptr_t)((A *)f)->__mwvp, (unsigned)(uintptr_t)((B *)f)->__mwvp); return 0; }\n')
+            exe = os.path.join(tmp, 'mi2')
+            c = subprocess.run(['g++', '-w', '-o', exe, main], capture_output=True, text=True)
+            run = subprocess.run([exe], capture_output=True, text=True).stdout.split() if c.returncode == 0 else []
+            check('mwabi MI vptr: host run (D(), new F()) leaves both subobjects on the MW vtables', run == ['8546d0', '854700'] * 2,
+                  run or c.stderr.strip()[-300:])
+    finally:
+        shutil.rmtree(tmp)
+else: print('info mwabi MI vptr: libclang or orig/SLUS_218.46 missing, section 25 skipped')
+
 print(f'{len(FAILS)} failures')
 sys.exit(1 if FAILS else 0)

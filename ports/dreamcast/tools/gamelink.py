@@ -662,8 +662,9 @@ def compile_one(path, inst, addr=None):
         if ma >= max(m for m in dm if m is not None): put_text(vt_src + '.mwkey', mwabi_key(path, defs))
     vt_new = vt_slice_changed(path, vt_src) if vt_src else None   # None: slice unchanged; else the new key to record
     if vt_new is None and om is not None and om >= max(m for m in (mtime(d, d != path) for d in deps) if m is not None) \
-            and os.path.exists(obj + '.o2') == o2:
+            and os.path.exists(obj + '.o2') == o2 and (not vt_src or os.path.exists(vt_src + '.diag')):
         stat_add('cache: object up to date')
+        if vt_src and (bad := mwabi_bad(vt_src)): return None, bad
     else:
         os.makedirs(os.path.dirname(obj), exist_ok=True)
         src = path
@@ -684,7 +685,7 @@ def compile_one(path, inst, addr=None):
             # Content key (<out>.mwkey): source bytes, mwabi.py, its arguments; a synced or checked-out source with
             # a new mtime but the same bytes keeps the output (Deck w0: 9,562 mwabi runs on a seeded tree).
             mk = mwabi_key(path, defs); mko = open(src + '.mwkey').read() if os.path.exists(src + '.mwkey') else None
-            if vt_new is None and mko == mk and os.path.exists(src):
+            if vt_new is None and mko == mk and os.path.exists(src) and os.path.exists(src + '.diag'):
                 stat_add('cache: mwabi output')
             else:
                 t = time.time()
@@ -695,9 +696,11 @@ def compile_one(path, inst, addr=None):
                 if os.path.exists(src) and open(src, 'rb').read() == open(src + '.new', 'rb').read():
                     os.remove(src + '.new'); stat_add('cache: mwabi output unchanged')
                 else: os.replace(src + '.new', src)
+                put_text(src + '.diag', ''.join(l + '\n' for l in r.stderr.splitlines() if l.startswith('mwabi: ')))
                 put_text(src + '.mwkey', mk)
             if vt_new is not None:   # record the slice only once the output matches it (an interrupted run re-checks)
                 with open(src + '.vtkey', 'w') as fh: fh.write(vt_new)
+            if (bad := mwabi_bad(src)): return None, bad
         txt = open(src, errors='replace').read()
         # translation-derived asm_c (src/game/asm_c/m2c_*: mips2c output, hand-tightened and m2cdiff-proven) compiles
         # exactly like a translation: no decomp rewrites, mips2c flags (build-xlate/REVIEW.md B57-C)
@@ -886,6 +889,18 @@ def unit_key(cmd, text, root=''):
         h.update(_kpart(('inc', root) + tuple(names), lambda: _files_sha([os.path.join(d, n) for n in names for d in INC_DIRS], root)).encode())
     if forced: h.update(_files_sha(forced, root).encode())
     return h.hexdigest()
+def mwabi_bad(out):
+    """mwabi diagnostics (<out>.diag) that make the GCC object wrong: a constructor (user-declared or injected implicit)
+    of a polymorphic class without its MW vtable address (mw_vtables.csv row), or an embedded MI vtable that does not
+    check out in the original image (stand-in base with too few virtuals). The object would construct with the base
+    class's vptr (F1-grindpath 0x232960: abstract sp_counted_base dispose slot 0 -> exit at the first grind rail).
+    -> error text (the unit fails: one-function units are translated from the binary instead), or None.
+    Destructor-only diagnostics, and implicit constructors of classes constructed here only as a base subobject (the
+    derived constructor stores its own vptr: Bv under SquirrelObject), do not fail the unit."""
+    try: d = open(out + '.diag').read().splitlines()
+    except OSError: return None
+    bad = [l for l in d if l.startswith(('mwabi: NO_VTABLE_ADDR', 'mwabi: MI_VTABLE_MISMATCH')) and re.search(r'\((?:implicit )?constructor\)', l)]
+    return f'{bad[0][7:].split(" at ")[0]} ({len(bad)} constructor vptr store(s) missing)' if bad else None
 def mwabi_key(path, defs):
     """Content key of a mwabi output: source bytes, mwabi.py, the arguments (tree-relative). The vtable rows have their
     own per-unit key (vt_slice_changed)."""
