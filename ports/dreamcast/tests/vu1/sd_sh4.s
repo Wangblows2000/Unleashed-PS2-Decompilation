@@ -2,12 +2,17 @@
 ! (native_sh4.s VU1N_P2, prelit, direct) reading the batch's three VIF streams in place: per vertex clip = MVP *
 ! (pos, 1), Q, ST, screen, fog, backface (ADC), XYZF2, the RGBA bytes zero-extended (V4-8 USN).  The same float
 ! operations in the same order (RZ set by the caller), so the packet equals the C pass (sdcmp / the SH-4 asm-vs-C
-! check) and the kernel's.  No guard-band test: the caller checked every w first.
+! check) and the kernel's.  iv 0: no guard-band test, the caller checked every w first.  iv 1: the w test of
+! sd_prelit's w pass is part of the pass (below).
 ! void dc_sd_p2_<v>(dc_sd_p2_t *a): a = { 0 K, 4 pos (V3-32, 12 B / vertex), 8 uv (PI: V2-16 signed, 4 B, ITOF12;
 !   P: V2-32, 8 B), 12 out (GIF vertex 0, 48 B / vertex), 16 n, 20 col (V4-8, 4 B), 24 -, 28 -, 32 h[8] (a0 a1 a2 b0
 !   b1 b2 cs q, in and out) }; K: dc_vu1_native.c's K2 layout (native_sh4.s header), 8-byte aligned.
-! iv 1 (dc_sd_p2_<v>v): out is the compact packet (dc_vu1.h "Compact packet": 32 B / vertex T Q S Z X Y RGBA F, the
-!   colour word as read: V4-8 USN).
+! iv 1 (uint32_t dc_sd_p2_<v>v): out is the compact packet (dc_vu1.h "Compact packet": 32 B / vertex T Q S Z X Y
+!   RGBA F, the colour word as read: V4-8 USN).  Returns 1 when every vertex has K[33] < w and w < K[34] with
+!   w = clip.w * K[28] (sd_prelit's w pass: the same product of the same clip.w, the same two compares), else 0; h[]
+!   is then not to be used.  Vertex 0 outside: returns before anything is stored (out and h[] untouched); a later
+!   vertex outside: the whole pass runs (out is scratch for the caller).  The flag is ANDed per vertex in X(k) without
+!   a branch (r11; b2's bits go through a stack slot instead).
 ! ---- Prelit pass, software-pipelined (SD_P2V: dc_sd_p2_PIv / Pv, iv 1; dc_sd_p2_PI / P, iv 0; the operations per
 ! value with their operands as the unpipelined pass they replace, the packet and h[] equal), as native_sh4.s VU1N_P2S.
 ! Per iteration, one flycast block:
@@ -103,20 +108,48 @@
 	fadd	fr11,fr5
 	fmov	@r12+,dr10
 	fmul	fr9,fr14
+.if \iv
+	mov	#48,r0
+.endif
 	fmul	fr9,fr15
+.if \iv
+	fmov	@(r0,r12),dr8		! fr9 = K[33] (r12 = K + 80)
+.endif
 	fadd	fr12,fr4
+.if \iv
+	mov	#32,r0
+.endif
 	fadd	fr13,fr5
 	fldi1	fr13
 	fmul	fr0,fr6
 	fmul	fr0,fr7
+.if \iv
+	fmov	@(r0,r12),dr0		! fr0 = K[28]
+.endif
 	fadd	fr14,fr2
+.if \iv
+	mov	#56,r0
+.endif
 	fadd	fr15,fr3
+.if \iv
+	fmov	@(r0,r12),dr14		! fr14 = K[34]
+.endif
 	fadd	fr6,fr2
 	fadd	fr7,fr3
 	fadd	fr10,fr2
 	fadd	fr11,fr3
 .endif
 	fdiv	fr3,fr13
+.if \iv
+	! r11 &= (K[33] < w) & (w < K[34]), w = clip.w * K[28]
+	fmul	fr3,fr0
+	fcmp/gt	fr9,fr0
+	movt	r0
+	fcmp/gt	fr0,fr14
+	and	r0,r11
+	movt	r0
+	and	r0,r11
+.endif
 	frchg
 .endm
 .macro SDPF uv16, xfer, iv
@@ -130,7 +163,11 @@
 	float	fpul,fr5
 	fmov	@r5,dr6
 	fmul	fr6,fr4
+.if \iv
+	mov.l	r10,@(4,r15)
+.else
 	mov	r10,r11
+.endif
 	fmul	fr6,fr5
 .else
 	mov.l	@r9+,r0
@@ -139,10 +176,15 @@
 	fsts	fpul,fr4
 	lds	r2,fpul
 	fsts	fpul,fr5
+.if 1 - \iv
 	mov	r10,r11
+.endif
 .endif
 	fmov	@r12+,dr6
 	fmul	fr6,fr4
+.if \iv * (1 - \uv16)
+	mov.l	r10,@(4,r15)
+.endif
 	fadd	fr7,fr4
 	fmov	@r12+,dr6
 	fmul	fr6,fr5
@@ -312,6 +354,9 @@
 	fmov.s	fr13,@-r15
 	fmov.s	fr14,@-r15
 	fmov.s	fr15,@-r15
+.if \iv
+	add	#-4,r15			! b2's bits (SDPF)
+.endif
 	mov.l	r4,@-r15
 	mov.l	@r4,r5
 	mov.l	@(4,r4),r6
@@ -341,9 +386,23 @@
 	add	#-96,r7
 .endif
 	fschg
+.if \iv
+	mov	#1,r11
+.endif
 	SDPX	\uv16, 0, \iv
 	SDPT
+.if \iv
+	movt	r0
+	cmp/hi	r0,r11			! w inside and not |w| < FMIN
+	bt	.Lb0\@
+	tst	r11,r11
+	bf	.Lr0\@
+	bra	.Lret\@		! vertex 0 outside: nothing stored yet
+	fschg
+.Lr0\@:
+.else
 	bf	.Lb0\@
+.endif
 	SDPRARE	.Lb0\@
 .Lb0\@:
 	dt	r8
@@ -395,13 +454,24 @@
 	add	#64,r1
 	mov.l	r0,@-r1
 	fmov.s	fr10,@-r1
+.if \iv
+	mov.l	@(4,r15),r0
+	mov.l	r0,@-r1
+.else
 	mov.l	r11,@-r1
+.endif
 	fmov.s	fr13,@-r1
 	fmov.s	fr12,@-r1
 	mov.l	r10,@-r1
 	fmov.s	fr15,@-r1
 	fmov.s	fr14,@-r1
+.if \iv
+.Lret\@:
+	mov	r11,r0
+	add	#8,r15
+.else
 	add	#4,r15
+.endif
 	fmov.s	@r15+,fr15
 	fmov.s	@r15+,fr14
 	fmov.s	@r15+,fr13
