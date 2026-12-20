@@ -1853,7 +1853,7 @@ and the Makefile has `GAME_WRAPS += func_00523060 func_0052CF60`.
 ### Kernel pairing and vertex pipelining (2026-12-20, ws-kern; exact)
 - Flycast's cycle model (core/hw/sh4/sh4_cycles.cpp) is the SH-4's dual issue without latencies: an instruction is free
   when it follows one of another group (FE / LS / EX / BR; MT pairs with anything; CO never), else 1 cycle; plus 5 cycles
-  for each of a block's first 3 memory operations (MMU on). tests/vu1 has no tool for it; the scratch script used here
+  for each of a block's first 3 memory operations (MMU on). tests/vu1/fcost.py
   walks a path through `objdump -d` with that rule (cycles per block) and agreed with the measured ns per vertex.
 - SD_NC (dc_sd_nc_*), VU1N_P2S (vu1n_p2_S2 / S1; VU1N_P2 keeps the other variants) and SD_P2V (dc_sd_p2_PIv / Pv; SD_P2
   keeps PI / P): every FE instruction beside an LS / EX / MT one where the code has one; one block with memory
@@ -1874,8 +1874,17 @@ and the Makefile has `GAME_WRAPS += func_00523060 func_0052CF60`.
   3887, corpus 2532 -> 2384, corpus_nc 2754 -> 2630, dr_bf 4135 -> 3985.  Not measured: the game (DR PROF), hardware.
 - Hardware only (no latency or cache model in Flycast): FDIV's 12 cycles now overlap independent work; lanes are
   interleaved so that an operand is 3 cycles old where the order allows.  No PREF / MOVCA added.
+- SD_NCF (dc_sd_ncf_PI), same design: X(k) in the XF bank (input copies through integer registers, the entry's
+  command word by MOVCA.L and its colour word, the A minimum now in a + 148, transform, FDIV, uv ITOF12, the guard
+  as a flag in r11), F(k-1) in the FR bank (F word, entry, scan last), clip / Q / S / T moved over as pairs; the two
+  halves merged by tests/vu1 scratch DP over the pairing rule.  kdiff ncf: 6000 batches (|w| < FMIN, Q <= ZMIN, both
+  scans, both colour modes, odd stream alignment), 0 differing (entries, input, the whole frame); corpus_nc hash
+  4111b28a.  fcost: 169 -> 139 cycles per vertex; kernel 848 -> 697 ns per vertex (MMU on).
+- kdiff runs with the MMU on since this entry (as the game and sdview: 5 cycles, not 2, for a block's first 3 memory
+  operations).  MMU-on ns per vertex: nc PIv 557 -> 386, p2 S2 1072 -> 860, S1 882 -> 687, sd_p2 Pv 647 -> 507 (PIv
+  669 -> 588 in that ELF: a 4 KiB page boundary inside the loop ends a block there).
 - Not done: dc_sd_match_p (201 of its 305 instructions are EX, which do not pair with each other: fewer calls or fewer
-  checks, not scheduling); vu1n_ta_iv_s (already paired); VU1N_P3; SD_P2 PI / P and SD_NCF.
+  checks, not scheduling); vu1n_ta_iv_s (already paired); VU1N_P3; SD_P2 PI / P.
 ## Size
 - b5 -> b6: +380 KB in the lead build. Cause: the static entry labels (correctness: MSCNT E+2, BAL/JALR returns, JR
   targets, fall-through; b5 translation in vu1bench: 15 of 364 cases abort on dispatch miss) multiplied by a code-shape

@@ -950,205 +950,78 @@
 	SD_NC _dc_sd_nc_PIv, 1, 1
 	SD_NC _dc_sd_nc_Pv, 0, 1
 ! Fused no-clip prelit batch (dc_vu1_native2.c nc_fuse; dc_vu1_ta.h "Fused strip packets"): SD_NC's vertex (the input
-! written to VU memory, the same VU operations in the same order) with the TA entry written in the same iteration
+! written to VU memory, the same VU operations in the same order) with the TA entry written in the same loop
 ! (VU1N_TAIV's STQ conversion, native_sh4.s: same operations) and the packet's scan (ta_iv_run: A minimum, the first
-! vertices with the smallest / largest Q > 0 and their Z words, their count) kept in registers.  No compact record.
+! vertices with the smallest / largest Q > 0 and their Z words, their count).  No compact record.
 ! F word = FTRC((fa + fb Q) * 16) clamped to 0 .. 4080 in integers (dc_vu1_native2.c ftoi4f).
-! void dc_sd_ncf_<v>(dc_sd_ncf_t *a), a (dc_vu1_native2.c) =
+! void dc_sd_ncf_<v>(dc_sd_ncf_t *a), a (dc_vu1_native2.c; 8-byte aligned, as KP and in: FMOV pairs) =
 !   0 KP, 4 pos (out: the last F word), 8 uv (out: the last colour word), 12 d (TA entries, 32-byte aligned), 16 n,
 !   20 col, 24 in, 28 MAXF, 32 2^-12, 36 FMIN, 40 fa, 44 fb, 48 ZMIN, 52 ub, 56 ua, 60 vb, 64 va, 68 ofx, 72 kx, 76 ofy,
 !   80 ky, 84 16.0, 88 4080, 92 PVR_CMD_VERTEX, 96 0x80808080, 100 0x00FF00FF, 104 cm, 108 co, 112 fogmask,
 !   116 zlo word, 120 zhi word, 124 Q X Y Z S T of the last vertex, 148 amin, 152 npos, 156 qlo, 160 qhi (out).
-! Registers: r4 a, r5 KP cursor, r6 pos, r7 d, r8 n, r9 uv, r10 in, r11 amin, r12 npos, r13 a + 88, r14 col, r3 the
-!   constant cursor; fr0-3 clip (fr3 X after the conversion), fr10 Q, fr11 S, fr13 T, fr12 16, fr14 qlo, fr15 qhi.
-! T: the Q > ZMIN compare is the last T write before its branch (no SHLL / SUBC / CMP / DT between).
-.macro SD_NCF name, uv16
-	.text
-	.align 5
-	.global \name
-\name:
-	mov.l	r8,@-r15
-	mov.l	r9,@-r15
-	mov.l	r10,@-r15
-	mov.l	r11,@-r15
-	mov.l	r12,@-r15
-	mov.l	r13,@-r15
-	mov.l	r14,@-r15
-	fmov.s	fr12,@-r15
-	fmov.s	fr13,@-r15
-	fmov.s	fr14,@-r15
-	fmov.s	fr15,@-r15
-	mov.l	@r4,r5
-	mov.l	@(4,r4),r6
-	mov.l	@(8,r4),r9
-	mov.l	@(12,r4),r7
-	mov.l	@(16,r4),r8
-	mov.l	@(20,r4),r14
-	mov.l	@(24,r4),r10
-	mov	r4,r13
-	add	#88,r13
-	mov	#84,r0
-	fmov.s	@(r0,r4),fr12
-	fldi0	fr14
-	fldi0	fr15
-	mov	#-1,r11
-	extu.b	r11,r11
-	mov	#0,r12
-	bra	.Lfloop\@
-	nop
-	! |w| < FMIN: Q = +-MAXF
-.Lfqmax\@:
-	mov	r4,r1
-	add	#28,r1
-	fmov.s	@r1,fr10
-	flds	fr3,fpul
-	sts	fpul,r1
-	cmp/pz	r1
-	bt	.Lfqok\@
-	bra	.Lfqok\@
-	fneg	fr10
-.Lfloop\@:
-	! ---- pos; the input copy (x y z 0)
-	fmov.s	@r6+,fr4
-	fmov.s	@r6+,fr5
-	fmov.s	@r6+,fr6
-	mov	r10,r1
-	add	#12,r1
-	fmov.s	fr6,@-r1
-	fmov.s	fr5,@-r1
-	fmov.s	fr4,@-r1
+! Software-pipelined as native_sh4.s VU1N_P2S (every float operation and its operands per value as before; the
+! entries, the input, the scan and the outputs are equal).  Per iteration, one flycast block up to the ZMIN branch:
+!   X(k)   (XF bank, FPSCR.SZ = 1): pos / uv / colour of vertex k into the input (pos through integer registers: the
+!          streams are 4-byte aligned), its entry's command word (MOVCA.L: the line's first touch) and colour word,
+!          the A minimum (in a + 148), clip = MVP * (pos, 1), FDIV, uv ITOF12, r11 = |w| < FMIN;
+!   F(k-1) (FR bank, SZ = 0): the F word, S T X Y Z * Q, the entry's x y z u v and fog words, then the scan;
+!   T(k):  clip, Q, S, T of vertex k into the FR bank as pairs; r11 -> Q = +-MAXF (the division is unconditional:
+!          FPSCR enables are 0).
+! Registers: r4 a, r5 KP cursor, r6 pos, r7 d (entry k after X(k)), r8 n, r9 uv, r10 in, r11 the guard flag, r12 npos,
+!   r13 a + 88, r14 col, r3 the constant cursor (F); XF bank: pos fr8 fr9 fr0, clip x y dr4, z w dr2, Q fr12, S fr13,
+!   T fr15; FR bank: fr0-3 clip (fr3 X after the conversion), fr10 Q, fr11 S, fr13 T, fr12 16, fr14 qlo, fr15 qhi.
+! T (flag): the Q > ZMIN compare is the last T write before its branch.
+.macro NCFX
+	frchg
+	mov.l	@r6+,r0
+	add	#32,r7
+	mov.l	@r6+,r1
+	mov.l	r0,@r10
+	lds	r0,fpul
+	mov.l	@r6+,r2
+	fsts	fpul,fr8
+	mov.l	r1,@(4,r10)
+	lds	r1,fpul
+	mov.l	r2,@(8,r10)
+	fsts	fpul,fr9
+	fmov	@r5+,dr4
+	lds	r2,fpul
+	fmul	fr8,fr4
+	fsts	fpul,fr0
+	fmul	fr8,fr5
+	fmov	@r5+,dr6
+	fmul	fr9,fr6
 	mov	#0,r2
+	fmul	fr9,fr7
 	mov.l	r2,@(12,r10)
-	! ---- uv into the input (lanes 2 3 zero), S T raw
-.if \uv16
-	mov.w	@r9+,r0
-	mov.l	r0,@(32,r10)
-	lds	r0,fpul
-	float	fpul,fr11
-	mov.w	@r9+,r0
-	mov.l	r0,@(36,r10)
-	lds	r0,fpul
-	float	fpul,fr13
-.else
-	mov.l	@r9+,r0
-	mov.l	r0,@(32,r10)
-	lds	r0,fpul
-	fsts	fpul,fr11
-	mov.l	@r9+,r0
-	mov.l	r0,@(36,r10)
-	lds	r0,fpul
-	fsts	fpul,fr13
-.endif
+	fmov	@r5+,dr10
+	fmul	fr0,fr10
 	mov.l	r2,@(40,r10)
+	fmul	fr0,fr11
 	mov.l	r2,@(44,r10)
-	! ---- clip = MVP * (pos, 1): lanes in pairs
-	fschg
-	fmov	@r5+,dr0
-	fmul	fr4,fr0
-	fmul	fr4,fr1
-	fmov	@r5+,dr8
-	fmul	fr5,fr8
-	fmul	fr5,fr9
-	fadd	fr8,fr0
-	fadd	fr9,fr1
-	fmov	@r5+,dr8
-	fmul	fr6,fr8
-	fmul	fr6,fr9
-	fadd	fr8,fr0
-	fadd	fr9,fr1
-	fmov	@r5+,dr8
-	fadd	fr8,fr0
-	fadd	fr9,fr1
+	fmov	@r5+,dr12
+	fadd	fr6,fr4
 	fmov	@r5+,dr2
-	fmul	fr4,fr2
-	fmul	fr4,fr3
-	fmov	@r5+,dr8
-	fmul	fr5,fr8
-	fmul	fr5,fr9
-	fadd	fr8,fr2
-	fadd	fr9,fr3
-	fmov	@r5+,dr8
-	fmul	fr6,fr8
-	fmul	fr6,fr9
-	fadd	fr8,fr2
-	fadd	fr9,fr3
-	fmov	@r5+,dr8
-	fadd	fr8,fr2
-	fadd	fr9,fr3
-	fschg
-	add	#-64,r5
-	! ---- constants in order of use: 2^-12, FMIN, fa, fb
-	mov	r4,r3
-	add	#32,r3
-	fmov.s	@r3+,fr7
-.if \uv16
-	fmul	fr7,fr11
-	fmul	fr7,fr13
-.endif
-	fmov.s	@r3+,fr7
-	! ---- Q = 1 / c.w (VU DIV: |w| < FMIN -> +-MAXF)
-	fmov	fr3,fr8
-	fabs	fr8
-	fcmp/gt	fr8,fr7
-	fmov.s	@r3+,fr8
-	fmov.s	@r3+,fr9
-	bt	.Lfqmax\@
-	fldi1	fr10
-	fdiv	fr3,fr10
-.Lfqok\@:
-	! ---- F word = clamp(FTRC((fa + fb Q) * 16), 0, 4080)
-	fmul	fr10,fr9
-	fadd	fr8,fr9
-	fmul	fr12,fr9
-	ftrc	fr9,fpul
-	sts	fpul,r2
-	mov	r2,r1
-	shll	r1
-	subc	r1,r1
-	not	r1,r1
-	and	r1,r2
-	mov.l	@r13,r1
-	cmp/gt	r1,r2
-	movt	r0
-	neg	r0,r0
-	xor	r2,r1
-	and	r0,r1
-	xor	r1,r2
-	! ---- S T X Y Z
-	fmul	fr10,fr11
-	fmul	fr10,fr13
-	fmul	fr10,fr0
-	fmul	fr10,fr1
-	fmul	fr10,fr2
-	! ---- scan: Q > 0 extremes (first occurrence), their Z words
-	fldi0	fr8
-	fcmp/gt	fr8,fr10
-	bf	.Lfscan\@
-	add	#1,r12
-	fcmp/gt	fr8,fr15
-	bf	.Lffirst\@
-	fcmp/gt	fr10,fr14
-	bt	.Lfsetlo\@
-	fcmp/gt	fr15,fr10
-	bt	.Lfsethi\@
-.Lfscan\@:
-	! ---- entry: PVR_CMD_VERTEX first (MOVCA.L: no line fetch), fog, colour
+	fadd	fr7,fr5
+	fmov	@r5+,dr14
+	fmul	fr8,fr2
+	fmov	@r5+,dr6
+	fmul	fr8,fr3
+	fadd	fr10,fr4
 	mov.l	@(4,r13),r0
+	fadd	fr11,fr5
+	fmov	@r5+,dr10
+	fmul	fr9,fr14
 	movca.l	r0,@r7
-	mov.l	r2,@(4,r4)
-	not	r2,r2
-	shll16	r2
-	shll2	r2
-	shll2	r2
-	mov.l	@(24,r13),r0
-	and	r0,r2
-	mov.l	r2,@(28,r7)
+	fmul	fr9,fr15
 	mov.l	@r14+,r1
+	fadd	fr12,fr4
 	mov.l	r1,@(8,r4)
 	extu.b	r1,r0
 	mov.l	r0,@(16,r10)
 	mov	r1,r0
 	shlr8	r0
+	fadd	fr13,fr5
 	extu.b	r0,r2
 	mov.l	r2,@(20,r10)
 	shlr8	r0
@@ -1156,25 +1029,37 @@
 	mov.l	r2,@(24,r10)
 	shlr8	r0
 	mov.l	r0,@(28,r10)
-	sub	r11,r0
+	mov.l	@(60,r13),r3
+	sub	r3,r0
 	mov	r0,r2
 	shll	r2
 	subc	r2,r2
 	and	r2,r0
-	add	r0,r11
+	add	r0,r3
+	mov.l	r3,@(60,r13)
 	mov.l	@(8,r13),r2
 	and	r1,r2
+	fmul	fr0,fr6
 	xor	r2,r1
+	fmul	fr0,fr7
 	add	r1,r1
 	mov	r2,r0
 	shlr2	r0
+	fadd	fr14,fr2
 	shlr2	r0
+	fadd	fr15,fr3
 	shlr2	r0
+	fadd	fr6,fr2
 	shlr	r0
+	fadd	fr7,fr3
 	add	r2,r2
+	fadd	fr10,fr2
 	sub	r0,r2
+	fadd	fr11,fr3
 	or	r2,r1
+	fldi1	fr12
 	swap.w	r1,r2
+	fdiv	fr3,fr12
 	xor	r1,r2
 	mov.l	@(12,r13),r0
 	and	r0,r2
@@ -1184,18 +1069,58 @@
 	mov.l	@(20,r13),r0
 	or	r0,r1
 	mov.l	r1,@(24,r7)
-	! ---- x y: ((float)(int32)FTRC(X * 16) - ofx) * kx
+	mov.w	@r9+,r3
+	mov.l	r3,@(32,r10)
+	mov.w	@r9+,r11
+	mov.l	r11,@(36,r10)
+	mov	#32,r0
+	flds	fr3,fpul
+	fmov	@(r0,r4),dr6
+	fsts	fpul,fr0
+	add	#-64,r5
+	fabs	fr0
+	add	#48,r10
+	fcmp/gt	fr0,fr7
+	lds	r3,fpul
+	float	fpul,fr13
+	lds	r11,fpul
+	float	fpul,fr15
+	movt	r11
+	fmul	fr6,fr13
+	fmul	fr6,fr15
+	frchg
+.endm
+.macro NCFF
+	fschg
+	mov	#84,r0
+	fmov.s	@(r0,r4),fr12
+	mov	r4,r3
+	fmul	fr10,fr11
+	add	#40,r3
+	fmul	fr10,fr13
+	fmov.s	@r3+,fr8
+	fmul	fr10,fr0
+	fmov.s	@r3+,fr9
+	fmul	fr10,fr9
+	fmul	fr10,fr1
+	fadd	fr8,fr9
+	fmul	fr10,fr2
+	fmul	fr12,fr9
+	ftrc	fr9,fpul
+	sts	fpul,r2
 	fmov	fr0,fr8
 	fmul	fr12,fr8
 	ftrc	fr8,fpul
 	float	fpul,fr4
 	fmov	fr1,fr8
 	fmul	fr12,fr8
+	mov	r2,r1
 	ftrc	fr8,fpul
+	shll	r1
 	float	fpul,fr5
 	fmov.s	@r3+,fr7
 	fmov	fr0,fr3
-	! ---- rq = FSRRA(Q * Q); u = FMAC(S * rq, ua, ub); v = FMAC(va, T * rq, vb)
+	subc	r1,r1
 	fmov	fr10,fr6
 	fmul	fr6,fr6
 	fsrra	fr6
@@ -1207,62 +1132,61 @@
 	fmov	fr13,fr9
 	fmul	fr6,fr9
 	fmov.s	@r3+,fr6
+	not	r1,r1
 	fmov.s	@r3+,fr0
 	fmac	fr0,fr9,fr6
 	fmov.s	@r3+,fr9
 	fsub	fr9,fr4
+	and	r1,r2
+	mov.l	@r13,r1
+	cmp/gt	r1,r2
+	movt	r0
 	fmov.s	@r3+,fr9
+	neg	r0,r0
 	fmul	fr9,fr4
+	xor	r2,r1
 	fmov.s	@r3+,fr9
+	and	r0,r1
 	fsub	fr9,fr5
+	xor	r1,r2
+	mov.l	r2,@(4,r4)
+	not	r2,r2
 	fmov.s	@r3+,fr9
+	shll16	r2
 	fmul	fr9,fr5
-	fcmp/gt	fr7,fr10
+	shll2	r2
+	shll2	r2
+	mov.l	@(24,r13),r0
+	and	r0,r2
 	mov	r7,r1
-	add	#24,r1
+	mov.l	r2,@-r1
+	add	#-4,r1
+	fcmp/gt	fr7,fr10
 	fmov.s	fr6,@-r1
 	fmov.s	fr8,@-r1
 	fmov.s	fr10,@-r1
 	fmov.s	fr5,@-r1
 	fmov.s	fr4,@-r1
-	bf	.Lfrare\@
-.Lfback\@:
-	add	#32,r7
-	add	#48,r10
-	dt	r8
-	bt	.Lfdone\@
-	bra	.Lfloop\@
-	nop
-	! the first Q > 0 / a smaller / a larger one: the extreme and its Z word FTRC(Z * 16)
-.Lffirst\@:
-	fmov	fr10,fr14
-	fmov	fr10,fr15
-	fmov	fr2,fr8
-	fmul	fr12,fr8
-	ftrc	fr8,fpul
-	sts	fpul,r1
-	mov.l	r1,@(28,r13)
-	bra	.Lfscan\@
-	mov.l	r1,@(32,r13)
-.Lfsetlo\@:
-	fmov	fr10,fr14
-	fmov	fr2,fr8
-	fmul	fr12,fr8
-	ftrc	fr8,fpul
-	sts	fpul,r1
-	bra	.Lfscan\@
-	mov.l	r1,@(28,r13)
-.Lfsethi\@:
-	fmov	fr10,fr15
-	fmov	fr2,fr8
-	fmul	fr12,fr8
-	ftrc	fr8,fpul
-	sts	fpul,r1
-	bra	.Lfscan\@
-	mov.l	r1,@(32,r13)
-	! Q not > ZMIN (or NaN), after the entry's stores: rq = 0 if !(Q * Q > 0), else FSRRA(Q * Q) with the sign of Q;
-	! u v as the loop; z = 0 + ZMIN; the entry's z u v rewritten
-.Lfrare\@:
+.endm
+! the scan of the vertex in fr10 (Q) / fr2 (Z); stubs: NCFSCANX
+.macro NCFSCAN t
+	fldi0	fr8
+	fcmp/gt	fr8,fr10
+	bf	.Lfscan\t
+	add	#1,r12
+	fcmp/gt	fr8,fr15
+	bf	.Lffirst\t
+	fcmp/gt	fr10,fr14
+	bt	.Lfsetlo\t
+	fcmp/gt	fr15,fr10
+	bt	.Lfsethi\t
+.Lfscan\t:
+.endm
+! Q not > ZMIN (or NaN), after the entry's stores: rq = 0 if !(Q * Q > 0), else FSRRA(Q * Q) with the sign of Q;
+! u v as the loop; z = 0 + ZMIN; the entry's z u v rewritten.  Then the stubs of the scan: the first Q > 0 / a smaller /
+! a larger one: the extreme and its Z word FTRC(Z * 16)
+.macro NCFSCANX t
+.Lfrare\t:
 	fmov	fr10,fr6
 	fmul	fr6,fr6
 	fldi0	fr9
@@ -1290,13 +1214,122 @@
 	fldi0	fr9
 	fadd	fr7,fr9
 	mov	r7,r1
-	add	#24,r1
+	add	#-8,r1
 	fmov.s	fr6,@-r1
 	fmov.s	fr8,@-r1
+	bra	.Lfback\t
 	fmov.s	fr9,@-r1
-	bra	.Lfback\@
+.Lffirst\t:
+	fmov	fr10,fr14
+	fmov	fr10,fr15
+	fmov	fr2,fr8
+	fmul	fr12,fr8
+	ftrc	fr8,fpul
+	sts	fpul,r1
+	mov.l	r1,@(28,r13)
+	bra	.Lfscan\t
+	mov.l	r1,@(32,r13)
+.Lfsetlo\t:
+	fmov	fr10,fr14
+	fmov	fr2,fr8
+	fmul	fr12,fr8
+	ftrc	fr8,fpul
+	sts	fpul,r1
+	bra	.Lfscan\t
+	mov.l	r1,@(28,r13)
+.Lfsethi\t:
+	fmov	fr10,fr15
+	fmov	fr2,fr8
+	fmul	fr12,fr8
+	ftrc	fr8,fpul
+	sts	fpul,r1
+	bra	.Lfscan\t
+	mov.l	r1,@(32,r13)
+.endm
+! T(k) (FPSCR.SZ = 1); NCFQMAX: |w| < FMIN: Q = +-MAXF
+.macro NCFT
+	fmov	xd4,dr0
+	fmov	xd2,dr2
+	fmov	xd12,dr10
+	tst	r11,r11
+	fmov	xd14,dr12
+.endm
+.macro NCFQMAX back
+	mov.l	@(28,r4),r0
+	lds	r0,fpul
+	fsts	fpul,fr10
+	flds	fr3,fpul
+	sts	fpul,r1
+	cmp/pz	r1
+	bt	\back
+	bra	\back
+	fneg	fr10
+.endm
+.macro SD_NCF name, uv16
+	.text
+	.align 5
+	.global \name
+\name:
+	mov.l	r8,@-r15
+	mov.l	r9,@-r15
+	mov.l	r10,@-r15
+	mov.l	r11,@-r15
+	mov.l	r12,@-r15
+	mov.l	r13,@-r15
+	mov.l	r14,@-r15
+	fmov.s	fr12,@-r15
+	fmov.s	fr13,@-r15
+	fmov.s	fr14,@-r15
+	fmov.s	fr15,@-r15
+	mov.l	@r4,r5
+	mov.l	@(4,r4),r6
+	mov.l	@(8,r4),r9
+	mov.l	@(12,r4),r7
+	mov.l	@(16,r4),r8
+	mov.l	@(20,r4),r14
+	mov.l	@(24,r4),r10
+	mov	r4,r13
+	add	#88,r13
+	fldi0	fr14
+	fldi0	fr15
+	mov	#-1,r0
+	extu.b	r0,r0
+	mov.l	r0,@(60,r13)
+	mov	#0,r12
+	add	#-32,r7
+	fschg
+	NCFX
+	NCFT
+	bt	.Lb0\@
+	NCFQMAX	.Lb0\@
+.Lb0\@:
+	dt	r8
+	bf	.Ltop\@
+	bra	.Llast\@
 	nop
-.Lfdone\@:
+.Ltop\@:
+	NCFX
+	NCFF
+	bf	.Lfrare_a\name
+.Lfback_a\name:
+	NCFSCAN	_a\name
+	fschg
+	NCFT
+	bf	.Lq1\@
+.Lb1\@:
+	dt	r8
+	bt	.Llast\@
+	bra	.Ltop\@
+	nop
+.Lq1\@:
+	NCFQMAX	.Lb1\@
+	NCFSCANX _a\name
+.Llast\@:
+	add	#32,r7
+	NCFF
+	bf	.Lfrare_b\name
+.Lfback_b\name:
+	NCFSCAN	_b\name
 	mov	r13,r1
 	add	#60,r1
 	fmov.s	fr13,@-r1
@@ -1305,7 +1338,6 @@
 	fmov.s	fr1,@-r1
 	fmov.s	fr3,@-r1
 	fmov.s	fr10,@-r1
-	mov.l	r11,@(60,r13)
 	mov	r13,r1
 	add	#64,r1
 	mov.l	r12,@r1
@@ -1324,8 +1356,8 @@
 	mov.l	@r15+,r9
 	rts
 	mov.l	@r15+,r8
+	NCFSCANX _b\name
 .endm
-! only the V2-16 + ITOF12 form (6acba9e3) is instantiated: no corpus has c515657b (uv16 0 is untested)
 	SD_NCF _dc_sd_ncf_PI, 1
 ! Stream-direct shape P / L matcher (dc_vu1.c sd_try; the C reference sd_match_c: the same checks).
 ! uint32_t dc_sd_match_p(const uint32_t *p, const uint32_t *e, sd_m_t *m, uint32_t topm): p at the STCYCL 4/4, e the

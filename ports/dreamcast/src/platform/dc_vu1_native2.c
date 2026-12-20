@@ -386,6 +386,7 @@ typedef struct {
 typedef char ncf_check[(offsetof(dc_sd_ncf_t, maxf) == 28 && offsetof(dc_sd_ncf_t, f16) == 84 && offsetof(dc_sd_ncf_t, c4080) == 88
                         && offsetof(dc_sd_ncf_t, zlo) == 116 && offsetof(dc_sd_ncf_t, q) == 124 && offsetof(dc_sd_ncf_t, amin) == 148
                         && offsetof(dc_sd_ncf_t, qhi) == 160 && offsetof(dc_vu1_ta_t, kx) == 8) ? 1 : -1];
+/* dc_sd_ncf_PI: a, KP and in must be 8-byte aligned (FMOV pairs); pos / uv / col may be 4-byte aligned */
 void dc_sd_ncf_PI(dc_sd_ncf_t *a);
 extern __typeof__(dc_vu1n_fuse_k) dc_vu1n_fuse_k __attribute__((weak));
 extern __typeof__(dc_vu1n_fuse_end) dc_vu1n_fuse_end __attribute__((weak));
