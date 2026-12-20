@@ -1487,6 +1487,25 @@ nor dual issue.
   6acba9e3 meshes, FTRV saved 5.8 % (above): exact per-vertex kernels are near their floor. Larger render gains need
   fewer vertices / batches (draw distance, detail) or the non-kernel path, ranked by a DR profile.
 
+### TA output stage: ADC packets in the fused join (2026-12-20, ws-ta; exact)
+- b190p DR profile (106 ms/frame): VU1 output -> TA about 11 ms/frame (ta_iv_run 3.44, vu1n_ta_iv_s 2.54,
+  dc_vu1n_ta_conv 1.46, ta_iv_seq 0.73, bf_note 0.60, dc_vu1n_ta_iv 0.58, ta_run 0.54) + gs_pvr_vu_next 2.83. The
+  programs' backface test marks 37 % of DR's triangles ADC (VU1BF), so most packets carry ADC vertices: the fused join
+  above refused them after its scan, and `ta_iv_run` scanned them again behind an FPSCR switch and `gs_pvr_vu_next`.
+- `ta_iv_fuse_adc` (dc_vu1_native.c): such a packet joins through `gs_pvr_vu_fuse` / `gs_pvr_vu_fuse_done` as well
+  (one scan, ndraw from the F words, no FPSCR switch, no next), then `dc_vu1n_ta_conv` writes its strip runs at `k->d`
+  (fuse checked room for n entries in the chunk, so next would not have grown; the runs grow the pool at a chunk end
+  as after next). No gs_pvr.c change.
+- Test corpora had no ADC triangle (cull sign 0 in mesh_corpus.py's constants): `tests/vu1/vmc_cull.py` makes
+  `<corpus>_bf.vmc` with the cull sign +1 / -1 per mesh (sd.mk rule; dr_bf / corpus_bf / dr_close_bf / corpus_close_bf
+  are in SD_CORPORA). dr_bf, host, 128-entry chunks: fused joins 1,779 -> 14,387 of 14,996.
+- Checks: host sdtest_ta on 11 corpora (8-entry chunks) and the same loop with 128-entry chunks: 0 differing (TA
+  entries, call sequence, registers, memory, counters); ta_iv_eq 0 differing. sdviewta (flycast, game FPSCR, 128-entry
+  chunks): output hash dr d6959ea7, dr_bf 04232ca2, equal before / after; asm == C, sd-off 0.
+- Measured (sdviewta, SDCHK on, ns/v off / C / asm): dr_bf 7032 / 5734 / 5257 -> 6692 / 5446 / 4968; dr (no ADC)
+  6363 / 5055 / 4588 -> 6333 / 5075 / 4608. Not run: the real gs_pvr.c (meshview MV_TACMP has no ADC corpus and does
+  not link dc_sd.c), in-game DR.
+
 ### All-behind batches: no empty XGKICK (2026-12-20, ws-render; same TA entries)
 - dc_sd.c `sd_behind` (every vertex behind the w plane, direct TA path on) no longer XGKICKs the library's empty packet
   (tag NLOOP 0), as `sd_near` already did not: the GS parser skips an NLOOP 0 tag before PRE / PRIM, so the kick only

@@ -585,11 +585,26 @@ int dc_vu1n_ta_iv_on(void) {
 #endif
 }
 #if DC_VU1_TA && DC_VU1_TA_SBATCH
-/* dc_vu1_ta.h "Fused strip packets": a compact packet without ADC joining the open strip batch, with no FPSCR switch
- * (the caller's FPSCR is the VU mode: dc_vu1_fp_same), gs_pvr_vu_next or dc_vu1n_ta_conv: the scan (ta_iv_run's), the
- * join's checks, the entries in one piece.  0 = not this way, nothing changed: ta_iv_run decides as before. */
+/* dc_vu1_ta.h "Fused strip packets": a compact packet joining the open strip batch with no FPSCR switch (the caller's
+ * FPSCR is the VU mode: dc_vu1_fp_same) and no gs_pvr_vu_next: the scan (ta_iv_run's), the join's checks, then the
+ * entries: in one piece without ADC (no dc_vu1n_ta_conv), by its strip runs with ADC (ta_iv_fuse_adc).  0 = not this
+ * way, nothing changed: ta_iv_run decides as before. */
 extern __typeof__(gs_pvr_vu_fuse) gs_pvr_vu_fuse __attribute__((weak));
 extern __typeof__(gs_pvr_vu_fuse_done) gs_pvr_vu_fuse_done __attribute__((weak));
+/* the same join for a packet with ADC vertices (k: the scan but ndraw; gs_pvr_vu_fuse passed): fuse / fuse_done are
+ * next for a packet of n vertices whose list header is in and whose chunk has room for n entries (next would neither
+ * call list_ready nor grow; k->d is where the entries go and k->dend the chunk's end as begin / next / grow left it),
+ * then the strip runs as after next (dc_vu1n_ta_conv: the pool grown at a chunk end) */
+static __attribute__((noinline)) int ta_iv_fuse_adc(dc_vu1_ta_t *k, const uint32_t *tag, const uint32_t *iv, const uint32_t n) {
+    uint32_t ndraw = 0;
+    for (uint32_t i = 2; i < n; i++) ndraw += !IV_ADC(iv + 8 * i);
+    k->ndraw = ndraw;
+    if (!gs_pvr_vu_fuse_done(k, n)) return 0;
+    bf_note(n - 2, n - 2 - ndraw);
+    dc_vu1n_ta_conv(k, iv, n, 1);
+    fb_keep(tag + 4, n);
+    return 1;
+}
 static int ta_iv_fuse(const uint32_t *tag, const uint32_t *iv, const uint32_t n) {
     dc_vu1_ta_t *const k = &fb_k;
     if (!fb_open | (k->fan != 0) | !dc_vu1_fp_same()) return 0;
@@ -608,9 +623,9 @@ static int ta_iv_fuse(const uint32_t *tag, const uint32_t *iv, const uint32_t n)
         }
         adc |= e[DC_IV_F];
     }
-    if (adc & 0x8000) return 0;                   /* an ADC vertex: strip runs (dc_vu1n_ta_conv) */
     k->npos = npos; k->ndraw = n - 2; k->amin = amin;
     if (npos) { k->qlo = qlo; k->zlo = iv_zf(iv + 8 * ilo); k->qhi = qhi; k->zhi = iv_zf(iv + 8 * ihi); }
+    if (__builtin_expect(adc & 0x8000, 0)) return ta_iv_fuse_adc(k, tag, iv, n);   /* ADC vertices: strip runs */
     if (!gs_pvr_vu_fuse_done(k, n)) return 0;
     bf_note(n - 2, 0);
     ta_iv_fn(k)(k, iv, n, d);
