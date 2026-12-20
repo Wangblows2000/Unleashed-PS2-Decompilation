@@ -18,6 +18,7 @@
 #include <kos.h>
 #include <stdio.h>
 #include <string.h>
+#include <stddef.h>
 #include <arch/timer.h>
 #include "dc_gs_pvr.h"
 #include "gs_pvr_ext.h"
@@ -140,6 +141,7 @@ static void tex_init(void) {          /* 64x64 RGB565 checker with a colour ramp
 #endif
 #ifdef MV_TACMP
 extern void (*dc_vu1n_iv_hook)(uint32_t lo, uint32_t hi) __attribute__((weak));   /* -DDC_VU1N_IV_TEST native.o */
+extern void (*dc_sd_iv_hook)(uint32_t lo, uint32_t hi) __attribute__((weak));     /* dc_sd.o (the s variants) */
 static uint8_t iv_mask[1024];         /* VU1 qwords a compact-records batch left unwritten (this mesh's runs) */
 static void iv_left(uint32_t lo, uint32_t hi) { for (uint32_t q = lo; q < hi && q < 1024; q++) iv_mask[q] = 1; }
 #define TACAP 16384                   /* entries */
@@ -327,6 +329,7 @@ int main(int argc, char **argv) {
     {   /* 3. direct TA path vs GS parser: pool words, depth fit, VU1 state */
         static dc_vu1_t snap0 __attribute__((aligned(32))), after __attribute__((aligned(32))), cmpv __attribute__((aligned(32)));
         if (&dc_vu1n_iv_hook) dc_vu1n_iv_hook = iv_left;
+        if (&dc_sd_iv_hook) dc_sd_iv_hook = iv_left;
         uint32_t tot_diff = 0, tot_ent = 0, tot_dir = 0, tot_kick = 0, bad = 0;
         sink = 0;
         for (int tex = 0; tex < 2; tex++)
@@ -368,6 +371,13 @@ int main(int argc, char **argv) {
                         memcpy(&cmpv, &dc_vu1, sizeof cmpv);
                         for (int q = 0; q < 1024; q++) if (iv_mask[q]) cmpv.mem[q] = after.mem[q];
                         vdiff = memcmp(&after, &cmpv, sizeof after) != 0;
+                        if (vdiff) {          /* where: VU memory qwords (first, count), anything else (first byte) */
+                            uint32_t nq = 0, q0 = 0; long r0 = -1;
+                            for (uint32_t q = 0; q < 1024; q++) if (memcmp(&after.mem[q], &cmpv.mem[q], 16)) { if (!nq) q0 = q; nq++; }
+                            for (size_t b = 0; b < offsetof(dc_vu1_t, mem); b++) if (((const uint8_t *)&after)[b] != ((const uint8_t *)&cmpv)[b]) { r0 = (long)b; break; }
+                            printf("MESHVIEW: ta mesh %u vu1 state: %u memory qwords differ (first %u, tops %x), other state first byte %ld\n",
+                                   (unsigned)i, (unsigned)nq, (unsigned)q0, (unsigned)cmpv.tops, r0);
+                        }
                     }
                     else { dc_vu1_sync(); memcpy(&after, &dc_vu1, sizeof after); }
                     present(); present();     /* second: empty flip, both runs draw into the same FBP */

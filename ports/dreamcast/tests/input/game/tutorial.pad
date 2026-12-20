@@ -1,0 +1,34 @@
+# Story path into the tutorial: new game -> opening movie and Chip dialogue skipped with Start (opening_skip.pad covers
+# those) -> first stage (MActionSonic 4, Apotos; stage BGM MYK.AIX) -> the first Chip prompts (TChipTalk: voice
+# ADX/VOICE/<lang>/C_TALK/01/V_*.ADX, text closed with A) -> run forward. The full tutorial check is the user's gate
+# for after the Dragon Road goal; this pad records how far the path gets (docs/COMPATIBILITY.md "Cutscene skip").
+#   python3 tools/input/run_script.py tests/input/game/tutorial.pad build/gdi/disc.gdi --out build-cut/run_tut --wall 3600
+include common/new_game_to_movie.pad
+press_until START mode adventure every 120 timeout 3600
+mark scene: Chip talk (mode 6)
+press_until START serial "CUTSKIP: talk on" every 120 timeout 3600
+wait_mode actionsonic 7200
+mark scene: first stage (mode 4)
+wait_serial /AICA-ADXT: AIXP .*MYK\.AIX go/ 3600
+mark tutorial: stage BGM
+# the stage waits for the player: idle for 3600 fields brings no prompt (b-cut run_tut); A taps bring the first Chip
+# voice prompt ~700 fields after the BGM
+wait 600
+png tut_stage
+press_until A serial /AICA-ADXT: ADXT .*C_TALK.*\.ADX go/ every 90 timeout 3600
+mark tutorial: prompt 1 voice
+wait 180
+png tut_prompt1
+press A 20 160
+png tut_after_a1
+press A 20 160
+press A 20 160
+mark tutorial: prompts answered, run forward
+stick 0 -128
+wait 600
+png tut_run
+wait 600
+release
+mark tutorial: end of run window
+png tut_end
+end

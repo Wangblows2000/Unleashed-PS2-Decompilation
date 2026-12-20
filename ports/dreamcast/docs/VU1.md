@@ -2020,6 +2020,37 @@ and the Makefile has `GAME_WRAPS += func_00523060 func_0052CF60`.
   vertex's GIF words are written before the join is decided (not joined: nc_batch writes them again).  gs_pvr.c
   unchanged.  dc_vu1n_sd_ncf 377 -> 357 cycles, 12 -> 9 blocks.  Left: gs_pvr_vu_fuse_done as a call (an inline fast
   path needs gs_pvr.c's batch state in a header: asked of ws-gs).
+- ncf path per batch (b196p late DR: dc_sd_ncf_PI 5.7 %, dc_vu1n_sd_ncf 2.2 %, dc_vu1n_fuse_finish 1.1 % of 208 ms; about
+  2,600 fused batches per frame from the wrapper's share, so ~6 vertices each): kernel 96 cycles per call + 135 per
+  vertex (kdiff ncf n 3..6: 2563 / 3262 / 3957 / 4649 ns per call), wrapper 357, callees besides.  Vertex-bound inside
+  the kernel (208 instructions per vertex: FE 61, LS 82, EX 51; the VU memory input copy about 19 of them, the TA
+  colour word about 20), setup about 40 % of the path.
+  - NCFX / NCFF bodies reordered by pairsched.py (gen_sd_sh4.py runs it now; it learned MOVCA.L, SWAP.W, NOT, the
+    single shifts, FSRRA, FMAC): 68 -> 65 and 42 -> 38 slots; kernel 697 -> 662 ns per vertex, n 6 call 4649 -> 4457.
+    kdiff ncf 6000 batches, 0 differing.
+  - dc_vu1n_sd_ncf: the constants test shares the entry branch: 357 -> 336 cycles, 9 -> 8 blocks.
+  - sdviewta hashes as above, asm == C 0, sd-off 0; asm ns/v dr 4391 -> 4173, dr_bf 4603 -> 4384 (with ws-mem's SD_P2
+    change in between: not this change alone).  meshview_0d does not link dc_vu1_native2.c / dc_sd.c: it never runs
+    dc_vu1n_sd_ncf, so the fused kernel has no real-gs_pvr.c test below the game.
+  - meshview `s` variants (sh4.mk: dc_sd.c, dc_vu1_native2.c and the VIF1 run loop linked, MV_CORPUS): the fused
+    kernel on the real gs_pvr.c, direct vs parser.  meshview_0ds corpus_nc 67,762 entries, dr 88,624: 0 differing
+    words, depth fit and VU1 state equal.  Only corpus_nc reaches dc_sd_ncf_* (about 200 batches, 12 vertices each;
+    a flipped entry word shows as 204 differing words); the dr corpus takes none.
+  - dc_sd_ncf_PI0 for fogmask 0 (the entries' fog word is 0 then; every ncf batch of corpus_nc: PRMODE FGE off; the
+    game's share not measured): no F word per vertex, the last vertex's by ftoi4f in the caller; chosen with the
+    frame's constants (ncf_fn).  NCFF 38 -> 26 slots; 662 -> 600 ns per vertex, n 6 call 4464 -> 4169.  kdiff ncf:
+    3017 of the 6000 batches through PI0 and the caller's F word, 0 differing.
+  - Left, exact but not done: the input copy written lazily (needs a flush at the end of a VIF1 transfer: the streams
+    are game memory), a fogless variant, the wrapper in assembly (5 of its 8 blocks are call or result boundaries).
+- sd_c7a466da / sd_d8dd38e2 (dc_sd.c sd_prelit inlined; b196p late DR 2.1 %): sd_fast, the compact path alone (no
+  guess, direct TA on, strip NLOOP n >= 3, no cached constant under the packet, VF16's guard-band words equal to the
+  last batch's that passed gb_ok in K[29 31 33]); every check accumulated without a branch (an asm barrier per term:
+  gcc otherwise splits the OR into branches and spills it), then the sphere test, the pass (static argument block),
+  sd_prelit's compact decisions.  Anything else is sd_prelit's from the start (sd_slow_PI / P, noinline), a vertex
+  outside with the compact attempt skipped.  fcost per batch on the taken path (callees not counted): 667 cycles, 22
+  blocks, 321 memory operations -> 484, 15, 219.  sdviewta hashes unchanged (dr 05aaa055, corpus 3676f8f6, corpus_nc
+  63b5b7a5, dr_bf d871c621, corpus_em 284c98f6), asm == C 0, sd-off 0; asm ns/v dr 3968, corpus 2295, corpus_nc 2656,
+  dr_bf 4179, corpus_em 3093.  meshview_0ds corpus_nc / dr 0 differing.
 - Not done: dc_sd_match_p (201 of its 305 instructions are EX, which do not pair with each other: fewer calls or fewer
   checks, not scheduling); vu1n_ta_iv_s (already paired); the other VU1N_P3 variants.
 ## Size

@@ -1,0 +1,23 @@
+# Story path, nothing skipped: new game -> opening movie M0_06 played to its end -> the Chip dialogue scene (MAdventure 6,
+# talk.nut SetBalloonTalk: every text box advanced with A = Cross, the dialogue button) -> the first stage (MActionSonic 4).
+# Checks: the scene reaches its end (mode 4), no FAULT, movie end line, town BGM + stage BGM key-on. Time per scene:
+# the `scene:` marks in input.log (fields). docs/TESTING.md on-demand table.
+#   python3 tools/input/run_script.py tests/input/game/opening_chip.pad build/gdi/disc.gdi --out build-cut/run_chip --wall 3600
+include common/new_game_to_movie.pad
+expect /MOVIE END PS2_MOV\/MOVIE1\/M0_06 \(end\)/
+expect_absent "CUTSKIP:"
+# 181 s movie: two steps (pad steps are capped at 2 emulated minutes)
+wait_serial "M0_06: frame 100000 ms" 7200
+wait_mode adventure 7200
+mark scene: Chip talk (mode 6)
+wait_serial /AICA-ADXT: ADXT .*MYK_DAY\.ADX go/ 1800
+wait 900
+png chip_talk_a
+repeat 5 press A 20 70
+png chip_talk_b
+press_until A mode actionsonic every 90 timeout 7200
+mark scene: first stage (mode 4)
+wait_serial /AICA-ADXT: AIXP .*MYK\.AIX go/ 3600
+mark scene: stage BGM
+png chip_stage
+end

@@ -1,0 +1,34 @@
+# Story path with Start at every scene (src/platform/dc_cutskip.c): the opening movie on its FIRST viewing and the Chip
+# dialogue scene. Conflict checks in the same run:
+# - a Start held from the movie into the talk scene must not start the talk fast-forward (edge-triggered): Start stays
+#   down 900 fields into the scene, `skip: released` is marked, and only the next press may log "CUTSKIP: talk on"
+#   (compare the serial field of that line with the mark in input.log);
+# - after "talk on" no button is pressed: the script advances every box itself and the scene ends in the stage;
+# - Start held again across the talk -> stage change must not open the pause menu (skip_stage.png: no pause window);
+# - audio: the movie stops (`MOVIE END ... (stopped)`), town BGM and stage BGM key on.
+#   python3 tools/input/run_script.py tests/input/game/opening_skip.pad build/gdi/disc.gdi --out build-cut/run_skip --wall 3600
+include common/new_game_to_movie.pad
+expect "CUTSKIP: movie 1 (first viewing)"
+expect /MOVIE END PS2_MOV\/MOVIE1\/M0_06 \(stopped\)/
+expect "CUTSKIP: talk on"
+# Start pressed from the movie's first fields on; the last press is held into the next scene
+press_until START mode adventure every 120 timeout 3600
+hold START
+mark scene: Chip talk (mode 6), Start held
+wait_serial /AICA-ADXT: ADXT .*MYK_DAY\.ADX go/ 1800
+wait 900
+png skip_talk_held
+release
+mark skip: released
+wait 60
+press_until START serial "CUTSKIP: talk on" every 120 timeout 3600
+mark skip: talk fast-forward armed, no more input
+wait 240
+hold START
+wait_mode actionsonic 7200
+mark scene: first stage (mode 4), Start held
+wait_serial /AICA-ADXT: AIXP .*MYK\.AIX go/ 3600
+wait 300
+png skip_stage
+release
+end

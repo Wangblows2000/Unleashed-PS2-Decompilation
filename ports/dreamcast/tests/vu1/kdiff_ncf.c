@@ -13,6 +13,7 @@ typedef struct {
     uint32_t amin, npos; float qlo, qhi;
 } ncf_t;
 void dc_sd_ncf_PI(ncf_t *a); void old_dc_sd_ncf_PI(ncf_t *a);
+void dc_sd_ncf_PI0(ncf_t *a);         /* fogmask 0: everything but a->pos (the last F word, left to the caller) */
 static uint32_t rs = 0x0F1E2D3C;
 static uint32_t rnd(void) { rs ^= rs << 13; rs ^= rs >> 17; rs ^= rs << 5; return rs; }
 static float rf(float s) { return ((int32_t)rnd() / 2147483648.0f) * s; }
@@ -22,6 +23,14 @@ static uint32_t posb[NMAX * 3 + 9], uvb[NMAX + 9], col[NMAX + 8];
 static uint32_t d1[NMAX * 8 + 32] __attribute__((aligned(32))), d2[NMAX * 8 + 32] __attribute__((aligned(32)));
 static uint32_t i1[NMAX * 12 + 32] __attribute__((aligned(32))), i2[NMAX * 12 + 32] __attribute__((aligned(32)));
 static ncf_t A __attribute__((aligned(32))), B __attribute__((aligned(32)));
+static int nfogless;
+/* dc_vu1_native2.c ftoi4f: the caller's F word of the last vertex after dc_sd_ncf_PI0 */
+static uint32_t ftoi4f(float x) {
+    float y = x * 16.0f; int32_t t; __asm__("ftrc %1,fpul\n\tsts fpul,%0" : "=r"(t) : "f"(y) : "fpul");
+    t &= ~(t >> 31);
+    const int32_t d = t - 4080;
+    return (uint32_t)(t - (d & ~(d >> 31)));
+}
 static void setup(int n, int mode) {
     for (int i = 0; i < 16; i++) KP[i] = rf(mode == 3 ? 1e25f : 4.0f);
     if (mode == 2) { KP[9] = KP[11] = KP[13] = 0; KP[15] = (rnd() & 1) ? 0.0f : rf(1e-6f); }
@@ -43,7 +52,8 @@ static void setup(int n, int mode) {
 }
 static int run(int n, int mode) {
     setup(n, mode);
-    old_dc_sd_ncf_PI(&A); dc_sd_ncf_PI(&B);
+    old_dc_sd_ncf_PI(&A);
+    if (A.fogmask) dc_sd_ncf_PI(&B); else { nfogless++; dc_sd_ncf_PI0(&B); B.pos = (const uint32_t *)(uintptr_t)ftoi4f(B.fa + B.fb * B.q); }
     B.d = A.d; B.in = A.in;
     return (memcmp(d1, d2, sizeof d1) != 0) | (memcmp(i1, i2, sizeof i1) != 0) << 1 | (memcmp(&A, &B, sizeof A) != 0) << 2;
 }
@@ -62,11 +72,20 @@ int main(void) {
         const int r = run(n, mode); tot++;
         if (r) { if (bad < 20) printf("KDIFF: MISMATCH mode %d n %d what %d\n", mode, n, r); bad++; }
     }
-    printf("KDIFF: ncf %d batches, %d mismatching; fpscr %08x\n", tot, bad, (unsigned)__builtin_sh_get_fpscr());
+    printf("KDIFF: ncf %d batches (%d fogmask 0: dc_sd_ncf_PI0), %d mismatching; fpscr %08x\n", tot, nfogless, bad, (unsigned)__builtin_sh_get_fpscr());
     setup(35, 4); KP[15] = 1.25f;                     /* the common path: Q = 0.8 for every vertex */
     uint64_t a35 = bench(old_dc_sd_ncf_PI, 35, 2000), a5 = bench(old_dc_sd_ncf_PI, 5, 2000), b35 = bench(dc_sd_ncf_PI, 35, 2000), b5 = bench(dc_sd_ncf_PI, 5, 2000);
     printf("KDIFF: ncf PI ns/vertex old %u new %u | per call old %u new %u\n", (unsigned)((a35 - a5) / (30 * 2000)), (unsigned)((b35 - b5) / (30 * 2000)),
            (unsigned)((a5 * 7 - a35) / (6 * 2000)), (unsigned)((b5 * 7 - b35) / (6 * 2000)));
+    {   /* small batches (the game's strips are short): ns per call, the frame copy of bench() taken off */
+        static ncf_t c __attribute__((aligned(32)));
+        uint64_t t0 = timer_ns_gettime64();
+        for (int i = 0; i < 4000; i++) { c = A; c.n = 3; __asm__ volatile("" : : "r"(&c) : "memory"); }
+        const uint64_t cp = timer_ns_gettime64() - t0;
+        for (int n = 3; n <= 6; n++)
+            printf("KDIFF: ncf PI n %d ns/call old %u new %u fogless %u\n", n, (unsigned)((bench(old_dc_sd_ncf_PI, n, 4000) - cp) / 4000),
+                   (unsigned)((bench(dc_sd_ncf_PI, n, 4000) - cp) / 4000), (unsigned)((bench(dc_sd_ncf_PI0, n, 4000) - cp) / 4000));
+    }
     printf("KDIFF: done\n");
     return 0;
 }
