@@ -1450,6 +1450,28 @@ nor dual issue.
 - Measured (sdviewta, flycast, ns per vertex, SD assembly path): corpus_nc 2967 -> 2936, dr 4449 -> 4390; the per-code
   path (not the game's for these programs) 3592 -> 3709 / 6176 -> 6263. In-game DR: not measured (Deck link down).
 
+### Fused no-clip kernel (2026-12-20, ws-render; exact, SH-4 only)
+- 6acba9e3 batches in the stream-direct path (dc_vu1_native2.c `nc_fuse`, sd_sh4.s `SD_NCF` -> `dc_sd_ncf_PI`): one
+  assembly loop per batch reads the three VIF streams, writes the input to VU memory (as before), runs nc_batch's VU
+  operations and vu1n_ta_iv_s's TA conversion in their order, and stores the TA entry at the pointer `gs_pvr_vu_fuse`
+  gave; the packet scan (A minimum, Q > 0 extremes with their Z words, count) stays in registers. No compact record,
+  no scan pass, no converter pass. Then `gs_pvr_vu_fuse_done`, the tag and the last vertex's GIF words into VU memory,
+  `dc_vu1n_fuse_end` (fb_k sums, fb_keep, counters), the lazy tail, TPC.
+- Fallback (runtime): anything but nc_batch's compact case, `dc_vu1n_fuse_k` NULL (no open strip batch, a fan batch,
+  FPSCR not the VU mode, non-STQ state or colour tables that are not gs_pvr.c's), `gs_pvr_vu_fuse` NULL or
+  `gs_pvr_vu_fuse_done` 0: nc_batch runs the batch whole as before. c515657b (V2-32 uv) always takes nc_batch: no
+  corpus has it, so its form is not instantiated.
+- Checks: tests/vu1/ta_stub.c now has gs_pvr.c's c8 table as c8 and alut, so sdviewta runs the assembly converters
+  (before: the C converter on both sides). sdviewta corpus_nc (flycast, game FPSCR, 128-entry chunks): output hash
+  (GIF, registers, VU memory, TA entries + call sequence) 4111b28a on the previous tree and with the fused kernel,
+  asm == C 0 mismatches, sd-off 0; 3,162 of 3,858 6acba9e3 batches x REPS fused (the rest: a batch's first packet,
+  chunk ends). Host sdtest / sdtest_ta / ta_iv_eq unchanged (the host runs the C path). Not run: the real gs_pvr.c with
+  this kernel (meshview links neither dc_sd.c nor dc_vu1_native2.c; needs a game build).
+- Measured (sdviewta corpus_nc, ns/v): all meshes 2607 -> 2567 (asm path); the SD-taken meshes 1909 -> 1831. The loop
+  has about as many instructions as the three passes it replaces (~215); what it drops is ~16 memory operations per
+  vertex. Per batch the glue costs more than a vertex: about 0.75 us/v at 17 vertices per batch is not arithmetic
+  (call chain sd_try -> handler -> sd_nc -> dc_vu1n_sd_nc -> nc_fuse, the 40-word frame, fb_keep, bf_note).
+
 ## Size
 - b5 -> b6: +380 KB in the lead build. Cause: the static entry labels (correctness: MSCNT E+2, BAL/JALR returns, JR
   targets, fall-through; b5 translation in vu1bench: 15 of 364 cases abort on dispatch miss) multiplied by a code-shape

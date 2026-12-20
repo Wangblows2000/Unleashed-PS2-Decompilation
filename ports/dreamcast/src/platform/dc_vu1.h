@@ -142,6 +142,10 @@ static inline void dc_vu1_iv_gif(dc_vq_t *g, const uint32_t *e, const uint32_t l
     g[1].u[0] = c & 255; g[1].u[1] = (c >> 8) & 255; g[1].u[2] = (c >> 16) & 255; g[1].u[3] = c >> 24;
     g[2].u[0] = e[DC_IV_X]; g[2].u[1] = e[DC_IV_Y]; g[2].u[2] = e[DC_IV_Z]; g[2].u[3] = e[DC_IV_F];
 }
+/* Fused kernels (dc_vu1_native2.c nc_fuse, dc_sd_sh4.c dc_sd_ncf_*; dc_vu1_ta.h "Fused strip packets"): see
+ * dc_vu1_native.c */
+dc_vu1_ta_t *dc_vu1n_fuse_k(void);
+void dc_vu1n_fuse_end(dc_vu1_ta_t *k, uint32_t *d, const uint32_t *tag, uint32_t n);
 void dc_vu1n_sd_done(int fl, uint32_t offc0, int lib);
 uint32_t dc_vu1n_sd_offc(void);
 int dc_vu1n_sd_drop(dc_vu1_t *v, uint32_t top, uint32_t n);

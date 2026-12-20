@@ -622,6 +622,31 @@ static int ta_iv_fuse(const uint32_t *tag, const uint32_t *iv, const uint32_t n)
     return 1;
 }
 #endif
+/* dc_vu1.h "Fused kernels": the open strip batch's k when a kernel may write a joined packet's entries itself with the
+ * assembly converter's arithmetic (vu1n_ta_iv_s: STQ mode, gs_pvr.c's colour tables, the caller's FPSCR the VU mode),
+ * else NULL; dc_vu1n_fuse_end: the packet (tag at VU memory `tag`, its last vertex's GIF words written) joined at d */
+dc_vu1_ta_t *dc_vu1n_fuse_k(void) {
+#if DC_VU1_TA && DC_VU1_TA_SBATCH && defined(DC_VU_SH4) && DC_VU1N_ASM
+    dc_vu1_ta_t *const k = &fb_k;
+    if (!(dc_vu1_ta_on && gs_pvr_vu_fuse) | !fb_open | (k->fan != 0) | !dc_vu1_fp_same()) return NULL;
+    return ta_iv_fn(k) == vu1n_ta_iv_s ? k : NULL;
+#else
+    return NULL;
+#endif
+}
+void dc_vu1n_fuse_end(dc_vu1_ta_t *k, uint32_t *d, const uint32_t *tag, uint32_t n) {
+#if DC_VU1_TA && DC_VU1_TA_SBATCH
+    bf_note(n - 2, 0);
+    k->d = d + 8 * n; k->last = d + 8 * (n - 1); k->pre = 3; k->nput += n; k->ntri += n - 2;
+    fb_keep(tag + 4, n);
+    DC_STAT(dc_vu1_stats.xgkick++; dc_vu1_stats.ta_direct++);
+#if defined(DC_VU1_PROF) && defined(DC_VU_SH4)
+    dc_vu1_prof_direct(n);
+#endif
+#else
+    (void)k; (void)d; (void)tag; (void)n;
+#endif
+}
 int dc_vu1n_ta_iv(dc_vu1_t *v, uint32_t tagqw, const uint32_t *iv, uint32_t n) {
 #if DC_VU1_TA
     if (!(dc_vu1_ta_on && gs_pvr_vu_begin)) return 0;
