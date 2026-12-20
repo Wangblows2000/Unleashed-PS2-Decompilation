@@ -312,6 +312,7 @@ static view_t *vfm_first(void) {
     return NULL;
 }
 static uint32_t dtm[(VIEW_MAX + 31) / 32];
+static uint8_t dtm_any, dtm_chg = 1;   /* dt_any(): any dtm bit, recomputed after a bit changed */
 #define DT_EACH(k) for (unsigned dw_ = 0; dw_ < (VIEW_MAX + 31) / 32; dw_++) \
     for (uint32_t dm_ = dtm[dw_], k; dm_ && (k = dw_ * 32 + __builtin_ctz(dm_), 1); dm_ &= dm_ - 1)
 #define VH_N 128
@@ -321,7 +322,7 @@ static void view_link(view_t *v) {   /* v->tbp0 and v->upl (or v->dt) set */
     uint16_t me = (uint16_t)(v - views) + 1, *p = &vh[VH(v->tbp0)];
     while (*p && *p < me) p = &views[*p - 1].hnext;
     v->hnext = *p; *p = me;
-    if (v->dt) { dtm[(me - 1) / 32] |= 1u << ((me - 1) % 32); return; }
+    if (v->dt) { dtm[(me - 1) / 32] |= 1u << ((me - 1) % 32); dtm_chg = 1; return; }
     for (p = &upl[v->upl].vhead; *p && *p < me; p = &views[*p - 1].unext) {}
     v->unext = *p; *p = me;
 }
@@ -330,7 +331,7 @@ static void view_unindex(view_t *v) {   /* before v is cleared */
     if (!v->dt && v->upl < 0) return;
     for (p = &vh[VH(v->tbp0)]; *p && *p != me; p = &views[*p - 1].hnext) {}
     if (*p) *p = v->hnext;
-    if (v->dt) { dtm[(me - 1) / 32] &= ~(1u << ((me - 1) % 32)); return; }
+    if (v->dt) { dtm[(me - 1) / 32] &= ~(1u << ((me - 1) % 32)); dtm_chg = 1; return; }
     for (p = &upl[v->upl].vhead; *p && *p != me; p = &views[*p - 1].unext) {}
     if (*p) *p = v->unext;
 }
@@ -829,18 +830,24 @@ static struct { int u, same; uint32_t got, total; pvr_hash_t hs; uint32_t b0, b1
 static void tgt_invalidate_range(uint32_t b0, uint32_t b1);
 static int tgt_overlaps_range(uint32_t b0, uint32_t b1);
 /* any DT-bound view: DT_EACH walks all VIEW_MAX / 32 mask words per IMAGE upload (g67: ~37% of xfer_start's time, most
- * uploads with no DT binding at all); one OR pass in registers first */
+ * uploads with no DT binding at all); the OR of the words, kept until view_link / view_unindex change a bit (b190p
+ * Dragon Road: the OR pass itself, twice per replaced upload, 0.14 ms per frame) */
 static inline int dt_any(void) {
-    uint32_t m = 0;
-    for (unsigned w = 0; w < (VIEW_MAX + 31) / 32; w++) m |= dtm[w];
-    return m != 0;
+    if (__builtin_expect(dtm_chg, 0)) {
+        uint32_t m = 0;
+        for (unsigned w = 0; w < (VIEW_MAX + 31) / 32; w++) m |= dtm[w];
+        dtm_any = m != 0; dtm_chg = 0;
+    }
+    return dtm_any;
 }
 
-static void xfer_start(void) {   /* the begin of an IMAGE upload: overlapped uploads and DT bindings go, a new slot */
+/* kl: us_lt(xfer.b1) when the caller has it for the current us[] (xfer_begin), else -1 */
+static void xfer_start(int kl) {   /* the begin of an IMAGE upload: overlapped uploads and DT bindings go, a new slot */
     const uint32_t dbp = xfer.b0, n1 = xfer.b1, bytes = xfer.bytes;
     xfer.u = -1; xfer.same = 0;
-    const int no = us_overlap(dbp, n1, uo);  /* replace same base, free overlapped older uploads */
-    const int k0 = us_lt(n1) - no;           /* they are the run us[k0 .. k0 + no) */
+    if (kl < 0) kl = us_lt(n1);
+    const int no = us_overlap_k(kl, dbp, uo);  /* replace same base, free overlapped older uploads */
+    const int k0 = kl - no;                  /* they are the run us[k0 .. k0 + no) */
     int slot = upl_free_lo();                /* lowest slot free or freed here, as the scan took it */
     if (no && (slot < 0 || uo[0] < slot)) slot = uo[0];
     us_keep = 1;                             /* their us_del: one run replace below */
@@ -859,7 +866,7 @@ static void xfer_start(void) {   /* the begin of an IMAGE upload: overlapped upl
     upl[slot].bytes = bytes; upl[slot].dbp = dbp; upl[slot].seq = ++upl_seq;
     upl[slot].rrw = (uint16_t)xfer.rrw; upl[slot].rrh = (uint16_t)xfer.rrh; upl[slot].psm = (uint8_t)xfer.psm; upl[slot].used = 1;
     ub0[slot] = (uint16_t)dbp; ub1[slot] = (uint16_t)(n1 < 0xFFFF ? n1 : 0xFFFF);
-    if (!no) us_add(slot);
+    if (!no) us_add_at(slot, kl);            /* kl = us_le(dbp): nothing overlapped (gs_pvr_us.h us_overlap_k) */
     if (slot >= upl_hi) upl_hi = slot + 1;
     if (++upl_live > upl_peak) upl_peak = upl_live;
     if (upl_hi > upl_hi_peak) upl_hi_peak = (uint16_t)upl_hi;
@@ -879,8 +886,9 @@ static void xfer_begin(void) {
     uint32_t n1 = dbp + (bytes + 255) / 256;
     xfer.b0 = dbp; xfer.b1 = n1; xfer.bytes = bytes; xfer.rrw = rrw; xfer.rrh = rrh; xfer.psm = dpsm;
     int cand = -1;
+    const int kl = us_lt(n1);
     {   /* the one overlapped upload (us[] run of length 1), a native leaf of the same geometry */
-        const int k = us_lt(n1) - 1;
+        const int k = kl - 1;
         if (k >= 0 && ub1[us[k]] > dbp && !(k >= 1 && ub1[us[k - 1]] > dbp)) {
             const upl_t *O = &upl[us[k]];
             if (O->inl && O->done && O->dbp == dbp && O->bytes == bytes && O->rrw == rrw && O->rrh == rrh && O->psm == dpsm) cand = us[k];
@@ -888,7 +896,7 @@ static void xfer_begin(void) {
     }
     if (cand >= 0 && dt_any()) DT_EACH(k) if (views[k].tbp0 < n1 && dbp < views[k].tbp0 + views[k].blocks) { cand = -1; break; }
     if (cand >= 0 && !tgt_overlaps_range(dbp, n1)) { xfer.u = cand; xfer.same = 1; xfer.got = 0; xfer.total = bytes; return; }
-    xfer_start();
+    xfer_start(kl);
 }
 static void xfer_feed(const void *p, uint32_t n) {
     if (xfer.u < 0) return;
@@ -905,7 +913,7 @@ static void xfer_feed(const void *p, uint32_t n) {
                 xfer.u = -1; xfer.same = 0;
                 done = 1;
             } else {
-                xfer_start();
+                xfer_start(-1);
                 done = xfer.u < 0;
             }
         }
@@ -1167,6 +1175,11 @@ typedef struct {
  * flat quad, cov_bad = anything else drawn (sprites; other primitives show up as extra entries at the seal) */
 typedef struct { int8_t tgt, src, dst; uint8_t tr_seen, pt_seen, to_fb, drop, cov_bad, bg_kind, sent; int order; uint32_t clr_n, bg_n, clr_col; float cov_x; } scn_t;   /* sent: at the TA already (streamed) */
 static tgt_t tg[TGT_MAX];
+/* tgr0 / tgr1: tgt_range of every used target (unused: empty), for the two range tests each IMAGE upload makes over the
+ * table (b190p Dragon Road: 0.47 ms per frame walking the 92-byte entries); recomputed after used / fbp / fbw / psm /
+ * gh of a target changed (tgt_get, tgt_geometry, build_full: every store to them sets tgr_chg) */
+static uint32_t tgr0[TGT_MAX], tgr1[TGT_MAX];
+static uint8_t tgr_chg = 1;
 static scn_t scn[SCN_MAX];
 static int nscn, seal_ctr, draw_ctr;
 static ta_seg_t segs[SEG_MAX];
@@ -1195,7 +1208,7 @@ static void tgt_geometry(tgt_t *T) {
         float sw = gs.disp_w ? gs.disp_w : T->fbw * 64, sh = gs.disp_h ? gs.disp_h : 448;
         T->sx = 640.0f / sw; T->sy = 480.0f / sh; T->pw = 640; T->ph = 480;
         if (!T->gw) T->gw = (uint16_t)sw;
-        if (!T->gh) T->gh = (uint16_t)sh;
+        if (!T->gh) { T->gh = (uint16_t)sh; tgr_chg = 1; }
     } else {
         T->sx = T->sy = 1.0f;
         T->pw = T->gw > 640 ? 640 : T->gw; T->ph = T->gh > 480 ? 480 : T->gh;
@@ -1216,7 +1229,7 @@ static int tgt_get(uint32_t fbp, uint32_t fbw, uint32_t psm) {
     }
     if (fi >= 0) {
         tgt_t *T = &tg[fi];
-        if (T->fbw != fbw || T->psm != psm) { T->fbw = fbw; T->psm = psm; if (!T->screen) T->gw = fbw * 64; }
+        if (T->fbw != fbw || T->psm != psm) { T->fbw = fbw; T->psm = psm; tgr_chg = 1; if (!T->screen) T->gw = fbw * 64; }
         return fi;
     }
     if (fi == -1) {   /* table full: reuse the target not drawn for the longest time */
@@ -1229,7 +1242,7 @@ static int tgt_get(uint32_t fbp, uint32_t fbw, uint32_t psm) {
     int i = -2 - fi;
     tgt_t *T = &tg[i];
     memset(T, 0, sizeof *T);
-    T->used = 1; T->fbp = fbp; T->fbw = fbw; T->psm = psm; T->latest = -1; T->open = -1;
+    T->used = 1; T->fbp = fbp; T->fbw = fbw; T->psm = psm; T->latest = -1; T->open = -1; tgr_chg = 1;
     T->screen = fbw * 64 >= 512 || fbp == gs.disp_fbp || fbp == gs.last_fbp[0] || fbp == gs.last_fbp[1];
     T->gw = T->screen ? 0 : fbw * 64;
     return i;
@@ -1273,22 +1286,27 @@ static void tgt_range(const tgt_t *T, uint32_t *b0, uint32_t *b1) {
     const uint32_t rows = T->psm == 2 || T->psm == 10 ? (h + 63) >> 6 : (h + 31) >> 5;
     *b0 = T->fbp * 32u; *b1 = *b0 + T->fbw * rows * 32u;
 }
+static __attribute__((noinline)) void tgr_update(void) {
+    for (int i = 0; i < TGT_MAX; i++) if (tg[i].used) tgt_range(&tg[i], &tgr0[i], &tgr1[i]); else tgr0[i] = tgr1[i] = 0;
+    tgr_chg = 0;
+}
 static void tgt_invalidate_range(uint32_t b0, uint32_t b1) {
+    if (__builtin_expect(tgr_chg, 0)) tgr_update();
     for (int i = 0; i < TGT_MAX; i++) {
+        if (!(b0 < tgr1[i] && tgr0[i] < b1)) continue;   /* the range test first: same targets pass both */
         tgt_t *T = &tg[i];
         const int live = T->latest >= 0 || T->flat;
         if (!T->used || !(T->gpend || live)) continue;
-        uint32_t t0, t1; tgt_range(T, &t0, &t1);
-        if (!(b0 < t1 && t0 < b1)) continue;
         T->gpend = 0;
         if (live) { T->latest = -1; T->flat = 0; }
     }
 }
 static int tgt_overlaps_range(uint32_t b0, uint32_t b1) {   /* 1: tgt_invalidate_range(b0, b1) would change a target */
+    if (__builtin_expect(tgr_chg, 0)) tgr_update();
     for (int i = 0; i < TGT_MAX; i++) {
+        if (!(b0 < tgr1[i] && tgr0[i] < b1)) continue;
         if (!tg[i].used || (!tg[i].gpend && tg[i].latest < 0 && !tg[i].flat)) continue;
-        uint32_t t0, t1; tgt_range(&tg[i], &t0, &t1);
-        if (b0 < t1 && t0 < b1) return 1;
+        return 1;
     }
     return 0;
 }
@@ -1602,7 +1620,7 @@ static void build_full(void) {
     if (!T->screen) {   /* offscreen extent = largest scissor seen (GS has no explicit target height) */
         uint32_t gw = (uint32_t)x1 > fbw * 64u ? fbw * 64u : (uint32_t)x1, gh = (uint32_t)y1;
         if (gw > T->gw && T->latest < 0 && T->open < 0) T->gw = gw;
-        if (gh > T->gh) T->gh = gh;
+        if (gh > T->gh) { T->gh = gh; tgr_chg = 1; }
     }
     tgt_geometry(T);
     const int gk = gfx_class(T, tme, t0, (unsigned)(gs.prim & 7));

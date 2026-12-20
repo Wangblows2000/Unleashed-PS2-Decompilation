@@ -66,8 +66,14 @@ int main(int argc, char **argv) {
         uint32_t span = rnd() % 4 ? 1 + rnd() % 16 : 1 + rnd() % 256;
         uint32_t dbp = rnd() % 2 && nus ? ub0[us[rnd() % nus]] : rnd() % 0x3F00;   /* half: same DBP as a live upload */
         uint32_t n1 = dbp + span;
-        const int no = us_overlap(dbp, n1, uo);
-        const int k0 = us_lt(n1) - no;
+        const int kl = us_lt(n1);                    /* one search, as xfer_begin / xfer_start */
+        const int no = us_overlap_k(kl, dbp, uo);
+        const int k0 = kl - no;
+        {   /* against the scan: every live upload overlapping [dbp, n1), ascending slot */
+            int m = 0, bad = 0;
+            for (int i = 0; i < upl_hi; i++) if (ub1[i] && ub0[i] < n1 && dbp < ub1[i]) { if (m >= no || uo[m] != i) bad = 1; m++; }
+            if ((bad || m != no) && fails++ < 5) printf("us_shift_eq: op %ld: overlap run %d, scan %d\n", op, no, m);
+        }
         int slot = upl_free_lo();
         if (no && (slot < 0 || uo[0] < slot)) slot = uo[0];
         for (int k = 0; k < no; k++) r_del(uo[k]);
@@ -84,7 +90,10 @@ int main(int argc, char **argv) {
             us_run_replace(k0, no, uo, slot);
 #endif
             repl++; multi += no > 1;
-        } else { us_add(slot); adds++; }
+        } else {
+            if (kl != us_le(ub0[slot]) && fails++ < 5) printf("us_shift_eq: op %ld: add at %d, us_le %d\n", op, kl, us_le(ub0[slot]));
+            us_add_at(slot, kl); adds++;
+        }
         r_add(slot);
         if (slot >= upl_hi) upl_hi = slot + 1;
         check(op, no ? "replace" : "add");
