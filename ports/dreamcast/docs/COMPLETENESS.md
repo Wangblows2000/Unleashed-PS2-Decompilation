@@ -66,8 +66,7 @@ wanted. All three pointers of each are raw MIPS addresses in PSDATA and absent f
 | 135 | 0x20000024 | BOSS_EGGBEETLE | func_004D7790, func_004D77F0, func_004D7830 |
 
 Callers: the table walker `func_001F84C0` and whatever creates an object by class id (the same path that creates every
-gimmick and enemy). Any stage whose object placement uses one of these three ids reaches them. Which stages do was not
-determined (needs the stage set data); Dragon Road, 0x12 and 0x3C evidently do not.
+gimmick and enemy). Eight stages place them: section 6.
 
 **(b) The optional third callback (+0x50) of 66 main-code classes is not linked.**
 The slot is NULL in 22 records, a real function in 6 (GIM ring classes, linked through other references), and a
@@ -135,12 +134,61 @@ and leaves 5 as the raw PS2 number (the sixth raw one, D_00681890, is strcmp and
 
 These destructors are called only by the exit-time global destructor chain or when a constructor throws (the game
 is built with exceptions off and never leaves main). If either ever ran, `mips_resolve` would stop on the raw
-address. Truly unreachable in play; listed so the next audit does not rediscover them. Possible fix (not written:
-low value, ws-xlate file): in gamelink's syms.ld loop fall back to `defmw[a]` for a `D_<code address>`, and want
-`func_<address>` for the three without code.
+address. Truly unreachable in play; listed so the next audit does not rediscover them. Fix prepared: section 7.
 
-## 6. Not covered by this audit
-- Which stages place ENM_KILLERBEE / ENM_EGG_TYPHOON_NIGHT / BOSS_EGGBEETLE (needs the stage set data).
+## 6. Where the three unlinked classes are placed (stage set data, 2026-12-20)
+
+Tool: `tests/mem/setscan.py PSDATA_BIN assets/extracted/oneps2/unpacked CLASS...` (walks every `area_X.set`; slow on
+the HDD, minutes). Format, from the data and `func_001F84C0` (`e->id == s->id`, src/gameplay/s3_func_001F84C0.cpp):
+a set file is `{u32: object count in bits 8..23, ..}` + at 0x10 `count x {offset, size}`; each object record holds
+its class id at +4, the id stored at +0x44 of the class record. 879 set files, 45 stages, 25,023 objects; all but 2
+objects use an id of the class table. Stage number -> stage id as tests/stage/stage_pad.py (all 45 stages map).
+
+| class (id) | stage | stage id | areas (objects) |
+|---|---|---|---|
+| ENM_KILLERBEE (0x20000013) | stage121 (night, SNW) | 0x36 | A x4, C x15 |
+| | stage136 (night, EUC) | 0x41 | A x4 |
+| | stage146 (night, CHN) | 0x47 | A x1 |
+| | stage151 (night, PTR) | 0x48 | A x6, B x5, C x2 |
+| | stage161 (night, SEA) | 0x4E | A x4, B x4, C x3 |
+| | stage171 (night, EGB) | 0x54 | A x3, C x6 |
+| | stage172 (night, EGB) | 0x55 | E x2 |
+| ENM_EGG_TYPHOON_NIGHT (0x20000020) | stage075 (day, EGB) | 0x2E | B x6, C x7, D x14 |
+| BOSS_EGGBEETLE (0x20000024) | stage075 (day, EGB) | 0x2E | B x1, C x1, D x1 |
+
+So the three classes are live game content: seven Werehog stages and the Eggmanland day stage. None of the gate
+stages (DR, 0x12, 0x3C = stage131) places them, which is why no run has hit the unlinked factories.
+Six classes are placed by no stage: GIM_COMMON_FLOOR3, GIM_SONIC_COLLISION2, GIM_EVIL_COLUMN, GIM_EVIL_BAR,
+GIM_EVIL_BREAKABLE, GIM_EVIL_NEEDLE3 (reachable only if created by code).
+
+### 6.1 Test runs for b192p (no new pad file: the generator covers every stage id)
+```
+python3 tests/stage/stage_pad.py 0x36 -o build/run_cls/s36.pad     # stage121: 4 Killer Bees in the first area
+python3 tools/input/run_script.py build/run_cls/s36.pad build/gdi/disc.gdi --out build/run_cls/s36 --wall 2400 --png-every 600
+python3 tests/stage/stage_pad.py 0x48 -o build/run_cls/s48.pad     # stage151: 6 in the first area (second sample)
+python3 tests/stage/stage_pad.py 0x2E -o build/run_cls/s2e.pad     # stage075: Egg Typhoon (night) + Egg Beetle
+```
+Pass = no `GAME: computed call to PS2 code 0037c140 / 0037c1e0 / 0037c220 / 004a5540 / 004a5620 / 004a5660 /
+004d7790 / 004d77f0 / 004d7830 not linked` line, and (ENM overlay stages) no fault after the enemy appears.
+Limits, not verified here: whether an object's class functions run when its area loads or only when the player
+comes near it. Stage 0x2E has its objects in areas B-D only, so the default pad (countdown + 30 s forward) may end
+before area B; if the serial shows no creation, lengthen the run (`--run-fields`) or treat a clean load as
+inconclusive. On a build without the strided_run fix, the same runs are the reproduction of the fault.
+
+## 7. Prepared fix for 5.2 (destructor pointers)
+`build-mem/completeness/gamelink_dsym_code.patch` (tools/gamelink.py, on top of the batch2 tree; `patch -p1
+--dry-run` clean; Python syntax checked; gamelink NOT run):
+- syms.ld: a `D_<code address>` with no `func_` symbol takes the member its unit defines for that address
+  (`defmw[a]`, e.g. `_ZN11CD_000E2FD0D1Ev`) instead of the raw PS2 number. The objects exist for all five
+  (build/game/nmcache.pickle: families/dtor_trivial_nonvirtual.cpp.o, w7_dt_nv_body_delete_*.o,
+  w1_auto_nv_c0_oo_88.cpp.9.o); three were dropped from the ELF only because nothing referenced them.
+- report.txt: new `rawcode D_XXXXXXXX` rows for any known function start still left as a number, so the gate can
+  show them (trapgate does not read them yet).
+Expected after a link: `grep -c "^_D_00[0-6].* = 0x" build/game/syms.ld` drops from 6 to 1 (D_00681890 = strcmp,
+which resolves through game_funcs).
+
+## 8. Not covered by this audit
+- Whether set objects are created at area load or by distance (decides how long the test runs of 6.1 must be).
 - The call site of the class record's third callback (+0x50).
 - Function pointers computed arithmetically at run time (table index + base formed in separate functions): not
   findable statically here; the `data?` rows of section 3 (144) are the residue.
