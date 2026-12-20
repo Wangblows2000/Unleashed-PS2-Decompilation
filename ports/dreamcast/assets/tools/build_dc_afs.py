@@ -23,16 +23,21 @@ usage: build_dc_afs.py ASSETS_DIR OUT.AFS [--jobs N] [--no-cache] [--dedupe] [--
 - Codec (b190): every stream is LZ4 sequences without an entropy stage (dczcodec.py lz_compress = the COLD.BIN page
   packer's parsers; runtime decoder src/platform/dc_lzs.c, which also verifies every stream at build time). The entry
   tags are 'DCZ3' (layout of 'DCZ1') and 'DCZ4' (layout of 'DCZ2'); the reader still accepts the raw-DEFLATE tags
-  'DCZ1' / 'DCZ2' of older discs. Raw DEFLATE (zlib 9) was ~16% smaller but cost 4.6 ms per picture to inflate late in
-  Dragon Road; below, "DCZ1" / "DCZ2" / "inflate" describe the layouts, which did not change.
+  'DCZ1' / 'DCZ2' of older discs. Below, "DCZ1" / "DCZ2" / "inflate" describe the layouts, which did not change.
+  Audit 2026-12-20 (kept; the b189 laptop AFS, zlib 9, transcoded stream by stream by tests/gdrom/afs_lz_transcode.py
+  with this encoder and rule): size 146.6 MiB vs 120.8 MiB DEFLATE (+21%, 928 MB raw); MOVIES=1 disc 715 MB of the
+  1 GiB GDI cap (disc_budget.py). SH-4 decode from RAM, 96 real streams, 4.1 MB out (tests/gdrom/lzbench.c, Flycast,
+  EMULATOR: no cache model): LZ 29.5 MB/s vs inflate 14.5 MB/s, 0.49x the time (0.47-0.53 in every ratio class, 0.24
+  for streams DEFLATE barely compresses). Reader (make -f tests/gdrom/Makefile hostab): all 4783 ids byte-exact vs the
+  DEFLATE AFS (afs_equiv), whole + head + partial ADXF reads and 32610 dc_vmem page re-reads (refill_page) identical.
+  Encoder cost: ~0.4 MB/s per job (the optimal parse), paid once per stream (afs_cache).
 - Each stored entry is compressed when that is smaller: 'DCZ1', u32 raw size, u32 compressed
   size, u32 0, then the stream (entries of <= CHUNK = 64 KiB). A larger entry is 'DCZ2' (below) whose streams each
   inflate to <= CHUNK bytes: inline runs are cut at entry offsets k * CHUNK, shared units at unit offsets k * CHUNK, so
   the segment table is a chunk index: a dropped 64 KiB RAM page is re-read by inflating only the (1-3) streams that
   overlap it (src/platform/cri_adxf_dc.c adxf_refill; docs/MEMORY_FIT.md 19.2), and the whole-entry read walks them. src/platform/cri_adxf_dc.c inflates transparently, so the game still sees the
-  original container bytes and sizes. Encoder: zlib level 9, the only one. 7-Zip's DEFLATE encoder (-mx9) was
-  ~4-5% smaller but cut ~6 blocks per 40 KiB stream (~1.7k symbols each), and the per-block Huffman table build made
-  its streams 19% slower to inflate on the SH-4 (400 AFS streams, flycast); removed 2026-12-13.
+  original container bytes and sizes. DEFLATE history (DCZ1/DCZ2): zlib 9 was the
+  encoder; 7-Zip -mx9 was ~4-5% smaller but its many small blocks inflated 19% slower on the SH-4; removed 2026-12-13.
 - Leaf converters (build time only; the game must still parse the result through its original calls): --plugin
   FILE.py (repeatable) defines CONVERTERS = {'.ext': ('tag-vN', fn)}; fn(leaf_bytes, name) returns the converted leaf
   (kept under the same name in the same container) or None to keep the original. Results are cached per converter
@@ -47,7 +52,7 @@ usage: build_dc_afs.py ASSETS_DIR OUT.AFS [--jobs N] [--no-cache] [--dedupe] [--
   inside one entry are always shared (no extra read). --min-unit (default 2048) skips smaller leaves. An entry that
   references shared units is 'DCZ2': {'DCZ2', u32 raw size, u32 nseg, u32 hdr bytes = 16 + 16 * nseg} then nseg
   segments {u32 out_off, u32 raw_len, u32 src, u32 zlen} sorted by src (absolute byte offset of the segment's
-  raw-DEFLATE stream in the AFS file), then its own inline streams. Together the segments tile [0, raw size) exactly;
+  stream in the AFS file), then its own inline streams. Together the segments tile [0, raw size) exactly;
   each stream inflates to raw_len (<= CHUNK) bytes at out_off. A group's streams sit contiguously right after the inline
   streams of its lowest-id entry (the owner; its AFS extent covers them), so the owner reads one sequential span and
   every other entry one extra span per group. The inflated bytes equal the DCZ1/raw entry exactly (afs_equiv.c).
