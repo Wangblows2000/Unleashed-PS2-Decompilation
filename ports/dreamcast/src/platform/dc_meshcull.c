@@ -8,6 +8,7 @@
  *   func_005327C0 (obj, subobj, matrix, node status)           from func_00532A40: M = the one matrix
  *   func_00532C40 (obj, subobj, matrix, node status)           from func_00532F30 (CStageChip, flags 0x60): same
  *   func_0052C660 (obj, subobj, matrix palette, node status)   from func_0052CA90: M = palette[meshset.matrix]
+ *   func_00533680 (obj, subobj, matrices, status lists, n, mode) from func_005339B0: instanced, see below
  * Each iteration stores the mesh-set index in D_0089C884 and its node in D_0089C880, then calls the per-mesh reset
  * func_00523900 (status, subobj flags) (func_0052BEB0 in 0x532C40); a non-zero result (node status bit 0: the node
  * is hidden / clipped) skips the mesh set: no material setup, no matrix upload, no packet. The vertices are drawn
@@ -33,9 +34,10 @@
  * Not culled (the original runs unchanged): node status bit 0 already set, orthographic projection (D_00873CD0 == 1),
  * a non-standard projection, radius <= 0 or not finite, a repeat pass (D_0089C8AC), vertex lists with a primitive
  * list (flags & 0xFF0000: func_0052F940), and any call that does not match the loop state (index, node, sub-object
- * flags, D_0089C894 / D_0089C888 of the enclosing draw). Skinned sub-objects (0x5233A0), instanced draws (0x533680)
- * and 0x52CA90's skinned loop 0x52C2E0 are not wrapped.
- * Loop kinds in the report: 1 = 0x523640 / 0x5327C0 (reset 0x523900), 2 = 0x532C40 / 0x52C660 (reset 0x52BEB0).
+ * flags, D_0089C894 / D_0089C888 of the enclosing draw). Skinned sub-objects (0x5233A0) and 0x52CA90's skinned loop
+ * 0x52C2E0 are not wrapped.
+ * Loop kinds in the report: 1 = 0x523640 / 0x5327C0 (reset 0x523900), 2 = 0x532C40 / 0x52C660 (reset 0x52BEB0),
+ * 3 = 0x533680 (per instance, reset 0x533220).
  * Mesh-set spheres checked against every vertex of the disc's 8,362 .sno models: 37,797 rigid mesh sets, none outside
  * (tests/asm_c/meshcull_bounds.py).
  * The backend's depth fit sees fewer off-screen vertices (it can only get tighter). */
@@ -63,6 +65,7 @@
 #define D_SUBIDX 0x0089C888u   /* enclosing draw: sub-object index */
 #define D_OBJ    0x0089C894u   /*                 object */
 #define D_REPEAT 0x0089C8ACu   /* the loop draws the same mesh set again */
+#define D_IMTX   0x0089C898u   /* 0x533680: the matrix of the instance being drawn */
 
 #define MC_RAD_K 1.02f
 #define MC_ABS_K 1.0e-4f
@@ -207,8 +210,12 @@ static uint32_t mc_kind;
 
 /* the per-mesh reset call of the innermost wrapped loop, for a mesh set whose node is visible: 1 = cull it */
 static int mc_decide(uint32_t fl) {
-    const uint32_t sub = mc.sub, obj = mc.obj, idx = MC_W(D_MSIDX);
-    if (MC_W(D_REPEAT)) return 0;
+    const uint32_t sub = mc.sub, obj = mc.obj, idx = MC_W(D_MSIDX), inst = mc_kind == 3;
+    uint32_t mtx = mc.mtx;
+    if (inst) {                                           /* 0x533680: no flags argument, no repeat pass, the instance's matrix */
+        fl = MC_W(sub); mtx = MC_W(D_IMTX);
+        if (mtx < 0x00100000u || mtx >= 0x02000000u || (mtx & 3u)) { dc_meshcull_st.nomatch++; return 0; }
+    } else if (MC_W(D_REPEAT)) return 0;
     if (MC_W(D_OBJ) != obj || fl != MC_W(sub) || idx >= MC_W(sub + 4) ||
         MC_W(obj + 0x3C) + MC_W(D_SUBIDX) * 0x14u != sub) { dc_meshcull_st.nomatch++; return 0; }
     const uint32_t ms = MC_W(sub + 8) + idx * 0x24u;
@@ -217,7 +224,7 @@ static int mc_decide(uint32_t fl) {
     if (vi >= MC_W(obj + 0x18)) { dc_meshcull_st.nomatch++; return 0; }
     const uint32_t ve = MC_W(obj + 0x1C) + vi * 8u;
     if (MC_W(ve) & 0x00FF0000u) { mc_census(mc_kind, ve); return 0; }   /* primitive-list vertices: func_0052F940 */
-    const int r = dc_meshcull_test(ms, mc.pal ? mc.mtx + (MC_W(ms + 0x14) << 6) : mc.mtx);
+    const int r = dc_meshcull_test(ms, mc.pal ? mtx + (MC_W(ms + 0x14) << 6) : mtx);
     if (r <= 0) mc_census(mc_kind, ve);
     if (r < 0) { dc_meshcull_st.nocam++; return 0; }
     dc_meshcull_st.tested++;
@@ -232,6 +239,8 @@ uint32_t __real_func_00523640(MC_ARGS) __attribute__((weak));
 uint32_t __real_func_005327C0(MC_ARGS) __attribute__((weak));
 uint32_t __real_func_00532C40(MC_ARGS) __attribute__((weak));
 uint32_t __real_func_0052C660(MC_ARGS) __attribute__((weak));
+uint32_t __real_func_00533680(MC_ARGS) __attribute__((weak));
+uint32_t __real_func_00533220(uint32_t st) __attribute__((weak));
 uint32_t __real_func_00523900(uint32_t st, uint32_t fl) __attribute__((weak));
 uint32_t __real_func_0052BEB0(uint32_t st, uint32_t fl) __attribute__((weak));
 
@@ -248,10 +257,21 @@ MC_LOOP(func_00523640, 1, 1)
 MC_LOOP(func_005327C0, 1, 0)
 MC_LOOP(func_00532C40, 2, 0)
 MC_LOOP(func_0052C660, 2, 1)   /* the rigid loop of func_0052CA90: palette, reset 0x52BEB0 */
+/* Instanced: func_00533680 (obj, subobj, matrices, node status lists, count, mode) from func_005339B0 draws every mesh
+ * set once per instance: per set the reset 0x523900 (result not read: it passes through here, kind 3) and the
+ * material, then per instance the matrix (-> D_0089C898), the instance's node status and func_00533220 (status):
+ * non-zero skips that instance of the set (before its matrix upload and packet). The cull is per (mesh set,
+ * instance): the mesh set's sphere through the instance's matrix; a culled pair gets func_00533220 with status | 1,
+ * which returns 1 and writes nothing. */
+MC_LOOP(func_00533680, 3, 0)
 
 uint32_t __wrap_func_00523900(uint32_t st, uint32_t fl) {
     if (mc_kind == 1 && !(st & 1u) && mc_decide(fl)) st |= 1u;   /* the hidden-node path of the original */
     return __real_func_00523900(st, fl);
+}
+uint32_t __wrap_func_00533220(uint32_t st) {
+    if (mc_kind == 3 && !(st & 1u) && mc_decide(0)) st |= 1u;
+    return __real_func_00533220(st);
 }
 uint32_t __wrap_func_0052BEB0(uint32_t st, uint32_t fl) {
     if (mc_kind == 2 && !(st & 1u) && mc_decide(fl)) st |= 1u;
