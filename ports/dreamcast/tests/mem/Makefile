@@ -202,6 +202,13 @@ $(B)/zvram_rt: zvram_rt.c $(PORT)/src/mem/dc_zram.c $(PORT)/src/mem/dc_zram.h $(
 zvram_rt: $(B)/zvram_rt
 	$(B)/zvram_rt
 .PHONY: heaprel_host zram_rt zvram_rt
+# host: dc_vmem.c now_ms without the 64-bit division (src/mem/dc_nowms.h) == the 64-bit form
+$(B)/nowms_host: nowms_host.c $(PORT)/src/mem/dc_nowms.h
+	@mkdir -p $(dir $@)
+	cc -O2 -Wall -Werror -I$(PORT)/src nowms_host.c -o $@
+nowms_host: $(B)/nowms_host
+	$(B)/nowms_host
+.PHONY: nowms_host
 # host: dc_cold.c's page checksum (src/mem/dc_coldsum.h) against the COLDSUM.BIN writer tools/coldsum.py
 $(B)/coldsum_host: coldsum_host.c $(PORT)/src/mem/dc_coldsum.h
 	@mkdir -p $(dir $@)
