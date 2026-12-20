@@ -71,10 +71,8 @@ gimmick and enemy). Eight stages place them: section 6.
 **(b) The optional third callback (+0x50) of 66 main-code classes is not linked.**
 The slot is NULL in 22 records, a real function in 6 (GIM ring classes, linked through other references), and a
 `return 0` leaf (`jr ra; daddu v0, zero, zero`; one is `lw a0, 0x2C(a0)`) in the rest. The column walk stops at the
-first NULL, so those leaves were never wanted; their words are unpatched. The engine tests the slot for NULL and calls
-it when set (that is why 22 records are NULL and the ring classes carry real code). The call site was not identified
-(1,230 `lw r, 8(base); jalr r` sites in the text). Tested stages spawn many of these classes without a fault, so the
-call happens on a path the tests do not take. Until the caller is known: reachable-and-trapping, medium risk.
+first NULL, so those leaves were never wanted; their words are unpatched. Section 9 (added later) shows that no
+code reads the slot: unreachable, kept linked by the fix only for uniformity.
 
 Functions (75 = 9 + 66): build-mem/completeness/roots_class_table.txt.
 
@@ -193,3 +191,30 @@ which resolves through game_funcs).
 - Function pointers computed arithmetically at run time (table index + base formed in separate functions): not
   findable statically here; the `data?` rows of section 3 (144) are the residue.
 - A fresh `build/game`: every number is from the 2026-12-14 local build, re-checked on the b190p ELF only for 3.1.
+
+## 9. The class record's first and third slots have no caller; other walked tables (2026-12-20)
+
+**Callers of the class table.** The table address is formed by exactly one function, `func_001F84C0` (lookup by id).
+Its only caller is `func_001F8480` (called once, from `func_001F6F60` at 0x1F7088), which does
+`lw v0, 0x4C(v0); jalr v0` and drops the record pointer. Nothing else can reach a record:
+- no main-data word points at a record (the 5 words with values in the table's address range are 0x7C0000,
+  0x7C0017, 0x7C007A, 0x7C0400: numbers, not record addresses);
+- no overlay calls `func_001F84C0` / `func_001F8480`, forms a table address, or holds a data word into it (all 11);
+- the table is out of gp-relative reach.
+So only slot +0x4C (`*_Construct_New`) is ever called. Slot +0x48 (a second creator, e.g. func_0041D330: allocate
+0x1B0 bytes and construct) and slot +0x50 (the `return 0` leaves) are dead data on the PS2 as well.
+Consequences: section 3.1(b) is downgraded from medium to unreachable; the real fault of 3.1(a) is slot +0x4C of the
+three classes (func_0037C1E0, func_004A5620, func_004D77F0), reached through func_001F6F60 when a set object of that
+class is created. The strided_run fix also links the dead slots (66 leaves, three +0x48 creators): harmless, a few
+hundred bytes plus the creators' closures; they could be excluded later to save code if RAM gets tight.
+
+**Every other walked table.** `tests/mem/strided_tables.py` runs gamelink's own `walked_tables` over all 25,809 linked
+functions and compares the old `strided_run` with the one now in the batch2 tree:
+- 888 (base, stride) pairs are walked; 30 of them hold function-pointer columns.
+- The new rule adds pointers in 26 of the 30 (772 in total), but every one of them outside the class table was already
+  linked through another rule (vtables, function-table runs, direct calls).
+- The class table 0x7BFE10 is the only table where it adds functions the 2026-12-14 link lacked: exactly the 75 of
+  roots_class_table.txt (checked equal with the batch2 function).
+So no other strided table has the NULL-hole / overlay-stop gap, and the patch changes the link by those 75 only.
+Not checked: the b192p ELF itself (not fetched; the Deck is closed). After fetching: `sh-elf-nm` must show
+func_0037C1E0, func_004A5620, func_004D77F0 and e.g. func_0032BB70.
