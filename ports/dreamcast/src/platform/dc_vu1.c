@@ -40,13 +40,18 @@ static uint32_t *micro_word(uint32_t byteoff) {
 /* Native-kernel constant cache generation (dc_vu1.h): bumped by every change to VU1 state a kernel may cache (translated
  * program runs, reset, EE access to VU1 data, UNPACK into the constant qwords). */
 uint32_t dc_vu1_kgen;
+/* dc_vu1.h "Lazy register tail" */
+void (*dc_vu1_tail)(dc_vu1_t *v);
+static void tail_run(void);
+#define TAIL_SYNC() do { if (__builtin_expect(dc_vu1_tail != 0, 0)) tail_run(); } while (0)
+void dc_vu1_sync(void) { TAIL_SYNC(); }
 uint32_t *dc_vu_ee_ptr(uint32_t ea) {
     uint32_t o = ea & 0xFFFCu;
     switch (o >> 12) {
     case 0x0: return micro_word(o);
     case 0x4: return &dc_vu0_data[0].u[0] + ((o & 0xFFF) >> 2);
     case 0x8: case 0x9: case 0xA: case 0xB: return micro_word(0x1000u + (o & 0x3FFF));
-    case 0xC: case 0xD: case 0xE: case 0xF: dc_vu1_kgen++; return &dc_vu1.mem[0].u[0] + ((o & 0x3FFF) >> 2);
+    case 0xC: case 0xD: case 0xE: case 0xF: TAIL_SYNC(); dc_vu1_kgen++; return &dc_vu1.mem[0].u[0] + ((o & 0x3FFF) >> 2);
     default: return NULL;
     }
 }
@@ -124,6 +129,7 @@ static inline dc_vu1n_fn nat_lookup(unsigned s) {
 void dc_vu1_init(void) {
     /* VU1 reset: registers and VIF1 state.  Data memory is kept (a reset does not clear it, and the EE may have
      * stored into 0x1100C000+ before the first VIF1 code triggers this lazy init in dc_ps2hw.c). */
+    dc_vu1_tail = 0;                                  /* a pending tail's registers are cleared with the rest */
     memset(&dc_vu1, 0, offsetof(dc_vu1_t, mem));
     memset(&vif, 0, sizeof(vif));
     vif.cl = vif.wl = 1;
@@ -209,6 +215,13 @@ static inline void fpscr_leave(uint32_t o) {
 }
 
 static uint32_t run_fpscr, in_run;                    /* caller FPSCR while a VU1 program runs (GIF consumer) */
+static __attribute__((noinline)) void tail_run(void) {
+    void (*const fn)(dc_vu1_t *) = dc_vu1_tail;
+    dc_vu1_tail = 0;
+    const uint32_t fp = fpscr_enter();                /* the tail is VU arithmetic (idempotent inside a run) */
+    fn(&dc_vu1);
+    fpscr_leave(fp);
+}
 
 #if defined(DC_VU_SH4) && !defined(DC_VU1_NO_TRACE)
 /* COLD=1 code split (docs/MEMORY_FIT.md): translated VU1 code may be demand-paged only where a page fault can block.
@@ -239,6 +252,7 @@ static inline void ctx_check(void) {}
 #endif
 
 void dc_vu1_run(uint32_t pc) {
+    TAIL_SYNC();
     SP_T(t10);
     DC_STAT(dc_vu1_stats.runs++);
     PROF_RUN0(pc);
@@ -320,6 +334,13 @@ static void gif_out(const uint64_t *p, uint32_t qwc) {
     dc_gif_stream(p, qwc);
 }
 
+int dc_vu1_fp_same(void) {
+#ifdef DC_VU_SH4
+    return !in_run || (run_fpscr | 1u | (1u << 18)) == run_fpscr;
+#else
+    return 1;
+#endif
+}
 /* fn(arg) in the caller's FPSCR, as the GIF consumer (the direct TA path, dc_vu1_native.c / dc_vu1_ta.h) */
 int dc_vu1_caller_fp(int (*fn)(void *), void *arg) {
 #ifdef DC_VU_SH4
@@ -817,6 +838,7 @@ static inline __attribute__((always_inline)) int vif_cmd(uint32_t code, const ui
     }
 }
 int dc_vu1_vifcode(uint32_t code, const uint32_t *data, uint32_t avail) {
+    TAIL_SYNC();
     if (((code >> 24) & 0x7F) >= 0x60) return vif_unpack(code, data, avail);
     return vif_cmd(code, data, avail);
 }
@@ -864,10 +886,15 @@ static __attribute__((noinline)) uint32_t vif1_one(const uint32_t *w, const uint
 /* dc_vu1_progs index -> SD handler, looked up on the program's first match (sd_idx 1 once looked up) */
 static dc_sd_fn sd_fn[DC_VU1_MAXPROG];
 static uint8_t sd_idx[DC_VU1_MAXPROG];
+static uint8_t sd_tb[DC_VU1_MAXPROG];                  /* 1: the handler is tail-blind (dc_vu1.h "Lazy register tail") */
 static __attribute__((noinline)) dc_sd_fn sd_find(unsigned s) {
     sd_idx[s] = 1;
     if (&dc_sd_nprogs)
-        for (unsigned k = 0; k < dc_sd_nprogs && k < 16; k++) if (dc_sd_progs[k].key == dc_vu1_progs[s].key) { sd_fn[s] = dc_sd_progs[k].fn; break; }
+        for (unsigned k = 0; k < dc_sd_nprogs && k < 16; k++) if (dc_sd_progs[k].key == dc_vu1_progs[s].key) {
+            sd_fn[s] = dc_sd_progs[k].fn;
+            sd_tb[s] = dc_sd_progs[k].key == 0x6acba9e3u || dc_sd_progs[k].key == 0xc515657bu;   /* dc_sd.c sd_nc */
+            break;
+        }
     return sd_fn[s];
 }
 /* UNPACK code c writes to TOP + k (relative, the game's form: one mask compare; else absolute) */
@@ -975,6 +1002,7 @@ static __attribute__((noinline)) uint32_t sd_try(const uint32_t *p, const uint32
         cl = 4; wl = 4; st = 1; nu = 1;
     }
     const uint32_t t0 = dc_vu1.tops, i0 = dc_vu1.itop, s = m->s;
+    if (__builtin_expect((dc_vu1_tail != 0) & !sd_tb[s], 0)) tail_run();
     m->b.pc = dc_vu1.tpc & 0x7FF;
     dc_vu1.tops = m->b.top; dc_vu1.itop = vif.itops;                  /* MSCNT: start_program (the kernel reads TOPS) */
     dc_vu1_cur_prog = (uint16_t)s;
@@ -998,9 +1026,23 @@ static __attribute__((noinline)) uint32_t sd_try(const uint32_t *p, const uint32
     return k;
 }
 #endif
+/* dc_vu1.h "Lazy register tail" in dc_vu1_vif1_run: a pending tail survives only NOPs and a STCYCL 4/4 (the
+ * stream-direct attempt, which syncs unless the handler is tail-blind and taken); it is looked at where it can appear
+ * (entry, after a program start, a taken batch or vif1_one), so the UNPACK loop carries no test.  The codes left at a
+ * packet's end are the next call's. */
+static __attribute__((noinline)) void tail_peek(const uint32_t *q, const uint32_t *const e) {
+    while (q < e && !(q[0] & 0x7F000000u)) q++;
+#if DC_VU1_NATIVE
+    if (q < e && ((q[0] & 0x7F00FFFFu) != 0x01000404u || !dc_vu1_native_on)) tail_run();
+#else
+    if (q < e) tail_run();
+#endif
+}
+#define TAIL_PEEK(q) do { if (__builtin_expect(dc_vu1_tail != 0, 0)) tail_peek(q, e); } while (0)
 uint32_t dc_vu1_vif1_run(const uint32_t *w, uint32_t nwords, unsigned *vifcnt, unsigned *ubytes, unsigned *mbytes,
                          uint32_t *cl, uint32_t *wl) {
     const uint32_t *p = w, *const e = w + nwords;
+    TAIL_PEEK(p);
     uint32_t c = *cl, l = *wl ? *wl : 1;              /* the caller's snooped STCYCL (payload lengths) */
     unsigned nu = 0, nn = 0, ns = 0, ub = 0;
     while (p < e) {
@@ -1033,9 +1075,12 @@ uint32_t dc_vu1_vif1_run(const uint32_t *w, uint32_t nwords, unsigned *vifcnt, u
                     if (k) {
                         if (m.nz >> 31) { *cl = c = 4; *wl = l = 4; ns += 1; nu += 1; }   /* S: STCYCL 4/4, V4-32 */
                         else { *cl = c = 3; *wl = l = 1; ns += 2; nu += 4; }             /* P: ... STCYCL 3/1, 3 UNPACKs */
-                        nn += m.nz & 0x7FFFFFFFu; ub += 4 * m.pw; vifcnt[0x17]++; p += k; continue;
+                        nn += m.nz & 0x7FFFFFFFu; ub += 4 * m.pw; vifcnt[0x17]++; p += k;
+                        TAIL_PEEK(p);
+                        continue;
                     }
                 }
+                TAIL_SYNC();                                                 /* not taken: the codes one by one */
             }
 #endif
             if ((code & 0xFF) != vif.cl || ((code >> 8) & 0xFF) != vif.wl) {   /* vif_cyc: a function of CL, WL, MODE */
@@ -1046,11 +1091,14 @@ uint32_t dc_vu1_vif1_run(const uint32_t *w, uint32_t nwords, unsigned *vifcnt, u
         }
         else if (cmd == 0x17 || cmd == 0x14 || cmd == 0x15) {               /* MSCNT, MSCAL, MSCALF: one VU1 batch */
             start_program(cmd == 0x17 ? dc_vu1.tpc : code & 0xFFFF);        /* as vif_cmd; counted as vif1_one does */
-            vifcnt[cmd]++; p++; continue;
+            vifcnt[cmd]++; p++;
+            TAIL_PEEK(p);
+            continue;
         }
         const uint32_t k = vif1_one(p, (uint32_t)(e - p), vifcnt, ubytes, mbytes, cl, wl);
         if (!k) break;
         p += k; c = *cl; l = *wl ? *wl : 1;
+        TAIL_PEEK(p);
     }
     vifcnt[0x60] += nu; vifcnt[0x00] += nn; vifcnt[0x01] += ns; *ubytes += ub;
     return (uint32_t)(p - w);

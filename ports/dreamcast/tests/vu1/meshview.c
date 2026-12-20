@@ -247,9 +247,11 @@ int main(int argc, char **argv) {
         const vmc_mesh_t *m = &v.m[i];
         uint32_t miss0 = dc_vu1_stats.dispatch_miss, unk0 = dc_vu1_stats.mpg_unknown;
         uint32_t h[2], gq[2], gn[2], calls[2] = { 0, 0 }, capq[2]; uint64_t best[2]; unsigned nat = 0, fb = 0;
+        dc_vu1_sync();
         memcpy(&snap, &dc_vu1, sizeof snap);
         for (int nv = 0; nv < 2; nv++) {
             dc_vu1_native_on = nv;
+            dc_vu1_sync();
             memcpy(&dc_vu1, &snap, sizeof snap);
             unsigned n0 = dc_vu1_stats.native, f0 = dc_vu1_stats.native_fallback;
             sink = 2; g_h = 2166136261u; g_q = g_n = 0; cap = nv ? capB : capA; capn = 0;
@@ -330,6 +332,7 @@ int main(int argc, char **argv) {
             for (uint32_t i = 0; i < v.h->nmesh; i++) {
                 const uint32_t o = ta_patch_prmode(&v, i, tex);
                 uint32_t nd = 0, ne = 0, dir = 0, kick = 0; int32_t first = -1; float za[2], zb[2]; int zok[2]; int vdiff = 0;
+                dc_vu1_sync();
                 memcpy(&snap0, &dc_vu1, sizeof snap0);
                 /* -2, -1: warm-up through the parser, twice: the compared runs must start from the same gs_pvr state. Besides the
                  * depth fit, a frame carries GS registers from the previous run (PRIM, ST / Q of its last vertex), which the
@@ -338,6 +341,7 @@ int main(int argc, char **argv) {
                  * f(prev) and the direct run from f(f(prev)); after two the state is the mesh's own fixed point. */
                 memset(iv_mask, 0, sizeof iv_mask);
                 for (int dm = -2; dm < 2; dm++) {
+                    dc_vu1_sync();
                     memcpy(&dc_vu1, &snap0, sizeof snap0);
                     dc_vu1_ta_on = dm > 0;
 #ifdef MV_IL
@@ -359,11 +363,12 @@ int main(int argc, char **argv) {
                     gs_pvr_zfit(&za[dm], &zb[dm], &zok[dm]);
                     if (dm) {
                         dir = dc_vu1_stats.ta_direct - d0; kick = dc_vu1_stats.xgkick - x0;
+                        dc_vu1_sync();
                         memcpy(&cmpv, &dc_vu1, sizeof cmpv);
                         for (int q = 0; q < 1024; q++) if (iv_mask[q]) cmpv.mem[q] = after.mem[q];
                         vdiff = memcmp(&after, &cmpv, sizeof after) != 0;
                     }
-                    else memcpy(&after, &dc_vu1, sizeof after);
+                    else { dc_vu1_sync(); memcpy(&after, &dc_vu1, sizeof after); }
                     present(); present();     /* second: empty flip, both runs draw into the same FBP */
                 }
                 const int zd = zok[0] != zok[1] || (zok[0] && (memcmp(&za[0], &za[1], 4) || memcmp(&zb[0], &zb[1], 4)));

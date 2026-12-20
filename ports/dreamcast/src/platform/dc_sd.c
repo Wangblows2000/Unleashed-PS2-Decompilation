@@ -640,6 +640,7 @@ static __attribute__((noinline)) int sd_vm(dc_vu1_t *v, const dc_sd_batch_t *b, 
 #endif
     const uint32_t n = b->n, top = b->top;
     if (n > lim || top + 113 + 3 * n > 1024) { dc_sd_stats.v_declined++; return 0; }
+    dc_vu1_sync();                    /* sd_nc's programs reach here unsynced; a pending tail reads VU memory */
     sd_gather(v->mem[top].u, b);
     if (fn(v, b->pc) >= 0) { dc_sd_stats.v_declined++; return 0; }
     dc_sd_stats.v_taken++; dc_sd_stats.v_verts += n;
@@ -664,7 +665,7 @@ static __attribute__((noinline)) int sd_nc(dc_vu1_t *v, const dc_sd_batch_t *b, 
         if (dc_sd_use_c) vif = 0;
 #endif
 #endif
-        if (!vif) sd_gather(v->mem[top].u, b);
+        if (!vif) { dc_vu1_sync(); sd_gather(v->mem[top].u, b); }
         const int r = dc_vu1n_sd_nc(v, b, itof, vif);
         if (r >= 0) { dc_sd_stats.v_declined++; return 0; }
         dc_sd_stats.v_taken++; dc_sd_stats.v_verts += n;

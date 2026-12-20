@@ -35,6 +35,7 @@ int main(int argc, char **argv) {
         for (uint32_t i = 0; i < v.h->nmesh; i++) {
             if (vmc_kick(&v, i, VMC_PATH_VIF)) bad++;
             uint32_t h = fnv(2166136261u, dc_vu1.mem, sizeof dc_vu1.mem);
+            dc_vu1_sync();
             h = fnv(h, &dc_vu1, offsetof(dc_vu1_t, mem));
             printf("%d %u gif %08lx %llu mem %08lx runs %u native %u unpack %u mscal %u miss %u mpg %u\n", r, (unsigned)i,
                    (unsigned long)gh, (unsigned long long)gq, (unsigned long)h, dc_vu1_stats.runs, dc_vu1_stats.native,

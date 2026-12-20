@@ -161,6 +161,7 @@ int main(int argc, char **argv) {
 #ifdef DC_SD_TEST
             r.nr = dc_sd_stats.near;
 #endif
+            dc_vu1_sync();
             memcpy(r.regs, &dc_vu1, sizeof r.regs); memcpy(r.mem, dc_vu1.mem, sizeof r.mem); memcpy(r.mask, mask, sizeof mask);
             r.st = dc_vu1_stats;
             fwrite(&r, sizeof r, 1, d);

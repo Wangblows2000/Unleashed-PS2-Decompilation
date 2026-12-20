@@ -175,6 +175,7 @@ static int nanlike(uint32_t x) { return ((x >> 23) & 255) == 255; }
 
 static int compare(const unit_t *u, int ent, int run, int rrc, char *why, int n) {
     int bad = 0; unsigned mask = 0; why[0] = 0;
+    dc_vu1_sync();
     char *p = why;
 #define NOTE(fi, ...) do { mask |= 1u << (fi); if (p - why < n - 80) p += snprintf(p, n - (p - why), __VA_ARGS__); bad++; } while (0)
     for (int r = 1; r < 32; r++) for (int c = 0; c < 4; c++) {
@@ -332,7 +333,7 @@ static int run_case(const unit_t *u, uint32_t entry, int md, uint32_t seed, int 
         }
         dc_vu1.tops = R.top; dc_vu1.itop = R.itop;
         unsigned miss0 = dc_vu1_stats.dispatch_miss;
-        if (dumpf && run == 0) { memcpy(&snap, &dc_vu1, sizeof snap); g_kh = 2166136261u; g_kq = g_kn = 0; }
+        if (dumpf && run == 0) { dc_vu1_sync(); memcpy(&snap, &dc_vu1, sizeof snap); g_kh = 2166136261u; g_kq = g_kn = 0; }
         alarm(2);
         if (sigsetjmp(jb, 1)) { n_timeout++; bad = 1; printf("TIMEOUT unit %d entry %u mode %c seed %u run %d\n", u->idx, entry, md, seed, run); break; }
         dc_vu1_run(pc);
