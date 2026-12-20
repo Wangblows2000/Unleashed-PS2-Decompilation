@@ -111,6 +111,9 @@ struct ADXF_OBJ {
     uint32_t pf_sct;           /* > 0: sectors [0, pf_sct) of the entry are in g_pf (open prefetch) */
     uint8_t *hdr;              /* entry sector 0 (OpenAfs header read; DCZ1 stream start, DCZ2 segment table): one sector,
                                 * 32-byte aligned, allocated by the slot's first OpenAfs and kept with the slot */
+    int      hdr_ok;           /* hdr holds sector 0. An open prefetch parses g_pf in place (no copy); a partial read
+                                * copies it when the prefetch goes back (pf_done); a read after a whole read loads it
+                                * from disc (hdr_load) */
     uint64_t t_start, last_poll;
 #ifdef _arch_dreamcast
     dc_disc_req hreq, rreq;
@@ -480,8 +483,14 @@ typedef struct {
     uint32_t total, nchunks, cons, next;   /* stream bytes incl. 16-byte header; ring chunks */
     uint32_t s0;                           /* first entry sector read through the ring (1, or open-prefetch length) */
     const uint8_t *head;                   /* sectors [0, s0) of the entry */
-    int first, err, pf;
+    int first, err, pf, keep;              /* keep: partial read, sector 0 goes to HDR(f) with the prefetch */
 } ZSRC;
+/* The prefetch goes back after the first read job. A whole read (the game: open, size, ReadNw, Close) leaves HDR(f)
+ * unfilled; a partial read copies sector 0 there first, since more reads of the handle follow. */
+static void pf_done(ADXF f, int keep) {
+    if (keep && f->pf_sct && !f->hdr_ok) { memcpy(HDR(f), g_pf, ADXF_SCT_SIZE); f->hdr_ok = 1; }
+    pf_release(f);
+}
 #ifdef _arch_dreamcast
 /* The ring (NZSLOT x 32 KiB = two 64 KiB frames, two slots each) and g_pf are not .bss: an inflate job carves both from
  * the ANON pool (ring_get), the boot read-ahead carves g_pf (ra_kick), and both go back after ADXF_IDLE_MS without a job
@@ -533,7 +542,7 @@ static int zrefill(void *user, const uint8_t **p, size_t *n) {
         *p = z->head + 16; *n = len - 16;
         return len <= 16;
     }
-    if (z->pf) { z->pf = 0; pf_release(z->f); }         /* prefetch span consumed */
+    if (z->pf) { z->pf = 0; pf_done(z->f, z->keep); }   /* prefetch span consumed */
     if (z->cons > 0 && z->next < z->nchunks) slot_fetch(z);     /* previous slot consumed: refill it */
     if (z->err || z->f->cancel || z->cons >= z->nchunks) return 1;
     c = z->cons++;
@@ -593,6 +602,12 @@ static int ring_get(void) {                            /* inflate job (worker: t
 /* Inflates entry bytes [0, cap) into dst (cap = size_byte: the whole entry; less: a 'DCZ1' head, the decoder stops
  * there). 0 ok. */
 static int inflate_segments(ADXF f, uint8_t *dst, uint32_t lo, uint32_t hi, int zero_skips);
+static int hdr_load(ADXF f) {                           /* sector 0 in HDR(f) when the open prefetch is gone; 0 ok */
+    if (f->pf_sct || f->hdr_ok) return 0;
+    if (io_read_sct(f->io, f->base_sct, 1, HDR(f))) return -1;
+    f->hdr_ok = 1;
+    return 0;
+}
 static int inflate_entry(ADXF f, uint8_t *dst, int zero_skips, uint32_t cap) {
     ZSRC z;
     long r;
@@ -602,9 +617,10 @@ static int inflate_entry(ADXF f, uint8_t *dst, int zero_skips, uint32_t cap) {
     /* boot read-ahead part B (g_pf sectors >= ZSLOT_SCT) must have landed before DCZ1 or DCZ2 use the head */
     if (f->pf_sct > ZSLOT_SCT && f->ra_b && dc_disc_wait(&g_ra_req[1])) f->pf_sct = ZSLOT_SCT;   /* B failed: ring */
 #endif
+    if (hdr_load(f)) return -1;
     if (f->seg) return inflate_segments(f, dst, 0, cap, zero_skips);
     memset(&z, 0, sizeof z);
-    z.f = f; z.total = 16 + f->zsize; z.first = 1;
+    z.f = f; z.total = 16 + f->zsize; z.first = 1; z.keep = cap < f->size_byte;
     z.s0 = 1; z.head = HDR(f);
     if (f->pf_sct) { z.s0 = f->pf_sct; z.head = g_pf; z.pf = 1; adxf_stats.pf_hits++; }   /* open prefetch */
     nsct = (z.total + ADXF_SCT_SIZE - 1) / ADXF_SCT_SIZE;
@@ -614,7 +630,7 @@ static int inflate_entry(ADXF f, uint8_t *dst, int zero_skips, uint32_t cap) {
     r = f->lz ? dc_lzs_decode(dst, cap, 0, 0, zrefill, &z)
       : cap < f->size_byte ? dc_inflate_head(&g_zctx, dst, cap, zrefill, &z) : dc_inflate_ex(&g_zctx, dst, f->size_byte, 0, 0, zrefill, &z);
     slot_drain(&z);
-    if (z.pf) pf_release(f);
+    if (z.pf) pf_done(f, z.keep);
     adxf_stats.zin_bytes += z.total;
     adxf_stats.zout_bytes += cap;
     adxf_stats.inflate_us += now_us() - t0;
@@ -764,15 +780,17 @@ static int span_next(ADXF f, const uint8_t *h, uint32_t ns, uint32_t k, uint32_t
  * cache and its part copied: a sequential partial read that continues inside it copies again instead of decoding it
  * a second time. */
 static int inflate_segments(ADXF f, uint8_t *dst, uint32_t lo, uint32_t hi, int zero_skips) {
-    const uint8_t *h = f->pf_sct ? g_pf : HDR(f);
-    uint32_t hn = f->pf_sct ? f->pf_sct : 1;            /* entry sectors [0, hn) in memory */
+    const uint8_t *h;
+    uint32_t hn, ns, hb, k = 0, done = 0, lsrc = 0, lzl = 0, lvalid = 0;   /* entry sectors [0, hn) in memory */
     uint8_t *hb_buf = 0;
     const uint8_t *lout = 0;                            /* output of the last decoded stream (repeated leaves) */
-    uint32_t ns = rd32(h + 8), hb = rd32(h + 12), k = 0, done = 0, lsrc = 0, lzl = 0, lvalid = 0;
     uint64_t t0 = now_us();
     int rc = 0;
     RSRC nx;                                            /* next span, read ahead (nx.f 0: none) */
     nx.f = 0;
+    if (hdr_load(f)) return -1;                         /* partial reads come here directly */
+    h = f->pf_sct ? g_pf : HDR(f); hn = f->pf_sct ? f->pf_sct : 1;
+    ns = rd32(h + 8); hb = rd32(h + 12);
     if (hb != 16 + 16 * ns || lo > hi || hi > f->size_byte) return -1;
     if (f->pf_sct) adxf_stats.pf_hits++;
     if (hb > hn * ADXF_SCT_SIZE) {                      /* long segment list beyond what the open read */
@@ -839,7 +857,7 @@ static int inflate_segments(ADXF f, uint8_t *dst, uint32_t lo, uint32_t hi, int 
 #undef SEG_IN
 #undef SEG
     free(hb_buf);
-    if (f->pf_sct) pf_release(f);                       /* head consumed (the ring never touches g_pf) */
+    if (f->pf_sct) pf_done(f, lo || hi < f->size_byte); /* head consumed (the ring never touches g_pf) */
     if (!rc && done != hi - lo) rc = -1;                /* segments must tile the entry */
     adxf_stats.zout_bytes += hi - lo;
     adxf_stats.inflate_us += now_us() - t0;
@@ -875,6 +893,20 @@ static void run_z(ADXF f) {                            /* worker (DC) / caller (
         memset(f->jbuf + n, 0, want - n);
     }
     finish(f, f->cancel ? ADXF_STAT_STOP : ADXF_STAT_READEND);
+}
+
+static void hdr_parse(ADXF f, int ok) {               /* ok: entry sector 0 is in g_pf (f->pf_sct) or HDR(f) */
+    if (!ok) { f->open_err = 1; if (f->pf_sct) pf_release(f); }
+    else {
+        const uint8_t *h = f->pf_sct ? g_pf : HDR(f);  /* in place: the read job uses g_pf as the head */
+        f->hdr_ok = !f->pf_sct;
+        if (!memcmp(h, "DCZ1", 4) || !memcmp(h, "DCZ3", 4)) { f->lz = h[3] == '3'; f->zsize = rd32(h + 8); f->size_byte = rd32(h + 4); }
+        else {
+            if (!memcmp(h, "DCZ2", 4) || !memcmp(h, "DCZ4", 4)) { f->lz = h[3] == '4'; f->seg = 1; f->zsize = 1; f->size_byte = rd32(h + 4); }
+            else if (f->pf_sct) pf_release(f);          /* stored entry: prefetch unused (DCZ2 streams from it) */
+        }
+    }
+    TRACE("ADXF T %u open done %p bytes %u z %u\n", (unsigned)(now_us() / 1000), (void *)f, (unsigned)f->size_byte, (unsigned)f->zsize);
 }
 
 /* ---------------- DC: raw chained transfers (reader thread) and the inflate worker ---------------- */
@@ -953,18 +985,6 @@ static void wait_job(ADXF f) {                         /* blocks until the handl
     mutex_unlock(&g_am);
     adxf_stats.blocked_us += now_us() - t0;
     TRACE("ADXF T %u wait job %p %u us\n", (unsigned)(now_us() / 1000), (void *)f, (unsigned)(now_us() - t0));
-}
-static void hdr_parse(ADXF f, int ok) {               /* ok: entry sector 0 is in g_pf (f->pf_sct) or HDR(f) */
-    if (!ok) { f->open_err = 1; if (f->pf_sct) pf_release(f); }
-    else {
-        if (f->pf_sct) memcpy(HDR(f), g_pf, ADXF_SCT_SIZE);
-        if (!memcmp(HDR(f), "DCZ1", 4) || !memcmp(HDR(f), "DCZ3", 4)) { f->lz = HDR(f)[3] == '3'; f->zsize = rd32(HDR(f) + 8); f->size_byte = rd32(HDR(f) + 4); }
-        else {
-            if (!memcmp(HDR(f), "DCZ2", 4) || !memcmp(HDR(f), "DCZ4", 4)) { f->lz = HDR(f)[3] == '4'; f->seg = 1; f->zsize = 1; f->size_byte = rd32(HDR(f) + 4); }
-            else if (f->pf_sct) pf_release(f);          /* stored entry: prefetch unused (DCZ2 streams from it) */
-        }
-    }
-    TRACE("ADXF T %u open done %p bytes %u z %u\n", (unsigned)(now_us() / 1000), (void *)f, (unsigned)f->size_byte, (unsigned)f->zsize);
 }
 static void hdr_done(dc_disc_req *r) {
     ADXF f = r->user;
@@ -1214,9 +1234,12 @@ ADXF ADXF_OpenAfs(int32_t ptid, int32_t flid) {
             if (dc_disc_submit(&f->hreq, 1)) { f->open_pend = 0; f->open_err = 1; }
         }
 #else
-        if (io_read_sct(f->io, f->base_sct, 1, HDR(f))) f->open_err = 1;
-        else if (!memcmp(HDR(f), "DCZ1", 4) || !memcmp(HDR(f), "DCZ3", 4)) { f->lz = HDR(f)[3] == '3'; f->zsize = rd32(HDR(f) + 8); f->size_byte = rd32(HDR(f) + 4); }
-        else if (!memcmp(HDR(f), "DCZ2", 4) || !memcmp(HDR(f), "DCZ4", 4)) { f->lz = HDR(f)[3] == '4'; f->seg = 1; f->zsize = 1; f->size_byte = rd32(HDR(f) + 4); }
+        /* host: the DC open as during a load (g_pf carved and free): the first ZSLOT_SCT sectors into g_pf */
+        uint32_t n = (f->size_byte + ADXF_SCT_SIZE - 1) / ADXF_SCT_SIZE;
+        if (adxf_dc_prefetch && !g_pf_owner && n > 1) {
+            g_pf_owner = f; f->pf_sct = n < ZSLOT_SCT ? n : ZSLOT_SCT;
+            hdr_parse(f, !io_read_sct(f->io, f->base_sct, f->pf_sct, g_pf));
+        } else hdr_parse(f, !io_read_sct(f->io, f->base_sct, 1, HDR(f)));
 #endif
     }
     return f;
