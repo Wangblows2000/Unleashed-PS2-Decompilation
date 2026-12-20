@@ -8,40 +8,40 @@ png s1_start
 press_until A serial /AICA-ADXT: ADXT .*C_TALK.*\.ADX go/ every 90 timeout 3600
 mark story: first Chip prompt
 stick 0 -128
-press_until A mem 0x0087099C != 4 every 90 timeout 7200
+press_until A mem 0x0087099C != 4 every 90 timeout 7200 soft
 png s1_seg00
 hold X
-press_until A mem 0x0087099C != 4 every 90 timeout 7200
+press_until A mem 0x0087099C != 4 every 90 timeout 7200 soft
 release X
 png s1_seg01
-press_until A mem 0x0087099C != 4 every 90 timeout 7200
+press_until A mem 0x0087099C != 4 every 90 timeout 7200 soft
 png s1_seg02
 hold X
-press_until A mem 0x0087099C != 4 every 90 timeout 7200
+press_until A mem 0x0087099C != 4 every 90 timeout 7200 soft
 release X
 png s1_seg03
-press_until A mem 0x0087099C != 4 every 90 timeout 7200
+press_until A mem 0x0087099C != 4 every 90 timeout 7200 soft
 png s1_seg04
 hold X
-press_until A mem 0x0087099C != 4 every 90 timeout 7200
+press_until A mem 0x0087099C != 4 every 90 timeout 7200 soft
 release X
 png s1_seg05
-press_until A mem 0x0087099C != 4 every 90 timeout 7200
+press_until A mem 0x0087099C != 4 every 90 timeout 7200 soft
 png s1_seg06
 hold X
-press_until A mem 0x0087099C != 4 every 90 timeout 7200
+press_until A mem 0x0087099C != 4 every 90 timeout 7200 soft
 release X
 png s1_seg07
-press_until A mem 0x0087099C != 4 every 90 timeout 7200
+press_until A mem 0x0087099C != 4 every 90 timeout 7200 soft
 png s1_seg08
 hold X
-press_until A mem 0x0087099C != 4 every 90 timeout 7200
+press_until A mem 0x0087099C != 4 every 90 timeout 7200 soft
 release X
 png s1_seg09
-press_until A mem 0x0087099C != 4 every 90 timeout 7200
+press_until A mem 0x0087099C != 4 every 90 timeout 7200 soft
 png s1_seg10
 hold X
-press_until A mem 0x0087099C != 4 every 90 timeout 7200
+press_until A mem 0x0087099C != 4 every 90 timeout 7200 soft
 release X
 png s1_seg11
 release

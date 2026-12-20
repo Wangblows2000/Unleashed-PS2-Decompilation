@@ -8,72 +8,72 @@ press_until A serial /AICA-ADXT: ADXT .*C_TALK.*\.ADX go/ every 90 timeout 3600
 mark story: first Chip prompt
 stick 0 -128
 hold X
-press_until A mem 0x0087099C != 4 every 120 timeout 7200
+press_until A mem 0x0087099C != 4 every 120 timeout 7200 soft
 png s1_seg00
 stick 90 -100
 wait 60
 stick 0 -128
-press_until A mem 0x0087099C != 4 every 120 timeout 7200
+press_until A mem 0x0087099C != 4 every 120 timeout 7200 soft
 png s1_seg01
 stick -90 -100
 wait 60
 stick 0 -128
-press_until A mem 0x0087099C != 4 every 120 timeout 7200
+press_until A mem 0x0087099C != 4 every 120 timeout 7200 soft
 png s1_seg02
 stick 90 -100
 wait 60
 stick 0 -128
-press_until A mem 0x0087099C != 4 every 120 timeout 7200
+press_until A mem 0x0087099C != 4 every 120 timeout 7200 soft
 png s1_seg03
 stick -90 -100
 wait 60
 stick 0 -128
-press_until A mem 0x0087099C != 4 every 120 timeout 7200
+press_until A mem 0x0087099C != 4 every 120 timeout 7200 soft
 png s1_seg04
 stick 90 -100
 wait 60
 stick 0 -128
-press_until A mem 0x0087099C != 4 every 120 timeout 7200
+press_until A mem 0x0087099C != 4 every 120 timeout 7200 soft
 png s1_seg05
 stick -90 -100
 wait 60
 stick 0 -128
-press_until A mem 0x0087099C != 4 every 120 timeout 7200
+press_until A mem 0x0087099C != 4 every 120 timeout 7200 soft
 png s1_seg06
 stick 90 -100
 wait 60
 stick 0 -128
-press_until A mem 0x0087099C != 4 every 120 timeout 7200
+press_until A mem 0x0087099C != 4 every 120 timeout 7200 soft
 png s1_seg07
 stick -90 -100
 wait 60
 stick 0 -128
-press_until A mem 0x0087099C != 4 every 120 timeout 7200
+press_until A mem 0x0087099C != 4 every 120 timeout 7200 soft
 png s1_seg08
 stick 90 -100
 wait 60
 stick 0 -128
-press_until A mem 0x0087099C != 4 every 120 timeout 7200
+press_until A mem 0x0087099C != 4 every 120 timeout 7200 soft
 png s1_seg09
 stick -90 -100
 wait 60
 stick 0 -128
-press_until A mem 0x0087099C != 4 every 120 timeout 7200
+press_until A mem 0x0087099C != 4 every 120 timeout 7200 soft
 png s1_seg10
 stick 90 -100
 wait 60
 stick 0 -128
-press_until A mem 0x0087099C != 4 every 120 timeout 7200
+press_until A mem 0x0087099C != 4 every 120 timeout 7200 soft
 png s1_seg11
 stick -90 -100
 wait 60
 stick 0 -128
-press_until A mem 0x0087099C != 4 every 120 timeout 7200
+press_until A mem 0x0087099C != 4 every 120 timeout 7200 soft
 png s1_seg12
 stick 90 -100
 wait 60
 stick 0 -128
-press_until A mem 0x0087099C != 4 every 120 timeout 7200
+press_until A mem 0x0087099C != 4 every 120 timeout 7200 soft
 png s1_seg13
 stick -90 -100
 wait 60
