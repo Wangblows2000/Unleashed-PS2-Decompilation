@@ -1869,8 +1869,17 @@ and the Makefile has `GAME_WRAPS += func_00523060 func_0052CF60`.
 - kdiff runs with the MMU on since this entry (as the game and sdview: 5 cycles, not 2, for a block's first 3 memory
   operations).  MMU-on ns per vertex: nc PIv 557 -> 386, p2 S2 1072 -> 860, S1 882 -> 687, sd_p2 Pv 647 -> 507 (PIv
   669 -> 588 in that ELF: a 4 KiB page boundary inside the loop ends a block there).
+- VU1N_P3KS (vu1n_p3kv_S; the other pass 3 variants keep VU1N_P3K / P3G), same design in one bank (FPSCR.SZ = 1 in the
+  loop, no FRCHG): X(k) = N as two pairs, FSQRT, FDIV, n, l; F(k-1) = c = C * (l, 1) under X(k)'s FSQRT / FDIV, every
+  constant loaded where it is used (one block holds all 16 memory operations); the C word of vertex k - 2 packed and
+  stored there; the tail's branches (FMIN > s -> out of line: n = N * MAXF and l again; colour clamps; l max 0) have
+  no memory operation.  fcost 97 -> 75 cycles per vertex (47 FE + 15 for the block, 13 for the tail); kernel 490 ->
+  389 ns per vertex, 391 -> 457 per call (MMU on).  kdiff p3s: 6000 batches (FMIN > |N|, zero / denormal / NaN /
+  infinite normals, both clamps, l <= 0, n 1..38), 0 differing.  sdviewta at cd56f09c with and without the kernel:
+  dr 05aaa055, corpus 3676f8f6, corpus_nc 63b5b7a5, dr_bf d871c621 (the hashes above are older than the ws-ta / ws-gs
+  merges), asm == C 0, sd-off 0.
 - Not done: dc_sd_match_p (201 of its 305 instructions are EX, which do not pair with each other: fewer calls or fewer
-  checks, not scheduling); vu1n_ta_iv_s (already paired); VU1N_P3; SD_P2 PI / P.
+  checks, not scheduling); vu1n_ta_iv_s (already paired); the other VU1N_P3 variants; SD_P2 PI / P.
 ## Size
 - b5 -> b6: +380 KB in the lead build. Cause: the static entry labels (correctness: MSCNT E+2, BAL/JALR returns, JR
   targets, fall-through; b5 translation in vu1bench: 15 of 364 cases abort on dispatch miss) multiplied by a code-shape
