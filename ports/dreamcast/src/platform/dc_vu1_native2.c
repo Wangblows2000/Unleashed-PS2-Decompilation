@@ -425,11 +425,15 @@ int dc_vu1n_sd_ncf(dc_vu1_t *v, const dc_sd_batch_t *sb) {
     __asm__("" : "+r"(bad));
     bad |= (uint32_t)kc_hit(top + 112, top + 112 + 3 * n);
     __asm__("" : "+r"(bad));
-    if (bad) return 0;
+    /* the same branch covers nk and the frame's constants (k's conversion constants are a function of dc_vu1n_fb_gen,
+     * joined or not: every open of a batch counts it) */
+    if (bad | (nk.gen ^ dc_vu1_kgen) | (nk.key ^ (uint32_t)fl) | (ncf_ng ^ nk.gen) | (ncf_fg ^ dc_vu1n_fb_gen)) {
+        if (bad) return 0;
+        ncf_refresh(v, dc_vu1n_fuse_kp, fl);
+    }
     uint32_t *const d = dc_vu1n_fuse_begin(tg);
     if (!d) return 0;
     dc_vu1_ta_t *const k = dc_vu1n_fuse_kp;
-    if ((nk.gen ^ dc_vu1_kgen) | (nk.key ^ (uint32_t)fl) | (ncf_ng ^ nk.gen) | (ncf_fg ^ dc_vu1n_fb_gen)) ncf_refresh(v, k, fl);
     dc_vq_t *const m = v->mem;
     {                                                             /* V4-32 n 2: header, tag */
         const uint32_t *const h = sb->hdr;

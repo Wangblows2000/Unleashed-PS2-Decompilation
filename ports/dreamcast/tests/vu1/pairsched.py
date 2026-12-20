@@ -10,11 +10,12 @@ expression, not nested): both variants are scheduled whole and emitted under the
 usage (check): pairsched.py file.s   -> cost before / after of each region"""
 import re, sys, random
 RUNS = 400
-FE = {'fadd', 'fsub', 'fmul', 'fdiv', 'fcmp/gt', 'fcmp/eq', 'float', 'ftrc', 'fsqrt'}
+FE = {'fadd', 'fsub', 'fmul', 'fdiv', 'fcmp/gt', 'fcmp/eq', 'float', 'ftrc', 'fsqrt', 'fsrra', 'fmac'}
 LS = {'fmov.s', 'fmov', 'flds', 'fsts', 'lds', 'sts', 'fldi0', 'fldi1', 'fabs', 'fneg', 'mov.l', 'mov.w'}
-EX = {'add', 'sub', 'and', 'or', 'xor', 'neg', 'movt', 'subc', 'dt', 'shll8', 'shll16', 'shll2', 'extu.b', 'extu.w'}
+EX = {'add', 'sub', 'and', 'or', 'xor', 'neg', 'not', 'movt', 'subc', 'dt', 'shll', 'shlr', 'shll8', 'shll16', 'shll2', 'shlr2', 'shlr8',
+      'swap.w', 'extu.b', 'extu.w'}
 MT = {'cmp/pz', 'cmp/pl', 'cmp/gt', 'cmp/hi', 'cmp/eq', 'tst', 'nop'}
-TW = {'fcmp/gt', 'fcmp/eq', 'subc', 'dt'} | MT - {'nop'}          # write T
+TW = {'fcmp/gt', 'fcmp/eq', 'subc', 'dt', 'shll', 'shlr'} | MT - {'nop'}          # write T
 TR = {'movt', 'subc'}                                             # read T
 RW2 = {'fadd', 'fsub', 'fmul', 'fdiv', 'add', 'sub', 'and', 'or', 'xor', 'subc'}   # op a,b: b = b op a
 def mem(base, disp):
@@ -26,7 +27,7 @@ def parse(line):
     op = t[0]; a = [x for x in ''.join(t[1:]).replace('@(', '@(').split(',')] if len(t) > 1 else []
     s = ''.join(t[1:])
     R, W = set(), set()
-    if op in ('mov', 'mov.l', 'mov.w', 'fmov.s', 'fmov'):
+    if op in ('mov', 'mov.l', 'mov.w', 'movca.l', 'fmov.s', 'fmov'):
         src, dst = re.match(r'(@\([^)]*\)|[^,]+),(.+)', s).groups()
         pair = lambda o: {'fr%d' % int(o[2:]), 'fr%d' % (int(o[2:]) + 1)} if o.startswith('dr') else {o}   # FMOV pair (SZ = 1)
         for o, isdst in ((src, 0), (dst, 1)):
@@ -47,9 +48,10 @@ def parse(line):
     if op in RW2: x, y = a; R |= {y} | ({x} if not x.startswith('#') else set()); W.add(y)
     elif op in ('fcmp/gt', 'fcmp/eq', 'cmp/gt', 'cmp/hi', 'cmp/eq', 'tst'): R |= set(a)
     elif op in ('cmp/pz', 'cmp/pl'): R.add(a[0])
-    elif op in ('flds', 'lds', 'float', 'ftrc', 'fsts', 'sts', 'neg', 'extu.b', 'extu.w'): R.add(a[0]); W.add(a[1])
+    elif op in ('flds', 'lds', 'float', 'ftrc', 'fsts', 'sts', 'neg', 'not', 'swap.w', 'extu.b', 'extu.w'): R.add(a[0]); W.add(a[1])
+    elif op == 'fmac': R |= set(a); W.add(a[2])
     elif op in ('fldi0', 'fldi1', 'movt'): W.add(a[0])
-    elif op in ('fabs', 'fneg', 'dt', 'shll8', 'shll16', 'shll2'): R.add(a[0]); W.add(a[0])
+    elif op in ('fabs', 'fneg', 'fsrra', 'dt', 'shll', 'shlr', 'shll8', 'shll16', 'shll2', 'shlr2', 'shlr8'): R.add(a[0]); W.add(a[0])
     elif op == 'nop': pass
     else: raise SystemExit('pairsched: no operand rule: ' + line)
     if op in TW: W.add('T')

@@ -2020,6 +2020,20 @@ and the Makefile has `GAME_WRAPS += func_00523060 func_0052CF60`.
   vertex's GIF words are written before the join is decided (not joined: nc_batch writes them again).  gs_pvr.c
   unchanged.  dc_vu1n_sd_ncf 377 -> 357 cycles, 12 -> 9 blocks.  Left: gs_pvr_vu_fuse_done as a call (an inline fast
   path needs gs_pvr.c's batch state in a header: asked of ws-gs).
+- ncf path per batch (b196p late DR: dc_sd_ncf_PI 5.7 %, dc_vu1n_sd_ncf 2.2 %, dc_vu1n_fuse_finish 1.1 % of 208 ms; about
+  2,600 fused batches per frame from the wrapper's share, so ~6 vertices each): kernel 96 cycles per call + 135 per
+  vertex (kdiff ncf n 3..6: 2563 / 3262 / 3957 / 4649 ns per call), wrapper 357, callees besides.  Vertex-bound inside
+  the kernel (208 instructions per vertex: FE 61, LS 82, EX 51; the VU memory input copy about 19 of them, the TA
+  colour word about 20), setup about 40 % of the path.
+  - NCFX / NCFF bodies reordered by pairsched.py (gen_sd_sh4.py runs it now; it learned MOVCA.L, SWAP.W, NOT, the
+    single shifts, FSRRA, FMAC): 68 -> 65 and 42 -> 38 slots; kernel 697 -> 662 ns per vertex, n 6 call 4649 -> 4457.
+    kdiff ncf 6000 batches, 0 differing.
+  - dc_vu1n_sd_ncf: the constants test shares the entry branch: 357 -> 336 cycles, 9 -> 8 blocks.
+  - sdviewta hashes as above, asm == C 0, sd-off 0; asm ns/v dr 4391 -> 4173, dr_bf 4603 -> 4384 (with ws-mem's SD_P2
+    change in between: not this change alone).  meshview_0d does not link dc_vu1_native2.c / dc_sd.c: it never runs
+    dc_vu1n_sd_ncf, so the fused kernel has no real-gs_pvr.c test below the game.
+  - Left, exact but not done: the input copy written lazily (needs a flush at the end of a VIF1 transfer: the streams
+    are game memory), a fogless variant, the wrapper in assembly (5 of its 8 blocks are call or result boundaries).
 - Not done: dc_sd_match_p (201 of its 305 instructions are EX, which do not pair with each other: fewer calls or fewer
   checks, not scheduling); vu1n_ta_iv_s (already paired); the other VU1N_P3 variants.
 ## Size
