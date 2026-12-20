@@ -1569,6 +1569,25 @@ nor dual issue.
   the open batch's joined packets. Same checks (the host counters compare included), hashes equal; tabench dr 8347 ->
   8248, dr_bf 8721 -> 8623, corpus_bf 15960 -> 15922.
 
+### TA output stage on ws-gs's entries: end_iv, fgen, fuse2, dropped packets (2026-12-20, ws-ta; exact)
+- `fb_end` ends a batch kept as a record through `gs_pvr_vu_end_iv` (`fb_rec_gif` is gone).
+- `ta_fuse_d`: the fused join asks `gs_pvr_vu_fuse2` (need = n for the fold / one-piece strip, 1 when vertex 2 is ADC:
+  strip runs grow the pool themselves). While `gs_pvr_vu_fgen` stands and the tag words are the last answered
+  packet's, the call is skipped when the chunk itself holds fuse2's whole room (2 n + 16, not above the last answered
+  one): d = k->d, the commit waits for the next call / grow / end.
+- Dropped packets (`post_drop`, `lib_drop`, `dc_vu1n_sd_drop_iv`; `ta_drop`): with a strip batch open the packet joins
+  as one without samples or entries (fuse2 + fuse_done, else `gs_pvr_vu_next`): EOL on the open strip, header, vertex
+  count; its last two vertices are kept as the batch's unsent prefix and last vertex. Else `gs_pvr_vu_skip` (no
+  strip history: pfx NULL). batch_k's lit / skinned drop runs pass 3 on the last two vertices for their colours.
+  Not covered: `lib_cull` (dropped before pass 2: no vertex values exist) and the xy-out drops' entries themselves
+  (the parser would emit them outside the drawn area).
+- ta_stub.c: fuse2, fgen (moved by everything but fuse / fuse_done), end_iv, skip.
+- Checks: host sdtest_ta 11 corpora, 8- and 128-entry chunks (the -w mode drops through both joins), ta_iv_eq;
+  tabench / sdviewta hashes equal before / after. Real gs_pvr.c meshview_0d: corpus 67,762 entries, corpus_bf 54,294
+  entries (2 more: the headers), both 0 differing words, 0 meshes differing: the mesh 40 / 85 differences are gone.
+- Measured (tabench ns/packet): dr 8361 -> 7915, dr_bf 8730 -> 8176, corpus_bf 16033 -> 15875. Dropped packets cost
+  a join each now (not in tabench: drops happen before dc_vu1n_ta_iv); in-game not measured.
+
 ### All-behind batches: no empty XGKICK (2026-12-20, ws-render; same TA entries)
 - dc_sd.c `sd_behind` (every vertex behind the w plane, direct TA path on) no longer XGKICKs the library's empty packet
   (tag NLOOP 0), as `sd_near` already did not: the GS parser skips an NLOOP 0 tag before PRE / PRIM, so the kick only
