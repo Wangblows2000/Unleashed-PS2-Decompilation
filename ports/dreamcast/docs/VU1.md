@@ -1521,14 +1521,38 @@ nor dual issue.
   asm == C, sd-off 0. Real gs_pvr.c, meshview_0d (MV_TACMP, game FPSCR): corpus 114 x 2 meshes, 67,762 entries, 0
   differing words, zfit / VU1 state equal; with corpus_bf linked as the corpus 54,292 entries and the same result on
   the tree before ws-ta, after the fused ADC join and after this item.
-- Open (before ws-ta as well, real gs_pvr.c, corpus_bf): direct path vs GS parser differ on mesh 40 (entry count;
-  direct 1 of 2 kicks) and mesh 85 (word 0 of the last entry, direct 4 of 5 kicks): a mesh mixing direct and parser
-  packets with ADC vertices. Not seen without backface ADC.
+- meshview corpus_bf, real gs_pvr.c (before ws-ta as well): mesh 40 (entry count) and mesh 85 (word 0 of the last
+  entry) differ from the GS parser. Cause: `post_drop`'s all-ADC drop (i12 above; cull_bf 2 / 1 on those meshes: both
+  of mesh 40's packets, mesh 85's last). The parser, given such a packet, still (a) puts the list header in when the
+  state is clean and the header is not in the segment (mesh 40: a header with no vertex) and (b) closes the open
+  strip at the tag (prim_reset: EOL on mesh 85's last entry). The dropped packet does neither. Neither is visible:
+  an empty header draws nothing, and the open strip gets its EOL at the next tag (parser prim_reset, `gs_pvr_vu_next`
+  / `fuse_done`, begin's PRIM write) or at the flush (`strip_end`). Also not updated by a dropped packet: the GS
+  registers of its last vertex (ST / Q, RGBA, FOG), read only by a later primitive that sends no RGBAQ / ST of its own.
 - Measured (sdviewta, ns/v off / C / asm): dr_bf 6706 / 5432 / 4952 -> 6576 / 5378 / 4824; corpus_bf 3379 / 3070 /
   2689 -> 3299 / 3049 / 2662; dr 6344 / 5057 / 4589 -> 6305 / 5095 / 4553. Unrelated code moves shift these by up to
   ~60 ns/v on flycast (a neutral edit measured +79), so smaller steps are not resolved by the whole-corpus number.
 - Tried, not kept: one converter call per packet over a run list (`vu1n_ta_ivr_*`, exact): dr_bf 4968 -> 4973,
   corpus_bf 2689 -> 2693. Two or more runs: 10 % of dr_bf's ADC packets, 62 % of corpus_bf's; within the noise above on both.
+
+### TA output stage: scan in the converter loop, TA-stage bench (2026-12-20, ws-ta; exact, SH-4 only)
+- Cost model (flycast, MMU on as in the game): a memory operation is 5 cycles, anything else about 1. A converter
+  call is ~40 memory operations of register saves and constants (~1 us), a vertex ~15 (0.55 us); per packet the
+  glue (frames, fb_keep's 24, the scan's 3 loads per vertex) weighs as much as the conversion.
+- `vu1n_ta_ivf_s` (native_sh4.s, VU1N_TAIV fold): the STQ converter with the packet scan in its loop (min C word =
+  A minimum, Q extremes as integer compares of positive floats with the Z words of their vertices, vertices with
+  Q not > 0 counted out of line by FCMP) and an exit at the first ADC vertex i >= 2. `ta_iv_fuse_fold`: joined
+  packets whose vertex 2 is drawn (STQ, alut == c8): entries 0 .. i - 1 are the first strip run in place; the records
+  after i are scanned in C, then fuse_done, the remaining runs (`ta_runs`) and the tail (`ta_conv_tail`). Other
+  packets (vertex 2 ADC, constant alut, mode 0, no open batch) as before.
+- tabench (tests/vu1/sdview.c, sdviewta_*: "SDVIEW: tabench"): the packets dc_vu1n_ta_iv gets (-DDC_VU1N_TA_CAP in
+  sd.mk's native.o) recorded and replayed alone, ns per packet and the stub's hash. ta_stub.c: next / fuse_done hash
+  the packet's Q / Z extremes; sd.mk builds the stub with 128-entry chunks (gs_pvr.c's).
+- Checks: tabench and sdviewta output hashes equal before / after on dr, dr_bf, corpus_bf (tabench 0f993fdb /
+  9bc2c66b / c779387b; output 4449aa97 / dd412628 / d453b517); a build comparing every folded packet's scan and
+  entries with the C scan / ta_ivert: silent on the three corpora. Real gs_pvr.c meshview_0d: corpus 67,762 entries
+  0 differing, zfit / VU1 equal; corpus_bf as before. Host: unchanged paths (sdtest_ta 11 corpora, ta_iv_eq).
+- Measured (tabench ns/packet, stub included): dr 8754 -> 8592, dr_bf 9322 -> 8837, corpus_bf 17112 -> 16069.
 
 ### All-behind batches: no empty XGKICK (2026-12-20, ws-render; same TA entries)
 - dc_sd.c `sd_behind` (every vertex behind the w plane, direct TA path on) no longer XGKICKs the library's empty packet

@@ -78,6 +78,7 @@ int gs_pvr_vu_next(const uint32_t *tag, dc_vu1_ta_t *k) {
     if (!open_ || ta_stub_off || n < 3 || (tag[0] & ~0x7FFFu) != (bt[0] & ~0x7FFFu) || tag[1] != bt[1] || tag[2] != bt[2] || tag[3] != bt[3]
         || used + 3 * n + 16 > POOL) { ta_stub_calls[3]++; seq(0xA1); return 0; }
     ta_stub_calls[2]++; seq(0xA2); seq(tag[0]); seq(k->npos); seq(k->ndraw); seq(k->amin);
+    if (k->npos) { uint32_t u; memcpy(&u, &k->qlo, 4); seq(u); memcpy(&u, &k->qhi, 4); seq(u); memcpy(&u, &k->zlo, 4); seq(u); memcpy(&u, &k->zhi, 4); seq(u); }
     used = (uint32_t)(k->d - pool) / 8;
     if (!k->fan && k->pre == 3 && k->last) k->last[0] = 0xF0000000u;
     k->d = pool + 8 * used; if (k->d == chunk_end(k->d) - 8 * CH && 0) {}
@@ -103,6 +104,7 @@ uint32_t *gs_pvr_vu_fuse(const uint32_t *tag, dc_vu1_ta_t *k) {
 int gs_pvr_vu_fuse_done(dc_vu1_ta_t *k, uint32_t n) {
     (void)n; ta_stub_fused++;
     ta_stub_calls[2]++; seq(0xA2); seq(ftag[0]); seq(k->npos); seq(k->ndraw); seq(k->amin);
+    if (k->npos) { uint32_t u; memcpy(&u, &k->qlo, 4); seq(u); memcpy(&u, &k->qhi, 4); seq(u); memcpy(&u, &k->zlo, 4); seq(u); memcpy(&u, &k->zhi, 4); seq(u); }
     if (k->pre == 3 && k->last) k->last[0] = 0xF0000000u;
     return 1;
 }
