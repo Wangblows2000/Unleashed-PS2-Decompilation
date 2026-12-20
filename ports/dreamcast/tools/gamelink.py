@@ -6,6 +6,7 @@ SDK refs -> src/game/sdk_map.txt aliases; anything unresolved -> trap stub (repo
 import os, re, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import mwmangle
+import abiwidth
 HERE = os.path.dirname(os.path.abspath(__file__)); PORT = os.path.dirname(HERE); REPO = os.path.dirname(os.path.dirname(PORT))
 SRC = os.path.join(REPO, 'src'); OUT = os.path.join(PORT, 'build', 'game')
 # Keys, stamps and caches spell paths relative to REPO, so a tree seeded with another tree's build/ (deck.sh DECK_TREE,
@@ -1751,6 +1752,8 @@ def main(roots):
     # Native callees with a full-arity row get min(row, declared prototype) per class (native_proto; PROTO_EXCL lists
     # addresses an earlier link resolved to another definition).
     eff, nat, pub = [], 0, 0
+    width_rows = []; rev_names = collections.defaultdict(set)   # native 64-bit argument widths (abiwidth.eff_row)
+    for n2, v2 in names.items(): rev_names[v2].add(n2)
     proto_rows = {}; proto_excl = set(); proto_sdk = 0
     nat_fix = {}; nat_path = {}   # ARGMASK_FIXED rows of this link (natives with a scalar prototype, SDK aliases)
     nat_pr = {}   # their declared prototypes: upper bounds of nat_fix whatever the argmask rows (argmask_fixed_next)
@@ -1767,6 +1770,19 @@ def main(roots):
                 nat_fix[a] = (ni, nf); nat_path[a] = ss[0][0]; nat_pr[a] = (pr[0], pr[1])
                 if (ni, nf) != (int(p[1]), int(p[2])):
                     l = ' '.join([p[0], str(ni), str(nf)] + p[3:]) + '\n'; proto_rows[a] = ss[0][0]
+            p = l.split()
+        if len(p) >= 5 and int(p[1]) > 0:   # 64-bit integer arguments of a native callee (tools/abiwidth.py, F1-u64)
+            a = int(p[0][5:], 16); ss = srcs_for(a)
+            if (a not in sdk and ss and ss[0][0].endswith((".cpp", ".c")) and not ss[0][0].startswith(os.path.join(OUT, "bin2asm"))
+                    and '/asm_c/' not in ss[0][0] and not unit_class(ss[0][0])[0]
+                    and (p[4] != '-' or abiwidth.has_wide(abiwidth._file(ss[0][0])[0]))):
+                r = None
+                for n2, ret2, ps2, k2 in abiwidth.sigs(abiwidth.unit_text(*ss[0]), {f'func_{a:08X}'} | rev_names[a]):
+                    if k2 == 'def': r = abiwidth.regs(ret2, ps2); break
+                nw = abiwidth.eff_row(p, r)
+                if nw is not None:   # translated callers pass what the linked native definition reads
+                    width_rows.append(f'{p[0]} {p[4]} -> {nw} ({os.path.relpath(ss[0][0], REPO)})')
+                    l = ' '.join(p[:4] + [nw] + p[5:]) + '\n'
             p = l.split()
         if len(p) >= 6 and p[5] == 'w':
             ss = srcs_for(int(p[0][5:], 16))
@@ -1867,6 +1883,7 @@ def main(roots):
     print(f'argsp: {nosp.count(chr(10))} of {len(sites)} vtable-slot call sites skip dc_mips_argsp (no slot member reads it)')
     cfg = f'TRACE={os.environ["MIPS2C_TRACE"]} ARGSP={os.environ["MIPS2C_ARGSP"]}\n'
     if not os.path.exists(M2C_CFG) or open(M2C_CFG).read() != cfg: open(M2C_CFG, 'w').write(cfg)
+    for w in width_rows: print(f'argwidth: {w}')
     print(f'wide returns: {eff.count(" w\n")} translated, {nat} dropped (C/C++ callee); '
           f'stack-arg rows forced to publish (linked code may read dc_mips_argsp): {pub}; '
           f'native-prototype masks narrowed: {len(proto_rows)} ({len(proto_excl)} excluded), SDK alias rows: {proto_sdk}, '
@@ -2065,6 +2082,21 @@ def main(roots):
                 if w not in vt_done: vt_done.add(w); want += [f'func_{x:08X}' for x in sl]
     print(f'custom-delete MW destructors translated from the binary: {len(custom_del)}')
     pool.close(); UCC[0].close(); ocache_prune()
+    # decomp declarations vs the linked native definition: 64-bit integer arguments must agree in width (the caller's
+    # GCC code fills one slot per 32-bit argument, two per 64-bit one; tools/abiwidth.py). F1-u64: 0x2A6520 declared
+    # func_001FF660(void*, s32) against `u64 m`: r6 = whatever its caller left -> mask applied to a 128-bit flag key.
+    dec = [(p2, i2) for p2, i2 in linked_units if p2.endswith(('.cpp', '.c')) and not p2.startswith(OUT)
+           and '/asm_c/' not in p2 and not unit_class(p2)[0]]
+    nat_names = {}
+    for p2, i2 in dec:
+        a2 = unit_addr[(p2, i2)]
+        for n2 in {f'func_{a2:08X}'} | rev_names[a2]: nat_names.setdefault(n2, (p2, i2))
+    wm = abiwidth.decl_def_mismatches(dec, nat_names)
+    if wm:
+        raise SystemExit('gamelink: 64-bit argument width mismatch between a decomp declaration and the linked definition '
+                         '(declare the same width on both sides; tools/abiwidth.py):\n' + '\n'.join(
+                             f'  {os.path.relpath(u[0], REPO)}{"" if u[1] is None else f" [{u[1]}]"}: {n2} {g} declared {x}, defined {y}'
+                             for u, n2, g, x, y in wm))
     with open(UL + '.tmp', 'w') as f:
         for p, i in linked_units: f.write(f'{p}\t{"-" if i is None else i}\t{unit_addr[(p, i)]:08X}\n')
     os.replace(UL + '.tmp', UL)

@@ -1410,5 +1410,38 @@ if os.path.exists(vpy) and os.path.exists(os.path.join(PORT, '..', '..', 'orig',
         shutil.rmtree(tmp)
 else: print('info mwabi MI vptr: libclang or orig/SLUS_218.46 missing, section 25 skipped')
 
+# 27. 64-bit integer argument widths (tools/abiwidth.py; ABI audit 2026-12-20 F1-u64-mask-1FF660): a native definition
+# `u64* func_001FF660(u64* p, u64 m)` reads m from r5:r6; translated callers pass a1 by the argmask row (not wide ->
+# one slot), decomp callers by their own declaration (`s32`). gamelink makes the row's wide column the native
+# definition's (eff_row) and fails the link on a declaration whose widths differ (decl_def_mismatches).
+import abiwidth
+r27 = abiwidth.regs('u64*', 'u64* p, u64 m')
+check('abiwidth regs: pointer -> a0 i, u64 -> a1 L; floats skipped; aggregate return takes a0',
+      r27 == [('a0', 'i'), ('a1', 'L')] and abiwidth.regs('void', 'f32 x, s64 y, int z') == [('a0', 'L'), ('a1', 'i')]
+      and abiwidth.regs('CVec', 'int a') == [('a0', 'i'), ('a1', 'i')] and abiwidth.regs('void', 'Foo f') is None, r27)
+check('abiwidth eff_row: `2 0 0 -` + u64 a1 -> a1; agreeing rows unchanged; a wide row of a 32-bit definition narrowed',
+      abiwidth.eff_row(['func_001FF660', '2', '0', '0', '-'], r27) == 'a1'
+      and abiwidth.eff_row(['f', '2', '0', '0', 'a1'], r27) is None
+      and abiwidth.eff_row(['f', '2', '0', '0', 'a1'], [('a0', 'i'), ('a1', 'i')]) == '-')
+tmp = tempfile.mkdtemp()
+try:
+    for n, t in (('def.cpp', 'extern "C" u64* func_001FF660(u64* p, u64 m) { return p; }\n'),
+                 ('bad.cpp', 'extern "C" void func_001FF660(void* p, s32 v);\nvoid g(void *p) { func_001FF660(p, 0); }\n'),
+                 ('good.cpp', 'extern "C" u64* func_001FF660(u64* p, u64 m);\n')):
+        open(os.path.join(tmp, n), 'w').write(t)
+    us = [(os.path.join(tmp, n), None) for n in ('def.cpp', 'bad.cpp', 'good.cpp')]
+    mm27 = abiwidth.decl_def_mismatches(us, {'func_001FF660': us[0]})
+    check('abiwidth decl_def_mismatches: the s32 declaration of a u64 definition is reported, the u64 one is not',
+          [(os.path.basename(u[0]), n, g, a, b) for u, n, g, a, b in mm27] == [('bad.cpp', 'func_001FF660', 'a1', 'i', 'L')], mm27)
+finally:
+    shutil.rmtree(tmp)
+fb27 = {int(l.split()[0], 16) for l in open(os.path.join(PORT, 'src', 'game', 'force_bin.txt')) if l.strip() and not l.startswith('#')}
+check('force_bin.txt: func_001FF660 translated from the binary (callers declare s32, row a1 narrow)', 0x1FF660 in fb27)
+ul27 = os.path.join(PORT, 'build', 'game', 'units.list')
+if os.path.exists(ul27):
+    r = subprocess.run([sys.executable, os.path.join(PORT, 'tools', 'abiwidth.py'), ul27], capture_output=True, text=True)
+    check('abiwidth: the linked build has no declaration / definition width mismatch', r.returncode == 0, r.stdout.strip()[-400:])
+else: print('info abiwidth: no linked build here, units.list check skipped')
+
 print(f'{len(FAILS)} failures')
 sys.exit(1 if FAILS else 0)
