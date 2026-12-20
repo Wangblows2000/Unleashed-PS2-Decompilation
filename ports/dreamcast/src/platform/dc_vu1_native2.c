@@ -390,6 +390,7 @@ typedef char ncf_check[(offsetof(dc_sd_ncf_t, maxf) == 28 && offsetof(dc_sd_ncf_
                         && offsetof(dc_sd_ncf_t, qhi) == 160 && offsetof(dc_vu1_ta_t, kx) == 8) ? 1 : -1];
 /* dc_sd_ncf_PI: a, KP and in must be 8-byte aligned (FMOV pairs); pos / uv / col may be 4-byte aligned */
 void dc_sd_ncf_PI(dc_sd_ncf_t *a);
+void dc_sd_ncf_PI0(dc_sd_ncf_t *a);   /* fogmask 0: no F word per vertex, a->pos not written (the last F: ftoi4f here) */
 extern __typeof__(dc_vu1n_fuse_begin) dc_vu1n_fuse_begin __attribute__((weak));
 extern __typeof__(dc_vu1n_fuse_finish) dc_vu1n_fuse_finish __attribute__((weak));
 extern dc_vu1_ta_t *const dc_vu1n_fuse_kp __attribute__((weak));
@@ -397,6 +398,7 @@ extern uint32_t dc_vu1n_fb_gen __attribute__((weak));
 /* the frame is kept: its constants are rewritten only when nk (dc_vu1_kgen) or the open batch (dc_vu1n_fb_gen) changed */
 static dc_sd_ncf_t ncf __attribute__((aligned(32)));
 static uint32_t ncf_ng = ~0u, ncf_fg = ~0u;
+static void (*ncf_fn)(dc_sd_ncf_t *) = dc_sd_ncf_PI;             /* by the frame's fogmask (ncf_consts) */
 static __attribute__((noinline)) void ncf_consts(const dc_vu1_ta_t *k) {
     dc_sd_ncf_t *const a = &ncf;
     a->KP = nk.KP;
@@ -407,6 +409,7 @@ static __attribute__((noinline)) void ncf_consts(const dc_vu1_ta_t *k) {
     if (k->alut == k->c8) { a->cm = ~0u; a->co = k->rgbor; }     /* as vu1n_ta_iv_s */
     else { a->cm = 0x00FFFFFFu; a->co = k->rgbor | (uint32_t)k->alut[0] << 24; }
     a->fogmask = k->fogmask;
+    ncf_fn = k->fogmask ? dc_sd_ncf_PI : dc_sd_ncf_PI0;
     ncf_ng = nk.gen; ncf_fg = dc_vu1n_fb_gen;
 }
 /* nk or the frame's constants out of date (one test per batch on the common path) */
@@ -425,11 +428,15 @@ int dc_vu1n_sd_ncf(dc_vu1_t *v, const dc_sd_batch_t *sb) {
     __asm__("" : "+r"(bad));
     bad |= (uint32_t)kc_hit(top + 112, top + 112 + 3 * n);
     __asm__("" : "+r"(bad));
-    if (bad) return 0;
+    /* the same branch covers nk and the frame's constants (k's conversion constants are a function of dc_vu1n_fb_gen,
+     * joined or not: every open of a batch counts it) */
+    if (bad | (nk.gen ^ dc_vu1_kgen) | (nk.key ^ (uint32_t)fl) | (ncf_ng ^ nk.gen) | (ncf_fg ^ dc_vu1n_fb_gen)) {
+        if (bad) return 0;
+        ncf_refresh(v, dc_vu1n_fuse_kp, fl);
+    }
     uint32_t *const d = dc_vu1n_fuse_begin(tg);
     if (!d) return 0;
     dc_vu1_ta_t *const k = dc_vu1n_fuse_kp;
-    if ((nk.gen ^ dc_vu1_kgen) | (nk.key ^ (uint32_t)fl) | (ncf_ng ^ nk.gen) | (ncf_fg ^ dc_vu1n_fb_gen)) ncf_refresh(v, k, fl);
     dc_vq_t *const m = v->mem;
     {                                                             /* V4-32 n 2: header, tag */
         const uint32_t *const h = sb->hdr;
@@ -439,8 +446,8 @@ int dc_vu1n_sd_ncf(dc_vu1_t *v, const dc_sd_batch_t *sb) {
     dc_sd_ncf_t *const ap = &ncf;
     ap->pos = sb->pos; ap->uv = sb->uv; ap->d = d; ap->n = n; ap->col = sb->col; ap->in = &m[top + 2];
 #define a (*ap)
-    dc_sd_ncf_PI(&a);
-    const uint32_t fw = (uint32_t)(uintptr_t)a.pos, cw = (uint32_t)(uintptr_t)a.uv;
+    ncf_fn(&a);
+    const uint32_t fw = a.fogmask ? (uint32_t)(uintptr_t)a.pos : ftoi4f(a.fa + a.fb * a.q), cw = (uint32_t)(uintptr_t)a.uv;
     k->npos = a.npos; k->ndraw = n - 2; k->amin = a.amin;
     if (a.npos) {
         k->qlo = a.qlo; k->zlo = (float)(int32_t)(((a.zlo >> 4) & 0xFFFFFF) >> 1) * 2.0f;

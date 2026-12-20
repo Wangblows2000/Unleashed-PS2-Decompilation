@@ -69,6 +69,7 @@ AI int gb_ok(float g) {           /* dc_vu1_native.c gb_ok without a branch: x <
 static struct {
     float K[44] __attribute__((aligned(32)));
     uint32_t gen; int ok;
+    uint32_t okgen;                       /* gen when ok, else gen - 1 (sd_fast: one test for both) */
     float wn;                             /* |clip lane 3's x y z coefficients|, rounded up (the sphere test in sd_prelit) */
 } sk = { .gen = ~0u };
 static __attribute__((noinline)) void sk_build(const dc_vu1_t *v) {
@@ -84,6 +85,7 @@ static __attribute__((noinline)) void sk_build(const dc_vu1_t *v) {
     sk.ok = gb_ok(K[30]) && gb_ok(K[32]) && gb_ok(K[34]) && v->vf[0][3] == 1.0f;
     sk.wn = sqrtf(K[KMVP(3, 0)] * K[KMVP(3, 0)] + K[KMVP(3, 1)] * K[KMVP(3, 1)] + K[KMVP(3, 2)] * K[KMVP(3, 2)]) * 1.0001f;
     sk.gen = dc_vu1_kgen;
+    sk.okgen = sk.ok ? sk.gen : sk.gen - 1u;
 }
 #if defined(DC_VU_SH4) && !defined(DC_SD_ASM)
 #define DC_SD_ASM 1
@@ -316,7 +318,8 @@ static __attribute__((noinline)) int sd_behind(dc_vu1_t *v, const dc_sd_batch_t 
 #endif
     return -1;
 }
-AI int sd_prelit(dc_vu1_t *v, const dc_sd_batch_t *b, const int fl) {
+/* skipiv: sd_fast ran the compact pass and it found a vertex outside (the attempt below is not made again) */
+AI int sd_prelit(dc_vu1_t *v, const dc_sd_batch_t *b, const int fl, const int skipiv) {
 #ifdef DC_SD_TEST
     if (dc_sd_off) return 0;
 #endif
@@ -398,7 +401,7 @@ AI int sd_prelit(dc_vu1_t *v, const dc_sd_batch_t *b, const int fl) {
 #ifdef DC_SD_TEST
     if (!dc_sd_use_c)
 #endif
-    if (!(fl & F_GEN) && ivc) {
+    if (!(fl & F_GEN) && ivc && !skipiv) {
         dc_sd_p2_t a __attribute__((aligned(8))) = { K, b->pos, b->uv, (dc_vq_t *)sd_iv, n, b->col, { 0, 0 },
                                                      { a0, a1, a2, b0, b1, b2, cs, q } };
         if ((fl & F_ITOF) ? dc_sd_p2_PIv(&a) : dc_sd_p2_Pv(&a)) {
@@ -586,15 +589,135 @@ decide:;
 }
 /* the game's formats (colour USN; c7a466da uv V2-16 signed, d8dd38e2 V2-32) specialised, any other in one copy */
 static __attribute__((noinline)) int sd_gen(dc_vu1_t *v, const dc_sd_batch_t *b, const int itof) {
-    return itof ? sd_prelit(v, b, F_ITOF | F_GEN) : sd_prelit(v, b, F_GEN);
+    return itof ? sd_prelit(v, b, F_ITOF | F_GEN, 0) : sd_prelit(v, b, F_GEN, 0);
 }
+#if defined(DC_VU_SH4) && DC_SD_ASM && DC_VU1_TA
+static __attribute__((noinline)) int sd_slow_PI(dc_vu1_t *v, const dc_sd_batch_t *b, const int skipiv) {
+    return sd_prelit(v, b, F_ITOF | F_UV16 | F_CUSN, skipiv);
+}
+static __attribute__((noinline)) int sd_slow_P(dc_vu1_t *v, const dc_sd_batch_t *b, const int skipiv) {
+    return sd_prelit(v, b, F_CUSN, skipiv);
+}
+/* the GIF packet when the TA did not take the compact one (sd_prelit's ivb branch, not taken): 0 = declined */
+static __attribute__((noinline)) int sd_iv_gif(dc_vu1_t *v, const uint32_t top, const uint32_t n) {
+    dc_vq_t *const o0 = &v->mem[top + 113];
+    const float *const K = sk.K;
+    for (uint32_t i = 0; i + 1 < n; i++) dc_vu1_iv_gif(&o0[3 * i], sd_iv + 8 * i, 0);
+    const uint32_t xl = (uint32_t)(int32_t)(K[29] * 16.0f) + 1u, xs = (uint32_t)(int32_t)(K[30] * 16.0f) - 1u - xl;
+    const uint32_t yl = (uint32_t)(int32_t)(K[31] * 16.0f) + 1u, ys = (uint32_t)(int32_t)(K[32] * 16.0f) - 1u - yl;
+    uint32_t bad = 0;
+    for (uint32_t i = 0; i < n; i++) bad |= (uint32_t)(o0[3 * i + 2].u[0] - xl >= xs) | (uint32_t)(o0[3 * i + 2].u[1] - yl >= ys);
+    if (bad) { dc_sd_stats.d_xy++; return 0; }
+    dc_vu1n_kick(v, top + 112, n);
+    return 1;
+}
+static dc_sd_p2_t sd_pa __attribute__((aligned(8))) = { .K = sk.K, .out = (dc_vq_t *)sd_iv };
+/* The game's formats on the compact path (sd_prelit's common case: no guess pending, the direct TA path on, a strip
+ * with NLOOP n >= 3 and no cached constant under the packet, every w inside) without sd_prelit's general flow: one
+ * test for every condition it checks before its compact attempt (sd_guess, the shape, the constants, ivc; VF16's
+ * guard-band words equal to the last batch's that passed gb_ok, else sd_prelit checks them and keeps them), the
+ * sphere test, the pass, then its decisions for the compact packet (gm 0, out 0, kc_hit 0).  Anything else is
+ * sd_prelit's from the start (nothing changed before: K[29 31 33] and sd_iv are scratch); a vertex outside goes
+ * there with the compact attempt skipped.  Same writes, counters and calls in the same order as sd_prelit. */
+AI int sd_fast(dc_vu1_t *v, const dc_sd_batch_t *b, const int itof) {
+#define SD_ACC(x) do { bad |= (uint32_t)(x); __asm__("" : "+r"(bad)); } while (0)   /* one term at a time: no spills */
+    const int kf = itof ? 3 : 1;
+    const uint32_t n = b->n, top = b->top;
+    dc_vq_t *const m = v->mem;
+    if (__builtin_expect(sk.okgen != dc_vu1_kgen, 0) && (sk.gen == dc_vu1_kgen || (sk_build(v), !sk.ok)))
+        return itof ? sd_slow_PI(v, b, 0) : sd_slow_P(v, b, 0);
+    const float *f16;
+    {
+        const uintptr_t pa = (uintptr_t)m[v->vi[6] & 0x3FF].f, pb = (uintptr_t)v->vf[16];
+        uintptr_t k = -(uintptr_t)(b->pc == 96);
+        __asm__("" : "+r"(k));
+        f16 = (const float *)(pb ^ ((pa ^ pb) & k));
+    }
+    uint32_t bad = (b->pc != 24) & (b->pc != 96);
+    SD_ACC(n - 3 > SD_NV - 3);
+    SD_ACC(top + 192 + SD_NV > 1024);
+    SD_ACC(((b->hdr[0] ^ n) | (b->hdr[3] ^ (n * 208))) & 0xFFFF);
+    float *const K = sk.K;
+    {   /* VF16 x y w as the last batch's (K[29 31 33]: only written after gb_ok passed; 0 = ok before the first) */
+        const uint32_t *const u = (const uint32_t *)f16, *const k = (const uint32_t *)K;
+        SD_ACC((u[0] ^ k[29]) | (u[1] ^ k[31]) | (u[3] ^ k[33]));
+    }
+    SD_ACC(dc_vu1n_off_guess[kf] != 0);
+    SD_ACC((dc_vu1n_lib_guess[kf] != 0) & (top <= 528));
+    SD_ACC(!rx_on(m));
+    SD_ACC((b->tag[0] & 0x7FFF) != n);
+    SD_ACC(((b->tag[1] >> 15) & 7) == 5);
+    SD_ACC(kc_hit(top + 112, top + 112 + 3 * n));
+#ifdef DC_SD_TEST
+    SD_ACC(dc_sd_off | dc_sd_use_c);
+#endif
+#undef SD_ACC
+    if (bad) return itof ? sd_slow_PI(v, b, 0) : sd_slow_P(v, b, 0);
+    if (&dc_sd_bound && dc_sd_bound && top <= 528) {   /* sd_prelit's sphere test (n >= 3, NLOOP n, rx: above) */
+        const float *const S = dc_sd_bound;
+        const float k0 = K[KMVP(3, 0)], k1 = K[KMVP(3, 1)], k2 = K[KMVP(3, 2)], k3 = K[KMVP(3, 3)], r = S[3], s26w = K[28];
+        const float as = fabsf(s26w);
+        const float ext = r * sk.wn;
+        const float mag = (fabsf(k0) * (fabsf(S[0]) + r) + fabsf(k1) * (fabsf(S[1]) + r) + fabsf(k2) * (fabsf(S[2]) + r) + fabsf(k3)) * as;
+        const float ub = (((k0 * S[0] + k1 * S[1]) + k2 * S[2]) + k3) * s26w + ext * as + mag * 0x1p-18f;
+        if (ub + fabsf(ub) * 0x1p-9f + 0x1p-9f < K[33]) {
+            dc_sd_stats.matched++; dc_sd_stats.b_sphere++; return sd_behind(v, b, f16[2], kf);
+        }
+    }
+    dc_sd_p2_t *const a = &sd_pa;
+    a->pos = b->pos; a->uv = b->uv; a->n = n; a->col = b->col;
+    {
+        const uint32_t *const r28 = (const uint32_t *)v->vf[28], *const r29 = (const uint32_t *)v->vf[29];
+        uint32_t *const h = (uint32_t *)a->h;
+        h[0] = r28[0]; h[1] = r28[1]; h[2] = r28[2]; h[3] = r29[0]; h[4] = r29[1]; h[5] = r29[2];
+        h[6] = vu_f2u(f16[2]); h[7] = vu_f2u(v->q);
+    }
+    if (!(itof ? dc_sd_p2_PIv(a) : dc_sd_p2_Pv(a))) return itof ? sd_slow_PI(v, b, 1) : sd_slow_P(v, b, 1);
+    dc_sd_stats.matched++;
+    {
+        const uint32_t *const t = b->tag;
+        uint32_t *const d = m[top + 112].u;
+        const uint32_t t0 = t[0], t1 = t[1], t2 = t[2], t3 = t[3];
+        d[0] = t0; d[1] = t1; d[2] = t2; d[3] = t3;
+    }
+    const uint32_t offc0 = sd_offc();
+    dc_vu1_iv_gif(&m[top + 113 + 3 * (n - 1)], sd_iv + 8 * (n - 1), 0);
+    const int drop = dc_vu1n_sd_drop_iv(v, top, sd_iv, n);
+    dc_sd_stats.culled += drop != 0;
+    if (drop || dc_vu1n_ta_iv(v, top + 112, sd_iv, n)) {
+        dc_sd_stats.iv++; dc_sd_stats.iv_verts += n;
+#ifdef DC_SD_TEST
+        if (dc_sd_iv_hook) dc_sd_iv_hook(top + 113, top + 110 + 3 * n);
+#endif
+    } else if (!sd_iv_gif(v, top, n)) return 0;
+    {
+        const uint32_t *const h = (const uint32_t *)a->h, *const k = (const uint32_t *)K;
+        uint32_t *const f = (uint32_t *)v->vf[16], *const r28 = (uint32_t *)v->vf[28], *const r29 = (uint32_t *)v->vf[29];
+        f[0] = k[29]; f[1] = k[31]; f[2] = h[6]; f[3] = k[33];
+        r28[0] = h[0]; r28[1] = h[1]; r28[2] = h[2]; r29[0] = h[3]; r29[1] = h[4]; r29[2] = h[5];
+        v->q = vu_u2f(h[7]);
+    }
+    v->i = vu_u2f(0x437F0000u);
+    v->vi[6] = 506; v->vi[7] = top & 0xFFFF;
+    v->tpc = 96;
+    sd_done(kf, offc0, 0);
+    dc_sd_stats.taken++; dc_sd_stats.verts += n;
+#ifdef DC_SD_TEST
+    if (dc_sd_taken_hook) dc_sd_taken_hook(top, n);
+#endif
+    return -1;
+}
+#define SD_GAME(itof) sd_fast(v, b, itof)
+#else
+#define SD_GAME(itof) sd_prelit(v, b, (itof) ? F_ITOF | F_UV16 | F_CUSN : F_CUSN, 0)
+#endif
 static int sd_c7a466da(dc_vu1_t *v, const dc_sd_batch_t *b) {   /* the game's format first: one branch */
     if (b->fmt != (DC_SD_UV16 | DC_SD_COL_USN)) return (b->fmt & (DC_SD_SHAPE_S | DC_SD_SHAPE_L)) ? 0 : sd_gen(v, b, 1);
-    return sd_prelit(v, b, F_ITOF | F_UV16 | F_CUSN);
+    return SD_GAME(1);
 }
 static int sd_d8dd38e2(dc_vu1_t *v, const dc_sd_batch_t *b) {
     if (b->fmt != DC_SD_COL_USN) return (b->fmt & (DC_SD_SHAPE_S | DC_SD_SHAPE_L)) ? 0 : sd_gen(v, b, 0);
-    return sd_prelit(v, b, F_CUSN);
+    return SD_GAME(0);
 }
 /* shape S: the native kernel (batch_k) on the VIF source in place (the V4-32 copy, dc_vu1_run and its dispatch skipped) */
 #ifdef DC_SD_TEST

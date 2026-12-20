@@ -41,3 +41,7 @@ nnmesh (last): registered 84035 (parsed 176, refused 30213, evicted 118, compact
 Registry cost (late window): nm_parse 5.6 + dc_sd_table 3.5 + dc_nnmesh_register 2.3 = ~11.4 ms/frame for ~1800 table batches per update (~6.3 us per batch). Hit rate 9% of packets (hit 49464 vs miss 506602).
 Stage runs on b196p: 0x3C PASS; 0x0C FAIL (FAULT, not symbolized: Deck went down); 0x12, 0x36, 0x2E, 0x42 unfinished.
 
+## b197p (tex-b57 6ab53307, int-b196 tree), stability agent's stabDR run, dr_xl.pad, 60-update ranges
+0-60 59.2, 60-120 74.3, 120-180 185.1, 180-240 180.6, 240-300 186.0, 300-360 223.2, 360-420 208.6, 420-480 199.4 ms/update (mean 164.5; b196p 159.4 over its first 8 ranges 163.7). The earlier vtable FAULT is gone; a new FAULT at ~u 540: `pc 4002aa94 pr 8c073a1a tea 00000014` = func_000D57A0+0x18 called from free_block+0x1b2 (null object on a free path), handed to the stability agent. pvr_mem errors: 8. nnmesh: registered 84470, packets hit 49902 (845276 table batches) miss 509607.
+Gate b197p: 0 trap stubs, 155 compile_fail, 0 `GAME: MISSING` (no increase vs b195p).
+

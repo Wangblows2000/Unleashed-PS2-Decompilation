@@ -12,6 +12,9 @@ for n, l in enumerate(src, 1):   # GAS truncates an out-of-range #imm silently
         v = int(m.group(2), 0)
         if not (-128 <= v <= 127 if m.group(1) in ('add', 'mov', 'cmp/eq') else 0 <= v <= 255):
             sys.exit('line %d: immediate out of range: %s' % (n, l.strip()))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import pairsched
+src = pairsched.apply(src)        # '! SCHED-BEGIN' .. '! SCHED-END' blocks reordered for dual issue
 hdr, body = [], []
 for l in src:
     if l.startswith('!') and not body:

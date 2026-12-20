@@ -199,6 +199,7 @@ Historical first run: the 93fa61db snapshot stopped at HEAP EXHAUSTED TEMP. Part
 | `options.pad` | the language row (change, cancel), sound row (change, apply), vibration row (change, apply). Exit → MAutoSave → VMU close -> 0 (commit) → title |
 | `new_game.pad` | Start Game on a fresh VMU → savemain\|adventure → cutscenes skipped → first playable mode → first VMU save. Parked until gameplay runs at speed (cannot reach playable within the 2-minute step cap) |
 | `vmu_save_load.pad` | after options/new_game with the same `--system DIR`: autoload finds the save (`VMU: getdir icon.sys -> 1`), Start Game → savemain (game data) or scenario SELECT FILE (SYS only) |
+| `opening_chip.pad` / `opening_skip.pad` / `tutorial.pad` (+ `common/new_game_to_movie.pad`) | story path after Start Game: opening movie M0_06 -> Chip dialogue (MAdventure) -> first stage; played through with A, skipped with Start (src/platform/dc_cutskip.c), and on into the first tutorial prompts |
 | `gameplay_smoke.pad` | in the first stage: stick run, Cross jump, Square boost, L1/R1 quick step, Start pause/resume (PNGs + rumble log; unverified) |
 
 Assumptions to confirm on the first full run:
@@ -206,7 +207,7 @@ Assumptions to confirm on the first full run:
 - The time the title intro takes before the menu accepts the cursor: menu drawn at +0x80 = 600 game updates; the scripts
   wait for 660 instead of `wait 240`.
 - The prompt and default choice on a fresh VMU during AUTO_LOAD.
-- The cutscene skip key.
+- The cutscene skip key: Start (original CheckSkipMovie; first viewing and talk scenes added by dc_cutskip.c).
 
 Each run leaves PNGs at every stage for checking the button prompts (Dreamcast icons; root CLAUDE.md).
 

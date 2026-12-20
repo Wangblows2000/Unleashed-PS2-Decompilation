@@ -179,7 +179,21 @@ if CXX:
             return '__builtin_unreachable' in open(o + '.t').read()
         check('baseline: GCC marks the missing-return path unreachable', unreachable([]))
         check('DECOMP_FLAGS: missing-return path kept (no __builtin_unreachable)', not unreachable(gamelink.DECOMP_FLAGS))
-        # same-named inline function with different bodies in two TUs: must stay TU-local (not weak/COMDAT-merged)
+        # stores into an object's storage before its constructor (class operator new: Havok m_memSizeAndFlags) and a null
+        # test after a dereference must survive (-fno-lifetime-dse, -fno-delete-null-pointer-checks: MW semantics)
+        open(os.path.join(tmp, 'lt.cpp'), 'w').write(
+            'extern "C" void* al(unsigned); extern "C" void g(void*);\n'
+            'struct B { B() {} unsigned short size; short ref; int m8;\n'
+            '  static void* operator new(unsigned n) { void* p = al(n); ((unsigned short*)p)[0] = 0x1234; return p; } };\n'
+            'struct D : B { D() { ref = 1; m8 = 0; } };\n'
+            'extern "C" void* mk() { return new D; }\n'
+            'extern "C" int nz(int* p) { int v = *p; if (!p) g(p); return v; }\n')
+        def lt(extra):
+            subprocess.run([CXX, '-Os', '-m4-single', '-ml', '-w', '-fno-strict-aliasing', '-fno-store-merging', '-fdump-tree-optimized=' + o + '.lt'] + extra + ['-c', 'lt.cpp', '-o', 'lt.o'], check=True, cwd=tmp)
+            t = open(o + '.lt').read(); return '4660' in t, 'g (' in t
+        base_, dec_ = lt([]), lt(gamelink.DECOMP_FLAGS)
+        check('baseline: GCC drops the pre-constructor store of operator new and the null test after a dereference', base_ == (False, False), base_)
+        check('DECOMP_FLAGS: pre-constructor store kept (-fno-lifetime-dse), null test kept (-fno-delete-null-pointer-checks)', dec_ == (True, True), dec_)
         for nm_, body in (('a', 'struct I { int p[10]; int f; }; extern "C" I X; inline I* inst() { return &X; } extern "C" int fa() { return inst()->f; }'),
                           ('b', 'struct I { int p[12]; int f; }; extern "C" I Y; inline I* inst() { return &Y; } extern "C" int fb() { return inst()->f; }')):
             open(os.path.join(tmp, nm_ + '.cpp'), 'w').write(body)
@@ -1284,6 +1298,33 @@ if os.path.exists(os.path.join(PORT, '..', '..', 'orig', 'SLUS_218.46')):
     check('void-new-ret: every such function is in force_bin.txt', all(a in fb for a, _ in vn),
           [hex(a) for a, _ in vn if a not in fb])
 else: print('info void-new-ret: orig/SLUS_218.46 missing, section 21 skipped')
+
+# 22. void-defined decomp functions whose original v0 at `jr ra` is a value GCC's r0 does not carry
+# (tools/audit/void_ret.py; rest of the class of section 21). Static part: class E (v0 written, never read, at every
+# return) and the callers-read-v0 cases must be in force_bin.txt; branch-likely delay slots must not count as writes
+# (func_00160900: `bnel v1, zero, body; sll v0, s0, 3` is a loop, a real void). With a linked build
+# (build/unleashed.elf + build/game/objs.list) the whole audit must report nothing missing.
+if os.path.exists(os.path.join(PORT, '..', '..', 'orig', 'SLUS_218.46')):
+    import void_ret
+    vc = void_ret.classify()
+    fb = {int(l.split()[0], 16) for l in open(os.path.join(PORT, 'src', 'game', 'force_bin.txt')) if l.strip() and not l.startswith('#')}
+    ve = sorted(a for a, v in vc.items() if v[0] == 'E')
+    check('void-ret: class E is exactly 0xF1C20, 0x1E6920, 0x1F5C10 (loops with likely branches are not E)',
+          ve == [0xF1C20, 0x1E6920, 0x1F5C10] and 0x160900 not in ve, [hex(a) for a in ve])
+    check('void-ret: class E and the functions whose callers read v0 are in force_bin.txt',
+          all(a in fb for a in ve + [0x2C1FC0, 0x34BD30, 0x368960, 0x2F9150]), [hex(a) for a in ve if a not in fb])
+    check('void-ret: the any-holder clones are class C (v0 = operator new result at every return)',
+          all(vc.get(a, ('',))[0] == 'C' for a in (0x176180, 0x1926A0, 0x194980, 0x1CD030, 0x1EB9B0)))
+    cons = void_ret.consumers([0x176180, 0x2C1FC0, 0x160900])
+    check('void-ret consumers: 0x176180 in data (vtable slot), 0x2C1FC0 read by a direct caller, 0x160900 none',
+          'data' in (cons.get(0x176180) or '') and 'reads v0' in (cons.get(0x2C1FC0) or '') and 0x160900 not in cons, cons)
+    elf_ = os.path.join(PORT, 'build', 'unleashed.elf'); ol_ = os.path.join(PORT, 'build', 'game', 'objs.list')
+    if os.path.exists(elf_) and os.path.exists(ol_) and os.path.isdir('/opt/toolchains/sh-elf/bin'):
+        r = subprocess.run([sys.executable, os.path.join(PORT, 'tools', 'audit', 'void_ret.py'), elf_, ol_], capture_output=True, text=True)
+        check('void-ret: the linked build has no unforced function that loses a possibly consumed v0', r.returncode == 0,
+              [l for l in r.stdout.splitlines() if 'MISSING' in l][:8])
+    else: print('info void-ret: no linked build here, SH-4 r0 check skipped')
+else: print('info void-ret: orig/SLUS_218.46 missing, section 22 skipped')
 
 print(f'{len(FAILS)} failures')
 sys.exit(1 if FAILS else 0)

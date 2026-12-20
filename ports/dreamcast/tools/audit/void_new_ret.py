@@ -28,13 +28,22 @@ def void_defs():
     for l in open(os.path.join(REPO, 'config', 'symbols.txt')):
         m = re.match(r'(\w+) = 0x([0-9A-Fa-f]{8});', l)
         if m: syms[m.group(1)] = int(m.group(2), 16)
-    out = {}
+    out = {}; known = set(syms.values())   # known: every function start the sources name (extent of unsized functions)
+    inv = {}   # exact sizes: analysis/functions/inventory.tsv
+    for l in open(os.path.join(REPO, 'analysis', 'functions', 'inventory.tsv')):
+        c = l.split('\t')
+        if c[0] == 'SLUS_218.46' and c[2].isdigit(): inv[int(c[1], 16)] = int(c[2])
     for root, dirs, files in os.walk(SRC):
         dirs.sort()
-        if os.path.relpath(root, SRC).split(os.sep)[0] in ('asm', 'templates', 'overlays'): continue
+        top = os.path.relpath(root, SRC).split(os.sep)[0]
         for fn in sorted(files):
             if not fn.endswith('.cpp'): continue
+            m = re.search(r'_([0-9A-F]{8})\.cpp$', fn)
+            if m: known.add(int(m.group(1), 16))
             p = os.path.join(root, fn); raw = open(p, errors='replace').read()
+            known.update(int(m.group(1), 16) for m in MARK.finditer(raw))
+            known.update(int(x, 16) for x in re.findall(r'\bfunc_([0-9A-F]{8})\b', raw))
+            if top in ('asm', 'templates', 'overlays'): continue
             if re.search(r'^(?:extern "C" )?asm ', raw, re.M): continue
             t = re.sub(r'/\*.*?\*/', lambda m: ' ' * len(m.group(0)), raw, flags=re.S)
             t = re.sub(r'//[^\n]*', lambda m: ' ' * len(m.group(0)), t)
@@ -48,9 +57,9 @@ def void_defs():
                 name = m.group(3)
                 a = int(name[5:], 16) if re.fullmatch(r'func_[0-9A-F]{8}', name) else syms.get(name)
                 if a is None or not TLO <= a < THI: continue
-                size = next((s for pos, ma, s in reversed(marks) if ma == a), None)
+                size = inv.get(a) or next((s for pos, ma, s in reversed(marks) if ma == a), None)
                 out.setdefault(a, (os.path.relpath(p, SRC), size))
-    return out, sorted(set(a for a in syms.values() if TLO <= a < THI))
+    return out, sorted(a for a in known if TLO <= a < THI)
 
 
 def scan():
