@@ -1691,6 +1691,18 @@ nor dual issue.
 - Measured (sdviewta asm ns/v, before -> sd_try -> both): dr 3845 -> 3796 -> 3736 (-0.60 us per batch); corpus 2264 ->
   2243, corpus_nc 2511 -> 2497, corpus_turn 1781 -> 1754 (both changes).
 
+### sd_c7a466da: where its time is, and a behind-loop variant not kept (2026-12-20, ws-mem)
+- b190p per-PC samples of sd_c7a466da (214 in the 10 s window, sd_prelit inlined; attribution is one block late): the w
+  pass of every vertex 26 %, the all-behind test and near-plane decisions on those w 13 %, the entry (counters, shape
+  checks, guesses, VF16 select, sk generation, guard-band constants) about 30 %, the rest spread over the tag copy, the
+  pass-2 argument block, the decision code and the tail. The per-batch calls (guess / offc / done) are inline since
+  dec045be; what dominates is per-vertex arithmetic done twice for a drawn batch (w here, then the pass's own clip w).
+- Tried: the all-behind test two vertices per iteration without the per-vertex branch (same predicate on the same
+  values). Exact (sdtest / sdtest_ta, nntest, sdviewta hashes) and no gain: dr 3736 -> 3730 ns/v, corpus_turn 1754 ->
+  1752. Not kept.
+- Not done: one pass that computes w and the clip-space values once and writes the packet only when every w is inside
+  (the w pass folded into dc_sd_p2_*): that is the kernels' assembly, outside this workstream's files.
+
 ### Chain-level VIF1 entry: measured, not kept; walker tests and the native-mesh hooks (2026-12-20, ws-mem)
 - Tests: `make -f tests/vu1/sd.mk walkeq [WALK_REF=<commit>]` (host, tests/dma/walk_eq.c): the work tree's dc_ps2hw.c +
   dc_vu1.c + kernels + dc_sd.c against another commit's, the 7 corpora as random-form source chains through dc_hw_w32
