@@ -10,7 +10,7 @@ cd "$(dirname "$0")/../.."
 PY=${GAMELINK_PY:-$HOME/src/venv/bin/python}
 if [ ! -e ../../orig/SLUS_218.46 ] || [ ! -x $PY ]; then echo "test_gamefast: SKIP (no ../../orig/SLUS_218.46 or $PY)"; exit 0; fi
 mkdir -p build; T=$(mktemp -d build/test_gamefast.XXXXXX); trap 'rm -rf $T' EXIT   # on disk: /tmp is a shared RAM tmpfs
-for a in 001FF820 001FF930 001FF940 001FF9A0 001E8710 002003A0 0028A8B0 001EF830 001FF1D0 001FF6F0 001FF5E0 001FF6B0 0060C890 0060CB60 0060A860 00289BA0 00289F10 0028D560 0028D5D0 001F7B00 002EA850 002EA860 002D97D0 002EA8B0 002EA8A0 001F7C00 001F7C60 00109E00 0010BBE0 0010C0E0 0010C8A0 000FEA60 00509500 005096A0 005465C0 005469F0 00547380 0028C0A0 0028C150 0028C200 0028C810 00537B60 00525A30 00363200 00363560 003636C0 003634A0 003634E0 00363520 001F9760 00587280 001F3360 001F3260 00611EC0 0039BAD0 0039B210 0039B390 0039B450 0039B510 0039B850 0039B730 0039B970 0039B9F0 0039B6B0 0039B9B0 0039BA60 00399E10 00399E70 00399D50 00399DB0 00630FE0 0062F5E0 005F3840 005CABB0 005D46C0 0054CCD0 0054F7E0 0054F760 0054F8E0 00636AB0; do
+for a in 001FF820 001FF930 001FF940 001FF9A0 001E8710 002003A0 0028A8B0 001EF830 001FF1D0 001FF6F0 001FF5E0 001FF6B0 0060C890 0060CB60 0060A860 006093C0 00289BA0 00289F10 0028D560 0028D5D0 001F7B00 002EA850 002EA860 002D97D0 002EA8B0 002EA8A0 001F7C00 001F7C60 00109E00 0010BBE0 0010C0E0 0010C8A0 000FEA60 00509500 005096A0 005465C0 005469F0 00547380 0028C0A0 0028C150 0028C200 0028C810 00537B60 00525A30 00363200 00363560 003636C0 003634A0 003634E0 00363520 001F9760 00587280 001F3360 001F3260 00611EC0 0039BAD0 0039B210 0039B390 0039B450 0039B510 0039B850 0039B730 0039B970 0039B9F0 0039B6B0 0039B9B0 0039BA60 00399E10 00399E70 00399D50 00399DB0 00630FE0 0062F5E0 005F3840 005CABB0 005D46C0 0054CCD0 0054F7E0 0054F760 0054F8E0 00636AB0; do
   $PY tools/bin2asm.py $a > $T/a_$a.cpp
 done
 cp ../../src/asm/asm_func_000E48A0.cpp $T/a_000E48A0.cpp
@@ -45,6 +45,12 @@ neg "endpoint insert on equal keys" sap 's/while (lo < GF_W16(p));/while (lo <= 
 neg "record fix-up threshold" sap 's/GF_ADJ(2, y1, y3);/GF_ADJ(2, x0, y3);/'
 neg "broadphase packed overlap as 16-bit lanes" a860 's/& 0x80008000u)/\& 0x00008000u)/'
 neg "broadphase min-up index step" a860 's/if (!(k \& 1)) S16(o + MI) = (uint16_t)(S16(o + MI) - 1);/if (!(k \& 1)) S16(o + MI) = (uint16_t)(S16(o + MI));/'
+neg "float broadphase: max bounds take the min offsets" 93c0 's/x0 = sap_q(b + 0x10, a0 + 0x50, a0 + 0x60, 0) | 1u/x0 = sap_q(b + 0x10, a0 + 0x40, a0 + 0x60, 0) | 1u/'
+neg "float broadphase: upper clamp" 93c0 's/    v = v < c1 ? v : c1;/    ;/'
+neg "float broadphase: lower clamp" 93c0 's/    v = v <= c2 ? c2 : v;/    ;/'
+neg "float broadphase: key shift" 93c0 's/return (w.u >> 7) \& 0xFFFFu;/return (w.u >> 8) \& 0xFFFFu;/'
+neg "float broadphase: z axis scale" 93c0 's/n2 = sap_q(b, a0 + 0x40, a0 + 0x60, 8) \& 0xFFFEu;/n2 = sap_q(b, a0 + 0x40, a0 + 0x5C, 8) \& 0xFFFEu;/'
+neg "float broadphase: min keys even" 93c0 's/n0 = sap_q(b, a0 + 0x40, a0 + 0x60, 0) \& 0xFFFEu,/n0 = sap_q(b, a0 + 0x40, a0 + 0x60, 0),/'
 neg "CSD parent bit mask" csd 's/S32(node + 0x7C) = w | (S32(parent + 0x7C) \& 0x78000u);/S32(node + 0x7C) = w | (S32(parent + 0x7C) \& 0x70000u);/'
 neg "CSD +0x40 compare unordered" csd 's/if (!(f20 == f0))/if (f20 < f0 || f20 > f0)/'
 neg "CSD sibling depth" csd 's/a7, flags, depth, GF_FREST);/a7, flags, 1, GF_FREST);/'

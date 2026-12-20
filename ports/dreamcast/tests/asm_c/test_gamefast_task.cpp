@@ -21,6 +21,7 @@ typedef uint8_t u8; typedef uint32_t u32; typedef uint64_t u64; typedef float f3
 #define HEAP 0x01000000u   /* task nodes, 0x40 each */
 #define M32(a) (*(volatile u32 *)(uintptr_t)(a))
 #define M16(a) (*(volatile uint16_t *)(uintptr_t)(a))
+#define MF(a) (*(volatile float *)(uintptr_t)(a))
 extern "C" {
 extern u32 h_sp;
 u32 func_000E48A0(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
@@ -461,6 +462,73 @@ int test_sapu(void) {
     }
     printf("func_0060A860: %ld updates (%ld pair calls), %ld mismatches\n", n_, calls, bad);
     return bad != 0;
+}
+
+/* ---- func_006093C0 (the same update from float AABBs): as above, the moves given as floats through random offsets /
+ * scales (keys land on, between and outside 0..65532; negative, huge, Inf and NaN bounds; inverted boxes). The
+ * quantisation constants D_007792A0 / D_0081CB90 / D_00826ED0 are the game's (written here as in SLUS data) ---- */
+extern "C" {
+u32 func_006093C0(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
+u32 __wrap_func_006093C0(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
+}
+int test_sapf(void) {
+    long bad = 0, n_ = 0, calls = 0, odd = 0;
+    for (u32 seed = 1; seed <= 6000; seed++) {
+        seedv = seed * 0x9E3779B97F4A7C15ull + 0x5AF;
+        for (u32 k = 0; k < 4; k++) { MF(0x007792A0u + 4 * k) = 65532.0f; MF(0x0081CB90u + 4 * k) = 0.0f; MF(0x00826ED0u + 4 * k) = 65536.0f; }
+        const u32 nh = 1 + hsh(seed, 1) % 300;
+        const u32 spans[4] = {40, 700, 0x2000, 0xFFF8};
+        const u32 span = spans[hsh(seed, 2) & 3];
+        su_build(seed, nh, span);
+        float off[8], sc[4];
+        for (u32 k = 0; k < 8; k++) { off[k] = (hsh(seed, 50 + k) & 1) ? (float)((int)(hsh(seed, 60 + k) % 4001) - 2000) * 0.25f : 0.0f; MF(SU_OBJ + 0x40 + 4 * k) = off[k]; }
+        for (u32 k = 0; k < 4; k++) { sc[k] = (hsh(seed, 70 + k) & 1) ? 0.125f + (float)(hsh(seed, 80 + k) % 1000) * 0.01f : 1.0f; MF(SU_OBJ + 0x60 + 4 * k) = sc[k]; }
+        const u32 cnt = hsh(seed, 3) % 24, mode = hsh(seed, 4);
+        for (u32 i = 0; i < cnt; i++) {
+            const u32 id = 1 + hsh(seed, 100 + i) % nh;
+            M32(SU_ID + 4 * i) = SU_ID + 0x400 + 16 * i; M32(SU_ID + 0x400 + 16 * i) = id;
+            for (u32 ax = 0; ax < 4; ax++) {
+                u32 lo = 2 + hsh(seed, 900 + i) % span, hi = lo + 3;
+                u32 h1 = hsh(seed, 200 + 8 * i + ax);
+                if (ax < 3) {
+                    const u32 fmi = ax == 0 ? 8 : ax == 1 ? 0 : 2, fma = ax == 0 ? 0xA : ax == 1 ? 4 : 6, d = SU_L + 0x10000 * ax;
+                    const u32 omin = M16(d + 4 * M16(SU_H + 16 * id + fmi)), omax = M16(d + 4 * M16(SU_H + 16 * id + fma));
+                    switch ((mode >> (2 * (i & 3))) & 3) {
+                    case 0: lo = omin + (h1 % 9) - 4; hi = omax + ((h1 >> 8) % 9) - 4; break;
+                    case 1: lo = 2 + h1 % span; hi = lo + (h1 >> 16) % 64; break;
+                    case 2: { int dlt = (int)(h1 % 41) - 20; lo = omin + dlt; hi = omax + dlt; break; }
+                    default: lo = 2 + h1 % span; hi = 2 + (h1 >> 12) % span; break;
+                    }
+                    if ((int)lo < 2) lo = 2; if ((int)hi < 2) hi = 2; if (lo > 0xFFFC) lo = 0xFFFC; if (hi > 0xFFFC) hi = 0xFFFC;
+                }
+                /* the float that quantises to about that key (+ a fraction); the keys both versions derive are what count */
+                float fl = ((float)lo + (float)(hsh(seed, 300 + i * 8 + ax) & 0xFF) / 256.0f) / sc[ax] - off[ax];
+                float fh = ((float)hi + (float)(hsh(seed, 400 + i * 8 + ax) & 0xFF) / 256.0f) / sc[ax] - off[4 + ax];
+                const u32 o = hsh(seed, 500 + i * 8 + ax) % 400;   /* out-of-range and non-finite bounds: clamp paths */
+                if (o < 12) { static const u32 w[6] = { 0x7FC00000u, 0x7F800000u, 0xFF800000u, 0xC9000000u, 0x4B000000u, 0x80000000u };
+                    union { u32 u; float f; } q; q.u = w[o % 6]; if (o < 6) fl = q.f; else fh = q.f; odd++; }
+                MF(SU_B + 32 * i + 4 * ax) = fl; MF(SU_B + 32 * i + 0x10 + 4 * ax) = fh;
+            }
+        }
+        memcpy(suS, (void *)(uintptr_t)SU_LO, SU_SZ);
+        u32 rv[2];
+        for (int v = 0; v < 2; v++) {
+            memcpy((void *)(uintptr_t)SU_LO, suS, SU_SZ);
+            ntr = 0; ncall = 0; h_sp = 0;
+            rv[v] = (v ? __wrap_func_006093C0 : func_006093C0)(SU_OBJ, SU_ID, SU_B, cnt, 0x00877700u, 0x00877800u, 0x1111u, 0x2222u,
+                                                              0, 0, 0, 0, 0, 0, 0, 0);
+            if (!v) { memcpy(suA, (void *)(uintptr_t)SU_LO, SU_SZ); memcpy(trA, tr, ntr * 4); ntrA = ntr; }
+        }
+        n_++; calls += ncall;
+        /* v0: the original returns the last pair callee's result, or what the caller left in v0 when none ran */
+        if ((rv[0] != rv[1] || memcmp(suA, (void *)(uintptr_t)SU_LO, SU_SZ) || ntrA != ntr || memcmp(trA, tr, ntr * 4)) && bad++ < 6) {
+            u32 off2 = 0; while (off2 < SU_SZ && suA[off2] == ((u8 *)(uintptr_t)SU_LO)[off2]) off2++;
+            printf("6093C0 MISMATCH seed %u (n %u span %u count %u): v0 %08x/%08x trace %u/%u, first byte diff at %08x\n", seed, nh,
+                   span, cnt, rv[0], rv[1], ntrA, ntr, SU_LO + off2);
+        }
+    }
+    printf("func_006093C0: %ld updates (%ld pair calls, %ld out-of-range / non-finite bounds), %ld mismatches\n", n_, calls, odd, bad);
+    return bad != 0 || calls < 100000 || odd < 1000;
 }
 
 /* ---- func_00289BA0 / func_00289F10 (CSD cast tree draw walk): translated originals vs native on random node forests
