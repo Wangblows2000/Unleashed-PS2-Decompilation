@@ -27,7 +27,7 @@ static void draw(uint32_t base, uint32_t stride, int bpp, int x0, int y0, const 
         }
     }
 }
-static uint32_t va_[16], vb_[16], seen, last_f1;
+static uint32_t va_[16], vb_[16], seen;
 static void draw_row(int row, uint32_t a, uint32_t b, uint32_t f1, uint32_t f2, uint32_t stride, int bpp);
 /* Rows drawn at once: rare events (disc, page-in, resume, abort, checksums, movie). The frequent ones (DMA, DMA IRQ, TA,
  * flip, audio put, TLB miss: up to thousands per second) are only stored and drawn with every row on the 1 s tick and on
@@ -45,8 +45,10 @@ void dc_crumb(int row, uint32_t a, uint32_t b) {
     if (w * 4 / (uint32_t)bpp < 200 || stride > 8192) return;
     uint32_t f1 = FB_R_SOF1 & 0x00FFFFFCu, f2 = FB_R_SOF2 & 0x00FFFFFCu;
     va_[row] = a; vb_[row] = b; seen |= 1u << row;
-    if (f1 != last_f1 || row == CR_TICK || row == CR_ABORT) {   /* output moved, the 1 s tick or an abort: every row */
-        last_f1 = f1;
+    /* every row only on the 1 s tick or an abort: redrawing all rows on each flip (FB_R_SOF1 changes every frame) cost
+     * 2.4 ms per frame in Dragon Road (b190p PROF, draw.constprop.0 from draw_row: ~58k uncached pixel stores). After a
+     * hang there are no more flips and the tick redraws everything, so the hang report is unchanged. */
+    if (row == CR_TICK || row == CR_ABORT) {
         for (int k = 0; k < 16; k++) if (seen >> k & 1) draw_row(k, va_[k], vb_[k], f1, f2, stride, bpp);
     } else draw_row(row, a, b, f1, f2, stride, bpp);
 }
