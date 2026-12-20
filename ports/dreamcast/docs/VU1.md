@@ -1536,6 +1536,18 @@ nor dual issue.
   the GIF data; same code path as before by construction: n - QWC owed).
 - Measured (vifbench, flycast, stub consumers, 3,400-tag game mix): 2549 -> 2414 ns/tag best, 3608 -> 3474 mean.
 
+### dc_vu1_vif1_run front loop: measured, not kept (2026-12-20, ws-mem)
+- Tried: NOPs and stream-direct batches in a small loop of their own (`vif1_front`: tail peek, sd_try, counters summed,
+  the snooped CL / WL of the last batch), every other code in the general loop (`vif1_gen`, a declined STCYCL 4/4 not
+  attempted twice). Exact both ways (host sdtest / sdtest_ta / sdtest_batch, walkeq identical on host and SH-4, sdviewta
+  hashes d6959ea7 / d2698325).
+- Variant 1 (the front is the entry and calls the general loop): sdviewta dr asm 4043 -> 4001 ns/v, corpus 2533 -> 2512;
+  walkbench dr 215.5 / 214.6 -> 220.4 / 221.9 ms per round (spans that are not batches pay a second frame).
+- Variant 2 (entry = an assembly jump on the first code word to either loop, arguments in place): dr 4082, corpus 2522,
+  walkbench 219.4 / 218.5. Between builds the same code moves by ~40 ns/v (dr asm 4043 / 4049 / 4066 for the same loop),
+  so neither variant is a measurable gain and the dense chains get slower. The per-batch cost left in this function
+  is the sd_try call and its memo compare, not the loop around it.
+
 ### Chain-level VIF1 entry: measured, not kept; walker tests and the native-mesh hooks (2026-12-20, ws-mem)
 - Tests: `make -f tests/vu1/sd.mk walkeq [WALK_REF=<commit>]` (host, tests/dma/walk_eq.c): the work tree's dc_ps2hw.c +
   dc_vu1.c + kernels + dc_sd.c against another commit's, the 7 corpora as random-form source chains through dc_hw_w32
