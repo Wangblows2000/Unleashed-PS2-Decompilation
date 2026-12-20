@@ -9,7 +9,7 @@
 # through dc_nnmesh_run: record files byte-equal (GIF hash, VU1 registers, memory, counters; TA pool + call sequence
 # with the direct TA path: default, -w small window, -r refusals; -o off-target by the record comparator, its call
 # hash holds addresses), GIF streams byte-equal, also with the SD input poisoned (-P), and the VIF counters equal.
-# Twice: a registry that holds the whole corpus (every batch from the table) and the game's 32 KiB (LRU, refusals).
+# Twice: a registry that holds the whole corpus (every batch from the table) and the game's sizes (LRU, refusals).
 set -e
 cd "$(dirname "$0")/../.."
 B=build-vu1; D=$B/nn
@@ -61,7 +61,7 @@ run() {    # run NNSRC "extra cflags" label -> 0 equal, 1 a difference (lines "n
 }
 base
 run src/platform/dc_nnmesh.c "-DNM_SETS=256u -DNM_POOL=16384u" "whole corpus"
-run src/platform/dc_nnmesh.c "" "32 KiB"
+run src/platform/dc_nnmesh.c "" "game sizes"
 echo "nntest: registered-packet path == VIF1 loop on $(ls $B/meshes/*.vmc | wc -l) corpora (records, GIF, VIF counters; direct TA path)"
 [ -n "$NEG" ] || exit 0
 # ---- negative controls: the mutant must be seen (whole-corpus registry)

@@ -1,7 +1,11 @@
 /* NN mesh packet registry and runner: see dc_nnmesh.h. Plain C (host tests: tests/vu1/sd.mk nntest).
  *
- * 36 KiB in all: 128 packet entries (16 sets x 8 ways on the packet address, 32 bytes) and a pool of 1,792 packed
- * batch entries (16 bytes: the static match + a quantised sphere). No game memory is written.
+ * 69 KiB in all: 256 packet entries (32 sets x 8 ways on the packet address: 32 bytes + the 4-byte key), a pool of
+ * 3,584 packed batch entries (16 bytes: the static match + a quantised sphere) and the refused set (5 KiB). Sized for
+ * the measured working sets (b196p / rn1: Dragon Road ~180 packets / ~4,100 batches, night 0x3C 123 packets / 811
+ * batches, refused for want of a way at 16 sets). No game memory is written.
+ * Probes (lookup per VIF1 packet, registration per draw) compare the set's 8 keys (one 32-byte line) without a branch
+ * per way; a free table entry has nb 0, so the pool scans need no key test.
  * Lifetime of an entry:
  *   1. freed (hook D, dc_nnmesh_freed): a game heap free or layout switch that touches the packet drops it. A page
  *      filter (one bit per 64 KiB page holding a registered packet) keeps the other frees at one test.
@@ -35,35 +39,44 @@
 #include "dc_sd.h"
 
 #ifndef NM_SETS
-#define NM_SETS 16u                      /* tests override the sizes (a registry that holds a whole corpus) */
+#define NM_SETS 32u                      /* tests override the sizes (a registry that holds a whole corpus) */
 #endif
 #define NM_WAYS 8u
 #ifndef NM_POOL
-#define NM_POOL 1792u
+#define NM_POOL 3584u
 #endif
 #define NM_HOT  512u                     /* registrations (about two Dragon Road frames of mesh draws) */
 #define NM_REF  512u                     /* refused packets remembered: 256 sets x 2 ways, 4 KiB */
 
-struct dc_nnmesh {
-    const uint32_t *w;                   /* the packet; NULL = free */
+struct dc_nnmesh {                       /* the packet's address: nm_key (NULL = free; nb is 0 then) */
     uint32_t sig;
     uint16_t nwords, nb, first, stamp;   /* batches (0: none memoisable), first pool index, last use (nm_tick) */
+    uint16_t use, spare;                 /* registrations, halved every NM_HOT */
     float org[4];                        /* the sphere grid {origin xyz, step}: centre = org + q * step, radius = r * step */
 };
 typedef dc_nnmesh_pk_t nm_pk_t;
-typedef char nm_sizes[sizeof(nm_pk_t) == 16 && (sizeof(void *) != 4 || sizeof(struct dc_nnmesh) == 32) && NM_POOL <= 65535u ? 1 : -1];
+typedef char nm_sizes[sizeof(nm_pk_t) == 16 && sizeof(struct dc_nnmesh) == 32 && NM_WAYS == 8u && NM_POOL <= 65535u ? 1 : -1];
 static struct dc_nnmesh nm_tab[NM_SETS * NM_WAYS];
+static const uint32_t *nm_key[NM_SETS * NM_WAYS] __attribute__((aligned(32)));   /* the packets (NULL = free) */
 static nm_pk_t nm_pool[NM_POOL];
 static uint32_t nm_used, nm_live;        /* pool: end of the used part, entries owned by live packets */
 static uint16_t nm_tick;
 static uint32_t nm_pages[16];            /* page filter: bit ((addr >> 16) & 511) */
 static struct nm_ref { const uint32_t *w; uint16_t tick, nb; } nm_ref[NM_REF];   /* w NULL = free; nb: its batches (0: none) */
-static uint16_t nm_use[NM_SETS * NM_WAYS], nm_ruse[NM_REF];   /* registrations, halved every NM_HOT (table / refused) */
+static uint16_t nm_ruse[NM_REF];         /* registrations of the refused packets, halved every NM_HOT */
 static uint16_t nm_decay;                /* nm_tick of the last halving */
 dc_nnmesh_stats_t dc_nnmesh_stats;
 
 static inline uint32_t nm_set(const uint32_t *w) { return ((uint32_t)(((uintptr_t)w >> 4) * 2654435761u) >> 20) & (NM_SETS - 1u); }
 static inline uint32_t nm_age(const struct dc_nnmesh *m) { return (uint16_t)(nm_tick - m->stamp); }
+/* the ways of set base b (index into nm_tab / nm_key) holding w as bits (one at most; 0: none): the 8 keys compared
+ * without a branch per way, and that bit's way */
+static inline uint32_t nm_probe(uint32_t b, const uint32_t *w) {
+    const uint32_t *const *const k = &nm_key[b];
+    return (uint32_t)(k[0] == w) | (uint32_t)(k[1] == w) << 1 | (uint32_t)(k[2] == w) << 2 | (uint32_t)(k[3] == w) << 3
+         | (uint32_t)(k[4] == w) << 4 | (uint32_t)(k[5] == w) << 5 | (uint32_t)(k[6] == w) << 6 | (uint32_t)(k[7] == w) << 7;
+}
+static inline uint32_t nm_way(uint32_t f) { return (uint32_t)((f & 0xAAu) != 0) | (uint32_t)((f & 0xCCu) != 0) << 1 | (uint32_t)((f & 0xF0u) != 0) << 2; }
 static inline void nm_page_set(const uint32_t *w, uint32_t nwords) {
     for (uintptr_t a = (uintptr_t)w >> 16, e = ((uintptr_t)(w + nwords) - 1) >> 16; a <= e; a++) nm_pages[(a >> 5) & 15] |= 1u << (a & 31);
 }
@@ -145,7 +158,7 @@ static void nm_compact(void) {
         struct dc_nnmesh *best = 0;
         for (uint32_t i = 0; i < NM_SETS * NM_WAYS; i++) {
             struct dc_nnmesh *m = &nm_tab[i];
-            if (m->w && m->nb && m->first >= to && (!best || m->first < best->first)) best = m;
+            if (m->nb && m->first >= to && (!best || m->first < best->first)) best = m;
         }
         if (!best) break;
         if (best->first != to) { memmove(&nm_pool[to], &nm_pool[best->first], best->nb * sizeof(nm_pk_t)); best->first = (uint16_t)to; }
@@ -153,19 +166,20 @@ static void nm_compact(void) {
     }
     nm_used = nm_live = to;
 }
-static void nm_free(struct dc_nnmesh *m) { nm_live -= m->nb; m->w = 0; m->nb = 0; }
+static void nm_free(struct dc_nnmesh *m) { nm_live -= m->nb; nm_key[m - nm_tab] = 0; m->nb = 0; }
 static inline struct nm_ref *nm_rset(const uint32_t *w) { return &nm_ref[(((uint32_t)(((uintptr_t)w >> 4) * 2654435761u) >> 12) & (NM_REF / 2u - 1u)) * 2u]; }
 /* would a packet of nb batches get a way of set s and pool room now? The decisions of dc_nnmesh_register / nm_room
  * without their evictions: a free or cold way, and the hot packets' entries + nb inside the pool. */
 /* may table packet m give way to a packet with cu counted registrations? Cold, or drawn less than half as often */
-static inline int nm_weak(const struct dc_nnmesh *m, uint32_t cu) { return nm_age(m) > NM_HOT || 2u * nm_use[m - nm_tab] < cu; }
-static int nm_fits(const struct dc_nnmesh *s, uint32_t nb, uint32_t cu) {
+static inline uint32_t nm_weak(const struct dc_nnmesh *m, uint32_t cu) { return (nm_age(m) > NM_HOT) | (2u * m->use < cu); }
+static int nm_fits(uint32_t b, uint32_t nb, uint32_t cu) {
     uint32_t way = 0, hot = 0;
-    for (uint32_t i = 0; i < NM_WAYS; i++) way |= !s[i].w || nm_weak(&s[i], cu);
+    for (uint32_t i = 0; i < NM_WAYS; i++) way |= (uint32_t)(nm_key[b + i] == 0) | nm_weak(&nm_tab[b + i], cu);
     if (!way || nb > NM_POOL) return 0;
-    for (uint32_t i = 0; i < NM_SETS * NM_WAYS; i++) {
+    if (nm_live + nb <= NM_POOL) return 1;                 /* the hot entries are a part of the live ones */
+    for (uint32_t i = 0; i < NM_SETS * NM_WAYS; i++) {     /* a free entry has nb 0 */
         const struct dc_nnmesh *m = &nm_tab[i];
-        if (m->w && !nm_weak(m, cu)) hot += m->nb;
+        hot += m->nb & (nm_weak(m, cu) - 1u);
     }
     return hot + nb <= NM_POOL;
 }
@@ -179,36 +193,40 @@ static int nm_room(uint32_t nb, uint32_t cu) {
         struct dc_nnmesh *v = 0;
         for (uint32_t i = 0; i < NM_SETS * NM_WAYS; i++) {
             struct dc_nnmesh *m = &nm_tab[i];
-            if (m->w && m->nb && nm_age(m) > NM_HOT && (!v || nm_age(m) > nm_age(v))) v = m;
+            if (m->nb && nm_age(m) > NM_HOT && (!v || nm_age(m) > nm_age(v))) v = m;
         }
         if (!v) for (uint32_t i = 0; i < NM_SETS * NM_WAYS; i++) {
             struct dc_nnmesh *m = &nm_tab[i];
-            if (m->w && m->nb && nm_weak(m, cu) && (!v || nm_use[i] < nm_use[v - nm_tab])) v = m;
+            if (m->nb && nm_weak(m, cu) && (!v || m->use < v->use)) v = m;
         }
         if (!v) return 0;
         nm_free(v); dc_nnmesh_stats.evict++;
     }
 }
 
+static __attribute__((noinline)) void nm_halve(void) {
+    nm_decay = nm_tick;
+    for (uint32_t i = 0; i < NM_SETS * NM_WAYS; i++) nm_tab[i].use >>= 1;
+    for (uint32_t i = 0; i < NM_REF; i++) nm_ruse[i] >>= 1;
+}
+static __attribute__((noinline)) int nm_register(const uint32_t *w, uint32_t nwords, uint32_t sb, struct dc_nnmesh *m);
+/* a packet already in the table is the probe and the stamp (a leaf); the rest is nm_register */
 int dc_nnmesh_register(const uint32_t *w, uint32_t nwords) {
     dc_nnmesh_stats.reg++;
     if (!w || ((uintptr_t)w & 3) || nwords < 17 || nwords > 0xFFFFu) return 0;
     nm_tick++;
-    if ((uint16_t)(nm_tick - nm_decay) >= NM_HOT) {
-        nm_decay = nm_tick;
-        for (uint32_t i = 0; i < NM_SETS * NM_WAYS; i++) nm_use[i] >>= 1;
-        for (uint32_t i = 0; i < NM_REF; i++) nm_ruse[i] >>= 1;
+    if (__builtin_expect((uint16_t)(nm_tick - nm_decay) >= NM_HOT, 0)) nm_halve();
+    const uint32_t sb = nm_set(w) * NM_WAYS, f = nm_probe(sb, w);
+    struct dc_nnmesh *const m = f ? &nm_tab[sb + nm_way(f)] : 0;
+    if (m && m->nwords == nwords) {                        /* content: checked by the lookup */
+        m->stamp = nm_tick; m->use += m->use < 0xFFFFu;
+        return m->nb != 0;
     }
-    struct dc_nnmesh *const s = &nm_tab[nm_set(w) * NM_WAYS];
-    struct dc_nnmesh *m = 0;
-    for (uint32_t i = 0; i < NM_WAYS; i++) if (s[i].w == w) m = &s[i];
-    if (m) {
-        if (m->nwords == nwords) {                         /* content: checked by the lookup */
-            m->stamp = nm_tick; if (nm_use[m - nm_tab] < 0xFFFFu) nm_use[m - nm_tab]++;
-            return m->nb != 0;
-        }
-        nm_free(m);                                        /* another packet at this address */
-    }
+    return nm_register(w, nwords, sb, m);
+}
+static int nm_register(const uint32_t *w, uint32_t nwords, uint32_t sb, struct dc_nnmesh *m) {
+    struct dc_nnmesh *const s = &nm_tab[sb];
+    if (m) nm_free(m);                                     /* another packet at this address */
     struct nm_ref *const rs = nm_rset(w), *rf = rs[0].w == w ? &rs[0] : rs[1].w == w ? &rs[1] : 0;
     uint32_t cu = 1;
     if (rf) {
@@ -216,7 +234,7 @@ int dc_nnmesh_register(const uint32_t *w, uint32_t nwords) {
         if (*u < 0xFFFFu) (*u)++;
         cu = *u;
         if ((uint16_t)(nm_tick - rf->tick) <= NM_HOT) return 0;
-        if (rf->nb && !nm_fits(s, rf->nb, cu)) { rf->tick = nm_tick; dc_nnmesh_stats.defer++; return 0; }   /* still no room: not parsed */
+        if (rf->nb && !nm_fits(sb, rf->nb, cu)) { rf->tick = nm_tick; dc_nnmesh_stats.defer++; return 0; }   /* still no room: not parsed */
         rf->w = 0;
     }
     const uint32_t sig = dc_nnmesh_sig(w, nwords);
@@ -234,13 +252,13 @@ int dc_nnmesh_register(const uint32_t *w, uint32_t nwords) {
     }
     /* a way: free, else the oldest one unless it is hot */
     if (nb && !m) {
-        for (uint32_t i = 0; i < NM_WAYS; i++) if (!s[i].w) { m = &s[i]; break; }
+        for (uint32_t i = 0; i < NM_WAYS; i++) if (!nm_key[sb + i]) { m = &s[i]; break; }
         if (!m) {
             m = &s[0];
             for (uint32_t i = 1; i < NM_WAYS; i++) if (nm_age(&s[i]) > nm_age(m)) m = &s[i];
             if (nm_age(m) <= NM_HOT) {                     /* no cold way: the least drawn one, if nm_weak allows */
                 m = 0;
-                for (uint32_t i = 0; i < NM_WAYS; i++) if (nm_weak(&s[i], cu) && (!m || nm_use[&s[i] - nm_tab] < nm_use[m - nm_tab])) m = &s[i];
+                for (uint32_t i = 0; i < NM_WAYS; i++) if (nm_weak(&s[i], cu) && (!m || s[i].use < m->use)) m = &s[i];
             }
             if (m) { nm_free(m); dc_nnmesh_stats.evict++; }
         }
@@ -252,8 +270,8 @@ int dc_nnmesh_register(const uint32_t *w, uint32_t nwords) {
         return 0;
     }
     dc_nnmesh_stats.parsed++;
-    m->w = w; m->sig = sig; m->nwords = (uint16_t)nwords; m->nb = (uint16_t)nb; m->first = (uint16_t)nm_used; m->stamp = nm_tick;
-    nm_use[m - nm_tab] = (uint16_t)cu;
+    nm_key[m - nm_tab] = w; m->sig = sig; m->nwords = (uint16_t)nwords; m->nb = (uint16_t)nb; m->first = (uint16_t)nm_used;
+    m->stamp = nm_tick; m->use = (uint16_t)cu;
     m->org[0] = m->org[1] = m->org[2] = 0.0f; m->org[3] = 1.0f;
     nm_page_set(w, nwords);
     /* pass 2: the entries, the box of the batch centres */
@@ -312,21 +330,25 @@ int dc_nnmesh_register(const uint32_t *w, uint32_t nwords) {
     return 1;
 }
 
-const dc_nnmesh_t *dc_nnmesh_lookup(const uint32_t *w, uint32_t nwords) {
-    struct dc_nnmesh *m = &nm_tab[nm_set(w) * NM_WAYS], *const me = m + NM_WAYS;
-    while (m < me && m->w != w) m++;
-    if (m == me || m->nwords != nwords || !m->nb || !dc_sd_table) { dc_nnmesh_stats.miss++; return 0; }
+/* a key hit: the size, the table hook and the signature (a leaf lookup on the miss path: most VIF1 packets) */
+static __attribute__((noinline)) const dc_nnmesh_t *nm_hit(struct dc_nnmesh *const m, const uint32_t *w, uint32_t nwords) {
+    if (m->nwords != nwords || !m->nb || !dc_sd_table) { dc_nnmesh_stats.miss++; return 0; }
     if (m->sig != dc_nnmesh_sig(w, nwords)) { dc_nnmesh_stats.stale++; nm_free(m); return 0; }
     m->stamp = nm_tick;
     dc_nnmesh_stats.hit++;
     return m;
+}
+const dc_nnmesh_t *dc_nnmesh_lookup(const uint32_t *w, uint32_t nwords) {
+    const uint32_t sb = nm_set(w) * NM_WAYS, f = nm_probe(sb, w);
+    if (__builtin_expect(!f, 1)) { dc_nnmesh_stats.miss++; return 0; }
+    return nm_hit(&nm_tab[sb + nm_way(f)], w, nwords);
 }
 
 void dc_nnmesh_drop(const void *lo, const void *hi) {
     const uintptr_t a = (uintptr_t)lo, b = (uintptr_t)hi;
     if (b <= a) return;
     if (b - a >= (512u << 16)) {                           /* everything (the page filter wraps at 32 MiB) */
-        for (uint32_t i = 0; i < NM_SETS * NM_WAYS; i++) if (nm_tab[i].w) { nm_free(&nm_tab[i]); dc_nnmesh_stats.freed++; }
+        for (uint32_t i = 0; i < NM_SETS * NM_WAYS; i++) if (nm_key[i]) { nm_free(&nm_tab[i]); dc_nnmesh_stats.freed++; }
         memset(nm_pages, 0, sizeof nm_pages); memset(nm_ref, 0, sizeof nm_ref); nm_used = nm_live = 0;
         return;
     }
@@ -335,7 +357,8 @@ void dc_nnmesh_drop(const void *lo, const void *hi) {
     if (!any) return;
     for (uint32_t i = 0; i < NM_SETS * NM_WAYS; i++) {
         struct dc_nnmesh *m = &nm_tab[i];
-        if (m->w && (uintptr_t)m->w < b && (uintptr_t)(m->w + m->nwords) > a) { nm_free(m); dc_nnmesh_stats.freed++; }
+        const uint32_t *const w = nm_key[i];
+        if (w && (uintptr_t)w < b && (uintptr_t)(w + m->nwords) > a) { nm_free(m); dc_nnmesh_stats.freed++; }
     }
     for (uint32_t i = 0; i < NM_REF; i++) if ((uintptr_t)nm_ref[i].w >= a && (uintptr_t)nm_ref[i].w < b) nm_ref[i].w = 0;
 }
@@ -369,7 +392,7 @@ extern uint32_t dc_sd_try_calls __attribute__((weak));   /* dc_vu1.c: stream-dir
 void dc_nnmesh_report(void) {
     const dc_nnmesh_stats_t *s = &dc_nnmesh_stats;
     uint32_t live = 0, rp = 0, rb = 0;
-    for (uint32_t i = 0; i < NM_SETS * NM_WAYS; i++) live += nm_tab[i].w != 0;
+    for (uint32_t i = 0; i < NM_SETS * NM_WAYS; i++) live += nm_key[i] != 0;
     for (uint32_t i = 0; i < NM_REF; i++) if (nm_ref[i].w && nm_ref[i].nb) { rp++; rb += nm_ref[i].nb; }
     printf("nnmesh: refused set now %lu packets / %lu batches, %lu registrations refused without a parse; sd_try calls %lu\n",
            (unsigned long)rp, (unsigned long)rb, (unsigned long)s->defer, (unsigned long)(&dc_sd_try_calls ? dc_sd_try_calls : 0));
