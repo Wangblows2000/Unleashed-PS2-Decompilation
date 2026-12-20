@@ -111,6 +111,9 @@ int main(int argc, char **argv) {
     if (argc >= 4 && !strcmp(argv[1], "-c")) return compare(argv[2], argv[3]);
     if (argc < 3) { fprintf(stderr, "usage: sdcmp CORPUS.vmc DUMP [-r ROUNDS] [-g GIF] [-P] | sdcmp -c A B\n"); return 2; }
     int rounds = 2, offm = 0;
+#if defined(SD_TA) && !defined(DC_SD_TEST)
+    { extern int ta_stub_nofuse; ta_stub_nofuse = 1; }   /* the reference: joins by gs_pvr_vu_next + dc_vu1n_ta_conv only */
+#endif
     for (int i = 3; i < argc; i++) {
         if (!strcmp(argv[i], "-r") && i + 1 < argc) rounds = atoi(argv[++i]);
         else if (!strcmp(argv[i], "-g") && i + 1 < argc) { gf = fopen(argv[++i], "wb"); if (!gf) { perror(argv[i]); return 2; } }
@@ -161,6 +164,7 @@ int main(int argc, char **argv) {
 #ifdef DC_SD_TEST
             r.nr = dc_sd_stats.near;
 #endif
+            dc_vu1_sync();
             memcpy(r.regs, &dc_vu1, sizeof r.regs); memcpy(r.mem, dc_vu1.mem, sizeof r.mem); memcpy(r.mask, mask, sizeof mask);
             r.st = dc_vu1_stats;
             fwrite(&r, sizeof r, 1, d);
@@ -171,8 +175,9 @@ int main(int argc, char **argv) {
             v.h->nmesh, rounds, bad, (unsigned long long)gq, dc_vu1_stats.runs, dc_vu1_stats.native, dc_vu1_stats.ta_direct,
             dc_vu1_stats.native_lib, dc_vu1_stats.native_cull, dc_vu1_stats.cull_bf);
 #ifdef SD_TA
-    fprintf(stderr, "sdcmp: TA stub begin %u (refused %u) next %u (refused %u) grow %u end %u window %u\n", ta_stub_calls[0], ta_stub_calls[1],
-            ta_stub_calls[2], ta_stub_calls[3], ta_stub_calls[4], ta_stub_calls[5], ta_stub_calls[6]);
+    { extern uint32_t ta_stub_fused;
+    fprintf(stderr, "sdcmp: TA stub begin %u (refused %u) next %u (fused %u, refused %u) grow %u end %u window %u\n", ta_stub_calls[0], ta_stub_calls[1],
+            ta_stub_calls[2], ta_stub_fused, ta_stub_calls[3], ta_stub_calls[4], ta_stub_calls[5], ta_stub_calls[6]); }
 #endif
 #ifdef DC_SD_TEST
     if (dc_sd_report) dc_sd_report();

@@ -134,7 +134,7 @@ static struct {
 /* VU1 direct path counters (report line GS-PVR VU): begin refusals by reason, accepted begins, dirty at begin, next(),
  * PRIM writes that change only the primitive type (bits 0-2) and of those the ones kept without a rebuild (PRIMSW) */
 #ifdef GS_PVR_VUSTATS
-static struct { unsigned r_tag, r_room, r_zhaz, r_off, r_amin, b_strip, b_fan, d_strip, d_fan, n_ok, n_ref, primty, memo; } VS;
+static struct { unsigned r_tag, r_room, r_zhaz, r_off, r_amin, b_strip, b_fan, d_strip, d_fan, n_ok, n_ref, n_fuse, primty, memo; } VS;
 #define VSC(x) (VS.x++)
 #define VSA(x, n) (VS.x += (n))
 #else
@@ -2497,6 +2497,37 @@ int gs_pvr_vu_next(const uint32_t *tag, dc_vu1_ta_t *k) {
     vb.nv += n; VSC(n_ok);
     return 1;
 }
+/* dc_vu1_ta.h "Fused strip packets": next's checks that need no scan, with the header in place and the packet inside
+ * the current chunk (so next would neither call list_ready nor ta_grow, and d is where its entries go) */
+uint32_t *gs_pvr_vu_fuse(const uint32_t *tag, dc_vu1_ta_t *k) {
+    const uint32_t n = tag[0] & 0x7FFF;
+    if (!vb.on || vb.fan || n < 3 || (tag[0] & ~0x7FFFu) != vb.t0 || tag[1] != vb.t1 || tag[2] != vb.t2 || tag[3] != vb.t3
+        || dirty || gif.left || !cur.ok || !fk.mode) return NULL;
+    const int l = cur.list;
+    if (!(cur_seg >= 0 && seg_scn[cur_seg] == tg[cur.tgt].open && lserial[l] == cur.serial)) return NULL;
+    ta_commit(l, (uint32_t)((uintptr_t)k->d - (uintptr_t)ta_wp[l]) >> 5);   /* as next: the batch's entries so far */
+    k->d = ta_wp[l];
+    const uint32_t room = 2 * n + 16;
+    if (ta_free_chunks() * TA_CHUNK < room)
+        for (int i = 0; i < TA_NLISTS; i++) if (!ta_avail(i, room)) return NULL;
+    if (ta_room(l) < n) return NULL;
+    return ta_wp[l];
+}
+int gs_pvr_vu_fuse_done(dc_vu1_ta_t *k, uint32_t n) {
+    if (k->amin < cur.avmin) return 0;              /* avmin 0: none */
+    if (k->npos) {                                  /* as next */
+        if (vb.npos && !(k->qlo < vb.qlo) && !(k->qhi > vb.qhi)) {
+            k->qlo = vb.qlo; k->zlo = vb.zlo; k->qhi = vb.qhi; k->zhi = vb.zhi;
+        } else {
+            int ok = vb.npos ? vu_zmerge(k, 1, vb.qlo, vb.zlo, vb.qhi, vb.zhi) : vu_zmerge(k, zc.n, zc.qlo, zc.zlo, zc.qhi, zc.zhi);
+            if (!ok) return 0;
+            vb.npos = 1; vb.qlo = k->qlo; vb.zlo = k->zlo; vb.qhi = k->qhi; vb.zhi = k->zhi;
+        }
+    }
+    if (k->pre == 3 && k->last) k->last[0] = PVR_CMD_VERTEX_EOL;   /* the tag's prim_reset: the previous packet's strip */
+    vb.nv += n; VSC(n_ok); VSC(n_fuse);
+    return 1;
+}
 uint32_t *gs_pvr_vu_grow(dc_vu1_ta_t *k) {
     const int l = cur.list;
     ta_commit(l, (uint32_t)(k->d - ta_wp[l]) / 8);
@@ -2710,9 +2741,9 @@ void dc_gs_pvr_report(void) {
     dc_gfx_report();
 #ifdef GS_PVR_VUSTATS
     printf("GS-PVR VU: begin refused tag %u room %u zhazard %u off-target %u amin %u | begin strip %u fan %u, dirty at begin "
-           "strip %u fan %u | next joined %u refused %u | PRIM type-only writes %u, states replayed %u\n",
-           VS.r_tag, VS.r_room, VS.r_zhaz, VS.r_off, VS.r_amin, VS.b_strip, VS.b_fan, VS.d_strip, VS.d_fan, VS.n_ok, VS.n_ref,
-           VS.primty, VS.memo);
+           "strip %u fan %u | next joined %u (fused %u) refused %u | PRIM type-only writes %u, states replayed %u\n",
+           VS.r_tag, VS.r_room, VS.r_zhaz, VS.r_off, VS.r_amin, VS.b_strip, VS.b_fan, VS.d_strip, VS.d_fan, VS.n_ok, VS.n_fuse,
+           VS.n_ref, VS.primty, VS.memo);
 #endif
 #endif /* !DC_NOSTATS */
 }

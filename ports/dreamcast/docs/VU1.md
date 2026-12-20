@@ -1423,6 +1423,33 @@ costs. The rest of the gap needs structural or non-exact changes:
 On hardware the order may differ: flycast models neither FPU latency (3-4 cycles, the passes' dependent chains stall)
 nor dual issue.
 
+### Lazy register tail and fused strip joins (2026-12-20, ws-render; exact)
+- Lazy tail (dc_vu1.h `dc_vu1_tail`, dc_vu1_native2.c `nc_tail_run`): the no-clip kernels (6acba9e3 / c515657b / db955cfa /
+  fa46111f) no longer write the registers a batch ends with (the software pipeline's reads past the last vertex: ~100
+  FP operations and loads per batch); they keep q X Y Z F S T / TOP / n and set `dc_vu1_tail`. Only TPC is written at
+  once. `dc_vu1_sync()` runs the pending tail before anything else can read or write VU1 registers or VU memory:
+  dc_vu1_run, dc_vu1_vifcode, EE access, reset, every stream-direct handler except the prelit no-clip ones (they read
+  none of those registers and replace the pending record), dc_sd.c before it gathers input into VU memory, and
+  dc_vu1_vif1_run's `tail_peek` (entry, after a program start / taken batch / vif1_one): a pending tail survives only
+  NOPs and a STCYCL 4/4. Every batch writes the same register set from its own record plus VU memory that nothing
+  changes before the sync, so a no-clip batch followed by a no-clip batch skips the earlier tail. Code reading
+  `dc_vu1` directly (tests) calls `dc_vu1_sync()` first.
+- Fused strip join (dc_vu1_ta.h `gs_pvr_vu_fuse` / `gs_pvr_vu_fuse_done`, dc_vu1_native.c `ta_iv_fuse`): a compact
+  packet without ADC joining the open strip batch, when the caller's FPSCR is the VU mode (the game: src/main.c), the
+  state is clean / on-target / STQ, the list header is in the segment and the packet fits the current pool chunk: no
+  FPSCR switch, no `gs_pvr_vu_next`, no `dc_vu1n_ta_conv` run logic; the entries go out in one converter call. Any other
+  case returns before anything changes and `ta_iv_run` decides as before. This is also the entry interface for kernels
+  that write TA entries in their own vertex loop (next step).
+- Checks: host sdtest / sdtest_ta on all 7 corpora (reference without the fused join: `ta_stub_nofuse`; TA entries, call
+  sequence, registers after sync, memory, counters equal); meshrun -N corpus_nc / corpus_em against the reference
+  interpreter 0 mismatching runs (every register). SH-4 flycast sdviewta with the game's FPSCR and 128-entry chunks:
+  output hash (GIF, registers, VU memory, TA) equal to the previous tree on corpus_nc and dr, asm == C, sd-off 0.
+  Real gs_pvr.c: meshview_0d (`make -f tests/vu1/sh4.mk MV_VARS=d MV_MODELS=0 MVXF=-DGS_PVR_VUSTATS meshview`, game
+  FPSCR): direct vs GS parser 114 meshes x 2, 67,762 entries, 0 differing words, depth fit / VU1 state equal, with
+  1,399 of 3,345 joins fused (the rest: untextured mode 0 or ADC packets). "GS-PVR VU:" line: `next joined N (fused M)`.
+- Measured (sdviewta, flycast, ns per vertex, SD assembly path): corpus_nc 2967 -> 2936, dr 4449 -> 4390; the per-code
+  path (not the game's for these programs) 3592 -> 3709 / 6176 -> 6263. In-game DR: not measured (Deck link down).
+
 ## Size
 - b5 -> b6: +380 KB in the lead build. Cause: the static entry labels (correctness: MSCNT E+2, BAL/JALR returns, JR
   targets, fall-through; b5 translation in vu1bench: 15 of 364 cases abort on dispatch miss) multiplied by a code-shape

@@ -159,6 +159,7 @@ int main(int argc, char **argv) {
         memcpy(&snap, pre, h->prefix);
         for (uint32_t j = 0; j < r->nmem; j++) snap.mem[mw[2 * j] >> 2].u[mw[2 * j] & 3] = mw[2 * j + 1];
         /* check run */
+        dc_vu1_sync();
         memcpy(&dc_vu1, &snap, sizeof snap);
         hashing = 1; g_kh = 2166136261u; g_kq = g_kn = 0;
         unsigned m0 = dc_vu1_stats.dispatch_miss;
@@ -179,6 +180,7 @@ int main(int argc, char **argv) {
         /* timed runs */
         uint32_t best = 0xFFFFFFFF;
         for (int rep = 0; rep < REPS; rep++) {
+            dc_vu1_sync();
             memcpy(&dc_vu1, &snap, sizeof snap);
             uint64_t t0 = timer_ns_gettime64();
             dc_vu1_run(r->entry);

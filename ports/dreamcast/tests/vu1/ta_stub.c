@@ -9,7 +9,10 @@
 #include <string.h>
 #include "dc_vu1_ta.h"
 
-#define CH 8                              /* entries per pool chunk */
+#ifndef TA_STUB_CH
+#define TA_STUB_CH 8
+#endif
+#define CH TA_STUB_CH                    /* entries per pool chunk (gs_pvr.c: 128) */
 #ifndef TA_STUB_POOL
 #define TA_STUB_POOL (1u << 20)
 #endif
@@ -80,6 +83,29 @@ int gs_pvr_vu_next(const uint32_t *tag, dc_vu1_ta_t *k) {
     k->dend = chunk_end(k->d);
     return 1;
 }
+#ifndef TA_STUB_NOFUSE                    /* -DTA_STUB_NOFUSE: a gs_pvr.c without the fused join */
+/* fused strip packets (dc_vu1_ta.h): the join next makes, when the packet fits the current chunk; the same call
+ * sequence hash as next (ta_stub_nofuse: never, the reference) */
+int ta_stub_nofuse;
+uint32_t ta_stub_fused;                  /* packets joined by gs_pvr_vu_fuse_done */
+static const uint32_t *ftag;
+uint32_t *gs_pvr_vu_fuse(const uint32_t *tag, dc_vu1_ta_t *k) {
+    const uint32_t n = tag[0] & 0x7FFF;
+    if (ta_stub_nofuse || !open_ || k->fan || ta_stub_off || n < 3 || (tag[0] & ~0x7FFFu) != (bt[0] & ~0x7FFFu) || tag[1] != bt[1]
+        || tag[2] != bt[2] || tag[3] != bt[3] || used + 3 * n + 16 > POOL) return NULL;
+    used = (uint32_t)(k->d - pool) / 8;
+    k->d = pool + 8 * used;
+    if ((uint32_t)(chunk_end(k->d) - k->d) / 8 < n || k->d == k->dend) return NULL;
+    ftag = tag;
+    return k->d;
+}
+int gs_pvr_vu_fuse_done(dc_vu1_ta_t *k, uint32_t n) {
+    (void)n; ta_stub_fused++;
+    ta_stub_calls[2]++; seq(0xA2); seq(ftag[0]); seq(k->npos); seq(k->ndraw); seq(k->amin);
+    if (k->pre == 3 && k->last) k->last[0] = 0xF0000000u;
+    return 1;
+}
+#endif
 uint32_t *gs_pvr_vu_grow(dc_vu1_ta_t *k) {
     ta_stub_calls[4]++;
     used = (uint32_t)(k->d - pool) / 8;

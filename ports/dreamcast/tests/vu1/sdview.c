@@ -41,6 +41,7 @@ static dc_vu1_t snap __attribute__((aligned(32)));
 
 int main(int argc, char **argv) {
     (void)argc; (void)argv;
+    __builtin_sh_set_fpscr(__builtin_sh_get_fpscr() | 1u | (1u << 18));   /* the game's FPSCR (src/main.c: RM = zero, DN): the VU mode */
     mmu_init_basic();               /* MMU on, as in the game: flycast charges memory ops 5 cycles with it (2 without) */
     vmc_t v;
     if (vmc_open(&v, sd_corpus, (uint32_t)(sd_corpus_end - sd_corpus))) { printf("SDVIEW: corpus rejected\n"); return 1; }
@@ -53,6 +54,7 @@ int main(int argc, char **argv) {
     dc_vu1_init(); memset(dc_vu1.mem, 0, sizeof dc_vu1.mem);
     uint64_t tot[3] = { 0, 0, 0 }; uint32_t nv = 0, bad_ac = 0, bad_so = 0, oh = 2166136261u;
     for (uint32_t i = 0; i < v.h->nmesh; i++) {
+        dc_vu1_sync();
         memcpy(&snap, &dc_vu1, sizeof snap);
         uint32_t gh[3], rh[3], mh[3], th[3] = { 0, 0, 0 }; uint64_t best[3];
         dc_vu1_t after[1];
@@ -60,6 +62,7 @@ int main(int argc, char **argv) {
             dc_sd_off = md == 0; dc_sd_use_c = md == 1;
             best[md] = ~0ull;
             for (int r = 0; r < REPS; r++) {
+                dc_vu1_sync();
                 memcpy(&dc_vu1, &snap, sizeof snap);
                 g_h = 2166136261u;
 #ifdef SD_TA
@@ -91,10 +94,12 @@ int main(int argc, char **argv) {
                     }
             }
 #endif
+            dc_vu1_sync();
             rh[md] = fnv(2166136261u, &dc_vu1, offsetof(dc_vu1_t, mem));
             mh[md] = fnv(2166136261u, dc_vu1.mem, sizeof dc_vu1.mem);
-            if (md == 0) memcpy(after, &dc_vu1, sizeof dc_vu1);
+            dc_vu1_sync(); if (md == 0) memcpy(after, &dc_vu1, sizeof dc_vu1);
         }
+        dc_vu1_sync();
         memcpy(&dc_vu1, after, sizeof dc_vu1);    /* the next mesh starts from the per-code path's state */
         const int ac = gh[1] != gh[2] || rh[1] != rh[2] || mh[1] != mh[2] || th[1] != th[2],
                   so = gh[0] != gh[2] || rh[0] != rh[2] || th[0] != th[2];

@@ -153,10 +153,18 @@ extern uint16_t dc_vu1_cur_prog;                                     /* dc_vu1_p
 /* Bumped whenever VU1 state a kernel may cache can have changed (translated runs, dc_vu1_init, EE access to VU1 data,
  * UNPACK into the qwords the kernels read): kernels reuse constants built under the same value. */
 extern uint32_t dc_vu1_kgen;
+/* Lazy register tail: a native kernel may leave the registers its batch ends with (never TPC) unwritten and set
+ * dc_vu1_tail to the function that writes them from state it kept plus VU memory.  dc_vu1_sync() runs and clears it
+ * (in the VU FPSCR); dc_vu1.c calls it before anything else can read or write VU1 registers or VU memory (dc_vu1_run,
+ * dc_vu1_vifcode, dc_vu1_vif1_run's tail_peek, EE access, reset, stream-direct handlers not known to be tail-blind).  Code that reads dc_vu1 directly
+ * (tests) calls dc_vu1_sync() first.  dc_vu1_native2.c nc_tail_run. */
+extern void (*dc_vu1_tail)(dc_vu1_t *v);
+void dc_vu1_sync(void);
 /* Direct TA path (dc_vu1_ta.h): a kernel's GIF packet converted into the TA pool when src/pvr/gs_pvr.c takes it;
  * dc_vu1_ta_on = 0 sends every packet through XGKICK (tests).  dc_vu1_caller_fp runs fn in the caller's FPSCR. */
 extern int dc_vu1_ta_on;
 int dc_vu1_caller_fp(int (*fn)(void *), void *arg);
+int dc_vu1_fp_same(void);            /* 1: the caller's FPSCR is the VU mode (dc_vu1_caller_fp would switch nothing) */
 #ifdef DC_VU1_PROF
 /* VU1 profile (SH-4, -DDC_VU1_PROF on dc_vu1.c and dc_vu1_native.c; game: make VU1PROF=1): per-program runs, native /
  * handed-back batches, packets (direct TA share), GS vertices, ns per vertex; dc_vu1_prof_report prints the window since
