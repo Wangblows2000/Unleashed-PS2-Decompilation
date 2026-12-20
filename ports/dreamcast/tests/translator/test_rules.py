@@ -259,10 +259,11 @@ else:
 tmp = tempfile.mkdtemp()
 try:
     csv = os.path.join(tmp, 'vt.csv'); unit = os.path.join(tmp, 'u.cpp'); out = os.path.join(tmp, 'u.out.cpp')
-    def setcsv(rows, t):
+    def setcsv(rows, t):   # the content stamp (OUT/vtcsv.stamp, not the CSV's own mtime) dates the CSV content at t
         open(csv, 'w').write('class_symbol,vtable_address\n' + ''.join(r + '\n' for r in rows)); os.utime(csv, (t, t))
-        gamelink._VTI[0] = None; gamelink._MT.clear()
-    gamelink.VTCSV = csv
+        gamelink._VTI[0] = None; gamelink._MT.clear(); gamelink._CS.pop('vtcsv', None)
+        os.utime(gamelink.content_stamp('vtcsv', [csv]), (t, t))
+    out0 = gamelink.OUT; gamelink.OUT = tmp; gamelink.VTCSV = csv
     import time as _t; T = _t.time()   # key files are written at real time: CSV changes are dated after them
     setcsv(['__vt__10C_0084A660,0x0084A660', '__vt__Q23Foo3Bar,0x00800000', '__vt__5Other,0x00810000'], T - 100)
     idx = gamelink.vt_index()
@@ -276,6 +277,7 @@ try:
     check('vt slice: referenced class changed -> re-run', gamelink.vt_slice_changed(unit, out) is not None)
 finally:
     shutil.rmtree(tmp); gamelink.VTCSV = os.path.join(PORT, 'src', 'game', 'mw_vtables.csv'); gamelink._VTI[0] = None; gamelink._MT.clear()
+    gamelink.OUT = out0; gamelink._CS.pop('vtcsv', None)
 
 # 7. 64-bit v0 returns (fp-bit doubles, src/prof/patches/softfp_abi.md): a WRET callee keeps the full v0 at the call
 # site, a WRET function returns u64; other callees keep the 32-bit sign-extended v0. argmask/gamelink rows on the
@@ -335,13 +337,22 @@ check('gamelink LIBC covers wide_ind.c definitions', wide_defs and wide_defs <= 
 # --- 9. build/psdata.bin stays the RAW data window (gamelink vtable / code-pointer / data-shadow scans); only the disc
 # copy is DCZ1 (b6: the GD-ROM patch compressed build/psdata.bin -> function discovery lost 730 functions) ---
 mp = os.path.join(os.path.dirname(gamelink.__file__), 'make_psdata.py')
+def fnptr_elf(path, pairs):   # minimal ELF32 LE with a non-alloc .fnptr_build section: {at, fn} pairs + {0, 0}
+    tab = b''.join(struct.pack('<II', a, f) for a, f in pairs) + bytes(8); strs = b'\0.fnptr_build\0.shstrtab\0'
+    so = 52 + len(tab); sho = (so + len(strs) + 3) & ~3
+    hdr = b'\x7fELF\x01\x01\x01' + bytes(9) + struct.pack('<HHIIIIIHHHHHH', 2, 0x2A, 1, 0, 0, sho, 0, 52, 0, 0, 40, 3, 2)
+    sh = bytes(40) + struct.pack('<10I', 1, 1, 0, 0, 52, len(tab), 0, 0, 4, 0) + struct.pack('<10I', 14, 3, 0, 0, so, len(strs), 0, 0, 1, 0)
+    open(path, 'wb').write(hdr + tab + strs + bytes(sho - so - len(strs)) + sh)
 with tempfile.TemporaryDirectory() as tmp:
-    raw = os.path.join(tmp, 'raw.bin'); open(raw, 'wb').write(bytes(range(256)) * 64)
-    z = os.path.join(tmp, 'z.bin'); r = subprocess.run([sys.executable, mp, '--z', raw, z], capture_output=True)
+    rawb = bytearray((bytes(range(256)) * 4097)[:0x100100]); raw = os.path.join(tmp, 'raw.bin'); open(raw, 'wb').write(rawb)
+    elf = os.path.join(tmp, 'g.elf'); fnptr_elf(elf, [(0x6FF010, 0x8C012340), (0x600010, 0x8C000000)])   # 2nd: below 0x6FF000, skipped
+    z = os.path.join(tmp, 'z.bin'); r = subprocess.run([sys.executable, mp, '--z', raw, z, '--fnptr', elf], capture_output=True)
     import zlib as _zl
     zz = open(z, 'rb').read() if r.returncode == 0 else b''
-    check('make_psdata --z: DCZ1 round-trips to the raw input', zz[:4] == b'DCZ1' and _zl.decompress(zz[16:], -15) == open(raw, 'rb').read())
-    r2 = subprocess.run([sys.executable, mp, '--z', z, os.path.join(tmp, 'zz.bin')], capture_output=True)
+    want = bytearray(rawb); struct.pack_into('<I', want, 0xFF010, 0x8C012340)
+    check('make_psdata --z: DCZ1 round-trips to the raw input with the code pointers patched (text-page data only)',
+          zz[:4] == b'DCZ1' and _zl.decompress(zz[16:], -15) == bytes(want), (r.stderr or b'')[-200:])
+    r2 = subprocess.run([sys.executable, mp, '--z', z, os.path.join(tmp, 'zz.bin'), '--fnptr', elf], capture_output=True)
     check('make_psdata --z: refuses DCZ1 input', r2.returncode != 0)
 pb = os.path.join(gamelink.PORT, 'build', 'psdata.bin')
 if os.path.exists(pb):
@@ -672,7 +683,10 @@ if os.path.exists(vpy):
     check('argmask: an overlay entry joins its vtable slot with its own liveness (slot 2: OVF reads t2)', d.get('00100280') == (7, 0), str(d.get('00100280')))
     check('argmask: a main call into an overlay region reads what the overlay code reads (OVF: t2)', d.get('001002A0') == (7, 0), str(d.get('001002A0')))
     check('argmask default: t3 read by a later callee flows back over the earlier call', d.get('00100000') == (8, 0), str(d.get('00100000')))
-    check('argmask default unchanged: syscall 8, ldl/ldr merge, superset delay slot', (d.get('00100080'), d.get('001000C0'), d.get('00100180')) == ((8, 0), (2, 0), (4, 0)))
+    # syscall a0-a3 t0 and the ldl/ldr pair as a definition are exact in every mode since b52 (build-xlate review X6);
+    # the default mode keeps superset delay slots
+    check('argmask default: syscall a0-a3 t0, ldl/ldr pair a definition, superset delay slot',
+          (d.get('00100080'), d.get('001000C0'), d.get('00100180')) == ((5, 0), (1, 0), (4, 0)), str((d.get('00100080'), d.get('001000C0'), d.get('00100180'))))
     if c != d:   # the file under test has ARGMASK_CLOBBER
         check('argmask clobber: register a later callee reads is cut at the earlier call', c.get('00100000') == (0, 0), str(c.get('00100000')))
         check('argmask clobber: a register the earlier callee cannot write stays live (Q preserves t3)', c.get('00100060') == (8, 0), str(c.get('00100060')))

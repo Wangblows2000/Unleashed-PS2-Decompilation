@@ -1008,16 +1008,19 @@ E1X = {}         # function -> [(callee, ARGR bits its own code reads after that
 XBASE = 0x30F     # a0-a3 f12 f13: always passed to a vtable-slot callee (register arguments, no cost)
 # A native the link defines with a prototype reads that prototype (ARGMASK_FIXED); argmask cuts its column 3 to it only
 # when the row was in the ARGMASK_FIXED file of its run (column 4 `f`). gamelink writes this link's natives to
-# argmask_fixed.txt next to the may-def file before translating (the warm start of the next argmask run): one listed
-# there without `f` (new in this link) has a column 3 from its MIPS body, so its call sites keep every register (AFULL).
+# argmask_fixed.txt next to the may-def file before translating (the warm start of the next argmask run; a unit's
+# cache depends on that file): one listed there without `f` (new in this link) has a column 3 from its MIPS body, so
+# its call sites keep every register (AFULL). Read by load_tables (gamelink's spawned pool workers start after the write).
 NATNEW = set()
 if os.environ.get('MIPS2C_MAYDEF'):   # argmask_x.py ARGMASK_MAYDEF_OUT (same bit order: a0-a3 t0-t3 f12-f19)
     MAYDEF = {l.split()[0]: int(l.split()[1], 16) for l in open(os.environ['MIPS2C_MAYDEF']) if l.strip() and not l.startswith('slot')}
     OWNIN = {p[0]: int(p[2], 16) for p in (l.split() for l in open(os.environ['MIPS2C_MAYDEF'])) if len(p) >= 3}
-    _nf = os.path.join(os.path.dirname(os.path.abspath(os.environ['MIPS2C_MAYDEF'])), 'argmask_fixed.txt')
-    if os.path.exists(_nf):
-        NATNEW = ({p[0] for p in (l.split() for l in open(_nf)) if len(p) >= 3}
-                  - {p[0] for p in (l.split() for l in open(os.environ['MIPS2C_MAYDEF'])) if len(p) >= 4 and p[3] == 'f'})
+def natnew_load():
+    NATNEW.clear(); md = os.environ.get('MIPS2C_MAYDEF')
+    nf = os.path.join(os.path.dirname(os.path.abspath(md)), 'argmask_fixed.txt') if md else None
+    if nf and os.path.exists(nf) and os.path.exists(md):
+        NATNEW.update({p[0] for p in (l.split() for l in open(nf)) if len(p) >= 3}
+                      - {p[0] for p in (l.split() for l in open(md)) if len(p) >= 4 and p[3] == 'f'})
 NODEF = {'sb', 'sh', 'sw', 'sd', 'sq', 'swc1', 'sqc2', 'sdl', 'sdr', 'swl', 'swr', 'nop', 'sync', 'pref', 'cache', 'mtc0',
          'mthi', 'mtlo', 'mthi1', 'mtlo1', 'mult', 'multu', 'div', 'divu', 'mult1', 'multu1', 'div1', 'divu1', 'ctc1',
          'ctc2', 'ctc2.i', 'ctc2.ni', 'qmtc2', 'qmtc2.i', 'qmtc2.ni', 'mtsab', 'mtsah', 'mtsa', 'adda.s', 'mula.s',
@@ -2061,6 +2064,7 @@ DECL_FLOAT_RET = set()   # functions declared with a float return type
 def load_tables():
     """Function-start set and argument masks (gamelink.py env); loaded once per process."""
     global FUNCS, TRACE, ARGSP_SEL, CMP32, BZERO
+    natnew_load()
     TRACE = os.environ.get('MIPS2C_TRACE', '1') != '0'
     BZERO = os.environ.get('MIPS2C_BZERO', '1') != '0'
     CMP32 = os.environ.get('MIPS2C_CMP32', '1') != '0'

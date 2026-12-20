@@ -621,7 +621,9 @@ def compile_one(path, inst, addr=None):
     if is_asm: deps += [content_stamp('m2c-src', [os.path.join(HERE, 'mips2c.py'), os.path.join(REPO, 'config', 'symbols.txt'),   # names -> argmask rows
                                                   os.path.join(PORT, 'src', 'game', 'wide_indirect.txt'),   # jalr sites -> mips_resolve_w (ABI audit class 2)
                                                   os.path.join(PORT, 'src', 'game', 'fret.txt')]),   # f32 returns (ABI audit section 11)
-                        ARGMASK_EFF, MAYDEF, NOSP, DEVIRT, INLINE, content_stamp('hot-ind', [HOTIND]), M2C_CFG]
+                        ARGMASK_EFF, MAYDEF, ARGMASK_FIXED_TXT, NOSP, DEVIRT, INLINE, content_stamp('hot-ind', [HOTIND]), M2C_CFG]
+        # MAYDEF (column 3) and ARGMASK_FIXED_TXT (this link's natives: mips2c NATNEW, docs/ABI_AUDIT.md section 43) are
+        # rewritten only on change: a unit re-translates in the link where the native set changes, not one link later
     elif is_mw: deps += [content_stamp('mwabi-src', [os.path.join(HERE, 'mwabi.py')])]   # vtable rows: per-unit slice key (vt_slice_changed), not the whole CSV
     deps += [rewrite_stamp()] + ([] if is_asm else [MWRET, content_stamp('common-h', [COMMON_WRAP])])   # rewrite.stamp hashes FLAGS: mips2c units too
     if not is_asm and os.path.basename(path) in INLINE_MEMCPY: deps.append(content_stamp('inline-memcpy', [INLINE_MEMCPY_TXT]))

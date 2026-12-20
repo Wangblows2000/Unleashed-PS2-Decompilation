@@ -410,7 +410,7 @@ test_mmi: tools/test_mmi.py tools/mips2c.py
 # Host test bundle (docs/TESTING.md): the host-side regression tests that need no emulator (translator rules, VU0/MMI,
 # VU1 runtime, SE bank, ADXF/inflate, VMU fs, M1V decoder, heap release, zram codec, EE scheduler, COLD.BIN pages).
 # Minutes, no game build (reads the converted assets and ~/Desktop/game). tools/gates.sh runs `make -k test-host`.
-TEST_HOST = test_vu0 test_mmi test_sebank test th-vu1rt th-vif1 th-mem th-vmu th-gdrom th-movie th-rules th-eesched th-gamefast th-lzp th-meshcull
+TEST_HOST = test_vu0 test_mmi test_sebank test th-vu1rt th-vif1 th-mem th-vmu th-gdrom th-movie th-rules th-eesched th-gamefast th-lzp th-meshcull th-csd-node
 test-host: $(TEST_HOST)
 th-vu1rt:
 	$(MAKE) -f tests/vu1/Makefile build-vu1/vu1_rt
@@ -461,6 +461,8 @@ test-host: th-drawsub
 th-csdfast:
 	sh tests/asm_c/test_csdfast.sh
 test-host: th-csdfast
+# CSD per-node transform native (src/game/asm_c/csd_node_0028A380.cpp) == the decomp units it folds into one
+th-csd-node: ; sh tests/asm_c/test_csd_node.sh
 # CRI DTR / SJ / server native exact replacements (src/platform/dc_cridtr.c) == the translated originals
 th-cridtr:
 	sh tests/asm_c/test_cridtr.sh
@@ -482,7 +484,7 @@ th-lzp:
 th-easybuild:
 	python3 tests/easybuild/test_easybuild.py
 test-host: th-easybuild
-.PHONY: test-host test_mmi th-vu1rt th-vif1 th-mem th-vmu th-gdrom th-movie th-rules th-eesched th-gamefast th-lzp th-meshcull th-easybuild
+.PHONY: test-host test_mmi th-vu1rt th-vif1 th-mem th-vmu th-gdrom th-movie th-rules th-eesched th-gamefast th-lzp th-meshcull th-easybuild th-csd-node
 
 # ---------------- reproducible GDI pipeline (all translation/conversion at build time) ----------------
 # make gdi   : extract -> convert assets -> translate+compile+link game code -> pack disc -> GDI -> validate

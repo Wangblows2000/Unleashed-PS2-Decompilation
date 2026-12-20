@@ -2462,7 +2462,8 @@ first). At the target: the callee's column 3 (ARGMASK_FIXED: its prototype; SDK 
 column 3, a vtable-slot call the slot row (members' column 3, forwarding included); FULL for any other computed call
 (the address-taken union is FULL too), a call out of the text or into the middle of a function. One least fixed
 point over the node liveness, column 3 and the slot rows. Column 4 `f` marks a row taken from ARGMASK_FIXED.
-Natives: gamelink writes this link's natives to build/game/argmask_fixed.txt before translating; mips2c gives a
+Natives: gamelink writes this link's natives to build/game/argmask_fixed.txt before translating (an asm unit's
+cache depends on it and on maydef.txt, so it re-translates in that link); mips2c (load_tables) gives a
 callee listed there whose may-def row lacks `f` (new in this link, column 3 from its MIPS body) every register
 (NATNEW, x_calluse). Natives never in ARGMASK_FIXED (no scalar prototype) keep the MIPS body's
 column 3, forwarding included: equivalent code reads what the original reads.
