@@ -237,8 +237,31 @@ if CXX and os.path.exists(PLUGIN):
         dis = subprocess.run([CXX.replace('g++', 'objdump'), '-d', o], capture_output=True, text=True).stdout
         # dynamic realignment of the local area: (sp + k) >> 4 << 4 via shlr2/shlr2/shll2/shll2
         check('plugin: aggregate locals realigned to 16', dis.count('shll2') >= 2 and dis.count('shlr2') >= 2, dis)
+        # 3c. hidden aggregate result slots: a discarded result (`mk(a);`) and a copied one (`t = mk(a)`, t addressable:
+        # no return-slot optimization) went to GCC's expand-time temporary at sp + k, 4-aligned only. b197p stg155 night
+        # boss: func_0038C3F0 discarded func_001FA2C0's matrix into sp+0, the callee's masked sq copy (func_005182E0,
+        # `ea & ~15`) overwrote its saved pr: FAULT pc = pr = 3F800000. Both now pass a realigned VAR_DECL slot.
+        open(os.path.join(tmp, 'rs.cpp'), 'w').write(
+            'struct M { float m[16]; };\nextern "C" M mk(int); extern "C" void use(M*);\n'
+            'extern "C" void f(int a) { mk(a); }\n'
+            'extern "C" void h(int a) { M t; use(&t); t = mk(a); use(&t); }\n')
+        r = subprocess.run([CXX, '-Os', '-m4-single', '-ml', '-w', '-fpcc-struct-return', '-fplugin=' + PLUGIN,
+                            '-fplugin-arg-mwret-rslot-stats', '-c', 'rs.cpp', '-o', 'rs.o'], capture_output=True, text=True, cwd=tmp)
+        dis = subprocess.run([CXX.replace('g++', 'objdump'), '-d', '--no-show-raw-insn', os.path.join(tmp, 'rs.o')],
+                             capture_output=True, text=True).stdout
+        check('plugin: discarded / copied aggregate results get an aligned return slot (no sp-direct r4)',
+              r.returncode == 0 and 'mwret-rslot: f mk discarded 64' in r.stderr and 'mwret-rslot: h mk copied 64' in r.stderr
+              and not re.search(r'mov\s+r15,r4', dis), (r.stderr.strip()[-300:], dis))
     finally:
         shutil.rmtree(tmp)
+# 3d. the whole class on a linked build (tools/audit/qalign.py): no direct call passes r15 + k as an argument that the
+# ORIGINAL callee reaches with lq / sq / lqc2 / sqc2 (b197p: exactly func_0038C3F0 -> func_001FA2C0 a0 sp+0)
+_elf = os.path.join(PORT, 'build', 'unleashed.elf'); _vpy = os.path.expanduser('~/src/venv/bin/python')
+if CXX and os.path.exists(_elf) and os.path.exists(_vpy) and os.path.exists(os.path.join(PORT, '..', '..', 'orig', 'SLUS_218.46')):
+    r = subprocess.run([_vpy, os.path.join(PORT, 'tools', 'audit', 'qalign.py'), _elf], capture_output=True, text=True)
+    check('qalign: no sp-direct argument reaches an original quadword access (linked build)', r.returncode == 0,
+          (r.stdout.splitlines()[:8], r.stderr.strip()[-300:]))
+else: print('info qalign: no linked build / venv / orig here, section 3d skipped')
 
 # 4. custom_delete classification on the original binary (Havok destructor vs global-delete destructor)
 ELF = os.path.expanduser('~/Desktop/game/SLUS_218.46')

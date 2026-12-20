@@ -183,6 +183,9 @@ static tree ee_walk(tree *tp, int *walk_sub, void *) {
 #include "cfg.h"
 #include "explow.h"
 #include "tm_p.h"
+#include "tree-cfg.h"
+#include "tree-into-ssa.h"
+#include "ssa.h"
 #include <vector>
 static bool sa_on = true, sa_stats = false;
 static void sa_stack_params(tree fn, std::vector<tree> &outp) {
@@ -423,6 +426,75 @@ struct lc_pass : gimple_opt_pass {
     opt_pass *clone() final override { return new lc_pass(m_ctxt); }
 };
 }
+/* Hidden aggregate result slots (docs/ABI_AUDIT.md section 12, 2026-12-20). mw_align only reaches VAR_DECLs; the
+ * result slot of a call returning an aggregate in memory is GCC's own expand-time stack temporary (assign_temp, type
+ * alignment, sp-relative) whenever the call has no LHS (result discarded) or no return-slot optimization (`x = f()`
+ * copies out of the temporary). MW gives that slot a 16-byte-aligned frame offset, and the result writers rely on
+ * it: SLUS 0x001FA2C0 (and its 0x001FA0F0-0x001FA500 / 0x001F8A30 siblings) build a matrix and copy it to the result
+ * with func_005182E0 (lq/sq: `ea & ~15`). In func_0038C3F0 (CScenarioPlay command 4, `func_001FA2C0(e->i20);`
+ * discarded) the slot was sp+0; at an sp = 8 (mod 16) the masked copy wrote 64 bytes 8 below it, over 0x1FA2C0's
+ * saved pr / r8: FAULT pc = pr = 3F800000 (identity matrix word) at the stg155 night boss load (b197p). Right before
+ * expand, every such call gets an aligned VAR_DECL as its return slot (RSO: the callee writes it directly), followed
+ * by `lhs = slot` when the result was used; locals made after PLUGIN_ALL_PASSES_START are aligned here too.
+ * -fplugin-arg-mwret-rslot-stats prints each rewritten call: mwret-rslot: FUNCTION CALLEE discarded|copied N */
+static bool rs_stats = false;
+static bool mw_rslot_type(tree t) {
+    return t && AGGREGATE_TYPE_P(t) && !TREE_ADDRESSABLE(t) && COMPLETE_TYPE_P(t) && int_size_in_bytes(t) >= 8;
+}
+static tree rs_slot(function *f, tree type) {
+    tree v = build_decl(UNKNOWN_LOCATION, VAR_DECL, create_tmp_var_name("mwrs"), type);
+    DECL_ARTIFICIAL(v) = 1; DECL_IGNORED_P(v) = 1; TREE_USED(v) = 1; DECL_CONTEXT(v) = current_function_decl;
+    TREE_ADDRESSABLE(v) = 1;   /* memory, never a pseudo: the callee gets its address */
+    DECL_SEEN_IN_BIND_EXPR_P(v) = 1;
+    add_local_decl(f, v);
+    mw_align(v);
+    return v;
+}
+namespace {
+const pass_data rs_data = { GIMPLE_PASS, "mwret-rslot", OPTGROUP_NONE, TV_NONE, PROP_cfg, 0, 0, 0, 0 };
+struct rs_pass : gimple_opt_pass {
+    rs_pass(gcc::context *c) : gimple_opt_pass(rs_data, c) {}
+    unsigned int execute(function *f) final override {
+        unsigned ix; tree var; bool vops = false;
+        FOR_EACH_LOCAL_DECL(f, ix, var) mw_align(var);
+        basic_block bb;
+        FOR_EACH_BB_FN(bb, f)
+            for (gimple_stmt_iterator gsi = gsi_start_bb(bb); !gsi_end_p(gsi); gsi_next(&gsi)) {
+                gcall *c = dyn_cast<gcall *>(gsi_stmt(gsi));
+                if (!c || gimple_call_internal_p(c)) continue;
+                tree rt = gimple_call_return_type(c), lhs = gimple_call_lhs(c);
+                if (!mw_rslot_type(rt) || !aggregate_value_p(rt, gimple_call_fntype(c))) continue;
+                if (lhs && gimple_call_return_slot_opt_p(c)) {   /* callee writes lhs itself */
+                    tree b = get_base_address(lhs);
+                    if (b && VAR_P(b) && !is_global_var(b)) mw_align(b);
+                    continue;
+                }
+                bool ends = stmt_ends_bb_p(c), noret = gimple_call_noreturn_p(c);
+                if (lhs && ends && !noret && !single_succ_p(bb)) {
+                    if (rs_stats) fprintf(stderr, "mwret-rslot: %s %s skipped (call ends a block)\n", function_name(f),
+                                          gimple_call_fndecl(c) ? IDENTIFIER_POINTER(DECL_ASSEMBLER_NAME(gimple_call_fndecl(c))) : "(indirect)");
+                    continue;
+                }
+                tree t = rs_slot(f, rt);
+                gimple_call_set_lhs(c, t);
+                gimple_call_set_return_slot_opt(c, true);
+                update_stmt(c);
+                if (lhs && !noret) {
+                    gassign *cp = gimple_build_assign(lhs, t);
+                    if (ends) gsi_insert_on_edge_immediate(single_succ_edge(bb), cp);
+                    else gsi_insert_after(&gsi, cp, GSI_SAME_STMT);
+                }
+                vops = true;
+                if (rs_stats) fprintf(stderr, "mwret-rslot: %s %s %s %ld\n", function_name(f),
+                                      gimple_call_fndecl(c) ? IDENTIFIER_POINTER(DECL_ASSEMBLER_NAME(gimple_call_fndecl(c))) : "(indirect)",
+                                      lhs ? "copied" : "discarded", (long)int_size_in_bytes(rt));
+            }
+        if (vops && gimple_in_ssa_p(f)) { mark_virtual_operands_for_renaming(f); return TODO_update_ssa_only_virtuals; }
+        return 0;
+    }
+    opt_pass *clone() final override { return new rs_pass(m_ctxt); }
+};
+}
 int plugin_init(struct plugin_name_args *info, struct plugin_gcc_version *ver) {
     if (!plugin_default_version_check(ver, &gcc_version)) return 1;
     for (int i = 0; i < info->argc; i++) {
@@ -431,6 +503,7 @@ int plugin_init(struct plugin_name_args *info, struct plugin_gcc_version *ver) {
         else if (!strcmp(info->argv[i].key, "eediv-nosat")) ee_sat = false;
         else if (!strcmp(info->argv[i].key, "no-stackarg")) sa_on = false;
         else if (!strcmp(info->argv[i].key, "stackarg-stats")) sa_stats = true;
+        else if (!strcmp(info->argv[i].key, "rslot-stats")) rs_stats = true;
     }
     if (ee_on) register_callback(info->base_name, PLUGIN_PRE_GENERICIZE, ee_pre_genericize, NULL);
     if (ee_on && ee_stats) register_callback(info->base_name, PLUGIN_FINISH, ee_finish, NULL);
@@ -443,6 +516,8 @@ int plugin_init(struct plugin_name_args *info, struct plugin_gcc_version *ver) {
     sh_callee_copies = targetm.calls.callee_copies; targetm.calls.callee_copies = mw_callee_copies;
     register_callback(info->base_name, PLUGIN_ALL_PASSES_START, mw_align_locals, NULL);
     register_callback(info->base_name, PLUGIN_FINISH_DECL, mw_align_decl, NULL);
+    static struct register_pass_info rs_rp = {new rs_pass(g), "optimized", 1, PASS_POS_INSERT_AFTER};   /* aligned result slots */
+    register_callback(info->base_name, PLUGIN_PASS_MANAGER_SETUP, NULL, &rs_rp);
     static struct register_pass_info lc_rp;   /* layout check (diagnostic only) */
     lc_rp.pass = new lc_pass(g); lc_rp.reference_pass_name = "optimized"; lc_rp.ref_pass_instance_number = 1;
     lc_rp.pos_op = PASS_POS_INSERT_AFTER;
