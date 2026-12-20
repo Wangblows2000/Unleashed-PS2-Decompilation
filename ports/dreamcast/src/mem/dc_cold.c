@@ -646,7 +646,7 @@ static uint32_t ph_idle(void) {                               /* a pinned .cold 
         if (!v) return 0;
         if (v < cold_lo || v >= cold_hi) continue;            /* an overlay's hot page */
         uint32_t pg = (v - cold_lo) / DC_VM_FRAME;
-        if (pg < sizeof l2_of && l2_of[pg] && !(pg < 32 && (l2_lent >> pg & 1u))) return v;
+        if (pg < l2_head && pg < 32 && l2_of[pg] == pg + 1 && !(l2_lent >> pg & 1u)) return v;   /* its head slot holds it */
     }
     return 0;
 }
@@ -668,7 +668,12 @@ static void play_hot(void) {
         if (!ok && (idle = ph_idle()) != 0 && idle != va) {  /* at the pin limit: trade with a page this stage does not run */
             dc_vm_pin(idle, 1, 0);
             ok = dc_vm_pin(va, 1, 1);
-            if (ok) ph_swaps++; else dc_vm_pin(idle, 1, 1);
+            if (!ok) dc_vm_pin(idle, 1, 1);
+            else {                                            /* its head slot is not lent later (l2_lend) and l2_reclaim does
+                                                               * not copy it back as a pinned page: the slot keeps the page */
+                ph_swaps++;
+                if (idle - cold_lo < 32u * DC_VM_FRAME) lend_pg &= ~(1u << ((idle - cold_lo) / DC_VM_FRAME));
+            }
         }
         if (!ok) break;
         ph_va[ph_n++] = va;
