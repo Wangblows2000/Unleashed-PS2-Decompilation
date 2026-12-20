@@ -41,6 +41,7 @@ typedef struct {
     uint32_t reg, parsed, hit, miss, stale, batches;
     uint32_t evict, compact, full, freed;            /* LRU evictions, pool compactions, registrations refused (every
                                                       * candidate recently used), packets dropped by a free */
+    uint32_t defer;                                   /* registrations of a refused packet turned away without a parse */
 } dc_nnmesh_stats_t;
 extern dc_nnmesh_stats_t dc_nnmesh_stats;
 

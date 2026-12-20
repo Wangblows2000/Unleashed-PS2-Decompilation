@@ -129,6 +129,17 @@ int main(void) {
     for (int pass = 0; pass < 3; pass++)
         for (int i = 0; i < NPK; i++) { dc_nnmesh_register(pk[i].w, pk[i].nwords); ran[pass] += run(i); }
     if (ran[0] < 80 || ran[1] < 80 || ran[2] < 80) FAIL("overload: only %u / %u / %u packets ran from the table", ran[0], ran[1], ran[2]);
+    /* the same too-large set for 8 more passes: the refused packets are turned away without a parse (one refusal
+     * with a parse per packet at most while the table stays full), and the table keeps serving its packets */
+    {
+        const uint32_t f0 = dc_nnmesh_stats.full, d0 = dc_nnmesh_stats.defer, p0 = dc_nnmesh_stats.parsed;
+        uint32_t r = 0;
+        for (int pass = 0; pass < 8; pass++) { r = 0; for (int i = 0; i < NPK; i++) { dc_nnmesh_register(pk[i].w, pk[i].nwords); r += run(i); } }
+        const uint32_t nf = dc_nnmesh_stats.full - f0, nd = dc_nnmesh_stats.defer - d0, np = dc_nnmesh_stats.parsed - p0;
+        printf("nnmesh_reg: 8 steady overload passes (%d registrations): %u parsed, %u refused with a parse, %u without; %u from the table\n",
+               8 * NPK, (unsigned)np, (unsigned)nf, (unsigned)nd, (unsigned)r);
+        if (nf + np > NPK / 4 || nd < NPK || r < 80) FAIL("steady overload: %u parses for refusals, %u accepted, %u turned away without, %u from the table", (unsigned)nf, (unsigned)np, (unsigned)nd, (unsigned)r);
+    }
     /* the set moves on: the old packets age past NM_HOT and make room (eviction, compaction) */
     uint32_t late = 0;
     for (int pass = 0; pass < 6; pass++) {

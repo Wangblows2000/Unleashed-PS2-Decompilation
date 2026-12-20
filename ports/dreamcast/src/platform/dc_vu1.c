@@ -1128,7 +1128,9 @@ static inline __attribute__((always_inline)) int sd_run(sd_m_t *const m, const u
 #endif
     return 1;
 }
+uint32_t dc_sd_try_calls;   /* the "nnmesh:" report (dc_nnmesh.c): match attempts a registered packet does not make */
 static __attribute__((noinline)) uint32_t sd_try(const uint32_t *p, const uint32_t *const e, sd_m_t *const m) {
+    DC_STAT(dc_sd_try_calls++);
     if (vif.mode | (e - p < 6) | !dc_vu1_prog_calls[m->s]) return 0;  /* first call: dc_vu1_run logs it */
     const uint32_t topm = vif.tops_cur | (uint32_t)(vif.mask != 0) << 31;
 #ifdef DC_VU1_SDCHK
