@@ -373,6 +373,12 @@ int main(int argc, char **argv) {
             lifetime();
             dc_gs_pvr_report();
             printf("PVRINL: ready\n");
+#ifdef INL_TIGHT   /* pvrtest_inl_tight.elf: the churn with VRAM nearly full (2 KiB blocks taken until INL_TIGHT bytes
+                    * are left): allocations go through the release steps of vram_alloc (eviction, parked VRAM,
+                    * mid-frame flush); same screen, no texture lost */
+            { unsigned nb = 0; while (pvr_mem_available() > INL_TIGHT + 4096u && pvr_mem_malloc(2048)) nb++;
+              printf("PVRINL: tight: %u blocks of 2 KiB taken, %u B free\n", nb, (unsigned)pvr_mem_available()); }
+#endif
         }
     }
     return 0;
