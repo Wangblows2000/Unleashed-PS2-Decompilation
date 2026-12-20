@@ -533,7 +533,7 @@ AFS_PLUGINS = --plugin $(A)/tools/pvrtex/afs_plugin.py --plugin src/aica/tools/a
 # AFS_FLAGS: --jobs N parallel entry compression (output identical for any N; entries cached in converted/afs_cache,
 # converted leaves in converted/leaf_cache). --leaf-share writes DCZ2 entries (reader in src/platform/cri_adxf_dc.c).
 # Leaves are shared by their bytes AFTER the plugins (PVN1 / substituted prompts), so a prompt never shares with a PS2
-# copy, and identical PVN1 leaves of different entries are stored once. Streams are zlib level 9 (the only encoder:
+# copy, and identical PVN1 leaves of different entries are stored once. Streams are LZ4-sequence DCZ3/DCZ4 (build_dc_afs.py) (the only encoder:
 # 7-Zip's DEFLATE was ~4-5% smaller but 19% slower to inflate on the SH-4, its many small blocks; build_dc_afs.py).
 AFS_FLAGS ?= --jobs 2 --leaf-share 65536
 # RAM rule (docs/PVR.md "RAM rule"): no stored AFS entry may be larger in RAM (inflated) than its PS2 original.
