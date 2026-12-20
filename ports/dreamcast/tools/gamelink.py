@@ -70,9 +70,12 @@ os.environ.setdefault('MIPS2C_TRACE', '1'); os.environ.setdefault('MIPS2C_ARGSP'
 M2C_CFG = os.path.join(PORT, 'build', 'game', 'mips2c_cfg.txt')
 XARGS_MAP = dict(re.findall(r'^#define (\w+) (\w+__gcc)\b', open(XARGS_H).read(), re.M))
 XARGS_NAMES = list(XARGS_MAP)   # func_X or the name a unit is linked under (ABI audit section 26)
-DECOMP_FLAGS = ['-fsanitize=unreachable', '-fsanitize-trap=unreachable', '-fno-weak', '-fno-lifetime-dse', '-fno-delete-null-pointer-checks']   # -fno-weak: decomp TUs redeclare same-named inline helpers/classes with file-specific bodies and
+DECOMP_FLAGS = ['-fsanitize=unreachable', '-fsanitize-trap=unreachable', '-fno-weak', '-fno-lifetime-dse', '-fno-delete-null-pointer-checks', '-fwrapv', '-fno-aggressive-loop-optimizations']   # -fno-weak: decomp TUs redeclare same-named inline helpers/classes with file-specific bodies and
 # layouts (e.g. 8 different inline inst() singletons); weak/COMDAT linkage merged them across files (0xD8640 wrote a mode id
 # into the TMainTask root list). Each TU keeps its own copy, as MW inlined them per function.   # decomp units only (see compile()); in rewrite.stamp
+# -fwrapv / -fno-aggressive-loop-optimizations (2026-12-20, same class: GCC exploiting UB MW never exploited): signed
+# overflow wraps as on the EE, and loops over the decomp's per-file padded arrays (often declared shorter than the
+# original object, e.g. [1] tails) keep every exit test instead of being bounded by the declared array length.
 # -fno-lifetime-dse: GCC treats an object's storage as dead before its constructor and after its destructor, so stores
 # made there are removed. MW keeps them and the game relies on them: Havok's class operator new writes
 # m_memSizeAndFlags into the block before the constructor (func_001FB590: `sh 0x14, 4(v0)` after func_00552A30; GCC
