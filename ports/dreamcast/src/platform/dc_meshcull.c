@@ -34,6 +34,7 @@
  * list (flags & 0xFF0000: func_0052F940), and any call that does not match the loop state (index, node, sub-object
  * flags, D_0089C894 / D_0089C888 of the enclosing draw). Skinned sub-objects (0x5233A0), instanced draws (0x533680)
  * and the palette variants of 0x52CA90 are not wrapped.
+ * Loop kinds in the report: 1 = 0x523640 / 0x5327C0 (reset 0x523900), 2 = 0x532C40 (reset 0x52BEB0).
  * Mesh-set spheres checked against every vertex of the disc's 8,362 .sno models: 37,797 rigid mesh sets, none outside
  * (tests/asm_c/meshcull_bounds.py).
  * The backend's depth fit sees fewer off-screen vertices (it can only get tighter). */
@@ -66,6 +67,30 @@
 #define MC_ABS_K 1.0e-4f
 
 struct dc_meshcull_stats { uint32_t tested, cull_near, cull_far, cull_side, nocam, nomatch; } dc_meshcull_st;
+
+/* ---- census of the mesh sets that stay (measurement for a native NN draw path: what the "plain" case would cover) ----
+ * Per class = (loop, vertex-list entry type, vertex-list flags, first VIF word of the prebuilt packet: STCYCL 3/1
+ * 0x01000103 = prelit streams, 4/4 = lit / skinned blocks): mesh sets passed on to material setup and the quadwords
+ * of their packets. Vertex list entry {type, p}; p -> {flags, qwc, packet, nmtx, palette}. The last slot takes the
+ * classes that do not fit. Read-only on game data; cumulative, printed by dc_meshcull_report. */
+#define MC_NCLASS 16
+struct dc_meshcull_class { uint32_t kind, type, flags, vif0, n, qwc; } dc_meshcull_census[MC_NCLASS];
+static inline int mc_ptr(uint32_t a) { return a >= 0x00100000u && a < 0x02000000u && !(a & 3u); }
+static void mc_census(uint32_t kind, uint32_t ve) {
+    const uint32_t type = MC_W(ve), p = MC_W(ve + 4);
+    uint32_t flags = ~0u, qwc = 0, vif0 = 0;
+    if (mc_ptr(p)) {
+        flags = MC_W(p); qwc = MC_W(p + 4);
+        const uint32_t pk = MC_W(p + 8);
+        if (mc_ptr(pk)) vif0 = MC_W(pk);
+    }
+    struct dc_meshcull_class *c = dc_meshcull_census;
+    for (int i = 0; i < MC_NCLASS - 1; i++, c++) {
+        if (!c->n) { c->kind = kind; c->type = type; c->flags = flags; c->vif0 = vif0; break; }
+        if (c->kind == kind && c->type == type && c->flags == flags && c->vif0 == vif0) break;
+    }
+    c->n++; c->qwc += qwc;
+}
 
 /* ---- camera: planes from the projection, cached on the words they come from ---- */
 #define MC_NKEY 24   /* the whole projection matrix, then the eight view words */
@@ -173,6 +198,9 @@ int dc_meshcull_test(uint32_t ms, uint32_t m) {
 /* ---- the loops ---- */
 static struct mc_ctx { uint32_t obj, sub, mtx, pal; } mc;   /* sub != 0: inside a wrapped loop; pal: mtx is a palette */
 
+/* which reset function the innermost loop calls: 0x523900 (1) or 0x52BEB0 (2); the other one passes through */
+static uint32_t mc_kind;
+
 /* the per-mesh reset call of the innermost wrapped loop, for a mesh set whose node is visible: 1 = cull it */
 static int mc_decide(uint32_t fl) {
     const uint32_t sub = mc.sub, obj = mc.obj, idx = MC_W(D_MSIDX);
@@ -183,8 +211,10 @@ static int mc_decide(uint32_t fl) {
     if (MC_W(ms + 0x10) != MC_W(D_NODE)) { dc_meshcull_st.nomatch++; return 0; }
     const uint32_t vi = MC_W(ms + 0x1C);
     if (vi >= MC_W(obj + 0x18)) { dc_meshcull_st.nomatch++; return 0; }
-    if (MC_W(MC_W(obj + 0x1C) + vi * 8u) & 0x00FF0000u) return 0;   /* primitive-list vertices: func_0052F940 */
+    const uint32_t ve = MC_W(obj + 0x1C) + vi * 8u;
+    if (MC_W(ve) & 0x00FF0000u) { mc_census(mc_kind, ve); return 0; }   /* primitive-list vertices: func_0052F940 */
     const int r = dc_meshcull_test(ms, mc.pal ? mc.mtx + (MC_W(ms + 0x14) << 6) : mc.mtx);
+    if (r <= 0) mc_census(mc_kind, ve);
     if (r < 0) { dc_meshcull_st.nocam++; return 0; }
     dc_meshcull_st.tested++;
     if (r == 1) dc_meshcull_st.cull_near++;
@@ -200,8 +230,6 @@ uint32_t __real_func_00532C40(MC_ARGS) __attribute__((weak));
 uint32_t __real_func_00523900(uint32_t st, uint32_t fl) __attribute__((weak));
 uint32_t __real_func_0052BEB0(uint32_t st, uint32_t fl) __attribute__((weak));
 
-/* which reset function the innermost loop calls: 0x523900 (1) or 0x52BEB0 (2); the other one passes through */
-static uint32_t mc_kind;
 
 #define MC_LOOP(name, kind_, pal_) \
 uint32_t __wrap_##name(MC_ARGS) { \
@@ -229,4 +257,12 @@ void dc_meshcull_report(void) {   /* PROF windows, after the "gamecut:" line (sr
     printf("meshcull: %lu mesh sets tested, culled %lu near, %lu far, %lu side; not tested: %lu no camera, %lu loop "
            "state mismatch\n", (unsigned long)s->tested, (unsigned long)s->cull_near, (unsigned long)s->cull_far,
            (unsigned long)s->cull_side, (unsigned long)s->nocam, (unsigned long)s->nomatch);
+    for (int i = 0; i < MC_NCLASS; i++) {
+        const struct dc_meshcull_class *c = &dc_meshcull_census[i];
+        if (!c->n) continue;
+        if (i == MC_NCLASS - 1) printf("meshcull: kept, other classes: %lu mesh sets, %lu qw\n", (unsigned long)c->n, (unsigned long)c->qwc);
+        else printf("meshcull: kept class loop %lu type %08lx flags %08lx vif %08lx: %lu mesh sets, %lu qw\n",
+                    (unsigned long)c->kind, (unsigned long)c->type, (unsigned long)c->flags, (unsigned long)c->vif0,
+                    (unsigned long)c->n, (unsigned long)c->qwc);
+    }
 }
