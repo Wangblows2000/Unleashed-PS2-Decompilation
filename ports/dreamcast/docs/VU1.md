@@ -1676,6 +1676,33 @@ nor dual issue.
   no difference.
 - Not tried: MOVCA.L / PREF block copies (no cache model in flycast: a hardware-only measurement).
 
+### sd_try hit path and the per-batch calls of sd_prelit (2026-12-20, ws-mem; exact)
+- Cycle model: tests/vu1/fcost.py over the P memo hit path of `sd_try` (handler excluded): 322 cycles, 262
+  instructions, 13 blocks -> 291 cycles, 8 blocks: `sd_memo_p` one branch (a short packet and the second stage after a
+  failed first one read a block of zeros), `sd_run` one branch before the handler (pending tail | FPSCR not the VU
+  mode) and one after (declined | FPSCR to restore), the shape S hint looked at only after a P memo miss. Still C: the
+  rest is instruction count (299, with spills), which only an assembly version would cut.
+- dc_sd.c: `dc_vu1n_sd_guess` / `dc_vu1n_sd_offc` / `dc_vu1n_sd_done` inline (`sd_guess` / `sd_offc` / `sd_done`, the
+  same statements on dc_vu1_native.c's variables through three aliases there): 77 model cycles in the callees per
+  taken batch plus their call blocks.
+- Checks: host sdtest / sdtest_ta (7 corpora), nntest, SDCHK 0 differing (dr 88,747, corpus 21,766, corpus_nc 17,213),
+  walkeq identical but the memo counter line (shape S programs now count a P memo miss first); sdviewta hashes equal to
+  the tree before both changes: dr 05aaa055, corpus 3676f8f6, corpus_nc 63b5b7a5, corpus_turn af814e9d.
+- Measured (sdviewta asm ns/v, before -> sd_try -> both): dr 3845 -> 3796 -> 3736 (-0.60 us per batch); corpus 2264 ->
+  2243, corpus_nc 2511 -> 2497, corpus_turn 1781 -> 1754 (both changes).
+
+### sd_c7a466da: where its time is, and a behind-loop variant not kept (2026-12-20, ws-mem)
+- b190p per-PC samples of sd_c7a466da (214 in the 10 s window, sd_prelit inlined; attribution is one block late): the w
+  pass of every vertex 26 %, the all-behind test and near-plane decisions on those w 13 %, the entry (counters, shape
+  checks, guesses, VF16 select, sk generation, guard-band constants) about 30 %, the rest spread over the tag copy, the
+  pass-2 argument block, the decision code and the tail. The per-batch calls (guess / offc / done) are inline since
+  dec045be; what dominates is per-vertex arithmetic done twice for a drawn batch (w here, then the pass's own clip w).
+- Tried: the all-behind test two vertices per iteration without the per-vertex branch (same predicate on the same
+  values). Exact (sdtest / sdtest_ta, nntest, sdviewta hashes) and no gain: dr 3736 -> 3730 ns/v, corpus_turn 1754 ->
+  1752. Not kept.
+- Not done: one pass that computes w and the clip-space values once and writes the packet only when every w is inside
+  (the w pass folded into dc_sd_p2_*): that is the kernels' assembly, outside this workstream's files.
+
 ### Chain-level VIF1 entry: measured, not kept; walker tests and the native-mesh hooks (2026-12-20, ws-mem)
 - Tests: `make -f tests/vu1/sd.mk walkeq [WALK_REF=<commit>]` (host, tests/dma/walk_eq.c): the work tree's dc_ps2hw.c +
   dc_vu1.c + kernels + dc_sd.c against another commit's, the 7 corpora as random-form source chains through dc_hw_w32
