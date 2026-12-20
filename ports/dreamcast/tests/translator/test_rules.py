@@ -179,7 +179,21 @@ if CXX:
             return '__builtin_unreachable' in open(o + '.t').read()
         check('baseline: GCC marks the missing-return path unreachable', unreachable([]))
         check('DECOMP_FLAGS: missing-return path kept (no __builtin_unreachable)', not unreachable(gamelink.DECOMP_FLAGS))
-        # same-named inline function with different bodies in two TUs: must stay TU-local (not weak/COMDAT-merged)
+        # stores into an object's storage before its constructor (class operator new: Havok m_memSizeAndFlags) and a null
+        # test after a dereference must survive (-fno-lifetime-dse, -fno-delete-null-pointer-checks: MW semantics)
+        open(os.path.join(tmp, 'lt.cpp'), 'w').write(
+            'extern "C" void* al(unsigned); extern "C" void g(void*);\n'
+            'struct B { B() {} unsigned short size; short ref; int m8;\n'
+            '  static void* operator new(unsigned n) { void* p = al(n); ((unsigned short*)p)[0] = 0x1234; return p; } };\n'
+            'struct D : B { D() { ref = 1; m8 = 0; } };\n'
+            'extern "C" void* mk() { return new D; }\n'
+            'extern "C" int nz(int* p) { int v = *p; if (!p) g(p); return v; }\n')
+        def lt(extra):
+            subprocess.run([CXX, '-Os', '-m4-single', '-ml', '-w', '-fno-strict-aliasing', '-fno-store-merging', '-fdump-tree-optimized=' + o + '.lt'] + extra + ['-c', 'lt.cpp', '-o', 'lt.o'], check=True, cwd=tmp)
+            t = open(o + '.lt').read(); return '4660' in t, 'g (' in t
+        base_, dec_ = lt([]), lt(gamelink.DECOMP_FLAGS)
+        check('baseline: GCC drops the pre-constructor store of operator new and the null test after a dereference', base_ == (False, False), base_)
+        check('DECOMP_FLAGS: pre-constructor store kept (-fno-lifetime-dse), null test kept (-fno-delete-null-pointer-checks)', dec_ == (True, True), dec_)
         for nm_, body in (('a', 'struct I { int p[10]; int f; }; extern "C" I X; inline I* inst() { return &X; } extern "C" int fa() { return inst()->f; }'),
                           ('b', 'struct I { int p[12]; int f; }; extern "C" I Y; inline I* inst() { return &Y; } extern "C" int fb() { return inst()->f; }')):
             open(os.path.join(tmp, nm_ + '.cpp'), 'w').write(body)
