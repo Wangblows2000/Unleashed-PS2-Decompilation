@@ -47,6 +47,17 @@ python3 tests/stage/sweep_table.py build-sweep/runs    # the table below
 
 ### Findings (newest first; each reported to main when found)
 
+- b199p stg043 0x1A / stg045 0x1C: FAULT at load (MActionSonic state 2): pc func_00115810+0x2A pr func_000EB260+0x8A, tea
+  0x01FC00x0; func_00115810 parses entry 1 of entry 5 of the stage archive as a 0xA0-record table, gets a nested
+  `one.` (havok plane_collision) container, count word "plan" -> runs off memory. **Original data, unreachable: skipped.**
+  (a) bytes: original AFS vs the b199p GDI's ONEPS2.AFS (decoded DCZ3/DCZ4) for ids 3096 and 3109-3112 (stg044/045
+  archives, set_stage045, gimmick, havok_A): identical .one structure (entry count, order, names, nesting); every
+  leaf byte-identical except the converted .svr / .nep / .dat textures (scratch tool: afscmp.py + onecmp.py).
+  (b) reachability: set_stage043 / 045 hold 8 empty 16-byte area sets (128 B, no objects, no goal; same for
+  stg072 / stg112), no missionNNN sets (every reachable act has some), no chip-talk file; sce_list.nut stage kinds per
+  area are DAY_ACT1 / DAY_ACT2 (+ missions) / NIG_ACT_A..D / BOSS / entrance, and the day BOSS (x5, BOSS/DAY.AIX) exists
+  for MYK / EUC / SEA / EGB only (stg045 would be a Chun-nan day boss; it reuses stg041 models).
+
 - b197p, stage teardown (mode 4 -> 4 request; the same MActionSonic teardown as every stage exit):
   - stg033 0x14 exit: HANG, main 93 % in ~CPhantomUnit (CPhantomUnit_Destruct_001FBA10) `while (r->h6 > 0) rel(r)` with
     `r->h4 == 0` (rel never decrements): a phantom ref object with memSizeAndFlags 0 (freed / overwritten / never set).
