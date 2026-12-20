@@ -2014,8 +2014,12 @@ and the Makefile has `GAME_WRAPS += func_00523060 func_0052CF60`.
   on behind a call through a register): 545 cycles in 24 blocks -> 377 in 12.  One branch for the entry / size / tag /
   cached-constant checks, one test for nk and the frame's constants (ncf_refresh out of line), the F clamp of the
   lazy tail left to nc_tail_run (nct.fq, fa, fb: no clamp branches per batch).  Same output: sdviewta hashes as
-  above; asm ns/v dr 4553 -> 4492, dr_bf 4764 -> 4703.  Left: its four calls (dc_vu1n_fuse_k, gs_pvr_vu_fuse,
-  gs_pvr_vu_fuse_done, dc_vu1n_fuse_end: 8 of the 12 blocks end or start at one).
+  above; asm ns/v dr 4553 -> 4492, dr_bf 4764 -> 4703.
+- Its four calls are two: dc_vu1n_fuse_begin (dc_vu1n_fuse_k's checks, gs_pvr_vu_fuse as its tail call; the batch's k
+  is dc_vu1n_fuse_kp) and dc_vu1n_fuse_finish (gs_pvr_vu_fuse_done, then dc_vu1n_fuse_end's body); the tag and the last
+  vertex's GIF words are written before the join is decided (not joined: nc_batch writes them again).  gs_pvr.c
+  unchanged.  dc_vu1n_sd_ncf 377 -> 357 cycles, 12 -> 9 blocks.  Left: gs_pvr_vu_fuse_done as a call (an inline fast
+  path needs gs_pvr.c's batch state in a header: asked of ws-gs).
 - Not done: dc_sd_match_p (201 of its 305 instructions are EX, which do not pair with each other: fewer calls or fewer
   checks, not scheduling); vu1n_ta_iv_s (already paired); the other VU1N_P3 variants.
 ## Size
