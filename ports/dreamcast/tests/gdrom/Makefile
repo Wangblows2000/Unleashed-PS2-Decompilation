@@ -62,6 +62,7 @@ hostab: $(B)/host_afs_ab $(B)/host_rf $(B)/afs_equiv $(B)/host_lzs_spans $(B)/ho
 	$(B)/host_lzs_spans $(NEW)
 	$(B)/host_afs_ab $(REF) $(NEW) | grep -v '^ADXF:'
 	$(B)/host_rf $(NEW) | grep -v '^ADXF:'
+	$(B)/host_rf $(NEW) 3 0 | grep -v '^ADXF:'
 	$(B)/host_loadcount $(NEW) | grep -v '^ADXF:'
 $(B)/host_lzs_spans: tests/gdrom/host_lzs_spans.c src/platform/dc_lzs.c src/platform/dc_lzs.h
 	@mkdir -p $(B)

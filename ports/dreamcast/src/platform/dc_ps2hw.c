@@ -23,6 +23,8 @@ void dc_ps2k_dmac_complete(int channel);
 #include "dc_gs_pvr.h"
 #include "dc_vu1.h"
 #include "dc_vumem.h"
+#include "dc_nnmesh.h"
+#pragma weak dc_nnmesh_run          /* with dc_nnmesh_lookup (weak): builds without the registry link */
 
 /* EE register page 0x10000000..0x1000FFFF. Only the 256-byte blocks that hold registers are backed (EE register map:
  * timers 0x0000/0x0800/0x1000/0x1800, IPU 0x2000, GIF 0x3000, VIF0 0x3800-0x39FF, VIF1 0x3C00-0x3DFF, FIFOs
@@ -238,7 +240,11 @@ static const void *dma_ptr(uint32_t addr) {
 static inline __attribute__((always_inline)) void vif1_packet(const uint32_t *w, uint32_t nwords) {
     vif_state_t *s = &vifs[1];
     if (__builtin_expect(!(s->direct | s->need) && vu1_ready, 1)) {
-        const uint32_t k = dc_vu1_vif1_run(w, nwords, st.vif, &st.vif_bytes_unpack, &st.mpg_bytes, &s->cl, &s->wl);
+        /* dc_nnmesh.h hook A: a registered mesh packet runs from its batch table (the same arguments and result;
+         * no registry linked or no entry: the code run as before) */
+        const dc_nnmesh_t *const nm = dc_nnmesh_lookup ? dc_nnmesh_lookup(w, nwords) : 0;
+        const uint32_t k = nm ? dc_nnmesh_run(nm, w, nwords, st.vif, &st.vif_bytes_unpack, &st.mpg_bytes, &s->cl, &s->wl)
+                              : dc_vu1_vif1_run(w, nwords, st.vif, &st.vif_bytes_unpack, &st.mpg_bytes, &s->cl, &s->wl);
         if (k < nwords) vif_stream(1, w + k, nwords - k, 1);
         return;
     }
@@ -298,9 +304,24 @@ static inline __attribute__((always_inline)) void dma_chain(const int ch) {
         const uint32_t *tag = (const uint32_t *)dma_ptr(tadr);
         uint32_t qwc = tag[0] & 0xFFFF, id = (tag[0] >> 28) & 7, irq = tag[0] >> 31, addr = tag[1];
         DC_STAT(st.tags++; st.tag_id[id]++);   /* report counters only (dc_ps2hw_report); the tag loop runs ~3,400 times a frame */
-        if (ch < 2 && tte) { if (ch) vif1_tag(tag); else vif_stream(0, tag + 2, 2, 0); }   /* VIF receives the tag's
-                                                                                          * upper 64 bits as VIFcodes */
         uint32_t next = tadr + 16;
+        if (ch == 1 && tte) {
+            /* the game's most frequent tag (63 % in DR): ref / refs, a count-only code + DIRECT / DIRECTHL n >= QWC > 0 in
+             * the normal state: vif1_tag + dma_data + vif1_data for it in one test -- the code counters, DIRECT owed n,
+             * the packet to the GIF in place, n - QWC still owed */
+            vif_state_t *const s = &vifs[1];
+            const uint32_t c0 = tag[2], c1 = tag[3], n = ((c1 - 1) & 0xFFFF) + 1;          /* DIRECT 0 = 65536 qwords */
+            if (__builtin_expect(((id - 3) < 2) & ((c1 & 0x7E000000u) == 0x50000000u) & vif1_count_only((c0 >> 24) & 0x7F)
+                                 & !(s->direct | s->need) & (vu1_ready != 0) & (qwc != 0) & (n >= qwc), 1)) {
+                DC_STAT(st.vif[(c0 >> 24) & 0x7F]++; st.vif[(c1 >> 24) & 0x7F]++; st.bytes[1] += qwc * 16; st.direct_qw += qwc);
+                dc_gs_gif_stream((const uint64_t *)dma_ptr(addr), qwc);
+                s->direct = n - qwc;
+                tadr = next;
+                if (irq && (chcr & 0x80)) goto done;
+                continue;
+            }
+            vif1_tag(tag);
+        } else if (ch == 0 && tte) vif_stream(0, tag + 2, 2, 0);    /* VIF receives the tag's upper 64 bits as VIFcodes */
         switch (id) {
         case 0: dma_data(ch, addr, qwc); goto done;                                  /* refe */
         case 1: dma_data(ch, next, qwc); tadr = next + qwc * 16; break;              /* cnt */
@@ -317,6 +338,23 @@ done:
     R10(base + 0x30) = tadr;
 }
 static __attribute__((noinline)) void dma_run(int ch) { if (ch == 1) dma_chain(1); else dma_chain(ch); }
+
+/* ---------------- transfer serial ---------------- */
+/* dc_dma_chain_serial identifies one uninterrupted run of GIF / VIF consumer work.  It is incremented
+ *  - here, before every transfer the game starts: a DMA channel start (D0 / D1 / D2 CHCR.STR, i.e. once per kick, before
+ *    the first tag is read) and every GIF / VIF FIFO qword write (dc_hw_w128);
+ *  - by the INTC dispatcher thread before every pass that may run game handlers (dc_ps2k_intc.c intc_thread: vblank,
+ *    DMAC, SBUS, alarm and posted calls; the only context that runs game code while an EE thread is inside native code);
+ *  - when the EE CPU token changes hands (dc_ps2k_thread.c: another EE thread starts to run game code, which happens
+ *    inside a kick only while the kicking thread is blocked in a native wait).
+ * Guarantee: two consumer calls (dc_gs_gif_stream, dc_vu1_vif1_run, XGKICK) that read the same value belong to the
+ * same kick or FIFO write of the same EE thread, and between them no translated game code has run on any thread: EE
+ * memory was written, if at all, only by native port code.  NOT covered: native writers of EE memory on other KOS
+ * threads (the IOP service thread, GD-ROM reads, CRI decoders filling buffers the game handed them) and the VU1 / GS
+ * consumers themselves; a buffer one of those is filling while the same chain transfers it is the game's own race.
+ * The value only grows (wraps after 2^32); increments from the three contexts may coalesce, they never cancel.
+ * A reader latches it before its check and compares for equality only. */
+volatile uint32_t dc_dma_chain_serial;
 
 /* ---------------- register access ---------------- */
 static uint32_t ps2_timer_count(int t) {
@@ -358,6 +396,7 @@ void dc_hw_w32(uint32_t a, uint64_t v64) {
     R10(a) = v;
     if ((o == 0x8000 || o == 0x9000 || o == 0xA000) && (v & 0x100)) {   /* VIF0 / VIF1 / GIF channel start */
         int ch = (o >> 12) - 8;
+        dc_dma_chain_serial++;
         dma_run(ch);
         R10(a) &= ~0x100u;               /* transfer complete */
         R10(0x1000E010u) |= 1u << ch;    /* D_STAT.CIS */
@@ -375,8 +414,9 @@ void dc_hw_w64(uint32_t a, uint64_t v) {
     dc_hw_w32(a, v); dc_hw_w32(a + 4, v >> 32);
 }
 void dc_hw_w128(uint32_t a, uint64_t lo, uint64_t hi) {
-    if (a == 0x10006000u) { uint64_t q[2] = { lo, hi }; dc_gif_stream(q, 1); return; }        /* GIF FIFO (PATH3 by CPU) */
+    if (a == 0x10006000u) { uint64_t q[2] = { lo, hi }; dc_dma_chain_serial++; dc_gif_stream(q, 1); return; }   /* GIF FIFO (PATH3 by CPU) */
     if (a == 0x10005000u || a == 0x10004000u) {                                                /* VIF1 / VIF0 FIFO */
+        dc_dma_chain_serial++;
         uint32_t q[4] __attribute__((aligned(16))) = { (uint32_t)lo, (uint32_t)(lo >> 32), (uint32_t)hi, (uint32_t)(hi >> 32) };
         vif_stream(a == 0x10005000u, q, 4, 0); return;
     }

@@ -152,6 +152,10 @@ int dc_fskip_flip(void) {                /* 1: the frame that just ended was ski
         if (was) fs_ts = fs_ts ? (fs_ts * 7 + dt) / 8 : dt; else fs_td = fs_td ? (fs_td * 7 + dt) / 8 : dt;
     }
     fs_t0 = t;
+    if (dc_prof_stk_report) {            /* PROF builds: update counter for tools/prof/bench.py (u = game updates since boot; the tool rebases to the countdown end) */
+        static uint32_t bu;
+        if (++bu % 60 == 0) printf("BENCH u=%u t=%u fs=%u\n", (unsigned)bu, (unsigned)(t / 1000), (unsigned)fs_n);
+    }
     if (++fs_phase >= fs_n) {            /* new cycle: draw this frame, pick N for the cycle */
         fs_phase = 0;
         const int m = dc_fskip_mode;

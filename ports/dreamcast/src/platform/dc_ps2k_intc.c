@@ -227,6 +227,7 @@ static void fire_timers(void) {
 
 extern volatile uint32_t dc_mips_argsp;   /* dc_mips_rt.c: translated caller's sp, published before each call */
 extern volatile uint32_t dc_wide_hi[4];   /* wide_ind.c: upper argument halves published by mips_resolve_w */
+extern volatile uint32_t dc_dma_chain_serial __attribute__((weak));   /* dc_ps2hw.c "transfer serial" */
 static void *intc_thread(void *p) {
     (void)p;
     dc_vm_tcg_self();
@@ -235,6 +236,7 @@ static void *intc_thread(void *p) {
          * a translated caller's `dc_mips_argsp = sp` and the callee's entry copy of its stack args. Handlers run
          * translated code that republishes dc_mips_argsp, so it is saved here and restored before blocking:
          * the preempted thread resumes with its own value (as EE interrupt entry/exit preserves the CPU state). */
+        if (&dc_dma_chain_serial) dc_dma_chain_serial++;   /* dc_ps2hw.c: game handlers may run in this pass */
         uint32_t saved_argsp = dc_mips_argsp;
         uint32_t saved_hi[4] = {dc_wide_hi[0], dc_wide_hi[1], dc_wide_hi[2], dc_wide_hi[3]};   /* same for mips_resolve_w */
         process();
