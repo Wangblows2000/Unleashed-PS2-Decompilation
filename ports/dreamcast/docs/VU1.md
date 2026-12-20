@@ -2042,6 +2042,10 @@ and the Makefile has `GAME_WRAPS += func_00523060 func_0052CF60`.
     3017 of the 6000 batches through PI0 and the caller's F word, 0 differing.
   - Left, exact but not done: the input copy written lazily (needs a flush at the end of a VIF1 transfer: the streams
     are game memory), a fogless variant, the wrapper in assembly (5 of its 8 blocks are call or result boundaries).
+  - dc_vu1n_sd_ncf after the kernel without a branch (the F word selected by the fogmask, the depth range written to
+    k when npos else to a scratch: each branch was a flycast block), its float copies as words (MOV.L takes a
+    displacement, FMOV none), the tag at TOP+112 and k->ndraw stored with the header before the kernel (it writes
+    [TOP+2, TOP+2+3n) only): fcost on the taken path 381 -> 332 cycles, 10 -> 7 blocks (2026-12-20, ws-kern).
 - sd_c7a466da / sd_d8dd38e2 (dc_sd.c sd_prelit inlined; b196p late DR 2.1 %): sd_fast, the compact path alone (no
   guess, direct TA on, strip NLOOP n >= 3, no cached constant under the packet, VF16's guard-band words equal to the
   last batch's that passed gb_ok in K[29 31 33]); every check accumulated without a branch (an asm barrier per term:
@@ -2051,6 +2055,26 @@ and the Makefile has `GAME_WRAPS += func_00523060 func_0052CF60`.
   blocks, 321 memory operations -> 484, 15, 219.  sdviewta hashes unchanged (dr 05aaa055, corpus 3676f8f6, corpus_nc
   63b5b7a5, dr_bf d871c621, corpus_em 284c98f6), asm == C 0, sd-off 0; asm ns/v dr 3968, corpus 2295, corpus_nc 2656,
   dr_bf 4179, corpus_em 3093.  meshview_0ds corpus_nc / dr 0 differing.
+- tests/vu1/pairsched.py: regions may hold nested `.if` / `.else` on macro arguments (`== != < >` too) and macro
+  invocations (expanded; no labels): every argument combination is scheduled whole and emitted under `.if` per argument;
+  an argument whose invocations give values other than 0 / 1 (VU1N_P2S skin 1 / 2) takes those values; FSCHG is a
+  barrier like FRCHG.  Existing regions regenerate byte for byte.  fcost.py follows BRAF through its MOV.W offset.
+- SD_P2V (dc_sd_p2_PIv / Pv / PI / P): X(k) + F(k - 1) of the loop, the prologue's X(0) and the last F as regions:
+  loop 89 -> 83 / 81 / 82 / 79 slots (PIv / Pv / PI / P), fcost per vertex 104 -> 98, 104 -> 96, 98 -> 98, 98 -> 95.
+- batch_k (dc_vu1n_sd_skin, dc_vu1n_sd_lit, the per-code batches): the checks as one branch (asm barrier per term, kc
+  rebuilt only when stale and the rest passed), the cull history in a static block (bk_h, lib_path's h0) and copied as
+  words into pass 2's arguments and back to VF16 / VF28 / VF29 / Q / I (MOV.L takes a displacement; FMOV none: gcc had
+  spilled the addresses), the skin records and pass 2's arguments static (a VLA forced a frame pointer), the last
+  vertex's skin out of line (bk_hist2 / 1), the cull history read from pass 2's block.  SKIN pass 1 (bone row pointers
+  and the wrap check, 33 cycles per vertex in C) moved into vu1n_p2_S2 / S1 (P2SLA: vertex k + 1's rows computed in
+  X(k), integer work beside the skin's FE operations; vertex 0 and the last by C; 0x4000 returned when a row wraps:
+  declined as lib_path's TOP > 528 decline, after the tag store); the library path recomputes every record.  P2S loop
+  and prologue as pairsched regions: S2 154 -> 152 slots with P2SLA (169 -> 168 fcost cycles per vertex), S1 119 -> 112
+  (134 -> 128); per call +8 / +5 (the stack constants).  dc_vu1n_sd_skin per batch (fcost, taken path, callees not
+  counted): ~950 + 33 per vertex -> 715 + bk_hist2 122.  kdiff p2s (its batches' bones in a VU memory image; rows > 1020
+  for vertices >= 1 now and then): 5000 batches, 0 mismatching (1995 guard-band exits, 649 wrapping-bone declines);
+  ns per vertex S1 689 -> 655, S2 864 -> 857, per call S1 679 -> 887, S2 686 -> 791 (the caller's 33 cycles per vertex
+  gone instead).
 - Not done: dc_sd_match_p (201 of its 305 instructions are EX, which do not pair with each other: fewer calls or fewer
   checks, not scheduling); vu1n_ta_iv_s (already paired); the other VU1N_P3 variants.
 ## Size
