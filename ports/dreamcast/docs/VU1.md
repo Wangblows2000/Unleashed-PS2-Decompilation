@@ -1684,6 +1684,24 @@ nor dual issue.
   0x5339B0 carry. Counting wraps of func_005239A0 / func_0052CA90 / func_005339B0 (calls, mesh sets of their objects;
   `meshcull: other object draws` line; `GAME_WRAPS += func_005239A0 func_0052CA90 func_005339B0`, inert without)
   decide it at the next PROF run.
+- b194p DR (cumulative at the last window): 58,465 tested, culled 3,378 near, 0 far, 1,144 side; one-matrix object
+  draws 8,174, skipped whole 5,588. Kept: loop 2 flags 0xA 32,079 sets / 10.84 M qw; loop 1 0xA 7,380 / 0.97 M, 0x9
+  1,011 / 0.14 M, 0x5 13,473 / 0.84 M. Other object draws: 0x5239A0 4,242 calls / 27,228 sets of their objects,
+  0x52CA90 1,598 / 2,866, 0x5339B0 261 / 261.
+  - 0x5239A0 is not without a cull: its rigid sub-objects go through 0x523640, which is loop 1 above (21,864 kept
+    sets). What it draws uncut is its skinned sub-objects (0x5233A0). Those cannot take this cull: a skinned set's
+    sphere holds its vertices in the bind pose only (checked on the disc), and animated vertices follow several
+    bones, so no one matrix carries the sphere. The report now splits the counts (sets in skinned sub-objects).
+    Exact route (lead, not built): a skinned vertex is a convex combination of its bind-pose position under each
+    influencing palette matrix, so a set whose bind-pose sphere lies outside the SAME frustum plane under every such
+    matrix is outside it. Bones = the vertex list's palette index list {nmtx, mtxpal}. To check first: weights
+    non-negative with sum 1 in the packets, and that the sphere is in the space the palette matrices map from.
+  - Far: the far used was 6000.0 = the cull far word D_0089C790 (func_005290F0, x DC_GFX_FAR_SCALE). "projection far
+    0.0" in that line was the last camera BUILT, not necessarily the one drawn with, and it only means the z row of
+    D_0089C6E0 was not func_00521160's (checked: the translated 0x521160 gives m10 = -n / (f - n), m14 = -f n /
+    (f - n) as assumed; near 0.3 far 6000 -> -5.00025e-05, -0.300015). The far test then uses the cull far word alone.
+    The line is now `last usable camera` with m10 / m14 and the depth the kept sets reach (largest centre depth and
+    largest nearest-point depth), which says how close DR's drawn sets come to the far plane.
 - Prepared for 0x52CA90: its rigid loop func_0052C660 (palette, reset 0x52BEB0, same loop state) is wrapped like
   0x523640 (`GAME_WRAPS += func_0052C660`, inert without; th-meshcull runs it with the other three loops, wrapped ==
   original with the culled nodes hidden). Its skinned loop 0x52C2E0 stays.
