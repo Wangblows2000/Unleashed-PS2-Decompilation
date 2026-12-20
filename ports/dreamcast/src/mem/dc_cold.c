@@ -815,6 +815,18 @@ static void *rate_reporter(void *a) {
             l2_nv_min = l2_nv_max = l2_nv;
             last = n;
         }
+        {   /* UTLB-miss split of the same 2 s: resident code-page refills (C handler) vs page-ins (frame fills) vs ANON
+             * refills (vector + C) and DIRECT refills; flushes = dc_vm tlb_gen steps (each drops every dynamic entry) */
+            static uint32_t lr, la, ld, lg, lp;
+            uint32_t cr = dc_vm_stats.miss_paged_resident, ca = dc_vm_stats.miss_anon, cd = dc_vm_stats.miss_direct, cg = dc_vm_tlb_gen();
+            if (cr != lr || cg != lg || n != lp) {
+                uint32_t ms = (uint32_t)(t1 - t0) ? (uint32_t)(t1 - t0) : 1;
+                printf("cold: tlb %lu ms: code refills %lu, page-ins %lu, anon refills %lu, direct %lu, flushes %lu%s\n", (unsigned long)ms,
+                       (unsigned long)(cr - lr), (unsigned long)(n - lp), (unsigned long)(ca - la), (unsigned long)(cd - ld), (unsigned long)(cg - lg),
+                       play_on ? " (play)" : "");
+                lr = cr; la = ca; ld = cd; lg = cg; lp = n;
+            }
+        }
 #endif
 #ifndef DC_NOSTATS
         t0 = t1;
