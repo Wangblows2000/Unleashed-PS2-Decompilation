@@ -1521,14 +1521,86 @@ nor dual issue.
   asm == C, sd-off 0. Real gs_pvr.c, meshview_0d (MV_TACMP, game FPSCR): corpus 114 x 2 meshes, 67,762 entries, 0
   differing words, zfit / VU1 state equal; with corpus_bf linked as the corpus 54,292 entries and the same result on
   the tree before ws-ta, after the fused ADC join and after this item.
-- Open (before ws-ta as well, real gs_pvr.c, corpus_bf): direct path vs GS parser differ on mesh 40 (entry count;
-  direct 1 of 2 kicks) and mesh 85 (word 0 of the last entry, direct 4 of 5 kicks): a mesh mixing direct and parser
-  packets with ADC vertices. Not seen without backface ADC.
+- meshview corpus_bf, real gs_pvr.c (before ws-ta as well): mesh 40 (entry count) and mesh 85 (word 0 of the last
+  entry) differ from the GS parser. Cause: `post_drop`'s all-ADC drop (i12 above; cull_bf 2 / 1 on those meshes: both
+  of mesh 40's packets, mesh 85's last). The parser, given such a packet, still (a) puts the list header in when the
+  state is clean and the header is not in the segment (mesh 40: a header with no vertex) and (b) closes the open
+  strip at the tag (prim_reset: EOL on mesh 85's last entry). The dropped packet does neither. Neither is visible:
+  an empty header draws nothing, and the open strip gets its EOL at the next tag (parser prim_reset, `gs_pvr_vu_next`
+  / `fuse_done`, begin's PRIM write) or at the flush (`strip_end`). Also not updated by a dropped packet: the GS
+  registers of its last vertex (ST / Q, RGBA, FOG), read only by a later primitive that sends no RGBAQ / ST of its own.
 - Measured (sdviewta, ns/v off / C / asm): dr_bf 6706 / 5432 / 4952 -> 6576 / 5378 / 4824; corpus_bf 3379 / 3070 /
   2689 -> 3299 / 3049 / 2662; dr 6344 / 5057 / 4589 -> 6305 / 5095 / 4553. Unrelated code moves shift these by up to
   ~60 ns/v on flycast (a neutral edit measured +79), so smaller steps are not resolved by the whole-corpus number.
 - Tried, not kept: one converter call per packet over a run list (`vu1n_ta_ivr_*`, exact): dr_bf 4968 -> 4973,
   corpus_bf 2689 -> 2693. Two or more runs: 10 % of dr_bf's ADC packets, 62 % of corpus_bf's; within the noise above on both.
+
+### TA output stage: scan in the converter loop, TA-stage bench (2026-12-20, ws-ta; exact, SH-4 only)
+- Cost model (flycast, MMU on as in the game): a memory operation is 5 cycles, anything else about 1. A converter
+  call is ~40 memory operations of register saves and constants (~1 us), a vertex ~15 (0.55 us); per packet the
+  glue (frames, fb_keep's 24, the scan's 3 loads per vertex) weighs as much as the conversion.
+- `vu1n_ta_ivf_s` (native_sh4.s, VU1N_TAIV fold): the STQ converter with the packet scan in its loop (min C word =
+  A minimum, Q extremes as integer compares of positive floats with the Z words of their vertices, vertices with
+  Q not > 0 counted out of line by FCMP) and an exit at the first ADC vertex i >= 2. `ta_iv_fuse_fold`: joined
+  packets whose vertex 2 is drawn (STQ, alut == c8): entries 0 .. i - 1 are the first strip run in place; the records
+  after i are scanned in C, then fuse_done, the remaining runs (`ta_runs`) and the tail (`ta_conv_tail`). Other
+  packets (vertex 2 ADC, constant alut, mode 0, no open batch) as before.
+- tabench (tests/vu1/sdview.c, sdviewta_*: "SDVIEW: tabench"): the packets dc_vu1n_ta_iv gets (-DDC_VU1N_TA_CAP in
+  sd.mk's native.o) recorded and replayed alone, ns per packet and the stub's hash. ta_stub.c: next / fuse_done hash
+  the packet's Q / Z extremes; sd.mk builds the stub with 128-entry chunks (gs_pvr.c's).
+- Checks: tabench and sdviewta output hashes equal before / after on dr, dr_bf, corpus_bf (tabench 0f993fdb /
+  9bc2c66b / c779387b; output 4449aa97 / dd412628 / d453b517); a build comparing every folded packet's scan and
+  entries with the C scan / ta_ivert: silent on the three corpora. Real gs_pvr.c meshview_0d: corpus 67,762 entries
+  0 differing, zfit / VU1 equal; corpus_bf as before. Host: unchanged paths (sdtest_ta 11 corpora, ta_iv_eq).
+- Measured (tabench ns/packet, stub included): dr 8754 -> 8592, dr_bf 9322 -> 8837, corpus_bf 17112 -> 16069.
+
+### TA output stage: per-packet glue (2026-12-20, ws-ta; exact)
+- `fb_keep_iv`: a compact packet's last vertex is kept as its record (8 words in fb_pv + 8; none when the prefix was
+  kept) instead of 12 GIF words; `fb_end` builds the words gs_pvr_vu_end reads (`fb_rec_gif`) until gs_pvr.c takes the
+  record itself. The converter choice (colour tables, mode) is asked once per batch (`dc_vu1n_fb_gen`), and the
+  non-fused path with its local k is out of line (`ta_iv_slow`), so `dc_vu1n_ta_iv`'s fused path has a small frame.
+- ta_stub.c hashes of a last vertex what gs_pvr.c reads (`seq_last`: ST / Q, RGBA bytes, FOG).
+- Checks: host sdtest_ta 11 corpora (8- and 128-entry chunks; the per-code path keeps GIF words, the SD path records),
+  ta_iv_eq; tabench / sdviewta hashes equal before / after (dr ca971218 / 05aaa055, dr_bf 1ab20f98 / d871c621,
+  corpus_bf cc28a616 / 93720474).
+- Measured (tabench ns/packet): dr 8841 -> 8347, dr_bf 9068 -> 8721, corpus_bf 16299 -> 15960.
+- `bf_join`: fused joins sum their census and the xgkick / ta_direct / ta_tris / ta_adc counts in `bfp` (one program)
+  and `bf_flush` adds them at the batch's end, a program change or the VU1BF report; the VU1: counter line can lag by
+  the open batch's joined packets. Same checks (the host counters compare included), hashes equal; tabench dr 8347 ->
+  8248, dr_bf 8721 -> 8623, corpus_bf 15960 -> 15922.
+
+### TA output stage on ws-gs's entries: end_iv, fgen, fuse2, dropped packets (2026-12-20, ws-ta; exact)
+- `fb_end` ends a batch kept as a record through `gs_pvr_vu_end_iv` (`fb_rec_gif` is gone).
+- `ta_fuse_d`: the fused join asks `gs_pvr_vu_fuse2` (need = n for the fold / one-piece strip, 1 when vertex 2 is ADC:
+  strip runs grow the pool themselves). While `gs_pvr_vu_fgen` stands and the tag words are the last answered
+  packet's, the call is skipped when the chunk itself holds fuse2's whole room (2 n + 16, not above the last answered
+  one): d = k->d, the commit waits for the next call / grow / end.
+- Dropped packets (`post_drop`, `lib_drop`, `dc_vu1n_sd_drop_iv`; `ta_drop`): with a strip batch open the packet joins
+  as one without samples or entries (fuse2 + fuse_done, else `gs_pvr_vu_next`): EOL on the open strip, header, vertex
+  count; its last two vertices are kept as the batch's unsent prefix and last vertex. Else `gs_pvr_vu_skip` (no
+  strip history: pfx NULL). batch_k's lit / skinned drop runs pass 3 on the last two vertices for their colours.
+  Not covered: `lib_cull` (dropped before pass 2: no vertex values exist) and the xy-out drops' entries themselves
+  (the parser would emit them outside the drawn area).
+- ta_stub.c: fuse2, fgen (moved by everything but fuse / fuse_done), end_iv, skip.
+- Checks: host sdtest_ta 11 corpora, 8- and 128-entry chunks (the -w mode drops through both joins), ta_iv_eq;
+  tabench / sdviewta hashes equal before / after. Real gs_pvr.c meshview_0d: corpus 67,762 entries, corpus_bf 54,294
+  entries (2 more: the headers), both 0 differing words, 0 meshes differing: the mesh 40 / 85 differences are gone.
+- Measured (tabench ns/packet): dr 8361 -> 7915, dr_bf 8730 -> 8176, corpus_bf 16033 -> 15875. Dropped packets cost
+  a join each now (not in tabench: drops happen before dc_vu1n_ta_iv); in-game not measured.
+
+### TA output stage: cost of dropped packets (2026-12-20, ws-ta)
+- tabench drops (sdviewta "SDVIEW: tabench drops"): the stub's window narrowed on the right with a wide depth fit, so
+  batches beyond that edge or all back-facing are dropped; dropped packets are recorded too (`dc_vu1n_ta_dcap`) and
+  the stream is replayed with and without their joins. dr_bf: 3,914 of 7,783 packets dropped; dr: 1,191.
+- Per dropped packet (stub's cost included; before 0858d61d a drop cost nothing here): 3534 ns (dr_bf) / 3778 ns (dr)
+  as wired first. 45 % of the drops follow a drop of the same batch.
+- A drop after a drop (same tag words, `gs_pvr_vu_fgen` unmoved, the batch's pre / fb_pfx still the drop's): no join,
+  only the last two vertices are replaced (gs_pvr.c's vertex statistic misses those packets). The first drop's fuse2
+  goes through `ta_fuse_d`. Now 2551 / 2723 ns per drop; dr_bf's 3,914 = 1,231 fused joins, 20 next joins, 906
+  skips (no batch open or another tag), 1,757 after a drop.
+- Checks: host sdtest_ta 11 corpora, ta_iv_eq; meshview_0d real gs_pvr.c corpus / corpus_bf 0 differing words (mesh
+  40's two consecutive drops included). The stub's call-sequence hash changes with the coalescing (fewer joins);
+  tabench without drops is unchanged (dr ca971218, dr_bf 1ab20f98).
 
 ### All-behind batches: no empty XGKICK (2026-12-20, ws-render; same TA entries)
 - dc_sd.c `sd_behind` (every vertex behind the w plane, direct TA path on) no longer XGKICKs the library's empty packet
@@ -1578,6 +1650,9 @@ nor dual issue.
   lines equal. Not in the chains: a ref DIRECT longer than its packet with TTE (the next tag's codes would land in
   the GIF data; same code path as before by construction: n - QWC owed).
 - Measured (vifbench, flycast, stub consumers, 3,400-tag game mix): 2549 -> 2414 ns/tag best, 3608 -> 3474 mean.
+- Tried on top, not kept: the fast tags' report counters summed per chain (eight read-modify-writes per tag in a stats
+  build -> registers), vu1_ready tested once per chain, the DIRECT-owed store only when n != QWC. Exact (walkeq, vifbench
+  hash / HW lines), but 2415 -> 2488 ns/tag: the extra live values cost more spills than the counters did.
 
 ### dc_vu1_vif1_run front loop: measured, not kept (2026-12-20, ws-mem)
 - Tried: NOPs and stream-direct batches in a small loop of their own (`vif1_front`: tail peek, sd_try, counters summed,
@@ -1600,6 +1675,58 @@ nor dual issue.
 - qcopy without the FPSCR.SZ switch for uploads under 8 qwords (integer loop): dr 4047, corpus 2535, walkbench 215.1:
   no difference.
 - Not tried: MOVCA.L / PREF block copies (no cache model in flycast: a hardware-only measurement).
+
+### sd_try hit path and the per-batch calls of sd_prelit (2026-12-20, ws-mem; exact)
+- Cycle model: tests/vu1/fcost.py over the P memo hit path of `sd_try` (handler excluded): 322 cycles, 262
+  instructions, 13 blocks -> 291 cycles, 8 blocks: `sd_memo_p` one branch (a short packet and the second stage after a
+  failed first one read a block of zeros), `sd_run` one branch before the handler (pending tail | FPSCR not the VU
+  mode) and one after (declined | FPSCR to restore), the shape S hint looked at only after a P memo miss. Still C: the
+  rest is instruction count (299, with spills), which only an assembly version would cut.
+- dc_sd.c: `dc_vu1n_sd_guess` / `dc_vu1n_sd_offc` / `dc_vu1n_sd_done` inline (`sd_guess` / `sd_offc` / `sd_done`, the
+  same statements on dc_vu1_native.c's variables through three aliases there): 77 model cycles in the callees per
+  taken batch plus their call blocks.
+- Checks: host sdtest / sdtest_ta (7 corpora), nntest, SDCHK 0 differing (dr 88,747, corpus 21,766, corpus_nc 17,213),
+  walkeq identical but the memo counter line (shape S programs now count a P memo miss first); sdviewta hashes equal to
+  the tree before both changes: dr 05aaa055, corpus 3676f8f6, corpus_nc 63b5b7a5, corpus_turn af814e9d.
+- Measured (sdviewta asm ns/v, before -> sd_try -> both): dr 3845 -> 3796 -> 3736 (-0.60 us per batch); corpus 2264 ->
+  2243, corpus_nc 2511 -> 2497, corpus_turn 1781 -> 1754 (both changes).
+
+### sd_c7a466da: where its time is, and a behind-loop variant not kept (2026-12-20, ws-mem)
+- b190p per-PC samples of sd_c7a466da (214 in the 10 s window, sd_prelit inlined; attribution is one block late): the w
+  pass of every vertex 26 %, the all-behind test and near-plane decisions on those w 13 %, the entry (counters, shape
+  checks, guesses, VF16 select, sk generation, guard-band constants) about 30 %, the rest spread over the tag copy, the
+  pass-2 argument block, the decision code and the tail. The per-batch calls (guess / offc / done) are inline since
+  dec045be; what dominates is per-vertex arithmetic done twice for a drawn batch (w here, then the pass's own clip w).
+- Tried: the all-behind test two vertices per iteration without the per-vertex branch (same predicate on the same
+  values). Exact (sdtest / sdtest_ta, nntest, sdviewta hashes) and no gain: dr 3736 -> 3730 ns/v, corpus_turn 1754 ->
+  1752. Not kept.
+- Not done: one pass that computes w and the clip-space values once and writes the packet only when every w is inside
+  (the w pass folded into dc_sd_p2_*): that is the kernels' assembly, outside this workstream's files.
+- Done since (next entry): the w test inside dc_sd_p2_PIv / Pv.
+
+### The w pass inside the compact prelit pass (2026-12-20, ws-mem; exact)
+- dc_sd_p2_PIv / Pv (sd_sh4.s SD_P2V iv 1) return `every w inside`: X(k) multiplies its clip.w by K[28] and ANDs
+  (K[33] < w) & (w < K[34]) into r11 (FCMP/GT + MOVT, no branch; the three constants loaded beside the transform's FE
+  instructions; b2's bits through a stack slot to free r11).  Same product of the same clip.w and the same strict
+  compares as sd_prelit's C w pass, so the decision is the C one.  Vertex 0 outside: return before anything is stored
+  (one branch shared with the |w| < FMIN test).  dc_sd_p2_PI / P (GIF vertices): unchanged instructions.
+- sd_prelit: a batch that would be compact if every w is inside (ivc: relaxed, not library mode, USN colour, strip tag
+  with NLOOP n, no cached constant under the packet; not F_GEN) runs that pass first into sd_iv (scratch).  1: tag
+  copy, h[] taken, straight to the decision: no C w pass, wa[] not needed.  0: nothing is kept and the batch goes
+  through the unchanged C path (w pass -> wa[], all-behind test, sd_near with that wa[], the GIF pass).  Batches after
+  a library one come with the library guess (gm = 2: not ivc), so runs of behind batches do not pay for the attempt
+  (corpus_turn: 9,248 behind batches, 70 compact).
+- Checks: kdiff sw (tests/vu1/kdiff_sw.c, new): 12000 batches (wide / random windows, a bound equal to one vertex's
+  w, w = +-0, |w| < FMIN, infinite / NaN / huge positions): flag == the C w pass, vertex 0 outside -> out and the
+  argument block untouched, every w inside -> packet and h[] == 58267bf1's kernel, else nothing beyond the n records
+  written; 0 mismatching.  kdiff sp2 12000, 0 mismatching (MMU on).  sdviewta dr 05aaa055, corpus 3676f8f6, corpus_nc
+  63b5b7a5, corpus_turn af814e9d (unchanged), asm == C 0, sd-off 0; host sdtest / sdtest_ta (7 corpora), walkeq
+  identical.
+- Measured (flycast, MMU on): the loop block 99 -> 104 cycles per vertex (fcost), kernel 507 -> 532 ns per vertex; the
+  C w pass it replaces 97 ns per vertex + ~450 per batch.  sdviewta asm ns/v: dr 3736 -> 3522, corpus 2243 -> 2135,
+  corpus_nc 2497 -> 2490 (other path), corpus_turn 1754 -> 1758.  Not measured: the game (DR PROF), hardware.
+- Not covered: F_GEN batches and library-guess batches (gm = 2) keep the C w pass; so do GIF-packet batches (the pass
+  would write VU memory before the decision).
 
 ### Chain-level VIF1 entry: measured, not kept; walker tests and the native-mesh hooks (2026-12-20, ws-mem)
 - Tests: `make -f tests/vu1/sd.mk walkeq [WALK_REF=<commit>]` (host, tests/dma/walk_eq.c): the work tree's dc_ps2hw.c +
@@ -1635,7 +1762,7 @@ nor dual issue.
   D_0089C6E0 the draw multiplies with, the view centre and the clip rectangle (cached on those 24 words, compared
   per mesh set). Radius x Gershgorin bound of the matrix stretch x 1.02 + 1e-4 (|x| + |y| + |z|).
 - Fallback to the uncut original: see the file header (projection form, orthographic, radius, primitive lists, repeat
-  pass, state mismatch). Not wrapped: skinned 0x5233A0, instanced 0x533680, 0x52CA90 palette variants.
+  pass, state mismatch). Skinned 0x5233A0 / 0x52C2E0: "Skinned cull" below.
 - Checks: tests/asm_c/test_meshcull.sh (th-meshcull): 400,000 cameras / matrices / spheres against an exact double
   frustum (fovy 10..170 deg, inset and oversize rectangles, shear), culled => original 0x516560 == 0x10, outside by
   the margin => culled; 60,000 loop runs, wrapped == original with the culled nodes hidden (call logs, globals pages,
@@ -1660,11 +1787,83 @@ nor dual issue.
   0x5339B0 carry. Counting wraps of func_005239A0 / func_0052CA90 / func_005339B0 (calls, mesh sets of their objects;
   `meshcull: other object draws` line; `GAME_WRAPS += func_005239A0 func_0052CA90 func_005339B0`, inert without)
   decide it at the next PROF run.
+- b194p DR (cumulative at the last window): 58,465 tested, culled 3,378 near, 0 far, 1,144 side; one-matrix object
+  draws 8,174, skipped whole 5,588. Kept: loop 2 flags 0xA 32,079 sets / 10.84 M qw; loop 1 0xA 7,380 / 0.97 M, 0x9
+  1,011 / 0.14 M, 0x5 13,473 / 0.84 M. Other object draws: 0x5239A0 4,242 calls / 27,228 sets of their objects,
+  0x52CA90 1,598 / 2,866, 0x5339B0 261 / 261.
+  - 0x5239A0 is not without a cull: its rigid sub-objects go through 0x523640, which is loop 1 above (21,864 kept
+    sets). What it draws uncut is its skinned sub-objects (0x5233A0). Those cannot take this cull: a skinned set's
+    sphere holds its vertices in the bind pose only (checked on the disc), and animated vertices follow several
+    bones, so no one matrix carries the sphere. The report now splits the counts (sets in skinned sub-objects).
+    Exact route (lead, not built): a skinned vertex is a convex combination of its bind-pose position under each
+    influencing palette matrix, so a set whose bind-pose sphere lies outside the SAME frustum plane under every such
+    matrix is outside it. Bones = the vertex list's palette index list {nmtx, mtxpal}. To check first: weights
+    non-negative with sum 1 in the packets, and that the sphere is in the space the palette matrices map from.
+    Disc check (tests/asm_c/meshcull_skin.py, all models): 1,908 skinned sets (vertex flags 0x11 2-bone 737, 0x31
+    1-bone 1,156, 0x12 10, 0x32 5), 798,227 vertices. Weights: the 2-bone blend is A * (1 - w) + B * w with w =
+    pos.w; all 576,692 lie in [0.0011, 1.0], none outside [0, 1]: convex. Sphere: every packet position lies inside
+    its mesh set's sphere (0 outside), so sphere and positions share the space the uploaded bone matrices transform.
+    Both open checks closed (round 3):
+    (a) bone references: the programs read a bone's rows at VU qword 0x180 + ref (dc_vu1_native.c: 2-bone A = uv
+    word 3, B = uv word 2; 1-bone pos.w as an integer). meshcull_skin.py, all 8,362 models: 1,374,919 references
+    (flags 0x11 1,150,404, 0x31 220,626, 0x12 2,980, 0x32 909), every one a multiple of 4 below 4 x nmtx; nmtx 1..28
+    (0x180 + 4 x 28 = 0x1F0, the material block); no palette index at or beyond the object's palette size (obj + 0x34).
+    (b) bone upload: it is func_00522E50 (palette, mtxpal, nmtx), called first thing by the leaves func_00522F20
+    (0x5233A0) and func_0052CD10 (0x52C2E0): one UNPACK V4-32 of 4 x nmtx qwords to 0x180, qwords 4 i .. 4 i + 3 =
+    palette[mtxpal[i]] (read). func_0052F570 is NOT that: it is the leaf for primitive-list vertex lists (type &
+    0xFF0000) and uploads the whole palette (obj + 0x34 matrices, 0x52F290 above 28); those sets are not culled.
+    Both loops upload the projection D_0089C6E0 as the MVP (0x536A60 slot 1 -> 0x1FC) before the first set, so the
+    bones map to view space as the rigid matrices do.
+    Formats 0x12 / 0x32 (15 sets): key bit 0x1000 instead of 0x800, i.e. programs other than 51e3322a / 3c86d23c, not
+    read: excluded (the original draws them).
+- Skinned cull (round 3, dc_meshcull.c "skinned mesh sets"; `GAME_WRAPS += func_005233A0 func_0052C2E0 func_00522D50
+  func_00522D90`, inert without):
+  - Not at the reset. The render state is only final after the material setup (D_0089C934 |= D_0089C938), and state
+    0x10000 selects the silhouette programs, which push vertices along the light direction: outside the bones' hull.
+    (dc_gfx_policy.c already skips those leaves in 0x522F20, which is why that leaf cannot be wrapped a second time.)
+  - At the return of the material setup instead (func_00522D50 in 0x5233A0, func_00522D90 in 0x52C2E0): its result 0
+    is the game's own "skip this mesh set" path. For a culled set the wrap does the light matrix reload the loop
+    would do next (D_0089C698: 0x523300 / 0x52BAA0) and returns 0, so the iteration runs complete except for the
+    leaf: no bone upload, program select, MSCAL 0, packet REF. The leaf writes nothing a later draw reads (bones are
+    uploaded per leaf; the key cache D_0089C954 keeps naming the program loaded).
+  - Culled only with: loop state matching (object, sub-object type 0x200, index, node, vertex-list entry
+    D_0089C890), no repeat pass, no primitive list, vertex flags exactly 0x11 / 0x31, render state D_0089C934 |
+    D_0089C938 == 0 and no 0x2000 (D_0089C900 && D_0089C940): key 0x820 / 0x860, no environment matrix upload; in
+    0x52C2E0 also D_0089C924 & 0xFE == 0 (0x52CD10's other programs / 0x529FC0). Anything else: the original result.
+  - Test `dc_meshcull_skin_test`: the rigid sphere test per bone palette[mtxpal[i]], i < nmtx, as a plane mask; cull
+    when one plane has the sphere outside under EVERY bone. Radius x Gershgorin stretch bound per bone (>= the largest
+    axis scale) x 1.02 + 1e-4 L1. Kept: nmtx outside 1..28, palette index >= obj + 0x34, any non-finite value.
+  - th-meshcull: E. 300,000 cases of 1-6 bones against an exact double frustum: culled => one half-space with every
+    bone's ellipsoid outside (44,127 side / 11,343 near / 6,781 far), 373,506 blended points of culled sets all
+    outside; outside by the margin => culled (41,890); 50,115 cases with one bone inside, 55,889 with a bone cutting
+    the plane, 55,416 with every bone outside but no common plane: none culled. F. 60,000 runs of the translated
+    0x5233A0 / 0x52C2E0 with the real resets and the real leaves 0x522F20 / 0x52CD10: wrapped == original with the
+    leaf call suppressed for the culled sets (30,397; call logs, globals pages with D_0089C954, v0); eligibility is
+    decided in the harness from the live loop state. 19 more negative controls (53 in all).
+  - `meshcull: skinned mesh sets N after material setup: T tested, culled ...; not tested: render state, format, ...`.
+  - In game (Deck build rsk1 PROF=1 of this tree, DR pad run rsk1dr, rc 0, 0 `GAME: MISSING`, cumulative at the last
+    window): 1,591 skinned sets after material setup, 1,253 tested, 32 culled (all side, 2.6 %), 338 not tested for
+    their render state, 0 format / mismatch / repeat. DR's skinned sets are mostly Sonic, who is on screen: the gain
+    there is small; the cull pays where characters stand off screen (hubs, crowds: not measured). One in-stage frame
+    viewed (field 7200): Sonic complete, nothing missing. Rigid counters in the same run: 14,573 tested, 978 near /
+    1,143 side.
+  - Far: the far used was 6000.0 = the cull far word D_0089C790 (func_005290F0, x DC_GFX_FAR_SCALE). "projection far
+    0.0" in that line was the last camera BUILT, not necessarily the one drawn with, and it only means the z row of
+    D_0089C6E0 was not func_00521160's (checked: the translated 0x521160 gives m10 = -n / (f - n), m14 = -f n /
+    (f - n) as assumed; near 0.3 far 6000 -> -5.00025e-05, -0.300015). The far test then uses the cull far word alone.
+    The line is now `last usable camera` with m10 / m14 and the depth the kept sets reach (largest centre depth and
+    largest nearest-point depth), which says how close DR's drawn sets come to the far plane.
 - Prepared for 0x52CA90: its rigid loop func_0052C660 (palette, reset 0x52BEB0, same loop state) is wrapped like
   0x523640 (`GAME_WRAPS += func_0052C660`, inert without; th-meshcull runs it with the other three loops, wrapped ==
-  original with the culled nodes hidden). Its skinned loop 0x52C2E0 stays. The instanced 0x533680 (0x5339B0) needs
-  another hook, not built: its per-instance reset func_00533220 (status; non-zero skips the instance) with the
-  instance matrix D_0089C898 the loop stores just before, i.e. a cull per (mesh set, instance).
+  original with the culled nodes hidden). Its skinned loop 0x52C2E0 stays.
+- Prepared for the instanced 0x5339B0: func_00533680 (obj, subobj, matrices, status lists, count, mode) draws each
+  mesh set once per instance; per instance it stores the matrix in D_0089C898 and calls func_00533220 (status), whose
+  non-zero result skips that instance of the set. Wraps of 0x533680 (context, kind 3) and 0x533220: the mesh set's
+  sphere through the instance's matrix; a culled (mesh set, instance) pair gets 0x533220 with status | 1 (returns 1,
+  writes nothing). The per-set reset 0x523900 (result unread there) passes through. `GAME_WRAPS += func_00533680
+  func_00533220`, inert without. th-meshcull: 40,000 instanced runs (matrices in a row / pointer list with NULLs,
+  with and without status lists), wrapped == original with bit 0 set in the instance's status list for the culled
+  pairs (logs, globals, v0); 4 more negative controls (34 in all).
 - Census for a native NN draw path (dc_meshcull.c `mc_census`): the mesh sets the three loops keep, per class (loop,
   vertex-list type, vertex-list flags, first VIF word), with their packet quadwords; `meshcull: kept class ...` lines
   in PROF windows. Disc data (all stg* models, 29,785 mesh sets, 10.2 M qw): rigid with vertex flags 0xA (prelit
@@ -1744,6 +1943,85 @@ and the Makefile has `GAME_WRAPS += func_00523060 func_0052CF60`.
 - meshview_0d does not apply: it links neither dc_sd.c nor the SD handlers this path calls. The real gs_pvr.c is
   reached only in a game build.
 
+### Kernel pairing and vertex pipelining (2026-12-20, ws-kern; exact)
+- Flycast's cycle model (core/hw/sh4/sh4_cycles.cpp) is the SH-4's dual issue without latencies: an instruction is free
+  when it follows one of another group (FE / LS / EX / BR; MT pairs with anything; CO never), else 1 cycle; plus 5 cycles
+  for each of a block's first 3 memory operations (MMU on). tests/vu1/fcost.py
+  walks a path through `objdump -d` with that rule (cycles per block) and agreed with the measured ns per vertex.
+- SD_NC (dc_sd_nc_*), VU1N_P2S (vu1n_p2_S2 / S1; VU1N_P2 keeps the other variants) and SD_P2V (dc_sd_p2_PIv / Pv; SD_P2
+  keeps PI / P): every FE instruction beside an LS / EX / MT one where the code has one; one block with memory
+  operations per vertex (the stores of vertex i after the back edge, kept in registers; P2S / P2V: the whole second
+  half of vertex k - 1 after the transform of vertex k, which runs in the XF bank); FDIV issued as soon as w exists and
+  the |w| < FMIN guard applied to its result afterwards (the division is unconditional: FPSCR enables are 0); P2S /
+  P2V keep FPSCR.SZ = 1 in the loop (record written as T Q / S Z / X Y pairs, single moves through FPUL) and clamp
+  the fog word in integers (as VU1N_P2 did).  Same float operations with the same operands per value.
+- Every FMOV pair is on an 8-byte boundary (K / KP / c, VU memory, skin records, ta_ivb / sd_iv); the 4-byte aligned
+  VIF streams (pos, uv, colour) are read with MOV.L / FMOV.S only.  Hardware raises an address error on a misaligned
+  pair, Flycast does not.
+- P2S takes a guard-band exit after the next vertex's skin: one more N record (index <= n - 1) than before.
+- Checks: old vs new kernels linked in one ELF on random batches (|w| < FMIN, guard-band exits, fog beyond both
+  clamps, odd stream alignment): nc 8000, p2s 5000, sd_p2 iv 6000 batches, 0 differing.  sdviewta hashes dr d6959ea7,
+  corpus d2698325, corpus_nc 4111b28a, dr_bf 8ca59993, asm == C 0, sd-off 0; host sdtest / sdtest_ta pass.
+- Measured (flycast, kernel alone, ns per vertex | ns per call): nc PIv 466 -> 340 | 286 -> 360; p2 S2 982 -> 817,
+  S1 790 -> 641 | ~490 -> ~560; sd_p2 PIv 576 -> 462, Pv 556 -> 460 | 485 -> 533 / 581.  sdviewta asm ns/v: dr 4038 ->
+  3887, corpus 2532 -> 2384, corpus_nc 2754 -> 2630, dr_bf 4135 -> 3985.  Not measured: the game (DR PROF), hardware.
+- Hardware only (no latency or cache model in Flycast): FDIV's 12 cycles now overlap independent work; lanes are
+  interleaved so that an operand is 3 cycles old where the order allows.  No PREF / MOVCA added.
+- SD_NCF (dc_sd_ncf_PI), same design: X(k) in the XF bank (input copies through integer registers, the entry's
+  command word by MOVCA.L and its colour word, the A minimum now in a + 148, transform, FDIV, uv ITOF12, the guard
+  as a flag in r11), F(k-1) in the FR bank (F word, entry, scan last), clip / Q / S / T moved over as pairs; the two
+  halves merged by tests/vu1 scratch DP over the pairing rule.  kdiff ncf: 6000 batches (|w| < FMIN, Q <= ZMIN, both
+  scans, both colour modes, odd stream alignment), 0 differing (entries, input, the whole frame); corpus_nc hash
+  4111b28a.  fcost: 169 -> 139 cycles per vertex; kernel 848 -> 697 ns per vertex (MMU on).
+- kdiff runs with the MMU on since this entry (as the game and sdview: 5 cycles, not 2, for a block's first 3 memory
+  operations).  MMU-on ns per vertex: nc PIv 557 -> 386, p2 S2 1072 -> 860, S1 882 -> 687, sd_p2 Pv 647 -> 507 (PIv
+  669 -> 588 in that ELF: a 4 KiB page boundary inside the loop ends a block there).
+- VU1N_P3KS (vu1n_p3kv_S; the other pass 3 variants keep VU1N_P3K / P3G), same design in one bank (FPSCR.SZ = 1 in the
+  loop, no FRCHG): X(k) = N as two pairs, FSQRT, FDIV, n, l; F(k-1) = c = C * (l, 1) under X(k)'s FSQRT / FDIV, every
+  constant loaded where it is used (one block holds all 16 memory operations); the C word of vertex k - 2 packed and
+  stored there; the tail's branches (FMIN > s -> out of line: n = N * MAXF and l again; colour clamps; l max 0) have
+  no memory operation.  fcost 97 -> 75 cycles per vertex (47 FE + 15 for the block, 13 for the tail); kernel 490 ->
+  389 ns per vertex, 391 -> 457 per call (MMU on).  kdiff p3s: 6000 batches (FMIN > |N|, zero / denormal / NaN /
+  infinite normals, both clamps, l <= 0, n 1..38), 0 differing.  sdviewta at cd56f09c with and without the kernel:
+  dr 05aaa055, corpus 3676f8f6, corpus_nc 63b5b7a5, dr_bf d871c621 (the hashes above are older than the ws-ta / ws-gs
+  merges), asm == C 0, sd-off 0.
+- SD_P2 PI / P (the 48-byte GIF vertices) now SD_P2V with iv 0; the unpipelined SD_P2 macro is deleted.  S T and X Y
+  as pairs, Q, Z and F | ADC through integer registers, the colour bytes and lane 3's 0 of vertex k - 1 beside the
+  transform's FE instructions in X(k).  PIv / Pv: the same instructions as before.  fcost 139 -> 100 (PI), 134 -> 100
+  (P) cycles per vertex; kernel PI 699 -> 499, P 678 -> 502 ns per vertex, per call 557 -> 732 / 572 -> 667 (MMU on).
+  kdiff sp2: 12000 batches over Pv PIv P PI, 0 differing.  sdview (GIF path) dr 4360e8bd, corpus 9a468eb8 with and
+  without, asm == C 0, sd-off 0, asm ns/v dr 4199 -> 4006, corpus 2709 -> 2574; sdviewta hashes as above.
+  A kernel's ns in a kdiff ELF moves with its address (dc_sd_nc_P 407 -> 480 in the nc ELF, code unchanged: a page
+  boundary inside the loop ends a flycast block).
+- em_batch's vertex loop (dc_vu1_native2.c, 61ab6261 / 7b747471, k3) in assembly: dc_em_k3_I / dc_em_k3_F (native_sh4.s
+  DC_EM; the general colour path and packets reaching mem[1008] keep the C loop).  One block per vertex, no pipelining
+  (non-FE instructions outnumber FE ones, so pairing alone reaches the bound): constants loaded where used through
+  three cursors (VF1-12 and mem[1008-1011] read in place in memory order, the scalars as a stream in dc_em_t), the
+  screen history in a caller buffer, FMOV.S only (no alignment contract).  The body is written in its logical order
+  and reordered at generation (tests/vu1/pairsched.py, called by gen_native_sh4.py on `! SCHED-BEGIN` .. `! SCHED-END`:
+  dependency-preserving list scheduling under fcost's rule; I 362 instructions, 223 -> 184 slots, bound 181).
+  fcost 201 cycles per vertex (C loop: 346, ws-ta); kernel against the C loop in the test: I 1667 -> 1009, F 1657 ->
+  979 ns per vertex, per call 3065 -> 2117 (MMU on).  kdiff em: 12000 batches (|w| < FMIN, w / x / y outside, both
+  clamps, l <= 0, NaN / infinite / huge positions and normals, backface == threshold), 0 differing (packet, flags, q,
+  cs, history).  sdviewta corpus_em 284c98f6, sdview corpus_em cb94b16a with and without, asm == C 0, sd-off 0; its em
+  batches average 8 vertices (1,630 of 33,197 vertices per pass): asm ns/v 3278 -> 3256.  Not measured: the game.
+  FMOV pairs since (FPSCR.SZ = 1 in the loop; VF, E, pos, the constant stream, the ST store and the 16-byte history
+  entries as pairs; contract: dc_em_t, hist, VU memory, VF1, mem[1008] 8-byte aligned; rcpb's |w| < FMIN compare on the
+  bits; q stored from the body): 316 instructions, 173 slots (bound 158: the FE-rich matrix phases keep 27 FE alone),
+  fcost 201 -> 190 cycles per vertex; I 1009 -> 952, F 979 -> 908 ns per vertex.  em_batch copies E into K[48..] only
+  for its C loop.  kdiff em 12000 batches, 0 differing; corpus_em hashes as above.
+- dc_vu1n_sd_ncf (the C around dc_sd_ncf_PI), per batch on the taken path, callees not counted (fcost, which now walks
+  on behind a call through a register): 545 cycles in 24 blocks -> 377 in 12.  One branch for the entry / size / tag /
+  cached-constant checks, one test for nk and the frame's constants (ncf_refresh out of line), the F clamp of the
+  lazy tail left to nc_tail_run (nct.fq, fa, fb: no clamp branches per batch).  Same output: sdviewta hashes as
+  above; asm ns/v dr 4553 -> 4492, dr_bf 4764 -> 4703.
+- Its four calls are two: dc_vu1n_fuse_begin (dc_vu1n_fuse_k's checks, gs_pvr_vu_fuse as its tail call; the batch's k
+  is dc_vu1n_fuse_kp) and dc_vu1n_fuse_finish (gs_pvr_vu_fuse_done, then dc_vu1n_fuse_end's body); the tag and the last
+  vertex's GIF words are written before the join is decided (not joined: nc_batch writes them again).  gs_pvr.c
+  unchanged.  dc_vu1n_sd_ncf 377 -> 357 cycles, 12 -> 9 blocks.  Left: gs_pvr_vu_fuse_done as a call (an inline fast
+  path needs gs_pvr.c's batch state in a header: asked of ws-gs).
+- Not done: dc_sd_match_p (201 of its 305 instructions are EX, which do not pair with each other: fewer calls or fewer
+  checks, not scheduling); vu1n_ta_iv_s (already paired); the other VU1N_P3 variants.
 ## Size
 - b5 -> b6: +380 KB in the lead build. Cause: the static entry labels (correctness: MSCNT E+2, BAL/JALR returns, JR
   targets, fall-through; b5 translation in vu1bench: 15 of 364 cases abort on dispatch miss) multiplied by a code-shape

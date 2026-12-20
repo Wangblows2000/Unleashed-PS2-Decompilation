@@ -36,6 +36,10 @@ int ta_stub_refuse;                       /* sdcmp -r: begin refuses packets wit
 static uint32_t seqh = 2166136261u;
 static void seq(uint32_t x) { seqh = (seqh ^ x) * 16777619u; }
 
+/* what gs_pvr.c takes from a packet's last vertex (vu_last_regs): ST / Q words, the RGBA bytes, FOG */
+static void seq_last(const uint32_t *w) {
+    seq(w[0]); seq(w[1]); seq(w[2]); seq(w[4] & 255); seq(w[5] & 255); seq(w[6] & 255); seq(w[7] & 255); seq((w[11] >> 4) & 255);
+}
 static void init(void) {
     for (int i = 0; i < 256; i++) { c8[i] = (uint8_t)(i >= 128 ? 255 : 2 * i); alut[i] = c8[i]; }   /* gs_pvr.c c8lut */
     inited = 1;
@@ -51,7 +55,9 @@ static int tag_ok(const uint32_t *tag) {
     return n >= 3 && ((tag[0] >> 15) & 1) && !((w1 >> 26) & 3) && (w1 >> 28) == 3 && (tag[2] & 0xFFF) == 0x412 && ((w1 >> 14) & 1)
            && (ty == 4 || ty == 5);
 }
+uint32_t gs_pvr_vu_fgen;                  /* dc_vu1_ta.h: moved by everything here but fuse / fuse2 / fuse_done */
 int gs_pvr_vu_begin(const uint32_t *tag, dc_vu1_ta_t *k) {
+    gs_pvr_vu_fgen++;
     if (!inited) init();
     if (!tag_ok(tag) || used + 3 * (tag[0] & 0x7FFF) + 16 > POOL || (ta_stub_refuse && k->ndraw % 3 == 1)) {
         ta_stub_calls[1]++; seq(0xB0); return 0;
@@ -60,8 +66,7 @@ int gs_pvr_vu_begin(const uint32_t *tag, dc_vu1_ta_t *k) {
     if (ta_stub_off) {                    /* gs_pvr's off-target answer takes the GS registers from the packet's last
                                            * vertex after the tag (vu_last_regs(tag + 4, n)) */
         seq(0xB2); seq(tag[0]); seq(tag[1]);
-        const uint32_t *w = tag + 4 + 12 * ((tag[0] & 0x7FFF) - 1);
-        for (int i = 0; i < 12; i++) seq(w[i]);
+        seq_last(tag + 4 + 12 * ((tag[0] & 0x7FFF) - 1));
         return 2;
     }
     ta_stub_calls[0]++; seq(0xB1); seq(tag[0]); seq(tag[1]); seq(k->npos); seq(k->ndraw); seq(k->amin);
@@ -73,11 +78,13 @@ int gs_pvr_vu_begin(const uint32_t *tag, dc_vu1_ta_t *k) {
     return 1;
 }
 int gs_pvr_vu_next(const uint32_t *tag, dc_vu1_ta_t *k) {
+    gs_pvr_vu_fgen++;
     const uint32_t n = tag[0] & 0x7FFF;
     if (!n && open_) { seq(0xA0); return 1; }
     if (!open_ || ta_stub_off || n < 3 || (tag[0] & ~0x7FFFu) != (bt[0] & ~0x7FFFu) || tag[1] != bt[1] || tag[2] != bt[2] || tag[3] != bt[3]
         || used + 3 * n + 16 > POOL) { ta_stub_calls[3]++; seq(0xA1); return 0; }
     ta_stub_calls[2]++; seq(0xA2); seq(tag[0]); seq(k->npos); seq(k->ndraw); seq(k->amin);
+    if (k->npos) { uint32_t u; memcpy(&u, &k->qlo, 4); seq(u); memcpy(&u, &k->qhi, 4); seq(u); memcpy(&u, &k->zlo, 4); seq(u); memcpy(&u, &k->zhi, 4); seq(u); }
     used = (uint32_t)(k->d - pool) / 8;
     if (!k->fan && k->pre == 3 && k->last) k->last[0] = 0xF0000000u;
     k->d = pool + 8 * used; if (k->d == chunk_end(k->d) - 8 * CH && 0) {}
@@ -90,42 +97,65 @@ int gs_pvr_vu_next(const uint32_t *tag, dc_vu1_ta_t *k) {
 int ta_stub_nofuse;
 uint32_t ta_stub_fused;                  /* packets joined by gs_pvr_vu_fuse_done */
 static const uint32_t *ftag;
-uint32_t *gs_pvr_vu_fuse(const uint32_t *tag, dc_vu1_ta_t *k) {
+uint32_t *gs_pvr_vu_fuse2(const uint32_t *tag, dc_vu1_ta_t *k, uint32_t need);
+uint32_t *gs_pvr_vu_fuse(const uint32_t *tag, dc_vu1_ta_t *k) { return gs_pvr_vu_fuse2(tag, k, tag[0] & 0x7FFF); }
+uint32_t *gs_pvr_vu_fuse2(const uint32_t *tag, dc_vu1_ta_t *k, uint32_t need) {
     const uint32_t n = tag[0] & 0x7FFF;
     if (ta_stub_nofuse || !open_ || k->fan || ta_stub_off || n < 3 || (tag[0] & ~0x7FFFu) != (bt[0] & ~0x7FFFu) || tag[1] != bt[1]
         || tag[2] != bt[2] || tag[3] != bt[3] || used + 3 * n + 16 > POOL) return NULL;
     used = (uint32_t)(k->d - pool) / 8;
     k->d = pool + 8 * used;
-    if ((uint32_t)(chunk_end(k->d) - k->d) / 8 < n || k->d == k->dend) return NULL;
+    if ((uint32_t)(chunk_end(k->d) - k->d) / 8 < need || k->d == k->dend) return NULL;
     ftag = tag;
     return k->d;
 }
 int gs_pvr_vu_fuse_done(dc_vu1_ta_t *k, uint32_t n) {
     (void)n; ta_stub_fused++;
     ta_stub_calls[2]++; seq(0xA2); seq(ftag[0]); seq(k->npos); seq(k->ndraw); seq(k->amin);
+    if (k->npos) { uint32_t u; memcpy(&u, &k->qlo, 4); seq(u); memcpy(&u, &k->qhi, 4); seq(u); memcpy(&u, &k->zlo, 4); seq(u); memcpy(&u, &k->zhi, 4); seq(u); }
     if (k->pre == 3 && k->last) k->last[0] = 0xF0000000u;
     return 1;
 }
 #endif
 uint32_t *gs_pvr_vu_grow(dc_vu1_ta_t *k) {
+    gs_pvr_vu_fgen++;
     ta_stub_calls[4]++;
     used = (uint32_t)(k->d - pool) / 8;
     k->d = pool + 8 * used; k->dend = k->d + 8 * CH;
     used = (uint32_t)(k->d - pool) / 8;
     return k->d;
 }
+/* a record (T Q S Z X Y C F) as the GIF words seq_last reads */
+static void rec_gif(const uint32_t *r, uint32_t *w) {
+    w[0] = r[2]; w[1] = r[0]; w[2] = r[1]; w[3] = 0; w[4] = r[6] & 255; w[5] = (r[6] >> 8) & 255; w[6] = (r[6] >> 16) & 255; w[7] = r[6] >> 24;
+    w[8] = r[4]; w[9] = r[5]; w[10] = r[3]; w[11] = r[7];
+}
+void gs_pvr_vu_end_iv(dc_vu1_ta_t *k, const uint32_t *rec) { uint32_t w[12]; rec_gif(rec, w); gs_pvr_vu_end(k, w, 1); }
+void dc_vu1_ta_close(void);
+extern volatile uint32_t dc_vu1_ta_sopen;
+/* a dropped strip packet: the open batch ended, the tag's PRIM write (EOL on the open strip), the last vertex's registers */
+void gs_pvr_vu_skip(const uint32_t *tag, const uint32_t *rec, const uint32_t (*pfx)[8]) {
+    (void)pfx;
+    if (dc_vu1_ta_sopen) dc_vu1_ta_close();
+    gs_pvr_vu_fgen++;
+    if (!tag_ok(tag) || ((tag[1] >> 15) & 7) != 4) return;
+    ta_stub_eol();
+    uint32_t w[12]; rec_gif(rec, w);
+    seq(0x5C); seq(tag[0]); seq_last(w);
+}
 void gs_pvr_vu_end(dc_vu1_ta_t *k, const uint32_t *gif, uint32_t n) {
+    gs_pvr_vu_fgen++;
     ta_stub_calls[5]++;
     used = committed = (uint32_t)(k->d - pool) / 8;
     seq(0xE0); seq(k->nput); seq(k->ntri); seq(k->pre);
     if (!k->fan && k->pre == 2)                  /* the unsent prefix gs_pvr.c takes its strip history from (words 1-7) */
         for (int j = 0; j < 2; j++) for (int i = 1; i < 8; i++) seq(k->pfx[j][i]);
     open_last = !k->fan && k->pre == 3 ? k->last : NULL;
-    const uint32_t *w = gif + 12 * (n - 1);     /* the GS registers from the last vertex */
-    for (int i = 0; i < 12; i++) seq(w[i]);
+    seq_last(gif + 12 * (n - 1));               /* the GS registers from the last vertex */
     open_ = 0;
 }
 int gs_pvr_vu_off(const uint32_t *tag) {
+    gs_pvr_vu_fgen++;
     ta_stub_calls[7]++;
     if (!tag_ok(tag)) { seq(0xF0); return 0; }
     ta_stub_eol();                        /* the tag's PRIM write */

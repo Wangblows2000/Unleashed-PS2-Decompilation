@@ -2401,3 +2401,99 @@ Tests: tests/translator/test_rules.py section 18 runs mwabi on a host unit:
   get none.
 - Host g++ runs the output and reads the vptrs `854d20 800020 800030 800030 800030`.
 - With the b143 mwabi: 2 failures (all vptrs 0). With the fix: PASS.
+
+## 42. Argument registers held across a call (`tools/mips2c.py` E1 / E2 guard `E1X`, `tools/audit/e1_held.py`, 2026-12-20)
+
+E1 / E2 (mips2c `x_analyse`): after any call a0-a3 t0-t3 f12-f19 are leftovers and are no longer forwarded to later
+callees, unless the function's own code reads the register later or the next callee's own code reads it at entry
+(may-def file column 3). That is the EE convention, which MWCC / GCC output follows; hand-written asm need not.
+
+Static scan, per translated body, on the same analysis the rule uses: a call after which the body's OWN code reads an
+argument register without writing it first (own liveness at the return point; an adjacent `ldr`/`ldl` or `lwr`/`lwl`
+pair into one register is a definition, as in argmask) means the unit relies on a callee leaving that register alone.
+mips2c does this for every unit it translates and keeps such a unit out of E1 / E2 entirely (may-def rule only, the
+b189 behaviour, at every call site of that unit); nothing is listed by hand. `tools/audit/e1_held.py` prints the list.
+
+Result over all 11,825 translated units of the b172 link (decomp asm fallbacks and bin2asm units, SDK code included;
+argmask of this tree): 17 units. Before the pair rule the scan showed 122; the other 105 were MWCC units reading an
+8-byte SquirrelObject with `ldr a1 / ldl a1` after a call.
+
+| unit | callee (registers its caller reads afterwards) |
+|---|---|
+| clOneFileSp_SqAt | func_002E4660 (a1); jalr (a1); func_000D6BF0 (a1) |
+| func_00106950 | func_00106950 (a0,a1,a2,a3,t0,t1,t2,t3); func_000FF320 (t0,t1,t2,t3); func_000FF120 (t0,t1,t2,t3); func_00100AD0 (t0,t1,t2,t3); func_00106390 (t0,t1,t2,t3); func_00106090 (t0,t1,t2,t3) ... |
+| func_0016C100 | jalr (a1) |
+| func_00368010 | func_00420340 (a1,a2,a3,t0) |
+| func_003B39B0 | func_00364F90 (a2); func_003654E0 (a2); func_003653E0 (a2); jalr (a1,a2); func_003DF3A0 (a1,a2); func_003E4B70 (a2) ... |
+| func_00501EA0 | func_00501CA0 (t1) |
+| func_0052FD70 | func_0052FD30 (a0,a2,a3); func_0052FCB0 (a0,a2,a3) |
+| func_00546DE0 | func_00546D90 (a3) |
+| func_0059AC20 | func_0059A9C0 (a0,a2) |
+| func_005A7950 | func_005A7570 (a3,t0) |
+| func_005A79C0 | func_005A77F0 (t2) |
+| func_005B3F70 | func_005B6DE8 (t3) |
+| func_0061BD00 | func_0061BCC0 (a1) |
+| func_00655AC0 | func_00655A80 (a1) |
+| func_006B0140 | func_006AB9A8 (a0) |
+| func_006B94E0 | func_006B72B0 (a0) |
+| func_006BAFD8 | func_006B72B0 (a0) |
+
+Known among them: func_005B3F70 -> the VU0 leaf func_005B6DE8 (section 35 keeps v0 over the same leaf); func_003B39B0
+is a section 27b force_bin row; func_00106950 holds a computed `jr v0` (the scan gives a computed jump every label as
+successor, so its rows may be path artefacts). The other rows were not inspected one by one: the guard does not
+depend on why a unit is listed.
+Not covered by the guard: a unit that holds a register across a call without reading it itself and hands it to a
+callee that only forwards it. The scan cannot see that case; column 3 covers it since section 43.
+Rerun after a link: `MIPS2C_MASKS=build/game/argmask_eff.txt MIPS2C_MAYDEF=build/game/maydef.txt
+MIPS2C_FUNCS=build/game/funcaddrs.txt MIPS2C_INLINE=build/game/inline.txt MIPS2C_ARGSP=sel MIPS2C_TRACE=0 python3
+tools/audit/e1_held.py` (about 15 minutes on the laptop).
+
+## 43. Leftovers a callee forwards into a call (`tools/argmask.py` column 3 forwarding, mips2c NATNEW, 2026-12-20)
+
+Defect (E1 review). Column 3 was the callee's own entry reads: own[] reads nothing at a `jal` / `jalr` and resumes at
+the return point. A register the callee passes on unwritten into a call was missing, so E1 dropped it at the
+callee's call sites where the may-def rule passed it. Confirmed: func_004CFE60 (MWCC -O4) keeps its entry f12 over
+`jal func_004CE7C0` (delay slot `mov.s f20, f12`; the callee leaves f12 alone) and calls func_0016F6D0 (inline thunk
+-> func_001F9670) -> 0x517FD0 `mul.s f0, f0, f12`. c9e9baf1 emitted `func_001F9670(a0, a1)`; now `(a0, a1, f12)`.
+
+Rule. Column 3 = own reads plus, for every call reachable in the own flow, what the call reads at its target minus
+what is defined on every path from the entry to it (backward liveness over the own graph; the delay slot runs
+first). At the target: the callee's column 3 (ARGMASK_FIXED: its prototype; SDK alias: FULL), an overlay entry's own
+column 3, a vtable-slot call the slot row (members' column 3, forwarding included); FULL for any other computed call
+(the address-taken union is FULL too), a call out of the text or into the middle of a function. One least fixed
+point over the node liveness, column 3 and the slot rows. Column 4 `f` marks a row taken from ARGMASK_FIXED.
+Natives: gamelink writes this link's natives to build/game/argmask_fixed.txt before translating (an asm unit's
+cache depends on it and on maydef.txt, so it re-translates in that link); mips2c (load_tables) gives a
+callee listed there whose may-def row lacks `f` (new in this link, column 3 from its MIPS body) every register
+(NATNEW, x_calluse). Natives never in ARGMASK_FIXED (no scalar prototype) keep the MIPS body's
+column 3, forwarding included: equivalent code reads what the original reads.
+
+Effect (b172 tables). 13,927 of 29,347 rows read more; 5,690 rows are FULL (was 265); 49 of 56 slot rows FULL.
+Main sources: __ptmf_scall 0x53A030 (computed `jr t9`), vtable-slot calls, computed callback calls (a cb call
+treated as reading only the address-taken union gives the same rows: that union is FULL). The exact rule passes
+most of what E1 dropped. 308-unit code-size sample (gamelink flags): may-def rule 82,651 B, c9e9baf1 E1 78,115 B
+(-5.49%), this rule 82,319 B (-0.40%): 7% of E1's saving is left. All 11,825 units of the b172 link: 2,000 units and
+3,613 of 84,033 call sites change; every 3rd changed unit compiled: +59,152 B over 667 units (about +177 KB in all).
+
+Tests.
+- tests/translator/test_rules.py 19b: argmask on a synthetic image (F jal G; FD writes t0 first; slot 0 = {M reads t1,
+  M2 jal G}; FC computed call), then mips2c call sites after a preserving leaf. c9e9baf1 argmask: 8 FAIL; fixed: PASS.
+- m2cdiff (tests/asm_c/m2cdiff_gen.py): under M2CDIFF_S1 each executed call site poisons each argument register with
+  its own value and XGI / XGF are a third value, so forwarded and dropped leftovers trace differently;
+  M2CDIFF_MAYDEF=<may-def file> records only what the callee's column 3 reads (64-bit slots mapped through VIEW
+  column 5). 308-unit sample, LAZYP off, 100 seeds, view = fixed column 3: may-def rule vs c9e9baf1 E1: 47
+  functions, 1,403 mismatches (FAIL); vs this fix: 17 functions, 1,064 byte-exact runs, 0 mismatches (PASS).
+
+## 44. Unaligned doubleword loads (`tools/mips2c.py` ULD_L, 2026-12-20)
+
+Defect: mips2c's `ldl` macro kept the n + 1 low bytes of the old register (n = ea & 7). The EE (PCSX2 `LDL_MASK`) keeps
+the 7 - n low bytes. The two agree only at n = 3 and n = 7. A lone `ldl` was wrong at the other six offsets. The usual
+`ldl 7(x)` / `ldr 0(x)` pair was wrong when x & 7 = 5, 6 or 7, where the old register's bytes were ORed into the result.
+argmask PAIR, E1 and E2 treat the pair as a definition, so they did not pass the old register. In the game the result
+was the unaligned doubleword ORed with whatever the register held before. Found because tests/asm_c/test_drawsub.sh
+00518590 (quaternion `ldl` / `ldr` at any byte offset) failed with a count that varied by how the process was started:
+the translation read the host's uninitialised argument registers t0 / t1.
+Fix: keep the 7 - n low bytes. Tests: test_rules 14a checks ULD_L / ULD_R against byte-level LDL / LDR, lone at 40
+addresses and as pairs at every alignment with a nonzero old register (old macro: 30 lone and 36 pair failures).
+test_drawsub calls the translation with the full signature and poison in a3 / t0-t3: the old macro fails
+deterministically (3,253 mismatches) and the fix passes (0).

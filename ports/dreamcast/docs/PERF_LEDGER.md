@@ -29,3 +29,8 @@ Run: tests/stage/dragon_road_a1.pad with the forward hold extended (build-deck-r
 Mean of the 5 common ranges: b190q 167.3, b194p 174.2. b190q = b190p + BENCH instrumentation + aica pid fix (branch bench-b190q, 6cd7d788); b194p = tex-b57 58280ee3.
 b194p heaviest PROF window (fields 8969-9567, 303 ms/frame): draw.constprop.0 14.2% (texture upload/paging), l2_get 6.6% (paging), dc_sd_ncf_PI 5.2%, sd_try 3.1%, dc_vu1_vif1_run 3.0%, dc_vu1n_61ab6261 2.4%, sd_c7a466da 2.4%, dc_vu1n_sd_ncf 2.3%, dma_run 1.8%, vu1n_ta_iv_s 1.4%, gs_pvr_vu_fuse 1.4%, vu1n_p2... classes platform 70%, translated/decomp 23%, kos 2.6%.
 Class tests on b194p: stage 0x36 PASS, stage 0x2E PASS (wait on "BOSS/LAST1.ADX go"; the earlier wait string STG_S/EGB.AIX was wrong), no "not linked", no FAULT, no GAME: MISSING.
+
+## b195p (tex-b57 2ad1b059, crumb fix included), dr_xl.pad, 60-update ranges
+0-60 119.3, 60-120 88.3, 120-180 170.1, 180-240 195.3, 240-300 205.5, 300-360 234.0, 360-420 231.5, 420-480 214.2, 480-540 125.6 ms/update (mean 176.0). FAULT at ~u 560 (`pc 4006ffa4 pr 4003e518 tea 029b4350` = func_000D3110+4 called from func_000D2B00+0x44; run b195xl, build-deck/b195xl/serial.txt). 0 trap stubs, compile_fail 155, no `GAME: MISSING`.
+Early window (u -44..136) vs b190q (u -67..113): 118.1 vs 110.1 ms/frame. draw.constprop.0 (crumb overlay, -3.2 ms/frame) is gone; offsetting growth: dc_sd_ncf_PI 3.8 + dc_vu1n_sd_ncf 2.2 (renamed kernel path; b190q dc_sd_nc_PIv 2.2), gif_front 1.5 (b190q dc_gs_gif_stream 2.7), dc_sd_table 1.5, nm_parse.part.0 1.3, gs_pvr_vu_fuse 1.1, dc_vu1n_ta_iv 1.0, func_001139B0 1.0.
+

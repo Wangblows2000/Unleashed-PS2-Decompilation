@@ -4,7 +4,9 @@ usage: mwabi.py IN.cpp OUT.cpp [-DNAME=V ...]
 
 MWCC ABI (verified against SLUS vtables, e.g. 0x0084A130: word0 RTTI, word1 0, slots from +8):
   * a polymorphic root class stores its vptr at the position of its first virtual declaration;
-  * vptr points at the vtable start; slot N is at vptr + 8 + 4*N (declaration order; overrides keep the base slot).
+  * vptr points at the vtable start; slot N is at vptr + 8 + 4*N (declaration order; overrides keep the base slot);
+  * with several polymorphic bases the further bases' vtables are embedded after the primary base's slots and before
+    the class's new slots (info(): words / size).
 GCC puts the vptr at offset 0 and slot N at vptr + 4*N, so the file is rewritten:
   1. `virtual` (and `= 0`) removed -> classes are non-polymorphic for GCC;
   2. `void* __mwvp;` inserted at the first virtual declaration of each root polymorphic class;
@@ -144,14 +146,22 @@ def main():
             bi = info(b)
             if bi['slots'] is not None: poly_base = bi; break
         slots = list(poly_base['slots']) if poly_base else []
-        own = methods(c)
-        for m in own:
-            if sig(m) not in slots: slots.append(sig(m))
+        # words[i] = vtable word of slot i; size = vtable words. MWCC lays a vtable out as: the primary base's whole
+        # vtable (or {rtti, 0}), then one embedded vtable {rtti, -offset, slots...} per further polymorphic base, then
+        # the class's new virtuals. So new slots of (and below) a multiple-inheritance class sit after the embedded
+        # vtables, not at 2+N (SLUS 0x00850DE0 CGameObject3D: 10 slots, {rtti, -0x20, thunk}, 4 new slots; 0x0084A2D0).
+        words = list(poly_base['words']) if poly_base else []
+        size = poly_base['size'] if poly_base else 2
         pb = None
         for b in bases(c):
-            if info(b)['slots'] is not None: pb = b; break
+            if info(b)['slots'] is None: continue
+            if pb is None: pb = b
+            else: size += info(b)['size']
+        own = methods(c)
+        for m in own:
+            if sig(m) not in slots: slots.append(sig(m)); words.append(size); size += 1
         d = {'cursor': c, 'slots': slots if (own or poly_base) else None, 'root': bool(own) and not poly_base,
-             'vproot': None}
+             'vproot': None, 'words': words, 'size': size}
         if d['slots'] is not None:
             d['vproot'] = c.type.spelling if d['root'] else info(pb)['vproot']
         d['vp'] = 'this->__mwvp' if d['root'] or not d['vproot'] else f"this->{d['vproot']}::__mwvp"
@@ -182,12 +192,12 @@ def main():
                 params = ', '.join(f'{p} __a{i}' for i, p in enumerate(ps))
                 fty = f'{rt} (*)(void*{"".join(", " + p for p in ps)})'
                 call = f'(({fty})__f)((void*)this{"".join(f", __a{i}" for i in range(len(ps)))})'
-                chk = (f'void *__f = ((void**){d["vp"]})[{2 + n}]; '
+                chk = (f'void *__f = ((void**){d["vp"]})[{d["words"][n]}]; '
                        f'if (!__f) dc_mw_null_slot(this, (const void*){d["vp"]}, {n}, "{m.spelling}"); ')
                 disp.append(f'{rt} __mw_{m.spelling}({params}) {{ {chk}return {call}; }} ')
             if ('~', '') in d['slots']:   # slot call for `delete` / explicit dtor in templates (__mw_delete below)
                 n = d['slots'].index(('~', ''))
-                disp.append(f'void __mw_dtor(int __fl) {{ void *__f = ((void**){d["vp"]})[{2 + n}]; '
+                disp.append(f'void __mw_dtor(int __fl) {{ void *__f = ((void**){d["vp"]})[{d["words"][n]}]; '
                             f'if (!__f) dc_mw_null_slot(this, (const void*){d["vp"]}, {n}, "~"); '
                             f'((void *(*)(void *, int))__f)((void *)this, __fl); }} ')
             end = c.extent.end.offset - 1  # before '}'
@@ -287,7 +297,7 @@ def main():
         n = d['slots'].index(('~', ''))
         e = raw[ch[0].extent.start.offset:ch[0].extent.end.offset].decode()
         edits.append((c.extent.start.offset, c.extent.end.offset,
-                      f'({{ auto __dp = ({e}); if (__dp) {{ void *__f = ((void **)__dp->__mwvp)[{2 + n}]; '
+                      f'({{ auto __dp = ({e}); if (__dp) {{ void *__f = ((void **)__dp->__mwvp)[{d["words"][n]}]; '
                       f'if (!__f) dc_mw_null_slot(__dp, __dp->__mwvp, {n}, "~"); '
                       f'((void *(*)(void *, int))__f)((void *)__dp, 1); }} }})'))
     # explicit `p->~T()` / `o.~T()` of a (formerly) virtual destructor: MWCC calls the slot with flag -1 (destroy only;
@@ -307,7 +317,7 @@ def main():
         arrow = '->' in mtoks
         obj = f'({bt})' if arrow else f'(&({bt}))'
         edits.append((c.extent.start.offset, c.extent.end.offset,
-                      f'({{ auto __dp = {obj}; void *__f = ((void **)__dp->__mwvp)[{2 + n}]; '
+                      f'({{ auto __dp = {obj}; void *__f = ((void **)__dp->__mwvp)[{d["words"][n]}]; '
                       f'if (!__f) dc_mw_null_slot(__dp, __dp->__mwvp, {n}, "~"); '
                       f'((void *(*)(void *, int))__f)((void *)__dp, -1); }})'))
     pmf_pass(tu, raw, in_file, edits, src)

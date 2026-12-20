@@ -35,14 +35,29 @@ dummies = set()
 # callee view (M2CDIFF_VIEW=file of `callee ni nf [argsp]`): such a callee's stubs record only its first ni int / nf
 # float arguments, the ones it reads (native prototype or mask row: src/prof/patches/argmask_proto.patch,
 # mips2c_named.patch), and dc_mips_argsp only when argsp = 1 (mask column 4; default 1)
-# M2CDIFF_S1=1 (src/prof/patches/argmask_clobber.patch): both variants get `S1_CLOBBER;` after every jal / jalr call
-# line, which sets the caller-saved argument registers (a0-a3, t0-t3, f12-f19) to fixed poison values: the MIPS
-# calling convention leaves them undefined after a call, so the comparison then proves a mask narrowing exact under
-# that convention (values the translation would carry over a call are the same poison in both variants)
+# M2CDIFF_S1=1 (src/prof/patches/argmask_clobber.patch): both variants get `S1_CLOBBER;` after every call line (direct
+# stub, h_resolve, typed computed call), which sets the caller-saved argument registers (a0-a3, t0-t3, f12-f19) to
+# poison values: the MIPS calling convention leaves them undefined after a call, so the comparison then proves a mask
+# narrowing exact under that convention (values the translation carries over a call are the same poison in both
+# variants). Each executed call site poisons each register with its own value (h_s1n: calls recorded so far in the run,
+# identical in both variants while their traces agree), and an unspecified / dropped argument (mips2c XGI / XGF, E1)
+# is recorded as a third value: a leftover one variant forwards and the other drops then traces differently.
+# M2CDIFF_MAYDEF=<may-def file> (argmask column 3, with S1): a direct stub records only the argument registers in its
+# callee's column 3 (what the callee or a call it forwards to reads; a callee whose M2CDIFF_VIEW row has 64-bit
+# arguments, or without a row: all). With the column 3 of a corrected argmask as the reference, an E1 translation that
+# drops a leftover its callee forwards (tools/argmask.py forwarding, docs/ABI_AUDIT.md section 43) fails.
 S1 = os.environ.get('M2CDIFF_S1') == '1'
-S1CALL = re.compile(r'&H_[a-z]_[if]*_\w+\)+\(|h_resolve(?:_w)?_[IF]\(')
-S1DEF = ('#define S1_CLOBBER (r_a0 = r_a1 = r_a2 = r_a3 = r_t0 = r_t1 = r_t2 = r_t3 = 0x5A5A00005A5A0001ull, '
-         'f12 = f13 = f14 = f15 = f16 = f17 = f18 = f19 = -1.25e-3f)\n')
+S1CALL = re.compile(r'&H_[a-z]_[if]*_\w+\)+\(|h_resolve(?:_w)?_[IF]\(|\bHRW?_[a-z]_[if]*\(')
+S1DEF = ('extern "C" unsigned h_s1n(void);\n'
+         'static inline unsigned long long h_s1i(unsigned k) { return 0x5A5A00005A000000ull | ((h_s1n() & 0xFFFFFu) << 4) | k; }\n'
+         'static inline float h_s1f(unsigned k) { union { unsigned u; float f; } x; x.u = 0xBA800000u | (((h_s1n() << 4) | k) & 0x7FFFFFu); return x.f; }\n'
+         '#define S1_CLOBBER (r_a0 = h_s1i(0), r_a1 = h_s1i(1), r_a2 = h_s1i(2), r_a3 = h_s1i(3), r_t0 = h_s1i(4), '
+         'r_t1 = h_s1i(5), r_t2 = h_s1i(6), r_t3 = h_s1i(7), f12 = h_s1f(0), f13 = h_s1f(1), f14 = h_s1f(2), f15 = h_s1f(3), '
+         'f16 = h_s1f(4), f17 = h_s1f(5), f18 = h_s1f(6), f19 = h_s1f(7))\n')
+XGIV, XGFV = '0xC3C3C3C3u', ('-7.5e-5f' if S1 else '-1.25e-7f')   # unspecified argument: never a poison value
+COL3 = {}
+if S1 and os.environ.get('M2CDIFF_MAYDEF'):
+    COL3 = {p[0]: int(p[2], 16) for p in (l.split() for l in open(os.environ['M2CDIFF_MAYDEF'])) if len(p) >= 3 and p[0].startswith('func_')}
 # M2CDIFF_INLINE=<inline.txt> (mips2c B56-L, gamelink build/game/inline.txt): a stub of a callee listed there is
 # transparent: it runs the callee's core (translated by M2CDIFF_MIPS2C's simple(), default tools/mips2c.py) on its
 # arguments, then records the call of its tail-call target with the target's mask row (callee view applied) or returns
@@ -68,17 +83,22 @@ for f_ in INL:
     if all(not o or o[0] != 'v0' or mn in M.INL_MEM - {'lw', 'lh', 'lhu', 'lb', 'lbu', 'ld', 'lwc1'} for mn, o in c_) and (not t_ or t_ in M.KEEPV0):
         KVF.add(f_)
 KVC = re.compile(r'r_v0 = \(u64\)\(s64\)\(s32\)(?=\(\(u32 \(\*\)\([^)]*\)\)&(func_\w+)\)\()')
-VIEW = {}
+VIEW = {}; WIDEV = {}; VNAME = {}   # WIDEV: callee row has 64-bit arguments (column 5); VNAME: symbol -> func_X
 if os.environ.get('M2CDIFF_VIEW'):
     for l in open(os.environ['M2CDIFF_VIEW']):
         q = l.split()
         if q: VIEW[q[0]] = (int(q[1]), int(q[2]), int(q[3]) if len(q) > 3 else 1)   # [3]: reads dc_mips_argsp
+        if len(q) > 4: WIDEV[q[0]] = set(q[4].split(',')) - {'-'}
+if VIEW or COL3:
     # named callees (config/symbols.txt, e.g. sq_pushstring = func_00116C00) take their address's row, as in mips2c
     sy_ = os.path.join('..', '..', 'config', 'symbols.txt')   # run from ports/dreamcast (run_m2cdiff.sh)
     if os.path.exists(sy_):
         for l in open(sy_):
             m_ = re.match(r'\s*(\w+)\s*=\s*0x([0-9A-Fa-f]+)\s*;', l)
-            if m_ and f'func_{int(m_.group(2), 16):08X}' in VIEW and m_.group(1) not in VIEW: VIEW[m_.group(1)] = VIEW[f'func_{int(m_.group(2), 16):08X}']
+            if not m_: continue
+            f_ = f'func_{int(m_.group(2), 16):08X}'; VNAME.setdefault(m_.group(1), f_)
+            if f_ in VIEW and m_.group(1) not in VIEW: VIEW[m_.group(1)] = VIEW[f_]
+            if f_ in WIDEV and m_.group(1) not in WIDEV: WIDEV[m_.group(1)] = WIDEV[f_]
 
 # thunks whose final target reads dc_mips_argsp (callee view column 4 = 1 / no row): on MIPS the thunk restores sp before
 # `j G`, so G's incoming area is the caller's; B's forwarded call publishes the caller's sp. A call of such a thunk gets
@@ -105,7 +125,7 @@ def rewrite(src):
     defs = DEF.findall(src)
     # mips2c XGI / XGF (an unspecified argument value, SH-4 inline asm "=f" has no host form): a fixed poison value in
     # both variants (a stub records it only where the callee view says the callee reads that argument)
-    src = src.replace('({ u32 g_; __asm__("" : "=r"(g_)); g_; })', '((u32)0x5A5A0001u)').replace('({ f32 g_; __asm__("" : "=f"(g_)); g_; })', '(-1.25e-7f)')
+    src = src.replace('({ u32 g_; __asm__("" : "=r"(g_)); g_; })', f'((u32){XGIV})').replace('({ f32 g_; __asm__("" : "=f"(g_)); g_; })', f'({XGFV})')
     if KVF: src = KVC.sub(lambda m: '' if m.group(1) in KVF else m.group(0), src)
     if APF: src = apub(src)
     # B56-S: a tail call at the entry sp forwards the caller's dc_mips_argsp; the harness has no MIPS caller frame (the
@@ -213,12 +233,29 @@ def tstub(n, rt, a, callee):   # transparent stub of an inlinable callee (M2CDIF
         else: L.append({'u32': f'  return (u32){call};', 'u64': f'  return {call};', 'f32': f'  return h_f32({call});'}[rt])
     else: L.append({'u32': '  return (u32)r_v0;', 'u64': '  return r_v0;', 'f32': '  return f0;'}[rt])
     return '\n'.join(pre + L + ['}'])
+ARGI8 = ['a0', 'a1', 'a2', 'a3', 't0', 't1', 't2', 't3']
+def slot_regs(wide):   # mips2c.gcc_slots: None = the pad slot before a 64-bit argument that would start at r7
+    out = []
+    for r in ARGI8:
+        if r in wide:
+            if len(out) == 3: out.append(None)
+            out += [r, r]
+        else: out.append(r)
+    return out
 S = ['#include "m2cdiff_rt.h"', 'extern "C" u64 h_icall_typed(char rt, const u32 *i, int ni, const f32 *f, int nf);', 'extern "C" void *h_resolve_I(unsigned); extern "C" void *h_resolve_F(unsigned); extern "C" void *h_resolve_w_I(unsigned, unsigned, unsigned, unsigned); extern "C" void *h_resolve_w_F(unsigned, unsigned, unsigned, unsigned);']; S_T = set()
 if INL: S.append('typedef int8_t s8; typedef uint8_t u8; typedef int16_t s16; typedef uint16_t u16; typedef int32_t s32; typedef int64_t s64;')
 for n, (rt, a, callee) in sorted(stubs.items()):
     if callee in INL: S.append(tstub(n, rt, a, callee)); continue
     ii = [f'a{k}' for k, t in enumerate(a) if t == 'u32']; ff = [f'a{k}' for k, t in enumerate(a) if t == 'f32']
-    if callee in VIEW: ii, ff = ii[:VIEW[callee][0]], ff[:VIEW[callee][1]]
+    sr = slot_regs(WIDEV.get(callee, ()))   # register of each int parameter slot (a 64-bit argument takes two)
+    if S1:   # E1: a site drops trailing leftovers (x_trunc): unspecified there, as an XGI / XGF argument
+        ii += [XGIV] * (len(sr) - len(ii)); ff += [XGFV] * (8 - len(ff))
+    c3 = COL3.get(VNAME.get(callee, callee))
+    if c3 is not None:   # M2CDIFF_MAYDEF: only what the callee (or a call it forwards to) reads, within its VIEW row
+        vi, vf = VIEW[callee][:2] if callee in VIEW else (8, 8)
+        ii = [x for k, x in enumerate(ii) if k < len(sr) and sr[k] is not None and ARGI8.index(sr[k]) < vi and c3 >> ARGI8.index(sr[k]) & 1]
+        ff = [x for k, x in enumerate(ff) if k < vf and c3 >> (8 + k) & 1]
+    elif callee in VIEW: ii, ff = ii[:VIEW[callee][0]], ff[:VIEW[callee][1]]
     ps = ', '.join(f'{t} a{k}' for k, t in enumerate(a)) or 'void'
     iv = f'u32 i_[] = {{{", ".join(ii)}}};' if ii else 'u32 *i_ = 0;'
     fv = f'f32 f_[] = {{{", ".join(ff)}}};' if ff else 'f32 *f_ = 0;'
@@ -230,6 +267,7 @@ for n in sorted(dummies): S.append(f'extern "C" void {n}(void) {{ h_dummy(0x{cid
 for n, (rt, a, w) in sorted(tres.items()):   # typed computed-call thunks (h_icall_typed applies M2CDIFF_INDMASK)
     t = 'HT_' + n.split('_', 1)[1]
     ii = [f'a{k}' for k, x in enumerate(a) if x == 'u32']; ff = [f'a{k}' for k, x in enumerate(a) if x == 'f32']
+    if S1: ii += [XGIV] * (8 - len(ii)); ff += [XGFV] * (8 - len(ff))   # dropped leftovers (E1), as the direct stubs
     ps = ', '.join(f'{x} a{k}' for k, x in enumerate(a)) or 'void'
     call = f"h_icall_typed('{rt[0]}', i_, {len(ii)}, f_, {len(ff)})"
     ret = {'u32': f'return (u32){call};', 'u64': f'return {call};', 'f32': f'return h_f32({call});'}[rt]

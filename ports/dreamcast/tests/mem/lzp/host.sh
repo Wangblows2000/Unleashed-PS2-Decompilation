@@ -31,11 +31,21 @@ if run ok; then
 else
   grep -v '^cold: lzp' $O/check_ok.txt | head; cat $O/pack_ok.txt; echo "lzp host: FAIL"; r=1
 fi
+# every file the codec includes by a quoted path, transitively (src/-relative), so a mutant copy compiles as the original
+QDEPS=$(python3 - src/mem/dc_lzp.c src/mem/tools/coldlz.c <<'PY'
+import os, re, sys
+todo, seen = [os.path.normpath(f) for f in sys.argv[1:]], set()
+while todo:
+    f = todo.pop()
+    if f in seen or not os.path.exists(f): continue
+    seen.add(f)
+    todo += [os.path.normpath(os.path.join(os.path.dirname(f), m)) for m in re.findall(r'^\s*#\s*include\s+"([^"]+)"', open(f).read(), re.M)]
+print(' '.join(sorted(seen)))
+PY
+)
 # mutants: NAME FILE sed-expression (applied to a copy of FILE; the other file stays original)
 mut() {
-  mkdir -p $O/m_$1/src/mem/tools $O/m_$1/src/platform
-  cp src/mem/dc_lzp.c src/mem/dc_lzp.h $O/m_$1/src/mem/; cp src/mem/tools/coldlz.c $O/m_$1/src/mem/tools/
-  cp src/platform/dc_disc.h $O/m_$1/src/platform/
+  for f in $QDEPS; do mkdir -p $O/m_$1/$(dirname $f); cp $f $O/m_$1/$f; done
   sed -i "$3" $O/m_$1/$2
   if cmp -s $O/m_$1/$2 $2; then echo "mutant $1: IDENTICAL (sed did not apply)"; r=1; return; fi
   rd=src/mem/dc_lzp.c; pk=src/mem/tools/coldlz.c

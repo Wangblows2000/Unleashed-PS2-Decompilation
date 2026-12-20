@@ -220,6 +220,8 @@ GAME_WRAPS += func_001FF1D0 func_001EF830
 GAME_WRAPS += func_0060C890 func_0060CB60
 # 0x60A860 broadphase update of moved handles (3-axis insertion sort, pair add / remove calls)
 GAME_WRAPS += func_0060A860
+# 0x6093C0 the same update from float AABBs (quantise, then the three axes; b194p DR 1.2-1.4 % in the late windows)
+GAME_WRAPS += func_006093C0
 # 0x289BA0 CSD cast tree draw walk (native recursion, no per-node stack-argument copy), 0x289F10 its per-cast step
 GAME_WRAPS += func_00289BA0 func_00289F10
 # 0x28D560 / 0x28D5D0 CSD node stack push / pop (the push's vector insert 0xD71D0 fast path native)
@@ -262,6 +264,8 @@ GAME_WRAPS += func_00636AB0
 GAME_WRAPS += func_0053FD00
 GAME_WRAPS += func_00523640 func_005327C0 func_00532C40 func_00523900 func_0052BEB0 func_00532A40 func_00532F30 func_005239A0 func_0052CA90 func_005339B0   # dc_meshcull.c: NN rigid mesh-set cull (docs/VU1.md "Mesh-set cull")
 GAME_WRAPS += func_00523060 func_0052CF60   # dc_nnmesh.c: the draw leaves register the mesh packet they REF (docs/VU1.md "NN mesh registry"; hooks A-D in dc_ps2hw.c / dc_vu1.c / dc_sd.c / dc_heaprel.c / dc_heapcfg.c)
+GAME_WRAPS += func_0052C660
+GAME_WRAPS += func_005233A0 func_0052C2E0 func_00522D50 func_00522D90   # dc_meshcull.c: skinned mesh-set cull at the return of the material setup (docs/VU1.md "Mesh-set cull", skinned)
 GAME_WRAPS += $(if $(SQCHECK),func_0014B650 func_0014B7D0 func_00122000 func_0030A0C0 func_0030A2B0 func_00308580 func_0013EAD0)
 # Variables gamelink (or mips2c under it) reads: only these re-run it. A new variable that reaches gamelink, exported
 # ones included, goes here too. DIAG/WATCH/SQCHECK/FPUDETECT/DBGRING/WDDUMP/PAD change platform objects and the link
@@ -409,7 +413,7 @@ test_mmi: tools/test_mmi.py tools/mips2c.py
 # Host test bundle (docs/TESTING.md): the host-side regression tests that need no emulator (translator rules, VU0/MMI,
 # VU1 runtime, SE bank, ADXF/inflate, VMU fs, M1V decoder, heap release, zram codec, EE scheduler, COLD.BIN pages).
 # Minutes, no game build (reads the converted assets and ~/Desktop/game). tools/gates.sh runs `make -k test-host`.
-TEST_HOST = test_vu0 test_mmi test_sebank test th-vu1rt th-vif1 th-mem th-vmu th-gdrom th-movie th-rules th-eesched th-gamefast th-lzp th-meshcull
+TEST_HOST = test_vu0 test_mmi test_sebank test th-vu1rt th-vif1 th-mem th-vmu th-gdrom th-movie th-rules th-eesched th-gamefast th-lzp th-meshcull th-csd-node
 test-host: $(TEST_HOST)
 th-vu1rt:
 	$(MAKE) -f tests/vu1/Makefile build-vu1/vu1_rt
@@ -460,6 +464,11 @@ test-host: th-drawsub
 th-csdfast:
 	sh tests/asm_c/test_csdfast.sh
 test-host: th-csdfast
+# CSD per-node transform native (src/game/asm_c/csd_node_0028A380.cpp) == the decomp units it folds into one
+th-csd-node: ; sh tests/asm_c/test_csd_node.sh
+# PS2 libc memcpy alias (src/platform/dc_ps2mem.c, sdk_map 0x0067EB10) == the translated original, overlaps included
+th-ps2mem: ; sh tests/asm_c/test_ps2mem.sh
+test-host: th-ps2mem
 # CRI DTR / SJ / server native exact replacements (src/platform/dc_cridtr.c) == the translated originals
 th-cridtr:
 	sh tests/asm_c/test_cridtr.sh
@@ -481,7 +490,7 @@ th-lzp:
 th-easybuild:
 	python3 tests/easybuild/test_easybuild.py
 test-host: th-easybuild
-.PHONY: test-host test_mmi th-vu1rt th-vif1 th-mem th-vmu th-gdrom th-movie th-rules th-eesched th-gamefast th-lzp th-meshcull th-easybuild
+.PHONY: test-host test_mmi th-vu1rt th-vif1 th-mem th-vmu th-gdrom th-movie th-rules th-eesched th-gamefast th-lzp th-meshcull th-easybuild th-csd-node th-ps2mem
 
 # ---------------- reproducible GDI pipeline (all translation/conversion at build time) ----------------
 # make gdi   : extract -> convert assets -> translate+compile+link game code -> pack disc -> GDI -> validate

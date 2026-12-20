@@ -95,7 +95,7 @@ $(SV)/dc_vu1.o: $(VU1_SRC)/dc_vu1.c $(SDDEP) $(VU1_SRC)/dc_vumem.h
 	kos-cc $(SVCFL) $(SDCHK) -c $< -o $@
 $(SV)/native.o: $(VU1_SRC)/dc_vu1_native.c $(SDDEP)
 	@mkdir -p $(SV)
-	kos-cc $(SVCFL) -ffp-contract=off -c $< -o $@
+	kos-cc $(SVCFL) -ffp-contract=off -DDC_VU1N_TA_CAP -c $< -o $@
 $(SV)/native2.o: $(VU1_SRC)/dc_vu1_native2.c $(SDDEP)
 	@mkdir -p $(SV)
 	kos-cc $(SVCFL) -ffp-contract=off -c $< -o $@
@@ -126,7 +126,7 @@ $(SV)/sdview_ta.o: tests/vu1/sdview.c $(SDDEP) tests/vu1/vmc.h
 	kos-cc $(SVCFL) -DSD_TA -c $< -o $@
 $(SV)/ta_stub.o: tests/vu1/ta_stub.c $(VU1_SRC)/dc_vu1_ta.h
 	@mkdir -p $(SV)
-	kos-cc $(SVCFL) -DTA_STUB_POOL=16384 -c $< -o $@
+	kos-cc $(SVCFL) -DTA_STUB_POOL=16384 -DTA_STUB_CH=128 -c $< -o $@
 $(B)/sh4/sdviewta_%.elf: $(SV)/sdview_ta.o $(SV)/ta_stub.o $(SV)/vmc.o $(SV)/dc_vu1.o $(SV)/native.o $(SV)/native2.o $(SV)/native_sh4.o $(SV)/sd.o $(SV)/sd_sh4.o $(SV)/c_%.o $(SVGEN)
 	kos-cc -o $@ $^ -lm
 sdview: $(B)/sh4/sdview_dr.elf $(B)/sh4/sdview_corpus.elf $(B)/sh4/sdview_corpus_nc.elf $(B)/sh4/sdview_corpus_turn.elf \

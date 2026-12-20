@@ -8,6 +8,7 @@
  *   func_005327C0 (obj, subobj, matrix, node status)           from func_00532A40: M = the one matrix
  *   func_00532C40 (obj, subobj, matrix, node status)           from func_00532F30 (CStageChip, flags 0x60): same
  *   func_0052C660 (obj, subobj, matrix palette, node status)   from func_0052CA90: M = palette[meshset.matrix]
+ *   func_00533680 (obj, subobj, matrices, status lists, n, mode) from func_005339B0: instanced, see below
  * Each iteration stores the mesh-set index in D_0089C884 and its node in D_0089C880, then calls the per-mesh reset
  * func_00523900 (status, subobj flags) (func_0052BEB0 in 0x532C40); a non-zero result (node status bit 0: the node
  * is hidden / clipped) skips the mesh set: no material setup, no matrix upload, no packet. The vertices are drawn
@@ -33,9 +34,10 @@
  * Not culled (the original runs unchanged): node status bit 0 already set, orthographic projection (D_00873CD0 == 1),
  * a non-standard projection, radius <= 0 or not finite, a repeat pass (D_0089C8AC), vertex lists with a primitive
  * list (flags & 0xFF0000: func_0052F940), and any call that does not match the loop state (index, node, sub-object
- * flags, D_0089C894 / D_0089C888 of the enclosing draw). Skinned sub-objects (0x5233A0), instanced draws (0x533680)
- * and 0x52CA90's skinned loop 0x52C2E0 are not wrapped.
- * Loop kinds in the report: 1 = 0x523640 / 0x5327C0 (reset 0x523900), 2 = 0x532C40 / 0x52C660 (reset 0x52BEB0).
+ * flags, D_0089C894 / D_0089C888 of the enclosing draw). Skinned sub-objects (0x5233A0, 0x52CA90's 0x52C2E0): see
+ * "skinned mesh sets" below (per bone, after the material setup).
+ * Loop kinds in the report: 1 = 0x523640 / 0x5327C0 (reset 0x523900), 2 = 0x532C40 / 0x52C660 (reset 0x52BEB0),
+ * 3 = 0x533680 (per instance, reset 0x533220), 4 = 0x5233A0, 5 = 0x52C2E0 (skinned: material setup 0x522D50 / 0x522D90).
  * Mesh-set spheres checked against every vertex of the disc's 8,362 .sno models: 37,797 rigid mesh sets, none outside
  * (tests/asm_c/meshcull_bounds.py).
  * The backend's depth fit sees fewer off-screen vertices (it can only get tighter). */
@@ -63,6 +65,7 @@
 #define D_SUBIDX 0x0089C888u   /* enclosing draw: sub-object index */
 #define D_OBJ    0x0089C894u   /*                 object */
 #define D_REPEAT 0x0089C8ACu   /* the loop draws the same mesh set again */
+#define D_IMTX   0x0089C898u   /* 0x533680: the matrix of the instance being drawn */
 
 #define MC_RAD_K 1.02f
 #define MC_ABS_K 1.0e-4f
@@ -106,6 +109,10 @@ static struct {
     float xac, xbc, yac, ybc;
 } mc_cam = { .key = { 1, 0 } };
 
+/* report: the last camera that was usable for the cull (the last one built may be a HUD / other projection), how many
+ * were built, and the view depth of the mesh sets kept: the largest centre depth and the largest nearest-point depth
+ * (centre - radius): how far the drawn sets reach against the far plane */
+static struct { float zn, zf, gf, pf, p22, p32, dmax, nmax; uint32_t n; } mc_rep;
 /* no libcalls on the SH-4: FSQRT directly (sqrtf would go through errno handling and the game's --wrap=sqrtf), and
  * sign / range tests on the bit patterns (GCC turns !(a > b) into an __unordsf2 call) */
 #ifdef __sh__
@@ -158,6 +165,8 @@ static __attribute__((noinline)) void mc_cam_build(void) {
     mc_cam.ya = tya; mc_cam.yac = 1.0f / mc_sqrt(1.0f + tya * tya);
     mc_cam.yb = tyb; mc_cam.ybc = 1.0f / mc_sqrt(1.0f + tyb * tyb);
     mc_cam.ok = 1;
+    mc_rep.zn = mc_cam.zn; mc_rep.zf = mc_cam.zf; mc_rep.gf = mc_cam.gf; mc_rep.pf = mc_cam.pf; mc_rep.p22 = p22; mc_rep.p32 = p32;
+    mc_rep.n++;
 }
 
 static inline int mc_cam_get(void) {
@@ -167,12 +176,12 @@ static inline int mc_cam_get(void) {
     return mc_cam.ok && MC_W(D_ORTHO) != 1u;
 }
 
-/* 0 keep; 1 behind the near plane, 2 beyond far, 3 outside a side plane; -1 no usable camera (keep).
- * ms = mesh set, m = its matrix to view space */
-int dc_meshcull_test(uint32_t ms, uint32_t m) {
-    if (!mc_cam_get()) return -1;
+/* The frustum planes the image of the mesh set's sphere under m lies wholly outside of: bit 0 near, 1 far, 2..5 the
+ * side planes; 0 = it reaches inside every one of them; MC_UNUSABLE = a value is not finite (keep). ms = mesh set,
+ * m = its matrix to view space. *zo / *ro: the centre's view z and the padded radius. */
+#define MC_UNUSABLE 0x40u
+static inline uint32_t mc_planes(uint32_t ms, uint32_t m, float *zo, float *ro) {
     const float rad = MC_F(ms + 0xC);
-    if (!mc_pos(rad)) return 0;
     const float cx = MC_F(ms), cy = MC_F(ms + 4), cz = MC_F(ms + 8);
     const float m0 = MC_F(m), m1 = MC_F(m + 4), m2 = MC_F(m + 8);
     const float m4 = MC_F(m + 0x10), m5 = MC_F(m + 0x14), m6 = MC_F(m + 0x18);
@@ -189,14 +198,55 @@ int dc_meshcull_test(uint32_t ms, uint32_t m) {
     if (sb > s2) s2 = sb;
     if (sc > s2) s2 = sc;
     const float r = rad * mc_sqrt(s2) * MC_RAD_K + MC_ABS_K * (__builtin_fabsf(x) + __builtin_fabsf(y) + __builtin_fabsf(z));
-    if (!(mc_fin(r) && mc_fin(x) && mc_fin(y) && mc_fin(z))) return 0;
-    if (z > r - mc_cam.zn) return 1;
-    if (z < -mc_cam.zf - r) return 2;
-    if ((x + mc_cam.xa * z) * mc_cam.xac > r) return 3;
-    if ((mc_cam.xb * z - x) * mc_cam.xbc > r) return 3;
-    if ((y + mc_cam.ya * z) * mc_cam.yac > r) return 3;
-    if ((mc_cam.yb * z - y) * mc_cam.ybc > r) return 3;
+    if (!(mc_fin(r) && mc_fin(x) && mc_fin(y) && mc_fin(z))) return MC_UNUSABLE;
+    uint32_t k = 0;
+    if (z > r - mc_cam.zn) k |= 1u;
+    if (z < -mc_cam.zf - r) k |= 2u;
+    if ((x + mc_cam.xa * z) * mc_cam.xac > r) k |= 4u;
+    if ((mc_cam.xb * z - x) * mc_cam.xbc > r) k |= 8u;
+    if ((y + mc_cam.ya * z) * mc_cam.yac > r) k |= 16u;
+    if ((mc_cam.yb * z - y) * mc_cam.ybc > r) k |= 32u;
+    *zo = z; *ro = r;
+    return k;
+}
+static inline int mc_code(uint32_t k) { return (k & 1u) ? 1 : (k & 2u) ? 2 : 3; }
+
+/* 0 keep; 1 behind the near plane, 2 beyond far, 3 outside a side plane; -1 no usable camera (keep).
+ * ms = mesh set, m = its matrix to view space */
+int dc_meshcull_test(uint32_t ms, uint32_t m) {
+    if (!mc_cam_get()) return -1;
+    if (!mc_pos(MC_F(ms + 0xC))) return 0;
+    float z = 0.0f, r = 0.0f;
+    const uint32_t k = mc_planes(ms, m, &z, &r);
+    if (k == MC_UNUSABLE) return 0;
+    if (k) return mc_code(k);
+    if (-z > mc_rep.dmax) mc_rep.dmax = -z;
+    if (-z - r > mc_rep.nmax) mc_rep.nmax = -z - r;
     return 0;
+}
+
+/* Skinned mesh set: ms = mesh set (bind-pose sphere), pal = the matrix palette of the draw (0x40 per matrix, to view
+ * space), mtxpal / nmtx = the vertex list's palette index list, npal = the object's palette size (obj + 0x34).
+ * func_00522E50 uploads palette[mtxpal[i]] as bone i (VU qwords 0x180 + 4 i) for i < nmtx; every vertex is
+ * A (pos, 1) or A (pos, 1) (1 - w) + B (pos, 1) w with A, B among those bones and w in [0, 1], pos inside the sphere
+ * (disc: tests/asm_c/meshcull_skin.py). So the vertex lies in the convex hull of the sphere's images under the nmtx
+ * bones: when ONE frustum plane has every image wholly outside, every vertex is outside it. Return as
+ * dc_meshcull_test. Keep: a bone count outside 1..28 (the upload area ends at 0x1F0), a palette index outside the
+ * palette, a matrix that is not finite. */
+#define MC_SKIN_MAXB 28u
+int dc_meshcull_skin_test(uint32_t ms, uint32_t pal, uint32_t mtxpal, uint32_t nmtx, uint32_t npal) {
+    if (!mc_cam_get()) return -1;
+    if (!mc_pos(MC_F(ms + 0xC))) return 0;
+    if (nmtx - 1u >= MC_SKIN_MAXB) return 0;
+    uint32_t k = 0x3Fu;
+    for (uint32_t i = 0; i < nmtx; i++) {
+        const uint32_t b = MC_W(mtxpal + 4u * i);
+        float z, r;
+        if (b >= npal) return 0;
+        k &= mc_planes(ms, pal + (b << 6), &z, &r);   /* MC_UNUSABLE clears every plane */
+        if (!k) return 0;
+    }
+    return mc_code(k);
 }
 
 /* ---- the loops ---- */
@@ -207,8 +257,12 @@ static uint32_t mc_kind;
 
 /* the per-mesh reset call of the innermost wrapped loop, for a mesh set whose node is visible: 1 = cull it */
 static int mc_decide(uint32_t fl) {
-    const uint32_t sub = mc.sub, obj = mc.obj, idx = MC_W(D_MSIDX);
-    if (MC_W(D_REPEAT)) return 0;
+    const uint32_t sub = mc.sub, obj = mc.obj, idx = MC_W(D_MSIDX), inst = mc_kind == 3;
+    uint32_t mtx = mc.mtx;
+    if (inst) {                                           /* 0x533680: no flags argument, no repeat pass, the instance's matrix */
+        fl = MC_W(sub); mtx = MC_W(D_IMTX);
+        if (mtx < 0x00100000u || mtx >= 0x02000000u || (mtx & 3u)) { dc_meshcull_st.nomatch++; return 0; }
+    } else if (MC_W(D_REPEAT)) return 0;
     if (MC_W(D_OBJ) != obj || fl != MC_W(sub) || idx >= MC_W(sub + 4) ||
         MC_W(obj + 0x3C) + MC_W(D_SUBIDX) * 0x14u != sub) { dc_meshcull_st.nomatch++; return 0; }
     const uint32_t ms = MC_W(sub + 8) + idx * 0x24u;
@@ -217,7 +271,7 @@ static int mc_decide(uint32_t fl) {
     if (vi >= MC_W(obj + 0x18)) { dc_meshcull_st.nomatch++; return 0; }
     const uint32_t ve = MC_W(obj + 0x1C) + vi * 8u;
     if (MC_W(ve) & 0x00FF0000u) { mc_census(mc_kind, ve); return 0; }   /* primitive-list vertices: func_0052F940 */
-    const int r = dc_meshcull_test(ms, mc.pal ? mc.mtx + (MC_W(ms + 0x14) << 6) : mc.mtx);
+    const int r = dc_meshcull_test(ms, mc.pal ? mtx + (MC_W(ms + 0x14) << 6) : mtx);
     if (r <= 0) mc_census(mc_kind, ve);
     if (r < 0) { dc_meshcull_st.nocam++; return 0; }
     dc_meshcull_st.tested++;
@@ -232,6 +286,10 @@ uint32_t __real_func_00523640(MC_ARGS) __attribute__((weak));
 uint32_t __real_func_005327C0(MC_ARGS) __attribute__((weak));
 uint32_t __real_func_00532C40(MC_ARGS) __attribute__((weak));
 uint32_t __real_func_0052C660(MC_ARGS) __attribute__((weak));
+uint32_t __real_func_00533680(MC_ARGS) __attribute__((weak));
+uint32_t __real_func_00533220(uint32_t st) __attribute__((weak));
+uint32_t __real_func_005233A0(MC_ARGS) __attribute__((weak));
+uint32_t __real_func_0052C2E0(MC_ARGS) __attribute__((weak));
 uint32_t __real_func_00523900(uint32_t st, uint32_t fl) __attribute__((weak));
 uint32_t __real_func_0052BEB0(uint32_t st, uint32_t fl) __attribute__((weak));
 
@@ -248,14 +306,106 @@ MC_LOOP(func_00523640, 1, 1)
 MC_LOOP(func_005327C0, 1, 0)
 MC_LOOP(func_00532C40, 2, 0)
 MC_LOOP(func_0052C660, 2, 1)   /* the rigid loop of func_0052CA90: palette, reset 0x52BEB0 */
+/* Instanced: func_00533680 (obj, subobj, matrices, node status lists, count, mode) from func_005339B0 draws every mesh
+ * set once per instance: per set the reset 0x523900 (result not read: it passes through here, kind 3) and the
+ * material, then per instance the matrix (-> D_0089C898), the instance's node status and func_00533220 (status):
+ * non-zero skips that instance of the set (before its matrix upload and packet). The cull is per (mesh set,
+ * instance): the mesh set's sphere through the instance's matrix; a culled pair gets func_00533220 with status | 1,
+ * which returns 1 and writes nothing. */
+MC_LOOP(func_00533680, 3, 0)
+MC_LOOP(func_005233A0, 4, 1)   /* skinned sub-objects of func_005239A0 */
+MC_LOOP(func_0052C2E0, 5, 1)   /* skinned sub-objects of func_0052CA90 */
 
 uint32_t __wrap_func_00523900(uint32_t st, uint32_t fl) {
     if (mc_kind == 1 && !(st & 1u) && mc_decide(fl)) st |= 1u;   /* the hidden-node path of the original */
     return __real_func_00523900(st, fl);
 }
+uint32_t __wrap_func_00533220(uint32_t st) {
+    if (mc_kind == 3 && !(st & 1u) && mc_decide(0)) st |= 1u;
+    return __real_func_00533220(st);
+}
 uint32_t __wrap_func_0052BEB0(uint32_t st, uint32_t fl) {
     if (mc_kind == 2 && !(st & 1u) && mc_decide(fl)) st |= 1u;
     return __real_func_0052BEB0(st, fl);
+}
+
+/* ---- skinned mesh sets: func_005233A0 / func_0052C2E0 (obj, subobj, matrix palette, node status) ----
+ * Per mesh set both loops run: reset (0x523900 / 0x52BEB0; non-zero skips), draw state words, material setup
+ * (func_00522D50 / func_00522D90 with a0 = 0x89C870; ZERO SKIPS THE MESH SET: the game's own path), then
+ *   D_0089C934 |= D_0089C938; if (D_0089C698) light matrix reload 0x523300 / 0x52BAA0 (0x768BF0);
+ *   environment matrix upload by D_0089C938 & 0x1F; the draw leaf: 0x52F570 (primitive-list vertices) or
+ *   func_00522F20 / func_0052CD10 (vertex-list entry D_0089C890, palette).
+ * The leaf uploads the bones (0x522E50), selects the program by key = D_0089C934 | (flags & 0x70) << 1 | (flags & 3)
+ * << 11 (| 0x2000 with D_0089C900 && D_0089C940; cached in D_0089C954), appends MSCAL 0 (0x5371F0) and the REF to
+ * the packet (0x537220): display-list entries only, nothing a later draw reads (the next leaf uploads its own bones
+ * and compares its key with the cache, which then still names the program loaded).
+ * The cull cannot sit at the reset: the render state comes from the material (0x10000 = the silhouette programs,
+ * which push vertices along the light direction, out of the bones' hull). So it sits at the return of the material
+ * setup, where the state is final: a culled mesh set gets the light reload the loop would do and then the material's
+ * "skip" result 0, i.e. everything of the iteration runs except the leaf.
+ * Culled only when all of this holds (else the original result is returned unchanged):
+ *   - the loop state matches (object, sub-object with type bit 0x200, index, node, vertex-list entry), no repeat pass;
+ *   - vertex list without primitive list, flags exactly 0x11 (2-bone) or 0x31 (1-bone): the lit programs 51e3322a /
+ *     3c86d23c (docs/VU1.md), whose position is MVP x blend(bone x pos) with MVP = the projection D_0089C6E0 (uploaded
+ *     by the loop: 0x536A60 slot 1). 0x12 / 0x32 (15 sets on the disc, other programs) are not culled;
+ *   - render state D_0089C934 | D_0089C938 == 0 and no 0x2000 (so key = 0x820 / 0x860, no environment upload, and
+ *     the |= above changes nothing); in 0x52C2E0 also D_0089C924 & 0xFE == 0 (0x52CD10's other programs and its
+ *     0x529FC0 draw);
+ *   - dc_meshcull_skin_test: one plane with the sphere outside under every bone of the vertex list. */
+#define D_VENT   0x0089C890u   /* loop state: vertex-list entry of the mesh set */
+#define D_RSTATE 0x0089C934u   /* render state (reset per mesh set) */
+#define D_MSTATE 0x0089C938u   /* the material's render state bits */
+#define D_LIGHT  0x0089C698u   /* light matrix reload pending */
+#define D_LIGHTM 0x00768BF0u
+struct dc_meshcull_skin_stats { uint32_t seen, tested, cull_near, cull_far, cull_side, state, fmt, nocam, nomatch, repeat; } dc_meshcull_skin;
+static int mc_skin_decide(void) {
+    struct dc_meshcull_skin_stats *k = &dc_meshcull_skin;
+    const uint32_t sub = mc.sub, obj = mc.obj, idx = MC_W(D_MSIDX);
+    k->seen++;
+    if (MC_W(D_REPEAT)) { k->repeat++; return 0; }
+    if (MC_W(D_OBJ) != obj || !(MC_W(sub) & 0x200u) || idx >= MC_W(sub + 4) ||
+        MC_W(obj + 0x3C) + MC_W(D_SUBIDX) * 0x14u != sub) { k->nomatch++; return 0; }
+    const uint32_t ms = MC_W(sub + 8) + idx * 0x24u;
+    const uint32_t vi = MC_W(ms + 0x1C);
+    if (MC_W(ms + 0x10) != MC_W(D_NODE) || vi >= MC_W(obj + 0x18)) { k->nomatch++; return 0; }
+    const uint32_t ve = MC_W(obj + 0x1C) + vi * 8u;
+    if (MC_W(D_VENT) != ve) { k->nomatch++; return 0; }
+    if (MC_W(ve) & 0x00FF0000u) { k->fmt++; return 0; }
+    const uint32_t p = MC_W(ve + 4);
+    if (!mc_ptr(p)) { k->nomatch++; return 0; }
+    const uint32_t fl = MC_W(p);
+    if (fl != 0x11u && fl != 0x31u) { k->fmt++; return 0; }
+    if ((MC_W(D_RSTATE) | MC_W(D_MSTATE)) || (MC_W(0x0089C900u) && MC_W(0x0089C940u))) { k->state++; return 0; }
+    if (mc_kind == 5 && (MC_W(0x0089C924u) & 0xFEu)) { k->state++; return 0; }
+    const uint32_t mp = MC_W(p + 0x10);
+    if (!mc_ptr(mp)) { k->nomatch++; return 0; }
+    const int r = dc_meshcull_skin_test(ms, mc.mtx, mp, MC_W(p + 0xC), MC_W(obj + 0x34));
+    if (r < 0) { k->nocam++; return 0; }
+    k->tested++;
+    if (r == 1) k->cull_near++;
+    else if (r == 2) k->cull_far++;
+    else if (r == 3) k->cull_side++;
+    return r > 0;
+}
+uint32_t __real_func_00522D50(MC_ARGS) __attribute__((weak));
+uint32_t __real_func_00522D90(MC_ARGS) __attribute__((weak));
+uint32_t func_00523300(uint32_t) __attribute__((weak));
+uint32_t func_0052BAA0(uint32_t) __attribute__((weak));
+uint32_t __wrap_func_00522D50(MC_ARGS) {
+    const uint32_t v = __real_func_00522D50(MC_PASS);
+    if (v && mc_kind == 4 && mc_skin_decide()) {
+        if (MC_W(D_LIGHT)) func_00523300(D_LIGHTM);
+        return 0;
+    }
+    return v;
+}
+uint32_t __wrap_func_00522D90(MC_ARGS) {
+    const uint32_t v = __real_func_00522D90(MC_PASS);
+    if (v && mc_kind == 5 && mc_skin_decide()) {
+        if (MC_W(D_LIGHT)) func_0052BAA0(D_LIGHTM);
+        return 0;
+    }
+    return v;
 }
 
 /* ---- whole object: the one-matrix draws func_00532A40 / func_00532F30 (obj, matrix, node status, type mask, flags) ----
@@ -303,14 +453,19 @@ uint32_t __wrap_func_00532F30(MC_ARGS) {
  * func_005239A0 (palette: rigid sub-objects reach 0x523640 above, skinned ones 0x5233A0), func_0052CA90 (the palette
  * draw with flags: 0x52C2E0 / 0x52C660, no mesh-set cull) and func_005339B0 (instanced: 0x533680, no cull): calls and
  * the mesh sets of the object's sub-objects they were given. Tells whether 0x52CA90 / 0x5339B0 carry enough mesh sets
- * in a stage to be worth the same cull. */
-static struct { uint32_t calls, sets; } mc_other[3];
+ * in a stage to be worth the same cull. 0x5239A0's rigid sub-objects are already under the cull (0x523640, loop 1);
+ * what it draws without one is its skinned sub-objects (0x5233A0), counted apart. */
+static struct { uint32_t calls, sets, skinned; } mc_other[3];   /* skinned: the sets of sub-objects with type bit 0x200 */
 static void mc_count(int i, uint32_t obj) {
     mc_other[i].calls++;
     const uint32_t nsub = MC_W(obj + 0x38);
     uint32_t sub = MC_W(obj + 0x3C);
     if (nsub > 64u) return;
-    for (uint32_t k = 0; k < nsub; k++, sub += 0x14u) mc_other[i].sets += MC_W(sub + 4);
+    for (uint32_t k = 0; k < nsub; k++, sub += 0x14u) {
+        const uint32_t n = MC_W(sub + 4);
+        mc_other[i].sets += n;
+        if (MC_W(sub) & 0x200u) mc_other[i].skinned += n;
+    }
 }
 uint32_t __real_func_005239A0(MC_ARGS) __attribute__((weak));
 uint32_t __real_func_0052CA90(MC_ARGS) __attribute__((weak));
@@ -327,12 +482,21 @@ void dc_meshcull_report(void) {   /* PROF windows, after the "gamecut:" line (sr
            "state mismatch; one-matrix object draws %lu, skipped whole %lu\n", (unsigned long)s->tested,
            (unsigned long)s->cull_near, (unsigned long)s->cull_far, (unsigned long)s->cull_side, (unsigned long)s->nocam,
            (unsigned long)s->nomatch, (unsigned long)s->objdraw, (unsigned long)s->objskip);
-    printf("meshcull: last camera: near %.3f far %.1f (cull far word %.1f, projection far %.1f)\n", (double)mc_cam.zn,
-           (double)mc_cam.zf, (double)mc_cam.gf, (double)mc_cam.pf);
-    printf("meshcull: other object draws (calls / mesh sets of their objects): 0x5239A0 %lu / %lu, 0x52CA90 %lu / %lu, "
-           "0x5339B0 %lu / %lu\n", (unsigned long)mc_other[0].calls, (unsigned long)mc_other[0].sets,
-           (unsigned long)mc_other[1].calls, (unsigned long)mc_other[1].sets, (unsigned long)mc_other[2].calls,
-           (unsigned long)mc_other[2].sets);
+    printf("meshcull: last usable camera (%lu built): near %.3f far %.1f (cull far word %.1f, projection far %.1f, m10 %g "
+           "m14 %g); kept sets reach depth %.1f (centre), %.1f (nearest point)\n", (unsigned long)mc_rep.n, (double)mc_rep.zn,
+           (double)mc_rep.zf, (double)mc_rep.gf, (double)mc_rep.pf, (double)mc_rep.p22, (double)mc_rep.p32,
+           (double)mc_rep.dmax, (double)mc_rep.nmax);
+    printf("meshcull: other object draws (calls / mesh sets of their objects, of them in skinned sub-objects): 0x5239A0 "
+           "%lu / %lu, %lu; 0x52CA90 %lu / %lu, %lu; 0x5339B0 %lu / %lu, %lu\n", (unsigned long)mc_other[0].calls,
+           (unsigned long)mc_other[0].sets, (unsigned long)mc_other[0].skinned, (unsigned long)mc_other[1].calls,
+           (unsigned long)mc_other[1].sets, (unsigned long)mc_other[1].skinned, (unsigned long)mc_other[2].calls,
+           (unsigned long)mc_other[2].sets, (unsigned long)mc_other[2].skinned);
+    const struct dc_meshcull_skin_stats *k = &dc_meshcull_skin;
+    printf("meshcull: skinned mesh sets %lu after material setup: %lu tested, culled %lu near, %lu far, %lu side; not "
+           "tested: %lu render state, %lu format, %lu no camera, %lu loop state mismatch, %lu repeat pass\n",
+           (unsigned long)k->seen, (unsigned long)k->tested, (unsigned long)k->cull_near, (unsigned long)k->cull_far,
+           (unsigned long)k->cull_side, (unsigned long)k->state, (unsigned long)k->fmt, (unsigned long)k->nocam,
+           (unsigned long)k->nomatch, (unsigned long)k->repeat);
     for (int i = 0; i < MC_NCLASS; i++) {
         const struct dc_meshcull_class *c = &dc_meshcull_census[i];
         if (!c->n) continue;

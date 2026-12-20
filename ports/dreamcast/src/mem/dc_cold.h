@@ -40,6 +40,7 @@ unsigned dc_cold_l2_grow(uint32_t vram_free);
 uint32_t dc_cold_l2_release(uint32_t bytes);        /* any slot (the movie player) */
 uint32_t dc_cold_l2_release_idle(uint32_t bytes);   /* only slots holding nothing unique: empty, or a page a frame also holds (before textures) */
 uint32_t dc_cold_l2_release_keep(uint32_t bytes);   /* any slot, unused-for-64-flips pages first, but 8 slots with a page no frame holds stay */
+int dc_cold_l2_release_span(uint32_t bytes);        /* one contiguous run of slots covering bytes, the least recently used; 1 = freed, 0 = nothing changed */
 
 #ifdef __cplusplus
 }

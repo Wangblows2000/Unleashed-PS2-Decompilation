@@ -114,6 +114,37 @@ int gs_pvr_vu_next(const uint32_t *tag, dc_vu1_ta_t *k);
 #define DC_VU1_TA_FUSE 1
 uint32_t *gs_pvr_vu_fuse(const uint32_t *tag, dc_vu1_ta_t *k);
 int gs_pvr_vu_fuse_done(dc_vu1_ta_t *k, uint32_t n);
+/* gs_pvr_vu_fuse2: fuse for a packet that needs `need` entries in the list's current pool chunk instead of one per
+ * vertex (fuse = fuse2 with need = NLOOP); the room over all lists is checked for max(need, 2 NLOOP) + 16 entries. */
+#define DC_VU1_TA_FUSE2 1
+uint32_t *gs_pvr_vu_fuse2(const uint32_t *tag, dc_vu1_ta_t *k, uint32_t need);
+/* gs_pvr_vu_fgen: a value that changes whenever gs_pvr_vu_fuse's answer can change other than through the kernel's
+ * own gs_pvr_vu_next (its fast join) / fuse / fuse2 / fuse_done calls and the entries it writes: every external entry
+ * of the backend (any register write, draw, upload, flip, flush: dirty, gif.left, cur.*, fk.mode, list headers and
+ * segments change only inside one), gs_pvr_vu_off, begin, next when it takes its full path (list header, segment or
+ * pool chunk may change there), grow (pool chunk), end, end_iv, skip.  Equal value = none of those happened.  Not a
+ * counter: compare for equality only, and take the value after a fuse / fuse2 that returned an entry pointer (it is
+ * never 0 then and no such value comes twice; 0 is what an external entry leaves). */
+#define DC_VU1_TA_FGEN 1
+extern uint32_t gs_pvr_vu_fgen;
+/* gs_pvr_vu_end_iv: gs_pvr_vu_end for a STRIP batch whose last vertex is a compact record (below: T Q S Z X Y C F):
+ * the GS vertex registers S / T / Q = rec[2] / rec[0] / rec[1], R G B A = the bytes of rec[6] (low first),
+ * FOG = (rec[7] >> 4) & 255; everything else as gs_pvr_vu_end (k: nput, ntri, pre, last, pfx).  Not for fans. */
+#define DC_VU1_TA_END_IV 1
+void gs_pvr_vu_end_iv(dc_vu1_ta_t *k, const uint32_t *rec);
+/* gs_pvr_vu_skip: a triangle-strip packet (tag: PACKED, PRE, NLOOP >= 3) the kernel drops without converting it,
+ * because it draws nothing and leaves the depth fit alone (gs_pvr_vu_window's rule: every triangle ADC or outside the
+ * drawn area, every Q > 0 strictly inside the fit extremes).  Does what the parser does with such a packet: the tag's
+ * PRIM write (an open strip batch is ended first through dc_vu1_ta_close; the open strip gets its EOL), the state
+ * build when dirty, with a clean state the list header if it is not in the segment and a new pool chunk when the
+ * current one is full (as begin), the GS vertex registers from the packet's LAST vertex (rec: its record), every
+ * vertex counted; off-target: the registers and the off-target history, as begin's 2.  pfx: the entries of the last
+ * two vertices (dc_vu1_ta_t.pfx layout) for the strip history the parser keeps (its unsent prefix), or NULL: the
+ * history then stays empty as the PRIM write left it, which differs from the parser only for a following vertex that
+ * continues the strip without a tag PRIM write (every kernel packet has PRE).  The depth fit is not touched: the
+ * caller guarantees the window rule.  Other packets (fan, NLOOP < 3, mid-tag): nothing but the open batch's end. */
+#define DC_VU1_TA_SKIP 1
+void gs_pvr_vu_skip(const uint32_t *tag, const uint32_t *rec, const uint32_t (*pfx)[8]);
 #ifdef DC_VU1_TA_SBATCH
 /* dc_vu1_native.c: a strip batch is open (entries behind k->d uncommitted); dc_vu1_ta_close ends it (gs_pvr_vu_end).
  * gs_pvr.c calls it at every external entry except gs_pvr_vu_* (weak no-op fallbacks there for builds without it). */

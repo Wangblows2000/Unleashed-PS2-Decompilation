@@ -17,7 +17,20 @@
  *    for exactly the mesh sets the cull takes (one node per mesh set). Compared: call logs, the globals pages, v0.
  *    So a culled mesh set is the game's hidden-node path, and nothing else differs. Covered: node status list or
  *    none, status bit 0 already set, primitive-list vertex lists (not culled), repeat passes (D_0089C8AC), a foreign
- *    reset call inside the loop (other object: not culled, counted as mismatch), calls outside any loop. */
+ *    reset call inside the loop (other object: not culled, counted as mismatch), calls outside any loop.
+ * E. skinned cull math (dc_meshcull_skin_test). 1 to 6 bone matrices, the sphere's images aimed: all outside one plane,
+ *    all but one (that one inside, or cutting the plane), each outside a plane of its own, anywhere. Culled => ONE
+ *    half-space (double) has every bone's image wholly outside, and blended points (A p (1 - w) + B p w, p in the
+ *    sphere, w in [0, 1]) are outside the frustum; outside one plane by the margin under every bone => culled.
+ *    Not culled: bone count 0 / 29, palette index outside the palette, a NaN / Inf bone matrix.
+ * F. skinned loops. The translated func_005233A0 / func_0052C2E0 with the real resets and the real leaves
+ *    func_00522F20 / func_0052CD10 (0x522DF0) over recording stubs (bone upload, program select, MSCAL, packet REF).
+ *    Run W = wrapped loop; run R = the ORIGINAL loop with the leaf call suppressed (a --wrap of the leaves in this
+ *    harness, as src/pvr/dc_gfx_policy.c wraps 0x522F20 in the game) for exactly the material-setup calls the cull
+ *    takes. Which those are is decided here, in the material stub, from the live loop state: result non-zero, no
+ *    repeat pass, render state 0, no 0x2000, D_0089C924 & 0xFE == 0, vertex flags 0x11 / 0x31, no primitive list,
+ *    own object, dc_meshcull_skin_test > 0. Compared: call logs, the globals pages (with the program key cache
+ *    D_0089C954), v0. So a culled skinned mesh set is the iteration without its leaf, and nothing else differs. */
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -70,6 +83,15 @@ u32 func_00523640(FA); u32 __real_func_00523640(FA);
 u32 func_005327C0(FA); u32 __real_func_005327C0(FA);
 u32 func_00532C40(FA); u32 __real_func_00532C40(FA);
 u32 func_0052C660(FA); u32 __real_func_0052C660(FA);
+u32 func_00533680(FA); u32 __real_func_00533680(FA);
+u32 func_00533220(u32);
+u32 func_005233A0(FA); u32 __real_func_005233A0(FA);
+u32 func_0052C2E0(FA); u32 __real_func_0052C2E0(FA);
+u32 __real_func_00522F20(u32, u32); u32 __real_func_0052CD10(u32, u32);
+u32 __wrap_func_00522D50(FA); u32 __wrap_func_00522D90(FA);   /* the stubs are defined here: --wrap does not reach calls from this file */
+int dc_meshcull_skin_test(u32 ms, u32 pal, u32 mtxpal, u32 nmtx, u32 npal);
+struct dc_meshcull_skin_stats { u32 seen, tested, cull_near, cull_far, cull_side, state, fmt, nocam, nomatch, repeat; };
+extern struct dc_meshcull_skin_stats dc_meshcull_skin;
 u32 func_00532A40(FA); u32 __real_func_00532A40(FA);
 u32 func_00532F30(FA); u32 __real_func_00532F30(FA);
 u32 func_00523900(u32, u32);
@@ -265,15 +287,34 @@ u32 func_005184C0(u32 d, u32 a, u32 b) {   /* Matrix4_Multiply: d = a x b */
     for (int k = 0; k < 16; k++) MF(d + 4 * k) = t[k];
     return d;
 }
+/* F: the material-setup calls of a skinned loop, numbered; hide[] = the calls whose mesh set the cull must take */
+#define MPL (HEAP + 0x0C00u)   /* 16 x 8 palette indices */
+static u32 skin_mode, mseq, hide[256], nhide, f_elig;
 static u32 material(u32 id) {   /* 0x522D50 / 0x522D90: material setup; picks the environment branch */
     const u32 h = hsh(id);
     static const u32 env[4] = { 0, 2, 8, 0 };
     M32(0x0089C938u) = (M32(0x0089C938u) & ~0x1Fu) | env[h & 3];
     M32(0x0089C698u) = (h >> 4) & 1;                 /* -0x3968: light matrix reload */
     logc(id, M32(0x0089C870u), M32(0x0089C878u), M32(0x0089C88Cu), M32(0x0089C890u));
-    return (h >> 8) % 6 != 0;
+    const u32 v = (h >> 8) % 6 != 0;
+    if (skin_mode) {
+        const u32 i = M32(D_MSIDX);
+        if ((h >> 12) % 7 == 0 && i < 16 && !rep_done[i]) { rep_done[i] = 1; M32(D_REPEAT) = 1; } else M32(D_REPEAT) = 0;
+        if (mseq < 255) mseq++;
+        if (pass_ == 0) {
+            u32 e = v && !M32(D_REPEAT) && M32(D_OBJ) == OBJ && i < 16;
+            const u32 ms = MSETS + 0x24 * i, ve = VTXL + 8 * i, vd = VTXD + 0x20 * i;
+            e = e && !(M32(0x0089C934u) | M32(0x0089C938u)) && !(M32(0x0089C900u) && M32(0x0089C940u));
+            e = e && !(skin_mode == 5 && (M32(0x0089C924u) & 0xFEu));
+            e = e && !(M32(ve) & 0x00FF0000u) && (M32(vd) == 0x11 || M32(vd) == 0x31);
+            f_elig += e;
+            hide[mseq] = e && dc_meshcull_skin_test(ms, PAL, MPL + 0x20 * i, M32(vd + 0xC), M32(OBJ + 0x34)) > 0;
+            nhide += hide[mseq];
+        }
+    }
+    return v;
 }
-u32 func_00522D50(void) { return material(1); }
+u32 func_00522D50(FA) { return material(1); }
 u32 func_00522D90(u32 a0) { return material(2) + 0 * a0; }
 u32 func_00523300(u32 a0) { logc(3, mh(a0)); return 0; }
 u32 func_0052BAA0(u32 a0) { logc(4, mh(a0)); return 0; }
@@ -287,7 +328,7 @@ static u32 draw(u32 id, u32 a0, u32 a1) {
     if ((h >> 3) % 5 == 0) {   /* a foreign reset call inside the loop: another object's draw state */
         const u32 so = M32(D_OBJ);
         M32(D_OBJ) = OBJ2;
-        foreign_ret |= func_00523900(0, M32(SUBS)); foreign_ret |= func_0052BEB0(0, M32(SUBS));
+        foreign_ret |= func_00523900(0, M32(SUBS)); foreign_ret |= func_0052BEB0(0, M32(SUBS)); foreign_ret |= func_00533220(0);
         M32(D_OBJ) = so;
     }
     return 0;
@@ -303,6 +344,29 @@ u32 func_00523B80(void) { logc(14); return 0; }
 u32 func_0051E810(void) { logc(15); return 0; }
 u32 func_0051E9E0(void) { logc(16); return 0; }
 u32 func_0052C270(u32 a0, u32 a1) { logc(12, a0, mh(a1)); return hsh(12) % 4 ? 1 : (u32)-1; }
+/* under the skinned leaves */
+static u32 foreign_mat;
+u32 func_00522E50(u32 a0, u32 a1, u32 a2) { u32 h = a2; for (u32 i = 0; i < a2 && i < 8; i++) h = h * 31u + M32(a1 + 4 * i); logc(21, a0, h, a2); return 0; }
+u32 func_00536110(u32 a0) { logc(22, a0); return 0; }
+u32 func_005371F0(void) { logc(23); return 0; }
+u32 func_00537220(u32 a0, u32 a1, u32 a2) {
+    logc(20, a0, a1, a2);
+    if (hsh(20) % 5 == 0) {   /* a foreign material setup inside the loop: another object's draw */
+        const u32 so = M32(D_OBJ), want = (hsh(1) >> 8) % 6 != 0, want2 = (hsh(2) >> 8) % 6 != 0;
+        M32(D_OBJ) = OBJ2;
+        foreign_mat += __wrap_func_00522D50(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0) != want;
+        foreign_mat += __wrap_func_00522D90(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0) != want2;
+        M32(D_OBJ) = so;
+    }
+    return 0;
+}
+u32 func_00529DB0(u32 a0) { logc(24, a0); return 0; }
+u32 func_00529C50(f32 a, f32 b, f32 c, f32 d) { logc(25, (u32)(a * 4 + b * 2 + c), (u32)d); return 0; }
+u32 func_00529FC0(u32 a0) { logc(26, a0); return 0; }
+u32 func_0052F570(u32 a0, u32 a1, u32 a2) { logc(27, a0, a1, mh(a2)); return 0; }
+/* the leaves: R runs the original loop without the leaf of the culled mesh sets */
+u32 __wrap_func_00522F20(u32 a0, u32 a1) { if (pass_ == 1 && skin_mode && hide[mseq]) return 0; return __real_func_00522F20(a0, a1); }
+u32 __wrap_func_0052CD10(u32 a0, u32 a1) { if (pass_ == 1 && skin_mode && hide[mseq]) return 0; return __real_func_0052CD10(a0, a1); }
 }
 static const u32 cmp_rng[][2] = { { 0x00873000u, 0x1000 }, { 0x0089C000u, 0x1000 }, { HEAP, 0xB00 }, { PAL, 0x400 } };
 #define NCR 4
@@ -410,7 +474,7 @@ static void loop_tests(void) {
     /* outside any loop the resets pass through */
     M32(D_OBJ) = OBJ; M32(D_MSIDX) = 0;
     const struct dc_meshcull_stats s0 = dc_meshcull_st;
-    if (func_00523900(0, M32(SUBS)) || func_0052BEB0(0, M32(SUBS))) FAIL("reset outside a loop returned non-zero");
+    if (func_00523900(0, M32(SUBS)) || func_0052BEB0(0, M32(SUBS)) || func_00533220(0)) FAIL("reset outside a loop returned non-zero");
     if (memcmp(&s0, &dc_meshcull_st, sizeof s0)) FAIL("reset outside a loop was tested");
     if (lost) FAIL("log overflow");
     u32 cn = 0, cq = 0, cls = 0;
@@ -524,12 +588,362 @@ static void object_tests(void) {
     if (c_skip < 3000 || c_keep < 3000 || c_flagkeep < 500) FAIL("object coverage too thin");
 }
 
+/* ---------------------------------------------------------------- D: instanced
+ * The translated func_00533680 (obj, subobj, matrices, status lists, count, mode) with the real 0x523900 / 0x533220.
+ * W = wrapped; R = original with bit 0 set in the instance's status list for exactly the (mesh set, instance) pairs
+ * the cull takes. Compared: call logs, globals, v0. Modes: matrices in a row or through a pointer list (NULL =
+ * instance skipped by the original); with status lists or none (then W runs without and only the logs are compared:
+ * the original stores the list pointer). */
+#define LP    (HEAP + 0x0C00u)
+#define LISTS (HEAP + 0x0D00u)   /* 5 x 0x40 */
+#define PTRS  (HEAP + 0x0F00u)
+static long d_cases, d_pairs, d_culled, d_hidden, d_null, d_nolist;
+static void inst_tests(void) {
+    for (u32 it = 0; it < 40000; it++) {
+        seed_case = it + 2000000;
+        Cam c = cam_rand(); c.zn = 1.0; c.zf = lrange(200.0, 5000.0);
+        cam_set(c, c.zn, c.zf);
+        for (u32 a = 0x0089C8B0u; a < 0x0089C900u; a += 4) M32(a) = rnd() % 4 == 0;
+        M32(0x0089C870u) = M32(0x0089C878u) = 0xFFFFFFFFu;
+        M32(D_REPEAT) = 0;
+        const u32 nset = 1 + rnd() % 6, ninst = 1 + rnd() % 5, mode = rnd() % 2, nolist = it % 8 == 0;
+        const u32 sub = SUBS + 0x14 * (rnd() % 4), subidx = (sub - SUBS) / 0x14;
+        for (u32 a = OBJ; a < OBJ + 0x40; a += 4) M32(a) = 0;
+        M32(OBJ + 0x14) = MATL; M32(OBJ + 0x18) = 16; M32(OBJ + 0x1C) = VTXL; M32(OBJ + 0x24) = PRIML;
+        M32(OBJ + 0x38) = 4; M32(OBJ + 0x3C) = SUBS;
+        M32(sub) = (rnd() & 0x1FF) | 0x100; M32(sub + 4) = nset; M32(sub + 8) = MSETS;
+        M32(D_OBJ) = OBJ; M32(D_SUBIDX) = subidx;
+        u32 mx[5], st[5][16]; int pred[5][16];
+        for (u32 k = 0; k < ninst; k++) {
+            double m[16]; mat_rand(m, rnd() % 3 == 0);
+            m[12] = range(-50, 50); m[13] = range(-50, 50); m[14] = range(-100, 20);
+            for (int q = 0; q < 16; q++) MF(PAL + 0x40 * k + 4 * q) = (f32)m[q];
+            mx[k] = PAL + 0x40 * k;
+            if (!mode && rnd() % 6 == 0) { mx[k] = 0; d_null++; }
+            M32(PTRS + 4 * k) = mx[k]; M32(LP + 4 * k) = LISTS + 0x40 * k;
+        }
+        u32 np = 0, ne = 0;
+        for (u32 i = 0; i < nset; i++) {
+            const u32 ms = MSETS + 0x24 * i, a = rnd() % ninst;   /* aimed through one instance's matrix */
+            double fm[16]; for (int q = 0; q < 16; q++) fm[q] = MF(PAL + 0x40 * a + 4 * q);
+            const double d = lrange(0.3, c.zf * 1.6) * (rnd() % 4 == 0 ? -1.0 : 1.0);
+            const double v[3] = { range(-2, 2) * tan(c.fovy / 2) * c.aspect * fabs(d) - fm[12], range(-2, 2) * tan(c.fovy / 2) * fabs(d) - fm[13], -d - fm[14] };
+            const double det = fm[0] * (fm[5] * fm[10] - fm[9] * fm[6]) - fm[4] * (fm[1] * fm[10] - fm[9] * fm[2]) + fm[8] * (fm[1] * fm[6] - fm[5] * fm[2]);
+            double lc[3] = { 0, 0, 0 };
+            if (fabs(det) > 1e-9) {
+                lc[0] = (v[0] * (fm[5] * fm[10] - fm[9] * fm[6]) - fm[4] * (v[1] * fm[10] - fm[9] * v[2]) + fm[8] * (v[1] * fm[6] - fm[5] * v[2])) / det;
+                lc[1] = (fm[0] * (v[1] * fm[10] - fm[9] * v[2]) - v[0] * (fm[1] * fm[10] - fm[9] * fm[2]) + fm[8] * (fm[1] * v[2] - v[1] * fm[2])) / det;
+                lc[2] = (fm[0] * (fm[5] * v[2] - v[1] * fm[6]) - fm[4] * (fm[1] * v[2] - v[1] * fm[2]) + v[0] * (fm[1] * fm[6] - fm[5] * fm[2])) / det;
+            }
+            MF(ms) = (f32)lc[0]; MF(ms + 4) = (f32)lc[1]; MF(ms + 8) = (f32)lc[2]; MF(ms + 12) = (f32)lrange(0.05, 40.0);
+            M32(ms + 0x10) = i; M32(ms + 0x14) = rnd() % 16; M32(ms + 0x18) = rnd() % 16; M32(ms + 0x1C) = i; M32(ms + 0x20) = rnd() % 16;
+            const u32 vf = rnd() % 8 == 0 ? 0x00010000u : rnd() & 1;
+            M32(VTXL + 8 * i) = vf; M32(VTXL + 8 * i + 4) = VTXD + 0x20 * i;
+            rep_done[i] = 0;
+            M32(D_MSIDX) = i;                                    /* the material stub's verdict for this set (0: the set is skipped) */
+            const int matok = (hsh(1) >> 8) % 6 != 0;
+            for (u32 k = 0; k < ninst; k++) {
+                st[k][i] = nolist ? 0 : rnd() % 5 == 0 ? 1 | (rnd() & 0x22) : rnd() % 3 == 0 ? rnd() & 0x22 : 0;
+                const int el = mx[k] && !(st[k][i] & 1) && !(vf & 0x00FF0000u);
+                pred[k][i] = el && dc_meshcull_test(ms, mx[k]) > 0;
+                d_pairs++; d_hidden += st[k][i] & 1; np += matok && pred[k][i]; ne += matok && el;
+            }
+        }
+        d_culled += np; d_nolist += nolist;
+        const u32 a2 = mode ? PAL : PTRS;
+        snap(snap0);
+        const struct dc_meshcull_stats s0 = dc_meshcull_st;
+        for (u32 k = 0; k < ninst; k++) for (u32 i = 0; i < 16; i++) M32(LISTS + 0x40 * k + 4 * i) = i < nset ? st[k][i] : 0;
+        pass_ = 0; nlg[0] = 0; foreign_ret = 0; h_sp = 0;
+        const u32 rw = func_00533680(OBJ, sub, a2, nolist ? 0 : LP, ninst, mode, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        const u32 fw = foreign_ret;
+        const struct dc_meshcull_stats s1 = dc_meshcull_st;
+        snap(snapw);
+        put(snap0);
+        for (u32 k = 0; k < ninst; k++) for (u32 i = 0; i < 16; i++) M32(LISTS + 0x40 * k + 4 * i) = i < nset ? st[k][i] | (pred[k][i] ? 1u : 0u) : 0;
+        for (u32 i = 0; i < nset; i++) rep_done[i] = 0;
+        pass_ = 1; nlg[1] = 0; foreign_ret = 0; h_sp = 0;
+        const u32 rr = __real_func_00533680(OBJ, sub, a2, LP, ninst, mode, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        d_cases++;
+        const u32 dcull = (s1.cull_near - s0.cull_near) + (s1.cull_far - s0.cull_far) + (s1.cull_side - s0.cull_side);
+        if (rw != rr) FAIL("instanced case %u: v0 %x != %x", it, rw, rr);
+        if (fw || foreign_ret) FAIL("instanced case %u: a foreign reset call was culled", it);
+        if (nlg[0] != nlg[1] || memcmp(lg[0], lg[1], nlg[0] * sizeof lg[0][0]))
+            FAIL("instanced case %u: call logs differ (%u / %u entries, %u predicted culls, %u sets x %u instances, mode %u)", it, nlg[0], nlg[1], np, nset, ninst, mode);
+        if (dcull != np) FAIL("instanced case %u: %u culls counted, %u predicted", it, dcull, np);
+        /* a set the material stub skips reaches no instance: its pairs are neither tested nor counted */
+        if (s1.tested - s0.tested != ne) FAIL("instanced case %u: %u tests, %u eligible pairs", it, s1.tested - s0.tested, ne);
+        if (!nolist) for (u32 i = 0; i < NCR; i++) {
+            const u8 *w = snapw[i], *r = (const u8 *)(uintptr_t)cmp_rng[i][0];
+            for (u32 k = 0; k < cmp_rng[i][1]; k++) if (w[k] != r[k]) {
+                FAIL("instanced case %u: memory differs at %08x (W %02x, R %02x)", it, cmp_rng[i][0] + k, w[k], r[k]); break; }
+        }
+    }
+    printf("meshcull instanced: %ld cases, %ld (mesh set, instance) pairs: %ld culled, %ld hidden by status, %ld instances "
+           "without a matrix, %ld cases without status lists\n", d_cases, d_pairs, d_culled, d_hidden, d_null, d_nolist);
+    if (d_culled < 5000 || d_hidden < 5000 || d_null < 1000 || d_nolist < 1000) FAIL("instanced coverage too thin");
+}
+
+/* ---------------------------------------------------------------- E: skinned cull math */
+static void sphere_vals(const Pl *pl, u32 mx, u32 ms, double *val, double *mar) {
+    double fm[16], fc[3]; for (int k = 0; k < 16; k++) fm[k] = MF(mx + 4 * k);
+    for (int k = 0; k < 3; k++) fc[k] = MF(ms + 4 * k);
+    const double fr = MF(ms + 12);
+    double cv[3]; for (int k = 0; k < 3; k++) cv[k] = fm[12 + k] + fm[k] * fc[0] + fm[4 + k] * fc[1] + fm[8 + k] * fc[2];
+    for (int i = 0; i < 6; i++) {
+        const double *n = pl[i].n;
+        double an[3]; for (int k = 0; k < 3; k++) an[k] = fm[4 * k] * n[0] + fm[4 * k + 1] * n[1] + fm[4 * k + 2] * n[2];
+        const double ext = fr * sqrt(an[0] * an[0] + an[1] * an[1] + an[2] * an[2]);
+        val[i] = n[0] * cv[0] + n[1] * cv[1] + n[2] * cv[2] + pl[i].d - ext;
+        mar[i] = val[i] - (0.03 * ext + 3e-4 * (fabs(cv[0]) + fabs(cv[1]) + fabs(cv[2])));
+    }
+}
+static long e_cases, e_cull[4], e_tight, e_oneinside, e_straddle, e_diff, e_points;
+static void skin_math_tests(void) {
+    for (long it = 0; it < 300000; it++) {
+        static Cam c; static Pl pl[6];
+        if (it % 16 == 0) { c = cam_rand(); cam_set(c, c.zn, c.zf); planes(c, pl); }
+        const u32 nb = 1 + rnd() % 6, mode = rnd() % 5, pcommon = rnd() % 6, odd = rnd() % nb;
+        const int kind = rnd() % 3;
+        const double rad = lrange(0.01, 50.0);
+        const double lc[3] = { range(-30, 30), range(-30, 30), range(-30, 30) };
+        MF(MS1) = (f32)lc[0]; MF(MS1 + 4) = (f32)lc[1]; MF(MS1 + 8) = (f32)lc[2]; MF(MS1 + 12) = (f32)rad;
+        const double tx = tan(c.fovy / 2) * c.aspect, ty = tan(c.fovy / 2);
+        u32 slot[6]; int allk0 = 1;
+        for (u32 b = 0; b < nb; b++) {
+            double m[16]; const int kb = rnd() % 4 == 0 ? kind : 0; mat_rand(m, kb); allk0 &= kb == 0;
+            double sm = 0; for (int k = 0; k < 12; k++) sm += m[k] * m[k];
+            sm = sqrt(sm / 3.0);
+            /* aim: 0..5 outside that plane, 6 inside, 7 cutting the common plane, 8 anywhere */
+            u32 aim = mode == 0 ? pcommon : mode == 1 ? (b == odd ? 6 : pcommon) : mode == 2 ? rnd() % 6 :
+                      mode == 3 ? (b == odd ? 7 : pcommon) : 8;
+            double off = rad * sm * range(1.15, 3.0);
+            if (aim == 7) { aim = pcommon; off = rad * sm * range(-0.7, 0.7); }
+            double d = lrange(c.zn * 1.5, c.zf * 0.6), vx = range(-0.7, 0.7) * tx * d, vy = range(-0.7, 0.7) * ty * d;
+            if (aim == 8) { d = lrange(c.zn * 0.2, c.zf * 1.5) * (rnd() % 6 ? 1 : -1); vx = range(-1.8, 1.8) * tx * fabs(d); vy = range(-1.8, 1.8) * ty * fabs(d); }
+            else if (aim == 4) d = c.zn - off;
+            else if (aim == 5) d = c.zf + off;
+            else if (aim == 0) vx = (c.x1 / c.cx) * tx * d + off * 1.5;
+            else if (aim == 1) vx = (c.x0 / c.cx) * tx * d - off * 1.5;
+            else if (aim == 2) vy = -(c.y0 / c.cy) * ty * d + off * 1.5;
+            else if (aim == 3) vy = -(c.y1 / c.cy) * ty * d - off * 1.5;
+            const double v[3] = { vx, vy, -d };
+            for (int k = 0; k < 3; k++) m[12 + k] = v[k] - (m[k] * lc[0] + m[4 + k] * lc[1] + m[8 + k] * lc[2]);
+            do { slot[b] = rnd() % 16; for (u32 q = 0; q < b; q++) if (slot[q] == slot[b]) slot[b] = 99; } while (slot[b] == 99);
+            for (int k = 0; k < 16; k++) MF(PAL + 0x40 * slot[b] + 4 * k) = (f32)m[k];
+            M32(MPL + 4 * b) = slot[b];
+        }
+        const int r = dc_meshcull_skin_test(MS1, PAL, MPL, nb, 16);
+        e_cases++; e_cull[r < 0 ? 0 : r]++;
+        if (r < 0) { FAIL("skin math: no camera (it %ld)", it); continue; }
+        double val[6][6], mar[6][6]; int single = 1, anyin = 0;
+        for (u32 b = 0; b < nb; b++) {
+            sphere_vals(pl, PAL + 0x40 * slot[b], MS1, val[b], mar[b]);
+            double bm = -1e300; for (int i = 0; i < 6; i++) if (val[b][i] > bm) bm = val[b][i];
+            if (!(bm > 0)) { single = 0; anyin = 1; }
+        }
+        double best = -1e300, bestrel = -1e300; int bi = -1;
+        for (int i = 0; i < 6; i++) {
+            double mn = 1e300, mr = 1e300;
+            for (u32 b = 0; b < nb; b++) { if (val[b][i] < mn) mn = val[b][i]; if (mar[b][i] < mr) mr = mar[b][i]; }
+            if (mn > best) { best = mn; bi = i; }
+            if (mr > bestrel) bestrel = mr;
+        }
+        if (r > 0 && !(best > 0.0)) FAIL("skin math: culled (%d) with no common outside plane: it %ld mode %u nb %u best %g", r, it, mode, nb, best);
+        if (r > 0) {   /* the plane class reported is one that holds */
+            double cls = -1e300;
+            for (int i = 0; i < 6; i++) { if ((r == 1) != (i == 4) || (r == 2) != (i == 5)) continue;
+                double mn = 1e300; for (u32 b = 0; b < nb; b++) if (val[b][i] < mn) mn = val[b][i];
+                if (mn > cls) cls = mn; }
+            if (!(cls > 0.0)) FAIL("skin math: cull code %d does not hold: it %ld", r, it);
+            for (int q = 0; q < 6; q++) {   /* blended points, as the program blends */
+                double pp[3], l; do { l = 0; for (int k = 0; k < 3; k++) { pp[k] = range(-1, 1); l += pp[k] * pp[k]; } } while (l > 1.0);
+                for (int k = 0; k < 3; k++) pp[k] = MF(MS1 + 4 * k) + pp[k] * MF(MS1 + 12);
+                const u32 A = PAL + 0x40 * slot[rnd() % nb], B = PAL + 0x40 * slot[rnd() % nb];
+                const double w = q == 0 ? 0.0 : q == 1 ? 1.0 : urand();
+                double P[3];
+                for (int k = 0; k < 3; k++) {
+                    const double a = MF(A + 0x30 + 4 * k) + MF(A + 4 * k) * pp[0] + MF(A + 0x10 + 4 * k) * pp[1] + MF(A + 0x20 + 4 * k) * pp[2];
+                    const double b2 = MF(B + 0x30 + 4 * k) + MF(B + 4 * k) * pp[0] + MF(B + 0x10 + 4 * k) * pp[1] + MF(B + 0x20 + 4 * k) * pp[2];
+                    P[k] = a * (1.0 - w) + b2 * w;
+                }
+                int out = 0;
+                for (int i = 0; i < 6; i++) out |= pl[i].n[0] * P[0] + pl[i].n[1] * P[1] + pl[i].n[2] * P[2] + pl[i].d > 0.0;
+                e_points++;
+                if (!out) { FAIL("skin math: a blended point of a culled set is inside the frustum: it %ld", it); break; }
+            }
+        }
+        if (allk0 && bestrel > 0.0) { e_tight++; if (r == 0) FAIL("skin math: kept a set outside plane %d by the margin under every bone: it %ld nb %u", bi, it, nb); }
+        if (mode == 1 && anyin) e_oneinside++;
+        if (mode == 3 && !(best > 0.0)) e_straddle++;
+        if (single && nb > 1 && !(best > 0.0)) e_diff++;   /* every bone alone would be culled, but by different planes */
+    }
+    /* fixed controls: identity bones, sphere far to the right; one bone moved */
+    Cam c = cam_rand(); c.x0 = -c.cx; c.x1 = c.cx; c.y0 = -c.cy; c.y1 = c.cy; c.zn = 1; c.zf = 1000; c.fovy = 1.0; c.aspect = 1.3;
+    cam_set(c, c.zn, c.zf);
+    for (u32 b = 0; b < 16; b++) { for (int k = 0; k < 16; k++) MF(PAL + 0x40 * b + 4 * k) = k % 5 == 0 ? 1.0f : 0.0f; MF(PAL + 0x40 * b + 0x30) = 500.0f; MF(PAL + 0x40 * b + 0x38) = -50.0f; }
+    for (u32 b = 0; b < 32; b++) M32(MPL + 4 * b) = b % 4;
+    MF(MS1) = 0; MF(MS1 + 4) = 0; MF(MS1 + 8) = 0; MF(MS1 + 12) = 2.0f;
+    if (dc_meshcull_skin_test(MS1, PAL, MPL, 4, 16) != 3) FAIL("skin control: four bones to the right not culled");
+    if (dc_meshcull_skin_test(MS1, PAL, MPL, 28, 16) != 3) FAIL("skin control: 28 bones not culled");
+    if (dc_meshcull_skin_test(MS1, PAL, MPL, 0, 16) > 0 || dc_meshcull_skin_test(MS1, PAL, MPL, 29, 16) > 0) FAIL("skin control: culled with 0 / 29 bones");
+    if (dc_meshcull_skin_test(MS1, PAL, MPL, 4, 3) > 0) FAIL("skin control: culled with a palette index outside the palette");
+    MF(PAL + 0x40 * 3 + 0x30) = 0.0f;                                   /* bone 3 in front of the camera */
+    if (dc_meshcull_skin_test(MS1, PAL, MPL, 4, 16) != 0) FAIL("skin control: culled with one bone inside");
+    if (dc_meshcull_skin_test(MS1, PAL, MPL, 3, 16) != 3) FAIL("skin control: the bone inside is not referenced, yet kept");
+    MF(PAL + 0x40 * 3 + 0x30) = -500.0f;                                /* bone 3 off the left edge: another plane */
+    if (dc_meshcull_skin_test(MS1, PAL, MPL, 4, 16) != 0) FAIL("skin control: culled with bones beyond opposite edges");
+    MF(PAL + 0x40 * 3 + 0x30) = 50.0f * (f32)(tan(0.5) * 1.3);          /* bone 3: centre on the right edge */
+    if (dc_meshcull_skin_test(MS1, PAL, MPL, 4, 16) != 0) FAIL("skin control: culled with a bone cutting the plane");
+    MF(PAL + 0x40 * 3 + 0x30) = 500.0f;
+    if (dc_meshcull_skin_test(MS1, PAL, MPL, 4, 16) != 3) FAIL("skin control: not culled after restoring the bone");
+    static const u32 badw[] = { 0x7FC00000u, 0x7F800000u, 0xFF800000u };
+    static const u32 bado[] = { 0x00, 0x14, 0x28, 0x30, 0x38 };
+    for (unsigned i = 0; i < 3; i++) for (unsigned k = 0; k < 5; k++) {
+        const u32 a = PAL + 0x40 * 2 + bado[k], sv = M32(a);
+        M32(a) = badw[i]; if (dc_meshcull_skin_test(MS1, PAL, MPL, 4, 16) > 0) FAIL("skin control: culled with bone word +%x = %08x", bado[k], badw[i]);
+        M32(a) = sv;
+    }
+    M32(D_ORTHO) = 1; if (dc_meshcull_skin_test(MS1, PAL, MPL, 4, 16) > 0) FAIL("skin control: culled under an orthographic projection"); M32(D_ORTHO) = 0;
+    printf("meshcull skin math: %ld cases: kept %ld, near %ld, far %ld, side %ld; %ld outside by the margin, %ld with one bone "
+           "inside, %ld with a bone cutting the plane, %ld with every bone outside but no common plane; %ld blended points\n",
+           e_cases, e_cull[0], e_cull[1], e_cull[2], e_cull[3], e_tight, e_oneinside, e_straddle, e_diff, e_points);
+    if (e_cull[1] < 1000 || e_cull[2] < 1000 || e_cull[3] < 1000 || e_cull[0] < 1000 || e_tight < 1000 || e_oneinside < 1000 ||
+        e_straddle < 1000 || e_diff < 1000) FAIL("skin math coverage too thin");
+}
+
+/* ---------------------------------------------------------------- F: skinned loops */
+#define TBL (HEAP + 0x4000u)
+static long f_cases, f_sets, f_culled, f_prim, f_rep, f_fmt;
+static void skin_loop_tests(void) {
+    typedef u32 (*LF)(FA);
+    static const LF wrapf[2] = { func_005233A0, func_0052C2E0 }, realf[2] = { __real_func_005233A0, __real_func_0052C2E0 };
+    /* program tables D_0076A2B0 / D_0076AF30 [key >> 8] -> [key & 0x7F] -> microcode id */
+    for (u32 a = 0x0076A2B0u; a < 0x0076BF30u; a += 4) M32(a) = TBL;
+    for (u32 k = 0; k < 128; k++) M32(TBL + 4 * k) = 0x00700000u + 0x100 * k;
+    M32(0x00873C90u) = PAL + 0x40 * 5;   /* gp-0x42E0: the environment matrix */
+    for (u32 it = 0; it < 60000; it++) {
+        const u32 which = it % 2;
+        seed_case = it + 3000000;
+        Cam c = cam_rand(); c.zn = 1.0; c.zf = lrange(200.0, 5000.0);
+        cam_set(c, c.zn, c.zf);
+        for (u32 a = 0x0089C8B0u; a < 0x0089C900u; a += 4) M32(a) = rnd() % 8 == 0;
+        static const u32 f924[10] = { 0, 0, 0, 0, 0, 1, 2, 4, 8, 0x20 }, f924b[4] = { 0x40, 0x50, 0x60, 0x70 };
+        M32(0x0089C8E4u) = rnd() % 12 == 0 ? f924b[rnd() % 4] : f924[rnd() % 10];   /* -0x371C -> D_0089C924 in 0x52BEB0 */
+        static const u32 mst[8] = { 0, 0, 0, 0, 0, 0x10000, 0x100, 0x1C000 };
+        M32(0x0089C938u) = mst[rnd() % 8];
+        M32(0x0089C940u) = rnd() % 5 == 0;
+        static const u32 keys[4] = { 0xFFFFFFFFu, 0x820, 0x860, 0x10820 };
+        M32(0x0089C954u) = keys[rnd() % 4];
+        M32(0x0089C870u) = M32(0x0089C878u) = 0xFFFFFFFFu;
+        M32(D_REPEAT) = 0;
+        const u32 nset = 1 + rnd() % 10, sub = SUBS + 0x14 * (rnd() % 4), subidx = (sub - SUBS) / 0x14;
+        for (u32 a = OBJ; a < OBJ + 0x40; a += 4) M32(a) = 0;
+        M32(OBJ + 0x14) = MATL; M32(OBJ + 0x18) = 16; M32(OBJ + 0x1C) = VTXL; M32(OBJ + 0x24) = PRIML;
+        M32(OBJ + 0x34) = rnd() % 12 ? 16 : 12; M32(OBJ + 0x38) = 4; M32(OBJ + 0x3C) = SUBS;
+        M32(sub) = (rnd() & 0x1FF) | 0x200; M32(sub + 4) = nset; M32(sub + 8) = MSETS;
+        M32(D_OBJ) = OBJ; M32(D_SUBIDX) = subidx;
+        const int use_list = rnd() % 4 != 0;
+        /* bones 0..11 take the anchor outside one plane, 12 / 13 inside, 14 / 15 outside another plane */
+        const u32 pcommon = rnd() % 6, pother = (pcommon + 1 + rnd() % 5) % 6;
+        const double anc[3] = { range(-30, 30), range(-30, 30), range(-30, 30) };
+        const double tx = tan(c.fovy / 2) * c.aspect, ty = tan(c.fovy / 2);
+        for (u32 b = 0; b < 16; b++) {
+            double m[16]; mat_rand(m, rnd() % 4 == 0);
+            double sm = 0; for (int k = 0; k < 12; k++) sm += m[k] * m[k];
+            sm = sqrt(sm / 3.0);
+            const u32 aim = b < 12 ? pcommon : b < 14 ? 6 : pother;
+            const double off = 3.0 * sm * range(1.5, 4.0);
+            double d = lrange(c.zn * 6.0, c.zf * 0.5), vx = range(-0.5, 0.5) * tx * d, vy = range(-0.5, 0.5) * ty * d;
+            if (aim == 4) d = c.zn - off;
+            else if (aim == 5) d = c.zf + off;
+            else if (aim == 0) vx = (c.x1 / c.cx) * tx * d + off * 1.5;
+            else if (aim == 1) vx = (c.x0 / c.cx) * tx * d - off * 1.5;
+            else if (aim == 2) vy = -(c.y0 / c.cy) * ty * d + off * 1.5;
+            else if (aim == 3) vy = -(c.y1 / c.cy) * ty * d - off * 1.5;
+            const double v[3] = { vx, vy, -d };
+            for (int k = 0; k < 3; k++) m[12 + k] = v[k] - (m[k] * anc[0] + m[4 + k] * anc[1] + m[8 + k] * anc[2]);
+            for (int k = 0; k < 16; k++) MF(PAL + 0x40 * b + 4 * k) = (f32)m[k];
+        }
+        u32 st[16];
+        for (u32 i = 0; i < nset; i++) {
+            const u32 ms = MSETS + 0x24 * i, vd = VTXD + 0x20 * i;
+            const double rad = lrange(0.05, 2.0);
+            MF(ms) = (f32)(anc[0] + range(-0.3, 0.3)); MF(ms + 4) = (f32)(anc[1] + range(-0.3, 0.3)); MF(ms + 8) = (f32)(anc[2] + range(-0.3, 0.3));
+            MF(ms + 12) = (f32)rad;
+            M32(ms + 0x10) = i; M32(ms + 0x14) = rnd() % 3 ? 0xFFFFFFFFu : rnd() % 16; M32(ms + 0x18) = rnd() % 16; M32(ms + 0x1C) = i; M32(ms + 0x20) = rnd() % 16;
+            const u32 prim = rnd() % 8 == 0;
+            M32(VTXL + 8 * i) = prim ? 0x00010000u : 0; M32(VTXL + 8 * i + 4) = vd;
+            const u32 fr = rnd() % 20, fl = fr < 9 ? 0x11 : fr < 17 ? 0x31 : fr == 17 ? 0x12 : fr == 18 ? 0x32 : 0x21;
+            const u32 nm = rnd() % 40 == 0 ? (rnd() % 2 ? 0 : 29) : fl == 0x31 && rnd() % 3 ? 1 : 1 + rnd() % 8;
+            const u32 wide = rnd() % 3 == 0;
+            M32(vd) = fl; M32(vd + 4) = 1 + rnd() % 900; M32(vd + 8) = vd + 0x14; M32(vd + 0xC) = nm; M32(vd + 0x10) = MPL + 0x20 * i;
+            for (u32 k = 0; k < 8; k++) M32(MPL + 0x20 * i + 4 * k) = wide ? rnd() % 16 : rnd() % 12;
+            st[i] = rnd() % 6 == 0 ? 1 | (rnd() & 0x422) : rnd() % 5 == 0 ? rnd() & 0x422 : 0;
+            if (!use_list) st[i] = 0;
+            rep_done[i] = 0;
+            f_sets++; f_prim += prim; f_fmt += fl != 0x11 && fl != 0x31;
+        }
+        snap(snap0);
+        const struct dc_meshcull_skin_stats s0 = dc_meshcull_skin;
+        const struct dc_meshcull_stats r0 = dc_meshcull_st;
+        for (u32 i = 0; i < nset; i++) M32(NSTAT + 4 * i) = st[i];
+        skin_mode = 4 + which; pass_ = 0; nlg[0] = 0; mseq = 0; nhide = 0; f_elig = 0; foreign_mat = 0; foreign_ret = 0; h_sp = 0;
+        memset(hide, 0, sizeof hide);
+        const u32 rw = wrapf[which](OBJ, sub, PAL, use_list ? NSTAT : 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        const u32 fw = foreign_mat | foreign_ret, mw = mseq, elig = f_elig;
+        const struct dc_meshcull_skin_stats s1 = dc_meshcull_skin;
+        snap(snapw);
+        put(snap0);
+        for (u32 i = 0; i < nset; i++) { M32(NSTAT + 4 * i) = st[i]; rep_done[i] = 0; }
+        pass_ = 1; nlg[1] = 0; mseq = 0; foreign_mat = 0; foreign_ret = 0; h_sp = 0;
+        const u32 rr = realf[which](OBJ, sub, PAL, use_list ? NSTAT : 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        for (u32 i = 0; i < 16; i++) f_rep += rep_done[i];
+        skin_mode = 0;
+        f_cases++; f_culled += nhide;
+        const u32 dcull = (s1.cull_near - s0.cull_near) + (s1.cull_far - s0.cull_far) + (s1.cull_side - s0.cull_side);
+        if (rw != rr) FAIL("skinned loop %u case %u: v0 %x != %x", which, it, rw, rr);
+        if (fw || foreign_mat || foreign_ret) FAIL("skinned loop %u case %u: a foreign material / reset call was culled", which, it);
+        if (mw != mseq) FAIL("skinned loop %u case %u: %u / %u material setups", which, it, mw, mseq);
+        if (nlg[0] != nlg[1] || memcmp(lg[0], lg[1], nlg[0] * sizeof lg[0][0])) {
+            FAIL("skinned loop %u case %u: call logs differ (%u / %u entries, %u culls of %u sets)", which, it, nlg[0], nlg[1], nhide, nset);
+            for (u32 k = 0; k < nlg[0] && k < nlg[1] && fails < 3; k++) if (memcmp(lg[0][k], lg[1][k], sizeof lg[0][0])) {
+                printf("  first difference at %u: W id %u ms %u %x %x | R id %u ms %u %x %x\n", k, lg[0][k][0], lg[0][k][1], lg[0][k][2], lg[0][k][3], lg[1][k][0], lg[1][k][1], lg[1][k][2], lg[1][k][3]); break; }
+        }
+        if (dcull != nhide) FAIL("skinned loop %u case %u: %u culls counted, %u predicted", which, it, dcull, nhide);
+        if (s1.tested - s0.tested != elig) FAIL("skinned loop %u case %u: %u tests, %u eligible", which, it, s1.tested - s0.tested, elig);
+        if (memcmp(&r0, &dc_meshcull_st, sizeof r0)) FAIL("skinned loop %u case %u: the rigid cull ran", which, it);
+        for (u32 i = 0; i < NCR; i++) {
+            const u8 *w = snapw[i], *r = (const u8 *)(uintptr_t)cmp_rng[i][0];
+            for (u32 k = 0; k < cmp_rng[i][1]; k++) if (w[k] != r[k]) {
+                FAIL("skinned loop %u case %u: memory differs at %08x (W %02x, R %02x)", which, it, cmp_rng[i][0] + k, w[k], r[k]); break; }
+        }
+    }
+    /* outside a skinned loop the material setups pass through */
+    const struct dc_meshcull_skin_stats s0 = dc_meshcull_skin;
+    M32(D_OBJ) = OBJ; M32(D_MSIDX) = 0; seed_case = 1; pass_ = 0; nlg[0] = 0;
+    for (u32 k = 0; k < 64; k++) { seed_case = k;
+        if (__wrap_func_00522D50(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0) != ((hsh(1) >> 8) % 6 != 0) ||
+            __wrap_func_00522D90(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0) != ((hsh(2) >> 8) % 6 != 0)) FAIL("material setup outside a loop changed"); }
+    if (memcmp(&s0, &dc_meshcull_skin, sizeof s0)) FAIL("material setup outside a skinned loop was tested");
+    if (lost) FAIL("log overflow");
+    const struct dc_meshcull_skin_stats *k = &dc_meshcull_skin;
+    printf("meshcull skinned loops: %ld cases, %ld mesh sets: %ld culled (leaf skipped), %ld primitive-list, %ld other formats, "
+           "%ld repeat passes; not tested: %u render state, %u format, %u mismatch, %u repeat\n", f_cases, f_sets, f_culled, f_prim,
+           f_fmt, f_rep, k->state, k->fmt, k->nomatch, k->repeat);
+    if (f_culled < 5000 || f_prim < 5000 || f_fmt < 5000 || f_rep < 1000 || k->state < 5000 || k->fmt < 5000 || k->nomatch < 1000 ||
+        k->repeat < 1000 || k->tested - f_culled < 5000) FAIL("skinned loop coverage too thin");
+}
+
 int main(void) {
     if (mmap((void *)(uintptr_t)WLO, WSZ, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED_NOREPLACE, -1, 0)
         != (void *)(uintptr_t)WLO) { perror("mmap"); return 2; }
     math_tests();
     loop_tests();
     object_tests();
+    inst_tests();
+    skin_math_tests();
+    skin_loop_tests();
     dc_meshcull_report();
     if (fails) { printf("test_meshcull: FAIL (%ld)\n", fails); return 1; }
     printf("test_meshcull: PASS\n");

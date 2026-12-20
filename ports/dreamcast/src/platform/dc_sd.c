@@ -24,6 +24,19 @@
 #include "dc_vu1_rt.h"
 #include "dc_vu1_ta.h"
 
+/* dc_vu1_native.c's dc_vu1n_sd_guess / dc_vu1n_sd_offc / dc_vu1n_sd_done inline (the same statements on its variables,
+ * exported there as aliases): three calls per batch were ~110 cycles of the flycast model (tests/vu1/fcost.py) */
+extern uint8_t dc_vu1n_off_guess[34], dc_vu1n_lib_guess[8];
+extern uint32_t dc_vu1n_ta_offc;
+static inline __attribute__((always_inline)) int sd_guess(int fl, uint32_t top) {
+    return (dc_vu1n_off_guess[fl] ? 1 : 0) | (dc_vu1n_lib_guess[fl] && top <= 528 ? 2 : 0);
+}
+static inline __attribute__((always_inline)) uint32_t sd_offc(void) { return dc_vu1n_ta_offc; }
+static inline __attribute__((always_inline)) void sd_done(int fl, uint32_t offc0, int lib) {
+    dc_vu1n_off_guess[fl] = dc_vu1n_ta_offc != offc0;
+    if (lib) dc_vu1n_lib_guess[fl] = lib > 0;
+}
+
 #ifndef DC_VU1_TA
 #define DC_VU1_TA 1
 #endif
@@ -81,7 +94,11 @@ typedef struct {
     const float *K; const uint32_t *pos, *uv; dc_vq_t *out; uint32_t n; const uint32_t *col; uint32_t pad[2];
     float h[8];                       /* a0 a1 a2 b0 b1 b2 cs q, in and out */
 } dc_sd_p2_t;
-void dc_sd_p2_PI(dc_sd_p2_t *a); void dc_sd_p2_P(dc_sd_p2_t *a); void dc_sd_p2_PIv(dc_sd_p2_t *a); void dc_sd_p2_Pv(dc_sd_p2_t *a);
+/* dc_sd_p2_PI / P / PIv / Pv: K and out must be 8-byte aligned (FMOV pairs); pos / uv / col may be 4-byte aligned */
+void dc_sd_p2_PI(dc_sd_p2_t *a); void dc_sd_p2_P(dc_sd_p2_t *a);
+/* the compact pass with sd_prelit's w test in it: 1 = every w inside (K[33], K[34]), the packet and h[] written;
+ * 0 = a vertex outside: out is scratch (untouched when vertex 0 is outside), h[] not valid */
+uint32_t dc_sd_p2_PIv(dc_sd_p2_t *a); uint32_t dc_sd_p2_Pv(dc_sd_p2_t *a);
 #ifdef DC_SD_TEST
 int dc_sd_use_c;                      /* tests (SH-4 asm vs C): the C pass */
 #endif
@@ -232,7 +249,7 @@ static __attribute__((noinline)) int sd_near(dc_vu1_t *v, const dc_sd_batch_t *b
         d = nslot(d, w, 0x8000); d = nslot(d, w + 12, 0x8000);
         for (uint32_t i = 2; i <= cnt; i++) d = nslot(d, w + 12 * i, 0);
     }
-    const uint32_t ns = (uint32_t)(d - nbuf) / 12, offc0 = dc_vu1n_sd_offc();
+    const uint32_t ns = (uint32_t)(d - nbuf) / 12, offc0 = sd_offc();
     if (ns) {
         const uint32_t tag[4] __attribute__((aligned(8))) = { ns | 0x8000u, b->tag[1], b->tag[2], b->tag[3] };
         if (!dc_vu1n_ta_packet(v, tag, nbuf, ns, 1)) { dc_sd_stats.d_near++; return 0; }
@@ -261,7 +278,7 @@ static __attribute__((noinline)) int sd_near(dc_vu1_t *v, const dc_sd_batch_t *b
     v->vi[6] = 506; v->vi[7] = 730; v->vi[8] = 218;
     v->tpc = 96;
     DC_STAT(dc_vu1_stats.native_lib++; dc_vu1_stats.lib_clip += np);
-    dc_vu1n_sd_done(kf, offc0, 1);
+    sd_done(kf, offc0, 1);
     dc_sd_stats.taken++; dc_sd_stats.verts += n; dc_sd_stats.near++; dc_sd_stats.polys += np;
 #ifdef DC_SD_TEST
     if (dc_sd_taken_hook) dc_sd_taken_hook(top, n);
@@ -277,7 +294,7 @@ static __attribute__((noinline)) int sd_near(dc_vu1_t *v, const dc_sd_batch_t *b
  * untouched; the packet area past the tag is dead (batch_k's pass 2 may have written part of it) */
 static __attribute__((noinline)) int sd_behind(dc_vu1_t *v, const dc_sd_batch_t *b, const float cs, const int kf) {
     dc_vq_t *const m = v->mem;
-    const uint32_t n = b->n, top = b->top, offc0 = dc_vu1n_sd_offc();
+    const uint32_t n = b->n, top = b->top, offc0 = sd_offc();
     const float *const K = sk.K;
     /* the empty packet stays in VU memory but is not XGKICKed (as sd_near's): dc_gs_gif_stream skips an NLOOP 0 tag
      * before PRE / PRIM (only its register-layout cache, recomputed at the next tag, would change), so the kick's
@@ -292,7 +309,7 @@ static __attribute__((noinline)) int sd_behind(dc_vu1_t *v, const dc_sd_batch_t 
     v->vi[6] = 506; v->vi[7] = 730; v->vi[8] = 218;
     v->tpc = 96;
     DC_STAT(dc_vu1_stats.native_lib++);
-    dc_vu1n_sd_done(kf, offc0, 1);
+    sd_done(kf, offc0, 1);
     dc_sd_stats.behind++; dc_sd_stats.b_verts += n;
 #ifdef DC_SD_TEST
     if (dc_sd_taken_hook) dc_sd_taken_hook(top, n);
@@ -312,7 +329,7 @@ AI int sd_prelit(dc_vu1_t *v, const dc_sd_batch_t *b, const int fl) {
         if (be | bs) { if (be) dc_sd_stats.d_entry++; else dc_sd_stats.d_shape++; return 0; }
     }
     const int kf = (fl & F_ITOF) ? 3 : 1;                 /* dc_vu1_native.c fl: K_PRELIT (| K_ITOF_UV) */
-    int gm = dc_vu1n_sd_guess(kf, top);                 /* batch_k: bit 0 the off-target query first, 2 library mode */
+    int gm = sd_guess(kf, top);                 /* batch_k: bit 0 the off-target query first, 2 library mode */
     dc_vq_t *const m = v->mem;
     const float *f16;                                     /* cont entry: LQ VF16 in the delay slot (a select, no branch) */
     {
@@ -325,13 +342,13 @@ AI int sd_prelit(dc_vu1_t *v, const dc_sd_batch_t *b, const int fl) {
     const float g0 = f16[0], g1 = f16[1], g3 = f16[3];
     if (!(sk.ok & gb_ok(g0) & gb_ok(g1) & gb_ok(g3))) { dc_sd_stats.d_const++; return 0; }
     if (gm & 1) {                 /* batch_k's off-target query; consumed: the registers its direct path leaves */
-        const uint32_t offc0 = dc_vu1n_sd_offc();
+        const uint32_t offc0 = sd_offc();
         if (dc_vu1n_sd_off(b->tag)) {
             v->vf[16][0] = g0; v->vf[16][1] = g1; v->vf[16][2] = (n & 1) ? -f16[2] : f16[2]; v->vf[16][3] = g3;
             v->i = vu_u2f(0x437F0000u);
             v->vi[6] = 506; v->vi[7] = top & 0xFFFF;
             v->tpc = 96;
-            dc_vu1n_sd_done(kf, offc0, 0);
+            sd_done(kf, offc0, 0);
             dc_sd_stats.off++;
 #ifdef DC_SD_TEST
             if (dc_sd_taken_hook) dc_sd_taken_hook(top, n);
@@ -357,10 +374,45 @@ AI int sd_prelit(dc_vu1_t *v, const dc_sd_batch_t *b, const int fl) {
         if (ub + fabsf(ub) * 0x1p-9f + 0x1p-9f < g3) { dc_sd_stats.b_sphere++; return sd_behind(v, b, f16[2], kf); }
     }
 #endif
-    /* w of every vertex first: one outside (VF16.w, VF17.w) takes the kernel's library path: the near-plane path
-     * (sd_near) when the library would be the relaxed one (direct TA path), else declined */
     float wa[SD_NV];
     uint32_t out;
+    dc_vq_t *const o0 = &m[top + 113];
+    float q = v->q, cs = f16[2], a0 = v->vf[28][0], a1 = v->vf[28][1], a2 = v->vf[28][2];
+    float b0 = v->vf[29][0], b1 = v->vf[29][1], b2 = v->vf[29][2];
+#if DC_VU1_TA
+    const int rx = rx_on(m);
+#else
+    const int rx = 0;
+#endif
+    /* the compact packet (dc_vu1.h) instead of the GIF packet when the direct TA path may take the batch: relaxed,
+     * every w inside, not library mode, USN colour, a strip tag with NLOOP n, no cached constant under the packet;
+     * ivc: all of that but the w */
+    const int cusn = (fl & F_GEN) ? (b->fmt & DC_SD_COL_USN) : (fl & F_CUSN);
+    const int ivc = rx & !gm & (cusn != 0) & (n >= 3) & ((b->tag[0] & 0x7FFF) == n) & (((b->tag[1] >> 15) & 7) != 5)
+                    & !kc_hit(top + 112, top + 112 + 3 * n);
+    uint32_t *ivb;
+#if defined(DC_VU_SH4) && DC_SD_ASM
+    /* compact candidates: the pass computes each w once and tests it itself (the same product and compares as the w
+     * pass below).  Every w inside: the batch is done up to the decision.  Else nothing is kept of it (sd_iv is
+     * scratch, the pass stops at once on vertex 0) and the batch goes through the w pass as any other */
+#ifdef DC_SD_TEST
+    if (!dc_sd_use_c)
+#endif
+    if (!(fl & F_GEN) && ivc) {
+        dc_sd_p2_t a __attribute__((aligned(8))) = { K, b->pos, b->uv, (dc_vq_t *)sd_iv, n, b->col, { 0, 0 },
+                                                     { a0, a1, a2, b0, b1, b2, cs, q } };
+        if ((fl & F_ITOF) ? dc_sd_p2_PIv(&a) : dc_sd_p2_Pv(&a)) {
+            const uint32_t *t = b->tag; uint32_t *d = m[top + 112].u;
+            const uint32_t t0 = t[0], t1 = t[1], t2 = t[2], t3 = t[3];
+            d[0] = t0; d[1] = t1; d[2] = t2; d[3] = t3;
+            a0 = a.h[0]; a1 = a.h[1]; a2 = a.h[2]; b0 = a.h[3]; b1 = a.h[4]; b2 = a.h[5]; cs = a.h[6]; q = a.h[7];
+            out = 0; ivb = sd_iv;
+            goto decide;
+        }
+    }
+#endif
+    /* w of every vertex first: one outside (VF16.w, VF17.w) takes the kernel's library path: the near-plane path
+     * (sd_near) when the library would be the relaxed one (direct TA path), else declined */
     {   /* two vertices per iteration, no branch inside (flycast: a block per branch, its first 3 memory ops 5 cycles
          * each with the MMU) */
         const float k0 = K[KMVP(3, 0)], k1 = K[KMVP(3, 1)], k2 = K[KMVP(3, 2)], k3 = K[KMVP(3, 3)];
@@ -379,7 +431,6 @@ AI int sd_prelit(dc_vu1_t *v, const dc_sd_batch_t *b, const int fl) {
         out = !in;
     }
 #if DC_VU1_TA
-    const int rx = rx_on(m);
     if (out && rx && n >= 3 && top <= 528 && (b->tag[0] & 0x7FFF) == n) {   /* lib_path's lib_behind, on the same w */
         uint32_t bh = 1;
         for (uint32_t i = 0; i < n && bh; i++) bh = wa[i] + fabsf(wa[i]) * 0x1p-10f + 0x1p-10f < g3;
@@ -392,22 +443,14 @@ AI int sd_prelit(dc_vu1_t *v, const dc_sd_batch_t *b, const int fl) {
     }
 #else
     if (out) { dc_sd_stats.d_near++; return 0; }
-    const int rx = 0;
 #endif
-    /* the compact packet (dc_vu1.h) instead of the GIF packet when the direct TA path may take the batch: relaxed,
-     * every w inside, not library mode, USN colour, a strip tag with NLOOP n, no cached constant under the packet */
-    const int cusn = (fl & F_GEN) ? (b->fmt & DC_SD_COL_USN) : (fl & F_CUSN);
-    uint32_t *const ivb = rx & !out & !gm & (cusn != 0) & (n >= 3) & ((b->tag[0] & 0x7FFF) == n) & (((b->tag[1] >> 15) & 7) != 5)
-                          & !kc_hit(top + 112, top + 112 + 3 * n) ? sd_iv : NULL;
+    ivb = ivc & !out ? sd_iv : NULL;
     /* pass 2: the GIF packet at TOP+112 (tag copy; per vertex ST, RGBAQ, XYZF2), or the tag and the compact packet */
     {
         const uint32_t *t = b->tag; uint32_t *d = m[top + 112].u;
         const uint32_t t0 = t[0], t1 = t[1], t2 = t[2], t3 = t[3];
         d[0] = t0; d[1] = t1; d[2] = t2; d[3] = t3;
     }
-    dc_vq_t *const o0 = &m[top + 113];
-    float q = v->q, cs = f16[2], a0 = v->vf[28][0], a1 = v->vf[28][1], a2 = v->vf[28][2];
-    float b0 = v->vf[29][0], b1 = v->vf[29][1], b2 = v->vf[29][2];
 #if defined(DC_VU_SH4) && DC_SD_ASM
 #ifdef DC_SD_TEST
     if (!dc_sd_use_c)
@@ -472,7 +515,7 @@ decide:;
 #if DC_VU1_TA
     if (out) return sd_near(v, b, wa, q, cs, kf);
 #endif
-    const uint32_t offc0 = dc_vu1n_sd_offc();
+    const uint32_t offc0 = sd_offc();
     int lgx = 0;                  /* library mode (lib_path guess 1, every w inside): its direct exit -> -1 (mode left) */
     if (gm == 2) {
         /* the program's guard-band sum VI6 = n * 208 (x, y, w strictly inside on the floats): the packet as it is;
@@ -534,7 +577,7 @@ decide:;
     v->i = vu_u2f(0x437F0000u);
     v->vi[6] = 506; v->vi[7] = top & 0xFFFF;
     v->tpc = 96;
-    dc_vu1n_sd_done(kf, offc0, lgx);
+    sd_done(kf, offc0, lgx);
     dc_sd_stats.taken++; dc_sd_stats.verts += n;
 #ifdef DC_SD_TEST
     if (dc_sd_taken_hook) dc_sd_taken_hook(top, n);
