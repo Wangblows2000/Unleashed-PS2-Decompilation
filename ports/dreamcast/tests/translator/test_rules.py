@@ -1397,7 +1397,7 @@ if CXX and os.path.exists(PLUGIN):
     try:
         open(os.path.join(tmp, 'ms.cpp'), 'w').write(
             'typedef unsigned u32; typedef int s32; typedef unsigned long long u64;\n'
-            'struct S { bool b; unsigned char c; bool d; }; extern bool D_G;\n'
+            'struct S { bool b; unsigned char c; bool d; }; extern bool D_G; extern "C" void h(int);\n'
             'extern "C" { int bnot(S* s) { return !s->b; }  int beqt(S* s) { return s->b == true; }\n'
             'int beqf(S* s) { return s->b == false; }  int bint(S* s) { return s->b; }\n'
             'void bcpn(S* s) { s->d = !s->b; }  int bglob() { return !D_G; }\n'
@@ -1408,7 +1408,8 @@ if CXX and os.path.exists(PLUGIN):
             'int un1(int c) { int x; if (c) x = 5; return x; }  int un2(int c) { int y; return y + c; }\n'
             'enum E { A, B, C }; int en(E e) { switch (e) { case A: return 1; case B: return 2; case C: return 3; } return 81000; }\n'
             'struct H { unsigned short a, b; int c; }; void sm(H* h) { h->a = 1; h->b = 2; }\n'
-            'bool br(int); int bcn(int x) { return !br(x); }  int bca(int x) { return br(x) && br(x + 1); } }\n')
+            'bool br(int); int bcn(int x) { return !br(x); }  int bca(int x) { return br(x) && br(x + 1); }\n'
+            'int bpn(bool b) { return !b; }  void bpw(bool b) { b = !b; h(b); } }\n')
         def ms(extra):
             r = subprocess.run([CXX, '-Os', '-m4-single', '-ml', '-w', '-g0', '-fno-strict-aliasing'] + gamelink.DECOMP_FLAGS + extra
                                + ['-S', 'ms.cpp', '-o', 'ms.s'], capture_output=True, text=True, cwd=tmp)
@@ -1427,6 +1428,8 @@ if CXX and os.path.exists(PLUGIN):
               'cmp/eq\t#1' in p0['beqt'] and 'tst' not in p0['bint'] and p0['band'].count('tst') == 2, (p0['beqt'], p0['bint'], p0['band']))
         check('plugin: a call declared bool, used as a truth value, tests the whole r0 (`!f()` tst, no xor #1; `f() && g()` 0/1)',
               'tst' in p0['bcn'] and 'xor\t#1' not in p0['bcn'] and 'xor\t#1' in b0['bcn'] and p0['bca'].count('tst') == 2, (b0['bcn'], p0['bcn'], p0['bca']))
+        check('plugin: a bool parameter is tested on the whole register (`!b`: tst r4,r4; GCC: low byte); a written one is left alone',
+              'tst\tr4,r4' in p0['bpn'] and '#255' not in p0['bpn'] and 'tst\tr4,r4' not in b0['bpn'] and 'tst\tr4,r4' not in p0['bpw'], (b0['bpn'], p0['bpn'], p0['bpw']))
         check('plugin: a bool local is not rewritten (no byte load: always 0/1)', 'mov.b' not in p0['bloc'], p0['bloc'])
         check('plugin: variable shift counts masked like sllv/srlv/srav (& 31; 64-bit & 63), constant shifts untouched',
               all('#31' in p0[f] for f in ('shr', 'sar', 'shl', 'msk')) and '#63' in p0['shl64'] and '#31' not in p0['shc'],

@@ -185,7 +185,8 @@ static tree ee_walk(tree *tp, int *walk_sub, void *) {
 #include "tm_p.h"
 #include "tree-cfg.h"
 #include "tree-into-ssa.h"
-#include "ssa.h"   /* value-range, SSA names, PHIs, immediate uses (mwret-uninit) */
+#include "ssa.h"
+#include "stor-layout.h"   /* value-range, SSA names, PHIs, immediate uses (mwret-uninit) */
 #include <vector>
 static bool sa_on = true, sa_stats = false;
 static void sa_stack_params(tree fn, std::vector<tree> &outp) {
@@ -276,8 +277,7 @@ struct sa_pass : gimple_opt_pass {
  *    bool-to-bool copies stay as they are (a byte copy in both). A call declared to return bool, used as a truth
  *    value, is tested on the whole register like MW (`!f()` = sltu+xori, `f() && g()` = sltu each; GCC: xor #1 and
  *    the raw r0): per-file decomp declarations often give bool to functions that return an int or a pointer, which
- *    the MW caller's code cannot tell apart. Not covered: bool parameters (MW tests the whole argument register,
- *    GCC the low byte, `tst #255`). */
+ *    the MW caller's code cannot tell apart. bool parameters: see ms_bool_parms. */
 static unsigned ms_nshift, ms_nbool;
 static bool ms_bool_mem(tree e) {   /* a non-volatile bool lvalue in memory */
     if (!e || TREE_CODE(TREE_TYPE(e)) != BOOLEAN_TYPE || TREE_THIS_VOLATILE(e)) return false;
@@ -403,9 +403,52 @@ struct un_pass : gimple_opt_pass {
     opt_pass *clone() final override { return new un_pass(m_ctxt); }
 };
 }
+/* 3. bool parameters. MW tests the whole argument register (`if (b)` = beqz a0, `!b` = sltu+xori), which is also
+ *    exactly the code of an int parameter tested for zero, so decomp definitions declare bool where the original
+ *    may take an int (counts, masks, pointers). GCC reads a bool parameter's low byte (`tst #255`): 0x100 was false.
+ *    A bool parameter that is never written and whose address is not taken becomes an int parameter (same register,
+ *    callers unchanged: the function's type and mangled name keep bool) and every use reads `param != 0`. */
+static unsigned ms_nparm;
+static hash_set<tree> *mp_made;
+static tree mp_write(tree *tp, int *ws, void *data) {   /* a store to / the address of the parameter */
+    tree t = *tp, p = (tree)data;
+    if (TYPE_P(t)) { *ws = 0; return NULL_TREE; }
+    switch (TREE_CODE(t)) {
+    case MODIFY_EXPR: case INIT_EXPR: case PREINCREMENT_EXPR: case PREDECREMENT_EXPR: case POSTINCREMENT_EXPR:
+    case POSTDECREMENT_EXPR: case ADDR_EXPR:
+        return tree_strip_any_location_wrapper(TREE_OPERAND(t, 0)) == p ? t : NULL_TREE;   /* lvalue in a location wrapper */
+    default: return NULL_TREE;
+    }
+}
+static tree mp_ne(tree p) {
+    tree n = build2(NE_EXPR, boolean_type_node, p, build_int_cst(integer_type_node, 0));
+    mp_made->add(n); return n;
+}
+static tree mp_subst(tree *tp, int *ws, void *data) {   /* every operand slot holding the parameter -> param != 0 */
+    tree t = *tp, p = (tree)data;
+    if (TYPE_P(t) || mp_made->contains(t)) { *ws = 0; return NULL_TREE; }
+    if (TREE_CODE(t) == VAR_DECL && DECL_INITIAL(t) == p) DECL_INITIAL(t) = mp_ne(p);
+    if (EXPR_P(t) || STATEMENT_CLASS_P(t))
+        for (int i = 0; i < TREE_OPERAND_LENGTH(t); i++)
+            if (TREE_OPERAND(t, i) == p) TREE_OPERAND(t, i) = mp_ne(p);
+    return NULL_TREE;
+}
+static void ms_bool_parms(tree fn) {
+    for (tree p = DECL_ARGUMENTS(fn); p; p = DECL_CHAIN(p)) {
+        if (TREE_CODE(TREE_TYPE(p)) != BOOLEAN_TYPE || TREE_ADDRESSABLE(p) || TREE_THIS_VOLATILE(p)) continue;
+        if (walk_tree_without_duplicates(&DECL_SAVED_TREE(fn), mp_write, p)) continue;
+        hash_set<tree> made; mp_made = &made;
+        walk_tree(&DECL_SAVED_TREE(fn), mp_subst, p, NULL);   /* no pset: the shared PARM_DECL is reached from every parent */
+        mp_made = NULL;
+        TREE_TYPE(p) = integer_type_node; DECL_ARG_TYPE(p) = integer_type_node;
+        relayout_decl(p);
+        ms_nparm++;
+    }
+}
 static void ee_pre_genericize(void *gcc_data, void *) {
     tree fn = (tree)gcc_data;
     if (!fn || TREE_CODE(fn) != FUNCTION_DECL || !DECL_SAVED_TREE(fn)) return;
+    ms_bool_parms(fn);
     { hash_set<tree> seen; walk_tree_1(&DECL_SAVED_TREE(fn), ms_walk, NULL, &seen, NULL); }
     if (!ee_on) return;
     hash_set<tree> made, seen; ee_made = &made;
