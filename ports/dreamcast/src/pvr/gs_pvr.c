@@ -1759,6 +1759,20 @@ static pvr_ptr_t blob_get(void) {
     return blob_tex;
 }
 
+/* Header memo: the last part of build_full (alpha test -> list, blend, 2D order promotion, the compiled polygon header,
+ * the user clip) is a function of the words of bmk_t alone: register fields, the texture the first part bound (address,
+ * format, size, alpha class) and the target's scale / size / open-scene flags. The first part always runs (target,
+ * graphics policy, view_get / pal_bind with their counters, stamps and evictions); a state whose words equal an
+ * entry's takes that entry's outputs instead of computing them, and counts what the computation counts. Not for
+ * render-target textures, the shadow blob, DT bindings or a PT-locked state. 32 entries, direct mapped. */
+#define BME_N 32
+typedef struct { uint32_t w[14]; } bmk_t;
+typedef struct {
+    bmk_t k;
+    pvr_poly_hdr_t hdr; uint32_t clip[8]; float sc[4]; uint32_t avmin, fixalpha;
+    uint8_t ok, list, use_fix, force_a, promoted, clip_en, ptst;   /* ptst: 1 alpha test -> OP counted, 2 PT kept */
+} bme_t;
+static bme_t bme[BME_N];
 static void build_full(void);
 static void build_state(void) {
     if (dirty == 2 && bm.ok && bm.epoch == bs_epoch && !pt_lock) {
@@ -1905,6 +1919,32 @@ static void build_full(void) {
     uint64_t fbmsk = fr >> 32;
     int rgb_masked = (fbmsk & 0xFFFFFF) == 0xFFFFFF;
     int pt = 0;
+    bme_t *E = NULL;
+    bmk_t K;
+    unsigned ptst = 0;
+    if (gk == GK_KEEP && !TT && !(V && V->dt) && !pt_lock) {   /* header memo (bme) */
+        const unsigned tx = cur.textured ? 1u | tcc << 1 | tfx << 2 | (unsigned)(tex_alpha != 0) << 4 | tex_lv << 5 |
+                                           (unsigned)((gs.tex1[c] >> 5) & 1) << 7 | (unsigned)(gs.clamp[c] & 15) << 8 : 0;
+        const unsigned pd = !cur.ztest && T->open >= 0 ? 1u | (unsigned)(scn[T->open].tr_seen != 0) << 1 | (unsigned)(scn[T->open].pt_seen != 0) << 2 : 0;
+        K.w[0] = (uint32_t)te; K.w[1] = (uint32_t)(te >> 32); K.w[2] = (uint32_t)fbmsk;
+        K.w[3] = (uint32_t)gs.alpha[c]; K.w[4] = (uint32_t)(gs.alpha[c] >> 32); K.w[5] = (uint32_t)sc; K.w[6] = (uint32_t)(sc >> 32);
+        K.w[7] = (uint32_t)(uintptr_t)tex_ptr; K.w[8] = tex_fmt; K.w[9] = tex_w | tex_h << 16;
+        K.w[10] = (unsigned)fge | (unsigned)abe << 1 | (unsigned)((zb >> 32) & 1) << 2 | tx << 3 | pd << 15;
+        memcpy(&K.w[11], &T->sx, 4); memcpy(&K.w[12], &T->sy, 4); K.w[13] = T->pw | (uint32_t)T->ph << 16;
+        const uint32_t h = K.w[7] ^ K.w[0] ^ K.w[3] ^ K.w[10] ^ K.w[5];
+        E = &bme[(h ^ h >> 5 ^ h >> 11 ^ h >> 19) & (BME_N - 1)];
+        if (E->ok && !memcmp(&E->k, &K, sizeof K)) {
+            if (E->ptst == 1) S.pt_op++; else if (E->ptst == 2) S.pt_keep++;
+            cur.avmin = E->avmin; cur.force_a = E->force_a; cur.promoted = E->promoted; cur.list = E->list;
+            cur.use_fix = E->use_fix; cur.fixalpha = E->fixalpha; cur.fge = fge; cur.clip_en = E->clip_en;
+            cur.scx0 = E->sc[0]; cur.scy0 = E->sc[1]; cur.scx1 = E->sc[2]; cur.scy1 = E->sc[3];
+            if (E->clip_en) memcpy(cur.clip, E->clip, sizeof cur.clip);
+            cur.hdr = E->hdr;
+            if (cur.promoted) S.promoted++;
+            fk_build();
+            return;
+        }
+    }
     if (ate && !abe && (atst == 5 || atst == 6 || atst == 7)) {
         pt = 1;
         /* an alpha test that cannot fail draws like no test: OP list (no PT sort / test on the PVR; streamable). GS
@@ -1920,7 +1960,7 @@ static void build_full(void) {
             if (tfx == 0) { if (tmin) vmin = (need * 128 + tmin - 1) / tmin; }
             else if (tmin >= need) vmin = 0;
         } else vmin = need;
-        if (vmin <= 255 && !pt_lock) { pt = 0; cur.avmin = vmin; S.pt_op++; } else S.pt_keep++;
+        if (vmin <= 255 && !pt_lock) { pt = 0; cur.avmin = vmin; S.pt_op++; ptst = 1; } else { S.pt_keep++; ptst = 2; }
     }
     else if (ate && atst >= 2 && atst <= 4) warn_once(17, "alpha test LESS/LEQUAL/EQUAL ignored");
     if (rgb_masked) { list = TA_TR; src = PVR_BLEND_ZERO; dst = PVR_BLEND_ONE; }
@@ -1978,6 +2018,13 @@ static void build_full(void) {
     pvr_poly_compile(&cur.hdr, &cx);
     if (cur.textured && V && V->dt) fDtSetTAParameters(&cur.hdr, (const fDtHeader *)V->dt->hdr_copy, V->vram);
     if (cur.promoted) S.promoted++;
+    if (E) {
+        E->k = K; E->hdr = cur.hdr; E->avmin = cur.avmin; E->fixalpha = cur.fixalpha;
+        E->sc[0] = cur.scx0; E->sc[1] = cur.scy0; E->sc[2] = cur.scx1; E->sc[3] = cur.scy1;
+        if (cur.clip_en) memcpy(E->clip, cur.clip, sizeof E->clip);
+        E->list = (uint8_t)cur.list; E->use_fix = (uint8_t)cur.use_fix; E->force_a = (uint8_t)cur.force_a;
+        E->promoted = (uint8_t)cur.promoted; E->clip_en = (uint8_t)cur.clip_en; E->ptst = (uint8_t)ptst; E->ok = 1;
+    }
     fk_build();
 }
 
