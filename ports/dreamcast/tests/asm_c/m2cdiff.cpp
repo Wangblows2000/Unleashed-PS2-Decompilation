@@ -107,6 +107,8 @@ extern "C" u64 h_call_v(u32 id, char rt, const u32 *i, int ni, const f32 *f, int
     return last_call_ret = (u64)word(h) | ((u64)(u32)(mix(h) >> 32) << 32);
 }
 extern "C" void h_dummy(u32 id) { h_call(id ^ 0xD0D0D0D0u, 'v', 0, 0, 0, 0); }
+// M2CDIFF_S1: calls recorded so far in this run; S1_CLOBBER's poison values are distinct per executed call site
+extern "C" unsigned h_s1n(void) { return (unsigned)ncalls; }
 extern "C" unsigned char *h_fpush(unsigned n) {
     n = (n + 15) & ~15u;
     if (hsp - n < FR_LO) siglongjmp(jb, O_FAULT);

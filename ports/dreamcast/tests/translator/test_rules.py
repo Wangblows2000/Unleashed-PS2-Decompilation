@@ -1005,5 +1005,95 @@ finally:
         else: os.environ[k] = v
     mips2c.load_tables(); mips2c.MASKS.clear(); mips2c.WIDE.clear(); mips2c.WRET.clear()
 
+# 19b. E1 forwarding (tools/argmask.py column 3, docs/ABI_AUDIT.md section 43): a callee that passes a register on
+# unwritten into a call reads it (func_004CFE60's entry f12 -> func_0016F6D0 -> 0x1F9670 -> 0x517FD0). argmask runs on
+# a synthetic image and writes the may-def file; mips2c translates callers whose t0 / f12 are convention leftovers
+# (an earlier leaf L preserves them: the may-def rule passed them) and must still pass them where the next callee
+# forwards them: jal (F -> G reads t0 f12; FD writes t0 first, forwards f12), a vtable-slot call (slot 0 = M reads
+# t1, M2 jal G), a callee whose own computed call forwards (FC: FULL). ARGMASK_PY selects the argmask under test.
+AM19_SRC = r'''
+import os, sys, struct
+am, tools, outd = sys.argv[1:4]
+sys.path.insert(0, tools)
+import importlib.util
+spec = importlib.util.spec_from_loader('argmask_t', loader=None); A = importlib.util.module_from_spec(spec)
+A.__file__ = os.path.join(outd, 'tools', 'argmask.py'); src = open(am).read()
+exec(compile(src.replace("sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))", "pass"), am, 'exec'), A.__dict__)
+R = {'zero': 0, 'v0': 2, 'v1': 3, 'a0': 4, 't0': 8, 't1': 9, 'ra': 31}
+def r3(f, d, s, t): return (R[s] << 21) | (R[t] << 16) | (R[d] << 11) | f
+def i(op, t, s, imm): return (op << 26) | (R[s] << 21) | (R[t] << 16) | (imm & 0xFFFF)
+def jal(a): return (3 << 26) | ((a >> 2) & 0x3FFFFFF)
+JR, NOP, MOVS = (31 << 21) | 8, 0, (0x11 << 26) | (0x10 << 21) | (12 << 11) | 6   # mov.s f0, f12
+B0 = 0x00100000; L, G, F, FD, M, M2, FC = (B0 + 0x20 * k for k in range(7))
+FN = {L: [JR, NOP], G: [r3(0x21, 'v0', 't0', 'zero'), MOVS, JR, NOP], F: [jal(G), NOP, JR, NOP],
+      FD: [i(9, 't0', 'zero', 1), jal(G), NOP, JR, NOP], M: [r3(0x21, 'v0', 't1', 'zero'), JR, NOP],
+      M2: [jal(G), NOP, JR, NOP], FC: [i(0x23, 'v1', 'a0', 0x10), (R['v1'] << 21) | (31 << 11) | 9, NOP, JR, NOP]}
+img = bytearray(0x180)
+for a, ws in FN.items():
+    for k, x in enumerate(ws): struct.pack_into('<I', img, a - B0 + 4 * k, x)
+for off, x in ((0x100, B0 + 0x170), (0x108, M), (0x110, B0 + 0x170), (0x118, M2)): struct.pack_into('<I', img, off, x)
+A.B.ELF, A.B.BASE, A.B.FOFF = bytes(img), B0, 0   # vtables {rtti, 0, M} and {rtti, 0, M2}
+A.TEXT_END, A.DATA_END = B0 + 0x100, B0 + 0x180
+os.makedirs(os.path.join(outd, 'nogame'), exist_ok=True); os.environ['UNLEASHED_GAME'] = os.path.join(outd, 'nogame')
+os.environ['ARGMASK_MAYDEF_OUT'] = os.path.join(outd, 'maydef.txt')
+fa = os.path.join(outd, 'fa.txt'); open(fa, 'w').write(''.join(f'{a:08X}\n' for a in sorted(FN)))
+sys.argv = ['argmask.py', os.path.join(outd, 'am.txt'), '-', fa]
+A.main()
+'''
+tmp = tempfile.mkdtemp(); vpy = os.path.expanduser('~/src/venv/bin/python')
+env0 = {k: os.environ.get(k) for k in ('MIPS2C_MASKS', 'MIPS2C_ARGSP')}
+sv = (mips2c.XKILL, mips2c.MAYDEF, mips2c.OWNIN, mips2c.NATNEW)
+try:
+    if not os.path.exists(vpy): raise FileNotFoundError
+    os.makedirs(os.path.join(tmp, 'tools')); os.makedirs(os.path.join(tmp, 'src', 'game'))
+    open(os.path.join(tmp, 'src', 'game', 'mw_vtables.csv'), 'w').write('class_symbol,vtable_address\n')
+    open(os.path.join(tmp, 't.py'), 'w').write(AM19_SRC)
+    r = subprocess.run([vpy, os.path.join(tmp, 't.py'), ampy, os.path.join(PORT, 'tools'), tmp], capture_output=True, text=True)
+    if r.returncode: print(r.stderr[-800:])
+    md = {p[0]: p[1:] for p in (l.split() for l in open(os.path.join(tmp, 'maydef.txt')))} if r.returncode == 0 else {}
+    c3 = {k[5:] if k.startswith('func_') else k: int(v[1], 16) for k, v in md.items() if len(v) >= 2}
+    check('argmask column 3: F passes t0 / f12 on into jal G (G reads them)', c3.get('00100040') == 0x0110, f'{c3.get("00100040", 0):04x}')
+    check('argmask column 3: FD writes t0 before jal G: f12 only', c3.get('00100060') == 0x0100, f'{c3.get("00100060", 0):04x}')
+    check('argmask column 3: slot row = members\' reads incl. forwarding (M t1, M2 -> G t0 f12)', c3.get('slot0') == 0x0130, f'{c3.get("slot0", 0):04x}')
+    check('argmask column 3: a computed non-slot call forwards every register not written before it (FC)', c3.get('001000C0') == 0xFFFF, f'{c3.get("001000C0", 0):04x}')
+    mips2c.XKILL = True; os.environ.update({'MIPS2C_MASKS': os.path.join(tmp, 'am.txt'), 'MIPS2C_ARGSP': 'sel'})
+    mips2c.load_tables(); mips2c.FUNCS = set()
+    mips2c.MAYDEF = {k: int(v[0], 16) for k, v in md.items() if not k.startswith('slot')}
+    mips2c.OWNIN = {k: int(v[1], 16) for k, v in md.items() if len(v) >= 2}
+    def tr19(name, body, callee):
+        s = os.path.join(tmp, name + '.cpp'); d = os.path.join(tmp, name + '_o.cpp')
+        open(s, 'w').write('#include "common.h"\n' + ''.join(f'extern "C" void func_{a}(void);\n' for a in ('00100000', callee))
+                           + f'extern "C" asm void {name}(void) {{\n    addiu sp, sp, -0x20\n    sd ra, 0x10(sp)\n    sd s0, 0x8(sp)\n'
+                           + '    daddu s0, a0, zero\n    jal func_00100000\n    nop\n' + body
+                           + '    ld s0, 0x8(sp)\n    ld ra, 0x10(sp)\n    jr ra\n    addiu sp, sp, 0x20\n}\n')
+        mips2c.E1X.clear(); mips2c.translate_file(s, d)
+        key = 'mips_resolve' if callee == 'slot' else f'&func_{callee})'
+        ls = [l for l in open(d).read().splitlines() if key in l and not l.lstrip().startswith(('extern', '#', '/*', '*', 'static'))]
+        return ls[0] if ls else '', name in mips2c.E1X
+    XI, XF = mips2c.XGI, mips2c.XGF
+    def rg(l, r): return re.search(rf'\b(r_{r}|{r}_)\b' if r[0] != 'f' else rf'\b{r}\b', l) is not None   # passed (LAZYP: t0_)
+    l1, h1 = tr19('func_00100800', '    jal func_00100040\n    nop\n', '00100040')
+    check('E1 forwarding: jal F after the leaf L still passes t0 and f12 (F hands them to G)',
+          not h1 and rg(l1, 't0') and rg(l1, 'f12') and XF not in l1, l1)
+    l2, h2 = tr19('func_00100900', '    jal func_00100060\n    nop\n', '00100060')
+    check('E1 forwarding: FD (writes t0 first) gets f12', not h2 and rg(l2, 'f12') and not rg(l2, 't0'), l2)
+    l3, h3 = tr19('func_00100A00', '    lw v0, 0x0(s0)\n    lw t9, 0x8(v0)\n    jalr t9\n    nop\n', 'slot')
+    check('E1 forwarding: vtable-slot call passes t0 (slot member M2 hands it to G)', not h3 and rg(l3, 't0'), l3)
+    l4, h4 = tr19('func_00100B00', '    jal func_001000C0\n    nop\n', '001000C0')
+    check('E1 forwarding: FC (computed call of its own) gets t0 and t1', not h4 and rg(l4, 't0') and rg(l4, 't1'), l4)
+    l5, _ = tr19('func_00100C00', '    jal func_00100080\n    nop\n', '00100080')
+    mips2c.NATNEW = {'func_00100080'}
+    l6, _ = tr19('func_00100D00', '    jal func_00100080\n    nop\n', '00100080')
+    check('E1 natives: M reads t1 only (t0 unspecified); as a native new in this link (NATNEW) every register',
+          rg(l5, 't1') and not rg(l5, 't0') and rg(l6, 't0') and rg(l6, 't1'), (l5, l6))
+except FileNotFoundError: print('info E1 forwarding: ~/src/venv/bin/python (rabbitizer) missing, section 19b skipped')
+finally:
+    shutil.rmtree(tmp, ignore_errors=True)
+    mips2c.XKILL, mips2c.MAYDEF, mips2c.OWNIN, mips2c.NATNEW = sv
+    for k, v in env0.items():
+        if v is None: os.environ.pop(k, None)
+        else: os.environ[k] = v
+    mips2c.load_tables(); mips2c.MASKS.clear(); mips2c.WIDE.clear(); mips2c.WRET.clear()
+
 print(f'{len(FAILS)} failures')
 sys.exit(1 if FAILS else 0)

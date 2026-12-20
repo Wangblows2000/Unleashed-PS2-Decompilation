@@ -2443,7 +2443,42 @@ is a section 27b force_bin row; func_00106950 holds a computed `jr v0` (the scan
 successor, so its rows may be path artefacts). The other rows were not inspected one by one: the guard does not
 depend on why a unit is listed.
 Not covered by the guard: a unit that holds a register across a call without reading it itself and hands it to a
-callee that only forwards it (the test at a call site is the callee's own entry reads). The scan cannot see that case.
+callee that only forwards it. The scan cannot see that case; column 3 covers it since section 43.
 Rerun after a link: `MIPS2C_MASKS=build/game/argmask_eff.txt MIPS2C_MAYDEF=build/game/maydef.txt
 MIPS2C_FUNCS=build/game/funcaddrs.txt MIPS2C_INLINE=build/game/inline.txt MIPS2C_ARGSP=sel MIPS2C_TRACE=0 python3
 tools/audit/e1_held.py` (about 15 minutes on the laptop).
+
+## 43. Leftovers a callee forwards into a call (`tools/argmask.py` column 3 forwarding, mips2c NATNEW, 2026-12-20)
+
+Defect (E1 review). Column 3 was the callee's own entry reads: own[] reads nothing at a `jal` / `jalr` and resumes at
+the return point. A register the callee passes on unwritten into a call was missing, so E1 dropped it at the
+callee's call sites where the may-def rule passed it. Confirmed: func_004CFE60 (MWCC -O4) keeps its entry f12 over
+`jal func_004CE7C0` (delay slot `mov.s f20, f12`; the callee leaves f12 alone) and calls func_0016F6D0 (inline thunk
+-> func_001F9670) -> 0x517FD0 `mul.s f0, f0, f12`. c9e9baf1 emitted `func_001F9670(a0, a1)`; now `(a0, a1, f12)`.
+
+Rule. Column 3 = own reads plus, for every call reachable in the own flow, what the call reads at its target minus
+what is defined on every path from the entry to it (backward liveness over the own graph; the delay slot runs
+first). At the target: the callee's column 3 (ARGMASK_FIXED: its prototype; SDK alias: FULL), an overlay entry's own
+column 3, a vtable-slot call the slot row (members' column 3, forwarding included); FULL for any other computed call
+(the address-taken union is FULL too), a call out of the text or into the middle of a function. One least fixed
+point over the node liveness, column 3 and the slot rows. Column 4 `f` marks a row taken from ARGMASK_FIXED.
+Natives: gamelink writes this link's natives to build/game/argmask_fixed.txt before translating; mips2c gives a
+callee listed there whose may-def row lacks `f` (new in this link, column 3 from its MIPS body) every register
+(NATNEW, x_calluse). Natives never in ARGMASK_FIXED (no scalar prototype) keep the MIPS body's
+column 3, forwarding included: equivalent code reads what the original reads.
+
+Effect (b172 tables). 13,927 of 29,347 rows read more; 5,690 rows are FULL (was 265); 49 of 56 slot rows FULL.
+Main sources: __ptmf_scall 0x53A030 (computed `jr t9`), vtable-slot calls, computed callback calls (a cb call
+treated as reading only the address-taken union gives the same rows: that union is FULL). The exact rule passes
+most of what E1 dropped. 308-unit code-size sample (gamelink flags): may-def rule 82,651 B, c9e9baf1 E1 78,115 B
+(-5.49%), this rule 82,319 B (-0.40%): 7% of E1's saving is left. All 11,825 units of the b172 link: 2,000 units and
+3,613 of 84,033 call sites change; every 3rd changed unit compiled: +59,152 B over 667 units (about +177 KB in all).
+
+Tests.
+- tests/translator/test_rules.py 19b: argmask on a synthetic image (F jal G; FD writes t0 first; slot 0 = {M reads t1,
+  M2 jal G}; FC computed call), then mips2c call sites after a preserving leaf. c9e9baf1 argmask: 8 FAIL; fixed: PASS.
+- m2cdiff (tests/asm_c/m2cdiff_gen.py): under M2CDIFF_S1 each executed call site poisons each argument register with
+  its own value and XGI / XGF are a third value, so forwarded and dropped leftovers trace differently;
+  M2CDIFF_MAYDEF=<may-def file> records only what the callee's column 3 reads (64-bit slots mapped through VIEW
+  column 5). 308-unit sample, LAZYP off, 100 seeds, view = fixed column 3: may-def rule vs c9e9baf1 E1: 47
+  functions, 1,403 mismatches (FAIL); vs this fix: 17 functions, 1,064 byte-exact runs, 0 mismatches (PASS).

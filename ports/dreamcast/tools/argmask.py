@@ -419,15 +419,17 @@ def main():
         if CLOBBER:
             for d, x, c in rets: retmask[(d, x)] = ~(FULL & ~own[x] & callmd(c))
         if MDOUT:   # may-def summary per function (16 bits: a0-a3 t0-t3 f12-f19), consumed by mips2c (build-xlate review X3)
-            # Column 3 (ws-xlate E1): the function's OWN entry reads, same bit order = argument registers its own code
-            # (tail-jumped code included, calls' arguments not) reads before writing them on some path: own[] at the
-            # entry. mips2c keeps passing a register that was not written since the previous call only to a callee
-            # whose own code reads it. Not this body's reads: an ARGMASK_FIXED row (native code) reads its prototype;
+            # Column 3 (ws-xlate E1): the function's entry reads, same bit order = argument registers its own code
+            # (tail-jumped code included) reads before writing them on some path: own[] at the entry, plus what it
+            # passes on unwritten into its calls and the callees read (forwarding, below). mips2c keeps passing a
+            # register that was not written since the previous call only to a callee whose column 3 has it. Not this
+            # body's reads: an ARGMASK_FIXED row (native code) reads its prototype (column 4 `f` marks such a row);
             # FULL for an SDK alias, a computed tail jump that is neither a recognised table nor a vtable slot, flow
             # to code outside the graph; a syscall adds a0-a3 t0 (own[] leaves kernel reads out).
             # `slot<N> mask` rows: the union over every vtable's slot N member, overlay members included. A member that
             # tail-jumps through a non-vtable pointer (FULL as a direct callee), and an overlay 'member' whose flow runs
-            # off its image (4 data words read as entries), count with their own reads only: the row is the
+            # off its image (4 data words read as entries), count with their entry reads only (own code and what it
+            # forwards into calls, not the computed tail jump's target): the row is the
             # hand-written pass-through net of a C++ virtual call site, where a compiled caller has written every
             # argument after its previous call anyway.
             oin = []; odep = {}; ocb = {}   # odep: entry -> vtable slots its computed tail jumps go through; ocb: see slot rows
@@ -455,6 +457,10 @@ def main():
                 else: v = oscan(ix(a), ('m', k))
                 oin.append(v)
             ovn = {n: oscan(n, ('o', n)) for k in range(nslot) for n in slotn.get(k, ())}   # overlay members
+            cnodes = {d: tuple(s for s in succ[d] if s not in xs) for d, xs in rds.items()}   # call delay slot -> callee nodes
+            for cn in cnodes.values():   # overlay call targets: their entry reads, like members (forwarding, below)
+                for s in cn:
+                    if s >= OVB and s not in ovn: ovn[s] = oscan(s, ('o', s))
             sm = dict(ocb)   # slot-union value of a member that tail-jumps through a non-vtable pointer
             sown = [0] * nslot; ch = True
             while ch:   # a this-adjusting thunk (`jr` through slot N) reads what slot N's members read: least fixed point
@@ -471,13 +477,79 @@ def main():
                         if sm[key] | v != sm[key]: sm[key] |= v; ch = True
                     elif key[0] == 'm' and oin[key[1]] | v != oin[key[1]]: oin[key[1]] |= v; ch = True
                     elif key[0] == 'o' and key[1] in ovn and ovn[key[1]] | v != ovn[key[1]]: ovn[key[1]] |= v; ch = True
+            # Forwarding (docs/ABI_AUDIT.md section 43): own[] reads nothing at a call, so a register passed on unread
+            # into a call was missing although the callee reads it. func_004CFE60 hands its entry f12 over
+            # func_004CE7C0 (which leaves it alone) to func_0016F6D0 -> 0x1F9670 -> 0x517FD0 `mul.s f0, f0, f12`; E1
+            # dropped it where the may-def rule passed it. Column 3 now also holds, for each call in the own flow, what
+            # that call reads at its target minus what is defined on every path from the entry to it (Y: backward
+            # liveness over the own graph, the call's delay slot first). Read at the target: the callee's column 3
+            # (ARGMASK_FIXED: its prototype; SDK alias: FULL), an overlay entry's own column 3, a vtable-slot call the
+            # slot row; FULL for any other computed call, a call out of the text or into the middle of a function. One
+            # least fixed point over Y, column 3 and the slot rows (rows and slot unions only grow).
+            fix0 = {k for k, a in enumerate(addrs) if a in fixed or a in excl}
+            b0 = {('m', k): oin[k] for k in range(nf)}; b0.update((('o', n), v) for n, v in ovn.items())
+            s0 = dict(sm); sF = list(sown); col = dict(b0); Y = [0] * total
+            ent = {ix(a): ('m', k) for k, a in enumerate(addrs)}; ent.update((n, ('o', n)) for n in ovn)
+            def enode(key): return ix(addrs[key[1]]) if key[0] == 'm' else key[1]
+            def colv(key, memb=False):   # column 3 of an entry; memb: its slot-union value (s0: own reads only)
+                if key[0] == 'm' and key[1] in fix0: return b0[key]
+                v = (s0[key] if memb and key in s0 else b0[key]) | Y[enode(key)]
+                for k in odep.get(key, ()): v |= sF[k]
+                return v & FULL
+            mslot = {}; dep = {}; cal = {}; ssite = {}
+            for k in range(nslot):
+                for f in slotf.get(k, ()):
+                    if fk(f) >= 0 and addrs[fk(f)] == f: mslot.setdefault(('m', fk(f)), []).append(k)
+                for n in slotn.get(k, ()): mslot.setdefault(('o', n), []).append(k)
+            for key, ks in odep.items():
+                for k in ks: dep.setdefault(k, []).append(key)
+            for d, cn in cnodes.items():
+                for s in cn:
+                    if s in ent: cal.setdefault(s, []).append(d)
+                    elif SLOT0 <= s < OVB: ssite.setdefault(s - SLOT0, []).append(d)
+            def cread(d):
+                v = 0
+                for s in cnodes[d]:
+                    if s in ent: v |= col[ent[s]]
+                    elif SLOT0 <= s < OVB: v |= sF[s - SLOT0]
+                    else: return FULL   # FULLNODE, CBNODE (computed non-slot call), the middle of a main function
+                return v
+            work = list(cnodes); inw = bytearray(total); dirty = set()
+            for d in work: inw[d] = 1
+            while work or dirty:
+                while work:
+                    n = work.pop(); inw[n] = 0
+                    o = cread(n) if n in cnodes else 0
+                    for s in (rds[n] if n in rds else succ[n]):
+                        if code(s): o |= Y[s]
+                    v = o & ~dfn[n] & FULL
+                    if v != Y[n]:
+                        Y[n] = v
+                        if n in ent: dirty.add(ent[n])
+                        for p in preds[n]:
+                            if code(p) and not inw[p] and (p not in rds or n in rds[p]): inw[p] = 1; work.append(p)
+                while dirty:
+                    key = dirty.pop(); v = colv(key)
+                    if v != col[key]:
+                        col[key] = v
+                        for d in cal.get(enode(key), ()):
+                            if not inw[d]: inw[d] = 1; work.append(d)
+                    for k in mslot.get(key, ()):
+                        v = sF[k] | colv(key, True)
+                        if v != sF[k]:
+                            sF[k] = v; dirty.update(dep.get(k, ()))
+                            for d in ssite.get(k, ()):
+                                if not inw[d]: inw[d] = 1; work.append(d)
+            nfw = sum(1 for k in range(nf) if col[('m', k)] != oin[k]); nsw = sum(1 for k in range(nslot) if sF[k] != sown[k])
+            oin = [col[('m', k)] for k in range(nf)]; sown = sF
+            print(f'argmask: column 3 forwarding: {nfw} of {nf} functions and {nsw} of {nslot} slot rows read more through their calls')
             if os.environ.get('ARGMASK_DEBUG'):
                 for k in range(nslot):
                     fm = sorted(f for f in slotf.get(k, ()) if not (fk(f) >= 0 and addrs[fk(f)] == f) or oin[fk(f)] == FULL)
                     print(f'slot {k}: {sown[k]:04x}; FULL members {len(fm)} main ({" ".join(f"{f:08X}{chr(33) if f in excl else chr(64) if f in fixed else chr(32)}" for f in fm[:12])}), '
                           f'{sum(1 for n in slotn.get(k, ()) if ovn[n] == FULL)} of {len(slotn.get(k, ()))} overlay')
             with open(MDOUT, 'w') as fh:
-                for k, a in enumerate(addrs): fh.write(f'func_{a:08X} {md[k]:04x} {oin[k]:04x}\n')
+                for k, a in enumerate(addrs): fh.write(f'func_{a:08X} {md[k]:04x} {oin[k]:04x}{" f" if a in fixed else ""}\n')
                 for k in range(nslot): fh.write(f'slot{k} ffff {sown[k]:04x}\n')
     # ---- ARGMASK_FIXED: liveness graph with the call edges to fixed entries redirected to their proxy nodes
     lsucc, lpreds, luse, ldfn, ltot, nred = succ, preds, use, dfn, total, 0

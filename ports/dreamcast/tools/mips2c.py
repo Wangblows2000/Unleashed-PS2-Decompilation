@@ -990,11 +990,12 @@ SRC_ADDR = None
 # 8 float spills and reloads for values no compiled caller ever set). The EE convention itself is the rule now: after
 # ANY call a0-a3 t0-t3 f12-f19 are leftovers, whatever the callee writes. Kept alive as before (may-def rule) is
 # only what could be a deliberate hand-written pass-through: a register the function's own code reads later (as
-# before), and, at each later call, a register that the OWN code of that callee reads at its entry (argmask column 3
-# of the may-def file, cut to the callee's row; a vtable-slot call: a0-a3 f12 f13 plus the slot members' union; any
-# other computed call, PTMF helper, setjmp or row-less callee: every register); the may-def rule still applies to
-# those. So a leaf asm helper pair that shares a register across a call still gets it, while a value that would only
-# be forwarded unread is dropped.
+# before), and, at each later call, a register that callee reads at its entry, its own code or a call it passes the
+# register on to unwritten (argmask column 3 of the may-def file, cut to the callee's row; a vtable-slot call: a0-a3
+# f12 f13 plus the slot members' union; any other computed call, PTMF helper, setjmp, row-less callee or a native new
+# in this link (NATNEW): every register); the may-def rule still applies to those. So a leaf asm helper pair that
+# shares a register across a call still gets it, and so does a callee that forwards it to one that reads it
+# (docs/ABI_AUDIT.md section 43), while a value nothing downstream reads is dropped.
 ARGR = ['a0', 'a1', 'a2', 'a3', 't0', 't1', 't2', 't3'] + [f'f{n}' for n in range(12, 20)]
 ABIT = {r: 1 << k for k, r in enumerate(ARGR)}
 AFULL = (1 << 16) - 1
@@ -1005,9 +1006,18 @@ OWNIN = {}        # func / `slot<N>` -> ARGR bits its own code reads at entry (a
 XPAIR = {'ldr': ('ldl', 7), 'ldl': ('ldr', -7), 'lwr': ('lwl', 3), 'lwl': ('lwr', -3)}   # second op, its offset - first's
 E1X = {}         # function -> [(callee, ARGR bits its own code reads after that call)]: units kept out of E1
 XBASE = 0x30F     # a0-a3 f12 f13: always passed to a vtable-slot callee (register arguments, no cost)
+# A native the link defines with a prototype reads that prototype (ARGMASK_FIXED); argmask cuts its column 3 to it only
+# when the row was in the ARGMASK_FIXED file of its run (column 4 `f`). gamelink writes this link's natives to
+# argmask_fixed.txt next to the may-def file before translating (the warm start of the next argmask run): one listed
+# there without `f` (new in this link) has a column 3 from its MIPS body, so its call sites keep every register (AFULL).
+NATNEW = set()
 if os.environ.get('MIPS2C_MAYDEF'):   # argmask_x.py ARGMASK_MAYDEF_OUT (same bit order: a0-a3 t0-t3 f12-f19)
     MAYDEF = {l.split()[0]: int(l.split()[1], 16) for l in open(os.environ['MIPS2C_MAYDEF']) if l.strip() and not l.startswith('slot')}
     OWNIN = {p[0]: int(p[2], 16) for p in (l.split() for l in open(os.environ['MIPS2C_MAYDEF'])) if len(p) >= 3}
+    _nf = os.path.join(os.path.dirname(os.path.abspath(os.environ['MIPS2C_MAYDEF'])), 'argmask_fixed.txt')
+    if os.path.exists(_nf):
+        NATNEW = ({p[0] for p in (l.split() for l in open(_nf)) if len(p) >= 3}
+                  - {p[0] for p in (l.split() for l in open(os.environ['MIPS2C_MAYDEF'])) if len(p) >= 4 and p[3] == 'f'})
 NODEF = {'sb', 'sh', 'sw', 'sd', 'sq', 'swc1', 'sqc2', 'sdl', 'sdr', 'swl', 'swr', 'nop', 'sync', 'pref', 'cache', 'mtc0',
          'mthi', 'mtlo', 'mthi1', 'mtlo1', 'mult', 'multu', 'div', 'divu', 'mult1', 'multu1', 'div1', 'divu1', 'ctc1',
          'ctc2', 'ctc2.i', 'ctc2.ni', 'qmtc2', 'qmtc2.i', 'qmtc2.ni', 'mtsab', 'mtsah', 'mtsa', 'adda.s', 'mula.s',
@@ -1093,7 +1103,7 @@ def x_calluse(body, i, lab):
     if mn in ('jal', 'j'):
         tgt = ops[0] if ops else None
         if mn == 'j' and tgt in lab: return 0
-        if tgt is None or tgt in PTMF or tgt in SETJMP or tgt not in MASKS: return AFULL
+        if tgt is None or tgt in PTMF or tgt in SETJMP or tgt not in MASKS or NAME2F.get(tgt, tgt) in NATNEW: return AFULL
         ni, nf = MASKS[tgt][0], MASKS[tgt][1]
         return OWNIN.get(NAME2F.get(tgt, tgt), AFULL) & (((1 << ni) - 1) | (((1 << nf) - 1) << 8))
     if mn == 'jr' and ops and ops[0] == 'ra': return 0
