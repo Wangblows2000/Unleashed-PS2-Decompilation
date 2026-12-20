@@ -981,6 +981,44 @@ static __attribute__((noinline)) uint32_t sd_match_c(const uint32_t *p, const ui
 __attribute__((weak)) uint32_t dc_sd_match_p(const uint32_t *p, const uint32_t *e, sd_m_t *m, uint32_t topm) {
     return sd_match_c(p, e, m, topm);
 }
+/* Shape P memo: the game's layout (V4-8 colours, V2-16 uv: n words each; no NOP before the MSCNT) matched by word
+ * compares against the codes of the last full match instead of the matcher (dc_sd_match_p: ~250 instructions and 16
+ * memory operations per batch, b190p DR 2.2 ms per frame).  One entry per DBF state (TOP alternates between the two
+ * buffers batch by batch); 64 bytes in all.  An entry holds the batch's six code words as matched (the three UNPACKs'
+ * NUM fields cleared), topm, the layout's fmt and nmax: the n up to which the input stays clear of the cached
+ * constants and of the memory end for this TOP (sd_kc fails from one hi up: hi >= 218 for TOP <= 219, 730 for TOP <=
+ * 731, else 1016).  Hit: every word the matcher looks at equals the entry's but NUM, the same NUM n in the three
+ * UNPACKs, 1 <= n <= nmax, the MSCNT right after the uv payload inside the packet: the matcher's result is a function
+ * of exactly these, so it is the entry's with n.  Anything else (other formats, NOPs, masks, a short packet) is a miss:
+ * the matcher runs (and refills the entry when the batch has the layout). */
+typedef struct { uint32_t k1, k10, k2, kq, kuv, topm, nmax, fmt; } sd_pm_t;
+static sd_pm_t sd_pm[2];
+#ifndef DC_NOSTATS
+static unsigned sd_pm_n[2];                            /* hits, misses (dc_vu1_report "VU1SD memo") */
+#endif
+static inline __attribute__((always_inline)) uint32_t sd_memo_p(const uint32_t *const p, const uint32_t *const e, sd_m_t *const m,
+                                                                const uint32_t topm) {
+    if (e - p < 20) return 0;                                          /* 14 + 5n words through the MSCNT, n >= 1 */
+    const sd_pm_t *const k = &sd_pm[vif.dbf & 1];
+    const uint32_t c2 = p[11], n = (c2 >> 16) & 0xFF, nn = n << 16;
+    const uint32_t *const q = p + 12 + 3 * n, *const u = q + 1 + n, *const r = u + 1 + n;
+    if ((p[1] ^ k->k1) | (p[10] ^ k->k10) | (c2 ^ nn ^ k->k2) | (topm ^ k->topm) | (uint32_t)(n - 1 >= k->nmax) | (uint32_t)(r >= e)) return 0;
+    if ((q[0] ^ nn ^ k->kq) | (u[0] ^ nn ^ k->kuv) | (((r[0] >> 24) & 0x7F) ^ 0x17)) return 0;
+    m->b.hdr = p + 2; m->b.tag = p + 6; m->b.pos = p + 12; m->b.col = q + 1; m->b.uv = u + 1;
+    m->b.n = n; m->b.top = topm & 0x3FF; m->b.fmt = k->fmt;
+    m->nz = 0; m->pw = (uint32_t)(r - p) - 6;
+    return (uint32_t)(r + 1 - p);
+}
+/* after a full match k of p (shape P / L): the entry for this DBF state, when the batch has the memo's layout */
+static __attribute__((noinline)) void sd_memo_fill(const uint32_t *const p, const sd_m_t *const m, const uint32_t topm) {
+    const uint32_t top = topm & 0x3FF, f = m->b.fmt;
+    if (m->nz | (f & (DC_SD_SHAPE_S | DC_SD_SHAPE_L)) | !(f & DC_SD_UV16)) return;
+    sd_pm_t *const k = &sd_pm[vif.dbf & 1];
+    const int32_t lim = top <= 219 ? 218 : top <= 731 ? 730 : 1016, room = lim - (int32_t)top - 2;   /* top + 1 + 3n < lim */
+    const uint32_t nm = 0xFF00FFFFu;                                  /* the UNPACK code without NUM */
+    k->k1 = p[1]; k->k10 = p[10]; k->k2 = p[11] & nm; k->kq = m->b.col[-1] & nm; k->kuv = m->b.uv[-1] & nm;
+    k->topm = topm; k->fmt = f; k->nmax = room >= 3 ? (uint32_t)room / 3 : 0;
+}
 #ifdef DC_VU1_SDCHK
 unsigned dc_vu1_sdchk[2];         /* tests (SH-4 sdview): matches compared, differing (dc_sd_match_p vs sd_match_c) */
 #endif
@@ -997,7 +1035,12 @@ static __attribute__((noinline)) uint32_t sd_try(const uint32_t *p, const uint32
     sd_m_t mc = *m;
     const uint32_t kc = sd_match_c(p, e, &mc, topm);
 #endif
-    uint32_t k = dc_sd_match_p(p, e, m, topm), cl = 3, wl = 1, st = 3, nu = 4;   /* P: CL / WL, stride, UNPACKs */
+    uint32_t k = sd_memo_p(p, e, m, topm), cl = 3, wl = 1, st = 3, nu = 4;       /* P: CL / WL, stride, UNPACKs */
+    DC_STAT(sd_pm_n[!k]++);
+    if (__builtin_expect(!k, 0)) {
+        k = dc_sd_match_p(p, e, m, topm);
+        if (k + 1 > 1) sd_memo_fill(p, m, topm);
+    }
 #ifdef DC_VU1_SDCHK
     dc_vu1_sdchk[0]++;
     if (k != kc || (k + 1 > 1 && (memcmp(&mc.b, &m->b, offsetof(dc_sd_batch_t, pc)) || mc.b.fmt != m->b.fmt || mc.nz != m->nz
@@ -1120,6 +1163,7 @@ void dc_vu1_report(void) {
 #if DC_VU1_NATIVE
     if (dc_vu1n_bf_report) dc_vu1n_bf_report();    /* weak here: dc_vu1.c alone (tests/vu1 vif1run_eq, unpack_eq) links */
     if (dc_sd_report) dc_sd_report();
+    DC_STAT(printf("VU1SD memo: shape P hits %u misses %u\n", sd_pm_n[0], sd_pm_n[1]));
 #endif
 }
 

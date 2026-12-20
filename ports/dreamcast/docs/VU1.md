@@ -1501,6 +1501,22 @@ nor dual issue.
   content check as expensive as the w pass (one dot product per vertex, ~5.5 vertices per DR batch), and mesh bounds
   live in the game's draw code (nncull), outside src/platform's VIF path.
 
+### Shape P match memo (2026-12-20, ws-mem; exact)
+- dc_vu1.c `sd_memo_p` / `sd_memo_fill` (in `sd_try`, ahead of `dc_sd_match_p`): two 32-byte entries, one per DBF state
+  (64 bytes), each the six code words of the last fully matched batch in the game's layout (V4-8 colours, V2-16 uv, no
+  NOP before the MSCNT; NUM cleared), topm, fmt and nmax (the largest n clear of the cached constants / memory end for
+  that TOP). A batch hits when every word the matcher reads equals the entry's apart from NUM, the three UNPACKs carry
+  the same n <= nmax and the MSCNT follows the uv payload inside the packet: the matcher's result is a function of
+  those words, so the descriptor is the entry's with n. Misses (other layouts, shape L / S, NOPs, short packets) run
+  the matcher as before and refill the entry.
+- Checks: sdview / sdviewta with SDCHK (memo-or-matcher result vs `sd_match_c` per batch): dr 72,611 compared, corpus
+  17,808, corpus_nc 14,083, 0 differing; output hashes unchanged (dr d6959ea7, corpus_nc 4111b28a); host sdtest /
+  sdtest_ta on the 7 corpora pass (the host runs the memo too).
+- Hit rate ("VU1SD memo:" line, dc_vu1_report): dr 70,045 / 72,611 (96.5 %); corpus_nc 2,086 / 14,083 (its batches are
+  mostly shape L and V2-32 uv).
+- Measured (sdviewta, local flycast, ns/v off / C / asm): dr 5916 / 4644 / 4177 -> 5866 / 4516 / 4049 (-0.70 us per
+  batch at 5.5 vertices); corpus_nc 3311 / 3055 / 2731 -> 3401 / 3083 / 2759 (misses pay the compare). In-game: not measured.
+
 ## Size
 - b5 -> b6: +380 KB in the lead build. Cause: the static entry labels (correctness: MSCNT E+2, BAL/JALR returns, JR
   targets, fall-through; b5 translation in vu1bench: 15 of 364 cases abort on dispatch miss) multiplied by a code-shape
