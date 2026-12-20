@@ -209,7 +209,7 @@ AI void lit_regs(dc_vu1_t *v, const float nx, const float ny, const float nz, co
  * no-clip batch thus skips the previous tail (DR: ~27 batches per mesh).  Same values as the eager tail
  * (tests/vu1 sdtest / meshrun: registers compared after dc_vu1_sync).  Only batches from the VIF streams (sb, SH-4) are
  * lazy: a batch through dc_vu1_run is followed by codes taken one by one, which would sync at once. */
-static struct { uint32_t t16, n, fl; float q, X, Y, Z, F, S, T; } nct;
+static struct { uint32_t t16, n, fl; float q, X, Y, Z, F, S, T; uint32_t fq; float fa, fb; } nct;   /* fq: F from fa + fb q (nc_tail_run) */
 AI void nc_tail(dc_vu1_t *v, const uint32_t t16, const uint32_t n, const int fl, const float q, const float X, const float Y,
                 const float Z, const float F, const float S, const float T) {
     dc_vq_t *const m = v->mem;
@@ -253,7 +253,8 @@ AI void nc_tail(dc_vu1_t *v, const uint32_t t16, const uint32_t n, const int fl,
     v->vi[5] = (t16 + 5 + 3 * n) & 0xFFFF;
 }
 static void nc_tail_run(dc_vu1_t *v) {
-    nc_tail(v, nct.t16, nct.n, (int)nct.fl, nct.q, nct.X, nct.Y, nct.Z, nct.F, nct.S, nct.T);
+    const float F = nct.fq ? vmin(vmax0(nct.fa + nct.fb * nct.q), 255.0f) : nct.F;      /* the fused batch leaves the clamp to here */
+    nc_tail(v, nct.t16, nct.n, (int)nct.fl, nct.q, nct.X, nct.Y, nct.Z, F, nct.S, nct.T);
 }
 #if defined(DC_VU_SH4)
 /* dc_sd_sh4.c (tests/vu1/sd_sh4.s SD_NC): the prelit no-clip loop on the batch's VIF streams (sb: dc_sd.c shape P,
@@ -346,6 +347,7 @@ AI int nc_batch(dc_vu1_t *v, const uint32_t pc, const uint32_t cont, const int f
     /* registers: lazily (nc_tail_run), nothing here reads them; TPC now (the next MSCNT's entry) */
     if (sb) {
         nct.t16 = t16; nct.n = n; nct.fl = (uint32_t)fl; nct.q = q; nct.X = X; nct.Y = Y; nct.Z = Z; nct.F = F; nct.S = S; nct.T = T;
+        nct.fq = 0;
         dc_vu1_tail = nc_tail_run;
     } else {                      /* through dc_vu1_run / a gathered input: the codes after it are taken one by one */
         dc_vu1_tail = 0;          /* (a pending record of an earlier batch: this tail writes the same registers) */
@@ -408,25 +410,34 @@ static __attribute__((noinline)) void ncf_consts(const dc_vu1_ta_t *k) {
     a->fogmask = k->fogmask;
     ncf_ng = nk.gen; ncf_fg = dc_vu1n_fb_gen;
 }
+/* nk or the frame's constants out of date (one test per batch on the common path) */
+static __attribute__((noinline)) void ncf_refresh(const dc_vu1_t *v, const dc_vu1_ta_t *k, const int fl) {
+    nk_get(v, fl);
+    if ((ncf_ng != nk.gen) | (ncf_fg != dc_vu1n_fb_gen)) ncf_consts(k);
+}
 int dc_vu1n_sd_ncf(dc_vu1_t *v, const dc_sd_batch_t *sb) {
     const int fl = NC_PRELIT | NC_ITOF_UV;
     const uint32_t pc = sb->pc, n = sb->n, t16 = v->tops & 0xFFFF, top = t16 & 0x3FF;
     const uint32_t *const tg = sb->tag;
-    if ((pc != 47) & (pc != 93)) return 0;
-    if ((n - 3 >= NC_MAX - 2) | (top + 113 + 3 * n > 1024) | ((tg[0] & 0x7FFF) != n) | (((tg[1] >> 15) & 7) == 5)
-        | (uint32_t)kc_hit(top + 112, top + 112 + 3 * n) | !dc_vu1n_fuse_k | !gs_pvr_vu_fuse | !&dc_vu1n_fb_gen) return 0;
+    /* one branch for the entry, size, tag and cached-constant checks (flycast: a block per branch, its first 3
+     * memory operations 5 cycles each) */
+    uint32_t bad = ((pc != 47) & (pc != 93)) | (n - 3 >= NC_MAX - 2) | (top + 113 + 3 * n > 1024) | ((tg[0] & 0x7FFF) != n)
+                 | (((tg[1] >> 15) & 7) == 5) | !dc_vu1n_fuse_k | !gs_pvr_vu_fuse | !&dc_vu1n_fb_gen;
+    __asm__("" : "+r"(bad));
+    bad |= (uint32_t)kc_hit(top + 112, top + 112 + 3 * n);
+    __asm__("" : "+r"(bad));
+    if (bad) return 0;
     dc_vu1_ta_t *const k = dc_vu1n_fuse_k();
     if (!k) return 0;
     uint32_t *const d = gs_pvr_vu_fuse(tg, k);
     if (!d) return 0;
-    nk_get(v, fl);
+    if ((nk.gen ^ dc_vu1_kgen) | (nk.key ^ (uint32_t)fl) | (ncf_ng ^ nk.gen) | (ncf_fg ^ dc_vu1n_fb_gen)) ncf_refresh(v, k, fl);
     dc_vq_t *const m = v->mem;
     {                                                             /* V4-32 n 2: header, tag */
         const uint32_t *const h = sb->hdr;
         uint32_t *const o = m[top].u;
         o[0] = h[0]; o[1] = h[1]; o[2] = h[2]; o[3] = h[3]; o[4] = tg[0]; o[5] = tg[1]; o[6] = tg[2]; o[7] = tg[3];
     }
-    if ((ncf_ng != nk.gen) | (ncf_fg != dc_vu1n_fb_gen) | (nk.key != (uint32_t)fl)) ncf_consts(k);
     dc_sd_ncf_t *const ap = &ncf;
     ap->pos = sb->pos; ap->uv = sb->uv; ap->d = d; ap->n = n; ap->col = sb->col; ap->in = &m[top + 2];
 #define a (*ap)
@@ -447,7 +458,7 @@ int dc_vu1n_sd_ncf(dc_vu1_t *v, const dc_sd_batch_t *sb) {
     }
     dc_vu1n_fuse_end(k, d, m[top + 112].u, n);
     nct.t16 = t16; nct.n = n; nct.fl = (uint32_t)fl; nct.q = a.q; nct.X = a.X; nct.Y = a.Y; nct.Z = a.Z;
-    nct.F = vmin(vmax0(nk.fa + nk.fb * a.q), 255.0f); nct.S = a.S; nct.T = a.T;
+    nct.fq = 1; nct.fa = nk.fa; nct.fb = nk.fb; nct.S = a.S; nct.T = a.T;
     dc_vu1_tail = nc_tail_run;
     v->tpc = 93;
     return 1;
