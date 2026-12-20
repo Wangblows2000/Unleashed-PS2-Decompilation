@@ -186,6 +186,7 @@ static tree ee_walk(tree *tp, int *walk_sub, void *) {
 #include "tree-cfg.h"
 #include "tree-into-ssa.h"
 #include "ssa.h"
+#include "stor-layout.h"   /* value-range, SSA names, PHIs, immediate uses (mwret-uninit) */
 #include <vector>
 static bool sa_on = true, sa_stats = false;
 static void sa_stack_params(tree fn, std::vector<tree> &outp) {
@@ -259,9 +260,197 @@ struct sa_pass : gimple_opt_pass {
     }
 };
 }
+/* EE integer semantics GCC treats as undefined (docs/COMPATIBILITY.md "MW semantics: variable shifts, bool bytes";
+ * tools/audit/mwsem.py). Applied before genericization to every decomp function, like the division rewrite:
+ * 1. Variable shift counts. sllv/srlv/srav use the count's low 5 bits (dsllv/dsrlv/dsrav: 6), so `~0u >> (32 - n)`
+ *    is ~0u for n = 0 on the EE. SH-4 shld/shad take the count as signed and shift right for a negative one; GCC
+ *    shifts right by negating the count, and shld with a negative multiple of 32 gives 0: 0xFFFFFFFF >> 32 = 0, and
+ *    `x << n` with n >= 0x80000000 shifts right. Every shift whose count is not a constant gets `count & 31`
+ *    (& 63 for 64-bit operands), as tools/mips2c.py already does for translated code (one `and #31` on SH-4).
+ * 2. bool bytes that are not 0/1 (fields a different per-file layout or the data files store other values into,
+ *    uninitialised heap fields). MW normalises a bool read wherever it is used as a truth value (`!b` = sltu+xori,
+ *    `b && c` = sltu each) and compares the raw byte otherwise (`b == true` = xori+sltiu, `(int)b` = lbu); GCC
+ *    assumes the byte is 0 or 1 (`!b` = xor #1: 2 -> 3, `b && c` returns c's byte, `b == true` returns b).
+ *    A bool read from memory (field, array element, dereference, global; not a local or parameter) is rewritten:
+ *    as an operand of !, &&, ||, ?: and the if/while/do/for conditions -> `(unsigned char)byte != 0`; converted to
+ *    another integer type -> the raw byte; == / != against a bool constant or another such read -> raw byte compare.
+ *    bool-to-bool copies stay as they are (a byte copy in both). A call declared to return bool, used as a truth
+ *    value, is tested on the whole register like MW (`!f()` = sltu+xori, `f() && g()` = sltu each; GCC: xor #1 and
+ *    the raw r0): per-file decomp declarations often give bool to functions that return an int or a pointer, which
+ *    the MW caller's code cannot tell apart. bool parameters: see ms_bool_parms. */
+static unsigned ms_nshift, ms_nbool;
+static bool ms_bool_mem(tree e) {   /* a non-volatile bool lvalue in memory */
+    if (!e || TREE_CODE(TREE_TYPE(e)) != BOOLEAN_TYPE || TREE_THIS_VOLATILE(e)) return false;
+    switch (TREE_CODE(e)) {
+    case COMPONENT_REF: return !DECL_BIT_FIELD(TREE_OPERAND(e, 1));
+    case ARRAY_REF: case INDIRECT_REF: case MEM_REF: return true;
+    case VAR_DECL: return TREE_STATIC(e) || DECL_EXTERNAL(e);
+    default: return false;
+    }
+}
+static tree *ms_strip(tree *tp) {   /* through location wrappers, NON_LVALUE_EXPR and bool->bool conversions */
+    while (*tp && (TREE_CODE(*tp) == NON_LVALUE_EXPR || location_wrapper_p(*tp)
+                   || (CONVERT_EXPR_P(*tp) && TREE_CODE(TREE_TYPE(*tp)) == BOOLEAN_TYPE
+                       && TREE_CODE(TREE_TYPE(TREE_OPERAND(*tp, 0))) == BOOLEAN_TYPE)))
+        tp = &TREE_OPERAND(*tp, 0);
+    return tp;
+}
+static tree ms_byte(tree e) { return build1(VIEW_CONVERT_EXPR, unsigned_char_type_node, e); }
+static tree ms_int_call(tree c) {   /* a bool-returning call -> the same call returning the whole int register, or NULL */
+    if (TREE_CODE(c) != CALL_EXPR || !CALL_EXPR_FN(c) || TREE_CODE(TREE_TYPE(c)) != BOOLEAN_TYPE) return NULL_TREE;
+    tree fn = CALL_EXPR_FN(c), pt = TREE_TYPE(fn);
+    if (!pt || !POINTER_TYPE_P(pt)) return NULL_TREE;
+    tree ft = TREE_TYPE(pt);
+    if (TREE_CODE(ft) != FUNCTION_TYPE && TREE_CODE(ft) != METHOD_TYPE) return NULL_TREE;
+    tree d = get_callee_fndecl(c);
+    if (d && fndecl_built_in_p(d)) return NULL_TREE;
+    tree nt = build_function_type(integer_type_node, TYPE_ARG_TYPES(ft));
+    tree n = copy_node(c);
+    CALL_EXPR_FN(n) = build1(NOP_EXPR, build_pointer_type(nt), fn);
+    TREE_TYPE(n) = integer_type_node;
+    return n;
+}
+static void ms_truth(tree *tp) {   /* truth-value use: byte != 0; a bool call result: register != 0 */
+    if (!*tp) return;
+    tree *p = ms_strip(tp);
+    if (tree n = ms_int_call(*p)) {
+        *p = build2(NE_EXPR, boolean_type_node, n, integer_zero_node);
+        ms_nbool++;
+        return;
+    }
+    if (!ms_bool_mem(*p)) return;
+    *p = fold_build2(NE_EXPR, boolean_type_node, ms_byte(*p), build_int_cst(unsigned_char_type_node, 0));
+    ms_nbool++;
+}
+static tree ms_walk(tree *tp, int *walk_sub, void *) {
+    tree t = *tp;
+    if (TYPE_P(t)) { *walk_sub = 0; return NULL_TREE; }
+    enum tree_code c = TREE_CODE(t);
+    if ((c == LSHIFT_EXPR || c == RSHIFT_EXPR) && INTEGRAL_TYPE_P(TREE_TYPE(t)) && TREE_CODE(TREE_OPERAND(t, 1)) != INTEGER_CST) {
+        unsigned prec = TYPE_PRECISION(TREE_TYPE(t));
+        tree n = TREE_OPERAND(t, 1), nt = TREE_TYPE(n);
+        if ((prec == 32 || prec == 64) && INTEGRAL_TYPE_P(nt)) {
+            TREE_OPERAND(t, 1) = build2(BIT_AND_EXPR, nt, n, build_int_cst(nt, prec - 1));
+            ms_nshift++;
+        }
+        return NULL_TREE;
+    }
+    switch (c) {
+    case TRUTH_NOT_EXPR: ms_truth(&TREE_OPERAND(t, 0)); break;
+    case TRUTH_ANDIF_EXPR: case TRUTH_ORIF_EXPR: case TRUTH_AND_EXPR: case TRUTH_OR_EXPR: case TRUTH_XOR_EXPR:
+        ms_truth(&TREE_OPERAND(t, 0)); ms_truth(&TREE_OPERAND(t, 1)); break;
+    case COND_EXPR: ms_truth(&TREE_OPERAND(t, 0)); break;
+    case EQ_EXPR: case NE_EXPR: {
+        tree *a = ms_strip(&TREE_OPERAND(t, 0)), *b = ms_strip(&TREE_OPERAND(t, 1));
+        bool ma = ms_bool_mem(*a), mb = ms_bool_mem(*b);
+        bool ka = TREE_CODE(*a) == INTEGER_CST && TREE_CODE(TREE_TYPE(*a)) == BOOLEAN_TYPE;
+        bool kb = TREE_CODE(*b) == INTEGER_CST && TREE_CODE(TREE_TYPE(*b)) == BOOLEAN_TYPE;
+        if ((ma && (mb || kb)) || (mb && ka)) {
+            tree x = ma ? ms_byte(*a) : fold_convert(unsigned_char_type_node, *a);
+            tree y = mb ? ms_byte(*b) : fold_convert(unsigned_char_type_node, *b);
+            TREE_OPERAND(t, 0) = x; TREE_OPERAND(t, 1) = y;
+            ms_nbool++;
+        }
+        break;
+    }
+    CASE_CONVERT:
+        if (INTEGRAL_TYPE_P(TREE_TYPE(t)) && TREE_CODE(TREE_TYPE(t)) != BOOLEAN_TYPE) {
+            tree *p = ms_strip(&TREE_OPERAND(t, 0));
+            if (ms_bool_mem(*p)) { *p = ms_byte(*p); ms_nbool++; }
+        }
+        break;
+    default: {
+        const char *nm = get_tree_code_name(c);
+        if (!strcmp(nm, "if_stmt") || !strcmp(nm, "while_stmt") || !strcmp(nm, "do_stmt")) ms_truth(&TREE_OPERAND(t, 0));
+        else if (!strcmp(nm, "for_stmt")) ms_truth(&TREE_OPERAND(t, 1));
+    }
+    }
+    return NULL_TREE;
+}
+/* Uninitialised scalar locals (MW: the register's leftover value; GCC: an undefined value that constant propagation
+ * replaces by whatever simplifies, e.g. `int x; if (c) x = 5; return x;` -> return 5). Right after SSA construction,
+ * before any folding, every default definition of a local variable that has a real use is reported:
+ *   mwret-uninit: FILE:LINE: FUNCTION: 'x' definite|maybe
+ * definite = read where no path assigned it, maybe = only some paths (a PHI argument). gamelink keeps the lines in
+ * <obj>.uninit; tools/audit/mwsem.py uninit lists the units for src/game/force_bin.txt (translated from the binary:
+ * the original register semantics). Diagnostic only. */
+namespace {
+const pass_data un_data = { GIMPLE_PASS, "mwret-uninit", OPTGROUP_NONE, TV_NONE, PROP_cfg | PROP_ssa, 0, 0, 0, 0 };
+struct un_pass : gimple_opt_pass {
+    un_pass(gcc::context *c) : gimple_opt_pass(un_data, c) {}
+    unsigned int execute(function *f) final override {
+        unsigned i; tree name;
+        FOR_EACH_SSA_NAME(i, name, f) {
+            if (!SSA_NAME_IS_DEFAULT_DEF(name) || virtual_operand_p(name)) continue;
+            tree v = SSA_NAME_VAR(name);
+            if (!v || TREE_CODE(v) != VAR_DECL || TREE_STATIC(v) || DECL_EXTERNAL(v)) continue;
+            int kind = 0; gimple *at = NULL;   /* 2 definite, 1 maybe */
+            imm_use_iterator it; use_operand_p u;
+            FOR_EACH_IMM_USE_FAST(u, it, name) {
+                gimple *s = USE_STMT(u);
+                if (is_gimple_debug(s)) continue;
+                int k = gimple_code(s) == GIMPLE_PHI ? 1 : 2;
+                if (k > kind) { kind = k; at = s; }
+            }
+            if (!kind) continue;
+            location_t l = at && gimple_location(at) != UNKNOWN_LOCATION ? gimple_location(at) : DECL_SOURCE_LOCATION(v);
+            fprintf(stderr, "mwret-uninit: %s:%d: %s: '%s' %s\n", l != UNKNOWN_LOCATION ? LOCATION_FILE(l) : "?",
+                    l != UNKNOWN_LOCATION ? LOCATION_LINE(l) : 0, IDENTIFIER_POINTER(DECL_ASSEMBLER_NAME(current_function_decl)),
+                    DECL_NAME(v) ? IDENTIFIER_POINTER(DECL_NAME(v)) : "<tmp>", kind == 2 ? "definite" : "maybe");
+        }
+        return 0;
+    }
+    opt_pass *clone() final override { return new un_pass(m_ctxt); }
+};
+}
+/* 3. bool parameters. MW tests the whole argument register (`if (b)` = beqz a0, `!b` = sltu+xori), which is also
+ *    exactly the code of an int parameter tested for zero, so decomp definitions declare bool where the original
+ *    may take an int (counts, masks, pointers). GCC reads a bool parameter's low byte (`tst #255`): 0x100 was false.
+ *    A bool parameter that is never written and whose address is not taken becomes an int parameter (same register,
+ *    callers unchanged: the function's type and mangled name keep bool) and every use reads `param != 0`. */
+static unsigned ms_nparm;
+static hash_set<tree> *mp_made;
+static tree mp_write(tree *tp, int *ws, void *data) {   /* a store to / the address of the parameter */
+    tree t = *tp, p = (tree)data;
+    if (TYPE_P(t)) { *ws = 0; return NULL_TREE; }
+    switch (TREE_CODE(t)) {
+    case MODIFY_EXPR: case INIT_EXPR: case PREINCREMENT_EXPR: case PREDECREMENT_EXPR: case POSTINCREMENT_EXPR:
+    case POSTDECREMENT_EXPR: case ADDR_EXPR:
+        return tree_strip_any_location_wrapper(TREE_OPERAND(t, 0)) == p ? t : NULL_TREE;   /* lvalue in a location wrapper */
+    default: return NULL_TREE;
+    }
+}
+static tree mp_ne(tree p) {
+    tree n = build2(NE_EXPR, boolean_type_node, p, build_int_cst(integer_type_node, 0));
+    mp_made->add(n); return n;
+}
+static tree mp_subst(tree *tp, int *ws, void *data) {   /* every operand slot holding the parameter -> param != 0 */
+    tree t = *tp, p = (tree)data;
+    if (TYPE_P(t) || mp_made->contains(t)) { *ws = 0; return NULL_TREE; }
+    if (TREE_CODE(t) == VAR_DECL && DECL_INITIAL(t) == p) DECL_INITIAL(t) = mp_ne(p);
+    if (EXPR_P(t) || STATEMENT_CLASS_P(t))
+        for (int i = 0; i < TREE_OPERAND_LENGTH(t); i++)
+            if (TREE_OPERAND(t, i) == p) TREE_OPERAND(t, i) = mp_ne(p);
+    return NULL_TREE;
+}
+static void ms_bool_parms(tree fn) {
+    for (tree p = DECL_ARGUMENTS(fn); p; p = DECL_CHAIN(p)) {
+        if (TREE_CODE(TREE_TYPE(p)) != BOOLEAN_TYPE || TREE_ADDRESSABLE(p) || TREE_THIS_VOLATILE(p)) continue;
+        if (walk_tree_without_duplicates(&DECL_SAVED_TREE(fn), mp_write, p)) continue;
+        hash_set<tree> made; mp_made = &made;
+        walk_tree(&DECL_SAVED_TREE(fn), mp_subst, p, NULL);   /* no pset: the shared PARM_DECL is reached from every parent */
+        mp_made = NULL;
+        TREE_TYPE(p) = integer_type_node; DECL_ARG_TYPE(p) = integer_type_node;
+        relayout_decl(p);
+        ms_nparm++;
+    }
+}
 static void ee_pre_genericize(void *gcc_data, void *) {
     tree fn = (tree)gcc_data;
     if (!fn || TREE_CODE(fn) != FUNCTION_DECL || !DECL_SAVED_TREE(fn)) return;
+    ms_bool_parms(fn);
+    { hash_set<tree> seen; walk_tree_1(&DECL_SAVED_TREE(fn), ms_walk, NULL, &seen, NULL); }
+    if (!ee_on) return;
     hash_set<tree> made, seen; ee_made = &made;
     walk_tree_1(&DECL_SAVED_TREE(fn), ee_walk, NULL, &seen, NULL);   /* generic operand walk: covers the C++ statement codes (IF_STMT, FOR_STMT, ...) */
     ee_made = NULL;
@@ -505,7 +694,9 @@ int plugin_init(struct plugin_name_args *info, struct plugin_gcc_version *ver) {
         else if (!strcmp(info->argv[i].key, "stackarg-stats")) sa_stats = true;
         else if (!strcmp(info->argv[i].key, "rslot-stats")) rs_stats = true;
     }
-    if (ee_on) register_callback(info->base_name, PLUGIN_PRE_GENERICIZE, ee_pre_genericize, NULL);
+    register_callback(info->base_name, PLUGIN_PRE_GENERICIZE, ee_pre_genericize, NULL);   /* shift/bool always; division unless no-eediv */
+    static struct register_pass_info un_rp = {new un_pass(g), "ssa", 1, PASS_POS_INSERT_AFTER};
+    register_callback(info->base_name, PLUGIN_PASS_MANAGER_SETUP, NULL, &un_rp);
     if (ee_on && ee_stats) register_callback(info->base_name, PLUGIN_FINISH, ee_finish, NULL);
     if (sa_on) {   /* stack-argument pass (section 15) */
         static struct register_pass_info sa_rp = {new sa_pass(g), "cfg", 1, PASS_POS_INSERT_AFTER};

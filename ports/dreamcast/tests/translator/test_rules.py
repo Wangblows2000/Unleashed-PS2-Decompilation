@@ -187,13 +187,14 @@ if CXX:
             '  static void* operator new(unsigned n) { void* p = al(n); ((unsigned short*)p)[0] = 0x1234; return p; } };\n'
             'struct D : B { D() { ref = 1; m8 = 0; } };\n'
             'extern "C" void* mk() { return new D; }\n'
-            'extern "C" int nz(int* p) { int v = *p; if (!p) g(p); return v; }\n')
+            'extern "C" int nz(int* p) { int v = *p; if (!p) g(p); return v; }\n'
+            'extern "C" int pw(char* p, unsigned n) { if (p + n < p) return 77003; return 77004; }\n')
         def lt(extra):
             subprocess.run([CXX, '-Os', '-m4-single', '-ml', '-w', '-fno-strict-aliasing', '-fno-store-merging', '-fdump-tree-optimized=' + o + '.lt'] + extra + ['-c', 'lt.cpp', '-o', 'lt.o'], check=True, cwd=tmp)
-            t = open(o + '.lt').read(); return '4660' in t, 'g (' in t
+            t = open(o + '.lt').read(); return '4660' in t, 'g (' in t, 'n.0' not in t
         base_, dec_ = lt([]), lt(gamelink.DECOMP_FLAGS)
-        check('baseline: GCC drops the pre-constructor store of operator new and the null test after a dereference', base_ == (False, False), base_)
-        check('DECOMP_FLAGS: pre-constructor store kept (-fno-lifetime-dse), null test kept (-fno-delete-null-pointer-checks)', dec_ == (True, True), dec_)
+        check('baseline: GCC drops the pre-constructor store of operator new and the null test after a dereference, folds the pointer-wrap test', base_ == (False, False, False), base_)
+        check('DECOMP_FLAGS: pre-constructor store kept (-fno-lifetime-dse), null test kept (-fno-delete-null-pointer-checks), pointer-wrap test kept (-fwrapv-pointer)', dec_ == (True, True, True), dec_)
         for nm_, body in (('a', 'struct I { int p[10]; int f; }; extern "C" I X; inline I* inst() { return &X; } extern "C" int fa() { return inst()->f; }'),
                           ('b', 'struct I { int p[12]; int f; }; extern "C" I Y; inline I* inst() { return &Y; } extern "C" int fb() { return inst()->f; }')):
             open(os.path.join(tmp, nm_ + '.cpp'), 'w').write(body)
@@ -1348,6 +1349,140 @@ if os.path.exists(os.path.join(PORT, '..', '..', 'orig', 'SLUS_218.46')):
               [l for l in r.stdout.splitlines() if 'MISSING' in l][:8])
     else: print('info void-ret: no linked build here, SH-4 r0 check skipped')
 else: print('info void-ret: orig/SLUS_218.46 missing, section 22 skipped')
+
+# 23. decomp data symbols as absolute-address accesses (tools/gamelink.py dsym_abs). GCC assumes two distinct
+# declarations never overlap, but D_ symbols are carved out of larger original objects (D_00872C90[8] IS D_00872C98)
+# and no option turns that assumption off; `const`-declared ones are also cached across calls.
+da = gamelink.dsym_abs
+t23, n23 = da('extern "C" {\nextern s32 D_0076062C[]; extern s32 D_00760630[];\nextern s32 D_0076062C[];\n'
+              'extern void D_000E2FD0(void); extern u32 D_10000000; extern u8 D_00872C98, D_00872C99;\n'
+              'u32 D_00880000 = 1; void* tbl[] = { &D_00760630 };\n'
+              'int f() { static int D_00890000; extern u8 D_008A0000; return D_00890000 + D_008A0000 + D_0076062C[1]; }\n}\n')
+check('dsym_abs: data symbols rewritten after each extern declaration (redeclaration re-armed), code / hardware addresses, '
+      'the unit\'s own definition and a local static left alone',
+      n23 == 5 and t23.count('#define D_0076062C (*(__typeof__(D_0076062C) *)0x0076062Cu)') == 2
+      and t23.count('#undef D_0076062C') == 2 and '#define D_00872C99' in t23 and '#define D_008A0000' in t23
+      and not any(f'#define {x}' in t23 for x in ('D_000E2FD0', 'D_10000000', 'D_00880000', 'D_00890000')), (n23, t23))
+check('dsym_abs: a unit without extern data declarations is returned unchanged',
+      da('int f(int a) { return a + 1; }\n') == ('int f(int a) { return a + 1; }\n', 0)
+      and da('#define X extern u8 D_00872C98;\nX\nint g() { return D_00872C98; }\n')[1] == 0)
+if CXX:
+    tmp = tempfile.mkdtemp()
+    try:
+        srcs = ('typedef int s32; typedef unsigned char u8;\nextern "C" { void h(int);\nextern s32 D_0076062C[]; extern s32 D_00760630[]; '
+                'extern const s32 D_00700000; extern u8 D_00760900[0x10]; struct G { char pad[0xC]; s32 c; }; extern G D_00760700;\n'
+                'int al(int i) { D_00760630[0] = 1; D_0076062C[i] = 2; return D_00760630[0] + 91000; }\n'
+                'int cs() { int a = D_00700000; h(2); return a + D_00700000 + 5; }\n'
+                'void* tbl[] = { &D_00760700, D_00760900, D_0076062C + 2 };\n'
+                'int mm() { return D_00760700.c + sizeof(D_00760900); }\n}\n')
+        def al(txt, tag):
+            open(os.path.join(tmp, tag + '.cpp'), 'w').write(txt)
+            subprocess.run([CXX, '-Os', '-m4-single', '-ml', '-w', '-fno-strict-aliasing', '-fdump-tree-optimized=' + os.path.join(tmp, tag + '.opt')]
+                           + gamelink.DECOMP_FLAGS + ['-S', tag + '.cpp', '-o', tag + '.s'], check=True, cwd=tmp)
+            o_ = open(os.path.join(tmp, tag + '.opt')).read(); a_ = open(os.path.join(tmp, tag + '.s')).read()
+            return 'return 91001' in o_, '* 2' in o_, a_
+        b0, b1, _ = al(srcs, 'base'); r0, r1, ra = al(da(srcs)[0], 'abs')
+        check('baseline: GCC forwards a store past an overlapping symbol and caches a const-declared symbol across a call', b0 and b1, (b0, b1))
+        check('dsym_abs: the load after the overlapping store and the second const load are kept', not r0 and not r1, (r0, r1))
+        check('dsym_abs: static initialisers keep the addresses (0x760700, 0x760900, 0x760634), no D_ symbol left undefined',
+              all(f'.long\t{v}' in ra for v in (0x760700, 0x760900, 0x760634)) and '_D_00' not in ra, [l for l in ra.splitlines() if 'long' in l][:8])
+    finally:
+        shutil.rmtree(tmp)
+
+# 24. MW semantics GCC treats as undefined (docs/COMPATIBILITY.md "MW semantics" rows; tools/gccplugin/mwret.cc,
+# tools/mips2c.py poll_loads, tools/audit/mwsem.py). Probed on mwccps2 -O4,s: `!b` = sltu+xori (normalised), `b == true`
+# = raw byte compare, `(int)b` = raw byte, variable shifts = sllv/srlv/srav (count & 31), an empty polling loop re-loads.
+if CXX and os.path.exists(PLUGIN):
+    tmp = tempfile.mkdtemp()
+    try:
+        open(os.path.join(tmp, 'ms.cpp'), 'w').write(
+            'typedef unsigned u32; typedef int s32; typedef unsigned long long u64;\n'
+            'struct S { bool b; unsigned char c; bool d; }; extern bool D_G; extern "C" void h(int);\n'
+            'extern "C" { int bnot(S* s) { return !s->b; }  int beqt(S* s) { return s->b == true; }\n'
+            'int beqf(S* s) { return s->b == false; }  int bint(S* s) { return s->b; }\n'
+            'void bcpn(S* s) { s->d = !s->b; }  int bglob() { return !D_G; }\n'
+            'int band(S* s) { return s->b && s->d; }  int bloc(int a) { bool l = a > 3; return !l; }\n'
+            'u32 shr(u32 x, u32 n) { return x >> n; }  s32 sar(s32 x, int n) { x >>= n; return x; }\n'
+            'u32 shl(u32 x, u32 n) { return x << n; }  u32 msk(u32 n) { return 0xFFFFFFFFu >> (32 - n); }\n'
+            'u64 shl64(u64 x, u32 n) { return x << n; }  u32 shc(u32 x) { return x >> 3; }\n'
+            'int un1(int c) { int x; if (c) x = 5; return x; }  int un2(int c) { int y; return y + c; }\n'
+            'enum E { A, B, C }; int en(E e) { switch (e) { case A: return 1; case B: return 2; case C: return 3; } return 81000; }\n'
+            'struct H { unsigned short a, b; int c; }; void sm(H* h) { h->a = 1; h->b = 2; }\n'
+            'bool br(int); int bcn(int x) { return !br(x); }  int bca(int x) { return br(x) && br(x + 1); }\n'
+            'int bpn(bool b) { return !b; }  void bpw(bool b) { b = !b; h(b); } }\n')
+        def ms(extra):
+            r = subprocess.run([CXX, '-Os', '-m4-single', '-ml', '-w', '-g0', '-fno-strict-aliasing'] + gamelink.DECOMP_FLAGS + extra
+                               + ['-S', 'ms.cpp', '-o', 'ms.s'], capture_output=True, text=True, cwd=tmp)
+            fn = {}; cur = None
+            for l in open(os.path.join(tmp, 'ms.s')):
+                m = re.match(r'_(\w+):$', l)
+                if m: cur = m.group(1); fn[cur] = ''; continue
+                if cur and l.startswith('\t') and not l.startswith('\t.'): fn[cur] += l
+            return fn, r.stderr
+        b0, _ = ms([]); p0, err = ms(['-fplugin=' + PLUGIN])
+        check('baseline: GCC `!b` on a bool field = xor #1, `b == true` = the byte itself, `x >> n` without a count mask',
+              'xor\t#1' in b0['bnot'] and 'cmp/eq' not in b0['beqt'] and '#31' not in b0['shr'], (b0['bnot'], b0['beqt'], b0['shr']))
+        check('plugin: `!b` / `b == false` / `s->d = !s->b` / `!global` test the whole byte (tst, no xor #1)',
+              all('tst' in p0[f] and 'xor\t#1' not in p0[f] for f in ('bnot', 'beqf', 'bcpn', 'bglob')), {f: p0[f] for f in ('bnot', 'beqf', 'bcpn', 'bglob')})
+        check('plugin: `b == true` compares the raw byte with 1, `(int)b` is the raw byte, `b && d` is 0/1',
+              'cmp/eq\t#1' in p0['beqt'] and 'tst' not in p0['bint'] and p0['band'].count('tst') == 2, (p0['beqt'], p0['bint'], p0['band']))
+        check('plugin: a call declared bool, used as a truth value, tests the whole r0 (`!f()` tst, no xor #1; `f() && g()` 0/1)',
+              'tst' in p0['bcn'] and 'xor\t#1' not in p0['bcn'] and 'xor\t#1' in b0['bcn'] and p0['bca'].count('tst') == 2, (b0['bcn'], p0['bcn'], p0['bca']))
+        check('plugin: a bool parameter is tested on the whole register (`!b`: tst r4,r4; GCC: low byte); a written one is left alone',
+              'tst\tr4,r4' in p0['bpn'] and '#255' not in p0['bpn'] and 'tst\tr4,r4' not in b0['bpn'] and 'tst\tr4,r4' not in p0['bpw'], (b0['bpn'], p0['bpn'], p0['bpw']))
+        check('plugin: a bool local is not rewritten (no byte load: always 0/1)', 'mov.b' not in p0['bloc'], p0['bloc'])
+        check('plugin: variable shift counts masked like sllv/srlv/srav (& 31; 64-bit & 63), constant shifts untouched',
+              all('#31' in p0[f] for f in ('shr', 'sar', 'shl', 'msk')) and '#63' in p0['shl64'] and '#31' not in p0['shc'],
+              {f: p0[f] for f in ('shr', 'sar', 'shl', 'msk', 'shl64', 'shc')})
+        check('DECOMP_FLAGS: an enum value outside the enumerators reaches the code after the switch (no -fstrict-enums)',
+              '81000' in p0['en'] or '81000' in open(os.path.join(tmp, 'ms.s')).read(), p0['en'])
+        check('DECOMP_FLAGS: adjacent u16 field stores stay two 16-bit stores (-fno-store-merging; MW stores each field)',
+              p0['sm'].count('mov.w') == 2 and 'mov.l\tr' not in p0['sm'].replace('mov.l\t.L', ''), p0['sm'])
+        check('plugin: uninitialised locals reported (definite / maybe) for tools/audit/mwsem.py uninit',
+              re.search(r"mwret-uninit: \S+: un2: 'y' definite", err) and re.search(r"mwret-uninit: \S+: un1: 'x' maybe", err), err)
+    finally:
+        shutil.rmtree(tmp)
+else: print('skip section 24 plugin rows (sh-elf-g++ or build/mwret.so missing)')
+POLL = """#include "common.h"
+extern "C" asm void t_poll(void) {
+    lui v0, 0x84
+L00100004:
+    lw v1, 0x10(v0)
+    andi v1, v1, 0x4
+    nop
+    beqz v1, L00100004
+    nop
+    addiu a0, zero, 0x8
+L00100018:
+    lw a1, 0x0(a0)
+    bnez a1, L00100018
+    daddu a0, a1, zero
+    lui a2, 0x84
+L00100028:
+    lw a3, 0x20(a2)
+    addiu a2, a2, 0x4
+    bnez a3, L00100028
+    nop
+    jr ra
+    nop
+}
+"""
+out = m2c('t_poll_00100000.cpp', POLL, set())
+check('mips2c poll_loads: the load deciding a call-free store-free loop from an unchanged address is volatile',
+      '*(volatile s32*)(u32)(r_v0 + 16)' in out, [l for l in out.splitlines() if 'r_v0 + 16' in l])
+check('mips2c poll_loads: pointer chasing and a moving address keep plain loads',
+      out.count('volatile s32*') == 1, [l for l in out.splitlines() if 'volatile s32' in l])
+if os.path.exists(os.path.join(PORT, '..', '..', 'orig', 'SLUS_218.46')):
+    sys.path.insert(0, os.path.join(PORT, 'tools', 'audit')); import mwsem
+    ps = {s for _, s in mwsem.poll_sites()}; pb = {b for b, _ in mwsem.poll_sites()}
+    check('mwsem poll: the linked SDK polling loops are found in the original (0x659B8C, 0x6A5F04, 0x5B7244, 0x5B7FBC)',
+          {0x659B8C, 0x6A5F04, 0x5B7244, 0x5B7FBC} <= pb, sorted(hex(x) for x in pb))
+    inv_ = mwsem.inventory(); fa_ = sorted(inv_)
+    def src_(a):
+        k = fa_[max(0, __import__('bisect').bisect_right(fa_, a) - 1)]
+        return inv_[k][1] if a < k + inv_[k][0] else ''
+    dp_ = [hex(b) for b in pb if src_(b).startswith('src/') and not src_(b).startswith('src/asm/')]
+    check('mwsem poll: no decomp-sourced function has one (the plugin needs no polling rewrite)', not dp_, dp_)
 
 print(f'{len(FAILS)} failures')
 sys.exit(1 if FAILS else 0)
