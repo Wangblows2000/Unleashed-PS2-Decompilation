@@ -1,16 +1,18 @@
 #!/usr/bin/env python3
-"""ms per game update by fixed update range, from the `BENCH u=<updates since boot> t=<emulated ms> fs=<N>` serial lines
+r"""ms per game update by fixed update range, from the `BENCH u=<updates since boot> t=<emulated ms> fs=<N>` serial lines
 that PROF builds print every 60 game updates (src/pvr/dc_gfx_policy.c; docs/PERF_RESCUE.md metric).
 usage: bench.py SERIAL [SERIAL2] [--input-log input.log] [--origin-field F | --origin-t MS | --origin-u U] [--step 300] [--countdown-fields 300]
-Origin (u = 0): the first sample at or after emulated time T0, where T0 = --origin-t, or the field of the harness mark
-`bench:loaded` (input.log) + --countdown-fields, converted at 59.94 fields/s (approximate: +-0.1 s), or --origin-u.
+Origin (u = 0): the first sample at or after emulated time T0, where T0 = --origin-t, or (default) the serial line
+`AICA-ADXT: AIXP ADX\STG_S/<stage>.AIX go t=<ms> ms` (stage music start = stage loaded) + --countdown-ms (5000), or with
+--origin-field / --input-log the harness mark `bench:loaded` field + --countdown-fields at 59.94 fields/s (the KOS timer runs
+~9 s ahead of the harness field clock, so this is only approximate), or --origin-u.
 Output: per range [k*step, (k+1)*step) the mean ms/update (wall of emulated time / updates); with two serials also the
 per-range delta B-A and the ratio. Prints `fs!=1` if frame skip was ever not 1 (the metric requires fs=1)."""
 import argparse, re, sys
 ap = argparse.ArgumentParser()
 ap.add_argument('serial', nargs='+')
 ap.add_argument('--input-log'); ap.add_argument('--origin-field', type=float); ap.add_argument('--origin-t', type=float); ap.add_argument('--origin-u', type=int)
-ap.add_argument('--step', type=int, default=300); ap.add_argument('--countdown-fields', type=float, default=300)
+ap.add_argument('--countdown-ms', type=float, default=5000); ap.add_argument('--step', type=int, default=300); ap.add_argument('--countdown-fields', type=float, default=300)
 a = ap.parse_args()
 def load(path):
     pts = []; fsbad = 0
@@ -23,6 +25,11 @@ def load(path):
 def origin_t(path):
     if a.origin_t is not None: return a.origin_t
     f = a.origin_field
+    if f is None and not a.input_log:
+        for l in open(path, errors='replace'):
+            m = re.search(r'AIXP ADX\\STG_S/\S+\.AIX go t=(\d+) ms', l)
+            if m: return float(m.group(1)) + a.countdown_ms
+        sys.exit('bench: no stage "AIXP ... go" line; give --origin-t / --origin-u / --input-log')
     if f is None:
         log = a.input_log or (path.rsplit('/', 1)[0] + '/input.log')
         for l in open(log, errors='replace'):

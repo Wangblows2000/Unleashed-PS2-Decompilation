@@ -32,7 +32,6 @@ dc_sd_stats_t dc_sd_stats;
 #ifdef DC_SD_TEST
 void (*dc_sd_taken_hook)(uint32_t top, uint32_t n);
 void (*dc_sd_iv_hook)(uint32_t lo, uint32_t hi);
-const float *dc_sd_bound;             /* dc_nnmesh.h hook C: the running batch's sphere (dc_vu1.c dc_sd_batch), else NULL */
 int dc_sd_off;                        /* tests: every batch declined (the per-code path) */
 #endif
 extern __typeof__(gs_pvr_vu_begin) gs_pvr_vu_begin __attribute__((weak));
@@ -57,6 +56,7 @@ AI int gb_ok(float g) {           /* dc_vu1_native.c gb_ok without a branch: x <
 static struct {
     float K[44] __attribute__((aligned(32)));
     uint32_t gen; int ok;
+    float wn;                             /* |clip lane 3's x y z coefficients|, rounded up (the sphere test in sd_prelit) */
 } sk = { .gen = ~0u };
 static __attribute__((noinline)) void sk_build(const dc_vu1_t *v) {
     const float *M = v->vf[1], *f24 = v->vf[24], *f25 = v->vf[25], *f26 = v->vf[26], *f27 = v->vf[27], *f17 = v->vf[17];
@@ -69,6 +69,7 @@ static __attribute__((noinline)) void sk_build(const dc_vu1_t *v) {
     K[35] = f26[2]; K[36] = f27[2]; K[37] = f25[3]; K[38] = f24[3]; K[39] = 255.0f; K[40] = 16.0f; K[41] = FMIN_N;
     K[42] = 2147483648.0f; K[43] = 0.0f;
     sk.ok = gb_ok(K[30]) && gb_ok(K[32]) && gb_ok(K[34]) && v->vf[0][3] == 1.0f;
+    sk.wn = sqrtf(K[KMVP(3, 0)] * K[KMVP(3, 0)] + K[KMVP(3, 1)] * K[KMVP(3, 1)] + K[KMVP(3, 2)] * K[KMVP(3, 2)]) * 1.0001f;
     sk.gen = dc_vu1_kgen;
 }
 #if defined(DC_VU_SH4) && !defined(DC_SD_ASM)
@@ -343,23 +344,17 @@ AI int sd_prelit(dc_vu1_t *v, const dc_sd_batch_t *b, const int fl) {
     K[29] = g0; K[31] = g1; K[33] = g3;
     const float h3 = K[34], s26w = K[28];
 #if DC_VU1_TA
-    /* dc_nnmesh.h hook C: a registered batch's sphere (centre, radius >= every vertex's distance) proving the w test
-     * below for every vertex takes sd_behind without the w pass.  For a vertex P, |P - c| <= r, the pass computes
-     * w = (((k0 x + k1 y) + k2 z) + k3) * s26w <= wc + r (|k0| + |k1| + |k2|) |s26w| in exact arithmetic, and |w| <= a
-     * (the sum of the terms' magnitudes over the sphere); the pass's and this bound's float rounding (5-10 operations
-     * of at most 2^-23 a each) and lib_behind's margin |w| 2^-10 + 2^-10 are covered by a (2^-10 + 2^-15) + 2^-9.
-     * Then every w < g3 (out), so with the same conditions the w path below reaches the same sd_behind call.  Any
-     * NaN / infinity compares false: the w pass decides. */
-    if (dc_sd_bound) {
-        const float *const B = dc_sd_bound;
-        const float k0 = K[KMVP(3, 0)], k1 = K[KMVP(3, 1)], k2 = K[KMVP(3, 2)], k3 = K[KMVP(3, 3)], r = B[3], as = fabsf(s26w);
-        const float wc = (((k0 * B[0] + k1 * B[1]) + k2 * B[2]) + k3) * s26w;
-        const float up = wc + r * ((fabsf(k0) + fabsf(k1)) + fabsf(k2)) * as;
-        const float a = (((fabsf(k0) * (fabsf(B[0]) + r) + fabsf(k1) * (fabsf(B[1]) + r)) + fabsf(k2) * (fabsf(B[2]) + r)) + fabsf(k3)) * as;
-        if ((r >= 0) & (up + a * (0x1p-10f + 0x1p-15f) + 0x1p-9f < g3) && rx_on(m) && n >= 3 && top <= 528 && (b->tag[0] & 0x7FFF) == n) {
-            dc_sd_stats.b_sphere++;
-            return sd_behind(v, b, f16[2], kf);
-        }
+    /* dc_nnmesh.h hook C: the batch's sphere (dc_sd_bound: centre, radius) proves every vertex behind with lib_behind's
+     * margin -> sd_behind at once, as the w pass below would decide (its exit does not use the w values). ub bounds
+     * every vertex's w from above: w is linear in the position, the float evaluation is off by less than mag * 2^-18 */
+    if (&dc_sd_bound && dc_sd_bound && n >= 3 && top <= 528 && (b->tag[0] & 0x7FFF) == n && rx_on(m)) {
+        const float *const S = dc_sd_bound;
+        const float k0 = K[KMVP(3, 0)], k1 = K[KMVP(3, 1)], k2 = K[KMVP(3, 2)], k3 = K[KMVP(3, 3)], r = S[3];
+        const float as = fabsf(s26w);
+        const float ext = r * sk.wn;
+        const float mag = (fabsf(k0) * (fabsf(S[0]) + r) + fabsf(k1) * (fabsf(S[1]) + r) + fabsf(k2) * (fabsf(S[2]) + r) + fabsf(k3)) * as;
+        const float ub = (((k0 * S[0] + k1 * S[1]) + k2 * S[2]) + k3) * s26w + ext * as + mag * 0x1p-18f;
+        if (ub + fabsf(ub) * 0x1p-9f + 0x1p-9f < g3) { dc_sd_stats.b_sphere++; return sd_behind(v, b, f16[2], kf); }
     }
 #endif
     /* w of every vertex first: one outside (VF16.w, VF17.w) takes the kernel's library path: the near-plane path

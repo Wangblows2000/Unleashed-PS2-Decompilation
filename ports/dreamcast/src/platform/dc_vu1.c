@@ -1156,64 +1156,67 @@ static __attribute__((noinline)) void tail_peek(const uint32_t *q, const uint32_
 }
 #define TAIL_PEEK(q) do { if (__builtin_expect(dc_vu1_tail != 0, 0)) tail_peek(q, e); } while (0)
 #if DC_VU1_NATIVE
-/* dc_nnmesh.h hook B: dc_vu1_vif1_run's stream-direct attempt at p (a STCYCL 4/4) with the match from b (a registered
- * packet's table) instead of sd_memo_p / dc_sd_match_p.  The checks the matcher makes on the VIF state stay here: the
- * UNPACKs' TOP (absolute forms), TOP's range and the cached constants (sd_kc), masked forms under a write mask. */
-uint32_t dc_sd_batch(const uint32_t *p, const uint32_t *e, const dc_nnmesh_batch_t *b, unsigned *vifcnt, unsigned *ubytes,
-                     uint32_t *cl, uint32_t *wl) {
-    if (!dc_vu1_native_on) return 0;
-    const uint32_t s = seg_at[dc_vu1.tpc & 0x7FF], top = vif.tops_cur, n = b->n, hi = top + 1 + 3 * n;
-    dc_sd_fn f;
-    if (s >= DC_VU1_MAXPROG || !((f = sd_fn[s]) || (!sd_idx[s] && (f = sd_find(s))))) return 0;
-    if (vif.mode | !dc_vu1_prog_calls[s] | ((b->top != DC_NNMESH_REL) & (b->top != top)) | !n | (hi > 1023)
-        | ((b->fmt & DC_SD_SHAPE_S) != 0) | (((b->fmt & DC_NNMESH_MASKED) != 0) & (vif.mask != 0))) return 0;
-    if (sd_kc(top, hi)) return 0;
+/* dc_nnmesh.h hook B: a registered mesh packet [w, w + nwords) run from its batch table t[nb] (dc_nnmesh.c: sd_match_c's
+ * static part per batch) -- dc_vu1_vif1_run's contract and result for that packet. Per batch the stream-direct attempt
+ * of the loop above with the match taken from the table: what sd_match_c takes from the VIF state is checked here
+ * (TOP == the batch's for the absolute UNPACK forms, its range, the cached constants, the write mask), the program /
+ * handler / first-run checks when TPC's program changes, MODE once (no handler writes the VIF state). A batch that is
+ * not attempted runs its codes through the loop; one the handler declines has its STCYCL 4/4 consumed as the loop
+ * does and the rest of its codes run through the loop (the handler is not called twice). The tail peek between two
+ * table batches is void (the next code is a STCYCL 4/4), so it runs only where the loop takes over. */
+const float *dc_sd_bound;
+uint32_t dc_sd_table(const uint32_t *w, uint32_t nwords, const dc_nnmesh_pk_t *t, uint32_t nb, const float *grid,
+                     unsigned *vifcnt, unsigned *ubytes, unsigned *mbytes, uint32_t *cl, uint32_t *wl) {
+    const uint32_t *const e = w + nwords, *p = w;
+    if (!dc_vu1_native_on | (vif.mode != 0)) return dc_vu1_vif1_run(w, nwords, vifcnt, ubytes, mbytes, cl, wl);
+    static float sb[4];
+    const float g0 = grid[0], g1 = grid[1], g2 = grid[2], gs = grid[3];
+    const uint32_t mask = vif.mask != 0;
     sd_m_t m;
-    m.fn = f; m.s = s; m.nz = b->nz; m.pw = b->pw;
-    m.b = (dc_sd_batch_t){ p + 2, p + 6, p + 12, p + b->col, p + b->uv, n, top, 0, b->fmt & ~(uint32_t)DC_NNMESH_MASKED };
-    dc_sd_bound = b->bound;                                            /* hook C (dc_sd.c sd_prelit) */
-    const int r = sd_run(&m, 3, 1, 3, 4);
-    dc_sd_bound = NULL;
-    if (r) {                                                           /* the taken branch of dc_vu1_vif1_run */
-        *cl = 3; *wl = 1;
-        vifcnt[0x01] += 2; vifcnt[0x60] += 4; vifcnt[0x00] += b->nz; vifcnt[0x17]++; *ubytes += 4u * b->pw;
-        TAIL_PEEK(p + b->k);
-        return b->k;
+    uint32_t ls = ~0u, nn = 0, nt = 0, ub = 0, stop = 0;
+    m.fn = 0; m.s = 0;
+    for (; nb; nb--, t++) {
+        const uint32_t *const q = w + t->off;
+        const uint32_t n = t->n, fmt = t->fmt, top = vif.tops_cur, hi = top + 1 + 3 * n, s = seg_at[dc_vu1.tpc & 0x7FF];
+        const uint32_t col = 13 + 3 * n, cw = !(fmt & DC_SD_SHAPE_L) ? n : (fmt & DC_SD_N16) ? (3 * n + 1) >> 1 : 3 * n;
+        const uint32_t uv = col + cw + 1, qe = uv + ((fmt & DC_SD_UV16) ? n : 2 * n), k = qe + t->nz + 1;
+        uint32_t r = 0;
+        if (__builtin_expect(s != ls, 0)) {                                   /* TPC's program changed: its handler */
+            dc_sd_fn f = 0;
+            ls = s; m.fn = 0;
+            if (s < DC_VU1_MAXPROG && ((f = sd_fn[s]) || (!sd_idx[s] && (f = sd_find(s)))) && dc_vu1_prog_calls[s]) { m.fn = f; m.s = s; }
+        }
+        if (__builtin_expect((m.fn != 0) & (hi <= 1023) & !sd_kc(top, hi) & !((fmt >> 7) & mask)
+                             & ((t->top == DC_NNMESH_REL) | (t->top == top)), 1)) {
+            m.b.hdr = q + 2; m.b.tag = q + 6; m.b.pos = q + 12; m.b.col = q + col; m.b.uv = q + uv;
+            m.b.n = n; m.b.top = top; m.b.fmt = fmt & 0x7Fu;
+            sb[0] = g0 + (float)t->q[0] * gs; sb[1] = g1 + (float)t->q[1] * gs; sb[2] = g2 + (float)t->q[2] * gs;
+            sb[3] = t->r == 65535 ? __builtin_inff() : (float)t->r * gs;
+            dc_sd_bound = sb;
+            r = sd_run(&m, 3, 1, 3, 4);
+            dc_sd_bound = 0;
+            if (__builtin_expect(r != 0, 1)) {                                /* taken: the loop's taken branch (shape P) */
+                *cl = 3; *wl = 1; nt++; nn += t->nz + t->lead; ub += 4 * (qe - 6); p = q + k;
+                continue;
+            }
+            TAIL_SYNC();                                                      /* declined: the STCYCL 4/4 as the loop takes it */
+            if (4 != vif.cl || 4 != vif.wl) { vif.cl = 4; vif.wl = 4; vif_cyc(); }
+            *cl = 4; *wl = 4; vifcnt[0x01]++; nn += t->lead;
+            p = q + 1;
+        }                                                                     /* else not attempted: nothing changed */
+        /* this batch's codes one by one, then the next batch from the table again */
+        const uint32_t *const be = q + k;
+        p += dc_vu1_vif1_run(p, (uint32_t)(be - p), vifcnt, ubytes, mbytes, cl, wl);
+        if (p != be) { stop = 1; break; }                                     /* stopped inside: the walker's stream path */
+        ls = ~0u;                                                             /* the program may have changed */
+        if (vif.mode) break;                                                  /* (no batch code sets MODE) the rest by the loop */
     }
-    TAIL_SYNC();                                                       /* declined: the STCYCL 4/4 as the per-code path */
-    if (vif.cl != 4 || vif.wl != 4) { vif.cl = 4; vif.wl = 4; vif_cyc(); }
-    *cl = 4; *wl = 4; vifcnt[0x01]++;
-    return ~0u;
+    vifcnt[0x01] += 2 * nt; vifcnt[0x60] += 4 * nt; vifcnt[0x17] += nt; vifcnt[0x00] += nn; *ubytes += ub;
+    if (stop) return (uint32_t)(p - w);
+    if (p < e) p += dc_vu1_vif1_run(p, (uint32_t)(e - p), vifcnt, ubytes, mbytes, cl, wl);
+    else TAIL_PEEK(p);
+    return (uint32_t)(p - w);
 }
-#ifdef DC_VU1_SDBATCH_TEST
-/* tests (sd.mk sdtest_batch): the table entry dc_nnmesh.c would hold for the shape P / L batch at p, its sphere from
- * the positions (centre = the box centre, radius = the largest distance, rounded up) */
-#include <math.h>
-static int sdb_make(const uint32_t *p, const uint32_t *e, dc_nnmesh_batch_t *b) {
-    sd_m_t m;
-    if (e - p < 6) return 0;
-    const uint32_t k = sd_match_c(p, e, &m, vif.tops_cur | (uint32_t)(vif.mask != 0) << 31);
-    if (k + 1 <= 1) return 0;
-    const uint32_t n = m.b.n;
-    const float *P = (const float *)m.b.pos;
-    float lo[3], hi[3], r = 0;
-    for (int j = 0; j < 3; j++) lo[j] = hi[j] = P[j];
-    for (uint32_t i = 1; i < n; i++) for (int j = 0; j < 3; j++) { const float x = P[3 * i + j]; if (x < lo[j]) lo[j] = x; if (x > hi[j]) hi[j] = x; }
-    for (int j = 0; j < 3; j++) b->bound[j] = (lo[j] + hi[j]) * 0.5f;
-    for (uint32_t i = 0; i < n; i++) {
-        double d = 0;
-        for (int j = 0; j < 3; j++) { const double x = (double)P[3 * i + j] - (double)b->bound[j]; d += x * x; }
-        const float q = (float)(sqrt(d) * 1.000001 + 1e-30);
-        if (q > r) r = q;
-    }
-    b->bound[3] = r;
-    b->off = 0; b->k = (uint16_t)k; b->pw = (uint16_t)m.pw; b->col = (uint16_t)(m.b.col - p); b->uv = (uint16_t)(m.b.uv - p);
-    b->n = (uint8_t)n; b->nz = (uint8_t)m.nz; b->lead = 0;
-    b->fmt = (uint8_t)(m.b.fmt | (((p[1] | p[11] | m.b.col[-1] | m.b.uv[-1]) & 0x10000000u) ? DC_NNMESH_MASKED : 0));
-    b->top = (p[1] & 0x8000) ? DC_NNMESH_REL : (uint16_t)(p[1] & 0x3FF);
-    return m.nz < 256 && ((p[1] ^ p[11]) & 0x8000) == 0 && ((p[1] ^ m.b.col[-1]) & 0x8000) == 0 && ((p[1] ^ m.b.uv[-1]) & 0x8000) == 0;
-}
-#endif
 #endif
 uint32_t dc_vu1_vif1_run(const uint32_t *w, uint32_t nwords, unsigned *vifcnt, unsigned *ubytes, unsigned *mbytes,
                          uint32_t *cl, uint32_t *wl) {
@@ -1244,15 +1247,6 @@ uint32_t dc_vu1_vif1_run(const uint32_t *w, uint32_t nwords, unsigned *vifcnt, u
             if ((code & 0xFFFF) == 0x0404 && dc_vu1_native_on) {           /* STCYCL 4/4: a stream-direct batch? */
                 const uint32_t s = seg_at[dc_vu1.tpc & 0x7FF];
                 dc_sd_fn f;
-#ifdef DC_VU1_SDBATCH_TEST
-                {
-                    dc_nnmesh_batch_t tb;
-                    if (sdb_make(p, e, &tb)) {
-                        const uint32_t kb = dc_sd_batch(p, e, &tb, vifcnt, ubytes, cl, wl);
-                        if (kb) { c = *cl; l = *wl ? *wl : 1; p += kb == tb.k ? kb : 1; continue; }
-                    }
-                }
-#endif
                 if (s < DC_VU1_MAXPROG && ((f = sd_fn[s]) || (!sd_idx[s] && (f = sd_find(s))))) {
                     sd_m_t m;
                     m.fn = f; m.s = s;
