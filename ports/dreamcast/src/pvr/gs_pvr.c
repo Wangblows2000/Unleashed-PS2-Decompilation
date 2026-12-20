@@ -321,6 +321,8 @@ static int upl_hi;
  * scans' order (release order = VRAM free / park order). uu: used slots (bit per slot), for the lowest free one. */
 static uint16_t us[UPL_MAX], uo[UPL_MAX];
 static uint32_t us_gen;
+#define DBH(b) (((b) ^ (b) >> 8) & 255u)
+static uint16_t dbh[256];
 static int nus;
 static uint32_t uu[UPL_MAX / 32];
 static int us_keep;
@@ -1096,6 +1098,7 @@ static void xfer_start(int kl) {   /* the begin of an IMAGE upload: overlapped u
     upl[slot].rrw = (uint16_t)xfer.rrw; upl[slot].rrh = (uint16_t)xfer.rrh; upl[slot].psm = (uint8_t)xfer.psm; upl[slot].used = 1;
     ub0[slot] = (uint16_t)dbp; ub1[slot] = (uint16_t)(n1 < 0xFFFF ? n1 : 0xFFFF);
     if (!no) us_add_at(slot, kl);            /* kl = us_le(dbp): nothing overlapped (gs_pvr_us.h us_overlap_k) */
+    dbh[DBH(dbp)] = (uint16_t)(slot + 1);
     if (slot >= upl_hi) upl_hi = slot + 1;
     if (++upl_live > upl_peak) upl_peak = upl_live;
     if (upl_hi > upl_hi_peak) upl_hi_peak = (uint16_t)upl_hi;
@@ -1114,9 +1117,17 @@ static void xfer_begin(void) {
     if (!rrw || !rrh) return;
     uint32_t n1 = dbp + (bytes + 255) / 256;
     xfer.b0 = dbp; xfer.b1 = n1; xfer.bytes = bytes; xfer.rrw = rrw; xfer.rrh = rrh; xfer.psm = dpsm;
-    int cand = -1;
-    const int kl = us_lt(n1);
-    {   /* the one overlapped upload (us[] run of length 1), a native leaf of the same geometry */
+    int cand = -1, kl = -1;
+    {   /* a live upload at this DBP with this geometry holds exactly [dbp, n1): it is the one overlapped upload the
+         * search below finds (live ranges are disjoint). dbh: slot of the upload last begun at a DBP, by hash. */
+        const int hs = (int)dbh[DBH(dbp)] - 1;
+        if (hs >= 0 && upl[hs].used) {
+            const upl_t *O = &upl[hs];
+            if (O->inl && O->done && O->dbp == dbp && O->bytes == bytes && O->rrw == rrw && O->rrh == rrh && O->psm == dpsm) cand = hs;
+        }
+    }
+    if (cand < 0) {   /* the one overlapped upload (us[] run of length 1), a native leaf of the same geometry */
+        kl = us_lt(n1);
         const int k = kl - 1;
         if (k >= 0 && ub1[us[k]] > dbp && !(k >= 1 && ub1[us[k - 1]] > dbp)) {
             const upl_t *O = &upl[us[k]];
@@ -1124,7 +1135,7 @@ static void xfer_begin(void) {
         }
     }
     if (cand >= 0 && dt_any()) DT_EACH(k) if (views[k].tbp0 < n1 && dbp < views[k].tbp0 + views[k].blocks) { cand = -1; break; }
-    if (cand >= 0 && !tgt_overlaps_range(dbp, n1)) { xfer.u = cand; xfer.same = 1; xfer.got = 0; xfer.total = bytes; xfer.kl = kl; xfer.kgen = us_gen; return; }
+    if (cand >= 0 && !tgt_overlaps_range(dbp, n1)) { xfer.u = cand; xfer.same = 1; xfer.got = 0; xfer.total = bytes; xfer.kl = kl; xfer.kgen = kl >= 0 ? us_gen : us_gen - 1; return; }
     xfer_start(kl);
 }
 static void xfer_feed(const void *p, uint32_t n) {
