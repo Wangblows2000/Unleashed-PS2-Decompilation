@@ -109,6 +109,10 @@ static struct {
     float xac, xbc, yac, ybc;
 } mc_cam = { .key = { 1, 0 } };
 
+/* report: the last camera that was usable for the cull (the last one built may be a HUD / other projection), how many
+ * were built, and the view depth of the mesh sets kept: the largest centre depth and the largest nearest-point depth
+ * (centre - radius): how far the drawn sets reach against the far plane */
+static struct { float zn, zf, gf, pf, p22, p32, dmax, nmax; uint32_t n; } mc_rep;
 /* no libcalls on the SH-4: FSQRT directly (sqrtf would go through errno handling and the game's --wrap=sqrtf), and
  * sign / range tests on the bit patterns (GCC turns !(a > b) into an __unordsf2 call) */
 #ifdef __sh__
@@ -161,6 +165,8 @@ static __attribute__((noinline)) void mc_cam_build(void) {
     mc_cam.ya = tya; mc_cam.yac = 1.0f / mc_sqrt(1.0f + tya * tya);
     mc_cam.yb = tyb; mc_cam.ybc = 1.0f / mc_sqrt(1.0f + tyb * tyb);
     mc_cam.ok = 1;
+    mc_rep.zn = mc_cam.zn; mc_rep.zf = mc_cam.zf; mc_rep.gf = mc_cam.gf; mc_rep.pf = mc_cam.pf; mc_rep.p22 = p22; mc_rep.p32 = p32;
+    mc_rep.n++;
 }
 
 static inline int mc_cam_get(void) {
@@ -199,6 +205,8 @@ int dc_meshcull_test(uint32_t ms, uint32_t m) {
     if ((mc_cam.xb * z - x) * mc_cam.xbc > r) return 3;
     if ((y + mc_cam.ya * z) * mc_cam.yac > r) return 3;
     if ((mc_cam.yb * z - y) * mc_cam.ybc > r) return 3;
+    if (-z > mc_rep.dmax) mc_rep.dmax = -z;
+    if (-z - r > mc_rep.nmax) mc_rep.nmax = -z - r;
     return 0;
 }
 
@@ -323,14 +331,19 @@ uint32_t __wrap_func_00532F30(MC_ARGS) {
  * func_005239A0 (palette: rigid sub-objects reach 0x523640 above, skinned ones 0x5233A0), func_0052CA90 (the palette
  * draw with flags: 0x52C2E0 / 0x52C660, no mesh-set cull) and func_005339B0 (instanced: 0x533680, no cull): calls and
  * the mesh sets of the object's sub-objects they were given. Tells whether 0x52CA90 / 0x5339B0 carry enough mesh sets
- * in a stage to be worth the same cull. */
-static struct { uint32_t calls, sets; } mc_other[3];
+ * in a stage to be worth the same cull. 0x5239A0's rigid sub-objects are already under the cull (0x523640, loop 1);
+ * what it draws without one is its skinned sub-objects (0x5233A0), counted apart. */
+static struct { uint32_t calls, sets, skinned; } mc_other[3];   /* skinned: the sets of sub-objects with type bit 0x200 */
 static void mc_count(int i, uint32_t obj) {
     mc_other[i].calls++;
     const uint32_t nsub = MC_W(obj + 0x38);
     uint32_t sub = MC_W(obj + 0x3C);
     if (nsub > 64u) return;
-    for (uint32_t k = 0; k < nsub; k++, sub += 0x14u) mc_other[i].sets += MC_W(sub + 4);
+    for (uint32_t k = 0; k < nsub; k++, sub += 0x14u) {
+        const uint32_t n = MC_W(sub + 4);
+        mc_other[i].sets += n;
+        if (MC_W(sub) & 0x200u) mc_other[i].skinned += n;
+    }
 }
 uint32_t __real_func_005239A0(MC_ARGS) __attribute__((weak));
 uint32_t __real_func_0052CA90(MC_ARGS) __attribute__((weak));
@@ -347,12 +360,15 @@ void dc_meshcull_report(void) {   /* PROF windows, after the "gamecut:" line (sr
            "state mismatch; one-matrix object draws %lu, skipped whole %lu\n", (unsigned long)s->tested,
            (unsigned long)s->cull_near, (unsigned long)s->cull_far, (unsigned long)s->cull_side, (unsigned long)s->nocam,
            (unsigned long)s->nomatch, (unsigned long)s->objdraw, (unsigned long)s->objskip);
-    printf("meshcull: last camera: near %.3f far %.1f (cull far word %.1f, projection far %.1f)\n", (double)mc_cam.zn,
-           (double)mc_cam.zf, (double)mc_cam.gf, (double)mc_cam.pf);
-    printf("meshcull: other object draws (calls / mesh sets of their objects): 0x5239A0 %lu / %lu, 0x52CA90 %lu / %lu, "
-           "0x5339B0 %lu / %lu\n", (unsigned long)mc_other[0].calls, (unsigned long)mc_other[0].sets,
-           (unsigned long)mc_other[1].calls, (unsigned long)mc_other[1].sets, (unsigned long)mc_other[2].calls,
-           (unsigned long)mc_other[2].sets);
+    printf("meshcull: last usable camera (%lu built): near %.3f far %.1f (cull far word %.1f, projection far %.1f, m10 %g "
+           "m14 %g); kept sets reach depth %.1f (centre), %.1f (nearest point)\n", (unsigned long)mc_rep.n, (double)mc_rep.zn,
+           (double)mc_rep.zf, (double)mc_rep.gf, (double)mc_rep.pf, (double)mc_rep.p22, (double)mc_rep.p32,
+           (double)mc_rep.dmax, (double)mc_rep.nmax);
+    printf("meshcull: other object draws (calls / mesh sets of their objects, of them in skinned sub-objects): 0x5239A0 "
+           "%lu / %lu, %lu; 0x52CA90 %lu / %lu, %lu; 0x5339B0 %lu / %lu, %lu\n", (unsigned long)mc_other[0].calls,
+           (unsigned long)mc_other[0].sets, (unsigned long)mc_other[0].skinned, (unsigned long)mc_other[1].calls,
+           (unsigned long)mc_other[1].sets, (unsigned long)mc_other[1].skinned, (unsigned long)mc_other[2].calls,
+           (unsigned long)mc_other[2].sets, (unsigned long)mc_other[2].skinned);
     for (int i = 0; i < MC_NCLASS; i++) {
         const struct dc_meshcull_class *c = &dc_meshcull_census[i];
         if (!c->n) continue;
