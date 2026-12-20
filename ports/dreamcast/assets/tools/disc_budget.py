@@ -28,7 +28,7 @@ def audio_fmt(path):
 
 def cat(rel, path):
     u = rel.upper()
-    if u == 'ONEPS2.AFS': return 'AFS (textures, models, stages, scripts; DEFLATE)'
+    if u == 'ONEPS2.AFS': return 'AFS (textures, models, stages, scripts; compressed)'
     if u == 'PSDATA.BIN': return 'PSDATA (PS2 data window)'
     if u == 'COLD.BIN': return 'cold game code (COLD.BIN, paged by COLD=1)'
     if u.startswith('PS2_MOV/'):
