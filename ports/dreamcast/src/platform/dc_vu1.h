@@ -144,11 +144,12 @@ static inline void dc_vu1_iv_gif(dc_vq_t *g, const uint32_t *e, const uint32_t l
 }
 /* Fused kernels (dc_vu1_native2.c nc_fuse, dc_sd_sh4.c dc_sd_ncf_*; dc_vu1_ta.h "Fused strip packets"): see
  * dc_vu1_native.c */
-dc_vu1_ta_t *dc_vu1n_fuse_k(void);
-extern uint32_t dc_vu1n_fb_gen;      /* unchanged = the k dc_vu1n_fuse_k returns has the same conversion constants */
+uint32_t *dc_vu1n_fuse_begin(const uint32_t *tag);
+extern dc_vu1_ta_t *const dc_vu1n_fuse_kp;
+extern uint32_t dc_vu1n_fb_gen;      /* unchanged = the batch's k (dc_vu1n_fuse_kp) has the same conversion constants */
 struct dc_sd_batch;
 int dc_vu1n_sd_ncf(dc_vu1_t *v, const struct dc_sd_batch *b);   /* dc_vu1_native2.c: a 6acba9e3 batch fused; 1 = taken */
-void dc_vu1n_fuse_end(dc_vu1_ta_t *k, uint32_t *d, const uint32_t *tag, uint32_t n);
+int dc_vu1n_fuse_finish(dc_vu1_ta_t *k, uint32_t *d, const uint32_t *tag, uint32_t n);
 void dc_vu1n_sd_done(int fl, uint32_t offc0, int lib);
 uint32_t dc_vu1n_sd_offc(void);
 int dc_vu1n_sd_drop(dc_vu1_t *v, uint32_t top, uint32_t n);
