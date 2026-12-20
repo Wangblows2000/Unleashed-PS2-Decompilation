@@ -27,7 +27,7 @@ static void draw(uint32_t base, uint32_t stride, int bpp, int x0, int y0, const 
         }
     }
 }
-static uint32_t va_[16], vb_[16], seen, last_f1;
+static uint32_t va_[16], vb_[16], seen;
 static void draw_row(int row, uint32_t a, uint32_t b, uint32_t f1, uint32_t f2, uint32_t stride, int bpp);
 /* Rows drawn at once: rare events (disc, page-in, resume, abort, checksums, movie). The frequent ones (DMA, DMA IRQ, TA,
  * flip, audio put, TLB miss: up to thousands per second) are only stored and drawn with every row on the 1 s tick and on
@@ -35,9 +35,19 @@ static void draw_row(int row, uint32_t a, uint32_t b, uint32_t f1, uint32_t f2, 
  * frames (b178/b179: 22 -> 173 per 20 s in flycast). */
 #define CR_NOW ((1u << CR_DISC) | (1u << CR_DISC_END) | (1u << CR_MOVIE) | (1u << CR_PAGER) | (1u << CR_RESUME) | \
                 (1u << CR_ABORT) | (1u << CR_L2W) | (1u << CR_L2R) | (1u << CR_TICK))
+/* Immediate rows other than the tick and an abort draw at most once per 8 flips: disc reads, ANON page faults and
+ * resumes reach hundreds per second in late Dragon Road, and drawing each cost 42 ms/frame (b194p PROF window 15,
+ * draw.constprop.0 14 % of samples). A suppressed row is stored and drawn on the next tick, so after a hang (no flips)
+ * the first event still draws at once and the tick keeps every row at most ~1 s old. */
+static uint32_t flips, last_now = 0x80000000u;
 void dc_crumb(int row, uint32_t a, uint32_t b) {
     row &= 15;
-    if (!(CR_NOW >> row & 1u)) { va_[row] = a; vb_[row] = b; seen |= 1u << row; return; }
+    if (row == CR_FLIP) flips++;
+    int now = CR_NOW >> row & 1u;
+    if (now && row != CR_TICK && row != CR_ABORT) {
+        if (flips - last_now < 8u) now = 0; else last_now = flips;
+    }
+    if (!now) { va_[row] = a; vb_[row] = b; seen |= 1u << row; return; }
     static const int depth[4] = { 2, 2, 3, 4 };
     int bpp = depth[(FB_R_CTRL >> 2) & 3];
     uint32_t sz = FB_R_SIZE, w = (sz & 0x3FFu) + 1, mod = (sz >> 20) & 0x3FFu;
@@ -45,8 +55,10 @@ void dc_crumb(int row, uint32_t a, uint32_t b) {
     if (w * 4 / (uint32_t)bpp < 200 || stride > 8192) return;
     uint32_t f1 = FB_R_SOF1 & 0x00FFFFFCu, f2 = FB_R_SOF2 & 0x00FFFFFCu;
     va_[row] = a; vb_[row] = b; seen |= 1u << row;
-    if (f1 != last_f1 || row == CR_TICK || row == CR_ABORT) {   /* output moved, the 1 s tick or an abort: every row */
-        last_f1 = f1;
+    /* every row only on the 1 s tick or an abort: redrawing all rows on each flip (FB_R_SOF1 changes every frame) cost
+     * 2.4 ms per frame in Dragon Road (b190p PROF, draw.constprop.0 from draw_row: ~58k uncached pixel stores). After a
+     * hang there are no more flips and the tick redraws everything, so the hang report is unchanged. */
+    if (row == CR_TICK || row == CR_ABORT) {
         for (int k = 0; k < 16; k++) if (seen >> k & 1) draw_row(k, va_[k], vb_[k], f1, f2, stride, bpp);
     } else draw_row(row, a, b, f1, f2, stride, bpp);
 }

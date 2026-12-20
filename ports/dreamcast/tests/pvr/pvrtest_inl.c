@@ -42,9 +42,24 @@ static void flush(void) { dc_gs_gif_stream(pk, pq); pq = 0; }
 enum { TEX0_1 = 0x06, CLAMP_1 = 0x08, TEX1_1 = 0x14, XYOFFSET_1 = 0x18, PRMODECONT = 0x1A, SCISSOR_1 = 0x40, TEST_1 = 0x47,
        FRAME_1 = 0x4C, ZBUF_1 = 0x4E, BITBLTBUF = 0x50, TRXPOS = 0x51, TRXREG = 0x52, TRXDIR = 0x53 };
 
+/* -DINL_CHAIN (pvrtest_inl_chain.elf): the DMA owner's chain serial, one kick per texture (upload_tex: its transfers
+ * are one chain) and per single transfer elsewhere; the backend then skips the stub re-read inside a chain. Same
+ * output as pvrtest_inl.elf. */
+#ifdef INL_CHAIN
+volatile uint32_t dc_dma_chain_serial;
+static int in_chain;
+#define CHAIN_KICK() do { if (!in_chain) dc_dma_chain_serial++; } while (0)
+#define CHAIN_BEGIN() do { dc_dma_chain_serial++; in_chain = 1; } while (0)
+#define CHAIN_END() do { in_chain = 0; } while (0)
+#else
+#define CHAIN_KICK() do { } while (0)
+#define CHAIN_BEGIN() do { } while (0)
+#define CHAIN_END() do { } while (0)
+#endif
 /* one IMAGE transfer whose data the GIF reads in place from src (a DMA REF tag) */
 static void upload_ref(uint32_t dbp, uint32_t dpsm, uint32_t rrw, uint32_t rrh, const void *src, uint32_t bytes) {
     uint32_t dbw = rrw / 64 ? rrw / 64 : 1;
+    CHAIN_KICK();
     ad_begin();
     ad(BITBLTBUF, ((uint64_t)dbp << 32) | ((uint64_t)dbw << 48) | ((uint64_t)dpsm << 56));
     ad(TRXPOS, 0); ad(TRXREG, rrw | ((uint64_t)rrh << 32)); ad(TRXDIR, 0);
@@ -66,6 +81,7 @@ static void upload_tex(int r, int i, const uint8_t *pay) {
     view_t *v = &vw[r][i];
     gs_next = (gs_next + 31) & ~31u;
     tbase[r][i] = gs_next;
+    CHAIN_BEGIN();
     for (uint32_t k = 0; k < T->nx; k++) {
         const inl_xfer_t *x = &T->x[k];
         if (x->kind == 0) v->cbp = gs_next;
@@ -74,6 +90,7 @@ static void upload_tex(int r, int i, const uint8_t *pay) {
         gs_next += (x->bytes + 255) / 256;
         if (r && counting) expect_inl++;
     }
+    CHAIN_END();
     v->ok = 1;
 }
 
@@ -270,6 +287,50 @@ static void lifetime(void) {
            (unsigned)(s6.fail - s0.fail), lt_fail ? "FAIL" : "PASS");
 }
 
+/* ---- churn: the game's texture swapping. Every frame the textures go through ONE GS address in turn, each drawn
+ * before the next replaces it (band below row A, not probed by check_inl.py): the replaced upload's VRAM is parked
+ * and taken back a frame later, with its views. Variations by frame: the order, textures left out for a few frames
+ * (parked VRAM ages out), a second address, uploads that are replaced undrawn, an identical re-upload, a re-upload
+ * after only the texture's blocks were overwritten, and a draw with another texture's CLUT before the right one. */
+static uint32_t churn_base;
+static void churn_draw(int i, const view_t *v, uint32_t cbp, int slot) {
+    const inl_xfer_t *x = NULL;
+    for (uint32_t k = 0; k < inl_tex[i].nx; k++) if (inl_tex[i].x[k].kind == 1) { x = &inl_tex[i].x[k]; break; }
+    uint32_t w = 1u << x->tw, cpsm = inl_tex[i].pf == 9 ? 0 : 2;
+    ad_begin();
+    ad(TEX0_1, v->tbp0 | (uint64_t)(w / 64 ? w / 64 : 1) << 14 | (uint64_t)x->vpsm << 20 | (uint64_t)x->tw << 26 |
+               (uint64_t)x->th << 30 | 1ull << 34 | 1ull << 35 | (uint64_t)cbp << 37 | (uint64_t)cpsm << 51);
+    ad_end();
+    float f = w >= 512 ? 7.5f : 1.5f;
+    sprite_uv(slot * COLW, 62, slot * COLW + COLW, 106, COLW * f, 44 * f);
+    flush();
+}
+static void churn(int frame) {
+    static view_t cv;
+    uint32_t save = gs_next;
+    counting = 0;
+    for (int n = 0; n < INL_N; n++) {
+        int i = (n * 5 + frame) % INL_N;
+        if (i == 7) continue;                                      /* the banded 512 texture: two uploads, kept in its rows */
+        if ((frame / 4 + i) % 5 == 0) continue;                    /* out for 4 frames */
+        gs_next = churn_base + ((frame + i) % 7 == 0 ? 64 : 0);    /* now and then at another address */
+        upload_tex(0, i, inl_blob + inl_tex[i].leaf_pay);
+        cv = vw[0][i];
+        if ((frame + n) % 6 == 1) continue;                        /* replaced undrawn */
+        if ((frame + n) % 4 == 2) { gs_next = cv.cbp ? cv.cbp : cv.tbp0; upload_tex(0, i, inl_blob + inl_tex[i].leaf_pay); }   /* identical */
+        if (cv.cbp && (frame + n) % 7 == 3) {   /* the texture's blocks overwritten, then the asset again: its first transfer is
+                                                 * identical, the following one is not */
+            memset(staging, 0x33, 1024);
+            upload_ref(cv.tbp0, 0, 16, 16, staging, 1024);
+            gs_next = cv.cbp; upload_tex(0, i, inl_blob + inl_tex[i].leaf_pay);
+        }
+        if (cv.cbp && (frame + n) % 5 == 0) churn_draw(i, &cv, vw[1][(i + 1) % INL_N].cbp ? vw[1][(i + 1) % INL_N].cbp : cv.cbp, n);
+        churn_draw(i, &cv, cv.cbp, n);
+        if ((frame + n) % 3 == 0) churn_draw(i, &cv, cv.cbp, n);   /* a second state on the same view */
+    }
+    counting = 1; gs_next = save;
+}
+
 int main(int argc, char **argv) {
     (void)argc; (void)argv;
     dc_gs_pvr_init();
@@ -286,8 +347,23 @@ int main(int argc, char **argv) {
            (unsigned)((t1 - t0) / 1000), (unsigned)S->inl, (unsigned)expect_inl, (unsigned)S->inl_bytes, (unsigned)(S->inl_ns / 1000),
            (unsigned)S->inl_stub, (unsigned)S->inl_bad, (unsigned)S->inl_vram, (unsigned)S->inl_fail, (unsigned)S->xfers,
            (unsigned)S->xfer_bytes, (unsigned)(S->hash_ns / 1000));
+    view_t rowa[INL_N];
+    memcpy(rowa, vw[0], sizeof rowa);   /* upload_tex(0, ..) in churn() writes vw[0]: row A's addresses are put back */
+    churn_base = (gs_next + 31 + 2048) & ~31u;
     for (int frame = 0;; frame++) {
         draw();
+        if (frame > 30) {
+            churn(frame);
+            memcpy(vw[0], rowa, sizeof rowa);
+            if (frame == 90) {
+                gs_pvr_vram_t u; gs_pvr_vram_usage(&u);
+                printf("PVRINL: churn: tex %u clut %u MISS %u (view %u clut %u) inl %u reuse %u (%u B) park %u drop %u vram %u fail %u | free %u tex %u deferred %u\n",
+                       (unsigned)S->tex_hit, (unsigned)S->clut_hit, (unsigned)S->miss, (unsigned)S->miss_view, (unsigned)S->miss_clut,
+                       (unsigned)S->inl, (unsigned)S->inl_reuse, (unsigned)S->inl_reuse_bytes, (unsigned)S->inl_park, (unsigned)S->inl_drop,
+                       (unsigned)S->inl_vram, (unsigned)S->inl_fail, (unsigned)u.free, (unsigned)u.tex, (unsigned)u.deferred);
+                dc_gs_pvr_report();
+            }
+        }
         dc_gs_pvr_flip();
         if (frame == 30) {
             dc_gs_pvr_report();

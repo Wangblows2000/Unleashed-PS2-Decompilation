@@ -13,6 +13,9 @@
 #include "dc_vu1.h"
 #include "dc_sd.h"
 #include "vmc.h"
+#ifdef VMC_NNMESH
+#include "dc_nnmesh.h"
+#endif
 
 const dc_vu1_prog_t dc_vu0_progs[1]; const unsigned dc_vu0_nprogs = 0;
 float dc_vu0_vf[32][4], dc_vu0_acc[4], dc_vu0_q, dc_vu0_i; uint32_t dc_vu0_vi[32];
@@ -111,6 +114,9 @@ int main(int argc, char **argv) {
     if (argc >= 4 && !strcmp(argv[1], "-c")) return compare(argv[2], argv[3]);
     if (argc < 3) { fprintf(stderr, "usage: sdcmp CORPUS.vmc DUMP [-r ROUNDS] [-g GIF] [-P] | sdcmp -c A B\n"); return 2; }
     int rounds = 2, offm = 0;
+#if defined(SD_TA) && !defined(DC_SD_TEST)
+    { extern int ta_stub_nofuse; ta_stub_nofuse = 1; }   /* the reference: joins by gs_pvr_vu_next + dc_vu1n_ta_conv only */
+#endif
     for (int i = 3; i < argc; i++) {
         if (!strcmp(argv[i], "-r") && i + 1 < argc) rounds = atoi(argv[++i]);
         else if (!strcmp(argv[i], "-g") && i + 1 < argc) { gf = fopen(argv[++i], "wb"); if (!gf) { perror(argv[i]); return 2; } }
@@ -159,8 +165,9 @@ int main(int argc, char **argv) {
 #endif
             r.mesh = i; r.round = (uint32_t)k; r.gh = gh; r.gq = gq;
 #ifdef DC_SD_TEST
-            r.nr = dc_sd_stats.near;
+            r.nr = dc_sd_stats.near + dc_sd_stats.behind;   /* behind: its empty packet is not XGKICKed (dc_sd.c sd_behind) */
 #endif
+            dc_vu1_sync();
             memcpy(r.regs, &dc_vu1, sizeof r.regs); memcpy(r.mem, dc_vu1.mem, sizeof r.mem); memcpy(r.mask, mask, sizeof mask);
             r.st = dc_vu1_stats;
             fwrite(&r, sizeof r, 1, d);
@@ -171,11 +178,21 @@ int main(int argc, char **argv) {
             v.h->nmesh, rounds, bad, (unsigned long long)gq, dc_vu1_stats.runs, dc_vu1_stats.native, dc_vu1_stats.ta_direct,
             dc_vu1_stats.native_lib, dc_vu1_stats.native_cull, dc_vu1_stats.cull_bf);
 #ifdef SD_TA
-    fprintf(stderr, "sdcmp: TA stub begin %u (refused %u) next %u (refused %u) grow %u end %u window %u\n", ta_stub_calls[0], ta_stub_calls[1],
-            ta_stub_calls[2], ta_stub_calls[3], ta_stub_calls[4], ta_stub_calls[5], ta_stub_calls[6]);
+    { extern uint32_t ta_stub_fused;
+    fprintf(stderr, "sdcmp: TA stub begin %u (refused %u) next %u (fused %u, refused %u) grow %u end %u window %u\n", ta_stub_calls[0], ta_stub_calls[1],
+            ta_stub_calls[2], ta_stub_fused, ta_stub_calls[3], ta_stub_calls[4], ta_stub_calls[5], ta_stub_calls[6]); }
 #endif
 #ifdef DC_SD_TEST
     if (dc_sd_report) dc_sd_report();
+    {   /* the VIF counters the feed left (vmc.c): equal for two paths that take the same codes */
+        extern unsigned vmc_vifcnt[0x80], vmc_vifb[2]; extern uint32_t vmc_vifcyc[2];
+        printf("VIFCNT: %08x ub %u mb %u cl %u wl %u\n", (unsigned)fnv(2166136261u, vmc_vifcnt, sizeof vmc_vifcnt), vmc_vifb[0], vmc_vifb[1],
+               (unsigned)vmc_vifcyc[0], (unsigned)vmc_vifcyc[1]);
+    }
+#ifdef VMC_NNMESH     /* the registered-packet path (dc_nnmesh.h): its counters, and sd_behind decided by the batch sphere */
+    dc_nnmesh_report();
+    printf("nnmesh: all-behind batches %lu, of them by their sphere %lu\n", (unsigned long)dc_sd_stats.behind, (unsigned long)dc_sd_stats.b_sphere);
+#endif
 #endif
     return bad != 0;
 }

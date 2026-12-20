@@ -202,6 +202,30 @@ $(B)/zvram_rt: zvram_rt.c $(PORT)/src/mem/dc_zram.c $(PORT)/src/mem/dc_zram.h $(
 zvram_rt: $(B)/zvram_rt
 	$(B)/zvram_rt
 .PHONY: heaprel_host zram_rt zvram_rt
+# host: hit rate of the dc_vm_peek memo, old direct-mapped form against the 4-way sets (src/mem/dc_vmem.c xm)
+$(B)/peekmemo_host: peekmemo_host.c
+	@mkdir -p $(dir $@)
+	cc -O2 -Wall -Werror peekmemo_host.c -o $@
+peekmemo_host: $(B)/peekmemo_host
+	$(B)/peekmemo_host
+.PHONY: peekmemo_host
+# host: dc_vmem.c now_ms without the 64-bit division (src/mem/dc_nowms.h) == the 64-bit form
+$(B)/nowms_host: nowms_host.c $(PORT)/src/mem/dc_nowms.h
+	@mkdir -p $(dir $@)
+	cc -O2 -Wall -Werror -I$(PORT)/src nowms_host.c -o $@
+nowms_host: $(B)/nowms_host
+	$(B)/nowms_host
+.PHONY: nowms_host
+# host: dc_cold.c's page checksum (src/mem/dc_coldsum.h) against the COLDSUM.BIN writer tools/coldsum.py
+$(B)/coldsum_host: coldsum_host.c $(PORT)/src/mem/dc_coldsum.h
+	@mkdir -p $(dir $@)
+	cc -O2 -Wall -Werror -I$(PORT)/src coldsum_host.c -o $@
+coldsum_host: $(B)/coldsum_host
+	$(B)/coldsum_host $(B)/coldsum.img $(B)/coldsum.c.bin
+	python3 $(PORT)/tools/coldsum.py $(B)/coldsum.img $(B)/coldsum.py.bin
+	cmp $(B)/coldsum.c.bin $(B)/coldsum.py.bin && echo "coldsum_host: sum64k == tools/coldsum.py on 96 pages: ok"
+	@rm -f $(B)/coldsum.img
+.PHONY: coldsum_host
 # SH4ZAM memcpy/memset dispatch (src/platform/dc_memfast.c, docs/SH4ZAM_ADOPTION.md P2) against newlib: memfast_eq on
 # the SH-4 (Flycast: OUT=build-mem/run_memfast tools/run_flycast.sh build-mem/memfast_eq.elf 30000 "MEMFAST_EQ DONE"),
 # memfast_pred on the host. Linked with the game's --wrap pair; libsh4zam.a from the port Makefile.

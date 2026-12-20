@@ -60,4 +60,5 @@ void ps2_ei(void) {
 }
 void ps2_cop0_set_status(uint32_t v) { if (v & 0x10000u) ps2_ei(); else ps2_di(); }
 /* COP0 Count: EE counts at the CPU clock (294.912 MHz). Derived from the KOS ns timer. */
-uint32_t ps2_cop0_count(void) { return (uint32_t)(timer_ns_gettime64() * 294912ull / 1000000ull); }
+#include "dc_ps2k_time.h"
+uint32_t ps2_cop0_count(void) { struct timespec t = timer_gettimespec(); return dc_cop0_count_at((uint64_t)t.tv_sec, (uint32_t)t.tv_nsec); }

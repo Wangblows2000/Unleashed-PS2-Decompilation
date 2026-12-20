@@ -268,7 +268,7 @@ def main():
             dn.sort()
             srcs += [os.path.join(dp, f) for f in sorted(fn) if f.upper().endswith(('.ADX', '.AIX'))]
         os.makedirs(out, exist_ok=True)
-        jl = [(s, os.path.join(disc, os.path.relpath(s, os.path.join(game, 'PS2ROOT'))), os.path.join(out, 'tmp%d.wav' % (i % jobs)),
+        jl = [(s, os.path.join(disc, os.path.relpath(s, os.path.join(game, 'PS2ROOT'))), os.path.join(out, 'tmp%d_%d.wav' % (os.getpid(), i % jobs)),
                os.path.join(tools, 'adx2aica'), R) for i, s in enumerate(srcs)]
         # one temp WAV per worker slot: run slot-partitioned so two jobs never share a temp file
         res = [None] * len(jl)
@@ -301,7 +301,7 @@ def main():
         for i, s in enumerate(srcs):
             rel = os.path.relpath(s, os.path.join(game, 'PS2ROOT'))
             sub, name = os.path.basename(os.path.dirname(rel)), os.path.splitext(os.path.basename(rel))[0]
-            jl.append((s, os.path.join(disc, os.path.splitext(rel)[0] + '.AST'), os.path.join(out, 'mtmp%d.wav' % (i % jobs)),
+            jl.append((s, os.path.join(disc, os.path.splitext(rel)[0] + '.AST'), os.path.join(out, 'mtmp%d_%d.wav' % (os.getpid(), i % jobs)),
                        os.path.join(tools, 'adx2aica'), MR, dmx, os.path.join(assets, 'converted', 'movie', sub, name + '.ADX')))
         res = [None] * len(jl)
         def mslot(k):
@@ -331,8 +331,8 @@ def main():
               'start offsets %s; SNR min %.2f median %.2f dB' % (len(res), sum(r['status'] == 'ok' for r in res),
               sum(r['status'] != 'ok' for r in res), sec, ab, a22, 100.0 * (ab - a22) / max(1, a22),
               sorted(set(r.get('start_offset', 0) for r in res)), snrs[0] if snrs else 0, snrs[len(snrs) // 2] if snrs else 0))
-    for k in range(jobs):                                  # per-slot temp WAVs
-        for t in ('tmp%d.wav' % k, 'tmp%d.wav.ext.wav' % k, 'mtmp%d.wav' % k):
+    for k in range(jobs):                                  # this process's per-slot temp WAVs (names carry the pid: two converts in one tree no longer share them)
+        for t in ('tmp%d_%d.wav' % (os.getpid(), k), 'tmp%d_%d.wav.ext.wav' % (os.getpid(), k), 'mtmp%d_%d.wav' % (os.getpid(), k)):
             if os.path.exists(os.path.join(out, t)): os.remove(os.path.join(out, t))
     # one manifest for all classes: a partial run (--only) replaces only its own class's rows
     cls = lambda fmt: 'se' if fmt == 'ps2_dtpk' else 'mov' if fmt == 'sofdec_sfd_audio' else 'adx'

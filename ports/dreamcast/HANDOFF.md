@@ -94,3 +94,26 @@ History: `git log`; PROGRESS.md for milestones; docs/ROADMAP_30FPS.md for the 30
   3. Translated-code quality (tools/mips2c.py, gamelink): drop the universal 8+8 argument spills for leaf calls;
      inline hot getters.
   4. Direct render kernels (VIF -> native kernel -> compact TA records) for the remaining VU1 programs.
+
+## Perf rescue state (2026-12-20; directive docs/PERF_RESCUE.md)
+- Integration branch tex-b57 (this worktree). Workstreams: worktrees `.claude/worktrees/ws-{render,disc,mem,xlate}` on
+  branches ws-*. The lead merges with --no-ff. Next batch: branch batch2 (worktree ws-batch2) = tex-b57 + gamelink
+  strided-holes fix (links ENM_KILLERBEE / ENM_EGG_TYPHOON_NIGHT / BOSS_EGGBEETLE, see docs/COMPLETENESS.md) + fused-join
+  NLOOP guard; ws-xlate E1/E2 merges into it after review. Build it as b192p (full relink, OBJ_RECIPE bump).
+- Merged into tex-b57, untested in game:
+  - LZ AFS codec DCZ3/DCZ4 (byte-exact, 0.41x inflate time) and a 4-5x faster encoder;
+  - lazy VU1 tail, fused join, fused 6acba9e3 kernel, all-behind kick skip (about 2% in sdviewta);
+  - play-pin trade with lent slots, one hash per page-in, 32-bit now_ms;
+  - division-free PS2 kernel time, bounded INTC alarm scan;
+  - ENVX poll latch and memoised AICA conversions;
+  - PROF builds force frame skip off; tools/trapgate.py.
+- Measurement: b190p (pre-merge) and b191p (merged tip) DR PROF runs on the Deck; results go to docs/PERF_LEDGER.md.
+- Deck: sshd locked us out with "Not allowed at this time" (OpenSSH per-source penalty) after retry storms from
+  several agents. Fix: the user restarted sshd. Rule: one Deck user at a time, ConnectTimeout >= 120, poll >= 3 min.
+- Open: mesh-level cull in the game draw dispatch (ws-render round 4); per-mesh gs_pvr state/upload caching (needs a
+  profile); hot translated gameplay natives (docs/HOT_GAME_FUNCS.md); overlay closure audit (ws-mem).
+- CSD/HUD native render path (ws-xlate investigation, not built). The CSD 2.3 ms/frame is mostly the scene walk; the
+  packet path already takes packed_fast. A direct emitter must keep chain order (525A30 writes into the DMA chain, which
+  is parsed at the ch1 kick), the shared depth fit (textured CSD verts Q=1, depth on), c8lut RGB doubling, list choice
+  and SCISSOR clip. Minimal hook: gs_pvr_vu_begin accepts a CSD tag without EOP plus an NREG 2 variant, and 525A30
+  emits an in-chain record expanded at parse time. Probe the kick order and measure the packet share before building.

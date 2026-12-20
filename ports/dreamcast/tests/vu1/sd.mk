@@ -7,7 +7,8 @@
 include tests/vu1/Makefile
 .DEFAULT_GOAL := sdtest
 SD_CORPORA ?= $(wildcard $(B)/meshes/corpus.vmc $(B)/meshes/corpus_close.vmc $(B)/meshes/dr.vmc $(B)/meshes/dr_close.vmc \
-  $(B)/meshes/corpus_nc.vmc $(B)/meshes/corpus_em.vmc $(B)/meshes/corpus_turn.vmc)
+  $(B)/meshes/corpus_nc.vmc $(B)/meshes/corpus_em.vmc $(B)/meshes/corpus_turn.vmc \
+  $(B)/meshes/dr_bf.vmc $(B)/meshes/corpus_bf.vmc $(B)/meshes/dr_close_bf.vmc $(B)/meshes/corpus_close_bf.vmc)
 SDDEP := $(VU1_SRC)/dc_vu1.h $(VU1_SRC)/dc_vu1_rt.h $(VU1_SRC)/dc_sd.h $(VU1_SRC)/dc_vu1_ta.h
 # the corpus models in render state 0x2000 (no-clip programs 6acba9e3 / db955cfa / fa46111f, dc_vu1_native2.c) and
 # 0x10 (environment-mapped 61ab6261): make -f tests/vu1/sd.mk build-vu1/meshes/corpus_nc.vmc build-vu1/meshes/corpus_em.vmc
@@ -18,6 +19,10 @@ $(B)/meshes/corpus_nc.vmc: tests/vu1/mesh_corpus.py $(addprefix $(U)/,$(MESH_MOD
 $(B)/meshes/corpus_em.vmc: tests/vu1/mesh_corpus.py $(addprefix $(U)/,$(MESH_MODELS))
 	@mkdir -p $(B)/meshes
 	$(PY) tests/vu1/mesh_corpus.py $@ --state 0x10 $(MESH_MODELS)
+# the programs' backface test on (ADC triangles: strip runs in the TA paths; tests/vu1/vmc_cull.py):
+#   make -f tests/vu1/sd.mk build-vu1/meshes/dr_bf.vmc build-vu1/meshes/corpus_bf.vmc build-vu1/meshes/dr_close_bf.vmc build-vu1/meshes/corpus_close_bf.vmc
+$(B)/meshes/%_bf.vmc: tests/vu1/vmc_cull.py $(B)/meshes/%.vmc
+	$(PY) tests/vu1/vmc_cull.py $(B)/meshes/$*.vmc $@
 # the camera turned from the models: most batches behind it (the library's all-behind exit, sd_behind), the rest
 # crossing the near plane
 $(B)/meshes/corpus_turn.vmc: tests/vu1/mesh_corpus.py $(addprefix $(U)/,$(MESH_MODELS))
@@ -70,6 +75,10 @@ sdtest_ta: $(B)/sdcmp_off_ta $(B)/sdcmp_on_ta
 	  echo "sdtest_ta $$n: SD == per-code path with the direct TA path (full and small drawn area, off-target meshes$$r)"; \
 	done; rm -f $(B)/sd/*.toff $(B)/sd/*.ton
 .PHONY: sdtest sdtest_ta
+# NN mesh registry / packet runner (src/platform/dc_nnmesh.c, docs/VU1.md): the registered-packet path == the VIF1 loop
+nntest: sdtest
+	sh tests/vu1/nntest.sh
+.PHONY: nntest
 
 # SH-4 (flycast) check: SD asm vs SD C vs per-code path per mesh, kick ns/v (tests/vu1/sdview.c).  Needs env.sh.
 #   tools/memguard.sh 3000 make -f tests/vu1/sd.mk -j2 sdview
@@ -129,3 +138,48 @@ $(B)/ta_iv_eq: tests/vu1/ta_iv_eq.c $(VU1_SRC)/dc_vu1_native.c $(SDDEP) $(GENO) 
 	$(CC) $(CFL) -o $@ tests/vu1/ta_iv_eq.c $(GENO) $(B)/obj/dc_vu1.o $(B)/obj/dc_vu1_native2.o -lm
 ta_iv_eq: $(B)/ta_iv_eq
 	$(B)/ta_iv_eq
+
+# VIF1 DMA chain walker equivalence, host (tests/dma/walk_eq.c): the work tree's dc_ps2hw.c + VU1 path against WALK_REF's
+# (git archive into $(B)/walk_ref), the corpora as random-form source chains + a synthetic chain; outputs must be identical.
+#   tools/memguard.sh 3000 make -f tests/vu1/sd.mk -j2 walkeq [WALK_REF=<commit>]
+WALK_REF ?= HEAD
+WALK_SRC := dc_ps2hw.c dc_vu1.c dc_vu1_native.c dc_vu1_native2.c dc_sd.c
+WALK_CFL = $(CFL) -DDC_SD_TEST -Itests/dma/host
+$(B)/walk_ref/stamp: FORCE
+	@mkdir -p $(B)/walk_ref
+	@r=$$(git rev-parse $(WALK_REF)); if [ "$$(cat $@ 2>/dev/null)" != "$$r" ]; then rm -rf $(B)/walk_ref/src; \
+	  git archive $(WALK_REF) src/platform src/pvr/dc_stats.h | tar -x -C $(B)/walk_ref; echo $$r > $@; fi
+$(B)/walk_eq_ref: $(B)/walk_ref/stamp tests/dma/walk_eq.c tests/vu1/vmc.c $(GENO)
+	$(CC) $(subst -I$(VU1_SRC),-I$(B)/walk_ref/src/platform,$(subst -Isrc/platform,-I$(B)/walk_ref/src/platform,$(WALK_CFL))) -o $@ \
+	  tests/dma/walk_eq.c tests/vu1/vmc.c $(addprefix $(B)/walk_ref/src/platform/,$(WALK_SRC)) $(GENO) -lm
+$(B)/walk_eq_new: tests/dma/walk_eq.c tests/vu1/vmc.c $(addprefix $(VU1_SRC)/,$(WALK_SRC)) $(SDDEP) $(GENO)
+	$(CC) $(WALK_CFL) -o $@ tests/dma/walk_eq.c tests/vu1/vmc.c $(addprefix $(VU1_SRC)/,$(WALK_SRC)) $(GENO) -lm
+walkeq: $(B)/walk_eq_ref $(B)/walk_eq_new
+	@mkdir -p $(B)/sd
+	$(B)/walk_eq_ref $(SD_CORPORA) > $(B)/sd/walk_ref.txt
+	$(B)/walk_eq_new $(SD_CORPORA) > $(B)/sd/walk_new.txt
+	@cmp $(B)/sd/walk_ref.txt $(B)/sd/walk_new.txt && grep -c . $(B)/sd/walk_new.txt | sed 's/$$/ lines identical: walker == $(WALK_REF)/' && grep '^WALKEQ\|^HW: kicks\|^VU1SD: matched' $(B)/sd/walk_new.txt
+FORCE:
+.PHONY: walkeq FORCE
+
+# the same on SH-4 (flycast) with one embedded corpus as dense game-shaped chains: equal "WALKEQ" / counter lines between the
+# two ELFs, and the time inside the kicks ("WALKEQ round"):  make -f tests/vu1/sd.mk walkbench [WALK_REF=<commit>]
+#   OUT=build-vu1/run_wb WALL=900 TMO=950 tools/run_flycast.sh build-vu1/sh4/walkbench_new_dr.elf 6000 'WALKEQ done'
+WBS := dc_ps2hw dc_vu1 dc_vu1_native dc_vu1_native2 dc_vu1_native_sh4 dc_sd dc_sd_sh4
+WBCFL = $(KOS_CFLAGS) -g0 -O2 -DDC_VU1_NO_TRACE -DDC_SD_TEST -ffp-contract=off -Itests/vu1
+$(B)/sh4/wb_new/%.o: $(VU1_SRC)/%.c $(SDDEP)
+	@mkdir -p $(dir $@)
+	kos-cc $(WBCFL) -Isrc -I$(VU1_SRC) -c $< -o $@
+$(B)/sh4/wb_ref/%.o: $(B)/walk_ref/stamp
+	@mkdir -p $(dir $@)
+	kos-cc $(WBCFL) -I$(B)/walk_ref/src -I$(B)/walk_ref/src/platform -c $(B)/walk_ref/src/platform/$*.c -o $@
+$(B)/sh4/wb_new/walk_eq.o $(B)/sh4/wb_ref/walk_eq.o: tests/dma/walk_eq.c tests/vu1/vmc.h
+	@mkdir -p $(dir $@)
+	kos-cc $(WBCFL) -I$(if $(findstring wb_ref,$@),$(B)/walk_ref/src/platform,$(VU1_SRC)) -c $< -o $@
+$(B)/sh4/walkbench_new_%.elf: $(B)/sh4/wb_new/walk_eq.o $(addprefix $(B)/sh4/wb_new/,$(addsuffix .o,$(WBS))) $(SV)/vmc.o $(SV)/c_%.o $(SVGEN)
+	kos-cc -o $@ $^ -lm
+$(B)/sh4/walkbench_ref_%.elf: $(B)/sh4/wb_ref/walk_eq.o $(addprefix $(B)/sh4/wb_ref/,$(addsuffix .o,$(WBS))) $(SV)/vmc.o $(SV)/c_%.o $(SVGEN)
+	kos-cc -o $@ $^ -lm
+walkbench: $(B)/sh4/walkbench_new_dr.elf $(B)/sh4/walkbench_ref_dr.elf
+.PHONY: walkbench
+

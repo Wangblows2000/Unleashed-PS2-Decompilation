@@ -14,7 +14,7 @@
 #   deck.sh sync                      mirror the tree's source (tracked + untracked-not-ignored files). Waits for the
 #                                     tree's running build (the remote rsync holds the build lock).
 #   deck.sh build TAG [make args...]  sync, then `make gdi` (default target) in the Deck tree in the background; one
-#                                     build per tree at a time (lock), at most 2 builds on the Deck at once (WSL RAM). Make args e.g. `PROF=1`, `MOVIES=1 gdi`.
+#                                     build per tree at a time (lock); at most 3 Deck jobs (builds + runs) at once, the rest queue (user 2026-12-20). Make args e.g. `PROF=1`, `MOVIES=1 gdi`.
 #   deck.sh run TAG -- CMD [ARGS...]  sync (build and run skip it with DECK_NOSYNC=1), then run CMD from the Deck port root in the background,
 #                                     e.g. python3 tools/input/run_script.py tests/stage/dragon_road_a1.pad build/gdi/disc.gdi
 #                                     --out build-deck-run/TAG
@@ -123,7 +123,7 @@ build|run)
   b64=$(printf '%s\n' "$line" | base64 -w0)   # the command travels encoded: no premature expansion on either side
   nonce=$$.$(date +%s%N)   # a retried ssh (rc 255 after the remote side already ran) must not start a second job
   ssh_ "cd '$P' && mkdir -p $J && { [ \"\$(cat $J/$tag.nonce 2>/dev/null)\" = $nonce ] && exit 0; echo $nonce > $J/$tag.nonce; } && rm -f $J/$tag.rc && echo $b64 | base64 -d > $J/$tag.cmd && nohup setsid bash -c '
-          exec 9>$J/$lock.lock; flock 9; if [ $lock = build ]; then while :; do for k in 0 1; do exec 8>\$HOME/.deck-build-slot.\$k; flock -n 8 && break 2; exec 8>&-; done; sleep 10; done; fi; . ./env.sh >/dev/null 2>&1; export PATH=\$HOME/.local/bin:\$PATH DECK_JOBS=${DECK_JOBS:-\$((\$(nproc)-2))} LP_NUM_THREADS=\${LP_NUM_THREADS:-2}
+          exec 9>$J/$lock.lock; flock 9; while :; do for k in 0 1 2; do exec 8>\$HOME/.deck-build-slot.\$k; flock -n 8 && break 2; exec 8>&-; done; sleep 10; done; . ./env.sh >/dev/null 2>&1; export PATH=\$HOME/.local/bin:\$PATH DECK_JOBS=${DECK_JOBS:-\$((\$(nproc)-2))} LP_NUM_THREADS=\${LP_NUM_THREADS:-2}
           s=\$(date +%s); nice -n 10 bash -c \"\$(cat $J/$tag.cmd)\" > $J/$tag.log 2>&1; rc=\$?
           echo \"deck: rc \$rc in \$((\$(date +%s)-s)) s\" >> $J/$tag.log; echo \$rc > $J/$tag.rc' >/dev/null 2>&1 < /dev/null &"
   echo "deck: started $cmd $tag in $P: $line" ;;

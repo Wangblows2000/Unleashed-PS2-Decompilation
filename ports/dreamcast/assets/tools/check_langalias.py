@@ -16,6 +16,8 @@ Exit 1 on any failure. Read only.
 """
 import csv, hashlib, os, struct, sys, zlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from dczcodec import stream_decode
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_dc_afs
 from build_dc_afs import parse_one
 CONVERTERS = build_dc_afs.CONVERTERS     # plugins that chain read sys.modules['__main__'].CONVERTERS while loading
@@ -30,13 +32,15 @@ def leaves(buf, path=''):
 
 def decode(f, off, size):
     f.seek(off); d = f.read(size)
-    if d[:4] == b'DCZ1':
-        return zlib.decompress(d[16:16 + struct.unpack_from('<I', d, 8)[0]], -15)
-    if d[:4] == b'DCZ2':
+    lz = d[:4] in (b'DCZ3', b'DCZ4')                 # LZ streams (dczcodec.py); DCZ1 / DCZ2: raw DEFLATE (older discs)
+    if d[:4] in (b'DCZ1', b'DCZ3'):
+        return stream_decode(lz, d[16:16 + struct.unpack_from('<I', d, 8)[0]], struct.unpack_from('<I', d, 4)[0])
+    if d[:4] in (b'DCZ2', b'DCZ4'):
         raw, ns, hb = struct.unpack_from('<III', d, 4); out = bytearray(raw)
         for k in range(ns):
             oo, rl, src, zl = struct.unpack_from('<IIII', d, 16 + 16 * k)
-            f.seek(src); out[oo:oo + rl] = zlib.decompress(f.read(zl), -15)
+            if src == 0xFFFFFFFF: continue           # SKIP segment: zeros
+            f.seek(src); out[oo:oo + rl] = stream_decode(lz, f.read(zl), rl)
         return bytes(out)
     return d
 

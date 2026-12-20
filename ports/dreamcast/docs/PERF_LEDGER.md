@@ -1,0 +1,31 @@
+# Perf ledger (docs/PERF_RESCUE.md). Measured values only.
+Metric: ms per game update, Dragon Road Act 1 (tests/stage/dragon_road_a1.pad), frame skip off (PROF builds force it), Flycast reicast_emulate_framebuffer=enabled, Deck host.
+ms/update = PROF window ms / rendered frames, window = fields 6580-7179 (gameplay, after bench:loaded at field 6065 + countdown). Earlier windows are menus/loading.
+
+| build | commit | ms/update | conditions | top hotspots (window self time) | hardware |
+|---|---|---|---|---|---|
+| b190p (PROF=1) | 9ac42693 | 106.1 (94 frames in 10.0 s; non-idle CPU 102.5 ms/frame; 6.36 vblanks/frame). Previous window (fields 5983-6580, countdown tail) 124 ms | gdi PROF=1, run_script dragon_road_a1.pad, wall 2400 (ran 7200 fields), Deck | dc_vu1_vif1_run 3.7%, dc_sd_nc_PIv 3.4%, ta_iv_run 3.4%, dc_gs_gif_stream 3.1%, dc_vu1n_sd_nc 2.8%, gs_pvr_vu_next 2.8%, vu1n_p2_S2 2.5%, vu1n_ta_iv_s 2.5%, draw.constprop.0 2.3%, dc_vu1n_sd_skin 2.3%, sd_c7a466da 2.2%, dc_sd_match_p 2.1%, dma_run 2.1%, sd_try 1.7%, gs_write 1.5%. Classes: platform 65%, decomp 25.5%, kos 2.7% | untested |
+| b191p (PROF=1) | tex-b57 1a741361 | 138.5 (72 frames/10.0 s; next window 232.5, 43 frames) | same as b190p, same window | dc_sd_ncf_PI 5.8%, draw.constprop.0 5.1%, dc_vu1_vif1_run 4.0%, dc_vu1n_sd_ncf 3.4%, dc_gs_gif_stream 2.6%, sd_try 2.5%, dc_sd_match_p 2.3%, sd_c7a466da 2.1%, vu1n_p2_S2 2.1%, gs_pvr_vu_fuse 2.1%, dma_run 2.0% | untested |
+| b192p (PROF=1) | batch2 b8ca80c5 | 109.7 (91 frames/10.0 s; window 12: 232.5) | same | dc_sd_ncf_PI 5.1%, dc_vu1_vif1_run 3.8%, draw.constprop.0 3.6%, dc_vu1n_sd_ncf 2.6%, dc_gs_gif_stream 2.6%, vu1n_p2_S2 2.4%, sd_c7a466da 2.3%, sd_try 2.3%, dma_run 2.1%, dc_sd_match_p 2.1% | untested |
+| b193p (PROF=1) | batch2 bbc65173 (meshcull, vm_peek memo, disc ring, crumb) | 144.6 (69 frames/10.0 s); prior window 97.6 (102 frames) | same | dc_sd_ncf_PI 5.2%, dc_vu1_vif1_run 3.6%, dc_vu1n_sd_ncf 3.1%, draw.constprop.0 2.6%, dc_gs_gif_stream 2.2%, dc_sd_match_p 2.1%, sd_try 2.0%, dma_run 2.0%, vu1n_p2_S2 1.9%, gs_pvr_vu_fuse 1.7% | untested |
+
+Note: run-to-run spread between builds in this window is large (b190p 106, b191p 138.5, b192p 109.7 ms/update): the window mixes stage start-up and paging; do not read small deltas.
+
+Window alignment differs per run (b193p windows 10/11 = 97.6/144.6): quote the 2-window mean when comparing; b190p 106 (w11 only), b193p mean of w10-11 ~121.
+
+Gate b190p: 47 trap stubs, 154 compile_fail, 0 `GAME: MISSING` (build-gate/b190p.txt).
+Gate b191p: 0 trap stubs, 47 platform_provided, 154 compile_fail, 0 GAME: MISSING. Gate b192p: same plus compile_fail +1 (EnmDarkGaiaEye_Construct: taking address of rvalue, falls back to bin2asm).
+
+## Per update range (tools/prof/bench.py; origin = stage music start + 5 s countdown, 60-update ranges, BENCH lines, fs=1 throughout)
+Run: tests/stage/dragon_road_a1.pad with the forward hold extended (build-deck-run/dr_long.pad = 110 s of forward); only ~360 updates are reached because Dragon Road gets slow (the act end is far beyond that).
+| range (updates) | b190q ms | b194p ms |
+|---|---|---|
+| 0-60 | 108.6 | 121.2 |
+| 60-120 | 75.8 | 97.5 |
+| 120-180 | 153.5 | 182.6 |
+| 180-240 | 243.8 | 224.1 |
+| 240-300 | 255.0 | 245.8 |
+| 300-360 | - | 263.1 |
+Mean of the 5 common ranges: b190q 167.3, b194p 174.2. b190q = b190p + BENCH instrumentation + aica pid fix (branch bench-b190q, 6cd7d788); b194p = tex-b57 58280ee3.
+b194p heaviest PROF window (fields 8969-9567, 303 ms/frame): draw.constprop.0 14.2% (texture upload/paging), l2_get 6.6% (paging), dc_sd_ncf_PI 5.2%, sd_try 3.1%, dc_vu1_vif1_run 3.0%, dc_vu1n_61ab6261 2.4%, sd_c7a466da 2.4%, dc_vu1n_sd_ncf 2.3%, dma_run 1.8%, vu1n_ta_iv_s 1.4%, gs_pvr_vu_fuse 1.4%, vu1n_p2... classes platform 70%, translated/decomp 23%, kos 2.6%.
+Class tests on b194p: stage 0x36 PASS, stage 0x2E PASS (wait on "BOSS/LAST1.ADX go"; the earlier wait string STG_S/EGB.AIX was wrong), no "not linked", no FAULT, no GAME: MISSING.

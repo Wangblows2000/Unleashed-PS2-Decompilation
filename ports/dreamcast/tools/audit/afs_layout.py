@@ -18,6 +18,8 @@ assets/afs_langremap.csv), decodes both (DCZ1 / DCZ2 / raw) and walks them in pa
 usage: ~/src/venv/bin/python tools/audit/afs_layout.py [DC.AFS] [RAW.AFS] [--out FILE]
 Output: build-abi/afs_layout.txt (one line per finding); summary on stdout."""
 import os, sys, struct, zlib, csv, collections
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'assets', 'tools'))
+from dczcodec import stream_decode
 PORT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); os.chdir(PORT)
 class svr:   # assets/tools/svr.py header() (that module needs numpy)
     @staticmethod
@@ -41,12 +43,13 @@ OUT = sys.argv[sys.argv.index('--out') + 1] if '--out' in sys.argv else os.path.
 
 def decode(f, off, size):
     f.seek(off); d = f.read(size)
-    if d[:4] == b'DCZ1': return zlib.decompress(d[16:16 + struct.unpack_from('<I', d, 8)[0]], -15)
-    if d[:4] == b'DCZ2':
+    lz = d[:4] in (b'DCZ3', b'DCZ4')
+    if d[:4] in (b'DCZ1', b'DCZ3'): return stream_decode(lz, d[16:16 + struct.unpack_from('<I', d, 8)[0]], struct.unpack_from('<I', d, 4)[0])
+    if d[:4] in (b'DCZ2', b'DCZ4'):
         raw, ns, hb = struct.unpack_from('<III', d, 4); o = bytearray(raw)
         for k in range(ns):
             oo, rl, src, zl = struct.unpack_from('<IIII', d, 16 + 16 * k); f.seek(src)
-            o[oo:oo + rl] = zlib.decompress(f.read(zl), -15) if zl else f.read(rl)
+            o[oo:oo + rl] = stream_decode(lz, f.read(zl), rl) if zl else bytes(rl)
         return bytes(o)
     return d
 def table(p):

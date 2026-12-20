@@ -1254,15 +1254,35 @@ def walked_tables(elf, inv_sorted, a, cache):
     return out
 
 def strided_run(img, c, s, starts):
-    """Function starts at a fixed offset of >= 3 consecutive records of stride s from c (one record's offsets)."""
+    """Function starts at a fixed offset of >= 3 consecutive records of stride s from c (one record's offsets).
+    The dense walk of a column stops at its first word that is not a main-code start. The class table 0x7BFE58
+    (stride 0x54, 145 records {create-info, Construct_New, optional callback}) breaks it twice (docs/COMPLETENESS.md):
+    the optional callback at +8 is NULL in 22 classes, so 73 `return 0` callbacks after the first NULL were never
+    linked, and records 101.. hold overlay code, so the three main-code classes after them (ENM_KILLERBEE 0x37C140 /
+    0x37C1E0 / 0x37C220, ENM_EGG_TYPHOON_NIGHT 0x4A5540.., BOSS_EGGBEETLE 0x4D7790..) were never linked either: their
+    table words stay raw MIPS addresses ('computed call to PS2 code ... not linked' when the class is created).
+    So after the dense walk: the array's extent = its longest column of functions (main starts or overlay code); a
+    column whose words over that extent are all NULL, a main start or overlay code, with >= 3 main starts, contributes
+    every main start in it. The dense results come first, unchanged."""
     import struct
     def W(x): return struct.unpack_from('<I', img, x - 0x00600000)[0] if 0x00600000 <= x <= 0x00600000 + len(img) - 4 else None
-    out = []
+    out = []; dense = set(); n = 0
     if not 0x00600000 <= c < 0x00600000 + len(img) or c & 3: return out
     for k in range(0, s, 4):
         if W(c + k) not in starts or W(c + k + s) not in starts or W(c + k + 2 * s) not in starts: continue
-        i = 0
+        i = 0; dense.add(k)
         while W(c + k + s * i) in starts: out.append(W(c + k + s * i)); i += 1
+    code = lambda v: v in starts or (v is not None and 0x008CEA00 <= v < 0x009A6980 and not v & 3)   # main start / overlay code
+    for k in dense:
+        i = 0
+        while i < 4096 and code(W(c + k + s * i)): i += 1
+        n = max(n, i)
+    for k in range(0, s, 4):
+        if n < 3: break
+        col = [W(c + k + s * i) for i in range(n)]
+        if sum(1 for v in col if v in starts) >= 3 and all(v == 0 or code(v) for v in col):
+            got = set(out) if k in dense else ()
+            out += [v for v in col if v in starts and v not in got]
     return out
 
 FN_TABLE_HOLE = 16   # NULL words a function table may hold between two entries
@@ -2084,12 +2104,21 @@ def main(roots):
                     f'defmw={r and defmw.get(r[0])}\n')
     os.makedirs(OUT, exist_ok=True)
     open(os.path.join(OUT, 'objs.list'), 'w').write('\n'.join(objs) + '\n')
+    rawcode = []
     with open(os.path.join(OUT, 'syms.ld'), 'w') as f:
         for d in data:
             a = int(d[2:], 16)
             t = addr_sym.get(a) or (f'func_{d[2:]}' if f'func_{d[2:]}' in undef else None)
+            # a code address whose unit defines it only under its GCC C++ name (family destructors `__dt__11CD_<addr>Fv`
+            # passed as data: func_00539F80(obj, D_<dtor>, node), __construct_array(p, D_<ctor>, D_<dtor>, size, n)):
+            # that member, not the raw PS2 number (mips_resolve cannot resolve it: no game_funcs entry), and the
+            # reference keeps the member in the link (docs/COMPLETENESS.md section 5.2: D_000E2FD0, D_001FF440,
+            # D_001FF4C0, D_0034DEF0, D_0034E050)
+            if not t and TEXT_LO <= a < TEXT_END and a in defmw: t = defmw[a][0]
             if TEXT_LO <= a < TEXT_END and t: f.write(f'_{d} = _{t};\n')   # code address -> the SH-4 function
-            else: f.write(f'_{d} = 0x{d[2:]};\n')
+            else:
+                f.write(f'_{d} = 0x{d[2:]};\n')
+                if TEXT_LO <= a < TEXT_END and a in inv_set2: rawcode.append(d)   # a known function start left as a PS2 number
         # an alias (C++ ctor / method name) of a translated callee with stack args 9+ goes to its GCC-ABI entry
         # (src/platform/dc_xargs.c): GCC callers pass those args on the SH-4 stack, never in dc_mips_argsp
         for s, t in sorted(aliases.items()): f.write(f'_{s} = _{XARGS_MAP.get(t, t) if s.startswith("_Z") else t};\n')
@@ -2159,6 +2188,7 @@ def main(roots):
         for r, v in sorted(fnskip.items()): f.write(f'fnptr_skip {r} {len(v)}: ' + ' '.join(f'{x:08X}' for x in v[:16]) + '\n')
         f.write(f'objects {len(objs)} data_syms {len(data)} sdk_aliases {len(aliases)} missing {len(missing)} compile_fail {len(fails)}\n')
         for m in missing: f.write(f'missing {m}\n')
+        for m in rawcode: f.write(f'rawcode {m}\n')   # data symbols of function starts with no linked function
         f.write(f'overlay_refs {len(ovlref)} thunks {len(othunk)}\n' + ''.join(f'ovlthunk {s} {a:08X}\n' for s, a in othunk))
         for s, p, e in fails: f.write(f'fail {s} {p}: {e}\n')
     with open(os.path.join(OUT, 'report.txt'), 'a') as f:

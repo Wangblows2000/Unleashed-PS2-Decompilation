@@ -260,6 +260,9 @@ GAME_WRAPS += func_005D46C0
 GAME_WRAPS += func_00636AB0
 # 0x53FD00 wavelet block decode: hkaChunkCache sizing statistics (src/platform/dc_hkachunk.c, "hkachunk:" line)
 GAME_WRAPS += func_0053FD00
+GAME_WRAPS += func_00523640 func_005327C0 func_00532C40 func_00523900 func_0052BEB0 func_00532A40 func_00532F30 func_005239A0 func_0052CA90 func_005339B0   # dc_meshcull.c: NN rigid mesh-set cull (docs/VU1.md "Mesh-set cull")
+GAME_WRAPS += func_00523060 func_0052CF60   # dc_nnmesh.c: the draw leaves register the mesh packet they REF (docs/VU1.md "NN mesh registry"; hooks A-D in dc_ps2hw.c / dc_vu1.c / dc_sd.c / dc_heaprel.c / dc_heapcfg.c)
+GAME_WRAPS += func_0052C660
 GAME_WRAPS += $(if $(SQCHECK),func_0014B650 func_0014B7D0 func_00122000 func_0030A0C0 func_0030A2B0 func_00308580 func_0013EAD0)
 # Variables gamelink (or mips2c under it) reads: only these re-run it. A new variable that reaches gamelink, exported
 # ones included, goes here too. DIAG/WATCH/SQCHECK/FPUDETECT/DBGRING/WDDUMP/PAD change platform objects and the link
@@ -375,12 +378,12 @@ clean:
 
 # Host-side tests (native cc): make test GAME=~/Desktop/game
 GAME ?= $(HOME)/Desktop/game
-build/test_adxf: tests/test_adxf.c src/platform/cri_adxf_dc.c src/platform/cri_adxf_dc.h src/platform/dc_inflate.c
+build/test_adxf: tests/test_adxf.c src/platform/cri_adxf_dc.c src/platform/cri_adxf_dc.h src/platform/dc_inflate.c src/platform/dc_lzs.c
 	@mkdir -p build
-	cc -O2 -Wall -Isrc/platform tests/test_adxf.c src/platform/cri_adxf_dc.c src/platform/dc_inflate.c -o $@
+	cc -O2 -Wall -Isrc/platform tests/test_adxf.c src/platform/cri_adxf_dc.c src/platform/dc_inflate.c src/platform/dc_lzs.c -o $@
 # SE bank pack host test: DCZ2 SKIP segments never written, partial reads zero them, pack bytes == converted SPU parts
-build/test_sebank: tests/aica/host_sebank.c src/aica/sebank.c src/aica/sebank.h src/platform/cri_adxf_dc.c src/platform/dc_inflate.c
-	cc -O2 -Wall -Isrc/platform -Isrc/aica tests/aica/host_sebank.c src/platform/cri_adxf_dc.c src/platform/dc_inflate.c src/aica/sebank.c -o $@
+build/test_sebank: tests/aica/host_sebank.c src/aica/sebank.c src/aica/sebank.h src/platform/cri_adxf_dc.c src/platform/dc_inflate.c src/platform/dc_lzs.c
+	cc -O2 -Wall -Isrc/platform -Isrc/aica tests/aica/host_sebank.c src/platform/cri_adxf_dc.c src/platform/dc_inflate.c src/platform/dc_lzs.c src/aica/sebank.c -o $@
 # reads the converted SE banks (assets/converted/aica, made by `make gdi`); no asset-stage prerequisite, so a host
 # test never starts the asset pipeline
 test_sebank: build/test_sebank
@@ -407,7 +410,7 @@ test_mmi: tools/test_mmi.py tools/mips2c.py
 # Host test bundle (docs/TESTING.md): the host-side regression tests that need no emulator (translator rules, VU0/MMI,
 # VU1 runtime, SE bank, ADXF/inflate, VMU fs, M1V decoder, heap release, zram codec, EE scheduler, COLD.BIN pages).
 # Minutes, no game build (reads the converted assets and ~/Desktop/game). tools/gates.sh runs `make -k test-host`.
-TEST_HOST = test_vu0 test_mmi test_sebank test th-vu1rt th-vif1 th-mem th-vmu th-gdrom th-movie th-rules th-eesched th-gamefast th-lzp
+TEST_HOST = test_vu0 test_mmi test_sebank test th-vu1rt th-vif1 th-mem th-vmu th-gdrom th-movie th-rules th-eesched th-gamefast th-lzp th-meshcull
 test-host: $(TEST_HOST)
 th-vu1rt:
 	$(MAKE) -f tests/vu1/Makefile build-vu1/vu1_rt
@@ -419,7 +422,7 @@ th-vif1:
 	build-vu1/vif1run_eq 0 > build-vu1/vif1run_eq.0 && build-vu1/vif1run_eq 1 > build-vu1/vif1run_eq.1
 	cmp build-vu1/vif1run_eq.0 build-vu1/vif1run_eq.1 && echo "th-vif1: OK"
 th-mem:
-	$(MAKE) -C tests/mem heaprel_host csdmemo_host kosspill_host csdarena_host zram_rt zvram_rt
+	$(MAKE) -C tests/mem heaprel_host csdmemo_host kosspill_host csdarena_host zram_rt zvram_rt coldsum_host nowms_host peekmemo_host
 th-vmu:
 	$(MAKE) -f tests/vmu/Makefile host
 th-gdrom:
@@ -471,13 +474,15 @@ th-hkasample:
 	sh tests/asm_c/test_hkasample.sh
 test-host: th-hkasample
 # COLD.BIN pages (src/mem/dc_lzp.c, coldlz.c): synthetic in-place hazards, the last link's .cold image if built, mutants
+th-meshcull:
+	sh tests/asm_c/test_meshcull.sh
 th-lzp:
 	sh tests/mem/lzp/host.sh $(wildcard build/COLD.plain)
 # easy builder (easybuild/): plans vs the Makefile targets, package.sh contents (no game data / build output / MW compiler)
 th-easybuild:
 	python3 tests/easybuild/test_easybuild.py
 test-host: th-easybuild
-.PHONY: test-host test_mmi th-vu1rt th-vif1 th-mem th-vmu th-gdrom th-movie th-rules th-eesched th-gamefast th-lzp th-easybuild
+.PHONY: test-host test_mmi th-vu1rt th-vif1 th-mem th-vmu th-gdrom th-movie th-rules th-eesched th-gamefast th-lzp th-meshcull th-easybuild
 
 # ---------------- reproducible GDI pipeline (all translation/conversion at build time) ----------------
 # make gdi   : extract -> convert assets -> translate+compile+link game code -> pack disc -> GDI -> validate
@@ -533,9 +538,14 @@ AFS_PLUGINS = --plugin $(A)/tools/pvrtex/afs_plugin.py --plugin src/aica/tools/a
 # AFS_FLAGS: --jobs N parallel entry compression (output identical for any N; entries cached in converted/afs_cache,
 # converted leaves in converted/leaf_cache). --leaf-share writes DCZ2 entries (reader in src/platform/cri_adxf_dc.c).
 # Leaves are shared by their bytes AFTER the plugins (PVN1 / substituted prompts), so a prompt never shares with a PS2
-# copy, and identical PVN1 leaves of different entries are stored once. Streams are zlib level 9 (the only encoder:
+# copy, and identical PVN1 leaves of different entries are stored once. Streams are LZ4-sequence DCZ3/DCZ4 (build_dc_afs.py) (the only encoder:
 # 7-Zip's DEFLATE was ~4-5% smaller but 19% slower to inflate on the SH-4, its many small blocks; build_dc_afs.py).
-AFS_FLAGS ?= --jobs 2 --leaf-share 65536
+# --leaf-share MIN: a leaf group several entries contain is stored once only when that saves >= MIN bytes per extra
+# read, since every other entry holding it then seeks to the owner's copy (70-200 ms on a GD-ROM). 4 MiB: no group
+# of the AFS qualifies today, each entry reads one contiguous extent; repeats inside one entry stay shared (no extra
+# read). 2026-12-20, LZ AFS rebuilt from its own entries (tests/gdrom/host_loadcount.c):
+# 154.0 -> 211.7 MB, 378 -> 0 seeks inside whole-entry reads, 1146 DCZ4 reads 161.5 -> 122.5 s projected HW.
+AFS_FLAGS ?= --jobs 2 --leaf-share 4194304
 # RAM rule (docs/PVR.md "RAM rule"): no stored AFS entry may be larger in RAM (inflated) than its PS2 original.
 # ram_plan.py measures every stored entry with the gates only and lists the T8 SVRs that take their VQ form below the
 # gate (best PSNR first, class floors ui 26 / world, chr, fx 24 dB), written to PVRTEX_OUT/ram_plan.tsv and read by the

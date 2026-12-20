@@ -20,6 +20,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "dc_sd.h"
+#include "dc_nnmesh.h"
 #include "dc_vu1_rt.h"
 #include "dc_vu1_ta.h"
 
@@ -55,6 +56,7 @@ AI int gb_ok(float g) {           /* dc_vu1_native.c gb_ok without a branch: x <
 static struct {
     float K[44] __attribute__((aligned(32)));
     uint32_t gen; int ok;
+    float wn;                             /* |clip lane 3's x y z coefficients|, rounded up (the sphere test in sd_prelit) */
 } sk = { .gen = ~0u };
 static __attribute__((noinline)) void sk_build(const dc_vu1_t *v) {
     const float *M = v->vf[1], *f24 = v->vf[24], *f25 = v->vf[25], *f26 = v->vf[26], *f27 = v->vf[27], *f17 = v->vf[17];
@@ -67,6 +69,7 @@ static __attribute__((noinline)) void sk_build(const dc_vu1_t *v) {
     K[35] = f26[2]; K[36] = f27[2]; K[37] = f25[3]; K[38] = f24[3]; K[39] = 255.0f; K[40] = 16.0f; K[41] = FMIN_N;
     K[42] = 2147483648.0f; K[43] = 0.0f;
     sk.ok = gb_ok(K[30]) && gb_ok(K[32]) && gb_ok(K[34]) && v->vf[0][3] == 1.0f;
+    sk.wn = sqrtf(K[KMVP(3, 0)] * K[KMVP(3, 0)] + K[KMVP(3, 1)] * K[KMVP(3, 1)] + K[KMVP(3, 2)] * K[KMVP(3, 2)]) * 1.0001f;
     sk.gen = dc_vu1_kgen;
 }
 #if defined(DC_VU_SH4) && !defined(DC_SD_ASM)
@@ -270,14 +273,17 @@ static __attribute__((noinline)) int sd_near(dc_vu1_t *v, const dc_sd_batch_t *b
 /* the batch: -1 done, 0 declined (nothing changed) */
 /* every vertex behind the w plane with lib_behind's margin (direct TA path, clipping on, n >= 3, NLOOP n, TOP <= 528):
  * batch_k's library path (its guess, or pass 2's guard-band exit) leaves through lib_path's exit before the triangle
- * loop -- the empty packet (tag NLOOP 0, EOP) XGKICKed, VF16 / VF24-27 / I / VI6-8 as it sets them, VF28 / VF29 / Q
+ * loop -- the empty packet (tag NLOOP 0, EOP; not XGKICKed, see below), VF16 / VF24-27 / I / VI6-8 as it sets them, VF28 / VF29 / Q
  * untouched; the packet area past the tag is dead (batch_k's pass 2 may have written part of it) */
 static __attribute__((noinline)) int sd_behind(dc_vu1_t *v, const dc_sd_batch_t *b, const float cs, const int kf) {
     dc_vq_t *const m = v->mem;
     const uint32_t n = b->n, top = b->top, offc0 = dc_vu1n_sd_offc();
     const float *const K = sk.K;
+    /* the empty packet stays in VU memory but is not XGKICKed (as sd_near's): dc_gs_gif_stream skips an NLOOP 0 tag
+     * before PRE / PRIM (only its register-layout cache, recomputed at the next tag, would change), so the kick's
+     * effect was to close the open TA strip batch (gs_pvr_vu_end, then gs_pvr_vu_begin for the next packet instead
+     * of a join) and a pass through the parser: the same TA entries either way (sdtest_ta: pool compared) */
     m[top + 112].u[0] = 0x8000u; m[top + 112].u[1] = b->tag[1]; m[top + 112].u[2] = b->tag[2]; m[top + 112].u[3] = b->tag[3];
-    dc_vu1n_xgkick(v, top + 112);
     v->vf[16][0] = K[29]; v->vf[16][1] = K[31]; v->vf[16][2] = (n & 1) ? -cs : cs; v->vf[16][3] = K[33];
     for (int j = 0; j < 4; j++) {
         v->vf[26][j] = m[730].f[j]; v->vf[27][j] = m[731].f[j]; v->vf[24][j] = m[218].f[j]; v->vf[25][j] = m[219].f[j];
@@ -337,6 +343,20 @@ AI int sd_prelit(dc_vu1_t *v, const dc_sd_batch_t *b, const int fl) {
     float *const K = sk.K;
     K[29] = g0; K[31] = g1; K[33] = g3;
     const float h3 = K[34], s26w = K[28];
+#if DC_VU1_TA
+    /* dc_nnmesh.h hook C: the batch's sphere (dc_sd_bound: centre, radius) proves every vertex behind with lib_behind's
+     * margin -> sd_behind at once, as the w pass below would decide (its exit does not use the w values). ub bounds
+     * every vertex's w from above: w is linear in the position, the float evaluation is off by less than mag * 2^-18 */
+    if (&dc_sd_bound && dc_sd_bound && n >= 3 && top <= 528 && (b->tag[0] & 0x7FFF) == n && rx_on(m)) {
+        const float *const S = dc_sd_bound;
+        const float k0 = K[KMVP(3, 0)], k1 = K[KMVP(3, 1)], k2 = K[KMVP(3, 2)], k3 = K[KMVP(3, 3)], r = S[3];
+        const float as = fabsf(s26w);
+        const float ext = r * sk.wn;
+        const float mag = (fabsf(k0) * (fabsf(S[0]) + r) + fabsf(k1) * (fabsf(S[1]) + r) + fabsf(k2) * (fabsf(S[2]) + r) + fabsf(k3)) * as;
+        const float ub = (((k0 * S[0] + k1 * S[1]) + k2 * S[2]) + k3) * s26w + ext * as + mag * 0x1p-18f;
+        if (ub + fabsf(ub) * 0x1p-9f + 0x1p-9f < g3) { dc_sd_stats.b_sphere++; return sd_behind(v, b, f16[2], kf); }
+    }
+#endif
     /* w of every vertex first: one outside (VF16.w, VF17.w) takes the kernel's library path: the near-plane path
      * (sd_near) when the library would be the relaxed one (direct TA path), else declined */
     float wa[SD_NV];
@@ -640,6 +660,7 @@ static __attribute__((noinline)) int sd_vm(dc_vu1_t *v, const dc_sd_batch_t *b, 
 #endif
     const uint32_t n = b->n, top = b->top;
     if (n > lim || top + 113 + 3 * n > 1024) { dc_sd_stats.v_declined++; return 0; }
+    dc_vu1_sync();                    /* sd_nc's programs reach here unsynced; a pending tail reads VU memory */
     sd_gather(v->mem[top].u, b);
     if (fn(v, b->pc) >= 0) { dc_sd_stats.v_declined++; return 0; }
     dc_sd_stats.v_taken++; dc_sd_stats.v_verts += n;
@@ -664,7 +685,7 @@ static __attribute__((noinline)) int sd_nc(dc_vu1_t *v, const dc_sd_batch_t *b, 
         if (dc_sd_use_c) vif = 0;
 #endif
 #endif
-        if (!vif) sd_gather(v->mem[top].u, b);
+        if (!vif) { dc_vu1_sync(); sd_gather(v->mem[top].u, b); }
         const int r = dc_vu1n_sd_nc(v, b, itof, vif);
         if (r >= 0) { dc_sd_stats.v_declined++; return 0; }
         dc_sd_stats.v_taken++; dc_sd_stats.v_verts += n;
@@ -679,7 +700,27 @@ static __attribute__((noinline)) int sd_nc(dc_vu1_t *v, const dc_sd_batch_t *b, 
     }
     return sd_vm(v, b, fn, 0, 35);
 }
-static int sd_6acba9e3(dc_vu1_t *v, const dc_sd_batch_t *b) { return sd_nc(v, b, dc_vu1n_6acba9e3, 1); }
+/* 6acba9e3: the fused kernel first (dc_vu1_native2.c dc_vu1n_sd_ncf: SH-4, the game's formats, joining the open TA
+ * strip batch; counted as sd_nc's compact packet), else sd_nc */
+extern int dc_vu1n_sd_ncf(dc_vu1_t *v, const struct dc_sd_batch *b) __attribute__((weak));
+static int sd_6acba9e3(dc_vu1_t *v, const dc_sd_batch_t *b) {
+#if defined(DC_VU_SH4) && DC_SD_ASM
+    uint32_t go = (dc_vu1n_sd_ncf != NULL) & (dc_vu1n_6acba9e3 != NULL) & (b->fmt == (uint32_t)(DC_SD_UV16 | DC_SD_COL_USN))
+                  & ((b->hdr[0] & 0xFFFF) == b->n);
+#ifdef DC_SD_TEST
+    go &= !dc_sd_off & !dc_sd_use_c;
+#endif
+    if (go && dc_vu1n_sd_ncf(v, b)) {
+        const uint32_t n = b->n;
+        dc_sd_stats.v_taken++; dc_sd_stats.v_verts += n; dc_sd_stats.iv++; dc_sd_stats.iv_verts += n;
+#ifdef DC_SD_TEST
+        if (dc_sd_iv_hook) dc_sd_iv_hook(b->top + 113, b->top + 110 + 3 * n);
+#endif
+        return -1;
+    }
+#endif
+    return sd_nc(v, b, dc_vu1n_6acba9e3, 1);
+}
 static int sd_db955cfa(dc_vu1_t *v, const dc_sd_batch_t *b) { return sd_vm(v, b, dc_vu1n_db955cfa, DC_SD_SHAPE_L, 35); }
 static int sd_fa46111f(dc_vu1_t *v, const dc_sd_batch_t *b) { return sd_vm(v, b, dc_vu1n_fa46111f, DC_SD_SHAPE_L, 35); }
 static int sd_61ab6261(dc_vu1_t *v, const dc_sd_batch_t *b) { return sd_vm(v, b, dc_vu1n_61ab6261, DC_SD_SHAPE_L, 26); }
@@ -706,6 +747,6 @@ void dc_sd_report(void) {
            " declined %lu\n", (unsigned long)s->s_taken, (unsigned long)s->s_verts, (unsigned long)s->s_declined,
            (unsigned long)s->l_taken, (unsigned long)s->l_verts, (unsigned long)s->l_declined, (unsigned long)s->v_taken,
            (unsigned long)s->v_verts, (unsigned long)s->v_declined);
-    printf("VU1SD: compact packets %lu (%lu v)\n", (unsigned long)s->iv, (unsigned long)s->iv_verts);
+    printf("VU1SD: compact packets %lu (%lu v) | all-behind by sphere %lu\n", (unsigned long)s->iv, (unsigned long)s->iv_verts, (unsigned long)s->b_sphere);
 }
 #endif

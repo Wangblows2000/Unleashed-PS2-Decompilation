@@ -40,11 +40,11 @@ def main(a):
         heads = {}; inflated = {}
         for e, i in first.items():
             f.seek(e[0]); h = f.read(16)
-            if h[:4] == b'DCZ1': heads[e] = 'stored DCZ1 (%d -> %d bytes)' % (struct.unpack_from('<I', h, 4)[0], e[1])
-            elif h[:4] == b'DCZ2': heads[e] = 'stored DCZ2 leaf-shared (%d bytes, %d segments, extent %d bytes)' % (
+            if h[:4] in (b'DCZ1', b'DCZ3'): heads[e] = 'stored %s (%%d -> %%d bytes)' % h[:4].decode() % (struct.unpack_from('<I', h, 4)[0], e[1])
+            elif h[:4] in (b'DCZ2', b'DCZ4'): heads[e] = 'stored %s leaf-shared (%%d bytes, %%d segments, extent %%d bytes)' % h[:4].decode() % (
                 struct.unpack_from('<I', h, 4)[0], struct.unpack_from('<I', h, 8)[0], e[1])
             else: heads[e] = 'stored raw (%d bytes)' % e[1]
-            inflated[e] = struct.unpack_from('<I', h, 4)[0] if h[:4] in (b'DCZ1', b'DCZ2') else e[1]
+            inflated[e] = struct.unpack_from('<I', h, 4)[0] if h[:4] in (b'DCZ1', b'DCZ2', b'DCZ3', b'DCZ4') else e[1]
     SECT = lambda n: (n + 2047) // 2048 * 2048   # ADXF_GetFsizeSct x 2048: what the game allocates to load a file
     def afs_status(i):
         if i in lang: return 'language alias of id %d' % lang[i]

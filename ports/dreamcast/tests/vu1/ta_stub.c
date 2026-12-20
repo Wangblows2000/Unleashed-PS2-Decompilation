@@ -1,15 +1,19 @@
 /* Host TA stub for the direct TA path (src/platform/dc_vu1_ta.h): strong gs_pvr_vu_begin / next / grow / end / off /
  * window over a RAM pool, so the native kernels' and the SD path's TA code runs on the host (TEST ONLY; dc_vu1_native.c
  * references these weakly, gs_pvr.c is not linked).  Fixed conversion state: GS 640 x 448 at 2048 -> PVR 640 x 480
- * (kx 1/16, ky 480/448/16, ofx / ofy the GS offsets), mode 1 (STQ: z = Q, u v = S T / Q), identity c8 / alut, fog on.
+ * (kx 1/16, ky 480/448/16, ofx / ofy the GS offsets), mode 1 (STQ: z = Q, u v = S T / Q), gs_pvr.c's c8 table as c8 and alut, fog on.
  * The pool is one list of 8-entry chunks (gs_pvr_vu_grow every 8 entries); strip batches as gs_pvr.c: next joins a
  * packet with the open batch's tag words (EOL on the open strip), end closes.  ta_stub_hash() = FNV of every committed
- * entry word and the begin / next / end / grow call sequence; ta_stub_win sets the window gs_pvr_vu_window answers. */
+ * entry word and the begin / next / end / grow call sequence (end: nput, ntri, pre, the prefix entries when pre == 2,
+ * the last vertex's words); ta_stub_win sets the window gs_pvr_vu_window answers. */
 #include <stdint.h>
 #include <string.h>
 #include "dc_vu1_ta.h"
 
-#define CH 8                              /* entries per pool chunk */
+#ifndef TA_STUB_CH
+#define TA_STUB_CH 8
+#endif
+#define CH TA_STUB_CH                    /* entries per pool chunk (gs_pvr.c: 128) */
 #ifndef TA_STUB_POOL
 #define TA_STUB_POOL (1u << 20)
 #endif
@@ -33,14 +37,14 @@ static uint32_t seqh = 2166136261u;
 static void seq(uint32_t x) { seqh = (seqh ^ x) * 16777619u; }
 
 static void init(void) {
-    for (int i = 0; i < 256; i++) { c8[i] = (uint8_t)i; alut[i] = (uint8_t)i; }
+    for (int i = 0; i < 256; i++) { c8[i] = (uint8_t)(i >= 128 ? 255 : 2 * i); alut[i] = c8[i]; }   /* gs_pvr.c c8lut */
     inited = 1;
 }
 static uint32_t *chunk_end(uint32_t *d) { const uint32_t e = (uint32_t)(d - pool) / 8; return pool + 8 * ((e / CH + 1) * CH); }
 static void fill(dc_vu1_ta_t *k) {
     k->kx = 1.0f / 16.0f; k->ky = (480.0f / 448.0f) / 16.0f; k->ofx = 16.0f * (2048.0f - 320.0f); k->ofy = 16.0f * (2048.0f - 224.0f);
     k->ua = 1.0f; k->ub = 0.0f; k->va = 1.0f; k->vb = 0.0f; k->fu0 = 0.0f; k->fv0 = 0.0f;
-    k->zsub = 0.0f; k->zmul = 1.0f; k->zadd = 0.0f; k->fogmask = 0xFF000000u; k->rgbor = 0; k->alut = alut; k->c8 = c8; k->mode = 1;
+    k->zsub = 0.0f; k->zmul = 1.0f; k->zadd = 0.0f; k->fogmask = 0xFF000000u; k->rgbor = 0; k->alut = c8; k->c8 = c8;   /* alut == c8: the assembly converters run (dc_vu1_native.c ta_iv_fn) */ k->mode = 1;
 }
 static int tag_ok(const uint32_t *tag) {
     const uint32_t n = tag[0] & 0x7FFF, w1 = tag[1], ty = (w1 >> 15) & 7;
@@ -80,6 +84,29 @@ int gs_pvr_vu_next(const uint32_t *tag, dc_vu1_ta_t *k) {
     k->dend = chunk_end(k->d);
     return 1;
 }
+#ifndef TA_STUB_NOFUSE                    /* -DTA_STUB_NOFUSE: a gs_pvr.c without the fused join */
+/* fused strip packets (dc_vu1_ta.h): the join next makes, when the packet fits the current chunk; the same call
+ * sequence hash as next (ta_stub_nofuse: never, the reference) */
+int ta_stub_nofuse;
+uint32_t ta_stub_fused;                  /* packets joined by gs_pvr_vu_fuse_done */
+static const uint32_t *ftag;
+uint32_t *gs_pvr_vu_fuse(const uint32_t *tag, dc_vu1_ta_t *k) {
+    const uint32_t n = tag[0] & 0x7FFF;
+    if (ta_stub_nofuse || !open_ || k->fan || ta_stub_off || n < 3 || (tag[0] & ~0x7FFFu) != (bt[0] & ~0x7FFFu) || tag[1] != bt[1]
+        || tag[2] != bt[2] || tag[3] != bt[3] || used + 3 * n + 16 > POOL) return NULL;
+    used = (uint32_t)(k->d - pool) / 8;
+    k->d = pool + 8 * used;
+    if ((uint32_t)(chunk_end(k->d) - k->d) / 8 < n || k->d == k->dend) return NULL;
+    ftag = tag;
+    return k->d;
+}
+int gs_pvr_vu_fuse_done(dc_vu1_ta_t *k, uint32_t n) {
+    (void)n; ta_stub_fused++;
+    ta_stub_calls[2]++; seq(0xA2); seq(ftag[0]); seq(k->npos); seq(k->ndraw); seq(k->amin);
+    if (k->pre == 3 && k->last) k->last[0] = 0xF0000000u;
+    return 1;
+}
+#endif
 uint32_t *gs_pvr_vu_grow(dc_vu1_ta_t *k) {
     ta_stub_calls[4]++;
     used = (uint32_t)(k->d - pool) / 8;
@@ -91,6 +118,8 @@ void gs_pvr_vu_end(dc_vu1_ta_t *k, const uint32_t *gif, uint32_t n) {
     ta_stub_calls[5]++;
     used = committed = (uint32_t)(k->d - pool) / 8;
     seq(0xE0); seq(k->nput); seq(k->ntri); seq(k->pre);
+    if (!k->fan && k->pre == 2)                  /* the unsent prefix gs_pvr.c takes its strip history from (words 1-7) */
+        for (int j = 0; j < 2; j++) for (int i = 1; i < 8; i++) seq(k->pfx[j][i]);
     open_last = !k->fan && k->pre == 3 ? k->last : NULL;
     const uint32_t *w = gif + 12 * (n - 1);     /* the GS registers from the last vertex */
     for (int i = 0; i < 12; i++) seq(w[i]);

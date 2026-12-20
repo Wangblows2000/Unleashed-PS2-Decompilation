@@ -78,7 +78,17 @@ extern void dc_vm_note_consumed(uint32_t va, uint32_t len) __attribute__((weak))
  * (gs_pvr_vu_* excepted: the kernel's own calls).  Weak fallbacks for builds without the kernel side. */
 __attribute__((weak)) volatile uint32_t dc_vu1_ta_sopen;
 __attribute__((weak)) void dc_vu1_ta_close(void) { }
-#define VU_SCLOSE() do { if (__builtin_expect(dc_vu1_ta_sopen != 0, 0)) dc_vu1_ta_close(); } while (0)
+/* vb_gate: the open VU1 batch's state word, for gs_pvr_vu_next / gs_pvr_vu_fuse.  Bit 0: a batch is open (vb.on) and
+ * nothing but gs_pvr_vu_next / fuse / grow ran since the begin or next that set it, so what they left still holds: a
+ * clean draw state (dirty 0), on-target (cur.ok), the parser between tags (gif.left 0).  Bit 1: the list header of that
+ * state is in the current segment (list_ready would write nothing).  Every external entry clears it here (all of them
+ * but the gs_pvr_vu_* calls and the ones that touch no draw / list / parser state: leaf-size queries, reports of
+ * counters, init), as do gs_pvr_vu_off / begin / end; with the word clear next and fuse make the full tests, as before.
+ * The kernels (dc_vu1_native.c ta_direct / ta_iv_run / ta_iv_fuse, dc_vu1_native2.c nc_fuse: the only callers) end
+ * every begin that returned 1 at once or through dc_vu1_ta_close with dc_vu1_ta_sopen set, and call next / fuse only
+ * with it set; nothing here depends on that. */
+static uint32_t vb_gate;
+#define VU_SCLOSE() do { if (__builtin_expect(dc_vu1_ta_sopen != 0, 0)) dc_vu1_ta_close(); vb_gate = 0; } while (0)
 #include "pvr_hash.h"
 #include "pvrtex.h"
 #include "../dma/dc_dma.h"
@@ -134,7 +144,7 @@ static struct {
 /* VU1 direct path counters (report line GS-PVR VU): begin refusals by reason, accepted begins, dirty at begin, next(),
  * PRIM writes that change only the primitive type (bits 0-2) and of those the ones kept without a rebuild (PRIMSW) */
 #ifdef GS_PVR_VUSTATS
-static struct { unsigned r_tag, r_room, r_zhaz, r_off, r_amin, b_strip, b_fan, d_strip, d_fan, n_ok, n_ref, primty, memo; } VS;
+static struct { unsigned r_tag, r_room, r_zhaz, r_off, r_amin, b_strip, b_fan, d_strip, d_fan, n_ok, n_ref, n_fuse, primty, memo; } VS;
 #define VSC(x) (VS.x++)
 #define VSA(x, n) (VS.x += (n))
 #else
@@ -238,24 +248,32 @@ typedef struct {
     uint32_t *cdat;
     pvr_ptr_t vram; uint32_t vbytes, vfp, vstamp; int32_t vtoff;
     uint16_t vhead;                          /* views of this upload: first view index + 1 (0: none), chained by unext */
+    uint32_t cfp;                            /* fingerprint of cdat (clut_fp; in the struct's tail padding) */
 } upl_t;
+_Static_assert(sizeof(upl_t) == 72, "upl_t: cfp in the tail padding");
 typedef struct {
     int16_t upl; uint16_t px, py, w, h; uint8_t psm, tw, th, state, alpha, pal, baked, pinned, borrow;
     uint8_t amin; uint16_t amask;            /* lowest texel alpha level (pvrtex.h FL_AMIN); PAL4: used indices (0 unknown) */
     uint8_t nsu, nsv;                        /* texture diet (pvrtex.h PVTX_FMT_NS): PVR texture (w >> nsu, h >> nsv);
                                               * UVs stay normalized to w / h = the game's TEX0 TW / TH */
     uint32_t tbp0, fmt, bytes, last_used, fail_frame;
-    uint32_t cbp, csa, cpsm, cseq;           /* baked CLUT identity */
+    uint16_t cbp; uint8_t csa, cpsm;         /* baked CLUT identity (with cseq) */
+    uint16_t vidx;                           /* table index (order of the chains and of every scan's ties); the entry's
+                                              * place in views[] is only storage */
+    uint8_t ghost;                           /* kept across a replaced upload (see park): 1 with the parked VRAM,
+                                              * 2 attached to the upload that took it, not a view yet (no index) */
+    uint32_t cseq;
     pvr_ptr_t vram; const dc_tex *dt; uint32_t blocks;
     float dus, dvs;                          /* DT binding with a UV map (dc_gs_pvr_bind_dt_uv): DC texture units per
                                               * TEX0-normalized unit; 0 = plain binding (UVs normalized to dt->w/h) */
     int32_t toff; const pvtx_rec_t *rec;     /* texture address = vram + toff (VQ small codebook); pack record (re-creatable)
                                               * borrow: vram belongs to the upload (native leaf), not to the view */
-    uint16_t unext, hnext;                   /* next view of the same upload / TBP0 bucket (index + 1, ascending; 0: end) */
+    uint16_t unext, hnext;                   /* next view of the same upload / TBP0 bucket (place + 1, ascending vidx; 0: end) */
 } view_t;
 static upl_t upl[UPL_MAX];
 static view_t views[VIEW_MAX];
-static int nviews;
+static int nviews;   /* indices handed out (vidx < nviews) */
+static int npv;      /* places of views[] handed out */
 /* Table census (GS-PVR line "tables"): live / peak uploads, upl_hi, live / peak views (upl >= 0 or DT bound) and
  * native-leaf record pairs, the measured sizes for UPL_MAX / VIEW_MAX / RC_MAX */
 static uint16_t upl_live, upl_peak, upl_hi_peak, view_live, view_peak, rc_live, rc_peak;
@@ -267,12 +285,17 @@ static uint32_t rc_ovf, us_repl;   /* us_repl: IMAGE uploads that replaced overl
 #define RC_MAX 96
 static pvtx_rec_t rcp[RC_MAX][2];
 static uint32_t rcu[RC_MAX / 32];
+/* rcx: where the pair's upload came from (inl_attach): the transfer's source address, its asset's stub (address,
+ * check, blk, span), the record range [i, j) and the block's record count; ok 0: unknown (see inl_fast) */
+static struct { uintptr_t src, stub; uint32_t check, span; int32_t blk; uint8_t i, j, nrec, ok; } rcx[RC_MAX];
+static inline int rc_idx(const pvtx_rec_t *r) { return r >= rcp[0] && r < rcp[RC_MAX] ? (int)((r - rcp[0]) / 2) : -1; }
 static pvtx_rec_t *rc_get(void) {
     pvtx_rec_t *r = NULL;
     for (unsigned w = 0; w < RC_MAX / 32; w++)
         if (~rcu[w]) { unsigned b = __builtin_ctz(~rcu[w]); rcu[w] |= 1u << b; r = rcp[w * 32 + b]; break; }
     if (!r) { r = malloc(2 * sizeof *r); rc_ovf++; }
     if (r && ++rc_live > rc_peak) rc_peak = rc_live;
+    if (r && rc_idx(r) >= 0) rcx[rc_idx(r)].ok = 0;
     return r;
 }
 static void rc_put(const pvtx_rec_t *r) {
@@ -297,42 +320,64 @@ static int upl_hi;
  * gameplay: ~175 IMAGE uploads per frame, two scans each). Several matches are handled in ascending slot order, the
  * scans' order (release order = VRAM free / park order). uu: used slots (bit per slot), for the lowest free one. */
 static uint16_t us[UPL_MAX], uo[UPL_MAX];
+static uint32_t us_gen;
 static int nus;
 static uint32_t uu[UPL_MAX / 32];
 static int us_keep;
 #include "gs_pvr_us.h"
-/* vfm: free views (upl < 0, no DT) below nviews, bit per view index: lowest-index reuse without scanning views[] */
-static uint32_t vfm[(VIEW_MAX + 31) / 32];
-static inline void vfm_put(const view_t *v, int free_) {
-    unsigned k = (unsigned)(v - views);
+/* View indices and places. A view's index (vidx) is what the table position was before views could outlive their
+ * upload: view_get takes nviews++ up to VIEW_MAX, then the lowest free index (vfm: free indices below nviews, bit per
+ * index), dc_gs_pvr_bind_dt_uv the lowest free one first. Everything that depends on the order of views goes by vidx
+ * (the chains below, the LRU ties in tex_evict and view_valloc), so the views a frame creates, finds, evicts and frees
+ * are the same ones in the same order whatever places they occupy. The place in views[] (pfm: freed places, bit per
+ * place; npv: places handed out) only stores the entry: a ghost keeps its place without an index. */
+static uint32_t vfm[(VIEW_MAX + 31) / 32], pfm[(VIEW_MAX + 31) / 32];
+static inline void vfm_put(unsigned k, int free_) {
     if (free_) vfm[k / 32] |= 1u << (k % 32); else vfm[k / 32] &= ~(1u << (k % 32));
 }
-static view_t *vfm_first(void) {
-    for (unsigned w = 0; w < (VIEW_MAX + 31) / 32; w++) if (vfm[w]) return &views[w * 32 + __builtin_ctz(vfm[w])];
-    return NULL;
+static int vfm_first(void) {
+    for (unsigned w = 0; w < (VIEW_MAX + 31) / 32; w++) if (vfm[w]) return (int)(w * 32 + __builtin_ctz(vfm[w]));
+    return -1;
 }
 static uint32_t dtm[(VIEW_MAX + 31) / 32];
+static uint8_t dtm_any, dtm_chg = 1;   /* dt_any(): any dtm bit, recomputed after a bit changed */
 #define DT_EACH(k) for (unsigned dw_ = 0; dw_ < (VIEW_MAX + 31) / 32; dw_++) \
     for (uint32_t dm_ = dtm[dw_], k; dm_ && (k = dw_ * 32 + __builtin_ctz(dm_), 1); dm_ &= dm_ - 1)
 #define VH_N 128
 static uint16_t vh[VH_N];
 #define VH(t) (((t) ^ ((t) >> 5)) & (VH_N - 1))
-static void view_link(view_t *v) {   /* v->tbp0 and v->upl (or v->dt) set */
+static void vh_link(view_t *v) {
     uint16_t me = (uint16_t)(v - views) + 1, *p = &vh[VH(v->tbp0)];
-    while (*p && *p < me) p = &views[*p - 1].hnext;
+    while (*p && views[*p - 1].vidx < v->vidx) p = &views[*p - 1].hnext;
     v->hnext = *p; *p = me;
-    if (v->dt) { dtm[(me - 1) / 32] |= 1u << ((me - 1) % 32); return; }
-    for (p = &upl[v->upl].vhead; *p && *p < me; p = &views[*p - 1].unext) {}
+}
+static void ul_link(view_t *v) {
+    uint16_t me = (uint16_t)(v - views) + 1, *p;
+    for (p = &upl[v->upl].vhead; *p && views[*p - 1].vidx < v->vidx; p = &views[*p - 1].unext) {}
     v->unext = *p; *p = me;
 }
-static void view_unindex(view_t *v) {   /* before v is cleared */
+static void vh_unlink(view_t *v) {
     uint16_t me = (uint16_t)(v - views) + 1, *p;
-    if (!v->dt && v->upl < 0) return;
     for (p = &vh[VH(v->tbp0)]; *p && *p != me; p = &views[*p - 1].hnext) {}
     if (*p) *p = v->hnext;
-    if (v->dt) { dtm[(me - 1) / 32] &= ~(1u << ((me - 1) % 32)); return; }
+}
+static void ul_unlink(view_t *v) {
+    uint16_t me = (uint16_t)(v - views) + 1, *p;
     for (p = &upl[v->upl].vhead; *p && *p != me; p = &views[*p - 1].unext) {}
     if (*p) *p = v->unext;
+}
+static void view_link(view_t *v) {   /* v->vidx, v->tbp0 and v->upl (or v->dt) set */
+    const unsigned k = (unsigned)(v - views);
+    vh_link(v);
+    if (v->dt) { dtm[k / 32] |= 1u << (k % 32); dtm_chg = 1; return; }
+    ul_link(v);
+}
+static void view_unindex(view_t *v) {   /* before v is cleared */
+    const unsigned k = (unsigned)(v - views);
+    if (!v->dt && v->upl < 0) return;
+    vh_unlink(v);
+    if (v->dt) { dtm[k / 32] &= ~(1u << (k % 32)); dtm_chg = 1; return; }
+    ul_unlink(v);
 }
 static uint32_t upl_seq;
 static uint32_t tex_budget = 0xFFFFFFFFu;
@@ -350,7 +395,29 @@ static void view_drop_vram(view_t *v) {
     if (!v->dt && !v->borrow && v->vram) { vfree(v->vram, v->bytes, v->last_used); vram_tex -= v->bytes; }
     v->vram = NULL; v->bytes = 0; v->borrow = 0;
 }
-static void view_free(view_t *v) { if (v->upl >= 0 || v->dt) view_live--; view_drop_vram(v); view_unindex(v); ZCLEAR(v); v->upl = -1; vfm_put(v, 1); }
+static void view_pfree(view_t *v) {   /* the place: unlinked, index given back (or none) */
+    const unsigned k = (unsigned)(v - views);
+    ZCLEAR(v); v->upl = -1; pfm[k / 32] |= 1u << (k % 32);
+}
+static void view_free(view_t *v) {   /* a view (not a ghost) */
+    if (v->upl >= 0 || v->dt) view_live--;
+    view_drop_vram(v); view_unindex(v); vfm_put(v->vidx, 1); view_pfree(v);
+}
+static void ghost_kill(view_t *v) {   /* a ghost out of the chains it is in (its park entry's list: the caller) */
+    vh_unlink(v);
+    if (v->ghost == 2) ul_unlink(v);
+    view_pfree(v);
+}
+static void ghost_drop_one(void);
+static view_t *view_palloc(void) {    /* a place for a view that has its index: there is one, or a ghost holds it */
+    if (npv < VIEW_MAX) return &views[npv++];
+    for (int pass = 0; pass < 2; pass++) {
+        for (unsigned w = 0; w < (VIEW_MAX + 31) / 32; w++)
+            if (pfm[w]) { const unsigned b = __builtin_ctz(pfm[w]); pfm[w] &= ~(1u << b); return &views[w * 32 + b]; }
+        ghost_drop_one();
+    }
+    return NULL;
+}
 
 /* Native-leaf texture VRAM released by a GS overwrite, kept for a re-upload of the same record (the game uploads
  * the same asset to GS memory again: texture swapping, staging copies). Content-exact: key = record identity
@@ -360,7 +427,13 @@ static void view_free(view_t *v) { if (v->upl >= 0 || v->dt) view_live--; view_d
  * been; freed first under VRAM pressure (tex_evict). */
 #define PARK_MAX 64
 #define PARK_TICKS 2
-typedef struct { pvr_ptr_t p; uint32_t bytes, stamp, tick, hhi, hlo, usize, word, fmt, size, aux, fp; int32_t toff; } park_t;
+/* Ghosts: the views of the released upload that are a function of that record alone (the record's texture view, the
+ * marker of a T4 record baked at build time; at most one of each) stay in views[] with the parked VRAM (vg: first
+ * place + 1, chained by unext), without an index and out of every count, exactly as if freed. The upload that takes
+ * the VRAM back gets them attached (ghost 2); view_get turns one into the view it would otherwise build, after the same
+ * record selection (view_pick), with the index, counters and stamps of a new view. Freed with the park entry, or when
+ * a view needs the place (view_palloc). */
+typedef struct { pvr_ptr_t p; uint32_t bytes, stamp, tick, hhi, hlo, usize, word, fmt, size, aux, fp; int32_t toff; uint16_t vg; } park_t;
 static park_t park[PARK_MAX];
 static uint32_t park_k[PARK_MAX];   /* hlo ^ fp of park[j]: park_take's first test, 4 bytes per entry (park_t is 52) */
 static int npark;
@@ -411,19 +484,31 @@ static uint32_t rec_fp(const pvtx_rec_t *R, const uint8_t *d) {   /* first + las
 static void park_del(int j) { park[j] = park[--npark]; park_k[j] = park_k[npark]; }
 static void park_free(int j) {
     park_t *e = &park[j];
+    for (uint16_t k = e->vg; k; ) { view_t *v = &views[k - 1]; k = v->unext; ghost_kill(v); }
     vfree(e->p, e->bytes, e->stamp); vram_tex -= e->bytes;
     gs_pvr_tex_stats.inl_park -= e->bytes; gs_pvr_tex_stats.inl_drop++;
     park_del(j);
 }
 static int park_oldest(void) { int b = 0; for (int j = 1; j < npark; j++) if (park[j].tick < park[b].tick) b = j; return b; }
-static void park_put(const upl_t *U, uint32_t stamp) {
+static void ghost_drop_one(void) {   /* view_palloc: every place taken, at least one by a ghost */
+    for (int i = 0; i < npv; i++) {
+        view_t *v = &views[i];
+        if (!v->ghost) continue;
+        if (v->ghost == 1)
+            for (int j = 0; j < npark; j++)
+                for (uint16_t *p = &park[j].vg; *p; p = &views[*p - 1].unext) if (*p == i + 1) { *p = v->unext; break; }
+        ghost_kill(v);
+        return;
+    }
+}
+static void park_put(const upl_t *U, uint32_t stamp, uint16_t vg) {
     const pvtx_rec_t *R = &U->r0[U->vk];
     if (npark == PARK_MAX) park_free(park_oldest());
     park_k[npark] = R->hlo ^ U->vfp;
     park_t *e = &park[npark++];
     e->p = U->vram; e->bytes = U->vbytes; e->toff = U->vtoff; e->stamp = stamp; e->tick = park_tick;
     e->hhi = R->hhi; e->hlo = R->hlo; e->usize = R->usize; e->word = rec_word(R); e->fmt = R->fmt; e->size = R->size;
-    e->aux = R->aux; e->fp = U->vfp;
+    e->aux = R->aux; e->fp = U->vfp; e->vg = vg;
     gs_pvr_tex_stats.inl_park += e->bytes;
 }
 static int park_take(const pvtx_rec_t *R, uint32_t fp) {   /* index of the parked copy of record R, -1 if none */
@@ -445,14 +530,32 @@ static void upl_release(int i) {
     bs_epoch++;
     upl_t *U = &upl[i];
     uint32_t stamp = U->vstamp;
+    const pvtx_rec_t *R = U->inl && U->vram ? &U->r0[U->vk] : NULL;   /* parked below */
+    view_t *keep[2] = { NULL, NULL };   /* ghosts: the record's view, the T4 marker */
+    uint16_t vg = 0;
     while (U->vhead) {   /* its views, ascending index (view_free unlinks the head) */
         view_t *v = &views[U->vhead - 1];
-        if (v->last_used > stamp) stamp = v->last_used;
-        view_free(v);
+        if (!v->ghost && v->last_used > stamp) stamp = v->last_used;
+        if (R && !(R->flags & PVTX_FL_BANDS) && !v->px && !v->py && v->psm == R->psm && (v->tw | (v->th << 4)) == R->twth &&
+            ((v->state == 1 && v->borrow) || v->state == 4)) {
+            view_t **k = &keep[v->state == 4], *o = *k;
+            if (!o || (o->ghost && !v->ghost) || (!o->ghost == !v->ghost && v->last_used >= o->last_used)) {
+                U->vhead = v->unext; *k = v;   /* out of the upload's chain; stays in its TBP0 bucket */
+                v = o;
+                if (!v) continue;
+            }
+        }
+        if (v->ghost) ghost_kill(v); else view_free(v);   /* (a replaced candidate is out of the chain already) */
+    }
+    for (int k = 0; k < 2; k++) {
+        view_t *v = keep[k];
+        if (!v) continue;
+        if (!v->ghost) { view_live--; vfm_put(v->vidx, 1); }   /* as view_free: no longer a view, its index is free */
+        v->ghost = 1; v->upl = -1; v->unext = vg; vg = (uint16_t)(v - views) + 1;
     }
     if (U->vram) {   /* GS copy overwritten: park the native copy (same record re-uploaded -> no load) */
         gs_pvr_tex_stats.inl_vram -= U->vbytes;
-        if (U->inl) park_put(U, stamp);
+        if (U->inl) park_put(U, stamp, vg);
         else { vfree(U->vram, U->vbytes, stamp); vram_tex -= U->vbytes; }
     }
     if (U->inl) rc_put(U->r0);
@@ -469,11 +572,11 @@ static uint32_t tex_evict(uint32_t need) {
     while (got < need && npark) { int j = park_oldest(); got += park[j].bytes; park_free(j); }   /* unused by any draw */
     while (got < need) {
         view_t *best = NULL;
-        for (int k = 0; k < nviews; k++) {
+        for (int k = 0; k < npv; k++) {
             view_t *v = &views[k];
             if (!v->vram || v->dt || v->pinned || v->borrow || v->state != 1 || v->last_used > r) continue;
             if (v->upl < 0 || !v->rec) continue;   /* not re-creatable */
-            if (!best || v->last_used < best->last_used) best = v;
+            if (!best || v->last_used < best->last_used || (v->last_used == best->last_used && v->vidx < best->vidx)) best = v;
         }
         if (!best) break;
         got += best->bytes; S.evict++; S.evict_bytes += best->bytes;
@@ -640,7 +743,14 @@ static int rec_vram(const pvtx_rec_t *R, const uint8_t *src, int sync, pvr_ptr_t
  * the next record's src offset, in order, as func_00534AB0 emits them). ivc: stubs whose block hash was checked. */
 #define BLK_MAX (16 + 40 * PVN_MAX_REC)            /* block header + records + src offsets */
 typedef union { pvn_blk_t h; uint8_t b[BLK_MAX]; } blkcopy_t;
-static struct { const uint8_t *stub, *ba; const pvn_blk_t *blk; uint32_t span, check, next; } ictx;   /* blk: ib[ibk], ba: in the leaf */
+static struct { const uint8_t *stub, *ba; const pvn_blk_t *blk; uint32_t span, check, next, ser, nrec; } ictx;   /* blk: ib[ibk] (NULL: not read
+                                                                                             * yet, ictx_blk; nrec records), ba: in the leaf */
+/* dc_dma_chain_serial (the DMA owner; weak: absent in the backend harnesses and until it is exported): incremented at
+ * every DMA kick and on any path that lets game code run between two transfers.  ictx.ser = its value when the stub
+ * was last read and found in place; a following transfer of the asset with the same value comes from the same chain
+ * (nothing wrote game memory since), so the stub is still there: no second read of it (b190p Dragon Road: ~140 peeks
+ * per frame).  Absent or changed: the stub is read again, as before. */
+extern volatile uint32_t dc_dma_chain_serial __attribute__((weak));
 static blkcopy_t ib[2];   /* ictx's block copy and the probe buffer of the next first bytes (swapped when that is a stub) */
 static unsigned ibk;
 /* ivc: stubs whose block hash was checked (g67 Dragon Road: 86 block hashes per frame with 32 entries); sk = stub
@@ -651,14 +761,16 @@ static inline unsigned ivc_slot(const void *a) { const uintptr_t x = (uintptr_t)
 /* validated block of the stub at a, copied to *out (header, records, src offsets), or NULL; *ba = block in the leaf.
  * avail: bytes readable at a (the transfer's first chunk; 0: none known): a stub followed by its block goes through
  * the window (lw), one lrd when ivc knows it, else two. */
+static int sb_nomagic;   /* last stub_block: NULL because the word at a is not the PVN magic (or a is unaligned) */
 static const pvn_blk_t *stub_block(const uint8_t *a, uint32_t avail, uint32_t *check, uint32_t *span, const uint8_t **ba, blkcopy_t *out) {
     pvn_stub_t st;
-    if ((uintptr_t)a & 3) return NULL;
+    sb_nomagic = 0;
+    if ((uintptr_t)a & 3) { sb_nomagic = 1; return NULL; }
     const unsigned slot = ivc_slot(a);
     const uint32_t wn = avail < LW_MAX ? avail : LW_MAX;
     if (wn >= 32 && ivc[slot].sk == ((uintptr_t)a | 1)) { lrd(lw.b, a, wn); lw.a = (uintptr_t)a; lw.n = wn; }
     lrdw(&st, a, sizeof st);
-    if (st.magic != PVN_MAGIC) return NULL;
+    if (st.magic != PVN_MAGIC) { sb_nomagic = 1; return NULL; }
     if ((st.blk & 3) || st.blk < 16 || st.blk > (1 << 22) || st.span > (1u << 22)) return NULL;
     const uint8_t *b = a + st.blk;
     if (st.blk == 16 && wn >= 32 && !lw_at(a, wn)) {   /* the rest of the window in one read */
@@ -716,28 +828,57 @@ void *__wrap_func_005041B0(void *key, int32_t size, void *name) {
  * and is not the PVN magic, so the read would return NULL. The copy holds the bytes the leaf had at the asset's first
  * transfer; the transfer is identified only if the stub (magic + check of that block) is still there. */
 static int inl_nonstub(const uint8_t *a) {
-    if (!ictx.stub) return 0;
+    if (!ictx.stub || !ictx.blk) return 0;
     const uintptr_t o = (uintptr_t)a - (uintptr_t)ictx.ba;
     if (o > 16 + 36 * ictx.blk->nrec - 4) return 0;
     uint32_t w;
     memcpy(&w, (const uint8_t *)ictx.blk + o, 4);
     return w != PVN_MAGIC;
 }
+/* ictx's block copy, read now when the asset was identified without it (inl_fast): the bytes stub_block copies, of a
+ * block whose stub was just found in place under the same check. NULL: not that block (record count). */
+static const pvn_blk_t *ictx_blk(void) {
+    if (ictx.blk) return ictx.blk;
+    blkcopy_t *o = &ib[ibk ^ 1];
+    lrd(o->b, ictx.ba, 16 + 40 * ictx.nrec);
+    if (o->h.nrec != ictx.nrec) return NULL;
+    ibk ^= 1; ictx.blk = &o->h;
+    return ictx.blk;
+}
+/* nsm: record data known not to begin with the PVN magic: (data address, its asset's stub address + check), noted when
+ * a transfer there was read, was no stub, and was identified as that asset's next record. Native record data is
+ * written once by the asset load (see fpm): with the stub in place under the same check the word is the one read
+ * then, so stub_block would return NULL again. Used only inside the chain that verified the stub (ictx.ser), where
+ * nothing wrote game memory since; otherwise the bytes are read, as before (one peek per following transfer). */
+#define NSM_N 128u
+static struct { uintptr_t a, stub; uint32_t check; } nsm[NSM_N];
+static inline unsigned nsm_slot(const uint8_t *a) { const uintptr_t x = (uintptr_t)a; return (unsigned)((x >> 4) ^ (x >> 11) ^ (x >> 18)) & (NSM_N - 1); }
 static int inl_identify(uint32_t bytes, const void *p, uint32_t avail, const pvn_blk_t **pB, const uint8_t **pba, uint32_t *pi, uint32_t *pj) {
     const uint8_t *a = (const uint8_t *)p, *ba;
     uint32_t check, off, span;
-    const pvn_blk_t *B = inl_nonstub(a) ? NULL : stub_block(a, avail, &check, &span, &ba, &ib[ibk ^ 1]);
+    const unsigned ns = nsm_slot(a);
+    int nomagic = 0;
+    const pvn_blk_t *B = NULL;
+    if (inl_nonstub(a)) { }
+    else if (ictx.stub && &dc_dma_chain_serial && ictx.ser == dc_dma_chain_serial && nsm[ns].a == (uintptr_t)a &&
+             nsm[ns].stub == (uintptr_t)ictx.stub && nsm[ns].check == ictx.check) { }
+    else { B = stub_block(a, avail, &check, &span, &ba, &ib[ibk ^ 1]); nomagic = sb_nomagic; }
     if (B) {
         ibk ^= 1;                                        /* B = &ib[ibk].h: the probe buffer becomes ictx's copy */
-        ictx.stub = a; ictx.blk = B; ictx.ba = ba; ictx.span = span; ictx.check = check; ictx.next = 0; off = 0;
+        ictx.stub = a; ictx.blk = B; ictx.ba = ba; ictx.span = span; ictx.check = check; ictx.next = 0; off = 0; ictx.nrec = B->nrec;
+        if (&dc_dma_chain_serial) ictx.ser = dc_dma_chain_serial;
     } else {
         if (!ictx.stub) return 0;
         off = (uint32_t)(a - ictx.stub);
-        if (a < ictx.stub || off >= ictx.span || off == 0 || ictx.next >= ictx.blk->nrec) { ictx.stub = NULL; return 0; }
-        pvn_stub_t st;                                   /* the asset must still be there */
-        lrdw(&st, ictx.stub, sizeof st);
-        if (st.magic != PVN_MAGIC || st.check != ictx.check) { ictx.stub = NULL; return 0; }
-        B = ictx.blk; ba = ictx.ba;
+        if (a < ictx.stub || off >= ictx.span || off == 0 || ictx.next >= ictx.nrec) { ictx.stub = NULL; return 0; }
+        if (!&dc_dma_chain_serial || ictx.ser != dc_dma_chain_serial) {
+            pvn_stub_t st;                               /* the asset must still be there */
+            lrdw(&st, ictx.stub, sizeof st);
+            if (st.magic != PVN_MAGIC || st.check != ictx.check) { ictx.stub = NULL; return 0; }
+            if (&dc_dma_chain_serial) ictx.ser = dc_dma_chain_serial;
+        }
+        B = ictx_blk(); ba = ictx.ba;
+        if (!B) { ictx.stub = NULL; return 0; }
     }
     const pvtx_rec_t *rec = (const pvtx_rec_t *)(B + 1);
     const uint32_t *src = (const uint32_t *)(rec + B->nrec);
@@ -745,6 +886,7 @@ static int inl_identify(uint32_t bytes, const void *p, uint32_t avail, const pvn
     while (j < B->nrec && src[j] == off) j++;
     if (j == i || rec[i].usize != bytes) { TS.inl_bad++; ictx.stub = NULL; return 0; }
     ictx.next = j;
+    if (nomagic) { nsm[ns].a = (uintptr_t)a; nsm[ns].stub = (uintptr_t)ictx.stub; nsm[ns].check = ictx.check; }
     *pB = B; *pba = ba; *pi = i; *pj = j;
     return 1;
 }
@@ -764,8 +906,31 @@ static uint32_t rec_fpm(const pvtx_rec_t *R, const uint8_t *d, uint32_t idx) {
     fpm[h].ba = ba; fpm[h].check = ictx.check; fpm[h].idx = idx; fpm[h].fp = fp;
     return fp;
 }
+/* cfm: the same for a CLUT record's entries (all of them: at most 1 KiB), so the identical re-upload of a CLUT (the
+ * game re-sends every CLUT each frame) compares fingerprints, as it does for the texture record, instead of reading
+ * the entries from the leaf and comparing them with the upload's copy: the entries are native data of the leaf like
+ * the texture's, trusted the same way, under the stub check of this transfer's identification (b190p Dragon Road:
+ * a 1 KiB peek, copy and compare per 256-colour CLUT re-upload).  Separate table: fpm is full with texture records.
+ * A miss hashes the entries (inl_attach: its copy; inl_same: read from the leaf). */
+#define CFM_N 256u
+static struct { uintptr_t ba; uint32_t check, fp, idx; } cfm[CFM_N];
+static inline uint32_t clut_fp(const void *e, uint32_t n) { const uint64_t h = pvr_hash(e, n); return (uint32_t)h ^ (uint32_t)(h >> 32); }
+static inline unsigned cfm_slot(uint32_t idx) { const uintptr_t ba = (uintptr_t)ictx.ba; return (unsigned)((ba >> 5) ^ (ba >> 12) ^ (idx * 0x9E37u)) & (CFM_N - 1); }
+static void cfm_put(uint32_t idx, uint32_t fp) {
+    const unsigned h = cfm_slot(idx);
+    cfm[h].ba = (uintptr_t)ictx.ba; cfm[h].check = ictx.check; cfm[h].idx = idx; cfm[h].fp = fp;
+}
+/* e: the record's entries when the caller has them (n bytes), else NULL: read from the leaf at d */
+static uint32_t clut_fpm(const uint8_t *d, uint32_t n, uint32_t idx, const void *e) {
+    const unsigned h = cfm_slot(idx);
+    if (cfm[h].ba == (uintptr_t)ictx.ba && cfm[h].check == ictx.check && cfm[h].idx == idx) return cfm[h].fp;
+    uint32_t c[256];
+    const uint32_t fp = clut_fp(e ? e : lget((uint8_t *)c, d, n), n);
+    cfm_put(idx, fp);
+    return fp;
+}
 /* An identified transfer becomes upload U: records copied, CLUT entries copied, texture data in VRAM (parked or loaded). */
-static void inl_attach(upl_t *U, const pvn_blk_t *B, const uint8_t *ba, uint32_t i, uint32_t j) {
+static void inl_attach(upl_t *U, const pvn_blk_t *B, const uint8_t *ba, uint32_t i, uint32_t j, const void *srca) {
     const pvtx_rec_t *rec = (const pvtx_rec_t *)(B + 1);
     uint64_t t0 = DC_STAT_NS();
     pvtx_rec_t *rc = rc_get();
@@ -777,7 +942,7 @@ static void inl_attach(upl_t *U, const pvn_blk_t *B, const uint8_t *ba, uint32_t
         const pvtx_rec_t *R = &U->r0[k];
         const uint8_t *d = ba + R->off;                  /* record data in the leaf */
         if (R->kind == PVTX_CLUT && !U->cdat && R->fmt && R->fmt <= 256) {
-            if ((U->cdat = malloc(R->fmt * 4))) lrdw(U->cdat, d, R->fmt * 4);
+            if ((U->cdat = malloc(R->fmt * 4))) { lrdw(U->cdat, d, R->fmt * 4); U->cfp = clut_fpm(d, R->fmt * 4, i + k, U->cdat); }
             else TS.inl_fail++;
         } else if (R->kind == PVTX_TEX && !U->vram) {
             uint32_t fp = rec_fpm(R, d, i + k);
@@ -787,34 +952,97 @@ static void inl_attach(upl_t *U, const pvn_blk_t *B, const uint8_t *ba, uint32_t
                 const park_t *e = &park[j];
                 U->vram = e->p; U->vbytes = e->bytes; U->vtoff = e->toff; U->vstamp = e->stamp;
                 TS.inl_park -= e->bytes; TS.inl_reuse++; TS.inl_reuse_bytes += e->bytes; TS.inl_vram += e->bytes;
+                for (uint16_t g = e->vg; g; ) {   /* its ghosts: attached to this upload (view_get) */
+                    view_t *v = &views[g - 1];
+                    g = v->unext;
+                    v->ghost = 2; v->upl = (int16_t)(U - upl); v->vram = U->vram; v->toff = U->vtoff;
+                    if (v->tbp0 != U->dbp) { vh_unlink(v); v->tbp0 = U->dbp; vh_link(v); }
+                    ul_link(v);
+                }
                 park_del(j);
             } else if (rec_vram(R, d, 1, &U->vram, &U->vbytes, &U->vtoff) == 0) TS.inl_vram += U->vbytes;
             else TS.inl_fail++;
         }
     }
+    const int x = rc ? rc_idx(rc) : -1;
+    if (x >= 0 && j <= 255) {
+        rcx[x].src = (uintptr_t)srca; rcx[x].stub = (uintptr_t)ictx.stub; rcx[x].check = ictx.check; rcx[x].span = ictx.span;
+        rcx[x].blk = (int32_t)(ictx.ba - ictx.stub); rcx[x].i = (uint8_t)i; rcx[x].j = (uint8_t)j; rcx[x].nrec = (uint8_t)B->nrec; rcx[x].ok = 1;
+    }
     TS.inl++; TS.inl_bytes += U->bytes; TS.inl_ns += DC_STAT_NS() - t0;
 }
 /* Would inl_attach turn the identified records into exactly what upload O holds? Same records, the CLUT entries it
- * would copy equal to O's copy, and its texture record = O's VRAM record with the same data fingerprint (park_take's
- * test). Anything O lacks (a failed copy or load) -> no: the normal path retries it. */
+ * would copy equal to O's copy (by fingerprint: cfm), and its texture record = O's VRAM record with the same data
+ * fingerprint (park_take's test). Anything O lacks (a failed copy or load) -> no: the normal path retries it. */
+static int inl_same_recs(const upl_t *O, const uint8_t *ba, uint32_t i, uint32_t nr);
 static int inl_same(const upl_t *O, const pvn_blk_t *B, const uint8_t *ba, uint32_t i, uint32_t j) {
     const pvtx_rec_t *rec = (const pvtx_rec_t *)(B + 1);
     const uint32_t nr = j - i > 2 ? 2 : j - i;
-    int clut = 0, tex = 0;
     if (!O->used || !O->inl || !O->done || O->nr != nr || memcmp(O->r0, &rec[i], nr * sizeof *rec)) return 0;
+    return inl_same_recs(O, ba, i, nr);
+}
+/* the data part: O's records are the transfer's */
+static int inl_same_recs(const upl_t *O, const uint8_t *ba, uint32_t i, uint32_t nr) {
+    int clut = 0, tex = 0;
     for (uint32_t k = 0; k < nr; k++) {
         const pvtx_rec_t *R = &O->r0[k];
         const uint8_t *d = ba + R->off;
         if (R->kind == PVTX_CLUT && !clut && R->fmt && R->fmt <= 256) {
-            uint32_t c[256];
             clut = 1;
-            if (!O->cdat) return 0;
-            if (memcmp(lget((uint8_t *)c, d, R->fmt * 4), O->cdat, R->fmt * 4)) return 0;
+            if (!O->cdat || clut_fpm(d, R->fmt * 4, i + k, NULL) != O->cfp) return 0;
         } else if (R->kind == PVTX_TEX && !tex) {
             tex = 1;
             if (!O->vram || O->vk != k || rec_fpm(R, d, i + k) != O->vfp) return 0;
         }
     }
+    return 1;
+}
+
+/* inl_fast: the transfer at address a over upload O of its geometry (xfer.same) comes from where O came from (rcx: same
+ * source address, same stub address / check / blk / span, O's record range next in the asset's sequence). Then
+ * inl_identify would find O's record range again: the block of a stub in place under a check that was verified (ivc)
+ * is the block O's records were copied from, as ivc already assumes when it skips the block hash. So the block is not
+ * read (ictx.blk stays NULL until something needs it: ictx_blk), only what decides: the 16 stub bytes at a (first
+ * transfer: one small peek instead of the 256-byte window and the block copy), or that a holds no stub (a following
+ * transfer: nsm inside the chain, else its first word) and, outside the chain, the stub again, as inl_identify.
+ * 1: identified, ictx as inl_identify leaves it, records [*pi, *pj); 0: not identified (ictx reset, as inl_identify);
+ * -1: not this case, nothing changed: inl_identify decides. */
+static int inl_fast(const upl_t *O, const uint8_t *a, uint32_t *pi, uint32_t *pj) {
+    const int x = O->r0 ? rc_idx(O->r0) : -1;
+    if (x < 0 || !rcx[x].ok || rcx[x].src != (uintptr_t)a || ((uintptr_t)a & 3)) return -1;
+    pvn_stub_t st;
+    if (rcx[x].stub == (uintptr_t)a) {   /* the asset's first transfer: its stub */
+        const unsigned slot = ivc_slot(a);
+        if ((ivc[slot].sk & ~(uintptr_t)1) != (uintptr_t)a || ivc[slot].check != rcx[x].check) return -1;
+        lrd(&st, a, sizeof st);
+        if (st.magic != PVN_MAGIC || st.check != rcx[x].check || st.blk != rcx[x].blk || st.span != rcx[x].span) return -1;
+        ivc[slot].sk = (uintptr_t)a | (st.blk == 16);
+        ictx.stub = a; ictx.blk = NULL; ictx.ba = a + st.blk; ictx.span = st.span; ictx.check = st.check; ictx.nrec = rcx[x].nrec;
+        if (&dc_dma_chain_serial) ictx.ser = dc_dma_chain_serial;
+        ictx.next = rcx[x].j;
+        *pi = 0; *pj = rcx[x].j;
+        return 1;
+    }
+    if (!ictx.stub || rcx[x].stub != (uintptr_t)ictx.stub || rcx[x].check != ictx.check || rcx[x].i != ictx.next ||
+        rcx[x].nrec != ictx.nrec || rcx[x].span != ictx.span) return -1;
+    const unsigned ns = nsm_slot(a);
+    int nomagic = 0;
+    if (!inl_nonstub(a) &&
+        !(&dc_dma_chain_serial && ictx.ser == dc_dma_chain_serial && nsm[ns].a == (uintptr_t)a && nsm[ns].stub == (uintptr_t)ictx.stub &&
+          nsm[ns].check == ictx.check)) {
+        uint32_t w;
+        lrd(&w, a, 4);
+        if (w == PVN_MAGIC) return -1;
+        nomagic = 1;
+    }
+    if (!&dc_dma_chain_serial || ictx.ser != dc_dma_chain_serial) {
+        lrd(&st, ictx.stub, sizeof st);                  /* the asset must still be there */
+        if (st.magic != PVN_MAGIC || st.check != ictx.check) { ictx.stub = NULL; return 0; }
+        if (&dc_dma_chain_serial) ictx.ser = dc_dma_chain_serial;
+    }
+    ictx.next = rcx[x].j;
+    if (nomagic) { nsm[ns].a = (uintptr_t)a; nsm[ns].stub = (uintptr_t)ictx.stub; nsm[ns].check = ictx.check; }
+    *pi = rcx[x].i; *pj = rcx[x].j;
     return 1;
 }
 
@@ -825,22 +1053,30 @@ static int inl_same(const upl_t *O, const pvn_blk_t *B, const uint8_t *ba, uint3
  * parameters). An identical re-upload (the game re-sends its textures every frame: about half of the b51 title's 63
  * uploads per frame reused parked VRAM) keeps the upload, its views, its VRAM and the draw state; anything else runs
  * the begin then, before the bytes are identified, as before. */
-static struct { int u, same; uint32_t got, total; pvr_hash_t hs; uint32_t b0, b1, bytes, rrw, rrh, psm; } xfer = { -1, 0, 0, 0, { 0, 0, 0, 0, { 0 } }, 0, 0, 0, 0, 0, 0 };
+/* kl / kgen: us_lt(b1) of the begin and the us[] generation it was made in (us_gen: every change of us[]), for the
+ * begin a candidate runs at its first bytes after all: no second search while us[] is the one searched. */
+static struct { int u, same; uint32_t got, total; pvr_hash_t hs; uint32_t b0, b1, bytes, rrw, rrh, psm; int kl; uint32_t kgen; } xfer = { -1, 0, 0, 0, { 0, 0, 0, 0, { 0 } }, 0, 0, 0, 0, 0, 0, 0, 0 };
 static void tgt_invalidate_range(uint32_t b0, uint32_t b1);
 static int tgt_overlaps_range(uint32_t b0, uint32_t b1);
 /* any DT-bound view: DT_EACH walks all VIEW_MAX / 32 mask words per IMAGE upload (g67: ~37% of xfer_start's time, most
- * uploads with no DT binding at all); one OR pass in registers first */
+ * uploads with no DT binding at all); the OR of the words, kept until view_link / view_unindex change a bit (b190p
+ * Dragon Road: the OR pass itself, twice per replaced upload, 0.14 ms per frame) */
 static inline int dt_any(void) {
-    uint32_t m = 0;
-    for (unsigned w = 0; w < (VIEW_MAX + 31) / 32; w++) m |= dtm[w];
-    return m != 0;
+    if (__builtin_expect(dtm_chg, 0)) {
+        uint32_t m = 0;
+        for (unsigned w = 0; w < (VIEW_MAX + 31) / 32; w++) m |= dtm[w];
+        dtm_any = m != 0; dtm_chg = 0;
+    }
+    return dtm_any;
 }
 
-static void xfer_start(void) {   /* the begin of an IMAGE upload: overlapped uploads and DT bindings go, a new slot */
+/* kl: us_lt(xfer.b1) when the caller has it for the current us[] (xfer_begin), else -1 */
+static void xfer_start(int kl) {   /* the begin of an IMAGE upload: overlapped uploads and DT bindings go, a new slot */
     const uint32_t dbp = xfer.b0, n1 = xfer.b1, bytes = xfer.bytes;
     xfer.u = -1; xfer.same = 0;
-    const int no = us_overlap(dbp, n1, uo);  /* replace same base, free overlapped older uploads */
-    const int k0 = us_lt(n1) - no;           /* they are the run us[k0 .. k0 + no) */
+    if (kl < 0) kl = us_lt(n1);
+    const int no = us_overlap_k(kl, dbp, uo);  /* replace same base, free overlapped older uploads */
+    const int k0 = kl - no;                  /* they are the run us[k0 .. k0 + no) */
     int slot = upl_free_lo();                /* lowest slot free or freed here, as the scan took it */
     if (no && (slot < 0 || uo[0] < slot)) slot = uo[0];
     us_keep = 1;                             /* their us_del: one run replace below */
@@ -859,7 +1095,7 @@ static void xfer_start(void) {   /* the begin of an IMAGE upload: overlapped upl
     upl[slot].bytes = bytes; upl[slot].dbp = dbp; upl[slot].seq = ++upl_seq;
     upl[slot].rrw = (uint16_t)xfer.rrw; upl[slot].rrh = (uint16_t)xfer.rrh; upl[slot].psm = (uint8_t)xfer.psm; upl[slot].used = 1;
     ub0[slot] = (uint16_t)dbp; ub1[slot] = (uint16_t)(n1 < 0xFFFF ? n1 : 0xFFFF);
-    if (!no) us_add(slot);
+    if (!no) us_add_at(slot, kl);            /* kl = us_le(dbp): nothing overlapped (gs_pvr_us.h us_overlap_k) */
     if (slot >= upl_hi) upl_hi = slot + 1;
     if (++upl_live > upl_peak) upl_peak = upl_live;
     if (upl_hi > upl_hi_peak) upl_hi_peak = (uint16_t)upl_hi;
@@ -879,37 +1115,42 @@ static void xfer_begin(void) {
     uint32_t n1 = dbp + (bytes + 255) / 256;
     xfer.b0 = dbp; xfer.b1 = n1; xfer.bytes = bytes; xfer.rrw = rrw; xfer.rrh = rrh; xfer.psm = dpsm;
     int cand = -1;
+    const int kl = us_lt(n1);
     {   /* the one overlapped upload (us[] run of length 1), a native leaf of the same geometry */
-        const int k = us_lt(n1) - 1;
+        const int k = kl - 1;
         if (k >= 0 && ub1[us[k]] > dbp && !(k >= 1 && ub1[us[k - 1]] > dbp)) {
             const upl_t *O = &upl[us[k]];
             if (O->inl && O->done && O->dbp == dbp && O->bytes == bytes && O->rrw == rrw && O->rrh == rrh && O->psm == dpsm) cand = us[k];
         }
     }
     if (cand >= 0 && dt_any()) DT_EACH(k) if (views[k].tbp0 < n1 && dbp < views[k].tbp0 + views[k].blocks) { cand = -1; break; }
-    if (cand >= 0 && !tgt_overlaps_range(dbp, n1)) { xfer.u = cand; xfer.same = 1; xfer.got = 0; xfer.total = bytes; return; }
-    xfer_start();
+    if (cand >= 0 && !tgt_overlaps_range(dbp, n1)) { xfer.u = cand; xfer.same = 1; xfer.got = 0; xfer.total = bytes; xfer.kl = kl; xfer.kgen = us_gen; return; }
+    xfer_start(kl);
 }
 static void xfer_feed(const void *p, uint32_t n) {
     if (xfer.u < 0) return;
     if (n > xfer.total - xfer.got) n = xfer.total - xfer.got;
     if (!xfer.got) {
         const pvn_blk_t *B = NULL; const uint8_t *ba = NULL; uint32_t i = 0, j = 0;
-        const int id = inl_identify(xfer.total, p, n, &B, &ba, &i, &j);   /* may open the window (lw) */
+        const int fast = xfer.same ? inl_fast(&upl[xfer.u], (const uint8_t *)p, &i, &j) : -1;
+        const int id = fast >= 0 ? fast : inl_identify(xfer.total, p, n, &B, &ba, &i, &j);   /* may open the window (lw) */
         int done = 0;
+        if (fast > 0) ba = ictx.ba;
         if (xfer.same) {
             const upl_t *O = &upl[xfer.u];
-            if (id && inl_same(O, B, ba, i, j)) {   /* identical re-upload: nothing changes (counted as a park reuse) */
+            if (id && (fast > 0 ? inl_same_recs(O, ba, i, O->nr) : inl_same(O, B, ba, i, j))) {   /* identical re-upload: nothing changes (counted as a park reuse) */
                 TS.inl++; TS.inl_bytes += O->bytes;
                 if (O->vram) { TS.inl_reuse++; TS.inl_reuse_bytes += O->vbytes; }
                 xfer.u = -1; xfer.same = 0;
                 done = 1;
             } else {
-                xfer_start();
+                xfer_start(xfer.kgen == us_gen ? xfer.kl : -1);
                 done = xfer.u < 0;
             }
         }
-        if (!done && id) { inl_attach(&upl[xfer.u], B, ba, i, j); xfer.u = -1; dirty = 1; done = 1; }
+        if (!done && id && fast > 0 && !(B = ictx_blk())) { ictx.stub = NULL; TS.inl_bad++; done = -1; }   /* (not that block: unidentified) */
+        if (!done && id) { inl_attach(&upl[xfer.u], B, ba, i, j, p); xfer.u = -1; dirty = 1; done = 1; }
+        if (done < 0) done = 0;
         lw.n = 0;                                            /* the window ends with this call */
         if (done) return;
     }
@@ -1015,20 +1256,21 @@ static int view_from_rec(view_t *V, const pvtx_rec_t *R) {
     TS.tex_hit++; TS.upload_ns += DC_STAT_NS() - t0;
     return 0;
 }
-static int view_load(view_t *V) {
-    upl_t *U = &upl[V->upl];
+/* The record of upload U (done) a view with this key binds: 0 and *Rp, -3: none, a T4 record baked at build time
+ * (bound through its CLUT pairing), -1: none. */
+static int view_pick(const upl_t *U, int at0, unsigned psm, unsigned tw, unsigned th, int baked, uint32_t cbp, uint32_t csa,
+                     uint32_t cpsm, const pvtx_rec_t **Rp) {
     const pvtx_rec_t *R = NULL;
-    if (!U->done) return -1;
-    if (U->r0 && !V->px && !V->py) {
-        uint8_t twth = (uint8_t)(V->tw | (V->th << 4));
+    const uint8_t twth = (uint8_t)(tw | (th << 4));
+    if (U->r0 && at0) {
         for (uint32_t k = 0; k < U->nr && !R; k++) {
             const pvtx_rec_t *c = &U->r0[k];
-            if (c->kind != PVTX_TEX || c->psm != V->psm || c->twth != twth) continue;
+            if (c->kind != PVTX_TEX || c->psm != psm || c->twth != twth) continue;
             if (c->flags & PVTX_FL_BAKED) {   /* colour applied at build time: the bound CLUT must be the paired one */
-                if (!V->baked || V->csa) continue;
-                int ci = clut_upl(V->cbp, V->cpsm);
+                if (!baked || csa) continue;
+                int ci = clut_upl(cbp, cpsm);
                 if (ci < 0 || (uint32_t)upl[ci].id != c->aux) continue;
-            } else if (V->baked && c->psm != 0x13) continue;   /* T8 view: baked record, or PAL8 (CLUT bound at draw) */
+            } else if (baked && c->psm != 0x13) continue;   /* T8 view: baked record, or PAL8 (CLUT bound at draw) */
             if (c->flags & PVTX_FL_BANDS) {   /* banded level: every extra band must be resident and the paired one */
                 uint32_t nb = (c->flags & PVTX_FL_BANDS) >> 4, step = (U->bytes + 255) / 256, ok = 1;
                 for (uint32_t b = 1; b <= nb && ok; b++) {
@@ -1046,33 +1288,64 @@ static int view_load(view_t *V) {
             R = c;
         }
     }
-    if (R) return view_from_rec(V, R);
-    if (U->r0 && !V->baked && V->psm == 0x14 && !V->px && !V->py) {   /* T4 baked at build time (palette RAM plan,
-                                                                       * t4_plan.py): bound through its CLUT pairing */
-        uint8_t twth = (uint8_t)(V->tw | (V->th << 4));
+    *Rp = R;
+    if (R) return 0;
+    if (U->r0 && !baked && psm == 0x14 && at0) {   /* T4 baked at build time (palette RAM plan, t4_plan.py): bound
+                                                    * through its CLUT pairing */
         for (uint32_t k = 0; k < U->nr; k++) {
             const pvtx_rec_t *c = &U->r0[k];
             if (c->kind == PVTX_TEX && c->psm == 0x14 && c->twth == twth && (c->flags & PVTX_FL_BAKED)) return -3;
         }
     }
+    return -1;
+}
+static int view_load(view_t *V) {
+    upl_t *U = &upl[V->upl];
+    const pvtx_rec_t *R = NULL;
+    if (!U->done) return -1;
+    const int rc = view_pick(U, !V->px && !V->py, V->psm, V->tw, V->th, V->baked, V->cbp, V->csa, V->cpsm, &R);
+    if (R) return view_from_rec(V, R);
+    if (rc == -3) return -3;
     if (U->r0) TS.miss_view++;
     tex_miss(U, U->r0 ? "view" : "tex", V->psm, V->w, V->h);
     return -1;
 }
 
-static view_t *view_find(uint32_t tbp0, unsigned psm, unsigned tw, unsigned th, int baked, uint32_t cbp, uint32_t csa, uint32_t cpsm, uint32_t cseq) {
+/* The view with this key; *gp: the upload's attached ghost of this texture (ghost 2: any CLUT), when there is one */
+static view_t *view_find(uint32_t tbp0, unsigned psm, unsigned tw, unsigned th, int baked, uint32_t cbp, uint32_t csa, uint32_t cpsm, uint32_t cseq, view_t **gp) {
     for (uint16_t k = vh[VH(tbp0)]; k; k = views[k - 1].hnext) {
         view_t *v = &views[k - 1];
         if (v->tbp0 != tbp0 || v->psm != psm || v->tw != tw || v->th != th || (v->upl < 0 && !v->dt)) continue;
         if (v->baked != baked) continue;
+        if (v->ghost) { *gp = v; continue; }
         if (baked && (v->cbp != cbp || v->csa != csa || v->cpsm != cpsm || v->cseq != cseq)) continue;
         return v;
     }
     return NULL;
 }
+/* The index of a new view: nviews++ up to VIEW_MAX, then the lowest free one, else that of the least recently used
+ * view whose frame retired (freed here; lowest index among equals); counted. -1: none. */
+static int view_valloc(void) {
+    int k;
+    if (nviews < VIEW_MAX) k = nviews++;
+    else if ((k = vfm_first()) < 0) {
+        uint32_t r = retired(); view_t *best = NULL;
+        for (int i = 0; i < npv; i++) {
+            view_t *c = &views[i];
+            if (c->ghost || c->upl < 0 || c->pinned || c->last_used > r) continue;   /* not a view, or DT (upl -1) */
+            if (!best || c->last_used < best->last_used || (c->last_used == best->last_used && c->vidx < best->vidx)) best = c;
+        }
+        if (!best) return -1;
+        k = best->vidx; view_free(best);
+    }
+    vfm_put((unsigned)k, 0);
+    if (++view_live > view_peak) view_peak = view_live;
+    return k;
+}
 static int view_t4baked;   /* last view_get: NULL because the T4 view is baked (view_load -3): get it with its CLUT */
 static view_t *view_get(uint32_t tbp0, unsigned psm, unsigned tw, unsigned th, int baked, uint32_t cbp, uint32_t csa, uint32_t cpsm, uint32_t cseq) {
-    view_t *v = view_find(tbp0, psm, tw, th, baked, cbp, csa, cpsm, cseq);
+    view_t *g = NULL;
+    view_t *v = view_find(tbp0, psm, tw, th, baked, cbp, csa, cpsm, cseq, &g);
     view_t4baked = 0;
     if (v) {
         if (v->state == 4) { view_t4baked = 1; return NULL; }
@@ -1082,6 +1355,23 @@ static view_t *view_get(uint32_t tbp0, unsigned psm, unsigned tw, unsigned th, i
     }
     if (!baked && !v) DT_EACH(i)                             /* DT binding by block address (any PSM/size) */
         if (views[i].tbp0 == tbp0) { S.hits++; return &views[i]; }
+    if (g && !v) {   /* a ghost of this texture on its upload (TBP0 = the upload's DBP): the view built below, if the
+                      * record selection gives what the ghost holds */
+        const upl_t *U = &upl[g->upl];
+        const pvtx_rec_t *R = NULL;
+        const int rc = view_pick(U, 1, psm, tw, th, baked, cbp, csa, cpsm, &R);
+        if (rc == (g->state == 4 ? -3 : 0) && (rc || (R == &U->r0[U->vk] && U->vram))) {
+            const int k = view_valloc();
+            if (k < 0) { warn_once(13, "view table full"); return NULL; }
+            if (k != g->vidx) { vh_unlink(g); ul_unlink(g); g->vidx = (uint16_t)k; vh_link(g); ul_link(g); }
+            g->ghost = 0; g->cbp = (uint16_t)cbp; g->csa = (uint8_t)csa; g->cpsm = (uint8_t)cpsm; g->cseq = cseq;
+            g->last_used = frame_no;
+            if (rc) { view_t4baked = 1; return NULL; }
+            g->fmt = R->fmt & ~PVTX_FMT_NS; g->alpha = (R->flags & PVTX_FL_KIND) != 0;   /* as loaded (a palette bind rewrites them) */
+            TS.tex_hit++;
+            return g;
+        }
+    }
     int ui = -1; uint32_t px = 0, py = 0;
     for (int i = us_at(tbp0); i >= 0; ) {                    /* the only live upload holding TBP0 */
         uint32_t ofs = tbp0 - upl[i].dbp;
@@ -1095,17 +1385,11 @@ static view_t *view_get(uint32_t tbp0, unsigned psm, unsigned tw, unsigned th, i
     }
     if (ui < 0) return NULL;
     if (!v) {
-        if (nviews < VIEW_MAX) v = &views[nviews++];
-        else v = vfm_first();
-        if (!v) {   /* table full: recycle the least recently used converted view whose frame retired */
-            uint32_t r = retired(); view_t *best = NULL;
-            for (int i = 0; i < nviews; i++) { view_t *c = &views[i]; if (!c->dt && !c->pinned && c->last_used <= r && (!best || c->last_used < best->last_used)) best = c; }
-            if (best) { view_free(best); v = best; }
-        }
-        if (!v) { warn_once(13, "view table full"); return NULL; }
-        vfm_put(v, 0);
-        if (++view_live > view_peak) view_peak = view_live;
+        const int k = view_valloc();
+        if (k < 0) { warn_once(13, "view table full"); return NULL; }
+        v = view_palloc();
         ZCLEAR(v);
+        v->vidx = (uint16_t)k;
         v->upl = ui; v->px = px; v->py = py; v->psm = psm; v->tw = tw; v->th = th; v->tbp0 = tbp0; v->w = 1u << tw; v->h = 1u << th;
         v->baked = baked; v->cbp = cbp; v->csa = csa; v->cpsm = cpsm; v->cseq = cseq;
         view_link(v);
@@ -1127,11 +1411,13 @@ int dc_gs_pvr_bind_dt_uv(uint32_t tbp0, uint32_t blocks, const dc_tex *t, float 
     VU_SCLOSE();
     dc_gs_pvr_unbind(tbp0);
     view_t *v = NULL;
-    v = vfm_first();
-    if (!v) { if (nviews >= VIEW_MAX) return -1; v = &views[nviews++]; }
-    vfm_put(v, 0);
+    int k = vfm_first();
+    if (k < 0) { if (nviews >= VIEW_MAX) return -1; k = nviews++; }
+    vfm_put((unsigned)k, 0);
     if (++view_live > view_peak) view_peak = view_live;
+    v = view_palloc();
     ZCLEAR(v);
+    v->vidx = (uint16_t)k;
     v->upl = -1; v->tbp0 = tbp0; v->blocks = blocks ? blocks : 1; v->dt = t; v->w = t->w; v->h = t->h; v->state = 1;
     v->vram = t->vram; v->alpha = ((t->pvr_type >> 27) & 7) != 1;
     if (us > 0.0f && vs > 0.0f) { v->dus = us; v->dvs = vs; }
@@ -1141,7 +1427,7 @@ int dc_gs_pvr_bind_dt_uv(uint32_t tbp0, uint32_t blocks, const dc_tex *t, float 
 }
 void dc_gs_pvr_unbind(uint32_t tbp0) {
     VU_SCLOSE();
-    DT_EACH(i) if (views[i].tbp0 == tbp0) { view_live--; view_unindex(&views[i]); memset(&views[i], 0, sizeof views[i]); views[i].upl = -1; vfm_put(&views[i], 1); }
+    DT_EACH(i) if (views[i].tbp0 == tbp0) { view_live--; view_unindex(&views[i]); vfm_put(views[i].vidx, 1); view_pfree(&views[i]); }
     dirty = 1;
 }
 
@@ -1167,6 +1453,11 @@ typedef struct {
  * flat quad, cov_bad = anything else drawn (sprites; other primitives show up as extra entries at the seal) */
 typedef struct { int8_t tgt, src, dst; uint8_t tr_seen, pt_seen, to_fb, drop, cov_bad, bg_kind, sent; int order; uint32_t clr_n, bg_n, clr_col; float cov_x; } scn_t;   /* sent: at the TA already (streamed) */
 static tgt_t tg[TGT_MAX];
+/* tgr0 / tgr1: tgt_range of every used target (unused: empty), for the two range tests each IMAGE upload makes over the
+ * table (b190p Dragon Road: 0.47 ms per frame walking the 92-byte entries); recomputed after used / fbp / fbw / psm /
+ * gh of a target changed (tgt_get, tgt_geometry, build_full: every store to them sets tgr_chg) */
+static uint32_t tgr0[TGT_MAX], tgr1[TGT_MAX];
+static uint8_t tgr_chg = 1;
 static scn_t scn[SCN_MAX];
 static int nscn, seal_ctr, draw_ctr;
 static ta_seg_t segs[SEG_MAX];
@@ -1195,7 +1486,7 @@ static void tgt_geometry(tgt_t *T) {
         float sw = gs.disp_w ? gs.disp_w : T->fbw * 64, sh = gs.disp_h ? gs.disp_h : 448;
         T->sx = 640.0f / sw; T->sy = 480.0f / sh; T->pw = 640; T->ph = 480;
         if (!T->gw) T->gw = (uint16_t)sw;
-        if (!T->gh) T->gh = (uint16_t)sh;
+        if (!T->gh) { T->gh = (uint16_t)sh; tgr_chg = 1; }
     } else {
         T->sx = T->sy = 1.0f;
         T->pw = T->gw > 640 ? 640 : T->gw; T->ph = T->gh > 480 ? 480 : T->gh;
@@ -1216,7 +1507,7 @@ static int tgt_get(uint32_t fbp, uint32_t fbw, uint32_t psm) {
     }
     if (fi >= 0) {
         tgt_t *T = &tg[fi];
-        if (T->fbw != fbw || T->psm != psm) { T->fbw = fbw; T->psm = psm; if (!T->screen) T->gw = fbw * 64; }
+        if (T->fbw != fbw || T->psm != psm) { T->fbw = fbw; T->psm = psm; tgr_chg = 1; if (!T->screen) T->gw = fbw * 64; }
         return fi;
     }
     if (fi == -1) {   /* table full: reuse the target not drawn for the longest time */
@@ -1229,7 +1520,7 @@ static int tgt_get(uint32_t fbp, uint32_t fbw, uint32_t psm) {
     int i = -2 - fi;
     tgt_t *T = &tg[i];
     memset(T, 0, sizeof *T);
-    T->used = 1; T->fbp = fbp; T->fbw = fbw; T->psm = psm; T->latest = -1; T->open = -1;
+    T->used = 1; T->fbp = fbp; T->fbw = fbw; T->psm = psm; T->latest = -1; T->open = -1; tgr_chg = 1;
     T->screen = fbw * 64 >= 512 || fbp == gs.disp_fbp || fbp == gs.last_fbp[0] || fbp == gs.last_fbp[1];
     T->gw = T->screen ? 0 : fbw * 64;
     return i;
@@ -1273,22 +1564,27 @@ static void tgt_range(const tgt_t *T, uint32_t *b0, uint32_t *b1) {
     const uint32_t rows = T->psm == 2 || T->psm == 10 ? (h + 63) >> 6 : (h + 31) >> 5;
     *b0 = T->fbp * 32u; *b1 = *b0 + T->fbw * rows * 32u;
 }
+static __attribute__((noinline)) void tgr_update(void) {
+    for (int i = 0; i < TGT_MAX; i++) if (tg[i].used) tgt_range(&tg[i], &tgr0[i], &tgr1[i]); else tgr0[i] = tgr1[i] = 0;
+    tgr_chg = 0;
+}
 static void tgt_invalidate_range(uint32_t b0, uint32_t b1) {
+    if (__builtin_expect(tgr_chg, 0)) tgr_update();
     for (int i = 0; i < TGT_MAX; i++) {
+        if (!(b0 < tgr1[i] && tgr0[i] < b1)) continue;   /* the range test first: same targets pass both */
         tgt_t *T = &tg[i];
         const int live = T->latest >= 0 || T->flat;
         if (!T->used || !(T->gpend || live)) continue;
-        uint32_t t0, t1; tgt_range(T, &t0, &t1);
-        if (!(b0 < t1 && t0 < b1)) continue;
         T->gpend = 0;
         if (live) { T->latest = -1; T->flat = 0; }
     }
 }
 static int tgt_overlaps_range(uint32_t b0, uint32_t b1) {   /* 1: tgt_invalidate_range(b0, b1) would change a target */
+    if (__builtin_expect(tgr_chg, 0)) tgr_update();
     for (int i = 0; i < TGT_MAX; i++) {
+        if (!(b0 < tgr1[i] && tgr0[i] < b1)) continue;
         if (!tg[i].used || (!tg[i].gpend && tg[i].latest < 0 && !tg[i].flat)) continue;
-        uint32_t t0, t1; tgt_range(&tg[i], &t0, &t1);
-        if (b0 < t1 && t0 < b1) return 1;
+        return 1;
     }
     return 0;
 }
@@ -1301,11 +1597,12 @@ static const uint8_t blk16yx[32] = { 0x00,0x10,0x01,0x11,0x20,0x30,0x21,0x31,0x0
                                      0x40,0x50,0x41,0x51,0x60,0x70,0x61,0x71,0x42,0x52,0x43,0x53,0x62,0x72,0x63,0x73 };
 /* Target whose pages contain tbp0 (with valid or pending content); pixel offset of tbp0 in the target. */
 static int tgt_lookup_tex_any(uint32_t tbp0, uint32_t *ox, uint32_t *oy, int pend) {
+    if (__builtin_expect(tgr_chg, 0)) tgr_update();
     for (int i = 0; i < TGT_MAX; i++) {
+        const uint32_t b0 = tgr0[i];                     /* the cached tgt_range first (unused: empty), as the uploads' tests */
+        if (tbp0 < b0 || tbp0 >= tgr1[i]) continue;
         tgt_t *T = &tg[i];
         if (!T->used || (pend ? !T->gpend : (T->latest < 0 && T->open < 0 && !T->flat))) continue;
-        uint32_t b0, b1; tgt_range(T, &b0, &b1);
-        if (tbp0 < b0 || tbp0 >= b1) continue;
         uint32_t off = tbp0 - b0, page = off / 32, blk = off % 32;
         int c16 = T->psm == 2 || T->psm == 10;
         uint32_t yx = c16 ? blk16yx[blk] : blk32yx[blk], bx = yx & 15, by = yx >> 4;
@@ -1561,6 +1858,20 @@ static pvr_ptr_t blob_get(void) {
     return blob_tex;
 }
 
+/* Header memo: the last part of build_full (alpha test -> list, blend, 2D order promotion, the compiled polygon header,
+ * the user clip) is a function of the words of bmk_t alone: register fields, the texture the first part bound (address,
+ * format, size, alpha class) and the target's scale / size / open-scene flags. The first part always runs (target,
+ * graphics policy, view_get / pal_bind with their counters, stamps and evictions); a state whose words equal an
+ * entry's takes that entry's outputs instead of computing them, and counts what the computation counts. Not for
+ * render-target textures, the shadow blob, DT bindings or a PT-locked state. 32 entries, direct mapped. */
+#define BME_N 32
+typedef struct { uint32_t w[14]; } bmk_t;
+typedef struct {
+    bmk_t k;
+    pvr_poly_hdr_t hdr; uint32_t clip[8]; float sc[4]; uint32_t avmin, fixalpha;
+    uint8_t ok, list, use_fix, force_a, promoted, clip_en, ptst;   /* ptst: 1 alpha test -> OP counted, 2 PT kept */
+} bme_t;
+static bme_t bme[BME_N];
 static void build_full(void);
 static void build_state(void) {
     if (dirty == 2 && bm.ok && bm.epoch == bs_epoch && !pt_lock) {
@@ -1602,7 +1913,7 @@ static void build_full(void) {
     if (!T->screen) {   /* offscreen extent = largest scissor seen (GS has no explicit target height) */
         uint32_t gw = (uint32_t)x1 > fbw * 64u ? fbw * 64u : (uint32_t)x1, gh = (uint32_t)y1;
         if (gw > T->gw && T->latest < 0 && T->open < 0) T->gw = gw;
-        if (gh > T->gh) T->gh = gh;
+        if (gh > T->gh) { T->gh = gh; tgr_chg = 1; }
     }
     tgt_geometry(T);
     const int gk = gfx_class(T, tme, t0, (unsigned)(gs.prim & 7));
@@ -1707,6 +2018,32 @@ static void build_full(void) {
     uint64_t fbmsk = fr >> 32;
     int rgb_masked = (fbmsk & 0xFFFFFF) == 0xFFFFFF;
     int pt = 0;
+    bme_t *E = NULL;
+    bmk_t K;
+    unsigned ptst = 0;
+    if (gk == GK_KEEP && !TT && !(V && V->dt) && !pt_lock) {   /* header memo (bme) */
+        const unsigned tx = cur.textured ? 1u | tcc << 1 | tfx << 2 | (unsigned)(tex_alpha != 0) << 4 | tex_lv << 5 |
+                                           (unsigned)((gs.tex1[c] >> 5) & 1) << 7 | (unsigned)(gs.clamp[c] & 15) << 8 : 0;
+        const unsigned pd = !cur.ztest && T->open >= 0 ? 1u | (unsigned)(scn[T->open].tr_seen != 0) << 1 | (unsigned)(scn[T->open].pt_seen != 0) << 2 : 0;
+        K.w[0] = (uint32_t)te; K.w[1] = (uint32_t)(te >> 32); K.w[2] = (uint32_t)fbmsk;
+        K.w[3] = (uint32_t)gs.alpha[c]; K.w[4] = (uint32_t)(gs.alpha[c] >> 32); K.w[5] = (uint32_t)sc; K.w[6] = (uint32_t)(sc >> 32);
+        K.w[7] = (uint32_t)(uintptr_t)tex_ptr; K.w[8] = tex_fmt; K.w[9] = tex_w | tex_h << 16;
+        K.w[10] = (unsigned)fge | (unsigned)abe << 1 | (unsigned)((zb >> 32) & 1) << 2 | tx << 3 | pd << 15;
+        memcpy(&K.w[11], &T->sx, 4); memcpy(&K.w[12], &T->sy, 4); K.w[13] = T->pw | (uint32_t)T->ph << 16;
+        const uint32_t h = K.w[7] ^ K.w[0] ^ K.w[3] ^ K.w[10] ^ K.w[5];
+        E = &bme[(h ^ h >> 5 ^ h >> 11 ^ h >> 19) & (BME_N - 1)];
+        if (E->ok && !memcmp(&E->k, &K, sizeof K)) {
+            if (E->ptst == 1) S.pt_op++; else if (E->ptst == 2) S.pt_keep++;
+            cur.avmin = E->avmin; cur.force_a = E->force_a; cur.promoted = E->promoted; cur.list = E->list;
+            cur.use_fix = E->use_fix; cur.fixalpha = E->fixalpha; cur.fge = fge; cur.clip_en = E->clip_en;
+            cur.scx0 = E->sc[0]; cur.scy0 = E->sc[1]; cur.scx1 = E->sc[2]; cur.scy1 = E->sc[3];
+            if (E->clip_en) memcpy(cur.clip, E->clip, sizeof cur.clip);
+            cur.hdr = E->hdr;
+            if (cur.promoted) S.promoted++;
+            fk_build();
+            return;
+        }
+    }
     if (ate && !abe && (atst == 5 || atst == 6 || atst == 7)) {
         pt = 1;
         /* an alpha test that cannot fail draws like no test: OP list (no PT sort / test on the PVR; streamable). GS
@@ -1722,7 +2059,7 @@ static void build_full(void) {
             if (tfx == 0) { if (tmin) vmin = (need * 128 + tmin - 1) / tmin; }
             else if (tmin >= need) vmin = 0;
         } else vmin = need;
-        if (vmin <= 255 && !pt_lock) { pt = 0; cur.avmin = vmin; S.pt_op++; } else S.pt_keep++;
+        if (vmin <= 255 && !pt_lock) { pt = 0; cur.avmin = vmin; S.pt_op++; ptst = 1; } else { S.pt_keep++; ptst = 2; }
     }
     else if (ate && atst >= 2 && atst <= 4) warn_once(17, "alpha test LESS/LEQUAL/EQUAL ignored");
     if (rgb_masked) { list = TA_TR; src = PVR_BLEND_ZERO; dst = PVR_BLEND_ONE; }
@@ -1780,6 +2117,13 @@ static void build_full(void) {
     pvr_poly_compile(&cur.hdr, &cx);
     if (cur.textured && V && V->dt) fDtSetTAParameters(&cur.hdr, (const fDtHeader *)V->dt->hdr_copy, V->vram);
     if (cur.promoted) S.promoted++;
+    if (E) {
+        E->k = K; E->hdr = cur.hdr; E->avmin = cur.avmin; E->fixalpha = cur.fixalpha;
+        E->sc[0] = cur.scx0; E->sc[1] = cur.scy0; E->sc[2] = cur.scx1; E->sc[3] = cur.scy1;
+        if (cur.clip_en) memcpy(E->clip, cur.clip, sizeof E->clip);
+        E->list = (uint8_t)cur.list; E->use_fix = (uint8_t)cur.use_fix; E->force_a = (uint8_t)cur.force_a;
+        E->promoted = (uint8_t)cur.promoted; E->clip_en = (uint8_t)cur.clip_en; E->ptst = (uint8_t)ptst; E->ok = 1;
+    }
     fk_build();
 }
 
@@ -2011,22 +2355,33 @@ static void gs_write(unsigned reg, uint64_t v) {
     default: break;   /* TEXFLUSH, TEXA/DTHE/COLCLAMP/PABE/FBA, SIGNAL/FINISH/LABEL, MIPTBP: no PVR equivalent */
     }
 }
-/* A+D writes gs_write would ignore: a state register (SETR only) rewritten with its value, or a register with no case.
- * gw_reg[r]: 1 + index of the 64-bit gs word SETR keeps for r, GW_NOP: no case, 0: gs_write. */
+/* A+D writes straight into the register block: the registers whose gs_write case is one 64-bit store of the value.
+ * gw_reg[r]: 1 + index of the 64-bit gs word of r, for a draw-state register (SETR: a new value sets dirty and clears
+ * pt_lock, the same value changes nothing); the same | GW_PLAIN for a register gs_write only stores (TEXA, BITBLTBUF,
+ * TRXPOS, TRXREG: no dirty); GW_NOP: no case in gs_write; 0: gs_write (PRIM, vertex registers, TEX2, PRMODE*, FOGCOL,
+ * TRXDIR, HWREG: masks, kicks, transfers). */
 #define GW_NOP 0xFF
+#define GW_PLAIN 0x80
 #define GW(r, f) [r] = offsetof(__typeof__(gs), f) / 8 + 1
+#define GWP(r, f) [r] = (offsetof(__typeof__(gs), f) / 8 + 1) | GW_PLAIN
 static const uint8_t gw_reg[256] = {
     GW(0x06, tex0[0]), GW(0x07, tex0[1]), GW(0x08, clamp[0]), GW(0x09, clamp[1]), GW(0x14, tex1[0]), GW(0x15, tex1[1]),
     GW(0x18, xyoff[0]), GW(0x19, xyoff[1]), GW(0x40, scissor[0]), GW(0x41, scissor[1]), GW(0x42, alpha[0]), GW(0x43, alpha[1]),
     GW(0x47, test[0]), GW(0x48, test[1]), GW(0x4C, frame[0]), GW(0x4D, frame[1]), GW(0x4E, zbuf[0]), GW(0x4F, zbuf[1]),
+    GWP(0x3B, texa), GWP(0x50, bitbltbuf), GWP(0x51, trxpos), GWP(0x52, trxreg),
     [0x0B] = GW_NOP, [0x0E] = GW_NOP, [0x0F] = GW_NOP, [0x10 ... 0x13] = GW_NOP, [0x1C ... 0x3A] = GW_NOP, [0x3C] = GW_NOP,
     [0x3E ... 0x3F] = GW_NOP, [0x44 ... 0x46] = GW_NOP, [0x49 ... 0x4B] = GW_NOP, [0x55 ... 0xFF] = GW_NOP,
 };
 #undef GW
-static inline void gs_write_ad(unsigned reg, uint64_t v) {   /* gs_write, minus the calls that would change nothing */
+#undef GWP
+_Static_assert(offsetof(__typeof__(gs), trxreg) / 8 + 1 < GW_PLAIN, "gw_reg index");
+static inline void gs_write_ad(unsigned reg, uint64_t v) {   /* = gs_write(reg, v) */
     const unsigned g = gw_reg[reg];
-    if (g == GW_NOP || (g && ((const uint64_t *)&gs)[g - 1] == v)) return;
-    gs_write(reg, v);
+    if (g == GW_NOP) return;
+    if (!g) { gs_write(reg, v); return; }
+    uint64_t *const w = &((uint64_t *)&gs)[(g & (GW_PLAIN - 1)) - 1];
+    if (g & GW_PLAIN) { *w = v; return; }
+    if (*w != v) { *w = v; dirty = 1; pt_lock = 0; }   /* SETR */
 }
 
 /* ---------------- GIF parser ---------------- */
@@ -2373,6 +2728,7 @@ int gs_pvr_vu_off(const uint32_t *tag) {
     const uint32_t n = tag[0] & 0x7FFF, w1 = tag[1], ty = (w1 >> 15) & 7;
     if (gif.left || n < 3 || !((tag[0] >> 15) & 1) || ((w1 >> 26) & 3) || (w1 >> 28) != 3 || (tag[2] & 0xFFF) != 0x412
         || !((w1 >> 14) & 1) || (ty != 4 && ty != 5)) return 0;
+    vb_gate = 0;
     gs_write(0x00, (w1 >> 15) & 0x7FF);             /* the tag's PRIM (PRE) */
     if (dirty) { strip_end(); build_state(); }      /* the first vertex_kick */
     if (cur.ok) return 0;
@@ -2398,6 +2754,8 @@ int gs_pvr_vu_window(const uint32_t *tag, float *r) {
     r[2] = y0 - 2.0f; r[3] = y0 + (float)T->ph / T->sy + 2.0f;
     return 1;
 }
+/* the word for the state as it is now (after begin's / next's own list_ready, which may have flushed the batch) */
+#define VB_GATE_NOW(l) (dirty || gif.left || !cur.ok ? 0u : 1u | (cur_seg >= 0 && seg_scn[cur_seg] == tg[cur.tgt].open && lserial[l] == cur.serial ? 2u : 0u))
 int gs_pvr_vu_begin(const uint32_t *tag, dc_vu1_ta_t *k) {
     const uint32_t n = tag[0] & 0x7FFF, w1 = tag[1];
 #ifdef GS_PVR_PROFILE
@@ -2405,6 +2763,7 @@ int gs_pvr_vu_begin(const uint32_t *tag, dc_vu1_ta_t *k) {
 #endif
     /* one tag (EOP), PACKED, NREG 3 = ST RGBAQ XYZF2, PRE, triangle strip (or fan), >= 3 vertices; the parser between tags */
     const int fan = ((w1 >> 15) & 7) == 5;
+    vb_gate = 0;
     if (gif.left || n < 3 || !((tag[0] >> 15) & 1) || ((w1 >> 26) & 3) || (w1 >> 28) != 3 || (tag[2] & 0xFFF) != 0x412
         || !((w1 >> 14) & 1) || (((w1 >> 15) & 7) != 4 && !fan)) { VSC(r_tag); return 0; }
     const uint32_t room = fan ? 3 * n + 16 : 2 * n + 16;   /* entries: strip <= 1.5 n + 2, fan 3 (n - 2); header */
@@ -2444,6 +2803,7 @@ int gs_pvr_vu_begin(const uint32_t *tag, dc_vu1_ta_t *k) {
     if (vb.npos) { vb.qlo = k->qlo; vb.zlo = k->zlo; vb.qhi = k->qhi; vb.zhi = k->zhi; }
     vb.drawn = k->ndraw != 0;
     vb.t0 = tag[0] & ~0x7FFFu; vb.t1 = w1; vb.t2 = tag[2]; vb.t3 = tag[3];
+    vb_gate = VB_GATE_NOW(l);
     return 1;
 }
 /* The next packet of a VU1 batch (fans, or strips with the same tag), after begin (or next) returned 1 and before end:
@@ -2466,7 +2826,37 @@ int gs_pvr_vu_begin(const uint32_t *tag, dc_vu1_ta_t *k) {
  * changes nothing the parser keeps.  end's gif / n stay those of the last joined packet WITH vertices (registers and
  * history come from it; the kernel may as well skip the call for n = 0).  n = 1, 2 (not produced by the clipper): 0.
  * Fans: what follows. */
+static __attribute__((noinline)) int vu_next_full(const uint32_t *tag, dc_vu1_ta_t *k);
+/* With vb_gate set the tests on dirty / gif.left / cur.ok / vb.on (and, strips, the header-in-segment test) are known:
+ * the join in the full function's order (commit, depth-fit merge, the previous strip's EOL) when neither list_ready
+ * nor ta_grow would run and the unused chunks cover the room; anything else, from the same state, the full function. */
 int gs_pvr_vu_next(const uint32_t *tag, dc_vu1_ta_t *k) {
+    const uint32_t t0 = tag[0], n = t0 & 0x7FFF, g = vb_gate;
+    if (g && n >= 3 && !((t0 ^ vb.t0) & ~0x7FFFu) && tag[1] == vb.t1 && tag[2] == vb.t2 && tag[3] == vb.t3 && k->amin >= cur.avmin) {
+        const int l = cur.list, fan = vb.fan;
+        uint32_t *const d = k->d;
+        if (ta_free_chunks() * TA_CHUNK >= (fan ? 3 * n + 16 : 2 * n + 16)
+            && (fan ? vb.drawn || !k->ndraw : g == 3 && d != ta_we[l])) {
+            ta_commit(l, (uint32_t)((uintptr_t)d - (uintptr_t)ta_wp[l]) >> 5);   /* ta_wp[l] = d */
+            if (k->npos) {
+                if (vb.npos && !(k->qlo < vb.qlo) && !(k->qhi > vb.qhi)) {
+                    k->qlo = vb.qlo; k->zlo = vb.zlo; k->qhi = vb.qhi; k->zhi = vb.zhi;
+                } else {
+                    const float q0 = k->qlo, z0 = k->zlo, q1 = k->qhi, z1 = k->zhi;
+                    int ok = vb.npos ? vu_zmerge(k, 1, vb.qlo, vb.zlo, vb.qhi, vb.zhi) : vu_zmerge(k, zc.n, zc.qlo, zc.zlo, zc.qhi, zc.zhi);
+                    if (!ok) { k->qlo = q0; k->zlo = z0; k->qhi = q1; k->zhi = z1; VSC(n_ref); return 0; }
+                    vb.npos = 1; vb.qlo = k->qlo; vb.zlo = k->zlo; vb.qhi = k->qhi; vb.zhi = k->zhi;
+                }
+            }
+            if (!fan && k->pre == 3 && k->last) k->last[0] = PVR_CMD_VERTEX_EOL;
+            k->dend = ta_we[l];
+            vb.nv += n; VSC(n_ok);
+            return 1;
+        }
+    }
+    return vu_next_full(tag, k);
+}
+static __attribute__((noinline)) int vu_next_full(const uint32_t *tag, dc_vu1_ta_t *k) {
     const uint32_t n = tag[0] & 0x7FFF;
     if (!n && vb.on) { VSC(n_ok); return 1; }   /* NLOOP 0: the parser skips the tag */
     if (!vb.on || n < 3 || (tag[0] & ~0x7FFFu) != vb.t0 || tag[1] != vb.t1 || tag[2] != vb.t2 || tag[3] != vb.t3
@@ -2495,6 +2885,38 @@ int gs_pvr_vu_next(const uint32_t *tag, dc_vu1_ta_t *k) {
     }
     k->d = ta_wp[l]; k->dend = ta_we[l];
     vb.nv += n; VSC(n_ok);
+    vb_gate = VB_GATE_NOW(l);
+    return 1;
+}
+/* dc_vu1_ta.h "Fused strip packets": next's checks that need no scan, with the header in place and the packet inside
+ * the current chunk (so next would neither call list_ready nor ta_grow, and d is where its entries go) */
+uint32_t *gs_pvr_vu_fuse(const uint32_t *tag, dc_vu1_ta_t *k) {
+    const uint32_t n = tag[0] & 0x7FFF;
+    if (vb.fan || n < 3 || (tag[0] & ~0x7FFFu) != vb.t0 || tag[1] != vb.t1 || tag[2] != vb.t2 || tag[3] != vb.t3 || !fk.mode) return NULL;
+    const int l = cur.list;
+    if (vb_gate != 3 && (!vb.on || dirty || gif.left || !cur.ok   /* vb_gate 3: these four are known */
+                         || !(cur_seg >= 0 && seg_scn[cur_seg] == tg[cur.tgt].open && lserial[l] == cur.serial))) return NULL;
+    ta_commit(l, (uint32_t)((uintptr_t)k->d - (uintptr_t)ta_wp[l]) >> 5);   /* as next: the batch's entries so far */
+    k->d = ta_wp[l];
+    const uint32_t room = 2 * n + 16;
+    if (ta_free_chunks() * TA_CHUNK < room)
+        for (int i = 0; i < TA_NLISTS; i++) if (!ta_avail(i, room)) return NULL;
+    if (ta_room(l) < n) return NULL;
+    return ta_wp[l];
+}
+int gs_pvr_vu_fuse_done(dc_vu1_ta_t *k, uint32_t n) {
+    if (k->amin < cur.avmin) return 0;              /* avmin 0: none */
+    if (k->npos) {                                  /* as next */
+        if (vb.npos && !(k->qlo < vb.qlo) && !(k->qhi > vb.qhi)) {
+            k->qlo = vb.qlo; k->zlo = vb.zlo; k->qhi = vb.qhi; k->zhi = vb.zhi;
+        } else {
+            int ok = vb.npos ? vu_zmerge(k, 1, vb.qlo, vb.zlo, vb.qhi, vb.zhi) : vu_zmerge(k, zc.n, zc.qlo, zc.zlo, zc.qhi, zc.zhi);
+            if (!ok) return 0;
+            vb.npos = 1; vb.qlo = k->qlo; vb.zlo = k->zlo; vb.qhi = k->qhi; vb.zhi = k->zhi;
+        }
+    }
+    if (k->pre == 3 && k->last) k->last[0] = PVR_CMD_VERTEX_EOL;   /* the tag's prim_reset: the previous packet's strip */
+    vb.nv += n; VSC(n_ok); VSC(n_fuse);
     return 1;
 }
 uint32_t *gs_pvr_vu_grow(dc_vu1_ta_t *k) {
@@ -2529,6 +2951,7 @@ static void __attribute__((noinline)) vu_fan_end(dc_vu1_ta_t *k, const uint32_t 
 }
 void gs_pvr_vu_end(dc_vu1_ta_t *k, const uint32_t *gif, uint32_t n) {
     const int l = cur.list;
+    vb_gate = 0;
     ta_commit(l, (uint32_t)(k->d - ta_wp[l]) / 8);
     if (k->fan) vu_fan_end(k, gif, n, l); else
     {
@@ -2575,8 +2998,79 @@ static void gif_list(unsigned reg, uint64_t w) {
  * the field reads 0 (the loading screen sent ~60 packets per frame).
  * The parser position (gif.left, gif.ri) stays in locals for the whole call, written back at the end: no handler reads
  * it (gs_pvr_vu_* read gif.left, only from the VU1 kernels, never from inside a GS write). */
+static void gif_layout(uint64_t t1, uint32_t flg, uint32_t nreg) {   /* a tag with another register layout than the last */
+    gif.flg = (uint8_t)flg; gif.nreg = (uint8_t)nreg; gif.regs = t1; gif.fast = 0;
+    { uint32_t lo = (uint32_t)t1, hi = (uint32_t)(t1 >> 32); for (unsigned k = 0; k < nreg; k++) gif.rid[k] = (k < 8 ? lo >> (4 * k) : hi >> (4 * (k - 8))) & 15; }
+    if (flg == 0 && nreg >= 2 && nreg <= 4) {
+        unsigned last = gif.rid[nreg - 1], ok = last == 4 || last == 5;
+        for (unsigned k = 0; k + 1 < nreg; k++) { unsigned r = gif.rid[k]; if (!(r == 1 || r == 2 || r == 3 || r == 0xA)) ok = 0; }
+        gif.fast = ok;   /* fast-path layout key: register ids before XYZ, NREG, XYZF */
+        gif.key = (uint32_t)(t1 & ((1u << (4 * (nreg - 1))) - 1)) | (nreg << 12) | ((last == 4) << 16);
+    }
+}
+static __attribute__((noinline)) void gif_stream_full(const uint64_t *p, uint32_t qwc);
+/* Front door: the state / upload packets (per material: an A+D tag with its registers, an IMAGE tag, its data in the
+ * same or the next packet) without the parser's frame (vertex fast paths: ~20 saved registers per call).  Each step
+ * does what the parser does there:
+ *  - the rest of an IMAGE tag's data at the start of the packet: the parser's FLG 2 branch (xfer_feed, left);
+ *  - an A+D-only tag whole inside the packet: the parser's A+D branch (PRE's PRIM write, the register writes, layout
+ *    of the previous tag kept);
+ *  - an IMAGE tag: the tag's layout update, then the data in the packet to xfer_feed in one piece (none: no call), the
+ *    rest left for the next packet.
+ * ri is 0 after a tag (set at the tag, advanced by neither kind) and untouched by IMAGE data.  Anything else (another
+ * kind of tag, NLOOP 0, an A+D tag ending beyond the packet, a packet starting inside a PACKED / REGLIST tag) goes to
+ * the parser with the rest of the packet, from the state the parser would have there.
+ * gif_front_ok: the packet starts with one of the three (a vertex packet pays these few tests, no frame). */
+static inline int gif_front_ok(const uint64_t *p, uint32_t qwc) {
+    if (gif.left) return gif.flg == 2;
+    const uint32_t t0h = ((const uint32_t *)p)[1], nloop = ((const uint32_t *)p)[0] & 0x7FFF, flg = (t0h >> 26) & 3;
+    if (!nloop) return 0;
+    return flg == 2 || (flg == 0 && (t0h >> 28) == 1 && (((const uint32_t *)p)[2] & 15) == 0xE && nloop < qwc);
+}
+static __attribute__((noinline)) void gif_front(const uint64_t *p, uint32_t qwc) {
+#ifdef GS_PVR_PROFILE
+    const uint64_t tp0 = DC_STAT_NS();
+#endif
+    if (gif.left && gif.flg == 2 && qwc) {
+        const uint32_t left = gif.left, n = left < qwc ? left : qwc;
+        xfer_feed(p, n * 16);
+        p += 2 * n; qwc -= n; gif.left = left - n;
+    }
+    if (!gif.left && qwc) {
+        const uint32_t q0 = qwc;
+        do {
+            const uint32_t t0l = ((const uint32_t *)p)[0], t0h = ((const uint32_t *)p)[1], nloop = t0l & 0x7FFF;
+            const uint32_t flg = (t0h >> 26) & 3;
+            if (!nloop) break;
+            if (flg == 0 && (t0h >> 28) == 1 && (((const uint32_t *)p)[2] & 15) == 0xE) {
+                if (nloop >= qwc) break;
+                if ((t0h >> 14) & 1) gif_prim((t0h >> 15) & 0x7FF);
+                p += 2;
+                for (const uint64_t *e = p + 2 * nloop; p != e; p += 2) gs_write_ad(((const uint32_t *)p)[2] & 0xFF, p[0]);
+                qwc -= nloop + 1;
+            } else if (flg == 2) {
+                const uint64_t t1 = p[1];
+                uint32_t nreg = t0h >> 28;
+                if (!nreg) nreg = 16;
+                if (t1 != gif.regs || flg != gif.flg || nreg != gif.nreg) gif_layout(t1, flg, nreg);
+                const uint32_t n = nloop < qwc - 1 ? nloop : qwc - 1;
+                if (n) xfer_feed(p + 2, n * 16);
+                p += 2 * (n + 1); qwc -= n + 1;
+                gif.left = nloop - n;                    /* > 0: the packet ends here */
+            } else break;
+        } while (qwc);
+        if (qwc != q0) gif.ri = 0;
+    }
+#ifdef GS_PVR_PROFILE
+    S.build_ns += timer_ns_gettime64() - tp0;
+#endif
+    if (qwc) gif_stream_full(p, qwc);
+}
 void dc_gs_gif_stream(const uint64_t *p, uint32_t qwc) {
     VU_SCLOSE();
+    if (qwc && gif_front_ok(p, qwc)) gif_front(p, qwc); else gif_stream_full(p, qwc);
+}
+static __attribute__((noinline)) void gif_stream_full(const uint64_t *p, uint32_t qwc) {
 #ifdef GS_PVR_PROFILE
     uint64_t t0 = DC_STAT_NS();
 #endif
@@ -2603,16 +3097,7 @@ void dc_gs_gif_stream(const uint64_t *p, uint32_t qwc) {
                 }
                 continue;
             }
-            if (t1 != gif.regs || flg != gif.flg || nreg != gif.nreg) {   /* register layout of the previous tag: kept */
-                gif.flg = (uint8_t)flg; gif.nreg = (uint8_t)nreg; gif.regs = t1; gif.fast = 0;
-                { uint32_t lo = (uint32_t)t1, hi = (uint32_t)(t1 >> 32); for (unsigned k = 0; k < nreg; k++) gif.rid[k] = (k < 8 ? lo >> (4 * k) : hi >> (4 * (k - 8))) & 15; }
-                if (flg == 0 && nreg >= 2 && nreg <= 4) {
-                    unsigned last = gif.rid[nreg - 1], ok = last == 4 || last == 5;
-                    for (unsigned k = 0; k + 1 < nreg; k++) { unsigned r = gif.rid[k]; if (!(r == 1 || r == 2 || r == 3 || r == 0xA)) ok = 0; }
-                    gif.fast = ok;   /* fast-path layout key: register ids before XYZ, NREG, XYZF */
-                    gif.key = (uint32_t)(t1 & ((1u << (4 * (nreg - 1))) - 1)) | (nreg << 12) | ((last == 4) << 16);
-                }
-            }
+            if (t1 != gif.regs || flg != gif.flg || nreg != gif.nreg) gif_layout(t1, flg, nreg);   /* else the previous tag's: kept */
             if (!nloop) continue;
             if (pre && flg < 2) gif_prim(prim);
             if (flg == 0) left = nloop * nreg;
@@ -2710,9 +3195,9 @@ void dc_gs_pvr_report(void) {
     dc_gfx_report();
 #ifdef GS_PVR_VUSTATS
     printf("GS-PVR VU: begin refused tag %u room %u zhazard %u off-target %u amin %u | begin strip %u fan %u, dirty at begin "
-           "strip %u fan %u | next joined %u refused %u | PRIM type-only writes %u, states replayed %u\n",
-           VS.r_tag, VS.r_room, VS.r_zhaz, VS.r_off, VS.r_amin, VS.b_strip, VS.b_fan, VS.d_strip, VS.d_fan, VS.n_ok, VS.n_ref,
-           VS.primty, VS.memo);
+           "strip %u fan %u | next joined %u (fused %u) refused %u | PRIM type-only writes %u, states replayed %u\n",
+           VS.r_tag, VS.r_room, VS.r_zhaz, VS.r_off, VS.r_amin, VS.b_strip, VS.b_fan, VS.d_strip, VS.d_fan, VS.n_ok, VS.n_fuse,
+           VS.n_ref, VS.primty, VS.memo);
 #endif
 #endif /* !DC_NOSTATS */
 }

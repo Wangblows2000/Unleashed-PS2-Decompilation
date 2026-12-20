@@ -41,22 +41,23 @@ Owner: gdrom workstream. Files: `src/platform/dc_disc.[ch]`, `cri_adxf_dc.[ch]`,
   caller's buffer, then READEND (the status is written last, after the data and counters).
   - Raw entries: chained 64-sector requests, completed on the reader thread.
   - DCZ1 entries: an `adxf` worker thread (PRIO_DEFAULT+1) inflates while the reader streams compressed data
-    through a 4 x 16-sector ring. Decompression overlaps the next read.
-  - `OpenAfs` reads the header sector asynchronously. It also prefetches the first 16 sectors of the entry into a
-    shared buffer, so a small file is fully read by the time the game calls `ReadNw`. No sector is read twice.
+    through a 2 x 32-sector ring (64 KiB slots, one ANON frame and one drive command each; 4 x 16 sectors until
+    2026-12-20: same RAM, 44% fewer DCZ4 commands, tests/gdrom/host_loadcount.c). Decompression overlaps the next read.
+  - `OpenAfs` reads the header sector asynchronously. It also prefetches the first 32 sectors of the entry into a
+    shared buffer (parsed there in place, no header copy), so a small file is fully read by the time the game calls `ReadNw`. No sector is read twice.
   - `IsOpenDone` is 1 at once for a valid handle (CRI: an AFS open needs no disc access, the partition table is
     resident). GetFsize*/ReadNw/Close wait for the header (synchronous results, as in CRI).
   - Boot read-ahead: when a file's read ends (READEND of its inflate job, else Close) and after each partition
     load, the head (up to 32 sectors, 64 KiB) of the file the measured boot order says comes next is read into the
-    shared buffer, queued behind other work, as two requests (A = first 16 sectors, B = the rest). A matching
-    OpenAfs (same absolute LBA) takes it over: no open wait, and a small entry is already in RAM. A claim while A
-    is in flight waits only for A (never longer than the open's own prefetch); inflate waits for B. A wrong guess
+    shared buffer, queued behind other work, as one request. A matching OpenAfs (same absolute LBA) takes it over:
+    no open wait, and a small entry is already in RAM. A claim while it is in flight waits for it (never longer
+    than the open's own prefetch). A wrong guess
     costs one background read. Reads issued through `ADXF_DcReadSync` (platform self-test/tools) do not drive it.
     Table: `g_ra_def` in cri_adxf_dc.c (from `tests/gdrom/parse_trace.py` ids); `ADXF_DcSetReadAhead` replaces
     it, `adxf_dc_readahead = 0` (or `-DADXF_DC_RA_DEFAULT=0`) disables it.
   - DCZ2 entries (build agent's `--leaf-share`, patch `assets/tools/dcz2_adxf.patch` applied 2026-12-08): segment
     list of raw-DEFLATE streams at output offsets, read in disc order through the same ring; the open's head
-    (prefetch / read-ahead) serves the first span. Read-ahead part B is waited for before DCZ1 or DCZ2 use g_pf.
+    (prefetch / read-ahead) serves the first span.
   - `dc_disc_read_file_z`: whole file into memory; a DCZ1 file is inflated while its later chunks (2 x 64 KiB in
     flight) are read; a stored file is read as is. Candidate loader for PSDATA.BIN (integration patch).
   - Sync objects (mutex/condvar/semaphores) are initialised at run time on first use: a soft restart (exit ->
