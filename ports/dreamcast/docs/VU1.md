@@ -1487,6 +1487,20 @@ nor dual issue.
   6acba9e3 meshes, FTRV saved 5.8 % (above): exact per-vertex kernels are near their floor. Larger render gains need
   fewer vertices / batches (draw distance, detail) or the non-kernel path, ranked by a DR profile.
 
+### All-behind batches: no empty XGKICK (2026-12-20, ws-render; same TA entries)
+- dc_sd.c `sd_behind` (every vertex behind the w plane, direct TA path on) no longer XGKICKs the library's empty packet
+  (tag NLOOP 0), as `sd_near` already did not: the GS parser skips an NLOOP 0 tag before PRE / PRIM, so the kick only
+  closed the open TA strip batch (gs_pvr_vu_end, then a gs_pvr_vu_begin instead of a join for the next packet) and
+  ran the parser. The tag is still written to VU memory; registers as before. Not the same: the GIF stream (no empty
+  packet), the begin / next / end call sequence and the xgkick counter.
+- Checks: host sdtest_ta on 7 corpora (after a behind batch the TA pool + entry count, registers and memory are
+  compared, as after a near-plane batch): equal, including corpus_turn / dr_close and the -w / -o / -r modes. sdviewta
+  compares the TA pool (not the call sequence) against the per-code path: corpus_turn and dr 0 mismatches.
+- Measured (sdviewta corpus_turn, ns/v asm): 1795 -> 1752. g169 DR: ~46 % of the prelit clipped batches are all-behind.
+- Not done: a reject before the w pass. The VIF stream has no bounds; a bound cached per vertex-stream address needs a
+  content check as expensive as the w pass (one dot product per vertex, ~5.5 vertices per DR batch), and mesh bounds
+  live in the game's draw code (nncull), outside src/platform's VIF path.
+
 ## Size
 - b5 -> b6: +380 KB in the lead build. Cause: the static entry labels (correctness: MSCNT E+2, BAL/JALR returns, JR
   targets, fall-through; b5 translation in vu1bench: 15 of 364 cases abort on dispatch miss) multiplied by a code-shape

@@ -162,7 +162,7 @@ int main(int argc, char **argv) {
 #endif
             r.mesh = i; r.round = (uint32_t)k; r.gh = gh; r.gq = gq;
 #ifdef DC_SD_TEST
-            r.nr = dc_sd_stats.near;
+            r.nr = dc_sd_stats.near + dc_sd_stats.behind;   /* behind: its empty packet is not XGKICKed (dc_sd.c sd_behind) */
 #endif
             dc_vu1_sync();
             memcpy(r.regs, &dc_vu1, sizeof r.regs); memcpy(r.mem, dc_vu1.mem, sizeof r.mem); memcpy(r.mask, mask, sizeof mask);
