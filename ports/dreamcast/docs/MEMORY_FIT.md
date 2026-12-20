@@ -1124,11 +1124,11 @@ evictions after a promote).
 
 **i13 (code-first): ADXF buffers only while loading.**
 - cri_adxf_dc.c, DC build (the host build keeps the static arrays):
-  - The read ring (4 x 32 KiB = 2 frames) and g_pf (64 KiB = 1 frame) are carved from the ANON pool.
+  - The read ring (2 x 64 KiB = 2 frames; 4 x 32 KiB until 2026-12-20) and g_pf (64 KiB = 1 frame) are carved from the ANON pool.
     - An inflate job carves both (ring_get).
     - The boot read-ahead carves g_pf (ra_kick).
     - The worker hands both back after ADXF_IDLE_MS = 3 s without a job (adxf_bufs_idle). Boot loads leave 0.3-3 s CPU gaps between files.
-  - OpenAfs reads the 16-sector prefetch only while g_pf exists (a load is running). Otherwise it reads the header sector alone, as with adxf_dc_prefetch = 0.
+  - OpenAfs reads the prefetch (16 sectors, 32 since 2026-12-20) only while g_pf exists (a load is running). Otherwise it reads the header sector alone, as with adxf_dc_prefetch = 0.
   - g_hdr is replaced by one 32-byte-aligned sector per handle slot, allocated by the slot's first OpenAfs and kept with the slot: peak handles x 2 KiB instead of 16 x 2 KiB.
   - Fallback when the carve fails: KOS heap memalign(32).
 - Other loaders are unaffected:
