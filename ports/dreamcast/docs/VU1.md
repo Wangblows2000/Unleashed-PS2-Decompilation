@@ -1548,6 +1548,16 @@ nor dual issue.
   so neither variant is a measurable gain and the dense chains get slower. The per-batch cost left in this function
   is the sd_try call and its memo compare, not the loop around it.
 
+### Constant uploads in dc_vu1_vif1_run: measured, not kept (2026-12-20, ws-mem)
+- Unchanged uploads skipped: a V4-32 UNPACK over the cached constants whose qwords already hold the same words left
+  unwritten and dc_vu1_kgen not bumped. Exact (host sdtest / sdtest_ta / sdtest_batch, walkeq, sdviewta hashes), and
+  99.6 % of those uploads are unchanged in the corpora (dr 10,224 of 10,260), but no gain: sdviewta dr asm 4043 -> 4056
+  ns/v, corpus 2533 -> 2587, walkbench dr 215.0 -> 217.8 ms per round. The compare costs what the copy costs, and a
+  kgen bump is cheap for the kernels (their constant checks already compare).
+- qcopy without the FPSCR.SZ switch for uploads under 8 qwords (integer loop): dr 4047, corpus 2535, walkbench 215.1:
+  no difference.
+- Not tried: MOVCA.L / PREF block copies (no cache model in flycast: a hardware-only measurement).
+
 ### Chain-level VIF1 entry: measured, not kept; walker tests and the native-mesh hooks (2026-12-20, ws-mem)
 - Tests: `make -f tests/vu1/sd.mk walkeq [WALK_REF=<commit>]` (host, tests/dma/walk_eq.c): the work tree's dc_ps2hw.c +
   dc_vu1.c + kernels + dc_sd.c against another commit's, the 7 corpora as random-form source chains through dc_hw_w32
