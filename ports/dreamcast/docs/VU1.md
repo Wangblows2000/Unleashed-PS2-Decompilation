@@ -2042,6 +2042,10 @@ and the Makefile has `GAME_WRAPS += func_00523060 func_0052CF60`.
     3017 of the 6000 batches through PI0 and the caller's F word, 0 differing.
   - Left, exact but not done: the input copy written lazily (needs a flush at the end of a VIF1 transfer: the streams
     are game memory), a fogless variant, the wrapper in assembly (5 of its 8 blocks are call or result boundaries).
+  - dc_vu1n_sd_ncf after the kernel without a branch (the F word selected by the fogmask, the depth range written to
+    k when npos else to a scratch: each branch was a flycast block), its float copies as words (MOV.L takes a
+    displacement, FMOV none), the tag at TOP+112 and k->ndraw stored with the header before the kernel (it writes
+    [TOP+2, TOP+2+3n) only): fcost on the taken path 381 -> 332 cycles, 10 -> 7 blocks (2026-12-20, ws-kern).
 - sd_c7a466da / sd_d8dd38e2 (dc_sd.c sd_prelit inlined; b196p late DR 2.1 %): sd_fast, the compact path alone (no
   guess, direct TA on, strip NLOOP n >= 3, no cached constant under the packet, VF16's guard-band words equal to the
   last batch's that passed gb_ok in K[29 31 33]); every check accumulated without a branch (an asm barrier per term:
