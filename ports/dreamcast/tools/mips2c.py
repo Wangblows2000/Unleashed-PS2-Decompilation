@@ -985,14 +985,42 @@ SRC_ADDR = None
 # call changes. In the original that register holds the previous callee's leftover: ARGMASK_CLOBBER's documented
 # delta (exact under the EE convention, where a0-a3 t0-t3 f12-f19 are undefined after a call; checked with
 # tests/asm_c/run_m2cdiff.sh M2CDIFF_S1=1).
+# E1 (ws-xlate): the may-def summary left most leftovers alive (operator delete 0xD6BF0 may write a0-a3 only, so a
+# destructor kept t0-t3 / f12-f19 in callee-saved registers over it and handed all 16 to the next all-live callee:
+# 8 float spills and reloads for values no compiled caller ever set). The EE convention itself is the rule now: after
+# ANY call a0-a3 t0-t3 f12-f19 are leftovers, whatever the callee writes. Kept alive as before (may-def rule) is
+# only what could be a deliberate hand-written pass-through: a register the function's own code reads later (as
+# before), and, at each later call, a register that callee reads at its entry, its own code or a call it passes the
+# register on to unwritten (argmask column 3 of the may-def file, cut to the callee's row; a vtable-slot call: a0-a3
+# f12 f13 plus the slot members' union; any other computed call, PTMF helper, setjmp, row-less callee or a native new
+# in this link (NATNEW): every register); the may-def rule still applies to those. So a leaf asm helper pair that
+# shares a register across a call still gets it, and so does a callee that forwards it to one that reads it
+# (docs/ABI_AUDIT.md section 43), while a value nothing downstream reads is dropped.
 ARGR = ['a0', 'a1', 'a2', 'a3', 't0', 't1', 't2', 't3'] + [f'f{n}' for n in range(12, 20)]
 ABIT = {r: 1 << k for k, r in enumerate(ARGR)}
 AFULL = (1 << 16) - 1
 XKILL = bool(os.environ.get('MIPS2C_MAYDEF'))   # gamelink always sets it (argmask may-def summaries); never AFULL-only
 XSAVE = True
 MAYDEF = {}       # func -> 16-bit may-def mask of ARGR (argmask CLOBBER summaries); missing = AFULL
+OWNIN = {}        # func / `slot<N>` -> ARGR bits its own code reads at entry (argmask column 3); missing = AFULL (E1)
+XPAIR = {'ldr': ('ldl', 7), 'ldl': ('ldr', -7), 'lwr': ('lwl', 3), 'lwl': ('lwr', -3)}   # second op, its offset - first's
+E1X = {}         # function -> [(callee, ARGR bits its own code reads after that call)]: units kept out of E1
+XBASE = 0x30F     # a0-a3 f12 f13: always passed to a vtable-slot callee (register arguments, no cost)
+# A native the link defines with a prototype reads that prototype (ARGMASK_FIXED); argmask cuts its column 3 to it only
+# when the row was in the ARGMASK_FIXED file of its run (column 4 `f`). gamelink writes this link's natives to
+# argmask_fixed.txt next to the may-def file before translating (the warm start of the next argmask run; a unit's
+# cache depends on that file): one listed there without `f` (new in this link) has a column 3 from its MIPS body, so
+# its call sites keep every register (AFULL). Read by load_tables (gamelink's spawned pool workers start after the write).
+NATNEW = set()
 if os.environ.get('MIPS2C_MAYDEF'):   # argmask_x.py ARGMASK_MAYDEF_OUT (same bit order: a0-a3 t0-t3 f12-f19)
-    MAYDEF = {l.split()[0]: int(l.split()[1], 16) for l in open(os.environ['MIPS2C_MAYDEF']) if l.strip()}
+    MAYDEF = {l.split()[0]: int(l.split()[1], 16) for l in open(os.environ['MIPS2C_MAYDEF']) if l.strip() and not l.startswith('slot')}
+    OWNIN = {p[0]: int(p[2], 16) for p in (l.split() for l in open(os.environ['MIPS2C_MAYDEF'])) if len(p) >= 3}
+def natnew_load():
+    NATNEW.clear(); md = os.environ.get('MIPS2C_MAYDEF')
+    nf = os.path.join(os.path.dirname(os.path.abspath(md)), 'argmask_fixed.txt') if md else None
+    if nf and os.path.exists(nf) and os.path.exists(md):
+        NATNEW.update({p[0] for p in (l.split() for l in open(nf)) if len(p) >= 3}
+                      - {p[0] for p in (l.split() for l in open(md)) if len(p) >= 4 and p[3] == 'f'})
 NODEF = {'sb', 'sh', 'sw', 'sd', 'sq', 'swc1', 'sqc2', 'sdl', 'sdr', 'swl', 'swr', 'nop', 'sync', 'pref', 'cache', 'mtc0',
          'mthi', 'mtlo', 'mthi1', 'mtlo1', 'mult', 'multu', 'div', 'divu', 'mult1', 'multu1', 'div1', 'divu1', 'ctc1',
          'ctc2', 'ctc2.i', 'ctc2.ni', 'qmtc2', 'qmtc2.i', 'qmtc2.ni', 'mtsab', 'mtsah', 'mtsa', 'adda.s', 'mula.s',
@@ -1059,7 +1087,33 @@ def x_cfg(body, jt):
         succ[d] += [t for t in ts if t < n]
     return succ, dslot
 
-def x_analyse(body, jt, ret_float):
+def x_vslot(body, i):
+    """vtable slot N of the computed call / jump at body[i]: its register comes from `lw R, 8+4N(Y)` in the same
+    straight-line block (MW virtual call); None otherwise"""
+    reg = body[i][2][-1] if body[i][2] else None
+    for j in range(i - 1, -1, -1):
+        b = body[j]
+        if b[0] != 'ins' or b[1] in BRANCH: break
+        if b[2] and b[2][0] == reg:
+            mm = re.fullmatch(r'(-?(?:0x[0-9A-Fa-f]+|\d+))\((\w+)\)', b[2][1]) if b[1] == 'lw' and len(b[2]) > 1 else None
+            if mm and num(mm.group(1)) >= 8 and not (num(mm.group(1)) - 8) % 4: return (num(mm.group(1)) - 8) // 4
+            break
+    return None
+
+def x_calluse(body, i, lab):
+    """ARGR bits the callee's own code may read at the call / tail jump body[i] (E1); 0 for a jump inside the body"""
+    mn, ops = body[i][1], body[i][2]
+    if mn in ('jal', 'j'):
+        tgt = ops[0] if ops else None
+        if mn == 'j' and tgt in lab: return 0
+        if tgt is None or tgt in PTMF or tgt in SETJMP or tgt not in MASKS or NAME2F.get(tgt, tgt) in NATNEW: return AFULL
+        ni, nf = MASKS[tgt][0], MASKS[tgt][1]
+        return OWNIN.get(NAME2F.get(tgt, tgt), AFULL) & (((1 << ni) - 1) | (((1 << nf) - 1) << 8))
+    if mn == 'jr' and ops and ops[0] == 'ra': return 0
+    sl = x_vslot(body, i)
+    return AFULL if sl is None or f'slot{sl}' not in OWNIN else XBASE | OWNIN[f'slot{sl}']
+
+def x_analyse(body, jt, ret_float, name=None):
     """-> (kill[i], stale[i]) for call instructions i (jal/jalr): kill = ARGR bits the call leaves as leftovers,
     stale = ARGR bits that hold a previous callee's leftover on every path at the call (unspecified / dropped args)."""
     n = len(body); succ, dslot = x_cfg(body, jt)
@@ -1073,6 +1127,15 @@ def x_analyse(body, jt, ret_float):
         if mn in ('jal', 'j'): continue                     # call / tail: argument reads are not the function's own
         if mn in ('jalr', 'jr'): use[i] = xregs(ops[-1]) if ops else 0; continue
         use[i], dfn[i] = x_use_def(mn, ops)
+        # first of an adjacent ldr/ldl (lwr/lwl) pair into one register: with the second a full definition, no read
+        # of the old value (argmask.py PAIR, ULD_L / ULD_R)
+        if mn in XPAIR and len(ops) == 2 and i + 1 < n and body[i + 1][0] == 'ins' and i not in dslot and i + 1 not in dslot:
+            m2, o2 = body[i + 1][1], body[i + 1][2]
+            ma = re.fullmatch(r'(-?(?:0x[0-9A-Fa-f]+|\d+))\((\w+)\)', ops[1].strip())
+            mb = re.fullmatch(r'(-?(?:0x[0-9A-Fa-f]+|\d+))\((\w+)\)', o2[1].strip()) if len(o2) == 2 else None
+            if (m2 == XPAIR[mn][0] and ma and mb and o2[0].strip() == ops[0].strip() and ma.group(2) == mb.group(2) != ops[0].strip()
+                    and num(mb.group(1)) - num(ma.group(1)) == XPAIR[mn][1]):
+                use[i] &= ~xregs(ops[0])
     # own liveness (backward, may): calls neither read nor write (the translation keeps every register over a call)
     live = [0] * n; work = list(range(n)); inw = [True] * n
     while work:
@@ -1084,20 +1147,30 @@ def x_analyse(body, jt, ret_float):
             live[i] = v
             for p in preds[i]:
                 if not inw[p]: inw[p] = True; work.append(p)
-    calls = {}
+    # per call: bits 0-15 = leftovers by the may-def rule, bits 16-31 = leftovers by the EE convention (E1: every
+    # argument register the function's own code does not read afterwards)
+    lab = {b[1] for b in body if b[0] == 'label'}
+    calls = {}; held = []
     for d, i in dslot.items():
         b = body[i]
         if b[1] in ('jal', 'jalr'):
             tgt = b[2][0] if b[1] == 'jal' else None
             md = AFULL if tgt is None or tgt in PTMF else MAYDEF.get(NAME2F.get(tgt, tgt), AFULL)
             after = live[d + 1] if d + 1 < n else 0
-            calls[i] = (d, md & ~after)
-    # staleness (forward, must): set by a call's kill, cleared by any (may-)definition
+            if after & AFULL: held.append((tgt or 'jalr', after & AFULL))
+            calls[i] = (d, (md & ~after) | ((AFULL & ~after) << 16))
+    # E1 guard: a body whose own code reads an argument register after a call without writing it first relies on the
+    # callee leaving that register alone: not compiler output (hand-written asm). Such a unit keeps the may-def rule
+    # only, at every site (E1X lists it: tools/audit/e1_held.py, docs/ABI_AUDIT.md section 42).
+    if held:
+        E1X[name] = held
+        calls = {i: (d, k & AFULL) for i, (d, k) in calls.items()}
+    # staleness (forward, must; both rules at once): set by a call's kill, cleared by any (may-)definition
     TOP = -1; st = [TOP] * n
     if n: st[0] = 0
     work = [0] if n else []
     def out(i, s):
-        s &= ~dfn[i]
+        s &= ~(dfn[i] | dfn[i] << 16)
         if i in dslot and dslot[i] in calls: s |= calls[dslot[i]][1]
         return s
     while work:
@@ -1106,10 +1179,15 @@ def x_analyse(body, jt, ret_float):
             m = o if st[s] == TOP else st[s] & o
             if m != st[s]: st[s] = m; work.append(s)
     kill = {}; stale = {}
+    # E2: a tail call (`j` out of the body) passes arguments like a call and leaves nothing behind
+    for d, i in dslot.items():
+        if body[i][1] == 'j' and body[i][2] and body[i][2][0] not in lab: calls[i] = (d, 0)
     for i, (d, k) in calls.items():
-        kill[i] = k
+        kill[i] = k & AFULL
         sd = st[d] if st[d] != TOP else 0
-        stale[i] = sd & ~dfn[d] if st[i] != TOP else 0   # at the call: after its delay slot, before its own kill
+        sd = sd & ~(dfn[d] | dfn[d] << 16) if st[i] != TOP else 0   # at the call: after its delay slot, before its own kill
+        # a convention leftover stays an argument only for a callee whose own code reads that register (x_calluse)
+        stale[i] = (sd & AFULL) | (sd >> 16 & AFULL & ~x_calluse(body, i, lab))
     return kill, stale
 
 XGI = '({ u32 g_; __asm__("" : "=r"(g_)); g_; })'   # unspecified value: no instruction, no live range before the call
@@ -1504,7 +1582,7 @@ def translate_func(name, body, decls, ret_float):
         wr = not indirect and not devirt and not fl and tgt in WRET   # 64-bit v0 (argmask column 6): keep the upper half
         kv = not indirect and not devirt and not fl and tgt in KEEPV0   # callee never writes v0 (column 6 'k'): r_v0 stays the caller's
         if wr: rt = 'u64'
-        stl = XST.get(i, 0) if body[i][1] in ('jal', 'jalr') else 0
+        stl = XST.get(i, 0) if body[i][1] in ('jal', 'jalr', 'j') else 0
         if mk or (not indirect and tgt in WIDE) or (stl and not (not indirect and tgt in PTMF)):
             ni, nf = (mk[0], mk[1]) if mk else (8, 8)
             ni, nf = x_trunc(ni, nf, stl, WIDE.get(tgt, ()) if not indirect else ())
@@ -1583,7 +1661,7 @@ def translate_func(name, body, decls, ret_float):
     NARROW = NARROW[0] if NARROW else 0
     if name in WRET: NARROW &= ~sx_bit('v0')   # a tail call (`j G`, computed `jr`) returns G's u64 v0 through r_v0
     LUI_MUST, LUI_FACTS, LUI_AT = lui_states(body, jt, False) if FUNCS else ([0] * len(body), {}, [0] * len(body))
-    XK, XST = x_analyse(body, jt, ret_float) if XKILL else ({}, {})
+    XK, XST = x_analyse(body, jt, ret_float, name) if XKILL else ({}, {})
     def xsimple(j, mn, ops):   # entry-valued save dropped / its restore = the entry value (REVIEW.md X4)
         if j in XDROP: return ''
         if j in XREST:
@@ -1986,6 +2064,7 @@ DECL_FLOAT_RET = set()   # functions declared with a float return type
 def load_tables():
     """Function-start set and argument masks (gamelink.py env); loaded once per process."""
     global FUNCS, TRACE, ARGSP_SEL, CMP32, BZERO
+    natnew_load()
     TRACE = os.environ.get('MIPS2C_TRACE', '1') != '0'
     BZERO = os.environ.get('MIPS2C_BZERO', '1') != '0'
     CMP32 = os.environ.get('MIPS2C_CMP32', '1') != '0'

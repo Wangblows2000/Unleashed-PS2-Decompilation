@@ -259,10 +259,11 @@ else:
 tmp = tempfile.mkdtemp()
 try:
     csv = os.path.join(tmp, 'vt.csv'); unit = os.path.join(tmp, 'u.cpp'); out = os.path.join(tmp, 'u.out.cpp')
-    def setcsv(rows, t):
+    def setcsv(rows, t):   # the content stamp (OUT/vtcsv.stamp, not the CSV's own mtime) dates the CSV content at t
         open(csv, 'w').write('class_symbol,vtable_address\n' + ''.join(r + '\n' for r in rows)); os.utime(csv, (t, t))
-        gamelink._VTI[0] = None; gamelink._MT.clear()
-    gamelink.VTCSV = csv
+        gamelink._VTI[0] = None; gamelink._MT.clear(); gamelink._CS.pop('vtcsv', None)
+        os.utime(gamelink.content_stamp('vtcsv', [csv]), (t, t))
+    out0 = gamelink.OUT; gamelink.OUT = tmp; gamelink.VTCSV = csv
     import time as _t; T = _t.time()   # key files are written at real time: CSV changes are dated after them
     setcsv(['__vt__10C_0084A660,0x0084A660', '__vt__Q23Foo3Bar,0x00800000', '__vt__5Other,0x00810000'], T - 100)
     idx = gamelink.vt_index()
@@ -276,6 +277,7 @@ try:
     check('vt slice: referenced class changed -> re-run', gamelink.vt_slice_changed(unit, out) is not None)
 finally:
     shutil.rmtree(tmp); gamelink.VTCSV = os.path.join(PORT, 'src', 'game', 'mw_vtables.csv'); gamelink._VTI[0] = None; gamelink._MT.clear()
+    gamelink.OUT = out0; gamelink._CS.pop('vtcsv', None)
 
 # 7. 64-bit v0 returns (fp-bit doubles, src/prof/patches/softfp_abi.md): a WRET callee keeps the full v0 at the call
 # site, a WRET function returns u64; other callees keep the 32-bit sign-extended v0. argmask/gamelink rows on the
@@ -335,13 +337,22 @@ check('gamelink LIBC covers wide_ind.c definitions', wide_defs and wide_defs <= 
 # --- 9. build/psdata.bin stays the RAW data window (gamelink vtable / code-pointer / data-shadow scans); only the disc
 # copy is DCZ1 (b6: the GD-ROM patch compressed build/psdata.bin -> function discovery lost 730 functions) ---
 mp = os.path.join(os.path.dirname(gamelink.__file__), 'make_psdata.py')
+def fnptr_elf(path, pairs):   # minimal ELF32 LE with a non-alloc .fnptr_build section: {at, fn} pairs + {0, 0}
+    tab = b''.join(struct.pack('<II', a, f) for a, f in pairs) + bytes(8); strs = b'\0.fnptr_build\0.shstrtab\0'
+    so = 52 + len(tab); sho = (so + len(strs) + 3) & ~3
+    hdr = b'\x7fELF\x01\x01\x01' + bytes(9) + struct.pack('<HHIIIIIHHHHHH', 2, 0x2A, 1, 0, 0, sho, 0, 52, 0, 0, 40, 3, 2)
+    sh = bytes(40) + struct.pack('<10I', 1, 1, 0, 0, 52, len(tab), 0, 0, 4, 0) + struct.pack('<10I', 14, 3, 0, 0, so, len(strs), 0, 0, 1, 0)
+    open(path, 'wb').write(hdr + tab + strs + bytes(sho - so - len(strs)) + sh)
 with tempfile.TemporaryDirectory() as tmp:
-    raw = os.path.join(tmp, 'raw.bin'); open(raw, 'wb').write(bytes(range(256)) * 64)
-    z = os.path.join(tmp, 'z.bin'); r = subprocess.run([sys.executable, mp, '--z', raw, z], capture_output=True)
+    rawb = bytearray((bytes(range(256)) * 4097)[:0x100100]); raw = os.path.join(tmp, 'raw.bin'); open(raw, 'wb').write(rawb)
+    elf = os.path.join(tmp, 'g.elf'); fnptr_elf(elf, [(0x6FF010, 0x8C012340), (0x600010, 0x8C000000)])   # 2nd: below 0x6FF000, skipped
+    z = os.path.join(tmp, 'z.bin'); r = subprocess.run([sys.executable, mp, '--z', raw, z, '--fnptr', elf], capture_output=True)
     import zlib as _zl
     zz = open(z, 'rb').read() if r.returncode == 0 else b''
-    check('make_psdata --z: DCZ1 round-trips to the raw input', zz[:4] == b'DCZ1' and _zl.decompress(zz[16:], -15) == open(raw, 'rb').read())
-    r2 = subprocess.run([sys.executable, mp, '--z', z, os.path.join(tmp, 'zz.bin')], capture_output=True)
+    want = bytearray(rawb); struct.pack_into('<I', want, 0xFF010, 0x8C012340)
+    check('make_psdata --z: DCZ1 round-trips to the raw input with the code pointers patched (text-page data only)',
+          zz[:4] == b'DCZ1' and _zl.decompress(zz[16:], -15) == bytes(want), (r.stderr or b'')[-200:])
+    r2 = subprocess.run([sys.executable, mp, '--z', z, os.path.join(tmp, 'zz.bin'), '--fnptr', elf], capture_output=True)
     check('make_psdata --z: refuses DCZ1 input', r2.returncode != 0)
 pb = os.path.join(gamelink.PORT, 'build', 'psdata.bin')
 if os.path.exists(pb):
@@ -672,7 +683,10 @@ if os.path.exists(vpy):
     check('argmask: an overlay entry joins its vtable slot with its own liveness (slot 2: OVF reads t2)', d.get('00100280') == (7, 0), str(d.get('00100280')))
     check('argmask: a main call into an overlay region reads what the overlay code reads (OVF: t2)', d.get('001002A0') == (7, 0), str(d.get('001002A0')))
     check('argmask default: t3 read by a later callee flows back over the earlier call', d.get('00100000') == (8, 0), str(d.get('00100000')))
-    check('argmask default unchanged: syscall 8, ldl/ldr merge, superset delay slot', (d.get('00100080'), d.get('001000C0'), d.get('00100180')) == ((8, 0), (2, 0), (4, 0)))
+    # syscall a0-a3 t0 and the ldl/ldr pair as a definition are exact in every mode since b52 (build-xlate review X6);
+    # the default mode keeps superset delay slots
+    check('argmask default: syscall a0-a3 t0, ldl/ldr pair a definition, superset delay slot',
+          (d.get('00100080'), d.get('001000C0'), d.get('00100180')) == ((5, 0), (1, 0), (4, 0)), str((d.get('00100080'), d.get('001000C0'), d.get('00100180'))))
     if c != d:   # the file under test has ARGMASK_CLOBBER
         check('argmask clobber: register a later callee reads is cut at the earlier call', c.get('00100000') == (0, 0), str(c.get('00100000')))
         check('argmask clobber: a register the earlier callee cannot write stays live (Q preserves t3)', c.get('00100060') == (8, 0), str(c.get('00100060')))
@@ -701,6 +715,79 @@ if os.path.exists(vpy):
     else: print('info argmask: ARGMASK_FIXED not in the file under test')
 else: print('info argmask: ~/src/venv/bin/python (rabbitizer) missing, section 14 skipped')
 shutil.rmtree(tmp, ignore_errors=True)
+
+# 14b. ARGMASK_FIXED warm start from a seeded build/game (gamelink.argmask_fixed_next): a tree seeded with another tree's
+# argmask_fixed.txt holds foreign rows (X: a function this link translates) and narrow rows of its own natives. Each
+# pass = the real argmask on a synthetic chain A -> B -> C -> D -> X (natives A-D forward a0-a2 unread, X reads them;
+# prototypes 3 ints) + gamelink's decision; a rerun re-reads the file. Writing nat_fix widened one native per rerun
+# (Deck ws-mem: rows still unbacked after 3 reruns); the prototypes converge in one, then the warm start stays backed.
+AM14B_SRC = r"""
+import os, sys, struct
+am, tools, outd, fx = sys.argv[1:5]
+sys.path.insert(0, tools)
+import importlib.util
+spec = importlib.util.spec_from_loader('argmask_t', loader=None); A = importlib.util.module_from_spec(spec)
+A.__file__ = os.path.join(outd, 'tools', 'argmask.py'); src = open(am).read()
+exec(compile(src.replace("sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))", "pass"), am, 'exec'), A.__dict__)
+R = {'zero': 0, 'v0': 2, 'a0': 4, 'a1': 5, 'a2': 6, 'ra': 31}
+def r3(f, d, s, t): return (R[s] << 21) | (R[t] << 16) | (R[d] << 11) | f
+def jal(a): return (3 << 26) | ((a >> 2) & 0x3FFFFFF)
+JR, NOP = (31 << 21) | 8, 0
+B0 = 0x00100000; FA, FB, FC, FD, FX = (B0 + 0x20 * k for k in range(5))
+FN = {FA: [jal(FB), NOP, JR, NOP], FB: [jal(FC), NOP, JR, NOP], FC: [jal(FD), NOP, JR, NOP], FD: [jal(FX), NOP, JR, NOP],
+      FX: [r3(0x21, 'v0', 'a0', 'a1'), r3(0x21, 'v0', 'v0', 'a2'), JR, NOP]}
+img = bytearray(0xC0)
+for a, ws in FN.items():
+    for k, x in enumerate(ws): struct.pack_into('<I', img, a - B0 + 4 * k, x)
+A.B.ELF, A.B.BASE, A.B.FOFF = bytes(img), B0, 0
+A.TEXT_END, A.DATA_END = B0 + 0xA0, B0 + 0xC0
+os.makedirs(os.path.join(outd, 'nogame'), exist_ok=True); os.environ['UNLEASHED_GAME'] = os.path.join(outd, 'nogame')
+if os.path.getsize(fx): os.environ['ARGMASK_FIXED'] = fx
+fa = os.path.join(outd, 'fa.txt'); open(fa, 'w').write(''.join(f'{a:08X}\n' for a in sorted(FN)))
+sys.argv = ['argmask.py', os.path.join(outd, 'am.txt'), '-', fa]
+A.main()
+"""
+tmp = tempfile.mkdtemp()
+try:
+    if not os.path.exists(vpy): raise FileNotFoundError
+    os.makedirs(os.path.join(tmp, 'tools')); os.makedirs(os.path.join(tmp, 'src', 'game'))
+    open(os.path.join(tmp, 'src', 'game', 'mw_vtables.csv'), 'w').write('class_symbol,vtable_address\n')
+    open(os.path.join(tmp, 't.py'), 'w').write(AM14B_SRC)
+    fxp = os.path.join(tmp, 'argmask_fixed.txt')
+    NAT = {0x00100000 + 0x20 * k: (3, 0) for k in range(4)}   # A-D: natives with a 3-int prototype; X (0x100080) is not
+    SEED = ''.join(f'func_{a:08X} 1 0\n' for a in sorted(NAT)) + 'func_00100080 1 0\n'
+    def gl_pass(nxt):   # one gamelink pass up to the ARGMASK_FIXED decision -> rows of the fixed file it cut at, fbad
+        fx_used = open(fxp).read()
+        fixed_used = {int(q[0][5:], 16): (int(q[1]), int(q[2])) for q in (x.split() for x in fx_used.splitlines()) if len(q) >= 3}
+        r = subprocess.run([vpy, os.path.join(tmp, 't.py'), ampy, os.path.join(PORT, 'tools'), tmp, fxp], capture_output=True, text=True)
+        if r.returncode: print(r.stderr[-600:]); return None
+        rows = {int(q[0][5:], 16): (int(q[1]), int(q[2])) for q in (l.split() for l in open(os.path.join(tmp, 'am.txt'))) if q}
+        nat_fix = {a: (min(rows[a][0], p[0]), min(rows[a][1], p[1])) for a, p in NAT.items() if a in rows and (rows[a] != (0, 0) or a in fixed_used)}
+        fxw, fbad = nxt(fixed_used, fx_used, nat_fix, dict(NAT))
+        if fxw is not None: open(fxp, 'w').write(fxw)
+        return fbad
+    def old_next(fixed_used, fx_used, nat_fix, nat_pr):   # the rule before: nat_fix written whatever happened
+        fbad = sorted(a for a, (ni, nf) in fixed_used.items() if a not in nat_fix or nat_fix[a][0] > ni or nat_fix[a][1] > nf)
+        fx = ''.join(f'func_{a:08X} {ni} {nf}\n' for a, (ni, nf) in sorted(nat_fix.items()))
+        return (fx if fx != fx_used else None), fbad
+    def reruns(nxt, limit=5):
+        open(fxp, 'w').write(SEED); n = 0
+        while n <= limit:
+            fb = gl_pass(nxt)
+            if fb is None: return None
+            if not fb: return n
+            n += 1
+        return n
+    nold = reruns(old_next)
+    check('ARGMASK_FIXED seeded with foreign rows: writing nat_fix widens one native per rerun (the Deck failure, > 3 reruns)',
+          nold is not None and nold > 3, str(nold))
+    nnew = reruns(gamelink.argmask_fixed_next)
+    fb2 = [gl_pass(gamelink.argmask_fixed_next) for _ in range(2)]   # two more links: warm start (nat_fix) stays backed
+    check('ARGMASK_FIXED seeded with foreign rows: gamelink converges in one rerun (prototypes), the warm start stays backed',
+          nnew == 1 and fb2 == [[], []] and 'func_00100080' not in open(fxp).read(), (nnew, fb2, open(fxp).read()))
+except FileNotFoundError: print('info argmask fixed: ~/src/venv/bin/python (rabbitizer) missing, section 14b skipped')
+finally:
+    shutil.rmtree(tmp, ignore_errors=True)
 
 # 15. rare EE forms (tools/audit/patches/xl_mips2c.patch, docs/ABI_AUDIT.md section 18): MW inline-asm local labels
 # (@L<address> keeps the jump-table form, other @name -> at_name), D_XXXXXXXX operands (absolute: syms.ld defines every
@@ -936,6 +1023,164 @@ if os.path.exists(vpy) and shutil.which('g++'):
     finally:
         shutil.rmtree(tmp)
 else: print('info mwabi implicit ctor: ~/src/venv/bin/python (libclang) or g++ missing, section 18 skipped')
+
+# 19. E1 (tools/mips2c.py x_analyse / x_calluse): after ANY call the EE argument registers are leftovers; one that was
+# not written since is still passed only when the next callee's own code reads it at entry (may-def file column 3).
+def e1_asm(name, calls):
+    return ('#include "common.h"\n' + ''.join(f'extern "C" void {c}(void);\n' for c in sorted(set(calls)))
+            + f'extern "C" asm void {name}(void) {{\n    addiu sp, sp, -0x20\n    sd ra, 0x10(sp)\n'
+            + ''.join(f'    jal {c}\n    nop\n' for c in calls) + '    ld ra, 0x10(sp)\n    jr ra\n    addiu sp, sp, 0x20\n}\n')
+tmp = tempfile.mkdtemp(); env0 = {k: os.environ.get(k) for k in ('MIPS2C_MASKS', 'MIPS2C_ARGSP')}
+sv = (mips2c.XKILL, mips2c.MAYDEF, mips2c.OWNIN)
+try:
+    mf = os.path.join(tmp, 'masks.txt')
+    open(mf, 'w').write('func_00200000 1 0 0 -\nfunc_00200100 8 8 0 -\nfunc_00200200 8 8 0 -\n'
+                        + ''.join(f'func_0010{k}00 8 8 0 -\n' for k in (5, 6, 7)))
+    os.environ.update({'MIPS2C_MASKS': mf, 'MIPS2C_ARGSP': 'sel'}); mips2c.load_tables(); mips2c.FUNCS = set()
+    mips2c.XKILL = True
+    mips2c.MAYDEF = {'func_00200000': 0x000F, 'func_00200100': 0xFFFF, 'func_00200200': 0xFFFF}
+    mips2c.OWNIN = {'func_00200000': 0x0001, 'func_00200100': 0x0000, 'func_00200200': 0x0020}
+    outs = {}
+    for nm_, calls in (('func_00100500', ['func_00200000', 'func_00200100']), ('func_00100600', ['func_00200000', 'func_00200200']),
+                       ('func_00100700', ['func_00200200'])):
+        src = os.path.join(tmp, nm_ + '.cpp'); dst = os.path.join(tmp, nm_ + '_out.cpp'); open(src, 'w').write(e1_asm(nm_, calls))
+        mips2c.translate_file(src, dst); outs[nm_] = [l for l in open(dst).read().splitlines() if '&func_002001' in l or '&func_002002' in l]
+    a, b, c = (outs[k][0] if outs[k] else '' for k in ('func_00100500', 'func_00100600', 'func_00100700'))
+    XI = mips2c.XGI
+    check('E1: nothing written since the previous call, callee reads nothing itself -> no arguments',
+          '((u32 (*)(void))&func_00200100)()' in a, a)
+    check('E1: the register the callee\'s own code reads is still passed (t1), the rest are unspecified / dropped',
+          b.count(XI) == 5 and 't1' in b and 'f12' not in b and '(u32, u32, u32, u32, u32, u32))&func_00200200)' in b, b)
+    check('E1: no call before it -> the full row', c.count('u32') >= 16 and 'f19' in c and XI not in c, c)
+    # E2: a tail call (`j`) after a call drops its leftovers the same way
+    srct = os.path.join(tmp, 'func_00100800.cpp'); dstt = os.path.join(tmp, 'ot.cpp')
+    open(srct, 'w').write('#include "common.h"\nextern "C" void func_00200000(void);\nextern "C" void func_00200100(void);\n'
+                          'extern "C" asm void func_00100800(void) {\n    addiu sp, sp, -0x20\n    sd ra, 0x10(sp)\n    jal func_00200000\n    nop\n'
+                          '    ld ra, 0x10(sp)\n    j func_00200100\n    addiu sp, sp, 0x20\n}\n')
+    mips2c.translate_file(srct, dstt); t = [l for l in open(dstt).read().splitlines() if '&func_00200100' in l]
+    check('E2: tail call after a call passes no leftovers', bool(t) and '((u32 (*)(void))&func_00200100)()' in t[0], t)
+    # E1 guard: own code reads t2 after the first call without writing it (hand-written asm) -> the whole unit keeps the
+    # may-def rule (t0-t3 / f12-f19 still passed); an ldr / ldl pair into a1 after a call is a definition, no such read
+    for nm_, mid, key in (('func_00100900', '    addu v1, t2, zero\n', 'g'), ('func_00100A00', '    ldr a1, 0x8(sp)\n    ldl a1, 0xF(sp)\n', 'p')):
+        srcg = os.path.join(tmp, nm_ + '.cpp'); dstg = os.path.join(tmp, nm_ + '_o.cpp')
+        open(srcg, 'w').write('#include "common.h"\nextern "C" void func_00200000(void);\nextern "C" void func_00200100(void);\n'
+                              f'extern "C" asm void {nm_}(void) {{\n    addiu sp, sp, -0x20\n    sd ra, 0x10(sp)\n    jal func_00200000\n    nop\n'
+                              + mid + '    jal func_00200100\n    nop\n    ld ra, 0x10(sp)\n    jr ra\n    addiu sp, sp, 0x20\n}\n')
+        mips2c.E1X.clear(); mips2c.translate_file(srcg, dstg); g = [l for l in open(dstg).read().splitlines() if '&func_00200100' in l]
+        if key == 'g':
+            check('E1 guard: a unit that reads an argument register after a call keeps the may-def rule',
+                  nm_ in mips2c.E1X and bool(g) and 'f19' in g[0] and g[0].count(XI) == 4, (dict(mips2c.E1X), g))
+        else:
+            check('E1 guard: ldr / ldl pair after a call is a definition (unit stays in E1, a1 passed)',
+                  nm_ not in mips2c.E1X and bool(g) and '(u32 (*)(u32, u32))&func_00200100)' in g[0] and '(u32)r_a1' in g[0], (dict(mips2c.E1X), g))
+    mips2c.OWNIN = {}
+    src = os.path.join(tmp, 'func_00100500.cpp'); dst = os.path.join(tmp, 'o2.cpp'); mips2c.translate_file(src, dst)
+    o = [l for l in open(dst).read().splitlines() if '&func_00200100' in l]
+    check('E1: no column 3 (own reads unknown) -> may-def rule only (a0-a3 unspecified, t0-t3 / f12-f19 passed)',
+          bool(o) and o[0].count(XI) == 4 and 'f19' in o[0], o)
+    CXXN = shutil.which('sh-elf-g++')
+    if CXXN:
+        for k in ('func_00100500', 'func_00100600'):
+            r = subprocess.run([CXXN, '-Os', '-m4-single', '-ml', '-w', '-c', os.path.join(tmp, k + '_out.cpp'), '-o', os.path.join(tmp, k + '.o')],
+                               capture_output=True, text=True)
+            check(f'E1: generated unit {k} compiles (sh-elf-g++)', r.returncode == 0, r.stderr[-300:])
+finally:
+    shutil.rmtree(tmp)
+    mips2c.XKILL, mips2c.MAYDEF, mips2c.OWNIN = sv
+    for k, v in env0.items():
+        if v is None: os.environ.pop(k, None)
+        else: os.environ[k] = v
+    mips2c.load_tables(); mips2c.MASKS.clear(); mips2c.WIDE.clear(); mips2c.WRET.clear()
+
+# 19b. E1 forwarding (tools/argmask.py column 3, docs/ABI_AUDIT.md section 43): a callee that passes a register on
+# unwritten into a call reads it (func_004CFE60's entry f12 -> func_0016F6D0 -> 0x1F9670 -> 0x517FD0). argmask runs on
+# a synthetic image and writes the may-def file; mips2c translates callers whose t0 / f12 are convention leftovers
+# (an earlier leaf L preserves them: the may-def rule passed them) and must still pass them where the next callee
+# forwards them: jal (F -> G reads t0 f12; FD writes t0 first, forwards f12), a vtable-slot call (slot 0 = M reads
+# t1, M2 jal G), a callee whose own computed call forwards (FC: FULL). ARGMASK_PY selects the argmask under test.
+AM19_SRC = r'''
+import os, sys, struct
+am, tools, outd = sys.argv[1:4]
+sys.path.insert(0, tools)
+import importlib.util
+spec = importlib.util.spec_from_loader('argmask_t', loader=None); A = importlib.util.module_from_spec(spec)
+A.__file__ = os.path.join(outd, 'tools', 'argmask.py'); src = open(am).read()
+exec(compile(src.replace("sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))", "pass"), am, 'exec'), A.__dict__)
+R = {'zero': 0, 'v0': 2, 'v1': 3, 'a0': 4, 't0': 8, 't1': 9, 'ra': 31}
+def r3(f, d, s, t): return (R[s] << 21) | (R[t] << 16) | (R[d] << 11) | f
+def i(op, t, s, imm): return (op << 26) | (R[s] << 21) | (R[t] << 16) | (imm & 0xFFFF)
+def jal(a): return (3 << 26) | ((a >> 2) & 0x3FFFFFF)
+JR, NOP, MOVS = (31 << 21) | 8, 0, (0x11 << 26) | (0x10 << 21) | (12 << 11) | 6   # mov.s f0, f12
+B0 = 0x00100000; L, G, F, FD, M, M2, FC = (B0 + 0x20 * k for k in range(7))
+FN = {L: [JR, NOP], G: [r3(0x21, 'v0', 't0', 'zero'), MOVS, JR, NOP], F: [jal(G), NOP, JR, NOP],
+      FD: [i(9, 't0', 'zero', 1), jal(G), NOP, JR, NOP], M: [r3(0x21, 'v0', 't1', 'zero'), JR, NOP],
+      M2: [jal(G), NOP, JR, NOP], FC: [i(0x23, 'v1', 'a0', 0x10), (R['v1'] << 21) | (31 << 11) | 9, NOP, JR, NOP]}
+img = bytearray(0x180)
+for a, ws in FN.items():
+    for k, x in enumerate(ws): struct.pack_into('<I', img, a - B0 + 4 * k, x)
+for off, x in ((0x100, B0 + 0x170), (0x108, M), (0x110, B0 + 0x170), (0x118, M2)): struct.pack_into('<I', img, off, x)
+A.B.ELF, A.B.BASE, A.B.FOFF = bytes(img), B0, 0   # vtables {rtti, 0, M} and {rtti, 0, M2}
+A.TEXT_END, A.DATA_END = B0 + 0x100, B0 + 0x180
+os.makedirs(os.path.join(outd, 'nogame'), exist_ok=True); os.environ['UNLEASHED_GAME'] = os.path.join(outd, 'nogame')
+os.environ['ARGMASK_MAYDEF_OUT'] = os.path.join(outd, 'maydef.txt')
+fa = os.path.join(outd, 'fa.txt'); open(fa, 'w').write(''.join(f'{a:08X}\n' for a in sorted(FN)))
+sys.argv = ['argmask.py', os.path.join(outd, 'am.txt'), '-', fa]
+A.main()
+'''
+tmp = tempfile.mkdtemp(); vpy = os.path.expanduser('~/src/venv/bin/python')
+env0 = {k: os.environ.get(k) for k in ('MIPS2C_MASKS', 'MIPS2C_ARGSP')}
+sv = (mips2c.XKILL, mips2c.MAYDEF, mips2c.OWNIN, mips2c.NATNEW)
+try:
+    if not os.path.exists(vpy): raise FileNotFoundError
+    os.makedirs(os.path.join(tmp, 'tools')); os.makedirs(os.path.join(tmp, 'src', 'game'))
+    open(os.path.join(tmp, 'src', 'game', 'mw_vtables.csv'), 'w').write('class_symbol,vtable_address\n')
+    open(os.path.join(tmp, 't.py'), 'w').write(AM19_SRC)
+    r = subprocess.run([vpy, os.path.join(tmp, 't.py'), ampy, os.path.join(PORT, 'tools'), tmp], capture_output=True, text=True)
+    if r.returncode: print(r.stderr[-800:])
+    md = {p[0]: p[1:] for p in (l.split() for l in open(os.path.join(tmp, 'maydef.txt')))} if r.returncode == 0 else {}
+    c3 = {k[5:] if k.startswith('func_') else k: int(v[1], 16) for k, v in md.items() if len(v) >= 2}
+    check('argmask column 3: F passes t0 / f12 on into jal G (G reads them)', c3.get('00100040') == 0x0110, f'{c3.get("00100040", 0):04x}')
+    check('argmask column 3: FD writes t0 before jal G: f12 only', c3.get('00100060') == 0x0100, f'{c3.get("00100060", 0):04x}')
+    check('argmask column 3: slot row = members\' reads incl. forwarding (M t1, M2 -> G t0 f12)', c3.get('slot0') == 0x0130, f'{c3.get("slot0", 0):04x}')
+    check('argmask column 3: a computed non-slot call forwards every register not written before it (FC)', c3.get('001000C0') == 0xFFFF, f'{c3.get("001000C0", 0):04x}')
+    mips2c.XKILL = True; os.environ.update({'MIPS2C_MASKS': os.path.join(tmp, 'am.txt'), 'MIPS2C_ARGSP': 'sel'})
+    mips2c.load_tables(); mips2c.FUNCS = set()
+    mips2c.MAYDEF = {k: int(v[0], 16) for k, v in md.items() if not k.startswith('slot')}
+    mips2c.OWNIN = {k: int(v[1], 16) for k, v in md.items() if len(v) >= 2}
+    def tr19(name, body, callee):
+        s = os.path.join(tmp, name + '.cpp'); d = os.path.join(tmp, name + '_o.cpp')
+        open(s, 'w').write('#include "common.h"\n' + ''.join(f'extern "C" void func_{a}(void);\n' for a in ('00100000', callee))
+                           + f'extern "C" asm void {name}(void) {{\n    addiu sp, sp, -0x20\n    sd ra, 0x10(sp)\n    sd s0, 0x8(sp)\n'
+                           + '    daddu s0, a0, zero\n    jal func_00100000\n    nop\n' + body
+                           + '    ld s0, 0x8(sp)\n    ld ra, 0x10(sp)\n    jr ra\n    addiu sp, sp, 0x20\n}\n')
+        mips2c.E1X.clear(); mips2c.translate_file(s, d)
+        key = 'mips_resolve' if callee == 'slot' else f'&func_{callee})'
+        ls = [l for l in open(d).read().splitlines() if key in l and not l.lstrip().startswith(('extern', '#', '/*', '*', 'static'))]
+        return ls[0] if ls else '', name in mips2c.E1X
+    XI, XF = mips2c.XGI, mips2c.XGF
+    def rg(l, r): return re.search(rf'\b(r_{r}|{r}_)\b' if r[0] != 'f' else rf'\b{r}\b', l) is not None   # passed (LAZYP: t0_)
+    l1, h1 = tr19('func_00100800', '    jal func_00100040\n    nop\n', '00100040')
+    check('E1 forwarding: jal F after the leaf L still passes t0 and f12 (F hands them to G)',
+          not h1 and rg(l1, 't0') and rg(l1, 'f12') and XF not in l1, l1)
+    l2, h2 = tr19('func_00100900', '    jal func_00100060\n    nop\n', '00100060')
+    check('E1 forwarding: FD (writes t0 first) gets f12', not h2 and rg(l2, 'f12') and not rg(l2, 't0'), l2)
+    l3, h3 = tr19('func_00100A00', '    lw v0, 0x0(s0)\n    lw t9, 0x8(v0)\n    jalr t9\n    nop\n', 'slot')
+    check('E1 forwarding: vtable-slot call passes t0 (slot member M2 hands it to G)', not h3 and rg(l3, 't0'), l3)
+    l4, h4 = tr19('func_00100B00', '    jal func_001000C0\n    nop\n', '001000C0')
+    check('E1 forwarding: FC (computed call of its own) gets t0 and t1', not h4 and rg(l4, 't0') and rg(l4, 't1'), l4)
+    l5, _ = tr19('func_00100C00', '    jal func_00100080\n    nop\n', '00100080')
+    mips2c.NATNEW = {'func_00100080'}
+    l6, _ = tr19('func_00100D00', '    jal func_00100080\n    nop\n', '00100080')
+    check('E1 natives: M reads t1 only (t0 unspecified); as a native new in this link (NATNEW) every register',
+          rg(l5, 't1') and not rg(l5, 't0') and rg(l6, 't0') and rg(l6, 't1'), (l5, l6))
+except FileNotFoundError: print('info E1 forwarding: ~/src/venv/bin/python (rabbitizer) missing, section 19b skipped')
+finally:
+    shutil.rmtree(tmp, ignore_errors=True)
+    mips2c.XKILL, mips2c.MAYDEF, mips2c.OWNIN, mips2c.NATNEW = sv
+    for k, v in env0.items():
+        if v is None: os.environ.pop(k, None)
+        else: os.environ[k] = v
+    mips2c.load_tables(); mips2c.MASKS.clear(); mips2c.WIDE.clear(); mips2c.WRET.clear()
 
 print(f'{len(FAILS)} failures')
 sys.exit(1 if FAILS else 0)

@@ -57,7 +57,7 @@ TI_STRUCT = ('struct __attribute__((aligned(16))) {0} {{ unsigned long long lo, 
              '{0}(long long v) : lo(v), hi(v < 0 ? ~0ull : 0) {{}} '
              '{0} &operator=(const {0} &o) {{ lo = o.lo; hi = o.hi; return *this; }} }};')
 # Bump when compile flags / objcopy post-processing / source transforms change: all cached objects rebuild.
-OBJ_RECIPE = '2026-12-13.1'   # .13.1: full rebuild for the X1-X10 translator batch (unit cache key under audit); .1 08: -ffp-contract=off, mips2c units -fno-math-errno (EE float semantics: docs/ABI_AUDIT.md section 17), .2: -fno-optimize-sibling-calls (sibcalls wrote callers' unreserved stack-arg area: docs/COMPATIBILITY.md), .1: -Os (RAM: -18% translated code; 16 KiB I-cache), .2 06: hw register rewrite, sync barrier, __int128
+OBJ_RECIPE = '2026-12-20.3'   # .20.3: E1 guard (units holding an argument register across a call), ldr/ldl pair own-liveness; .20.2: E2 tail calls; .20.1: E1 call-leftover rule (may-def file column 3; every translated unit changes); .13.1: .13.1: full rebuild for the X1-X10 translator batch (unit cache key under audit); .1 08: -ffp-contract=off, mips2c units -fno-math-errno (EE float semantics: docs/ABI_AUDIT.md section 17), .2: -fno-optimize-sibling-calls (sibcalls wrote callers' unreserved stack-arg area: docs/COMPATIBILITY.md), .1: -Os (RAM: -18% translated code; 16 KiB I-cache), .2 06: hw register rewrite, sync barrier, __int128
 JOBS = int(os.environ.get('GAMELINK_JOBS', '8'))   # parallel compile workers
 CXX = os.environ.get('KOS_CCPLUS', 'kos-c++')
 MWRET = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'build', 'mwret.so')
@@ -545,6 +545,19 @@ def ti_stamp():
             _stamp_write(p, lambda root: hashlib.sha1((TI_Q128 + TI_STRUCT).encode()).hexdigest())
             _CS['ti-rewrite'] = p
         return _CS['ti-rewrite']
+def argmask_fixed_next(fixed_used, fx_used, nat_fix, nat_pr):
+    """ARGMASK_FIXED (i30) after a link's eff rows: -> (text to write to argmask_fixed.txt or None, unbacked rows).
+    Unbacked: a row the argmask run cut at that this link no longer defines natively, or narrower than the row this
+    link passes (nat_fix = min(MIPS row, prototype)): its callers' masks are too narrow, argmask must rerun. The rerun
+    gets the PROTOTYPES (nat_pr), not nat_fix: nat_fix never exceeds them, whatever rows argmask computes with them, so
+    one rerun converges. Taking nat_fix instead let a seeded tree's foreign rows (another tree's natives) widen one
+    native per rerun along call chains (Deck ws-mem: 17, then 4 rows still unbacked after 3 reruns). After that the
+    warm start writes nat_fix: rows only shrink when the fixed rows do (liveness is monotone), so nat_fix stays
+    within the rows used and no further rerun follows."""
+    fbad = sorted(a for a, (ni, nf) in fixed_used.items() if a not in nat_fix or nat_fix[a][0] > ni or nat_fix[a][1] > nf)
+    rows = nat_pr if fbad else nat_fix
+    fx = ''.join(f'func_{a:08X} {ni} {nf}\n' for a, (ni, nf) in sorted(rows.items()))
+    return (fx if fx != fx_used else None), fbad
 _VTI = [None]; _VTI_LOCK = threading.Lock(); _IDENT = re.compile(r'[A-Za-z_]\w*')
 def vt_index():
     """mw_vtables.csv rows by the class's own (last) name component: __vt__10C_0084A660 -> C_0084A660,
@@ -621,7 +634,9 @@ def compile_one(path, inst, addr=None):
     if is_asm: deps += [content_stamp('m2c-src', [os.path.join(HERE, 'mips2c.py'), os.path.join(REPO, 'config', 'symbols.txt'),   # names -> argmask rows
                                                   os.path.join(PORT, 'src', 'game', 'wide_indirect.txt'),   # jalr sites -> mips_resolve_w (ABI audit class 2)
                                                   os.path.join(PORT, 'src', 'game', 'fret.txt')]),   # f32 returns (ABI audit section 11)
-                        ARGMASK_EFF, MAYDEF, NOSP, DEVIRT, INLINE, content_stamp('hot-ind', [HOTIND]), M2C_CFG]
+                        ARGMASK_EFF, MAYDEF, ARGMASK_FIXED_TXT, NOSP, DEVIRT, INLINE, content_stamp('hot-ind', [HOTIND]), M2C_CFG]
+        # MAYDEF (column 3) and ARGMASK_FIXED_TXT (this link's natives: mips2c NATNEW, docs/ABI_AUDIT.md section 43) are
+        # rewritten only on change: a unit re-translates in the link where the native set changes, not one link later
     elif is_mw: deps += [content_stamp('mwabi-src', [os.path.join(HERE, 'mwabi.py')])]   # vtable rows: per-unit slice key (vt_slice_changed), not the whole CSV
     deps += [rewrite_stamp()] + ([] if is_asm else [MWRET, content_stamp('common-h', [COMMON_WRAP])])   # rewrite.stamp hashes FLAGS: mips2c units too
     if not is_asm and os.path.basename(path) in INLINE_MEMCPY: deps.append(content_stamp('inline-memcpy', [INLINE_MEMCPY_TXT]))
@@ -1711,6 +1726,7 @@ def main(roots):
     eff, nat, pub = [], 0, 0
     proto_rows = {}; proto_excl = set(); proto_sdk = 0
     nat_fix = {}; nat_path = {}   # ARGMASK_FIXED rows of this link (natives with a scalar prototype, SDK aliases)
+    nat_pr = {}   # their declared prototypes: upper bounds of nat_fix whatever the argmask rows (argmask_fixed_next)
     if PROTO_MASKS and os.path.exists(PROTO_EXCL): proto_excl = {int(x, 16) for x in open(PROTO_EXCL).read().split()}
     for l in open(ARGMASK):
         p = l.split()
@@ -1721,7 +1737,7 @@ def main(roots):
                     and ss[0][0].endswith('.cpp') and '/families/' not in ss[0][0] and unit_class(ss[0][0])[:2] == (False, False)
                     and f'func_{a:08X}' not in XARGS_NAMES and (pr := native_proto(ss[0][0], a))):
                 ni, nf = min(int(p[1]), pr[0]), min(int(p[2]), pr[1])
-                nat_fix[a] = (ni, nf); nat_path[a] = ss[0][0]
+                nat_fix[a] = (ni, nf); nat_path[a] = ss[0][0]; nat_pr[a] = (pr[0], pr[1])
                 if (ni, nf) != (int(p[1]), int(p[2])):
                     l = ' '.join([p[0], str(ni), str(nf)] + p[3:]) + '\n'; proto_rows[a] = ss[0][0]
             p = l.split()
@@ -1742,15 +1758,15 @@ def main(roots):
         for a2, n2 in sorted(sdk.items()):
             if f'func_{a2:08X}' not in have and (pr := sdk_proto(n2)):
                 eff.append(f'func_{a2:08X} {pr[0]} {pr[1]} {1 if sdk_reads_argsp(n2) else 0} -\n'); proto_sdk += 1
-                nat_fix[a2] = (pr[0], pr[1])
+                nat_fix[a2] = (pr[0], pr[1]); nat_pr[a2] = (pr[0], pr[1])
     if PROTO_MASKS:   # ARGMASK_FIXED (i30): the rows the argmask run cut at must still be native and no wider here
-        fx_new = ''.join(f'func_{a:08X} {ni} {nf}\n' for a, (ni, nf) in sorted(nat_fix.items()))
-        fbad = sorted(a for a, (ni, nf) in fixed_used.items() if a not in nat_fix or nat_fix[a][0] > ni or nat_fix[a][1] > nf)
-        if fx_new != fx_used:   # warm start: the next argmask run (key above) uses this link's rows
-            open(ARGMASK_FIXED_TXT + '.tmp', 'w').write(fx_new); os.replace(ARGMASK_FIXED_TXT + '.tmp', ARGMASK_FIXED_TXT)
+        fx_write, fbad = argmask_fixed_next(fixed_used, fx_used, nat_fix, nat_pr)
+        if fx_write is not None:   # warm start (the next argmask run's key and rows), or the rerun's upper bounds
+            open(ARGMASK_FIXED_TXT + '.tmp', 'w').write(fx_write); os.replace(ARGMASK_FIXED_TXT + '.tmp', ARGMASK_FIXED_TXT)
         if fbad:   # translations would pass a fixed callee more than its callers' masks assumed: rerun argmask now
-            print(f'gamelink: ARGMASK_FIXED: {len(fbad)} rows no longer backed by a native definition '
-                  f'({", ".join(f"{x:08X}" for x in fbad[:8])}): {os.path.relpath(ARGMASK_FIXED_TXT, PORT)} rewritten, rerunning')
+            print(f'gamelink: ARGMASK_FIXED: {len(fbad)} rows not backed by a native definition of this link or narrower '
+                  f'than it ({", ".join(f"{x:08X}" for x in fbad[:8])}): {os.path.relpath(ARGMASK_FIXED_TXT, PORT)} '
+                  f'rewritten with the prototypes, rerunning')
             nm_save()
             k = int(os.environ.get('GAMELINK_PROTO_RERUN', '0'))
             if k >= 3: raise SystemExit('gamelink: ARGMASK_FIXED rows still unbacked after 3 reruns')
@@ -2041,6 +2057,9 @@ def main(roots):
             if any(first.get(x, ob) != ob for x in {f'func_{a:08X}'} | rev[a]): bad.append(a)
         if bad:   # persist the exclusions and rerun (translations depend on argmask_eff.txt); the set only grows
             open(PROTO_EXCL, 'w').write(''.join(f'{x:08X}\n' for x in sorted(proto_excl | set(bad))))
+            if PROTO_MASKS:   # ARGMASK_FIXED: drop the excluded rows, the rest at their prototypes (one rerun: argmask_fixed_next)
+                fx = ''.join(f'func_{x:08X} {ni} {nf}\n' for x, (ni, nf) in sorted(nat_pr.items()) if x not in bad)
+                open(ARGMASK_FIXED_TXT + '.tmp', 'w').write(fx); os.replace(ARGMASK_FIXED_TXT + '.tmp', ARGMASK_FIXED_TXT)
             print(f'gamelink: native-prototype masks: {len(bad)} addresses linked to another definition '
                   f'({", ".join(f"{x:08X}" for x in bad[:8])}): excluded in {os.path.relpath(PROTO_EXCL, PORT)}, relinking')
             nm_save()
