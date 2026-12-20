@@ -399,6 +399,7 @@ extern uint32_t dc_vu1n_fb_gen __attribute__((weak));
 static dc_sd_ncf_t ncf __attribute__((aligned(32)));
 static uint32_t ncf_ng = ~0u, ncf_fg = ~0u;
 static void (*ncf_fn)(dc_sd_ncf_t *) = dc_sd_ncf_PI;             /* by the frame's fogmask (ncf_consts) */
+static uint32_t ncf_kq[4];                                        /* dc_vu1n_sd_ncf: the depth range when npos = 0 */
 static __attribute__((noinline)) void ncf_consts(const dc_vu1_ta_t *k) {
     dc_sd_ncf_t *const a = &ncf;
     a->KP = nk.KP;
@@ -438,33 +439,47 @@ int dc_vu1n_sd_ncf(dc_vu1_t *v, const dc_sd_batch_t *sb) {
     if (!d) return 0;
     dc_vu1_ta_t *const k = dc_vu1n_fuse_kp;
     dc_vq_t *const m = v->mem;
-    {                                                             /* V4-32 n 2: header, tag */
+    {   /* V4-32 n 2: header, tag; the tag at TOP+112 too (the kernel writes [TOP+2, TOP+2+3n) only, fuse_finish reads it) */
         const uint32_t *const h = sb->hdr;
-        uint32_t *const o = m[top].u;
-        o[0] = h[0]; o[1] = h[1]; o[2] = h[2]; o[3] = h[3]; o[4] = tg[0]; o[5] = tg[1]; o[6] = tg[2]; o[7] = tg[3];
+        uint32_t *const o = m[top].u, *const g = m[top + 112].u;
+        const uint32_t t0 = tg[0], t1 = tg[1], t2 = tg[2], t3 = tg[3];
+        o[0] = h[0]; o[1] = h[1]; o[2] = h[2]; o[3] = h[3]; o[4] = t0; o[5] = t1; o[6] = t2; o[7] = t3;
+        g[0] = t0; g[1] = t1; g[2] = t2; g[3] = t3;
     }
+    k->ndraw = n - 2;
     dc_sd_ncf_t *const ap = &ncf;
     ap->pos = sb->pos; ap->uv = sb->uv; ap->d = d; ap->n = n; ap->col = sb->col; ap->in = &m[top + 2];
 #define a (*ap)
     ncf_fn(&a);
-    const uint32_t fw = a.fogmask ? (uint32_t)(uintptr_t)a.pos : ftoi4f(a.fa + a.fb * a.q), cw = (uint32_t)(uintptr_t)a.uv;
-    k->npos = a.npos; k->ndraw = n - 2; k->amin = a.amin;
-    if (a.npos) {
-        k->qlo = a.qlo; k->zlo = (float)(int32_t)(((a.zlo >> 4) & 0xFFFFFF) >> 1) * 2.0f;
-        k->qhi = a.qhi; k->zhi = (float)(int32_t)(((a.zhi >> 4) & 0xFFFFFF) >> 1) * 2.0f;
+    /* no branch (a flycast block each): the F word selected by fogmask; the depth range written when npos, else into
+     * ncf_kq (k's fields keep their values); float copies as words (MOV.L takes a displacement, FMOV none) */
+    typedef uint32_t __attribute__((may_alias)) u32a;
+    uint32_t fm = -(uint32_t)(a.fogmask != 0), pm = -(uint32_t)(a.npos != 0);
+    __asm__("" : "+r"(fm), "+r"(pm));
+    const uint32_t fw = ((uint32_t)(uintptr_t)a.pos & fm) | (ftoi4f(a.fa + a.fb * a.q) & ~fm), cw = (uint32_t)(uintptr_t)a.uv;
+    k->npos = a.npos; k->amin = a.amin;
+    {
+        u32a *const kq = (u32a *)(((uintptr_t)&k->qlo & pm) | ((uintptr_t)ncf_kq & ~pm));   /* qlo zlo qhi zhi */
+        const float zlo = (float)(int32_t)(((a.zlo >> 4) & 0xFFFFFF) >> 1) * 2.0f, zhi = (float)(int32_t)(((a.zhi >> 4) & 0xFFFFFF) >> 1) * 2.0f;
+        kq[0] = *(const u32a *)&a.qlo; kq[1] = vu_f2u(zlo); kq[2] = *(const u32a *)&a.qhi; kq[3] = vu_f2u(zhi);
     }
-    /* the tag and the last vertex's GIF words, before the join is decided (one call): not joined, nc_batch writes
-     * them again with the batch */
-    cpq(&m[top + 112], &m[top + 1]);
+    /* the tag (above) and the last vertex's GIF words, before the join is decided (one call): not joined, nc_batch
+     * writes them again with the batch */
     {
         dc_vq_t *const g = &m[top + 110 + 3 * n];
-        g[0].f[0] = a.S; g[0].f[1] = a.T; g[0].f[2] = a.q; g[0].u[3] = nk.w27;
+        g[0].u[0] = *(const u32a *)&a.S; g[0].u[1] = *(const u32a *)&a.T; g[0].u[2] = *(const u32a *)&a.q; g[0].u[3] = nk.w27;
         g[1].u[0] = cw & 255; g[1].u[1] = (cw >> 8) & 255; g[1].u[2] = (cw >> 16) & 255; g[1].u[3] = cw >> 24;
         g[2].f[0] = vu_ftoi(a.X, 16.0f); g[2].f[1] = vu_ftoi(a.Y, 16.0f); g[2].f[2] = vu_ftoi(a.Z, 16.0f); g[2].u[3] = fw;
     }
     if (!dc_vu1n_fuse_finish(k, d, m[top + 112].u, n)) return 0;
-    nct.t16 = t16; nct.n = n; nct.fl = (uint32_t)fl; nct.q = a.q; nct.X = a.X; nct.Y = a.Y; nct.Z = a.Z;
-    nct.fq = 1; nct.fa = nk.fa; nct.fb = nk.fb; nct.S = a.S; nct.T = a.T;
+    nct.t16 = t16; nct.n = n; nct.fl = (uint32_t)fl;
+    {
+        const u32a *const r = (const u32a *)&a.q;                  /* q X Y Z S T */
+        *(u32a *)&nct.q = r[0]; *(u32a *)&nct.X = r[1]; *(u32a *)&nct.Y = r[2]; *(u32a *)&nct.Z = r[3];
+        *(u32a *)&nct.S = r[4]; *(u32a *)&nct.T = r[5];
+        *(u32a *)&nct.fa = *(const u32a *)&nk.fa; *(u32a *)&nct.fb = *(const u32a *)&nk.fb;
+    }
+    nct.fq = 1;
     dc_vu1_tail = nc_tail_run;
     v->tpc = 93;
     return 1;

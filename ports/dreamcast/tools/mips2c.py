@@ -605,7 +605,8 @@ def simple_raw(mn, o):
     if mn == 'mflo': return f'{R(o[0])} = lo;'
     # memory
     ld = {'lb': 's8', 'lbu': 'u8', 'lh': 's16', 'lhu': 'u16', 'lw': 's32', 'lwu': 'u32', 'ld': 'u64'}
-    if mn in ld: return f'{R(o[0])} = (u64)(s64)*({ld[mn]}*){mem(o[1])};' if mn != 'ld' else f'{R(o[0])} = *(u64*){mem(o[1])};'
+    vq = 'volatile ' if VOL_NOW else ''   # polling read (poll_loads)
+    if mn in ld: return f'{R(o[0])} = (u64)(s64)*({vq}{ld[mn]}*){mem(o[1])};' if mn != 'ld' else f'{R(o[0])} = *({vq}u64*){mem(o[1])};'
     st = {'sb': 'u8', 'sh': 'u16', 'sw': 'u32', 'sd': 'u64'}
     if mn in st: return f'*({st[mn]}*){mem(o[1])} = ({st[mn]}){R(o[0])};'
     if mn == 'lq': return f'{{ u32 ea = {mem(o[1])} & ~15u; {R(o[0])} = *(u64*)ea; q_{o[0]} = *(u64*)(ea + 8); }}'
@@ -1475,8 +1476,60 @@ def bzero_loop(body, i):
     if len(inc) != 1 or len(dec) != 1 or inc[0] < st[0]: return None
     return P, C, j
 
+# Polling loops (docs/COMPATIBILITY.md "MW semantics: polling loops"; tools/audit/mwsem.py poll): a backward branch
+# whose loop has no store, call or jump out of it and whose condition depends only on loads from addresses the loop
+# does not change waits for another agent (interrupt handler, thread, hardware) to write that memory. The EE performs
+# the load every iteration; a plain C load there is loop-invariant to GCC, which hoists it (the loop spins forever or
+# is deleted). Those loads are emitted volatile. Linked instances: SDK 0x659B30, 0x659CC0, 0x6A5EA8.
+POLL_ALU = {'nop', 'addiu', 'addu', 'daddu', 'daddiu', 'subu', 'dsubu', 'andi', 'ori', 'xori', 'and', 'or', 'xor', 'nor',
+            'sll', 'srl', 'sra', 'dsll', 'dsrl', 'dsra', 'dsll32', 'dsrl32', 'dsra32', 'slt', 'sltu', 'slti', 'sltiu',
+            'lui', 'move', 'sllv', 'srlv', 'srav'}
+POLL_LD = {'lb', 'lbu', 'lh', 'lhu', 'lw', 'lwu', 'ld'}
+VOL_NOW = False    # the load being emitted is a polling read (poll_loads)
+def poll_loads(body):
+    """-> body indices of the loads that decide a polling loop (see above)."""
+    labs = {b[1]: k for k, b in enumerate(body) if b[0] == 'label'}
+    def reg(o): o = o.strip().lstrip('$'); return None if o in ('zero', '0') else o
+    out = set()
+    for i, b in enumerate(body):
+        if b[0] != 'ins' or b[1] not in BRANCH or b[1] in ('b', 'j', 'jal', 'jalr', 'jr') or not b[2]: continue
+        j = labs.get(b[2][-1].strip())
+        if j is None or j >= i or i + 1 >= len(body): continue
+        rng = [(k, x) for k, x in enumerate(body[j:i + 2], j) if x[0] == 'ins']
+        ok = True; wr = set()
+        for k, x in rng:
+            if k == i: continue
+            mn, ops = x[1], x[2]
+            if mn in BRANCH:
+                t = labs.get(ops[-1].strip()) if ops else None
+                if mn in ('b', 'j', 'jal', 'jalr', 'jr') or t is None or t < j: ok = False; break
+                continue
+            if mn not in POLL_ALU and mn not in POLL_LD: ok = False; break
+            if mn != 'nop' and ops and reg(ops[0]): wr.add(reg(ops[0]))
+        if not ok: continue
+        carried = {}   # register -> its last write in the loop is a polled load (its value is read back next time)
+        for _ in range(2):
+            st = {}; dn = set(); lds = set(); bst = set()   # register -> 'c' loop-constant, 't' from a polled load, 'v' varies
+            def rs_(r): return st[r] if r in dn else 'c' if r not in wr else 't' if carried.get(r) else 'v'
+            for k, x in rng:
+                mn, ops = x[1], x[2]
+                if k == i: bst = {rs_(r) for r in {reg(o) for o in b[2][:-1]} - {None}}; continue   # before the delay slot
+                if mn == 'nop' or mn in BRANCH or not ops or not reg(ops[0]): continue
+                d = reg(ops[0]); ld_ = mn in POLL_LD
+                if ld_:
+                    m = re.fullmatch(r'.*\((\$?\w+)\)', ops[1].strip()); base = reg(m.group(1)) if m else None
+                    v = 'v' if base and rs_(base) == 'v' else 't'
+                    if v == 't': lds.add(k)
+                else:
+                    ss = {rs_(r) for r in {reg(o) for o in ops[1:] if re.fullmatch(r'\$?[a-z][a-z0-9]*', o.strip())} - {None}}
+                    v = 'v' if 'v' in ss else 't' if 't' in ss else 'c'
+                st[d] = v; dn.add(d); carried[d] = ld_ and v == 't'
+        if 't' in bst and 'v' not in bst: out |= lds
+    return out
+
 def translate_func(name, body, decls, ret_float):
-    global SX_NOW
+    global SX_NOW, VOL_NOW
+    POLL = poll_loads(body)
     # computed jumps (jump tables): any instruction may be a target -> label every instruction address
     m0 = re.fullmatch(r'func_([0-9A-F]{8})', name) or (SRC_ADDR and re.fullmatch(r'([0-9A-F]{8})', SRC_ADDR))
     # named functions (e.g. SQVM_Execute) take their address from the source file name (single-function files)
@@ -1720,7 +1773,9 @@ def translate_func(name, body, decls, ret_float):
                 ds_label = ds[1]; ds = body[i + 2] if i + 2 < len(body) else ('ins', 'nop', [])
             if ds[0] != 'ins' or ds[1] in BRANCH: raise Unsupported('delay slot')
             dpos = i + 2 if ds_label else i + 1; SX_NOW = sxs[dpos] if dpos < len(body) else 0
+            VOL_NOW = dpos in POLL
             dss = fold_addr(dpos, True, LUI_AT[i]) or xsimple(dpos, ds[1], ds[2])   # this copy runs in the branch's state
+            VOL_NOW = False
             dss = lz(dss, LZIN[dpos], LZDF[dpos], dpos) if dpos < len(body) else dss
             mafter = (LZIN[dpos] & ~LZDF[dpos]) if dpos < len(body) else 0   # after the delay slot (call / jump)
             SX_NOW = sxs[i]
@@ -1788,7 +1843,8 @@ def translate_func(name, body, decls, ret_float):
             out.append(lz(f'jea{kk:08X} = (u32){R(xr)} + 0x{off & 0xFFFFFFFF:X}u;', LZIN[i], 0, i))
         fa = fold_addr(i)
         if fa: out.append(lz(fa, LZIN[i], LZDF[i], i)); KNOWN.pop(ops[0], None); i += 1; continue
-        out.append(lz(xsimple(i, mn, ops), LZIN[i], LZDF[i], i)); i += 1
+        VOL_NOW = i in POLL; st_ = xsimple(i, mn, ops); VOL_NOW = False
+        out.append(lz(st_, LZIN[i], LZDF[i], i)); i += 1
     for lb in bz_end.values(): out.append(f'{lb}:;')
     for m in re.finditer(r'q_(\w+)', '\n'.join(out)): used_q.add(m.group(1))
     ret = 'f0' if ret_float else 'r_v0' if name in WRET else '(u32)r_v0'

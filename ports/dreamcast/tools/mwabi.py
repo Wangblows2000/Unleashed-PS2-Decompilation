@@ -14,7 +14,7 @@ GCC puts the vptr at offset 0 and slot N at vptr + 4*N, so the file is rewritten
   4. unqualified virtual call sites `p->f(...)` renamed to `p->__mw_f(...)` (one token; nesting-safe).
 Constructions of rewritten classes whose MWCC constructor would have stored a vtable are reported
 (`NEEDS_VTABLE`) because GCC no longer emits that store."""
-import sys, re
+import os, struct, sys, re
 import clang.cindex as ci
 ci.Config.set_library_file('/usr/lib/llvm-19/lib/libclang-19.so')
 K = ci.CursorKind
@@ -115,6 +115,15 @@ def pmf_pass(tu, raw, in_file, edits, src):
                 edits.append((ch[0].extent.start.offset, ch[0].extent.start.offset, '(&('))
                 edits.append((op[0].extent.start.offset, op[0].extent.end.offset, '))->*'))
 
+_SLUS = []
+def slus_word(a):
+    """word at original address a of SLUS_218.46 (main ELF image), None outside it / without the file"""
+    if not _SLUS:
+        p = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'orig', 'SLUS_218.46')
+        _SLUS.append(open(p, 'rb').read() if os.path.exists(p) else b'')
+    o = a - 0x000D0000 + 0x200
+    return struct.unpack_from('<I', _SLUS[0], o)[0] if a >= 0x000D0000 and o + 4 <= len(_SLUS[0]) else None
+
 def main():
     src, dst, defs = sys.argv[1], sys.argv[2], [a for a in sys.argv[3:] if not a.startswith('--vtables=')]
     vt = {}
@@ -152,16 +161,22 @@ def main():
         # vtables, not at 2+N (SLUS 0x00850DE0 CGameObject3D: 10 slots, {rtti, -0x20, thunk}, 4 new slots; 0x0084A2D0).
         words = list(poly_base['words']) if poly_base else []
         size = poly_base['size'] if poly_base else 2
-        pb = None
+        # emb: every embedded vtable of this class's vtable = (base path from this class to the subobject whose vptr
+        # MWCC's constructors / destructors store, word index of {rtti, -offset, slots...}). The primary base's
+        # embedded vtables stay at their words (its whole vtable is the prefix); a further polymorphic base B adds its
+        # own at the current size, followed by B's embedded ones (TResult: CMessageActor at word 12 = 0x8546D0+0x30).
+        pb = None; emb = []
         for b in bases(c):
             if info(b)['slots'] is None: continue
-            if pb is None: pb = b
-            else: size += info(b)['size']
+            if pb is None: pb = b; emb += [([b] + ch, k) for ch, k in info(b)['emb']]
+            else:
+                emb += [([b], size)] + [([b] + ch, size + k) for ch, k in info(b)['emb']]
+                size += info(b)['size']
         own = methods(c)
         for m in own:
             if sig(m) not in slots: slots.append(sig(m)); words.append(size); size += 1
         d = {'cursor': c, 'slots': slots if (own or poly_base) else None, 'root': bool(own) and not poly_base,
-             'vproot': None, 'words': words, 'size': size}
+             'vproot': None, 'words': words, 'size': size, 'emb': emb}
         if d['slots'] is not None:
             d['vproot'] = c.type.spelling if d['root'] else info(pb)['vproot']
         d['vp'] = 'this->__mwvp' if d['root'] or not d['vproot'] else f"this->{d['vproot']}::__mwvp"
@@ -204,18 +219,38 @@ def main():
             while raw[end:end + 1] != b'}': end -= 1
             edits.append((end, end, ' ' + ''.join(disp)))
     # MWCC constructors/destructors store the class's own vtable (after base construction / at destructor
-    # entry). GCC no longer does, so emit the store with the original address (tools/mw_vtables.py).
+    # entry): the primary vptr and, under multiple inheritance, the vptr of every further polymorphic base subobject
+    # (its embedded vtable at VT + 4k: TResult 0x33AF70 `sw 0x854700,0x48(s1)`; MAutoSave 0x481CB8 0x85A740 @+0x34).
+    # GCC no longer does, so emit the stores with the original addresses (tools/mw_vtables.py). Each embedded vtable is
+    # checked in the original image: word k = the class's RTTI word, word k+1 = -(subobject offset) < 0. A stand-in
+    # base declaring fewer virtuals than the real class shifts k: that store is not emitted and reported.
+    def vt_stores(cls, d, va, where, what):
+        out = [f'{d["vp"]} = (void*)0x{va:08X}u; ']
+        for ch, k in d['emb']:
+            e = 'this'
+            for b in ch: e = f'(({b.type.spelling}*){e})'
+            vp = info(ch[-1])['vp']
+            out_vp = vp.replace('this->', f'{e}->', 1)
+            r0, adj = slus_word(va), slus_word(va + 4 * k + 4)
+            if slus_word(va + 4 * k) != r0 or r0 is None or not (adj is not None and adj >= 0xFFFFF000 and not adj & 3):
+                print(f'mwabi: MI_VTABLE_MISMATCH {cls.spelling} base {ch[-1].type.spelling} word {k} of 0x{va:08X} '
+                      f'({what}) at {where}: original words {slus_word(va + 4 * k)} {adj} are no embedded vtable', file=sys.stderr)
+                continue
+            out.append(f'{out_vp} = (void*)0x{va + 4 * k:08X}u; ')
+            print(f'mwabi: MI_VPTR {cls.spelling} base {ch[-1].type.spelling} 0x{va + 4 * k:08X} adj -0x{(-adj) & 0xFFFFFFFF:X} ({what}) at {where}', file=sys.stderr)
+        return ''.join(out)
     for c in tu.cursor.walk_preorder():
         if c.kind in (K.CONSTRUCTOR, K.DESTRUCTOR) and c.is_definition() and in_file(c):
             cls = c.semantic_parent; d = info(cls)
             if d['slots'] is None: continue
             name = cls.spelling; key = f'__vt__{len(name)}{name}'
+            what = 'constructor' if c.kind == K.CONSTRUCTOR else 'destructor'
             if key not in vt:
-                print(f'mwabi: NO_VTABLE_ADDR {key} at {src}:{c.location.line}', file=sys.stderr); continue
+                print(f'mwabi: NO_VTABLE_ADDR {key} ({what}) at {src}:{c.location.line}', file=sys.stderr); continue
             body = [ch for ch in c.get_children() if ch.kind == K.COMPOUND_STMT]
             if not body: continue
             b = body[0].extent.start.offset + 1
-            edits.append((b, b, f' {d["vp"]} = (void*)0x{vt[key]:08X}u; '))
+            edits.append((b, b, ' ' + vt_stores(cls, d, vt[key], f'{src}:{c.location.line}', what)))
     for c in tu.cursor.walk_preorder():
         if not in_file(c): continue
         if c.kind == K.CALL_EXPR and c.referenced is not None and c.referenced.kind == K.CXX_METHOD and c.referenced.is_virtual_method():
@@ -231,14 +266,15 @@ def main():
     # __mwvp unset (`new X()` value-initialises it to 0). Give each such class a default constructor with the store
     # (CSoundSq in t107_func_0035FAF0: vptr 0 at its Squirrel release hook -> null+8 call; build-ovl integration11).
     implicit = {}   # usr -> class cursor
+    complete = set()   # usrs also default-constructed as a complete object (not only as a base subobject)
     def user_ctor(cls): return any(ch.kind == K.CONSTRUCTOR for ch in cls.get_children())
-    def sub_records(cls):   # bases and member objects (arrays included) default-constructed by cls's constructors
-        for b in bases(cls): yield b
+    def sub_records(cls, tagged=False):   # bases and member objects (arrays included) default-constructed by cls's constructors
+        for b in bases(cls): yield (b, True) if tagged else b
         for f in cls.get_children():
             if f.kind != K.FIELD_DECL: continue
             t = f.type.get_canonical()
             while t.kind == ci.TypeKind.CONSTANTARRAY: t = t.element_type.get_canonical()
-            if t.kind == ci.TypeKind.RECORD: yield t.get_declaration()
+            if t.kind == ci.TypeKind.RECORD: yield (t.get_declaration(), False) if tagged else t.get_declaration()
     def default_ok(cls):    # cls() is definable: no reference member, every base/member has a default constructor
         cls = cls.get_definition() or cls
         if any(f.kind == K.FIELD_DECL and f.type.get_canonical().kind in
@@ -249,30 +285,33 @@ def main():
                 if not any(ch.kind == K.CONSTRUCTOR and ch.is_default_constructor() for ch in r.get_children()): return False
             elif not default_ok(r): return False
         return True
-    def want(cls):
+    def want(cls, whole=True):   # whole: constructed as a complete object here (else only as a base subobject)
         if cls is None: return
         cls = cls.get_definition() or cls
-        if not cls.is_definition() or not in_file(cls) or cls.get_usr() in implicit or user_ctor(cls): return
+        if not cls.is_definition() or not in_file(cls) or user_ctor(cls): return
+        if whole: complete.add(cls.get_usr())
+        if cls.get_usr() in implicit: return
         if info(cls)['slots'] is None:
-            for r in sub_records(cls): want(r)   # a plain struct can still hold polymorphic members
+            for r, isb in sub_records(cls, True): want(r, not isb)   # a plain struct can still hold polymorphic members
             return
         if not default_ok(cls): return   # no default construction possible (only copied: __mwvp comes with the copy)
         implicit[cls.get_usr()] = cls
-        for r in sub_records(cls): want(r)
+        for r, isb in sub_records(cls, True): want(r, not isb)
     for c in tu.cursor.walk_preorder():
         if not in_file(c): continue
         if c.kind == K.CALL_EXPR and c.referenced is not None and c.referenced.kind == K.CONSTRUCTOR \
                 and c.referenced.is_default_constructor():
             want(c.referenced.semantic_parent)
         if c.kind == K.CONSTRUCTOR and c.is_definition():
-            for r in sub_records(c.semantic_parent): want(r)
+            for r, isb in sub_records(c.semantic_parent, True): want(r, not isb)
     for u, cls in sorted(implicit.items()):
         d = info(cls); name = cls.spelling; key = f'__vt__{len(name)}{name}'
-        if not name or key not in vt:
-            print(f'mwabi: NO_VTABLE_ADDR {key} (implicit constructor) at {src}:{cls.location.line}', file=sys.stderr); continue
+        if not name or key not in vt:   # only ever a base subobject here: the derived constructor stores its own vptr
+            what = 'implicit constructor' if u in complete else 'implicit base constructor'
+            print(f'mwabi: NO_VTABLE_ADDR {key} ({what}) at {src}:{cls.location.line}', file=sys.stderr); continue
         end = cls.extent.end.offset - 1
         while raw[end:end + 1] != b'}': end -= 1
-        edits.append((end, end, f' public: {name}() {{ {d["vp"]} = (void*)0x{vt[key]:08X}u; }} '))
+        edits.append((end, end, f' public: {name}() {{ {vt_stores(cls, d, vt[key], f"{src}:{cls.location.line}", "implicit constructor")}}} '))
         print(f'mwabi: IMPLICIT_CTOR {name} 0x{vt[key]:08X} at {src}:{cls.location.line}', file=sys.stderr)
     # `delete p` where p's class has a (formerly) virtual destructor: MWCC calls the destructor's vtable slot with
     # flag 1 (deleting: destroys the DYNAMIC type and frees through the game operator delete). GCC would call the

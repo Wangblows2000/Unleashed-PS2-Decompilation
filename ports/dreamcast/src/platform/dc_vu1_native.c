@@ -55,11 +55,21 @@ AI float itof12(float x) { return (float)(int32_t)vu_f2u(x) * 0.000244140625f; }
 AI float vmax(float a, float b) { return a > b ? a : b; }
 AI float vmin(float a, float b) { return a < b ? a : b; }
 AI float rcp(float b) { return fabsf(b) < FMIN_N ? vu_u2f((vu_f2u(b) & 0x80000000u) | VU_MAXF_BITS) : 1.0f / b; }  /* vu_div(1, b) */
+AI float rcpb(float b) {          /* rcp without a branch (the division always runs: FPSCR enables are 0) */
+    const float q = 1.0f / b;
+    uint32_t s = -(uint32_t)(fabsf(b) < FMIN_N);
+    __asm__("" : "+r"(s));
+    return vu_u2f((vu_f2u(q) & ~s) | (((vu_f2u(b) & 0x80000000u) | VU_MAXF_BITS) & s));
+}
 /* guard band limit usable with a direct compare: g - s < 0 <=> g < s when g is +0 or |g| >= 2^-100 (the difference of
  * two such floats is never a flushed denormal); |g| <= 2^26 keeps s * 16 inside int32 (FTOI4 needs no saturation) */
 AI int gb_ok(float g) {
     const float a = fabsf(g);
     return a <= 67108864.0f && (a >= 7.88860905e-31f || vu_f2u(g) == 0u);   /* -0: -0 - (+0) = -0 sets S, the compare not */
+}
+AI uint32_t gb_okb(const float g) {   /* gb_ok on the bits, no branch: |g| <= 2^26 (NaN above), |g| >= 2^-100 or g = +0 */
+    const uint32_t u = vu_f2u(g), a = u & 0x7FFFFFFFu;
+    return (a <= 0x4C800000u) & ((a >= 0x0D800000u) | (u == 0u));
 }
 
 /* skinned vertex: bone rows (51e3322a: M = A * (1 - pos.w) + B * pos.w, A = bone[uv.w], B = bone[uv.z]; 3c86d23c:
@@ -74,6 +84,7 @@ typedef char skrec_size_check[sizeof(skrec_t) == 32 ? 1 : -1];
 AI void skin_c(skrec_t *r, const dc_vq_t *p, const int fl, int want_p) {
     const float x = p[0].f[0], y = p[0].f[1], z = p[0].f[2], nx = p[1].f[0], ny = p[1].f[1], nz = p[1].f[2];
     const float *A = r->A, *B = r->B;
+#pragma GCC unroll 3
     for (int i = 0; i < 3; i++) {
         float b0, b1, b2, b3;
         if (fl & K_SKIN2) {
@@ -918,7 +929,7 @@ void (*dc_vu1n_ta_cap)(const uint32_t *tag, const uint32_t *iv, uint32_t n);
 #endif
 int dc_vu1n_ta_iv(dc_vu1_t *v, uint32_t tagqw, const uint32_t *iv, uint32_t n) {
 #if DC_VU1_TA
-    if (!(dc_vu1_ta_on && gs_pvr_vu_begin)) return 0;
+    if (!((dc_vu1_ta_on != 0) & (gs_pvr_vu_begin != 0))) return 0;     /* (one branch) */
 #ifdef DC_VU1N_TA_CAP
     if (dc_vu1n_ta_cap) dc_vu1n_ta_cap(v->mem[tagqw].u, iv, n);
 #endif
@@ -1091,6 +1102,14 @@ AI void bk_gif(dc_vq_t *o0, const uint32_t *iv, const dc_vq_t *in, uint32_t i, c
     (void)o0; (void)iv; (void)in; (void)i; (void)e; (void)fl;
 #endif
 }
+AI void bk_gif1(dc_vq_t *o0, const uint32_t *iv, const dc_vq_t *in, const uint32_t i, const int fl) {   /* vertex i alone */
+#if defined(DC_VU_SH4) && DC_VU1N_ASM
+    dc_vu1_iv_gif(&o0[3 * i], iv + 8 * i, (fl & K_SKIN2) ? 0x3F800000u : in[3 * i + 2].u[3]);
+    if (fl & K_PRELIT) cpq(&o0[3 * i + 1], &in[3 * i + 1]);
+#else
+    (void)o0; (void)iv; (void)in; (void)i; (void)fl;
+#endif
+}
 /* tests (meshview -DDC_VU1N_IV_TEST): VU1 qwords [lo, hi) a records batch left unwritten (SH-4 asm passes; the C passes
  * write every GIF word) */
 #if defined(DC_VU1N_IV_TEST) && defined(DC_VU_SH4) && DC_VU1N_ASM
@@ -1163,7 +1182,7 @@ int dc_vu1n_ta_packet(dc_vu1_t *v, const uint32_t *tag, const uint32_t *gif, uin
  * reaches the GS parser (its 16-bit X / Y would wrap): when the TA does not take it, the exact library path runs. */
 AI int rx_on(const dc_vq_t *m) {
 #if DC_VU1_TA
-    return dc_vu1_ta_on && gs_pvr_vu_begin && (m[220].u[0] & m[221].u[0] & 0xFFFF);
+    return (dc_vu1_ta_on != 0) & (gs_pvr_vu_begin != 0) & ((m[220].u[0] & m[221].u[0] & 0xFFFF) != 0);   /* (no branch) */
 #else
     (void)m; return 0;
 #endif
@@ -1198,7 +1217,9 @@ AI int xy_in_iv(const uint32_t *iv, const uint32_t n, const float *K) {   /* xy_
 }
 
 /* [lo, hi] (qwords) holds a constant the kernels cache (218-219, 730-731, 1016-1019) */
-AI int kc_hit(const uint32_t lo, const uint32_t hi) { return hi >= 218 && (lo <= 219 || (lo <= 731 && hi >= 730) || hi >= 1016); }
+AI int kc_hit(const uint32_t lo, const uint32_t hi) {   /* (no branch) */
+    return (hi >= 218) & ((lo <= 219) | ((lo <= 731) & (hi >= 730)) | (hi >= 1016));
+}
 
 /* ---- library path: the library at micro 1024 (units 264c204a / 68b5f971 / 2f77f5b7 / 82fefe1a; docs/VU1.md
  * "Library path") ----
@@ -2133,23 +2154,97 @@ AI int post_drop(dc_vq_t *m, const uint32_t top, const uint32_t *tag, const dc_v
     return 1;
 }
 #endif
+/* the skin pass leaves its last vertex in VF28 / VF29: the first two cull tests read them (out of line: inside batch_k
+ * the skin's values spilled) */
+static __attribute__((noinline)) void bk_hist2(skrec_t *r, const dc_vq_t *p, hist_t *h) {
+    skin_c(r, p, K_SKIN2, 0);
+    const float l2 = nrm_l2(r->N), qn = rcpb(vsqrt(fabsf(l2)));
+    h->a0 = l2; h->a1 = r->N[1] * r->N[1]; h->a2 = r->N[2] * r->N[2];
+    h->b0 = r->N[0] * qn; h->b1 = r->N[1] * qn; h->b2 = r->N[2] * qn;
+}
+static __attribute__((noinline)) void bk_hist1(skrec_t *r, const dc_vq_t *p, hist_t *h) {
+    skin_c(r, p, K_SKIN1, 0);
+    h->b0 = r->N[0]; h->b1 = r->N[1]; h->b2 = r->N[2];
+}
+/* batch_k's skin records and pass 2 arguments: static (a VLA / large frame made gcc address every local through a
+ * frame pointer plus an offset; VU1 batches never nest); rec: room for P2SLA's record n */
+static skrec_t bk_rec[NV_MAX + 1];
+/* pass 1, the bone rows of vertices [i0, i1) into rec: row = (u + 384) & 0x3FF (51e3322a: A = bone[uv.w], B =
+ * bone[uv.z]; 3c86d23c: A = B = bone[pos.w]); bit 10 of the result: a row > 1020 (row + 3 >= 1024), its 4 rows wrap VU
+ * memory.  native_sh4.s P2SLA computes the same */
+AI uint32_t bk_bones(const dc_vq_t *const m, const dc_vq_t *const in, skrec_t *const rec, const uint32_t i0,
+                     const uint32_t i1, const int fl) {
+    uint32_t wrap = 0, c384 = 384, c3ff = 0x3FF;
+    __asm__("" : "+r"(c384), "+r"(c3ff));                        /* (in registers: gcc reloaded them per use) */
+    if (fl & K_SKIN2) {
+#pragma GCC unroll 2
+        for (uint32_t i = i0; i < i1; i++) {
+            const uint32_t ba = (in[3 * i + 2].u[2] + c384) & c3ff, bb = (in[3 * i + 2].u[3] + c384) & c3ff;
+            wrap |= (ba + 3) | (bb + 3);
+            rec[i].A = m[bb].f; rec[i].B = m[ba].f;
+        }
+    } else {
+#pragma GCC unroll 2
+        for (uint32_t i = i0; i < i1; i++) {
+            const uint32_t b = (in[3 * i].u[3] + c384) & c3ff;
+            wrap |= b + 3;
+            rec[i].A = rec[i].B = m[b].f;
+        }
+    }
+    return wrap;
+}
+AI uint32_t bk_bone1(const dc_vq_t *const m, const dc_vq_t *const in, skrec_t *const rec, const uint32_t i, const int fl) {
+    if (fl & K_SKIN2) {                                           /* (bk_bones of one vertex, no loop) */
+        const uint32_t ba = (in[3 * i + 2].u[2] + 384) & 0x3FF, bb = (in[3 * i + 2].u[3] + 384) & 0x3FF;
+        rec[i].A = m[bb].f; rec[i].B = m[ba].f;
+        return (ba + 3) | (bb + 3);
+    }
+    const uint32_t b = (in[3 * i].u[3] + 384) & 0x3FF;
+    rec[i].A = rec[i].B = m[b].f;
+    return b + 3;
+}
+#if defined(DC_VU_SH4) && DC_VU1N_ASM
+static vu1n_p2_t bk_p2 __attribute__((aligned(8)));
+#endif
+static hist_t bk_h;                   /* the cull history at pass 2's entry (lib_path's h0) */
+typedef uint32_t __attribute__((may_alias)) u32a;   /* register copies as words (bit-exact; mov.l takes a displacement) */
 /* src: the batch's header, tag and input (TOP, TOP+1, TOP+2..), NULL = VU memory at TOP; else its 16-byte aligned VIF
  * source (dc_vu1n_sd_skin: the UNPACK skipped, VU memory [TOP, TOP+2+3n) keeps its old words) */
 AI int batch_k(dc_vu1_t *v, uint32_t pc, const uint32_t first, const uint32_t cont, const uint32_t ret, const int fl,
                const dc_vq_t *const src) {
-    if (pc != first && pc != cont) return 0;
+    {
+        uint32_t pe = (uint32_t)(pc != first) & (uint32_t)(pc != cont);
+        __asm__("" : "+r"(pe));                                   /* one branch */
+        if (pe) return 0;
+    }
     SP_T(t0); { SP_T(tc); SP_ACC(13, tc); }
     dc_vq_t *m = v->mem;
     const uint32_t top = v->tops & 0x3FF;
-    if (top + 192 + NV_MAX > 1024) return 1;
+    /* the checks as one branch (the header is read before the TOP test: TOP <= 1023) */
+#define BK_ACC(x) do { bad |= (uint32_t)(x); __asm__("" : "+r"(bad)); } while (0)   /* one term at a time, no branch */
     const dc_vq_t *const S = src ? src : &m[top];
     const uint32_t n = S[0].u[0] & 0xFFFF, hw = S[0].u[3] & 0xFFFF;
-    if (n - 1 >= NV_MAX || hw != ((n * 208) & 0xFFFF)) return 1;   /* hw = n * 208: "every vertex inside" sum */
+    uint32_t bad = top + 192 + NV_MAX > 1024;
+    BK_ACC(n - 1 >= NV_MAX);
+    BK_ACC(hw != ((n * 208) & 0xFFFF));                           /* hw = n * 208: "every vertex inside" sum */
     const int skin = fl & (K_SKIN2 | K_SKIN1);
-    const float *f16 = pc == cont ? m[v->vi[6] & 0x3FF].f : v->vf[16];  /* cont entry: LQ VF16 in the branch delay slot */
-    if (kc.gen != dc_vu1_kgen || kc.key != (uint32_t)fl) { kc_build(v, fl); kc.gen = dc_vu1_kgen; kc.key = (uint32_t)fl; }
+    const float *f16;                                             /* cont entry: LQ VF16 in the branch delay slot */
+    {
+        const uintptr_t pa = (uintptr_t)m[v->vi[6] & 0x3FF].f, pb = (uintptr_t)v->vf[16];
+        uintptr_t k = -(uintptr_t)(pc == cont);
+        __asm__("" : "+r"(k));
+        f16 = (const float *)(pb ^ ((pa ^ pb) & k));
+    }
+    if (__builtin_expect((kc.gen != dc_vu1_kgen) | (kc.key != (uint32_t)fl), 0) && !bad) {
+        kc_build(v, fl); kc.gen = dc_vu1_kgen; kc.key = (uint32_t)fl;
+    }
     const float g0 = f16[0], g1 = f16[1], g3 = f16[3];
-    if (!(kc.ok && gb_ok(g0) && gb_ok(g1) && gb_ok(g3))) return 1;
+    BK_ACC(!kc.ok);
+    BK_ACC(!gb_okb(g0));
+    BK_ACC(!gb_okb(g1));
+    BK_ACC(!gb_okb(g3));
+#undef BK_ACC
+    if (bad) return 1;
     kc.K2[29] = g0; kc.K2[31] = g1; kc.K2[33] = g3;
     const float *K = kc.K2, *K3 = kc.K3;
 #if DC_VU1_TA
@@ -2165,32 +2260,24 @@ AI int batch_k(dc_vu1_t *v, uint32_t pc, const uint32_t first, const uint32_t co
     }
 #endif
     /* cull history: VF28 = previous screen xyz, VF29 = the one before; cullsign VF16.z; Q */
-    hist_t h = { v->vf[28][0], v->vf[28][1], v->vf[28][2], v->vf[29][0], v->vf[29][1], v->vf[29][2], f16[2], v->q };
+    hist_t *const h = &bk_h;
+    {
+        const u32a *const s = (const u32a *)v->vf[28];
+        u32a *const d = (u32a *)h;
+        d[0] = s[0]; d[1] = s[1]; d[2] = s[2]; d[3] = s[4]; d[4] = s[5]; d[5] = s[6];
+        d[6] = ((const u32a *)f16)[2]; d[7] = *(const u32a *)&v->q;
+    }
     const dc_vq_t *in = S + 2;
-    skrec_t rec[skin ? NV_MAX : 1];
+    skrec_t *const rec = bk_rec;
     SP_ACC(0, t0); SP_T(t1);
-    if (skin) {                       /* pass 1: bone rows (the program skins in place; here into rec) */
-        for (uint32_t i = 0; i < n; i++) {
-            const dc_vq_t *p = &in[3 * i];
-            if (fl & K_SKIN2) {
-                const uint32_t ba = (p[2].u[2] + 384) & 0x3FF, bb = (p[2].u[3] + 384) & 0x3FF;
-                if (ba > 1020 || bb > 1020) return 1;              /* a bone's 4 rows wrap VU memory */
-                rec[i].A = m[bb].f; rec[i].B = m[ba].f;
-            } else {
-                const uint32_t b = (p[0].u[3] + 384) & 0x3FF;
-                if (b > 1020) return 1;
-                rec[i].A = rec[i].B = m[b].f;
-            }
-        }
-        {   /* the skin pass leaves its last vertex in VF28 / VF29: the first two cull tests read them */
-            skrec_t *r = &rec[n - 1];
-            skin_c(r, &in[3 * (n - 1)], fl, 0);
-            if (fl & K_SKIN2) {
-                const float l2 = nrm_l2(r->N), qn = rcp(vsqrt(fabsf(l2)));
-                h.a0 = l2; h.a1 = r->N[1] * r->N[1]; h.a2 = r->N[2] * r->N[2];
-                h.b0 = r->N[0] * qn; h.b1 = r->N[1] * qn; h.b2 = r->N[2] * qn;
-            } else { h.b0 = r->N[0]; h.b1 = r->N[1]; h.b2 = r->N[2]; }
-        }
+    if (skin) {                       /* pass 1: bone rows (the program skins in place; here into rec); a bone's 4 rows
+                                       * wrap VU memory: declined (nothing written yet) */
+#if SKIN_IN_P2                        /* the assembly pass 2 writes rec 1 .. n - 1 (P2SLA): here vertex 0 and the last */
+        if ((bk_bone1(m, in, rec, 0, fl) | bk_bone1(m, in, rec, n - 1, fl)) & 0x400) return 1;
+#else
+        if (bk_bones(m, in, rec, 0, n, fl) & 0x400) return 1;
+#endif
+        if (fl & K_SKIN2) bk_hist2(&rec[n - 1], &in[3 * (n - 1)], h); else bk_hist1(&rec[n - 1], &in[3 * (n - 1)], h);
 #if !SKIN_IN_P2
         for (uint32_t i = 0; i < n; i++) skin_c(&rec[i], &in[3 * i], fl, 1);
 #endif
@@ -2198,21 +2285,32 @@ AI int batch_k(dc_vu1_t *v, uint32_t pc, const uint32_t first, const uint32_t co
     SP_ACC(1, t1); SP_T(t2);
     dc_vq_t *const o0 = &m[top + 113];                            /* vertex i: ST o0[3i], RGBAQ o0[3i+1], XYZF2 o0[3i+2] */
     cpq(&m[top + 112], &S[1]);                                    /* GIF tag */
-    const hist_t h0 = h;
+    const u32a *hr;                                               /* the history after pass 2: a0 a1 a2 b0 b1 b2 cs q */
     int lg = 0;                                                   /* lib_path's guess argument */
-    if (!skin && lib_guess[fl] && top <= 528) return lib_path(v, top, n, fl, ret, cont, rec, &h0, 1, in);
+    if (!skin && lib_guess[fl] && top <= 528) return lib_path(v, top, n, fl, ret, cont, rec, h, 1, in);
 #if defined(DC_VU_SH4) && DC_VU1N_ASM
     {   /* pass 2 (assembly; skinned: with the skin of each vertex): the compact records into ta_ivb */
-        vu1n_p2_t a __attribute__((aligned(8))) = { K, in, rec, (dc_vq_t *)(void *)ta_ivb, n, v->vf[1], { 0, 0 },
-                                                    { h.a0, h.a1, h.a2, h.b0, h.b1, h.b2, h.cs, h.q } };
-        const int r = (fl & K_SKIN2) ? P2FN(S2)(&a) : (fl & K_SKIN1) ? P2FN(S1)(&a)
-                    : (fl & K_PRELIT) ? ((fl & K_ITOF_UV) ? P2FN(PI)(&a) : P2FN(P)(&a))
-                    : ((fl & K_ITOF_UV) ? P2FN(LI)(&a) : P2FN(L)(&a));
-        if (r) goto lib;                                          /* guard band: the library path */
-        h.a0 = a.h[0]; h.a1 = a.h[1]; h.a2 = a.h[2]; h.b0 = a.h[3]; h.b1 = a.h[4]; h.b2 = a.h[5]; h.cs = a.h[6]; h.q = a.h[7];
+        vu1n_p2_t *const a = &bk_p2;
+        a->K = K; a->in = in; a->rec = rec; a->out = (dc_vq_t *)(void *)ta_ivb; a->n = n; a->M = v->vf[1];
+        a->pad[0] = (uint32_t)(uintptr_t)m - 48; a->pad[1] = 0;  /* (S2 / S1: P2SLA's VU memory - 48) */
+        {
+            const u32a *const s = (const u32a *)h;
+            u32a *const d = (u32a *)a->h;
+            d[0] = s[0]; d[1] = s[1]; d[2] = s[2]; d[3] = s[3]; d[4] = s[4]; d[5] = s[5]; d[6] = s[6]; d[7] = s[7];
+        }
+        const int r = (fl & K_SKIN2) ? P2FN(S2)(a) : (fl & K_SKIN1) ? P2FN(S1)(a)
+                    : (fl & K_PRELIT) ? ((fl & K_ITOF_UV) ? P2FN(PI)(a) : P2FN(P)(a))
+                    : ((fl & K_ITOF_UV) ? P2FN(LI)(a) : P2FN(L)(a));
+        if (r) { if (r != 1) return 1; goto lib; }                /* 1 guard band: the library path; 0x4000 (S2 / S1):
+                                                                  * a bone's rows wrap, declined (the tag at TOP+112 is
+                                                                  * the program's own store: as lib_path's TOP > 528) */
+        hr = (const u32a *)a->h;                                  /* (read there, not copied back) */
     }
 #else
-    if (pass2_c(K, in, rec, o0, n, &h, fl, 0, NULL)) goto lib;
+    static hist_t hc;
+    hc = *h;
+    if (pass2_c(K, in, rec, o0, n, &hc, fl, 0, NULL)) goto lib;
+    hr = (const u32a *)&hc;
 #endif
     SP_ACC(2, t2); SP_T(t3);
 #if DC_VU1_TA
@@ -2237,8 +2335,8 @@ AI int batch_k(dc_vu1_t *v, uint32_t pc, const uint32_t first, const uint32_t co
         /* the GIF words gs_pvr reads (begin's off-target answer, end, fb_keep: the last vertex); the whole packet first
          * when dc_vu1n_ta_iv cannot take it (n < 3, a fan tag: ta_direct on the GIF words as before) or it covers a
          * cached constant (later batches read the program's stores there) */
-        const int full = n < 3 || ((S[1].u[1] >> 15) & 7) == 5 || kc_hit(top + 112, top + 112 + 3 * n);
-        bk_gif(o0, iv, in, full ? 0 : n - 1, n, fl);
+        const int full = (n < 3) | (((S[1].u[1] >> 15) & 7) == 5) | kc_hit(top + 112, top + 112 + 3 * n);
+        if (full) bk_gif(o0, iv, in, 0, n, fl); else bk_gif1(o0, iv, in, n - 1, fl);
         if (rx_on(m) ? !(full ? kick_ta(v, top + 112, n) : dc_vu1n_ta_iv(v, top + 112, iv, n)) : 1) {   /* relaxed:
                                                                   * the TA first (x / y may be beyond) */
             if (!xy_in_iv(iv, n, K)) { lg = 2; goto lib; }        /* not taken: beyond the guard band -> the library */
@@ -2257,11 +2355,15 @@ AI int batch_k(dc_vu1_t *v, uint32_t pc, const uint32_t first, const uint32_t co
     SP_ACC(4, t4); SP_T(t9);
     if (kc_hit(top + 112, top + 112 + 3 * n)) dc_vu1_kgen++;     /* the packet overwrote a cached constant qword */
     /* registers the program leaves that later runs read */
-    v->vf[16][0] = K[29]; v->vf[16][1] = K[31]; v->vf[16][2] = h.cs; v->vf[16][3] = K[33];
-    v->vf[28][0] = h.a0; v->vf[28][1] = h.a1; v->vf[28][2] = h.a2;
-    v->vf[29][0] = h.b0; v->vf[29][1] = h.b1; v->vf[29][2] = h.b2;
-    v->q = h.q;
-    v->i = vu_u2f(0x437F0000u);
+    {   /* (as words: one base register per group, no float address arithmetic) */
+        const u32a *const k = (const u32a *)K;
+        u32a *const d16 = (u32a *)v->vf[16], *const d28 = (u32a *)v->vf[28];
+        d16[0] = k[29]; d16[1] = k[31]; d16[2] = hr[6]; d16[3] = k[33];
+        d28[0] = hr[0]; d28[1] = hr[1]; d28[2] = hr[2];
+        d28[4] = hr[3]; d28[5] = hr[4]; d28[6] = hr[5];
+        *(u32a *)&v->q = hr[7];
+        *(u32a *)&v->i = 0x437F0000u;
+    }
     v->vi[6] = 506; v->vi[7] = v->tops & 0xFFFF;
     v->tpc = cont;
     SP_ACC(9, t9);
@@ -2272,9 +2374,12 @@ AI int batch_k(dc_vu1_t *v, uint32_t pc, const uint32_t first, const uint32_t co
 lib:
     if (!skin) lib_guess[fl] = 1;
 #if SKIN_IN_P2
-    if (skin && top <= 528) for (uint32_t i = 0; i < n; i++) skin_c(&rec[i], &in[3 * i], fl, 1);
+    if (skin && top <= 528) {         /* (pass 2 may have left before P2SLA wrote every record) */
+        if (bk_bones(m, in, rec, 0, n, fl) & 0x400) return 1;
+        for (uint32_t i = 0; i < n; i++) skin_c(&rec[i], &in[3 * i], fl, 1);
+    }
 #endif
-    return lib_path(v, top, n, fl, ret, cont, rec, &h0, lg, in);
+    return lib_path(v, top, n, fl, ret, cont, rec, h, lg, in);
 }
 AI int batch(dc_vu1_t *v, uint32_t pc, const uint32_t first, const uint32_t cont, const uint32_t ret, const int fl) {
     const uint32_t c0 = ta_offc;
@@ -2286,6 +2391,7 @@ AI int batch(dc_vu1_t *v, uint32_t pc, const uint32_t first, const uint32_t cont
  * contiguous, 16-byte aligned), the UNPACK into TOP skipped; as n_51e3322a / n_3c86d23c otherwise (-1 done, else
  * nothing sent: the caller unpacks and runs it code by code) */
 int dc_vu1n_sd_skin(dc_vu1_t *v, const dc_vq_t *src, uint32_t pc, int two) {
+    if (!src) __builtin_unreachable();                            /* dc_sd.c: the batch's VIF source */
     const uint32_t c0 = ta_offc;
     const int fl = two ? K_SKIN2 : K_SKIN1;
     const int r = two ? batch_k(v, pc, 33, 196, 185, K_SKIN2, src) : batch_k(v, pc, 33, 170, 159, K_SKIN1, src);

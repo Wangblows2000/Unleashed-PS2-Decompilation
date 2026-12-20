@@ -62,6 +62,11 @@ def main():
             endblk()
             if txt.startswith('rts') and not LIN: break
             if LIN and pc+(4 if delayed else 2) not in ins: break
+            if tgt is None and txt.startswith('braf'):   # braf rN after mov.w <pool>,rN (gcc's far branch): its target
+                rn = txt.split()[1]
+                for b in range(pc - 2, pc - 12, -2):
+                    if b in ins and re.match(r'mov\.w\s.*,%s\s*!\s*([0-9a-f]+)' % rn, ins[b][1]):
+                        d = int(re.search(r'!\s*([0-9a-f]+)', ins[b][1]).group(1), 16); tgt = pc + 4 + (d - 0x10000 if d & 0x8000 else d); break
             if tgt is None and not txt.startswith('rts'): tk = False          # jsr / bsrf / jmp @r: the call returns, the walk goes on behind it
             pc = (tgt if tk else pc+(4 if delayed else 2)) if not LIN else pc+(4 if delayed else 2)
             blkstart=pc
