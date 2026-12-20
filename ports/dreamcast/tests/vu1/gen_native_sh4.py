@@ -2,7 +2,8 @@
 """tests/vu1/native_sh4.s -> src/platform/dc_vu1_native_sh4.c (top-level __asm__, so the game Makefile's
 src/platform/*.c wildcard builds it with no rule change).  Run from the port root after editing native_sh4.s:
     python3 tests/vu1/gen_native_sh4.py [VU1_SRC [SOURCE.s]]   (defaults src/platform, tests/vu1/native_sh4.s)
-Leading '!' lines of the .s become the C header comment; '!' lines further down stay assembler comments."""
+Leading '!' lines of the .s become the C header comment; '!' lines further down stay assembler comments.
+The lines between '! SCHED-BEGIN' and '! SCHED-END' are reordered by tests/vu1/pairsched.py."""
 import os, re, sys
 root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 src = open(os.path.join(root, sys.argv[2] if len(sys.argv) > 2 else 'tests/vu1/native_sh4.s')).read().rstrip('\n').split('\n')
@@ -13,6 +14,9 @@ for n, l in enumerate(src, 1):
         v = int(m.group(2), 0)
         if not (-128 <= v <= 127 if m.group(1) in ('add', 'mov', 'cmp/eq') else 0 <= v <= 255):
             sys.exit('line %d: immediate out of range: %s' % (n, l.strip()))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import pairsched
+src = pairsched.apply(src)        # '! SCHED-BEGIN' .. '! SCHED-END' blocks reordered for dual issue
 hdr, body = [], []
 for l in src:
     if l.startswith('!') and not body:

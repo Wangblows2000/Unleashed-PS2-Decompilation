@@ -1924,8 +1924,38 @@ and the Makefile has `GAME_WRAPS += func_00523060 func_0052CF60`.
 - kdiff runs with the MMU on since this entry (as the game and sdview: 5 cycles, not 2, for a block's first 3 memory
   operations).  MMU-on ns per vertex: nc PIv 557 -> 386, p2 S2 1072 -> 860, S1 882 -> 687, sd_p2 Pv 647 -> 507 (PIv
   669 -> 588 in that ELF: a 4 KiB page boundary inside the loop ends a block there).
+- VU1N_P3KS (vu1n_p3kv_S; the other pass 3 variants keep VU1N_P3K / P3G), same design in one bank (FPSCR.SZ = 1 in the
+  loop, no FRCHG): X(k) = N as two pairs, FSQRT, FDIV, n, l; F(k-1) = c = C * (l, 1) under X(k)'s FSQRT / FDIV, every
+  constant loaded where it is used (one block holds all 16 memory operations); the C word of vertex k - 2 packed and
+  stored there; the tail's branches (FMIN > s -> out of line: n = N * MAXF and l again; colour clamps; l max 0) have
+  no memory operation.  fcost 97 -> 75 cycles per vertex (47 FE + 15 for the block, 13 for the tail); kernel 490 ->
+  389 ns per vertex, 391 -> 457 per call (MMU on).  kdiff p3s: 6000 batches (FMIN > |N|, zero / denormal / NaN /
+  infinite normals, both clamps, l <= 0, n 1..38), 0 differing.  sdviewta at cd56f09c with and without the kernel:
+  dr 05aaa055, corpus 3676f8f6, corpus_nc 63b5b7a5, dr_bf d871c621 (the hashes above are older than the ws-ta / ws-gs
+  merges), asm == C 0, sd-off 0.
+- SD_P2 PI / P (the 48-byte GIF vertices) now SD_P2V with iv 0; the unpipelined SD_P2 macro is deleted.  S T and X Y
+  as pairs, Q, Z and F | ADC through integer registers, the colour bytes and lane 3's 0 of vertex k - 1 beside the
+  transform's FE instructions in X(k).  PIv / Pv: the same instructions as before.  fcost 139 -> 100 (PI), 134 -> 100
+  (P) cycles per vertex; kernel PI 699 -> 499, P 678 -> 502 ns per vertex, per call 557 -> 732 / 572 -> 667 (MMU on).
+  kdiff sp2: 12000 batches over Pv PIv P PI, 0 differing.  sdview (GIF path) dr 4360e8bd, corpus 9a468eb8 with and
+  without, asm == C 0, sd-off 0, asm ns/v dr 4199 -> 4006, corpus 2709 -> 2574; sdviewta hashes as above.
+  A kernel's ns in a kdiff ELF moves with its address (dc_sd_nc_P 407 -> 480 in the nc ELF, code unchanged: a page
+  boundary inside the loop ends a flycast block).
+- em_batch's vertex loop (dc_vu1_native2.c, 61ab6261 / 7b747471, k3) in assembly: dc_em_k3_I / dc_em_k3_F (native_sh4.s
+  DC_EM; the general colour path and packets reaching mem[1008] keep the C loop).  One block per vertex, no pipelining
+  (non-FE instructions outnumber FE ones, so pairing alone reaches the bound): constants loaded where used through
+  three cursors (VF1-12 and mem[1008-1011] read in place in memory order, the scalars as a stream in dc_em_t), the
+  screen history in a caller buffer, FMOV.S only (no alignment contract).  The body is written in its logical order
+  and reordered at generation (tests/vu1/pairsched.py, called by gen_native_sh4.py on `! SCHED-BEGIN` .. `! SCHED-END`:
+  dependency-preserving list scheduling under fcost's rule; I 362 instructions, 223 -> 184 slots, bound 181).
+  fcost 201 cycles per vertex (C loop: 346, ws-ta); kernel against the C loop in the test: I 1667 -> 1009, F 1657 ->
+  979 ns per vertex, per call 3065 -> 2117 (MMU on).  kdiff em: 12000 batches (|w| < FMIN, w / x / y outside, both
+  clamps, l <= 0, NaN / infinite / huge positions and normals, backface == threshold), 0 differing (packet, flags, q,
+  cs, history).  sdviewta corpus_em 284c98f6, sdview corpus_em cb94b16a with and without, asm == C 0, sd-off 0; its em
+  batches average 8 vertices (1,630 of 33,197 vertices per pass): asm ns/v 3278 -> 3256.  Not measured: the game.
+  Not done: FMOV pairs for the matrices and the stream (about 50 instructions less, ~173 cycles).
 - Not done: dc_sd_match_p (201 of its 305 instructions are EX, which do not pair with each other: fewer calls or fewer
-  checks, not scheduling); vu1n_ta_iv_s (already paired); VU1N_P3; SD_P2 PI / P.
+  checks, not scheduling); vu1n_ta_iv_s (already paired); the other VU1N_P3 variants.
 ## Size
 - b5 -> b6: +380 KB in the lead build. Cause: the static entry labels (correctness: MSCNT E+2, BAL/JALR returns, JR
   targets, fall-through; b5 translation in vu1bench: 15 of 364 cases abort on dispatch miss) multiplied by a code-shape

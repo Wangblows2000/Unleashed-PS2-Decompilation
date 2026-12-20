@@ -482,6 +482,16 @@ int dc_vu1n_sd_nc(dc_vu1_t *v, const dc_sd_batch_t *b, int itof, int vif) {
  * reads it.  Also handed back: guard band limits outside gb_ok, or VF26 / VF27 (vertex 0) != mem[730] / mem[731]
  * (the program reloads them per vertex; here one viewport per batch). */
 #define EM_MAX 26                 /* the packet below the clip array at TOP+192 */
+#if defined(DC_VU_SH4)
+/* The vertex loop of the k3 batches in assembly (dc_vu1_native_sh4.c dc_em_k3_I / _F, tests/vu1/native_sh4.s: the
+ * layout and the order of k[]; tests/vu1/kdiff_em.c: == the C loop below).  It reads VF1-12 and mem[1008-1011] in
+ * place per vertex: only for packets clear of mem[1008]. */
+typedef struct {
+    float cs; const dc_vq_t *in; dc_vq_t *out; uint32_t n; const float *vf, *e; float *hist; int32_t tcc; uint32_t a3;
+    uint32_t scratch[4]; float q, k[20];
+} dc_em_t;
+uint32_t dc_em_k3_I(dc_em_t *a); uint32_t dc_em_k3_F(dc_em_t *a);    /* ITOF12 / float normals */
+#endif
 AI uint32_t sgn(float x) { return vu_f2u(x) >> 31; }
 AI int veq(const float *a, const dc_vq_t *b) { return !memcmp(a, b->f, 16); }
 AI int em_batch(dc_vu1_t *v, const uint32_t pc, const int itofn, const int k3c) {
@@ -506,6 +516,21 @@ AI int em_batch(dc_vu1_t *v, const uint32_t pc, const int itofn, const int k3c) 
     const dc_vq_t *in = &m[top + 2];
     dc_vq_t *o = &m[top + 113];
     cpq(&m[top + 112], &m[top + 1]);                              /* GIF tag */
+#if defined(DC_VU_SH4)
+    if (k3 && top + 113 + 3 * n <= 1008) {
+        float hist[3 * (EM_MAX + 2)];                             /* screens, downwards: a, b at the top */
+        float *const hb = hist + 3 * EM_MAX;
+        hb[0] = a0; hb[1] = a1; hb[2] = a2; hb[3] = b0; hb[4] = b1; hb[5] = b2;
+        dc_em_t ea = { cs, in, o, n, v->vf[1], m[1008].f, hb, nk.tcc, a3, { 0, 0, 0, 0 }, 0.0f,
+                       { FMIN_N, s0, s1, s2, s3, g3, h3, o0, o1, o2, g0, h0, g1, h1, 0.000244140625f, FMIN_N, 16.0f, fb, fa, capc } };
+        const uint32_t r = itofn ? dc_em_k3_I(&ea) : dc_em_k3_F(&ea);
+        wo = r & 1u; rx = r >> 1; q = ea.q; cs = ea.cs; o += 3 * n;
+        const float *const ha = hb - 3 * n, *const ho = ha + 6;   /* the last vertex, the b of its backface test */
+        a0 = ha[0]; a1 = ha[1]; a2 = ha[2]; b0 = ha[3]; b1 = ha[4]; b2 = ha[5];
+        d0 = b0 - ho[0]; d1 = b1 - ho[1]; d2 = b2 - ho[2]; e0 = a0 - ho[0]; e1 = a1 - ho[1]; e2 = a2 - ho[2];
+        tz = d0 * e1; tz = tz - e0 * d1;
+    } else
+#endif
     for (uint32_t i = 0; i < n; i++, in += 3, o += 3) {   /* branch-free (vmax0b, rcpb, ftoi0c, ftoi4f, fge) */
         const float x = in[0].f[0], y = in[0].f[1], z = in[0].f[2];
         const float *k = K;
