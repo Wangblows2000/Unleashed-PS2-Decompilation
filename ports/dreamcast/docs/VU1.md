@@ -1578,6 +1578,9 @@ nor dual issue.
   lines equal. Not in the chains: a ref DIRECT longer than its packet with TTE (the next tag's codes would land in
   the GIF data; same code path as before by construction: n - QWC owed).
 - Measured (vifbench, flycast, stub consumers, 3,400-tag game mix): 2549 -> 2414 ns/tag best, 3608 -> 3474 mean.
+- Tried on top, not kept: the fast tags' report counters summed per chain (eight read-modify-writes per tag in a stats
+  build -> registers), vu1_ready tested once per chain, the DIRECT-owed store only when n != QWC. Exact (walkeq, vifbench
+  hash / HW lines), but 2415 -> 2488 ns/tag: the extra live values cost more spills than the counters did.
 
 ### dc_vu1_vif1_run front loop: measured, not kept (2026-12-20, ws-mem)
 - Tried: NOPs and stream-direct batches in a small loop of their own (`vif1_front`: tail peek, sd_try, counters summed,
