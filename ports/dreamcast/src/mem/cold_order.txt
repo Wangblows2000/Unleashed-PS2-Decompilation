@@ -1067,6 +1067,12 @@ _func_005959F0
 _func_005D7970
 _func_005E0AA0
 _func_005F4E90
+_func_00418CE0
+_func_0018AE20
+_func_000DDC50
+_func_0018AC00
+_func_001903A0
+_func_001C8830
 #tier night
 _func_005695C0
 _func_003D8390
@@ -1289,6 +1295,8 @@ _func_002728B0
 _func_00296C50
 _func_002C0BE0
 _func_0069A388
+_func_0010D470
+_func_000F28E0
 #tier pt
 _func_005DCB40
 _func_005E9590
@@ -4745,7 +4753,6 @@ _func_000F0690
 _func_000F08D0
 _func_000F08E0
 _func_000F11C0
-_func_000F28E0
 _func_000FA320
 _func_000FA340
 _func_000FA350
@@ -4772,7 +4779,6 @@ _func_00108840
 _func_0010BEE0
 _func_0010CF30
 _func_0010D350
-_func_0010D470
 _func_0010D860
 _func_0010E4E0
 _func_0010F5C0
@@ -4861,7 +4867,6 @@ _func_001880D0
 _func_00188860
 _func_00188F90
 _func_0018AB60
-_func_0018AC00
 _func_0018B0B0
 _func_0018B630
 _func_0018B640
@@ -5455,7 +5460,6 @@ _func_0016C360
 _func_00184120
 _func_001880A0
 _func_00188910
-_func_001903A0
 _func_00192100
 _func_001C6570
 _func_001E6BC0
@@ -5464,12 +5468,10 @@ _func_003873A0
 _func_0015FA30
 _func_00164090
 _func_0016E550
-_func_0018AE20
 _func_001D7530
 _func_001E8070
 _func_001FA4A0
 _func_002ED990
-_func_00418CE0
 _func_0067B488
 _func_001C6290
 _func_003FDB60
@@ -5646,7 +5648,6 @@ _func_000D1D70
 _func_000D2090
 _func_000D2260
 _func_000D51F0
-_func_000DDC50
 _func_000DE040
 _func_000DE100
 _func_000DE120
