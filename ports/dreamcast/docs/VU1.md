@@ -1596,6 +1596,12 @@ and the Makefile has `GAME_WRAPS += func_00523060 func_0052CF60`.
   32 KiB (LRU and refusals live). corpus_turn: 2,274 of 2,312 all-behind batches decided by the sphere. SH-4 (flycast sdviewta, game FPSCR): output
   hash dr d6959ea7 and corpus_turn fd245584 = the tree before, asm == C, sd-off 0 (the declined path). 9 negative
   controls. Not seen by the corpora (kept, unverified): a batch whose TOP differs from TOPS, NOPs before the MSCNT.
+- Measured (flycast sdviewta, game FPSCR, same sources and flags with / without the registered path, SDCHK off, ns
+  per vertex, assembly kernels): dr 4180 -> 4262 (+2.0 %: the table decode + dc_sd_batch's checks cost a little more
+  than the assembly matcher they replace; the harness also registers every stream per kick), corpus_turn 1760 ->
+  1641 (-6.8 %: the sphere). So the gain is the sphere reject, not the skipped match. Before the wraps go on: build the
+  handler's descriptor once (the runner fills sd_m_t's layout instead of dc_nnmesh_batch_t + a copy) and hoist the
+  program / handler / MODE checks to once per packet.
 - meshview_0d does not apply: it links neither dc_sd.c nor the SD handlers this path calls. The real gs_pvr.c is
   reached only in a game build.
 
