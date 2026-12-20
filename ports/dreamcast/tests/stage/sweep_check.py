@@ -4,7 +4,7 @@
 usage: sweep_check.py RUN [--elf ELF] [--json]
 Verdicts (first that applies): FAULT (FAULT: / GAME: abort, null call, PS2 instruction, not-linked call), MISSING
 (GAME: MISSING), HEAP (heap / ANON / zram exhausted), HANG (game update counter 0x00874524 stops for >= 600 fields
-after the stage loaded, or a dc_hwwatch HANG report), NOLOAD (no bench:loaded mark: the load never reached
+after the stage loaded, or a dc_hwwatch HANG report after it; one while loading = load_freeze note), NOLOAD (no bench:loaded mark: the load never reached
 MActionSonic state 8), BLACK (>= 75 % of post-load periodic PNGs near-black or flat), FROZEN (< 3 changed pictures in
 the run window), INCOMPLETE (script did not reach its end), PASS. Also: ms/update over the run window from the PROF
 build's `BENCH u= t=` lines (emulated SH-4 ms per game update), load fields, pvr_mem refusals, mode changes."""
@@ -96,6 +96,7 @@ def check(d, elf=None):
         r['missing'] = ['@%s %s' % (f, s[:150]) for f, s in miss[:3]]
         r['heap'] = ['@%s %s' % (f, s[:150]) for f, s in heap[:2]]
         if hang: r['hang_report'] = ['@%s %s' % (f, s[:150]) for f, s in hang[:2]]
+        if hang and l1 is not None and all(f < l1 for f, x in hang): r['load_freeze'] = len(hang)   # no frame >= 6 s while loading
         if wdl: r['wd_late'] = '@%s %s%s' % (wdl[-1][0], wdl[-1][1][:150], sy(wdl[-1][1]))
         stop = min(end - 1, lf)
         up = tr.get('updates', [])
@@ -131,7 +132,7 @@ def check(d, elf=None):
         if faults: v = 'FAULT'
         elif miss: v = 'MISSING'
         elif heap: v = 'HEAP'
-        elif hang or r.get('max_update_stall', 0) >= 600: v = 'HANG'
+        elif [1 for f, x in hang if l1 is None or f >= l1] or r.get('max_update_stall', 0) >= 600: v = 'HANG'
         elif l1 is None: v = 'NOLOAD'
         elif r.get('pngs') and r['pngs_black_or_flat'] * 4 >= r['pngs'] * 3: v = 'BLACK'
         elif a is not None and r.get('pictures_changed', 0) < 3: v = 'FROZEN'
@@ -156,6 +157,7 @@ def main(argv):
             r['unit'], r['verdict'], r.get('load_fields'), r.get('ms_per_update'), r.get('max_update_stall'), r.get('stall_at'),
             r.get('pictures_changed'), r.get('run_fields'), r.get('pngs_black_or_flat'), r.get('pngs'), r['pvr_mem'], r.get('ms_state_last'),
             ' '.join(r.get('bgm') or [])))
+        if r.get('load_freeze'): print('  load freeze: %d dc_hwwatch report(s) (>= 6 s without a frame) before the stage loaded' % r['load_freeze'])
         for k in ('faults', 'missing', 'heap', 'hang_report'):
             for s in r.get(k) or []: print('  %s: %s' % (k, s))
         if r.get('wd_late') and r['verdict'] != 'PASS': print('  wd_late:', r['wd_late'])

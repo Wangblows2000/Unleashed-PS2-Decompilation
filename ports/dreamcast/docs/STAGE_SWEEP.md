@@ -57,6 +57,9 @@ python3 tests/stage/sweep_table.py build-sweep/runs    # the table below
   stg072 / stg112), no missionNNN sets (every reachable act has some), no chip-talk file; sce_list.nut stage kinds per
   area are DAY_ACT1 / DAY_ACT2 (+ missions) / NIG_ACT_A..D / BOSS / entrance, and the day BOSS (x5, BOSS/DAY.AIX) exists
   for MYK / EUC / SEA / EGB only (stg045 would be a Chun-nan day boss; it reuses stg041 models).
+  stg072 0x2B (the other empty-set day stage) faults at load too, one step later: pc func_00115F40+0x32 pr
+  func_000EBA90+0x9C tea 8 (func_00115810 set t->a = 0 for a < 0x20 entry, then a null record table is read): same
+  class, skipped. stg112 0x31 (empty set) is run last in its chain.
 
 - b197p, stage teardown (mode 4 -> 4 request; the same MActionSonic teardown as every stage exit):
   - stg033 0x14 exit: HANG, main 93 % in ~CPhantomUnit (CPhantomUnit_Destruct_001FBA10) `while (r->h6 > 0) rel(r)` with
