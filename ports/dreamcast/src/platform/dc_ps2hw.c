@@ -339,6 +339,23 @@ done:
 }
 static __attribute__((noinline)) void dma_run(int ch) { if (ch == 1) dma_chain(1); else dma_chain(ch); }
 
+/* ---------------- transfer serial ---------------- */
+/* dc_dma_chain_serial identifies one uninterrupted run of GIF / VIF consumer work.  It is incremented
+ *  - here, before every transfer the game starts: a DMA channel start (D0 / D1 / D2 CHCR.STR, i.e. once per kick, before
+ *    the first tag is read) and every GIF / VIF FIFO qword write (dc_hw_w128);
+ *  - by the INTC dispatcher thread before every pass that may run game handlers (dc_ps2k_intc.c intc_thread: vblank,
+ *    DMAC, SBUS, alarm and posted calls; the only context that runs game code while an EE thread is inside native code);
+ *  - when the EE CPU token changes hands (dc_ps2k_thread.c: another EE thread starts to run game code, which happens
+ *    inside a kick only while the kicking thread is blocked in a native wait).
+ * Guarantee: two consumer calls (dc_gs_gif_stream, dc_vu1_vif1_run, XGKICK) that read the same value belong to the
+ * same kick or FIFO write of the same EE thread, and between them no translated game code has run on any thread: EE
+ * memory was written, if at all, only by native port code.  NOT covered: native writers of EE memory on other KOS
+ * threads (the IOP service thread, GD-ROM reads, CRI decoders filling buffers the game handed them) and the VU1 / GS
+ * consumers themselves; a buffer one of those is filling while the same chain transfers it is the game's own race.
+ * The value only grows (wraps after 2^32); increments from the three contexts may coalesce, they never cancel.
+ * A reader latches it before its check and compares for equality only. */
+volatile uint32_t dc_dma_chain_serial;
+
 /* ---------------- register access ---------------- */
 static uint32_t ps2_timer_count(int t) {
     uint32_t mode = R10(0x10000010u + t * 0x800);
@@ -379,6 +396,7 @@ void dc_hw_w32(uint32_t a, uint64_t v64) {
     R10(a) = v;
     if ((o == 0x8000 || o == 0x9000 || o == 0xA000) && (v & 0x100)) {   /* VIF0 / VIF1 / GIF channel start */
         int ch = (o >> 12) - 8;
+        dc_dma_chain_serial++;
         dma_run(ch);
         R10(a) &= ~0x100u;               /* transfer complete */
         R10(0x1000E010u) |= 1u << ch;    /* D_STAT.CIS */
@@ -396,8 +414,9 @@ void dc_hw_w64(uint32_t a, uint64_t v) {
     dc_hw_w32(a, v); dc_hw_w32(a + 4, v >> 32);
 }
 void dc_hw_w128(uint32_t a, uint64_t lo, uint64_t hi) {
-    if (a == 0x10006000u) { uint64_t q[2] = { lo, hi }; dc_gif_stream(q, 1); return; }        /* GIF FIFO (PATH3 by CPU) */
+    if (a == 0x10006000u) { uint64_t q[2] = { lo, hi }; dc_dma_chain_serial++; dc_gif_stream(q, 1); return; }   /* GIF FIFO (PATH3 by CPU) */
     if (a == 0x10005000u || a == 0x10004000u) {                                                /* VIF1 / VIF0 FIFO */
+        dc_dma_chain_serial++;
         uint32_t q[4] __attribute__((aligned(16))) = { (uint32_t)lo, (uint32_t)(lo >> 32), (uint32_t)hi, (uint32_t)(hi >> 32) };
         vif_stream(a == 0x10005000u, q, 4, 0); return;
     }
