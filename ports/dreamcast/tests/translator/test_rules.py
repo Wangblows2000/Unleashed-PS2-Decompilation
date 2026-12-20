@@ -1366,5 +1366,94 @@ if CXX:
     finally:
         shutil.rmtree(tmp)
 
+# 24. MW semantics GCC treats as undefined (docs/COMPATIBILITY.md "MW semantics" rows; tools/gccplugin/mwret.cc,
+# tools/mips2c.py poll_loads, tools/audit/mwsem.py). Probed on mwccps2 -O4,s: `!b` = sltu+xori (normalised), `b == true`
+# = raw byte compare, `(int)b` = raw byte, variable shifts = sllv/srlv/srav (count & 31), an empty polling loop re-loads.
+if CXX and os.path.exists(PLUGIN):
+    tmp = tempfile.mkdtemp()
+    try:
+        open(os.path.join(tmp, 'ms.cpp'), 'w').write(
+            'typedef unsigned u32; typedef int s32; typedef unsigned long long u64;\n'
+            'struct S { bool b; unsigned char c; bool d; }; extern bool D_G;\n'
+            'extern "C" { int bnot(S* s) { return !s->b; }  int beqt(S* s) { return s->b == true; }\n'
+            'int beqf(S* s) { return s->b == false; }  int bint(S* s) { return s->b; }\n'
+            'void bcpn(S* s) { s->d = !s->b; }  int bglob() { return !D_G; }\n'
+            'int band(S* s) { return s->b && s->d; }  int bloc(int a) { bool l = a > 3; return !l; }\n'
+            'u32 shr(u32 x, u32 n) { return x >> n; }  s32 sar(s32 x, int n) { x >>= n; return x; }\n'
+            'u32 shl(u32 x, u32 n) { return x << n; }  u32 msk(u32 n) { return 0xFFFFFFFFu >> (32 - n); }\n'
+            'u64 shl64(u64 x, u32 n) { return x << n; }  u32 shc(u32 x) { return x >> 3; }\n'
+            'int un1(int c) { int x; if (c) x = 5; return x; }  int un2(int c) { int y; return y + c; }\n'
+            'enum E { A, B, C }; int en(E e) { switch (e) { case A: return 1; case B: return 2; case C: return 3; } return 81000; }\n'
+            'struct H { unsigned short a, b; int c; }; void sm(H* h) { h->a = 1; h->b = 2; } }\n')
+        def ms(extra):
+            r = subprocess.run([CXX, '-Os', '-m4-single', '-ml', '-w', '-g0', '-fno-strict-aliasing'] + gamelink.DECOMP_FLAGS + extra
+                               + ['-S', 'ms.cpp', '-o', 'ms.s'], capture_output=True, text=True, cwd=tmp)
+            fn = {}; cur = None
+            for l in open(os.path.join(tmp, 'ms.s')):
+                m = re.match(r'_(\w+):$', l)
+                if m: cur = m.group(1); fn[cur] = ''; continue
+                if cur and l.startswith('\t') and not l.startswith('\t.'): fn[cur] += l
+            return fn, r.stderr
+        b0, _ = ms([]); p0, err = ms(['-fplugin=' + PLUGIN])
+        check('baseline: GCC `!b` on a bool field = xor #1, `b == true` = the byte itself, `x >> n` without a count mask',
+              'xor\t#1' in b0['bnot'] and 'cmp/eq' not in b0['beqt'] and '#31' not in b0['shr'], (b0['bnot'], b0['beqt'], b0['shr']))
+        check('plugin: `!b` / `b == false` / `s->d = !s->b` / `!global` test the whole byte (tst, no xor #1)',
+              all('tst' in p0[f] and 'xor\t#1' not in p0[f] for f in ('bnot', 'beqf', 'bcpn', 'bglob')), {f: p0[f] for f in ('bnot', 'beqf', 'bcpn', 'bglob')})
+        check('plugin: `b == true` compares the raw byte with 1, `(int)b` is the raw byte, `b && d` is 0/1',
+              'cmp/eq\t#1' in p0['beqt'] and 'tst' not in p0['bint'] and p0['band'].count('tst') == 2, (p0['beqt'], p0['bint'], p0['band']))
+        check('plugin: a bool local is not rewritten (no byte load: always 0/1)', 'mov.b' not in p0['bloc'], p0['bloc'])
+        check('plugin: variable shift counts masked like sllv/srlv/srav (& 31; 64-bit & 63), constant shifts untouched',
+              all('#31' in p0[f] for f in ('shr', 'sar', 'shl', 'msk')) and '#63' in p0['shl64'] and '#31' not in p0['shc'],
+              {f: p0[f] for f in ('shr', 'sar', 'shl', 'msk', 'shl64', 'shc')})
+        check('DECOMP_FLAGS: an enum value outside the enumerators reaches the code after the switch (no -fstrict-enums)',
+              '81000' in p0['en'] or '81000' in open(os.path.join(tmp, 'ms.s')).read(), p0['en'])
+        check('DECOMP_FLAGS: adjacent u16 field stores stay two 16-bit stores (-fno-store-merging; MW stores each field)',
+              p0['sm'].count('mov.w') == 2 and 'mov.l\tr' not in p0['sm'].replace('mov.l\t.L', ''), p0['sm'])
+        check('plugin: uninitialised locals reported (definite / maybe) for tools/audit/mwsem.py uninit',
+              re.search(r"mwret-uninit: \S+: un2: 'y' definite", err) and re.search(r"mwret-uninit: \S+: un1: 'x' maybe", err), err)
+    finally:
+        shutil.rmtree(tmp)
+else: print('skip section 24 plugin rows (sh-elf-g++ or build/mwret.so missing)')
+POLL = """#include "common.h"
+extern "C" asm void t_poll(void) {
+    lui v0, 0x84
+L00100004:
+    lw v1, 0x10(v0)
+    andi v1, v1, 0x4
+    nop
+    beqz v1, L00100004
+    nop
+    addiu a0, zero, 0x8
+L00100018:
+    lw a1, 0x0(a0)
+    bnez a1, L00100018
+    daddu a0, a1, zero
+    lui a2, 0x84
+L00100028:
+    lw a3, 0x20(a2)
+    addiu a2, a2, 0x4
+    bnez a3, L00100028
+    nop
+    jr ra
+    nop
+}
+"""
+out = m2c('t_poll_00100000.cpp', POLL, set())
+check('mips2c poll_loads: the load deciding a call-free store-free loop from an unchanged address is volatile',
+      '*(volatile s32*)(u32)(r_v0 + 16)' in out, [l for l in out.splitlines() if 'r_v0 + 16' in l])
+check('mips2c poll_loads: pointer chasing and a moving address keep plain loads',
+      out.count('volatile s32*') == 1, [l for l in out.splitlines() if 'volatile s32' in l])
+if os.path.exists(os.path.join(PORT, '..', '..', 'orig', 'SLUS_218.46')):
+    sys.path.insert(0, os.path.join(PORT, 'tools', 'audit')); import mwsem
+    ps = {s for _, s in mwsem.poll_sites()}; pb = {b for b, _ in mwsem.poll_sites()}
+    check('mwsem poll: the linked SDK polling loops are found in the original (0x659B8C, 0x6A5F04, 0x5B7244, 0x5B7FBC)',
+          {0x659B8C, 0x6A5F04, 0x5B7244, 0x5B7FBC} <= pb, sorted(hex(x) for x in pb))
+    inv_ = mwsem.inventory(); fa_ = sorted(inv_)
+    def src_(a):
+        k = fa_[max(0, __import__('bisect').bisect_right(fa_, a) - 1)]
+        return inv_[k][1] if a < k + inv_[k][0] else ''
+    dp_ = [hex(b) for b in pb if src_(b).startswith('src/') and not src_(b).startswith('src/asm/')]
+    check('mwsem poll: no decomp-sourced function has one (the plugin needs no polling rewrite)', not dp_, dp_)
+
 print(f'{len(FAILS)} failures')
 sys.exit(1 if FAILS else 0)

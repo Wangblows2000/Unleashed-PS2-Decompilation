@@ -70,7 +70,7 @@ os.environ.setdefault('MIPS2C_TRACE', '1'); os.environ.setdefault('MIPS2C_ARGSP'
 M2C_CFG = os.path.join(PORT, 'build', 'game', 'mips2c_cfg.txt')
 XARGS_MAP = dict(re.findall(r'^#define (\w+) (\w+__gcc)\b', open(XARGS_H).read(), re.M))
 XARGS_NAMES = list(XARGS_MAP)   # func_X or the name a unit is linked under (ABI audit section 26)
-DECOMP_FLAGS = ['-fsanitize=unreachable', '-fsanitize-trap=unreachable', '-fno-weak', '-fno-lifetime-dse', '-fno-delete-null-pointer-checks', '-fwrapv', '-fwrapv-pointer', '-fno-aggressive-loop-optimizations']   # -fno-weak: decomp TUs redeclare same-named inline helpers/classes with file-specific bodies and
+DECOMP_FLAGS = ['-fsanitize=unreachable', '-fsanitize-trap=unreachable', '-fno-weak', '-fno-lifetime-dse', '-fno-delete-null-pointer-checks', '-fwrapv', '-fwrapv-pointer', '-fno-aggressive-loop-optimizations', '-fno-store-merging']   # -fno-weak: decomp TUs redeclare same-named inline helpers/classes with file-specific bodies and
 # layouts (e.g. 8 different inline inst() singletons); weak/COMDAT linkage merged them across files (0xD8640 wrote a mode id
 # into the TMainTask root list). Each TU keeps its own copy, as MW inlined them per function.   # decomp units only (see compile()); in rewrite.stamp
 # -fwrapv / -fno-aggressive-loop-optimizations (2026-12-20, same class: GCC exploiting UB MW never exploited): signed
@@ -86,6 +86,11 @@ DECOMP_FLAGS = ['-fsanitize=unreachable', '-fsanitize-trap=unreachable', '-fno-w
 # -fno-delete-null-pointer-checks: MW keeps every null test, also after a dereference and on `this` (`beqz s2` at the
 # top of each MW destructor); address 0 is readable on the PS2, so a deref before the test proves nothing there.
 # -fwrapv-pointer: pointer arithmetic wraps too (`p + n < p` is a real test on the EE; GCC folds it to `n < 0`).
+# -fno-store-merging: GCC fuses adjacent narrow stores into one wide store whenever the DECLARED type promises the wider
+# alignment (`s->a = 1; s->b = 2;` on two u16 fields -> one mov.l). MW stores each field as written, so the original
+# never needed more than each field's own alignment, and the per-file decomp layouts (fields widened or added by the
+# decompiler) do not prove more (a 2-aligned object would take an SH-4 address error). Shift counts, bool bytes:
+# tools/gccplugin/mwret.cc (MW semantics, docs/COMPATIBILITY.md); polling loads: tools/mips2c.py poll_loads.
 # -ffp-contract=off: no FMAC (fused, one rounding) for a*b+c; the EE rounds the product first (MADD.S, MUL.S + ADD.S),
 # as the VU code already is (Makefile VU_CFLAGS). docs/ABI_AUDIT.md section 17.
 FLAGS = ['-c', '-Os', '-fno-optimize-sibling-calls', '-ffp-contract=off', '-fno-exceptions', '-fno-rtti', '-fno-strict-aliasing', '-w',
@@ -816,6 +821,7 @@ def compile_one(path, inst, addr=None):
             st0 = os.stat(obj); os.utime(obj); nm_carry(obj, st0)   # same bytes: the nm cache entry stays valid
             o2_mark(obj, o2); stat_add('cache: content key unchanged'); return obj, None
         if ocache_get(key, obj):   # these exact inputs were compiled before (flag / plugin / header revert)
+            if os.path.exists(obj + '.uninit'): os.remove(obj + '.uninit')   # belonged to the previous content
             open(obj + '.key', 'w').write(key); o2_mark(obj, o2); stat_add('cache: object store hit'); return obj, None
         fail = obj + '.fail'   # deterministic error for exactly these inputs: not recompiled on every run
         if os.path.exists(fail) and open(fail).read().split('\n', 1)[0] == key:
@@ -828,6 +834,8 @@ def compile_one(path, inst, addr=None):
         lw = [l for l in r.stderr.splitlines() if l.startswith('mwret-layout:')]   # write past a GCC local (docs/ABI_AUDIT.md 12)
         if lw: print('\n'.join(lw), flush=True)
         if lw or os.path.exists(obj + '.layout'): open(obj + '.layout', 'w').write(''.join(l + '\n' for l in lw))
+        un = [l for l in r.stderr.splitlines() if l.startswith('mwret-uninit:')]   # uninitialised locals (tools/audit/mwsem.py uninit)
+        if un or os.path.exists(obj + '.uninit'): open(obj + '.uninit', 'w').write(''.join(l + '\n' for l in un))
         # decomp files may each define the game's operator new/delete (identical bodies): keep one
         # D_XXXXXXXX storage lives in the mapped PS2 data window (syms.ld absolute symbols win over weak defs)
         # one listing for both uses below (defined = 3 fields, as --defined-only): the objcopy in between only weakens
