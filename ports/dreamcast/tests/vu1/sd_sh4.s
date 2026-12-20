@@ -315,10 +315,20 @@
 ! void dc_sd_nc_<v>(dc_sd_nc_t *a): a = { 0 KP (MVP pairs, 8-byte aligned), 4 pos, 8 uv, 12 out (packet vertex 0),
 !   16 n, 20 col, 24 in (VU memory TOP+2), 28 c (fa fb 255 16 FMIN MAXF 2^-12 w27), 32 r[8] (out: Q X Y Z F S T) }.
 !   iv 1 (dc_sd_nc_<v>v): out is the compact packet (dc_vu1.h "compact packet"), the input as above.
-! Registers: fr0-3 clip, fr4-6 pos, fr7-9 temporaries (fr8 fa, fr9 fb then F), fr10 Q, fr11 S, fr12 16.0, fr13 T,
-!   fr14 255, fr15 FMIN; r5 KP, r6 pos, r7 out, r8 count, r9 uv, r10 in, r11 w27, r12 KP cursor, r13 c, r14 col.
-! Flycast charges a block's first 3 memory ops 5 cycles each (MMU on): the loads and the input / colour copies sit in
-!   the block before the w guard, the packet stores in the last one, the blocks between without memory ops.
+! Two blocks per vertex, every float operation and its operands as before (the packet, the input and r[] are equal):
+!   A (.Lntop .. the w guard): every memory operation.  The previous vertex's packet words (kept in registers by B) are
+!     stored first, then this vertex's loads, input copy and transform, FDIV as soon as w is complete (the x y lanes,
+!     the uv conversion and the constant loads run under its latency; the guard |w| < FMIN replaces its result, so the
+!     division is unconditional: FPSCR enables are 0, nothing reads the flags).
+!   B (no memory operation): fog, clamps, ST, FTOI4 into r1-r4 / fr4 fr5 fr13; the last vertex is stored by the tail.
+!   Each FPU instruction (FE group) sits beside a load / store / integer instruction (LS / EX / MT): the SH-4 issues
+!   the pair in one cycle, and so does flycast's cycle model (sh4_cycles.cpp; its first 3 memory operations of a
+!   block cost 5 cycles each with the MMU on, hence one block with memory).  Lanes alternate (z w products, then the
+!   x y products under the z w sums) so that an operation's operands are 3 cycles old where the order allows.
+! Registers: fr0-3 clip, fr4-6 pos then S T |w|, fr7 0.0 (the input's lane 3), fr8-11 products / k3 then fa fb 2^-12,
+!   fr12 16.0, fr13 Q, fr14 255, fr15 FMIN; r0 colour word, r1-r4 colour bytes / uv / 0 then X Y Z F words, r5 KP x y
+!   cursor, r6 pos, r7 out + 12, r8 pos end, r9 uv, r10 in + 16 (in - 48 at the top), r11 w27 (iv: colour shift),
+!   r12 KP z w cursor, r13 c, r14 col.
 .macro SD_NC name, uv16, iv=0
 	.text
 	.align 5
@@ -344,223 +354,272 @@
 	mov.l	@(20,r4),r14
 	mov.l	@(24,r4),r10
 	mov.l	@(28,r4),r13
+.if \iv
+.else
 	mov.l	@(28,r13),r11
+.endif
 	mov	#12,r0
 	fmov.s	@(r0,r13),fr12
 	mov	#8,r0
 	fmov.s	@(r0,r13),fr14
 	mov	#16,r0
 	fmov.s	@(r0,r13),fr15
-.Lnloop\@:
+	! r8 = pos + 12 n; cursors and biases as at .Lnfirst
+	shll2	r8
+	mov	r8,r0
+	add	r8,r8
+	add	r0,r8
+	add	r6,r8
 	mov	r5,r12
-	! ---- pos; the input copy (x y z 0)
-	fmov.s	@r6+,fr4
-	fmov.s	@r6+,fr5
-	fmov.s	@r6+,fr6
-	mov	r10,r1
-	add	#12,r1
-	fmov.s	fr6,@-r1
-	fmov.s	fr5,@-r1
-	fmov.s	fr4,@-r1
-	mov	#0,r2
-	mov.l	r2,@(12,r10)
-	! ---- clip = MVP * (pos, 1): lanes in pairs (x y into DR0, z w into DR2)
-	fschg
-	fmov	@r12+,dr0
-	fmul	fr4,fr0
-	fmul	fr4,fr1
-	fmov	@r12+,dr8
-	fmul	fr5,fr8
-	fmul	fr5,fr9
-	fadd	fr8,fr0
-	fadd	fr9,fr1
-	fmov	@r12+,dr8
-	fmul	fr6,fr8
-	fmul	fr6,fr9
-	fadd	fr8,fr0
-	fadd	fr9,fr1
-	fmov	@r12+,dr8
-	fadd	fr8,fr0
-	fadd	fr9,fr1
-	fmov	@r12+,dr2
-	fmul	fr4,fr2
-	fmul	fr4,fr3
-	fmov	@r12+,dr8
-	fmul	fr5,fr8
-	fmul	fr5,fr9
-	fadd	fr8,fr2
-	fadd	fr9,fr3
-	fmov	@r12+,dr8
-	fmul	fr6,fr8
-	fmul	fr6,fr9
-	fadd	fr8,fr2
-	fadd	fr9,fr3
-	fmov	@r12+,dr8
-	fadd	fr8,fr2
-	fadd	fr9,fr3
-	fschg
-	! ---- colour: the four bytes zero-extended into the input and RGBAQ
+	add	#64,r12
+	add	#32,r5
+	add	#16,r10
+	! the first vertex's colour bytes (the loop top extracts them beside the previous vertex's stores)
 	mov.l	@r14+,r0
+	extu.b	r0,r3
 .if \iv
-	mov.l	r0,@(24,r7)
-	extu.b	r0,r1
-	mov.l	r1,@(16,r10)
-	shlr8	r0
-	extu.b	r0,r1
-	mov.l	r1,@(20,r10)
-	shlr8	r0
-	extu.b	r0,r1
-	mov.l	r1,@(24,r10)
-	shlr8	r0
-	mov.l	r0,@(28,r10)
+	add	#-32,r7
+	mov	r0,r11
+	shlr8	r11
+	extu.b	r11,r1
+	shlr8	r11
+	extu.b	r11,r2
+	bra	.Lnfirst\@
+	shlr8	r11
 .else
-	extu.b	r0,r1
-	mov.l	r1,@(16,r10)
-	mov.l	r1,@(16,r7)
+	add	#-48,r7
 	shlr8	r0
 	extu.b	r0,r1
-	mov.l	r1,@(20,r10)
+	shlr8	r0
+	extu.b	r0,r2
+	bra	.Lnfirst\@
+	shlr8	r0
+.endif
+	.align 2
+.Lntop\@:
+	! ---- block A: the previous vertex's packet words; this vertex's colour word and bytes
+	mov.l	@r14+,r0
+	add	#64,r10
+.if \iv
+	mov.l	r3,@r7
+	extu.b	r0,r3
+	mov.l	r1,@(4,r7)
+	mov	r0,r11
+	mov.l	r2,@(8,r7)
+	shlr8	r11
+	mov.l	r4,@(16,r7)
+	extu.b	r11,r1
+	fmov.s	fr4,@-r7
+	shlr8	r11
+	fmov.s	fr13,@-r7
+	extu.b	r11,r2
+	fmov.s	fr5,@-r7
+	shlr8	r11
+.Lnfirst\@:
+	fmov.s	@r6+,fr4
+	add	#44,r7
+.else
+	mov.l	r3,@(28,r7)
+	extu.b	r0,r3
 	mov.l	r1,@(20,r7)
 	shlr8	r0
+	mov.l	r2,@(24,r7)
 	extu.b	r0,r1
-	mov.l	r1,@(24,r10)
-	mov.l	r1,@(24,r7)
+	mov.l	r4,@(32,r7)
 	shlr8	r0
-	mov.l	r0,@(28,r10)
-	mov.l	r0,@(28,r7)
+	mov.l	r11,@r7
+	extu.b	r0,r2
+	fmov.s	fr13,@-r7
+	shlr8	r0
+	fmov.s	fr5,@-r7
+	fmov.s	fr4,@-r7
+.Lnfirst\@:
+	fmov.s	@r6+,fr4
+	add	#60,r7
 .endif
-	! ---- uv into the input (lanes 2 3 zero) and S T
-.if \uv16
-	mov.w	@r9+,r0
-	mov.l	r0,@(32,r10)
-	lds	r0,fpul
-	float	fpul,fr11
-	mov.w	@r9+,r0
-	mov.l	r0,@(36,r10)
-	lds	r0,fpul
-	float	fpul,fr13
-	mov	#24,r0
-	fmov.s	@(r0,r13),fr7
-	fmul	fr7,fr11
-	fmul	fr7,fr13
+	! ---- pos
+	fmov.s	@r6+,fr5
+	mov	#0,r4
+	fmov.s	@r6+,fr6
+	add	#-32,r12
+	! ---- clip = MVP * (pos, 1): z w (DR2), then x y (DR0); the colour / uv input copies beside it
+	fschg
+	fmov	@r12+,dr2
+	fmov	@r12+,dr8
+	fmul	fr4,fr2
+	fmul	fr4,fr3
+	fmov	@r12+,dr10
+	fmul	fr5,fr8
+	mov.l	r3,@r10
+	fmul	fr5,fr9
+	mov.l	r1,@(4,r10)
+	fmul	fr6,fr10
+	mov.l	r2,@(8,r10)
+	fmul	fr6,fr11
+.if \iv
+	mov.l	r11,@(12,r10)
+	fadd	fr8,fr2
+	add	#-32,r5
+	fadd	fr9,fr3
+	fmov	@r5+,dr0
+	fmul	fr4,fr0
+	mov.l	r0,@(12,r7)
 .else
-	mov.l	@r9+,r0
-	mov.l	r0,@(32,r10)
-	lds	r0,fpul
-	fsts	fpul,fr11
-	mov.l	@r9+,r0
-	mov.l	r0,@(36,r10)
-	lds	r0,fpul
-	fsts	fpul,fr13
+	mov.l	r0,@(12,r10)
+	fadd	fr8,fr2
+	add	#-32,r5
+	fadd	fr9,fr3
+	fmov	@r5+,dr0
+	fmul	fr4,fr0
+	mov.l	r3,@(4,r7)
+	mov.l	r1,@(8,r7)
+	mov.l	r2,@(12,r7)
+	mov.l	r0,@(16,r7)
 .endif
-	mov.l	r2,@(40,r10)
-	mov.l	r2,@(44,r10)
-	! ---- fa, fb; Q = 1 / c.w (VU DIV: |w| < FMIN -> +-MAXF)
+	fmul	fr4,fr1
+	fmov	@r5+,dr8
+	fadd	fr10,fr2
+.if \uv16
+	mov.w	@r9+,r1
+.else
+	mov.l	@r9+,r1
+.endif
+	fadd	fr11,fr3
+	fmov	@r12+,dr10
+	fmul	fr5,fr8
+	mov.l	r1,@(16,r10)
+	fmul	fr5,fr9
+.if \uv16
+	mov.w	@r9+,r2
+.else
+	mov.l	@r9+,r2
+.endif
+	fadd	fr10,fr2
+	mov.l	r2,@(20,r10)
+	fadd	fr11,fr3
+	fmov	@r5+,dr10
+	fmul	fr6,fr10
+	mov.l	r4,@(24,r10)
+	fmul	fr6,fr11
+	mov.l	r4,@(28,r10)
+	fadd	fr8,fr0
+	fldi0	fr7
+	fadd	fr9,fr1
+	fmov	@r5+,dr8
+	! ---- Q = 1 / c.w, replaced after the guard when |w| < FMIN; the pos input copy (x y, z 0)
+	fldi1	fr13
+	fdiv	fr3,fr13
+	fadd	fr10,fr0
+	fmov	dr6,@-r10
+	fadd	fr11,fr1
+	fmov	dr4,@-r10
+	! ---- uv -> S T (fr4, fr5); fa, fb (fr8, fr9)
+.if \uv16
+	lds	r1,fpul
+	float	fpul,fr4
+	fadd	fr8,fr0
+	lds	r2,fpul
+	fadd	fr9,fr1
+	mov	#24,r0
+	float	fpul,fr5
+	fmov	@r13,dr8
+	fmov	@(r0,r13),dr10
+	fschg
+	fmul	fr10,fr4
+	fmov	fr3,fr6
+	fmul	fr10,fr5
+	fabs	fr6
+.else
+	lds	r1,fpul
+	fadd	fr8,fr0
+	fsts	fpul,fr4
+	fadd	fr9,fr1
+	lds	r2,fpul
+	fschg
+	fsts	fpul,fr5
 	fmov.s	@r13,fr8
 	mov	#4,r0
 	fmov.s	@(r0,r13),fr9
-	fmov	fr3,fr7
-	fabs	fr7
-	fcmp/gt	fr7,fr15
-	bf	7f
-	mov	#20,r0
-	fmov.s	@(r0,r13),fr10
-	flds	fr3,fpul
-	sts	fpul,r1
-	cmp/pz	r1
-	bt	9f
-	bra	9f
-	fneg	fr10
-7:	fldi1	fr10
-	fdiv	fr3,fr10
-9:
-	! ---- F = min(max(fa + fb * Q, 0), 255) (fr9; fr14 = 255)
-	fmul	fr10,fr9
+	fmov	fr3,fr6
+	fabs	fr6
+.endif
+	fcmp/gt	fr6,fr15
+	bt	.Lnrare\@
+.Lnq\@:
+	! ---- block B: F = min(max(fa + fb * Q, 0), 255) (fr9); c.xyz * Q; ST * Q; FTOI4 (FTRC: saturating)
+	fmul	fr13,fr9
+	fldi0	fr6
+	fmul	fr13,fr0
+	fmul	fr13,fr1
+	fmul	fr13,fr2
 	fadd	fr8,fr9
-	fldi0	fr8
-	fcmp/gt	fr8,fr9
+	fmov	fr0,fr7
+	fmul	fr12,fr7
+	fmov	fr1,fr10
+	fmul	fr12,fr10
+	fmov	fr2,fr11
+	fmul	fr12,fr11
+	fcmp/gt	fr6,fr9
 	bt	3f
-	fmov	fr8,fr9
+	fmov	fr6,fr9
 3:	fcmp/gt	fr9,fr14
 	bt	4f
 	fmov	fr14,fr9
-4:
-	! ---- ST = (S * Q, T * Q, Q, w27)
-	fmul	fr10,fr11
-	fmul	fr10,fr13
-	mov	r7,r1
-.if \iv
-	add	#12,r1
-	fmov.s	fr11,@-r1
-	fmov.s	fr10,@-r1
-	fmov.s	fr13,@-r1
-.else
-	add	#12,r1
-	fmov.s	fr10,@-r1
-	fmov.s	fr13,@-r1
-	fmov.s	fr11,@-r1
-	mov.l	r11,@(12,r7)
-.endif
-	! ---- XYZF2 = FTOI4(c.xyz * Q, F) (FTRC: saturating)
-	fmul	fr10,fr0
-	fmul	fr10,fr1
-	fmul	fr10,fr2
-	fmov	fr0,fr8
-	fmul	fr12,fr8
-	ftrc	fr8,fpul
-	sts	fpul,r0
-.if \iv
-	mov.l	r0,@(16,r7)
-.else
-	mov.l	r0,@(32,r7)
-.endif
-	fmov	fr1,fr8
-	fmul	fr12,fr8
-	ftrc	fr8,fpul
-	sts	fpul,r0
-.if \iv
-	mov.l	r0,@(20,r7)
-.else
-	mov.l	r0,@(36,r7)
-.endif
-	fmov	fr2,fr8
-	fmul	fr12,fr8
-	ftrc	fr8,fpul
-	sts	fpul,r0
-.if \iv
-	mov.l	r0,@(12,r7)
-.else
-	mov.l	r0,@(40,r7)
-.endif
-	fmov	fr9,fr8
-	fmul	fr12,fr8
-	ftrc	fr8,fpul
-	sts	fpul,r0
-.if \iv
-	mov.l	r0,@(28,r7)
-.else
-	mov.l	r0,@(44,r7)
-.endif
-.if \iv
-	add	#32,r7
-.else
-	add	#48,r7
-.endif
-	add	#48,r10
-	dt	r8
+4:	ftrc	fr7,fpul
+	fmov	fr9,fr3
+	fmul	fr12,fr3
+	sts	fpul,r1
+	ftrc	fr10,fpul
+	fmul	fr13,fr4
+	sts	fpul,r2
+	ftrc	fr11,fpul
+	cmp/eq	r6,r8
+	fmul	fr13,fr5
+	sts	fpul,r3
+	ftrc	fr3,fpul
 	bt	.Lndone\@
-	bra	.Lnloop\@
-	nop
+	bra	.Lntop\@
+	sts	fpul,r4
+.Lnrare\@:
+	! VU DIV: |w| < FMIN -> +-MAXF
+	mov	#20,r0
+	fmov.s	@(r0,r13),fr13
+	flds	fr3,fpul
+	sts	fpul,r1
+	cmp/pz	r1
+	bt	.Lnq\@
+	bra	.Lnq\@
+	fneg	fr13
 .Lndone\@:
+	! ---- the last vertex's packet words; r[] = Q X Y Z F S T
+	sts	fpul,r4
+.if \iv
+	mov.l	r3,@r7
+	mov.l	r1,@(4,r7)
+	mov.l	r2,@(8,r7)
+	mov.l	r4,@(16,r7)
+	fmov.s	fr4,@-r7
+	fmov.s	fr13,@-r7
+	fmov.s	fr5,@-r7
+.else
+	mov.l	r3,@(28,r7)
+	mov.l	r1,@(20,r7)
+	mov.l	r2,@(24,r7)
+	mov.l	r4,@(32,r7)
+	mov.l	r11,@r7
+	fmov.s	fr13,@-r7
+	fmov.s	fr5,@-r7
+	fmov.s	fr4,@-r7
+.endif
 	mov.l	@r15,r1
 	add	#60,r1
-	fmov.s	fr13,@-r1
-	fmov.s	fr11,@-r1
+	fmov.s	fr5,@-r1
+	fmov.s	fr4,@-r1
 	fmov.s	fr9,@-r1
 	fmov.s	fr2,@-r1
 	fmov.s	fr1,@-r1
 	fmov.s	fr0,@-r1
-	fmov.s	fr10,@-r1
+	fmov.s	fr13,@-r1
 	add	#4,r15
 	fmov.s	@r15+,fr15
 	fmov.s	@r15+,fr14
