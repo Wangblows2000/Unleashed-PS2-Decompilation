@@ -2057,6 +2057,20 @@ and the Makefile has `GAME_WRAPS += func_00523060 func_0052CF60`.
   barrier like FRCHG.  Existing regions regenerate byte for byte.  fcost.py follows BRAF through its MOV.W offset.
 - SD_P2V (dc_sd_p2_PIv / Pv / PI / P): X(k) + F(k - 1) of the loop, the prologue's X(0) and the last F as regions:
   loop 89 -> 83 / 81 / 82 / 79 slots (PIv / Pv / PI / P), fcost per vertex 104 -> 98, 104 -> 96, 98 -> 98, 98 -> 95.
+- batch_k (dc_vu1n_sd_skin, dc_vu1n_sd_lit, the per-code batches): the checks as one branch (asm barrier per term, kc
+  rebuilt only when stale and the rest passed), the cull history in a static block (bk_h, lib_path's h0) and copied as
+  words into pass 2's arguments and back to VF16 / VF28 / VF29 / Q / I (MOV.L takes a displacement; FMOV none: gcc had
+  spilled the addresses), the skin records and pass 2's arguments static (a VLA forced a frame pointer), the last
+  vertex's skin out of line (bk_hist2 / 1), the cull history read from pass 2's block.  SKIN pass 1 (bone row pointers
+  and the wrap check, 33 cycles per vertex in C) moved into vu1n_p2_S2 / S1 (P2SLA: vertex k + 1's rows computed in
+  X(k), integer work beside the skin's FE operations; vertex 0 and the last by C; 0x4000 returned when a row wraps:
+  declined as lib_path's TOP > 528 decline, after the tag store); the library path recomputes every record.  P2S loop
+  and prologue as pairsched regions: S2 154 -> 152 slots with P2SLA (169 -> 168 fcost cycles per vertex), S1 119 -> 112
+  (134 -> 128); per call +8 / +5 (the stack constants).  dc_vu1n_sd_skin per batch (fcost, taken path, callees not
+  counted): ~950 + 33 per vertex -> 715 + bk_hist2 122.  kdiff p2s (its batches' bones in a VU memory image; rows > 1020
+  for vertices >= 1 now and then): 5000 batches, 0 mismatching (1995 guard-band exits, 649 wrapping-bone declines);
+  ns per vertex S1 689 -> 655, S2 864 -> 857, per call S1 679 -> 887, S2 686 -> 791 (the caller's 33 cycles per vertex
+  gone instead).
 - Not done: dc_sd_match_p (201 of its 305 instructions are EX, which do not pair with each other: fewer calls or fewer
   checks, not scheduling); vu1n_ta_iv_s (already paired); the other VU1N_P3 variants.
 ## Size
