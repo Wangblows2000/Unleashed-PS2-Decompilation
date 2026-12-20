@@ -602,8 +602,6 @@
 	VU1N_P2 _vu1n_p2_PI, 1, 1, 0, 0, 0, 1
 	VU1N_P2 _vu1n_p2_L,  0, 0, 0, 0, 0, 1
 	VU1N_P2 _vu1n_p2_LI, 0, 1, 0, 0, 0, 1
-	VU1N_P2 _vu1n_p2_S2, 0, 0, 2, 0, 0, 1
-	VU1N_P2 _vu1n_p2_S1, 0, 0, 1, 0, 0, 1
 	VU1N_P2 _vu1n_p2l_P,  1, 0, 0, 0, 1
 	VU1N_P2 _vu1n_p2l_PI, 1, 1, 0, 0, 1
 	VU1N_P2 _vu1n_p2l_L,  0, 0, 0, 0, 1
@@ -614,6 +612,422 @@
 	VU1N_P2 _vu1n_p2f_LI, 0, 1, 0, 1, 0, 1
 	VU1N_P2 _vu1n_p2f_S2, 0, 0, 2, 1, 0, 1
 	VU1N_P2 _vu1n_p2f_S1, 0, 0, 1, 1, 0, 1
+! ---- Skinned pass 2, software-pipelined (vu1n_p2_S2 / vu1n_p2_S1; VU1N_P2's operations per value, in its order,
+! with its operands: the records, h[] and the return value are equal).  Per iteration, in one flycast block:
+!   X(k)   (XF bank): skin of vertex k, N to its record, clip = MVP * (P, 1) and FDIV, all in the XF bank;
+!   F(k-1) (FR bank): vertex k - 1 from its clip / Q (ST, screen, guard band, fog, FTOI4, backface, the record);
+!   T(k):  clip and Q of vertex k into the FR bank (pair moves), the guard |w| < FMIN (it replaces Q, so the
+!          division is unconditional: FPSCR enables are 0, nothing reads the flags).
+! So FDIV's latency is covered by F(k-1), a vertex has one block with memory operations, and FPSCR.SZ stays 1 for
+! the whole loop (every FMOV a pair: uv, the constants, the record as T Q / S Z / X Y pairs; single moves through
+! FPUL).  A guard-band exit is taken after X(k) of the next vertex: one more N record than VU1N_P2 (the caller's
+! library path rebuilds every record).  Q of h[] is read back from the last record.
+! Registers: XF bank as the skin helpers above, then P = fr8 fr9 fr0, clip x y dr4, z w dr2, Q fr13.  FR bank: fr0-3
+!   clip / screen, fr4 fr5 uv then S and the Z word, the X Y words, backface terms; dr6 the constant pair; fr8 T,
+!   fr9 Q (then backface terms); fr10 cull sign, fr11 fog, dr12 b0 b1, dr14 a0 a1.  r5 K, r6 in (vertex k), r7 out
+!   (vertex k - 1 after X(k)), r8 count, r9 rec, r10 a2 bits, r11 b2 bits, r12 K cursor, r13 0x8000, r14 4080.
+! P2SROW: row 1 / 2 with position component c and normal component cn; elements 0 1 of the row are in dr12 (dr14:
+! bone B) at entry, the next row's at exit (each load beside the last operations of the values it replaces).
+.macro P2SROW s, c, cn
+.if \s == 2
+	fmul	fr7,fr12
+	fmul	fr3,fr14
+	fmul	fr7,fr13
+	fmul	fr3,fr15
+	fadd	fr14,fr12
+	fadd	fr15,fr13
+.endif
+	fmov	dr12,dr14
+	fmul	\c,fr12
+	fmul	\c,fr13
+	fmul	\cn,fr14
+	fmul	\cn,fr15
+	fadd	fr12,fr8
+	fadd	fr13,fr9
+	fmov	@r1+,dr12
+	fadd	fr14,fr10
+	fadd	fr15,fr11
+.if \s == 2
+	fmov	@r2+,dr14
+	fmul	fr7,fr12
+	fmul	fr3,fr14
+	fadd	fr14,fr12
+.endif
+	fmul	fr12,\c
+	fmul	fr12,\cn
+	fmov	@r1+,dr12
+	fadd	\c,fr0
+.if \s == 2
+	fmov	@r2+,dr14
+.endif
+	fadd	\cn,fr4
+.endm
+! X(k): FR bank at entry and exit; r6, r7, r9 advance
+.macro P2SX s
+	frchg
+	mov.l	@r9,r1
+	add	#48,r6
+.if \s == 2
+	mov.l	@(4,r9),r2
+.endif
+	mov	r6,r3
+	fmov	@r3+,dr0
+	mov	r5,r12
+	fmov	@r3+,dr2
+	add	#16,r12
+	fmov	@r3+,dr4
+	add	#32,r7
+	fmov	@r3,dr6
+	fmov	@r1+,dr8
+.if \s == 2
+	fldi1	fr7
+	fsub	fr3,fr7
+	fmov	@r2+,dr10
+	fmul	fr7,fr8
+	fmul	fr3,fr10
+	fmul	fr7,fr9
+	fmul	fr3,fr11
+	fadd	fr10,fr8
+	fadd	fr11,fr9
+.endif
+	fmov	dr8,dr10
+	fmul	fr0,fr8
+	fmov	@r1+,dr12
+	fmul	fr0,fr9
+.if \s == 2
+	fmov	@r2+,dr14
+.endif
+	fmul	fr4,fr10
+	fmul	fr4,fr11
+.if \s == 2
+	fmul	fr7,fr12
+	fmul	fr3,fr14
+	fadd	fr14,fr12
+.endif
+	fmul	fr12,fr0
+	fmul	fr12,fr4
+	fmov	@r1+,dr12
+.if \s == 2
+	fmov	@r2+,dr14
+.endif
+	P2SROW	\s, fr1, fr5
+	P2SROW	\s, fr2, fr6
+	! row 3 (dr12 / dr14 loaded); N (Nx Ny, Nz) to the record; the first MVP pairs
+.if \s == 2
+	fmul	fr7,fr12
+	mov	r9,r3
+	fmul	fr3,fr14
+	add	#16,r3
+	fmul	fr7,fr13
+	fmov	dr4,@r3
+	fmul	fr3,fr15
+	fmov	dr10,@-r3
+	fadd	fr14,fr12
+	fmov	@r12+,dr4
+	fadd	fr15,fr13
+	add	#32,r9
+	fadd	fr12,fr8
+	fmov	@r2+,dr14
+	fadd	fr13,fr9
+	fmov	@r1+,dr12
+	fmul	fr7,fr12
+	fmul	fr3,fr14
+	fadd	fr14,fr12
+	fadd	fr12,fr0
+.else
+	mov	r9,r3
+	fadd	fr12,fr8
+	add	#16,r3
+	fadd	fr13,fr9
+	fmov	@r1+,dr12
+	fmov	dr4,@r3
+	add	#32,r9
+	fmov	dr10,@-r3
+	fadd	fr12,fr0
+	fmov	@r12+,dr4
+.endif
+	! clip = MVP * (P, 1): P = fr8 fr9 fr0; x y into dr4, z w into dr2; lanes as VU1N_P2's, interleaved
+	fmov	@r12+,dr6
+	fmul	fr8,fr4
+	fmul	fr8,fr5
+	fmov	@r12+,dr10
+	fmul	fr9,fr6
+	fmov	@r12+,dr12
+	fmul	fr9,fr7
+	fmov	@r12+,dr2
+	fmul	fr0,fr10
+	fmov	@r12+,dr14
+	fmul	fr0,fr11
+	fadd	fr6,fr4
+	fadd	fr7,fr5
+	fmov	@r12+,dr6
+	fmul	fr8,fr2
+	fmul	fr8,fr3
+	fadd	fr10,fr4
+	fadd	fr11,fr5
+	fmov	@r12+,dr10
+	fmul	fr9,fr14
+	fmul	fr9,fr15
+	fadd	fr12,fr4
+	fadd	fr13,fr5
+	fldi1	fr13
+	fmul	fr0,fr6
+	fmul	fr0,fr7
+	fadd	fr14,fr2
+	fadd	fr15,fr3
+	fadd	fr6,fr2
+	fadd	fr7,fr3
+	fadd	fr10,fr2
+	fadd	fr11,fr3
+	fdiv	fr3,fr13
+	frchg
+.endm
+! F: the vertex whose clip / Q are in fr0-3 / fr9, its input at r6 + uvo - 32, its record at r7; r12 = K + 80.
+! xfer 1: with T (clip and Q of the vertex X left in the XF bank, T = |w| < FMIN at the end) beside the backface.
+! Fog word clamped to [0, 4080] in integers (r1 the mask); single moves through FPUL (FPSCR.SZ = 1).
+.macro P2SF uvo, xfer
+	mov	#\uvo,r0
+	fmov	@(r0,r6),dr4
+	mov	r10,r11
+	fmov	@r12+,dr6
+	! ---- ST = (uv * VF25 + VF24) * Q; screen x y; T beside Q, the record's T Q
+	fmul	fr6,fr4
+	fadd	fr7,fr4
+	fmov	@r12+,dr6
+	fmul	fr6,fr5
+	fneg	fr10
+	fadd	fr7,fr5
+	fmov	@r12+,dr6
+	fmul	fr9,fr4
+	fmul	fr9,fr5
+	fmul	fr6,fr0
+	flds	fr5,fpul
+	fmul	fr9,fr0
+	fsts	fpul,fr8
+	fadd	fr7,fr0
+	fmov	@r12+,dr6
+	fmul	fr6,fr1
+	fmov	dr8,@r7
+	fmul	fr9,fr1
+	fadd	fr7,fr1
+	fmov	@r12+,dr6
+	! ---- guard band VF16.w < w < VF17.w (r2: 1 = inside); screen z; fog = VF24.w + VF25.w * Q (fr11)
+	fmul	fr6,fr3
+	add	#8,r12
+	fmov	@r12+,dr6
+	fcmp/gt	fr7,fr3
+	movt	r2
+	fmov	@r12+,dr6
+	fcmp/gt	fr3,fr6
+	movt	r0
+	fmul	fr7,fr2
+	and	r0,r2
+	fmul	fr9,fr2
+	fmov	@r12+,dr6
+	fadd	fr6,fr2
+	flds	fr7,fpul
+	fsts	fpul,fr11
+	fmul	fr9,fr11
+	fmov	@r12+,dr6
+	fadd	fr6,fr11
+	fmov	@r12+,dr6
+	! ---- FTOI4 (FTRC: saturating): fog, z (its bits: a2), the record's S Z; x y, the record's X Y
+	fmul	fr6,fr11
+	flds	fr2,fpul
+	mov	#8,r0
+	fsts	fpul,fr5
+	fmul	fr6,fr5
+	sts	fpul,r10
+	ftrc	fr11,fpul
+	sts	fpul,r3
+	ftrc	fr5,fpul
+	fsts	fpul,fr5
+	cmp/pz	r3
+	fmov	dr4,@(r0,r7)
+	subc	r1,r1
+	fmov	dr0,dr4
+	and	r1,r3
+	fmul	fr6,fr4
+	sub	r14,r3
+	fmul	fr6,fr5
+	cmp/pl	r3
+	ftrc	fr4,fpul
+	movt	r1
+	fsts	fpul,fr4
+	ftrc	fr5,fpul
+	fsts	fpul,fr5
+	add	#-1,r1
+	mov	#16,r0
+	fmov	dr4,@(r0,r7)
+	and	r1,r3
+	! ---- backface: t = ((a0 - b0) * (y - b1) - (x - b0) * (a1 - b1)) * cullsign, ADC when t >= FMIN; history
+	fmov	dr14,dr4
+	fsub	fr12,fr4
+	add	r14,r3
+	fsub	fr13,fr5
+	fmov	dr0,dr8
+	fsub	fr12,fr8
+	fsub	fr13,fr9
+	fmov	dr14,dr12
+	fmul	fr9,fr4
+	fmov	dr0,dr14
+	fmul	fr5,fr8
+.if \xfer
+	fmov	xd4,dr0
+.endif
+	fsub	fr8,fr4
+.if \xfer
+	fmov	xd2,dr2
+.endif
+	fmul	fr10,fr4
+.if \xfer
+	fmov	xd12,dr8
+.endif
+	fcmp/gt	fr4,fr7
+	movt	r1
+.if \xfer
+	fmov	dr2,dr4
+.endif
+	add	#-1,r1
+.if \xfer
+	fabs	fr5
+.endif
+	and	r13,r1
+.if \xfer
+	mov	#8,r0
+	fmov	@(r0,r5),dr6
+.endif
+	or	r1,r3
+	mov.l	r3,@(28,r7)
+.if \xfer
+	fcmp/gt	fr5,fr6
+.endif
+.endm
+! T: clip and Q of the vertex X left in the XF bank; T = |w| < FMIN (P2SRARE: Q = +-MAXF)
+.macro P2ST
+	fmov	xd4,dr0
+	fmov	xd2,dr2
+	mov	#8,r0
+	fmov	xd12,dr8
+	fmov	@(r0,r5),dr6
+	fmov	dr2,dr4
+	fabs	fr5
+	fcmp/gt	fr5,fr6
+.endm
+.macro P2SRARE back
+	mov.l	@(4,r5),r0
+	lds	r0,fpul
+	fsts	fpul,fr9
+	flds	fr3,fpul
+	sts	fpul,r1
+	cmp/pz	r1
+	bt	\back
+	bra	\back
+	fneg	fr9
+.endm
+.macro VU1N_P2S name, skin
+	.text
+	.align 5
+	.global \name
+\name:
+	mov.l	r8,@-r15
+	mov.l	r9,@-r15
+	mov.l	r10,@-r15
+	mov.l	r11,@-r15
+	mov.l	r12,@-r15
+	mov.l	r13,@-r15
+	mov.l	r14,@-r15
+	fmov.s	fr12,@-r15
+	fmov.s	fr13,@-r15
+	fmov.s	fr14,@-r15
+	fmov.s	fr15,@-r15
+	mov.l	r4,@-r15
+	mov.l	@r4,r5
+	mov.l	@(4,r4),r6
+	mov.l	@(8,r4),r9
+	mov.l	@(12,r4),r7
+	mov.l	@(16,r4),r8
+	add	#32,r4
+	fmov.s	@r4+,fr14
+	fmov.s	@r4+,fr15
+	mov.l	@r4+,r10
+	fmov.s	@r4+,fr12
+	fmov.s	@r4+,fr13
+	mov.l	@r4+,r11
+	fmov.s	@r4+,fr10
+	mov	#-128,r13
+	shll8	r13
+	extu.w	r13,r13
+	mov	#-1,r14
+	extu.b	r14,r14
+	shll2	r14
+	shll2	r14
+	add	#-48,r6
+	add	#-64,r7
+	fschg
+	P2SX	\skin
+	P2ST
+	bf	.Lb0\@
+	P2SRARE	.Lb0\@
+.Lb0\@:
+	dt	r8
+	bf	.Ltop\@
+	bra	.Llast\@
+	nop
+.Ltop\@:
+	P2SX	\skin
+	P2SF	-16, 1
+	bt	.Lr1\@
+.Lb1\@:
+	tst	r2,r2
+	bt	.Lfail\@
+	dt	r8
+	bt	.Llast\@
+	bra	.Ltop\@
+	nop
+.Lfail\@:
+	fschg
+	bra	.Lret\@
+	mov	#1,r0
+.Lr1\@:
+	P2SRARE	.Lb1\@
+.Llast\@:
+	mov	r5,r12
+	add	#80,r12
+	add	#32,r7
+	P2SF	32, 0
+	tst	r2,r2
+	bt	.Lfail\@
+	fschg
+	mov.l	@(4,r7),r0
+	mov.l	@r15,r1
+	add	#64,r1
+	mov.l	r0,@-r1
+	fmov.s	fr10,@-r1
+	mov.l	r11,@-r1
+	fmov.s	fr13,@-r1
+	fmov.s	fr12,@-r1
+	mov.l	r10,@-r1
+	fmov.s	fr15,@-r1
+	fmov.s	fr14,@-r1
+	mov	#0,r0
+.Lret\@:
+	add	#4,r15
+	fmov.s	@r15+,fr15
+	fmov.s	@r15+,fr14
+	fmov.s	@r15+,fr13
+	fmov.s	@r15+,fr12
+	mov.l	@r15+,r14
+	mov.l	@r15+,r13
+	mov.l	@r15+,r12
+	mov.l	@r15+,r11
+	mov.l	@r15+,r10
+	mov.l	@r15+,r9
+	rts
+	mov.l	@r15+,r8
+.endm
+	VU1N_P2S _vu1n_p2_S2, 2
+	VU1N_P2S _vu1n_p2_S1, 1
 ! ---- pass 3 (lit programs): colour = clamp(C * max(L * (n, 1), 0)), RGBAQ = FTOI0.
 ! int vu1n_p3_<v>(vu1n_p3_t *a): a = { K3, normals (in + 16, 48 B / vertex; skinned: rec N, 32 B, unnormalised:
 ! normalised here as the program's skin pass), out (RGBAQ of vertex 0, 48 B / vertex), n, a3 }.
