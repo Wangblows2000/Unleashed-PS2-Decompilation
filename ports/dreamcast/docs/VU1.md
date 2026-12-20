@@ -1521,6 +1521,14 @@ nor dual issue.
   the margin => culled; 60,000 loop runs, wrapped == original with the culled nodes hidden (call logs, globals pages,
   v0); 21 negative controls. tests/asm_c/meshcull_bounds.py: all 37,797 rigid mesh sets of the disc's 8,362 models
   contain their vertices. kos-cc -Wall -Werror -Wextra, no libcalls (FSQRT inline), disassembly read.
+- Whole object (same file, `mc_object_skipped`): `--wrap` of the one-matrix object draws func_00532A40 / func_00532F30.
+  When every mesh set their walk would reach (type mask, rigid sub-objects) is hidden by node status or culled, the
+  draw is not called: no begin / end list entries (0x5371C0 PRMODECONT packet, 0x523B80), no light matrix / MVP upload,
+  no per-set tests. The node status pass 0x5325B0 before it stays (0x5165D0 writes globals). Called unchanged with
+  flags & 0x1101, a pending repeat pass, primitive-list sets, no camera. Host: 60,000 object runs (skipped => the
+  original reaches no material setup or draw; else wrapped == original, logs / globals / v0), 7 more negative controls
+  (30 in all). `meshcull:` line: `one-matrix object draws N, skipped whole M`.
+  Makefile (lead): `GAME_WRAPS += func_00532A40 func_00532F30` (inert without it).
 - Makefile (lead): `GAME_WRAPS += func_00523640 func_005327C0 func_00532C40 func_00523900 func_0052BEB0`; without it
   the file links and is inert (weak `__real_*`). PROF windows print `meshcull:` (tested / near / far / side).
 - Not measured in-game yet. b190p DR: CStageChip ~129 draws per frame.

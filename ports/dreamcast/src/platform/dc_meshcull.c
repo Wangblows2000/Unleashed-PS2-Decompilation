@@ -66,7 +66,7 @@
 #define MC_RAD_K 1.02f
 #define MC_ABS_K 1.0e-4f
 
-struct dc_meshcull_stats { uint32_t tested, cull_near, cull_far, cull_side, nocam, nomatch; } dc_meshcull_st;
+struct dc_meshcull_stats { uint32_t tested, cull_near, cull_far, cull_side, nocam, nomatch, objskip, objdraw; } dc_meshcull_st;
 
 /* ---- census of the mesh sets that stay (measurement for a native NN draw path: what the "plain" case would cover) ----
  * Per class = (loop, vertex-list entry type, vertex-list flags, first VIF word of the prebuilt packet: STCYCL 3/1
@@ -252,11 +252,53 @@ uint32_t __wrap_func_0052BEB0(uint32_t st, uint32_t fl) {
     return __real_func_0052BEB0(st, fl);
 }
 
+/* ---- whole object: the one-matrix draws func_00532A40 / func_00532F30 (obj, matrix, node status, type mask, flags) ----
+ * They walk the sub-objects the type mask selects (mask 0x80000000, or type & (mask & 7) and type & (mask & 0x300)),
+ * skip skinned ones (0x200) and hand the rest to 0x5327C0 / 0x532C40. Around the walk they only submit: the begin /
+ * end list entries (0x5371C0, 0x523B80), the light matrix (0x52BAA0) and the MVP (0x536A60) to VU1, and the draw
+ * state words the next object draw sets again. When every mesh set the walk would reach is skipped anyway (node
+ * status bit 0, or culled above) the draw is not called. The node status pass before it (0x5325B0 -> 0x5165D0, which
+ * also writes globals) is not touched. Called unchanged: flags & 1 (0x52BC00 returns early), flags & 0x1100 (GS state
+ * packets of 0x51E810 / 0x51E9E0), a pending repeat pass, no sub-objects, no usable camera, primitive-list sets. */
+static int mc_object_skipped(uint32_t obj, uint32_t mtx, uint32_t nst, uint32_t mask, uint32_t flags) {
+    if ((flags & 0x1101u) || MC_W(D_REPEAT)) return 0;
+    const uint32_t nsub = MC_W(obj + 0x38), nvtx = MC_W(obj + 0x18), vl = MC_W(obj + 0x1C);
+    if (!nsub) return 0;
+    uint32_t sub = MC_W(obj + 0x3C);
+    for (uint32_t i = 0; i < nsub; i++, sub += 0x14u) {
+        const uint32_t ty = MC_W(sub);
+        if (mask != 0x80000000u && !((ty & mask & 7u) && (ty & mask & 0x300u))) continue;
+        if (ty & 0x200u) continue;
+        const uint32_t n = MC_W(sub + 4);
+        uint32_t ms = MC_W(sub + 8);
+        for (uint32_t k = 0; k < n; k++, ms += 0x24u) {
+            if (nst && (MC_W(nst + (MC_W(ms + 0x10) << 2)) & 1u)) continue;
+            const uint32_t vi = MC_W(ms + 0x1C);
+            if (vi >= nvtx || (MC_W(vl + vi * 8u) & 0x00FF0000u)) return 0;
+            if (dc_meshcull_test(ms, mtx) <= 0) return 0;
+        }
+    }
+    return 1;
+}
+uint32_t __real_func_00532A40(MC_ARGS) __attribute__((weak));
+uint32_t __real_func_00532F30(MC_ARGS) __attribute__((weak));
+uint32_t __wrap_func_00532A40(MC_ARGS) {
+    if (mc_object_skipped(a0, a1, a2, a3, t0)) { dc_meshcull_st.objskip++; return 0; }
+    dc_meshcull_st.objdraw++;
+    return __real_func_00532A40(MC_PASS);
+}
+uint32_t __wrap_func_00532F30(MC_ARGS) {
+    if (mc_object_skipped(a0, a1, a2, a3, t0)) { dc_meshcull_st.objskip++; return 0; }
+    dc_meshcull_st.objdraw++;
+    return __real_func_00532F30(MC_PASS);
+}
+
 void dc_meshcull_report(void) {   /* PROF windows, after the "gamecut:" line (src/platform/dc_gamecut.c) */
     const struct dc_meshcull_stats *s = &dc_meshcull_st;
     printf("meshcull: %lu mesh sets tested, culled %lu near, %lu far, %lu side; not tested: %lu no camera, %lu loop "
-           "state mismatch\n", (unsigned long)s->tested, (unsigned long)s->cull_near, (unsigned long)s->cull_far,
-           (unsigned long)s->cull_side, (unsigned long)s->nocam, (unsigned long)s->nomatch);
+           "state mismatch; one-matrix object draws %lu, skipped whole %lu\n", (unsigned long)s->tested,
+           (unsigned long)s->cull_near, (unsigned long)s->cull_far, (unsigned long)s->cull_side, (unsigned long)s->nocam,
+           (unsigned long)s->nomatch, (unsigned long)s->objdraw, (unsigned long)s->objskip);
     for (int i = 0; i < MC_NCLASS; i++) {
         const struct dc_meshcull_class *c = &dc_meshcull_census[i];
         if (!c->n) continue;
