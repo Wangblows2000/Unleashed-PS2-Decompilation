@@ -63,7 +63,8 @@ static void intc_kick(void) {
     sem_signal(&intc_wake);
     if (waiting && irq_inside_int()) thd_schedule(true);
 }
-static uint64_t hsync_ticks_to_ns(uint32_t t) { return (uint64_t)t * 1000000000000ull / 15734264ull; }   /* NTSC HSYNC 15.734264 kHz */
+#include "dc_ps2k_time.h"   /* the conversions below without 64-bit division */
+static uint64_t hsync_ticks_to_ns(uint32_t t) { return dc_hsync_ticks_ns(t); }   /* NTSC HSYNC 15.734264 kHz; t = u16 */
 
 static void *resolve(struct hnd *h) {
     if (!h->fn) h->fn = mips_resolve(h->addr);
@@ -238,7 +239,7 @@ static void *intc_thread(void *p) {
         if (!d) { sem_wait(&intc_wake); continue; }
         uint64_t t = now_ns();
         if (d <= t) continue;
-        uint64_t ms = (d - t) / 1000000ull;
+        uint64_t ms = dc_ns_ms(d - t);
         /* block, never spin: this thread has the top priority, and a periodic sub-2 ms alarm (CRI server tick)
          * turned the old busy-wait into 100% CPU, starving the game's main thread. KOS sleeps in 1 ms units, so a
          * callback may run up to ~1 ms late (TODO: TMU-based wake for HSYNC-unit accuracy). */
@@ -450,7 +451,7 @@ static uint32_t intc_call(int n, int32_t num, uint32_t a0, uint32_t a1, uint32_t
     case 0x6C: { uint32_t old = cpu_timer_handler; cpu_timer_handler = a0; return old; }   /* SetCPUTimerHandler(handler) -> old */
     case 0x6D: {   /* SetCPUTimer(compare): fire when COP0 Count == compare; 0 disarms. One-shot. */
         irq_mask_t m = irq_disable();
-        cpu_deadline_ns = a0 ? now_ns() + (uint64_t)(uint32_t)(a0 - ps2_cop0_count()) * 1000000ull / 294912ull : 0;
+        cpu_deadline_ns = a0 ? now_ns() + dc_cop0_ticks_ns((uint32_t)(a0 - ps2_cop0_count())) : 0;
         irq_restore(m);
         intc_kick();
         return 0;
