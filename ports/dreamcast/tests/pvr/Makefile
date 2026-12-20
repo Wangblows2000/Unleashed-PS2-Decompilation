@@ -32,7 +32,7 @@ CFLAGS := $(KOS_CFLAGS) -Wall -Wextra -Wno-unused-parameter -I$(ROOT)/src -I$(PV
 PVRTEX := python3 -I $(ROOT)/assets/tools/pvrtex/pvrtex.py
 SVRH := $(if $(HAVE_SVR),$(B)/svr_data.h)
 
-all: $(B)/pvrtest.elf $(B)/pvrtest_pressure.elf $(B)/pvrtest_inl.elf $(B)/pvrtest_inl_chain.elf $(B)/pvrtest_flush.elf \
+all: $(B)/pvrtest.elf $(B)/pvrtest_pressure.elf $(B)/pvrtest_inl.elf $(B)/pvrtest_inl_chain.elf $(B)/pvrtest_inl_tight.elf $(B)/pvrtest_flush.elf \
      $(B)/pvrtest_adc.elf $(B)/pvrtest_adc_c8.elf $(B)/pvrtest_disp.elf $(B)/pvrtest_gfx.elf
 
 $(B)/svr_data.h: $(ROOT)/tests/pvr/mk_svr.py $(SVR_FILES)
@@ -141,6 +141,14 @@ $(B)/obj/t_inl_chain.o: $(ROOT)/tests/pvr/pvrtest_inl.c $(INL)/stamp
 	@mkdir -p $(dir $@)
 	kos-cc $(CFLAGS) -I$(INL) -DINL_CHAIN -MMD -c $< -o $@
 $(B)/pvrtest_inl_chain.elf: $(B)/obj/t_inl_chain.o $(B)/obj/rel/gs_pvr.o $(B)/obj/rel/pvr_ta.o $(B)/obj/dma.o $(B)/obj/inl_blob.o
+	kos-cc -o $@ $^ -lm
+# the same with VRAM nearly full during the churn (vram_alloc's release steps); same check_inl.py result, 0 fail,
+# no "not served" line:
+#   OUT=build-pvr/run_inl_tight WALL=60 TMO=100 tools/run_flycast.sh build-pvr/pvrtest_inl_tight.elf 300 'PVRINL: never'
+$(B)/obj/t_inl_tight.o: $(ROOT)/tests/pvr/pvrtest_inl.c $(INL)/stamp
+	@mkdir -p $(dir $@)
+	kos-cc $(CFLAGS) -I$(INL) -DINL_TIGHT=49152u -MMD -c $< -o $@
+$(B)/pvrtest_inl_tight.elf: $(B)/obj/t_inl_tight.o $(B)/obj/rel/gs_pvr.o $(B)/obj/rel/pvr_ta.o $(B)/obj/dma.o $(B)/obj/inl_blob.o
 	kos-cc -o $@ $^ -lm
 clean:
 	rm -rf $(B)/obj $(B)/pvrtest*.elf $(B)/svr_data.h $(B)/dump_xfers $(B)/test_xfers.bin $(B)/pvrtex_test.bin $(B)/adc_xfers.bin $(B)/pvrtex_adc.bin $(B)/inl

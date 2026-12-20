@@ -638,7 +638,14 @@ static pvr_ptr_t vram_alloc(uint32_t bytes, int is_tex) {
      * raw pages seldom make it (g105 DR: 25 L2 slots and the raw tier went for nothing, then 10 zvram zframes did), a run
      * of adjacent zvram zframes does by itself (src/mem/dc_zvram.c) */
     if (!p && !is_tex && bytes >= ZV_RUN_MIN && dc_zvram_release_run && dc_zvram_release_run(bytes)) p = vram_kos(bytes);
-    for (int tries = 0; !p && tries < 4 && tex_evict(bytes); tries++) p = vram_kos(bytes);
+    /* (a release that only queued its VRAM - parked textures the frame being built still reads - changed nothing in
+     * the heap: KOS would refuse again, b194p title frame: 4 of the 6 refusals per 131 KiB texture; asked again only
+     * when the free bytes moved) */
+    for (int tries = 0; !p && tries < 4; tries++) {
+        const uint32_t a0 = (uint32_t)pvr_mem_available();
+        if (!tex_evict(bytes)) break;
+        if ((uint32_t)pvr_mem_available() != a0) p = vram_kos(bytes);
+    }
     while (!p && dc_vm_vraw_release && dc_vm_vraw_release(bytes)) p = vram_kos(bytes);
     while (!p && dc_cold_l2_release_keep && dc_cold_l2_release_keep(bytes)) p = vram_kos(bytes);
     while (!p && dc_zvram_release && dc_zvram_release(bytes)) p = vram_kos(bytes);
