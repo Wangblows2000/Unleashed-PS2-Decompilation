@@ -32,8 +32,8 @@ name is wrong: a real unresolved game symbol would show as a 48th row.
 A call through a data word whose target is not linked stops in `mips_resolve`
 ("GAME: computed call to PS2 code XXXXXXXX not linked", src/platform/dc_mips_rt.c). Neither gate number sees this class.
 
-Of 29,741 discovered function addresses, 25,809 are linked entries and 3,970 are not (492 game code, 3,477 SDK/CRI range,
-1 outside the main text). Classification of the 3,970 (class definitions in the tool's docstring):
+Of 29,741 discovered function addresses, 25,809 are linked entries and 3,970 are not (483 game code, 3,477 SDK/CRI range,
+10 outside the main text, not analysed). Classification (class definitions in the tool's docstring):
 
 | region | CALL | DATA | data? | frag | dead |
 |---|---|---|---|---|---|
