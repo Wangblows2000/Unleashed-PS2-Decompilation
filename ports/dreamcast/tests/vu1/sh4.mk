@@ -149,9 +149,10 @@ MV_CORPUS ?= corpus_nc
 $(MV)/vmc_vif1.o: $(dir $(MVSRC))vmc.c $(dir $(MVSRC))vmc.h $(VU1_SRC)/dc_vu1.h
 	@mkdir -p $(MV)
 	kos-cc $(MVCFL) -DVMC_VIF1RUN -c $< -o $@
+# native2 with sd.o's DC_SD_TEST: the fused no-clip batch calls the tests' dc_sd_iv_hook (meshview's iv_left)
 $(MV)/native2.o: $(VU1_SRC)/dc_vu1_native2.c $(VU1_SRC)/dc_vu1.h $(VU1_SRC)/dc_vu1_rt.h $(VU1_SRC)/dc_sd.h
 	@mkdir -p $(MV)
-	kos-cc $(MVCFL) -ffp-contract=off -c $< -o $@
+	kos-cc $(MVCFL) -ffp-contract=off -DDC_SD_TEST -c $< -o $@
 $(MV)/sd.o: $(VU1_SRC)/dc_sd.c $(VU1_SRC)/dc_vu1.h $(VU1_SRC)/dc_sd.h
 	@mkdir -p $(MV)
 	kos-cc $(MVCFL) -DDC_SD_TEST -c $< -o $@

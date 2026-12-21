@@ -656,12 +656,12 @@ AI int sd_fast(dc_vu1_t *v, const dc_sd_batch_t *b, const int itof) {
 #endif
 #undef SD_ACC
     if (bad) return sd_fast_x(v, b, itof);
-    /* sd_prelit's sphere test (n >= 3, NLOOP n, rx: above), its three conditions in one branch (the weak pointer read
-     * through its address whatever it is: area 0 is readable; S used only when the address and S are not 0) */
-    uintptr_t bpa = (uintptr_t)&dc_sd_bound;
-    __asm__("" : "+r"(bpa));
+    /* sd_prelit's sphere test (n >= 3, NLOOP n, rx: above), its conditions in one branch (dc_sd_bound read through
+     * dc_weak_or: an empty bound when dc_vu1.c's is not linked; S used only when its table entry is not 0) */
+    static const dc_sd_bound_t sd_nobound;
+    const uintptr_t bpa = dc_weak_or((uintptr_t)&dc_sd_bound, (uintptr_t)&sd_nobound);
     const dc_nnmesh_pk_t *const T = ((const dc_sd_bound_t *)bpa)->t;
-    uint32_t sph = (uint32_t)(bpa != 0) & (uint32_t)(T != 0) & (uint32_t)(top <= 528);
+    uint32_t sph = (uint32_t)(T != 0) & (uint32_t)(top <= 528);
     __asm__("" : "+r"(sph));
     if (sph) {
         float S[4];

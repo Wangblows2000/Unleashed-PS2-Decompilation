@@ -426,9 +426,12 @@ extern __typeof__(dc_vu1n_fuse_begin) dc_vu1n_fuse_begin __attribute__((weak));
 extern __typeof__(dc_vu1n_fuse_finish) dc_vu1n_fuse_finish __attribute__((weak));
 extern __typeof__(dc_vu1n_fuse_begin_slow) dc_vu1n_fuse_begin_slow __attribute__((weak));
 /* dc_sd.c (its only caller, sd_6acba9e3, tail-calls this): a declined batch is dc_sd_ncf_decline's (sd_nc's) answer;
- * tests' dc_sd_iv_hook (DC_SD_TEST builds of dc_sd.c) on a taken one, as sd_6acba9e3 did */
+ * tests' dc_sd_iv_hook on a taken one, as sd_6acba9e3 did (DC_SD_TEST builds only: the game has no such symbol, and a
+ * weak object that is not linked is never read -- address 0 faults with the MMU on) */
 extern int dc_sd_ncf_decline(dc_vu1_t *v, const dc_sd_batch_t *b) __attribute__((weak));
+#ifdef DC_SD_TEST
 extern void (*dc_sd_iv_hook)(uint32_t lo, uint32_t hi) __attribute__((weak));
+#endif
 #define NCF_DECLINE() return dc_sd_ncf_decline(v, sb)
 extern dc_vu1_ta_t *const dc_vu1n_fuse_kp __attribute__((weak));
 extern uint32_t dc_vu1n_fb_gen __attribute__((weak));
@@ -436,6 +439,7 @@ extern __typeof__(dc_vu1n_fzc) dc_vu1n_fzc __attribute__((weak));
 extern __typeof__(dc_vu1n_fb_k) dc_vu1n_fb_k __attribute__((weak));
 extern uint32_t dc_vu1n_fb_fgen __attribute__((weak)), dc_vu1n_fb_fok __attribute__((weak));
 extern uint32_t gs_pvr_vu_fgen __attribute__((weak));
+static const uint32_t ncf_fgen0;                   /* gs_pvr_vu_fgen when no TA backend is linked: 0, never cached */
 extern volatile uint32_t dc_vu1_ta_sopen __attribute__((weak));
 extern __typeof__(gs_pvr_vu_fuse_done) gs_pvr_vu_fuse_done __attribute__((weak));
 extern __typeof__(dc_vu1n_bfp) dc_vu1n_bfp __attribute__((weak));
@@ -480,13 +484,13 @@ int dc_vu1n_sd_ncf(dc_vu1_t *v, const dc_sd_batch_t *sb) {
     __asm__("" : "+r"(bad));
     /* the same branch covers nk and the frame's constants (k's conversion constants are a function of dc_vu1n_fb_gen,
      * joined or not: every open of a batch counts it) and dc_vu1n_fuse_begin's usual answer (dc_vu1.h dc_vu1n_fzc_miss;
-     * weak data absent: reads of area 0, the test fails on bad) */
+     * the native.c objects are in every link with this file; gs_pvr_vu_fgen is read through dc_weak_or) */
     dc_vu1_ta_t *const k = &dc_vu1n_fb_k;
     const uint32_t st = (nk.gen ^ dc_vu1_kgen) | (nk.key ^ (uint32_t)fl) | (ncf_ng ^ nk.gen) | (ncf_fg ^ dc_vu1n_fb_gen);
     uint32_t q = (uint32_t)(dc_vu1_ta_on == 0) | (uint32_t)(dc_vu1_ta_sopen == 0) | (uint32_t)(k->fan != 0)
                | (uint32_t)!dc_vu1_fp_same() | (dc_vu1n_fb_fgen ^ dc_vu1n_fb_gen) | (dc_vu1n_fb_fok ^ 1u);
     __asm__("" : "+r"(q));
-    q |= dc_vu1n_fzc_miss(tg, k, n, gs_pvr_vu_fgen);
+    q |= dc_vu1n_fzc_miss(tg, k, n, *(const uint32_t *)dc_weak_or((uintptr_t)&gs_pvr_vu_fgen, (uintptr_t)&ncf_fgen0));
     uint32_t *d = k->d;
     if (__builtin_expect(bad | st | q, 0)) {
         if (bad) NCF_DECLINE();
@@ -524,14 +528,9 @@ int dc_vu1n_sd_ncf(dc_vu1_t *v, const dc_sd_batch_t *sb) {
     dc_vu1_tail = nc_tail_run;
     v->tpc = 93;
     DC_STAT(dc_sd_stats.v_taken++); DC_STAT(dc_sd_stats.v_verts += n); DC_STAT(dc_sd_stats.iv++); DC_STAT(dc_sd_stats.iv_verts += n);   /* as sd_nc's compact */
-    {   /* tests' hook (weak: the address 0 without it; the pointer read through it either way, area 0 is readable) */
-        uintptr_t ha = (uintptr_t)&dc_sd_iv_hook;
-        __asm__("" : "+r"(ha));
-        void (*const h)(uint32_t, uint32_t) = *(void (*const *)(uint32_t, uint32_t))ha;
-        uint32_t hx = (uint32_t)(ha != 0) & (uint32_t)(h != 0);
-        __asm__("" : "+r"(hx));
-        if (__builtin_expect(hx, 0)) h(top + 113, top + 110 + 3 * n);
-    }
+#ifdef DC_SD_TEST
+    if (&dc_sd_iv_hook && dc_sd_iv_hook) dc_sd_iv_hook(top + 113, top + 110 + 3 * n);   /* tests' hook */
+#endif
     return -1;
 #undef a
 #undef NCF_DECLINE
