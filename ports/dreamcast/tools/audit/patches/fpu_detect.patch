@@ -32,13 +32,13 @@ diff -ruN a/ports/dreamcast/src/main.c b/ports/dreamcast/src/main.c
      dc_platform_init();
      printf("UNLEASHED-DC: platform init ok\n");
      dc_platform_selftest();
-diff -ruN a/ports/dreamcast/src/platform/dc_gs_pvr.c b/ports/dreamcast/src/platform/dc_gs_pvr.c
---- a/ports/dreamcast/src/platform/dc_gs_pvr.c	2026-12-08 01:16:32.603147220 +0000
-+++ b/ports/dreamcast/src/platform/dc_gs_pvr.c	2026-12-08 01:16:32.651149550 +0000
-@@ -681,6 +681,12 @@
- }
- 
+diff -ruN a/ports/dreamcast/src/pvr/gs_pvr.c b/ports/dreamcast/src/pvr/gs_pvr.c
+--- a/ports/dreamcast/src/pvr/gs_pvr.c
++++ b/ports/dreamcast/src/pvr/gs_pvr.c
+@@ -3704,6 +3704,12 @@
  void dc_gs_pvr_flip(void) {
+     { extern volatile uint32_t dc_hw_beat __attribute__((weak)); if (&dc_hw_beat) dc_hw_beat++; DC_CRUMB(CR_FLIP, dc_hw_beat, 0); }   /* hang reporter (dc_hwwatch.c) */
+     VU_SCLOSE();
 +#ifdef DC_FPU_DETECT
 +    {   /* game frame: re-arm FPU traps after a native fallback, per-site summary every 600 flips (src/fpu) */
 +        extern void dc_fpu_ee_tick(void); extern void dc_fpu_ee_report(void); static unsigned nf;
@@ -46,5 +46,5 @@ diff -ruN a/ports/dreamcast/src/platform/dc_gs_pvr.c b/ports/dreamcast/src/platf
 +    }
 +#endif
      strip_end();
-     if (!frame_prims) { return; }
-     pvr_wait_ready();
+     const int fskip = dc_fskip_flip ? dc_fskip_flip() : 0;   /* frame skip (dc_gfx_policy.c; weak: backend-only harnesses) */
+     if (!frame_prims && !nscn) { S.flip_empty++; return; }
