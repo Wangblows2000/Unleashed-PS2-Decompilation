@@ -273,7 +273,7 @@ static void vram_put(void *dst, const void *src) {
 static void l2_count(void) { if (l2_nv < l2_nv_min) l2_nv_min = l2_nv; if (l2_nv > l2_nv_max) l2_nv_max = l2_nv; }
 /* Lent head slots (plan item A): during stage play the head slots of the code pages the stage list pinned in frames hold
  * copies nothing can use until the pins go (g84 DR and night: core 21/21 pinned, 'cold: play pages' only 11 and 16).
- * After 4 s of play they join the compressed ANON store as VRAM zframes (src/mem/dc_vmem.c dc_vm_zr_lend; texture
+ * Once the stage list is pinned (PH_LEND) they join the compressed ANON store as VRAM zframes (src/mem/dc_vmem.c dc_vm_zr_lend; texture
  * pressure never takes them: the head block is not texture VRAM) and RAM zframes move into them (dc_vm_zr_migrate), so
  * their pool frames go back to ANON. Out of play they come back when the store has room (dc_vm_zr_reclaim, no compress:
  * a pause does not force a storm): before the unpin the pinned frame is copied back into the slot, later the slot stays
@@ -729,11 +729,12 @@ static uint32_t core_pinned, core_pages, core_night;
  * Frame budget of stage play (b190): the stage list alone reaches the pin limit (core 21 + VU1 + overlay hot pages =
  * nframes - DC_VM_PIN_SPARE), so these pins never happened and the hot unlisted pages cycled through the 6 free frames
  * (run_l132 DR: ~15 pages, ~80 L2 copies/s; vram_copy 3.2 ms per picture in b189). At the limit a hot page now takes
- * the pin of a listed page that this stage does not execute: no UTLB load for the last 2-4 s although every translation
- * was flushed in between (dc_vm_pin_idle). Only a head page is given up, and its head slot holds it afterwards: its
+ * the pin of a listed page that this stage does not execute: no UTLB load for the last ~2 s although every translation
+ * was flushed in between (dc_vm_pin_idle; was 2-4 s: p5 0x0C paged pages 20 / 21 in ~190 times a minute and no trade
+ * found an idle page; flushes now come ~25 times a second, so 2 s of no load is a page this stage does not run). Only a head page is given up, and its head slot holds it afterwards: its
  * eviction files nothing and it returns with one VRAM copy, never from the disc.
  *  - slot not lent: the pin moves, and the page leaves lend_pg (l2_lend / l2_reclaim treat it as unpinned);
- *  - slot lent to the compressed ANON store (l2_lend, from 4 s of play: nearly every pinned head page): the slot is
+ *  - slot lent to the compressed ANON store (l2_lend, from PH_LEND: nearly every pinned head page): the slot is
  *    taken back first and the page copied into it (l2_unlend). ANON-pressure guard: dc_vm_zr_reclaim refuses when the
  *    store cannot take the slot's contents without compressing or without the evictor's frame reserve (then no trade,
  *    "noroom" on the pin line), and at most PH_UNLEND slots are taken back per stage (each is 64 KiB of store that
@@ -742,11 +743,16 @@ static uint32_t core_pinned, core_pages, core_night;
 #define PH_ROUND  3u
 #define PH_MIN    4u
 #define PH_UNLEND 6u
+/* reporter ticks (250 ms) of play after the stage list is pinned before its head slots are lent (l2_lend). Was 16 (4 s):
+ * every stage start then ran its ANON burst without them (p5 DR / 0x0C / 0x12 / 0x2E / 0x3C: 46-79 stores/s, 250-700 ms/s
+ * of ANON CPU in the first 2-4 s of play, near 0 from the window after the lend). A head page is pinned in a frame before
+ * its slot is lent (lend_pg), so the slot's copy is unused from the pin on. */
+#define PH_LEND   1u
 static uint32_t ph_va[PH_MAX], ph_n, ph_gen[3], ph_swaps, ph_unlent, ph_noroom;
 static uint32_t ph_idle(int lent) {                           /* a pinned head page to give up (lent: its slot is), 0 = none */
-    if (ph_gen[1] == ph_gen[2]) return 0;                    /* no flush 4 to 2 s ago: nothing known */
+    if (ph_gen[0] == ph_gen[1]) return 0;                    /* no flush in the last 2 s: nothing known */
     for (unsigned skip = 0; skip < 64; skip++) {
-        uint32_t v = dc_vm_pin_idle(ph_gen[2], skip);
+        uint32_t v = dc_vm_pin_idle(ph_gen[1], skip);         /* no UTLB load since the first flush of the last 2 s */
         if (!v) return 0;
         if (v < cold_lo || v >= cold_hi) continue;            /* an overlay's hot page */
         uint32_t pg = (v - cold_lo) / DC_VM_FRAME;
@@ -861,7 +867,7 @@ static void play_watch(void) {
         else if (dc_vm_resident(va)) next++;                  /* resident, not pinnable (pin limit): the clock keeps it */
     }
     if (next >= core_pages && !(++hot_tick & 7)) play_hot();  /* list done: every 2 s (8 reporter ticks) */
-    if (next >= core_pages && lend_tick < 16 && ++lend_tick == 16) l2_lend();   /* 4 s of play (a pause does not lend) */
+    if (next >= core_pages && lend_tick < PH_LEND && ++lend_tick == PH_LEND) l2_lend();   /* (a pause does not lend) */
     if (l2_lent) dc_vm_zr_migrate(4);                        /* RAM zframes into the lent VRAM, pool frames to ANON */
 }
 static void *rate_reporter(void *a) {
