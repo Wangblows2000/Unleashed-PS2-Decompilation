@@ -601,11 +601,13 @@ static uint32_t tex_evict(uint32_t need) {
     return got;
 }
 static int vram_drain(void);
-/* An allocation is asked of the allocator only when it can be served, so none is ever refused. The game link's
- * allocator (src/mem/dc_pvrmem.c) answers exactly: the largest contiguous free block. Without it (backend harnesses on
- * KOS's dlmalloc: no such query, and every failure prints "out of PVR memory") the free total stands in, with a
- * fragmentation margin. pvr_mem_available() is cheap there; under dlmalloc it walks the free bins, so the estimate from
- * the last flip's snapshot (free then, minus what this backend holds more now) is used while it is VRAM_NEAR clear. */
+/* The game link's allocator (src/mem/dc_pvrmem.c) answers exactly: the largest contiguous free block, so an allocation
+ * is asked only when it is served and none is ever refused. Without it (backend harnesses on KOS's dlmalloc: no such
+ * query, and every failure prints "out of PVR memory") the free total stands in: the release steps are sized for the
+ * bytes plus a fragmentation margin, and dlmalloc is asked whenever the bytes themselves are free (it may refuse on
+ * fragmentation; asking only with the margin free failed 283 allocations of pvrtest_inl_tight, 2026-12-21).
+ * pvr_mem_available() is cheap with dc_pvrmem; under dlmalloc it walks the free bins, so the estimate from the last
+ * flip's snapshot (free then, minus what this backend holds more now) is used while it is VRAM_NEAR clear. */
 #define VRAM_SLACK(b) (32768u + (b) / 4)   /* dlmalloc only: fragmentation margin of a checked request */
 #define VRAM_NEAR (256u << 10)
 static uint32_t av_snap, live_snap;
@@ -622,9 +624,10 @@ static uint32_t vram_short(uint32_t bytes) {   /* bytes the free total lacks for
     const uint32_t want = bytes + (dc_pvrmem_largest ? 0u : VRAM_SLACK(bytes)), a = (uint32_t)pvr_mem_available();
     return a >= want ? 0 : want - a;
 }
-/* the allocation, asked only when it fits (S.vram_kos counts allocator refusals all the same: 0 expected) */
+/* the allocation: dc_pvrmem only when the largest hole fits (S.vram_kos counts refusals: 0 expected); dlmalloc
+ * whenever the bytes are free (refusals there = fragmentation) */
 static pvr_ptr_t vram_try(uint32_t bytes) {
-    if (!vram_fits(bytes)) return NULL;
+    if (dc_pvrmem_largest ? dc_pvrmem_largest() < bytes : (uint32_t)pvr_mem_available() < bytes) return NULL;
     pvr_ptr_t p = pvr_mem_malloc(bytes);
     if (!p && (++S.vram_kos <= 8 || !(S.vram_kos & 63)))
         printf("GS-PVR: VRAM %lu B refused by the allocator (#%u, free %lu B; tex %lu rtt %lu)\n", (unsigned long)bytes,

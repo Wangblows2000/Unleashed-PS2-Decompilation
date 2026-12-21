@@ -706,6 +706,11 @@ zvram_rt: vfree drifted to 184 blocks over the VRAM total.
   refused, top probes missed, bad frees, lost". A free of a non-block is ignored and logged (dlmalloc corrupted).
 - Host test: `sh tests/mem/pvrmem_host.sh` (200 k random ops vs a byte map: no overlap, coalesced holes, exact
   largest, placement, a request fails only without a hole).
+- Backend harnesses (tests/pvr) keep KOS's dlmalloc: no dc_pvrmem_largest, so vram_alloc sizes its releases by the
+  free total plus VRAM_SLACK and asks dlmalloc whenever the bytes themselves are free (as before). Regression fixed
+  2026-12-21: the first version asked only with the margin free, and pvrtest_inl_tight failed 283 allocations
+  ("largest hole 0 B": no dc_pvrmem there). Gate: the whole pvrtest family equals 3fdd75fd (inl_tight 31/31 rows,
+  1 not served, fail 1, same line; adc == adc_c8 == 3fdd75fd).
 
 ### 20.4 L2 victim slots under texture pressure: floor on all slots, textures before code, hysteresis (2026-12-21, ws-vram)
 
