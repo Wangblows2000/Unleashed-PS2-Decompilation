@@ -2126,6 +2126,9 @@ and the Makefile has `GAME_WRAPS += func_00523060 func_0052CF60`.
   sd_run as before) exported, no call: ta_iv_fuse's fold path fcost 308 -> 300 cycles plus the call, fuse_begin
   133 -> 121 plus the call.  `dc_sd_stats` counters (dc_sd.c, dc_vu1_native2.c) under DC_STAT: NOSTATS (dist) builds
   drop them (sd_c7a466da's compact path 431 -> 393 cycles); the stats builds and tests/vu1/sdcmp.c's readers as before.
+- `dc_vu1n_ta_iv` -> `ta_iv_fuse` as a tail call (no frame): ta_iv_fuse's "not this way" exits go on to ta_iv_slow
+  themselves (as dc_vu1n_ta_iv did after it returned 0; DC_VU1_PROF's direct count at its joins).  fcost per compact
+  packet 70 + 300 -> 39 + 315 cycles.
 - sd_c7a466da / sd_d8dd38e2 (dc_sd.c sd_prelit inlined; b196p late DR 2.1 %): sd_fast, the compact path alone (no
   guess, direct TA on, strip NLOOP n >= 3, no cached constant under the packet, VF16's guard-band words equal to the
   last batch's that passed gb_ok in K[29 31 33]); every check accumulated without a branch (an asm barrier per term:
