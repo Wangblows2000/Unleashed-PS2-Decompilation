@@ -5,6 +5,7 @@
 #include "dc_vmem.h"
 #include "../platform/dc_disc.h"
 #include "dc_lzp.h"
+#include "dc_pvrmem.h"   /* VRAM: L2 blocks from the top (DC_PVRMEM_TOP) */
 #include "../platform/dc_overlay.h"   /* window VA / L2 keys of overlay pages (play_hot) */
 #include <malloc.h>
 #include <stdio.h>
@@ -64,11 +65,15 @@ static int cold_read(uint32_t pg, void *buf) {
  *  - victims (the other slots, one 64 KiB pvr_mem block each): a page >= L2_HEAD whose frame is taken by the clock
  *    is copied into a victim slot if it is due back sooner than that slot's page (admission below), so pages cycle
  *    through VRAM, not the disc (level-agnostic).
- *    ADAPTIVE: the victims take all free VRAM above L2_KEEP (dc_cold_l2_grow, called by the texture backend once per
+ *    ADAPTIVE: the victims take the free VRAM above a margin (dc_cold_l2_grow, called by the texture backend once per
  *    flip, the only thread that calls pvr_mem_*). Texture pressure (src/pvr/gs_pvr.c vram_alloc) takes slots back in
  *    cost order: slots that hold nothing unique first (empty, or a page some frame also holds:
  *    dc_cold_l2_release_idle), then re-creatable textures and VRAM-held ANON pages, then code pages, those unused for
- *    L2_IDLE_FLIPS flips first, down to L2_FLOOR (dc_cold_l2_release_keep); the movie player takes any
+ *    L2_IDLE_FLIPS flips first (dc_cold_l2_release_keep); never below L2_FLOOR victim slots (empty ones count: they
+ *    take the pages the frame clock evicts). Hysteresis: what texture pressure takes back raises the margin (l2_keep,
+ *    up to L2_KEEP_MAX); after L2_KEEP_QUIET flips without pressure it falls back one slot per L2_KEEP_DECAY, so the victims do
+ *    not regrow into the VRAM the textures need again the next frame (ws-page night 0x42, p5n42: 1225 grown / 1217
+ *    released in one window, the slots at 0, 185 of 235 disc page-ins re-reads). The movie player takes any slot
  *    (dc_cold_l2_release, src/movie/dc_movie.c).
  * A page-in of a page held in L2 is a VRAM -> frame copy: no disc access. VRAM is accessed with fmov.d only (one
  * 64-bit bus access per 8 bytes in the 64-bit area; no store queues, so no interplay with TA submission), interrupts
@@ -78,7 +83,11 @@ static int cold_read(uint32_t pg, void *buf) {
 #define L2_HEAD  22u                         /* pinned head pages: the gameplay tiers, menu loops and stage loads (i15: 21, the
                                               * g67 fault functions; i16: 22, the g75 L2-hit functions + DR PROF set) */
 #define L2_MAX   128u                        /* slot table (8 MiB: never the limit) */
-#define L2_KEEP  (256u << 10)                /* free VRAM the victims leave to the texture allocators */
+#define L2_KEEP  (256u << 10)                /* least free VRAM the victims leave to the texture allocators */
+#define L2_KEEP_MAX (2u << 20)               /* margin cap (texture pressure raises it, see above) */
+#define L2_KEEP_QUIET 256u                   /* flips without texture pressure before the margin starts to fall */
+#define L2_KEEP_DECAY 16u                    /* then one slot per this many flips (a probe: if the textures still need
+                                              * it, the next release raises the margin again: <= 1 slot per 256 flips) */
 #define L2_BLK   (DC_VM_FRAME + 64u)         /* VRAM taken per victim slot, with the pvr_mem chunk overhead */
 static uint8_t *l2s[L2_MAX];                 /* slot -> VRAM (NULL = no block); [0, l2_head) = head block */
 static uint32_t l2_head, l2_nv;              /* head slots filled, victim slots held */
@@ -89,8 +98,8 @@ static uint32_t l2_fl[L2_MAX], l2_flip;     /* last use of a victim slot (filed 
 #define L2_IDLE_FLIPS 64u                    /* dc_cold_l2_release_keep: code pages unused for this many flips go first
                                               * (game frames, not wall time: the old 2 s were 2-20 frames at the current
                                               * frame rates, so pages of the stage loop looked idle and went before textures) */
-#define L2_FLOOR 8u                          /* dc_cold_l2_release_keep: victim slots holding a page no frame holds that
-                                              * texture pressure leaves (a code page out of L2 comes back from the disc) */
+#define L2_FLOOR 8u                          /* victim slots texture pressure always leaves (modes 1/2, spans): a code page
+                                              * the clock evicts with no slot to take it comes back from the disc */
 static uint8_t l2_busy[L2_MAX];              /* copies in progress */
 static uint16_t *ftag;                       /* frame -> page it holds (0xFFFF = none) */
 static uint8_t *fpool;                       /* the frame pool (ftag index = (dst - fpool) / DC_VM_FRAME) */
@@ -386,19 +395,29 @@ void dc_cold_frame_put(void *dst, uint32_t key) {
     if (ftag && key >= (cold_hi - cold_lo) / DC_VM_FRAME && key < sizeof l2_of) { ftag[((uint8_t *)dst - fpool) / DC_VM_FRAME] = (uint16_t)key; }
 }
 /* texture backend thread (owner of pvr_mem_*), once per flip: victim slots from the VRAM above L2_KEEP */
-/* A refused slot (free VRAM above the margin but no 64 KiB block: fragmented) is asked for again only when the free
- * VRAM rose by a slot or after 64 flips: KOS prints "out of PVR memory" per failed pvr_mem_malloc (g75 DR: up to 2 a
- * flip through stage loads, 188 in the run, each a serial line) */
+/* Slots come from the top of VRAM (src/mem/dc_pvrmem.h: the tenants stack down from it, textures up from the bottom).
+ * A missed slot (free VRAM above the margin but no 64 KiB hole) is asked for again only when the free VRAM rose by a
+ * slot or after 64 flips (under KOS's dlmalloc each miss was an "out of PVR memory" line: g75 DR 188 in the run) */
 static uint32_t l2_gfail_free, l2_gfail_flip;
+static uint32_t l2_keep = L2_KEEP, l2_keep_flip, l2_decay_flip, l2_keep_max;   /* grow margin (hysteresis), last raise, last decay, peak */
+static void l2_pressed(uint32_t got) {                    /* texture pressure took `got` bytes of victim slots */
+    if (!got) return;
+    l2_keep = l2_keep + got > L2_KEEP_MAX ? L2_KEEP_MAX : l2_keep + got;
+    if (l2_keep > l2_keep_max) l2_keep_max = l2_keep;
+    l2_keep_flip = l2_flip;
+}
 unsigned dc_cold_l2_grow(uint32_t vram_free) {
     unsigned n = 0;
     l2_flip++;                                            /* the idle clock of dc_cold_l2_release_idle */
     if (!l2s[0]) return 0;                                /* no L2 (no .cold or no head block) */
+    if (l2_keep > L2_KEEP && l2_flip - l2_keep_flip >= L2_KEEP_QUIET && l2_flip - l2_decay_flip >= L2_KEEP_DECAY) {
+        l2_keep = l2_keep - L2_KEEP > DC_VM_FRAME ? l2_keep - DC_VM_FRAME : L2_KEEP; l2_decay_flip = l2_flip;
+    }
     if (l2_gfail_flip && vram_free < l2_gfail_free + L2_BLK && l2_flip - l2_gfail_flip < 64) return 0;
     l2_gfail_flip = 0;
-    for (uint32_t s = L2_HEAD; s < L2_MAX && vram_free >= L2_KEEP + L2_BLK; s++) {
+    for (uint32_t s = L2_HEAD; s < L2_MAX && vram_free >= l2_keep + L2_BLK; s++) {
         if (l2s[s]) continue;
-        pvr_ptr_t p = pvr_mem_malloc(DC_VM_FRAME);
+        pvr_ptr_t p = DC_PVRMEM_TOP(DC_VM_FRAME);
         if (!p) { l2_gfail_free = vram_free; l2_gfail_flip = l2_flip; break; }
         int old = irq_disable();
         l2_page[s] = 0xFFFF; l2_use[s] = 0; l2_fl[s] = l2_flip; l2s[s] = (uint8_t *)p; l2_nv++;
@@ -408,14 +427,16 @@ unsigned dc_cold_l2_grow(uint32_t vram_free) {
     l2_grown += n; l2_count();
     return n;
 }
-/* free victim slots until `bytes` were released; returns the bytes released. Highest address first within a class
- * (they coalesce with each other and the top of the VRAM heap). mode 0 (dc_cold_l2_release, the movie player): any
+/* free victim slots until `bytes` were released; returns the bytes released. Lowest address first within a class
+ * (the tenants stack down from the top of VRAM: the lowest slot borders the free gap above the textures, so each one
+ * widens that hole; src/mem/dc_pvrmem.h). mode 0 (dc_cold_l2_release, the movie player): any
  * slot. mode 1 (dc_cold_l2_release_idle, the texture backend before it evicts textures): slots that cost nothing --
  * empty, then a page some frame also holds (filed in L2 again when its frame is refilled). mode 2
  * (dc_cold_l2_release_keep, after the textures of retired frames and the VRAM-held ANON pages: a texture comes back
  * from RAM, a code page that left L2 from the disc, 40-200 ms): any slot, in the order empty, held by a frame, unused
- * for L2_IDLE_FLIPS flips, the rest; slots with a page no frame holds only while more than L2_FLOOR of them stay
- * (g62 DR: fragmentation retries ran before the texture evictions and drained L2 to 0 slots -> 28 page-ins in 2 s). */
+ * for L2_IDLE_FLIPS flips, the rest. Modes 1 and 2 (texture pressure) leave L2_FLOOR victim slots, empty ones
+ * included, and raise the grow margin by what they take (g62 DR: L2 drained to 0 slots -> 28 page-ins in 2 s; p5n42
+ * night: the floor counted only unique pages, so empty slots went to 0 each frame and were regrown each flip). */
 static uint32_t l2_release(uint32_t bytes, int mode) {
     uint32_t got = 0;
     uint8_t inf[sizeof l2_of / 8];                        /* pages a frame holds now (racy: a stale bit costs a page-in) */
@@ -423,18 +444,18 @@ static uint32_t l2_release(uint32_t bytes, int mode) {
     if (mode && ftag) for (uint32_t k = 0; k < nfpool; k++) { uint32_t pg = ftag[k]; if (pg < sizeof l2_of) inf[pg >> 3] |= (uint8_t)(1u << (pg & 7)); }
     while (got < bytes) {
         int old = irq_disable();
-        uint32_t s = ~0u, sc = 0, uniq = 0;
+        uint32_t s = ~0u, sc = 0;
         for (uint32_t i = L2_HEAD; i < L2_MAX; i++) {
             if (!l2s[i]) continue;
-            if (l2_busy[i]) { uniq++; continue; }
+            if (l2_busy[i]) continue;
             uint32_t pg = l2_page[i], c;                  /* class: 4 empty, 3 a frame holds the page, 2 idle, 1 in use */
             if (pg == 0xFFFF) c = 4;
             else if (inf[pg >> 3] >> (pg & 7) & 1) c = 3;
-            else { uniq++; c = mode == 1 ? 0 : l2_flip - l2_fl[i] >= L2_IDLE_FLIPS ? 2 : 1; }
+            else c = mode == 1 ? 0 : l2_flip - l2_fl[i] >= L2_IDLE_FLIPS ? 2 : 1;
             if (!mode) c = 1;                             /* any: address order alone */
-            if (c && (c > sc || (c == sc && l2s[i] > l2s[s]))) { s = i; sc = c; }
+            if (c && (c > sc || (c == sc && l2s[i] < l2s[s]))) { s = i; sc = c; }
         }
-        if (s != ~0u && mode == 2 && sc <= 2 && uniq <= L2_FLOOR) { s = ~0u; l2_floor_hits++; }
+        if (s != ~0u && mode && l2_nv <= L2_FLOOR) { s = ~0u; l2_floor_hits++; }
         if (s == ~0u) { irq_restore(old); break; }
         uint8_t *p = l2s[s];
         if (l2_page[s] != 0xFFFF) l2_of[l2_page[s]] = 0;
@@ -445,6 +466,7 @@ static uint32_t l2_release(uint32_t bytes, int mode) {
         if (mode == 2 && sc == 2) l2_released_idle++;
         if (mode && sc == 3) l2_released_dup++;
     }
+    if (mode) l2_pressed(got);
     l2_count();
     return got;
 }
@@ -457,9 +479,11 @@ uint32_t dc_cold_l2_release_keep(uint32_t bytes) { return l2_release(bytes, 2); 
  * neighbours when their addresses differ by the block pitch, the smallest distance between any two slots (nothing fits
  * between such blocks).  Among the runs of ceil((bytes + 96) / 64 KiB) neighbours without a busy slot, the one whose
  * most recently used slot is the oldest (empty slots and pages a frame also holds count as never used) is freed, unless
- * that would leave fewer than L2_FLOOR slots with a page no frame holds (dc_cold_l2_release_keep's rule).  1 = freed
- * (at least bytes contiguous, plus whatever free VRAM borders the run); 0 = no such run, nothing changed. */
-int dc_cold_l2_release_span(uint32_t bytes) {
+ * that would leave fewer than L2_FLOOR victim slots (l2_release's rule).  code 0: only runs whose slots hold nothing
+ * unique (asked before the texture evictions); code 1: runs with code pages too (after them: textures go before code
+ * pages).  1 = freed (at least bytes contiguous, plus whatever free VRAM borders the run; raises the grow margin as
+ * l2_release does); 0 = no such run, nothing changed. */
+int dc_cold_l2_release_span(uint32_t bytes, int code) {
     const uint32_t need = (bytes + 96u + DC_VM_FRAME - 1) / DC_VM_FRAME;
     uint8_t idx[L2_MAX]; uint32_t n = 0;
     if (!need || !l2s[0]) return 0;
@@ -476,8 +500,7 @@ int dc_cold_l2_release_span(uint32_t bytes) {
     uint8_t inf[sizeof l2_of / 8];                        /* pages a frame holds now (as l2_release) */
     memset(inf, 0, sizeof inf);
     if (ftag) for (uint32_t k = 0; k < nfpool; k++) { uint32_t pg = ftag[k]; if (pg < sizeof l2_of) inf[pg >> 3] |= (uint8_t)(1u << (pg & 7)); }
-    uint32_t uniq = 0;
-    for (uint32_t i = 0; i < n; i++) { const uint32_t pg = l2_page[idx[i]]; uniq += l2_busy[idx[i]] || (pg != 0xFFFF && !(inf[pg >> 3] >> (pg & 7) & 1)); }
+    if (n - need < L2_FLOOR) { l2_floor_hits++; return 0; }
     uint32_t best = ~0u, best_use = ~0u;
     for (uint32_t a = 0; a + need <= n; a++) {
         uint32_t ok = 1, use = 0, u = 0;
@@ -486,10 +509,10 @@ int dc_cold_l2_release_span(uint32_t bytes) {
             if (l2_busy[sl] || (k && (uint32_t)(l2s[sl] - l2s[idx[a + k - 1]]) != pitch)) { ok = 0; break; }
             if (pg != 0xFFFF && !(inf[pg >> 3] >> (pg & 7) & 1)) { u++; if (l2_use[sl] > use) use = l2_use[sl]; }
         }
-        if (!ok || (u && uniq - u < L2_FLOOR)) continue;
+        if (!ok || (u && !code)) continue;
         if (best == ~0u || use < best_use) { best = a; best_use = use; }
     }
-    if (best == ~0u) { l2_floor_hits++; return 0; }
+    if (best == ~0u) return 0;
     uint8_t *blk[L2_MAX]; uint32_t nb = 0;
     int old = irq_disable();
     for (uint32_t k = 0; k < need; k++) if (l2_busy[idx[best + k]] || !l2s[idx[best + k]]) { irq_restore(old); return 0; }   /* a copy started */
@@ -501,6 +524,7 @@ int dc_cold_l2_release_span(uint32_t bytes) {
     irq_restore(old);
     for (uint32_t k = 0; k < nb; k++) pvr_mem_free(blk[k]);
     l2_released += nb; l2_span += nb;
+    l2_pressed(nb * DC_VM_FRAME);
     l2_count();
     return 1;
 }
@@ -525,7 +549,7 @@ static void l2_init(void *pool, unsigned nframes) {
     fpool = pool; nfpool = nframes;
     uint32_t size = cold_hi - cold_lo, np = (size + DC_VM_FRAME - 1) / DC_VM_FRAME;
     uint32_t head = L2_HEAD < np ? L2_HEAD : np, pg = 0, avail = pvr_mem_available();
-    pvr_ptr_t p = head ? pvr_mem_malloc(head * DC_VM_FRAME) : NULL;
+    pvr_ptr_t p = head ? DC_PVRMEM_TOP(head * DC_VM_FRAME) : NULL;   /* permanent: top of VRAM */
     if (!p) { printf("cold: l2: no VRAM for %lu KiB (free %lu KiB)\n", (unsigned long)(head * 64), (unsigned long)(avail >> 10)); return; }
     uint64_t t0 = timer_ms_gettime64();
     /* the head's sectors in as few reads as fit in frames 1.., each page decoded into frame 0 (dc_lzp.c) */
@@ -864,15 +888,16 @@ static void *rate_reporter(void *a) {
         if (n != last || h != last_h) {
             last_h = h;
             uint32_t d = n - last, ms = (uint32_t)(t1 - t0);
-            printf("cold: rate %lu.%lu pi/s (%lu in %lu ms, total %lu, fill %lu ms, %lu us each) | l2 hits %lu (%lu us each) victims %lu (%lu us each, refused %lu) slots %lu+%lu (min %lu max %lu, grown %lu released %lu, idle %lu, dup %lu, span %lu, floor %lu) core %lu/%lu pinned%s | sum bad l2 %lu disc %lu\n",
+            printf("cold: rate %lu.%lu pi/s (%lu in %lu ms, total %lu, fill %lu ms, %lu us each) | l2 hits %lu (%lu us each) victims %lu (%lu us each, refused %lu) slots %lu+%lu (min %lu max %lu, grown %lu released %lu, idle %lu, dup %lu, span %lu, floor %lu, keep %lu KiB max %lu) core %lu/%lu pinned%s | sum bad l2 %lu disc %lu\n",
                    (unsigned long)(d * 1000 / ms), (unsigned long)(d * 10000 / ms % 10), (unsigned long)d, (unsigned long)ms,
                    (unsigned long)n, (unsigned long)(fill_ns / 1000000), (unsigned long)(n ? fill_ns / 1000 / n : 0), (unsigned long)l2_hits,
                    (unsigned long)(l2_hits ? l2_hit_ns / 1000 / l2_hits : 0), (unsigned long)l2_victims,
                    (unsigned long)(l2_victims ? l2_vict_ns / 1000 / l2_victims : 0), (unsigned long)l2_refused, (unsigned long)l2_head, (unsigned long)l2_nv,
                    (unsigned long)(l2_nv_min == ~0u ? 0 : l2_nv_min), (unsigned long)l2_nv_max, (unsigned long)l2_grown, (unsigned long)l2_released,
-                   (unsigned long)l2_released_idle, (unsigned long)l2_released_dup, (unsigned long)l2_span, (unsigned long)l2_floor_hits, (unsigned long)core_pinned, (unsigned long)core_pages, core_night ? " (night)" : "",
+                   (unsigned long)l2_released_idle, (unsigned long)l2_released_dup, (unsigned long)l2_span, (unsigned long)l2_floor_hits,
+                   (unsigned long)(l2_keep >> 10), (unsigned long)(l2_keep_max >> 10), (unsigned long)core_pinned, (unsigned long)core_pages, core_night ? " (night)" : "",
                    (unsigned long)l2_bad_r, (unsigned long)pg_bad);
-            l2_nv_min = l2_nv_max = l2_nv;
+            l2_nv_min = l2_nv_max = l2_nv; l2_keep_max = l2_keep;
             last = n;
         }
         {   /* UTLB-miss split of the same 2 s: resident code-page refills (C handler) vs page-ins (frame fills) vs ANON

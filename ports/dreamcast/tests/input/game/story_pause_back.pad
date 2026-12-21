@@ -1,0 +1,45 @@
+# Pause menu item 1 with a confirm step, from a save in stg011 section 2: the pause menu shows 2 items here
+# (story_pause_quit.pad: the cursor wraps at 2) and item 1 + A alone left the pause screen up (story_pause.pad,
+# "softlock"); strings ReStart / VillageBack / WorldBack / window_01 suggest a Yes/No window that is not drawn. Probes:
+# LEFT, UP, RIGHT, DOWN, each followed by A taps until the mode leaves 4 (actionsonic). memtrace.csv shows where the
+# game goes (4 again = restart, 6 town, 14 world map). docs/STORY_PATH.md.
+#   python3 tools/input/run_script.py tests/input/game/story_pause_back.pad GDI --system build-story/vmu_X --out build-story/run_pback --wall 7200 --png-every 1200
+include common/boot_load_data1.pad
+# D_00873474: when nonzero PauseMenu_UpdateCursorInput forces the cursor to 0 (func_003ADD20); never stored by the
+# SLUS or the overlay BINs, so it must stay 0
+trace 0x00873474 cursorlock
+wait_serial /MYK\.AIX/ 3600
+wait 600
+mark pause: open
+press START 20 0
+wait 600
+png pback_open
+# Down held 60 fields (>= 4 game updates at the paused 175-237 ms/update), 60 released, then A held 40
+press DOWN 60 60
+png pback_item1
+press A 40 0
+mark pause: item 1 selected
+wait 300
+png pback_item1_a
+mark pause: probe LEFT
+press LEFT 20 30
+press_until A mem 0x0087099C != 4 every 200 timeout 600 soft
+png pback_left
+mark pause: probe UP
+press UP 20 30
+press_until A mem 0x0087099C != 4 every 200 timeout 600 soft
+png pback_up
+mark pause: probe RIGHT
+press RIGHT 20 30
+press_until A mem 0x0087099C != 4 every 200 timeout 600 soft
+png pback_right
+mark pause: probe DOWN
+press DOWN 20 30
+press_until A mem 0x0087099C != 4 every 200 timeout 600 soft
+png pback_down
+mark pause: probes done
+wait 1800
+png pback_end_a
+wait 2400
+png pback_end_b
+end

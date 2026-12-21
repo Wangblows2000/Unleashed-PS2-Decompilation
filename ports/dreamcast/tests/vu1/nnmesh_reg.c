@@ -89,7 +89,7 @@ uint32_t dc_sd_table(const uint32_t *w, uint32_t nwords, const dc_nnmesh_pk_t *t
     tailw += nwords - end;
     return nwords;
 }
-const float *dc_sd_bound;
+dc_sd_bound_t dc_sd_bound;
 uint32_t dc_vu1_vif1_run(const uint32_t *w, uint32_t nwords, unsigned *vifcnt, unsigned *ubytes, unsigned *mbytes, uint32_t *cl, uint32_t *wl) {
     (void)w; (void)vifcnt; (void)ubytes; (void)mbytes; (void)cl; (void)wl;
     tailw += nwords; return nwords;
@@ -139,6 +139,23 @@ int main(void) {
         printf("nnmesh_reg: 8 steady overload passes (%d registrations): %u parsed, %u refused with a parse, %u without; %u from the table\n",
                8 * NPK, (unsigned)np, (unsigned)nf, (unsigned)nd, (unsigned)r);
         if (nf + np > NPK / 4 || nd < NPK || r < 80) FAIL("steady overload: %u parses for refusals, %u accepted, %u turned away without, %u from the table", (unsigned)nf, (unsigned)np, (unsigned)nd, (unsigned)r);
+    }
+    /* draw frequency: the last 100 packets are drawn three times per pass, the rest once (600 registrations per
+     * pass, all hot). The table must move to the often-drawn ones: draws served from the table rise well above the
+     * first-come state, and the steady passes stay free of refusal parses beyond the exchanged packets */
+    {
+        uint32_t first = 0, last = 0, lastf = 0;
+        const uint32_t f0 = dc_nnmesh_stats.full;
+        for (int pass = 0; pass < 24; pass++) {
+            uint32_t r = 0, rf = 0;
+            for (int rep = 0; rep < 3; rep++)
+                for (int i = rep ? 300 : 0; i < NPK; i++) { dc_nnmesh_register(pk[i].w, pk[i].nwords); const uint32_t k = run(i); r += k; if (i >= 300) rf += k; }
+            if (!pass) first = r;
+            last = r; lastf = rf;
+        }
+        printf("nnmesh_reg: frequency passes: %u of 600 draws from the table in the first pass, %u in the last (%u of the 300 frequent draws); %u refusal parses in 14,400 registrations\n",
+               (unsigned)first, (unsigned)last, (unsigned)lastf, (unsigned)(dc_nnmesh_stats.full - f0));
+        if (last < first + first / 2 || lastf < 150 || dc_nnmesh_stats.full - f0 > 1500) FAIL("frequency: %u -> %u draws from the table (%u frequent)", (unsigned)first, (unsigned)last, (unsigned)lastf);
     }
     /* the set moves on: the old packets age past NM_HOT and make room (eviction, compaction) */
     uint32_t late = 0;

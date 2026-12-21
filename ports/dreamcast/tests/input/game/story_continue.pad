@@ -1,0 +1,14 @@
+# VMU continue: power-on with the card a story pad left (run_script.py --system DIR = a copy of that run's system dir:
+# the console was switched off after the game's own save), DATA:1 loaded (common/boot_load_data1.pad). The game must
+# continue where the save was made (town / world map / the next stage section), never the opening movie M0_06 again.
+# docs/STORY_PATH.md.
+#   cp -a <run>/system build-story/vmu_X; python3 tools/input/run_script.py tests/input/game/story_continue.pad
+#     GDI --system build-story/vmu_X --out build-story/run_cont --wall 3600
+include common/boot_load_data1.pad
+wait 1200
+png cont_loaded_a
+wait 2400
+png cont_loaded_b
+wait 2400
+png cont_loaded_c
+end

@@ -37,20 +37,30 @@ neg() {   # neg NAME TEST SED-EXPR: the mutant must fail (GF_ONLY=TEST runs only
   if $CXX -o $T/m $H $T/mut.c && ! GF_ONLY=$2 timeout 300 $T/m > $T/mut.out; then echo "test_gamefast: negative control ($1) FAILs as required"
   else echo "test_gamefast: negative control passed: the test cannot see a wrong $1"; exit 1; fi
 }
+pos() {   # pos NAME TEST SED-EXPR: the variant must still pass (an internal limit made tiny exercises its rare path)
+  sed "$3" src/platform/dc_gamefast.c > $T/pos.c
+  if ! cmp -s $T/pos.c src/platform/dc_gamefast.c && $CXX -o $T/p $H $T/pos.c && GF_ONLY=$2 timeout 300 $T/p > $T/pos.out; then echo "test_gamefast: variant ($1) passes"
+  else echo "test_gamefast: variant ($1) FAILED"; cat $T/pos.out 2>/dev/null | tail -3; exit 1; fi
+}
+pos "broadphase pending pair calls flushed every 2" a860 's/#define SAP_PEND 64u/#define SAP_PEND 2u/'
+pos "float broadphase pending pair calls flushed every 1" 93c0 's/#define SAP_PEND 64u/#define SAP_PEND 1u/'
 neg "comparator reads b" 1ff820 's/return (a\[\([0-3]\)\] & (x\([0-3]\) & -x[0-3])) != 0;/return (b[\1] \& (x\2 \& -x\2)) != 0;/'
 neg "tint lane rounding" 28a8b0 's/0x00010001u/0x00000001u/'
 neg "task walk ignores 0x20" task 's/if (!(fl \& 0x20) \&\& s1) {/if (s1) {/'
 neg "pair filter one-way" ktable 's/if (__wrap_func_001FF1D0(a, b)) return 1;/return __wrap_func_001FF1D0(a, b);/'
 neg "endpoint insert on equal keys" sap 's/while (lo < GF_W16(p));/while (lo <= GF_W16(p));/'
 neg "record fix-up threshold" sap 's/GF_ADJ(2, y1, y3);/GF_ADJ(2, x0, y3);/'
-neg "broadphase packed overlap as 16-bit lanes" a860 's/& 0x80008000u)/\& 0x00008000u)/'
-neg "broadphase min-up index step" a860 's/if (!(k \& 1)) S16(o + MI) = (uint16_t)(S16(o + MI) - 1);/if (!(k \& 1)) S16(o + MI) = (uint16_t)(S16(o + MI));/'
-neg "float broadphase: max bounds take the min offsets" 93c0 's/x0 = sap_q(b + 0x10, a0 + 0x50, a0 + 0x60, 0) | 1u/x0 = sap_q(b + 0x10, a0 + 0x40, a0 + 0x60, 0) | 1u/'
+neg "broadphase packed overlap as 16-bit lanes" a860 's/return x | (x << 16); }/return x << 16; }/'
+neg "broadphase min-up index step" a860 's/SAP_RUN(sap_minup_##AX, AX, MI, MA, 0, S16(f) = (uint16_t)(S16(f) - 1), 1)/SAP_RUN(sap_minup_##AX, AX, MI, MA, 0, S16(f) = (uint16_t)(S16(f)), 1)/'
+neg "broadphase pending pair calls: a run's last dropped" a860 '/uint32_t sap_calls(/,/return v0;/s/i < n; i++/i + 1 < n; i++/'
+neg "broadphase moving id at its final slot" a860 '0,/if (st.p != p0) S16(st.p + 2) = (uint16_t)id;/s///'
+neg "broadphase axis-2 overlap reads" a860 's/g\[0\] = S16(h + 4); g\[1\] = S16(h);/g[0] = S16(h); g[1] = S16(h + 4);/'
+neg "float broadphase: max bounds take the min offsets" 93c0 's/sap_q(b + 0x10, a0 + 0x50, a0 + 0x60, 0) | 1u/sap_q(b + 0x10, a0 + 0x40, a0 + 0x60, 0) | 1u/'
 neg "float broadphase: upper clamp" 93c0 's/    v = v < c1 ? v : c1;/    ;/'
 neg "float broadphase: lower clamp" 93c0 's/    v = v <= c2 ? c2 : v;/    ;/'
 neg "float broadphase: key shift" 93c0 's/return (w.u >> 7) \& 0xFFFFu;/return (w.u >> 8) \& 0xFFFFu;/'
-neg "float broadphase: z axis scale" 93c0 's/n2 = sap_q(b, a0 + 0x40, a0 + 0x60, 8) \& 0xFFFEu;/n2 = sap_q(b, a0 + 0x40, a0 + 0x5C, 8) \& 0xFFFEu;/'
-neg "float broadphase: min keys even" 93c0 's/n0 = sap_q(b, a0 + 0x40, a0 + 0x60, 0) \& 0xFFFEu,/n0 = sap_q(b, a0 + 0x40, a0 + 0x60, 0),/'
+neg "float broadphase: z axis scale" 93c0 's/sap_q(b, a0 + 0x40, a0 + 0x60, 8) \& 0xFFFEu,/sap_q(b, a0 + 0x40, a0 + 0x5C, 8) \& 0xFFFEu,/'
+neg "float broadphase: min keys even" 93c0 's/{ sap_q(b, a0 + 0x40, a0 + 0x60, 0) \& 0xFFFEu,/{ sap_q(b, a0 + 0x40, a0 + 0x60, 0),/'
 neg "CSD parent bit mask" csd 's/S32(node + 0x7C) = w | (S32(parent + 0x7C) \& 0x78000u);/S32(node + 0x7C) = w | (S32(parent + 0x7C) \& 0x70000u);/'
 neg "CSD +0x40 compare unordered" csd 's/if (!(f20 == f0))/if (f20 < f0 || f20 > f0)/'
 neg "CSD sibling depth" csd 's/a7, flags, depth, GF_FREST);/a7, flags, 1, GF_FREST);/'
@@ -91,6 +101,13 @@ neg "sweep castRay nibble reset between rays" axs 's/        if (r < (int32_t)S3
 neg "sweep castRay negative direction start" axs 's/            if (f8 < 0.0f) { stp\[k\] = -4; cur\[k\] -= 4; }/            if (f8 < 0.0f) { stp[k] = -4; }/'
 neg "sweep castRay handle skip flag" axs 's/                if (U8M(s0 + j) != 0x77 || (S32(s6 + 0xC + 16 \* j) \& 1)) continue;/                if (U8M(s0 + j) != 0x77) continue;/'
 neg "sweep castRay backward walk compare" axs 's/            while (qv < S16(t1)) { const uint32_t b = bytes + S16(t1 + 2); t1 -= 4; U8M(b) = (uint8_t)(U8M(b) ^ mb); }/            while (qv <= S16(t1)) { const uint32_t b = bytes + S16(t1 + 2); t1 -= 4; U8M(b) = (uint8_t)(U8M(b) ^ mb); }/'
+neg "sweep castRay forward 4-step object" axs '/GF_PREF(t1 + 64);/,/t1 += 16;/s/U8M(bytes + (w3 >> 16)) ^= (uint8_t)mb;/U8M(bytes + (w2 >> 16)) ^= (uint8_t)mb;/'
+neg "sweep castRay backward 4-step object" axs '/GF_PREF(t1 - 64);/,/t1 -= 16;/s/U8M(bytes + (w3 >> 16)) ^= (uint8_t)mb;/U8M(bytes + (w2 >> 16)) ^= (uint8_t)mb;/'
+neg "MOPP ray rescale w lane" ray 's/NF(s1 + 0x1C) = (NF(s1 + 0x1C) - z) \* f4;/NF(s1 + 0x1C) = (NF(s1 + 0x1C) - f1) * f4;/'
+neg "sweep castRay DDA endpoint step direction" axs 's/                e += sa;/                e += 4;/'
+neg "sweep castRay DDA crossed object" axs 's/const uint32_t w = S32(e), id = w >> 16, b = bytes + id;/const uint32_t w = S32(e), id = w \& 0xFFFFu, b = bytes + id;/'
+neg "sweep castRay candidate scan byte 0" axs 's/    uint32_t k = 0x01010101u, m = 0x08080808u;/    uint32_t k = 0x01010101u, m = 0x08080800u;/'
+neg "sweep castRay candidate handle offset" axs 's/            const uint32_t s6 = s6b + ((s0 - bytes) << 4);/            const uint32_t s6 = s6b + ((s0 - bytes) << 2);/'
 neg "sweep castRay DDA axis toggle mask" axs 's/            const uint32_t mask = (1u << (a + 4)) \& 0xFF;/            const uint32_t mask = (1u << (a + 4)) \& 0x3F;/'
 neg "NN rotation arc constant" nnm 's/        float c; { const uint32_t u = 0x403504F3u; memcpy(\&c, \&u, 4); }/        float c; { const uint32_t u = 0x403504F4u; memcpy(\&c, \&u, 4); }/'
 neg "NN scale key end flag" nnm 's/    if (!(t < NF(ch + 8)) \&\& !(S16(ch + 2) \& 0x2000u)) {/    if (!(t < NF(ch + 8))) {/'
@@ -128,7 +145,7 @@ neg "ray slab entry side" ray 's/if (!(f5 <= chi)) return v0; e = 0; }/if (!(f5 
 neg "ray slab clip side" ray 's/const uint32_t d = s1 + ((1u - e) << 4);/const uint32_t d = s1 + (e << 4);/'
 neg "ray slab 16-byte aligned copy" ray 's/tfr\[k\] = S32((s1 \& ~15u) + 4 \* k);/tfr[k] = S32(s1 + 4 * k);/'
 neg "ray 24-bit slab offset" ray 's/clo = clo - off; chi = chi - off;/clo = clo - off; chi = chi + off;/'
-neg "ray rescale query offset" ray 's/NF(lq + 0x04) = NF(q + 0x04) + f2;/NF(lq + 0x04) = NF(q + 0x04) + f3;/'
+neg "ray rescale query offset" ray 's/NF(lq + 0x04) = (NF(q + 0x04) + f2) \* f4;/NF(lq + 0x04) = (NF(q + 0x04) + f3) * f4;/'
 neg "ray chunk jump stride" ray 's/pc = S32(S32(th + 0x10) + 0x20) + (chunk << 9);/pc = S32(S32(th + 0x10) + 0x20) + (chunk << 8);/'
 neg "ray leaf chunk mask" ray 's/const uint32_t s1 = key | ((chunk << 8) \& S32(th + 0x68));/const uint32_t s1 = key | ((chunk << 8) | S32(th + 0x68));/'
 neg "ray filter v0" ray 's/        v0 = gf_rm(S32(S32(flt) + 8))/        gf_rm(S32(S32(flt) + 8))/'

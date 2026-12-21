@@ -2023,18 +2023,22 @@ INLINE = {}      # B56-L (gamelink MIPS2C_INLINE): func -> (tail-call target or 
 HOTIND = set()   # B56-I (gamelink MIPS2C_HOTIND, src/game/hot_indirect.txt): functions whose computed calls get a
                  # per-site inline cache
 SYM2F = {}       # config/symbols.txt name -> func_XXXXXXXX (named `jal` operands of src/asm units, B56-L)
-INL_MAX = 4      # B56-L: at most this many core instructions (besides own frame / ra save-restore and nops)
+INL_MAX = 8      # B56-L: at most this many core instructions (besides own frame / ra save-restore and nops); 4 until
+                 # ws-cg (2026-12-21): with the matched decomp C/C++ callees (gamelink) most sites are 1-4 instructions
 INL_OPS = {'addiu', 'daddiu', 'addu', 'daddu', 'subu', 'dsubu', 'or', 'ori', 'and', 'andi', 'xor', 'xori', 'nor', 'lui',
            'sll', 'srl', 'sra', 'dsll', 'dsrl', 'dsra', 'dsll32', 'dsrl32', 'dsra32', 'sllv', 'srlv', 'srav', 'slt',
            'sltu', 'slti', 'sltiu', 'movz', 'movn', 'move', 'nop', 'lw', 'lh', 'lhu', 'lb', 'lbu', 'ld', 'sw', 'sh',
-           'sb', 'sd', 'lwc1', 'swc1', 'mov.s', 'mtc1', 'mfc1'}
+           'sb', 'sd', 'lwc1', 'swc1', 'mov.s', 'mtc1', 'mfc1',
+           'add.s', 'sub.s', 'mul.s', 'div.s', 'neg.s', 'abs.s', 'cvt.s.w', 'cvt.w.s'}   # FPU: translated as in any body
+INL_TWO = {'lui', 'move', 'mov.s', 'mtc1', 'mfc1', 'neg.s', 'abs.s', 'cvt.s.w', 'cvt.w.s'}   # two-operand forms
 INL_MEM = {'lw', 'lh', 'lhu', 'lb', 'lbu', 'ld', 'sw', 'sh', 'sb', 'sd', 'lwc1', 'swc1'}
 
 def inline_core(name, seq):
     """B56-L. seq: [(mnemonic, ops, jump target name or None)] from a function's entry through the delay slot of its
     first control transfer (the whole flow of a straight-line function). -> (tail-call target or None, core) when it
     ends in `jr ra` (leaf) or `j G` (tail-call thunk, G != name) and does nothing else than at most INL_MAX plain
-    ALU / load / store / FPR-move instructions (no sp, gp, ra, at, k0, k1 operand; numeric offsets) besides its own
+    ALU / load / store / FPR-move / FPU-arithmetic instructions (no sp, ra, at, k0, k1 operand, gp only as the base of
+    a load / store: the callee reads the caller's gp on the EE as well; numeric offsets) besides its own
     balanced frame (`addiu sp, sp, +-K`) and ra saves with matching restores (same slot, same width): the frame lies
     below the caller's sp (dead memory once it returns) and ra keeps its value, so a call to it behaves exactly as
     its core followed by the call to G (thunk) or nothing (leaf). None otherwise."""
@@ -2056,8 +2060,10 @@ def inline_core(name, seq):
             elif saved.get(k) != W[mn]: return None
             continue
         if mn not in INL_OPS: return None
-        if mn != 'nop' and len(ops) != (2 if mn in INL_MEM or mn in ('lui', 'move', 'mov.s', 'mtc1', 'mfc1') else 3): return None
-        if any(re.search(r'\b(sp|gp|ra|at|k0|k1)\b', o) for o in ops): return None
+        if mn != 'nop' and len(ops) != (2 if mn in INL_MEM or mn in INL_TWO else 3): return None
+        if any(re.search(r'\b(sp|ra|at|k0|k1)\b', o) for o in ops): return None
+        if any(re.search(r'\bgp\b', o) for o in ops) and not (mn in INL_MEM and re.fullmatch(r'-?(?:0x[0-9A-Fa-f]+|\d+)\(gp\)', ops[1])
+                                                              and 'gp' not in ops[0]): return None
         if mn in INL_MEM and (len(ops) != 2 or not re.fullmatch(r'-?(?:0x[0-9A-Fa-f]+|\d+)\(\w+\)', ops[1])): return None
         if mn == 'lui' and (len(ops) != 2 or not re.fullmatch(r'-?(?:0x[0-9A-Fa-f]+|\d+)', ops[1])): return None
         if mn == 'nop': continue
@@ -2067,6 +2073,27 @@ def inline_core(name, seq):
         core.append((mn, list(ops)))
     if fr != 0 or len(core) > INL_MAX: return None
     return tgt, core
+
+_INL_OK = {}
+# callees inlined in this file (their names as the jal operands spell them): each keeps an undefined symbol reference
+# in the object (`.globl`, no relocation, no code), so the gamelink closure -- what it links, the code pointers in data
+# it patches (fnptr), what mips_resolve can reach, what native code calls by name -- is the one without inlining
+# (tex-b57: thunk func_005363B0, called by name from dc_nnmat.c, had dropped out of the link)
+INL_KEEP = set()
+def inline_row_ok(f, core):
+    """The argument registers F's core reads before writing them lie inside F's mask row (MASKS, positional prefixes):
+    the caller's own row was computed through this call with that row, so a register outside it may not be passed in
+    (an ARGMASK_FIXED row of a native callee is its declared prototype, which an inlined core of the original words can
+    exceed, e.g. an uninitialised MW local). Translated callees' rows come from the same words: always inside."""
+    r = _INL_OK.get(f)
+    if r is None:
+        rd = df = 0
+        for mn, ops in core:
+            u, dd = x_use_def(mn, ops); rd |= u & ~df; df |= dd
+        ni, nf = (MASKS[f][0], MASKS[f][1]) if f in MASKS else (8, 8)
+        row = sum(ABIT[x] for x in ARGR[:ni]) | sum(ABIT[x] for x in ARGR[8:8 + nf])
+        r = _INL_OK[f] = not rd & ~row
+    return r
 
 def inline_calls(name, body):
     """B56-L: `jal F; d` -> `d; <F's core>; [jal G; nop]` and `j F; d` -> `d; <F's core>; j G; nop` (thunk) or
@@ -2082,8 +2109,8 @@ def inline_calls(name, body):
                     and body[i + 1][1] not in BRANCH:
                 f = b[2][0]; f = f if f in INLINE else SYM2F.get(f, f)
                 q = INLINE.get(f)
-                if q and f != name and b[2][0] != name:
-                    tgt, core = q
+                if q and f != name and b[2][0] != name and inline_row_ok(f, q[1]):
+                    tgt, core = q; INL_KEEP.add(b[2][0])
                     nb.append(body[i + 1]); nb += [('ins', mn, list(o)) for mn, o in core]
                     if tgt: nb += [('ins', b[1], [tgt]), ('ins', 'nop', [])]
                     elif b[1] == 'j': nb += [('ins', 'jr', ['ra']), ('ins', 'nop', [])]
@@ -2141,7 +2168,7 @@ def load_tables():
         for l in open(sy):
             m = re.match(r'\s*(\w+)\s*=\s*0x([0-9A-Fa-f]+)\s*;', l)
             if m: NAME2F[m.group(1)] = f'func_{int(m.group(2), 16):08X}'
-    INLINE.clear(); fi = os.environ.get('MIPS2C_INLINE')   # gamelink: tiny translated leaves / thunks (B56-L)
+    INLINE.clear(); _INL_OK.clear(); fi = os.environ.get('MIPS2C_INLINE')   # gamelink: tiny translated leaves / thunks (B56-L)
     if fi and os.path.exists(fi):
         for l in open(fi):
             p = l.rstrip('\n').split('\t')
@@ -2205,7 +2232,7 @@ def translate_file(src, dst, float_ret=frozenset()):
     """One source file -> one generated C++ unit. Per-file state is reset, so in-process use (gamelink worker pool)
     produces byte-identical output to a fresh `python3 mips2c.py src dst` process."""
     global SRC_ADDR
-    KNOWN.clear(); DECL_FLOAT_RET.clear()
+    KNOWN.clear(); DECL_FLOAT_RET.clear(); INL_KEEP.clear()
     text = open(src, errors='replace').read()
     funcs = parse(text)
     if not funcs: raise SystemExit('mips2c: no asm function')
@@ -2217,6 +2244,10 @@ def translate_file(src, dst, float_ret=frozenset()):
         b, calls = translate_func(name, body, None, name in float_ret or name in DECL_FLOAT_RET or name in FRET)
         bodies.append(b); allcalls |= calls; defs.add(name)
     for c in sorted(allcalls - defs): out.append(f'extern "C" void {c}(void);')
+    keep = sorted(INL_KEEP - allcalls - defs)   # inlined callees: undefined references only (INL_KEEP)
+    if keep:
+        out.append('#define M2C_KEEP_S(x) #x\n#define M2C_KEEP(x) M2C_KEEP_S(x)   /* the C symbol prefix (SH ELF: _) */')
+        out += [f'__asm__(".globl " M2C_KEEP(__USER_LABEL_PREFIX__) "{c}");' for c in keep]
     if any('setjmp(*(jmp_buf' in b for b in bodies):
         out.append('#include <setjmp.h>\nextern "C" volatile u32 dc_mips_ljval;   /* SETJMP above */')
     out += bodies

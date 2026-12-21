@@ -232,8 +232,8 @@ uint32_t __wrap_func_0060CB60(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3
  * index by one; passing its opposite edge with the other two axes overlapping (bit 15 of the index differences; the
  * first list tests the packed words +0/+4 with one 32-bit subtract each, as the original) adds the pair (min down /
  * max up) or removes it (max down / min up): list 1 through func_006091A0 / func_00609290 (*(sap+0xD8), h, id,
- * other, vec), lists 2-3 through func_006090A0 / func_00609120 (h, other, vec). Same loads / stores in the same
- * order as the translation; the callees (translated) read only those arguments. b57 DR PROF: 2.2 ms/frame. */
+ * other, vec), lists 2-3 through func_006090A0 / func_00609120 (h, other, vec); the callees (translated) read only those
+ * arguments. b57 DR PROF: 2.2 ms/frame. */
 uint32_t func_006090A0(GF_ARGS);
 uint32_t func_00609120(GF_ARGS);
 uint32_t func_006091A0(GF_ARGS);
@@ -242,66 +242,136 @@ typedef uint16_t __attribute__((may_alias)) gf_u16a;
 typedef uint32_t __attribute__((may_alias)) gf_u32a;
 #define S16(a) (*(gf_u16a *)(uintptr_t)(a))
 #define S32(a) (*(gf_u32a *)(uintptr_t)(a))
-#define SAP_SEP0(h, o) (((S32((h) + 4) - S32(o)) | (S32((o) + 4) - S32(h))) & 0x80008000u)
-#define SAP_SEP1(h, o) ((((uint32_t)S16((h) + 0xA) - S16((o) + 8)) | ((uint32_t)S16((o) + 0xA) - S16((h) + 8)) | \
-                         ((uint32_t)S16((h) + 6) - S16((o) + 2)) | ((uint32_t)S16((o) + 6) - S16((h) + 2))) & 0x8000u)
-#define SAP_SEP2(h, o) ((((uint32_t)S16((h) + 4) - S16(o)) | ((uint32_t)S16((o) + 4) - S16(h)) | \
-                         ((uint32_t)S16((h) + 0xA) - S16((o) + 8)) | ((uint32_t)S16((o) + 0xA) - S16((h) + 8))) & 0x8000u)
-#define SAP_ADD0(o) (v0 = func_006091A0(S32(a0 + 0xD8), h, id, o, t0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0))
-#define SAP_REM0(o) (v0 = func_00609290(S32(a0 + 0xD8), h, id, o, t1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0))
-#define SAP_ADD12(o) (v0 = func_006090A0(h, o, t0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0))
-#define SAP_REM12(o) (v0 = func_00609120(h, o, t1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0))
-#define SAP_AXIS(L, MI, MA, SEP, ADD, REM, nmin, nmax) do { \
-    uint32_t c = S16(h + MI), p = S32(L) + (c << 2), k = S16(p - 4); \
-    while (nmin < k) {   /* min down */ \
-        const uint32_t oid = S16(p - 2), o = hb + (oid << 4); \
-        S16(p) = (uint16_t)k; S16(p + 2) = (uint16_t)oid; \
-        if (!(k & 1)) S16(o + MI) = (uint16_t)c; \
-        else { const uint32_t sep = SEP(h, o); S16(o + MA) = (uint16_t)c; if (!sep) ADD(o); } \
-        p -= 4; S16(p + 2) = (uint16_t)id; k = S16(p - 4); c--; \
-    } \
-    S16(h + MI) = (uint16_t)c; S16(p) = (uint16_t)nmin; \
-    p = S32(L) + ((uint32_t)S16(h + MA) << 2); k = S16(p + 4); c = 0; \
-    while (k < nmax) {   /* max up */ \
-        p += 4; c++; \
-        const uint32_t oid = S16(p + 2), o = hb + (oid << 4); \
-        S16(p - 4) = (uint16_t)k; S16(p - 2) = (uint16_t)oid; S16(p + 2) = (uint16_t)id; \
-        if (k & 1) S16(o + MA) = (uint16_t)(S16(o + MA) - 1); \
-        else { const uint32_t sep = SEP(h, o); S16(o + MI) = (uint16_t)(S16(o + MI) - 1); if (!sep) ADD(o); } \
-        k = S16(p + 4); \
-    } \
-    S16(h + MA) = (uint16_t)(S16(h + MA) + c); \
-    p = S32(L) + ((uint32_t)S16(h + MA) << 2); k = S16(p - 4); c = 0; \
-    while (nmax < k) {   /* max down */ \
-        p -= 4; c--; \
-        const uint32_t oid = S16(p + 2), o = hb + (oid << 4); \
-        S16(p + 4) = (uint16_t)k; S16(p + 6) = (uint16_t)oid; S16(p + 2) = (uint16_t)id; \
-        if (k & 1) S16(o + MA) = (uint16_t)(S16(o + MA) + 1); \
-        else { const uint32_t sep = SEP(h, o); S16(o + MI) = (uint16_t)(S16(o + MI) + 1); if (!sep) REM(o); } \
-        k = S16(p - 4); \
-    } \
-    S16(h + MA) = (uint16_t)(S16(h + MA) + c); S16(p) = (uint16_t)nmax; \
-    p = S32(L) + ((uint32_t)S16(h + MI) << 2); k = S16(p + 4); c = 0; \
-    while (k < nmin) {   /* min up */ \
-        p += 4; c++; \
-        const uint32_t oid = S16(p + 2), o = hb + (oid << 4); \
-        S16(p - 4) = (uint16_t)k; S16(p - 2) = (uint16_t)oid; S16(p + 2) = (uint16_t)id; \
-        if (!(k & 1)) S16(o + MI) = (uint16_t)(S16(o + MI) - 1); \
-        else { const uint32_t sep = SEP(h, o); S16(o + MA) = (uint16_t)(S16(o + MA) - 1); if (!sep) REM(o); } \
-        k = S16(p + 4); \
-    } \
-    S16(h + MI) = (uint16_t)(S16(h + MI) + c); S16(p) = (uint16_t)nmin; \
-} while (0)
+/* The insertion runs (ws-cg 2026-12-21): the final memory, the pair calls (same arguments, same order) and v0 are the
+ * translation's; the stores between are fewer. An entry {u16 key, u16 id} moves as one 32-bit word (edge lists are
+ * Havok arrays: allocator blocks, 4-byte aligned), the moving handle's id is stored once at its final slot (the
+ * original rewrites it at every step and overwrites it at the next), and the overlap test reads the moving handle's
+ * other-axis indices once per axis (an axis' runs write only that axis' two indices, of any handle). The pair calls of
+ * a run are collected (up to SAP_PEND, then flushed) and made at its end, in order: the pair callees read the handles'
+ * +0xC words and their own vectors, never an edge list or an index (func_006090A0 / 00609120 / 006091A0 / 00609290 and
+ * the vector grow func_005484A0). Flycast's cost model (first 3 memory accesses of a block 5 cycles each with the MMU,
+ * the rest their issue cycles) then charges one block a step instead of 2-3 (b196p DR: 0x6093C0 2.4 ms/frame). */
+#define SAP_PEND 64u
+static inline __attribute__((always_inline)) uint32_t sap_calls(const int ax, const int rem, const uint32_t a0, const uint32_t h,
+                                                                const uint32_t id, const uint32_t t0, const uint32_t t1,
+                                                                const uint32_t *q, const uint32_t n, uint32_t v0) {
+    for (uint32_t i = 0; i < n; i++) {
+        if (ax == 0) v0 = rem ? func_00609290(S32(a0 + 0xD8), h, id, q[i], t1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+                              : func_006091A0(S32(a0 + 0xD8), h, id, q[i], t0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        else v0 = rem ? func_00609120(h, q[i], t1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+                      : func_006090A0(h, q[i], t0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    }
+    return v0;
+}
+/* the overlap test of the passed handle o against the moving one (g: its other-axis indices, read once per axis):
+ * bit 15 (and for list 1 bit 31) of the differences = separated; moved to the sign bit (no mask constant to load) */
+#define SAP_SEP_0(o) sap_sgn2(((g1 - S32(o)) | (S32((o) + 4) - g0)))   /* list 1: packed words, as the original */
+#define SAP_SEP_1(o) ((((g0 - S16((o) + 8)) | (S16((o) + 0xA) - g1) | (g2 - S16((o) + 2)) | (S16((o) + 6) - g3))) << 16)
+#define SAP_SEP_2(o) ((((g0 - S16(o)) | (S16((o) + 4) - g1) | (g2 - S16((o) + 8)) | (S16((o) + 0xA) - g3))) << 16)
+static inline __attribute__((always_inline)) uint32_t sap_sgn2(const uint32_t x) { return x | (x << 16); }
+/* one insertion run (NAME: axis AX, index fields MI / MA, direction DN, index update UPD of field f, pair candidate when
+ * the passed key's bit 0 is ODD): moves entries past `key` while the pending array has room. A run is its own function
+ * so that its dozen live values get registers. The loop test is one sign test (key passed and room left); a step is
+ * the parity branch and one block of loads / stores (the overlap test only for a candidate, its pair recorded without
+ * a branch). */
+typedef struct { uint32_t p, w; uint32_t *qp; } sap_st;
+#define SAP_STEP(DN) do { if (DN) { p -= 4; w = S32(p - 4); } else { p += 4; w = S32(p + 4); } } while (0)
+#define SAP_RUN(NAME, AX, MI, MA, DN, UPD, ODD)                                                                         \
+static __attribute__((noinline, optimize("no-crossjumping"))) void NAME(sap_st *st, const uint32_t key,                \
+        const uint32_t hb, const uint32_t *g, uint32_t *const qe, const uint32_t base) {                               \
+    const uint32_t g0 = g[0], g1 = g[1], g2 = g[2], g3 = g[3];                                                         \
+    uint32_t p = st->p, w = st->w, *qp = st->qp;                                                                       \
+    (void)g2; (void)g3; (void)base;                                                                                    \
+    while ((int32_t)((DN ? key - (w & 0xFFFFu) : (w & 0xFFFFu) - key) & (uint32_t)(qp - qe)) < 0) {                    \
+        const uint32_t o = hb + ((w >> 16) << 4);                                                                      \
+        if ((w & 1u) == (ODD)) {   /* a pair candidate: the overlap test */                                            \
+            const uint32_t f = o + ((ODD) ? (MA) : (MI));                                                              \
+            S32(p) = w; UPD;                                                                                           \
+            *qp = o; qp += (int32_t)SAP_SEP_##AX(o) >= 0;                                                              \
+            SAP_STEP(DN);                                                                                              \
+        } else {                                                                                                       \
+            const uint32_t f = o + ((ODD) ? (MI) : (MA));                                                              \
+            S32(p) = w; UPD;                                                                                           \
+            SAP_STEP(DN);                                                                                              \
+        }                                                                                                              \
+    }                                                                                                                  \
+    st->p = p; st->w = w; st->qp = qp;                                                                                 \
+}
+#define SAP_RUNS(AX, MI, MA)                                                                                           \
+    SAP_RUN(sap_mindn_##AX, AX, MI, MA, 1, S16(f) = (uint16_t)((p - base) >> 2), 1)                                    \
+    SAP_RUN(sap_maxup_##AX, AX, MI, MA, 0, S16(f) = (uint16_t)(S16(f) - 1), 0)                                         \
+    SAP_RUN(sap_maxdn_##AX, AX, MI, MA, 1, S16(f) = (uint16_t)(S16(f) + 1), 0)                                         \
+    SAP_RUN(sap_minup_##AX, AX, MI, MA, 0, S16(f) = (uint16_t)(S16(f) - 1), 1)
+SAP_RUNS(0, 8, 0xA)
+SAP_RUNS(1, 0, 4)
+SAP_RUNS(2, 2, 6)
+typedef void (*sap_run_fn)(sap_st *, uint32_t, uint32_t, const uint32_t *, uint32_t *, uint32_t);
+/* a whole run: the pending pair calls flushed whenever the array fills, and at the end */
+static inline __attribute__((always_inline)) uint32_t sap_run(const sap_run_fn fn, const int ax, const int rem, sap_st *st,
+                                                              const uint32_t key, const int dn, const uint32_t hb,
+                                                              const uint32_t *g, uint32_t *q, const uint32_t base,
+                                                              const uint32_t a0, const uint32_t h, const uint32_t id,
+                                                              const uint32_t t0, const uint32_t t1, uint32_t v0) {
+    for (;;) {
+        st->qp = q;
+        fn(st, key, hb, g, q + SAP_PEND, base);
+        if (st->qp != q) v0 = sap_calls(ax, rem, a0, h, id, t0, t1, q, (uint32_t)(st->qp - q), v0);
+        if ((int32_t)(dn ? key - (st->w & 0xFFFFu) : (st->w & 0xFFFFu) - key) >= 0) return v0;
+    }
+}
+/* one axis: L = the list's {data, n} record, MI / MA = the handle's min / max index fields, n* = the new keys */
+static inline __attribute__((always_inline)) uint32_t sap_axis(const int ax, const sap_run_fn *fn, const uint32_t a0,
+                                                               const uint32_t L, const uint32_t MI, const uint32_t MA,
+                                                               const uint32_t hb, const uint32_t h, const uint32_t id,
+                                                               const uint32_t nmin, const uint32_t nmax,
+                                                               const uint32_t t0, const uint32_t t1, uint32_t v0) {
+    uint32_t g[4], q[SAP_PEND];
+    if (ax == 0) { g[0] = S32(h); g[1] = S32(h + 4); g[2] = g[3] = 0; }
+    else if (ax == 1) { g[0] = S16(h + 0xA); g[1] = S16(h + 8); g[2] = S16(h + 6); g[3] = S16(h + 2); }
+    else { g[0] = S16(h + 4); g[1] = S16(h); g[2] = S16(h + 0xA); g[3] = S16(h + 8); }
+    const uint32_t base = S32(L);
+    sap_st st;
+    uint32_t p0;
+    /* min down: pass entries above nmin; a passed edge's index becomes its new slot; a passed max edge adds the pair */
+    p0 = st.p = base + ((uint32_t)S16(h + MI) << 2); st.w = S32(st.p - 4);
+    v0 = sap_run(fn[0], ax, 0, &st, nmin, 1, hb, g, q, base, a0, h, id, t0, t1, v0);
+    if (st.p != p0) S16(st.p + 2) = (uint16_t)id;
+    S16(h + MI) = (uint16_t)((st.p - base) >> 2); S16(st.p) = (uint16_t)nmin;
+    /* max up: pass entries below nmax; a passed index moves down one; a passed min edge adds the pair */
+    p0 = st.p = base + ((uint32_t)S16(h + MA) << 2); st.w = S32(st.p + 4);
+    v0 = sap_run(fn[1], ax, 0, &st, nmax, 0, hb, g, q, base, a0, h, id, t0, t1, v0);
+    if (st.p != p0) S16(st.p + 2) = (uint16_t)id;
+    S16(h + MA) = (uint16_t)(S16(h + MA) + ((st.p - p0) >> 2));
+    /* max down: pass entries above nmax; a passed index moves up one; a passed min edge removes the pair */
+    p0 = st.p = base + ((uint32_t)S16(h + MA) << 2); st.w = S32(st.p - 4);
+    v0 = sap_run(fn[2], ax, 1, &st, nmax, 1, hb, g, q, base, a0, h, id, t0, t1, v0);
+    if (st.p != p0) S16(st.p + 2) = (uint16_t)id;
+    S16(h + MA) = (uint16_t)(S16(h + MA) - ((p0 - st.p) >> 2)); S16(st.p) = (uint16_t)nmax;
+    /* min up: pass entries below nmin; a passed index moves down one; a passed max edge removes the pair */
+    p0 = st.p = base + ((uint32_t)S16(h + MI) << 2); st.w = S32(st.p + 4);
+    v0 = sap_run(fn[3], ax, 1, &st, nmin, 0, hb, g, q, base, a0, h, id, t0, t1, v0);
+    if (st.p != p0) S16(st.p + 2) = (uint16_t)id;
+    S16(h + MI) = (uint16_t)(S16(h + MI) + ((st.p - p0) >> 2)); S16(st.p) = (uint16_t)nmin;
+    return v0;
+}
+static const sap_run_fn sap_fn0[4] = { sap_mindn_0, sap_maxup_0, sap_maxdn_0, sap_minup_0 },
+                        sap_fn1[4] = { sap_mindn_1, sap_maxup_1, sap_maxdn_1, sap_minup_1 },
+                        sap_fn2[4] = { sap_mindn_2, sap_maxup_2, sap_maxdn_2, sap_minup_2 };
+/* one handle's three axes (lists sap+0xAC: indices +8/+0xA, sap+0xB8: +0/+4, sap+0xC4: +2/+6), shared by both natives */
+static __attribute__((noinline)) uint32_t sap_move(const uint32_t a0, const uint32_t id, const uint32_t *nk, const uint32_t t0,
+                                                   const uint32_t t1, uint32_t v0) {
+    const uint32_t hb = S32(a0 + 0xA0), h = hb + (id << 4);
+    v0 = sap_axis(0, sap_fn0, a0, a0 + 0xAC, 8, 0xA, hb, h, id, nk[0], nk[3], t0, t1, v0);
+    v0 = sap_axis(1, sap_fn1, a0, a0 + 0xB8, 0, 4, hb, h, id, nk[1], nk[4], t0, t1, v0);
+    return sap_axis(2, sap_fn2, a0, a0 + 0xC4, 2, 6, hb, h, id, nk[2], nk[5], t0, t1, v0);
+}
 uint32_t __wrap_func_0060A860(GF_ARGS) {
     uint32_t v0 = 0;
     const uint32_t end = a1 + (a3 << 2);
     for (uint32_t ip = a1, b = a2; ip < end; ip += 4, b += 0x20) {
-        const uint32_t n0 = (S32(b) >> 15) & 0xFFFEu, n1 = (S32(b + 4) >> 15) & 0xFFFEu, n2 = (S32(b + 8) >> 15) & 0xFFFEu,
-                       x0 = (S32(b + 0x10) >> 15) | 1u, x1 = (S32(b + 0x14) >> 15) | 1u, x2 = (S32(b + 0x18) >> 15) | 1u;
-        const uint32_t hb = S32(a0 + 0xA0), id = S32(S32(ip)), h = hb + (id << 4);
-        SAP_AXIS(a0 + 0xAC, 8, 0xA, SAP_SEP0, SAP_ADD0, SAP_REM0, n0, x0);
-        SAP_AXIS(a0 + 0xB8, 0, 4, SAP_SEP1, SAP_ADD12, SAP_REM12, n1, x1);
-        SAP_AXIS(a0 + 0xC4, 2, 6, SAP_SEP2, SAP_ADD12, SAP_REM12, n2, x2);
+        const uint32_t nk[6] = { (S32(b) >> 15) & 0xFFFEu, (S32(b + 4) >> 15) & 0xFFFEu, (S32(b + 8) >> 15) & 0xFFFEu,
+                                 (S32(b + 0x10) >> 15) | 1u, (S32(b + 0x14) >> 15) | 1u, (S32(b + 0x18) >> 15) | 1u };
+        v0 = sap_move(a0, S32(S32(ip)), nk, t0, t1, v0);
     }
     return v0;
 }
@@ -328,14 +398,10 @@ uint32_t __wrap_func_006093C0(GF_ARGS) {
     uint32_t v0 = 0;
     const uint32_t end = a1 + (a3 << 2);
     for (uint32_t ip = a1, b = a2; ip < end; ip += 4, b += 0x20) {
-        const uint32_t n0 = sap_q(b, a0 + 0x40, a0 + 0x60, 0) & 0xFFFEu, n1 = sap_q(b, a0 + 0x40, a0 + 0x60, 4) & 0xFFFEu,
-                       n2 = sap_q(b, a0 + 0x40, a0 + 0x60, 8) & 0xFFFEu;
-        const uint32_t x0 = sap_q(b + 0x10, a0 + 0x50, a0 + 0x60, 0) | 1u, x1 = sap_q(b + 0x10, a0 + 0x50, a0 + 0x60, 4) | 1u,
-                       x2 = sap_q(b + 0x10, a0 + 0x50, a0 + 0x60, 8) | 1u;
-        const uint32_t hb = S32(a0 + 0xA0), id = S32(S32(ip)), h = hb + (id << 4);
-        SAP_AXIS(a0 + 0xAC, 8, 0xA, SAP_SEP0, SAP_ADD0, SAP_REM0, n0, x0);
-        SAP_AXIS(a0 + 0xB8, 0, 4, SAP_SEP1, SAP_ADD12, SAP_REM12, n1, x1);
-        SAP_AXIS(a0 + 0xC4, 2, 6, SAP_SEP2, SAP_ADD12, SAP_REM12, n2, x2);
+        const uint32_t nk[6] = { sap_q(b, a0 + 0x40, a0 + 0x60, 0) & 0xFFFEu, sap_q(b, a0 + 0x40, a0 + 0x60, 4) & 0xFFFEu,
+                                 sap_q(b, a0 + 0x40, a0 + 0x60, 8) & 0xFFFEu, sap_q(b + 0x10, a0 + 0x50, a0 + 0x60, 0) | 1u,
+                                 sap_q(b + 0x10, a0 + 0x50, a0 + 0x60, 4) | 1u, sap_q(b + 0x10, a0 + 0x50, a0 + 0x60, 8) | 1u };
+        v0 = sap_move(a0, S32(S32(ip)), nk, t0, t1, v0);
     }
     return v0;
 }
@@ -1162,6 +1228,12 @@ float __wrap_func_00587280(GF_ARGS) {
  * (vtable +0x20 when a block empties). Same loads / stores / calls in the same order as the translation, float
  * operations as its plain C (fp-contract off, EE division); a3 / t0-t3 at the collector calls (loop temporaries and
  * frame addresses there) are passed as 0: a collector reads (collector, handle, ray). v0: the last allocator call's. */
+/* cache line prefetch kept in program order (SH-4: among the step's other memory accesses, not before them) */
+#if defined(__sh__)
+#define GF_PREF(a) __asm__ volatile("pref @%0" : : "r"((uintptr_t)(a)) : "memory")
+#else
+#define GF_PREF(a) __builtin_prefetch((const void *)(uintptr_t)(a))
+#endif
 #define SW_ALLOC 0x00872F58u
 static gf_ic_t gf_ic_swc;
 typedef float (*gf_fn_f)(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t,
@@ -1191,6 +1263,14 @@ static inline float gf_sw_call(uint32_t col, uint32_t h, uint32_t ray, uint32_t 
     const uint32_t jt = S32(S32(col) + 0xC);
     return ((gf_fn_f)gf_ic_w(&gf_ic_swc, jt, (uint32_t)((int32_t)h >> 31)))(col, h, ray, a3, 0, 0, 0, 0, f12, f13, f14, f15, f16, f17, f18, f19);
 }
+/* the next byte word at or after s0 (below end) with a byte that may be 0x77: (w + 0x01010101) & 0x08080808, as the
+ * original's scan; its own function so the scan runs in registers */
+static __attribute__((noinline)) uint32_t gf_sw_next(uint32_t s0, const uint32_t end) {
+    uint32_t k = 0x01010101u, m = 0x08080808u;
+    __asm__("" : "+r"(k), "+r"(m));   /* both in registers for the loop (not reloaded from the literal pool per word) */
+    while (s0 < end && !((S32(s0) + k) & m)) s0 += 4;
+    return s0;
+}
 __attribute__((optimize("fp-contract=off")))
 uint32_t __wrap_func_00611EC0(GF_ARGS) {
     const uint32_t sw = a0, in = a1, cstride = a3;
@@ -1217,17 +1297,26 @@ uint32_t __wrap_func_00611EC0(GF_ARGS) {
         if (qv < S16(d + 4 * ((int32_t)n >> 1))) {   /* forward from the first endpoint */
             const uint32_t lim = d + ((n - 4) << 2);
             t1 = d + 4;
-            while (t1 < lim && !(qv < S16(t1 + 12))) {
-                for (uint32_t j = 0; j < 16; j += 4) { const uint32_t b = bytes + S16(t1 + j + 2); U8M(b) = (uint8_t)(U8M(b) ^ mb); }
+            while (t1 < lim) {   /* four endpoints a step: the words read first, then the four byte toggles in order */
+                const uint32_t w3 = S32(t1 + 12);
+                if (qv < (w3 & 0xFFFFu)) break;
+                const uint32_t w0 = S32(t1), w1 = S32(t1 + 4), w2 = S32(t1 + 8);
+                U8M(bytes + (w0 >> 16)) ^= (uint8_t)mb; U8M(bytes + (w1 >> 16)) ^= (uint8_t)mb;
+                GF_PREF(t1 + 64);
+                U8M(bytes + (w2 >> 16)) ^= (uint8_t)mb; U8M(bytes + (w3 >> 16)) ^= (uint8_t)mb;
                 t1 += 16;
             }
             while (!(qv < S16(t1))) { const uint32_t b = bytes + S16(t1 + 2); t1 += 4; U8M(b) = (uint8_t)(U8M(b) ^ mb); }
         } else {   /* backward from the last endpoint */
             const uint32_t lim = d + 16;
             t1 = d + ((n - 2) << 2);
-            while (!(t1 < lim) && qv < S16(t1 - 12)) {
-                static const int8_t o[4] = { 2, -2, -6, -10 };
-                for (int j = 0; j < 4; j++) { const uint32_t b = bytes + S16(t1 + o[j]); U8M(b) = (uint8_t)(U8M(b) ^ mb); }
+            while (!(t1 < lim)) {   /* objects of the endpoints at t1, t1 - 4, t1 - 8, t1 - 12, in that order */
+                const uint32_t w3 = S32(t1 - 12);
+                if (!(qv < (w3 & 0xFFFFu))) break;
+                const uint32_t w0 = S32(t1), w1 = S32(t1 - 4), w2 = S32(t1 - 8);
+                U8M(bytes + (w0 >> 16)) ^= (uint8_t)mb; U8M(bytes + (w1 >> 16)) ^= (uint8_t)mb;
+                GF_PREF(t1 - 64);
+                U8M(bytes + (w2 >> 16)) ^= (uint8_t)mb; U8M(bytes + (w3 >> 16)) ^= (uint8_t)mb;
                 t1 -= 16;
             }
             while (qv < S16(t1)) { const uint32_t b = bytes + S16(t1 + 2); t1 -= 4; U8M(b) = (uint8_t)(U8M(b) ^ mb); }
@@ -1238,18 +1327,13 @@ uint32_t __wrap_func_00611EC0(GF_ARGS) {
     /* per-ray fractions */
     const uint32_t fr = gf_sw_alloc(((S32(in + 0x10) << 2) + 0x10) & ~0xFu, &v0);
     for (int32_t r = 0; r < (int32_t)S32(in + 0x10); r++) S32(fr + 4 * r) = 0x3F800000u;
-    /* objects overlapping the from point */
+    /* objects overlapping the from point: every byte word below end with a candidate byte (the original's
+     * three-words-a-step skip reads ahead without a side effect, so it visits the same words in the same order) */
     {
-        uint32_t s0 = bytes, s6 = S32(sw + 0xA0);
+        const uint32_t s6b = S32(sw + 0xA0);
         const uint32_t end = bytes + (S32(sw + 0xA4) & ~3u) + 4;
-        while (s0 < end) {
-            if (!((S32(s0) + 0x01010101u) & 0x08080808u)) {
-                if (!((S32(s0 + 4) + 0x01010101u) & 0x08080808u)) {
-                    if (!((S32(s0 + 8) + 0x01010101u) & 0x08080808u)) { s6 += 192; s0 += 12; }
-                    else { s6 += 128; s0 += 8; }
-                } else { s6 += 64; s0 += 4; }
-                continue;
-            }
+        for (uint32_t s0 = gf_sw_next(bytes, end); s0 < end; s0 = gf_sw_next(s0 + 4, end)) {
+            const uint32_t s6 = s6b + ((s0 - bytes) << 4);
             for (uint32_t j = 0; j < 4; j++) {
                 if (U8M(s0 + j) != 0x77 || (S32(s6 + 0xC + 16 * j) & 1)) continue;
                 uint32_t c = col;
@@ -1259,7 +1343,6 @@ uint32_t __wrap_func_00611EC0(GF_ARGS) {
                     F32M(fr + 4 * r) = o < f ? o : f;
                 }
             }
-            s6 += 64; s0 += 4;
         }
     }
     U8M(bytes) = 0x88;
@@ -1295,22 +1378,29 @@ uint32_t __wrap_func_00611EC0(GF_ARGS) {
             const int a = (int32_t)f3;
             if (!(mn <= f20)) break;
             const uint32_t mask = (1u << (a + 4)) & 0xFF;
+            /* the crossed endpoints of axis a while their key repeats: the endpoint pointer in a register (stored back
+             * at the exit), the endpoint read as one word; after a collector call its key is read again */
+            uint32_t e = cur[a];
+            const uint32_t sa = (uint32_t)stp[a];
             for (;;) {
-                const uint32_t e = cur[a], id = S16(e + 2), b = bytes + id;
-                U8M(b) = (uint8_t)(U8M(b) ^ mask);
-                if (!((int32_t)U8M(b) < 112)) {
-                    if (!id) { const uint32_t u = 0x40000000u; memcpy(&tn[a], &u, 4); goto next; }
+                const uint32_t w = S32(e), id = w >> 16, b = bytes + id;
+                const uint32_t v = (uint8_t)(U8M(b) ^ mask);
+                U8M(b) = (uint8_t)v;
+                uint32_t old = w & 0xFFFFu;
+                if (!((int32_t)v < 112)) {
+                    if (!id) { cur[a] = e; const uint32_t u = 0x40000000u; memcpy(&tn[a], &u, 4); goto next; }
                     const uint32_t h = S32(S32(sw + 0xA0) + (id << 4) + 0xC);
                     if (!(h & 1)) {
                         const float f = gf_sw_call(col, h, (uint32_t)r, 0, f12, f13, f14, f15, f16, f17, f18, f19);
                         if (!(f20 < f)) f20 = f;
+                        old = S16(e);
                     }
                 }
-                const uint32_t old = S16(cur[a]);
-                cur[a] = cur[a] + (uint32_t)stp[a];
-                if (old != S16(cur[a])) break;
+                e += sa;
+                if (old != S16(e)) break;
             }
-            tn[a] = (float)(int32_t)S16(cur[a]) * step[a] - off[a];
+            cur[a] = e;
+            tn[a] = (float)(int32_t)S16(e) * step[a] - off[a];
         next:;
         }
         if (r < (int32_t)S32(in + 0x10) - 1) {   /* high nibbles from the low ones for the next ray */
@@ -1802,14 +1892,13 @@ static uint32_t gf_mr_run(uint32_t th, uint32_t q, uint32_t pc, uint32_t s1, uin
             const float f1 = gf_mr_u8f(MQ_PB(3)), f2 = gf_mr_u8f(MQ_PB(2)), f3 = gf_mr_u8f(MQ_PB(1)), z = 0.0f;
             const float f4 = (float)(int32_t)(1u << (op & 31));
             pc += 4;
-            NF(s1 + 0x00) = NF(s1 + 0x00) - f3; NF(s1 + 0x04) = NF(s1 + 0x04) - f2;
-            NF(s1 + 0x08) = NF(s1 + 0x08) - f1; NF(s1 + 0x0C) = NF(s1 + 0x0C) - z;
-            NF(s1 + 0x10) = NF(s1 + 0x10) - f3; NF(s1 + 0x14) = NF(s1 + 0x14) - f2;
-            NF(s1 + 0x18) = NF(s1 + 0x18) - f1; NF(s1 + 0x1C) = NF(s1 + 0x1C) - z;
-            for (uint32_t k = 0; k < 0x20; k += 4) NF(s1 + k) = NF(s1 + k) * f4;
-            NF(lq + 0x00) = NF(q + 0x00) + f3; NF(lq + 0x04) = NF(q + 0x04) + f2;
-            NF(lq + 0x08) = NF(q + 0x08) + f1; NF(lq + 0x0C) = NF(q + 0x0C) + z;
-            for (uint32_t k = 0; k < 0x10; k += 4) NF(lq + k) = NF(lq + k) * f4;
+            /* each word: the difference (stored by the original, then reloaded) times f4; one pass, no loop (ws-cg) */
+            NF(s1 + 0x00) = (NF(s1 + 0x00) - f3) * f4; NF(s1 + 0x04) = (NF(s1 + 0x04) - f2) * f4;
+            NF(s1 + 0x08) = (NF(s1 + 0x08) - f1) * f4; NF(s1 + 0x0C) = (NF(s1 + 0x0C) - z) * f4;
+            NF(s1 + 0x10) = (NF(s1 + 0x10) - f3) * f4; NF(s1 + 0x14) = (NF(s1 + 0x14) - f2) * f4;
+            NF(s1 + 0x18) = (NF(s1 + 0x18) - f1) * f4; NF(s1 + 0x1C) = (NF(s1 + 0x1C) - z) * f4;
+            NF(lq + 0x00) = (NF(q + 0x00) + f3) * f4; NF(lq + 0x04) = (NF(q + 0x04) + f2) * f4;
+            NF(lq + 0x08) = (NF(q + 0x08) + f1) * f4; NF(lq + 0x0C) = (NF(q + 0x0C) + z) * f4;
             S32(lq + 0x10) = S32(q + 0x10) + op;
             NF(lq + 0x14) = NF(q + 0x14) * f4;
             S32(lq + 0x1C) = S32(q + 0x1C);

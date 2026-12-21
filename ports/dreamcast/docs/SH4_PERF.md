@@ -181,7 +181,7 @@ b19 = b18 + b19_platform + eeinline, built with ADXFTRACE=1. Tables: build-sh4/p
 ## Optimisations (all bit-exact; emulator timings)
 | change | where | check | gain |
 |---|---|---|---|
-| view_convert strength reduction (history: patch applied; dc_gs_pvr.c is not linked any more, bench removed 2026-12-13) | src/prof/patches/dc_gs_pvr_view_convert.patch | tests/asm_c/sh4_bench_view_convert.sh: 335 conversions (all PSM paths, 8..512 sizes), VRAM checksums identical | total 7119 -> 3918 ms (1.82x); PSMT4-swizzled 2.56x, PSMT8-swizzled 2.40x, CT32 1.70x, CT16 1.52x |
+| view_convert strength reduction (history: patch applied; dc_gs_pvr.c deleted 2026-12-21, bench removed 2026-12-13) | src/prof/patches/dc_gs_pvr_view_convert.patch | tests/asm_c/sh4_bench_view_convert.sh: 335 conversions (all PSM paths, 8..512 sizes), VRAM checksums identical | total 7119 -> 3918 ms (1.82x); PSMT4-swizzled 2.56x, PSMT8-swizzled 2.40x, CT32 1.70x, CT16 1.52x |
 | timer without 64-bit division | src/prof/patches/dc_ps2timer.patch | tests/asm_c/test_ps2timer.c: 40.2 M cases, 0 mismatches | removes __udivdi3 (13.7 % of busy in the wait loop) |
 | soft-float: all 10 fp-bit entry points | src/game/asm_c/softfp_*.cpp (ASM_C=1; moved for b6) | prototypes = merged-tree mips2c (fret.txt, native_ret64); host 24.6 M comparisons 0 mismatches under RN and RZ; SH-4 3584 ops 0 mismatches (game FPSCR RZ+DN) | add 2.7x, sub 2.5x, mul 2.5x, div 5.8x, cmp 1.8x, floatsidf 4.9x, fixdfsi 1.7x, truncdfsf2 3.1x, extendsfdf2 3.7x, floatdidf 5.5x; real callers 1.6-2.5x |
 | mips2c TRACE=0 + selective dc_mips_argsp | src/prof/patches/mips2c_trace_argsp.patch | tests/asm_c/run_argsp.sh (arg 9 at incoming +0, negative control, callee guard) | translated fp-bit 4-16 % faster; sample .text -8.63 % |
@@ -242,7 +242,7 @@ targets outside funcaddrs, which bin2asm translates as functions; exact):
 - argsp_native.patch (on the merged tree): also skip dc_mips_argsp before decomp C/C++ callees (71 % of stores
   instead of 28 %, sample .text -4.37 % instead of -2.32 %). Proof: tools/prof/argsp_readers.py. Test:
   tests/asm_c/run_argsp_native.sh.
-- dc_gs_pvr_view_convert.patch (history, applied; dc_gs_pvr.c unlinked), dc_ps2timer.patch: exact hot-path fixes (tables above).
+- dc_gs_pvr_view_convert.patch (history, applied; dc_gs_pvr.c deleted), dc_ps2timer.patch: exact hot-path fixes (tables above).
 - diagnostics.md: serial logging 16.4 % and per-syscall stack check 5.4 % of the boot window.
 - mips2c_codesize.md: code-size wins.
 - argmask_clobber.patch (argmask + test_rules section 14; applied as 1ffa222b): overlay / secondary-vtable soundness,
@@ -517,6 +517,22 @@ targets outside funcaddrs, which bin2asm translates as functions; exact):
   overlay answers flip every 997 calls; megamorphic refills 3.6% of misses vs 70% without the budget; 6 mutants incl.
   overlay answer cached FAIL); run_m2cdiff.sh on the 22 newly listed units, 1000 seeds: 0 mismatches (5349 byte-exact
   runs in 17 functions).
+
+## Game-code codegen census (ws-cg 2026-12-21, b196p Dragon Road heavy window, 209 ms/frame)
+Game code 30 ms/frame: __wrap natives 14.7, mips2c-translated units 8.8, matched decomp C 6.3 (scratch tool
+build-cg/gamems.py over symbolize.py). Per lever (ms/frame of that window):
+- universal 8+8 call ABI residue: float-argument spills / argsp stores 2.6 % of translated instructions (~0.3);
+  direct sites are already narrowed (argmask, FIXED, E1, devirt). __wrap_* are ld --wrap natives (no thunk);
+  overlay thunks 0.01. Computed-call dispatch 0.42 (mips_resolve 0.20, _w 0.15, ic miss 0.04, slow 0.02); __mw_ 0.01.
+  FPSCR / FSCHG switches ~0.03. libgcc 64-bit division 0.28.
+- -O level: 85 % of decomp + translated samples run from .cold head pages at -Os; -O2 there grows paged code (open).
+- platform sync: sem_wait_timed 1.37 is deferred interrupt time (247 of 254 samples on the instruction after the
+  dispatcher's SR unmask), not semaphore cost; IMP_sifman_7 1.2 = sif_copy's 12,416 B status compare at 100 Hz;
+  sndfi_call 1.45 = the translated SNDFI driver's own work.
+- call overhead to tiny leaves (Flycast: a call costs ~3 block boundaries, the first 3 memory ops of each block 5 cycles
+  with the MMU on): callee self time of straight-line leaves <= 8 instructions called from translated code 0.99
+  (decomp-C callee 0.53, translated 0.46); branchy leaves 0.09 (not worth inlining). Implemented: B56-L inlining of
+  decomp C/C++ callees (docs/COMPATIBILITY.md): 11,859 more translated call sites expand the callee's original words.
 
 ## Physical-DC checks needed
 TMU1 sampling rate and ISR overhead; SCIF at SCBRR2 = 0 (profiler dumps); FPU double results under KOS FPSCR (DN=1,

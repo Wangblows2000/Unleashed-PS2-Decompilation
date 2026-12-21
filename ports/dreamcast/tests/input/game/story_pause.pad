@@ -1,0 +1,53 @@
+# Pause menu in a stage (stg011): Start opens it; Up/Down move the cursor (PauseMenu_UpdateCursorInput 0x003B8550,
+# cursor at +0xD1C); A confirms (PauseMenu_ConfirmSelection 0x003B8840): 0 = continue (close, game resumes), 1 = restart
+# (the stage reloads: its BGM is requested again), 2 = quit (the stage is left: mode != 4). docs/STORY_PATH.md.
+#   python3 tools/input/run_script.py tests/input/game/story_pause.pad GDI --out build-story/run_pause --wall 7200
+include common/new_game_to_stage1.pad
+press_until A serial /AICA-ADXT: ADXT .*C_TALK.*\.ADX go/ every 90 timeout 3600
+mark story: first Chip prompt
+wait 300
+press A 20 160
+press A 20 160
+stick 0 -128
+wait 600
+release
+mark pause: open (continue)
+press START 20 0
+wait 240
+png pause_open
+press DOWN 20 60
+press UP 20 60
+png pause_cursor0
+press A 20 0
+wait 240
+png pause_continued
+stick 0 -128
+wait 600
+release
+mark pause: open (restart)
+press START 20 0
+wait 240
+press DOWN 20 60
+png pause_cursor1
+press A 20 0
+wait_serial /AICA-ADXT: AIXP .*MYK\.AIX go/ 3600
+mark pause: stage restarted (BGM requested again)
+wait 600
+png pause_restarted
+press_until A serial /AICA-ADXT: ADXT .*C_TALK.*\.ADX go/ every 90 timeout 3600
+wait 300
+press A 20 160
+mark pause: open (quit)
+press START 20 0
+wait 240
+press DOWN 20 60
+press DOWN 20 60
+png pause_cursor2
+press A 20 0
+wait_mem 0x0087099C != 4 3600
+mark pause: stage left
+wait 600
+png pause_quit_a
+wait 1200
+png pause_quit_b
+end

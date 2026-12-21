@@ -1,7 +1,8 @@
 #!/bin/sh
 # Host gate of the NN mesh packet path (src/platform/dc_nnmesh.c + hooks A-D, docs/VU1.md "NN mesh registry").
-#   sh tests/vu1/nntest.sh            registry unit test + sdcmp: the registered-packet path == the VIF1 loop
-#   NEG=1 sh tests/vu1/nntest.sh      + negative controls (each mutant must be seen; ~15 min)
+#   sh tests/vu1/nntest.sh            registry unit test + signature proof (nnsig) + sdcmp: the registered-packet
+#                                     path == the VIF1 loop
+#   NEG=1 sh tests/vu1/nntest.sh      + negative controls (each mutant must be seen; ~18 min)
 # Needs the sdtest prerequisites (make -f tests/vu1/sd.mk sdtest: build-vu1/obj/vu1_gen_*.o, build-vu1/meshes/*.vmc).
 # While the hooks are not in src/ (dc_sd_batch missing from dc_vu1.c) the sources are a copy with
 # tests/vu1/nnmesh_hooks.patch applied (build-vu1/nn/src); afterwards src/ itself.
@@ -9,7 +10,7 @@
 # through dc_nnmesh_run: record files byte-equal (GIF hash, VU1 registers, memory, counters; TA pool + call sequence
 # with the direct TA path: default, -w small window, -r refusals; -o off-target by the record comparator, its call
 # hash holds addresses), GIF streams byte-equal, also with the SD input poisoned (-P), and the VIF counters equal.
-# Twice: a registry that holds the whole corpus (every batch from the table) and the game's 32 KiB (LRU, refusals).
+# Twice: a registry that holds the whole corpus (every batch from the table) and the game's sizes (LRU, refusals).
 set -e
 cd "$(dirname "$0")/../.."
 B=build-vu1; D=$B/nn
@@ -26,6 +27,8 @@ CFL0="-O1 -g0 -ffp-contract=off -frounding-math -fno-strict-aliasing -w -DDC_VU1
 GENO=$(ls $B/obj/vu1_gen_*.o | tr '\n' ' ')
 gcc -O1 -Wall -Werror -ffp-contract=off -fno-strict-aliasing -I$N -Itests/vu1 tests/vu1/nnmesh_reg.c src/platform/dc_nnmesh.c -lm -o $D/nnmesh_reg
 $D/nnmesh_reg | tail -2
+gcc -O2 -Wall -Werror -fno-strict-aliasing -I$N -Itests/vu1 tests/vu1/nnsig.c src/platform/dc_nnmesh.c -lm -o $D/nnsig
+$D/nnsig $B/meshes/*.vmc
 base() {   # the common objects and the two reference binaries
   gcc $CFL0 -c $N/dc_vu1.c -o $D/vu1.o; gcc $CFL0 -c $N/dc_vu1_native.c -o $D/nat.o; gcc $CFL0 -c $N/dc_vu1_native2.c -o $D/nat2.o
   gcc $CFL0 -DDC_SD_TEST -c $N/dc_sd.c -o $D/sd.o; gcc $CFL0 -c tests/vu1/ta_stub.c -o $D/ta.o
@@ -61,7 +64,7 @@ run() {    # run NNSRC "extra cflags" label -> 0 equal, 1 a difference (lines "n
 }
 base
 run src/platform/dc_nnmesh.c "-DNM_SETS=256u -DNM_POOL=16384u" "whole corpus"
-run src/platform/dc_nnmesh.c "" "32 KiB"
+run src/platform/dc_nnmesh.c "" "game sizes"
 echo "nntest: registered-packet path == VIF1 loop on $(ls $B/meshes/*.vmc | wc -l) corpora (records, GIF, VIF counters; direct TA path)"
 [ -n "$NEG" ] || exit 0
 # ---- negative controls: the mutant must be seen (whole-corpus registry)
@@ -81,11 +84,13 @@ neg() {   # name nn|vu1|sd sed-expr
 neg "sphere radius halved" nn 's|const float rad = __builtin_sqrtf(d2) \* 1.0001f + mag \* 0x1p-18f;|const float rad = __builtin_sqrtf(d2) * 0.5f;|'
 neg "batch offset" nn 's|B\[i\].off = (uint16_t)(q - w); B\[i\].lead = (uint8_t)(q - p);|B[i].off = (uint16_t)(q - w + 1); B[i].lead = (uint8_t)(q - p);|'
 neg "leading NOP count" nn 's|B\[i\].off = (uint16_t)(q - w); B\[i\].lead = (uint8_t)(q - p);|B[i].off = (uint16_t)(q - w); B[i].lead = (uint8_t)(q - p + 1);|'
-neg "hook B: colour stream offset" vu1 's|const uint32_t col = 13 + 3 \* n, cw|const uint32_t col = 14 + 3 * n, cw|'
+neg "hook B: colour stream offset" vu1 's|const uint32_t col = 13 + 3 \* n, uv|const uint32_t col = 14 + 3 * n, uv|'
 neg "hook B: payload bytes" vu1 's|nn += t->nz + t->lead; ub += 4 \* (qe - 6); p = q + k;|nn += t->nz + t->lead; ub += 4 * (qe - 5); p = q + k;|'
 neg "hook B: counters" vu1 's|vifcnt\[0x01\] += 2 \* nt; vifcnt\[0x60\] += 4 \* nt;|vifcnt[0x01] += 2 * nt; vifcnt[0x60] += 3 * nt;|'
-neg "hook B: declined STCYCL" vu1 's|            \*cl = 4; \*wl = 4; vifcnt\[0x01\]++; nn += t->lead;|            *cl = 4; *wl = 4; nn += t->lead;|'
-neg "hook B: declined batch resumes after the STCYCL" vu1 's|            p = q + 1;|            p = q;|'
-neg "hook B: sphere radius decode" vu1 's|sb\[3\] = t->r == 65535 ? __builtin_inff() : (float)t->r \* gs;|sb[3] = (float)t->r * gs * 0.25f;|'
+neg "hook B: declined STCYCL" vu1 's|        \*cl = 4; \*wl = 4; vifcnt\[0x01\]++; nn += t->lead;|        *cl = 4; *wl = 4; nn += t->lead;|'
+neg "hook B: declined batch resumes after the STCYCL" vu1 's|^        p = q + 1;|        p = q;|'
+neg "hook C: sphere radius decode" sd 's|dc_nnmesh_sphere(S, dc_sd_bound.t, dc_sd_bound.grid);|dc_nnmesh_sphere(S, dc_sd_bound.t, dc_sd_bound.grid); S[3] *= 0.25f;|'
+neg "hook B: program dispatch counts at the end" vu1 's|^    SD_TCOUNT();$|    nc = nt;|'
+neg "hook B: VU1 counters per packet" vu1 's|dc_vu1_stats.unpack += 4 \* nt|dc_vu1_stats.unpack += 3 * nt|'
 neg "hook C: margin sign" sd 's/const float ub = (((k0 \* S\[0\] + k1 \* S\[1\]) + k2 \* S\[2\]) + k3) \* s26w + ext \* as + mag \* 0x1p-18f;/const float ub = (((k0 * S[0] + k1 * S[1]) + k2 * S[2]) + k3) * s26w - ext * as;/'
 exit $fail

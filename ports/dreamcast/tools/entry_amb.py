@@ -4,7 +4,7 @@
 usage: entry_amb.py ELF [--stats]
 
 resolve_slow answers an SH-4 code address `a` (inside [_start, _etext) or the linked .cold range) with
-  a                  if a is a linked game function entry (game_funcs[].fn),
+  a                  if a is a function entry (game_funcs[].fn or any STT_FUNC symbol),
   dc_bad_call_stub   else if the halfword at a-4 has the call + delay-slot shape (a saved return address),
   a                  otherwise.
 An entry whose a-4 halfword does NOT have that shape gets `a` from the third case too, so only the "ambiguous" entries
@@ -37,11 +37,25 @@ def off(secs, a, n=1):
         if s[1] == 1 and s[2] & 2 and s[3] <= a and a + n <= s[3] + s[5]: return s[4] + a - s[3]
     return None
 
+def funcsyms(b, secs):
+    """addresses of all STT_FUNC symbols"""
+    r = set()
+    for s in secs:
+        if s[1] != 2: continue
+        for k in range(s[5] // 16):
+            nm, val, sz, info, oth, shn = struct.unpack_from('<IIIBBH', b, s[4] + k * 16)
+            if info & 15 == 2 and val: r.add(val & ~1)
+    return r
 def shape(h): return (h & 0xF0FF) == 0x400B or (h & 0xF000) == 0xB000 or (h & 0xF0FF) == 0x0003   # jsr @Rn / bsr / bsrf
 
 def compute(b, secs, syms):
     gf = syms['_game_funcs'][0]; n, = struct.unpack_from('<I', b, off(secs, syms['_game_funcs_count'][0], 4))
-    o = off(secs, gf, 8 * n); fns = sorted({struct.unpack_from('<I', b, o + 8 * i + 4)[0] for i in range(n)})
+    o = off(secs, gf, 8 * n); fns = {struct.unpack_from('<I', b, o + 8 * i + 4)[0] for i in range(n)}
+    # plus every function symbol: C code also takes SH-4 addresses of functions outside game_funcs (gamelink ctor /
+    # dtor wrappers such as func_003D7AE0, whose PS2 address maps to a different SH-4 body in game_funcs; platform
+    # callbacks); such an entry whose a-4 halfword has the call shape was answered dc_bad_call_stub (b201p: section
+    # clear -> NNModel array destructor -> 'computed call to SH-4 return address', game halted)
+    fns = sorted(fns | funcsyms(b, secs))
     rngs = [(syms['_start'][0], syms['_etext'][0])]
     if '__cold_start' in syms: rngs.append((syms['__cold_start'][0], syms['__cold_end'][0]))
     amb, inr, out = [], 0, []

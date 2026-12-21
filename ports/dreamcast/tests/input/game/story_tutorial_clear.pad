@@ -1,0 +1,53 @@
+# Story step 1: the first stage (stg011 Windmill Isle Act 1 day, the tutorial with Chip prompts) played to its goal
+# with blind player input: stick forward, A taps (jump, homing attack, closes the Chip text boxes), X (boost) held in
+# alternate segments. Ends after the stage is left (mode != 4) and the next scene settles. docs/STORY_PATH.md.
+#   python3 tools/input/run_script.py tests/input/game/story_tutorial_clear.pad GDI --out build-story/run_tc --wall 7200 --png-every 1200
+include common/new_game_to_stage1.pad
+wait 300
+png s1_start
+press_until A serial /AICA-ADXT: ADXT .*C_TALK.*\.ADX go/ every 90 timeout 3600
+mark story: first Chip prompt
+stick 0 -128
+press_until A mem 0x0087099C != 4 every 90 timeout 7200 soft
+png s1_seg00
+hold X
+press_until A mem 0x0087099C != 4 every 90 timeout 7200 soft
+release X
+png s1_seg01
+press_until A mem 0x0087099C != 4 every 90 timeout 7200 soft
+png s1_seg02
+hold X
+press_until A mem 0x0087099C != 4 every 90 timeout 7200 soft
+release X
+png s1_seg03
+press_until A mem 0x0087099C != 4 every 90 timeout 7200 soft
+png s1_seg04
+hold X
+press_until A mem 0x0087099C != 4 every 90 timeout 7200 soft
+release X
+png s1_seg05
+press_until A mem 0x0087099C != 4 every 90 timeout 7200 soft
+png s1_seg06
+hold X
+press_until A mem 0x0087099C != 4 every 90 timeout 7200 soft
+release X
+png s1_seg07
+press_until A mem 0x0087099C != 4 every 90 timeout 7200 soft
+png s1_seg08
+hold X
+press_until A mem 0x0087099C != 4 every 90 timeout 7200 soft
+release X
+png s1_seg09
+press_until A mem 0x0087099C != 4 every 90 timeout 7200 soft
+png s1_seg10
+hold X
+press_until A mem 0x0087099C != 4 every 90 timeout 7200 soft
+release X
+png s1_seg11
+release
+mark story: left stage 1
+wait 600
+png after_s1_a
+wait 1200
+png after_s1_b
+end

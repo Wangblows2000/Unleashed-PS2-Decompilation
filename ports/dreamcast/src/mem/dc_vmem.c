@@ -3,6 +3,7 @@
 #include "../pvr/dc_stats.h"
 #include "dc_vmem.h"
 #include "dc_zram.h"
+#include "dc_pvrmem.h"   /* raw tier slots from the top of VRAM (DC_PVRMEM_TOP) */
 #include <kos.h>
 #include <arch/irq.h>
 #include <arch/cache.h>
@@ -1844,9 +1845,10 @@ static unsigned rt_demand(void) {                       /* resident refused page
 /* the slot to give back: kind 0 empty, 1 + pages (moved back into frames); RT_MAX = none. IRQs off */
 static unsigned rt_victim(int kind) {
     unsigned s = RT_MAX;
-    for (unsigned q = 0; q < RT_MAX; q++) {             /* highest address first: they coalesce with the top of the heap */
+    for (unsigned q = 0; q < RT_MAX; q++) {             /* lowest address first: the tenants stack down from the top of
+                                                         * VRAM, the lowest borders the hole above the textures (dc_pvrmem.h) */
         if (!rta[q] || (!kind && rto[q] != NOWN)) continue;
-        if (s == RT_MAX || rta[q] > rta[s]) s = q;
+        if (s == RT_MAX || rta[q] < rta[s]) s = q;
     }
     return s;
 }
@@ -1864,7 +1866,7 @@ unsigned dc_vm_vraw_grow(uint32_t vram_free) {
         if (vram_free >= rtb.low + DC_VM_FRAME || ++rtb.calls >= RT_BACKOFF) rtb.on = 0;
     }
     while (!rtb.on && want > empty + n && n < RT_STEP && nrt < RT_MAX && vram_free >= DC_VM_VRAW_KEEP + RT_BLK) {
-        void *p = pvr_mem_malloc(DC_VM_FRAME);          /* 32-byte aligned */
+        void *p = DC_PVRMEM_TOP(DC_VM_FRAME);           /* 32-byte aligned; top of VRAM with the other tenants */
         if (!p) { rtb.on = 1; rtb.low = vram_free; rtb.calls = 0; rts.gfail++; break; }
         int o = irq_disable();
         unsigned q = 0;

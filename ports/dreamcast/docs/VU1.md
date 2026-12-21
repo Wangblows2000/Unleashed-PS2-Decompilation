@@ -1746,7 +1746,7 @@ nor dual issue.
   ported by hand onto this tree): A dc_ps2hw.c `vif1_packet` (`dc_nnmesh_lookup` weak -> `dc_nnmesh_run`, weak there by
   #pragma), B dc_vu1.c `dc_sd_table` (a registered packet from its batch table; the handler call is `sd_run`, sd_try's
   part after the match; replaces the first form `dc_sd_batch` and its `sdtest_batch` rule), C dc_sd.c `sd_prelit`
-  (the render side's sphere test with `sk.wn`; `dc_sd_bound` is defined in dc_vu1.c), D `dc_nnmesh_freed` calls in
+  (the render side's sphere test with `sk.wn`; `dc_sd_bound` {entry, grid} is defined in dc_vu1.c), D `dc_nnmesh_freed` calls in
   dc_heapcfg.c and src/mem/dc_heaprel.c. Gate: `sh tests/vu1/nntest.sh` (NEG=1), sdtest / sdtest_ta, walkeq, sdviewta.
 ### Mesh-set cull at the NN draw loops (2026-12-20, ws-render; src/platform/dc_meshcull.c)
 - Where: rigid sub-objects are drawn mesh set by mesh set in func_00523640 (matrix palette; func_005239A0),
@@ -1901,24 +1901,40 @@ and the Makefile has `GAME_WRAPS += func_00523060 func_0052CF60`.
 - Registry: the draw leaves 0x523060 / 0x52CF60 register the packet they REF (vertex list {flags, qwc, packet}). Parse
   once = sd_match_c per batch without the VIF state: STCYCL 4/4, V4-32 2, STCYCL 3/1, V3-32 n, colour / normals, uv,
   NOP*, MSCNT; the game's packets address TOP absolutely (0x200 / 0x000 alternately), so the batch's TOP is kept.
-  16 bytes per batch (offset, n, format, NOP counts, TOP, sphere on a 16-bit grid), 32 bytes per packet; 32 KiB in
-  all (128 packets in 16 sets x 8 ways, 1,792 batches). The dr corpus is 285 packets / 7,783 batches (124 KiB if all
-  were held): the registry holds about a quarter of that corpus; DR's per-frame set is read from the `nnmesh:` line
-  (refused / evicted) of a PROF run.
+  16 bytes per batch (offset, n, format, NOP counts, TOP, sphere on a 16-bit grid), 32 bytes + a 4-byte key per
+  packet; 70 KiB BSS in all (256 packets in 32 sets x 8 ways, 3,584 batches, 512 refused packets). Sized from the
+  `nnmesh:` lines of b196p / rn1: DR's working set ~180 packets / ~4,100 batches (the first size, 128 / 1,792, served
+  41 % of DR's mesh draws); night 0x3C 123 packets / 811 batches refused 16 k registrations for want of a way. Memory:
+  the ANON pool is the KOS heap left after the fixed reserve (64 KiB grain), so the +32 KiB cost one ANON frame
+  (175 -> 174) and raised the KOS low-water (103 -> 136 KiB, rn3 DR).
 - Lifetime: (1) hook D `dc_nnmesh_freed(lo, hi)` beside dc_csdmemo_freed on every game heap free and layout switch
   drops the packets in the range (page filter: one test per free otherwise); (2) a 32-word sampled signature + size
-  at every registration and lookup; (3) LRU with compaction; a packet used within the last 512 registrations is
-  never evicted, so a working set larger than the pool refuses the newcomers (they run through dc_vu1_vif1_run and
-  are not parsed again for 512 registrations) instead of thrashing.
+  at every lookup (a registration of a known packet is the probe and the stamp), four multiply chains without a loop
+  branch; tests/vu1/nnsig.c proves on the 7 corpora that it rejects every same-size packet pair (463) and every
+  one-word edit (1.8 M) the single-chain form rejects, and no other edit. Fewer words is not safe: 16 / 8 evenly
+  sampled words (the proof's negative controls) miss 3 / 26 of those pairs (meshes that differ only in every third
+  word, e.g. one coordinate); (3) LRU with compaction; a packet
+  used within the last 512 registrations is never evicted, so a working set larger than the pool refuses the
+  newcomers instead of thrashing. A refused packet is remembered with its batch count (512 entries) and parsed again
+  only when a way and pool room can be had (b196p: 30,213 refusals each paid a full parse, nm_parse 5 ms/frame);
+  (4) draw frequency: registrations counted per packet, halved every 512; a refused packet drawn more than twice as
+  often as a table packet takes its place. Probes compare a set's 8 keys (one 32-byte line) without a branch per way;
+  a lookup miss (most VIF1 packets) and a known-packet registration are leaf functions; a 2,048-bit address filter
+  (set on insertion, rebuilt from the keys every 512 registrations) turns most misses away before the probe; compaction sorts the live
+  entries by pool index (Shell sort) instead of a table scan per block.
 - Run (hook A, dc_ps2hw.c vif1_packet): `dc_nnmesh_run` has dc_vu1_vif1_run's contract and hands the packet's table to
   `dc_sd_table` (hook B, dc_vu1.c): one loop over the 16-byte entries beside sd_try, filling sd_m_t once per batch and
-  calling its second half `sd_take`. Checked once per packet: natives on, MODE; when TPC's program changes: its
+  calling sd_run. One conditional branch per batch before the handler (flycast: a block per branch): the stream
+  lengths from n and fmt by a table, the checks below as one word, the sphere radius without a branch, a program
+  change on the rare path (12 -> 7 blocks per batch). Checked once per packet: natives on, MODE; when TPC's program changes: its
   handler and first run; per batch: TOP == the batch's, TOP range / cached constants, write mask. Taken: the loop's
   bookkeeping (counters summed, the tail peek only where the loop takes over: between two table batches the next code
-  is a STCYCL 4/4). Not attempted: the batch's codes through dc_vu1_vif1_run. Declined by the handler: tail synced,
+  is a STCYCL 4/4); dc_vu1_stats (mscal / runs / native / unpack) once per packet, dc_vu1_prog_calls once per program
+  change, before a batch's codes go to the loop and at the end (sdcmp's VIFCNT line hashes dc_vu1_prog_calls). Not attempted: the batch's codes through dc_vu1_vif1_run. Declined by the handler: tail synced,
   STCYCL consumed as the loop does, the rest of the batch through dc_vu1_vif1_run (the handler is not called twice).
   What is left after the last table batch goes to dc_vu1_vif1_run.
-- Per-batch sphere (hook C, dc_sd.c sd_prelit): `dc_sd_bound` (the entry's sphere decoded from the grid) set around the handler call; when the sphere proves
+- Per-batch sphere (hook C, dc_sd.c sd_prelit / sd_fast): `dc_sd_bound` {table entry, grid} set while the handler runs, the sphere
+  decoded by the handler (dc_nnmesh_sphere) only when it tests it; when the sphere proves
   every vertex behind with lib_behind's margin (w is linear in the position; float slack 2^-18 of the magnitudes,
   margin 2^-9 for the test's 2^-10) sd_behind is taken without the w pass. Same exit, same state (sd_behind does not
   use the w values). Radius is measured from the decoded grid centre, so the grid error is inside it.
@@ -1927,7 +1943,7 @@ and the Makefile has `GAME_WRAPS += func_00523060 func_0052CF60`.
   vs sdcmp with every mesh packet through dc_nnmesh_run on the 7 corpora: record files byte-equal (GIF, registers,
   memory, counters; TA pool + call sequence default / -w / -r; -o by the record comparator), GIF streams, -P, VIF
   counters; once with a registry holding the whole corpus (dr: 15,566 of 15,566 batches from the table) and once at
-  32 KiB (LRU and refusals live). corpus_turn: 2,274 of 2,312 all-behind batches decided by the sphere. SH-4 (flycast sdviewta, game FPSCR): output
+  the game's sizes (LRU and refusals live; dr 8,797 of 15,566). corpus_turn: 2,274 of 2,312 all-behind batches decided by the sphere. SH-4 (flycast sdviewta, game FPSCR): output
   hash dr d6959ea7 and corpus_turn fd245584 = the tree before, asm == C, sd-off 0 (the declined path). 10 negative
   controls. Not seen by the corpora (kept, unverified): a batch whose TOP differs from TOPS, NOPs before the MSCNT.
 - Measured (flycast sdviewta, game FPSCR, same sources and flags with / without the registered path, SDCHK off, ns
@@ -1940,6 +1956,11 @@ and the Makefile has `GAME_WRAPS += func_00523060 func_0052CF60`.
   per batch: slower than the assembly matcher it replaced. dr has no all-behind batch, so its gain is the skipped code
   walk and match alone; corpus_turn adds the sphere. One run each (the "without" numbers repeated exactly in two runs).
   The harness registers all four streams of every kick; the game registers the mesh packet only.
+- In game (Deck, PROF=1, dr_xl.pad, late windows): b196p registry 11.4 ms/frame (nm_parse 5.6, dc_sd_table 3.5,
+  register 2.3), 9 % of VIF1 packets from the table. rn1 (refusal memory): parse + register + signature + lookup
+  9.2 -> 1.5 ms/frame, 164.5 -> 159.9 ms/update. rn3 (sizes, probes): 92 % of mesh draws from the table (187 of 203
+  registrations per update, 3,300 table batches), nm_parse 0; sd_try + dc_vu1_vif1_run + dc_sd_match_p -5.4 ms/frame,
+  dc_sd_table +3.4 (1.9 us per batch); DR ran to the pad's end (no FAULT).
 - meshview_0d does not apply: it links neither dc_sd.c nor the SD handlers this path calls. The real gs_pvr.c is
   reached only in a game build.
 
@@ -2046,6 +2067,209 @@ and the Makefile has `GAME_WRAPS += func_00523060 func_0052CF60`.
     k when npos else to a scratch: each branch was a flycast block), its float copies as words (MOV.L takes a
     displacement, FMOV none), the tag at TOP+112 and k->ndraw stored with the header before the kernel (it writes
     [TOP+2, TOP+2+3n) only): fcost on the taken path 381 -> 332 cycles, 10 -> 7 blocks (2026-12-20, ws-kern).
+  - NCFSCAN (the depth-fit scan in dc_sd_ncf_PI / PI0): on the loop's path Q > ZMIN > 0 is known, so the vertex is
+    counted and one branch (qlo > Q or Q > qhi; the first vertex: qhi = 0 < Q) goes to .Lfupd, which sorts it as
+    before (first / smaller / larger); the rare path makes the Q > 0 test itself.  4 conditional branches per vertex
+    -> 1 (fcost 132 -> 131 cycles: flycast charges branches little); kdiff ncf 6000 batches, 0 mismatching, 662 -> 657
+    ns per vertex.
+  - dc_vu1n_fuse_begin: the converter choice (ta_iv_fn) cached per batch (dc_vu1n_fb_gen, as ta_iv_fuse) and tested in
+    the checks' one branch; gs_pvr_vu_fuse(tag, k) (= gs_pvr_vu_fuse2(tag, k, n)) asked through ta_fuse_d as
+    ta_iv_fuse's fold path asks it (need n: the known answer, no call, while gs_pvr_vu_fgen and the tag words stand),
+    ta_fuse_d's test as one branch: fcost 82 + ta_iv_fn ~45 + gs_pvr_vu_fuse ~100 -> 133 cycles, 4 blocks.
+    dc_vu1n_fuse_finish: bf_join (the census and the xgkick / ta_direct / ta_tris / ta_adc counters summed to the
+    batch's end, as ta_iv_fuse) for bf_note and the two counters: 155 -> 126 cycles, 5 -> 4 blocks.
+- dc_vu1n_sd_drop_iv (sd_fast's and sd_prelit's compact drop test) is dc_vu1n_sd_drop_ta_iv now: the drop test, then
+  (not dropped) dc_vu1n_ta_iv as its tail call (3 dropped, 1 taken, 0 neither: one call and one result branch less in
+  dc_sd.c).  The entry checks as one branch, then a test with no branch that rejects most batches (xy_out_iv's mask
+  over vertices 0 and 1 AND all_adc_iv's vertex 2: both 0 = neither test can pass; x0 x1 y0 y1 of the cached window
+  kept as integers in wc.ri), no call on that path (win_pre's refresh, the full tests and ta_drop out of line): the
+  test ~320 cycles in ~15 blocks -> 133 in 4 (fcost).
+- dc_vu1n_ta_iv -> ta_iv_fuse (the compact packet's fused join): the wrapper's checks one branch (weak symbols' tests
+  through an asm barrier), ta_iv_fuse's entry checks and NLOOP test one branch, ta_fuse_d's known-answer test one
+  branch, `need` selected without a branch, the fold's zlo / zhi written to a scratch when npos = 0 (as
+  dc_vu1n_sd_ncf): fcost on the fold path 86 + 343 -> 70 + 308 cycles, 6 + 18 -> 4 + 15 blocks.
+- dc_vu1n_sd_ncf's post-kernel C (the last vertex's GIF words, k's scan fields and depth range, the fogless F word)
+  moved into the kernel's end (sd_sh4.s NCFEND, scheduled; PI0 converts the last vertex's F with the fog path, whose
+  entry fog word is 0 & fogmask = 0); the per-vertex stores of the colour and F words dropped (the colour bytes come
+  from the input qword).  fcost per batch: glue 332 -> 241 cycles, kernel end +~45, loop 131 -> 130 (PI) / 119 -> 118
+  (PI0) per vertex; kdiff ncf checks the new outputs against the old C on the reference kernel's frame.
+- dc_sd.c sd_6acba9e3: its checks one branch, the taken batch's counters in dc_vu1n_sd_ncf (it returns -1 now; the
+  failure paths marked unlikely so the taken path falls into the epilogue): wrapper 90 -> 56 cycles, glue 241 -> 257.
+- batch_k after pass 2: dc_vu1_kgen += kc_hit (no branch); the TA attempt as one branch for the usual case (relaxed
+  on, no full GIF packet: dc_vu1n_ta_iv), rx_on still read after the GIF words (they may cover mem[220] / mem[221]).
+- em_batch (dc_vu1n_61ab6261 / 7b747471; b194p heavy window 2.4 %): every check one branch (gb_okb on the bits, the
+  VF26 / VF27 == mem[730] / mem[731] tests as word XORs instead of two memcmp calls, VF16 selected without a branch,
+  the program-entry test folded in: 0 still returned for it), em_batch's second nk_get dropped (its callers run it),
+  the VF15 / ACC loops unrolled and VF13 / VF14 copied as words, the kernel's argument block and history static
+  (per batch only cs, in, out, n, VF1, E, g0 / g1 / g3 written; nk's part again after each nk_build, nk_seq): k3
+  assembly path (fcost, callees not counted) ~1440 cycles in ~57 blocks (1256 / 48 with the three 4-pass loops
+  counted once) -> 1142 in 23.
+- nk (dc_vu1_native2.c's constant block): nk_build without a branch or a copy (lanes and pairs as unrolled word
+  copies, the k3 test on the words, gb_okb, a3 through ftoi0c): fcost ~650 (the transposes' 16 passes) -> 331 cycles
+  in 5 blocks; a kernel change at the same dc_vu1_kgen rebuilds only the kernel's part (nk_key: fog, 61ab6261's
+  viewport; the rest does not depend on the kernel).
+- ta_run's scan of the GIF words (ta_scan): one branch per vertex, taken for a new depth extreme only (amin, ndraw,
+  npos without a branch; the first / smaller / larger sort as before): the strip loop's conditional branches 9 -> 3
+  (2 executed per vertex; fcost 64 -> 60 cycles, 7 -> 2 blocks per vertex).  ta_conv_fb: a joined packet (sum) takes the converter choice cached per batch
+  (dc_vu1n_fb_gen, as ta_iv_fuse) instead of ta_iv_fn per packet.
+- sd_try (dc_vu1.c) split: the memo hit paths alone (P: CL / WL / stride / UNPACK count constants; S: the shape S
+  memo of a program whose batches are shape S), the matcher after both memos missed in `sd_try_miss` (its own frame:
+  no miss-path values live across the handler call on a hit); `sd_memo_p` as two stages with a branch between (a
+  packet under 20 words goes to the miss path first; the second stage's words are inside the packet once the first
+  passed) instead of the pointer selects onto a block of zeros; the hit's length is known nonzero
+  (`__builtin_unreachable`: the caller's miss test folds away).  fcost P hit path 291 -> 264 cycles (stats build),
+  NOSTATS 288 -> 253 cycles, 12 -> 7 blocks.  SDCHK compares as before (sd_match_c's result kept in statics).
+- dc_vu1_vif1_run: a STCYCL 4/4 is tested first at the loop top (one masked compare: the stream-direct attempt without
+  the command dispatch's three blocks), and after a taken batch the tail peek is inline for its usual answers (the
+  next code a STCYCL 4/4, or none: tail_peek would keep the tail) instead of a call per ncf batch.  Same order of
+  effects: STCYCL 4/4 is a command < 0x60 that the old chain reached only at its STCYCL case.
+- mpg (dc_vu1.c; b196p DR 1.5 ms per frame): the key of a re-upload without the hash.  `hash_chunk` is a serial FNV
+  with a multiply per word (fcost 11 cycles per word); the last 8 uploads (source pointer, address, size, key, words:
+  one MPG code is at most 512 words) are kept, and an upload with the same source, address and size whose words equal
+  the kept ones has the kept key (the hash's inputs are equal), compared 16 words per branch: 53 cycles per 16 words.
+  New words from a kept source: hashed, the entry follows.  16 KiB .bss (docs/MEMORY_FIT.md).
+- `dc_vu1_fp_same` inline (dc_vu1.h): the run state it reads (`dc_vu1_in_run`, `dc_vu1_run_fpscr`, set by dc_vu1_run /
+  sd_run as before) exported, no call: ta_iv_fuse's fold path fcost 308 -> 300 cycles plus the call, fuse_begin
+  133 -> 121 plus the call.  `dc_sd_stats` counters (dc_sd.c, dc_vu1_native2.c) under DC_STAT: NOSTATS (dist) builds
+  drop them (sd_c7a466da's compact path 431 -> 393 cycles); the stats builds and tests/vu1/sdcmp.c's readers as before.
+- `dc_vu1n_ta_iv` -> `ta_iv_fuse` as a tail call (no frame): ta_iv_fuse's "not this way" exits go on to ta_iv_slow
+  themselves (as dc_vu1n_ta_iv did after it returned 0; DC_VU1_PROF's direct count at its joins).  fcost per compact
+  packet 70 + 300 -> 39 + 315 cycles.
+- `dc_vu1n_sd_drop_ta_iv` (sd_fast's and sd_prelit's compact packet): its usual answer in one frame (`ta_iv_go`): after
+  the drop pretest, ta_iv_fuse's fold path inline when nothing is left to decide (fused join on, strip batch open, no
+  fan, NLOOP n, FPSCR the VU mode, the batch's converter the ivf_s one -- `tif_fgen` / `tif_fok`, shared with
+  ta_iv_fuse --, vertex 2 drawn, `ta_fuse_miss` 0: ta_fuse_d's cached room); else dc_vu1n_ta_iv from the start.  One
+  call site (the fold inline once).  sdviewta dr asm 3809 -> 3755 ns/v, C 5019 -> 4964 (stats build).
+- One branch on the prelit and fused entries: `sd_fast` (c7a466da / d8dd38e2) tests the handler's format and sk's state
+  in its single check (`sd_fast_x` sorts a miss as before: another format -> sd_gen / 0, sk rebuilt -> the handler
+  again, else sd_slow_*), fcost 393 -> 332 cycles per packet (NOSTATS); `dc_vu1n_fuse_begin` folds ta_fuse_d's cached
+  room into its test (`fuse_begin_slow`: the former body), 121 -> 81.  The back-face census (VU1BF, report only:
+  bf_join / bf_note) compiles out with the stats (DC_NOSTATS): fuse_finish 126 -> 108 in dist builds.  sdviewta dr asm
+  3755 -> 3694 ns/v, dr_bf 4159 -> 4093.  (sdviewta dr: ~5.3 vertices per packet, so per-packet glue dominates ns/v:
+  10 cycles a packet ~ 9 ns/v.)
+- dc_sd_ncf_PI / PI0 loop 130 -> 125 cycles per vertex (fcost; kdiff ncf 653 -> 627 ns/vertex, 0 mismatching): the
+  scan's new-extreme test is two BT (no memory operation in either flycast block) instead of MOVT / OR / TST and one
+  BF; the colour SWAR's h >> 7 is one SHLD (-7 in r0) instead of four shifts; the F word's max(F, 0) is CMP/PZ + SUBC,
+  its min(., 4080) SUBC instead of MOVT / NEG, ~F << 20 one SHLD; amin = min(amin, A) by CMP/HI + SUBC.  pairsched
+  knows SHLD / SHAD.  kdiff_ncf: the reference's g / k / kalt are its own since a1214288 (ref_end only with
+  -DKDIFF_NCF_PRE_END).  sdviewta's corpora barely run this kernel (dr asm 3694 either way); the game's DR does
+  (b196p: 5.7 % of samples).
+- The fused no-clip glue (dc_vu1n_sd_ncf) without the two calls around its kernel: dc_vu1n_fuse_begin's usual answer
+  is tested in the glue's single branch (dc_vu1.h `dc_vu1n_fzc_miss` over dc_vu1_native.c's exported state:
+  dc_vu1n_fb_k, dc_vu1n_fzc, dc_vu1n_fb_fgen / fok; a miss calls dc_vu1n_fuse_begin as before), and
+  dc_vu1n_fuse_finish's body is the inline `dc_vu1n_fuse_end` (fuse_done, the census in stats builds through the
+  exported dc_vu1n_bfp, the k updates, fb_keep into dc_vu1n_fb_last / fb_g / fb_n); dc_vu1n_fuse_finish wraps it.
+  fcost glue + begin + finish 438 -> 330 cycles per packet (NOSTATS, gs_pvr_vu_fuse_done not counted).
+- More single branches on the prelit path: dc_vu1n_sd_drop_ta_iv's pretest (sd_drop_iv_ok, the cached window wc.ok,
+  sd_drop_iv_xy) is one test (wc.ri read whatever wc.ok; wc.ok -= ok), 202 -> 190 cycles to the ivf_s call; sd_fast's
+  sphere test conditions (&dc_sd_bound, dc_sd_bound.t, top <= 528) one branch (the weak pointer read through its
+  address: area 0 is readable).  The kernels' prologues (dc_sd_p2_*, dc_sd_ncf_PI / PI0: saves, frame loads, setup)
+  are SCHED regions: the ALU setup pairs with the memory operations, p2 115 -> 108 and ncf 155 -> 153 cycles to the
+  loop.
+  The fused glue's quick-test miss calls `dc_vu1n_fuse_begin_slow` (dc_vu1n_fuse_begin without the test just made;
+  same answer: its checks are a superset).  sdviewta corpus_nc: 1160 glue entries, 470 quick hits (a packet after
+  another program's moves gs_pvr_vu_fgen; a batch's first packet has no cached room).
+- sd_6acba9e3 tail-calls dc_vu1n_sd_ncf (no frame: ~45 -> ~15 cycles around the fused glue): the glue's declines
+  return `dc_sd_ncf_decline` (dc_sd.c: sd_nc on the batch, as sd_6acba9e3 did after a 0), and the tests' dc_sd_iv_hook
+  (weak; DC_SD_TEST builds of dc_sd.c) is called in the glue on a taken batch, one branch-free test.
+- vu1n_ta_ivf_s: the amin scan's C word is loaded in the vertex's main flycast block (after the entry's stores; the
+  rare / new-extreme stubs load it again before going back) instead of as the first memory operation of the .Lscc
+  block: 66 -> 61 cycles per vertex (fcost; the loop's six blocks) on the prelit packets' TA conversion.  Tried: a
+  branch-free amin update (cmp/hi, subc, sub, and, add) is 3 cycles worse per vertex in fcost (a serial T chain).
+- Per-vertex floors after g25 (fcost, 2026-12-21): dc_sd_ncf_PI 125 cycles = one 116-cycle block of 185
+  instructions, 74 of them LS group (53 memory, 6 FP register moves, 10 FPUL transfers), so it is LS-issue bound,
+  plus 9 cycles in five branch blocks (the scan's two tests, NCFT, the out-of-BF-reach back edge).  dc_sd_p2_PIv 100
+  = 98 + 2.  vu1n_ta_ivf_s 61 = 51 + 10 in five small blocks.  What is left per vertex is the memory traffic
+  between the passes: the prelit fused kernel (plan below) removes ivf_s's record loads and its blocks.
+- g26: NCFF keeps the scaled X in fr0 (a temporary after its copy fr3) instead of a copy in fr8: one LS move fewer,
+  ncf_PI 125 -> 124 cycles per vertex (fcost).  g27: in the loop's NCFF (fw 0) fr1 / fr3 are dead after it (the rare
+  and scan stubs read fr2, NCFT reloads fr0-fr3), so Y is scaled in place and X is not copied: 124 -> 123.
+- g28: NCFX took each of the 3 position words through an integer register (MOV.L load, MOV.L store to VU memory,
+  LDS, FSTS: 4 LS ops); now FMOV.S loads them and stores the input's copy down from in + 12 (@-R1) between two FSCHGs
+  (SZ = 0 there: NCFX runs with SZ = 1 pair moves and the stream is only 4-byte aligned; FSCHG is FE group, which has
+  slack; pairsched keeps FP operations on their side of it).  6 LS operations fewer per vertex: ncf_PI 123 -> 118
+  cycles per vertex (fcost).  FMOV.S copies the bits as LDS / FSTS did.
+- g29: the TA conversion loops (VU1N_TAIV: vu1n_ta_ivf_s / ta_iv_s / ta_iv_z) were hand-ordered, not SCHED regions:
+  each arm's body from .Lloop to the ZMIN branch is one region now (the common entry-store tail copied into both
+  arms; pairsched.py knows LDS.L @Rn+,FPUL).  pairsched: ivf_s 33 -> 28 issue slots, iv_s 28 -> 24, iv_z 30 -> 23;
+  fcost ivf_s per vertex 61 -> 55.  ncf: the |w| copy is one pair move (FMOV DR2,DR0, SZ = 1; XF fr0 / fr1 free)
+  instead of FLDS / FSTS through FPUL.
+- g30: VU1N_P2 (vu1n_p2_* / p2l_*: the lit and prelit pass 2 of dc_vu1_run / batch_k) gets SCHED regions on its
+  straight segments (Q to ST / colour, the guard band, the screen and fog words, the GIF stores): pairsched 31 -> 22
+  issue slots on the ST / colour segment (P), 28 -> 21 (PI); fcost over ~2,000 instructions p2_P -5.5 %, p2_PI -6.7 %,
+  p2_L -2 %, p2l -3.5 %.  Their memory classes hold: in (VU memory) and out (ta_ivb, or VU memory from TOP + 113) never
+  overlap.  The other unscheduled loops: VU1N_P3KS's main block (P3SB) is already at pairsched's bound (47 -> 47,
+  FE bound), VU1N_P3G / P3K's straight segments gain 0-1 slot between their clamp branches (left as they are), the
+  FTRV variants' segment needs FTRV in pairsched.  SD_P2V's SDPX takes the position words as FMOV.S between two
+  FSCHGs too (no VU memory copy there): p2 PI / P 100 / 97 -> 97 / 95, PIv / Pv unchanged (FE bound).
+- dc_sd_table per registered batch (fcost, NOSTATS, handler not counted) 257 -> 212 cycles: sd_run's pre-handler
+  checks (no tail the handler must see written, FPSCR in the VU mode) join the loop's one per-batch branch (sd_run_fp
+  with pre 0 and the loop's FPSCR word); hook C is lazy, `dc_sd_bound` = {table entry, grid}: the sphere is decoded
+  (dc_nnmesh_sphere, the same float operations) only by the prelit handlers that test it, not per batch; *cl / *wl
+  (3 / 1) written where the loop takes over or at the end, not per taken batch; one taken-batch counter.
+- dc_vu1_vif1_run's STCYCL 4/4 dispatch is one branch (native on, TPC's program index in range, its handler: the
+  table read at index 0 out of range; sd_find / native off the rare way), 73 -> 56 cycles to the sd_try call (fcost,
+  NOSTATS).  Tried and dropped: sd_try taking sd_run's pre-handler checks into its first branch (memo hit 253 -> 244
+  cycles) costs every memo miss 14 cycles in that block, and the sdviewta corpus is ~88 % shape P memo misses
+  (corpus +41 ns/v, corpus_em +51 with it).  Without it (the dispatch and the branchless update below): sdviewta dr
+  3677 -> 3650 ns/v, dr_bf 4086 -> 4059, the corpora within 6.  nntest's negative controls follow g22: the radius decode
+  mutant is in dc_sd.c (hook C decodes), the end-count mutant drops the count with `nc = nt`.
+- dc_vu1_vif1_run's taken stream-direct batch updates CL / WL and the counters for shape S or P without a branch
+  (nz bit 31 selects 4/4 or 3/1): the post-batch path to the loop head 57 -> 54 cycles, one block fewer.
+- Tried and dropped (g31, reverted): a fused prelit kernel for sd_fast's compact path (dc_sd_p2_PIv / Pv with
+  vu1n_ta_ivf_s's entry and scan in the same loop).  Built exact.  Its parts:
+  - glue: dc_vu1n_pf_set ran ta_iv_go's checks before the pass, and a copy of k's words per dc_vu1n_fb_gen took the
+    scan; after the drop pretest, the join was ta_fold_join;
+  - kernel: PFC in the XF bank after T(k), with the Q extremes and the A minimum branch-free;
+  - rare cases: one branch out of line; at the first ADC vertex i >= 2 the kernel answered as ivf_s and went on in
+    p2's plain loop;
+  - test: tests/vu1/kdiff_pf.c, the 3995 joined batches equal.
+  It loses per vertex.  p2 holds r1-r14 and both FP banks, and X(k+1) overwrites the whole XF bank, so the entry
+  segment reloads every constant (5 FP pairs, 5 integers), the record's words and the scan state (in the frame) per
+  vertex: about 120 instructions against ivf_s's 75.
+  - Loop region: 277 instructions in 152 issue slots, against p2's 82 and ivf_s's ~40 (which keeps its constants in
+    registers; the flycast block penalty shared is only 15).
+  - kdiff_pf, PIv: ns/vertex 881 (the two calls) -> 928, per call 1349 -> 961.  At DR's 5.5 vertices per batch that
+    is about -130 ns per batch.
+  - The step-1 glue (pf_set call, checks moved before the pass) alone cost +566 ns per batch: sdviewta dr 3619 ->
+    3722 asm ns/v, dr_bf 4041 -> 4292.
+  Not worth more on this cost model.
+  - What could still pay: one function that runs p2's loop then ivf_s's loop, sharing one prologue / epilogue
+    (about 70 cycles per batch), with the checks kept after the drop pretest.
+  - Bigger: sdviewta dr spends about 70 % of its 3,619 ns/v outside the two kernels (VIF walk, sd_fast's entry and
+    sphere test, tag / GIF words, drop pretest, ta_iv_go, the fold join, gs_pvr's fuse_done / bf_join).
+  - Host counts on the records reaching dc_vu1n_sd_drop_ta_iv:
+    | corpus | batches | vertices | ADC at vertex 0/1 | ADC at a vertex >= 2 | Q extreme updates |
+    |---|---|---|---|---|---|
+    | dr | 15,566 | 85,204 | 0 | 0 | 57 % of vertices |
+    | dr_bf | 15,566 | 85,204 | 65 % of batches | 54 % of batches | 57 % of vertices |
+    | corpus | 2,572 | 51,562 | 0 | 0 | 40 % of vertices |
+- g32, the per-batch path (PC samples of sdviewta dr on the table path, dc_sd_table as the game runs it; the harness's
+  copies left out): kernels p2_PIv 22 % + ivf_s 14 %, sd_fast 20 % (fcost 470 cycles a batch: entry checks 118,
+  sphere 76, tag / GIF words 60, state 57), dc_vu1n_sd_drop_ta_iv with the fold 12 % (339), dc_sd_table 10 %, the TA
+  stub 12 %.  Of the joined packets ta_iv_go sent 31 % to dc_vu1n_ta_iv: ta_fuse_d's cache missed for 24 % (another
+  gs_pvr_vu_fgen 2.5 %, a room above the cached one 10 %, the chunk's rest under 2 n + 16 entries 12 %), a closed batch
+  3.7 %, the first packet after a begin (tif) 3.5 %.  Changes:
+  - dc_vu1n_sd_drop_ta_iv's callers (sd_prelit, sd_fast) have checked n >= 3, NLOOP n of the tag they wrote and no
+    cached constant under the packet: of sd_drop_iv_ok only rx_on stays (read after their writes); rx_on 0 goes to
+    dc_vu1n_ta_iv (ta_iv_go's answer), so ta_iv_go no longer tests dc_vu1_ta_on, gs_pvr_vu_begin or NLOOP.  fcost of
+    the pretest and ta_iv_go's checks 170 -> 148 cycles.
+  - ta_iv_go: a cache miss with every other test passed goes on as ta_iv_fuse does after its own tests (ta_fuse_d:
+    fuse2, the fold or ta_iv_slow) instead of dc_vu1n_ta_iv from the start (its tests, then ta_iv_fuse's).
+  sdviewta asm ns/v (g30 -> g32): dr 3619 -> 3542, dr_bf 4041 -> 3986, corpus 2098 -> 2051, corpus_nc 2619 -> 2602,
+  corpus_em 2993 -> 2942; hashes unchanged.
+  The remaining cache misses called gs_pvr_vu_fuse2: g33 below.
+- g33, fuse2's room rule shared (dc_vu1_ta.h dc_vu1_ta_fuse_room / _room_n, used by gs_pvr.c vu_fuse_n / vu_fuse_full
+  and by dc_vu1.h dc_vu1n_fzc_miss): a packet asks max(need, 2 n) + 16 entries of room over the lists; when the unused
+  pool chunks alone give that, fuse2's answer (same gate and tag words as an answer that was an entry pointer) is the
+  list's write pointer iff its chunk has need entries left.  gs_pvr exports those chunks' entries (gs_pvr_vu_froom,
+  set by every fuse / fuse2 answer, constant while gs_pvr_vu_fgen stands: the pool changes only where it moves); the
+  cache keeps it with the answer (dc_vu1n_fzc.froom) and now also hits for a room above the cached one or a chunk rest
+  under 2 n + 16 (22 % of sdviewta dr's joined packets went to fuse2 for those two).  The former rule (room <= the
+  cached room, chunk rest >= 2 n + 16) stays: tests/vu1/ta_stub.c's room rule is its own (froom 0), and near a full
+  pool it is the one that holds.  fcost pretest + checks 148 -> 157 cycles (the two terms).  meshview dr on the real
+  gs_pvr.c (TA pass): gs_pvr_vu_fuse2 calls 9675 -> 8210 for the same 7262 joins, TA output equal; sdviewta (stub,
+  froom 0) within noise (dr 3542 -> 3535 ns/v).  A call saved is ~90 cycles (ta_fuse_d, the call, the fill).
 - sd_c7a466da / sd_d8dd38e2 (dc_sd.c sd_prelit inlined; b196p late DR 2.1 %): sd_fast, the compact path alone (no
   guess, direct TA on, strip NLOOP n >= 3, no cached constant under the packet, VF16's guard-band words equal to the
   last batch's that passed gb_ok in K[29 31 33]); every check accumulated without a branch (an asm barrier per term:

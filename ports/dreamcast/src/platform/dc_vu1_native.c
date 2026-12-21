@@ -383,8 +383,9 @@ static ta_lin_fn ta_iv_fn(const dc_vu1_ta_t *k) {
  * are never converted: the next joined packet replaces pre / pfx. */
 static uint32_t fb_pv[16] __attribute__((aligned(8)));
 static uint32_t fb_pfx;
-static struct { uint32_t prog, np, tri, adc; } bfp;   /* bf_join */
-static void bf_flush(void);
+dc_vu1n_bfp_t dc_vu1n_bfp;            /* bf_join (dc_vu1.h: dc_vu1n_fuse_end's too) */
+#define bfp dc_vu1n_bfp
+#define bf_flush dc_vu1n_bf_flush
 AI void ta_runs(dc_vu1_ta_t *k, const uint32_t *iv, const uint32_t n, uint32_t i, const ta_lin_fn fn) {   /* from vertex i >= 2 */
     while (i < n) {                              /* drawn vertices a..i-1 (after an ADC or from 2): entries a-2..i-1, */
         if (IV_ADC(iv + 8 * i)) { i++; continue; }   /* EOL on the last when an ADC vertex follows */
@@ -395,12 +396,15 @@ AI void ta_runs(dc_vu1_ta_t *k, const uint32_t *iv, const uint32_t n, uint32_t i
     }
 }
 AI void ta_conv_tail(dc_vu1_ta_t *k, const uint32_t *iv, const uint32_t n, const int lazy);
-AI void ta_conv(dc_vu1_ta_t *k, const uint32_t *iv, const uint32_t n, const int sum, const int lazy) {
+AI void ta_conv_f(dc_vu1_ta_t *k, const uint32_t *iv, const uint32_t n, const int sum, const int lazy, const ta_lin_fn fn) {
     k->last = NULL;
     if (!sum) { k->nput = 0; k->ntri = 0; }
-    if (n >= 3 && k->ndraw == n - 2) ta_iv_seq(k, iv, n, ta_iv_fn(k));   /* no ADC from vertex 2 on: one strip */
-    else if (k->ndraw) ta_runs(k, iv, n, 2, ta_iv_fn(k));   /* (ndraw 0: every vertex from 2 on is ADC, no entry) */
+    if (n >= 3 && k->ndraw == n - 2) ta_iv_seq(k, iv, n, fn);   /* no ADC from vertex 2 on: one strip */
+    else if (k->ndraw) ta_runs(k, iv, n, 2, fn);   /* (ndraw 0: every vertex from 2 on is ADC, no entry) */
     ta_conv_tail(k, iv, n, lazy);
+}
+AI void ta_conv(dc_vu1_ta_t *k, const uint32_t *iv, const uint32_t n, const int sum, const int lazy) {
+    ta_conv_f(k, iv, n, sum, lazy, ta_iv_fn(k));
 }
 AI void ta_conv_tail(dc_vu1_ta_t *k, const uint32_t *iv, const uint32_t n, const int lazy) {   /* ntri, pre, the unsent prefix */
     k->ntri += k->ndraw;
@@ -415,22 +419,26 @@ AI void ta_conv_tail(dc_vu1_ta_t *k, const uint32_t *iv, const uint32_t n, const
 void dc_vu1n_ta_conv(dc_vu1_ta_t *k, const uint32_t *iv, const uint32_t n, const int sum) { ta_conv(k, iv, n, sum, 0); }
 /* the open fan batch (lib_emit: the clipper's polygons, DC_VU1_TA_BATCH): fb_k holds the running pool pointer and
  * sums; fb_g / fb_n the last packet (still in VU memory at the close: pieces and fans alternate two buffers) */
-static dc_vu1_ta_t fb_k __attribute__((aligned(32)));
-static const uint32_t *fb_g;
+dc_vu1_ta_t dc_vu1n_fb_k __attribute__((aligned(32)));   /* (dc_vu1.h: the fused kernels' quick test reads it) */
+#define fb_k dc_vu1n_fb_k
+const uint32_t *dc_vu1n_fb_g;         /* (dc_vu1.h dc_vu1n_fuse_end) */
+#define fb_g dc_vu1n_fb_g
 uint32_t dc_vu1n_fb_gen;            /* bumped when a batch opens: fb_k's conversion constants are new (dc_vu1.h) */
 #if DC_VU1_TA_SBATCH
 #define fb_open dc_vu1_ta_sopen
 volatile uint32_t dc_vu1_ta_sopen;
-static uint32_t fb_n;
 #else
-static uint32_t fb_n, fb_open;
+static uint32_t fb_open;
 #endif
+uint32_t dc_vu1n_fb_n;
+#define fb_n dc_vu1n_fb_n
 #if DC_VU1_TA_SBATCH
 /* The last vertex of a strip batch's last packet, for gs_pvr_vu_end (it reads ST / Q, the RGBA bytes and FOG of that
  * vertex).  fb_keep copies its 12 GIF words (packets given as GIF words); fb_keep_iv keeps a compact packet's last
  * record in fb_pv + 8 (8 words; already there when the packet's prefix was kept: pre == 2) and fb_end gives it to
  * gs_pvr_vu_end_iv (fb_g NULL). */
-static uint32_t fb_last[12] __attribute__((aligned(8)));
+uint32_t dc_vu1n_fb_last[12] __attribute__((aligned(8)));
+#define fb_last dc_vu1n_fb_last
 AI void fb_keep_iv(const dc_vu1_ta_t *k, const uint32_t *iv, const uint32_t n) {
     if (k->pre != 2) {
         const uint32_t *v = iv + 8 * (n - 1);
@@ -440,7 +448,17 @@ AI void fb_keep_iv(const dc_vu1_ta_t *k, const uint32_t *iv, const uint32_t n) {
     fb_g = NULL;
 }
 #endif
-static void ta_conv_fb(const uint32_t *iv, const uint32_t n, const int sum) { ta_conv(&fb_k, iv, n, sum, 1); }   /* the batch stays open */
+/* the batch stays open; a joined packet (sum) takes the batch's converter, asked once per batch (fb_k's tables are
+ * begin's: a function of dc_vu1n_fb_gen, bumped after a begin's packet) */
+static void ta_conv_fb(const uint32_t *iv, const uint32_t n, const int sum) {
+#if defined(DC_VU_SH4) && DC_VU1N_ASM
+    static ta_lin_fn fn; static uint32_t fgen = ~0u;
+    if (__builtin_expect((fgen != dc_vu1n_fb_gen) | !sum, 0)) { fn = ta_iv_fn(&fb_k); fgen = sum ? dc_vu1n_fb_gen : ~0u; }
+    ta_conv_f(&fb_k, iv, n, sum, 1, fn);
+#else
+    ta_conv(&fb_k, iv, n, sum, 1);
+#endif
+}
 static int fb_end(void *p) {
     (void)p; SP_T(t8);
     fb_open = 0;
@@ -480,6 +498,9 @@ static __attribute__((noinline)) void bf_note_prog(uint32_t t, uint32_t a) {   /
     bfc[j].tri += t; bfc[j].adc += a;
 }
 AI void bf_note(uint32_t t, uint32_t a) {
+#ifdef DC_NOSTATS
+    (void)t; (void)a; return;
+#endif
     DC_STAT(dc_vu1_stats.ta_tris += t; dc_vu1_stats.ta_adc += a);
     const unsigned j = bfc_j;
     if (__builtin_expect(j < bfc_n && bfc[j].s == dc_vu1_cur_prog, 1)) { bfc[j].tri += t; bfc[j].adc += a; }
@@ -488,7 +509,7 @@ AI void bf_note(uint32_t t, uint32_t a) {
 /* Fused joins (ta_iv_fuse*): the census and the xgkick / ta_direct / ta_tris / ta_adc counters of the packets joined
  * since the last flush are summed here (one program) and added at the batch's end, a program change or the report:
  * 3 loads and stores per packet instead of 12.  The counters lag by the open batch's joined packets until then. */
-static __attribute__((noinline)) void bf_flush(void) {
+__attribute__((noinline)) void bf_flush(void) {
     if (bfp.np) {
         unsigned j;
         for (j = 0; j < bfc_n && bfc[j].s != bfp.prog; j++) {}
@@ -499,10 +520,15 @@ static __attribute__((noinline)) void bf_flush(void) {
     }
     bfp.prog = dc_vu1_cur_prog;
 }
+/* the census is a report (VU1BF: dc_vu1n_bf_report): compiled out with the stats (DC_NOSTATS, dist) */
+#ifndef DC_NOSTATS
 AI void bf_join(uint32_t t, uint32_t a) {
     if (__builtin_expect(bfp.prog != dc_vu1_cur_prog, 0)) bf_flush();
     bfp.np++; bfp.tri += t; bfp.adc += a;
 }
+#else
+#define bf_join(t, a) ((void)0)
+#endif
 void dc_vu1n_bf_report(void) {
     bf_flush();
     if (!bfc_n) return;
@@ -532,14 +558,25 @@ AI void ta_scan(dc_vu1_ta_t *k, const uint32_t *g, const uint32_t n, const int i
             uint8_t *const c = (uint8_t *)(o + DC_IV_C);   /* the low bytes (little-endian: C = R | G << 8 | ...) */
             c[0] = (uint8_t)w[4]; c[1] = (uint8_t)w[5]; c[2] = (uint8_t)w[6]; c[3] = (uint8_t)av; o[DC_IV_F] = w[11];
         }
-        if (av < amin) amin = av;
+        /* one branch per vertex (flycast: a block per branch), taken only for a new extreme: amin, ndraw and the count
+         * without a branch; the first / a smaller / a larger Q > 0 sorted as before in the branch */
+        uint32_t lt = (uint32_t)(av < amin);
+        __asm__("" : "+r"(lt));
+        amin ^= (amin ^ av) & -lt;
         const float q = vu_u2f(w[2]);
-        if (q > 0.0f) {
-            if (!npos++) { qlo = qhi = q; ilo = ihi = i; }
+        uint32_t pos = (uint32_t)(q > 0.0f);
+        __asm__("" : "+r"(pos));
+        uint32_t upd = (uint32_t)(npos == 0) | (uint32_t)(q < qlo);
+        __asm__("" : "+r"(upd));
+        upd = (upd | (uint32_t)(q > qhi)) & pos;
+        __asm__("" : "+r"(upd));
+        if (__builtin_expect(upd, 0)) {
+            if (!npos) { qlo = qhi = q; ilo = ihi = i; }
             else if (q < qlo) { qlo = q; ilo = i; }
-            else if (q > qhi) { qhi = q; ihi = i; }
+            else { qhi = q; ihi = i; }
         }
-        ndraw += i >= 2 && !((w[11] >> 15) & 1);
+        npos += pos;
+        ndraw += (uint32_t)(i >= 2) & ~(w[11] >> 15) & 1u;
     }
     k->npos = npos; k->ndraw = ndraw; k->amin = amin;
     if (npos) { k->qlo = qlo; k->zlo = ta_zf(g + 12 * ilo); k->qhi = qhi; k->zhi = ta_zf(g + 12 * ihi); }
@@ -681,6 +718,7 @@ extern __typeof__(gs_pvr_vu_fuse_done) gs_pvr_vu_fuse_done __attribute__((weak))
 extern __typeof__(gs_pvr_vu_fuse2) gs_pvr_vu_fuse2 __attribute__((weak));
 extern __typeof__(gs_pvr_vu_skip) gs_pvr_vu_skip __attribute__((weak));
 extern __typeof__(gs_pvr_vu_fgen) gs_pvr_vu_fgen __attribute__((weak));
+extern __typeof__(gs_pvr_vu_froom) gs_pvr_vu_froom __attribute__((weak));   /* (read where gs_pvr_vu_fgen is) */
 /* the same join for a packet with ADC vertices (k: the scan but ndraw; gs_pvr_vu_fuse passed): fuse / fuse_done are
  * next for a packet of n vertices whose list header is in and whose chunk has room for n entries (next would neither
  * call list_ready nor grow; k->d is where the entries go and k->dend the chunk's end as begin / next / grow left it),
@@ -701,12 +739,18 @@ static __attribute__((noinline)) int ta_iv_fuse_adc(dc_vu1_ta_t *k, const uint32
  * strip run, in place), then the scan of the records after i here, the join's checks and the remaining runs. */
 uint32_t vu1n_ta_ivf_s(dc_vu1_ta_t *k, const uint32_t *v, uint32_t n, uint32_t *d);
 AI float ta_zw(uint32_t zw) { return (float)(int32_t)(((zw >> 4) & 0xFFFFFF) >> 1) * 2.0f; }   /* iv_zf of the Z word */
-static int ta_iv_fuse_fold(dc_vu1_ta_t *k, const uint32_t *tag, const uint32_t *iv, const uint32_t n, uint32_t *const d) {
+static float fold_zs[3];                                  /* ta_iv_fuse_fold: zlo / zhi when npos = 0 (k's layout) */
+AI int ta_iv_fuse_fold(dc_vu1_ta_t *k, const uint32_t *tag, const uint32_t *iv, const uint32_t n, uint32_t *const d) {
     const uint32_t r = vu1n_ta_ivf_s(k, iv, n, d);
     uint32_t zl = vu_f2u(k->zlo), zh = vu_f2u(k->zhi);    /* the Z words of the extremes so far */
     if (!(r >> 31)) {                                     /* no ADC vertex: the n entries are the strip */
         k->ndraw = n - 2;
-        if (k->npos) { k->zlo = ta_zw(zl); k->zhi = ta_zw(zh); }
+        {   /* zlo / zhi converted when npos, else into fold_zs (k's keep their values): no branch */
+            uintptr_t pm = -(uintptr_t)(k->npos != 0);
+            __asm__("" : "+r"(pm));
+            float *const zp = (float *)(((uintptr_t)&k->zlo & pm) | ((uintptr_t)fold_zs & ~pm));
+            zp[0] = ta_zw(zl); zp[2] = ta_zw(zh);         /* zlo, (qhi,) zhi */
+        }
         if (!gs_pvr_vu_fuse_done(k, n)) return 0;
         bf_join(n - 2, 0);
         k->d = d + 8 * n; k->last = d + 8 * (n - 1); k->pre = 3; k->nput += n; k->ntri += n - 2;
@@ -747,26 +791,43 @@ static int ta_iv_fuse_fold(dc_vu1_ta_t *k, const uint32_t *tag, const uint32_t *
  * when the chunk itself has the room fuse2 asks of the lists (max(need, 2 n) + 16 entries, not above the last
  * answered one: the other lists' room is as it was, this list's is the chunk's): d = k->d.  fuse2's commit of the
  * batch's entries then waits for the next call, grow or end (all commit from k->d). */
-static struct { uint32_t gen, t0, t1, t2, t3, room; } fzc = { ~0u, 0, 0, 0, 0, 0 };
+dc_vu1n_fzc_t dc_vu1n_fzc = { ~0u, 0, 0, 0, 0, 0, 0 };    /* (dc_vu1.h dc_vu1n_fzc_miss) */
+#define fzc dc_vu1n_fzc
+AI uint32_t ta_fuse_miss(const uint32_t *tag, const dc_vu1_ta_t *k, const uint32_t n) {   /* 0: the answer is k->d */
+    return dc_vu1n_fzc_miss(tag, k, n, gs_pvr_vu_fgen);
+}
+static uint32_t tif_fgen = ~0u, tif_fok;                  /* ta_iv_fuse's converter choice (dc_vu1n_fb_gen's) */
 AI uint32_t *ta_fuse_d(const uint32_t *tag, dc_vu1_ta_t *k, const uint32_t n, const uint32_t need) {
     const uint32_t room = 2 * n + 16, t0 = tag[0] & ~0x7FFFu;
-    if (__builtin_expect((gs_pvr_vu_fgen == fzc.gen) & (t0 == fzc.t0) & (tag[1] == fzc.t1) & (tag[2] == fzc.t2) & (tag[3] == fzc.t3)
-                         & (room <= fzc.room) & ((uint32_t)(k->dend - k->d) >= 8 * room), 1)) return k->d;
+    if (__builtin_expect(!ta_fuse_miss(tag, k, n), 1)) return k->d;
     uint32_t *const d = gs_pvr_vu_fuse2(tag, k, need);
-    if (d) { fzc.gen = gs_pvr_vu_fgen; fzc.t0 = t0; fzc.t1 = tag[1]; fzc.t2 = tag[2]; fzc.t3 = tag[3]; fzc.room = room; }
+    if (d) { fzc.gen = gs_pvr_vu_fgen; fzc.t0 = t0; fzc.t1 = tag[1]; fzc.t2 = tag[2]; fzc.t3 = tag[3]; fzc.room = room; fzc.froom = gs_pvr_vu_froom; }
     return d;
 }
-static int ta_iv_fuse(const uint32_t *tag, const uint32_t *iv, const uint32_t n) {
+static __attribute__((noinline)) int ta_iv_slow(const uint32_t *tag, const uint32_t *iv, const uint32_t n);
+#if defined(DC_VU1_PROF) && defined(DC_VU_SH4)
+#define FUSE_OK(n) (dc_vu1_prof_direct(n), 1)
+#else
+#define FUSE_OK(n) 1
+#endif
+/* 1 = taken: joined here, else by ta_iv_slow (every "not this way" exit goes on there: dc_vu1n_ta_iv's call is a
+ * tail call, no frame) */
+static __attribute__((noinline)) int ta_iv_fuse(const uint32_t *tag, const uint32_t *iv, const uint32_t n) {
     dc_vu1_ta_t *const k = &fb_k;
-    if (!fb_open | (k->fan != 0) | !dc_vu1_fp_same()) return 0;
-    if ((tag[0] & 0x7FFF) != n) return 0;   /* gs_pvr_vu_fuse sizes its room check by NLOOP: writes must match it */
-    uint32_t *const d = ta_fuse_d(tag, k, n, IV_ADC(iv + 16) ? 1 : n);
-    if (!d) return 0;
+    /* (one branch; NLOOP == n: gs_pvr_vu_fuse sizes its room check by NLOOP, writes must match it) */
+    uint32_t bad = !fb_open | (k->fan != 0) | ((tag[0] & 0x7FFF) != n);
+    __asm__("" : "+r"(bad));
+    bad |= !dc_vu1_fp_same();
+    __asm__("" : "+r"(bad));
+    if (bad) return ta_iv_slow(tag, iv, n);
+    uint32_t am = -IV_ADC(iv + 16);                       /* need: 1 with vertex 2 ADC, else n (no branch) */
+    __asm__("" : "+r"(am));
+    uint32_t *const d = ta_fuse_d(tag, k, n, n ^ ((n ^ 1) & am));
+    if (!d) return ta_iv_slow(tag, iv, n);
 #if defined(DC_VU_SH4) && DC_VU1N_ASM && !defined(DC_VU1N_XYCHECK)
     {   /* the converter choice is the batch's (fb_k's tables are begin's): asked once per batch */
-        static uint32_t fgen = ~0u, fok;
-        if (__builtin_expect(fgen != dc_vu1n_fb_gen, 0)) { fgen = dc_vu1n_fb_gen; fok = k->alut == k->c8 && ta_iv_fn(k) == vu1n_ta_iv_s; }
-        if (fok & !IV_ADC(iv + 16)) return ta_iv_fuse_fold(k, tag, iv, n, d);
+        if (__builtin_expect(tif_fgen != dc_vu1n_fb_gen, 0)) { tif_fgen = dc_vu1n_fb_gen; tif_fok = k->alut == k->c8 && ta_iv_fn(k) == vu1n_ta_iv_s; }
+        if (tif_fok & !IV_ADC(iv + 16)) return ta_iv_fuse_fold(k, tag, iv, n, d) ? FUSE_OK(n) : ta_iv_slow(tag, iv, n);
     }
 #endif
     uint32_t npos = 0, adc = 0, ilo = 0, ihi = 0, amin = 255; float qlo = 0.0f, qhi = 0.0f;
@@ -784,8 +845,9 @@ static int ta_iv_fuse(const uint32_t *tag, const uint32_t *iv, const uint32_t n)
     }
     k->npos = npos; k->ndraw = n - 2; k->amin = amin;
     if (npos) { k->qlo = qlo; k->zlo = iv_zf(iv + 8 * ilo); k->qhi = qhi; k->zhi = iv_zf(iv + 8 * ihi); }
-    if (__builtin_expect(adc & 0x8000, 0)) return ta_iv_fuse_adc(k, tag, iv, n);   /* ADC vertices: strip runs */
-    if (!gs_pvr_vu_fuse_done(k, n)) return 0;
+    if (__builtin_expect(adc & 0x8000, 0))                                   /* ADC vertices: strip runs */
+        return ta_iv_fuse_adc(k, tag, iv, n) ? FUSE_OK(n) : ta_iv_slow(tag, iv, n);
+    if (!gs_pvr_vu_fuse_done(k, n)) return ta_iv_slow(tag, iv, n);
     bf_join(n - 2, 0);
     ta_iv_fn(k)(k, iv, n, d);
 #if defined(DC_VU1N_XYCHECK) && defined(DC_VU_SH4) && DC_VU1N_ASM
@@ -793,8 +855,9 @@ static int ta_iv_fuse(const uint32_t *tag, const uint32_t *iv, const uint32_t n)
 #endif
     k->d = d + 8 * n; k->last = d + 8 * (n - 1); k->pre = 3; k->nput += n; k->ntri += n - 2;
     fb_keep_iv(k, iv, n);
-    return 1;
+    return FUSE_OK(n);
 }
+#undef FUSE_OK
 #endif
 #if DC_VU1_TA
 /* A packet dropped unconverted (post_drop / lib_drop: draws nothing, leaves the depth fit alone; tag: a strip's, n >= 3;
@@ -871,7 +934,8 @@ AI void ta_drop_gif(const uint32_t *tag, const dc_vq_t *o0, const uint32_t n) { 
 /* dc_vu1.h "Fused kernels".  dc_vu1n_fuse_begin: a kernel may write the entries of the packet with this tag itself,
  * joined to the open strip batch, with the assembly converter's arithmetic (vu1n_ta_iv_s: STQ mode, gs_pvr.c's colour
  * tables, the caller's FPSCR the VU mode) and gs_pvr_vu_fuse takes it: where its entries go, else NULL (one call per
- * batch for the kernel: the gs_pvr_vu_fuse call is this function's tail).  The batch's k: dc_vu1n_fuse_kp.
+ * batch for the kernel).  gs_pvr_vu_fuse(tag, k) is gs_pvr_vu_fuse2(tag, k, n): asked through ta_fuse_d as
+ * ta_iv_fuse's fold path asks it (need n: the known answer without the call while gs_pvr_vu_fgen and the tag stand).  The batch's k: dc_vu1n_fuse_kp.
  * dc_vu1n_fuse_finish: gs_pvr_vu_fuse_done (0: not joined, nothing kept), then the packet (tag at VU memory `tag`, its
  * last vertex's GIF words written) joined at d; 1 = joined. */
 #if DC_VU1_TA && DC_VU1_TA_SBATCH
@@ -879,12 +943,39 @@ dc_vu1_ta_t *const dc_vu1n_fuse_kp = &fb_k;
 #else
 dc_vu1_ta_t *const dc_vu1n_fuse_kp = 0;
 #endif
+#if DC_VU1_TA && DC_VU1_TA_SBATCH && defined(DC_VU_SH4) && DC_VU1N_ASM
+/* the converter choice is the batch's (fb_k's tables are begin's, as ta_iv_fuse): asked once per batch */
+uint32_t dc_vu1n_fb_fgen = ~0u, dc_vu1n_fb_fok;          /* (dc_vu1.h) */
+#define fb_fgen dc_vu1n_fb_fgen
+#define fb_fok dc_vu1n_fb_fok
+__attribute__((noinline)) uint32_t *dc_vu1n_fuse_begin_slow(const uint32_t *tag) {   /* dc_vu1.h */
+    dc_vu1_ta_t *const k = &fb_k;
+    uint32_t bad = (dc_vu1_ta_on == 0) | (gs_pvr_vu_fuse == 0) | (gs_pvr_vu_fuse2 == 0) | !fb_open | (k->fan != 0);
+    bad |= !dc_vu1_fp_same();
+    if (bad) return NULL;
+    if ((fb_fgen ^ dc_vu1n_fb_gen) | (fb_fok ^ 1)) {
+        fb_fgen = dc_vu1n_fb_gen; fb_fok = ta_iv_fn(k) == vu1n_ta_iv_s;
+        if (!fb_fok) return NULL;
+    }
+    const uint32_t n = tag[0] & 0x7FFF;
+    return ta_fuse_d(tag, k, n, n);
+}
+#else
+uint32_t *dc_vu1n_fuse_begin_slow(const uint32_t *tag) { (void)tag; return NULL; }
+#endif
 uint32_t *dc_vu1n_fuse_begin(const uint32_t *tag) {
 #if DC_VU1_TA && DC_VU1_TA_SBATCH && defined(DC_VU_SH4) && DC_VU1N_ASM
+    /* one branch for the checks, the cached choice and ta_fuse_d's cached room (its known answer: k->d) */
     dc_vu1_ta_t *const k = &fb_k;
-    if (!(dc_vu1_ta_on && gs_pvr_vu_fuse) | !fb_open | (k->fan != 0) | !dc_vu1_fp_same()) return NULL;
-    if (ta_iv_fn(k) != vu1n_ta_iv_s) return NULL;
-    return gs_pvr_vu_fuse(tag, k);
+    uintptr_t f = (uintptr_t)gs_pvr_vu_fuse, f2 = (uintptr_t)gs_pvr_vu_fuse2;
+    __asm__("" : "+r"(f), "+r"(f2));
+    uint32_t bad = (dc_vu1_ta_on == 0) | (uint32_t)(f == 0) | (uint32_t)(f2 == 0) | !fb_open | (k->fan != 0);
+    __asm__("" : "+r"(bad));
+    bad |= (uint32_t)!dc_vu1_fp_same() | (fb_fgen ^ dc_vu1n_fb_gen) | (fb_fok ^ 1u);
+    __asm__("" : "+r"(bad));
+    bad |= ta_fuse_miss(tag, k, tag[0] & 0x7FFF);
+    if (__builtin_expect(!bad, 1)) return k->d;
+    return dc_vu1n_fuse_begin_slow(tag);
 #else
     (void)tag;
     return NULL;
@@ -892,15 +983,7 @@ uint32_t *dc_vu1n_fuse_begin(const uint32_t *tag) {
 }
 int dc_vu1n_fuse_finish(dc_vu1_ta_t *k, uint32_t *d, const uint32_t *tag, uint32_t n) {
 #if DC_VU1_TA && DC_VU1_TA_SBATCH
-    if (!gs_pvr_vu_fuse_done(k, n)) return 0;
-    bf_note(n - 2, 0);
-    k->d = d + 8 * n; k->last = d + 8 * (n - 1); k->pre = 3; k->nput += n; k->ntri += n - 2;
-    fb_keep(tag + 4, n);
-    DC_STAT(dc_vu1_stats.xgkick++; dc_vu1_stats.ta_direct++);
-#if defined(DC_VU1_PROF) && defined(DC_VU_SH4)
-    dc_vu1_prof_direct(n);
-#endif
-    return 1;
+    return dc_vu1n_fuse_end(k, d, tag, n);   /* (census summed to the batch's end, as ta_iv_fuse; fb_keep) */
 #else
     (void)k; (void)d; (void)tag; (void)n;
     return 0;
@@ -929,17 +1012,27 @@ void (*dc_vu1n_ta_cap)(const uint32_t *tag, const uint32_t *iv, uint32_t n);
 #endif
 int dc_vu1n_ta_iv(dc_vu1_t *v, uint32_t tagqw, const uint32_t *iv, uint32_t n) {
 #if DC_VU1_TA
-    if (!((dc_vu1_ta_on != 0) & (gs_pvr_vu_begin != 0))) return 0;     /* (one branch) */
+    /* one branch on the usual path (a weak symbol's test, or a boolean & feeding a branch, is a branch else) */
+    uintptr_t b = (uintptr_t)gs_pvr_vu_begin;
+    __asm__("" : "+r"(b));
+    uint32_t on = (uint32_t)(dc_vu1_ta_on != 0) & (uint32_t)(b != 0);
+#if DC_VU1_TA_SBATCH
+    uintptr_t f2 = (uintptr_t)gs_pvr_vu_fuse2;
+    __asm__("" : "+r"(f2));
+    uint32_t fu = on & (uint32_t)(f2 != 0);
+    __asm__("" : "+r"(on), "+r"(fu));
+    if (__builtin_expect(fu, 1)) {
+#ifdef DC_VU1N_TA_CAP
+        if (dc_vu1n_ta_cap) dc_vu1n_ta_cap(v->mem[tagqw].u, iv, n);
+#endif
+        return ta_iv_fuse(v->mem[tagqw].u, iv, n);         /* (counted by bf_join; not joined: ta_iv_slow) */
+    }
+#else
+    __asm__("" : "+r"(on));
+#endif
+    if (!on) return 0;
 #ifdef DC_VU1N_TA_CAP
     if (dc_vu1n_ta_cap) dc_vu1n_ta_cap(v->mem[tagqw].u, iv, n);
-#endif
-#if DC_VU1_TA_SBATCH
-    if (gs_pvr_vu_fuse2 && ta_iv_fuse(v->mem[tagqw].u, iv, n)) {   /* (counted by bf_join) */
-#if defined(DC_VU1_PROF) && defined(DC_VU_SH4)
-        dc_vu1_prof_direct(n);
-#endif
-        return 1;
-    }
 #endif
     return ta_iv_slow(v->mem[tagqw].u, iv, n);
 #else
@@ -1783,21 +1876,25 @@ AI void lib_pend(dc_vu1_t *v, lib_t *L, const uint32_t pt, const uint32_t t0, co
  * A cached copy from the last successful query only pre-selects: a batch is dropped only after a fresh query (the state,
  * the target, its scene, the fit as they are now) agrees; the copy is asked again after 256 uses (a target change
  * could leave it never pre-selecting).  Unknown (dirty state, off-target, no open scene): asked again after 16 batches. */
-static struct { float r[6]; uint32_t ok, wait; } wc;
+static struct { float r[6]; uint32_t ok, wait; int32_t ri[4]; } wc;   /* ri: xy_out_iv's x0 x1 y0 y1 of r */
 static int win_now(const uint32_t *tag, vwin_t *q) {          /* a fresh query (refreshes the cache) */
     q->tag = tag;
     if (!gs_pvr_vu_window || !dc_vu1_caller_fp(win_fn, q)) return 0;
     for (int k = 0; k < 6; k++) wc.r[k] = q->r[k];
+    for (int k = 0; k < 4; k++) wc.ri[k] = (int32_t)(wc.r[k] * 16.0f);
     wc.ok = 256;
     return 1;
 }
-AI const float *win_pre(const uint32_t *tag) {                 /* the cached window, NULL = none yet */
-    if (__builtin_expect(wc.ok, 1)) { wc.ok--; return wc.r; }
+static __attribute__((noinline)) const float *win_pre_ask(const uint32_t *tag) {   /* win_pre with the cached copy used up */
     if (wc.wait) { wc.wait--; return NULL; }
     vwin_t q;
     if (win_now(tag, &q)) return wc.r;
     wc.wait = 16;
     return NULL;
+}
+AI const float *win_pre(const uint32_t *tag) {                 /* the cached window, NULL = none yet */
+    if (__builtin_expect(wc.ok, 1)) { wc.ok--; return wc.r; }
+    return win_pre_ask(tag);
 }
 /* The library's output for a batch (relaxed: the clipper cuts only w, vi7 = 16; near_fast / lib_clip): front vertices
  * as pass 2 wrote them (XYZF2), near-plane vertices at clip_lerp * (1 / VF16.w) + VF27 (c_near_isect, near_fast), the
@@ -2335,10 +2432,13 @@ AI int batch_k(dc_vu1_t *v, uint32_t pc, const uint32_t first, const uint32_t co
         /* the GIF words gs_pvr reads (begin's off-target answer, end, fb_keep: the last vertex); the whole packet first
          * when dc_vu1n_ta_iv cannot take it (n < 3, a fan tag: ta_direct on the GIF words as before) or it covers a
          * cached constant (later batches read the program's stores there) */
-        const int full = (n < 3) | (((S[1].u[1] >> 15) & 7) == 5) | kc_hit(top + 112, top + 112 + 3 * n);
-        if (full) bk_gif(o0, iv, in, 0, n, fl); else bk_gif1(o0, iv, in, n - 1, fl);
-        if (rx_on(m) ? !(full ? kick_ta(v, top + 112, n) : dc_vu1n_ta_iv(v, top + 112, iv, n)) : 1) {   /* relaxed:
-                                                                  * the TA first (x / y may be beyond) */
+        uint32_t full = (n < 3) | (((S[1].u[1] >> 15) & 7) == 5) | (uint32_t)kc_hit(top + 112, top + 112 + 3 * n);
+        __asm__("" : "+r"(full));
+        if (__builtin_expect(full, 0)) bk_gif(o0, iv, in, 0, n, fl); else bk_gif1(o0, iv, in, n - 1, fl);
+        uint32_t rt = (uint32_t)rx_on(m) & !full;                /* (read after the GIF words: they may cover m[220] / m[221]) */
+        __asm__("" : "+r"(rt));
+        if (__builtin_expect(rt, 1) ? !dc_vu1n_ta_iv(v, top + 112, iv, n)
+            : (rx_on(m) ? !kick_ta(v, top + 112, n) : 1)) {      /* relaxed: the TA first (x / y may be beyond) */
             if (!xy_in_iv(iv, n, K)) { lg = 2; goto lib; }        /* not taken: beyond the guard band -> the library */
             if (full) kick(v, top + 112, n);                      /* inside: as kick (XGKICK when not taken) */
             else if (!dc_vu1n_ta_iv(v, top + 112, iv, n)) {
@@ -2353,7 +2453,7 @@ AI int batch_k(dc_vu1_t *v, uint32_t pc, const uint32_t first, const uint32_t co
     kick(v, top + 112, n);
 #endif
     SP_ACC(4, t4); SP_T(t9);
-    if (kc_hit(top + 112, top + 112 + 3 * n)) dc_vu1_kgen++;     /* the packet overwrote a cached constant qword */
+    dc_vu1_kgen += (uint32_t)kc_hit(top + 112, top + 112 + 3 * n);   /* the packet overwrote a cached constant qword */
     /* registers the program leaves that later runs read */
     {   /* (as words: one base register per group, no float address arithmetic) */
         const u32a *const k = (const u32a *)K;
@@ -2459,31 +2559,112 @@ AI int q_in_iv(const uint32_t *iv, const uint32_t n, const float *r) {
     return 1;
 }
 #endif
-/* post_drop on records (complete: the last two vertices' colours are read), tag at TOP+112 */
-int dc_vu1n_sd_drop_iv(dc_vu1_t *v, uint32_t top, const uint32_t *iv, uint32_t n) {
+/* dc_vu1.h dc_vu1n_sd_drop_ta_iv: post_drop on records (complete: the last two vertices' colours are read), tag at
+ * TOP+112; not dropped, dc_vu1n_ta_iv on the packet */
 #if DC_VU1_TA
-    if (!sd_drop_iv_test(v, top, iv, n)) return 0;
-    ta_drop(v->mem[top + 112].u, iv + 8 * (n - 2), n);
-    return 1;
-#else
-    (void)v; (void)top; (void)iv; (void)n; return 0;
-#endif
+/* sd_drop_iv_test in parts: the entry checks, the cached window and a test that rejects most batches (dc_vu1n_sd_drop_ta_iv:
+ * no call on that path, dc_vu1n_ta_iv its tail call), then the rest out of line */
+AI int sd_drop_iv_ok(const dc_vq_t *m, const uint32_t top, const uint32_t n) {   /* (one branch) */
+    uint32_t ok = (n >= 3) & (uint32_t)rx_on(m);
+    __asm__("" : "+r"(ok));
+    return ok & !kc_hit(top + 112, top + 112 + 3 * n);
 }
-#if DC_VU1_TA
-static int sd_drop_iv_test(dc_vu1_t *v, uint32_t top, const uint32_t *iv, uint32_t n) {   /* the rule alone */
-    dc_vq_t *const m = v->mem;
-    const uint32_t *const tag = m[top + 112].u;
-    if (!(n >= 3 && rx_on(m) && !kc_hit(top + 112, top + 112 + 3 * n))) return 0;
-    const float *r = win_pre(tag);
-    if (!(r && (xy_out_iv(iv, n, r) || all_adc_iv(iv, n)))) return 0;
+AI int sd_drop_iv_xy(const uint32_t *iv) {
+    /* xy_out_iv's mask over vertices 0 and 1 and all_adc_iv's vertex 2 (n >= 3), no branch: 0 = neither test passes
+     * (win_pre's r is wc.r: wc.ri are its x0 x1 y0 y1) */
+    const int32_t *const ri = wc.ri;
+    const int32_t X0 = (int32_t)iv[DC_IV_X], Y0 = (int32_t)iv[DC_IV_Y], X1 = (int32_t)iv[8 + DC_IV_X], Y1 = (int32_t)iv[8 + DC_IV_Y];
+    uint32_t a = (uint32_t)(X0 < ri[0]) | (uint32_t)(X0 > ri[1]) << 1 | (uint32_t)(Y0 < ri[2]) << 2 | (uint32_t)(Y0 > ri[3]) << 3;
+    __asm__("" : "+r"(a));
+    a &= (uint32_t)(X1 < ri[0]) | (uint32_t)(X1 > ri[1]) << 1 | (uint32_t)(Y1 < ri[2]) << 2 | (uint32_t)(Y1 > ri[3]) << 3;
+    __asm__("" : "+r"(a));
+    return (a | (iv[16 + DC_IV_F] & 0x8000)) != 0;
+}
+static __attribute__((noinline)) int sd_drop_iv_rest(dc_vu1_t *v, uint32_t top, const uint32_t *iv, uint32_t n) {   /* after win_pre (r = wc.r) */
+    const float *const r = wc.r;
+    if (!(xy_out_iv(iv, n, r) || all_adc_iv(iv, n))) return 0;
     vwin_t w;
-    if (!win_now(tag, &w)) return 0;
+    if (!win_now(v->mem[top + 112].u, &w)) return 0;
     const int xo = xy_out_iv(iv, n, w.r), bf = !xo && all_adc_iv(iv, n);
     if (!((xo || bf) && q_in_iv(iv, n, w.r))) return 0;
     if (xo) dc_vu1_stats.native_cull++; else { dc_vu1_stats.cull_bf++; dc_vu1_stats.cull_bf_tris += n - 2; }
     return 1;
 }
+static int sd_drop_iv_test(dc_vu1_t *v, uint32_t top, const uint32_t *iv, uint32_t n) {   /* the rule alone */
+    return sd_drop_iv_ok(v->mem, top, n) && win_pre(v->mem[top + 112].u) && sd_drop_iv_xy(iv) && sd_drop_iv_rest(v, top, iv, n);
+}
+/* (4 arguments: in registers, so the calls below are tail calls) */
+static __attribute__((noinline)) int sd_drop_iv_tail(dc_vu1_t *v, uint32_t top, const uint32_t *iv, uint32_t n) {
+    if (!sd_drop_iv_rest(v, top, iv, n)) return dc_vu1n_ta_iv(v, top + 112, iv, n);
+    ta_drop(v->mem[top + 112].u, iv + 8 * (n - 2), n);
+    return 3;
+}
+static __attribute__((noinline)) int sd_drop_iv_ask(dc_vu1_t *v, uint32_t top, const uint32_t *iv, uint32_t n) {   /* win_pre without a cached copy */
+    if (!(win_pre_ask(v->mem[top + 112].u) && sd_drop_iv_xy(iv))) return dc_vu1n_ta_iv(v, top + 112, iv, n);
+    return sd_drop_iv_tail(v, top, iv, n);
+}
 #endif
+#if DC_VU1_TA && DC_VU1_TA_SBATCH && defined(DC_VU_SH4) && DC_VU1N_ASM && !defined(DC_VU1N_XYCHECK)
+/* dc_vu1n_ta_iv's usual answer in this frame: ta_iv_fuse's fold path when nothing is left to decide on the way (the
+ * fused join on, the strip batch open and no fan, the caller's FPSCR the VU mode, the batch's converter the ivf_s one,
+ * vertex 2 drawn, ta_fuse_d's cached room): the same calls and writes (capture, fold, its fallback); the caller
+ * (dc_vu1n_sd_drop_ta_iv) knows the direct TA path on (rx_on) and NLOOP n.  ta_fuse_d's cache missed and all else
+ * standing: ta_iv_fuse's own way from there (its tests passed: fuse2, then the fold or ta_iv_slow); anything else
+ * dc_vu1n_ta_iv from the start (nothing changed) */
+AI int ta_iv_go(dc_vu1_t *v, const uint32_t tagqw, const uint32_t *iv, const uint32_t n) {
+    dc_vu1_ta_t *const k = &fb_k;
+    const uint32_t *const tag = v->mem[tagqw].u;
+    uintptr_t f2 = (uintptr_t)gs_pvr_vu_fuse2;
+    __asm__("" : "+r"(f2));
+    uint32_t b1 = (uint32_t)(f2 == 0) | (uint32_t)!fb_open | (uint32_t)(k->fan != 0) | (uint32_t)!dc_vu1_fp_same();
+    __asm__("" : "+r"(b1));
+    b1 |= IV_ADC(iv + 16) | (tif_fgen ^ dc_vu1n_fb_gen) | (tif_fok ^ 1u);
+    __asm__("" : "+r"(b1));
+    const uint32_t bad = b1 | ta_fuse_miss(tag, k, n);
+    uint32_t *d = k->d;
+    if (__builtin_expect(bad, 0)) {
+        if (b1) return dc_vu1n_ta_iv(v, tagqw, iv, n);
+#ifdef DC_VU1N_TA_CAP
+        if (dc_vu1n_ta_cap) dc_vu1n_ta_cap(tag, iv, n);
+#endif
+        if (!(d = ta_fuse_d(tag, k, n, n))) return ta_iv_slow(tag, iv, n);
+    } else {
+#ifdef DC_VU1N_TA_CAP
+        if (dc_vu1n_ta_cap) dc_vu1n_ta_cap(tag, iv, n);
+#endif
+    }
+    if (__builtin_expect(ta_iv_fuse_fold(k, tag, iv, n, d), 1)) {
+#if defined(DC_VU1_PROF) && defined(DC_VU_SH4)
+        dc_vu1_prof_direct(n);
+#endif
+        return 1;
+    }
+    return ta_iv_slow(tag, iv, n);
+}
+#else
+#define ta_iv_go dc_vu1n_ta_iv
+#endif
+/* (the callers, dc_sd.c sd_prelit / sd_fast, checked n >= 3, NLOOP n of the tag they wrote at TOP+112 and no cached
+ * constant in [TOP+112, TOP+112+3n]: of sd_drop_iv_ok only rx_on is left, read after their writes) */
+int dc_vu1n_sd_drop_ta_iv(dc_vu1_t *v, uint32_t top, const uint32_t *iv, uint32_t n) {
+#if DC_VU1_TA
+    /* one branch for the pretest: the direct TA path off (no drop test, wc.ok kept, dc_vu1n_ta_iv), or the cached
+     * window and neither test passing (wc.ri read whatever wc.ok: only used when it is not 0) */
+    const uint32_t ok = (uint32_t)rx_on(v->mem), w = wc.ok;
+    uint32_t x = (ok ^ 1u) | (uint32_t)(w == 0) | (uint32_t)sd_drop_iv_xy(iv);
+    __asm__("" : "+r"(x));
+    if (__builtin_expect(x, 0)) {
+        if (!ok) return dc_vu1n_ta_iv(v, top + 112, iv, n);
+        if (!w) return sd_drop_iv_ask(v, top, iv, n);
+        wc.ok = w - 1;
+        return sd_drop_iv_tail(v, top, iv, n);
+    }
+    wc.ok = w - 1;
+    return ta_iv_go(v, top + 112, iv, n);                 /* (one call site: the fold inline once) */
+#else
+    (void)v; (void)top; (void)iv; (void)n; return 0;
+#endif
+}
 int dc_vu1n_sd_libcull(dc_vu1_t *v, uint32_t top, const float (*cq)[4], const uint32_t *oc, uint32_t n, uint32_t front,
                        float f16w, const float *K) {          /* lib_cull on the packet at TOP+112 */
 #if DC_VU1_TA

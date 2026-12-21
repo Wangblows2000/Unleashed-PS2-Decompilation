@@ -115,6 +115,15 @@ def pmf_pass(tu, raw, in_file, edits, src):
                 edits.append((ch[0].extent.start.offset, ch[0].extent.start.offset, '(&('))
                 edits.append((op[0].extent.start.offset, op[0].extent.end.offset, '))->*'))
 
+def rtti_name(va):
+    """class name in the MW RTTI record of the original vtable at va (word 0 -> {name string, ...}), non-alphanumeric
+    runs as `_` (`boost::detail::sp_counted_impl_p<Message::MsgHitGrindPath>` -> the decomp spelling), or None"""
+    r = slus_word(va); p = slus_word(r) if r is not None else None
+    if p is None or not 0x00600000 <= p < 0x009A6980: return None
+    o = p - 0x000D0000 + 0x200; b = _SLUS[0][o:o + 256].split(b'\0')[0]
+    if not b or any(x < 0x20 or x > 0x7E for x in b): return None
+    return re.sub(r'[^0-9A-Za-z]+', '_', b.decode()).strip('_')
+
 _SLUS = []
 def slus_word(a):
     """word at original address a of SLUS_218.46 (main ELF image), None outside it / without the file"""
@@ -146,6 +155,39 @@ def main():
     def methods(c): return [m for m in c.get_children() if m.kind in (K.CXX_METHOD, K.DESTRUCTOR) and m.is_virtual_method()]
     def bases(c): return [b.type.get_declaration() for b in c.get_children() if b.kind == K.CXX_BASE_SPECIFIER]
     def sig(m): return (m.spelling, m.type.spelling) if m.kind != K.DESTRUCTOR else ('~', '')
+    def vt_of(c):
+        """original vtable of the class this declaration stands for, or None. The mw_vtables row of its name (or of a
+        `CC_` stand-in's name) counts only when the original's RTTI names that class: the name of a decomp class is
+        per unit (`V` is CVector in one unit and another class elsewhere: 18 false layout reports without this)."""
+        n = c.spelling
+        for nm in (n, n[3:] if n.startswith('CC_') else None):
+            if not nm or f'__vt__{len(nm)}{nm}' not in vt: continue
+            va = vt[f'__vt__{len(nm)}{nm}']
+            if re.fullmatch(r'C_([0-9A-F]{8})', nm) and int(nm[2:], 16) == va: return va
+            if rtti_name(va) == re.sub(r'[^0-9A-Za-z]+', '_', nm).strip('_'): return va
+        return None
+    real_cache = {}; vt_addrs = sorted(set(vt.values()))
+    def vt_real(va):
+        """original vtable at va -> (words through the last non-zero slot, words incl. trailing zero slots, embedded
+        header words) or None. Slots: code pointers (main text, overlay regions) or 0 (pure virtual); an embedded
+        header is {the same RTTI, negative offset}."""
+        if va in real_cache: return real_cache[va]
+        r0 = slus_word(va); out = None
+        nxt = min((x for x in vt_addrs if x > va), default=1 << 32)   # the next known vtable starts there at the latest
+        if r0 is not None and 0x006FF200 <= r0 < 0x009A6980:
+            i = 2; last = 2; heads = set()
+            while va + 4 * i < nxt:
+                w = slus_word(va + 4 * i)
+                if w is None: break
+                a = slus_word(va + 4 * i + 4)
+                if w == r0 and a is not None and a >= 0xFFFFF000 and not a & 3: heads.add(i); i += 2; last = i; continue
+                if w == 0: i += 1; continue
+                if (0x000D0000 <= w < 0x006FF200 or 0x0077C000 <= w < 0x0077D600 or 0x0083A000 <= w < 0x00849AF0   # code + islands
+                        or 0x008CEA00 <= w < 0x009A6980): i += 1; last = i; continue                                # overlays
+                break
+            out = (last, i, heads)
+        real_cache[va] = out
+        return out
     def info(c):
         c = c.get_definition() or c
         u = c.get_usr()
@@ -165,18 +207,19 @@ def main():
         # MWCC's constructors / destructors store, word index of {rtti, -offset, slots...}). The primary base's
         # embedded vtables stay at their words (its whole vtable is the prefix); a further polymorphic base B adds its
         # own at the current size, followed by B's embedded ones (TResult: CMessageActor at word 12 = 0x8546D0+0x30).
-        pb = None; emb = []
+        pb = None; emb = []; blocks = []   # blocks: (base, first word, declared words) of each polymorphic base
         for b in bases(c):
             if info(b)['slots'] is None: continue
-            if pb is None: pb = b; emb += [([b] + ch, k) for ch, k in info(b)['emb']]
+            if pb is None: pb = b; emb += [([b] + ch, k) for ch, k in info(b)['emb']]; blocks.append((b, 0, info(b)['size']))
             else:
                 emb += [([b], size)] + [([b] + ch, size + k) for ch, k in info(b)['emb']]
+                blocks.append((b, size, info(b)['size']))
                 size += info(b)['size']
         own = methods(c)
         for m in own:
             if sig(m) not in slots: slots.append(sig(m)); words.append(size); size += 1
         d = {'cursor': c, 'slots': slots if (own or poly_base) else None, 'root': bool(own) and not poly_base,
-             'vproot': None, 'words': words, 'size': size, 'emb': emb}
+             'vproot': None, 'words': words, 'size': size, 'emb': emb, 'blocks': blocks}
         if d['slots'] is not None:
             d['vproot'] = c.type.spelling if d['root'] else info(pb)['vproot']
         d['vp'] = 'this->__mwvp' if d['root'] or not d['vproot'] else f"this->{d['vproot']}::__mwvp"
@@ -224,6 +267,54 @@ def main():
     # GCC no longer does, so emit the stores with the original addresses (tools/mw_vtables.py). Each embedded vtable is
     # checked in the original image: word k = the class's RTTI word, word k+1 = -(subobject offset) < 0. A stand-in
     # base declaring fewer virtuals than the real class shifts k: that store is not emitted and reported.
+    # Redeclared classes: every decomp unit declares its own copy of each class (stand-ins such as CC_CMessageActor for
+    # CMessageActor, often with fewer virtuals than the original: TResult / MAutoSave declare 1, CMessageActor 0x84AF40
+    # has dtor + 4). A matched unit still computes the original offsets for every use it makes (MW compiled the same
+    # declarations to the original code, and mwabi reproduces MW's layout rules), so a short declaration is harmless
+    # where the unit does not use the shifted words; a non-matching unit or a layout-rule error is not. Check every use
+    # (call, delete, explicit destructor) against the original vtable of the class it stands for (identity: mw_vtables
+    # row of its name or of a `CC_` stand-in's name, confirmed by the original's RTTI name): the word must be a slot of
+    # that vtable (not past its end, not on an embedded {rtti, -offset} header) and must not lie after a declared block
+    # whose size differs from the original's (a short base shifts every later word: TResult::w0 is word 15 as declared,
+    # 19 in 0x8546D0). Otherwise VTABLE_LAYOUT_MISMATCH: gamelink fails the unit -> bin2asm (the original code). Layouts
+    # that differ from the original are listed (VTABLE_LAYOUT_DECL, audit only).
+    trust_cache = {}
+    def layout_decl(c):
+        """-> (first declared word that departs from the original, reason) of class c, or (inf, '') (audit listing)"""
+        c = c.get_definition() or c
+        u = c.get_usr()
+        if u in trust_cache: return trust_cache[u]
+        trust_cache[u] = (1 << 30, '')   # recursion guard
+        d = info(c); T = (1 << 30, '')
+        if d['slots'] is None: return T
+        va = vt_of(c); rc = vt_real(va) if va is not None else None
+        for i, (b, k, sz) in enumerate(d['blocks']):
+            tb = layout_decl(b)
+            if tb[0] < sz: T = min(T, (k + tb[0], tb[1]))
+            if rc is not None and i > 0 and k not in rc[2]:
+                T = min(T, (k, f'no embedded vtable of {b.spelling} at word {k} of 0x{va:08X}'))
+            vb = vt_of(b); rb = vt_real(vb) if vb is not None else None
+            if rb is not None and not rb[0] <= sz <= rb[1]:
+                T = min(T, (k + min(sz, rb[0]), f'base {b.spelling} declares {sz} vtable words, original 0x{vb:08X} has {rb[0]}'
+                                                   + (f'-{rb[1]}' if rb[1] != rb[0] else '')))
+        if rc is not None and d['size'] > rc[1]:
+            T = min(T, (rc[1], f'{c.spelling} declares {d["size"]} vtable words, original 0x{va:08X} has {rc[1]}'))
+        trust_cache[u] = T
+        return T
+    def check_word(cls, w, use, where):
+        va = vt_of(cls); rc = vt_real(va) if va is not None else None
+        t = layout_decl(cls)
+        if rc is not None and (w >= rc[1] or w in rc[2] or w - 1 in rc[2]):
+            what = (f'past the end of the original 0x{va:08X} ({rc[0]}{"" if rc[0] == rc[1] else "-" + str(rc[1])} words)'
+                    if w >= rc[1] else f'an embedded vtable header of the original 0x{va:08X}')
+        elif w >= t[0]: what = f'shifted (words {t[0]}+ untrusted: {t[1]})'
+        else: return
+        print(f'mwabi: VTABLE_LAYOUT_MISMATCH {cls.spelling} word {w} ({use}) at {where}: {what}', file=sys.stderr)
+    for c in tu.cursor.walk_preorder():   # audit listing: every declared layout that departs from the original
+        if c.kind in (K.CLASS_DECL, K.STRUCT_DECL) and c.is_definition() and in_file(c) and info(c)['slots'] is not None:
+            t = layout_decl(c)
+            if t[0] < info(c)['size']:
+                print(f'mwabi: VTABLE_LAYOUT_DECL {c.spelling} words {t[0]}-{info(c)["size"]} untrusted at {src}:{c.location.line}: {t[1]}', file=sys.stderr)
     def vt_stores(cls, d, va, where, what):
         out = [f'{d["vp"]} = (void*)0x{va:08X}u; ']
         for ch, k in d['emb']:
@@ -260,6 +351,9 @@ def main():
             if any(t.spelling == '::' for t in toks): continue   # qualified: non-virtual call in MWCC too
             name = [t for t in toks if t.spelling == c.referenced.spelling][-1]
             edits.append((name.extent.start.offset, name.extent.end.offset, '__mw_' + name.spelling))
+            dc = c.referenced.semantic_parent; dd = info(dc)
+            if dd['slots'] is not None and sig(c.referenced) in dd['slots']:
+                check_word(dc, dd['words'][dd['slots'].index(sig(c.referenced))], f'call {c.referenced.spelling}', f'{src}:{c.location.line}')
     # Implicit constructors: a (formerly) polymorphic class without a user-declared constructor, default-constructed here
     # (`new X()`, `X x;`, `new X[n]`, or as a base / member of such a construction or of a constructor defined here).
     # MWCC's implicit constructor stores the class's vtable; after rewrite 1 the class is a plain struct, so GCC left
@@ -334,6 +428,7 @@ def main():
         d = info(decl)
         if not d['slots'] or ('~', '') not in d['slots']: continue
         n = d['slots'].index(('~', ''))
+        check_word(decl, d['words'][n], 'delete', f'{src}:{c.location.line}')
         e = raw[ch[0].extent.start.offset:ch[0].extent.end.offset].decode()
         edits.append((c.extent.start.offset, c.extent.end.offset,
                       f'({{ auto __dp = ({e}); if (__dp) {{ void *__f = ((void **)__dp->__mwvp)[{d["words"][n]}]; '
@@ -350,6 +445,7 @@ def main():
         d = info(c.referenced.semantic_parent)
         if not d['slots'] or ('~', '') not in d['slots']: continue
         n = d['slots'].index(('~', ''))
+        check_word(c.referenced.semantic_parent, d['words'][n], 'explicit destructor', f'{src}:{c.location.line}')
         base = list(ch[0].get_children())
         if not base: continue
         bt = raw[base[0].extent.start.offset:base[0].extent.end.offset].decode()

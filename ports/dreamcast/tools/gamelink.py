@@ -437,7 +437,7 @@ def addr_of(sym, names):
 PMF_RE = re.compile(r'\w\s*::\s*\*')   # pointer-to-member declarator -> mwabi (MW 12-byte pmf layout)
 
 # Build-stage accounting (summary at the end of report.txt): per-tool subprocess count and wall time, cache hits.
-import time, threading, collections
+import time, threading, collections, json
 STAT = collections.defaultdict(lambda: [0, 0.0]); STAT_LOCK = threading.Lock(); T_START = time.time()
 _run = subprocess.run
 def _timed_run(cmd, *a, **k):
@@ -692,6 +692,7 @@ def vt_slice_changed(path, out):
     kf = out + '.vtkey'; km = mtime(kf); vm = mtime(content_stamp('vtcsv', [VTCSV]), True)   # CSV content, not its mtime
     if vm is None or (km is not None and km >= vm): return None
     idx = vt_index(); ids = set(_IDENT.findall(open(path, errors='replace').read()))
+    ids |= {i[3:] for i in ids if i.startswith('CC_')}   # stand-in CC_X: mwabi checks its uses against X's row
     key = __import__('hashlib').sha1('\n'.join(sorted(r for n in ids & idx.keys() for r in idx[n])).encode()).hexdigest()
     old = open(kf).read() if km is not None else None
     om = mtime(out)
@@ -849,8 +850,8 @@ def compile_one(path, inst, addr=None):
         if old == key:
             st0 = os.stat(obj); os.utime(obj); nm_carry(obj, st0)   # same bytes: the nm cache entry stays valid
             o2_mark(obj, o2); stat_add('cache: content key unchanged'); return obj, None
-        if ocache_get(key, obj):   # these exact inputs were compiled before (flag / plugin / header revert)
-            if os.path.exists(obj + '.uninit'): os.remove(obj + '.uninit')   # belonged to the previous content
+        if ocache_get(key, obj):   # these exact inputs were compiled before (flag / plugin / header revert); restores reports
+            if os.path.exists(obj + '.layout') and os.path.getsize(obj + '.layout'): print(open(obj + '.layout').read(), end='', flush=True)
             open(obj + '.key', 'w').write(key); o2_mark(obj, o2); stat_add('cache: object store hit'); return obj, None
         fail = obj + '.fail'   # deterministic error for exactly these inputs: not recompiled on every run
         if os.path.exists(fail) and open(fail).read().split('\n', 1)[0] == key:
@@ -865,6 +866,7 @@ def compile_one(path, inst, addr=None):
         if lw or os.path.exists(obj + '.layout'): open(obj + '.layout', 'w').write(''.join(l + '\n' for l in lw))
         un = [l for l in r.stderr.splitlines() if l.startswith('mwret-uninit:')]   # uninitialised locals (tools/audit/mwsem.py uninit)
         if un or os.path.exists(obj + '.uninit'): open(obj + '.uninit', 'w').write(''.join(l + '\n' for l in un))
+        if os.path.exists(obj + '.noside'): os.remove(obj + '.noside')   # reports are current again
         # decomp files may each define the game's operator new/delete (identical bodies): keep one
         # D_XXXXXXXX storage lives in the mapped PS2 data window (syms.ld absolute symbols win over weak defs)
         # one listing for both uses below (defined = 3 fields, as --defined-only): the objcopy in between only weakens
@@ -996,13 +998,16 @@ def mwabi_bad(out):
     of a polymorphic class without its MW vtable address (mw_vtables.csv row), or an embedded MI vtable that does not
     check out in the original image (stand-in base with too few virtuals). The object would construct with the base
     class's vptr (F1-grindpath 0x232960: abstract sp_counted_base dispose slot 0 -> exit at the first grind rail).
+    Also any virtual call / delete / explicit destructor through a vtable word that a redeclared base class shifted
+    away from the original (VTABLE_LAYOUT_MISMATCH: mwabi check_word()).
     -> error text (the unit fails: one-function units are translated from the binary instead), or None.
     Destructor-only diagnostics, and implicit constructors of classes constructed here only as a base subobject (the
     derived constructor stores its own vptr: Bv under SquirrelObject), do not fail the unit."""
     try: d = open(out + '.diag').read().splitlines()
     except OSError: return None
-    bad = [l for l in d if l.startswith(('mwabi: NO_VTABLE_ADDR', 'mwabi: MI_VTABLE_MISMATCH')) and re.search(r'\((?:implicit )?constructor\)', l)]
-    return f'{bad[0][7:].split(" at ")[0]} ({len(bad)} constructor vptr store(s) missing)' if bad else None
+    bad = [l for l in d if (l.startswith(('mwabi: NO_VTABLE_ADDR', 'mwabi: MI_VTABLE_MISMATCH')) and re.search(r'\((?:implicit )?constructor\)', l))
+           or l.startswith('mwabi: VTABLE_LAYOUT_MISMATCH')]
+    return f'{bad[0][7:].split(" at ")[0]} ({len(bad)} vtable store(s) / slot call(s) not where the original has them)' if bad else None
 def mwabi_key(path, defs):
     """Content key of a mwabi output: source bytes, mwabi.py, the arguments (tree-relative). The vtable rows have their
     own per-unit key (vt_slice_changed)."""
@@ -1057,12 +1062,27 @@ def ocache_get(key, obj):
     os.replace(obj + '.tmp', obj)
     try: os.utime(c)
     except OSError: pass
+    # compile reports kept beside the object (<obj>.uninit, <obj>.layout: audits read them per object). A store hit
+    # restores them from <key>.o.side (JSON: suffix -> text, {} = no reports); an entry stored before side files, or
+    # whose side file was pruned, leaves <obj>.noside so the audits count the unit as not covered.
+    try:
+        side = json.load(open(c + '.side')); os.utime(c + '.side')
+    except (OSError, ValueError): side = None
+    for suf in OBJ_SIDE:
+        if side and suf in side: put_text(obj + suf, side[suf])
+        elif os.path.exists(obj + suf): os.remove(obj + suf)
+    if side is None: open(obj + '.noside', 'w').close(); stat_add('object store: hit without reports')
+    elif os.path.exists(obj + '.noside'): os.remove(obj + '.noside')
     return True
+OBJ_SIDE = ('.uninit', '.layout')   # per-object compile reports (mwret plugin): stored with the object
 def ocache_put(key, obj):
     if not OCACHE_MB: return
     import shutil
     c = os.path.join(OCACHE, key[:2], key + '.o'); os.makedirs(os.path.dirname(c), exist_ok=True)
-    t = f'{c}.{os.getpid()}.{threading.get_ident()}.tmp'; shutil.copyfile(obj, t); os.replace(t, c); stat_add('object store: stored')
+    side = {suf: open(obj + suf).read() for suf in OBJ_SIDE if os.path.exists(obj + suf) and os.path.getsize(obj + suf)}
+    t = f'{c}.{os.getpid()}.{threading.get_ident()}.tmp'
+    open(t, 'w').write(json.dumps(side)); os.replace(t, c + '.side')   # before the object: a hit always finds it
+    shutil.copyfile(obj, t); os.replace(t, c); stat_add('object store: stored')
 def ocache_prune():   # only after a run that stored objects; other trees' in-flight .tmp files are left alone
     if os.path.isdir(os.path.join(OUT, 'ocache')):   # the per-tree store before the host store: absolute-path keys, never hit again
         import shutil; shutil.rmtree(os.path.join(OUT, 'ocache'), ignore_errors=True)
@@ -1957,9 +1977,13 @@ def main(roots):
     os.environ['MIPS2C_DEVIRT'] = DEVIRT
     print(f'devirt: {dv.count(chr(10))} vtable call sites with a predicted target')
     # inline candidates (B56-L, argmask `I` lines: tiny leaves / tail-call thunks, mips2c.inline_core) whose linked code
-    # is the translation of those very words: a bin2asm unit or a decomp asm unit (not decomp C/C++, asm_c, an SDK
-    # alias, overlay code, a PTMF helper, an xargs.h GCC-ABI entry, or a function the link wraps: Makefile GAME_WRAPS /
-    # WATCH_WRAPS, any build variant). mips2c replaces direct calls to them by their core (+ the call to the target)
+    # is the translation of those very words (a bin2asm unit or a decomp asm unit) or a matched decomp C/C++ unit of
+    # the decomp tree (ws-cg 2026-12-21: MWCC compiles that source to exactly these words, so the core IS its original
+    # behaviour; 11.9k call sites in translated code, b196 DR). Not: asm_c or any other port-side source, a family
+    # instance, an SDK alias, overlay code, a PTMF helper, an xargs.h GCC-ABI entry, or a function the link wraps
+    # (Makefile GAME_WRAPS / WATCH_WRAPS, any build variant). mips2c replaces direct calls to them by their core (+ the
+    # call to the target) where the core reads only registers of the callee's mask row (mips2c.inline_row_ok: a
+    # native callee's row is its ARGMASK_FIXED prototype)
     wraps = set()
     for l in open(os.path.join(PORT, 'Makefile'), errors='replace'):
         if re.match(r'\s*(GAME_WRAPS|WATCH_WRAPS)\s*[+:]?=', l):
@@ -1973,7 +1997,8 @@ def main(roots):
         a2 = int(a2, 16)
         if a2 in sdk or ovl_code(a2) or a2 in wraps or a2 in (0x0053A030, 0x0053A070) or f'func_{a2:08X}' in XARGS_NAMES: continue
         ss = srcs_for(a2)
-        if not ss or not (ss[0][0].startswith(os.path.join(OUT, 'bin2asm')) or unit_class(ss[0][0])[0]): continue
+        if not ss or not (ss[0][0].startswith(os.path.join(OUT, 'bin2asm')) or unit_class(ss[0][0])[0]
+                          or (ss[0][0].startswith(SRC + os.sep) and ss[0][1] is None and '/families/' not in ss[0][0])): continue
         il.append(f'func_{a2:08X}\t{"-" if g2 == "-" else "func_" + g2}\t{core}\n')
     il = ''.join(il)
     if not os.path.exists(INLINE) or open(INLINE).read() != il: open(INLINE, 'w').write(il)
@@ -2275,6 +2300,17 @@ def main(roots):
     # GCC sized deallocation (C++14): provided by src/platform/dc_cxxrt.c, forwarding to the game's operator delete
     PROVIDED = {'_ZdlPvj', '_ZdaPvj', '_ZdaPv', '_ZnwjSt11align_val_t'}
     missing = sorted(u for u in undef if u not in data and u not in aliases and u not in PROVIDED)
+    # the names stubs.c traps (below); the rest of `missing` (libc, dc_ platform code, toolchain helpers such as
+    # __sdivsi3_i4i) is resolved by the final link. One list for stubs.c and closure.txt, so native_closure.py's T
+    # ("only a trap stub") is exactly what the stub writer emits (2026-12-21: memcpy/dc_ic_miss were reported as T).
+    trapped = [m for m in missing if m.startswith('_Z') or (re.match(r'^[A-Za-z_]\w*$', m) and (not m.startswith('_') or m in names)
+                                                         and m not in LIBC and not m.startswith('dc_'))]
+    # the closure as native code sees it, for tools/native_closure.py before the final link: D = defined by the game
+    # link (objects, aliases incl. SDK, MW wrappers, overlay thunks, absolute data names), T = only a trap stub
+    with open(os.path.join(OUT, 'closure.txt'), 'w') as f:
+        res = (defined | set(aliases) | {w[0] for w in wrappers} | {w[0] for w in cwrap} | {s for s, _ in othunk}
+               | set(absdata) | set(data)) - set(missing)
+        f.write(''.join(f'D {n}\n' for n in sorted(res)) + ''.join(f'T {m}\n' for m in trapped))
     with open(os.path.join(OUT, 'mwref_unresolved.txt'), 'w') as f:   # why each C++ member ref stayed unresolved
         for m in missing:
             if not m.startswith('_Z'): continue
@@ -2325,11 +2361,11 @@ def main(roots):
                         f'void *{u}(void *p, int flag) {{ if (p) {{ {u}_impl(p); if ((short)flag > 0) func_000D6BF0(p); }} return p; }}\n')
         f.write('void dc_trace_dump(void);\nstatic void trap(const char *n) { dc_trace_dump(); printf("GAME: MISSING %s\\n", n); arch_exit(); }\n')
         for k, (s, a) in enumerate(othunk): f.write(ovl_thunk_asm(k, s, a))   # overlay functions named by main code
-        for m in missing:
+        for m in trapped:
             if m.startswith('_Z'):   # unresolved C++ member: trap under its exact mangled name
                 c = re.sub(r'\W', '_', m)
                 f.write(f'void trap_{c}(void) __asm__("_{m}");\nvoid trap_{c}(void) {{ trap("{m}"); }}\n')
-            elif re.match(r'^[A-Za-z_]\w*$', m) and (not m.startswith('_') or m in names) and m not in LIBC and not m.startswith('dc_'):
+            else:
                 f.write(f'void {m}(void) {{ trap("{m}"); }}\n')
     # Code pointers inside the original data window (vtables, callback tables): words equal to the PS2 address
     # of a linked function are rewritten at boot to the SH-4 address (dc_psmem_patch). Only words with code-pointer

@@ -679,6 +679,62 @@ zvram_rt: vfree drifted to 184 blocks over the VRAM total.
 - L2 victim slots do not drop (cold: rate min);
 - zram cpu ms/s in that window vs g105 (300 ms/s).
 
+### 20.3 VRAM allocator: two-ended placement, exact holes, no refusals (2026-12-20, ws-vram)
+
+**Census (b199p, before).** Serials of the story runs (stg011 pause, tutorial), DR and the b199p stage sweep
+(0x00 0x14 0x16 0x1A 0x1C 0x28 0x2E 0x3A 0x3B 0x46 0x4C).
+- Textures were never refused: gs_pvr texture "fail 0, short 0", "no-tex 2" (boot), "PVRTEX MISS" 0 in every run.
+  UI textures are resident when drawn; the invisible in-stage UI (HUD, pause items, windows) is a draw-order bug
+  (ws-vis: depth-tested UI states skip the 2D promotion and land in OP/PT, under every TR prim), not VRAM.
+- In-stage texture VRAM is small: max "VRAM tex" 75-230 KiB per stage; render targets 600-1200 KiB (screen captures).
+  The rest of the ~6.3 MiB texture VRAM belongs to the tenants: L2 code head + victims, zvram zframes, raw tier.
+- The "out of PVR memory" lines: title (field ~2446) 8 gs_pvr refusals of 131 KiB / 64 KiB textures with 200-320 KiB
+  free; movie texture creation 1-2 per movie; every stage load 1-7 from the tenant grow probes (L2 victim, zvram,
+  raw tier slots asking dlmalloc for 64 KiB with the free VRAM in smaller pieces). All were recovered, each cost a
+  release chain and a serial line.
+
+**Change.** `src/mem/dc_pvrmem.c` replaces KOS's pvr_mem_* (weak in libkallisti) for the game link.
+- No in-VRAM headers; a RAM table of blocks and a sorted, coalesced hole list.
+- pvr_mem_malloc (textures, targets, movie textures): lowest address that fits. dc_pvrmem_alloc_top (L2 head and
+  victims, zvram zframes, raw tier slots): highest address that fits. The tenants stack down from the top; L2 and the
+  raw tier give back their lowest slots first (dc_cold.c l2_release, dc_vmem.c rt_victim), so releases widen the one
+  gap above the textures.
+- dc_pvrmem_largest(): the largest hole. gs_pvr vram_alloc asks the allocator only when the request fits (vram_fits);
+  the release chain runs until it does. The movie player does the same with L2 slots. Tenant grow probes that find no
+  hole return NULL silently (counted: "top probes missed").
+- Report line after GS-PVR: "pvrmem: used (textures/targets, tenants) free largest, blocks holes | window peak |
+  refused, top probes missed, bad frees, lost". A free of a non-block is ignored and logged (dlmalloc corrupted).
+- Host test: `sh tests/mem/pvrmem_host.sh` (200 k random ops vs a byte map: no overlap, coalesced holes, exact
+  largest, placement, a request fails only without a hole).
+- Backend harnesses (tests/pvr) keep KOS's dlmalloc: no dc_pvrmem_largest, so vram_alloc sizes its releases by the
+  free total plus VRAM_SLACK and asks dlmalloc whenever the bytes themselves are free (as before). Regression fixed
+  2026-12-21: the first version asked only with the margin free, and pvrtest_inl_tight failed 283 allocations
+  ("largest hole 0 B": no dc_pvrmem there). Gate: the whole pvrtest family equals 3fdd75fd (inl_tight 31/31 rows,
+  1 not served, fail 1, same line; adc == adc_c8 == 3fdd75fd).
+
+### 20.4 L2 victim slots under texture pressure: floor on all slots, textures before code, hysteresis (2026-12-21, ws-vram)
+
+**Bug (ws-page p5n42, night stage 0x42).** Fields 7075-7798: page-ins 15-17/s, L2 victim slots min 0, grown/released
+~200 per 2 s window (1225/1217 by field 7677), floor counter +150. The floor (8) counted only slots holding a page no
+frame holds, so texture pressure released empty slots to 0 every frame (dc_cold_l2_release_idle), dc_cold_l2_grow
+refilled the free VRAM with empty slots every flip, and a code page the frame clock evicted while L2 had no slot went
+back to the disc (185 of 235 page-ins re-reads). The span release (run of slots for a > 64 KiB texture) also took
+runs holding code pages before any texture was evicted.
+
+**Policy (src/mem/dc_cold.c, src/pvr/gs_pvr.c vram_alloc).**
+- Texture pressure (release idle / keep / span) always leaves L2_FLOOR = 8 victim slots, empty ones counted: they
+  take the pages the clock evicts. Only the movie player (dc_cold_l2_release) may go lower.
+- Order: slots holding nothing unique, re-creatable textures of retired frames, raw-tier ANON pages, then code pages.
+  The span release takes a run with code pages only after the texture evictions (code 0 before, 1 after).
+- Hysteresis: the bytes texture pressure takes raise the grow margin (l2_keep, 256 KiB .. 2 MiB); after 256 flips
+  without pressure it falls back one slot per 16 flips (a probe: if the textures still need the slot, the next release
+  raises it again, so a steady scene churns at most one slot per 256 flips). The victims no longer regrow into VRAM
+  the textures need the next frame.
+- Report: `cold: rate ... slots H+V (min, max, grown, released, idle, dup, span, floor N, keep K KiB max M)`.
+- Host tests: `sh tests/mem/l2span_host.sh` (floor counts empty slots, code 0 skips runs with unique pages),
+  `sh tests/mem/l2policy_host.sh` (idle / keep stop at the floor, the movie release does not; churn model: 6 MiB,
+  textures 2 MiB + a 640 KiB burst per frame -> the margin settles, no regrow after frame 100 until the quiet probe).
+
 ### 19.15 Sub-page residency (SP) (2026-12-13, code-first batch)
 - **Problem.** Carve's DR measurement: the heap working set is ~210 x 64 KiB pages against ~128 frames. Restores by heap: TEMP 50%, TEMP_SMALL 15%, STATIC 13%, AREA1 10%, PLAYER 8%. 62% of re-touched pages come back within 16 evictions. If those pages are touched in only a few 4 KiB parts per update, whole-page residency wastes most of each frame.
 - **Store.** A page evicted after it has come back at least once (aes set, no file record, spx 0) is stored as an SP blob.
@@ -1062,6 +1118,9 @@ evictions after a promote).
 | **ANON pool** | **10,688** | **167** | b53; b54+: +200 KiB (reserve 896 -> 696) |
 | KOS heap reserve (free at psmem init) | 919 | 14.4 | b53; b54+: 719 |
 | KOS main stack (top) | 64 | 1 | fixed |
+
+- 2026-12-21 (ws-kern): dc_vu1.c `mpg_cw` +16 KiB .bss (the MPG re-upload key cache, docs/VU1.md): the ANON pool
+  is 16 KiB (0.25 frame) smaller than the table's census.
 
 **KOS heap after psmem init (from the reserve).**
 - Known consumers, KiB:

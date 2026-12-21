@@ -9,9 +9,9 @@ WATCH  ?=
 #   wrapped) for tests/mem/heapws.py; +286 KiB .bss = ~4.5 fewer ANON frames, so never in gate or PROF timing runs
 # VU1PROF=1 (dev): -DDC_VU1_PROF on dc_vu1.c / dc_vu1_native.c / dc_mips_rt.c: per-program VU1 profile, "VU1PROF:" lines
 #   once per second from the watchdog thread (runs, native / handed-back batches, direct TA share, ns per GS vertex; docs/VU1.md)
-# GS->PVR backend v2 (src/pvr, docs/PVR.md) replaces src/platform/dc_gs_pvr.c (same API, dc_gs_pvr.h); its TA and
+# GS->PVR backend (src/pvr, docs/PVR.md; API src/platform/dc_gs_pvr.h; the v1 src/platform/dc_gs_pvr.c is deleted); its TA and
 # texture DMA use the shared queue of src/dma/dc_dma.c (already in SRCS below).
-SRCS    = $(filter-out src/platform/dc_gs_pvr.c $(if $(filter 1,$(DIAG)),,src/platform/dc_diag_cd.c) $(if $(filter 1,$(NOSTATS)),src/platform/dc_crumb.c),$(wildcard src/*.c src/platform/*.c src/mem/*.c)) \
+SRCS    = $(filter-out $(if $(filter 1,$(DIAG)),,src/platform/dc_diag_cd.c) $(if $(filter 1,$(NOSTATS)),src/platform/dc_crumb.c),$(wildcard src/*.c src/platform/*.c src/mem/*.c)) \
           src/pvr/gs_pvr.c src/pvr/pvr_ta.c src/pvr/dc_gfx_policy.c
 SRCS   += src/dma/dc_dma.c   # dc_disc: GD-ROM DMA straight into PS2-mapped memory (weak refs; docs/GDROM.md)
 SRCS   += src/prof/dc_hud.c   # runtime perf line, L+R trigger + Y toggles it (src/prof/dc_hud.c)
@@ -122,9 +122,11 @@ build/host/adx2aica: src/aica/tools/adx2aica.c src/aica/vag_adpcm.c src/aica/vag
 GAME_ROOTS = func_004DEE60 func_004FF610 func_0067CBF8 table:0x00849AF0:0x0084A0F0
 # main functions the code overlays call (tools/overlays.py roots; the overlay images link against them)
 GAME_ROOTS += func_0053B900 $(shell cat src/game/overlay_roots.txt)   # + the original read dc_overlay_load calls
-GAME_ROOTS += func_006C4A28   # called by src/platform/cri_adxlock_dc.c (CRI SJ owner-mismatch report; its translated caller 0x6C4868 is native)
-GAME_ROOTS += func_006B47D0   # called by src/platform/cri_adxlock_dc.c (CRI server handle test; its translated caller 0x6B47A0 is native)
-GAME_ROOTS += func_005F38D0 func_005F38E0   # called by the 636AB0 native (dc_gamefast.c, game i20)
+# every game function the port's own sources call by name (src/ outside src/game): it stays in the closure when its
+# last translated caller goes native or inlines it (tex-b57: thunk func_005363B0 of dc_nnmat.c was left undefined).
+# Was a hand list (cri_adxlock_dc.c 0x6C4A28 / 0x6B47D0, dc_gamefast.c 0x5F38D0 / 0x5F38E0). A new name re-runs gamelink
+# (GAME_VARS -> build/game.stamp).
+GAME_ROOTS += $(shell python3 tools/platform_roots.py)
 build/game/objs.list: src/game/overlay_roots.txt
 # Original functions wrapped (ld --wrap): callers reach __wrap_<f> (platform), which calls the original __real_<f>.
 GAME_WRAPS = func_000D61D0 Heap_Alloc $(if $(filter 1,$(DIAG)),func_00670B98 StartupDump_UpdateLoad func_0010D150 func_00462890 func_000D54F0)
@@ -362,9 +364,11 @@ EMIT_RELOCS = -Wl,--emit-relocs
 GAMETEXT = build/obj/gametext/dc_gametext_begin.o build/obj/gametext/dc_gametext_end.o
 GAME_LINK = $(COLD_LDF) kos-c++ -o $@ $(OBJS) $(VU1_OBJS) $(VU0_OBJS) $(word 1,$(GAMETEXT)) @build/cold.objs $(word 2,$(GAMETEXT)) build/game/stubs.o build/game/fnptr.o build/game/wide_ind.o build/game/syms.ld $(foreach w,$(GAME_WRAPS),-Wl,--wrap=$(w)) $(EMIT_RELOCS)
 $(TARGET): $(OBJS) $(VU1_OBJS) $(VU0_OBJS) $(GAMETEXT) build/game/objs.list build/cold.objs build/game/stubs.o build/game/fnptr.o build/config.stamp $(COLD_LD) tools/entry_amb.py | build/coldlz   # GAME_WRAPS
+	python3 tools/native_closure.py build/game/closure.txt --wrap "$(GAME_WRAPS)" $(filter %.o,$(OBJS) $(VU1_OBJS) $(VU0_OBJS))   # native func_ calls in the game link
 	$(GAME_LINK)
 	$(PINCHECK) || { [ $$? = 3 ] && $(COLDSPLIT) && $(GAME_LINK) && $(PINCHECK); } || { rm -f $@; false; }
 	python3 tools/entry_amb.py $@ || { rm -f $@; false; }   # dc_entry_amb (mips_resolve's ambiguous game entries) into the ELF
+	python3 tools/weak_undef.py $@ || { rm -f $@; false; }   # no unreviewed weak-undefined symbol (address 0) in the game ELF
 	python3 tests/mem/coldcross.py $@ || { rm -f $@; false; }   # no .cold function may straddle a 64 KiB page (Flycast dynarec literal hazard)
 	python3 src/mem/tools/coldpack.py $@ build/COLD.plain
 	if [ -f build/COLD.plain ]; then build/coldlz build/COLD.plain $(DISC)/COLD.BIN && python3 tools/coldsum.py build/COLD.plain $(DISC)/COLDSUM.BIN; else rm -f $(DISC)/COLD.BIN $(DISC)/COLDSUM.BIN; fi || { rm -f $@; false; }
@@ -448,6 +452,12 @@ th-gamefast:
 th-gamecut:
 	sh tests/asm_c/test_gamecut.sh
 test-host: th-gamecut
+# VRAM allocator (src/mem/dc_pvrmem.c: placement, exact holes) and the L2 victim policy (src/mem/dc_cold.c: span, floor, margin)
+th-vram:
+	sh tests/mem/pvrmem_host.sh
+	sh tests/mem/l2span_host.sh
+	sh tests/mem/l2policy_host.sh
+test-host: th-vram
 # native sprintf / snprintf integer path (src/platform/dc_sprintf.c) == the translated originals and their callees
 th-sprintf:
 	sh tests/asm_c/test_sprintf.sh
