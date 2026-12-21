@@ -234,6 +234,12 @@ static const void *dma_ptr(uint32_t addr) {
     if (addr & 0x80000000u) return (const void *)(uintptr_t)(0x70000000u | (addr & 0x3FF0u));
     return (const void *)(uintptr_t)(addr & 0x0FFFFFF0u);
 }
+/* the same without a branch (dma_chain1's per-tag path) */
+static inline const void *dma_ptr_v(uint32_t addr) {
+    uint32_t m = -(addr >> 31);
+    __asm__("" : "+r"(m));
+    return (const void *)(uintptr_t)(((0x70000000u | (addr & 0x3FF0u)) & m) | (addr & 0x0FFFFFF0u & ~m));
+}
 /* A VIF1 DMA packet: in the normal state (no DIRECT data owed, no payload pending, VU1 set up) its complete codes go
  * straight to dc_vu1_vif1_run and only the code it stops at (DIRECT*, split payload, unhandled) to vif_stream, which
  * does the same in that state (integration19: the game's ~2,200 VIF1 packets per frame paid dma_data + vif_stream
@@ -379,20 +385,26 @@ static __attribute__((noinline)) void dma_chain1(uint32_t chcr) {
     for (;;) {
         if (__builtin_expect(!guard, 0)) { st.bad++; break; }
         guard--;
-        const uint32_t *tag = (const uint32_t *)dma_ptr(tadr);
+        const uint32_t *tag = (const uint32_t *)dma_ptr_v(tadr);
         const uint32_t t0 = tag[0], c1 = tag[3];
-        uint32_t id = t0 >> 28;                                                       /* IRQ bit included: id < 8 below */
-        if (__builtin_expect(id - 3 < 2 || id == 1, 1) && __builtin_expect((c1 & 0x7E000000u) == 0x50000000u, 1)) {
-            const uint32_t qwc = t0 & 0xFFFF, m0 = (tag[2] >> 24) & 0x7F, n = ((c1 - 1) & 0xFFFF) + 1;   /* DIRECT 0 = 65536 */
-            if (__builtin_expect(vif1_count_only(m0) && qwc && n >= qwc && !(s->direct | s->need) && vu1_ready, 1)) {
-                const uint32_t next = tadr + 16, owe = n - qwc;
-                DC_STAT({ const uint32_t k = fh_key(id, m0, c1); if (!fh[k]++) fhk[nfk++] = (uint8_t)k; qf += qwc; });
-                const uint64_t *p = (const uint64_t *)dma_ptr(id == 1 ? next : tag[1]);
-                tadr = id == 1 ? next + qwc * 16 : next;
-                dc_gs_gif_stream(p, qwc);
-                s->direct = owe;
-                continue;
-            }
+        uint32_t id = t0 >> 28;                                                       /* IRQ bit included */
+        const uint32_t qwc = t0 & 0xFFFF, m0 = (tag[2] >> 24) & 0x7F, n = ((c1 - 1) & 0xFFFF) + 1;   /* DIRECT 0 = 65536 */
+        /* the fast case's tests as values, one branch (the empty asm keeps GCC from splitting them): ID 1 / 3 / 4 (bits
+         * of 0x1A; an IRQ tag's id >= 8 is none), DIRECT / DIRECTHL, a count-only first code, 0 < QWC <= n, the normal
+         * state */
+        uint32_t ok = ((0x1Au >> id) & 1) & ((c1 & 0x7E000000u) == 0x50000000u) & (m0 < 32) & ((VIF1_COUNT_ONLY >> (m0 & 31)) & 1)
+                      & (qwc != 0) & (n >= qwc) & ((s->direct | s->need) == 0) & (vu1_ready != 0);
+        __asm__("" : "+r"(ok));
+        if (__builtin_expect(ok, 1)) {
+            const uint32_t next = tadr + 16, a1 = tag[1];
+            uint32_t cnt = -(uint32_t)(id == 1);                                      /* cnt: the packet after the tag */
+            __asm__("" : "+r"(cnt));
+            DC_STAT({ const uint32_t k = fh_key(id, m0, c1); if (!fh[k]++) fhk[nfk++] = (uint8_t)k; qf += qwc; });
+            const uint64_t *p = (const uint64_t *)dma_ptr_v(a1 ^ ((a1 ^ next) & cnt));
+            tadr = next + (qwc * 16 & cnt);
+            dc_gs_gif_stream(p, qwc);
+            s->direct = n - qwc;
+            continue;
         }
         id &= 7;
         DC_STAT(st.tags++; st.tag_id[id]++);
