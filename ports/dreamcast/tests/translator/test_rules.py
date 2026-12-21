@@ -1750,7 +1750,7 @@ gl30 = open(os.path.join(PORT, 'tools', 'gamelink.py')).read()
 check('gamelink inline filter: matched decomp units of the decomp tree (no family instance) are candidates',
       "ss[0][0].startswith(SRC + os.sep) and ss[0][1] is None and '/families/' not in ss[0][0]" in gl30)
 
-# 31. native_closure (tools/native_closure.py, run before the final link): a game function native code calls by name
+# 33. native_closure (tools/native_closure.py, run before the final link): a game function native code calls by name
 # (func_X, __real_func_X) must be defined by the game link (gamelink closure.txt `D`), not a trap stub (`T`); one a
 # native object defines, or a --wrap name with a native __wrap_ definition, is fine. Host objects (nm, no prefix).
 sys.path.insert(0, os.path.join(PORT, 'tools')); import native_closure
