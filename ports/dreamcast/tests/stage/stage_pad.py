@@ -15,10 +15,15 @@ next mode 4 (MActionSonic; the TGS trial menu func_00422B10 starts both its day 
 and the mode-change request gs+0xC4 = 1. Stage table: id -> {no, area} is regular (checked against SLUS 0x007A94E0):
   0x00-0x05 test no 1-6 area 0; 0x06-0x2F day no 11+10*area+k; 0x30-0x59 night no 111+10*area+k (k = 0..5).
 night = no / 100 != 0 except id 0x58; type = no % 10 - 1 (jump table 0x007A97B0: 1->0 .. 6->5).
-Stage loaded = the stage BGM request: day ADX\\STG_S/<AREA>.AIX, night ADX\\STG_E/<AREA>.ADX."""
+Stage loaded = the stage BGM request, any stage kind (one pattern, BGM_RE): acts day ADX\\STG_S/<AREA>.AIX, night
+ADX\\STG_E/<AREA>.ADX (the night start jingle STG_E/<AREA>_JIN.ADX comes first and does not match), bosses
+ADX\\BOSS/<name> (DAY.AIX, NIGHT.ADX, EGG.ADX, LAST*), entrances ADX\\TWN/ENT.ADX."""
 import argparse, sys
 
 AREAS = ['MYK', 'SNW', 'EUC', 'CHN', 'PTR', 'SEA', 'EGB']   # area index -> STG_S/STG_E BGM name
+# first stage-BGM request after the title (input_engine regcomp ERE): STG_S/XXX.AIX, STG_E/XXX.ADX (not XXX_JIN), BOSS/*,
+# TWN/* (entrance); the title / menu BGMs are SYS/*
+BGM_RE = 'AICA-ADXT: [A-Z]+ ADX.(STG_[SE]/[A-Z]+[.]A|BOSS/|TWN/)'
 
 
 def stage(sid):
@@ -40,7 +45,6 @@ def main():
     a = ap.parse_args()
     sid = a.id
     no, area, night, typ = stage(sid)
-    bgm = ('STG_E/%s.ADX' if night else 'STG_S/%s.AIX') % AREAS[area]
     name = 'stg%03d (id 0x%02X, area %d %s, %s, type %d)' % (no, sid, area, AREAS[area], 'night' if night else 'day', typ)
     L = []
     o = L.append
@@ -87,10 +91,10 @@ png load_05s
 wait 300
 png load_10s''')
     if a.load_only:
-        o('wait_serial /STG_[SE].%s\\.A[DI]X|exit -> halted/ 9000' % AREAS[area])
+        o('wait_serial /%s|exit -> halted/ 9000' % BGM_RE)
         o('mark bench:loaded (or halted)\npng loaded%s\nwait 300\npng loaded_5s\nend' % ('\ndump loaded' if a.dump else ''))
     else:
-        o('wait_serial "%s" 7200' % bgm)
+        o('wait_serial /%s/ 7200' % BGM_RE)
         o('mark bench:loaded\npng loaded')
         for i in range(1, 6): o('wait 60\npng countdown_%d' % i)
         o('mark bench:run_start\nstick 0 -128')

@@ -11,9 +11,11 @@ void zv_host_free(void *p);
 extern uint32_t zv_host_ms;
 #define pvr_mem_malloc(n) zv_host_alloc(n)
 #define pvr_mem_free(p) zv_host_free(p)
+#define DC_PVRMEM_TOP(n) zv_host_alloc(n)
 #define ZV_NOW_MS() zv_host_ms
 #else
 #include <kos.h>
+#include "dc_pvrmem.h"      /* zframes from the top of VRAM (DC_PVRMEM_TOP), with the other tenants */
 #define ZV_NOW_MS() ((uint32_t)timer_ms_gettime64())
 #endif
 
@@ -36,7 +38,7 @@ uint32_t dc_zvram_init(uint32_t bytes) {
     if (zv_n || !n) return zv_n;
     if (n > DC_ZV_MAX) n = DC_ZV_MAX;
     while (zv_n < n) {                                   /* one block each (a release frees single zframes) */
-        void *p = pvr_mem_malloc(DC_ZV_FRAME);           /* 32-byte aligned (KOS pvr_mem) */
+        void *p = DC_PVRMEM_TOP(DC_ZV_FRAME);            /* 32-byte aligned */
         if (!p) break;
         zv_a[zv_n++] = (uint32_t)(uintptr_t)p;
     }
@@ -121,7 +123,7 @@ unsigned dc_zvram_grow(uint32_t vram_free) {
     }
     for (uint32_t k = 0; k < zv_n && n < DC_ZV_STEP && vram_free >= DC_ZV_KEEP + DC_ZV_BLK; k++) {
         if (zv_a[k]) continue;
-        void *p = pvr_mem_malloc(DC_ZV_FRAME);
+        void *p = DC_PVRMEM_TOP(DC_ZV_FRAME);
         if (p && ((uint32_t)(uintptr_t)p < zv_lo || (uint32_t)(uintptr_t)p + DC_ZV_FRAME > zv_hi)) { pvr_mem_free(p); p = NULL; }
         if (!p) { zv_fail = vram_free ? vram_free : 1u; zv_fail_n = 0; break; }
         int old = irq_disable();

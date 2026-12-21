@@ -1,4 +1,6 @@
-/* differential test: KDIFF_REF's vs the work tree's dc_sd_ncf_PI on random batches (|w| < FMIN, Q <= ZMIN, both scans) */
+/* differential test: KDIFF_REF's vs the work tree's dc_sd_ncf_PI on random batches (|w| < FMIN, Q <= ZMIN, both scans).
+ * The work tree's kernel also writes the last vertex's GIF words and k's scan (NCFEND): compared with what
+ * dc_vu1_native2.c computed from the outputs before (ref_end below, run on the reference kernel's frame). */
 #include <kos.h>
 #include <arch/timer.h>
 #include <arch/mmu.h>
@@ -11,6 +13,7 @@ typedef struct {
     uint32_t c4080, cmd, m80, mff, cm, co, fogmask, zlo, zhi;
     float q, X, Y, Z, S, T;
     uint32_t amin, npos; float qlo, qhi;
+    uint32_t *g; uint32_t w27; uint32_t *k; uint32_t *kalt;
 } ncf_t;
 void dc_sd_ncf_PI(ncf_t *a); void old_dc_sd_ncf_PI(ncf_t *a);
 void dc_sd_ncf_PI0(ncf_t *a);         /* fogmask 0: everything but a->pos (the last F word, left to the caller) */
@@ -23,13 +26,22 @@ static uint32_t posb[NMAX * 3 + 9], uvb[NMAX + 9], col[NMAX + 8];
 static uint32_t d1[NMAX * 8 + 32] __attribute__((aligned(32))), d2[NMAX * 8 + 32] __attribute__((aligned(32)));
 static uint32_t i1[NMAX * 12 + 32] __attribute__((aligned(32))), i2[NMAX * 12 + 32] __attribute__((aligned(32)));
 static ncf_t A __attribute__((aligned(32))), B __attribute__((aligned(32)));
+static uint32_t g1[16], g2[16], k1[64], k2[64], ka1[8], ka2[8];
 static int nfogless;
-/* dc_vu1_native2.c ftoi4f: the caller's F word of the last vertex after dc_sd_ncf_PI0 */
-static uint32_t ftoi4f(float x) {
-    float y = x * 16.0f; int32_t t; __asm__("ftrc %1,fpul\n\tsts fpul,%0" : "=r"(t) : "f"(y) : "fpul");
-    t &= ~(t >> 31);
-    const int32_t d = t - 4080;
-    return (uint32_t)(t - (d & ~(d >> 31)));
+static uint32_t ftoi16(float x) { float y = x * 16.0f; int32_t t; __asm__("ftrc %1,fpul\n\tsts fpul,%0" : "=r"(t) : "f"(y) : "fpul"); return (uint32_t)t; }
+static uint32_t f2u(float f) { uint32_t u; memcpy(&u, &f, 4); return u; }
+/* what dc_vu1n_sd_ncf wrote from the reference kernel's frame (fog: a->pos is the F word; uv the colour word): only for
+ * a KDIFF_REF before a1214288 (-DKDIFF_NCF_PRE_END); since then both kernels write g / k / kalt (NCFEND) */
+static __attribute__((unused)) void ref_end(const ncf_t *a) {
+    const uint32_t fw = (uint32_t)(uintptr_t)a->pos, cw = (uint32_t)(uintptr_t)a->uv;
+    uint32_t *const g = a->g, *const k = a->k;
+    k[24] = a->npos; k[30] = a->amin;
+    uint32_t *const kq = a->npos ? k + 20 : a->kalt;
+    kq[0] = f2u(a->qlo); kq[1] = f2u((float)(int32_t)(((a->zlo >> 4) & 0xFFFFFF) >> 1) * 2.0f);
+    kq[2] = f2u(a->qhi); kq[3] = f2u((float)(int32_t)(((a->zhi >> 4) & 0xFFFFFF) >> 1) * 2.0f);
+    g[0] = f2u(a->S); g[1] = f2u(a->T); g[2] = f2u(a->q); g[3] = a->w27;
+    g[4] = cw & 255; g[5] = (cw >> 8) & 255; g[6] = (cw >> 16) & 255; g[7] = cw >> 24;
+    g[8] = ftoi16(a->X); g[9] = ftoi16(a->Y); g[10] = ftoi16(a->Z); g[11] = fw;
 }
 static void setup(int n, int mode) {
     for (int i = 0; i < 16; i++) KP[i] = rf(mode == 3 ? 1e25f : 4.0f);
@@ -48,14 +60,23 @@ static void setup(int n, int mode) {
     A.f16 = 16.0f; A.c4080 = 4080; A.cmd = 0xE0000000u; A.m80 = 0x80808080u; A.mff = 0x00FF00FFu;
     if (rnd() & 1) { A.cm = ~0u; A.co = rnd() & 0x00010101u; } else { A.cm = 0x00FFFFFFu; A.co = rnd() & 0xFF010101u; }
     A.fogmask = (rnd() & 1) ? 0xFF000000u : 0; A.zlo = rnd(); A.zhi = rnd();
-    B = A; B.d = d2 + 16; B.in = i2 + 16;
+    for (int i = 0; i < 16; i++) g1[i] = g2[i] = rnd();
+    for (int i = 0; i < 64; i++) k1[i] = k2[i] = rnd();
+    for (int i = 0; i < 8; i++) ka1[i] = ka2[i] = rnd();
+    A.g = g1; A.w27 = rnd(); A.k = k1; A.kalt = ka1;
+    B = A; B.d = d2 + 16; B.in = i2 + 16; B.g = g2; B.k = k2; B.kalt = ka2;
 }
 static int run(int n, int mode) {
     setup(n, mode);
     old_dc_sd_ncf_PI(&A);
-    if (A.fogmask) dc_sd_ncf_PI(&B); else { nfogless++; dc_sd_ncf_PI0(&B); B.pos = (const uint32_t *)(uintptr_t)ftoi4f(B.fa + B.fb * B.q); }
-    B.d = A.d; B.in = A.in;
-    return (memcmp(d1, d2, sizeof d1) != 0) | (memcmp(i1, i2, sizeof i1) != 0) << 1 | (memcmp(&A, &B, sizeof A) != 0) << 2;
+#ifdef KDIFF_NCF_PRE_END          /* KDIFF_REF before a1214288: its kernel left g / k / kalt to the glue */
+    ref_end(&A);
+#endif
+    if (A.fogmask) dc_sd_ncf_PI(&B); else { nfogless++; dc_sd_ncf_PI0(&B); }
+    B.d = A.d; B.in = A.in; B.g = A.g; B.k = A.k; B.kalt = A.kalt;
+    B.uv = A.uv; B.npos = A.npos; B.qlo = A.qlo; B.qhi = A.qhi;   /* no longer written (in g / k / kalt instead) */
+    return (memcmp(d1, d2, sizeof d1) != 0) | (memcmp(i1, i2, sizeof i1) != 0) << 1 | (memcmp(&A, &B, sizeof A) != 0) << 2
+           | ((memcmp(g1, g2, sizeof g1) != 0) | (memcmp(k1, k2, sizeof k1) != 0) | (memcmp(ka1, ka2, sizeof ka1) != 0)) << 3;
 }
 static uint64_t bench(void (*f)(ncf_t *), int n, int reps) {
     static ncf_t a __attribute__((aligned(32)));

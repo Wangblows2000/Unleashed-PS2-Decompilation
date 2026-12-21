@@ -49,12 +49,13 @@
 #include "platform/dc_crumb.h"
 #include "../mem/dc_vmem.h"
 #include "../mem/dc_cold.h"
+#include "../mem/dc_pvrmem.h"   /* the VRAM allocator (weak: harnesses keep KOS's) */
 /* weak: the backend test harnesses (tests/pvr) link without the cold-code pager */
 extern unsigned dc_cold_l2_grow(uint32_t vram_free) __attribute__((weak));
 extern uint32_t dc_cold_l2_release(uint32_t bytes) __attribute__((weak));
 extern uint32_t dc_cold_l2_release_idle(uint32_t bytes) __attribute__((weak));
 extern uint32_t dc_cold_l2_release_keep(uint32_t bytes) __attribute__((weak));
-extern int dc_cold_l2_release_span(uint32_t bytes) __attribute__((weak));   /* a contiguous run of L2 slots: one hole of >= bytes */
+extern int dc_cold_l2_release_span(uint32_t bytes, int code) __attribute__((weak));   /* a contiguous run of L2 slots: one hole of >= bytes (code 0: no unique code page in it) */
 extern unsigned dc_vm_vraw_grow(uint32_t vram_free) __attribute__((weak));   /* src/mem/dc_vmem.c raw tier: ANON pages the codec */
 extern uint32_t dc_vm_vraw_release(uint32_t bytes) __attribute__((weak));    /* refuses, in VRAM (docs/MEMORY_FIT.md 19.20) */
 extern unsigned dc_zvram_grow(uint32_t vram_free) __attribute__((weak));     /* src/mem/dc_zvram.c: compressed ANON blocks in */
@@ -153,7 +154,7 @@ static struct {
              spills, strm_scenes, strm_kib, present,   /* list streaming (list_spill) */
              zq_wait, zq_force,   /* deferred-free queue full: waited for the PVR / freed the oldest early */
              flush_vram,          /* VRAM short, deferred frees of this frame: everything rendered mid-frame (vram_drain) */
-             vram_short, vram_kos; /* allocations refused before KOS (not free after release) / KOS failures (fragmentation) */
+             vram_short, vram_kos; /* allocations given up (not enough VRAM in all after every release) / allocator refusals */
     uint64_t build_ns, fast_ns;
 } S;
 /* VU1 direct path counters (report line GS-PVR VU): begin refusals by reason, accepted begins, dirty at begin, next(),
@@ -259,6 +260,7 @@ static uint32_t frame_prims;
  * vfp: fingerprint of its data, vstamp: newest frame that may still read vram (from before a park). */
 typedef struct {
     uint32_t bytes; uint32_t dbp, seq; uint16_t rrw, rrh; uint8_t psm, used, done, nr, inl, vk;
+    uint16_t cn;                             /* cdat entries (cdat_put) */
     uint64_t id;
     const pvtx_rec_t *r0; const uint8_t *rdata;
     uint32_t *cdat;
@@ -266,7 +268,23 @@ typedef struct {
     uint16_t vhead;                          /* views of this upload: first view index + 1 (0: none), chained by unext */
     uint32_t cfp;                            /* fingerprint of cdat (clut_fp; in the struct's tail padding) */
 } upl_t;
-_Static_assert(sizeof(upl_t) == 72, "upl_t: cfp in the tail padding");
+_Static_assert(sizeof(upl_t) == 72, "upl_t: cn and cfp in padding");
+/* CLUT entry copies (upl_t.cdat, cn entries): freed blocks of the two CLUT sizes (16 / 256 entries) are kept for the
+ * next copy instead of going back to the heap (b196p Dragon Road: ~80 CLUT uploads a frame, each a malloc + free through
+ * the heap wrappers, ~0.45 ms/frame); at most CDP_N of each (4.25 KiB) */
+#define CDP_N 4
+static uint32_t *cdp[2][CDP_N];
+static uint8_t cdpn[2];
+static uint32_t *cdat_get(uint32_t n) {
+    const int c = n == 16 ? 0 : n == 256 ? 1 : -1;
+    if (c >= 0 && cdpn[c]) return cdp[c][--cdpn[c]];
+    return malloc(n * 4);
+}
+static void cdat_put(uint32_t *d, uint32_t n) {
+    const int c = n == 16 ? 0 : n == 256 ? 1 : -1;
+    if (d && c >= 0 && cdpn[c] < CDP_N) { cdp[c][cdpn[c]++] = d; return; }
+    free(d);
+}
 typedef struct {
     int16_t upl; uint16_t px, py, w, h; uint8_t psm, tw, th, state, alpha, pal, baked, pinned, borrow;
     uint8_t amin; uint16_t amask;            /* lowest texel alpha level (pvrtex.h FL_AMIN); PAL4: used indices (0 unknown) */
@@ -422,8 +440,7 @@ static void view_free(view_t *v) {   /* a view (not a ghost) */
     view_drop_vram(v); view_unindex(v); vfm_put(v->vidx, 1); view_pfree(v);
 }
 static void ghost_kill(view_t *v) {   /* a ghost out of the chains it is in (its park entry's list: the caller) */
-    vh_unlink(v);
-    if (v->ghost == 2) ul_unlink(v);
+    if (v->ghost == 2) { vh_unlink(v); ul_unlink(v); }   /* a parked ghost (1) is in no chain */
     view_pfree(v);
 }
 static void ghost_drop_one(void);
@@ -450,12 +467,25 @@ static view_t *view_palloc(void) {    /* a place for a view that has its index: 
  * place + 1, chained by unext), without an index and out of every count, exactly as if freed. The upload that takes
  * the VRAM back gets them attached (ghost 2); view_get turns one into the view it would otherwise build, after the same
  * record selection (view_pick), with the index, counters and stamps of a new view. Freed with the park entry, or when
- * a view needs the place (view_palloc). */
+ * a view needs the place (view_palloc). A parked ghost (1) is out of the TBP0 chains (vh): view_find skips it anyway
+ * (no upload), and the parked ghosts of a staging DBP made its bucket chain long for every lookup and link there (b196p
+ * Dragon Road: ~730 uploads a frame through a few DBPs, 64 park entries); chains stay sorted by vidx, so linking it again
+ * when attached (ghost 2) gives every lookup the same result. */
 typedef struct { pvr_ptr_t p; uint32_t bytes, stamp, tick, hhi, hlo, usize, word, fmt, size, aux, fp; int32_t toff; uint16_t vg; } park_t;
 static park_t park[PARK_MAX];
 static uint32_t park_k[PARK_MAX];   /* hlo ^ fp of park[j]: park_take's first test, 4 bytes per entry (park_t is 52) */
 static int npark;
 static uint32_t park_tick;
+/* park_k index: chains of entries by key hash (head / next: index + 1, 0 = end), so park_take tests the entries with
+ * its key instead of all of them (b196p Dragon Road: ~365 takes a frame over a full table of 64, 0.4 ms/frame) */
+#define PARK_HN 64u
+#define PARK_H(k) (((k) ^ (k) >> 6 ^ (k) >> 12 ^ (k) >> 18 ^ (k) >> 24) & (PARK_HN - 1))
+static uint8_t park_hd[PARK_HN], park_nx[PARK_MAX];
+static void park_hunlink(int j) {   /* entry j out of its key's chain */
+    uint8_t *p = &park_hd[PARK_H(park_k[j])];
+    while (*p != j + 1) p = &park_nx[*p - 1];
+    *p = park_nx[j];
+}
 static uint32_t rec_word(const pvtx_rec_t *R) { uint32_t w; memcpy(&w, &R->kind, 4); return w; }   /* kind psm twth flags */
 /* Leaf bytes the backend parses on every upload (stub, block, fingerprint ranges, CLUT entries) are copied out through
  * dc_vm_peek: a resident ANON page is read through P1 (not a use for its clock) and an evicted one from the snapshot
@@ -499,7 +529,15 @@ static uint32_t rec_fp(const pvtx_rec_t *R, const uint8_t *d) {   /* first + las
     else { hp = lget(h, d, n); tp = lget(t, d + R->size - n, n); }
     return (uint32_t)pvr_hash(hp, n) ^ (uint32_t)(pvr_hash(tp, n) >> 32);
 }
-static void park_del(int j) { park[j] = park[--npark]; park_k[j] = park_k[npark]; }
+static void park_del(int j) {   /* the last entry takes index j (in its chain too) */
+    park_hunlink(j);
+    if (j != --npark) {
+        uint8_t *p = &park_hd[PARK_H(park_k[npark])];
+        while (*p != npark + 1) p = &park_nx[*p - 1];
+        *p = (uint8_t)(j + 1); park_nx[j] = park_nx[npark];
+        park[j] = park[npark]; park_k[j] = park_k[npark];
+    }
+}
 static void park_free(int j) {
     park_t *e = &park[j];
     for (uint16_t k = e->vg; k; ) { view_t *v = &views[k - 1]; k = v->unext; ghost_kill(v); }
@@ -507,7 +545,11 @@ static void park_free(int j) {
     gs_pvr_tex_stats.inl_park -= e->bytes; gs_pvr_tex_stats.inl_drop++;
     park_del(j);
 }
-static int park_oldest(void) { int b = 0; for (int j = 1; j < npark; j++) if (park[j].tick < park[b].tick) b = j; return b; }
+/* first entry of the lowest tick. Every entry's tick is park_tick or park_tick - 1 (park_put stamps park_tick; park_age,
+ * the only place that advances park_tick, frees what reaches PARK_TICKS = 2), so the first entry not of park_tick is the
+ * one the full minimum scan picked, else entry 0 */
+_Static_assert(PARK_TICKS == 2, "park_oldest: ticks in {park_tick - 1, park_tick}");
+static int park_oldest(void) { for (int j = 0; j < npark; j++) if (park[j].tick != park_tick) return j; return 0; }
 static void ghost_drop_one(void) {   /* view_palloc: every place taken, at least one by a ghost */
     for (int i = 0; i < npv; i++) {
         view_t *v = &views[i];
@@ -523,6 +565,7 @@ static void park_put(const upl_t *U, uint32_t stamp, uint16_t vg) {
     const pvtx_rec_t *R = &U->r0[U->vk];
     if (npark == PARK_MAX) park_free(park_oldest());
     park_k[npark] = R->hlo ^ U->vfp;
+    { uint8_t *h = &park_hd[PARK_H(park_k[npark])]; park_nx[npark] = *h; *h = (uint8_t)(npark + 1); }
     park_t *e = &park[npark++];
     e->p = U->vram; e->bytes = U->vbytes; e->toff = U->vtoff; e->stamp = stamp; e->tick = park_tick;
     e->hhi = R->hhi; e->hlo = R->hlo; e->usize = R->usize; e->word = rec_word(R); e->fmt = R->fmt; e->size = R->size;
@@ -531,13 +574,15 @@ static void park_put(const upl_t *U, uint32_t stamp, uint16_t vg) {
 }
 static int park_take(const pvtx_rec_t *R, uint32_t fp) {   /* index of the parked copy of record R, -1 if none */
     const uint32_t k = R->hlo ^ fp;
-    for (int j = 0; j < npark; j++) {
-        if (park_k[j] != k) continue;
+    int b = -1;                                              /* the lowest matching index, as a scan of all entries */
+    for (unsigned x = park_hd[PARK_H(k)]; x; x = park_nx[x - 1]) {
+        const int j = (int)x - 1;
+        if (park_k[j] != k || (b >= 0 && j > b)) continue;
         const park_t *e = &park[j];
         if (e->hlo == R->hlo && e->hhi == R->hhi && e->usize == R->usize && e->word == rec_word(R) && e->fmt == R->fmt &&
-            e->size == R->size && e->aux == R->aux && e->fp == fp) return j;
+            e->size == R->size && e->aux == R->aux && e->fp == fp) b = j;
     }
-    return -1;
+    return b;
 }
 static void park_age(void) {   /* once per flip */
     park_tick++;
@@ -558,7 +603,7 @@ static void upl_release(int i) {
             ((v->state == 1 && v->borrow) || v->state == 4)) {
             view_t **k = &keep[v->state == 4], *o = *k;
             if (!o || (o->ghost && !v->ghost) || (!o->ghost == !v->ghost && v->last_used >= o->last_used)) {
-                U->vhead = v->unext; *k = v;   /* out of the upload's chain; stays in its TBP0 bucket */
+                U->vhead = v->unext; *k = v;   /* out of the upload's chain (out of its TBP0 bucket below) */
                 v = o;
                 if (!v) continue;
             }
@@ -569,6 +614,7 @@ static void upl_release(int i) {
         view_t *v = keep[k];
         if (!v) continue;
         if (!v->ghost) { view_live--; vfm_put(v->vidx, 1); }   /* as view_free: no longer a view, its index is free */
+        vh_unlink(v);
         v->ghost = 1; v->upl = -1; v->unext = vg; vg = (uint16_t)(v - views) + 1;
     }
     if (U->vram) {   /* GS copy overwritten: park the native copy (same record re-uploaded -> no load) */
@@ -578,7 +624,7 @@ static void upl_release(int i) {
     }
     if (U->inl) rc_put(U->r0);
     us_del(i);
-    free(U->cdat); memset(U, 0, sizeof *U); ub0[i] = ub1[i] = 0; upl_live--;
+    cdat_put(U->cdat, U->cn); memset(U, 0, sizeof *U); ub0[i] = ub1[i] = 0; upl_live--;
     while (upl_hi && !ub1[upl_hi - 1]) upl_hi--;
 }
 
@@ -604,75 +650,85 @@ static uint32_t tex_evict(uint32_t need) {
     return got;
 }
 static int vram_drain(void);
-/* KOS pvr_mem_malloc prints "out of PVR memory; texture heap probably corrupted" for every failure (dlmalloc
- * MALLOC_FAILURE_ACTION; phase 6 of the stress test: 150 lines). So an allocation is checked against
- * pvr_mem_available() first and the release steps (reap retired frees, evict, drain this frame's deferred frees) are
- * sized by the shortfall BEFORE KOS is asked: KOS is only called when the bytes plus a fragmentation margin are free.
- * pvr_mem_available() is dlmallinfo (walks the free bins): only called when the estimate from the last flip's snapshot
- * (free then, minus what this backend holds more now) is within VRAM_NEAR of the request. */
-#define VRAM_SLACK(b) (32768u + (b) / 4)   /* fragmentation margin of a checked request */
+/* An allocation is asked of the allocator only when it can be served, so none is ever refused. The game link's
+ * allocator (src/mem/dc_pvrmem.c) answers exactly: the largest contiguous free block. Without it (backend harnesses on
+ * KOS's dlmalloc: no such query, and every failure prints "out of PVR memory") the free total stands in, with a
+ * fragmentation margin. pvr_mem_available() is cheap there; under dlmalloc it walks the free bins, so the estimate from
+ * the last flip's snapshot (free then, minus what this backend holds more now) is used while it is VRAM_NEAR clear. */
+#define VRAM_SLACK(b) (32768u + (b) / 4)   /* dlmalloc only: fragmentation margin of a checked request */
 #define VRAM_NEAR (256u << 10)
 static uint32_t av_snap, live_snap;
 static inline uint32_t vram_live(void) { return vram_tex + vram_rtt + vram_zq; }
 static void vram_snap(void) { av_snap = (uint32_t)pvr_mem_available(); live_snap = vram_live(); }
-static uint32_t vram_short(uint32_t bytes) {   /* bytes to release before KOS can serve `bytes` (0: go) */
-    uint32_t want = bytes + VRAM_SLACK(bytes);
-    if ((int64_t)av_snap - ((int64_t)vram_live() - live_snap) >= (int64_t)want + VRAM_NEAR) return 0;
-    uint32_t a = (uint32_t)pvr_mem_available();
+static int vram_fits(uint32_t bytes) {   /* 1: pvr_mem_malloc(bytes) is served now */
+    if (dc_pvrmem_largest) return dc_pvrmem_largest() >= bytes;
+    const uint32_t want = bytes + VRAM_SLACK(bytes);
+    if ((int64_t)av_snap - ((int64_t)vram_live() - live_snap) >= (int64_t)want + VRAM_NEAR) return 1;
+    return (uint32_t)pvr_mem_available() >= want;
+}
+static uint32_t vram_short(uint32_t bytes) {   /* bytes the free total lacks for `bytes` (0: enough in all; may be split) */
+    if (vram_fits(bytes)) return 0;
+    const uint32_t want = bytes + (dc_pvrmem_largest ? 0u : VRAM_SLACK(bytes)), a = (uint32_t)pvr_mem_available();
     return a >= want ? 0 : want - a;
 }
-/* pvr_mem_malloc, a refusal counted and logged (KOS's own line has no size): the size, the free VRAM; first 8, then
- * every 64th */
-static pvr_ptr_t vram_kos(uint32_t bytes) {
+/* the allocation, asked only when it fits (S.vram_kos counts allocator refusals all the same: 0 expected) */
+static pvr_ptr_t vram_try(uint32_t bytes) {
+    if (!vram_fits(bytes)) return NULL;
     pvr_ptr_t p = pvr_mem_malloc(bytes);
     if (!p && (++S.vram_kos <= 8 || !(S.vram_kos & 63)))
-        printf("GS-PVR: VRAM %lu B refused by KOS (#%u, free %lu B: fragmented; tex %lu rtt %lu)\n", (unsigned long)bytes,
+        printf("GS-PVR: VRAM %lu B refused by the allocator (#%u, free %lu B; tex %lu rtt %lu)\n", (unsigned long)bytes,
                S.vram_kos, (unsigned long)pvr_mem_available(), (unsigned long)vram_tex, (unsigned long)vram_rtt);
     return p;
 }
 static pvr_ptr_t vram_alloc(uint32_t bytes, int is_tex) {
     if (is_tex && vram_tex + bytes > tex_budget) tex_evict(vram_tex + bytes - tex_budget);
-    uint32_t s = vram_short(bytes);
-    if (s) { zq_reap(); s = vram_short(bytes); }
+    if (!vram_fits(bytes)) zq_reap();
     /* VRAM tenants by what giving the bytes back costs: L2 slots holding nothing unique (empty, or a page a RAM frame also
      * holds: src/mem/dc_cold.c), re-creatable textures of retired frames (they come back from RAM), raw-tier ANON pages
      * (a 64 KiB copy back into a RAM frame each, src/mem/dc_vmem.c), L2 code pages down to the floor (play code is
      * pinned in RAM since b84: a victim slot is rarely hit), zvram zframes last (each one moves compressed ANON blocks
-     * into main RAM frames: g75 DR f7000-7300, zvram 1024 -> 384 KiB, RAM zframes 18 -> 33, 5 s of ANON thrash) */
+     * into main RAM frames: g75 DR f7000-7300, zvram 1024 -> 384 KiB, RAM zframes 18 -> 33, 5 s of ANON thrash).
+     * First pass: the free total, sized by its shortfall. */
+    const uint32_t sl = dc_pvrmem_largest ? 0u : VRAM_SLACK(bytes);   /* the margin inside vram_short's total */
+    uint32_t s = vram_short(bytes);
     if (s && dc_cold_l2_release_idle && dc_cold_l2_release_idle(s)) s = vram_short(bytes);
     for (int tries = 0; s && tries < 4; tries++) { if (!tex_evict(s)) break; s = vram_short(bytes); }
     if (s && dc_vm_vraw_release && dc_vm_vraw_release(s)) s = vram_short(bytes);
     if (s && dc_cold_l2_release_keep && dc_cold_l2_release_keep(s)) s = vram_short(bytes);
     if (s && dc_zvram_release && dc_zvram_release(s)) s = vram_short(bytes);
     /* the bytes themselves still not free: frees waiting on this frame (a mid-frame flush; not for the margin alone) */
-    if (s > VRAM_SLACK(bytes) && is_tex && vram_zq >= s - VRAM_SLACK(bytes) && vram_drain()) s = vram_short(bytes);
-    if (s > VRAM_SLACK(bytes)) { S.vram_short++; return NULL; }   /* KOS would fail */
-    pvr_ptr_t p = vram_kos(bytes);         /* free >= bytes (+ margin unless s): fails only on fragmentation */
-    /* fragmented: the same cost order, then this frame's deferred frees (a mid-frame flush) as the last resort */
-    /* a request larger than one tenant frame (64 KiB) is refused with VRAM free in tenant-sized pieces (b194p title
-     * frame: 131 KiB textures, 450 KiB free): scattered releases seldom join; one run of adjacent L2 slots does */
-    if (!p && bytes > (64u << 10) && dc_cold_l2_release_span && dc_cold_l2_release_span(bytes + 64)) p = vram_kos(bytes);
-    while (!p && dc_cold_l2_release_idle && dc_cold_l2_release_idle(bytes)) p = vram_kos(bytes);
+    if (s > sl && is_tex && vram_zq >= s - sl && vram_drain()) s = vram_short(bytes);
+    if (s > sl) { S.vram_short++; return NULL; }   /* not enough VRAM in all */
+    pvr_ptr_t p = vram_try(bytes);
+    /* Second pass, contiguity (the total is there, no hole is large enough): the same cost order, then this frame's
+     * deferred frees (a mid-frame flush) as the last resort. The VRAM tenants stack down from the top of VRAM and give
+     * back their lowest blocks first (src/mem/dc_pvrmem.h), so their releases widen the hole above the textures.
+     * A request larger than one tenant frame (64 KiB): one run of adjacent L2 slots makes the hole at once (b194p title
+     * frame: 131 KiB textures, 450 KiB free in tenant-sized pieces); a run holding code pages only after the texture
+     * evictions (textures come back from RAM, code pages from the disc). L2 keeps its floor (src/mem/dc_cold.c). */
+    if (!p && bytes > (64u << 10) && dc_cold_l2_release_span && dc_cold_l2_release_span(bytes + 64, 0)) p = vram_try(bytes);
+    while (!p && dc_cold_l2_release_idle && dc_cold_l2_release_idle(bytes)) p = vram_try(bytes);
     /* a large target (screen capture buffer, 600 KiB) needs one contiguous hole: scattered 64 KiB L2 slots, textures and
      * raw pages seldom make it (g105 DR: 25 L2 slots and the raw tier went for nothing, then 10 zvram zframes did), a run
      * of adjacent zvram zframes does by itself (src/mem/dc_zvram.c) */
-    if (!p && !is_tex && bytes >= ZV_RUN_MIN && dc_zvram_release_run && dc_zvram_release_run(bytes)) p = vram_kos(bytes);
+    if (!p && !is_tex && bytes >= ZV_RUN_MIN && dc_zvram_release_run && dc_zvram_release_run(bytes)) p = vram_try(bytes);
     /* (a release that only queued its VRAM - parked textures the frame being built still reads - changed nothing in
-     * the heap: KOS would refuse again, b194p title frame: 4 of the 6 refusals per 131 KiB texture; asked again only
-     * when the free bytes moved) */
+     * the heap; asked again only when the free bytes moved) */
     for (int tries = 0; !p && tries < 4; tries++) {
         const uint32_t a0 = (uint32_t)pvr_mem_available();
         if (!tex_evict(bytes)) break;
-        if ((uint32_t)pvr_mem_available() != a0) p = vram_kos(bytes);
+        if ((uint32_t)pvr_mem_available() != a0) p = vram_try(bytes);
     }
-    while (!p && dc_vm_vraw_release && dc_vm_vraw_release(bytes)) p = vram_kos(bytes);
-    while (!p && dc_cold_l2_release_keep && dc_cold_l2_release_keep(bytes)) p = vram_kos(bytes);
-    while (!p && dc_zvram_release && dc_zvram_release(bytes)) p = vram_kos(bytes);
-    if (!p && is_tex && vram_zq >= bytes && vram_drain()) p = vram_kos(bytes);
+    while (!p && dc_vm_vraw_release && dc_vm_vraw_release(bytes)) p = vram_try(bytes);
+    if (!p && bytes > (64u << 10) && dc_cold_l2_release_span && dc_cold_l2_release_span(bytes + 64, 1)) p = vram_try(bytes);
+    while (!p && dc_cold_l2_release_keep && dc_cold_l2_release_keep(bytes)) p = vram_try(bytes);
+    while (!p && dc_zvram_release && dc_zvram_release(bytes)) p = vram_try(bytes);
+    if (!p && is_tex && vram_zq >= bytes && vram_drain()) p = vram_try(bytes);
     static unsigned nns;
     if (!p && (++nns <= 8 || !(nns & 63)))
-        printf("GS-PVR: VRAM %lu B (%s) not served (#%u): free %lu B, nothing left to release\n", (unsigned long)bytes,
-               is_tex ? "texture" : "target", nns, (unsigned long)pvr_mem_available());
+        printf("GS-PVR: VRAM %lu B (%s) not served (#%u): free %lu B, largest hole %lu B, nothing left to release\n",
+               (unsigned long)bytes, is_tex ? "texture" : "target", nns, (unsigned long)pvr_mem_available(),
+               (unsigned long)(dc_pvrmem_largest ? dc_pvrmem_largest() : 0u));
     if (p) {
         if (is_tex) { vram_tex += bytes; if (vram_tex > vram_tex_peak) vram_tex_peak = vram_tex; }
         else { vram_rtt += bytes; if (vram_rtt > vram_rtt_peak) vram_rtt_peak = vram_rtt; }
@@ -970,7 +1026,7 @@ static void inl_attach(upl_t *U, const pvn_blk_t *B, const uint8_t *ba, uint32_t
         const pvtx_rec_t *R = &U->r0[k];
         const uint8_t *d = ba + R->off;                  /* record data in the leaf */
         if (R->kind == PVTX_CLUT && !U->cdat && R->fmt && R->fmt <= 256) {
-            if ((U->cdat = malloc(R->fmt * 4))) { lrdw(U->cdat, d, R->fmt * 4); U->cfp = clut_fpm(d, R->fmt * 4, i + k, U->cdat); }
+            if ((U->cdat = cdat_get(R->fmt))) { U->cn = (uint16_t)R->fmt; lrdw(U->cdat, d, R->fmt * 4); U->cfp = clut_fpm(d, R->fmt * 4, i + k, U->cdat); }
             else TS.inl_fail++;
         } else if (R->kind == PVTX_TEX && !U->vram) {
             uint32_t fp = rec_fpm(R, d, i + k);
@@ -984,7 +1040,7 @@ static void inl_attach(upl_t *U, const pvn_blk_t *B, const uint8_t *ba, uint32_t
                     view_t *v = &views[g - 1];
                     g = v->unext;
                     v->ghost = 2; v->upl = (int16_t)(U - upl); v->vram = U->vram; v->toff = U->vtoff;
-                    if (v->tbp0 != U->dbp) { vh_unlink(v); v->tbp0 = U->dbp; vh_link(v); }
+                    v->tbp0 = U->dbp; vh_link(v);   /* back into a TBP0 chain (parked: in none) */
                     ul_link(v);
                 }
                 park_del(j);
@@ -1138,7 +1194,7 @@ static void xfer_begin(void) {
     if (((gs.trxdir) & 3) != 0) { if ((gs.trxdir & 3) == 2) warn_once(0, "local->local copy ignored"); return; }
     if (!bpp) { warn_once(1, "IMAGE upload with unsupported DPSM ignored"); return; }
     if (((gs.trxpos >> 32) & 0x7FF) || ((gs.trxpos >> 48) & 0x7FF)) warn_once(2, "IMAGE DSAX/DSAY != 0 ignored");
-    uint32_t bytes = ((uint64_t)rrw * rrh * bpp + 7) / 8;
+    uint32_t bytes = (rrw * rrh * bpp + 7) / 8;   /* < 2^30: RRW, RRH < 2^12, bpp <= 32 */
     S.uploads++; S.upl_bytes += bytes;
     if (!rrw || !rrh) return;
     uint32_t n1 = dbp + (bytes + 255) / 256;
@@ -1221,6 +1277,15 @@ static const pvtx_rec_t *rec_clut(const upl_t *U) {
 static struct { uint64_t id; uint32_t csa, ncol; uint8_t valid; uint16_t ge1, ge80; } pb[64];   /* indexed by first unit; id = CLUT hash;
                                                                                 * PAL4: entries with GS alpha >= 1 / >= 0x80 */
 static uint32_t unit_last[64];                                                  /* frame stamp of last use */
+/* pbm: unit + 1 of the entry last found or bound for a key (direct mapped by key hash; 0: none). A key is in at most one
+ * valid entry (bound only when the search finds none, and binding invalidates the entries it overlaps), so a checked
+ * hit is the entry the search over all 64 would return. */
+#define PBM_N 32u
+static uint8_t pbm[PBM_N];
+static inline unsigned pbm_slot(uint64_t id, uint32_t csa, unsigned ncol) {
+    const uint32_t x = (uint32_t)id ^ (uint32_t)(id >> 32) ^ csa * 0x9E3779B1u ^ ncol;
+    return (x ^ x >> 5 ^ x >> 13 ^ x >> 21) & (PBM_N - 1);
+}
 static int pal_bind(uint32_t cbp, uint32_t csa, uint32_t cpsm, unsigned ncol) {
     int nunit = ncol == 256 ? 16 : 1;
     int ui = clut_upl(cbp, cpsm);
@@ -1234,12 +1299,16 @@ static int pal_bind(uint32_t cbp, uint32_t csa, uint32_t cpsm, unsigned ncol) {
         tex_miss(U, "clut", cpsm, U->rrw, U->rrh); TS.miss_clut++;
         return -2;
     }
-    for (int u = 0; u < 64; u++)
-        if (pb[u].valid && pb[u].id == id && pb[u].csa == csa && pb[u].ncol == ncol) {
-            for (int k = 0; k < nunit; k++) unit_last[u + k] = frame_no;
-            S.pal_hit++;
-            return u;
-        }
+    const unsigned ms = pbm_slot(id, csa, ncol);
+    int f = (int)pbm[ms] - 1;
+    if (!(f >= 0 && pb[f].valid && pb[f].id == id && pb[f].csa == csa && pb[f].ncol == ncol))
+        for (f = 0; f < 64 && !(pb[f].valid && pb[f].id == id && pb[f].csa == csa && pb[f].ncol == ncol); f++) {}
+    if (f < 64) {
+        pbm[ms] = (uint8_t)(f + 1);
+        for (int k = 0; k < nunit; k++) unit_last[f + k] = frame_no;
+        S.pal_hit++;
+        return f;
+    }
     uint32_t r = retired();
     int best = -1; uint32_t best_age = 0xFFFFFFFFu;
     /* PAL8 from bank 0 upwards, PAL4 from unit 63 downwards (keeps 256-entry banks free as long as possible) */
@@ -1266,7 +1335,7 @@ static int pal_bind(uint32_t cbp, uint32_t csa, uint32_t cpsm, unsigned ncol) {
     }
     for (int u = 0; u < 64; u++)                       /* entries overlapping the chosen units become invalid */
         if (pb[u].valid) { int n = pb[u].ncol == 256 ? 16 : 1; if (u < best + nunit && best < u + n) pb[u].valid = 0; }
-    pb[best].id = id; pb[best].csa = csa; pb[best].ncol = ncol; pb[best].valid = 1;
+    pb[best].id = id; pb[best].csa = csa; pb[best].ncol = ncol; pb[best].valid = 1; pbm[ms] = (uint8_t)(best + 1);
     for (int k = 0; k < nunit; k++) unit_last[best + k] = frame_no;
     S.pal_new++;
     return best;
@@ -1495,6 +1564,10 @@ static tgt_t tg[TGT_MAX];
  * gh of a target changed (tgt_get, tgt_geometry, build_full: every store to them sets tgr_chg) */
 static uint32_t tgr0[TGT_MAX], tgr1[TGT_MAX];
 static uint8_t tgr_chg = 1;
+/* [tgr_lo, tgr_hi): the span of every entry that can pass a range test (tgr1 > 0): an upload range or TBP0 outside it
+ * passes none, so the per-target loops are skipped (b196p Dragon Road: two range tests per upload, ~730 uploads a frame,
+ * and the TBP0 lookup of every state build; tgt_lookup_tex_any alone 0.66 ms/frame) */
+static uint32_t tgr_lo = 0xFFFFFFFFu, tgr_hi;
 static scn_t scn[SCN_MAX];
 static int nscn, seal_ctr, draw_ctr;
 static ta_seg_t segs[SEG_MAX];
@@ -1602,11 +1675,17 @@ static void tgt_range(const tgt_t *T, uint32_t *b0, uint32_t *b1) {
     *b0 = T->fbp * 32u; *b1 = *b0 + T->fbw * rows * 32u;
 }
 static __attribute__((noinline)) void tgr_update(void) {
-    for (int i = 0; i < TGT_MAX; i++) if (tg[i].used) tgt_range(&tg[i], &tgr0[i], &tgr1[i]); else tgr0[i] = tgr1[i] = 0;
+    uint32_t lo = 0xFFFFFFFFu, hi = 0;
+    for (int i = 0; i < TGT_MAX; i++) {
+        if (tg[i].used) tgt_range(&tg[i], &tgr0[i], &tgr1[i]); else tgr0[i] = tgr1[i] = 0;
+        if (tgr1[i]) { if (tgr0[i] < lo) lo = tgr0[i]; if (tgr1[i] > hi) hi = tgr1[i]; }
+    }
+    tgr_lo = lo; tgr_hi = hi;
     tgr_chg = 0;
 }
 static void tgt_invalidate_range(uint32_t b0, uint32_t b1) {
     if (__builtin_expect(tgr_chg, 0)) tgr_update();
+    if (!(b0 < tgr_hi && tgr_lo < b1)) return;
     for (int i = 0; i < TGT_MAX; i++) {
         if (!(b0 < tgr1[i] && tgr0[i] < b1)) continue;   /* the range test first: same targets pass both */
         tgt_t *T = &tg[i];
@@ -1618,6 +1697,7 @@ static void tgt_invalidate_range(uint32_t b0, uint32_t b1) {
 }
 static int tgt_overlaps_range(uint32_t b0, uint32_t b1) {   /* 1: tgt_invalidate_range(b0, b1) would change a target */
     if (__builtin_expect(tgr_chg, 0)) tgr_update();
+    if (!(b0 < tgr_hi && tgr_lo < b1)) return 0;
     for (int i = 0; i < TGT_MAX; i++) {
         if (!(b0 < tgr1[i] && tgr0[i] < b1)) continue;
         if (!tg[i].used || (!tg[i].gpend && tg[i].latest < 0 && !tg[i].flat)) continue;
@@ -1635,6 +1715,7 @@ static const uint8_t blk16yx[32] = { 0x00,0x10,0x01,0x11,0x20,0x30,0x21,0x31,0x0
 /* Target whose pages contain tbp0 (with valid or pending content); pixel offset of tbp0 in the target. */
 static int tgt_lookup_tex_any(uint32_t tbp0, uint32_t *ox, uint32_t *oy, int pend) {
     if (__builtin_expect(tgr_chg, 0)) tgr_update();
+    if (tbp0 - tgr_lo >= tgr_hi - tgr_lo) return -1;   /* outside [tgr_lo, tgr_hi) (none: lo > hi, the test fails for all) */
     for (int i = 0; i < TGT_MAX; i++) {
         const uint32_t b0 = tgr0[i];                     /* the cached tgt_range first (unused: empty), as the uploads' tests */
         if (tbp0 < b0 || tbp0 >= tgr1[i]) continue;
@@ -3388,6 +3469,7 @@ void dc_gs_pvr_report(void) {
            S.pt_op, S.pt_keep, S.pt_lock, S.t4baked, S.dispfb_w, S.dispfb_chg, S.dispfb_tick, S.flip_empty, S.l2l,
            U_(upl_live), U_(upl_peak), U_(upl_hi_peak), U_(UPL_MAX), U_(view_live), U_(view_peak), U_(nviews), U_(VIEW_MAX),
            U_(rc_live), U_(rc_peak), U_(RC_MAX), U_(rc_ovf), U_(us_repl), U_(fpm_hit));
+    if (dc_pvrmem_report) dc_pvrmem_report();   /* VRAM allocator: use, holes, window peaks, refusals */
     dc_gfx_report();
 #ifdef GS_PVR_VUSTATS
     printf("GS-PVR VU: begin refused tag %u room %u zhazard %u off-target %u amin %u | begin strip %u fan %u, dirty at begin "

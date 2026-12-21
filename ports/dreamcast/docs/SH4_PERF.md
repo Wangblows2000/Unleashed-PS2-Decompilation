@@ -518,6 +518,22 @@ targets outside funcaddrs, which bin2asm translates as functions; exact):
   overlay answer cached FAIL); run_m2cdiff.sh on the 22 newly listed units, 1000 seeds: 0 mismatches (5349 byte-exact
   runs in 17 functions).
 
+## Game-code codegen census (ws-cg 2026-12-21, b196p Dragon Road heavy window, 209 ms/frame)
+Game code 30 ms/frame: __wrap natives 14.7, mips2c-translated units 8.8, matched decomp C 6.3 (scratch tool
+build-cg/gamems.py over symbolize.py). Per lever (ms/frame of that window):
+- universal 8+8 call ABI residue: float-argument spills / argsp stores 2.6 % of translated instructions (~0.3);
+  direct sites are already narrowed (argmask, FIXED, E1, devirt). __wrap_* are ld --wrap natives (no thunk);
+  overlay thunks 0.01. Computed-call dispatch 0.42 (mips_resolve 0.20, _w 0.15, ic miss 0.04, slow 0.02); __mw_ 0.01.
+  FPSCR / FSCHG switches ~0.03. libgcc 64-bit division 0.28.
+- -O level: 85 % of decomp + translated samples run from .cold head pages at -Os; -O2 there grows paged code (open).
+- platform sync: sem_wait_timed 1.37 is deferred interrupt time (247 of 254 samples on the instruction after the
+  dispatcher's SR unmask), not semaphore cost; IMP_sifman_7 1.2 = sif_copy's 12,416 B status compare at 100 Hz;
+  sndfi_call 1.45 = the translated SNDFI driver's own work.
+- call overhead to tiny leaves (Flycast: a call costs ~3 block boundaries, the first 3 memory ops of each block 5 cycles
+  with the MMU on): callee self time of straight-line leaves <= 8 instructions called from translated code 0.99
+  (decomp-C callee 0.53, translated 0.46); branchy leaves 0.09 (not worth inlining). Implemented: B56-L inlining of
+  decomp C/C++ callees (docs/COMPATIBILITY.md): 11,859 more translated call sites expand the callee's original words.
+
 ## Physical-DC checks needed
 TMU1 sampling rate and ISR overhead; SCIF at SCBRR2 = 0 (profiler dumps); FPU double results under KOS FPSCR (DN=1,
 PR switching) for the soft-float fast path; all timings and ratios above (emulator); serial busy-wait cost.

@@ -130,12 +130,13 @@ int dc_vu1n_sd_nc(dc_vu1_t *v, const struct dc_sd_batch *b, int itof, int vif);
  * registers there); qwords between are not written.
  * dc_vu1n_ta_iv: as dc_vu1n_kick's direct TA attempt (strip tags only: PRIM type not 5; NLOOP = n >= 3); 1 = taken,
  * 0 = not: the caller writes the GIF packet (dc_vu1_iv_gif) and goes on as after a refused attempt (XGKICK, ...).
- * dc_vu1n_sd_drop_iv: dc_vu1n_sd_drop on it. */
+ * dc_vu1n_sd_drop_ta_iv: dc_vu1n_sd_drop on it, then (not dropped) dc_vu1n_ta_iv on the packet at TOP+112: 3 dropped,
+ * 1 taken by the TA path, 0 neither. */
 #define DC_VU1_IV_MAX 35
 #include "dc_vu1_ta.h"                                            /* DC_IV_*: the record's words */
 int dc_vu1n_ta_iv(dc_vu1_t *v, uint32_t tagqw, const uint32_t *iv, uint32_t n);
 int dc_vu1n_ta_iv_on(void);                                   /* the direct TA path is on (dc_vu1n_ta_iv may take) */
-int dc_vu1n_sd_drop_iv(dc_vu1_t *v, uint32_t top, const uint32_t *iv, uint32_t n);
+int dc_vu1n_sd_drop_ta_iv(dc_vu1_t *v, uint32_t top, const uint32_t *iv, uint32_t n);
 static inline void dc_vu1_iv_gif(dc_vq_t *g, const uint32_t *e, const uint32_t l3) {   /* one vertex; l3: ST lane 3 */
     const uint32_t c = e[DC_IV_C];
     g[0].u[0] = e[DC_IV_S]; g[0].u[1] = e[DC_IV_T]; g[0].u[2] = e[DC_IV_Q]; g[0].u[3] = l3;
@@ -148,7 +149,7 @@ uint32_t *dc_vu1n_fuse_begin(const uint32_t *tag);
 extern dc_vu1_ta_t *const dc_vu1n_fuse_kp;
 extern uint32_t dc_vu1n_fb_gen;      /* unchanged = the batch's k (dc_vu1n_fuse_kp) has the same conversion constants */
 struct dc_sd_batch;
-int dc_vu1n_sd_ncf(dc_vu1_t *v, const struct dc_sd_batch *b);   /* dc_vu1_native2.c: a 6acba9e3 batch fused; 1 = taken */
+int dc_vu1n_sd_ncf(dc_vu1_t *v, const struct dc_sd_batch *b);   /* dc_vu1_native2.c: a 6acba9e3 batch fused; -1 = taken (counted in dc_sd_stats), 0 not */
 int dc_vu1n_fuse_finish(dc_vu1_ta_t *k, uint32_t *d, const uint32_t *tag, uint32_t n);
 void dc_vu1n_sd_done(int fl, uint32_t offc0, int lib);
 uint32_t dc_vu1n_sd_offc(void);
@@ -173,7 +174,15 @@ void dc_vu1_sync(void);
  * dc_vu1_ta_on = 0 sends every packet through XGKICK (tests).  dc_vu1_caller_fp runs fn in the caller's FPSCR. */
 extern int dc_vu1_ta_on;
 int dc_vu1_caller_fp(int (*fn)(void *), void *arg);
-int dc_vu1_fp_same(void);            /* 1: the caller's FPSCR is the VU mode (dc_vu1_caller_fp would switch nothing) */
+extern uint32_t dc_vu1_run_fpscr, dc_vu1_in_run;   /* dc_vu1.c: the caller's FPSCR while a VU1 program / handler runs */
+static inline int dc_vu1_fp_same(void) {   /* 1: the caller's FPSCR is the VU mode (dc_vu1_caller_fp would switch nothing) */
+#ifdef DC_VU_SH4
+    const uint32_t f = dc_vu1_run_fpscr;
+    return (int)((dc_vu1_in_run == 0) | ((f | 1u | (1u << 18)) == f));   /* (no branch) */
+#else
+    return 1;
+#endif
+}
 #ifdef DC_VU1_PROF
 /* VU1 profile (SH-4, -DDC_VU1_PROF on dc_vu1.c and dc_vu1_native.c; game: make VU1PROF=1): per-program runs, native /
  * handed-back batches, packets (direct TA share), GS vertices, ns per vertex; dc_vu1_prof_report prints the window since

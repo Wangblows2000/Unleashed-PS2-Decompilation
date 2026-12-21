@@ -1,0 +1,18 @@
+include common/boot_to_title.pad
+expect_absent /^FAULT:/
+trace 0x0087099C mode
+trace 0x00874524 updates
+press_until START mode savemain every 60 timeout 1200
+wait 600
+press A
+wait 90
+press_until A mode movie every 90 timeout 3600
+mark explore: movie
+wait 600
+press_until START mode adventure every 120 timeout 3600
+mark explore: adventure
+wait 1200
+png x_t0
+repeat 70 press A 20 70
+png x_t1
+end

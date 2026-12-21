@@ -3,6 +3,7 @@
 #include "../pvr/dc_stats.h"
 #include "dc_vmem.h"
 #include "dc_zram.h"
+#include "dc_pvrmem.h"   /* raw tier slots from the top of VRAM (DC_PVRMEM_TOP) */
 #include <kos.h>
 #include <arch/irq.h>
 #include <arch/cache.h>
@@ -867,9 +868,11 @@ static uint16_t slabu[SLAB_MAX];        /* its slots in use */
 static unsigned nslab, shand;
 static uint16_t sown[NSLOT];            /* (descriptor + 1) << 4 | part, 0 = free */
 static uint8_t sref[NSLOT];
+static uint32_t sld[NSLOT];             /* tlb_gen at the slot's last UTLB load: != tlb_gen = no translation of it anywhere (a
+                                         * flush since), so it leaves or moves without a flush of its own (cf. fr[i].ld) */
 static uint32_t ssum[NSLOT];            /* the part's hash as stored in the blob: unchanged = no write-back */
 static uint8_t spf[NSLOT];              /* restored ahead by anon_evict, not touched since */
-static struct { uint32_t dm, pr, hit, ev, wb, wfail, pm, fb, mv, rel, shrink, pf, pfhit, pfwaste; uint64_t ns, pfns; } sps;
+static struct { uint32_t dm, pr, hit, ev, wb, wfail, pm, fb, mv, rel, shrink, pf, pfhit, pfwaste, gfl, grow; uint64_t ns, pfns; } sps;
 static void anon_load(region_t *r, uint32_t off);
 static inline uint32_t slot_p1(unsigned s) { return slab[s >> 4] + ((s & 15u) << 12); }
 /* dc_vm_peek of an SP page: [po, po + m) from the slots of its resident parts (a slot has the cache colour of its VA, so
@@ -977,26 +980,36 @@ static void slab_reap(void) {                           /* empty slabs back to t
     for (unsigned z = 0; z < SLAB_MAX; z++) if (slab[z] && !slabu[z]) { afree[nafree++] = slab[z] | 0x80000000u; slab[z] = 0; nslab--; }
     anon_used_update();
 }
+/* The clock clears sref without a flush: a slot loaded since the last flush (sld == tlb_gen) keeps its translation, so a
+ * touch would not reload it and its use is unknown; it is passed over (as in use) until a flush (any site) drops it. A
+ * slot with sref clear and no load since the last flush was not touched since that flush and the hand's pass, and has no
+ * translation: it leaves without a flush. Only when a whole pass finds neither does slot_get flush, then takes the first
+ * unknown one. (Before: one flush per call to re-arm the reference bits; DR play ~450/s, 90% of all dynamic flushes.) */
 static unsigned slot_get(unsigned c) {                  /* a free slot of colour c (slot index & 3), NONE = none */
     uint32_t f;
-    unsigned z, got = NONE, n, s;
+    unsigned z, got = NONE, n, s, unk = NONE;
     int fl = 0;
     if ((got = slot_free_c(c)) != NONE) return got;
     for (n = 0; got == NONE && n < NSLOT; n++) {         /* clock: a slot not loaded since the hand last passed */
         s = shand; shand = shand + 1 == NSLOT ? 0 : shand + 1;
         if (!sown[s] || (s & 3u) != c) continue;
-        if (sref[s]) { sref[s] = 0; fl = 1; continue; }
-        if (slot_evict(s)) { got = s; fl = 1; }
+        if (sref[s]) { sref[s] = 0; continue; }
+        if (sld[s] == tlb_gen) { if (unk == NONE) unk = s; continue; }
+        if (slot_evict(s)) got = s;
+    }
+    if (got == NONE && unk != NONE) {                    /* no slot known unused: flush, the first unknown one goes */
+        tlb_flush_dyn(); sps.gfl++;
+        if (slot_evict(unk)) got = unk;
     }
     if (got == NONE && nslab < zn / 4) {                 /* every slot of the colour in use: a new slab (never another slab's) */
         for (z = 0; z < SLAB_MAX && slab[z]; z++) ;
-        if (z < SLAB_MAX && ((f = anon_frame_raw()) || (f = zr_reclaim()))) { slab[z] = f; slabu[z] = 0; nslab++; got = z * NSUBB + c; anon_used_update(); }
+        if (z < SLAB_MAX && ((f = anon_frame_raw()) || (f = zr_reclaim()))) { slab[z] = f; slabu[z] = 0; nslab++; got = z * NSUBB + c; anon_used_update(); sps.grow++; }
     }
     for (n = 0; got == NONE && n < NSLOT; n++) {         /* none: the first that can go */
         s = shand; shand = shand + 1 == NSLOT ? 0 : shand + 1;
-        if (sown[s] && (s & 3u) == c && slot_evict(s)) { got = s; fl = 1; }
+        if (sown[s] && (s & 3u) == c) { int ld = sld[s] == tlb_gen; if (slot_evict(s)) { got = s; fl |= ld; } }
     }
-    if (fl) tlb_flush_dyn();                             /* cleared references reload; an evicted part's entry goes */
+    if (fl) tlb_flush_dyn();                             /* an evicted part's entry goes */
     if (got != NONE) slabu[got >> 4] |= (uint16_t)(1u << (got & 15u));
     return got;
 }
@@ -1008,14 +1021,16 @@ static uint32_t sp_flat(region_t *r, uint32_t page, int purge) {   /* the SP pag
     uint16_t h = r->czh[page];
     pt_apply(h, 0xFFFFu, f, ab);
     if (d != SPI_IDLE) {
+        int ld = 0;
         d--;
         for (unsigned k = 0; k < NSUBB; k++) if (spd[d].res >> k & 1u) {
             unsigned s = spd[d].slot[k];
             memcpy((void *)(uintptr_t)(f + (k << 12)), (const void *)(uintptr_t)slot_p1(s), 4096u);
+            ld |= sld[s] == tlb_gen;
             slot_free(s);
         }
         spd[d].res = 0; spd[d].seen = 0;
-        tlb_flush_dyn();                                 /* the parts' 4 KiB entries (the page is mapped 64 KiB from now) */
+        if (ld) tlb_flush_dyn();                         /* the parts' 4 KiB entries (the page is mapped 64 KiB from now) */
         slab_reap();
     }
     if (purge) for (uint32_t a = f; a < f + DC_VM_FRAME; a += 32) __asm__ volatile("ocbp @%0" :: "r"(a) : "memory");
@@ -1057,6 +1072,7 @@ static int sp_fault(region_t *r, uint32_t off) {        /* UTLB miss on an SP pa
     if (r->ars) { r->ars[page]++; r->apc[page] = cur_pc; }
     if (r->atm) r->atm[page] |= (uint16_t)(1u << k);
 map:
+    sld[s] = tlb_gen;
     ldtlb_d(r->va + (off & ~0xFFFu), slot_p1(s) & 0x1FFFFFFFu, DC_VM_4K, DC_VM_RW, r->cached, 1);
     return 1;
 flat:
@@ -1069,9 +1085,9 @@ static uint32_t sp_shrink(void) {                       /* anon_frame found no o
     for (unsigned y = 0; y < SLAB_MAX; y++)
         if (slab[y] && (z < 0 || __builtin_popcount(slabu[y]) < __builtin_popcount(slabu[z]))) z = (int)y;
     if (z < 0) return 0;
-    int ok = 1;
-    for (unsigned j = 0; j < NSUBB && ok; j++) if (slabu[z] >> j & 1u) ok = slot_evict((unsigned)z * NSUBB + j);
-    tlb_flush_dyn();
+    int ok = 1, ld = 0;
+    for (unsigned j = 0; j < NSUBB && ok; j++) if (slabu[z] >> j & 1u) { ld |= sld[z * NSUBB + j] == tlb_gen; ok = slot_evict((unsigned)z * NSUBB + j); }
+    if (ld) tlb_flush_dyn();
     if (!ok) return 0;
     uint32_t f = slab[z];
     slab[z] = 0; nslab--; sps.shrink++;
@@ -1096,12 +1112,12 @@ static void sp_release(region_t *r, uint32_t page) {   /* released game memory: 
 static unsigned slot_cold(unsigned c) {                 /* a slot of colour c the clock already found unloaded, evicted; NONE = none */
     for (unsigned n = 0; n < NSLOT; n++) {
         unsigned s = shand; shand = shand + 1 == NSLOT ? 0 : shand + 1;
-        if (sown[s] && (s & 3u) == c && !sref[s] && !spf[s] && slot_evict(s)) { slabu[s >> 4] |= (uint16_t)(1u << (s & 15u)); return s; }
+        if (sown[s] && (s & 3u) == c && !sref[s] && !spf[s] && sld[s] != tlb_gen && slot_evict(s)) { slabu[s >> 4] |= (uint16_t)(1u << (s & 15u)); return s; }
     }
     return NONE;
 }
 static unsigned sp_prefetch(region_t *r, uint32_t page) {
-    unsigned d = r->spi[page], n = 0, s, ev = 0;
+    unsigned d = r->spi[page], n = 0, s;
     uint16_t want = r->spl ? r->spl[page] : 0;
     uint32_t ab[2];
     uint64_t t0 = DC_STAT_NS();
@@ -1114,7 +1130,7 @@ static unsigned sp_prefetch(region_t *r, uint32_t page) {
     want &= (uint16_t)~spd[d].res;
     for (unsigned k = 0; k < NSUBB && want; k++) if (want >> k & 1u) {
         if ((unsigned)__builtin_popcount(spd[d].res) + 1u >= SP_PROMOTE) break;
-        if ((s = slot_free_c(k & 3u)) == NONE) { if ((s = slot_cold(k & 3u)) == NONE) continue; ev = 1; }
+        if ((s = slot_free_c(k & 3u)) == NONE && (s = slot_cold(k & 3u)) == NONE) continue;   /* (slot_cold: no translation, no flush) */
         if (!spd[d].res && r->spi[page] == SPI_IDLE) { r->spi[page] = (uint8_t)(d + 1u); xc_free(r, page); }   /* (also when slot_cold took its last part) */
         sp_decode(r->czh[page], k, slot_p1(s), ab);
         ssum[s] = sum_hash(ab);
@@ -1122,7 +1138,6 @@ static unsigned sp_prefetch(region_t *r, uint32_t page) {
         sown[s] = (uint16_t)(((d + 1u) << 4) | k); sref[s] = 1; spf[s] = 1;
         n++;
     }
-    if (ev) tlb_flush_dyn();                             /* the cold parts' 4 KiB entries (no VA touch in between: IRQs off, anon_evict) */
     if (n) { sps.pf += n; sps.pfns += DC_STAT_NS() - t0; }
     return n;
 }
@@ -1139,6 +1154,7 @@ static int sp_compact(void) {                           /* anon_evict: the empti
         spare += have - need;
     }
     if (spare < NSUBB / 2) return 0;                    /* keep room for the next part restores */
+    int ld = 0;
     for (unsigned j = 0; j < NSUBB; j++) if (slabu[z] >> j & 1u) {
         unsigned s = (unsigned)z * NSUBB + j, t;
         uint32_t cm = 0x1111u << (j & 3u);
@@ -1148,10 +1164,11 @@ static int sp_compact(void) {                           /* anon_evict: the empti
         t = (unsigned)b * NSUBB + (unsigned)__builtin_ctz(~slabu[b] & cm);
         memcpy((void *)(uintptr_t)slot_p1(t), (const void *)(uintptr_t)slot_p1(s), 4096u);
         sown[t] = sown[s]; sref[t] = sref[s]; ssum[t] = ssum[s]; spf[t] = spf[s]; spf[s] = 0; slabu[b] |= (uint16_t)(1u << (t & 15u));
+        sld[t] = sld[s]; ld |= sld[s] == tlb_gen;
         spd[(sown[s] >> 4) - 1u].slot[sown[s] & 15u] = (uint16_t)t;
         slot_free(s);
     }
-    tlb_flush_dyn();
+    if (ld) tlb_flush_dyn();                             /* a moved part's entry still points at its old slot */
     slab_reap();
     sps.mv++;
     return 1;
@@ -1828,9 +1845,10 @@ static unsigned rt_demand(void) {                       /* resident refused page
 /* the slot to give back: kind 0 empty, 1 + pages (moved back into frames); RT_MAX = none. IRQs off */
 static unsigned rt_victim(int kind) {
     unsigned s = RT_MAX;
-    for (unsigned q = 0; q < RT_MAX; q++) {             /* highest address first: they coalesce with the top of the heap */
+    for (unsigned q = 0; q < RT_MAX; q++) {             /* lowest address first: the tenants stack down from the top of
+                                                         * VRAM, the lowest borders the hole above the textures (dc_pvrmem.h) */
         if (!rta[q] || (!kind && rto[q] != NOWN)) continue;
-        if (s == RT_MAX || rta[q] > rta[s]) s = q;
+        if (s == RT_MAX || rta[q] < rta[s]) s = q;
     }
     return s;
 }
@@ -1848,7 +1866,7 @@ unsigned dc_vm_vraw_grow(uint32_t vram_free) {
         if (vram_free >= rtb.low + DC_VM_FRAME || ++rtb.calls >= RT_BACKOFF) rtb.on = 0;
     }
     while (!rtb.on && want > empty + n && n < RT_STEP && nrt < RT_MAX && vram_free >= DC_VM_VRAW_KEEP + RT_BLK) {
-        void *p = pvr_mem_malloc(DC_VM_FRAME);          /* 32-byte aligned */
+        void *p = DC_PVRMEM_TOP(DC_VM_FRAME);           /* 32-byte aligned; top of VRAM with the other tenants */
         if (!p) { rtb.on = 1; rtb.low = vram_free; rtb.calls = 0; rts.gfail++; break; }
         int o = irq_disable();
         unsigned q = 0;
@@ -3371,12 +3389,12 @@ static void *anon_rate(void *a) {
                 }
                 for (unsigned d = 0; d < NSPD; d++) if (spd[d].res) { nd++; nparts += (unsigned)__builtin_popcount(spd[d].res); }
                 printf("anon: sp pages %u (%u with %u parts resident in %u slabs) | demoted %lu, part restores %lu (%lu us avg) hits %lu,"
-                       " slot evictions %lu (written back %lu, failed %lu), promoted %lu fallback %lu released %lu, slabs packed %lu shrunk %lu"
+                       " slot evictions %lu (written back %lu, failed %lu), promoted %lu fallback %lu released %lu, slabs packed %lu shrunk %lu grown %lu, clock flushes %lu"
                        " | parts prefetched %lu (%lu ms) hit %lu wasted %lu\n",
                        np, nd, nparts, nslab, (unsigned long)sps.dm, (unsigned long)sps.pr, (unsigned long)(sps.pr ? sps.ns / 1000u / sps.pr : 0),
                        (unsigned long)sps.hit, (unsigned long)sps.ev, (unsigned long)sps.wb, (unsigned long)sps.wfail, (unsigned long)sps.pm,
                        (unsigned long)sps.fb, (unsigned long)sps.rel, (unsigned long)sps.mv, (unsigned long)sps.shrink,
-                       (unsigned long)sps.pf, (unsigned long)(sps.pfns / 1000000u), (unsigned long)sps.pfhit, (unsigned long)sps.pfwaste);
+                       (unsigned long)sps.grow, (unsigned long)sps.gfl, (unsigned long)sps.pf, (unsigned long)(sps.pfns / 1000000u), (unsigned long)sps.pfhit, (unsigned long)sps.pfwaste);
             }
             if (pfs.pf) printf("anon: prefetch %lu (%lu ms) hit %lu wasted %lu\n", (unsigned long)pfs.pf, (unsigned long)(pfs.ns / 1000000u),
                                (unsigned long)pfs.hit, (unsigned long)pfs.waste);
