@@ -36,6 +36,7 @@
 #include "dc_vu1.h"
 #include "dc_vu1_rt.h"
 #include "dc_sd.h"
+#include "../pvr/dc_stats.h"
 
 #ifndef DC_VU1_NATIVE
 #define DC_VU1_NATIVE 1
@@ -498,7 +499,7 @@ int dc_vu1n_sd_ncf(dc_vu1_t *v, const dc_sd_batch_t *sb) {
     nct.fq = 1;
     dc_vu1_tail = nc_tail_run;
     v->tpc = 93;
-    dc_sd_stats.v_taken++; dc_sd_stats.v_verts += n; dc_sd_stats.iv++; dc_sd_stats.iv_verts += n;   /* as sd_nc's compact */
+    DC_STAT(dc_sd_stats.v_taken++); DC_STAT(dc_sd_stats.v_verts += n); DC_STAT(dc_sd_stats.iv++); DC_STAT(dc_sd_stats.iv_verts += n);   /* as sd_nc's compact */
     return -1;
 #undef a
 }
