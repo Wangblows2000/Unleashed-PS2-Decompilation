@@ -148,6 +148,24 @@ static inline void dc_vu1_iv_gif(dc_vq_t *g, const uint32_t *e, const uint32_t l
 uint32_t *dc_vu1n_fuse_begin(const uint32_t *tag);
 extern dc_vu1_ta_t *const dc_vu1n_fuse_kp;
 extern uint32_t dc_vu1n_fb_gen;      /* unchanged = the batch's k (dc_vu1n_fuse_kp) has the same conversion constants */
+/* dc_vu1n_fuse_begin's usual answer without the call (dc_vu1_native.c's state): the batch's k (dc_vu1n_fb_k) ->d when
+ * the strip batch is open with no fan, the batch's converter choice is cached ok (dc_vu1n_fb_fok for dc_vu1n_fb_fgen ==
+ * dc_vu1n_fb_gen) and ta_fuse_d's cached room stands for this tag: dc_vu1n_fzc_miss(tag, k, n, gs_pvr_vu_fgen) 0
+ * (gs_pvr_vu_fgen and the tag's words as at the last fuse, room for 2 n + 16 entries; a room is cached only after
+ * gs_pvr_vu_fuse2 answered).  The caller tests dc_vu1_ta_on and dc_vu1_fp_same; anything else: dc_vu1n_fuse_begin */
+typedef struct { uint32_t gen, t0, t1, t2, t3, room; } dc_vu1n_fzc_t;
+extern dc_vu1n_fzc_t dc_vu1n_fzc;
+extern uint32_t dc_vu1n_fb_fgen, dc_vu1n_fb_fok;
+extern dc_vu1_ta_t dc_vu1n_fb_k;
+static inline uint32_t dc_vu1n_fzc_miss(const uint32_t *tag, const dc_vu1_ta_t *k, const uint32_t n, const uint32_t fgen) {
+    const uint32_t room = 2 * n + 16;
+    uint32_t x = (fgen ^ dc_vu1n_fzc.gen) | ((tag[0] & ~0x7FFFu) ^ dc_vu1n_fzc.t0) | (tag[1] ^ dc_vu1n_fzc.t1)
+               | (tag[2] ^ dc_vu1n_fzc.t2) | (tag[3] ^ dc_vu1n_fzc.t3);
+    __asm__("" : "+r"(x));                                /* (one branch) */
+    x |= (uint32_t)(room > dc_vu1n_fzc.room) | (uint32_t)((uint32_t)(k->dend - k->d) < 8 * room);
+    __asm__("" : "+r"(x));
+    return x;
+}
 struct dc_sd_batch;
 int dc_vu1n_sd_ncf(dc_vu1_t *v, const struct dc_sd_batch *b);   /* dc_vu1_native2.c: a 6acba9e3 batch fused; -1 = taken (counted in dc_sd_stats), 0 not */
 int dc_vu1n_fuse_finish(dc_vu1_ta_t *k, uint32_t *d, const uint32_t *tag, uint32_t n);
@@ -190,4 +208,31 @@ static inline int dc_vu1_fp_same(void) {   /* 1: the caller's FPSCR is the VU mo
 void dc_vu1_prof_report(void);
 void dc_vu1_prof_direct(uint32_t n);
 #endif
+/* dc_vu1n_fuse_finish's body (dc_vu1_native.c's state; the fused glue of dc_vu1_native2.c inlines it):
+ * gs_pvr_vu_fuse_done (0: not joined, nothing kept), the back-face census (stats builds: bf_join's running sums), the
+ * packet joined at d, its last vertex's GIF words (tag + 4 + 12 (n - 1)) kept for the batch's end (fb_keep) */
+typedef struct { uint32_t prog, np, tri, adc; } dc_vu1n_bfp_t;
+extern dc_vu1n_bfp_t dc_vu1n_bfp;
+void dc_vu1n_bf_flush(void);
+extern uint32_t dc_vu1n_fb_last[12];
+extern const uint32_t *dc_vu1n_fb_g;
+extern uint32_t dc_vu1n_fb_n;
+static inline int dc_vu1n_fuse_end(dc_vu1_ta_t *k, uint32_t *d, const uint32_t *tag, const uint32_t n) {
+    if (!gs_pvr_vu_fuse_done(k, n)) return 0;
+#ifndef DC_NOSTATS
+    if (__builtin_expect(dc_vu1n_bfp.prog != dc_vu1_cur_prog, 0)) dc_vu1n_bf_flush();
+    dc_vu1n_bfp.np++; dc_vu1n_bfp.tri += n - 2;
+#endif
+    k->d = d + 8 * n; k->last = d + 8 * (n - 1); k->pre = 3; k->nput += n; k->ntri += n - 2;
+    const uint32_t *const w = tag + 4 + 12 * (n - 1);
+    for (int i = 0; i < 12; i += 4) {
+        const uint32_t a = w[i], b = w[i + 1], c = w[i + 2], e = w[i + 3];
+        dc_vu1n_fb_last[i] = a; dc_vu1n_fb_last[i + 1] = b; dc_vu1n_fb_last[i + 2] = c; dc_vu1n_fb_last[i + 3] = e;
+    }
+    dc_vu1n_fb_g = dc_vu1n_fb_last; dc_vu1n_fb_n = 1;
+#if defined(DC_VU1_PROF) && defined(DC_VU_SH4)
+    dc_vu1_prof_direct(n);
+#endif
+    return 1;
+}
 #endif

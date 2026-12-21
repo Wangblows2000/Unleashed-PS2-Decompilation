@@ -426,6 +426,17 @@ extern __typeof__(dc_vu1n_fuse_begin) dc_vu1n_fuse_begin __attribute__((weak));
 extern __typeof__(dc_vu1n_fuse_finish) dc_vu1n_fuse_finish __attribute__((weak));
 extern dc_vu1_ta_t *const dc_vu1n_fuse_kp __attribute__((weak));
 extern uint32_t dc_vu1n_fb_gen __attribute__((weak));
+extern __typeof__(dc_vu1n_fzc) dc_vu1n_fzc __attribute__((weak));
+extern __typeof__(dc_vu1n_fb_k) dc_vu1n_fb_k __attribute__((weak));
+extern uint32_t dc_vu1n_fb_fgen __attribute__((weak)), dc_vu1n_fb_fok __attribute__((weak));
+extern uint32_t gs_pvr_vu_fgen __attribute__((weak));
+extern volatile uint32_t dc_vu1_ta_sopen __attribute__((weak));
+extern __typeof__(gs_pvr_vu_fuse_done) gs_pvr_vu_fuse_done __attribute__((weak));
+extern __typeof__(dc_vu1n_bfp) dc_vu1n_bfp __attribute__((weak));
+extern __typeof__(dc_vu1n_bf_flush) dc_vu1n_bf_flush __attribute__((weak));
+extern uint32_t dc_vu1n_fb_last[12] __attribute__((weak));
+extern const uint32_t *dc_vu1n_fb_g __attribute__((weak));
+extern uint32_t dc_vu1n_fb_n __attribute__((weak));
 /* the frame is kept: its constants are rewritten only when nk (dc_vu1_kgen) or the open batch (dc_vu1n_fb_gen) changed */
 static dc_sd_ncf_t ncf __attribute__((aligned(32)));
 static uint32_t ncf_ng = ~0u, ncf_fg = ~0u;
@@ -462,14 +473,21 @@ int dc_vu1n_sd_ncf(dc_vu1_t *v, const dc_sd_batch_t *sb) {
     bad |= (uint32_t)kc_hit(top + 112, top + 112 + 3 * n);
     __asm__("" : "+r"(bad));
     /* the same branch covers nk and the frame's constants (k's conversion constants are a function of dc_vu1n_fb_gen,
-     * joined or not: every open of a batch counts it) */
-    if (__builtin_expect(bad | (nk.gen ^ dc_vu1_kgen) | (nk.key ^ (uint32_t)fl) | (ncf_ng ^ nk.gen) | (ncf_fg ^ dc_vu1n_fb_gen), 0)) {
+     * joined or not: every open of a batch counts it) and dc_vu1n_fuse_begin's usual answer (dc_vu1.h dc_vu1n_fzc_miss;
+     * weak data absent: reads of area 0, the test fails on bad) */
+    dc_vu1_ta_t *const k = &dc_vu1n_fb_k;
+    const uint32_t st = (nk.gen ^ dc_vu1_kgen) | (nk.key ^ (uint32_t)fl) | (ncf_ng ^ nk.gen) | (ncf_fg ^ dc_vu1n_fb_gen);
+    uint32_t q = (uint32_t)(dc_vu1_ta_on == 0) | (uint32_t)(dc_vu1_ta_sopen == 0) | (uint32_t)(k->fan != 0)
+               | (uint32_t)!dc_vu1_fp_same() | (dc_vu1n_fb_fgen ^ dc_vu1n_fb_gen) | (dc_vu1n_fb_fok ^ 1u);
+    __asm__("" : "+r"(q));
+    q |= dc_vu1n_fzc_miss(tg, k, n, gs_pvr_vu_fgen);
+    uint32_t *d = k->d;
+    if (__builtin_expect(bad | st | q, 0)) {
         if (bad) return 0;
-        ncf_refresh(v, dc_vu1n_fuse_kp, fl);
+        if (st) ncf_refresh(v, dc_vu1n_fuse_kp, fl);
+        d = dc_vu1n_fuse_begin(tg);
+        if (!d) return 0;
     }
-    uint32_t *const d = dc_vu1n_fuse_begin(tg);
-    if (__builtin_expect(!d, 0)) return 0;
-    dc_vu1_ta_t *const k = dc_vu1n_fuse_kp;
     dc_vq_t *const m = v->mem;
     {   /* V4-32 n 2: header, tag; the tag at TOP+112 too (the kernel writes [TOP+2, TOP+2+3n) only, fuse_finish reads it) */
         const uint32_t *const h = sb->hdr;
@@ -488,7 +506,7 @@ int dc_vu1n_sd_ncf(dc_vu1_t *v, const dc_sd_batch_t *sb) {
      * scan into k: npos, amin, the depth range (k's kept when npos = 0) */
     ncf_fn(&a);
     typedef uint32_t __attribute__((may_alias)) u32a;
-    if (__builtin_expect(!dc_vu1n_fuse_finish(k, d, m[top + 112].u, n), 0)) return 0;
+    if (__builtin_expect(!dc_vu1n_fuse_end(k, d, m[top + 112].u, n), 0)) return 0;   /* (d from fuse_begin: native.c and gs_pvr are linked) */
     nct.t16 = t16; nct.n = n; nct.fl = (uint32_t)fl;
     {
         const u32a *const r = (const u32a *)&a.q;                  /* q X Y Z S T */

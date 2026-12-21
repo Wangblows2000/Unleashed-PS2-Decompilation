@@ -2133,6 +2133,12 @@ and the Makefile has `GAME_WRAPS += func_00523060 func_0052CF60`.
   knows SHLD / SHAD.  kdiff_ncf: the reference's g / k / kalt are its own since a1214288 (ref_end only with
   -DKDIFF_NCF_PRE_END).  sdviewta's corpora barely run this kernel (dr asm 3694 either way); the game's DR does
   (b196p: 5.7 % of samples).
+- The fused no-clip glue (dc_vu1n_sd_ncf) without the two calls around its kernel: dc_vu1n_fuse_begin's usual answer
+  is tested in the glue's single branch (dc_vu1.h `dc_vu1n_fzc_miss` over dc_vu1_native.c's exported state:
+  dc_vu1n_fb_k, dc_vu1n_fzc, dc_vu1n_fb_fgen / fok; a miss calls dc_vu1n_fuse_begin as before), and
+  dc_vu1n_fuse_finish's body is the inline `dc_vu1n_fuse_end` (fuse_done, the census in stats builds through the
+  exported dc_vu1n_bfp, the k updates, fb_keep into dc_vu1n_fb_last / fb_g / fb_n); dc_vu1n_fuse_finish wraps it.
+  fcost glue + begin + finish 438 -> 330 cycles per packet (NOSTATS, gs_pvr_vu_fuse_done not counted).
 - Next (not started in code): a prelit fused kernel for sd_fast's compact path (c7a466da / d8dd38e2), the prelit
   counterpart of dc_sd_ncf_PI.  Today per packet: dc_sd_p2_PIv (fcost 115 entry + 100 per vertex + 87 exit) writes the
   compact records, then dc_vu1n_sd_drop_ta_iv's fold path runs vu1n_ta_ivf_s over them (48 entry + ~66 per vertex,

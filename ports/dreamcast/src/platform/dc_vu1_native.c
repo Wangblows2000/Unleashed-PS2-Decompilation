@@ -383,8 +383,9 @@ static ta_lin_fn ta_iv_fn(const dc_vu1_ta_t *k) {
  * are never converted: the next joined packet replaces pre / pfx. */
 static uint32_t fb_pv[16] __attribute__((aligned(8)));
 static uint32_t fb_pfx;
-static struct { uint32_t prog, np, tri, adc; } bfp;   /* bf_join */
-static void bf_flush(void);
+dc_vu1n_bfp_t dc_vu1n_bfp;            /* bf_join (dc_vu1.h: dc_vu1n_fuse_end's too) */
+#define bfp dc_vu1n_bfp
+#define bf_flush dc_vu1n_bf_flush
 AI void ta_runs(dc_vu1_ta_t *k, const uint32_t *iv, const uint32_t n, uint32_t i, const ta_lin_fn fn) {   /* from vertex i >= 2 */
     while (i < n) {                              /* drawn vertices a..i-1 (after an ADC or from 2): entries a-2..i-1, */
         if (IV_ADC(iv + 8 * i)) { i++; continue; }   /* EOL on the last when an ADC vertex follows */
@@ -418,22 +419,26 @@ AI void ta_conv_tail(dc_vu1_ta_t *k, const uint32_t *iv, const uint32_t n, const
 void dc_vu1n_ta_conv(dc_vu1_ta_t *k, const uint32_t *iv, const uint32_t n, const int sum) { ta_conv(k, iv, n, sum, 0); }
 /* the open fan batch (lib_emit: the clipper's polygons, DC_VU1_TA_BATCH): fb_k holds the running pool pointer and
  * sums; fb_g / fb_n the last packet (still in VU memory at the close: pieces and fans alternate two buffers) */
-static dc_vu1_ta_t fb_k __attribute__((aligned(32)));
-static const uint32_t *fb_g;
+dc_vu1_ta_t dc_vu1n_fb_k __attribute__((aligned(32)));   /* (dc_vu1.h: the fused kernels' quick test reads it) */
+#define fb_k dc_vu1n_fb_k
+const uint32_t *dc_vu1n_fb_g;         /* (dc_vu1.h dc_vu1n_fuse_end) */
+#define fb_g dc_vu1n_fb_g
 uint32_t dc_vu1n_fb_gen;            /* bumped when a batch opens: fb_k's conversion constants are new (dc_vu1.h) */
 #if DC_VU1_TA_SBATCH
 #define fb_open dc_vu1_ta_sopen
 volatile uint32_t dc_vu1_ta_sopen;
-static uint32_t fb_n;
 #else
-static uint32_t fb_n, fb_open;
+static uint32_t fb_open;
 #endif
+uint32_t dc_vu1n_fb_n;
+#define fb_n dc_vu1n_fb_n
 #if DC_VU1_TA_SBATCH
 /* The last vertex of a strip batch's last packet, for gs_pvr_vu_end (it reads ST / Q, the RGBA bytes and FOG of that
  * vertex).  fb_keep copies its 12 GIF words (packets given as GIF words); fb_keep_iv keeps a compact packet's last
  * record in fb_pv + 8 (8 words; already there when the packet's prefix was kept: pre == 2) and fb_end gives it to
  * gs_pvr_vu_end_iv (fb_g NULL). */
-static uint32_t fb_last[12] __attribute__((aligned(8)));
+uint32_t dc_vu1n_fb_last[12] __attribute__((aligned(8)));
+#define fb_last dc_vu1n_fb_last
 AI void fb_keep_iv(const dc_vu1_ta_t *k, const uint32_t *iv, const uint32_t n) {
     if (k->pre != 2) {
         const uint32_t *v = iv + 8 * (n - 1);
@@ -504,7 +509,7 @@ AI void bf_note(uint32_t t, uint32_t a) {
 /* Fused joins (ta_iv_fuse*): the census and the xgkick / ta_direct / ta_tris / ta_adc counters of the packets joined
  * since the last flush are summed here (one program) and added at the batch's end, a program change or the report:
  * 3 loads and stores per packet instead of 12.  The counters lag by the open batch's joined packets until then. */
-static __attribute__((noinline)) void bf_flush(void) {
+__attribute__((noinline)) void bf_flush(void) {
     if (bfp.np) {
         unsigned j;
         for (j = 0; j < bfc_n && bfc[j].s != bfp.prog; j++) {}
@@ -785,14 +790,10 @@ AI int ta_iv_fuse_fold(dc_vu1_ta_t *k, const uint32_t *tag, const uint32_t *iv, 
  * when the chunk itself has the room fuse2 asks of the lists (max(need, 2 n) + 16 entries, not above the last
  * answered one: the other lists' room is as it was, this list's is the chunk's): d = k->d.  fuse2's commit of the
  * batch's entries then waits for the next call, grow or end (all commit from k->d). */
-static struct { uint32_t gen, t0, t1, t2, t3, room; } fzc = { ~0u, 0, 0, 0, 0, 0 };
+dc_vu1n_fzc_t dc_vu1n_fzc = { ~0u, 0, 0, 0, 0, 0 };    /* (dc_vu1.h dc_vu1n_fzc_miss) */
+#define fzc dc_vu1n_fzc
 AI uint32_t ta_fuse_miss(const uint32_t *tag, const dc_vu1_ta_t *k, const uint32_t n) {   /* 0: the answer is k->d */
-    const uint32_t room = 2 * n + 16, t0 = tag[0] & ~0x7FFFu;
-    uint32_t x = (gs_pvr_vu_fgen ^ fzc.gen) | (t0 ^ fzc.t0) | (tag[1] ^ fzc.t1) | (tag[2] ^ fzc.t2) | (tag[3] ^ fzc.t3);
-    __asm__("" : "+r"(x));                                /* (one branch) */
-    x |= (uint32_t)(room > fzc.room) | (uint32_t)((uint32_t)(k->dend - k->d) < 8 * room);
-    __asm__("" : "+r"(x));
-    return x;
+    return dc_vu1n_fzc_miss(tag, k, n, gs_pvr_vu_fgen);
 }
 static uint32_t tif_fgen = ~0u, tif_fok;                  /* ta_iv_fuse's converter choice (dc_vu1n_fb_gen's) */
 AI uint32_t *ta_fuse_d(const uint32_t *tag, dc_vu1_ta_t *k, const uint32_t n, const uint32_t need) {
@@ -943,7 +944,9 @@ dc_vu1_ta_t *const dc_vu1n_fuse_kp = 0;
 #endif
 #if DC_VU1_TA && DC_VU1_TA_SBATCH && defined(DC_VU_SH4) && DC_VU1N_ASM
 /* the converter choice is the batch's (fb_k's tables are begin's, as ta_iv_fuse): asked once per batch */
-static uint32_t fb_fgen = ~0u, fb_fok;
+uint32_t dc_vu1n_fb_fgen = ~0u, dc_vu1n_fb_fok;          /* (dc_vu1.h) */
+#define fb_fgen dc_vu1n_fb_fgen
+#define fb_fok dc_vu1n_fb_fok
 static __attribute__((noinline)) uint32_t *fuse_begin_slow(const uint32_t *tag) {
     dc_vu1_ta_t *const k = &fb_k;
     uint32_t bad = (dc_vu1_ta_on == 0) | (gs_pvr_vu_fuse == 0) | (gs_pvr_vu_fuse2 == 0) | !fb_open | (k->fan != 0);
@@ -977,14 +980,7 @@ uint32_t *dc_vu1n_fuse_begin(const uint32_t *tag) {
 }
 int dc_vu1n_fuse_finish(dc_vu1_ta_t *k, uint32_t *d, const uint32_t *tag, uint32_t n) {
 #if DC_VU1_TA && DC_VU1_TA_SBATCH
-    if (!gs_pvr_vu_fuse_done(k, n)) return 0;
-    bf_join(n - 2, 0);            /* census and xgkick / ta_direct / ta_tris / ta_adc summed to the batch's end, as ta_iv_fuse */
-    k->d = d + 8 * n; k->last = d + 8 * (n - 1); k->pre = 3; k->nput += n; k->ntri += n - 2;
-    fb_keep(tag + 4, n);
-#if defined(DC_VU1_PROF) && defined(DC_VU_SH4)
-    dc_vu1_prof_direct(n);
-#endif
-    return 1;
+    return dc_vu1n_fuse_end(k, d, tag, n);   /* (census summed to the batch's end, as ta_iv_fuse; fb_keep) */
 #else
     (void)k; (void)d; (void)tag; (void)n;
     return 0;
