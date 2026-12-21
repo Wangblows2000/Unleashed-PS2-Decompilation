@@ -122,9 +122,11 @@ build/host/adx2aica: src/aica/tools/adx2aica.c src/aica/vag_adpcm.c src/aica/vag
 GAME_ROOTS = func_004DEE60 func_004FF610 func_0067CBF8 table:0x00849AF0:0x0084A0F0
 # main functions the code overlays call (tools/overlays.py roots; the overlay images link against them)
 GAME_ROOTS += func_0053B900 $(shell cat src/game/overlay_roots.txt)   # + the original read dc_overlay_load calls
-GAME_ROOTS += func_006C4A28   # called by src/platform/cri_adxlock_dc.c (CRI SJ owner-mismatch report; its translated caller 0x6C4868 is native)
-GAME_ROOTS += func_006B47D0   # called by src/platform/cri_adxlock_dc.c (CRI server handle test; its translated caller 0x6B47A0 is native)
-GAME_ROOTS += func_005F38D0 func_005F38E0   # called by the 636AB0 native (dc_gamefast.c, game i20)
+# every game function the port's own sources call by name (src/ outside src/game): it stays in the closure when its
+# last translated caller goes native or inlines it (tex-b57: thunk func_005363B0 of dc_nnmat.c was left undefined).
+# Was a hand list (cri_adxlock_dc.c 0x6C4A28 / 0x6B47D0, dc_gamefast.c 0x5F38D0 / 0x5F38E0). A new name re-runs gamelink
+# (GAME_VARS -> build/game.stamp).
+GAME_ROOTS += $(shell python3 tools/platform_roots.py)
 build/game/objs.list: src/game/overlay_roots.txt
 # Original functions wrapped (ld --wrap): callers reach __wrap_<f> (platform), which calls the original __real_<f>.
 GAME_WRAPS = func_000D61D0 Heap_Alloc $(if $(filter 1,$(DIAG)),func_00670B98 StartupDump_UpdateLoad func_0010D150 func_00462890 func_000D54F0)
