@@ -60,10 +60,20 @@ static inline void ds_gpr(float *v, float f) {   /* qmtc2 of mfc1 f: {bits, sign
     memcpy(v, u, 16);
 }
 
+/* func_005182E0. The four lq read all 64 source bytes before the first sq; when the 64-byte ranges are disjoint the
+ * stores cannot change what is read, so the copy goes row by row through four registers, unrolled (b196p Dragon Road:
+ * 0.73 ms/frame in the out-of-line copy as two 16-word loops through a stack buffer); overlapping ranges (d == s
+ * included) keep the buffered order. */
+#define DS_ROW(D, S, r) do { const uint32_t a_ = (S)[4 * (r)], b_ = (S)[4 * (r) + 1], c_ = (S)[4 * (r) + 2], \
+    e_ = (S)[4 * (r) + 3]; (D)[4 * (r)] = a_; (D)[4 * (r) + 1] = b_; (D)[4 * (r) + 2] = c_; (D)[4 * (r) + 3] = e_; } while (0)
 __attribute__((optimize("fp-contract=off")))
 static inline void ds_copy(uint32_t d, uint32_t s) {   /* func_005182E0 */
     const volatile uint32_t *S = (const volatile uint32_t *)(uintptr_t)(s & ~15u);
     volatile uint32_t *D = (volatile uint32_t *)(uintptr_t)(d & ~15u);
+    if ((d & ~15u) - (s & ~15u) + 63u > 126u) {   /* |D - S| >= 64: disjoint */
+        DS_ROW(D, S, 0); DS_ROW(D, S, 1); DS_ROW(D, S, 2); DS_ROW(D, S, 3);
+        return;
+    }
     uint32_t w[16];
     for (int k = 0; k < 16; k++) w[k] = S[k];
     for (int k = 0; k < 16; k++) D[k] = w[k];
