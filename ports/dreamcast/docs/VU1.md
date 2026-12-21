@@ -2046,6 +2046,22 @@ and the Makefile has `GAME_WRAPS += func_00523060 func_0052CF60`.
     k when npos else to a scratch: each branch was a flycast block), its float copies as words (MOV.L takes a
     displacement, FMOV none), the tag at TOP+112 and k->ndraw stored with the header before the kernel (it writes
     [TOP+2, TOP+2+3n) only): fcost on the taken path 381 -> 332 cycles, 10 -> 7 blocks (2026-12-20, ws-kern).
+  - dc_vu1n_fuse_begin: the converter choice (ta_iv_fn) cached per batch (dc_vu1n_fb_gen, as ta_iv_fuse) and tested in
+    the checks' one branch; gs_pvr_vu_fuse(tag, k) (= gs_pvr_vu_fuse2(tag, k, n)) asked through ta_fuse_d as
+    ta_iv_fuse's fold path asks it (need n: the known answer, no call, while gs_pvr_vu_fgen and the tag words stand),
+    ta_fuse_d's test as one branch: fcost 82 + ta_iv_fn ~45 + gs_pvr_vu_fuse ~100 -> 133 cycles, 4 blocks.
+    dc_vu1n_fuse_finish: bf_join (the census and the xgkick / ta_direct / ta_tris / ta_adc counters summed to the
+    batch's end, as ta_iv_fuse) for bf_note and the two counters: 155 -> 126 cycles, 5 -> 4 blocks.
+- dc_vu1n_sd_drop_iv (sd_fast's and sd_prelit's compact drop test) is dc_vu1n_sd_drop_ta_iv now: the drop test, then
+  (not dropped) dc_vu1n_ta_iv as its tail call (3 dropped, 1 taken, 0 neither: one call and one result branch less in
+  dc_sd.c).  The entry checks as one branch, then a test with no branch that rejects most batches (xy_out_iv's mask
+  over vertices 0 and 1 AND all_adc_iv's vertex 2: both 0 = neither test can pass; x0 x1 y0 y1 of the cached window
+  kept as integers in wc.ri), no call on that path (win_pre's refresh, the full tests and ta_drop out of line): the
+  test ~320 cycles in ~15 blocks -> 133 in 4 (fcost).
+- dc_vu1n_ta_iv -> ta_iv_fuse (the compact packet's fused join): the wrapper's checks one branch (weak symbols' tests
+  through an asm barrier), ta_iv_fuse's entry checks and NLOOP test one branch, ta_fuse_d's known-answer test one
+  branch, `need` selected without a branch, the fold's zlo / zhi written to a scratch when npos = 0 (as
+  dc_vu1n_sd_ncf): fcost on the fold path 86 + 343 -> 70 + 308 cycles, 6 + 18 -> 4 + 15 blocks.
 - sd_c7a466da / sd_d8dd38e2 (dc_sd.c sd_prelit inlined; b196p late DR 2.1 %): sd_fast, the compact path alone (no
   guess, direct TA on, strip NLOOP n >= 3, no cached constant under the packet, VF16's guard-band words equal to the
   last batch's that passed gb_ok in K[29 31 33]); every check accumulated without a branch (an asm barrier per term:

@@ -539,9 +539,9 @@ decide:;
         /* compact: the last vertex's GIF words (gs_pvr's GS registers); batch_k's drop and the TA on the compact
          * packet; not taken: the GIF packet, then as below */
         dc_vu1_iv_gif(&o0[3 * (n - 1)], ivb + 8 * (n - 1), 0);
-        const int drop = dc_vu1n_sd_drop_iv(v, top, ivb, n);
-        if (drop) dc_sd_stats.culled++;
-        if (drop || dc_vu1n_ta_iv(v, top + 112, ivb, n)) {
+        const int r = dc_vu1n_sd_drop_ta_iv(v, top, ivb, n);   /* 3 dropped, 1 taken by the TA path */
+        dc_sd_stats.culled += (uint32_t)r >> 1;
+        if (r) {
             dc_sd_stats.iv++; dc_sd_stats.iv_verts += n;
 #ifdef DC_SD_TEST
             if (dc_sd_iv_hook) dc_sd_iv_hook(top + 113, top + 110 + 3 * n);
@@ -682,9 +682,9 @@ AI int sd_fast(dc_vu1_t *v, const dc_sd_batch_t *b, const int itof) {
     }
     const uint32_t offc0 = sd_offc();
     dc_vu1_iv_gif(&m[top + 113 + 3 * (n - 1)], sd_iv + 8 * (n - 1), 0);
-    const int drop = dc_vu1n_sd_drop_iv(v, top, sd_iv, n);
-    dc_sd_stats.culled += drop != 0;
-    if (drop || dc_vu1n_ta_iv(v, top + 112, sd_iv, n)) {
+    const int r = dc_vu1n_sd_drop_ta_iv(v, top, sd_iv, n);   /* 3 dropped, 1 taken by the TA path */
+    dc_sd_stats.culled += (uint32_t)r >> 1;
+    if (r) {
         dc_sd_stats.iv++; dc_sd_stats.iv_verts += n;
 #ifdef DC_SD_TEST
         if (dc_sd_iv_hook) dc_sd_iv_hook(top + 113, top + 110 + 3 * n);
