@@ -285,7 +285,7 @@ static void nc_tail_run(dc_vu1_t *v) {
     nc_tail(v, nct.t16, nct.n, (int)nct.fl, nct.q, nct.X, nct.Y, nct.Z, F, nct.S, nct.T);
 }
 
-/* Screen-size cull (dc_sd.h SD_SMALL_PX): a prelit no-clip batch from the nnmesh table (hook C: dc_sd_bound.t, its
+/* Screen-size cull (dc_sd.h SD_SMALL_PX): a prelit no-clip batch of a native mesh packet (dc_nnmesh.h: dc_sd_bound.t, its
  * sphere) that projects within SD_SMALL_PX GS pixels of its centre is not drawn.  VF1-4 = viewport * MVP, x = c0 / c3:
  * |x(P) - x(S)| = |(L0 - x(S) L3) . (P - S)| / c3(P) <= r |L0 - x(S) L3| / wmin, wmin = c3(S) - r |L3|_1 > 0 (every
  * vertex in front; the same for y).  The batch then leaves what the compact path leaves (header, tag and input in VU

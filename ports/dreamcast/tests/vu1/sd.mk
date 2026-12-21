@@ -75,7 +75,7 @@ sdtest_ta: $(B)/sdcmp_off_ta $(B)/sdcmp_on_ta
 	  echo "sdtest_ta $$n: SD == per-code path with the direct TA path (full and small drawn area, off-target meshes$$r)"; \
 	done; rm -f $(B)/sd/*.toff $(B)/sd/*.ton
 .PHONY: sdtest sdtest_ta
-# NN mesh registry / packet runner (src/platform/dc_nnmesh.c, docs/VU1.md): the registered-packet path == the VIF1 loop
+# native mesh packets (assets/tools/sno/afs_plugin.py, dc_vu1.c dc_nnmesh_run, docs/VU1.md) == the VIF1 packets
 nntest: sdtest
 	sh tests/vu1/nntest.sh
 .PHONY: nntest

@@ -332,8 +332,6 @@ uint32_t __wrap_func_000D61D0(uint32_t cfg, uint32_t a1, uint32_t a2, uint32_t a
     extern void dc_heapshadow_reset(void) __attribute__((weak));
     if (dc_heapshadow_reset) dc_heapshadow_reset();   /* free-list shadows of the old layout (src/mem/dc_heapshadow.c) */
     extern void dc_csdmemo_freed(uint32_t lo, uint32_t hi) __attribute__((weak));
-    extern void dc_nnmesh_freed(uint32_t lo, uint32_t hi) __attribute__((weak));
-    if (dc_nnmesh_freed) dc_nnmesh_freed(0, 0xFFFFFFFFu);   /* mesh packets of the old layout (dc_nnmesh.h hook D) */
     if (dc_csdmemo_freed) dc_csdmemo_freed(0, 0xFFFFFFFFu);   /* CSD lookups into the old layout (src/mem/dc_csdmemo.c) */
     uint32_t base = W32(HEAP_BLOCK_BASE), end = base + W32(HEAP_BLOCK_SIZE);
     for (int i = 0; i < NHEAP; i++) {

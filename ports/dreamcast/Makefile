@@ -266,7 +266,6 @@ GAME_WRAPS += func_00636AB0
 # 0x53FD00 wavelet block decode: hkaChunkCache sizing statistics (src/platform/dc_hkachunk.c, "hkachunk:" line)
 GAME_WRAPS += func_0053FD00
 GAME_WRAPS += func_00523640 func_005327C0 func_00532C40 func_00523900 func_0052BEB0 func_00532A40 func_00532F30 func_005239A0 func_0052CA90 func_005339B0   # dc_meshcull.c: NN rigid mesh-set cull (docs/VU1.md "Mesh-set cull")
-GAME_WRAPS += func_00523060 func_0052CF60   # dc_nnmesh.c: the draw leaves register the mesh packet they REF (docs/VU1.md "NN mesh registry"; hooks A-D in dc_ps2hw.c / dc_vu1.c / dc_sd.c / dc_heaprel.c / dc_heapcfg.c)
 GAME_WRAPS += func_0052C660
 GAME_WRAPS += func_005233A0 func_0052C2E0 func_00522D50 func_00522D90   # dc_meshcull.c: skinned mesh-set cull at the return of the material setup (docs/VU1.md "Mesh-set cull", skinned)
 GAME_WRAPS += $(if $(SQCHECK),func_0014B650 func_0014B7D0 func_00122000 func_0030A0C0 func_0030A2B0 func_00308580 func_0013EAD0)
@@ -553,7 +552,7 @@ PVRTEX_DEPS = $(A)/tools/pvrtex/afs_plugin.py $(A)/tools/pvrtex/pvrtex.py $(A)/t
 # substituted pixels; prompt textures are never VQ (pvrtex class 'btn'). .nep: pvrtex only; .fco: buttons only.
 # .dat SE banks: src/aica/tools/afs_plugin_aica.py (AICA ADPCM, docs/AICA.md). vmutext: memory-card message .fco/.fte
 # and their glyph-atlas .svr (handed on to pvrtex like a prompt .svr); buttons passes them through unchanged.
-AFS_PLUGINS = --plugin $(A)/tools/pvrtex/afs_plugin.py --plugin src/aica/tools/afs_plugin_aica.py --plugin $(VMT)/afs_plugin.py --plugin $(BTN)/afs_plugin.py
+AFS_PLUGINS = --plugin $(A)/tools/pvrtex/afs_plugin.py --plugin src/aica/tools/afs_plugin_aica.py --plugin $(VMT)/afs_plugin.py --plugin $(BTN)/afs_plugin.py --plugin $(A)/tools/sno/afs_plugin.py
 # AFS_FLAGS: --jobs N parallel entry compression (output identical for any N; entries cached in converted/afs_cache,
 # converted leaves in converted/leaf_cache). --leaf-share writes DCZ2 entries (reader in src/platform/cri_adxf_dc.c).
 # Leaves are shared by their bytes AFTER the plugins (PVN1 / substituted prompts), so a prompt never shares with a PS2
@@ -581,7 +580,7 @@ $(ST)/ramplan: $(ST)/extract $(ST)/t4plan $(ST)/buttons $(ST)/vmutext $(BTN)/afs
 	PVRTEX_OUT=$(PVRTEX_OUT) $(PY) $(A)/tools/pvrtex/ram_plan.py $(A) --jobs 2 --plugin $(A)/tools/pvrtex/afs_plugin.py --plugin $(VMT)/afs_plugin.py --plugin $(BTN)/afs_plugin.py && touch $@
 # The AICA plugin also splits every SE bank: its wave data (SPU part) goes to $(DISC)/SEBANK.BIN, written by the same run
 # (plugin PACK); the AFS leaf keeps a stub and DCZ2 SKIP segments the reader never writes (docs/AICA.md "SE bank pack").
-$(ST)/afs: $(ST)/extract $(ST)/t4plan $(ST)/buttons $(ST)/vmutext $(ST)/aica $(ST)/ramplan $(BTN)/afs_plugin.py $(VMT)/afs_plugin.py $(A)/tools/build_dc_afs.py $(PVRTEX_DEPS) src/aica/tools/afs_plugin_aica.py | $(A)/manifest.csv
+$(ST)/afs: $(ST)/extract $(ST)/t4plan $(ST)/buttons $(ST)/vmutext $(ST)/aica $(ST)/ramplan $(BTN)/afs_plugin.py $(VMT)/afs_plugin.py $(A)/tools/build_dc_afs.py $(PVRTEX_DEPS) src/aica/tools/afs_plugin_aica.py $(A)/tools/sno/afs_plugin.py | $(A)/manifest.csv
 	@mkdir -p $(DISC)
 	PVRTEX_OUT=$(PVRTEX_OUT) $(PY) $(A)/tools/build_dc_afs.py $(A) $(DISC)/ONEPS2.AFS $(AFS_FLAGS) $(AFS_PLUGINS) && touch $@
 # AICA build-time audio conversion (no runtime decode): SE banks -> converted/aica/se (packed into ONEPS2.AFS by

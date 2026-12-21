@@ -364,7 +364,7 @@ AI int sd_prelit(dc_vu1_t *v, const dc_sd_batch_t *b, const int fl, const int sk
     K[29] = g0; K[31] = g1; K[33] = g3;
     const float h3 = K[34], s26w = K[28];
 #if DC_VU1_TA
-    /* dc_nnmesh.h hook C: the batch's sphere (dc_sd_bound: centre, radius) proves every vertex behind with lib_behind's
+    /* dc_nnmesh.h: the batch's sphere (dc_sd_bound: centre, radius) proves every vertex behind with lib_behind's
      * margin -> sd_behind at once, as the w pass below would decide (its exit does not use the w values). ub bounds
      * every vertex's w from above: w is linear in the position, the float evaluation is off by less than mag * 2^-18 */
     if (&dc_sd_bound && dc_sd_bound.t && n >= 3 && top <= 528 && (b->tag[0] & 0x7FFF) == n && rx_on(m)) {
