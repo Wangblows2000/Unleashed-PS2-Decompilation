@@ -692,6 +692,7 @@ def vt_slice_changed(path, out):
     kf = out + '.vtkey'; km = mtime(kf); vm = mtime(content_stamp('vtcsv', [VTCSV]), True)   # CSV content, not its mtime
     if vm is None or (km is not None and km >= vm): return None
     idx = vt_index(); ids = set(_IDENT.findall(open(path, errors='replace').read()))
+    ids |= {i[3:] for i in ids if i.startswith('CC_')}   # stand-in CC_X: mwabi checks its uses against X's row
     key = __import__('hashlib').sha1('\n'.join(sorted(r for n in ids & idx.keys() for r in idx[n])).encode()).hexdigest()
     old = open(kf).read() if km is not None else None
     om = mtime(out)
@@ -996,13 +997,16 @@ def mwabi_bad(out):
     of a polymorphic class without its MW vtable address (mw_vtables.csv row), or an embedded MI vtable that does not
     check out in the original image (stand-in base with too few virtuals). The object would construct with the base
     class's vptr (F1-grindpath 0x232960: abstract sp_counted_base dispose slot 0 -> exit at the first grind rail).
+    Also any virtual call / delete / explicit destructor through a vtable word that a redeclared base class shifted
+    away from the original (VTABLE_LAYOUT_MISMATCH: mwabi check_word()).
     -> error text (the unit fails: one-function units are translated from the binary instead), or None.
     Destructor-only diagnostics, and implicit constructors of classes constructed here only as a base subobject (the
     derived constructor stores its own vptr: Bv under SquirrelObject), do not fail the unit."""
     try: d = open(out + '.diag').read().splitlines()
     except OSError: return None
-    bad = [l for l in d if l.startswith(('mwabi: NO_VTABLE_ADDR', 'mwabi: MI_VTABLE_MISMATCH')) and re.search(r'\((?:implicit )?constructor\)', l)]
-    return f'{bad[0][7:].split(" at ")[0]} ({len(bad)} constructor vptr store(s) missing)' if bad else None
+    bad = [l for l in d if (l.startswith(('mwabi: NO_VTABLE_ADDR', 'mwabi: MI_VTABLE_MISMATCH')) and re.search(r'\((?:implicit )?constructor\)', l))
+           or l.startswith('mwabi: VTABLE_LAYOUT_MISMATCH')]
+    return f'{bad[0][7:].split(" at ")[0]} ({len(bad)} vtable store(s) / slot call(s) not where the original has them)' if bad else None
 def mwabi_key(path, defs):
     """Content key of a mwabi output: source bytes, mwabi.py, the arguments (tree-relative). The vtable rows have their
     own per-unit key (vt_slice_changed)."""
