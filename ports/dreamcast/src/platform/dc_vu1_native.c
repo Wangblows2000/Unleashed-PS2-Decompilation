@@ -2605,25 +2605,34 @@ static __attribute__((noinline)) int sd_drop_iv_ask(dc_vu1_t *v, uint32_t top, c
 #endif
 #if DC_VU1_TA && DC_VU1_TA_SBATCH && defined(DC_VU_SH4) && DC_VU1N_ASM && !defined(DC_VU1N_XYCHECK)
 /* dc_vu1n_ta_iv's usual answer in this frame: ta_iv_fuse's fold path when nothing is left to decide on the way (the
- * fused join on, the strip batch open and no fan, NLOOP n, the caller's FPSCR the VU mode, the batch's converter the
- * ivf_s one, vertex 2 drawn, ta_fuse_d's cached room): the same calls and writes (capture, fold, its fallback);
- * anything else dc_vu1n_ta_iv from the start (nothing changed) */
+ * fused join on, the strip batch open and no fan, the caller's FPSCR the VU mode, the batch's converter the ivf_s one,
+ * vertex 2 drawn, ta_fuse_d's cached room): the same calls and writes (capture, fold, its fallback); the caller
+ * (dc_vu1n_sd_drop_ta_iv) knows the direct TA path on (rx_on) and NLOOP n.  ta_fuse_d's cache missed and all else
+ * standing: ta_iv_fuse's own way from there (its tests passed: fuse2, then the fold or ta_iv_slow); anything else
+ * dc_vu1n_ta_iv from the start (nothing changed) */
 AI int ta_iv_go(dc_vu1_t *v, const uint32_t tagqw, const uint32_t *iv, const uint32_t n) {
     dc_vu1_ta_t *const k = &fb_k;
     const uint32_t *const tag = v->mem[tagqw].u;
-    uintptr_t b = (uintptr_t)gs_pvr_vu_begin, f2 = (uintptr_t)gs_pvr_vu_fuse2;
-    __asm__("" : "+r"(b), "+r"(f2));
-    uint32_t bad = (uint32_t)(dc_vu1_ta_on == 0) | (uint32_t)(b == 0) | (uint32_t)(f2 == 0) | (uint32_t)!fb_open
-                   | (uint32_t)(k->fan != 0) | (uint32_t)((tag[0] & 0x7FFF) != n);
-    __asm__("" : "+r"(bad));
-    bad |= (uint32_t)!dc_vu1_fp_same() | IV_ADC(iv + 16) | (tif_fgen ^ dc_vu1n_fb_gen) | (tif_fok ^ 1u);
-    __asm__("" : "+r"(bad));
-    bad |= ta_fuse_miss(tag, k, n);
-    if (__builtin_expect(bad, 0)) return dc_vu1n_ta_iv(v, tagqw, iv, n);
+    uintptr_t f2 = (uintptr_t)gs_pvr_vu_fuse2;
+    __asm__("" : "+r"(f2));
+    uint32_t b1 = (uint32_t)(f2 == 0) | (uint32_t)!fb_open | (uint32_t)(k->fan != 0) | (uint32_t)!dc_vu1_fp_same();
+    __asm__("" : "+r"(b1));
+    b1 |= IV_ADC(iv + 16) | (tif_fgen ^ dc_vu1n_fb_gen) | (tif_fok ^ 1u);
+    __asm__("" : "+r"(b1));
+    const uint32_t bad = b1 | ta_fuse_miss(tag, k, n);
+    uint32_t *d = k->d;
+    if (__builtin_expect(bad, 0)) {
+        if (b1) return dc_vu1n_ta_iv(v, tagqw, iv, n);
 #ifdef DC_VU1N_TA_CAP
-    if (dc_vu1n_ta_cap) dc_vu1n_ta_cap(tag, iv, n);
+        if (dc_vu1n_ta_cap) dc_vu1n_ta_cap(tag, iv, n);
 #endif
-    if (__builtin_expect(ta_iv_fuse_fold(k, tag, iv, n, k->d), 1)) {
+        if (!(d = ta_fuse_d(tag, k, n, n))) return ta_iv_slow(tag, iv, n);
+    } else {
+#ifdef DC_VU1N_TA_CAP
+        if (dc_vu1n_ta_cap) dc_vu1n_ta_cap(tag, iv, n);
+#endif
+    }
+    if (__builtin_expect(ta_iv_fuse_fold(k, tag, iv, n, d), 1)) {
 #if defined(DC_VU1_PROF) && defined(DC_VU_SH4)
         dc_vu1_prof_direct(n);
 #endif
@@ -2634,19 +2643,22 @@ AI int ta_iv_go(dc_vu1_t *v, const uint32_t tagqw, const uint32_t *iv, const uin
 #else
 #define ta_iv_go dc_vu1n_ta_iv
 #endif
+/* (the callers, dc_sd.c sd_prelit / sd_fast, checked n >= 3, NLOOP n of the tag they wrote at TOP+112 and no cached
+ * constant in [TOP+112, TOP+112+3n]: of sd_drop_iv_ok only rx_on is left, read after their writes) */
 int dc_vu1n_sd_drop_ta_iv(dc_vu1_t *v, uint32_t top, const uint32_t *iv, uint32_t n) {
 #if DC_VU1_TA
-    /* one branch for the pretest: not ok (no drop test), or the cached window and neither test passing (wc.ri read
-     * whatever wc.ok: only used when it is not 0) */
-    const uint32_t ok = (uint32_t)sd_drop_iv_ok(v->mem, top, n), w = wc.ok;
-    uint32_t x = ok & ((uint32_t)(w == 0) | (uint32_t)sd_drop_iv_xy(iv));
+    /* one branch for the pretest: the direct TA path off (no drop test, wc.ok kept, dc_vu1n_ta_iv), or the cached
+     * window and neither test passing (wc.ri read whatever wc.ok: only used when it is not 0) */
+    const uint32_t ok = (uint32_t)rx_on(v->mem), w = wc.ok;
+    uint32_t x = (ok ^ 1u) | (uint32_t)(w == 0) | (uint32_t)sd_drop_iv_xy(iv);
     __asm__("" : "+r"(x));
     if (__builtin_expect(x, 0)) {
+        if (!ok) return dc_vu1n_ta_iv(v, top + 112, iv, n);
         if (!w) return sd_drop_iv_ask(v, top, iv, n);
         wc.ok = w - 1;
         return sd_drop_iv_tail(v, top, iv, n);
     }
-    wc.ok = w - ok;                                       /* (ok: w > 0 here) */
+    wc.ok = w - 1;
     return ta_iv_go(v, top + 112, iv, n);                 /* (one call site: the fold inline once) */
 #else
     (void)v; (void)top; (void)iv; (void)n; return 0;

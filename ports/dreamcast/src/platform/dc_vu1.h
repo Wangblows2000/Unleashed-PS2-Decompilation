@@ -131,7 +131,8 @@ int dc_vu1n_sd_nc(dc_vu1_t *v, const struct dc_sd_batch *b, int itof, int vif);
  * dc_vu1n_ta_iv: as dc_vu1n_kick's direct TA attempt (strip tags only: PRIM type not 5; NLOOP = n >= 3); 1 = taken,
  * 0 = not: the caller writes the GIF packet (dc_vu1_iv_gif) and goes on as after a refused attempt (XGKICK, ...).
  * dc_vu1n_sd_drop_ta_iv: dc_vu1n_sd_drop on it, then (not dropped) dc_vu1n_ta_iv on the packet at TOP+112: 3 dropped,
- * 1 taken by the TA path, 0 neither. */
+ * 1 taken by the TA path, 0 neither; the caller has checked n >= 3, NLOOP n of the tag at TOP+112 and no cached
+ * constant in [TOP+112, TOP+112+3n] (dc_sd.c's ivc). */
 #define DC_VU1_IV_MAX 35
 #include "dc_vu1_ta.h"                                            /* DC_IV_*: the record's words */
 int dc_vu1n_ta_iv(dc_vu1_t *v, uint32_t tagqw, const uint32_t *iv, uint32_t n);
