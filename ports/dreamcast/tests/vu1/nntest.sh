@@ -89,8 +89,8 @@ neg "hook B: payload bytes" vu1 's|nn += t->nz + t->lead; ub += 4 \* (qe - 6); p
 neg "hook B: counters" vu1 's|vifcnt\[0x01\] += 2 \* nt; vifcnt\[0x60\] += 4 \* nt;|vifcnt[0x01] += 2 * nt; vifcnt[0x60] += 3 * nt;|'
 neg "hook B: declined STCYCL" vu1 's|        \*cl = 4; \*wl = 4; vifcnt\[0x01\]++; nn += t->lead;|        *cl = 4; *wl = 4; nn += t->lead;|'
 neg "hook B: declined batch resumes after the STCYCL" vu1 's|^        p = q + 1;|        p = q;|'
-neg "hook B: sphere radius decode" vu1 's|sb\[3\] = (float)t->r \* rs\[t->r == 65535\];|sb[3] = (float)t->r * rs[t->r == 65535] * 0.25f;|'
-neg "hook B: program dispatch counts at the end" vu1 's|^    SD_TCOUNT();$|    pn = 0;|'
+neg "hook C: sphere radius decode" sd 's|dc_nnmesh_sphere(S, dc_sd_bound.t, dc_sd_bound.grid);|dc_nnmesh_sphere(S, dc_sd_bound.t, dc_sd_bound.grid); S[3] *= 0.25f;|'
+neg "hook B: program dispatch counts at the end" vu1 's|^    SD_TCOUNT();$|    nc = nt;|'
 neg "hook B: VU1 counters per packet" vu1 's|dc_vu1_stats.unpack += 4 \* nt|dc_vu1_stats.unpack += 3 * nt|'
 neg "hook C: margin sign" sd 's/const float ub = (((k0 \* S\[0\] + k1 \* S\[1\]) + k2 \* S\[2\]) + k3) \* s26w + ext \* as + mag \* 0x1p-18f;/const float ub = (((k0 * S[0] + k1 * S[1]) + k2 * S[2]) + k3) * s26w - ext * as;/'
 exit $fail

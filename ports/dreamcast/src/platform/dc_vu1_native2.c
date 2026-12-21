@@ -425,6 +425,11 @@ void dc_sd_ncf_PI0(dc_sd_ncf_t *a);   /* fogmask 0: no F word per vertex but the
 extern __typeof__(dc_vu1n_fuse_begin) dc_vu1n_fuse_begin __attribute__((weak));
 extern __typeof__(dc_vu1n_fuse_finish) dc_vu1n_fuse_finish __attribute__((weak));
 extern __typeof__(dc_vu1n_fuse_begin_slow) dc_vu1n_fuse_begin_slow __attribute__((weak));
+/* dc_sd.c (its only caller, sd_6acba9e3, tail-calls this): a declined batch is dc_sd_ncf_decline's (sd_nc's) answer;
+ * tests' dc_sd_iv_hook (DC_SD_TEST builds of dc_sd.c) on a taken one, as sd_6acba9e3 did */
+extern int dc_sd_ncf_decline(dc_vu1_t *v, const dc_sd_batch_t *b) __attribute__((weak));
+extern void (*dc_sd_iv_hook)(uint32_t lo, uint32_t hi) __attribute__((weak));
+#define NCF_DECLINE() return dc_sd_ncf_decline(v, sb)
 extern dc_vu1_ta_t *const dc_vu1n_fuse_kp __attribute__((weak));
 extern uint32_t dc_vu1n_fb_gen __attribute__((weak));
 extern __typeof__(dc_vu1n_fzc) dc_vu1n_fzc __attribute__((weak));
@@ -484,10 +489,10 @@ int dc_vu1n_sd_ncf(dc_vu1_t *v, const dc_sd_batch_t *sb) {
     q |= dc_vu1n_fzc_miss(tg, k, n, gs_pvr_vu_fgen);
     uint32_t *d = k->d;
     if (__builtin_expect(bad | st | q, 0)) {
-        if (bad) return 0;
+        if (bad) NCF_DECLINE();
         if (st) ncf_refresh(v, dc_vu1n_fuse_kp, fl);
         d = dc_vu1n_fuse_begin_slow(tg);                 /* (the quick test just failed: not asked again) */
-        if (!d) return 0;
+        if (!d) NCF_DECLINE();
     }
     dc_vq_t *const m = v->mem;
     {   /* V4-32 n 2: header, tag; the tag at TOP+112 too (the kernel writes [TOP+2, TOP+2+3n) only, fuse_finish reads it) */
@@ -507,7 +512,7 @@ int dc_vu1n_sd_ncf(dc_vu1_t *v, const dc_sd_batch_t *sb) {
      * scan into k: npos, amin, the depth range (k's kept when npos = 0) */
     ncf_fn(&a);
     typedef uint32_t __attribute__((may_alias)) u32a;
-    if (__builtin_expect(!dc_vu1n_fuse_end(k, d, m[top + 112].u, n), 0)) return 0;   /* (d from fuse_begin: native.c and gs_pvr are linked) */
+    if (__builtin_expect(!dc_vu1n_fuse_end(k, d, m[top + 112].u, n), 0)) NCF_DECLINE();   /* (d from fuse_begin: native.c and gs_pvr are linked) */
     nct.t16 = t16; nct.n = n; nct.fl = (uint32_t)fl;
     {
         const u32a *const r = (const u32a *)&a.q;                  /* q X Y Z S T */
@@ -519,8 +524,17 @@ int dc_vu1n_sd_ncf(dc_vu1_t *v, const dc_sd_batch_t *sb) {
     dc_vu1_tail = nc_tail_run;
     v->tpc = 93;
     DC_STAT(dc_sd_stats.v_taken++); DC_STAT(dc_sd_stats.v_verts += n); DC_STAT(dc_sd_stats.iv++); DC_STAT(dc_sd_stats.iv_verts += n);   /* as sd_nc's compact */
+    {   /* tests' hook (weak: the address 0 without it; the pointer read through it either way, area 0 is readable) */
+        uintptr_t ha = (uintptr_t)&dc_sd_iv_hook;
+        __asm__("" : "+r"(ha));
+        void (*const h)(uint32_t, uint32_t) = *(void (*const *)(uint32_t, uint32_t))ha;
+        uint32_t hx = (uint32_t)(ha != 0) & (uint32_t)(h != 0);
+        __asm__("" : "+r"(hx));
+        if (__builtin_expect(hx, 0)) h(top + 113, top + 110 + 3 * n);
+    }
     return -1;
 #undef a
+#undef NCF_DECLINE
 }
 #endif
 int dc_vu1n_sd_nc(dc_vu1_t *v, const dc_sd_batch_t *b, int itof, int vif) {

@@ -367,8 +367,9 @@ AI int sd_prelit(dc_vu1_t *v, const dc_sd_batch_t *b, const int fl, const int sk
     /* dc_nnmesh.h hook C: the batch's sphere (dc_sd_bound: centre, radius) proves every vertex behind with lib_behind's
      * margin -> sd_behind at once, as the w pass below would decide (its exit does not use the w values). ub bounds
      * every vertex's w from above: w is linear in the position, the float evaluation is off by less than mag * 2^-18 */
-    if (&dc_sd_bound && dc_sd_bound && n >= 3 && top <= 528 && (b->tag[0] & 0x7FFF) == n && rx_on(m)) {
-        const float *const S = dc_sd_bound;
+    if (&dc_sd_bound && dc_sd_bound.t && n >= 3 && top <= 528 && (b->tag[0] & 0x7FFF) == n && rx_on(m)) {
+        float S[4];
+        dc_nnmesh_sphere(S, dc_sd_bound.t, dc_sd_bound.grid);
         const float k0 = K[KMVP(3, 0)], k1 = K[KMVP(3, 1)], k2 = K[KMVP(3, 2)], k3 = K[KMVP(3, 3)], r = S[3];
         const float as = fabsf(s26w);
         const float ext = r * sk.wn;
@@ -659,10 +660,12 @@ AI int sd_fast(dc_vu1_t *v, const dc_sd_batch_t *b, const int itof) {
      * through its address whatever it is: area 0 is readable; S used only when the address and S are not 0) */
     uintptr_t bpa = (uintptr_t)&dc_sd_bound;
     __asm__("" : "+r"(bpa));
-    const float *const S = *(const float *const *)bpa;
-    uint32_t sph = (uint32_t)(bpa != 0) & (uint32_t)(S != 0) & (uint32_t)(top <= 528);
+    const dc_nnmesh_pk_t *const T = ((const dc_sd_bound_t *)bpa)->t;
+    uint32_t sph = (uint32_t)(bpa != 0) & (uint32_t)(T != 0) & (uint32_t)(top <= 528);
     __asm__("" : "+r"(sph));
     if (sph) {
+        float S[4];
+        dc_nnmesh_sphere(S, T, ((const dc_sd_bound_t *)bpa)->grid);
         const float k0 = K[KMVP(3, 0)], k1 = K[KMVP(3, 1)], k2 = K[KMVP(3, 2)], k3 = K[KMVP(3, 3)], r = S[3], s26w = K[28];
         const float as = fabsf(s26w);
         const float ext = r * sk.wn;
@@ -885,6 +888,8 @@ static __attribute__((noinline)) int sd_nc(dc_vu1_t *v, const dc_sd_batch_t *b, 
 /* 6acba9e3: the fused kernel first (dc_vu1_native2.c dc_vu1n_sd_ncf: SH-4, the game's formats, joining the open TA
  * strip batch; counted as sd_nc's compact packet), else sd_nc */
 extern int dc_vu1n_sd_ncf(dc_vu1_t *v, const struct dc_sd_batch *b) __attribute__((weak));
+/* dc_vu1n_sd_ncf's decline (it returns this answer: sd_6acba9e3's call to it is a tail call, no frame) */
+__attribute__((noinline)) int dc_sd_ncf_decline(dc_vu1_t *v, const dc_sd_batch_t *b) { return sd_nc(v, b, dc_vu1n_6acba9e3, 1); }
 static int sd_6acba9e3(dc_vu1_t *v, const dc_sd_batch_t *b) {
 #if defined(DC_VU_SH4) && DC_SD_ASM
     /* one branch for the checks (an asm barrier per term: gcc splits the weak tests otherwise); the kernel counts a
@@ -896,15 +901,7 @@ static int sd_6acba9e3(dc_vu1_t *v, const dc_sd_batch_t *b) {
     go &= !dc_sd_off & !dc_sd_use_c;
 #endif
     __asm__("" : "+r"(go));
-    if (go) {
-        const int r = dc_vu1n_sd_ncf(v, b);
-        if (r) {
-#ifdef DC_SD_TEST
-            if (dc_sd_iv_hook) dc_sd_iv_hook(b->top + 113, b->top + 110 + 3 * b->n);
-#endif
-            return r;
-        }
-    }
+    if (go) return dc_vu1n_sd_ncf(v, b);   /* -1 taken (dc_sd_iv_hook called there), else dc_sd_ncf_decline's answer */
 #endif
     return sd_nc(v, b, dc_vu1n_6acba9e3, 1);
 }
