@@ -13,7 +13,8 @@
  * func_0028A8B0: CSD vertex colour tint (decomp src/gameplay/t92_func_0028A8B0.cpp): 4 * n88 colours (vertex stride
  *   20 when f94 else 12, colour at +8) = per byte c * k / 255, k = tint at +0x24. Exact integer form of p / 255 for
  *   p = c * k in [0, 65025]: (p + 1 + (p >> 8)) >> 8, two bytes per 32-bit word (16-bit lanes, <= 65280: no carry);
- *   k = 0xFFFFFFFF (c * 255 / 255 = c): a plain colour copy. */
+ *   k = 0xFFFFFFFF (c * 255 / 255 = c): a plain colour copy. A quad's four colours in one block (unrolled; loads and
+ *   stores in the same order, in-place quads included): tex-b57 DR PROF 0.44 ms/frame, half of it at the 4-step loop. */
 #include <stdint.h>
 #include <string.h>
 
@@ -47,8 +48,10 @@ void __wrap_func_0028A8B0(uint32_t self) {
     uintptr_t s = GF_U32(self + 0x8C) + 8u, d = GF_U32(self + 0x90) + 8u;
     for (int32_t i = 0; i < (int32_t)GF_U32(self + 0x88); i++) {   /* n88 re-read per quad, as the original */
         if (k == 0xFFFFFFFFu) {
+#pragma GCC unroll 4
             for (int j = 0; j < 4; j++, s += st, d += st) *(uint32_t *)d = *(const uint32_t *)s;
         } else {
+#pragma GCC unroll 4
             for (int j = 0; j < 4; j++, s += st, d += st) *(uint32_t *)d = gf_tint(*(const uint32_t *)s, k);
         }
     }
@@ -65,7 +68,8 @@ void __wrap_func_0028A8B0(uint32_t self) {
  *   The virtual calls take the translated computed-call path at the same sites with the same register values as the
  *   translation (a1 = the caller's until the first destroy call sets it to 1, a2-t3 / f13-f19 the caller's, f12 dt;
  *   site 0 resolves wide with a1's upper half, the others plain; stack-argument pointer published); returns the last
- *   call's v0 (0 without one), as the translation. b57 DR PROF: 1.09 ms/frame self in the translation. */
+ *   call's v0 (0 without one), as the translation. b57 DR PROF: 1.09 ms/frame self in the translation.
+ *   tex-b57 DR PROF: 1.13 ms/frame self in this native, ~1/3 of it the entry / exit of walks into childless tasks. */
 typedef struct { volatile uint32_t key; void *volatile fn; } gf_ic_t;   /* = mips2c's dc_ic_t (wide_ind.c) */
 void *dc_ic_miss(gf_ic_t *ic, uint32_t addr);
 void *dc_ic_miss_w(gf_ic_t *ic, uint32_t addr, uint32_t h1, uint32_t h2, uint32_t h3);
@@ -150,7 +154,10 @@ uint32_t __wrap_func_000E48A0(GF_ARGS) {
             dc_mips_argsp = ap; v0 = gf_rm(jt)(s1, a1, GF_REST);
             if (v0) { jt = GF_VT(s1, 0x14); dc_mips_argsp = ap; v0 = gf_rm(jt)(s1, a1, GF_REST); }
         }
-        if (!(GF_W16(s1 + 4) & 0x8000)) v0 = __wrap_func_000E48A0(s1, a1, GF_REST);
+        /* recursion into a childless task (main task set): its walk only bumps and restores the depth word, no call,
+         * v0 0; done inline (same final memory, calls and v0) */
+        if (!(GF_W16(s1 + 4) & 0x8000))
+            v0 = (GF_W32(s1 + 0x14) || !GF_W32(TASK_MAIN)) ? __wrap_func_000E48A0(s1, a1, GF_REST) : 0;
     }
     GF_W32(TASK_DEPTH) = GF_W32(TASK_DEPTH) - 1;
     return v0;
@@ -649,17 +656,31 @@ uint32_t __wrap_func_00109E00(GF_ARGS) {
  * func_00509C50 (node+8, self+8 word) when node+0x2C is 0, func_00509D80 (node+8, b), and
  * func_0051EDE0 (node+0x1C word, re-read after the calls) as the result. func_005096A0 (list, &key): the value
  * (+0x1C) of the first node with that key, 0 if none or the count is 0. Same loads / stores in the same order; the
- * callees get the arguments the decomp passes. g75 W10 DR: 00509500 0.28 ms/frame, 005096A0 0.21. */
+ * callees get the arguments the decomp passes. g75 W10 DR: 00509500 0.28 ms/frame, 005096A0 0.21.
+ * The key search (gf_tx_find) tests four nodes a step in one block: the list is a ring through the end node (end + 4 =
+ * head word, end + 0x10 = a list word), so reading up to three nodes past the stop only reads ring nodes / list words;
+ * no store. Same first node as the one-node loop. tex-b57 DR PROF: 00509500 0.59 ms/frame, ~all of it in that loop
+ * (two Flycast blocks a node). */
 uint32_t func_00509C50(uint32_t, uint32_t);
 uint32_t func_00509D80(uint32_t, uint32_t);
 uint32_t func_0051EDE0(uint32_t);
+#define GF_FLAG(x) ({ uint32_t f_ = (x); __asm__("" : "+r"(f_)); f_; })   /* a 0 / 1 value, kept out of branches */
+static inline __attribute__((always_inline)) uint32_t gf_tx_find(uint32_t n, const uint32_t e, const uint32_t key) {
+    for (;;) {
+        const uint32_t n1 = S32(n + 4), k0 = S32(n + 0x10), n2 = S32(n1 + 4), k1 = S32(n1 + 0x10);
+        const uint32_t n3 = S32(n2 + 4), k2 = S32(n2 + 0x10), k3 = S32(n3 + 0x10);
+        const uint32_t s0 = GF_FLAG(n == e) | GF_FLAG(k0 == key), s1 = GF_FLAG(n1 == e) | GF_FLAG(k1 == key);
+        const uint32_t s2 = GF_FLAG(n2 == e) | GF_FLAG(k2 == key), s3 = GF_FLAG(n3 == e) | GF_FLAG(k3 == key);
+        if (s0 | s1 | s2 | s3) return s0 ? n : s1 ? n1 : s2 ? n2 : n3;
+        n = S32(n3 + 4);
+    }
+}
 uint32_t __wrap_func_00509500(uint32_t a0, uint32_t a1, uint32_t a2) {
     const uint32_t key = S32(a1);
     if (!key || !S32(a0 + 0x14)) return (uint32_t)-1;
     if (S32(a0 + 0xC) == key && S32(a0 + 0x10) == a2) return 1;
     const uint32_t e = a0 + 0x18;
-    uint32_t n = S32(a0 + 0x1C);
-    while (n != e && S32(n + 0x10) != key) n = S32(n + 4);
+    const uint32_t n = gf_tx_find(S32(a0 + 0x1C), e, key);
     S32(a0 + 0xC) = key;
     S32(a0 + 0x10) = a2;
     if (!S32(n + 0x2C)) func_00509C50(n + 8, S32(a0 + 8));
@@ -668,10 +689,8 @@ uint32_t __wrap_func_00509500(uint32_t a0, uint32_t a1, uint32_t a2) {
 }
 uint32_t __wrap_func_005096A0(uint32_t a0, uint32_t a1) {
     if (!S32(a0 + 0x14)) return 0;
-    const uint32_t e = a0 + 0x18, key = S32(a1);
-    for (uint32_t n = S32(a0 + 0x1C); n != e; n = S32(n + 4))
-        if (S32(n + 0x10) == key) return S32(n + 0x1C);
-    return 0;
+    const uint32_t e = a0 + 0x18, n = gf_tx_find(S32(a0 + 0x1C), e, S32(a1));
+    return n == e ? 0 : S32(n + 0x1C);
 }
 
 /* Havok wavelet block decode, step 1: func_005465C0 (src, hdr, dst, size) (bin2asm unit; night stages). hdr {bits +0,
