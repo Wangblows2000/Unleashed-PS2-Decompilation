@@ -28,8 +28,9 @@ Script (one command per line, # comments; NAMES = buttons joined by + or spaces)
                                 word is a bit index set in VALUE); ADDR,OFF..: follow pointers (word at ADDR, +OFF)
   wait_mode NAME|ID[|NAME..] [TIMEOUT]      game mode id (word 0x0087099C) becomes one of the NAMEs (title, attract,
                                 savemain, option, ...)
-  press_until NAMES COND [every N] [timeout T]   tap NAMES (N/2 fields down, N/2 up; default every 2*hold) until COND
-                                holds: mode NAME|ID[|..] / serial TEXT|/RE/ / mem ADDR[,OFF..] OP VALUE
+  press_until NAMES COND [every N] [timeout T] [soft]   tap NAMES (N/2 fields down, N/2 up; default every 2*hold) until
+                                COND holds: mode NAME|ID[|..] / serial TEXT|/RE/ / mem ADDR[,OFF..] OP VALUE. soft: a
+                                timeout is logged and the script goes on (blind play segments)
   png NAME                      PNG of the current picture -> OUT/NAME.png
   poke ADDR[,OFF...] VALUE      write a 32-bit word to emulated RAM (addressing as wait_mem; ,OFF: target = word(target)
                                 + OFF). Test-only state setup (tests/stage/); unmapped address -> the run fails
@@ -169,6 +170,9 @@ class Compiler:
             if mm: every = int(mm.group(1)); crest = crest[:mm.start()] + crest[mm.end():]
             mm = re.search(r'\s+timeout\s+(\d+)', crest)
             if mm: tmo = int(mm.group(1)); crest = crest[:mm.start()] + crest[mm.end():]
+            mm = re.search(r'\s+soft\s*$', crest)
+            soft = bool(mm)
+            if mm: crest = crest[:mm.start()]
             if every < 4: raise ScriptError('every >= 4 (2 fields down, 2 up)')
             if kind == 'mode': sub = self.mode_step(crest.split()[0], 0)
             elif kind == 'mem': sub = self.mem_step(crest.split(), 0)
@@ -176,7 +180,7 @@ class Compiler:
                 k, t, more = parse_arg(crest)
                 if k == 'r': re.compile(t)
                 sub = 'S 0 %s %s' % (k, t)
-            self.out.append('U %d %d %x %s' % (seg(tmo), every, m, sub))
+            self.out.append('%s %d %d %x %s' % ('V' if soft else 'U', seg(tmo), every, m, sub))
         elif c == 'png':
             if not re.fullmatch(r'[A-Za-z0-9_.-]+', a[0]): raise ScriptError('png name: letters, digits, _ . -')
             self.out.append('P ' + a[0])
@@ -261,13 +265,14 @@ def main(argv):
     if compile_only:
         sys.stdout.write('\n'.join(comp.out) + '\n'); return 0
     if not os.path.exists(content): print('no such content', content); return 2
-    fe = os.path.join(PORT, 'build-input', 'flycast-headless-input')
+    fe = os.environ.get('FLYCAST_INPUT_FE') or os.path.join(PORT, 'build-input', 'flycast-headless-input')
     fdir = os.environ.get('FLYCAST_DIR', os.path.expanduser('~/Downloads/saturncast-linux-x64/flycast'))
-    srcs = [os.path.join(PORT, 'tools/input', f) for f in ('mkfrontend.py', 'input_engine.c')]
+    here = os.path.dirname(os.path.abspath(__file__))
+    srcs = [os.path.join(here, f) for f in ('mkfrontend.py', 'input_engine.c')]
     if not os.path.exists(fe) or any(os.path.getmtime(x) > os.path.getmtime(fe) for x in srcs):
         print('building', fe)
         os.makedirs(os.path.dirname(fe), exist_ok=True)   # fresh checkout / Deck tree: build-input/ does not exist yet
-        subprocess.check_call([os.path.join(PORT, 'tools/memguard.sh'), '1200', sys.executable, os.path.join(PORT, 'tools/input/mkfrontend.py'),
+        subprocess.check_call([os.path.join(PORT, 'tools/memguard.sh'), '1200', sys.executable, srcs[0],
                                os.environ.get('FLYCAST_SRC', os.path.expanduser('~/src/flycast')),
                                os.environ.get('FRONTEND_C', os.path.expanduser('~/Downloads/saturncast-linux-x64/tools/flycast/frontend.c')), fe])
     shutil.rmtree(out, ignore_errors=True); os.makedirs(out)
