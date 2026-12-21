@@ -39,7 +39,7 @@ def parse1(line):
     op = t[0]; a = [x for x in ''.join(t[1:]).replace('@(', '@(').split(',')] if len(t) > 1 else []
     s = ''.join(t[1:])
     R, W = set(), set()
-    if op in ('mov', 'mov.l', 'mov.w', 'movca.l', 'fmov.s', 'fmov'):
+    if op in ('mov', 'mov.l', 'mov.w', 'movca.l', 'fmov.s', 'fmov', 'lds.l'):
         src, dst = re.match(r'(@\([^)]*\)|[^,]+),(.+)', s).groups()
         pair = lambda o: {'fr%d' % int(o[2:]), 'fr%d' % (int(o[2:]) + 1)} if o.startswith('dr') else {o}   # FMOV pair (SZ = 1)
         for o, isdst in ((src, 0), (dst, 1)):

@@ -955,13 +955,12 @@
 	mov.w	@r9+,r11
 	mov.l	r11,@(36,r10)
 	mov	#32,r0
-	flds	fr3,fpul
+	fmov	dr2,dr0			! fr1 = w (a pair move: SZ = 1; XF fr0 / fr1 are free here, FPUL is not read after)
 	fmov	@(r0,r4),dr6
-	fsts	fpul,fr0
 	add	#-64,r5
-	fabs	fr0
+	fabs	fr1
 	add	#48,r10
-	fcmp/gt	fr0,fr7
+	fcmp/gt	fr1,fr7
 	lds	r3,fpul
 	float	fpul,fr13
 	lds	r11,fpul
