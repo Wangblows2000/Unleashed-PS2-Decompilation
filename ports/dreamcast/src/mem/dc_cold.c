@@ -705,8 +705,9 @@ static uint32_t core_pinned, core_pages, core_night;
  * Frame budget of stage play (b190): the stage list alone reaches the pin limit (core 21 + VU1 + overlay hot pages =
  * nframes - DC_VM_PIN_SPARE), so these pins never happened and the hot unlisted pages cycled through the 6 free frames
  * (run_l132 DR: ~15 pages, ~80 L2 copies/s; vram_copy 3.2 ms per picture in b189). At the limit a hot page now takes
- * the pin of a listed page that this stage does not execute: no UTLB load for the last 2-4 s although every translation
- * was flushed in between (dc_vm_pin_idle). Only a head page is given up, and its head slot holds it afterwards: its
+ * the pin of a listed page that this stage does not execute: no UTLB load for the last ~2 s although every translation
+ * was flushed in between (dc_vm_pin_idle; was 2-4 s: p5 0x0C paged pages 20 / 21 in ~190 times a minute and no trade
+ * found an idle page; flushes now come ~25 times a second, so 2 s of no load is a page this stage does not run). Only a head page is given up, and its head slot holds it afterwards: its
  * eviction files nothing and it returns with one VRAM copy, never from the disc.
  *  - slot not lent: the pin moves, and the page leaves lend_pg (l2_lend / l2_reclaim treat it as unpinned);
  *  - slot lent to the compressed ANON store (l2_lend, from PH_LEND: nearly every pinned head page): the slot is
@@ -725,9 +726,9 @@ static uint32_t core_pinned, core_pages, core_night;
 #define PH_LEND   1u
 static uint32_t ph_va[PH_MAX], ph_n, ph_gen[3], ph_swaps, ph_unlent, ph_noroom;
 static uint32_t ph_idle(int lent) {                           /* a pinned head page to give up (lent: its slot is), 0 = none */
-    if (ph_gen[1] == ph_gen[2]) return 0;                    /* no flush 4 to 2 s ago: nothing known */
+    if (ph_gen[0] == ph_gen[1]) return 0;                    /* no flush in the last 2 s: nothing known */
     for (unsigned skip = 0; skip < 64; skip++) {
-        uint32_t v = dc_vm_pin_idle(ph_gen[2], skip);
+        uint32_t v = dc_vm_pin_idle(ph_gen[1], skip);         /* no UTLB load since the first flush of the last 2 s */
         if (!v) return 0;
         if (v < cold_lo || v >= cold_hi) continue;            /* an overlay's hot page */
         uint32_t pg = (v - cold_lo) / DC_VM_FRAME;
