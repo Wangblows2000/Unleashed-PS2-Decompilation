@@ -2083,6 +2083,14 @@ and the Makefile has `GAME_WRAPS += func_00523060 func_0052CF60`.
   (per batch only cs, in, out, n, VF1, E, g0 / g1 / g3 written; nk's part again after each nk_build, nk_seq): k3
   assembly path (fcost, callees not counted) ~1440 cycles in ~57 blocks (1256 / 48 with the three 4-pass loops
   counted once) -> 1142 in 23.
+- nk (dc_vu1_native2.c's constant block): nk_build without a branch or a copy (lanes and pairs as unrolled word
+  copies, the k3 test on the words, gb_okb, a3 through ftoi0c): fcost ~650 (the transposes' 16 passes) -> 331 cycles
+  in 5 blocks; a kernel change at the same dc_vu1_kgen rebuilds only the kernel's part (nk_key: fog, 61ab6261's
+  viewport; the rest does not depend on the kernel).
+- ta_run's scan of the GIF words (ta_scan): one branch per vertex, taken for a new depth extreme only (amin, ndraw,
+  npos without a branch; the first / smaller / larger sort as before): the strip loop's conditional branches 9 -> 3
+  (2 executed per vertex; fcost 64 -> 60 cycles, 7 -> 2 blocks per vertex).  ta_conv_fb: a joined packet (sum) takes the converter choice cached per batch
+  (dc_vu1n_fb_gen, as ta_iv_fuse) instead of ta_iv_fn per packet.
 - sd_c7a466da / sd_d8dd38e2 (dc_sd.c sd_prelit inlined; b196p late DR 2.1 %): sd_fast, the compact path alone (no
   guess, direct TA on, strip NLOOP n >= 3, no cached constant under the packet, VF16's guard-band words equal to the
   last batch's that passed gb_ok in K[29 31 33]); every check accumulated without a branch (an asm barrier per term:
