@@ -2475,6 +2475,7 @@
 	fschg
 	.align 2
 .Lloop\@:
+	! SCHED-BEGIN
 	fmov	@r5,dr8
 	fmov	@r5+,dr4
 	fmul	fr5,fr5
@@ -2521,6 +2522,29 @@
 .endif
 	mov.l	@(4,r5),r2
 	or	r12,r1
+.if \fold
+	mov	r2,r3
+	not	r2,r2
+	shll16	r2
+	shll2	r2
+	shll2	r2
+.else
+	not	r2,r2
+	shld	r13,r2
+.endif
+	and	r14,r2
+	movca.l	r0,@r7
+	add	#32,r7
+	mov.l	r2,@-r7
+	mov.l	r1,@-r7
+	fmov	dr6,@-r7
+	fmov	dr8,@-r7
+	fmov	dr2,@-r7
+.if \fold
+	mov.l	@r5,r2			! the C word for .Lscc (here: not a block's first memory operation there)
+	fcmp/gt	fr10,fr9
+.endif
+	! SCHED-END
 .else
 	add	#40,r4
 	fschg
@@ -2528,6 +2552,7 @@
 	mov.l	.Lzm\@,r4
 	.align 2
 .Lloop\@:
+	! SCHED-BEGIN
 	mov.l	@(12,r5),r2
 	and	r4,r2
 	lds	r2,fpul
@@ -2563,7 +2588,6 @@
 	and	r11,r1
 	mov.l	@(4,r5),r2
 	or	r12,r1
-.endif
 .if \fold
 	mov	r2,r3
 	not	r2,r2
@@ -2585,6 +2609,8 @@
 .if \fold
 	mov.l	@r5,r2			! the C word for .Lscc (here: not a block's first memory operation there)
 	fcmp/gt	fr10,fr9
+.endif
+	! SCHED-END
 .endif
 	bf	.Lrare\@
 .Lback\@:

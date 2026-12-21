@@ -2189,6 +2189,11 @@ and the Makefile has `GAME_WRAPS += func_00523060 func_0052CF60`.
   (SZ = 0 there: NCFX runs with SZ = 1 pair moves and the stream is only 4-byte aligned; FSCHG is FE group, which has
   slack; pairsched keeps FP operations on their side of it).  6 LS operations fewer per vertex: ncf_PI 123 -> 118
   cycles per vertex (fcost).  FMOV.S copies the bits as LDS / FSTS did.
+- g29: the TA conversion loops (VU1N_TAIV: vu1n_ta_ivf_s / ta_iv_s / ta_iv_z) were hand-ordered, not SCHED regions:
+  each arm's body from .Lloop to the ZMIN branch is one region now (the common entry-store tail copied into both
+  arms; pairsched.py knows LDS.L @Rn+,FPUL).  pairsched: ivf_s 33 -> 28 issue slots, iv_s 28 -> 24, iv_z 30 -> 23;
+  fcost ivf_s per vertex 61 -> 55.  ncf: the |w| copy is one pair move (FMOV DR2,DR0, SZ = 1; XF fr0 / fr1 free)
+  instead of FLDS / FSTS through FPUL.
 - dc_sd_table per registered batch (fcost, NOSTATS, handler not counted) 257 -> 212 cycles: sd_run's pre-handler
   checks (no tail the handler must see written, FPSCR in the VU mode) join the loop's one per-batch branch (sd_run_fp
   with pre 0 and the loop's FPSCR word); hook C is lazy, `dc_sd_bound` = {table entry, grid}: the sphere is decoded
