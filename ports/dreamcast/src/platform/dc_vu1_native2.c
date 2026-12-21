@@ -424,6 +424,7 @@ void dc_sd_ncf_PI(dc_sd_ncf_t *a);
 void dc_sd_ncf_PI0(dc_sd_ncf_t *a);   /* fogmask 0: no F word per vertex but the last */
 extern __typeof__(dc_vu1n_fuse_begin) dc_vu1n_fuse_begin __attribute__((weak));
 extern __typeof__(dc_vu1n_fuse_finish) dc_vu1n_fuse_finish __attribute__((weak));
+extern __typeof__(dc_vu1n_fuse_begin_slow) dc_vu1n_fuse_begin_slow __attribute__((weak));
 extern dc_vu1_ta_t *const dc_vu1n_fuse_kp __attribute__((weak));
 extern uint32_t dc_vu1n_fb_gen __attribute__((weak));
 extern __typeof__(dc_vu1n_fzc) dc_vu1n_fzc __attribute__((weak));
@@ -485,7 +486,7 @@ int dc_vu1n_sd_ncf(dc_vu1_t *v, const dc_sd_batch_t *sb) {
     if (__builtin_expect(bad | st | q, 0)) {
         if (bad) return 0;
         if (st) ncf_refresh(v, dc_vu1n_fuse_kp, fl);
-        d = dc_vu1n_fuse_begin(tg);
+        d = dc_vu1n_fuse_begin_slow(tg);                 /* (the quick test just failed: not asked again) */
         if (!d) return 0;
     }
     dc_vq_t *const m = v->mem;
