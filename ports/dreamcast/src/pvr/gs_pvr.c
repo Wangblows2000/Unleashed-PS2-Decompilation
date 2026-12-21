@@ -46,12 +46,13 @@
 #include "platform/dc_crumb.h"
 #include "../mem/dc_vmem.h"
 #include "../mem/dc_cold.h"
+#include "../mem/dc_pvrmem.h"   /* the VRAM allocator (weak: harnesses keep KOS's) */
 /* weak: the backend test harnesses (tests/pvr) link without the cold-code pager */
 extern unsigned dc_cold_l2_grow(uint32_t vram_free) __attribute__((weak));
 extern uint32_t dc_cold_l2_release(uint32_t bytes) __attribute__((weak));
 extern uint32_t dc_cold_l2_release_idle(uint32_t bytes) __attribute__((weak));
 extern uint32_t dc_cold_l2_release_keep(uint32_t bytes) __attribute__((weak));
-extern int dc_cold_l2_release_span(uint32_t bytes) __attribute__((weak));   /* a contiguous run of L2 slots: one hole of >= bytes */
+extern int dc_cold_l2_release_span(uint32_t bytes, int code) __attribute__((weak));   /* a contiguous run of L2 slots: one hole of >= bytes (code 0: no unique code page in it) */
 extern unsigned dc_vm_vraw_grow(uint32_t vram_free) __attribute__((weak));   /* src/mem/dc_vmem.c raw tier: ANON pages the codec */
 extern uint32_t dc_vm_vraw_release(uint32_t bytes) __attribute__((weak));    /* refuses, in VRAM (docs/MEMORY_FIT.md 19.20) */
 extern unsigned dc_zvram_grow(uint32_t vram_free) __attribute__((weak));     /* src/mem/dc_zvram.c: compressed ANON blocks in */
@@ -150,7 +151,7 @@ static struct {
              spills, strm_scenes, strm_kib, present,   /* list streaming (list_spill) */
              zq_wait, zq_force,   /* deferred-free queue full: waited for the PVR / freed the oldest early */
              flush_vram,          /* VRAM short, deferred frees of this frame: everything rendered mid-frame (vram_drain) */
-             vram_short, vram_kos; /* allocations refused before KOS (not free after release) / KOS failures (fragmentation) */
+             vram_short, vram_kos; /* allocations given up (not enough VRAM in all after every release) / allocator refusals */
     uint64_t build_ns, fast_ns;
 } S;
 /* VU1 direct path counters (report line GS-PVR VU): begin refusals by reason, accepted begins, dirty at begin, next(),
@@ -600,75 +601,85 @@ static uint32_t tex_evict(uint32_t need) {
     return got;
 }
 static int vram_drain(void);
-/* KOS pvr_mem_malloc prints "out of PVR memory; texture heap probably corrupted" for every failure (dlmalloc
- * MALLOC_FAILURE_ACTION; phase 6 of the stress test: 150 lines). So an allocation is checked against
- * pvr_mem_available() first and the release steps (reap retired frees, evict, drain this frame's deferred frees) are
- * sized by the shortfall BEFORE KOS is asked: KOS is only called when the bytes plus a fragmentation margin are free.
- * pvr_mem_available() is dlmallinfo (walks the free bins): only called when the estimate from the last flip's snapshot
- * (free then, minus what this backend holds more now) is within VRAM_NEAR of the request. */
-#define VRAM_SLACK(b) (32768u + (b) / 4)   /* fragmentation margin of a checked request */
+/* An allocation is asked of the allocator only when it can be served, so none is ever refused. The game link's
+ * allocator (src/mem/dc_pvrmem.c) answers exactly: the largest contiguous free block. Without it (backend harnesses on
+ * KOS's dlmalloc: no such query, and every failure prints "out of PVR memory") the free total stands in, with a
+ * fragmentation margin. pvr_mem_available() is cheap there; under dlmalloc it walks the free bins, so the estimate from
+ * the last flip's snapshot (free then, minus what this backend holds more now) is used while it is VRAM_NEAR clear. */
+#define VRAM_SLACK(b) (32768u + (b) / 4)   /* dlmalloc only: fragmentation margin of a checked request */
 #define VRAM_NEAR (256u << 10)
 static uint32_t av_snap, live_snap;
 static inline uint32_t vram_live(void) { return vram_tex + vram_rtt + vram_zq; }
 static void vram_snap(void) { av_snap = (uint32_t)pvr_mem_available(); live_snap = vram_live(); }
-static uint32_t vram_short(uint32_t bytes) {   /* bytes to release before KOS can serve `bytes` (0: go) */
-    uint32_t want = bytes + VRAM_SLACK(bytes);
-    if ((int64_t)av_snap - ((int64_t)vram_live() - live_snap) >= (int64_t)want + VRAM_NEAR) return 0;
-    uint32_t a = (uint32_t)pvr_mem_available();
+static int vram_fits(uint32_t bytes) {   /* 1: pvr_mem_malloc(bytes) is served now */
+    if (dc_pvrmem_largest) return dc_pvrmem_largest() >= bytes;
+    const uint32_t want = bytes + VRAM_SLACK(bytes);
+    if ((int64_t)av_snap - ((int64_t)vram_live() - live_snap) >= (int64_t)want + VRAM_NEAR) return 1;
+    return (uint32_t)pvr_mem_available() >= want;
+}
+static uint32_t vram_short(uint32_t bytes) {   /* bytes the free total lacks for `bytes` (0: enough in all; may be split) */
+    if (vram_fits(bytes)) return 0;
+    const uint32_t want = bytes + (dc_pvrmem_largest ? 0u : VRAM_SLACK(bytes)), a = (uint32_t)pvr_mem_available();
     return a >= want ? 0 : want - a;
 }
-/* pvr_mem_malloc, a refusal counted and logged (KOS's own line has no size): the size, the free VRAM; first 8, then
- * every 64th */
-static pvr_ptr_t vram_kos(uint32_t bytes) {
+/* the allocation, asked only when it fits (S.vram_kos counts allocator refusals all the same: 0 expected) */
+static pvr_ptr_t vram_try(uint32_t bytes) {
+    if (!vram_fits(bytes)) return NULL;
     pvr_ptr_t p = pvr_mem_malloc(bytes);
     if (!p && (++S.vram_kos <= 8 || !(S.vram_kos & 63)))
-        printf("GS-PVR: VRAM %lu B refused by KOS (#%u, free %lu B: fragmented; tex %lu rtt %lu)\n", (unsigned long)bytes,
+        printf("GS-PVR: VRAM %lu B refused by the allocator (#%u, free %lu B; tex %lu rtt %lu)\n", (unsigned long)bytes,
                S.vram_kos, (unsigned long)pvr_mem_available(), (unsigned long)vram_tex, (unsigned long)vram_rtt);
     return p;
 }
 static pvr_ptr_t vram_alloc(uint32_t bytes, int is_tex) {
     if (is_tex && vram_tex + bytes > tex_budget) tex_evict(vram_tex + bytes - tex_budget);
-    uint32_t s = vram_short(bytes);
-    if (s) { zq_reap(); s = vram_short(bytes); }
+    if (!vram_fits(bytes)) zq_reap();
     /* VRAM tenants by what giving the bytes back costs: L2 slots holding nothing unique (empty, or a page a RAM frame also
      * holds: src/mem/dc_cold.c), re-creatable textures of retired frames (they come back from RAM), raw-tier ANON pages
      * (a 64 KiB copy back into a RAM frame each, src/mem/dc_vmem.c), L2 code pages down to the floor (play code is
      * pinned in RAM since b84: a victim slot is rarely hit), zvram zframes last (each one moves compressed ANON blocks
-     * into main RAM frames: g75 DR f7000-7300, zvram 1024 -> 384 KiB, RAM zframes 18 -> 33, 5 s of ANON thrash) */
+     * into main RAM frames: g75 DR f7000-7300, zvram 1024 -> 384 KiB, RAM zframes 18 -> 33, 5 s of ANON thrash).
+     * First pass: the free total, sized by its shortfall. */
+    const uint32_t sl = dc_pvrmem_largest ? 0u : VRAM_SLACK(bytes);   /* the margin inside vram_short's total */
+    uint32_t s = vram_short(bytes);
     if (s && dc_cold_l2_release_idle && dc_cold_l2_release_idle(s)) s = vram_short(bytes);
     for (int tries = 0; s && tries < 4; tries++) { if (!tex_evict(s)) break; s = vram_short(bytes); }
     if (s && dc_vm_vraw_release && dc_vm_vraw_release(s)) s = vram_short(bytes);
     if (s && dc_cold_l2_release_keep && dc_cold_l2_release_keep(s)) s = vram_short(bytes);
     if (s && dc_zvram_release && dc_zvram_release(s)) s = vram_short(bytes);
     /* the bytes themselves still not free: frees waiting on this frame (a mid-frame flush; not for the margin alone) */
-    if (s > VRAM_SLACK(bytes) && is_tex && vram_zq >= s - VRAM_SLACK(bytes) && vram_drain()) s = vram_short(bytes);
-    if (s > VRAM_SLACK(bytes)) { S.vram_short++; return NULL; }   /* KOS would fail */
-    pvr_ptr_t p = vram_kos(bytes);         /* free >= bytes (+ margin unless s): fails only on fragmentation */
-    /* fragmented: the same cost order, then this frame's deferred frees (a mid-frame flush) as the last resort */
-    /* a request larger than one tenant frame (64 KiB) is refused with VRAM free in tenant-sized pieces (b194p title
-     * frame: 131 KiB textures, 450 KiB free): scattered releases seldom join; one run of adjacent L2 slots does */
-    if (!p && bytes > (64u << 10) && dc_cold_l2_release_span && dc_cold_l2_release_span(bytes + 64)) p = vram_kos(bytes);
-    while (!p && dc_cold_l2_release_idle && dc_cold_l2_release_idle(bytes)) p = vram_kos(bytes);
+    if (s > sl && is_tex && vram_zq >= s - sl && vram_drain()) s = vram_short(bytes);
+    if (s > sl) { S.vram_short++; return NULL; }   /* not enough VRAM in all */
+    pvr_ptr_t p = vram_try(bytes);
+    /* Second pass, contiguity (the total is there, no hole is large enough): the same cost order, then this frame's
+     * deferred frees (a mid-frame flush) as the last resort. The VRAM tenants stack down from the top of VRAM and give
+     * back their lowest blocks first (src/mem/dc_pvrmem.h), so their releases widen the hole above the textures.
+     * A request larger than one tenant frame (64 KiB): one run of adjacent L2 slots makes the hole at once (b194p title
+     * frame: 131 KiB textures, 450 KiB free in tenant-sized pieces); a run holding code pages only after the texture
+     * evictions (textures come back from RAM, code pages from the disc). L2 keeps its floor (src/mem/dc_cold.c). */
+    if (!p && bytes > (64u << 10) && dc_cold_l2_release_span && dc_cold_l2_release_span(bytes + 64, 0)) p = vram_try(bytes);
+    while (!p && dc_cold_l2_release_idle && dc_cold_l2_release_idle(bytes)) p = vram_try(bytes);
     /* a large target (screen capture buffer, 600 KiB) needs one contiguous hole: scattered 64 KiB L2 slots, textures and
      * raw pages seldom make it (g105 DR: 25 L2 slots and the raw tier went for nothing, then 10 zvram zframes did), a run
      * of adjacent zvram zframes does by itself (src/mem/dc_zvram.c) */
-    if (!p && !is_tex && bytes >= ZV_RUN_MIN && dc_zvram_release_run && dc_zvram_release_run(bytes)) p = vram_kos(bytes);
+    if (!p && !is_tex && bytes >= ZV_RUN_MIN && dc_zvram_release_run && dc_zvram_release_run(bytes)) p = vram_try(bytes);
     /* (a release that only queued its VRAM - parked textures the frame being built still reads - changed nothing in
-     * the heap: KOS would refuse again, b194p title frame: 4 of the 6 refusals per 131 KiB texture; asked again only
-     * when the free bytes moved) */
+     * the heap; asked again only when the free bytes moved) */
     for (int tries = 0; !p && tries < 4; tries++) {
         const uint32_t a0 = (uint32_t)pvr_mem_available();
         if (!tex_evict(bytes)) break;
-        if ((uint32_t)pvr_mem_available() != a0) p = vram_kos(bytes);
+        if ((uint32_t)pvr_mem_available() != a0) p = vram_try(bytes);
     }
-    while (!p && dc_vm_vraw_release && dc_vm_vraw_release(bytes)) p = vram_kos(bytes);
-    while (!p && dc_cold_l2_release_keep && dc_cold_l2_release_keep(bytes)) p = vram_kos(bytes);
-    while (!p && dc_zvram_release && dc_zvram_release(bytes)) p = vram_kos(bytes);
-    if (!p && is_tex && vram_zq >= bytes && vram_drain()) p = vram_kos(bytes);
+    while (!p && dc_vm_vraw_release && dc_vm_vraw_release(bytes)) p = vram_try(bytes);
+    if (!p && bytes > (64u << 10) && dc_cold_l2_release_span && dc_cold_l2_release_span(bytes + 64, 1)) p = vram_try(bytes);
+    while (!p && dc_cold_l2_release_keep && dc_cold_l2_release_keep(bytes)) p = vram_try(bytes);
+    while (!p && dc_zvram_release && dc_zvram_release(bytes)) p = vram_try(bytes);
+    if (!p && is_tex && vram_zq >= bytes && vram_drain()) p = vram_try(bytes);
     static unsigned nns;
     if (!p && (++nns <= 8 || !(nns & 63)))
-        printf("GS-PVR: VRAM %lu B (%s) not served (#%u): free %lu B, nothing left to release\n", (unsigned long)bytes,
-               is_tex ? "texture" : "target", nns, (unsigned long)pvr_mem_available());
+        printf("GS-PVR: VRAM %lu B (%s) not served (#%u): free %lu B, largest hole %lu B, nothing left to release\n",
+               (unsigned long)bytes, is_tex ? "texture" : "target", nns, (unsigned long)pvr_mem_available(),
+               (unsigned long)(dc_pvrmem_largest ? dc_pvrmem_largest() : 0u));
     if (p) {
         if (is_tex) { vram_tex += bytes; if (vram_tex > vram_tex_peak) vram_tex_peak = vram_tex; }
         else { vram_rtt += bytes; if (vram_rtt > vram_rtt_peak) vram_rtt_peak = vram_rtt; }
@@ -3355,6 +3366,7 @@ void dc_gs_pvr_report(void) {
            S.pt_op, S.pt_keep, S.pt_lock, S.t4baked, S.dispfb_w, S.dispfb_chg, S.dispfb_tick, S.flip_empty, S.l2l,
            U_(upl_live), U_(upl_peak), U_(upl_hi_peak), U_(UPL_MAX), U_(view_live), U_(view_peak), U_(nviews), U_(VIEW_MAX),
            U_(rc_live), U_(rc_peak), U_(RC_MAX), U_(rc_ovf), U_(us_repl), U_(fpm_hit));
+    if (dc_pvrmem_report) dc_pvrmem_report();   /* VRAM allocator: use, holes, window peaks, refusals */
     dc_gfx_report();
 #ifdef GS_PVR_VUSTATS
     printf("GS-PVR VU: begin refused tag %u room %u zhazard %u off-target %u amin %u | begin strip %u fan %u, dirty at begin "

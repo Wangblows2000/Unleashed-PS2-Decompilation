@@ -155,6 +155,12 @@ pack. Residency, identity, disc and RAM follow from that.
   `pvrtex/afs_plugin.py`, substitutes the prompt leaf and calls the pvrtex converter with the substituted bytes, so
   the records, stub check and svr id come from the substituted pixels (leaf cache tag
   `buttons-<map>-svr-pvn1-svr-<pvrtex tag>`).
+- Substituted SVRs inherit their original's class (2026-12-21): the converter sees only substituted bytes, whose sha1
+  is in no inventory, so the vmutext atlases (VMU caution / save messages) and the options-menu label images
+  (fskip_menu) fell to 'world' and were stored at 1/8 per side (256x256 -> 32x32: unreadable text). `afs_plugin.SUBST`
+  maps every `.svr` out_sha1 of converted/vmutext/map.csv and converted/buttons/map.csv to its original's class (then
+  `btn` overrides); it is part of the leaf cache tag. tests/pvr/check_btn_pvn.py fails on any reduced vmutext
+  substitute in a built AFS.
 
 ## RAM rule (no stored entry larger in RAM than the PS2 original)
 The game holds a loaded entry twice in the worst case: the whole-file buffer of the inflated size (`func_000D6690`,
