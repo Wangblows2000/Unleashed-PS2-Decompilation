@@ -1,0 +1,156 @@
+# Game over and retry: from a save in stg011 (common/boot_load_data1.pad), Sonic is steered off the path (stick held
+# right / left / back in turns, boost on) to lose lives: each death reloads the restart point (ms_state trace in
+# memtrace.csv; a death plays the miss jingle), the last one shows the game-over screen (CsdDisp_UpdateGameOver
+# 0x003AE3A0, scene game_over) and leaves the stage (mode != 4). A then takes the game-over choices (retry / quit).
+# docs/STORY_PATH.md.
+#   python3 tools/input/run_script.py tests/input/game/story_gameover.pad GDI --system build-story/vmu_X --out build-story/run_go --wall 14400 --png-every 1200
+include common/boot_load_data1.pad
+trace 0x00872CAC,0x20 ms_sub
+wait_serial /AICA-ADXT: AIXP .*MYK\.AIX go/ 3600
+mark story: stage BGM
+hold X
+stick 127 0
+press_until A mem 0x0087099C != 4 every 240 timeout 1200 soft
+stick -127 0
+press_until A mem 0x0087099C != 4 every 240 timeout 1200 soft
+stick 0 127
+press_until A mem 0x0087099C != 4 every 240 timeout 1200 soft
+stick 90 90
+press_until A mem 0x0087099C != 4 every 240 timeout 1200 soft
+stick -90 90
+press_until A mem 0x0087099C != 4 every 240 timeout 1200 soft
+png go_seg04
+stick 127 0
+press_until A mem 0x0087099C != 4 every 240 timeout 1200 soft
+stick -127 0
+press_until A mem 0x0087099C != 4 every 240 timeout 1200 soft
+stick 0 127
+press_until A mem 0x0087099C != 4 every 240 timeout 1200 soft
+stick 90 90
+press_until A mem 0x0087099C != 4 every 240 timeout 1200 soft
+stick -90 90
+press_until A mem 0x0087099C != 4 every 240 timeout 1200 soft
+png go_seg09
+stick 127 0
+press_until A mem 0x0087099C != 4 every 240 timeout 1200 soft
+stick -127 0
+press_until A mem 0x0087099C != 4 every 240 timeout 1200 soft
+stick 0 127
+press_until A mem 0x0087099C != 4 every 240 timeout 1200 soft
+stick 90 90
+press_until A mem 0x0087099C != 4 every 240 timeout 1200 soft
+stick -90 90
+press_until A mem 0x0087099C != 4 every 240 timeout 1200 soft
+png go_seg14
+stick 127 0
+press_until A mem 0x0087099C != 4 every 240 timeout 1200 soft
+stick -127 0
+press_until A mem 0x0087099C != 4 every 240 timeout 1200 soft
+stick 0 127
+press_until A mem 0x0087099C != 4 every 240 timeout 1200 soft
+stick 90 90
+press_until A mem 0x0087099C != 4 every 240 timeout 1200 soft
+stick -90 90
+press_until A mem 0x0087099C != 4 every 240 timeout 1200 soft
+png go_seg19
+stick 127 0
+press_until A mem 0x0087099C != 4 every 240 timeout 1200 soft
+stick -127 0
+press_until A mem 0x0087099C != 4 every 240 timeout 1200 soft
+stick 0 127
+press_until A mem 0x0087099C != 4 every 240 timeout 1200 soft
+stick 90 90
+press_until A mem 0x0087099C != 4 every 240 timeout 1200 soft
+stick -90 90
+press_until A mem 0x0087099C != 4 every 240 timeout 1200 soft
+png go_seg24
+stick 127 0
+press_until A mem 0x0087099C != 4 every 240 timeout 1200 soft
+stick -127 0
+press_until A mem 0x0087099C != 4 every 240 timeout 1200 soft
+stick 0 127
+press_until A mem 0x0087099C != 4 every 240 timeout 1200 soft
+stick 90 90
+press_until A mem 0x0087099C != 4 every 240 timeout 1200 soft
+stick -90 90
+press_until A mem 0x0087099C != 4 every 240 timeout 1200 soft
+png go_seg29
+stick 127 0
+press_until A mem 0x0087099C != 4 every 240 timeout 1200 soft
+stick -127 0
+press_until A mem 0x0087099C != 4 every 240 timeout 1200 soft
+stick 0 127
+press_until A mem 0x0087099C != 4 every 240 timeout 1200 soft
+stick 90 90
+press_until A mem 0x0087099C != 4 every 240 timeout 1200 soft
+stick -90 90
+press_until A mem 0x0087099C != 4 every 240 timeout 1200 soft
+png go_seg34
+stick 127 0
+press_until A mem 0x0087099C != 4 every 240 timeout 1200 soft
+stick -127 0
+press_until A mem 0x0087099C != 4 every 240 timeout 1200 soft
+stick 0 127
+press_until A mem 0x0087099C != 4 every 240 timeout 1200 soft
+stick 90 90
+press_until A mem 0x0087099C != 4 every 240 timeout 1200 soft
+stick -90 90
+press_until A mem 0x0087099C != 4 every 240 timeout 1200 soft
+png go_seg39
+stick 127 0
+press_until A mem 0x0087099C != 4 every 240 timeout 1200 soft
+stick -127 0
+press_until A mem 0x0087099C != 4 every 240 timeout 1200 soft
+stick 0 127
+press_until A mem 0x0087099C != 4 every 240 timeout 1200 soft
+stick 90 90
+press_until A mem 0x0087099C != 4 every 240 timeout 1200 soft
+stick -90 90
+press_until A mem 0x0087099C != 4 every 240 timeout 1200 soft
+png go_seg44
+stick 127 0
+press_until A mem 0x0087099C != 4 every 240 timeout 1200 soft
+stick -127 0
+press_until A mem 0x0087099C != 4 every 240 timeout 1200 soft
+stick 0 127
+press_until A mem 0x0087099C != 4 every 240 timeout 1200 soft
+stick 90 90
+press_until A mem 0x0087099C != 4 every 240 timeout 1200 soft
+stick -90 90
+press_until A mem 0x0087099C != 4 every 240 timeout 1200 soft
+png go_seg49
+stick 127 0
+press_until A mem 0x0087099C != 4 every 240 timeout 1200 soft
+stick -127 0
+press_until A mem 0x0087099C != 4 every 240 timeout 1200 soft
+stick 0 127
+press_until A mem 0x0087099C != 4 every 240 timeout 1200 soft
+stick 90 90
+press_until A mem 0x0087099C != 4 every 240 timeout 1200 soft
+stick -90 90
+press_until A mem 0x0087099C != 4 every 240 timeout 1200 soft
+png go_seg54
+stick 127 0
+press_until A mem 0x0087099C != 4 every 240 timeout 1200 soft
+stick -127 0
+press_until A mem 0x0087099C != 4 every 240 timeout 1200 soft
+stick 0 127
+press_until A mem 0x0087099C != 4 every 240 timeout 1200 soft
+stick 90 90
+press_until A mem 0x0087099C != 4 every 240 timeout 1200 soft
+stick -90 90
+press_until A mem 0x0087099C != 4 every 240 timeout 1200 soft
+png go_seg59
+release
+wait_mem 0x0087099C != 4 60
+mark story: stage left (game over?)
+png go_left
+wait 600
+png go_left_10s
+press A 20 300
+png go_after_a
+press_until A mode world|adventure|actionsonic|title every 120 timeout 3600
+mark story: after game over
+wait 1200
+png go_after
+end
