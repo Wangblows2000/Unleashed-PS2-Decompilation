@@ -2184,6 +2184,10 @@ and the Makefile has `GAME_WRAPS += func_00523060 func_0052CF60`.
 - g26: NCFF keeps the scaled X in fr0 (a temporary after its copy fr3) instead of a copy in fr8: one LS move fewer,
   ncf_PI 125 -> 124 cycles per vertex (fcost).  g27: in the loop's NCFF (fw 0) fr1 / fr3 are dead after it (the rare
   and scan stubs read fr2, NCFT reloads fr0-fr3), so Y is scaled in place and X is not copied: 124 -> 123.
+  Next candidate (not started): NCFX takes each of the 3 position words through an integer register (MOV.L load,
+  MOV.L store to VU memory, LDS, FSTS: 4 LS ops).  FMOV.S load and store would be 2, but NCFX runs with SZ = 1 (pair
+  moves) and the stream is only 4-byte aligned.  Two FSCHG (FE group, which has slack here) around single moves would
+  trade for 6 LS ops per vertex, with stores through @(R0,Rn) (R0 is busy there) or a post-increment pointer.
 - dc_sd_table per registered batch (fcost, NOSTATS, handler not counted) 257 -> 212 cycles: sd_run's pre-handler
   checks (no tail the handler must see written, FPSCR in the VU mode) join the loop's one per-batch branch (sd_run_fp
   with pre 0 and the loop's FPSCR word); hook C is lazy, `dc_sd_bound` = {table entry, grid}: the sphere is decoded
