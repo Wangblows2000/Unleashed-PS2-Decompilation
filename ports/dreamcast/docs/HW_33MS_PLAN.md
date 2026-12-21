@@ -85,10 +85,7 @@ Flycast milliseconds are therefore good only for regression checks and for relat
 
 - **Builds and runs:** all on the Steam Deck (tools/deck/deck.sh). The laptop only does light work.
 - **Per-build check:** boot to the tutorial (vis_chip_tut.pad) plus one short stage segment, on the Deck, for regressions only.
-- **Console discs:**
-  - one risk class per disc: interrupt, DMA and wait changes ship alone;
-  - asset and cache-maintenance fixes can stack;
-  - each disc goes to a Deck Desktop folder named by its content.
+- **Console discs:** every finished patch is merged into one integration build. A build goes to the console only when it carries at least 5 large patches (user rule, 2026-12-21). The hang screen and perf line ship in every build, so one photo still points at the patch that broke something.
 - **Agents:**
   - Sonnet for builds, measurements and mechanical work;
   - Opus at high effort only for the hard root causes (cache coherency, interrupts and hangs, paging architecture, PVR hardware behaviour);
