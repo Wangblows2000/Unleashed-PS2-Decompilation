@@ -96,6 +96,7 @@ void ta_yuv_end(int complete) {
  * any float). PVR-GUARD lines (pads fail on them):
  *  - bad vertex: x / y / z not finite, or z = 1/w <= 0 (the ISP's depth / perspective planes are then meaningless);
  *  - short strip: end-of-strip after fewer than 3 vertices; header inside an open strip; list ended inside a strip;
+ *    a list (of a scene) starting with a vertex (the TA has no polygon type for it);
  *  - list type: the first global parameter of a list names another list (the TA latches the list type from it);
  *  - texture: mipmapped non-square (the TSP mip offsets assume u = v), stride + twiddled / mipmapped / paletted,
  *    texture outside the 8 MiB VRAM;
@@ -159,6 +160,7 @@ static void chk_entries(int l, const uint32_t *e, uint32_t n) {
         const uint32_t pcw = e[0], type = pcw >> 29;
         if (type == 7) {
             if (ck.sprite) { ck.sprite ^= 2; continue; }   /* (sprites: not used by this backend; 2 entries a vertex) */
+            if (!ck.hdr_seen[l]) { guard_line(++gc_hdr, "vertex before the list's first header", (uint32_t)l, pcw, 0); ck.hdr_seen[l] = 1; ck.vsize = 28; }
             float x, y, z; memcpy(&x, &e[1], 4); memcpy(&y, &e[2], 4); memcpy(&z, &e[3], 4);
             ck.verts++;
             if (!chk_finite(x) || !chk_finite(y) || !chk_finite(z) || !(z > 0.0f))
