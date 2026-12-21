@@ -125,9 +125,20 @@ lettered buttons in ui_option_key; generic arrows/rings of the stick animations.
   as baked while their substitutes keep a CLUT each. Fix belongs to t4_plan.py (class from the buttons map.csv, as
   pvrtex afs_plugin `_classes`); reported to the PVR workstream.
 
+## In-game check (2026-12-21, emulator PNGs of b196-b199 story runs + tests/input/game/ui_text.pad)
+- DC prompts seen correct: options and SELECT FILE footers (D-pad Select, red A Accept, blue B Back), Chip talk
+  advance (red A disc), tutorial text glyph ("You can press the Ⓐ button to jump!", circled A), title menu.
+- Text legibility bug, fixed as a class: every build-time substituted UI atlas (vmutext: VMU caution / save messages;
+  fskip_menu: options labels) reached the PVR converter as an unknown sha1, so class 'world', stored at 1/8 per side
+  (256x256 -> 32x32): the "Now saving... Do not remove the VMU in Controller A ..." box and the options row labels were
+  unreadable blur. pvrtex/afs_plugin.py now gives a substitute its original's class (docs/PVR.md); check_btn_pvn.py
+  fails on a reduced substitute. A census of every texture a .sncp names: all class 'ui' except 8 of the unused
+  test-NPC entry 2862.
+- Not yet seen in game: pause items (drawn under TR: ws-vis), QTE, boss, world map, result-screen prompts. Their
+  textures and glyphs are covered by the static audit above; movies (SFD) not checked. Mono font symbols are
+  11-16 px (legibility on a TV = physical-DC check).
+
 ## Open issues
-- Not yet verified in the running game as of 2026-12-08 (the game now reaches title/file select; still open): check the tutorial,
-  pause, QTE, boss and option screens once the boot reaches them; mono font symbols are 11-16 px (legibility on a TV = physical-DC check).
 - Language data (fixed, updated 2026-12-10): build_dc_afs now stores the lang-1 English set and aliases base + FR/DE/IT/ES
   ids to it (the base ids hold Japanese data; checked by assets/tools/check_langalias.py).
 - Prompt words: "left analog stick" -> "analog stick" (7 occurrences, 5 English cells); START is DC-correct; "L Stick" /

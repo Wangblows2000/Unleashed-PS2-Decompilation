@@ -54,8 +54,20 @@ def btn_shas():
     import csv
     return {r[k] for r in csv.DictReader(open(BTN_MAP)) if r['ext'] == '.svr' for k in ('orig_sha1', 'out_sha1')}
 
+SUBST = {}   # substituted .svr sha1 -> class inherited from its original (part of the cache tag)
+def subst_rows():
+    """(original sha1, substituted sha1) of every .svr that a later plugin in the chain substitutes before calling this
+    converter: converted/vmutext/map.csv (memory-card wording atlases, options-menu label images) and
+    converted/buttons/map.csv. The converter only sees the substituted bytes, whose sha1 is in no inventory."""
+    import csv
+    for m in (os.path.join(ASSETS, 'converted', 'vmutext', 'map.csv'), BTN_MAP):
+        if os.path.exists(m):
+            yield from ((r['orig_sha1'], r['out_sha1']) for r in csv.DictReader(open(m)) if r['ext'] == '.svr')
+
 def _classes():
-    """{sha1: class} from the inventory (UI wins when one texture is shared by several classes), then 'btn'."""
+    """{sha1: class} from the inventory (UI wins when one texture is shared by several classes); a substituted SVR
+    takes its original's class; then 'btn'. Without the inheritance a reworded UI atlas fell to 'world' and was
+    stored at 1/8 per side (the VMU caution / save message text and the options labels were unreadable)."""
     global _cls
     if _cls is None:
         _cls, rank = {}, {'ui': 2, 'chr': 1, 'world': 0}
@@ -63,6 +75,11 @@ def _classes():
         for path, sha in idx.items():
             c = pvrtex.path_class(path)
             if rank[c] >= rank[_cls.get(sha, 'world')]: _cls[sha] = c
+        SUBST.clear()
+        for orig, out in subst_rows():
+            c = _cls.get(orig, 'world')
+            if out not in idx and rank[c] >= rank[SUBST.get(out, 'world')]: SUBST[out] = c
+        _cls.update(SUBST)
         for sha in btn_shas(): _cls[sha] = 'btn'
     return _cls
 
@@ -90,6 +107,6 @@ _classes()   # once, in build_dc_afs's main process (the worker processes are fo
 _SRC = b''.join(open(os.path.join(HERE, f), 'rb').read() for f in (
     'afs_plugin.py', 'pvrtex.py', 'pvrhash.c', '../svr.py', '../../../src/pvr/pvr_hash.h'))
 _TAG = hashlib.sha1(_SRC + repr((sorted(pvrtex.VQ_GATE.items()), pvrtex.CLASS_VERSION, sorted(btn_shas()),
-                          sorted(pvrtex.FORCE_VQ), sorted(pvrtex.FORCE_T4BAKE))).encode() + b'pvn1-v1'
+                          sorted(pvrtex.FORCE_VQ), sorted(pvrtex.FORCE_T4BAKE), sorted(SUBST.items()))).encode() + b'pvn1-v1'
                    + repr((sorted(pvrtex.DIET.items()), pvrtex.DIET_MIN)).encode() + b'diet-v5').hexdigest()[:8]
 CONVERTERS = {'.svr': ('pvn1-svr-' + _TAG, conv_svr), '.nep': ('pvn1-nep2-' + _TAG, conv_nep)}   # nep2: chunks rewritten
