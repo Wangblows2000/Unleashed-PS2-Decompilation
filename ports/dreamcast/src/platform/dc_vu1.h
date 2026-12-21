@@ -155,6 +155,12 @@ extern uint32_t dc_vu1n_fb_gen;      /* unchanged = the batch's k (dc_vu1n_fuse_
  * (gs_pvr_vu_fgen and the tag's words as at the last fuse, room for 2 n + 16 entries; a room is cached only after
  * gs_pvr_vu_fuse2 answered).  The caller tests dc_vu1_ta_on and dc_vu1_fp_same; anything else: dc_vu1n_fuse_begin */
 uint32_t *dc_vu1n_fuse_begin_slow(const uint32_t *tag);   /* dc_vu1n_fuse_begin without its quick test (its miss) */
+/* a weak object's address, or alt's when the object is not linked, without a branch: a read through it never touches
+ * address 0 (a TLB miss in the game, whose MMU is on) */
+static inline uintptr_t dc_weak_or(uintptr_t a, const uintptr_t alt) {
+    __asm__("" : "+r"(a));
+    return a | (alt & -(uintptr_t)(a == 0));
+}
 typedef struct { uint32_t gen, t0, t1, t2, t3, room; } dc_vu1n_fzc_t;
 extern dc_vu1n_fzc_t dc_vu1n_fzc;
 extern uint32_t dc_vu1n_fb_fgen, dc_vu1n_fb_fok;
