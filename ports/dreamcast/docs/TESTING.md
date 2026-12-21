@@ -54,7 +54,7 @@ gpu_env`; the Deck stays on llvmpipe); everything else runs only when its code c
 | dc_ps2hw.c | viftest_new.elf; vifbench (`make -C tests/dma vifbench PS2HW_OLD=<previous dc_ps2hw.c>`: hash + HW lines equal, ns/tag); bss_trim_check.py |
 | dc_disc.c, cri_adxf_dc.c, dc_inflate.c | `make test`, gdrom host, test_sebank (all test-host); `make -f tests/gdrom/Makefile runbench` (GDB_P0 + verify) |
 | assets/tools/build_dc_afs.py, AFS plugins | afs_rt.py; audit afsone; ram_delta.py; test_afs_plugin.py; check_btn_pvn.py |
-| audio: aica_ast.c, adx2aica | test_ast_odd, test_ast, test_adxt (tests/aica); loop seam = gate bgm run |
+| audio: aica_ast.c, adx2aica | test_ast_odd, test_ast, test_adxt (tests/aica); loop seam = gate bgm run; console models: tests/aica/hw_mon_lag.pad (slot monitor lags an MSLC change) and tests/aica/hw_disc_bgm.pad (GD-ROM seek/rate) -> no AST-GUARD, `analyze_game_audio.py --ast .../SYS/TITLE.ADX --mark "title: entered" --to end` tracks TITLE.ADX through the file select |
 | cri_adxt_dc.c, title / attract flow, stock Flycast | test_adxt; `title_idle.pad` (idle timeout -> attract, BGM fade 0x3C, title again; FLYCAST_FULLMMU=0 + `--opt reicast_device_port1_slot1=None` = stock Flycast) |
 | aica_sd.c, sebank.c, vag2aica | test_sndf_conv + analyze_se.py; test_sndf (MISS path); test_sebank |
 | aica_movie.c / dc_rna.c | test_movie.elf / test_rna |

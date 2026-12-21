@@ -967,7 +967,7 @@ static void raw_done(dc_disc_req *r) {
     f->jdone += r->nsct;
     f->nread_sct = f->jdone;
     if (f->cancel) finish(f, ADXF_STAT_STOP);
-    else if (f->jdone < f->jsct) { raw_next(r, f); dc_disc_submit(r, 0); }
+    else if (f->jdone < f->jsct) { raw_next(r, f); dc_disc_submit(r, f->no_ra); }
     else finish(f, ADXF_STAT_READEND);
 }
 
@@ -1002,7 +1002,10 @@ static void start_job(ADXF f) {
         memset(&f->rreq, 0, sizeof f->rreq);
         f->rreq.done = raw_done; f->rreq.user = f;
         raw_next(&f->rreq, f);
-        if (dc_disc_submit(&f->rreq, 0)) finish(f, ADXF_STAT_ERROR);
+        /* platform reads (ADXF_DcReadSync: the AICA stream worker's ring refills) go ahead of queued game loads, as
+         * dc_disc.h intends for audio streaming: behind a load burst a refill waited for every queued command (on a
+         * GD-ROM about 0.1-0.3 s of seek each) and the 1.5 s sound RAM ring ran dry */
+        if (dc_disc_submit(&f->rreq, f->no_ra)) finish(f, ADXF_STAT_ERROR);
         return;
     }
     if (!g_worker) {

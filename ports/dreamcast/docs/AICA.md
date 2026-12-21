@@ -73,6 +73,37 @@ Outputs: build-aica/aconv/{se,disc/ADX}/, aica_manifest.csv (one row per origina
 7. Shim: stream refill under real GD-ROM seek latency while the game loads (ring 1.5 s at 32 kHz, 0.77 s prefilled
    before PLAYING, 32 KiB reads); G2 register writes from the worker and game threads (mute on Stop) with G2 DMA active.
 
+## Console stream faults and guards (hw-audio, 2026-12-21)
+Console report on the fd3671da release (Flycast fine): title / file-select BGM (SYS/TITLE.ADX) and the Chip-talk BGM
+(TWN/MYK_DAY.ADX) played their first seconds, then repeated them for the rest of the screen; skips, spikes, loud
+level pumping; stage AIX music and movie audio fine.
+* **Prime hypothesis rejected**: every AICA register / sound RAM write already goes through KOS `g2_write_32` (IRQs
+  off, G2 DMA suspended, FIFO drained), `spu_memload` (FIFO wait per 8 words) or KOS G2 DMA (`src/dma`); no raw G2
+  store exists in src/ (audited: aica_sd.c, aica_ast.c, sndf.c / sebank.c via aica_sd, dc_rna.c, aica_movie.c).
+  No ARM driver runs (KOS idle loop), no snd_stream (dc_adx.c is not linked).
+* **Cause (stream player, aica_ast.c)**: `written - played` was unsigned. Once the cursor passed the written data the
+  difference wrapped, the refill condition was false forever and the AICA looped one 1.5 s ring with its ADPCM state
+  running on (garbled repeats, loud bursts). Two console-only ways in: (1) one CA reading behind the last (the slot
+  monitor still showing the previously selected channel: TITLE_FX's ring next to TITLE's, the Chip-talk voice, an SE
+  voice polled for ENVX; the port settles 2 us after MSLC, the AICA may latch the new slot only when it next processes
+  it, up to 22.7 us) counted as a ring wrap, i.e. almost a whole ring; (2) a refill read queued behind a load burst
+  for longer than the buffer (paused ADXT starts key on with 3 blocks = 0.77 s; GD-ROM seeks 0.1-0.3 s per queued
+  command; stream reads were FIFO behind game reads). Flycast: exact monitor, no seek time.
+* **Fix (every stream: shim, movie, voice)**: signed accounting; a CA read right after the monitor showed another
+  channel waits a whole sample period (25 us) after the MSLC select (`aica_chan_pos`); a position reading faster than
+  the file rate (+10 %) is re-read with that settle (`aica_chan_pos_settled`), and if still impossible the elapsed time
+  at the stream rate is counted instead (a count of 0 let the cursor estimate fall behind: refills overwrote unplayed
+  ring audio, hw_mon_lag.pad median SNR 3 dB before, 44 dB after); starvation guard: below 1 block of written data ahead of the cursor the stream is parked (muted,
+  172 samples/s, decoder stays on valid data) until 2 blocks are back, checked after every refill and at every vblank
+  (IRQ, so also while the worker waits on the disc; the movie player's own park logic moved here); a cursor past the
+  written data anyway is resynced (fresh key-on at the current source position) and logged `AST-GUARD:` (22 pads
+  carry `expect_absent "AST-GUARD:"`). Stream reads (ADXF_DcReadSync) go to the front of the disc queue; a start kept
+  paused tops its ring up to 6 blocks before key-on. ENVX "ended" (latched, frees the voice) is confirmed by a settled
+  read. aica_sd_init clears the DSP program and the 16 DSP effect returns (boot-ROM state; the port uses no DSP).
+* **Flycast models**: `poke &aica_sd_sim_mon_lag 1` (monitor shows the previous channel for 23 us after a change:
+  tests/aica/hw_mon_lag.pad); `poke &dc_disc_sim_seek_us / &dc_disc_sim_kbps` (GD-ROM seek + rate:
+  tests/aica/hw_disc_bgm.pad). The `AICA-AST: close` line counts parks, overruns, rereads, readings behind the last.
+
 ## ADXT/AIXP shim (`src/aica/cri_adxt_dc.c`)
 Game ADX/AIX streams play from the build-time AST1 file at the original disc path; the SH-4 only refills the ring.
 **Linking**: `-Wl,--wrap=func_<addr>` (src/aica/integration.patch), not sdk_map aliases: the same functions are called

@@ -5,6 +5,7 @@
 #include <stdint.h>
 #define AST_BLOCK   8192u              /* samples per channel per block (4 KiB of ADPCM) */
 #define AST_MAXCH   8
+#define AST_RING_BLOCKS 6u             /* blocks per channel ring in sound RAM (player; LEA is 16-bit: at most 7) */
 #define AST_LOOP    1u
 #define AST_MONO    2u                 /* channels identical to channel 0 were dropped */
 typedef struct {
@@ -36,7 +37,7 @@ void aica_ast_set_layer_db(aica_ast_t *p, int layer, int db10);   /* added to th
 void aica_ast_set_mono(aica_ast_t *p, int on);
 int  aica_ast_layer_of(aica_ast_t *p, int c);
 const ast_hdr_t *aica_ast_hdr(aica_ast_t *p);
-int  aica_ast_poll(aica_ast_t *p);                           /* refill; call >= every 100 ms. 0 = finished */
+int  aica_ast_poll(aica_ast_t *p);                           /* refill + starvation guard; call >= every 100 ms. 0 = finished */
 void aica_ast_set_vol(aica_ast_t *p, uint32_t vol256);           /* all layers */
 void aica_ast_set_layer_vol(aica_ast_t *p, int layer, uint32_t vol256);   /* AIX layer volume (x stream volume) */
 uint64_t aica_ast_played(aica_ast_t *p);                      /* samples played since start (loops included) */
@@ -50,7 +51,10 @@ void aica_ast_set_avail(aica_ast_t *p, int (*avail)(void *ctx, uint32_t end_off)
 void aica_ast_stop(aica_ast_t *p);                           /* key off (close frees) */
 void aica_ast_close(aica_ast_t *p);                          /* stop, free channels, sound RAM and p */
 uint32_t aica_ast_ring(aica_ast_t *p, int c);                /* test/debug: sound RAM offset of channel c's ring */
-typedef struct { uint32_t refills, bytes, loops, refill_us, dma, pitch_sw; int32_t err_min, err_max; } aica_ast_stats_t;   /* err: played - expected samples */
+uint32_t aica_ast_underruns(aica_ast_t *p);                  /* starvation parks of this stream (guard, aica_ast.c) */
+typedef struct { uint32_t refills, bytes, loops, refill_us, dma, pitch_sw; int32_t err_min, err_max;   /* err: played - expected samples */
+                 uint32_t underruns, overruns, pos_back, pos_resets; } aica_ast_stats_t;   /* all streams: starvation parks; cursor
+                                                                 past the written data; position readings found wrong */
 extern aica_ast_stats_t aica_ast_stats;
 #endif
 #endif
