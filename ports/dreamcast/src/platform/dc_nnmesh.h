@@ -51,7 +51,15 @@ extern dc_nnmesh_stats_t dc_nnmesh_stats;
  * loop), then the rest of the packet through the loop. */
 uint32_t dc_sd_table(const uint32_t *w, uint32_t nwords, const dc_nnmesh_pk_t *t, uint32_t nb, const float *grid,
                      unsigned *vifcnt, unsigned *ubytes, unsigned *mbytes, uint32_t *cl, uint32_t *wl) __attribute__((weak));
-/* hook C (dc_sd.c): the batch's sphere {centre xyz, radius}, set by dc_sd_table around the handler call; sd_prelit takes sd_behind without the w pass when the
- * sphere proves every vertex behind with lib_behind's margin (same exit, same state) */
-extern const float *dc_sd_bound __attribute__((weak));
+/* hook C (dc_sd.c): the batch dc_sd_table runs (t: its table entry while its handler runs, else 0; grid: the packet's);
+ * the prelit handlers (sd_prelit, sd_fast) decode its sphere {centre xyz, radius} with dc_nnmesh_sphere (only they
+ * read it: no per-batch decode for the others) and take sd_behind without the w pass when the sphere proves every
+ * vertex behind with lib_behind's margin (same exit, same state) */
+typedef struct { const dc_nnmesh_pk_t *t; const float *grid; } dc_sd_bound_t;
+extern dc_sd_bound_t dc_sd_bound __attribute__((weak));
+static inline void dc_nnmesh_sphere(float S[4], const dc_nnmesh_pk_t *const t, const float *const grid) {
+    const float rs[2] = { grid[3], __builtin_inff() };                                  /* r 65535: Inf */
+    S[0] = grid[0] + (float)t->q[0] * rs[0]; S[1] = grid[1] + (float)t->q[1] * rs[0]; S[2] = grid[2] + (float)t->q[2] * rs[0];
+    S[3] = (float)t->r * rs[t->r == 65535];
+}
 #endif

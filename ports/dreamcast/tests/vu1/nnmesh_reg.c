@@ -89,7 +89,7 @@ uint32_t dc_sd_table(const uint32_t *w, uint32_t nwords, const dc_nnmesh_pk_t *t
     tailw += nwords - end;
     return nwords;
 }
-const float *dc_sd_bound;
+dc_sd_bound_t dc_sd_bound;
 uint32_t dc_vu1_vif1_run(const uint32_t *w, uint32_t nwords, unsigned *vifcnt, unsigned *ubytes, unsigned *mbytes, uint32_t *cl, uint32_t *wl) {
     (void)w; (void)vifcnt; (void)ubytes; (void)mbytes; (void)cl; (void)wl;
     tailw += nwords; return nwords;
