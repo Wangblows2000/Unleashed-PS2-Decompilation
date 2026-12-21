@@ -37,5 +37,6 @@
 ## Next steps
 1. When the Deck is open: b201dr serial `^FAULT` (symbolize with int-b196 build/unleashed.elf); `mwsem.py poll` and
    `tools/audit/void_ret.py build/unleashed.elf build/game/objs.list` on b201p (no MISSING).
-2. Not covered: bool parameters that are written or address-taken (rare; MW tests the register, GCC the low byte);
-   void_ret.py does not cover src/overlays (translated anyway).
+2. bool parameters: 79 decomp parameters rewritten to whole-register tests, 0 written or address-taken (counted with a
+   reporting build of the plugin over all decomp units), so the class has no gap. void_ret.py does not cover
+   src/overlays (translated anyway).
