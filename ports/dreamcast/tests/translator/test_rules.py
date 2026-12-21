@@ -1729,15 +1729,48 @@ try:
           and mips2c.inline_row_ok('func_00300500', [('addiu', ['a1', 'a0', '4']), ('lw', ['v0', '0x0(a1)'])]))
     mips2c.INLINE.clear(); mips2c.INLINE.update({'func_00300100': (None, core30), 'func_00300200': (None, core30)})
     body30 = [('ins', 'jal', ['func_00300100']), ('ins', 'addiu', ['a1', 'zero', '7']), ('ins', 'jal', ['func_00300200']), ('ins', 'nop', [])]
+    mips2c.INL_KEEP.clear()
     out30 = mips2c.inline_calls('func_00300400', body30)
     check('inline_calls: delay slot first, then the core; the call outside the row stays a call',
           out30[:3] == [('ins', 'addiu', ['a1', 'zero', '7']), ('ins', 'lw', ['v0', '0x0(a0)']), ('ins', 'addu', ['v0', 'v0', 'a1'])]
           and out30[3] == ('ins', 'jal', ['func_00300200']), out30)
+    check('inline_calls: the inlined callee is kept (INL_KEEP), the one still called is not', mips2c.INL_KEEP == {'func_00300100'},
+          mips2c.INL_KEEP)
+    # the unit keeps an undefined reference to an inlined callee (tex-b57: a thunk called by name from native code
+    # dropped out of the gamelink closure once every translated caller had inlined it)
+    d30 = tempfile.mkdtemp(); s30 = os.path.join(d30, 'func_00300400.cpp')
+    open(s30, 'w').write('extern "C" asm void func_00300400(void) {\n    addiu sp, sp, -0x10\n    sd ra, 0x0(sp)\n'
+                         '    jal func_00300100\n    addiu a1, zero, 0x7\n    ld ra, 0x0(sp)\n    jr ra\n    addiu sp, sp, 0x10\n}\n')
+    mips2c.translate_file(s30, s30 + '.out'); o30 = open(s30 + '.out').read()
+    check('translate_file: an inlined callee is referenced by `.globl` only (no call, no address)',
+          '__asm__(".globl " M2C_KEEP(__USER_LABEL_PREFIX__) "func_00300100");' in o30 and '&func_00300100' not in o30, o30[-600:])
 finally:
     mips2c.MASKS.clear(); mips2c.MASKS.update(sv30[0]); mips2c.INLINE.clear(); mips2c.INLINE.update(sv30[1]); mips2c._INL_OK.clear()
 gl30 = open(os.path.join(PORT, 'tools', 'gamelink.py')).read()
 check('gamelink inline filter: matched decomp units of the decomp tree (no family instance) are candidates',
       "ss[0][0].startswith(SRC + os.sep) and ss[0][1] is None and '/families/' not in ss[0][0]" in gl30)
+
+# 31. native_closure (tools/native_closure.py, run before the final link): a game function native code calls by name
+# (func_X, __real_func_X) must be defined by the game link (gamelink closure.txt `D`), not a trap stub (`T`); one a
+# native object defines, or a --wrap name with a native __wrap_ definition, is fine. Host objects (nm, no prefix).
+sys.path.insert(0, os.path.join(PORT, 'tools')); import native_closure
+d31 = tempfile.mkdtemp()
+open(os.path.join(d31, 'a.c'), 'w').write(
+    'void func_00100010(void); void func_00100020(void); void func_00100030(void); void __real_func_00100040(void);\n'
+    'void func_00100050(void); void func_00100060(void);\n'
+    'void nat_a(void) { func_00100010(); func_00100020(); func_00100030(); __real_func_00100040(); func_00100050(); func_00100060(); }\n')
+open(os.path.join(d31, 'b.c'), 'w').write('void func_00100060(void) {}\nvoid __wrap_func_00100050(void) {}\n')
+for f31 in ('a', 'b'): subprocess.run(['cc', '-c', '-o', os.path.join(d31, f31 + '.o'), os.path.join(d31, f31 + '.c')], check=True)
+open(os.path.join(d31, 'closure.txt'), 'w').write('D func_00100010\nT func_00100020\nD func_00100070\n')
+n31, bad31 = native_closure.check(os.path.join(d31, 'closure.txt'), [os.path.join(d31, 'a.o'), os.path.join(d31, 'b.o')], 'nm', '', {'func_00100050'})
+check('native_closure: a trap-stub name, a name outside the closure and a __real_ name outside it fail; native / wrapped ones pass',
+      bad31 == ['func_00100020 (trap stub)', 'func_00100030 (not in the game link)', 'func_00100040 (not in the game link)'], (n31, bad31))
+n31b, bad31b = native_closure.check(os.path.join(d31, 'closure.txt'), [os.path.join(d31, 'a.o'), os.path.join(d31, 'b.o')], 'nm', '', set())
+check('native_closure: without --wrap the wrapped name must be in the closure itself', 'func_00100050 (not in the game link)' in bad31b, bad31b)
+shutil.rmtree(d31, ignore_errors=True)
+mk31 = open(os.path.join(PORT, 'Makefile')).read()
+check('native_closure runs before the final link (Makefile)', 'python3 tools/native_closure.py build/game/closure.txt --wrap "$(GAME_WRAPS)"' in mk31
+      and mk31.index('tools/native_closure.py') < mk31.index('\t$(GAME_LINK)\n'))
 
 print(f'{len(FAILS)} failures')
 sys.exit(1 if FAILS else 0)
