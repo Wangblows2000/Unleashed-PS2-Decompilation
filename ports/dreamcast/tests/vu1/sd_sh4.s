@@ -34,28 +34,24 @@
 !   r7 out (vertex k - 1 after X(k)), r8 count, r9 uv, r10 a2 bits, r11 b2 bits, r12 K cursor, r13 0x8000, r14 4080.
 .macro SDPX uv16, lag, iv
 	frchg
-	mov.l	@r6+,r0
+	fschg				! the 3 position words as single moves (SZ = 0 between the FSCHGs; the stream is 4-byte
+	fmov.s	@r6+,fr8		! aligned): no integer register or FPUL on the way, the bits as LDS / FSTS moved them
+	fmov.s	@r6+,fr9
+	fmov.s	@r6+,fr0
+	fschg
 .if \iv
 	add	#32,r7
 .else
 	add	#48,r7
 .endif
-	mov.l	@r6+,r3
 	mov	r5,r12
-	lds	r0,fpul
 	add	#16,r12
-	fsts	fpul,fr8
 	fmov	@r12+,dr4
-	lds	r3,fpul
 	fmul	fr8,fr4
-	fsts	fpul,fr9
 	fmul	fr8,fr5
-	mov.l	@r6+,r0
 	fmov	@r12+,dr6
 	fmul	fr9,fr6
-	lds	r0,fpul
 	fmul	fr9,fr7
-	fsts	fpul,fr0
 	fmov	@r12+,dr10
 	fmul	fr0,fr10
 	fmov	@r12+,dr12
