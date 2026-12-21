@@ -58,6 +58,16 @@ typedef dc_nnmesh_pk_t nm_pk_t;
 typedef char nm_sizes[sizeof(nm_pk_t) == 16 && sizeof(struct dc_nnmesh) == 32 && NM_WAYS == 8u && NM_POOL <= 65535u ? 1 : -1];
 static struct dc_nnmesh nm_tab[NM_SETS * NM_WAYS];
 static const uint32_t *nm_key[NM_SETS * NM_WAYS] __attribute__((aligned(32)));   /* the packets (NULL = free) */
+/* lookup filter: one bit per packet address hash, set for every key (on insertion; rebuilt from the keys every NM_HOT
+ * registrations, so freed keys' bits clear): a clear bit is a miss without the set probe (most VIF1 packets) */
+#define NM_FLT 2048u
+static uint32_t nm_flt[NM_FLT / 32u];
+static inline uint32_t nm_fh(const uint32_t *w) { return (uint32_t)((uint32_t)((uintptr_t)w >> 4) * 0x85EBCA6Bu) >> (32u - 11u); }
+static inline void nm_flt_set(const uint32_t *w) { const uint32_t h = nm_fh(w); nm_flt[h >> 5] |= 1u << (h & 31u); }
+static void nm_flt_build(void) {
+    memset(nm_flt, 0, sizeof nm_flt);
+    for (uint32_t i = 0; i < NM_SETS * NM_WAYS; i++) if (nm_key[i]) nm_flt_set(nm_key[i]);
+}
 static nm_pk_t nm_pool[NM_POOL];
 static uint32_t nm_used, nm_live;        /* pool: end of the used part, entries owned by live packets */
 static uint16_t nm_tick;
@@ -214,6 +224,7 @@ static int nm_room(uint32_t nb, uint32_t cu) {
 
 static __attribute__((noinline)) void nm_halve(void) {
     nm_decay = nm_tick;
+    nm_flt_build();
 #pragma GCC unroll 8
     for (uint32_t i = 0; i < NM_SETS * NM_WAYS; i++) nm_tab[i].use >>= 1;
 #pragma GCC unroll 8
@@ -280,7 +291,7 @@ static int nm_register(const uint32_t *w, uint32_t nwords, uint32_t sb, struct d
         return 0;
     }
     dc_nnmesh_stats.parsed++;
-    nm_key[m - nm_tab] = w; m->sig = sig; m->nwords = (uint16_t)nwords; m->nb = (uint16_t)nb; m->first = (uint16_t)nm_used;
+    nm_key[m - nm_tab] = w; nm_flt_set(w); m->sig = sig; m->nwords = (uint16_t)nwords; m->nb = (uint16_t)nb; m->first = (uint16_t)nm_used;
     m->stamp = nm_tick; m->use = (uint16_t)cu;
     m->org[0] = m->org[1] = m->org[2] = 0.0f; m->org[3] = 1.0f;
     nm_page_set(w, nwords);
@@ -349,6 +360,8 @@ static __attribute__((noinline)) const dc_nnmesh_t *nm_hit(struct dc_nnmesh *con
     return m;
 }
 const dc_nnmesh_t *dc_nnmesh_lookup(const uint32_t *w, uint32_t nwords) {
+    const uint32_t h = nm_fh(w);
+    if (__builtin_expect(!((nm_flt[h >> 5] >> (h & 31u)) & 1u), 1)) { dc_nnmesh_stats.miss++; return 0; }
     const uint32_t sb = nm_set(w) * NM_WAYS, f = nm_probe(sb, w);
     if (__builtin_expect(!f, 1)) { dc_nnmesh_stats.miss++; return 0; }
     return nm_hit(&nm_tab[sb + nm_way(f)], w, nwords);
@@ -359,7 +372,7 @@ void dc_nnmesh_drop(const void *lo, const void *hi) {
     if (b <= a) return;
     if (b - a >= (512u << 16)) {                           /* everything (the page filter wraps at 32 MiB) */
         for (uint32_t i = 0; i < NM_SETS * NM_WAYS; i++) if (nm_key[i]) { nm_free(&nm_tab[i]); dc_nnmesh_stats.freed++; }
-        memset(nm_pages, 0, sizeof nm_pages); memset(nm_ref, 0, sizeof nm_ref); nm_used = nm_live = 0;
+        memset(nm_pages, 0, sizeof nm_pages); memset(nm_ref, 0, sizeof nm_ref); memset(nm_flt, 0, sizeof nm_flt); nm_used = nm_live = 0;
         return;
     }
     uint32_t any = 0;
