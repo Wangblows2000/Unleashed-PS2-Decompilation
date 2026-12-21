@@ -1014,16 +1014,15 @@
 	fmul	fr10,fr0
 	fmul	fr10,fr1
 	fmul	fr10,fr2
-	fmov	fr0,fr8
-	fmul	fr12,fr8
-	ftrc	fr8,fpul
+	fmov	fr0,fr3			! (fr0 is a temporary from here: its copy fr3 is the X kept)
+	fmul	fr12,fr0
+	ftrc	fr0,fpul
 	float	fpul,fr4
 	fmov	fr1,fr8
 	fmul	fr12,fr8
 	ftrc	fr8,fpul
 	float	fpul,fr5
 	fmov.s	@r3+,fr7
-	fmov	fr0,fr3
 	fmov	fr10,fr6
 	fmul	fr6,fr6
 	fsrra	fr6

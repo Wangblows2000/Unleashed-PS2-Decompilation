@@ -2181,6 +2181,8 @@ and the Makefile has `GAME_WRAPS += func_00523060 func_0052CF60`.
   plus 9 cycles in five branch blocks (the scan's two tests, NCFT, the out-of-BF-reach back edge).  dc_sd_p2_PIv 100
   = 98 + 2.  vu1n_ta_ivf_s 61 = 51 + 10 in five small blocks.  What is left per vertex is the memory traffic
   between the passes: the prelit fused kernel (plan below) removes ivf_s's record loads and its blocks.
+- g26: NCFF keeps the scaled X in fr0 (a temporary after its copy fr3) instead of a copy in fr8: one LS move fewer,
+  ncf_PI 125 -> 124 cycles per vertex (fcost).
 - dc_sd_table per registered batch (fcost, NOSTATS, handler not counted) 257 -> 212 cycles: sd_run's pre-handler
   checks (no tail the handler must see written, FPSCR in the VU mode) join the loop's one per-batch branch (sd_run_fp
   with pre 0 and the loop's FPSCR word); hook C is lazy, `dc_sd_bound` = {table entry, grid}: the sphere is decoded
