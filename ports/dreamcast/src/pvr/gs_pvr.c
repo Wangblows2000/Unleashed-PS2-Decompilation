@@ -2981,31 +2981,50 @@ static __attribute__((noinline)) int vu_next_full(const uint32_t *tag, dc_vu1_ta
 /* With vb_gate set the tests on dirty / gif.left / cur.ok / vb.on (and, strips, the header-in-segment test) are known:
  * the join in the full function's order (commit, depth-fit merge, the previous strip's EOL) when neither list_ready
  * nor ta_grow would run and the unused chunks cover the room; anything else, from the same state, the full function. */
+static uint32_t fd_scr[4];   /* scratch for the conditional stores of gs_pvr_vu_next / gs_pvr_vu_fuse_done */
+/* next's depth-fit merge when the packet's samples leave the batch's extremes (the fast path's rare case, out of
+ * line): 1 merged (k and vb hold the merged extremes), 0 refused (k as it came) */
+static __attribute__((noinline)) int vu_next_zm(dc_vu1_ta_t *k) {
+    const float q0 = k->qlo, z0 = k->zlo, q1 = k->qhi, z1 = k->zhi;
+    int ok = vb.npos ? vu_zmerge(k, 1, vb.qlo, vb.zlo, vb.qhi, vb.zhi) : vu_zmerge(k, zc.n, zc.qlo, zc.zlo, zc.qhi, zc.zhi);
+    if (!ok) { k->qlo = q0; k->zlo = z0; k->qhi = q1; k->zhi = z1; VSC(n_ref); return 0; }
+    vb.npos = 1; vb.qlo = k->qlo; vb.zlo = k->zlo; vb.qhi = k->qhi; vb.zhi = k->zhi;
+    return 1;
+}
+/* The tests as values and one branch (per joined packet; the empty asm keeps GCC from splitting them again): the gate,
+ * the tag, the alpha minimum, the room (= ta_free_chunks() * TA_CHUNK >= room, fan 3 n + 16, strip 2 n + 16) and, by
+ * the batch kind, fan: a drawn triangle already or none in the packet / strip: header in the segment and room in the
+ * chunk. Then the commit, the depth fit (inside the extremes: k takes vb's, else vu_next_zm), the previous strip's EOL
+ * (strips); the two conditional stores go to a scratch word when not wanted (k's extremes are read only with
+ * npos != 0; after a merge vb's equal k's). */
 int gs_pvr_vu_next(const uint32_t *tag, dc_vu1_ta_t *k) {
-    const uint32_t t0 = tag[0], n = t0 & 0x7FFF, g = vb_gate;
-    if (g && n >= 3 && !((t0 ^ vb.t0) & ~0x7FFFu) && tag[1] == vb.t1 && tag[2] == vb.t2 && tag[3] == vb.t3 && k->amin >= cur.avmin) {
-        const int l = cur.list, fan = vb.fan;
-        uint32_t *const d = k->d;
-        if (ta_free_chunks() * TA_CHUNK >= (fan ? 3 * n + 16 : 2 * n + 16)
-            && (fan ? vb.drawn || !k->ndraw : (g & 3) == 3 && d != ta_we[l])) {
-            ta_commit(l, (uint32_t)((uintptr_t)d - (uintptr_t)ta_wp[l]) >> 5);   /* ta_wp[l] = d */
-            if (k->npos) {
-                if (vb.npos && !(k->qlo < vb.qlo) && !(k->qhi > vb.qhi)) {
-                    k->qlo = vb.qlo; k->zlo = vb.zlo; k->qhi = vb.qhi; k->zhi = vb.zhi;
-                } else {
-                    const float q0 = k->qlo, z0 = k->zlo, q1 = k->qhi, z1 = k->zhi;
-                    int ok = vb.npos ? vu_zmerge(k, 1, vb.qlo, vb.zlo, vb.qhi, vb.zhi) : vu_zmerge(k, zc.n, zc.qlo, zc.zlo, zc.qhi, zc.zhi);
-                    if (!ok) { k->qlo = q0; k->zlo = z0; k->qhi = q1; k->zhi = z1; VSC(n_ref); return 0; }
-                    vb.npos = 1; vb.qlo = k->qlo; vb.zlo = k->zlo; vb.qhi = k->qhi; vb.zhi = k->zhi;
-                }
-            }
-            if (!fan && k->pre == 3 && k->last) k->last[0] = PVR_CMD_VERTEX_EOL;
-            k->dend = ta_we[l];
-            vb.nv += n; VSC(n_ok);
-            return 1;
-        }
-    }
-    return vu_next_full(tag, k);
+    typedef uint32_t __attribute__((may_alias)) u32a;
+    const uint32_t t0 = tag[0], n = t0 & 0x7FFF, g = vb_gate, fan = vb.fan != 0;
+    const int l = cur.list;
+    uint32_t *const d = k->d;
+    const uint32_t room = 2 * n + 16 + (n & -fan), u = ta_used - ta_nfree, lim = ta_lim;
+    const uint32_t cs = ((g & 3) == 3) & (d != ta_we[l]), cf = (vb.drawn != 0) | (k->ndraw == 0);
+    uint32_t ok = (g != 0) & (n >= 3) & (((t0 ^ vb.t0) & ~0x7FFFu) == 0) & ((tag[1] ^ vb.t1) == 0) & ((tag[2] ^ vb.t2) == 0)
+                  & ((tag[3] ^ vb.t3) == 0) & (k->amin >= cur.avmin) & (u < lim) & ((lim - u) * TA_CHUNK >= room)
+                  & (cs ^ ((cs ^ cf) & -fan));
+    __asm__("" : "+r"(ok));
+    if (__builtin_expect(!ok, 0)) return vu_next_full(tag, k);
+    ta_cnt[l] += (uint32_t)((uintptr_t)d - (uintptr_t)ta_wp[l]) >> 5;   /* ta_commit: ta_wp[l] = d */
+    ta_wp[l] = d;
+    uint32_t np = k->npos != 0, in = (vb.npos != 0) & !(k->qlo < vb.qlo) & !(k->qhi > vb.qhi);
+    __asm__("" : "+r"(np), "+r"(in));
+    if (__builtin_expect(np & !in, 0) && !vu_next_zm(k)) return 0;
+    uint32_t el = !fan & (k->pre == 3) & (k->last != NULL);
+    __asm__("" : "+r"(el));
+    const uintptr_t mq = -(uintptr_t)np, me = -(uintptr_t)el;
+    u32a *const kq = (u32a *)(((uintptr_t)&k->qlo & mq) | ((uintptr_t)fd_scr & ~mq));   /* qlo zlo qhi zhi */
+    uint32_t *const e = (uint32_t *)(((uintptr_t)k->last & me) | ((uintptr_t)fd_scr & ~me));
+    const u32a *const vq = (const u32a *)&vb.qlo;
+    kq[0] = vq[0]; kq[1] = vq[1]; kq[2] = vq[2]; kq[3] = vq[3];
+    e[0] = PVR_CMD_VERTEX_EOL;
+    k->dend = ta_we[l];
+    vb.nv += n; VSC(n_ok);
+    return 1;
 }
 static __attribute__((noinline)) int vu_next_full(const uint32_t *tag, dc_vu1_ta_t *k) {
     const uint32_t n = tag[0] & 0x7FFF;
@@ -3089,7 +3108,6 @@ static __attribute__((noinline)) int vu_fuse_done_full(dc_vu1_ta_t *k, uint32_t 
  * three-test form was 8 blocks / 116 cycles per fused packet, DR ~5.3 vertices a packet): the tests as values (the
  * empty asm keeps GCC from turning them back into branches), and the two conditional stores go to a scratch word
  * instead (k's extremes are only read with npos != 0, k->last only with pre == 3). */
-static uint32_t fd_scr[4];
 int gs_pvr_vu_fuse_done(dc_vu1_ta_t *k, uint32_t n) {
     uint32_t np = k->npos != 0, ea = k->amin < cur.avmin, el = (k->pre == 3) & (k->last != NULL);
     __asm__("" : "+r"(np), "+r"(ea), "+r"(el));
