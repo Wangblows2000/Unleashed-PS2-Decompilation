@@ -23,12 +23,20 @@
 - b201p DR (dr_xl) + stages are run by the measurement agent; read its serials for `^FAULT` (symbolize with that
   build's unleashed.elf, `tests/stage/sweep_check.py RUN --elf`).
 
+- Night-stage DR FAULT pc 4006ffdc (b195p/b196p ~u560) = func_000D3110+4: the mwabi MI vtable bug, fixed by
+  08a9305c (gone on b197p). b197p's func_000D57A0+0x18 FAULT = lifetime-DSE class, fixed by 134033b4 (b199p+).
+  Run confirmation on b201p: b201dr (int-b196 Deck tree, build-deck-run/b201dr/serial.txt), pending the Deck freeze.
+
+## Uninitialised-read class: audited, empty (2026-12-21)
+- b201p report.txt = b199p (objects 24563, compile_fail 155, missing 47): dsym_abs costs no compile.
+- All 12,894 decomp units (ws-cut build sources, ws-stab plugin + GCC late warnings, MAINSTORAGE/dcport/tmp/stab_un):
+  0 definite reads; maybe reads in 19 functions (switch/if without the default path, undefined on MW too); no force_bin.
+- c657aae4: the object store keeps <obj>.uninit/.layout (a store hit used to drop them: b201p had 18 of ~12,700).
+  The next builds' `mwsem.py uninit` is complete; entries stored before c657aae4 show as `.noside` (not covered).
+
 ## Next steps
-1. b201p audits (int-b196 Deck tree, build/game): `python3 tools/audit/mwsem.py uninit build/game` (definite reads ->
-   src/game/force_bin.txt rows `ADDR uninit: ...`), `mwsem.py poll build/game` (0 not covered),
-   `tools/audit/void_ret.py build/unleashed.elf build/game/objs.list` (no MISSING); report.txt vs b199p (objects 24563,
-   compile_fail 155, missing 47: a dsym_abs compile regression shows up as more compile_fail -> bin2asm fallback).
-2. Stale Deck job ws-stab `stab2` (superseded by b201p): cancel (`pkill -f deck-want.stab2; rm ~/.deck-want.stab2`,
-   write .deck-jobs/stab2.rc) if still queued.
-3. Not covered: bool parameters that are written or address-taken (rare; MW tests the register, GCC the low byte);
-   void_ret.py does not cover src/overlays (translated anyway).
+1. When the Deck is open: b201dr serial `^FAULT` (symbolize with int-b196 build/unleashed.elf); `mwsem.py poll` and
+   `tools/audit/void_ret.py build/unleashed.elf build/game/objs.list` on b201p (no MISSING).
+2. bool parameters: 79 decomp parameters rewritten to whole-register tests, 0 written or address-taken (counted with a
+   reporting build of the plugin over all decomp units), so the class has no gap. void_ret.py does not cover
+   src/overlays (translated anyway).

@@ -945,7 +945,9 @@ typedef struct { dc_sd_batch_t b; dc_sd_fn fn; uint32_t s, nz, pw; } sd_m_t;
 typedef char sd_m_check[sizeof(void *) != 4 || (offsetof(sd_m_t, b.col) == 12 && offsetof(sd_m_t, b.n) == 20 && offsetof(sd_m_t, b.fmt) == 32
                          && offsetof(sd_m_t, nz) == 44 && offsetof(sd_m_t, pw) == 48) ? 1 : -1];   /* sd_sh4.s dc_sd_match_p */
 /* [TOP, hi] (qwords) holds a constant the kernels cache (per code: the batch declined) */
-static inline int sd_kc(const uint32_t top, const uint32_t hi) { return hi >= 218 && (top <= 219 || (top <= 731 && hi >= 730) || hi >= 1016); }
+static inline uint32_t sd_kc(const uint32_t top, const uint32_t hi) {   /* no branch (flycast: a block per branch) */
+    return (uint32_t)(hi >= 218) & ((uint32_t)(top <= 219) | ((uint32_t)(top <= 731) & (uint32_t)(hi >= 730)) | (uint32_t)(hi >= 1016));
+}
 /* shape S (dc_sd.h) at p (the STCYCL 4/4): NOP*, V4-32 (num 2 + 3n) -> TOP with its payload qword-aligned (the header's
  * first halfword n), NOP*, MSCNT inside [p, e) -> the words through the MSCNT, m's b (but pc), nz (bit 31 set), pw;
  * 0 = no match */
@@ -1121,8 +1123,9 @@ static inline __attribute__((always_inline)) uint32_t sd_fpscr(void) {
     return 1u | (1u << 18);
 #endif
 }
+/* cnt 0: the caller counts the taken batch (dc_vu1_stats mscal / runs / native / unpack, dc_vu1_prog_calls) itself */
 static inline __attribute__((always_inline)) int sd_run(sd_m_t *const m, const uint32_t cl, const uint32_t wl, const uint32_t st,
-                                                        const uint32_t nu) {
+                                                        const uint32_t nu, const int cnt) {
     /* the rare cases around the handler call one branch each side: before, a pending tail the handler must see written
      * or an FPSCR that is not the VU mode; after, a declined batch or an FPSCR to put back */
     const uint32_t t0 = dc_vu1.tops, i0 = dc_vu1.itop, s = m->s;
@@ -1147,8 +1150,10 @@ static inline __attribute__((always_inline)) int sd_run(sd_m_t *const m, const u
     vif.dbf ^= 1;
     vif.tops_cur = (vif.base + (vif.offset & -vif.dbf)) & 0x3FF;
     vif.cl = cl; vif.wl = wl; vif.fast = 1; vif.st = st;              /* vif_cyc with MODE 0 */
-    DC_STAT(dc_vu1_stats.mscal++; dc_vu1_stats.runs++; dc_vu1_stats.native++; dc_vu1_stats.unpack += nu); (void)nu;
-    dc_vu1_prog_calls[s]++;
+    if (cnt) {
+        DC_STAT(dc_vu1_stats.mscal++; dc_vu1_stats.runs++; dc_vu1_stats.native++; dc_vu1_stats.unpack += nu); (void)nu;
+        dc_vu1_prog_calls[s]++;
+    }
 #if defined(DC_VU1_PROF) && defined(DC_VU_SH4)
     { const uint64_t d_ = timer_ns_gettime64() - prun_; pp_cur->runs++; pp_cur->native++; pp_cur->ns += d_; dc_vu1_prof_ns[0] += d_; }
 #endif
@@ -1176,7 +1181,7 @@ static __attribute__((noinline)) uint32_t sd_try_miss(const uint32_t *p, const u
         sd_memo_s_fill(p, m, topm, k); sd_sf[m->s] = 1;
         cl = 4; wl = 4; st = 1; nu = 1;
     }
-    return sd_run(m, cl, wl, st, nu) ? k : 0;
+    return sd_run(m, cl, wl, st, nu, 1) ? k : 0;
 }
 #ifdef DC_VU1_SDCHK
 #define SD_CHK_PRE() do { sd_chk_m = *m; sd_chk_k = sd_match_c(p, e, &sd_chk_m, topm); } while (0)
@@ -1200,7 +1205,7 @@ static __attribute__((noinline)) uint32_t sd_try(const uint32_t *p, const uint32
         if (__builtin_expect(k != 0, 1)) {
             DC_STAT(sd_pm_n[0]++);
             SD_CHK(k, m);
-            return sd_run(m, 3, 1, 3, 4) ? k : 0;                      /* P: CL / WL 3 / 1, stride 3, UNPACKs 4 */
+            return sd_run(m, 3, 1, 3, 4, 1) ? k : 0;                   /* P: CL / WL 3 / 1, stride 3, UNPACKs 4 */
         }
     }
 miss:
@@ -1217,7 +1222,7 @@ miss:
                 dc_vu1_sdchk[1]++;
         }
 #endif
-        if (ks) return sd_run(m, 4, 4, 1, 1) ? ks : 0;                  /* S: CL / WL 4 / 4, stride 1, one UNPACK */
+        if (ks) return sd_run(m, 4, 4, 1, 1, 1) ? ks : 0;               /* S: CL / WL 4 / 4, stride 1, one UNPACK */
     }
     return sd_try_miss(p, e, m, topm);
 }
@@ -1251,52 +1256,66 @@ static __attribute__((noinline)) void tail_peek(const uint32_t *q, const uint32_
  * does and the rest of its codes run through the loop (the handler is not called twice). The tail peek between two
  * table batches is void (the next code is a STCYCL 4/4), so it runs only where the loop takes over. */
 const float *dc_sd_bound;
+typedef char sd_table_bits[DC_SD_N16 == 2 * DC_SD_SHAPE_L && DC_SD_UV16 == 2 ? 1 : -1];   /* the stream-length table below */
 uint32_t dc_sd_table(const uint32_t *w, uint32_t nwords, const dc_nnmesh_pk_t *t, uint32_t nb, const float *grid,
                      unsigned *vifcnt, unsigned *ubytes, unsigned *mbytes, uint32_t *cl, uint32_t *wl) {
     const uint32_t *const e = w + nwords, *p = w;
     if (!dc_vu1_native_on | (vif.mode != 0)) return dc_vu1_vif1_run(w, nwords, vifcnt, ubytes, mbytes, cl, wl);
     static float sb[4];
-    const float g0 = grid[0], g1 = grid[1], g2 = grid[2], gs = grid[3];
+    const float g0 = grid[0], g1 = grid[1], g2 = grid[2], rs[2] = { grid[3], __builtin_inff() };   /* r 65535: Inf */
     const uint32_t mask = vif.mask != 0;
     sd_m_t m;
-    uint32_t ls = ~0u, nn = 0, nt = 0, ub = 0, stop = 0;
+    uint32_t ls = ~0u, nn = 0, nt = 0, ub = 0, stop = 0, pn = 0;   /* pn: taken batches of program m.s not yet counted */
     m.fn = 0; m.s = 0;
+    /* the taken batches' VU1 counters once per packet, dc_vu1_prog_calls before anything that may read it (a program
+     * change, the loop, the end): the same totals as sd_run's per-batch counting at every call out of this function */
+#define SD_TCOUNT() do { dc_vu1_prog_calls[m.s] += pn; pn = 0; } while (0)
+    /* One conditional branch per batch before the handler call (flycast: a block per branch): the stream lengths from
+     * n and fmt by table, the TOP / constants / mask / handler tests as one word; a program change is the rare path. */
     for (; nb; nb--, t++) {
         const uint32_t *const q = w + t->off;
         const uint32_t n = t->n, fmt = t->fmt, top = vif.tops_cur, hi = top + 1 + 3 * n, s = seg_at[dc_vu1.tpc & 0x7FF];
-        const uint32_t col = 13 + 3 * n, cw = !(fmt & DC_SD_SHAPE_L) ? n : (fmt & DC_SD_N16) ? (3 * n + 1) >> 1 : 3 * n;
-        const uint32_t uv = col + cw + 1, qe = uv + ((fmt & DC_SD_UV16) ? n : 2 * n), k = qe + t->nz + 1;
-        uint32_t r = 0;
-        if (__builtin_expect(s != ls, 0)) {                                   /* TPC's program changed: its handler */
-            dc_sd_fn f = 0;
-            ls = s; m.fn = 0;
-            if (s < DC_VU1_MAXPROG && ((f = sd_fn[s]) || (!sd_idx[s] && (f = sd_find(s)))) && dc_vu1_prog_calls[s]) { m.fn = f; m.s = s; }
-        }
-        if (__builtin_expect((m.fn != 0) & (hi <= 1023) & !sd_kc(top, hi) & !((fmt >> 7) & mask)
-                             & ((t->top == DC_NNMESH_REL) | (t->top == top)), 1)) {
-            m.b.hdr = q + 2; m.b.tag = q + 6; m.b.pos = q + 12; m.b.col = q + col; m.b.uv = q + uv;
-            m.b.n = n; m.b.top = top; m.b.fmt = fmt & 0x7Fu;
-            sb[0] = g0 + (float)t->q[0] * gs; sb[1] = g1 + (float)t->q[1] * gs; sb[2] = g2 + (float)t->q[2] * gs;
-            sb[3] = t->r == 65535 ? __builtin_inff() : (float)t->r * gs;
-            dc_sd_bound = sb;
-            r = sd_run(&m, 3, 1, 3, 4);
-            dc_sd_bound = 0;
-            if (__builtin_expect(r != 0, 1)) {                                /* taken: the loop's taken branch (shape P) */
-                *cl = 3; *wl = 1; nt++; nn += t->nz + t->lead; ub += 4 * (qe - 6); p = q + k;
-                continue;
+        const uint32_t lc = (fmt / DC_SD_SHAPE_L) & 3u;                       /* DC_SD_SHAPE_L, DC_SD_N16 (the next bit) */
+        const uint32_t cw = (n * ((0x3262u >> (4u * lc)) & 15u) + ((lc >> 1) & lc)) >> 1;   /* n / 3n / n / (3n + 1) / 2 */
+        const uint32_t col = 13 + 3 * n, uv = col + cw + 1, qe = uv + (n << (~fmt / DC_SD_UV16 & 1u)), k = qe + t->nz + 1;
+        const uint32_t cond = (uint32_t)(hi <= 1023) & !sd_kc(top, hi) & !((fmt >> 7) & mask)
+                              & ((uint32_t)(t->top == DC_NNMESH_REL) | (uint32_t)(t->top == top));
+        if (__builtin_expect(!((uint32_t)(s == ls) & (uint32_t)(m.fn != 0) & cond), 0)) {
+            if (s != ls) {                                                    /* TPC's program changed: its handler */
+                dc_sd_fn f = 0;
+                SD_TCOUNT();
+                ls = s; m.fn = 0;
+                if (s < DC_VU1_MAXPROG && ((f = sd_fn[s]) || (!sd_idx[s] && (f = sd_find(s)))) && dc_vu1_prog_calls[s]) { m.fn = f; m.s = s; }
             }
-            TAIL_SYNC();                                                      /* declined: the STCYCL 4/4 as the loop takes it */
-            if (4 != vif.cl || 4 != vif.wl) { vif.cl = 4; vif.wl = 4; vif_cyc(); }
-            *cl = 4; *wl = 4; vifcnt[0x01]++; nn += t->lead;
-            p = q + 1;
-        }                                                                     /* else not attempted: nothing changed */
+            if (!((uint32_t)(m.fn != 0) & cond)) goto codes;                  /* not attempted: nothing changed */
+        }
+        m.b.hdr = q + 2; m.b.tag = q + 6; m.b.pos = q + 12; m.b.col = q + col; m.b.uv = q + uv;
+        m.b.n = n; m.b.top = top; m.b.fmt = fmt & 0x7Fu;
+        sb[0] = g0 + (float)t->q[0] * rs[0]; sb[1] = g1 + (float)t->q[1] * rs[0]; sb[2] = g2 + (float)t->q[2] * rs[0];
+        sb[3] = (float)t->r * rs[t->r == 65535];
+        dc_sd_bound = sb;
+        const uint32_t r = sd_run(&m, 3, 1, 3, 4, 0);
+        dc_sd_bound = 0;
+        if (__builtin_expect(r != 0, 1)) {                                    /* taken: the loop's taken branch (shape P) */
+            *cl = 3; *wl = 1; nt++; pn++; nn += t->nz + t->lead; ub += 4 * (qe - 6); p = q + k;
+            continue;
+        }
+        TAIL_SYNC();                                                          /* declined: the STCYCL 4/4 as the loop takes it */
+        if (4 != vif.cl || 4 != vif.wl) { vif.cl = 4; vif.wl = 4; vif_cyc(); }
+        *cl = 4; *wl = 4; vifcnt[0x01]++; nn += t->lead;
+        p = q + 1;
+    codes:;
         /* this batch's codes one by one, then the next batch from the table again */
         const uint32_t *const be = q + k;
+        SD_TCOUNT();
         p += dc_vu1_vif1_run(p, (uint32_t)(be - p), vifcnt, ubytes, mbytes, cl, wl);
         if (p != be) { stop = 1; break; }                                     /* stopped inside: the walker's stream path */
         ls = ~0u;                                                             /* the program may have changed */
         if (vif.mode) break;                                                  /* (no batch code sets MODE) the rest by the loop */
     }
+    SD_TCOUNT();
+#undef SD_TCOUNT
+    DC_STAT(dc_vu1_stats.mscal += nt; dc_vu1_stats.runs += nt; dc_vu1_stats.native += nt; dc_vu1_stats.unpack += 4 * nt);
     vifcnt[0x01] += 2 * nt; vifcnt[0x60] += 4 * nt; vifcnt[0x17] += nt; vifcnt[0x00] += nn; *ubytes += ub;
     if (stop) return (uint32_t)(p - w);
     if (p < e) p += dc_vu1_vif1_run(p, (uint32_t)(e - p), vifcnt, ubytes, mbytes, cl, wl);

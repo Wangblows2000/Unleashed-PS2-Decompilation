@@ -14,9 +14,11 @@ static int us_at(uint32_t blk) { const int k = us_le(blk) - 1; return k >= 0 && 
 static int us_start(uint32_t blk) { const int k = us_le(blk) - 1; return k >= 0 && ub0[us[k]] == blk ? us[k] : -1; }
 /* the shifts by one entry: halfword loops (newlib's memmove copies an overlapping move to a higher address, and any
  * move not 4-byte aligned on both sides, byte by byte: g67 2.2 ms per frame in DR, 5.0 at night); kept loops (no
- * conversion back into a memmove call) */
+ * conversion back into a memmove call), unrolled 4x (b196p DR: us_add_at + us_run_replace 1.2 ms/frame, ~2 SH-4
+ * instructions per entry instead of ~5) */
 static __attribute__((optimize("no-tree-loop-distribute-patterns"))) void us_add_at(int i, int k) {   /* k = us_le(ub0[i]) */
     uint16_t *p = &us[nus];
+    _Pragma("GCC unroll 4")
     for (int j = nus - k; j > 0; j--, p--) p[0] = p[-1];
     us[k] = (uint16_t)i; nus++; us_gen++;
     uu[i / 32] |= 1u << (i % 32);
@@ -27,6 +29,7 @@ static __attribute__((optimize("no-tree-loop-distribute-patterns"))) void us_del
     const int k = us_le(ub0[i]) - 1;           /* us[k] == i: ub0 is unique among live uploads */
     if (k < 0 || us[k] != i) return;
     uint16_t *p = &us[k];
+    _Pragma("GCC unroll 4")
     for (int j = nus - k - 1; j > 0; j--, p++) p[0] = p[1];
     nus--; us_gen++;
     uu[i / 32] &= ~(1u << (i % 32));
@@ -60,6 +63,7 @@ static __attribute__((optimize("no-tree-loop-distribute-patterns"))) void us_run
     us[k0] = (uint16_t)i; us_gen++;
     if (n > 1) {
         uint16_t *p = &us[k0 + 1];
+        _Pragma("GCC unroll 4")
         for (int j = nus - (k0 + n); j > 0; j--, p++) p[0] = p[n - 1];
         nus -= n - 1;
     }

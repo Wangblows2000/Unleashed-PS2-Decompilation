@@ -4,7 +4,8 @@
 # restart), fetch finished ones (no PNGs / wav) into build-sweep/runs/BUILD/. Polls every 5 min (Deck sshd penalises
 # fast retries). Before the first run: pads + sweep_check.py + bench.py in TREE's build-deck-run/sweep/ and a pinned
 # copy of the build (build-deck-run/sweep/BUILD/{gdi,unleashed.elf}) on the Deck, so a rebuild cannot change it mid-run.
-# --prep does that (pads from sweep_pad.py, 3600 play fields per stage; copy of TREE's Deck build/) and exits.
+# --prep does that (pads from sweep_pad.py, play fields from the chain line's third column, default 3600; copy of
+# TREE's Deck build/) and exits.
 # Log lines: SUBMIT / DONE / ALL DONE / MISSING_INPUTS.
 prep=; [ "$1" = --prep ] && { prep=1; shift; }
 B=${1:?BUILD}; T=$(cd "${2:?TREE}" && pwd); shift 2; D=$T/ports/dreamcast
@@ -13,8 +14,8 @@ SSH='ssh -o ConnectTimeout=120'; mkdir -p $W
 CH=${*:-$(awk '!/^#/ {print $1}' $WS/tests/stage/sweep_chains.txt)}
 if [ -n "$prep" ]; then
   P=$WS/build-sweep/pads/deck; mkdir -p $P
-  for c in $CH; do u=$(awk -v c=$c '$1 == c {print $2}' $WS/tests/stage/sweep_chains.txt)
-    python3 $WS/tests/stage/sweep_pad.py "$u" --play-fields 3600 -o $P/$c.pad || exit 2; done
+  for c in $CH; do read u pf < <(awk -v c=$c '$1 == c {print $2, ($3 ? $3 : 3600)}' $WS/tests/stage/sweep_chains.txt)
+    python3 $WS/tests/stage/sweep_pad.py "$u" --play-fields $pf -o $P/$c.pad || exit 2; done
   cp $WS/tests/stage/sweep_check.py $WS/tests/stage/bench.py $P/
   timeout 200 $SSH dcdeck "mkdir -p $D/$G" && timeout 600 rsync -a -e "$SSH" $P/ dcdeck:$D/build-deck-run/sweep/ && \
   timeout 900 $SSH dcdeck "cd $D && [ -f .deck-jobs/$B.rc ] && [ \$(cat .deck-jobs/$B.rc) = 0 ] && { [ -f $G/gdi/disc.gdi ] || { cp -a build/gdi build/unleashed.elf $G/ && cmp build/gdi/track03.bin $G/gdi/track03.bin; }; }" && \

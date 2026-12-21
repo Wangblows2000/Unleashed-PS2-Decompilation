@@ -3,7 +3,7 @@
 # (UNITS = sweep_pad.py unit list, or a chain letter from sweep_chains.txt) -> build-sweep/runs/BUILD/<name>/ + .check;
 # one line appended to build-sweep/runs/BUILD/done.txt. run_script.py caps the emulator (memguard, emulator slots); ionice -c3.
 W=$(cd "$(dirname "$0")/../.." && pwd); B=${1:?BUILD}; U=${2:?UNITS}; PLAY=${3:-3600}
-c=$(awk -v c="$U" '$1 == c {print $2}' $W/tests/stage/sweep_chains.txt); [ -n "$c" ] && U=$c
+read c pf < <(awk -v c="$U" '$1 == c {print $2, $3}' $W/tests/stage/sweep_chains.txt); [ -n "$c" ] && U=$c && PLAY=${3:-${pf:-3600}}
 n=$(echo "$U" | tr ":," "__" | cut -c1-40); cd $W || exit 2
 mkdir -p build-sweep/pads build-sweep/runs/$B
 python3 tests/stage/sweep_pad.py "$U" --play-fields $PLAY -o build-sweep/pads/$n.pad || exit 2
