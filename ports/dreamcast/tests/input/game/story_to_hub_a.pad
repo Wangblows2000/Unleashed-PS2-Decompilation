@@ -1,0 +1,385 @@
+# Story from a save to the hub, input variant A (story_to_hub.pad = variant B): A tapped every 1.5 s, boost (X) held
+# only in every other 2400-field block, the stick cycling forward / forward-left / forward / forward-right every 600
+# fields. Soft segments; ends when the town (6) or world map (14) is reached. docs/STORY_PATH.md.
+#   python3 tools/input/run_script.py tests/input/game/story_to_hub_a.pad GDI --system build-story/vmu_X --out build-story/run_huba --wall 14400 --png-every 1200
+include common/boot_load_data1.pad
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick -60 -110
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick 60 -110
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+hold X
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick -60 -110
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick 60 -110
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+release X
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick -60 -110
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick 60 -110
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+png huba_seg011
+hold X
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick -60 -110
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick 60 -110
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+release X
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick -60 -110
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick 60 -110
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+hold X
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick -60 -110
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick 60 -110
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+png huba_seg023
+release X
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick -60 -110
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick 60 -110
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+hold X
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick -60 -110
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick 60 -110
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+release X
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick -60 -110
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick 60 -110
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+png huba_seg035
+hold X
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick -60 -110
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick 60 -110
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+release X
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick -60 -110
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick 60 -110
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+hold X
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick -60 -110
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick 60 -110
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+png huba_seg047
+release X
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick -60 -110
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick 60 -110
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+hold X
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick -60 -110
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick 60 -110
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+release X
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick -60 -110
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick 60 -110
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+png huba_seg059
+hold X
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick -60 -110
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick 60 -110
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+release X
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick -60 -110
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick 60 -110
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+hold X
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick -60 -110
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick 60 -110
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+png huba_seg071
+release X
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick -60 -110
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick 60 -110
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+hold X
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick -60 -110
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick 60 -110
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+release X
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick -60 -110
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick 60 -110
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+png huba_seg083
+hold X
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick -60 -110
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick 60 -110
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+release X
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick -60 -110
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick 60 -110
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+hold X
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick -60 -110
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick 60 -110
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+png huba_seg095
+release X
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick -60 -110
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick 60 -110
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+hold X
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick -60 -110
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick 60 -110
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+release X
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick -60 -110
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick 60 -110
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+png huba_seg107
+hold X
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick -60 -110
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick 60 -110
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+release X
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick -60 -110
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick 60 -110
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+hold X
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick -60 -110
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick 60 -110
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+png huba_seg119
+release X
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick -60 -110
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick 60 -110
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+hold X
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick -60 -110
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick 60 -110
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+release X
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick -60 -110
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick 60 -110
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+png huba_seg131
+hold X
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick -60 -110
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick 60 -110
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+release X
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick -60 -110
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick 60 -110
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+hold X
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick -60 -110
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick 60 -110
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+png huba_seg143
+release X
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick -60 -110
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick 60 -110
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+hold X
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick -60 -110
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick 60 -110
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+release X
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick -60 -110
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick 60 -110
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+png huba_seg155
+hold X
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick -60 -110
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick 0 -128
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+stick 60 -110
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 600 soft
+release
+wait_mode adventure|world 60
+mark story: hub reached (town 6 / world 14)
+wait 1200
+png hub_a
+wait 2400
+png hub_b
+end
