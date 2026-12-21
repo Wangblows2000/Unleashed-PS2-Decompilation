@@ -208,6 +208,9 @@ int main(int argc, char **argv) {
     { extern unsigned dc_vu1_sdchk[2] __attribute__((weak));       /* sd.mk SDCHK (default): the P / L matcher, asm vs C */
       if (dc_vu1_sdchk) printf("SDVIEW: matcher asm vs C %u compared, %u differing\n", dc_vu1_sdchk[0], dc_vu1_sdchk[1]); }
     dc_vu1_report();                /* VU1 / VU1SD counter lines before the done line (the shape P memo's hits) */
+    { extern uint32_t dc_nc_skipchk[4] __attribute__((weak));   /* sd.mk sdviewchk: the cull's skip state vs the kernels' */
+      if (&dc_nc_skipchk) printf("SDVIEW: skip check %lu batches compared, %lu differing (%lu words)\n", (unsigned long)dc_nc_skipchk[0],
+                                 (unsigned long)dc_nc_skipchk[1], (unsigned long)dc_nc_skipchk[2]); }
     printf("SDVIEW: output hash %08lx (assembly path: GIF, registers, VU memory, TA; equal across builds = same output)\n",
            (unsigned long)oh);
     printf("SDVIEW: done meshes %u vertices %lu | ns/v off %lu C %lu asm %lu | mismatches asm-C %lu sd-off %lu\n",

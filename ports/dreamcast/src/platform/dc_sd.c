@@ -931,6 +931,7 @@ void dc_sd_report(void) {
            " declined %lu\n", (unsigned long)s->s_taken, (unsigned long)s->s_verts, (unsigned long)s->s_declined,
            (unsigned long)s->l_taken, (unsigned long)s->l_verts, (unsigned long)s->l_declined, (unsigned long)s->v_taken,
            (unsigned long)s->v_verts, (unsigned long)s->v_declined);
-    printf("VU1SD: compact packets %lu (%lu v) | all-behind by sphere %lu\n", (unsigned long)s->iv, (unsigned long)s->iv_verts, (unsigned long)s->b_sphere);
+    printf("VU1SD: compact packets %lu (%lu v) | all-behind by sphere %lu | small (< %g px) %lu\n", (unsigned long)s->iv,
+           (unsigned long)s->iv_verts, (unsigned long)s->b_sphere, (double)SD_SMALL_PX, (unsigned long)s->b_small);
 }
 #endif

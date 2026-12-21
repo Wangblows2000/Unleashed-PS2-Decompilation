@@ -36,6 +36,7 @@
 #include "dc_vu1.h"
 #include "dc_vu1_rt.h"
 #include "dc_sd.h"
+#include "dc_nnmesh.h"
 #include "../pvr/dc_stats.h"
 
 #ifndef DC_VU1_NATIVE
@@ -283,6 +284,140 @@ static void nc_tail_run(dc_vu1_t *v) {
     const float F = nct.fq ? vmin(vmax0(nct.fa + nct.fb * nct.q), 255.0f) : nct.F;      /* the fused batch leaves the clamp to here */
     nc_tail(v, nct.t16, nct.n, (int)nct.fl, nct.q, nct.X, nct.Y, nct.Z, F, nct.S, nct.T);
 }
+
+/* Screen-size cull (dc_sd.h SD_SMALL_PX): a prelit no-clip batch from the nnmesh table (hook C: dc_sd_bound.t, its
+ * sphere) that projects within SD_SMALL_PX GS pixels of its centre is not drawn.  VF1-4 = viewport * MVP, x = c0 / c3:
+ * |x(P) - x(S)| = |(L0 - x(S) L3) . (P - S)| / c3(P) <= r |L0 - x(S) L3| / wmin, wmin = c3(S) - r |L3|_1 > 0 (every
+ * vertex in front; the same for y).  The batch then leaves what the compact path leaves (header, tag and input in VU
+ * memory, the tag at TOP+112 with the last vertex's GIF words), the registers by the same tail (nct), and the TA a
+ * dropped packet (dc_vu1n_ta_drop: strip history and GS registers from the last two vertices); the two vertices by
+ * the loop's operations (nc_small_calc).  DC_NC_SKIPCHK (tests/vu1/sd.mk sdviewchk): no cull; every compact or fused
+ * batch's skip state is computed and compared with the kernel's (dc_nc_skipchk: batches, differing, words). */
+extern void dc_vu1n_ta_drop(const uint32_t *tag, const uint32_t *r2, uint32_t n) __attribute__((weak));
+static const dc_sd_bound_t nc_nobound;
+AI const dc_nnmesh_pk_t *nc_bound(const float **grid) {     /* the batch's table entry (dc_vu1.c's dc_sd_bound if linked) */
+    const dc_sd_bound_t *const bp = (const dc_sd_bound_t *)dc_weak_or((uintptr_t)&dc_sd_bound, (uintptr_t)&nc_nobound);
+    *grid = bp->grid;
+    return bp->t;
+}
+static __attribute__((noinline, unused)) int nc_small(const dc_nnmesh_pk_t *t, const float *grid) {   /* nk current */
+    float S[4];
+    dc_nnmesh_sphere(S, t, grid);
+    const float *const K = nk.K, r = S[3];
+    const float c0 = ((K[0] * S[0] + K[1] * S[1]) + K[2] * S[2]) + K[3];
+    const float c1 = ((K[4] * S[0] + K[5] * S[1]) + K[6] * S[2]) + K[7];
+    const float c3 = ((K[12] * S[0] + K[13] * S[1]) + K[14] * S[2]) + K[15];
+    const float wmin = c3 - r * (fabsf(K[12]) + fabsf(K[13]) + fabsf(K[14])) * 1.0001f - fabsf(c3) * 0x1p-16f;
+    if (!(wmin > 0.0f)) return 0;                                 /* (r Inf: -Inf; NaN: no) */
+    /* times c3 (> wmin > 0), no division: c3 (L0 - x(S) L3) = c3 L0 - c0 L3 */
+    const float ax = K[0] * c3 - c0 * K[12], ay = K[1] * c3 - c0 * K[13], az = K[2] * c3 - c0 * K[14];
+    const float bx = K[4] * c3 - c1 * K[12], by = K[5] * c3 - c1 * K[13], bz = K[6] * c3 - c1 * K[14];
+    const float ex = (ax * ax + ay * ay) + az * az, ey = (bx * bx + by * by) + bz * bz, e = ex > ey ? ex : ey;
+    const float lim = SD_SMALL_PX * wmin * c3;
+    return (r * r) * e * 1.0201f < lim * lim;
+}
+typedef struct { float q, X, Y, Z, F, S, T; uint32_t r2[16] __attribute__((aligned(8))); } nc_sk_t;
+/* the last two vertices of a prelit batch whose input is at in (VU memory layout), as nc_batch's loop computes them */
+static __attribute__((noinline)) void nc_small_calc(nc_sk_t *s, const dc_vq_t *in, const uint32_t n, const int fl) {
+    const float fa = nk.fa, fb = nk.fb;
+    for (uint32_t j = 0; j < 2; j++) {
+        const dc_vq_t *const p = in + 3 * (n - 2 + j);
+        const float x = p[0].f[0], y = p[0].f[1], z = p[0].f[2];
+        const float *k = nk.K;
+        const float c0 = l3t(&k, x, y, z), c1 = l3t(&k, x, y, z), c2 = l3t(&k, x, y, z), c3 = l3t(&k, x, y, z);
+        const float q = rcpb(c3);
+        const uint32_t fi = ftoi4f(fa + fb * q);
+        const float X = c0 * q, Y = c1 * q, Z = c2 * q;
+        float S, T;
+        if (fl & NC_ITOF_UV) { S = itof12u(p[2].u[0]); T = itof12u(p[2].u[1]); }
+        else { S = p[2].f[0]; T = p[2].f[1]; }
+        S = S * q; T = T * q;
+        uint32_t *const e = s->r2 + 8 * j;
+        e[DC_IV_X] = vu_f2u(vu_ftoi(X, 16.0f)); e[DC_IV_Y] = vu_f2u(vu_ftoi(Y, 16.0f)); e[DC_IV_S] = vu_f2u(S);
+        e[DC_IV_T] = vu_f2u(T); e[DC_IV_Q] = vu_f2u(q); e[DC_IV_Z] = vu_f2u(vu_ftoi(Z, 16.0f));
+        e[DC_IV_C] = p[1].u[0] | p[1].u[1] << 8 | p[1].u[2] << 16 | p[1].u[3] << 24; e[DC_IV_F] = fi;
+        s->q = q; s->X = X; s->Y = Y; s->Z = Z; s->S = S; s->T = T;
+    }
+    s->F = vmin(vmax0(fa + fb * s->q), 255.0f);
+}
+/* the input as the UNPACKs write it (dc_sd.c sd_gather_f, shape P: V3-32 position, V4-8 USN colour, uv V2-16 signed
+ * (itof) or V2-32) */
+static __attribute__((noinline)) void nc_small_gather(dc_vq_t *d, const dc_sd_batch_t *b, const int fl) {
+    typedef int16_t __attribute__((may_alias)) s16a;
+    const uint32_t n = b->n, *const ps = b->pos, *const us = b->uv;
+    const uint8_t *const cu = (const uint8_t *)b->col;
+    const s16a *const uh = (const s16a *)b->uv;
+    for (uint32_t i = 0; i < n; i++, d += 3) {
+        d[0].u[0] = ps[3 * i]; d[0].u[1] = ps[3 * i + 1]; d[0].u[2] = ps[3 * i + 2]; d[0].u[3] = 0;
+        d[1].u[0] = cu[4 * i]; d[1].u[1] = cu[4 * i + 1]; d[1].u[2] = cu[4 * i + 2]; d[1].u[3] = cu[4 * i + 3];
+        if (fl & NC_ITOF_UV) { d[2].u[0] = (uint32_t)(int32_t)uh[2 * i]; d[2].u[1] = (uint32_t)(int32_t)uh[2 * i + 1]; }
+        else { d[2].u[0] = us[2 * i]; d[2].u[1] = us[2 * i + 1]; }
+        d[2].u[2] = 0; d[2].u[3] = 0;
+    }
+}
+/* the batch not drawn (the caller: TA path on, compact tag, no cached constant under the packet, input in VU memory) */
+static __attribute__((noinline, unused)) void nc_small_skip(dc_vu1_t *v, const uint32_t t16, const uint32_t n, const int fl, const int lazy) {
+    dc_vq_t *const m = v->mem;
+    const uint32_t top = t16 & 0x3FF;
+    nc_sk_t s;
+    cpq(&m[top + 112], &m[top + 1]);
+    nc_small_calc(&s, &m[top + 2], n, fl);
+    dc_vu1_iv_gif(&m[top + 110 + 3 * n], s.r2 + 8, nk.w27);
+    dc_vu1n_ta_drop(m[top + 112].u, s.r2, n);
+    if (lazy) {
+        nct.t16 = t16; nct.n = n; nct.fl = (uint32_t)fl; nct.q = s.q; nct.X = s.X; nct.Y = s.Y; nct.Z = s.Z; nct.F = s.F;
+        nct.S = s.S; nct.T = s.T; nct.fq = 0;
+        dc_vu1_tail = nc_tail_run;
+    } else {
+        dc_vu1_tail = 0;
+        nc_tail(v, t16, n, fl, s.q, s.X, s.Y, s.Z, s.F, s.S, s.T);
+    }
+    DC_STAT(dc_sd_stats.b_small++);
+}
+#if defined(DC_VU_SH4) && !defined(DC_NC_SKIPCHK)
+/* dc_vu1n_sd_ncf's batch (its checks passed: entry, size, strip tag NLOOP n, no cached constant under the packet) */
+static __attribute__((noinline)) int ncf_small(dc_vu1_t *v, const dc_sd_batch_t *sb, const dc_nnmesh_pk_t *bt, const float *grid) {
+    const int fl = NC_PRELIT | NC_ITOF_UV;
+    nk_get(v, fl);
+    if (!((dc_vu1n_ta_drop != NULL) & (dc_vu1n_ta_iv_on != NULL)) || !nc_small(bt, grid) || !dc_vu1n_ta_iv_on()) return 0;
+    const uint32_t t16 = v->tops & 0xFFFF, top = t16 & 0x3FF, n = sb->n;
+    const uint32_t *const h = sb->hdr, *const t = sb->tag;
+    uint32_t *const d = v->mem[top].u;
+    d[0] = h[0]; d[1] = h[1]; d[2] = h[2]; d[3] = h[3]; d[4] = t[0]; d[5] = t[1]; d[6] = t[2]; d[7] = t[3];
+    nc_small_gather(&v->mem[top + 2], sb, fl);
+    nc_small_skip(v, t16, n, fl, 1);
+    v->tpc = 93;
+    return 1;
+}
+#endif
+#ifdef DC_NC_SKIPCHK
+uint32_t dc_nc_skipchk[4];                                        /* batches compared, differing, words differing, - */
+static nc_sk_t nck;
+static dc_vq_t nck_in[3 * NC_MAX + 2] __attribute__((aligned(32)));
+static void nck_word(uint32_t a, uint32_t b, uint32_t *bad) { if (a != b) { (*bad)++; dc_nc_skipchk[2]++; } }
+/* before the kernel: the skip's input and state (sb: gathered from the streams, else VU memory) */
+static void nck_pre(const dc_vu1_t *v, const dc_sd_batch_t *sb, const uint32_t top, const uint32_t n, const int fl) {
+    if (sb) nc_small_gather(nck_in, sb, fl);
+    else memcpy(nck_in, &v->mem[top + 2], sizeof(dc_vq_t) * 3 * n);
+    nc_small_calc(&nck, nck_in, n, fl);
+}
+/* after it: q X Y Z S T (F from q), the input in VU memory, the last vertex's GIF words, the records (iv: compact) */
+static void nck_post(const dc_vu1_t *v, const uint32_t top, const uint32_t n, const float *r6, const uint32_t *iv) {
+    uint32_t bad = 0;
+    const uint32_t *const a = (const uint32_t *)r6, *const b = (const uint32_t *)&nck.q;
+    nck_word(a[0], b[0], &bad);                                   /* q */
+    for (int j = 1; j < 4; j++) nck_word(a[j], b[j], &bad);       /* X Y Z */
+    nck_word(a[4], vu_f2u(nck.S), &bad); nck_word(a[5], vu_f2u(nck.T), &bad);
+    const uint32_t *const mi = (const uint32_t *)&v->mem[top + 2], *const ni = (const uint32_t *)nck_in;
+    for (uint32_t i = 0; i < 12 * n; i++) nck_word(mi[i], ni[i], &bad);
+    dc_vq_t g[3];
+    dc_vu1_iv_gif(g, nck.r2 + 8, nk.w27);
+    const uint32_t *const mg = (const uint32_t *)&v->mem[top + 110 + 3 * n], *const gg = (const uint32_t *)g;
+    for (int i = 0; i < 12; i++) nck_word(mg[i], gg[i], &bad);
+    if (iv) for (int i = 0; i < 16; i++) nck_word(iv[8 * (n - 2) + i], nck.r2[i], &bad);
+    dc_nc_skipchk[0]++; dc_nc_skipchk[1] += bad != 0;
+}
+#endif
 #if defined(DC_VU_SH4)
 /* dc_sd_sh4.c (tests/vu1/sd_sh4.s SD_NC): the prelit no-clip loop on the batch's VIF streams (sb: dc_sd.c shape P,
  * V4-8 USN colour; PI: V2-16 signed uv + ITOF12, P: V2-32), writing the input to VU memory as the UNPACKs do and the
@@ -322,6 +457,20 @@ AI int nc_batch(dc_vu1_t *v, const uint32_t pc, const uint32_t cont, const int f
                          & !kc_hit(top + 112, top + 112 + 3 * n) & (dc_vu1n_ta_iv != NULL) & (dc_vu1n_ta_iv_on != NULL)
                          & (dc_vu1n_xgkick != NULL);    /* ORed: one branch before the query */
     uint32_t *const iv = ivc && dc_vu1n_ta_iv_on() ? ivb : NULL;
+#ifndef DC_NC_SKIPCHK
+    if (iv && (fl & NC_PRELIT)) {                                 /* the screen-size cull (above) */
+        const float *grid;
+        const dc_nnmesh_pk_t *const bt = nc_bound(&grid);
+        if (bt && dc_vu1n_ta_drop && nc_small(bt, grid)) {
+            if (sb) nc_small_gather(&m[top + 2], sb, fl);
+            nc_small_skip(v, t16, n, fl, sb != NULL);
+            v->tpc = cont;
+            return -1;
+        }
+    }
+#else
+    if (iv && (fl & NC_PRELIT)) nck_pre(v, sb, top, n, fl);
+#endif
     float q = 0.0f, X = 0.0f, Y = 0.0f, Z = 0.0f, F = 0.0f, S = 0.0f, T = 0.0f;
 #if defined(DC_VU_SH4)
     if (sb) {
@@ -370,6 +519,9 @@ AI int nc_batch(dc_vu1_t *v, const uint32_t pc, const uint32_t cont, const int f
         }
     } else if (dc_vu1n_kick && (m[top + 112].u[0] & 0x7FFF) == n) dc_vu1n_kick(v, top + 112, n);
     else dc_vu1_xgkick(v, top + 112);
+#ifdef DC_NC_SKIPCHK
+    if (iv && (fl & NC_PRELIT)) { const float r6[6] = { q, X, Y, Z, S, T }; nck_post(v, top, n, r6, iv); }
+#endif
     dc_vu1_kgen += (uint32_t)kc_hit(top + 112, top + 112 + 3 * n);
     /* registers: lazily (nc_tail_run), nothing here reads them; TPC now (the next MSCNT's entry) */
     if (sb) {
@@ -482,6 +634,13 @@ int dc_vu1n_sd_ncf(dc_vu1_t *v, const dc_sd_batch_t *sb) {
     __asm__("" : "+r"(bad));
     bad |= (uint32_t)kc_hit(top + 112, top + 112 + 3 * n);
     __asm__("" : "+r"(bad));
+#ifndef DC_NC_SKIPCHK
+    {   /* the screen-size cull (above): a table batch (its sphere) passing the checks */
+        const float *grid;
+        const dc_nnmesh_pk_t *const bt = nc_bound(&grid);
+        if (bt && !bad && ncf_small(v, sb, bt, grid)) return -1;
+    }
+#endif
     /* the same branch covers nk and the frame's constants (k's conversion constants are a function of dc_vu1n_fb_gen,
      * joined or not: every open of a batch counts it) and dc_vu1n_fuse_begin's usual answer (dc_vu1.h dc_vu1n_fzc_miss;
      * the native.c objects are in every link with this file; gs_pvr_vu_fgen is read through dc_weak_or) */
@@ -507,6 +666,9 @@ int dc_vu1n_sd_ncf(dc_vu1_t *v, const dc_sd_batch_t *sb) {
         g[0] = t0; g[1] = t1; g[2] = t2; g[3] = t3;
     }
     k->ndraw = n - 2;
+#ifdef DC_NC_SKIPCHK
+    nck_pre(v, sb, top, n, fl);
+#endif
     dc_sd_ncf_t *const ap = &ncf;
     ap->pos = sb->pos; ap->uv = sb->uv; ap->d = d; ap->n = n; ap->col = sb->col; ap->in = &m[top + 2];
     ap->g = m[top + 110 + 3 * n].u;
@@ -527,6 +689,9 @@ int dc_vu1n_sd_ncf(dc_vu1_t *v, const dc_sd_batch_t *sb) {
     nct.fq = 1;
     dc_vu1_tail = nc_tail_run;
     v->tpc = 93;
+#ifdef DC_NC_SKIPCHK
+    nck_post(v, top, n, &a.q, NULL);
+#endif
     DC_STAT(dc_sd_stats.v_taken++); DC_STAT(dc_sd_stats.v_verts += n); DC_STAT(dc_sd_stats.iv++); DC_STAT(dc_sd_stats.iv_verts += n);   /* as sd_nc's compact */
 #ifdef DC_SD_TEST
     if (&dc_sd_iv_hook && dc_sd_iv_hook) dc_sd_iv_hook(top + 113, top + 110 + 3 * n);   /* tests' hook */
