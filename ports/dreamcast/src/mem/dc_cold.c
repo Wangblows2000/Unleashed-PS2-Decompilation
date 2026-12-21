@@ -276,11 +276,12 @@ static void l2_count(void) { if (l2_nv < l2_nv_min) l2_nv_min = l2_nv; if (l2_nv
  * Once the stage list is pinned (PH_LEND) they join the compressed ANON store as VRAM zframes (src/mem/dc_vmem.c dc_vm_zr_lend; texture
  * pressure never takes them: the head block is not texture VRAM) and RAM zframes move into them (dc_vm_zr_migrate), so
  * their pool frames go back to ANON. Out of play they come back when the store has room (dc_vm_zr_reclaim, no compress:
- * a pause does not force a storm): before the unpin the pinned frame is copied back into the slot, later the slot stays
- * empty and l2_victim refiles the page there when its frame is taken. A lent page (l2_of 0) that faults after the unpin
- * pages in from a victim slot or the disc, as any page outside L2. l2_lent changes with IRQs masked, with l2_of /
+ * a pause does not force a storm). A lent page stays pinned (held_pg) until its slot is back and its frame copied into
+ * it, so a head page always has a copy (was: unpinned at play end with 11-14 slots still lent, and an evicted page with
+ * no victim slot came back from the disc; docs/MEMORY_FIT.md 20.5). l2_lent changes with IRQs masked, with l2_of /
  * l2_page, so l2_victim never files into a lent slot; l2s[] keeps every head address (dc_cold_l2_grow tests l2s[0]). */
 static uint32_t l2_lent, lend_pg;            /* head slots lent (bit = slot = page); head pages the stage list pinned */
+static uint32_t held_pg;                     /* out of play: pinned head pages whose slot is still lent (play_watch) */
 static void l2_lend(void) {
     unsigned n = 0;
     for (uint32_t p = 0; p < l2_head && p < 32; p++) {
@@ -823,15 +824,28 @@ static void play_watch(void) {
     if (mp && ok) ms = game_word(mp + 0x1C, &ok);
     if (m != MODE_ACTION || !ok || ms != MS_PLAY) {           /* not in gameplay: release the core */
         if (m && m != MODE_ACTION) other = 1;
-        if (l2_lent) l2_reclaim(core_pinned != 0);           /* before the unpins: a pinned frame is resident */
+        /* A pinned head page whose slot the compressed store still holds (lend_pg & l2_lent) stays pinned: its frame is
+         * its only copy (lap4519dr: 11-14 of 12-18 lent slots still held at play end, 407 later disc page-ins of head
+         * pages; docs/MEMORY_FIT.md 20.5). l2_reclaim copies it back into its slot when the store has room (this
+         * tick or a later one), then the pin goes. */
+        if (l2_lent) l2_reclaim(core_pinned != 0 || held_pg != 0);   /* before the unpins: a pinned frame is resident */
+        uint32_t keep = lend_pg & l2_lent;
         if (core_pinned) {
-            dc_vm_pin(d0, e - d0, 0);
+            for (uint32_t va = d0; va < e; va += DC_VM_FRAME) {
+                uint32_t p = (va - cold_lo) / DC_VM_FRAME;
+                if (!(p < 32 && (keep >> p & 1u))) dc_vm_pin(va, 1, 0);
+            }
             for (uint32_t k = 0; k < core_pages; k++) if (pg[k] < d0 || pg[k] >= e) dc_vm_pin(pg[k], 1, 0);   /* overlay hot pages */
         }
+        for (uint32_t back = held_pg & ~keep, p = 0; back; p++, back >>= 1)   /* held since an earlier tick, slot back now */
+            if (back & 1u) dc_vm_pin(cold_lo + p * DC_VM_FRAME, 1, 0);
+        if (keep != held_pg && !core_pinned) printf("cold: l2 held pins %u (slots back: unpinned %u)\n", (unsigned)__builtin_popcount(keep),
+                                                    (unsigned)__builtin_popcount(held_pg & ~keep));
+        held_pg = keep;
         for (uint32_t k = 0; k < ph_n; k++) dc_vm_pin(ph_va[k], 1, 0);   /* play_hot pins */
         ph_n = 0;
-        if (active) { pl_flush(); play_pages(); printf("cold: play end\n"); }   /* tests/mem/faultphase.py: stage play spans */
-        core_pinned = 0; active = 0; play_on = 0; lend_pg = 0; lend_tick = 0;
+        if (active) { pl_flush(); play_pages(); printf("cold: play end (%u pinned head pages held: slots still lent)\n", (unsigned)__builtin_popcount(keep)); }   /* tests/mem/faultphase.py: stage play spans */
+        core_pinned = 0; active = 0; play_on = 0; lend_pg = keep; lend_tick = 0;
         return;
     }
     if (!other) return;
@@ -857,7 +871,11 @@ static void play_watch(void) {
         }
     }
     while (next < core_pages && tries < 64) {                /* copy in (L2 head) and pin, one page at a time */
-        uint32_t va = pg[next];
+        uint32_t va = pg[next], hp = va - cold_lo < l2_head * DC_VM_FRAME && l2_head <= 32 ? (va - cold_lo) / DC_VM_FRAME : 32;
+        if (hp < 32 && (held_pg >> hp & 1u)) {                /* still pinned since the last play end (slot lent): no unpin gap */
+            held_pg &= ~(1u << hp); lend_pg |= 1u << hp; core_pinned++; next++;
+            continue;
+        }
         (void)*(volatile uint32_t *)(uintptr_t)va;
         tries++;
         if (dc_vm_pin(va, 1, 1)) {
