@@ -1,0 +1,103 @@
+# 33 ms on a real Dreamcast: plan (2026-12-21)
+
+**Goal:** every stage runs at 30 fps on a stock, real Dreamcast with clean audio. That means at most 33.3 ms per game update, with frame skip off.
+
+**Where we are:** the console disc cc29e8dd reaches the tutorial stage. There it runs at about 1 fps, then hangs after GO!.
+
+## Ground truth is the console, not Flycast
+
+Flycast misses five hardware costs:
+- **GD-ROM latency.** With `reicast_hle_bios`, reads finish instantly. A real random read takes about 80-250 ms.
+- **SH-4 caches.** Flycast charges nothing for misses in the 8 KB instruction cache or the 16 KB operand cache. Our translated code is 2.35x larger than the original and thrashes the instruction cache.
+- **PVR render time.** The host GPU renders for free.
+- **Interrupt timing.** Real interrupts are level re-asserted and arrive at hardware times.
+- **G2 bus FIFO stalls.**
+
+Flycast milliseconds are therefore good only for regression checks and for relative CPU-only changes. No long Flycast benchmarks.
+
+## How we measure
+
+1. **Perf line on every dev disc** (branch hw-diag). It shows:
+   - milliseconds per update, average and worst;
+   - updates per second;
+   - milliseconds per second spent waiting on PVR render, disc, AICA/G2 and code page-ins.
+
+   One photo gives the hardware breakdown for one scene.
+2. **On-console bench disc** (hw-bench). The disc replays scripted input from tests/input pads, compiled in at build time. It sweeps act 1 of every stage: load, countdown, about 30 s forward or boost. It ends on a summary table:
+   - per stage: average and worst ms, the wait breakdown, and the load time.
+   - One user boot and one photo give the numbers for all stages.
+3. **Honest Flycast** (hw-disc). Add a GD-ROM seek, rotation and transfer model to the ~/src/flycast fork and make it the default. Calibrate each wait class against console photos. Add a PVR render-time model only if the console shows render waits dominate.
+
+## Budget per update on hardware (33.3 ms)
+
+| Part | Budget |
+|---|---|
+| CPU game update (logic, Havok, animation, VU1 replacement) | ≤ 20 ms |
+| Render submit (TA lists) | ≤ 6 ms. The PVR renders frame N while the CPU builds N+1, so the PVR has up to ~30 ms. |
+| Disc in the stage loop | 0. The only exception is the ADX music stream, read ahead in large sequential chunks. |
+| Audio on the SH-4 | ≤ 1 ms. AICA does the decoding. |
+
+## Levers, ordered by expected hardware gain per cost
+
+**L1. Take the disc out of the stage loop** (hw-disc).
+- At stage entry, preload the stage's working set of cold code and data.
+- Keep the page store in RAM, VRAM and AICA RAM (2 MB over G2), never on GD-ROM.
+- Expected: about 1 fps becomes CPU-bound.
+
+**L2. Hardware correctness bugs that cost time or hang the game.**
+- SH-4 cache coherency (hw-cache):
+  - write back the operand cache before any DMA reads RAM;
+  - invalidate after GD-ROM or G2 writes to RAM;
+  - invalidate the instruction cache after a code page-in or overlay load.
+- Interrupt acknowledgement and re-assertion storms; lost wakeups (hw-hang).
+- PVR object-pointer and vertex-buffer overflow, and invalid vertices (hw-pvr).
+
+**L3. Cache-aware CPU work.** Flycast can't show these gains; the console measures them.
+- **Instruction cache:**
+  - lay out hot code contiguously in profile order (the hot/cold split exists);
+  - use -Os on warm code;
+  - rewrite the top translated functions natively (PERF_RESCUE rules).
+- **Operand cache:**
+  - `pref` in vertex, VU1 and copy loops;
+  - store queues for bulk copies to VRAM and the TA;
+  - align hot structures to 32 bytes;
+  - consider OCRAM scratch for the VU1-replacement working set.
+- **FPU:** `fipr`, `ftrv`, `fsrra` and `fsca` (SH4ZAM) in all transforms; single precision only.
+
+**L4. PVR rendering on hardware** (sized from the render wait on the perf line).
+- Cut translucent overdraw: presort, fewer layers, punch-through where alpha is binary.
+- Generate mipmaps and VQ at build time, for texture-cache hits and bandwidth.
+- Tune object-pointer-buffer sizes.
+- Set a polygon and draw-distance budget per stage class. It must be a broad rule, not a per-level patch.
+
+**L5. Audio on hardware.**
+- Stream AICA-native ADPCM, with no SH-4 decode.
+- Upload over G2 DMA in quiet windows.
+- Keep the sound-effect banks resident in AICA RAM.
+- Watch the G2 FIFO waits on the perf line.
+
+**L6. Frame pipeline.**
+- Overlap CPU work on frame N+1 with the PVR rendering frame N.
+- Lock to 30 Hz at the vblank.
+- A render-done wait above 0 means the PVR is the bottleneck, so go to L4.
+
+## Process rules (time and tokens)
+
+- **Builds and runs:** all on the Steam Deck (tools/deck/deck.sh). The laptop only does light work.
+- **Per-build check:** boot to the tutorial (vis_chip_tut.pad) plus one short stage segment, on the Deck, for regressions only.
+- **Console discs:**
+  - one risk class per disc: interrupt, DMA and wait changes ship alone;
+  - asset and cache-maintenance fixes can stack;
+  - each disc goes to a Deck Desktop folder named by its content.
+- **Agents:**
+  - Sonnet for builds, measurements and mechanical work;
+  - Opus at high effort only for the hard root causes (cache coherency, interrupts and hangs, paging architecture, PVR hardware behaviour);
+  - every fix to interrupt, DMA or wait code is reviewed adversarially before it ships.
+- **Fix rule:** no timeouts or watchdogs that change behaviour (429b3eca broke the console boot). Fixes go to the root cause, broadly, per bug class.
+
+## Milestones (console numbers)
+
+- **M1:** no hang from boot through the story start, the tutorial and the first stage. The UI is sharp.
+- **M2:** the disc wait is 0 in stages, and every stage is at or under 100 ms per update.
+- **M3:** every stage is at or under 50 ms per update.
+- **M4:** every stage is at or under 33.3 ms per update, with clean audio.
