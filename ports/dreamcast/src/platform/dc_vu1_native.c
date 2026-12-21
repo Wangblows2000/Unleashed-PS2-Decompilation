@@ -395,12 +395,15 @@ AI void ta_runs(dc_vu1_ta_t *k, const uint32_t *iv, const uint32_t n, uint32_t i
     }
 }
 AI void ta_conv_tail(dc_vu1_ta_t *k, const uint32_t *iv, const uint32_t n, const int lazy);
-AI void ta_conv(dc_vu1_ta_t *k, const uint32_t *iv, const uint32_t n, const int sum, const int lazy) {
+AI void ta_conv_f(dc_vu1_ta_t *k, const uint32_t *iv, const uint32_t n, const int sum, const int lazy, const ta_lin_fn fn) {
     k->last = NULL;
     if (!sum) { k->nput = 0; k->ntri = 0; }
-    if (n >= 3 && k->ndraw == n - 2) ta_iv_seq(k, iv, n, ta_iv_fn(k));   /* no ADC from vertex 2 on: one strip */
-    else if (k->ndraw) ta_runs(k, iv, n, 2, ta_iv_fn(k));   /* (ndraw 0: every vertex from 2 on is ADC, no entry) */
+    if (n >= 3 && k->ndraw == n - 2) ta_iv_seq(k, iv, n, fn);   /* no ADC from vertex 2 on: one strip */
+    else if (k->ndraw) ta_runs(k, iv, n, 2, fn);   /* (ndraw 0: every vertex from 2 on is ADC, no entry) */
     ta_conv_tail(k, iv, n, lazy);
+}
+AI void ta_conv(dc_vu1_ta_t *k, const uint32_t *iv, const uint32_t n, const int sum, const int lazy) {
+    ta_conv_f(k, iv, n, sum, lazy, ta_iv_fn(k));
 }
 AI void ta_conv_tail(dc_vu1_ta_t *k, const uint32_t *iv, const uint32_t n, const int lazy) {   /* ntri, pre, the unsent prefix */
     k->ntri += k->ndraw;
@@ -440,7 +443,17 @@ AI void fb_keep_iv(const dc_vu1_ta_t *k, const uint32_t *iv, const uint32_t n) {
     fb_g = NULL;
 }
 #endif
-static void ta_conv_fb(const uint32_t *iv, const uint32_t n, const int sum) { ta_conv(&fb_k, iv, n, sum, 1); }   /* the batch stays open */
+/* the batch stays open; a joined packet (sum) takes the batch's converter, asked once per batch (fb_k's tables are
+ * begin's: a function of dc_vu1n_fb_gen, bumped after a begin's packet) */
+static void ta_conv_fb(const uint32_t *iv, const uint32_t n, const int sum) {
+#if defined(DC_VU_SH4) && DC_VU1N_ASM
+    static ta_lin_fn fn; static uint32_t fgen = ~0u;
+    if (__builtin_expect((fgen != dc_vu1n_fb_gen) | !sum, 0)) { fn = ta_iv_fn(&fb_k); fgen = sum ? dc_vu1n_fb_gen : ~0u; }
+    ta_conv_f(&fb_k, iv, n, sum, 1, fn);
+#else
+    ta_conv(&fb_k, iv, n, sum, 1);
+#endif
+}
 static int fb_end(void *p) {
     (void)p; SP_T(t8);
     fb_open = 0;
@@ -532,14 +545,25 @@ AI void ta_scan(dc_vu1_ta_t *k, const uint32_t *g, const uint32_t n, const int i
             uint8_t *const c = (uint8_t *)(o + DC_IV_C);   /* the low bytes (little-endian: C = R | G << 8 | ...) */
             c[0] = (uint8_t)w[4]; c[1] = (uint8_t)w[5]; c[2] = (uint8_t)w[6]; c[3] = (uint8_t)av; o[DC_IV_F] = w[11];
         }
-        if (av < amin) amin = av;
+        /* one branch per vertex (flycast: a block per branch), taken only for a new extreme: amin, ndraw and the count
+         * without a branch; the first / a smaller / a larger Q > 0 sorted as before in the branch */
+        uint32_t lt = (uint32_t)(av < amin);
+        __asm__("" : "+r"(lt));
+        amin ^= (amin ^ av) & -lt;
         const float q = vu_u2f(w[2]);
-        if (q > 0.0f) {
-            if (!npos++) { qlo = qhi = q; ilo = ihi = i; }
+        uint32_t pos = (uint32_t)(q > 0.0f);
+        __asm__("" : "+r"(pos));
+        uint32_t upd = (uint32_t)(npos == 0) | (uint32_t)(q < qlo);
+        __asm__("" : "+r"(upd));
+        upd = (upd | (uint32_t)(q > qhi)) & pos;
+        __asm__("" : "+r"(upd));
+        if (__builtin_expect(upd, 0)) {
+            if (!npos) { qlo = qhi = q; ilo = ihi = i; }
             else if (q < qlo) { qlo = q; ilo = i; }
-            else if (q > qhi) { qhi = q; ihi = i; }
+            else { qhi = q; ihi = i; }
         }
-        ndraw += i >= 2 && !((w[11] >> 15) & 1);
+        npos += pos;
+        ndraw += (uint32_t)(i >= 2) & ~(w[11] >> 15) & 1u;
     }
     k->npos = npos; k->ndraw = ndraw; k->amin = amin;
     if (npos) { k->qlo = qlo; k->zlo = ta_zf(g + 12 * ilo); k->qhi = qhi; k->zhi = ta_zf(g + 12 * ihi); }

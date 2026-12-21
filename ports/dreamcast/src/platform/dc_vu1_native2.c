@@ -113,6 +113,10 @@ AI int gb_ok(float g) {
     const float a = fabsf(g);
     return a <= 67108864.0f && (a >= 7.88860905e-31f || vu_f2u(g) == 0u);
 }
+AI uint32_t gb_okb(const float g) {   /* gb_ok on the bits, no branch (dc_vu1_native.c gb_okb) */
+    const uint32_t u = vu_f2u(g), a = u & 0x7FFFFFFFu;
+    return (a <= 0x4C800000u) & ((a >= 0x0D800000u) | (u == 0u));
+}
 
 /* the next constant of a block (SH-4: FMOV.S @Rn+) */
 #ifdef DC_VU_SH4
@@ -141,37 +145,57 @@ static struct {
     float fa, fb, capc, capa, h0, h1, h3, s26[4], s27[4];
     uint32_t gen, key, w27, a3; int k3, ok; int32_t tcc, tca;
 } nk = { .gen = ~0u };
-static uint32_t nk_seq;                                           /* nk_build count (caches of nk's values key on it) */
-static void nk_build(const dc_vu1_t *v, const int fl) {
+static uint32_t nk_seq;                                           /* nk_build / nk_key count (caches of nk's values key on it) */
+/* the kernel's part of nk (fog, 61ab6261's viewport); the rest is the same for every kernel at one dc_vu1_kgen */
+static void nk_key(const dc_vu1_t *v, const int fl) {
     nk_seq++;
-    const float *M = v->vf[1], *L = v->vf[5], *C = v->vf[9];
-    float *K = nk.K;
-    for (int i = 0; i < 4; i++) for (int j = 0; j < 4; j++) { K[4 * i + j] = M[4 * j + i]; K[16 + 4 * i + j] = L[4 * j + i]; K[32 + 4 * i + j] = C[4 * j + i]; }
-    uint32_t u[64];
-    memcpy(u, K, sizeof u);
-#define K_Z(i) (!(u[i] & 0x7FFFFFFFu))                             /* +-0 */
-#define K_NZ(i) (K_Z(i) || (u[i] & 0x7F800000u))                   /* +-0 or normal (exponent 255: documented) */
-    nk.k3 = K_Z(28) && K_Z(29) && K_Z(30) && u[31] == 0x3F800000u && K_NZ(35) && K_NZ(39) && K_NZ(43)
-            && K_Z(44) && K_Z(45) && K_Z(46) && K_NZ(47);
+    if (fl & NC_EM) { nk.fa = v->vf[28][3]; nk.fb = v->vf[29][3]; vld(nk.s26, &v->mem[730]); vld(nk.s27, &v->mem[731]); }
+    else { nk.fa = v->vf[15][3]; nk.fb = v->vf[24][3]; }
+    nk.C[0] = nk.fa; nk.C[1] = nk.fb;
+}
+static void nk_build(const dc_vu1_t *v, const int fl) {
+    /* no branch, no copy: the lanes and pairs as words (unrolled), the k3 test on the words in three terms (an asm
+     * barrier each: no spills), gb_okb for ok (flycast: a block per branch) */
+    typedef uint32_t __attribute__((may_alias)) u32a;
+    const u32a *const M = (const u32a *)v->vf[1], *const L = (const u32a *)v->vf[5], *const C = (const u32a *)v->vf[9];
+    u32a *const u = (u32a *)nk.K;
+    const float *const K = nk.K;
+#pragma GCC unroll 16
+    for (int x = 0; x < 16; x++) { const int i = x >> 2, j = x & 3; u[x] = M[4 * j + i]; u[16 + x] = L[4 * j + i]; u[32 + x] = C[4 * j + i]; }
+#define K_Z(i) ((u[i] & 0x7FFFFFFFu) == 0u)                          /* +-0 */
+#define K_NZ(i) (K_Z(i) | ((u[i] & 0x7F800000u) != 0u))              /* +-0 or normal (exponent 255: documented) */
+    uint32_t k3 = K_Z(28) & K_Z(29) & K_Z(30) & (u[31] == 0x3F800000u);
+    __asm__("" : "+r"(k3));
+    k3 &= K_NZ(35) & K_NZ(39) & K_NZ(43);
+    __asm__("" : "+r"(k3));
+    k3 &= K_Z(44) & K_Z(45) & K_Z(46) & K_NZ(47);
+    nk.k3 = (int)k3;
 #undef K_Z
 #undef K_NZ
 #ifdef DC_VU1N_NOK3                                                 /* test builds: the general colour path */
     nk.k3 = 0;
 #endif
     nk.capc = v->vf[18][1]; nk.capa = v->vf[18][2];
-    nk.a3 = vu_f2u(vu_ftoi(vmax0(vmin(K[47], nk.capa)), 1.0f));
     nk.tcc = ftrc_i(nk.capc); nk.tca = ftrc_i(nk.capa);
-    if (fl & NC_EM) { nk.fa = v->vf[28][3]; nk.fb = v->vf[29][3]; vld(nk.s26, &v->mem[730]); vld(nk.s27, &v->mem[731]); }
-    else { nk.fa = v->vf[15][3]; nk.fb = v->vf[24][3]; }
+    nk.a3 = ftoi0c(K[47], nk.capa, nk.tca);                        /* vu_ftoi(vmax0(vmin(K[47], capa)), 1.0f) */
+    nk_key(v, fl);
     nk.w27 = vu_f2u(v->vf[27][3]);
-    for (int i = 0; i < 4; i++) for (int j = 0; j < 4; j++) nk.KP[8 * (i >> 1) + 2 * j + (i & 1)] = K[4 * i + j];
-    nk.C[0] = nk.fa; nk.C[1] = nk.fb; nk.C[2] = 255.0f; nk.C[3] = 16.0f; nk.C[4] = FMIN_N; nk.C[5] = vu_u2f(VU_MAXF_BITS);
+    {
+        u32a *const kp = (u32a *)nk.KP;
+#pragma GCC unroll 16
+        for (int x = 0; x < 16; x++) { const int i = x >> 2, j = x & 3; kp[8 * (i >> 1) + 2 * j + (i & 1)] = u[x]; }
+    }
+    nk.C[2] = 255.0f; nk.C[3] = 16.0f; nk.C[4] = FMIN_N; nk.C[5] = vu_u2f(VU_MAXF_BITS);
     nk.C[6] = 0.000244140625f; nk.C[7] = vu_u2f(nk.w27);
     nk.h0 = v->vf[17][0]; nk.h1 = v->vf[17][1]; nk.h3 = v->vf[17][3];
-    nk.ok = gb_ok(nk.h0) && gb_ok(nk.h1) && gb_ok(nk.h3);
+    nk.ok = (int)(gb_okb(nk.h0) & gb_okb(nk.h1) & gb_okb(nk.h3));
 }
 AI void nk_get(const dc_vu1_t *v, const int fl) {
-    if (nk.gen != dc_vu1_kgen || nk.key != (uint32_t)fl) { nk_build(v, fl); nk.gen = dc_vu1_kgen; nk.key = (uint32_t)fl; }
+    if (__builtin_expect((nk.gen ^ dc_vu1_kgen) | (nk.key ^ (uint32_t)fl), 0)) {
+        if (nk.gen != dc_vu1_kgen) nk_build(v, fl);
+        else nk_key(v, fl);                                       /* another kernel at the same generation */
+        nk.gen = dc_vu1_kgen; nk.key = (uint32_t)fl;
+    }
 }
 /* colour of a lit vertex: FTOI0(max(min(C * max(L * (n, 1), 0), caps), 0)) into o (4 lanes), branch-free (nk.tcc /
  * nk.tca: the caps truncated) */
@@ -534,10 +558,6 @@ static __attribute__((noinline)) void em_fill(void) {
 }
 #endif
 AI uint32_t sgn(float x) { return vu_f2u(x) >> 31; }
-AI uint32_t gb_okb(const float g) {   /* gb_ok on the bits, no branch (dc_vu1_native.c gb_okb) */
-    const uint32_t u = vu_f2u(g), a = u & 0x7FFFFFFFu;
-    return (a <= 0x4C800000u) & ((a >= 0x0D800000u) | (u == 0u));
-}
 AI uint32_t vne(const float *a, const dc_vq_t *b) {             /* !veq as words, no branch */
     const uint32_t *const x = (const uint32_t *)a;
     return (x[0] ^ b->u[0]) | (x[1] ^ b->u[1]) | (x[2] ^ b->u[2]) | (x[3] ^ b->u[3]);
