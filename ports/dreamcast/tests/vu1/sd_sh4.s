@@ -1056,23 +1056,25 @@
 	fmov.s	fr4,@-r1
 	! SCHED-END
 .endm
-! the scan of the vertex in fr10 (Q) / fr2 (Z); stubs: NCFSCANX
+! the scan of the vertex in fr10 (Q) / fr2 (Z); stubs: NCFSCANX.  Entered with Q > 0 (the loop: Q > ZMIN; the rare
+! path tests it and comes in at .Lfcnt): counted, then ONE branch (a flycast block each) for a new extreme: qlo > Q or
+! Q > qhi (the first: qhi = 0 < Q); .Lfupd sorts it as before (first / smaller / larger).  r0 r1: dead here.
 .macro NCFSCAN t
-	fldi0	fr8
-	fcmp/gt	fr8,fr10
-	bf	.Lfscan\t
-	add	#1,r12
-	fcmp/gt	fr8,fr15
-	bf	.Lffirst\t
+.Lfcnt\t:
 	fcmp/gt	fr10,fr14
-	bt	.Lfsetlo\t
+	add	#1,r12
+	movt	r0
 	fcmp/gt	fr15,fr10
-	bt	.Lfsethi\t
+	movt	r1
+	or	r1,r0
+	tst	r0,r0
+	bf	.Lfupd\t
 .Lfscan\t:
 .endm
 ! Q not > ZMIN (or NaN), after the entry's stores: rq = 0 if !(Q * Q > 0), else FSRRA(Q * Q) with the sign of Q;
-! u v as the loop; z = 0 + ZMIN; the entry's z u v rewritten.  Then the stubs of the scan: the first Q > 0 / a smaller /
-! a larger one: the extreme and its Z word FTRC(Z * 16)
+! u v as the loop; z = 0 + ZMIN; the entry's z u v rewritten; then the scan's Q > 0 test (.Lfcnt: counted and scanned).
+! Then the stubs of the scan (.Lfupd): the first Q > 0 / a smaller / a larger one: the extreme and its Z word
+! FTRC(Z * 16)
 .macro NCFSCANX t
 .Lfrare\t:
 	fmov	fr10,fr6
@@ -1105,8 +1107,25 @@
 	add	#-8,r1
 	fmov.s	fr6,@-r1
 	fmov.s	fr8,@-r1
-	bra	.Lfback\t
 	fmov.s	fr9,@-r1
+	fldi0	fr8
+	fcmp/gt	fr8,fr10
+	bt	.Lfcnt\t
+	bra	.Lfscan\t
+	nop
+.Lfupd\t:
+	fldi0	fr8
+	fcmp/gt	fr8,fr15
+	bf	.Lffirst\t
+	fcmp/gt	fr10,fr14
+	bf	.Lfsethi\t
+	fmov	fr10,fr14
+	fmov	fr2,fr8
+	fmul	fr12,fr8
+	ftrc	fr8,fpul
+	sts	fpul,r1
+	bra	.Lfscan\t
+	mov.l	r1,@(28,r13)
 .Lffirst\t:
 	fmov	fr10,fr14
 	fmov	fr10,fr15
@@ -1117,14 +1136,6 @@
 	mov.l	r1,@(28,r13)
 	bra	.Lfscan\t
 	mov.l	r1,@(32,r13)
-.Lfsetlo\t:
-	fmov	fr10,fr14
-	fmov	fr2,fr8
-	fmul	fr12,fr8
-	ftrc	fr8,fpul
-	sts	fpul,r1
-	bra	.Lfscan\t
-	mov.l	r1,@(28,r13)
 .Lfsethi\t:
 	fmov	fr10,fr15
 	fmov	fr2,fr8
@@ -1199,7 +1210,6 @@
 	NCFX
 	NCFF	\fog
 	bf	.Lfrare_a\name
-.Lfback_a\name:
 	NCFSCAN	_a\name
 	fschg
 	NCFT
@@ -1216,7 +1226,6 @@
 	add	#32,r7
 	NCFF	\fog
 	bf	.Lfrare_b\name
-.Lfback_b\name:
 	NCFSCAN	_b\name
 	mov	r13,r1
 	add	#60,r1

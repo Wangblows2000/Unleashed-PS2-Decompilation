@@ -2046,6 +2046,11 @@ and the Makefile has `GAME_WRAPS += func_00523060 func_0052CF60`.
     k when npos else to a scratch: each branch was a flycast block), its float copies as words (MOV.L takes a
     displacement, FMOV none), the tag at TOP+112 and k->ndraw stored with the header before the kernel (it writes
     [TOP+2, TOP+2+3n) only): fcost on the taken path 381 -> 332 cycles, 10 -> 7 blocks (2026-12-20, ws-kern).
+  - NCFSCAN (the depth-fit scan in dc_sd_ncf_PI / PI0): on the loop's path Q > ZMIN > 0 is known, so the vertex is
+    counted and one branch (qlo > Q or Q > qhi; the first vertex: qhi = 0 < Q) goes to .Lfupd, which sorts it as
+    before (first / smaller / larger); the rare path makes the Q > 0 test itself.  4 conditional branches per vertex
+    -> 1 (fcost 132 -> 131 cycles: flycast charges branches little); kdiff ncf 6000 batches, 0 mismatching, 662 -> 657
+    ns per vertex.
   - dc_vu1n_fuse_begin: the converter choice (ta_iv_fn) cached per batch (dc_vu1n_fb_gen, as ta_iv_fuse) and tested in
     the checks' one branch; gs_pvr_vu_fuse(tag, k) (= gs_pvr_vu_fuse2(tag, k, n)) asked through ta_fuse_d as
     ta_iv_fuse's fold path asks it (need n: the known answer, no call, while gs_pvr_vu_fgen and the tag words stand),
