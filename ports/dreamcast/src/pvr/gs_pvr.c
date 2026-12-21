@@ -3085,19 +3085,24 @@ uint32_t *gs_pvr_vu_fuse(const uint32_t *tag, dc_vu1_ta_t *k) { const uint32_t n
 /* the same with `need` entries of room in the list's current chunk (a packet whose entries are not one per vertex) */
 uint32_t *gs_pvr_vu_fuse2(const uint32_t *tag, dc_vu1_ta_t *k, uint32_t need) { return vu_fuse_n(tag, k, tag[0] & 0x7FFF, need); }
 static __attribute__((noinline)) int vu_fuse_done_full(dc_vu1_ta_t *k, uint32_t n);
-/* the usual outcome in a leaf frame: alpha above the minimum and no Q sample, or every sample inside the batch's
- * extremes (the first branch of the merge below); anything else: the general form, from the start */
+/* the usual outcome: alpha above the minimum and no Q sample, or every sample inside the batch's extremes (the first
+ * branch of the merge below); anything else: the general form, from the start. One branch (kern3, flycast: the
+ * three-test form was 8 blocks / 116 cycles per fused packet, DR ~5.3 vertices a packet): the tests as values (the
+ * empty asm keeps GCC from turning them back into branches), and the two conditional stores go to a scratch word
+ * instead (k's extremes are only read with npos != 0, k->last only with pre == 3). */
+static uint32_t fd_scr[4];
 int gs_pvr_vu_fuse_done(dc_vu1_ta_t *k, uint32_t n) {
-    if (__builtin_expect(k->amin >= cur.avmin, 1)) {
-        if (k->npos) {
-            if (!(vb.npos && !(k->qlo < vb.qlo) && !(k->qhi > vb.qhi))) return vu_fuse_done_full(k, n);
-            k->qlo = vb.qlo; k->zlo = vb.zlo; k->qhi = vb.qhi; k->zhi = vb.zhi;
-        }
-        if (k->pre == 3 && k->last) k->last[0] = PVR_CMD_VERTEX_EOL;   /* the tag's prim_reset: the previous packet's strip */
-        vb.nv += n; VSC(n_ok); VSC(n_fuse);
-        return 1;
-    }
-    return 0;
+    uint32_t np = k->npos != 0, ea = k->amin < cur.avmin, el = (k->pre == 3) & (k->last != NULL);
+    __asm__("" : "+r"(np), "+r"(ea), "+r"(el));
+    const uint32_t bad = ea | (np & ((uint32_t)!vb.npos | (k->qlo < vb.qlo) | (k->qhi > vb.qhi)));
+    if (__builtin_expect(bad, 0)) return vu_fuse_done_full(k, n);
+    const uintptr_t mq = -(uintptr_t)np, me = -(uintptr_t)el;
+    float *const kq = (float *)(((uintptr_t)&k->qlo & mq) | ((uintptr_t)fd_scr & ~mq));   /* qlo zlo qhi zhi */
+    uint32_t *const e = (uint32_t *)(((uintptr_t)k->last & me) | ((uintptr_t)fd_scr & ~me));
+    kq[0] = vb.qlo; kq[1] = vb.zlo; kq[2] = vb.qhi; kq[3] = vb.zhi;
+    e[0] = PVR_CMD_VERTEX_EOL;                       /* the tag's prim_reset: the previous packet's strip */
+    vb.nv += n; VSC(n_ok); VSC(n_fuse);
+    return 1;
 }
 static __attribute__((noinline)) int vu_fuse_done_full(dc_vu1_ta_t *k, uint32_t n) {
     if (k->amin < cur.avmin) return 0;              /* avmin 0: none */
