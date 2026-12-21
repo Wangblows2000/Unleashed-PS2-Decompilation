@@ -244,13 +244,19 @@ static void draw_scene(int frame) {
     ad_begin(); ad(TEX0_1, tex0(fbp * 32, 10, 0, 8, 8, 1, 0, 0, 0)); ad_end();
     sprite_uv(x, y, x + CW, y + CH, 0, 0, CW, CH, 0, 128);
     flush();
-    /* (3,2) 2D layering order: opaque red, translucent blue 50%, opaque green on top (no depth test) */
+    /* (3,2) 2D layering order: opaque red, translucent blue 50%, opaque green on top (no depth test), yellow on top
+     * (depth test, no depth write) */
     cell_xy(3, 2, &x, &y);
     sprite_col(x + 10, y + 10, x + 110, y + 110, 255, 0, 0, 128, 0);
     ad_begin(); ad(ALPHA_1, alpha(0, 1, 0, 1, 0)); ad_end();
     giftag(1, 0, 1, prim(P_SPRITE, 0, 0, 1, 0), 0, 4, 0x5151);
     v_rgba(0, 0, 255, 64); v_xyz(x + 30, y + 30, 0); v_rgba(0, 0, 255, 64); v_xyz(x + 150, y + 140, 0);
     sprite_col(x + 50, y + 50, x + 130, y + 130, 0, 255, 0, 128, 0);
+    /* depth-tested (GEQUAL) opaque yellow without depth write (ZBUF.ZMSK) after the translucent blue: the GS draws it
+     * over the blue, so it goes to TR in submission order (order preservation), not to OP under the blue */
+    ad_begin(); ad(ZBUF_1, ZBP | (1ull << 24) | (1ull << 32)); ad(TEST_1, test(0, 0, 0, ZT_GEQUAL)); ad_end();
+    sprite_col(x + 134, y + 118, x + 158, y + 146, 255, 255, 0, 128, (uint32_t)(1000 + 8e6f * 0.5f));
+    ad_begin(); ad(ZBUF_1, ZBP | (1ull << 24)); ad(TEST_1, test(0, 0, 0, ZT_ALWAYS)); ad_end();
     flush();
     (void)frame;
 }
