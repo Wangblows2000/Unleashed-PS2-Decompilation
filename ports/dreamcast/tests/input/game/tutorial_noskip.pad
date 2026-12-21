@@ -1,0 +1,40 @@
+# tutorial.pad for an image without dc_cutskip.c: movie waited out, Chip talk advanced with A.
+include common/new_game_to_movie.pad
+# soft segments (press_until ... soft): a timeout goes on; these expects keep the verdict
+expect /AICA-ADXT: ADXT .*C_TALK.*\.ADX go/
+wait_serial "M0_06: frame 100000 ms" 7200
+wait_mode adventure 7200
+mark scene: Chip talk (mode 6)
+wait_serial /AICA-ADXT: ADXT .*MYK_DAY\.ADX go/ 1800
+wait 900
+press_until A mode actionsonic every 90 timeout 7200 soft
+mark scene: first stage (mode 4)
+wait_serial /AICA-ADXT: AIXP .*MYK\.AIX go/ 3600
+mark tutorial: stage BGM
+wait 300
+png tut_stage_a
+wait 300
+png tut_stage_b
+press_until A serial /AICA-ADXT: ADXT .*C_TALK.*\.ADX go/ every 90 timeout 3600 soft
+mark tutorial: prompt 1 voice
+wait 180
+png tut_prompt1
+press A 20 160
+png tut_after_a1
+press A 20 160
+press A 20 10
+png tut_jump
+wait 150
+mark tutorial: prompts answered, run forward
+stick 0 -128
+wait 300
+png tut_run_a
+wait 300
+png tut_run_b
+press A 20 10
+png tut_run_jump
+wait 580
+release
+mark tutorial: end of run window
+png tut_end
+end

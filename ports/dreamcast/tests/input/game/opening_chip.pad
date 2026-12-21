@@ -6,6 +6,8 @@
 include common/new_game_to_movie.pad
 expect /MOVIE END PS2_MOV\/MOVIE1\/M0_06 \(end\)/
 expect_absent "CUTSKIP:"
+# soft segments (press_until ... soft): a timeout goes on; these expects keep the verdict
+expect /AICA-ADXT: AIXP .*MYK\.AIX go/
 # 181 s movie: two steps (pad steps are capped at 2 emulated minutes)
 wait_serial "M0_06: frame 100000 ms" 7200
 wait_mode adventure 7200
@@ -15,7 +17,7 @@ wait 900
 png chip_talk_a
 repeat 5 press A 20 70
 png chip_talk_b
-press_until A mode actionsonic every 90 timeout 7200
+press_until A mode actionsonic every 90 timeout 7200 soft
 mark scene: first stage (mode 4)
 wait_serial /AICA-ADXT: AIXP .*MYK\.AIX go/ 3600
 mark scene: stage BGM

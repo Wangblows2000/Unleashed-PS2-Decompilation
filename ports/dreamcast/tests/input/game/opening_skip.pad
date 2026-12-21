@@ -12,7 +12,7 @@ expect "CUTSKIP: movie 1 (first viewing)"
 expect /MOVIE END PS2_MOV\/MOVIE1\/M0_06 \(stopped\)/
 expect "CUTSKIP: talk on"
 # Start pressed from the movie's first fields on; the last press is held into the next scene
-press_until START mode adventure every 120 timeout 3600
+press_until START mode adventure every 120 timeout 3600 soft
 hold START
 mark scene: Chip talk (mode 6), Start held
 wait_serial /AICA-ADXT: ADXT .*MYK_DAY\.ADX go/ 1800
@@ -21,7 +21,7 @@ png skip_talk_held
 release
 mark skip: released
 wait 60
-press_until START serial "CUTSKIP: talk on" every 120 timeout 3600
+press_until START serial "CUTSKIP: talk on" every 120 timeout 3600 soft
 mark skip: talk fast-forward armed, no more input
 wait 240
 hold START
