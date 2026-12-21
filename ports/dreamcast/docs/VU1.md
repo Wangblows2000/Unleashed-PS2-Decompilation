@@ -2134,6 +2134,13 @@ and the Makefile has `GAME_WRAPS += func_00523060 func_0052CF60`.
   fan, NLOOP n, FPSCR the VU mode, the batch's converter the ivf_s one -- `tif_fgen` / `tif_fok`, shared with
   ta_iv_fuse --, vertex 2 drawn, `ta_fuse_miss` 0: ta_fuse_d's cached room); else dc_vu1n_ta_iv from the start.  One
   call site (the fold inline once).  sdviewta dr asm 3809 -> 3755 ns/v, C 5019 -> 4964 (stats build).
+- One branch on the prelit and fused entries: `sd_fast` (c7a466da / d8dd38e2) tests the handler's format and sk's state
+  in its single check (`sd_fast_x` sorts a miss as before: another format -> sd_gen / 0, sk rebuilt -> the handler
+  again, else sd_slow_*), fcost 393 -> 332 cycles per packet (NOSTATS); `dc_vu1n_fuse_begin` folds ta_fuse_d's cached
+  room into its test (`fuse_begin_slow`: the former body), 121 -> 81.  The back-face census (VU1BF, report only:
+  bf_join / bf_note) compiles out with the stats (DC_NOSTATS): fuse_finish 126 -> 108 in dist builds.  sdviewta dr asm
+  3755 -> 3694 ns/v, dr_bf 4159 -> 4093.  (sdviewta dr: ~5.3 vertices per packet, so per-packet glue dominates ns/v:
+  10 cycles a packet ~ 9 ns/v.)
 - Next (not started in code): a prelit fused kernel for sd_fast's compact path (c7a466da / d8dd38e2), the prelit
   counterpart of dc_sd_ncf_PI.  Today per packet: dc_sd_p2_PIv (fcost 115 entry + 100 per vertex + 87 exit) writes the
   compact records, then dc_vu1n_sd_drop_ta_iv's fold path runs vu1n_ta_ivf_s over them (48 entry + ~66 per vertex,
