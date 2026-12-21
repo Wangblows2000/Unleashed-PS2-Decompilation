@@ -130,12 +130,13 @@ int dc_vu1n_sd_nc(dc_vu1_t *v, const struct dc_sd_batch *b, int itof, int vif);
  * registers there); qwords between are not written.
  * dc_vu1n_ta_iv: as dc_vu1n_kick's direct TA attempt (strip tags only: PRIM type not 5; NLOOP = n >= 3); 1 = taken,
  * 0 = not: the caller writes the GIF packet (dc_vu1_iv_gif) and goes on as after a refused attempt (XGKICK, ...).
- * dc_vu1n_sd_drop_iv: dc_vu1n_sd_drop on it. */
+ * dc_vu1n_sd_drop_ta_iv: dc_vu1n_sd_drop on it, then (not dropped) dc_vu1n_ta_iv on the packet at TOP+112: 3 dropped,
+ * 1 taken by the TA path, 0 neither. */
 #define DC_VU1_IV_MAX 35
 #include "dc_vu1_ta.h"                                            /* DC_IV_*: the record's words */
 int dc_vu1n_ta_iv(dc_vu1_t *v, uint32_t tagqw, const uint32_t *iv, uint32_t n);
 int dc_vu1n_ta_iv_on(void);                                   /* the direct TA path is on (dc_vu1n_ta_iv may take) */
-int dc_vu1n_sd_drop_iv(dc_vu1_t *v, uint32_t top, const uint32_t *iv, uint32_t n);
+int dc_vu1n_sd_drop_ta_iv(dc_vu1_t *v, uint32_t top, const uint32_t *iv, uint32_t n);
 static inline void dc_vu1_iv_gif(dc_vq_t *g, const uint32_t *e, const uint32_t l3) {   /* one vertex; l3: ST lane 3 */
     const uint32_t c = e[DC_IV_C];
     g[0].u[0] = e[DC_IV_S]; g[0].u[1] = e[DC_IV_T]; g[0].u[2] = e[DC_IV_Q]; g[0].u[3] = l3;
