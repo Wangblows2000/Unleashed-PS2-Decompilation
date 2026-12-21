@@ -541,8 +541,22 @@ void dc_vu1n_bf_report(void) {
 static uint32_t ta_ivb[8 * TA_IVMAX] __attribute__((aligned(32)));
 /* depth-fit extremes (first vertex with the min / max Q > 0), drawn count, smallest A (the packet is final: passes 2 / 3
  * ran); iv: the compact records into ta_ivb (dc_vu1_ta.h), each line allocated by MOVCA.L */
+/* the depth-fit extremes over the vertices with Q > 0 (qb: Q's bits, pos: Q > 0 as the FPU compares it): the first
+ * such vertex sets both, then the first strictly smaller / larger one.  Every Q compared here is > 0 (pos), and for
+ * floats > 0 the order of the values is the unsigned order of their bits, so the compares are integer ones and the
+ * updates selects (no branch; flycast: a block per branch, and a new extreme is common in strips). */
+AI void scan_q(const uint32_t qb, const uint32_t pos, const uint32_t i, uint32_t *np, uint32_t *lo, uint32_t *hi,
+               uint32_t *ilo, uint32_t *ihi) {
+    const uint32_t first = (uint32_t)(*np == 0);
+    uint32_t ul = (first | (uint32_t)(qb < *lo)) & pos, uh = (first | (uint32_t)(qb > *hi)) & pos;
+    __asm__("" : "+r"(ul), "+r"(uh));
+    const uint32_t ml = -ul, mh = -uh;
+    *lo ^= (*lo ^ qb) & ml; *ilo ^= (*ilo ^ i) & ml;
+    *hi ^= (*hi ^ qb) & mh; *ihi ^= (*ihi ^ i) & mh;
+    *np += pos;
+}
 AI void ta_scan(dc_vu1_ta_t *k, const uint32_t *g, const uint32_t n, const int iv) {
-    uint32_t npos = 0, ndraw = 0, ilo = 0, ihi = 0, amin = 255; float qlo = 0.0f, qhi = 0.0f;
+    uint32_t npos = 0, ndraw = 0, ilo = 0, ihi = 0, amin = 255, qlob = 0, qhib = 0;
     uint32_t *o = ta_ivb;
     for (uint32_t i = 0; i < n; i++, o += 8) {
         const uint32_t *w = g + 12 * i;
@@ -558,28 +572,18 @@ AI void ta_scan(dc_vu1_ta_t *k, const uint32_t *g, const uint32_t n, const int i
             uint8_t *const c = (uint8_t *)(o + DC_IV_C);   /* the low bytes (little-endian: C = R | G << 8 | ...) */
             c[0] = (uint8_t)w[4]; c[1] = (uint8_t)w[5]; c[2] = (uint8_t)w[6]; c[3] = (uint8_t)av; o[DC_IV_F] = w[11];
         }
-        /* one branch per vertex (flycast: a block per branch), taken only for a new extreme: amin, ndraw and the count
-         * without a branch; the first / a smaller / a larger Q > 0 sorted as before in the branch */
+        /* no branch per vertex (flycast: a block per branch): amin, ndraw, the count and the extremes as selects */
         uint32_t lt = (uint32_t)(av < amin);
         __asm__("" : "+r"(lt));
         amin ^= (amin ^ av) & -lt;
-        const float q = vu_u2f(w[2]);
-        uint32_t pos = (uint32_t)(q > 0.0f);
+        const uint32_t qb = w[2];
+        uint32_t pos = (uint32_t)(vu_u2f(qb) > 0.0f);
         __asm__("" : "+r"(pos));
-        uint32_t upd = (uint32_t)(npos == 0) | (uint32_t)(q < qlo);
-        __asm__("" : "+r"(upd));
-        upd = (upd | (uint32_t)(q > qhi)) & pos;
-        __asm__("" : "+r"(upd));
-        if (__builtin_expect(upd, 0)) {
-            if (!npos) { qlo = qhi = q; ilo = ihi = i; }
-            else if (q < qlo) { qlo = q; ilo = i; }
-            else { qhi = q; ihi = i; }
-        }
-        npos += pos;
+        scan_q(qb, pos, i, &npos, &qlob, &qhib, &ilo, &ihi);
         ndraw += (uint32_t)(i >= 2) & ~(w[11] >> 15) & 1u;
     }
     k->npos = npos; k->ndraw = ndraw; k->amin = amin;
-    if (npos) { k->qlo = qlo; k->zlo = ta_zf(g + 12 * ilo); k->qhi = qhi; k->zhi = ta_zf(g + 12 * ihi); }
+    if (npos) { k->qlo = vu_u2f(qlob); k->zlo = ta_zf(g + 12 * ilo); k->qhi = vu_u2f(qhib); k->zhi = ta_zf(g + 12 * ihi); }
 }
 static int ta_run(void *p) {      /* caller FPSCR: scan, begin, convert, end; 0 = not taken */
     const ta_arg_t *a = (const ta_arg_t *)p;
@@ -661,22 +665,22 @@ static int ta_iv_run(void *p) {
     dc_vu1_ta_t *k = a->k;
     const uint32_t n = a->n, *iv = a->iv, *g = a->tag + 4;
     const uint32_t fo = fb_open;
-    uint32_t npos = 0, ndraw = 0, ilo = 0, ihi = 0, amin = 255; float qlo = 0.0f, qhi = 0.0f;
-    for (uint32_t i = 0; i < n; i++) {
+    uint32_t npos = 0, ndraw = 0, ilo = 0, ihi = 0, amin = 255, qlob = 0, qhib = 0;
+    for (uint32_t i = 0; i < n; i++) {               /* ta_scan's selects */
         const uint32_t *e = iv + 8 * i;
         const uint32_t av = e[DC_IV_C] >> 24;
-        if (av < amin) amin = av;
-        const float q = vu_u2f(e[DC_IV_Q]);
-        if (q > 0.0f) {
-            if (!npos++) { qlo = qhi = q; ilo = ihi = i; }
-            else if (q < qlo) { qlo = q; ilo = i; }
-            else if (q > qhi) { qhi = q; ihi = i; }
-        }
-        ndraw += i >= 2 && !IV_ADC(e);
+        uint32_t lt = (uint32_t)(av < amin);
+        __asm__("" : "+r"(lt));
+        amin ^= (amin ^ av) & -lt;
+        const uint32_t qb = e[DC_IV_Q];
+        uint32_t pos = (uint32_t)(vu_u2f(qb) > 0.0f);
+        __asm__("" : "+r"(pos));
+        scan_q(qb, pos, i, &npos, &qlob, &qhib, &ilo, &ihi);
+        ndraw += (uint32_t)(i >= 2) & (uint32_t)!IV_ADC(e);
     }
     k->npos = npos; k->ndraw = ndraw; k->amin = amin;
     bf_note(n - 2, n - 2 - ndraw);
-    if (npos) { k->qlo = qlo; k->zlo = iv_zf(iv + 8 * ilo); k->qhi = qhi; k->zhi = iv_zf(iv + 8 * ihi); }
+    if (npos) { k->qlo = vu_u2f(qlob); k->zlo = iv_zf(iv + 8 * ilo); k->qhi = vu_u2f(qhib); k->zhi = iv_zf(iv + 8 * ihi); }
     if (__builtin_expect(fo, 0)) {   /* the open batch: a strip one (next joins only its own tag words, never a fan's) */
         if (gs_pvr_vu_next(a->tag, k)) {
 #if DC_VU1_TA_SBATCH
@@ -880,6 +884,10 @@ uint32_t dc_vu1n_ta_dropc[4];
 #define DROPC(i) ((void)0)
 #endif
 static struct { uint32_t gen, t[4]; } dropz;   /* the last drop join: gs_pvr_vu_fgen after it, its tag words */
+AI void drop_pv(const uint32_t *r2) {          /* fb_pv = r2[0..15], unrolled (flycast: a loop is a block per word) */
+#pragma GCC unroll 16
+    for (int i = 0; i < 16; i++) fb_pv[i] = r2[i];
+}
 static void ta_drop(const uint32_t *tag, const uint32_t *r2, const uint32_t n) {
     if (!gs_pvr_vu_skip) return;
 #ifdef DC_VU1N_TA_CAP
@@ -894,7 +902,7 @@ static void ta_drop(const uint32_t *tag, const uint32_t *r2, const uint32_t n) {
          * these n) */
         if ((fb_pfx == 2) & (k->pre == 2) & (gs_pvr_vu_fgen == dropz.gen) & ((tag[0] & ~0x7FFFu) == dropz.t[0]) & (tag[1] == dropz.t[1])
             & (tag[2] == dropz.t[2]) & (tag[3] == dropz.t[3])) {
-            for (int i = 0; i < 16; i++) fb_pv[i] = r2[i];
+            drop_pv(r2);
             DROPC(3);
             return;
         }
@@ -907,7 +915,7 @@ static void ta_drop(const uint32_t *tag, const uint32_t *r2, const uint32_t n) {
         if (!j) { j = dc_vu1_caller_fp(drop_next_fn, (void *)tag); if (j) DROPC(1); }   /* the same join by gs_pvr_vu_next */
         if (j) {
             k->last = NULL; k->pre = 2;
-            for (int i = 0; i < 16; i++) fb_pv[i] = r2[i];
+            drop_pv(r2);
             fb_pfx = 2; fb_g = NULL;
             dropz.gen = gs_pvr_vu_fgen; dropz.t[0] = tag[0] & ~0x7FFFu; dropz.t[1] = tag[1]; dropz.t[2] = tag[2]; dropz.t[3] = tag[3];
             return;
@@ -1880,7 +1888,9 @@ static struct { float r[6]; uint32_t ok, wait; int32_t ri[4]; } wc;   /* ri: xy_
 static int win_now(const uint32_t *tag, vwin_t *q) {          /* a fresh query (refreshes the cache) */
     q->tag = tag;
     if (!gs_pvr_vu_window || !dc_vu1_caller_fp(win_fn, q)) return 0;
+#pragma GCC unroll 6
     for (int k = 0; k < 6; k++) wc.r[k] = q->r[k];
+#pragma GCC unroll 4
     for (int k = 0; k < 4; k++) wc.ri[k] = (int32_t)(wc.r[k] * 16.0f);
     wc.ok = 256;
     return 1;
@@ -2582,10 +2592,18 @@ AI int sd_drop_iv_xy(const uint32_t *iv) {
 }
 static __attribute__((noinline)) int sd_drop_iv_rest(dc_vu1_t *v, uint32_t top, const uint32_t *iv, uint32_t n) {   /* after win_pre (r = wc.r) */
     const float *const r = wc.r;
-    if (!(xy_out_iv(iv, n, r) || all_adc_iv(iv, n))) return 0;
+    const int xo0 = xy_out_iv(iv, n, r), bf0 = !xo0 && all_adc_iv(iv, n);
+    if (!(xo0 || bf0)) return 0;
+    uint32_t r0[4];                                  /* the cached x0 x1 y0 y1 (win_now rewrites wc) */
+    memcpy(r0, r, sizeof r0);
     vwin_t w;
     if (!win_now(v->mem[top + 112].u, &w)) return 0;
-    const int xo = xy_out_iv(iv, n, w.r), bf = !xo && all_adc_iv(iv, n);
+    uint32_t r1[4];
+    memcpy(r1, w.r, sizeof r1);
+    /* xy_out_iv reads only x0 x1 y0 y1 of its window and all_adc_iv none: the same bits, the same answers (the usual
+     * case: the cache is a copy of the last fresh query) */
+    const uint32_t same = !((r0[0] ^ r1[0]) | (r0[1] ^ r1[1]) | (r0[2] ^ r1[2]) | (r0[3] ^ r1[3]));
+    const int xo = same ? xo0 : xy_out_iv(iv, n, w.r), bf = same ? bf0 : !xo && all_adc_iv(iv, n);
     if (!((xo || bf) && q_in_iv(iv, n, w.r))) return 0;
     if (xo) dc_vu1_stats.native_cull++; else { dc_vu1_stats.cull_bf++; dc_vu1_stats.cull_bf_tris += n - 2; }
     return 1;
