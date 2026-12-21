@@ -254,8 +254,24 @@ if CXX and os.path.exists(PLUGIN):
               and not re.search(r'mov\s+r15,r4', dis), (r.stderr.strip()[-300:], dis))
     finally:
         shutil.rmtree(tmp)
-# 3d. the whole class on a linked build (tools/audit/qalign.py): no direct call passes r15 + k as an argument that the
-# ORIGINAL callee reaches with lq / sq / lqc2 / sqc2 (b197p: exactly func_0038C3F0 -> func_001FA2C0 a0 sp+0)
+# 3d. the whole class on a linked build (tools/audit/qalign.py): no call (direct, hoisted / spilled target, vtable slot,
+# pointer; arguments a0-a3 and stack words t0-t3) passes r15 + k as an argument that the ORIGINAL callee reaches with
+# lq / sq / lqc2 / sqc2 (b197p: exactly func_0038C3F0 -> func_001FA2C0 a0 sp+0)
+sys.path.insert(0, os.path.join(PORT, 'tools', 'audit'))
+import qalign as _qa
+_L = [(0x00, 'mov.l', '00000010 <_g+0x10>,r1\t! 400 <_func_A>'),   # literal (pool word at 0x10), spilled in the
+      (0x02, 'jsr', '@r1'), (0x04, 'mov.l', 'r1,@(8,r15)'),            # delay slot of the call through it
+      (0x06, 'mov.l', '00000044 <_g+0x44>,r2\t! 500 <_mips_resolve>'),
+      (0x08, 'jsr', '@r2'), (0x0a, 'nop', ''),
+      (0x0c, 'bra', '00000014 <_g+0x14>'), (0x0e, 'mov', 'r0,r9'),
+      (0x10, '.word', '0x0400'), (0x12, 'mov.w', '@(8,r13),r9'),     # pool word decoded as an instruction
+      (0x14, 'mov.l', '@(8,r15),r3'), (0x16, 'jsr', '@r3'), (0x18, 'nop', ''),
+      (0x1a, 'jsr', '@r9'), (0x1c, 'nop', '')]
+_P = _qa.Cfg(_L)
+check('qalign: call target through a delay-slot spill and r15 reload = the literal',
+      _qa.defs(_L, _P, 11, 'r3') == {('sym', '_func_A')}, _qa.defs(_L, _P, 11, 'r3'))
+check('qalign: pointer from mips_resolve across a branch (literal-pool words skipped) = translated jalr',
+      _qa.defs(_L, _P, 13, 'r9') == {('ret', '_mips_resolve')}, _qa.defs(_L, _P, 13, 'r9'))
 _elf = os.path.join(PORT, 'build', 'unleashed.elf'); _vpy = os.path.expanduser('~/src/venv/bin/python')
 if CXX and os.path.exists(_elf) and os.path.exists(_vpy) and os.path.exists(os.path.join(PORT, '..', '..', 'orig', 'SLUS_218.46')):
     r = subprocess.run([_vpy, os.path.join(PORT, 'tools', 'audit', 'qalign.py'), _elf], capture_output=True, text=True)
