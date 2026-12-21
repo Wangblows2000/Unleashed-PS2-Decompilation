@@ -2270,6 +2270,26 @@ and the Makefile has `GAME_WRAPS += func_00523060 func_0052CF60`.
   pool it is the one that holds.  fcost pretest + checks 148 -> 157 cycles (the two terms).  meshview dr on the real
   gs_pvr.c (TA pass): gs_pvr_vu_fuse2 calls 9675 -> 8210 for the same 7262 joins, TA output equal; sdviewta (stub,
   froom 0) within noise (dr 3542 -> 3535 ns/v).  A call saved is ~90 cycles (ta_fuse_d, the call, the fill).
+- g34, from the game profile (lap2b59dr: laptop PROF=1 tex-b57 2b59475e, dr_xl.pad; heavy window = updates 240-480,
+  PROF windows 12-16, 149.6 ms/frame, 2 % idle).  By area (ms/frame): kernels and their per-batch path 61.4, submission
+  (gs_pvr, dc_ps2hw DMA) 31.2, game 27.3, paging 11.7 (the peak window, updates 720-960: 249 ms/frame with 78 ms of
+  disc waits for code pages, dc_lzp_decode 10.1), registry 1.0.  Top of this area: dc_sd_ncf_PI 6.55, dc_sd_table
+  3.99, dc_vu1_vif1_run 3.67, dc_vu1n_sd_ncf 3.37, sd_c7a466da 2.94, dc_sd_p2_PIv 2.87, vu1n_p2_S2 1.93, ta_run 1.92.
+  Reading the samples: flycast takes the timer interrupt only between blocks (rec_x64 slice_loop), so a sample sits on
+  the first instruction of the block after the one that used the cycles: a function's entry carries its caller's
+  call setup, a call's return address the callee's last block, a loop head the loop body.  Changes (loops that were a
+  block per word or per vertex):
+  - ta_drop: fb_pv's 16-word copy unrolled (both joins; 0.29 ms/frame over gameplay on the loop head).
+  - win_now: the window copies unrolled.
+  - sd_drop_iv_rest: after the fresh query, xy_out_iv / all_adc_iv are not run again when x0 x1 y0 y1 are the cached
+    copy's bits (xy_out_iv reads only those; the usual case: the cache is the last fresh query).
+  - ta_scan (ta_run) and ta_iv_run's scan: the depth-fit extremes by selects (scan_q): every Q compared is > 0 (the FPU
+    compare decides that, as before), and for floats > 0 the value order is the unsigned order of the bits; one block
+    per vertex (ta_run's scan was the loop body plus a block for the new-extreme branch, taken for ~45 % of vertices).
+  Gates: sdviewta hashes unchanged (asm ns/v dr 3535 -> 3544, dr_bf 3984 -> 3943 (the drop path), corpus 2057 -> 2068,
+  nc 2600 -> 2613, em 2950 -> 2966: noise but dr_bf), meshview_0ds dr / corpus_nc 0 differing (native us equal), pvrtest
+  family equal to the e7578df2 reference.  The game effect needs the next PROF run (ta_run / ta_iv_run serve kicks
+  sdviewta and meshview do not time).
 - sd_c7a466da / sd_d8dd38e2 (dc_sd.c sd_prelit inlined; b196p late DR 2.1 %): sd_fast, the compact path alone (no
   guess, direct TA on, strip NLOOP n >= 3, no cached constant under the packet, VF16's guard-band words equal to the
   last batch's that passed gb_ok in K[29 31 33]); every check accumulated without a branch (an asm barrier per term:
