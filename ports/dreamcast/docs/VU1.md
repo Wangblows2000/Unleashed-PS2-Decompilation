@@ -1909,7 +1909,11 @@ and the Makefile has `GAME_WRAPS += func_00523060 func_0052CF60`.
   (175 -> 174) and raised the KOS low-water (103 -> 136 KiB, rn3 DR).
 - Lifetime: (1) hook D `dc_nnmesh_freed(lo, hi)` beside dc_csdmemo_freed on every game heap free and layout switch
   drops the packets in the range (page filter: one test per free otherwise); (2) a 32-word sampled signature + size
-  at every lookup (a registration of a known packet is the probe and the stamp); (3) LRU with compaction; a packet
+  at every lookup (a registration of a known packet is the probe and the stamp), four multiply chains without a loop
+  branch; tests/vu1/nnsig.c proves on the 7 corpora that it rejects every same-size packet pair (463) and every
+  one-word edit (1.8 M) the single-chain form rejects, and no other edit. Fewer words is not safe: 16 / 8 evenly
+  sampled words (the proof's negative controls) miss 3 / 26 of those pairs (meshes that differ only in every third
+  word, e.g. one coordinate); (3) LRU with compaction; a packet
   used within the last 512 registrations is never evicted, so a working set larger than the pool refuses the
   newcomers instead of thrashing. A refused packet is remembered with its batch count (512 entries) and parsed again
   only when a way and pool room can be had (b196p: 30,213 refusals each paid a full parse, nm_parse 5 ms/frame);
@@ -1925,7 +1929,8 @@ and the Makefile has `GAME_WRAPS += func_00523060 func_0052CF60`.
   change on the rare path (12 -> 7 blocks per batch). Checked once per packet: natives on, MODE; when TPC's program changes: its
   handler and first run; per batch: TOP == the batch's, TOP range / cached constants, write mask. Taken: the loop's
   bookkeeping (counters summed, the tail peek only where the loop takes over: between two table batches the next code
-  is a STCYCL 4/4). Not attempted: the batch's codes through dc_vu1_vif1_run. Declined by the handler: tail synced,
+  is a STCYCL 4/4); dc_vu1_stats (mscal / runs / native / unpack) once per packet, dc_vu1_prog_calls once per program
+  change, before a batch's codes go to the loop and at the end (sdcmp's VIFCNT line hashes dc_vu1_prog_calls). Not attempted: the batch's codes through dc_vu1_vif1_run. Declined by the handler: tail synced,
   STCYCL consumed as the loop does, the rest of the batch through dc_vu1_vif1_run (the handler is not called twice).
   What is left after the last table batch goes to dc_vu1_vif1_run.
 - Per-batch sphere (hook C, dc_sd.c sd_prelit): `dc_sd_bound` (the entry's sphere decoded from the grid) set around the handler call; when the sphere proves

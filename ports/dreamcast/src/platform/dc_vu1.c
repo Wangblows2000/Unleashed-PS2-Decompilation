@@ -1097,8 +1097,9 @@ static inline __attribute__((always_inline)) uint32_t sd_fpscr(void) {
     return 1u | (1u << 18);
 #endif
 }
+/* cnt 0: the caller counts the taken batch (dc_vu1_stats mscal / runs / native / unpack, dc_vu1_prog_calls) itself */
 static inline __attribute__((always_inline)) int sd_run(sd_m_t *const m, const uint32_t cl, const uint32_t wl, const uint32_t st,
-                                                        const uint32_t nu) {
+                                                        const uint32_t nu, const int cnt) {
     /* the rare cases around the handler call one branch each side: before, a pending tail the handler must see written
      * or an FPSCR that is not the VU mode; after, a declined batch or an FPSCR to put back */
     const uint32_t t0 = dc_vu1.tops, i0 = dc_vu1.itop, s = m->s;
@@ -1123,8 +1124,10 @@ static inline __attribute__((always_inline)) int sd_run(sd_m_t *const m, const u
     vif.dbf ^= 1;
     vif.tops_cur = (vif.base + (vif.offset & -vif.dbf)) & 0x3FF;
     vif.cl = cl; vif.wl = wl; vif.fast = 1; vif.st = st;              /* vif_cyc with MODE 0 */
-    DC_STAT(dc_vu1_stats.mscal++; dc_vu1_stats.runs++; dc_vu1_stats.native++; dc_vu1_stats.unpack += nu); (void)nu;
-    dc_vu1_prog_calls[s]++;
+    if (cnt) {
+        DC_STAT(dc_vu1_stats.mscal++; dc_vu1_stats.runs++; dc_vu1_stats.native++; dc_vu1_stats.unpack += nu); (void)nu;
+        dc_vu1_prog_calls[s]++;
+    }
 #if defined(DC_VU1_PROF) && defined(DC_VU_SH4)
     { const uint64_t d_ = timer_ns_gettime64() - prun_; pp_cur->runs++; pp_cur->native++; pp_cur->ns += d_; dc_vu1_prof_ns[0] += d_; }
 #endif
@@ -1154,7 +1157,7 @@ static __attribute__((noinline)) uint32_t sd_try(const uint32_t *p, const uint32
                     dc_vu1_sdchk[1]++;
             }
 #endif
-            if (ks) return sd_run(m, 4, 4, 1, 1) ? ks : 0;
+            if (ks) return sd_run(m, 4, 4, 1, 1, 1) ? ks : 0;
         }
         k = dc_sd_match_p(p, e, m, topm);
         if (k + 1 > 1) sd_memo_fill(p, m, topm);
@@ -1170,7 +1173,7 @@ static __attribute__((noinline)) uint32_t sd_try(const uint32_t *p, const uint32
         sd_memo_s_fill(p, m, topm, k); sd_sf[m->s] = 1;
         cl = 4; wl = 4; st = 1; nu = 1;
     }
-    return sd_run(m, cl, wl, st, nu) ? k : 0;
+    return sd_run(m, cl, wl, st, nu, 1) ? k : 0;
 }
 #endif
 /* dc_vu1.h "Lazy register tail" in dc_vu1_vif1_run: a pending tail survives only NOPs and a STCYCL 4/4 (the
@@ -1206,8 +1209,11 @@ uint32_t dc_sd_table(const uint32_t *w, uint32_t nwords, const dc_nnmesh_pk_t *t
     const float g0 = grid[0], g1 = grid[1], g2 = grid[2], rs[2] = { grid[3], __builtin_inff() };   /* r 65535: Inf */
     const uint32_t mask = vif.mask != 0;
     sd_m_t m;
-    uint32_t ls = ~0u, nn = 0, nt = 0, ub = 0, stop = 0;
+    uint32_t ls = ~0u, nn = 0, nt = 0, ub = 0, stop = 0, pn = 0;   /* pn: taken batches of program m.s not yet counted */
     m.fn = 0; m.s = 0;
+    /* the taken batches' VU1 counters once per packet, dc_vu1_prog_calls before anything that may read it (a program
+     * change, the loop, the end): the same totals as sd_run's per-batch counting at every call out of this function */
+#define SD_TCOUNT() do { dc_vu1_prog_calls[m.s] += pn; pn = 0; } while (0)
     /* One conditional branch per batch before the handler call (flycast: a block per branch): the stream lengths from
      * n and fmt by table, the TOP / constants / mask / handler tests as one word; a program change is the rare path. */
     for (; nb; nb--, t++) {
@@ -1221,6 +1227,7 @@ uint32_t dc_sd_table(const uint32_t *w, uint32_t nwords, const dc_nnmesh_pk_t *t
         if (__builtin_expect(!((uint32_t)(s == ls) & (uint32_t)(m.fn != 0) & cond), 0)) {
             if (s != ls) {                                                    /* TPC's program changed: its handler */
                 dc_sd_fn f = 0;
+                SD_TCOUNT();
                 ls = s; m.fn = 0;
                 if (s < DC_VU1_MAXPROG && ((f = sd_fn[s]) || (!sd_idx[s] && (f = sd_find(s)))) && dc_vu1_prog_calls[s]) { m.fn = f; m.s = s; }
             }
@@ -1231,10 +1238,10 @@ uint32_t dc_sd_table(const uint32_t *w, uint32_t nwords, const dc_nnmesh_pk_t *t
         sb[0] = g0 + (float)t->q[0] * rs[0]; sb[1] = g1 + (float)t->q[1] * rs[0]; sb[2] = g2 + (float)t->q[2] * rs[0];
         sb[3] = (float)t->r * rs[t->r == 65535];
         dc_sd_bound = sb;
-        const uint32_t r = sd_run(&m, 3, 1, 3, 4);
+        const uint32_t r = sd_run(&m, 3, 1, 3, 4, 0);
         dc_sd_bound = 0;
         if (__builtin_expect(r != 0, 1)) {                                    /* taken: the loop's taken branch (shape P) */
-            *cl = 3; *wl = 1; nt++; nn += t->nz + t->lead; ub += 4 * (qe - 6); p = q + k;
+            *cl = 3; *wl = 1; nt++; pn++; nn += t->nz + t->lead; ub += 4 * (qe - 6); p = q + k;
             continue;
         }
         TAIL_SYNC();                                                          /* declined: the STCYCL 4/4 as the loop takes it */
@@ -1244,11 +1251,15 @@ uint32_t dc_sd_table(const uint32_t *w, uint32_t nwords, const dc_nnmesh_pk_t *t
     codes:;
         /* this batch's codes one by one, then the next batch from the table again */
         const uint32_t *const be = q + k;
+        SD_TCOUNT();
         p += dc_vu1_vif1_run(p, (uint32_t)(be - p), vifcnt, ubytes, mbytes, cl, wl);
         if (p != be) { stop = 1; break; }                                     /* stopped inside: the walker's stream path */
         ls = ~0u;                                                             /* the program may have changed */
         if (vif.mode) break;                                                  /* (no batch code sets MODE) the rest by the loop */
     }
+    SD_TCOUNT();
+#undef SD_TCOUNT
+    DC_STAT(dc_vu1_stats.mscal += nt; dc_vu1_stats.runs += nt; dc_vu1_stats.native += nt; dc_vu1_stats.unpack += 4 * nt);
     vifcnt[0x01] += 2 * nt; vifcnt[0x60] += 4 * nt; vifcnt[0x17] += nt; vifcnt[0x00] += nn; *ubytes += ub;
     if (stop) return (uint32_t)(p - w);
     if (p < e) p += dc_vu1_vif1_run(p, (uint32_t)(e - p), vifcnt, ubytes, mbytes, cl, wl);

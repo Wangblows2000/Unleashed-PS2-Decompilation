@@ -184,10 +184,11 @@ int main(int argc, char **argv) {
 #endif
 #ifdef DC_SD_TEST
     if (dc_sd_report) dc_sd_report();
-    {   /* the VIF counters the feed left (vmc.c): equal for two paths that take the same codes */
+    {   /* the VIF counters the feed left (vmc.c) and the chunk dispatches per program: equal for two paths that take
+         * the same codes */
         extern unsigned vmc_vifcnt[0x80], vmc_vifb[2]; extern uint32_t vmc_vifcyc[2];
-        printf("VIFCNT: %08x ub %u mb %u cl %u wl %u\n", (unsigned)fnv(2166136261u, vmc_vifcnt, sizeof vmc_vifcnt), vmc_vifb[0], vmc_vifb[1],
-               (unsigned)vmc_vifcyc[0], (unsigned)vmc_vifcyc[1]);
+        printf("VIFCNT: %08x ub %u mb %u cl %u wl %u calls %08x\n", (unsigned)fnv(2166136261u, vmc_vifcnt, sizeof vmc_vifcnt), vmc_vifb[0],
+               vmc_vifb[1], (unsigned)vmc_vifcyc[0], (unsigned)vmc_vifcyc[1], (unsigned)fnv(2166136261u, dc_vu1_prog_calls, sizeof dc_vu1_prog_calls));
     }
 #ifdef VMC_NNMESH     /* the registered-packet path (dc_nnmesh.h): its counters, and sd_behind decided by the batch sphere */
     dc_nnmesh_report();
