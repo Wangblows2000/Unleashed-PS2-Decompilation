@@ -2300,12 +2300,17 @@ def main(roots):
     # GCC sized deallocation (C++14): provided by src/platform/dc_cxxrt.c, forwarding to the game's operator delete
     PROVIDED = {'_ZdlPvj', '_ZdaPvj', '_ZdaPv', '_ZnwjSt11align_val_t'}
     missing = sorted(u for u in undef if u not in data and u not in aliases and u not in PROVIDED)
+    # the names stubs.c traps (below); the rest of `missing` (libc, dc_ platform code, toolchain helpers such as
+    # __sdivsi3_i4i) is resolved by the final link. One list for stubs.c and closure.txt, so native_closure.py's T
+    # ("only a trap stub") is exactly what the stub writer emits (2026-12-21: memcpy/dc_ic_miss were reported as T).
+    trapped = [m for m in missing if m.startswith('_Z') or (re.match(r'^[A-Za-z_]\w*$', m) and (not m.startswith('_') or m in names)
+                                                         and m not in LIBC and not m.startswith('dc_'))]
     # the closure as native code sees it, for tools/native_closure.py before the final link: D = defined by the game
     # link (objects, aliases incl. SDK, MW wrappers, overlay thunks, absolute data names), T = only a trap stub
     with open(os.path.join(OUT, 'closure.txt'), 'w') as f:
         res = (defined | set(aliases) | {w[0] for w in wrappers} | {w[0] for w in cwrap} | {s for s, _ in othunk}
                | set(absdata) | set(data)) - set(missing)
-        f.write(''.join(f'D {n}\n' for n in sorted(res)) + ''.join(f'T {m}\n' for m in missing))
+        f.write(''.join(f'D {n}\n' for n in sorted(res)) + ''.join(f'T {m}\n' for m in trapped))
     with open(os.path.join(OUT, 'mwref_unresolved.txt'), 'w') as f:   # why each C++ member ref stayed unresolved
         for m in missing:
             if not m.startswith('_Z'): continue
@@ -2356,11 +2361,11 @@ def main(roots):
                         f'void *{u}(void *p, int flag) {{ if (p) {{ {u}_impl(p); if ((short)flag > 0) func_000D6BF0(p); }} return p; }}\n')
         f.write('void dc_trace_dump(void);\nstatic void trap(const char *n) { dc_trace_dump(); printf("GAME: MISSING %s\\n", n); arch_exit(); }\n')
         for k, (s, a) in enumerate(othunk): f.write(ovl_thunk_asm(k, s, a))   # overlay functions named by main code
-        for m in missing:
+        for m in trapped:
             if m.startswith('_Z'):   # unresolved C++ member: trap under its exact mangled name
                 c = re.sub(r'\W', '_', m)
                 f.write(f'void trap_{c}(void) __asm__("_{m}");\nvoid trap_{c}(void) {{ trap("{m}"); }}\n')
-            elif re.match(r'^[A-Za-z_]\w*$', m) and (not m.startswith('_') or m in names) and m not in LIBC and not m.startswith('dc_'):
+            else:
                 f.write(f'void {m}(void) {{ trap("{m}"); }}\n')
     # Code pointers inside the original data window (vtables, callback tables): words equal to the PS2 address
     # of a linked function are rewritten at boot to the SH-4 address (dc_psmem_patch). Only words with code-pointer
