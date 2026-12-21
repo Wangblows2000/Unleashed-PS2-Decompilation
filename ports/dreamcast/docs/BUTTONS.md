@@ -126,6 +126,8 @@ lettered buttons in ui_option_key; generic arrows/rings of the stick animations.
   pvrtex afs_plugin `_classes`); reported to the PVR workstream.
 
 ## In-game check (2026-12-21, emulator PNGs of b196-b199 story runs + tests/input/game/ui_text.pad)
+- Static audit rerun (audit_afs.py on the 2026-12-14 DC AFS, 6,634 unique .svr, 845 .fte, 844 .fco): 142 hits, all
+  allowed (21 stored-form artifacts), 0 remaining PS2 prompts.
 - DC prompts seen correct: options and SELECT FILE footers (D-pad Select, red A Accept, blue B Back), Chip talk
   advance (red A disc), tutorial text glyph ("You can press the Ⓐ button to jump!", circled A), title menu.
 - Text legibility bug, fixed as a class: every build-time substituted UI atlas (vmutext: VMU caution / save messages;
