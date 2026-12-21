@@ -534,6 +534,14 @@ build-cg/gamems.py over symbolize.py). Per lever (ms/frame of that window):
   (decomp-C callee 0.53, translated 0.46); branchy leaves 0.09 (not worth inlining). Implemented: B56-L inlining of
   decomp C/C++ callees (docs/COMPATIBILITY.md): 11,859 more translated call sites expand the callee's original words.
 
+- tex-b57 2b59475e DR PROF, windows 13-15 (updates 242-422, 179.6 ms/frame): game code 26.5 ms/frame over 756
+  functions = __wrap natives 10.1, translated / decomp code executed from .cold pages (0x40xxxxxx) 14.1, resident 2.3;
+  plus l2_get 8.5 (cold page-ins from the VRAM L2) and dc_vm_peek 2.3. Flat: top items 0x611EC0 castRay 1.13, 0xE48A0
+  task walk 1.13, 0x537B60 packet close 0.82, 0x509500 0.59, func_0028A380 (cold decomp) 0.57, Matrix4_Multiply 0.56,
+  DisplayerBase_vfunc01 0.44, 0x28A8B0 0.44, 0x62F5E0 0.38, 0x52AF30 0.35. The biggest game-code lever is where it runs
+  (cold pages + page-ins), not single functions. ws-game2: 0xE48A0 / 0x509500 / 0x28A8B0 block-count cuts
+  (docs/COMPATIBILITY.md).
+
 ## Physical-DC checks needed
 TMU1 sampling rate and ISR overhead; SCIF at SCBRR2 = 0 (profiler dumps); FPU double results under KOS FPSCR (DN=1,
 PR switching) for the soft-float fast path; all timings and ratios above (emulator); serial busy-wait cost.
