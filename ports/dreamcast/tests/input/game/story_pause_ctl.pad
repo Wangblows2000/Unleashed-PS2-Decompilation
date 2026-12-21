@@ -12,7 +12,7 @@ wait 600
 png pctl_open
 # control: no DOWN (item 0 = continue)
 png pctl_item1
-press A 20 0
+press A 40 0
 mark pause: item 0 selected (control)
 wait 300
 png pctl_item1_a

@@ -14,9 +14,10 @@ mark pause: open
 press START 20 0
 wait 600
 png pback_open
-press DOWN 20 60
+# Down held 60 fields (>= 4 game updates at the paused 175-237 ms/update), 60 released, then A held 40
+press DOWN 60 60
 png pback_item1
-press A 20 0
+press A 40 0
 mark pause: item 1 selected
 wait 300
 png pback_item1_a
