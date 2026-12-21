@@ -2238,6 +2238,12 @@ and the Makefile has `GAME_WRAPS += func_00523060 func_0052CF60`.
     (about 70 cycles per batch), with the checks kept after the drop pretest.
   - Bigger: sdviewta dr spends about 70 % of its 3,619 ns/v outside the two kernels (VIF walk, sd_fast's entry and
     sphere test, tag / GIF words, drop pretest, ta_iv_go, the fold join, gs_pvr's fuse_done / bf_join).
+  - Host counts on the records reaching dc_vu1n_sd_drop_ta_iv:
+    | corpus | batches | vertices | ADC at vertex 0/1 | ADC at a vertex >= 2 | Q extreme updates |
+    |---|---|---|---|---|---|
+    | dr | 15,566 | 85,204 | 0 | 0 | 57 % of vertices |
+    | dr_bf | 15,566 | 85,204 | 65 % of batches | 54 % of batches | 57 % of vertices |
+    | corpus | 2,572 | 51,562 | 0 | 0 | 40 % of vertices |
 - g32, the per-batch path (PC samples of sdviewta dr on the table path, dc_sd_table as the game runs it; the harness's
   copies left out): kernels p2_PIv 22 % + ivf_s 14 %, sd_fast 20 % (fcost 470 cycles a batch: entry checks 118,
   sphere 76, tag / GIF words 60, state 57), dc_vu1n_sd_drop_ta_iv with the fold 12 % (339), dc_sd_table 10 %, the TA
@@ -2252,15 +2258,18 @@ and the Makefile has `GAME_WRAPS += func_00523060 func_0052CF60`.
     fuse2, the fold or ta_iv_slow) instead of dc_vu1n_ta_iv from the start (its tests, then ta_iv_fuse's).
   sdviewta asm ns/v (g30 -> g32): dr 3619 -> 3542, dr_bf 4041 -> 3986, corpus 2098 -> 2051, corpus_nc 2619 -> 2602,
   corpus_em 2993 -> 2942; hashes unchanged.
-  Not done here: the remaining cache misses still call gs_pvr_vu_fuse2.  Its fast path answers from the gate, the tag,
-  the free chunks (ta_used / ta_nfree / ta_lim) and the chunk's rest >= need; a kernel-side cache holding that rule
-  would need it from gs_pvr.c (one shared inline), not a copy here.
-  - Host counts on the records reaching dc_vu1n_sd_drop_ta_iv:
-    | corpus | batches | vertices | ADC at vertex 0/1 | ADC at a vertex >= 2 | Q extreme updates |
-    |---|---|---|---|---|---|
-    | dr | 15,566 | 85,204 | 0 | 0 | 57 % of vertices |
-    | dr_bf | 15,566 | 85,204 | 65 % of batches | 54 % of batches | 57 % of vertices |
-    | corpus | 2,572 | 51,562 | 0 | 0 | 40 % of vertices |
+  The remaining cache misses called gs_pvr_vu_fuse2: g33 below.
+- g33, fuse2's room rule shared (dc_vu1_ta.h dc_vu1_ta_fuse_room / _room_n, used by gs_pvr.c vu_fuse_n / vu_fuse_full
+  and by dc_vu1.h dc_vu1n_fzc_miss): a packet asks max(need, 2 n) + 16 entries of room over the lists; when the unused
+  pool chunks alone give that, fuse2's answer (same gate and tag words as an answer that was an entry pointer) is the
+  list's write pointer iff its chunk has need entries left.  gs_pvr exports those chunks' entries (gs_pvr_vu_froom,
+  set by every fuse / fuse2 answer, constant while gs_pvr_vu_fgen stands: the pool changes only where it moves); the
+  cache keeps it with the answer (dc_vu1n_fzc.froom) and now also hits for a room above the cached one or a chunk rest
+  under 2 n + 16 (22 % of sdviewta dr's joined packets went to fuse2 for those two).  The former rule (room <= the
+  cached room, chunk rest >= 2 n + 16) stays: tests/vu1/ta_stub.c's room rule is its own (froom 0), and near a full
+  pool it is the one that holds.  fcost pretest + checks 148 -> 157 cycles (the two terms).  meshview dr on the real
+  gs_pvr.c (TA pass): gs_pvr_vu_fuse2 calls 9675 -> 8210 for the same 7262 joins, TA output equal; sdviewta (stub,
+  froom 0) within noise (dr 3542 -> 3535 ns/v).  A call saved is ~90 cycles (ta_fuse_d, the call, the fill).
 - sd_c7a466da / sd_d8dd38e2 (dc_sd.c sd_prelit inlined; b196p late DR 2.1 %): sd_fast, the compact path alone (no
   guess, direct TA on, strip NLOOP n >= 3, no cached constant under the packet, VF16's guard-band words equal to the
   last batch's that passed gb_ok in K[29 31 33]); every check accumulated without a branch (an asm barrier per term:

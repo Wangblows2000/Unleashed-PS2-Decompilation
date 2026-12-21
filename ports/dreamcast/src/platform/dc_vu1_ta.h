@@ -118,6 +118,19 @@ int gs_pvr_vu_fuse_done(dc_vu1_ta_t *k, uint32_t n);
  * vertex (fuse = fuse2 with need = NLOOP); the room over all lists is checked for max(need, 2 NLOOP) + 16 entries. */
 #define DC_VU1_TA_FUSE2 1
 uint32_t *gs_pvr_vu_fuse2(const uint32_t *tag, dc_vu1_ta_t *k, uint32_t need);
+/* fuse / fuse2's room rule, one form for gs_pvr.c (vu_fuse_n, vu_fuse_full) and the kernels' cache of the answer
+ * (dc_vu1.h dc_vu1n_fzc_miss): a packet of n vertices needing `need` entries asks dc_vu1_ta_fuse_room(n, need) entries
+ * of room over the lists.  When the unused pool chunks alone give that many (gs_pvr.c: ta_free_chunks() * TA_CHUNK),
+ * the answer -- the gate and the tag words as at an answer that was an entry pointer -- is the list's write pointer if
+ * its current chunk has `need` entries left, else NULL.  gs_pvr_vu_froom: the unused chunks' entries as fuse / fuse2
+ * saw them, read by the kernel right after an answer that was an entry pointer; it holds while gs_pvr_vu_fgen stands
+ * (the pool's chunks change only where gs_pvr_vu_fgen moves). */
+static inline uint32_t dc_vu1_ta_fuse_room_n(const uint32_t n) { return 2 * n + 16; }   /* need <= 2 n (no select) */
+static inline uint32_t dc_vu1_ta_fuse_room(const uint32_t n, const uint32_t need) {
+    return need > 2 * n ? need + 16 : dc_vu1_ta_fuse_room_n(n);
+}
+#define DC_VU1_TA_FROOM 1
+extern uint32_t gs_pvr_vu_froom;
 /* gs_pvr_vu_fgen: a value that changes whenever gs_pvr_vu_fuse's answer can change other than through the kernel's
  * own gs_pvr_vu_next (its fast join) / fuse / fuse2 / fuse_done calls and the entries it writes: every external entry
  * of the backend (any register write, draw, upload, flip, flush: dirty, gif.left, cur.*, fk.mode, list headers and

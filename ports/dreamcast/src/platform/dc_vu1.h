@@ -152,8 +152,10 @@ extern uint32_t dc_vu1n_fb_gen;      /* unchanged = the batch's k (dc_vu1n_fuse_
 /* dc_vu1n_fuse_begin's usual answer without the call (dc_vu1_native.c's state): the batch's k (dc_vu1n_fb_k) ->d when
  * the strip batch is open with no fan, the batch's converter choice is cached ok (dc_vu1n_fb_fok for dc_vu1n_fb_fgen ==
  * dc_vu1n_fb_gen) and ta_fuse_d's cached room stands for this tag: dc_vu1n_fzc_miss(tag, k, n, gs_pvr_vu_fgen) 0
- * (gs_pvr_vu_fgen and the tag's words as at the last fuse, room for 2 n + 16 entries; a room is cached only after
- * gs_pvr_vu_fuse2 answered).  The caller tests dc_vu1_ta_on and dc_vu1_fp_same; anything else: dc_vu1n_fuse_begin */
+ * (gs_pvr_vu_fgen and the tag's words as at the last fuse that answered an entry pointer, and either room for 2 n + 16
+ * entries in the chunk, not above that fuse's room, or dc_vu1_ta.h's room rule: 2 n + 16 within that fuse's
+ * gs_pvr_vu_froom and n entries left in the chunk; the caller needs at most n).  The caller tests dc_vu1_ta_on and
+ * dc_vu1_fp_same; anything else: dc_vu1n_fuse_begin */
 uint32_t *dc_vu1n_fuse_begin_slow(const uint32_t *tag);   /* dc_vu1n_fuse_begin without its quick test (its miss) */
 /* a weak object's address, or alt's when the object is not linked, without a branch: a read through it never touches
  * address 0 (a TLB miss in the game, whose MMU is on) */
@@ -161,16 +163,16 @@ static inline uintptr_t dc_weak_or(uintptr_t a, const uintptr_t alt) {
     __asm__("" : "+r"(a));
     return a | (alt & -(uintptr_t)(a == 0));
 }
-typedef struct { uint32_t gen, t0, t1, t2, t3, room; } dc_vu1n_fzc_t;
+typedef struct { uint32_t gen, t0, t1, t2, t3, room, froom; } dc_vu1n_fzc_t;
 extern dc_vu1n_fzc_t dc_vu1n_fzc;
 extern uint32_t dc_vu1n_fb_fgen, dc_vu1n_fb_fok;
 extern dc_vu1_ta_t dc_vu1n_fb_k;
 static inline uint32_t dc_vu1n_fzc_miss(const uint32_t *tag, const dc_vu1_ta_t *k, const uint32_t n, const uint32_t fgen) {
-    const uint32_t room = 2 * n + 16;
+    const uint32_t room = dc_vu1_ta_fuse_room_n(n), c = (uint32_t)(k->dend - k->d);   /* c: the chunk's rest in words */
     uint32_t x = (fgen ^ dc_vu1n_fzc.gen) | ((tag[0] & ~0x7FFFu) ^ dc_vu1n_fzc.t0) | (tag[1] ^ dc_vu1n_fzc.t1)
                | (tag[2] ^ dc_vu1n_fzc.t2) | (tag[3] ^ dc_vu1n_fzc.t3);
     __asm__("" : "+r"(x));                                /* (one branch) */
-    x |= (uint32_t)(room > dc_vu1n_fzc.room) | (uint32_t)((uint32_t)(k->dend - k->d) < 8 * room);
+    x |= ((uint32_t)(room > dc_vu1n_fzc.room) | (uint32_t)(c < 8 * room)) & ((uint32_t)(room > dc_vu1n_fzc.froom) | (uint32_t)(c < 8 * n));
     __asm__("" : "+r"(x));
     return x;
 }

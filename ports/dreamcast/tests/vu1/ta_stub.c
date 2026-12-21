@@ -56,6 +56,7 @@ static int tag_ok(const uint32_t *tag) {
            && (ty == 4 || ty == 5);
 }
 uint32_t gs_pvr_vu_fgen;                  /* dc_vu1_ta.h: moved by everything here but fuse / fuse2 / fuse_done */
+uint32_t gs_pvr_vu_froom;                 /* dc_vu1_ta.h: 0, the stub's room rule (POOL) is not gs_pvr's free-chunk one */
 int gs_pvr_vu_begin(const uint32_t *tag, dc_vu1_ta_t *k) {
     gs_pvr_vu_fgen++;
     if (!inited) init();

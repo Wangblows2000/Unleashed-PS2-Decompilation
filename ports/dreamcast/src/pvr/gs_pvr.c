@@ -101,6 +101,7 @@ __attribute__((weak)) void dc_vu1_ta_close(void) { }
  * off / end / end_iv / skip.  A fuse that succeeds while the serial is 0 takes a new one, so the kernel never caches
  * the value 0, and no nonzero value comes twice. */
 uint32_t gs_pvr_vu_fgen;
+uint32_t gs_pvr_vu_froom;   /* dc_vu1_ta.h: ta_free_chunks() * TA_CHUNK as fuse / fuse2 saw it */
 static uint32_t vu_fser;
 #define vb_gate (gs_pvr_vu_fgen & 7u)
 #define VU_FGEN(g) (gs_pvr_vu_fgen = (++vu_fser << 3) | (g))
@@ -3109,11 +3110,12 @@ static __attribute__((noinline)) uint32_t *vu_fuse_full(const uint32_t *tag, dc_
     }
     ta_commit(l, (uint32_t)((uintptr_t)k->d - (uintptr_t)ta_wp[l]) >> 5);   /* as next: the batch's entries so far */
     k->d = ta_wp[l];
-    const uint32_t room = (need > 2 * n ? need : 2 * n) + 16;
-    if (ta_free_chunks() * TA_CHUNK < room)
+    const uint32_t room = dc_vu1_ta_fuse_room(n, need), fr = ta_free_chunks() * TA_CHUNK;
+    if (fr < room)
         for (int i = 0; i < TA_NLISTS; i++) if (!ta_avail(i, room)) return NULL;
     if (ta_room(l) < need) return NULL;
     if (__builtin_expect(g < 8, 0)) VU_FGEN(g);   /* no serial (the gate was cleared): one the kernel can keep */
+    gs_pvr_vu_froom = fr;
     return ta_wp[l];
 }
 /* Gate 7 (the usual call: ws-ta's kernels ask per joined packet): the same answer from the gate word, the batch's
@@ -3124,12 +3126,13 @@ static inline __attribute__((always_inline)) uint32_t *vu_fuse_n(const uint32_t 
     /* (one test for the gate and the four tag words, one for the two room conditions: few branches) */
     const uint32_t x = ((gs_pvr_vu_fgen & 7) ^ 7) | ((tag[0] & ~0x7FFFu) ^ vb.t0) | (tag[1] ^ vb.t1) | (tag[2] ^ vb.t2) | (tag[3] ^ vb.t3);
     if (__builtin_expect(!x & (n >= 3), 1)) {
-        const uint32_t room = (need > 2 * n ? need : 2 * n) + 16, u = ta_used - ta_nfree, lim = ta_lim;
-        if (__builtin_expect((u < lim) & ((lim - u) * TA_CHUNK >= room), 1)) {   /* = ta_free_chunks() * TA_CHUNK >= room */
+        const uint32_t room = dc_vu1_ta_fuse_room(n, need), u = ta_used - ta_nfree, lim = ta_lim, fr = (lim - u) * TA_CHUNK;
+        if (__builtin_expect((u < lim) & (fr >= room), 1)) {   /* = ta_free_chunks() * TA_CHUNK >= room */
             const int l = cur.list;
             uint32_t *const d = k->d;
             ta_cnt[l] += (uint32_t)((uintptr_t)d - (uintptr_t)ta_wp[l]) >> 5;
             ta_wp[l] = d;
+            gs_pvr_vu_froom = fr;                    /* (read only after an entry pointer) */
             return (uint32_t)((uintptr_t)ta_we[l] - (uintptr_t)d) >> 5 >= need ? d : NULL;
         }
     }
