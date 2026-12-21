@@ -101,7 +101,6 @@ void dc_sd_p2_PI(dc_sd_p2_t *a); void dc_sd_p2_P(dc_sd_p2_t *a);
 /* the compact pass with sd_prelit's w test in it: 1 = every w inside (K[33], K[34]), the packet and h[] written;
  * 0 = a vertex outside: out is scratch (untouched when vertex 0 is outside), h[] not valid */
 uint32_t dc_sd_p2_PIv(dc_sd_p2_t *a); uint32_t dc_sd_p2_Pv(dc_sd_p2_t *a);
-uint32_t dc_sd_pf_PIv(dc_sd_p2_t *a); uint32_t dc_sd_pf_Pv(dc_sd_p2_t *a);   /* + the TA entries (dc_vu1.h dc_vu1n_pf_set) */
 #ifdef DC_SD_TEST
 int dc_sd_use_c;                      /* tests (SH-4 asm vs C): the C pass */
 #endif
@@ -684,9 +683,7 @@ AI int sd_fast(dc_vu1_t *v, const dc_sd_batch_t *b, const int itof) {
         h[0] = r28[0]; h[1] = r28[1]; h[2] = r28[2]; h[3] = r29[0]; h[4] = r29[1]; h[5] = r29[2];
         h[6] = vu_f2u(f16[2]); h[7] = vu_f2u(v->q);
     }
-    const int pf = dc_vu1n_pf_set(b->tag, n, a->pad);
-    const uint32_t pr = pf ? (itof ? dc_sd_pf_PIv(a) : dc_sd_pf_Pv(a)) : (itof ? dc_sd_p2_PIv(a) : dc_sd_p2_Pv(a));
-    if (!pr) return itof ? sd_slow_PI(v, b, 1) : sd_slow_P(v, b, 1);
+    if (!(itof ? dc_sd_p2_PIv(a) : dc_sd_p2_Pv(a))) return itof ? sd_slow_PI(v, b, 1) : sd_slow_P(v, b, 1);
     DC_STAT(dc_sd_stats.matched++);
     {
         const uint32_t *const t = b->tag;
@@ -696,7 +693,7 @@ AI int sd_fast(dc_vu1_t *v, const dc_sd_batch_t *b, const int itof) {
     }
     const uint32_t offc0 = sd_offc();
     dc_vu1_iv_gif(&m[top + 113 + 3 * (n - 1)], sd_iv + 8 * (n - 1), 0);
-    const int r = pf ? dc_vu1n_sd_drop_ta_pf(v, top, sd_iv, n, pr) : dc_vu1n_sd_drop_ta_iv(v, top, sd_iv, n);
+    const int r = dc_vu1n_sd_drop_ta_iv(v, top, sd_iv, n);   /* 3 dropped, 1 taken by the TA path */
     DC_STAT(dc_sd_stats.culled += (uint32_t)r >> 1);
     if (r) {
         DC_STAT(dc_sd_stats.iv++); DC_STAT(dc_sd_stats.iv_verts += n);

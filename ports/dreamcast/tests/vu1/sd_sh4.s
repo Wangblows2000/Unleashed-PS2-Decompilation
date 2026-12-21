@@ -494,42 +494,6 @@
 	SD_P2V _dc_sd_p2_Pv, 0
 	SD_P2V _dc_sd_p2_PI, 1, 0
 	SD_P2V _dc_sd_p2_P, 0, 0
-! ---- Fused compact prelit pass (dc_sd.c sd_fast, docs/VU1.md "The fused prelit pass"): the compact records and the
-! TA entries of the same packet in one call.  uint32_t dc_sd_pf_<v>(dc_sd_p2_t *a), a as dc_sd_p2_<v>v's with pad[0]
-! = kc and pad[1] = d: kc a copy of the open batch's dc_vu1_ta_t words 0 .. 31 (32-byte aligned; the conversion
-! constants read, the scan words qlo zlo qhi zhi npos amin written as vu1n_ta_ivf_s writes them into k), d the TA
-! entries (32-byte aligned, room for n).  Returns 0 when dc_sd_p2_<v>v does (a vertex's w outside: nothing else to
-! be used); else n when no vertex i >= 2 is ADC: the records and h[] as dc_sd_p2_<v>v's, entries 0 .. n - 1 and kc's
-! scan words as vu1n_ta_ivf_s(kc, out, n, d) leaves them; else a value with bit 31 set (records and h[] as above,
-! entries and scan words not to be used).  Now: those two calls (the reference kdiff_pf.c checks against).
-.macro SD_PF name, p2
-	.text
-	.align 5
-	.global \name
-\name:
-	sts.l	pr,@-r15
-	mov.l	.Lp2\@,r0
-	jsr	@r0
-	mov.l	r4,@-r15
-	tst	r0,r0
-	bt/s	1f
-	mov.l	@r15,r4
-	mov.l	@(16,r4),r6
-	mov.l	@(12,r4),r5
-	mov.l	@(28,r4),r7
-	mov.l	.Livf\@,r0
-	jsr	@r0
-	mov.l	@(24,r4),r4
-1:	add	#4,r15
-	lds.l	@r15+,pr
-	rts
-	nop
-	.align 2
-.Lp2\@:	.long	\p2
-.Livf\@:	.long	_vu1n_ta_ivf_s
-.endm
-	SD_PF _dc_sd_pf_PIv, _dc_sd_p2_PIv
-	SD_PF _dc_sd_pf_Pv, _dc_sd_p2_Pv
 ! No-clip prelit batch (6acba9e3 / c515657b, dc_vu1_native2.c nc_batch with sb): per vertex the input written to VU
 ! memory as the UNPACKs write it (pos x y z 0; RGBA bytes zero-extended; uv V2-16 sign-extended / V2-32, lanes 2 3 = 0)
 ! and the packet: c = MVP * (pos, 1) (lanes in pairs, ((k0 x + k1 y) + k2 z) + k3), Q = 1 / c.w (VU DIV), RGBAQ = the
