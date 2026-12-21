@@ -437,7 +437,7 @@ def addr_of(sym, names):
 PMF_RE = re.compile(r'\w\s*::\s*\*')   # pointer-to-member declarator -> mwabi (MW 12-byte pmf layout)
 
 # Build-stage accounting (summary at the end of report.txt): per-tool subprocess count and wall time, cache hits.
-import time, threading, collections
+import time, threading, collections, json
 STAT = collections.defaultdict(lambda: [0, 0.0]); STAT_LOCK = threading.Lock(); T_START = time.time()
 _run = subprocess.run
 def _timed_run(cmd, *a, **k):
@@ -850,8 +850,8 @@ def compile_one(path, inst, addr=None):
         if old == key:
             st0 = os.stat(obj); os.utime(obj); nm_carry(obj, st0)   # same bytes: the nm cache entry stays valid
             o2_mark(obj, o2); stat_add('cache: content key unchanged'); return obj, None
-        if ocache_get(key, obj):   # these exact inputs were compiled before (flag / plugin / header revert)
-            if os.path.exists(obj + '.uninit'): os.remove(obj + '.uninit')   # belonged to the previous content
+        if ocache_get(key, obj):   # these exact inputs were compiled before (flag / plugin / header revert); restores reports
+            if os.path.exists(obj + '.layout') and os.path.getsize(obj + '.layout'): print(open(obj + '.layout').read(), end='', flush=True)
             open(obj + '.key', 'w').write(key); o2_mark(obj, o2); stat_add('cache: object store hit'); return obj, None
         fail = obj + '.fail'   # deterministic error for exactly these inputs: not recompiled on every run
         if os.path.exists(fail) and open(fail).read().split('\n', 1)[0] == key:
@@ -866,6 +866,7 @@ def compile_one(path, inst, addr=None):
         if lw or os.path.exists(obj + '.layout'): open(obj + '.layout', 'w').write(''.join(l + '\n' for l in lw))
         un = [l for l in r.stderr.splitlines() if l.startswith('mwret-uninit:')]   # uninitialised locals (tools/audit/mwsem.py uninit)
         if un or os.path.exists(obj + '.uninit'): open(obj + '.uninit', 'w').write(''.join(l + '\n' for l in un))
+        if os.path.exists(obj + '.noside'): os.remove(obj + '.noside')   # reports are current again
         # decomp files may each define the game's operator new/delete (identical bodies): keep one
         # D_XXXXXXXX storage lives in the mapped PS2 data window (syms.ld absolute symbols win over weak defs)
         # one listing for both uses below (defined = 3 fields, as --defined-only): the objcopy in between only weakens
@@ -1061,12 +1062,27 @@ def ocache_get(key, obj):
     os.replace(obj + '.tmp', obj)
     try: os.utime(c)
     except OSError: pass
+    # compile reports kept beside the object (<obj>.uninit, <obj>.layout: audits read them per object). A store hit
+    # restores them from <key>.o.side (JSON: suffix -> text, {} = no reports); an entry stored before side files, or
+    # whose side file was pruned, leaves <obj>.noside so the audits count the unit as not covered.
+    try:
+        side = json.load(open(c + '.side')); os.utime(c + '.side')
+    except (OSError, ValueError): side = None
+    for suf in OBJ_SIDE:
+        if side and suf in side: put_text(obj + suf, side[suf])
+        elif os.path.exists(obj + suf): os.remove(obj + suf)
+    if side is None: open(obj + '.noside', 'w').close(); stat_add('object store: hit without reports')
+    elif os.path.exists(obj + '.noside'): os.remove(obj + '.noside')
     return True
+OBJ_SIDE = ('.uninit', '.layout')   # per-object compile reports (mwret plugin): stored with the object
 def ocache_put(key, obj):
     if not OCACHE_MB: return
     import shutil
     c = os.path.join(OCACHE, key[:2], key + '.o'); os.makedirs(os.path.dirname(c), exist_ok=True)
-    t = f'{c}.{os.getpid()}.{threading.get_ident()}.tmp'; shutil.copyfile(obj, t); os.replace(t, c); stat_add('object store: stored')
+    side = {suf: open(obj + suf).read() for suf in OBJ_SIDE if os.path.exists(obj + suf) and os.path.getsize(obj + suf)}
+    t = f'{c}.{os.getpid()}.{threading.get_ident()}.tmp'
+    open(t, 'w').write(json.dumps(side)); os.replace(t, c + '.side')   # before the object: a hit always finds it
+    shutil.copyfile(obj, t); os.replace(t, c); stat_add('object store: stored')
 def ocache_prune():   # only after a run that stored objects; other trees' in-flight .tmp files are left alone
     if os.path.isdir(os.path.join(OUT, 'ocache')):   # the per-tree store before the host store: absolute-path keys, never hit again
         import shutil; shutil.rmtree(os.path.join(OUT, 'ocache'), ignore_errors=True)

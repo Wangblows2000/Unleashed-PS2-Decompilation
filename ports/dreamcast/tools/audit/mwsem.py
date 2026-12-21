@@ -142,8 +142,9 @@ def force_bin():
 def cmd_uninit(game):
     U = os.path.join(game, 'units.list'); O = os.path.join(game, 'objs.list')
     pairs = list(zip((l.rstrip('\n').split('\t') for l in open(U)), (l.strip() for l in open(O))))
-    fb = force_bin(); flagged = {}; nmaybe = 0; nrep = 0
+    fb = force_bin(); flagged = {}; nmaybe = 0; nrep = 0; nos = 0
     for (src, inst, a), obj in pairs:
+        nos += os.path.exists(obj + '.noside')   # object-store hit without stored reports (gamelink OBJ_SIDE)
         if not os.path.exists(obj + '.uninit'): continue
         nrep += 1
         for l in open(obj + '.uninit'):
@@ -156,7 +157,8 @@ def cmd_uninit(game):
         p, v = flagged[a]; st = 'forced' if a in fb else 'MISSING'
         miss += a not in fb
         print(f'{a:08X} {st} {p} {" ".join(sorted(v))}')
-    print(f'uninit: {nrep} units reported, {len(flagged)} with a definite read ({miss} not in force_bin.txt), {nmaybe} maybe reads')
+    print(f'uninit: {nrep} units reported, {len(flagged)} with a definite read ({miss} not in force_bin.txt), {nmaybe} maybe reads; '
+          f'{nos} objects from the object store without reports (not covered: rebuild them or re-run the compile)')
     return 1 if miss else 0
 
 
