@@ -22,6 +22,13 @@ build-input frontend is never rebuilt under other agents' runs.
 Story structure seen so far: stg011 (Windmill Isle, stage id 6) is played as consecutive sections; each clear plays
 the result (S_RESULT voice, JINGLE/CLEAR.ADX), autosaves (MAutoSave 19) and loads the next section of the same stage.
 
+State (2026-12-21 05:45): the hub (town / world map) is not reached yet. stg011 section 1 clears and autosaves
+(b199p, b201p with the entry_amb fix); section 2 teaches boost ("If you press the X button..."): holding X from before
+the lesson never boosts, re-pressing X does (story_to_hub_e.pad), and Sonic then reaches the town part of the stage
+but gets stuck at fences (E: field 19800). Next: story_to_hub_e/g from build-story/vmu_s1a (section-1 card) on the
+Deck once it is open, several in parallel, and keep the best; once a card is saved in the hub, story_hub_explore.pad
+(town / world map pointer sweep). Pause menu items are not drawn on b201p and item 1 acts as Continue (ws-vram).
+
 ## Results
 
 | step | pad | build | result | notes |
