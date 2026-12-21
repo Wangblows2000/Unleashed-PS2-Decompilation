@@ -1700,5 +1700,44 @@ gamelink.OCACHE, gamelink.OCACHE_MB = _sv; shutil.rmtree(_oc)
 check('object store: a hit restores the unit\'s compile reports (uninit kept, stale layout removed); no stored reports -> .noside',
       _h1 and _h2 and _r1 == ("mwret-uninit: f.c:3: f: 'x' definite\n", False, False) and _r2 == (False, True), (_r1, _r2))
 
+# 32. B56-L inline cores (tools/mips2c.py inline_core / inline_row_ok, tools/gamelink.py inline filter; ws-cg 2026-12-21):
+# gp only as a load / store base, FPU arithmetic, at most INL_MAX instructions; a core that reads a register outside the
+# callee's mask row (an ARGMASK_FIXED prototype of a native callee) is not inlined; a call is replaced by its core.
+def seq30(*ins):
+    return [(mn, list(ops), None) for mn, ops in ins] + [('jr', ['ra'], None), ('nop', [], None)]
+q30 = mips2c.inline_core('func_00300000', seq30(('lw', ['v0', '-0x5290(gp)']), ('lwc1', ['f0', '0x4(a0)']), ('mul.s', ['f0', 'f0', 'f12']),
+                                               ('abs.s', ['f0', 'f0']), ('cvt.w.s', ['f1', 'f0'])))
+check('inline_core: gp-based load, FPU arithmetic (mul.s / abs.s / cvt.w.s) accepted', q30 is not None and len(q30[1]) == 5, q30)
+check('inline_core: gp written / gp as an ALU operand rejected',
+      mips2c.inline_core('func_00300000', seq30(('lw', ['gp', '0x0(a0)']))) is None
+      and mips2c.inline_core('func_00300000', seq30(('addu', ['v0', 'gp', 'a0']))) is None)
+check('inline_core: sp / ra / at operands and c.cond rejected',
+      all(mips2c.inline_core('func_00300000', seq30(x)) is None for x in
+          (('lw', ['v0', '0x0(sp)']), ('addu', ['v0', 'at', 'a0']), ('c.eq.s', ['f12', 'f13']), ('move', ['v0', 'ra']))))
+n30 = mips2c.INL_MAX
+check(f'inline_core: {n30} core instructions accepted, {n30 + 1} rejected',
+      mips2c.inline_core('func_00300000', seq30(*[('addiu', ['v0', 'v0', '1'])] * n30)) is not None
+      and mips2c.inline_core('func_00300000', seq30(*[('addiu', ['v0', 'v0', '1'])] * (n30 + 1))) is None)
+sv30 = (dict(mips2c.MASKS), dict(mips2c.INLINE))
+try:
+    mips2c._INL_OK.clear()
+    mips2c.MASKS.clear(); mips2c.MASKS.update({'func_00300100': (2, 0, 0), 'func_00300200': (1, 0, 0), 'func_00300300': (0, 1, 0), 'func_00300500': (1, 0, 0)})
+    core30 = [('lw', ['v0', '0x0(a0)']), ('addu', ['v0', 'v0', 'a1'])]
+    check('inline_row_ok: reads a0 a1 inside row (2, 0); outside row (1, 0); f12 inside (0, 1); a register written first is no read',
+          mips2c.inline_row_ok('func_00300100', core30) and not mips2c.inline_row_ok('func_00300200', core30)
+          and mips2c.inline_row_ok('func_00300300', [('mov.s', ['f0', 'f12'])])
+          and mips2c.inline_row_ok('func_00300500', [('addiu', ['a1', 'a0', '4']), ('lw', ['v0', '0x0(a1)'])]))
+    mips2c.INLINE.clear(); mips2c.INLINE.update({'func_00300100': (None, core30), 'func_00300200': (None, core30)})
+    body30 = [('ins', 'jal', ['func_00300100']), ('ins', 'addiu', ['a1', 'zero', '7']), ('ins', 'jal', ['func_00300200']), ('ins', 'nop', [])]
+    out30 = mips2c.inline_calls('func_00300400', body30)
+    check('inline_calls: delay slot first, then the core; the call outside the row stays a call',
+          out30[:3] == [('ins', 'addiu', ['a1', 'zero', '7']), ('ins', 'lw', ['v0', '0x0(a0)']), ('ins', 'addu', ['v0', 'v0', 'a1'])]
+          and out30[3] == ('ins', 'jal', ['func_00300200']), out30)
+finally:
+    mips2c.MASKS.clear(); mips2c.MASKS.update(sv30[0]); mips2c.INLINE.clear(); mips2c.INLINE.update(sv30[1]); mips2c._INL_OK.clear()
+gl30 = open(os.path.join(PORT, 'tools', 'gamelink.py')).read()
+check('gamelink inline filter: matched decomp units of the decomp tree (no family instance) are candidates',
+      "ss[0][0].startswith(SRC + os.sep) and ss[0][1] is None and '/families/' not in ss[0][0]" in gl30)
+
 print(f'{len(FAILS)} failures')
 sys.exit(1 if FAILS else 0)

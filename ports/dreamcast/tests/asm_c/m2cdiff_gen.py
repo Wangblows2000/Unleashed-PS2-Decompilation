@@ -70,6 +70,9 @@ if os.environ.get('M2CDIFF_INLINE'):
     sp_ = importlib.util.spec_from_file_location('mips2c', mp); M = importlib.util.module_from_spec(sp_)
     sys.modules['mips2c'] = M; sp_.loader.exec_module(M)
     os.environ['MIPS2C_INLINE'] = os.environ['M2CDIFF_INLINE']; M.load_tables(); INL = dict(M.INLINE)
+    # named callees (config/symbols.txt, e.g. MovieManager_Construct = func_0023B610): A calls them by name; the
+    # translator inlines them through SYM2F like a func_ operand
+    INL.update({n_: INL[f_] for n_, f_ in M.SYM2F.items() if f_ in INL and n_ not in INL})
 def chain(f):   # an inlinable callee's composed core (thunk chains followed like the translator's passes) and final target
     tgt, core = INL[f]; core = list(core); hop = 0
     while tgt and tgt in INL and hop < 16: tgt, c2 = INL[tgt]; core += list(c2); hop += 1
@@ -193,7 +196,7 @@ def tstub(n, rt, a, callee):   # transparent stub of an inlinable callee (M2CDIF
     sl = next((x for x in (M.gcc_slots(M.ARGI[:k], M.WIDE.get(callee, set())) for k in range(9)) if len(x) == len(ii)), None)
     if sl is None: raise SystemExit(f'm2cdiff_gen: {n}: {len(ii)} int slots match no argument count of {callee}')
     ps = ', '.join(f'{t} a{k}' for k, t in enumerate(a)) or 'void'
-    L = [f'extern "C" {rt} {n}({ps}) {{', '  u64 ' + ', '.join(f'r_{r} = 0' for r in M.REGS if r != 'zero') + ';',
+    L = [f'extern "C" {rt} {n}({ps}) {{', '  u64 ' + ', '.join(f'r_{r} = {M.x_entry_val(r)}' for r in M.REGS if r != 'zero') + ';',   # gp: the game's gp (gp-base loads in a core)
          '  u64 hi = 0, lo = 0, hi1 = 0, lo1 = 0; int fcc = 0; f32 acc = 0; (void)hi; (void)lo; (void)hi1; (void)lo1; (void)fcc; (void)acc;',
          '  f32 ' + ', '.join(f'f{k} = 0' for k in range(32)) + ';']
     for (kd, r), k in zip(sl, ii):
@@ -217,7 +220,7 @@ def tstub(n, rt, a, callee):   # transparent stub of an inlinable callee (M2CDIF
         # the inlining caller calls G with G's row cut like x_trunc at its site: trailing arguments that are leftovers
         # drop; defined there = what this call passed to F (its non-stale prefix) and what the core writes
         mk = M.MASKS.get(tgt, (8, 8, 1)); wg = M.WIDE.get(tgt, ())
-        dn = {r for kd, r in sl} | {f'f{12 + j}' for j in range(len(fi))} | {o[0] for mn, o in core if o and mn not in M.INL_MEM - {'lw', 'lh', 'lhu', 'lb', 'lbu', 'ld', 'lwc1'}}
+        dn = {r for kd, r in sl} | {f'f{12 + j}' for j in range(len(fi))} | {o[1 if mn == 'mtc1' else 0] for mn, o in core if o and mn not in M.INL_MEM - {'lw', 'lh', 'lhu', 'lb', 'lbu', 'ld', 'lwc1'}}
         gi, gf = mk[0], mk[1]
         while gi > 0 and M.ARGI[gi - 1] not in dn and M.ARGI[gi - 1] not in wg: gi -= 1
         while gf > 0 and f'f{11 + gf}' not in dn: gf -= 1
