@@ -2114,6 +2114,24 @@ and the Makefile has `GAME_WRAPS += func_00523060 func_0052CF60`.
 - `dc_vu1n_ta_iv` -> `ta_iv_fuse` as a tail call (no frame): ta_iv_fuse's "not this way" exits go on to ta_iv_slow
   themselves (as dc_vu1n_ta_iv did after it returned 0; DC_VU1_PROF's direct count at its joins).  fcost per compact
   packet 70 + 300 -> 39 + 315 cycles.
+- `dc_vu1n_sd_drop_ta_iv` (sd_fast's and sd_prelit's compact packet): its usual answer in one frame (`ta_iv_go`): after
+  the drop pretest, ta_iv_fuse's fold path inline when nothing is left to decide (fused join on, strip batch open, no
+  fan, NLOOP n, FPSCR the VU mode, the batch's converter the ivf_s one -- `tif_fgen` / `tif_fok`, shared with
+  ta_iv_fuse --, vertex 2 drawn, `ta_fuse_miss` 0: ta_fuse_d's cached room); else dc_vu1n_ta_iv from the start.  One
+  call site (the fold inline once).  sdviewta dr asm 3809 -> 3755 ns/v, C 5019 -> 4964 (stats build).
+- Next (not started in code): a prelit fused kernel for sd_fast's compact path (c7a466da / d8dd38e2), the prelit
+  counterpart of dc_sd_ncf_PI.  Today per packet: dc_sd_p2_PIv (fcost 115 entry + 100 per vertex + 87 exit) writes the
+  compact records, then dc_vu1n_sd_drop_ta_iv's fold path runs vu1n_ta_ivf_s over them (48 entry + ~66 per vertex,
+  its own block per entry) into the TA chunk.  Fused, the records' 8 loads per vertex, ivf_s's loop / block and its
+  entry / exit go; the conversion math stays.  Estimate ~16 cycles per vertex (~10 % of the two passes) plus ~100 per
+  packet.  Constraints found: p2's loop holds r1-r14 and both FP banks (header of tests/vu1/sd_sh4.s), ivf_s's holds
+  r0-r14 and fr0-fr15 with 12 float constants, so the fused loop reloads the TA constants from a block each vertex
+  (FMOV @(R0,Rn)); the loop body is past BF/BT reach (320 B), so the back edge stays BT + BRA.  Exactness needs the
+  records anyway for: the drop pretest (sd_drop_iv_xy: vertices 0-2), sd_drop_iv_rest (all), ADC strip runs
+  (ta_runs) and fb_keep_iv (last two) -> keep writing the records (stores are cheap) and write the entries at
+  ta_fuse_d's d in the same loop; commit (fuse_done, bf_join, k, keep) only when no vertex is ADC and the drop
+  pretest fails, else the record path from the drop test on (entries past k->d are uncommitted scratch).  Gate:
+  a kdiff_pf.c (entries + scan + records against p2_PIv then ivf_s on random batches), then sdviewta / meshview.
 - sd_c7a466da / sd_d8dd38e2 (dc_sd.c sd_prelit inlined; b196p late DR 2.1 %): sd_fast, the compact path alone (no
   guess, direct TA on, strip NLOOP n >= 3, no cached constant under the packet, VF16's guard-band words equal to the
   last batch's that passed gb_ok in K[29 31 33]); every check accumulated without a branch (an asm barrier per term:
