@@ -1,7 +1,8 @@
 /* Host test of dc_cold_l2_release_span's run selection (src/mem/dc_cold.c).  TEST ONLY.
  * tests/mem/l2span_host.sh cuts the function out of dc_cold.c into build-mem/l2span_body.inc; the tables it reads are
  * defined here.  Cases: neighbours by pitch, a foreign block between slots, busy slots, the least recently used run,
- * pages a frame also holds, the L2_FLOOR rule, one-slot requests, no run. */
+ * pages a frame also holds, the L2_FLOOR rule (victim slots, empty ones included), code 0 (no unique page in the run),
+ * one-slot requests, no run. */
 #include <stdio.h>
 #include <stdint.h>
 #include <string.h>
@@ -17,6 +18,8 @@ static void irq_restore(int o) { (void)o; }
 static uint8_t *freed[L2_MAX]; static uint32_t nfreed;
 static void pvr_mem_free(void *p) { freed[nfreed++] = p; }
 static void l2_count(void) {}
+static uint32_t pressed;
+static void l2_pressed(uint32_t got) { pressed += got; }
 #include "l2span_body.inc"
 #define P 65600u                                    /* block pitch */
 static uint8_t *const V = (uint8_t *)0x1000000;
@@ -36,39 +39,54 @@ int main(void) {
     /* 12 neighbours, unique pages, use rising with the address except an old trio at 6..8 */
     reset();
     for (unsigned i = 0; i < 12; i++) slot(30 + i, i, 100 + i, i >= 6 && i <= 8 ? 1 + i : 50 + i);
-    CHECK(dc_cold_l2_release_span(131072 + 64) == 1); CHECK(nfreed == 3); CHECK(was_freed(6) && was_freed(7) && was_freed(8));
+    CHECK(dc_cold_l2_release_span(131072 + 64, 1) == 1); CHECK(nfreed == 3); CHECK(was_freed(6) && was_freed(7) && was_freed(8));
     CHECK(l2_nv == 9 && !l2s[36] && !l2s[37] && !l2s[38] && l2_page[36] == 0xFFFF && !l2_of[106]);
     /* after that the trio's slots are gone: runs may not bridge the hole (5 and 9 are not neighbours) */
     nfreed = 0; l2_use[35] = 1; l2_use[39] = 2; l2_use[40] = 60; l2_use[41] = 61;
-    CHECK(dc_cold_l2_release_span(131072 + 64) == 0 || !(was_freed(5) && was_freed(9)));
+    CHECK(dc_cold_l2_release_span(131072 + 64, 1) == 0 || !(was_freed(5) && was_freed(9)));
     /* a foreign 4 KiB block between slots 2 and 3: no run of 3 across it */
     reset();
     for (unsigned i = 0; i < 3; i++) slot(30 + i, i, 100 + i, 1);
     for (unsigned i = 3; i < 5; i++) slot(30 + i, 1000 + i, 100 + i, 1);
     for (unsigned i = 0; i < 9; i++) slot(60 + i, 20 + 2 * i, 200 + i, 99);       /* scattered, keep the floor satisfied */
-    CHECK(dc_cold_l2_release_span(4 * 65536) == 0); CHECK(nfreed == 0 && l2_nv == 14);
-    CHECK(dc_cold_l2_release_span(131072 + 64) == 1); CHECK(nfreed == 3 && was_freed(0) && was_freed(1) && was_freed(2));
+    CHECK(dc_cold_l2_release_span(4 * 65536, 1) == 0); CHECK(nfreed == 0 && l2_nv == 14);
+    CHECK(dc_cold_l2_release_span(131072 + 64, 1) == 1); CHECK(nfreed == 3 && was_freed(0) && was_freed(1) && was_freed(2));
     /* a busy slot is in no run */
     reset();
     for (unsigned i = 0; i < 12; i++) slot(30 + i, i, 100 + i, 10 + i);
     l2_busy[31] = 1;
-    CHECK(dc_cold_l2_release_span(131072 + 64) == 1); CHECK(was_freed(2) && was_freed(3) && was_freed(4) && !was_freed(1));
+    CHECK(dc_cold_l2_release_span(131072 + 64, 1) == 1); CHECK(was_freed(2) && was_freed(3) && was_freed(4) && !was_freed(1));
     /* pages a frame also holds and empty slots count as never used: the run of them wins over older unique pages */
     reset();
     for (unsigned i = 0; i < 12; i++) slot(30 + i, i, i >= 9 ? 0xFFFF : 100 + i, 5 + i);
     slot(50, 12, 300, 900); slot(51, 13, 301, 901); slot(52, 14, 0xFFFF, 0);
     ftag_[0] = 300; ftag_[1] = 301; nfpool = 2;
-    CHECK(dc_cold_l2_release_span(131072 + 64) == 1); CHECK(nfreed == 3); CHECK(!was_freed(0) && !was_freed(1));
+    CHECK(dc_cold_l2_release_span(131072 + 64, 1) == 1); CHECK(nfreed == 3); CHECK(!was_freed(0) && !was_freed(1));
     CHECK((was_freed(9) && was_freed(10) && was_freed(11)) || (was_freed(12) && was_freed(13) && was_freed(14)));
-    /* the floor: 9 unique pages, a run with 3 of them would leave 6 < 8 -> refused; a run of duplicates is taken */
+    /* the floor: 9 slots, a run of 3 would leave 6 < 8 -> refused; one slot: 9 - 1 = 8 stays */
     reset();
     for (unsigned i = 0; i < 9; i++) slot(30 + i, i, 100 + i, 5 + i);
-    CHECK(dc_cold_l2_release_span(131072 + 64) == 0); CHECK(nfreed == 0 && l2_floor_hits == 1);
-    CHECK(dc_cold_l2_release_span(1000) == 1); CHECK(nfreed == 1 && was_freed(0));   /* one slot: 9 - 1 = 8 stays */
+    CHECK(dc_cold_l2_release_span(131072 + 64, 1) == 0); CHECK(nfreed == 0 && l2_floor_hits == 1);
+    CHECK(dc_cold_l2_release_span(1000, 1) == 1); CHECK(nfreed == 1 && was_freed(0));
+    /* empty slots count for the floor too (p5n42: L2 at 0 slots under texture pressure) */
+    reset();
+    for (unsigned i = 0; i < 10; i++) slot(30 + i, i, 0xFFFF, 0);
+    CHECK(dc_cold_l2_release_span(131072 + 64, 0) == 0); CHECK(nfreed == 0 && l2_nv == 10);
+    CHECK(dc_cold_l2_release_span(65536 + 64, 0) == 1); CHECK(nfreed == 2 && l2_nv == 8);
+    CHECK(dc_cold_l2_release_span(1000, 0) == 0 && l2_nv == 8);
+    /* code 0: a run holding a unique page is not taken; empty / duplicate runs are; code 1 takes the unique run */
+    reset();
+    for (unsigned i = 0; i < 12; i++) slot(30 + i, i, i == 1 || i == 4 || i == 7 || i == 10 ? 100 + i : 0xFFFF, 1);
+    pressed = 0;
+    CHECK(dc_cold_l2_release_span(131072 + 64, 0) == 0); CHECK(nfreed == 0);
+    CHECK(dc_cold_l2_release_span(65536 + 64, 0) == 1); CHECK(nfreed == 2 && pressed == 2 * 65536);
+    CHECK(was_freed(2) && was_freed(3));
+    nfreed = 0;
+    CHECK(dc_cold_l2_release_span(65536 + 64, 1) == 1); CHECK(nfreed == 2 && l2_nv == 8);
     /* too few slots / no L2 */
     reset(); slot(30, 0, 100, 1); slot(31, 1, 101, 1);
-    CHECK(dc_cold_l2_release_span(131072 + 64) == 0);
-    reset(); l2s[0] = NULL; CHECK(dc_cold_l2_release_span(1000) == 0);
+    CHECK(dc_cold_l2_release_span(131072 + 64, 1) == 0);
+    reset(); l2s[0] = NULL; CHECK(dc_cold_l2_release_span(1000, 1) == 0);
     printf("l2span_host: %s\n", fails ? "FAILED" : "all cases pass");
     return fails != 0;
 }
