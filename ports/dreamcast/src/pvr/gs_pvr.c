@@ -105,7 +105,7 @@ static uint32_t vu_fser;
 #define vb_gate (gs_pvr_vu_fgen & 7u)
 #define VU_FGEN(g) (gs_pvr_vu_fgen = (++vu_fser << 3) | (g))
 #define VU_SCLOSE() do { if (__builtin_expect(dc_vu1_ta_sopen != 0, 0)) dc_vu1_ta_close(); gs_pvr_vu_fgen = 0; } while (0)
-#include "pvr_hash.h"
+#include "pvr_hash_bulk.h"
 #include "pvrtex.h"
 #include "../dma/dc_dma.h"
 
@@ -1284,7 +1284,7 @@ static void xfer_feed(const void *p, uint32_t n) {
     }
     upl_t *U = &upl[xfer.u];
     uint64_t t0 = DC_STAT_NS();
-    if (npk) pvr_hash_update(&xfer.hs, p, n);
+    if (npk) pvr_hash_update4(&xfer.hs, p, n);
     xfer.got += n;
     if (xfer.got >= xfer.total) {           /* complete: identity -> pack records */
         U->id = pvr_hash_final(&xfer.hs); U->done = 1;
