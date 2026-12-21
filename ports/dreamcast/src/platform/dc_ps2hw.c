@@ -406,6 +406,26 @@ static __attribute__((noinline)) void dma_chain1(uint32_t chcr) {
             s->direct = n - qwc;
             continue;
         }
+        /* Second case, most of the rest (the mesh packets' ref tags, the call / ret pairs; lap2b59dr DR: ~1,900 tags a
+         * frame through tag1_slow, 2.1 ms/frame): ID 1-6 without the IRQ bit, both codes count-only, the normal state,
+         * not a ret on an empty stack: what tag1_slow does for it -- the two codes counted, the packet (ref / refs at
+         * ADDR, the others after the tag) to vif1_data, which in this state is vif1_packet (no DIRECT owed), and the
+         * next tag as tag1_slow's switch (the walk does not stop here) */
+        const uint32_t m1 = (c1 >> 24) & 0x7F;
+        uint32_t ok2 = ((0x7Eu >> id) & 1) & (m0 < 32) & ((VIF1_COUNT_ONLY >> (m0 & 31)) & 1) & (m1 < 32)
+                       & ((VIF1_COUNT_ONLY >> (m1 & 31)) & 1) & ((s->direct | s->need) == 0) & (vu1_ready != 0)
+                       & ((id != 6) | (cs.asp != 0));
+        __asm__("" : "+r"(ok2));
+        if (__builtin_expect(ok2, 1)) {
+            const uint32_t next = tadr + 16, a1 = tag[1], after = next + qwc * 16;
+            DC_STAT(st.tags++; st.tag_id[id]++; st.vif[m0]++; st.vif[m1]++);
+            const uint32_t pa = ((id == 3) | (id == 4)) ? a1 : next;
+            if (id == 5) { if (cs.asp < 2) cs.asr[cs.asp++] = after; tadr = a1; }
+            else if (id == 6) tadr = cs.asr[--cs.asp];
+            else tadr = id == 1 ? after : id == 2 ? a1 : next;
+            if (qwc) { DC_STAT(st.bytes[1] += qwc * 16); vif1_packet((const uint32_t *)dma_ptr_v(pa), qwc * 4); }
+            continue;
+        }
         id &= 7;
         DC_STAT(st.tags++; st.tag_id[id]++);
         tadr = tag1_slow(tag, tadr, &cs);
