@@ -30,8 +30,9 @@ static uint32_t g1[16], g2[16], k1[64], k2[64], ka1[8], ka2[8];
 static int nfogless;
 static uint32_t ftoi16(float x) { float y = x * 16.0f; int32_t t; __asm__("ftrc %1,fpul\n\tsts fpul,%0" : "=r"(t) : "f"(y) : "fpul"); return (uint32_t)t; }
 static uint32_t f2u(float f) { uint32_t u; memcpy(&u, &f, 4); return u; }
-/* what dc_vu1n_sd_ncf wrote from the reference kernel's frame (fog: a->pos is the F word; uv the colour word) */
-static void ref_end(const ncf_t *a) {
+/* what dc_vu1n_sd_ncf wrote from the reference kernel's frame (fog: a->pos is the F word; uv the colour word): only for
+ * a KDIFF_REF before a1214288 (-DKDIFF_NCF_PRE_END); since then both kernels write g / k / kalt (NCFEND) */
+static __attribute__((unused)) void ref_end(const ncf_t *a) {
     const uint32_t fw = (uint32_t)(uintptr_t)a->pos, cw = (uint32_t)(uintptr_t)a->uv;
     uint32_t *const g = a->g, *const k = a->k;
     k[24] = a->npos; k[30] = a->amin;
@@ -67,7 +68,10 @@ static void setup(int n, int mode) {
 }
 static int run(int n, int mode) {
     setup(n, mode);
-    old_dc_sd_ncf_PI(&A); ref_end(&A);
+    old_dc_sd_ncf_PI(&A);
+#ifdef KDIFF_NCF_PRE_END          /* KDIFF_REF before a1214288: its kernel left g / k / kalt to the glue */
+    ref_end(&A);
+#endif
     if (A.fogmask) dc_sd_ncf_PI(&B); else { nfogless++; dc_sd_ncf_PI0(&B); }
     B.d = A.d; B.in = A.in; B.g = A.g; B.k = A.k; B.kalt = A.kalt;
     B.uv = A.uv; B.npos = A.npos; B.qlo = A.qlo; B.qhi = A.qhi;   /* no longer written (in g / k / kalt instead) */

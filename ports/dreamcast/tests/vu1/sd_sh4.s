@@ -911,10 +911,9 @@
 	shlr8	r0
 	mov.l	r0,@(28,r10)
 	mov.l	@(60,r13),r3
-	sub	r3,r0
-	mov	r0,r2
-	shll	r2
+	cmp/hi	r0,r3
 	subc	r2,r2
+	sub	r3,r0
 	and	r2,r0
 	add	r0,r3
 	mov.l	r3,@(60,r13)
@@ -924,18 +923,16 @@
 	xor	r2,r1
 	fmul	fr0,fr7
 	add	r1,r1
-	mov	r2,r0
-	shlr2	r0
+	mov	r2,r3
 	fadd	fr14,fr2
-	shlr2	r0
+	mov	#-7,r0
 	fadd	fr15,fr3
-	shlr2	r0
+	shld	r0,r3
 	fadd	fr6,fr2
-	shlr	r0
 	fadd	fr7,fr3
 	add	r2,r2
 	fadd	fr10,fr2
-	sub	r0,r2
+	sub	r3,r2
 	fadd	fr11,fr3
 	or	r2,r1
 	fldi1	fr12
@@ -990,15 +987,12 @@
 	fmul	fr12,fr9
 	ftrc	fr9,fpul
 	sts	fpul,r2
-	mov	r2,r1
-	shll	r1
+	cmp/pz	r2
 	subc	r1,r1
-	not	r1,r1
 	and	r1,r2
 	mov.l	@r13,r1
 	cmp/gt	r1,r2
-	movt	r0
-	neg	r0,r0
+	subc	r0,r0
 	xor	r2,r1
 	and	r0,r1
 	xor	r1,r2
@@ -1006,9 +1000,8 @@
 	mov.l	r2,@(4,r4)
 .endif
 	not	r2,r2
-	shll16	r2
-	shll2	r2
-	shll2	r2
+	mov	#20,r0
+	shld	r0,r2
 	mov.l	@(24,r13),r0
 	and	r0,r2
 .else
@@ -1061,18 +1054,16 @@
 	! SCHED-END
 .endm
 ! the scan of the vertex in fr10 (Q) / fr2 (Z); stubs: NCFSCANX.  Entered with Q > 0 (the loop: Q > ZMIN; the rare
-! path tests it and comes in at .Lfcnt): counted, then ONE branch (a flycast block each) for a new extreme: qlo > Q or
-! Q > qhi (the first: qhi = 0 < Q); .Lfupd sorts it as before (first / smaller / larger).  r0 r1: dead here.
+! path tests it and comes in at .Lfcnt): counted, then a branch per compare for a new extreme: qlo > Q, Q > qhi (the
+! first: qhi = 0 < Q); .Lfupd sorts it as before (first / smaller / larger).  (Two branches: no memory operation in
+! either flycast block, 3 cycles against 5 for MOVT / OR / TST and one.)
 .macro NCFSCAN t
 .Lfcnt\t:
-	fcmp/gt	fr10,fr14
 	add	#1,r12
-	movt	r0
+	fcmp/gt	fr10,fr14
+	bt	.Lfupd\t
 	fcmp/gt	fr15,fr10
-	movt	r1
-	or	r1,r0
-	tst	r0,r0
-	bf	.Lfupd\t
+	bt	.Lfupd\t
 .Lfscan\t:
 .endm
 ! Q not > ZMIN (or NaN), after the entry's stores: rq = 0 if !(Q * Q > 0), else FSRRA(Q * Q) with the sign of Q;

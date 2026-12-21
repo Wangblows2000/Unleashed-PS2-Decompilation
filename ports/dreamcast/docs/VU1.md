@@ -2141,6 +2141,13 @@ and the Makefile has `GAME_WRAPS += func_00523060 func_0052CF60`.
   bf_join / bf_note) compiles out with the stats (DC_NOSTATS): fuse_finish 126 -> 108 in dist builds.  sdviewta dr asm
   3755 -> 3694 ns/v, dr_bf 4159 -> 4093.  (sdviewta dr: ~5.3 vertices per packet, so per-packet glue dominates ns/v:
   10 cycles a packet ~ 9 ns/v.)
+- dc_sd_ncf_PI / PI0 loop 130 -> 125 cycles per vertex (fcost; kdiff ncf 653 -> 627 ns/vertex, 0 mismatching): the
+  scan's new-extreme test is two BT (no memory operation in either flycast block) instead of MOVT / OR / TST and one
+  BF; the colour SWAR's h >> 7 is one SHLD (-7 in r0) instead of four shifts; the F word's max(F, 0) is CMP/PZ + SUBC,
+  its min(., 4080) SUBC instead of MOVT / NEG, ~F << 20 one SHLD; amin = min(amin, A) by CMP/HI + SUBC.  pairsched
+  knows SHLD / SHAD.  kdiff_ncf: the reference's g / k / kalt are its own since a1214288 (ref_end only with
+  -DKDIFF_NCF_PRE_END).  sdviewta's corpora barely run this kernel (dr asm 3694 either way); the game's DR does
+  (b196p: 5.7 % of samples).
 - Next (not started in code): a prelit fused kernel for sd_fast's compact path (c7a466da / d8dd38e2), the prelit
   counterpart of dc_sd_ncf_PI.  Today per packet: dc_sd_p2_PIv (fcost 115 entry + 100 per vertex + 87 exit) writes the
   compact records, then dc_vu1n_sd_drop_ta_iv's fold path runs vu1n_ta_ivf_s over them (48 entry + ~66 per vertex,
