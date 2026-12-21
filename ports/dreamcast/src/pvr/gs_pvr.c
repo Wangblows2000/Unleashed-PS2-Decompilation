@@ -16,12 +16,15 @@
  *  - [v2] Depth: PVR z must be 1/w for perspective-correct texturing. STQ primitives use z = Q. The GS Z of STQ
  *    vertices is fitted as Zgs = a + b*Q (exact for a projective transform; extremes of Q in the frame are used);
  *    non-STQ primitives then use z = (Zgs - a) / b, so STQ and non-STQ geometry share one depth scale. Until a
- *    fit exists: z = Zgs / 2^zbits. z is clamped to >= 1e-8; the background plane depth is 0.
+ *    fit exists: z = Zgs / 2^zbits. z is clamped to >= 1e-8; the background plane depth is 0.  2D STQ vertices: Q = 1
+ *    (left at 1, not 1/w) with a Zgs off the fit ((Zgs - a) / b outside 1 +- 1%; UI is drawn at Zgs near the top) take
+ *    the non-STQ depth and are no fit samples (z = Q = 1 put depth-tested UI behind any geometry nearer than w = 1).
  *    GS ZTEST GEQUAL/GREATER/ALWAYS/NEVER -> PVR GEQUAL/GREATER/ALWAYS/NEVER; ZBUF.ZMSK -> depth write off.
  *  - Lists: ABE -> TR (autosort off = GS submission order); alpha test GEQUAL/GREATER/NOTEQUAL w/o ABE -> PT;
  *    else OP. FBMSK hiding RGB (depth-only pass) -> TR with blend ZERO,ONE. [v2] Order preservation: a primitive
- *    without depth test that would go to OP/PT after a TR primitive in the same scene goes to TR (OP: ONE/ZERO;
- *    PT: SRCALPHA/INVSRCALPHA), an OP one after a PT primitive goes to PT, so 2D layering keeps GS order.
+ *    without depth test or without depth write (ZMSK) that would go to OP/PT after a TR primitive in the same scene
+ *    goes to TR (OP: ONE/ZERO; PT: SRCALPHA/INVSRCALPHA), an OP one after a PT primitive goes to PT, so 2D layering
+ *    and depth-tested overlays keep GS order.  PT: the GS alpha reference through the vertex alpha table (alut_p).
  *  - Blend: GS (A-B)*C+D is solved into coefficients on Cs and Cd; (0,1,As,1-As) map to ZERO/ONE/SRCALPHA/INVSRCALPHA.
  *    C=FIX is approximated by vertex alpha = FIX (texture alpha ignored); Ad is treated as 1. Subtractive and other
  *    unsupported forms fall back to SRCALPHA/INVSRCALPHA (logged once).
@@ -241,6 +244,7 @@ static struct {
     uint32_t fixalpha; int use_fix, force_a;
     uint32_t serial;
     uint32_t avmin;                 /* alpha test moved to OP: lowest GS vertex alpha that keeps it unfailable (0: none) */
+    uint32_t pt_need;               /* PT alpha test: lowest passing GS fragment alpha (fk_build's alpha table; 0: none) */
 } cur;
 static int dirty = 1;               /* 1: draw state to rebuild; 2: only the PRIM type changed (build memo) */
 static int pt_lock;                 /* a vertex below cur.avmin: the state stays PT until a draw register changes */
@@ -1886,6 +1890,7 @@ static void zfit_solve(void) {
 }
 static inline void zfit_sample(float q, float z) {
     if (!(q > 0.0f)) return;
+    if (q == 1.0f && zc.ok) { const float zq = (z - zc.a) * zc.inv_b; if (!(zq > 0.99f && zq < 1.01f)) return; }   /* 2D */
     if (!zc.n) { zc.qlo = zc.qhi = q; zc.zlo = zc.zhi = z; zc.n = 1; return; }
     int ch = 0;
     if (q < zc.qlo) { zc.qlo = q; zc.zlo = z; ch = 1; }
@@ -1982,7 +1987,7 @@ static pvr_ptr_t blob_get(void) {
 typedef struct { uint32_t w[14]; } bmk_t;
 typedef struct {
     bmk_t k;
-    pvr_poly_hdr_t hdr; uint32_t clip[8]; float sc[4]; uint32_t avmin, fixalpha;
+    pvr_poly_hdr_t hdr; uint32_t clip[8]; float sc[4]; uint32_t avmin, fixalpha, pt_need;
     uint8_t ok, list, use_fix, force_a, promoted, clip_en, ptst;   /* ptst: 1 alpha test -> OP counted, 2 PT kept */
 } bme_t;
 static bme_t bme[BME_N];
@@ -2015,7 +2020,7 @@ static void build_full(void) {
     int c = (gs.prim >> 9) & 1, tme = (pa >> 4) & 1, fge = (pa >> 5) & 1, abe = (pa >> 6) & 1, fst = (pa >> 8) & 1;
     uint64_t fr = gs.frame[c], zb = gs.zbuf[c], te = gs.test[c], t0 = gs.tex0[c];
     unsigned fbw = (fr >> 16) & 0x3F, fbp = fr & 0x1FF, fpsm = (fr >> 24) & 0x3F;
-    dirty = 0; cur.ok = 1; cur.serial = ++serial_ctr; cur.promoted = 0; cur.avmin = 0; cur.rtt = 0;
+    dirty = 0; cur.ok = 1; cur.serial = ++serial_ctr; cur.promoted = 0; cur.avmin = 0; cur.pt_need = 0; cur.rtt = 0;
     unsigned atst = (te >> 1) & 7, ate = te & 1, ztst = (te >> 17) & 3, zte = (te >> 16) & 1;
     if (ate && atst == 0) { cur.ok = 0; return; }                      /* alpha test NEVER */
     if (!fbw) { cur.ok = 0; return; }
@@ -2135,10 +2140,14 @@ static void build_full(void) {
     bme_t *E = NULL;
     bmk_t K;
     unsigned ptst = 0;
+    uint32_t pt_need = 0;
+    /* ord: the state cannot occlude through depth (no depth test, or ZBUF.ZMSK: no depth write), so only the GS
+     * submission order places it against earlier primitives: order preservation below */
+    const int ord = !cur.ztest || ((zb >> 32) & 1);
     if (gk == GK_KEEP && !TT && !(V && V->dt) && !pt_lock) {   /* header memo (bme) */
         const unsigned tx = cur.textured ? 1u | tcc << 1 | tfx << 2 | (unsigned)(tex_alpha != 0) << 4 | tex_lv << 5 |
                                            (unsigned)((gs.tex1[c] >> 5) & 1) << 7 | (unsigned)(gs.clamp[c] & 15) << 8 : 0;
-        const unsigned pd = !cur.ztest && T->open >= 0 ? 1u | (unsigned)(scn[T->open].tr_seen != 0) << 1 | (unsigned)(scn[T->open].pt_seen != 0) << 2 : 0;
+        const unsigned pd = ord && T->open >= 0 ? 1u | (unsigned)(scn[T->open].tr_seen != 0) << 1 | (unsigned)(scn[T->open].pt_seen != 0) << 2 : 0;
         K.w[0] = (uint32_t)te; K.w[1] = (uint32_t)(te >> 32); K.w[2] = (uint32_t)fbmsk;
         K.w[3] = (uint32_t)gs.alpha[c]; K.w[4] = (uint32_t)(gs.alpha[c] >> 32); K.w[5] = (uint32_t)sc; K.w[6] = (uint32_t)(sc >> 32);
         K.w[7] = (uint32_t)(uintptr_t)tex_ptr; K.w[8] = tex_fmt; K.w[9] = tex_w | tex_h << 16;
@@ -2148,7 +2157,7 @@ static void build_full(void) {
         E = &bme[(h ^ h >> 5 ^ h >> 11 ^ h >> 19) & (BME_N - 1)];
         if (E->ok && !memcmp(&E->k, &K, sizeof K)) {
             if (E->ptst == 1) S.pt_op++; else if (E->ptst == 2) S.pt_keep++;
-            cur.avmin = E->avmin; cur.force_a = E->force_a; cur.promoted = E->promoted; cur.list = E->list;
+            cur.avmin = E->avmin; cur.pt_need = E->pt_need; cur.force_a = E->force_a; cur.promoted = E->promoted; cur.list = E->list;
             cur.use_fix = E->use_fix; cur.fixalpha = E->fixalpha; cur.fge = fge; cur.clip_en = E->clip_en;
             cur.scx0 = E->sc[0]; cur.scy0 = E->sc[1]; cur.scx1 = E->sc[2]; cur.scy1 = E->sc[3];
             if (E->clip_en) memcpy(cur.clip, E->clip, sizeof cur.clip);
@@ -2173,16 +2182,18 @@ static void build_full(void) {
             if (tfx == 0) { if (tmin) vmin = (need * 128 + tmin - 1) / tmin; }
             else if (tmin >= need) vmin = 0;
         } else vmin = need;
-        if (vmin <= 255 && !pt_lock) { pt = 0; cur.avmin = vmin; S.pt_op++; ptst = 1; } else { S.pt_keep++; ptst = 2; }
+        if (vmin <= 255 && !pt_lock) { pt = 0; cur.avmin = vmin; S.pt_op++; ptst = 1; } else { S.pt_keep++; ptst = 2; pt_need = need; }
     }
     else if (ate && atst >= 2 && atst <= 4) warn_once(17, "alpha test LESS/LEQUAL/EQUAL ignored");
     if (rgb_masked) { list = TA_TR; src = PVR_BLEND_ZERO; dst = PVR_BLEND_ONE; }
     else if (abe) { blend_solve(gs.alpha[c], &src, &dst, &fix); if (src == PVR_BLEND_ONE && dst == PVR_BLEND_ZERO) list = pt ? TA_PT : TA_OP; else list = TA_TR; }
     else if (pt) list = TA_PT;
     if (gk == GK_BLOB) { list = TA_TR; src = PVR_BLEND_SRCALPHA; dst = PVR_BLEND_INVSRCALPHA; fix = 1; }
-    /* order preservation for primitives without depth test (2D layering) */
+    /* order preservation for primitives that cannot occlude through depth (2D layering; depth-tested UI / overlays
+     * without depth write): after a TR primitive of the scene the GS draws them over it, the PVR's OP / PT lists
+     * would draw them under it (TR renders last) */
     cur.force_a = 0;
-    if (!cur.ztest && T->open >= 0 && list != TA_TR) {
+    if (ord && T->open >= 0 && list != TA_TR) {
         const scn_t *s = &scn[T->open];
         if (s->tr_seen) {
             if (list == TA_PT) { src = PVR_BLEND_SRCALPHA; dst = PVR_BLEND_INVSRCALPHA; }
@@ -2190,7 +2201,8 @@ static void build_full(void) {
             list = TA_TR; cur.promoted = 1;
         } else if (list == TA_OP && s->pt_seen) { list = TA_PT; cur.force_a = 1; cur.promoted = 1; }
     }
-    cur.list = list; cur.use_fix = fix && list == TA_TR; cur.fixalpha = gk == GK_BLOB ? DC_GFX_BLOB_ALPHA : (gs.alpha[c] >> 32) & 0xFF;
+    cur.list = list; cur.use_fix = fix && list == TA_TR;
+    cur.pt_need = list == TA_PT && !cur.force_a ? pt_need : 0; cur.fixalpha = gk == GK_BLOB ? DC_GFX_BLOB_ALPHA : (gs.alpha[c] >> 32) & 0xFF;
     if (gk == GK_BLOB) cur.decal = 0;   /* black texels x vertex colour; alpha = blob x blob_alpha */
     cur.fge = fge;
     /* header */
@@ -2232,7 +2244,7 @@ static void build_full(void) {
     if (cur.textured && V && V->dt) fDtSetTAParameters(&cur.hdr, (const fDtHeader *)V->dt->hdr_copy, V->vram);
     if (cur.promoted) S.promoted++;
     if (E) {
-        E->k = K; E->hdr = cur.hdr; E->avmin = cur.avmin; E->fixalpha = cur.fixalpha;
+        E->k = K; E->hdr = cur.hdr; E->avmin = cur.avmin; E->pt_need = cur.pt_need; E->fixalpha = cur.fixalpha;
         E->sc[0] = cur.scx0; E->sc[1] = cur.scy0; E->sc[2] = cur.scx1; E->sc[3] = cur.scy1;
         if (cur.clip_en) memcpy(E->clip, cur.clip, sizeof E->clip);
         E->list = (uint8_t)cur.list; E->use_fix = (uint8_t)cur.use_fix; E->force_a = (uint8_t)cur.force_a;
@@ -2242,21 +2254,29 @@ static void build_full(void) {
 }
 
 /* ---------------- vertex conversion / strip emission ---------------- */
+/* fk: the current state's vertex conversion constants (fk_build) */
+typedef struct {
+    float kx, ky, ofx, ofy, ua, ub, va, vb, uf, vf, zsub, zmul, zadd;
+    uint32_t fogmask, rgbor; const uint8_t *alut; int mode, zok;   /* zok: depth fit (zsub, zmul = a, 1 / b) */
+} fk_t;
+static fk_t fk;
 static inline uint32_t c8(uint32_t v) { v <<= 1; return v > 255 ? 255 : v; }
 static inline float recip_q(float q);
 static void conv_vertex(pv_t *o, uint32_t X, uint32_t Y, uint32_t Z, uint32_t F) {
     o->x = ((float)(int32_t)X - cur.ofx) * cur.kx;
     o->y = ((float)(int32_t)Y - cur.ofy) * cur.ky;
     o->u = o->v = 0;
-    uint32_t r = c8(gs.r), g = c8(gs.g), b = c8(gs.b), a = c8(gs.a);
+    uint32_t r = c8(gs.r), g = c8(gs.g), b = c8(gs.b), a = fk.alut[gs.a & 255];   /* fk_build's alpha table (PT: alut_p) */
     if (cur.use_fix) a = c8(cur.fixalpha);
     if (cur.force_a) a = 255;
     float zf = (float)(int32_t)(Z >> 1) * 2.0f;   /* same as the fast path (no unsigned convert on SH-4) */
     if (cur.textured && cur.stq) {
         float q = gs.q, rq = recip_q(q);
         o->u = cur.ua * (gs.s * rq) + cur.ub; o->v = cur.va * (gs.t * rq) + cur.vb;
+        float z = q;
+        if (q == 1.0f && zc.ok) { const float zq = (zf - zc.a) * zc.inv_b; if (!(zq > 0.99f && zq < 1.01f)) z = zq; }   /* 2D */
         if (cur.ztest) zfit_sample(q, zf);
-        o->z = q > ZMIN ? q : ZMIN;
+        o->z = z > ZMIN ? z : ZMIN;
     } else {
         if (cur.textured) { o->u = cur.ua * ((float)gs.u * cur.ufac) + cur.ub; o->v = cur.va * ((float)gs.v * cur.vfac) + cur.vb; }
         float z = zc.ok ? (zf - zc.a) * zc.inv_b : 1e-6f + zf * cur.zscale;
@@ -2597,12 +2617,17 @@ static int fast_ready(const uint64_t *p, uint32_t avail) {
         if ((MODE) != 0) {                                                                                         \
             float rq = recip_q(q);                                                                                 \
             fu = ua * (s * rq) + ub; fv = va * (t * rq) + vb;                                                      \
-            if ((MODE) == 2 && q > 0.0f) {                                                                         \
+            z = q;                                                                                                 \
+            if (q == 1.0f && zok) {   /* 2D (conv_vertex): the non-STQ depth, no fit sample */                     \
+                const float zq = ((float)(int32_t)((((XYZF) ? (xw[2] >> 4) & 0xFFFFFF : xw[2])) >> 1) * 2.0f - zsub) * zmul; \
+                if (!(zq > 0.99f && zq < 1.01f)) z = zq;                                                           \
+            }                                                                                                      \
+            if ((MODE) == 2 && q > 0.0f && z == q) {                                                               \
                 float zf = (float)(int32_t)((((XYZF) ? (xw[2] >> 4) & 0xFFFFFF : xw[2])) >> 1) * 2.0f;             \
                 if (q < qlo) { qlo = q; zlo = zf; }                                                                \
                 if (q > qhi) { qhi = q; zhi = zf; }                                                                \
             }                                                                                                      \
-            z = q > ZMIN ? q : ZMIN;                                                                               \
+            if (!(z > ZMIN)) z = ZMIN;                                                                             \
         } else {                                                                                                   \
             float zf = (float)(int32_t)((((XYZF) ? (xw[2] >> 4) & 0xFFFFFF : xw[2])) >> 1) * 2.0f;                 \
             fu = ua * ((float)(int32_t)u * uf) + ub; fv = va * ((float)(int32_t)v * vf) + vb;                      \
@@ -2652,19 +2677,20 @@ static uint32_t fix_a(uint32_t a) {   /* vertex alpha with FIX / forced-opaque /
     return ca;
 }
 static uint8_t alut_k[256]; static int alut_kv = -1;   /* constant alpha table for the override cases of fix_a */
+/* PT alpha table: the PVR keeps a punch-through fragment when its alpha >= PT_ALPHA_REF (0x80, one value per render),
+ * the GS when its alpha >= need (TEST AREF: GEQUAL aref, GREATER / NOTEQUAL aref + 1).  Vertex alpha a -> a + 128 - need
+ * (clamped): a vertex-alpha ramp over opaque texels is cut where the GS cuts it (the map is affine between the clamps,
+ * so the interpolated contour stays put; was c8lut, 2a: cut at a = 64 whatever AREF), texels of alpha 0 still fail,
+ * and with a = 0x80 the texel threshold is the GS's (At >= need) up to the 8-bit products */
+static uint8_t alut_p[256]; static int alut_pv = -1;
 
-typedef struct {
-    float kx, ky, ofx, ofy, ua, ub, va, vb, uf, vf, zsub, zmul, zadd;
-    uint32_t fogmask, rgbor; const uint8_t *alut; int mode;
-} fk_t;
-static fk_t fk;
 /* pre: vertices of the open TA strip so far, capped at 3 (3 = drawing; 2 = an unsent two-vertex prefix after an ADC
  * restart); last: its last vertex (end-of-strip patch, restart copy); ntri: triangles drawn; dend: end of the room. */
 typedef struct { uint32_t col, u, v, fog; float s, t, q, qlo, zlo, qhi, zhi; const uint32_t *cw; uint32_t *d;
                  uint32_t pre, ntri; uint32_t *last, *dend; } pf_io_t;
 
 static void fk_z(void) {   /* non-STQ depth mapping: fitted (Z - a) / b, else Z * zscale + 1e-6 */
-    fk.zsub = zc.ok ? zc.a : 0.0f; fk.zmul = zc.ok ? zc.inv_b : cur.zscale; fk.zadd = zc.ok ? 0.0f : 1e-6f;
+    fk.zsub = zc.ok ? zc.a : 0.0f; fk.zmul = zc.ok ? zc.inv_b : cur.zscale; fk.zadd = zc.ok ? 0.0f : 1e-6f; fk.zok = zc.ok;
 }
 static void fk_build(void) {
     const int tx = cur.textured;
@@ -2673,6 +2699,13 @@ static void fk_build(void) {
     fk_z();
     fk.fogmask = cur.fge ? 0xFF000000u : 0; fk.rgbor = tx && cur.decal ? 0xFFFFFFu : 0;
     fk.alut = c8lut;
+    if (cur.pt_need && cur.list == TA_PT) {
+        if (alut_pv != (int)cur.pt_need) {
+            for (int a = 0; a < 256; a++) { const int v = a + 128 - (int)cur.pt_need; alut_p[a] = (uint8_t)(v < 0 ? 0 : v > 255 ? 255 : v); }
+            alut_pv = (int)cur.pt_need;
+        }
+        fk.alut = alut_p;
+    }
     if (cur.use_fix || cur.force_a || (tx && cur.decal)) {
         uint32_t k0 = fix_a(0), k1 = fix_a(255);
         if (k0 == k1) {   /* override active: alpha independent of the vertex */
@@ -2686,7 +2719,7 @@ static void fk_build(void) {
 #define PFU __attribute__((unused))
 #define PF_LOCALS                                                                                                  \
     PFU const float kx = fk.kx, ky = fk.ky, ofx = fk.ofx, ofy = fk.ofy, ua = fk.ua, ub = fk.ub, va = fk.va, vb = fk.vb; \
-    PFU const float uf = fk.uf, vf = fk.vf, zsub = fk.zsub, zmul = fk.zmul, zadd = fk.zadd;                       \
+    PFU const float uf = fk.uf, vf = fk.vf, zsub = fk.zsub, zmul = fk.zmul, zadd = fk.zadd; PFU const int zok = fk.zok; \
     PFU const uint32_t fogmask = fk.fogmask, rgbor = fk.rgbor; PFU const uint8_t *alut = fk.alut;                 \
     uint32_t col = io->col, u = io->u, v = io->v, fog = io->fog; float s = io->s, t = io->t, q = io->q;           \
     PFU float qlo = io->qlo, zlo = io->zlo, qhi = io->qhi, zhi = io->zhi;                                         \
