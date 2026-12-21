@@ -150,19 +150,26 @@ static float nm_centre(const float *P, uint32_t n, float *c, float rm) {
 }
 static inline float nm_dec(const struct dc_nnmesh *m, uint32_t q, int j) { return m->org[j] + (float)q * m->org[3]; }   /* as dc_sd_table decodes */
 
-/* pool compaction: the live packets' blocks slide down in pool order */
+/* pool compaction: the live packets' blocks slide down in pool order (the blocks are disjoint, so sorting the live
+ * entries by their first index gives that order; a Shell sort, not a table scan per block: 256 entries) */
+static uint16_t nm_ix[NM_SETS * NM_WAYS];  /* scratch (the registry is single-threaded: no lock anywhere) */
 static void nm_compact(void) {
-    uint32_t to = 0;
+    uint32_t to = 0, n = 0;
     dc_nnmesh_stats.compact++;
-    for (;;) {
-        struct dc_nnmesh *best = 0;
-        for (uint32_t i = 0; i < NM_SETS * NM_WAYS; i++) {
-            struct dc_nnmesh *m = &nm_tab[i];
-            if (m->nb && m->first >= to && (!best || m->first < best->first)) best = m;
+    for (uint32_t i = 0; i < NM_SETS * NM_WAYS; i++) if (nm_tab[i].nb) nm_ix[n++] = (uint16_t)i;
+    static const uint8_t gap[] = { 57, 23, 10, 4, 1 };
+    for (uint32_t g = 0; g < sizeof gap; g++)
+        for (uint32_t h = gap[g], i = h; i < n; i++) {
+            const uint16_t v = nm_ix[i];
+            const uint32_t f = nm_tab[v].first;
+            uint32_t j = i;
+            for (; j >= h && nm_tab[nm_ix[j - h]].first > f; j -= h) nm_ix[j] = nm_ix[j - h];
+            nm_ix[j] = v;
         }
-        if (!best) break;
-        if (best->first != to) { memmove(&nm_pool[to], &nm_pool[best->first], best->nb * sizeof(nm_pk_t)); best->first = (uint16_t)to; }
-        to += best->nb;
+    for (uint32_t i = 0; i < n; i++) {
+        struct dc_nnmesh *const m = &nm_tab[nm_ix[i]];
+        if (m->first != to) { memmove(&nm_pool[to], &nm_pool[m->first], m->nb * sizeof(nm_pk_t)); m->first = (uint16_t)to; }
+        to += m->nb;
     }
     nm_used = nm_live = to;
 }
@@ -177,11 +184,12 @@ static int nm_fits(uint32_t b, uint32_t nb, uint32_t cu) {
     for (uint32_t i = 0; i < NM_WAYS; i++) way |= (uint32_t)(nm_key[b + i] == 0) | nm_weak(&nm_tab[b + i], cu);
     if (!way || nb > NM_POOL) return 0;
     if (nm_live + nb <= NM_POOL) return 1;                 /* the hot entries are a part of the live ones */
-    for (uint32_t i = 0; i < NM_SETS * NM_WAYS; i++) {     /* a free entry has nb 0 */
-        const struct dc_nnmesh *m = &nm_tab[i];
-        hot += m->nb & (nm_weak(m, cu) - 1u);
+    for (uint32_t b2 = 0; b2 < NM_SETS * NM_WAYS; b2 += NM_WAYS) {   /* a set without a branch; a free entry has nb 0 */
+#pragma GCC unroll 8
+        for (uint32_t i = b2; i < b2 + NM_WAYS; i++) hot += nm_tab[i].nb & (nm_weak(&nm_tab[i], cu) - 1u);
+        if (hot + nb > NM_POOL) return 0;
     }
-    return hot + nb <= NM_POOL;
+    return 1;
 }
 /* room for nb pool entries for a packet with cu counted registrations: compaction, then the cold packets (least
  * recently used first), then the least drawn ones that nm_weak allows */
@@ -206,7 +214,9 @@ static int nm_room(uint32_t nb, uint32_t cu) {
 
 static __attribute__((noinline)) void nm_halve(void) {
     nm_decay = nm_tick;
+#pragma GCC unroll 8
     for (uint32_t i = 0; i < NM_SETS * NM_WAYS; i++) nm_tab[i].use >>= 1;
+#pragma GCC unroll 8
     for (uint32_t i = 0; i < NM_REF; i++) nm_ruse[i] >>= 1;
 }
 static __attribute__((noinline)) int nm_register(const uint32_t *w, uint32_t nwords, uint32_t sb, struct dc_nnmesh *m);

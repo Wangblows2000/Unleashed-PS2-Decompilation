@@ -914,7 +914,9 @@ typedef struct { dc_sd_batch_t b; dc_sd_fn fn; uint32_t s, nz, pw; } sd_m_t;
 typedef char sd_m_check[sizeof(void *) != 4 || (offsetof(sd_m_t, b.col) == 12 && offsetof(sd_m_t, b.n) == 20 && offsetof(sd_m_t, b.fmt) == 32
                          && offsetof(sd_m_t, nz) == 44 && offsetof(sd_m_t, pw) == 48) ? 1 : -1];   /* sd_sh4.s dc_sd_match_p */
 /* [TOP, hi] (qwords) holds a constant the kernels cache (per code: the batch declined) */
-static inline int sd_kc(const uint32_t top, const uint32_t hi) { return hi >= 218 && (top <= 219 || (top <= 731 && hi >= 730) || hi >= 1016); }
+static inline uint32_t sd_kc(const uint32_t top, const uint32_t hi) {   /* no branch (flycast: a block per branch) */
+    return (uint32_t)(hi >= 218) & ((uint32_t)(top <= 219) | ((uint32_t)(top <= 731) & (uint32_t)(hi >= 730)) | (uint32_t)(hi >= 1016));
+}
 /* shape S (dc_sd.h) at p (the STCYCL 4/4): NOP*, V4-32 (num 2 + 3n) -> TOP with its payload qword-aligned (the header's
  * first halfword n), NOP*, MSCNT inside [p, e) -> the words through the MSCNT, m's b (but pc), nz (bit 31 set), pw;
  * 0 = no match */
@@ -1195,45 +1197,51 @@ static __attribute__((noinline)) void tail_peek(const uint32_t *q, const uint32_
  * does and the rest of its codes run through the loop (the handler is not called twice). The tail peek between two
  * table batches is void (the next code is a STCYCL 4/4), so it runs only where the loop takes over. */
 const float *dc_sd_bound;
+typedef char sd_table_bits[DC_SD_N16 == 2 * DC_SD_SHAPE_L && DC_SD_UV16 == 2 ? 1 : -1];   /* the stream-length table below */
 uint32_t dc_sd_table(const uint32_t *w, uint32_t nwords, const dc_nnmesh_pk_t *t, uint32_t nb, const float *grid,
                      unsigned *vifcnt, unsigned *ubytes, unsigned *mbytes, uint32_t *cl, uint32_t *wl) {
     const uint32_t *const e = w + nwords, *p = w;
     if (!dc_vu1_native_on | (vif.mode != 0)) return dc_vu1_vif1_run(w, nwords, vifcnt, ubytes, mbytes, cl, wl);
     static float sb[4];
-    const float g0 = grid[0], g1 = grid[1], g2 = grid[2], gs = grid[3];
+    const float g0 = grid[0], g1 = grid[1], g2 = grid[2], rs[2] = { grid[3], __builtin_inff() };   /* r 65535: Inf */
     const uint32_t mask = vif.mask != 0;
     sd_m_t m;
     uint32_t ls = ~0u, nn = 0, nt = 0, ub = 0, stop = 0;
     m.fn = 0; m.s = 0;
+    /* One conditional branch per batch before the handler call (flycast: a block per branch): the stream lengths from
+     * n and fmt by table, the TOP / constants / mask / handler tests as one word; a program change is the rare path. */
     for (; nb; nb--, t++) {
         const uint32_t *const q = w + t->off;
         const uint32_t n = t->n, fmt = t->fmt, top = vif.tops_cur, hi = top + 1 + 3 * n, s = seg_at[dc_vu1.tpc & 0x7FF];
-        const uint32_t col = 13 + 3 * n, cw = !(fmt & DC_SD_SHAPE_L) ? n : (fmt & DC_SD_N16) ? (3 * n + 1) >> 1 : 3 * n;
-        const uint32_t uv = col + cw + 1, qe = uv + ((fmt & DC_SD_UV16) ? n : 2 * n), k = qe + t->nz + 1;
-        uint32_t r = 0;
-        if (__builtin_expect(s != ls, 0)) {                                   /* TPC's program changed: its handler */
-            dc_sd_fn f = 0;
-            ls = s; m.fn = 0;
-            if (s < DC_VU1_MAXPROG && ((f = sd_fn[s]) || (!sd_idx[s] && (f = sd_find(s)))) && dc_vu1_prog_calls[s]) { m.fn = f; m.s = s; }
-        }
-        if (__builtin_expect((m.fn != 0) & (hi <= 1023) & !sd_kc(top, hi) & !((fmt >> 7) & mask)
-                             & ((t->top == DC_NNMESH_REL) | (t->top == top)), 1)) {
-            m.b.hdr = q + 2; m.b.tag = q + 6; m.b.pos = q + 12; m.b.col = q + col; m.b.uv = q + uv;
-            m.b.n = n; m.b.top = top; m.b.fmt = fmt & 0x7Fu;
-            sb[0] = g0 + (float)t->q[0] * gs; sb[1] = g1 + (float)t->q[1] * gs; sb[2] = g2 + (float)t->q[2] * gs;
-            sb[3] = t->r == 65535 ? __builtin_inff() : (float)t->r * gs;
-            dc_sd_bound = sb;
-            r = sd_run(&m, 3, 1, 3, 4);
-            dc_sd_bound = 0;
-            if (__builtin_expect(r != 0, 1)) {                                /* taken: the loop's taken branch (shape P) */
-                *cl = 3; *wl = 1; nt++; nn += t->nz + t->lead; ub += 4 * (qe - 6); p = q + k;
-                continue;
+        const uint32_t lc = (fmt / DC_SD_SHAPE_L) & 3u;                       /* DC_SD_SHAPE_L, DC_SD_N16 (the next bit) */
+        const uint32_t cw = (n * ((0x3262u >> (4u * lc)) & 15u) + ((lc >> 1) & lc)) >> 1;   /* n / 3n / n / (3n + 1) / 2 */
+        const uint32_t col = 13 + 3 * n, uv = col + cw + 1, qe = uv + (n << (~fmt / DC_SD_UV16 & 1u)), k = qe + t->nz + 1;
+        const uint32_t cond = (uint32_t)(hi <= 1023) & !sd_kc(top, hi) & !((fmt >> 7) & mask)
+                              & ((uint32_t)(t->top == DC_NNMESH_REL) | (uint32_t)(t->top == top));
+        if (__builtin_expect(!((uint32_t)(s == ls) & (uint32_t)(m.fn != 0) & cond), 0)) {
+            if (s != ls) {                                                    /* TPC's program changed: its handler */
+                dc_sd_fn f = 0;
+                ls = s; m.fn = 0;
+                if (s < DC_VU1_MAXPROG && ((f = sd_fn[s]) || (!sd_idx[s] && (f = sd_find(s)))) && dc_vu1_prog_calls[s]) { m.fn = f; m.s = s; }
             }
-            TAIL_SYNC();                                                      /* declined: the STCYCL 4/4 as the loop takes it */
-            if (4 != vif.cl || 4 != vif.wl) { vif.cl = 4; vif.wl = 4; vif_cyc(); }
-            *cl = 4; *wl = 4; vifcnt[0x01]++; nn += t->lead;
-            p = q + 1;
-        }                                                                     /* else not attempted: nothing changed */
+            if (!((uint32_t)(m.fn != 0) & cond)) goto codes;                  /* not attempted: nothing changed */
+        }
+        m.b.hdr = q + 2; m.b.tag = q + 6; m.b.pos = q + 12; m.b.col = q + col; m.b.uv = q + uv;
+        m.b.n = n; m.b.top = top; m.b.fmt = fmt & 0x7Fu;
+        sb[0] = g0 + (float)t->q[0] * rs[0]; sb[1] = g1 + (float)t->q[1] * rs[0]; sb[2] = g2 + (float)t->q[2] * rs[0];
+        sb[3] = (float)t->r * rs[t->r == 65535];
+        dc_sd_bound = sb;
+        const uint32_t r = sd_run(&m, 3, 1, 3, 4);
+        dc_sd_bound = 0;
+        if (__builtin_expect(r != 0, 1)) {                                    /* taken: the loop's taken branch (shape P) */
+            *cl = 3; *wl = 1; nt++; nn += t->nz + t->lead; ub += 4 * (qe - 6); p = q + k;
+            continue;
+        }
+        TAIL_SYNC();                                                          /* declined: the STCYCL 4/4 as the loop takes it */
+        if (4 != vif.cl || 4 != vif.wl) { vif.cl = 4; vif.wl = 4; vif_cyc(); }
+        *cl = 4; *wl = 4; vifcnt[0x01]++; nn += t->lead;
+        p = q + 1;
+    codes:;
         /* this batch's codes one by one, then the next batch from the table again */
         const uint32_t *const be = q + k;
         p += dc_vu1_vif1_run(p, (uint32_t)(be - p), vifcnt, ubytes, mbytes, cl, wl);
