@@ -735,6 +735,30 @@ runs holding code pages before any texture was evicted.
   `sh tests/mem/l2policy_host.sh` (idle / keep stop at the floor, the movie release does not; churn model: 6 MiB,
   textures 2 MiB + a 640 KiB burst per frame -> the margin settles, no regrow after frame 100 until the quiet probe).
 
+### 20.5 Lent head slots at play end: head pages back from the disc (2026-12-21, ws-page; plan, not implemented)
+
+**Evidence (laptop DR XL runs lap2b59dr / lap4519dr, 2b59475e / 4519c504).** After each play end the game runs
+~20 s of result / reload code at ~170 disc page-ins per 10 s window. Of the 1,309 disc page-ins after the first
+play start but outside play (three runs), 838 entered functions placed past the L2 head (rare / unlisted). The
+next layout round moves them into the load tier, inside the head. Another 407 entered functions that already sit
+in the head tiers: play 206, play2 125, night 47, pt 28, menu 1. A head page should never come from the disc. It
+does here because of the lend (section 20.1, PH_LEND):
+- play_watch calls l2_reclaim(1) at play end, then unpins the stage list. l2_reclaim takes back only the slots
+  the ANON store can return now. lap4519dr: 4 of 18 taken back at the first play end (14 still lent), then 1-4 per
+  tick over ~6 s; at the second and third play ends, 4 and 6 taken back, 11 still lent each time.
+- An unpinned head page whose slot is still lent is evicted by the frame clock (menu / load code pages in).
+  l2_victim cannot file it in its own slot (lent), so it competes for the victim slots: 9 under DR texture
+  pressure, refused when the incoming page is due later. A refused page is dropped, and its next use reads the disc
+  (~34 ms).
+
+**Plan (src/mem/dc_cold.c play_watch / l2_reclaim; broad: every stage end, day and night).** At play end, keep a
+page pinned while its head slot is still lent. Unpin it in the tick where l2_reclaim copies it back
+(l2_unlend(p, 1)), not before. A head page then always has a copy, in its frame or in its slot. The frames stay
+pinned for the ~6 s the store takes to give the slots back. That is <= 18 of 29 frames, the same set as in play,
+so menu / load code keeps the 6 spare frames plus the frames of pages whose slots came back. Check: the
+out-of-play disc page-ins on head-tier names (407 above) should go to ~0 in a DR XL run. Gate: DR XL peak
+ms/update and KOS low-water against lap4519dr.
+
 ### 19.15 Sub-page residency (SP) (2026-12-13, code-first batch)
 - **Problem.** Carve's DR measurement: the heap working set is ~210 x 64 KiB pages against ~128 frames. Restores by heap: TEMP 50%, TEMP_SMALL 15%, STATIC 13%, AREA1 10%, PLAYER 8%. 62% of re-touched pages come back within 16 evictions. If those pages are touched in only a few 4 KiB parts per update, whole-page residency wastes most of each frame.
 - **Store.** A page evicted after it has come back at least once (aes set, no file record, spx 0) is stored as an SP blob.
