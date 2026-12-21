@@ -10,7 +10,7 @@
  *   1. freed (hook D, dc_nnmesh_freed): a game heap free or layout switch that touches the packet drops it. A page
  *      filter (one bit per 64 KiB page holding a registered packet) keeps the other frees at one test.
  *   2. signature (second guard): 32 words sampled across the packet (codes and vertex data) + its size, checked at
- *      every registration (draw) and lookup (chain run).
+ *      every lookup (chain run): four multiply chains, no loop (dc_nnmesh_sig).
  *   3. LRU: a new packet takes a free way, else the oldest way of its set, and pool room from the least recently used
  *      packets (the pool is compacted first). A packet used within the last NM_HOT registrations is never a victim:
  *      when only such packets are left the new one is refused (it runs through dc_vu1_vif1_run as before) and
@@ -91,11 +91,26 @@ static inline void nm_page_set(const uint32_t *w, uint32_t nwords) {
     for (uintptr_t a = (uintptr_t)w >> 16, e = ((uintptr_t)(w + nwords) - 1) >> 16; a <= e; a++) nm_pages[(a >> 5) & 15] |= 1u << (a & 31);
 }
 
+/* The words w[k * (nwords / 32)], k < 32 (every word of a shorter packet), and the last word, as four independent
+ * multiply chains (word k in chain k & 3) without a loop branch: the multiplies overlap and the lookup hit is one
+ * flycast block. Each step and the final merge are bijective in every chain, so a change of one sampled word always
+ * changes the result; tests/vu1/nnsig.c: it rejects every same-size corpus packet and every one-word edit the
+ * single-chain form (one multiply after the other) rejects. */
 uint32_t dc_nnmesh_sig(const uint32_t *w, uint32_t nwords) {
-    uint32_t h = nwords * 2246822519u, i = 0;
-    const uint32_t step = nwords / 32u ? nwords / 32u : 1u;
-    for (uint32_t k = 0; k < 32u && i < nwords; k++, i += step) h = (h ^ w[i]) * 16777619u;
-    return h ^ w[nwords - 1];
+    const uint32_t P = 16777619u, h = nwords * 2246822519u;
+    if (__builtin_expect(nwords < 32u, 0)) {
+        uint32_t a = h;
+        for (uint32_t i = 0; i < nwords; i++) a = (a ^ w[i]) * P;
+        return a ^ w[nwords - 1];
+    }
+    const uint32_t s = nwords >> 5;
+    const uint32_t *p = w;
+    uint32_t a = h, b = h ^ 0x85EBCA6Bu, c = h ^ 0xC2B2AE35u, d = h ^ 0x27D4EB2Fu;
+#pragma GCC unroll 8
+    for (uint32_t k = 0; k < 8u; k++) {
+        a = (a ^ p[0]) * P; p += s; b = (b ^ p[0]) * P; p += s; c = (c ^ p[0]) * P; p += s; d = (d ^ p[0]) * P; p += s;
+    }
+    return ((((a * P) ^ b) * P ^ c) * P ^ d) ^ w[nwords - 1];
 }
 
 /* sd_at without the VIF: code c addresses TOP + k for the batch's TOP t (DC_NNMESH_REL: relative form) */

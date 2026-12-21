@@ -1,7 +1,8 @@
 #!/bin/sh
 # Host gate of the NN mesh packet path (src/platform/dc_nnmesh.c + hooks A-D, docs/VU1.md "NN mesh registry").
-#   sh tests/vu1/nntest.sh            registry unit test + sdcmp: the registered-packet path == the VIF1 loop
-#   NEG=1 sh tests/vu1/nntest.sh      + negative controls (each mutant must be seen; ~15 min)
+#   sh tests/vu1/nntest.sh            registry unit test + signature proof (nnsig) + sdcmp: the registered-packet
+#                                     path == the VIF1 loop
+#   NEG=1 sh tests/vu1/nntest.sh      + negative controls (each mutant must be seen; ~18 min)
 # Needs the sdtest prerequisites (make -f tests/vu1/sd.mk sdtest: build-vu1/obj/vu1_gen_*.o, build-vu1/meshes/*.vmc).
 # While the hooks are not in src/ (dc_sd_batch missing from dc_vu1.c) the sources are a copy with
 # tests/vu1/nnmesh_hooks.patch applied (build-vu1/nn/src); afterwards src/ itself.
@@ -26,6 +27,8 @@ CFL0="-O1 -g0 -ffp-contract=off -frounding-math -fno-strict-aliasing -w -DDC_VU1
 GENO=$(ls $B/obj/vu1_gen_*.o | tr '\n' ' ')
 gcc -O1 -Wall -Werror -ffp-contract=off -fno-strict-aliasing -I$N -Itests/vu1 tests/vu1/nnmesh_reg.c src/platform/dc_nnmesh.c -lm -o $D/nnmesh_reg
 $D/nnmesh_reg | tail -2
+gcc -O2 -Wall -Werror -fno-strict-aliasing -I$N -Itests/vu1 tests/vu1/nnsig.c src/platform/dc_nnmesh.c -lm -o $D/nnsig
+$D/nnsig $B/meshes/*.vmc
 base() {   # the common objects and the two reference binaries
   gcc $CFL0 -c $N/dc_vu1.c -o $D/vu1.o; gcc $CFL0 -c $N/dc_vu1_native.c -o $D/nat.o; gcc $CFL0 -c $N/dc_vu1_native2.c -o $D/nat2.o
   gcc $CFL0 -DDC_SD_TEST -c $N/dc_sd.c -o $D/sd.o; gcc $CFL0 -c tests/vu1/ta_stub.c -o $D/ta.o
@@ -87,5 +90,7 @@ neg "hook B: counters" vu1 's|vifcnt\[0x01\] += 2 \* nt; vifcnt\[0x60\] += 4 \* 
 neg "hook B: declined STCYCL" vu1 's|        \*cl = 4; \*wl = 4; vifcnt\[0x01\]++; nn += t->lead;|        *cl = 4; *wl = 4; nn += t->lead;|'
 neg "hook B: declined batch resumes after the STCYCL" vu1 's|^        p = q + 1;|        p = q;|'
 neg "hook B: sphere radius decode" vu1 's|sb\[3\] = (float)t->r \* rs\[t->r == 65535\];|sb[3] = (float)t->r * rs[t->r == 65535] * 0.25f;|'
+neg "hook B: program dispatch counts at the end" vu1 's|^    SD_TCOUNT();$|    pn = 0;|'
+neg "hook B: VU1 counters per packet" vu1 's|dc_vu1_stats.unpack += 4 \* nt|dc_vu1_stats.unpack += 3 * nt|'
 neg "hook C: margin sign" sd 's/const float ub = (((k0 \* S\[0\] + k1 \* S\[1\]) + k2 \* S\[2\]) + k3) \* s26w + ext \* as + mag \* 0x1p-18f;/const float ub = (((k0 * S[0] + k1 * S[1]) + k2 * S[2]) + k3) * s26w - ext * as;/'
 exit $fail
