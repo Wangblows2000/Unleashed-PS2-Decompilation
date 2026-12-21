@@ -1014,16 +1014,22 @@
 	fmul	fr10,fr0
 	fmul	fr10,fr1
 	fmul	fr10,fr2
-	fmov	fr0,fr8
-	fmul	fr12,fr8
-	ftrc	fr8,fpul
+.if \fw
+	fmov	fr0,fr3			! (the last vertex's X and Y kept for .Llast; fr0 a temporary after the copy)
+.endif
+	fmul	fr12,fr0
+	ftrc	fr0,fpul
 	float	fpul,fr4
+.if \fw
 	fmov	fr1,fr8
 	fmul	fr12,fr8
 	ftrc	fr8,fpul
+.else
+	fmul	fr12,fr1		! (in the loop fr1 and fr3 are dead here: the rare / scan stubs use fr2, NCFT loads them)
+	ftrc	fr1,fpul
+.endif
 	float	fpul,fr5
 	fmov.s	@r3+,fr7
-	fmov	fr0,fr3
 	fmov	fr10,fr6
 	fmul	fr6,fr6
 	fsrra	fr6
