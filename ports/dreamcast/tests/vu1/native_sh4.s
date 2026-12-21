@@ -2583,6 +2583,7 @@
 	fmov	dr8,@-r7
 	fmov	dr2,@-r7
 .if \fold
+	mov.l	@r5,r2			! the C word for .Lscc (here: not a block's first memory operation there)
 	fcmp/gt	fr10,fr9
 .endif
 	bf	.Lrare\@
@@ -2596,10 +2597,9 @@
 	cmp/hi	r13,r1
 	bt	.Lupd\@
 .Lscc\@:
-	mov.l	@r5,r1
-	cmp/hi	r1,r11
+	cmp/hi	r2,r11			! r2: the C word (every way in loads it)
 	bf	5f
-	mov	r1,r11
+	mov	r2,r11
 5:	shll16	r3
 	cmp/pz	r3
 	bf	.Ladc\@
@@ -2677,6 +2677,7 @@
 	mov	r5,r2
 	add	#-24,r2
 	fmov	@r2,dr4
+	mov.l	@r5,r2
 	fldi0	fr1
 	fcmp/gt	fr1,fr5
 	bf	.Lnp\@
@@ -2698,18 +2699,21 @@
 	mov	r1,r9
 	mov	r1,r13
 	mov.l	r2,@(52,r4)
-	bra	.Lscc\@
 	mov.l	r2,@(60,r4)
+	bra	.Lscc\@
+	mov.l	@r5,r2
 .Lnf\@:
 	cmp/hi	r1,r9
 	bf	.Lhi\@
 	mov	r1,r9
-	bra	.Lscc\@
 	mov.l	r2,@(52,r4)
+	bra	.Lscc\@
+	mov.l	@r5,r2
 .Lhi\@:
 	mov	r1,r13
-	bra	.Lscc\@
 	mov.l	r2,@(60,r4)
+	bra	.Lscc\@
+	mov.l	@r5,r2
 	! an ADC vertex i = n - r6: the first two do not count; else out with i + 1 | 0x80000000
 .Ladc\@:
 	mov.l	@(20,r15),r1

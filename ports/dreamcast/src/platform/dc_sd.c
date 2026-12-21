@@ -885,6 +885,8 @@ static __attribute__((noinline)) int sd_nc(dc_vu1_t *v, const dc_sd_batch_t *b, 
 /* 6acba9e3: the fused kernel first (dc_vu1_native2.c dc_vu1n_sd_ncf: SH-4, the game's formats, joining the open TA
  * strip batch; counted as sd_nc's compact packet), else sd_nc */
 extern int dc_vu1n_sd_ncf(dc_vu1_t *v, const struct dc_sd_batch *b) __attribute__((weak));
+/* dc_vu1n_sd_ncf's decline (it returns this answer: sd_6acba9e3's call to it is a tail call, no frame) */
+__attribute__((noinline)) int dc_sd_ncf_decline(dc_vu1_t *v, const dc_sd_batch_t *b) { return sd_nc(v, b, dc_vu1n_6acba9e3, 1); }
 static int sd_6acba9e3(dc_vu1_t *v, const dc_sd_batch_t *b) {
 #if defined(DC_VU_SH4) && DC_SD_ASM
     /* one branch for the checks (an asm barrier per term: gcc splits the weak tests otherwise); the kernel counts a
@@ -896,15 +898,7 @@ static int sd_6acba9e3(dc_vu1_t *v, const dc_sd_batch_t *b) {
     go &= !dc_sd_off & !dc_sd_use_c;
 #endif
     __asm__("" : "+r"(go));
-    if (go) {
-        const int r = dc_vu1n_sd_ncf(v, b);
-        if (r) {
-#ifdef DC_SD_TEST
-            if (dc_sd_iv_hook) dc_sd_iv_hook(b->top + 113, b->top + 110 + 3 * b->n);
-#endif
-            return r;
-        }
-    }
+    if (go) return dc_vu1n_sd_ncf(v, b);   /* -1 taken (dc_sd_iv_hook called there), else dc_sd_ncf_decline's answer */
 #endif
     return sd_nc(v, b, dc_vu1n_6acba9e3, 1);
 }

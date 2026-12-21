@@ -2168,6 +2168,12 @@ and the Makefile has `GAME_WRAPS += func_00523060 func_0052CF60`.
   The fused glue's quick-test miss calls `dc_vu1n_fuse_begin_slow` (dc_vu1n_fuse_begin without the test just made;
   same answer: its checks are a superset).  sdviewta corpus_nc: 1160 glue entries, 470 quick hits (a packet after
   another program's moves gs_pvr_vu_fgen; a batch's first packet has no cached room).
+- sd_6acba9e3 tail-calls dc_vu1n_sd_ncf (no frame: ~45 -> ~15 cycles around the fused glue): the glue's declines
+  return `dc_sd_ncf_decline` (dc_sd.c: sd_nc on the batch, as sd_6acba9e3 did after a 0), and the tests' dc_sd_iv_hook
+  (weak; DC_SD_TEST builds of dc_sd.c) is called in the glue on a taken batch, one branch-free test.
+- vu1n_ta_ivf_s: the amin scan's C word is loaded in the vertex's main flycast block (after the entry's stores; the
+  rare / new-extreme stubs load it again before going back) instead of as the first memory operation of the .Lscc
+  block: 66 -> 61 cycles per vertex (fcost) on the prelit packets' TA conversion.
 - Next (not started in code): a prelit fused kernel for sd_fast's compact path (c7a466da / d8dd38e2), the prelit
   counterpart of dc_sd_ncf_PI.  Today per packet: dc_sd_p2_PIv (fcost 115 entry + 100 per vertex + 87 exit) writes the
   compact records, then dc_vu1n_sd_drop_ta_iv's fold path runs vu1n_ta_ivf_s over them (48 entry + ~66 per vertex,
