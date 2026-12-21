@@ -19,6 +19,7 @@
 #include <string.h>
 #include <stdlib.h>
 #include "aica_sd.h"
+#include "../platform/dc_hwwatch.h"
 #include "vag_adpcm.h"
 
 aica_sd_stats_t aica_sd_stats;
@@ -29,23 +30,29 @@ aica_sd_stats_t aica_sd_stats;
 typedef uint32_t dc_dma_ticket_t;
 extern dc_dma_ticket_t dc_dma_aica(uint32_t aram_off, const void *src, size_t len, unsigned flags, void (*cb)(void *), void *arg) __attribute__((weak));
 extern void dc_dma_wait(int engine, dc_dma_ticket_t t) __attribute__((weak));
+/* CPU copy to sound RAM, timed for the perf line (G2 FIFO waits; src/prof/dc_hud.c) */
+static void memload_t(uint32_t aram, const void *src, uint32_t n) {
+    uint32_t t0 = (uint32_t)timer_us_gettime64();
+    spu_memload(aram, (void *)src, n);
+    dc_perf_add(DCP_AICA, (uint32_t)timer_us_gettime64() - t0);
+}
 void aica_xfer(uint32_t aram, const void *src, uint32_t n) {    /* aram, src, n: multiples of 4 */
     const uint8_t *s = src;
     uint32_t head = (32 - (aram & 31)) & 31;
     if (head > n) head = n;
     if (n - head >= 512 && !(((uintptr_t)s + head) & 31) && dc_dma_aica && dc_dma_wait) {
-        if (head) spu_memload(aram, (void *)s, head);
+        if (head) memload_t(aram, (void *)s, head);
         dc_dma_ticket_t t = dc_dma_aica(aram + head, s + head, (n - head) & ~31u, 0, NULL, NULL);
         if (t) {
             dc_dma_wait(1, t);
             aica_sd_stats.dma_bytes += (n - head) & ~31u;
             uint32_t done = head + ((n - head) & ~31u);
-            if (done < n) spu_memload(aram + done, (void *)(s + done), n - done);
+            if (done < n) memload_t(aram + done, (void *)(s + done), n - done);
             return;
         }
         s += head; aram += head; n -= head;            /* rejected: fall through for the rest */
     }
-    if (n) spu_memload(aram, (void *)s, n);
+    if (n) memload_t(aram, (void *)s, n);
 }
 int aica_sd_trace;              /* 1: log every key-on / key-off (tests) */
 

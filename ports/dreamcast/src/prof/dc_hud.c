@@ -1,104 +1,135 @@
-/* dc_hud: runtime performance line for hardware tests (no build flag, no cost while hidden beyond one maple lookup per
- * vblank). Toggle: hold LEFT TRIGGER + RIGHT TRIGGER + Y on controller 1 (both triggers > 200), a press edge toggles.
- * Line (top left of the displayed frame): "FPS 4.9 204MS PI 0.0/S SK 1.2/S"
- *   FPS/MS  PVR frames rendered per second, and the mean frame period over the last second (pvr_get_stats frame_count)
- *   PI      .cold page-ins per second (dc_cold_pageins: each is a 64 KiB GD-ROM read + inflate, a seek on hardware)
- *   SK      GD-ROM requests per second (dc_disc_stats.reqs; every request that misses the drive cache is a seek)
- * Drawn by the vblank handler straight into the displayed frame buffer (FB_R_SOF1, depth from FB_R_CTRL), 2x scaled
- * 5x7 glyphs on a black bar, redrawn every vblank so it survives the game's flips. The game's own pad reads are not
- * affected (cont state is only read). */
+/* dc_hud: the always-on perf line (diagnostics disc; replaces the old L+R+Y toggled HUD). Top left of the picture:
+ *   U33.4/61 29.9/s P120 D15 A3 C40 T0
+ *   U  ms per game update over the last second: average / worst (dc_fskip_flip: time between game updates)
+ *   /s game updates per second
+ *   P  ms per second waiting on the PVR: pvr_wait_ready / render done (pvr_ta.c) + TA / texture DMA waits (dc_dma_wait)
+ *   D  ms per second the GD-ROM drive was busy (dc_disc_stats.busy_us; includes the reads of code page-ins)
+ *   A  ms per second on AICA / G2: G2 DMA waits + CPU copies to sound RAM (G2 FIFO)
+ *   C  ms per second in .cold code page-ins (L2 VRAM copy or disc read + decode, dc_cold.c cold_fill)
+ *   T  PVR render timeouts since boot (pvr_wait_ready gave up; the 20th paints the hang report)
+ * The window is one second, stretched (up to 5 s) until it holds a game update, so a 1 fps run still shows U.
+ * Cost: the counters are added at existing wait points only (src/platform/dc_hwwatch.h). This vblank handler reads the
+ * timer every 15th vblank, rebuilds the text and its 1-bit bitmap once per window, and otherwise only copies that bitmap
+ * into the displayed framebuffer when the displayed buffer changes (a new frame: FB_R_SOF1) - ~4.5 k 32-bit VRAM writes
+ * per presented frame at 16 bpp. Glyphs: the hang report's cached 12x16 BIOS font (dc_hwwatch.c). Registered by
+ * dc_hw_watch_start after pvr_init, so it runs after KOS's flip in the same vblank. Stops once a hang report is painted. */
 #include <stdint.h>
-#include <stdio.h>
 #include <string.h>
 #include <arch/timer.h>
 #include <dc/vblank.h>
-#include <dc/pvr.h>
-#include <dc/maple.h>
-#include <dc/maple/controller.h>
 #include "../platform/dc_disc.h"
+#include "../platform/dc_hwwatch.h"
 
-uint32_t dc_cold_pageins(void) __attribute__((weak));
+extern uint16_t dc_hw_gly[95][16];
 
 #define REG(a) (*(volatile uint32_t *)(0xA05F8000u + (a)))
-#define FB_R_CTRL 0x44
-#define FB_R_SOF1 0x50
-#define FB_R_SIZE 0x5C
+#define NCH  44                                 /* text columns */
+#define MX   4                                  /* margin px (black) */
+#define BH   (16 + 2 * 2)                       /* bitmap rows: 2 + glyph 16 + 2 */
+#define BWW  ((NCH * 12 + 2 * MX + 31) / 32)    /* bitmap words per row */
+#define X0   32                                 /* top left on screen (inside a TV's safe area) */
+#define Y0   24
 
-/* 5x7 glyphs, 5 columns per row, MSB = left; chars: 0-9 . / : space F P S M I K A */
-static const char glyph_chars[] = "0123456789./: FPSMIKA";
-static const uint8_t glyph[][7] = {
-    {14,17,19,21,25,17,14}, {4,12,4,4,4,4,14}, {14,17,1,2,4,8,31}, {31,2,4,2,1,17,14}, {2,6,10,18,31,2,2},
-    {31,16,30,1,1,17,14}, {6,8,16,30,17,17,14}, {31,1,2,4,8,8,8}, {14,17,17,14,17,17,14}, {14,17,17,15,1,2,12},
-    {0,0,0,0,0,12,12}, {1,1,2,4,8,16,16}, {0,12,12,0,12,12,0}, {0,0,0,0,0,0,0},
-    {31,16,16,30,16,16,16}, {30,17,17,30,16,16,16}, {15,16,16,14,1,1,30}, {17,27,21,21,17,17,17}, {14,4,4,4,4,4,14},
-    {17,18,20,24,20,18,17}, {14,17,17,31,17,17,17},
-};
+static char txt[80];                            /* NCH columns drawn */
+static uint32_t bm[BH][BWW], bw;                /* 1-bit rows, MSB = left; bw = width px (even) */
+static uint32_t drawn_sof, vb, t0_ms, n0, s0, p0[DCP_N];
+static uint64_t busy0;
+static int have;
 
-static volatile int hud_on;
-static char line[64] = "";
-static uint32_t last_ms, last_fr, last_pi, last_rq;
-static int combo_prev, hud_inited;
+const char *dc_hud_text(void) { return txt; }
 
-static void put_px(uint32_t base, uint32_t depth, uint32_t stride, uint32_t x, uint32_t y, uint32_t on) {
-    uint32_t col = on ? 0xFFFFFFu : 0;
-    if (depth < 2) {      /* 0: RGB555, 1: RGB565 */
-        uint16_t v = on ? 0xFFFF : 0;
-        *(volatile uint16_t *)(0xA5000000u + base + y * stride + x * 2) = v;
-    } else if (depth == 2) {  /* RGB888 packed */
-        volatile uint8_t *p = (volatile uint8_t *)(0xA5000000u + base + y * stride + x * 3);
-        p[0] = p[1] = p[2] = on ? 0xFF : 0;
-    } else {
-        *(volatile uint32_t *)(0xA5000000u + base + y * stride + x * 4) = col;
+static char *put_u(char *p, uint32_t v) {
+    char t[10]; int n = 0;
+    do { t[n++] = (char)('0' + v % 10); v /= 10; } while (v);
+    while (n) *p++ = t[--n];
+    return p;
+}
+static char *put_d1(char *p, uint32_t v10) { p = put_u(p, v10 / 10); *p++ = '.'; return put_u(p, v10 % 10); }   /* x.y */
+
+static void build(uint32_t now) {
+    uint32_t dt = now - t0_ms, n = dc_perf_upd_n - n0, s = dc_perf_upd_us - s0, mx = dc_perf_upd_max;
+    if (!dt || (!n && dt < 5000)) return;       /* stretch the window until it holds a game update */
+    dc_perf_upd_max = 0;
+    uint64_t busy = dc_disc_stats.busy_us;
+    uint32_t pv[DCP_N];
+    for (int k = 0; k < DCP_N; k++) pv[k] = dc_perf_us[k];
+    char *p = txt;
+    *p++ = 'U';
+    if (n) { p = put_d1(p, s / n / 100); *p++ = '/'; p = put_u(p, mx / 1000); } else *p++ = '-';
+    *p++ = ' '; p = put_d1(p, (uint32_t)((uint64_t)n * 10000u / dt)); *p++ = '/'; *p++ = 's';
+    *p++ = ' '; *p++ = 'P'; p = put_u(p, (pv[DCP_PVR] - p0[DCP_PVR]) / dt);
+    *p++ = ' '; *p++ = 'D'; p = put_u(p, (uint32_t)(busy - busy0) / dt);
+    *p++ = ' '; *p++ = 'A'; p = put_u(p, (pv[DCP_AICA] - p0[DCP_AICA]) / dt);
+    *p++ = ' '; *p++ = 'C'; p = put_u(p, (pv[DCP_COLD] - p0[DCP_COLD]) / dt);
+    *p++ = ' '; *p++ = 'T'; p = put_u(p, dc_perf_rtmo);
+    *p = 0;
+    t0_ms = now; n0 += n; s0 += s; busy0 = busy;
+    for (int k = 0; k < DCP_N; k++) p0[k] = pv[k];
+    /* bitmap: margin, then 12 px per char */
+    uint32_t nc = (uint32_t)(p - txt);
+    if (nc > NCH) nc = NCH;
+    memset(bm, 0, sizeof bm);
+    for (uint32_t i = 0; i < nc; i++) {
+        int c = (unsigned char)txt[i];
+        if (c <= 32 || c >= 127) continue;
+        uint32_t x = MX + i * 12;
+        for (int gy = 0; gy < 16; gy++) {
+            uint32_t g = dc_hw_gly[c - 32][gy];     /* 12 bits, MSB = left */
+            if (!g) continue;
+            uint32_t *r = bm[2 + gy], w = x >> 5, sh = x & 31;
+            if (sh <= 20) r[w] |= g << (20 - sh);
+            else { r[w] |= g >> (sh - 20); r[w + 1] |= g << (52 - sh); }
+        }
     }
+    bw = (nc * 12 + 2 * MX + 1) & ~1u;
+    have = 1;
+    drawn_sof = 0xFFFFFFFFu;                    /* redraw now */
 }
 
 static void draw(void) {
-    uint32_t ctrl = REG(FB_R_CTRL), depth = (ctrl >> 2) & 3, base = REG(FB_R_SOF1) & 0x00FFFFFFu;
-    uint32_t sz = REG(FB_R_SIZE), w = (sz & 0x3FF) + 1;            /* words per line (32 bit) minus 1 */
-    uint32_t mod = ((sz >> 20) & 0x3FF);                            /* modulus (words) */
-    uint32_t stride = (w + mod) * 4;                                /* bytes per line; (w+mod-?)*4 per KOS vid_set_start */
-    uint32_t n = strlen(line), x0 = 8, y0 = 8, sc = 2, bar_w = n * 6 * sc + 4, bar_h = 7 * sc + 4;
-    for (uint32_t y = 0; y < bar_h; y++)
-        for (uint32_t x = 0; x < bar_w; x++) {
-            uint32_t gx = x < 2 ? 99 : (x - 2) / sc, gy = y < 2 ? 99 : (y - 2) / sc, on = 0;
-            if (gx < n * 6 && gy < 7 && gx % 6 < 5) {
-                const char *p = strchr(glyph_chars, line[gx / 6]);
-                if (p && line[gx / 6]) on = (glyph[p - glyph_chars][gy] >> (4 - gx % 6)) & 1;
+    static const int depth[4] = { 2, 2, 3, 4 };
+    uint32_t ctrl = REG(0x44), sz = REG(0x5C);
+    if (!(ctrl & 1)) return;                    /* display off */
+    uint32_t wl = (sz & 0x3FFu) + 1, mod = (sz >> 20) & 0x3FFu, bpp = (uint32_t)depth[(ctrl >> 2) & 3];
+    uint32_t stride = (wl + (mod ? mod : 1) - 1) * 4, w = wl * 4 / bpp, il = (REG(0xD0) >> 4) & 1;
+    uint32_t s1 = REG(0x50) & 0x007FFFFCu, s2 = REG(0x54) & 0x007FFFFCu;
+    if (w < X0 + bw || stride > 8192) return;
+    for (uint32_t y = 0; y < BH; y++) {
+        uint32_t fy = Y0 + y, base = il ? ((fy & 1) ? s2 : s1) : s1, row = il ? fy >> 1 : fy;
+        volatile uint8_t *ln = (volatile uint8_t *)(0xA5000000u + ((base + row * stride) & 0x007FFFFFu));
+        const uint32_t *r = bm[y];
+        if (bpp == 2) {                         /* 2 px per 32-bit write; little-endian: low half = left pixel */
+            static const uint32_t lut[4] = { 0, 0x0000FFFFu, 0xFFFF0000u, 0xFFFFFFFFu };
+            volatile uint32_t *d = (volatile uint32_t *)(ln + X0 * 2);
+            for (uint32_t x = 0; x < bw; x += 2) {
+                uint32_t b = r[x >> 5] << (x & 31);
+                d[x >> 1] = lut[(b >> 31) | ((b >> 29) & 2)];
             }
-            put_px(base, depth, stride, x0 + x, y0 + y, on);
+        } else {
+            for (uint32_t x = 0; x < bw; x++) {
+                uint32_t on = (r[x >> 5] << (x & 31)) >> 31;
+                if (bpp == 4) ((volatile uint32_t *)ln)[X0 + x] = on ? 0xFFFFFFFFu : 0;
+                else { volatile uint8_t *q = ln + 3 * (X0 + x); q[0] = q[1] = q[2] = on ? 0xFF : 0; }
+            }
         }
-}
-
-static void update_text(uint32_t now) {
-    pvr_stats_t st;
-    if (pvr_get_stats(&st) < 0) return;
-    uint32_t dt = now - last_ms, fr = (uint32_t)st.frame_count - last_fr;
-    uint32_t pi = dc_cold_pageins ? dc_cold_pageins() : 0, rq = dc_disc_stats.reqs;
-    if (!dt) return;
-    uint32_t fps10 = fr * 10000 / dt, ms = fr ? dt / fr : 0, pi10 = (pi - last_pi) * 10000 / dt, rq10 = (rq - last_rq) * 10000 / dt;
-    snprintf(line, sizeof line, "FPS %u.%u %uMS PI %u.%u/S SK %u.%u/S", (unsigned)(fps10 / 10), (unsigned)(fps10 % 10), (unsigned)ms,
-             (unsigned)(pi10 / 10), (unsigned)(pi10 % 10), (unsigned)(rq10 / 10), (unsigned)(rq10 % 10));
-    last_ms = now; last_fr = (uint32_t)st.frame_count; last_pi = pi; last_rq = rq;
-}
-
-static void vbl(uint32_t code, void *data) {
-    (void)code; (void)data;
-    maple_device_t *d = maple_enum_type(0, MAPLE_FUNC_CONTROLLER);
-    if (d) {
-        cont_state_t *s = (cont_state_t *)maple_dev_status(d);
-        int c = s && s->ltrig > 200 && s->rtrig > 200 && (s->buttons & CONT_Y);
-        if (c && !combo_prev) {
-            hud_on = !hud_on;
-            if (hud_on) { last_ms = (uint32_t)timer_ms_gettime64(); last_fr = 0; last_pi = 0; last_rq = dc_disc_stats.reqs; line[0] = 0; }
-        }
-        combo_prev = c;
     }
-    if (!hud_on) return;
-    uint32_t now = (uint32_t)timer_ms_gettime64();
-    if (now - last_ms >= 1000) update_text(now);
-    if (line[0]) draw();
 }
 
-__attribute__((constructor)) static void dc_hud_ctor(void) {
-    if (!hud_inited) { hud_inited = 1; vblank_handler_add(vbl, NULL); }
+static void vbl(uint32_t code, void *data) {   /* IRQ context */
+    (void)code; (void)data;
+    if (dc_hw_reported) return;                 /* the hang report owns the screen */
+    if (++vb >= 15) { vb = 0; uint32_t now = (uint32_t)timer_ms_gettime64(); if (now - t0_ms >= 1000) build(now); }
+    if (!have) return;
+    uint32_t sof = REG(0x50);
+    if (sof == drawn_sof) return;               /* this frame already carries the line */
+    drawn_sof = sof;
+    draw();
+}
+
+void dc_hud_start(void) {
+    static int on;
+    if (on) return;
+    on = 1;
+    t0_ms = (uint32_t)timer_ms_gettime64();
+    vblank_handler_add(vbl, NULL);
 }

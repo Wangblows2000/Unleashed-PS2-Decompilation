@@ -4,6 +4,7 @@
 #include "../pvr/dc_stats.h"
 #include "dc_vmem.h"
 #include "../platform/dc_disc.h"
+#include "../platform/dc_hwwatch.h"
 #include "dc_lzp.h"
 #include "dc_pvrmem.h"   /* VRAM: L2 blocks from the top (DC_PVRMEM_TOP) */
 #include "../platform/dc_overlay.h"   /* window VA / L2 keys of overlay pages (play_hot) */
@@ -573,6 +574,7 @@ static int fill_from_l2;                        /* the last cold_fill_ was an L2
 static int cold_fill(void *dst, uint32_t va, uint32_t len, void *arg) {
     uint32_t pg = (va - cold_lo) / DC_VM_FRAME;
     fill_from_l2 = 0;
+    uint32_t pt0 = (uint32_t)timer_us_gettime64();
     int rc = cold_fill_(dst, va, len, arg);
     /* an L2 hit was already checked against its slot sum (itself from a checked page): one hash per page-in */
     for (int t = 0; rc == 0 && !fill_from_l2 && pg_sum && pg < pg_nsum && t < 3; t++) {
@@ -586,6 +588,7 @@ static int cold_fill(void *dst, uint32_t va, uint32_t len, void *arg) {
         irq_restore(old);
         rc = cold_read(pg, dst) < 0 ? -1 : 0;
     }
+    dc_perf_add(DCP_COLD, (uint32_t)timer_us_gettime64() - pt0);   /* perf line (src/prof/dc_hud.c) */
     return rc;
 }
 static int cold_fill_(void *dst, uint32_t va, uint32_t len, void *arg) {
@@ -693,7 +696,6 @@ static void *reporter(void *a) {
 }
 #endif
 
-uint32_t dc_cold_pageins(void) { return pageins; }   /* dc_hud: page-ins since boot */
 
 /* Always on: one line every 2 s while page-ins happen ("cold: rate 3.5 pi/s (7 in 2.0 s, total 412, fill 21934 ms)"), so
  * every serial log shows the paging rate of each phase (steady phases should print nothing). */
