@@ -493,6 +493,9 @@ static __attribute__((noinline)) void bf_note_prog(uint32_t t, uint32_t a) {   /
     bfc[j].tri += t; bfc[j].adc += a;
 }
 AI void bf_note(uint32_t t, uint32_t a) {
+#ifdef DC_NOSTATS
+    (void)t; (void)a; return;
+#endif
     DC_STAT(dc_vu1_stats.ta_tris += t; dc_vu1_stats.ta_adc += a);
     const unsigned j = bfc_j;
     if (__builtin_expect(j < bfc_n && bfc[j].s == dc_vu1_cur_prog, 1)) { bfc[j].tri += t; bfc[j].adc += a; }
@@ -512,10 +515,15 @@ static __attribute__((noinline)) void bf_flush(void) {
     }
     bfp.prog = dc_vu1_cur_prog;
 }
+/* the census is a report (VU1BF: dc_vu1n_bf_report): compiled out with the stats (DC_NOSTATS, dist) */
+#ifndef DC_NOSTATS
 AI void bf_join(uint32_t t, uint32_t a) {
     if (__builtin_expect(bfp.prog != dc_vu1_cur_prog, 0)) bf_flush();
     bfp.np++; bfp.tri += t; bfp.adc += a;
 }
+#else
+#define bf_join(t, a) ((void)0)
+#endif
 void dc_vu1n_bf_report(void) {
     bf_flush();
     if (!bfc_n) return;
@@ -933,23 +941,35 @@ dc_vu1_ta_t *const dc_vu1n_fuse_kp = &fb_k;
 #else
 dc_vu1_ta_t *const dc_vu1n_fuse_kp = 0;
 #endif
-uint32_t *dc_vu1n_fuse_begin(const uint32_t *tag) {
 #if DC_VU1_TA && DC_VU1_TA_SBATCH && defined(DC_VU_SH4) && DC_VU1N_ASM
+/* the converter choice is the batch's (fb_k's tables are begin's, as ta_iv_fuse): asked once per batch */
+static uint32_t fb_fgen = ~0u, fb_fok;
+static __attribute__((noinline)) uint32_t *fuse_begin_slow(const uint32_t *tag) {
     dc_vu1_ta_t *const k = &fb_k;
-    /* the converter choice is the batch's (fb_k's tables are begin's, as ta_iv_fuse): asked once per batch; one branch
-     * for the checks and the cached choice */
-    static uint32_t fgen = ~0u, fok;
     uint32_t bad = (dc_vu1_ta_on == 0) | (gs_pvr_vu_fuse == 0) | (gs_pvr_vu_fuse2 == 0) | !fb_open | (k->fan != 0);
-    __asm__("" : "+r"(bad));
     bad |= !dc_vu1_fp_same();
-    __asm__("" : "+r"(bad));
-    if (__builtin_expect(bad | (fgen ^ dc_vu1n_fb_gen) | (fok ^ 1), 0)) {
-        if (bad) return NULL;
-        fgen = dc_vu1n_fb_gen; fok = ta_iv_fn(k) == vu1n_ta_iv_s;
-        if (!fok) return NULL;
+    if (bad) return NULL;
+    if ((fb_fgen ^ dc_vu1n_fb_gen) | (fb_fok ^ 1)) {
+        fb_fgen = dc_vu1n_fb_gen; fb_fok = ta_iv_fn(k) == vu1n_ta_iv_s;
+        if (!fb_fok) return NULL;
     }
     const uint32_t n = tag[0] & 0x7FFF;
     return ta_fuse_d(tag, k, n, n);
+}
+#endif
+uint32_t *dc_vu1n_fuse_begin(const uint32_t *tag) {
+#if DC_VU1_TA && DC_VU1_TA_SBATCH && defined(DC_VU_SH4) && DC_VU1N_ASM
+    /* one branch for the checks, the cached choice and ta_fuse_d's cached room (its known answer: k->d) */
+    dc_vu1_ta_t *const k = &fb_k;
+    uintptr_t f = (uintptr_t)gs_pvr_vu_fuse, f2 = (uintptr_t)gs_pvr_vu_fuse2;
+    __asm__("" : "+r"(f), "+r"(f2));
+    uint32_t bad = (dc_vu1_ta_on == 0) | (uint32_t)(f == 0) | (uint32_t)(f2 == 0) | !fb_open | (k->fan != 0);
+    __asm__("" : "+r"(bad));
+    bad |= (uint32_t)!dc_vu1_fp_same() | (fb_fgen ^ dc_vu1n_fb_gen) | (fb_fok ^ 1u);
+    __asm__("" : "+r"(bad));
+    bad |= ta_fuse_miss(tag, k, tag[0] & 0x7FFF);
+    if (__builtin_expect(!bad, 1)) return k->d;
+    return fuse_begin_slow(tag);
 #else
     (void)tag;
     return NULL;
