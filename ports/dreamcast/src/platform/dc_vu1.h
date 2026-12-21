@@ -174,7 +174,15 @@ void dc_vu1_sync(void);
  * dc_vu1_ta_on = 0 sends every packet through XGKICK (tests).  dc_vu1_caller_fp runs fn in the caller's FPSCR. */
 extern int dc_vu1_ta_on;
 int dc_vu1_caller_fp(int (*fn)(void *), void *arg);
-int dc_vu1_fp_same(void);            /* 1: the caller's FPSCR is the VU mode (dc_vu1_caller_fp would switch nothing) */
+extern uint32_t dc_vu1_run_fpscr, dc_vu1_in_run;   /* dc_vu1.c: the caller's FPSCR while a VU1 program / handler runs */
+static inline int dc_vu1_fp_same(void) {   /* 1: the caller's FPSCR is the VU mode (dc_vu1_caller_fp would switch nothing) */
+#ifdef DC_VU_SH4
+    const uint32_t f = dc_vu1_run_fpscr;
+    return (int)((dc_vu1_in_run == 0) | ((f | 1u | (1u << 18)) == f));   /* (no branch) */
+#else
+    return 1;
+#endif
+}
 #ifdef DC_VU1_PROF
 /* VU1 profile (SH-4, -DDC_VU1_PROF on dc_vu1.c and dc_vu1_native.c; game: make VU1PROF=1): per-program runs, native /
  * handed-back batches, packets (direct TA share), GS vertices, ns per vertex; dc_vu1_prof_report prints the window since

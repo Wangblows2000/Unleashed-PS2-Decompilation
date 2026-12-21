@@ -199,7 +199,7 @@ static __attribute__((noinline)) int sd_near(dc_vu1_t *v, const dc_sd_batch_t *b
         for (int k = 0; k < 3; k++) {
             const dc_vq_t *const st = &g[3 * (t + k)];
             const float Q = st->f[2];
-            if (!(fabsf(Q) < 0x1p60f)) { dc_sd_stats.d_near++; return 0; }
+            if (!(fabsf(Q) < 0x1p60f)) { DC_STAT(dc_sd_stats.d_near++); return 0; }
             sv[k][0] = st->f[0] / Q; sv[k][1] = st->f[1] / Q;
         }
         for (int k = 0; k < 3; k++) {
@@ -254,7 +254,7 @@ static __attribute__((noinline)) int sd_near(dc_vu1_t *v, const dc_sd_batch_t *b
     const uint32_t ns = (uint32_t)(d - nbuf) / 12, offc0 = sd_offc();
     if (ns) {
         const uint32_t tag[4] __attribute__((aligned(8))) = { ns | 0x8000u, b->tag[1], b->tag[2], b->tag[3] };
-        if (!dc_vu1n_ta_packet(v, tag, nbuf, ns, 1)) { dc_sd_stats.d_near++; return 0; }
+        if (!dc_vu1n_ta_packet(v, tag, nbuf, ns, 1)) { DC_STAT(dc_sd_stats.d_near++); return 0; }
     }
     /* lib_emit / lib_path: TOP+110, the empty packet's NLOOP word, registers */
     m[top + 110].u[0] = P & 0xFFFF; m[top + 110].u[1] = (n - 2) & 0xFFFF;
@@ -281,7 +281,7 @@ static __attribute__((noinline)) int sd_near(dc_vu1_t *v, const dc_sd_batch_t *b
     v->tpc = 96;
     DC_STAT(dc_vu1_stats.native_lib++; dc_vu1_stats.lib_clip += np);
     sd_done(kf, offc0, 1);
-    dc_sd_stats.taken++; dc_sd_stats.verts += n; dc_sd_stats.near++; dc_sd_stats.polys += np;
+    DC_STAT(dc_sd_stats.taken++); DC_STAT(dc_sd_stats.verts += n); DC_STAT(dc_sd_stats.near++); DC_STAT(dc_sd_stats.polys += np);
 #ifdef DC_SD_TEST
     if (dc_sd_taken_hook) dc_sd_taken_hook(top, n);
 #endif
@@ -312,7 +312,7 @@ static __attribute__((noinline)) int sd_behind(dc_vu1_t *v, const dc_sd_batch_t 
     v->tpc = 96;
     DC_STAT(dc_vu1_stats.native_lib++);
     sd_done(kf, offc0, 1);
-    dc_sd_stats.behind++; dc_sd_stats.b_verts += n;
+    DC_STAT(dc_sd_stats.behind++); DC_STAT(dc_sd_stats.b_verts += n);
 #ifdef DC_SD_TEST
     if (dc_sd_taken_hook) dc_sd_taken_hook(top, n);
 #endif
@@ -323,13 +323,13 @@ AI int sd_prelit(dc_vu1_t *v, const dc_sd_batch_t *b, const int fl, const int sk
 #ifdef DC_SD_TEST
     if (dc_sd_off) return 0;
 #endif
-    dc_sd_stats.matched++;
+    DC_STAT(dc_sd_stats.matched++);
     const uint32_t pc = b->pc, n = b->n, top = b->top;
     {   /* one branch for both checks (gcc branches on each != of the pc test alone) */
         const uint32_t be = (pc != 24) & (pc != 96);
         const uint32_t bs = (n > SD_NV) | (top + 192 + SD_NV > 1024) | ((b->hdr[0] & 0xFFFF) != n)
                             | ((b->hdr[3] & 0xFFFF) != ((n * 208) & 0xFFFF));
-        if (be | bs) { if (be) dc_sd_stats.d_entry++; else dc_sd_stats.d_shape++; return 0; }
+        if (be | bs) { if (be) DC_STAT(dc_sd_stats.d_entry++); else DC_STAT(dc_sd_stats.d_shape++); return 0; }
     }
     const int kf = (fl & F_ITOF) ? 3 : 1;                 /* dc_vu1_native.c fl: K_PRELIT (| K_ITOF_UV) */
     int gm = sd_guess(kf, top);                 /* batch_k: bit 0 the off-target query first, 2 library mode */
@@ -343,7 +343,7 @@ AI int sd_prelit(dc_vu1_t *v, const dc_sd_batch_t *b, const int fl, const int sk
     }
     if (sk.gen != dc_vu1_kgen) sk_build(v);
     const float g0 = f16[0], g1 = f16[1], g3 = f16[3];
-    if (!(sk.ok & gb_ok(g0) & gb_ok(g1) & gb_ok(g3))) { dc_sd_stats.d_const++; return 0; }
+    if (!(sk.ok & gb_ok(g0) & gb_ok(g1) & gb_ok(g3))) { DC_STAT(dc_sd_stats.d_const++); return 0; }
     if (gm & 1) {                 /* batch_k's off-target query; consumed: the registers its direct path leaves */
         const uint32_t offc0 = sd_offc();
         if (dc_vu1n_sd_off(b->tag)) {
@@ -352,7 +352,7 @@ AI int sd_prelit(dc_vu1_t *v, const dc_sd_batch_t *b, const int fl, const int sk
             v->vi[6] = 506; v->vi[7] = top & 0xFFFF;
             v->tpc = 96;
             sd_done(kf, offc0, 0);
-            dc_sd_stats.off++;
+            DC_STAT(dc_sd_stats.off++);
 #ifdef DC_SD_TEST
             if (dc_sd_taken_hook) dc_sd_taken_hook(top, n);
 #endif
@@ -374,7 +374,7 @@ AI int sd_prelit(dc_vu1_t *v, const dc_sd_batch_t *b, const int fl, const int sk
         const float ext = r * sk.wn;
         const float mag = (fabsf(k0) * (fabsf(S[0]) + r) + fabsf(k1) * (fabsf(S[1]) + r) + fabsf(k2) * (fabsf(S[2]) + r) + fabsf(k3)) * as;
         const float ub = (((k0 * S[0] + k1 * S[1]) + k2 * S[2]) + k3) * s26w + ext * as + mag * 0x1p-18f;
-        if (ub + fabsf(ub) * 0x1p-9f + 0x1p-9f < g3) { dc_sd_stats.b_sphere++; return sd_behind(v, b, f16[2], kf); }
+        if (ub + fabsf(ub) * 0x1p-9f + 0x1p-9f < g3) { DC_STAT(dc_sd_stats.b_sphere++); return sd_behind(v, b, f16[2], kf); }
     }
 #endif
     float wa[SD_NV];
@@ -442,10 +442,10 @@ AI int sd_prelit(dc_vu1_t *v, const dc_sd_batch_t *b, const int fl, const int sk
     if (out) {                    /* the library's own conditions (lib_path / lib_emit), a front vertex, the tag's NLOOP */
         uint32_t fr = 0;
         for (uint32_t i = 0; i < n; i++) fr |= !(vu_f2u(wa[i] - g3) >> 31);
-        if (!(rx && n >= 3 && top <= 528 && fr && (b->tag[0] & 0x7FFF) == n)) { dc_sd_stats.d_near++; return 0; }
+        if (!(rx && n >= 3 && top <= 528 && fr && (b->tag[0] & 0x7FFF) == n)) { DC_STAT(dc_sd_stats.d_near++); return 0; }
     }
 #else
-    if (out) { dc_sd_stats.d_near++; return 0; }
+    if (out) { DC_STAT(dc_sd_stats.d_near++); return 0; }
 #endif
     ivb = ivc & !out ? sd_iv : NULL;
     /* pass 2: the GIF packet at TOP+112 (tag copy; per vertex ST, RGBAQ, XYZF2), or the tag and the compact packet */
@@ -533,16 +533,16 @@ decide:;
             in = (vu_f2u(g0 - x) & vu_f2u(x - K[30]) & vu_f2u(g1 - y) & vu_f2u(y - K[32])) >> 31;
         }
         if (in) dc_vu1n_kick(v, top + 112, n);
-        else if (!(rx && (dc_vu1n_sd_libdrop(v, top, n) || dc_vu1n_kick_relaxed(v, top + 112, n)))) { dc_sd_stats.d_xy++; return 0; }
+        else if (!(rx && (dc_vu1n_sd_libdrop(v, top, n) || dc_vu1n_kick_relaxed(v, top + 112, n)))) { DC_STAT(dc_sd_stats.d_xy++); return 0; }
         lgx = -1;
     } else if (ivb) {
         /* compact: the last vertex's GIF words (gs_pvr's GS registers); batch_k's drop and the TA on the compact
          * packet; not taken: the GIF packet, then as below */
         dc_vu1_iv_gif(&o0[3 * (n - 1)], ivb + 8 * (n - 1), 0);
         const int r = dc_vu1n_sd_drop_ta_iv(v, top, ivb, n);   /* 3 dropped, 1 taken by the TA path */
-        dc_sd_stats.culled += (uint32_t)r >> 1;
+        DC_STAT(dc_sd_stats.culled += (uint32_t)r >> 1);
         if (r) {
-            dc_sd_stats.iv++; dc_sd_stats.iv_verts += n;
+            DC_STAT(dc_sd_stats.iv++); DC_STAT(dc_sd_stats.iv_verts += n);
 #ifdef DC_SD_TEST
             if (dc_sd_iv_hook) dc_sd_iv_hook(top + 113, top + 110 + 3 * n);
 #endif
@@ -552,12 +552,12 @@ decide:;
             const uint32_t yl = (uint32_t)(int32_t)(g1 * 16.0f) + 1u, ys = (uint32_t)(int32_t)(K[32] * 16.0f) - 1u - yl;
             uint32_t bad = 0;
             for (uint32_t i = 0; i < n; i++) bad |= (uint32_t)(o0[3 * i + 2].u[0] - xl >= xs) | (uint32_t)(o0[3 * i + 2].u[1] - yl >= ys);
-            if (bad) { dc_sd_stats.d_xy++; return 0; }
+            if (bad) { DC_STAT(dc_sd_stats.d_xy++); return 0; }
             dc_vu1n_kick(v, top + 112, n);
         }
     } else {
     const int drop = dc_vu1n_sd_drop(v, top, n);         /* batch_k's post-pass drop (its window cache) */
-    if (drop) dc_sd_stats.culled++;
+    if (drop) DC_STAT(dc_sd_stats.culled++);
     /* the TA first (relaxed: x / y may be beyond the guard band); not taken: every vertex inside the guard band on x
      * and y (dc_vu1_native.c xy_in, as batch_k after kick_ta) -> XGKICK, else the kernel's library path (declined) */
     if (!drop && !(rx && dc_vu1n_kick_relaxed(v, top + 112, n))) {
@@ -565,7 +565,7 @@ decide:;
         const uint32_t yl = (uint32_t)(int32_t)(g1 * 16.0f) + 1u, ys = (uint32_t)(int32_t)(K[32] * 16.0f) - 1u - yl;
         uint32_t bad = 0;
         for (uint32_t i = 0; i < n; i++) bad |= (uint32_t)(o0[3 * i + 2].u[0] - xl >= xs) | (uint32_t)(o0[3 * i + 2].u[1] - yl >= ys);
-        if (bad) { dc_sd_stats.d_xy++; return 0; }
+        if (bad) { DC_STAT(dc_sd_stats.d_xy++); return 0; }
         dc_vu1n_kick(v, top + 112, n);
     }
     }
@@ -581,7 +581,7 @@ decide:;
     v->vi[6] = 506; v->vi[7] = top & 0xFFFF;
     v->tpc = 96;
     sd_done(kf, offc0, lgx);
-    dc_sd_stats.taken++; dc_sd_stats.verts += n;
+    DC_STAT(dc_sd_stats.taken++); DC_STAT(dc_sd_stats.verts += n);
 #ifdef DC_SD_TEST
     if (dc_sd_taken_hook) dc_sd_taken_hook(top, n);
 #endif
@@ -607,7 +607,7 @@ static __attribute__((noinline)) int sd_iv_gif(dc_vu1_t *v, const uint32_t top, 
     const uint32_t yl = (uint32_t)(int32_t)(K[31] * 16.0f) + 1u, ys = (uint32_t)(int32_t)(K[32] * 16.0f) - 1u - yl;
     uint32_t bad = 0;
     for (uint32_t i = 0; i < n; i++) bad |= (uint32_t)(o0[3 * i + 2].u[0] - xl >= xs) | (uint32_t)(o0[3 * i + 2].u[1] - yl >= ys);
-    if (bad) { dc_sd_stats.d_xy++; return 0; }
+    if (bad) { DC_STAT(dc_sd_stats.d_xy++); return 0; }
     dc_vu1n_kick(v, top + 112, n);
     return 1;
 }
@@ -661,7 +661,7 @@ AI int sd_fast(dc_vu1_t *v, const dc_sd_batch_t *b, const int itof) {
         const float mag = (fabsf(k0) * (fabsf(S[0]) + r) + fabsf(k1) * (fabsf(S[1]) + r) + fabsf(k2) * (fabsf(S[2]) + r) + fabsf(k3)) * as;
         const float ub = (((k0 * S[0] + k1 * S[1]) + k2 * S[2]) + k3) * s26w + ext * as + mag * 0x1p-18f;
         if (ub + fabsf(ub) * 0x1p-9f + 0x1p-9f < K[33]) {
-            dc_sd_stats.matched++; dc_sd_stats.b_sphere++; return sd_behind(v, b, f16[2], kf);
+            DC_STAT(dc_sd_stats.matched++); DC_STAT(dc_sd_stats.b_sphere++); return sd_behind(v, b, f16[2], kf);
         }
     }
     dc_sd_p2_t *const a = &sd_pa;
@@ -673,7 +673,7 @@ AI int sd_fast(dc_vu1_t *v, const dc_sd_batch_t *b, const int itof) {
         h[6] = vu_f2u(f16[2]); h[7] = vu_f2u(v->q);
     }
     if (!(itof ? dc_sd_p2_PIv(a) : dc_sd_p2_Pv(a))) return itof ? sd_slow_PI(v, b, 1) : sd_slow_P(v, b, 1);
-    dc_sd_stats.matched++;
+    DC_STAT(dc_sd_stats.matched++);
     {
         const uint32_t *const t = b->tag;
         uint32_t *const d = m[top + 112].u;
@@ -683,9 +683,9 @@ AI int sd_fast(dc_vu1_t *v, const dc_sd_batch_t *b, const int itof) {
     const uint32_t offc0 = sd_offc();
     dc_vu1_iv_gif(&m[top + 113 + 3 * (n - 1)], sd_iv + 8 * (n - 1), 0);
     const int r = dc_vu1n_sd_drop_ta_iv(v, top, sd_iv, n);   /* 3 dropped, 1 taken by the TA path */
-    dc_sd_stats.culled += (uint32_t)r >> 1;
+    DC_STAT(dc_sd_stats.culled += (uint32_t)r >> 1);
     if (r) {
-        dc_sd_stats.iv++; dc_sd_stats.iv_verts += n;
+        DC_STAT(dc_sd_stats.iv++); DC_STAT(dc_sd_stats.iv_verts += n);
 #ifdef DC_SD_TEST
         if (dc_sd_iv_hook) dc_sd_iv_hook(top + 113, top + 110 + 3 * n);
 #endif
@@ -701,7 +701,7 @@ AI int sd_fast(dc_vu1_t *v, const dc_sd_batch_t *b, const int itof) {
     v->vi[6] = 506; v->vi[7] = top & 0xFFFF;
     v->tpc = 96;
     sd_done(kf, offc0, 0);
-    dc_sd_stats.taken++; dc_sd_stats.verts += n;
+    DC_STAT(dc_sd_stats.taken++); DC_STAT(dc_sd_stats.verts += n);
 #ifdef DC_SD_TEST
     if (dc_sd_taken_hook) dc_sd_taken_hook(top, n);
 #endif
@@ -731,8 +731,8 @@ AI int sd_skin(dc_vu1_t *v, const dc_sd_batch_t *b, const int two) {
         for (uint32_t i = b->top; i < b->top + 2 + 3 * b->n && i < 1024; i++)
             for (int k = 0; k < 4; k++) v->mem[i].u[k] = 0x7F7F03FFu;
 #endif
-    if (dc_vu1n_sd_skin(v, (const dc_vq_t *)b->hdr, b->pc, two) >= 0) { dc_sd_stats.s_declined++; return 0; }
-    dc_sd_stats.s_taken++; dc_sd_stats.s_verts += b->n;
+    if (dc_vu1n_sd_skin(v, (const dc_vq_t *)b->hdr, b->pc, two) >= 0) { DC_STAT(dc_sd_stats.s_declined++); return 0; }
+    DC_STAT(dc_sd_stats.s_taken++); DC_STAT(dc_sd_stats.s_verts += b->n);
 #ifdef DC_SD_TEST
     if (dc_sd_taken_hook) dc_sd_taken_hook(b->top, b->n);
 #endif
@@ -796,10 +796,10 @@ static __attribute__((noinline)) int sd_lit(dc_vu1_t *v, const dc_sd_batch_t *b,
         for (uint32_t i = b->top; i < b->top + 2 + 3 * n && i < 1024; i++)
             for (int k = 0; k < 4; k++) v->mem[i].u[k] = 0x7F7F03FFu;
 #endif
-    if (n > SD_NV) { dc_sd_stats.l_declined++; return 0; }
+    if (n > SD_NV) { DC_STAT(dc_sd_stats.l_declined++); return 0; }
     sd_gather(lbuf[0].u, b);
-    if (dc_vu1n_sd_lit(v, lbuf, b->pc, itof) >= 0) { dc_sd_stats.l_declined++; return 0; }
-    dc_sd_stats.l_taken++; dc_sd_stats.l_verts += n;
+    if (dc_vu1n_sd_lit(v, lbuf, b->pc, itof) >= 0) { DC_STAT(dc_sd_stats.l_declined++); return 0; }
+    DC_STAT(dc_sd_stats.l_taken++); DC_STAT(dc_sd_stats.l_verts += n);
 #ifdef DC_SD_TEST
     if (dc_sd_taken_hook) dc_sd_taken_hook(b->top, n);
 #endif
@@ -825,11 +825,11 @@ static __attribute__((noinline)) int sd_vm(dc_vu1_t *v, const dc_sd_batch_t *b, 
     if (dc_sd_off) return 0;
 #endif
     const uint32_t n = b->n, top = b->top;
-    if (n > lim || top + 113 + 3 * n > 1024) { dc_sd_stats.v_declined++; return 0; }
+    if (n > lim || top + 113 + 3 * n > 1024) { DC_STAT(dc_sd_stats.v_declined++); return 0; }
     dc_vu1_sync();                    /* sd_nc's programs reach here unsynced; a pending tail reads VU memory */
     sd_gather(v->mem[top].u, b);
-    if (fn(v, b->pc) >= 0) { dc_sd_stats.v_declined++; return 0; }
-    dc_sd_stats.v_taken++; dc_sd_stats.v_verts += n;
+    if (fn(v, b->pc) >= 0) { DC_STAT(dc_sd_stats.v_declined++); return 0; }
+    DC_STAT(dc_sd_stats.v_taken++); DC_STAT(dc_sd_stats.v_verts += n);
     return -1;
 }
 /* 6acba9e3 / c515657b in the game's formats (V4-8 USN colour; V2-16 signed / V2-32 uv; header n = the UNPACK count) on
@@ -843,7 +843,7 @@ static __attribute__((noinline)) int sd_nc(dc_vu1_t *v, const dc_sd_batch_t *b, 
         if (dc_sd_off) return 0;
 #endif
         const uint32_t n = b->n, top = b->top;
-        if ((n > 35) | (top + 113 + 3 * n > 1024)) { dc_sd_stats.v_declined++; return 0; }
+        if ((n > 35) | (top + 113 + 3 * n > 1024)) { DC_STAT(dc_sd_stats.v_declined++); return 0; }
         int vif = 0;                  /* SH-4: the assembly loop on the VIF streams, else gathered into VU memory */
 #if defined(DC_VU_SH4) && DC_SD_ASM
         vif = 1;
@@ -853,11 +853,11 @@ static __attribute__((noinline)) int sd_nc(dc_vu1_t *v, const dc_sd_batch_t *b, 
 #endif
         if (!vif) { dc_vu1_sync(); sd_gather(v->mem[top].u, b); }
         const int r = dc_vu1n_sd_nc(v, b, itof, vif);
-        if (r >= 0) { dc_sd_stats.v_declined++; return 0; }
-        dc_sd_stats.v_taken++; dc_sd_stats.v_verts += n;
+        if (r >= 0) { DC_STAT(dc_sd_stats.v_declined++); return 0; }
+        DC_STAT(dc_sd_stats.v_taken++); DC_STAT(dc_sd_stats.v_verts += n);
         {                             /* the compact packet taken by the TA: TOP+113.. holds only the last vertex */
             const uint32_t c = (uint32_t)(r == -2);
-            dc_sd_stats.iv += c; dc_sd_stats.iv_verts += n & -c;
+            DC_STAT(dc_sd_stats.iv += c); DC_STAT(dc_sd_stats.iv_verts += n & -c); (void)c;
 #ifdef DC_SD_TEST
             if (c && dc_sd_iv_hook) dc_sd_iv_hook(top + 113, top + 110 + 3 * n);
 #endif

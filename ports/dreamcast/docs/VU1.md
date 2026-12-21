@@ -2107,6 +2107,10 @@ and the Makefile has `GAME_WRAPS += func_00523060 func_0052CF60`.
   one MPG code is at most 512 words) are kept, and an upload with the same source, address and size whose words equal
   the kept ones has the kept key (the hash's inputs are equal), compared 16 words per branch: 53 cycles per 16 words.
   New words from a kept source: hashed, the entry follows.  16 KiB .bss (docs/MEMORY_FIT.md).
+- `dc_vu1_fp_same` inline (dc_vu1.h): the run state it reads (`dc_vu1_in_run`, `dc_vu1_run_fpscr`, set by dc_vu1_run /
+  sd_run as before) exported, no call: ta_iv_fuse's fold path fcost 308 -> 300 cycles plus the call, fuse_begin
+  133 -> 121 plus the call.  `dc_sd_stats` counters (dc_sd.c, dc_vu1_native2.c) under DC_STAT: NOSTATS (dist) builds
+  drop them (sd_c7a466da's compact path 431 -> 393 cycles); the stats builds and tests/vu1/sdcmp.c's readers as before.
 - sd_c7a466da / sd_d8dd38e2 (dc_sd.c sd_prelit inlined; b196p late DR 2.1 %): sd_fast, the compact path alone (no
   guess, direct TA on, strip NLOOP n >= 3, no cached constant under the packet, VF16's guard-band words equal to the
   last batch's that passed gb_ok in K[29 31 33]); every check accumulated without a branch (an asm barrier per term:

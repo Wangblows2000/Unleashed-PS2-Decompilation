@@ -258,7 +258,9 @@ static inline void fpscr_leave(uint32_t o) {
 #endif
 }
 
-static uint32_t run_fpscr, in_run;                    /* caller FPSCR while a VU1 program runs (GIF consumer) */
+uint32_t dc_vu1_run_fpscr, dc_vu1_in_run;             /* caller FPSCR while a VU1 program runs (GIF consumer; dc_vu1.h) */
+#define run_fpscr dc_vu1_run_fpscr
+#define in_run dc_vu1_in_run
 static __attribute__((noinline)) void tail_run(void) {
     void (*const fn)(dc_vu1_t *) = dc_vu1_tail;
     dc_vu1_tail = 0;
@@ -377,13 +379,6 @@ static void gif_out(const uint64_t *p, uint32_t qwc) {
     dc_gif_stream(p, qwc);
 }
 
-int dc_vu1_fp_same(void) {
-#ifdef DC_VU_SH4
-    return !in_run || (run_fpscr | 1u | (1u << 18)) == run_fpscr;
-#else
-    return 1;
-#endif
-}
 /* fn(arg) in the caller's FPSCR, as the GIF consumer (the direct TA path, dc_vu1_native.c / dc_vu1_ta.h) */
 int dc_vu1_caller_fp(int (*fn)(void *), void *arg) {
 #ifdef DC_VU_SH4
