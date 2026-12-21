@@ -1,5 +1,5 @@
 # Perf ledger (docs/PERF_RESCUE.md). Measured values only.
-Metric: ms per game update, Dragon Road Act 1 (tests/stage/dragon_road_a1.pad), frame skip off (PROF builds force it), Flycast reicast_emulate_framebuffer=enabled, Deck host.
+Metric: ms per game update, Dragon Road Act 1 (tests/stage/dragon_road_a1.pad), frame skip off (explicit: the pad pokes `&dc_fskip_mode 0`; builds default to Auto since fix-fskip), Flycast reicast_emulate_framebuffer=enabled, Deck host.
 ms/update = PROF window ms / rendered frames, window = fields 6580-7179 (gameplay, after bench:loaded at field 6065 + countdown). Earlier windows are menus/loading.
 
 | build | commit | ms/update | conditions | top hotspots (window self time) | hardware |

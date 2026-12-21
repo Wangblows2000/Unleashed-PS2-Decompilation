@@ -33,7 +33,9 @@ Script (one command per line, # comments; NAMES = buttons joined by + or spaces)
                                 timeout is logged and the script goes on (blind play segments)
   png NAME                      PNG of the current picture -> OUT/NAME.png
   poke ADDR[,OFF...] VALUE      write a 32-bit word to emulated RAM (addressing as wait_mem; ,OFF: target = word(target)
-                                + OFF). Test-only state setup (tests/stage/); unmapped address -> the run fails
+                                + OFF). Test-only state setup (tests/stage/); unmapped address -> the run fails.
+                                ADDR &SYMBOL: a port variable by name, from the content's ELF (CONTENT.elf, or the
+                                unleashed.elf beside the GDI's directory: build/gdi -> build/unleashed.elf; RUN_ELF= overrides)
   dump NAME                     whole emulated main RAM -> OUT/NAME.ram (phys 0x0C000000.., post-mortem analysis)
   trace ADDR[,OFF...] NAME      log the word to OUT/memtrace.csv (field,name,value) at every change from now on
   option KEY=VALUE              change a flycast core option now (reicast_device_port1_slot1=None: pull the VMU)
@@ -193,7 +195,8 @@ class Compiler:
         elif c == 'mark': self.out.append('L ' + rest.strip())
         elif c == 'poke':
             if len(a) != 2: raise ScriptError('poke ADDR[,OFF..] VALUE')
-            for x in a[0].split(','): int(x, 0)
+            for x in a[0].split(','):
+                if not re.fullmatch(r'&[A-Za-z_][A-Za-z0-9_]*', x): int(x, 0)
             self.out.append('W %s %x' % (a[0], int(a[1], 0) & 0xFFFFFFFF))
         elif c == 'trace':
             if len(a) != 2 or not re.fullmatch(r'[A-Za-z0-9_.-]+', a[1]): raise ScriptError('trace ADDR[,OFF..] NAME')
@@ -224,6 +227,36 @@ class Compiler:
             except ScriptError as e: raise ScriptError('%s: %s' % (where, e))
             except (IndexError, ValueError, KeyError) as e: raise ScriptError('%s: bad arguments (%s)' % (where, e))
         self.depth -= 1
+
+def elf_symbols(path):
+    """ELF32 little-endian .symtab -> {name: value} (the SH-4 link; no binutils needed)."""
+    import struct
+    d = open(path, 'rb').read()
+    if d[:4] != b'\x7fELF' or d[4] != 1: raise ScriptError('%s: not an ELF32 file' % path)
+    shoff, shentsize, shnum = struct.unpack_from('<I', d, 0x20)[0], struct.unpack_from('<H', d, 0x2E)[0], struct.unpack_from('<H', d, 0x30)[0]
+    sh = [struct.unpack_from('<IIIIIIIIII', d, shoff + k * shentsize) for k in range(shnum)]
+    out = {}
+    for h in sh:
+        if h[1] != 2: continue                                   # SHT_SYMTAB
+        strtab = sh[h[6]]; so = strtab[4]
+        for k in range(h[5] // 16):
+            nm, val = struct.unpack_from('<II', d, h[4] + k * 16)
+            if nm:
+                e = d.index(b'\0', so + nm); out[d[so + nm:e].decode('latin-1')] = val
+    return out
+
+def resolve_symbols(lines, content):
+    """'W &name ...' steps -> the symbol's address (the content's ELF)."""
+    if not any(' &' in l for l in lines): return lines
+    elf = os.environ.get('RUN_ELF') or (content if content.endswith('.elf') else
+                                        os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(content))), 'unleashed.elf'))
+    if not os.path.exists(elf): raise ScriptError('poke &SYMBOL: no ELF for %s (%s; set RUN_ELF=)' % (content, elf))
+    syms = elf_symbols(elf)
+    def one(m):   # C names carry the SH ELF's leading underscore
+        v = syms.get('_' + m.group(1), syms.get(m.group(1)))
+        if v is None: raise ScriptError('poke &%s: no such symbol in %s' % (m.group(1), elf))
+        return '0x%08X' % v
+    return [re.sub(r'&([A-Za-z_][A-Za-z0-9_]*)', one, l) if l.startswith('W ') else l for l in lines]
 
 def matches(kind, text, line): return re.search(text, line) is not None if kind == 'r' else text in line
 
@@ -265,6 +298,8 @@ def main(argv):
     if compile_only:
         sys.stdout.write('\n'.join(comp.out) + '\n'); return 0
     if not os.path.exists(content): print('no such content', content); return 2
+    try: comp.out = resolve_symbols(comp.out, content)
+    except (ScriptError, OSError) as e: print('script error:', e); return 2
     fe = os.environ.get('FLYCAST_INPUT_FE') or os.path.join(PORT, 'build-input', 'flycast-headless-input')
     fdir = os.environ.get('FLYCAST_DIR', os.path.expanduser('~/Downloads/saturncast-linux-x64/flycast'))
     here = os.path.dirname(os.path.abspath(__file__))
