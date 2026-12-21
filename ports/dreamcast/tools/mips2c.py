@@ -2075,6 +2075,11 @@ def inline_core(name, seq):
     return tgt, core
 
 _INL_OK = {}
+# callees inlined in this file (their names as the jal operands spell them): each keeps an undefined symbol reference
+# in the object (`.globl`, no relocation, no code), so the gamelink closure -- what it links, the code pointers in data
+# it patches (fnptr), what mips_resolve can reach, what native code calls by name -- is the one without inlining
+# (tex-b57: thunk func_005363B0, called by name from dc_nnmat.c, had dropped out of the link)
+INL_KEEP = set()
 def inline_row_ok(f, core):
     """The argument registers F's core reads before writing them lie inside F's mask row (MASKS, positional prefixes):
     the caller's own row was computed through this call with that row, so a register outside it may not be passed in
@@ -2105,7 +2110,7 @@ def inline_calls(name, body):
                 f = b[2][0]; f = f if f in INLINE else SYM2F.get(f, f)
                 q = INLINE.get(f)
                 if q and f != name and b[2][0] != name and inline_row_ok(f, q[1]):
-                    tgt, core = q
+                    tgt, core = q; INL_KEEP.add(b[2][0])
                     nb.append(body[i + 1]); nb += [('ins', mn, list(o)) for mn, o in core]
                     if tgt: nb += [('ins', b[1], [tgt]), ('ins', 'nop', [])]
                     elif b[1] == 'j': nb += [('ins', 'jr', ['ra']), ('ins', 'nop', [])]
@@ -2227,7 +2232,7 @@ def translate_file(src, dst, float_ret=frozenset()):
     """One source file -> one generated C++ unit. Per-file state is reset, so in-process use (gamelink worker pool)
     produces byte-identical output to a fresh `python3 mips2c.py src dst` process."""
     global SRC_ADDR
-    KNOWN.clear(); DECL_FLOAT_RET.clear()
+    KNOWN.clear(); DECL_FLOAT_RET.clear(); INL_KEEP.clear()
     text = open(src, errors='replace').read()
     funcs = parse(text)
     if not funcs: raise SystemExit('mips2c: no asm function')
@@ -2239,6 +2244,10 @@ def translate_file(src, dst, float_ret=frozenset()):
         b, calls = translate_func(name, body, None, name in float_ret or name in DECL_FLOAT_RET or name in FRET)
         bodies.append(b); allcalls |= calls; defs.add(name)
     for c in sorted(allcalls - defs): out.append(f'extern "C" void {c}(void);')
+    keep = sorted(INL_KEEP - allcalls - defs)   # inlined callees: undefined references only (INL_KEEP)
+    if keep:
+        out.append('#define M2C_KEEP_S(x) #x\n#define M2C_KEEP(x) M2C_KEEP_S(x)   /* the C symbol prefix (SH ELF: _) */')
+        out += [f'__asm__(".globl " M2C_KEEP(__USER_LABEL_PREFIX__) "{c}");' for c in keep]
     if any('setjmp(*(jmp_buf' in b for b in bodies):
         out.append('#include <setjmp.h>\nextern "C" volatile u32 dc_mips_ljval;   /* SETJMP above */')
     out += bodies
