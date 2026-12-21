@@ -1,0 +1,37 @@
+# CONTROL for story_pause_back.pad: same timing and probes, item 0 (continue) instead of item 1; compare V_017 timing,
+# BGM and the frames after the selection (restart vs continue). docs/STORY_PATH.md.
+include common/boot_load_data1.pad
+wait_serial /MYK\.AIX/ 3600
+wait 600
+mark pause: open
+press START 20 0
+wait 600
+png pctl_open
+# control: no DOWN (item 0 = continue)
+png pctl_item1
+press A 20 0
+mark pause: item 0 selected (control)
+wait 300
+png pctl_item1_a
+mark pause: probe LEFT
+press LEFT 20 30
+press_until A mem 0x0087099C != 4 every 200 timeout 600 soft
+png pctl_left
+mark pause: probe UP
+press UP 20 30
+press_until A mem 0x0087099C != 4 every 200 timeout 600 soft
+png pctl_up
+mark pause: probe RIGHT
+press RIGHT 20 30
+press_until A mem 0x0087099C != 4 every 200 timeout 600 soft
+png pctl_right
+mark pause: probe DOWN
+press DOWN 20 30
+press_until A mem 0x0087099C != 4 every 200 timeout 600 soft
+png pctl_down
+mark pause: probes done
+wait 1800
+png pctl_end_a
+wait 2400
+png pctl_end_b
+end
