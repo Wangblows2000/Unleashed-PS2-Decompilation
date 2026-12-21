@@ -15,6 +15,9 @@ ALLOWED = {
     'dc_bad_call_hook': 'dc_mips_rt.c: if (dc_bad_call_hook) dc_bad_call_hook(a0); defined by dc_sqcheck.c (SQCHECK=1)',
     'dc_null_call_hook': 'dc_mips_rt.c: if (dc_null_call_hook) ...; defined by dc_watchsw.c / dc_dbgring.c (dev tools)',
     'gprof_init': 'KOS startup, called only if defined',
+    'dc_crumb': 'DC_CRUMB() macro: if (dc_crumb) dc_crumb(...); defined by dc_crumb.c (dev builds only)',
+    'dc_prof_dump': 'dc_vmem.c: if (dc_prof_dump) ...calloc; defined by src/prof (PROF=1 only)',
+    'dc_prof_stk_report': 'dc_gfx_policy.c / dc_stackguard.c: if (dc_prof_stk_report) ...; defined by src/prof (PROF=1 only)',
     '_ITM_deregisterTMCloneTable': 'GCC crtstuff, tested before use',
     '_ITM_registerTMCloneTable': 'GCC crtstuff, tested before use',
 }
