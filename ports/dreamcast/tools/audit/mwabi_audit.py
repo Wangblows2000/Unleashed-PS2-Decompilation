@@ -11,7 +11,9 @@ uses, and sums its diagnostics:
                                                        built here only as a base gets its derived class's vptr)
   MI_VTABLE_MISMATCH                                   embedded MI vtable not found where info() puts it
   MI_VPTR                                              secondary-base vptr stores emitted (multiple inheritance)
-Exit 1 when a linked constructor lacks a store. Output: one line per constructor finding + counters."""
+  VTABLE_LAYOUT_DECL                                   declared layout departs from the original (listed)
+  VTABLE_LAYOUT_MISMATCH                               a call / delete uses a shifted word: gamelink fails the unit
+Exit 1 when a linked constructor lacks a store or a call uses a shifted vtable word. Output: one line per constructor finding + counters."""
 import collections, os, re, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 PORT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -61,10 +63,11 @@ def main():
             for d in ds:
                 kind = d.split()[1]; what = re.search(r'\((implicit base constructor|implicit constructor|constructor|destructor)\)', d)
                 k = f'{kind} {what.group(1) if what else "-"}'; cnt[k] += 1
-                if kind in ('NO_VTABLE_ADDR', 'MI_VTABLE_MISMATCH') and what and what.group(1) in ('constructor', 'implicit constructor'):
+                if (kind in ('NO_VTABLE_ADDR', 'MI_VTABLE_MISMATCH') and what and what.group(1) in ('constructor', 'implicit constructor')) \
+                        or kind == 'VTABLE_LAYOUT_MISMATCH':
                     bad.append(f'{os.path.relpath(p, SRC)}{"" if i is None else f" [{i}]"}: {d[7:]}')
     os.rmdir(tmp)
-    for b in bad: print('CTOR', b)
+    for b in bad: print('BAD', b)
     print(f'units {len(jobs)} mwabi_errors {len(errs)} ' + ' '.join(f'{k.replace(" ", ":")}={v}' for k, v in sorted(cnt.items())))
     sys.exit(1 if bad else 0)
 

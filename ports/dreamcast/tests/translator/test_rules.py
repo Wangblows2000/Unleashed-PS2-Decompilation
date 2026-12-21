@@ -1624,5 +1624,52 @@ if os.path.exists(ul27):
     check('abiwidth: the linked build has no declaration / definition width mismatch', r.returncode == 0, r.stdout.strip()[-400:])
 else: print('info abiwidth: no linked build here, units.list check skipped')
 
+# 30. redeclared vtable layouts vs the original (tools/mwabi.py vt_of / vt_real / layout_decl / check_word; follow-up of
+# ABI audit F2): every unit redeclares its classes; a stand-in base with fewer virtuals than the original (TResult's
+# CC_CMessageActor: 1 virtual, CMessageActor 0x84AF40 has dtor + 4) shifts every later word (TResult::w0 is word 15 as
+# declared, the original's first own slot is word 19 = 0x331400). Class identity = mw_vtables row of its name (or of a
+# `CC_` stand-in's name) whose original RTTI names that class. A call / delete through a shifted word, past the
+# original's end or on an embedded header is VTABLE_LAYOUT_MISMATCH and gamelink fails the unit (bin2asm); unused
+# shifted words are listed only (VTABLE_LAYOUT_DECL): no linked unit uses one (tools/audit/mwabi_audit.py).
+if os.path.exists(vpy) and os.path.exists(os.path.join(PORT, '..', '..', 'orig', 'SLUS_218.46')):
+    tmp = tempfile.mkdtemp()
+    try:
+        csv = os.path.join(tmp, 'vt.csv'); src = os.path.join(tmp, 'lay.cpp'); dst = os.path.join(tmp, 'lay.out.cpp')
+        open(csv, 'w').write('class_symbol,vtable_address\n__vt__7TResult,0x008546D0\n__vt__13CMessageActor,0x0084AF40\n'
+                             '__vt__1V,0x0084A2C0\n')
+        def mw30(text):
+            open(src, 'w').write(text)
+            r = subprocess.run([vpy, os.path.join(PORT, 'tools', 'mwabi.py'), src, dst, f'--vtables={csv}'], capture_output=True, text=True)
+            return r.stderr
+        v10 = ''.join(f'virtual void a{i}(); ' for i in range(10))
+        cls = (f'struct TObj {{ char pad[0x1C]; {v10}}};\n'
+               'struct CC_CMessageActor { char pad[0x28]; virtual void w0(); };\n'
+               'struct TResult : TObj, CC_CMessageActor { virtual void x0(); };\n')
+        e = mw30(cls + 'void use(TResult *t) { t->x0(); }\n')
+        check('mwabi layout: a call through a word a short stand-in base shifted is VTABLE_LAYOUT_MISMATCH',
+              'VTABLE_LAYOUT_MISMATCH TResult word 15 (call x0)' in e and 'shifted' in e
+              and 'VTABLE_LAYOUT_DECL TResult words 15-16 untrusted' in e, e.strip()[-400:])
+        e = mw30(cls + 'void use(TResult *t, CC_CMessageActor *m) { t->a3(); m->w0(); }\n')
+        check('mwabi layout: calls before the shift / inside the stand-in block are not', 'VTABLE_LAYOUT_MISMATCH' not in e, e.strip()[-400:])
+        v7 = ''.join(f'virtual void w{i}(); ' for i in range(7))
+        e = mw30(f'struct CC_CMessageActor {{ char pad[0x28]; {v7}}};\nvoid use(CC_CMessageActor *m) {{ m->w1(); m->w6(); }}\n')
+        check('mwabi layout: a call past the original vtable (over-declared) is VTABLE_LAYOUT_MISMATCH, an earlier one is not',
+              'VTABLE_LAYOUT_MISMATCH CC_CMessageActor word 8 (call w6)' in e and 'word 3 (call w1)' not in e, e.strip()[-400:])
+        v12 = ''.join(f'virtual void v{i}(); ' for i in range(12))
+        e = mw30(f'struct V {{ {v12}}};\nvoid use(V *v) {{ v->v11(); }}\n')
+        check('mwabi layout: a row whose original RTTI names another class (V -> CVector 0x84A2C0) is not that class',
+              'VTABLE_LAYOUT' not in e, e.strip()[-400:])
+        o30 = os.path.join(tmp, 'u.cpp'); open(o30 + '.diag', 'w').write('mwabi: VTABLE_LAYOUT_MISMATCH X word 8 (call w6) at a.cpp:2: y\n')
+        check('gamelink mwabi_bad: a call through a shifted vtable word fails the unit', bool(gamelink.mwabi_bad(o30)))
+        rel = 'gameplay/TResult_Construct_0033AED0.cpp'
+        r = subprocess.run([vpy, os.path.join(PORT, 'tools', 'mwabi.py'), os.path.join(PORT, '..', '..', 'src', rel), dst,
+                            f'--vtables={os.path.join(PORT, "src", "game", "mw_vtables.csv")}'], capture_output=True, text=True)
+        check(f'mwabi layout: {rel} lists TResult words 15+ (short CC_CMessageActor), uses none, keeps its MI vptr store',
+              r.returncode == 0 and 'VTABLE_LAYOUT_DECL TResult words 15-16 untrusted' in r.stderr and 'VTABLE_LAYOUT_MISMATCH' not in r.stderr
+              and '0x00854700' in open(dst).read(), r.stderr.strip()[-300:])
+    finally:
+        shutil.rmtree(tmp)
+else: print('info mwabi layout: libclang or orig/SLUS_218.46 missing, section 30 skipped')
+
 print(f'{len(FAILS)} failures')
 sys.exit(1 if FAILS else 0)
