@@ -1484,5 +1484,18 @@ if os.path.exists(os.path.join(PORT, '..', '..', 'orig', 'SLUS_218.46')):
     dp_ = [hex(b) for b in pb if src_(b).startswith('src/') and not src_(b).startswith('src/asm/')]
     check('mwsem poll: no decomp-sourced function has one (the plugin needs no polling rewrite)', not dp_, dp_)
 
+# compile reports (<obj>.uninit / .layout) travel with the object through the host object store: a store hit restores
+# them; an entry without stored reports marks the object .noside (mwsem uninit counts it as not covered)
+_oc = tempfile.mkdtemp(); _sv = (gamelink.OCACHE, gamelink.OCACHE_MB); gamelink.OCACHE, gamelink.OCACHE_MB = _oc + '/s', 64
+_o = _oc + '/a.o'; open(_o, 'wb').write(b'O'); open(_o + '.uninit', 'w').write("mwret-uninit: f.c:3: f: 'x' definite\n")
+gamelink.ocache_put('cd' * 8, _o); os.remove(_o + '.uninit'); open(_o + '.layout', 'w').write('stale\n')
+_h1 = gamelink.ocache_get('cd' * 8, _o)
+_r1 = (open(_o + '.uninit').read() if os.path.exists(_o + '.uninit') else '', os.path.exists(_o + '.layout'), os.path.exists(_o + '.noside'))
+os.remove(os.path.join(_oc, 's', 'cd', 'cd' * 8 + '.o.side')); _h2 = gamelink.ocache_get('cd' * 8, _o)
+_r2 = (os.path.exists(_o + '.uninit'), os.path.exists(_o + '.noside'))
+gamelink.OCACHE, gamelink.OCACHE_MB = _sv; shutil.rmtree(_oc)
+check('object store: a hit restores the unit\'s compile reports (uninit kept, stale layout removed); no stored reports -> .noside',
+      _h1 and _h2 and _r1 == ("mwret-uninit: f.c:3: f: 'x' definite\n", False, False) and _r2 == (False, True), (_r1, _r2))
+
 print(f'{len(FAILS)} failures')
 sys.exit(1 if FAILS else 0)
