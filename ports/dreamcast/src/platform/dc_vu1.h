@@ -149,7 +149,7 @@ uint32_t *dc_vu1n_fuse_begin(const uint32_t *tag);
 extern dc_vu1_ta_t *const dc_vu1n_fuse_kp;
 extern uint32_t dc_vu1n_fb_gen;      /* unchanged = the batch's k (dc_vu1n_fuse_kp) has the same conversion constants */
 struct dc_sd_batch;
-int dc_vu1n_sd_ncf(dc_vu1_t *v, const struct dc_sd_batch *b);   /* dc_vu1_native2.c: a 6acba9e3 batch fused; 1 = taken */
+int dc_vu1n_sd_ncf(dc_vu1_t *v, const struct dc_sd_batch *b);   /* dc_vu1_native2.c: a 6acba9e3 batch fused; -1 = taken (counted in dc_sd_stats), 0 not */
 int dc_vu1n_fuse_finish(dc_vu1_ta_t *k, uint32_t *d, const uint32_t *tag, uint32_t n);
 void dc_vu1n_sd_done(int fl, uint32_t offc0, int lib);
 uint32_t dc_vu1n_sd_offc(void);
