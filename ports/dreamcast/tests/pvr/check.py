@@ -67,6 +67,10 @@ def main():
         ('(3,2) 2D order: red, translucent blue over red, green on top', is_red(P((520, 350))) and is_green(P((570, 420))) and near(P((520, 380)), (120, 0, 128))),
         ('(3,2) depth-tested overlay without depth write over the translucent blue', is_yellow(P((622, 458)))),
         ('(3,2) 2D STQ sprite (Q 1) depth-tested over a nearer plane: green over blue', frac(region(im, 606, 331, 624, 341), lambda c: c[1] > c[0] + 40 and c[1] > c[2] + 40) > 0.8),
+        # (1,2) bottom: GS Y 390.7..442.7 -> PVR 418..474
+        ('(1,2) Z beyond the Z24 maximum stored clamped: GEQUAL 2D STQ sprite at the maximum drawn over it', is_blue(P((168, 424)))
+         and frac(region(im, 180, 432, 220, 460), lambda c: c[1] > c[0] + 40 and c[1] > c[2] + 40) > 0.8),
+        ('(1,2) TEST.ZTE 0 writes no Z: GEQUAL sprite behind its Z drawn', is_red(P((250, 424))) and frac(region(im, 260, 432, 300, 460), is_green) > 0.8),
     ]
     bad = 0
     for name, ok in checks:
