@@ -789,6 +789,14 @@ AI uint32_t *ta_fuse_d(const uint32_t *tag, dc_vu1_ta_t *k, const uint32_t n, co
     if (d) { fzc.gen = gs_pvr_vu_fgen; fzc.t0 = t0; fzc.t1 = tag[1]; fzc.t2 = tag[2]; fzc.t3 = tag[3]; fzc.room = room; }
     return d;
 }
+static __attribute__((noinline)) int ta_iv_slow(const uint32_t *tag, const uint32_t *iv, const uint32_t n);
+#if defined(DC_VU1_PROF) && defined(DC_VU_SH4)
+#define FUSE_OK(n) (dc_vu1_prof_direct(n), 1)
+#else
+#define FUSE_OK(n) 1
+#endif
+/* 1 = taken: joined here, else by ta_iv_slow (every "not this way" exit goes on there: dc_vu1n_ta_iv's call is a
+ * tail call, no frame) */
 static __attribute__((noinline)) int ta_iv_fuse(const uint32_t *tag, const uint32_t *iv, const uint32_t n) {
     dc_vu1_ta_t *const k = &fb_k;
     /* (one branch; NLOOP == n: gs_pvr_vu_fuse sizes its room check by NLOOP, writes must match it) */
@@ -796,16 +804,16 @@ static __attribute__((noinline)) int ta_iv_fuse(const uint32_t *tag, const uint3
     __asm__("" : "+r"(bad));
     bad |= !dc_vu1_fp_same();
     __asm__("" : "+r"(bad));
-    if (bad) return 0;
+    if (bad) return ta_iv_slow(tag, iv, n);
     uint32_t am = -IV_ADC(iv + 16);                       /* need: 1 with vertex 2 ADC, else n (no branch) */
     __asm__("" : "+r"(am));
     uint32_t *const d = ta_fuse_d(tag, k, n, n ^ ((n ^ 1) & am));
-    if (!d) return 0;
+    if (!d) return ta_iv_slow(tag, iv, n);
 #if defined(DC_VU_SH4) && DC_VU1N_ASM && !defined(DC_VU1N_XYCHECK)
     {   /* the converter choice is the batch's (fb_k's tables are begin's): asked once per batch */
         static uint32_t fgen = ~0u, fok;
         if (__builtin_expect(fgen != dc_vu1n_fb_gen, 0)) { fgen = dc_vu1n_fb_gen; fok = k->alut == k->c8 && ta_iv_fn(k) == vu1n_ta_iv_s; }
-        if (fok & !IV_ADC(iv + 16)) return ta_iv_fuse_fold(k, tag, iv, n, d);
+        if (fok & !IV_ADC(iv + 16)) return ta_iv_fuse_fold(k, tag, iv, n, d) ? FUSE_OK(n) : ta_iv_slow(tag, iv, n);
     }
 #endif
     uint32_t npos = 0, adc = 0, ilo = 0, ihi = 0, amin = 255; float qlo = 0.0f, qhi = 0.0f;
@@ -823,8 +831,9 @@ static __attribute__((noinline)) int ta_iv_fuse(const uint32_t *tag, const uint3
     }
     k->npos = npos; k->ndraw = n - 2; k->amin = amin;
     if (npos) { k->qlo = qlo; k->zlo = iv_zf(iv + 8 * ilo); k->qhi = qhi; k->zhi = iv_zf(iv + 8 * ihi); }
-    if (__builtin_expect(adc & 0x8000, 0)) return ta_iv_fuse_adc(k, tag, iv, n);   /* ADC vertices: strip runs */
-    if (!gs_pvr_vu_fuse_done(k, n)) return 0;
+    if (__builtin_expect(adc & 0x8000, 0))                                   /* ADC vertices: strip runs */
+        return ta_iv_fuse_adc(k, tag, iv, n) ? FUSE_OK(n) : ta_iv_slow(tag, iv, n);
+    if (!gs_pvr_vu_fuse_done(k, n)) return ta_iv_slow(tag, iv, n);
     bf_join(n - 2, 0);
     ta_iv_fn(k)(k, iv, n, d);
 #if defined(DC_VU1N_XYCHECK) && defined(DC_VU_SH4) && DC_VU1N_ASM
@@ -832,8 +841,9 @@ static __attribute__((noinline)) int ta_iv_fuse(const uint32_t *tag, const uint3
 #endif
     k->d = d + 8 * n; k->last = d + 8 * (n - 1); k->pre = 3; k->nput += n; k->ntri += n - 2;
     fb_keep_iv(k, iv, n);
-    return 1;
+    return FUSE_OK(n);
 }
+#undef FUSE_OK
 #endif
 #if DC_VU1_TA
 /* A packet dropped unconverted (post_drop / lib_drop: draws nothing, leaves the depth fit alone; tag: a strip's, n >= 3;
@@ -992,13 +1002,7 @@ int dc_vu1n_ta_iv(dc_vu1_t *v, uint32_t tagqw, const uint32_t *iv, uint32_t n) {
 #ifdef DC_VU1N_TA_CAP
         if (dc_vu1n_ta_cap) dc_vu1n_ta_cap(v->mem[tagqw].u, iv, n);
 #endif
-        if (ta_iv_fuse(v->mem[tagqw].u, iv, n)) {         /* (counted by bf_join) */
-#if defined(DC_VU1_PROF) && defined(DC_VU_SH4)
-            dc_vu1_prof_direct(n);
-#endif
-            return 1;
-        }
-        return ta_iv_slow(v->mem[tagqw].u, iv, n);
+        return ta_iv_fuse(v->mem[tagqw].u, iv, n);         /* (counted by bf_join; not joined: ta_iv_slow) */
     }
 #else
     __asm__("" : "+r"(on));
