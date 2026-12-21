@@ -271,7 +271,7 @@ if HAVE_CXX:
         r = subprocess.run(['kos-cc', '-O2', '-Wall', '-Werror', '-I' + os.path.join(PORT, 'src'), '-c',
                             os.path.join(PORT, 'src', 'fpu', 'dc_fpu_ee.c'), '-o', os.path.join(td, 'f.o')], capture_output=True, text=True)
         check('src/fpu/dc_fpu_ee.c compiles warning-free', r.returncode == 0, r.stderr[-300:])
-        for f in ('src/main.c', 'src/platform/dc_gs_pvr.c', 'Makefile', 'tools/mips2c.py', 'tools/gamelink.py', 'src/platform/dc_ps2k_intc.c',
+        for f in ('src/main.c', 'src/pvr/gs_pvr.c', 'Makefile', 'tools/mips2c.py', 'tools/gamelink.py', 'src/platform/dc_ps2k_intc.c',
                   'src/game/wide_indirect.txt'):
             if not os.path.exists(os.path.join(PORT, f)): continue
             os.makedirs(os.path.dirname(os.path.join(td, 'ports/dreamcast', f)), exist_ok=True)

@@ -3705,8 +3705,7 @@ void dc_gs_pvr_flip(void) {
     { extern volatile uint32_t dc_hw_beat __attribute__((weak)); if (&dc_hw_beat) dc_hw_beat++; DC_CRUMB(CR_FLIP, dc_hw_beat, 0); }   /* hang reporter (dc_hwwatch.c) */
     VU_SCLOSE();
 #ifdef DC_FPU_DETECT
-    {   /* game frame: re-arm FPU traps after a native fallback, per-site summary every 600 flips (src/fpu); same hook
-         * as src/platform/dc_gs_pvr.c */
+    {   /* game frame: re-arm FPU traps after a native fallback, per-site summary every 600 flips (src/fpu) */
         extern void dc_fpu_ee_tick(void); extern void dc_fpu_ee_report(void); static unsigned nf;
         dc_fpu_ee_tick(); if (++nf % 600 == 0) dc_fpu_ee_report();
     }

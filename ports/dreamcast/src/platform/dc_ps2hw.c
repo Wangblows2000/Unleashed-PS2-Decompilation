@@ -118,7 +118,7 @@ static void maybe_report(void) {
 #endif
 
 /* ---------------- GIF (PATH1/2/3 packets) ---------------- */
-/* Parsing and rendering live in dc_gs_pvr.c (GS -> PowerVR2); any path (DMA ch1 DIRECT, ch2, GIF FIFO, VU1 XGKICK) calls this. */
+/* Parsing and rendering live in src/pvr/gs_pvr.c (GS -> PowerVR2); any path (DMA ch1 DIRECT, ch2, GIF FIFO, VU1 XGKICK) calls this. */
 void dc_gif_stream(const uint64_t *p, uint32_t qwc) { dc_gs_gif_stream(p, qwc); }   /* also VU1 XGKICK (dc_vu1.c) */
 
 /* ---------------- VIF0 / VIF1 streams ---------------- */
