@@ -9,7 +9,20 @@ This file is the unit list, the method and the result table. Fixes go to the own
   `stgNNN.one` is on the disc (assets/manifest.csv): **49** = test stg001 + 22 day + 26 night.
   `no % 10` = type: 1 act 1, 2 act 2, 3 act 3, 4 act 4 (night) / -, 5 boss, 6 entrance (night, TWN/ENT.ADX). Kind per
   unit comes from the BGM the run requests (BOSS/*, TWN/ENT, STG_S, STG_E) and is in the table.
-- Missions (sce_list.nut DAY_ACT1_M1..M3, MISSION_EX) reuse the act stage files with a mission entry: not swept yet.
+- Missions: the game's mission table is the compiled script `mission.nut` (AFS entry 1 = ONE_PS2\STARTUP_DUMP.ONE
+  entry 1), loaded at boot by StartupDump_UpdateLoad `func_0010D020` into CGameSetting `+0xD4` (`+0xD0` = pointer to it;
+  entries 0x3C bytes, u16 UniqId first). `tests/stage/mission_table.py` decodes it: **109** entries (UniqId StageType
+  StageNo MissionId MissionType LimitTime ClearNum StartArea EndArea StartPoint StartCamera LoadType):
+  68 StageType-1 missions (= the `missionNNN` set data in set_stageXXX.one, NNN = UniqId), 32 StageType-0 act starts
+  (MissionType -1; night acts once per area A..E = the night act sections), 9 bosses (UniqId 101-109).
+  StartMission `func_0010D8D0`(gs, UniqId): `gs+0xC8` = UniqId, next mode `0x0087452C` = 4, request `gs+0xC4` = 1.
+  Stage init (code at `0x000E7674`) clears the mission when the section word `gs+0x0C` >= 6, else `func_0010DC50`
+  copies the entry to `gs+0x88`, SetStage(gs, entry stage `+0x38`) and section = entry `+0x28`.
+  Sweep unit `mis:N` (sweep_pad.py) does the same pokes (`0x0087F878` = N, `0x0087F7BC` = 0, mode 4 request), taps A
+  while loading (mission title card), traces `mission` / `section`; sweep_check verdict NOMISSION when `+0xC8` != N
+  at load. Chains M1-M9 in `tests/stage/sweep_chains.txt`: 89 units (all StageType-1 missions, StageType-0 entries
+  starting past area A or spanning areas, controls mis:5 and mis:105), 1800 play fields each (30 s < most limits).
+  No mission uses the dummy stages 043 / 045 / 072 / 112.
 - Hubs: MWorld (mode 14, world map), MAdventure (mode 6): towns = capital screens. The adventure start place is the
   save's "default start" (save object `func_00420340()` = `0x008922F0`, `+0x3EA0`, read by world.nut CheckDefaultStart
   through CScenarioManager::GetDefaultStart `func_0036F600`; range 0..18 checked by the save reader against

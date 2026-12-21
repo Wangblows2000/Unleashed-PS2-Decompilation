@@ -6,7 +6,8 @@ Verdicts (first that applies): FAULT (FAULT: / GAME: abort, null call, PS2 instr
 (GAME: MISSING), HEAP (heap / ANON / zram exhausted), HANG (game update counter 0x00874524 stops for >= 600 fields
 after the stage loaded, or a dc_hwwatch HANG report after it; one while loading = load note with the longest
 unchanged-picture gap), NOLOAD (no bench:loaded mark: the load never reached
-MActionSonic state 8), BLACK (>= 75 % of post-load periodic PNGs near-black or flat), FROZEN (< 3 changed pictures in
+MActionSonic state 8), BLACK (>= 75 % of post-load periodic PNGs near-black or flat), NOMISSION (mission unit qN: the mission word
++0xC8 was not N when the stage loaded), FROZEN (< 3 changed pictures in
 the run window), INCOMPLETE (script did not reach its end), PASS. Also: ms/update over the run window from the PROF
 build's `BENCH u= t=` lines (emulated SH-4 ms per game update), load fields, pvr_mem refusals, mode changes."""
 import json, os, re, sys
@@ -28,7 +29,7 @@ MISSING = re.compile(r'^GAME: MISSING')
 HEAP = re.compile(r'HEAP EXHAUSTED|FATAL out of ANON frames|zram: full|is not IOP memory|psmem: static TLB map failed')
 PCPR = re.compile(r'pc ([0-9a-f]{8}) pr ([0-9a-f]{8})')
 BENCH = re.compile(r'^BENCH u=(\d+) t=(\d+)')
-UNIT = re.compile(r'^(u[0-9A-F]{2}|[mt]\d+)$')
+UNIT = re.compile(r'^(u[0-9A-F]{2}|[mtq]\d+)$')
 os.environ['PATH'] = os.environ.get('PATH', '') + ':/opt/toolchains/dc/sh-elf/bin:/opt/toolchains/sh-elf/bin'
 BGM = re.compile(r"AICA-ADXT: \w+ ADX.((?:STG_[SE]|BOSS|TWN|SYS/WORLD)\S*) go")
 PVRMEM = re.compile(r'out of PVR memory|GS-PVR: VRAM \d+ B refused')
@@ -111,6 +112,12 @@ def check(d, elf=None):
                 if y - x > gap: gap, at_ = y - x, x
             r['max_update_stall'] = gap; r['stall_at'] = at_
         r['modes'] = [(f, v) for f, v in tr.get('mode', []) if p0 <= f < end]
+        if tag.startswith('q') and l1 is not None:   # mission unit: the game kept the mission and loaded its stage
+            def at(name):
+                v = [x for f, x in tr.get(name, []) if f <= l1]
+                return v[-1] if v else None
+            r['mission_at_load'] = (at('mission') or 0) & 0xFFFF; r['stage_at_load'] = at('stage'); r['section_at_load'] = at('section')
+            r['mission_ok'] = r['mission_at_load'] == int(tag[1:])
         st = [v for f, v in tr.get('ms_state', []) if p0 <= f < end]
         r['ms_state_last'] = st[-1] if st else None
         if a is not None:
@@ -140,6 +147,7 @@ def check(d, elf=None):
         elif l1 is None: v = 'NOLOAD'
         elif r.get('pngs') and r['pngs_black_or_flat'] * 4 >= r['pngs'] * 3: v = 'BLACK'
         elif a is not None and r.get('pictures_changed', 0) < 3: v = 'FROZEN'
+        elif r.get('mission_ok') is False: v = 'NOMISSION'
         elif b is None: v = 'INCOMPLETE'
         else: v = 'PASS'
         r['verdict'] = v
@@ -167,6 +175,7 @@ def main(argv):
         if r.get('wd_late') and r['verdict'] != 'PASS': print('  wd_late:', r['wd_late'])
         if len(r.get('modes') or []) > 1: print('  modes:', r['modes'][:8])
         if r.get('bad_pngs'): print('  bad pngs:', r['bad_pngs'])
+        if 'mission_ok' in r: print('  mission at load %s (ok %s), stage 0x%02X, section %s' % (r['mission_at_load'], r['mission_ok'], r['stage_at_load'] or 0, r['section_at_load']))
     return 0
 
 
