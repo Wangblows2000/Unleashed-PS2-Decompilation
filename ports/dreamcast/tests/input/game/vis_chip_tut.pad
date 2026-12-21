@@ -1,9 +1,9 @@
-# Rendering check (ws-vis): Chip talk balloon over the windmills (movie waited out, dialogue with A) -> first stage
+# Rendering check (ws-vis): Chip talk balloon over the windmills (movie skipped with Start, dialogue with A) -> first stage
 # (Apotos tutorial): terrain blend layers at the first prompt, then a HUD run, then the pause menu (items over the
 # translucent pause blur).
 include common/new_game_to_movie.pad
-wait_serial "M0_06: frame 100000 ms" 7200
-wait_mode adventure 7200
+# Start skips the opening movie (src/platform/dc_cutskip.c), as the story pads do
+press_until START mode adventure every 120 timeout 7200
 mark scene: Chip talk (mode 6)
 wait_serial /AICA-ADXT: ADXT .*MYK_DAY\.ADX go/ 1800
 wait 900

@@ -66,6 +66,7 @@ def main():
          sum(abs(a - b) for pa, pb in zip(region(im, 330, 330, 470, 470, 4), region(im, 10, 10, 150, 150, 4)) for a, b in zip(pa, pb)) / (3.0 * len(region(im, 330, 330, 470, 470, 4))) < 12),
         ('(3,2) 2D order: red, translucent blue over red, green on top', is_red(P((520, 350))) and is_green(P((570, 420))) and near(P((520, 380)), (120, 0, 128))),
         ('(3,2) depth-tested overlay without depth write over the translucent blue', is_yellow(P((622, 458)))),
+        ('(3,2) 2D STQ sprite (Q 1) depth-tested over a nearer plane: green over blue', frac(region(im, 606, 331, 624, 341), lambda c: c[1] > c[0] + 40 and c[1] > c[2] + 40) > 0.8),
     ]
     bad = 0
     for name, ok in checks:

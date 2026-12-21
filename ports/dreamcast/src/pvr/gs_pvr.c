@@ -16,7 +16,9 @@
  *  - [v2] Depth: PVR z must be 1/w for perspective-correct texturing. STQ primitives use z = Q. The GS Z of STQ
  *    vertices is fitted as Zgs = a + b*Q (exact for a projective transform; extremes of Q in the frame are used);
  *    non-STQ primitives then use z = (Zgs - a) / b, so STQ and non-STQ geometry share one depth scale. Until a
- *    fit exists: z = Zgs / 2^zbits. z is clamped to >= 1e-8; the background plane depth is 0.
+ *    fit exists: z = Zgs / 2^zbits. z is clamped to >= 1e-8; the background plane depth is 0.  2D STQ vertices: Q = 1
+ *    (left at 1, not 1/w) with a Zgs off the fit ((Zgs - a) / b outside 1 +- 1%; UI is drawn at Zgs near the top) take
+ *    the non-STQ depth and are no fit samples (z = Q = 1 put depth-tested UI behind any geometry nearer than w = 1).
  *    GS ZTEST GEQUAL/GREATER/ALWAYS/NEVER -> PVR GEQUAL/GREATER/ALWAYS/NEVER; ZBUF.ZMSK -> depth write off.
  *  - Lists: ABE -> TR (autosort off = GS submission order); alpha test GEQUAL/GREATER/NOTEQUAL w/o ABE -> PT;
  *    else OP. FBMSK hiding RGB (depth-only pass) -> TR with blend ZERO,ONE. [v2] Order preservation: a primitive
@@ -1807,6 +1809,7 @@ static void zfit_solve(void) {
 }
 static inline void zfit_sample(float q, float z) {
     if (!(q > 0.0f)) return;
+    if (q == 1.0f && zc.ok) { const float zq = (z - zc.a) * zc.inv_b; if (!(zq > 0.99f && zq < 1.01f)) return; }   /* 2D */
     if (!zc.n) { zc.qlo = zc.qhi = q; zc.zlo = zc.zhi = z; zc.n = 1; return; }
     int ch = 0;
     if (q < zc.qlo) { zc.qlo = q; zc.zlo = z; ch = 1; }
@@ -2173,7 +2176,7 @@ static void build_full(void) {
 /* fk: the current state's vertex conversion constants (fk_build) */
 typedef struct {
     float kx, ky, ofx, ofy, ua, ub, va, vb, uf, vf, zsub, zmul, zadd;
-    uint32_t fogmask, rgbor; const uint8_t *alut; int mode;
+    uint32_t fogmask, rgbor; const uint8_t *alut; int mode, zok;   /* zok: depth fit (zsub, zmul = a, 1 / b) */
 } fk_t;
 static fk_t fk;
 static inline uint32_t c8(uint32_t v) { v <<= 1; return v > 255 ? 255 : v; }
@@ -2189,8 +2192,10 @@ static void conv_vertex(pv_t *o, uint32_t X, uint32_t Y, uint32_t Z, uint32_t F)
     if (cur.textured && cur.stq) {
         float q = gs.q, rq = recip_q(q);
         o->u = cur.ua * (gs.s * rq) + cur.ub; o->v = cur.va * (gs.t * rq) + cur.vb;
+        float z = q;
+        if (q == 1.0f && zc.ok) { const float zq = (zf - zc.a) * zc.inv_b; if (!(zq > 0.99f && zq < 1.01f)) z = zq; }   /* 2D */
         if (cur.ztest) zfit_sample(q, zf);
-        o->z = q > ZMIN ? q : ZMIN;
+        o->z = z > ZMIN ? z : ZMIN;
     } else {
         if (cur.textured) { o->u = cur.ua * ((float)gs.u * cur.ufac) + cur.ub; o->v = cur.va * ((float)gs.v * cur.vfac) + cur.vb; }
         float z = zc.ok ? (zf - zc.a) * zc.inv_b : 1e-6f + zf * cur.zscale;
@@ -2531,12 +2536,17 @@ static int fast_ready(const uint64_t *p, uint32_t avail) {
         if ((MODE) != 0) {                                                                                         \
             float rq = recip_q(q);                                                                                 \
             fu = ua * (s * rq) + ub; fv = va * (t * rq) + vb;                                                      \
-            if ((MODE) == 2 && q > 0.0f) {                                                                         \
+            z = q;                                                                                                 \
+            if (q == 1.0f && zok) {   /* 2D (conv_vertex): the non-STQ depth, no fit sample */                     \
+                const float zq = ((float)(int32_t)((((XYZF) ? (xw[2] >> 4) & 0xFFFFFF : xw[2])) >> 1) * 2.0f - zsub) * zmul; \
+                if (!(zq > 0.99f && zq < 1.01f)) z = zq;                                                           \
+            }                                                                                                      \
+            if ((MODE) == 2 && q > 0.0f && z == q) {                                                               \
                 float zf = (float)(int32_t)((((XYZF) ? (xw[2] >> 4) & 0xFFFFFF : xw[2])) >> 1) * 2.0f;             \
                 if (q < qlo) { qlo = q; zlo = zf; }                                                                \
                 if (q > qhi) { qhi = q; zhi = zf; }                                                                \
             }                                                                                                      \
-            z = q > ZMIN ? q : ZMIN;                                                                               \
+            if (!(z > ZMIN)) z = ZMIN;                                                                             \
         } else {                                                                                                   \
             float zf = (float)(int32_t)((((XYZF) ? (xw[2] >> 4) & 0xFFFFFF : xw[2])) >> 1) * 2.0f;                 \
             fu = ua * ((float)(int32_t)u * uf) + ub; fv = va * ((float)(int32_t)v * vf) + vb;                      \
@@ -2599,7 +2609,7 @@ typedef struct { uint32_t col, u, v, fog; float s, t, q, qlo, zlo, qhi, zhi; con
                  uint32_t pre, ntri; uint32_t *last, *dend; } pf_io_t;
 
 static void fk_z(void) {   /* non-STQ depth mapping: fitted (Z - a) / b, else Z * zscale + 1e-6 */
-    fk.zsub = zc.ok ? zc.a : 0.0f; fk.zmul = zc.ok ? zc.inv_b : cur.zscale; fk.zadd = zc.ok ? 0.0f : 1e-6f;
+    fk.zsub = zc.ok ? zc.a : 0.0f; fk.zmul = zc.ok ? zc.inv_b : cur.zscale; fk.zadd = zc.ok ? 0.0f : 1e-6f; fk.zok = zc.ok;
 }
 static void fk_build(void) {
     const int tx = cur.textured;
@@ -2628,7 +2638,7 @@ static void fk_build(void) {
 #define PFU __attribute__((unused))
 #define PF_LOCALS                                                                                                  \
     PFU const float kx = fk.kx, ky = fk.ky, ofx = fk.ofx, ofy = fk.ofy, ua = fk.ua, ub = fk.ub, va = fk.va, vb = fk.vb; \
-    PFU const float uf = fk.uf, vf = fk.vf, zsub = fk.zsub, zmul = fk.zmul, zadd = fk.zadd;                       \
+    PFU const float uf = fk.uf, vf = fk.vf, zsub = fk.zsub, zmul = fk.zmul, zadd = fk.zadd; PFU const int zok = fk.zok; \
     PFU const uint32_t fogmask = fk.fogmask, rgbor = fk.rgbor; PFU const uint8_t *alut = fk.alut;                 \
     uint32_t col = io->col, u = io->u, v = io->v, fog = io->fog; float s = io->s, t = io->t, q = io->q;           \
     PFU float qlo = io->qlo, zlo = io->zlo, qhi = io->qhi, zhi = io->zhi;                                         \
