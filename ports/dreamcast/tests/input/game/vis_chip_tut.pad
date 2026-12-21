@@ -1,0 +1,54 @@
+# Rendering check (ws-vis): Chip talk balloon over the windmills (movie skipped with Start, dialogue with A) -> first stage
+# (Apotos tutorial): terrain blend layers at the first prompt, then a HUD run, then the pause menu (items over the
+# translucent pause blur).
+include common/new_game_to_movie.pad
+# Start skips the opening movie (src/platform/dc_cutskip.c), as the story pads do
+press_until START mode adventure every 120 timeout 7200
+mark scene: Chip talk (mode 6)
+wait_serial /AICA-ADXT: ADXT .*MYK_DAY\.ADX go/ 1800
+wait 900
+png chip_talk_a
+repeat 5 press A 20 70
+png chip_talk_b
+press A 20 70
+png chip_talk_c
+press_until A mode actionsonic every 90 timeout 7200
+mark scene: first stage (mode 4)
+wait_serial /AICA-ADXT: AIXP .*MYK\.AIX go/ 3600
+mark tutorial: stage BGM
+wait 300
+png tut_stage_a
+wait 300
+png tut_stage_b
+press_until A serial /AICA-ADXT: ADXT .*C_TALK.*\.ADX go/ every 90 timeout 3600
+mark tutorial: prompt 1 voice
+wait 180
+png tut_prompt1
+wait 60
+png tut_prompt1b
+press A 20 160
+png tut_after_a1
+press A 20 160
+press A 20 10
+wait 150
+mark tutorial: prompts answered, run forward
+stick 0 -128
+wait 200
+png tut_run_a
+wait 200
+png tut_run_b
+wait 200
+png tut_run_c
+release
+wait 100
+png tut_end
+mark pause: open (UI over the translucent pause blur)
+press START 20 0
+wait 240
+png pause_open
+press DOWN 20 60
+png pause_cursor1
+press B 20 0
+wait 240
+png pause_closed
+end
