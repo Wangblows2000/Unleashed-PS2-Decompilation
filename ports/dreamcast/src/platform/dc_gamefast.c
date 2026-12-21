@@ -1376,22 +1376,29 @@ uint32_t __wrap_func_00611EC0(GF_ARGS) {
             const int a = (int32_t)f3;
             if (!(mn <= f20)) break;
             const uint32_t mask = (1u << (a + 4)) & 0xFF;
+            /* the crossed endpoints of axis a while their key repeats: the endpoint pointer in a register (stored back
+             * at the exit), the endpoint read as one word; after a collector call its key is read again */
+            uint32_t e = cur[a];
+            const uint32_t sa = (uint32_t)stp[a];
             for (;;) {
-                const uint32_t e = cur[a], id = S16(e + 2), b = bytes + id;
-                U8M(b) = (uint8_t)(U8M(b) ^ mask);
-                if (!((int32_t)U8M(b) < 112)) {
-                    if (!id) { const uint32_t u = 0x40000000u; memcpy(&tn[a], &u, 4); goto next; }
+                const uint32_t w = S32(e), id = w >> 16, b = bytes + id;
+                const uint32_t v = (uint8_t)(U8M(b) ^ mask);
+                U8M(b) = (uint8_t)v;
+                uint32_t old = w & 0xFFFFu;
+                if (!((int32_t)v < 112)) {
+                    if (!id) { cur[a] = e; const uint32_t u = 0x40000000u; memcpy(&tn[a], &u, 4); goto next; }
                     const uint32_t h = S32(S32(sw + 0xA0) + (id << 4) + 0xC);
                     if (!(h & 1)) {
                         const float f = gf_sw_call(col, h, (uint32_t)r, 0, f12, f13, f14, f15, f16, f17, f18, f19);
                         if (!(f20 < f)) f20 = f;
+                        old = S16(e);
                     }
                 }
-                const uint32_t old = S16(cur[a]);
-                cur[a] = cur[a] + (uint32_t)stp[a];
-                if (old != S16(cur[a])) break;
+                e += sa;
+                if (old != S16(e)) break;
             }
-            tn[a] = (float)(int32_t)S16(cur[a]) * step[a] - off[a];
+            cur[a] = e;
+            tn[a] = (float)(int32_t)S16(e) * step[a] - off[a];
         next:;
         }
         if (r < (int32_t)S32(in + 0x10) - 1) {   /* high nibbles from the low ones for the next ray */
@@ -1883,14 +1890,13 @@ static uint32_t gf_mr_run(uint32_t th, uint32_t q, uint32_t pc, uint32_t s1, uin
             const float f1 = gf_mr_u8f(MQ_PB(3)), f2 = gf_mr_u8f(MQ_PB(2)), f3 = gf_mr_u8f(MQ_PB(1)), z = 0.0f;
             const float f4 = (float)(int32_t)(1u << (op & 31));
             pc += 4;
-            NF(s1 + 0x00) = NF(s1 + 0x00) - f3; NF(s1 + 0x04) = NF(s1 + 0x04) - f2;
-            NF(s1 + 0x08) = NF(s1 + 0x08) - f1; NF(s1 + 0x0C) = NF(s1 + 0x0C) - z;
-            NF(s1 + 0x10) = NF(s1 + 0x10) - f3; NF(s1 + 0x14) = NF(s1 + 0x14) - f2;
-            NF(s1 + 0x18) = NF(s1 + 0x18) - f1; NF(s1 + 0x1C) = NF(s1 + 0x1C) - z;
-            for (uint32_t k = 0; k < 0x20; k += 4) NF(s1 + k) = NF(s1 + k) * f4;
-            NF(lq + 0x00) = NF(q + 0x00) + f3; NF(lq + 0x04) = NF(q + 0x04) + f2;
-            NF(lq + 0x08) = NF(q + 0x08) + f1; NF(lq + 0x0C) = NF(q + 0x0C) + z;
-            for (uint32_t k = 0; k < 0x10; k += 4) NF(lq + k) = NF(lq + k) * f4;
+            /* each word: the difference (stored by the original, then reloaded) times f4; one pass, no loop (ws-cg) */
+            NF(s1 + 0x00) = (NF(s1 + 0x00) - f3) * f4; NF(s1 + 0x04) = (NF(s1 + 0x04) - f2) * f4;
+            NF(s1 + 0x08) = (NF(s1 + 0x08) - f1) * f4; NF(s1 + 0x0C) = (NF(s1 + 0x0C) - z) * f4;
+            NF(s1 + 0x10) = (NF(s1 + 0x10) - f3) * f4; NF(s1 + 0x14) = (NF(s1 + 0x14) - f2) * f4;
+            NF(s1 + 0x18) = (NF(s1 + 0x18) - f1) * f4; NF(s1 + 0x1C) = (NF(s1 + 0x1C) - z) * f4;
+            NF(lq + 0x00) = (NF(q + 0x00) + f3) * f4; NF(lq + 0x04) = (NF(q + 0x04) + f2) * f4;
+            NF(lq + 0x08) = (NF(q + 0x08) + f1) * f4; NF(lq + 0x0C) = (NF(q + 0x0C) + z) * f4;
             S32(lq + 0x10) = S32(q + 0x10) + op;
             NF(lq + 0x14) = NF(q + 0x14) * f4;
             S32(lq + 0x1C) = S32(q + 0x1C);
