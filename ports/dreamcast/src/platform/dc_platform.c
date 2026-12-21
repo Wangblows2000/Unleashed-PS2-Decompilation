@@ -6,7 +6,7 @@
 static int g_exit;
 
 void dc_platform_init(void) {
-    dc_gs_pvr_init();   /* GS->PVR backend list config (dc_gs_pvr.c) */
+    dc_gs_pvr_init();   /* GS->PVR backend list config (src/pvr/gs_pvr.c) */
     pvr_set_bg_color(0.0f, 0.1f, 0.4f);
 }
 

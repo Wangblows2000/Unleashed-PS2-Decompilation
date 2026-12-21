@@ -181,7 +181,7 @@ b19 = b18 + b19_platform + eeinline, built with ADXFTRACE=1. Tables: build-sh4/p
 ## Optimisations (all bit-exact; emulator timings)
 | change | where | check | gain |
 |---|---|---|---|
-| view_convert strength reduction (history: patch applied; dc_gs_pvr.c is not linked any more, bench removed 2026-12-13) | src/prof/patches/dc_gs_pvr_view_convert.patch | tests/asm_c/sh4_bench_view_convert.sh: 335 conversions (all PSM paths, 8..512 sizes), VRAM checksums identical | total 7119 -> 3918 ms (1.82x); PSMT4-swizzled 2.56x, PSMT8-swizzled 2.40x, CT32 1.70x, CT16 1.52x |
+| view_convert strength reduction (history: patch applied; dc_gs_pvr.c deleted 2026-12-21, bench removed 2026-12-13) | src/prof/patches/dc_gs_pvr_view_convert.patch | tests/asm_c/sh4_bench_view_convert.sh: 335 conversions (all PSM paths, 8..512 sizes), VRAM checksums identical | total 7119 -> 3918 ms (1.82x); PSMT4-swizzled 2.56x, PSMT8-swizzled 2.40x, CT32 1.70x, CT16 1.52x |
 | timer without 64-bit division | src/prof/patches/dc_ps2timer.patch | tests/asm_c/test_ps2timer.c: 40.2 M cases, 0 mismatches | removes __udivdi3 (13.7 % of busy in the wait loop) |
 | soft-float: all 10 fp-bit entry points | src/game/asm_c/softfp_*.cpp (ASM_C=1; moved for b6) | prototypes = merged-tree mips2c (fret.txt, native_ret64); host 24.6 M comparisons 0 mismatches under RN and RZ; SH-4 3584 ops 0 mismatches (game FPSCR RZ+DN) | add 2.7x, sub 2.5x, mul 2.5x, div 5.8x, cmp 1.8x, floatsidf 4.9x, fixdfsi 1.7x, truncdfsf2 3.1x, extendsfdf2 3.7x, floatdidf 5.5x; real callers 1.6-2.5x |
 | mips2c TRACE=0 + selective dc_mips_argsp | src/prof/patches/mips2c_trace_argsp.patch | tests/asm_c/run_argsp.sh (arg 9 at incoming +0, negative control, callee guard) | translated fp-bit 4-16 % faster; sample .text -8.63 % |
@@ -242,7 +242,7 @@ targets outside funcaddrs, which bin2asm translates as functions; exact):
 - argsp_native.patch (on the merged tree): also skip dc_mips_argsp before decomp C/C++ callees (71 % of stores
   instead of 28 %, sample .text -4.37 % instead of -2.32 %). Proof: tools/prof/argsp_readers.py. Test:
   tests/asm_c/run_argsp_native.sh.
-- dc_gs_pvr_view_convert.patch (history, applied; dc_gs_pvr.c unlinked), dc_ps2timer.patch: exact hot-path fixes (tables above).
+- dc_gs_pvr_view_convert.patch (history, applied; dc_gs_pvr.c deleted), dc_ps2timer.patch: exact hot-path fixes (tables above).
 - diagnostics.md: serial logging 16.4 % and per-syscall stack check 5.4 % of the boot window.
 - mips2c_codesize.md: code-size wins.
 - argmask_clobber.patch (argmask + test_rules section 14; applied as 1ffa222b): overlay / secondary-vtable soundness,

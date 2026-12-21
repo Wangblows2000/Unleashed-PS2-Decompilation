@@ -2300,6 +2300,12 @@ def main(roots):
     # GCC sized deallocation (C++14): provided by src/platform/dc_cxxrt.c, forwarding to the game's operator delete
     PROVIDED = {'_ZdlPvj', '_ZdaPvj', '_ZdaPv', '_ZnwjSt11align_val_t'}
     missing = sorted(u for u in undef if u not in data and u not in aliases and u not in PROVIDED)
+    # the closure as native code sees it, for tools/native_closure.py before the final link: D = defined by the game
+    # link (objects, aliases incl. SDK, MW wrappers, overlay thunks, absolute data names), T = only a trap stub
+    with open(os.path.join(OUT, 'closure.txt'), 'w') as f:
+        res = (defined | set(aliases) | {w[0] for w in wrappers} | {w[0] for w in cwrap} | {s for s, _ in othunk}
+               | set(absdata) | set(data)) - set(missing)
+        f.write(''.join(f'D {n}\n' for n in sorted(res)) + ''.join(f'T {m}\n' for m in missing))
     with open(os.path.join(OUT, 'mwref_unresolved.txt'), 'w') as f:   # why each C++ member ref stayed unresolved
         for m in missing:
             if not m.startswith('_Z'): continue

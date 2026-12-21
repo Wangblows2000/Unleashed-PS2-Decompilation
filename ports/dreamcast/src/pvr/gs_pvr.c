@@ -105,7 +105,7 @@ static uint32_t vu_fser;
 #define vb_gate (gs_pvr_vu_fgen & 7u)
 #define VU_FGEN(g) (gs_pvr_vu_fgen = (++vu_fser << 3) | (g))
 #define VU_SCLOSE() do { if (__builtin_expect(dc_vu1_ta_sopen != 0, 0)) dc_vu1_ta_close(); gs_pvr_vu_fgen = 0; } while (0)
-#include "pvr_hash.h"
+#include "pvr_hash_bulk.h"
 #include "pvrtex.h"
 #include "../dma/dc_dma.h"
 
@@ -1284,7 +1284,7 @@ static void xfer_feed(const void *p, uint32_t n) {
     }
     upl_t *U = &upl[xfer.u];
     uint64_t t0 = DC_STAT_NS();
-    if (npk) pvr_hash_update(&xfer.hs, p, n);
+    if (npk) pvr_hash_update4(&xfer.hs, p, n);
     xfer.got += n;
     if (xfer.got >= xfer.total) {           /* complete: identity -> pack records */
         U->id = pvr_hash_final(&xfer.hs); U->done = 1;
@@ -3705,8 +3705,7 @@ void dc_gs_pvr_flip(void) {
     { extern volatile uint32_t dc_hw_beat __attribute__((weak)); if (&dc_hw_beat) dc_hw_beat++; DC_CRUMB(CR_FLIP, dc_hw_beat, 0); }   /* hang reporter (dc_hwwatch.c) */
     VU_SCLOSE();
 #ifdef DC_FPU_DETECT
-    {   /* game frame: re-arm FPU traps after a native fallback, per-site summary every 600 flips (src/fpu); same hook
-         * as src/platform/dc_gs_pvr.c */
+    {   /* game frame: re-arm FPU traps after a native fallback, per-site summary every 600 flips (src/fpu) */
         extern void dc_fpu_ee_tick(void); extern void dc_fpu_ee_report(void); static unsigned nf;
         dc_fpu_ee_tick(); if (++nf % 600 == 0) dc_fpu_ee_report();
     }
