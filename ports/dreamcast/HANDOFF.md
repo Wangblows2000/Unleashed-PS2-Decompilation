@@ -106,7 +106,7 @@ History: `git log`; PROGRESS.md for milestones; docs/ROADMAP_30FPS.md for the 30
   - play-pin trade with lent slots, one hash per page-in, 32-bit now_ms;
   - division-free PS2 kernel time, bounded INTC alarm scan;
   - ENVX poll latch and memoised AICA conversions;
-  - PROF builds force frame skip off; tools/trapgate.py.
+  - PROF builds force frame skip off (superseded by fix-fskip 2026-12-21: every build boots Auto, bench pads poke `&dc_fskip_mode 0`); tools/trapgate.py.
 - Measurement: b190p (pre-merge) and b191p (merged tip) DR PROF runs on the Deck; results go to docs/PERF_LEDGER.md.
 - Deck: sshd locked us out with "Not allowed at this time" (OpenSSH per-source penalty) after retry storms from
   several agents. Fix: the user restarted sshd. Rule: one Deck user at a time, ConnectTimeout >= 120, poll >= 3 min.

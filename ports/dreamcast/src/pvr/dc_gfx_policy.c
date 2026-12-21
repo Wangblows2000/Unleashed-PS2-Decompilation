@@ -124,17 +124,31 @@ static uint32_t tdep; static uint64_t tsub[8];   /* nested draws: elapsed time o
 /* ---- frame skip (options menu "Frame Skip") ----
  * dc_fskip_mode: -1 Auto (default), 0 Off, N (2..16) = draw one game frame of every N. A skipped frame runs the whole
  * game update but no displayer draw (no draw packets, VU1 or TA work) and presents nothing: the PVR keeps showing the
- * last drawn picture. Frames without displayer draws (boot, movies, plain loading screens) are never skipped.
+ * last drawn picture; the backend treats the frame as never drawn (gs_pvr.c skip_flip: target content state back to the
+ * last rendered flip, no presentation, no per-presented-frame ageing or VRAM tenant growth). Frames without displayer
+ * draws (boot, movies, plain loading screens) are never skipped.
  * Game frame end = the first flip (DISPFB change, gs_pvr.c dc_gs_pvr_flip) after displayer calls; the second DISPFB
- * write of the same frame finds no calls and is ignored. Auto: the smallest N (1..FS_AUTO_MAX) whose predicted mean
- * update time (drawn + (N-1) skipped) / N is <= FS_AUTO_TARGET_US, from running means of drawn and skipped frame times. */
+ * write of the same frame finds no calls and is ignored.
+ * Packet latency: the displayer calls of game frame k only build DMA packets; the game kicks them in frame k+1, so the
+ * VU1 / GS / TA work of frame k (its picture) arrives in the flip window that ENDS frame k+1 (measured 2026-12-21 on the
+ * release build, DR memtrace: the drawn frame's displayer calls in fields 6561..6563, its ~16000 primitives in
+ * 6563..6573). So the window that ends frame k+1 is dropped iff frame k was skipped (fs_pend), not iff frame k+1 is:
+ * dropping by the frame's own flag (b151..b57) dropped every drawn picture and presented the skipped frames' clears (a
+ * flat clear colour, frozen). A window without displayer calls that has GS work carries the pending frame's packets
+ * once (fs_pend cleared); an empty one (the second DISPFB write) changes nothing.
+ * Auto: the smallest N (1..FS_AUTO_MAX) whose predicted mean update time (drawn + (N-1) skipped) / N is <=
+ * FS_AUTO_TARGET_US, from running means of the window times by the content they carry (one window per cycle runs the
+ * drawn frame's GS work: fs_td; the others fs_ts). */
 #define FS_AUTO_MAX 8               /* b189: 6 -> 8 */
 #define FS_AUTO_TARGET_US 33000u    /* b189: aim the game update rate at 30 Hz (was 70 ms): skip rendering more often */
 int dc_fskip_mode = -1;
-/* PROF builds (src/prof/dc_prof.c linked, Makefile PROF=1) never skip: the perf metric is ms per game update with frame
- * skip off. The -DDC_PROF_AUTO define is per-object (dc_prof.o only), so the link-time presence of its export is the test. */
+/* Every build runs the release default (Auto). The perf metric (ms per game update with frame skip off: tools/prof,
+ * tests/stage/bench.py) is an explicit setting of the run, not of the build: the bench pad pokes dc_fskip_mode = 0
+ * (tests/stage/dragon_road_a1.pad, `poke &dc_fskip_mode 0`). PROF builds (src/prof/dc_prof.c linked: the link-time
+ * presence of its export is the test) print the BENCH update counter. */
 extern void dc_prof_stk_report(const char *) __attribute__((weak));
 static int fs_now;                       /* the frame being built is skipped */
+static int fs_pend;                      /* the last counted frame was skipped: its packets run in the next window */
 static uint32_t fs_calls, fs_phase, fs_n = 1, fs_td, fs_ts;   /* fs_td/fs_ts: mean drawn / skipped frame time, us */
 static uint64_t fs_t0;
 static uint32_t fs_auto_n(void) {
@@ -142,14 +156,19 @@ static uint32_t fs_auto_n(void) {
     for (uint32_t n = 1; n < FS_AUTO_MAX; n++) if (td + (n - 1) * ts <= n * FS_AUTO_TARGET_US) return n;
     return FS_AUTO_MAX;
 }
-int dc_fskip_flip(void) {                /* 1: the frame that just ended was skipped (its scenes are dropped) */
-    if (!fs_calls) return 0;
+int dc_fskip_flip(int busy) {            /* busy: the window has GS work. 1: its GS work is a skipped frame's (dropped) */
+    if (!fs_calls) {                     /* no displayer calls: the pending frame's packets, if this window ran any */
+        if (!busy) return 0;
+        const int r = fs_pend; fs_pend = 0;
+        return r;
+    }
     fs_calls = 0;
-    const int was = fs_now;
+    const int was = fs_now, r = fs_pend;
+    fs_pend = was;
     const uint64_t t = timer_us_gettime64();
     if (fs_t0) {
         uint32_t dt = (uint32_t)(t - fs_t0); if (dt > 1000000u) dt = 1000000u;
-        if (was) fs_ts = fs_ts ? (fs_ts * 7 + dt) / 8 : dt; else fs_td = fs_td ? (fs_td * 7 + dt) / 8 : dt;
+        if (r) fs_ts = fs_ts ? (fs_ts * 7 + dt) / 8 : dt; else fs_td = fs_td ? (fs_td * 7 + dt) / 8 : dt;
     }
     fs_t0 = t;
     if (dc_prof_stk_report) {            /* PROF builds: update counter for tools/prof/bench.py (u = game updates since boot; the tool rebases to the countdown end) */
@@ -159,10 +178,10 @@ int dc_fskip_flip(void) {                /* 1: the frame that just ended was ski
     if (++fs_phase >= fs_n) {            /* new cycle: draw this frame, pick N for the cycle */
         fs_phase = 0;
         const int m = dc_fskip_mode;
-        fs_n = dc_prof_stk_report ? 1u : m < 0 ? fs_auto_n() : m >= 2 && m <= 16 ? (uint32_t)m : 1u;
+        fs_n = m < 0 ? fs_auto_n() : m >= 2 && m <= 16 ? (uint32_t)m : 1u;
     }
     fs_now = fs_phase != 0;
-    return was;
+    return r;
 }
 
 uint32_t __wrap_DisplayerBase_vfunc01(DC_GFX_ARGS) {

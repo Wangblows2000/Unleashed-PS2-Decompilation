@@ -158,6 +158,7 @@ static struct {
              spills, strm_scenes, strm_kib, present,   /* list streaming (list_spill) */
              zq_wait, zq_force,   /* deferred-free queue full: waited for the PVR / freed the oldest early */
              flush_vram,          /* VRAM short, deferred frees of this frame: everything rendered mid-frame (vram_drain) */
+             fskip,               /* skipped game frames (skip_flip: nothing rendered, presented or aged) */
              vram_short, vram_kos; /* allocations given up (not enough VRAM in all after every release) / allocator refusals */
     uint64_t build_ns, fast_ns;
 } S;
@@ -1599,6 +1600,12 @@ typedef struct {
  * flat quad, cov_bad = anything else drawn (sprites; other primitives show up as extra entries at the seal) */
 typedef struct { int8_t tgt, src, dst; uint8_t tr_seen, pt_seen, to_fb, drop, cov_bad, bg_kind, sent; int order; uint32_t clr_n, bg_n, clr_col; float cov_x; } scn_t;   /* sent: at the TA already (streamed) */
 static tgt_t tg[TGT_MAX];
+/* Committed content state per target: where its content lives (latest capture / flat colour) as of the last rendered
+ * flip. A skipped game frame (frame skip, src/pvr/dc_gfx_policy.c) builds scenes that are dropped, so the latest /
+ * flat / flat_col values its seals and clear-only scenes set describe renders that never happen; skip_flip() puts the
+ * committed values back. Real GS memory changes keep both in step: an upload over a target (tgt_invalidate_range) and
+ * a slot made anew (tgt_get). */
+static struct { int8_t latest; uint8_t flat; uint32_t flat_col; } tk[TGT_MAX];
 /* tgr0 / tgr1: tgt_range of every used target (unused: empty), for the two range tests each IMAGE upload makes over the
  * table (b190p Dragon Road: 0.47 ms per frame walking the 92-byte entries); recomputed after used / fbp / fbw / psm /
  * gh of a target changed (tgt_get, tgt_geometry, build_full: every store to them sets tgr_chg) */
@@ -1671,6 +1678,7 @@ static int tgt_get(uint32_t fbp, uint32_t fbw, uint32_t psm) {
     tgt_t *T = &tg[i];
     memset(T, 0, sizeof *T);
     T->used = 1; T->fbp = fbp; T->fbw = fbw; T->psm = psm; T->latest = -1; T->open = -1; tgr_chg = 1;
+    tk[i].latest = -1; tk[i].flat = 0;
     T->screen = fbw * 64 >= 512 || fbp == gs.disp_fbp || fbp == gs.last_fbp[0] || fbp == gs.last_fbp[1];
     T->gw = T->screen ? 0 : fbw * 64;
     return i;
@@ -1729,10 +1737,10 @@ static void tgt_invalidate_range(uint32_t b0, uint32_t b1) {
     for (int i = 0; i < TGT_MAX; i++) {
         if (!(b0 < tgr1[i] && tgr0[i] < b1)) continue;   /* the range test first: same targets pass both */
         tgt_t *T = &tg[i];
-        const int live = T->latest >= 0 || T->flat;
+        const int live = T->latest >= 0 || T->flat || tk[i].latest >= 0 || tk[i].flat;
         if (!T->used || !(T->gpend || live)) continue;
         T->gpend = 0;
-        if (live) { T->latest = -1; T->flat = 0; }
+        if (live) { T->latest = -1; T->flat = 0; tk[i].latest = -1; tk[i].flat = 0; }
     }
 }
 static int tgt_overlaps_range(uint32_t b0, uint32_t b1) {   /* 1: tgt_invalidate_range(b0, b1) would change a target */
@@ -1740,7 +1748,7 @@ static int tgt_overlaps_range(uint32_t b0, uint32_t b1) {   /* 1: tgt_invalidate
     if (!(b0 < tgr_hi && tgr_lo < b1)) return 0;
     for (int i = 0; i < TGT_MAX; i++) {
         if (!(b0 < tgr1[i] && tgr0[i] < b1)) continue;
-        if (!tg[i].used || (!tg[i].gpend && tg[i].latest < 0 && !tg[i].flat)) continue;
+        if (!tg[i].used || (!tg[i].gpend && tg[i].latest < 0 && !tg[i].flat && tk[i].latest < 0 && !tk[i].flat)) continue;
         return 1;
     }
     return 0;
@@ -3525,7 +3533,7 @@ void dc_gs_pvr_report(void) {
            "pvrtex xfers %u (%u B, hash %u us) tex %u clut %u miss %u (view %u clut %u) pal steal %u full %u dma %u sq %u (%u B, %u us) | "
            "pvn %u (%u B, %u us) stub %u bad %u vram %u fail %u reuse %u (%u B) park %u drop %u | "
            "TA pool %u KiB (frame %u, peak %u) flush scn %u pool %u (split strips %u) | stream: spills %u scenes %u (%u KiB) present %u, scene peak %u B (vbuf %u, used max %u) zq wait %u force %u, flush vram %u | "
-           "alpha test -> OP %u states, PT kept %u, PT lock %u, T4 baked %u | DISPFB writes %u chg %u tick %u, empty flips %u, local->local %u | "
+           "alpha test -> OP %u states, PT kept %u, PT lock %u, T4 baked %u | DISPFB writes %u chg %u tick %u, empty flips %u, skipped %u, local->local %u | "
            "tables: upl live %u peak %u (hi %u, max %u) views live %u peak %u (n %u, max %u) rc live %u peak %u (max %u) ovf %u us repl %u fp memo %u\n",
            S.frames, S.prims, S.verts, S.fastv, U_(S.fast_ns / 1000), U_(gs_pvr_stats.entries[0]), U_(gs_pvr_stats.entries[1]), U_(gs_pvr_stats.entries[2]), U_(ta_ovf),
            S.scenes, S.rtt_scenes, S.bgcopy, S.flat_bg, S.clear_only, S.promoted, S.zfit, S.off_target, S.no_tex,
@@ -3539,7 +3547,7 @@ void dc_gs_pvr_report(void) {
            U_(TS.inl_reuse), U_(TS.inl_reuse_bytes), U_(TS.inl_park), U_(TS.inl_drop),
            U_(TA_NCHUNKS * TA_CHUNK * 32 / 1024), U_(ta_last.chunks * TA_CHUNK * 32 / 1024), U_(ta_peak * TA_CHUNK * 32 / 1024),
            S.flush_scn, S.flush_pool, S.flush_split, S.spills, S.strm_scenes, S.strm_kib, S.present, U_(ta_last.scene_peak), U_(DC_GS_PVR_VBUF), U_(st.vtx_buffer_used_max), S.zq_wait, S.zq_force, S.flush_vram,
-           S.pt_op, S.pt_keep, S.pt_lock, S.t4baked, S.dispfb_w, S.dispfb_chg, S.dispfb_tick, S.flip_empty, S.l2l,
+           S.pt_op, S.pt_keep, S.pt_lock, S.t4baked, S.dispfb_w, S.dispfb_chg, S.dispfb_tick, S.flip_empty, S.fskip, S.l2l,
            U_(upl_live), U_(upl_peak), U_(upl_hi_peak), U_(UPL_MAX), U_(view_live), U_(view_peak), U_(nviews), U_(VIEW_MAX),
            U_(rc_live), U_(rc_peak), U_(RC_MAX), U_(rc_ovf), U_(us_repl), U_(fpm_hit));
     if (dc_pvrmem_report) dc_pvrmem_report();   /* VRAM allocator: use, holes, window peaks, refusals */
@@ -3715,7 +3723,38 @@ static void pool_short(int l, uint32_t need) {
     batch_flush(1);
 }
 
-extern int dc_fskip_flip(void) __attribute__((weak));
+extern int dc_fskip_flip(int busy) __attribute__((weak));
+/* End of a flip window whose GS work is a skipped game frame's (dc_fskip_flip; the game's packets run one frame after
+ * its displayer calls, dc_gfx_policy.c): nothing is rendered or presented (the PVR keeps showing the last
+ * rendered picture) and no state may act as if the frame's scenes were drawn or its display were seen:
+ *  - every scene is dropped; the targets' content state goes back to the committed values (tk[]), so the next rendered
+ *    frame copies / samples the captures that really hold content, and the displayed target is not re-presented as a
+ *    flat colour or an old capture (the clear-only scenes of a skipped frame left flat = 1);
+ *  - the per-presented-frame clocks do not tick: texture park ageing (park_age), screen-capture idle release
+ *    (scr_idle_free) and the VRAM tenants that grow into free VRAM (zvram, raw ANON tier, L2 code cache) wait for a
+ *    rendered frame, whose VRAM demand is the real one;
+ *  - uploads, CLUT loads and GS memory overwrites of the frame stay (GS memory state, not rendering).
+ * A scene already streaming to the TA (list_spill) is rendering into its capture: it is sealed as usual and commits. */
+static void skip_flip(void) {
+    seg_close();
+    int keep = -1;
+    if (strm >= 0) { keep = scn[strm].tgt; scene_seal(strm, 0); }
+    for (int si = 0; si < nscn; si++) scn[si].drop = 1;
+    for (int i = 0; i < TGT_MAX; i++) {
+        if (i == keep) { tk[i].latest = tg[i].latest; tk[i].flat = tg[i].flat; tk[i].flat_col = tg[i].flat_col; continue; }
+        tg[i].latest = tk[i].latest; tg[i].flat = tk[i].flat; tg[i].flat_col = tk[i].flat_col;
+        if (tg[i].latest >= 0 && !*tgt_bufp(&tg[i], tg[i].latest)) tg[i].latest = tk[i].latest = -1;   /* buffer gone */
+    }
+    gs_pvr_stats.scenes = 0; S.frame_scenes = 0; S.fskip++;
+    ta_frame_end();
+    batch_reset();
+    for (int i = 0; i < TGT_MAX; i++) { tg[i].nscenes = 0; tg[i].sampled = 0; }
+    frame_prims = 0; dirty = 1; pt_lock = 0; vn = 0; vq_end = 0; zc.n = 0;
+    zq_reap();
+    vram_snap();
+    S.frames++;
+    if (S.frames % REPORT_FRAMES == 0) dc_gs_pvr_report();
+}
 void dc_gs_pvr_flip(void) {
     { extern volatile uint32_t dc_hw_beat __attribute__((weak)); if (&dc_hw_beat) dc_hw_beat++; DC_CRUMB(CR_FLIP, dc_hw_beat, 0); }   /* hang reporter (dc_hwwatch.c) */
     VU_SCLOSE();
@@ -3726,9 +3765,9 @@ void dc_gs_pvr_flip(void) {
     }
 #endif
     strip_end();
-    const int fskip = dc_fskip_flip ? dc_fskip_flip() : 0;   /* frame skip (dc_gfx_policy.c; weak: backend-only harnesses) */
+    const int fskip = dc_fskip_flip ? dc_fskip_flip(frame_prims || nscn) : 0;   /* frame skip (dc_gfx_policy.c; weak: backend-only harnesses) */
     if (!frame_prims && !nscn) { S.flip_empty++; return; }
-    if (fskip) for (int si = 0; si < nscn; si++) scn[si].drop = 1;   /* skipped frame: present nothing (clears etc.) */
+    if (fskip) { skip_flip(); return; }   /* skipped game frame: nothing rendered, presented or aged */
     park_age();   /* per presented frame: the game writes DISPFB more than once per frame (DISPFB2 + DISPFB1); an empty
                    * write must not age parked textures, or a texture released in frame N is freed before its
                    * re-upload in frame N+1 */
@@ -3754,7 +3793,7 @@ void dc_gs_pvr_flip(void) {
         r0 = S.rtt_scenes; b0 = S.bgcopy; f0 = S.flat_bg; c0 = S.clear_only; }
     ta_frame_end();
     batch_reset();
-    for (int i = 0; i < TGT_MAX; i++) { tg[i].nscenes = 0; tg[i].sampled = 0; }
+    for (int i = 0; i < TGT_MAX; i++) { tg[i].nscenes = 0; tg[i].sampled = 0; tk[i].latest = tg[i].latest; tk[i].flat = tg[i].flat; tk[i].flat_col = tg[i].flat_col; }
     frame_prims = 0; dirty = 1; pt_lock = 0; vn = 0; vq_end = 0; zc.n = 0;
     if (on_screen) { fc_snap[frame_no & 7] = pvr_flips(); frame_no++; dc_gfx_stats.part_prev = dc_gfx_stats.part_frame; dc_gfx_stats.part_frame = 0;
                      dc_gfx_stats.frames++; if (dc_gfx_stats.part_prev > dc_gfx_stats.part_hw) dc_gfx_stats.part_hw = dc_gfx_stats.part_prev; }
