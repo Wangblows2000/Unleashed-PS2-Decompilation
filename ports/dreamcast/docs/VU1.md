@@ -2159,6 +2159,15 @@ and the Makefile has `GAME_WRAPS += func_00523060 func_0052CF60`.
   dc_vu1n_fuse_finish's body is the inline `dc_vu1n_fuse_end` (fuse_done, the census in stats builds through the
   exported dc_vu1n_bfp, the k updates, fb_keep into dc_vu1n_fb_last / fb_g / fb_n); dc_vu1n_fuse_finish wraps it.
   fcost glue + begin + finish 438 -> 330 cycles per packet (NOSTATS, gs_pvr_vu_fuse_done not counted).
+- More single branches on the prelit path: dc_vu1n_sd_drop_ta_iv's pretest (sd_drop_iv_ok, the cached window wc.ok,
+  sd_drop_iv_xy) is one test (wc.ri read whatever wc.ok; wc.ok -= ok), 202 -> 190 cycles to the ivf_s call; sd_fast's
+  sphere test conditions (&dc_sd_bound, dc_sd_bound, top <= 528) one branch (the weak pointer read through its
+  address: area 0 is readable).  The kernels' prologues (dc_sd_p2_*, dc_sd_ncf_PI / PI0: saves, frame loads, setup)
+  are SCHED regions: the ALU setup pairs with the memory operations, p2 115 -> 108 and ncf 155 -> 153 cycles to the
+  loop.
+  The fused glue's quick-test miss calls `dc_vu1n_fuse_begin_slow` (dc_vu1n_fuse_begin without the test just made;
+  same answer: its checks are a superset).  sdviewta corpus_nc: 1160 glue entries, 470 quick hits (a packet after
+  another program's moves gs_pvr_vu_fgen; a batch's first packet has no cached room).
 - Next (not started in code): a prelit fused kernel for sd_fast's compact path (c7a466da / d8dd38e2), the prelit
   counterpart of dc_sd_ncf_PI.  Today per packet: dc_sd_p2_PIv (fcost 115 entry + 100 per vertex + 87 exit) writes the
   compact records, then dc_vu1n_sd_drop_ta_iv's fold path runs vu1n_ta_ivf_s over them (48 entry + ~66 per vertex,

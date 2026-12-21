@@ -947,7 +947,7 @@ dc_vu1_ta_t *const dc_vu1n_fuse_kp = 0;
 uint32_t dc_vu1n_fb_fgen = ~0u, dc_vu1n_fb_fok;          /* (dc_vu1.h) */
 #define fb_fgen dc_vu1n_fb_fgen
 #define fb_fok dc_vu1n_fb_fok
-static __attribute__((noinline)) uint32_t *fuse_begin_slow(const uint32_t *tag) {
+__attribute__((noinline)) uint32_t *dc_vu1n_fuse_begin_slow(const uint32_t *tag) {   /* dc_vu1.h */
     dc_vu1_ta_t *const k = &fb_k;
     uint32_t bad = (dc_vu1_ta_on == 0) | (gs_pvr_vu_fuse == 0) | (gs_pvr_vu_fuse2 == 0) | !fb_open | (k->fan != 0);
     bad |= !dc_vu1_fp_same();
@@ -959,6 +959,8 @@ static __attribute__((noinline)) uint32_t *fuse_begin_slow(const uint32_t *tag) 
     const uint32_t n = tag[0] & 0x7FFF;
     return ta_fuse_d(tag, k, n, n);
 }
+#else
+uint32_t *dc_vu1n_fuse_begin_slow(const uint32_t *tag) { (void)tag; return NULL; }
 #endif
 uint32_t *dc_vu1n_fuse_begin(const uint32_t *tag) {
 #if DC_VU1_TA && DC_VU1_TA_SBATCH && defined(DC_VU_SH4) && DC_VU1N_ASM
@@ -972,7 +974,7 @@ uint32_t *dc_vu1n_fuse_begin(const uint32_t *tag) {
     __asm__("" : "+r"(bad));
     bad |= ta_fuse_miss(tag, k, tag[0] & 0x7FFF);
     if (__builtin_expect(!bad, 1)) return k->d;
-    return fuse_begin_slow(tag);
+    return dc_vu1n_fuse_begin_slow(tag);
 #else
     (void)tag;
     return NULL;
@@ -2634,11 +2636,17 @@ AI int ta_iv_go(dc_vu1_t *v, const uint32_t tagqw, const uint32_t *iv, const uin
 #endif
 int dc_vu1n_sd_drop_ta_iv(dc_vu1_t *v, uint32_t top, const uint32_t *iv, uint32_t n) {
 #if DC_VU1_TA
-    if (__builtin_expect(sd_drop_iv_ok(v->mem, top, n), 1)) {
-        if (__builtin_expect(!wc.ok, 0)) return sd_drop_iv_ask(v, top, iv, n);
-        wc.ok--;
-        if (__builtin_expect(sd_drop_iv_xy(iv), 0)) return sd_drop_iv_tail(v, top, iv, n);
+    /* one branch for the pretest: not ok (no drop test), or the cached window and neither test passing (wc.ri read
+     * whatever wc.ok: only used when it is not 0) */
+    const uint32_t ok = (uint32_t)sd_drop_iv_ok(v->mem, top, n), w = wc.ok;
+    uint32_t x = ok & ((uint32_t)(w == 0) | (uint32_t)sd_drop_iv_xy(iv));
+    __asm__("" : "+r"(x));
+    if (__builtin_expect(x, 0)) {
+        if (!w) return sd_drop_iv_ask(v, top, iv, n);
+        wc.ok = w - 1;
+        return sd_drop_iv_tail(v, top, iv, n);
     }
+    wc.ok = w - ok;                                       /* (ok: w > 0 here) */
     return ta_iv_go(v, top + 112, iv, n);                 /* (one call site: the fold inline once) */
 #else
     (void)v; (void)top; (void)iv; (void)n; return 0;

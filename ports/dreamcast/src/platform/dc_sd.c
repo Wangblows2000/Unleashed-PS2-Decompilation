@@ -655,8 +655,14 @@ AI int sd_fast(dc_vu1_t *v, const dc_sd_batch_t *b, const int itof) {
 #endif
 #undef SD_ACC
     if (bad) return sd_fast_x(v, b, itof);
-    if (&dc_sd_bound && dc_sd_bound && top <= 528) {   /* sd_prelit's sphere test (n >= 3, NLOOP n, rx: above) */
-        const float *const S = dc_sd_bound;
+    /* sd_prelit's sphere test (n >= 3, NLOOP n, rx: above), its three conditions in one branch (the weak pointer read
+     * through its address whatever it is: area 0 is readable; S used only when the address and S are not 0) */
+    uintptr_t bpa = (uintptr_t)&dc_sd_bound;
+    __asm__("" : "+r"(bpa));
+    const float *const S = *(const float *const *)bpa;
+    uint32_t sph = (uint32_t)(bpa != 0) & (uint32_t)(S != 0) & (uint32_t)(top <= 528);
+    __asm__("" : "+r"(sph));
+    if (sph) {
         const float k0 = K[KMVP(3, 0)], k1 = K[KMVP(3, 1)], k2 = K[KMVP(3, 2)], k3 = K[KMVP(3, 3)], r = S[3], s26w = K[28];
         const float as = fabsf(s26w);
         const float ext = r * sk.wn;

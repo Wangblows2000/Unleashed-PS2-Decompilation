@@ -153,6 +153,7 @@ extern uint32_t dc_vu1n_fb_gen;      /* unchanged = the batch's k (dc_vu1n_fuse_
  * dc_vu1n_fb_gen) and ta_fuse_d's cached room stands for this tag: dc_vu1n_fzc_miss(tag, k, n, gs_pvr_vu_fgen) 0
  * (gs_pvr_vu_fgen and the tag's words as at the last fuse, room for 2 n + 16 entries; a room is cached only after
  * gs_pvr_vu_fuse2 answered).  The caller tests dc_vu1_ta_on and dc_vu1_fp_same; anything else: dc_vu1n_fuse_begin */
+uint32_t *dc_vu1n_fuse_begin_slow(const uint32_t *tag);   /* dc_vu1n_fuse_begin without its quick test (its miss) */
 typedef struct { uint32_t gen, t0, t1, t2, t3, room; } dc_vu1n_fzc_t;
 extern dc_vu1n_fzc_t dc_vu1n_fzc;
 extern uint32_t dc_vu1n_fb_fgen, dc_vu1n_fb_fok;

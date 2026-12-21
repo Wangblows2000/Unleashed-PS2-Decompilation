@@ -343,6 +343,8 @@
 	.align 5
 	.global \name
 \name:
+	! (the saves, the frame's loads and the setup: one region, the ALU setup paired with the memory operations)
+	! SCHED-BEGIN
 	mov.l	r8,@-r15
 	mov.l	r9,@-r15
 	mov.l	r10,@-r15
@@ -385,6 +387,7 @@
 .else
 	add	#-96,r7
 .endif
+	! SCHED-END
 	fschg
 	! SCHED-BEGIN
 .if \iv
@@ -1251,6 +1254,8 @@
 	.align 5
 	.global \name
 \name:
+	! (the saves, the frame's loads and the setup: one region, the ALU setup paired with the memory operations)
+	! SCHED-BEGIN
 	mov.l	r8,@-r15
 	mov.l	r9,@-r15
 	mov.l	r10,@-r15
@@ -1278,6 +1283,7 @@
 	mov.l	r0,@(60,r13)
 	mov	#0,r12
 	add	#-32,r7
+	! SCHED-END
 	fschg
 	NCFX
 	NCFT
