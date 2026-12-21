@@ -2174,7 +2174,13 @@ and the Makefile has `GAME_WRAPS += func_00523060 func_0052CF60`.
   (weak; DC_SD_TEST builds of dc_sd.c) is called in the glue on a taken batch, one branch-free test.
 - vu1n_ta_ivf_s: the amin scan's C word is loaded in the vertex's main flycast block (after the entry's stores; the
   rare / new-extreme stubs load it again before going back) instead of as the first memory operation of the .Lscc
-  block: 104 -> 99 cycles per vertex iteration (fcost) on the prelit packets' TA conversion.
+  block: 66 -> 61 cycles per vertex (fcost; the loop's six blocks) on the prelit packets' TA conversion.  Tried: a
+  branch-free amin update (cmp/hi, subc, sub, and, add) is 3 cycles worse per vertex in fcost (a serial T chain).
+- Per-vertex floors after g25 (fcost, 2026-12-21): dc_sd_ncf_PI 125 cycles = one 116-cycle block of 185
+  instructions, 74 of them LS group (53 memory, 6 FP register moves, 10 FPUL transfers), so it is LS-issue bound,
+  plus 9 cycles in five branch blocks (the scan's two tests, NCFT, the out-of-BF-reach back edge).  dc_sd_p2_PIv 100
+  = 98 + 2.  vu1n_ta_ivf_s 61 = 51 + 10 in five small blocks.  What is left per vertex is the memory traffic
+  between the passes: the prelit fused kernel (plan below) removes ivf_s's record loads and its blocks.
 - dc_sd_table per registered batch (fcost, NOSTATS, handler not counted) 257 -> 212 cycles: sd_run's pre-handler
   checks (no tail the handler must see written, FPSCR in the VU mode) join the loop's one per-batch branch (sd_run_fp
   with pre 0 and the loop's FPSCR word); hook C is lazy, `dc_sd_bound` = {table entry, grid}: the sphere is decoded
