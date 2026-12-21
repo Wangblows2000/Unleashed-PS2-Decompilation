@@ -5,6 +5,7 @@
 set timeout 3600
 expect_absent "HEAP EXHAUSTED"
 expect_absent "PVR-GUARD:"
+expect_absent "AST-GUARD:"
 wait_serial "psmem: mapped" 1800
 wait_mode attract 9000
 wait_mode autoload 5400

@@ -92,7 +92,8 @@ enum { PH_NONE, PH_OPEN, PH_READY, PH_PLAY };
 #else
 #define RCACHE    (32 * 1024)          /* disc read granularity (bytes): 16 sectors, 2.7 .. 4 blocks of 2-3 ch */
 #endif
-#define AST_PREP  3                    /* blocks in sound RAM before PLAYING (0.77 s at 32 kHz) */
+#define AST_PREP  3                    /* blocks in sound RAM before PLAYING (0.77 s at 32 kHz); a start kept paused
+                                          * (ADXPlayer: Pause(1), Start, wait ready, Pause(0)) tops up to the whole ring */
 #define POLL_MS   20
 
 typedef struct {
@@ -239,6 +240,7 @@ static void service(slot_t *s) {
     release(r);
     if (go) printf("AICA-ADXT: %s %s go t=%llu ms\n", kname(s->kind), s->name, (unsigned long long)go);
     if (ph == PH_OPEN) open_stream(s, g);
+    else if (ph == PH_READY) aica_ast_prepare(s->p, AST_RING_BLOCKS);   /* kept paused: fill the whole ring before key-on */
     else if (ph == PH_PLAY) {
         int alive = aica_ast_poll(s->p), ended = 0;
         mutex_lock(&g_mx);
