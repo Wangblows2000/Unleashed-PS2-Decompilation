@@ -1746,7 +1746,7 @@ nor dual issue.
   ported by hand onto this tree): A dc_ps2hw.c `vif1_packet` (`dc_nnmesh_lookup` weak -> `dc_nnmesh_run`, weak there by
   #pragma), B dc_vu1.c `dc_sd_table` (a registered packet from its batch table; the handler call is `sd_run`, sd_try's
   part after the match; replaces the first form `dc_sd_batch` and its `sdtest_batch` rule), C dc_sd.c `sd_prelit`
-  (the render side's sphere test with `sk.wn`; `dc_sd_bound` is defined in dc_vu1.c), D `dc_nnmesh_freed` calls in
+  (the render side's sphere test with `sk.wn`; `dc_sd_bound` {entry, grid} is defined in dc_vu1.c), D `dc_nnmesh_freed` calls in
   dc_heapcfg.c and src/mem/dc_heaprel.c. Gate: `sh tests/vu1/nntest.sh` (NEG=1), sdtest / sdtest_ta, walkeq, sdviewta.
 ### Mesh-set cull at the NN draw loops (2026-12-20, ws-render; src/platform/dc_meshcull.c)
 - Where: rigid sub-objects are drawn mesh set by mesh set in func_00523640 (matrix palette; func_005239A0),
@@ -1933,7 +1933,8 @@ and the Makefile has `GAME_WRAPS += func_00523060 func_0052CF60`.
   change, before a batch's codes go to the loop and at the end (sdcmp's VIFCNT line hashes dc_vu1_prog_calls). Not attempted: the batch's codes through dc_vu1_vif1_run. Declined by the handler: tail synced,
   STCYCL consumed as the loop does, the rest of the batch through dc_vu1_vif1_run (the handler is not called twice).
   What is left after the last table batch goes to dc_vu1_vif1_run.
-- Per-batch sphere (hook C, dc_sd.c sd_prelit): `dc_sd_bound` (the entry's sphere decoded from the grid) set around the handler call; when the sphere proves
+- Per-batch sphere (hook C, dc_sd.c sd_prelit / sd_fast): `dc_sd_bound` {table entry, grid} set while the handler runs, the sphere
+  decoded by the handler (dc_nnmesh_sphere) only when it tests it; when the sphere proves
   every vertex behind with lib_behind's margin (w is linear in the position; float slack 2^-18 of the magnitudes,
   margin 2^-9 for the test's 2^-10) sd_behind is taken without the w pass. Same exit, same state (sd_behind does not
   use the w values). Radius is measured from the decoded grid centre, so the grid error is inside it.
@@ -2161,7 +2162,7 @@ and the Makefile has `GAME_WRAPS += func_00523060 func_0052CF60`.
   fcost glue + begin + finish 438 -> 330 cycles per packet (NOSTATS, gs_pvr_vu_fuse_done not counted).
 - More single branches on the prelit path: dc_vu1n_sd_drop_ta_iv's pretest (sd_drop_iv_ok, the cached window wc.ok,
   sd_drop_iv_xy) is one test (wc.ri read whatever wc.ok; wc.ok -= ok), 202 -> 190 cycles to the ivf_s call; sd_fast's
-  sphere test conditions (&dc_sd_bound, dc_sd_bound, top <= 528) one branch (the weak pointer read through its
+  sphere test conditions (&dc_sd_bound, dc_sd_bound.t, top <= 528) one branch (the weak pointer read through its
   address: area 0 is readable).  The kernels' prologues (dc_sd_p2_*, dc_sd_ncf_PI / PI0: saves, frame loads, setup)
   are SCHED regions: the ALU setup pairs with the memory operations, p2 115 -> 108 and ncf 155 -> 153 cycles to the
   loop.
@@ -2173,7 +2174,21 @@ and the Makefile has `GAME_WRAPS += func_00523060 func_0052CF60`.
   (weak; DC_SD_TEST builds of dc_sd.c) is called in the glue on a taken batch, one branch-free test.
 - vu1n_ta_ivf_s: the amin scan's C word is loaded in the vertex's main flycast block (after the entry's stores; the
   rare / new-extreme stubs load it again before going back) instead of as the first memory operation of the .Lscc
-  block: 66 -> 61 cycles per vertex (fcost) on the prelit packets' TA conversion.
+  block: 104 -> 99 cycles per vertex iteration (fcost) on the prelit packets' TA conversion.
+- dc_sd_table per registered batch (fcost, NOSTATS, handler not counted) 257 -> 212 cycles: sd_run's pre-handler
+  checks (no tail the handler must see written, FPSCR in the VU mode) join the loop's one per-batch branch (sd_run_fp
+  with pre 0 and the loop's FPSCR word); hook C is lazy, `dc_sd_bound` = {table entry, grid}: the sphere is decoded
+  (dc_nnmesh_sphere, the same float operations) only by the prelit handlers that test it, not per batch; *cl / *wl
+  (3 / 1) written where the loop takes over or at the end, not per taken batch; one taken-batch counter.
+- dc_vu1_vif1_run's STCYCL 4/4 dispatch is one branch (native on, TPC's program index in range, its handler: the
+  table read at index 0 out of range; sd_find / native off the rare way), 73 -> 56 cycles to the sd_try call (fcost,
+  NOSTATS).  Tried and dropped: sd_try taking sd_run's pre-handler checks into its first branch (memo hit 253 -> 244
+  cycles) costs every memo miss 14 cycles in that block, and the sdviewta corpus is ~88 % shape P memo misses
+  (corpus +41 ns/v, corpus_em +51 with it).  Without it (the dispatch and the branchless update below): sdviewta dr
+  3677 -> 3650 ns/v, dr_bf 4086 -> 4059, the corpora within 6.  nntest's negative controls follow g22: the radius decode
+  mutant is in dc_sd.c (hook C decodes), the end-count mutant drops the count with `nc = nt`.
+- dc_vu1_vif1_run's taken stream-direct batch updates CL / WL and the counters for shape S or P without a branch
+  (nz bit 31 selects 4/4 or 3/1): the post-batch path to the loop head 57 -> 54 cycles, one block fewer.
 - Next (not started in code): a prelit fused kernel for sd_fast's compact path (c7a466da / d8dd38e2), the prelit
   counterpart of dc_sd_ncf_PI.  Today per packet: dc_sd_p2_PIv (fcost 115 entry + 100 per vertex + 87 exit) writes the
   compact records, then dc_vu1n_sd_drop_ta_iv's fold path runs vu1n_ta_ivf_s over them (48 entry + ~66 per vertex,

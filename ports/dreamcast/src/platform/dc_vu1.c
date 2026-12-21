@@ -1343,22 +1343,29 @@ uint32_t dc_vu1_vif1_run(const uint32_t *w, uint32_t nwords, unsigned *vifcnt, u
     while (p < e) {
         const uint32_t code = p[0], cmd = (code >> 24) & 0x7F;
 #if DC_VU1_NATIVE
-        if ((code & 0x7F00FFFFu) == 0x01000404u && dc_vu1_native_on) {   /* STCYCL 4/4 (tested first): a stream-direct batch? */
+        if ((code & 0x7F00FFFFu) == 0x01000404u) {                     /* STCYCL 4/4 (tested first): a stream-direct batch? */
+            /* one branch for native on, TPC's program index and its handler (the table read at index 0 when the
+             * index is out of range); the rare case: no handler yet (sd_find) or native off */
             const uint32_t s = seg_at[dc_vu1.tpc & 0x7FF];
-            dc_sd_fn f;
-            if (s < DC_VU1_MAXPROG && ((f = sd_fn[s]) || (!sd_idx[s] && (f = sd_find(s))))) {
+            uint32_t in = (uint32_t)(s < DC_VU1_MAXPROG);
+            SD_OPAQUE(in);
+            dc_sd_fn f = sd_fn[s & -in];
+            uint32_t go = (uint32_t)(dc_vu1_native_on != 0) & in & (uint32_t)(f != 0);
+            SD_OPAQUE(go);
+            if (__builtin_expect(go, 1) || (dc_vu1_native_on && in && !sd_idx[s] && (f = sd_find(s)))) {
                 sd_m_t m;
                 m.fn = f; m.s = s;
                 const uint32_t k = sd_try(p, e, &m);
                 if (k) {
-                    if (m.nz >> 31) { *cl = c = 4; *wl = l = 4; ns += 1; nu += 1; }   /* S: STCYCL 4/4, V4-32 */
-                    else { *cl = c = 3; *wl = l = 1; ns += 2; nu += 4; }             /* P: ... STCYCL 3/1, 3 UNPACKs */
+                    /* S (nz bit 31): STCYCL 4/4, V4-32; P: ... STCYCL 3/1, 3 UNPACKs (no branch: a flycast block) */
+                    const uint32_t sS = m.nz >> 31;
+                    *cl = c = 3 + sS; *wl = l = 1 + 3 * sS; ns += 2 - sS; nu += 4 - 3 * sS;
                     nn += m.nz & 0x7FFFFFFFu; ub += 4 * m.pw; vifcnt[0x17]++; p += k;
                     TAIL_PEEK(p);
                     continue;
                 }
             }
-            TAIL_SYNC();                                                     /* not taken: the codes one by one */
+            if (__builtin_expect((uint32_t)(dc_vu1_tail != 0) & (uint32_t)(dc_vu1_native_on != 0), 0)) tail_run();   /* not taken: the codes one by one */
         }
 #endif
         if (cmd >= 0x60) {
