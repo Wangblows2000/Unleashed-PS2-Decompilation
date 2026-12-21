@@ -1,6 +1,9 @@
 # CONTROL for story_pause_back.pad: same timing and probes, item 0 (continue) instead of item 1; compare V_017 timing,
 # BGM and the frames after the selection (restart vs continue). docs/STORY_PATH.md.
 include common/boot_load_data1.pad
+# D_00873474: when nonzero PauseMenu_UpdateCursorInput forces the cursor to 0 (func_003ADD20); never stored by the
+# SLUS or the overlay BINs, so it must stay 0
+trace 0x00873474 cursorlock
 wait_serial /MYK\.AIX/ 3600
 wait 600
 mark pause: open
