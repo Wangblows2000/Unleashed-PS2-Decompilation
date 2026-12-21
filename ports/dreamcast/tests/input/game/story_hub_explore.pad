@@ -1,0 +1,140 @@
+# Hub exploration from a save made in the town / on the world map (common/boot_load_data1.pad): the capital screen
+# (capital.nut: free cursor ui_pointer moved by the stick, A = Choice on the nearest icon: worldmap, saveload,
+# options, TIME, ENT, talk areas A-F; B = cancel) and the world map (ui_world_map, wm_pointer free cursor, windows
+# with up / down, A decide, B back). The pointer is swept over a 3 x 3 grid; at each point A, a look (PNG), A again
+# (talk text / window), then B twice back. Mode changes are in memtrace.csv; the PNG names give the grid point.
+# docs/STORY_PATH.md.
+#   python3 tools/input/run_script.py tests/input/game/story_hub_explore.pad GDI --system build-story/vmu_X --out build-story/run_hubx --wall 10800
+include common/boot_load_data1.pad
+wait 1800
+png hubx_start
+mark story: hub point 0 (0,0)
+wait 60
+png hubx_p0_aim
+press A 10 300
+png hubx_p0_a
+press A 10 300
+press B 10 200
+press B 10 200
+png hubx_p0_back
+mark story: hub point 1 (-100,-80)
+stick -100 -80
+wait 45
+stick 0 0
+wait 60
+png hubx_p1_aim
+press A 10 300
+png hubx_p1_a
+press A 10 300
+press B 10 200
+press B 10 200
+png hubx_p1_back
+stick 100 80
+wait 45
+stick 0 0
+mark story: hub point 2 (0,-80)
+stick 0 -80
+wait 45
+stick 0 0
+wait 60
+png hubx_p2_aim
+press A 10 300
+png hubx_p2_a
+press A 10 300
+press B 10 200
+press B 10 200
+png hubx_p2_back
+stick 0 80
+wait 45
+stick 0 0
+mark story: hub point 3 (100,-80)
+stick 100 -80
+wait 45
+stick 0 0
+wait 60
+png hubx_p3_aim
+press A 10 300
+png hubx_p3_a
+press A 10 300
+press B 10 200
+press B 10 200
+png hubx_p3_back
+stick -100 80
+wait 45
+stick 0 0
+mark story: hub point 4 (100,0)
+stick 100 0
+wait 45
+stick 0 0
+wait 60
+png hubx_p4_aim
+press A 10 300
+png hubx_p4_a
+press A 10 300
+press B 10 200
+press B 10 200
+png hubx_p4_back
+stick -100 0
+wait 45
+stick 0 0
+mark story: hub point 5 (100,80)
+stick 100 80
+wait 45
+stick 0 0
+wait 60
+png hubx_p5_aim
+press A 10 300
+png hubx_p5_a
+press A 10 300
+press B 10 200
+press B 10 200
+png hubx_p5_back
+stick -100 -80
+wait 45
+stick 0 0
+mark story: hub point 6 (0,80)
+stick 0 80
+wait 45
+stick 0 0
+wait 60
+png hubx_p6_aim
+press A 10 300
+png hubx_p6_a
+press A 10 300
+press B 10 200
+press B 10 200
+png hubx_p6_back
+stick 0 -80
+wait 45
+stick 0 0
+mark story: hub point 7 (-100,80)
+stick -100 80
+wait 45
+stick 0 0
+wait 60
+png hubx_p7_aim
+press A 10 300
+png hubx_p7_a
+press A 10 300
+press B 10 200
+press B 10 200
+png hubx_p7_back
+stick 100 -80
+wait 45
+stick 0 0
+mark story: hub point 8 (-100,0)
+stick -100 0
+wait 45
+stick 0 0
+wait 60
+png hubx_p8_aim
+press A 10 300
+png hubx_p8_a
+press A 10 300
+press B 10 200
+press B 10 200
+png hubx_p8_back
+stick 100 0
+wait 45
+stick 0 0
+end

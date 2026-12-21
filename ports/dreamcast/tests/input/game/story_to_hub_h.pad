@@ -1,0 +1,2094 @@
+# Story from a save to the hub, input variant H: variant E with 240-field segments, the opposite diagonal order
+# (forward, forward-left, forward, forward-right) and a held jump (A 30 fields) at the start of every 6th segment, so
+# the trajectory differs from E's (the game is deterministic for identical input; E got stuck at a fence at field
+# 19800). X released and pressed again every segment. Ends when the town (6) or world map (14) is reached.
+# docs/STORY_PATH.md.
+#   python3 tools/input/run_script.py tests/input/game/story_to_hub_h.pad GDI --system build-story/vmu_X --out build-story/run_hubh --wall 18000 --png-every 1200
+include common/boot_load_data1.pad
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press A 30 10
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press A 30 10
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press A 30 10
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press A 30 10
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press A 30 10
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+png hubh_seg029
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press A 30 10
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press A 30 10
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press A 30 10
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press A 30 10
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press A 30 10
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+png hubh_seg059
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press A 30 10
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press A 30 10
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press A 30 10
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press A 30 10
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press A 30 10
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+png hubh_seg089
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press A 30 10
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press A 30 10
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press A 30 10
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press A 30 10
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press A 30 10
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+png hubh_seg119
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press A 30 10
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press A 30 10
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press A 30 10
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press A 30 10
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press A 30 10
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+png hubh_seg149
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press A 30 10
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press A 30 10
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press A 30 10
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press A 30 10
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press A 30 10
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+png hubh_seg179
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press A 30 10
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press A 30 10
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press A 30 10
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press A 30 10
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press A 30 10
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+png hubh_seg209
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press A 30 10
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press A 30 10
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press A 30 10
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press A 30 10
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press A 30 10
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+png hubh_seg239
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press A 30 10
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press A 30 10
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press A 30 10
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press A 30 10
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press A 30 10
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+png hubh_seg269
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press A 30 10
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press A 30 10
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press A 30 10
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press A 30 10
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press A 30 10
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+png hubh_seg299
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press A 30 10
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press A 30 10
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press A 30 10
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press A 30 10
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press A 30 10
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+png hubh_seg329
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press A 30 10
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press A 30 10
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press A 30 10
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press A 30 10
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press A 30 10
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+png hubh_seg359
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press A 30 10
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press A 30 10
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press A 30 10
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press A 30 10
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press A 30 10
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+png hubh_seg389
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press A 30 10
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick -70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 0 -128
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+stick 70 -105
+release X
+wait 8
+hold X
+press_until A mem 0x0087099C in 0x4040 every 90 timeout 240 soft
+release
+wait_mode adventure|world 60
+mark story: hub reached (town 6 / world 14)
+wait 1200
+png hub_a
+wait 2400
+png hub_b
+end

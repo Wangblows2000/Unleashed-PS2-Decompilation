@@ -1,0 +1,16 @@
+# Fresh VMU -> new game -> opening movie (Start: skipped on images with src/platform/dc_cutskip.c, b198+; waited out
+# before, 181 s dummy) -> Chip talk advanced with A -> the first stage (stg011 Windmill Isle Act 1 day, MActionSonic 4,
+# BGM STG_S/MYK.AIX). Included by the story pads (docs/STORY_PATH.md).
+include new_game_to_movie.pad
+trace 0x00872CAC,0x1C ms_state
+trace 0x00872CAC,0x20 ms_sub
+trace 0x0087F7B0 stage
+# a timeout ends the run: wait for the 100 s sync line (unskipped movie) or the movie end (skipped), then for mode 6
+press_until START serial /M0_06: frame 100000 ms|MOVIE END PS2_MOV\/MOVIE1\/M0_06/ every 120 timeout 7200
+press_until START mode adventure every 120 timeout 7200
+mark scene: Chip talk (mode 6)
+wait_serial /AICA-ADXT: ADXT .*MYK_DAY\.ADX go/ 1800
+press_until A mode actionsonic every 90 timeout 7200
+mark scene: stage 1 (mode 4)
+wait_serial /AICA-ADXT: AIXP .*MYK\.AIX go/ 3600
+mark story: stage 1 BGM
