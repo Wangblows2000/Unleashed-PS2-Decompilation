@@ -137,6 +137,12 @@ int dc_vu1n_sd_nc(dc_vu1_t *v, const struct dc_sd_batch *b, int itof, int vif);
 int dc_vu1n_ta_iv(dc_vu1_t *v, uint32_t tagqw, const uint32_t *iv, uint32_t n);
 int dc_vu1n_ta_iv_on(void);                                   /* the direct TA path is on (dc_vu1n_ta_iv may take) */
 int dc_vu1n_sd_drop_ta_iv(dc_vu1_t *v, uint32_t top, const uint32_t *iv, uint32_t n);
+/* the fused prelit pass (dc_sd.c sd_fast, dc_sd_sh4.c dc_sd_pf_*): dc_vu1n_pf_set, before it, 1 when the packet's
+ * entries can be written at the open batch's d (pad[0] = the k copy the pass reads and scans into, pad[1] = d), else 0
+ * (dc_sd_p2_* then); dc_vu1n_sd_drop_ta_pf after it (r its answer, not 0) = dc_vu1n_sd_drop_ta_iv with the pass's
+ * entries and scan joined instead of converted again */
+int dc_vu1n_pf_set(const uint32_t *tag, uint32_t n, uint32_t *pad);
+int dc_vu1n_sd_drop_ta_pf(dc_vu1_t *v, uint32_t top, const uint32_t *iv, uint32_t n, uint32_t r);
 static inline void dc_vu1_iv_gif(dc_vq_t *g, const uint32_t *e, const uint32_t l3) {   /* one vertex; l3: ST lane 3 */
     const uint32_t c = e[DC_IV_C];
     g[0].u[0] = e[DC_IV_S]; g[0].u[1] = e[DC_IV_T]; g[0].u[2] = e[DC_IV_Q]; g[0].u[3] = l3;

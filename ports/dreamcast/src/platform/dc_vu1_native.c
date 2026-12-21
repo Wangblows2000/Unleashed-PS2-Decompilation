@@ -739,9 +739,10 @@ static __attribute__((noinline)) int ta_iv_fuse_adc(dc_vu1_ta_t *k, const uint32
 uint32_t vu1n_ta_ivf_s(dc_vu1_ta_t *k, const uint32_t *v, uint32_t n, uint32_t *d);
 AI float ta_zw(uint32_t zw) { return (float)(int32_t)(((zw >> 4) & 0xFFFFFF) >> 1) * 2.0f; }   /* iv_zf of the Z word */
 static float fold_zs[3];                                  /* ta_iv_fuse_fold: zlo / zhi when npos = 0 (k's layout) */
-AI int ta_iv_fuse_fold(dc_vu1_ta_t *k, const uint32_t *tag, const uint32_t *iv, const uint32_t n, uint32_t *const d) {
-    const uint32_t r = vu1n_ta_ivf_s(k, iv, n, d);
-    uint32_t zl = vu_f2u(k->zlo), zh = vu_f2u(k->zhi);    /* the Z words of the extremes so far */
+/* the join after the converter: r its answer, k's scan words as it leaves them, zl / zh the Z words of the extremes
+ * (k's zlo / zhi words as it leaves them; only used with npos) */
+AI int ta_fold_join(dc_vu1_ta_t *k, const uint32_t *iv, const uint32_t n, uint32_t *const d, const uint32_t r, uint32_t zl,
+                    uint32_t zh) {
     if (!(r >> 31)) {                                     /* no ADC vertex: the n entries are the strip */
         k->ndraw = n - 2;
         {   /* zlo / zhi converted when npos, else into fold_zs (k's keep their values): no branch */
@@ -781,6 +782,11 @@ AI int ta_iv_fuse_fold(dc_vu1_ta_t *k, const uint32_t *tag, const uint32_t *iv, 
     ta_conv_tail(k, iv, n, 1);
     fb_keep_iv(k, iv, n);
     return 1;
+}
+AI int ta_iv_fuse_fold(dc_vu1_ta_t *k, const uint32_t *tag, const uint32_t *iv, const uint32_t n, uint32_t *const d) {
+    (void)tag;
+    const uint32_t r = vu1n_ta_ivf_s(k, iv, n, d);
+    return ta_fold_join(k, iv, n, d, r, vu_f2u(k->zlo), vu_f2u(k->zhi));
 }
 #endif
 /* gs_pvr_vu_fuse2's answer for a packet of the open strip batch needing `need` entries in the chunk (n: the fold and
@@ -2631,8 +2637,54 @@ AI int ta_iv_go(dc_vu1_t *v, const uint32_t tagqw, const uint32_t *iv, const uin
     }
     return ta_iv_slow(tag, iv, n);
 }
+/* dc_vu1.h dc_vu1n_pf_set / dc_vu1n_sd_drop_ta_pf: the fused prelit pass (dc_sd_sh4.c dc_sd_pf_*) writes the entries at
+ * k->d and the scan into pf_kc, a copy of k's words 0 .. 31 (its conversion constants kept per dc_vu1n_fb_gen, as
+ * ncf's frame and tif_fok are), when ta_iv_go's checks but vertex 2's ADC pass before the pass: nothing on the way to
+ * the join changes them (the GIF words, the tag copy and the drop pretest only read the TA state); a dropped packet's
+ * entries past k->d are scratch in the chunk's room (ta_fuse_miss 0: room for n) */
+static uint32_t pf_kc[32] __attribute__((aligned(32)));
+static uint32_t pf_gen = ~0u;
+int dc_vu1n_pf_set(const uint32_t *tag, const uint32_t n, uint32_t *pad) {
+    dc_vu1_ta_t *const k = &fb_k;
+    uintptr_t b = (uintptr_t)gs_pvr_vu_begin, f2 = (uintptr_t)gs_pvr_vu_fuse2;
+    __asm__("" : "+r"(b), "+r"(f2));
+    uint32_t bad = (uint32_t)(dc_vu1_ta_on == 0) | (uint32_t)(b == 0) | (uint32_t)(f2 == 0) | (uint32_t)!fb_open
+                   | (uint32_t)(k->fan != 0) | (uint32_t)((tag[0] & 0x7FFF) != n);
+    __asm__("" : "+r"(bad));
+    bad |= (uint32_t)!dc_vu1_fp_same() | (tif_fgen ^ dc_vu1n_fb_gen) | (tif_fok ^ 1u);
+    __asm__("" : "+r"(bad));
+    bad |= ta_fuse_miss(tag, k, n);
+    if (__builtin_expect(bad, 0)) return 0;
+    if (__builtin_expect(pf_gen != dc_vu1n_fb_gen, 0)) {
+        const uint32_t *const s = (const uint32_t *)k;
+        for (int i = 2; i < 20; i++) pf_kc[i] = s[i];     /* kx .. mode (the converter reads 8 .. 75) */
+        pf_gen = dc_vu1n_fb_gen;
+    }
+    pad[0] = (uint32_t)(uintptr_t)pf_kc; pad[1] = (uint32_t)(uintptr_t)k->d;
+    return 1;
+}
+/* the fused pass's packet not dropped, no ADC vertex i >= 2: ta_iv_go's fold path from the converter's answer on (its
+ * scan words copied into k as the converter writes them) */
+AI int pf_join(dc_vu1_t *v, const uint32_t tagqw, const uint32_t *iv, const uint32_t n) {
+    dc_vu1_ta_t *const k = &fb_k;
+    const uint32_t *const tag = v->mem[tagqw].u;
+#ifdef DC_VU1N_TA_CAP
+    if (dc_vu1n_ta_cap) dc_vu1n_ta_cap(tag, iv, n);
+#endif
+    const dc_vu1_ta_t *const s = (const dc_vu1_ta_t *)pf_kc;
+    *(u32a *)&k->qlo = *(const u32a *)&s->qlo; *(u32a *)&k->qhi = *(const u32a *)&s->qhi;
+    k->npos = s->npos; k->amin = s->amin;
+    if (__builtin_expect(ta_fold_join(k, iv, n, k->d, n, *(const u32a *)&s->zlo, *(const u32a *)&s->zhi), 1)) {
+#if defined(DC_VU1_PROF) && defined(DC_VU_SH4)
+        dc_vu1_prof_direct(n);
+#endif
+        return 1;
+    }
+    return ta_iv_slow(tag, iv, n);
+}
 #else
 #define ta_iv_go dc_vu1n_ta_iv
+int dc_vu1n_pf_set(const uint32_t *tag, const uint32_t n, uint32_t *pad) { (void)tag; (void)n; (void)pad; return 0; }
 #endif
 int dc_vu1n_sd_drop_ta_iv(dc_vu1_t *v, uint32_t top, const uint32_t *iv, uint32_t n) {
 #if DC_VU1_TA
@@ -2650,6 +2702,23 @@ int dc_vu1n_sd_drop_ta_iv(dc_vu1_t *v, uint32_t top, const uint32_t *iv, uint32_
     return ta_iv_go(v, top + 112, iv, n);                 /* (one call site: the fold inline once) */
 #else
     (void)v; (void)top; (void)iv; (void)n; return 0;
+#endif
+}
+int dc_vu1n_sd_drop_ta_pf(dc_vu1_t *v, uint32_t top, const uint32_t *iv, uint32_t n, uint32_t r) {
+#if DC_VU1_TA && DC_VU1_TA_SBATCH && defined(DC_VU_SH4) && DC_VU1N_ASM && !defined(DC_VU1N_XYCHECK)
+    const uint32_t ok = (uint32_t)sd_drop_iv_ok(v->mem, top, n), w = wc.ok;   /* dc_vu1n_sd_drop_ta_iv's pretest */
+    uint32_t x = ok & ((uint32_t)(w == 0) | (uint32_t)sd_drop_iv_xy(iv));
+    __asm__("" : "+r"(x));
+    if (__builtin_expect(x, 0)) {
+        if (!w) return sd_drop_iv_ask(v, top, iv, n);
+        wc.ok = w - 1;
+        return sd_drop_iv_tail(v, top, iv, n);
+    }
+    wc.ok = w - ok;
+    if (__builtin_expect(r >> 31, 0)) return dc_vu1n_ta_iv(v, top + 112, iv, n);   /* (ta_iv_go's answer) */
+    return pf_join(v, top + 112, iv, n);
+#else
+    (void)r; return dc_vu1n_sd_drop_ta_iv(v, top, iv, n);
 #endif
 }
 int dc_vu1n_sd_libcull(dc_vu1_t *v, uint32_t top, const float (*cq)[4], const uint32_t *oc, uint32_t n, uint32_t front,
