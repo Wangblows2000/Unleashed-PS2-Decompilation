@@ -1,7 +1,9 @@
 /* Movie audio: one-shot AST1 stream from a sequential byte source, A/V master clock (aica_movie.h).
  * Built on aica_ast.c: the .AST file is read strictly in file order (header, then main blocks channel-interleaved),
  * so a small RAM staging FIFO in front of the AST reader is enough; aica_ast only refills a ring block when the
- * staging FIFO holds all of it (aica_ast_set_avail), so nothing ever blocks on the source. */
+ * staging FIFO holds all of it (aica_ast_set_avail), so nothing ever blocks on the source. A source underrun parks
+ * the stream inside aica_ast (its starvation guard, the same for every stream: below one block of written data ahead of
+ * the cursor, resumed at two). */
 #include <kos.h>
 #include <arch/timer.h>
 #include <stdio.h>
@@ -11,14 +13,12 @@
 #include "aica_movie.h"
 
 #define STAGE  (24u * 1024u)            /* header + 2 stereo blocks (one block = channels x 4 KiB) */
-#define LOW    AST_BLOCK                /* underrun: park below one block ahead of the cursor (371 ms at 22,050 Hz) */
-#define HIGH   (2u * AST_BLOCK)         /* resume from an underrun at two blocks (or the rest of the stream) */
 
 struct aica_mv {
     aica_mv_src src;
     uint8_t *stage; uint32_t s_rd, s_wr;    /* valid bytes [s_rd, s_wr); stage[s_rd] is file offset base */
     uint32_t base;
-    int eof, state, want, started, paused, starved, db;
+    int eof, state, want, started, paused, db;
     int budget;                             /* ring blocks one playing poll may refill (bounds the poll time) */
     aica_ast_t *p;
     uint32_t clk_paused;
@@ -54,7 +54,7 @@ static int st_avail(void *ctx, uint32_t end_off) {
     if (m->budget > 0) m->budget--;
     return 1;
 }
-static void park(aica_mv_t *m) { aica_ast_pause(m->p, m->paused || m->starved); }
+static void park(aica_mv_t *m) { aica_ast_pause(m->p, m->paused); }
 static int ready(aica_mv_t *m) {
     return m->p && (aica_ast_buffered(m->p) >= AICA_MV_PREFILL * AST_BLOCK || aica_ast_src_done(m->p));
 }
@@ -97,13 +97,8 @@ int aica_mv_poll(aica_mv_t *m) {
                 pull(m);
                 if (m->st.bytes == b) break;
             }
+            m->st.underruns = aica_ast_underruns(m->p);
             if (!alive) m->state = AICA_MV_END;
-            else {
-                uint32_t buf = aica_ast_buffered(m->p);
-                int done = aica_ast_src_done(m->p);
-                if (!m->starved && !done && buf < LOW) { m->starved = 1; m->st.underruns++; park(m); }
-                else if (m->starved && (done || buf >= HIGH)) { m->starved = 0; park(m); }
-            }
         }
     }
 out:

@@ -9,6 +9,7 @@ expect_absent "HEAP EXHAUSTED"
 expect_absent "PVR-GUARD:"
 expect_absent "HW-GUARD:"
 expect_absent /^HANG/
+expect_absent "AST-GUARD:"
 wait_serial "psmem: mapped" 1800
 wait_mode autoload 14400
 wait_serial /VMU: getdir icon.sys -> 1,/ 3600

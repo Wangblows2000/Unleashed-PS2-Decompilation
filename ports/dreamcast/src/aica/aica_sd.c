@@ -64,16 +64,34 @@ static inline uint32_t rd(uint32_t a) { return g2_read_32(a); }
  * 32-bit write of 0x280C (AFSET 0: EG is the amplitude envelope; MOBUF 0), a read-back so the write has landed, 2 us,
  * then the read. (A 30 us settle cost the movie half its frames: the IOP driver polls ENVX of 24 voices per tick.)
  * Interrupts masked: the select and the read belong together. Flycast follows MSLC at once and takes byte writes. */
-static uint32_t chan_monitor(int c, uint32_t reg) {
+/* Test hook (pads poke &aica_sd_sim_mon_lag 1, tests/aica/hw_mon_lag.pad): model a console whose slot monitor takes
+ * the newly selected channel only when the AICA next processes that slot, up to one 22.7 us sample period after the
+ * MSLC write. A read sooner than that after a change of channel returns what the previously selected channel showed.
+ * Flycast switches the monitor at once, so without the hook no emulator run can show what a stale monitor read does
+ * to its users (stream position, ENVX end detection). Off (0) in every normal run. */
+uint32_t aica_sd_sim_mon_lag;
+static int sim_c = -1;
+static uint32_t sim_v[2];                                /* EG/LP/SGC, CA of channel sim_c */
+static int mon_cur = -1;                                 /* channel the monitor was last switched to (all selects here) */
+/* settle_new applies when the monitor showed another channel before this select, settle_same when it already showed c */
+static uint32_t chan_monitor_us(int c, uint32_t reg, uint32_t settle_same, uint32_t settle_new) {
     int old = irq_disable();
+    uint32_t settle_us = c == mon_cur ? settle_same : settle_new;
+    mon_cur = c;
     wr(REGBASE + 0x280C, (uint32_t)(c & 0x3F) << 8);
     (void)rd(REGBASE + 0x280C);                          /* the write has reached the AICA (G2 FIFO drained) */
     uint64_t t0 = timer_us_gettime64();
-    while (timer_us_gettime64() - t0 < 2) ;              /* settle, as KOS's ARM driver waits after its select */
+    while (timer_us_gettime64() - t0 < settle_us) ;      /* settle, as KOS's ARM driver waits after its select */
     uint32_t v = rd(REGBASE + reg);
+    if (aica_sd_sim_mon_lag) {
+        uint32_t eg = rd(REGBASE + 0x2810), ca = rd(REGBASE + 0x2814);
+        if (c != sim_c && sim_c >= 0 && settle_us < 23) v = sim_v[reg == 0x2814];
+        sim_c = c; sim_v[0] = eg; sim_v[1] = ca;
+    }
     irq_restore(old);
     return v;
 }
+static uint32_t chan_monitor(int c, uint32_t reg) { return chan_monitor_us(c, reg, 2, 2); }
 
 /* ---------------- SPU2 state ---------------- */
 typedef struct {
@@ -316,6 +334,13 @@ void aica_sd_init(void) {
         wr(CH(c, 0x28), 0xFF00u | 0x24);
         wr(CH(c, 0x24), 0);
     }
+    /* The AICA DSP is not used (no reverb program, docs/AICA.md). On a console the boot ROM's sound driver ran before
+     * the game and its DSP state survives KOS spu_init (which resets the channels only): a DSP program left in MPRO
+     * keeps running every sample, writes its ring buffer in sound RAM and is mixed in by the effect send levels
+     * (EFSDL). Flycast's HLE BIOS never loads one. So: effect returns of the 16 DSP outputs off, program cleared
+     * (EXTS 0x2040/0x2044, the CD-DA inputs KOS set up, are left alone). */
+    for (uint32_t i = 0; i < 16; i++) wr(REGBASE + 0x2000 + 4 * i, 0);
+    for (uint32_t a = 0x3400; a < 0x3C00; a += 4) wr(REGBASE + a, 0);
     wr(REGBASE + 0x2800, 0x000F);              /* master volume max, stereo */
     printf("AICA-SD: SPU2 mirror at AICA %#lx (%u KiB), free %u KiB\n", (unsigned long)spu_aica,
            (unsigned)((SPU_HI - SPU_LO) / 16 * 14 >> 10), (unsigned)(snd_mem_available() >> 10));
@@ -377,7 +402,14 @@ static int envx_of(int v) {
     uint32_t m = chan_monitor(v, 0x2810);
     uint32_t eg = m & 0x1FFF, lp = (m >> 15) & 1, sgc = (m >> 13) & 3;
     /* ended: one-shot passed its end (LP), or released to <= -90 dB (SGC 3 = release; flycast reports EG 0x1FFF above
-     * attenuation 0x3BF). A slow attack also starts near 0x3FF, so attenuation alone does not mean "ended". */
+     * attenuation 0x3BF). A slow attack also starts near 0x3FF, so attenuation alone does not mean "ended".
+     * The end is latched and frees the voice, so it is confirmed by a read after a full sample period of monitor
+     * settle: a monitor still showing the previously polled (ended) voice must not end a sounding one. */
+    if ((vc[v].oneshot && lp) || (sgc == 3 && eg >= 0x3C0)) {
+        aica_sd_stats.envx_confirms++;
+        m = chan_monitor_us(v, 0x2810, 25, 25);
+        eg = m & 0x1FFF; lp = (m >> 15) & 1; sgc = (m >> 13) & 3;
+    }
     if ((vc[v].oneshot && lp) || (sgc == 3 && eg >= 0x3C0)) {
         if (vc[v].on) { vc[v].on = 0; wr(CH(v, 0x00), vc[v].reg0); }   /* clear KYONB: a later KYONEX must not restart it */
         vc[v].ended = 1;
@@ -568,6 +600,15 @@ void aica_stream_stop(int c) {
     wr(CH(c, 0x00), r0);
     kyonex((uint32_t)c, r0);
 }
+/* CA. If the monitor showed another channel before (an SE voice the driver polled, another stream), the read waits a
+ * whole AICA sample period (22.7 us at 44.1 kHz) after the select: a monitor that latches the selected slot only when
+ * the AICA next processes it cannot show the previous channel then. One position read of the wrong channel made the
+ * stream player misplace its refills (tests/aica/hw_mon_lag.pad: Flycast with such a monitor modelled). */
 uint32_t aica_chan_pos(int c) {
-    return chan_monitor(c, 0x2814) & 0xFFFF;
+    return chan_monitor_us(c, 0x2814, 2, 25) & 0xFFFF;
+}
+/* CA after a whole sample period of settle in every case (the stream player's re-read of an impossible position) */
+uint32_t aica_chan_pos_settled(int c) {
+    aica_sd_stats.pos_rereads++;
+    return chan_monitor_us(c, 0x2814, 25, 25) & 0xFFFF;
 }
