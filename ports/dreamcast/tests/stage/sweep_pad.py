@@ -3,7 +3,8 @@
 
 usage: sweep_pad.py UNIT[,UNIT...] [-o OUT.pad] [--play-fields N]
   UNIT  stage id 0x00-0x59 (same pokes as tests/stage/stage_pad.py), or mode:N (title -> mode N with the default
-        profile: mode:14 MWorld, mode:6 MAdventure)
+        profile: mode:14 MWorld, mode:6 MAdventure), or mis:N (mission UniqId N of the game's mission table,
+        tests/stage/mission_table.py: started like StartMission func_0010D8D0 does)
   --play-fields  length of the play pattern (default 7200 = 2 emulated minutes)
 
 Differences from stage_pad.py: "loaded" is the MActionSonic state word (+0x1C) reaching 8 (in-stage), not a stage BGM
@@ -16,6 +17,12 @@ teardown + rebuild; a fault in a later unit is re-run alone before it is reporte
 import argparse, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from stage_pad import stage, AREAS
+STAGE_ID = {stage(i)[0]: i for i in range(0x5A)}   # stage number (stgNNN) -> stage id
+
+
+def mission(n):
+    from mission_table import missions
+    return next(m for m in missions() if m['UniqId'] == n)
 
 ABSENT = ['"HEAP EXHAUSTED"', '"is not IOP memory"', '"FATAL out of ANON frames"', '"zram: full"',
           '"psmem: static TLB map failed"', '/^GAME: MISSING/', '/^GAME: computed call to PS2 code .* not linked/',
@@ -23,7 +30,7 @@ ABSENT = ['"HEAP EXHAUSTED"', '"is not IOP memory"', '"FATAL out of ANON frames"
           '/^FAULT:/', '"UNLEASHED-DC: exit -> halted"', '/^AICA MISS stream/']
 TRACES = ['0x0087099C mode', '0x00874524 updates', '0x00874520 action_time', '0x0087F7B0 stage', '0x0087F874 modereq',
           '0x00872CAC,0 ms_vptr', '0x00872CAC,0x1C ms_state', '0x00872CAC,0x20 ms_sub', '0x00872CAC,0x24 ms_load',
-          '0x008CEA04 ovl_id', '0x00872C98 heap_sp']
+          '0x008CEA04 ovl_id', '0x00872C98 heap_sp', '0x0087F878 mission', '0x0087F7BC section']
 BOOT = '''wait_serial "psmem: mapped" 1800
 mark boot: waiting for MAttract
 wait_mode attract 9000
@@ -78,6 +85,11 @@ def town_play(fields, tag):
 
 
 def unit_name(u):
+    if u.startswith('mis:'):
+        m = mission(int(u[4:], 0)); sid = STAGE_ID.get(m['StageNo'])
+        return 'mission %d: stg%03d (id %s) StageType %d MissionId %d MissionType %d limit %s s areas %s-%s' % (
+            m['UniqId'], m['StageNo'], '0x%02X' % sid if sid is not None else '?', m['StageType'], m['MissionId'],
+            m['MissionType'], m['LimitTime'], chr(m['StartArea']), chr(m['EndArea']))
     if u.startswith('mode:'): return 'mode %d (default profile)' % int(u[5:], 0)
     if u.startswith('town:'): k = int(u[5:], 0); return 'MAdventure, save default start %d (%s?)' % (k, PLACES[k])
     sid = int(u, 0); no, area, night, typ = stage(sid)
@@ -86,7 +98,7 @@ def unit_name(u):
 
 def segment(u, first, fields):
     """one unit: poke, load, play. Not first: the previous unit is torn down by the same mode-change request."""
-    tag = u.replace('mode:', 'm').replace('town:', 't').replace('0x', 'u')
+    tag = 'q%03d' % int(u[4:], 0) if u.startswith('mis:') else u.replace('mode:', 'm').replace('town:', 't').replace('0x', 'u')
     L = []; o = L.append
     if u.startswith('town:'):
         # save object func_00420340() = 0x008922F0; +0x3EA0 = default start (CScenarioManager::GetDefaultStart
@@ -98,6 +110,19 @@ def segment(u, first, fields):
         o('mark bench:load_start %s\npng %s_load_00\nwait 600\npng %s_load_10s\nwait 1200' % (tag, tag, tag))
         o('mark bench:loaded %s\npng %s_loaded' % (tag, tag))
         return L + town_play(fields, tag)
+    if u.startswith('mis:'):
+        # StartMission func_0010D8D0: CGameSetting +0xC8 = UniqId, then the mode-4 request (event 0x1F,4 = next mode
+        # 0x0087452C, request flag +0xC4). Stage init (func_000E73C0 area, 0x000E7674) keeps the mission while the
+        # section word +0x0C < 6 and func_0010DC50 copies the entry, SetStage(entry stage) and section = entry area.
+        o('mark bench:poke %s %s + mode request 4' % (tag, unit_name(u)))
+        for addr, v in [(0x0087F878, int(u[4:], 0)), (0x0087F7BC, 0), (0x0087452C, 4), (0x0087F874, 1)]:
+            o('poke 0x%08X %d' % (addr, v))
+        if first: o('wait_mode actionsonic 600')
+        else: o('wait_mem 0x0087F874 == 0 600\nwait_mem 0x00872CAC,0x1C <= 7 1200')
+        o('mark bench:load_start %s\npng %s_load_00\nwait 600\npng %s_load_10s' % (tag, tag, tag))
+        # A taps while loading: a mission title card (start_mission.one) may wait for a button
+        o('press_until A mem 0x00872CAC,0x1C >= 8 every 60 timeout 7200\nmark bench:loaded %s\npng %s_loaded\nwait 300\npng %s_countdown_5s' % (tag, tag, tag))
+        return L + play(fields, tag)
     if u.startswith('mode:'):
         m = int(u[5:], 0)
         o('mark bench:poke %s %s' % (tag, unit_name(u)))

@@ -14,6 +14,13 @@ def describe(tag):
         return sid, 'stg%03d %s %s t%d' % (no, AREAS[area], 'night' if night else 'day', typ)
     if tag.startswith('t'): k = int(tag[1:]); return 0x100 + k, 'town start %d (%s?)' % (k, PLACES[k])
     if tag.startswith('m'): return 0x200 + int(tag[1:]), 'mode %s' % tag[1:]
+    if tag.startswith('q'):
+        n = int(tag[1:])
+        try:
+            from mission_table import missions
+            m = next(x for x in missions() if x['UniqId'] == n)
+            return 0x400 + n, 'mission %d stg%03d %s-%s type %d' % (n, m['StageNo'], chr(m['StartArea']), chr(m['EndArea']), m['MissionType'])
+        except (Exception, SystemExit): return 0x400 + n, 'mission %d' % n
     return 0x300, tag
 
 
