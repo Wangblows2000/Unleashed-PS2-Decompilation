@@ -5,6 +5,7 @@
 # at 21 the game's own pre-save check (0x4F9100) refuses it gracefully (no VMU write; the VMU image stays as it was).
 set timeout 3600
 expect_absent "HEAP EXHAUSTED"
+expect_absent "PVR-GUARD:"
 expect_absent /^GAME: MISSING/
 expect_absent /^GAME: computed call to PS2 code .* not linked/
 wait_serial "psmem: mapped" 1800

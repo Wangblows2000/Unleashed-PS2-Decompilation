@@ -3695,7 +3695,7 @@ static int list_spill(void) {
             else { ta_scene(*tgt_bufp(U, scn[k].dst), U->pw, U->ph, tgt_pitch(U), g2, n2); S.rtt_scenes++; }
             scn[k].sent = 1; S.scenes++; S.frame_scenes++;
         }
-        ta_open(*tgt_bufp(T, s->dst), T->pw, T->ph, tgt_pitch(T));
+        if (!ta_open(*tgt_bufp(T, s->dst), T->pw, T->ph, tgt_pitch(T))) return 0;   /* not kicked: batch_flush instead */
         strm = si; strm_l = l; strm_bytes = 0; S.strm_scenes++;
     }
     strm_bytes += ta_send_list(l, sg, ns, 1);

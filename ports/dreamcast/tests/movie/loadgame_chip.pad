@@ -7,6 +7,7 @@
 #     --out build-movie/run_X --system build-movie/sys_X --wall 900 --png-every 600
 set timeout 3600
 expect_absent "HEAP EXHAUSTED"
+expect_absent "PVR-GUARD:"
 expect_absent /^GAME: MISSING/
 expect_absent /^GAME: computed call to PS2 code .* not linked/
 expect_absent /^FAULT:/

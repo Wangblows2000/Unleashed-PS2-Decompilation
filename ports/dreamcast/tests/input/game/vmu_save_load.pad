@@ -6,6 +6,7 @@
 #   python3 tools/input/run_script.py tests/input/game/vmu_save_load.pad build-snap/gdi/disc.gdi --system build-input/vmu_game
 set timeout 3600
 expect_absent "HEAP EXHAUSTED"
+expect_absent "PVR-GUARD:"
 wait_serial "psmem: mapped" 1800
 wait_mode autoload 14400
 wait_serial /VMU: getdir icon.sys -> 1,/ 3600

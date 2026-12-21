@@ -110,7 +110,13 @@ void ta_scene(pvr_ptr_t rtt, uint32_t render_w, uint32_t render_h, uint32_t stri
 /* Scene in steps (one scene at the TA at a time). ta_send_list(keep_open = 1): the list stays open at the TA (no
  * end-of-list; the store queues are released, transfers finished) so a later ta_send_list of the same list continues
  * it; the list's ranges may then be released. Returns the bytes sent. */
-void ta_open(pvr_ptr_t rtt, uint32_t render_w, uint32_t render_h, uint32_t stride_px);
+/* 1: scene open; 0: not kicked (kick guard, pvr_ta.c: bad render target, reported) - send nothing, no ta_close. */
+int ta_open(pvr_ptr_t rtt, uint32_t render_w, uint32_t render_h, uint32_t stride_px);
+/* Movie YUV converter (src/movie/dc_movie.c): ta_yuv_begin before a frame's first macroblock row (the PVR is idle
+ * until ta_yuv_end: no render start can reset the converter mid-frame), ta_yuv_end(complete) after it; complete 0
+ * (frame short of its macroblock count) is reported by the kick guard. */
+void ta_yuv_begin(void);
+void ta_yuv_end(int complete);
 uint32_t ta_send_list(int l, const ta_seg_t *seg, int nseg, int keep_open);
 void ta_close(void);
 /* Return every pool chunk of list l (all its entries are sent or dead) and empty the list. */

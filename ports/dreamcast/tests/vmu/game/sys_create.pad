@@ -4,6 +4,7 @@
 # tests/vmu/game/sys_reload.pad. Needs ICONS/ICON.ICO on the disc (else "Save failed", no card access).
 set timeout 3600
 expect_absent "HEAP EXHAUSTED"
+expect_absent "PVR-GUARD:"
 wait_serial "psmem: mapped" 1800
 wait_mode attract 9000
 wait_mode autoload 5400
