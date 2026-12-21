@@ -17,11 +17,11 @@ RUNS = 400
 FE = {'fadd', 'fsub', 'fmul', 'fdiv', 'fcmp/gt', 'fcmp/eq', 'float', 'ftrc', 'fsqrt', 'fsrra', 'fmac', 'frchg', 'fschg'}
 LS = {'fmov.s', 'fmov', 'flds', 'fsts', 'lds', 'sts', 'fldi0', 'fldi1', 'fabs', 'fneg', 'mov.l', 'mov.w'}
 EX = {'add', 'sub', 'and', 'or', 'xor', 'neg', 'not', 'movt', 'subc', 'dt', 'shll', 'shlr', 'shll8', 'shll16', 'shll2', 'shlr2', 'shlr8',
-      'swap.w', 'extu.b', 'extu.w'}
+      'swap.w', 'extu.b', 'extu.w', 'shld', 'shad'}
 MT = {'cmp/pz', 'cmp/pl', 'cmp/gt', 'cmp/hi', 'cmp/eq', 'tst', 'nop'}
 TW = {'fcmp/gt', 'fcmp/eq', 'subc', 'dt', 'shll', 'shlr'} | MT - {'nop'}          # write T
 TR = {'movt', 'subc'}                                             # read T
-RW2 = {'fadd', 'fsub', 'fmul', 'fdiv', 'add', 'sub', 'and', 'or', 'xor', 'subc'}   # op a,b: b = b op a
+RW2 = {'fadd', 'fsub', 'fmul', 'fdiv', 'add', 'sub', 'and', 'or', 'xor', 'subc', 'shld', 'shad'}   # op a,b: b = b op a
 def mem(base, disp):
     """memory class of an access through `base`: accesses of different classes never alias (the kernel's contract)"""
     return 'M:%s:%s' % (base, disp) if base == 'r4' else 'M:' + base
