@@ -2238,6 +2238,23 @@ and the Makefile has `GAME_WRAPS += func_00523060 func_0052CF60`.
     (about 70 cycles per batch), with the checks kept after the drop pretest.
   - Bigger: sdviewta dr spends about 70 % of its 3,619 ns/v outside the two kernels (VIF walk, sd_fast's entry and
     sphere test, tag / GIF words, drop pretest, ta_iv_go, the fold join, gs_pvr's fuse_done / bf_join).
+- g32, the per-batch path (PC samples of sdviewta dr on the table path, dc_sd_table as the game runs it; the harness's
+  copies left out): kernels p2_PIv 22 % + ivf_s 14 %, sd_fast 20 % (fcost 470 cycles a batch: entry checks 118,
+  sphere 76, tag / GIF words 60, state 57), dc_vu1n_sd_drop_ta_iv with the fold 12 % (339), dc_sd_table 10 %, the TA
+  stub 12 %.  Of the joined packets ta_iv_go sent 31 % to dc_vu1n_ta_iv: ta_fuse_d's cache missed for 24 % (another
+  gs_pvr_vu_fgen 2.5 %, a room above the cached one 10 %, the chunk's rest under 2 n + 16 entries 12 %), a closed batch
+  3.7 %, the first packet after a begin (tif) 3.5 %.  Changes:
+  - dc_vu1n_sd_drop_ta_iv's callers (sd_prelit, sd_fast) have checked n >= 3, NLOOP n of the tag they wrote and no
+    cached constant under the packet: of sd_drop_iv_ok only rx_on stays (read after their writes); rx_on 0 goes to
+    dc_vu1n_ta_iv (ta_iv_go's answer), so ta_iv_go no longer tests dc_vu1_ta_on, gs_pvr_vu_begin or NLOOP.  fcost of
+    the pretest and ta_iv_go's checks 170 -> 148 cycles.
+  - ta_iv_go: a cache miss with every other test passed goes on as ta_iv_fuse does after its own tests (ta_fuse_d:
+    fuse2, the fold or ta_iv_slow) instead of dc_vu1n_ta_iv from the start (its tests, then ta_iv_fuse's).
+  sdviewta asm ns/v (g30 -> g32): dr 3619 -> 3542, dr_bf 4041 -> 3986, corpus 2098 -> 2051, corpus_nc 2619 -> 2602,
+  corpus_em 2993 -> 2942; hashes unchanged.
+  Not done here: the remaining cache misses still call gs_pvr_vu_fuse2.  Its fast path answers from the gate, the tag,
+  the free chunks (ta_used / ta_nfree / ta_lim) and the chunk's rest >= need; a kernel-side cache holding that rule
+  would need it from gs_pvr.c (one shared inline), not a copy here.
   - Host counts on the records reaching dc_vu1n_sd_drop_ta_iv:
     | corpus | batches | vertices | ADC at vertex 0/1 | ADC at a vertex >= 2 | Q extreme updates |
     |---|---|---|---|---|---|
