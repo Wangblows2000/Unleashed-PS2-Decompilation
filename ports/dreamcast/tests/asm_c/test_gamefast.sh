@@ -106,6 +106,8 @@ neg "sweep castRay backward 4-step object" axs '/GF_PREF(t1 - 64);/,/t1 -= 16;/s
 neg "MOPP ray rescale w lane" ray 's/NF(s1 + 0x1C) = (NF(s1 + 0x1C) - z) \* f4;/NF(s1 + 0x1C) = (NF(s1 + 0x1C) - f1) * f4;/'
 neg "sweep castRay DDA endpoint step direction" axs 's/                e += sa;/                e += 4;/'
 neg "sweep castRay DDA crossed object" axs 's/const uint32_t w = S32(e), id = w >> 16, b = bytes + id;/const uint32_t w = S32(e), id = w \& 0xFFFFu, b = bytes + id;/'
+neg "sweep castRay candidate scan byte 0" axs 's/    uint32_t k = 0x01010101u, m = 0x08080808u;/    uint32_t k = 0x01010101u, m = 0x08080800u;/'
+neg "sweep castRay candidate handle offset" axs 's/            const uint32_t s6 = s6b + ((s0 - bytes) << 4);/            const uint32_t s6 = s6b + ((s0 - bytes) << 2);/'
 neg "sweep castRay DDA axis toggle mask" axs 's/            const uint32_t mask = (1u << (a + 4)) \& 0xFF;/            const uint32_t mask = (1u << (a + 4)) \& 0x3F;/'
 neg "NN rotation arc constant" nnm 's/        float c; { const uint32_t u = 0x403504F3u; memcpy(\&c, \&u, 4); }/        float c; { const uint32_t u = 0x403504F4u; memcpy(\&c, \&u, 4); }/'
 neg "NN scale key end flag" nnm 's/    if (!(t < NF(ch + 8)) \&\& !(S16(ch + 2) \& 0x2000u)) {/    if (!(t < NF(ch + 8))) {/'

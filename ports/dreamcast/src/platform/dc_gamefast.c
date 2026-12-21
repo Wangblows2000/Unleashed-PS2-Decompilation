@@ -1263,6 +1263,14 @@ static inline float gf_sw_call(uint32_t col, uint32_t h, uint32_t ray, uint32_t 
     const uint32_t jt = S32(S32(col) + 0xC);
     return ((gf_fn_f)gf_ic_w(&gf_ic_swc, jt, (uint32_t)((int32_t)h >> 31)))(col, h, ray, a3, 0, 0, 0, 0, f12, f13, f14, f15, f16, f17, f18, f19);
 }
+/* the next byte word at or after s0 (below end) with a byte that may be 0x77: (w + 0x01010101) & 0x08080808, as the
+ * original's scan; its own function so the scan runs in registers */
+static __attribute__((noinline)) uint32_t gf_sw_next(uint32_t s0, const uint32_t end) {
+    uint32_t k = 0x01010101u, m = 0x08080808u;
+    __asm__("" : "+r"(k), "+r"(m));   /* both in registers for the loop (not reloaded from the literal pool per word) */
+    while (s0 < end && !((S32(s0) + k) & m)) s0 += 4;
+    return s0;
+}
 __attribute__((optimize("fp-contract=off")))
 uint32_t __wrap_func_00611EC0(GF_ARGS) {
     const uint32_t sw = a0, in = a1, cstride = a3;
@@ -1319,18 +1327,13 @@ uint32_t __wrap_func_00611EC0(GF_ARGS) {
     /* per-ray fractions */
     const uint32_t fr = gf_sw_alloc(((S32(in + 0x10) << 2) + 0x10) & ~0xFu, &v0);
     for (int32_t r = 0; r < (int32_t)S32(in + 0x10); r++) S32(fr + 4 * r) = 0x3F800000u;
-    /* objects overlapping the from point */
+    /* objects overlapping the from point: every byte word below end with a candidate byte (the original's
+     * three-words-a-step skip reads ahead without a side effect, so it visits the same words in the same order) */
     {
-        uint32_t s0 = bytes, s6 = S32(sw + 0xA0);
+        const uint32_t s6b = S32(sw + 0xA0);
         const uint32_t end = bytes + (S32(sw + 0xA4) & ~3u) + 4;
-        while (s0 < end) {
-            if (!((S32(s0) + 0x01010101u) & 0x08080808u)) {
-                if (!((S32(s0 + 4) + 0x01010101u) & 0x08080808u)) {
-                    if (!((S32(s0 + 8) + 0x01010101u) & 0x08080808u)) { s6 += 192; s0 += 12; }
-                    else { s6 += 128; s0 += 8; }
-                } else { s6 += 64; s0 += 4; }
-                continue;
-            }
+        for (uint32_t s0 = gf_sw_next(bytes, end); s0 < end; s0 = gf_sw_next(s0 + 4, end)) {
+            const uint32_t s6 = s6b + ((s0 - bytes) << 4);
             for (uint32_t j = 0; j < 4; j++) {
                 if (U8M(s0 + j) != 0x77 || (S32(s6 + 0xC + 16 * j) & 1)) continue;
                 uint32_t c = col;
@@ -1340,7 +1343,6 @@ uint32_t __wrap_func_00611EC0(GF_ARGS) {
                     F32M(fr + 4 * r) = o < f ? o : f;
                 }
             }
-            s6 += 64; s0 += 4;
         }
     }
     U8M(bytes) = 0x88;
