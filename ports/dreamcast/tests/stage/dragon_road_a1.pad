@@ -19,6 +19,7 @@
 # All pokes run in one field (between two retro_run calls), so the game sees them atomically at a frame boundary.
 set timeout 3600
 expect_absent "HEAP EXHAUSTED"
+expect_absent "PVR-GUARD:"
 expect_absent "is not IOP memory"
 expect_absent "FATAL out of ANON frames"
 expect_absent "zram: full"

@@ -18,6 +18,7 @@
 # Buttons are Dreamcast names: the game's prompts read "(A) Accept" = DC A (CROSS alias, src/platform/dc_rpc_pad.c).
 set timeout 3600
 expect_absent "HEAP EXHAUSTED"
+expect_absent "PVR-GUARD:"
 expect_absent "is not IOP memory"
 expect_absent "FATAL out of ANON frames"
 expect_absent "zram: full"

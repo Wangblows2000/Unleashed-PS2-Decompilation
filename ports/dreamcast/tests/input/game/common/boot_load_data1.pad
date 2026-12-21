@@ -4,6 +4,7 @@
 # pads that start from a save (docs/STORY_PATH.md).
 set timeout 3600
 expect_absent "HEAP EXHAUSTED"
+expect_absent "PVR-GUARD:"
 expect_absent "is not IOP memory"
 expect_absent "FATAL out of ANON frames"
 expect_absent /^FAULT:/

@@ -79,27 +79,82 @@ static void send_range(int l, uint32_t s, uint32_t e) {
     }
 }
 
+/* ---------------- kick guard ----------------
+ * Every PVR render this backend starts goes through ta_open .. ta_close. The guard checks the kick against what the
+ * hardware needs and reports each violation on serial as a "PVR-GUARD:" line (tests: expect_absent, so a Flycast run
+ * that would hang or corrupt a console fails):
+ *  - bad target: a render-to-texture kick without a buffer, with a zero size or a stride below the width / not a
+ *    multiple of 4 px. KOS pvr_scene_begin_rtt refuses those WITHOUT starting a scene (the previous scene's list state
+ *    stays and the data would go to a closed scene); the scene is not kicked (ta_open returns 0, nothing sent);
+ *  - render timeout: pvr_wait_ready gave up (100 ms) - the PVR did not finish / start the previous render;
+ *  - YUV overlap: a render started while the movie YUV converter was converting a frame. STARTRENDER resets the
+ *    converter on hardware (Flycast models it since 2026-02, 805d014b5): the rest of the frame lands from the texture
+ *    base again. ta_yuv_begin / ta_yuv_end keep the PVR idle around every conversion; the movie player reports a
+ *    frame the converter did not complete (ta_yuv_end(0)) and a kick from another thread while a conversion runs is
+ *    held back until it ends.
+ * Lines: the first 8 of each kind, then every 64th (counts in the line). */
+static uint32_t g_bad, g_tmo, g_yuv, g_hold;
+static void guard_line(uint32_t n, const char *what, uint32_t a, uint32_t b, uint32_t c) {
+    if (n <= 8 || !(n & 63)) printf("PVR-GUARD: %s #%lu (%lu %lu %lu)\n", what, (unsigned long)n, (unsigned long)a, (unsigned long)b, (unsigned long)c);
+}
+volatile int ta_yuv_busy;                   /* a movie frame is being converted (ta_yuv_begin .. ta_yuv_end) */
+static kthread_t *volatile yuv_thd;
+static int wait_ready(void) {               /* pvr_wait_ready with the timeout reported */
+    if (pvr_wait_ready() >= 0) return 0;
+    guard_line(++g_tmo, "render timeout", ta_last.lbytes[0], ta_last.lbytes[1], ta_last.lbytes[2]);
+    return -1;
+}
+/* Before the movie player feeds the YUV converter: no render may start until ta_yuv_end. Renders start in the PVR
+ * interrupt once a scene's lists are in (ta_busy) and the previous render is done / flipped; so the last kicked scene
+ * must have started (pvr_wait_ready) and finished (pvr_wait_render_done). With a scene open here (list streaming:
+ * its lists are not complete, its render cannot start before ta_close) only the earlier render is waited for. Kicks
+ * from other threads wait in ta_open until ta_yuv_end. */
+void ta_yuv_begin(void) {
+    yuv_thd = thd_get_current();
+    ta_yuv_busy = 1;
+    if (!ta_is_open) wait_ready();
+    pvr_wait_render_done();
+}
+void ta_yuv_end(int complete) {
+    ta_yuv_busy = 0; yuv_thd = NULL;
+    if (!complete) guard_line(++g_yuv, "YUV frame cut by a render start", 0, 0, 0);
+}
+
 static uint64_t open_t0, open_t1;
 static uint32_t open_b0;
-void ta_open(pvr_ptr_t rtt, uint32_t rw, uint32_t rh, uint32_t stride) {
+static uint32_t tmo, last_rtt, lw, lh, ls;  /* hang report: the scene whose render is awaited */
+/* 1: scene open (send its lists, then ta_close); 0: not kicked (bad target, reported): send nothing. */
+int ta_open(pvr_ptr_t rtt, uint32_t rw, uint32_t rh, uint32_t stride) {
+    if (rtt ? (rw == 0 || rh == 0 || stride < rw || (stride & 3)) : (rw | rh | stride) != 0) {
+        guard_line(++g_bad, "bad target", rw, rh, stride);
+        return 0;
+    }
+    while (ta_yuv_busy && yuv_thd != thd_get_current()) {   /* a conversion runs on another thread */
+        if (!g_hold++) printf("PVR-NOTE: kick held while a YUV conversion runs (another thread)\n");
+        thd_pass();
+    }
     open_t0 = DC_STAT_NS(); open_b0 = ta_cur.bytes;
     DC_CRUMB(CR_TA, 0xA, (uint32_t)(uintptr_t)rtt);
-    static uint32_t tmo, last_rtt, lw, lh, ls;  /* hang report: the scene whose render is awaited */
-    if (pvr_wait_ready() < 0) {             /* previous scene's TA data handed to the renderer; < 0: render timed out */
+    if (wait_ready() < 0) {                 /* previous scene's TA data handed to the renderer; < 0: render timed out */
         extern void dc_hw_report(const char *const *l, int n) __attribute__((weak));
         if (++tmo == 20 && dc_hw_report) {  /* PVR hung (hardware rejects something Flycast accepts): report on screen */
             static char b[4][48]; const char *l[4] = { b[0], b[1], b[2], b[3] };
             snprintf(b[0], 48, "PVR HANG: 20 render timeouts");
             snprintf(b[1], 48, "ISTNRM %08lx ISTERR %08lx", (unsigned long)*(volatile uint32_t *)0xA05F6900u, (unsigned long)*(volatile uint32_t *)0xA05F6908u);
-            snprintf(b[2], 48, "rtt %lu %lux%lu stride %lu", (unsigned long)last_rtt, (unsigned long)lw, (unsigned long)lh, (unsigned long)ls);
+            if (last_rtt) snprintf(b[2], 48, "awaited: rtt %lux%lu stride %lu", (unsigned long)lw, (unsigned long)lh, (unsigned long)ls);
+            else snprintf(b[2], 48, "awaited: framebuffer scene");
             snprintf(b[3], 48, "TA B op %lu pt %lu tr %lu", (unsigned long)ta_last.lbytes[0], (unsigned long)ta_last.lbytes[1], (unsigned long)ta_last.lbytes[2]);
             dc_hw_report(l, 4);
         }
     }
     last_rtt = rtt != 0; lw = rw; lh = rh; ls = stride;
     open_t1 = DC_STAT_NS();
-    if (rtt) pvr_scene_begin_rtt(rtt, rw, rh, stride); else pvr_scene_begin();
+    if (rtt ? pvr_scene_begin_rtt(rtt, rw, rh, stride) < 0 : (pvr_scene_begin(), 0)) {   /* (checked above: not reached) */
+        guard_line(++g_bad, "bad target (KOS refused)", rw, rh, stride);
+        return 0;
+    }
     ta_is_open = 1;
+    return 1;
 }
 uint32_t ta_send_list(int l, const ta_seg_t *seg, int nseg, int keep_open) {
     uint64_t t0 = DC_STAT_NS();
@@ -127,12 +182,16 @@ void ta_close(void) {
     { dc_dma_ticket t = dc_dma_last(DC_DMA_PVR); if (t) dc_dma_wait(DC_DMA_PVR, t); }   /* texture uploads of this scene */
     pvr_scene_finish();
     ta_is_open = 0;
+    if (ta_cur.bytes == open_b0) {          /* nothing but KOS's blank list headers: measured, not an error */
+        static uint32_t ne;
+        if (++ne <= 4 || !(ne & 255)) printf("PVR-NOTE: empty scene kicked #%lu (rtt %lu)\n", (unsigned long)ne, (unsigned long)last_rtt);
+    }
     uint64_t t2 = DC_STAT_NS();
     ta_cur.wait_ns += open_t1 - open_t0; ta_cur.submit_ns += t2 - open_t1; ta_cur.scene_ns += t2 - open_t0; ta_cur.scenes++;
     if (ta_cur.bytes - open_b0 > ta_cur.scene_peak) ta_cur.scene_peak = ta_cur.bytes - open_b0;
 }
 void ta_scene(pvr_ptr_t rtt, uint32_t rw, uint32_t rh, uint32_t stride, const ta_seg_t *seg, int nseg) {
-    ta_open(rtt, rw, rh, stride);
+    if (!ta_open(rtt, rw, rh, stride)) return;   /* not kicked (guard line printed) */
     for (int l = 0; l < TA_NLISTS; l++) ta_send_list(l, seg, nseg, 0);
     ta_close();
 }

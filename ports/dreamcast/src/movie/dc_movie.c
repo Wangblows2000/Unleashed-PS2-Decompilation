@@ -11,6 +11,11 @@
 #include "../mem/dc_pvrmem.h"   /* DC_PVRMEM_FITS: the largest VRAM hole */
 
 #define MB_BYTES 384u
+/* PVR kick guard (src/pvr/pvr_ta.c): the PVR idle around each converted frame. Weak: tests/movie links no backend. */
+extern void ta_yuv_begin(void) __attribute__((weak));
+extern void ta_yuv_end(int complete) __attribute__((weak));
+static int yuv_open;   /* a frame's conversion is running (ta_yuv_begin done, ta_yuv_end due) */
+static void yuv_close(int complete) { if (yuv_open) { yuv_open = 0; if (ta_yuv_end) ta_yuv_end(complete); } }
 static inline uint64_t now_us(void) { return timer_us_gettime64(); }
 
 /* ---------------- sizes / setup ---------------- */
@@ -83,6 +88,9 @@ static void row_cb(void *ctx, const m1v_dec *d, const m1v_frame *f, int row) {
     uint8_t *rb;
     (void)d;
     if (row == 0) {
+        /* No render may start while the converter works: STARTRENDER resets it (hardware; Flycast 805d014b5), the
+         * rest of the frame then lands from the texture base (picture jumps / flicker, PVR-GUARD "YUV frame cut") */
+        if (!yuv_open && ta_yuv_begin) { ta_yuv_begin(); yuv_open = 1; }
         DC_CRUMB(CR_MOVIE, 0xF0000000u | m->st_.yuv_rows, (uint32_t)(uintptr_t)m->tex[m->back]);
         PVR_SET(PVR_YUV_CFG, (uint32_t)((m->mbh - 1) << 8) | (uint32_t)(m->texw / 16 - 1));   /* 4:2:0 input, one texture */
         PVR_SET(PVR_YUV_ADDR, (uint32_t)(uintptr_t)m->tex[m->back] & 0x00FFFFFFu);
@@ -131,6 +139,7 @@ static void yuv_finish(dcmv *m) {
         for (k = 0; k < 2; k++) if (m->rowt[k]) { dc_dma_wait(DC_DMA_PVR, m->rowt[k]); m->rowt[k] = 0; }
     }
     m->st_.fifo_wait_us += now_us() - t0;
+    yuv_close(tries == 0);   /* tries > 0: the first pass came out short (a render start reset the converter) */
     m->front = m->back; m->back ^= 1;
     m->have_frame = 1; m->new_frame = 1;
 }
@@ -258,6 +267,10 @@ static int decode_one(dcmv *m, int emit, uint64_t clk) {
     r = m1v_decode(&m->dec, m->vbuf + m->vrd, len, emit);
     m->vrd += len;
     if (r == 1 && emit) yuv_finish(m);
+    else if (yuv_open) {   /* rows sent but no complete picture (stream error): rows drained, the PVR released */
+        for (int k = 0; k < 2; k++) if (m->rowt[k]) { dc_dma_wait(DC_DMA_PVR, m->rowt[k]); m->rowt[k] = 0; }
+        yuv_close(1);
+    }
     dt = now_us() - t0;
     if (r < 0) { m->state = DCMV_ERROR; return -1; }
     if (r == 0) {
@@ -340,6 +353,7 @@ void dcmv_bench(dcmv *m, const uint8_t *p, size_t n, int emit, dcmv_bench_t *r) 
         t0 = now_us();
         k = m1v_decode(&m->dec, p + pos, nx - pos, emit);
         if (k == 1 && emit) yuv_finish(m);
+        else yuv_close(1);
         dt = now_us() - t0;
         if (k == 1) {
             r->frames++; r->us += dt;
