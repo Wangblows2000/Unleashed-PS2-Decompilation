@@ -13,6 +13,15 @@ serial lines inside the stage window.
 
 Classes: PASS, FAULT (symbolized), softlock, black screen, wrong behaviour (versus the original).
 
+Blind play: long play segments use `press_until ... soft` (tools/input: a timeout is logged, the script goes on), so a
+pad survives stage sections, results and saves. Legs start from VMU saves (`--system` = a copy of a run's card,
+common/boot_load_data1.pad) so they run in parallel on the Deck. Deck runs use a private harness copy
+(build-story/input/, FLYCAST_INPUT_FE=<tree>/build-story/input/flycast-headless-input) so the tree's shared
+build-input frontend is never rebuilt under other agents' runs.
+
+Story structure seen so far: stg011 (Windmill Isle, stage id 6) is played as consecutive sections; each clear plays
+the result (S_RESULT voice, JINGLE/CLEAR.ADX), autosaves (MAutoSave 19) and loads the next section of the same stage.
+
 ## Results
 
 | step | pad | build | result | notes |
