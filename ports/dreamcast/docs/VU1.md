@@ -1901,18 +1901,28 @@ and the Makefile has `GAME_WRAPS += func_00523060 func_0052CF60`.
 - Registry: the draw leaves 0x523060 / 0x52CF60 register the packet they REF (vertex list {flags, qwc, packet}). Parse
   once = sd_match_c per batch without the VIF state: STCYCL 4/4, V4-32 2, STCYCL 3/1, V3-32 n, colour / normals, uv,
   NOP*, MSCNT; the game's packets address TOP absolutely (0x200 / 0x000 alternately), so the batch's TOP is kept.
-  16 bytes per batch (offset, n, format, NOP counts, TOP, sphere on a 16-bit grid), 32 bytes per packet; 32 KiB in
-  all (128 packets in 16 sets x 8 ways, 1,792 batches). The dr corpus is 285 packets / 7,783 batches (124 KiB if all
-  were held): the registry holds about a quarter of that corpus; DR's per-frame set is read from the `nnmesh:` line
-  (refused / evicted) of a PROF run.
+  16 bytes per batch (offset, n, format, NOP counts, TOP, sphere on a 16-bit grid), 32 bytes + a 4-byte key per
+  packet; 70 KiB BSS in all (256 packets in 32 sets x 8 ways, 3,584 batches, 512 refused packets). Sized from the
+  `nnmesh:` lines of b196p / rn1: DR's working set ~180 packets / ~4,100 batches (the first size, 128 / 1,792, served
+  41 % of DR's mesh draws); night 0x3C 123 packets / 811 batches refused 16 k registrations for want of a way. Memory:
+  the ANON pool is the KOS heap left after the fixed reserve (64 KiB grain), so the +32 KiB cost one ANON frame
+  (175 -> 174) and raised the KOS low-water (103 -> 136 KiB, rn3 DR).
 - Lifetime: (1) hook D `dc_nnmesh_freed(lo, hi)` beside dc_csdmemo_freed on every game heap free and layout switch
   drops the packets in the range (page filter: one test per free otherwise); (2) a 32-word sampled signature + size
-  at every registration and lookup; (3) LRU with compaction; a packet used within the last 512 registrations is
-  never evicted, so a working set larger than the pool refuses the newcomers (they run through dc_vu1_vif1_run and
-  are not parsed again for 512 registrations) instead of thrashing.
+  at every lookup (a registration of a known packet is the probe and the stamp); (3) LRU with compaction; a packet
+  used within the last 512 registrations is never evicted, so a working set larger than the pool refuses the
+  newcomers instead of thrashing. A refused packet is remembered with its batch count (512 entries) and parsed again
+  only when a way and pool room can be had (b196p: 30,213 refusals each paid a full parse, nm_parse 5 ms/frame);
+  (4) draw frequency: registrations counted per packet, halved every 512; a refused packet drawn more than twice as
+  often as a table packet takes its place. Probes compare a set's 8 keys (one 32-byte line) without a branch per way;
+  a lookup miss (most VIF1 packets) and a known-packet registration are leaf functions; a 2,048-bit address filter
+  (set on insertion, rebuilt from the keys every 512 registrations) turns most misses away before the probe; compaction sorts the live
+  entries by pool index (Shell sort) instead of a table scan per block.
 - Run (hook A, dc_ps2hw.c vif1_packet): `dc_nnmesh_run` has dc_vu1_vif1_run's contract and hands the packet's table to
   `dc_sd_table` (hook B, dc_vu1.c): one loop over the 16-byte entries beside sd_try, filling sd_m_t once per batch and
-  calling its second half `sd_take`. Checked once per packet: natives on, MODE; when TPC's program changes: its
+  calling sd_run. One conditional branch per batch before the handler (flycast: a block per branch): the stream
+  lengths from n and fmt by a table, the checks below as one word, the sphere radius without a branch, a program
+  change on the rare path (12 -> 7 blocks per batch). Checked once per packet: natives on, MODE; when TPC's program changes: its
   handler and first run; per batch: TOP == the batch's, TOP range / cached constants, write mask. Taken: the loop's
   bookkeeping (counters summed, the tail peek only where the loop takes over: between two table batches the next code
   is a STCYCL 4/4). Not attempted: the batch's codes through dc_vu1_vif1_run. Declined by the handler: tail synced,
@@ -1927,7 +1937,7 @@ and the Makefile has `GAME_WRAPS += func_00523060 func_0052CF60`.
   vs sdcmp with every mesh packet through dc_nnmesh_run on the 7 corpora: record files byte-equal (GIF, registers,
   memory, counters; TA pool + call sequence default / -w / -r; -o by the record comparator), GIF streams, -P, VIF
   counters; once with a registry holding the whole corpus (dr: 15,566 of 15,566 batches from the table) and once at
-  32 KiB (LRU and refusals live). corpus_turn: 2,274 of 2,312 all-behind batches decided by the sphere. SH-4 (flycast sdviewta, game FPSCR): output
+  the game's sizes (LRU and refusals live; dr 8,797 of 15,566). corpus_turn: 2,274 of 2,312 all-behind batches decided by the sphere. SH-4 (flycast sdviewta, game FPSCR): output
   hash dr d6959ea7 and corpus_turn fd245584 = the tree before, asm == C, sd-off 0 (the declined path). 10 negative
   controls. Not seen by the corpora (kept, unverified): a batch whose TOP differs from TOPS, NOPs before the MSCNT.
 - Measured (flycast sdviewta, game FPSCR, same sources and flags with / without the registered path, SDCHK off, ns
@@ -1940,6 +1950,11 @@ and the Makefile has `GAME_WRAPS += func_00523060 func_0052CF60`.
   per batch: slower than the assembly matcher it replaced. dr has no all-behind batch, so its gain is the skipped code
   walk and match alone; corpus_turn adds the sphere. One run each (the "without" numbers repeated exactly in two runs).
   The harness registers all four streams of every kick; the game registers the mesh packet only.
+- In game (Deck, PROF=1, dr_xl.pad, late windows): b196p registry 11.4 ms/frame (nm_parse 5.6, dc_sd_table 3.5,
+  register 2.3), 9 % of VIF1 packets from the table. rn1 (refusal memory): parse + register + signature + lookup
+  9.2 -> 1.5 ms/frame, 164.5 -> 159.9 ms/update. rn3 (sizes, probes): 92 % of mesh draws from the table (187 of 203
+  registrations per update, 3,300 table batches), nm_parse 0; sd_try + dc_vu1_vif1_run + dc_sd_match_p -5.4 ms/frame,
+  dc_sd_table +3.4 (1.9 us per batch); DR ran to the pad's end (no FAULT).
 - meshview_0d does not apply: it links neither dc_sd.c nor the SD handlers this path calls. The real gs_pvr.c is
   reached only in a game build.
 
