@@ -718,6 +718,7 @@ extern __typeof__(gs_pvr_vu_fuse_done) gs_pvr_vu_fuse_done __attribute__((weak))
 extern __typeof__(gs_pvr_vu_fuse2) gs_pvr_vu_fuse2 __attribute__((weak));
 extern __typeof__(gs_pvr_vu_skip) gs_pvr_vu_skip __attribute__((weak));
 extern __typeof__(gs_pvr_vu_fgen) gs_pvr_vu_fgen __attribute__((weak));
+extern __typeof__(gs_pvr_vu_froom) gs_pvr_vu_froom __attribute__((weak));   /* (read where gs_pvr_vu_fgen is) */
 /* the same join for a packet with ADC vertices (k: the scan but ndraw; gs_pvr_vu_fuse passed): fuse / fuse_done are
  * next for a packet of n vertices whose list header is in and whose chunk has room for n entries (next would neither
  * call list_ready nor grow; k->d is where the entries go and k->dend the chunk's end as begin / next / grow left it),
@@ -790,7 +791,7 @@ AI int ta_iv_fuse_fold(dc_vu1_ta_t *k, const uint32_t *tag, const uint32_t *iv, 
  * when the chunk itself has the room fuse2 asks of the lists (max(need, 2 n) + 16 entries, not above the last
  * answered one: the other lists' room is as it was, this list's is the chunk's): d = k->d.  fuse2's commit of the
  * batch's entries then waits for the next call, grow or end (all commit from k->d). */
-dc_vu1n_fzc_t dc_vu1n_fzc = { ~0u, 0, 0, 0, 0, 0 };    /* (dc_vu1.h dc_vu1n_fzc_miss) */
+dc_vu1n_fzc_t dc_vu1n_fzc = { ~0u, 0, 0, 0, 0, 0, 0 };    /* (dc_vu1.h dc_vu1n_fzc_miss) */
 #define fzc dc_vu1n_fzc
 AI uint32_t ta_fuse_miss(const uint32_t *tag, const dc_vu1_ta_t *k, const uint32_t n) {   /* 0: the answer is k->d */
     return dc_vu1n_fzc_miss(tag, k, n, gs_pvr_vu_fgen);
@@ -800,7 +801,7 @@ AI uint32_t *ta_fuse_d(const uint32_t *tag, dc_vu1_ta_t *k, const uint32_t n, co
     const uint32_t room = 2 * n + 16, t0 = tag[0] & ~0x7FFFu;
     if (__builtin_expect(!ta_fuse_miss(tag, k, n), 1)) return k->d;
     uint32_t *const d = gs_pvr_vu_fuse2(tag, k, need);
-    if (d) { fzc.gen = gs_pvr_vu_fgen; fzc.t0 = t0; fzc.t1 = tag[1]; fzc.t2 = tag[2]; fzc.t3 = tag[3]; fzc.room = room; }
+    if (d) { fzc.gen = gs_pvr_vu_fgen; fzc.t0 = t0; fzc.t1 = tag[1]; fzc.t2 = tag[2]; fzc.t3 = tag[3]; fzc.room = room; fzc.froom = gs_pvr_vu_froom; }
     return d;
 }
 static __attribute__((noinline)) int ta_iv_slow(const uint32_t *tag, const uint32_t *iv, const uint32_t n);
