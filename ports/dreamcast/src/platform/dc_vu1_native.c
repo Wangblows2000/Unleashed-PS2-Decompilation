@@ -929,6 +929,7 @@ static void ta_drop(const uint32_t *tag, const uint32_t *r2, const uint32_t n) {
 #ifdef DC_VU1N_TA_CAP
 void dc_vu1n_ta_drop_test(const uint32_t *tag, const uint32_t *r2, uint32_t n) { ta_drop(tag, r2, n); }
 #endif
+void dc_vu1n_ta_drop(const uint32_t *tag, const uint32_t *r2, uint32_t n) { ta_drop(tag, r2, n); }   /* dc_vu1.h */
 AI void ta_drop_gif(const uint32_t *tag, const dc_vq_t *o0, const uint32_t n) {   /* the same from the packet's GIF words */
     uint32_t r2[16] __attribute__((aligned(8)));
     for (int j = 0; j < 2; j++) {

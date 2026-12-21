@@ -138,6 +138,9 @@ int dc_vu1n_sd_nc(dc_vu1_t *v, const struct dc_sd_batch *b, int itof, int vif);
 int dc_vu1n_ta_iv(dc_vu1_t *v, uint32_t tagqw, const uint32_t *iv, uint32_t n);
 int dc_vu1n_ta_iv_on(void);                                   /* the direct TA path is on (dc_vu1n_ta_iv may take) */
 int dc_vu1n_sd_drop_ta_iv(dc_vu1_t *v, uint32_t top, const uint32_t *iv, uint32_t n);
+/* dc_vu1n_ta_drop: the packet with this tag (NLOOP n, at TOP+112) is not drawn, as a culled one: r2 = the records of
+ * its last two vertices (the open strip batch's history and gs_pvr's GS registers); the direct TA path on */
+void dc_vu1n_ta_drop(const uint32_t *tag, const uint32_t *r2, uint32_t n);
 static inline void dc_vu1_iv_gif(dc_vq_t *g, const uint32_t *e, const uint32_t l3) {   /* one vertex; l3: ST lane 3 */
     const uint32_t c = e[DC_IV_C];
     g[0].u[0] = e[DC_IV_S]; g[0].u[1] = e[DC_IV_T]; g[0].u[2] = e[DC_IV_Q]; g[0].u[3] = l3;

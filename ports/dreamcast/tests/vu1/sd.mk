@@ -99,6 +99,13 @@ $(SV)/native.o: $(VU1_SRC)/dc_vu1_native.c $(SDDEP)
 $(SV)/native2.o: $(VU1_SRC)/dc_vu1_native2.c $(SDDEP)
 	@mkdir -p $(SV)
 	kos-cc $(SVCFL) -ffp-contract=off -c $< -o $@
+# the screen-size cull's skip state against the kernels' (dc_vu1_native2.c DC_NC_SKIPCHK: no cull; "SDVIEW: skip
+# check"): make -f tests/vu1/sd.mk build-vu1/sh4/sdviewchk_corpus_nc.elf
+$(SV)/native2_chk.o: $(VU1_SRC)/dc_vu1_native2.c $(SDDEP)
+	@mkdir -p $(SV)
+	kos-cc $(SVCFL) -ffp-contract=off -DDC_NC_SKIPCHK -c $< -o $@
+$(B)/sh4/sdviewchk_%.elf: $(SV)/sdview_ta.o $(SV)/ta_stub.o $(SV)/vmc.o $(SV)/dc_vu1.o $(SV)/native.o $(SV)/native2_chk.o $(SV)/native_sh4.o $(SV)/sd.o $(SV)/sd_sh4.o $(SV)/c_%.o $(SVGEN)
+	kos-cc -o $@ $^ -lm
 $(SV)/native_sh4.o: $(VU1_SRC)/dc_vu1_native_sh4.c
 	@mkdir -p $(SV)
 	kos-cc $(SVCFL) -c $< -o $@
