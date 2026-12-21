@@ -1957,9 +1957,13 @@ def main(roots):
     os.environ['MIPS2C_DEVIRT'] = DEVIRT
     print(f'devirt: {dv.count(chr(10))} vtable call sites with a predicted target')
     # inline candidates (B56-L, argmask `I` lines: tiny leaves / tail-call thunks, mips2c.inline_core) whose linked code
-    # is the translation of those very words: a bin2asm unit or a decomp asm unit (not decomp C/C++, asm_c, an SDK
-    # alias, overlay code, a PTMF helper, an xargs.h GCC-ABI entry, or a function the link wraps: Makefile GAME_WRAPS /
-    # WATCH_WRAPS, any build variant). mips2c replaces direct calls to them by their core (+ the call to the target)
+    # is the translation of those very words (a bin2asm unit or a decomp asm unit) or a matched decomp C/C++ unit of
+    # the decomp tree (ws-cg 2026-12-21: MWCC compiles that source to exactly these words, so the core IS its original
+    # behaviour; 11.9k call sites in translated code, b196 DR). Not: asm_c or any other port-side source, a family
+    # instance, an SDK alias, overlay code, a PTMF helper, an xargs.h GCC-ABI entry, or a function the link wraps
+    # (Makefile GAME_WRAPS / WATCH_WRAPS, any build variant). mips2c replaces direct calls to them by their core (+ the
+    # call to the target) where the core reads only registers of the callee's mask row (mips2c.inline_row_ok: a
+    # native callee's row is its ARGMASK_FIXED prototype)
     wraps = set()
     for l in open(os.path.join(PORT, 'Makefile'), errors='replace'):
         if re.match(r'\s*(GAME_WRAPS|WATCH_WRAPS)\s*[+:]?=', l):
@@ -1973,7 +1977,8 @@ def main(roots):
         a2 = int(a2, 16)
         if a2 in sdk or ovl_code(a2) or a2 in wraps or a2 in (0x0053A030, 0x0053A070) or f'func_{a2:08X}' in XARGS_NAMES: continue
         ss = srcs_for(a2)
-        if not ss or not (ss[0][0].startswith(os.path.join(OUT, 'bin2asm')) or unit_class(ss[0][0])[0]): continue
+        if not ss or not (ss[0][0].startswith(os.path.join(OUT, 'bin2asm')) or unit_class(ss[0][0])[0]
+                          or (ss[0][0].startswith(SRC + os.sep) and ss[0][1] is None and '/families/' not in ss[0][0])): continue
         il.append(f'func_{a2:08X}\t{"-" if g2 == "-" else "func_" + g2}\t{core}\n')
     il = ''.join(il)
     if not os.path.exists(INLINE) or open(INLINE).read() != il: open(INLINE, 'w').write(il)
