@@ -264,6 +264,25 @@ static void draw_scene(int frame) {
     giftag(2, 0, 1, prim(P_SPRITE, 0, 1, 0, 0), 0, 3, 0x521);
     v_rgba(0, 128, 0, 128); v_st(0, 0, 1.0f); v_xyz(x + 120, y + 6, (uint32_t)(1000 + 8e6f * 2.06f));
     v_rgba(0, 128, 0, 128); v_st(1, 1, 1.0f); v_xyz(x + 150, y + 22, (uint32_t)(1000 + 8e6f * 2.06f));
+    /* (1,2) bottom: GS depth state, opaque TR sprites (ABE, alpha 0x80) so both lists keep GS order.
+     * Left (the DR HUD case): a blue sprite, ZTST ALWAYS + depth write, at Z 0xFFFFFFFF: the GS stores it clamped to
+     * the Z24 maximum 0xFFFFFF; then a green 2D STQ sprite (Q 1) at Z 0xFFFFFF, GEQUAL: equal, the GS draws it.
+     * Right: a red sprite with TEST.ZTE 0 (the GS neither tests nor writes Z) at Z 0xFFFFFF, then a green sprite
+     * at the Z of Q 0.5, GEQUAL: the Z buffer still holds the clear, the GS draws it. */
+    cell_xy(1, 2, &x, &y);
+    ad_begin(); ad(TEST_1, test(0, 0, 0, ZT_ALWAYS)); ad_end();
+    giftag(1, 0, 1, prim(P_SPRITE, 0, 0, 1, 0), 0, 4, 0x5151);
+    v_rgba(0, 0, 255, 128); v_xyz(x + 4, y + 92, 0xFFFFFFFFu); v_rgba(0, 0, 255, 128); v_xyz(x + 76, y + 144, 0xFFFFFFFFu);
+    ad_begin(); ad(TEST_1, test(0, 0, 0, ZT_GEQUAL)); ad(TEX0_1, tex0(T_CHECK, 1, 0, 6, 6, 1, 0, 0, 0)); ad_end();
+    giftag(2, 0, 1, prim(P_SPRITE, 0, 1, 1, 0), 0, 3, 0x521);
+    v_rgba(0, 128, 0, 128); v_st(0, 0, 1.0f); v_xyz(x + 14, y + 100, 0xFFFFFFu);
+    v_rgba(0, 128, 0, 128); v_st(1, 1, 1.0f); v_xyz(x + 66, y + 136, 0xFFFFFFu);
+    ad_begin(); ad(TEST_1, test(0, 0, 0, ZT_ALWAYS) & ~(1ull << 16)); ad_end();   /* ZTE 0 */
+    giftag(1, 0, 1, prim(P_SPRITE, 0, 0, 1, 0), 0, 4, 0x5151);
+    v_rgba(255, 0, 0, 128); v_xyz(x + 84, y + 92, 0xFFFFFFu); v_rgba(255, 0, 0, 128); v_xyz(x + 156, y + 144, 0xFFFFFFu);
+    ad_begin(); ad(TEST_1, test(0, 0, 0, ZT_GEQUAL)); ad_end();
+    giftag(1, 0, 1, prim(P_SPRITE, 0, 0, 1, 0), 0, 4, 0x5151);
+    v_rgba(0, 255, 0, 128); v_xyz(x + 94, y + 100, (uint32_t)(1000 + 8e6f * 0.5f)); v_rgba(0, 255, 0, 128); v_xyz(x + 146, y + 136, (uint32_t)(1000 + 8e6f * 0.5f));
     ad_begin(); ad(TEST_1, test(0, 0, 0, ZT_ALWAYS)); ad_end();
     flush();
     (void)frame;
