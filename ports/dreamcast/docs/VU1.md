@@ -2216,19 +2216,34 @@ and the Makefile has `GAME_WRAPS += func_00523060 func_0052CF60`.
   mutant is in dc_sd.c (hook C decodes), the end-count mutant drops the count with `nc = nt`.
 - dc_vu1_vif1_run's taken stream-direct batch updates CL / WL and the counters for shape S or P without a branch
   (nz bit 31 selects 4/4 or 3/1): the post-batch path to the loop head 57 -> 54 cycles, one block fewer.
-- Next (not started in code): a prelit fused kernel for sd_fast's compact path (c7a466da / d8dd38e2), the prelit
-  counterpart of dc_sd_ncf_PI.  Today per packet: dc_sd_p2_PIv (fcost 115 entry + 100 per vertex + 87 exit) writes the
-  compact records, then dc_vu1n_sd_drop_ta_iv's fold path runs vu1n_ta_ivf_s over them (48 entry + ~66 per vertex,
-  its own block per entry) into the TA chunk.  Fused, the records' 8 loads per vertex, ivf_s's loop / block and its
-  entry / exit go; the conversion math stays.  Estimate ~16 cycles per vertex (~10 % of the two passes) plus ~100 per
-  packet.  Constraints found: p2's loop holds r1-r14 and both FP banks (header of tests/vu1/sd_sh4.s), ivf_s's holds
-  r0-r14 and fr0-fr15 with 12 float constants, so the fused loop reloads the TA constants from a block each vertex
-  (FMOV @(R0,Rn)); the loop body is past BF/BT reach (320 B), so the back edge stays BT + BRA.  Exactness needs the
-  records anyway for: the drop pretest (sd_drop_iv_xy: vertices 0-2), sd_drop_iv_rest (all), ADC strip runs
-  (ta_runs) and fb_keep_iv (last two) -> keep writing the records (stores are cheap) and write the entries at
-  ta_fuse_d's d in the same loop; commit (fuse_done, bf_join, k, keep) only when no vertex is ADC and the drop
-  pretest fails, else the record path from the drop test on (entries past k->d are uncommitted scratch).  Gate:
-  a kdiff_pf.c (entries + scan + records against p2_PIv then ivf_s on random batches), then sdviewta / meshview.
+- Tried and dropped (g31, reverted): a fused prelit kernel for sd_fast's compact path (dc_sd_p2_PIv / Pv with
+  vu1n_ta_ivf_s's entry and scan in the same loop).  Built exact.  Its parts:
+  - glue: dc_vu1n_pf_set ran ta_iv_go's checks before the pass, and a copy of k's words per dc_vu1n_fb_gen took the
+    scan; after the drop pretest, the join was ta_fold_join;
+  - kernel: PFC in the XF bank after T(k), with the Q extremes and the A minimum branch-free;
+  - rare cases: one branch out of line; at the first ADC vertex i >= 2 the kernel answered as ivf_s and went on in
+    p2's plain loop;
+  - test: tests/vu1/kdiff_pf.c, the 3995 joined batches equal.
+  It loses per vertex.  p2 holds r1-r14 and both FP banks, and X(k+1) overwrites the whole XF bank, so the entry
+  segment reloads every constant (5 FP pairs, 5 integers), the record's words and the scan state (in the frame) per
+  vertex: about 120 instructions against ivf_s's 75.
+  - Loop region: 277 instructions in 152 issue slots, against p2's 82 and ivf_s's ~40 (which keeps its constants in
+    registers; the flycast block penalty shared is only 15).
+  - kdiff_pf, PIv: ns/vertex 881 (the two calls) -> 928, per call 1349 -> 961.  At DR's 5.5 vertices per batch that
+    is about -130 ns per batch.
+  - The step-1 glue (pf_set call, checks moved before the pass) alone cost +566 ns per batch: sdviewta dr 3619 ->
+    3722 asm ns/v, dr_bf 4041 -> 4292.
+  Not worth more on this cost model.
+  - What could still pay: one function that runs p2's loop then ivf_s's loop, sharing one prologue / epilogue
+    (about 70 cycles per batch), with the checks kept after the drop pretest.
+  - Bigger: sdviewta dr spends about 70 % of its 3,619 ns/v outside the two kernels (VIF walk, sd_fast's entry and
+    sphere test, tag / GIF words, drop pretest, ta_iv_go, the fold join, gs_pvr's fuse_done / bf_join).
+  - Host counts on the records reaching dc_vu1n_sd_drop_ta_iv:
+    | corpus | batches | vertices | ADC at vertex 0/1 | ADC at a vertex >= 2 | Q extreme updates |
+    |---|---|---|---|---|---|
+    | dr | 15,566 | 85,204 | 0 | 0 | 57 % of vertices |
+    | dr_bf | 15,566 | 85,204 | 65 % of batches | 54 % of batches | 57 % of vertices |
+    | corpus | 2,572 | 51,562 | 0 | 0 | 40 % of vertices |
 - sd_c7a466da / sd_d8dd38e2 (dc_sd.c sd_prelit inlined; b196p late DR 2.1 %): sd_fast, the compact path alone (no
   guess, direct TA on, strip NLOOP n >= 3, no cached constant under the packet, VF16's guard-band words equal to the
   last batch's that passed gb_ok in K[29 31 33]); every check accumulated without a branch (an asm barrier per term:
