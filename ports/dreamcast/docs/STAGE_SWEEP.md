@@ -61,6 +61,10 @@ python3 tests/stage/sweep_table.py build-sweep/runs    # the table below
   func_000EBA90+0x9C tea 8 (func_00115810 set t->a = 0 for a < 0x20 entry, then a null record table is read): same
   class, skipped. stg112 0x31 (empty set) is run last in its chain.
 
+- b199p (tex-b57 7641bc2f): both b197p teardown classes fixed: stage exits 0x3A->0x46, 0x14->0x16, 0x28->0x2E,
+  0x3B->0x41, 0x06->0x07, 0x12->0x13 pass; 0x4C loads and plays (alignment-dependent per ws-stab2: fix e1b78cf4, b200s).
+  Stage loads take 600-1120 fields from the request; the loading screen picture changes at least every 61 fields
+  throughout (a dc_hwwatch report while loading = one long load step, not a visible freeze).
 - b197p, stage teardown (mode 4 -> 4 request; the same MActionSonic teardown as every stage exit):
   - stg033 0x14 exit: HANG, main 93 % in ~CPhantomUnit (CPhantomUnit_Destruct_001FBA10) `while (r->h6 > 0) rel(r)` with
     `r->h4 == 0` (rel never decrements): a phantom ref object with memSizeAndFlags 0 (freed / overwritten / never set).
@@ -70,3 +74,45 @@ python3 tests/stage/sweep_table.py build-sweep/runs    # the table below
   used as a return address); stack words full of 3f800000 = stack overrun (fixer ws-stab2).
 - b197p MWorld mode 14 (debug-only): SQVM::Pop loop hang (above), not reported.
 - The hex-row panel seen in dev PNGs is dc_crumb (dev hang-diagnostic overlay; not in NOSTATS / release builds).
+
+### Table (`tests/stage/sweep_table.py build-sweep/runs`; ms/update from PROF BENCH lines)
+
+| unit | what | BGM | build | verdict | load f | ms/update | stall f | pvr_mem | detail | run |
+|---|---|---|---|---|---|---|---|---|---|---|
+| u00 | stg001 MYK day t0 | STG_S/MYK.AIX | b199p | PASS | 721 | 52.9 | 9 | 0 |  | 0x3A_0x46_0x00_0x1C |
+| u06 | stg011 MYK day t0 | STG_S/MYK.AIX | b197p | PASS | 605 | 121.7 | 19 | 5 |  | 0x06_0x07_0x0C_0x0D |
+| u06 | stg011 MYK day t0 | STG_S/MYK.AIX | b199p | PASS | 604 | 128.1 | 17 | 4 |  | 0x06_0x07_0x0C_0x0D |
+| u07 | stg012 MYK day t1 |  | b197p | FAULT |  |  |  | 0 | @9959 FAULT: evt 0040 pc 4002aa94 pr 8c073a1a tea 00000014 [pc func_000D57A0+0x18 / pr free_block+0x1B2] | 0x06_0x07_0x0C_0x0D |
+| u07 | stg012 MYK day t1 | STG_S/MYK.AIX | b199p | PASS | 926 | 157.5 | 30 | 4 |  | 0x06_0x07_0x0C_0x0D |
+| u0A | stg015 MYK day t4 | BOSS/DAY.AIX | b197p | PASS | 605 | 391.0 | 90 | 5 |  | 0x0A |
+| u0C | stg021 SNW day t0 | STG_S/SNW.AIX | b199p | PASS | 1033 | 93.7 | 43 | 3 | @15149 HANG beat 11445 main 8c11eabc 8c11eabc / aica-ad p9  s2 -            8c11eabc 8c11eabc / adxf    p11 s3 sem_wait_ | 0x06_0x07_0x0C_0x0D |
+| u0D | stg022 SNW day t1 | STG_S/SNW.AIX | b199p | BLACK | 1054 | 69.6 | 43 | 0 | @20099 HANG beat 13163 main 8c070bc6 8c070b84 / aica-ad p9  s2 -            8c11eabc 8c11eabc / adxf    p11 s3 sem_wait_ | 0x06_0x07_0x0C_0x0D |
+| u12 | stg031 EUC day t0 | STG_S/EUC.AIX | b197p | PASS | 697 | 137.6 | 28 | 16 |  | 0x12_0x13_0x18_0x19 |
+| u13 | stg032 EUC day t1 |  | b197p | HANG |  |  |  | 0 | @10382 HANG beat 10116 main 40287824 402878a2 / aica-ad p9  s3 cond_wait    8c11e898 8c11e898 / adxf    p11 s3 sem_wait_ | 0x12_0x13_0x18_0x19 |
+| u14 | stg033 EUC day t2 | STG_S/EUC.AIX | b197p | PASS | 605 | 102.7 | 14 | 7 |  | 0x14_0x16_0x1A_0x1B |
+| u14 | stg033 EUC day t2 | STG_S/EUC.AIX | b199p | PASS | 604 | 105.0 | 15 | 3 |  | 0x14_0x16_0x1A_0x1B |
+| u16 | stg035 EUC day t4 |  | b197p | HANG |  |  |  | 0 | @10261 HANG beat 10548 main 402877f4 402878a2 / aica-ad p9  s2 -            8c11e898 8c11e898 / adxf    p11 s3 sem_wait_ | 0x14_0x16_0x1A_0x1B |
+| u16 | stg035 EUC day t4 | BOSS/DAY.AIX | b199p | PASS | 701 | 194.2 | 55 | 3 |  | 0x14_0x16_0x1A_0x1B |
+| u1A | stg043 CHN day t2 |  | b199p | FAULT |  |  |  | 0 | @15147 FAULT: evt 0040 pc 4014973c pr 4013d732 tea 01fc0080 [pc func_00115810+0x2A / pr func_000EB260+0x8A] | 0x14_0x16_0x1A_0x1B |
+| u1C | stg045 CHN day t4 |  | b199p | FAULT |  |  |  | 0 | @19668 FAULT: evt 0040 pc 4014973c pr 4013d732 tea 01fc0060 [pc func_00115810+0x2A / pr func_000EB260+0x8A] | 0x3A_0x46_0x00_0x1C |
+| u28 | stg065 SEA day t4 | BOSS/DAY.AIX | b197p | PASS | 623 | 217.4 | 39 | 5 |  | 0x28_0x2E_0x2B_0x2A |
+| u28 | stg065 SEA day t4 | BOSS/DAY.AIX | b199p | PASS | 604 | 206.5 | 62 | 5 |  | 0x28_0x2E_0x2B_0x2A |
+| u2B | stg072 EGB day t1 |  | b199p | FAULT |  |  |  | 0 | @15258 FAULT: evt 0040 pc 40199cde pr 4015979c tea 00000008 [pc func_00115F40+0x32 / pr func_000EBA90+0x9C] | 0x28_0x2E_0x2B_0x2A |
+| u2E | stg075 EGB day t4 |  | b197p | HANG |  |  |  | 0 | @10323 HANG beat 9696 main 402878a2 402878a2 / aica-ad p9  s2 -            8c11e898 8c11e898 / adxf    p11 s3 sem_wait_t | 0x28_0x2E_0x2B_0x2A |
+| u2E | stg075 EGB day t4 | BOSS/LAST1.ADX | b199p | PASS | 948 | 584.5 | 76 | 1 |  | 0x28_0x2E_0x2B_0x2A |
+| u35 | stg116 MYK night t5 | TWN/ENT.ADX | b197p | PASS | 770 | 125.2 | 47 | 31 |  | 0x35 |
+| u3A | stg125 SNW night t4 | BOSS/NIGHT.ADX | b197p | PASS | 605 | 347.5 | 29 | 5 |  | 0x3A_0x46_0x00_0x1C |
+| u3A | stg125 SNW night t4 | BOSS/NIGHT.ADX | b199p | PASS | 604 | 350.8 | 25 | 1 |  | 0x3A_0x46_0x00_0x1C |
+| u3B | stg126 SNW night t5 | TWN/ENT.ADX | b197p | PASS | 771 | 132.7 | 34 | 5 |  | 0x3B_0x41_0x47_0x4D |
+| u3B | stg126 SNW night t5 | TWN/ENT.ADX | b199p | PASS | 811 | 137.0 | 48 | 7 |  | 0x3B_0x41_0x47_0x4D |
+| u41 | stg136 EUC night t5 |  | b197p | HANG |  |  |  | 0 | @10442 HANG beat 10052 main 40287824 402878a2 / aica-ad p9  s3 sem_wait_tim 8c11e898 8c11e898 / adxf    p11 s3 sem_wait_ | 0x3B_0x41_0x47_0x4D |
+| u41 | stg136 EUC night t5 | TWN/ENT.ADX | b199p | PASS | 1121 | 144.1 | 74 | 4 | @10502 HANG beat 9979 main 8c11eade 8c11eade / aica-ad p9  s3 sem_wait_tim 8c11eabc 8c11eabc / adxf    p11 s3 sem_wait_t | 0x3B_0x41_0x47_0x4D |
+| u46 | stg145 CHN night t4 |  | b197p | FAULT |  |  |  | 0 | @9953 FAULT: evt 0040 pc 4002aaaa pr 8c073a1a tea 40a00010 [pc func_000D57A0+0x2E / pr free_block+0x1B2] | 0x3A_0x46_0x00_0x1C |
+| u46 | stg145 CHN night t4 | BOSS/NIGHT.ADX | b199p | PASS | 800 | 431.2 | 59 | 1 |  | 0x3A_0x46_0x00_0x1C |
+| u47 | stg146 CHN night t5 | TWN/ENT.ADX | b199p | PASS | 1064 | 157.6 | 81 | 4 |  | 0x3B_0x41_0x47_0x4D |
+| u4C | stg155 PTR night t4 |  | b197p | FAULT |  |  |  | 3 | @5894 FAULT: evt 0040 pc 3f800000 pr 3f800000 tea 3f800000 [pc ? / pr ?] | 0x4C_0x59_0x58_0x57 |
+| u4C | stg155 PTR night t4 | BOSS/NIGHT.ADX | b199p | PASS | 604 | 294.4 | 65 | 3 |  | 0x4C |
+| u4D | stg156 PTR night t5 | TWN/ENT.ADX | b199p | PASS | 1075 | 146.8 | 71 | 0 |  | 0x3B_0x41_0x47_0x4D |
+| u53 | stg166 SEA night t5 | TWN/ENT.ADX | b197p | PASS | 866 | 147.1 | 66 | 7 |  | 0x53_0x55_0x54 |
+| u55 | stg172 EGB night t1 |  | b197p | FAULT |  |  |  | 0 | @10305 FAULT: evt 0040 pc 4002aa94 pr 8c073a1a tea 00000014 [pc func_000D57A0+0x18 / pr free_block+0x1B2] | 0x53_0x55_0x54 |
+| m14 | mode 14 |  | b197p | HANG | 1805 | 16.7 | 5353 | 0 | @9415 HANG beat 16060 main 4006fc36 400730a0 / aica-ad p9  s3 cond_wait    8c11e898 8c11e898 / adxf    p11 s3 sem_wait_t | mode_14 |
