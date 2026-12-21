@@ -12,7 +12,11 @@
 #include <dc/sq.h>
 #include <dc/spu.h>
 #include <dc/g2bus.h>
+#include <dc/asic.h>
+#include <dc/vblank.h>
+#include <arch/dmac.h>
 #include "dc_dma.h"
+#include "../platform/dc_hwwatch.h"
 
 dc_dma_stats_t dc_dma_stats;
 
@@ -116,6 +120,9 @@ typedef struct {
     volatile int busy, stalled;
     volatile dc_dma_ticket done_seq;
     dc_dma_ticket issued_seq;
+    volatile uint32_t t0;                   /* ms: the running request started / the head request first failed to start */
+    uint32_t suspect, hw_seen;              /* watchdog (dma_vbl): head index seen lost / stuck at the previous vblank */
+    int dead;                               /* hardware held after an abort: queued requests are dropped until it frees */
 } engine_t;
 static engine_t eng[DC_DMA_NENGINES];
 static void *volatile freeq[QN];
@@ -139,7 +146,7 @@ static void irq_done(void *data) {                    /* interrupt context */
     /* Wake waiters and switch to them now: without the reschedule a woken thread waits for the next timeslice
      * (10 ms KOS tick; measured as a 10 ms dc_dma_wait() before this was added, docs/DMA.md). */
     /* cntmax must be positive: KOS genwait_wake_cnt() counts only then (cntmax -1 returns 0 even when it woke). */
-    if (genwait_wake_cnt((void *)E, 1 << 20, 0) > 0) thd_schedule(true);
+    if (genwait_wake_cnt((void *)E, 1 << 20, 0) > 0 && irq_inside_int()) thd_schedule(true);
 }
 
 static const pvr_dma_type_t pvr_kind[4] = { PVR_DMA_TA, PVR_DMA_VRAM64, PVR_DMA_VRAM32, PVR_DMA_YUV };
@@ -147,18 +154,103 @@ static const pvr_dma_type_t pvr_kind[4] = { PVR_DMA_TA, PVR_DMA_VRAM64, PVR_DMA_
 /* Starts the head request (IRQs disabled by the caller or in IRQ context). The source is passed as its P2 alias:
  * KOS dma_map_src()/g2 masking then do no cache work (done at submit on the caller's own pointer) and yield the
  * physical address. */
+static int ch2_idle(void) {                /* ~0.4 ms at most */
+    for (int k = 0; k < 4096; k++) if (!dma_is_running(DMA_CHANNEL_2)) return 1;
+    return 0;
+}
 static void engine_start(int e) {
     engine_t *E = &eng[e];
     req_t *r = &E->q[E->head % QN];
     int rc;
     DC_CRUMB(e == DC_DMA_PVR ? CR_PVRDMA : CR_AICADMA, r->src_pa | (uint32_t)r->kind << 29, r->dst ^ r->len << 20);
-    if (e == DC_DMA_PVR)
+    uint32_t now = (uint32_t)timer_ms_gettime64();
+    if (E->dead) rc = -1;                   /* hardware held after an abort: dma_vbl drops the queue until it frees */
+    /* KOS dma_transfer() first waits for the previous ch2 transfer with an UNTIMED genwait that only the DMTE2 IRQ wakes,
+     * and the PVR config enables no DMTE2 IRQ (completion = Holly's ch2-DMA-end event): a start while the SH-4 DMAC
+     * still runs ch2 blocks that thread forever (in an IRQ it spins with IRQs masked). Flycast finishes ch2 at once
+     * (CHCR2.TE set on start), hardware does not: TE is awaited here for a bounded spin (it follows Holly's end within
+     * bus cycles), else the start is held (stalled) and retried by a waiter or dma_vbl. */
+    else if (e == DC_DMA_PVR && !ch2_idle()) rc = -1;
+    else if (e == DC_DMA_PVR)
         rc = pvr_dma_transfer((const void *)(uintptr_t)(0xA0000000u | r->src_pa), r->dst, r->len, pvr_kind[r->kind],
                               false, irq_done, (void *)(uintptr_t)e);
     else
         rc = spu_dma_transfer((void *)(uintptr_t)(0xA0000000u | r->src_pa), r->dst, r->len, 0, irq_done, (void *)(uintptr_t)e);
-    if (rc == 0) { E->busy = 1; E->stalled = 0; }
-    else { E->stalled = 1; dc_dma_stats.start_fail++; }   /* channel held by a foreign user: retried from thread context */
+    if (rc == 0) { E->busy = 1; E->stalled = 0; E->t0 = now; }
+    else {                                  /* channel held (foreign user / previous transfer): retried by waiters, dma_vbl */
+        if (!E->stalled) E->t0 = now;
+        E->stalled = 1; dc_dma_stats.start_fail++;
+    }
+}
+
+/* ---- completion watchdog (docs/DMA.md "Hardware completion guard"): runs at every vblank in IRQ context ----
+ * Every transfer here completes through an IRQ (Holly ch2-DMA end, G2 ch0 end). A wait on it is bounded: a request
+ * running for DC_DMA_LOST_MS whose channel the hardware reports idle (C2DST / CHCR2, ADST) on two vblanks in a row (any
+ * pending end event is dispatched between them) lost its IRQ: KOS's own end handler is called (it clears KOS's channel
+ * state and calls irq_done). One still running after DC_DMA_ABORT_MS is aborted (DMAC ch2 / G2 enable off) and completed
+ * the same way; a head request that could not be started for DC_DMA_ABORT_MS (channel held) is completed without a
+ * transfer, as are the queued ones while the hardware stays held (dead). Each case is a HW-GUARD event: the data of
+ * that transfer is lost (a frame's TA list or texture, a sound RAM upload), the game does not hang. */
+#define DC_DMA_LOST_MS  50u     /* largest transfer: 64 KiB, < 2 ms on either engine */
+#define DC_DMA_ABORT_MS 500u
+static const uint16_t end_evt[DC_DMA_NENGINES] = { ASIC_EVT_PVR_DMA, ASIC_EVT_G2_DMA0 };
+static asic_evt_handler_entry_t end_hnd[DC_DMA_NENGINES];
+static int hw_busy(int e) {
+    if (e == DC_DMA_PVR) return (*(volatile uint32_t *)0xA05F6808u & 1) || dma_is_running(DMA_CHANNEL_2);   /* SB_C2DST */
+    return *(volatile uint32_t *)0xA05F7818u & 1;                                                          /* SB_ADST */
+}
+static void hw_abort(int e) {
+    if (e == DC_DMA_PVR) { *(volatile uint32_t *)0xFFA0002Cu = 0; *(volatile uint32_t *)0xA05F6808u = 0; }   /* CHCR2, C2DST */
+    else { *(volatile uint32_t *)0xA05F7814u = 0; *(volatile uint32_t *)0xA05F7818u = 0; }               /* SB_ADEN, ADST */
+}
+static void end_deliver(int e) {           /* IRQ context: as the end IRQ would */
+    if (!end_hnd[e].hdl) {                  /* KOS's handler (pvr_dma / g2dma), read once: swap and restore */
+        end_hnd[e] = asic_evt_set_handler(end_evt[e], NULL, NULL);
+        asic_evt_set_handler(end_evt[e], end_hnd[e].hdl, end_hnd[e].data);
+    }
+    if (end_hnd[e].hdl) end_hnd[e].hdl(end_evt[e], end_hnd[e].data);
+    else irq_done((void *)(uintptr_t)e);
+}
+static void dma_vbl(uint32_t code, void *data) {
+    (void)code; (void)data;
+    uint32_t now = (uint32_t)timer_ms_gettime64();
+    for (int e = 0; e < DC_DMA_NENGINES; e++) {
+        engine_t *E = &eng[e];
+        if (E->busy) {
+            uint32_t age = now - E->t0, hb = hw_busy(e);
+            if (age < DC_DMA_LOST_MS || (hb && age < DC_DMA_ABORT_MS)) { E->suspect = 0; continue; }
+            uint32_t key = E->head + 1;                     /* 0 = nothing suspected */
+            if (E->suspect != key) { E->suspect = key; E->hw_seen = hb; continue; }   /* second look next vblank */
+            E->suspect = 0;
+            if (hb) { DC_HW_GUARD(e == DC_DMA_PVR ? HWG_DMA_STUCK_P : HWG_DMA_STUCK_A, age, E->q[E->head % QN].len, E->q[E->head % QN].src_pa);
+                      hw_abort(e); E->dead = hw_busy(e); }
+            else DC_HW_GUARD(e == DC_DMA_PVR ? HWG_DMA_LOST_P : HWG_DMA_LOST_A, age, E->q[E->head % QN].len, E->q[E->head % QN].src_pa);
+            uint32_t h = E->head;
+            end_deliver(e);
+            if (E->busy && E->head == h) irq_done((void *)(uintptr_t)e);   /* KOS's handler saw nothing in flight */
+        } else if (E->head != E->tail) {                    /* queued, not running: start failed (channel held) */
+            if (E->dead && !hw_busy(e)) E->dead = 0;
+            if (!E->stalled) { E->stalled = 1; E->t0 = now; }
+            engine_start(e);
+            if (E->busy) continue;
+            if (!E->dead && now - E->t0 < DC_DMA_ABORT_MS) continue;
+            DC_HW_GUARD(e == DC_DMA_PVR ? HWG_DMA_DROP_P : HWG_DMA_DROP_A, now - E->t0, E->tail - E->head, hw_busy(e));
+            E->dead = hw_busy(e);
+            while (!E->busy && E->head != E->tail) { E->stalled = 0; irq_done((void *)(uintptr_t)e); }   /* completes, tries the next */
+            E->t0 = now;
+        } else if (E->dead && !hw_busy(e)) E->dead = 0;
+    }
+}
+/* Hang report line (dc_hwwatch.c): per engine busy, queued, age of the running / stalled request, stalled, dead. */
+int dc_dma_diag(char *b, int n) {
+    uint32_t now = (uint32_t)timer_ms_gettime64();
+    int o = 0;
+    for (int e = 0; e < DC_DMA_NENGINES && o < n; e++) {
+        engine_t *E = &eng[e];
+        o += snprintf(b + o, (size_t)(n - o), "%sdma%c b%d q%lu %lums s%d d%d", e ? " " : "", e ? 'A' : 'P', E->busy,
+                      (unsigned long)(E->tail - E->head), (unsigned long)(E->busy || E->stalled ? now - E->t0 : 0), E->stalled, E->dead);
+    }
+    return o;
 }
 
 static void run_deferred(void) {
@@ -186,6 +278,8 @@ int dc_dma_init(void) {
     g2_dma_init();                              /* idempotent in KOS; pvr_dma_init() is part of pvr_init() */
     memset(eng, 0, sizeof eng);
     inited = 1;
+    vblank_handler_add(dma_vbl, NULL);
+    DC_HW_NAME(&eng[DC_DMA_PVR], "dmaP"); DC_HW_NAME(&eng[DC_DMA_AICA], "dmaA");
     return 0;
 }
 
@@ -204,8 +298,9 @@ static int enqueue(int e, uint32_t src_pa, uint32_t dst, uint32_t len, int kind,
             dc_dma_stats.chunks[e]++;
             return 0;
         }
-        if (E->stalled) { irq_restore(m); kick(e); continue; }
-        genwait_wait((void *)E, "dc_dma queue", 10);   /* woken by irq_done (IRQs off: no lost wakeup) */
+        if (E->stalled) { irq_restore(m); kick(e); m = irq_disable(); }
+        if (E->tail - E->head >= QN) genwait_wait((void *)E, "dc_dma queue", 10);   /* woken by irq_done (IRQs off: no
+                                                     * lost wakeup); timed: a held channel is retried, dma_vbl bounds it */
         irq_restore(m);
     }
 }
@@ -270,7 +365,9 @@ void dc_dma_wait(int e, dc_dma_ticket t) {
     while (!dc_dma_done(e, t)) {
         if (eng[e].stalled) kick(e);
         irq_mask_t m = irq_disable();
-        if (!dc_dma_done(e, t) && eng[e].busy) genwait_wait((void *)&eng[e], "dc_dma wait", 10);
+        /* also while not busy (held channel: kick failed): a timed wait, never a spin at the caller's priority; the
+         * request completes through irq_done, which dma_vbl reaches within DC_DMA_ABORT_MS in every case */
+        if (!dc_dma_done(e, t)) genwait_wait((void *)&eng[e], "dc_dma wait", 10);
         irq_restore(m);
     }
     dc_dma_stats.wait_ns += timer_ns_gettime64() - t0;

@@ -468,6 +468,37 @@ void dc_ps2k_state_report(void) {
         printf("\n");
     }
 }
+/* ---- hang report (dc_hwwatch.c) and the EE token check (target only: the host models stub KOS) ---- */
+#ifndef DC_EESCHED_HOST
+int dc_ps2k_gate_of(const void *obj) {          /* EE id whose token gate obj is, else 0 */
+    for (int i = 1; i < thr_hi; i++) if (thr[i].used && obj == (const void *)&thr[i].gate) return i;
+    return 0;
+}
+int dc_ps2k_hang_hdr(char *b, int n) {
+    return snprintf(b, (size_t)n, "ee cur%d pd%d do%d di%d mw%d ml%d", cur, pending, dispatch_off, dc_ee_run_di, n_mutex_wait, n_mlost);
+}
+/* Lost EE token (watcher thread, once a second): the holder blocked on its own gate (a hand-over whose gate signal never
+ * came: it can run no game code, every other EE thread waits for the token), or the EE idle with a selectable thread
+ * (a dispatch that never happened). Neither state outlasts the scheduling pass that makes it in a correct run: seen on
+ * two checks in a row (>= 1 s) it is repaired (gate signalled / thread dispatched) and reported (HWG_EE_TOKEN). */
+#include "dc_hwwatch.h"
+int dc_ps2k_token_check(void) {
+    static int bad_hold, bad_idle;
+    if (!inited) return 0;
+    int r = 0, old = ee_lock(), c = cur;
+    kthread_t *k = c ? thr[c].k : NULL;
+    if (c && k && thr[c].status == TH_RUN && !thr[c].nwait && k->state == STATE_WAIT && k->wait_obj == (void *)&thr[c].gate
+        && thr[c].gate.count < 0) {
+        if (++bad_hold >= 2) { bad_hold = 0; sem_signal(&thr[c].gate); r = 1; DC_HW_GUARD(HWG_EE_TOKEN, 1, c, thr[c].prio); }
+    } else bad_hold = 0;
+    int p = c ? 0 : pick();
+    if (!c && p) {
+        if (++bad_idle >= 2) { bad_idle = 0; sched_locked(0); r = 2; DC_HW_GUARD(HWG_EE_TOKEN, 2, p, thr[p].prio); }
+    } else bad_idle = 0;
+    irq_restore(old);
+    return r;
+}
+#endif
 static void *thread_entry(void *p) {
     int id = (int)(uintptr_t)p;
     sem_wait(&thr[id].gate);               /* wait for the EE CPU token */

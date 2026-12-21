@@ -6,6 +6,7 @@
  *  Syscall numbers/contracts follow ps2sdk ee/kernel (syscallnr.h, kernel.S); negative numbers = "i" variants. */
 #include "dc_ps2k.h"
 #include "dc_stackguard.h"   /* dc_thd_create: guarded intc stack */
+#include "dc_hwwatch.h"     /* DC_HW_NAME: hang report */
 #include "../mem/dc_vmem.h"   /* dc_vm_tcg_self: page-in fills in handlers save / restore the translated-call globals */
 #include <kos.h>
 #include <kos/thread.h>
@@ -328,6 +329,7 @@ static void intc_init(void) {
          * canary-guarded (docs/MEMORY_FIT.md 21, i23) */
         static const kthread_attr_t at = { .create_detached = false, .stack_size = 8192, .prio = 1, .label = "intc" };
         intc_thr = dc_thd_create(&at, intc_thread, 0);
+        DC_HW_NAME(&intc_wake, "intc wk");
     }
     vblank_handler_add(vblank_irq, 0);
 }
