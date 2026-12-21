@@ -1772,5 +1772,22 @@ mk31 = open(os.path.join(PORT, 'Makefile')).read()
 check('native_closure runs before the final link (Makefile)', 'python3 tools/native_closure.py build/game/closure.txt --wrap "$(GAME_WRAPS)"' in mk31
       and mk31.index('tools/native_closure.py') < mk31.index('\t$(GAME_LINK)\n'))
 
+# 34. weak_undef (tools/weak_undef.py, run after the final link): every weak-undefined symbol in the game ELF is
+# address 0 at run time; only reviewed (guarded) names may stay. 3ea9e544: dc_sd_iv_hook (DC_SD_TEST-only) read unguarded.
+import weak_undef
+d34 = tempfile.mkdtemp()
+open(os.path.join(d34, 'w.c'), 'w').write(
+    'extern void (*test_only_hook)(void) __attribute__((weak));\nextern void gprof_init(void) __attribute__((weak));\n'
+    'int main(void) { if (gprof_init) gprof_init(); return test_only_hook != 0; }\n')
+subprocess.run(['cc', '-o', os.path.join(d34, 'w'), os.path.join(d34, 'w.c')], check=True)
+w34 = weak_undef.weak_undef(os.path.join(d34, 'w'), 'nm', '')
+check('weak_undef: lists weak-undefined data and function refs of a linked binary', {'test_only_hook', 'gprof_init'} <= w34, w34)
+check('weak_undef: an unreviewed name is not allowed, a reviewed one is', 'test_only_hook' not in weak_undef.ALLOWED
+      and 'gprof_init' in weak_undef.ALLOWED and 'dc_sd_iv_hook' not in weak_undef.ALLOWED, sorted(weak_undef.ALLOWED))
+shutil.rmtree(d34, ignore_errors=True)
+mk34 = open(os.path.join(PORT, 'Makefile')).read()
+check('weak_undef runs on the linked game ELF (Makefile)', 'python3 tools/weak_undef.py $@' in mk34
+      and mk34.index('\t$(GAME_LINK)\n') < mk34.index('tools/weak_undef.py $@'))
+
 print(f'{len(FAILS)} failures')
 sys.exit(1 if FAILS else 0)
