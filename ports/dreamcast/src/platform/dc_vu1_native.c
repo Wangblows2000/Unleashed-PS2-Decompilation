@@ -2381,10 +2381,13 @@ AI int batch_k(dc_vu1_t *v, uint32_t pc, const uint32_t first, const uint32_t co
         /* the GIF words gs_pvr reads (begin's off-target answer, end, fb_keep: the last vertex); the whole packet first
          * when dc_vu1n_ta_iv cannot take it (n < 3, a fan tag: ta_direct on the GIF words as before) or it covers a
          * cached constant (later batches read the program's stores there) */
-        const int full = (n < 3) | (((S[1].u[1] >> 15) & 7) == 5) | kc_hit(top + 112, top + 112 + 3 * n);
-        if (full) bk_gif(o0, iv, in, 0, n, fl); else bk_gif1(o0, iv, in, n - 1, fl);
-        if (rx_on(m) ? !(full ? kick_ta(v, top + 112, n) : dc_vu1n_ta_iv(v, top + 112, iv, n)) : 1) {   /* relaxed:
-                                                                  * the TA first (x / y may be beyond) */
+        uint32_t full = (n < 3) | (((S[1].u[1] >> 15) & 7) == 5) | (uint32_t)kc_hit(top + 112, top + 112 + 3 * n);
+        __asm__("" : "+r"(full));
+        if (__builtin_expect(full, 0)) bk_gif(o0, iv, in, 0, n, fl); else bk_gif1(o0, iv, in, n - 1, fl);
+        uint32_t rt = (uint32_t)rx_on(m) & !full;                /* (read after the GIF words: they may cover m[220] / m[221]) */
+        __asm__("" : "+r"(rt));
+        if (__builtin_expect(rt, 1) ? !dc_vu1n_ta_iv(v, top + 112, iv, n)
+            : (rx_on(m) ? !kick_ta(v, top + 112, n) : 1)) {      /* relaxed: the TA first (x / y may be beyond) */
             if (!xy_in_iv(iv, n, K)) { lg = 2; goto lib; }        /* not taken: beyond the guard band -> the library */
             if (full) kick(v, top + 112, n);                      /* inside: as kick (XGKICK when not taken) */
             else if (!dc_vu1n_ta_iv(v, top + 112, iv, n)) {
@@ -2399,7 +2402,7 @@ AI int batch_k(dc_vu1_t *v, uint32_t pc, const uint32_t first, const uint32_t co
     kick(v, top + 112, n);
 #endif
     SP_ACC(4, t4); SP_T(t9);
-    if (kc_hit(top + 112, top + 112 + 3 * n)) dc_vu1_kgen++;     /* the packet overwrote a cached constant qword */
+    dc_vu1_kgen += (uint32_t)kc_hit(top + 112, top + 112 + 3 * n);   /* the packet overwrote a cached constant qword */
     /* registers the program leaves that later runs read */
     {   /* (as words: one base register per group, no float address arithmetic) */
         const u32a *const k = (const u32a *)K;

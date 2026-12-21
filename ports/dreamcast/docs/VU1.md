@@ -2067,6 +2067,15 @@ and the Makefile has `GAME_WRAPS += func_00523060 func_0052CF60`.
   through an asm barrier), ta_iv_fuse's entry checks and NLOOP test one branch, ta_fuse_d's known-answer test one
   branch, `need` selected without a branch, the fold's zlo / zhi written to a scratch when npos = 0 (as
   dc_vu1n_sd_ncf): fcost on the fold path 86 + 343 -> 70 + 308 cycles, 6 + 18 -> 4 + 15 blocks.
+- batch_k after pass 2: dc_vu1_kgen += kc_hit (no branch); the TA attempt as one branch for the usual case (relaxed
+  on, no full GIF packet: dc_vu1n_ta_iv), rx_on still read after the GIF words (they may cover mem[220] / mem[221]).
+- em_batch (dc_vu1n_61ab6261 / 7b747471; b194p heavy window 2.4 %): every check one branch (gb_okb on the bits, the
+  VF26 / VF27 == mem[730] / mem[731] tests as word XORs instead of two memcmp calls, VF16 selected without a branch,
+  the program-entry test folded in: 0 still returned for it), em_batch's second nk_get dropped (its callers run it),
+  the VF15 / ACC loops unrolled and VF13 / VF14 copied as words, the kernel's argument block and history static
+  (per batch only cs, in, out, n, VF1, E, g0 / g1 / g3 written; nk's part again after each nk_build, nk_seq): k3
+  assembly path (fcost, callees not counted) ~1440 cycles in ~57 blocks (1256 / 48 with the three 4-pass loops
+  counted once) -> 1142 in 23.
 - sd_c7a466da / sd_d8dd38e2 (dc_sd.c sd_prelit inlined; b196p late DR 2.1 %): sd_fast, the compact path alone (no
   guess, direct TA on, strip NLOOP n >= 3, no cached constant under the packet, VF16's guard-band words equal to the
   last batch's that passed gb_ok in K[29 31 33]); every check accumulated without a branch (an asm barrier per term:

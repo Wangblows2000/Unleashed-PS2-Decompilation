@@ -141,7 +141,9 @@ static struct {
     float fa, fb, capc, capa, h0, h1, h3, s26[4], s27[4];
     uint32_t gen, key, w27, a3; int k3, ok; int32_t tcc, tca;
 } nk = { .gen = ~0u };
+static uint32_t nk_seq;                                           /* nk_build count (caches of nk's values key on it) */
 static void nk_build(const dc_vu1_t *v, const int fl) {
+    nk_seq++;
     const float *M = v->vf[1], *L = v->vf[5], *C = v->vf[9];
     float *K = nk.K;
     for (int i = 0; i < 4; i++) for (int j = 0; j < 4; j++) { K[4 * i + j] = M[4 * j + i]; K[16 + 4 * i + j] = L[4 * j + i]; K[32 + 4 * i + j] = C[4 * j + i]; }
@@ -525,19 +527,58 @@ typedef struct {
 typedef char em_check[(offsetof(dc_em_t, q) == 56 && offsetof(dc_em_t, k) == 64) ? 1 : -1];
 /* dc_em_k3_*: a, hist, in / out (VU memory), VF1 and mem[1008] must be 8-byte aligned (FMOV pairs) */
 uint32_t dc_em_k3_I(dc_em_t *a); uint32_t dc_em_k3_F(dc_em_t *a);    /* ITOF12 / float normals */
+/* the kernel's argument block and history, static: per batch only cs, in, out, n, VF1, E and g0 / g1 / g3 are
+ * written; the rest is nk's (filled again after every nk_build) */
+static dc_em_t em_a __attribute__((aligned(8)));
+static float em_hist[4 * (EM_MAX + 2)] __attribute__((aligned(8)));   /* screens (x y z -), downwards: a, b at the top */
+static uint32_t em_ng = ~0u;
+static __attribute__((noinline)) void em_fill(void) {
+    dc_em_t *const a = &em_a;
+    a->hist = em_hist + 4 * EM_MAX; a->tcc = nk.tcc; a->a3 = nk.a3; a->pad = 0;
+    float *const k = a->k;
+    k[0] = nk.s26[0]; k[1] = nk.s26[1]; k[2] = nk.s26[2]; k[3] = nk.s26[3]; k[5] = nk.h3;
+    k[6] = nk.s27[0]; k[7] = nk.s27[1]; k[8] = nk.s27[2]; k[10] = nk.h0; k[12] = nk.h1;
+    k[13] = 0.000244140625f; k[14] = FMIN_N; k[15] = 16.0f; k[16] = nk.fb; k[17] = nk.fa; k[18] = nk.capc; k[19] = 0.0f;
+    em_ng = nk_seq;
+}
 #endif
 AI uint32_t sgn(float x) { return vu_f2u(x) >> 31; }
-AI int veq(const float *a, const dc_vq_t *b) { return !memcmp(a, b->f, 16); }
+AI uint32_t gb_okb(const float g) {   /* gb_ok on the bits, no branch (dc_vu1_native.c gb_okb) */
+    const uint32_t u = vu_f2u(g), a = u & 0x7FFFFFFFu;
+    return (a <= 0x4C800000u) & ((a >= 0x0D800000u) | (u == 0u));
+}
+AI uint32_t vne(const float *a, const dc_vq_t *b) {             /* !veq as words, no branch */
+    const uint32_t *const x = (const uint32_t *)a;
+    return (x[0] ^ b->u[0]) | (x[1] ^ b->u[1]) | (x[2] ^ b->u[2]) | (x[3] ^ b->u[3]);
+}
+/* the callers ran nk_get(v, NC_EM) */
 AI int em_batch(dc_vu1_t *v, const uint32_t pc, const int itofn, const int k3c) {
-    if (pc != 34 && pc != 120) return 0;
     dc_vq_t *const m = v->mem;
     const uint32_t t16 = v->tops & 0xFFFF, top = t16 & 0x3FF;
+    /* every check as one branch (an asm barrier per term; the reads stay inside VU memory and v whatever they find):
+     * not the program's entry -> 0, anything else -> 1 */
+#define EM_ACC(x) do { bad |= (uint32_t)(x); __asm__("" : "+r"(bad)); } while (0)
+    uint32_t pe = (uint32_t)(pc != 34) & (uint32_t)(pc != 120);
+    __asm__("" : "+r"(pe));
     const uint32_t n = m[top].u[0] & 0xFFFF, hw = m[top].u[3] & 0xFFFF;
-    if (n - 1 >= EM_MAX || top + 113 + 3 * n > 1024) return 1;
-    nk_get(v, NC_EM);
-    const float *const f16 = pc == 120 ? m[v->vi[6] & 0x3FF].f : v->vf[16];
+    uint32_t bad = pe;
+    EM_ACC(n - 1 >= EM_MAX);
+    EM_ACC(top + 113 + 3 * n > 1024);
+    const float *f16;                                             /* pc 120: LQ VF16 from VI6's qword */
+    {
+        const uintptr_t pa = (uintptr_t)m[v->vi[6] & 0x3FF].f, pb = (uintptr_t)v->vf[16];
+        uintptr_t k = -(uintptr_t)(pc == 120);
+        __asm__("" : "+r"(k));
+        f16 = (const float *)(pb ^ ((pa ^ pb) & k));
+    }
     const float g0 = f16[0], g1 = f16[1], g3 = f16[3];
-    if (!(nk.ok && gb_ok(g0) && gb_ok(g1) && gb_ok(g3) && veq(v->vf[26], &m[730]) && veq(v->vf[27], &m[731]))) return 1;
+    EM_ACC(!nk.ok);
+    EM_ACC(!gb_okb(g0));
+    EM_ACC(!gb_okb(g1));
+    EM_ACC(!gb_okb(g3));
+    EM_ACC(vne(v->vf[26], &m[730]) | vne(v->vf[27], &m[731]));
+#undef EM_ACC
+    if (bad) return pe ? 0 : 1;
     float *const K = nk.K;
 #if defined(DC_VU_SH4)
     const int easm = k3c && top + 113 + 3 * n <= 1008;           /* the assembly loop: it reads mem[1008-1011] in place */
@@ -557,13 +598,14 @@ AI int em_batch(dc_vu1_t *v, const uint32_t pc, const int itofn, const int k3c) 
     cpq(&m[top + 112], &m[top + 1]);                              /* GIF tag */
 #if defined(DC_VU_SH4)
     if (easm) {
-        float hist[4 * (EM_MAX + 2)] __attribute__((aligned(8)));   /* screens (x y z -), downwards: a, b at the top */
-        float *const hb = hist + 4 * EM_MAX;
+        float *const hb = em_hist + 4 * EM_MAX;
         hb[0] = a0; hb[1] = a1; hb[2] = a2; hb[4] = b0; hb[5] = b1; hb[6] = b2;
-        dc_em_t ea __attribute__((aligned(8))) = { cs, in, o, n, v->vf[1], m[1008].f, hb, nk.tcc, a3, { 0, 0, 0, 0, 0 }, 0.0f, 0,
-            { s0, s1, s2, s3, g3, h3, o0, o1, o2, g0, h0, g1, h1, 0.000244140625f, FMIN_N, 16.0f, fb, fa, capc, 0.0f } };
-        const uint32_t r = itofn ? dc_em_k3_I(&ea) : dc_em_k3_F(&ea);
-        wo = r & 1u; rx = r >> 1; q = ea.q; cs = ea.cs; o += 3 * n;
+        dc_em_t *const ea = &em_a;
+        if (__builtin_expect(em_ng != nk_seq, 0)) em_fill();
+        ea->cs = cs; ea->in = in; ea->out = o; ea->n = n; ea->vf = v->vf[1]; ea->e = m[1008].f;
+        ea->k[4] = g3; ea->k[9] = g0; ea->k[11] = g1;
+        const uint32_t r = itofn ? dc_em_k3_I(ea) : dc_em_k3_F(ea);
+        wo = r & 1u; rx = r >> 1; q = ea->q; cs = ea->cs; o += 3 * n;
         const float *const ha = hb - 4 * n, *const ho = ha + 8;   /* the last vertex, the b of its backface test */
         a0 = ha[0]; a1 = ha[1]; a2 = ha[2]; b0 = ha[4]; b1 = ha[5]; b2 = ha[6];
         d0 = b0 - ho[0]; d1 = b1 - ho[1]; d2 = b2 - ho[2]; e0 = a0 - ho[0]; e1 = a1 - ho[1]; e2 = a2 - ho[2];
@@ -605,17 +647,23 @@ AI int em_batch(dc_vu1_t *v, const uint32_t pc, const int itofn, const int k3c) 
     const float *const M = v->vf[1];
     const dc_vq_t *const g = &m[top + 2 + 3 * n];
     const float gx = g[0].f[0], gy = g[0].f[1], gz = g[0].f[2];
+#pragma GCC unroll 4
     for (int j = 0; j < 4; j++) v->vf[15][j] = ((M[j] * gx + M[4 + j] * gy) + M[8 + j] * gz) + M[12 + j];
     const float nx = itofn ? itof12(g[1].f[0]) : g[1].f[0], ny = itofn ? itof12(g[1].f[1]) : g[1].f[1];
     const float nz = itofn ? itof12(g[1].f[2]) : g[1].f[2];
     {
         const float *L = v->vf[5];
+#pragma GCC unroll 4
         for (int j = 0; j < 4; j++) v->acc[j] = (L[j] * nx + L[4 + j] * ny) + L[8 + j] * nz;
     }
     vld(v->vf[20], &g[0]);
     v->vf[21][0] = nx; v->vf[21][1] = ny; v->vf[21][2] = nz; v->vf[21][3] = g[1].f[3];
     vld(v->vf[22], &g[2]);
-    for (int j = 0; j < 4; j++) { v->vf[13][j] = o[-1].f[j]; v->vf[14][j] = o[-2].f[j]; }
+    {   /* (as words: no float address arithmetic) */
+        const uint32_t *const s1 = o[-1].u, *const s2 = o[-2].u;
+        uint32_t *const d13 = (uint32_t *)v->vf[13], *const d14 = (uint32_t *)v->vf[14];
+        d13[0] = s1[0]; d13[1] = s1[1]; d13[2] = s1[2]; d14[0] = s2[0]; d14[1] = s2[1]; d14[2] = s2[2]; d14[3] = s2[3];
+    }
     v->vf[13][3] = vu_u2f(o[-1].u[3] & 0x7FFFu);                 /* FTOI4 before the ADC store */
     v->vf[16][0] = g0; v->vf[16][1] = g1; v->vf[16][2] = cs; v->vf[16][3] = g3;
     vld(v->vf[19], &m[top + 1]);
@@ -634,6 +682,6 @@ AI int em_batch(dc_vu1_t *v, const uint32_t pc, const int itofn, const int k3c) 
     v->tpc = 120;
     return -1;
 }
-int dc_vu1n_61ab6261(dc_vu1_t *v, uint32_t pc) { nk_get(v, NC_EM); return nk.k3 ? em_batch(v, pc, 1, 1) : em_batch(v, pc, 1, 0); }
+int dc_vu1n_61ab6261(dc_vu1_t *v, uint32_t pc) { nk_get(v, NC_EM); return nk.k3 ? em_batch(v, pc, 1, 1) : em_batch(v, pc, 1, 0); }   /* (nk_get: em_batch's) */
 int dc_vu1n_7b747471(dc_vu1_t *v, uint32_t pc) { nk_get(v, NC_EM); return nk.k3 ? em_batch(v, pc, 0, 1) : em_batch(v, pc, 0, 0); }
 #endif
