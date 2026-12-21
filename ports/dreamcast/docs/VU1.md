@@ -2091,6 +2091,22 @@ and the Makefile has `GAME_WRAPS += func_00523060 func_0052CF60`.
   npos without a branch; the first / smaller / larger sort as before): the strip loop's conditional branches 9 -> 3
   (2 executed per vertex; fcost 64 -> 60 cycles, 7 -> 2 blocks per vertex).  ta_conv_fb: a joined packet (sum) takes the converter choice cached per batch
   (dc_vu1n_fb_gen, as ta_iv_fuse) instead of ta_iv_fn per packet.
+- sd_try (dc_vu1.c) split: the memo hit paths alone (P: CL / WL / stride / UNPACK count constants; S: the shape S
+  memo of a program whose batches are shape S), the matcher after both memos missed in `sd_try_miss` (its own frame:
+  no miss-path values live across the handler call on a hit); `sd_memo_p` as two stages with a branch between (a
+  packet under 20 words goes to the miss path first; the second stage's words are inside the packet once the first
+  passed) instead of the pointer selects onto a block of zeros; the hit's length is known nonzero
+  (`__builtin_unreachable`: the caller's miss test folds away).  fcost P hit path 291 -> 264 cycles (stats build),
+  NOSTATS 288 -> 253 cycles, 12 -> 7 blocks.  SDCHK compares as before (sd_match_c's result kept in statics).
+- dc_vu1_vif1_run: a STCYCL 4/4 is tested first at the loop top (one masked compare: the stream-direct attempt without
+  the command dispatch's three blocks), and after a taken batch the tail peek is inline for its usual answers (the
+  next code a STCYCL 4/4, or none: tail_peek would keep the tail) instead of a call per ncf batch.  Same order of
+  effects: STCYCL 4/4 is a command < 0x60 that the old chain reached only at its STCYCL case.
+- mpg (dc_vu1.c; b196p DR 1.5 ms per frame): the key of a re-upload without the hash.  `hash_chunk` is a serial FNV
+  with a multiply per word (fcost 11 cycles per word); the last 8 uploads (source pointer, address, size, key, words:
+  one MPG code is at most 512 words) are kept, and an upload with the same source, address and size whose words equal
+  the kept ones has the kept key (the hash's inputs are equal), compared 16 words per branch: 53 cycles per 16 words.
+  New words from a kept source: hashed, the entry follows.  16 KiB .bss (docs/MEMORY_FIT.md).
 - sd_c7a466da / sd_d8dd38e2 (dc_sd.c sd_prelit inlined; b196p late DR 2.1 %): sd_fast, the compact path alone (no
   guess, direct TA on, strip NLOOP n >= 3, no cached constant under the packet, VF16's guard-band words equal to the
   last batch's that passed gb_ok in K[29 31 33]); every check accumulated without a branch (an asm barrier per term:

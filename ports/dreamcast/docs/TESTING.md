@@ -70,3 +70,9 @@ gpu_env`; the Deck stays on llvmpipe); everything else runs only when its code c
 | svr.py, pvrtex, t4_plan | test_swizzle, test_pvrtex_t4, test_t4_plan, check_btn_pvn, ram_delta |
 | a stage blocker | `stage_pad.py ID --load-only` on >= 2 other areas (level-agnostic rule) |
 | Deck flycast build | sh4.mk calib |
+
+Flycast timings (sdview ns/v, frame ms) are deterministic for one ELF but move with code layout: with the MMU on,
+flycast ends a block at every 4 KiB page (decoder.cpp max_pc), and a new block's first 3 memory ops cost 5 cycles
+each.  The same objects linked 1-3 KiB further on moved sdviewta dr asm by +-15 ns/v and C by up to 80 (2026-12-21).
+Compare ELFs built on one host from one build-vu1 (the Deck's and the laptop's program sets differ); judge small
+kernel changes by `tests/vu1/fcost.py` on the hot path, not by one run's delta.

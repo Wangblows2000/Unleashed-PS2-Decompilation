@@ -1114,6 +1114,9 @@ evictions after a promote).
 | KOS heap reserve (free at psmem init) | 919 | 14.4 | b53; b54+: 719 |
 | KOS main stack (top) | 64 | 1 | fixed |
 
+- 2026-12-21 (ws-kern): dc_vu1.c `mpg_cw` +16 KiB .bss (the MPG re-upload key cache, docs/VU1.md): the ANON pool
+  is 16 KiB (0.25 frame) smaller than the table's census.
+
 **KOS heap after psmem init (from the reserve).**
 - Known consumers, KiB:
   - EE thread stacks 80 (8/16/16/32/8);
