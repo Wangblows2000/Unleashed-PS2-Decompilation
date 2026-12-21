@@ -285,6 +285,7 @@
 	fdiv	fr3,fr9
 9:
 	! ---- ST = (uv * VF25 + VF24) * Q, Q, uv.w
+	! SCHED-BEGIN
 	mov	r6,r1
 	add	#32,r1
 	fmov.s	@r1+,fr4
@@ -357,6 +358,7 @@
 	mov.l	r3,@(28,r7)
   .endif
 .endif
+	! SCHED-END
 .if \lib
 	! ---- clip array (clip * VF26: x y z w), screen x y w, guard-band flags (x 0x80, y 0x40, w 0x10) summed in r4
 	fmov.s	@r12+,fr7
@@ -380,6 +382,7 @@
 	GBF	fr1, 1
 	shll	r3
 	GBF	fr3, 1
+	! SCHED-BEGIN
 	shll2	r3
 	shll2	r3
 	add	r3,r4
@@ -397,6 +400,7 @@
 	fadd	fr7,fr4
 	fldi0	fr7
 	fcmp/gt	fr7,fr4
+	! SCHED-END
 	bt	3f
 	fmov	fr7,fr4
 3:	fmov.s	@r12+,fr7
@@ -408,6 +412,7 @@
 	ftrc	fr4,fpul
 	sts	fpul,r3
 .else
+	! SCHED-BEGIN
 	! ---- screen x y w, guard band VF16.w < w < VF17.w (x / y beyond the guard band: batch(), the TA clips them);
 	! screen z, fog = VF24.w + VF25.w * Q: the constants as FMOV.D pairs into DR6 (DR4 for the last), the operations
 	! as one constant at a time (FPSCR.SZ = 1 throughout).  No branch from here to the record's F word (flycast: one
@@ -458,6 +463,7 @@
 	not	r0,r0
 	and	r0,r3
 	or	r1,r3
+	! SCHED-END
 .endif
 	! ---- backface: t = ((a0 - b0) * (y - b1) - (x - b0) * (a1 - b1)) * cullsign, ADC when t >= FMIN
 	fneg	fr15
@@ -485,6 +491,7 @@
 	and	r13,r0
 	or	r0,r3
 .endif
+	! SCHED-BEGIN
 .if \lib
 	! ---- XYZF2: FTOI4 x y z (FTRC: saturating), fog | ADC (K's 2^31 at r12 is no longer read)
 	fmov	fr0,fr4
@@ -555,6 +562,7 @@
 .if \skin
 	add	#32,r9
 .endif
+	! SCHED-END
 .if \lib
 	add	#16,r14
 .else

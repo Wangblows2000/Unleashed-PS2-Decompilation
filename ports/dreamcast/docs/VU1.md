@@ -2194,6 +2194,14 @@ and the Makefile has `GAME_WRAPS += func_00523060 func_0052CF60`.
   arms; pairsched.py knows LDS.L @Rn+,FPUL).  pairsched: ivf_s 33 -> 28 issue slots, iv_s 28 -> 24, iv_z 30 -> 23;
   fcost ivf_s per vertex 61 -> 55.  ncf: the |w| copy is one pair move (FMOV DR2,DR0, SZ = 1; XF fr0 / fr1 free)
   instead of FLDS / FSTS through FPUL.
+- g30: VU1N_P2 (vu1n_p2_* / p2l_*: the lit and prelit pass 2 of dc_vu1_run / batch_k) gets SCHED regions on its
+  straight segments (Q to ST / colour, the guard band, the screen and fog words, the GIF stores): pairsched 31 -> 22
+  issue slots on the ST / colour segment (P), 28 -> 21 (PI); fcost over ~2,000 instructions p2_P -5.5 %, p2_PI -6.7 %,
+  p2_L -2 %, p2l -3.5 %.  Their memory classes hold: in (VU memory) and out (ta_ivb, or VU memory from TOP + 113) never
+  overlap.  The other unscheduled loops: VU1N_P3KS's main block (P3SB) is already at pairsched's bound (47 -> 47,
+  FE bound), VU1N_P3G / P3K's straight segments gain 0-1 slot between their clamp branches (left as they are), the
+  FTRV variants' segment needs FTRV in pairsched.  SD_P2V's SDPX takes the position words as FMOV.S between two
+  FSCHGs too (no VU memory copy there): p2 PI / P 100 / 97 -> 97 / 95, PIv / Pv unchanged (FE bound).
 - dc_sd_table per registered batch (fcost, NOSTATS, handler not counted) 257 -> 212 cycles: sd_run's pre-handler
   checks (no tail the handler must see written, FPSCR in the VU mode) join the loop's one per-batch branch (sd_run_fp
   with pre 0 and the loop's FPSCR word); hook C is lazy, `dc_sd_bound` = {table entry, grid}: the sphere is decoded
