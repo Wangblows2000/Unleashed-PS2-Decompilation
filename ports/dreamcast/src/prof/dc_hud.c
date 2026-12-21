@@ -1,5 +1,5 @@
 /* dc_hud: the always-on perf line (diagnostics disc; replaces the old L+R+Y toggled HUD). Top left of the picture:
- *   U33.4/61 29.9/s P120 D15 A3 C40 T0
+ *   U33.4/61 29.9/s P120 D15 A3 C40 T0 H250
  *   U  ms per game update over the last second: average / worst (dc_fskip_flip: time between game updates)
  *   /s game updates per second
  *   P  ms per second waiting on the PVR: pvr_wait_ready / render done (pvr_ta.c) + TA / texture DMA waits (dc_dma_wait)
@@ -7,10 +7,11 @@
  *   A  ms per second on AICA / G2: G2 DMA waits + CPU copies to sound RAM (G2 FIFO)
  *   C  ms per second in .cold code page-ins (L2 VRAM copy or disc read + decode, dc_cold.c cold_fill)
  *   T  PVR render timeouts since boot (pvr_wait_ready gave up; the 20th paints the hang report)
+ *   H  us this line itself costs per drawn frame (text rebuild + framebuffer copy, last window; 330 = 1% of 33 ms)
  * The window is one second, stretched (up to 5 s) until it holds a game update, so a 1 fps run still shows U.
  * Cost: the counters are added at existing wait points only (src/platform/dc_hwwatch.h). This vblank handler reads the
  * timer every 15th vblank, rebuilds the text and its 1-bit bitmap once per window, and otherwise only copies that bitmap
- * into the displayed framebuffer when the displayed buffer changes (a new frame: FB_R_SOF1) - ~4.5 k 32-bit VRAM writes
+ * into the displayed framebuffer when the displayed buffer changes (a new frame: FB_R_SOF1) - ~4.4 k 32-bit VRAM writes
  * per presented frame at 16 bpp. Glyphs: the hang report's cached 12x16 BIOS font (dc_hwwatch.c). Registered by
  * dc_hw_watch_start after pvr_init, so it runs after KOS's flip in the same vblank. Stops once a hang report is painted. */
 #include <stdint.h>
@@ -23,9 +24,9 @@
 extern uint16_t dc_hw_gly[95][16];
 
 #define REG(a) (*(volatile uint32_t *)(0xA05F8000u + (a)))
-#define NCH  44                                 /* text columns */
+#define NCH  48                                 /* text columns */
 #define MX   4                                  /* margin px (black) */
-#define BH   (16 + 2 * 2)                       /* bitmap rows: 2 + glyph 16 + 2 */
+#define BH   (16 + 2 * 1)                       /* bitmap rows: 1 + glyph 16 + 1 */
 #define BWW  ((NCH * 12 + 2 * MX + 31) / 32)    /* bitmap words per row */
 #define X0   32                                 /* top left on screen (inside a TV's safe area) */
 #define Y0   24
@@ -35,6 +36,7 @@ static uint32_t bm[BH][BWW], bw;                /* 1-bit rows, MSB = left; bw = 
 static uint32_t drawn_sof, vb, t0_ms, n0, s0, p0[DCP_N];
 static uint64_t busy0;
 static int have;
+static uint32_t self_us, self_n;            /* this file's own time and the frames it drew, this window */
 
 const char *dc_hud_text(void) { return txt; }
 
@@ -62,6 +64,8 @@ static void build(uint32_t now) {
     *p++ = ' '; *p++ = 'A'; p = put_u(p, (pv[DCP_AICA] - p0[DCP_AICA]) / dt);
     *p++ = ' '; *p++ = 'C'; p = put_u(p, (pv[DCP_COLD] - p0[DCP_COLD]) / dt);
     *p++ = ' '; *p++ = 'T'; p = put_u(p, dc_perf_rtmo);
+    *p++ = ' '; *p++ = 'H'; if (self_n) p = put_u(p, self_us / self_n); else *p++ = '-';
+    self_us = self_n = 0;
     *p = 0;
     t0_ms = now; n0 += n; s0 += s; busy0 = busy;
     for (int k = 0; k < DCP_N; k++) p0[k] = pv[k];
@@ -76,7 +80,7 @@ static void build(uint32_t now) {
         for (int gy = 0; gy < 16; gy++) {
             uint32_t g = dc_hw_gly[c - 32][gy];     /* 12 bits, MSB = left */
             if (!g) continue;
-            uint32_t *r = bm[2 + gy], w = x >> 5, sh = x & 31;
+            uint32_t *r = bm[1 + gy], w = x >> 5, sh = x & 31;
             if (sh <= 20) r[w] |= g << (20 - sh);
             else { r[w] |= g >> (sh - 20); r[w + 1] |= g << (52 - sh); }
         }
@@ -118,12 +122,13 @@ static void draw(void) {
 static void vbl(uint32_t code, void *data) {   /* IRQ context */
     (void)code; (void)data;
     if (dc_hw_reported) return;                 /* the hang report owns the screen */
-    if (++vb >= 15) { vb = 0; uint32_t now = (uint32_t)timer_ms_gettime64(); if (now - t0_ms >= 1000) build(now); }
-    if (!have) return;
+    int check = ++vb >= 15;
     uint32_t sof = REG(0x50);
-    if (sof == drawn_sof) return;               /* this frame already carries the line */
-    drawn_sof = sof;
-    draw();
+    if (!check && (!have || sof == drawn_sof)) return;   /* this frame already carries the line */
+    uint32_t t = (uint32_t)timer_us_gettime64();         /* H: own cost, measured where it runs */
+    if (check) { vb = 0; uint32_t now = (uint32_t)timer_ms_gettime64(); if (now - t0_ms >= 1000) build(now); }
+    if (have && sof != drawn_sof) { drawn_sof = sof; draw(); self_n++; }
+    self_us += (uint32_t)timer_us_gettime64() - t;
 }
 
 void dc_hud_start(void) {
