@@ -726,7 +726,7 @@ static __attribute__((noinline)) int ta_iv_fuse_adc(dc_vu1_ta_t *k, const uint32
 uint32_t vu1n_ta_ivf_s(dc_vu1_ta_t *k, const uint32_t *v, uint32_t n, uint32_t *d);
 AI float ta_zw(uint32_t zw) { return (float)(int32_t)(((zw >> 4) & 0xFFFFFF) >> 1) * 2.0f; }   /* iv_zf of the Z word */
 static float fold_zs[3];                                  /* ta_iv_fuse_fold: zlo / zhi when npos = 0 (k's layout) */
-static int ta_iv_fuse_fold(dc_vu1_ta_t *k, const uint32_t *tag, const uint32_t *iv, const uint32_t n, uint32_t *const d) {
+AI int ta_iv_fuse_fold(dc_vu1_ta_t *k, const uint32_t *tag, const uint32_t *iv, const uint32_t n, uint32_t *const d) {
     const uint32_t r = vu1n_ta_ivf_s(k, iv, n, d);
     uint32_t zl = vu_f2u(k->zlo), zh = vu_f2u(k->zhi);    /* the Z words of the extremes so far */
     if (!(r >> 31)) {                                     /* no ADC vertex: the n entries are the strip */
@@ -778,13 +778,18 @@ static int ta_iv_fuse_fold(dc_vu1_ta_t *k, const uint32_t *tag, const uint32_t *
  * answered one: the other lists' room is as it was, this list's is the chunk's): d = k->d.  fuse2's commit of the
  * batch's entries then waits for the next call, grow or end (all commit from k->d). */
 static struct { uint32_t gen, t0, t1, t2, t3, room; } fzc = { ~0u, 0, 0, 0, 0, 0 };
-AI uint32_t *ta_fuse_d(const uint32_t *tag, dc_vu1_ta_t *k, const uint32_t n, const uint32_t need) {
+AI uint32_t ta_fuse_miss(const uint32_t *tag, const dc_vu1_ta_t *k, const uint32_t n) {   /* 0: the answer is k->d */
     const uint32_t room = 2 * n + 16, t0 = tag[0] & ~0x7FFFu;
     uint32_t x = (gs_pvr_vu_fgen ^ fzc.gen) | (t0 ^ fzc.t0) | (tag[1] ^ fzc.t1) | (tag[2] ^ fzc.t2) | (tag[3] ^ fzc.t3);
     __asm__("" : "+r"(x));                                /* (one branch) */
     x |= (uint32_t)(room > fzc.room) | (uint32_t)((uint32_t)(k->dend - k->d) < 8 * room);
     __asm__("" : "+r"(x));
-    if (__builtin_expect(!x, 1)) return k->d;
+    return x;
+}
+static uint32_t tif_fgen = ~0u, tif_fok;                  /* ta_iv_fuse's converter choice (dc_vu1n_fb_gen's) */
+AI uint32_t *ta_fuse_d(const uint32_t *tag, dc_vu1_ta_t *k, const uint32_t n, const uint32_t need) {
+    const uint32_t room = 2 * n + 16, t0 = tag[0] & ~0x7FFFu;
+    if (__builtin_expect(!ta_fuse_miss(tag, k, n), 1)) return k->d;
     uint32_t *const d = gs_pvr_vu_fuse2(tag, k, need);
     if (d) { fzc.gen = gs_pvr_vu_fgen; fzc.t0 = t0; fzc.t1 = tag[1]; fzc.t2 = tag[2]; fzc.t3 = tag[3]; fzc.room = room; }
     return d;
@@ -811,9 +816,8 @@ static __attribute__((noinline)) int ta_iv_fuse(const uint32_t *tag, const uint3
     if (!d) return ta_iv_slow(tag, iv, n);
 #if defined(DC_VU_SH4) && DC_VU1N_ASM && !defined(DC_VU1N_XYCHECK)
     {   /* the converter choice is the batch's (fb_k's tables are begin's): asked once per batch */
-        static uint32_t fgen = ~0u, fok;
-        if (__builtin_expect(fgen != dc_vu1n_fb_gen, 0)) { fgen = dc_vu1n_fb_gen; fok = k->alut == k->c8 && ta_iv_fn(k) == vu1n_ta_iv_s; }
-        if (fok & !IV_ADC(iv + 16)) return ta_iv_fuse_fold(k, tag, iv, n, d) ? FUSE_OK(n) : ta_iv_slow(tag, iv, n);
+        if (__builtin_expect(tif_fgen != dc_vu1n_fb_gen, 0)) { tif_fgen = dc_vu1n_fb_gen; tif_fok = k->alut == k->c8 && ta_iv_fn(k) == vu1n_ta_iv_s; }
+        if (tif_fok & !IV_ADC(iv + 16)) return ta_iv_fuse_fold(k, tag, iv, n, d) ? FUSE_OK(n) : ta_iv_slow(tag, iv, n);
     }
 #endif
     uint32_t npos = 0, adc = 0, ilo = 0, ihi = 0, amin = 255; float qlo = 0.0f, qhi = 0.0f;
@@ -2581,13 +2585,45 @@ static __attribute__((noinline)) int sd_drop_iv_ask(dc_vu1_t *v, uint32_t top, c
     return sd_drop_iv_tail(v, top, iv, n);
 }
 #endif
+#if DC_VU1_TA && DC_VU1_TA_SBATCH && defined(DC_VU_SH4) && DC_VU1N_ASM && !defined(DC_VU1N_XYCHECK)
+/* dc_vu1n_ta_iv's usual answer in this frame: ta_iv_fuse's fold path when nothing is left to decide on the way (the
+ * fused join on, the strip batch open and no fan, NLOOP n, the caller's FPSCR the VU mode, the batch's converter the
+ * ivf_s one, vertex 2 drawn, ta_fuse_d's cached room): the same calls and writes (capture, fold, its fallback);
+ * anything else dc_vu1n_ta_iv from the start (nothing changed) */
+AI int ta_iv_go(dc_vu1_t *v, const uint32_t tagqw, const uint32_t *iv, const uint32_t n) {
+    dc_vu1_ta_t *const k = &fb_k;
+    const uint32_t *const tag = v->mem[tagqw].u;
+    uintptr_t b = (uintptr_t)gs_pvr_vu_begin, f2 = (uintptr_t)gs_pvr_vu_fuse2;
+    __asm__("" : "+r"(b), "+r"(f2));
+    uint32_t bad = (uint32_t)(dc_vu1_ta_on == 0) | (uint32_t)(b == 0) | (uint32_t)(f2 == 0) | (uint32_t)!fb_open
+                   | (uint32_t)(k->fan != 0) | (uint32_t)((tag[0] & 0x7FFF) != n);
+    __asm__("" : "+r"(bad));
+    bad |= (uint32_t)!dc_vu1_fp_same() | IV_ADC(iv + 16) | (tif_fgen ^ dc_vu1n_fb_gen) | (tif_fok ^ 1u);
+    __asm__("" : "+r"(bad));
+    bad |= ta_fuse_miss(tag, k, n);
+    if (__builtin_expect(bad, 0)) return dc_vu1n_ta_iv(v, tagqw, iv, n);
+#ifdef DC_VU1N_TA_CAP
+    if (dc_vu1n_ta_cap) dc_vu1n_ta_cap(tag, iv, n);
+#endif
+    if (__builtin_expect(ta_iv_fuse_fold(k, tag, iv, n, k->d), 1)) {
+#if defined(DC_VU1_PROF) && defined(DC_VU_SH4)
+        dc_vu1_prof_direct(n);
+#endif
+        return 1;
+    }
+    return ta_iv_slow(tag, iv, n);
+}
+#else
+#define ta_iv_go dc_vu1n_ta_iv
+#endif
 int dc_vu1n_sd_drop_ta_iv(dc_vu1_t *v, uint32_t top, const uint32_t *iv, uint32_t n) {
 #if DC_VU1_TA
-    if (!sd_drop_iv_ok(v->mem, top, n)) return dc_vu1n_ta_iv(v, top + 112, iv, n);
-    if (__builtin_expect(!wc.ok, 0)) return sd_drop_iv_ask(v, top, iv, n);
-    wc.ok--;
-    if (!sd_drop_iv_xy(iv)) return dc_vu1n_ta_iv(v, top + 112, iv, n);
-    return sd_drop_iv_tail(v, top, iv, n);
+    if (__builtin_expect(sd_drop_iv_ok(v->mem, top, n), 1)) {
+        if (__builtin_expect(!wc.ok, 0)) return sd_drop_iv_ask(v, top, iv, n);
+        wc.ok--;
+        if (__builtin_expect(sd_drop_iv_xy(iv), 0)) return sd_drop_iv_tail(v, top, iv, n);
+    }
+    return ta_iv_go(v, top + 112, iv, n);                 /* (one call site: the fold inline once) */
 #else
     (void)v; (void)top; (void)iv; (void)n; return 0;
 #endif
