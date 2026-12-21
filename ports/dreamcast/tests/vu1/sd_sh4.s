@@ -845,8 +845,8 @@
 !   a + 8 not written.
 ! Software-pipelined as native_sh4.s VU1N_P2S (every float operation and its operands per value as before; the
 ! entries, the input, the scan and the outputs are equal).  Per iteration, one flycast block up to the ZMIN branch:
-!   X(k)   (XF bank, FPSCR.SZ = 1): pos / uv / colour of vertex k into the input (pos through integer registers: the
-!          streams are 4-byte aligned), its entry's command word (MOVCA.L: the line's first touch) and colour word,
+!   X(k)   (XF bank, FPSCR.SZ = 1): pos / uv / colour of vertex k into the input (pos as single FMOV.S between two
+!          FSCHGs: the streams are 4-byte aligned), its entry's command word (MOVCA.L: the line's first touch) and colour word,
 !          the A minimum (in a + 148), clip = MVP * (pos, 1), FDIV, uv ITOF12, r11 = |w| < FMIN;
 !   F(k-1) (FR bank, SZ = 0): the F word, S T X Y Z * Q, the entry's x y z u v and fog words, then the scan;
 !   T(k):  clip, Q, S, T of vertex k into the FR bank as pairs; r11 -> Q = +-MAXF (the division is unconditional:
@@ -858,21 +858,21 @@
 .macro NCFX
 	frchg
 	! SCHED-BEGIN
-	mov.l	@r6+,r0
+	! the 3 position words as single moves (FPSCR.SZ = 0 between the FSCHGs): loaded, and their copy into the input
+	! stored down from in + 12; FMOV.S moves the bits as the integer path did (6 LS operations fewer)
+	fschg
+	fmov.s	@r6+,fr8
 	add	#32,r7
-	mov.l	@r6+,r1
-	mov.l	r0,@r10
-	lds	r0,fpul
-	mov.l	@r6+,r2
-	fsts	fpul,fr8
-	mov.l	r1,@(4,r10)
-	lds	r1,fpul
-	mov.l	r2,@(8,r10)
-	fsts	fpul,fr9
+	fmov.s	@r6+,fr9
+	mov	r10,r1
+	fmov.s	@r6+,fr0
+	add	#12,r1
+	fmov.s	fr0,@-r1
+	fmov.s	fr9,@-r1
+	fmov.s	fr8,@-r1
+	fschg
 	fmov	@r5+,dr4
-	lds	r2,fpul
 	fmul	fr8,fr4
-	fsts	fpul,fr0
 	fmul	fr8,fr5
 	fmov	@r5+,dr6
 	fmul	fr9,fr6
