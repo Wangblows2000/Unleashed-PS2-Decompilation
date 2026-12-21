@@ -11,6 +11,9 @@ ASSETS: the real assets dir (converted/buttons, converted/svr_index.tsv, extract
      record, and its decoded level 0 must equal the substituted SVR's pixels in the PVR form (T4 / T8: PAL4 / PAL8 with
      an ARGB8888 CLUT, exact; CT32: 16-bit colour by alpha content, exact to that format). .fco rows: leaf == substitute.
    Map rows whose leaf is not stored (Japanese / FR / DE / IT / ES entries alias English) are rebuilt here instead.
+   Every .svr leaf built from a converted/vmutext/map.csv substitute (memory-card wording atlases, options-menu label
+   images: all UI) must be stored at full size (no texture-diet shift; pvrtex afs_plugin gives a substitute its
+   original's class, the substituted sha1 being in no inventory).
 2. Runs tests/buttons/check_buttons.py unchanged, with svrio.rgba answering the PVN1-decoded pixels: the DC texture =
    the leaf from the AFS, the PS2 texture = its own PVN1 form (same class), so "pixels changed outside prompts" compares
    two textures through the same encoding. Sheets go to OUT_DIR/sheets.
@@ -52,6 +55,10 @@ def main(a):
     org_id = {int(r['orig_sha1'][:8], 16): r['orig_sha1'] for r in rows if r['ext'] == '.svr'}
     fco_out = {r['out_sha1']: r['orig_sha1'] for r in rows if r['ext'] == '.fco'}
     fco_org = {r['orig_sha1'] for r in rows if r['ext'] == '.fco'}
+    vpath = os.path.join(assets, 'converted/vmutext/map.csv')
+    vm_id = {int(r['out_sha1'][:8], 16): r['name'] for r in (csv.DictReader(open(vpath)) if os.path.exists(vpath) else ())
+             if r['ext'] == '.svr'}
+    vm_ok = set()
     f = open(afs, 'rb'); n = struct.unpack('<I', f.read(8)[4:])[0]
     tab = sorted({struct.unpack('<II', f.read(8)) for _ in range(n)})
     found, missed, npvn, nplain, bad = {}, [], 0, 0, []
@@ -70,9 +77,14 @@ def main(a):
             sid = struct.unpack_from('<I', d, o + pvn_decode.stub_at(d, o)[1] + 8)[0]
             if sid in org_id: missed.append(name)
             elif sid in sub_id: found.setdefault(sub_id[sid], d)
+            elif sid in vm_id:
+                shifts = [pvrtex.ns_of(x[5]) for x in pvn_decode.block(d, o)[0] if x[0] == pvrtex.K_TEX]
+                if any(sh != (0, 0) for sh in shifts): bad.append('reduced UI substitute %s %s' % (vm_id[sid], shifts))
+                else: vm_ok.add(sid)
     print('AFS: %d distinct extents, %d PVN1 .svr leaves, %d .svr leaves not PVN1; %d of %d map rows stored, %d PS2-prompt '
           'originals left%s' % (len(tab), npvn, nplain, len(found), len(rows), len(missed),
                                 (' (' + ', '.join(missed[:5]) + ')') if missed else ''))
+    print('vmutext UI substitutes stored at full size: %d of %d distinct' % (len(vm_ok), len(set(vm_id))))
     DEC, exact, stats = {}, 0, []
     for r in rows:
         k = r['orig_sha1']

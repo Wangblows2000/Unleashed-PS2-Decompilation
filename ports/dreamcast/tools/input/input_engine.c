@@ -21,6 +21,8 @@
  *                            each ,off dereferences: v = word(v + off)
  *   U tmo period mask STEP   until the condition STEP (an S, R or M step; its own timeout ignored) holds, press the
  *                            RetroPad buttons mask for period/2 fields, release them for period/2, repeat
+ *   V tmo period mask STEP   as U, but the timeout is soft: logged ("soft timeout") and the script goes on (long
+ *                            blind play segments that end on a condition or after tmo fields)
  *   P name                   PNG of the last presented picture -> OUT/name.png
  *   O key=value              change a core option now (e.g. reicast_device_port1_slot1=None pulls the VMU)
  *   L text                   mark in input.log
@@ -199,7 +201,7 @@ static int in_parse(char *s, in_step *st) {   /* 0 ok */
         if (sscanf(s, "%ld %255s %2s %lx", &st->a, ch, op, &v) != 4) return -1;
         for (char *t = strtok(ch, ","); t && st->nchain < 8; t = strtok(NULL, ",")) st->chain[st->nchain++] = (uint32_t)strtoul(t, NULL, 0);
         memcpy(st->cmp, op, 3); st->b = (long)v; return 0; }
-    case 'U': { unsigned m;
+    case 'U': case 'V': { unsigned m;
         if (sscanf(s, "%ld %ld %x %n", &st->a, &st->b, &m, &n) < 3 || !n || st->b < 2) return -1;
         st->c = m; st->sub = calloc(1, sizeof *st->sub);
         if (in_parse(s + n, st->sub) || !strchr("SRM", st->sub->op)) return -1;
@@ -288,8 +290,13 @@ static void in_tick(void) {
         case 'S': case 'R': case 'M':
             if (!in_cond(s, what, sizeof what)) { if (el >= s->a) in_timeout(s, what); return; }
             break;
-        case 'U':
+        case 'U': case 'V':
             if (!in_cond(s->sub, what, sizeof what)) {
+                if (el >= s->a && s->op == 'V') {
+                    g_in_mask = g_in_base;
+                    inlogf("field %ld press-until soft timeout after %ld fields (%s)\n", g_field, el, what);
+                    break;
+                }
                 if (el >= s->a) { in_timeout(s, what); return; }
                 g_in_mask = (uint16_t)(g_in_base | ((el % s->b) < s->b / 2 ? (uint16_t)s->c : 0));
                 return;

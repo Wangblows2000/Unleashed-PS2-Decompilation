@@ -1,8 +1,9 @@
 ! VU1 native kernels, pass 2 (dc_vu1_native.c): per vertex clip = MVP * (pos, 1), Q, ST, screen, guard band,
 ! fog, backface (ADC), XYZF2, prelit colour copy.  Float operations in the VU program's order (RZ set by dc_vu1_run).
 ! int vu1n_p2_<v>(vu1n_p2_t *a): 0 = batch written, 1 = a vertex has w outside the guard band (nothing but the GIF
-! area and the skin records written: the caller runs the translated program).  a: K, in, rec, out, n, M, -, -,
-! h[8] (a0 a1 a2 b0 b1 b2 cs q).  rec (skinned, 32 B / vertex, 8-byte aligned): A, B bone rows (C), N, P; N written here (exact variants:
+! area and the skin records written: the caller runs the translated program); vu1n_p2_S2 / S1: 0x4000 = a bone's rows
+! wrap VU memory (P2SLA).  a: K, in, rec, out, n, M, pad[0] (S2 / S1: VU memory - 48), -, h[8] (a0 a1 a2 b0 b1 b2
+! cs q).  rec (skinned, 32 B / vertex, 8-byte aligned): A, B bone rows (C; S2 / S1: rec 0 only, P2SLA the others), N, P; N written here (exact variants:
 ! the skin of each vertex in the XF bank, so a guard-band exit wastes no later vertex) or by the C pass (FTRV variants).
 ! K (floats, 8-byte aligned; pairs at even indices are read as FMOV.D pairs, FPSCR.SZ = 1 around them, FR2n = the
 !   lower address): 0 2^-12, 1 MAXF bits, 2 FMIN (Q), 3 -, 4-19 MVP in lane pairs (x y, then z w; per pair M0 M0' M1
@@ -662,6 +663,58 @@
 .endif
 	fadd	\cn,fr4
 .endm
+! P2SLA (in X(k), r9 = rec k + 1): the bone rows of vertex k + 1 (of k again when k is the last: r8 = 1) to its record,
+! as dc_vu1_native.c bk_bones: row = (u + 384) & 0x3FF, row pointer = VU memory + 16 row; 2-bone: B from uv.z, A from
+! uv.w; 1-bone: A = B from pos.w.  r4 |= 16 row + 48: bit 14 set by a row > 1020 (its 4 rows wrap VU memory: 0x4000
+! returned, the caller declines the batch).  r1-r3 scratch; stack @(4, 8, 12 r15): VU memory - 48, 0x3FF, 384.  The
+! caller supplies vertex 0's rows (rec 0) and VU memory - 48 in a->pad[0]; rec has room for n + 1 records.
+.macro P2SLA s
+	mov	r8,r3
+	add	#-1,r3
+	tst	r3,r3
+	movt	r3
+	add	#-1,r3
+	mov	#48,r1
+	and	r1,r3
+	add	r6,r3
+.if \s == 2
+	mov.l	@(40,r3),r1
+	mov.l	@(44,r3),r2
+	mov.l	@(12,r15),r3
+	add	r3,r1
+	add	r3,r2
+	mov.l	@(8,r15),r3
+	and	r3,r1
+	and	r3,r2
+	shll2	r1
+	shll2	r2
+	shll2	r1
+	shll2	r2
+	add	#48,r1
+	add	#48,r2
+	or	r1,r4
+	or	r2,r4
+	mov.l	@(4,r15),r3
+	add	r3,r1
+	add	r3,r2
+	mov.l	r2,@r9
+	mov.l	r1,@(4,r9)
+.else
+	mov.l	@(12,r3),r1
+	mov.l	@(12,r15),r3
+	add	r3,r1
+	mov.l	@(8,r15),r3
+	and	r3,r1
+	shll2	r1
+	shll2	r1
+	add	#48,r1
+	or	r1,r4
+	mov.l	@(4,r15),r3
+	add	r3,r1
+	mov.l	r1,@r9
+	mov.l	r1,@(4,r9)
+.endif
+.endm
 ! X(k): FR bank at entry and exit; r6, r7, r9 advance
 .macro P2SX s
 	frchg
@@ -746,6 +799,7 @@
 	fadd	fr12,fr0
 	fmov	@r12+,dr4
 .endif
+	P2SLA	\s
 	! clip = MVP * (P, 1): P = fr8 fr9 fr0; x y into dr4, z w into dr2; lanes as VU1N_P2's, interleaved
 	fmov	@r12+,dr6
 	fmul	fr8,fr4
@@ -941,6 +995,15 @@
 	fmov.s	fr13,@-r15
 	fmov.s	fr14,@-r15
 	fmov.s	fr15,@-r15
+	mov	#96,r0
+	shll2	r0
+	mov.l	r0,@-r15
+	mov	#4,r0
+	shll8	r0
+	add	#-1,r0
+	mov.l	r0,@-r15
+	mov.l	@(24,r4),r0
+	mov.l	r0,@-r15
 	mov.l	r4,@-r15
 	mov.l	@r4,r5
 	mov.l	@(4,r4),r6
@@ -955,6 +1018,7 @@
 	fmov.s	@r4+,fr13
 	mov.l	@r4+,r11
 	fmov.s	@r4+,fr10
+	mov	#0,r4
 	mov	#-128,r13
 	shll8	r13
 	extu.w	r13,r13
@@ -965,8 +1029,10 @@
 	add	#-48,r6
 	add	#-64,r7
 	fschg
+	! SCHED-BEGIN
 	P2SX	\skin
 	P2ST
+	! SCHED-END
 	bf	.Lb0\@
 	P2SRARE	.Lb0\@
 .Lb0\@:
@@ -975,8 +1041,10 @@
 	bra	.Llast\@
 	nop
 .Ltop\@:
+	! SCHED-BEGIN
 	P2SX	\skin
 	P2SF	-16, 1
+	! SCHED-END
 	bt	.Lr1\@
 .Lb1\@:
 	tst	r2,r2
@@ -1010,9 +1078,11 @@
 	mov.l	r10,@-r1
 	fmov.s	fr15,@-r1
 	fmov.s	fr14,@-r1
-	mov	#0,r0
+	mov	#64,r0
+	shll8	r0
+	and	r4,r0
 .Lret\@:
-	add	#4,r15
+	add	#16,r15
 	fmov.s	@r15+,fr15
 	fmov.s	@r15+,fr14
 	fmov.s	@r15+,fr13

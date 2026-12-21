@@ -1,0 +1,33 @@
+# UI text legibility (build-time substituted UI textures): options-menu labels (fskip_menu label images) and the VMU
+# caution message of the options auto-save (vmutext wording atlas). Both were stored at 1/8 per side before pvrtex
+# gave substituted atlases their original's class (docs/BUTTONS.md). Check the PNGs: labels and message readable.
+#   python3 tools/input/run_script.py tests/input/game/ui_text.pad GDI --out build/run_uitext --wall 3600
+include common/boot_to_title.pad
+press DOWN
+wait 20
+press CROSS
+wait_mode option 2400
+wait 120
+png opt_list
+# sound row: open, change, apply -> a changed setting makes the options exit auto-save (mode 20)
+press DOWN
+wait 20
+press CROSS
+wait 30
+press DOWN
+wait 20
+press CROSS
+wait 30
+png opt_sound_applied
+press CIRCLE
+wait_mode optionsave 1200
+png save_00
+wait 20
+png save_20
+wait 40
+png save_60
+wait 60
+png save_120
+wait_serial /VMU: close +-> 0,/ 3600
+wait_mode title 3600
+png back_to_title

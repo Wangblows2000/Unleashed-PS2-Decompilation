@@ -448,6 +448,12 @@ th-gamefast:
 th-gamecut:
 	sh tests/asm_c/test_gamecut.sh
 test-host: th-gamecut
+# VRAM allocator (src/mem/dc_pvrmem.c: placement, exact holes) and the L2 victim policy (src/mem/dc_cold.c: span, floor, margin)
+th-vram:
+	sh tests/mem/pvrmem_host.sh
+	sh tests/mem/l2span_host.sh
+	sh tests/mem/l2policy_host.sh
+test-host: th-vram
 # native sprintf / snprintf integer path (src/platform/dc_sprintf.c) == the translated originals and their callees
 th-sprintf:
 	sh tests/asm_c/test_sprintf.sh

@@ -34,6 +34,8 @@
 #      a saturated WSL VM starves the Windows portproxy and the ssh link drops.
 set -e
 DECK=${DECK:-dcdeck}
+# one multiplexed ssh connection per laptop: repeated kex through the Windows portproxy drops when WSL is busy (2026-12-21)
+DECK_SSHO="-o ConnectTimeout=120 -o ControlMaster=auto -o ControlPath=${XDG_RUNTIME_DIR:-/tmp}/dcdeck-%C -o ControlPersist=600 -o ServerAliveInterval=30"
 MP=$(cd "$(dirname "$0")/../.." && pwd)          # main port root (the checkout holding this script)
 MR=$(cd "$MP/../.." && pwd)                      # main repo root
 R=$(cd "${DECK_TREE:-$MR}" && pwd)              # laptop repo root mirrored by this call
@@ -48,11 +50,11 @@ store() {   # no --partial (rs): an interrupted copy must not leave a truncated 
   ssh_ 'test -d .cache/dcport/ocache' || { echo "deck: no object store on the Deck yet"; return 0; }
   mkdir -p ~/.cache/dcport/ocache
   for i in 1 2 3; do
-    if out=$(ionice -c3 nice -n 10 rsync -a --ignore-existing --exclude='*.tmp' --info=stats1 -e ssh "$DECK:.cache/dcport/ocache/" ~/.cache/dcport/ocache/); then
+    if out=$(ionice -c3 nice -n 10 rsync -a --ignore-existing --exclude='*.tmp' --info=stats1 -e "ssh $DECK_SSHO" "$DECK:.cache/dcport/ocache/" ~/.cache/dcport/ocache/); then
       echo "$out" | grep -E 'Number of regular files transferred' | sed 's/^/deck: store: /'; return 0; fi
     echo "deck: store rsync retry $i" >&2; sleep 3; done; return 1; }
-ssh_() { local i rc; for i in 1 2 3 4; do ssh -o ConnectTimeout=120 "$DECK" "$@"; rc=$?; [ $rc != 255 ] && return $rc; sleep 5; done; return 255; }   # 255 = link/ssh failure (the wired link flaps briefly)
-rs() { local i; for i in 1 2 3; do ionice -c3 nice -n 10 rsync -a --partial --info=stats1 -e ssh "$@" && return 0; echo "deck: rsync retry $i" >&2; sleep 3; done; return 1; }   # the WSL portproxy drops links now and then
+ssh_() { local i rc; for i in 1 2 3 4; do ssh $DECK_SSHO "$DECK" "$@"; rc=$?; [ $rc != 255 ] && return $rc; sleep 5; done; return 255; }   # 255 = link/ssh failure (the wired link flaps briefly)
+rs() { local i; for i in 1 2 3; do ionice -c3 nice -n 10 rsync -a --partial --info=stats1 -e "ssh $DECK_SSHO" "$@" && return 0; echo "deck: rsync retry $i" >&2; sleep 3; done; return 1; }   # the WSL portproxy drops links now and then
 
 cmd=${1:-}; shift || true
 case "$cmd" in
@@ -93,7 +95,7 @@ sync)
     # Detached on the Deck (a dropped ssh link must not kill the copy) and polled; mkdir = atomic start marker; the copy
     # runs under the main tree's build lock, then the target tree's lock is taken for the final rename.
     ssh_ "[ -d '$P/build' ] || ! mkdir '$P/$J/seeding' 2>/dev/null || { nohup setsid sh -c \"cd '$MP' && flock $J/build.lock sh -c 'rm -rf $P/.seed.build && cp -a build $P/.seed.build && mkdir -p $P/assets && rm -rf $P/assets/extracted $P/assets/converted && cp -a assets/extracted assets/converted $P/assets/ && cp -a $MR/orig $R/' && flock '$P/$J/build.lock' mv '$P/.seed.build' '$P/build' && echo seeded || { rm -rf '$P/.seed.build'; echo seed failed; }; rmdir '$P/$J/seeding'\" > '$P/$J/seed.log' 2>&1 < /dev/null & }"
-    until ssh_ "test -d '$P/build' || { test ! -d '$P/$J/seeding' && grep -q 'seed failed' '$P/$J/seed.log' 2>/dev/null && exit 3; }"; rc=$?; [ $rc = 0 ] || [ $rc = 3 ]; do sleep 20; done
+    until ssh_ "test -d '$P/build' || { test ! -d '$P/$J/seeding' && grep -q 'seed failed' '$P/$J/seed.log' 2>/dev/null && exit 3; }"; rc=$?; [ $rc = 0 ] || [ $rc = 3 ]; do sleep 60; done
     [ $rc = 3 ] && { echo "deck: seeding $P failed (see $J/seed.log on the Deck)" >&2; exit 1; }
   fi
   # .gitignore rules as per-directory rsync filters: ignored paths are neither sent nor deleted (the Deck keeps its own
@@ -111,7 +113,7 @@ reseed)
   # pipeline fix lands in main), detached on the Deck and polled; both trees' build locks held for the copy
   [ "$R" != "$MR" ] || { echo "deck: reseed is for worktree trees (DECK_TREE=...)" >&2; exit 2; }
   ssh_ "rm -f '$P/$J/reseed.done'; nohup setsid sh -c \"cd '$MP' && flock $J/build.lock flock '$P/$J/build.lock' sh -c 'rsync -a --delete --exclude=/disc/COLD.BIN --exclude=/disc/BIN/*.SH4 assets/converted/ $P/assets/converted/ && rm -f $P/build/gdi/disc.gdi $P/build/stamps/ovl && cp -a assets/manifest.csv $P/assets/ && { cp -a build/stamps/extract build/stamps/svrindex build/stamps/textures build/stamps/buttons build/stamps/vmutext build/stamps/t4plan build/stamps/ramplan build/stamps/afs build/stamps/aica build/stamps/audio build/stamps/movie_dummy build/stamps/movies $P/build/stamps/ 2>/dev/null || true; }' && touch '$P/$J/reseed.done'\" > '$P/$J/reseed.log' 2>&1 < /dev/null &"
-  until ssh_ "test -f '$P/$J/reseed.done'" 2>/dev/null; do sleep 20; done; echo "deck: reseeded $P" ;;
+  until ssh_ "test -f '$P/$J/reseed.done'" 2>/dev/null; do sleep 60; done; echo "deck: reseeded $P" ;;
 push)
   [ $# -gt 0 ] || { echo "deck: push PATH..." >&2; exit 2; }
   for p in "$@"; do d=$(dirname "$p"); ssh_ "mkdir -p '$P/$d'"; rs --delete "$P/$p" "$DECK:$P/$d/" >/dev/null; echo "deck: pushed $p"; done ;;
@@ -126,14 +128,14 @@ build|run)
   b64=$(printf '%s\n' "$line" | base64 -w0)   # the command travels encoded: no premature expansion on either side
   nonce=$$.$(date +%s%N)   # a retried ssh (rc 255 after the remote side already ran) must not start a second job
   ssh_ "cd '$P' && mkdir -p $J && { [ \"\$(cat $J/$tag.nonce 2>/dev/null)\" = $nonce ] && exit 0; echo $nonce > $J/$tag.nonce; } && rm -f $J/$tag.rc && echo $b64 | base64 -d > $J/$tag.cmd && nohup setsid bash -c '
-          exec 9>$J/$lock.lock; flock 9; $wpre while :; do $wchk for k in 0 1 2; do exec 8>\$HOME/.deck-build-slot.\$k; flock -n 8 && break 2; exec 8>&-; done; sleep 10; done; $wpost . ./env.sh >/dev/null 2>&1; export PATH=\$HOME/.local/bin:\$PATH DECK_JOBS=${DECK_JOBS:-\$((\$(nproc)-2))} LP_NUM_THREADS=\${LP_NUM_THREADS:-2}
+          exec 9>$J/$lock.lock; flock 9; $wpre while :; do $wchk for k in 0 1 2 3 4 5; do exec 8>\$HOME/.deck-build-slot.\$k; flock -n 8 && break 2; exec 8>&-; done; sleep 10; done; $wpost . ./env.sh >/dev/null 2>&1; export PATH=\$HOME/.local/bin:\$PATH DECK_JOBS=${DECK_JOBS:-\$((\$(nproc)-2))} LP_NUM_THREADS=\${LP_NUM_THREADS:-2}
           s=\$(date +%s); nice -n 10 bash -c \"\$(cat $J/$tag.cmd)\" > $J/$tag.log 2>&1; rc=\$?
           echo \"deck: rc \$rc in \$((\$(date +%s)-s)) s\" >> $J/$tag.log; echo \$rc > $J/$tag.rc' >/dev/null 2>&1 < /dev/null &"
   echo "deck: started $cmd $tag in $P: $line" ;;
 wait)
   tag=${1:?TAG}; o=$P/build-deck/$tag; mkdir -p "$o"
   # short polls: one long-held ssh session through the Windows portproxy can be dropped mid-wait
-  until ssh_ "test -f '$P/$J/$tag.rc'" 2>/dev/null; do sleep 20; done
+  until ssh_ "test -f '$P/$J/$tag.rc'" 2>/dev/null; do sleep 60; done
   rc=$(ssh_ "cat '$P/$J/$tag.rc'"); rs "$DECK:$P/$J/$tag.log" "$DECK:$P/$J/$tag.cmd" "$o/" >/dev/null
   # builds: the ELF comes back (symbolize/profiling); the ~1 GB GDI stays on the Deck (laptop disk is an HDD) unless
   # DECK_GDI=1. Emulator runs use the Deck copy: `deck.sh run TAG -- ... build/gdi/disc.gdi ...`.

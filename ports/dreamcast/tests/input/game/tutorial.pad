@@ -4,9 +4,12 @@
 # for after the Dragon Road goal; this pad records how far the path gets (docs/COMPATIBILITY.md "Cutscene skip").
 #   python3 tools/input/run_script.py tests/input/game/tutorial.pad build/gdi/disc.gdi --out build-cut/run_tut --wall 3600
 include common/new_game_to_movie.pad
-press_until START mode adventure every 120 timeout 3600
+# soft segments (press_until ... soft): a timeout goes on; these expects keep the verdict
+expect "CUTSKIP: talk on"
+expect /AICA-ADXT: ADXT .*C_TALK.*\.ADX go/
+press_until START mode adventure every 120 timeout 3600 soft
 mark scene: Chip talk (mode 6)
-press_until START serial "CUTSKIP: talk on" every 120 timeout 3600
+press_until START serial "CUTSKIP: talk on" every 120 timeout 3600 soft
 wait_mode actionsonic 7200
 mark scene: first stage (mode 4)
 wait_serial /AICA-ADXT: AIXP .*MYK\.AIX go/ 3600
@@ -15,7 +18,7 @@ mark tutorial: stage BGM
 # voice prompt ~700 fields after the BGM
 wait 600
 png tut_stage
-press_until A serial /AICA-ADXT: ADXT .*C_TALK.*\.ADX go/ every 90 timeout 3600
+press_until A serial /AICA-ADXT: ADXT .*C_TALK.*\.ADX go/ every 90 timeout 3600 soft
 mark tutorial: prompt 1 voice
 wait 180
 png tut_prompt1

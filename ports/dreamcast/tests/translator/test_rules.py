@@ -187,13 +187,14 @@ if CXX:
             '  static void* operator new(unsigned n) { void* p = al(n); ((unsigned short*)p)[0] = 0x1234; return p; } };\n'
             'struct D : B { D() { ref = 1; m8 = 0; } };\n'
             'extern "C" void* mk() { return new D; }\n'
-            'extern "C" int nz(int* p) { int v = *p; if (!p) g(p); return v; }\n')
+            'extern "C" int nz(int* p) { int v = *p; if (!p) g(p); return v; }\n'
+            'extern "C" int pw(char* p, unsigned n) { if (p + n < p) return 77003; return 77004; }\n')
         def lt(extra):
             subprocess.run([CXX, '-Os', '-m4-single', '-ml', '-w', '-fno-strict-aliasing', '-fno-store-merging', '-fdump-tree-optimized=' + o + '.lt'] + extra + ['-c', 'lt.cpp', '-o', 'lt.o'], check=True, cwd=tmp)
-            t = open(o + '.lt').read(); return '4660' in t, 'g (' in t
+            t = open(o + '.lt').read(); return '4660' in t, 'g (' in t, 'n.0' not in t
         base_, dec_ = lt([]), lt(gamelink.DECOMP_FLAGS)
-        check('baseline: GCC drops the pre-constructor store of operator new and the null test after a dereference', base_ == (False, False), base_)
-        check('DECOMP_FLAGS: pre-constructor store kept (-fno-lifetime-dse), null test kept (-fno-delete-null-pointer-checks)', dec_ == (True, True), dec_)
+        check('baseline: GCC drops the pre-constructor store of operator new and the null test after a dereference, folds the pointer-wrap test', base_ == (False, False, False), base_)
+        check('DECOMP_FLAGS: pre-constructor store kept (-fno-lifetime-dse), null test kept (-fno-delete-null-pointer-checks), pointer-wrap test kept (-fwrapv-pointer)', dec_ == (True, True, True), dec_)
         for nm_, body in (('a', 'struct I { int p[10]; int f; }; extern "C" I X; inline I* inst() { return &X; } extern "C" int fa() { return inst()->f; }'),
                           ('b', 'struct I { int p[12]; int f; }; extern "C" I Y; inline I* inst() { return &Y; } extern "C" int fb() { return inst()->f; }')):
             open(os.path.join(tmp, nm_ + '.cpp'), 'w').write(body)
@@ -237,8 +238,47 @@ if CXX and os.path.exists(PLUGIN):
         dis = subprocess.run([CXX.replace('g++', 'objdump'), '-d', o], capture_output=True, text=True).stdout
         # dynamic realignment of the local area: (sp + k) >> 4 << 4 via shlr2/shlr2/shll2/shll2
         check('plugin: aggregate locals realigned to 16', dis.count('shll2') >= 2 and dis.count('shlr2') >= 2, dis)
+        # 3c. hidden aggregate result slots: a discarded result (`mk(a);`) and a copied one (`t = mk(a)`, t addressable:
+        # no return-slot optimization) went to GCC's expand-time temporary at sp + k, 4-aligned only. b197p stg155 night
+        # boss: func_0038C3F0 discarded func_001FA2C0's matrix into sp+0, the callee's masked sq copy (func_005182E0,
+        # `ea & ~15`) overwrote its saved pr: FAULT pc = pr = 3F800000. Both now pass a realigned VAR_DECL slot.
+        open(os.path.join(tmp, 'rs.cpp'), 'w').write(
+            'struct M { float m[16]; };\nextern "C" M mk(int); extern "C" void use(M*);\n'
+            'extern "C" void f(int a) { mk(a); }\n'
+            'extern "C" void h(int a) { M t; use(&t); t = mk(a); use(&t); }\n')
+        r = subprocess.run([CXX, '-Os', '-m4-single', '-ml', '-w', '-fpcc-struct-return', '-fplugin=' + PLUGIN,
+                            '-fplugin-arg-mwret-rslot-stats', '-c', 'rs.cpp', '-o', 'rs.o'], capture_output=True, text=True, cwd=tmp)
+        dis = subprocess.run([CXX.replace('g++', 'objdump'), '-d', '--no-show-raw-insn', os.path.join(tmp, 'rs.o')],
+                             capture_output=True, text=True).stdout
+        check('plugin: discarded / copied aggregate results get an aligned return slot (no sp-direct r4)',
+              r.returncode == 0 and 'mwret-rslot: f mk discarded 64' in r.stderr and 'mwret-rslot: h mk copied 64' in r.stderr
+              and not re.search(r'mov\s+r15,r4', dis), (r.stderr.strip()[-300:], dis))
     finally:
         shutil.rmtree(tmp)
+# 3d. the whole class on a linked build (tools/audit/qalign.py): no call (direct, hoisted / spilled target, vtable slot,
+# pointer; arguments a0-a3 and stack words t0-t3) passes r15 + k as an argument that the ORIGINAL callee reaches with
+# lq / sq / lqc2 / sqc2 (b197p: exactly func_0038C3F0 -> func_001FA2C0 a0 sp+0)
+sys.path.insert(0, os.path.join(PORT, 'tools', 'audit'))
+import qalign as _qa
+_L = [(0x00, 'mov.l', '00000010 <_g+0x10>,r1\t! 400 <_func_A>'),   # literal (pool word at 0x10), spilled in the
+      (0x02, 'jsr', '@r1'), (0x04, 'mov.l', 'r1,@(8,r15)'),            # delay slot of the call through it
+      (0x06, 'mov.l', '00000044 <_g+0x44>,r2\t! 500 <_mips_resolve>'),
+      (0x08, 'jsr', '@r2'), (0x0a, 'nop', ''),
+      (0x0c, 'bra', '00000014 <_g+0x14>'), (0x0e, 'mov', 'r0,r9'),
+      (0x10, '.word', '0x0400'), (0x12, 'mov.w', '@(8,r13),r9'),     # pool word decoded as an instruction
+      (0x14, 'mov.l', '@(8,r15),r3'), (0x16, 'jsr', '@r3'), (0x18, 'nop', ''),
+      (0x1a, 'jsr', '@r9'), (0x1c, 'nop', '')]
+_P = _qa.Cfg(_L)
+check('qalign: call target through a delay-slot spill and r15 reload = the literal',
+      _qa.defs(_L, _P, 11, 'r3') == {('sym', '_func_A')}, _qa.defs(_L, _P, 11, 'r3'))
+check('qalign: pointer from mips_resolve across a branch (literal-pool words skipped) = translated jalr',
+      _qa.defs(_L, _P, 13, 'r9') == {('ret', '_mips_resolve')}, _qa.defs(_L, _P, 13, 'r9'))
+_elf = os.path.join(PORT, 'build', 'unleashed.elf'); _vpy = os.path.expanduser('~/src/venv/bin/python')
+if CXX and os.path.exists(_elf) and os.path.exists(_vpy) and os.path.exists(os.path.join(PORT, '..', '..', 'orig', 'SLUS_218.46')):
+    r = subprocess.run([_vpy, os.path.join(PORT, 'tools', 'audit', 'qalign.py'), _elf], capture_output=True, text=True)
+    check('qalign: no sp-direct argument reaches an original quadword access (linked build)', r.returncode == 0,
+          (r.stdout.splitlines()[:8], r.stderr.strip()[-300:]))
+else: print('info qalign: no linked build / venv / orig here, section 3d skipped')
 
 # 4. custom_delete classification on the original binary (Havok destructor vs global-delete destructor)
 ELF = os.path.expanduser('~/Desktop/game/SLUS_218.46')
@@ -1325,6 +1365,379 @@ if os.path.exists(os.path.join(PORT, '..', '..', 'orig', 'SLUS_218.46')):
               [l for l in r.stdout.splitlines() if 'MISSING' in l][:8])
     else: print('info void-ret: no linked build here, SH-4 r0 check skipped')
 else: print('info void-ret: orig/SLUS_218.46 missing, section 22 skipped')
+
+# 23. decomp data symbols as absolute-address accesses (tools/gamelink.py dsym_abs). GCC assumes two distinct
+# declarations never overlap, but D_ symbols are carved out of larger original objects (D_00872C90[8] IS D_00872C98)
+# and no option turns that assumption off; `const`-declared ones are also cached across calls.
+da = gamelink.dsym_abs
+t23, n23 = da('extern "C" {\nextern s32 D_0076062C[]; extern s32 D_00760630[];\nextern s32 D_0076062C[];\n'
+              'extern void D_000E2FD0(void); extern u32 D_10000000; extern u8 D_00872C98, D_00872C99;\n'
+              'u32 D_00880000 = 1; void* tbl[] = { &D_00760630 };\n'
+              'int f() { static int D_00890000; extern u8 D_008A0000; return D_00890000 + D_008A0000 + D_0076062C[1]; }\n}\n')
+check('dsym_abs: data symbols rewritten after each extern declaration (redeclaration re-armed), code / hardware addresses, '
+      'the unit\'s own definition and a local static left alone',
+      n23 == 5 and t23.count('#define D_0076062C (*(__typeof__(D_0076062C) *)0x0076062Cu)') == 2
+      and t23.count('#undef D_0076062C') == 2 and '#define D_00872C99' in t23 and '#define D_008A0000' in t23
+      and not any(f'#define {x}' in t23 for x in ('D_000E2FD0', 'D_10000000', 'D_00880000', 'D_00890000')), (n23, t23))
+check('dsym_abs: a unit without extern data declarations is returned unchanged',
+      da('int f(int a) { return a + 1; }\n') == ('int f(int a) { return a + 1; }\n', 0)
+      and da('#define X extern u8 D_00872C98;\nX\nint g() { return D_00872C98; }\n')[1] == 0)
+if CXX:
+    tmp = tempfile.mkdtemp()
+    try:
+        srcs = ('typedef int s32; typedef unsigned char u8;\nextern "C" { void h(int);\nextern s32 D_0076062C[]; extern s32 D_00760630[]; '
+                'extern const s32 D_00700000; extern u8 D_00760900[0x10]; struct G { char pad[0xC]; s32 c; }; extern G D_00760700;\n'
+                'int al(int i) { D_00760630[0] = 1; D_0076062C[i] = 2; return D_00760630[0] + 91000; }\n'
+                'int cs() { int a = D_00700000; h(2); return a + D_00700000 + 5; }\n'
+                'void* tbl[] = { &D_00760700, D_00760900, D_0076062C + 2 };\n'
+                'int mm() { return D_00760700.c + sizeof(D_00760900); }\n}\n')
+        def al(txt, tag):
+            open(os.path.join(tmp, tag + '.cpp'), 'w').write(txt)
+            subprocess.run([CXX, '-Os', '-m4-single', '-ml', '-w', '-fno-strict-aliasing', '-fdump-tree-optimized=' + os.path.join(tmp, tag + '.opt')]
+                           + gamelink.DECOMP_FLAGS + ['-S', tag + '.cpp', '-o', tag + '.s'], check=True, cwd=tmp)
+            o_ = open(os.path.join(tmp, tag + '.opt')).read(); a_ = open(os.path.join(tmp, tag + '.s')).read()
+            return 'return 91001' in o_, '* 2' in o_, a_
+        b0, b1, _ = al(srcs, 'base'); r0, r1, ra = al(da(srcs)[0], 'abs')
+        check('baseline: GCC forwards a store past an overlapping symbol and caches a const-declared symbol across a call', b0 and b1, (b0, b1))
+        check('dsym_abs: the load after the overlapping store and the second const load are kept', not r0 and not r1, (r0, r1))
+        check('dsym_abs: static initialisers keep the addresses (0x760700, 0x760900, 0x760634), no D_ symbol left undefined',
+              all(f'.long\t{v}' in ra for v in (0x760700, 0x760900, 0x760634)) and '_D_00' not in ra, [l for l in ra.splitlines() if 'long' in l][:8])
+    finally:
+        shutil.rmtree(tmp)
+
+# 24. MW semantics GCC treats as undefined (docs/COMPATIBILITY.md "MW semantics" rows; tools/gccplugin/mwret.cc,
+# tools/mips2c.py poll_loads, tools/audit/mwsem.py). Probed on mwccps2 -O4,s: `!b` = sltu+xori (normalised), `b == true`
+# = raw byte compare, `(int)b` = raw byte, variable shifts = sllv/srlv/srav (count & 31), an empty polling loop re-loads.
+if CXX and os.path.exists(PLUGIN):
+    tmp = tempfile.mkdtemp()
+    try:
+        open(os.path.join(tmp, 'ms.cpp'), 'w').write(
+            'typedef unsigned u32; typedef int s32; typedef unsigned long long u64;\n'
+            'struct S { bool b; unsigned char c; bool d; }; extern bool D_G; extern "C" void h(int);\n'
+            'extern "C" { int bnot(S* s) { return !s->b; }  int beqt(S* s) { return s->b == true; }\n'
+            'int beqf(S* s) { return s->b == false; }  int bint(S* s) { return s->b; }\n'
+            'void bcpn(S* s) { s->d = !s->b; }  int bglob() { return !D_G; }\n'
+            'int band(S* s) { return s->b && s->d; }  int bloc(int a) { bool l = a > 3; return !l; }\n'
+            'u32 shr(u32 x, u32 n) { return x >> n; }  s32 sar(s32 x, int n) { x >>= n; return x; }\n'
+            'u32 shl(u32 x, u32 n) { return x << n; }  u32 msk(u32 n) { return 0xFFFFFFFFu >> (32 - n); }\n'
+            'u64 shl64(u64 x, u32 n) { return x << n; }  u32 shc(u32 x) { return x >> 3; }\n'
+            'int un1(int c) { int x; if (c) x = 5; return x; }  int un2(int c) { int y; return y + c; }\n'
+            'enum E { A, B, C }; int en(E e) { switch (e) { case A: return 1; case B: return 2; case C: return 3; } return 81000; }\n'
+            'struct H { unsigned short a, b; int c; }; void sm(H* h) { h->a = 1; h->b = 2; }\n'
+            'bool br(int); int bcn(int x) { return !br(x); }  int bca(int x) { return br(x) && br(x + 1); }\n'
+            'int bpn(bool b) { return !b; }  void bpw(bool b) { b = !b; h(b); } }\n')
+        def ms(extra):
+            r = subprocess.run([CXX, '-Os', '-m4-single', '-ml', '-w', '-g0', '-fno-strict-aliasing'] + gamelink.DECOMP_FLAGS + extra
+                               + ['-S', 'ms.cpp', '-o', 'ms.s'], capture_output=True, text=True, cwd=tmp)
+            fn = {}; cur = None
+            for l in open(os.path.join(tmp, 'ms.s')):
+                m = re.match(r'_(\w+):$', l)
+                if m: cur = m.group(1); fn[cur] = ''; continue
+                if cur and l.startswith('\t') and not l.startswith('\t.'): fn[cur] += l
+            return fn, r.stderr
+        b0, _ = ms([]); p0, err = ms(['-fplugin=' + PLUGIN])
+        check('baseline: GCC `!b` on a bool field = xor #1, `b == true` = the byte itself, `x >> n` without a count mask',
+              'xor\t#1' in b0['bnot'] and 'cmp/eq' not in b0['beqt'] and '#31' not in b0['shr'], (b0['bnot'], b0['beqt'], b0['shr']))
+        check('plugin: `!b` / `b == false` / `s->d = !s->b` / `!global` test the whole byte (tst, no xor #1)',
+              all('tst' in p0[f] and 'xor\t#1' not in p0[f] for f in ('bnot', 'beqf', 'bcpn', 'bglob')), {f: p0[f] for f in ('bnot', 'beqf', 'bcpn', 'bglob')})
+        check('plugin: `b == true` compares the raw byte with 1, `(int)b` is the raw byte, `b && d` is 0/1',
+              'cmp/eq\t#1' in p0['beqt'] and 'tst' not in p0['bint'] and p0['band'].count('tst') == 2, (p0['beqt'], p0['bint'], p0['band']))
+        check('plugin: a call declared bool, used as a truth value, tests the whole r0 (`!f()` tst, no xor #1; `f() && g()` 0/1)',
+              'tst' in p0['bcn'] and 'xor\t#1' not in p0['bcn'] and 'xor\t#1' in b0['bcn'] and p0['bca'].count('tst') == 2, (b0['bcn'], p0['bcn'], p0['bca']))
+        check('plugin: a bool parameter is tested on the whole register (`!b`: tst r4,r4; GCC: low byte); a written one is left alone',
+              'tst\tr4,r4' in p0['bpn'] and '#255' not in p0['bpn'] and 'tst\tr4,r4' not in b0['bpn'] and 'tst\tr4,r4' not in p0['bpw'], (b0['bpn'], p0['bpn'], p0['bpw']))
+        check('plugin: a bool local is not rewritten (no byte load: always 0/1)', 'mov.b' not in p0['bloc'], p0['bloc'])
+        check('plugin: variable shift counts masked like sllv/srlv/srav (& 31; 64-bit & 63), constant shifts untouched',
+              all('#31' in p0[f] for f in ('shr', 'sar', 'shl', 'msk')) and '#63' in p0['shl64'] and '#31' not in p0['shc'],
+              {f: p0[f] for f in ('shr', 'sar', 'shl', 'msk', 'shl64', 'shc')})
+        check('DECOMP_FLAGS: an enum value outside the enumerators reaches the code after the switch (no -fstrict-enums)',
+              '81000' in p0['en'] or '81000' in open(os.path.join(tmp, 'ms.s')).read(), p0['en'])
+        check('DECOMP_FLAGS: adjacent u16 field stores stay two 16-bit stores (-fno-store-merging; MW stores each field)',
+              p0['sm'].count('mov.w') == 2 and 'mov.l\tr' not in p0['sm'].replace('mov.l\t.L', ''), p0['sm'])
+        check('plugin: uninitialised locals reported (definite / maybe) for tools/audit/mwsem.py uninit',
+              re.search(r"mwret-uninit: \S+: un2: 'y' definite", err) and re.search(r"mwret-uninit: \S+: un1: 'x' maybe", err), err)
+    finally:
+        shutil.rmtree(tmp)
+else: print('skip section 24 plugin rows (sh-elf-g++ or build/mwret.so missing)')
+POLL = """#include "common.h"
+extern "C" asm void t_poll(void) {
+    lui v0, 0x84
+L00100004:
+    lw v1, 0x10(v0)
+    andi v1, v1, 0x4
+    nop
+    beqz v1, L00100004
+    nop
+    addiu a0, zero, 0x8
+L00100018:
+    lw a1, 0x0(a0)
+    bnez a1, L00100018
+    daddu a0, a1, zero
+    lui a2, 0x84
+L00100028:
+    lw a3, 0x20(a2)
+    addiu a2, a2, 0x4
+    bnez a3, L00100028
+    nop
+    jr ra
+    nop
+}
+"""
+out = m2c('t_poll_00100000.cpp', POLL, set())
+check('mips2c poll_loads: the load deciding a call-free store-free loop from an unchanged address is volatile',
+      '*(volatile s32*)(u32)(r_v0 + 16)' in out, [l for l in out.splitlines() if 'r_v0 + 16' in l])
+check('mips2c poll_loads: pointer chasing and a moving address keep plain loads',
+      out.count('volatile s32*') == 1, [l for l in out.splitlines() if 'volatile s32' in l])
+if os.path.exists(os.path.join(PORT, '..', '..', 'orig', 'SLUS_218.46')):
+    sys.path.insert(0, os.path.join(PORT, 'tools', 'audit')); import mwsem
+    ps = {s for _, s in mwsem.poll_sites()}; pb = {b for b, _ in mwsem.poll_sites()}
+    check('mwsem poll: the linked SDK polling loops are found in the original (0x659B8C, 0x6A5F04, 0x5B7244, 0x5B7FBC)',
+          {0x659B8C, 0x6A5F04, 0x5B7244, 0x5B7FBC} <= pb, sorted(hex(x) for x in pb))
+    inv_ = mwsem.inventory(); fa_ = sorted(inv_)
+    def src_(a):
+        k = fa_[max(0, __import__('bisect').bisect_right(fa_, a) - 1)]
+        return inv_[k][1] if a < k + inv_[k][0] else ''
+    dp_ = [hex(b) for b in pb if src_(b).startswith('src/') and not src_(b).startswith('src/asm/')]
+    check('mwsem poll: no decomp-sourced function has one (the plugin needs no polling rewrite)', not dp_, dp_)
+
+# 25. mw_vtables.py entry mapping (ABI audit 2026-12-20 F1-grindpath): a single-function unit names its entry by
+# `// SYMBOL:`, by the `/* X was func_ADDR */` trailer or by its file stem; a unit that also defines operator new had
+# two global MW functions and no row at all -> no __vt__54boost_detail_sp_counted_impl_p_Message_MsgHitGrindPath, so
+# its counted block kept the abstract base vptr 0x84A720 (dispose slot 0: exit at the first grind rail).
+import mw_vtables
+tg = mw_vtables.targets('/x/gameplay/Message_MsgHitGrindPath_MakeSharedPtr_00232960.cpp',
+                        '/* Message_MsgHitGrindPath_MakeSharedPtr was func_00232960 (address 0x00232960) */\n')
+check('mw_vtables targets: file stem / renaming trailer name the entry',
+      tg.get('Message_MsgHitGrindPath_MakeSharedPtr') == 0x232960 and tg.get('func_00232960') == 0x232960, tg)
+vtrows = dict(l.split(',') for l in open(os.path.join(PORT, 'src', 'game', 'mw_vtables.csv')).read().splitlines()[1:])
+check('mw_vtables.csv: grind-path counted block, CObjNutsBattle, SQStream rows present',
+      vtrows.get('__vt__54boost_detail_sp_counted_impl_p_Message_MsgHitGrindPath') == '0x00850B00'
+      and vtrows.get('__vt__14CObjNutsBattle') == '0x00853C40' and vtrows.get('__vt__8SQStream') == '0x0084B240')
+if os.path.exists(os.path.join(PORT, '..', '..', 'tools', 'local', 'wibo')) and os.path.exists(os.path.join(PORT, '..', '..', 'orig', 'SLUS_218.46')):
+    _, rows_ = mw_vtables.one(os.path.join(PORT, '..', '..', 'src', 'gameplay', 'Message_MsgHitGrindPath_MakeSharedPtr_00232960.cpp'))
+    check('mw_vtables: the grind-path unit resolves its counted-block vtable 0x850B00 (MW compile)',
+          isinstance(rows_, list) and ('__vt__54boost_detail_sp_counted_impl_p_Message_MsgHitGrindPath', 0x850B00) in [(r[0], r[1]) for r in rows_], rows_)
+else: print('info mw_vtables MW compile: tools/local/wibo or orig/SLUS_218.46 missing, skipped')
+
+# 26. mwabi diagnostics -> gamelink (tools/gamelink.py mwabi_bad): a polymorphic constructor without its vtable store
+# (no mw_vtables.csv row, or an MI embedded vtable that does not check out) fails the unit (bin2asm fallback);
+# destructor findings and implicit constructors of classes built only as a base subobject (Bv under SquirrelObject in
+# s81_func_001F4A20: the derived constructor stores its own vptr) do not. tools/audit/mwabi_audit.py: 0 linked.
+tmp = tempfile.mkdtemp()
+try:
+    o = os.path.join(tmp, 'u.cpp')
+    open(o + '.diag', 'w').write('mwabi: NO_VTABLE_ADDR __vt__4Dtor (destructor) at x.cpp:3\n'
+                                 'mwabi: NO_VTABLE_ADDR __vt__2Bv (implicit base constructor) at x.cpp:15\n')
+    ok1 = gamelink.mwabi_bad(o) is None
+    open(o + '.diag', 'a').write('mwabi: NO_VTABLE_ADDR __vt__1X (constructor) at x.cpp:9\n')
+    e1 = gamelink.mwabi_bad(o)
+    open(o + '.diag', 'w').write('mwabi: MI_VTABLE_MISMATCH E base B word 11 of 0x008546D0 (implicit constructor) at x.cpp:4: x\n')
+    e2 = gamelink.mwabi_bad(o)
+    check('gamelink mwabi_bad: constructor findings fail the unit, destructor / base-only implicit ones do not',
+          ok1 and e1 and '__vt__1X (constructor)' in e1 and e2 and 'MI_VTABLE_MISMATCH' in e2, (ok1, e1, e2))
+finally:
+    shutil.rmtree(tmp)
+
+# 27. MI secondary vptr stores (tools/mwabi.py vt_stores; ABI audit 2026-12-20 F2): MWCC constructors / destructors
+# store the vptr of every further polymorphic base subobject (its embedded vtable VT + 4k), not only the primary one.
+# TResult 0x33AF70 `sw 0x854700,0x48(s1)` (else CMessageActor keeps 0x84AF40: slot 2 = `return 0`, the message
+# manager drops every result-screen message); MAutoSave 0x481CB8 0x85A740 @+0x34. Each embedded vtable is checked in
+# the original image ({RTTI of the class, negative offset}); a stand-in base with too few virtuals is reported.
+if os.path.exists(vpy) and os.path.exists(os.path.join(PORT, '..', '..', 'orig', 'SLUS_218.46')):
+    tmp = tempfile.mkdtemp()
+    try:
+        real = os.path.join(PORT, '..', '..', 'src'); dst = os.path.join(tmp, 'o.cpp'); csv0 = os.path.join(PORT, 'src', 'game', 'mw_vtables.csv')
+        for rel, want in (('gameplay/TResult_Construct_0033AED0.cpp', '__mwvp = (void*)0x008546D0u; ((CC_CMessageActor*)this)->__mwvp = (void*)0x00854700u;'),
+                          ('gameplay/MAutoSave_Construct_00481C80.cpp', '__mwvp = (void*)0x0085A6F0u; ((CC_CMessageActor*)this)->__mwvp = (void*)0x0085A740u;')):
+            r = subprocess.run([vpy, os.path.join(PORT, 'tools', 'mwabi.py'), os.path.join(real, rel), dst, f'--vtables={csv0}'], capture_output=True, text=True)
+            check(f'mwabi MI vptr: {rel} stores the primary and the embedded vtable', r.returncode == 0 and want in open(dst).read(), r.stderr.strip()[-300:])
+        # synthetic classes on TResult's real vtable: 10 primary slots -> CMessageActor table at word 12 (checks out);
+        # a primary base with 9 virtuals puts it at word 11 (a slot word): reported, no store
+        src = os.path.join(tmp, 'mi2.cpp'); csv = os.path.join(tmp, 'vt.csv')
+        open(csv, 'w').write('class_symbol,vtable_address\n__vt__1D,0x008546D0\n__vt__1E,0x008546D0\n__vt__1F,0x008546D0\n')
+        v10 = ''.join(f'virtual void a{i}(); ' for i in range(10)); v9 = ''.join(f'virtual void a{i}(); ' for i in range(9))
+        open(src, 'w').write(
+            f'struct A {{ char pad[0x1C]; {v10}}};\nstruct A9 {{ char pad[0x1C]; {v9}}};\n'
+            'struct B { char pad[0x28]; virtual void b0(); };\n'
+            'struct D : A, B { D(); ~D(); };\nD::D() {}\nD::~D() {}\n'
+            'struct E : A9, B { E(); };\nE::E() {}\n'
+            'struct F : A, B { virtual void f0(); };\nvoid *mk_f() { return new F(); }\n'
+            + ''.join(f'void A::a{i}() {{}} ' for i in range(10)) + ''.join(f'void A9::a{i}() {{}} ' for i in range(9))
+            + 'void B::b0() {} void F::f0() {}\n')
+        r = subprocess.run([vpy, os.path.join(PORT, 'tools', 'mwabi.py'), src, dst, f'--vtables={csv}'], capture_output=True, text=True)
+        out = open(dst).read() if r.returncode == 0 else ''
+        check('mwabi MI vptr: ctor, dtor and implicit ctor store B at 0x854700; a mis-declared primary base is reported, not stored',
+              out.count('((B*)this)->__mwvp = (void*)0x00854700u;') == 3 and '0x008546FCu' not in out
+              and 'MI_VTABLE_MISMATCH E base B word 11' in r.stderr, r.stderr.strip()[-400:])
+        if shutil.which('g++') and out:
+            main = dst + '.main.cpp'
+            open(main, 'w').write(out + '\n#include <cstdio>\n#include <cstdint>\n'
+                'extern "C" void dc_mw_null_slot(const void *, const void *, int, const char *) {}\n'
+                'int main() { D d; F *f = (F *)mk_f(); printf("%x %x %x %x\\n", (unsigned)(uintptr_t)((A *)&d)->__mwvp, (unsigned)(uintptr_t)((B *)&d)->__mwvp,'
+                ' (unsigned)(uintptr_t)((A *)f)->__mwvp, (unsigned)(uintptr_t)((B *)f)->__mwvp); return 0; }\n')
+            exe = os.path.join(tmp, 'mi2')
+            c = subprocess.run(['g++', '-w', '-o', exe, main], capture_output=True, text=True)
+            run = subprocess.run([exe], capture_output=True, text=True).stdout.split() if c.returncode == 0 else []
+            check('mwabi MI vptr: host run (D(), new F()) leaves both subobjects on the MW vtables', run == ['8546d0', '854700'] * 2,
+                  run or c.stderr.strip()[-300:])
+    finally:
+        shutil.rmtree(tmp)
+else: print('info mwabi MI vptr: libclang or orig/SLUS_218.46 missing, section 27 skipped')
+
+# 28. long64() contexts (ABI audit 2026-12-20 F1-long-cast-refcount): MW `long` is 64-bit wherever it names storage or
+# a value -- pointer / reference targets, casts, sizeof, for-statement declarations -- and stays 32-bit only as a
+# by-value parameter or return declarator. `*(long*)c = 1; *(long*)(c + 8) = 1;` (boost refcounts, original `sd`)
+# compiled to two 32-bit stores before: the high words stayed heap garbage and the counts never reached 0.
+src26 = ('long g; long f(long a, unsigned long *b, long &c);\n'
+         'void h(char *c, void *p, int x) { *(long*)c = 1; *(long*)(c + 8) = 1; g = (long)x + sizeof(long);\n'
+         '  for (unsigned long i = 0; i < 3; i++) {} long v = static_cast<long>(x); void (*fp)(long) = 0;\n'
+         '  if ((unsigned long)x >= 0x80) {} }\n'
+         'static inline long k(long n) { return (long)n; }\n')
+out26, n26 = gamelink.long64(src26)
+exp26 = ('s64 g; long f(long a, u64 *b, s64 &c);\n'
+         'void h(char *c, void *p, int x) { *(s64*)c = 1; *(s64*)(c + 8) = 1; g = (s64)x + sizeof(s64);\n'
+         '  for (u64 i = 0; i < 3; i++) {} s64 v = static_cast<s64>(x); void (*fp)(long) = 0;\n'
+         '  if ((u64)x >= 0x80) {} }\n'
+         'static inline long k(long n) { return (s64)n; }\n')
+check('long64: pointers, casts, sizeof, for declarations 64-bit; by-value parameters / returns 32-bit', out26 == exp26, out26)
+for rel in ('gameplay/SharedPtr_ConstructFromRawPtr_B_0033ED40.cpp', 'twins/SharedPtr_ConstructFromRawPtr_0040D3B0.cpp',
+            'twins/SharedPtr_ConstructFromRawPtr_C_00215E40.cpp', 'twins/t_SLUS_218_func_00481080.cpp',
+            'twins/t_SLUS_218_func_004828A0.cpp', 'gameplay/s53_func_00525660.cpp'):
+    t26, _ = gamelink.long64(open(os.path.join(PORT, '..', '..', 'src', rel), errors='replace').read())
+    check(f'long64: {rel} keeps no 32-bit long cast / pointer', not re.search(r'\(\s*(?:unsigned\s+)?long\s*\*?\s*\)', t26)
+          and '*(s64*)c = 1' in t26 if 'SharedPtr' in rel or 't_SLUS' in rel else not re.search(r'\(\s*long\s*\)', t26))
+
+# 29. 64-bit integer argument widths (tools/abiwidth.py; ABI audit 2026-12-20 F1-u64-mask-1FF660): a native definition
+# `u64* func_001FF660(u64* p, u64 m)` reads m from r5:r6; translated callers pass a1 by the argmask row (not wide ->
+# one slot), decomp callers by their own declaration (`s32`). gamelink makes the row's wide column the native
+# definition's (eff_row) and fails the link on a declaration whose widths differ (decl_def_mismatches).
+import abiwidth
+r27 = abiwidth.regs('u64*', 'u64* p, u64 m')
+check('abiwidth regs: pointer -> a0 i, u64 -> a1 L; floats skipped; aggregate return takes a0',
+      r27 == [('a0', 'i'), ('a1', 'L')] and abiwidth.regs('void', 'f32 x, s64 y, int z') == [('a0', 'L'), ('a1', 'i')]
+      and abiwidth.regs('CVec', 'int a') == [('a0', 'i'), ('a1', 'i')] and abiwidth.regs('void', 'Foo f') is None, r27)
+check('abiwidth eff_row: `2 0 0 -` + u64 a1 -> a1; agreeing rows unchanged; a wide row of a 32-bit definition narrowed',
+      abiwidth.eff_row(['func_001FF660', '2', '0', '0', '-'], r27) == 'a1'
+      and abiwidth.eff_row(['f', '2', '0', '0', 'a1'], r27) is None
+      and abiwidth.eff_row(['f', '2', '0', '0', 'a1'], [('a0', 'i'), ('a1', 'i')]) == '-')
+tmp = tempfile.mkdtemp()
+try:
+    for n, t in (('def.cpp', 'extern "C" u64* func_001FF660(u64* p, u64 m) { return p; }\n'),
+                 ('bad.cpp', 'extern "C" void func_001FF660(void* p, s32 v);\nvoid g(void *p) { func_001FF660(p, 0); }\n'),
+                 ('good.cpp', 'extern "C" u64* func_001FF660(u64* p, u64 m);\n')):
+        open(os.path.join(tmp, n), 'w').write(t)
+    us = [(os.path.join(tmp, n), None) for n in ('def.cpp', 'bad.cpp', 'good.cpp')]
+    mm27 = abiwidth.decl_def_mismatches(us, {'func_001FF660': us[0]})
+    check('abiwidth decl_def_mismatches: the s32 declaration of a u64 definition is reported, the u64 one is not',
+          [(os.path.basename(u[0]), n, g, a, b) for u, n, g, a, b in mm27] == [('bad.cpp', 'func_001FF660', 'a1', 'i', 'L')], mm27)
+finally:
+    shutil.rmtree(tmp)
+fb27 = {int(l.split()[0], 16) for l in open(os.path.join(PORT, 'src', 'game', 'force_bin.txt')) if l.strip() and not l.startswith('#')}
+check('force_bin.txt: func_001FF660 translated from the binary (callers declare s32, row a1 narrow)', 0x1FF660 in fb27)
+ul27 = os.path.join(PORT, 'build', 'game', 'units.list')
+if os.path.exists(ul27):
+    r = subprocess.run([sys.executable, os.path.join(PORT, 'tools', 'abiwidth.py'), ul27], capture_output=True, text=True)
+    check('abiwidth: the linked build has no declaration / definition width mismatch', r.returncode == 0, r.stdout.strip()[-400:])
+else: print('info abiwidth: no linked build here, units.list check skipped')
+
+# 30. redeclared vtable layouts vs the original (tools/mwabi.py vt_of / vt_real / layout_decl / check_word; follow-up of
+# ABI audit F2): every unit redeclares its classes; a stand-in base with fewer virtuals than the original (TResult's
+# CC_CMessageActor: 1 virtual, CMessageActor 0x84AF40 has dtor + 4) shifts every later word (TResult::w0 is word 15 as
+# declared, the original's first own slot is word 19 = 0x331400). Class identity = mw_vtables row of its name (or of a
+# `CC_` stand-in's name) whose original RTTI names that class. A call / delete through a shifted word, past the
+# original's end or on an embedded header is VTABLE_LAYOUT_MISMATCH and gamelink fails the unit (bin2asm); unused
+# shifted words are listed only (VTABLE_LAYOUT_DECL): no linked unit uses one (tools/audit/mwabi_audit.py).
+if os.path.exists(vpy) and os.path.exists(os.path.join(PORT, '..', '..', 'orig', 'SLUS_218.46')):
+    tmp = tempfile.mkdtemp()
+    try:
+        csv = os.path.join(tmp, 'vt.csv'); src = os.path.join(tmp, 'lay.cpp'); dst = os.path.join(tmp, 'lay.out.cpp')
+        open(csv, 'w').write('class_symbol,vtable_address\n__vt__7TResult,0x008546D0\n__vt__13CMessageActor,0x0084AF40\n'
+                             '__vt__1V,0x0084A2C0\n')
+        def mw30(text):
+            open(src, 'w').write(text)
+            r = subprocess.run([vpy, os.path.join(PORT, 'tools', 'mwabi.py'), src, dst, f'--vtables={csv}'], capture_output=True, text=True)
+            return r.stderr
+        v10 = ''.join(f'virtual void a{i}(); ' for i in range(10))
+        cls = (f'struct TObj {{ char pad[0x1C]; {v10}}};\n'
+               'struct CC_CMessageActor { char pad[0x28]; virtual void w0(); };\n'
+               'struct TResult : TObj, CC_CMessageActor { virtual void x0(); };\n')
+        e = mw30(cls + 'void use(TResult *t) { t->x0(); }\n')
+        check('mwabi layout: a call through a word a short stand-in base shifted is VTABLE_LAYOUT_MISMATCH',
+              'VTABLE_LAYOUT_MISMATCH TResult word 15 (call x0)' in e and 'shifted' in e
+              and 'VTABLE_LAYOUT_DECL TResult words 15-16 untrusted' in e, e.strip()[-400:])
+        e = mw30(cls + 'void use(TResult *t, CC_CMessageActor *m) { t->a3(); m->w0(); }\n')
+        check('mwabi layout: calls before the shift / inside the stand-in block are not', 'VTABLE_LAYOUT_MISMATCH' not in e, e.strip()[-400:])
+        v7 = ''.join(f'virtual void w{i}(); ' for i in range(7))
+        e = mw30(f'struct CC_CMessageActor {{ char pad[0x28]; {v7}}};\nvoid use(CC_CMessageActor *m) {{ m->w1(); m->w6(); }}\n')
+        check('mwabi layout: a call past the original vtable (over-declared) is VTABLE_LAYOUT_MISMATCH, an earlier one is not',
+              'VTABLE_LAYOUT_MISMATCH CC_CMessageActor word 8 (call w6)' in e and 'word 3 (call w1)' not in e, e.strip()[-400:])
+        v12 = ''.join(f'virtual void v{i}(); ' for i in range(12))
+        e = mw30(f'struct V {{ {v12}}};\nvoid use(V *v) {{ v->v11(); }}\n')
+        check('mwabi layout: a row whose original RTTI names another class (V -> CVector 0x84A2C0) is not that class',
+              'VTABLE_LAYOUT' not in e, e.strip()[-400:])
+        o30 = os.path.join(tmp, 'u.cpp'); open(o30 + '.diag', 'w').write('mwabi: VTABLE_LAYOUT_MISMATCH X word 8 (call w6) at a.cpp:2: y\n')
+        check('gamelink mwabi_bad: a call through a shifted vtable word fails the unit', bool(gamelink.mwabi_bad(o30)))
+        rel = 'gameplay/TResult_Construct_0033AED0.cpp'
+        r = subprocess.run([vpy, os.path.join(PORT, 'tools', 'mwabi.py'), os.path.join(PORT, '..', '..', 'src', rel), dst,
+                            f'--vtables={os.path.join(PORT, "src", "game", "mw_vtables.csv")}'], capture_output=True, text=True)
+        check(f'mwabi layout: {rel} lists TResult words 15+ (short CC_CMessageActor), uses none, keeps its MI vptr store',
+              r.returncode == 0 and 'VTABLE_LAYOUT_DECL TResult words 15-16 untrusted' in r.stderr and 'VTABLE_LAYOUT_MISMATCH' not in r.stderr
+              and '0x00854700' in open(dst).read(), r.stderr.strip()[-300:])
+    finally:
+        shutil.rmtree(tmp)
+else: print('info mwabi layout: libclang or orig/SLUS_218.46 missing, section 30 skipped')
+
+# 31. compile reports (<obj>.uninit / .layout) travel with the object through the host object store: a store hit restores
+# them; an entry without stored reports marks the object .noside (mwsem uninit counts it as not covered)
+_oc = tempfile.mkdtemp(); _sv = (gamelink.OCACHE, gamelink.OCACHE_MB); gamelink.OCACHE, gamelink.OCACHE_MB = _oc + '/s', 64
+_o = _oc + '/a.o'; open(_o, 'wb').write(b'O'); open(_o + '.uninit', 'w').write("mwret-uninit: f.c:3: f: 'x' definite\n")
+gamelink.ocache_put('cd' * 8, _o); os.remove(_o + '.uninit'); open(_o + '.layout', 'w').write('stale\n')
+_h1 = gamelink.ocache_get('cd' * 8, _o)
+_r1 = (open(_o + '.uninit').read() if os.path.exists(_o + '.uninit') else '', os.path.exists(_o + '.layout'), os.path.exists(_o + '.noside'))
+os.remove(os.path.join(_oc, 's', 'cd', 'cd' * 8 + '.o.side')); _h2 = gamelink.ocache_get('cd' * 8, _o)
+_r2 = (os.path.exists(_o + '.uninit'), os.path.exists(_o + '.noside'))
+gamelink.OCACHE, gamelink.OCACHE_MB = _sv; shutil.rmtree(_oc)
+check('object store: a hit restores the unit\'s compile reports (uninit kept, stale layout removed); no stored reports -> .noside',
+      _h1 and _h2 and _r1 == ("mwret-uninit: f.c:3: f: 'x' definite\n", False, False) and _r2 == (False, True), (_r1, _r2))
+
+# 32. B56-L inline cores (tools/mips2c.py inline_core / inline_row_ok, tools/gamelink.py inline filter; ws-cg 2026-12-21):
+# gp only as a load / store base, FPU arithmetic, at most INL_MAX instructions; a core that reads a register outside the
+# callee's mask row (an ARGMASK_FIXED prototype of a native callee) is not inlined; a call is replaced by its core.
+def seq30(*ins):
+    return [(mn, list(ops), None) for mn, ops in ins] + [('jr', ['ra'], None), ('nop', [], None)]
+q30 = mips2c.inline_core('func_00300000', seq30(('lw', ['v0', '-0x5290(gp)']), ('lwc1', ['f0', '0x4(a0)']), ('mul.s', ['f0', 'f0', 'f12']),
+                                               ('abs.s', ['f0', 'f0']), ('cvt.w.s', ['f1', 'f0'])))
+check('inline_core: gp-based load, FPU arithmetic (mul.s / abs.s / cvt.w.s) accepted', q30 is not None and len(q30[1]) == 5, q30)
+check('inline_core: gp written / gp as an ALU operand rejected',
+      mips2c.inline_core('func_00300000', seq30(('lw', ['gp', '0x0(a0)']))) is None
+      and mips2c.inline_core('func_00300000', seq30(('addu', ['v0', 'gp', 'a0']))) is None)
+check('inline_core: sp / ra / at operands and c.cond rejected',
+      all(mips2c.inline_core('func_00300000', seq30(x)) is None for x in
+          (('lw', ['v0', '0x0(sp)']), ('addu', ['v0', 'at', 'a0']), ('c.eq.s', ['f12', 'f13']), ('move', ['v0', 'ra']))))
+n30 = mips2c.INL_MAX
+check(f'inline_core: {n30} core instructions accepted, {n30 + 1} rejected',
+      mips2c.inline_core('func_00300000', seq30(*[('addiu', ['v0', 'v0', '1'])] * n30)) is not None
+      and mips2c.inline_core('func_00300000', seq30(*[('addiu', ['v0', 'v0', '1'])] * (n30 + 1))) is None)
+sv30 = (dict(mips2c.MASKS), dict(mips2c.INLINE))
+try:
+    mips2c._INL_OK.clear()
+    mips2c.MASKS.clear(); mips2c.MASKS.update({'func_00300100': (2, 0, 0), 'func_00300200': (1, 0, 0), 'func_00300300': (0, 1, 0), 'func_00300500': (1, 0, 0)})
+    core30 = [('lw', ['v0', '0x0(a0)']), ('addu', ['v0', 'v0', 'a1'])]
+    check('inline_row_ok: reads a0 a1 inside row (2, 0); outside row (1, 0); f12 inside (0, 1); a register written first is no read',
+          mips2c.inline_row_ok('func_00300100', core30) and not mips2c.inline_row_ok('func_00300200', core30)
+          and mips2c.inline_row_ok('func_00300300', [('mov.s', ['f0', 'f12'])])
+          and mips2c.inline_row_ok('func_00300500', [('addiu', ['a1', 'a0', '4']), ('lw', ['v0', '0x0(a1)'])]))
+    mips2c.INLINE.clear(); mips2c.INLINE.update({'func_00300100': (None, core30), 'func_00300200': (None, core30)})
+    body30 = [('ins', 'jal', ['func_00300100']), ('ins', 'addiu', ['a1', 'zero', '7']), ('ins', 'jal', ['func_00300200']), ('ins', 'nop', [])]
+    out30 = mips2c.inline_calls('func_00300400', body30)
+    check('inline_calls: delay slot first, then the core; the call outside the row stays a call',
+          out30[:3] == [('ins', 'addiu', ['a1', 'zero', '7']), ('ins', 'lw', ['v0', '0x0(a0)']), ('ins', 'addu', ['v0', 'v0', 'a1'])]
+          and out30[3] == ('ins', 'jal', ['func_00300200']), out30)
+finally:
+    mips2c.MASKS.clear(); mips2c.MASKS.update(sv30[0]); mips2c.INLINE.clear(); mips2c.INLINE.update(sv30[1]); mips2c._INL_OK.clear()
+gl30 = open(os.path.join(PORT, 'tools', 'gamelink.py')).read()
+check('gamelink inline filter: matched decomp units of the decomp tree (no family instance) are candidates',
+      "ss[0][0].startswith(SRC + os.sep) and ss[0][1] is None and '/families/' not in ss[0][0]" in gl30)
 
 print(f'{len(FAILS)} failures')
 sys.exit(1 if FAILS else 0)

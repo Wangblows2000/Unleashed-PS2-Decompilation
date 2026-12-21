@@ -1,0 +1,21 @@
+# stage-sweep chains (sweep_pad.py unit lists): 46 stage ids, one boot per chain; each stage started by the mode-4
+# request from the previous one (stage exit = teardown coverage). Skipped: 0x1A stg043, 0x1C stg045, 0x2B stg072
+# (original data, unreachable: docs/STAGE_SWEEP.md). 0x31 stg112 (empty set data) runs last in F.
+A 0x06,0x07,0x0A,0x0C,0x0D,0x12,0x13,0x14
+B 0x16,0x18,0x19,0x1B,0x1E,0x1F,0x24,0x25
+C 0x28,0x2A,0x2E,0x00,0x30,0x35,0x36,0x37
+D 0x3A,0x3B,0x3C,0x41,0x42,0x43,0x46,0x47
+E 0x48,0x49,0x4B,0x4C,0x4D,0x4E,0x4F
+F 0x53,0x54,0x55,0x57,0x58,0x59,0x31
+# mission chains (tests/stage/mission_table.py; sweep_pad.py mis:N = StartMission): every StageType-1 mission, every
+# StageType-0 entry that starts past area A or spans areas (night act sections), controls mis:5 (stg011 A) and
+# mis:105 (stg125 boss); the other StageType-0 entries = the stage chains above. Third column: play fields.
+M1 mis:1,mis:2,mis:3,mis:4,mis:5,mis:6,mis:7,mis:8,mis:9,mis:10 1800
+M2 mis:11,mis:43,mis:26,mis:27,mis:28,mis:29,mis:30,mis:31,mis:32,mis:44 1800
+M3 mis:46,mis:47,mis:48,mis:49,mis:51,mis:54,mis:55,mis:52,mis:53,mis:56 1800
+M4 mis:62,mis:64,mis:65,mis:66,mis:67,mis:68,mis:82,mis:84,mis:85,mis:86 1800
+M5 mis:83,mis:87,mis:88,mis:90,mis:91,mis:92,mis:12,mis:13,mis:14,mis:15 1800
+M6 mis:16,mis:18,mis:19,mis:20,mis:21,mis:22,mis:23,mis:24,mis:25,mis:58 1800
+M7 mis:59,mis:61,mis:60,mis:105,mis:34,mis:35,mis:36,mis:37,mis:39,mis:40 1800
+M8 mis:41,mis:42,mis:70,mis:71,mis:72,mis:73,mis:74,mis:76,mis:77,mis:78 1800
+M9 mis:80,mis:79,mis:94,mis:95,mis:96,mis:97,mis:98,mis:99,mis:100 1800

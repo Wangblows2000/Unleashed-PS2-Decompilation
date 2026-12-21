@@ -605,7 +605,8 @@ def simple_raw(mn, o):
     if mn == 'mflo': return f'{R(o[0])} = lo;'
     # memory
     ld = {'lb': 's8', 'lbu': 'u8', 'lh': 's16', 'lhu': 'u16', 'lw': 's32', 'lwu': 'u32', 'ld': 'u64'}
-    if mn in ld: return f'{R(o[0])} = (u64)(s64)*({ld[mn]}*){mem(o[1])};' if mn != 'ld' else f'{R(o[0])} = *(u64*){mem(o[1])};'
+    vq = 'volatile ' if VOL_NOW else ''   # polling read (poll_loads)
+    if mn in ld: return f'{R(o[0])} = (u64)(s64)*({vq}{ld[mn]}*){mem(o[1])};' if mn != 'ld' else f'{R(o[0])} = *({vq}u64*){mem(o[1])};'
     st = {'sb': 'u8', 'sh': 'u16', 'sw': 'u32', 'sd': 'u64'}
     if mn in st: return f'*({st[mn]}*){mem(o[1])} = ({st[mn]}){R(o[0])};'
     if mn == 'lq': return f'{{ u32 ea = {mem(o[1])} & ~15u; {R(o[0])} = *(u64*)ea; q_{o[0]} = *(u64*)(ea + 8); }}'
@@ -1475,8 +1476,60 @@ def bzero_loop(body, i):
     if len(inc) != 1 or len(dec) != 1 or inc[0] < st[0]: return None
     return P, C, j
 
+# Polling loops (docs/COMPATIBILITY.md "MW semantics: polling loops"; tools/audit/mwsem.py poll): a backward branch
+# whose loop has no store, call or jump out of it and whose condition depends only on loads from addresses the loop
+# does not change waits for another agent (interrupt handler, thread, hardware) to write that memory. The EE performs
+# the load every iteration; a plain C load there is loop-invariant to GCC, which hoists it (the loop spins forever or
+# is deleted). Those loads are emitted volatile. Linked instances: SDK 0x659B30, 0x659CC0, 0x6A5EA8.
+POLL_ALU = {'nop', 'addiu', 'addu', 'daddu', 'daddiu', 'subu', 'dsubu', 'andi', 'ori', 'xori', 'and', 'or', 'xor', 'nor',
+            'sll', 'srl', 'sra', 'dsll', 'dsrl', 'dsra', 'dsll32', 'dsrl32', 'dsra32', 'slt', 'sltu', 'slti', 'sltiu',
+            'lui', 'move', 'sllv', 'srlv', 'srav'}
+POLL_LD = {'lb', 'lbu', 'lh', 'lhu', 'lw', 'lwu', 'ld'}
+VOL_NOW = False    # the load being emitted is a polling read (poll_loads)
+def poll_loads(body):
+    """-> body indices of the loads that decide a polling loop (see above)."""
+    labs = {b[1]: k for k, b in enumerate(body) if b[0] == 'label'}
+    def reg(o): o = o.strip().lstrip('$'); return None if o in ('zero', '0') else o
+    out = set()
+    for i, b in enumerate(body):
+        if b[0] != 'ins' or b[1] not in BRANCH or b[1] in ('b', 'j', 'jal', 'jalr', 'jr') or not b[2]: continue
+        j = labs.get(b[2][-1].strip())
+        if j is None or j >= i or i + 1 >= len(body): continue
+        rng = [(k, x) for k, x in enumerate(body[j:i + 2], j) if x[0] == 'ins']
+        ok = True; wr = set()
+        for k, x in rng:
+            if k == i: continue
+            mn, ops = x[1], x[2]
+            if mn in BRANCH:
+                t = labs.get(ops[-1].strip()) if ops else None
+                if mn in ('b', 'j', 'jal', 'jalr', 'jr') or t is None or t < j: ok = False; break
+                continue
+            if mn not in POLL_ALU and mn not in POLL_LD: ok = False; break
+            if mn != 'nop' and ops and reg(ops[0]): wr.add(reg(ops[0]))
+        if not ok: continue
+        carried = {}   # register -> its last write in the loop is a polled load (its value is read back next time)
+        for _ in range(2):
+            st = {}; dn = set(); lds = set(); bst = set()   # register -> 'c' loop-constant, 't' from a polled load, 'v' varies
+            def rs_(r): return st[r] if r in dn else 'c' if r not in wr else 't' if carried.get(r) else 'v'
+            for k, x in rng:
+                mn, ops = x[1], x[2]
+                if k == i: bst = {rs_(r) for r in {reg(o) for o in b[2][:-1]} - {None}}; continue   # before the delay slot
+                if mn == 'nop' or mn in BRANCH or not ops or not reg(ops[0]): continue
+                d = reg(ops[0]); ld_ = mn in POLL_LD
+                if ld_:
+                    m = re.fullmatch(r'.*\((\$?\w+)\)', ops[1].strip()); base = reg(m.group(1)) if m else None
+                    v = 'v' if base and rs_(base) == 'v' else 't'
+                    if v == 't': lds.add(k)
+                else:
+                    ss = {rs_(r) for r in {reg(o) for o in ops[1:] if re.fullmatch(r'\$?[a-z][a-z0-9]*', o.strip())} - {None}}
+                    v = 'v' if 'v' in ss else 't' if 't' in ss else 'c'
+                st[d] = v; dn.add(d); carried[d] = ld_ and v == 't'
+        if 't' in bst and 'v' not in bst: out |= lds
+    return out
+
 def translate_func(name, body, decls, ret_float):
-    global SX_NOW
+    global SX_NOW, VOL_NOW
+    POLL = poll_loads(body)
     # computed jumps (jump tables): any instruction may be a target -> label every instruction address
     m0 = re.fullmatch(r'func_([0-9A-F]{8})', name) or (SRC_ADDR and re.fullmatch(r'([0-9A-F]{8})', SRC_ADDR))
     # named functions (e.g. SQVM_Execute) take their address from the source file name (single-function files)
@@ -1720,7 +1773,9 @@ def translate_func(name, body, decls, ret_float):
                 ds_label = ds[1]; ds = body[i + 2] if i + 2 < len(body) else ('ins', 'nop', [])
             if ds[0] != 'ins' or ds[1] in BRANCH: raise Unsupported('delay slot')
             dpos = i + 2 if ds_label else i + 1; SX_NOW = sxs[dpos] if dpos < len(body) else 0
+            VOL_NOW = dpos in POLL
             dss = fold_addr(dpos, True, LUI_AT[i]) or xsimple(dpos, ds[1], ds[2])   # this copy runs in the branch's state
+            VOL_NOW = False
             dss = lz(dss, LZIN[dpos], LZDF[dpos], dpos) if dpos < len(body) else dss
             mafter = (LZIN[dpos] & ~LZDF[dpos]) if dpos < len(body) else 0   # after the delay slot (call / jump)
             SX_NOW = sxs[i]
@@ -1788,7 +1843,8 @@ def translate_func(name, body, decls, ret_float):
             out.append(lz(f'jea{kk:08X} = (u32){R(xr)} + 0x{off & 0xFFFFFFFF:X}u;', LZIN[i], 0, i))
         fa = fold_addr(i)
         if fa: out.append(lz(fa, LZIN[i], LZDF[i], i)); KNOWN.pop(ops[0], None); i += 1; continue
-        out.append(lz(xsimple(i, mn, ops), LZIN[i], LZDF[i], i)); i += 1
+        VOL_NOW = i in POLL; st_ = xsimple(i, mn, ops); VOL_NOW = False
+        out.append(lz(st_, LZIN[i], LZDF[i], i)); i += 1
     for lb in bz_end.values(): out.append(f'{lb}:;')
     for m in re.finditer(r'q_(\w+)', '\n'.join(out)): used_q.add(m.group(1))
     ret = 'f0' if ret_float else 'r_v0' if name in WRET else '(u32)r_v0'
@@ -1967,18 +2023,22 @@ INLINE = {}      # B56-L (gamelink MIPS2C_INLINE): func -> (tail-call target or 
 HOTIND = set()   # B56-I (gamelink MIPS2C_HOTIND, src/game/hot_indirect.txt): functions whose computed calls get a
                  # per-site inline cache
 SYM2F = {}       # config/symbols.txt name -> func_XXXXXXXX (named `jal` operands of src/asm units, B56-L)
-INL_MAX = 4      # B56-L: at most this many core instructions (besides own frame / ra save-restore and nops)
+INL_MAX = 8      # B56-L: at most this many core instructions (besides own frame / ra save-restore and nops); 4 until
+                 # ws-cg (2026-12-21): with the matched decomp C/C++ callees (gamelink) most sites are 1-4 instructions
 INL_OPS = {'addiu', 'daddiu', 'addu', 'daddu', 'subu', 'dsubu', 'or', 'ori', 'and', 'andi', 'xor', 'xori', 'nor', 'lui',
            'sll', 'srl', 'sra', 'dsll', 'dsrl', 'dsra', 'dsll32', 'dsrl32', 'dsra32', 'sllv', 'srlv', 'srav', 'slt',
            'sltu', 'slti', 'sltiu', 'movz', 'movn', 'move', 'nop', 'lw', 'lh', 'lhu', 'lb', 'lbu', 'ld', 'sw', 'sh',
-           'sb', 'sd', 'lwc1', 'swc1', 'mov.s', 'mtc1', 'mfc1'}
+           'sb', 'sd', 'lwc1', 'swc1', 'mov.s', 'mtc1', 'mfc1',
+           'add.s', 'sub.s', 'mul.s', 'div.s', 'neg.s', 'abs.s', 'cvt.s.w', 'cvt.w.s'}   # FPU: translated as in any body
+INL_TWO = {'lui', 'move', 'mov.s', 'mtc1', 'mfc1', 'neg.s', 'abs.s', 'cvt.s.w', 'cvt.w.s'}   # two-operand forms
 INL_MEM = {'lw', 'lh', 'lhu', 'lb', 'lbu', 'ld', 'sw', 'sh', 'sb', 'sd', 'lwc1', 'swc1'}
 
 def inline_core(name, seq):
     """B56-L. seq: [(mnemonic, ops, jump target name or None)] from a function's entry through the delay slot of its
     first control transfer (the whole flow of a straight-line function). -> (tail-call target or None, core) when it
     ends in `jr ra` (leaf) or `j G` (tail-call thunk, G != name) and does nothing else than at most INL_MAX plain
-    ALU / load / store / FPR-move instructions (no sp, gp, ra, at, k0, k1 operand; numeric offsets) besides its own
+    ALU / load / store / FPR-move / FPU-arithmetic instructions (no sp, ra, at, k0, k1 operand, gp only as the base of
+    a load / store: the callee reads the caller's gp on the EE as well; numeric offsets) besides its own
     balanced frame (`addiu sp, sp, +-K`) and ra saves with matching restores (same slot, same width): the frame lies
     below the caller's sp (dead memory once it returns) and ra keeps its value, so a call to it behaves exactly as
     its core followed by the call to G (thunk) or nothing (leaf). None otherwise."""
@@ -2000,8 +2060,10 @@ def inline_core(name, seq):
             elif saved.get(k) != W[mn]: return None
             continue
         if mn not in INL_OPS: return None
-        if mn != 'nop' and len(ops) != (2 if mn in INL_MEM or mn in ('lui', 'move', 'mov.s', 'mtc1', 'mfc1') else 3): return None
-        if any(re.search(r'\b(sp|gp|ra|at|k0|k1)\b', o) for o in ops): return None
+        if mn != 'nop' and len(ops) != (2 if mn in INL_MEM or mn in INL_TWO else 3): return None
+        if any(re.search(r'\b(sp|ra|at|k0|k1)\b', o) for o in ops): return None
+        if any(re.search(r'\bgp\b', o) for o in ops) and not (mn in INL_MEM and re.fullmatch(r'-?(?:0x[0-9A-Fa-f]+|\d+)\(gp\)', ops[1])
+                                                              and 'gp' not in ops[0]): return None
         if mn in INL_MEM and (len(ops) != 2 or not re.fullmatch(r'-?(?:0x[0-9A-Fa-f]+|\d+)\(\w+\)', ops[1])): return None
         if mn == 'lui' and (len(ops) != 2 or not re.fullmatch(r'-?(?:0x[0-9A-Fa-f]+|\d+)', ops[1])): return None
         if mn == 'nop': continue
@@ -2011,6 +2073,22 @@ def inline_core(name, seq):
         core.append((mn, list(ops)))
     if fr != 0 or len(core) > INL_MAX: return None
     return tgt, core
+
+_INL_OK = {}
+def inline_row_ok(f, core):
+    """The argument registers F's core reads before writing them lie inside F's mask row (MASKS, positional prefixes):
+    the caller's own row was computed through this call with that row, so a register outside it may not be passed in
+    (an ARGMASK_FIXED row of a native callee is its declared prototype, which an inlined core of the original words can
+    exceed, e.g. an uninitialised MW local). Translated callees' rows come from the same words: always inside."""
+    r = _INL_OK.get(f)
+    if r is None:
+        rd = df = 0
+        for mn, ops in core:
+            u, dd = x_use_def(mn, ops); rd |= u & ~df; df |= dd
+        ni, nf = (MASKS[f][0], MASKS[f][1]) if f in MASKS else (8, 8)
+        row = sum(ABIT[x] for x in ARGR[:ni]) | sum(ABIT[x] for x in ARGR[8:8 + nf])
+        r = _INL_OK[f] = not rd & ~row
+    return r
 
 def inline_calls(name, body):
     """B56-L: `jal F; d` -> `d; <F's core>; [jal G; nop]` and `j F; d` -> `d; <F's core>; j G; nop` (thunk) or
@@ -2026,7 +2104,7 @@ def inline_calls(name, body):
                     and body[i + 1][1] not in BRANCH:
                 f = b[2][0]; f = f if f in INLINE else SYM2F.get(f, f)
                 q = INLINE.get(f)
-                if q and f != name and b[2][0] != name:
+                if q and f != name and b[2][0] != name and inline_row_ok(f, q[1]):
                     tgt, core = q
                     nb.append(body[i + 1]); nb += [('ins', mn, list(o)) for mn, o in core]
                     if tgt: nb += [('ins', b[1], [tgt]), ('ins', 'nop', [])]
@@ -2085,7 +2163,7 @@ def load_tables():
         for l in open(sy):
             m = re.match(r'\s*(\w+)\s*=\s*0x([0-9A-Fa-f]+)\s*;', l)
             if m: NAME2F[m.group(1)] = f'func_{int(m.group(2), 16):08X}'
-    INLINE.clear(); fi = os.environ.get('MIPS2C_INLINE')   # gamelink: tiny translated leaves / thunks (B56-L)
+    INLINE.clear(); _INL_OK.clear(); fi = os.environ.get('MIPS2C_INLINE')   # gamelink: tiny translated leaves / thunks (B56-L)
     if fi and os.path.exists(fi):
         for l in open(fi):
             p = l.rstrip('\n').split('\t')
