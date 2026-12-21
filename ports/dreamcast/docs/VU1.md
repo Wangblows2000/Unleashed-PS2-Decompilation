@@ -2067,6 +2067,13 @@ and the Makefile has `GAME_WRAPS += func_00523060 func_0052CF60`.
   through an asm barrier), ta_iv_fuse's entry checks and NLOOP test one branch, ta_fuse_d's known-answer test one
   branch, `need` selected without a branch, the fold's zlo / zhi written to a scratch when npos = 0 (as
   dc_vu1n_sd_ncf): fcost on the fold path 86 + 343 -> 70 + 308 cycles, 6 + 18 -> 4 + 15 blocks.
+- dc_vu1n_sd_ncf's post-kernel C (the last vertex's GIF words, k's scan fields and depth range, the fogless F word)
+  moved into the kernel's end (sd_sh4.s NCFEND, scheduled; PI0 converts the last vertex's F with the fog path, whose
+  entry fog word is 0 & fogmask = 0); the per-vertex stores of the colour and F words dropped (the colour bytes come
+  from the input qword).  fcost per batch: glue 332 -> 241 cycles, kernel end +~45, loop 131 -> 130 (PI) / 119 -> 118
+  (PI0) per vertex; kdiff ncf checks the new outputs against the old C on the reference kernel's frame.
+- dc_sd.c sd_6acba9e3: its checks one branch, the taken batch's counters in dc_vu1n_sd_ncf (it returns -1 now; the
+  failure paths marked unlikely so the taken path falls into the epilogue): wrapper 90 -> 56 cycles, glue 241 -> 257.
 - batch_k after pass 2: dc_vu1_kgen += kc_hit (no branch); the TA attempt as one branch for the usual case (relaxed
   on, no full GIF packet: dc_vu1n_ta_iv), rx_on still read after the GIF words (they may cover mem[220] / mem[221]).
 - em_batch (dc_vu1n_61ab6261 / 7b747471; b194p heavy window 2.4 %): every check one branch (gb_okb on the bits, the

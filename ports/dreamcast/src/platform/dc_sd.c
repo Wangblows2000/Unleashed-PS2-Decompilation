@@ -871,18 +871,23 @@ static __attribute__((noinline)) int sd_nc(dc_vu1_t *v, const dc_sd_batch_t *b, 
 extern int dc_vu1n_sd_ncf(dc_vu1_t *v, const struct dc_sd_batch *b) __attribute__((weak));
 static int sd_6acba9e3(dc_vu1_t *v, const dc_sd_batch_t *b) {
 #if defined(DC_VU_SH4) && DC_SD_ASM
-    uint32_t go = (dc_vu1n_sd_ncf != NULL) & (dc_vu1n_6acba9e3 != NULL) & (b->fmt == (uint32_t)(DC_SD_UV16 | DC_SD_COL_USN))
-                  & ((b->hdr[0] & 0xFFFF) == b->n);
+    /* one branch for the checks (an asm barrier per term: gcc splits the weak tests otherwise); the kernel counts a
+     * taken batch (dc_sd_stats: v_taken / v_verts, iv / iv_verts) and returns -1 */
+    uint32_t go = (dc_vu1n_sd_ncf != NULL) & (dc_vu1n_6acba9e3 != NULL);
+    __asm__("" : "+r"(go));
+    go &= (b->fmt == (uint32_t)(DC_SD_UV16 | DC_SD_COL_USN)) & ((b->hdr[0] & 0xFFFF) == b->n);
 #ifdef DC_SD_TEST
     go &= !dc_sd_off & !dc_sd_use_c;
 #endif
-    if (go && dc_vu1n_sd_ncf(v, b)) {
-        const uint32_t n = b->n;
-        dc_sd_stats.v_taken++; dc_sd_stats.v_verts += n; dc_sd_stats.iv++; dc_sd_stats.iv_verts += n;
+    __asm__("" : "+r"(go));
+    if (go) {
+        const int r = dc_vu1n_sd_ncf(v, b);
+        if (r) {
 #ifdef DC_SD_TEST
-        if (dc_sd_iv_hook) dc_sd_iv_hook(b->top + 113, b->top + 110 + 3 * n);
+            if (dc_sd_iv_hook) dc_sd_iv_hook(b->top + 113, b->top + 110 + 3 * b->n);
 #endif
-        return -1;
+            return r;
+        }
     }
 #endif
     return sd_nc(v, b, dc_vu1n_6acba9e3, 1);

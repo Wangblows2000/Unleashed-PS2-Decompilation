@@ -385,14 +385,18 @@ typedef struct {
     float i12, fmin, fa, fb, zmin, ub, ua, vb, va, ofx, kx, ofy, ky, f16;
     uint32_t c4080, cmd, m80, mff, cm, co, fogmask, zlo, zhi;
     float q, X, Y, Z, S, T;
-    uint32_t amin, npos; float qlo, qhi;
+    uint32_t amin, npos; float qlo, qhi;                           /* npos qlo qhi: not written (k's instead) */
+    uint32_t *g; uint32_t w27; dc_vu1_ta_t *k; uint32_t *kalt;    /* NCFEND's: the last vertex's GIF words, k's scan */
 } dc_sd_ncf_t;
 typedef char ncf_check[(offsetof(dc_sd_ncf_t, maxf) == 28 && offsetof(dc_sd_ncf_t, f16) == 84 && offsetof(dc_sd_ncf_t, c4080) == 88
                         && offsetof(dc_sd_ncf_t, zlo) == 116 && offsetof(dc_sd_ncf_t, q) == 124 && offsetof(dc_sd_ncf_t, amin) == 148
-                        && offsetof(dc_sd_ncf_t, qhi) == 160 && offsetof(dc_vu1_ta_t, kx) == 8) ? 1 : -1];
-/* dc_sd_ncf_PI: a, KP and in must be 8-byte aligned (FMOV pairs); pos / uv / col may be 4-byte aligned */
+                        && offsetof(dc_sd_ncf_t, qhi) == 160 && offsetof(dc_sd_ncf_t, kalt) == 176 && offsetof(dc_vu1_ta_t, kx) == 8
+                        && offsetof(dc_vu1_ta_t, qlo) == 80 && offsetof(dc_vu1_ta_t, zhi) == 92 && offsetof(dc_vu1_ta_t, npos) == 96
+                        && offsetof(dc_vu1_ta_t, amin) == 120) ? 1 : -1];
+/* dc_sd_ncf_PI: a, KP and in must be 8-byte aligned (FMOV pairs); pos / uv / col may be 4-byte aligned.  Both write
+ * the last vertex's GIF words at a->g and the packet's scan into a->k (a->kalt for the extremes when npos = 0) */
 void dc_sd_ncf_PI(dc_sd_ncf_t *a);
-void dc_sd_ncf_PI0(dc_sd_ncf_t *a);   /* fogmask 0: no F word per vertex, a->pos not written (the last F: ftoi4f here) */
+void dc_sd_ncf_PI0(dc_sd_ncf_t *a);   /* fogmask 0: no F word per vertex but the last */
 extern __typeof__(dc_vu1n_fuse_begin) dc_vu1n_fuse_begin __attribute__((weak));
 extern __typeof__(dc_vu1n_fuse_finish) dc_vu1n_fuse_finish __attribute__((weak));
 extern dc_vu1_ta_t *const dc_vu1n_fuse_kp __attribute__((weak));
@@ -401,7 +405,7 @@ extern uint32_t dc_vu1n_fb_gen __attribute__((weak));
 static dc_sd_ncf_t ncf __attribute__((aligned(32)));
 static uint32_t ncf_ng = ~0u, ncf_fg = ~0u;
 static void (*ncf_fn)(dc_sd_ncf_t *) = dc_sd_ncf_PI;             /* by the frame's fogmask (ncf_consts) */
-static uint32_t ncf_kq[4];                                        /* dc_vu1n_sd_ncf: the depth range when npos = 0 */
+static uint32_t ncf_kq[4];                                        /* the kernel's depth range when npos = 0 (not kept) */
 static __attribute__((noinline)) void ncf_consts(const dc_vu1_ta_t *k) {
     dc_sd_ncf_t *const a = &ncf;
     a->KP = nk.KP;
@@ -412,6 +416,7 @@ static __attribute__((noinline)) void ncf_consts(const dc_vu1_ta_t *k) {
     if (k->alut == k->c8) { a->cm = ~0u; a->co = k->rgbor; }     /* as vu1n_ta_iv_s */
     else { a->cm = 0x00FFFFFFu; a->co = k->rgbor | (uint32_t)k->alut[0] << 24; }
     a->fogmask = k->fogmask;
+    a->w27 = nk.w27; a->k = (dc_vu1_ta_t *)k; a->kalt = ncf_kq;
     ncf_fn = k->fogmask ? dc_sd_ncf_PI : dc_sd_ncf_PI0;
     ncf_ng = nk.gen; ncf_fg = dc_vu1n_fb_gen;
 }
@@ -433,12 +438,12 @@ int dc_vu1n_sd_ncf(dc_vu1_t *v, const dc_sd_batch_t *sb) {
     __asm__("" : "+r"(bad));
     /* the same branch covers nk and the frame's constants (k's conversion constants are a function of dc_vu1n_fb_gen,
      * joined or not: every open of a batch counts it) */
-    if (bad | (nk.gen ^ dc_vu1_kgen) | (nk.key ^ (uint32_t)fl) | (ncf_ng ^ nk.gen) | (ncf_fg ^ dc_vu1n_fb_gen)) {
+    if (__builtin_expect(bad | (nk.gen ^ dc_vu1_kgen) | (nk.key ^ (uint32_t)fl) | (ncf_ng ^ nk.gen) | (ncf_fg ^ dc_vu1n_fb_gen), 0)) {
         if (bad) return 0;
         ncf_refresh(v, dc_vu1n_fuse_kp, fl);
     }
     uint32_t *const d = dc_vu1n_fuse_begin(tg);
-    if (!d) return 0;
+    if (__builtin_expect(!d, 0)) return 0;
     dc_vu1_ta_t *const k = dc_vu1n_fuse_kp;
     dc_vq_t *const m = v->mem;
     {   /* V4-32 n 2: header, tag; the tag at TOP+112 too (the kernel writes [TOP+2, TOP+2+3n) only, fuse_finish reads it) */
@@ -451,29 +456,14 @@ int dc_vu1n_sd_ncf(dc_vu1_t *v, const dc_sd_batch_t *sb) {
     k->ndraw = n - 2;
     dc_sd_ncf_t *const ap = &ncf;
     ap->pos = sb->pos; ap->uv = sb->uv; ap->d = d; ap->n = n; ap->col = sb->col; ap->in = &m[top + 2];
+    ap->g = m[top + 110 + 3 * n].u;
 #define a (*ap)
+    /* the kernel also writes the last vertex's GIF words (S T Q w27 | RGBA | FTOI4 X Y Z, F) at TOP+110+3n, before the
+     * join is decided (with the tag above: one call; not joined, nc_batch writes them again with the batch), and the
+     * scan into k: npos, amin, the depth range (k's kept when npos = 0) */
     ncf_fn(&a);
-    /* no branch (a flycast block each): the F word selected by fogmask; the depth range written when npos, else into
-     * ncf_kq (k's fields keep their values); float copies as words (MOV.L takes a displacement, FMOV none) */
     typedef uint32_t __attribute__((may_alias)) u32a;
-    uint32_t fm = -(uint32_t)(a.fogmask != 0), pm = -(uint32_t)(a.npos != 0);
-    __asm__("" : "+r"(fm), "+r"(pm));
-    const uint32_t fw = ((uint32_t)(uintptr_t)a.pos & fm) | (ftoi4f(a.fa + a.fb * a.q) & ~fm), cw = (uint32_t)(uintptr_t)a.uv;
-    k->npos = a.npos; k->amin = a.amin;
-    {
-        u32a *const kq = (u32a *)(((uintptr_t)&k->qlo & pm) | ((uintptr_t)ncf_kq & ~pm));   /* qlo zlo qhi zhi */
-        const float zlo = (float)(int32_t)(((a.zlo >> 4) & 0xFFFFFF) >> 1) * 2.0f, zhi = (float)(int32_t)(((a.zhi >> 4) & 0xFFFFFF) >> 1) * 2.0f;
-        kq[0] = *(const u32a *)&a.qlo; kq[1] = vu_f2u(zlo); kq[2] = *(const u32a *)&a.qhi; kq[3] = vu_f2u(zhi);
-    }
-    /* the tag (above) and the last vertex's GIF words, before the join is decided (one call): not joined, nc_batch
-     * writes them again with the batch */
-    {
-        dc_vq_t *const g = &m[top + 110 + 3 * n];
-        g[0].u[0] = *(const u32a *)&a.S; g[0].u[1] = *(const u32a *)&a.T; g[0].u[2] = *(const u32a *)&a.q; g[0].u[3] = nk.w27;
-        g[1].u[0] = cw & 255; g[1].u[1] = (cw >> 8) & 255; g[1].u[2] = (cw >> 16) & 255; g[1].u[3] = cw >> 24;
-        g[2].f[0] = vu_ftoi(a.X, 16.0f); g[2].f[1] = vu_ftoi(a.Y, 16.0f); g[2].f[2] = vu_ftoi(a.Z, 16.0f); g[2].u[3] = fw;
-    }
-    if (!dc_vu1n_fuse_finish(k, d, m[top + 112].u, n)) return 0;
+    if (__builtin_expect(!dc_vu1n_fuse_finish(k, d, m[top + 112].u, n), 0)) return 0;
     nct.t16 = t16; nct.n = n; nct.fl = (uint32_t)fl;
     {
         const u32a *const r = (const u32a *)&a.q;                  /* q X Y Z S T */
@@ -484,7 +474,8 @@ int dc_vu1n_sd_ncf(dc_vu1_t *v, const dc_sd_batch_t *sb) {
     nct.fq = 1;
     dc_vu1_tail = nc_tail_run;
     v->tpc = 93;
-    return 1;
+    dc_sd_stats.v_taken++; dc_sd_stats.v_verts += n; dc_sd_stats.iv++; dc_sd_stats.iv_verts += n;   /* as sd_nc's compact */
+    return -1;
 #undef a
 }
 #endif
