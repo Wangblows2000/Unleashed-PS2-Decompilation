@@ -758,6 +758,41 @@ pinned for the ~6 s the store takes to give the slots back. That is <= 18 of 29 
 so menu / load code keeps the 6 spare frames plus the frames of pages whose slots came back. Check: the
 out-of-play disc page-ins on head-tier names (407 above) should go to ~0 in a DR XL run. Gate: DR XL peak
 ms/update and KOS low-water against lap4519dr.
+**Done** (0ddabf19, laphdr): DR XL disc reads 314 -> 227, 32.96 ms/update; 19 / 12 / 12 pages held at the three
+play ends, released over 1-8 ticks.
+
+### 20.6 Night round: night-tier promotion and a day pin trade (2026-12-21, ws-page; measured, not committed)
+
+**Tried** (on e476beb9; patch kept off-tree at dcport/tmp/ws-page/night_round.patch):
+- Night tier: coldpromote --night laph3c added 20 functions (13,802 bytes, 1,661 night play page-ins; 15 from rare).
+  Tiers: night 8.00-9.37, load ends at 21.54.
+- Day stage list: pages wholly inside the night tier were skipped by day, so that pin goes to the cluster tail /
+  play_hot.
+
+**Result** (laptop, laphdr / laph3c baselines):
+
+| Run | Change | ms/update | Updates ≤33.3 ms | Peak 240-update window | L2 copies in play | Disc reads |
+|---|---|---|---|---|---|---|
+| DR XL (lapndr) | regressed | 32.96 -> 33.73 | 86.2% -> 85.9% | 162.9 -> 164.4 | 28-30/s -> 38-42/s | 227 -> 275 |
+| Night 0x3C (lapn3c) | no gain | 104.27 -> 105.00 | — | — | 62.4/s -> 74.8/s | — |
+
+- DR XL: the skipped page 8 took 68 L2 copies by day (1 when pinned). play_hot pinned page 22 with the freed pin.
+- Night 0x3C: page 21 dropped from 171 to 32 L2 copies, but total L2 copies rose (the cluster shifted).
+
+**Findings.**
+- The night tier is not night-only. 11 of its 286 functions (2,164 bytes) take 209 page-ins in DR XL day play.
+  coldpromote keeps a name where it already is when it is in play or night, so code seen first at night stayed
+  in the night tier after day evidence.
+- Night 0x3C is CPU-bound, not paging-bound. Play window (fields 6055-8645): 102.6 ms/frame, 101.2 ms non-idle,
+  platform class 69% (71 ms/frame: VU1 VIF1 run, xfer_feed, vu1n_p2_S2, dma_chain1, ta_iv_fuse). Paging is
+  ~5%: l2_get 3.3 ms/frame and dc_vm_peek 1.9 ms/frame. The night gap to 33 ms is the render / VU1 path, not code
+  placement.
+
+**Plan.**
+- (a) coldpromote: day play evidence moves a night-tier name into play. play is pinned by day and by night, so
+  nothing is lost at night.
+- (b) Then retry the day skip of pages wholly inside the night tier: 1-2 day pins freed for play_hot.
+- (c) Night speed belongs to the render / VU1 workstreams.
 
 ### 19.15 Sub-page residency (SP) (2026-12-13, code-first batch)
 - **Problem.** Carve's DR measurement: the heap working set is ~210 x 64 KiB pages against ~128 frames. Restores by heap: TEMP 50%, TEMP_SMALL 15%, STATIC 13%, AREA1 10%, PLAYER 8%. 62% of re-touched pages come back within 16 evictions. If those pages are touched in only a few 4 KiB parts per update, whole-page residency wastes most of each frame.
