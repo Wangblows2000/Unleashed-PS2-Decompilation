@@ -1046,9 +1046,19 @@ static void hdr_done(dc_disc_req *r) {
  * partition or a wrong guess only costs one background read; game-visible results (sizes, status sequence,
  * data) are those of the normal path.
  * Table: boot order measured in game runs (tests/gdrom/parse_trace.py ids: 3 4198 1 4199 1842 4723 4217 4229 12
- * 4218, emulator, lead GDI 2026-12-07); -1 = after a partition load. ADXF_DcSetReadAhead replaces it. */
+ * 4218, emulator, lead GDI 2026-12-07); -1 = after a partition load. ADXF_DcSetReadAhead replaces it.
+ * Then the successors that tests/gdrom/stage_order.py finds in every ADXFTRACE run (ws-page pt GDI 2026-12-20: DR twice,
+ * night 0x3C once; same order each time) with the next open < 3 s later (ADXF_IDLE_MS hands g_pf back): end of boot,
+ * title (2265 1842 / 1922 1869 / 4766 4709), Dragon Road (4659 3050 | 4655 3051 4687 4676 3053 3054 3043 3044), night
+ * 0x3C (4658 3361 | 4654 3362 4695 4666 3364 3365 3354). Left out: conflicts (after 1842: 4723 boot / 1870 title; after
+ * 4723: 4217 boot / 4766 title; the first pair wins, the boot ones are kept), the stage pick after 4709 (4659 / 4658),
+ * and gaps over 3 s (3050 -> 4655, 3361 -> 4654, 1870 -> 1922, 4712 -> 2265). */
 static const int32_t g_ra_def[] = { -1, 3,  3, 4198,  4198, 1,  1, 4199,  4199, 1842,  1842, 4723,  4723, 4217,
-                                    4217, 4229,  4229, 12,  12, 4218 };
+                                    4217, 4229,  4229, 12,  12, 4218,  4218, 4781,  4781, 4712,
+                                    2265, 1842,  1922, 1869,  4766, 4709,
+                                    4659, 3050,  4655, 3051,  3051, 4687,  4687, 4676,  4676, 3053,  3053, 3054,  3054, 3043,
+                                    3043, 3044,
+                                    4658, 3361,  4654, 3362,  3362, 4695,  4695, 4666,  4666, 3364,  3364, 3365,  3365, 3354 };
 static const int32_t *g_ra_tab = g_ra_def;
 static int g_ra_npairs = (int)(sizeof g_ra_def / sizeof g_ra_def[0] / 2);
 #ifndef ADXF_DC_RA_DEFAULT

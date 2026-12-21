@@ -67,16 +67,24 @@ def instances(path):
     return [(int(m.group(2)), m.group(1) + m.group(3)) for m in INST_RE.finditer(t) if 'virtual' in m.group(3)]
 
 def targets(path, text=None):
-    """function symbol -> original address"""
+    """function symbol -> original address. A single-function file `<name>_<ADDR>.cpp` names its entry by `// SYMBOL:`,
+    by the renaming trailer `/* <name> was func_<ADDR> ...`, by its stem `<name>`, or `func_<ADDR>` (all candidates;
+    one() keeps those the MW object defines). '*' = the file's address for the single-candidate fallback."""
     t = text if text is not None else open(path, errors='replace').read(); out = {}
-    m = re.search(r'_([0-9A-F]{8})\.cpp$', path)
+    m = re.search(r'(?:^|/)(\w*?)_?([0-9A-F]{8})\.cpp$', path)
     for mm in re.finditer(r'/\* SLUS_218\.46 0x([0-9A-F]{8}).*?\n(?:.*\n){0,12}?// SYMBOL: (\S+)', t):
         out[mm.group(2)] = int(mm.group(1), 16)
     if m and not out:
+        a = int(m.group(2), 16)
         sm = re.search(r'// SYMBOL: (\S+)', t)
-        out[sm.group(1) if sm else f'func_{m.group(1)}'] = int(m.group(1), 16)
-        out['*'] = int(m.group(1), 16)
+        if sm: out[sm.group(1)] = a
+        for wm in re.finditer(r'/\* (\w+) was func_%s\b' % m.group(2), t): out[wm.group(1)] = a
+        if m.group(1): out[m.group(1)] = a
+        out[f'func_{m.group(2)}'] = a
+        out['*'] = a
     return out
+# MW operator new / delete (global or class-static) defined by a unit for its own `new`: never the unit's entry
+OPFUNC = re.compile(r'__(?:nw|dl|nwa|dla)__')
 
 def one(job):
     path, inst, text = job if isinstance(job, tuple) else (job, None, None)
@@ -86,8 +94,10 @@ def one(job):
     funcs, rels, secoff = elf_funcs_relocs(d)
     tg = targets(path, text)
     if '*' in tg and len(funcs) >= 1 and not any(n in funcs for n in tg if n != '*'):
-        cand = [n for n in funcs if not n.startswith('__dt__') or len(funcs) == 1]
+        cand = [n for n in funcs if (not n.startswith('__dt__') and not OPFUNC.match(n)) or len(funcs) == 1]
         if len(cand) == 1: tg[cand[0]] = tg['*']
+    if not any(n in funcs for n in tg if n != '*') and any(s.startswith('__vt__') for _, _, _, s in rels):
+        return path, ('unmapped', sorted(funcs))   # the unit forms vtables but no function maps to its address
     for fname, addr in tg.items():
         if fname not in funcs: continue
         if not (BASE <= addr < BASE + len(ELF) - FOFF): continue   # overlay functions: not in the main ELF image
@@ -119,9 +129,10 @@ def main():
         if '#if FAMILY_INSTANCE' in open(f, errors='replace').read(): jobs += [(f, k, blk) for k, blk in inst]
         else: jobs.append(f)
     res = list(ThreadPoolExecutor(int(os.environ.get('JOBS', '8'))).map(one, jobs))
-    vt = {}; fails = 0; seen = {}
+    vt = {}; fails = []; unmapped = []; seen = {}
     for p, rows in res:
-        if rows is None: fails += 1; continue
+        if rows is None: fails.append(p); continue
+        if isinstance(rows, tuple): unmapped.append((p, rows[1])); continue
         for sym, a, f, fa in rows: vt.setdefault(sym, set()).add(a); seen.setdefault((sym, a), []).append((f, fa))
     with open(out, 'w') as fh:
         fh.write('class_symbol,vtable_address\n')
@@ -131,6 +142,9 @@ def main():
         for a in sorted(vt[sym]):
             fs = seen[(sym, a)]
             print(f'CONFLICT {sym} 0x{a:08X}: {len(fs)} functions, e.g. ' + ', '.join(f'{f}@0x{fa:X}' for f, fa in fs[:3]), file=sys.stderr)
-    print(f'files {len(files)} jobs {len(jobs)} mw_compile_fail {fails} vtable_symbols {len(vt)} conflicts {sum(len(v) > 1 for v in vt.values())}')
+    for p in fails: print(f'MW_COMPILE_FAIL {os.path.relpath(p, REPO)}', file=sys.stderr)
+    for p, fs in unmapped: print(f'UNMAPPED {os.path.relpath(p, REPO)}: MW functions {" ".join(fs[:6])}', file=sys.stderr)
+    print(f'files {len(files)} jobs {len(jobs)} mw_compile_fail {len(fails)} unmapped {len(unmapped)} '
+          f'vtable_symbols {len(vt)} conflicts {sum(len(v) > 1 for v in vt.values())}')
 
 if __name__ == '__main__': main()

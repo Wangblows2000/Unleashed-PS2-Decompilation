@@ -1188,7 +1188,9 @@ static __attribute__((noinline)) uint32_t sd_try_miss(const uint32_t *p, const u
 #else
 #define SD_CHK_PRE() ((void)0)
 #endif
+uint32_t dc_sd_try_calls;   /* the "nnmesh:" report (dc_nnmesh.c): match attempts a registered packet does not make */
 static __attribute__((noinline)) uint32_t sd_try(const uint32_t *p, const uint32_t *const e, sd_m_t *const m) {
+    DC_STAT(dc_sd_try_calls++);
     uint32_t bad = vif.mode | (uint32_t)(e - p < 6) | !dc_vu1_prog_calls[m->s];   /* first call: dc_vu1_run logs it */
     SD_OPAQUE(bad);
     const uint32_t topm = vif.tops_cur | (uint32_t)(vif.mask != 0) << 31;

@@ -1,0 +1,22 @@
+# Start conflicts after the skips: Start held across talk -> stage must not pause; a fresh Start press pauses; again resumes.
+include common/new_game_to_movie.pad
+# soft segments (press_until ... soft): a timeout goes on; these expects keep the verdict
+expect "CUTSKIP: talk on"
+press_until START mode adventure every 120 timeout 3600 soft
+press_until START serial "CUTSKIP: talk on" every 120 timeout 3600 soft
+wait 120
+hold START
+wait_mode actionsonic 7200
+mark conflict: stage, Start held
+wait_serial /AICA-ADXT: AIXP .*MYK\.AIX go/ 3600
+wait 900
+png c_held
+release
+wait 120
+press START 20 160
+mark conflict: Start pressed (pause expected)
+png c_pause
+press START 20 160
+mark conflict: Start pressed again (resume expected)
+png c_resume
+end

@@ -11,7 +11,7 @@ WATCH  ?=
 #   once per second from the watchdog thread (runs, native / handed-back batches, direct TA share, ns per GS vertex; docs/VU1.md)
 # GS->PVR backend v2 (src/pvr, docs/PVR.md) replaces src/platform/dc_gs_pvr.c (same API, dc_gs_pvr.h); its TA and
 # texture DMA use the shared queue of src/dma/dc_dma.c (already in SRCS below).
-SRCS    = $(filter-out src/platform/dc_gs_pvr.c $(if $(filter 1,$(DIAG)),,src/platform/dc_diag_cd.c),$(wildcard src/*.c src/platform/*.c src/mem/*.c)) \
+SRCS    = $(filter-out src/platform/dc_gs_pvr.c $(if $(filter 1,$(DIAG)),,src/platform/dc_diag_cd.c) $(if $(filter 1,$(NOSTATS)),src/platform/dc_crumb.c),$(wildcard src/*.c src/platform/*.c src/mem/*.c)) \
           src/pvr/gs_pvr.c src/pvr/pvr_ta.c src/pvr/dc_gfx_policy.c
 SRCS   += src/dma/dc_dma.c   # dc_disc: GD-ROM DMA straight into PS2-mapped memory (weak refs; docs/GDROM.md)
 SRCS   += src/prof/dc_hud.c   # runtime perf line, L+R trigger + Y toggles it (src/prof/dc_hud.c)
@@ -448,6 +448,12 @@ th-gamefast:
 th-gamecut:
 	sh tests/asm_c/test_gamecut.sh
 test-host: th-gamecut
+# VRAM allocator (src/mem/dc_pvrmem.c: placement, exact holes) and the L2 victim policy (src/mem/dc_cold.c: span, floor, margin)
+th-vram:
+	sh tests/mem/pvrmem_host.sh
+	sh tests/mem/l2span_host.sh
+	sh tests/mem/l2policy_host.sh
+test-host: th-vram
 # native sprintf / snprintf integer path (src/platform/dc_sprintf.c) == the translated originals and their callees
 th-sprintf:
 	sh tests/asm_c/test_sprintf.sh

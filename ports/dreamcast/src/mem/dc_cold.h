@@ -39,8 +39,11 @@ void dc_cold_frame_put(void *frame, uint32_t key);      /* ... read and verified
 unsigned dc_cold_l2_grow(uint32_t vram_free);
 uint32_t dc_cold_l2_release(uint32_t bytes);        /* any slot (the movie player) */
 uint32_t dc_cold_l2_release_idle(uint32_t bytes);   /* only slots holding nothing unique: empty, or a page a frame also holds (before textures) */
-uint32_t dc_cold_l2_release_keep(uint32_t bytes);   /* any slot, unused-for-64-flips pages first, but 8 slots with a page no frame holds stay */
-int dc_cold_l2_release_span(uint32_t bytes);        /* one contiguous run of slots covering bytes, the least recently used; 1 = freed, 0 = nothing changed */
+uint32_t dc_cold_l2_release_keep(uint32_t bytes);   /* any slot, unused-for-64-flips pages first */
+int dc_cold_l2_release_span(uint32_t bytes, int code);   /* one contiguous run of slots covering bytes, the least recently used
+                                                      * (code 0: none holding a unique page); 1 = freed, 0 = nothing changed */
+/* idle / keep / span (texture pressure) always leave 8 victim slots and raise the grow margin by what they take
+ * (hysteresis: after 256 flips without pressure the margin falls back one slot per 16 flips) */
 
 #ifdef __cplusplus
 }
