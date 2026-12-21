@@ -9,8 +9,6 @@
 #include <dc/pvr.h>
 #include "pvr_ta.h"
 #include "../dma/dc_dma.h"
-#include "../platform/dc_hwwatch.h"
-#include <dc/asic.h>
 
 uint8_t ta_pool[TA_NCHUNKS << (TA_CHUNK_SHIFT + 5)] __attribute__((aligned(32)));
 uint16_t ta_chunk[TA_NLISTS][TA_NCHUNKS];
@@ -33,26 +31,10 @@ static void pool_reset(void) {
     if (ta_used > ta_peak) ta_peak = ta_used;
     ta_used = 0; ta_nfree = 0;
 }
-/* PVR / TA error interrupts (ISTERR; KOS enables them only in PVR_RENDER_DBG builds): each one is a HW-GUARD event
- * (code, ISTERR, frame). Hardware raises them for TA input it rejects (illegal parameter, FIFO overflow) and for
- * ISP / OPB / parameter memory overflows; after a TA input error the TA can stop taking data, so the ch2 DMA feeding it
- * never ends (the dc_dma watchdog then aborts it). Flycast raises the same codes for what it detects, so a pad fails. */
-static uint32_t pvr_err_frames;
-static void pvr_err(uint32_t code, void *data) {
-    (void)data;
-    DC_HW_GUARD(HWG_PVR_ERR, code, *(volatile uint32_t *)0xA05F6908u, pvr_err_frames);
-}
 void ta_init(void) {
     dc_dma_init();
     pool_reset();
     ta_ovf = 0;
-    static int err_on;
-    if (!err_on) {
-        static const uint16_t ev[] = { ASIC_EVT_PVR_ISP_OUTOFMEM, ASIC_EVT_PVR_STRIP_HALT, ASIC_EVT_PVR_PARAM_OUTOFMEM,
-                                       ASIC_EVT_PVR_OPB_OUTOFMEM, ASIC_EVT_PVR_TA_INPUT_ERR, ASIC_EVT_PVR_TA_INPUT_OVERFLOW };
-        err_on = 1;
-        for (unsigned i = 0; i < sizeof ev / sizeof ev[0]; i++) { asic_evt_set_handler(ev[i], pvr_err, NULL); asic_evt_enable(ev[i], ASIC_IRQ_DEFAULT); }
-    }
 }
 uint32_t ta_lim = TA_NCHUNKS;
 uint32_t *ta_grow(int l) {
@@ -147,14 +129,9 @@ int ta_open(pvr_ptr_t rtt, uint32_t rw, uint32_t rh, uint32_t stride) {
         guard_line(++g_bad, "bad target", rw, rh, stride);
         return 0;
     }
-    if (ta_yuv_busy && yuv_thd != thd_get_current()) {   /* a conversion runs on another thread */
-        uint64_t h0 = timer_ms_gettime64();
+    while (ta_yuv_busy && yuv_thd != thd_get_current()) {   /* a conversion runs on another thread */
         if (!g_hold++) printf("PVR-NOTE: kick held while a YUV conversion runs (another thread)\n");
-        while (ta_yuv_busy && yuv_thd != thd_get_current()) {
-            if (timer_ms_gettime64() - h0 >= 1000) { DC_HW_GUARD(HWG_YUV_HOLD, g_hold, 0, 0); break; }   /* bounded: a frame
-                                                     * converts in < 40 ms; a stuck converter must not stop rendering */
-            thd_pass();
-        }
+        thd_pass();
     }
     open_t0 = DC_STAT_NS(); open_b0 = ta_cur.bytes;
     DC_CRUMB(CR_TA, 0xA, (uint32_t)(uintptr_t)rtt);
@@ -202,7 +179,6 @@ uint32_t ta_send_list(int l, const ta_seg_t *seg, int nseg, int keep_open) {
 }
 void ta_close(void) {
     DC_CRUMB(CR_TA, 0xC, ta_cur.bytes);
-    pvr_err_frames++;
     { dc_dma_ticket t = dc_dma_last(DC_DMA_PVR); if (t) dc_dma_wait(DC_DMA_PVR, t); }   /* texture uploads of this scene */
     pvr_scene_finish();
     ta_is_open = 0;

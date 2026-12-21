@@ -52,7 +52,6 @@
 #include "dc_disc.h"
 #include <kos/thread.h>
 #include "dc_stackguard.h"   /* dc_thd_create: guarded worker stack */
-#include "dc_hwwatch.h"
 #include "../mem/dc_vmem.h"   /* dc_vm_note_file: finished reads make covered ANON pages CLEAN (docs/MEMORY_FIT.md section 17) */
 #include <kos/mutex.h>
 #include <kos/cond.h>
@@ -457,7 +456,6 @@ static void sync_init(void) {                  /* first ADXF call of a run (boot
     if (g_sync_ok) return;
     mutex_init(&g_am, MUTEX_TYPE_NORMAL); cond_init(&g_acv); sem_init(&g_wsem, 0); mutex_init(&g_rtc_mtx, MUTEX_TYPE_NORMAL);
     dc_vm_set_refill(adxf_refill);
-    DC_HW_NAME(&g_am, "adxf mtx"); DC_HW_NAME(&g_acv, "adxf cv"); DC_HW_NAME(&g_wsem, "adxf wk");
     g_sync_ok = 1;
 }
 #else

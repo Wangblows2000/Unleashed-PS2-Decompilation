@@ -12,8 +12,6 @@
 set timeout 3600
 expect_absent "HEAP EXHAUSTED"
 expect_absent "PVR-GUARD:"
-expect_absent "HW-GUARD:"
-expect_absent /^HANG/
 expect_absent "AST-GUARD:"
 expect_absent "psmem: static TLB map failed"
 expect_absent /^GAME: MISSING/

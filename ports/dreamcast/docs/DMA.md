@@ -171,14 +171,3 @@ wait model, block-based memory cost). Run `build-dma/dmatest.elf` on a console (
 7. Serial `printf` cost of the dc_ps2hw report (estimated ~50 ms per report at 115200 baud).
 8. GD-ROM G1 DMA straight into UTLB-mapped pages (hunk 5): the physical address is correct by construction, but the
    G1 bus behaviour with 4 KiB-page fragments is HW-only.
-
-## Hardware completion guard (hw-hang2, 2026-12-21)
-Every transfer completes through an IRQ (Holly ch2-DMA end for PVR, G2 ch0 end for AICA); Flycast delivers both at
-once, hardware can lose or never reach them (TA that stops taking input after an error, a held channel). `dma_vbl`
-(vblank, IRQ context) bounds each request: running >= 50 ms with the channel idle in hardware (SB_C2DST / CHCR2,
-SB_ADST) on two vblanks in a row = lost IRQ -> KOS's own end handler is called (it clears KOS's channel state and
-calls `irq_done`); still running after 500 ms = aborted (CHCR2 / SB_ADEN off) and completed the same way; a head
-request that cannot start for 500 ms is completed without a transfer (and the queue while the hardware stays held).
-`engine_start` never enters KOS `dma_transfer()`'s untimed DMTE2 genwait (ch2 runs without that IRQ, so nothing would
-wake it): it spins <= 0.4 ms for CHCR2.TE, else holds the start. Waiters never spin while a start is held (timed
-10 ms genwait). Each case is a `HW-GUARD:` line (src/platform/dc_hwwatch.h); pads fail on it.

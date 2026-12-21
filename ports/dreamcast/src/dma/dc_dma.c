@@ -1,7 +1,6 @@
 /* Dreamcast transfer primitives: see dc_dma.h (API, synchronisation rules) and docs/DMA.md (measurements). */
 #include "platform/dc_crumb.h"
 #include <stdint.h>
-#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <errno.h>
@@ -278,16 +277,3 @@ void dc_dma_wait(int e, dc_dma_ticket t) {
     run_deferred();
 }
 void dc_dma_wait_all(void) { for (int e = 0; e < DC_DMA_NENGINES; e++) dc_dma_wait(e, eng[e].issued_seq); }
-
-/* Hang report line (src/platform/dc_hwwatch.c): per engine busy, queued requests, stalled. The completion watchdog of
- * 429b3eca is reverted here: on the console it left the main thread in dc_dma_wait() with both engines idle and
- * nothing queued (boot hang after the caution screen, 2026-12-21); see docs/COMPATIBILITY.md. */
-int dc_dma_diag(char *b, int n) {
-    int o = 0;
-    for (int e = 0; e < DC_DMA_NENGINES && o < n; e++) {
-        engine_t *E = &eng[e];
-        o += snprintf(b + o, (size_t)(n - o), "%sdma%c b%d q%lu s%d", e ? " " : "", e ? 'A' : 'P', E->busy,
-                      (unsigned long)(E->tail - E->head), E->stalled);
-    }
-    return o;
-}
