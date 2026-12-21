@@ -256,7 +256,7 @@ static uint32_t frame_prims;
  * vfp: fingerprint of its data, vstamp: newest frame that may still read vram (from before a park). */
 typedef struct {
     uint32_t bytes; uint32_t dbp, seq; uint16_t rrw, rrh; uint8_t psm, used, done, nr, inl, vk;
-    uint16_t cn;                             /* cdat entries (cdat_put) */
+    uint16_t cn;                             /* cdat: entries (bits 0-8), index in r0 of the record copied (12-15) */
     uint64_t id;
     const pvtx_rec_t *r0; const uint8_t *rdata;
     uint32_t *cdat;
@@ -267,19 +267,46 @@ typedef struct {
 _Static_assert(sizeof(upl_t) == 72, "upl_t: cn and cfp in padding");
 /* CLUT entry copies (upl_t.cdat, cn entries): freed blocks of the two CLUT sizes (16 / 256 entries) are kept for the
  * next copy instead of going back to the heap (b196p Dragon Road: ~80 CLUT uploads a frame, each a malloc + free through
- * the heap wrappers, ~0.45 ms/frame); at most CDP_N of each (4.25 KiB) */
+ * the heap wrappers, ~0.45 ms/frame); at most CDP_N of each (4.25 KiB). A kept block still holds the entries of the
+ * record it was copied for, keyed by that record's identity (hhi, hlo: what pal_bind shares palette units by) and the
+ * entries' fingerprint (cfp): a later copy of the same record takes that block and skips the copy (the game cycles a
+ * few CLUTs through one CBP: each change replaces the upload, a 1 KiB peek + copy for a 256-entry CLUT). A copy with
+ * no keyed block takes the oldest kept block. */
 #define CDP_N 4
-static uint32_t *cdp[2][CDP_N];
+static struct { uint32_t *d; uint32_t hhi, hlo, fp, age; } cdp[2][CDP_N];
 static uint8_t cdpn[2];
-static uint32_t *cdat_get(uint32_t n) {
-    const int c = n == 16 ? 0 : n == 256 ? 1 : -1;
-    if (c >= 0 && cdpn[c]) return cdp[c][--cdpn[c]];
+static uint32_t cdp_age;
+static inline int cdp_class(uint32_t n) { return n == 16 ? 0 : n == 256 ? 1 : -1; }
+static void cdp_drop(int c, int j) { cdp[c][j] = cdp[c][--cdpn[c]]; }
+/* the kept block of this record and fingerprint (its entries are the record's: no copy), else NULL */
+static uint32_t *cdat_take(uint32_t n, uint32_t hhi, uint32_t hlo, uint32_t fp) {
+    const int c = cdp_class(n);
+    if (c < 0) return NULL;
+    for (int j = 0; j < cdpn[c]; j++)
+        if (cdp[c][j].hlo == hlo && cdp[c][j].hhi == hhi && cdp[c][j].fp == fp) { uint32_t *d = cdp[c][j].d; cdp_drop(c, j); return d; }
+    return NULL;
+}
+static uint32_t *cdat_get(uint32_t n) {   /* a block for a copy: the oldest kept one, else the heap */
+    const int c = cdp_class(n);
+    if (c >= 0 && cdpn[c]) {
+        int o = 0;
+        for (int j = 1; j < cdpn[c]; j++) if (cdp[c][j].age < cdp[c][o].age) o = j;
+        uint32_t *d = cdp[c][o].d; cdp_drop(c, o); return d;
+    }
     return malloc(n * 4);
 }
-static void cdat_put(uint32_t *d, uint32_t n) {
-    const int c = n == 16 ? 0 : n == 256 ? 1 : -1;
-    if (d && c >= 0 && cdpn[c] < CDP_N) { cdp[c][cdpn[c]++] = d; return; }
-    free(d);
+/* d: n entries copied for the record (hhi, hlo) with fingerprint fp; kept (the oldest kept block freed when full) */
+static void cdat_put(uint32_t *d, uint32_t n, uint32_t hhi, uint32_t hlo, uint32_t fp) {
+    const int c = cdp_class(n);
+    if (!d) return;
+    if (c < 0) { free(d); return; }
+    if (cdpn[c] == CDP_N) {
+        int o = 0;
+        for (int j = 1; j < CDP_N; j++) if (cdp[c][j].age < cdp[c][o].age) o = j;
+        free(cdp[c][o].d); cdp_drop(c, o);
+    }
+    cdp[c][cdpn[c]].d = d; cdp[c][cdpn[c]].hhi = hhi; cdp[c][cdpn[c]].hlo = hlo; cdp[c][cdpn[c]].fp = fp;
+    cdp[c][cdpn[c]++].age = ++cdp_age;
 }
 typedef struct {
     int16_t upl; uint16_t px, py, w, h; uint8_t psm, tw, th, state, alpha, pal, baked, pinned, borrow;
@@ -618,9 +645,10 @@ static void upl_release(int i) {
         if (U->inl) park_put(U, stamp, vg);
         else { vfree(U->vram, U->vbytes, stamp); vram_tex -= U->vbytes; }
     }
+    if (U->cdat) { const pvtx_rec_t *C = &U->r0[U->cn >> 12]; cdat_put(U->cdat, U->cn & 0x1FF, C->hhi, C->hlo, U->cfp); }   /* its record */
     if (U->inl) rc_put(U->r0);
     us_del(i);
-    cdat_put(U->cdat, U->cn); memset(U, 0, sizeof *U); ub0[i] = ub1[i] = 0; upl_live--;
+    memset(U, 0, sizeof *U); ub0[i] = ub1[i] = 0; upl_live--;
     while (upl_hi && !ub1[upl_hi - 1]) upl_hi--;
 }
 
@@ -1022,7 +1050,11 @@ static void inl_attach(upl_t *U, const pvn_blk_t *B, const uint8_t *ba, uint32_t
         const pvtx_rec_t *R = &U->r0[k];
         const uint8_t *d = ba + R->off;                  /* record data in the leaf */
         if (R->kind == PVTX_CLUT && !U->cdat && R->fmt && R->fmt <= 256) {
-            if ((U->cdat = cdat_get(R->fmt))) { U->cn = (uint16_t)R->fmt; lrdw(U->cdat, d, R->fmt * 4); U->cfp = clut_fpm(d, R->fmt * 4, i + k, U->cdat); }
+            const unsigned h = cfm_slot(i + k);   /* fingerprint known (cfm): a kept copy of this record, no copy */
+            uint32_t *c = cfm[h].ba == (uintptr_t)ictx.ba && cfm[h].check == ictx.check && cfm[h].idx == i + k
+                          ? cdat_take(R->fmt, R->hhi, R->hlo, cfm[h].fp) : NULL;
+            if (c) { U->cdat = c; U->cn = (uint16_t)(R->fmt | k << 12); U->cfp = cfm[h].fp; }
+            else if ((U->cdat = cdat_get(R->fmt))) { U->cn = (uint16_t)(R->fmt | k << 12); lrdw(U->cdat, d, R->fmt * 4); U->cfp = clut_fpm(d, R->fmt * 4, i + k, U->cdat); }
             else TS.inl_fail++;
         } else if (R->kind == PVTX_TEX && !U->vram) {
             uint32_t fp = rec_fpm(R, d, i + k);
