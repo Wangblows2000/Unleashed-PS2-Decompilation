@@ -328,6 +328,9 @@ Runs `/media/wobbles/MAINSTORAGE/dcport/runs/hwfix3-chip` (dist, vis_chip_tut) a
   cold pages (22 25 27 28 34 35 41 42 47 50 57 63 74 78 80) come back from the disc in every play window.
 
 ### On the model: stage play (Flycast + FLYCAST_GDLAT, dev GDI, hw-disc gdl0..gdl2)
+
+Order round 4 (gdl2 rows) was reverted after review: fewer L2 copies, but more disc page-ins in its only run. Runs before and
+after the latency model (FLYCAST_GDLAT) are not comparable: ms, pad wall times and disc figures all shift.
 | run | disc drive ms/s | cold cmd/s | afs cmd/s | stream cmd/s (seeks/s) | L2 code copies/s | disc page-ins/s |
 |---|---|---|---|---|---|---|
 | tutorial gdl0 (cc29e8dd) | 366 | 0.57 | 0.62 | 1.44 (0.76) | 164.8 | 0.45 |

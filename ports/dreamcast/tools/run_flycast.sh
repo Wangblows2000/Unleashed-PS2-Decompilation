@@ -11,6 +11,7 @@ export FLYCAST_FULLMMU=${FLYCAST_FULLMMU:-1}
 # like a real drive (2 ms/command, seek+settle+rotation 70..200 ms off-sequence, 12x CAV 1.0..1.8 MB/s by radius), so
 # disc waits cost what they cost on a console (docs/GDROM.md). FLYCAST_GDLAT=0: stock HLE (no seek, ~2 MB/s).
 export FLYCAST_GDLAT=${FLYCAST_GDLAT:-1}
+echo "run_flycast: GD-ROM latency model FLYCAST_GDLAT=$FLYCAST_GDLAT (needs a core built from hw-gdlat; other cores ignore it)" >&2
 # renderer: the host GPU when it has a native DRM driver this user may open (laptop i915: tools/input/run_script.py
 # gpu_env), else llvmpipe (frontend.c's default; Deck WSL2: Flycast crashes on Mesa's d3d12 driver)
 case $(basename "$(readlink -f /sys/class/drm/renderD128/device/driver 2>/dev/null)") in
