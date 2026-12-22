@@ -1,0 +1,135 @@
+/* gs_pvr_set.h: upload sets of src/pvr/gs_pvr.c (included there; the packets that name them: gs_pvr_run.h).
+ * A set = the native-leaf uploads one upload packet of the game made: one texture asset (CLUT, level 0, mip levels) at one
+ * GS address.  The game cycles its textures through a few GS addresses, so the same packets come back several times per
+ * frame and each one overwrites the uploads of the one before (b196p Dragon Road: ~570 uploads a frame, under 1 % of them over
+ * themselves).  An overwritten upload that belongs to a set falls asleep instead of being released: it leaves us[] and
+ * every lookup and its views end as a released upload's do, but its slot, records, CLUT copy and VRAM stay; when
+ * its packet comes again (gs_pvr_run.h) it is put back.
+ * Lifetime = the park's: asleep for PARK_TICKS presented frames, or VRAM / a slot / the same record elsewhere is needed,
+ * and the set ends (rs_free): its sleeping uploads are freed or parked, its live ones are ordinary uploads again. */
+typedef struct { uint32_t bb, rr, src; uint16_t nl, slot; } rst_t;   /* one transfer: BITBLTBUF high word, TRXREG (RRW | RRH << 16),
+                                                                     * source, quadwords; its upload slot */
+typedef struct {
+    uint32_t stub, check, span; int32_t blk;   /* the asset's stub: address, contents */
+    uint32_t bytes;                            /* of all transfers */
+    uint8_t n, nz, tick, nrec, next, xpos;     /* transfers (0: free entry), asleep, park_tick of the newest sleeper; ictx.nrec / .next
+                                                * after the packet; xpos: the packet writes TRXPOS */
+    rst_t t[RS_T];
+} rset_t;
+static rset_t rs[RS_N];
+static struct { uint32_t run, xfer, wake, made, lost, steal, no, nz, nz_peak, move, find; } rc_s;   /* packets / transfers taken from a set, uploads woken; sets
+                                                * made, ended; ended for another upload of a record; upload packets that had none; sets
+                                                * moved to another address, found by content */
+#ifdef GS_PVR_RUN_CHECK   /* the upload table without sets (gs_pvr_runchk.h) */
+static struct { uint32_t b0, b1, hhi, hlo; } cm[UPL_MAX];
+static int ncm;
+static void cm_put(uint32_t b0, uint32_t b1, uint32_t hhi, uint32_t hlo) {
+    int n = 0, at;
+    for (int k = 0; k < ncm; k++) if (!(cm[k].b0 < b1 && b0 < cm[k].b1)) cm[n++] = cm[k];
+    for (at = n; at > 0 && cm[at - 1].b0 > b0; at--) if (at < UPL_MAX) cm[at] = cm[at - 1];
+    cm[at].b0 = b0; cm[at].b1 = b1; cm[at].hhi = hhi; cm[at].hlo = hlo; ncm = n + 1;
+}
+static void cm_id(uint32_t b0, uint64_t id) { for (int k = 0; k < ncm; k++) if (cm[k].b0 == b0) { cm[k].hhi = (uint32_t)(id >> 32); cm[k].hlo = (uint32_t)id; } }
+static void cm_cut(uint32_t b0, uint32_t b1) { int n = 0; for (int k = 0; k < ncm; k++) if (!(cm[k].b0 >= b0 && cm[k].b0 < b1)) cm[n++] = cm[k]; ncm = n; }
+#define CM(x) x
+#else
+#define CM(x) ((void)0)
+#endif
+static inline int upl_asleep(int i) { return (uz[i / 32] >> (i % 32)) & 1; }
+static void upl_sleep(int i) {   /* a live set member overwritten (the caller keeps us[] with us_keep, as for upl_release) */
+    rset_t *S1 = &rs[uset[i] - 1u];
+    bs_epoch++;
+    us_del(i);
+    uz[i / 32] |= 1u << (i % 32); upl_live--;
+    S1->nz++; S1->tick = (uint8_t)park_tick;
+    if (++rc_s.nz > rc_s.nz_peak) rc_s.nz_peak = rc_s.nz;
+    if (!uhv[i]) return;
+    upl_t *U = &upl[i];
+    if (U->vhead) U->vhead = upl_ghosts(U, &U->vstamp, 3);
+    if (U->vram) { gs_pvr_tex_stats.inl_vram -= U->vbytes; gs_pvr_tex_stats.inl_park += U->vbytes; }
+}
+static void upl_wake(int i) {   /* back at its GS address (the caller puts it into us[]): what inl_attach makes of the parked copy */
+    uz[i / 32] &= ~(1u << (i % 32));
+    if (++upl_live > upl_peak) upl_peak = upl_live;
+    rc_s.nz--;
+    if (!uhv[i]) return;
+    upl_t *U = &upl[i];
+    if (U->vram) {
+        gs_pvr_tex_stats.inl_park -= U->vbytes; gs_pvr_tex_stats.inl_vram += U->vbytes;
+        gs_pvr_tex_stats.inl_reuse++; gs_pvr_tex_stats.inl_reuse_bytes += U->vbytes;
+#ifndef DC_NOSTATS
+        uc.swap++;
+#endif
+    }
+    uint16_t g = U->vhead;
+    U->vhead = 0;
+    while (g) {   /* its ghosts: attached (view_get) */
+        view_t *v = &views[g - 1];
+        g = v->unext;
+        v->ghost = 2; vh_link(v); ul_link(v);
+    }
+}
+/* the set ends. why: PF_PARK: its sleepers' textures go to the park (the record may come by another way), else freed as
+ * park_free does */
+static void rs_free(unsigned s, int why) {
+    rset_t *S1 = &rs[s];
+    const unsigned n = S1->n;
+    S1->n = 0; rc_s.lost++;
+    for (unsigned k = 0; k < n; k++) uset[S1->t[k].slot] = 0;
+    for (unsigned k = 0; k < n && S1->nz; k++) {
+        const int i = S1->t[k].slot;
+        if (!upl_asleep(i)) continue;
+        upl_t *U = &upl[i];
+        S1->nz--; rc_s.nz--;
+        uint16_t vg = U->vhead;
+        if (U->vram) {
+            gs_pvr_tex_stats.inl_park -= U->vbytes;
+            for (uint16_t g = vg; g; g = views[g - 1].unext) { views[g - 1].ghost = 1; views[g - 1].upl = -1; }
+            U->vhead = 0;
+            park_put(U, U->vstamp, vg);
+            if (why >= 0) park_free(npark - 1, why);
+        } else while (U->vhead) ghost_kill(&views[U->vhead - 1]);
+        if (U->cdat) { const pvtx_rec_t *C = &U->r0[U->cn >> 12]; cdat_put(U->cdat, U->cn & 0x1FF, C->hhi, C->hlo, U->cfp); }
+        rc_put(U->r0, U->nr);
+        uz[i / 32] &= ~(1u << (i % 32));
+        memset(U, 0, sizeof *U); ub0[i] = ub1[i] = 0; uhv[i] = 0;
+    }
+    S1->nz = 0;
+    while (upl_hi && !ub1[upl_hi - 1]) upl_hi--;
+}
+static void rs_age(void) {   /* once per flip, after the park's */
+    for (unsigned s = 0; s < RS_N; s++) if (rs[s].n && rs[s].nz && (uint8_t)(park_tick - rs[s].tick) >= PARK_TICKS) rs_free(s, PF_AGE);
+}
+/* the set with sleepers that went to sleep first ends; returns the VRAM given back (1: none, but a slot), 0: no such set */
+static uint32_t rs_evict(int why) {
+    int b = -1; unsigned ba = 0;
+    for (unsigned s = 0; s < RS_N; s++) {
+        const unsigned a = (uint8_t)(park_tick - rs[s].tick);
+        if (rs[s].n && rs[s].nz && (b < 0 || a > ba)) { b = (int)s; ba = a; }
+    }
+    if (b < 0) return 0;
+    uint32_t got = 0;
+    for (unsigned k = 0; k < rs[b].n; k++) if (upl_asleep(rs[b].t[k].slot)) got += upl[rs[b].t[k].slot].vbytes;
+    rs_free((unsigned)b, why);
+    return got ? got : 1;
+}
+/* An upload of record R (fingerprint fp) outside its set, whose VRAM a sleeper holds: that set ends, its texture is parked.
+ * Only asked when the park has none (else the data would be loaded again). */
+static int rs_steal(const pvtx_rec_t *R, uint32_t fp) {
+    for (unsigned s = 0; s < RS_N; s++) {
+        if (!rs[s].n || !rs[s].nz) continue;
+        for (unsigned k = 0; k < rs[s].n; k++) {
+            const int i = rs[s].t[k].slot;
+            const upl_t *U = &upl[i];
+            if (upl_asleep(i) && uhv[i] && U->vram && U->vfp == fp && U->r0[U->vk].hlo == R->hlo) { rs_free(s, PF_PARK); rc_s.steal++; return 1; }
+        }
+    }
+    return 0;
+}
+#ifndef DC_NOSTATS
+static uint32_t rs_clut(void) {   /* heap held by CLUT copies asleep (report) */
+    uint32_t b = 0;
+    for (int i = 0; i < UPL_MAX; i++) if (upl_asleep(i) && upl[i].cdat) b += (upl[i].cn & 0x1FF) * 4;
+    return b;
+}
+#endif
