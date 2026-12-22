@@ -173,13 +173,13 @@ static void pl_flush(void) {   /* reporter thread */
     if (k > 8) printf("%s\n", line);
 }
 static uint8_t play_pi[512];
-static uint16_t play_win[512];               /* the same in every mode, since play_hot last looked (2 s) */
+static uint8_t play_win[512];                /* the same, since play_hot last looked (2 s) */
 static volatile uint32_t play_on;
 int dc_cold_in_play(void) { return (int)play_on; }
 static void play_count(uint32_t pg) {
-    if (pg >= sizeof play_pi) return;
-    if (play_on && play_pi[pg] < 255) play_pi[pg]++;
-    if (play_win[pg] < 65535) play_win[pg]++;
+    if (!play_on || pg >= sizeof play_pi) return;
+    if (play_pi[pg] < 255) play_pi[pg]++;
+    if (play_win[pg] < 255) play_win[pg]++;
 }
 static void play_pages(void) {
     char line[176];
@@ -784,7 +784,6 @@ static uint32_t core_pinned, core_pages, core_night;
 #define PH_MAX    12u
 #define PH_ROUND  6u
 #define PH_HOT    12u        /* page-ins in 2 s from which a page takes the pin of one used in 1 of 8 samples (4 x: 2 of 8) */
-#define PH_SCENE  24u        /* outside stages (scene_hot): pins at most (the pin limit, frames - DC_VM_PIN_SPARE, comes first) */
 #define PH_MIN    4u
 #define PH_UNLEND PH_MAX
 /* reporter ticks (250 ms) of play after the stage list is pinned before its head slots are lent (l2_lend). Was 16 (4 s):
@@ -792,7 +791,7 @@ static uint32_t core_pinned, core_pages, core_night;
  * of ANON CPU in the first 2-4 s of play, near 0 from the window after the lend). A head page is pinned in a frame before
  * its slot is lent (lend_pg), so the slot's copy is unused from the pin on. */
 #define PH_LEND   1u
-static uint32_t ph_va[PH_SCENE], ph_n, ph_swaps, ph_unlent, ph_noroom;
+static uint32_t ph_va[PH_MAX], ph_n, ph_swaps, ph_unlent, ph_noroom;
 static uint32_t ph_idle(int lent, unsigned cool) {            /* a pinned head page to give up (lent: its slot is), 0 = none */
     for (unsigned skip = 0; skip < 64; skip++) {
         uint32_t v = dc_vm_pin_cool(cool, skip);              /* used least in this window, in at most `cool` of its 8 samples */
@@ -821,10 +820,10 @@ static int ph_trade(uint32_t va, uint32_t n) {                /* at the pin limi
     if (dc_vm_pin(idle, 1, 1) && !lent) lend_pg |= 1u << pg;  /* va left meanwhile: as before (a slot taken back stays) */
     return 0;
 }
-static void hot_pins(uint32_t rounds, uint32_t max, int trade) {   /* the pages with the most page-ins of the window */
-    for (uint32_t round = 0; round < rounds && ph_n < max; round++) {
+static void play_hot(void) {                                  /* the pages with the most page-ins of the window */
+    for (uint32_t round = 0; round < PH_ROUND && ph_n < PH_MAX; round++) {
         uint32_t best = 0, bn = PH_MIN - 1;
-        for (uint32_t i = 0; i < sizeof play_win / sizeof *play_win; i++) if (play_win[i] > bn) { bn = play_win[i]; best = i; }
+        for (uint32_t i = 0; i < sizeof play_win; i++) if (play_win[i] > bn) { bn = play_win[i]; best = i; }
         if (bn < PH_MIN) break;
         play_win[best] = 0;
         uint32_t va;
@@ -835,45 +834,13 @@ static void hot_pins(uint32_t rounds, uint32_t max, int trade) {   /* the pages 
         } else continue;
         (void)*(volatile uint32_t *)(uintptr_t)va;           /* in (L2 or disc), then pin */
         int swap = 0;
-        if (!dc_vm_pin(va, 1, 1) && !(trade && (swap = ph_trade(va, bn)))) break;
+        if (!dc_vm_pin(va, 1, 1) && !(swap = ph_trade(va, bn))) break;
         ph_va[ph_n++] = va;
         printf("cold: play pin %lu (%lu page-ins in 2 s%s; swaps %lu, slots taken back %lu, noroom %lu)\n", (unsigned long)best, (unsigned long)bn,
                swap ? ", swap" : "", (unsigned long)ph_swaps, (unsigned long)ph_unlent, (unsigned long)ph_noroom);
     }
     memset(play_win, 0, sizeof play_win);
-}
-static void play_hot(void) {
-    hot_pins(PH_ROUND, PH_MAX, 1);
     dc_vm_pin_window();
-}
-/* Outside stages (talk scenes, hubs, menus) nothing was pinned: a scene whose per-frame code is a few pages larger than the
- * frame pool made the clock evict every page just before its next use (Chip talk: 36 pages over 29 frames, 1,100 L2
- * copies/s for the whole scene, every page every frame). The pages that cycle are pinned, most page-ins first, up to the
- * pin limit: the frames that are left then cycle only the excess. The pins go with the mode (and never enter a stage
- * load or stage play). */
-#define SCENE_MIN 100u                                        /* page-ins in 2 s: below it a scene is not cycling */
-static void scene_hot(uint32_t m) {
-    static uint32_t mode, tick, settle;
-    if (m != mode || m == MODE_ACTION) {
-        for (uint32_t k = 0; k < ph_n; k++) dc_vm_pin(ph_va[k], 1, 0);
-        ph_n = 0; tick = 0; settle = 0; mode = m;
-        memset(play_win, 0, sizeof play_win);
-        return;
-    }
-    if (++tick & 7) return;                                   /* 2 s */
-    uint32_t n = 0;
-    for (uint32_t i = 0; i < sizeof play_win / sizeof *play_win; i++) n += play_win[i];
-    /* another scene in the same mode: far more page-ins than right after the last pin, so the pins are the old scene's */
-    if (ph_n && settle && n > 2 * settle + SCENE_MIN) {
-        for (uint32_t k = 0; k < ph_n; k++) dc_vm_pin(ph_va[k], 1, 0);
-        ph_n = 0; settle = 0;
-        memset(play_win, 0, sizeof play_win);
-        return;
-    }
-    if (n < SCENE_MIN) { memset(play_win, 0, sizeof play_win); return; }
-    uint32_t was = ph_n;
-    hot_pins(PH_SCENE, PH_SCENE, 0);
-    if (ph_n != was) settle = 0; else if (!settle) settle = n;   /* no pin added in this window: its rate is the reference */
 }
 /* Warm tier ("#tier warm" of src/mem/cold_order.txt): every function outside the head tiers that any profiled run entered
  * during stage play, a talk scene or a hub, placed together (6 pages), so its first uses do not each cost a seek (~170 ms
@@ -950,10 +917,10 @@ static void play_watch(void) {
         if (keep != held_pg && !core_pinned) printf("cold: l2 held pins %u (slots back: unpinned %u)\n", (unsigned)__builtin_popcount(keep),
                                                     (unsigned)__builtin_popcount(held_pg & ~keep));
         held_pg = keep;
-        if (active || core_pinned) { for (uint32_t k = 0; k < ph_n; k++) dc_vm_pin(ph_va[k], 1, 0); ph_n = 0; }   /* play_hot pins */
+        for (uint32_t k = 0; k < ph_n; k++) dc_vm_pin(ph_va[k], 1, 0);   /* play_hot pins */
+        ph_n = 0;
         if (active) { pl_flush(); play_pages(); printf("cold: play end (%u pinned head pages held: slots still lent)\n", (unsigned)__builtin_popcount(keep)); }   /* tests/mem/faultphase.py: stage play spans */
         core_pinned = 0; active = 0; play_on = 0; lend_pg = keep; lend_tick = 0;
-        scene_hot(m);
         if (warm) warm_load(m == MODE_ACTION);
         return;
     }
@@ -961,7 +928,6 @@ static void play_watch(void) {
     if (!active) {                                            /* stage entry: the page list of this stage type */
         active = 1; next = 0; tries = 0; core_pages = 0;
         memset(play_pi, 0, sizeof play_pi); memset(play_win, 0, sizeof play_win);
-        for (uint32_t k = 0; k < ph_n; k++) dc_vm_pin(ph_va[k], 1, 0);   /* a scene's pins (the mode changed within a tick) */
         ph_n = 0; play_on = 1;
         ph_unlent = 0;
         core_night = game_word(NIGHT_VA, &ok) == 1 && ok;
