@@ -151,7 +151,7 @@ static uint32_t nbuf[12 * SD_NSLOT] __attribute__((aligned(32)));
  * in front (w >= VF16.w) is a strip piece (its vertices as the program wrote them, the first two marked ADC: the piece
  * restarts the strip), a triangle with every vertex behind is dropped, any other is clipped against w = VF16.w as
  * near_fast clips it (same arithmetic, window-plane reject, winding cull) and its polygon's fan triangles
- * (v0, v[j-1], v[j]), v[j] not ADC, follow as 3-vertex pieces.  dc_vu1_ta.h's strip rules then give the library's TA
+ * (v0, v[j-1], v[j]) follow as 3-vertex pieces.  dc_vu1_ta.h's strip rules then give the library's TA
  * entries (a piece's EOL comes from the next piece's ADC restart instead of a packet end).  Not sent: the library's
  * empty XGKICK when the last triangle is not a piece (closes the batch; draws nothing).  Registers, TOP+110 and the
  * tag's NLOOP word as lib_path / lib_emit leave them; the library's piece buffers (TOP+224..) are not written.
@@ -207,7 +207,8 @@ static __attribute__((noinline)) int sd_near(dc_vu1_t *v, const dc_sd_batch_t *b
             const uint32_t ia = t + k, ib = t + k1;
             if (fr[ia]) {
                 const uint32_t *w = g[3 * ia].u;
-                for (int j = 0; j < 12; j++) pw[no][j] = w[j];
+                for (int j = 0; j < 11; j++) pw[no][j] = w[j];
+                pw[no][11] = w[11] & 0x3FFF;               /* no ADC: as near_fast / the library's clip setup */
                 const float Q = g[3 * ia].f[2];
                 xy[no][0] = cq[ia][0] * Q + K[25]; xy[no][1] = cq[ia][1] * Q + K[27];
                 no++;
@@ -242,8 +243,9 @@ static __attribute__((noinline)) int sd_near(dc_vu1_t *v, const dc_sd_batch_t *b
             const float e = (xy[1][0] - xy[0][0]) * (xy[2][1] - xy[0][1]) - (xy[2][0] - xy[0][0]) * (xy[1][1] - xy[0][1]);
             if (le0(e * ((t & 1) ? -cus : cus))) continue;
         }
-        for (uint32_t j = 2; j < no; j++)                 /* ta_fan: (v0, v[j-1], v[j]) unless v[j] is ADC */
-            if (!((pw[j][11] >> 15) & 1)) { d = nslot(d, pw[0], 0x8000); d = nslot(d, pw[j - 1], 0x8000); d = nslot(d, pw[j], 0); }
+        for (uint32_t j = 2; j < no; j++) {               /* ta_fan: (v0, v[j-1], v[j]); no polygon vertex is ADC */
+            d = nslot(d, pw[0], 0x8000); d = nslot(d, pw[j - 1], 0x8000); d = nslot(d, pw[j], 0);
+        }
     }
     const uint32_t last = !(any && tl == n - 3);         /* the last triangle ends a piece (else the empty packet) */
     if (cnt) {

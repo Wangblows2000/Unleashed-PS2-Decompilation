@@ -43,6 +43,9 @@ typedef struct {
     uint8_t mask[1024];               /* 1: not written by the SD path (excluded from the memory compare) */
     dc_vu1_stats_t st;
 } rec_t;
+#ifndef DC_SD_TEST
+dc_sd_stats_t dc_sd_stats;         /* dc_vu1_native2.c counts in it; no dc_sd.o here */
+#endif
 static uint8_t mask[1024];
 static int poison;
 #ifdef DC_SD_TEST
