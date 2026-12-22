@@ -1,0 +1,55 @@
+#!/bin/sh
+# Host check of the NN view culling native exact replacements (src/platform/dc_nncull.c) against the original binary:
+# 0x516C70, 0x5160C0, 0x5157C0, 0x516800, 0x5165D0 and their leaves = tools/bin2asm.py + tools/mips2c.py of SLUS_218.46
+# (needs ../../orig and the rabbitizer venv, as gamelink), run side by side with the native code (test_nncull.cpp).
+# Negative controls must FAIL.  usage (from ports/dreamcast): sh tests/asm_c/test_nncull.sh   (KEEP=1 keeps the dir)
+set -e
+cd "$(dirname "$0")/../.."
+PY=${GAMELINK_PY:-$HOME/src/venv/bin/python}
+if [ ! -e ../../orig/SLUS_218.46 ] || [ ! -x $PY ]; then echo "test_nncull: SKIP (no ../../orig/SLUS_218.46 or $PY)"; exit 0; fi
+mkdir -p build; T=$(mktemp -d build/test_nncull.XXXXXX); [ -n "$KEEP" ] || trap 'rm -rf $T' EXIT   # on disk (/tmp is RAM)
+$PY - $T <<'EOF'
+import re, subprocess, sys
+T = sys.argv[1]; seen = set()
+todo = ['00516C70', '005160C0', '005157C0', '00516800', '005165D0']
+while todo:
+    a = todo.pop()
+    if a in seen: continue
+    seen.add(a)
+    src = subprocess.run([sys.executable, 'tools/bin2asm.py', a], capture_output=True, text=True, check=True).stdout
+    open(f'{T}/a_{a}.cpp', 'w').write(src)
+    todo += re.findall(r'\b(?:jal|j)\s+func_([0-9A-F]{8})\b', src)
+EOF
+for f in $T/a_*.cpp; do
+  o=$T/m_${f##*/a_}
+  MIPS2C_TRACE=0 python3 tools/mips2c.py $f $o
+  sed -i -e 's/u8 frame\[\([0-9]*\)\] __attribute__((aligned([0-9]*)));/u8 *frame = h_frame(\1);/' \
+         -e '1i extern "C" unsigned char *h_frame(unsigned);' $o
+done
+CXX="g++ -O1 -w -fno-pie -no-pie -fno-strict-aliasing -Wl,-Ttext-segment=0x58000000"
+H="tests/asm_c/test_nncull.cpp $T/m_*.cpp -x c"
+$CXX -o $T/t $H src/platform/dc_nncull.c -lm
+$T/t
+neg() {   # neg NAME SED-EXPR: the mutant must fail
+  sed "$2" src/platform/dc_nncull.c > $T/mut.c
+  if cmp -s src/platform/dc_nncull.c $T/mut.c; then echo "test_nncull: negative control ($1) did not apply"; exit 1; fi
+  if $CXX -o $T/m $H $T/mut.c -lm && ! CASES=300000 $T/m > $T/mut.out; then echo "test_nncull: negative control ($1) FAILs as required"
+  else echo "test_nncull: negative control passed: the test cannot see a wrong $1"; exit 1; fi
+}
+neg "near test equality" 's/!(z <= n + r)/!(z < n + r)/'
+neg "far crossing bit" 's/(z < f + r ? 8 : 0)/(z < f + r ? 4 : 0)/'
+neg "centre sum order" 's/p.x = m\[12\] + (m\[4\] \* y + m\[0\] \* x + m\[8\] \* z);/p.x = m[12] + m[4] * y + m[0] * x + m[8] * z;/'
+neg "box radius sum order" 's/fabsf(az \* B + a \* A) + fabsf(bz \* B + b \* A) + fabsf(cz \* B + c \* A)/fabsf(az * B + a * A) + (fabsf(bz * B + b * A) + fabsf(cz * B + c * A))/'
+neg "scale row order" 's/return a\[1\] \* a\[1\] + a\[0\] \* a\[0\] + a\[2\] \* a\[2\];/return a[0] * a[0] + a[2] * a[2] + a[1] * a[1];/'
+neg "scale 1.0 window" 's/0x1.fff2e4p-1f/0x1.fff2e6p-1f/'
+neg "sphere plane axis switch" 's/if (i == 1) c = p.x;/if (i == 2) c = p.x;/'
+neg "box row index" 's/const int k = !(i \& 1);/const int k = i \& 1;/'
+neg "box outer planes" 's/} else if (!(d <= -r)) return 0;/} else if (!(d <= r)) return 0;/'
+neg "parallel box outer x radius" 's/!(p.x - pl\[12\] - pl\[13\] <= ry)/!(p.x - pl[12] - pl[13] <= rx)/'
+neg "crossing depth result" 's/if (dep) return dep;/;/'
+neg "sibling link" 's/NC_S16(nd + 0xA)/NC_S16(nd + 0x8)/'
+neg "word re-read after 0x10" 's/if (NC_W(nd) \& 0x10) NC_W(f) = w | 1;/;/'
+neg "box flag test" 's/(t \& 0x600000u) == 0x200000u/(t \& 0x200000u)/'
+neg "zero radius" 's/if (!(0.0f == r)) c =/c =/'
+neg "opts 2 bit" 's/opts \& 2 ? 0x400 : 1/opts \& 2 ? 1 : 0x400/'
+neg "child bits" 's/__wrap_func_00516800((uint32_t)child, c);/__wrap_func_00516800((uint32_t)child, 1);/'

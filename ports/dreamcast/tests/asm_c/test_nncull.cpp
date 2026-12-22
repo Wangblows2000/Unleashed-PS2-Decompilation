@@ -1,0 +1,164 @@
+/* Host part of tests/asm_c/test_nncull.sh: src/platform/dc_nncull.c against the translated originals (bin2asm + mips2c
+ * of SLUS_218.46). PS2 window 0x00700000-0x01100000 mapped at its own address; the NN cull globals live in it.
+ * Matrices: view-like (rotation x scale x translation) in half the cases, else random; planes: built like a frustum
+ * (inner and outer ones) or random; centres near the volume so that every return value is met (counted, printed);
+ * exact ties (a volume that touches a plane); special floats (signed zeros, denormals, +-max, Inf) mixed in, no NaN inputs. Both projection modes.
+ * Compared: the return value's bits, the whole heap / globals area. Node trees: 1-40 nodes, chains and children. */
+#include <math.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/mman.h>
+typedef uint8_t u8; typedef uint32_t u32; typedef uint64_t u64; typedef float f32; typedef int16_t s16;
+#define WLO 0x00700000u
+#define WSZ 0x00A00000u
+#define M32(a) (*(volatile u32 *)(uintptr_t)(a))
+#define M16(a) (*(volatile s16 *)(uintptr_t)(a))
+#define MF(a) (*(volatile f32 *)(uintptr_t)(a))
+#define HEAP 0x00900000u
+#define HSZ  0x00004000u
+#define NODES HEAP
+#define FLG  (HEAP + 0x2000u)
+#define MTX  (HEAP + 0x3000u)
+#define CEN  (HEAP + 0x3100u)
+#define GLO1 0x00873C00u
+#define GLO2 0x0089C000u
+extern "C" {
+volatile u32 dc_mips_argsp, dc_trace[32], dc_trace_i; u32 dc_ee_sa;
+f32 dc_vu0_vf[32][4], dc_vu0_acc[4], dc_vu0_q, dc_vu0_i, dc_vu0_sink[4]; u32 dc_vu0_vi[32];
+static u8 h_stack[1 << 20] __attribute__((aligned(16))); u32 h_sp;
+u8 *h_frame(unsigned n) { h_sp = (h_sp + n + 15) & ~15u; if (h_sp > sizeof h_stack) abort(); return h_stack + sizeof h_stack - h_sp; }
+void mips_bad_jump(const char *fn, u32 t) { printf("bad jump %s %08x\n", fn, t); abort(); }
+void mips_trap_insn(const char *i, const char *fn) { printf("trap %s %s\n", i, fn); abort(); }
+void dc_mips_cache_line(u32) {}
+#define FA f32, f32, f32, f32, f32, f32, f32, f32
+#define IA u32, u32, u32, u32, u32, u32, u32, u32
+f32 func_00516C70(IA, FA); u32 func_005160C0(IA, FA), func_005157C0(IA, FA), func_00516800(IA, FA), func_005165D0(IA, FA), func_00518230(IA, FA);
+f32 __wrap_func_00516C70(u32); u32 __wrap_func_005160C0(u32, u32, f32); u32 __wrap_func_005157C0(u32, u32, f32, f32, f32);
+u32 __wrap_func_00516800(u32, u32); u32 __wrap_func_005165D0(u32, u32, u32, u32, u32, f32);
+}
+static u64 rs = 0x9E3779B97F4A7C15ull;
+static u32 rnd(void) { rs ^= rs << 13; rs ^= rs >> 7; rs ^= rs << 17; return (u32)(rs >> 16); }
+static f32 fb(u32 u) { f32 f; memcpy(&f, &u, 4); return f; }
+static u32 bits(f32 f) { u32 u; memcpy(&u, &f, 4); return u; }
+static f32 un(void) { return (f32)(rnd() % 2000001) / 1000000.0f - 1.0f; }
+static f32 rflt(void) {
+    switch (rnd() % 60) {
+    case 0: return 0.0f;
+    case 1: return -0.0f;
+    case 2: return fb(0x7F7FFFFFu | ((rnd() & 1) << 31));
+    case 3: return fb(0x7F800000u | ((rnd() & 1) << 31));
+    case 4: return fb(rnd() & 0x807FFFFFu);
+    case 5: return fb(0x7E000000u | (rnd() & 0x80FFFFFFu));
+    default: return un() * 100.0f;
+    }
+}
+static void matrix(u32 a, int view) {
+    if (!view) { for (int k = 0; k < 16; k++) MF(a + 4 * k) = rflt(); return; }
+    f32 q[4], n = 0; for (int k = 0; k < 4; k++) { q[k] = un(); n += q[k] * q[k]; }
+    n = sqrtf(n + 1e-9f); for (int k = 0; k < 4; k++) q[k] /= n;
+    const f32 x = q[0], y = q[1], z = q[2], w = q[3];
+    f32 r[9] = {1 - 2 * (y * y + z * z), 2 * (x * y + z * w), 2 * (x * z - y * w), 2 * (x * y - z * w), 1 - 2 * (x * x + z * z),
+                2 * (y * z + x * w), 2 * (x * z + y * w), 2 * (y * z - x * w), 1 - 2 * (x * x + y * y)};
+    for (int i = 0; i < 3; i++) {
+        const f32 s = view == 2 ? 1.0f + un() * 1e-4f : 0.2f + fabsf(un()) * 2;
+        for (int j = 0; j < 3; j++) MF(a + 16 * i + 4 * j) = r[3 * i + j] * s;
+        MF(a + 16 * i + 12) = 0;
+        MF(a + 48 + 4 * i) = un() * 40;
+    }
+    MF(a + 60) = 1;
+}
+static void view(void) {   /* near / far, the inner planes and the wider outer ones */
+    M32(0x00873CD0u) = rnd() % 3 == 0 ? 1 : rnd() % 3;
+    if (rnd() % 8 == 0) {
+        MF(0x0089C794u) = rflt(); MF(0x0089C790u) = rflt();
+        for (int k = 0; k < 16; k++) MF(0x0089C0A0u + 4 * k) = rflt();
+        return;
+    }
+    MF(0x0089C794u) = 1.0f + fabsf(un()); MF(0x0089C790u) = 60.0f + un() * 30;
+    const int par = M32(0x00873CD0u) == 1;
+    for (int k = 0; k < 8; k++) {
+        const f32 ang = (k < 4 ? 0.5f : 0.9f) + un() * 0.05f, sg = k & 1 ? -1.0f : 1.0f;
+        const u32 p = 0x0089C0A0u + 8 * k;
+        if (par) { MF(p) = sg * (k < 4 ? 25.0f : 45.0f) + un(); MF(p + 4) = un(); }
+        else { MF(p) = sg * cosf(ang); MF(p + 4) = sinf(ang); }
+    }
+}
+static u8 a0[HSZ], a1[HSZ], g0[0x1800], g1[0x1800];
+static void save(u8 *h, u8 *g) { memcpy(h, (void *)(uintptr_t)HEAP, HSZ); memcpy(g, (void *)(uintptr_t)GLO1, 0x400); memcpy(g + 0x400, (void *)(uintptr_t)GLO2, 0x1000); }
+static void load(const u8 *h, const u8 *g) { memcpy((void *)(uintptr_t)HEAP, h, HSZ); memcpy((void *)(uintptr_t)GLO1, g, 0x400); memcpy((void *)(uintptr_t)GLO2, g + 0x400, 0x1000); }
+static long fails, cases, hist[4][65];
+static void chk(const char *w, u32 r0, u32 r1, int mem) {
+    cases++;
+    if (r0 != r1 || mem) if (fails++ < 10) printf("test_nncull: %s MISMATCH case %ld: %08x / %08x mem %d\n", w, cases, r0, r1, mem);
+}
+#define Z8 0xDEADBEEFu, 0xDEADBEEFu
+int main(void) {
+    if (mmap((void *)(uintptr_t)WLO, WSZ, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED, -1, 0) == MAP_FAILED) { perror("mmap"); return 2; }
+    const f32 P = 7.5f;
+    const long N = getenv("CASES") ? atol(getenv("CASES")) : 3000000;
+    for (long i = 0; i < N; i++) {
+        matrix(MTX, i % 2 ? 1 + (int)(rnd() % 2) : 0); view();
+        const int wild = rnd() % 8 == 0;
+        for (int k = 0; k < 3; k++) MF(CEN + 4 * k) = wild ? rflt() : un() * 45;
+        f32 r = wild ? rflt() : fabsf(un()) * (rnd() & 1 ? 30 : 4);
+        const f32 hx = wild ? rflt() : fabsf(un()) * 12, hy = wild ? rflt() : fabsf(un()) * 12, hz = wild ? rflt() : un() * 12;
+        h_sp = 0;
+        const f32 s0 = func_00516C70(MTX, Z8, Z8, Z8, 1, P, P, P, P, P, P, P, P), s1 = __wrap_func_00516C70(MTX);
+        const int n = s0 != s0 && s1 != s1;   /* Inf - Inf inside: both NaN */
+        /* ties: axis planes {+-1, 0} through a sphere that touches them exactly, so one ulp in the centre shows */
+        const int tie = rnd() % 4 == 0 && !wild, ax = rnd() & 1, tz = rnd() % 4 == 0;
+        if (tie) {
+            M32(0x00873CD0u) = 0; MF(0x0089C794u) = -1e6f; MF(0x0089C790u) = 1e6f;
+            for (int k = 0; k < 8; k++) { MF(0x0089C0A0u + 8 * k) = k & 1 ? -1.0f : 1.0f; MF(0x0089C0A4u + 8 * k) = 0.0f; }
+            h_sp = 0; func_00518230(CEN + 0x40, MTX, CEN, Z8, Z8, 1, P, P, P, P, P, P, P, P);
+            r = fabsf(MF(CEN + 0x40 + 4 * ax));
+            if (tz) { MF(0x0089C794u) = 0.0f; r = fabsf(MF(CEN + 0x48)); }
+        }
+        chk("516C70", n ? 0 : bits(s0), n ? 0 : bits(s1), 0); hist[3][s0 == 1.0f]++;
+        h_sp = 0;
+        u32 v0 = func_005160C0(CEN, MTX, Z8, Z8, 1, 1, r, P, P, P, P, P, P, P), v1 = __wrap_func_005160C0(CEN, MTX, r);
+        chk("5160C0", v0, v1, 0); hist[M32(0x00873CD0u) == 1][v0 & 63]++;
+        if (tie) {   /* the same for the box: the centre at its own radius */
+            for (int k = 0; k < 3; k++) MF(CEN + 4 * k) = 0.0f;
+            const f32 e0 = fabsf(hx * MF(MTX + 4 * ax)), e1 = fabsf(hy * MF(MTX + 16 + 4 * ax)), e2 = fabsf(hz * MF(MTX + 32 + 4 * ax));
+            MF(MTX + 48 + 4 * ax) = (rnd() & 1 ? 1.0f : -1.0f) * ((e0 + e1) + e2);
+            if (rnd() & 1) MF(MTX + 48 + 4 * !ax) = 0.0f;
+        }
+        h_sp = 0;
+        v0 = func_005157C0(CEN, MTX, Z8, Z8, 1, 1, hx, hy, hz, P, P, P, P, P); v1 = __wrap_func_005157C0(CEN, MTX, hx, hy, hz);
+        chk("5157C0", v0, v1, 0); hist[M32(0x00873CD0u) == 1][v0 & 63]++;
+    }
+    for (long i = 0; i < N / 10; i++) {
+        const u32 nn = 1 + rnd() % 40;
+        matrix(MTX, 1 + (int)(rnd() % 2)); view();
+        for (u32 k = 0; k < 0x100; k += 4) M32(GLO1 + k) ^= k == 0xD0 ? 0 : rnd();
+        /* a random forest: every node after the first hangs below or beside an earlier one with a free link */
+        for (u32 k = 0; k < nn; k++) {
+            const u32 nd = NODES + k * 0x90;
+            for (u32 b = 0; b < 0x90; b += 4) M32(nd + b) = rnd();
+            M32(nd) = (rnd() & 0xFF9FFFCFu) | (rnd() % 6 == 0 ? 0x10 : 0) | (rnd() % 6 == 0 ? 0x20 : 0) | (rnd() % 2 ? 0x200000 : 0) | (rnd() % 5 == 0 ? 0x400000 : 0);
+            M16(nd + 4) = rnd() % 3 ? (s16)(rnd() % 30) : -1; M16(nd + 8) = -1; M16(nd + 0xA) = -1;
+            for (int b = 0; b < 3; b++) { MF(nd + 0x70 + 4 * b) = un() * 45; MF(nd + 0x84 + 4 * b) = fabsf(un()) * 12; }
+            MF(nd + 0x7C) = rnd() % 5 ? fabsf(un()) * 20 : rnd() & 1 ? 0.0f : -0.0f;
+            M32(FLG + 4 * k) = rnd() % 4 ? rnd() & ~0x411u : rnd();
+            if (k) for (;;) { const u32 q = NODES + (rnd() % k) * 0x90 + (rnd() & 1 ? 8 : 0xA); if (M16(q) == -1) { M16(q) = (s16)k; break; } }
+        }
+        const u32 n = rnd() % nn, opts = rnd() % 12 ? rnd() & 0x3F : 0, b = rnd() & 1 ? 1 : rnd();
+        const f32 sc = 0.5f + fabsf(un());
+        u8 h[2][HSZ], g[2][0x1800];
+        save(a0, g0); h_sp = 0;
+        func_005165D0(FLG, NODES, n, MTX, opts, 0xDEADBEEFu, 1, 1, sc, P, P, P, P, P, P, P); save(h[0], g[0]);
+        load(a0, g0); __wrap_func_005165D0(FLG, NODES, n, MTX, opts, sc); save(h[1], g[1]);
+        chk("5165D0", 0, 0, memcmp(h[0], h[1], HSZ) || memcmp(g[0], g[1], 0x1400)); hist[2][memcmp(h[0], a0, HSZ) != 0]++;
+        load(a0, g0); M32(0x00873C10u) = FLG; M32(0x00873C14u) = NODES; save(a0, g0); h_sp = 0;
+        func_00516800(n, b, Z8, Z8, 1, 1, P, P, P, P, P, P, P, P); save(h[0], g[0]);
+        load(a0, g0); __wrap_func_00516800(n, b); save(h[1], g[1]);
+        chk("516800", 0, 0, memcmp(h[0], h[1], HSZ) || memcmp(g[0], g[1], 0x1400));
+    }
+    printf("test_nncull: %ld checks, %ld mismatches; results perspective / parallel: 0 %ld/%ld 2 %ld/%ld 4 %ld/%ld 8 %ld/%ld C %ld/%ld 10 %ld/%ld 20 %ld/%ld; scale 1.0 %ld of %ld; node word changed %ld of %ld\n",
+           cases, fails, hist[0][0], hist[1][0], hist[0][2], hist[1][2], hist[0][4], hist[1][4], hist[0][8], hist[1][8], hist[0][12], hist[1][12],
+           hist[0][16], hist[1][16], hist[0][32], hist[1][32], hist[3][1], hist[3][0] + hist[3][1], hist[2][1], hist[2][0] + hist[2][1]);
+    return fails ? 1 : 0;
+}
