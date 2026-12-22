@@ -67,3 +67,11 @@ No gain is visible at the level of an update; the differences are inside the run
 
 What game code (every function with a PS2 address) costs per update: Dragon Road 17.0 of 107.6 ms busy, 9.6 of it not native yet (translated MIPS or compiled decomp C, 556 functions); night 12.0 of 32.6, 6.3 not native (458); tutorial 10.3 of 26.8, 6.8 not native (727). Night and tutorial run at frame skip 8, so an update there is mostly game code, and part of the 41 ms is idle time (20 % and 35 % of the samples). Night: one window (14), tutorial: windows 21-22.
 Largest non-native functions left (ms/update): 0x28A380 CSD node 0.15-0.44, 0x61EFE0 0.25 and 0x28AA10 0.16 (tutorial), 0x58E2B0 0.28, 0x542890 0.22, 0x53FA20 0.19, 0x25EB60 0.17 (night), 0x287070 0.10-0.18, 0xD2E10 0.07-0.15.
+
+## hw-direct (2026-12-22): VU1 mesh batches run per packet
+gdi PROF=1 NOSTATS=1 (no dev TA checker), dragon_road_a1.pad, stock 16 MiB, GD-ROM latency model on, one Deck run each. ms/update = (run_start .. run_end fields) x 16.683 / updates (memtrace.csv). The runs drift apart (disc reads at the start: first 40 updates 128 / 82 ms), so the self times of profile windows 12-13 are the better measure of a step; the skinned kernels, untouched, are 4.43 ms in both.
+
+| step | ms/update (updates) | self time, windows 12-13 | proof |
+|---|---|---|---|
+| before, f88a662d (dir0) | 113.1 (260) | no-clip kernels 5.74, TA conversion + batch glue 8.93 | |
+| A1: 6acba9e3 batches of a native packet run together, native MSCAL 0 of the no-clip programs (dir1) | 103.5 (275) | 5.58, 8.04: about -1.0 ms | sdviewrun_dr_nc_n3 / corpus_nc_n3 (SH-4, Flycast): TA entries, registers, last batch in VU memory, GIF: 0 of 285 / 114 meshes differ from batch by batch; harness 1748 -> 1077 ns/vertex; ncinit_eq: 20,000 inits, 0 differ |

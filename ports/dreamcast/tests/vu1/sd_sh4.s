@@ -851,7 +851,7 @@
 !   r13 a + 88, r14 col, r3 the constant cursor (F); XF bank: pos fr8 fr9 fr0, clip x y dr4, z w dr2, Q fr12, S fr13,
 !   T fr15; FR bank: fr0-3 clip (fr3 X after the conversion), fr10 Q, fr11 S, fr13 T, fr12 16, fr14 qlo, fr15 qhi.
 ! T (flag): the Q > ZMIN compare is the last T write before its branch.
-.macro NCFX
+.macro NCFX mem=1
 	frchg
 	! SCHED-BEGIN
 	! the 3 position words as single moves (FPSCR.SZ = 0 between the FSCHGs): loaded, and their copy into the input
@@ -860,26 +860,38 @@
 	fmov.s	@r6+,fr8
 	add	#32,r7
 	fmov.s	@r6+,fr9
+.if \mem
 	mov	r10,r1
+.endif
 	fmov.s	@r6+,fr0
+.if \mem
 	add	#12,r1
 	fmov.s	fr0,@-r1
 	fmov.s	fr9,@-r1
 	fmov.s	fr8,@-r1
+.endif
 	fschg
 	fmov	@r5+,dr4
 	fmul	fr8,fr4
 	fmul	fr8,fr5
 	fmov	@r5+,dr6
 	fmul	fr9,fr6
+.if \mem
 	mov	#0,r2
+.endif
 	fmul	fr9,fr7
+.if \mem
 	mov.l	r2,@(12,r10)
+.endif
 	fmov	@r5+,dr10
 	fmul	fr0,fr10
+.if \mem
 	mov.l	r2,@(40,r10)
+.endif
 	fmul	fr0,fr11
+.if \mem
 	mov.l	r2,@(44,r10)
+.endif
 	fmov	@r5+,dr12
 	fadd	fr6,fr4
 	fmov	@r5+,dr2
@@ -897,6 +909,7 @@
 	fmul	fr9,fr15
 	mov.l	@r14+,r1
 	fadd	fr12,fr4
+.if \mem
 	extu.b	r1,r0
 	mov.l	r0,@(16,r10)
 	mov	r1,r0
@@ -916,6 +929,17 @@
 	and	r2,r0
 	add	r0,r3
 	mov.l	r3,@(60,r13)
+.else
+	mov	r1,r0
+	shlr16	r0
+	fadd	fr13,fr5
+	shlr8	r0
+	cmp/hi	r0,r10
+	subc	r2,r2
+	sub	r10,r0
+	and	r2,r0
+	add	r0,r10
+.endif
 	mov.l	@(8,r13),r2
 	and	r1,r2
 	fmul	fr0,fr6
@@ -947,15 +971,21 @@
 	or	r0,r1
 	mov.l	r1,@(24,r7)
 	mov.w	@r9+,r3
+.if \mem
 	mov.l	r3,@(32,r10)
+.endif
 	mov.w	@r9+,r11
+.if \mem
 	mov.l	r11,@(36,r10)
+.endif
 	mov	#32,r0
 	fmov	dr2,dr0			! fr1 = w (a pair move: SZ = 1; XF fr0 / fr1 are free here, FPUL is not read after)
 	fmov	@(r0,r4),dr6
 	add	#-64,r5
 	fabs	fr1
+.if \mem
 	add	#48,r10
+.endif
 	fcmp/gt	fr1,fr7
 	lds	r3,fpul
 	float	fpul,fr13
@@ -1155,10 +1185,11 @@
 ! input (the four bytes) | FTOI4 of X Y Z, the F word (a + 4); then k (a + 172): npos (96), amin (120) and the
 ! extremes qlo zlo qhi zhi (80; the Z words as gs_pvr's: ((w >> 4) & 0xFFFFFF) >> 1, times 2) -- to a + 176's
 ! words instead when npos = 0 (k's kept).  r0-r3 r5 r6 r8 fr8: free.
-.macro NCFEND
+.macro NCFEND mem=1
 	! SCHED-BEGIN
 	mov	r13,r8
 	add	#76,r8
+.if \mem
 	mov.l	@r8,r5
 	mov.l	@(4,r8),r0
 	mov	r5,r1
@@ -1194,10 +1225,15 @@
 	mov.l	r0,@(40,r5)
 	mov.l	@(4,r4),r0
 	mov.l	r0,@(44,r5)
+.endif
 	mov.l	@(8,r8),r6
-	mov.l	@(60,r13),r1
 	mov	#120,r0
+.if \mem
+	mov.l	@(60,r13),r1
 	mov.l	r1,@(r0,r6)
+.else
+	mov.l	r10,@(r0,r6)
+.endif
 	mov	#96,r0
 	mov.l	r12,@(r0,r6)
 	mov.l	@(12,r8),r3
@@ -1250,7 +1286,7 @@
 	bra	\back
 	fneg	fr10
 .endm
-.macro SD_NCF name, uv16, fog=1
+.macro SD_NCF name, uv16, fog=1, mem=1
 	.text
 	.align 5
 	.global \name
@@ -1274,19 +1310,25 @@
 	mov.l	@(12,r4),r7
 	mov.l	@(16,r4),r8
 	mov.l	@(20,r4),r14
+.if \mem
 	mov.l	@(24,r4),r10
+.endif
 	mov	r4,r13
 	add	#88,r13
 	fldi0	fr14
 	fldi0	fr15
 	mov	#-1,r0
 	extu.b	r0,r0
+.if \mem
 	mov.l	r0,@(60,r13)
+.else
+	mov	r0,r10
+.endif
 	mov	#0,r12
 	add	#-32,r7
 	! SCHED-END
 	fschg
-	NCFX
+	NCFX	\mem
 	NCFT
 	bt	.Lb0\@
 	NCFQMAX	.Lb0\@
@@ -1296,7 +1338,7 @@
 	bra	.Llast\@
 	nop
 .Ltop\@:
-	NCFX
+	NCFX	\mem
 	NCFF	\fog
 	bf	.Lfrare_a\name
 	NCFSCAN	_a\name
@@ -1325,7 +1367,7 @@
 	fmov.s	fr1,@-r1
 	fmov.s	fr3,@-r1
 	fmov.s	fr10,@-r1
-	NCFEND
+	NCFEND	\mem
 	fmov.s	@r15+,fr15
 	fmov.s	@r15+,fr14
 	fmov.s	@r15+,fr13
@@ -1342,6 +1384,10 @@
 .endm
 	SD_NCF _dc_sd_ncf_PI, 1
 	SD_NCF _dc_sd_ncf_PI0, 1, 0
+! mem 0 (dc_vu1_native2.c dc_vu1n_nc_run, a run of batches): the same entries and scan, the input not written to VU memory
+! and no GIF words of the last vertex (a + 24, 148, 164, 168 unused; r10 = the A minimum); a + 4, 124-147 as above
+	SD_NCF _dc_sd_ncr_PI, 1, 1, 0
+	SD_NCF _dc_sd_ncr_PI0, 1, 0, 0
 ! Stream-direct shape P / L matcher (dc_vu1.c sd_try; the C reference sd_match_c: the same checks).
 ! uint32_t dc_sd_match_p(const uint32_t *p, const uint32_t *e, sd_m_t *m, uint32_t topm): p at the STCYCL 4/4, e the
 ! packet end (e - p >= 6 words), topm = TOP | (VIF MASK != 0) << 31.  ~0: p[1] not V4-32 n 2 (not P / L).  Codes: V4-32 n 2 -> TOP,
