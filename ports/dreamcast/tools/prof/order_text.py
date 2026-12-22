@@ -18,7 +18,7 @@ SLACK = 12                      # one free line behind every 12th item: a functi
 COVER = (0.97, 0.97, 0.99)      # native, game, .bss
 # functions without a .text.NAME section of their own (libgcc / libsupc++ and assembler sources): the linker script cannot place
 # them, and one listed name that places nothing shifts every item behind it
-FIXED = re.compile(r'__(?!wrap_)\w*(si|di)[234]\w*$|__udiv_qrnnd_16$|_Znwj$|_ZdlPv$|__wrap_memset$')
+FIXED = re.compile(r'__(?!wrap_)\w*(si|di)[234]\w*$|__udiv_qrnnd_16$|_Znwj$|_ZdlPv$|__wrap_mem(set|cpy)$|str(cmp|len|cpy)$|mem(cpy|set)$')
 HERE = os.path.dirname(os.path.abspath(__file__)); PORT = os.path.join(HERE, '../..')
 
 
@@ -113,7 +113,7 @@ def main():
         if i >= 0 and s < starts[i] + max(z for z, _, _ in at[starts[i]]): ex[starts[i]] += n
     listed = {l.split()[0] for l in open(a.o) if l.strip()} if os.path.exists(a.o) else set()
     al = [not s & 31 for s, v in at.items() for _, n, st in v if (st + '.o:' if st else '') + n in listed]
-    if sum(al) < 0.8 * len(al) or not al: listed = set()                     # this ELF was not linked with the order file
+    if a.check or sum(al) < 0.8 * len(al) or not al: listed = set()                     # this ELF was not linked with the order file
     units = []
     for s in ex:
         z, n, st = max(at[s], key=lambda t: (t[0], bool(re.match(r'func_|__wrap_', t[1])), t[1]))
@@ -132,12 +132,14 @@ def main():
             c += ex[u[0]]; keep.append(u)
     keep = {u[0] for u in keep}
     units = [u for u in units if u[0] in keep]
-    if a.check and os.path.exists(a.o):
-        rank = {l.split()[0]: i for i, l in enumerate(open(a.o)) if l.strip() and l[0] != '#'}
-        units.sort(key=lambda u: (u[3], rank.get(u[2], 1 << 30)))
+    if a.check:                                                              # the items of the order file at their offsets
+        off = {l.split()[0]: int(l.split('@')[1], 16) for l in open(a.o) if ' @' in l and l[0] not in '#+'}
+        units = sorted((s, max(z for z, _, _ in v), nm, 2 if s >= blo else 1 if gb <= s < ge else 0) for s, v in at.items() if lo <= s < hi or blo <= s < bhi
+                       for nm in [next((k for k in (p + (st + '.o:' if st else '') + n for _, n, st in v for p in (('bss:',) if s >= blo else ('',))) if k in off), None)] if nm)
     r = []; x = lo + 0x100; g = 0                      # behind the startup object (0xE0 bytes)
     for i, (s, sz, n, k) in enumerate(units):
         if k != g: x = blo + 0x5000 if k == 2 else ((x + 31) & ~31) + 0x20; g = k   # 0x20: the marker object dc_gametext_begin; 0x5000: coldsplit.py's page-aligned objects
+        if a.check: x = off[n] + (blo if k == 2 else lo)
         x = (x + 31) & ~31; slack = i % SLACK == 0; r.append('%x %x %x %s %d %d' % (s, sz, x, n, k, slack)); x += sz + 32 * slack
     td = tempfile.mkdtemp(prefix="ilayout"); atexit.register(shutil.rmtree, td, True); tool = os.path.join(td, 'ilayout'); uf = os.path.join(td, 'units'); open(uf, 'w').write('\n'.join(r) + '\n')
     subprocess.run(['g++', '-O3', '-march=native', '-o', tool, os.path.join(HERE, 'ilayout.cpp')], check=True)
