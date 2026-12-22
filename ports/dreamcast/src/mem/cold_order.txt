@@ -5273,6 +5273,23 @@ _func_002D6CD0
 _func_003D85F0
 _func_00177F20
 #tier warm
+_func_0033D750
+_func_0050B050
+_func_003449F0
+_MAdventure_vfunc01
+_func_00349A80
+_func_0033F260
+_func_0031B5B0
+_sq_createinstance
+_func_0013FC20
+_func_00439C70
+_func_001165E0
+__thread_wakeup
+_func_0051D470
+_func_001F46B0
+_func_004395B0
+_func_0033D700
+_func_0033D7E0
 _func_00343750
 _func_002FBB40
 _func_00439330
@@ -5313,7 +5330,6 @@ _func_0031A6F0
 _func_0034C520
 _func_003444B0
 __ZN11CD_0034BEF0D2Ev
-_func_0013FC20
 _func_00351C70
 _func_0031A7A0
 _clNPCBg_SqDispatchMethod
@@ -5787,7 +5803,6 @@ _func_0064C2F0
 _func_0024C230
 _func_00417830
 __ZN11CD_002FEF90D2Ev
-_func_003449F0
 _CSonicContext_CStateSlidingEnd_MakeSharedPtr_MakeFunction0
 _func_001B69A0
 _func_0018AB60
@@ -6083,7 +6098,6 @@ _func_000E0CC0
 _func_0023E430
 _func_001952D0
 _CConverse_SqDispatch00356740
-_func_0031B5B0
 _func_0014D9D0
 _func_00535C90
 _func_00308590
@@ -6289,7 +6303,6 @@ _func_0035FCD0
 __ZN8CSoundSqD2Ev
 _func_0033D180
 __ZN11CConverseSqD2Ev
-_func_004395B0
 _func_00337060
 _func_00672800
 _func_001BFD30
@@ -6312,7 +6325,6 @@ __ZN19GimCommonDecorationD2Ev
 _SqVM_Initialize
 _func_00405940
 _func_00436990
-_func_0033D700
 _func_002C1020
 __ZN10TAdventureD2Ev
 _func_000E3520
@@ -6428,7 +6440,6 @@ _func_004FD360
 _func_0031B570
 __ZN10CLCubeBaseD2Ev
 _func_003C86B0
-_func_001F46B0
 _func_0036C110
 _func_0023BC90
 _func_00194CD0
@@ -6460,7 +6471,6 @@ _func_0016AA70
 _func_004204F0
 _SQArray_Construct
 _func_0030A730
-__thread_wakeup
 _func_0055AA60
 _CPadInfo_SqDispatch0031C860
 _func_00416130
@@ -6663,7 +6673,6 @@ _func_003F00A0
 _func_0028D0B0
 _func_00259420
 _func_001508F0
-_func_0033D7E0
 _func_000FDA60
 _func_001934C0
 _func_003382F0
@@ -7105,8 +7114,6 @@ __ZN18TextureArchiveDataD2Ev
 _func_00515410
 _func_005145D0
 _func_000D9040
-_func_001165E0
-_sq_createinstance
 _func_001196E0
 _clAllOne_SqDispatchAt
 _SQVM_vfunc01
@@ -7144,10 +7151,8 @@ _func_002185F0
 _func_0033C880
 _func_003CEEF0
 _func_0030AB90
-_func_0033D750
 _func_00439D50
 _func_00371AE0
-_func_0050B050
 _func_0036F910
 _func_00407E50
 _func_0043CE50
@@ -7156,7 +7161,6 @@ _func_00410400
 _func_001F5A30
 _func_00463210
 _func_002E4DA0
-_MAdventure_vfunc01
 _func_003C8360
 _func_00439DC0
 _func_002200F0
@@ -7170,7 +7174,6 @@ _func_0030ADE0
 _func_00305C00
 _func_004DEAB0
 _func_0043C410
-_func_0051D470
 _func_0046A5B0
 _func_00224960
 _func_00344B50
@@ -7263,7 +7266,6 @@ _SqClass_InitObjectTableAndHierarchy
 _func_000F2090
 _func_0046E9B0
 _func_00515540
-_func_00349A80
 _func_0050A290
 _func_00515440
 _func_003E8700
@@ -7390,6 +7392,23 @@ _func_00178A60
 _func_002C12D0
 _func_00229620
 _func_00251230
+_func_0050BE30
+_func_0050A5C0
+__Z19w16_erase1_00221560P16W16Tree_00221560P16W16Node_00221560
+_func_003E83D0
+_func_0047DBA0
+_func_003FCE50
+_func_00224DB0
+_func_000DC000
+_func_00697D88
+_func_00410220
+__thread_call
+_func_0036F3F0
+_func_00409380
+_func_00439A50
+_func_001F43C0
+_func_000D26F0
+_func_0034EF70
 #tier rare
 _vu1c_51e3322a
 _vu1c_41493c4e
@@ -7911,7 +7930,6 @@ __ZN7CVectorC1Efff
 __vfprintf_r
 _cmd_read
 _cold_fill
-_func_000D26F0
 _func_000E5FA0
 _func_000E5FD0
 _func_000E6010
@@ -8039,7 +8057,6 @@ _func_006971E8
 _func_006972D8
 _func_00697610
 _func_006976C8
-_func_00697D88
 _func_00698970
 _submit
 _thd_sleep
@@ -8278,7 +8295,6 @@ _func_00462B20
 _func_00462F40
 _func_00463230
 _func_004CA950
-_func_0050BE30
 _func_00538330
 _func_0053B900
 _func_0053C9D0
@@ -8466,7 +8482,6 @@ _func_00482860
 _func_004828A0
 _func_00482980
 _func_00482A80
-_func_0050A5C0
 _func_0050A6C0
 _func_0083A2E0
 _func_0083A410
@@ -8857,7 +8872,6 @@ __ZN7CSqNutsD1Ev
 __ZN8MAttractD1Ev
 __ZN8SKELETONC1Ev
 __ZN9ADXPlayerC1Ei
-__thread_call
 _clAllOne_SqDispatchIsLoad
 _clAllOne_SqRegisterClass
 _clAllOne_SqRegisterClassType
@@ -8878,7 +8892,6 @@ _func_000D6450
 _func_000D66E0
 _func_000D7960
 _func_000D9450
-_func_000DC000
 _func_000E0FC0
 _func_000E1290
 _func_000E1630
@@ -9198,7 +9211,6 @@ _func_0047DB30
 _func_0047DB50
 _func_0047DB60
 _func_0047DB80
-_func_0047DBA0
 _func_004DD6D0
 _func_004E19E0
 _func_004F7220
