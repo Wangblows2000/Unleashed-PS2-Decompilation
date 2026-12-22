@@ -468,6 +468,7 @@ static int slot_emulate(irq_context_t *ctx, uint32_t tea, int (*ls)(irq_context_
     ctx->pc = tgt;
     return 1;
 }
+extern void dc_hw_fatal(const char *why, uint32_t addr) __attribute__((weak));   /* dc_hwwatch.c */
 static void dc_fault_hook(irq_t code, irq_context_t *ctx, void *data) {
     (void)data;
     if ((code == EXC_DTLB_MISS_READ || code == EXC_DTLB_MISS_WRITE) &&
@@ -479,6 +480,7 @@ static void dc_fault_hook(irq_t code, irq_context_t *ctx, void *data) {
 #ifdef DC_WATCH_ADDR
     if ((code == EXC_DTLB_PV_WRITE || code == EXC_INITIAL_PAGE_WRITE) && slot_emulate(ctx, *(volatile uint32_t *)0xFF00000Cu, wp_ls)) return;
 #endif
+    if (dc_hw_fatal) dc_hw_fatal("CPU fault", 0);   /* on screen first: the dump below may fault or block */
     {   char b[96];
         snprintf(b, sizeof b, "FAULT: evt %04x pc %08lx pr %08lx tea %08lx\n", (unsigned)code, (unsigned long)ctx->pc,
                  (unsigned long)ctx->pr, (unsigned long)*(volatile uint32_t *)0xFF00000Cu);

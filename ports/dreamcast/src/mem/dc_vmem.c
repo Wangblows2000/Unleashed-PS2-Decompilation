@@ -2811,6 +2811,7 @@ uint32_t dc_vm_pin_idle(uint32_t since, unsigned skip) {
  * (the caller returns from the exception), never returns otherwise. */
 void dc_vm_census(const char *tag);
 void dc_vm_zram_report(void);
+extern void dc_hw_fatal(const char *why, uint32_t addr) __attribute__((weak));   /* dc_hwwatch.c: on-screen report */
 static int fatal_r(int reason, const char *why, uint32_t va, irq_context_t *ctx) {
     dc_vm_stats.fatal++;
     DC_CRUMB(CR_ABORT, va, ctx->pc);
@@ -2819,6 +2820,7 @@ static int fatal_r(int reason, const char *why, uint32_t va, irq_context_t *ctx)
     f->pc = ctx->pc; f->pr = ctx->pr; f->sr = ctx->sr;
     f->thread = thd_current ? thd_current->label : "?";
     if (dc_vm_fatal_hook && dc_vm_fatal_hook(f, ctx)) return 1;
+    if (dc_hw_fatal) dc_hw_fatal(why, va);               /* before the dump: dbglog can block on the stdout lock */
     if (reason == DC_VM_F_NOFRAME) { dc_vm_zram_report(); dc_vm_census("fatal"); }
     for (int k = 0; k < 16; k++) {                       /* registers pointing into 64 KiB ANON pages: page state */
         region_t *q = find(ctx->r[k]);

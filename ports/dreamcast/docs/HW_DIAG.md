@@ -40,6 +40,18 @@ A long load (over 6 s without a frame) paints it too. That is not a hang: wait 3
 | `main <` / `hold <` | call chain of the main thread / the game token holder |
 | `gate:` | game threads parked normally |
 
-No screen at all during a freeze means interrupts are masked or the video is dead: say so.
+## Fatal screen (black, first row `FATAL ...`)
+
+The program stopped for good: CPU fault, KOS panic, assert, abort or a fatal port trap. It never goes away. Photograph it.
+
+| row | meaning |
+|---|---|
+| `FATAL reason addr` | `CPU fault`; `abort from` + caller; a memory fault reason + address; `no loader to return to` = a port trap or exit, named in the console text below |
+| `ev.. pc.. pr.. tea..` | exceptions only: KOS code and event (last 4 digits), registers, fault address (TLB and address errors only) |
+| `thread.. beat..` | running thread, frames shown (hex) |
+| perf line | last values |
+| rest | last console text (a fault's register dump, the panic, assert or trap message) |
+
+No screen at all during a freeze means a lock-up with interrupts masked (no fault was raised) or dead video: say so, and whether the perf line is visible.
 
 Addresses: type the rows into a text file and run `tools/hang_symbolize.py` with the `build/unleashed.elf` of this disc.

@@ -19,7 +19,8 @@
  * Font: the BIOS 12x24 ASCII glyphs reduced to 12x16 (rows OR-merged) and cached at start (3 KiB, shared with the
  * perf line), so a report never takes the BIOS font lock; 28 rows of 52 columns. Drawn into the framebuffer the video
  * output reads (FB_R_SOF1/2, any depth, interlaced or not), so no other VRAM is touched; display off: KOS
- * vid_set_start(0). Costs one thread waking once a second; a hang with IRQs masked cannot be reported. */
+ * vid_set_start(0). Costs one thread waking once a second; a hang with IRQs masked cannot be reported.
+ * Fatal stops (dc_hw_fatal below) paint their own screen: the watcher cannot run after one. */
 #include "platform/dc_crumb.h"
 #include "platform/dc_hwwatch.h"
 #include "platform/dc_stackguard.h"
@@ -54,8 +55,8 @@ extern int lock_bfont(void);
 extern int unlock_bfont(void);
 uint16_t dc_hw_gly[95][16];             /* also drawn by the perf line (dc_hud.c) */
 #define gly dc_hw_gly
-static void gly_init(void) {
-    lock_bfont();
+static int gly_ok;
+static void gly_load(void) {
     for (int c = 32; c < 127; c++) {
         const uint8_t *ch = bfont_find_char((uint32_t)c);
         uint16_t r[24];
@@ -65,8 +66,9 @@ static void gly_init(void) {
         }
         for (int y = 0; y < 16; y++) gly[c - 32][y] = r[(3 * y) / 2] | r[(3 * y + 1) / 2];
     }
-    unlock_bfont();
+    gly_ok = 1;
 }
+static void gly_init(void) { lock_bfont(); gly_load(); unlock_bfont(); }
 
 /* ---------------- framebuffer the video output reads ---------------- */
 #define FB_R_CTRL   (*(volatile uint32_t *)0xA05F8044u)
@@ -312,22 +314,80 @@ static void paint(const char *const *pre, int npre, uint32_t beat) {
     irq_restore(o);
     rep_no++;
     int n = build(pre, npre, beat);
-    for (int i = 0; i < n; i++) printf("%s\n", rl[i]);
-    for (int i = 0; i < nsn; i++) {             /* serial: every thread's whole chain, full addresses */
-        printf("%s thread %-8.8s p%d s%d %s %p ee %08lx:", rep_tag, sn[i].label, sn[i].prio, sn[i].state, sn[i].msg ? sn[i].msg : "-",
-               sn[i].obj, (unsigned long)sn[i].ee);
-        for (int j = 0; j < sn[i].nch; j++) printf(" %08lx", (unsigned long)sn[i].ch[j]);
-        printf("\n");
-    }
     dc_hw_reported = 1;                         /* the perf line stops drawing over the report */
     if (!fb_pick()) { vid_set_start(0); fb_pick(); }   /* display off / unusable: KOS's own start, as before */
     rep_sof = FB_SOF1;
-    if (fb.w < 624 || fb.h < 464) return;
-    fb_clear();
-    for (int i = 0; i < n; i++) fb_text(i, rl[i]);
+    if (fb.w >= 624 && fb.h >= 464) {
+        fb_clear();
+        for (int i = 0; i < n; i++) fb_text(i, rl[i]);
+    }
+    /* Serial, after the screen and through dbgio_write_str: it takes no lock and never waits (dc_dbgio.c). printf takes
+     * the stdout lock, which a thread stuck inside printf holds for good. */
+    for (int i = 0; i < n; i++) { dbgio_write_str(rl[i]); dbgio_write_str("\n"); }
+    for (int i = 0; i < nsn; i++) {             /* every thread's whole chain, full addresses */
+        char b[192];
+        int m = snprintf(b, sizeof b, "%s thread %-8.8s p%d s%d %.40s %p ee %08lx:", rep_tag, sn[i].label, sn[i].prio, sn[i].state,
+                         sn[i].msg ? sn[i].msg : "-", sn[i].obj, (unsigned long)sn[i].ee);
+        for (int j = 0; j < sn[i].nch; j++) m += snprintf(b + m, sizeof b - (size_t)m, " %08lx", (unsigned long)sn[i].ch[j]);
+        snprintf(b + m, sizeof b - (size_t)m, "\n");
+        dbgio_write_str(b);
+    }
 }
 void dc_hw_report(const char *const *l, int n) {
     paint(l, n > 8 ? 8 : n, dc_hw_beat);
+}
+
+/* ---------------- fatal stop ---------------- */
+static char *put_s(char *p, const char *e, const char *s) { while (*s && p < e) *p++ = *s++; *p = 0; return p; }
+static char *put_x(char *p, const char *e, uint32_t v) {
+    for (int k = 28; k >= 0 && p < e; k -= 4) *p++ = "0123456789abcdef"[(v >> k) & 15];
+    *p = 0;
+    return p;
+}
+/* The system is about to stop for good (CPU fault, KOS panic, assert, abort, fatal port trap): paint why. Any context,
+ * exceptions included: no printf, heap, lock or scheduler. Leaves interrupts masked (no later flip replaces the text);
+ * the caller stops. A fault calls it twice, before and after its register dump: the first reason and registers stay.
+ * Rows: reason, registers (exceptions only), thread, perf line, then the last console text (it names the trap). */
+void dc_hw_fatal(const char *why, uint32_t addr) {
+    static int calls;
+    static char head[3][COLS + 8];
+    irq_disable();
+    if (++calls > 4) return;                    /* painting itself faults: no endless repaint */
+    if (calls == 1) {
+        char *p = head[0], *e = p + COLS;
+        p = put_s(p, e, "FATAL "); p = put_s(p, e, why);
+        if (addr) { p = put_s(p, e, " "); put_x(p, e, addr); }
+        if (irq_inside_int()) {                 /* KOS: code << 16 | event; the context it saved */
+            const irq_context_t *c = irq_get_context();
+            p = head[1]; e = p + COLS;
+            p = put_s(p, e, "ev "); p = put_x(p, e, (uint32_t)irq_inside_int());
+            p = put_s(p, e, " pc "); p = put_x(p, e, c->pc); p = put_s(p, e, " pr "); p = put_x(p, e, c->pr);
+            p = put_s(p, e, " tea "); put_x(p, e, *(volatile uint32_t *)0xFF00000Cu);
+        }
+        const kthread_t *t = thd_get_current();
+        p = head[2]; e = p + COLS;
+        p = put_s(p, e, "thread "); p = put_s(p, e, t == main_thd ? "main" : ((uintptr_t)t >> 24) == 0x8C ? t->label : "?");
+        p = put_s(p, e, " beat "); put_x(p, e, dc_hw_beat);
+    }
+    if (!gly_ok) gly_load();                    /* before dc_hw_watch_start: no disc transfer shares the ROM's bus yet */
+    dc_hw_reported = 1;
+    FB_R_CTRL |= 1;                             /* display on, not blanked */
+    *(volatile uint32_t *)0xA05F80E8u &= ~8u;
+    if (!fb_pick()) { vid_set_start(0); fb_pick(); }
+    if (fb.w < 624 || fb.h < 464) return;
+    fb_clear();
+    for (int i = 0; i < 3; i++) fb_text(i, head[i]);
+    if (dc_hud_text) fb_text(3, dc_hud_text());
+    if (!dc_dbgio_tail) return;
+    enum { T0 = 5, TN = ROWS - T0 };            /* console tail: wrapped at COLS, the last TN rows kept */
+    int r = 0, x = 0, c;
+    for (int i = 0; i < TN; i++) rl[i][0] = 0;
+    for (uint32_t back = TN * COLS; back; back--) {
+        if ((c = dc_dbgio_tail(back)) < 0 || c == '\r') continue;
+        if (c == '\n' || x == COLS) { r = (r + 1) % TN; x = 0; rl[r][0] = 0; if (c == '\n') continue; }
+        rl[r][x++] = (char)c; rl[r][x] = 0;
+    }
+    for (int i = 0; i < TN; i++) fb_text(T0 + i, rl[(r + 1 + i) % TN]);
 }
 
 /* Test hook (pads poke it: tests/input/game/hang_report.pad): 1 = paint a "TESTHANG" report now and keep the CPU for

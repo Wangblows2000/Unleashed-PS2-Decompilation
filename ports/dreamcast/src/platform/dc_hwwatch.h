@@ -5,6 +5,10 @@
 #include <stdint.h>
 /* Paint report lines (and the thread snapshot below them) over the displayed picture; serial too. */
 void dc_hw_report(const char *const *l, int n) __attribute__((weak));
+/* Paint the FATAL screen (reason, address or 0). Any context, IRQs masked or not; returns with IRQs masked, and the caller
+ * must stop. dc_dbgio_tail: console byte `back` from the end of what was written (1 = last), -1 = none. */
+void dc_hw_fatal(const char *why, uint32_t addr) __attribute__((weak));
+int dc_dbgio_tail(uint32_t back) __attribute__((weak));
 /* Name for a wait object in the report (static objects of platform modules; up to 24). */
 void dc_hw_name(const void *obj, const char *name) __attribute__((weak));
 #define DC_HW_NAME(o, n) do { if (dc_hw_name) dc_hw_name((o), (n)); } while (0)
