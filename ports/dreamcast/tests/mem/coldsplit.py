@@ -127,7 +127,8 @@ def text_order(src, order_f, gametext, resident, defs, q):
     if src.count(ic) != 1: sys.exit('coldsplit: --textorder: the linker script has no ' + ic)
     src = src.replace(ic, 'ICACHE_SIZE = 32 ;')
     for st, new in (('    *(.text .stub .text.* .gnu.linkonce.t.*)\n', out),
-                    ('   *(.dynbss)\n', [l for b in bss for l in ('   . = ALIGN(32);', b)])):
+                    # the page-aligned objects first (16 KiB scratchpad, 4 KiB text page): no padding in front of them
+                    ('   *(.dynbss)\n', ['    *dc_psmem.o(.bss.spr*)', '    *dc_psmem.o(.bss.text_page_data)'] + [l for b in bss for l in ('   . = ALIGN(32);', b)])):
         if src.count(st) != 1: sys.exit('coldsplit: --textorder: the linker script has no single statement ' + st.strip())
         src = src.replace(st, '\n'.join(new) + '\n' + st)
     print('coldsplit: --textorder: %d native functions, %d game objects, %d .bss objects placed' % (len(native), len(game), len(bss)))

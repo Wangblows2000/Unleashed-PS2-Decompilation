@@ -14,7 +14,7 @@ current order file. Regenerate after a merge that changes many hot functions.
 """
 import argparse, collections, os, re, struct, subprocess, sys, tempfile
 import bisect
-COVER = float(os.environ.get('COVER', 0.99))
+COVER = (0.97, 0.97, 0.99)      # native, game, .bss
 HERE = os.path.dirname(os.path.abspath(__file__)); PORT = os.path.join(HERE, '../..')
 
 
@@ -67,14 +67,14 @@ def main():
         z, n, st = max(at[s], key=lambda t: (t[0], bool(re.match(r'func_|__wrap_', t[1])), t[1]))
         g = 2 if s >= blo else 1 if gb <= s < ge else 0
         name = {0: '', 1: '', 2: 'bss:'}[g] + (st + '.o:' if st and g != 1 else '') + n
-        if g != 2 or z >= 32: units.append((s, z, name, g))      # small .bss variables stay packed with their object's others
+        if g != 2 or 32 <= z and n != 'text_page_data' and n[:3] != 'spr': units.append((s, z, name, g))      # small .bss variables stay packed with their object's others
     units.sort(key=lambda u: (u[3], -ex[u[0]] / u[1]))
     # every placed item costs ~16 bytes of alignment: only those behind COVER of their group's references
     keep = []
     for k in (0, 1, 2):
         us = sorted((u for u in units if u[3] == k), key=lambda u: -ex[u[0]]); tot = sum(ex[u[0]] for u in us); c = 0
         for u in us:
-            if c >= tot * COVER: break
+            if c >= tot * COVER[k]: break
             c += ex[u[0]]; keep.append(u)
     keep = {u[0] for u in keep}
     units = [u for u in units if u[0] in keep]
@@ -83,7 +83,7 @@ def main():
         units.sort(key=lambda u: (u[3], rank.get(u[2], 1 << 30)))
     r = []; x = lo + 0x100; g = 0                      # behind the startup object (0xE0 bytes)
     for s, sz, n, k in units:
-        if k != g: x = blo if k == 2 else ((x + 31) & ~31) + 0x20; g = k   # 0x20: the marker object dc_gametext_begin
+        if k != g: x = blo + 0x5000 if k == 2 else ((x + 31) & ~31) + 0x20; g = k   # 0x20: the marker object dc_gametext_begin; 0x5000: coldsplit.py's page-aligned objects
         x = (x + 31) & ~31; r.append('%x %x %x %s %d' % (s, sz, x, n, k)); x += sz
     td = tempfile.mkdtemp(prefix='ilayout'); tool = os.path.join(td, 'ilayout'); uf = os.path.join(td, 'units'); open(uf, 'w').write('\n'.join(r) + '\n')
     subprocess.run(['g++', '-O3', '-march=native', '-o', tool, os.path.join(HERE, 'ilayout.cpp')], check=True)

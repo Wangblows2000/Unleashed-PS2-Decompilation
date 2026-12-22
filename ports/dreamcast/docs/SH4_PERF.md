@@ -564,8 +564,10 @@ writes the instruction and data traces of the first N updates (.trc / .dtr). Dec
 ### Placement of the hot functions and .bss objects
 `src/gametext/text_order.txt` (generated) lists the resident functions of the frame loop and the .bss objects they touch in
 the order that gives the fewest simulated misses; `tests/mem/coldsplit.py --textorder` puts them in front of .text / .bss, each
-on a 32-byte line. Regenerate after a merge that changes many hot functions (names that vanished are harmless, but every
-size change shifts the functions behind it):
+on a 32-byte line (~5 KiB of padding in total; `.sub0-9`'s empty 8 KiB alignment behind .text is dropped in exchange).
+`.bss` is 16 KiB aligned: check after the link that `.got` still ends below the same 16 KiB boundary as before, or the heap
+loses 16 KiB. Regenerate after a merge that changes many hot functions (names that vanished are harmless, but every size
+change shifts the functions behind it). Input: windows of the same release-flag ELF, one or more pads; ~8 minutes:
 
     python3 tools/prof/order_text.py ELF OUT_DR/cachesim_0 OUT_TUT/cachesim_0 OUT_TUT/cachesim_1 --seconds 600 --seeds 3
     python3 tools/prof/order_text.py ELF OUT_DR/cachesim_0 ... --check     # ELF's own layout against the order file
