@@ -922,13 +922,14 @@ static __attribute__((noinline)) uint32_t vif1_one(const uint32_t *w, const uint
 /* ---------------------------------------------------------------- stream-direct batches (dc_sd.h, docs/VU1.md) */
 #include "dc_sd.h"
 #include "dc_nnmesh.h"
+#include "dc_strip.h"
 /* dc_vu1_progs index -> SD handler, looked up on the program's first match (sd_idx 1 once looked up) */
 static dc_sd_fn sd_fn[DC_VU1_MAXPROG];
 static uint8_t sd_idx[DC_VU1_MAXPROG];
 static uint8_t sd_tb[DC_VU1_MAXPROG];                  /* 1: the handler is tail-blind (dc_vu1.h "Lazy register tail") */
 static uint8_t sd_ms[DC_VU1_MAXPROG];                  /* the handler takes batches of several strips */
-static uint8_t sd_rn[DC_VU1_MAXPROG];                  /* 1: dc_vu1n_nc_run runs the program's batches of a native mesh packet */
-extern __typeof__(dc_vu1n_nc_run) dc_vu1n_nc_run __attribute__((weak));
+static uint8_t sd_rn[DC_VU1_MAXPROG];                  /* DC_STRIP_*: dc_strip_run runs the program's batches of a native mesh packet */
+extern __typeof__(dc_strip_run) dc_strip_run __attribute__((weak));
 static __attribute__((noinline)) dc_sd_fn sd_find(unsigned s) {
     sd_idx[s] = 1;
     if (&dc_sd_nprogs)
@@ -936,7 +937,7 @@ static __attribute__((noinline)) dc_sd_fn sd_find(unsigned s) {
             sd_fn[s] = dc_sd_progs[k].fn;
             sd_tb[s] = dc_sd_progs[k].key == 0x6acba9e3u || dc_sd_progs[k].key == 0xc515657bu;   /* dc_sd.c sd_nc */
             sd_ms[s] = sd_tb[s] || dc_sd_progs[k].key == 0xc7a466dau || dc_sd_progs[k].key == 0xd8dd38e2u;   /* sd_nc, sd_fast */
-            sd_rn[s] = dc_vu1n_nc_run && dc_sd_progs[k].key == 0x6acba9e3u;
+            sd_rn[s] = !dc_strip_run ? 0 : dc_sd_progs[k].key == 0x6acba9e3u ? DC_STRIP_NC : dc_sd_progs[k].key == 0xc7a466dau ? DC_STRIP_CLIP : 0;
             break;
         }
     return sd_fn[s];
@@ -1264,7 +1265,7 @@ static __attribute__((noinline)) void tail_peek(const uint32_t *q, const uint32_
  * the cached constants and sd_run's pre-handler checks are one word per batch.  A handler gets a batch of several strips
  * only when sd_ms says it takes the strip starts (dc_sd_bound.starts); anything else runs strip by strip (nm_split), and
  * a strip no handler takes runs as those VIF codes (nm_codes).  6acba9e3 (sd_rn): batches of one TA strip batch
- * run together (dc_vu1n_nc_run); a batch it stops at goes to the handler, the next one asks it again. */
+ * run together (dc_strip_run); a batch it stops at goes to the handler, the next one asks it again. */
 dc_sd_bound_t dc_sd_bound;
 dc_nnmesh_stats_t dc_nnmesh_stats;
 /* n -> {header qword, GIF tag qword} of a strip or batch of n vertices, as the exporter wrote them */
@@ -1329,9 +1330,10 @@ uint32_t dc_nnmesh_run(const uint32_t *w, uint32_t nwords, unsigned *vifcnt, uns
     const dc_nm1_t *const h = (const dc_nm1_t *)w;
     const dc_nnmesh_pk_t *t = (const dc_nnmesh_pk_t *)(h + 1), *const te = t + h->nb;
     const uint32_t *p = (const uint32_t *)te;
-    const uint32_t fmt = h->fmt, on = (dc_vu1_native_on != 0) & (vif.mode == 0) & (vif.mask == 0), uw = (fmt & DC_SD_UV16) ? 1 : 2;
+    const uint32_t rec = h->fmt & DC_NM1_TA, fmt = h->fmt ^ rec, on = (dc_vu1_native_on != 0) & (vif.mode == 0) & (vif.mask == 0), uw = (fmt & DC_SD_UV16) ? 1 : 2;
     const nm_ctx_t x = { vifcnt, ubytes, mbytes, cl, wl };
     sd_m_t m;
+    static uint32_t raw[5 * DC_NM1_VMAX];            /* a batch's records as streams, for the handlers */
     uint32_t ls = ~0u, sm = 0, nt = 0, nc = 0;       /* nt - nc: taken batches of program m.s not yet counted */
     DC_STAT(dc_nnmesh_stats.packets++; dc_nnmesh_stats.batches += h->nb);
     dc_sd_bound.grid = h->grid;
@@ -1347,11 +1349,11 @@ uint32_t dc_nnmesh_run(const uint32_t *w, uint32_t nwords, unsigned *vifcnt, uns
         const uint32_t cond = (uint32_t)(hi <= 1023) & !sd_kc(top, hi) & on;
         if (__builtin_expect((uint32_t)(s != ls) & rfmt, 0)) { NM_TCOUNT(); m.s = 0; ls = nm_prog(&m); sm = sd_ms[m.s] ? 0 : ~0u; }   /* (as below) */
         const uint32_t pre = (uint32_t)((dc_vu1_tail == 0) | sd_tb[m.s]) & (uint32_t)(fp == fpv);   /* (m.s: s when s == ls, m.fn) */
-        if (ask & rfmt & (uint32_t)(s == ls) & (uint32_t)(m.fn != 0) & sd_rn[m.s] & pre) {
+        if (ask & rfmt & (uint32_t)(rec != 0) & (uint32_t)(s == ls) & (uint32_t)(m.fn != 0) & (uint32_t)(sd_rn[m.s] != 0) & pre) {
             const uint32_t tb[2] = { (vif.base + (vif.offset & -vif.dbf)) & 0x3FF, (vif.base + (vif.offset & -(vif.dbf ^ 1))) & 0x3FF };
             uint32_t c = 0;
             ask = 0; dc_vu1_cur_prog = (uint16_t)s;
-            if (tb[0] == top && (c = dc_vu1n_nc_run(&dc_vu1, t, (uint32_t)(te - t), h->grid, &p, tb))) {
+            if (tb[0] == top && (c = dc_strip_run(&dc_vu1, sd_rn[m.s], t, (uint32_t)(te - t), h->grid, &p, tb))) {
                 dc_vu1.itop = vif.itops;
                 vif.dbf ^= c & 1; vif.tops_cur = tb[c & 1];
                 vif.cl = 4; vif.wl = 4; vif.fast = 1; vif.st = 1;     /* as sd_run_fp after a batch */
@@ -1362,6 +1364,7 @@ uint32_t dc_nnmesh_run(const uint32_t *w, uint32_t nwords, unsigned *vifcnt, uns
         ask = 1;
         m.b.hdr = hd; m.b.tag = hd + 4; m.b.pos = p; m.b.col = p + 3 * n; m.b.uv = p + 3 * n + cw; m.b.n = n; m.b.top = top;
         p = m.b.uv + uw * n;
+        if (rec) { dc_nnmesh_raw(raw, m.b.pos, n); m.b.pos = raw; m.b.col = raw + 3 * n; m.b.uv = raw + 4 * n; }
         dc_sd_bound.t = t; dc_sd_bound.starts = starts;
         if (__builtin_expect(!((uint32_t)(s == ls) & (uint32_t)(m.fn != 0) & cond & pre & (uint32_t)((starts & sm) == 0)), 0)) {
             if (s != ls) { NM_TCOUNT(); m.s = 0; ls = nm_prog(&m); sm = sd_ms[m.s] ? 0 : ~0u; }   /* TPC's program changed: its handler */

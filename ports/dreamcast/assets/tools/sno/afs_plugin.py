@@ -7,8 +7,10 @@ built once, at build time, and takes the place of the codes:
     w0 magic, w1 words in the packet, w2 batches | format << 16, w3 vertices, w4-7 sphere grid {origin xyz, step}
     one 16-byte entry per batch (struct dc_nnmesh_pk in src/platform/dc_nnmesh.h):
         u32 vertices << 26 | strip starts (bit i: vertex i starts a new strip; the first strip's bit is not set)
-        u16 centre x y z on the grid, u16 radius, u16 largest radius of one of its strips, u16 0
-    the batches' streams, one batch after another: positions, colours (or normals), uvs, copied bit for bit
+        u16 centre x y z on the grid, u16 radius, u16 largest radius of one of its strips, u16 smallest alpha
+    the batches' streams, one batch after another: positions, colours (or normals), uvs, copied bit for bit; in the format most
+    stage meshes have (V2-16 uvs, no colour byte above 0x80) one 20-byte record a vertex instead, in the order the TA loop reads
+    it, the colour as the PVR's (records)
 Strips are stitched into batches of up to 26 vertices (groups; tiny strips apart from large ones): the strips' vertices one after another, none added,
 none changed; at a strip start the runtime ends the TA strip (or sets the GS ADC bit on its first two vertices), so the
 same triangles are drawn in the same order.
@@ -20,6 +22,7 @@ tests/vu1/nm1_check.py proves every model: the same strips with the same vertex 
 import math, os, struct
 
 MAGIC = 0x004E4D31                                 # VIF code 0 (NOP) with a non-zero immediate: never in a PS2 packet
+TA = 0x80                                          # src/platform/dc_nnmesh.h DC_NM1_TA
 VMAX = 26                                          # vertices of a VU1 batch (the kernels' limit)
 B = 0x20                                           # NSIF data base
 COL_USN, UV16, SHAPE_L, N16 = 1, 2, 16, 32         # src/platform/dc_sd.h DC_SD_*
@@ -83,6 +86,15 @@ def groups(strips, fmt, radius):
     while i: out.append(strips[cut[i]:i]); i = cut[i]
     return out[::-1]
 
+def records(p, c, t):
+    """streams (positions, GS colours R G B A none above 0x80, V2-16 uvs) -> DC_NM1_TA records: uv, position, PVR ARGB with every
+    byte min(255, 2 x)"""
+    o = []
+    for i in range(len(c) // 4):
+        r, g, b, a = (min(255, 2 * x) for x in c[4 * i:4 * i + 4])
+        o += [t[4 * i:4 * i + 4], p[12 * i:12 * i + 12], bytes((b, g, r, a))]
+    return b''.join(o)
+
 def packet(data):
     """VIF1 mesh packet -> NM1 packet (bytes), None = not one"""
     w = struct.unpack('<%dI' % (len(data) // 4), data)
@@ -93,6 +105,8 @@ def packet(data):
     if not all(math.isfinite(x) for s in strips for p in pos(s) for x in p): return None
     gs = groups(strips, fmt, [dist(p, box(p)[0]) for p in map(pos, strips)])
     if len(gs) > 0xFFFF: return None
+    col = lambda s: data[4 * s[2]:4 * (s[3] - 1)]
+    if fmt == COL_USN | UV16 and max(max(col(s)) for s in strips) <= 0x80: fmt |= TA
     P = [[pos(s) for s in g] for g in gs]; Q = [[p for s in g for p in s] for g in P]
     # the grid holds the boxes' centres; one step is coarse enough for the radii as well (<= half a box's side sum)
     C = [box(q) for q in Q]
@@ -110,11 +124,10 @@ def packet(data):
         if r >= 65000: raise ValueError('nm1: sphere radius off the grid')
         n = starts = 0
         for s in g: starts |= (1 << n) if n else 0; n += s[0]
-        out.append(struct.pack('<I6H', n << 26 | starts, *qc, r, rs, 0))
+        out.append(struct.pack('<I6H', n << 26 | starts, *qc, r, rs, min(b''.join(col(s) for s in g)[3::4]) if fmt & COL_USN else 0))
     for g in gs:
-        out += [data[4 * s[1]:4 * (s[2] - 1)] for s in g]
-        out += [data[4 * s[2]:4 * (s[3] - 1)] for s in g]
-        out += [data[4 * s[3]:4 * (s[3] + s[0] * (1 if fmt & UV16 else 2))] for s in g]
+        st = [b''.join(x) for x in zip(*((data[4 * s[1]:4 * (s[2] - 1)], col(s), data[4 * s[3]:4 * (s[3] + s[0] * (1 if fmt & UV16 else 2))]) for s in g))]
+        out += [records(*st)] if fmt & TA else st
     b = bytearray(b''.join(out)); b += bytes(-len(b) % 16)
     struct.pack_into('<I', b, 4, len(b) // 4)
     return bytes(b)
@@ -170,4 +183,4 @@ def convert(b, name=''):
     for pk, sz, r, vl in rep: out += [s[p:pk], r]; p = pk + sz
     return b''.join(bytes(x) for x in out + [s[p:]])
 
-CONVERTERS = {'.sno': ('sno-nm1-v3', convert)}
+CONVERTERS = {'.sno': ('sno-nm1-v4', convert)}
