@@ -20,6 +20,11 @@ uintptr_t dc_psheap_phys_end; /* SH-4 address just past the last heap page backi
  * of RAM behind the page becomes heap page 0 at PS2 0xA00000. A stray access to the text range is a TLB miss
  * (identifiable fault), never silent corruption. */
 #define TEXT_PAGE_DATA 0x006FF000u
+/* The 4 KiB page is mapped at VA colour 3 (VA bits 13:12) but text_page_data is only 4 KiB aligned, so its P1 alias
+ * may index other operand-cache lines (SH-4 OC: 16 KiB direct mapped, virtual index, physical tag). Lines dirtied by the
+ * P1 copy would stay there unseen by the P0 views and be written back later over the game's own stores: the copy is
+ * purged right after it (dc_ps2k_sys.c), no P1 access follows. */
+void dc_dcache_purge_range(uintptr_t start, size_t count);
 static uint8_t text_page_data[0x1000] __attribute__((aligned(0x1000)));
 uint32_t dc_psheap_end(void) { return DC_PSMEM_HI + dc_psheap_mb * (1u << 20) + dc_psheap_tail * (1u << 16); }
 /* KOS fs_iso9660 (INIT_CDROM, part of INIT_DEFAULT) allocates its 64 KiB block cache at init, before the ANON pool is
@@ -155,6 +160,7 @@ static int psmem_anon(const dc_disc_file *f) {
     }
     n4 = hi4 - lo4;
     memcpy(text_page_data, img + (TEXT_PAGE_DATA - DC_PSMEM_LO), sizeof text_page_data);
+    dc_dcache_purge_range((uintptr_t)text_page_data, sizeof text_page_data);   /* P1 copy: cache synonym of the P0 view, below */
     {   /* image data from ANON_LO (window page included): back exactly the pages that hold non-zero bytes (per 4 KiB) */
         uint32_t a, nimg = 0, end = DC_PSMEM_LO + (uint32_t)got;
         for (a = ANON_LO; a < end; a += 0x1000u) {
@@ -164,7 +170,7 @@ static int psmem_anon(const dc_disc_file *f) {
             if (w == n / 4) continue;
             uint8_t *d = (uint8_t *)(uintptr_t)(dc_vm_phys(a, &run) | 0x80000000u);
             memcpy(d, s, n);
-            dcache_wback_range((uintptr_t)d, n);
+            dcache_wback_range((uintptr_t)d, n);   /* cache-ok: n <= 4 KiB */
             nimg++;
         }
         for (v = 0; v < 3; v++) {
@@ -249,6 +255,7 @@ int dc_psmem_init(const char *disc_path) {
         memset(mem + got, 0, size - (uint32_t)got);
     }
     memcpy(text_page_data, mem + (TEXT_PAGE_DATA - DC_PSMEM_LO), sizeof text_page_data);
+    dc_dcache_purge_range((uintptr_t)text_page_data, sizeof text_page_data);   /* P1 copy: cache synonym of the P0 view, below */
     memset(mem, 0, mb);   /* now heap page 0 */
     mmu_init_basic();
 #ifndef DC_WATCH_ADDR   /* dynamic UTLB (dc_vmem) */

@@ -225,8 +225,9 @@ static uint32_t sys_call(int n, int32_t num, uint32_t a0, uint32_t a1, uint32_t 
         return 0;
     case 0x61:     /* EnableCache(mask): DC caches stay enabled */
         return 0;
-    case 0x62:     /* DisableCache(mask): cannot be disabled; write back so memory is consistent for DMA */
-        dcache_wback_all();
+    case 0x62:     /* DisableCache(mask): cannot be disabled; write back so memory is consistent for DMA (purge: KOS
+                    * dcache_wback_all() writes back nothing with the MMU on, src/dma/dc_dma.c dc_dma_wback) */
+        dc_dcache_purge_all();
         return 0;
     case 0x63: case 0x67: {   /* GetCop0 / iGetCop0(reg) */
         switch (a0) {
@@ -240,8 +241,7 @@ static uint32_t sys_call(int n, int32_t num, uint32_t a0, uint32_t a1, uint32_t 
     case 0x64: case 0x68: {   /* FlushCache(mode) / iFlushCache */
         /* 0 writeback dcache; 1 invalidate dcache (EE: writeback+invalidate -> purge); 2 invalidate icache;
          * 3 both. Icache: all game code is AOT-translated and never changes at run time, nothing to do. */
-        if (a0 == 0) dcache_wback_all();
-        else if (a0 == 1 || a0 == 3) dcache_purge_all();
+        if (a0 == 0 || a0 == 1 || a0 == 3) dc_dcache_purge_all();   /* 0: write back = purge (see DisableCache) */
         return 0;
     }
     case 0x66: case 0x6A:  /* CpuConfig / iCpuConfig(op): dual-issue / icache / dcache enable: DC fixed. Returns

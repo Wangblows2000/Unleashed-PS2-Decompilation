@@ -1,6 +1,7 @@
 #!/bin/bash
 # tools/gates.sh N -- the per-build regression gate for build N (docs/TESTING.md). Exit status = number of failed checks.
-#  host: tools/check_assets.py (converted AFS leaves, SEBANK.BIN; stops the gate when broken), compile check of every
+#  host: tools/check_assets.py (converted AFS leaves, SEBANK.BIN; stops the gate when broken), tools/check_cache_maint.py
+#    (SH-4 cache maintenance around DMA, hardware-only bug class), compile check of every
 #    gate pad, `make -k test-host` (host bundle) in the background.
 #  emulator: every run below starts at once (save -> reload stays ordered); run_script.py's machine-wide slot queue
 #    (FLYCAST_SLOTS, default 4) caps how many emulate at a time. Gate runs are FLYCAST_PRIO=0: ahead of every other
@@ -60,6 +61,7 @@ if ! python3 tools/check_assets.py > $R/assets.txt 2>&1; then
   cat $R/assets.txt; fail "assets: converted assets broken (tools/check_assets.py, $R/assets.txt): emulator gates NOT run"
   echo "gates b$N: ASSET CHECK FAILED"; exit 1
 fi
+python3 tools/check_cache_maint.py > $R/cache.txt 2>&1 || fail "cache maintenance: $(grep -c CACHE-MAINT $R/cache.txt) DMA/cache violation(s) (tools/check_cache_maint.py, $R/cache.txt; the console corrupts, Flycast does not)"
 python3 tests/stage/stage_pad.py 0x12 --load-only -o $R/s12.pad || fail "stage_pad.py 0x12"
 python3 tests/stage/stage_pad.py 0x3C -o $R/n3c.pad || fail "stage_pad.py 0x3C"
 for p in tests/stage/dragon_road_a1.pad tests/aica/title_bgm.pad tests/aica/title_idle.pad tests/vmu/game/b19_save.pad \
