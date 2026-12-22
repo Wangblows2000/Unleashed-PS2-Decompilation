@@ -1977,7 +1977,7 @@ dc_nnmesh.c, draw-leaf wraps, 70 KiB of tables, signature, eviction, free hooks)
 
 ### Native strips (hw-strip 2026-12-22; src/platform/dc_strip.c, dc_strip_sh4.c, dc_skin_sh4.c; not bit-exact)
 Two mesh families go from the disc's records to TA vertex entries in one step: no VIF codes, no VU memory, no GIF vertices, no conversion pass.
-- Rigid, vertex colours (6acba9e3 no clip, c7a466da near clip): packets with V2-16 uvs and no colour byte above 0x80 are stored as DC_NM1_TA
+- Rigid, vertex colours (6acba9e3 no clip, c7a466da near clip): packets with V2-16 uvs and no alpha above 0x80 are stored as DC_NM1_TA
   records {uv, x y z, PVR ARGB}, 20 bytes a vertex as before. Loop `dc_strip_f` / `_n`: one matrix (TA scale x viewport x MVP), 28 issue cycles.
 - Skinned, lit (51e3322a flags 0x11, 3c86d23c flags 0x31): DC_NM1_SKIN records of 28 bytes (48 in the PS2 packet), strips stitched to 26
   vertices. Passes: `dc_skin_p` position by the bone's matrix (89 % of the vertices have one bone), `dc_skin_n` light sums by one matrix a
@@ -1989,8 +1989,13 @@ Two mesh families go from the disc's records to TA vertex entries in one step: n
 - Back faces: VF16.z != 0 (the program sets ADC) is the PVR's culling by winding (`gs_pvr_vu_cull`): the run has a TA batch and a header of its own,
   the header goes back to "cull if small" after it. An odd triangle that starts a strip after a near-plane cut gets one repeated vertex.
 - The old path keeps (dc_nnmesh_raw / nm_skin_codes give it its input back): a program's first run, natives off, MODE / MASK, no room or a state gs_pvr
-  refuses, bright packets (1 %), flags 5 6 9, 0x12 / 0x32, silhouettes, environment maps, a skinned batch across the near plane, light set-ups
+  refuses, flags 5 6 9, 0x12 / 0x32, silhouettes, environment maps, a skinned batch across the near plane, light set-ups
   with a negative colour or a cap under 128.
+- Layers over the same triangles (grass over the path, shade over a wall) pass the PVR's depth test (GEQUAL) only on equal depth. The kernels
+  round after every product and cut x y to 1/16 px, the loop here does neither (FTRV): 1 / w is up to 7 float steps off, mostly to one side (28 % of Dragon Road's vertices nearer, 0.3 % farther). A
+  layer on the kernels' path under or over one on this path disappears (seen: the grass of the tutorial's path, a punch-through layer).
+  So no property that differs between layers may choose the path: the punch-through alpha table (`ptab`) and colours above 0x80 are done
+  here too. Left: a layer with flags 5 6 9 or MODE / MASK set over one of these meshes; none known.
 - Differences to the kernels, whole corpora (tests/vu1/stripbench.sh with SBCMP): x y <= 0.03 px, 1 / w 2e-6, uv 0 (skinned 1/4096), colours 0 (skinned 1 of
   255); covered pixels of a 160 x 120 depth buffer: only rows an edge falls on exactly.
 - Cycles per TA entry, cache simulator, set-up and stub gs_pvr included (285 Dragon Road meshes, 139 vertices each; sonic.sno with 28 turned bones):

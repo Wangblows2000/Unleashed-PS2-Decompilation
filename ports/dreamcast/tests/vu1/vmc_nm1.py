@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """A mesh corpus with its mesh packets as native packets (NM1): vmc_nm1.py IN.vmc OUT.vmc
-IN.vmc OUT.vmc --rigid: the skinned meshes left as they are (their records round: tests/vu1/stripbench.sh compares them).  The converter is the game's (assets/tools/sno/afs_plugin.py packet()); a packet it leaves alone stays."""
+IN.vmc OUT.vmc --rigid: the skinned meshes left as they are (their records round: tests/vu1/stripbench.sh compares them).  
+IN.vmc OUT.vmc --capped: tests/vu1/nntest.sh's reference.  The converter is the game's (assets/tools/sno/afs_plugin.py packet()); a packet it leaves alone stays."""
 import importlib.util, os, struct, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sp = importlib.util.spec_from_file_location('sno_plugin', os.path.join(HERE, '..', '..', 'assets/tools/sno/afs_plugin.py'))
@@ -15,7 +16,15 @@ base = min(s[0] for s in st); out = bytearray(b[:base]); conv = 0
 for i, (off, qwc, kind, key) in enumerate(st):
     d = b[off:off + 16 * qwc]
     if kind == 3:
-        r = None if fl.get(i, 0) in (0x11, 0x31) and '--rigid' in sys.argv else plug.packet(d, fl.get(i, 0))
+        if '--capped' in sys.argv:      # the packets as they are; colours over 0x80 of those that become records cut to 0x80 (the PVR's 255 either way)
+            r = plug.packet(d, fl.get(i, 0))
+            if r is not None and r[10] & plug.TA:
+                d = bytearray(d)
+                for s in plug.parse(struct.unpack('<%dI' % (len(d) // 4), d))[1]:
+                    for j in range(4 * s[2], 4 * (s[3] - 1)): d[j] = min(d[j], 0x80)
+                d = bytes(d); conv += 1
+            r = None
+        else: r = None if fl.get(i, 0) in (0x11, 0x31) and '--rigid' in sys.argv else plug.packet(d, fl.get(i, 0))
         if r is not None: d = r; conv += 1
     struct.pack_into('<4I', out, os_ + 16 * i, len(out), len(d) // 16, kind, key); out += d
 struct.pack_into('<I', out, 28, len(out))

@@ -24,14 +24,15 @@ gcc $C -DSD_TA tests/vu1/sdcmp.c tests/vu1/vmc.c tests/vu1/ta_stub.c $O $D/n2.o 
 rc=0
 ck() { if out=$("$@" 2>&1); then echo "nntest $c $w: ok, $(echo "$out" | tail -1 | cut -c1-200)"; else echo "nntest $c $w: DIFF"; echo "$out" | tail -6; rc=1; fi; }
 for f in $B/meshes/*.vmc; do c=$(basename $f .vmc)
+  python3 tests/vu1/vmc_nm1.py $f $D/ref.vmc --capped >/dev/null; r=$D/ref.vmc
   NM1_GROUP=0 python3 tests/vu1/vmc_nm1.py $f $D/one.vmc --rigid >/dev/null; python3 tests/vu1/vmc_nm1.py $f $D/st.vmc --rigid
-  for v in "" -P; do $D/cmp $f $D/a $v >/dev/null 2>&1; $D/cmp $D/one.vmc $D/b $v >/dev/null 2>&1; w="single, GIF $v"; ck $D/cmp -c $D/a $D/b; done
-  for v in "" -w -o -r; do $D/cmp_ta $f $D/a $v >/dev/null 2>&1; $D/cmp_ta $D/one.vmc $D/b $v >/dev/null 2>&1; w="single, TA $v"; ck $D/cmp_ta -c $D/a $D/b; done
-  $D/cmp_ta $f $D/a -W -T $D/ta >/dev/null 2>&1; $D/cmp_ta $D/st.vmc $D/b -W -T $D/tb > $D/st.txt 2>&1; w="stitched"; ck $D/cmp_ta -t $D/ta $D/tb
+  for v in "" -P; do $D/cmp $r $D/a $v >/dev/null 2>&1; $D/cmp $D/one.vmc $D/b $v >/dev/null 2>&1; w="single, GIF $v"; ck $D/cmp -c $D/a $D/b; done
+  for v in "" -w -o -r; do $D/cmp_ta $r $D/a $v >/dev/null 2>&1; $D/cmp_ta $D/one.vmc $D/b $v >/dev/null 2>&1; w="single, TA $v"; ck $D/cmp_ta -c $D/a $D/b; done
+  $D/cmp_ta $r $D/a -W -T $D/ta >/dev/null 2>&1; $D/cmp_ta $D/st.vmc $D/b -W -T $D/tb > $D/st.txt 2>&1; w="stitched"; ck $D/cmp_ta -t $D/ta $D/tb
   grep "^nnmesh: native" $D/st.txt
-  for v in "" -w; do $D/cmp_tas $f $D/a $v -T $D/ta >/dev/null 2>&1; $D/cmp_tas $D/st.vmc $D/b $v -T $D/tb >$D/st.txt 2>&1
+  for v in "" -w; do $D/cmp_tas $r $D/a $v -T $D/ta >/dev/null 2>&1; $D/cmp_tas $D/st.vmc $D/b $v -T $D/tb >$D/st.txt 2>&1
     w="stitched, culls on $v"; ck $D/cmp_ta -t $D/ta $D/tb -x${v#-}; grep -o "small (.*" $D/st.txt; done
 done
-rm -f $D/a $D/b $D/ta $D/tb $D/tc $D/one.vmc $D/st.vmc
+rm -f $D/ref.vmc $D/a $D/b $D/ta $D/tb $D/tc $D/one.vmc $D/st.vmc
 [ $rc = 0 ] && echo "nntest: native mesh packets == VIF1 packets on $(ls $B/meshes/*.vmc | wc -l) corpora"
 exit $rc

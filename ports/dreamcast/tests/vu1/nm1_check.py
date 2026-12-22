@@ -129,6 +129,9 @@ def check(fn):
                 C[f + 'packets'] += 1; C[f + 'strips'] += x; C[f + 'batches'] += k; C[f + 'vertices'] += y; C[f + 'bytes_in'] += sa; C[f + 'bytes_out'] += sb
             elif U(b, pb) == 0x004E4D31:
                 x = vif_strips(a[pa:pa + sa]); y, k = nm1_strips(b[pb:pb + sb])
+                if U(b, pb + 8) >> 16 & 0x80:                # records: a colour above 0x80 is the PVR's 255 like 0x80
+                    C['f%x_bright' % fa] += any(max(v[1][:3]) > 0x80 for q in x for v in q)
+                    x = [[(v[0], bytes(min(0x80, k) for k in v[1][:3]) + v[1][3:], v[2]) for v in q] for q in x]
                 assert x == y, 'strips differ'
                 f = 'f%x_' % fa; C[f + 'packets'] += 1; C[f + 'strips'] += len(x); C[f + 'batches'] += k; C[f + 'vertices'] += sum(map(len, x))
                 C[f + 'tris'] += sum(len(s) - 2 for s in x); C[f + 'bytes_in'] += sa; C[f + 'bytes_out'] += sb

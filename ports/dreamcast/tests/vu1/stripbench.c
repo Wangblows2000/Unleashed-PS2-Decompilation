@@ -54,6 +54,7 @@ static void draw(const uint32_t *p, uint32_t n, float *z, uint32_t cull) {   /* 
 }
 static void compare(vmc_t *v) {
     vmc_t o; uint32_t same = 0, eol = 0, nc = 0, nm = 0, dc = 0; float mx = 0, mq = 0, mu = 0; uint32_t px = 0, bad = 0;
+    uint32_t zs[3] = { 0, 0, 0 }; int32_t zu = 0, zd = 0;   /* depth words: equal, farther, nearer than the kernels'; the most, in float steps */
     if (vmc_open(&o, sd_corpus2, (uint32_t)(sd_corpus2_end - sd_corpus2)) || o.h->nmesh != v->h->nmesh) { printf("STRIPCMP: corpora differ\n"); return; }
     for (uint32_t i = 0; i < v->h->nmesh; i++) {
         uint32_t a, b; const uint32_t *p;
@@ -73,12 +74,14 @@ static void compare(vmc_t *v) {
             eol += x[0] != y[0]; same++;
             for (int k = 1; k < 3; k++) if ((d = fa(x[k], y[k], 0) / (1.0f + __builtin_fabsf(((const float *)y)[k]) * 0.001f)) > mx) { mx = d; if (d > 0.13f) printf("STRIPCMP: mesh %lu entry %lu word %d %08lx %08lx\n", (unsigned long)i, (unsigned long)j, k, (unsigned long)x[k], (unsigned long)y[k]); }
             if ((d = fa(x[3], y[3], 1)) > mq) mq = d;
+            { const int32_t e = (int32_t)(x[3] - y[3]); zs[e ? 1 + (e > 0) : 0]++; if (e > zu) zu = e; if (e < zd) zd = e; }
             for (int k = 4; k < 6; k++) if ((d = fa(x[k], y[k], 0)) > mu) mu = d;
             for (int k = 6; k < 8; k++) for (int s = 0; s < 32; s += 8) { const int e = (int)(x[k] >> s & 255) - (int)(y[k] >> s & 255); const uint32_t g = (uint32_t)(e < 0 ? -e : e); if (g > dc) { dc = g; printf("STRIPCMP: mesh %lu entry %lu word %d %08lx %08lx\n", (unsigned long)i, (unsigned long)j, k, (unsigned long)x[k], (unsigned long)y[k]); } }
         }
     }
     printf("STRIPCMP: %lu entries, %lu compared, %lu meshes with another count; command words %lu, x y %d/1000 px (+ 1/1000 of it), 1/w %d * 2^-30, u v %d/1000000, colour / fog %lu\n",
            (unsigned long)nm, (unsigned long)same, (unsigned long)nc, (unsigned long)eol, (int)(mx * 1000.0f), (int)(mq * 0x1p30f), (int)(mu * 1e6f), (unsigned long)dc);
+    printf("STRIPCMP: 1/w: %lu equal, %lu farther (%ld steps at most), %lu nearer (%ld)\n", (unsigned long)zs[0], (unsigned long)zs[1], (long)-zd, (unsigned long)zs[2], (long)zu);
     printf("STRIPCMP: pixels drawn %lu, differing %lu\n", (unsigned long)px, (unsigned long)bad);
     dc_strip_report();
 }

@@ -992,14 +992,19 @@ __attribute__((noinline)) uint32_t *dc_vu1n_fuse_begin_slow(const uint32_t *tag)
 #else
 uint32_t *dc_vu1n_fuse_begin_slow(const uint32_t *tag) { (void)tag; return NULL; }
 #endif
+#if DC_VU1_TA && DC_VU1_TA_SBATCH && defined(DC_VU_SH4) && DC_VU1N_ASM
+/* STQ vertices, colours doubled; any alpha table (dc_strip.c applies the punch-through list's).  Layers over the same triangles pass
+ * the PVR's depth test on equal depth only when one path converts them all: no table may send one layer to the kernels */
+AI int run_ok(const dc_vu1_ta_t *k) { return k->mode != 0 && (k->c8 == ta_c8ok || (ta_iv_fn(k), k->c8 == ta_c8ok)); }
+#endif
 uint32_t dc_vu1n_run_room(const uint32_t *tag) {   /* dc_vu1.h */
 #if DC_VU1_TA && DC_VU1_TA_SBATCH && defined(DC_VU_SH4) && DC_VU1N_ASM
     dc_vu1_ta_t *const k = &fb_k;
     if ((dc_vu1_ta_on == 0) | !fb_open | (k->fan != 0) | (gs_pvr_vu_fuse2 == 0) | !dc_vu1_fp_same()) return 0;
     if ((fb_fgen ^ dc_vu1n_fb_gen) | (fb_fok ^ 1)) {
         fb_fgen = dc_vu1n_fb_gen; fb_fok = ta_iv_fn(k) == vu1n_ta_iv_s;
-        if (!fb_fok) return 0;
     }
+    if (!run_ok(k)) return 0;
     return ta_fuse_d(tag, k, tag[0] & 0x7FFF, 1) ? fzc.froom : 0;
 #else
     (void)tag; return 0;
@@ -1009,8 +1014,8 @@ int dc_vu1n_run_open(const uint32_t *tag, const int st) {
 #if DC_VU1_TA && DC_VU1_TA_SBATCH && defined(DC_VU_SH4) && DC_VU1N_ASM
     dc_vu1_ta_t *const k = &fb_k;
     if (!gs_pvr_vu_open(tag, k, st)) return 0;
-    if (ta_iv_fn(k) != vu1n_ta_iv_s) { gs_pvr_vu_cancel(); return 0; }
-    fb_fgen = ++dc_vu1n_fb_gen; fb_fok = 1;
+    if (!run_ok(k)) { gs_pvr_vu_cancel(); return 0; }
+    fb_fgen = ++dc_vu1n_fb_gen; fb_fok = ta_iv_fn(k) == vu1n_ta_iv_s;
     k->ntri = 0; k->pre = 0; k->last = NULL; fb_pfx = 0;
     return 1;
 #else

@@ -41,7 +41,7 @@ static struct {
     float uv[4], fog[2];                /* s = uv[0] raw + uv[1], t; fog = [0] + [1] / w */
     float W[4], n, e, lo, hi;           /* w in grid units, its length, the float slack; batches with lo < w < hi are drawn whole */
     float win[4], qlo, qhi;
-    uint32_t gen, fam, tgen, cull; const float *grid; int wk;   /* cull: PVR_CULLING_* */
+    uint32_t gen, fam, tgen, cull; const float *grid; int wk; const uint8_t *at;   /* cull: PVR_CULLING_*; at: the punch-through list's alpha table or NULL */
     void (*fn)(const dc_strip_k_t *, const uint32_t *, uint32_t *, uint32_t);
 } S = { .gen = ~0u, .tgen = ~0u };
 #define SLACK 0x1p-17f
@@ -122,11 +122,19 @@ NI void consts(const dc_vu1_ta_t *const k) {
     dc_strip_k_t *const c = &S.k;
     c->ua = S.uv[0] * k->ua; c->ub = S.uv[1] * k->ua + k->ub; c->va = S.uv[2] * k->va; c->vb = S.uv[3] * k->va + k->vb;
     c->fa = (128.0f - S.fog[0]) * 16777216.0f - 4096.0f; c->fb = S.fog[1] * -16777216.0f;
+    S.at = NULL;
     if (k->alut == k->c8) { c->cm = ~0u; c->co = k->rgbor; }
+    else if (k->alut[0] != k->alut[255]) { c->cm = ~0u; c->co = k->rgbor; S.at = k->alut; }   /* gs_pvr.c alut_p */
     else { c->cm = 0x00FFFFFFu; c->co = k->rgbor | (uint32_t)k->alut[0] << 24; }
     c->fogmask = k->fogmask; c->x80 = 0x80000000u;
     S.fn = k->fogmask ? dc_strip_f : dc_strip_n;
     S.tgen = dc_vu1n_fb_gen;
+}
+/* the punch-through list: its alpha (the GS alpha + 128 - the test's reference) in n written entries; the records hold min(255, 2 alpha) */
+NI void ptab(uint32_t *d, uint32_t n) {
+    uint8_t *a = (uint8_t *)d + 27;
+    const uint8_t *const t = S.at;
+    do { *a = t[(*a + 1u) >> 1]; a += 32; } while (--n);
 }
 /* the spheres' tests: the grid's and the drawn area's (win: x0 x1 y0 y1 in GS pixels, NULL = not known: no edge test) */
 NI void planes(const float *const grid, const float *const win) {
@@ -340,6 +348,7 @@ AI uint32_t strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nnmesh_pk_t *t, 
         if (__builtin_expect(near, 0)) {
             const uint32_t *w = aside;
             uint32_t left = 8 * near_batch(aside, pos, n, ns & 0x3FFFFFFu);
+            if (S.at && left) ptab(aside, left >> 3);
             ST(dc_strip_stats.near++);
             ne += left >> 3;
             while (left) {
@@ -356,13 +365,19 @@ AI uint32_t strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nnmesh_pk_t *t, 
                 const uint32_t m = (uint32_t)(dend - d) >> 3;
                 if (m) {
                     S.fn(&S.k, pos, d, (ss & ((1u << m) - 1u)) | 1u << m);
+                    if (S.at) ptab(d, m);
                     d += 8 * m;
                     if (!(ss >> m & 1)) d[-8] = 0xE0000000u;      /* (the strip goes on) */
                 }
                 k->d = d; d = gs_pvr_vu_grow(k); dend = k->dend;
                 S.fn(&S.k, pos + 5 * m, d, ss >> m);
+                if (S.at) ptab(d, n - m);
                 d += 8 * (n - m); near = 1;
-            } else { S.fn(&S.k, pos, d, ss); d += 8 * n; }
+            } else {
+                S.fn(&S.k, pos, d, ss);
+                if (__builtin_expect(S.at != NULL, 0)) ptab(d, n);
+                d += 8 * n;
+            }
         }
         if (__builtin_expect(near | (uint32_t)st, 0)) {           /* the lists' room again, the batch's first packet */
             k->d = d; dc_vu1_ta_sopen = 1; st = 0;

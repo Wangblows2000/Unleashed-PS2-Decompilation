@@ -9,7 +9,7 @@ built once, at build time, and takes the place of the codes:
         u32 vertices << 26 | strip starts (bit i: vertex i starts a new strip; the first strip's bit is not set)
         u16 centre x y z on the grid, u16 radius, u16 largest radius of one of its strips, u16 smallest alpha
     the batches' streams, one batch after another: positions, colours (or normals), uvs, copied bit for bit; in the format most
-    stage meshes have (V2-16 uvs, no colour byte above 0x80) one 20-byte record a vertex instead, in the order the TA loop reads
+    stage meshes have (V2-16 uvs, no alpha above 0x80; a brighter colour is 255 on the PVR either way) one 20-byte record a vertex instead, in the order the TA loop reads
     it, the colour as the PVR's (records)
 Strips are stitched into batches of up to 26 vertices (groups; tiny strips apart from large ones): the strips' vertices one after another, none added,
 none changed; at a strip start the runtime ends the TA strip (or sets the GS ADC bit on its first two vertices), so the
@@ -87,7 +87,7 @@ def groups(strips, fmt, radius):
     return out[::-1]
 
 def records(p, c, t):
-    """streams (positions, GS colours R G B A none above 0x80, V2-16 uvs) -> DC_NM1_TA records: uv, position, PVR ARGB with every
+    """streams (positions, GS colours R G B A no alpha above 0x80, V2-16 uvs) -> DC_NM1_TA records: uv, position, PVR ARGB with every
     byte min(255, 2 x)"""
     o = []
     for i in range(len(c) // 4):
@@ -150,7 +150,7 @@ def packet(data, flags=0):
     gs = groups(strips, fmt, [dist(p, box(p)[0]) for p in map(pos, strips)])
     if len(gs) > 0xFFFF: return None
     col = lambda s: data[4 * s[2]:4 * (s[3] - 1)]
-    if fmt == COL_USN | UV16 and max(max(col(s)) for s in strips) <= 0x80: fmt |= TA
+    if fmt == COL_USN | UV16 and max(max(col(s)[3::4]) for s in strips) <= 0x80: fmt |= TA
     P = [[pos(s) for s in g] for g in gs]; Q = [[p for s in g for p in s] for g in P]
     # the grid holds the boxes' centres; one step is coarse enough for the radii as well (<= half a box's side sum)
     C = [box(q) for q in Q]
@@ -227,4 +227,4 @@ def convert(b, name=''):
     for pk, sz, r, vl in rep: out += [s[p:pk], r]; p = pk + sz
     return b''.join(bytes(x) for x in out + [s[p:]])
 
-CONVERTERS = {'.sno': ('sno-nm1-v5', convert)}
+CONVERTERS = {'.sno': ('sno-nm1-v6', convert)}

@@ -41,14 +41,26 @@ static void seq_last(const uint32_t *w) {
     seq(w[0]); seq(w[1]); seq(w[2]); seq(w[4] & 255); seq(w[5] & 255); seq(w[6] & 255); seq(w[7] & 255); seq((w[11] >> 4) & 255);
 }
 static void init(void) {
-    for (int i = 0; i < 256; i++) { c8[i] = (uint8_t)(i >= 128 ? 255 : 2 * i); alut[i] = c8[i]; }   /* gs_pvr.c c8lut */
+    for (int i = 0; i < 256; i++) { c8[i] = (uint8_t)(i >= 128 ? 255 : 2 * i); 
+#ifdef STUB_PT   /* the punch-through list's table for that alpha reference (gs_pvr.c alut_p) */
+        alut[i] = (uint8_t)(i + 128 - STUB_PT < 0 ? 0 : i + 128 - STUB_PT > 255 ? 255 : i + 128 - STUB_PT);
+#else
+        alut[i] = c8[i];
+#endif
+    }   /* gs_pvr.c c8lut */
     inited = 1;
 }
 static uint32_t *chunk_end(uint32_t *d) { const uint32_t e = (uint32_t)(d - pool) / 8; return pool + 8 * ((e / CH + 1) * CH); }
 static void fill(dc_vu1_ta_t *k) {
     k->kx = 1.0f / 16.0f; k->ky = (480.0f / 448.0f) / 16.0f; k->ofx = 16.0f * (2048.0f - 320.0f); k->ofy = 16.0f * (2048.0f - 224.0f);
     k->ua = 1.0f; k->ub = 0.0f; k->va = 1.0f; k->vb = 0.0f; k->fu0 = 0.0f; k->fv0 = 0.0f;
-    k->zsub = 0.0f; k->zmul = 1.0f; k->zadd = 0.0f; k->fogmask = 0xFF000000u; k->rgbor = 0; k->alut = c8; k->c8 = c8;   /* alut == c8: the assembly converters run (dc_vu1_native.c ta_iv_fn) */ k->mode = 1;
+    k->zsub = 0.0f; k->zmul = 1.0f; k->zadd = 0.0f; k->fogmask = 0xFF000000u; k->rgbor = 0; 
+#ifdef STUB_PT
+    k->alut = alut;
+#else
+    k->alut = c8;
+#endif
+    k->c8 = c8;   /* alut == c8: the assembly converters run (dc_vu1_native.c ta_iv_fn) */ k->mode = 1;
 }
 static int tag_ok(const uint32_t *tag) {
     const uint32_t n = tag[0] & 0x7FFF, w1 = tag[1], ty = (w1 >> 15) & 7;
