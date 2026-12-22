@@ -91,7 +91,7 @@ void ta_yuv_end(int complete) {
 }
 
 /* ---------------- TA stream check (dev builds; compiled out with DC_NOSTATS, the dist profile) ----------------
- * Parses every 32-byte entry a sampled scene sends (one frame in TA_CHK_EVERY) the way the TA does and flags what the
+ * Parses every 32-byte entry a sampled scene sends (one scene in TA_CHK_EVERY) the way the TA does and flags what the
  * real CLX2 handles differently from Flycast (Flycast's TA keeps everything in host memory and its GL rasterizer clips
  * any float). PVR-GUARD lines (pads fail on them):
  *  - bad vertex: x / y / z not finite, or z = 1/w <= 0 (the ISP's depth / perspective planes are then meaningless);
@@ -106,7 +106,7 @@ void ta_yuv_end(int complete) {
  *    need more overflow blocks than pvr_init gave (opb_overflow_count x the per-tile bins). The TA then drops objects
  *    from tiles (TA_OL_LIMIT); Flycast has no limit;
  *  - vertex buffer: estimated parameter bytes (12 per unit + 16..28 per stored vertex) past the vertex buffer.
- * PVR-CHECK lines (every 64 sampled frames, not an error): scenes / vertices checked, zero-area triangles (|det| <
+ * PVR-CHECK lines (every 512 frames, not an error): scenes / vertices checked, zero-area triangles (|det| <
  * TA_CULL_DET: the ISP draws them as one-scanline spans unless culled, see gs_pvr.c TA_CULL_DET), the largest
  * |x| / |y| / z, peak OPB overflow use and peak estimated vertex-buffer bytes of one scene. */
 #ifndef DC_NOSTATS
@@ -118,7 +118,7 @@ static const uint8_t chk_ltype[TA_NLISTS] = { 0, 4, 2 };                        
 static uint16_t chk_tiles[TA_NLISTS][TA_TW * TA_TH];
 static struct {
     int on;                                   /* this scene is checked */
-    uint32_t frame;
+    uint32_t frame, nscene;
     int hdr_seen[TA_NLISTS];
     int nv, vsize;                            /* vertices in the open strip of the list being sent; stored vertex bytes */
     int sprite;                               /* sprite header: 64-byte vertices (not parsed) */
@@ -220,7 +220,7 @@ static void chk_entries(int l, const uint32_t *e, uint32_t n) {
     }
 }
 static void chk_open(void) {
-    ck.on = (ck.frame % TA_CHK_EVERY) == 0;
+    ck.on = (ck.nscene++ % TA_CHK_EVERY) == 0;   /* by scene, not frame: frame skip (period up to 8) aliased a frame count */
     if (!ck.on) return;
     memset(chk_tiles, 0, sizeof chk_tiles);
     memset(ck.hdr_seen, 0, sizeof ck.hdr_seen);
