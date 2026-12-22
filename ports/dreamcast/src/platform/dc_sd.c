@@ -658,6 +658,10 @@ AI int sd_fast(dc_vu1_t *v, const dc_sd_batch_t *b, const int itof) {
         __asm__("" : "+r"(k));
         f16 = (const float *)(pb ^ ((pa ^ pb) & k));
     }
+    /* dc_sd_bound read through dc_weak_or: an empty bound when dc_vu1.c's is not linked */
+    static const dc_sd_bound_t sd_nobound;
+    const uintptr_t bpa = dc_weak_or((uintptr_t)&dc_sd_bound, (uintptr_t)&sd_nobound);
+    uint32_t st = ((const dc_sd_bound_t *)bpa)->starts;    /* several strips (dc_nnmesh.h) */
     uint32_t bad = (b->pc != 24) & (b->pc != 96);
     SD_ACC((b->fmt ^ (itof ? (uint32_t)(DC_SD_UV16 | DC_SD_COL_USN) : (uint32_t)DC_SD_COL_USN)) | (sk.okgen ^ dc_vu1_kgen));
     SD_ACC(n - 3 > SD_NV - 3);
@@ -669,7 +673,10 @@ AI int sd_fast(dc_vu1_t *v, const dc_sd_batch_t *b, const int itof) {
         SD_ACC((u[0] ^ k[29]) | (u[1] ^ k[31]) | (u[3] ^ k[33]));
     }
     SD_ACC(dc_vu1n_off_guess[kf] != 0);
-    SD_ACC((dc_vu1n_lib_guess[kf] != 0) & (top <= 528));
+    /* library mode (the last batch was behind or near): with every vertex inside, the library's direct exit draws the same
+     * packet and leaves the mode (sd_prelit lgx), so a batch of several strips goes on here and leaves it at the end */
+    const uint32_t lg = (uint32_t)(dc_vu1n_lib_guess[kf] != 0) & (uint32_t)(top <= 528);
+    SD_ACC(lg & (uint32_t)(st == 0));
     SD_ACC(!rx_on(m));
     SD_ACC((b->tag[0] & 0x7FFF) != n);
     SD_ACC(((b->tag[1] >> 15) & 7) == 5);
@@ -679,15 +686,12 @@ AI int sd_fast(dc_vu1_t *v, const dc_sd_batch_t *b, const int itof) {
 #endif
 #undef SD_ACC
     if (bad) return sd_fast_x(v, b, itof);                /* (a batch of several strips: 0) */
-    /* sd_prelit's sphere test (n >= 3, NLOOP n, rx: above), its conditions in one branch (dc_sd_bound read through
-     * dc_weak_or: an empty bound when dc_vu1.c's is not linked; S used only when its table entry is not 0) */
-    static const dc_sd_bound_t sd_nobound;
-    const uintptr_t bpa = dc_weak_or((uintptr_t)&dc_sd_bound, (uintptr_t)&sd_nobound);
+    /* sd_prelit's sphere test (n >= 3, NLOOP n, rx: above), its conditions in one branch (S used only when its table
+     * entry is not 0) */
     const dc_nnmesh_pk_t *const T = ((const dc_sd_bound_t *)bpa)->t;
     uint32_t sph = (uint32_t)(T != 0) & (uint32_t)(top <= 528);
     __asm__("" : "+r"(sph));
-    /* several strips (dc_nnmesh.h); odd: their starts when the backface test is on (cull sign not 0), else 0 */
-    uint32_t st = ((const dc_sd_bound_t *)bpa)->starts;
+    /* the strip starts when the backface test is on (cull sign not 0), else 0 */
     const uint32_t odd = st & -(uint32_t)((vu_f2u(m[506].f[2]) << 1) != 0);
     if (sph) {
         float S[4];
@@ -771,7 +775,7 @@ pass:
     v->i = vu_u2f(0x437F0000u);
     v->vi[6] = 506; v->vi[7] = top & 0xFFFF;
     v->tpc = 96;
-    sd_done(kf, offc0, 0);
+    sd_done(kf, offc0, -(int)lg);
     DC_STAT(dc_sd_stats.taken++); DC_STAT(dc_sd_stats.verts += n);
 #ifdef DC_SD_TEST
     if (dc_sd_taken_hook) dc_sd_taken_hook(top, n);
