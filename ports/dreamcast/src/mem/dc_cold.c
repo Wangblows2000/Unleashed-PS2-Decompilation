@@ -92,7 +92,9 @@ static int cold_read(uint32_t pg, void *buf) {
 #define L2_BLK   (DC_VM_FRAME + 64u)         /* VRAM taken per victim slot, with the pvr_mem chunk overhead */
 static uint8_t *l2s[L2_MAX];                 /* slot -> VRAM (NULL = no block); [0, l2_head) = head block */
 static uint32_t l2_head, l2_nv;              /* head slots filled, victim slots held */
-static uint8_t l2_of[512];                   /* page -> slot + 1 (0 = not in L2); .cold <= 512 pages (seen[]) */
+#define FK_BASE  512u                        /* L2 keys: .cold pages, overlay pages (DC_OVL_L2KEY), then file pages (dc_cold_file_*) */
+#define FK_N     96u                         /* file pages known at a time (more than the victim slots: a key without a slot is reusable) */
+static uint8_t l2_of[FK_BASE + FK_N];        /* key -> slot + 1 (0 = not in L2); .cold <= 512 pages (seen[]) */
 static uint16_t l2_page[L2_MAX];             /* slot -> page (0xFFFF = empty) */
 static uint32_t l2_use[L2_MAX], l2_clock;    /* victim LRU stamps */
 static uint32_t l2_fl[L2_MAX], l2_flip;     /* last use of a victim slot (filed or copied into a frame), in flips */
@@ -119,8 +121,8 @@ static uint64_t l2_hit_ns, l2_vict_ns;
  * A cycle of W pages through F frames and C slots then keeps hitting the C slots instead of none (tests/mem/l2sim.py:
  * W 50, F 17, C 24: 72% L2 hits, LRU 0%; W 40: 99%, LRU 50%). */
 static uint32_t l2_fc;                       /* fault clock: page-ins (.cold + overlays) */
-static uint16_t l2_last[512];                /* low 16 bits of the fault clock at the page's last page-in (0 = none) */
-static uint16_t l2_per[512];                 /* page-ins between its last two page-ins (0 = unknown) */
+static uint16_t l2_last[FK_BASE + FK_N];                /* low 16 bits of the fault clock at the page's last page-in (0 = none) */
+static uint16_t l2_per[FK_BASE + FK_N];                 /* page-ins between its last two page-ins (0 = unknown) */
 static uint32_t l2_refused;                  /* evictions not filed: the slots hold pages due sooner */
 static void l2_note(uint32_t pg) {           /* a page-in of pg (fills are serialised: pager) */
     uint32_t c = ++l2_fc;
@@ -171,6 +173,7 @@ static void pl_flush(void) {   /* reporter thread */
 static uint8_t play_pi[512];
 static uint8_t play_win[512];                /* the same, since play_hot last looked (4 s) */
 static volatile uint32_t play_on;
+int dc_cold_in_play(void) { return (int)play_on; }
 static void play_count(uint32_t pg) {
     if (!play_on || pg >= sizeof play_pi) return;
     if (play_pi[pg] < 255) play_pi[pg]++;
@@ -304,6 +307,7 @@ static void l2_reclaim(int pinned) {          /* pinned: lend_pg pages are still
     }
     if (n) printf("cold: l2 took back %u head slots from zram (%u still lent)%s\n", n, (unsigned)__builtin_popcount(l2_lent), pinned ? "" : " (refiled on eviction)");
 }
+static int l2_file(uint32_t pg, const void *src);
 /* the frame dst is about to be refilled: its page (clean code) goes to a victim slot unless L2 has it */
 static void l2_victim(void *dst) {
     if (!ftag) return;
@@ -312,8 +316,13 @@ static void l2_victim(void *dst) {
     uint32_t pg = ftag[k];
     ftag[k] = 0xFFFF;
     if (pg == 0xFFFF || pg >= sizeof l2_of) return;
+    l2_file(pg, dst);
+}
+/* page `pg` (its bytes at src) into an L2 slot unless L2 has it or every slot's page is due sooner: 1 = in L2 now */
+static int l2_file(uint32_t pg, const void *src) {
     int old = irq_disable();
     uint32_t s = ~0u, far = 0;
+    if (l2_of[pg]) { irq_restore(old); return 1; }
     if (!l2_of[pg] && pg < l2_head && l2_page[pg] == 0xFFFF && !l2_busy[pg] && !(l2_lent >> pg & 1u)) s = pg;   /* a head page
                                                          * back to its own slot (taken back from zram empty: l2_reclaim) */
     else if (!l2_of[pg]) {
@@ -325,16 +334,17 @@ static void l2_victim(void *dst) {
         }
         if (s != ~0u && l2_page[s] != 0xFFFF && far != ~0u && l2_due(pg) >= far) { s = ~0u; l2_refused++; }   /* not sooner */
     }
-    if (s == ~0u) { irq_restore(old); return; }
+    if (s == ~0u) { irq_restore(old); return 0; }
     if (l2_page[s] != 0xFFFF) l2_of[l2_page[s]] = 0;
     l2_page[s] = 0xFFFF; l2_busy[s]++;
     irq_restore(old);
     uint64_t t0 = DC_STAT_NS();
-    l2_write(s, pg, dst);
+    l2_write(s, pg, src);
     old = irq_disable();
     l2_page[s] = (uint16_t)pg; l2_of[pg] = (uint8_t)(s + 1); l2_use[s] = ++l2_clock; l2_fl[s] = l2_flip; l2_busy[s]--;
     irq_restore(old);
     l2_victims++; l2_vict_ns += DC_STAT_NS() - t0;
+    return 1;
 }
 /* L2 hit: copy page pg from its slot into dst (0), or -1 when L2 does not hold it */
 static int l2_get(uint32_t pg, void *dst) {
@@ -376,6 +386,51 @@ int dc_cold_frame_get(void *dst, uint32_t key) {
 }
 void dc_cold_frame_put(void *dst, uint32_t key) {
     if (ftag && key >= (cold_hi - cold_lo) / DC_VM_FRAME && key < sizeof l2_of) { ftag[((uint8_t *)dst - fpool) / DC_VM_FRAME] = (uint16_t)key; }
+}
+/* ---- Dropped file pages in L2 (hw-page 2026-12-22; docs/GDROM.md "Stage play without the disc") ----
+ * dc_vmem.c drops an ANON page whose bytes are still those of the disc file it was read from; its next touch re-read the
+ * AFS entry's 64 KiB segment on the faulting thread (Dragon Road play: 1.5-2 drive commands/s, ~170 ms each with the seek,
+ * 519 ms worst). The bytes are a function of (entry sector, offset in the entry) alone and the disc never changes, so a
+ * copy in a victim slot is right for as long as it is held, whatever happens to the page: no invalidation. Same slots,
+ * admission (l2_due), release order and per-read checksum as code pages.
+ * put: at the drop (any context, interrupts may be off) and after a re-read from the disc; get: before the disc.
+ * A key's identity changes only while no slot holds it and no copy of it is running (fk_busy). */
+static struct { uint32_t sa, eo; } fkey[FK_N];
+static uint8_t fk_busy[FK_N];
+static uint32_t fk_hand, fk_hits, fk_miss, fk_puts, fk_ref;
+static uint32_t fk_find(uint32_t sa, uint32_t eo) {      /* key index or FK_N; IRQs off */
+    uint32_t k = 0;
+    while (k < FK_N && !(fkey[k].sa == sa && fkey[k].eo == eo)) k++;
+    return k;
+}
+int dc_cold_file_get(uint32_t sa, uint32_t eo, void *dst) {
+    if (!l2s[0] || !sa) return -1;
+    int old = irq_disable();
+    uint32_t k = fk_find(sa, eo), rc = 1;
+    if (k < FK_N) fk_busy[k]++;
+    irq_restore(old);
+    if (k < FK_N) {
+        l2_note(FK_BASE + k);
+        rc = l2_get(FK_BASE + k, dst) != 0;
+        old = irq_disable(); fk_busy[k]--; irq_restore(old);
+    }
+    if (rc) fk_miss++; else fk_hits++;
+    return rc ? -1 : 0;
+}
+void dc_cold_file_put(uint32_t sa, uint32_t eo, const void *src) {
+    if (!l2s[0] || !sa) return;
+    int old = irq_disable();
+    uint32_t k = fk_find(sa, eo);
+    for (uint32_t n = 0; k == FK_N && n < FK_N; n++) {   /* a key no slot holds, oldest first (<= L2_MAX - L2_HEAD are held) */
+        uint32_t c = fk_hand; fk_hand = fk_hand + 1 == FK_N ? 0 : fk_hand + 1;
+        if (l2_of[FK_BASE + c] || fk_busy[c]) continue;
+        k = c; fkey[k].sa = sa; fkey[k].eo = eo; l2_last[FK_BASE + k] = l2_per[FK_BASE + k] = 0;
+    }
+    if (k == FK_N || fk_busy[k]) { irq_restore(old); return; }   /* busy: the interrupted thread is copying this page */
+    fk_busy[k]++;
+    irq_restore(old);
+    if (l2_file(FK_BASE + k, src)) fk_puts++; else fk_ref++;
+    old = irq_disable(); fk_busy[k]--; irq_restore(old);
 }
 /* texture backend thread (owner of pvr_mem_*), once per flip: victim slots from the VRAM above L2_KEEP */
 /* Slots come from the top of VRAM (src/mem/dc_pvrmem.h: the tenants stack down from it, textures up from the bottom).
@@ -888,7 +943,7 @@ static void *rate_reporter(void *a) {
         if (n != last || h != last_h) {
             last_h = h;
             uint32_t d = n - last, ms = (uint32_t)(t1 - t0);
-            printf("cold: rate %lu.%lu pi/s (%lu in %lu ms, total %lu, fill %lu ms, %lu us each) | l2 hits %lu (%lu us each) victims %lu (%lu us each, refused %lu) slots %lu+%lu (min %lu max %lu, grown %lu released %lu, idle %lu, dup %lu, span %lu, floor %lu, keep %lu KiB max %lu) core %lu/%lu pinned%s | sum bad l2 %lu disc %lu\n",
+            printf("cold: rate %lu.%lu pi/s (%lu in %lu ms, total %lu, fill %lu ms, %lu us each) | l2 hits %lu (%lu us each) victims %lu (%lu us each, refused %lu) slots %lu+%lu (min %lu max %lu, grown %lu released %lu, idle %lu, dup %lu, span %lu, floor %lu, keep %lu KiB max %lu) core %lu/%lu pinned%s | file pages: hit %lu miss %lu filed %lu refused %lu | sum bad l2 %lu disc %lu\n",
                    (unsigned long)(d * 1000 / ms), (unsigned long)(d * 10000 / ms % 10), (unsigned long)d, (unsigned long)ms,
                    (unsigned long)n, (unsigned long)(fill_ns / 1000000), (unsigned long)(n ? fill_ns / 1000 / n : 0), (unsigned long)l2_hits,
                    (unsigned long)(l2_hits ? l2_hit_ns / 1000 / l2_hits : 0), (unsigned long)l2_victims,
@@ -896,7 +951,7 @@ static void *rate_reporter(void *a) {
                    (unsigned long)(l2_nv_min == ~0u ? 0 : l2_nv_min), (unsigned long)l2_nv_max, (unsigned long)l2_grown, (unsigned long)l2_released,
                    (unsigned long)l2_released_idle, (unsigned long)l2_released_dup, (unsigned long)l2_span, (unsigned long)l2_floor_hits,
                    (unsigned long)(l2_keep >> 10), (unsigned long)(l2_keep_max >> 10), (unsigned long)core_pinned, (unsigned long)core_pages, core_night ? " (night)" : "",
-                   (unsigned long)l2_bad_r, (unsigned long)pg_bad);
+                   (unsigned long)fk_hits, (unsigned long)fk_miss, (unsigned long)fk_puts, (unsigned long)fk_ref, (unsigned long)l2_bad_r, (unsigned long)pg_bad);
             l2_nv_min = l2_nv_max = l2_nv; l2_keep_max = l2_keep;
             last = n;
         }
