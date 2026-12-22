@@ -7,11 +7,11 @@
  *   A  ms per second on AICA / G2: G2 DMA waits + CPU copies to sound RAM (G2 FIFO)
  *   C  ms per second in .cold code page-ins (L2 VRAM copy or disc read + decode, dc_cold.c cold_fill)
  *   T  PVR render timeouts since boot (pvr_wait_ready gave up; the 20th paints the hang report)
- *   H  us this line itself costs per drawn frame (text rebuild + framebuffer copy, last window; 330 = 1% of 33 ms)
+ *   H  us this line itself costs per drawn frame (text rebuild + framebuffer writes, last window; 330 = 1% of 33 ms)
  * The window is one second, stretched (up to 5 s) until it holds a game update, so a 1 fps run still shows U.
  * Cost: the counters are added at existing wait points only (src/platform/dc_hwwatch.h). This vblank handler reads the
  * timer every 15th vblank, rebuilds the text and its 1-bit bitmap once per window, and otherwise only copies that bitmap
- * into the displayed framebuffer when the displayed buffer changes (a new frame: FB_R_SOF1) - ~4.4 k 32-bit VRAM writes
+ * into the displayed framebuffer when the displayed buffer changes (a new frame: FB_R_SOF1) - ~2 k 32-bit VRAM writes (glyph pairs and their drop shadow only)
  * per presented frame at 16 bpp. Glyphs: the hang report's cached 12x16 BIOS font (dc_hwwatch.c). Registered by
  * dc_hw_watch_start after pvr_init, so it runs after KOS's flip in the same vblank. Stops once a hang report is painted. */
 #include <stdint.h>
@@ -25,14 +25,17 @@ extern uint16_t dc_hw_gly[95][16];
 
 #define REG(a) (*(volatile uint32_t *)(0xA05F8000u + (a)))
 #define NCH  48                                 /* text columns */
-#define MX   4                                  /* margin px (black) */
-#define BH   (16 + 2 * 1)                       /* bitmap rows: 1 + glyph 16 + 1 */
+#define MX   4                                  /* left / right margin px */
+#define BH   (16 + 2 * 1)                       /* bitmap rows: 1 + glyph 16 + 1 (shadow) */
 #define BWW  ((NCH * 12 + 2 * MX + 31) / 32)    /* bitmap words per row */
 #define X0   32                                 /* top left on screen (inside a TV's safe area) */
 #define Y0   24
 
 static char txt[80];                            /* NCH columns drawn */
 static uint32_t bm[BH][BWW], bw;                /* 1-bit rows, MSB = left; bw = width px (even) */
+/* What draw() writes: only the pixel pairs of the glyphs and their 1-row drop shadow (~half of the box, so ~half the
+ * VRAM writes of a filled box). Entry = pair index << 2 | left lit << 0 | right lit << 1; row y is [first[y], first[y+1]). */
+static uint16_t ent[BH * (NCH * 12 + 2 * MX) / 2], first[BH + 1];
 static uint32_t drawn_sof, vb, t0_ms, n0, s0, p0[DCP_N];
 static uint64_t busy0;
 static int have;
@@ -86,6 +89,15 @@ static void build(uint32_t now) {
         }
     }
     bw = (nc * 12 + 2 * MX + 1) & ~1u;
+    uint32_t ne = 0;
+    for (uint32_t y = 0; y < BH; y++) {
+        first[y] = (uint16_t)ne;
+        for (uint32_t x = 0; x < bw; x += 2) {
+            uint32_t lit = bm[y][x >> 5] << (x & 31), up = y ? bm[y - 1][x >> 5] << (x & 31) : 0;
+            if ((lit | up) >> 30) ent[ne++] = (uint16_t)(x << 1 | (lit >> 31) | ((lit >> 29) & 2));
+        }
+    }
+    first[BH] = (uint16_t)ne;
     have = 1;
     drawn_sof = 0xFFFFFFFFu;                    /* redraw now */
 }
@@ -101,19 +113,18 @@ static void draw(void) {
     for (uint32_t y = 0; y < BH; y++) {
         uint32_t fy = Y0 + y, base = il ? ((fy & 1) ? s2 : s1) : s1, row = il ? fy >> 1 : fy;
         volatile uint8_t *ln = (volatile uint8_t *)(0xA5000000u + ((base + row * stride) & 0x007FFFFFu));
-        const uint32_t *r = bm[y];
+        const uint16_t *e = ent + first[y], *end = ent + first[y + 1];
         if (bpp == 2) {                         /* 2 px per 32-bit write; little-endian: low half = left pixel */
             static const uint32_t lut[4] = { 0, 0x0000FFFFu, 0xFFFF0000u, 0xFFFFFFFFu };
             volatile uint32_t *d = (volatile uint32_t *)(ln + X0 * 2);
-            for (uint32_t x = 0; x < bw; x += 2) {
-                uint32_t b = r[x >> 5] << (x & 31);
-                d[x >> 1] = lut[(b >> 31) | ((b >> 29) & 2)];
-            }
+            for (; e < end; e++) d[*e >> 2] = lut[*e & 3];
         } else {
-            for (uint32_t x = 0; x < bw; x++) {
-                uint32_t on = (r[x >> 5] << (x & 31)) >> 31;
-                if (bpp == 4) ((volatile uint32_t *)ln)[X0 + x] = on ? 0xFFFFFFFFu : 0;
-                else { volatile uint8_t *q = ln + 3 * (X0 + x); q[0] = q[1] = q[2] = on ? 0xFF : 0; }
+            for (; e < end; e++) {
+                for (uint32_t k = 0; k < 2; k++) {
+                    uint32_t x = X0 + ((uint32_t)*e >> 2) * 2 + k, on = (*e >> k) & 1;
+                    if (bpp == 4) ((volatile uint32_t *)ln)[x] = on ? 0xFFFFFFFFu : 0;
+                    else { volatile uint8_t *q = ln + 3 * x; q[0] = q[1] = q[2] = on ? 0xFF : 0; }
+                }
             }
         }
     }
