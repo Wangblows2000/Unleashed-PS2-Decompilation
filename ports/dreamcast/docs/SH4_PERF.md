@@ -632,7 +632,8 @@ Used once: hw-direct 535e2415d against its base f88a662d, Dragon Road, `FLYCAST_
 | running, 24,000 TA vertices | 51 | 194.6 -> 184.6: -9.5 +-0.7 | 174.7 -> 165.4: -9.1 +-0.2 |
 | before the run, 3,400 TA vertices | 96 | 68.6 -> 69.5: +1.2 +-0.2 | +1.0 +-0.1 (all of it cache misses, no instructions) |
 
-(median of the pairs; the first two columns' figures are means.) In the full scene issue is -5.2 and I-cache -3.2.
+(median of the pairs; the first two columns' figures are means.) In the full scene issue is -5.2 and I-cache -3.2. Night, tutorial and
+the final build: docs/PERF_LEDGER.md, hw-direct.
 
 ### Model of the disc seen on a console 2026-12-22 (hw-model)
 Build f88a662d (7 commits after the disc's 623e9018). ms per game update at 200 MHz; PVR = pvr_fill estimate (worst case), docs/PVR.md.
