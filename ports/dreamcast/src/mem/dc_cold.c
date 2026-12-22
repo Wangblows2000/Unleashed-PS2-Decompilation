@@ -132,10 +132,10 @@ static void l2_note(uint32_t pg) {           /* a page-in of pg (fills are seria
 }
 static uint8_t fk_gen[FK_N], fk_now;         /* stage / scene load (warm_load) a file page was last filed or asked for in */
 static uint32_t warm_pg, warm_n, vu_pg, vu_n;   /* .cold pages of the warm tier and of the gameplay VU1 microcode (warm_load) */
-static uint32_t l2_due(uint32_t pg) {        /* page-ins until pg's expected next page-in; ~0 = unknown or overdue (a warm page
+static uint32_t l2_due(uint32_t pg) {        /* page-ins until pg's expected next page-in; ~0 = unknown or overdue (a head or warm page
                                               * or a file page dropped since this load: late, but before any other page nothing is known about) */
     uint32_t per = l2_per[pg], age = (uint16_t)(l2_fc - l2_last[pg]);   /* 16 bits: ~30 min of page-ins at night rates */
-    if (!per || per == 0xFFFFu || age > per + per / 2 + 8) return pg - warm_pg < warm_n || pg - vu_pg < vu_n || (pg >= FK_BASE && fk_gen[pg - FK_BASE] == fk_now) ? 0x7FFFu : ~0u;
+    if (!per || per == 0xFFFFu || age > per + per / 2 + 8) return pg - warm_pg < warm_n || pg - vu_pg < vu_n || pg < L2_HEAD || (pg >= FK_BASE && fk_gen[pg - FK_BASE] == fk_now) ? 0x7FFFu : ~0u;
     return per > age ? per - age : 0;
 }
 /* Stage play page-ins per page, every source (pinning copies, L2 head and victim hits, disc), since "cold: play start":
@@ -335,7 +335,8 @@ static int l2_file(uint32_t pg, const void *src) {
             uint32_t d = l2_due(l2_page[i]);
             if (s == ~0u || d > far || (d == far && l2_use[i] < l2_use[s])) { far = d; s = i; }
         }
-        if (s != ~0u && l2_page[s] != 0xFFFF && far != ~0u && l2_due(pg) >= far) { s = ~0u; l2_refused++; }   /* not sooner */
+        uint32_t d = l2_due(pg);                          /* nothing known: it ran a moment ago, so before the pages above */
+        if (s != ~0u && l2_page[s] != 0xFFFF && far != ~0u && (d < 0x7FFEu ? d : 0x7FFEu) >= far) { s = ~0u; l2_refused++; }   /* not sooner */
     }
     if (s == ~0u) { irq_restore(old); return 0; }
     if (l2_page[s] != 0xFFFF) l2_of[l2_page[s]] = 0;
@@ -777,8 +778,9 @@ static uint32_t core_pinned, core_pages, core_night;
  * in 34 s). Only a head page is given up, and its head slot holds it afterwards: its
  * eviction files nothing and it returns with one VRAM copy, never from the disc.
  *  - slot not lent: the pin moves, and the page leaves lend_pg (l2_lend / l2_reclaim treat it as unpinned);
- *  - slot lent to the compressed ANON store (l2_lend, from PH_LEND: nearly every pinned head page): the slot is
- *    taken back first and the page copied into it (l2_unlend). ANON-pressure guard: dc_vm_zr_reclaim refuses when the
+ *  - slot lent to the compressed ANON store (l2_lend, from PH_LEND: nearly every pinned head page): the page is copied
+ *    into a victim slot (l2_file); only when every victim page is due sooner the head slot is taken back first and the
+ *    page copied into it (l2_unlend). ANON-pressure guard: dc_vm_zr_reclaim refuses when the
  *    store cannot take the slot's contents without compressing or without the evictor's frame reserve (then no trade,
  *    "noroom" on the pin line), and at most PH_UNLEND slots are taken back per stage (each is 64 KiB of store that
  *    kept about one ANON frame free; the code frames gained are the same number). */
@@ -808,11 +810,11 @@ static int ph_trade(uint32_t va, uint32_t n) {                /* at the pin limi
     unsigned cool = n >= 4 * PH_HOT ? 2 : n >= PH_HOT ? 1 : 0;
     int lent = 0;
     uint32_t idle = ph_idle(0, cool);
-    if (!idle && ph_unlent < PH_UNLEND && (idle = ph_idle(1, cool)) != 0) lent = 1;
+    if (!idle && (idle = ph_idle(1, cool)) != 0) lent = 1;
     if (!idle || idle == va) return 0;
     uint32_t pg = (idle - cold_lo) / DC_VM_FRAME;
-    if (lent) {                                               /* still pinned: the frame is the only copy until the slot has it */
-        if (!l2_unlend(pg, 1)) { ph_noroom++; return 0; }
+    if (lent && !l2_file(pg, (const void *)(uintptr_t)idle)) {   /* still pinned, the frame is the only copy: into a victim slot, */
+        if (ph_unlent >= PH_UNLEND || !l2_unlend(pg, 1)) { ph_noroom++; return 0; }   /* else its own slot back from the store */
         ph_unlent++;
     }
     lend_pg &= ~(1u << pg);                                   /* not lent later, not copied back as a pinned page */
