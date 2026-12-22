@@ -273,6 +273,21 @@ def gpu_env():
     if drv in ('i915', 'xe', 'amdgpu') and os.access('/dev/dri/renderD128', os.R_OK | os.W_OK): return {'LIBGL_ALWAYS_SOFTWARE': '0'}
     return {'LIBGL_ALWAYS_SOFTWARE': '1'}
 
+def emu_mem_ok(need=1250, keep=600):
+    """Room for one more emulator (MiB): it grows to about 1.2 GB over minutes, so the growth still to come of the ones
+    running is reserved too. With none running the answer is always yes. (Six at once took the Deck down, 2026-12-22.)"""
+    late = n = 0
+    for p in os.listdir('/proc'):
+        if not p.isdigit(): continue
+        try:
+            if not open('/proc/%s/comm' % p).read().startswith('flycast-headles'): continue
+            kb = sum(int(l.split()[1]) for l in open('/proc/%s/status' % p) if l.startswith(('VmRSS', 'VmSwap')))
+        except (OSError, ValueError): continue
+        n += 1; late += max(0, need - kb // 1024)
+    avail = next(int(l.split()[1]) for l in open('/proc/meminfo') if l.startswith('MemAvailable')) // 1024
+    return n == 0 or avail - late >= need + keep
+
+
 def main(argv):
     if len(argv) < 2 or argv[0] in ('-h', '--help'): print(__doc__); return 2
     script, content = argv[0], argv[1]
@@ -347,13 +362,13 @@ def main(argv):
             except (ProcessLookupError, ValueError):
                 try: os.remove(os.path.join(qd, f))
                 except OSError: pass
-        if head is not None and head.rsplit('.', 1)[1] == str(os.getpid()):   # by pid: entries may be renamed
+        if head is not None and head.rsplit('.', 1)[1] == str(os.getpid()) and emu_mem_ok():   # by pid: entries may be renamed
             for k in range(slots if me[0] == '0' or slots < 2 else slots - 1):
                 f = open('%s/dcport-flycast.%d' % (lockdir, k), 'w')
                 try: fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB); fd = f; break
                 except OSError: f.close()
         if fd is None:
-            if not told: print('waiting for a free emulator slot', file=sys.stderr); told = True
+            if not told: print('waiting for a free emulator slot (or memory for one)', file=sys.stderr); told = True
             time.sleep(2)
     for f in os.listdir(qd):
         if f.endswith('.%d' % os.getpid()):
