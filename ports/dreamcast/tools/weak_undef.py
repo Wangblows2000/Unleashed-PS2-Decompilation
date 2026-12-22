@@ -17,7 +17,10 @@ ALLOWED = {
     'gprof_init': 'KOS startup, called only if defined',
     'dc_crumb': 'DC_CRUMB() macro: if (dc_crumb) dc_crumb(...); defined by dc_crumb.c (dev builds only)',
     'dc_prof_dump': 'dc_vmem.c: if (dc_prof_dump) ...calloc; defined by src/prof (PROF=1 only)',
+    'dc_perf_slow': 'dc_gfx_policy.c: if (dc_perf_slow) dc_perf_slow(t); defined by src/prof/dc_hud.c (dev builds only)',
     'dc_prof_stk_report': 'dc_gfx_policy.c / dc_stackguard.c: if (dc_prof_stk_report) ...; defined by src/prof (PROF=1 only)',
+    '__register_frame_info': 'GCC crtstuff, tested before use; defined by libgcc only when something throws (dc_cxxrt.c: nothing does)',
+    '__deregister_frame_info': 'GCC crtstuff, tested before use',
     '_ITM_deregisterTMCloneTable': 'GCC crtstuff, tested before use',
     '_ITM_registerTMCloneTable': 'GCC crtstuff, tested before use',
 }

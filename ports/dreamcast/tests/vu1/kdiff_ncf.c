@@ -1,6 +1,5 @@
-/* differential test: KDIFF_REF's vs the work tree's dc_sd_ncf_PI on random batches (|w| < FMIN, Q <= ZMIN, both scans).
- * The work tree's kernel also writes the last vertex's GIF words and k's scan (NCFEND): compared with what
- * dc_vu1_native2.c computed from the outputs before (ref_end below, run on the reference kernel's frame). */
+/* differential test: KDIFF_REF's (09a52c1bf or later) vs the work tree's dc_sd_ncr_PI on random batches (|w| < FMIN, Q <= ZMIN, both
+ * scans): TA entries, the frame's outputs, k's scan (NCFEND). */
 #include <kos.h>
 #include <arch/timer.h>
 #include <arch/mmu.h>
@@ -15,8 +14,8 @@ typedef struct {
     uint32_t amin, npos; float qlo, qhi;
     uint32_t *g; uint32_t w27; uint32_t *k; uint32_t *kalt;
 } ncf_t;
-void dc_sd_ncf_PI(ncf_t *a); void old_dc_sd_ncf_PI(ncf_t *a);
-void dc_sd_ncf_PI0(ncf_t *a);         /* fogmask 0: everything but a->pos (the last F word, left to the caller) */
+void dc_sd_ncr_PI(ncf_t *a); void old_dc_sd_ncr_PI(ncf_t *a);
+void dc_sd_ncr_PI0(ncf_t *a);         /* fogmask 0: everything but a->pos (the last F word, left to the caller) */
 static uint32_t rs = 0x0F1E2D3C;
 static uint32_t rnd(void) { rs ^= rs << 13; rs ^= rs >> 17; rs ^= rs << 5; return rs; }
 static float rf(float s) { return ((int32_t)rnd() / 2147483648.0f) * s; }
@@ -28,21 +27,6 @@ static uint32_t i1[NMAX * 12 + 32] __attribute__((aligned(32))), i2[NMAX * 12 + 
 static ncf_t A __attribute__((aligned(32))), B __attribute__((aligned(32)));
 static uint32_t g1[16], g2[16], k1[64], k2[64], ka1[8], ka2[8];
 static int nfogless;
-static uint32_t ftoi16(float x) { float y = x * 16.0f; int32_t t; __asm__("ftrc %1,fpul\n\tsts fpul,%0" : "=r"(t) : "f"(y) : "fpul"); return (uint32_t)t; }
-static uint32_t f2u(float f) { uint32_t u; memcpy(&u, &f, 4); return u; }
-/* what dc_vu1n_sd_ncf wrote from the reference kernel's frame (fog: a->pos is the F word; uv the colour word): only for
- * a KDIFF_REF before a1214288 (-DKDIFF_NCF_PRE_END); since then both kernels write g / k / kalt (NCFEND) */
-static __attribute__((unused)) void ref_end(const ncf_t *a) {
-    const uint32_t fw = (uint32_t)(uintptr_t)a->pos, cw = (uint32_t)(uintptr_t)a->uv;
-    uint32_t *const g = a->g, *const k = a->k;
-    k[24] = a->npos; k[30] = a->amin;
-    uint32_t *const kq = a->npos ? k + 20 : a->kalt;
-    kq[0] = f2u(a->qlo); kq[1] = f2u((float)(int32_t)(((a->zlo >> 4) & 0xFFFFFF) >> 1) * 2.0f);
-    kq[2] = f2u(a->qhi); kq[3] = f2u((float)(int32_t)(((a->zhi >> 4) & 0xFFFFFF) >> 1) * 2.0f);
-    g[0] = f2u(a->S); g[1] = f2u(a->T); g[2] = f2u(a->q); g[3] = a->w27;
-    g[4] = cw & 255; g[5] = (cw >> 8) & 255; g[6] = (cw >> 16) & 255; g[7] = cw >> 24;
-    g[8] = ftoi16(a->X); g[9] = ftoi16(a->Y); g[10] = ftoi16(a->Z); g[11] = fw;
-}
 static void setup(int n, int mode) {
     for (int i = 0; i < 16; i++) KP[i] = rf(mode == 3 ? 1e25f : 4.0f);
     if (mode == 2) { KP[9] = KP[11] = KP[13] = 0; KP[15] = (rnd() & 1) ? 0.0f : rf(1e-6f); }
@@ -68,11 +52,8 @@ static void setup(int n, int mode) {
 }
 static int run(int n, int mode) {
     setup(n, mode);
-    old_dc_sd_ncf_PI(&A);
-#ifdef KDIFF_NCF_PRE_END          /* KDIFF_REF before a1214288: its kernel left g / k / kalt to the glue */
-    ref_end(&A);
-#endif
-    if (A.fogmask) dc_sd_ncf_PI(&B); else { nfogless++; dc_sd_ncf_PI0(&B); }
+    old_dc_sd_ncr_PI(&A);
+    if (A.fogmask) dc_sd_ncr_PI(&B); else { nfogless++; dc_sd_ncr_PI0(&B); }
     B.d = A.d; B.in = A.in; B.g = A.g; B.k = A.k; B.kalt = A.kalt;
     B.uv = A.uv; B.npos = A.npos; B.qlo = A.qlo; B.qhi = A.qhi;   /* no longer written (in g / k / kalt instead) */
     return (memcmp(d1, d2, sizeof d1) != 0) | (memcmp(i1, i2, sizeof i1) != 0) << 1 | (memcmp(&A, &B, sizeof A) != 0) << 2
@@ -93,9 +74,9 @@ int main(void) {
         const int r = run(n, mode); tot++;
         if (r) { if (bad < 20) printf("KDIFF: MISMATCH mode %d n %d what %d\n", mode, n, r); bad++; }
     }
-    printf("KDIFF: ncf %d batches (%d fogmask 0: dc_sd_ncf_PI0), %d mismatching; fpscr %08x\n", tot, nfogless, bad, (unsigned)__builtin_sh_get_fpscr());
+    printf("KDIFF: ncf %d batches (%d fogmask 0: dc_sd_ncr_PI0), %d mismatching; fpscr %08x\n", tot, nfogless, bad, (unsigned)__builtin_sh_get_fpscr());
     setup(35, 4); KP[15] = 1.25f;                     /* the common path: Q = 0.8 for every vertex */
-    uint64_t a35 = bench(old_dc_sd_ncf_PI, 35, 2000), a5 = bench(old_dc_sd_ncf_PI, 5, 2000), b35 = bench(dc_sd_ncf_PI, 35, 2000), b5 = bench(dc_sd_ncf_PI, 5, 2000);
+    uint64_t a35 = bench(old_dc_sd_ncr_PI, 35, 2000), a5 = bench(old_dc_sd_ncr_PI, 5, 2000), b35 = bench(dc_sd_ncr_PI, 35, 2000), b5 = bench(dc_sd_ncr_PI, 5, 2000);
     printf("KDIFF: ncf PI ns/vertex old %u new %u | per call old %u new %u\n", (unsigned)((a35 - a5) / (30 * 2000)), (unsigned)((b35 - b5) / (30 * 2000)),
            (unsigned)((a5 * 7 - a35) / (6 * 2000)), (unsigned)((b5 * 7 - b35) / (6 * 2000)));
     {   /* small batches (the game's strips are short): ns per call, the frame copy of bench() taken off */
@@ -104,8 +85,8 @@ int main(void) {
         for (int i = 0; i < 4000; i++) { c = A; c.n = 3; __asm__ volatile("" : : "r"(&c) : "memory"); }
         const uint64_t cp = timer_ns_gettime64() - t0;
         for (int n = 3; n <= 6; n++)
-            printf("KDIFF: ncf PI n %d ns/call old %u new %u fogless %u\n", n, (unsigned)((bench(old_dc_sd_ncf_PI, n, 4000) - cp) / 4000),
-                   (unsigned)((bench(dc_sd_ncf_PI, n, 4000) - cp) / 4000), (unsigned)((bench(dc_sd_ncf_PI0, n, 4000) - cp) / 4000));
+            printf("KDIFF: ncf PI n %d ns/call old %u new %u fogless %u\n", n, (unsigned)((bench(old_dc_sd_ncr_PI, n, 4000) - cp) / 4000),
+                   (unsigned)((bench(dc_sd_ncr_PI, n, 4000) - cp) / 4000), (unsigned)((bench(dc_sd_ncr_PI0, n, 4000) - cp) / 4000));
     }
     printf("KDIFF: done\n");
     return 0;

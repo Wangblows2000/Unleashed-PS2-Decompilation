@@ -2964,6 +2964,14 @@ int gs_pvr_vu_window(const uint32_t *tag, float *r) {
 /* the word for the state as it is now (after begin's / next's own list_ready, which may have flushed the batch) */
 #define VB_GATE_NOW(l) (dirty || gif.left || !cur.ok ? 0u : 1u | (cur_seg >= 0 && seg_scn[cur_seg] == tg[cur.tgt].open && lserial[l] == cur.serial ? 2u : 0u) \
                                                            | (!vb.fan && fk.mode ? 4u : 0u))
+static __attribute__((noinline)) void vu_consts(dc_vu1_ta_t *k) {   /* the state's conversion constants */
+    k->kx = fk.kx; k->ky = fk.ky; k->ofx = fk.ofx; k->ofy = fk.ofy;
+    k->ua = fk.ua; k->ub = fk.ub; k->va = fk.va; k->vb = fk.vb;
+    { const float ua = fk.ua, ub = fk.ub, va = fk.va, vb = fk.vb, uf = fk.uf, vf = fk.vf; const uint32_t u = gs.u, v = gs.v;
+      k->fu0 = ua * ((float)(int32_t)u * uf) + ub; k->fv0 = va * ((float)(int32_t)v * vf) + vb; }   /* as PF_BODY mode 0 */
+    k->zsub = fk.zsub; k->zmul = fk.zmul; k->zadd = fk.zadd;
+    k->fogmask = fk.fogmask; k->rgbor = fk.rgbor; k->alut = fk.alut; k->c8 = c8lut; k->mode = (uint32_t)fk.mode;
+}
 int gs_pvr_vu_begin(const uint32_t *tag, dc_vu1_ta_t *k) {
     const uint32_t n = tag[0] & 0x7FFF, w1 = tag[1];
 #ifdef GS_PVR_PROFILE
@@ -2999,12 +3007,7 @@ int gs_pvr_vu_begin(const uint32_t *tag, dc_vu1_ta_t *k) {
     if (ds || fan ? k->ndraw != 0 : !hdr) list_ready(0);   /* fan: the first emit_tri (no fast path) */
     if (!ds && !fan && !ta_room(l)) ta_grow(l);      /* packed_fast at the first vertex */
     k->d = ta_wp[l]; k->dend = ta_we[l];
-    k->kx = fk.kx; k->ky = fk.ky; k->ofx = fk.ofx; k->ofy = fk.ofy;
-    k->ua = fk.ua; k->ub = fk.ub; k->va = fk.va; k->vb = fk.vb;
-    { const float ua = fk.ua, ub = fk.ub, va = fk.va, vb = fk.vb, uf = fk.uf, vf = fk.vf; const uint32_t u = gs.u, v = gs.v;
-      k->fu0 = ua * ((float)(int32_t)u * uf) + ub; k->fv0 = va * ((float)(int32_t)v * vf) + vb; }   /* as PF_BODY mode 0 */
-    k->zsub = fk.zsub; k->zmul = fk.zmul; k->zadd = fk.zadd;
-    k->fogmask = fk.fogmask; k->rgbor = fk.rgbor; k->alut = fk.alut; k->c8 = c8lut; k->mode = (uint32_t)fk.mode;
+    vu_consts(k);
     k->nput = 0;
     k->fan = (uint32_t)fan;
     vb.on = 1; vb.fan = fan; vb.nv = n; vb.npos = k->npos != 0;   /* the batch (strip or fan) opened by this packet */
@@ -3014,6 +3017,33 @@ int gs_pvr_vu_begin(const uint32_t *tag, dc_vu1_ta_t *k) {
     VU_FGEN(VB_GATE_NOW(l));
     return 1;
 }
+/* dc_vu1_ta.h: begin in three parts for a run of packets */
+int gs_pvr_vu_state(const uint32_t *tag) {
+    if (gif.left) return 0;
+    gs_pvr_vu_fgen = 0;
+    gs_write(0x00, (tag[1] >> 15) & 0x7FF);
+    const int ds = dirty;
+    if (ds) { strip_end(); build_state(); }
+    return cur.ok ? 1 + (ds != 0) : 0;
+}
+int gs_pvr_vu_open(const uint32_t *tag, dc_vu1_ta_t *k, const int st) {
+    const int l = cur.list;
+#ifdef GS_PVR_PROFILE
+    vu_t0 = timer_ns_gettime64();
+#endif
+    if (ta_free_chunks() * TA_CHUNK < 2 * (tag[0] & 0x7FFF) + 16) return 0;
+    VSC(b_strip);
+    if (st == 2 || !(cur_seg >= 0 && seg_scn[cur_seg] == tg[cur.tgt].open && lserial[l] == cur.serial)) list_ready(0);
+    if (!ta_room(l)) ta_grow(l);
+    k->d = ta_wp[l]; k->dend = ta_we[l];
+    vu_consts(k);
+    k->nput = 0; k->fan = 0;
+    vb.on = 1; vb.fan = 0; vb.nv = 0; vb.npos = 0; vb.drawn = 1;
+    vb.t0 = tag[0] & ~0x7FFFu; vb.t1 = tag[1]; vb.t2 = tag[2]; vb.t3 = tag[3];
+    VU_FGEN(VB_GATE_NOW(l));
+    return 1;
+}
+void gs_pvr_vu_cancel(void) { gs_pvr_vu_fgen = 0; vb.on = 0; }
 /* The next packet of a VU1 batch (fans, or strips with the same tag), after begin (or next) returned 1 and before end:
  * the kernel has overwritten k's per-packet scan fields (npos, qlo, zlo, qhi, zhi, amin, ndraw) with this packet's;
  * ntri / nput keep summing; for strips pre / last are still the previous packet's (its open strip is closed here).

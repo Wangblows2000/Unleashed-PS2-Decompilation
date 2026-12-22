@@ -6,6 +6,7 @@ Opens one slot at a time, only when a whole emulator (NEED) still fits after wha
 One copy per machine (flock). Six emulators at a fixed cap took the Deck down on 2026-12-22; three left it idle."""
 import argparse, fcntl, os, sys, time
 NEED = 1450   # MiB an emulator grows to
+BUILD = 1500  # MiB kept for a running make (compiler, linker, converters)
 a = argparse.ArgumentParser(); a.add_argument('--max', type=int, default=5); a.add_argument('--keep', type=int, default=900)
 a.add_argument('--io', type=float, default=101); a.add_argument('--for', dest='secs', type=int, default=0); a = a.parse_args()
 D = os.environ.get('XDG_RUNTIME_DIR') or '/run/user/%d' % os.getuid()
@@ -23,6 +24,12 @@ def emus():
         except (OSError, ValueError): pass
     return out
 
+def comms():
+    for p in os.listdir('/proc'):
+        if p.isdigit():
+            try: yield open('/proc/%s/comm' % p).read().strip()
+            except OSError: pass
+
 def held(k):
     f = open('%s/dcport-flycast.%d' % (D, k), 'a')
     try: fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB); return False
@@ -36,6 +43,7 @@ while True:
     mem = float(open('/proc/pressure/memory').readline().split('avg60=')[1].split()[0]) if os.path.exists('/proc/pressure/memory') else 0
     busy = [k for k in range(a.max) if held(k)]
     room = avail - sum(max(0, NEED - m) for m in e) - NEED * max(0, len(busy) - len(e))   # a held slot whose emulator is not up yet
+    if any(c == 'make' for c in comms()): room -= BUILD
     free = [k for k in range(a.max) if k not in busy]
     ok = free and (not busy or (room >= NEED + a.keep and io < a.io and mem < 10))
     n = free[0] + 2 if ok else 0        # ordinary runs use slots 0..n-2: exactly one is free; 0 = none may start

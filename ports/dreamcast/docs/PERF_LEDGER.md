@@ -68,6 +68,50 @@ No gain is visible at the level of an update; the differences are inside the run
 What game code (every function with a PS2 address) costs per update: Dragon Road 17.0 of 107.6 ms busy, 9.6 of it not native yet (translated MIPS or compiled decomp C, 556 functions); night 12.0 of 32.6, 6.3 not native (458); tutorial 10.3 of 26.8, 6.8 not native (727). Night and tutorial run at frame skip 8, so an update there is mostly game code, and part of the 41 ms is idle time (20 % and 35 % of the samples). Night: one window (14), tutorial: windows 21-22.
 Largest non-native functions left (ms/update): 0x28A380 CSD node 0.15-0.44, 0x61EFE0 0.25 and 0x28AA10 0.16 (tutorial), 0x58E2B0 0.28, 0x542890 0.22, 0x53FA20 0.19, 0x25EB60 0.17 (night), 0x287070 0.10-0.18, 0xD2E10 0.07-0.15.
 
+## hw-direct (2026-12-22): VU1 mesh batches run per packet
+gdi PROF=1 NOSTATS=1 (no dev TA checker), dragon_road_a1.pad, stock 16 MiB, GD-ROM latency model on, one Deck run each. ms/update = (run_start .. run_end fields) x 16.683 / updates (memtrace.csv). Self times: profile windows 12-13 (the first two thirds of the run), ms per frame.
+
+| build | ms/update (updates) | no-clip kernels | TA conversion, batch glue | c7a466da | VIF, DMA walk, MPG | busy | kept |
+|---|---|---|---|---|---|---|---|
+| dir0: before, f88a662d | 113.1 (260) | 6.75 | 10.26 | 2.49 | 4.82 | 87.6 | |
+| dir1: A1, 6acba9e3 batches of a packet run together, native no-clip init | 103.5 (275) | 6.72 | 9.49 | 2.90 | 5.43 | 90.9 | yes |
+| dir2: A1 + A2 (c7a466da the same way) + C (constant loads in the DMA tag, one program compare per transfer) + D (lit no-clip programs: compact records) | 107.0 (271) | 7.01 | 9.28 | 3.67 | 4.72 | 91.2 | A2, D no |
+| dir3: A1 + C | 107.0 (265) | 7.61 | 9.71 | 3.10 | 4.97 | 93.9 | C no |
+
+What these runs do not show: they are single, unpaired runs. dir0's extra 10 ms come from its start alone (updates 0-10 cost 290 ms there, 102 in dir1:
+disc reads); updates 40-120 take 56.9 against 57.3 ms, 40-240 107.3 against 102.2. The "about 1.0 ms" in the message of 09a52c1bf is an estimate.
+A2: exact, reverted (near-plane batches end the run and run the vertex pass twice). C: exact (walkeq), reverted, no gain seen. D: same triangles, net 0,
+reverted. docs/VU1.md "Runs of batches of a native packet".
+
+What A1 gains, by pairs of the same game update (tools/prof/ab.py, cache simulator, `FLYCAST_GDLAT=0`, NOSTATS=1; median ms per update, 95 % interval):
+| scene | builds | pairs | busy | game thread |
+|---|---|---|---|---|
+| Dragon Road, running, 24,000 TA vertices | f88a662d -> 535e2415d | 51 | -9.5 +-0.7 | -9.1 +-0.2 |
+| Dragon Road, before the run, 3,400 TA vertices | same | 96 | +1.2 +-0.2 | +1.0 +-0.1 |
+| tutorial at the prompt | m0 -> m1 (A1 as first merged) | 87 | -1.6 +-0.4 | -2.0 +-0.1 |
+| tutorial, run forward | same | 18 | -0.7 +-0.8 | -1.5 +-0.7 |
+| night 0x3C, from run_start | same | 51 | -2.2 +-0.6 | -2.4 +-0.3 |
+| Dragon Road, before the run | a6bed73e without A1 -> 495ae5b1 | 93 | -0.2 +-0.3 | -0.1 +-0.0 |
+Night from run_start + 600 fields: the two runs never hold the same state, no pairs.
+The light-scene loss was cache misses of the layout; it is gone in the last row's build.
+
+Whole branch against hw-int a6bed73e (md5 3070eef8), same method. "slim" = 495ae5b1 (fc9ff0b3): A1 without the dead fused path, no C++ exception runtime.
+"final" = 22a39ad6 (2019930e): the same code with text_order.txt from its own traces (six windows: I-misses 3,457,514 -> 3,085,491, D cost 2,917,126 -> 2,723,686).
+| scene | busy, slim | busy, final (pairs) | of it issue / I-cache / D-cache | ANON pool, KOS low-water KiB: a6bed73e -> slim -> final |
+|---|---|---|---|---|
+| Dragon Road, running | -13.2 +-0.5 | 192 -> 175: -17.3 +-0.7 (90) | -4.5 / -6.9 / -5.2 | 11,328 in all; 67 -> 92 -> 108 |
+| Dragon Road, before the run | -0.2 +-0.3 | 67 -> 65: -1.8 +-0.3 (89) | 0.0 / -1.2 / -0.8 | same |
+| night 0x3C | -5.5 +-0.4 | 128 -> 118: -10.8 +-0.9 (37) | -2.0 / -5.0 / -3.4 | same |
+| tutorial at the prompt | -2.1 +-0.5 | 109 -> 103: -5.0 +-0.3 (78) | -0.9 / -2.1 / -1.9 | same |
+Only the issue part is A1's instructions for certain; the cache parts are A1, the smaller image and the new order together.
+RAM: A1 came with +8.8 KB of code. Now +1.75 KB: the fused single-batch path it replaces is removed (dc_sd_ncf_*, its glue) and nc_init is table loops. The
+C++ exception runtime (libsupc++ throw / terminate, the DWARF unwinder, .eh_frame) was linked for the guard of one function static; own guards
+(dc_cxxrt.c) take 33 KB of image out. .got 8c1b3c50 without A1 -> 8c1acdc4, _end 8c26d7a0 -> 8c269850 (.bss starts on a 16 KiB boundary: -16 KiB);
+final order: .got 8c1abf04, _end 8c265a20 (-32 KiB; .got is 252 bytes under the boundary: a merge can take 16 KiB of it back).
+KOS low-water follows the layout of a build, not chance: dir1-3 run through the same sequence (435 288 238 191 165 155 123 106), dirf night and tutorial
+too (.. 92). dir0 -> dir1: free before psmem 11,724 -> 11,707 KiB crossed a 64 KiB grain, ANON pool 11,200 -> 11,136 KiB: the "gain" 59 -> 106 KiB of
+low-water was that lost page frame. NOSTATS builds with and without A1: ANON pool 11,328 KiB, low-water 67-68 KiB in all three stages.
+Proof of A1: sdviewrun_dr_nc_n3 / corpus_nc_n3 (SH-4, Flycast): TA entries, registers, last batch in VU memory, GIF: 0 of 285 / 114 meshes differ from batch by batch; ncinit_eq: 20,000 inits, 0 differ; nntest and sdtest pass.
 ## hw-sys (2026-12-22): system layer (threads, semaphores, INTC, SIF, CRI, sound driver, timers, VBlank / AICA interrupts)
 Before = 5d1644476, after = dd656766d, both PROF=1 NOSTATS=1, one run each on the cache simulator (docs/SH4_PERF.md): "console" = issue + cache + bus stalls of its model, not a console measurement; "emulator" = issue only. us per game update; windows Dragon Road 20 updates from bench:run_start + 300 fields (37.5 ms/update, a light part of the stage), night 0x3C and tutorial 60 updates (about 41 ms). Idle work (dc_cold_prealloc in idle_cb, about 1.4 ms) and prof_isr are waiting / profiler and left out.
 | item | Dragon Road console (emulator) | night console | tutorial console |

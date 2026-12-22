@@ -150,6 +150,25 @@ extern dc_vu1n_sph_key_t dc_vu1n_sph_key;
 void dc_vu1n_sph_set(const float L[3][4], const float *grid);
 struct dc_nnmesh_pk;
 int dc_vu1n_sph_out(const uint32_t *tag, const struct dc_nnmesh_pk *t, float lo, float hi);
+/* Runs of batches of one native mesh packet (dc_vu1_native2.c dc_vu1n_nc_run), the per-batch questions asked per run:
+ *   dc_vu1n_run_room(tag)     entries free over the pool's unused chunks when packets with this tag join the open strip batch
+ *                             fused (TA path on, no fan, the VU's FPSCR, the converter vu1n_ta_iv_s; k->d the next entry, one free there), else 0;
+ *   dc_vu1n_sph_run(tag, uses) dc_vu1n_sph_out's planes for the rows set, 5 floats each (a b c -n d: a x + b y + c z - n R
+ *                             + d > 0 = the sphere beyond that edge, grid units), counted as `uses` batches; NULL: no window.
+ *                             A fifth one is the caller's (dc_vu1n_sph_set keeps it);
+ *   dc_vu1n_sph_sure          the answer for a sphere beyond an edge (asked of the state as it is now; the planes may be
+ *                             other ones afterwards: ask dc_vu1n_sph_run again) */
+uint32_t dc_vu1n_run_room(const uint32_t *tag);
+int dc_vu1n_run_open(const uint32_t *tag, int st);   /* no strip batch open, gs_pvr_vu_state(tag) = st: gs_pvr_vu_open for the
+                                 * assembly converter's constants (k: dc_vu1n_fb_k, a new dc_vu1n_fb_gen); 0 = not; the
+                                 * batch is the kernel's until it sets dc_vu1_ta_sopen (its first packet joined) */
+float *dc_vu1n_sph_run(const uint32_t *tag, uint32_t uses);
+int dc_vu1n_sph_sure(const uint32_t *tag, const struct dc_nnmesh_pk *t);
+/* the run: up to nt batches from entry t, the streams at *pp (advanced), 6acba9e3's formats; top: TOP of the first batch and
+ * of the second (they alternate).  No strip batch open: the run opens one at the first batch it draws.  Returns the batches done (0: none, nothing changed): the TA pool, TPC, the lazy tail and
+ * the counters as the handler leaves them batch by batch, TOPS the last one's; VU memory: the last batch's header, tags and
+ * last GIF vertex only (no input: nothing reads it, as for a dropped batch) */
+uint32_t dc_vu1n_nc_run(dc_vu1_t *v, const struct dc_nnmesh_pk *t, uint32_t nt, const float *grid, const uint32_t **pp, const uint32_t top[2]);
 /* dc_vu1n_ta_drop: the packet with this tag (NLOOP n, at TOP+112) is not drawn, as a culled one: r2 = the records of
  * its last two vertices (the open strip batch's history and gs_pvr's GS registers); the direct TA path on */
 void dc_vu1n_ta_drop(const uint32_t *tag, const uint32_t *r2, uint32_t n);
@@ -159,19 +178,12 @@ static inline void dc_vu1_iv_gif(dc_vq_t *g, const uint32_t *e, const uint32_t l
     g[1].u[0] = c & 255; g[1].u[1] = (c >> 8) & 255; g[1].u[2] = (c >> 16) & 255; g[1].u[3] = c >> 24;
     g[2].u[0] = e[DC_IV_X]; g[2].u[1] = e[DC_IV_Y]; g[2].u[2] = e[DC_IV_Z]; g[2].u[3] = e[DC_IV_F];
 }
-/* Fused kernels (dc_vu1_native2.c nc_fuse, dc_sd_sh4.c dc_sd_ncf_*; dc_vu1_ta.h "Fused strip packets"): see
- * dc_vu1_native.c */
-uint32_t *dc_vu1n_fuse_begin(const uint32_t *tag);
-extern dc_vu1_ta_t *const dc_vu1n_fuse_kp;
-extern uint32_t dc_vu1n_fb_gen;      /* unchanged = the batch's k (dc_vu1n_fuse_kp) has the same conversion constants */
-/* dc_vu1n_fuse_begin's usual answer without the call (dc_vu1_native.c's state): the batch's k (dc_vu1n_fb_k) ->d when
- * the strip batch is open with no fan, the batch's converter choice is cached ok (dc_vu1n_fb_fok for dc_vu1n_fb_fgen ==
- * dc_vu1n_fb_gen) and ta_fuse_d's cached room stands for this tag: dc_vu1n_fzc_miss(tag, k, n, gs_pvr_vu_fgen) 0
+/* The open strip batch for a run of batches (dc_vu1_native2.c dc_vu1n_nc_run, dc_sd_sh4.c dc_sd_ncr_*; dc_vu1_ta.h "Fused strip packets") */
+extern uint32_t dc_vu1n_fb_gen;      /* unchanged = the batch's k (dc_vu1n_fb_k) has the same conversion constants */
+/* ta_fuse_d's cached room stands for this tag: dc_vu1n_fzc_miss(tag, k, n, gs_pvr_vu_fgen) 0
  * (gs_pvr_vu_fgen and the tag's words as at the last fuse that answered an entry pointer, and either room for 2 n + 16
  * entries in the chunk, not above that fuse's room, or dc_vu1_ta.h's room rule: 2 n + 16 within that fuse's
- * gs_pvr_vu_froom and n entries left in the chunk; the caller needs at most n).  The caller tests dc_vu1_ta_on and
- * dc_vu1_fp_same; anything else: dc_vu1n_fuse_begin */
-uint32_t *dc_vu1n_fuse_begin_slow(const uint32_t *tag);   /* dc_vu1n_fuse_begin without its quick test (its miss) */
+ * gs_pvr_vu_froom and n entries left in the chunk; the caller needs at most n) */
 /* a weak object's address, or alt's when the object is not linked, without a branch: a read through it never touches
  * address 0 (a TLB miss in the game, whose MMU is on) */
 static inline uintptr_t dc_weak_or(uintptr_t a, const uintptr_t alt) {
@@ -180,7 +192,6 @@ static inline uintptr_t dc_weak_or(uintptr_t a, const uintptr_t alt) {
 }
 typedef struct { uint32_t gen, t0, t1, t2, t3, room, froom; } dc_vu1n_fzc_t;
 extern dc_vu1n_fzc_t dc_vu1n_fzc;
-extern uint32_t dc_vu1n_fb_fgen, dc_vu1n_fb_fok;
 extern dc_vu1_ta_t dc_vu1n_fb_k;
 static inline uint32_t dc_vu1n_fzc_miss(const uint32_t *tag, const dc_vu1_ta_t *k, const uint32_t n, const uint32_t fgen) {
     const uint32_t room = dc_vu1_ta_fuse_room_n(n), c = (uint32_t)(k->dend - k->d);   /* c: the chunk's rest in words */
@@ -192,8 +203,6 @@ static inline uint32_t dc_vu1n_fzc_miss(const uint32_t *tag, const dc_vu1_ta_t *
     return x;
 }
 struct dc_sd_batch;
-int dc_vu1n_sd_ncf(dc_vu1_t *v, const struct dc_sd_batch *b);   /* dc_vu1_native2.c: a 6acba9e3 batch fused; -1 = taken (counted in dc_sd_stats), else dc_sd.c dc_sd_ncf_decline's answer */
-int dc_vu1n_fuse_finish(dc_vu1_ta_t *k, uint32_t *d, const uint32_t *tag, uint32_t n);
 void dc_vu1n_sd_done(int fl, uint32_t offc0, int lib);
 uint32_t dc_vu1n_sd_offc(void);
 int dc_vu1n_sd_drop(dc_vu1_t *v, uint32_t top, uint32_t n);
@@ -233,31 +242,12 @@ static inline int dc_vu1_fp_same(void) {   /* 1: the caller's FPSCR is the VU mo
 void dc_vu1_prof_report(void);
 void dc_vu1_prof_direct(uint32_t n);
 #endif
-/* dc_vu1n_fuse_finish's body (dc_vu1_native.c's state; the fused glue of dc_vu1_native2.c inlines it):
- * gs_pvr_vu_fuse_done (0: not joined, nothing kept), the back-face census (stats builds: bf_join's running sums), the
- * packet joined at d, its last vertex's GIF words (tag + 4 + 12 (n - 1)) kept for the batch's end (fb_keep) */
+/* the open batch's back-face census (stats builds: bf_join's running sums) and its last vertex's GIF words, kept for
+ * the batch's end (fb_keep) */
 typedef struct { uint32_t prog, np, tri, adc; } dc_vu1n_bfp_t;
 extern dc_vu1n_bfp_t dc_vu1n_bfp;
 void dc_vu1n_bf_flush(void);
 extern uint32_t dc_vu1n_fb_last[12];
 extern const uint32_t *dc_vu1n_fb_g;
 extern uint32_t dc_vu1n_fb_n;
-static inline int dc_vu1n_fuse_end(dc_vu1_ta_t *k, uint32_t *d, const uint32_t *tag, const uint32_t n) {
-    if (!gs_pvr_vu_fuse_done(k, n)) return 0;
-#ifndef DC_NOSTATS
-    if (__builtin_expect(dc_vu1n_bfp.prog != dc_vu1_cur_prog, 0)) dc_vu1n_bf_flush();
-    dc_vu1n_bfp.np++; dc_vu1n_bfp.tri += n - 2;
-#endif
-    k->d = d + 8 * n; k->last = d + 8 * (n - 1); k->pre = 3; k->nput += n; k->ntri += n - 2;
-    const uint32_t *const w = tag + 4 + 12 * (n - 1);
-    for (int i = 0; i < 12; i += 4) {
-        const uint32_t a = w[i], b = w[i + 1], c = w[i + 2], e = w[i + 3];
-        dc_vu1n_fb_last[i] = a; dc_vu1n_fb_last[i + 1] = b; dc_vu1n_fb_last[i + 2] = c; dc_vu1n_fb_last[i + 3] = e;
-    }
-    dc_vu1n_fb_g = dc_vu1n_fb_last; dc_vu1n_fb_n = 1;
-#if defined(DC_VU1_PROF) && defined(DC_VU_SH4)
-    dc_vu1_prof_direct(n);
-#endif
-    return 1;
-}
 #endif

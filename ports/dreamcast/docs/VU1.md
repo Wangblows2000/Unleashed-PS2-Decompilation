@@ -1451,6 +1451,9 @@ nor dual issue.
   path (not the game's for these programs) 3592 -> 3709 / 6176 -> 6263. In-game DR: not measured (Deck link down).
 
 ### Fused no-clip kernel (2026-12-20, ws-render; exact, SH-4 only)
+- Removed 2026-12-22 (hw-direct): the runs of batches below took over all its batches. dc_vu1n_sd_ncf, dc_sd_ncf_PI / PI0 and
+  dc_vu1n_fuse_begin / _slow / _finish / _end no longer exist; the entries about them further down are history. A single
+  6acba9e3 batch goes through sd_nc.
 - 6acba9e3 batches in the stream-direct path (dc_vu1_native2.c `nc_fuse`, sd_sh4.s `SD_NCF` -> `dc_sd_ncf_PI`): one
   assembly loop per batch reads the three VIF streams, writes the input to VU memory (as before), runs nc_batch's VU
   operations and vu1n_ta_iv_s's TA conversion in their order, and stores the TA entry at the pointer `gs_pvr_vu_fuse`
@@ -2016,6 +2019,23 @@ dc_nnmesh.c, draw-leaf wraps, 70 KiB of tables, signature, eviction, free hooks)
 - What the registry measured (flycast): b196p 11.4 ms/frame of parsing and registering in DR, ~1.0 ms/frame since rn1 / rn3
   (parse once per packet, 0 in the steady state); dc_sd_table itself 3.4-4.0 ms/frame, ~1.9 us per batch, stays and
   falls with the batch count only.
+
+### Runs of batches of a native packet (2026-12-22, hw-direct; exact, SH-4 only)
+- dc_nnmesh_run gives the rest of a packet to dc_vu1_native2.c dc_vu1n_nc_run when TPC's program is 6acba9e3 (dc_vu1.c
+  sd_rn) and the VIF / FPSCR / tail state is the usual one.  It asks what every batch asked (formats, cached constants,
+  FPSCR, window, room) once, tests each sphere against five planes with FIPR (four window edges, "certainly not tiny"),
+  opens the TA strip batch itself (gs_pvr_vu_state / open / cancel), and writes registers, tags and the last GIF vertex for
+  the last batch only.  A batch it cannot take stops it before that batch; the handler runs that one, the next asks again.
+- The kernels are dc_sd_ncr_PI / PI0 (sd_sh4.s SD_NCR). The fused join path of single batches (dc_sd_ncf_*, its glue) is gone, the
+  init of the no-clip programs is table loops: -7 KB against the first version.
+- Tests: tests/vu1/sd.mk sdviewrun_<native corpus> (runs against single batches), tests/vu1/ncinit_eq.c.
+- Measured, not kept: the same runner for c7a466da (exact: 0 of 285 / 114 meshes differ on six corpora; harness 2132 -> 1903
+  ns/vertex, but in Dragon Road its group went 2.90 -> 3.67 ms per update: many batches cross the near plane, which ends the
+  run, sets the next one up again and runs the vertex pass twice).  Compact records for the lit no-clip programs
+  (db955cfa, fa46111f): ta_run's time moved to ta_iv_run / ta_iv_fuse, net 0, +2 KB.  ta_run's re-scan is
+  mostly the near-plane fans (lib_emit) and the silhouettes, not those kernels.  Constant loads whose UNPACK is in the DMA
+  tag (0x536980) done from tag1_slow without staging, and mpg comparing a program's words once per transfer
+  (dc_dma_chain_serial): exact (walkeq), VIF + DMA walk + MPG 5.43 -> 4.97 ms, ms per update not lower.
 
 ### Kernel pairing and vertex pipelining (2026-12-20, ws-kern; exact)
 - Flycast's cycle model (core/hw/sh4/sh4_cycles.cpp) is the SH-4's dual issue without latencies: an instruction is free
