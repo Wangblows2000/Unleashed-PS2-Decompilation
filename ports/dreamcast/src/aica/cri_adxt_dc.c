@@ -93,6 +93,8 @@ enum { PH_NONE, PH_OPEN, PH_READY, PH_PLAY };
 #else
 #define RCACHE    (32 * 1024)          /* disc read granularity (bytes): 16 sectors, 2.7 .. 4 blocks of 2-3 ch */
 #endif
+#define RCACHE_BGM (64 * 1024)         /* stage music (AIXP, one at a time, reads for the whole stage): half the drive commands;
+                                        * RCACHE when the heap has no 64 KiB block */
 #define AST_PREP  3                    /* blocks in sound RAM before PLAYING (0.77 s at 32 kHz); a start kept paused
                                           * (ADXPlayer: Pause(1), Start, wait ready, Pause(0)) tops up to the whole ring */
 #define POLL_MS   20
@@ -108,7 +110,7 @@ typedef struct {
     /* worker (p/f/ph also read under g_mx by the game threads) */
     uint32_t wgen; int ph;
     ADXF f; aica_ast_t *p;
-    uint8_t *cache; uint32_t c_off, c_len;
+    uint8_t *cache; uint32_t c_off, c_len, c_max;
     int vol, trvol[AST_MAXCH], pause, mono, loop;   /* last applied */
     uint64_t go_ms;                    /* key-on time, logged outside g_mx */
 } slot_t;
@@ -128,7 +130,7 @@ static slot_t *find(U h) { for (int i = 0; i < NSLOT; i++) if (g_slot[i].h == h)
 static int peek(U h) { if (!h) return 0; for (int i = 0; i < NSLOT; i++) if (g_slot[i].h == h) return 1; return 0; }
 
 /* ---------------- worker ---------------- */
-static int rd_adxf(void *ctx, uint32_t off, void *dst, uint32_t n) {   /* AST reads through a 32 KiB sector cache */
+static int rd_adxf(void *ctx, uint32_t off, void *dst, uint32_t n) {   /* AST reads through a sector cache of c_max bytes */
     slot_t *s = ctx;
     uint8_t *d = dst;
     uint32_t done = 0;
@@ -143,7 +145,7 @@ static int rd_adxf(void *ctx, uint32_t off, void *dst, uint32_t n) {   /* AST re
         }
         int32_t sct = (int32_t)(o / ADXF_SCT_SIZE);
         if (ADXF_Seek(s->f, sct, ADXF_SEEK_SET) != sct) break;
-        int32_t r = ADXF_DcReadSync(s->f, RCACHE / ADXF_SCT_SIZE, s->cache);
+        int32_t r = ADXF_DcReadSync(s->f, (int32_t)(s->c_max / ADXF_SCT_SIZE), s->cache);
         if (r <= 0) break;
         s->c_off = (uint32_t)sct * ADXF_SCT_SIZE; s->c_len = (uint32_t)r * ADXF_SCT_SIZE;
     }
@@ -191,7 +193,9 @@ static void open_stream(slot_t *s, uint32_t g) {       /* g_mx not held; s->f is
     char magic[4] = { 0 };
     aica_ast_t *p = NULL;
     int miss = 0;
-    s->cache = memalign(32, RCACHE); s->c_len = 0;
+    s->c_max = s->kind == K_AIXP ? RCACHE_BGM : RCACHE; s->c_len = 0;
+    s->cache = memalign(32, s->c_max);
+    if (!s->cache && s->c_max > RCACHE) s->cache = memalign(32, s->c_max = RCACHE);
     if (!s->cache || rd_adxf(s, 0, magic, 4) != 4 || memcmp(magic, "AST1", 4)) miss = 1;
     else if ((p = aica_ast_open(rd_adxf, s))) {
         mutex_lock(&g_mx);

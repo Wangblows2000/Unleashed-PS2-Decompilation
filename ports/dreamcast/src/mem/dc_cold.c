@@ -6,6 +6,7 @@
 #include "../platform/dc_disc.h"
 #include "../platform/dc_hwwatch.h"
 #include "dc_lzp.h"
+#include "dc_vramrd.h"   /* VRAM -> RAM in cache-line bursts */
 #include "dc_pvrmem.h"   /* VRAM: L2 blocks from the top (DC_PVRMEM_TOP) */
 #include "../platform/dc_overlay.h"   /* window VA / L2 keys of overlay pages (play_hot) */
 #include <malloc.h>
@@ -76,9 +77,9 @@ static int cold_read(uint32_t pg, void *buf) {
  *    not regrow into the VRAM the textures need again the next frame (ws-page night 0x42, p5n42: 1225 grown / 1217
  *    released in one window, the slots at 0, 185 of 235 disc page-ins re-reads). The movie player takes any slot
  *    (dc_cold_l2_release, src/movie/dc_movie.c).
- * A page-in of a page held in L2 is a VRAM -> frame copy: no disc access. VRAM is accessed with fmov.d only (one
- * 64-bit bus access per 8 bytes in the 64-bit area; no store queues, so no interplay with TA submission), interrupts
- * masked per 256-byte block while FPSCR.SZ = 1. Slot bookkeeping is done with interrupts masked (page-ins come from
+ * A page-in of a page held in L2 is a VRAM -> frame copy: no disc access. VRAM is written with fmov.d only (one
+ * 64-bit bus access per 8 bytes in the 64-bit area; no store queues, so no interplay with TA submission) and read in
+ * cache-line bursts (dc_vramrd.h), interrupts masked per 256-byte block while FPSCR.SZ = 1. Slot bookkeeping is done with interrupts masked (page-ins come from
  * several threads, the release from the texture backend); a slot being copied is busy and is neither reused nor
  * freed. */
 #define L2_HEAD  22u                         /* pinned head pages: the gameplay tiers, menu loops and stage loads (i15: 21, the
@@ -92,7 +93,9 @@ static int cold_read(uint32_t pg, void *buf) {
 #define L2_BLK   (DC_VM_FRAME + 64u)         /* VRAM taken per victim slot, with the pvr_mem chunk overhead */
 static uint8_t *l2s[L2_MAX];                 /* slot -> VRAM (NULL = no block); [0, l2_head) = head block */
 static uint32_t l2_head, l2_nv;              /* head slots filled, victim slots held */
-static uint8_t l2_of[512];                   /* page -> slot + 1 (0 = not in L2); .cold <= 512 pages (seen[]) */
+#define FK_BASE  512u                        /* L2 keys: .cold pages, overlay pages (DC_OVL_L2KEY), then file pages (dc_cold_file_*) */
+#define FK_N     96u                         /* file pages known at a time (more than the victim slots: a key without a slot is reusable) */
+static uint8_t l2_of[FK_BASE + FK_N];        /* key -> slot + 1 (0 = not in L2); .cold <= 512 pages (seen[]) */
 static uint16_t l2_page[L2_MAX];             /* slot -> page (0xFFFF = empty) */
 static uint32_t l2_use[L2_MAX], l2_clock;    /* victim LRU stamps */
 static uint32_t l2_fl[L2_MAX], l2_flip;     /* last use of a victim slot (filed or copied into a frame), in flips */
@@ -119,8 +122,8 @@ static uint64_t l2_hit_ns, l2_vict_ns;
  * A cycle of W pages through F frames and C slots then keeps hitting the C slots instead of none (tests/mem/l2sim.py:
  * W 50, F 17, C 24: 72% L2 hits, LRU 0%; W 40: 99%, LRU 50%). */
 static uint32_t l2_fc;                       /* fault clock: page-ins (.cold + overlays) */
-static uint16_t l2_last[512];                /* low 16 bits of the fault clock at the page's last page-in (0 = none) */
-static uint16_t l2_per[512];                 /* page-ins between its last two page-ins (0 = unknown) */
+static uint16_t l2_last[FK_BASE + FK_N];                /* low 16 bits of the fault clock at the page's last page-in (0 = none) */
+static uint16_t l2_per[FK_BASE + FK_N];                 /* page-ins between its last two page-ins (0 = unknown) */
 static uint32_t l2_refused;                  /* evictions not filed: the slots hold pages due sooner */
 static void l2_note(uint32_t pg) {           /* a page-in of pg (fills are serialised: pager) */
     uint32_t c = ++l2_fc;
@@ -128,9 +131,11 @@ static void l2_note(uint32_t pg) {           /* a page-in of pg (fills are seria
     if (l2_last[pg]) { uint32_t d = (uint16_t)(c - l2_last[pg]); l2_per[pg] = (uint16_t)(d ? d : 0xFFFFu); }
     l2_last[pg] = (uint16_t)c ? (uint16_t)c : 1u;
 }
-static uint32_t l2_due(uint32_t pg) {        /* page-ins until pg's expected next page-in; ~0 = unknown or overdue */
+static uint32_t warm_pg, warm_n;             /* .cold pages of the warm tier (play_watch: warm_load) */
+static uint32_t l2_due(uint32_t pg) {        /* page-ins until pg's expected next page-in; ~0 = unknown or overdue (a warm page:
+                                              * late, but before any page nothing is known about) */
     uint32_t per = l2_per[pg], age = (uint16_t)(l2_fc - l2_last[pg]);   /* 16 bits: ~30 min of page-ins at night rates */
-    if (!per || per == 0xFFFFu || age > per + per / 2 + 8) return ~0u;
+    if (!per || per == 0xFFFFu || age > per + per / 2 + 8) return pg - warm_pg < warm_n ? 0x7FFFu : ~0u;
     return per > age ? per - age : 0;
 }
 /* Stage play page-ins per page, every source (pinning copies, L2 head and victim hits, disc), since "cold: play start":
@@ -169,12 +174,13 @@ static void pl_flush(void) {   /* reporter thread */
     if (k > 8) printf("%s\n", line);
 }
 static uint8_t play_pi[512];
-static uint8_t play_win[512];                /* the same, since play_hot last looked (4 s) */
+static uint16_t play_win[512];               /* the same in every mode, since play_hot last looked (2 s) */
 static volatile uint32_t play_on;
+int dc_cold_in_play(void) { return (int)play_on; }
 static void play_count(uint32_t pg) {
-    if (!play_on || pg >= sizeof play_pi) return;
-    if (play_pi[pg] < 255) play_pi[pg]++;
-    if (play_win[pg] < 255) play_win[pg]++;
+    if (pg >= sizeof play_pi) return;
+    if (play_on && play_pi[pg] < 255) play_pi[pg]++;
+    if (play_win[pg] < 65535) play_win[pg]++;
 }
 static void play_pages(void) {
     char line[176];
@@ -191,9 +197,7 @@ static void play_pages(void) {
 
 /* Page copies VRAM <-> frame, 64 KiB, both 32-aligned, in 256-byte blocks with interrupts masked (FPSCR.SZ = 1 inside).
  * Per 32-byte line four 64-bit loads, then the four stores descending with pre-decrement (no pointer add between stores).
- * Frame -> VRAM (vram_put): VRAM is uncached, plain stores. VRAM -> P1 frame (l2_copy_sum, L2 hits): movca.l first
- * allocates the destination line in the operand cache without reading RAM (the four stores then overwrite all 32
- * bytes, the dummy longword included), so no RAM line fetch per line; frame_publish writes the frame back. */
+ * Frame -> VRAM (vram_put): VRAM is uncached, plain stores. VRAM -> P1 frame (l2_copy_sum, L2 hits): dc_vramrd.h. */
 _Static_assert(DC_VM_FRAME % 256 == 0, "L2 page copies: whole 256-byte blocks");
 static uint32_t l2_sum[L2_MAX];               /* checksum of each slot's page as written (verified on every read back) */
 static uint32_t l2_bad_r, pg_bad, *pg_sum, pg_nsum;   /* pg_sum: COLDSUM.BIN, expected sum per page */
@@ -213,32 +217,15 @@ static void l2_write(uint32_t s, uint32_t pg, const void *src) {
  * b = rotl(b, 3) ^ w[2i+1], a ^ b * 2654435761). The sum is taken per 256-byte block right after that block's copy:
  * movca.l has just allocated the block's 8 lines in the operand cache, so the hash reads the cache, not a second pass
  * over the 64 KiB frame in RAM after the copy (2,048 line fills per hit on hardware; the emulator models no cache).
- * VRAM accesses unchanged (64-bit, uncached P2, 256 bytes per IRQ-masked block). */
+ * VRAM read: 32-byte cache-line bursts through P1 (src/mem/dc_vramrd.h), 2,048 bus transactions per page, not the
+ * 8,192 single 64-bit reads through P2. */
 static uint32_t l2_copy_sum(void *dst, const void *src) {
     uint8_t *d = dst; const uint8_t *s = src;
     uint32_t a = 0, b = 0;
-    for (uint32_t n = DC_VM_FRAME / 256; n; n--) {
+    for (uint32_t n = DC_VM_FRAME / 256; n; n--, d += 256, s += 256) {
         const uint32_t *w = (const uint32_t *)d;
-        uint32_t k = 256 / 32;
         int old = irq_disable();
-        __asm__ volatile(
-            "fschg\n"
-            "1:\n\t"
-            "fmov.d @%1+,dr0\n\t"
-            "fmov.d @%1+,dr2\n\t"
-            "fmov.d @%1+,dr4\n\t"
-            "fmov.d @%1+,dr6\n\t"
-            "movca.l r0,@%0\n\t"
-            "add #32,%0\n\t"
-            "fmov.d dr6,@-%0\n\t"
-            "fmov.d dr4,@-%0\n\t"
-            "fmov.d dr2,@-%0\n\t"
-            "fmov.d dr0,@-%0\n\t"
-            "dt %2\n\t"
-            "bf/s 1b\n\t"
-            "add #32,%0\n\t"
-            "fschg\n"
-            : "+r"(d), "+r"(s), "+r"(k) :: "r0", "fr0", "fr1", "fr2", "fr3", "fr4", "fr5", "fr6", "fr7", "memory", "t");
+        dc_vram_rd_lines(d, s, 256 / 32);
         irq_restore(old);
 #pragma GCC unroll 8
         for (uint32_t i = 0; i < 256 / 8; i++) { uint32_t x = w[2 * i], y = w[2 * i + 1]; a = (a << 1 | a >> 31) + x; b = (b << 3 | b >> 29) ^ y; }
@@ -323,6 +310,7 @@ static void l2_reclaim(int pinned) {          /* pinned: lend_pg pages are still
     }
     if (n) printf("cold: l2 took back %u head slots from zram (%u still lent)%s\n", n, (unsigned)__builtin_popcount(l2_lent), pinned ? "" : " (refiled on eviction)");
 }
+static int l2_file(uint32_t pg, const void *src);
 /* the frame dst is about to be refilled: its page (clean code) goes to a victim slot unless L2 has it */
 static void l2_victim(void *dst) {
     if (!ftag) return;
@@ -331,8 +319,13 @@ static void l2_victim(void *dst) {
     uint32_t pg = ftag[k];
     ftag[k] = 0xFFFF;
     if (pg == 0xFFFF || pg >= sizeof l2_of) return;
+    l2_file(pg, dst);
+}
+/* page `pg` (its bytes at src) into an L2 slot unless L2 has it or every slot's page is due sooner: 1 = in L2 now */
+static int l2_file(uint32_t pg, const void *src) {
     int old = irq_disable();
     uint32_t s = ~0u, far = 0;
+    if (l2_of[pg]) { irq_restore(old); return 1; }
     if (!l2_of[pg] && pg < l2_head && l2_page[pg] == 0xFFFF && !l2_busy[pg] && !(l2_lent >> pg & 1u)) s = pg;   /* a head page
                                                          * back to its own slot (taken back from zram empty: l2_reclaim) */
     else if (!l2_of[pg]) {
@@ -344,16 +337,17 @@ static void l2_victim(void *dst) {
         }
         if (s != ~0u && l2_page[s] != 0xFFFF && far != ~0u && l2_due(pg) >= far) { s = ~0u; l2_refused++; }   /* not sooner */
     }
-    if (s == ~0u) { irq_restore(old); return; }
+    if (s == ~0u) { irq_restore(old); return 0; }
     if (l2_page[s] != 0xFFFF) l2_of[l2_page[s]] = 0;
     l2_page[s] = 0xFFFF; l2_busy[s]++;
     irq_restore(old);
     uint64_t t0 = DC_STAT_NS();
-    l2_write(s, pg, dst);
+    l2_write(s, pg, src);
     old = irq_disable();
     l2_page[s] = (uint16_t)pg; l2_of[pg] = (uint8_t)(s + 1); l2_use[s] = ++l2_clock; l2_fl[s] = l2_flip; l2_busy[s]--;
     irq_restore(old);
     l2_victims++; l2_vict_ns += DC_STAT_NS() - t0;
+    return 1;
 }
 /* L2 hit: copy page pg from its slot into dst (0), or -1 when L2 does not hold it */
 static int l2_get(uint32_t pg, void *dst) {
@@ -395,6 +389,51 @@ int dc_cold_frame_get(void *dst, uint32_t key) {
 }
 void dc_cold_frame_put(void *dst, uint32_t key) {
     if (ftag && key >= (cold_hi - cold_lo) / DC_VM_FRAME && key < sizeof l2_of) { ftag[((uint8_t *)dst - fpool) / DC_VM_FRAME] = (uint16_t)key; }
+}
+/* ---- Dropped file pages in L2 (hw-page 2026-12-22; docs/GDROM.md "Stage play without the disc") ----
+ * dc_vmem.c drops an ANON page whose bytes are still those of the disc file it was read from; its next touch re-read the
+ * AFS entry's 64 KiB segment on the faulting thread (Dragon Road play: 1.5-2 drive commands/s, ~170 ms each with the seek,
+ * 519 ms worst). The bytes are a function of (entry sector, offset in the entry) alone and the disc never changes, so a
+ * copy in a victim slot is right for as long as it is held, whatever happens to the page: no invalidation. Same slots,
+ * admission (l2_due), release order and per-read checksum as code pages.
+ * put: at the drop (any context, interrupts may be off) and after a re-read from the disc; get: before the disc.
+ * A key's identity changes only while no slot holds it and no copy of it is running (fk_busy). */
+static struct { uint32_t sa, eo; } fkey[FK_N];
+static uint8_t fk_busy[FK_N];
+static uint32_t fk_hand, fk_hits, fk_miss, fk_puts, fk_ref;
+static uint32_t fk_find(uint32_t sa, uint32_t eo) {      /* key index or FK_N; IRQs off */
+    uint32_t k = 0;
+    while (k < FK_N && !(fkey[k].sa == sa && fkey[k].eo == eo)) k++;
+    return k;
+}
+int dc_cold_file_get(uint32_t sa, uint32_t eo, void *dst) {
+    if (!l2s[0] || !sa) return -1;
+    int old = irq_disable();
+    uint32_t k = fk_find(sa, eo), rc = 1;
+    if (k < FK_N) fk_busy[k]++;
+    irq_restore(old);
+    if (k < FK_N) {
+        l2_note(FK_BASE + k);
+        rc = l2_get(FK_BASE + k, dst) != 0;
+        old = irq_disable(); fk_busy[k]--; irq_restore(old);
+    }
+    if (rc) fk_miss++; else fk_hits++;
+    return rc ? -1 : 0;
+}
+void dc_cold_file_put(uint32_t sa, uint32_t eo, const void *src) {
+    if (!l2s[0] || !sa) return;
+    int old = irq_disable();
+    uint32_t k = fk_find(sa, eo);
+    for (uint32_t n = 0; k == FK_N && n < FK_N; n++) {   /* a key no slot holds, oldest first (<= L2_MAX - L2_HEAD are held) */
+        uint32_t c = fk_hand; fk_hand = fk_hand + 1 == FK_N ? 0 : fk_hand + 1;
+        if (l2_of[FK_BASE + c] || fk_busy[c]) continue;
+        k = c; fkey[k].sa = sa; fkey[k].eo = eo; l2_last[FK_BASE + k] = l2_per[FK_BASE + k] = 0;
+    }
+    if (k == FK_N || fk_busy[k]) { irq_restore(old); return; }   /* busy: the interrupted thread is copying this page */
+    fk_busy[k]++;
+    irq_restore(old);
+    if (l2_file(FK_BASE + k, src)) fk_puts++; else fk_ref++;
+    old = irq_disable(); fk_busy[k]--; irq_restore(old);
 }
 /* texture backend thread (owner of pvr_mem_*), once per flip: victim slots from the VRAM above L2_KEEP */
 /* Slots come from the top of VRAM (src/mem/dc_pvrmem.h: the tenants stack down from it, textures up from the bottom).
@@ -744,6 +783,7 @@ static uint32_t core_pinned, core_pages, core_night;
  *    kept about one ANON frame free; the code frames gained are the same number). */
 #define PH_MAX    12u
 #define PH_ROUND  3u
+#define PH_SCENE  24u        /* outside stages (scene_hot): pins at most (the pin limit, frames - DC_VM_PIN_SPARE, comes first) */
 #define PH_MIN    4u
 #define PH_UNLEND 6u
 /* reporter ticks (250 ms) of play after the stage list is pinned before its head slots are lent (l2_lend). Was 16 (4 s):
@@ -751,7 +791,7 @@ static uint32_t core_pinned, core_pages, core_night;
  * of ANON CPU in the first 2-4 s of play, near 0 from the window after the lend). A head page is pinned in a frame before
  * its slot is lent (lend_pg), so the slot's copy is unused from the pin on. */
 #define PH_LEND   1u
-static uint32_t ph_va[PH_MAX], ph_n, ph_gen[3], ph_swaps, ph_unlent, ph_noroom;
+static uint32_t ph_va[PH_SCENE], ph_n, ph_gen[3], ph_swaps, ph_unlent, ph_noroom;
 static uint32_t ph_idle(int lent) {                           /* a pinned head page to give up (lent: its slot is), 0 = none */
     if (ph_gen[0] == ph_gen[1]) return 0;                    /* no flush in the last 2 s: nothing known */
     for (unsigned skip = 0; skip < 64; skip++) {
@@ -780,11 +820,10 @@ static int ph_trade(uint32_t va) {                            /* at the pin limi
     if (dc_vm_pin(idle, 1, 1) && !lent) lend_pg |= 1u << pg;  /* va left meanwhile: as before (a slot taken back stays) */
     return 0;
 }
-static void play_hot(void) {
-    ph_gen[2] = ph_gen[1]; ph_gen[1] = ph_gen[0]; ph_gen[0] = dc_vm_tlb_gen();
-    for (uint32_t round = 0; round < PH_ROUND && ph_n < PH_MAX; round++) {
+static void hot_pins(uint32_t rounds, uint32_t max, int trade) {   /* the pages with the most page-ins of the window */
+    for (uint32_t round = 0; round < rounds && ph_n < max; round++) {
         uint32_t best = 0, bn = PH_MIN - 1;
-        for (uint32_t i = 0; i < sizeof play_win; i++) if (play_win[i] > bn) { bn = play_win[i]; best = i; }
+        for (uint32_t i = 0; i < sizeof play_win / sizeof *play_win; i++) if (play_win[i] > bn) { bn = play_win[i]; best = i; }
         if (bn < PH_MIN) break;
         play_win[best] = 0;
         uint32_t va;
@@ -795,12 +834,71 @@ static void play_hot(void) {
         } else continue;
         (void)*(volatile uint32_t *)(uintptr_t)va;           /* in (L2 or disc), then pin */
         int swap = 0;
-        if (!dc_vm_pin(va, 1, 1) && !(swap = ph_trade(va))) break;
+        if (!dc_vm_pin(va, 1, 1) && !(trade && (swap = ph_trade(va)))) break;
         ph_va[ph_n++] = va;
         printf("cold: play pin %lu (%lu page-ins in 2 s%s; swaps %lu, slots taken back %lu, noroom %lu)\n", (unsigned long)best, (unsigned long)bn,
                swap ? ", swap" : "", (unsigned long)ph_swaps, (unsigned long)ph_unlent, (unsigned long)ph_noroom);
     }
     memset(play_win, 0, sizeof play_win);
+}
+static void play_hot(void) {
+    ph_gen[2] = ph_gen[1]; ph_gen[1] = ph_gen[0]; ph_gen[0] = dc_vm_tlb_gen();
+    hot_pins(PH_ROUND, PH_MAX, 1);
+}
+/* Outside stages (talk scenes, hubs, menus) nothing was pinned: a scene whose per-frame code is a few pages larger than the
+ * frame pool made the clock evict every page just before its next use (Chip talk: 36 pages over 29 frames, 1,100 L2
+ * copies/s for the whole scene, every page every frame). The pages that cycle are pinned, most page-ins first, up to the
+ * pin limit: the frames that are left then cycle only the excess. The pins go with the mode (and never enter a stage
+ * load or stage play). */
+#define SCENE_MIN 100u                                        /* page-ins in 2 s: below it a scene is not cycling */
+static void scene_hot(uint32_t m) {
+    static uint32_t mode, tick, settle;
+    if (m != mode || m == MODE_ACTION) {
+        for (uint32_t k = 0; k < ph_n; k++) dc_vm_pin(ph_va[k], 1, 0);
+        ph_n = 0; tick = 0; settle = 0; mode = m;
+        memset(play_win, 0, sizeof play_win);
+        return;
+    }
+    if (++tick & 7) return;                                   /* 2 s */
+    uint32_t n = 0;
+    for (uint32_t i = 0; i < sizeof play_win / sizeof *play_win; i++) n += play_win[i];
+    /* another scene in the same mode: far more page-ins than right after the last pin, so the pins are the old scene's */
+    if (ph_n && settle && n > 2 * settle + SCENE_MIN) {
+        for (uint32_t k = 0; k < ph_n; k++) dc_vm_pin(ph_va[k], 1, 0);
+        ph_n = 0; settle = 0;
+        memset(play_win, 0, sizeof play_win);
+        return;
+    }
+    if (n < SCENE_MIN) { memset(play_win, 0, sizeof play_win); return; }
+    uint32_t was = ph_n;
+    hot_pins(PH_SCENE, PH_SCENE, 0);
+    if (ph_n != was) settle = 0; else if (!settle) settle = n;   /* no pin added in this window: its rate is the reference */
+}
+/* Warm tier ("#tier warm" of src/mem/cold_order.txt): every function outside the head tiers that any profiled run entered
+ * during stage play, a talk scene or a hub, placed together (6 pages), so its first uses do not each cost a seek (~170 ms
+ * on the faulting game thread). Read once per stage load / scene entry on this thread, in disc order: one seek, then
+ * consecutive sectors, while the loading screen is up. A page already in a frame or in L2 is skipped; its later evictions
+ * go to L2 (l2_due ranks a warm page before every page nothing is known about). For a stage also the gameplay VU1
+ * microcode pages, which the stage list touches at the play start. Never while a movie owns the drive (its modes are not
+ * in the list). */
+extern char __cold_tier_warm[] __asm__("__cold_tier_warm") __attribute__((weak));
+extern char __cold_tier_rare[] __asm__("__cold_tier_rare") __attribute__((weak));
+static int warm_touch(uint32_t pg) {                          /* 1 = read from the disc */
+    uint32_t va = cold_lo + pg * DC_VM_FRAME, n = pageins;
+    if (va >= cold_hi || l2_of[pg] || dc_vm_resident(va)) return 0;
+    (void)*(volatile uint32_t *)(uintptr_t)va;
+    return pageins != n;
+}
+static void warm_load(int stage) {
+    if (!__cold_tier_warm || !__cold_tier_rare) return;
+    unsigned n = 0;
+    uint64_t t0 = timer_ms_gettime64();
+    warm_pg = ((uint32_t)(uintptr_t)__cold_tier_warm - cold_lo) / DC_VM_FRAME;
+    warm_n = ((uint32_t)(uintptr_t)__cold_tier_rare - 1 - cold_lo) / DC_VM_FRAME - warm_pg + 1;
+    for (uint32_t k = 0; k < warm_n; k++) n += warm_touch(warm_pg + k);
+    if (stage && __cold_vu1_play && __cold_vu1_play_end)
+        for (uint32_t p = ((uint32_t)(uintptr_t)__cold_vu1_play - cold_lo) / DC_VM_FRAME; p <= ((uint32_t)(uintptr_t)__cold_vu1_play_end - 1 - cold_lo) / DC_VM_FRAME; p++) n += warm_touch(p);
+    if (n) printf("cold: warm tier: %u of %lu pages from the disc in %lu ms\n", n, (unsigned long)warm_n, (unsigned long)(timer_ms_gettime64() - t0));
 }
 static uint32_t game_word(uint32_t va, int *ok) {             /* a PS2 data-window word without backing a page */
     uint32_t m = 0;
@@ -825,6 +923,10 @@ static void play_watch(void) {
     uint32_t ms = 0, mp = m == MODE_ACTION ? game_word(MS_PTR_VA, &ok) : 0;
     if (mp && ok) ms = game_word(mp + 0x1C, &ok);
     if (m != MODE_ACTION || !ok || ms != MS_PLAY) {           /* not in gameplay: release the core */
+        static uint32_t warm_key;                             /* mode (+ stage load) the warm tier was loaded for */
+        uint32_t key = m == MODE_ACTION ? (ok && ms ? 0x100u : 0u) : m == 6 || m == 14 || m == 15 ? m : 0;   /* adventure, world, scenario */
+        int warm = key && key != warm_key && (other || m != MODE_ACTION);
+        warm_key = key;
         if (m && m != MODE_ACTION) other = 1;
         /* A pinned head page whose slot the compressed store still holds (lend_pg & l2_lent) stays pinned: its frame is
          * its only copy (lap4519dr: 11-14 of 12-18 lent slots still held at play end, 407 later disc page-ins of head
@@ -844,16 +946,19 @@ static void play_watch(void) {
         if (keep != held_pg && !core_pinned) printf("cold: l2 held pins %u (slots back: unpinned %u)\n", (unsigned)__builtin_popcount(keep),
                                                     (unsigned)__builtin_popcount(held_pg & ~keep));
         held_pg = keep;
-        for (uint32_t k = 0; k < ph_n; k++) dc_vm_pin(ph_va[k], 1, 0);   /* play_hot pins */
-        ph_n = 0;
+        if (active || core_pinned) { for (uint32_t k = 0; k < ph_n; k++) dc_vm_pin(ph_va[k], 1, 0); ph_n = 0; }   /* play_hot pins */
         if (active) { pl_flush(); play_pages(); printf("cold: play end (%u pinned head pages held: slots still lent)\n", (unsigned)__builtin_popcount(keep)); }   /* tests/mem/faultphase.py: stage play spans */
         core_pinned = 0; active = 0; play_on = 0; lend_pg = keep; lend_tick = 0;
+        scene_hot(m);
+        if (warm) warm_load(m == MODE_ACTION);
         return;
     }
     if (!other) return;
     if (!active) {                                            /* stage entry: the page list of this stage type */
         active = 1; next = 0; tries = 0; core_pages = 0;
-        memset(play_pi, 0, sizeof play_pi); memset(play_win, 0, sizeof play_win); ph_n = 0; play_on = 1;
+        memset(play_pi, 0, sizeof play_pi); memset(play_win, 0, sizeof play_win);
+        for (uint32_t k = 0; k < ph_n; k++) dc_vm_pin(ph_va[k], 1, 0);   /* a scene's pins (the mode changed within a tick) */
+        ph_n = 0; play_on = 1;
         ph_gen[0] = ph_gen[1] = ph_gen[2] = dc_vm_tlb_gen(); ph_unlent = 0;
         core_night = game_word(NIGHT_VA, &ok) == 1 && ok;
         pl_flush();
@@ -908,7 +1013,7 @@ static void *rate_reporter(void *a) {
         if (n != last || h != last_h) {
             last_h = h;
             uint32_t d = n - last, ms = (uint32_t)(t1 - t0);
-            printf("cold: rate %lu.%lu pi/s (%lu in %lu ms, total %lu, fill %lu ms, %lu us each) | l2 hits %lu (%lu us each) victims %lu (%lu us each, refused %lu) slots %lu+%lu (min %lu max %lu, grown %lu released %lu, idle %lu, dup %lu, span %lu, floor %lu, keep %lu KiB max %lu) core %lu/%lu pinned%s | sum bad l2 %lu disc %lu\n",
+            printf("cold: rate %lu.%lu pi/s (%lu in %lu ms, total %lu, fill %lu ms, %lu us each) | l2 hits %lu (%lu us each) victims %lu (%lu us each, refused %lu) slots %lu+%lu (min %lu max %lu, grown %lu released %lu, idle %lu, dup %lu, span %lu, floor %lu, keep %lu KiB max %lu) core %lu/%lu pinned%s | file pages: hit %lu miss %lu filed %lu refused %lu | sum bad l2 %lu disc %lu\n",
                    (unsigned long)(d * 1000 / ms), (unsigned long)(d * 10000 / ms % 10), (unsigned long)d, (unsigned long)ms,
                    (unsigned long)n, (unsigned long)(fill_ns / 1000000), (unsigned long)(n ? fill_ns / 1000 / n : 0), (unsigned long)l2_hits,
                    (unsigned long)(l2_hits ? l2_hit_ns / 1000 / l2_hits : 0), (unsigned long)l2_victims,
@@ -916,7 +1021,7 @@ static void *rate_reporter(void *a) {
                    (unsigned long)(l2_nv_min == ~0u ? 0 : l2_nv_min), (unsigned long)l2_nv_max, (unsigned long)l2_grown, (unsigned long)l2_released,
                    (unsigned long)l2_released_idle, (unsigned long)l2_released_dup, (unsigned long)l2_span, (unsigned long)l2_floor_hits,
                    (unsigned long)(l2_keep >> 10), (unsigned long)(l2_keep_max >> 10), (unsigned long)core_pinned, (unsigned long)core_pages, core_night ? " (night)" : "",
-                   (unsigned long)l2_bad_r, (unsigned long)pg_bad);
+                   (unsigned long)fk_hits, (unsigned long)fk_miss, (unsigned long)fk_puts, (unsigned long)fk_ref, (unsigned long)l2_bad_r, (unsigned long)pg_bad);
             l2_nv_min = l2_nv_max = l2_nv; l2_keep_max = l2_keep;
             last = n;
         }

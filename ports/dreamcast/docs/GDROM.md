@@ -343,3 +343,28 @@ A disc code page-in costs ~170 ms on the model and blocks the faulting (game) th
 pages outside the pinned cluster (~0.5/s in the tutorial), ADXF reads on handles opened at the load (DR 1.4/s, no new
 opens), the stage music stream (16-sector refills; every refill after another class's read is a seek), and in the first
 seconds of DR play ANON re-reads of dropped file pages (up to 1/s, max 519 ms each).
+
+## Cost of one L2 copy (hw-page 2026-12-22)
+From the Dreamcast/Dev.Box System Architecture document, not measured:
+- Path of a CPU read of texture memory: SH4 I/F -> root bus (50 MHz, 32 bit, 200 MB/s peak) -> PVR I/F -> VRAM (fig. 2-1).
+  64 KiB cannot take less than 0.33 ms.
+- Every bus transaction pays the MPX address cycle, 3 programmed waits before the first datum (WCR2.A1W), 1 idle cycle
+  (WCR1.A1IW) and the VRAM arbitration (not specified). Access units: 2 / 4 / 32 bytes (Table 2-1); the 64-bit area is
+  cache accessible, read and write (Table 2-3).
+- Old copy: 8,192 single 64-bit reads through P2, ~250-350 ns each = **2-2.9 ms** (estimate). New copy
+  (`src/mem/dc_vramrd.h`): 2,048 operand cache line fills through P1, ~400 ns each = **~0.8 ms** (estimate). Flycast models
+  neither, so an emulator run shows no difference.
+- Coherency: each line is dropped (`ocbi`, clean) right after its four loads with interrupts masked, so no cached VRAM line
+  outlives its read; VRAM is written through P2 and DMA only.
+- Not used: PVR-DMA channel 0 with SB_PDDIR = 1 (VRAM -> system memory) crosses the same root bus, has no KOS driver and
+  adds a DMA to arbitrate; ch2-DMA has no texture -> system direction; running code in place from VRAM needs wraparound
+  bursts, which the PVR I/F documentation does not promise.
+
+## Stage play without the disc (hw-page 2026-12-22)
+What still used the disc or the VRAM L2 in play, and what now happens:
+| traffic | cause | change |
+|---|---|---|
+| "afs" commands in play | no game ADXF read: ANON re-reads of dropped file pages (`file_refill`, 2-3 commands each) and arithmetic-delta passes (`ad_pass`, the file page again) | a dropped page goes to a VRAM L2 slot keyed (entry sector, offset); its return is a copy, hash-checked. In play no AD pass; a refused page stored to since its read goes to the raw VRAM tier |
+| code page first touches | functions entered in play, talk scenes or hubs but placed in `rare` or unlisted, spread over ~60 pages | `#tier warm` (after `load`): ~1,500 functions, 7-8 pages, read in one sequential pass per stage load / scene entry |
+| L2 copies in talk scenes | 36 pages a frame over 29 frames, nothing pinned outside stages (Chip talk: ~1,100 copies/s) | the pages that cycle are pinned, most page-ins first (`scene_hot`) |
+| stage music | 16 sectors a command | 32 sectors a command (`RCACHE_BGM`); the refill logic is unchanged |

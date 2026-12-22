@@ -1,4 +1,5 @@
 /* dc_zvram: PVR VRAM for the compressed ANON page store. See dc_zvram.h. */
+#include "dc_vramrd.h"
 #include "dc_zvram.h"
 #include <stdio.h>
 #ifdef DC_ZV_HOST       /* host test (tests/mem/zvram_rt.c): "VRAM" is plain memory, the 64-bit steps are C */
@@ -136,9 +137,9 @@ unsigned dc_zvram_grow(uint32_t vram_free) {
     return n;
 }
 
-/* 32-byte steps, 64-bit bus accesses (FPSCR.SZ = 1 inside; KOS runs handlers and threads with SZ = 0), at most 8 steps
- * (256 B) per interrupt-masked stretch. d and s 8-byte aligned. to_ram with d 32-byte aligned allocates the RAM line
- * with movca.l (no read of the line). */
+/* 32-byte steps (FPSCR.SZ = 1 inside; KOS runs handlers and threads with SZ = 0), at most 8 steps (256 B) per
+ * interrupt-masked stretch. d and s 8-byte aligned. to_ram with both 32-byte aligned (whole blocks, raw-tier pages):
+ * cache-line bursts (dc_vramrd.h); else single 64-bit bus accesses. */
 static void copy64(uint8_t *d, const uint8_t *s, uint32_t steps, int to_ram) {
     while (steps) {
         uint32_t k = steps < 8 ? steps : 8;
@@ -147,26 +148,9 @@ static void copy64(uint8_t *d, const uint8_t *s, uint32_t steps, int to_ram) {
 #ifdef DC_ZV_HOST
         memcpy(d, s, k * 32u); d += k * 32u; s += k * 32u; (void)to_ram;
 #else
-        if (to_ram && !((uintptr_t)d & 31))
-            __asm__ volatile(
-                "fschg\n"
-                "1:\n\t"
-                "fmov.d @%1+,dr0\n\t"
-                "fmov.d @%1+,dr2\n\t"
-                "fmov.d @%1+,dr4\n\t"
-                "fmov.d @%1+,dr6\n\t"
-                "movca.l r0,@%0\n\t"
-                "add #32,%0\n\t"
-                "fmov.d dr6,@-%0\n\t"
-                "fmov.d dr4,@-%0\n\t"
-                "fmov.d dr2,@-%0\n\t"
-                "fmov.d dr0,@-%0\n\t"
-                "dt %2\n\t"
-                "bf/s 1b\n\t"
-                "add #32,%0\n\t"
-                "fschg\n"
-                : "+r"(d), "+r"(s), "+r"(k) :: "r0", "fr0", "fr1", "fr2", "fr3", "fr4", "fr5", "fr6", "fr7", "memory", "t");
-        else {
+        if (to_ram && !(((uintptr_t)d | (uintptr_t)s) & 31)) {
+            dc_vram_rd_lines(d, s, k); d += k * 32u; s += k * 32u;
+        } else {
             d += 32;                                     /* the stores pre-decrement from the end of the step */
             __asm__ volatile(
                 "fschg\n"
