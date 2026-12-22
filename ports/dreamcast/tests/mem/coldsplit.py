@@ -19,7 +19,8 @@ usage: coldsplit.py OBJS_LIST HOT.txt OUT.ld [--ldscript KOS.xc] [--objdir DIR .
              Native functions (.text.<name>) come first in .text, then BEGIN.o, the listed resident game
              objects, the other resident game objects (objs.list order), END.o; everything else follows in link order.
              "bss:" names are .bss objects, placed first in .bss (operand cache); "FILE.o:NAME" is a static of that object.
-             Each listed item starts on a 32-byte line. A name that no longer exists places nothing.
+             Each listed item starts on a 32-byte line, "@HEX" = at that section offset unless the items before reach
+             past it; "+NAME" follows the item before it without alignment. A name that no longer exists places nothing.
   Resident besides HOT and --pinned: the objects defining the targets of HOT names that are link-script aliases
   (gamelink syms.ld next to OBJS_LIST), and the link's definition of each C++ runtime weak symbol (RESIDENT_WEAK).
   --pinned   never-paged set (tests/mem/pinned.py: interrupt handlers + code that may run with interrupts masked);
@@ -105,20 +106,24 @@ def text_order(src, order_f, gametext, resident, defs, q):
     for f in resident:
         for n, _ in defs.get(f, []): own.setdefault(n, f)
     native, game, bss, done = [], [], [], set()
+    at = lambda off: '. = MAX(ALIGN(32), 0x%s);' % off if off else '. = ALIGN(32);'      # section offset kept when the items before fit
     for n in names:
+        n, _, off = n.partition(' @')
         if not n: continue
+        if n[0] == '+':                                                          # fills the alignment gap of the item before
+            o, _, n = n[1:].rpartition('.o:'); native.append((None, '    *%s(.text.%s)' % (o + '.o' if o else '', n))); continue
         f = own.get('_' + n)
         if f:
-            if f not in done: done.add(f); game.append(f)
+            if f not in done: done.add(f); game.append((off, f))
             continue
         dst, sec = (bss, '.bss.') if n.startswith('bss:') else (native, '.text.')
         o, _, n = (n[4:] if dst is bss else n).rpartition('.o:')
-        dst.append('    *%s(%s%s)' % (o + '.o' if o else '', sec, n))      # a static: only in the object of that name
+        dst.append((off, '    *%s(%s%s)' % (o + '.o' if o else '', sec, n)))      # a static: only in the object of that name
     out = ['    /* coldsplit.py --textorder: %d native functions, %d game objects */' % (len(native), len(game)),
            '    *_kos_startup.o(.text .text.*)']                        # _start: 1ST_READ.BIN is entered at its first byte
-    for n in native: out += ['    . = ALIGN(32);', n]
+    for off, n in native: out += [n] if off is None else ['    ' + at(off), n]
     out += ['    . = ALIGN(32);', '    %s(.text .text.*)' % q(gametext[0])]
-    for f in game: out += ['    . = ALIGN(32);', '    %s(.text)' % q(f)]
+    for off, f in game: out += ['    ' + at(off), '    %s(.text)' % q(f)]
     out += ['    %s(.text)' % q(f) for f in resident if f not in done]
     out += ['    %s(.text .text.*)' % q(gametext[1])]
     # .text grows by the alignment of the listed functions; the script's empty .sub0-.sub9 (unused I-cache-sized overlays)
@@ -128,7 +133,7 @@ def text_order(src, order_f, gametext, resident, defs, q):
     src = src.replace(ic, 'ICACHE_SIZE = 32 ;')
     for st, new in (('    *(.text .stub .text.* .gnu.linkonce.t.*)\n', out),
                     # the page-aligned objects first (16 KiB scratchpad, 4 KiB text page): no padding in front of them
-                    ('   *(.dynbss)\n', ['    *dc_psmem.o(.bss.spr*)', '    *dc_psmem.o(.bss.text_page_data)'] + [l for b in bss for l in ('   . = ALIGN(32);', b)])):
+                    ('   *(.dynbss)\n', ['    *dc_psmem.o(.bss.spr*)', '    *dc_psmem.o(.bss.text_page_data)'] + [l for off, b in bss for l in ('    ' + at(off), b)])):
         if src.count(st) != 1: sys.exit('coldsplit: --textorder: the linker script has no single statement ' + st.strip())
         src = src.replace(st, '\n'.join(new) + '\n' + st)
     print('coldsplit: --textorder: %d native functions, %d game objects, %d .bss objects placed' % (len(native), len(game), len(bss)))

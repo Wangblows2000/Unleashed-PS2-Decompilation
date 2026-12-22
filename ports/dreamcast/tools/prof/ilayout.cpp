@@ -1,8 +1,8 @@
 // ilayout: placement search for the SH7750's direct-mapped caches (instruction 8 KiB, operand 16 KiB, 32-byte lines)
 // over cache simulator traces. Host tool of tools/prof/order_text.py.
 //
-// usage: ilayout UNITS SECONDS SEED TRC DTR [TRC DTR ...]  > "group name" lines in the order found
-//   UNITS lines: "old_start size new_start name group" (hex hex hex string int): the movable functions and .bss objects;
+// usage: ilayout UNITS SECONDS SEED TRC DTR [TRC DTR ...]  > "group name address" lines in the order found
+//   UNITS lines: "old_start size new_start name group slack" (hex hex hex string int, free lines behind it): the movable functions and .bss objects;
 //   every other address stays where it is. new_start = start placement (contiguous per group, 32-byte aligned).
 // Only one bus line size and direct mapping matter, so each cache set is independent: a set's cost is the number of
 // times the referenced line changes in the time-ordered references of the lines mapped to it (+ WB per dirty victim).
@@ -45,8 +45,8 @@ static void ref(int k, u32 a, bool w) {
     prev[k] = id; v.push_back(now_t++ << 32 | (u32)id << 1 | w); }
 static u32 setOf(int k, const Block& b) { return ((b.unit < 0 ? b.off : U[b.unit].line + b.off)) & (C[k].sets - 1); }
 int main(int c, char **v) {
-    FILE *f = fopen(v[1], "r"); char ln[400], nm[300]; u32 a, z, nw; int g;
-    while (fgets(ln, sizeof ln, f)) if (sscanf(ln, "%x %x %x %299s %d", &a, &z, &nw, nm, &g) == 5) U.push_back({ a, z, nw >> 5, (z + 31) >> 5, nm, g, {}, {} });
+    FILE *f = fopen(v[1], "r"); char ln[400], nm[300]; u32 a, z, nw; int g, slack;
+    while (fgets(ln, sizeof ln, f)) if (sscanf(ln, "%x %x %x %299s %d %d", &a, &z, &nw, nm, &g, &slack) == 6) U.push_back({ a, z, nw >> 5, ((z + 31) >> 5) + slack, nm, g, {}, {} });
     fclose(f); sort(U.begin(), U.end(), [](const Unit& x, const Unit& y) { return x.old < y.old; });
     const int K = getenv("ILAYOUT_SAMPLE") ? atoi(getenv("ILAYOUT_SAMPLE")) : 1;   // search on every K-th slice of the traces
     C[0].sets = 256; C[1].sets = 512; u64 ninstr = 0;
@@ -103,5 +103,5 @@ int main(int c, char **v) {
         else for (auto& s : sv) { C[s.k].st[s.s] = move(s.st); C[s.k].cost[s.s] = s.cost; } }
     for (auto& o : bestOrd) { if (o.empty()) continue; u32 x = ~0u; for (int u : o) x = min(x, U[u].line); for (int u : o) U[u].line = x, x += U[u].n; }
     auto t = rebuild(); fprintf(stderr, "ilayout: seed %s: %ld moves, %ld taken; cost %.0f -> %.0f; I misses %.0f (%.2f%% of instructions), D cost %.0f\n", v[3], it, acc, start, t.first + t.second, t.first, 100.0 * t.first / ninstr, t.second);
-    for (int k = 0; k < ng; k++) for (int u : bestOrd[k]) printf("%d %s\n", k, U[u].name.c_str());
+    for (int k = 0; k < ng; k++) for (int u : bestOrd[k]) printf("%d %s %x\n", k, U[u].name.c_str(), U[u].line << 5);
     return 0; }
