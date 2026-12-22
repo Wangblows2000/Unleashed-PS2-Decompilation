@@ -16,6 +16,7 @@
  * Cases 6, 7: a flush, then the pool filled from a small target to its last chunks, then a VU1 packet (gs_pvr_vu_begin, the
  * kernel's part played here) opens the screen's scene again, with the background copy and the kept masks: the entries
  * begin found room for must still be there (6: a fan, 4 chunks; 7: a strip, 2 chunks, the OP chunk full too).
+ * (Without the reserves 6 stops with no entry for a vertex; 7 passes there too.)
  * Case 8: a mask, a flush, a full clear of the screen, a second flush, the map: the mask is gone, the map shows everywhere.
  * A PVR-GUARD line (pvr_ta.c: what a console would drop or hang on) fails the test.
  *   OUT=build-pvr/run_strm WALL=150 TMO=200 tools/run_flycast.sh build-pvr/pvrtest_strm.elf 900 'PVRSTRM: done'
