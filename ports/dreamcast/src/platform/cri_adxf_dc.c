@@ -1098,12 +1098,13 @@ static void ra_note(int32_t id) {                       /* game thread: entry id
     else if (g_ra_left && ra_own(id)) { g_ra_stage = id; g_ra_left--; }
 }
 static int32_t stage_next(const PART *pt, int32_t after) {      /* the entry a stage load opens after `after`; -1 = none / not known */
+    const int32_t last = *(volatile int32_t *)&g_ra_stage;    /* read once: the worker comes here while ra_note() may set it to -1 */
     uint32_t at, best = ~0u;
     int32_t id = -1;
-    if (!g_ra_left || g_ra_left > 5 + !ra_own(after) || g_ra_stage < 0) return -1;     /* space.bin: the player comes 4 s later */
+    if (!g_ra_left || g_ra_left > 5 + !ra_own(after) || last < 0) return -1;     /* space.bin: the player comes 4 s later */
     if (!ra_own(after) && !RA_IN(after, 4654, 4655) && !RA_IN(after, 4666, 4682)) return -1;
-    if (after == g_ra_stage && RA_IN(after, 4683, 4708)) return g_ra_night ? 4666 : 4676;
-    at = pt->base_sct[g_ra_stage];
+    if (after == last && RA_IN(after, 4683, 4708)) return g_ra_night ? 4666 : 4676;
+    at = pt->base_sct[last];
     for (uint32_t i = 0; i < pt->nfiles; i++)
         if (pt->base_sct[i] > at && pt->base_sct[i] < best && pt->size_byte[i] >= 16) { best = pt->base_sct[i]; id = (int32_t)i; }
     return id;

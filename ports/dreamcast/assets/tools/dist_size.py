@@ -34,17 +34,15 @@ def main(a):
                 tree[d][1].append(f); files[d + (f,)] = os.path.join(dp, f)
     for t in tree.values(): t[0].sort(); t[1].sort()
     tree[()][1].append(mg.BOOT)
-    order = sorted(files, key=lambda p: (p[-1] in mg.TAIL and len(p) == 1,
-                                         mg.TAIL.index(p[-1]) if len(p) == 1 and p[-1] in mg.TAIL else 0, p))
     bsize = os.path.getsize(boot)
     iso = mg.Iso(mg.GD_START, '20261207')
-    meta, ext, vol, data_end = iso.build(tree, [(p, os.path.getsize(files[p])) for p in order], 'UNLEASHED_DC',
-                                         mg.iptoc(b'\0' * 32768), {(mg.BOOT,): (bsize, 'next')}, None)
+    meta, ext, vol, used = iso.build(tree, {p: os.path.getsize(files[p]) for p in files}, 'UNLEASHED_DC',
+                                     mg.iptoc(b'\0' * 32768), ((mg.BOOT,), bsize), None)
     low = mg.Iso(0, '20261207')
-    _, _, lvol, _ = low.build({(): ([], ['README.TXT'])}, [(('README.TXT',), 44)], 'UNLEASHED_DC')
+    _, _, lvol, _ = low.build({(): ([], ['README.TXT'])}, {('README.TXT',): 44}, 'UNLEASHED_DC')
     t1, t2, t3 = max(lvol, 300) * mg.SEC, 2352 * 302, vol * mg.SEC
     total = t1 + t2 + t3
-    meta_b = (data_end * mg.SEC) - sum(mg.nsec(os.path.getsize(files[p])) * mg.SEC for p in order)
+    meta_b = (used - mg.nsec(bsize) - sum(mg.nsec(os.path.getsize(files[p])) for p in files)) * mg.SEC
     print(f'{len(files)} files + 1ST_READ.BIN {bsize} bytes; file-system metadata and system area {meta_b / 1e6:.2f} MB')
     print(f'image {total} bytes ({total / 1e6:.1f} MB): track01 {t1}, track02 {t2}, track03 {t3}; '
           f'cap {cap} -> margin {cap - total:+d} bytes ({(cap - total) / 1e6:+.1f} MB)')
