@@ -566,10 +566,12 @@ writes the instruction and data traces of the first N updates (.trc / .dtr). Dec
 the order that gives the fewest simulated misses; `tests/mem/coldsplit.py --textorder` puts them in front of .text / .bss, each
 on a 32-byte line (~5 KiB of padding in total; `.sub0-9`'s empty 8 KiB alignment behind .text is dropped in exchange).
 `.bss` is 16 KiB aligned: check after the link that `.got` still ends below the same 16 KiB boundary as before, or the heap
-loses 16 KiB. Regenerate after a merge that changes many hot functions (names that vanished are harmless, but every size
-change shifts the functions behind it). Input: windows of the same release-flag ELF, one or more pads; ~8 minutes:
+loses 16 KiB. Items keep their section offset (`@`) while the ones in front fit; every 12th has a free line behind it, so a
+function that grew by a line shifts only its neighbours. Without the offsets a handful of size changes and 8 names the
+linker could not place undid almost the whole gain. Regenerate after a merge that changes many hot functions. Input: windows of the same release-flag ELF, one or more pads; ~8 minutes:
 
     python3 tools/prof/order_text.py ELF OUT_DR/cachesim_0 OUT_TUT/cachesim_0 OUT_TUT/cachesim_1 --seconds 600 --seeds 3
+    ... OTHER_ELF:OUT/cachesim_0        # a window of another ELF of the same sources, moved by symbol name
     python3 tools/prof/order_text.py ELF OUT_DR/cachesim_0 ... --check     # ELF's own layout against the order file
 
 @RESULTS@
