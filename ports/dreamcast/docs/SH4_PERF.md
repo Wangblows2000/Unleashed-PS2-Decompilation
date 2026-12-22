@@ -574,7 +574,29 @@ linker could not place undid almost the whole gain. Regenerate after a merge tha
     ... OTHER_ELF:OUT/cachesim_0        # a window of another ELF of the same sources, moved by symbol name
     python3 tools/prof/order_text.py ELF OUT_DR/cachesim_0 ... --check     # ELF's own layout against the order file
 
-@RESULTS@
+### Tables, hw-int 2026-12-22 (release flags; ms per game update at 200 MHz)
+| Window | instructions | issue | I-stall (misses) | D-stall (read / write misses, write-backs) | uncached | busy |
+|---|---|---|---|---|---|---|
+| Dragon Road start (195 fields, 20 updates) | 21.6 M | 67.5 | 52.0 (562k) | 41.8 (275k / 88k, 155k) | 1.4 | 162.6 |
+| tutorial at the prompt | 3.1 M | 9.9 | 6.9 (75k) | 6.1 (42k / 12k, 20k) | 0.1 | 22.9 |
+| tutorial, run forward | 4.8 M | 15.6 | 10.5 (116k) | 9.8 (68k / 21k, 32k) | 0.1 | 36.0 |
+
+Most of a Dragon Road update is stall, not work. The misses are spread: no function has more than 5 % of them.
+A fully associative cache of the same size would miss 38 % less (prompt window): the bound for placement. 84 % of the bytes of a
+missed resident line are used, so splitting error paths out of the hot functions would gain little.
+
+Same traces on the real layout before (hw-int 201d12f4) and the order file's layout (misses of the traced updates):
+
+| Trace | I-misses | D cost (misses + 0.5 write-backs) |
+|---|---|---|
+| Dragon Road start, 2 updates | 620,651 -> 505,236 (-19 %) | 661,116 -> 639,152 (-3 %) |
+| tutorial at the prompt, 3 updates | 383,784 -> 297,661 (-22 %) | 346,206 -> 299,756 (-13 %) |
+| tutorial, run forward, 3 updates | 407,558 -> 312,924 (-23 %) | 377,808 -> 348,319 (-8 %) |
+
+Left (Dragon Road, per update): 30k write misses on `dc_vu1` and 19k on the stack page. dc_sd_ncf_PI and dc_sd_nc_PIv write whole
+32-byte lines of VU memory in order: `movca.l` for the full lines would save the read of each line.
+Page-in of a 64 KiB cold page from the VRAM L2: 3.5 ms of uncached reads (0.43 us per 8 bytes) + 0.4 ms of instructions; as 32-byte
+line fills ~1.2 ms (0.59 us per line measured in copy64 with the next line prefetched, against 1.73 us).
 
 ## Physical-DC checks needed
 TMU1 sampling rate and ISR overhead; SCIF at SCBRR2 = 0 (profiler dumps); FPU double results under KOS FPSCR (DN=1,
