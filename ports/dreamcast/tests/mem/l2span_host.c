@@ -13,6 +13,9 @@
 static uint8_t *l2s[L2_MAX], l2_of[512], l2_busy[L2_MAX];
 static uint16_t l2_page[L2_MAX], *ftag, ftag_[64];
 static uint32_t l2_use[L2_MAX], l2_nv, l2_released, l2_span, l2_floor_hits, nfpool;
+#define FK_BASE 512u                                /* the pages here are all below it: no file keys */
+static uint8_t fk_in[1], due_[512];                 /* due_: 1 = l2_due knows the page returns */
+static uint32_t l2_due(uint32_t pg) { return due_[pg] ? 0x7FFFu : ~0u; }
 static int irq_disable(void) { return 0; }
 static void irq_restore(int o) { (void)o; }
 static uint8_t *freed[L2_MAX]; static uint32_t nfreed;
@@ -63,6 +66,12 @@ int main(void) {
     ftag_[0] = 300; ftag_[1] = 301; nfpool = 2;
     CHECK(dc_cold_l2_release_span(131072 + 64, 1) == 1); CHECK(nfreed == 3); CHECK(!was_freed(0) && !was_freed(1));
     CHECK((was_freed(9) && was_freed(10) && was_freed(11)) || (was_freed(12) && was_freed(13) && was_freed(14)));
+    /* a page known to return keeps its slot while another run exists, however old its last use */
+    reset();
+    for (unsigned i = 0; i < 12; i++) slot(30 + i, i, 100 + i, 5 + i);
+    due_[101] = 1;
+    CHECK(dc_cold_l2_release_span(131072 + 64, 1) == 1); CHECK(nfreed == 3 && was_freed(2) && was_freed(3) && was_freed(4));
+    due_[101] = 0;
     /* the floor: 9 slots, a run of 3 would leave 6 < 8 -> refused; one slot: 9 - 1 = 8 stays */
     reset();
     for (unsigned i = 0; i < 9; i++) slot(30 + i, i, 100 + i, 5 + i);

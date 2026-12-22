@@ -23,6 +23,10 @@ static uint8_t *l2s[L2_MAX], l2_of[512], l2_busy[L2_MAX];
 static uint16_t l2_page[L2_MAX], *ftag;
 static uint32_t l2_use[L2_MAX], l2_fl[L2_MAX], l2_flip, l2_nv, nfpool;
 static uint32_t l2_grown, l2_released, l2_released_idle, l2_released_dup, l2_floor_hits;
+#define FK_BASE 512u                                /* the pages here are all below it: no file keys */
+static uint8_t fk_in[1], due_[512];                 /* due_: 1 = l2_due knows the page returns */
+static uint32_t l2_due(uint32_t pg) { return due_[pg] ? 0x7FFFu : ~0u; }
+static uint32_t l2_released_due;
 static int irq_disable(void) { return 0; }
 static void irq_restore(int o) { (void)o; }
 static void l2_count(void) {}
@@ -53,6 +57,17 @@ int main(void) {
     CHECK(dc_cold_l2_release_keep(40u << 20) == 4u * DC_VM_FRAME); CHECK(l2_nv == L2_FLOOR);
     CHECK(dc_cold_l2_release_idle(1) == 0 && l2_nv == L2_FLOOR);
     CHECK(dc_cold_l2_release(40u << 20) == 8u * DC_VM_FRAME && l2_nv == 0);
+    /* keep release: idle pages, then pages in use, then (and only then) pages known to return, the lowest address last here */
+    reset(); fill(14, 1);
+    for (unsigned i = 9; i < 14; i++) due_[100 + i] = 1;           /* the lowest addresses (dc_top goes down), idle like the rest */
+    for (unsigned i = 0; i < 14; i++) l2_fl[L2_HEAD + i] = i < 3 ? 1000 : 0;
+    CHECK(dc_cold_l2_release_keep(4u * DC_VM_FRAME) == 4u * DC_VM_FRAME); CHECK(l2_of[103 + 5] == 0 && l2_of[103] && l2_of[100] && l2_of[109] && l2_of[113]);
+    reset(); fill(14, 1);
+    CHECK(dc_cold_l2_release_keep(6u * DC_VM_FRAME) == 6u * DC_VM_FRAME); CHECK(l2_of[109] && l2_of[113] && !l2_of[108] && !l2_of[103] && l2_of[102]);
+    reset(); fill(14, 1);
+    for (unsigned i = 0; i < 9; i++) due_[100 + i] = 1;
+    CHECK(dc_cold_l2_release_keep(6u * DC_VM_FRAME) == 6u * DC_VM_FRAME && l2_nv == 8 && l2_released_due == 6);   /* all known: still released */
+    memset(due_, 0, sizeof due_);
     /* churn: 6 MiB of VRAM, textures hold 2 MiB and want 640 KiB more for part of every frame (freed when the frame
      * retires). Per frame: grow at the flip, then the texture allocation releases idle slots for its shortfall. */
     reset();

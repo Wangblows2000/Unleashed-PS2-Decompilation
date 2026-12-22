@@ -133,6 +133,7 @@ static void l2_note(uint32_t pg) {           /* a page-in of pg (fills are seria
 }
 static uint8_t fk_gen[FK_N], fk_now;         /* stage / scene load (warm_load) a file page was last filed or asked for in */
 static uint8_t fk_in[FK_N];                  /* 1: an ANON frame holds the page too (dc_cold_file_held): its slot is a spare copy */
+static uint32_t l2_released_due;             /* slots texture pressure took from a page known to return (l2_release, mode 2) */
 static uint32_t l2_dupt;                     /* slots taken from a page some frame holds too (l2_file) */
 static uint32_t warm_pg, warm_n, vu_pg, vu_n;   /* .cold pages of the warm tier and of the gameplay VU1 microcode (warm_load) */
 static uint32_t l2_due(uint32_t pg) {        /* page-ins until pg's expected next page-in; ~0 = unknown or overdue (a head or warm page
@@ -523,7 +524,8 @@ unsigned dc_cold_l2_grow(uint32_t vram_free) {
  * empty, then a page some frame also holds (filed in L2 again when its frame is refilled). mode 2
  * (dc_cold_l2_release_keep, after the textures of retired frames and the VRAM-held ANON pages: a texture comes back
  * from RAM, a code page that left L2 from the disc, 40-200 ms): any slot, in the order empty, held by a frame, unused
- * for L2_IDLE_FLIPS flips, the rest. Modes 1 and 2 (texture pressure) leave L2_FLOOR victim slots, empty ones
+ * for L2_IDLE_FLIPS flips, the rest, and last the pages known to return (the warm tier is unused until its first use: by
+ * idle time alone Dragon Road lost 16 slots with it at the first big textures and read it again in play, ~200 ms a page). Modes 1 and 2 (texture pressure) leave L2_FLOOR victim slots, empty ones
  * included, and raise the grow margin by what they take (g62 DR: L2 drained to 0 slots -> 28 page-ins in 2 s; p5n42
  * night: the floor counted only unique pages, so empty slots went to 0 each frame and were regrown each flip). */
 static uint32_t l2_release(uint32_t bytes, int mode) {
@@ -537,10 +539,11 @@ static uint32_t l2_release(uint32_t bytes, int mode) {
         for (uint32_t i = L2_HEAD; i < L2_MAX; i++) {
             if (!l2s[i]) continue;
             if (l2_busy[i]) continue;
-            uint32_t pg = l2_page[i], c;                  /* class: 4 empty, 3 a frame holds the page, 2 idle, 1 in use */
-            if (pg == 0xFFFF) c = 4;
-            else if (inf[pg >> 3] >> (pg & 7) & 1) c = 3;
-            else c = mode == 1 ? 0 : l2_flip - l2_fl[i] >= L2_IDLE_FLIPS ? 2 : 1;
+            uint32_t pg = l2_page[i], c;                  /* class: 5 empty, 4 a frame holds the page, 3 idle, 2 in use, 1 known to
+                                                           * return (l2_due: a period, the warm tier, a file page of this stage) */
+            if (pg == 0xFFFF) c = 5;
+            else if ((inf[pg >> 3] >> (pg & 7) & 1) || (pg >= FK_BASE && fk_in[pg - FK_BASE])) c = 4;
+            else c = mode == 1 ? 0 : l2_due(pg) != ~0u ? 1 : l2_flip - l2_fl[i] >= L2_IDLE_FLIPS ? 3 : 2;
             if (!mode) c = 1;                             /* any: address order alone */
             if (c && (c > sc || (c == sc && l2s[i] < l2s[s]))) { s = i; sc = c; }
         }
@@ -551,8 +554,9 @@ static uint32_t l2_release(uint32_t bytes, int mode) {
         irq_restore(old);
         pvr_mem_free(p);
         got += DC_VM_FRAME; l2_released++;
-        if (mode == 2 && sc == 2) l2_released_idle++;
-        if (mode && sc == 3) l2_released_dup++;
+        if (mode == 2 && sc == 3) l2_released_idle++;
+        if (mode == 2 && sc == 1) l2_released_due++;
+        if (mode && sc == 4) l2_released_dup++;
     }
     if (mode) l2_pressed(got);
     l2_count();
@@ -595,7 +599,10 @@ int dc_cold_l2_release_span(uint32_t bytes, int code) {
         for (uint32_t k = 0; k < need && ok; k++) {
             const uint32_t sl = idx[a + k], pg = l2_page[sl];
             if (l2_busy[sl] || (k && (uint32_t)(l2s[sl] - l2s[idx[a + k - 1]]) != pitch)) { ok = 0; break; }
-            if (pg != 0xFFFF && !(inf[pg >> 3] >> (pg & 7) & 1)) { u++; if (l2_use[sl] > use) use = l2_use[sl]; }
+            if (pg != 0xFFFF && !(inf[pg >> 3] >> (pg & 7) & 1) && !(pg >= FK_BASE && fk_in[pg - FK_BASE])) {
+                const uint32_t w = l2_due(pg) != ~0u ? l2_use[sl] | 0x80000000u : l2_use[sl];   /* known to return: after the others */
+                u++; if (w > use) use = w;
+            }
         }
         if (!ok || (u && !code)) continue;
         if (best == ~0u || use < best_use) { best = a; best_use = use; }
@@ -1061,13 +1068,13 @@ static void *rate_reporter(void *a) {
         if (n != last || h != last_h) {
             last_h = h;
             uint32_t d = n - last, ms = (uint32_t)(t1 - t0);
-            printf("cold: rate %lu.%lu pi/s (%lu in %lu ms, total %lu, fill %lu ms, %lu us each) | l2 hits %lu (%lu us each) victims %lu (%lu us each, refused %lu, over spare copies %lu) slots %lu+%lu (min %lu max %lu, grown %lu released %lu, idle %lu, dup %lu, span %lu, floor %lu, keep %lu KiB max %lu) core %lu/%lu pinned%s | file pages: hit %lu miss %lu filed %lu refused %lu | sum bad l2 %lu disc %lu\n",
+            printf("cold: rate %lu.%lu pi/s (%lu in %lu ms, total %lu, fill %lu ms, %lu us each) | l2 hits %lu (%lu us each) victims %lu (%lu us each, refused %lu, over spare copies %lu) slots %lu+%lu (min %lu max %lu, grown %lu released %lu, idle %lu, due %lu, dup %lu, span %lu, floor %lu, keep %lu KiB max %lu) core %lu/%lu pinned%s | file pages: hit %lu miss %lu filed %lu refused %lu | sum bad l2 %lu disc %lu\n",
                    (unsigned long)(d * 1000 / ms), (unsigned long)(d * 10000 / ms % 10), (unsigned long)d, (unsigned long)ms,
                    (unsigned long)n, (unsigned long)(fill_ns / 1000000), (unsigned long)(n ? fill_ns / 1000 / n : 0), (unsigned long)l2_hits,
                    (unsigned long)(l2_hits ? l2_hit_ns / 1000 / l2_hits : 0), (unsigned long)l2_victims,
                    (unsigned long)(l2_victims ? l2_vict_ns / 1000 / l2_victims : 0), (unsigned long)l2_refused, (unsigned long)l2_dupt, (unsigned long)l2_head, (unsigned long)l2_nv,
                    (unsigned long)(l2_nv_min == ~0u ? 0 : l2_nv_min), (unsigned long)l2_nv_max, (unsigned long)l2_grown, (unsigned long)l2_released,
-                   (unsigned long)l2_released_idle, (unsigned long)l2_released_dup, (unsigned long)l2_span, (unsigned long)l2_floor_hits,
+                   (unsigned long)l2_released_idle, (unsigned long)l2_released_due, (unsigned long)l2_released_dup, (unsigned long)l2_span, (unsigned long)l2_floor_hits,
                    (unsigned long)(l2_keep >> 10), (unsigned long)(l2_keep_max >> 10), (unsigned long)core_pinned, (unsigned long)core_pages, core_night ? " (night)" : "",
                    (unsigned long)fk_hits, (unsigned long)fk_miss, (unsigned long)fk_puts, (unsigned long)fk_ref, (unsigned long)l2_bad_r, (unsigned long)pg_bad);
             l2_nv_min = l2_nv_max = l2_nv; l2_keep_max = l2_keep;
