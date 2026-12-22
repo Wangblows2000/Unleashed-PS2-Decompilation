@@ -47,8 +47,8 @@ uint32_t dc_cold_l2_release_idle(uint32_t bytes);   /* only slots holding nothin
 uint32_t dc_cold_l2_release_keep(uint32_t bytes);   /* any slot, unused-for-64-flips pages first */
 int dc_cold_l2_release_span(uint32_t bytes, int code);   /* one contiguous run of slots covering bytes, the least recently used
                                                       * (code 0: none holding a unique page); 1 = freed, 0 = nothing changed */
-/* idle / keep / span (texture pressure) always leave 8 victim slots and raise the grow margin by what they take
- * (hysteresis: after 256 flips without pressure the margin falls back one slot per 16 flips) */
+/* idle / keep / span (texture pressure) always leave 8 victim slots; after one the slot count does not grow for 1..2 s, and
+ * it only ever grows into VRAM that nothing else needed in that time (dc_cold.c l2_window) */
 
 #ifdef __cplusplus
 }
