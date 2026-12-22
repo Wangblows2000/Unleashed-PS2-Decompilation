@@ -47,7 +47,8 @@ static struct {
 #define SLACK 0x1p-17f
 /* a clipped batch: at most 24 triangles, a clipped one a strip of 4 */
 #define NEAR_MAX (4 * (DC_NM1_VMAX - 2))
-static uint32_t aside[8 * (NEAR_MAX + DC_NM1_VMAX)] __attribute__((aligned(32)));
+#define aside dc_strip_tmp
+_Static_assert(DC_STRIP_TMP >= 8 * (NEAR_MAX + DC_NM1_VMAX), "entries of one cut batch");
 
 AI uint32_t fu(const float f) { union { float f; uint32_t u; } c; c.f = f; return c.u; }
 AI float root(const float x) { return __builtin_sqrtf(x); }

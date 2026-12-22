@@ -9,6 +9,8 @@ enum { DC_STRIP_NC = 1,                 /* 6acba9e3: no near-plane clip */
        DC_STRIP_CLIP = 2,               /* c7a466da: clipped at VF16.w */
        DC_STRIP_SKIN2 = 3, DC_STRIP_SKIN1 = 4 };   /* 51e3322a / 3c86d23c: skinned, lit (dc_skin_run) */
 struct dc_nnmesh_pk; struct dc_nm1_sk;
+#define DC_STRIP_TMP 976                /* words */
+extern uint32_t dc_strip_tmp[DC_STRIP_TMP];   /* dc_vu1.c: a batch put together aside: entries here, streams or codes of the old path there */
 /* up to nt batches from entry t, the streams at *pp (advanced).  top: TOP of the first batch and of the second.  Returns the
  * batches done, 0 = none, nothing changed (the caller's old path takes at least the next one).  VU state after it: TPC, TOPS, the
  * registers the program keeps from batch to batch; not the last batch's data in VU memory nor its scratch registers. */
