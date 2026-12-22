@@ -548,7 +548,7 @@ The fork branch `hw-cachesim` (clone `~/src/flycast-cachesim`, `core/hw/sh4/cach
 interpreter with the SH7750's cache tags, a bus occupancy model and the stalls charged to the emulated clock.
 Constants and sources: head of that file (SH7750 hardware manual section 4 caches, 13 SDRAM timing; MCR 0xC00A0E24;
 uncached access costs = Flycast's measured `sh4_cycles.cpp` tables). Not modelled: DMA / PVR bus contention, FPU and
-load-use latencies, disc and PVR waits beyond what Flycast has. Read the figures as counts and as a lower bound of time.
+load-use latencies (branch `hw-model` has them, below), disc and PVR waits beyond what Flycast has. Read the figures as counts and as a lower bound of time.
 
 Run (stock pads, any GDI + its ELF; about 1-3 minutes extra per window):
 
@@ -605,6 +605,101 @@ Left (Dragon Road, per update): 30k write misses on `dc_vu1` and 19k on the stac
 32-byte lines of VU memory in order: `movca.l` for the full lines would save the read of each line.
 Page-in of a 64 KiB cold page from the VRAM L2: 3.5 ms of uncached reads (0.43 us per 8 bytes) + 0.4 ms of instructions; as 32-byte
 line fills ~1.2 ms (0.59 us per line measured in copy64 with the next line prefetched, against 1.73 us).
+
+### Before / after of the same updates (hw-model 2026-12-22)
+The fork branch `hw-model` (commit 2008a1aff in `~/src/flycast-cachesim`; Deck: `~/Downloads/saturncast-linux-x64/flycast-model`) adds to the simulator:
+register and FPU result latencies and taken-branch bubbles (charged), busy time per thread, DMA and ITLB counts, a render time for
+the PVR given from outside (`FLYCAST_PVRMS`, pvr_fill's estimate) and one log line per game update (`cachesim_K.upd`) with the cost
+of the update and what it drew. `tools/prof/ab.py` pairs the updates of two runs that sent bit-equal vertices to the TA from the
+same random state, whatever their number or moment (`--near PCT`: also a slightly different vertex count, `--vtx MIN MAX`: only full or only empty scenes), and gives the difference of their busy time (no vertical blank, PVR or disc wait).
+
+    tools/prof/updrun.sh TAG PAD GDI ELF 'mark=bench:run_start@0;updates=150'       # in the Deck port root, one run per build
+    python3 tools/prof/ab.py build-deck-run/A/cachesim_0.upd build-deck-run/B/cachesim_0.upd [--rows]
+
+Error, f88a662d against itself in Dragon Road: the same run twice is identical to the cycle (proves only that the emulator repeats).
+With another disc speed (`FLYCAST_GDLAT=0`), which moves everything by 52 updates, 95 of 96 pairs draw the same vertices; busy
+-0.09 +-0.26 ms, game thread -0.04 +-0.03 ms (median, 95 % interval), mean -0.14 +-0.91. Updates with a page-in or a burst of
+decompression are up to 100 ms apart: they widen the mean, not the median. In the full run scene (24,000 vertices, two runs of
+f88a662d 115 updates apart) 22 of 22 pairs are bit-equal: busy +0.03 +-0.77 ms, game thread -0.03 +-0.20 ms. In the Chip talk (18 page-ins an update) the median is
+only good to +-2.9 ms. A build is a different code layout: caches move by some tenths of a ms for that alone.
+Two builds must have different md5 sums: `DECK_REF=... deck.sh build` stamps the sources with the commit's time, so make can take the
+older build's objects for new ones (happened here: "0.00 ms" between two copies of one ELF). `touch` the changed files, then build.
+
+Used once: hw-direct 535e2415d against its base f88a662d, Dragon Road, `FLYCAST_GDLAT=0`, 148 updates, `--near 0.1`:
+
+| scene | pairs | busy | game thread |
+|---|---|---|---|
+| running, 24,000 TA vertices | 51 | 194.6 -> 184.6: -9.5 +-0.7 | 174.7 -> 165.4: -9.1 +-0.2 |
+| before the run, 3,400 TA vertices | 96 | 68.6 -> 69.5: +1.2 +-0.2 | +1.0 +-0.1 (all of it cache misses, no instructions) |
+
+(median of the pairs; the first two columns' figures are means.) In the full scene issue is -5.2 and I-cache -3.2.
+
+### Model of the disc seen on a console 2026-12-22 (hw-model)
+Build f88a662d (7 commits after the disc's 623e9018). ms per game update at 200 MHz; PVR = pvr_fill estimate (worst case), docs/PVR.md.
+
+| part (error: my estimate) | title menu | Chip talk, skip off | same, Auto | tutorial prompt, skip off | tutorial run, skip off | tutorial, Auto |
+|---|---|---|---|---|---|---|
+| issue (+-5 %) | 3.8 | 15.9 | 11.1 | 38.4 | 40.4 | 8.1-11.1 |
+| register latency, branches (+-30 %) | 2.1 | 4.4 | 2.9 | 21.8 | 22.1 | 4.6-5.7 |
+| I-cache (+-15 %) | 4.6 | 6.0 | 3.9 | 27.9 | 30.0 | 5.3-7.9 |
+| D-cache incl. VRAM read as lines (+-20 %) | 3.0 | 36.4 | 26.0 | 22.1 | 23.3 | 5.3-7.0 |
+| uncached VRAM, G2, registers (+-20 %) | 0.1 | 4.7 | 3.4 | 0.3 | 0.4 | 0.1 |
+| busy | 13.6 | 67.4 | 47.3 | 110.5 | 116.1 | 23.4-31.8 |
+| of it code pages from the VRAM L2 | 0 | 46 (23.6 pages) | 33 (17.1) | 0 | 0 | 0 |
+| of it sound, IOP, threads, interrupts | 1.1 | 4.1 | 2.8 | 5.8 | 6.1 | 2.3 |
+| PVR beside it, build 13 | 44.5 (122) | 19.4 (39) | - | 19.4 (37) | 25.8 (52) | - |
+| who waits | CPU for the PVR | PVR | PVR | PVR | PVR | vertical blank |
+| elapsed | 44.5 | 67.4 | 47.3 | 110.5 | 116.1 | 38-40 |
+| perf line: updates/s, pictures/s | 22, 22 | 14-21 by the second, same | 21, 2.6 | 9, 9 | 8.6, 8.6 (5-11 by the second) | 25.5, 3.2 |
+| console | 17.9 | 19.9 | 19.9 | 5.9-10.9 | 5.9-10.9 | 5.9-10.9 |
+
+The console ran with Frame Skip off (or drew every update for another reason): the tutorial's 5.9-10.9 is the model's 5-11 with
+the skip off, and neither 25.5 updates nor 3.2 pictures per second with Auto. With the skip off "updates" and "pictures" are the same number.
+Why it was off is not known: Auto is the default, but the setting lives in the save's old vibration byte (dc_fskip_menu.c), so a save
+with vibration off, or the menu, turns it off.
+Auto cannot find a fit where an update takes two fields (33.37 ms > its 33.0 ms limit, `fs_auto_n`): it always ends at 1 of 8.
+Chip talk: the 46 ms of page copies are the largest single cause in any window (hw-adstall2).
+
+Where the model is short: the title. 55.7 ms measured against 44.5 estimated: the PVR needs about 1.25 times pvr_fill's estimate there.
+
+### Ranking, ms per drawn update, skip off (hw-model; f88a662d)
+Function groups of four windows (24 updates each; Dragon Road 900 fields into the run, night = 0x3C):
+
+| group | tutorial prompt | tutorial run | Dragon Road | night 0x3C |
+|---|---|---|---|---|
+| mesh vertex kernels | 31.0 | 30.3 | 47.8 | 30.8 |
+| per-batch glue: constants, sphere, tail | 4.9 | 5.1 | 10.3 | 8.0 |
+| near-plane clipping | 6.1 | 5.9 | 5.6 | 4.6 |
+| VIF1 parse, native mesh packets | 6.6 | 7.3 | 10.7 | 7.9 |
+| converted vertices to TA lists | 12.0 | 11.3 | 24.2 | 17.3 |
+| GS state to PVR header | 2.8 | 2.4 | 5.7 | 4.8 |
+| GIF / GS packet parse | 4.7 | 4.0 | 6.8 | 5.3 |
+| texture and CLUT uploads, views | 5.8 | 5.2 | 12.3 | 12.7 |
+| DMA chain, packet building | 3.7 | 2.8 | 5.9 | 4.8 |
+| sound, IOP, threads, interrupts | 5.8 | 6.1 | 11.3 | 9.3 |
+| paging: zram, L2, peeks | 0.8 | 0.8 | 5.0 | 6.3 |
+| game code | 14.7 | 22.3 | 22.8 | 21.9 |
+| memcpy, mesh cull, perf line, other | 11.6 | 12.5 | 19.0 | 16.2 |
+| total | 110.5 | 116.1 | 187.3 | 149.9 |
+| TA vertices | 9,350 | 8,570 | 24,300 | 12,200 |
+
+No function costs more than 10 ms, and stalls and latency are two thirds of every group: single functions do not add up to the goal.
+What could (estimates, not measured):
+
+| cut | tutorial prompt | tutorial run | Dragon Road | night 0x3C |
+|---|---|---|---|---|
+| now | 110 | 116 | 187 | 150 |
+| meshes stored as PVR strips at build time, one transform and light loop straight into the TA (guess: 250 cycles a vertex with its stalls), instead of the first six groups | -52 | -52 | -74 | -58 |
+| no texture upload in a steady scene (hw-upload2) | -5 | -4 | -11 | -12 |
+| no PS2 packets built and parsed for those meshes | -5 | -4 | -8 | -6 |
+| sound and threads: cost per second, shrinks with the update (hw-sys took 0.5) | -3 | -3 | -7 | -5 |
+| paging | 0 | 0 | -3 | -3 |
+| half of the game code as native C | -7 | -11 | -11 | -11 |
+| left | 38 | 42 | 73 | 55 |
+
+So 33 ms with every update drawn is out of reach in Dragon Road and night 0x3C even with all of it, and just missed in the tutorial;
+Dragon Road also needs about half the vertices. A skipped update costs 10-13 ms at the prompt and 21-24 ms in the run today: drawing one of two
+would bring the tutorial to about 33 ms on average.
 
 ## Physical-DC checks needed
 TMU1 sampling rate and ISR overhead; SCIF at SCBRR2 = 0 (profiler dumps); FPU double results under KOS FPSCR (DN=1,
