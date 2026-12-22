@@ -23,8 +23,14 @@
  * map shows everywhere, in the first column too (its state was built before the scene had the mask).
  * Cases 11-14: screen targets open together over two flushes (FBW 8 back buffer + FBW 10 display copy, both orders; two of
  * FBW 10; three): each goes on from its own picture, and the displayed one shows the others' where it samples them.
+ * Case 15: a mask, a flush, a full clear of the screen, then an opaque depth-tested quad: it shows (the clear is one in the
+ * OP list again; behind the masks in the TR list it would cover the quad). Cases 8, 9 and 15 promote nothing.
+ * Cases 16-19: VRAM filled so that only one capture fits (run first): 16: the displayed target samples the back buffer, whose
+ * picture is in that capture; flush (it began without a capture). 17: as 16, but the back buffer goes on from the capture
+ * itself, opened after the displayed one. 18: the displayed target alone, three parts (goes on from the capture: in place).
+ * 19: as 18 with the back buffer open too: that one is lost, not the displayed one.
  * A PVR-GUARD line (pvr_ta.c: what a console would drop or hang on) fails the test.
- *   OUT=build-pvr/run_strm WALL=150 TMO=200 tools/run_flycast.sh build-pvr/pvrtest_strm.elf 900 'PVRSTRM: done'
+ *   OUT=build-pvr/run_strm WALL=400 TMO=500 tools/run_flycast.sh build-pvr/pvrtest_strm.elf 2400 'PVRSTRM: done'
  *   grep PVRSTRM: build-pvr/run_strm/serial.txt      (PASS) */
 #include <kos.h>
 #include <stdio.h>
@@ -133,21 +139,21 @@ static void frame2(int c) {
     strip(4, 0x80400000, 0, 0, 0, 640, 448, 1000);
     for (int i = 0; i < 8; i++) { strip(4, 0, 1, 0, i * 56, 200, i * 56 + 56, 60000); strip(4, 0, 1, 440, i * 56, 640, i * 56 + 56, 60000); }
     fill(TA_TR, 0, 1);
-    if (c == 8 || c == 9) {
+    if (c == 8 || c == 9 || c == 15) {
         ad1(TEST_1, (1ull << 16) | (1ull << 17)); flush();
         giftag(2, 6, 2, 0x51);
         qw(0, 0x40ull | (0x80ull << 32)); qw(2048ull * 16 | (2048ull * 16 << 32), 0);
         qw(0, 0x40ull | (0x80ull << 32)); qw((2048ull + 640) * 16 | ((2048ull + 448) * 16 << 32), 0); flush();
         ad1(TEST_1, (1ull << 16) | (2ull << 17)); flush();
-        strip(4, 0x40404040, 1, 0, 0, 16, 16, 100);
+        if (c != 15) strip(4, 0x40404040, 1, 0, 0, 16, 16, 100);
         if (c == 8) fill(TA_TR, 0, 1);
-        else {
+        else if (c == 9) {
             screen_on(0); ad1(TEX0_1, (10 * 32ull) | (10ull << 14) | (10ull << 26) | (9ull << 30));
             giftag(4, 4 | (1 << 4) | (1 << 8), 2, 0x51);
             for (int i = 0; i < 4; i++) { qw(0x80, 0x80ull << 32); qw((uint64_t)(2048 + (i >> 1) * 64) * 16 | ((uint64_t)(2048 + (i & 1) * 64) * 16 << 32), 1000); }
             flush(); screen_on(1);
         }
-        strip(4, 0x80008000, 1, 0, 100, 640, 300, 50000);
+        strip(4, 0x80008000, c != 15, 0, 100, 640, 300, 50000);
     } else if (c == 10) {
         ad1(TEST_1, (1ull << 16) | (1ull << 17)); flush();
         for (int i = 0; i < 20; i++) {
@@ -180,22 +186,40 @@ static void sample(uint32_t fbp, uint32_t fbw, int y) {   /* lines 0-63 of a tar
 /* n screen targets, 0 = the displayed one (drawn in the order first ... ): each cleared to its colour, marked at lines 0-63;
  * flush; each marked at 128-191; flush; the displayed one takes the others' marks */
 static const uint32_t t_fbp[3] = { 0x70, 0, 0x100 }, t_col[3] = { 0x80000080, 0x80800000, 0x80808080 }, t_mark[3] = { 0x80008080, 0x80008000, 0x80800080 };
+static void begin3(void) { ad1(ZBUF_1, 400); ad1(XYOFFSET_1, (2048 * 16) | ((uint64_t)(2048 * 16) << 32)); ad1(PRMODECONT, 1); ad1(TEST_1, (1ull << 16) | (1ull << 17)); ad1(ALPHA_1, 0x44); flush(); }
+static void clear3(int t, uint32_t fbw) {   /* target t in its colour, its mark at lines 0-63 */
+    const uint32_t c = t_col[t]; target(t_fbp[t], fbw);
+    giftag(2, 6, 2, 0x51);
+    for (int j = 0; j < 2; j++) { qw((c & 255) | ((uint64_t)(c >> 8 & 255) << 32), (c >> 16 & 255) | (0x80ull << 32)); qw((uint64_t)(2048 + j * fbw * 64) * 16 | ((uint64_t)(2048 + j * 448) * 16 << 32), 0); }
+    flush();
+    strip(4, t_mark[t], 0, 0, 0, 512, 64, 1000);
+}
+static void mark3(int t, uint32_t fbw, int y) { target(t_fbp[t], fbw); strip(4, t_mark[t], 0, 0, y, 512, y + 64, 1000); }
+static void flip3(void) { gspriv[0x70 >> 3] = t_fbp[0] | (10ull << 9); dc_gs_pvr_priv_write(0x12000070, gspriv); }
 static void frame3(int n, const uint8_t *fbw, int first) {
-    ad1(ZBUF_1, 400); ad1(XYOFFSET_1, (2048 * 16) | ((uint64_t)(2048 * 16) << 32)); ad1(PRMODECONT, 1); ad1(TEST_1, (1ull << 16) | (1ull << 17)); ad1(ALPHA_1, 0x44); flush();
-    for (int i = 0; i < n; i++) {
-        const int t = (first + i) % n; const uint32_t c = t_col[t]; target(t_fbp[t], fbw[t]);
-        giftag(2, 6, 2, 0x51);
-        for (int j = 0; j < 2; j++) { qw((c & 255) | ((uint64_t)(c >> 8 & 255) << 32), (c >> 16 & 255) | (0x80ull << 32)); qw((uint64_t)(2048 + j * fbw[t] * 64) * 16 | ((uint64_t)(2048 + j * 448) * 16 << 32), 0); }
-        flush();
-        strip(4, t_mark[t], 0, 0, 0, 512, 64, 1000);
-    }
+    begin3();
+    for (int i = 0; i < n; i++) { const int t = (first + i) % n; clear3(t, fbw[t]); }
     for (int pass = 0; pass < 2; pass++) {
         fill(TA_TR, 0, 1);
-        for (int i = 0; i < n; i++) { const int t = (first + i) % n; target(t_fbp[t], fbw[t]); strip(4, t_mark[t], 0, 0, 128 + 64 * pass, 512, 192 + 64 * pass, 1000); }
+        for (int i = 0; i < n; i++) { const int t = (first + i) % n; mark3(t, fbw[t], 128 + 64 * pass); }
     }
     target(t_fbp[0], fbw[0]);
     for (int t = 1; t < n; t++) sample(t_fbp[t], fbw[t], 256 + 64 * t);
-    gspriv[0x70 >> 3] = t_fbp[0] | (10ull << 9); dc_gs_pvr_priv_write(0x12000070, gspriv);
+    flip3();
+}
+static void frame4(int c) {
+    begin3();
+    if (c == 17) { clear3(1, 8); fill(TA_TR, 0, 1); }
+    if (c == 16) clear3(1, 8);
+    clear3(0, 10);
+    if (c == 16) sample(t_fbp[1], 8, 320);
+    if (c >= 18 && c < 20) { fill(TA_TR, 0, 1); mark3(0, 10, 128); }
+    if (c == 17) mark3(1, 8, 128);
+    if (c == 19) clear3(1, 8);
+    fill(TA_TR, 0, 1);
+    if (c < 18) mark3(0, 10, 128);
+    mark3(0, 10, 192);
+    flip3();
 }
 static int near565(uint32_t p, uint32_t rgba) {   /* GS colour 0x80 = full */
     int r = (int)(rgba & 255) * 2, g = (int)(rgba >> 8 & 255) * 2, b = (int)(rgba >> 16 & 255) * 2;
@@ -216,13 +240,34 @@ static int case3(int c) {
     dc_gs_pvr_report();
     return !ok;
 }
+static int case4(int c) {
+    const uint32_t g0 = ta_guard_n;
+    for (int i = 0; i < 12; i++) { frame4(c); vid_waitvbl(); }
+    pvr_wait_ready(); pvr_wait_render_done(); vid_waitvbl(); vid_waitvbl();
+    const uint32_t bg = px(600, L(100)), m0 = px(300, L(32)), m1 = px(300, L(160)), m2 = px(300, L(224)), a = px(300, L(352));
+    const int ok = near565(bg, t_col[0]) && near565(m0, t_mark[0]) && near565(m1, t_mark[0]) && near565(m2, t_mark[0]) &&
+                   near565(a, c == 16 ? t_mark[1] : t_col[0]) && ta_guard_n == g0 && ta_last.flushes == (c < 17 ? 1 : 2);
+    printf("PVRSTRM: case %d ground %04x marks %04x %04x %04x sample %04x guard %u flushes %u: %s\n", c, (unsigned)bg, (unsigned)m0, (unsigned)m1, (unsigned)m2,
+           (unsigned)a, (unsigned)(ta_guard_n - g0), (unsigned)ta_last.flushes, ok ? "ok" : "FAIL");
+    dc_gs_pvr_report();
+    return !ok;
+}
 int main(int argc, char **argv) {
     (void)argc; (void)argv;
     dc_gs_pvr_init();
     gspriv[0x80 >> 3] = (2559ull << 32) | (447ull << 44) | (3ull << 23);
     dc_gs_pvr_priv_write(0x12000080, gspriv);
     int bad = 0;
-    for (int c = 0; c < 11; c++) {
+    for (int i = 0; i < 6; i++) { frame4(20); vid_waitvbl(); }       /* one capture and the small target's buffers; then the VRAM that is left goes */
+    pvr_wait_ready(); pvr_wait_render_done();
+    pvr_ptr_t hog = NULL;
+    const uint32_t nrtt = pvr_mem_available();
+    if (nrtt > 512u << 10) hog = pvr_mem_malloc((nrtt - (400u << 10)) & ~31u);
+    printf("PVRSTRM: VRAM free %u, then %u\n", (unsigned)nrtt, (unsigned)pvr_mem_available());
+    for (int c = 16; c < 20; c++) bad += case4(c);
+    if (hog) pvr_mem_free(hog);
+    for (int c = 0; c < 16; c++) {
+        if (c == 11) c = 15;
         const uint32_t g0 = ta_guard_n;
         band = c == 2 ? 1 : c < 3 ? 5 : 8; nlast = c < 3 ? 45 : c == 3 ? 69 : 40; nv = c == 4 || c == 5 ? 480 : 100; cover = c == 5;
         for (int i = 0; i < 12; i++) { if (c < 6) frame(c == 1); else frame2(c); vid_waitvbl(); }
