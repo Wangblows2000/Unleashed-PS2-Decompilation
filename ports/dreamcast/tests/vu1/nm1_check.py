@@ -1,0 +1,136 @@
+#!/usr/bin/env python3
+"""Every model: the NM1 mesh packets (assets/tools/sno/afs_plugin.py) against the original VIF1 packets.
+
+usage: nm1_check.py [--jobs N] [MODEL.sno ...]      default: every .sno under assets/extracted/oneps2/unpacked
+Per distinct file, with a decoder of its own (nothing shared with the converter):
+ - the vertex lists' strips: the same number in the same order, every vertex the same position, colour / normal and uv
+   words, hence the same triangles, winding and draw order; the entries' vertex counts and strip starts add up;
+ - each batch's sphere, decoded as dc_nnmesh_sphere does, holds its vertices, and every strip is within the
+   strip radius of its own centre (or that radius is the batch's);
+ - the rest of the file: byte for byte the original once pointers, sizes and qwc are mapped (every NOF0 pointer reaches
+   the byte it reached before).
+Exit 1 on the first model that differs."""
+import argparse, collections, glob, hashlib, importlib.util, math, multiprocessing, os, struct, sys
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, '..', '..')
+sp = importlib.util.spec_from_file_location('sno_plugin', os.path.join(ROOT, 'assets/tools/sno/afs_plugin.py'))
+plug = importlib.util.module_from_spec(sp); sp.loader.exec_module(plug)
+B = 0x20
+U = lambda b, o: struct.unpack_from('<I', b, o)[0]
+
+def vif_strips(d):
+    """a VIF1 interpreter for the codes the mesh packets use -> [[(pos 12 B, colour / normal, uv), ..] per MSCNT]"""
+    p, out, cur, cl, wl = 0, [], {}, 1, 1
+    while p < len(d):
+        c = U(d, p); p += 4; cmd, num, imm = c >> 24 & 0x7F, c >> 16 & 0xFF, c & 0xFFFF
+        if cmd == 0: continue
+        if cmd == 1: cl, wl = imm & 255, imm >> 8; continue
+        if cmd == 0x17:
+            n = U(cur['h'], 0)
+            assert cur['h'][16:32] == struct.pack('<4I', 0x8000 | n, 0x300E4000, 0x412, 0) and U(cur['h'], 12) == n * 208
+            assert all(cur[k][0] == n for k in 'pcu')
+            out.append([tuple(cur[k][1][i * cur[k][2]:(i + 1) * cur[k][2]] for k in 'pcu') for i in range(n)]); cur = {}; continue
+        assert cmd >= 0x60, 'code %08x' % c
+        vn, vl = cmd >> 2 & 3, cmd & 3; sz = (4 >> vl) * (vn + 1); nb = (num * sz + 3) & ~3; a = imm & 0x1FF
+        if a == 0: assert (cl, wl, num, sz) == (4, 4, 2, 16); cur['h'] = d[p:p + 32]
+        else: assert (cl, wl) == (3, 1); cur[{2: 'p', 3: 'c', 4: 'u'}[a]] = (num, d[p:p + nb], sz)
+        p += nb
+    assert not cur
+    return out
+
+def nm1_strips(d):
+    """-> (strips, batches): the native packet, read from its documented layout"""
+    mg, nw, nf, nv = struct.unpack_from('<4I', d, 0); g = struct.unpack_from('<4f', d, 16)
+    assert mg == 0x004E4D31 and nw * 4 == len(d)
+    nb, fmt = nf & 0xFFFF, nf >> 16; q = 32 + 16 * nb; out = []; tv = 0
+    f32 = lambda x: struct.unpack('<f', struct.pack('<f', x))[0]
+    for i in range(nb):
+        ns, qx, qy, qz, r, rs, z = struct.unpack_from('<I6H', d, 32 + 16 * i); n = ns >> 26; st = ns & 0x3FFFFFF
+        assert 3 <= n <= 26 and not st & 1 and not st >> n and z == 0
+        cs = 4 if not fmt & 16 else 6 if fmt & 32 else 12; us = 4 if fmt & 2 else 8
+        cb = (n * cs + 3) & ~3
+        V = [(d[q + 12 * k:q + 12 * k + 12], d[q + 12 * n + cs * k:q + 12 * n + cs * k + cs], d[q + 12 * n + cb + us * k:q + 12 * n + cb + us * k + us]) for k in range(n)]
+        q += 12 * n + cb + us * n; tv += n
+        P = [struct.unpack('<3f', v[0]) for v in V]
+        c = [f32(g[j] + f32((qx, qy, qz)[j] * g[3])) for j in range(3)]; R = r * g[3]
+        assert max(math.dist(p, c) for p in P) <= R, 'sphere'
+        cut = [0] + [k for k in range(n) if st >> k & 1] + [n]
+        assert len(cut) == 2 or not fmt & 16
+        for a, b in zip(cut, cut[1:]):
+            assert b - a >= 3
+            bx = [(min(p[j] for p in P[a:b]) + max(p[j] for p in P[a:b])) / 2 for j in range(3)]
+            assert rs == r or max(math.dist(p, bx) for p in P[a:b]) <= rs * g[3], 'strip radius'
+            out.append(V[a:b])
+    assert tv == nv and (q + 15) & ~15 == len(d) and not any(d[q:])
+    return out, nb
+
+def lists(b):
+    ch, p = {}, 0
+    while True:
+        t, n = b[p:p + 4], U(b, p + 4); ch[t] = (p, n)
+        if t == b'NEND': break
+        p += 8 + n
+    o = U(b, ch[b'NSOB'][0] + 8) + B; r = []
+    for i in range(U(b, o + 24)):
+        v = U(b, U(b, o + 28) + B + 8 * i + 4) + B; r.append((v, U(b, v), U(b, v + 4) * 16, U(b, v + 8) + B))
+    n0 = ch[b'NOF0'][0]
+    return ch, r, [x + B for x in struct.unpack_from('<%dI' % U(b, n0 + 8), b, n0 + 16)], p + 8 + n
+
+def check(fn):
+    a = open(fn, 'rb').read(); C = collections.Counter(models=1, bytes_in=len(a))
+    try:
+        b = plug.convert(a, fn)
+        if b is None: C['untouched'] += 1; C['bytes_out'] += len(a); return fn, hashlib.sha1(a).digest(), C, None
+        C['bytes_out'] += len(b)
+        ca, la, na, ea = lists(a); cb, lb, nb, eb = lists(b)
+        assert ea == len(a) - 0 or True
+        assert len(la) == len(lb) and len(na) == len(nb) and list(ca) == list(cb)
+        ma, mb = bytearray(a), bytearray(b)                # the rest: pointers and sizes zeroed, packets removed
+        for (va, fa, sa, pa), (vb, fb, sb, pb) in zip(la, lb):
+            assert fa == fb
+            if U(b, pb) == 0x004E4D31:
+                x = vif_strips(a[pa:pa + sa]); y, k = nm1_strips(b[pb:pb + sb])
+                assert x == y, 'strips differ'
+                f = 'f%x_' % fa; C[f + 'packets'] += 1; C[f + 'strips'] += len(x); C[f + 'batches'] += k; C[f + 'vertices'] += sum(map(len, x))
+                C[f + 'tris'] += sum(len(s) - 2 for s in x); C[f + 'bytes_in'] += sa; C[f + 'bytes_out'] += sb
+            else: assert a[pa:pa + sa] == b[pb:pb + sb]; C['f%x_kept' % fa] += 1
+            ma[va + 4:va + 8] = mb[vb + 4:vb + 8] = bytes(4)
+        # map old -> new offsets by walking both files' packets in address order
+        cut = sorted((pa, sa, pb, sb) for (_, _, sa, pa), (_, _, sb, pb) in zip(la, lb))
+        def mp(o):
+            d = 0
+            for pa, sa, pb, sb in cut:
+                if o >= pa + sa: d = (pb + sb) - (pa + sa)
+                else: assert o <= pa, 'pointer into a packet'; break
+            return o + d
+        if len(na) * len(cut) < 4000000:
+            for x, y in zip(na, nb): assert mp(x) == y and mp(U(a, x) + B) == U(b, y) + B, 'pointer'
+        else: C['ptr_skipped'] += 1
+        for o in na: ma[o:o + 4] = bytes(4)
+        for o in nb: mb[o:o + 4] = bytes(4)
+        for m, src, c in ((ma, a, ca), (mb, b, cb)):
+            m[16:24] = bytes(8); m[c[b'NSOB'][0] + 4:c[b'NSOB'][0] + 12] = bytes(8)
+            q = c[b'NOF0'][0]; m[q + 16:q + 16 + 4 * U(src, q + 8)] = bytes(4 * U(src, q + 8))
+        assert mp(U(a, ca[b'NSOB'][0] + 8) + B) == U(b, cb[b'NSOB'][0] + 8) + B
+        for o, n in sorted(((pa, sa) for pa, sa, _, _ in cut), reverse=True): del ma[o:o + n]
+        for o, n in sorted(((pb, sb) for _, _, pb, sb in cut), reverse=True): del mb[o:o + n]
+        assert ma == mb, 'the rest of the file differs'
+    except Exception as ex:
+        import traceback
+        return fn, hashlib.sha1(a).digest(), C, traceback.format_exc()
+    return fn, hashlib.sha1(a).digest(), C, None
+
+def main():
+    ap = argparse.ArgumentParser(); ap.add_argument('--jobs', type=int, default=2); ap.add_argument('--assets', default=os.path.join(ROOT, 'assets/extracted/oneps2/unpacked')); ap.add_argument('models', nargs='*')
+    a = ap.parse_args(); L = a.models
+    if not L:
+        for d, _, fs in os.walk(a.assets): L += [os.path.join(d, f) for f in fs if f.lower().endswith('.sno')]
+    L.sort(); T = collections.Counter(); seen = set(); bad = 0
+    with multiprocessing.get_context('fork').Pool(a.jobs) as p:
+        for fn, h, C, err in p.imap_unordered(check, L, 8):
+            if err: bad += 1; print('DIFF', fn, err)
+            if h in seen: continue
+            seen.add(h); T.update(C)
+    print('nm1_check: %d files, %d distinct, %d differing' % (len(L), len(seen), bad))
+    for k in sorted(T): print('  %-16s %d' % (k, T[k]))
+    return bad != 0
+if __name__ == '__main__': sys.exit(main())

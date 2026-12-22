@@ -474,7 +474,7 @@ uint32_t __wrap_func_005239A0(MC_ARGS) { mc_count(0, a0); return __real_func_005
 uint32_t __wrap_func_0052CA90(MC_ARGS) { mc_count(1, a0); return __real_func_0052CA90(MC_PASS); }
 uint32_t __wrap_func_005339B0(MC_ARGS) { mc_count(2, a0); return __real_func_005339B0(MC_PASS); }
 
-void dc_nnmesh_report(void) __attribute__((weak));   /* src/platform/dc_nnmesh.c: the "nnmesh:" line */
+void dc_nnmesh_report(void) __attribute__((weak));   /* dc_vu1.c: the "nnmesh:" line */
 void dc_meshcull_report(void) {   /* PROF windows, after the "gamecut:" line (src/platform/dc_gamecut.c) */
     if (dc_nnmesh_report) dc_nnmesh_report();
     const struct dc_meshcull_stats *s = &dc_meshcull_st;

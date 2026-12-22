@@ -5,7 +5,11 @@
  * memory, the VU1 counters and (on) the qwords the SD path did not write (the taken batches' input [TOP, TOP+2+3n)).
  *   sdcmp_X CORPUS.vmc DUMP [-r ROUNDS] [-g GIF] [-P]    -P (on): poison every taken batch's input range after the batch
  *   sdcmp_X -c DUMP_OFF DUMP_ON                             compare: 0 differing meshes = exit 0
- * The GIF stream (-g) is byte-comparable with meshrun -N's. */
+ * The GIF stream (-g) is byte-comparable with meshrun -N's.
+ *   sdcmp_ta CORPUS.vmc DUMP -T TRI [-W]    the triangles in the TA pool per mesh, in order (x y z u v colour fog a vertex);
+ *                                           -W: no window (nothing dropped for being outside it)
+ *   sdcmp_ta -t TRI_A TRI_B [-x]            the same triangles in the same order; -x: but for triangles outside the
+ *                                           window (-xw: -w's) or under 2 pixels in x and y (the drops differ) */
 #include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -13,7 +17,7 @@
 #include "dc_vu1.h"
 #include "dc_sd.h"
 #include "vmc.h"
-#ifdef VMC_NNMESH
+#ifdef VMC_VIF1RUN
 #include "dc_nnmesh.h"
 #endif
 
@@ -110,7 +114,60 @@ static int compare(const char *fa, const char *fb) {
     return bad != 0;
 }
 
+#ifdef SD_TA
+static FILE *tf;
+static void tri_dump(uint32_t mesh) {
+    extern const uint32_t *ta_stub_pool(uint32_t *);
+    static uint32_t done;
+    uint32_t n, nt = 0;
+    const uint32_t *const p = ta_stub_pool(&n);
+    static uint32_t t[1 << 23];
+    for (uint32_t i = done, k = 0; i < n; i++) {
+        if (++k >= 3) { for (int j = 0; j < 3; j++) memcpy(t + 21 * nt + 7 * j, p + 8 * (i - 2 + j) + 1, 28); nt++; }
+        if (p[8 * i] == 0xF0000000u) k = 0;
+    }
+    done = n;
+    fwrite(&mesh, 4, 1, tf); fwrite(&nt, 4, 1, tf); fwrite(t, 84, nt, tf);
+}
+static float tri_w = 640, tri_h = 480;
+static int tri_out(const uint32_t *t) {      /* outside the window (ta_stub.c's; -xw: sdcmp -w's), or tiny */
+    const float *const f = (const float *)t;
+    float x0 = 1e30f, x1 = -1e30f, y0 = 1e30f, y1 = -1e30f;
+    for (int j = 0; j < 3; j++) {
+        const float x = f[7 * j], y = f[7 * j + 1];
+        if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+    }
+    return x1 < 0 || y1 < 0 || x0 > tri_w || y0 > tri_h || (x1 - x0 < 2.1f && y1 - y0 < 2.3f);
+}
+static int tri_cmp(const char *fa, const char *fb, const int more) {
+    FILE *a = fopen(fa, "rb"), *b = fopen(fb, "rb");
+    static uint32_t ta[1 << 23], tb[1 << 23];
+    uint32_t ha[2], hb[2], bad = 0, nm = 0, na = 0, nb = 0, ex = 0, ea = 0;
+    if (!a || !b) return 2;
+    while (fread(ha, 4, 2, a) == 2) {
+        if (fread(hb, 4, 2, b) != 2 || ha[0] != hb[0]) { printf("sdcmp -t: records differ\n"); return 1; }
+        if (fread(ta, 84, ha[1], a) != ha[1] || fread(tb, 84, hb[1], b) != hb[1]) return 2;
+        nm++; na += ha[1]; nb += hb[1];
+        uint32_t i = 0, k = 0, d = 0;
+        while (i < ha[1] || k < hb[1]) {
+            if (i < ha[1] && k < hb[1] && !memcmp(ta + 21 * i, tb + 21 * k, 84)) { i++; k++; continue; }
+            if (more && k < hb[1] && tri_out(tb + 21 * k)) { ex++; k++; continue; }
+            if (more && i < ha[1] && tri_out(ta + 21 * i)) { ea++; i++; continue; }
+            d = 1; break;
+        }
+        if (d) { if (bad++ < 5) printf("mesh %u: triangle %u of %u / %u of %u differs\n", ha[0], i, ha[1], k, hb[1]); }
+    }
+    printf("sdcmp: triangles of %u meshes: %u / %u, %u meshes differing, only in the first / second (outside the window or tiny) %u / %u\n", nm, na, nb, bad, ea, ex);
+    return bad != 0;
+}
+#endif
 int main(int argc, char **argv) {
+#ifdef SD_TA
+    if (argc >= 4 && !strcmp(argv[1], "-t")) {
+        if (argc > 4 && !strcmp(argv[4], "-xw")) { tri_w = 260; tri_h = 219; }
+        return tri_cmp(argv[2], argv[3], argc > 4);
+    }
+#endif
     if (argc >= 4 && !strcmp(argv[1], "-c")) return compare(argv[2], argv[3]);
     if (argc < 3) { fprintf(stderr, "usage: sdcmp CORPUS.vmc DUMP [-r ROUNDS] [-g GIF] [-P] | sdcmp -c A B\n"); return 2; }
     int rounds = 2, offm = 0;
@@ -134,6 +191,8 @@ int main(int argc, char **argv) {
             const float w[6] = { 2048.0f - 322.0f, 2048.0f - 60.0f, 2048.0f - 226.0f, 2048.0f - 20.0f, 1e-30f, 1e30f };
             memcpy(ta_stub_win, w, sizeof w);
         }
+        else if (!strcmp(argv[i], "-T") && i + 1 < argc) { tf = fopen(argv[++i], "wb"); if (!tf) { perror(argv[i]); return 2; } }
+        else if (!strcmp(argv[i], "-W")) { extern int ta_stub_win_on; ta_stub_win_on = 0; }
         else if (!strcmp(argv[i], "-o")) offm = 1;   /* every third mesh drawn off-target (begin 2, the off query) */
         else if (!strcmp(argv[i], "-r")) { extern int ta_stub_refuse; ta_stub_refuse = 1; }   /* begin refuses some packets */
 #endif
@@ -162,6 +221,7 @@ int main(int argc, char **argv) {
 #ifdef SD_TA
             dc_vu1_ta_close();                                /* as the next GS entry would */
             r.th = ta_stub_hash(&r.tn); r.tp = ta_stub_pool_hash();
+            if (tf) tri_dump(i);
 #endif
             r.mesh = i; r.round = (uint32_t)k; r.gh = gh; r.gq = gq;
 #ifdef DC_SD_TEST
@@ -190,7 +250,7 @@ int main(int argc, char **argv) {
         printf("VIFCNT: %08x ub %u mb %u cl %u wl %u calls %08x\n", (unsigned)fnv(2166136261u, vmc_vifcnt, sizeof vmc_vifcnt), vmc_vifb[0],
                vmc_vifb[1], (unsigned)vmc_vifcyc[0], (unsigned)vmc_vifcyc[1], (unsigned)fnv(2166136261u, dc_vu1_prog_calls, sizeof dc_vu1_prog_calls));
     }
-#ifdef VMC_NNMESH     /* the registered-packet path (dc_nnmesh.h): its counters, and sd_behind decided by the batch sphere */
+#ifdef VMC_VIF1RUN    /* native mesh packets (dc_nnmesh.h): the counters, and sd_behind decided by the batch sphere */
     dc_nnmesh_report();
     printf("nnmesh: all-behind batches %lu, of them by their sphere %lu\n", (unsigned long)dc_sd_stats.behind, (unsigned long)dc_sd_stats.b_sphere);
 #endif

@@ -138,6 +138,18 @@ int dc_vu1n_sd_nc(dc_vu1_t *v, const struct dc_sd_batch *b, int itof, int vif);
 int dc_vu1n_ta_iv(dc_vu1_t *v, uint32_t tagqw, const uint32_t *iv, uint32_t n);
 int dc_vu1n_ta_iv_on(void);                                   /* the direct TA path is on (dc_vu1n_ta_iv may take) */
 int dc_vu1n_sd_drop_ta_iv(dc_vu1_t *v, uint32_t top, const uint32_t *iv, uint32_t n);
+/* Batch spheres against the drawn area, before a vertex is transformed (dc_nnmesh.h: a native mesh packet's sphere; the
+ * no-clip handlers and dc_sd.c sd_fast).  dc_vu1n_sph_key: whose rows are set (constants' dc_vu1_kgen, the packet's
+ * grid, 1 no-clip / 2 c7a466da family); not the batch's: dc_vu1n_sph_set(L, grid) first, L = the screen x, y and w rows
+ * (x = L0 . P / L2 . P in the window's units, GS pixels).  dc_vu1n_sph_out: 1 = every vertex in the sphere is in front
+ * (w in (lo, hi), lo >= 0), beyond the same edge of the drawn area (its 2 pixel margin, as the drop on the transformed
+ * vertices), and has its Q inside the depth fit's range: nothing of the batch can be drawn and the fit does not change;
+ * asked of the state as it is now (gs_pvr_vu_window).  tag: the batch's GIF tag */
+typedef struct { uint32_t gen, kind; const float *grid; } dc_vu1n_sph_key_t;
+extern dc_vu1n_sph_key_t dc_vu1n_sph_key;
+void dc_vu1n_sph_set(const float L[3][4], const float *grid);
+struct dc_nnmesh_pk;
+int dc_vu1n_sph_out(const uint32_t *tag, const struct dc_nnmesh_pk *t, float lo, float hi);
 /* dc_vu1n_ta_drop: the packet with this tag (NLOOP n, at TOP+112) is not drawn, as a culled one: r2 = the records of
  * its last two vertices (the open strip batch's history and gs_pvr's GS registers); the direct TA path on */
 void dc_vu1n_ta_drop(const uint32_t *tag, const uint32_t *r2, uint32_t n);
