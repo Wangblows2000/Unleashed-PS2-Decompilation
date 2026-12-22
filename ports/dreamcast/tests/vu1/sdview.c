@@ -152,7 +152,7 @@ int main(int argc, char **argv) {
 #ifdef SD_SPH
     { const float w[6] = { 2048.0f - 322.0f, 2048.0f - 60.0f, 2048.0f - 226.0f, 2048.0f - 20.0f, 1e-30f, 1e30f }; memcpy(ta_stub_win, w, sizeof w); }
 #endif
-    uint64_t tot[3] = { 0, 0, 0 }; uint32_t nv = 0, bad_ac = 0, bad_so = 0, oh = 2166136261u;
+    uint64_t tot[3] = { 0, 0, 0 }; uint32_t nv = 0, bad_ac = 0, bad_so = 0, bad_rg = 0, oh = 2166136261u;
     for (uint32_t i = 0; i < v.h->nmesh; i++) {
         dc_vu1_sync();
         memcpy(&snap, &dc_vu1, sizeof snap);
@@ -227,7 +227,7 @@ int main(int argc, char **argv) {
 #ifdef SD_SPH
         sph_bad[0] += rh[1] != rh[2]; sph_bad[4] += sph_rh[1] != sph_rh[2]; sph_bad[1] += mh[1] != mh[2];
 #endif
-        bad_ac += ac; bad_so += so;
+        bad_ac += ac; bad_so += so; bad_rg += rh[0] != rh[2];
         oh = fnv(oh, &gh[2], 4); oh = fnv(oh, &rh[2], 4); oh = fnv(oh, &mh[2], 4); oh = fnv(oh, &th[2], 4);
         nv += v.m[i].nvert;
         for (int md = 0; md < 3; md++) tot[md] += best[md];
@@ -292,8 +292,8 @@ int main(int argc, char **argv) {
 #endif
     printf("SDVIEW: output hash %08lx (assembly path: GIF, registers, VU memory, TA; equal across builds = same output)\n",
            (unsigned long)oh);
-    printf("SDVIEW: done meshes %u vertices %lu | ns/v off %lu C %lu asm %lu | mismatches asm-C %lu sd-off %lu\n",
+    printf("SDVIEW: done meshes %u vertices %lu | ns/v off %lu C %lu asm %lu | mismatches asm-C %lu sd-off %lu (registers %lu)\n",
            (unsigned)v.h->nmesh, (unsigned long)nv, (unsigned long)(tot[0] / nv), (unsigned long)(tot[1] / nv),
-           (unsigned long)(tot[2] / nv), (unsigned long)bad_ac, (unsigned long)bad_so);
+           (unsigned long)(tot[2] / nv), (unsigned long)bad_ac, (unsigned long)bad_so, (unsigned long)bad_rg);
     return 0;
 }

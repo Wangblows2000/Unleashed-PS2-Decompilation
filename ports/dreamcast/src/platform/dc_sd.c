@@ -632,6 +632,18 @@ static __attribute__((noinline)) void sd_sph(const uintptr_t bp) {
     dc_vu1n_sph_set(L, ((const dc_sd_bound_t *)bp)->grid);
     dc_vu1n_sph_key.gen = sk.gen; dc_vu1n_sph_key.kind = 2;
 }
+/* the start of the next run of strips after the one from vertex i (n: none): the first strip start an odd number of
+ * vertices on.  The backface sign alternates from a batch's first vertex, so with the test on such a strip needs the
+ * pass from its own start; a strip start an even number on has the sign it would have alone */
+AI uint32_t sd_run_end(const uint32_t odd, const uint32_t i, const uint32_t n) {
+    const uint32_t x = (odd >> i) & 0xAAAAAAAAu;
+    return x ? i + (uint32_t)__builtin_ctz(x) : n;
+}
+static __attribute__((noinline)) uint32_t sd_run_last(const uint32_t odd, const uint32_t n) {   /* the last run's start */
+    uint32_t i = 0, e;
+    while ((e = sd_run_end(odd, i, n)) < n) i = e;
+    return i;
+}
 /* the handler's format test and sk's state are in the same test (sd_fast_x sorts a miss as the handler and sd_fast
  * did: another format, sk out of date, another check) */
 AI int sd_fast(dc_vu1_t *v, const dc_sd_batch_t *b, const int itof) {
@@ -674,6 +686,9 @@ AI int sd_fast(dc_vu1_t *v, const dc_sd_batch_t *b, const int itof) {
     const dc_nnmesh_pk_t *const T = ((const dc_sd_bound_t *)bpa)->t;
     uint32_t sph = (uint32_t)(T != 0) & (uint32_t)(top <= 528);
     __asm__("" : "+r"(sph));
+    /* several strips (dc_nnmesh.h); odd: their starts when the backface test is on (cull sign not 0), else 0 */
+    uint32_t st = ((const dc_sd_bound_t *)bpa)->starts;
+    const uint32_t odd = st & -(uint32_t)((vu_f2u(m[506].f[2]) << 1) != 0);
     if (sph) {
         float S[4];
         dc_nnmesh_sphere(S, T, ((const dc_sd_bound_t *)bpa)->grid);
@@ -683,33 +698,42 @@ AI int sd_fast(dc_vu1_t *v, const dc_sd_batch_t *b, const int itof) {
         const float mag = (fabsf(k0) * (fabsf(S[0]) + r) + fabsf(k1) * (fabsf(S[1]) + r) + fabsf(k2) * (fabsf(S[2]) + r) + fabsf(k3)) * as;
         const float ub = (((k0 * S[0] + k1 * S[1]) + k2 * S[2]) + k3) * s26w + ext * as + mag * 0x1p-18f;
         if (ub + fabsf(ub) * 0x1p-9f + 0x1p-9f < K[33]) {
-            DC_STAT(dc_sd_stats.matched++); DC_STAT(dc_sd_stats.b_sphere++); return sd_behind(v, b, f16[2], kf);
+            DC_STAT(dc_sd_stats.matched++); DC_STAT(dc_sd_stats.b_sphere++);
+            /* (the cull sign it leaves: the last strip's) */
+            return sd_behind(v, b, vu_u2f(vu_f2u(st ? m[506].f[2] : f16[2]) ^ (odd ? sd_run_last(odd, n) << 31 : 0)), kf);
         }
     }
-    /* several strips (dc_nnmesh.h; the caller cuts where a strip start does not suit the backface test: checked here) */
-    uint32_t st = ((const dc_sd_bound_t *)bpa)->starts;
-    if (__builtin_expect((uint32_t)((st & 0xAAAAAAAAu) != 0) & (uint32_t)((vu_f2u(f16[2]) << 1) != 0), 0)) return 0;
     /* outside the drawn area by its sphere (dc_vu1.h dc_vu1n_sph_out): the pass runs over the last four vertices only,
      * which give the registers, the last vertex's GIF words and the last two records as the whole batch does (the two
-     * before them their backface history), and the batch goes as one dropped after the pass.  of: the first of them */
-    uint32_t of = 0, out = 0;
+     * before them their backface history; from the last run's start when that is later), and the batch goes as one
+     * dropped after the pass.  of: the first of them, rs: its run's start */
+    uint32_t of = 0, out = 0, rs = 0;
     if (sph) {
         if ((dc_vu1n_sph_key.gen ^ sk.gen) | (dc_vu1n_sph_key.kind ^ 2u) | (uint32_t)(dc_vu1n_sph_key.grid != ((const dc_sd_bound_t *)bpa)->grid)) sd_sph(bpa);
         out = (uint32_t)dc_vu1n_sph_out(b->tag, T, K[33], K[34]);
         of = (n - 4) & -(out & (uint32_t)(n > 4));
+        if (of && odd) { rs = sd_run_last(odd, n); if (of < rs) of = rs; }
     }
     dc_sd_p2_t *const a = &sd_pa;
 pass:
-    a->pos = b->pos + 3 * of; a->uv = b->uv + (itof ? of : 2 * of); a->n = n - of; a->col = b->col + of;
     {
         const uint32_t *const r28 = (const uint32_t *)v->vf[28], *const r29 = (const uint32_t *)v->vf[29];
         uint32_t *const h = (uint32_t *)a->h;
         h[0] = r28[0]; h[1] = r28[1]; h[2] = r28[2]; h[3] = r29[0]; h[4] = r29[1]; h[5] = r29[2];
-        h[6] = vu_f2u(f16[2]) ^ of << 31; h[7] = vu_f2u(v->q);      /* (the cull sign alternates per vertex) */
-    }
-    if (!(itof ? dc_sd_p2_PIv(a) : dc_sd_p2_Pv(a))) {
-        if (out) { out = 0; of = 0; goto pass; }
-        return st ? 0 : itof ? sd_slow_PI(v, b, 1) : sd_slow_P(v, b, 1);
+        h[7] = vu_f2u(v->q);
+        /* run by run: each from the cull sign a batch of its own would start with (f16's, then memory's), the history and Q
+         * going on from the run before, as from batch to batch */
+        uint32_t cs = vu_f2u(f16[2]) ^ (of - rs) << 31;
+        for (uint32_t i = of, e; i < n; i = e, rs = e, cs = vu_f2u(m[506].f[2])) {
+            e = odd ? sd_run_end(odd, rs, n) : n;
+            a->pos = b->pos + 3 * i; a->uv = b->uv + (itof ? i : 2 * i); a->n = e - i; a->col = b->col + i;
+            a->out = (dc_vq_t *)(sd_iv + 8 * (i - of));
+            h[6] = cs;
+            if (__builtin_expect(!(itof ? dc_sd_p2_PIv(a) : dc_sd_p2_Pv(a)), 0)) {
+                if (out) { out = 0; of = 0; rs = 0; goto pass; }
+                return st ? 0 : itof ? sd_slow_PI(v, b, 1) : sd_slow_P(v, b, 1);
+            }
+        }
     }
     for (st >>= of; st; st &= st - 1) {                   /* a strip starts at vertex i: ADC on i and i + 1 */
         uint32_t *const f = sd_iv + 8 * (uint32_t)__builtin_ctz(st) + DC_IV_F;   /* (of: the starts before it are dropped) */

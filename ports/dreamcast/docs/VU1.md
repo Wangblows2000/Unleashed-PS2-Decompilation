@@ -1928,9 +1928,10 @@ dc_nnmesh.c, draw-leaf wraps, 70 KiB of tables, signature, eviction, free hooks)
   2914 2,820 -> 999, 2916 3,709 -> 1,086. Models a further -5.4 MB (105.4 MB). At a strip start i the fused kernel's glue
   puts the TA's end-of-strip on entry i - 1 (the entries are those of the separate strips), nc_batch and sd_fast set the
   GS ADC bit on vertices i and i + 1 (the strip-run converter, or the GS parser, then draws exactly the separate strips).
-  c7a466da / d8dd38e2 alternate the backface sign from a batch's first vertex: with the test on (506.z != 0) the runner
-  cuts a batch at starts on an odd vertex of the piece (nm_smask / nm_split). Declined (a vertex outside the guard band,
-  another state): strip by strip as before.
+  c7a466da / d8dd38e2 alternate the backface sign from a batch's first vertex: with the test on (506.z != 0) sd_fast
+  runs its pass once per run of strips, a new run at each start on an odd vertex of the last (sd_run_end), with the
+  sign that strip has alone; the records are one packet either way. Declined (a vertex behind the near plane, another
+  state): strip by strip as before (nm_split).
 - What a stitched batch does not keep is the per-strip granularity of the drops: a batch goes only when all of it is
   outside the drawn area; the screen-size cull needs every strip under its size (largest strip radius rs, bounded over the
   batch's sphere). So a few strips that were dropped are sent, none of them visible.
