@@ -58,7 +58,7 @@ def pool_cases(elf_a, elf_b, work):
     # boot change, layout switch, --exclude, a grown file: each from a retired image
     for name, (e0, l0, x0), (e1, l1, x1), want in (
             ('boot B from a boot A donor', (elf_a, 'compact', ()), (elf_b, 'compact', ()), True),
-            ('compact from an end-layout donor', (elf_a, 'end', ()), (elf_a, 'compact', ()), True),
+            ('compact after an end-layout image (every extent differs)', (elf_a, 'end', ()), (elf_a, 'compact', ()), False),
             ('--exclude PS2_MOV from a full donor', (elf_a, 'compact', ()), (elf_b, 'compact', ('--exclude', 'PS2_MOV')), None)):
         retire(image(e0, l0, *x0)); h, used = build(e1, l1, *x1)
         case(name + (' (donor used)' if used else ' (full write)'), h == ref(e1, l1, *x1) and (want is None or used == want))

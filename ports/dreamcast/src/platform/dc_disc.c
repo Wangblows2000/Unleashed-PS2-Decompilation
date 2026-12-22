@@ -45,9 +45,8 @@ int dc_disc_p0_direct = DC_DISC_P0_DEFAULT;
                                           * break (P0-direct DMA) or, without src/dma, in BOUNCE_SCT chunks: same data,
                                           * smaller chunks (bss_trim, docs/MEMORY_FIT.md section 10) */
 #define RETRIES    3
-#define CACHE_N    8                     /* sector cache: directory sectors, byte-read head/tail sectors */
+#define CACHE_N    5                     /* sector cache: byte-read head/tail sectors */
 
-static uint32_t g_root_lba, g_root_size;
 static uint8_t  g_bounce[BOUNCE_SCT * 2048] __attribute__((aligned(32)));
 static uint32_t g_next_lba = 0xFFFFFFFFu;     /* drive head model for the benchmark throttle */
 
@@ -90,7 +89,7 @@ static int io_class_of_path(const char *p) {
     if (strstr(u, "SEBANK.BIN")) return IOC_SEBANK;
     if (strstr(u, "COLD.BIN")) return IOC_COLD;
     if (strstr(u, "PSDATA.BIN")) return IOC_PSDATA;
-    if (strstr(u, "OVL") || (e && !strcmp(e, ".OVL"))) return IOC_OVL;
+    if (strstr(u, "OVL") || (e && (!strcmp(e, ".OVL") || !strcmp(e, ".SH4")))) return IOC_OVL;
     if (e && (!strcmp(e, ".ADX") || !strcmp(e, ".AIX") || !strcmp(e, ".AHX") || !strcmp(e, ".SFD") || !strcmp(e, ".AST")))
         return IOC_STREAM;
     return IOC_OTHER;
@@ -195,6 +194,9 @@ static int cmd_read(uint32_t lba, uint32_t n, void *buf, int dma) {
         r = dma ? cdrom_read_sectors_ex(buf, lba + 150, n, true) : cdrom_read_sectors(buf, lba + 150, n);  /* FAD = LBA + 150 */
         g_cmd_t0 = 0;
         io_account(lba, n, timer_us_gettime64() - t0);
+#ifdef DC_ADXF_TRACE   /* ADXFTRACE=1: every drive command (tests/gdrom/load_phases.py) */
+        printf("DISC C %u %u %u %u\n", (unsigned)(t0 / 1000), (unsigned)(timer_us_gettime64() - t0), (unsigned)lba, (unsigned)n);
+#endif
         DC_CRUMB(CR_DISC_END, lba, (uint32_t)r);
         if (r == ERR_OK) return 0;
         dc_disc_stats.retries++;
@@ -354,6 +356,9 @@ static int pending(const dc_disc_req *r) {
 
 int dc_disc_wait(dc_disc_req *r) {
     int waited = 0;
+#ifdef DC_ADXF_TRACE
+    uint64_t t0 = timer_us_gettime64();
+#endif
     mutex_lock(&g_q);
     while (pending(r)) {
         if (cond_wait_timed(&g_cv, &g_q, 2000) && pending(r) && (++waited & 7) == 1) {   /* report every 16 s */
@@ -367,6 +372,10 @@ int dc_disc_wait(dc_disc_req *r) {
         }
     }
     mutex_unlock(&g_q);
+#ifdef DC_ADXF_TRACE   /* who waited for which read, how long */
+    if (timer_us_gettime64() - t0 >= 500) printf("DISC W %u %u %u %u %s\n", (unsigned)(t0 / 1000), (unsigned)(timer_us_gettime64() - t0),
+                                                 (unsigned)r->lba, (unsigned)r->nsct, thd_get_current()->label);
+#endif
     return r->state == DC_DISC_REQ_OK ? 0 : -1;
 }
 
@@ -496,6 +505,53 @@ int dc_disc_read_bytes(const dc_disc_file *f, uint32_t off, uint32_t len, void *
 /* ---- ISO9660 on the high-density track ---- */
 static uint32_t le32(const uint8_t *p) { return p[0] | p[1] << 8 | p[2] << 16 | (uint32_t)p[3] << 24; }
 
+/* Every file of the disc: hash of its upper-case path -> extent, read once at boot in one pass (345 files: 4 KiB, three
+ * sectors of the sector cache). The directories lie at the inner edge of the disc, the data at the outer one: a lookup on
+ * the disc cost 0.17-0.4 s of seeks per stage load, and a long seek under the music stream in play. */
+#define FNV0 2166136261u
+static struct { uint32_t h, lba, size; } *g_file;
+static uint32_t g_nfile;
+static uint32_t fnv(uint32_t h, int c) { return (h ^ (uint8_t)c) * 16777619u; }
+static int files_load(uint32_t root_lba, uint32_t root_size) {
+    enum { WIN = 16, DIRS = 96 };
+    free(g_file); g_file = NULL; g_nfile = 0;
+    struct { uint32_t lba, size, h; } *dir = malloc(DIRS * sizeof *dir);
+    uint8_t *win = memalign(32, WIN * 2048);
+    uint32_t nd = 1, cap = 0, w = ~0u;
+    int bad = !dir || !win;
+    if (!bad) { dir[0].lba = root_lba; dir[0].size = root_size; dir[0].h = FNV0; }
+    for (uint32_t d = 0; d < nd && !bad; d++)                       /* breadth first = the order they lie in (make_gdi.py) */
+        for (uint32_t k = 0; k < (dir[d].size + 2047) / 2048 && !bad; k++) {
+            uint32_t l = dir[d].lba + k, p = 0;
+            if (l < w || l >= w + WIN) { w = l; if (dc_disc_read_lba(w, WIN, win)) { bad = 1; break; } }
+            const uint8_t *r = win + (l - w) * 2048;
+            for (; p < 2048 && r[p]; p += r[p]) {
+                const uint8_t *e = r + p; uint32_t n = 0, h = dir[d].h;
+                if (e[32] == 1 && e[33] < 2) continue;              /* "." and ".." */
+                while (n < e[32] && e[33 + n] != ';') n++;
+                if (n && e[33 + n - 1] == '.') n--;                 /* "NAME." = a file without extension */
+                for (uint32_t i = 0; i < n; i++) h = fnv(h, toupper(e[33 + i]));
+                if (e[25] & 2) {
+                    if (nd == DIRS) { bad = 1; break; }
+                    dir[nd].lba = le32(e + 2); dir[nd].size = le32(e + 10); dir[nd++].h = fnv(h, '/');
+                    continue;
+                }
+                for (uint32_t i = 0; i < g_nfile; i++) if (g_file[i].h == h) { printf("DISC: two files with path hash %08lx\n", (unsigned long)h); bad = 1; }
+                if (g_nfile == cap) {
+                    void *t = realloc(g_file, (cap += 64) * sizeof *g_file);
+                    if (!t) { bad = 1; break; }
+                    g_file = t;
+                }
+                g_file[g_nfile].h = h; g_file[g_nfile].lba = le32(e + 2); g_file[g_nfile++].size = le32(e + 10);
+            }
+        }
+    free(win); free(dir);
+    if (bad) { printf("DISC: directories not read\n"); return -1; }
+    void *t = realloc(g_file, g_nfile * sizeof *g_file); if (t) g_file = t;
+    printf("DISC: %lu files in %lu directories, table %lu B\n", (unsigned long)g_nfile, (unsigned long)nd, (unsigned long)(g_nfile * sizeof *g_file));
+    return 0;
+}
+
 int dc_disc_init(void) {
     cd_toc_t toc;
     uint32_t lba = 45000;
@@ -512,49 +568,23 @@ int dc_disc_init(void) {
     }
     start_reader();
     if (dc_disc_read_lba(lba + 16, 1, pvd) || memcmp(pvd, "\001CD001", 6)) return -1;
-    g_root_lba  = le32(pvd + 156 + 2);
-    g_root_size = le32(pvd + 156 + 10);
-    return 0;
-}
-
-static int namecmp(const uint8_t *rec, const char *name, size_t len) {
-    size_t n = rec[32], i;
-    const uint8_t *s = rec + 33;
-    for (i = 0; i < n && s[i] != ';'; i++) ;
-    n = i;
-    if (n && s[n - 1] == '.') n--;              /* "NAME." for extension-less files */
-    if (n != len) return 1;
-    for (i = 0; i < n; i++) if (toupper(s[i]) != toupper((unsigned char)name[i])) return 1;
-    return 0;
+    return files_load(le32(pvd + 156 + 2), le32(pvd + 156 + 10));
 }
 
 int dc_disc_open(const char *path, dc_disc_file *out) {
-    uint32_t lba = g_root_lba, size = g_root_size;
-    uint8_t sec[2048];
-    const char *p0 = path;
-    while (*path == '/' || *path == '\\') path++;
-    while (*path) {
-        const char *e = path;
-        uint32_t s, found = 0;
-        while (*e && *e != '/' && *e != '\\') e++;
-        for (s = 0; s < (size + 2047) / 2048 && !found; s++) {
-            uint32_t p = 0;
-            if (cached(lba + s, 0, 2048, sec)) return -1;
-            while (p < 2048 && sec[p]) {
-                if (!namecmp(sec + p, path, (size_t)(e - path))) {
-                    lba = le32(sec + p + 2); size = le32(sec + p + 10);
-                    found = 1; break;
-                }
-                p += sec[p];
-            }
-        }
-        if (!found) return -1;
-        path = e;
-        while (*path == '/' || *path == '\\') path++;
+    uint32_t h = FNV0;
+    const char *p = path;
+    while (*p == '/' || *p == '\\') p++;
+    for (; *p; p++) {
+        if (*p == '/' || *p == '\\') { while (p[1] == '/' || p[1] == '\\') p++; if (p[1]) h = fnv(h, '/'); }
+        else h = fnv(h, toupper((unsigned char)*p));
     }
-    out->lba = lba; out->size = size;
-    io_note_file(p0, lba, size);
-    return 0;
+    for (uint32_t i = 0; i < g_nfile; i++) if (g_file[i].h == h) {
+        out->lba = g_file[i].lba; out->size = g_file[i].size;
+        io_note_file(path, out->lba, out->size);
+        return 0;
+    }
+    return -1;
 }
 
 void dc_disc_stats_print(const char *tag) {

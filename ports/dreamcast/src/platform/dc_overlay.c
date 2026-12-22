@@ -169,7 +169,7 @@ static int ovl_fill(void *dst, uint32_t va, uint32_t len, void *arg) {
         if (len == DC_VM_FRAME && dc_cold_frame_get(dst, key) == 0) { l2ins++; rep_l2++; report(); return 0; }
         uint32_t n = h->code - off < len ? h->code - off : len, nsct = (n + 2047) / 2048, s = 0;
         uint64_t t0 = timer_ns_gettime64();
-        if (disc_read(res[r].f.lba + (DC_OVL_HDR + off) / 2048, nsct, dst)) {
+        if (disc_read(res[r].f.lba + (h->code_off + off) / 2048, nsct, dst)) {
             fill_err++; printf("OVL: %s page %lu: read error\n", h->name, (unsigned long)pg); return -1;
         }
         uint64_t d = timer_ns_gettime64() - t0;
@@ -233,7 +233,7 @@ static int load_image(const char *mwo3, uint32_t id, uint32_t load, int r) {
     if (dc_disc_open(path, &f)) { printf("OVL: %s not on the disc\n", path); return -1; }
     if (dc_disc_read_bytes(&f, 0, sizeof *h, h) || h->magic != DC_OVL_MAGIC || h->id != id || h->load != load
         || h->va < DC_OVL_VA || h->va + h->npages * DC_VM_FRAME > DC_OVL_VA + DC_OVL_VSIZE || h->npages > DC_OVL_MAXPG
-        || h->code > h->npages * DC_VM_FRAME || h->nfn * sizeof(dc_ovl_fn) > cap || DC_OVL_HDR + h->code > f.size
+        || h->code > h->npages * DC_VM_FRAME || h->nfn * sizeof(dc_ovl_fn) > cap || h->code_off % 2048 || h->code_off + h->code > f.size
         || h->main_off + h->nmain * sizeof(dc_ovl_main) > f.size) { printf("OVL: %s: bad header\n", path); return -1; }
     if (h->main_sig != (uint32_t)(uintptr_t)dc_ovl_missing || h->main_nfn != game_funcs_count) {
         printf("OVL: %s is linked against another main ELF (dc_ovl_missing %08lx, %lu functions; this ELF %08lx, %u)\n", path,

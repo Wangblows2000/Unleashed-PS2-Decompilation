@@ -242,7 +242,7 @@ static int voice_trans_pack(const uint32_t *s, int *r) {
     for (uint32_t o = 0, n; *r >= 0 && o < size; o += n) {
         n = size - o < BOUNCE ? size - o : BOUNCE;
         uint64_t t1 = timer_us_gettime64();
-        if (sebank_read(pk + o, n, bounce)) {
+        if (sebank_read(pk + o, (n + 2047) & ~2047u, bounce)) {   /* parts are padded to whole sectors: no extra command for the tail */
             printf("SEBANK: pack read %#lx+%#lx failed\n", (unsigned long)(pk + o), (unsigned long)n);
             *r = -1; break;
         }

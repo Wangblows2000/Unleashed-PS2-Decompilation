@@ -36,7 +36,10 @@ Owner: gdrom workstream. Files: `src/platform/dc_disc.[ch]`, `cri_adxf_dc.[ch]`,
       DMA goes to the uncached P2 alias, split at physical page breaks. Needs `src/dma/dc_dma.c` in the link (weak
       symbols); without it, or for unaligned buffers, the transfer uses the 32 KiB bounce buffer plus memcpy.
   - Errors are retried 3 times, with `cdrom_reinit` on DISC_CHG/NO_DISC/TIMEOUT.
-  - An 8-sector LRU cache serves directory sectors and partial head/tail sectors (`dc_disc_read_bytes`).
+  - A 5-sector LRU cache serves partial head/tail sectors (`dc_disc_read_bytes`).
+  - File table: `dc_disc_init` reads every directory once (one pass, breadth first as `make_gdi.py` lays them out) into a
+    table path hash -> lba, size (345 files, ~4 KiB); `dc_disc_open` never reads the disc. The directories lie at the
+    inner edge, the data at the outer one: a lookup on the disc cost 0.17-0.75 s of seeks per stage load.
 - `cri_adxf_dc.c`: true Nw semantics. `ReadNw` returns at once. `GetStat` reports READING until the data is in the
   caller's buffer, then READEND (the status is written last, after the data and counters).
   - Raw entries: chained 64-sector requests, completed on the reader thread.
@@ -53,6 +56,8 @@ Owner: gdrom workstream. Files: `src/platform/dc_disc.[ch]`, `cri_adxf_dc.[ch]`,
     no open wait, and a small entry is already in RAM. A claim while it is in flight waits for it (never longer
     than the open's own prefetch). A wrong guess
     costs one background read. Reads issued through `ADXF_DcReadSync` (platform self-test/tools) do not drive it.
+    Stage files are not in the table: they lie in load order (`assets/afs_order.txt`), so after one stage file the next
+    entry on the disc is read ahead, for every stage (`stage_next`; after the last one the start timetable, 4666 day / 4676 night).
     Table: `g_ra_def` in cri_adxf_dc.c (from `tests/gdrom/parse_trace.py` ids); `ADXF_DcSetReadAhead` replaces
     it, `adxf_dc_readahead = 0` (or `-DADXF_DC_RA_DEFAULT=0`) disables it.
   - DCZ2 entries (build agent's `--leaf-share`, patch `assets/tools/dcz2_adxf.patch` applied 2026-12-08): segment
@@ -425,3 +430,55 @@ The differences are within the spread of runs; the worst updates are code page-i
 as10 was slower on 0x3C than the build before it (one run each): its VRAM code cache fell from 36 to 9 slots, by code this change does not touch.
 Tried and backed out, no gain: texture pressure taking pages known to return last, and 82 more functions in the warm tier (ch.pad 117.6
 and 125.4 ms per update, worst 1,118 and 1,134).
+## Stage loads: where the time goes, and the disc in load order (hw-load 2026-12-22)
+Tools: an `ADXFTRACE=1` build prints every drive command (`DISC C start_ms us lba sectors`) and every wait for one (`DISC W
+start_ms us lba sectors thread`); `tests/gdrom/load_phases.py RUN STATE.json AFS_HEAD [--list UNIT]` gives per load the time
+from `bench:poke` to `bench:loaded`, the action mode's load states, drive time by file class with commands / sectors / seeks / distance,
+waits by thread, and with `--list` every read. Pad: `tests/stage/sweep_pad.py 0x06,0x0C,0x12,0x18`: each load tears the last stage down.
+
+One run each, Flycast + GDLAT, s (drive busy in brackets):
+| load | before | layout + table + read-ahead |
+|---|---|---|
+| 0x06 MYK day (from the title) | 16.8 (12.2) | 15.0 (10.3) |
+| 0x0C SNW day | 33.8 (28.0) | 27.3 (21.4) |
+| 0x12 EUC day | 40.0 (32.8) | 29.3 (21.9) |
+| 0x18 CHN day, after EUC | 42.5 (36.6) | 31.1 (24.3) |
+| 0x18 CHN day (from the title) | 18.5 (13.5) | 17.2 (11.8) |
+
+CHN after EUC, before: the drive is busy 86 % of the load, unpacking and set-up without the drive 5.9 s.
+| cause | before | after |
+|---|---|---|
+| code pages (COLD.BIN), one seek each | 120 cmd, 16.1 s | 90 cmd, 10.2 s |
+| game files (ONEPS2.AFS) | 81 cmd, 8.9 s | 87 cmd, 7.2 s |
+| music stream | 24 cmd, 4.9 s | 17 cmd, 2.7 s |
+| enemy overlay | 3.0 s | 2.3 s |
+| sound banks | 2.6 s | 1.7 s |
+| directories | 0.75 s | 0 |
+A load after another stage takes 13-17 s longer than one from the title: the teardown (state 11) and the load run ~70 code pages, each
+read about twice, between them 8 ms of unpacking.
+
+What changed (same files, same order of requests, same data: `afs_equiv` 4,783 ids 0 mismatches, SEBANK parts identical):
+- `make_gdi.py place()`: movies, music, stage music, BIN + small files, SEBANK.BIN, COLD.BIN, ONEPS2.AFS: what a stage reads in turn
+  lies together. The groups that change with every link are rounded up, so a rebuild does not move the rest.
+- `build_dc_afs.py` stores the entries in the order of `assets/afs_order.txt`: shared stage files first, then each stage's
+  files in load order (`tests/gdrom/afs_order.py assets/manifest.csv > assets/afs_order.txt`).
+- SEBANK.BIN parts in load order, bank reads rounded up to whole sectors (no extra command for the tail).
+- `BIN/*.SH4` (DCO3): header and tables first, then the code: one command instead of one per table.
+- File table and read-ahead: see Design.
+
+Tried, not kept: the drive waits up to 25 ms after a code page for the next one before it goes to another file. Four loads 0.5-1.5 s
+shorter (one run), but it is a timed wait and holds the music stream back.
+
+Code pages, the largest rest: a load or teardown runs ~1.2 MB of `.cold` functions that lie on 64-69 of 121 pages (cache simulator,
+SNW, EUC, MYK night windows). `tests/mem/coldload.py apply` moves those that the head and warm tiers do not hold to the front of the rare tier
+(`tests/mem/cold_load.txt`): 35-36 pages, also on the order of branch hw-thrash. `src/mem/cold_order.txt` is not changed on this branch;
+measured with a list of the SNW and EUC windows only (CHN was not in it):
+| load | layout | layout + load code together | code reads |
+|---|---|---|---|
+| MYK day from the title | 15.0 s | 12.4 s | 55 -> 37 |
+| SNW day | 27.3 s | 24.3 s | 137 -> 120 |
+| EUC day | 29.3 s | 19.2 s | 139 -> 78 |
+| CHN day | 31.1 s | 20.7 s | 139 -> 84 |
+Code reads from the disc in the whole run, play included: 362 -> 226.
+Next: `anonrate` reads dropped heap pages back during the teardown (up to 18 far reads, 1.4-3.3 s of waits in EUC and CHN): the teardown
+is about to free them.
