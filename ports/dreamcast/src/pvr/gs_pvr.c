@@ -2372,6 +2372,10 @@ static void build_full(void) {
             list = TA_TR; cur.promoted = 1;
         } else if (list == TA_OP && pts) { list = TA_PT; cur.force_a = 1; cur.promoted = 1; }
     }
+    /* PT: always SRCALPHA / INVSRCALPHA (KOS's pair for this list, reported as the only valid one). With ONE / ZERO, as here
+     * before, a console showed the failing texels black (photos of 2026-12-22: trees in black boxes; inferred, console check
+     * pending). Flycast discards those texels whatever the pair, so its picture is the same either way. */
+    if (list == TA_PT) { src = PVR_BLEND_SRCALPHA; dst = PVR_BLEND_INVSRCALPHA; }
     cur.list = list; cur.use_fix = fix && list == TA_TR;
     cur.pt_need = list == TA_PT && !cur.force_a ? pt_need : 0; cur.fixalpha = gk == GK_BLOB ? DC_GFX_BLOB_ALPHA : (gs.alpha[c] >> 32) & 0xFF;
     if (gk == GK_BLOB) cur.decal = 0;   /* black texels x vertex colour; alpha = blob x blob_alpha */

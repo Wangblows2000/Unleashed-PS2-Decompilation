@@ -272,7 +272,7 @@ Main RAM behind the skipped features (2026-12-09, for the 16 MiB fit, docs/MEMOR
 | CLUT bank management | 64 units of 16 keyed by CLUT record identity (shared across CBPs/re-uploads); reuse after retirement, else steal a unit unused by the current frame (counted), else drop (counted) | palette RAM | done | stolen unit may show in an in-flight frame; T8 never uses palette RAM | pressure run: 0 steals, 0 full, 12/12 |
 | GS memory (4 MiB) | texture VRAM budget + LRU eviction of re-creatable views whose frames retired; frees deferred until retirement | 8 MiB VRAM | done | budget is soft: textures still used by unretired frames are kept | pressure run: 252 evictions, 12/12 |
 | ALPHA blend | Cs/Cd/0 x As/Ad/FIX -> PVR src/dst factors | TSP blend | partial | subtractive and other combinations approximated (SRCALPHA/INVSRCALPHA, warned); Ad treated as 1; no overbright | cell (1,1) |
-| Alpha test GEQUAL/GREATER | PT list, ALPHA_REF 0x80 | PT list | partial | LESS/LEQUAL/EQUAL ignored; ref fixed at 0x80 | cell (2,1) |
+| Alpha test GEQUAL/GREATER | PT list, ALPHA_REF 0x80, blend always SRCALPHA / INVSRCALPHA (hw-order 2026-12-22; was ONE / ZERO without GS blending) | PT list | partial | LESS/LEQUAL/EQUAL ignored; ref fixed at 0x80; Flycast discards failing texels with any pair, so the pair is checked by the PVR-GUARD line, console check pending | cell (2,1); `pvrtest_strm` case 16 |
 | Fog (FGE) | vertex fog via offset colour alpha | TSP vertex fog | partial | fog table not programmed from FOGCOL yet | not tested |
 | Scissor | PVR user clip (32 px tiles, rounded outward) | TA user clip | partial | tile granular | cells clip correctly; no finer test |
 | CLAMP | REPEAT / CLAMP per axis | TSP UV clamp | partial | REGION_* modes not emulated | |
@@ -383,6 +383,14 @@ the rule, and the masks kept over a flush, on random lists against an exact dept
 | title menu | 3.1 | 0.0 | 36.5 -> 23.8 | 44.5 -> 31.8 | 122.1 -> 91.1 |
 
 OP / PT / TR: the game scenes only; picture: with the present copy and tile overhead.
+
+### Faults a console shows and Flycast hides (hw-order, 2026-12-22, photos of the bench disc b3ae3c91)
+- Picture repeated to the right, copies at 1.25 x: a present copy (512 -> 640) rendered into the buffer it samples. The PVR
+  writes each tile back before the next one, tile columns left to right, so later tiles read new pixels. It came from a
+  mid-frame flush while the display target was open (fixed in a0ecf67f1) and lasted as long as frames flushed. Flycast
+  samples the picture from before the scene: one step of the repeat, or none. `pvrtest_strm` case 15.
+- Black boxes around leaves and hedges: punch-through headers with blend ONE / ZERO (table above). `pvrtest_strm` case 16.
+- Dev builds report both: `PVR-GUARD: scene samples its own target`, `PVR-GUARD: punch-through blend`.
 
 ## Open issues
 - RTT output is RGB565: the alpha of 32-bit render targets is lost. ARGB4444 output would need an FB_W_CTRL switch per
