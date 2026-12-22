@@ -1095,11 +1095,12 @@ play:;
             unsigned nv = 0, nf = 0;
             uint32_t fh_[16], x;
             c_held = 0; c_slots = 0; FRESH(2u);
+            wrw(VA11 + 8 * PGB, 0x1234u);                /* and one compressible page (its place in the store may take a frame) */
             while (nv < 160 && (vh[nv] = pvr_mem_malloc(PGB))) nv++;
             o = irq_disable();
             COLD0();
             g1 = fdrop(i0, 1); g2 = adq[sl];
-            sv_starve((int)i0, -1);
+            sv_starve((int)i0, reg[qid].apt[8] ? (int)fidx(reg[qid].apt[8]) : -1);
             while (nf < 16 && reg[qid].apt[0] && (x = zr_squeeze())) fh_[nf++] = x;
             g3 = !reg[qid].apt[0] && reg[qid].fsa[0] && !reg[qid].rti[0];
             for (unsigned k = 0; k < nf; k++) afree[nafree++] = fh_[k] | 0x80000000u;
@@ -1107,7 +1108,7 @@ play:;
             tlb_flush_dyn();
             irq_restore(o);
             while (nv) pvr_mem_free(vh[--nv]);
-            CHECK("play_small_squeeze", !g1 && g2 == 1 && g3 && nf && FCHECK(2u), "drop %d adq %d left %d frames %u", g1, g2, g3, nf);
+            CHECK("play_small_squeeze", !g1 && g2 == 1 && g3 && nf && FCHECK(2u) && rdw(VA11 + 8 * PGB) == 0x1234u, "drop %d adq %d left %d frames %u", g1, g2, g3, nf);
         }
         /* play starts while the anon thread waits for the refill lock: no AD read from the disc */
         c_held = 0; FRESH(16u); ad_pass(); ad_pass();

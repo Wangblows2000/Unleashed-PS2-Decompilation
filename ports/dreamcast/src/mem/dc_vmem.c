@@ -1752,7 +1752,7 @@ static uint32_t zr_squeeze(void) {
     for (unsigned k = 0; !f && k < zn; k++) {            /* no VRAM for it: small deltas that wait for the file's bytes (stage play) */
         unsigned i = zhand + k < zn ? zhand + k : zhand + k - zn;
         if (!(fown[i] != NOWN && (fref[i] & FR_NZ) && frec(i)) || (fpin[i] && (uint32_t)(now - fpin[i]) < PIN_MS)) continue;
-        if (fdrop(i, 3)) { nd++; f = anon_frame_raw(); }
+        if (fdrop(i, 3)) { nd++; if (!(f = anon_frame_raw())) f = zr_reclaim(); }   /* store full: its frame became room there, the clock again */
     }
     if (nd || rl) tlb_flush_dyn();
     zs.squeezed += f != 0;
