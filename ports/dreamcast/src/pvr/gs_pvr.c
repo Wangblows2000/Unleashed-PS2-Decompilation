@@ -3768,6 +3768,8 @@ static int spill_owner(int l) {   /* the one open scene owning list l's live poo
 /* May the streamed scene (or scene si, about to stream) go on? Overflow words it can reach before the next decision:
  * sent (the TA's register; the estimate where it is not modelled) + the scene's pool entries + the next pool, at most
  * ta_lim chunks, at the scene's mean density + a block per tile (sampling error, and the next pool may lie elsewhere).
+ * A scene of less than a pool so far (the pool is another scene's) counts as one pool: a few large sprites say nothing
+ * about the next 4096 entries, and what it has sent leaves room for a dense pool.
  * Two bounds: from a sample of the pool, every pointer taking B / (B - 1) words (cheap; too high by what the tiles' first
  * blocks hold, 11,100 pointers, and one sampled full-screen strip counts for ten). Only if that is past the cap, all
  * entries of the pool are read and the words summed over the tiles (ta_opb_words).
@@ -3794,12 +3796,12 @@ static int opb_ok(int si) {
     const uint32_t n = opb_scan(si, TA_OPB_RUN), p = opb_p[0] + opb_p[1] + opb_p[2];
     const uint32_t sp = strm >= 0 ? strm_ptr : 0, all = (strm >= 0 ? strm_bytes / 32u : 0) + n;
     const uint32_t reg = strm >= 0 ? ta_opb_sent() : 0, next = ta_lim * TA_CHUNK, spare = TA_OPB_OP * TA_TILES;
-    const uint32_t q = p + (sp + p) / (all / 64u + 1u) * (next / 64u);       /* pool and next pool */
+    const uint32_t base = all > TA_POOL_ENTRIES ? all : TA_POOL_ENTRIES;
+    const uint32_t q = p + (sp + p) / (base / 64u) * (next / 64u);           /* pool and next pool */
     if ((reg ? reg : sp + sp / 7u) + q + q / 7u + spare <= TA_OPB_CAP) return 1;
     opb_scan(si, TA_CHUNK);
-    const uint32_t k = 256u + 256u * next / (all + 1u);
     uint32_t sent;
-    const uint32_t end = ta_opb_words(k < 65536u ? k : 65535u, &sent);
+    const uint32_t end = ta_opb_words(256u + 256u * next / base, &sent);
     if ((reg ? reg : sent) + (end - sent) + spare <= TA_OPB_CAP) return 1;
     opb_short = 1;
     return 0;
