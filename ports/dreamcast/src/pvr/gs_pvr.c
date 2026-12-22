@@ -3045,6 +3045,11 @@ static inline __attribute__((always_inline)) int vu_zmerge(dc_vu1_ta_t *k, int b
     return !(qlo <= qhi && (bn ? (qlo < bqlo || qhi > bqhi) : qlo < qhi)   /* zfit_batch would solve */
              && !(qhi - qlo < 0.05f * qhi) && !((zhi - zlo) / (qhi - qlo) > 0.0f));   /* ... and fail on b */
 }
+/* Orthographic packet: every Q is 1 (w = 1), so Q carries no depth, and with a depth fit the parser takes such a
+ * vertex's depth from its Z (conv_vertex / PF_BODY "2D") where a kernel's STQ entries take z = Q. Written as entries
+ * all of it landed at z 1, in front of anything drawn by Z beyond near plane 1: the Werehog radar map's streets
+ * passed the depth mask the game draws around the radar window. Such packets go to the parser. (npos: k has samples) */
+#define VU_ORTHO(k) ((k)->qlo == 1.0f && (k)->qhi == 1.0f && zc.ok)
 /* an off-target packet of n >= 3 strip / fan vertices after its PRIM write and state build: what the parser's
  * vertex_kick leaves (each vertex converts nothing and is counted; types 4 / 5 end with three zero history vertices,
  * no open strip) */
@@ -3101,7 +3106,7 @@ int gs_pvr_vu_begin(const uint32_t *tag, dc_vu1_ta_t *k) {
     const uint32_t room = fan ? 3 * n + 16 : 2 * n + 16;   /* entries: strip <= 1.5 n + 2, fan 3 (n - 2); header */
     if (ta_free_chunks() * TA_CHUNK < room)        /* the unused chunks alone cover every list */
         for (int l = 0; l < TA_NLISTS; l++) if (!ta_avail(l, room)) { VSC(r_room); return 0; }
-    if (k->npos && !vu_zmerge(k, zc.n, zc.qlo, zc.zlo, zc.qhi, zc.zhi)) { VSC(r_zhaz); return 0; }   /* depth-fit samples */
+    if (k->npos && (VU_ORTHO(k) || !vu_zmerge(k, zc.n, zc.qlo, zc.zlo, zc.qhi, zc.zhi))) { VSC(r_zhaz); return 0; }   /* depth-fit samples */
     gs_write(0x00, (w1 >> 15) & 0x7FF);             /* the tag's PRIM (PRE) */
     const int ds = dirty;
     if (ds) { strip_end(); build_state(); }         /* the first vertex_kick */
@@ -3189,7 +3194,7 @@ int gs_pvr_vu_next(const uint32_t *tag, dc_vu1_ta_t *k) {
     const uint32_t cs = ((g & 3) == 3) & (d != ta_we[l]), cf = (vb.drawn != 0) | (k->ndraw == 0);
     uint32_t ok = (g != 0) & (n >= 3) & (((t0 ^ vb.t0) & ~0x7FFFu) == 0) & ((tag[1] ^ vb.t1) == 0) & ((tag[2] ^ vb.t2) == 0)
                   & ((tag[3] ^ vb.t3) == 0) & (k->amin >= cur.avmin) & (u < lim) & ((lim - u) * TA_CHUNK >= room)
-                  & (cs ^ ((cs ^ cf) & -fan));
+                  & (cs ^ ((cs ^ cf) & -fan)) & !(k->qlo == 1.0f);   /* Q 1: VU_ORTHO, in the full form */
     __asm__("" : "+r"(ok));
     if (__builtin_expect(!ok, 0)) return vu_next_full(tag, k);
     ta_cnt[l] += (uint32_t)((uintptr_t)d - (uintptr_t)ta_wp[l]) >> 5;   /* ta_commit: ta_wp[l] = d */
@@ -3214,7 +3219,7 @@ static __attribute__((noinline)) int vu_next_full(const uint32_t *tag, dc_vu1_ta
     VU_FGEN(vb_gate);
     if (!n && vb.on) { VSC(n_ok); return 1; }   /* NLOOP 0: the parser skips the tag */
     if (!vb.on || n < 3 || (tag[0] & ~0x7FFFu) != vb.t0 || tag[1] != vb.t1 || tag[2] != vb.t2 || tag[3] != vb.t3
-        || dirty || gif.left || !cur.ok || k->amin < cur.avmin) { VSC(n_ref); return 0; }   /* avmin 0: none */
+        || dirty || gif.left || !cur.ok || k->amin < cur.avmin || (k->npos && VU_ORTHO(k))) { VSC(n_ref); return 0; }   /* avmin 0: none */
     const int l = cur.list;
     ta_commit(l, (uint32_t)((uintptr_t)k->d - (uintptr_t)ta_wp[l]) >> 5);   /* 32-byte entries */
     const uint32_t room = vb.fan ? 3 * n + 16 : 2 * n + 16;   /* as begin (the unused chunks alone: every list) */
@@ -3297,7 +3302,7 @@ static __attribute__((noinline)) int vu_fuse_done_full(dc_vu1_ta_t *k, uint32_t 
 int gs_pvr_vu_fuse_done(dc_vu1_ta_t *k, uint32_t n) {
     uint32_t np = k->npos != 0, ea = k->amin < cur.avmin, el = (k->pre == 3) & (k->last != NULL);
     __asm__("" : "+r"(np), "+r"(ea), "+r"(el));
-    const uint32_t bad = ea | (np & ((uint32_t)!vb.npos | (k->qlo < vb.qlo) | (k->qhi > vb.qhi)));
+    const uint32_t bad = ea | (np & ((uint32_t)!vb.npos | (k->qlo < vb.qlo) | (k->qhi > vb.qhi) | (k->qlo == 1.0f)));   /* Q 1: VU_ORTHO */
     if (__builtin_expect(bad, 0)) return vu_fuse_done_full(k, n);
     const uintptr_t mq = -(uintptr_t)np, me = -(uintptr_t)el;
     float *const kq = (float *)(((uintptr_t)&k->qlo & mq) | ((uintptr_t)fd_scr & ~mq));   /* qlo zlo qhi zhi */
@@ -3308,7 +3313,7 @@ int gs_pvr_vu_fuse_done(dc_vu1_ta_t *k, uint32_t n) {
     return 1;
 }
 static __attribute__((noinline)) int vu_fuse_done_full(dc_vu1_ta_t *k, uint32_t n) {
-    if (k->amin < cur.avmin) return 0;              /* avmin 0: none */
+    if (k->amin < cur.avmin || (k->npos && VU_ORTHO(k))) return 0;   /* avmin 0: none */
     if (k->npos) {                                  /* as next */
         if (vb.npos && !(k->qlo < vb.qlo) && !(k->qhi > vb.qhi)) {
             k->qlo = vb.qlo; k->zlo = vb.zlo; k->qhi = vb.qhi; k->zhi = vb.zhi;

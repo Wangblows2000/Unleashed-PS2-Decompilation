@@ -29,7 +29,8 @@
  *   0 PVR_CMD_VERTEX (EOL patched on a strip's last entry), 1 x = ((float)(int32_t)X - ofx) * kx, 2 y (same): the
  *     whole X / Y word (the GS takes bits 0-15; a packet inside the guard band has nothing above them, a kernel's
  *     packet with x / y beyond it goes only to the TA, which clips on the PVR),
- *   3 z: mode 1/2 Q (ZMIN if !(Q > ZMIN)), mode 0 fmac(zf - zsub, zmul, zadd) (ZMIN if !(z > ZMIN)) with
+ *   3 z: mode 1/2 Q (ZMIN if !(Q > ZMIN); a packet whose every Q is 1 has its depth in Z: with a depth fit begin / next /
+ *     fuse_done refuse it, the parser converts it), mode 0 fmac(zf - zsub, zmul, zadd) (ZMIN if !(z > ZMIN)) with
  *     zf = (float)(int32_t)((((F word 2) >> 4) & 0xFFFFFF) >> 1) * 2,
  *   4 u: mode 1/2 fmac(ua, S * rq, ub), rq = recip_q(Q) (FSRRA(Q * Q), sign of Q, 0 if !(Q * Q > 0)); mode 0 fu0,
  *   5 v (same with T, va, vb, fv0),
