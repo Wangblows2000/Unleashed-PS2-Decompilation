@@ -15,6 +15,9 @@ current order file. Regenerate after a merge that changes many hot functions.
 import argparse, collections, os, re, struct, subprocess, sys, tempfile
 import bisect
 COVER = (0.97, 0.97, 0.99)      # native, game, .bss
+# functions without a .text.NAME section of their own (libgcc / libsupc++ and assembler sources): the linker script cannot place
+# them, and one listed name that places nothing shifts every item behind it
+FIXED = re.compile(r'__(?!wrap_)\w*(si|di)[234]\w*$|__udiv_qrnnd_16$|_Znwj$|_ZdlPv$|__wrap_memset$')
 HERE = os.path.dirname(os.path.abspath(__file__)); PORT = os.path.join(HERE, '../..')
 
 
@@ -62,11 +65,16 @@ def main():
     for s, n in count.items():
         i = bisect.bisect_right(starts, s) - 1
         if i >= 0 and s < starts[i] + max(z for z, _, _ in at[starts[i]]): ex[starts[i]] += n
+    listed = {l.strip() for l in open(a.o)} if os.path.exists(a.o) else set()
+    al = [not s & 31 for s, v in at.items() for _, n, st in v if (st + '.o:' if st else '') + n in listed]
+    if sum(al) < 0.8 * len(al) or not al: listed = set()                     # this ELF was not linked with the order file
     units = []
     for s in ex:
         z, n, st = max(at[s], key=lambda t: (t[0], bool(re.match(r'func_|__wrap_', t[1])), t[1]))
         g = 2 if s >= blo else 1 if gb <= s < ge else 0
         name = {0: '', 1: '', 2: 'bss:'}[g] + (st + '.o:' if st and g != 1 else '') + n
+        if g == 0 and FIXED.match(n): continue
+        if name in listed and s & 31: print('order_text: %s is in the order file but was not placed: left out' % name); continue
         if g != 2 or 32 <= z and n != 'text_page_data' and n[:3] != 'spr': units.append((s, z, name, g))      # small .bss variables stay packed with their object's others
     units.sort(key=lambda u: (u[3], -ex[u[0]] / u[1]))
     # every placed item costs ~16 bytes of alignment: only those behind COVER of their group's references
