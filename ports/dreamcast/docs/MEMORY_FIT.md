@@ -841,7 +841,7 @@ play ends, released over 1-8 ticks.
 Sound RAM as a further store: not tried.
 
 **Two crashes met on the way** (fixed in 2e2bff317): dc_vm_anon_carve stored an ownerless frame when the clock, making room in a full store,
-took the frame being carved (the stage music's open; deltatest carve_self); SNDFI key on of a slot no sound had used (irx2c.py KEYON).
+took the frame being carved (the stage music's open: tutorial and Chip talk pads faulted, pass since; no unit test); SNDFI key on of a slot no sound had used (irx2c.py KEYON).
 
 Results: docs/PERF_LEDGER.md "hw-thrash".
 
