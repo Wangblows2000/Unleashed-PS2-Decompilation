@@ -538,10 +538,9 @@ void dc_vu1n_bf_report(void) {
         printf(" %08lx %lu/%lu", (unsigned long)dc_vu1_progs[bfc[j].s].key, (unsigned long)bfc[j].adc, (unsigned long)bfc[j].tri);
     printf("\n");
 }
-#define TA_IVMAX 341              /* a packet in VU1 memory: tag + 3 n <= 1024 qwords */
-static uint32_t ta_ivb[8 * TA_IVMAX] __attribute__((aligned(32)));
+uint32_t dc_vu1n_ivb[8 * DC_VU1N_IVMAX] __attribute__((aligned(32)));
 /* depth-fit extremes (first vertex with the min / max Q > 0), drawn count, smallest A (the packet is final: passes 2 / 3
- * ran); iv: the compact records into ta_ivb (dc_vu1_ta.h), each line allocated by MOVCA.L */
+ * ran); iv: the compact records into dc_vu1n_ivb (dc_vu1_ta.h), each line allocated by MOVCA.L */
 /* the depth-fit extremes over the vertices with Q > 0 (qb: Q's bits, pos: Q > 0 as the FPU compares it): the first
  * such vertex sets both, then the first strictly smaller / larger one.  Every Q compared here is > 0 (pos), and for
  * floats > 0 the order of the values is the unsigned order of their bits, so the compares are integer ones and the
@@ -558,7 +557,7 @@ AI void scan_q(const uint32_t qb, const uint32_t pos, const uint32_t i, uint32_t
 }
 AI void ta_scan(dc_vu1_ta_t *k, const uint32_t *g, const uint32_t n, const int iv) {
     uint32_t npos = 0, ndraw = 0, ilo = 0, ihi = 0, amin = 255, qlob = 0, qhib = 0;
-    uint32_t *o = ta_ivb;
+    uint32_t *o = dc_vu1n_ivb;
     for (uint32_t i = 0; i < n; i++, o += 8) {
         const uint32_t *w = g + 12 * i;
         const uint32_t av = w[7] & 255;
@@ -615,8 +614,8 @@ static int ta_run(void *p) {      /* caller FPSCR: scan, begin, convert, end; 0 
     if (__builtin_expect(g_gs_out(g, n) != 0, 0)) return 0;   /* beyond the GS range: the caller clips */
     SP_T(t5);
     const int fan = ((a->tag[1] >> 15) & 7) == 5;  /* the tag's PRIM: a fan converts from the GIF words, a strip from */
-    if (fan) ta_scan(k, g, n, 0);                 /* records built by the scan (ta_ivb) */
-    else if (__builtin_expect(n > TA_IVMAX, 0)) return 0;   /* (not from VU1 memory) the XGKICK */
+    if (fan) ta_scan(k, g, n, 0);                 /* records built by the scan (dc_vu1n_ivb) */
+    else if (__builtin_expect(n > DC_VU1N_IVMAX, 0)) return 0;   /* (not from VU1 memory) the XGKICK */
     else ta_scan(k, g, n, 1);
     if (n >= 3) bf_note(n - 2, n - 2 - k->ndraw);   /* census: triangles reaching the TA path, ADC-marked */
     const int sf = fan ? 19 : 0;                  /* stage profile: fans in stages 24-27 */
@@ -626,7 +625,7 @@ static int ta_run(void *p) {      /* caller FPSCR: scan, begin, convert, end; 0 
         if (gs_pvr_vu_next(a->tag, k)) {
             SP_ACC(28, t6); SP_T(t7);
 #if DC_VU1_TA_SBATCH
-            if (!k->fan) { ta_conv_fb(ta_ivb, n, 1); fb_keep(g, n); }   /* strip batch: pre / last / pfx this packet's, sums kept */
+            if (!k->fan) { ta_conv_fb(dc_vu1n_ivb, n, 1); fb_keep(g, n); }   /* strip batch: pre / last / pfx this packet's, sums kept */
             else
 #endif
             { ta_fan(k, g, n); fb_g = g; fb_n = n; }
@@ -648,9 +647,9 @@ static int ta_run(void *p) {      /* caller FPSCR: scan, begin, convert, end; 0 
         if (a->batch && gs_pvr_vu_next) { fb_g = g; fb_n = n; fb_open = 1; dc_vu1n_fb_gen++; SP_ACC(7 + sf, t7); return 1; }
     } else {
 #if DC_VU1_TA_SBATCH
-        if (a->batch) { ta_conv_fb(ta_ivb, n, 0); fb_keep(g, n); fb_open = 1; dc_vu1n_fb_gen++; SP_ACC(7 + sf, t7); return 1; }   /* end at the close */
+        if (a->batch) { ta_conv_fb(dc_vu1n_ivb, n, 0); fb_keep(g, n); fb_open = 1; dc_vu1n_fb_gen++; SP_ACC(7 + sf, t7); return 1; }   /* end at the close */
 #endif
-        dc_vu1n_ta_conv(k, ta_ivb, n, 0);
+        dc_vu1n_ta_conv(k, dc_vu1n_ivb, n, 0);
     }
     SP_ACC(7 + sf, t7); SP_T(t8);
     gs_pvr_vu_end(k, g, n);
@@ -2467,9 +2466,9 @@ AI int batch_k(dc_vu1_t *v, uint32_t pc, const uint32_t first, const uint32_t co
     int lg = 0;                                                   /* lib_path's guess argument */
     if (!skin && lib_guess[fl] && top <= 528) return lib_path(v, top, n, fl, ret, cont, rec, h, 1, in);
 #if defined(DC_VU_SH4) && DC_VU1N_ASM
-    {   /* pass 2 (assembly; skinned: with the skin of each vertex): the compact records into ta_ivb */
+    {   /* pass 2 (assembly; skinned: with the skin of each vertex): the compact records into dc_vu1n_ivb */
         vu1n_p2_t *const a = &bk_p2;
-        a->K = K; a->in = in; a->rec = rec; a->out = (dc_vq_t *)(void *)ta_ivb; a->n = n; a->M = v->vf[1];
+        a->K = K; a->in = in; a->rec = rec; a->out = (dc_vq_t *)(void *)dc_vu1n_ivb; a->n = n; a->M = v->vf[1];
         a->pad[0] = (uint32_t)(uintptr_t)m - 48; a->pad[1] = 0;  /* (S2 / S1: P2SLA's VU memory - 48) */
         {
             const u32a *const s = (const u32a *)h;
@@ -2492,9 +2491,9 @@ AI int batch_k(dc_vu1_t *v, uint32_t pc, const uint32_t first, const uint32_t co
 #endif
     SP_ACC(2, t2); SP_T(t3);
 #if DC_VU1_TA
-    /* The packet as compact records (ta_ivb; dc_sd.c's form): passes 2 and 3 write them on SH-4, the C passes' GIF
+    /* The packet as compact records (dc_vu1n_ivb; dc_sd.c's form): passes 2 and 3 write them on SH-4, the C passes' GIF
      * words are converted.  The TA path (dc_vu1n_ta_iv) scans them itself: no GIF-word scan and repack per packet. */
-    uint32_t *const iv = ta_ivb;
+    uint32_t *const iv = dc_vu1n_ivb;
 #if !(defined(DC_VU_SH4) && DC_VU1N_ASM)
     iv_from_gif(o0, iv, n, fl & K_PRELIT);
 #endif

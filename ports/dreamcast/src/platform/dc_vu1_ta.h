@@ -189,4 +189,6 @@ void dc_vu1_ta_close(void);
  * summing); sets last / pre / pfx, adds nput / ntri.  Producers: ta_run's scan, dc_sd.c's pass 2. */
 enum { DC_IV_T, DC_IV_Q, DC_IV_S, DC_IV_Z, DC_IV_X, DC_IV_Y, DC_IV_C, DC_IV_F };
 void dc_vu1n_ta_conv(dc_vu1_ta_t *k, const uint32_t *iv, uint32_t n, int sum);
+#define DC_VU1N_IVMAX 341         /* a packet in VU1 memory: tag + 3 n <= 1024 qwords */
+extern uint32_t dc_vu1n_ivb[8 * DC_VU1N_IVMAX];   /* dc_vu1_native.c: one packet's compact records; dc_strip.c: a cut batch's entries */
 #endif

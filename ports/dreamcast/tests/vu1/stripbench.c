@@ -29,9 +29,10 @@ static float fa(uint32_t a, uint32_t b, int rel) {
 /* both pools drawn into a 160 x 120 depth buffer (nearest 1 / w wins): pixels that differ by more than 1/64 in 1 / w */
 #define RW 160
 #define RH 120
-static float zb[2][RW * RH];
+static float zb[2][RW * RH], ab[2][RW * RH], ub[2][RW * RH];   /* depth; alpha and u there, perspective correct as the PVR draws them */
 extern uint32_t ta_stub_cull;
-static void draw(const uint32_t *p, uint32_t n, float *z, uint32_t cull) {   /* cull: PVR_CULLING_* (2: negative, 3: positive ones dropped) */
+static void draw(const uint32_t *p, uint32_t n, int to, uint32_t cull) {   /* cull: PVR_CULLING_* (2: negative, 3: positive ones dropped) */
+    float *const z = zb[to], *const al = ab[to], *const tu = ub[to];
     memset(z, 0, 4 * RW * RH);
     for (uint32_t i = 0, r = 0; i < n; r = p[8 * i] == 0xF0000000u ? 0 : r + 1, i++) {
         if (r < 2) continue;
@@ -48,12 +49,15 @@ static void draw(const uint32_t *p, uint32_t n, float *z, uint32_t cull) {   /* 
             const float u = ((bx - X) * (cy - Y) - (cx - X) * (by - Y)) / ar, w = ((cx - X) * (ay - Y) - (ax - X) * (cy - Y)) / ar, t = 1.0f - u - w;
             if (u < 0 || w < 0 || t < 0) continue;
             const float q = u * a[3] + w * b[3] + t * c[3];
-            if (q > z[y * RW + x]) z[y * RW + x] = q;
+            if (!(q > z[y * RW + x])) continue;
+            const float qa = u * a[3] / q, qb = w * b[3] / q, qc = t * c[3] / q;
+            z[y * RW + x] = q; tu[y * RW + x] = qa * a[4] + qb * b[4] + qc * c[4];
+            al[y * RW + x] = qa * (float)(p[8 * i - 10] >> 24) + qb * (float)(p[8 * i - 2] >> 24) + qc * (float)(p[8 * i + 6] >> 24);
         }
     }
 }
 static void compare(vmc_t *v) {
-    vmc_t o; uint32_t same = 0, eol = 0, nc = 0, nm = 0, dc = 0; float mx = 0, mq = 0, mu = 0; uint32_t px = 0, bad = 0;
+    vmc_t o; uint32_t same = 0, eol = 0, nc = 0, nm = 0, dc = 0; float mx = 0, mq = 0, mu = 0; uint32_t px = 0, bad = 0, ca = 0, cu = 0, ramp = 0, far = 0;
     uint32_t zs[3] = { 0, 0, 0 }; int32_t zu = 0, zd = 0;   /* depth words: equal, farther, nearer than the kernels'; the most, in float steps */
     if (vmc_open(&o, sd_corpus2, (uint32_t)(sd_corpus2_end - sd_corpus2)) || o.h->nmesh != v->h->nmesh) { printf("STRIPCMP: corpora differ\n"); return; }
     for (uint32_t i = 0; i < v->h->nmesh; i++) {
@@ -61,9 +65,11 @@ static void compare(vmc_t *v) {
         ta_stub_reset(); vmc_kick(&o, i, VMC_PATH_VIF); dc_vu1_ta_close(); p = ta_stub_pool(&a); memcpy(other, p, 32 * a);
         ta_stub_cull = 0; ta_stub_reset(); vmc_kick(v, i, VMC_PATH_VIF); dc_vu1_ta_close(); p = ta_stub_pool(&b);
         nm += b;
-        draw(other, a, zb[0], 0); draw(p, b, zb[1], ta_stub_cull);
+        for (uint32_t j = 0; j < b; j++) { const float *e = (const float *)p + 8 * j; far += !(__builtin_fabsf(e[1]) < 2400.0f && __builtin_fabsf(e[2]) < 2560.0f); }
+        draw(other, a, 0, 0); draw(p, b, 1, ta_stub_cull);
         uint32_t w = 0;
-        for (uint32_t j = 0; j < RW * RH; j++) { const float x = zb[0][j], y = zb[1][j], m = x > y ? x : y; px += m > 0; w += __builtin_fabsf(x - y) > m * (1.0f / 64.0f); }
+        for (uint32_t j = 0; j < RW * RH; j++) { const float x = zb[0][j], y = zb[1][j], m = x > y ? x : y; px += m > 0; w += __builtin_fabsf(x - y) > m * (1.0f / 64.0f);
+            if (m > 0 && __builtin_fabsf(x - y) <= m * 0x1p-10f) { ca += __builtin_fabsf(ab[0][j] - ab[1][j]) > 3.0f; cu += __builtin_fabsf(ub[0][j] - ub[1][j]) > 0.02f; ramp += ab[0][j] > 3.0f && ab[0][j] < 252.0f; } }
         bad += w;
         if (w > 8) for (uint32_t j = 0, o = 0; j < RW * RH && o < 3; j++) if (zb[0][j] != zb[1][j] && __builtin_fabsf(zb[0][j] - zb[1][j]) > zb[0][j] / 64) { o++;
             printf("STRIPCMP:  x %lu y %lu: kernels %08lx entries %08lx\n", (unsigned long)(j % RW), (unsigned long)(j / RW), (unsigned long)((uint32_t *)zb[0])[j], (unsigned long)((uint32_t *)zb[1])[j]); }
@@ -82,7 +88,8 @@ static void compare(vmc_t *v) {
     printf("STRIPCMP: %lu entries, %lu compared, %lu meshes with another count; command words %lu, x y %d/1000 px (+ 1/1000 of it), 1/w %d * 2^-30, u v %d/1000000, colour / fog %lu\n",
            (unsigned long)nm, (unsigned long)same, (unsigned long)nc, (unsigned long)eol, (int)(mx * 1000.0f), (int)(mq * 0x1p30f), (int)(mu * 1e6f), (unsigned long)dc);
     printf("STRIPCMP: 1/w: %lu equal, %lu farther (%ld steps at most), %lu nearer (%ld)\n", (unsigned long)zs[0], (unsigned long)zs[1], (long)-zd, (unsigned long)zs[2], (long)zu);
-    printf("STRIPCMP: pixels drawn %lu, differing %lu\n", (unsigned long)px, (unsigned long)bad);
+    printf("STRIPCMP: pixels drawn %lu, differing %lu; same depth: another alpha %lu (alpha between the ends: %lu), another u %lu; vertices beyond the GS range %lu\n",
+           (unsigned long)px, (unsigned long)bad, (unsigned long)ca, (unsigned long)ramp, (unsigned long)cu, (unsigned long)far);
     dc_strip_report();
 }
 #endif

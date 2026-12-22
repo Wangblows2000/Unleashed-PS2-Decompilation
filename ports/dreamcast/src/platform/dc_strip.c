@@ -41,14 +41,19 @@ static struct {
     float uv[4], fog[2];                /* s = uv[0] raw + uv[1], t; fog = [0] + [1] / w */
     float W[4], n, e, lo, hi;           /* w in grid units, its length, the float slack; batches with lo < w < hi are drawn whole */
     float win[4], qlo, qhi;
+    float g[4], gn[2], gk;              /* the clipper's window in TA pixels x0 x1 y0 y1; its planes' lengths; w0 > gk r: a sphere on the screen is inside it */
     uint32_t gen, fam, tgen, cull; const float *grid; int wk; const uint8_t *at;   /* cull: PVR_CULLING_*; at: the punch-through list's alpha table or NULL */
     void (*fn)(const dc_strip_k_t *, const uint32_t *, uint32_t *, uint32_t);
 } S = { .gen = ~0u, .tgen = ~0u };
 #define SLACK 0x1p-17f
-/* a clipped batch: at most 24 triangles, a clipped one a strip of 4 */
-#define NEAR_MAX (4 * (DC_NM1_VMAX - 2))
-#define aside dc_strip_tmp
-_Static_assert(DC_STRIP_TMP >= 8 * (NEAR_MAX + DC_NM1_VMAX), "entries of one cut batch");
+/* a cut batch: at most 24 triangles, a cut one (near plane and four window edges) at most a fan of 6 */
+#define NEAR_MAX (12 * (DC_NM1_VMAX - 2))
+/* The clipper's window (mem[731]: 2048 +- 2040 GS pixels; the GS has 0..4095).  No vertex beyond it may reach the TA: the CLX2 loses far
+ * ones to its float range (dc_vu1_native.c g_gs_out). */
+#define GSC 2048.0f
+#define GSW 2040.0f
+#define aside dc_vu1n_ivb                 /* the kernels' record buffer: idle here */
+_Static_assert(8 * DC_VU1N_IVMAX >= 8 * (NEAR_MAX + DC_NM1_VMAX), "entries of one cut batch");
 
 AI uint32_t fu(const float f) { union { float f; uint32_t u; } c; c.f = f; return c.u; }
 AI float root(const float x) { return __builtin_sqrtf(x); }
@@ -122,6 +127,7 @@ NI void consts(const dc_vu1_ta_t *const k) {
         M[4 * j] = S.R[0][j] * kx + ox * w; M[4 * j + 1] = S.R[1][j] * ky + oy * w; M[4 * j + 2] = S.R[2][j]; M[4 * j + 3] = w;
     }
     dc_strip_k_t *const c = &S.k;
+    S.g[0] = (GSC - GSW) * kx + ox; S.g[1] = (GSC + GSW) * kx + ox; S.g[2] = (GSC - GSW) * ky + oy; S.g[3] = (GSC + GSW) * ky + oy;
     c->ua = S.uv[0] * k->ua; c->ub = S.uv[1] * k->ua + k->ub; c->va = S.uv[2] * k->va; c->vb = S.uv[3] * k->va + k->vb;
     c->fa = (128.0f - S.fog[0]) * 16777216.0f - 4096.0f; c->fb = S.fog[1] * -16777216.0f;
     S.at = NULL;
@@ -149,6 +155,7 @@ NI void planes(const float *const grid, const float *const win) {
         mag[i] = ((fabsf(a) * m0 + fabsf(b) * m1) + fabsf(d) * m2) + fabsf(r[3]);
     }
     const float *const W = G[2];
+    S.gk = win ? 0.0f : 1.0e30f;
     for (int i = 0; i < 4; i++) {
         float *const p = S.p[i];
         S.win[i] = win ? win[i] : 0.0f;
@@ -157,12 +164,20 @@ NI void planes(const float *const grid, const float *const win) {
         const float a = sg * A[0] + e * W[0], b = sg * A[1] + e * W[1], d = sg * A[2] + e * W[2];
         p[0] = a; p[1] = b; p[2] = d; p[3] = root((a * a + b * b) + d * d) * -1.0001f;
         p[4] = (sg * A[3] + e * W[3]) - (mag[i >> 1] + fabsf(e) * mag[2]) * SLACK;
+        {   /* not beyond this edge: at least -2 r |p| inside it everywhere; the window's edge is (its distance) w further out */
+            const float far = GSW + sg * (GSC - win[i]) , f = p[3] * -2.01f / far;
+            if (!(far > 1.0f)) S.gk = 1.0e30f; else if (f > S.gk) S.gk = f;
+        }
     }
     const float ww = (W[0] * W[0] + W[1] * W[1]) + W[2] * W[2];
     S.n = root(ww) * 1.0001f; S.e = mag[2] * SLACK;
     for (int i = 0; i < 4; i++) S.W[i] = W[i];
     for (int i = 0; i < 3; i++) { S.p[4][i] = -W[i]; S.p[5][i] = W[i]; }
-    S.p[4][3] = S.p[5][3] = S.n;
+    S.p[4][3] = S.n + S.gk; S.p[5][3] = S.n;
+    for (int i = 0; i < 2; i++) {
+        const float a = S.R[i][0] - GSC * S.R[3][0], b = S.R[i][1] - GSC * S.R[3][1], c = S.R[i][2] - GSC * S.R[3][2];
+        S.gn[i] = (root((a * a + b * b) + c * c) + GSW * root((S.R[3][0] * S.R[3][0] + S.R[3][1] * S.R[3][1]) + S.R[3][2] * S.R[3][2])) * 1.001f;
+    }
     float *const p = S.p[6];
     if (S.fam == DC_STRIP_NC) {         /* rs P - SD_SMALL_PX w(centre) > 0: certainly not small; P: the longer of the x / y rows' parts across w's */
         float P = 0.0f;
@@ -192,6 +207,17 @@ NI int small(const dc_nnmesh_pk_t *const t, const float *const grid) {
     const float l = SD_SMALL_PX * wmin * c3 * wmin;
     return ((rs * rs) * e) * (g * g) * 1.0201f < l * l;
 }
+/* no vertex of the batch beyond the clipper's window */
+NI int inwin(const dc_nnmesh_pk_t *const t, const float *const grid) {
+    float C[4];
+    dc_nnmesh_sphere(C, t, grid);
+    const float *const W = S.R[3], w = ((W[0] * C[0] + W[1] * C[1]) + W[2] * C[2]) + W[3];
+    for (int i = 0; i < 2; i++) {
+        const float *const X = S.R[i], x = ((X[0] * C[0] + X[1] * C[1]) + X[2] * C[2]) + X[3];
+        if (!(GSW * 0.999f * w - fabsf(x - GSC * w) > S.gn[i] * C[3])) return 0;
+    }
+    return 1;
+}
 /* the bits of S.p's tests, first plane highest */
 AI uint32_t tests(const dc_nnmesh_pk_t *const t) {
     const float *p = S.p[0];
@@ -205,16 +231,27 @@ AI uint32_t tests(const dc_nnmesh_pk_t *const t) {
 #undef P
     return o;
 }
-/* The entries of a batch across the near plane: every strip triangle with all three vertices in front goes on with its strip, one
- * with none is dropped, any other is cut at w = S.lo and drawn as a strip of its own.  Returns the entries written at d.  XMTRX = S.M */
-typedef struct { float x, y, w, u, v; uint32_t c, e[6]; } cv_t;   /* e: the entry's words 1-3, 6, 7 of a vertex in front (word 0: unused) */
+/* The entries of a batch across the near plane or the clipper's window: a strip triangle inside both goes on with its strip, any other is
+ * cut as the program's clipper cuts it (dc_vu1_native.c c_near_isect, c_xy_isect) and drawn as a strip of its own: first at w = S.lo, uv and
+ * colour linear in space; then at the window's edges with s/w, t/w, 1/w and the COLOUR linear on the screen.  The colour matters: the GS shades
+ * linearly on the screen, the PVR in perspective, so a colour ramp towards a vertex at the near plane covers the screen with that vertex's
+ * colour unless the window cuts it first (tutorial ground: the dirt layer over the grass).  Returns the entries at d.  XMTRX = S.M */
+typedef struct { float x, y, w, u, v; uint32_t c, e[6], o; } cv_t;   /* e: the entry's words 1-3, 6, 7 of a vertex in front (word 0: unused); o: window edges it is beyond */
+typedef struct { float x, y, q, s, t; uint32_t c; } pv_t;            /* on the screen: s = u q, t = v q */
+AI uint32_t beyond(const float x, const float y) {
+    return (uint32_t)(x < S.g[0]) | (uint32_t)(x > S.g[1]) << 1 | (uint32_t)(y < S.g[2]) << 2 | (uint32_t)(y > S.g[3]) << 3;
+}
+AI uint32_t fogc(const float q) {
+    float g = S.fog[0] + S.fog[1] * q;
+    g = g < 0.0f ? 0.0f : g > 255.0f ? 255.0f : g;
+    return (255u - (uint32_t)(int32_t)g) << 24 & S.k.fogmask;
+}
 AI void entry(cv_t *const o) {
     f32a *const f = (f32a *)o->e;
     const float q = 1.0f / o->w;
-    float g = S.fog[0] + S.fog[1] * q;
     f[1] = o->x * q; f[2] = o->y * q; f[3] = q;
-    g = g < 0.0f ? 0.0f : g > 255.0f ? 255.0f : g;
-    o->e[4] = (o->c & S.k.cm) | S.k.co; o->e[5] = (255u - (uint32_t)(int32_t)g) << 24 & S.k.fogmask;
+    o->e[4] = (o->c & S.k.cm) | S.k.co; o->e[5] = fogc(q);
+    o->o = beyond(f[1], f[2]);
 }
 AI uint32_t *put(uint32_t *const d, const cv_t *const a) {
     const u32a *const t = (const u32a *)&a->u;
@@ -222,20 +259,75 @@ AI uint32_t *put(uint32_t *const d, const cv_t *const a) {
     d[0] = 0xE0000000u; d[1] = x; d[2] = y; d[3] = q; d[4] = u; d[5] = v; d[6] = c; d[7] = g;
     return d + 8;
 }
-NI void cut(cv_t *o, const cv_t *a, const cv_t *b) {              /* a in front, b behind */
-    const float u = (a->w - S.lo) / (a->w - b->w);
-    o->x = a->x + (b->x - a->x) * u; o->y = a->y + (b->y - a->y) * u; o->w = S.lo;
-    o->u = a->u + (b->u - a->u) * u; o->v = a->v + (b->v - a->v) * u;
-    const uint32_t i = (uint32_t)(int32_t)(u * 256.0f), ca = a->c, cb = b->c;
-    o->c = (((ca >> 8 & 0xFF00FFu) * (256 - i) + (cb >> 8 & 0xFF00FFu) * i) & 0xFF00FF00u)
-         | (((ca & 0xFF00FFu) * (256 - i) + (cb & 0xFF00FFu) * i) >> 8 & 0xFF00FFu);
-    entry(o);
+AI uint32_t *putp(uint32_t *const d, const pv_t *const a) {
+    f32a *const f = (f32a *)d;
+    const float w = 1.0f / a->q;
+    d[0] = 0xE0000000u; f[1] = a->x; f[2] = a->y; f[3] = a->q; f[4] = a->s * w; f[5] = a->t * w;
+    d[6] = (a->c & S.k.cm) | S.k.co; d[7] = fogc(a->q);
+    return d + 8;
+}
+AI uint32_t mixc(const uint32_t a, const uint32_t b, const float u) {
+    const uint32_t i = (uint32_t)(int32_t)(u * 256.0f);
+    return (((a >> 8 & 0xFF00FFu) * (256 - i) + (b >> 8 & 0xFF00FFu) * i) & 0xFF00FF00u)
+         | (((a & 0xFF00FFu) * (256 - i) + (b & 0xFF00FFu) * i) >> 8 & 0xFF00FFu);
+}
+NI uint32_t *cut(uint32_t *d, const cv_t *const T, const uint32_t f, const uint32_t rev) {   /* the triangle T; rev: drawn the other way round; f: its vertices in front */
+    pv_t P[2][9], *a = P[0], *b = P[1];
+    uint32_t n = 0, any = 0, all = 15;
+    for (int i = 0; i < 3; i++) {
+        const int j = i == 2 ? 0 : i + 1;
+        const cv_t *A = &T[i], *B = &T[j];
+        if (f >> i & 1) {
+            const f32a *const e = (const f32a *)A->e;
+            pv_t *const o = &a[n++];
+            o->x = e[1]; o->y = e[2]; o->q = e[3]; o->s = A->u * e[3]; o->t = A->v * e[3]; o->c = A->c;
+            any |= A->o; all &= A->o;
+        }
+        if ((f >> i ^ f >> j) & 1) {
+            if (!(f >> i & 1)) { const cv_t *const h = A; A = B; B = h; }   /* (A in front: the same point for both triangles of an edge) */
+            const float u = (A->w - S.lo) / (A->w - B->w), q = 1.0f / S.lo;
+            pv_t *const o = &a[n++];
+            o->x = (A->x + (B->x - A->x) * u) * q; o->y = (A->y + (B->y - A->y) * u) * q; o->q = q;
+            o->s = (A->u + (B->u - A->u) * u) * q; o->t = (A->v + (B->v - A->v) * u) * q; o->c = mixc(A->c, B->c, u);
+            const uint32_t w = beyond(o->x, o->y);
+            any |= w; all &= w;
+        }
+    }
+    if (all) return d;                                            /* beyond one edge */
+    for (int k = 0; k < 4 && n >= 3; k++) {
+        if (!(any >> k & 1)) continue;
+        const float g = S.g[k], sg = k & 1 ? -1.0f : 1.0f;
+        uint32_t m = 0;
+        for (uint32_t i = 0; i < n; i++) {
+            const pv_t *A = &a[i], *B = &a[i + 1 == n ? 0 : i + 1];
+            float da = ((k & 2 ? A->y : A->x) - g) * sg, db = ((k & 2 ? B->y : B->x) - g) * sg;
+            const int ia = da >= 0.0f, ib = db >= 0.0f;
+            if (ia) b[m++] = *A;
+            if (ia == ib) continue;
+            if (!ia) { const pv_t *const h = A; A = B; B = h; const float t = da; da = db; db = t; }
+            const float u = da / (da - db);
+            pv_t *const o = &b[m++];
+            o->x = A->x + (B->x - A->x) * u; o->y = A->y + (B->y - A->y) * u; o->q = A->q + (B->q - A->q) * u;
+            o->s = A->s + (B->s - A->s) * u; o->t = A->t + (B->t - A->t) * u; o->c = mixc(A->c, B->c, u);
+            if (k & 2) o->y = g; else o->x = g;
+        }
+        pv_t *const h = a; a = b; b = h; n = m;
+    }
+    if (n < 3) return d;
+    /* the program's fan from the first point (other diagonals shade otherwise on the PVR), two triangles a strip */
+    for (uint32_t i = 1; i + 1 < n; i += 2) {
+        d = putp(d, &a[i]);
+        d = rev ? putp(putp(d, &a[0]), &a[i + 1]) : putp(putp(d, &a[i + 1]), &a[0]);
+        if (i + 2 < n) d = putp(d, &a[i + 2]);
+        d[-8] = EOL;
+    }
+    return d;
 }
 NI uint32_t near_batch(uint32_t *d, const uint32_t *r, const uint32_t n, const uint32_t starts) {
     static cv_t V[DC_NM1_VMAX] __attribute__((aligned(32)));
     const uint32_t *const d0 = d;
     const float lo = S.lo;
-    uint32_t fr = 0;
+    uint32_t fr = 0, in = 0;                                      /* in front of the near plane; and inside the window */
     for (uint32_t i = 0; i < n; i++, r += 5) {
         cv_t *const o = &V[i];
         const f32a *const p = (const f32a *)r;
@@ -243,14 +335,14 @@ NI uint32_t near_batch(uint32_t *d, const uint32_t *r, const uint32_t n, const u
         __asm__("ftrv xmtrx,fv0" : "+f"(x), "+f"(y), "+f"(z), "+f"(w));
         o->x = x; o->y = y; o->w = w;
         o->u = (float)(int16_t)r[0] * S.k.ua + S.k.ub; o->v = (float)((int32_t)r[0] >> 16) * S.k.va + S.k.vb; o->c = r[4];
-        if (w > lo) { fr |= 1u << i; entry(o); }
+        if (w > lo) { fr |= 1u << i; entry(o); in |= (uint32_t)!o->o << i; }
     }
     const uint32_t odd = S.cull != PVR_CULLING_SMALL;             /* a strip's odd triangles are wound the other way: kept so */
     uint32_t open = 0, s0 = 0;                                    /* vertices i, i + 1 are the open strip's last two; s0: the strip's first */
     for (uint32_t i = 0; i + 2 < n; i++) {
         if (starts >> (i + 1) & 3) { if (open) d[-8] = EOL; open = 0; s0 = starts >> (i + 1) & 1 ? i + 1 : i + 2; continue; }
         const uint32_t f = fr >> i & 7, sw = odd & (i - s0);
-        if (f == 7) {
+        if ((in >> i & 7) == 7) {
             if (!open) { if (sw) d = put(d, &V[i]); d = put(put(d, &V[i]), &V[i + 1]); open = 1; }
             d = put(d, &V[i + 2]);
             continue;
@@ -258,14 +350,7 @@ NI uint32_t near_batch(uint32_t *d, const uint32_t *r, const uint32_t n, const u
         if (open) d[-8] = EOL;
         open = 0;
         if (!f) continue;
-        const cv_t *a = &V[i + sw], *b = &V[i + 1 - sw], *c = &V[i + 2];
-        const int one = (f & (f - 1)) == 0;                       /* a: the only one in front, or the only one behind; the order kept */
-        const uint32_t s0f = one ? f : f ^ 7, s = sw && s0f != 4 ? s0f ^ 3 : s0f;
-        if (s == 2) { const cv_t *const h = a; a = b; b = c; c = h; } else if (s == 4) { const cv_t *const h = a; a = c; c = b; b = h; }
-        cv_t x, y;
-        if (one) { cut(&x, a, b); cut(&y, a, c); d = put(put(put(d, a), &x), &y); }
-        else { cut(&x, b, a); cut(&y, c, a); d = put(put(put(put(d, &x), b), &y), c); }
-        d[-8] = EOL;
+        d = cut(d, &V[i], f, sw & 1);
     }
     if (open) d[-8] = EOL;
     return (uint32_t)(d - d0) >> 3;
@@ -307,7 +392,7 @@ AI uint32_t strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nnmesh_pk_t *t, 
     const uint32_t *lc = NULL;                                    /* the last drawn vertex's colour */
     for (; t < te; t++) {
         const uint32_t ns = t->ns, n = ns >> 26, *const pos = p;
-        uint32_t near = 0;
+        uint32_t near = 0, behind = 0;                            /* near: to be cut (near plane, clipper's window) */
         float w0 = 0.0f, w1 = 0.0f;                               /* (a: the sphere's nearest and farthest w) */
         const uint32_t o = tests(t), a = o & 6;
         if (__builtin_expect(o != 1, 0)) {
@@ -315,11 +400,13 @@ AI uint32_t strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nnmesh_pk_t *t, 
                 const float w = ((S.W[0] * (float)t->q[0] + S.W[1] * (float)t->q[1]) + S.W[2] * (float)t->q[2]) + S.W[3], e = (float)t->r * S.n + S.e;
                 w0 = w - e; w1 = w + e;
                 if (!(w1 < S.hi)) { ST(dc_strip_stats.r_far++); break; }
-                near = !(w0 > S.lo);
-                if (near) {
+                behind = !(w0 > S.lo);
+                if (behind) {
                     if (fam == DC_STRIP_NC) { ST(dc_strip_stats.r_near++); break; }
                     if (w1 < S.lo) { p += 5 * n; ST(dc_strip_stats.behind++); continue; }
                 }
+                if (o >> 3) { p += 5 * n; ST(dc_strip_stats.out++); continue; }
+                near = behind | (uint32_t)(w0 < S.gk * (float)t->r && !inwin(t, grid));
             } else if (o >> 3) { p += 5 * n; ST(dc_strip_stats.out++); continue; }
             if (!(o & 1) && !near && small(t, grid)) { p += 5 * n; ST(dc_strip_stats.small++); continue; }
         }
@@ -333,7 +420,7 @@ AI uint32_t strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nnmesh_pk_t *t, 
         if (__builtin_expect(a | (uint32_t)(t->z < am), 0)) {     /* a new alpha minimum, a depth outside the known range: gs_pvr's answer */
             k->npos = 0; k->ndraw = n - 2; k->amin = t->z;
             if (a) {                                              /* the sphere's two ends: on the same line as the vertices' samples */
-                const float lo = 1.0f / w1, hi = 1.0f / (near ? S.lo : w0);
+                const float lo = 1.0f / w1, hi = 1.0f / (behind ? S.lo : w0);
                 if ((lo < S.qlo) | (hi > S.qhi)) { k->npos = n; k->qlo = lo; k->qhi = hi; k->zlo = zf(lo); k->zhi = zf(hi); }
             }
             const uint32_t np = k->npos;
@@ -502,6 +589,12 @@ AI uint32_t skin_run(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const 
             if (last) { k->pre = 3; k->last = last; }
             if (!gs_pvr_vu_fuse_done(k, n)) { ST(dc_strip_stats.r_done++); break; }
             ql = k->qlo; qh = k->qhi; ask = 0;
+        }
+        {   /* a vertex beyond the GS range (2048 pixels from the screen's corner): the library cuts it (g_gs_out's reason) */
+            const uint32_t *q = o + 1;
+            uint32_t far = 0;
+            for (uint32_t j = n; j; j--, q += 8) far |= (0x45000000u - (q[0] & 0x7FFFFFFFu)) | (0x45000000u - (q[1] & 0x7FFFFFFFu));
+            if (__builtin_expect(far >> 31, 0)) { ST(dc_strip_stats.r_near++); break; }
         }
         if (last) last[0] = EOL;
         last = NULL;

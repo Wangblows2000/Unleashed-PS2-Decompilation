@@ -923,7 +923,7 @@ static __attribute__((noinline)) uint32_t vif1_one(const uint32_t *w, const uint
 #include "dc_sd.h"
 #include "dc_nnmesh.h"
 #include "dc_strip.h"
-uint32_t dc_strip_tmp[DC_STRIP_TMP] __attribute__((aligned(32)));
+static uint32_t nm_tmp[13 + 12 * DC_NM1_VMAX] __attribute__((aligned(32)));   /* a strip record batch in the old path's form: codes or streams */
 /* dc_vu1_progs index -> SD handler, looked up on the program's first match (sd_idx 1 once looked up) */
 static dc_sd_fn sd_fn[DC_VU1_MAXPROG];
 static uint8_t sd_idx[DC_VU1_MAXPROG];
@@ -1331,8 +1331,7 @@ static __attribute__((noinline)) void nm_split(sd_m_t *const m, const uint32_t s
 }
 /* a strip of n skinned records as the exporter's codes: STCYCL 4/4, NOP, NOP, UNPACK V4-32 to TOP, MSCNT */
 static void nm_skin_codes(const dc_nm1_sk_t *r, const uint32_t n, const uint32_t one, const nm_ctx_t *const x) {
-    uint32_t *const c = dc_strip_tmp, *d = c + 12;
-    _Static_assert(DC_STRIP_TMP >= 13 + 12 * DC_NM1_VMAX, "codes of one strip");
+    uint32_t *const c = nm_tmp, *d = c + 12;
     c[0] = 0x01000404u; c[1] = c[2] = 0; c[3] = 0x6C000000u | (2 + 3 * n) << 16 | (vif.tops_cur & 0x3FF); memcpy(c + 4, nm_ht[n], 32);
     for (uint32_t i = 0; i < n; i++, r++, d += 12) {
         float *const f = (float *)d;
@@ -1390,7 +1389,7 @@ uint32_t dc_nnmesh_run(const uint32_t *w, uint32_t nwords, unsigned *vifcnt, uns
     const uint32_t rec = h->fmt & DC_NM1_TA, fmt = h->fmt ^ rec, on = (dc_vu1_native_on != 0) & (vif.mode == 0) & (vif.mask == 0), uw = (fmt & DC_SD_UV16) ? 1 : 2;
     const nm_ctx_t x = { vifcnt, ubytes, mbytes, cl, wl };
     sd_m_t m;
-    uint32_t *const raw = dc_strip_tmp;              /* a batch's records as streams, for the handlers */
+    uint32_t *const raw = nm_tmp;              /* a batch's records as streams, for the handlers */
     uint32_t ls = ~0u, sm = 0, nt = 0, nc = 0;       /* nt - nc: taken batches of program m.s not yet counted */
     DC_STAT(dc_nnmesh_stats.packets++; dc_nnmesh_stats.batches += h->nb);
     dc_sd_bound.grid = h->grid;
