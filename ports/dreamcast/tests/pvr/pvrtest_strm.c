@@ -3,9 +3,10 @@
  * (alpha 0, Z write) leaves a window open, more translucent geometry than the pool holds follows, then a quad behind
  * the mask covers everything: it may show in the window only. A mid-frame flush between them loses the mask.
  * (Both lists together stay under VB_ROOM, the vertex buffer budget of one scene: past that a flush is the only way.)
- * The strips are bands of a quarter of the screen: the scene stays under the object pointer limit too (TA_OPB_CAP).
+ * The strips are bands of a fifth of the screen: the scene stays under the object pointer limit too (43 % of
+ * TA_OPB_CAP; a quarter needs 46 %, but is past it with the full next pool and the reserve that opb_ok adds).
  * Case 1 draws one more opaque quad at the end (the OP list has ended: a new scene, everything still drawn).
- * Case 2 has strips of the full height: more pointers than one scene may take (154 % of the cap in one scene, a console
+ * Case 2 has strips of the full height: more pointers than one scene may take (232 % of the cap in one scene, a console
  * drops the last objects), so the backend must end scenes early: everything still drawn, depth not kept.
  * A PVR-GUARD line (pvr_ta.c: what a console would drop or hang on) fails the test.
  *   OUT=build-pvr/run_strm WALL=60 TMO=100 tools/run_flycast.sh build-pvr/pvrtest_strm.elf 200 'PVRSTRM: done'
@@ -43,9 +44,9 @@ static uint32_t px(int x, int y) {   /* the displayed frame, RGB565 */
     const uint32_t so = *(volatile uint32_t *)0xA05F8050 & 0x7FFFFF;
     return *(volatile uint16_t *)(0xA5000000u + so + 2 * (640 * (y & ~1) + x));
 }
-static int band;   /* 1: quarter-height bands, 0: full height */
+static int band;   /* 1: bands of a fifth of the height, 0: full height */
 static void layer(int n, uint32_t rgba, int abe, uint32_t z) {
-    for (int i = 0; i < n; i++) { const int y = band ? i % 4 * 112 : 0; strip(100, rgba, abe, 0, y, 640, band ? y + 112 : 448, z); }
+    for (int i = 0; i < n; i++) { const int y = band ? i % 5 * 90 : 0; strip(100, rgba, abe, 0, y, 640, band && y < 360 ? y + 90 : 448, z); }
 }
 static void frame(int last_op) {
     ad1(FRAME_1, 10ull << 16); ad1(ZBUF_1, 280);
