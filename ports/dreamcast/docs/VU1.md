@@ -1941,12 +1941,12 @@ dc_nnmesh.c, draw-leaf wraps, 70 KiB of tables, signature, eviction, free hooks)
   batch's sphere). So a few strips that were dropped are sent, none of them visible.
 - Measured (flycast sdviewta, ns per vertex, assembly kernels; relative CPU only; the pool's triangle hash equal in every
   pair with the cull off):
-  | corpus | VIF1 packets | NM1, single strips | NM1, stitched |
+  | corpus | VIF1 packets | NM1, single strips | NM1, stitched (final: tiny strips apart, sphere tests on) |
   |---|---|---|---|
-  | dr (c7a466da, 5.5 v/strip) | 2848 | 2691 | 1860 |
-  | dr_bf (backface test on) | 3241 | | 2014 |
-  | dr with state 0x2000 (6acba9e3 fused) | 2631 | 2518 | 1584 |
-  | corpus / corpus_close_bf / corpus_nc | 1874 / 2398 / 2467 | | 1736 / 2278 / 2222 |
+  | dr (c7a466da, 5.5 v/strip) | 2848 | 2691 | 1989 |
+  | dr_bf (backface test on) | 3241 | | 1970 |
+  | dr with state 0x2000 (6acba9e3 fused) | 2631 | 2518 | 1650 |
+  | corpus / corpus_close_bf / corpus_nc | 1874 / 2398 / 2467 | | 1792 / 2299 / 2212 |
 - Batches outside the drawn area by their sphere (hw-batch C3; dc_vu1_native.c dc_vu1n_sph_out): the four edges of
   gs_pvr_vu_window (2 px margin) as planes in the sphere grid's units, set once per packet and window (dc_vu1n_sph_set /
   sph_planes), one FIPR per plane and batch. The whole sphere beyond one edge, in front (no-clip programs: w > 0; c7a466da /
