@@ -34,6 +34,10 @@ int dc_cold_in_play(void) { return c_play; }
 int dc_cold_file_held(uint32_t sa, uint32_t eo, int in) { (void)eo; if (in >= 0) c_in = in; return c_held && sa == 7; }
 int dc_cold_file_get(uint32_t sa, uint32_t eo, void *dst) { if (!c_held || sa != 7) return -1; memcpy(dst, file + eo, PGB); c_gets++; return 0; }
 void dc_cold_file_put(uint32_t sa, uint32_t eo, const void *src) { (void)sa; (void)eo; (void)src; }
+static void (*c_top)(void);              /* called inside dc_vm_vraw_grow's allocation: another thread's fault */
+void *dc_pvrmem_alloc_top(uint32_t n) { if (c_top) c_top(); return pvr_mem_malloc(n); }
+static void top_last(void) { for (unsigned q = 0; q < RT_MAX; q++) if (!rta[q]) { rta[q] = 0xA5000000u; rto[q] = 0; nrt++; } }   /* rt_last ends the free indices */
+static void *ad_thread(void *a) { (void)a; ad_pass(); return NULL; }
 uint32_t dc_cold_l2_yield(void) { return c_slots ? (c_slots--, (uint32_t)(uintptr_t)pvr_mem_malloc(PGB)) : 0; }
 static uint32_t rnd = 12345;
 static uint32_t xr(void) { rnd ^= rnd << 13; rnd ^= rnd >> 17; rnd ^= rnd << 5; return rnd; }
@@ -1051,6 +1055,88 @@ play:;
         irq_restore(o);
         CHECK("play_last", !e1 && e2 && e3 && e4 && e5 && QCHECK(0), "hold %d slot kept %d ad %d last %d state %d", e1, e2, e3, e4, e5);
         CHECK("play_raw_release", dc_vm_vraw_release(0xFFFFFFFFu) && !nrt && !rts.held && QCHECK(0), "slots %u held %lu", nrt, (unsigned long)rts.held);
+        /* a page back from VRAM (its copy there a spare one), then stored to: the copy is the only one again in every branch */
+        #define FRESH(n_) do { dc_vm_anon_release(VA11, NQ * PGB); for (uint32_t w_ = 0; w_ < 16384; w_++) wrw(VA11 + 4 * w_, ((uint32_t *)file)[w_]); \
+            dc_vm_note_file(VA11, PGB, 7, 0, 0); for (uint32_t w_ = 5; w_ < (n_) * 1024u; w_ += 512) wrw(VA11 + 4 * w_, QF(0, w_)); sl = QSLOT(0); } while (0)
+        #define FCHECK(n_) ({ int ok_ = 1; for (uint32_t w_ = 0; w_ < 16384 && ok_; w_++) ok_ = rdw(VA11 + 4 * w_) == (w_ < (n_) * 1024u ? QF(0, w_) : ((uint32_t *)file)[w_]); ok_; })
+        #define COLD0() do { i0 = fidx(reg[qid].apt[0]); fref[i0] = FR_NZ; fseen[i0] = (uint16_t)(now64() - FCOLD64); tlb_flush_dyn(); } while (0)
+        c_held = 1; c_in = -2;
+        FRESH(0u);
+        o = irq_disable(); int g1 = fdrop(fidx(reg[qid].apt[0]), 1); tlb_flush_dyn(); irq_restore(o);
+        rf1 = nrefill;
+        int g2 = FCHECK(0u) && c_in == 1;                /* back, from VRAM: a frame holds the bytes */
+        for (uint32_t w = 5; w < 2048; w += 512) wrw(VA11 + 4 * w, QF(0, w));
+        o = irq_disable(); int g3 = fdrop(fidx(reg[qid].apt[0]), 1), g4 = c_in; tlb_flush_dyn(); irq_restore(o);
+        int g5 = FCHECK(2u);
+        CHECK("play_flag_small", g1 && g2 && g3 && g4 == 0 && g5 && nrefill == rf1, "clean drop %d back %d delta drop %d in %d ok %d refills %u", g1, g2, g3, g4, g5, (unsigned)(nrefill - rf1));
+        FRESH(16u); c_in = 1;
+        o = irq_disable(); g3 = fdrop(fidx(reg[qid].apt[0]), 1); g4 = c_in; g5 = adq[sl]; irq_restore(o);
+        CHECK("play_flag_queue", !g3 && g4 == 0 && g5 == 1, "drop %d in %d adq %d", g3, g4, g5);
+        FRESH(2u); c_in = 1;
+        o = irq_disable(); COLD0(); for (int k = 0; k < 3 && !adh[sl]; k++) { adq[sl] = 1; irq_restore(o); ad_pass(); o = irq_disable(); }
+        g1 = adh[sl] != 0; irq_restore(o);
+        for (uint32_t w = 5; w < 16384; w += 512) wrw(VA11 + 4 * w, QF(0, w));
+        for (int k = 0; k < 3; k++) { o = irq_disable(); if (adh[sl] && adv[sl] != fhash((uint32_t)(uintptr_t)apool + (fidx(reg[qid].apt[0]) << 16))) ad_free(sl); COLD0(); if (!adh[sl]) adq[sl] = 1; irq_restore(o); ad_pass(); }
+        c_in = 1;                                        /* (as after a refill of another page with the same bytes) */
+        o = irq_disable(); g2 = adh[sl] != 0; g3 = fdrop(fidx(reg[qid].apt[0]), 1); g4 = c_in; tlb_flush_dyn(); irq_restore(o);
+        CHECK("play_flag_ad", g1 && g2 && g3 && g4 == 0 && FCHECK(16u), "ad %d %d drop %d in %d", g1, g2, g3, g4);
+        /* few changes, the file's bytes not in VRAM: no drop in play (its return would read the disc) but queued; leaves once they are there */
+        c_held = 0; FRESH(2u); rf1 = nrefill;
+        o = irq_disable(); g1 = fdrop(fidx(reg[qid].apt[0]), 1); g2 = adq[sl]; g3 = reg[qid].apt[0] != 0; tlb_flush_dyn(); irq_restore(o);
+        g4 = FCHECK(2u) && nrefill == rf1;
+        c_held = 1;
+        o = irq_disable(); if (reg[qid].apt[0]) COLD0(); irq_restore(o);
+        for (int k = 0; k < 3 && !adh[sl]; k++) ad_pass();
+        o = irq_disable(); g5 = reg[qid].apt[0] && adh[sl] && fdrop(fidx(reg[qid].apt[0]), 1); tlb_flush_dyn(); irq_restore(o);
+        CHECK("play_small_base_gone", !g1 && g2 == 1 && g3 && g4 && g5 && FCHECK(2u) && nrefill == rf1, "drop %d adq %d resident %d ok %d later drop %d refills %u", g1, g2, g3, g4, g5, (unsigned)(nrefill - rf1));
+        /* the same page when nothing else gives a frame, no L2 slot and no VRAM: it still leaves */
+        {
+            static void *vh[160];
+            unsigned nv = 0, nf = 0;
+            uint32_t fh_[16], x;
+            c_held = 0; c_slots = 0; FRESH(2u);
+            while (nv < 160 && (vh[nv] = pvr_mem_malloc(PGB))) nv++;
+            o = irq_disable();
+            COLD0();
+            g1 = fdrop(i0, 1); g2 = adq[sl];
+            sv_starve((int)i0, -1);
+            while (nf < 16 && reg[qid].apt[0] && (x = zr_squeeze())) fh_[nf++] = x;
+            g3 = !reg[qid].apt[0] && reg[qid].fsa[0] && !reg[qid].rti[0];
+            for (unsigned k = 0; k < nf; k++) afree[nafree++] = fh_[k] | 0x80000000u;
+            sv_end();
+            tlb_flush_dyn();
+            irq_restore(o);
+            while (nv) pvr_mem_free(vh[--nv]);
+            CHECK("play_small_squeeze", !g1 && g2 == 1 && g3 && nf && FCHECK(2u), "drop %d adq %d left %d frames %u", g1, g2, g3, nf);
+        }
+        /* play starts while the anon thread waits for the refill lock: no AD read from the disc */
+        c_held = 0; FRESH(16u); ad_pass(); ad_pass();
+        mutex_lock(&refill_mtx);
+        c_play = 0;
+        o = irq_disable(); g1 = fdrop(fidx(reg[qid].apt[0]), 1); g2 = adq[sl]; COLD0(); irq_restore(o);
+        rf1 = nrefill;
+        kthread_t *at = thd_create(0, ad_thread, NULL);
+        thd_sleep(60);
+        c_play = 1;
+        mutex_unlock(&refill_mtx);
+        thd_join(at, NULL);
+        CHECK("play_ad_late", !g1 && g2 == 1 && nrefill == rf1 && !adh[sl], "drop %d adq %d refills %u adh %u", g1, g2, (unsigned)(nrefill - rf1), adh[sl]);
+        /* rt_last takes the last raw slot index during dc_vm_vraw_grow's allocation */
+        dc_vm_vraw_release(0xFFFFFFFFu);
+        {
+            static uint32_t so[RT_MAX];
+            o = irq_disable();
+            memcpy(so, rto, sizeof so);
+            for (unsigned q = 0; q < RT_MAX - 1; q++) { rta[q] = 0xA5000000u; rto[q] = 0; }
+            nrt = RT_MAX - 1; rt_rel_ms = 0; rtb.on = 0; c_top = top_last;
+            uint32_t v0 = (uint32_t)pvr_mem_available();
+            unsigned gn = dc_vm_vraw_grow(v0), n1 = nrt;
+            c_top = NULL;
+            uint32_t v1 = (uint32_t)pvr_mem_available();
+            memset(rta, 0, sizeof rta); memcpy(rto, so, sizeof so); nrt = 0;
+            irq_restore(o);
+            CHECK("raw_grow_full", !gn && n1 == RT_MAX && v1 == v0, "added %u slots %u VRAM %lu -> %lu", gn, n1, (unsigned long)v0, (unsigned long)v1);
+        }
         c_play = 0; c_held = 0;
     }
     printf("INFO restore: pages %lu (%lu us avg, max %lu us), prefetched %lu (%lu us avg), SP parts %lu (%lu us avg) | bg compress yielded %lu\n",
