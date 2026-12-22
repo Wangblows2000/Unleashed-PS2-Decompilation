@@ -1909,7 +1909,9 @@ static unsigned rt_demand(void) {                       /* resident refused page
         n += reg[fown[i] >> 16].rti != NULL;
     }
     irq_restore(o);
-    return n;
+    /* play: enough ahead for the clock (called once per flip), not one per waiting page: 22 slots stood for 8 pages, and
+     * texture pressure took the VRAM back from the code cache (0x3C: 21 -> 9..13 victim slots) */
+    return play && n > RT_STEP ? RT_STEP : n;
 }
 /* the slot to give back: kind 0 empty, 1 + pages (moved back into frames); RT_MAX = none. IRQs off */
 static unsigned rt_victim(int kind) {

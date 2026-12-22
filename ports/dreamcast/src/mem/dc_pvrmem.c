@@ -9,6 +9,8 @@
 #define PM_NF   512u                /* free extents (holes); one more than the blocks between them at most */
 #define PM_NA   1024u               /* allocated-block table (open addressing, power of 2; kept <= 3/4 full) */
 #define PM_HI   1u                  /* hn[] bit 0: block placed by dc_pvrmem_alloc_top (sizes are 32-byte multiples) */
+#define PM_CODE 2u                  /* bit 1: a victim slot of the code cache (dc_pvrmem_alloc_code) */
+#define PM_FL   3u
 
 static uint32_t pm_base, pm_top;                  /* [pm_base, pm_top): texture VRAM (pvr_mem_initialize) */
 static uint32_t fxa[PM_NF], fxn[PM_NF];           /* holes by ascending address: start, bytes */
@@ -16,6 +18,8 @@ static unsigned nfx;
 static uint32_t ha[PM_NA], hn[PM_NA];             /* block address -> bytes | PM_HI (address 0: empty slot) */
 static struct {
     uint32_t used, used_hi, nblk;                 /* now: bytes held (all / top-placed tenants), blocks */
+    uint32_t used_code, opeak;                    /* bytes of the code cache's victim slots; most bytes everything else held at once
+                                                   * since dc_pvrmem_other_peak last looked */
     uint32_t peak, peak_lo, wpeak, wpeak_lo;      /* all-time and report-window peaks (all / textures+targets) */
     uint32_t nblk_peak, nfx_peak;
     uint32_t refused, refused_bytes, probe_miss, bad_free, lost, table_full;
@@ -30,7 +34,7 @@ static int h_put(uint32_t a, uint32_t v) {
     if (pm.nblk > pm.nblk_peak) pm.nblk_peak = pm.nblk;
     return 1;
 }
-static uint32_t h_take(uint32_t a) {               /* bytes | PM_HI of block a, removed; 0: not a block */
+static uint32_t h_take(uint32_t a) {               /* bytes | flags of block a, removed; 0: not a block */
     unsigned i = h_slot(a);
     while (ha[i] && ha[i] != a) i = (i + 1) & (PM_NA - 1);
     if (!ha[i]) return 0;
@@ -54,19 +58,22 @@ static void note_use(void) {
     if (pm.used > pm.wpeak) pm.wpeak = pm.used;
     if (lo > pm.peak_lo) pm.peak_lo = lo;
     if (lo > pm.wpeak_lo) pm.wpeak_lo = lo;
+    if (pm.used - pm.used_code > pm.opeak) pm.opeak = pm.used - pm.used_code;
 }
-/* one block of n bytes (32-byte multiple): hi 0 lowest fitting address, 1 highest; 0 = no hole fits */
-static uint32_t take(uint32_t n, int hi) {
+/* one block of n bytes (32-byte multiple): fl 0 lowest fitting address, PM_HI (| PM_CODE) highest; 0 = no hole fits */
+static uint32_t take(uint32_t n, uint32_t fl) {
+    const uint32_t hi = fl & PM_HI;
     if (!pm_base || !n) return 0;
     unsigned i;
     if (!hi) { for (i = 0; i < nfx && fxn[i] < n; i++) ; if (i == nfx) return 0; }
     else { for (i = nfx; i-- > 0 && fxn[i] < n; ) ; if (i >= nfx) return 0; }
     const uint32_t a = hi ? fxa[i] + fxn[i] - n : fxa[i];
-    if (!h_put(a, n | (hi ? PM_HI : 0))) return 0;
+    if (!h_put(a, n | fl)) return 0;
     if (!hi) fxa[i] += n;
     fxn[i] -= n;
     if (!fxn[i]) fx_del(i);
     pm.used += n; if (hi) pm.used_hi += n;
+    if (fl & PM_CODE) pm.used_code += n;
     note_use();
     return a;
 }
@@ -94,7 +101,7 @@ void pvr_mem_initialize(pvr_ptr_t base, size_t avail) {
 void pvr_mem_reset(void) {
     const int o = irq_disable();
     memset(ha, 0, sizeof ha); nfx = 0;
-    pm.used = pm.used_hi = pm.nblk = 0;
+    pm.used = pm.used_hi = pm.used_code = pm.opeak = pm.nblk = 0;
     if (pm_base) { fxa[0] = pm_base; fxn[0] = pm_top - pm_base; nfx = 1; }
     irq_restore(o);
 }
@@ -110,13 +117,31 @@ pvr_ptr_t pvr_mem_malloc(size_t size) {
                (unsigned long)nr, (unsigned long)(pm_top - pm_base - pm.used), (unsigned long)big, (unsigned long)pm.nblk, nfx);
     return (pvr_ptr_t)(uintptr_t)a;
 }
-void *dc_pvrmem_alloc_top(uint32_t bytes) {
+static void *alloc_top(uint32_t bytes, uint32_t fl) {
     const uint32_t n = (bytes + PM_AL - 1) & ~(PM_AL - 1);
     const int o = irq_disable();
-    const uint32_t a = take(n ? n : PM_AL, 1);
+    const uint32_t a = take(n ? n : PM_AL, fl);
     if (!a) pm.probe_miss++;
     irq_restore(o);
     return (void *)(uintptr_t)a;
+}
+void *dc_pvrmem_alloc_top(uint32_t bytes) { return alloc_top(bytes, PM_HI); }
+void *dc_pvrmem_alloc_code(uint32_t bytes) { return alloc_top(bytes, PM_HI | PM_CODE); }
+void dc_pvrmem_not_code(void *p) {                /* a code slot changes hands (dc_cold_l2_yield): it counts as "everything else" from now on */
+    const uint32_t a = (uint32_t)(uintptr_t)p;
+    const int o = irq_disable();
+    unsigned i = h_slot(a);
+    while (ha[i] && ha[i] != a) i = (i + 1) & (PM_NA - 1);
+    if (a && ha[i] && (hn[i] & PM_CODE)) { hn[i] &= ~PM_CODE; pm.used_code -= hn[i] & ~PM_FL; note_use(); }
+    irq_restore(o);
+}
+uint32_t dc_pvrmem_other_peak(uint32_t *now) {
+    const int o = irq_disable();
+    const uint32_t u = pm.used - pm.used_code, p = pm.opeak > u ? pm.opeak : u;
+    pm.opeak = u;
+    irq_restore(o);
+    *now = u;
+    return p;
 }
 void pvr_mem_free(pvr_ptr_t p) {
     const uint32_t a = (uint32_t)(uintptr_t)p;
@@ -124,8 +149,9 @@ void pvr_mem_free(pvr_ptr_t p) {
     const int o = irq_disable();
     const uint32_t v = h_take(a);
     if (v) {
-        const uint32_t n = v & ~PM_HI;
+        const uint32_t n = v & ~PM_FL;
         pm.used -= n; if (v & PM_HI) pm.used_hi -= n;
+        if (v & PM_CODE) pm.used_code -= n;
         give(a, n);
     }
     const uint32_t nb = v ? 0 : ++pm.bad_free;
