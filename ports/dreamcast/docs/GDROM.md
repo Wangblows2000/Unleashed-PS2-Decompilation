@@ -298,3 +298,48 @@ Output: `[io] t=.. ms +.. ms: N cmd N sct N seek, projected HW N ms (seek N), em
 every 5 s while there is drive activity (deltas), and one `[io] load t=a..b ms (..): ...` summary per load burst
 (non-stream commands with no gap of 1 s or more; a game transition is one burst). Stream commands inside a burst are
 listed in its breakdown, since every stream refill during a load costs two seeks on hardware.
+
+## Flycast GD-ROM timing model (`FLYCAST_GDLAT`, hw-disc 2026-12-21)
+
+Flycast with `reicast_hle_bios=enabled` completes a DMA read with no seek, at ~2 MB/s anywhere on the disc, so
+emulator runs hid the console's dominant disc cost. The fork (~/src/flycast, branch `hw-gdlat`,
+core/reios/gdrom_hle.cpp) now delays HLE `GDCC_DMAREAD` completion when `FLYCAST_GDLAT` is set and not `0`
+(`tools/run_flycast.sh` and `tools/input/run_script.py` set it to 1 by default; `FLYCAST_GDLAT=0` = stock HLE):
+- 2 ms per command;
+- off-sequence FAD (not the previous read's end): seek + settle `58 ms + 130 ms x sqrt(distance / 360,000 sectors)` plus
+  12 ms average rotational latency (half a turn: 12x CAV at the 58 mm outer radius ~2,570 rpm). Total 70..200 ms, the
+  same projection as the `[io]` lines above, so `emulator drive` ms on a GDLAT run ~ `projected HW` ms;
+- transfer at 12x CAV: 1.8 MB/s at the outer edge, scaled by the radius: the high-density area (FAD 45150..549300)
+  spans r = 33..58 mm at constant linear density, `r(fad) = sqrt(33^2 + (58^2 - 33^2) (fad - 45150) / 504150)`:
+  ~1.02 MB/s at its start, 1.8 MB/s at its end (`make dist` uses `--layout end`: data near the outer edge).
+Only completion is delayed: the SH-4 keeps running and the waiting KOS thread sleeps, as on a console. PIO reads
+(`GDCC_PIOREAD`, unused by dc_disc.c: every read is DMA) are not modelled. The numbers are a model (12x CAV, the
+coordinator's seek curve), not drive documentation: calibrate them against the console perf line's disc ms/s
+(branch hw-diag) when the photos come in.
+
+### Stage-loop disc traffic, release build (Flycast, before the model; `[io]` projected HW time)
+Runs `/media/wobbles/MAINSTORAGE/dcport/runs/hwfix3-chip` (dist, vis_chip_tut) and `hw2m-dr` (dr_xl):
+- Windmill Isle tutorial play (t = 117..163 s): per 5 s up to 37 cmd / 34 seek; cold 8-26 cmd (code page-ins: one
+  CLZ1 page ~22 sectors each, all seeks), afs 2-13 cmd (game ADXF reads), stream 7-9 cmd (16 sectors each, 2-7 of them
+  seeks because they interleave); projected HW 0.8-4.9 s per 5 s, the page-ins on the faulting (game) thread. Plus
+  ~13 code pages copied VRAM L2 -> frame per game frame (`cold: pl` counts ~50 per page per 2 s for pages 21 24 26 32
+  62 63 64 67 76 78 80): the per-frame code set exceeds the frames left after the core pins.
+- Dragon Road play: cold 1-5 cmd, afs 0-6 cmd, stream 7-8 cmd per 5 s; projected HW 1.1-2.3 s per 5 s. The same
+  cold pages (22 25 27 28 34 35 41 42 47 50 57 63 74 78 80) come back from the disc in every play window.
+
+### On the model: stage play (Flycast + FLYCAST_GDLAT, dev GDI, hw-disc gdl0..gdl2)
+
+Order round 4 (gdl2 rows) was reverted after review: fewer L2 copies, but more disc page-ins in its only run. Runs before and
+after the latency model (FLYCAST_GDLAT) are not comparable: ms, pad wall times and disc figures all shift.
+| run | disc drive ms/s | cold cmd/s | afs cmd/s | stream cmd/s (seeks/s) | L2 code copies/s | disc page-ins/s |
+|---|---|---|---|---|---|---|
+| tutorial gdl0 (cc29e8dd) | 366 | 0.57 | 0.62 | 1.44 (0.76) | 164.8 | 0.45 |
+| tutorial gdl1 (order round 3) | 304 | 0.49 | 0.51 | 1.39 (0.63) | 13.4 | 0.55 |
+| Dragon Road gdl0 | 546 (incl. the first seconds' ANON re-reads) | 0.16 | 1.53 | 1.59 (1.11) | 3.1 | 0.19 |
+| Dragon Road gdl1 | 440 | 0.20 | 1.40 | 1.47 (0.85) | 2.3 | 0.17 |
+| tutorial gdl2 (round 4) | 365 | 0.73 | 0.45 | 1.46 (0.75) | 8.7 | 0.96 (victim slots 19, gdl1 29: texture pressure) |
+| Dragon Road gdl2 | 481 | 0.13 | 1.77 | - | 2.1 | 0.10 |
+A disc code page-in costs ~170 ms on the model and blocks the faulting (game) thread. Left in play: first touches of
+pages outside the pinned cluster (~0.5/s in the tutorial), ADXF reads on handles opened at the load (DR 1.4/s, no new
+opens), the stage music stream (16-sector refills; every refill after another class's read is a seek), and in the first
+seconds of DR play ANON re-reads of dropped file pages (up to 1/s, max 519 ms each).
