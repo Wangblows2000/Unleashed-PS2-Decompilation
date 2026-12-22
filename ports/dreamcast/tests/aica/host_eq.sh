@@ -45,14 +45,14 @@ for s in $SEEDS; do
   if d=$(cmp <($O/da 20000 $s 2>/dev/null) <($O/db 20000 $s 2> $O/e) 2>&1); then echo "dtx seed $s: identical ($(cat $O/e | sed 's/^host_dtx_eq: //'))"
   else echo "dtx seed $s: DIFFER: $d"; r=1; fi
 done
-# mutants of B: the block copy shifted by one byte; the changed-group test dropping the second group of a pair
-mkdir -p $O/m/src/aica
+# mutants of B: the block copy shifted by one byte; one marked group never copied
+mkdir -p $O/m/src/aica $O/m/src/platform; cp $B/src/platform/dc_hwwatch.h $O/m/src/platform/
 sed 's/memcpy(o + j \* 14, blk + 2, 14)/memcpy(o + j * 14, blk + 1, 14)/; s/u16a \*)(blk + 2)/u16a *)(blk + 1)/' $B/src/aica/aica_sd.c > $O/m/src/aica/aica_sd.c
 cp $B/src/aica/*.h $O/m/src/aica/
 cmp -s $O/m/src/aica/aica_sd.c $B/src/aica/aica_sd.c && { echo "mutant 1 anchor not found"; exit 1; }
 up $O/m/src/aica/aica_sd.c $O/m $O/um
 if cmp -s <($O/ua 3000 1 2>/dev/null) <($O/um 3000 1 2>/dev/null); then echo "mutant 1 IDENTICAL: test too weak"; r=1; else echo "mutant 1 differs as required"; fi
-sed 's/if (__builtin_expect((x0 | x1) != 0, 0))/if (__builtin_expect(x0 != 0, 0))/; s/if (x) { memcpy(d + g, s + g, 32); memcpy(h + g, s + g, 32); }/if (x \&\& k > 2) { memcpy(d + g, s + g, 32); memcpy(h + g, s + g, 32); }/' $B/src/aica/iop_env.c > $O/m/iop_env.c
+sed 's/if (!dm\[j\]) continue;/if (!dm[j] || j == 5) continue;/' $B/src/aica/iop_env.c > $O/m/iop_env.c
 cmp -s $O/m/iop_env.c $B/src/aica/iop_env.c && { echo "mutant 2 anchor not found"; exit 1; }
 sx $O/m/iop_env.c $O/sm
 if cmp -s <($O/sa 20000 1 2>/dev/null) <($O/sm 20000 1 2>/dev/null); then echo "mutant 2 IDENTICAL: test too weak"; r=1; else echo "mutant 2 differs as required"; fi

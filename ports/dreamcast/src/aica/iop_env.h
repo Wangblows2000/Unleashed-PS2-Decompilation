@@ -4,7 +4,6 @@
 #include <stdint.h>
 void iop_lock(void);
 void iop_unlock(void);
-uint64_t iop_busy_time_us(void);          /* SH-4 time spent in IOP code (under the lock) */
 uint32_t iop_timer_ticks(void);
 int  iop_sndfi_start(void);               /* relocate + run SNDFI.IRX module entry */
 int  iop_rpc_ready(uint32_t sid);
