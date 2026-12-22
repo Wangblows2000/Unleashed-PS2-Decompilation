@@ -698,6 +698,7 @@ dist:
 .PHONY: assets gdi run dist test_vu0
 # CD-R self-boot DiscJuggler image of the same content as the GDI (tools/make_cdi.py; cdi4dc at $CDI4DC). Output build/unleashed.cdi.
 cdi: $(TARGET) assets $(ST)/ovl tools/make_cdi.py
+	$(AFS_TAGCHECK) --rm
 	tools/memguard.sh 1500 python3 tools/make_cdi.py $(TARGET) $(DISC) build/unleashed.cdi $(GDI_EXCL)
 .PHONY: cdi
 # Release CDI (easybuild): the dist profile with dummy movies (the final CDI's content: 58 dummy M1V, real movies do not fit 700 MB). Output build/unleashed.cdi.
