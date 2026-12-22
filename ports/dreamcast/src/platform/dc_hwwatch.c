@@ -301,6 +301,8 @@ static int build(const char *const *pre, int npre, uint32_t beat) {
     if (ng) line("%s", g);
     return rn;
 }
+#define FB_SOF1 (*(volatile uint32_t *)0xA05F8050u)  /* start address of the displayed field */
+static uint32_t rep_sof;                       /* FB_SOF1 with the report on it */
 /* Paint (and print) the report: pre lines (e.g. pvr_ta.c's PVR HANG) first, then the snapshot. Watcher thread or the
  * thread that calls it; the snapshot is taken with IRQs masked (threads do not move while their stacks are scanned). */
 static void paint(const char *const *pre, int npre, uint32_t beat) {
@@ -319,6 +321,7 @@ static void paint(const char *const *pre, int npre, uint32_t beat) {
     }
     dc_hw_reported = 1;                         /* the perf line stops drawing over the report */
     if (!fb_pick()) { vid_set_start(0); fb_pick(); }   /* display off / unusable: KOS's own start, as before */
+    rep_sof = FB_SOF1;
     if (fb.w < 624 || fb.h < 464) return;
     fb_clear();
     for (int i = 0; i < n; i++) fb_text(i, rl[i]);
@@ -349,7 +352,12 @@ static void *watch(void *arg) {
         if (dc_hw_report_test) { dc_hw_report_test = 0; report_test(); }
         uint32_t b = dc_hw_beat;
         { static uint32_t tick; DC_CRUMB(CR_TICK, ++tick, b); }
-        if (b != last) { last = b; still = 0; continue; }
+        if (b != last) {
+            /* A load of more than 6 s without a frame paints the report too. Frames are back and one of them replaced the
+             * report on screen: the perf line resumes (it stayed off for the rest of the run before). */
+            if (dc_hw_reported && FB_SOF1 != rep_sof) dc_hw_reported = 0;
+            last = b; still = 0; continue;
+        }
         int trig = b ? 6 : 25;                   /* no frame at all: report after 25 s */
         if (++still >= trig && (still - trig) % 10 == 0) paint(NULL, 0, b);
     }

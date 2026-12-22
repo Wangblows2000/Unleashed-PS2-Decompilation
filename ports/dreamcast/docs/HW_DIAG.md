@@ -25,6 +25,8 @@ P, D, A, C near 1000 means that wait is the whole second. All low with a high U 
 
 It appears after 6 s without a new frame (25 s if none was ever shown), repaints every 10 s, and also at the 20th render timeout (first row `PVR HANG`).
 
+A long load (over 6 s without a frame) paints it too. That is not a hang: wait 30 s. If the game goes on, the screen goes away and the perf line comes back; if not, photograph it.
+
 | row | meaning |
 |---|---|
 | `HANG#n b.. ..s ee cur.. pd do di mw ml` | n: repaint count; b: frames shown (same on two photos: stuck); uptime; game scheduler state |
