@@ -99,3 +99,5 @@ Size: .text +6.8 KiB, .bss +1.2 KiB; .got stays below the same 16 KiB boundary.
 Cause: 86 % of the CHN load is the drive, most of it seeks. Files and AFS entries now lie in load order next to COLD.BIN, directories are read once at boot, the
 next stage file is read ahead (docs/GDROM.md "Stage loads"). Largest rest: ~70 code pages read about twice in teardown + load (10 of 31 s).
 With the load's code placed together (tests/mem/coldload.py on cold_order.txt, not applied on this branch): MYK 12.4, SNW 24.3, EUC 19.2, CHN 20.7 s.
+Merged with hw-thrash 2e2bff317 and coldload.py applied (experiment, not on a branch): day chain 12.4 / 13.2 / 15.8 / 16.2 s, night chain MYK, EUC, PTR, EGB 14.2 / 20.0 / 21.5 / 22.4 s
+(b45d79896: 17.7 / 37.5 / 43.0 / 47.0). hw-load alone: PTR and EGB night 42-52 and 53-58 s, slower than before; needs 4c31d0258 (docs/GDROM.md "Stage loads").

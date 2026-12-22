@@ -446,3 +446,16 @@ measured with a list of the SNW and EUC windows only (CHN was not in it):
 Code reads from the disc in the whole run, play included: 362 -> 226.
 Next: `anonrate` reads dropped heap pages back during the teardown (up to 18 far reads, 1.4-3.3 s of waits in EUC and CHN): the teardown
 is about to free them.
+
+Night, and with the code cache of branch hw-thrash (2e2bff317: L2 growth 4c31d0258, its cold order + `coldload.py apply`: 65-66 -> 37-38 pages), s from
+`bench:poke` to `bench:loaded`, one run per column (two for b45d79896 and for this branch alone at night: both given):
+| load | b45d79896 | this branch alone | with hw-thrash + load code together |
+|---|---|---|---|
+| MYK / SNW / EUC / CHN day | 16.8 / 33.8 / 40.0 / 42.5 | 15.0 / 27.3 / 29.3 / 31.1 | 12.4 / 13.2 / 15.8 / 16.2 |
+| MYK night (0x30, from the title) | 17.7, 17.6 | 15.0, 17.1 | 14.2 |
+| EUC night (0x3C) | 37.5, 37.3 | 32.8, 31.3 | 20.0 |
+| PTR night (0x48) | 43.0, 42.5 | 42.1, 52.0 | 21.5 |
+| EGB night (0x54) | 47.0, 43.7 | 58.2, 53.2 | 22.4 |
+This branch ALONE is slower on the last night load(s) of the chain: the L2 grow margin (hysteresis, here up to 1920 KiB) had less time to
+fall between two stages, the victim slots stayed at 8-9 and the teardown and load read their code pages 3-4 times (code commands 144-150 -> 252).
+4c31d0258 removes that margin: merge it with or before this branch.
