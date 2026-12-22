@@ -1,0 +1,53 @@
+# Full BENCH=1 sweep in Flycast (stability check, not a benchmark; the disc drives itself, harness input is ignored):
+#   run_script.py tests/input/bench/bench_sweep.pad build/gdi/disc.gdi --out OUT --wall 21600 --fields 400000
+# HANG lines during a long load are normal (6 s without a frame); a real hang fails the next wait_serial.
+set timeout 7200
+expect_absent /^FAULT:/
+expect_absent /^GAME: MISSING/
+expect_absent "UNLEASHED-DC: exit -> halted"
+wait_serial "BENCH: MYKd"
+wait_serial /BENCH[|] MYKd/
+png end_MYKd
+wait_serial "BENCH: SNWd"
+wait_serial /BENCH[|] SNWd/
+png end_SNWd
+wait_serial "BENCH: EUCd"
+wait_serial /BENCH[|] EUCd/
+png end_EUCd
+wait_serial "BENCH: CHNd"
+wait_serial /BENCH[|] CHNd/
+png end_CHNd
+wait_serial "BENCH: PTRd"
+wait_serial /BENCH[|] PTRd/
+png end_PTRd
+wait_serial "BENCH: SEAd"
+wait_serial /BENCH[|] SEAd/
+png end_SEAd
+wait_serial "BENCH: EGBd"
+wait_serial /BENCH[|] EGBd/
+png end_EGBd
+wait_serial "BENCH: MYKn"
+wait_serial /BENCH[|] MYKn/
+png end_MYKn
+wait_serial "BENCH: SNWn"
+wait_serial /BENCH[|] SNWn/
+png end_SNWn
+wait_serial "BENCH: EUCn"
+wait_serial /BENCH[|] EUCn/
+png end_EUCn
+wait_serial "BENCH: CHNn"
+wait_serial /BENCH[|] CHNn/
+png end_CHNn
+wait_serial "BENCH: PTRn"
+wait_serial /BENCH[|] PTRn/
+png end_PTRn
+wait_serial "BENCH: SEAn"
+wait_serial /BENCH[|] SEAn/
+png end_SEAn
+wait_serial "BENCH: EGBn"
+wait_serial /BENCH[|] EGBn/
+png end_EGBn
+wait_serial /BENCH[|] DONE/
+wait 600
+png bench_table
+end
