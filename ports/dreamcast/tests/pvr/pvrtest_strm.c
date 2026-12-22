@@ -2,7 +2,7 @@
  * translucent list then fills the pool keeps ONE depth buffer. The picture is the Werehog radar's: a depth mask
  * (alpha 0, Z write) leaves a window open, more translucent geometry than the pool holds follows, then a quad behind
  * the mask covers everything: it may show in the window only. A mid-frame flush between them loses the mask.
- * (Both lists together stay under SCN_IN, the vertex buffer budget of one scene: past that a flush is the only way.)
+ * (Both lists together stay under VB_ROOM, the vertex buffer budget of one scene: past that a flush is the only way.)
  * The strips are bands of a quarter of the screen: the scene stays under the object pointer limit too (TA_OPB_CAP).
  * Case 1 draws one more opaque quad at the end (the OP list has ended: a new scene, everything still drawn).
  * Case 2 has strips of the full height: more pointers than one scene may take (154 % of the cap in one scene, a console

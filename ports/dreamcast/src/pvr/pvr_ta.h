@@ -41,15 +41,15 @@ enum { TA_SUBMIT_DMA = 0, TA_SUBMIT_SQ = 1 };
  * Object pointer bins, words per tile and list (KOS PVR_BINSIZE_*): when a tile's block is full the TA links a new block
  * of the same size from the overflow area (TA_NEXT_OPB_INIT .. TA_OL_LIMIT = TA_OPB_OVF x the bins of all tiles).
  * Layout (KOS pvr_buffers.c, per buffer set): OP bins 300 x 16 words, TR 300 x 16, PT 300 x 8 = 12,000 words, then the
- * shared overflow area, 36,000 words (TA_ALLOC_CTRL bit 20 = 0: it grows up). A block holds B - 1 pointers and, in its
+ * shared overflow area, 24,000 words (TA_ALLOC_CTRL bit 20 = 0: it grows up). A block holds B - 1 pointers and, in its
  * last word, the link to the next block or the end of list. At TA_OL_LIMIT the TA raises an interrupt and stops storing
  * pointers: a tile whose block is full loses every later object, i.e. what is sent last (HUD, map). */
 #define TA_OPB_OP 16
 #define TA_OPB_PT 8
 #define TA_OPB_TR 16
-#define TA_OPB_OVF 3
+#define TA_OPB_OVF 2   /* Dragon Road's start (572 KB of TA input): 10,112 of the 24,000 words (TA stream check) */
 #ifndef DC_GS_PVR_VBUF   /* tests/stress may set it (-DDC_GS_PVR_VBUF=<bytes>, docs/PVR.md) with a bigger TA pool */
-#define DC_GS_PVR_VBUF (512u * 1024u)
+#define DC_GS_PVR_VBUF (640u * 1024u)
 #endif
 #define TA_VBUF_BYTES DC_GS_PVR_VBUF
 #define TA_TILES 300u                                    /* 640 x 480 */
