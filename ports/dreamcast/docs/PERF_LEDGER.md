@@ -69,9 +69,15 @@ What game code (every function with a PS2 address) costs per update: Dragon Road
 Largest non-native functions left (ms/update): 0x28A380 CSD node 0.15-0.44, 0x61EFE0 0.25 and 0x28AA10 0.16 (tutorial), 0x58E2B0 0.28, 0x542890 0.22, 0x53FA20 0.19, 0x25EB60 0.17 (night), 0x287070 0.10-0.18, 0xD2E10 0.07-0.15.
 
 ## hw-direct (2026-12-22): VU1 mesh batches run per packet
-gdi PROF=1 NOSTATS=1 (no dev TA checker), dragon_road_a1.pad, stock 16 MiB, GD-ROM latency model on, one Deck run each. ms/update = (run_start .. run_end fields) x 16.683 / updates (memtrace.csv). The runs drift apart (disc reads at the start: first 40 updates 128 / 82 ms), so the self times of profile windows 12-13 are the better measure of a step; the skinned kernels, untouched, are 4.43 ms in both.
+gdi PROF=1 NOSTATS=1 (no dev TA checker), dragon_road_a1.pad, stock 16 MiB, GD-ROM latency model on, one Deck run each. ms/update = (run_start .. run_end fields) x 16.683 / updates (memtrace.csv). Self times: profile windows 12-13 (the first two thirds of the run), ms per frame.
 
-| step | ms/update (updates) | self time, windows 12-13 | proof |
-|---|---|---|---|
-| before, f88a662d (dir0) | 113.1 (260) | no-clip kernels 5.74, TA conversion + batch glue 8.93 | |
-| A1: 6acba9e3 batches of a native packet run together, native MSCAL 0 of the no-clip programs (dir1) | 103.5 (275) | 5.58, 8.04: about -1.0 ms | sdviewrun_dr_nc_n3 / corpus_nc_n3 (SH-4, Flycast): TA entries, registers, last batch in VU memory, GIF: 0 of 285 / 114 meshes differ from batch by batch; harness 1748 -> 1077 ns/vertex; ncinit_eq: 20,000 inits, 0 differ |
+| build | ms/update (updates) | no-clip kernels | TA conversion, batch glue | c7a466da | VIF, DMA walk, MPG | busy | kept |
+|---|---|---|---|---|---|---|---|
+| dir0: before, f88a662d | 113.1 (260) | 6.75 | 10.26 | 2.49 | 4.82 | 87.6 | |
+| dir1: A1, 6acba9e3 batches of a packet run together, native no-clip init | 103.5 (275) | 6.72 | 9.49 | 2.90 | 5.43 | 90.9 | yes |
+| dir2: A1 + A2 (c7a466da the same way) + C (constant loads in the DMA tag, one program compare per transfer) + D (lit no-clip programs: compact records) | 107.0 (271) | 7.01 | 9.28 | 3.67 | 4.72 | 91.2 | A2, D no |
+| dir3: A1 + C | 107.0 (265) | 7.61 | 9.71 | 3.10 | 4.97 | 93.9 | C no |
+
+How far to trust it: the runs drift apart (first 40 updates, with disc reads: 128 / 82 / 96 / 110 ms) and the older 112.1 (peak1, dev TA checker on, about 6 ms of self time) next to 113.1 here (checker off) puts the spread of one run at 5 ms or more. All three builds with A1 are 6-10 ms under dir0, but busy time per frame in windows 12-13 is not lower (87.6 -> 90.9-93.9; the scene differs: the untouched near-plane path went 5.18 -> 5.43-6.33), so the profile does not confirm that size. Harness (dr_nc_n3, same meshes): 1748 -> 1077 ns/vertex. A2: exact, reverted (near-plane batches end the run and run the vertex pass twice). C: exact (walkeq), its functions 5.43 -> 4.97, ms/update not lower: reverted. D: same triangles, net 0, reverted. docs/VU1.md "Runs of batches of a native packet".
+Proof of A1: sdviewrun_dr_nc_n3 / corpus_nc_n3 (SH-4, Flycast): TA entries, registers, last batch in VU memory, GIF: 0 of 285 / 114 meshes differ from batch by batch; ncinit_eq: 20,000 inits, 0 differ; nntest and sdtest pass. RAM: +9.4 KB code and data, _end +16.9 KB (.bss starts on a 16 KB boundary; 8 KB of it is slack).
+Kept state (dirf, dev GDI, no PROF): night 0x3C 40.6 ms/update (739; peak1 41.0, 733) and vis_chip_tut.pad 41.4 in the tutorial, "prompts answered" + 600 fields (240; peak1 40.9, 245): both PASS, no guard line, no difference beyond the spread. KOS low-water: 92 KiB in both (peak1: 141 night, 102 tutorial); Dragon Road 59 before, 106 with A1: it moves by tens of KiB from run to run.

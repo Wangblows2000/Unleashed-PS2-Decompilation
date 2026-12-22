@@ -1976,6 +1976,21 @@ dc_nnmesh.c, draw-leaf wraps, 70 KiB of tables, signature, eviction, free hooks)
   (parse once per packet, 0 in the steady state); dc_sd_table itself 3.4-4.0 ms/frame, ~1.9 us per batch, stays and
   falls with the batch count only.
 
+### Runs of batches of a native packet (2026-12-22, hw-direct; exact, SH-4 only)
+- dc_nnmesh_run gives the rest of a packet to dc_vu1_native2.c dc_vu1n_nc_run when TPC's program is 6acba9e3 (dc_vu1.c
+  sd_rn) and the VIF / FPSCR / tail state is the usual one.  It asks what every batch asked (formats, cached constants,
+  FPSCR, window, room) once, tests each sphere against five planes with FIPR (four window edges, "certainly not tiny"),
+  opens the TA strip batch itself (gs_pvr_vu_state / open / cancel), and writes registers, tags and the last GIF vertex for
+  the last batch only.  A batch it cannot take stops it before that batch; the handler runs that one, the next asks again.
+- Tests: tests/vu1/sd.mk sdviewrun_<native corpus> (runs against single batches), tests/vu1/ncinit_eq.c.
+- Measured, not kept: the same runner for c7a466da (exact: 0 of 285 / 114 meshes differ on six corpora; harness 2132 -> 1903
+  ns/vertex, but in Dragon Road its group went 2.90 -> 3.67 ms per update: many batches cross the near plane, which ends the
+  run, sets the next one up again and runs the vertex pass twice).  Compact records for the lit no-clip programs
+  (db955cfa, fa46111f): ta_run's time moved to ta_iv_run / ta_iv_fuse, net 0, +2 KB.  ta_run's re-scan is
+  mostly the near-plane fans (lib_emit) and the silhouettes, not those kernels.  Constant loads whose UNPACK is in the DMA
+  tag (0x536980) done from tag1_slow without staging, and mpg comparing a program's words once per transfer
+  (dc_dma_chain_serial): exact (walkeq), VIF + DMA walk + MPG 5.43 -> 4.97 ms, ms per update not lower.
+
 ### Kernel pairing and vertex pipelining (2026-12-20, ws-kern; exact)
 - Flycast's cycle model (core/hw/sh4/sh4_cycles.cpp) is the SH-4's dual issue without latencies: an instruction is free
   when it follows one of another group (FE / LS / EX / BR; MT pairs with anything; CO never), else 1 cycle; plus 5 cycles
