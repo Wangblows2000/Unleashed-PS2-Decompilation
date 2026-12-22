@@ -1720,9 +1720,8 @@ static int rt_last(uint32_t now) {
  * again) and ADs (their page's next drop makes a new one) -- and its holes are compacted out, zframes back to the pool;
  * the clock then runs once more (the store has room again). Last, CLEAN file pages that are not DMA-pinned are dropped
  * whatever their use, in clock order, until one frame is free (re-read on their next touch); then a refused page goes to
- * VRAM taken from the code cache (rt_last). It fails only when the
- * pool holds nothing but live compressed data, pinned pages and refused pages, with no L2 slot and no free 64 KiB of VRAM
- * left: memory really exhausted. Optional work
+ * VRAM taken from the code cache (rt_last). It fails only when the pool holds nothing but live compressed data, pinned
+ * pages and refused pages, with no L2 slot and no free 64 KiB of VRAM left: memory really exhausted. Optional work
  * (prefetch, AD) never comes here (anon_frame_opt). DRAGOON (0x57) b55: the pool ran dry with 511 KiB of retained copies
  * in the store. IRQs off. */
 static uint32_t zr_squeeze(void) {
