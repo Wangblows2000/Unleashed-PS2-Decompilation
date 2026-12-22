@@ -1864,6 +1864,47 @@ nor dual issue.
   in PROF windows. Disc data (all stg* models, 29,785 mesh sets, 10.2 M qw): rigid with vertex flags 0xA (prelit
   V3-32 / V4-8 / V2-32 streams) = 28,217 sets, 94.2 % of the quadwords; rigid 0x6 2.3 %; skinned 0x11 / 0x31 3.5 %. Every packet starts with STCYCL 4/4, so the flags word is the class key.
 
+### Draw distance of the course and its scenery (2026-12-22, hw-drawdist; src/platform/dc_meshcull.c MC_DIST_A / _B)
+- Rule: a mesh set drawn by a CStageChip is drawn while its nearest point (sphere, view depth) is closer than 200 units +
+  2 radii. One rule for every stage. It sits after the frustum test of the same function, on numbers that test already has
+  (one multiply-add and a compare), so a cut set costs no material setup, matrix upload, packet, transform or TA entry,
+  and an object with no set left is not drawn at all (mc_object_skipped). Draw only: activation, collision, logic as before.
+- CStageChip (vptr 0x0084B070; dc_gfx_policy.c notes the owner class of the running displayer draw) owns course, terrain,
+  scenery, sky and backdrop, nothing else. Rings, springs, panels, enemies, characters have their own classes: never cut.
+  Sky and backdrop sets have radii of 1,000 and more around the camera: always in.
+- A longer lens than the play camera's (cutscenes) counts depth shorter by the same factor; the boost's wider one does not
+  count. No hysteresis: the test depends on depth only, so a set comes in once as the camera approaches; it can flicker only
+  when the camera swings exactly at a set's limit. No fog to hide the edge: the course is drawn with fog off.
+- The far plane did nothing: 6,000 units (DC_GFX_FAR_SCALE 0.6 x 10,000), and no stage measured draws a set past 2,000.
+- Census (share of the vertices of all drawn mesh sets, forward + frame skip 4, 36-113 drawn frames a stage; what lies past a
+  depth is course and scenery almost entirely, enemies and gimmicks at most 5 points of it):
+
+  | stage | past 250 | past 500 | past 750 | past 1000 | cut by 200 + 2 r | cut by 100 + 1 r |
+  |---|---|---|---|---|---|---|
+  | Dragon Road | 49.5 % | 30.8 % | 10.9 % | 1.9 % | 23.5 % | 42.7 % |
+  | Cool Edge | 19.4 % | 7.5 % | 1.5 % | 0 | 7.0 % | 14.5 % |
+  | Windmill Isle | 11.4 % | 2.9 % | 0.5 % | 0 | 4.4 % | 11.4 % |
+  | Rooftop Run | 0 | 0 | 0 | 0 | 0.1 % | 3.6 % |
+  | Arid Sands | 0 | 0 | 0 | 0 | 0 | 1.1 % |
+  | night 0x3C | 0 | 0 | 0 | 0 | 0 | 0 |
+
+  Rooftop Run, Arid Sands and 0x3C already load only what is near: no draw distance helps them.
+- ms per game update (cache simulator, busy time, frame skip off, one ELF with the two numbers poked, so no layout noise).
+  The runs hold the same updates: bit-equal vertices until the first cut set, then the same update number and random state in
+  every pair; scenes over 9,000 (Dragon Road) or 5,000 TA vertices:
+
+  | stage | pairs | TA vertices: none / 200 + 2 r / 100 + 1 r | busy ms | median 200 + 2 r | median 100 + 1 r |
+  |---|---|---|---|---|---|
+  | Dragon Road | 120 | 23,152 / 17,949 / 14,187 | 196.4 / 166.7 / 151.4 | -28.1 +-0.7 | -43.5 +-1.0 |
+  | Windmill Isle | 222 | 17,794 / 15,811 / 12,754 | 154.6 / 144.6 / 136.0 | -9.6 +-1.0 | -17.9 +-0.7 |
+  | Cool Edge | 225 | 10,788 / 10,459 / 9,666 | 114.4 / 112.8 / 113.0 | -0.3 +-0.2 | -1.0 +-0.4 |
+
+- What is missing on the pictures (same update): Dragon Road: part of the palace on the horizon (its sets go one by one, so
+  strips of roof stay for a moment), at 100 + 1 r all of it and the far gate at the end of the road; Windmill Isle: the far
+  windmills (both values); Cool Edge: nothing seen. The course under Sonic and ahead stays with both.
+- The water drawn over road, Sonic and posts in Dragon Road is in the pictures without the cut too (draw order, not this).
+- th-meshcull: 20,000 cases of the rule (depth, radius, lens; another owner class is never cut), 3 more negative controls.
+
 ### Native NN mesh path: finding and design (2026-12-20, ws-render; not implemented)
 - A mesh cannot go to the TA at draw-call time and stay exact. Every NN draw function only appends to the DMA chain
   of the display list at gp-0x4028: the mesh is a REF to its prebuilt VIF packet (0x523060 / 0x52CF60 -> 0x537220 ->
