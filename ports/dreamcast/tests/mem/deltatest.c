@@ -1080,36 +1080,30 @@ play:;
         c_in = 1;                                        /* (as after a refill of another page with the same bytes) */
         o = irq_disable(); g2 = adh[sl] != 0; g3 = fdrop(fidx(reg[qid].apt[0]), 1); g4 = c_in; tlb_flush_dyn(); irq_restore(o);
         CHECK("play_flag_ad", g1 && g2 && g3 && g4 == 0 && FCHECK(16u), "ad %d %d drop %d in %d", g1, g2, g3, g4);
-        /* few changes, the file's bytes not in VRAM: no drop in play (its return would read the disc) but queued; leaves once they are there */
+        /* the same flag from the first moment the store is known: a mode-0 visit (hash), and iwrite (the D=0 store exception, called
+         * directly: flycast skips it after a read). Spare again when the record goes */
+        #define BACK() do { FRESH(0u); o = irq_disable(); g1 = fdrop(fidx(reg[qid].apt[0]), 1); tlb_flush_dyn(); irq_restore(o); \
+            g2 = FCHECK(0u) && c_in == 1 && reg[qid].pst[0] == PST_CLEAN; sl = QSLOT(0); } while (0)
+        c_held = 1; BACK();
+        o = irq_disable(); wrw(((uint32_t)(uintptr_t)apool + (fidx(reg[qid].apt[0]) << 16)) + 20, QF(0, 5u));   /* P1: no exception in any emulator */
+        g3 = fdrop(fidx(reg[qid].apt[0]), 0); g4 = c_in; g5 = reg[qid].pst[0] == PST_DIRTIED && reg[qid].fsa[0]; tlb_flush_dyn(); irq_restore(o);
+        CHECK("play_flag_mode0", g1 && g2 && !g3 && g4 == 0 && g5, "clean drop %d back %d drop %d in %d state %d", g1, g2, g3, g4, g5);
+        BACK();
+        o = irq_disable();
+        { uint32_t tea = TEA; TEA = VA11 + 20; iwrite(EXC_INITIAL_PAGE_WRITE, NULL, NULL); TEA = tea; }
+        g4 = c_in; g5 = reg[qid].pst[0] == PST_DIRTIED && reg[qid].fsa[0] && reg[qid].fsi[0]; irq_restore(o);
+        CHECK("play_flag_iwrite", g1 && g2 && g4 == 0 && g5, "clean drop %d back %d in %d state %d", g1, g2, g4, g5);
+        FRESH(16u);
+        o = irq_disable(); g3 = fdrop(fidx(reg[qid].apt[0]), 1); g4 = c_in; g5 = adq[sl] == 1; fforget(&reg[qid], 0); g2 = c_in; irq_restore(o);
+        CHECK("play_flag_forget", !g3 && g4 == 0 && g5 && g2 == 1 && !reg[qid].fsa[0], "drop %d in %d queued %d, forgotten: in %d", g3, g4, g5, g2);
+        FRESH(16u);
+        o = irq_disable(); g3 = fdrop(fidx(reg[qid].apt[0]), 1); g4 = c_in; irq_restore(o);
+        dc_vm_note_file(VA11, PGB, 7, 0, 0); g2 = c_in;   /* read again over the old record */
+        CHECK("play_flag_reread", !g3 && g4 == 0 && g2 == 1 && reg[qid].pst[0] == PST_CLEAN, "drop %d in %d, read again: in %d", g3, g4, g2);
+        /* few changes, the file's bytes not in VRAM: dropped all the same (never held back), one disc read at the return */
         c_held = 0; FRESH(2u); rf1 = nrefill;
-        o = irq_disable(); g1 = fdrop(fidx(reg[qid].apt[0]), 1); g2 = adq[sl]; g3 = reg[qid].apt[0] != 0; tlb_flush_dyn(); irq_restore(o);
-        g4 = FCHECK(2u) && nrefill == rf1;
-        c_held = 1;
-        o = irq_disable(); if (reg[qid].apt[0]) COLD0(); irq_restore(o);
-        for (int k = 0; k < 3 && !adh[sl]; k++) ad_pass();
-        o = irq_disable(); g5 = reg[qid].apt[0] && adh[sl] && fdrop(fidx(reg[qid].apt[0]), 1); tlb_flush_dyn(); irq_restore(o);
-        CHECK("play_small_base_gone", !g1 && g2 == 1 && g3 && g4 && g5 && FCHECK(2u) && nrefill == rf1, "drop %d adq %d resident %d ok %d later drop %d refills %u", g1, g2, g3, g4, g5, (unsigned)(nrefill - rf1));
-        /* the same page when nothing else gives a frame, no L2 slot and no VRAM: it still leaves */
-        {
-            static void *vh[160];
-            unsigned nv = 0, nf = 0;
-            uint32_t fh_[16], x;
-            c_held = 0; c_slots = 0; FRESH(2u);
-            wrw(VA11 + 8 * PGB, 0x1234u);                /* and one compressible page (its place in the store may take a frame) */
-            while (nv < 160 && (vh[nv] = pvr_mem_malloc(PGB))) nv++;
-            o = irq_disable();
-            COLD0();
-            g1 = fdrop(i0, 1); g2 = adq[sl];
-            sv_starve((int)i0, reg[qid].apt[8] ? (int)fidx(reg[qid].apt[8]) : -1);
-            while (nf < 16 && reg[qid].apt[0] && (x = zr_squeeze())) fh_[nf++] = x;
-            g3 = !reg[qid].apt[0] && reg[qid].fsa[0] && !reg[qid].rti[0];
-            for (unsigned k = 0; k < nf; k++) afree[nafree++] = fh_[k] | 0x80000000u;
-            sv_end();
-            tlb_flush_dyn();
-            irq_restore(o);
-            while (nv) pvr_mem_free(vh[--nv]);
-            CHECK("play_small_squeeze", !g1 && g2 == 1 && g3 && nf && FCHECK(2u) && rdw(VA11 + 8 * PGB) == 0x1234u, "drop %d adq %d left %d frames %u", g1, g2, g3, nf);
-        }
+        o = irq_disable(); g1 = fdrop(fidx(reg[qid].apt[0]), 1); g2 = adq[sl]; tlb_flush_dyn(); irq_restore(o);
+        CHECK("play_small_base_gone", g1 && !g2 && FCHECK(2u) && nrefill == rf1 + 1, "drop %d adq %d refills %u", g1, g2, (unsigned)(nrefill - rf1));
         /* play starts while the anon thread waits for the refill lock: no AD read from the disc */
         c_held = 0; FRESH(16u); ad_pass(); ad_pass();
         mutex_lock(&refill_mtx);

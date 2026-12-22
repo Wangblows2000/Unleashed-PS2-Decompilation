@@ -411,5 +411,14 @@ deltatest exercises it. The worst-update columns do not prove it: the Dragon Roa
 the start of play, before its first AD (its gaps next to ADs: 500, 517, 384 ms), and the worst one left (734 ms) is two code page-ins,
 571 ms. ch.pad had one AD at most, so its gain is the slot reuse or run-to-run spread. The runs of hw-page above are no control: the base
 has other drawing changes. What is left above 200 ms is nearly all code pages read from the disc (130-280 ms each).
+**After the review fixes, on hw-int 5d1644476** (one run each; control = the same tree with the old dc_vmem.c; drive = sum of the `[io]`
+lines' emulator drive from 5 s after the start, counted differently from the table above; worst = `slow:` lines):
+| run | drive ms | updates > 200 ms: n / sum ms | worst ms | ms per update |
+|---|---|---|---|---|
+| Dragon Road (no control on this base) | 1,594 | 6 / 1,593 | 349 | 108.8 |
+| ch.pad 0x3C control / fixed | 7,919 / 6,437 | 22 / 9,019, 13 / 6,411 | 1,280 / 1,221 | 119.6 / 114.2 |
+| ch.pad 0x06 control / fixed | 6,190 / 5,247 | 13 / 5,662, 11 / 4,834 | 876 / 1,181 | 123.1 / 121.6 |
+
+The differences are within the spread of runs; the worst updates are code page-ins (1.0-1.1 s of them).
 Tried and backed out, no gain: texture pressure taking pages known to return last, and 82 more functions in the warm tier (ch.pad 117.6
 and 125.4 ms per update, worst 1,118 and 1,134).
