@@ -112,7 +112,7 @@ static void anon_used_update(void) {
  * put back after the re-read. */
 static dc_vm_refill_fn refill_fn;
 static mutex_t refill_mtx = MUTEX_INITIALIZER;
-static struct { uint32_t drops, rereads, rr_fail, rr_bad, forgot, prefill, hashmiss, ddrops, drr, dbig, rr_wait, rr_retry; uint64_t rr_ns, rr_max; } fs;
+static struct { uint32_t drops, rereads, rr_fail, rr_bad, forgot, prefill, hashmiss, ddrops, drr, dbig, rr_wait, rr_retry, vrr; uint64_t rr_ns, rr_max; } fs;
 #define DELTA_MAX 8u                    /* changed 4 KiB sub-blocks of a delta drop (32 KiB: the compress scratch) */
 #define FCOLD_MS 10000u                 /* a re-read page (FR_RR) the codec refuses is dropped again only after this long unseen:
                                          * a re-read is a disc read + inflate (~100 ms), a frame for the working set saves
@@ -1506,6 +1506,13 @@ static inline int frec(unsigned i) {                    /* frame i holds a page 
  * those go raw to the compressed store (czh) and file_refill puts them back. Mode 1 may turn the frame itself into a
  * zframe when the store is full (zr_store conv; nothing for the caller then), mode 2 (carves) needs the frame back. A hash
  * miss without sub-block hashes, or with more changes, forgets the record (an ordinary dirty page). 1 = dropped. */
+extern int dc_cold_file_get(uint32_t sa, uint32_t eo, void *dst) __attribute__((weak));   /* src/mem/dc_cold.c: file pages in */
+extern void dc_cold_file_put(uint32_t sa, uint32_t eo, const void *src) __attribute__((weak));   /* the VRAM L2 slots */
+extern int dc_cold_in_play(void) __attribute__((weak));   /* stage play (dc_cold.c play_watch): the disc is the music's */
+/* Stage play: a refused page stored to since its file read goes to the raw tier with its record forgotten (0.4 ms there,
+ * as much back), not to a delta: a delta page needs the file's bytes again, 2-3 drive commands at its return, and an AD
+ * (ad_pass) needs them at once (Dragon Road play: 7 AD passes and 4 re-reads in 30 s, two thirds of the AFS commands). */
+static inline int play_raw(void) { return dc_cold_in_play && dc_cold_in_play(); }
 static int fdrop_(unsigned i, int mode);
 static int fdrop(unsigned i, int mode) {                /* + snapshot of the page's wanted lines (dc_vm_peek) */
     if (!frec(i)) return 0;
@@ -1562,6 +1569,7 @@ static int fdrop_(unsigned i, int mode) {
             zs.dcur++; zs.dbytes += n; sdm[slot] = m; sdh[slot] = h; fs.ddrops++;
         }
     }
+    if (!dh && dc_cold_file_put) dc_cold_file_put(r->fsa[page], r->feo[page], (const void *)(uintptr_t)f);   /* the file's bytes, unchanged */
     zr_unkeep(r, page);
     r->apt[page] = 0; r->pst[page] = PST_NONE; r->czh[page] = dh;
     fown[i] = NOWN; fref[i] = 0;
@@ -1616,7 +1624,12 @@ static uint32_t zr_reclaim_(unsigned *bgv, uint32_t *bgh) {
             if (fref[i] & FR_REF) { fref[i] &= ~(FR_REF | FR_AGE); fseen[i] = n64; cleared = 1; zs.nzref += nz != 0; continue; }
             if ((fref[i] & FR_AGE) < FAGE_DROP) { fref[i] += FR_AGE1; continue; }
             if (!nz || !(fref[i] & FR_RR) || (uint16_t)(n64 - fseen[i]) >= FCOLD64 || k >= zn * 4) {   /* nothing else after 4 sweeps: dropped anyway */
-                if (!(nz && adpend(i)) && fdrop(i, nz ? 1 : 0)) { changed = 1; if (nafree) out = afree[--nafree]; continue; }
+                int raw = nz && reg[fown[i] >> 16].rti && play_raw() && rt_room();
+                if (!(nz && adpend(i)) && fdrop(i, nz && !raw ? 1 : 0)) { changed = 1; if (nafree) out = afree[--nafree]; continue; }
+                if (raw) {                                       /* stored to since the read (hash, or queued for its AD) */
+                    if (frec(i)) fforget(&reg[fown[i] >> 16], fown[i] & 0xFFFFu);
+                    if (rt_store(i)) { changed = 1; if (nafree) out = afree[--nafree]; continue; }
+                }
                 if (!nz) fref[i] &= FR_RR;                       /* stored to since the read: compressed below (record kept) */
             }
         }
@@ -1832,11 +1845,14 @@ static void *anon_evict(void *a) {
 /* ---- raw tier slots: the texture backend thread (pvr_mem_* has no lock), see dc_vmem.h ---- */
 #define RT_CALM_MS 2000u                /* no new slots this long after texture pressure took some back */
 static uint32_t rt_rel_ms;
-static unsigned rt_demand(void) {                       /* resident refused pages the clock found unused, no file record */
-    unsigned n = 0;
+static unsigned rt_demand(void) {                       /* resident refused pages the clock found unused, no file record
+                                                         * (stage play: or stored to since the file read, + RT_SPARE ahead) */
+    int play = play_raw();
+    unsigned n = play ? RT_SPARE : 0;
     int o = irq_disable();
     for (unsigned i = 0; i < zn; i++) {
-        if (fown[i] == NOWN || (fref[i] & (FR_NZ | FR_REF)) != FR_NZ || frec(i)) continue;
+        if (fown[i] == NOWN || (fref[i] & (FR_NZ | FR_REF)) != FR_NZ) continue;
+        if (frec(i) && !(play && (adpend(i) || reg[fown[i] >> 16].pst[fown[i] & 0xFFFFu] == PST_DIRTIED))) continue;
         n += reg[fown[i] >> 16].rti != NULL;
     }
     irq_restore(o);
@@ -2778,6 +2794,7 @@ int dc_vm_resident(uint32_t va) {
     return r && r->kind == K_PAGED && r->pt[(va - r->va) / DC_VM_FRAME] != NONE;
 }
 /* pinned frame: busy 2 (pick_victim skips busy frames; a thread fill marks its frame busy 1 until frame_publish) */
+static uint8_t pin_use[256];                            /* per code frame: dc_vm_pin_sample; a new pin starts high, judged from the next window on */
 int dc_vm_pin(uint32_t va, uint32_t size, int on) {
     region_t *r = find(va);
     if (!r || r->kind != K_PAGED || !size) return 0;
@@ -2788,21 +2805,31 @@ int dc_vm_pin(uint32_t va, uint32_t size, int on) {
     for (; p <= e && p < np; p++) {
         uint16_t i = r->pt[p];
         if (i == NONE) continue;
-        if (on && !fr[i].busy && held + DC_VM_PIN_SPARE < nfr) { fr[i].busy = 2; held++; n++; }
+        if (on && !fr[i].busy && held + DC_VM_PIN_SPARE < nfr) { fr[i].busy = 2; held++; n++; if (i < sizeof pin_use) pin_use[i] = 255; }
         else if (!on && fr[i].busy == 2) { fr[i].busy = 0; fr[i].ref = 1; n++; }
     }
     irq_restore(o);
     return n;
 }
+/* Use of the pinned code frames: a sample every 250 ms (dc_cold.c play_watch) counts the frames whose translation was
+ * loaded after one of the last two flushes, i.e. code run in the last few frames (a flush empties the UTLB, every page of
+ * the current frame loads again). 8 samples = one window of play_hot. */
+void dc_vm_pin_sample(void) {
+    int o = irq_disable();
+    for (unsigned i = 0; i < nfr && i < sizeof pin_use; i++) if (fr[i].busy == 2 && fr[i].ld + 1 >= tlb_gen && pin_use[i] < 255) pin_use[i]++;
+    irq_restore(o);
+}
 uint32_t dc_vm_tlb_gen(void) { return tlb_gen; }
-uint32_t dc_vm_pin_idle(uint32_t since, unsigned skip) {
+void dc_vm_pin_window(void) { memset(pin_use, 0, sizeof pin_use); }
+uint32_t dc_vm_pin_cool(unsigned max, unsigned skip) {
     uint32_t va = 0;
     int o = irq_disable();
-    for (unsigned i = 0; i < nfr && !va; i++) {
-        if (fr[i].busy != 2 || fr[i].region < 0 || fr[i].ld > since) continue;
-        if (skip) { skip--; continue; }
-        va = reg[fr[i].region].va + fr[i].page * DC_VM_FRAME;
-    }
+    for (unsigned u = 0; u <= max && !va; u++)
+        for (unsigned i = 0; i < nfr && i < sizeof pin_use && !va; i++) {
+            if (fr[i].busy != 2 || fr[i].region < 0 || pin_use[i] != u) continue;
+            if (skip) { skip--; continue; }
+            va = reg[fr[i].region].va + fr[i].page * DC_VM_FRAME;
+        }
     irq_restore(o);
     return va;
 }
@@ -2811,6 +2838,7 @@ uint32_t dc_vm_pin_idle(uint32_t since, unsigned skip) {
  * (the caller returns from the exception), never returns otherwise. */
 void dc_vm_census(const char *tag);
 void dc_vm_zram_report(void);
+extern void dc_hw_fatal(const char *why, uint32_t addr) __attribute__((weak));   /* dc_hwwatch.c: on-screen report */
 static int fatal_r(int reason, const char *why, uint32_t va, irq_context_t *ctx) {
     dc_vm_stats.fatal++;
     DC_CRUMB(CR_ABORT, va, ctx->pc);
@@ -2819,6 +2847,7 @@ static int fatal_r(int reason, const char *why, uint32_t va, irq_context_t *ctx)
     f->pc = ctx->pc; f->pr = ctx->pr; f->sr = ctx->sr;
     f->thread = thd_current ? thd_current->label : "?";
     if (dc_vm_fatal_hook && dc_vm_fatal_hook(f, ctx)) return 1;
+    if (dc_hw_fatal) dc_hw_fatal(why, va);               /* before the dump: dbglog can block on the stdout lock */
     if (reason == DC_VM_F_NOFRAME) { dc_vm_zram_report(); dc_vm_census("fatal"); }
     for (int k = 0; k < 16; k++) {                       /* registers pointing into 64 KiB ANON pages: page state */
         region_t *q = find(ctx->r[k]);
@@ -2927,12 +2956,15 @@ static int file_refill(region_t *r, uint32_t pg, uint32_t pc) {
     anon_used_update();
     irq_restore(o);
     uint64_t t0 = timer_ns_gettime64();
+    int vr = 0;                                          /* from VRAM (the hash of the read confirms it), no disc */
     if (!t2) rc = -1;
+    else if (dc_cold_file_get && !dc_cold_file_get(sa, eo, (void *)(uintptr_t)f) && fhash(f) == r->fhs[pg]) { vr = 1; fs.vrr++; }
     else for (unsigned tr = 0; tr < 2; tr++) {
         if (!(rc = refill_fn((void *)(uintptr_t)f, sa, sb, eo, (void *)(uintptr_t)t1, (void *)(uintptr_t)t2))) break;
         fs.rr_retry++;
     }
     uint32_t hv = rc ? 0 : fhash(f);
+    if (!rc && !vr && hv == r->fhs[pg] && dc_cold_file_put) dc_cold_file_put(sa, eo, (const void *)(uintptr_t)f);   /* it came back once */
     if (!rc) dcache_wback_range(f, DC_VM_FRAME);          /* DMA readers of the page (dc_dma wbacks too) */
     uint64_t d = timer_ns_gettime64() - t0;
     o = irq_disable();
@@ -2962,8 +2994,8 @@ static int file_refill(region_t *r, uint32_t pg, uint32_t pc) {
         xc_free(r, pg);
         r->pst[pg] = dh ? PST_DIRTIED : PST_CLEAN;       /* CLEAN: D=0 from the next miss, a store makes it DIRTIED */
         fown[fidx(f)] = ((uint32_t)(r - reg) << 16) | pg;
-        fref[fidx(f)] = FR_REF | FR_RR;
-        if (!fhot_has(sa)) { fhot[fhotn++ % FHOT_N] = sa; fh.add++; }   /* its entry's other pages: not dropped from now on */
+        fref[fidx(f)] = vr ? FR_REF : FR_REF | FR_RR;    /* RR (compress, not drop, next time) is the price of a disc read */
+        if (!vr && !fhot_has(sa)) { fhot[fhotn++ % FHOT_N] = sa; fh.add++; }   /* its entry's other pages: not dropped from now on */
         bg_mark(fidx(f));
         fseen[fidx(f)] = now64();
         dc_vm_stats.anon_pages++;
@@ -3269,8 +3301,9 @@ static void ad_pass(void) {
     static uint32_t sq_seen;                             /* a squeeze since the last pass: memory is short, no optional work */
     uint32_t sq = zs.squeeze;
     if (sq != sq_seen) { sq_seen = sq; ad.starved++; return; }
-    if (!refill_fn || !fown || !afree) return;
-    for (int done = 0; done < 2; done++) {
+    if (!refill_fn || !fown || !afree || (play_raw() && rt_room())) return;   /* stage play: no disc for an AD while the raw
+                                                          * tier has room; with none, a queued page could never leave its frame */
+    for (int done = 0, disc = 0; done < 2 && !(disc && play_raw()); done++) {   /* in play one disc read per pass: the music's drive */
         mutex_lock(&refill_mtx);
         int o = irq_disable();
         uint16_t n64 = now64();
@@ -3287,7 +3320,10 @@ static void ad_pass(void) {
         anon_used_update();
         irq_restore(o);
         uint64_t t0 = timer_ns_gettime64();
-        int rc = t2 ? refill_fn((void *)(uintptr_t)f, sa, sb, eo, (void *)(uintptr_t)t1, (void *)(uintptr_t)t2) : -1;
+        int rc = -1, vr = t2 && dc_cold_file_get && !dc_cold_file_get(sa, eo, (void *)(uintptr_t)f) && fhash(f) == r->fhs[pg];   /* from VRAM, */
+        if (vr) rc = 0;
+        else if (t2) { disc = 1; rc = refill_fn((void *)(uintptr_t)f, sa, sb, eo, (void *)(uintptr_t)t1, (void *)(uintptr_t)t2); }   /* else the disc */
+        if (!rc && !vr && dc_cold_file_put) dc_cold_file_put(sa, eo, (const void *)(uintptr_t)f);   /* the base of this page's refill */
         o = irq_disable();
         uint32_t pa = r->apt[pg];
         if (!rc && pa && r->fsa[pg] == sa && r->feo[pg] == eo && r->fsi[pg] == slot + 1u && adq[slot] == 1 && !adh[slot] && fhash(f) == r->fhs[pg]) {

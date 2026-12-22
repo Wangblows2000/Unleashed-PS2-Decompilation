@@ -1742,12 +1742,7 @@ nor dual issue.
   owed, refs address), but slower: walkbench dr rounds 1 / 2 213.3 / 214.9 ms -> 221.5 / 220.5 ms with the run inlined
   (GCC 15 spills the merged loop's state), 214.3 / 215.8 ms with the run out of line (no gain: the per-packet call is
   not where the time goes). Not committed; the walker stays in dc_ps2hw.c.
-- Native mesh path hooks, second form (src/platform/dc_nnmesh.h, ws-render's registry; tests/vu1/nnmesh_hooks.patch
-  ported by hand onto this tree): A dc_ps2hw.c `vif1_packet` (`dc_nnmesh_lookup` weak -> `dc_nnmesh_run`, weak there by
-  #pragma), B dc_vu1.c `dc_sd_table` (a registered packet from its batch table; the handler call is `sd_run`, sd_try's
-  part after the match; replaces the first form `dc_sd_batch` and its `sdtest_batch` rule), C dc_sd.c `sd_prelit`
-  (the render side's sphere test with `sk.wn`; `dc_sd_bound` {entry, grid} is defined in dc_vu1.c), D `dc_nnmesh_freed` calls in
-  dc_heapcfg.c and src/mem/dc_heaprel.c. Gate: `sh tests/vu1/nntest.sh` (NEG=1), sdtest / sdtest_ta, walkeq, sdviewta.
+- Native mesh path hooks: now "Native mesh packets" below (the registry and its hooks A-D are gone).
 ### Mesh-set cull at the NN draw loops (2026-12-20, ws-render; src/platform/dc_meshcull.c)
 - Where: rigid sub-objects are drawn mesh set by mesh set in func_00523640 (matrix palette; func_005239A0),
   func_005327C0 (one matrix; func_00532A40) and func_00532C40 (one matrix; func_00532F30 = CStageChip via
@@ -1895,74 +1890,91 @@ nor dual issue.
 - Exactness gate: meshview_0d against the real gs_pvr.c (TA entries, depth fit, VU1 / VIF state equal to the
   per-code chain) plus sdviewta hashes, as for the fused kernel.
 
-### NN mesh registry and packet runner (2026-12-20, ws-render; src/platform/dc_nnmesh.h / dc_nnmesh.c; exact)
-The chain-time path of the design above. Inert until hooks A-D (tests/vu1/nnmesh_hooks.patch, ws-mem's files) are in
-and the Makefile has `GAME_WRAPS += func_00523060 func_0052CF60`.
-- Registry: the draw leaves 0x523060 / 0x52CF60 register the packet they REF (vertex list {flags, qwc, packet}). Parse
-  once = sd_match_c per batch without the VIF state: STCYCL 4/4, V4-32 2, STCYCL 3/1, V3-32 n, colour / normals, uv,
-  NOP*, MSCNT; the game's packets address TOP absolutely (0x200 / 0x000 alternately), so the batch's TOP is kept.
-  16 bytes per batch (offset, n, format, NOP counts, TOP, sphere on a 16-bit grid), 32 bytes + a 4-byte key per
-  packet; 70 KiB BSS in all (256 packets in 32 sets x 8 ways, 3,584 batches, 512 refused packets). Sized from the
-  `nnmesh:` lines of b196p / rn1: DR's working set ~180 packets / ~4,100 batches (the first size, 128 / 1,792, served
-  41 % of DR's mesh draws); night 0x3C 123 packets / 811 batches refused 16 k registrations for want of a way. Memory:
-  the ANON pool is the KOS heap left after the fixed reserve (64 KiB grain), so the +32 KiB cost one ANON frame
-  (175 -> 174) and raised the KOS low-water (103 -> 136 KiB, rn3 DR).
-- Lifetime: (1) hook D `dc_nnmesh_freed(lo, hi)` beside dc_csdmemo_freed on every game heap free and layout switch
-  drops the packets in the range (page filter: one test per free otherwise); (2) a 32-word sampled signature + size
-  at every lookup (a registration of a known packet is the probe and the stamp), four multiply chains without a loop
-  branch; tests/vu1/nnsig.c proves on the 7 corpora that it rejects every same-size packet pair (463) and every
-  one-word edit (1.8 M) the single-chain form rejects, and no other edit. Fewer words is not safe: 16 / 8 evenly
-  sampled words (the proof's negative controls) miss 3 / 26 of those pairs (meshes that differ only in every third
-  word, e.g. one coordinate); (3) LRU with compaction; a packet
-  used within the last 512 registrations is never evicted, so a working set larger than the pool refuses the
-  newcomers instead of thrashing. A refused packet is remembered with its batch count (512 entries) and parsed again
-  only when a way and pool room can be had (b196p: 30,213 refusals each paid a full parse, nm_parse 5 ms/frame);
-  (4) draw frequency: registrations counted per packet, halved every 512; a refused packet drawn more than twice as
-  often as a table packet takes its place. Probes compare a set's 8 keys (one 32-byte line) without a branch per way;
-  a lookup miss (most VIF1 packets) and a known-packet registration are leaf functions; a 2,048-bit address filter
-  (set on insertion, rebuilt from the keys every 512 registrations) turns most misses away before the probe; compaction sorts the live
-  entries by pool index (Shell sort) instead of a table scan per block.
-- Run (hook A, dc_ps2hw.c vif1_packet): `dc_nnmesh_run` has dc_vu1_vif1_run's contract and hands the packet's table to
-  `dc_sd_table` (hook B, dc_vu1.c): one loop over the 16-byte entries beside sd_try, filling sd_m_t once per batch and
-  calling sd_run. One conditional branch per batch before the handler (flycast: a block per branch): the stream
-  lengths from n and fmt by a table, the checks below as one word, the sphere radius without a branch, a program
-  change on the rare path (12 -> 7 blocks per batch). Checked once per packet: natives on, MODE; when TPC's program changes: its
-  handler and first run; per batch: TOP == the batch's, TOP range / cached constants, write mask. Taken: the loop's
-  bookkeeping (counters summed, the tail peek only where the loop takes over: between two table batches the next code
-  is a STCYCL 4/4); dc_vu1_stats (mscal / runs / native / unpack) once per packet, dc_vu1_prog_calls once per program
-  change, before a batch's codes go to the loop and at the end (sdcmp's VIFCNT line hashes dc_vu1_prog_calls). Not attempted: the batch's codes through dc_vu1_vif1_run. Declined by the handler: tail synced,
-  STCYCL consumed as the loop does, the rest of the batch through dc_vu1_vif1_run (the handler is not called twice).
-  What is left after the last table batch goes to dc_vu1_vif1_run.
-- Per-batch sphere (hook C, dc_sd.c sd_prelit / sd_fast): `dc_sd_bound` {table entry, grid} set while the handler runs, the sphere
-  decoded by the handler (dc_nnmesh_sphere) only when it tests it; when the sphere proves
-  every vertex behind with lib_behind's margin (w is linear in the position; float slack 2^-18 of the magnitudes,
-  margin 2^-9 for the test's 2^-10) sd_behind is taken without the w pass. Same exit, same state (sd_behind does not
-  use the w values). Radius is measured from the decoded grid centre, so the grid error is inside it.
-- Checks (tests/vu1/nntest.sh): registry unit test nnmesh_reg (descriptors == independent parse, every vertex inside
-  its sphere, frees drop exactly the touched packets, stale content, overload / eviction / compaction); sdcmp with SD
-  vs sdcmp with every mesh packet through dc_nnmesh_run on the 7 corpora: record files byte-equal (GIF, registers,
-  memory, counters; TA pool + call sequence default / -w / -r; -o by the record comparator), GIF streams, -P, VIF
-  counters; once with a registry holding the whole corpus (dr: 15,566 of 15,566 batches from the table) and once at
-  the game's sizes (LRU and refusals live; dr 8,797 of 15,566). corpus_turn: 2,274 of 2,312 all-behind batches decided by the sphere. SH-4 (flycast sdviewta, game FPSCR): output
-  hash dr d6959ea7 and corpus_turn fd245584 = the tree before, asm == C, sd-off 0 (the declined path). 10 negative
-  controls. Not seen by the corpora (kept, unverified): a batch whose TOP differs from TOPS, NOPs before the MSCNT.
-- Measured (flycast sdviewta, game FPSCR, same sources and flags with / without the registered path, SDCHK off, ns
-  per vertex, assembly kernels; output hashes equal in every run):
-  | | without | first version (dc_sd_batch per batch) | dc_sd_table |
+### Native mesh packets (NM1; 2026-12-21, hw-batch; assets/tools/sno/afs_plugin.py, src/platform/dc_nnmesh.h, exact)
+The chain-time path of the design above with its tables built on the disc. It replaces the runtime registry (rn1 - g34:
+dc_nnmesh.c, draw-leaf wraps, 70 KiB of tables, signature, eviction, free hooks), which parsed every packet it met.
+- Converter: the AFS build plugin for `.sno` leaves. A rigid vertex list {flags 5 6 9 0xA, qwc, packet} gets, in place
+  of the VIF1 codes, {magic, words, batches | format, vertices, sphere grid}, 16 bytes per batch {vertices << 26 | strip
+  starts, sphere centre on a 16-bit grid, radius, largest strip radius} and the batches' position / colour or normal / uv
+  words, copied bit for bit. Dropped: per batch 17 words of codes, header and GIF tag plus alignment NOPs (the header and
+  tag are functions of n: checked per batch, a packet with any other word stays VIF codes). The file is compacted: NOF0
+  lists every pointer, no pointer reaches into a packet (checked), packets stay 16-aligned. Skinned lists (0x11 0x12
+  0x31 0x32) stay VIF codes.
+- Disc facts (every .sno of the disc: 8,362 files, 2,906 distinct): 21,744 rigid packets, 542,152 batches, 4,279,613
+  vertices, every one in the exporter's one layout (n 3-26, TOP alternating from 0x200). 7.7 vertices per batch over the
+  disc, 5.8 in Dragon Road act files 3053 / 3059; 52 % of the flags 0xA batches have 4 vertices.
+- Memory: models 136.6 -> 110.7 MB over the distinct files (-19 %: 48 bytes a batch, resident with the stage), 70 KiB BSS
+  gone; added: 864 bytes of constant headers / tags and 928 bytes of code buffer (nm_codes).
+- Runner: dc_ps2hw.c `vif1_packet` / `vif_stream` see the magic (a VIF NOP with a non-zero immediate, in no PS2 packet) and
+  call `dc_nnmesh_run` (dc_vu1.c), dc_vu1_vif1_run's contract: one loop over the entries with the old table loop's one
+  branch per batch, the handler with the streams in place. A strip its handler declines (or before the program's first
+  run, natives off, MODE set, a buffer over a cached constant) runs as the VIF1 codes it stands for (nm_codes), TOP
+  relative to TOPS.
+- Per-batch sphere (dc_sd.c sd_prelit / sd_fast): `dc_sd_bound` {entry, grid} set while the handler runs, the sphere
+  decoded by the handler (dc_nnmesh_sphere) only when it tests it; when the sphere proves every vertex behind with
+  lib_behind's margin (w is linear in the position; float slack 2^-18 of the magnitudes, margin 2^-9 for the test's
+  2^-10) sd_behind is taken without the w pass. Same exit, same state (sd_behind does not use the w values). Radius is
+  measured from the decoded grid centre, so the grid error is inside it.
+- Checks: `tests/vu1/nm1_check.py` (every model of the disc, a decoder of its own: strips, vertex words, order, spheres,
+  pointers, the rest of the file): 0 differing. `tests/vu1/nntest.sh` (host, 7 corpora: GIF, VU1 registers, memory,
+  counters, TA pool + call sequence with small window / off-target / refusals / poisoned input; stitched batches: the
+  pool's triangles, every vertex word, in order): equal to the VIF1 packets
+  through the same code, with the sphere drops of the no-clip programs off (every batch has a sphere now; before, only
+  the 92 % of DR mesh draws the registry served).
+- Stitched batches (hw-batch C2): consecutive strips of a packet share a batch while they fit 26 vertices (position /
+  colour lists, flags 6 and 0xA; a lit strip stays alone). A packet is one material, format, program and draw order; the
+  strips keep their order and no vertex is added or changed. Whole disc 529,275 -> 204,661 position / colour batches
+  (7.8 -> 20.2 vertices per batch). The cut is the cheapest one by an estimate (afs_plugin.py groups: 4 vertices' worth
+  per batch, the batch's vertices times the share of view distances at which its largest strip is over a pixel): packing
+  as many strips as fit gives 194,005 batches, but a tiny strip beside a large one is never dropped, and in Dragon Road
+  that lost 94 % of the screen-size drops (57,845 -> 3,669 batches) for 8.6 % more PVR vertices a frame. Packed so:
+  Dragon Road 3059 4,194 -> 1,092, 3053 3,440 -> 936, 3056 3,031 -> 1,192; Windmill Isle
+  2914 2,820 -> 999, 2916 3,709 -> 1,086. Models a further -5.2 MB (105.5 MB). At a strip start i the fused kernel's glue
+  puts the TA's end-of-strip on entry i - 1 (the entries are those of the separate strips), nc_batch and sd_fast set the
+  GS ADC bit on vertices i and i + 1 (the strip-run converter, or the GS parser, then draws exactly the separate strips).
+  c7a466da / d8dd38e2 alternate the backface sign from a batch's first vertex: with the test on (506.z != 0) sd_fast
+  runs its pass once per run of strips, a new run at each start on an odd vertex of the last (sd_run_end), with the
+  sign that strip has alone; the records are one packet either way. Library mode (the batch before was behind the
+  camera or near) does not decline a stitched batch: with every vertex inside, the library draws the same packet and
+  leaves the mode, as sd_fast then does. Declined (a vertex behind the near plane, another
+  state): strip by strip as before (nm_split).
+- What a stitched batch does not keep is the per-strip granularity of the drops: a batch goes only when all of it is
+  outside the drawn area; the screen-size cull needs every strip under its size (largest strip radius rs, bounded over the
+  batch's sphere). So a few strips that were dropped are sent, none of them visible.
+- Measured (flycast sdviewta, ns per vertex, assembly kernels; relative CPU only; the pool's triangle hash equal in every
+  pair with the cull off):
+  | corpus | VIF1 packets | NM1, single strips | NM1, stitched (final: tiny strips apart, sphere tests on) |
   |---|---|---|---|
-  | dr | 4180 | 4262 (+2.0 %) | 4064 (-2.8 %) |
-  | corpus_turn | 1760 | 1641 (-6.8 %) | 1593 (-9.5 %) |
-  The first version built a descriptor per batch and copied it into sd_m_t, with every program / handler / MODE check
-  per batch: slower than the assembly matcher it replaced. dr has no all-behind batch, so its gain is the skipped code
-  walk and match alone; corpus_turn adds the sphere. One run each (the "without" numbers repeated exactly in two runs).
-  The harness registers all four streams of every kick; the game registers the mesh packet only.
-- In game (Deck, PROF=1, dr_xl.pad, late windows): b196p registry 11.4 ms/frame (nm_parse 5.6, dc_sd_table 3.5,
-  register 2.3), 9 % of VIF1 packets from the table. rn1 (refusal memory): parse + register + signature + lookup
-  9.2 -> 1.5 ms/frame, 164.5 -> 159.9 ms/update. rn3 (sizes, probes): 92 % of mesh draws from the table (187 of 203
-  registrations per update, 3,300 table batches), nm_parse 0; sd_try + dc_vu1_vif1_run + dc_sd_match_p -5.4 ms/frame,
-  dc_sd_table +3.4 (1.9 us per batch); DR ran to the pad's end (no FAULT).
-- meshview_0d does not apply: it links neither dc_sd.c nor the SD handlers this path calls. The real gs_pvr.c is
-  reached only in a game build.
+  | dr (c7a466da, 5.5 v/strip) | 2848 | 2691 | 1989 |
+  | dr_bf (backface test on) | 3241 | | 1970 |
+  | dr with state 0x2000 (6acba9e3 fused) | 2631 | 2518 | 1650 |
+  | corpus / corpus_close_bf / corpus_nc | 1874 / 2398 / 2467 | | 1792 / 2299 / 2212 |
+- Batches outside the drawn area by their sphere (hw-batch C3; dc_vu1_native.c dc_vu1n_sph_out): the four edges of
+  gs_pvr_vu_window (2 px margin) as planes in the sphere grid's units, set once per packet and window (dc_vu1n_sph_set /
+  sph_planes), one FIPR per plane and batch. The whole sphere beyond one edge, in front (no-clip programs: w > 0; c7a466da /
+  d8dd38e2: w inside the pass's own range), its Q inside the depth fit's range and a fresh window query equal to the
+  cached one: the batch goes the way of a batch dropped after its transform (ta_drop). sd_fast runs its pass over the last
+  four vertices only (registers, last vertex, strip history: identical to the full pass). The no-clip programs, which
+  had no off-screen drop at all, compute the last two vertices (nc_small_skip) and write only those to VU memory. Behind
+  the camera: sd_behind (sphere, before the transform) as before; the no-clip programs still have no such test (they do
+  not clip, so what they draw there is the game's).
+- Checks: `make -f tests/vu1/sd.mk build-vu1/sh4/sdviewsph_<native corpus>.elf` (SH-4, a 260 x 204 drawn area, 57 %
+  (dr) to 69 % (corpus) of the vertices rejected): the same batches with and without the test. Clip programs (dr, dr_bf, corpus, corpus_close_bf): GIF,
+  registers, VU memory and TA entries equal in every mesh. No-clip (corpus_nc, dr_nc): every triangle touching the area
+  equal and in order, the rest gone; registers equal but for those the tail reads past the last vertex (VF20-22 25, ACC,
+  Q: stale input in the game too).
+- Measured there (ns per vertex, without -> with; relative CPU only): dr 1466 -> 1093, dr_bf 1682 -> 1325, corpus 1628 ->
+  1191, corpus_close_bf 1968 -> 1552, corpus_nc 2202 -> 1845, dr_nc 1668 -> 1230. With the full area and nothing rejected
+  the test costs 16-31 ns per vertex (1-2 %).
+- In game (Flycast, dragon_road_a1.pad, PROF=1; base = cc29e8dd's vertex path, run pvr1d): batches per native packet
+  18.7 -> 6.6; prelit batches per skinned batch (the same characters every update) 9.35 -> 4.56; 114.6 -> 107.6 ms per
+  update over the 30 s run. PVR vertices per frame 12,938 -> 13,839 (+7 %): the strips no longer dropped one by one (screen
+  size 57,845 -> 12,036 batches, outside the area after the transform 27,699 -> 11,382), none of them visible. Stage blocks:
+  AREA1 681,984 -> 479,232 bytes, AREA2 811,008 -> 542,720 (460 KiB less resident). Still strip by strip: 17,318 of
+  219,330 batches, those with a vertex across the near plane.
+- What the registry measured (flycast): b196p 11.4 ms/frame of parsing and registering in DR, ~1.0 ms/frame since rn1 / rn3
+  (parse once per packet, 0 in the steady state); dc_sd_table itself 3.4-4.0 ms/frame, ~1.9 us per batch, stays and
+  falls with the batch count only.
 
 ### Kernel pairing and vertex pipelining (2026-12-20, ws-kern; exact)
 - Flycast's cycle model (core/hw/sh4/sh4_cycles.cpp) is the SH-4's dual issue without latencies: an instruction is free
@@ -2202,9 +2214,9 @@ and the Makefile has `GAME_WRAPS += func_00523060 func_0052CF60`.
   FE bound), VU1N_P3G / P3K's straight segments gain 0-1 slot between their clamp branches (left as they are), the
   FTRV variants' segment needs FTRV in pairsched.  SD_P2V's SDPX takes the position words as FMOV.S between two
   FSCHGs too (no VU memory copy there): p2 PI / P 100 / 97 -> 97 / 95, PIv / Pv unchanged (FE bound).
-- dc_sd_table per registered batch (fcost, NOSTATS, handler not counted) 257 -> 212 cycles: sd_run's pre-handler
+- dc_sd_table (now dc_nnmesh_run) per registered batch (fcost, NOSTATS, handler not counted) 257 -> 212 cycles: sd_run's pre-handler
   checks (no tail the handler must see written, FPSCR in the VU mode) join the loop's one per-batch branch (sd_run_fp
-  with pre 0 and the loop's FPSCR word); hook C is lazy, `dc_sd_bound` = {table entry, grid}: the sphere is decoded
+  with pre 0 and the loop's FPSCR word); `dc_sd_bound` = {table entry, grid}: the sphere is decoded
   (dc_nnmesh_sphere, the same float operations) only by the prelit handlers that test it, not per batch; *cl / *wl
   (3 / 1) written where the loop takes over or at the end, not per taken batch; one taken-batch counter.
 - dc_vu1_vif1_run's STCYCL 4/4 dispatch is one branch (native on, TPC's program index in range, its handler: the
@@ -2213,7 +2225,7 @@ and the Makefile has `GAME_WRAPS += func_00523060 func_0052CF60`.
   cycles) costs every memo miss 14 cycles in that block, and the sdviewta corpus is ~88 % shape P memo misses
   (corpus +41 ns/v, corpus_em +51 with it).  Without it (the dispatch and the branchless update below): sdviewta dr
   3677 -> 3650 ns/v, dr_bf 4086 -> 4059, the corpora within 6.  nntest's negative controls follow g22: the radius decode
-  mutant is in dc_sd.c (hook C decodes), the end-count mutant drops the count with `nc = nt`.
+  mutant is in dc_sd.c (it decodes), the end-count mutant drops the count with `nc = nt`.
 - dc_vu1_vif1_run's taken stream-direct batch updates CL / WL and the counters for shape S or P without a branch
   (nz bit 31 selects 4/4 or 3/1): the post-batch path to the loop head 57 -> 54 cycles, one block fewer.
 - Tried and dropped (g31, reverted): a fused prelit kernel for sd_fast's compact path (dc_sd_p2_PIv / Pv with

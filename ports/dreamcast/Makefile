@@ -14,7 +14,7 @@ WATCH  ?=
 SRCS    = $(filter-out $(if $(filter 1,$(DIAG)),,src/platform/dc_diag_cd.c) $(if $(filter 1,$(NOSTATS)),src/platform/dc_crumb.c),$(wildcard src/*.c src/platform/*.c src/mem/*.c)) \
           src/pvr/gs_pvr.c src/pvr/pvr_ta.c src/pvr/dc_gfx_policy.c
 SRCS   += src/dma/dc_dma.c   # dc_disc: GD-ROM DMA straight into PS2-mapped memory (weak refs; docs/GDROM.md)
-SRCS   += src/prof/dc_hud.c   # runtime perf line, L+R trigger + Y toggles it (src/prof/dc_hud.c)
+SRCS   += src/prof/dc_hud.c   # always-on perf line (src/prof/dc_hud.c; legend there)
 SRCS   += $(if $(FPUDETECT),src/fpu/dc_fpu_ee.c)   # dev: EE float-semantics trap detector (docs/ABI_AUDIT.md)
 SRCS   += $(wildcard src/aica/*.c)   # AICA audio (docs/AICA.md)
 SRCS   += src/movie/m1v_dec.c src/movie/dc_movie.c src/movie/dc_mwsfd.c   # CRI Sofdec replacement (docs/MOVIE.md; sdk_map.txt MWSFD block)
@@ -266,7 +266,6 @@ GAME_WRAPS += func_00636AB0
 # 0x53FD00 wavelet block decode: hkaChunkCache sizing statistics (src/platform/dc_hkachunk.c, "hkachunk:" line)
 GAME_WRAPS += func_0053FD00
 GAME_WRAPS += func_00523640 func_005327C0 func_00532C40 func_00523900 func_0052BEB0 func_00532A40 func_00532F30 func_005239A0 func_0052CA90 func_005339B0   # dc_meshcull.c: NN rigid mesh-set cull (docs/VU1.md "Mesh-set cull")
-GAME_WRAPS += func_00523060 func_0052CF60   # dc_nnmesh.c: the draw leaves register the mesh packet they REF (docs/VU1.md "NN mesh registry"; hooks A-D in dc_ps2hw.c / dc_vu1.c / dc_sd.c / dc_heaprel.c / dc_heapcfg.c)
 GAME_WRAPS += func_0052C660
 GAME_WRAPS += func_005233A0 func_0052C2E0 func_00522D50 func_00522D90   # dc_meshcull.c: skinned mesh-set cull at the return of the material setup (docs/VU1.md "Mesh-set cull", skinned)
 GAME_WRAPS += $(if $(SQCHECK),func_0014B650 func_0014B7D0 func_00122000 func_0030A0C0 func_0030A2B0 func_00308580 func_0013EAD0)
@@ -342,7 +341,7 @@ build/obj/vu1/%.o: build/vu1/gen/%.c src/platform/dc_vu1_rt.h src/platform/dc_vu
 # objects, so the second link converges; a second miss fails the build and removes the ELF.
 build/pinned.txt: src/mem/pinned.txt
 	cp src/mem/pinned.txt $@
-COLDSPLIT = python3 tests/mem/coldsplit.py build/game/objs.list build/hot_eff.txt build/cold.ld --objdir build/obj/vu1 --pinned build/pinned.txt --order src/mem/cold_order.txt
+COLDSPLIT = python3 tests/mem/coldsplit.py build/game/objs.list build/hot_eff.txt build/cold.ld --objdir build/obj/vu1 --pinned build/pinned.txt --order src/mem/cold_order.txt --textorder src/gametext/text_order.txt --gametext $(GAMETEXT)
 PINCHECK  = python3 tests/mem/pinned.py $@ build/pinned.txt --cache build/pinned_ps2.pkl --report build/pinned.tsv --verify
 # hot set actually used: src/mem/hot.txt minus src/mem/demote.txt (boot-only resident code, docs/MEMORY_FIT.md section 17)
 build/hot_eff.txt: src/mem/hot.txt src/mem/demote.txt
@@ -352,7 +351,7 @@ build/hot_eff.txt: src/mem/hot.txt src/mem/demote.txt
 # took ~150 s for one statement per object); build/cold.objs = objs.list naming each cold object by its link (link line)
 # $(VU1_OBJS): coldsplit reads their .text.<fn> section sizes (--objdir build/obj/vu1); b91 ran it before the VU1
 # objects were rebuilt and 5 VU1 programs straddled a page (coldcross)
-build/cold.ld build/cold.objs &: build/game/objs.list build/hot_eff.txt build/pinned.txt tests/mem/coldsplit.py src/mem/cold_order.txt Makefile $(VU1_OBJS)
+build/cold.ld build/cold.objs &: build/game/objs.list build/hot_eff.txt build/pinned.txt tests/mem/coldsplit.py src/mem/cold_order.txt src/gametext/text_order.txt Makefile $(VU1_OBJS)
 	$(COLDSPLIT)
 COLD_LD  = build/cold.ld
 COLD_LDF = KOS_LDFLAGS="$(subst $(KOS_BASE)/utils/ldscripts/shlelf.xc,$(abspath build/cold.ld),$(KOS_LDFLAGS))"
@@ -363,11 +362,12 @@ EMIT_RELOCS = -Wl,--emit-relocs
 # the range dc_ps2k_thread.c preempts asynchronously (docs/ABI_AUDIT.md section 34; .cold: coldsplit.py __cold_game_end)
 GAMETEXT = build/obj/gametext/dc_gametext_begin.o build/obj/gametext/dc_gametext_end.o
 GAME_LINK = $(COLD_LDF) kos-c++ -o $@ $(OBJS) $(VU1_OBJS) $(VU0_OBJS) $(word 1,$(GAMETEXT)) @build/cold.objs $(word 2,$(GAMETEXT)) build/game/stubs.o build/game/fnptr.o build/game/wide_ind.o build/game/syms.ld $(foreach w,$(GAME_WRAPS),-Wl,--wrap=$(w)) $(EMIT_RELOCS)
-$(TARGET): $(OBJS) $(VU1_OBJS) $(VU0_OBJS) $(GAMETEXT) build/game/objs.list build/cold.objs build/game/stubs.o build/game/fnptr.o build/config.stamp $(COLD_LD) tools/entry_amb.py | build/coldlz   # GAME_WRAPS
+$(TARGET): $(OBJS) $(VU1_OBJS) $(VU0_OBJS) $(GAMETEXT) build/game/objs.list build/cold.objs build/game/stubs.o build/game/fnptr.o build/config.stamp $(COLD_LD) tools/entry_amb.py tools/cold_head_check.py | build/coldlz   # GAME_WRAPS
 	python3 tools/native_closure.py build/game/closure.txt --wrap "$(GAME_WRAPS)" $(filter %.o,$(OBJS) $(VU1_OBJS) $(VU0_OBJS))   # native func_ calls in the game link
 	$(GAME_LINK)
 	$(PINCHECK) || { [ $$? = 3 ] && $(COLDSPLIT) && $(GAME_LINK) && $(PINCHECK); } || { rm -f $@; false; }
 	python3 tools/entry_amb.py $@ || { rm -f $@; false; }   # dc_entry_amb (mips_resolve's ambiguous game entries) into the ELF
+	python3 tools/cold_head_check.py $@ || { rm -f $@; false; }   # play..load tiers inside the pinned VRAM head (dc_cold.c L2_HEAD)
 	python3 tools/weak_undef.py $@ || { rm -f $@; false; }   # no unreviewed weak-undefined symbol (address 0) in the game ELF
 	python3 tests/mem/coldcross.py $@ || { rm -f $@; false; }   # no .cold function may straddle a 64 KiB page (Flycast dynarec literal hazard)
 	python3 src/mem/tools/coldpack.py $@ build/COLD.plain
@@ -553,7 +553,7 @@ PVRTEX_DEPS = $(A)/tools/pvrtex/afs_plugin.py $(A)/tools/pvrtex/pvrtex.py $(A)/t
 # substituted pixels; prompt textures are never VQ (pvrtex class 'btn'). .nep: pvrtex only; .fco: buttons only.
 # .dat SE banks: src/aica/tools/afs_plugin_aica.py (AICA ADPCM, docs/AICA.md). vmutext: memory-card message .fco/.fte
 # and their glyph-atlas .svr (handed on to pvrtex like a prompt .svr); buttons passes them through unchanged.
-AFS_PLUGINS = --plugin $(A)/tools/pvrtex/afs_plugin.py --plugin src/aica/tools/afs_plugin_aica.py --plugin $(VMT)/afs_plugin.py --plugin $(BTN)/afs_plugin.py
+AFS_PLUGINS = --plugin $(A)/tools/pvrtex/afs_plugin.py --plugin src/aica/tools/afs_plugin_aica.py --plugin $(VMT)/afs_plugin.py --plugin $(BTN)/afs_plugin.py --plugin $(A)/tools/sno/afs_plugin.py
 # AFS_FLAGS: --jobs N parallel entry compression (output identical for any N; entries cached in converted/afs_cache,
 # converted leaves in converted/leaf_cache). --leaf-share writes DCZ2 entries (reader in src/platform/cri_adxf_dc.c).
 # Leaves are shared by their bytes AFTER the plugins (PVN1 / substituted prompts), so a prompt never shares with a PS2
@@ -581,9 +581,13 @@ $(ST)/ramplan: $(ST)/extract $(ST)/t4plan $(ST)/buttons $(ST)/vmutext $(BTN)/afs
 	PVRTEX_OUT=$(PVRTEX_OUT) $(PY) $(A)/tools/pvrtex/ram_plan.py $(A) --jobs 2 --plugin $(A)/tools/pvrtex/afs_plugin.py --plugin $(VMT)/afs_plugin.py --plugin $(BTN)/afs_plugin.py && touch $@
 # The AICA plugin also splits every SE bank: its wave data (SPU part) goes to $(DISC)/SEBANK.BIN, written by the same run
 # (plugin PACK); the AFS leaf keeps a stub and DCZ2 SKIP segments the reader never writes (docs/AICA.md "SE bank pack").
-$(ST)/afs: $(ST)/extract $(ST)/t4plan $(ST)/buttons $(ST)/vmutext $(ST)/aica $(ST)/ramplan $(BTN)/afs_plugin.py $(VMT)/afs_plugin.py $(A)/tools/build_dc_afs.py $(PVRTEX_DEPS) src/aica/tools/afs_plugin_aica.py | $(A)/manifest.csv
+$(ST)/afs: $(ST)/extract $(ST)/t4plan $(ST)/buttons $(ST)/vmutext $(ST)/aica $(ST)/ramplan $(BTN)/afs_plugin.py $(VMT)/afs_plugin.py $(A)/tools/build_dc_afs.py $(PVRTEX_DEPS) src/aica/tools/afs_plugin_aica.py $(A)/tools/sno/afs_plugin.py | $(A)/manifest.csv
 	@mkdir -p $(DISC)
-	PVRTEX_OUT=$(PVRTEX_OUT) $(PY) $(A)/tools/build_dc_afs.py $(A) $(DISC)/ONEPS2.AFS $(AFS_FLAGS) $(AFS_PLUGINS) && touch $@
+	PVRTEX_OUT=$(PVRTEX_OUT) $(PY) $(A)/tools/build_dc_afs.py $(A) $(DISC)/ONEPS2.AFS $(AFS_FLAGS) $(AFS_PLUGINS) --tags $@ && touch $@
+# The stamp holds the converter tags the AFS was built with; AFS_TAGCHECK fails when they differ from the tree's (a seeded or
+# copied build dir: 2026-12-21 a release GDI shipped an AFS from before the UI class fix fd761aa1, options labels and VMU
+# text at 1/8). With --rm it also deletes the stamp, so the next make rebuilds the AFS (dist does that by itself).
+AFS_TAGCHECK = PVRTEX_OUT=$(PVRTEX_OUT) $(PY) $(A)/tools/build_dc_afs.py $(A) $(DISC)/ONEPS2.AFS $(AFS_FLAGS) $(AFS_PLUGINS) --check-tags $(ST)/afs
 # AICA build-time audio conversion (no runtime decode): SE banks -> converted/aica/se (packed into ONEPS2.AFS by
 # the plugin above); every PS2ROOT/ADX ADX/AIX -> AST1 at the 32 kHz music policy, written to the disc tree at the
 # original path and name (played by the ADXT/AIXP shim; replaces convert_audio.py's ADX re-encode: the original
@@ -650,6 +654,7 @@ $(ST)/ovl: $(TARGET) $(OVL)/stamp src/platform/dc_overlay.h src/platform/dc_over
 	@mkdir -p $(ST)
 	$(VPY) tools/overlays.py image --out $(OVL) --elf $(TARGET) --disc $(DISC) && touch $@
 build/gdi/disc.gdi: $(TARGET) build/coldlz $(ASSET_DEPS) $(ST)/ovl tools/make_gdi.py tools/validate_gdi.py
+	$(AFS_TAGCHECK) --rm
 	python3 tools/make_gdi.py $(TARGET) $(DISC) build/gdi $(GDI_EXCL)
 	python3 tools/validate_gdi.py build/gdi $(DISC) $(GDI_EXCL)
 	@touch $@
@@ -684,13 +689,16 @@ input-padtest:
 # next dev build re-keys the TRACE-dependent mips2c objects (object-store hits once both sets were built).
 DIST_VARS = TRACE=0 MOVIES=1 DIAG=0 WATCH= DBGRING= SQCHECK= WDDUMP= PAD= FPUDETECT= DEVHEAP= ADXFTRACE= VU1PROF= HEAPLOG= GSDISP= PROF=0 NOSTATS=1
 dist:
+	-$(AFS_TAGCHECK) --rm
 	$(MAKE) $(DIST_VARS) $(TARGET) assets $(ST)/ovl
+	$(AFS_TAGCHECK)
 	python3 tools/make_gdi.py $(TARGET) $(DISC) build/dist --layout end
 	python3 -I assets/tools/disc_budget.py $(DISC) --boot build/dist/1ST_READ.BIN
 	python3 tools/validate_gdi.py build/dist $(DISC) --full --cap 1073741824
 .PHONY: assets gdi run dist test_vu0
 # CD-R self-boot DiscJuggler image of the same content as the GDI (tools/make_cdi.py; cdi4dc at $CDI4DC). Output build/unleashed.cdi.
 cdi: $(TARGET) assets $(ST)/ovl tools/make_cdi.py
+	$(AFS_TAGCHECK) --rm
 	tools/memguard.sh 1500 python3 tools/make_cdi.py $(TARGET) $(DISC) build/unleashed.cdi $(GDI_EXCL)
 .PHONY: cdi
 # Release CDI (easybuild): the dist profile with dummy movies (the final CDI's content: 58 dummy M1V, real movies do not fit 700 MB). Output build/unleashed.cdi.

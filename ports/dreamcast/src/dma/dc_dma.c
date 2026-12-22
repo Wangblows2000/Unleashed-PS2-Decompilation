@@ -12,7 +12,9 @@
 #include <dc/sq.h>
 #include <dc/spu.h>
 #include <dc/g2bus.h>
+#include <stdio.h>
 #include "dc_dma.h"
+#include "../platform/dc_hwwatch.h"
 
 dc_dma_stats_t dc_dma_stats;
 
@@ -82,15 +84,22 @@ uint32_t dc_dma_phys(const void *p, size_t *contig) {
 }
 
 /* ================================================================ cache */
+/* game build: the shared out-of-line purge in dc_ps2k_sys.c (one 16 KiB KOS line buffer for the whole port). Weak, so
+ * the standalone tests (tests/dma) link without it and write back / purge the range line by line instead (same result). */
+extern void dc_dcache_purge_all(void) __attribute__((weak));
+/* Large ranges: the whole-cache PURGE (movca.l + ocbi over a P1 buffer: every dirty line is written back on its
+ * replacement), never KOS dcache_wback_all(). That one rewrites each OC address-array entry with A=1 (0xF4000008):
+ * an associative write, whose tag operand the SH-4 translates through the UTLB when MMUCR.AT=1 (SH7750 hardware
+ * manual, 4.6 "Memory-Mapped Cache", OC address array associative write). The tag is a physical address (0x0Cxxxxxx);
+ * as a P0 virtual address it is unmapped here (dc_psmem/dc_vmem map the PS2 space), nothing matches and NO line is
+ * written back: the DMA engine read stale RAM for up to 16 KiB of the range (TA lists, textures, sound RAM uploads
+ * >= DC_DMA_WBACK_ALL_MIN). Flycast models no operand cache, so only the console showed it. */
 void dc_dma_wback(const void *p, size_t n) {
     if (!n) return;
-    if (n >= DC_DMA_WBACK_ALL_MIN) { dcache_wback_all(); return; }
+    if (n >= DC_DMA_WBACK_ALL_MIN && dc_dcache_purge_all) { dc_dcache_purge_all(); return; }
     uintptr_t a = (uintptr_t)p & ~31u, e = (uintptr_t)p + n;
     for (; a < e; a += 32) __asm__ __volatile__("ocbwb @%0" : : "r"(a) : "memory");
 }
-/* game build: the shared out-of-line purge in dc_ps2k_sys.c (one 16 KiB KOS line buffer for the whole port). Weak, so
- * the standalone tests (tests/dma) link without it and purge the range line by line instead (same result). */
-extern void dc_dcache_purge_all(void) __attribute__((weak));
 void dc_dma_purge(const void *p, size_t n) {
     if (!n) return;
     if (n >= DC_DMA_PURGE_ALL_MIN && dc_dcache_purge_all) { dc_dcache_purge_all(); return; }
@@ -161,6 +170,17 @@ static void engine_start(int e) {
     else { E->stalled = 1; dc_dma_stats.start_fail++; }   /* channel held by a foreign user: retried from thread context */
 }
 
+/* Hang report line (dc_hwwatch.c): per engine busy, queued, stalled; read only. */
+int dc_dma_diag(char *b, int n) {
+    int o = 0;
+    for (int e = 0; e < DC_DMA_NENGINES && o < n; e++) {
+        engine_t *E = &eng[e];
+        o += snprintf(b + o, (size_t)(n - o), "%sdma%c b%d q%lu s%d", e ? " " : "", e ? 'A' : 'P', E->busy,
+                      (unsigned long)(E->tail - E->head), E->stalled);
+    }
+    return o;
+}
+
 static void run_deferred(void) {
     while (free_head != free_tail) {
         void *p;
@@ -186,6 +206,7 @@ int dc_dma_init(void) {
     g2_dma_init();                              /* idempotent in KOS; pvr_dma_init() is part of pvr_init() */
     memset(eng, 0, sizeof eng);
     inited = 1;
+    DC_HW_NAME(&eng[DC_DMA_PVR], "dmaP"); DC_HW_NAME(&eng[DC_DMA_AICA], "dmaA");
     return 0;
 }
 
@@ -273,7 +294,10 @@ void dc_dma_wait(int e, dc_dma_ticket t) {
         if (!dc_dma_done(e, t) && eng[e].busy) genwait_wait((void *)&eng[e], "dc_dma wait", 10);
         irq_restore(m);
     }
-    dc_dma_stats.wait_ns += timer_ns_gettime64() - t0;
+    {   uint64_t w = timer_ns_gettime64() - t0;
+        dc_dma_stats.wait_ns += w;
+        dc_perf_add(e == DC_DMA_PVR ? DCP_PVR : DCP_AICA, (w >> 32 ? 0xFFFFFFFFu : (uint32_t)w) / 1000u);   /* perf line (dc_hud.c) */
+    }
     run_deferred();
 }
 void dc_dma_wait_all(void) { for (int e = 0; e < DC_DMA_NENGINES; e++) dc_dma_wait(e, eng[e].issued_seq); }

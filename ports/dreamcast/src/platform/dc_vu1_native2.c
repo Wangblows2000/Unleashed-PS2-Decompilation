@@ -285,7 +285,7 @@ static void nc_tail_run(dc_vu1_t *v) {
     nc_tail(v, nct.t16, nct.n, (int)nct.fl, nct.q, nct.X, nct.Y, nct.Z, F, nct.S, nct.T);
 }
 
-/* Screen-size cull (dc_sd.h SD_SMALL_PX): a prelit no-clip batch from the nnmesh table (hook C: dc_sd_bound.t, its
+/* Screen-size cull (dc_sd.h SD_SMALL_PX): a prelit no-clip batch of a native mesh packet (dc_nnmesh.h: dc_sd_bound.t, its
  * sphere) that projects within SD_SMALL_PX GS pixels of its centre is not drawn.  VF1-4 = viewport * MVP, x = c0 / c3:
  * |x(P) - x(S)| = |(L0 - x(S) L3) . (P - S)| / c3(P) <= r |L0 - x(S) L3| / wmin, wmin = c3(S) - r |L3|_1 > 0 (every
  * vertex in front; the same for y).  The batch then leaves what the compact path leaves (header, tag and input in VU
@@ -299,6 +299,21 @@ AI const dc_nnmesh_pk_t *nc_bound(const float **grid) {     /* the batch's table
     const dc_sd_bound_t *const bp = (const dc_sd_bound_t *)dc_weak_or((uintptr_t)&dc_sd_bound, (uintptr_t)&nc_nobound);
     *grid = bp->grid;
     return bp->t;
+}
+AI uint32_t nc_starts(void) {                                    /* the strip starts of the batch the handler has (0: one strip) */
+    return ((const dc_sd_bound_t *)dc_weak_or((uintptr_t)&dc_sd_bound, (uintptr_t)&nc_nobound))->starts;
+}
+/* the batch's sphere outside the drawn area (dc_vu1.h dc_vu1n_sph_out; nk current): VF1-4 are the screen rows */
+extern __typeof__(dc_vu1n_sph_out) dc_vu1n_sph_out __attribute__((weak));
+AI int nc_out(const uint32_t *tag, const dc_nnmesh_pk_t *t, const float *grid) {
+    if (!(SD_SMALL_PX > 0.0f)) return 0;
+    if ((dc_vu1n_sph_key.gen ^ nk.gen) | (dc_vu1n_sph_key.kind ^ 1u) | (uint32_t)(dc_vu1n_sph_key.grid != grid)) {
+        const float *const K = nk.K;
+        const float L[3][4] = { { K[0], K[1], K[2], K[3] }, { K[4], K[5], K[6], K[7] }, { K[12], K[13], K[14], K[15] } };
+        dc_vu1n_sph_set(L, grid);
+        dc_vu1n_sph_key.gen = nk.gen; dc_vu1n_sph_key.kind = 1;
+    }
+    return dc_vu1n_sph_out(tag, t, 0.0f, 3.0e38f);
 }
 static __attribute__((noinline, unused)) int nc_small(const dc_nnmesh_pk_t *t, const float *grid) {   /* nk current */
     float S[4];
@@ -314,6 +329,12 @@ static __attribute__((noinline, unused)) int nc_small(const dc_nnmesh_pk_t *t, c
     const float bx = K[4] * c3 - c1 * K[12], by = K[5] * c3 - c1 * K[13], bz = K[6] * c3 - c1 * K[14];
     const float ex = (ax * ax + ay * ay) + az * az, ey = (bx * bx + by * by) + bz * bz, e = ex > ey ? ex : ey;
     const float lim = SD_SMALL_PX * wmin * c3;
+    if (nc_starts()) {
+        /* several strips: each one (radius rs about its own centre P0) within SD_SMALL_PX of P0's projection.
+         * |L0 - x(P0) L3| <= |L0 - x(S) L3| + |x(P0) - x(S)| |L3| <= |L0 - x(S) L3| (1 + r |L3| / wmin) */
+        const float rs = (float)t->rs * grid[3], g = wmin + r * (fabsf(K[12]) + fabsf(K[13]) + fabsf(K[14])), l2 = lim * wmin;
+        return ((rs * rs) * e) * (g * g) * 1.0201f < l2 * l2;
+    }
     return (r * r) * e * 1.0201f < lim * lim;
 }
 typedef struct { float q, X, Y, Z, F, S, T; uint32_t r2[16] __attribute__((aligned(8))); } nc_sk_t;
@@ -341,13 +362,16 @@ static __attribute__((noinline)) void nc_small_calc(nc_sk_t *s, const dc_vq_t *i
     s->F = vmin(vmax0(fa + fb * s->q), 255.0f);
 }
 /* the input as the UNPACKs write it (dc_sd.c sd_gather_f, shape P: V3-32 position, V4-8 USN colour, uv V2-16 signed
- * (itof) or V2-32) */
-static __attribute__((noinline)) void nc_small_gather(dc_vq_t *d, const dc_sd_batch_t *b, const int fl) {
+ * (itof) or V2-32), from vertex `from`: a batch not drawn needs its last two only.  The others are read by nothing but a later
+ * shorter batch's tail (vertex n, n + 1 past its input: VF20-22 25, ACC, Q, stale values in the game too, which every
+ * program sets before it reads them) */
+static __attribute__((noinline)) void nc_small_gather(dc_vq_t *d, const dc_sd_batch_t *b, const int fl, const uint32_t from) {
     typedef int16_t __attribute__((may_alias)) s16a;
     const uint32_t n = b->n, *const ps = b->pos, *const us = b->uv;
     const uint8_t *const cu = (const uint8_t *)b->col;
     const s16a *const uh = (const s16a *)b->uv;
-    for (uint32_t i = 0; i < n; i++, d += 3) {
+    d += 3 * from;
+    for (uint32_t i = from; i < n; i++, d += 3) {
         d[0].u[0] = ps[3 * i]; d[0].u[1] = ps[3 * i + 1]; d[0].u[2] = ps[3 * i + 2]; d[0].u[3] = 0;
         d[1].u[0] = cu[4 * i]; d[1].u[1] = cu[4 * i + 1]; d[1].u[2] = cu[4 * i + 2]; d[1].u[3] = cu[4 * i + 3];
         if (fl & NC_ITOF_UV) { d[2].u[0] = (uint32_t)(int32_t)uh[2 * i]; d[2].u[1] = (uint32_t)(int32_t)uh[2 * i + 1]; }
@@ -355,7 +379,8 @@ static __attribute__((noinline)) void nc_small_gather(dc_vq_t *d, const dc_sd_ba
         d[2].u[2] = 0; d[2].u[3] = 0;
     }
 }
-/* the batch not drawn (the caller: TA path on, compact tag, no cached constant under the packet, input in VU memory) */
+/* the batch not drawn (the caller: TA path on, compact tag, no cached constant under the packet, its last two vertices
+ * in VU memory) */
 static __attribute__((noinline, unused)) void nc_small_skip(dc_vu1_t *v, const uint32_t t16, const uint32_t n, const int fl, const int lazy) {
     dc_vq_t *const m = v->mem;
     const uint32_t top = t16 & 0x3FF;
@@ -372,19 +397,21 @@ static __attribute__((noinline, unused)) void nc_small_skip(dc_vu1_t *v, const u
         dc_vu1_tail = 0;
         nc_tail(v, t16, n, fl, s.q, s.X, s.Y, s.Z, s.F, s.S, s.T);
     }
-    DC_STAT(dc_sd_stats.b_small++);
 }
 #if defined(DC_VU_SH4) && !defined(DC_NC_SKIPCHK)
 /* dc_vu1n_sd_ncf's batch (its checks passed: entry, size, strip tag NLOOP n, no cached constant under the packet) */
 static __attribute__((noinline)) int ncf_small(dc_vu1_t *v, const dc_sd_batch_t *sb, const dc_nnmesh_pk_t *bt, const float *grid) {
     const int fl = NC_PRELIT | NC_ITOF_UV;
     nk_get(v, fl);
-    if (!((dc_vu1n_ta_drop != NULL) & (dc_vu1n_ta_iv_on != NULL)) || !nc_small(bt, grid) || !dc_vu1n_ta_iv_on()) return 0;
+    if (!((dc_vu1n_ta_drop != NULL) & (dc_vu1n_ta_iv_on != NULL)) || !dc_vu1n_ta_iv_on()) return 0;
+    if (nc_out(sb->tag, bt, grid)) { DC_STAT(dc_sd_stats.b_out++; dc_sd_stats.b_out_verts += sb->n); }
+    else if (nc_small(bt, grid)) { DC_STAT(dc_sd_stats.b_small++); }
+    else return 0;
     const uint32_t t16 = v->tops & 0xFFFF, top = t16 & 0x3FF, n = sb->n;
     const uint32_t *const h = sb->hdr, *const t = sb->tag;
     uint32_t *const d = v->mem[top].u;
     d[0] = h[0]; d[1] = h[1]; d[2] = h[2]; d[3] = h[3]; d[4] = t[0]; d[5] = t[1]; d[6] = t[2]; d[7] = t[3];
-    nc_small_gather(&v->mem[top + 2], sb, fl);
+    nc_small_gather(&v->mem[top + 2], sb, fl, n - 2);
     nc_small_skip(v, t16, n, fl, 1);
     v->tpc = 93;
     return 1;
@@ -397,7 +424,7 @@ static dc_vq_t nck_in[3 * NC_MAX + 2] __attribute__((aligned(32)));
 static void nck_word(uint32_t a, uint32_t b, uint32_t *bad) { if (a != b) { (*bad)++; dc_nc_skipchk[2]++; } }
 /* before the kernel: the skip's input and state (sb: gathered from the streams, else VU memory) */
 static void nck_pre(const dc_vu1_t *v, const dc_sd_batch_t *sb, const uint32_t top, const uint32_t n, const int fl) {
-    if (sb) nc_small_gather(nck_in, sb, fl);
+    if (sb) nc_small_gather(nck_in, sb, fl, 0);
     else memcpy(nck_in, &v->mem[top + 2], sizeof(dc_vq_t) * 3 * n);
     nc_small_calc(&nck, nck_in, n, fl);
 }
@@ -458,11 +485,16 @@ AI int nc_batch(dc_vu1_t *v, const uint32_t pc, const uint32_t cont, const int f
                          & (dc_vu1n_xgkick != NULL);    /* ORed: one branch before the query */
     uint32_t *const iv = ivc && dc_vu1n_ta_iv_on() ? ivb : NULL;
 #ifndef DC_NC_SKIPCHK
-    if (iv && (fl & NC_PRELIT)) {                                 /* the screen-size cull (above) */
+    if (iv && (fl & NC_PRELIT)) {                                 /* outside the drawn area by its sphere, or the screen-size cull (above) */
         const float *grid;
         const dc_nnmesh_pk_t *const bt = nc_bound(&grid);
-        if (bt && dc_vu1n_ta_drop && nc_small(bt, grid)) {
-            if (sb) nc_small_gather(&m[top + 2], sb, fl);
+        int o = 0;
+        if (bt && dc_vu1n_ta_drop) {
+            if (dc_vu1n_sph_out && nc_out(tg, bt, grid)) { o = 1; DC_STAT(dc_sd_stats.b_out++; dc_sd_stats.b_out_verts += n); }
+            else if (nc_small(bt, grid)) { o = 1; DC_STAT(dc_sd_stats.b_small++); }
+        }
+        if (o) {
+            if (sb) nc_small_gather(&m[top + 2], sb, fl, n - 2);
             nc_small_skip(v, t16, n, fl, sb != NULL);
             v->tpc = cont;
             return -1;
@@ -506,6 +538,11 @@ AI int nc_batch(dc_vu1_t *v, const uint32_t pc, const uint32_t cont, const int f
         o[2].f[0] = vu_ftoi(X, 16.0f); o[2].f[1] = vu_ftoi(Y, 16.0f); o[2].f[2] = vu_ftoi(Z, 16.0f); o[2].u[3] = fi;
     }
     F = vmin(vmax0(fa + fb * q), 255.0f);                         /* the last vertex's (end registers) */
+    }
+    for (uint32_t st = (fl & NC_PRELIT) ? nc_starts() : 0; st; st &= st - 1) {   /* a strip starts at vertex i: ADC on i, i + 1 */
+        const uint32_t i = (uint32_t)__builtin_ctz(st);
+        if (iv) { iv[8 * i + DC_IV_F] |= 0x8000; iv[8 * i + 8 + DC_IV_F] |= 0x8000; }
+        else { m[top + 115 + 3 * i].u[3] |= 0x8000; m[top + 118 + 3 * i].u[3] |= 0x8000; }
     }
     /* the kick (XGKICK at TOP+112: the tag's NLOOP decides its size); compact: the last vertex's GIF words (gs_pvr's
      * GS registers, the tail's VF16), the TA, else the whole GIF packet and XGKICK as kick after a refused attempt */
@@ -635,7 +672,7 @@ int dc_vu1n_sd_ncf(dc_vu1_t *v, const dc_sd_batch_t *sb) {
     bad |= (uint32_t)kc_hit(top + 112, top + 112 + 3 * n);
     __asm__("" : "+r"(bad));
 #ifndef DC_NC_SKIPCHK
-    {   /* the screen-size cull (above): a table batch (its sphere) passing the checks */
+    {   /* outside the drawn area, or the screen-size cull (above): a batch with a sphere passing the checks */
         const float *grid;
         const dc_nnmesh_pk_t *const bt = nc_bound(&grid);
         if (bt && !bad && ncf_small(v, sb, bt, grid)) return -1;
@@ -665,7 +702,7 @@ int dc_vu1n_sd_ncf(dc_vu1_t *v, const dc_sd_batch_t *sb) {
         o[0] = h[0]; o[1] = h[1]; o[2] = h[2]; o[3] = h[3]; o[4] = t0; o[5] = t1; o[6] = t2; o[7] = t3;
         g[0] = t0; g[1] = t1; g[2] = t2; g[3] = t3;
     }
-    k->ndraw = n - 2;
+    uint32_t ss = nc_starts(), nx = 0;
 #ifdef DC_NC_SKIPCHK
     nck_pre(v, sb, top, n, fl);
 #endif
@@ -677,8 +714,11 @@ int dc_vu1n_sd_ncf(dc_vu1_t *v, const dc_sd_batch_t *sb) {
      * join is decided (with the tag above: one call; not joined, nc_batch writes them again with the batch), and the
      * scan into k: npos, amin, the depth range (k's kept when npos = 0) */
     ncf_fn(&a);
+    for (; ss; ss &= ss - 1, nx += 2) d[8 * (uint32_t)__builtin_ctz(ss) - 8] = 0xF0000000u;   /* a strip starts at vertex i: EOL on i - 1 */
+    k->ndraw = n - 2 - nx;
     typedef uint32_t __attribute__((may_alias)) u32a;
     if (__builtin_expect(!dc_vu1n_fuse_end(k, d, m[top + 112].u, n), 0)) NCF_DECLINE();   /* (d from fuse_begin: native.c and gs_pvr are linked) */
+    k->ntri -= nx;
     nct.t16 = t16; nct.n = n; nct.fl = (uint32_t)fl;
     {
         const u32a *const r = (const u32a *)&a.q;                  /* q X Y Z S T */

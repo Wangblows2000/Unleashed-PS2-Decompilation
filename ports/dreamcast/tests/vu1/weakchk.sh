@@ -9,10 +9,10 @@ D=${WEAKCHK_DIR:-build-vu1/weakchk}
 mkdir -p $D
 F="$KOS_CFLAGS -Isrc -Isrc/platform -Isrc/pvr -DDC_RELEASE -g0"
 SRC="src/platform/dc_sd.c src/platform/dc_sd_sh4.c src/platform/dc_vu1.c src/platform/dc_vu1_native.c src/platform/dc_vu1_native2.c
-     src/platform/dc_vu1_native_sh4.c src/platform/dc_nnmesh.c"
+     src/platform/dc_vu1_native_sh4.c"
 DEF="src/pvr/gs_pvr.c src/pvr/pvr_ta.c"
 # guarded references: name and where the address test is
-ALLOW="__real_func_00523060 __real_func_0052CF60"   # dc_nnmesh.c: --wrap targets (the game's link defines them)
+ALLOW=""
 for f in $SRC $DEF; do kos-cc $F -c $f -o $D/$(basename $f .c).o; done
 W=$(for f in $SRC; do sh-elf-nm $D/$(basename $f .c).o | awk '$1=="w"||$1=="v"{print $2}'; done | sort -u)
 T=$(for f in $SRC $DEF; do sh-elf-nm $D/$(basename $f .c).o | awk 'NF==3 && $2 ~ /^[TDBRCGSVW]$/{print $3}'; done | sort -u)

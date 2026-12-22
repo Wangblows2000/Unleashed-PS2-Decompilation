@@ -23,9 +23,11 @@ KOS_INIT_FLAGS(INIT_DEFAULT);
  * base 0x8c290b40 + 0x12F44). Every exit / arch_exit (the fatal port traps) halts instead, so the trap stays the last
  * line of the log (tools/run_flycast.sh stops on "UNLEASHED-DC: exit"); a warm re-entry (arch_abort) halts in main. */
 static void dc_halt(const char *why) {
-    printf("UNLEASHED-DC: exit -> halted (%s)\n", why); fflush(stdout);
-    { extern void dc_dbgio_sync(void); dc_dbgio_sync(); }   /* queued console text onto the line (dc_dbgio.c) */
+    /* screen first, then serial without stdout's lock (another thread may hold it; IRQs are masked from here) */
     irq_disable();
+    { extern void dc_hw_fatal(const char *, uint32_t) __attribute__((weak)); if (dc_hw_fatal) dc_hw_fatal(why, 0); }
+    dbgio_write_str("UNLEASHED-DC: exit -> halted ("); dbgio_write_str(why); dbgio_write_str(")\n");
+    { extern void dc_dbgio_sync(void); dc_dbgio_sync(); }   /* queued console text onto the line (dc_dbgio.c) */
     for (;;) __asm__ volatile("sleep");
 }
 static void dc_exit_halt(void) { if (dcload_type == DCLOAD_TYPE_NONE) dc_halt("no loader to return to"); }

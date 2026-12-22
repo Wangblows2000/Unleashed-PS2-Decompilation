@@ -30,6 +30,7 @@
 #include <string.h>
 #include "dc_vu1.h"
 #include "dc_vu1_rt.h"
+#include "dc_nnmesh.h"
 
 #ifndef DC_VU1_NATIVE
 #define DC_VU1_NATIVE 1
@@ -585,6 +586,24 @@ AI void ta_scan(dc_vu1_ta_t *k, const uint32_t *g, const uint32_t n, const int i
     k->npos = npos; k->ndraw = ndraw; k->amin = amin;
     if (npos) { k->qlo = vu_u2f(qlob); k->zlo = ta_zf(g + 12 * ilo); k->qhi = vu_u2f(qhib); k->zhi = ta_zf(g + 12 * ihi); }
 }
+/* GS coordinate range (hw-pvr 2026-12-21). The GS takes X / Y from bits 0-15 of the XYZF2 words; the program clips every
+ * triangle to its guard band, so the PS2 never draws a vertex whose FTOI4 word has bits above them. The relaxed paths
+ * (rx_on: lib_cull pieces, kick_relaxed, the TA first in the batch loop) sent such packets to the TA unclipped, the
+ * whole word converted: screen x / y up to millions of pixels (TA stream check, tutorial stage: |x| 7.4e6). Flycast's GL
+ * clips them; the CLX2 does not: its tile binning and span setup lose them to float range / precision, drawn as
+ * one-scanline streaks beside the characters and a full-width tile-row band (console cc29e8dd). A packet with such a
+ * vertex is refused (ta_run, dc_vu1n_ta_iv: 0 = not taken, nothing changed): every caller then clips as the program does (library path,
+ * lib_redo, hand back to the translated program). Branch-free OR over the vertices. */
+AI uint32_t g_gs_out(const uint32_t *g, uint32_t n) {   /* GIF packet words: XYZF2 X / Y at w[8] / w[9] */
+    uint32_t o = 0;
+    for (uint32_t i = 0; i < n; i++) o |= g[12 * i + 8] | g[12 * i + 9];
+    return o >> 16;
+}
+AI uint32_t iv_gs_out(const uint32_t *iv, uint32_t n) {   /* compact records */
+    uint32_t o = 0;
+    for (uint32_t i = 0; i < n; i++) o |= iv[8 * i + DC_IV_X] | iv[8 * i + DC_IV_Y];
+    return o >> 16;
+}
 static int ta_run(void *p) {      /* caller FPSCR: scan, begin, convert, end; 0 = not taken */
     const ta_arg_t *a = (const ta_arg_t *)p;
     dc_vu1_ta_t *k = a->k;
@@ -593,6 +612,7 @@ static int ta_run(void *p) {      /* caller FPSCR: scan, begin, convert, end; 0 
     if (__builtin_expect(fo && !n, 0)) return 1;  /* NLOOP 0 (an empty clipper polygon): the parser skips the tag before
                                                    * PRE / PRIM (dc_gs_gif_stream), so it is a no-op inside the batch;
                                                    * fb_g / fb_n stay on the last packet with vertices */
+    if (__builtin_expect(g_gs_out(g, n) != 0, 0)) return 0;   /* beyond the GS range: the caller clips */
     SP_T(t5);
     const int fan = ((a->tag[1] >> 15) & 7) == 5;  /* the tag's PRIM: a fan converts from the GIF words, a strip from */
     if (fan) ta_scan(k, g, n, 0);                 /* records built by the scan (ta_ivb) */
@@ -1021,6 +1041,7 @@ void (*dc_vu1n_ta_cap)(const uint32_t *tag, const uint32_t *iv, uint32_t n);
 #endif
 int dc_vu1n_ta_iv(dc_vu1_t *v, uint32_t tagqw, const uint32_t *iv, uint32_t n) {
 #if DC_VU1_TA
+    if (__builtin_expect(iv_gs_out(iv, n) != 0, 0)) return 0;   /* beyond the GS range (g_gs_out): the caller clips */
     /* one branch on the usual path (a weak symbol's test, or a boolean & feeding a branch, is a branch else) */
     uintptr_t b = (uintptr_t)gs_pvr_vu_begin;
     __asm__("" : "+r"(b));
@@ -1769,9 +1790,9 @@ static void lib_clip(dc_vu1_t *v, lib_t *L, const uint32_t t, const uint32_t vi7
 /* Relaxed library (rx_on): triangle t with a vertex behind the w plane, clipped against that plane alone in clip space
  * (the x / y planes are the PVR's), culled as the library's clipper culls (winding of the first three polygon vertices,
  * cullsign mem[506].z, odd triangles flipped), sent to the TA as a fan packet in the piece buffer.  Front vertices are
- * the packet's own qwords; a new vertex on edge A (front) -> B: clip xy, S / Q, T / Q and RGBA linear in clip space
- * at w = VF16.w, then as the clipper's near-plane vertex (c_near_isect): Q = 1 / VF16.w, x y = clip * Q + mem[731],
- * S T = (S / Q) * Q, Z = mem[730].z * Q + mem[731].z (clip setup's mem[220].z), F = mem[220].w, FTOI4.
+ * the packet's own qwords less their ADC bit (clip setup's w & 0x3FFF); a new vertex on edge A (front) -> B:
+ * clip xy, S / Q, T / Q and RGBA linear in clip space at w = VF16.w, then as the clipper's near-plane vertex
+ * (c_near_isect): Q = 1 / VF16.w, x y = clip * Q + mem[731], S T = (S / Q) * Q, Z = mem[730].z * Q + mem[731].z (clip setup's mem[220].z), F = mem[220].w, FTOI4.
  * 0 = not done (a vertex with |Q| beyond 2^60, or the TA did not take it; nothing written that counts): lib_clip. */
 static int near_fast(dc_vu1_t *v, lib_t *L, const uint32_t t) {
 #if DC_VU1_TA
@@ -1797,6 +1818,8 @@ static int near_fast(dc_vu1_t *v, lib_t *L, const uint32_t t) {
         const uint32_t ia = t + k, ib = t + k1;
         if (fr[k]) {                                       /* the front vertex as the program wrote it */
             cpq(&o[0], &g[3 * ia]); cpq(&o[1], &g[3 * ia + 1]); cpq(&o[2], &g[3 * ia + 2]);
+            o[2].u[3] &= 0x3FFF;                           /* F alone, as clip_setup: the vertex's ADC is a strip triangle's
+                                                            * backface bit (computed with the vertices behind the camera) */
             const float *c = L->cq[ia], Q = g[3 * ia].f[2];
             xy[no][0] = c[0] * Q + K[25]; xy[no][1] = c[1] * Q + K[27];
             o += 3; no++;
@@ -1886,9 +1909,11 @@ AI void lib_pend(dc_vu1_t *v, lib_t *L, const uint32_t pt, const uint32_t t0, co
  * the target, its scene, the fit as they are now) agrees; the copy is asked again after 256 uses (a target change
  * could leave it never pre-selecting).  Unknown (dirty state, off-target, no open scene): asked again after 16 batches. */
 static struct { float r[6]; uint32_t ok, wait; int32_t ri[4]; } wc;   /* ri: xy_out_iv's x0 x1 y0 y1 of r */
+static uint32_t sph_ok;                                      /* the sphere test's planes are the cached window's (below) */
 static int win_now(const uint32_t *tag, vwin_t *q) {          /* a fresh query (refreshes the cache) */
     q->tag = tag;
     if (!gs_pvr_vu_window || !dc_vu1_caller_fp(win_fn, q)) return 0;
+    if ((wc.r[0] != q->r[0]) | (wc.r[1] != q->r[1]) | (wc.r[2] != q->r[2]) | (wc.r[3] != q->r[3])) sph_ok = 0;
 #pragma GCC unroll 6
     for (int k = 0; k < 6; k++) wc.r[k] = q->r[k];
 #pragma GCC unroll 4
@@ -1906,6 +1931,77 @@ static __attribute__((noinline)) const float *win_pre_ask(const uint32_t *tag) {
 AI const float *win_pre(const uint32_t *tag) {                 /* the cached window, NULL = none yet */
     if (__builtin_expect(wc.ok, 1)) { wc.ok--; return wc.r; }
     return win_pre_ask(tag);
+}
+/* dc_vu1.h "Batch spheres against the drawn area".  In grid units (a centre is three integers).  Plane k (0-3: x0 x1 y0
+ * y1): p[k] = a b c -n d, a x + b y + c z + d > 0 beyond edge k (times w > 0), n = |a b c| rounded up, d less the float
+ * slack, 2^-17 of the terms' magnitudes over the whole grid (both FP modes, the kernels' own evaluation and FIPR
+ * included): the whole sphere is beyond when a x + b y + c z - n R + d > 0.  w: the w row, its n and slack.  Set once
+ * per packet and window */
+dc_vu1n_sph_key_t dc_vu1n_sph_key;
+static struct { float p[4][5]; float L[3][4], w[6]; } sph;
+void dc_vu1n_sph_set(const float L[3][4], const float *g) {
+    const float s = g[3], gx = g[0], gy = g[1], gz = g[2], e = 65536.0f * s;
+    const float mx = fabsf(gx) + e, my = fabsf(gy) + e, mz = fabsf(gz) + e;
+    float *o = sph.L[0];                         /* the rows in grid units: x y z 1, then the magnitudes in w[3..5] */
+#pragma GCC unroll 3
+    for (int k = 0; k < 3; k++, o += 4) {
+        const float a = L[k][0], b = L[k][1], c = L[k][2], d = L[k][3];
+        o[0] = a * s; o[1] = b * s; o[2] = c * s; o[3] = ((a * gx + b * gy) + c * gz) + d;
+        sph.w[3 + k] = ((fabsf(a) * mx + fabsf(b) * my) + fabsf(c) * mz) + fabsf(d);
+    }
+    o -= 4;
+    sph.w[0] = __builtin_sqrtf((o[0] * o[0] + o[1] * o[1]) + o[2] * o[2]) * 1.0001f; sph.w[1] = sph.w[5] * 0x1p-17f;
+    sph_ok = 0;
+    dc_vu1n_sph_key.grid = g;
+}
+static __attribute__((noinline)) void sph_planes(const float *r) {
+    const float *const W = sph.L[2];
+    float *p = sph.p[0];
+#pragma GCC unroll 4
+    for (int k = 0; k < 4; k++, p += 5) {        /* x0 w - x, x - x1 w, .. */
+        const float *const A = sph.L[k >> 1];
+        const float e = (k & 1) ? -r[k] : r[k];
+        float a = e * W[0], b = e * W[1], c = e * W[2], d = e * W[3];
+        if (k & 1) { a += A[0]; b += A[1]; c += A[2]; d += A[3]; } else { a -= A[0]; b -= A[1]; c -= A[2]; d -= A[3]; }
+        p[0] = a; p[1] = b; p[2] = c;
+        p[3] = __builtin_sqrtf((a * a + b * b) + c * c) * -1.0001f;
+        p[4] = d - (fabsf(e) * sph.w[5] + sph.w[3 + (k >> 1)]) * 0x1p-17f;
+    }
+    sph_ok = 1;
+}
+static __attribute__((noinline)) int sph_sure(const uint32_t *tag, const dc_nnmesh_pk_t *t, const float lo, const float hi) {
+    const float *const W = sph.L[2], e = (float)t->r * sph.w[0] + sph.w[1];
+    const float w = ((W[0] * (float)t->q[0] + W[1] * (float)t->q[1]) + W[2] * (float)t->q[2]) + W[3], w0 = w - e, w1 = w + e;
+    if (!((w0 > lo) & (w1 < hi))) return 0;
+    vwin_t q;
+    if (!win_now(tag, &q) || !sph_ok) return 0;             /* (not ok: another window) */
+    return (w1 * q.r[4] < 0.9999f) & (w0 * q.r[5] > 1.0001f);        /* Q = 1 / w inside (lo, hi) for every vertex (q_in) */
+}
+#ifdef DC_VU1N_TA_CAP
+int dc_vu1n_sph_no;                      /* tests/vu1/sdview.c: without the sphere test */
+#endif
+int dc_vu1n_sph_out(const uint32_t *tag, const struct dc_nnmesh_pk *t, const float lo, const float hi) {
+#ifdef DC_VU1N_TA_CAP
+    if (dc_vu1n_sph_no) return 0;
+#endif
+    const float *const r = win_pre(tag);
+    if (!r) return 0;
+    if (__builtin_expect(!sph_ok, 0)) sph_planes(r);
+    const float *p = sph.p[0];
+    uint32_t o = 0;
+#ifdef DC_VU_SH4
+    register float x __asm__("fr0") = (float)t->q[0], y __asm__("fr1") = (float)t->q[1], z __asm__("fr2") = (float)t->q[2],
+                   R __asm__("fr3") = (float)t->r;
+#define SPH_P "fmov.s @%[p]+,fr4\n\tfmov.s @%[p]+,fr5\n\tfmov.s @%[p]+,fr6\n\tfmov.s @%[p]+,fr7\n\tfmov.s @%[p]+,fr8\n\t" \
+              "fipr fv0,fv4\n\tfadd fr7,fr8\n\tfcmp/gt fr9,fr8\n\trotcl %[o]\n\t"
+    __asm__("fldi0 fr9\n\t" SPH_P SPH_P SPH_P SPH_P : [p] "+r"(p), [o] "+r"(o) : "f"(x), "f"(y), "f"(z), "f"(R), "m"(sph)
+            : "fr4", "fr5", "fr6", "fr7", "fr8", "fr9", "t");
+#undef SPH_P
+#else
+    const float x = (float)t->q[0], y = (float)t->q[1], z = (float)t->q[2], R = (float)t->r;
+    for (int k = 0; k < 4; k++, p += 5) o |= (uint32_t)((((p[0] * x + p[1] * y) + p[2] * z) + p[3] * R) + p[4] > 0.0f);
+#endif
+    return __builtin_expect(o, 0) ? sph_sure(tag, t, lo, hi) : 0;    /* (NaN: 0) */
 }
 /* The library's output for a batch (relaxed: the clipper cuts only w, vi7 = 16; near_fast / lib_clip): front vertices
  * as pass 2 wrote them (XYZF2), near-plane vertices at clip_lerp * (1 / VF16.w) + VF27 (c_near_isect, near_fast), the
@@ -2631,6 +2727,7 @@ static __attribute__((noinline)) int sd_drop_iv_ask(dc_vu1_t *v, uint32_t top, c
  * standing: ta_iv_fuse's own way from there (its tests passed: fuse2, then the fold or ta_iv_slow); anything else
  * dc_vu1n_ta_iv from the start (nothing changed) */
 AI int ta_iv_go(dc_vu1_t *v, const uint32_t tagqw, const uint32_t *iv, const uint32_t n) {
+    if (__builtin_expect(iv_gs_out(iv, n) != 0, 0)) return 0;   /* beyond the GS range (g_gs_out): the caller clips */
     dc_vu1_ta_t *const k = &fb_k;
     const uint32_t *const tag = v->mem[tagqw].u;
     uintptr_t f2 = (uintptr_t)gs_pvr_vu_fuse2;

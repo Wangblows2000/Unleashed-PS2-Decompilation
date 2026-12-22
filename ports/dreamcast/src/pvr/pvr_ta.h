@@ -37,6 +37,36 @@ enum { TA_SUBMIT_DMA = 0, TA_SUBMIT_SQ = 1 };
 #define TA_CHUNK (1u << TA_CHUNK_SHIFT)                 /* entries per chunk (4 KiB) */
 #define TA_NCHUNKS (TA_POOL_ENTRIES / TA_CHUNK)
 
+/* PVR buffers (gs_pvr.c dc_gs_pvr_init_params -> KOS pvr_init; also the TA stream check in pvr_ta.c).
+ * Object pointer bins, words per tile and list (KOS PVR_BINSIZE_*): when a tile's block is full the TA links a new block
+ * of the same size from the overflow area (TA_NEXT_OPB_INIT .. TA_OL_LIMIT = TA_OPB_OVF x the bins of all tiles).
+ * Layout (KOS pvr_buffers.c, per buffer set): OP bins 300 x 16 words, TR 300 x 16, PT 300 x 8 = 12,000 words, then the
+ * shared overflow area, 36,000 words (TA_ALLOC_CTRL bit 20 = 0: it grows up). A block holds B - 1 pointers and, in its
+ * last word, the link to the next block or the end of list. At TA_OL_LIMIT the TA raises an interrupt and stops storing
+ * pointers: a tile whose block is full loses every later object, i.e. what is sent last (HUD, map). */
+#define TA_OPB_OP 16
+#define TA_OPB_PT 8
+#define TA_OPB_TR 16
+#define TA_OPB_OVF 3
+#ifndef DC_GS_PVR_VBUF   /* tests/stress may set it (-DDC_GS_PVR_VBUF=<bytes>, docs/PVR.md) with a bigger TA pool */
+#define DC_GS_PVR_VBUF (512u * 1024u)
+#endif
+#define TA_VBUF_BYTES DC_GS_PVR_VBUF
+#define TA_TILES 300u                                    /* 640 x 480 */
+#define TA_OPB_CAP ((TA_OPB_OP + TA_OPB_PT + TA_OPB_TR) * TA_TILES * TA_OPB_OVF)   /* words of the overflow area */
+/* Strip length of a polygon header (PCW bits 19-18, group enable bit 23): the TA cuts a strip into objects of at most
+ * 1 / 2 / 4 / 6 triangles; each object costs one pointer per tile of its box, 12 bytes and its own copy of the shared
+ * vertices. KOS headers (PVR_CMD_POLYHDR) say 2: up to 3x the pointers and 1.94 bytes stored per byte sent, more than
+ * the vertex buffer bound (gs_pvr.c TA_VRAM_NUM / DEN 5 / 4) allows for. This backend's headers say 6. */
+#define TA_PCW_STRIP6 (3u << 18)
+/* Small-triangle cull (ISP/TSP word culling mode 1 "cull if small": |det| < FPU_CULL_VAL, register 0x078, KOS
+ * PVR_OBJECT_CLIP; det = twice the screen area in pixels^2). A zero-area triangle (repeated vertex in a strip, collinear
+ * vertices) is drawn by the GS as nothing; the CLX2 ISP derives its edge and depth planes from 1/det and draws it as a
+ * one-scanline span across the triangle's box, over the geometry (console b cc29e8dd: red / white / blue streaks at
+ * the sides of Sonic and Chip). Flycast's GL rasterizer drops it and ignores mode 1. 1/8: removes exact and float-noise
+ * zero areas; a GS triangle of < 1/16 px^2 covers a pixel centre with probability < 1/16. */
+#define TA_CULL_DET 0.125f
+
 typedef struct { uint32_t s[TA_NLISTS], e[TA_NLISTS]; } ta_seg_t;   /* entry ranges [s,e) per list */
 
 extern uint8_t ta_pool[];
@@ -48,6 +78,15 @@ extern uint32_t ta_nfree;                                /* released chunks (ta_
 extern uint32_t ta_ovf;
 extern int ta_mode;
 extern int ta_is_open;                                   /* between ta_open and ta_close */
+extern uint32_t ta_guard_n;                              /* PVR-GUARD events (tests) */
+/* Object pointers the TA will need for entries [s, e) of list l: estimate from one run of 12 entries per chunk. */
+uint32_t ta_opb_est(int l, uint32_t s, uint32_t e);
+/* Overflow words the TA has used for the open scene (TA_NEXT_OPB); 0 when the register is not modelled (Flycast). */
+uint32_t ta_opb_sent(void);
+#ifndef DC_NOSTATS
+extern uint32_t ta_strm_open, ta_strm_est;               /* TA check: the next ta_open is a streamed scene; its estimate */
+extern uint32_t ta_strm_ref;                             /* streamed scenes ended for the pointer bound */
+#endif
 
 uint32_t *ta_grow(int l);   /* new current chunk for list l (its current one is full); NULL when the pool is used up */
 

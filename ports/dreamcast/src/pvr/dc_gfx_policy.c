@@ -7,6 +7,7 @@
 #include <arch/timer.h>
 #include "dc_stats.h"
 #include "dc_gfx_policy.h"
+#include "../platform/dc_hwwatch.h"
 
 /* ---- game draw dispatch: DisplayerBase_vfunc01 (0x000D28B0) ----
  * The displayer lists (DisplayerList_vfunc02 0x000D2EB0) call every registered displayer's v1 once per drawn frame;
@@ -169,6 +170,7 @@ int dc_fskip_flip(int busy) {            /* busy: the window has GS work. 1: its
     if (fs_t0) {
         uint32_t dt = (uint32_t)(t - fs_t0); if (dt > 1000000u) dt = 1000000u;
         if (r) fs_ts = fs_ts ? (fs_ts * 7 + dt) / 8 : dt; else fs_td = fs_td ? (fs_td * 7 + dt) / 8 : dt;
+        dc_perf_update(dt);                  /* perf line: ms per game update (src/prof/dc_hud.c) */
     }
     fs_t0 = t;
     if (dc_prof_stk_report) {            /* PROF builds: update counter for tools/prof/bench.py (u = game updates since boot; the tool rebases to the countdown end) */

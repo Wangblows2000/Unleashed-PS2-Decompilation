@@ -3,7 +3,7 @@
 in a .cold output section at VMA 0x40000000 (demand-paged from disc by src/mem/dc_cold.c).
 
 usage: coldsplit.py OBJS_LIST HOT.txt OUT.ld [--ldscript KOS.xc] [--objdir DIR ...] [--keep NAMES.txt ...] [--order ORDER.txt]
-                    [--sizes OUT.tsv] [--pinned PINNED.txt | --no-pinned]
+                    [--sizes OUT.tsv] [--pinned PINNED.txt | --no-pinned] [--textorder ORDER.txt --gametext BEGIN.o END.o]
   OBJS_LIST  game objects (gamelink objs.list): candidates for .cold
   --objdir   more candidate objects (e.g. build/obj/vu1: function-sections, split per .text.<fn> section)
   HOT.txt    function names that must stay resident (covreport.py --hot output, one per line)
@@ -14,6 +14,13 @@ usage: coldsplit.py OBJS_LIST HOT.txt OUT.ld [--ldscript KOS.xc] [--objdir DIR .
              objects (src/mem/dc_cold.c: the gameplay core pages [__cold_tier_play, __cold_tier_play2) are pinned in stages);
              function sections (VU1) ranked before "#tier menu" come first after the game code, as
              [__cold_vu1_play, __cold_vu1_play_end) (pinned with the gameplay cluster too)
+  --textorder  placement of the resident functions of the frame loop for the 8 KiB direct-mapped I-cache (src/gametext/text_order.txt,
+             written by tools/prof/order_text.py from a cache simulator trace): function names, one per line.
+             Native functions (.text.<name>) come first in .text, then BEGIN.o, the listed resident game
+             objects, the other resident game objects (objs.list order), END.o; everything else follows in link order.
+             "bss:" names are .bss objects, placed first in .bss (operand cache); "FILE.o:NAME" is a static of that object.
+             Each listed item starts on a 32-byte line, "@HEX" = at that section offset unless the items before reach
+             past it; "+NAME" follows the item before it without alignment. A name that no longer exists places nothing.
   Resident besides HOT and --pinned: the objects defining the targets of HOT names that are link-script aliases
   (gamelink syms.ld next to OBJS_LIST), and the link's definition of each C++ runtime weak symbol (RESIDENT_WEAK).
   --pinned   never-paged set (tests/mem/pinned.py: interrupt handlers + code that may run with interrupts masked);
@@ -92,6 +99,46 @@ def text_sections(f):
             secs.append((p[1], int(p[5], 16)))
     return secs
 
+def text_order(src, order_f, gametext, resident, defs, q):
+    """the .text and .bss statements of the KOS script with the listed functions / objects in front (see --textorder)"""
+    names = [l.split('#')[0].strip() for l in open(order_f)]
+    own = {}
+    for f in resident:
+        for n, _ in defs.get(f, []): own.setdefault(n, f)
+    native, game, bss, done = [], [], [], set()
+    at = lambda off: '. = MAX(ALIGN(32), 0x%s);' % off if off else '. = ALIGN(32);'      # section offset kept when the items before fit
+    for n in names:
+        n, _, off = n.partition(' @')
+        if not n: continue
+        if n[0] == '+':                                                          # fills the alignment gap of the item before
+            o, _, n = n[1:].rpartition('.o:'); native.append((None, '    *%s(.text.%s)' % (o + '.o' if o else '', n))); continue
+        f = own.get('_' + n)
+        if f:
+            if f not in done: done.add(f); game.append((off, f))
+            continue
+        dst, sec = (bss, '.bss.') if n.startswith('bss:') else (native, '.text.')
+        o, _, n = (n[4:] if dst is bss else n).rpartition('.o:')
+        dst.append((off, '    *%s(%s%s)' % (o + '.o' if o else '', sec, n)))      # a static: only in the object of that name
+    out = ['    /* coldsplit.py --textorder: %d native functions, %d game objects */' % (len(native), len(game)),
+           '    *_kos_startup.o(.text .text.*)']                        # _start: 1ST_READ.BIN is entered at its first byte
+    for off, n in native: out += [n] if off is None else ['    ' + at(off), n]
+    out += ['    . = ALIGN(32);', '    %s(.text .text.*)' % q(gametext[0])]
+    for off, f in game: out += ['    ' + at(off), '    %s(.text)' % q(f)]
+    out += ['    %s(.text)' % q(f) for f in resident if f not in done]
+    out += ['    %s(.text .text.*)' % q(gametext[1])]
+    # .text grows by the alignment of the listed functions; the script's empty .sub0-.sub9 (unused I-cache-sized overlays)
+    # align the end of .text to 8 KiB: that padding goes instead
+    ic = 'ICACHE_SIZE = 0x2000 ;'
+    if src.count(ic) != 1: sys.exit('coldsplit: --textorder: the linker script has no ' + ic)
+    src = src.replace(ic, 'ICACHE_SIZE = 32 ;')
+    for st, new in (('    *(.text .stub .text.* .gnu.linkonce.t.*)\n', out),
+                    # the page-aligned objects first (16 KiB scratchpad, 4 KiB text page): no padding in front of them
+                    ('   *(.dynbss)\n', ['    *dc_psmem.o(.bss.spr*)', '    *dc_psmem.o(.bss.text_page_data)'] + [l for off, b in bss for l in ('    ' + at(off), b)])):
+        if src.count(st) != 1: sys.exit('coldsplit: --textorder: the linker script has no single statement ' + st.strip())
+        src = src.replace(st, '\n'.join(new) + '\n' + st)
+    print('coldsplit: --textorder: %d native functions, %d game objects, %d .bss objects placed' % (len(native), len(game), len(bss)))
+    return src
+
 def main():
     a = sys.argv[1:]
     def opt(name, multi=False):
@@ -102,6 +149,9 @@ def main():
     ldscript = opt('--ldscript') or os.path.join(os.environ.get('KOS_BASE', '/opt/toolchains/kos'), 'utils/ldscripts/shlelf.xc')
     objdirs = opt('--objdir', True); keeps = opt('--keep', True); sizes_out = opt('--sizes')
     order_f = opt('--order')
+    textorder = opt('--textorder')
+    gametext = None
+    if '--gametext' in a: i = a.index('--gametext'); gametext = a[i + 1:i + 3]; del a[i:i + 3]
     nopin = '--no-pinned' in a
     if nopin: a.remove('--no-pinned')
     pinned = opt('--pinned') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'src', 'mem', 'pinned.txt')
@@ -261,6 +311,9 @@ def main():
     src = open(ldscript).read()
     anchor = '. = LOAD_OFFSET;\n'
     i = src.index(anchor) + len(anchor)
+    if textorder:
+        src = text_order(src, textorder, gametext, [f for f in files if f not in link], defs, q)
+        i = src.index(anchor) + len(anchor)
     open(out_ld + '.tmp', 'w').write(src[:i] + '\n'.join(body) + '\n' + src[i:]); os.replace(out_ld + '.tmp', out_ld)
     print('coldsplit: hot %d bytes, cold %d bytes (%d objects in %d farm segments, %d sections) -> %s, %s (%d links rewritten)'
           % (hot_b, cold_b, len(cold_files), nseg, len(cold_secs), out_ld, objs_out, new))

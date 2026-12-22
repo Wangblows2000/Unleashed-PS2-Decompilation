@@ -1,0 +1,173 @@
+"""build_dc_afs.py plugin: .sno models with Dreamcast-native mesh packets (NM1).  docs/VU1.md "Native mesh packets".
+
+A rigid Ninja vertex list {flags, qwc, packet, ..} REFs a prebuilt VIF1 packet: per batch (one triangle strip of 3-26
+vertices) 17 words of VIF codes, header and GIF tag, the three vertex streams, MSCNT and alignment NOPs.  The runtime
+used to parse those codes into a table (nm_parse) and walk them again whenever the table was full.  Here the table is
+built once, at build time, and takes the place of the codes:
+    w0 magic, w1 words in the packet, w2 batches | format << 16, w3 vertices, w4-7 sphere grid {origin xyz, step}
+    one 16-byte entry per batch (struct dc_nnmesh_pk in src/platform/dc_nnmesh.h):
+        u32 vertices << 26 | strip starts (bit i: vertex i starts a new strip; the first strip's bit is not set)
+        u16 centre x y z on the grid, u16 radius, u16 largest radius of one of its strips, u16 0
+    the batches' streams, one batch after another: positions, colours (or normals), uvs, copied bit for bit
+Strips are stitched into batches of up to 26 vertices (groups; tiny strips apart from large ones): the strips' vertices one after another, none added,
+none changed; at a strip start the runtime ends the TA strip (or sets the GS ADC bit on its first two vertices), so the
+same triangles are drawn in the same order.
+A packet whose layout is not exactly the exporter's stays as it is (the VIF1 code path runs it).  The model file is
+compacted (packets are 16-byte aligned, nothing else moves relative to its neighbours) and every pointer in its NOF0
+list, the chunk sizes and the header offsets follow, so the original loader and draw code read it unchanged.
+tests/vu1/nm1_check.py proves every model: the same strips with the same vertex words in the same order.
+"""
+import math, os, struct
+
+MAGIC = 0x004E4D31                                 # VIF code 0 (NOP) with a non-zero immediate: never in a PS2 packet
+VMAX = 26                                          # vertices of a VU1 batch (the kernels' limit)
+B = 0x20                                           # NSIF data base
+COL_USN, UV16, SHAPE_L, N16 = 1, 2, 16, 32         # src/platform/dc_sd.h DC_SD_*
+TAG1 = (0x300E4000, 0x412, 0)                      # GIF tag words 1-3: PRE, triangle strip with IIP TME FGE; ST RGBAQ XYZF2
+f32 = lambda x: struct.unpack('<f', struct.pack('<f', x))[0]
+
+def parse(w):
+    """VIF1 mesh packet (words) -> (format, [(vertices, position, colour / normal, uv word offsets)]) or None"""
+    e, p, out, fmt, top = len(w), 0, [], None, 0x200
+    while True:
+        while p < e and w[p] == 0: p += 1
+        if p >= e: return None
+        if w[p] != 0x01000404: return None
+        if not any(w[p + 1:]): return (fmt, out) if out else None      # the exporter's last STCYCL 4/4
+        if e - p < 17 or w[p + 1] != (0x6C020000 | top): return None
+        n = (w[p + 11] >> 16) & 0xFF
+        if not 3 <= n <= VMAX or w[p + 2:p + 6] != (n, 0, 0, n * 208) or w[p + 6:p + 10] != (0x8000 | n,) + TAG1: return None
+        if w[p + 10] != 0x01000103 or w[p + 11] != (0x78000000 | n << 16 | (top + 2)): return None
+        c = p + 12 + 3 * n
+        if c >= e: return None
+        k = w[c]
+        if k == (0x7E004000 | n << 16 | (top + 3)): f, cw = COL_USN, n
+        elif k == (0x78000000 | n << 16 | (top + 3)): f, cw = SHAPE_L, 3 * n
+        elif k == (0x79000000 | n << 16 | (top + 3)): f, cw = SHAPE_L | N16, (3 * n + 1) // 2
+        else: return None
+        u = c + 1 + cw
+        if u >= e: return None
+        if w[u] == (0x75000000 | n << 16 | (top + 4)): f |= UV16; uw = n
+        elif w[u] == (0x74000000 | n << 16 | (top + 4)): uw = 2 * n
+        else: return None
+        p = u + 1 + uw
+        if p >= e or w[p] != 0x17000000 or (fmt is not None and f != fmt): return None
+        p += 1; fmt = f; top ^= 0x200
+        out.append((n, c - 3 * n, c + 1, u + 1))
+
+def box(P):
+    lo = [min(p[j] for p in P) for j in range(3)]; hi = [max(p[j] for p in P) for j in range(3)]
+    return [(lo[j] + hi[j]) * 0.5 for j in range(3)], sum(hi[j] - lo[j] for j in range(3))
+def dist(P, c): return math.sqrt(max((p[0] - c[0]) ** 2 + (p[1] - c[1]) ** 2 + (p[2] - c[2]) ** 2 for p in P))
+
+GROUP = int(os.environ.get('NM1_GROUP', VMAX))         # (tests: 0 = one strip per batch)
+BATCH, SEEN = 4.0, 0.25                                # groups: a batch's fixed cost in vertices; 1 / the radius always drawn
+def groups(strips, fmt, radius):
+    """strips -> batches: consecutive strips together, at most VMAX vertices.  Position / colour lists only: their
+    handlers take the strip starts (dc_vu1.c sd_ms); a lit strip (shape L) is a batch of its own.  The packet is one
+    material, format, program and draw order, and the strips stay in it.  The runtime drops a batch when each of its
+    strips is under a pixel on the screen, so tiny strips are kept apart from large ones where that is worth a batch:
+    the cut with the least BATCH + vertices * (share of the view distances at which the largest strip is drawn), that
+    share min(1, SEEN * radius) (SEEN: the share of Dragon Road's strips under a pixel in play, 18 %)"""
+    if fmt & SHAPE_L or not GROUP: return [[s] for s in strips]
+    best, cut = [0.0], [0]
+    for i in range(1, len(strips) + 1):
+        n, big, b, c = 0, 0.0, math.inf, 0
+        for j in range(i - 1, -1, -1):
+            n += strips[j][0]
+            if n > GROUP: break
+            big = max(big, radius[j]); x = best[j] + BATCH + n * min(1.0, SEEN * big)
+            if x < b: b, c = x, j
+        best.append(b); cut.append(c)
+    out, i = [], len(strips)
+    while i: out.append(strips[cut[i]:i]); i = cut[i]
+    return out[::-1]
+
+def packet(data):
+    """VIF1 mesh packet -> NM1 packet (bytes), None = not one"""
+    w = struct.unpack('<%dI' % (len(data) // 4), data)
+    r = parse(w)
+    if r is None: return None
+    fmt, strips = r
+    pos = lambda s: [struct.unpack_from('<3f', data, 4 * (s[1] + 3 * i)) for i in range(s[0])]
+    if not all(math.isfinite(x) for s in strips for p in pos(s) for x in p): return None
+    gs = groups(strips, fmt, [dist(p, box(p)[0]) for p in map(pos, strips)])
+    if len(gs) > 0xFFFF: return None
+    P = [[pos(s) for s in g] for g in gs]; Q = [[p for s in g for p in s] for g in P]
+    # the grid holds the boxes' centres; one step is coarse enough for the radii as well (<= half a box's side sum)
+    C = [box(q) for q in Q]
+    lo = [min(c[j] for c, _ in C) for j in range(3)]
+    ext = max(max(c[j] for c, _ in C) - lo[j] for j in range(3)); rmax = max(s for _, s in C)
+    org = [f32(x) for x in lo]
+    step = f32(max(max(ext, rmax) / 65535.0 * 1.0002, 1.0e-20))
+    mag = max([ext] + [abs(x) + ext for x in org])         # the largest coordinate a decoded centre can have
+    slop = mag * 2.0 ** -18                                # the decode's rounding in either FP mode
+    out = [struct.pack('<4I4f', MAGIC, 0, len(gs) | fmt << 16, sum(s[0] for s in strips), *org, step)]
+    for g, ps, q, (c, _) in zip(gs, P, Q, C):
+        qc = [min(max(int((c[j] - org[j]) / step + 0.5), 0), 65535) for j in range(3)]
+        r = int((dist(q, [org[j] + qc[j] * step for j in range(3)]) * 1.0001 + slop) / step) + 2
+        rs = r if len(g) == 1 else min(r, int((max(dist(p, box(p)[0]) for p in ps) * 1.0001 + slop) / step) + 2)
+        if r >= 65000: raise ValueError('nm1: sphere radius off the grid')
+        n = starts = 0
+        for s in g: starts |= (1 << n) if n else 0; n += s[0]
+        out.append(struct.pack('<I6H', n << 26 | starts, *qc, r, rs, 0))
+    for g in gs:
+        out += [data[4 * s[1]:4 * (s[2] - 1)] for s in g]
+        out += [data[4 * s[2]:4 * (s[3] - 1)] for s in g]
+        out += [data[4 * s[3]:4 * (s[3] + s[0] * (1 if fmt & UV16 else 2))] for s in g]
+    b = bytearray(b''.join(out)); b += bytes(-len(b) % 16)
+    struct.pack_into('<I', b, 4, len(b) // 4)
+    return bytes(b)
+
+def chunks(b):
+    ch, p = [], 0
+    while True:
+        tag, n = b[p:p + 4], struct.unpack_from('<I', b, p + 4)[0]
+        ch.append((tag, p, n))
+        if tag == b'NEND': return ch
+        p += 8 + n
+
+def convert(b, name=''):
+    """.sno -> .sno with NM1 mesh packets; None = nothing to convert"""
+    if b[:4] != b'NSIF': return None
+    ch = {t: (p, n) for t, p, n in chunks(b)}
+    u = lambda o: struct.unpack_from('<I', b, o)[0]
+    op, on = ch[b'NSOB']; np_, nn = ch[b'NOF0']
+    obj = u(op + 8) + B
+    nvtx, pvtx = u(obj + 24), u(obj + 28)
+    rep = []                                              # (file offset, old bytes, new packet, vertex list)
+    for i in range(nvtx):
+        vl = u(pvtx + B + 8 * i + 4) + B
+        qwc, pk = u(vl + 4), u(vl + 8) + B
+        r = packet(b[pk:pk + 16 * qwc])
+        if r is None: continue
+        if len(r) >= 16 * qwc or pk < op + 8 or pk + 16 * qwc > op + 8 + on or pk & 15: raise ValueError('nm1: %s: packet %d' % (name, i))
+        rep.append((pk, 16 * qwc, r, vl))
+    if not rep: return None
+    rep.sort()
+    cuts = []                                             # (end of the old packet, bytes removed up to it)
+    tot = 0
+    for pk, sz, r, vl in rep: tot += sz - len(r); cuts.append((pk + sz, tot))
+    ends = [c[0] for c in cuts]
+    from bisect import bisect_right
+    def new(o):                                           # file offset -> its new file offset
+        k = bisect_right(ends, o); d = cuts[k - 1][1] if k else 0
+        if k < len(rep) and rep[k][0] < o: raise ValueError('nm1: %s: pointer into a mesh packet' % name)
+        return o - d
+    s = bytearray(b)
+    for pk, sz, r, vl in rep: struct.pack_into('<I', s, vl + 4, len(r) // 16)
+    cnt = u(np_ + 8); ofs = struct.unpack_from('<%dI' % cnt, b, np_ + 16)
+    for k, o in enumerate(ofs):
+        t = u(o + B)
+        struct.pack_into('<I', s, o + B, new(t + B) - B)
+        struct.pack_into('<I', s, np_ + 16 + 4 * k, new(o + B) - B)
+    struct.pack_into('<I', s, op + 4, on - tot)
+    if op + 8 - B not in ofs: struct.pack_into('<I', s, op + 8, new(obj) - B)
+    h = u(16), u(20)                                      # NSIF header: NOF0 relative to the base, NOF0 in the file
+    if h != (np_ - B, np_): raise ValueError('nm1: %s: header' % name)
+    struct.pack_into('<II', s, 16, np_ - B - tot, np_ - tot)
+    out, p = [], 0
+    for pk, sz, r, vl in rep: out += [s[p:pk], r]; p = pk + sz
+    return b''.join(bytes(x) for x in out + [s[p:]])
+
+CONVERTERS = {'.sno': ('sno-nm1-v3', convert)}
