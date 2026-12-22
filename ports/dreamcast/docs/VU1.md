@@ -1966,6 +1966,12 @@ dc_nnmesh.c, draw-leaf wraps, 70 KiB of tables, signature, eviction, free hooks)
 - Measured there (ns per vertex, without -> with; relative CPU only): dr 1466 -> 1093, dr_bf 1682 -> 1325, corpus 1628 ->
   1191, corpus_close_bf 1968 -> 1552, corpus_nc 2202 -> 1845, dr_nc 1668 -> 1230. With the full area and nothing rejected
   the test costs 16-31 ns per vertex (1-2 %).
+- In game (Flycast, dragon_road_a1.pad, PROF=1; base = cc29e8dd's vertex path, run pvr1d): batches per native packet
+  18.7 -> 6.6; prelit batches per skinned batch (the same characters every update) 9.35 -> 4.56; 114.6 -> 107.6 ms per
+  update over the 30 s run. PVR vertices per frame 12,938 -> 13,839 (+7 %): the strips no longer dropped one by one (screen
+  size 57,845 -> 12,036 batches, outside the area after the transform 27,699 -> 11,382), none of them visible. Stage blocks:
+  AREA1 681,984 -> 479,232 bytes, AREA2 811,008 -> 542,720 (460 KiB less resident). Still strip by strip: 17,318 of
+  219,330 batches, those with a vertex across the near plane.
 - What the registry measured (flycast): b196p 11.4 ms/frame of parsing and registering in DR, ~1.0 ms/frame since rn1 / rn3
   (parse once per packet, 0 in the steady state); dc_sd_table itself 3.4-4.0 ms/frame, ~1.9 us per batch, stays and
   falls with the batch count only.
