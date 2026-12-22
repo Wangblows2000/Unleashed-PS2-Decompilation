@@ -262,11 +262,15 @@ static void thread_line(const snap_t *s) {
 }
 static uint32_t rep_no;
 static const char *rep_tag = "HANG";            /* "TESTHANG": report requested by a test pad (dc_hw_report_test) */
-extern const char *dc_bench_row(int i) __attribute__((weak));   /* BENCH=1 table (dc_bench.c) */
-extern volatile int dc_bench_final __attribute__((weak));
+#ifdef DC_BENCH
+extern const char *dc_bench_row(int i);   /* BENCH=1 table (dc_bench.c) */
+extern volatile int dc_bench_final;
+#endif
 static int build(const char *const *pre, int npre, uint32_t beat) {
     rn = 0;
-    if (dc_bench_row) for (int i = 0; dc_bench_row(i); i++) line("%s", dc_bench_row(i));   /* stages done stay on screen */
+#ifdef DC_BENCH
+    for (int i = 0; dc_bench_row(i); i++) line("%s", dc_bench_row(i));   /* stages done stay on screen */
+#endif
     for (int i = 0; i < npre; i++) line("%s", pre[i]);
     char b[96];
     b[0] = 0; if (dc_ps2k_hang_hdr) dc_ps2k_hang_hdr(b, sizeof b);
@@ -336,6 +340,7 @@ static void paint(const char *const *pre, int npre, uint32_t beat) {
         dbgio_write_str(b);
     }
 }
+#ifdef DC_BENCH
 /* Black screen with these rows only (BENCH table at the end of the sweep). */
 static void bench_screen(const char *const *l, int n) {
     dc_hw_reported = 1;
@@ -357,6 +362,7 @@ static void bench_table(void) {
         while (timer_ms_gettime64() - t < 5000) ;
     }
 }
+#endif
 void dc_hw_report(const char *const *l, int n) {
     paint(l, n > 8 ? 8 : n, dc_hw_beat);
 }
@@ -405,7 +411,9 @@ void dc_hw_fatal(const char *why, uint32_t addr) {
     if (fb.w < 624 || fb.h < 464) return;
     fb_clear();
     int y = 0;                                  /* BENCH=1: table rows on top (at most 16, dc_bench.c) */
-    if (dc_bench_row) for (; y < ROWS - 11 && dc_bench_row(y); y++) fb_text(y, dc_bench_row(y));
+#ifdef DC_BENCH
+    for (; y < ROWS - 11 && dc_bench_row(y); y++) fb_text(y, dc_bench_row(y));
+#endif
     for (int i = 0; i < 3; i++) fb_text(y + i, head[i]);
     if (dc_hud_text) fb_text(y + 3, dc_hud_text());
     if (!dc_dbgio_tail) return;
@@ -449,7 +457,9 @@ static void *watch(void *arg) {
     int still = 0;
     for (;;) {
         thd_sleep(1000);
-        if (&dc_bench_final && dc_bench_final) bench_table();
+#ifdef DC_BENCH
+        if (dc_bench_final) bench_table();
+#endif
         if (dc_hw_report_test) { uint32_t k = dc_hw_report_test; dc_hw_report_test = 0; if (k == 1) report_test(); else fatal_test(k); }
         uint32_t b = dc_hw_beat;
         { static uint32_t tick; DC_CRUMB(CR_TICK, ++tick, b); }
