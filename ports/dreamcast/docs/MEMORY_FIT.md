@@ -407,7 +407,8 @@ mode 0 too) tells `dc_cold.c` so (`fk_in` 0), or L2 would take the only VRAM cop
 read noted over it) the copy is a spare one again (`fk_in` 1): nobody needs it, and it must not outrank code pages.
 Tried and left out: queueing small-delta pages too when VRAM lacks their base. With the raw tier short of VRAM they stay in their frames; in
 one of three ch.pad runs night 0x3C then dropped and re-read ~260 clean file pages/s for 8 s (27 updates in a row of ~280 ms, 131.1 ms per
-update; same base without it 119.6), and the VRAM code cache kept 9-13 victim slots in all three (control 21-23).
+update; same base without it 119.6). The small VRAM code cache of those runs (9-13 victim slots, control 21-23) is not its doing: a run without
+it fell from 36 to 9 slots too, when texture memory took about 25 scattered idle slots instead of one run of 10.
 `rt_last` (end of `zr_squeeze`): one refused page, whatever its record / queue / AD, to a raw slot made from an L2 victim slot
 (`dc_cold_l2_yield`: a copy of disc data) or free VRAM. No disc, no other thread. The pool is exhausted only when VRAM is too.
 Before this a queued page depended on the anon thread's disc read, which a squeeze skips and which needs three free frames itself.

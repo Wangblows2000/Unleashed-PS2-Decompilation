@@ -418,7 +418,10 @@ lines' emulator drive from 5 s after the start, counted differently from the tab
 | Dragon Road (no control on this base) | 1,594 | 6 / 1,593 | 349 | 108.8 |
 | ch.pad 0x3C control / fixed | 7,919 / 6,437 | 22 / 9,019, 13 / 6,411 | 1,280 / 1,221 | 119.6 / 114.2 |
 | ch.pad 0x06 control / fixed | 6,190 / 5,247 | 13 / 5,662, 11 / 4,834 | 876 / 1,181 | 123.1 / 121.6 |
+| ch.pad 0x3C, spare flag set at the first store (as10) | 7,555 | 24 / 9,309 | 1,068 | 121.1 |
+| ch.pad 0x06, the same build | 5,155 | 11 / 4,793 | 1,264 | 121.1 |
 
 The differences are within the spread of runs; the worst updates are code page-ins (1.0-1.1 s of them).
+as10 was slower on 0x3C than the build before it (one run each): its VRAM code cache fell from 36 to 9 slots, by code this change does not touch.
 Tried and backed out, no gain: texture pressure taking pages known to return last, and 82 more functions in the warm tier (ch.pad 117.6
 and 125.4 ms per update, worst 1,118 and 1,134).
