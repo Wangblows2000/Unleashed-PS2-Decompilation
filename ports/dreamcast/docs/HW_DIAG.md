@@ -46,12 +46,14 @@ The program stopped for good: CPU fault, KOS panic, assert, abort or a fatal por
 
 | row | meaning |
 |---|---|
-| `FATAL reason addr` | `CPU fault`; `abort from` + caller; a memory fault reason + address; `no loader to return to` = a port trap or exit, named in the console text below |
-| `ev.. pc.. pr.. tea..` | exceptions only: KOS code and event (last 4 digits), registers, fault address (TLB and address errors only) |
+| `FATAL reason addr` | `CPU fault`; `unhandled exception` or `double fault` + EXPEVT; `abort from` + caller; a memory fault reason + address; `no loader to return to` = a port trap or exit, named in the console text below |
+| `ev.. pc.. pr.. tea..` | exceptions only: KOS code and event (last 4 digits: 0040/0060 TLB miss, 00e0/0100 address error read/write, 0180 illegal instruction, 01a0 the same in a delay slot), registers, fault address (TLB and address errors only) |
 | `thread.. beat..` | running thread, frames shown (hex) |
 | perf line | last values |
 | rest | last console text (a fault's register dump, the panic, assert or trap message) |
 
 No screen at all during a freeze means a lock-up with interrupts masked (no fault was raised) or dead video: say so, and whether the perf line is visible.
+
+Test: `tests/input/game/fatal_{fault,trap,slot,abort}.pad` poke `dc_hw_report_test` 2..5 at the title; the run itself ends as a fault, the check is the PNG.
 
 Addresses: type the rows into a text file and run `tools/hang_symbolize.py` with the `build/unleashed.elf` of this disc.

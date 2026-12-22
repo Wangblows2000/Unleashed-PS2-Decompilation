@@ -347,20 +347,23 @@ static char *put_x(char *p, const char *e, uint32_t v) {
 /* The system is about to stop for good (CPU fault, KOS panic, assert, abort, fatal port trap): paint why. Any context,
  * exceptions included: no printf, heap, lock or scheduler. Leaves interrupts masked (no later flip replaces the text);
  * the caller stops. A fault calls it twice, before and after its register dump: the first reason and registers stay.
+ * why = 0: repaint with the console text so far and keep that picture (later calls return: KOS's abort text and the
+ * thread stack list would push the dump off the screen).
  * Rows: reason, registers (exceptions only), thread, perf line, then the last console text (it names the trap). */
 void dc_hw_fatal(const char *why, uint32_t addr) {
-    static int calls;
+    static int calls, keep;
     static char head[3][COLS + 8];
     irq_disable();
-    if (++calls > 4) return;                    /* painting itself faults: no endless repaint */
+    if (keep || ++calls > 4) return;            /* > 4: painting itself faults, no endless repaint */
+    keep = !why;
     if (calls == 1) {
         char *p = head[0], *e = p + COLS;
-        p = put_s(p, e, "FATAL "); p = put_s(p, e, why);
+        p = put_s(p, e, "FATAL "); p = put_s(p, e, why ? why : "?");
         if (addr) { p = put_s(p, e, " "); put_x(p, e, addr); }
         if (irq_inside_int()) {                 /* KOS: code << 16 | event; the context it saved */
             const irq_context_t *c = irq_get_context();
             p = head[1]; e = p + COLS;
-            p = put_s(p, e, "ev "); p = put_x(p, e, (uint32_t)irq_inside_int());
+            p = put_s(p, e, "ev "); p = put_x(p, e, (uint32_t)arch_irq_inside_int());   /* irq_inside_int() is a bool */
             p = put_s(p, e, " pc "); p = put_x(p, e, c->pc); p = put_s(p, e, " pr "); p = put_x(p, e, c->pr);
             p = put_s(p, e, " tea "); put_x(p, e, *(volatile uint32_t *)0xFF00000Cu);
         }
@@ -390,6 +393,16 @@ void dc_hw_fatal(const char *why, uint32_t addr) {
     for (int i = 0; i < TN; i++) fb_text(T0 + i, rl[(r + 1 + i) % TN]);
 }
 
+/* Test hook, values 2..5 (tests/input/game/fatal_*.pad): really stop the way a fatal error would, to see the FATAL screen.
+ * 2 address error (dc_fault_hook), 3 port trap (null virtual slot), 4 slot illegal instruction (no handler of ours before
+ * EXC_UNHANDLED_EXC), 5 abort. */
+static void fatal_test(uint32_t k) {
+    extern void dc_mw_null_slot(const void *, const void *, int, const char *) __attribute__((weak));
+    if (k == 2) *(volatile uint32_t *)0x8C010001u = 0;
+    if (k == 3 && dc_mw_null_slot) dc_mw_null_slot(0, 0, 0, "test");
+    if (k == 4) __asm__ volatile(".word 0xa000\n\t.word 0xa000\n\tnop\n\tnop" : : : "memory");   /* bra in bra's slot */
+    if (k == 5) arch_abort();
+}
 /* Test hook (pads poke it: tests/input/game/hang_report.pad): 1 = paint a "TESTHANG" report now and keep the CPU for
  * 5 s (this thread is above every game thread, so no further frame replaces the painted one while the PNG is taken). */
 volatile uint32_t dc_hw_report_test;
@@ -409,7 +422,7 @@ static void *watch(void *arg) {
     int still = 0;
     for (;;) {
         thd_sleep(1000);
-        if (dc_hw_report_test) { dc_hw_report_test = 0; report_test(); }
+        if (dc_hw_report_test) { uint32_t k = dc_hw_report_test; dc_hw_report_test = 0; if (k == 1) report_test(); else fatal_test(k); }
         uint32_t b = dc_hw_beat;
         { static uint32_t tick; DC_CRUMB(CR_TICK, ++tick, b); }
         if (b != last) {
