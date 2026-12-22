@@ -130,11 +130,12 @@ static void l2_note(uint32_t pg) {           /* a page-in of pg (fills are seria
     if (l2_last[pg]) { uint32_t d = (uint16_t)(c - l2_last[pg]); l2_per[pg] = (uint16_t)(d ? d : 0xFFFFu); }
     l2_last[pg] = (uint16_t)c ? (uint16_t)c : 1u;
 }
+static uint8_t fk_gen[FK_N], fk_now;         /* stage / scene load (warm_load) a file page was last filed or asked for in */
 static uint32_t warm_pg, warm_n, vu_pg, vu_n;   /* .cold pages of the warm tier and of the gameplay VU1 microcode (warm_load) */
-static uint32_t l2_due(uint32_t pg) {        /* page-ins until pg's expected next page-in; ~0 = unknown or overdue (a warm page:
-                                              * late, but before any page nothing is known about) */
+static uint32_t l2_due(uint32_t pg) {        /* page-ins until pg's expected next page-in; ~0 = unknown or overdue (a warm page
+                                              * or a file page dropped since this load: late, but before any other page nothing is known about) */
     uint32_t per = l2_per[pg], age = (uint16_t)(l2_fc - l2_last[pg]);   /* 16 bits: ~30 min of page-ins at night rates */
-    if (!per || per == 0xFFFFu || age > per + per / 2 + 8) return pg - warm_pg < warm_n || pg - vu_pg < vu_n ? 0x7FFFu : ~0u;
+    if (!per || per == 0xFFFFu || age > per + per / 2 + 8) return pg - warm_pg < warm_n || pg - vu_pg < vu_n || (pg >= FK_BASE && fk_gen[pg - FK_BASE] == fk_now) ? 0x7FFFu : ~0u;
     return per > age ? per - age : 0;
 }
 /* Stage play page-ins per page, every source (pinning copies, L2 head and victim hits, disc), since "cold: play start":
@@ -409,7 +410,7 @@ int dc_cold_file_get(uint32_t sa, uint32_t eo, void *dst) {
     if (!l2s[0] || !sa) return -1;
     int old = irq_disable();
     uint32_t k = fk_find(sa, eo), rc = 1;
-    if (k < FK_N) fk_busy[k]++;
+    if (k < FK_N) { fk_busy[k]++; fk_gen[k] = fk_now; }
     irq_restore(old);
     if (k < FK_N) {
         l2_note(FK_BASE + k);
@@ -429,7 +430,7 @@ void dc_cold_file_put(uint32_t sa, uint32_t eo, const void *src) {
         k = c; fkey[k].sa = sa; fkey[k].eo = eo; l2_last[FK_BASE + k] = l2_per[FK_BASE + k] = 0;
     }
     if (k == FK_N || fk_busy[k]) { irq_restore(old); return; }   /* busy: the interrupted thread is copying this page */
-    fk_busy[k]++;
+    fk_busy[k]++; fk_gen[k] = fk_now;
     irq_restore(old);
     if (l2_file(FK_BASE + k, src)) fk_puts++; else fk_ref++;
     old = irq_disable(); fk_busy[k]--; irq_restore(old);
@@ -858,6 +859,7 @@ static int warm_touch(uint32_t pg) {                          /* 1 = read from t
     return pageins != n;
 }
 static void warm_load(int stage) {
+    fk_now++;                                                 /* the file pages of the last stage are ordinary slots now */
     if (!__cold_tier_warm || !__cold_tier_rare) return;
     unsigned n = 0;
     uint64_t t0 = timer_ms_gettime64();
