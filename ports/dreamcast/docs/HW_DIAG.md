@@ -58,3 +58,18 @@ No screen at all during a freeze means a lock-up with interrupts masked (no faul
 Test: `tests/input/game/fatal_{fault,trap,unhandled,abort}.pad` poke `dc_hw_report_test` 2..5 at the title; the run itself ends as a fault, the check is the PNG.
 
 Addresses: type the rows into a text file and run `tools/hang_symbolize.py` with the `build/unleashed.elf` of this disc.
+
+## Bench disc (`make BENCH=1`)
+
+Boot it and leave the controller alone: it drives itself through act 1 of the 7 areas by day, then by night (14 stages, 30 s run
+each), then shows the table and stops. Photograph it. About 20 minutes if loads stay near a minute.
+
+| column | meaning |
+|---|---|
+| load s | stage request to in-stage |
+| avg p90 wst | ms per game update over the 30 s run, frame skip off |
+| P D A C | ms per second waiting, as on the perf line |
+| skip | frame skip the measured updates really ran with: must read `off` (every update drawn); `auto` / N / `mix` = numbers not comparable |
+
+Stage names: area + d (day) / n (night). A hang or FAULT mid-sweep shows the finished rows above the HANG / FATAL screen: photograph
+it; a reboot starts again from the first stage.
