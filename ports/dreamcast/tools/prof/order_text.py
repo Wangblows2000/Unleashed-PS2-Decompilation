@@ -14,6 +14,7 @@ current order file. Regenerate after a merge that changes many hot functions.
 """
 import argparse, collections, os, re, struct, subprocess, sys, tempfile
 import bisect
+COVER = float(os.environ.get('COVER', 0.99))
 HERE = os.path.dirname(os.path.abspath(__file__)); PORT = os.path.join(HERE, '../..')
 
 
@@ -66,8 +67,17 @@ def main():
         z, n, st = max(at[s], key=lambda t: (t[0], bool(re.match(r'func_|__wrap_', t[1])), t[1]))
         g = 2 if s >= blo else 1 if gb <= s < ge else 0
         name = {0: '', 1: '', 2: 'bss:'}[g] + (st + '.o:' if st and g != 1 else '') + n
-        units.append((s, z, name, g))
+        if g != 2 or z >= 32: units.append((s, z, name, g))      # small .bss variables stay packed with their object's others
     units.sort(key=lambda u: (u[3], -ex[u[0]] / u[1]))
+    # every placed item costs ~16 bytes of alignment: only those behind COVER of their group's references
+    keep = []
+    for k in (0, 1, 2):
+        us = sorted((u for u in units if u[3] == k), key=lambda u: -ex[u[0]]); tot = sum(ex[u[0]] for u in us); c = 0
+        for u in us:
+            if c >= tot * COVER: break
+            c += ex[u[0]]; keep.append(u)
+    keep = {u[0] for u in keep}
+    units = [u for u in units if u[0] in keep]
     if a.check and os.path.exists(a.o):
         rank = {l.strip(): i for i, l in enumerate(open(a.o)) if l.strip() and l[0] != '#'}
         units.sort(key=lambda u: (u[3], rank.get(u[2], 1 << 30)))
