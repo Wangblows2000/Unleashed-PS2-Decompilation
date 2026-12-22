@@ -583,7 +583,11 @@ $(ST)/ramplan: $(ST)/extract $(ST)/t4plan $(ST)/buttons $(ST)/vmutext $(BTN)/afs
 # (plugin PACK); the AFS leaf keeps a stub and DCZ2 SKIP segments the reader never writes (docs/AICA.md "SE bank pack").
 $(ST)/afs: $(ST)/extract $(ST)/t4plan $(ST)/buttons $(ST)/vmutext $(ST)/aica $(ST)/ramplan $(BTN)/afs_plugin.py $(VMT)/afs_plugin.py $(A)/tools/build_dc_afs.py $(PVRTEX_DEPS) src/aica/tools/afs_plugin_aica.py | $(A)/manifest.csv
 	@mkdir -p $(DISC)
-	PVRTEX_OUT=$(PVRTEX_OUT) $(PY) $(A)/tools/build_dc_afs.py $(A) $(DISC)/ONEPS2.AFS $(AFS_FLAGS) $(AFS_PLUGINS) && touch $@
+	PVRTEX_OUT=$(PVRTEX_OUT) $(PY) $(A)/tools/build_dc_afs.py $(A) $(DISC)/ONEPS2.AFS $(AFS_FLAGS) $(AFS_PLUGINS) --tags $@ && touch $@
+# The stamp holds the converter tags the AFS was built with; AFS_TAGCHECK fails when they differ from the tree's (a seeded or
+# copied build dir: 2026-12-21 a release GDI shipped an AFS from before the UI class fix fd761aa1, options labels and VMU
+# text at 1/8). With --rm it also deletes the stamp, so the next make rebuilds the AFS (dist does that by itself).
+AFS_TAGCHECK = PVRTEX_OUT=$(PVRTEX_OUT) $(PY) $(A)/tools/build_dc_afs.py $(A) $(DISC)/ONEPS2.AFS $(AFS_FLAGS) $(AFS_PLUGINS) --check-tags $(ST)/afs
 # AICA build-time audio conversion (no runtime decode): SE banks -> converted/aica/se (packed into ONEPS2.AFS by
 # the plugin above); every PS2ROOT/ADX ADX/AIX -> AST1 at the 32 kHz music policy, written to the disc tree at the
 # original path and name (played by the ADXT/AIXP shim; replaces convert_audio.py's ADX re-encode: the original
@@ -650,6 +654,7 @@ $(ST)/ovl: $(TARGET) $(OVL)/stamp src/platform/dc_overlay.h src/platform/dc_over
 	@mkdir -p $(ST)
 	$(VPY) tools/overlays.py image --out $(OVL) --elf $(TARGET) --disc $(DISC) && touch $@
 build/gdi/disc.gdi: $(TARGET) build/coldlz $(ASSET_DEPS) $(ST)/ovl tools/make_gdi.py tools/validate_gdi.py
+	$(AFS_TAGCHECK) --rm
 	python3 tools/make_gdi.py $(TARGET) $(DISC) build/gdi $(GDI_EXCL)
 	python3 tools/validate_gdi.py build/gdi $(DISC) $(GDI_EXCL)
 	@touch $@
@@ -684,13 +689,16 @@ input-padtest:
 # next dev build re-keys the TRACE-dependent mips2c objects (object-store hits once both sets were built).
 DIST_VARS = TRACE=0 MOVIES=1 DIAG=0 WATCH= DBGRING= SQCHECK= WDDUMP= PAD= FPUDETECT= DEVHEAP= ADXFTRACE= VU1PROF= HEAPLOG= GSDISP= PROF=0 NOSTATS=1
 dist:
+	-$(AFS_TAGCHECK) --rm
 	$(MAKE) $(DIST_VARS) $(TARGET) assets $(ST)/ovl
+	$(AFS_TAGCHECK)
 	python3 tools/make_gdi.py $(TARGET) $(DISC) build/dist --layout end
 	python3 -I assets/tools/disc_budget.py $(DISC) --boot build/dist/1ST_READ.BIN
 	python3 tools/validate_gdi.py build/dist $(DISC) --full --cap 1073741824
 .PHONY: assets gdi run dist test_vu0
 # CD-R self-boot DiscJuggler image of the same content as the GDI (tools/make_cdi.py; cdi4dc at $CDI4DC). Output build/unleashed.cdi.
 cdi: $(TARGET) assets $(ST)/ovl tools/make_cdi.py
+	$(AFS_TAGCHECK) --rm
 	tools/memguard.sh 1500 python3 tools/make_cdi.py $(TARGET) $(DISC) build/unleashed.cdi $(GDI_EXCL)
 .PHONY: cdi
 # Release CDI (easybuild): the dist profile with dummy movies (the final CDI's content: 58 dummy M1V, real movies do not fit 700 MB). Output build/unleashed.cdi.
