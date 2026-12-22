@@ -113,8 +113,9 @@ static uint32_t vu_fser;
 #include "pvrtex.h"
 #include "../dma/dc_dma.h"
 
-#define UPL_MAX 512   /* live GS uploads (textures + CLUTs in GS memory); a full table leaves new uploads unidentified
-                       (their textures undrawn): stress stg174 / stg031 after stg061 needed > 192 */
+#define UPL_MAX 288   /* GS uploads (textures + CLUTs in GS memory), live or asleep (gs_pvr_set.h; those give way); a table full of
+                       live ones leaves new uploads unidentified (their textures undrawn): stress stg174 / stg031 after
+                       stg061 needed > 192 */
 #define VIEW_MAX 384
 #define REPORT_FRAMES 120
 #define TGT_MAX 8
@@ -266,7 +267,7 @@ static uint32_t frame_prims;
  * with the upload like GS memory (parked for a re-upload of the same record, see park). vk: record of vram in r0[],
  * vfp: fingerprint of its data, vstamp: newest frame that may still read vram (from before a park). */
 typedef struct {
-    uint32_t bytes; uint32_t dbp, seq; uint16_t rrw, rrh; uint8_t psm, used, done, nr, inl, vk;
+    uint32_t bytes; uint32_t dbp, seq; uint16_t rrw, rrh; uint8_t psm, rsv, done, nr, inl, vk;
     uint16_t cn;                             /* cdat: entries (bits 0-8), index in r0 of the record copied (12-15) */
     uint64_t id;
     const pvtx_rec_t *r0; const uint8_t *rdata;
@@ -329,7 +330,8 @@ typedef struct {
     uint16_t vidx;                           /* table index (order of the chains and of every scan's ties); the entry's
                                               * place in views[] is only storage */
     uint8_t ghost;                           /* kept across a replaced upload (see park): 1 with the parked VRAM,
-                                              * 2 attached to the upload that took it, not a view yet (no index) */
+                                              * 2 attached to the upload that took it, not a view yet (no index),
+                                              * 3 chained on an upload asleep (gs_pvr_set.h) */
     uint32_t cseq;
     pvr_ptr_t vram; const dc_tex *dt; uint32_t blocks;
     float dus, dvs;                          /* DT binding with a UV map (dc_gs_pvr_bind_dt_uv): DC texture units per
@@ -343,33 +345,35 @@ static view_t views[VIEW_MAX];
 static int nviews;   /* indices handed out (vidx < nviews) */
 static int npv;      /* places of views[] handed out */
 /* Table census (GS-PVR line "tables"): live / peak uploads, upl_hi, live / peak views (upl >= 0 or DT bound) and
- * native-leaf record pairs, the measured sizes for UPL_MAX / VIEW_MAX / RC_MAX */
+ * native-leaf record copies, the measured sizes for UPL_MAX / VIEW_MAX / RC_MAX */
 static uint16_t upl_live, upl_peak, upl_hi_peak, view_live, view_peak, rc_live, rc_peak;
 static uint32_t rc_ovf, us_repl;   /* us_repl: IMAGE uploads that replaced overlapped ones in us[] in place (xfer_start) */
-/* rcp: the record copies of native-leaf uploads (upl[].r0 of an inl upload, at most 2 records), out of the upload
- * table (2 x 32 B in each of UPL_MAX entries, most never native leaves): first free pair by bit mask; more live
- * native-leaf uploads than RC_MAX take a malloc'd pair (rc ovf). g67 peaks: Dragon Road 76, night 94 (64: 2,676 / 13,226
- * malloc'd pairs) */
-#define RC_MAX 96
-static pvtx_rec_t rcp[RC_MAX][2];
+/* rcp: the record copies of native-leaf uploads (upl[].r0 of an inl upload: 1 record, or 2 in an even place and the next), out
+ * of the upload table: first free place by bit mask; more uploads, live or asleep (gs_pvr_set.h), than RC_MAX take a malloc'd
+ * copy (rc ovf). */
+#define RC_MAX 256
+static pvtx_rec_t rcp[RC_MAX];
 static uint32_t rcu[RC_MAX / 32];
-/* rcx: where the pair's upload came from (inl_attach): the transfer's source address, its asset's stub (address,
+/* rcx: where the copy's upload came from (inl_attach): the transfer's source address, its asset's stub (address,
  * check, blk, span), the record range [i, j) and the block's record count; ok 0: unknown (see inl_fast) */
 static struct { uintptr_t src, stub; uint32_t check, span; int32_t blk; uint8_t i, j, nrec, ok; } rcx[RC_MAX];
-static inline int rc_idx(const pvtx_rec_t *r) { return r >= rcp[0] && r < rcp[RC_MAX] ? (int)((r - rcp[0]) / 2) : -1; }
-static pvtx_rec_t *rc_get(void) {
+static inline int rc_idx(const pvtx_rec_t *r) { return r >= rcp && r < rcp + RC_MAX ? (int)(r - rcp) : -1; }
+static pvtx_rec_t *rc_get(int n) {
     pvtx_rec_t *r = NULL;
-    for (unsigned w = 0; w < RC_MAX / 32; w++)
-        if (~rcu[w]) { unsigned b = __builtin_ctz(~rcu[w]); rcu[w] |= 1u << b; r = rcp[w * 32 + b]; break; }
-    if (!r) { r = malloc(2 * sizeof *r); rc_ovf++; }
+    for (unsigned w = 0; w < RC_MAX / 32; w++) {
+        const uint32_t f = n > 1 ? ~rcu[w] & ~(rcu[w] >> 1) & 0x55555555u : ~rcu[w];
+        if (f) { const unsigned b = __builtin_ctz(f); rcu[w] |= (n > 1 ? 3u : 1u) << b; r = &rcp[w * 32 + b]; break; }
+    }
+    if (!r) { r = malloc(n * sizeof *r); rc_ovf++; }
     if (r && ++rc_live > rc_peak) rc_peak = rc_live;
     if (r && rc_idx(r) >= 0) rcx[rc_idx(r)].ok = 0;
     return r;
 }
-static void rc_put(const pvtx_rec_t *r) {
+static void rc_put(const pvtx_rec_t *r, int n) {
     if (!r) return;
     rc_live--;
-    if (r >= rcp[0] && r < rcp[RC_MAX]) { unsigned k = (unsigned)((r - rcp[0]) / 2); rcu[k / 32] &= ~(1u << (k % 32)); }
+    const int k = rc_idx(r);
+    if (k >= 0) rcu[k / 32] &= ~((n > 1 ? 3u : 1u) << (k % 32));
     else free((void *)r);
 }
 /* Indexes (no O(uploads x views) scans: 384 views x 80 B and 512 uploads x 140 B miss the 16 KiB D-cache on every
@@ -393,6 +397,14 @@ static uint32_t us_gen;
 static uint16_t dbh[256];
 static int nus;
 static uint32_t uu[UPL_MAX / 32];
+/* Upload sets (gs_pvr_set.h): uset: 1 + the set an upload slot belongs to (0: none); uhv: the slot's upl_t holds VRAM or
+ * views (0: a set member whose upl_t needs no look when it leaves or comes back: mip levels, CLUTs); uz: slots asleep: out of
+ * us[] and of every lookup like a released upload, but the slot, its records, CLUT copy and VRAM are kept for its set */
+#define RS_N 96u    /* sets: measured peaks 60 (night), 35 (tutorial) */
+#define RS_T 4u     /* transfers of a set: the game sends 1 or 2; a longer packet goes transfer by transfer */
+static uint8_t uset[UPL_MAX], uhv[UPL_MAX];
+static uint32_t uz[UPL_MAX / 32];
+static inline int upl_live_at(int i) { return (uu[i / 32] >> (i % 32)) & 1; }
 static int us_keep;
 #include "gs_pvr_us.h"
 /* View indices and places. A view's index (vidx) is what the table position was before views could outlive their
@@ -424,7 +436,7 @@ static void vh_link(view_t *v) {
 static void ul_link(view_t *v) {
     uint16_t me = (uint16_t)(v - views) + 1, *p;
     for (p = &upl[v->upl].vhead; *p && views[*p - 1].vidx < v->vidx; p = &views[*p - 1].unext) {}
-    v->unext = *p; *p = me;
+    v->unext = *p; *p = me; uhv[v->upl] = 1;
 }
 static void vh_unlink(view_t *v) {
     uint16_t me = (uint16_t)(v - views) + 1, *p;
@@ -474,7 +486,8 @@ static void view_free(view_t *v) {   /* a view (not a ghost) */
     view_drop_vram(v); view_unindex(v); vfm_put(v->vidx, 1); view_pfree(v);
 }
 static void ghost_kill(view_t *v) {   /* a ghost out of the chains it is in (its park entry's list: the caller) */
-    if (v->ghost == 2) { vh_unlink(v); ul_unlink(v); }   /* a parked ghost (1) is in no chain */
+    if (v->ghost == 2) vh_unlink(v);
+    if (v->ghost >= 2) ul_unlink(v);   /* a parked ghost (1) is in no chain */
     view_pfree(v);
 }
 static void ghost_drop_one(void);
@@ -581,7 +594,7 @@ static void park_del(int j) {   /* the last entry takes index j (in its chain to
 }
 /* Upload census (dev builds, line "GS-PVR UPL"): why a native-leaf texture upload had to load its data into VRAM. A parked
  * copy given back leaves its key and the reason here (direct mapped); the load that wanted it reads them. */
-enum { PF_FULL = 0, PF_AGE, PF_VRAM, PF_N };   /* park_free: table full, not re-uploaded for PARK_TICKS, VRAM needed */
+enum { PF_FULL = 0, PF_AGE, PF_VRAM, PF_N, PF_PARK = -1 };   /* park_free: table full, not re-uploaded for PARK_TICKS, VRAM needed */
 #ifndef DC_NOSTATS
 #define PL_N 128u
 static struct { uint32_t k; uint8_t why; } pl[PL_N];
@@ -644,21 +657,22 @@ static int park_take(const pvtx_rec_t *R, uint32_t fp) {   /* index of the parke
     }
     return b;
 }
+static void rs_age(void);
 static void park_age(void) {   /* once per flip */
     park_tick++;
     for (int j = 0; j < npark; ) if ((uint8_t)(park_tick - park[j].tick) >= PARK_TICKS) park_free(j, PF_AGE); else j++;
+    rs_age();
 }
 
-static void upl_release(int i) {
-    bs_epoch++;
-    upl_t *U = &upl[i];
-    uint32_t stamp = U->vstamp;
-    const pvtx_rec_t *R = U->inl && U->vram ? &U->r0[U->vk] : NULL;   /* parked below */
+/* The views of an upload that leaves GS memory: freed, except the ones that become its record's ghosts (at most two: the
+ * record's view, the T4 marker), marked `gh`, returned as a chain; *stamp: raised to the newest frame a view was used in */
+static uint16_t upl_ghosts(upl_t *U, uint32_t *stamp, int gh) {
+    const pvtx_rec_t *R = U->inl && U->vram ? &U->r0[U->vk] : NULL;   /* kept with the upload's VRAM */
     view_t *keep[2] = { NULL, NULL };   /* ghosts: the record's view, the T4 marker */
     uint16_t vg = 0;
     while (U->vhead) {   /* its views, ascending index (view_free unlinks the head) */
         view_t *v = &views[U->vhead - 1];
-        if (!v->ghost && v->last_used > stamp) stamp = v->last_used;
+        if (!v->ghost && v->last_used > *stamp) *stamp = v->last_used;
         if (R && !(R->flags & PVTX_FL_BANDS) && !v->px && !v->py && v->psm == R->psm && (v->tw | (v->th << 4)) == R->twth &&
             ((v->state == 1 && v->borrow) || v->state == 4)) {
             view_t **k = &keep[v->state == 4], *o = *k;
@@ -675,19 +689,30 @@ static void upl_release(int i) {
         if (!v) continue;
         if (!v->ghost) { view_live--; vfm_put(v->vidx, 1); }   /* as view_free: no longer a view, its index is free */
         vh_unlink(v);
-        v->ghost = 1; v->upl = -1; v->unext = vg; vg = (uint16_t)(v - views) + 1;
+        v->ghost = (uint8_t)gh; if (gh == 1) v->upl = -1;
+        v->unext = vg; vg = (uint16_t)(v - views) + 1;
     }
+    return vg;
+}
+static void rs_free(unsigned s, int why);
+static void upl_release(int i) {
+    if (uset[i]) rs_free(uset[i] - 1u, PF_PARK);   /* its set can not come back whole */
+    bs_epoch++;
+    upl_t *U = &upl[i];
+    uint32_t stamp = U->vstamp;
+    const uint16_t vg = upl_ghosts(U, &stamp, 1);
     if (U->vram) {   /* GS copy overwritten: park the native copy (same record re-uploaded -> no load) */
         gs_pvr_tex_stats.inl_vram -= U->vbytes;
         if (U->inl) park_put(U, stamp, vg);
         else { vfree(U->vram, U->vbytes, stamp); vram_tex -= U->vbytes; }
     }
     if (U->cdat) { const pvtx_rec_t *C = &U->r0[U->cn >> 12]; cdat_put(U->cdat, U->cn & 0x1FF, C->hhi, C->hlo, U->cfp); }   /* its record */
-    if (U->inl) rc_put(U->r0);
+    if (U->inl) rc_put(U->r0, U->nr);
     us_del(i);
-    memset(U, 0, sizeof *U); ub0[i] = ub1[i] = 0; upl_live--;
+    memset(U, 0, sizeof *U); ub0[i] = ub1[i] = 0; uhv[i] = 0; upl_live--;
     while (upl_hi && !ub1[upl_hi - 1]) upl_hi--;
 }
+#include "gs_pvr_set.h"
 
 /* Evict least-recently-used re-creatable textures whose frames retired until `need` bytes could be allocated.
  * Returns number of bytes released. */
@@ -695,6 +720,7 @@ static uint32_t tex_evict(uint32_t need) {
     uint32_t r = retired(), got = 0;
     zq_reap();
     while (got < need && npark) { int j = park_oldest(); got += park[j].b32 * 32u; park_free(j, PF_VRAM); }   /* unused by any draw */
+    while (got < need) { const uint32_t n = rs_evict(PF_VRAM); if (!n) break; got += n; }                     /* the same: asleep */
     while (got < need) {
         view_t *best = NULL;
         for (int k = 0; k < npv; k++) {
@@ -842,7 +868,7 @@ int gs_pvr_detach_pack(const void *pack) {
     for (int p = 0; p < npk; p++) {
         if (pks[p].base != pack) continue;
         const pvtx_rec_t *r0 = pks[p].rec, *r1 = r0 + pks[p].n;
-        for (int i = 0; i < upl_hi; i++) if (upl[i].used && upl[i].r0 >= r0 && upl[i].r0 < r1) upl_release(i);
+        for (int i = 0; i < upl_hi; i++) if (upl_live_at(i) && upl[i].r0 >= r0 && upl[i].r0 < r1) upl_release(i);
         pks[p] = pks[--npk]; memset(&pks[npk], 0, sizeof pks[npk]);
         dirty = 1;
         return 0;
@@ -1081,11 +1107,13 @@ static uint32_t clut_fpm(const uint8_t *d, uint32_t n, uint32_t idx, const void 
 static void inl_attach(upl_t *U, const pvn_blk_t *B, const uint8_t *ba, uint32_t i, uint32_t j, const void *srca) {
     const pvtx_rec_t *rec = (const pvtx_rec_t *)(B + 1);
     uint64_t t0 = DC_STAT_NS();
-    pvtx_rec_t *rc = rc_get();
-    U->nr = (uint8_t)(!rc ? 0 : j - i > 2 ? 2 : j - i);
+    U->nr = j - i > 2 ? 2 : (uint8_t)(j - i);
+    pvtx_rec_t *rc = rc_get(U->nr);
+    if (!rc) U->nr = 0;
     if (rc) memcpy(rc, &rec[i], U->nr * sizeof *rec); else TS.inl_fail++;
     U->r0 = rc; U->rdata = NULL; U->inl = 1; U->done = 1;
     U->id = ((uint64_t)rec[i].hhi << 32) | rec[i].hlo;
+    CM(cm_id(U->dbp, U->id));
     for (uint32_t k = 0; k < U->nr; k++) {
         const pvtx_rec_t *R = &U->r0[k];
         const uint8_t *d = ba + R->off;                  /* record data in the leaf */
@@ -1102,6 +1130,7 @@ static void inl_attach(upl_t *U, const pvn_blk_t *B, const uint8_t *ba, uint32_t
         } else if (R->kind == PVTX_TEX && !U->vram) {
             uint32_t fp = rec_fpm(R, d, i + k);
             int j = park_take(R, fp);
+            if (j < 0 && rs_steal(R, fp)) j = park_take(R, fp);   /* asleep in a set (another DBP, another packet) */
             U->vk = (uint8_t)k; U->vfp = fp;
 #ifndef DC_NOSTATS
             uc.swap += j >= 0;
@@ -1147,7 +1176,7 @@ static int inl_same_recs(const upl_t *O, const uint8_t *ba, uint32_t i, uint32_t
 static int inl_same(const upl_t *O, const pvn_blk_t *B, const uint8_t *ba, uint32_t i, uint32_t j) {
     const pvtx_rec_t *rec = (const pvtx_rec_t *)(B + 1);
     const uint32_t nr = j - i > 2 ? 2 : j - i;
-    if (!O->used || !O->inl || !O->done || O->nr != nr || memcmp(O->r0, &rec[i], nr * sizeof *rec)) return 0;
+    if (!O->inl || !O->done || O->nr != nr || memcmp(O->r0, &rec[i], nr * sizeof *rec)) return 0;
     return inl_same_recs(O, ba, i, nr);
 }
 /* the data part: O's records are the transfer's */
@@ -1247,22 +1276,25 @@ static void xfer_start(int kl) {   /* the begin of an IMAGE upload: overlapped u
     const int no = us_overlap_k(kl, dbp, uo);  /* replace same base, free overlapped older uploads */
     const int k0 = kl - no;                  /* they are the run us[k0 .. k0 + no) */
     int slot = upl_free_lo();                /* lowest slot free or freed here, as the scan took it */
-    if (no && (slot < 0 || uo[0] < slot)) slot = uo[0];
     us_keep = 1;                             /* their us_del: one run replace below */
-    for (int k = 0; k < no; k++) upl_release(uo[k]);
+    for (int k = 0; k < no; k++)
+        if (uset[uo[k]]) upl_sleep(uo[k]); else { upl_release(uo[k]); if (slot < 0 || uo[k] < slot) slot = uo[k]; }
     us_keep = 0;
+    if (slot < 0 && upl_hi < UPL_MAX) slot = upl_hi;   /* lowest free slot: all from upl_hi up are free */
+    while (slot < 0 && rs_evict(PF_FULL)) slot = upl_free_lo();
+    if (no && slot < 0) for (int k = 0; k < no; k++) us_del(uo[k]);
+    else
     if (no) {                                /* slot >= 0 here */
         ub0[slot] = (uint16_t)dbp; ub1[slot] = (uint16_t)(n1 < 0xFFFF ? n1 : 0xFFFF);
         us_run_replace(k0, no, uo, slot); us_repl++;
     }
-    if (slot < 0 && upl_hi < UPL_MAX) slot = upl_hi;   /* lowest free slot: all from upl_hi up are free */
     if (dt_any()) DT_EACH(k)               /* DT bindings overwritten by an IMAGE upload */
         if (views[k].tbp0 < n1 && dbp < views[k].tbp0 + views[k].blocks) view_free(&views[k]);
     tgt_invalidate_range(dbp, n1);
     if (slot < 0) { warn_once(4, "upload table full"); return; }
     memset(&upl[slot], 0, sizeof upl[slot]);
     upl[slot].bytes = bytes; upl[slot].dbp = dbp; upl[slot].seq = ++upl_seq;
-    upl[slot].rrw = (uint16_t)xfer.rrw; upl[slot].rrh = (uint16_t)xfer.rrh; upl[slot].psm = (uint8_t)xfer.psm; upl[slot].used = 1;
+    upl[slot].rrw = (uint16_t)xfer.rrw; upl[slot].rrh = (uint16_t)xfer.rrh; upl[slot].psm = (uint8_t)xfer.psm;
     ub0[slot] = (uint16_t)dbp; ub1[slot] = (uint16_t)(n1 < 0xFFFF ? n1 : 0xFFFF);
     if (!no) us_add_at(slot, kl);            /* kl = us_le(dbp): nothing overlapped (gs_pvr_us.h us_overlap_k) */
     dbh[DBH(dbp)] = (uint16_t)(slot + 1);
@@ -1270,6 +1302,7 @@ static void xfer_start(int kl) {   /* the begin of an IMAGE upload: overlapped u
     if (++upl_live > upl_peak) upl_peak = upl_live;
     if (upl_hi > upl_hi_peak) upl_hi_peak = (uint16_t)upl_hi;
     xfer.u = slot; xfer.got = 0; xfer.total = bytes;
+    CM(cm_put(dbp, n1, 0, 0));
     pvr_hash_init(&xfer.hs, bytes);
 }
 static void xfer_begin(void) {
@@ -1288,7 +1321,7 @@ static void xfer_begin(void) {
     {   /* a live upload at this DBP with this geometry holds exactly [dbp, n1): it is the one overlapped upload the
          * search below finds (live ranges are disjoint). dbh: slot of the upload last begun at a DBP, by hash. */
         const int hs = (int)dbh[DBH(dbp)] - 1;
-        if (hs >= 0 && upl[hs].used) {
+        if (hs >= 0 && upl_live_at(hs)) {
             const upl_t *O = &upl[hs];
             if (O->inl && O->done && O->dbp == dbp && O->bytes == bytes && O->rrw == rrw && O->rrh == rrh && O->psm == dpsm) cand = hs;
         }
@@ -1341,6 +1374,7 @@ static void xfer_feed(const void *p, uint32_t n) {
     xfer.got += n;
     if (xfer.got >= xfer.total) {           /* complete: identity -> pack records */
         U->id = pvr_hash_final(&xfer.hs); U->done = 1;
+        CM(cm_id(U->dbp, U->id));
         U->r0 = npk ? pk_find(U->id, U->bytes, &U->nr, &U->rdata) : NULL;
         TS.xfers++; TS.xfer_bytes += U->bytes;
         xfer.u = -1; dirty = 1;              /* CLUT / texture content changed */
@@ -1946,7 +1980,8 @@ static int seg_ensure(int ti, int clear) {
         uint32_t b0, b1; tgt_range(T, &b0, &b1);
         int no = 0;                                   /* uploads starting in [b0, b1): one us[] run, ascending slot */
         for (int k = us_lt(b0), e = us_lt(b1); k < e; k++) no = us_put(uo, no, us[k]);
-        for (int k = 0; k < no; k++) upl_release(uo[k]);
+        for (int k = 0; k < no; k++) if (uset[uo[k]]) upl_sleep(uo[k]); else upl_release(uo[k]);
+        CM(cm_cut(b0, b1));
     }
     cur_seg = nseg++;
     seg_scn[cur_seg] = si;
@@ -3585,6 +3620,10 @@ void dc_gs_gif_stream(const uint64_t *p, uint32_t qwc) {
     }
     if (qwc && gif_front_ok(p, qwc)) gif_front(p, qwc); else gif_stream_full(p, qwc);
 }
+#include "gs_pvr_run.h"
+#ifdef GS_PVR_RUN_CHECK
+#include "gs_pvr_runchk.h"
+#endif
 static __attribute__((noinline)) void gif_stream_full(const uint64_t *p, uint32_t qwc) {
 #ifdef GS_PVR_PROFILE
     uint64_t t0 = DC_STAT_NS();
@@ -3713,6 +3752,11 @@ void dc_gs_pvr_report(void) {
            U_(uc.load[PF_FULL]), U_(uc.load_b[PF_FULL]), U_(uc.load[PF_AGE]), U_(uc.load_b[PF_AGE]), U_(uc.load[PF_VRAM]), U_(uc.load_b[PF_VRAM]),
            U_(uc.ld_us), U_(uc.clut), U_(uc.cswap), U_(uc.ccopy), U_(uc.ccopy_b), U_(uc.drop[PF_FULL]), U_(uc.drop[PF_AGE]), U_(uc.drop[PF_VRAM]), U_(uc.npk), U_(PARK_MAX), U_(uc.pkb), U_(uc.skup), U_(uc.dsp),
            U_(uc.dsp ? uc.dsp_n / uc.dsp : 0), U_(uc.dsp_max), U_(uc.dsp_old));
+    printf("GS-PVR SET: upload packets taken whole %u (%u transfers, %u put back), by transfer %u, sets made %u ended %u (record wanted elsewhere %u) moved %u found by content %u, uploads asleep %u peak %u, slots %u, CLUT bytes asleep %u\n",
+           U_(rc_s.run), U_(rc_s.xfer), U_(rc_s.wake), U_(rc_s.no), U_(rc_s.made), U_(rc_s.lost), U_(rc_s.steal), U_(rc_s.move), U_(rc_s.find), U_(rc_s.nz), U_(rc_s.nz_peak), U_(upl_hi), U_(rs_clut()));
+#ifdef GS_PVR_RUN_CHECK
+    printf("GS-PVR SETCHK: %u packets, %u transfers compared, %u uploads' data compared, %u differences\n", U_(ck.run), U_(ck.xfer), U_(ck.data), U_(ck.bad));
+#endif
     uc.npk = uc.pkb = uc.dsp = uc.dsp_n = uc.dsp_max = 0;   /* peaks per report window */
     if (dc_pvrmem_report) dc_pvrmem_report();   /* VRAM allocator: use, holes, window peaks, refusals */
     dc_gfx_report();

@@ -14,6 +14,7 @@ static uint16_t ub0[UPL_MAX], ub1[UPL_MAX], us[UPL_MAX], uo[UPL_MAX];
 static int nus, upl_hi, us_keep;
 static uint32_t us_gen;
 static uint32_t uu[UPL_MAX / 32];
+static uint32_t uz[UPL_MAX / 32];   /* asleep (gs_pvr_set.h): none here */
 #include "gs_pvr_us.h"
 
 /* reference: the b93 operations with memmove */
