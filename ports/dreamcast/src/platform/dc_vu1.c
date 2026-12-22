@@ -1325,7 +1325,7 @@ uint32_t dc_nnmesh_run(const uint32_t *w, uint32_t nwords, unsigned *vifcnt, uns
     const dc_nm1_t *const h = (const dc_nm1_t *)w;
     const dc_nnmesh_pk_t *t = (const dc_nnmesh_pk_t *)(h + 1), *const te = t + h->nb;
     const uint32_t *p = (const uint32_t *)te;
-    const uint32_t fmt = h->fmt, on = (dc_vu1_native_on != 0) & (vif.mode == 0), uw = (fmt & DC_SD_UV16) ? 1 : 2;
+    const uint32_t fmt = h->fmt, on = (dc_vu1_native_on != 0) & (vif.mode == 0) & (vif.mask == 0), uw = (fmt & DC_SD_UV16) ? 1 : 2;
     const nm_ctx_t x = { vifcnt, ubytes, mbytes, cl, wl };
     sd_m_t m;
     uint32_t ls = ~0u, sm = 0, nt = 0, nc = 0;       /* nt - nc: taken batches of program m.s not yet counted */
