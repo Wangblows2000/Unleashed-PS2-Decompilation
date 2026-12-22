@@ -1795,7 +1795,7 @@ static uint32_t scn_entries(int si) {
     return n;
 }
 static int strm = -1, strm_l = -1;   /* scene whose list strm_l streams to the TA (list_spill), -1 none */
-static uint32_t strm_bytes;
+static uint32_t strm_bytes, strm_done;   /* strm_done: lists of the streamed scene already ended in the TA (bit = list) */
 static void strm_close(void);
 static void scene_seal(int si, int to_fb) {
     scn_t *s = &scn[si]; tgt_t *T = &tg[s->tgt];
@@ -2356,6 +2356,7 @@ static inline uint32_t *put_vertex(int l, const pv_t *v) {
 static int list_ready(int clear) {   /* scene segment, room for a small primitive, header of the current state */
     int l = cur.list;
     if (!ta_avail(l, 16) && nscn) pool_short(l, 16);   /* pool short: stream a list / submit the batch, go on */
+    if (__builtin_expect(strm_done >> l & 1, 0) && tg[cur.tgt].open == strm) batch_flush(1);   /* list ended: new scene */
     if (!seg_ensure(cur.tgt, clear)) return 0;
     if (!ta_avail(l, 8)) { ta_ovf++; return 0; }
     scn_t *s = &scn[seg_scn[cur_seg]];
@@ -3637,6 +3638,12 @@ static int vram_drain(void) {
  * (batch_flush instead): entries of that list owned by another open scene, or by a sealed scene not sent while a
  * scene streams; no capture buffer; the scene's TA data reaching SCN_IN. A streamed scene that samples a target
  * whose content is not rendered yet is ended first (build_state).
+ * Pool full of the OTHER lists while a list streams (strm_next): the streamed list is ended and the open lists' largest
+ * one streams from there. The TA takes the lists in any order but none twice, so a later primitive of the ended list
+ * needs a new scene (list_ready: batch_flush, where the pool overflow itself flushed before). A frame draws its
+ * translucent layers last, so the scene, and its depth, now lasts to the frame's end: a flush lost the depth between
+ * the Werehog radar's window mask and its map (stage 0x3C: black street outside the window), and cost a render plus
+ * a full-screen background copy.
  * Budget (i13): what a streamed scene can still get is the TA data sent (strm_bytes) plus every pool entry, so while
  * one streams the pool may hold only (SCN_IN - strm_bytes) / 4 KiB chunks (ta_lim, strm_lim); a spill moves entries
  * from the pool to strm_bytes and keeps the sum, so the scene ends (pool_short -> batch_flush) only when sent + pooled
@@ -3696,7 +3703,7 @@ static int list_spill(void) {
             scn[k].sent = 1; S.scenes++; S.frame_scenes++;
         }
         if (!ta_open(*tgt_bufp(T, s->dst), T->pw, T->ph, tgt_pitch(T))) return 0;   /* not kicked: batch_flush instead */
-        strm = si; strm_l = l; strm_bytes = 0; S.strm_scenes++;
+        strm = si; strm_l = l; strm_bytes = 0; strm_done = 0; S.strm_scenes++;
     }
     strm_bytes += ta_send_list(l, sg, ns, 1);
     ta_release(l);
@@ -3706,12 +3713,29 @@ static int list_spill(void) {
     S.spills++;
     return 1;
 }
+/* Room for list l while another list of the same scene streams: end the streamed list, stream the largest open one. */
+static int strm_next(int l) {
+    if (strm < 0 || l == strm_l || tg[cur.tgt].open != strm) return 0;
+    int b = -1; uint32_t best = 0;
+    for (int c = 0; c < TA_NLISTS; c++) if (c != strm_l && !(strm_done >> c & 1) && ta_cnt[c] > best) { best = ta_cnt[c]; b = c; }
+    if (b < 0 || spill_owner(b) != strm || (ta_cnt[strm_l] && spill_owner(strm_l) != strm)) return 0;
+    if (strm_bytes + 32u * TA_CHUNK * (ta_used - ta_nfree) > SCN_IN) return 0;   /* list_spill's budget: it would refuse */
+    ta_seg_t sg[SEG_MAX]; const uint32_t ns = seg_ranges(strm, sg);
+    const int e = strm_l;
+    strm_bytes += ta_send_list(e, sg, ns, 0);
+    ta_release(e);
+    for (int j = 0; j < nseg; j++) segs[j].s[e] = segs[j].e[e] = 0;
+    lserial[e] = 0;
+    strm_done |= 1u << e; strm_l = b;
+    return list_spill();
+}
 static void strm_close(void) {   /* the streamed scene is sealed: rest of its streamed list, the other lists, render */
     int si = strm;
     ta_seg_t sg[SEG_MAX]; uint32_t ns = seg_ranges(si, sg);
     strm = -1;
     strm_bytes += ta_send_list(strm_l, sg, ns, 0);
-    for (int l = 0; l < TA_NLISTS; l++) if (l != strm_l) strm_bytes += ta_send_list(l, sg, ns, 0);
+    for (int l = 0; l < TA_NLISTS; l++) if (l != strm_l && !(strm_done >> l & 1)) strm_bytes += ta_send_list(l, sg, ns, 0);
+    strm_done = 0;
     ta_close();
     scn[si].sent = 1; S.scenes++; S.frame_scenes++; S.rtt_scenes++; S.strm_kib += strm_bytes >> 10;
     strm_l = -1;
@@ -3720,6 +3744,7 @@ static void strm_close(void) {   /* the streamed scene is sealed: rest of its st
 /* Pool cannot take `need` entries of list l: stream a list if that makes room, else flush the batch. */
 static void pool_short(int l, uint32_t need) {
     if (list_spill() && ta_avail(l, need)) return;
+    while (strm_next(l)) if (ta_avail(l, need)) return;
     batch_flush(1);
 }
 

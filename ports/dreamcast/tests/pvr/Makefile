@@ -33,7 +33,8 @@ PVRTEX := python3 -I $(ROOT)/assets/tools/pvrtex/pvrtex.py
 SVRH := $(if $(HAVE_SVR),$(B)/svr_data.h)
 
 all: $(B)/pvrtest.elf $(B)/pvrtest_pressure.elf $(B)/pvrtest_inl.elf $(B)/pvrtest_inl_chain.elf $(B)/pvrtest_inl_tight.elf $(B)/pvrtest_flush.elf \
-     $(B)/pvrtest_adc.elf $(B)/pvrtest_adc_c8.elf $(B)/pvrtest_disp.elf $(B)/pvrtest_gfx.elf $(B)/pvrtest_vuskip.elf
+     $(B)/pvrtest_adc.elf $(B)/pvrtest_adc_c8.elf $(B)/pvrtest_disp.elf $(B)/pvrtest_gfx.elf $(B)/pvrtest_vuskip.elf \
+     $(B)/pvrtest_strm.elf
 
 $(B)/svr_data.h: $(ROOT)/tests/pvr/mk_svr.py $(SVR_FILES)
 	@mkdir -p $(B)
@@ -111,6 +112,13 @@ $(B)/obj/vuskip_t.o: $(ROOT)/tests/pvr/pvrtest_vuskip.c $(ROOT)/tests/pvr/Makefi
 	@mkdir -p $(dir $@)
 	kos-cc $(CFLAGS) -MMD -c $< -o $@
 $(B)/pvrtest_vuskip.elf: $(B)/obj/vuskip_t.o $(B)/obj/rel/gs_pvr.o $(B)/obj/rel/pvr_ta.o $(B)/obj/dma.o $(B)/obj/adc_pack.o
+	kos-cc -o $@ $^ -lm
+
+# ---- one depth buffer for a scene that streams its lists one after the other (pvrtest_strm.c; run line and check there)
+$(B)/obj/strm_t.o: $(ROOT)/tests/pvr/pvrtest_strm.c $(ROOT)/tests/pvr/Makefile
+	@mkdir -p $(dir $@)
+	kos-cc $(CFLAGS) -MMD -c $< -o $@
+$(B)/pvrtest_strm.elf: $(B)/obj/strm_t.o $(B)/obj/rel/gs_pvr.o $(B)/obj/rel/pvr_ta.o $(B)/obj/dma.o
 	kos-cc -o $@ $^ -lm
 
 # ---- present rule (pvrtest_disp.c): DISPFB rewritten with the same FBP every frame (front buffer, offscreen + copy)
