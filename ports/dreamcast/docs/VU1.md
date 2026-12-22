@@ -1907,6 +1907,7 @@ nor dual issue.
   windmills (both values); Cool Edge: nothing seen. The course under Sonic and ahead stays with both.
 - The water drawn over road, Sonic and posts in Dragon Road is in the pictures without the cut too (draw order, not this).
 - th-meshcull: 20,000 cases of the rule (depth, radius, lens; another owner class is never cut), 3 more negative controls.
+  Release disc of the merged tree: tests/input/game/vis_chip_tut.pad PASS (2026-12-22). Not run on a console.
 
 ### Native NN mesh path: finding and design (2026-12-20, ws-render; not implemented)
 - A mesh cannot go to the TA at draw-call time and stay exact. Every NN draw function only appends to the DMA chain
