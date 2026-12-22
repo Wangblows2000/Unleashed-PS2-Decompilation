@@ -1134,6 +1134,39 @@ play:;
         }
         c_play = 0; c_held = 0;
     }
+    {   /* a carve with the store full: the clock that makes room for the top frame's page takes that very frame (it becomes
+         * the zframe) and then another; the carve must not store the ownerless frame */
+        static uint16_t jk[512];
+        unsigned nj = 0, top = 0, j = zn, tries = 0;
+        int o, ok = 0;
+        uint32_t x0 = 0, x1 = 0;
+        void *cb = NULL;
+        for (; tries < 64 && !ok; tries++) {
+            pressure(1);
+            o = irq_disable();
+            top = fidx((uint32_t)(uintptr_t)apool + aused - DC_VM_FRAME);
+            for (j = 0; j < zn; j++) if (j != top && fown[j] != NOWN && (fown[j] >> 16) == (unsigned)preg && !(fref[j] & FR_NZ) && !frec(j)) break;
+            ok = j < zn && fown[top] != NOWN && (fown[top] >> 16) == (unsigned)preg && !(fref[top] & FR_NZ) && !frec(top);
+            if (!ok) { irq_restore(o); continue; }
+            while (nj < 512 && dc_zr_fits(2048)) { uint16_t h = dc_zr_put((const uint8_t *)expect[1], 2048); if (!h) break; jk[nj++] = h; }
+            sv_starve((int)top, (int)j);
+            zr_unkeep(&reg[preg], fown[top] & 0xFFFFu); zr_unkeep(&reg[preg], fown[j] & 0xFFFFu);
+            while (dc_zr_fits(2048) && nj < 512) { uint16_t h = dc_zr_put((const uint8_t *)expect[1], 2048); if (!h) break; jk[nj++] = h; }
+            fref[top] = fref[j] = 0; if (fprot) fprot[top] = fprot[j] = 0;
+            zhand = top;
+            x0 = fown[top];
+            cb = dc_vm_anon_carve(DC_VM_FRAME);
+            x1 = fown[top];
+            while (nj) dc_zr_free(jk[--nj]);
+            for (uint32_t zf; (zf = dc_zr_reap()); ) afree[nafree++] = zf | 0x80000000u;
+            sv_end();
+            tlb_flush_dyn();
+            irq_restore(o);
+        }
+        if (cb) dc_vm_anon_uncarve(cb);
+        CHECK("carve_self", ok && pverify(), "found %d after %u, top owner %08lx -> %08lx", ok, tries, (unsigned long)x0, (unsigned long)x1);
+        printf("INFO carve_self: block %d, top owner %08lx -> %08lx\n", cb != NULL, (unsigned long)x0, (unsigned long)x1);
+    }
     printf("INFO restore: pages %lu (%lu us avg, max %lu us), prefetched %lu (%lu us avg), SP parts %lu (%lu us avg) | bg compress yielded %lu\n",
            (unsigned long)zs.restored, (unsigned long)(zs.restored ? zs.dns / 1000u / zs.restored : 0), (unsigned long)(zs.max_rest / 1000u),
            (unsigned long)pfs.pf, (unsigned long)(pfs.pf ? pfs.ns / 1000u / pfs.pf : 0), (unsigned long)sps.pr, (unsigned long)(sps.pr ? sps.ns / 1000u / sps.pr : 0),

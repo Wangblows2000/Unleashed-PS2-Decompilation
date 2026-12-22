@@ -2571,6 +2571,7 @@ void *dc_vm_anon_carve(uint32_t bytes) {
                     uint32_t x = zr_reclaim();
                     if (!x) break;
                     afree[nafree++] = x | 0x80000000u;
+                    if (fown[ti] == NOWN) { moved = 1; continue; }   /* the clock took this very frame (free now, or a zframe) */
                     rc = zr_store(ti, 0);
                 }
                 if (rc <= 0) break;
