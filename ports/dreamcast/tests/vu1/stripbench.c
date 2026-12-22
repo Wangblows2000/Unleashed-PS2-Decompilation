@@ -30,14 +30,15 @@ static float fa(uint32_t a, uint32_t b, int rel) {
 #define RW 160
 #define RH 120
 static float zb[2][RW * RH];
-static void draw(const uint32_t *p, uint32_t n, float *z) {
+extern uint32_t ta_stub_cull;
+static void draw(const uint32_t *p, uint32_t n, float *z, uint32_t cull) {   /* cull: PVR_CULLING_* (2: negative, 3: positive ones dropped) */
     memset(z, 0, 4 * RW * RH);
     for (uint32_t i = 0, r = 0; i < n; r = p[8 * i] == 0xF0000000u ? 0 : r + 1, i++) {
         if (r < 2) continue;
         const float *a = (const float *)p + 8 * i - 16, *b = a + 8, *c = b + 8;
         const float ax = a[1] * 0.25f, ay = a[2] * 0.25f, bx = b[1] * 0.25f, by = b[2] * 0.25f, cx = c[1] * 0.25f, cy = c[2] * 0.25f;
         const float ar = (bx - ax) * (cy - ay) - (cx - ax) * (by - ay);
-        if (__builtin_fabsf(ar) < 1e-6f) continue;
+        if (__builtin_fabsf(ar) < 1e-6f || (cull > 1 && ((ar > 0.0f) ^ (r & 1)) == (cull == 3))) continue;
         float x0 = ax < bx ? ax : bx, x1 = ax > bx ? ax : bx, y0 = ay < by ? ay : by, y1 = ay > by ? ay : by;
         x0 = cx < x0 ? cx : x0; x1 = cx > x1 ? cx : x1; y0 = cy < y0 ? cy : y0; y1 = cy > y1 ? cy : y1;
         x0 = x0 < 0 ? 0 : x0; y0 = y0 < 0 ? 0 : y0; x1 = x1 > RW - 1 ? RW - 1 : x1; y1 = y1 > RH - 1 ? RH - 1 : y1;
@@ -57,9 +58,9 @@ static void compare(vmc_t *v) {
     for (uint32_t i = 0; i < v->h->nmesh; i++) {
         uint32_t a, b; const uint32_t *p;
         ta_stub_reset(); vmc_kick(&o, i, VMC_PATH_VIF); dc_vu1_ta_close(); p = ta_stub_pool(&a); memcpy(other, p, 32 * a);
-        ta_stub_reset(); vmc_kick(v, i, VMC_PATH_VIF); dc_vu1_ta_close(); p = ta_stub_pool(&b);
+        ta_stub_cull = 0; ta_stub_reset(); vmc_kick(v, i, VMC_PATH_VIF); dc_vu1_ta_close(); p = ta_stub_pool(&b);
         nm += b;
-        draw(other, a, zb[0]); draw(p, b, zb[1]);
+        draw(other, a, zb[0], 0); draw(p, b, zb[1], ta_stub_cull);
         uint32_t w = 0;
         for (uint32_t j = 0; j < RW * RH; j++) { const float x = zb[0][j], y = zb[1][j], m = x > y ? x : y; px += m > 0; w += __builtin_fabsf(x - y) > m * (1.0f / 64.0f); }
         bad += w;

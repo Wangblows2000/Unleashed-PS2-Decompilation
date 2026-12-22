@@ -163,10 +163,14 @@ void gs_pvr_vu_end_iv(dc_vu1_ta_t *k, const uint32_t *rec);
  *                              vertex drawn): list header, room, k's conversion constants, no vertex counted.  0 = no room;
  *   gs_pvr_vu_fuse_done        makes begin's tests on the scan (alpha minimum, depth-fit hazard) when that packet's entries
  *                              are written, as for every packet after it; refused:
- *   gs_pvr_vu_cancel()         the batch without a packet is dropped (the list keeps its header, as after an empty strip) */
+ *   gs_pvr_vu_cancel()         the batch without a packet is dropped (the list keeps its header, as after an empty strip);
+ *   gs_pvr_vu_cull(mode)       between state and open, no batch open: the header's triangle culling (PVR_CULLING_SMALL, as every
+ *                              state is built; _CCW / _CW: small ones and those of that winding).  Back to SMALL, the batch ended,
+ *                              before anything else draws */
 int gs_pvr_vu_state(const uint32_t *tag);
 int gs_pvr_vu_open(const uint32_t *tag, dc_vu1_ta_t *k, int st);
 void gs_pvr_vu_cancel(void);
+void gs_pvr_vu_cull(uint32_t mode);
 #define DC_VU1_TA_SKIP 1
 void gs_pvr_vu_skip(const uint32_t *tag, const uint32_t *rec, const uint32_t (*pfx)[8]);
 #ifdef DC_VU1_TA_SBATCH

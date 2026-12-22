@@ -137,6 +137,8 @@ int gs_pvr_vu_open(const uint32_t *tag, dc_vu1_ta_t *k, int st) {
     ftag = tag;
     return 1;
 }
+uint32_t ta_stub_cull;                                         /* the last culling asked for but SMALL */
+void gs_pvr_vu_cull(uint32_t mode) { gs_pvr_vu_fgen++; if (mode != 1) ta_stub_cull = mode; }
 void gs_pvr_vu_cancel(void) { gs_pvr_vu_fgen++; open_ = 0; }
 uint32_t *gs_pvr_vu_grow(dc_vu1_ta_t *k) {
     gs_pvr_vu_fgen++;

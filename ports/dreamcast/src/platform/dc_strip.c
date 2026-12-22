@@ -7,6 +7,9 @@
 #include "dc_nnmesh.h"
 #include "dc_sd.h"
 #include "dc_vu1_ta.h"
+#if defined(DC_VU_SH4)
+#include <dc/pvr.h>
+#endif
 #ifdef DC_NOSTATS
 #define ST(x) ((void)0)
 #else
@@ -37,7 +40,7 @@ static struct {
     float uv[4], fog[2];                /* s = uv[0] raw + uv[1], t; fog = [0] + [1] / w */
     float W[4], n, e, lo, hi;           /* w in grid units, its length, the float slack; batches with lo < w < hi are drawn whole */
     float win[4], qlo, qhi;
-    uint32_t gen, fam, tgen; const float *grid; int wk;
+    uint32_t gen, fam, tgen, cull; const float *grid; int wk;   /* cull: PVR_CULLING_* */
     void (*fn)(const dc_strip_k_t *, const uint32_t *, uint32_t *, uint32_t);
 } S = { .gen = ~0u, .tgen = ~0u };
 #define SLACK 0x1p-17f
@@ -52,7 +55,7 @@ AI float root(const float x) { return __builtin_sqrtf(x); }
 NI int rows(const dc_vu1_t *v, const uint32_t fam, const uint32_t pc) {
     const dc_vq_t *const m = v->mem;
     const float *const f1 = v->vf[1];
-    S.gen = dc_vu1_kgen; S.fam = 0; S.tgen = ~0u; S.grid = NULL;
+    S.gen = dc_vu1_kgen; S.fam = 0; S.tgen = ~0u; S.grid = NULL; S.cull = PVR_CULLING_SMALL;
     if (fam == DC_STRIP_NC) {
         for (int i = 0; i < 4; i++) for (int j = 0; j < 4; j++) S.R[i][j] = f1[4 * j + i];
         S.uv[0] = S.uv[2] = 1.0f / 4096.0f; S.uv[1] = S.uv[3] = 0.0f;
@@ -61,9 +64,12 @@ NI int rows(const dc_vu1_t *v, const uint32_t fam, const uint32_t pc) {
     } else {
         const float *const f24 = v->vf[24], *const f25 = v->vf[25], *const f26 = v->vf[26], *const f27 = v->vf[27];
         const uint32_t *const g = m[506].u;
-        /* the guard band of the next batch (VF16) and of the later ones the same, no back-face test, the relaxed clip on */
+        /* the guard band and back-face sign of the next batch (VF16) and of the later ones the same, the relaxed clip on */
         const uint32_t *const f16 = pc == 24 ? (const u32a *)v->vf[16] : g;
-        if ((g[2] << 1) | (f16[2] << 1)) { ST(dc_strip_stats.r_cull++); return 0; }
+        if (g[2] << 1) {                /* the program drops a strip's first triangle when its cross product times -VF16.z is positive */
+            if (g[2] != f16[2]) { ST(dc_strip_stats.r_cull++); return 0; }
+            S.cull = g[2] >> 31 ? PVR_CULLING_CW : PVR_CULLING_CCW;
+        } else if (f16[2] << 1) { ST(dc_strip_stats.r_cull++); return 0; }
         if ((f16[3] ^ g[3]) | (fu(f26[3]) ^ 0x3F800000u) | (uint32_t)((m[220].u[0] & m[221].u[0] & 0xFFFF) == 0)) return 0;
         for (int j = 0; j < 4; j++) {
             const float w = f1[4 * j + 3];
@@ -207,21 +213,22 @@ NI uint32_t near_batch(uint32_t *d, const uint32_t *r, const uint32_t n, const u
         o->u = (float)(int16_t)r[0] * S.k.ua + S.k.ub; o->v = (float)((int32_t)r[0] >> 16) * S.k.va + S.k.vb; o->c = r[4];
         if (w > lo) { fr |= 1u << i; entry(o); }
     }
-    uint32_t open = 0;                                            /* vertices i, i + 1 are the open strip's last two */
+    const uint32_t odd = S.cull != PVR_CULLING_SMALL;             /* a strip's odd triangles are wound the other way: kept so */
+    uint32_t open = 0, s0 = 0;                                    /* vertices i, i + 1 are the open strip's last two; s0: the strip's first */
     for (uint32_t i = 0; i + 2 < n; i++) {
-        if (starts >> (i + 1) & 3) { if (open) d[-8] = EOL; open = 0; continue; }
-        const uint32_t f = fr >> i & 7;
+        if (starts >> (i + 1) & 3) { if (open) d[-8] = EOL; open = 0; s0 = starts >> (i + 1) & 1 ? i + 1 : i + 2; continue; }
+        const uint32_t f = fr >> i & 7, sw = odd & (i - s0);
         if (f == 7) {
-            if (!open) { d = put(put(d, &V[i]), &V[i + 1]); open = 1; }
+            if (!open) { if (sw) d = put(d, &V[i]); d = put(put(d, &V[i]), &V[i + 1]); open = 1; }
             d = put(d, &V[i + 2]);
             continue;
         }
         if (open) d[-8] = EOL;
         open = 0;
         if (!f) continue;
-        const cv_t *a = &V[i], *b = &V[i + 1], *c = &V[i + 2];
+        const cv_t *a = &V[i + sw], *b = &V[i + 1 - sw], *c = &V[i + 2];
         const int one = (f & (f - 1)) == 0;                       /* a: the only one in front, or the only one behind; the order kept */
-        const uint32_t s = one ? f : f ^ 7;
+        const uint32_t s0f = one ? f : f ^ 7, s = sw && s0f != 4 ? s0f ^ 3 : s0f;
         if (s == 2) { const cv_t *const h = a; a = b; b = c; c = h; } else if (s == 4) { const cv_t *const h = a; a = c; c = b; b = h; }
         cv_t x, y;
         if (one) { cut(&x, a, b); cut(&y, a, c); d = put(put(put(d, a), &x), &y); }
@@ -238,7 +245,7 @@ NI float zf(const float q) {
     const float A = Z[j] / W[j];
     return (float)(((int32_t)(A + (Z[3] - A * W[3]) * q) & 0xFFFFFF) >> 1) * 2.0f;
 }
-uint32_t dc_strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nnmesh_pk_t *t, const uint32_t nt, const float *grid, const uint32_t **const pp, const uint32_t top[2]) {
+AI uint32_t strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nnmesh_pk_t *t, const uint32_t nt, const float *grid, const uint32_t **const pp, const uint32_t top[2]) {
     /* the packet's GIF tags (dc_vu1.c nm_ht); the opening one's NLOOP asks for ROOM entries */
     enum { ROOM = NEAR_MAX + 3 * DC_NM1_VMAX };
     static const uint32_t rt[4] = { 0x8000u | DC_NM1_VMAX, 0x300E4000u, 0x412u, 0 }, ro[4] = { 0x8000u | ROOM / 2, 0x300E4000u, 0x412u, 0 };
@@ -246,8 +253,11 @@ uint32_t dc_strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nnmesh_pk_t *t, 
     int st = 0;                                                   /* != 0: no strip batch open yet */
     if (__builtin_expect(((fam == DC_STRIP_NC ? (pc != 47) & (pc != 93) : (pc != 24) & (pc != 96)) != 0) | (dc_vu1_ta_on == 0), 0)) { ST(dc_strip_stats.r_state++); return 0; }
     if (((S.gen ^ dc_vu1_kgen) | (S.fam ^ fam)) != 0 && !rows(v, fam, pc)) { ST(dc_strip_stats.r_rows++); return 0; }
+    const uint32_t cull = S.cull != PVR_CULLING_SMALL;            /* its own TA batch, under a header with the culling */
+    if (cull & (uint32_t)(dc_vu1_ta_sopen != 0)) dc_vu1_ta_close();
     if (dc_vu1_ta_sopen) { if (dc_vu1n_run_room(rt) < ROOM) { ST(dc_strip_stats.r_state++); return 0; } }
     else if (!(st = gs_pvr_vu_state(rt))) { ST(dc_strip_stats.r_state++); return 0; }
+    if (cull) gs_pvr_vu_cull(S.cull);
     dc_vu1_ta_t *const k = &dc_vu1n_fb_k;
     {
         float r[6] __attribute__((aligned(8)));
@@ -363,6 +373,11 @@ uint32_t dc_strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nnmesh_pk_t *t, 
         v->vi[6] = 506; v->vi[7] = v->tops & 0xFFFF; v->i = 255.0f;
     }
     ST(dc_strip_stats.runs++; dc_strip_stats.batches += c; dc_strip_stats.verts += nv; dc_strip_stats.entries += ne);
+    return c;
+}
+uint32_t dc_strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nnmesh_pk_t *t, const uint32_t nt, const float *grid, const uint32_t **const pp, const uint32_t top[2]) {
+    const uint32_t c = strip_run(v, fam, t, nt, grid, pp, top);
+    if (S.cull != PVR_CULLING_SMALL) { dc_vu1_ta_close(); gs_pvr_vu_cull(PVR_CULLING_SMALL); }
     return c;
 }
 #endif
