@@ -86,3 +86,11 @@ Before = 5d1644476, after = dd656766d, both PROF=1 NOSTATS=1, one run each on th
 Cause removed: the driver re-derived 512 channel entries and the copy compared 12.4 KiB every 10 ms whatever had changed; a store log visits the changed groups only (docs/AICA.md). The cost is per second, not per update: it scales with the length of an update.
 ms/update over the pads' run windows did not move in the emulator (Dragon Road 58.7 -> 58.5, night 40.4 -> 40.5, tutorial 41.2 -> 41.0): inside the noise. Nothing left in the layer is a single cause above 0.1 ms except the switches themselves. Not done: the ENVX poll (its settle time guards a console-only hazard).
 Size: .text +6.8 KiB, .bss +1.2 KiB; .got stays below the same 16 KiB boundary.
+
+## hw-direct (2026-12-22): VU1 mesh batches run per packet
+gdi PROF=1 NOSTATS=1 (no dev TA checker), dragon_road_a1.pad, stock 16 MiB, GD-ROM latency model on, one Deck run each. ms/update = (run_start .. run_end fields) x 16.683 / updates (memtrace.csv). The runs drift apart (disc reads at the start: first 40 updates 128 / 82 ms), so the self times of profile windows 12-13 are the better measure of a step; the skinned kernels, untouched, are 4.43 ms in both.
+
+| step | ms/update (updates) | self time, windows 12-13 | proof |
+|---|---|---|---|
+| before, f88a662d (dir0) | 113.1 (260) | no-clip kernels 5.74, TA conversion + batch glue 8.93 | |
+| A1: 6acba9e3 batches of a native packet run together, native MSCAL 0 of the no-clip programs (dir1) | 103.5 (275) | 5.58, 8.04: about -1.0 ms | sdviewrun_dr_nc_n3 / corpus_nc_n3 (SH-4, Flycast): TA entries, registers, last batch in VU memory, GIF: 0 of 285 / 114 meshes differ from batch by batch; harness 1748 -> 1077 ns/vertex; ncinit_eq: 20,000 inits, 0 differ |

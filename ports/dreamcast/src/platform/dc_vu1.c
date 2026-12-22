@@ -927,6 +927,8 @@ static dc_sd_fn sd_fn[DC_VU1_MAXPROG];
 static uint8_t sd_idx[DC_VU1_MAXPROG];
 static uint8_t sd_tb[DC_VU1_MAXPROG];                  /* 1: the handler is tail-blind (dc_vu1.h "Lazy register tail") */
 static uint8_t sd_ms[DC_VU1_MAXPROG];                  /* the handler takes batches of several strips */
+static uint8_t sd_rn[DC_VU1_MAXPROG];                  /* 1: dc_vu1n_nc_run runs the program's batches of a native mesh packet */
+extern __typeof__(dc_vu1n_nc_run) dc_vu1n_nc_run __attribute__((weak));
 static __attribute__((noinline)) dc_sd_fn sd_find(unsigned s) {
     sd_idx[s] = 1;
     if (&dc_sd_nprogs)
@@ -934,6 +936,7 @@ static __attribute__((noinline)) dc_sd_fn sd_find(unsigned s) {
             sd_fn[s] = dc_sd_progs[k].fn;
             sd_tb[s] = dc_sd_progs[k].key == 0x6acba9e3u || dc_sd_progs[k].key == 0xc515657bu;   /* dc_sd.c sd_nc */
             sd_ms[s] = sd_tb[s] || dc_sd_progs[k].key == 0xc7a466dau || dc_sd_progs[k].key == 0xd8dd38e2u;   /* sd_nc, sd_fast */
+            sd_rn[s] = dc_vu1n_nc_run && dc_sd_progs[k].key == 0x6acba9e3u;
             break;
         }
     return sd_fn[s];
@@ -1260,7 +1263,8 @@ static __attribute__((noinline)) void tail_peek(const uint32_t *q, const uint32_
  * decides (handler, first run) is looked up when it changes, MODE once (no handler writes the VIF state); TOP's range,
  * the cached constants and sd_run's pre-handler checks are one word per batch.  A handler gets a batch of several strips
  * only when sd_ms says it takes the strip starts (dc_sd_bound.starts); anything else runs strip by strip (nm_split), and
- * a strip no handler takes runs as those VIF codes (nm_codes). */
+ * a strip no handler takes runs as those VIF codes (nm_codes).  6acba9e3 (sd_rn): batches of one TA strip batch
+ * run together (dc_vu1n_nc_run); a batch it stops at goes to the handler, the next one asks it again. */
 dc_sd_bound_t dc_sd_bound;
 dc_nnmesh_stats_t dc_nnmesh_stats;
 /* n -> {header qword, GIF tag qword} of a strip or batch of n vertices, as the exporter wrote them */
@@ -1332,6 +1336,8 @@ uint32_t dc_nnmesh_run(const uint32_t *w, uint32_t nwords, unsigned *vifcnt, uns
     DC_STAT(dc_nnmesh_stats.packets++; dc_nnmesh_stats.batches += h->nb);
     dc_sd_bound.grid = h->grid;
     m.fn = 0; m.s = 0; m.b.fmt = fmt;
+    const uint32_t rfmt = on & (uint32_t)(fmt == (DC_SD_UV16 | DC_SD_COL_USN));
+    uint32_t ask = 1;
     /* the taken batches' VU1 counters once per packet, dc_vu1_prog_calls before anything that may read it */
 #define NM_TCOUNT() do { dc_vu1_prog_calls[m.s] += nt - nc; nc = nt; } while (0)
     for (; t < te; t++) {
@@ -1339,7 +1345,21 @@ uint32_t dc_nnmesh_run(const uint32_t *w, uint32_t nwords, unsigned *vifcnt, uns
         const uint32_t *const hd = nm_ht[n], cw = (fmt & DC_SD_SHAPE_L) ? nm_colw(n, fmt) : n;
         const uint32_t fp = sd_fpscr(), fpv = fp | 1u | (1u << 18);
         const uint32_t cond = (uint32_t)(hi <= 1023) & !sd_kc(top, hi) & on;
+        if (__builtin_expect((uint32_t)(s != ls) & rfmt, 0)) { NM_TCOUNT(); m.s = 0; ls = nm_prog(&m); sm = sd_ms[m.s] ? 0 : ~0u; }   /* (as below) */
         const uint32_t pre = (uint32_t)((dc_vu1_tail == 0) | sd_tb[m.s]) & (uint32_t)(fp == fpv);   /* (m.s: s when s == ls, m.fn) */
+        if (ask & rfmt & (uint32_t)(s == ls) & (uint32_t)(m.fn != 0) & sd_rn[m.s] & pre) {
+            const uint32_t tb[2] = { (vif.base + (vif.offset & -vif.dbf)) & 0x3FF, (vif.base + (vif.offset & -(vif.dbf ^ 1))) & 0x3FF };
+            uint32_t c = 0;
+            ask = 0; dc_vu1_cur_prog = (uint16_t)s;
+            if (tb[0] == top && (c = dc_vu1n_nc_run(&dc_vu1, t, (uint32_t)(te - t), h->grid, &p, tb))) {
+                dc_vu1.itop = vif.itops;
+                vif.dbf ^= c & 1; vif.tops_cur = tb[c & 1];
+                vif.cl = 4; vif.wl = 4; vif.fast = 1; vif.st = 1;     /* as sd_run_fp after a batch */
+                nt += c; t += c - 1;
+                continue;
+            }
+        }
+        ask = 1;
         m.b.hdr = hd; m.b.tag = hd + 4; m.b.pos = p; m.b.col = p + 3 * n; m.b.uv = p + 3 * n + cw; m.b.n = n; m.b.top = top;
         p = m.b.uv + uw * n;
         dc_sd_bound.t = t; dc_sd_bound.starts = starts;
