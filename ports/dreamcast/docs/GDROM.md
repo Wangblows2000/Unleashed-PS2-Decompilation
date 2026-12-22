@@ -365,6 +365,16 @@ What still used the disc or the VRAM L2 in play, and what now happens:
 | traffic | cause | change |
 |---|---|---|
 | "afs" commands in play | no game ADXF read: ANON re-reads of dropped file pages (`file_refill`, 2-3 commands each) and arithmetic-delta passes (`ad_pass`, the file page again) | a dropped page goes to a VRAM L2 slot keyed (entry sector, offset); its return is a copy, hash-checked. In play no AD pass; a refused page stored to since its read goes to the raw VRAM tier |
-| code page first touches | functions entered in play, talk scenes or hubs but placed in `rare` or unlisted, spread over ~60 pages | `#tier warm` (after `load`): ~1,500 functions, 7-8 pages, read in one sequential pass per stage load / scene entry |
-| L2 copies in talk scenes | 36 pages a frame over 29 frames, nothing pinned outside stages (Chip talk: ~1,100 copies/s) | the pages that cycle are pinned, most page-ins first (`scene_hot`) |
+| code page first touches | functions entered in play, talk scenes or hubs but placed in `rare` or unlisted, spread over ~60 pages | `#tier warm` (after `load`): ~2,000 functions, 8 pages, read in one sequential pass per stage load / scene entry |
+| L2 copies in talk scenes | Chip talk ran 36 code pages a frame over 29 frames (~1,100 copies/s) | the 62 functions of that loop outside the head tiers lie together at the start of the warm tier. Pinning the cycling pages outside stages was tried and removed: pins learned before the scene left 6 frames for it (1,290 copies/s) |
+| L2 copies in play | the 23 pinned pages were a fixed list; pages used every frame cycled through the 6 free frames while pinned pages ran about once a second (night 48-125 copies/s) | the page used least gives its pin to a cycling page (`dc_vm_pin_sample`, `ph_trade`; a page whose head slot is lent goes to a victim slot first); the per-frame functions moved into the pinned tiers |
 | stage music | 16 sectors a command | 32 sectors a command (`RCACHE_BGM`); the refill logic is unchanged |
+
+Per second of stage play, Flycast + FLYCAST_GDLAT, dev GDI PROF=0, same pads (pg0 = 21497022):
+| run | drive ms/s | commands/s | cold | ANON file re-reads (`afs`) | stream | L2 code copies/s | disc page-ins/s | ANON CPU ms/s avg / worst 2 s |
+|---|---|---|---|---|---|---|---|---|
+| Dragon Road pg0 | 439 | 3.10 | 0.20 | 1.40 | 1.47 | 1.3 | 0.19 | 210 / 740 |
+| Dragon Road hp3 | 217 | 1.57 | 0.20 | 0.26 | 0.78 | 1.3 | 0.13 | 107 / 636 |
+| tutorial gdl1 (= pg0 order) | 304 | 2.47 | 0.49 | 0.51 | 1.39 | 9.8 | 0.46 | 82 / 259 |
+| tutorial hp3 | 171 | 1.32 | 0.29 | 0.08 | 0.78 | 1.9 | 0.28 | 37 / 195 |
+| night 0x3C pg0 | 299 | 2.42 | 0.50 | 0.63 | 1.07 | 48.5 | 0.18 | 214 / 542 |

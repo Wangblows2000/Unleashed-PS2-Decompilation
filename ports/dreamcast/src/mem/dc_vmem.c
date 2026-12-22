@@ -2794,6 +2794,7 @@ int dc_vm_resident(uint32_t va) {
     return r && r->kind == K_PAGED && r->pt[(va - r->va) / DC_VM_FRAME] != NONE;
 }
 /* pinned frame: busy 2 (pick_victim skips busy frames; a thread fill marks its frame busy 1 until frame_publish) */
+static uint8_t pin_use[256];                            /* per code frame: dc_vm_pin_sample; a new pin starts high, judged from the next window on */
 int dc_vm_pin(uint32_t va, uint32_t size, int on) {
     region_t *r = find(va);
     if (!r || r->kind != K_PAGED || !size) return 0;
@@ -2804,21 +2805,31 @@ int dc_vm_pin(uint32_t va, uint32_t size, int on) {
     for (; p <= e && p < np; p++) {
         uint16_t i = r->pt[p];
         if (i == NONE) continue;
-        if (on && !fr[i].busy && held + DC_VM_PIN_SPARE < nfr) { fr[i].busy = 2; held++; n++; }
+        if (on && !fr[i].busy && held + DC_VM_PIN_SPARE < nfr) { fr[i].busy = 2; held++; n++; if (i < sizeof pin_use) pin_use[i] = 255; }
         else if (!on && fr[i].busy == 2) { fr[i].busy = 0; fr[i].ref = 1; n++; }
     }
     irq_restore(o);
     return n;
 }
+/* Use of the pinned code frames: a sample every 250 ms (dc_cold.c play_watch) counts the frames whose translation was
+ * loaded after one of the last two flushes, i.e. code run in the last few frames (a flush empties the UTLB, every page of
+ * the current frame loads again). 8 samples = one window of play_hot. */
+void dc_vm_pin_sample(void) {
+    int o = irq_disable();
+    for (unsigned i = 0; i < nfr && i < sizeof pin_use; i++) if (fr[i].busy == 2 && fr[i].ld + 1 >= tlb_gen && pin_use[i] < 255) pin_use[i]++;
+    irq_restore(o);
+}
 uint32_t dc_vm_tlb_gen(void) { return tlb_gen; }
-uint32_t dc_vm_pin_idle(uint32_t since, unsigned skip) {
+void dc_vm_pin_window(void) { memset(pin_use, 0, sizeof pin_use); }
+uint32_t dc_vm_pin_cool(unsigned max, unsigned skip) {
     uint32_t va = 0;
     int o = irq_disable();
-    for (unsigned i = 0; i < nfr && !va; i++) {
-        if (fr[i].busy != 2 || fr[i].region < 0 || fr[i].ld > since) continue;
-        if (skip) { skip--; continue; }
-        va = reg[fr[i].region].va + fr[i].page * DC_VM_FRAME;
-    }
+    for (unsigned u = 0; u <= max && !va; u++)
+        for (unsigned i = 0; i < nfr && i < sizeof pin_use && !va; i++) {
+            if (fr[i].busy != 2 || fr[i].region < 0 || pin_use[i] != u) continue;
+            if (skip) { skip--; continue; }
+            va = reg[fr[i].region].va + fr[i].page * DC_VM_FRAME;
+        }
     irq_restore(o);
     return va;
 }
