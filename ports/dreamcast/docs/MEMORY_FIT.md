@@ -387,6 +387,25 @@ All numbers are flycast at 16 MiB, Dragon Road (DR) run window unless noted.
 
 **Measured:** not yet in game. It ships in the batch build (b52) and is gated there. Expected: about 15-19 cold refused TEMP frames become evictable, against a compressible working set that exceeds the evictable frames by only a few.
 
+**Stage play (hw-adstall, 2026-12-22): no disc for an AD, and no page can get stuck.** In stage play (`dc_cold_in_play`) `ad_pass` makes a
+delta only from file bytes that an L2 slot in VRAM holds. The frame of a page in every state leaves like this:
+| state | way out in play |
+|---|---|
+| not queued (`adq` 0), stored to all over | the first drop attempt queues it |
+| queued (`adq` 1, `adh` 0), raw slot free | clock: record forgotten, page to the raw tier (19.20) |
+| queued, no raw slot, file bytes in VRAM | `ad_pass`: AD from VRAM (3.5 ms, no disc), then the AD drop |
+| queued, no raw slot, bytes not in VRAM | stays resident; after play the AD is made from the disc; if a demand fault finds no other frame: `rt_last` |
+| AD made (`adh`), page unchanged, bytes still in VRAM | AD drop; the return is a copy + the delta |
+| AD made, bytes gone from VRAM | AD freed, queued again (rows above): the return would read the disc |
+| AD made, page stored to since | AD freed, queued again |
+| `adq` 2 (delta refused) | record forgotten: ordinary refused page (raw tier, `rt_last`) |
+| `rt_hold` 1 (a raw slot is being given back, IRQs off) | no raw store and no `rt_last`; the release fails (`migfail`), nothing is lost; ends in the same IRQ-off section |
+`rt_last` (end of `zr_squeeze`): one refused page, whatever its record / queue / AD, to a raw slot made from an L2 victim slot
+(`dc_cold_l2_yield`: a copy of disc data) or free VRAM. No disc, no other thread. The pool is exhausted only when VRAM is too.
+Before this a queued page depended on the anon thread's disc read, which a squeeze skips and which needs three free frames itself.
+Tests: `tests/mem/deltatest.c` play_no_stuck (14 refused pages on 9 frames, no raw slot, no disc read, contents exact), play_ad_vram,
+play_ad_base_gone, play_last (with an AD; inside `rt_hold`), play_raw_release.
+
 ### 19.7 GCLOCK use counts; changed-sub-block census of retained copies (2026-12-13, code-first batch)
 - **Problem (19.5 run, 1-bit clock).** About 110 evictions/s over about 48 evictable frames means the hand passes a frame every ~0.44 s.
   - So a page untouched for one pass is evicted, even if it is touched several times per update.
