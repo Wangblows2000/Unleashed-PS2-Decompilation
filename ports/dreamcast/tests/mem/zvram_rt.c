@@ -35,7 +35,7 @@
 #include <string.h>
 #include <sys/mman.h>
 
-#define NVF 16u                                  /* VRAM zframes (1 MiB, as gs_pvr.c DC_GS_PVR_ZVRAM) */
+#define NVF 16u                                  /* VRAM zframes of the test (the game: 13, gs_pvr.c DC_GS_PVR_ZVRAM) */
 #define VSZ (4u << 20)
 static uint8_t *vlo, *vhi;                       /* the "VRAM" range: 64 KiB chunks, bump + a free list */
 static uint8_t *vfl[64];

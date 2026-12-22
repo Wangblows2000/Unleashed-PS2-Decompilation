@@ -81,6 +81,54 @@ static inline void tz_run(uint32_t *h, int q, uint32_t ties) {   /* end of a run
     (void)ties;
 #endif
 }
+/* ---------------- depth kept over a mid-frame flush ----------------
+ * A scene that ends early goes on in a new one that starts from a copy of its colour; the PVR cannot load a depth buffer.
+ * What the GS picture then misses first is the depth 2D code writes without colour: a full-screen quad of alpha 0, ZTST
+ * ALWAYS, at the nearest Z (it hides every depth-tested draw behind it that follows), the alpha 0 window mask of the
+ * Werehog radar. Those strips of the TR list - Z write, and either nothing visible (untextured, vertex alpha 0) or test
+ * ALWAYS (they set the depth, visible or not) - are copied here as the list is sent, as alpha 0 strips; the next scene of
+ * the same target starts its TR list with them (gs_pvr.c seg_ensure) and they are recorded again when that one is sent.
+ * Belongs to one capture (zk_key), empty again when another scene is drawn into it and at the end of the
+ * frame. Full: the rest is not kept (zk_over). A copy has the test of the entry as recorded, before the edits of this pass
+ * (NEVER for a mask nothing later in THIS scene depends on: the next one's draws may). */
+#define ZK_MAX 96u
+static uint32_t zk_e[ZK_MAX][8], zk_n;
+static pvr_ptr_t zk_cur, zk_key;            /* the open scene's capture; the capture the entries belong to */
+static uint32_t zk_h[8], zk_c[8];           /* the run's header (as an invisible, untextured one); the last user clip */
+static uint8_t zk_on, zk_hd, zk_new = 1;        /* run: 1 its alpha 0 strips, 2 every strip; header stored; scene stored none yet */
+#ifndef DC_NOSTATS
+static uint32_t zk_over;
+#endif
+static void zk_header(const uint32_t *p, uint32_t f, int w) {
+    const uint32_t b = p[2] >> 26;          /* blend: source << 3 | destination */
+    zk_hd = 0;
+    zk_on = !w ? 0 : f == PVR_DEPTHCMP_ALWAYS || b == (PVR_BLEND_ZERO << 3 | PVR_BLEND_ONE) ? 2
+          : !(p[0] & 8) && (b == (PVR_BLEND_SRCALPHA << 3 | PVR_BLEND_INVSRCALPHA) || b == (PVR_BLEND_SRCALPHA << 3 | PVR_BLEND_ONE)) ? 1 : 0;
+    if (!zk_on) return;
+    memcpy(zk_h, p, 32);
+    zk_h[0] &= ~(8u | 4u);                  /* no texture, no offset colour */
+    zk_h[2] = (p[2] & 0x03FFFFFFu) | (uint32_t)(PVR_BLEND_SRCALPHA << 3 | PVR_BLEND_INVSRCALPHA) << 26;
+    zk_h[1] &= ~(1u << 25);                 /* (KOS's texture bit) */
+    zk_h[3] = 0;
+}
+static __attribute__((noinline)) void zk_strip(uint32_t s, uint32_t e) {   /* TR entries [s, e): one strip */
+    if (zk_new) { zk_new = 0; zk_n = 0; zk_key = zk_cur; }
+    const uint32_t c = (zk_h[0] >> 16 & 3) != 0;
+    if (zk_n + (zk_hd ? 0 : 1 + c) + (e - s) > ZK_MAX) {
+#ifndef DC_NOSTATS
+        if (!zk_over++) printf("PVR-NOTE: more than %u depth-only entries in a scene: not all kept over a flush\n", (unsigned)ZK_MAX);
+#endif
+        return;
+    }
+    if (!zk_hd) { if (c) memcpy(zk_e[zk_n++], zk_c, 32); memcpy(zk_e[zk_n++], zk_h, 32); zk_hd = 1; }
+    for (; s < e; s++) { memcpy(zk_e[zk_n], ta_entry(TA_TR, s), 32); zk_e[zk_n][6] = 0; zk_e[zk_n++][7] = 0; }
+}
+static inline void zk_open(pvr_ptr_t rtt) {  /* a scene into rtt was accepted: what the kept entries hid there is drawn anew */
+    zk_cur = rtt;
+    if (rtt && rtt == zk_key) zk_n = 0;     /* (its masks are in this scene's TR list, or gone: a clear) */
+}
+void ta_zdrop(pvr_ptr_t capture) { if (capture && capture == zk_key) zk_n = 0; }   /* a scene that will be rendered into it exists */
+uint32_t ta_zkeep(pvr_ptr_t capture, const uint32_t **e) { *e = zk_e[0]; return zk_key == capture ? zk_n : 0; }
 static void tz_pass(int l, const ta_seg_t *seg, int nseg, int keep_open) {
     const int track = l == TA_PT || (tz_done & ((1u << l) - 1)) != (1u << l) - 1;   /* depth only, no change */
     if (l != TA_TR && !tz_hold) {
@@ -94,6 +142,7 @@ static void tz_pass(int l, const ta_seg_t *seg, int nseg, int keep_open) {
     uint32_t *th = NULL, aor = 0, nv = 0; float xy[8]; int32_t rz = 0, rd = 0;   /* the TR run for tv_run */
     if (l == TA_TR) tv.n = tv.cov = 0;      /* (a rectangle of a part sent before stays) */
     int32_t gt = 0, w = l == TA_PT || tz_w[l], z0 = 0, zm = 0, dz = 0, max = tz_max;
+    uint32_t col = 0, st = 0;               /* the strip: OR of its colours, first entry */
     for (int i = 0; i < nseg; i++) {
         uint32_t s = seg[i].s[l], e = seg[i].e[l];
         while (s < e) {
@@ -110,14 +159,15 @@ static void tz_pass(int l, const ta_seg_t *seg, int nseg, int keep_open) {
                         if (!nv++) rz = z;
                         rd |= z ^ rz; aor |= p[6];
                     }
-                    if (first) { z0 = zm = z; dz = 0; first = 0; }
-                    else { dz |= z ^ z0; if (z > zm) zm = z; }
+                    if (first) { z0 = zm = z; dz = 0; first = 0; col = p[6]; st = s - n; }
+                    else { dz |= z ^ z0; if (z > zm) zm = z; col |= p[6]; }
                     if (c & (1u << 28)) {   /* end of strip */
                         if (q && (dz || z0 < max || (gt && z0 - TZ_ULP <= max))) q = 0;
                         if (h && !dz && z0 == max) ties++;
                         if (dz) zm -= TZ_ULP;
                         else if (w && h && l == TA_TR) tz_hold = TZ_HOLD;
                         if (w && zm > max) max = zm;
+                        if (l == TA_TR && zk_on && (zk_on == 2 || !(col >> 24))) zk_strip(st, s - n + 1);
                         first = 1;
                     }
                 } else if (c >> 29 == 4) {
@@ -127,9 +177,10 @@ static void tz_pass(int l, const ta_seg_t *seg, int nseg, int keep_open) {
                     h = !track && (f == PVR_DEPTHCMP_GEQUAL || f == PVR_DEPTHCMP_GREATER) ? p : NULL;
                     q = h != NULL; gt = f == PVR_DEPTHCMP_GREATER; ties = 0;
                     w = l == TA_PT || !((p[1] >> 26) & 1);
+                    if (l == TA_TR) zk_header(p, f, w);
                 } else if (c >> 29 == 1 && l == TA_TR) {   /* user clip of the headers from here on: ends the run */
                     if (th) { tz_run(h, q, ties); h = NULL; ties = 0; tv_run(th, aor, xy, nv, rz, rd); th = NULL; }
-                    memcpy(tv.clip, &p[4], sizeof tv.clip);
+                    memcpy(tv.clip, &p[4], sizeof tv.clip); memcpy(zk_c, p, 32);
                 }
             }
         }
@@ -143,6 +194,7 @@ static void tz_pass(int l, const ta_seg_t *seg, int nseg, int keep_open) {
 static void tz_scene_end(void) {
     if (tz_hold) tz_hold--;
     tz_max = 0; tz_done = 0; memset(tz_w, 0, sizeof tz_w);
+    zk_new = 1; zk_on = 0; zk_hd = 0;
 #ifndef DC_NOSTATS
     if (!(++tz_scn & 1023)) { printf("PVR-NOTE: depth ties: %lu runs sent with ALWAYS, %lu strips left to the PVR; invisible layers: %lu runs dropped, "
                                       "%lu wrote depth (1024 scenes)\n", (unsigned long)tz_fix, (unsigned long)tz_left, (unsigned long)tv_drop, (unsigned long)tv_wait); tz_fix = tz_left = tv_drop = tv_wait = 0; }

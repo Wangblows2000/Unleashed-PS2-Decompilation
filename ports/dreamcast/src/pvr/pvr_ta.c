@@ -106,48 +106,77 @@ uint32_t ta_opb_sent(void) {
     const uint32_t init = PVR_GET(PVR_TA_OPB_INIT), pos = PVR_GET(PVR_TA_OPB_POS) << 2;
     return pos > init && pos <= PVR_GET(PVR_TA_OPB_END) ? (pos - init) >> 2 : 0;
 }
-/* Data in the pool: per chunk one run of OPB_RUN entries is cut into objects as the TA does (<= 6 triangles, the tiles
- * of the object's box) and scaled to the chunk. A full pool reads 384 of its 4096 entries. The user clip is not applied
- * (estimate too high there). */
-#define OPB_RUN 12u
-uint32_t ta_opb_est(int l, uint32_t s, uint32_t e) {
+/* Data in the pool: per chunk one run of entries is cut into objects as the TA does (<= 6 triangles, the tiles
+ * of the object's box) and scaled to the chunk. With TA_OPB_RUN a full pool reads 384 of its 4096 entries. The user clip
+ * is not applied (too high there). */
+uint16_t ta_opb_tile[TA_NLISTS][TA_TILES], ta_opb_pool[TA_NLISTS][TA_TILES];
+uint32_t ta_opb_est(int l, uint32_t s, uint32_t e, uint32_t run) {
     uint32_t sum = 0;
     while (s < e) {
         uint32_t n = TA_CHUNK - (s & (TA_CHUNK - 1));
         if (n > e - s) n = e - s;
-        const uint32_t m = n < OPB_RUN ? n : OPB_RUN;
-        const uint32_t *p = ta_entry(l, s + (n - m) / 2);
-        uint32_t t = 0; int nv = 0;
-        float x0 = 0, y0 = 0, x1 = 0, y1 = 0, qx = 0, qy = 0;       /* box; previous vertex */
-        for (uint32_t i = 0; i < m; i++, p += 8) {
+        const uint32_t m = n < run ? n : run;
+        const uint32_t *p = ta_entry(l, s + (n - m) / 2), *const pe = p + 8 * m;
+        const uint16_t k = (uint16_t)(4u * n / m);                  /* quarter pointers a sampled one stands for */
+        uint32_t t = 0, nv = 0;
+        int x0 = 0, y0 = 0, x1 = 0, y1 = 0, x, y, px = 0, py = 0;   /* tiles + 1 (0: before the first): box, vertex, previous */
+        do {
             const uint32_t w = p[0];
-            const int vtx = (w >> 29) == 7;
+            const float *const v = (const float *)(const void *)p;
+            const int vtx = w >> 29 == 7, end = vtx && (w & (1u << 28));
+            p += 8;
             if (vtx) {
-                const float x = ((const float *)p)[1], y = ((const float *)p)[2];
+                __builtin_prefetch(p);
+                x = (int)(v[1] * (1 / 32.0f) + 1.0f); y = (int)(v[2] * (1 / 32.0f) + 1.0f);
                 if (!nv) { x0 = x1 = x; y0 = y1 = y; }
-                else { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
-                nv++;
-            }
-            const int full = nv == 8;
-            if (nv >= 3 && (full || !vtx || (w & (1u << 28)) || i + 1 == m)) {
-                if (x1 >= 0 && y1 >= 0 && x0 < 640.0f && y0 < 480.0f) {
-                    const int a = x0 > 0 ? (int)x0 >> 5 : 0, b = y0 > 0 ? (int)y0 >> 5 : 0;
-                    const int c = x1 < 639.0f ? (int)x1 >> 5 : 19, d = y1 < 479.0f ? (int)y1 >> 5 : 14;
-                    t += (uint32_t)((c - a + 1) * (d - b + 1));
+                else {
+                    if (x < x0) x0 = x;
+                    if (x > x1) x1 = x;
+                    if (y < y0) y0 = y;
+                    if (y > y1) y1 = y;
                 }
-                if (full && !(w & (1u << 28))) {                    /* the next object repeats the last two vertices */
-                    const float x = ((const float *)p)[1], y = ((const float *)p)[2];
-                    nv = 2; x0 = x < qx ? x : qx; x1 = x < qx ? qx : x; y0 = y < qy ? y : qy; y1 = y < qy ? qy : y;
-                } else nv = 0;
+                if (++nv < 8 && !end && p != pe) { px = x; py = y; continue; }
+            } else x = y = 0;
+            if (nv >= 3 && x1 > 0 && y1 > 0 && x0 <= 20 && y0 <= 15) {
+                const uint32_t a = x0 > 0 ? (uint32_t)x0 - 1 : 0, c = (x1 < 20 ? (uint32_t)x1 : 20) - a;
+                uint32_t r = y0 > 0 ? (uint32_t)y0 - 1 : 0;
+                uint16_t *h = &ta_opb_pool[l][20 * r + a];
+                r = (y1 < 15 ? (uint32_t)y1 : 15) - r;
+                do {
+                    uint32_t u = c;
+                    t += c;
+                    do *h++ += k; while (--u);
+                    h += 20 - c;
+                } while (--r);
             }
-            if (!vtx || (w & (1u << 28))) nv = 0;
-            else { qx = ((const float *)p)[1]; qy = ((const float *)p)[2]; }
-        }
+            if (nv == 8 && !end) {                                  /* the next object repeats the last two vertices */
+                nv = 2;
+                x0 = x < px ? x : px; x1 = x < px ? px : x; y0 = y < py ? y : py; y1 = y < py ? py : y;
+            } else nv = 0;
+            px = x; py = y;
+        } while (p != pe);
         sum += m == n ? t : t * n / m;
         s += n;
     }
     return sum;
 }
+/* A tile's list of n pointers and its end mark: the first block holds B - 1 of them and the link, every further block of
+ * B words B - 1 more (chk_close counts the same way). */
+static inline uint32_t opb_tile_words(uint32_t q, uint32_t B) {
+    const uint32_t n = (q + 3) / 4;
+    return n < B ? 0 : (n - 1) / (B - 1) * B;
+}
+uint32_t ta_opb_words(uint32_t k, uint32_t *sent) {
+    uint32_t a = 0, w = 0;
+    for (int l = 0; l < TA_NLISTS; l++) for (uint32_t t = 0; t < TA_TILES; t++) {
+        const uint32_t s = ta_opb_tile[l][t], e = (s + ta_opb_pool[l][t]) * k >> 8;
+        if (l == TA_PT) { a += opb_tile_words(s, TA_OPB_PT); w += opb_tile_words(e, TA_OPB_PT); }
+        else { a += opb_tile_words(s, TA_OPB_OP); w += opb_tile_words(e, TA_OPB_OP); }
+    }
+    *sent = a;
+    return w;
+}
+_Static_assert(TA_OPB_OP == TA_OPB_TR, "ta_opb_words");
 
 /* ---------------- TA stream check (dev builds; compiled out with DC_NOSTATS, the dist profile) ----------------
  * Parses every 32-byte entry a sampled scene sends (one in TA_CHK_STRM of the streamed scenes, one in TA_CHK_EVERY of
@@ -403,6 +432,7 @@ int dc_pvr_diag(char *b, int n) {
     return o + snprintf(b + o, (size_t)(n - o), " TA op%lu pt%lu tr%lu", (unsigned long)ta_last.lbytes[0],
                         (unsigned long)ta_last.lbytes[1], (unsigned long)ta_last.lbytes[2]);
 }
+#include "ta_pass.h"   /* tz_pass: edits of a list before it is sent (depth ties, invisible translucent layers); ta_zkeep: depth kept over a flush */
 /* 1: scene open (send its lists, then ta_close); 0: not kicked (bad target, reported): send nothing. */
 int ta_open(pvr_ptr_t rtt, uint32_t rw, uint32_t rh, uint32_t stride) {
     if (rtt ? (rw == 0 || rh == 0 || stride < rw || (stride & 3)) : (rw | rh | stride) != 0) {
@@ -430,10 +460,9 @@ int ta_open(pvr_ptr_t rtt, uint32_t rw, uint32_t rh, uint32_t stride) {
         return 0;
     }
     ta_is_open = 1;
+    zk_open(rtt);
     return 1;
 }
-#include "ta_pass.h"   /* tz_pass: edits of a list before it is sent (depth ties, invisible translucent layers) */
-
 uint32_t ta_send_list(int l, const ta_seg_t *seg, int nseg, int keep_open) {
     uint64_t t0 = DC_STAT_NS();
     uint32_t b0 = ta_cur.bytes;
@@ -496,6 +525,7 @@ void ta_release(int l) {
 }
 
 void ta_frame_end(void) {
+    zk_n = 0;                               /* (depth is kept within a frame only) */
     chk_frame();
     pool_reset();
     ta_last = ta_cur;
