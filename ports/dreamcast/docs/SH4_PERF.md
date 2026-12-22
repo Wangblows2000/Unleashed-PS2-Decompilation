@@ -593,11 +593,12 @@ Same traces (hw-int 201d12f4) on the linked layouts before and after (`order_tex
 | tutorial at the prompt, 3 updates | 383,784 -> 320,556 (-16 %) | 346,206 -> 316,850 (-8 %) |
 | tutorial, run forward, 3 updates | 407,558 -> 342,580 (-16 %) | 377,808 -> 360,784 (-5 %) |
 
-An order made for exactly the ELF it is linked into predicts -19 / -22 / -23 %: a last regeneration on the final sources is worth
-it. It needs no emulator run: the traces of an older ELF are moved by symbol name (`OLD_ELF:PREFIX`, ~6 minutes):
+Refresh on the final sources, no emulator run needed: the traces of an older ELF are moved by symbol name (`OLD_ELF:PREFIX`).
+A new item set repacks the unlisted functions behind it, which costs about a third of the predicted gain; `--keep` then rearranges
+the same items in an ELF linked with the order file, so everything else stays where the search saw it. ~6 minutes each, relink after each:
 
-    python3 tools/prof/order_text.py NEW_ELF OLD_ELF:DR/cachesim_0 OLD_ELF:TUT/cachesim_0 OLD_ELF:TUT/cachesim_1 --seconds 300
-    make ...    # relink
+    python3 tools/prof/order_text.py NEW_ELF OLD_ELF:DR OLD_ELF:TUT0 OLD_ELF:TUT1 --seconds 300          # items changed a lot
+    python3 tools/prof/order_text.py NEW_ELF OLD_ELF:DR OLD_ELF:TUT0 OLD_ELF:TUT1 --seconds 300 --keep   # after the relink
 
 Left (Dragon Road, per update): 30k write misses on `dc_vu1` and 19k on the stack page. dc_sd_ncf_PI and dc_sd_nc_PIv write whole
 32-byte lines of VU memory in order: `movca.l` for the full lines would save the read of each line.
