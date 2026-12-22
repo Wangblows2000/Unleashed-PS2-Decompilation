@@ -262,6 +262,25 @@ static void vram_put(void *dst, const void *src) {
     }
 }
 static void l2_count(void) { if (l2_nv < l2_nv_min) l2_nv_min = l2_nv; if (l2_nv > l2_nv_max) l2_nv_max = l2_nv; }
+/* slot s loses its page (IRQs masked). A page can have two slots for a while (l2_done): only the slot l2_of names clears
+ * l2_of, or dropping the spare copy would lose the good one. */
+static inline void l2_drop(uint32_t s) {
+    uint32_t pg = l2_page[s];
+    if (pg != 0xFFFF && l2_of[pg] == s + 1) l2_of[pg] = 0;
+    l2_page[s] = 0xFFFF;
+}
+/* the copy of pg into slot s (busy, empty) is written (IRQs masked). l2_of is read again: it can have changed while the
+ * copy ran with IRQs on. Another slot holds pg: the own slot of a head page wins and the other is emptied (a head slot
+ * that keeps its page without l2_of naming it would be neither used, lent nor refilled again); a victim slot stays empty. */
+static void l2_done(uint32_t s, uint32_t pg) {
+    const uint32_t cur = l2_of[pg];
+    l2_busy[s]--;
+    if (cur && cur != s + 1) {
+        if (s >= L2_HEAD) return;
+        if (!l2_busy[cur - 1]) l2_drop(cur - 1);
+    }
+    l2_page[s] = (uint16_t)pg; l2_of[pg] = (uint8_t)(s + 1);
+}
 /* Lent head slots (plan item A): during stage play the head slots of the code pages the stage list pinned in frames hold
  * copies nothing can use until the pins go (g84 DR and night: core 21/21 pinned, 'cold: play pages' only 11 and 16).
  * Once the stage list is pinned (PH_LEND) they join the compressed ANON store as VRAM zframes (src/mem/dc_vmem.c dc_vm_zr_lend; texture
@@ -300,7 +319,7 @@ static int l2_unlend(uint32_t p, int copy) {
     if (!copy) return 1;
     l2_write(p, p, (const void *)(uintptr_t)(cold_lo + p * DC_VM_FRAME));   /* the pinned page */
     old = irq_disable();
-    l2_page[p] = (uint16_t)p; l2_of[p] = (uint8_t)(p + 1); l2_busy[p]--;
+    l2_done(p, p);                                        /* (a victim copy of an earlier trade goes) */
     irq_restore(old);
     return 1;
 }
@@ -314,13 +333,6 @@ static void l2_reclaim(int pinned) {          /* pinned: lend_pg pages are still
     if (n) printf("cold: l2 took back %u head slots from zram (%u still lent)%s\n", n, (unsigned)__builtin_popcount(l2_lent), pinned ? "" : " (refiled on eviction)");
 }
 static int l2_file(uint32_t pg, const void *src);
-/* slot s loses its page (IRQs masked). A page can have two slots for a while (l2_unlend, l2_file): only the slot l2_of
- * names clears l2_of, or dropping the spare copy would lose the good one. */
-static inline void l2_drop(uint32_t s) {
-    uint32_t pg = l2_page[s];
-    if (pg != 0xFFFF && l2_of[pg] == s + 1) l2_of[pg] = 0;
-    l2_page[s] = 0xFFFF;
-}
 /* the frame dst is about to be refilled: its page (clean code) goes to a victim slot unless L2 has it */
 static void l2_victim(void *dst) {
     if (!ftag) return;
@@ -356,8 +368,8 @@ static int l2_file(uint32_t pg, const void *src) {
     uint64_t t0 = DC_STAT_NS();
     l2_write(s, pg, src);
     old = irq_disable();
-    if (was && was != s + 1 && l2_of[pg] == was && !l2_busy[was - 1]) l2_drop(was - 1);   /* the victim copy it came from */
-    l2_page[s] = (uint16_t)pg; l2_of[pg] = (uint8_t)(s + 1); l2_use[s] = ++l2_clock; l2_fl[s] = l2_flip; l2_busy[s]--;
+    l2_use[s] = ++l2_clock; l2_fl[s] = l2_flip;
+    l2_done(s, pg);
     irq_restore(old);
     l2_victims++; l2_vict_ns += DC_STAT_NS() - t0;
     return 1;
@@ -375,8 +387,7 @@ static int l2_get(uint32_t pg, void *dst) {
     if (got != l2_sum[s]) {                      /* corrupt copy (row F): drop the slot, the page comes from the disc */
         l2_bad_r++; DC_CRUMB(CR_L2R, 0x10000000u | s << 16 | pg, l2_bad_r);
         old = irq_disable();
-        if (l2_of[pg] == s + 1) l2_of[pg] = 0;
-        l2_page[s] = 0xFFFF; l2_busy[s]--;
+        l2_drop(s); l2_busy[s]--;
         irq_restore(old);
         return -1;
     }

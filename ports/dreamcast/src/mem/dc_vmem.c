@@ -3301,7 +3301,7 @@ static void ad_pass(void) {
     if (sq != sq_seen) { sq_seen = sq; ad.starved++; return; }
     if (!refill_fn || !fown || !afree || (play_raw() && rt_room())) return;   /* stage play: no disc for an AD while the raw
                                                           * tier has room; with none, a queued page could never leave its frame */
-    for (int done = 0; done < 2; done++) {
+    for (int done = 0, disc = 0; done < 2 && !(disc && play_raw()); done++) {   /* in play one disc read per pass: the music's drive */
         mutex_lock(&refill_mtx);
         int o = irq_disable();
         uint16_t n64 = now64();
@@ -3318,8 +3318,10 @@ static void ad_pass(void) {
         anon_used_update();
         irq_restore(o);
         uint64_t t0 = timer_ns_gettime64();
-        int rc = t2 ? refill_fn((void *)(uintptr_t)f, sa, sb, eo, (void *)(uintptr_t)t1, (void *)(uintptr_t)t2) : -1;
-        if (!rc && dc_cold_file_put) dc_cold_file_put(sa, eo, (const void *)(uintptr_t)f);   /* the base of this page's refill */
+        int rc = -1, vr = t2 && dc_cold_file_get && !dc_cold_file_get(sa, eo, (void *)(uintptr_t)f) && fhash(f) == r->fhs[pg];   /* from VRAM, */
+        if (vr) rc = 0;
+        else if (t2) { disc = 1; rc = refill_fn((void *)(uintptr_t)f, sa, sb, eo, (void *)(uintptr_t)t1, (void *)(uintptr_t)t2); }   /* else the disc */
+        if (!rc && !vr && dc_cold_file_put) dc_cold_file_put(sa, eo, (const void *)(uintptr_t)f);   /* the base of this page's refill */
         o = irq_disable();
         uint32_t pa = r->apt[pg];
         if (!rc && pa && r->fsa[pg] == sa && r->feo[pg] == eo && r->fsi[pg] == slot + 1u && adq[slot] == 1 && !adh[slot] && fhash(f) == r->fhs[pg]) {
