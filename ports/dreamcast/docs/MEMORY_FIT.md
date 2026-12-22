@@ -522,6 +522,10 @@ All numbers are flycast at 16 MiB, Dragon Road (DR) run window unless noted.
 
 ## 20. Compressed store in VRAM (2026-12-13; src/mem/dc_zvram.c)
 
+**Since hw-shards (2026-12-22):** `DC_GS_PVR_VBUF` 640 KiB per set and 13 VRAM zframes (`DC_GS_PVR_ZVRAM` 864 KiB). The
+512 KiB, 16 zframes, 3/2 bound and 202 KiB cap below are the first version. Now: 5/4 of the input, or the bytes counted by
+`ta_pack` (docs/PVR.md "Budget of a streamed scene").
+
 **Why.** At Dragon Road gameplay (g52, w11-17) the store held 108 pages, 1,586 KiB of compressed copies (~14.7 KB
 per page), in 32 pool zframes: 2 MiB of main RAM that ANON could not use for resident pages.
 

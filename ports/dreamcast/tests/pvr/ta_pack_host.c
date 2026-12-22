@@ -3,7 +3,8 @@
  *     valid, returned bytes = what the TA stores for the result.
  *  2. Random scenes of three lists through pool_short (list_spill, strm_next, strm_close): what reaches the TA, list by
  *     list, draws what was recorded; each list is ended once and gets nothing after it; strm_vram = the stored bytes of
- *     everything sent (every entry packed and counted once) and fits the buffer, also in frames that must be cut.
+ *     everything sent or more, by 5 / 4 of the input at most, and fits the buffer, also in frames that must be cut. Once
+ *     with every entry packed until the scene closes (VB_LOOSE 0), once as the game does: no more cuts, less read.
  *  3. The same with large strips on a 640 x 448 target (pixels not compared): the overflow words the TA needs (counted
  *     exactly) stay under TA_OPB_CAP, and scenes that use most of it are not cut. */
 #include <stdio.h>
@@ -25,13 +26,14 @@ typedef struct { int open, pw, ph; } tgt_t;
 static scn_t scn[SCN_MAX]; static tgt_t tg[1]; static int nscn;
 static ta_seg_t segs[SEG_MAX]; static int seg_scn[SEG_MAX], nseg, cur_seg = -1;
 static uint32_t lserial[TA_NLISTS];
-static struct { uint32_t strm_scenes, spills, scenes, frame_scenes, rtt_scenes, strm_kib, flush_opb; uint64_t pack_ns; } S;
+static struct { uint32_t strm_scenes, spills, scenes, frame_scenes, rtt_scenes, strm_kib, flush_opb; uint64_t pack_ns, opb_ns; uint32_t pack_n; } S;
 static struct { int tgt; } cur;
 static uint64_t t_ns; static uint32_t strm_less;
 #define DC_STAT_NS() t_ns
 #define DC_STAT(...) __VA_ARGS__
 static int strm = -1, strm_l = -1; static uint32_t strm_bytes, strm_vram, strm_done;
 static pvr_ptr_t bufp;
+static uint32_t vb_loose;
 static void strip_end(void) {}
 static void vq_sync(void) {}
 static void seg_close(void) { if (cur_seg >= 0) for (int l = 0; l < TA_NLISTS; l++) segs[cur_seg].e[l] = ta_cnt[l]; cur_seg = -1; }
@@ -111,7 +113,7 @@ static uint32_t gen(uint32_t *e, int hdr, int first) {
 #define LOG 65536
 static uint32_t rec[TA_NLISTS][8 * LOG], got[TA_NLISTS][8 * LOG], nrec[TA_NLISTS], ngot[TA_NLISTS];
 static int ended[TA_NLISTS], ta_isopen;
-static uint32_t n_scene, n_next, n_cut, n_opb, n_in, n_out, vmax, wmax; static uint64_t est, ptrs;
+static uint32_t n_mid, n_scene, n_next, n_cut, n_opb, n_in, n_out, vmax, wmax; static uint64_t est, ptrs;
 int ta_open(pvr_ptr_t t, uint32_t w, uint32_t h, uint32_t p) { (void)t; (void)p; if (ta_isopen || w != W || h != H) DIE("ta_open"); ta_isopen = 1; return 1; }
 uint32_t ta_send_list(int l, const ta_seg_t *g, int ns, int keep) {
     uint32_t n = 0;
@@ -122,7 +124,7 @@ uint32_t ta_send_list(int l, const ta_seg_t *g, int ns, int keep) {
     return 32 * n;
 }
 void ta_close(void) {
-    uint32_t sto = 0, words = 0; static img_t a, b;
+    uint32_t sto = 0, words = 0, sent = 0; static img_t a, b;
     ta_isopen = 0; n_scene++;
     for (int l = 0; l < TA_NLISTS; l++) {
         if (!ended[l]) DIE("list %d not ended", l);
@@ -130,12 +132,12 @@ void ta_close(void) {
         img(&a, rec[l], nrec[l]); img(&b, got[l], ngot[l]);
         if (a.h != b.h) DIE("scene %u list %d draws something else", n_scene, l);
         for (uint32_t t = 0; t < TA_TILES; t++) words += opb_tile_words(4u * b.tile[t], l == TA_PT ? TA_OPB_PT : TA_OPB_OP);
-        sto += b.sto; ptrs += b.ptr; n_in += nrec[l]; n_out += ngot[l];
+        sto += b.sto; sent += ngot[l]; ptrs += b.ptr; n_in += nrec[l]; n_out += ngot[l];
     }
-    if (sto != strm_vram) DIE("scene %u counted %u, stored %u", n_scene, strm_vram, sto);
-    if (sto > VB_ROOM) DIE("scene %u stores %u of %u", n_scene, sto, VB_ROOM);
+    if (sto > strm_vram || strm_vram > sent * 40) DIE("scene %u counted %u, stored %u, sent %u", n_scene, strm_vram, sto, sent);
+    if (strm_vram > VB_ROOM) DIE("scene %u counts %u of %u", n_scene, strm_vram, VB_ROOM);
     if (words > TA_OPB_CAP) DIE("scene %u needs %u overflow words of %u", n_scene, words, TA_OPB_CAP);
-    if (sto > vmax) vmax = sto;
+    if (strm_vram > vmax) vmax = strm_vram;
     if (words > wmax) wmax = words;
     est += ta_strm_est;
     memset(nrec, 0, sizeof nrec); memset(ngot, 0, sizeof ngot); memset(ended, 0, sizeof ended);
@@ -151,6 +153,7 @@ static void put(int l) {                                        /* list_ready an
     static uint32_t e[8 * 32];
     if (!ta_avail(l, 32) && nscn) pool_short(l, 32);
     if ((strm_done >> l & 1) && tg[0].open == strm) batch_flush(1);
+    if (strm >= 0 && l != strm_l && rand() % 4000 == 0) { seg_close(); n_mid += ta_cnt[strm_l] && strm_next(l); }   /* ended with entries in the pool */
     if (cur_seg < 0) {
         if (nseg >= SEG_MAX) batch_flush(0);
         if (tg[0].open < 0) { memset(&scn[0], 0, sizeof scn[0]); nscn = 1; tg[0].open = 0; }
@@ -191,16 +194,23 @@ int main(void) {
     }
     printf("ta_pack: 3000 streams, entries %llu -> %llu\n", (unsigned long long)tin, (unsigned long long)tout);
     tg[0] = (tgt_t){ -1, W, H }; pool_reset();
+    uint32_t cut0 = 0;
+    for (int pass = 0; pass < 2; pass++) {
+    vb_loose = pass ? VB_LOOSE_SRC : 0; S.pack_n = S.spills = n_mid = n_scene = n_next = n_cut = n_opb = n_in = n_out = vmax = 0; est = ptrs = 0;
     for (int f = 0; f < 66; f++) {                              /* frames: lists in the game's order, or mixed; 6 too large */
         srand((unsigned)f);
         const int mixed = f % 3 == 2;
         for (int l = 0; l < TA_NLISTS; l++) for (int k = f < 60 ? rand() % 1500 : 3000; k > 0; k--) put(mixed && rand() % 4 == 0 ? rand() % 3 : l);
         scene_end();
     }
-    printf("streaming: %u scenes, %u spills, %u list switches, %u cut (%u by pointers), entries %u -> %u, most stored %u of %u, "
-           "pointers %llu estimated %llu\n", n_scene, S.spills, n_next, n_cut, n_opb, n_in, n_out, vmax, VB_ROOM, (unsigned long long)ptrs, (unsigned long long)est);
+    printf("streaming, unread up to %u: %u scenes, %u spills, %u list switches (%u with entries), %u cut (%u by pointers), entries %u -> %u, read %u, most counted %u of %u, "
+           "pointers %llu estimated %llu\n", vb_loose, n_scene, S.spills, n_next, n_mid, n_cut, n_opb, n_in, n_out, S.pack_n, vmax, VB_ROOM, (unsigned long long)ptrs, (unsigned long long)est);
     if (n_next < 20 || vmax < VB_ROOM / 10 * 9) DIE("no list switch or no full buffer exercised");
     if (est < ptrs) DIE("pointer estimate below what was sent");
+    if (!n_mid) DIE("no list ended with entries in the pool");
+    if (pass && n_cut > cut0) DIE("more scenes cut than with every entry packed");
+    cut0 = n_cut;
+    }
     tg[0].pw = W = 640; tg[0].ph = H = 448; raster = 0; n_cut = n_opb = n_scene = wmax = vmax = 0;
     for (int f = 0; f < 400; f++) {
         srand((unsigned)f); big = 0.5f + rand() % 100 / 20.f;

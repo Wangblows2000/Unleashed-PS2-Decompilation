@@ -128,7 +128,7 @@ static uint32_t vu_fser;
  * vtx_buffer_used_max: the real bytes. Hardware only: flycast never advances TA_ITP_CURRENT for the Dreamcast TA
  * (reads 0) and does not enforce TA_VERTBUF_END, so no emulator run shows either.
  *  - a scene from the pool alone: <= TA pool (128 KiB) x 5/4 + 16 KiB (asserted below);
- *  - a streamed scene: the bytes stored for what was sent (counted, ta_pack) + 5/4 of the pool <= the buffer; past it
+ *  - a streamed scene: the bytes stored for what was sent (5/4, or counted by ta_pack) + 5/4 of the pool <= the buffer; past it
  *    pool_short cuts the scene mid-frame (capture + background copy, depth not carried over: what is drawn after the
  *    cut covers nearer geometry drawn before it).
  * Size: Dragon Road's start, the arch and bridge in view, stores 804 KB as sent by the game and 576 KB without the
@@ -160,7 +160,7 @@ static struct {
              fskip,               /* skipped game frames (skip_flip: nothing rendered, presented or aged) */
              vram_short, vram_kos; /* allocations given up (not enough VRAM in all after every release) / allocator refusals */
     unsigned cut_kib;     /* frames cut by the TA pool: most KiB of one (stored for its streamed scenes, input of the rest) */
-    uint64_t build_ns, fast_ns, pack_ns;
+    uint64_t build_ns, fast_ns, pack_ns, opb_ns; uint32_t pack_n;
 } S;
 /* VU1 direct path counters (report line GS-PVR VU): begin refusals by reason, accepted begins, dirty at begin, next(),
  * PRIM writes that change only the primitive type (bits 0-2) and of those the ones kept without a rebuild (PRIMSW) */
@@ -3659,7 +3659,7 @@ void dc_gs_pvr_report(void) {
            "frame: gif %u us, TA wait %u us submit %u us (%u B, %u xfers, %s), PVR render %u us | "
            "pvrtex xfers %u (%u B, hash %u us) tex %u clut %u miss %u (view %u clut %u) pal steal %u full %u dma %u sq %u (%u B, %u us) | "
            "pvn %u (%u B, %u us) stub %u bad %u vram %u fail %u reuse %u (%u B) park %u drop %u | "
-           "TA pool %u KiB (frame %u, peak %u) flush scn %u pool %u (split strips %u) | stream: spills %u scenes %u (%u KiB) present %u, scene peak %u B (vbuf %u, used max %u) zq wait %u force %u, flush vram %u opb %u, largest cut frame %u KiB, pack %u us | "
+           "TA pool %u KiB (frame %u, peak %u) flush scn %u pool %u (split strips %u) | stream: spills %u scenes %u (%u KiB) present %u, scene peak %u B (vbuf %u, used max %u) zq wait %u force %u, flush vram %u opb %u, largest cut frame %u KiB, pack %u us (%u entries), pointers %u us | "
            "alpha test -> OP %u states, PT kept %u, PT lock %u, T4 baked %u | DISPFB writes %u chg %u tick %u, empty flips %u, skipped %u, local->local %u | "
            "tables: upl live %u peak %u (hi %u, max %u) views live %u peak %u (n %u, max %u) rc live %u peak %u (max %u) ovf %u us repl %u fp memo %u\n",
            S.frames, S.prims, S.verts, S.fastv, U_(S.fast_ns / 1000), U_(gs_pvr_stats.entries[0]), U_(gs_pvr_stats.entries[1]), U_(gs_pvr_stats.entries[2]), U_(ta_ovf),
@@ -3673,7 +3673,7 @@ void dc_gs_pvr_report(void) {
            U_(TS.inl), U_(TS.inl_bytes), U_(TS.inl_ns / 1000), U_(TS.inl_stub), U_(TS.inl_bad), U_(TS.inl_vram), U_(TS.inl_fail),
            U_(TS.inl_reuse), U_(TS.inl_reuse_bytes), U_(TS.inl_park), U_(TS.inl_drop),
            U_(TA_NCHUNKS * TA_CHUNK * 32 / 1024), U_(ta_last.chunks * TA_CHUNK * 32 / 1024), U_(ta_peak * TA_CHUNK * 32 / 1024),
-           S.flush_scn, S.flush_pool, S.flush_split, S.spills, S.strm_scenes, S.strm_kib, S.present, U_(ta_last.scene_peak), U_(DC_GS_PVR_VBUF), U_(st.vtx_buffer_used_max), S.zq_wait, S.zq_force, S.flush_vram, S.flush_opb, S.cut_kib, U_(S.pack_ns / 1000),
+           S.flush_scn, S.flush_pool, S.flush_split, S.spills, S.strm_scenes, S.strm_kib, S.present, U_(ta_last.scene_peak), U_(DC_GS_PVR_VBUF), U_(st.vtx_buffer_used_max), S.zq_wait, S.zq_force, S.flush_vram, S.flush_opb, S.cut_kib, U_(S.pack_ns / 1000), S.pack_n, U_(S.opb_ns / 1000),
            S.pt_op, S.pt_keep, S.pt_lock, S.t4baked, S.dispfb_w, S.dispfb_chg, S.dispfb_tick, S.flip_empty, S.fskip, S.l2l,
            U_(upl_live), U_(upl_peak), U_(upl_hi_peak), U_(UPL_MAX), U_(view_live), U_(view_peak), U_(nviews), U_(VIEW_MAX),
            U_(rc_live), U_(rc_peak), U_(RC_MAX), U_(rc_ovf), U_(us_repl), U_(fpm_hit));
@@ -3781,8 +3781,8 @@ static int vram_drain(void) {
  * the Werehog radar's window mask and its map (stage 0x3C: black street outside the window). The gain is the depth, not
  * fill rate: a frame with one flush is two scenes and one background copy, as is a streamed frame (scene + present).
  * Budget: the scene's parameter data must fit the vertex buffer (VB_ROOM).  Every entry of a streamed scene leaves the
- * pool through strm_send, which counts what the TA stores for it (ta_pack: strm_vram); the pool entries still to come are
- * bounded by 5 / 4 of their input bytes.  (17 / 16 without offset colours, but a scene may turn fogged with the pool full:
+ * pool through strm_send, which adds what the TA stores for it to strm_vram: by the bound, 5 / 4 of its input bytes, or
+ * counted (ta_pack) where the bound is not enough; the pool entries still to come are bounded by 5 / 4.  (17 / 16 without offset colours, but a scene may turn fogged with the pool full:
  * the reserve for that, 3 / 16 of the pool, makes the bound tighter than 5 / 4 of what the pool holds, never looser.)
  * So while a scene streams the pool may hold only (VB_ROOM - strm_vram) x 4 / 5 / 4 KiB chunks (ta_lim, strm_lim); a send
  * moves entries from the bound to the count (headers store nothing, short
@@ -3791,83 +3791,205 @@ static int vram_drain(void) {
  * Object pointers (console only: pvr_ta.h TA_OPB_CAP, Flycast has no limit): opb_ok, once per spill. */
 #define TA_POOL_BYTES (TA_NCHUNKS * TA_CHUNK * 32u)
 #define VB_ROOM (DC_GS_PVR_VBUF - 16384u)
+#define TA_ENTRY_VRAM (32u * TA_VRAM_NUM / TA_VRAM_DEN)
+/* A scene that goes on is sent unread up to here, if the larger of the last two streamed scenes is larger than the pool and would
+ * have fitted unread. Its end is not known: this is what a scene of 25,000 entries (Dragon Road: 21 bytes an entry packed, 529
+ * KiB) can nearly spare, 4,900 entries by the bound, 90 KiB more than packed. Such a scene is cut then (the pool shrinks with
+ * the room left), so it must not come as a surprise: there 32 cuts, not 2, if every scene did it. */
+#define VB_LOOSE (192u << 10)
 _Static_assert(TA_POOL_BYTES / TA_VRAM_DEN * TA_VRAM_NUM <= VB_ROOM, "a scene from the TA pool alone must fit the vertex buffer");
 _Static_assert(VB_ROOM / TA_VRAM_NUM * TA_VRAM_DEN >= TA_POOL_BYTES + (160u << 10), "list streaming needs >= 160 KiB of input per scene beyond the pool");
-/* Before entries of list l leave the pool in a streamed scene (strm_send, once per entry): strips that draw nothing are
+/* Entries of list l about to leave the pool in a streamed scene that needs it (strm_send): strips that draw nothing are
  * taken out, in place, and the parameter bytes the CLX2 TA stores for the rest are returned.
  *  - Nothing drawn: a triangle is drawn where it covers a pixel centre (HALF_OFFSET 7, KOS: centres at + 0.5), so one
  *    whose box holds no centre column or no centre row of the w x h target draws nothing, whatever its state (a far
- *    mesh: 40 % of the triangles of Dragon Road's start).  A strip loses its undrawn triangles at both ends (no culling
- *    by winding, so where it starts does not matter); inside it they stay.
+ *    mesh: 40 % of the triangles of Dragon Road's start).  A strip loses its undrawn triangles at both ends (an even
+ *    number at the front: the winding stays); inside it they stay.
  *  - Stored: per strip unit of <= 6 triangles an ISP/TSP, TSP and TCW word (12 B) and its vertices, a unit after the
  *    first repeating 2 vertices; a vertex is xyz (12), uv (8, or 4 packed), base colour (4), offset colour (4) as its
  *    polygon header says.  Global parameters and tile clips: none. */
 static inline uint32_t *ta_at(int l, uint32_t i) {
     return (uint32_t *)(void *)(ta_pool + ((uint32_t)ta_chunk[l][i >> TA_CHUNK_SHIFT] << (TA_CHUNK_SHIFT + 5)) + ((i & (TA_CHUNK - 1)) << 5));
 }
-static inline void ta_mv(uint32_t *d, const uint32_t *s) {   /* whole cache line, destination not read */
-    const uint32_t b = s[1], c = s[2], e = s[3];
-    ta_movca(d, s[0]);
-    d[1] = b; d[2] = c; d[3] = e; d[4] = s[4]; d[5] = s[5]; d[6] = s[6]; d[7] = s[7];
+/* Where v lies among the pixel centres k + 0.5 of [0, hi >> 16): 2 k between centres k - 1 and k, odd on a centre; past
+ * either end as at the end.  Equal for all vertices of a strip = no centre in its closed box.  In 1 / 65536 px, + 0.5;
+ * what is less than that above a centre counts as on it. */
+static inline uint32_t px_cell(float v, int hi) {
+    int a = (int)(v * 65536.0f + 32768.0f);                      /* ftrc saturates */
+    if (__builtin_expect(a < 1, 0)) a = 1;
+    if (__builtin_expect(a > hi, 0)) a = hi;
+    return ((uint32_t)(a - 1) >> 16) + ((uint32_t)a >> 16);
 }
-/* Where v lies among the pixel centres k + 0.5 of [0, hi): 2 k between centres k - 1 and k, odd on a centre; past either
- * end as at the end.  Equal for all vertices of a triangle = no centre in its closed box. */
-static inline int px_cell(float v, float hi) {
-    if (__builtin_expect(!(v > 0.0f), 0)) return 0;
-    if (__builtin_expect(!(v < hi), 0)) return 2 * (int)hi;
-    const float t = v + 0.5f;
-    const int c = (int)t;
-    return 2 * c - (t == (float)c);
+/* n entries of a chunk to a lower place (whole cache lines, the destination not read) */
+static inline void ta_copy(uint32_t *d, const uint32_t *s, uint32_t n) {
+#if defined(__sh__)
+    __asm__ __volatile__(
+        "fschg\n"
+        "1: fmov.d @%1+,dr0\n\tfmov.d @%1+,dr2\n\tfmov.d @%1+,dr4\n\tfmov.d @%1+,dr6\n\t"
+        "movca.l r0,@%0\n\tadd #32,%0\n\tdt %2\n\t"
+        "fmov.d dr6,@-%0\n\tfmov.d dr4,@-%0\n\tfmov.d dr2,@-%0\n\tfmov.d dr0,@-%0\n\t"
+        "bf.s 1b\n\tadd #32,%0\n\t"
+        "fschg"
+        : "+r"(d), "+r"(s), "+r"(n) : : "fr0", "fr1", "fr2", "fr3", "fr4", "fr5", "fr6", "fr7", "t", "memory");
+#else
+    memmove(d, s, 32 * n);
+#endif
 }
-/* One pass: a strip is looked at (words 0-2) up to its end, then only what is kept of it moves. */
+static void ta_shift(int l, uint32_t w, uint32_t i, uint32_t n) {   /* entries [i, i + n) to w < i */
+    while (n) {
+        uint32_t k = TA_CHUNK - (w & (TA_CHUNK - 1)); const uint32_t m = TA_CHUNK - (i & (TA_CHUNK - 1));
+        if (k > m) k = m;
+        if (k > n) k = n;
+        ta_copy(ta_at(l, w), ta_at(l, i), k);
+        w += k; i += k; n -= k;
+    }
+}
+/* The vertices from p on, m of them in this chunk, up to the strip's end: returns their number, 0 = the strip goes on in
+ * another chunk.  *drop = 1: nothing drawn; -k: kept, the first k vertices draw nothing by themselves.  Most strips are
+ * kept after two or three vertices: the first one inside the target and an extent of a pixel or more both ways; one that
+ * starts outside an edge is looked at against that edge alone. */
+static inline uint32_t strip_look(const uint32_t *p, uint32_t m, float fw, float fh, int hx, int hy, int *drop) {
+    const uint32_t *const p0 = p, *const pe = p + 8 * m;
+#define V(q, k) (((const float *)(const void *)(q))[k])
+#define EOL(q) ((q)[0] >> 28 & 1)
+    const float x0 = V(p, 1), y0 = V(p, 2);
+    *drop = 0;
+    __builtin_prefetch(p + 16);
+    if (m < 3) goto end;
+    if (x0 > 0.0f && x0 < fw && y0 > 0.0f && y0 < fh) {
+        __builtin_prefetch(p + 24);
+        const float x1 = V(p, 9), y1 = V(p, 10), x2 = V(p, 17), y2 = V(p, 18);
+        if ((__builtin_fabsf(x1 - x0) >= 1.0f || __builtin_fabsf(x2 - x0) >= 1.0f)
+            && (__builtin_fabsf(y1 - y0) >= 1.0f || __builtin_fabsf(y2 - y0) >= 1.0f)) { p += 16; goto end; }
+        const uint32_t o = px_cell(x0, hx) << 16 | px_cell(y0, hy); uint32_t t = 0;
+        do {
+            if (EOL(p)) { *drop = 1; return (uint32_t)(p + 8 - p0) >> 3; }
+            p += 8;
+            if (p == pe) return 0;
+            __builtin_prefetch(p + 16);
+            t |= o ^ (px_cell(V(p, 1), hx) << 16 | px_cell(V(p, 2), hy));
+        } while (!(t & 0xFFFFu) || !(t >> 16));
+        *drop = -(int)((uint32_t)(p - p0) >> 3);
+        goto end;
+    }
+#define OUT(k, op, lim)                                                                       \
+    for (;;) {                                                                                \
+        if (EOL(p)) { *drop = 1; return (uint32_t)(p + 8 - p0) >> 3; }                        \
+        p += 8;                                                                               \
+        if (p == pe) return 0;                                                                \
+        __builtin_prefetch(p + 16);                                                           \
+        if (!(V(p, k) op (lim))) break;                                                       \
+    }
+    if (x0 <= 0.0f) { OUT(1, <=, 0.0f) }
+    else if (x0 >= fw) { OUT(1, >=, fw) }
+    else if (y0 <= 0.0f) { OUT(2, <=, 0.0f) }
+    else if (y0 >= fh) { OUT(2, >=, fh) }
+#undef OUT
+    *drop = -(int)((uint32_t)(p - p0) >> 3);
+end:
+    for (;;) {
+        if (EOL(p)) return (uint32_t)(p + 8 - p0) >> 3;
+        p += 8;
+        if (p == pe) return 0;
+        __builtin_prefetch(p + 16);
+    }
+#undef EOL
+#undef V
+}
+static uint32_t strip_look2(int l, uint32_t i, uint32_t e, int hx, int hy, int *drop) {   /* the same over chunk ends */
+    const uint32_t s = i; uint32_t o = 0, t = 0;
+    while (i < e) {
+        const uint32_t *p = ta_at(l, i++); const float *v = (const float *)(const void *)p;
+        const uint32_t c = px_cell(v[1], hx) << 16 | px_cell(v[2], hy);
+        if (i == s + 1) o = c;
+        t |= c ^ o;
+        if (p[0] >> 28 & 1) break;
+    }
+    *drop = !(t & 0xFFFFu) || !(t >> 16);
+    return i - s;
+}
+/* Vertices from the last one, p, back that lie all outside one edge or have one cell in common: the triangles of three of them
+ * are not drawn.  At most n, the strip's. */
+static inline uint32_t strip_tail(const uint32_t *p, uint32_t n, float fw, float fh, int hx, int hy) {
+#define V(q, k) (((const float *)(const void *)(q))[k])
+    const float x0 = V(p, 1), y0 = V(p, 2);
+    uint32_t r = 1;
+#define OUT(k, op, lim) while (V(p -= 8, k) op (lim) && ++r < n) ;
+    if (x0 <= 0.0f) { OUT(1, <=, 0.0f) }
+    else if (x0 >= fw) { OUT(1, >=, fw) }
+    else if (y0 <= 0.0f) { OUT(2, <=, 0.0f) }
+    else if (y0 >= fh) { OUT(2, >=, fh) }
+#undef OUT
+    else {
+        const float x1 = V(p, -7), y1 = V(p, -6), x2 = V(p, -15), y2 = V(p, -14);
+        if ((__builtin_fabsf(x1 - x0) >= 1.0f || __builtin_fabsf(x2 - x0) >= 1.0f)
+            && (__builtin_fabsf(y1 - y0) >= 1.0f || __builtin_fabsf(y2 - y0) >= 1.0f)) return r;
+        const uint32_t o = px_cell(x0, hx) << 16 | px_cell(y0, hy); uint32_t t = 0;
+        for (; r < n; r++) {
+            p -= 8;
+            t |= o ^ (px_cell(V(p, 1), hx) << 16 | px_cell(V(p, 2), hy));
+            if ((t & 0xFFFFu) && t >> 16) break;
+        }
+    }
+#undef V
+    return r;
+}
 static uint32_t ta_pack(int l, ta_seg_t *sg, uint32_t ns, uint32_t pw, uint32_t ph) {
     const float fw = (float)pw, fh = (float)ph;
-    uint32_t b = 0, vs = 28;
+    const int hx = (int)(pw << 16 | 1), hy = (int)(ph << 16 | 1);
+#define MOVE(to) do { const uint32_t t_ = (to); if (t_ > a) { if (w != a) ta_shift(l, w, a, t_ - a); w += t_ - a; } } while (0)
+    uint32_t b = 0, vs = 28, un = 0, sv = 0;                     /* units, stored vertices under the header */
     for (uint32_t j = 0; j < ns; j++) {
         const uint32_t e = sg[j].e[l];
-        uint32_t i = sg[j].s[l], w = i, hdr = 0;                 /* read / write index; the last entry kept is a header */
-        const uint32_t *p = i < e ? ta_at(l, i) : NULL;
-#define TA_NEXT() do { if (++i & (TA_CHUNK - 1)) p += 8; else if (i < e) p = ta_at(l, i); } while (0)
-        while (i < e) {
-            uint32_t c = p[0];
-            if (c >> 29 != 7) {
-                if (c >> 29 == 4) {
+        uint32_t i = sg[j].s[l], w = i, hdr = 0, a = i;          /* read / write index; the last entry kept is a header; */
+        while (i < e) {                                          /* [a, i): kept, still to move to w */
+            uint32_t *p = ta_at(l, i);
+            uint32_t m = TA_CHUNK - (i & (TA_CHUNK - 1));
+            if (m > e - i) m = e - i;
+            while (m) {
+                const uint32_t c = p[0];
+                uint32_t n = 1; int drop = 0;
+                if (c >> 29 == 7) {
+                    n = strip_look(p, m, fw, fh, hx, hy, &drop);
+                    if (!n) n = strip_look2(l, i, e, hx, hy, &drop);
+                    if (drop <= 0) {
+                        uint32_t k = n, f = 0;
+                        if (n > 3 && n <= m) {                   /* (a strip over a chunk's end stays whole) */
+                            const uint32_t t = strip_tail(p + 8 * n - 8, n, fw, fh, hx, hy);
+                            if (t > 2) k -= t - 2;
+                            if (drop < -2) f = (uint32_t)(-drop - 2) & ~1u;   /* even: the winding of the rest stays */
+                        }
+                        if (k < f + 3) drop = 1;                 /* one end's vertices and the other's: nothing between */
+                        else {
+                            if (f) { MOVE(i); a = i + f; }
+                            if (k < n) { p[8 * k - 8] |= 1u << 28; MOVE(i + k); a = i + n; }
+                            k -= f;
+                            const uint32_t u = (k + 3) / 6;
+                            hdr = 0; un += u; sv += k + 2 * (u - 1);
+                        }
+                    }
+                } else if (c >> 29 == 4) {
+                    b += vs * sv; sv = 0;
                     vs = 16 + (c >> 3 & 1 ? (c & 1 ? 4 : 8) : 0) + (c & 4);
-                    w -= hdr;                                    /* every strip of the header before was undrawn */
+                    if (hdr) {                                   /* every strip of the header before was undrawn */
+                        MOVE(i); a = i;
+                        w--;
+                    }
                     hdr = 1;
                 } else hdr = 0;
-                if (w != i) ta_mv(ta_at(l, w), p);
-                w++;
-                TA_NEXT();
-                continue;
+                if (drop > 0) {
+                    MOVE(i); a = i + n;
+                }
+                i += n; p += 8 * n;
+                if (n >= m) break;
+                m -= n;
             }
-            const uint32_t st = i;
-            uint32_t nv = 0, f = 0, z = 0;                       /* vertices seen; of them drawn: [f, z) */
-            int x0 = -1, x1 = -2, y0 = -1, y1 = -2;              /* cells of the last two vertices (none yet: no cell) */
-            for (;;) {
-                __builtin_prefetch(p + 16);
-                const float *q = (const float *)(const void *)p;
-                const int x = px_cell(q[1], fw), y = px_cell(q[2], fh);
-                nv++;
-                if (!((x == x1 && x == x0) || (y == y1 && y == y0)) && nv > 2) { if (!z) f = nv - 3; z = nv; }
-                x0 = x1; x1 = x; y0 = y1; y1 = y;
-                TA_NEXT();
-                if (c >> 28 & 1 || i >= e) break;
-                c = p[0];
-            }
-            const uint32_t n = z - f;                            /* vertices kept */
-            if (!n) continue;
-            if (st + f != w) for (uint32_t k = 0; k < n; k++) ta_mv(ta_at(l, w + k), ta_at(l, st + f + k));
-            w += n;
-            ta_at(l, w - 1)[0] = PVR_CMD_VERTEX_EOL;
-            hdr = 0;
-            const uint32_t u = (n + 3) / 6;                      /* ceil((n - 2) / 6) units */
-            b += 12 * u + vs * (n + 2 * (u - 1));
         }
-#undef TA_NEXT
+        MOVE(i);
         sg[j].e[l] = w;
     }
-    return b;
+#undef MOVE
+    return b + vs * sv + 12 * un;
 }
 static void strm_lim(void) {   /* the pool's chunk limit for the streamed scene's budget (none streaming: the pool) */
     const uint32_t c = strm < 0 ? TA_NCHUNKS : strm_vram >= VB_ROOM ? 0 : (VB_ROOM - strm_vram) / TA_VRAM_NUM * TA_VRAM_DEN / (32u * TA_CHUNK);
@@ -3917,7 +4039,7 @@ static uint32_t opb_scan(int si, uint32_t run) {   /* reads run entries of each 
     }
     return n;
 }
-static int opb_ok(int si) {
+static int opb_fits(int si) {
     if (strm < 0) memset(ta_opb_tile, 0, sizeof ta_opb_tile);
     const uint32_t n = opb_scan(si, TA_OPB_RUN), p = opb_p[0] + opb_p[1] + opb_p[2];
     const uint32_t sp = strm >= 0 ? strm_ptr : 0, all = (strm >= 0 ? strm_bytes / 32u : 0) + n;
@@ -3929,17 +4051,38 @@ static int opb_ok(int si) {
     uint32_t sent;
     const uint32_t end = ta_opb_words(256u + 256u * next / base, &sent);
     if ((reg ? reg : sent) + (end - sent) + spare <= TA_OPB_CAP) return 1;
-    opb_short = 1;
     return 0;
 }
-/* The one way of a streamed scene's entries to the TA (list_spill, strm_next, strm_close): pack them, count what the TA
- * stores and their object pointers, send them. The pointers are opb_p, the estimate of the last opb_scan, made of the
- * entries as they were before ta_pack: packing only takes undrawn triangles out, so it does not fall below the same
- * estimate of what is sent by more than the sampling error. opb_scan must run after the last entry went into the pool. */
+static int opb_ok(int si) {
+    const uint64_t t0 __attribute__((unused)) = DC_STAT_NS();
+    const int r = opb_fits(si);
+    DC_STAT(S.opb_ns += DC_STAT_NS() - t0);
+    if (!r) opb_short = 1;
+    return r;
+}
+/* The one way of a streamed scene's entries to the TA (list_spill, strm_next, strm_close): count what the TA stores for
+ * them, and their object pointers, and send them. They are read (ta_pack) only where the bound is not enough: while the
+ * scene goes on, past VB_LOOSE (strm_loose); when it closes, if what is left does not fit by the bound. The pointers are
+ * opb_p, the estimate of the last opb_scan, made of the entries as they were before ta_pack: packing only takes undrawn
+ * triangles out, so it does not fall below the same estimate of what is sent by more than the sampling error. opb_scan
+ * must run after the last entry went into the pool. */
+static uint32_t strm_in, strm_last[2];   /* entries of the streamed scene so far, before packing; of the last two */
+static uint32_t strm_loose(void) {   /* see VB_LOOSE; a small target's scene (a hundred entries) says nothing about the next */
+    const uint32_t m = strm_last[0] > strm_last[1] ? strm_last[0] : strm_last[1];
+    return m > TA_POOL_ENTRIES && m * TA_ENTRY_VRAM <= VB_ROOM ? VB_LOOSE : 0;
+}
 static void strm_send(int si, int l, ta_seg_t *sg, uint32_t ns, int keep_open) {
     const tgt_t *T = &tg[scn[si].tgt];
     const uint64_t t0 __attribute__((unused)) = DC_STAT_NS();
-    strm_vram += ta_pack(l, sg, ns, T->pw, T->ph);
+    uint32_t n = 0, a = 0;                                  /* entries: of the list, of the scene (closing: all to come) */
+    for (uint32_t j = 0; j < ns; j++) {
+        n += sg[j].e[l] - sg[j].s[l];
+        for (int c = 0; c < TA_NLISTS; c++) if (strm < 0 && !(strm_done >> c & 1)) a += sg[j].e[c] - sg[j].s[c];
+    }
+    if (strm < 0) strm_done |= 1u << l;
+    strm_in += n;
+    if (strm_vram + (strm < 0 ? a : n) * TA_ENTRY_VRAM <= (strm < 0 ? VB_ROOM : strm_loose())) strm_vram += n * TA_ENTRY_VRAM;
+    else { strm_vram += ta_pack(l, sg, ns, T->pw, T->ph); DC_STAT(S.pack_n += n); }
     DC_STAT(S.pack_ns += DC_STAT_NS() - t0);
     strm_ptr += opb_p[l]; opb_p[l] = 0;
     if (strm >= 0) for (uint32_t t = 0; t < TA_TILES; t++) ta_opb_tile[l][t] += ta_opb_pool[l][t];   /* < 0: closing */
@@ -3978,7 +4121,7 @@ static int list_spill(int chk) {   /* chk 0: strm_next has asked opb_ok */
         ta_strm_open = 1;
 #endif
         if (!ta_open(*tgt_bufp(T, s->dst), T->pw, T->ph, tgt_pitch(T))) return 0;   /* not kicked: batch_flush instead */
-        strm = si; strm_l = l; strm_bytes = strm_vram = 0; strm_done = 0; strm_ptr = 0; S.strm_scenes++;
+        strm = si; strm_l = l; strm_bytes = strm_vram = strm_in = 0; strm_done = 0; strm_ptr = 0; S.strm_scenes++;
     }
     strm_send(si, l, sg, ns, 1);
     ta_release(l);
@@ -4012,12 +4155,13 @@ static void strm_close(void) {   /* the streamed scene is sealed: rest of its st
     opb_scan(si, TA_OPB_RUN);
 #endif
     strm = -1;
+    const uint32_t done = strm_done;                        /* strm_send adds to it */
     strm_send(si, strm_l, sg, ns, 0);
-    for (int l = 0; l < TA_NLISTS; l++) if (l != strm_l && !(strm_done >> l & 1)) strm_send(si, l, sg, ns, 0);
+    for (int l = 0; l < TA_NLISTS; l++) if (l != strm_l && !(done >> l & 1)) strm_send(si, l, sg, ns, 0);
 #ifndef DC_NOSTATS
     ta_strm_est = strm_ptr;
 #endif
-    strm_done = 0;
+    strm_done = 0; strm_last[1] = strm_last[0]; strm_last[0] = strm_in;
     ta_close();
     scn[si].sent = 1; S.scenes++; S.frame_scenes++; S.rtt_scenes++; S.strm_kib += strm_bytes >> 10;
     DC_STAT(strm_less += strm_bytes - strm_vram);
