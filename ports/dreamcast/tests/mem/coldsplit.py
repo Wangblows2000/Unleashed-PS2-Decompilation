@@ -20,7 +20,7 @@ usage: coldsplit.py OBJS_LIST HOT.txt OUT.ld [--ldscript KOS.xc] [--objdir DIR .
              objects, the other resident game objects (objs.list order), END.o; everything else follows in link order.
              "bss:" names are .bss objects, placed first in .bss (operand cache); "FILE.o:NAME" is a static of that object.
              Each listed item starts on a 32-byte line, "@HEX" = at that section offset unless the items before reach
-             past it. A name that no longer exists places nothing.
+             past it; "+NAME" follows the item before it without alignment. A name that no longer exists places nothing.
   Resident besides HOT and --pinned: the objects defining the targets of HOT names that are link-script aliases
   (gamelink syms.ld next to OBJS_LIST), and the link's definition of each C++ runtime weak symbol (RESIDENT_WEAK).
   --pinned   never-paged set (tests/mem/pinned.py: interrupt handlers + code that may run with interrupts masked);
@@ -110,6 +110,8 @@ def text_order(src, order_f, gametext, resident, defs, q):
     for n in names:
         n, _, off = n.partition(' @')
         if not n: continue
+        if n[0] == '+':                                                          # fills the alignment gap of the item before
+            o, _, n = n[1:].rpartition('.o:'); native.append((None, '    *%s(.text.%s)' % (o + '.o' if o else '', n))); continue
         f = own.get('_' + n)
         if f:
             if f not in done: done.add(f); game.append((off, f))
@@ -119,7 +121,7 @@ def text_order(src, order_f, gametext, resident, defs, q):
         dst.append((off, '    *%s(%s%s)' % (o + '.o' if o else '', sec, n)))      # a static: only in the object of that name
     out = ['    /* coldsplit.py --textorder: %d native functions, %d game objects */' % (len(native), len(game)),
            '    *_kos_startup.o(.text .text.*)']                        # _start: 1ST_READ.BIN is entered at its first byte
-    for off, n in native: out += ['    ' + at(off), n]
+    for off, n in native: out += [n] if off is None else ['    ' + at(off), n]
     out += ['    . = ALIGN(32);', '    %s(.text .text.*)' % q(gametext[0])]
     for off, f in game: out += ['    ' + at(off), '    %s(.text)' % q(f)]
     out += ['    %s(.text)' % q(f) for f in resident if f not in done]

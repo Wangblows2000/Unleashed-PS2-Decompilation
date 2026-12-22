@@ -64,6 +64,29 @@ def translate(win, frm, to, td):
     return out
 
 
+def fill(order, elf):
+    """"+NAME" lines: small native functions that are not listed, into the alignment gaps behind the native items"""
+    lines = [l for l in open(order).read().splitlines() if l[:1] != '+']; at = symbols(elf); lo, hi = sections(elf)['.text']
+    key = lambda n, st: (st + '.o:' if st else '') + n
+    gb = next(s for s, v in at.items() if any(n == 'dc_gametext_begin' for _, n, _ in v)); ge = next(s for s, v in at.items() if any(n == 'dc_gametext_end' for _, n, _ in v))
+    size = {}; small = {}; listed = {l.split()[0] for l in lines if l.strip()}
+    for s, v in at.items():
+        if not lo + 0xE0 <= s < hi or gb <= s < ge: continue
+        for z, n, st in v: size[key(n, st)] = z
+        z, n, st = max(v)
+        if 0 < z <= 28 and len(v) == 1 and s & 15 and key(n, st) not in listed and not FIXED.match(n): small.setdefault((z + 3) & ~3, []).append(key(n, st))
+    out = []; used = 0
+    for l in lines:
+        out.append(l); n = l.split()[0] if l.strip() and l[0] != '#' else ''
+        if n not in size: continue
+        gap = -size[n] % 32 & ~3
+        while True:
+            k = max((k for k, v in small.items() if v and k <= gap), default=0)
+            if not k: break
+            out.append('+' + small[k].pop()); gap -= k; used += k
+    open(order, 'w').write('\n'.join(out) + '\n'); print('order_text: %d bytes of small functions in the alignment gaps' % used, flush=True)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('elf'); ap.add_argument('win', nargs='+'); ap.add_argument('-o', default=os.path.join(PORT, 'src/gametext/text_order.txt'))
@@ -130,8 +153,9 @@ def main():
     with open(a.o, 'w') as f:
         f.write('# Written by tools/prof/order_text.py: hot resident functions and .bss objects in cache placement order (read by\n'
                 '# tests/mem/coldsplit.py --textorder). FILE.o:NAME = a static of that object,\n'
-                '# @ = offset in the section (kept while the items in front fit). Regenerate: docs/SH4_PERF.md "Cache simulator".\n')
+                '# @ = offset in the section (kept while the items in front fit), + = small function that fills the gap in front of the next item. Regenerate: docs/SH4_PERF.md "Cache simulator".\n')
         for l in best[1].splitlines(): k, n, x = l.split(); f.write('%s @%x\n' % (n, int(x, 16) - (blo if k == '2' else lo)))
+    fill(a.o, a.elf)
     print('order_text: %s written; all windows, all slices:' % a.o, flush=True)
     subprocess.run([sys.executable, os.path.abspath(__file__), a.elf] + spec + ['-o', a.o, '--check'])
 
