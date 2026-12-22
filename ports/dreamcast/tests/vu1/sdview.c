@@ -10,6 +10,9 @@
  * pass without the sphere test (dc_vu1n_sph_out), so "asm-C" compares the batches it rejects with the same batches
  * transformed ("sph regs / mem / pool / outside"; no-clip batches are not dropped after the transform: there the
  * pool may only lose triangles outside the area).
+ * -DSD_RUN (sdviewrun_*, a native corpus): the C pass's run is the assembly pass batch by batch, the assembly pass's with
+ * dc_vu1n_nc_run: "asm-C" = TA entries, GIF stream, registers (but the reads past the last vertex) and VU memory outside
+ * the batches' input differ.
  * tests/vu1/sd.mk sdview; run: OUT=<dir> WALL=600 TMO=650 tools/run_flycast.sh build-vu1/sh4/sdview_dr.elf 3000 'SDVIEW: done' */
 #include <kos.h>
 #include <arch/timer.h>
@@ -47,6 +50,12 @@ static void tri_add(int md) {
 }
 #endif
 
+#ifdef SD_TA
+extern int dc_vu1n_norun;
+#endif
+#ifdef SD_RUN
+static uint32_t run_rh[3], run_rx[3], run_bad[4];
+#endif
 #ifdef SD_SPH
 extern int dc_vu1n_sph_no; extern float ta_stub_win[6];
 static uint32_t p1[8 * 16384] __attribute__((aligned(32))), p1n, sph_bad[5], sph_lost, sph_rh[3];
@@ -164,6 +173,12 @@ int main(int argc, char **argv) {
 #else
             dc_sd_off = md == 0; dc_sd_use_c = md == 1;
 #endif
+#ifdef SD_TA
+            dc_vu1n_norun = 1;
+#endif
+#ifdef SD_RUN
+            dc_sd_use_c = 0; dc_vu1n_norun = md != 2;
+#endif
             best[md] = ~0ull;
             for (int r = 0; r < REPS; r++) {
                 dc_vu1_sync();
@@ -211,13 +226,28 @@ int main(int argc, char **argv) {
                 sph_rh[md] = fnv(2166136261u, &z, offsetof(dc_vu1_t, mem));
             }
 #endif
+#ifdef SD_RUN
+            {
+                static dc_vu1_t z; memcpy(&z, &dc_vu1, offsetof(dc_vu1_t, mem));
+                memset(z.vf[20], 0, 48); memset(z.vf[25], 0, 16); memset(z.acc, 0, 16); z.q = 0;
+                run_rh[md] = fnv(2166136261u, &z, offsetof(dc_vu1_t, mem));
+                const uint32_t tp = dc_vu1.tops & 0x3FF, nl = dc_vu1.mem[tp].u[0];   /* the last batch: header, tags, last GIF vertex */
+                uint32_t x = fnv(2166136261u, &dc_vu1.mem[tp], 32); x = fnv(x, &dc_vu1.mem[tp + 112], 16);
+                run_rx[md] = nl >= 1 && tp + 113 + 3 * nl <= 1024 ? fnv(x, &dc_vu1.mem[tp + 110 + 3 * nl], 48) : x;
+            }
+#endif
             rh[md] = fnv(2166136261u, &dc_vu1, offsetof(dc_vu1_t, mem));
             mh[md] = fnv(2166136261u, dc_vu1.mem, sizeof dc_vu1.mem);
             dc_vu1_sync(); if (md == 0) memcpy(after, &dc_vu1, sizeof dc_vu1);
         }
         dc_vu1_sync();
         memcpy(&dc_vu1, after, sizeof dc_vu1);    /* the next mesh starts from the per-code path's state */
+#ifdef SD_RUN
+        run_bad[0] += ph[1] != ph[2]; run_bad[1] += run_rh[1] != run_rh[2]; run_bad[2] += run_rx[1] != run_rx[2]; run_bad[3] += gh[1] != gh[2];
+        const int ac = gh[1] != gh[2] || run_rh[1] != run_rh[2] || run_rx[1] != run_rx[2] || ph[1] != ph[2],
+#else
         const int ac = gh[1] != gh[2] || rh[1] != rh[2] || mh[1] != mh[2] || th[1] != th[2],
+#endif
 #ifdef SD_TA      /* TA entries (pool), not the GIF stream / call sequence: SD does not XGKICK the all-behind and near-plane
                    * batches' empty packets, so its strip batches stay open where the per-code path ends and begins them */
                   so = rh[0] != rh[2] || ph[0] != ph[2];
@@ -285,6 +315,10 @@ int main(int argc, char **argv) {
 #ifdef SD_TA
     printf("SDVIEW: triangles off %lu %08lx C %lu %08lx asm %lu %08lx\n", (unsigned long)trin[0], (unsigned long)trih[0], (unsigned long)trin[1],
            (unsigned long)trih[1], (unsigned long)trin[2], (unsigned long)trih[2]);
+#endif
+#ifdef SD_RUN
+    printf("SDVIEW: runs against single batches, meshes differing: TA entries %lu, registers %lu, last batch in VU memory %lu, GIF %lu\n",
+           (unsigned long)run_bad[0], (unsigned long)run_bad[1], (unsigned long)run_bad[2], (unsigned long)run_bad[3]);
 #endif
 #ifdef SD_SPH
     printf("SDVIEW: sph meshes differing: regs %lu (%lu but for the reads past the last vertex), VU memory %lu, TA entries %lu; a visible triangle lost or changed %lu; outside triangles not sent %lu\n",
