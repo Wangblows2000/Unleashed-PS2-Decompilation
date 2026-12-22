@@ -135,10 +135,15 @@ static inline int fdropped(const region_t *r, uint32_t pg) { return r->fsa && r-
 static void fsub_free(region_t *r, uint32_t pg);
 static void dz_free(region_t *r, uint32_t pg);
 static int fdelta(const region_t *r, uint32_t pg);
+extern int dc_cold_file_held(uint32_t sa, uint32_t eo, int in) __attribute__((weak));   /* a slot holds the page (in: a frame does) */
+/* in: 1 = the VRAM copy of the page's file bytes is a spare one (a frame holds them, or nobody needs them), 0 = it is the only
+ * one (the page was stored to: a later delta needs it), -1 = only asked. At most FK_N compares, IRQs off (iwrite calls it) */
+static inline int base_held(const region_t *r, uint32_t pg, int in) { return dc_cold_file_held && dc_cold_file_held(r->fsa[pg], r->feo[pg], in); }
 static inline void fforget(region_t *r, uint32_t pg) {   /* the page is no longer the file's bytes (+ a delta) */
     if (r->fsa && r->fsa[pg]) {
         FEV(r, pg, r->apt[pg] ? 4 : 3);
         if (fdelta(r, pg)) dz_free(r, pg);               /* DELTA-DROPPED: its content goes away with the record */
+        base_held(r, pg, 1);                             /* nobody needs the file's bytes: its L2 slot goes before any code page */
         r->fsa[pg] = 0; fs.forgot++; fsub_free(r, pg);
     }
 }
@@ -1509,18 +1514,17 @@ static inline int frec(unsigned i) {                    /* frame i holds a page 
 extern int dc_cold_file_get(uint32_t sa, uint32_t eo, void *dst) __attribute__((weak));   /* src/mem/dc_cold.c: file pages in */
 extern void dc_cold_file_put(uint32_t sa, uint32_t eo, const void *src) __attribute__((weak));   /* the VRAM L2 slots */
 extern int dc_cold_in_play(void) __attribute__((weak));   /* stage play (dc_cold.c play_watch): the disc is the music's */
-extern int dc_cold_file_held(uint32_t sa, uint32_t eo, int in) __attribute__((weak));   /* a slot holds the page (in: a frame does) */
 extern uint32_t dc_cold_l2_yield(void) __attribute__((weak));   /* one L2 slot's VRAM block, for good (rt_last) */
 /* Stage play: a refused page stored to since its file read goes to the raw tier with its record forgotten (0.4 ms there,
  * as much back), not to a delta: a delta page needs the file's bytes again, 2-3 drive commands at its return, and an AD
  * (ad_pass) needs them at once (Dragon Road play: 7 AD passes and 4 re-reads in 30 s, two thirds of the AFS commands).
  * With no raw slot free it stays in its frame (as a refused page without a file does) unless VRAM holds the file's bytes,
- * for the AD and for the return (base_held): in play neither ever reads the disc. A frame that is needed and found nowhere
- * else comes from rt_last. Not so a page with few changes (at most DELTA_MAX sub-blocks): it is delta-dropped whether VRAM
- * holds the file's bytes or not, and may read the disc once at its return. Held back like the others, such pages filled the
- * pool where the raw tier had no VRAM to grow (night 0x3C, one run of three: 260 file pages/s dropped and re-read for 8 s). */
+ * for the AD and for the return (base_held). The AD never reads the disc in play; the return may, once: the base is looked
+ * for at the drop only, and L2 can lose it before the return. A frame that is needed and found nowhere else comes from
+ * rt_last. Not so a page with few changes (at most DELTA_MAX sub-blocks): it is delta-dropped whether VRAM holds the file's
+ * bytes or not, and may read the disc once at its return. Held back like the others, such pages filled the pool where the
+ * raw tier had no VRAM to grow (night 0x3C, one run of three: 260 file pages/s dropped and re-read for 8 s). */
 static inline int play_raw(void) { return dc_cold_in_play && dc_cold_in_play(); }
-static inline int base_held(const region_t *r, uint32_t pg, int in) { return dc_cold_file_held && dc_cold_file_held(r->fsa[pg], r->feo[pg], in); }
 static int fdrop_(unsigned i, int mode);
 static int fdrop(unsigned i, int mode) {                /* + snapshot of the page's wanted lines (dc_vm_peek) */
     if (!frec(i)) return 0;
@@ -1545,8 +1549,8 @@ static int fdrop_(unsigned i, int mode) {
         unsigned slot = r->fsi[page] - 1u;
         uint32_t m = 0, n, q = 0;
         for (unsigned k = 0; k < NSUBB; k++) if (cur[k] != sbh[slot][k]) m |= 1u << k;
-        if (!mode) return 0;                             /* (the caller compresses it, or forgets the record: raw tier) */
         const int held = base_held(r, page, 0);          /* no frame holds the file's bytes now: a VRAM copy is the only one, in every branch */
+        if (!mode) return 0;                             /* (the caller compresses it, or forgets the record: raw tier) */
         dhist[__builtin_popcount(m)]++;                  /* statistics (anon: delta): changed sub-blocks per delta attempt */
         dlog[dlogn & 15].va = r->va + (page << 16); dlog[dlogn & 15].pc = r->apc ? r->apc[page] : 0; dlog[dlogn & 15].m = m; dlogn++;
         if ((unsigned)__builtin_popcount(m) > DELTA_MAX) {
@@ -3218,8 +3222,12 @@ void dc_vm_note_file(uint32_t va, uint32_t len, uint32_t sa, uint32_t sb, uint32
             if (r->pst[pg] != PST_CLEAN) { r->pst[pg] = PST_CLEAN; n++; }
             if (r->fsa) {
                 if (r->fsi && r->fsi[pg]) ad_free(r->fsi[pg] - 1u);   /* the read rewrote it: an AD is stale */
-                if (sa && refill_fn) { r->fsa[pg] = sa; r->fsb[pg] = sb; r->feo[pg] = eoff + (off - (va - r->va)); r->fhs[pg] = fhash_sub(r->apt[pg] | 0x80000000u, fsub_get(r, pg)); }
-                else fforget(r, pg);
+                if (sa && refill_fn) {
+                    if (r->fsa[pg]) base_held(r, pg, 1);   /* the old record goes */
+                    r->fsa[pg] = sa; r->fsb[pg] = sb; r->feo[pg] = eoff + (off - (va - r->va));
+                    base_held(r, pg, 1);                 /* the frame holds the file's bytes */
+                    r->fhs[pg] = fhash_sub(r->apt[pg] | 0x80000000u, fsub_get(r, pg));
+                } else fforget(r, pg);
             }
         }
         irq_restore(o);
@@ -3527,7 +3535,10 @@ static void iwrite(irq_t code, irq_context_t *ctx, void *data) {
     region_t *r = find(va);
     if (!r || r->kind != K_ANON || !r->pst || r->ashift != 16) { fatal_r(DC_VM_F_OUTSIDE, "initial page write outside tracked ANON", va, ctx); return; }
     uint32_t off = va - r->va;
-    if (r->pst[off >> 16] == PST_CLEAN || r->pst[off >> 16] == PST_TEX) { r->pst[off >> 16] = PST_DIRTIED; dc_vm_dirtied++; }
+    if (r->pst[off >> 16] == PST_CLEAN || r->pst[off >> 16] == PST_TEX) {
+        r->pst[off >> 16] = PST_DIRTIED; dc_vm_dirtied++;
+        if (r->fsi && r->fsi[off >> 16]) base_held(r, off >> 16, 0);   /* the frame no longer holds the file's bytes */
+    }
     if (!r->fsi || !r->fsi[off >> 16]) fforget(r, off >> 16);   /* written: no longer what the file gave; with sub-block hashes
                                                                  * the record stays (a later drop keeps the changed ones) */
     if (fref && r->apt[off >> 16] && (fref[fidx(r->apt[off >> 16])] & FR_NZ)) { fref[fidx(r->apt[off >> 16])] &= ~FR_NZ; zs.nzwrite++; }

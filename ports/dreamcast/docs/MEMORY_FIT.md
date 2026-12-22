@@ -402,8 +402,9 @@ delta only from file bytes that an L2 slot in VRAM holds. The frame of a page in
 | AD made, page stored to since | AD freed, queued again |
 | `adq` 2 (delta refused) | record forgotten: ordinary refused page (raw tier, `rt_last`) |
 | `rt_hold` 1 (a raw slot is being given back, IRQs off) | no raw store and no `rt_last`; the release fails (`migfail`), nothing is lost; ends in the same IRQ-off section |
-A page stored to since its file read is no spare copy's owner: `fdrop_` tells `dc_cold.c` so (`fk_in` 0) before any delta drop or queueing, or L2
-would take the only VRAM copy of its base first.
+A page stored to since its file read is no spare copy's owner: `iwrite` (console) or the first clock visit that sees the changed hash (`fdrop_`,
+mode 0 too) tells `dc_cold.c` so (`fk_in` 0), or L2 would take the only VRAM copy of its base first. When the record goes (`fforget`, or a new
+read noted over it) the copy is a spare one again (`fk_in` 1): nobody needs it, and it must not outrank code pages.
 Tried and left out: queueing small-delta pages too when VRAM lacks their base. With the raw tier short of VRAM they stay in their frames; in
 one of three ch.pad runs night 0x3C then dropped and re-read ~260 clean file pages/s for 8 s (27 updates in a row of ~280 ms, 131.1 ms per
 update; same base without it 119.6), and the VRAM code cache kept 9-13 victim slots in all three (control 21-23).
@@ -411,7 +412,7 @@ update; same base without it 119.6), and the VRAM code cache kept 9-13 victim sl
 (`dc_cold_l2_yield`: a copy of disc data) or free VRAM. No disc, no other thread. The pool is exhausted only when VRAM is too.
 Before this a queued page depended on the anon thread's disc read, which a squeeze skips and which needs three free frames itself.
 Tests: `tests/mem/deltatest.c` play_no_stuck (14 refused pages on 9 frames, no raw slot, no disc read, contents exact), play_ad_vram,
-play_ad_base_gone, play_flag_small / _queue / _ad, play_small_base_gone, play_ad_late (play starts while
+play_ad_base_gone, play_flag_small / _queue / _ad / _mode0 / _iwrite (called directly) / _forget / _reread, play_small_base_gone, play_ad_late (play starts while
 `ad_pass` waits for `refill_mtx`), raw_grow_full (`rt_last` takes the last slot index inside `dc_vm_vraw_grow`), play_last (with an AD; inside `rt_hold`), play_raw_release.
 
 ### 19.7 GCLOCK use counts; changed-sub-block census of retained copies (2026-12-13, code-first batch)
