@@ -43,9 +43,9 @@ enum { TA_SUBMIT_DMA = 0, TA_SUBMIT_SQ = 1 };
 #define TA_OPB_OP 16
 #define TA_OPB_PT 8
 #define TA_OPB_TR 16
-#define TA_OPB_OVF 3
+#define TA_OPB_OVF 2   /* Dragon Road's start (572 KB of TA input): 10,112 of 24,000 words estimated */
 #ifndef DC_GS_PVR_VBUF   /* tests/stress may set it (-DDC_GS_PVR_VBUF=<bytes>, docs/PVR.md) with a bigger TA pool */
-#define DC_GS_PVR_VBUF (512u * 1024u)
+#define DC_GS_PVR_VBUF (640u * 1024u)
 #endif
 #define TA_VBUF_BYTES DC_GS_PVR_VBUF
 /* Small-triangle cull (ISP/TSP word culling mode 1 "cull if small": |det| < FPU_CULL_VAL, register 0x078, KOS

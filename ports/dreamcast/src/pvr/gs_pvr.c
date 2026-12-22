@@ -120,23 +120,28 @@ static uint32_t vu_fser;
 #define TGT_MAX 8
 /* PVR vertex buffer: one per KOS buffer set (at VRAM 0 and 0x400000), each holds one scene's parameter data. The TA
  * stops storing at its end (TA_VERTBUF_END: that scene loses geometry), so the backend never sends a scene that could
- * pass it: the caps below are in TA input bytes times TA_VRAM_NUM / TA_VRAM_DEN (5 / 4), an upper bound on the VRAM
- * bytes per input byte: the TA stores a strip as units of <= 6 triangles, each a 12-byte ISP/TSP/TCW header and its
- * vertices (20-28 B for a 32-byte input vertex: xyz, uv, base, offset), a unit after the first repeating the 2
- * vertices before it: 6 input vertices (192 B) -> 12 + 8 x 28 = 236 B (1.229), a first unit or a short strip (with its
- * 32-byte header, or the 3-entry strips of fans and ADC restarts) <= 1.0; was 3 / 2 (b93); stg061 measured 2.49 MB
- * in, 2.15 MB stored, docs/PVR.md). "used max" after "vbuf" in the GS-PVR
- * line is KOS vtx_buffer_used_max: the real bytes, to tighten the bound with. Hardware only: flycast never advances
- * TA_ITP_CURRENT for the Dreamcast TA (reads 0) and does not enforce TA_VERTBUF_END, so no emulator run shows either.
+ * pass it. Bound for entries not looked at: TA input bytes times TA_VRAM_NUM / TA_VRAM_DEN (5 / 4): the TA stores a
+ * strip as units of <= 6 triangles (HDR_STRIP6), each a 12-byte ISP/TSP/TCW header and its vertices (20-28 B for a
+ * 32-byte input vertex: xyz, uv, base, offset), a unit after the first repeating the 2 vertices before it: 6 input
+ * vertices (192 B) -> 12 + 8 x 28 = 236 B (1.229), a first unit or a short strip (with its 32-byte header, or the
+ * 3-entry strips of fans and ADC restarts) <= 1.0. "used max" after "vbuf" in the GS-PVR line is KOS
+ * vtx_buffer_used_max: the real bytes. Hardware only: flycast never advances TA_ITP_CURRENT for the Dreamcast TA
+ * (reads 0) and does not enforce TA_VERTBUF_END, so no emulator run shows either.
  *  - a scene from the pool alone: <= TA pool (128 KiB) x 5/4 + 16 KiB (asserted below);
- *  - a streamed scene: sent + pooled <= SCN_IN (396 KiB of input; was: streamed list <= 202 KiB at 3/2 with the whole
- *    pool reserved); past it pool_short flushes mid-frame (capture + background copy: nothing dropped, depth not
- *    carried over), as at 1 MiB.
- * Measured game scenes ("scene peak", input bytes): Dragon Road 118,496 B (b53), title 100,192, stages 0x12 / 0x3C
- * 84,832; only the synthetic all-assets stress scenes (tests/stress, up to 1 MB) pass SCN_IN. Was 1 MiB: the 1 MiB
- * the two buffers gave up holds the compressed ANON store (DC_GS_PVR_ZVRAM, src/mem/dc_zvram.c): 16 main-RAM frames. */
+ *  - a streamed scene: the bytes stored for what was sent (counted, ta_pack) + 5/4 of the pool <= the buffer; past it
+ *    pool_short cuts the scene mid-frame (capture + background copy, depth not carried over: what is drawn after the
+ *    cut covers nearer geometry drawn before it).
+ * Size: Dragon Road's start, the arch and bridge in view, stores 804 KB as sent by the game and 576 KB without the
+ * strips that draw nothing (2026-12-22; it was cut at 396 KB of input: the courtyard floor lost under the lake and the
+ * rocks below it). 640 KiB + 2 x OPB overflow a set (was 512 KiB + 3 x). */
 /* DC_GS_PVR_VBUF: pvr_ta.h */
-#define DC_GS_PVR_ZVRAM (DC_GS_PVR_VBUF < (1024u << 10) ? 2u * ((1024u << 10) - DC_GS_PVR_VBUF) : 0u)
+/* the compressed ANON store's VRAM (src/mem/dc_zvram.c): what the two sets leave of 2 x 1 MiB + 3 x OPB overflow, 13
+ * zframes (it yields them to textures and captures) */
+#define DC_GS_PVR_ZVRAM (DC_GS_PVR_VBUF < (1024u << 10) ? 864u << 10 : 0u)
+/* Polygon header Strip_Len (bits 19-18) = 6 triangles, the longest unit.  KOS's PVR_CMD_POLYHDR says 2: every 2 triangles
+ * of a strip are stored as their own unit (12 B + 4 vertices = 124 B per 64 B of input, 1.94) with their own object
+ * pointer per tile, so the bound below was too low on hardware (Flycast ignores the field). */
+#define HDR_STRIP6 (3u << 18)
 #define TA_VRAM_NUM 5u
 #define TA_VRAM_DEN 4u
 #ifndef SCN_MAX
@@ -1793,7 +1798,7 @@ static uint32_t scn_entries(int si) {
     return n;
 }
 static int strm = -1, strm_l = -1;   /* scene whose list strm_l streams to the TA (list_spill), -1 none */
-static uint32_t strm_bytes;
+static uint32_t strm_bytes, strm_vram;   /* TA input bytes sent, parameter bytes the TA stored for them */
 static void strm_close(void);
 static void scene_seal(int si, int to_fb) {
     scn_t *s = &scn[si]; tgt_t *T = &tg[s->tgt];
@@ -2289,6 +2294,7 @@ static void build_full(void) {
     }
     pvr_poly_compile(&cur.hdr, &cx);
     if (cur.textured && V && V->dt) fDtSetTAParameters(&cur.hdr, (const fDtHeader *)V->dt->hdr_copy, V->vram);
+    ((uint32_t *)(void *)&cur.hdr)[0] |= HDR_STRIP6;
     if (cur.promoted) S.promoted++;
     if (E) {
         E->k = K; E->hdr = cur.hdr; E->avmin = cur.avmin; E->pt_need = cur.pt_need; E->fixalpha = cur.fixalpha;
@@ -3634,20 +3640,85 @@ static int vram_drain(void) {
  * list is the one with the most pool entries at the first spill (stage geometry: OP, or PT where the alpha test can
  * fail). A streamed screen is presented by one background-copy scene at the flip (dc_gs_pvr_flip). Not applicable
  * (batch_flush instead): entries of that list owned by another open scene, or by a sealed scene not sent while a
- * scene streams; no capture buffer; the scene's TA data reaching SCN_IN. A streamed scene that samples a target
+ * scene streams; no capture buffer; the scene's TA data reaching the vertex buffer's end. A streamed scene that samples a target
  * whose content is not rendered yet is ended first (build_state).
- * Budget (i13): what a streamed scene can still get is the TA data sent (strm_bytes) plus every pool entry, so while
- * one streams the pool may hold only (SCN_IN - strm_bytes) / 4 KiB chunks (ta_lim, strm_lim); a spill moves entries
- * from the pool to strm_bytes and keeps the sum, so the scene ends (pool_short -> batch_flush) only when sent + pooled
- * reach SCN_IN.  Was (b93): strm_bytes <= SCN_IN - the whole pool, whatever the pool held. */
+ * Budget: the scene's parameter data must fit the vertex buffer (VB_ROOM).  What was sent is counted as the TA stores it
+ * (ta_pack: strm_vram); the pool entries still to come are bounded by 5 / 4 of their input bytes.  So while a scene
+ * streams the pool may hold only (VB_ROOM - strm_vram) x 4 / 5 / 4 KiB chunks (ta_lim, strm_lim); a spill moves entries
+ * from the bound to the count (headers store nothing, short strips less than their input), and only a scene whose data
+ * really reaches the buffer's end is cut (pool_short -> batch_flush: colour carried over, depth not, so geometry
+ * drawn after the cut covers nearer geometry drawn before it). */
 #define TA_POOL_BYTES (TA_NCHUNKS * TA_CHUNK * 32u)
-#define SCN_IN ((DC_GS_PVR_VBUF - 16384u) / TA_VRAM_NUM * TA_VRAM_DEN)   /* TA input bytes of one scene: the vertex
-                                                         * buffer in input bytes (DC_GS_PVR_VBUF comment), less a margin */
-_Static_assert(TA_POOL_BYTES / TA_VRAM_DEN * TA_VRAM_NUM + 16384u <= DC_GS_PVR_VBUF, "a scene from the TA pool alone must fit the vertex buffer");
-_Static_assert(SCN_IN >= TA_POOL_BYTES + (160u << 10),
-               "list streaming needs >= 160 KiB of input per scene beyond the pool (u32: a smaller buffer would wrap it)");
+#define VB_ROOM (DC_GS_PVR_VBUF - 16384u)
+_Static_assert(TA_POOL_BYTES / TA_VRAM_DEN * TA_VRAM_NUM <= VB_ROOM, "a scene from the TA pool alone must fit the vertex buffer");
+_Static_assert(VB_ROOM / TA_VRAM_NUM * TA_VRAM_DEN >= TA_POOL_BYTES + (160u << 10), "list streaming needs >= 160 KiB of input per scene beyond the pool");
+/* Before entries of list l leave the pool in a streamed scene: strips that draw nothing are taken out, in place, and the
+ * parameter bytes the CLX2 TA stores for the rest are returned.
+ *  - Nothing drawn: a triangle is drawn where it covers a pixel centre (HALF_OFFSET 7, KOS: centres at + 0.5), so one
+ *    whose box holds no centre column or no centre row of the w x h target draws nothing, whatever its state (a far
+ *    mesh: 40 % of the triangles of Dragon Road's start).  A strip loses its undrawn triangles at both ends (no culling
+ *    by winding, so where it starts does not matter); inside it they stay.
+ *  - Stored: per strip unit of <= 6 triangles an ISP/TSP, TSP and TCW word (12 B) and its vertices, a unit after the
+ *    first repeating 2 vertices; a vertex is xyz (12), uv (8, or 4 packed), base colour (4), offset colour (4) as its
+ *    polygon header says.  Global parameters and tile clips: none. */
+static inline uint32_t *ta_at(int l, uint32_t i) {
+    return (uint32_t *)(void *)(ta_pool + ((uint32_t)ta_chunk[l][i >> TA_CHUNK_SHIFT] << (TA_CHUNK_SHIFT + 5)) + ((i & (TA_CHUNK - 1)) << 5));
+}
+static inline void ta_mv(uint32_t *d, const uint32_t *s) {
+    d[0] = s[0]; d[1] = s[1]; d[2] = s[2]; d[3] = s[3]; d[4] = s[4]; d[5] = s[5]; d[6] = s[6]; d[7] = s[7];
+}
+/* Where v lies among the pixel centres k + 0.5 of [0, hi): 2 k between centres k - 1 and k, odd on a centre; past either
+ * end as at the end.  Equal for all vertices of a triangle = no centre in its closed box. */
+static inline int px_cell(float v, float hi) {
+    if (v <= 0.0f) return 0;
+    if (v >= hi) return 2 * (int)hi;
+    const float t = v + 0.5f;
+    const int c = (int)t;
+    return 2 * c - (t == (float)c);
+}
+static uint32_t ta_pack(int l, ta_seg_t *sg, uint32_t ns, uint32_t pw, uint32_t ph) {
+    const float fw = (float)pw, fh = (float)ph;
+    uint32_t b = 0, vs = 28;
+    for (uint32_t j = 0; j < ns; j++) {
+        uint32_t w = sg[j].s[l], nv = 0, st = w, f = 0, z = 0;   /* write index; open strip: vertices, first entry, drawn vertices [f, z) */
+        int x0 = 0, x1 = 0, y0 = 0, y1 = 0, hdr = 0;             /* cells of the last two vertices; last entry kept is a header */
+        for (uint32_t i = sg[j].s[l]; i < sg[j].e[l]; i++) {
+            const uint32_t *p = ta_at(l, i);
+            const uint32_t c = p[0];
+            __builtin_prefetch(p + 16);
+            if (c >> 29 != 7) {
+                if (c >> 29 == 4) {
+                    vs = 16 + (c >> 3 & 1 ? (c & 1 ? 4 : 8) : 0) + (c & 4);
+                    w -= hdr;                                    /* every strip of the header before was undrawn */
+                    hdr = 1;
+                } else hdr = 0;
+                if (w != i) ta_mv(ta_at(l, w), p);
+                w++;
+                continue;
+            }
+            const float *q = (const float *)(const void *)p;
+            const int x = px_cell(q[1], fw), y = px_cell(q[2], fh);
+            if (!nv) { st = w; f = z = 0; }
+            if (w != i) ta_mv(ta_at(l, w), p);
+            w++;
+            if (nv >= 2 && !((x == x1 && x == x0) || (y == y1 && y == y0))) { if (!z) f = nv - 2; z = nv + 1; }
+            nv++; x0 = x1; x1 = x; y0 = y1; y1 = y;
+            if (!(c >> 28 & 1)) continue;
+            const uint32_t n = z - f;                            /* vertices kept */
+            if (f) for (uint32_t k = 0; k < n; k++) ta_mv(ta_at(l, st + k), ta_at(l, st + f + k));
+            w = st + n; nv = 0;
+            if (!n) continue;
+            ta_at(l, w - 1)[0] = PVR_CMD_VERTEX_EOL;
+            hdr = 0;
+            const uint32_t u = (n + 3) / 6;                      /* ceil((n - 2) / 6) units */
+            b += 12 * u + vs * (n + 2 * (u - 1));
+        }
+        sg[j].e[l] = w;
+    }
+    return b;
+}
 static void strm_lim(void) {   /* the pool's chunk limit for the streamed scene's budget (none streaming: the pool) */
-    const uint32_t c = strm < 0 ? TA_NCHUNKS : strm_bytes >= SCN_IN ? 0 : (SCN_IN - strm_bytes) / (32u * TA_CHUNK);
+    const uint32_t c = strm < 0 ? TA_NCHUNKS : strm_vram >= VB_ROOM ? 0 : (VB_ROOM - strm_vram) / TA_VRAM_NUM * TA_VRAM_DEN / (32u * TA_CHUNK);
     ta_lim = c < TA_NCHUNKS ? c : TA_NCHUNKS;
 }
 static uint32_t seg_ranges(int si, ta_seg_t *sg) {   /* segments of scene si */
@@ -3679,7 +3750,7 @@ static int list_spill(void) {
     if (si < 0 || !ta_cnt[l]) return 0;
     ta_seg_t sg[SEG_MAX]; uint32_t ns = seg_ranges(si, sg), n = 0;
     for (uint32_t j = 0; j < ns; j++) n += sg[j].e[l] - sg[j].s[l];
-    if ((strm >= 0 ? strm_bytes : 0) + 32u * TA_CHUNK * (ta_used - ta_nfree) > SCN_IN) return 0;   /* (ta_lim keeps it) */
+    if ((strm >= 0 ? strm_vram : 0) + 32u * TA_CHUNK * (ta_used - ta_nfree) / TA_VRAM_DEN * TA_VRAM_NUM > VB_ROOM) return 0;   /* (ta_lim keeps it) */
     if (strm < 0) {
         scn_t *s = &scn[si]; tgt_t *T = &tg[s->tgt];
         tgt_geometry(T);
@@ -3695,8 +3766,9 @@ static int list_spill(void) {
             scn[k].sent = 1; S.scenes++; S.frame_scenes++;
         }
         if (!ta_open(*tgt_bufp(T, s->dst), T->pw, T->ph, tgt_pitch(T))) return 0;   /* not kicked: batch_flush instead */
-        strm = si; strm_l = l; strm_bytes = 0; S.strm_scenes++;
+        strm = si; strm_l = l; strm_bytes = strm_vram = 0; S.strm_scenes++;
     }
+    strm_vram += ta_pack(l, sg, ns, tg[scn[si].tgt].pw, tg[scn[si].tgt].ph);
     strm_bytes += ta_send_list(l, sg, ns, 1);
     ta_release(l);
     strm_lim();
