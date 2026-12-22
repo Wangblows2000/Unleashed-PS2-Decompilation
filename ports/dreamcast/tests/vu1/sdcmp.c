@@ -8,8 +8,8 @@
  * The GIF stream (-g) is byte-comparable with meshrun -N's.
  *   sdcmp_ta CORPUS.vmc DUMP -T TRI [-W]    the triangles in the TA pool per mesh, in order (x y z u v colour fog a vertex);
  *                                           -W: no window (nothing dropped for being outside it)
- *   sdcmp_ta -t TRI_A TRI_B [-x]            the same triangles in the same order; -x: B may have more, each outside the
- *                                           window or under 2 pixels in x and y (batches A drops one by one, B together) */
+ *   sdcmp_ta -t TRI_A TRI_B [-x]            the same triangles in the same order; -x: but for triangles outside the
+ *                                           window (-xw: -w's) or under 2 pixels in x and y (the drops differ) */
 #include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -129,39 +129,44 @@ static void tri_dump(uint32_t mesh) {
     done = n;
     fwrite(&mesh, 4, 1, tf); fwrite(&nt, 4, 1, tf); fwrite(t, 84, nt, tf);
 }
-static int tri_out(const uint32_t *t) {      /* outside the window of ta_stub.c, or tiny */
+static float tri_w = 640, tri_h = 480;
+static int tri_out(const uint32_t *t) {      /* outside the window (ta_stub.c's; -xw: sdcmp -w's), or tiny */
     const float *const f = (const float *)t;
     float x0 = 1e30f, x1 = -1e30f, y0 = 1e30f, y1 = -1e30f;
     for (int j = 0; j < 3; j++) {
         const float x = f[7 * j], y = f[7 * j + 1];
         if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
     }
-    return x1 < 0 || y1 < 0 || x0 > 640 || y0 > 480 || (x1 - x0 < 2.1f && y1 - y0 < 2.3f);
+    return x1 < 0 || y1 < 0 || x0 > tri_w || y0 > tri_h || (x1 - x0 < 2.1f && y1 - y0 < 2.3f);
 }
 static int tri_cmp(const char *fa, const char *fb, const int more) {
     FILE *a = fopen(fa, "rb"), *b = fopen(fb, "rb");
     static uint32_t ta[1 << 23], tb[1 << 23];
-    uint32_t ha[2], hb[2], bad = 0, nm = 0, na = 0, nb = 0, ex = 0;
+    uint32_t ha[2], hb[2], bad = 0, nm = 0, na = 0, nb = 0, ex = 0, ea = 0;
     if (!a || !b) return 2;
     while (fread(ha, 4, 2, a) == 2) {
         if (fread(hb, 4, 2, b) != 2 || ha[0] != hb[0]) { printf("sdcmp -t: records differ\n"); return 1; }
         if (fread(ta, 84, ha[1], a) != ha[1] || fread(tb, 84, hb[1], b) != hb[1]) return 2;
         nm++; na += ha[1]; nb += hb[1];
         uint32_t i = 0, k = 0, d = 0;
-        for (; k < hb[1]; k++) {
-            if (i < ha[1] && !memcmp(ta + 21 * i, tb + 21 * k, 84)) { i++; continue; }
-            if (more && tri_out(tb + 21 * k)) { ex++; continue; }
+        while (i < ha[1] || k < hb[1]) {
+            if (i < ha[1] && k < hb[1] && !memcmp(ta + 21 * i, tb + 21 * k, 84)) { i++; k++; continue; }
+            if (more && k < hb[1] && tri_out(tb + 21 * k)) { ex++; k++; continue; }
+            if (more && i < ha[1] && tri_out(ta + 21 * i)) { ea++; i++; continue; }
             d = 1; break;
         }
-        if (d || i != ha[1]) { if (bad++ < 5) printf("mesh %u: triangle %u of %u / %u of %u differs\n", ha[0], i, ha[1], k, hb[1]); }
+        if (d) { if (bad++ < 5) printf("mesh %u: triangle %u of %u / %u of %u differs\n", ha[0], i, ha[1], k, hb[1]); }
     }
-    printf("sdcmp: triangles of %u meshes: %u / %u, %u meshes differing, %u more in the second (outside the window or tiny)\n", nm, na, nb, bad, ex);
+    printf("sdcmp: triangles of %u meshes: %u / %u, %u meshes differing, only in the first / second (outside the window or tiny) %u / %u\n", nm, na, nb, bad, ea, ex);
     return bad != 0;
 }
 #endif
 int main(int argc, char **argv) {
 #ifdef SD_TA
-    if (argc >= 4 && !strcmp(argv[1], "-t")) return tri_cmp(argv[2], argv[3], argc > 4);
+    if (argc >= 4 && !strcmp(argv[1], "-t")) {
+        if (argc > 4 && !strcmp(argv[4], "-xw")) { tri_w = 260; tri_h = 219; }
+        return tri_cmp(argv[2], argv[3], argc > 4);
+    }
 #endif
     if (argc >= 4 && !strcmp(argv[1], "-c")) return compare(argv[2], argv[3]);
     if (argc < 3) { fprintf(stderr, "usage: sdcmp CORPUS.vmc DUMP [-r ROUNDS] [-g GIF] [-P] | sdcmp -c A B\n"); return 2; }

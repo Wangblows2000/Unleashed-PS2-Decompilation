@@ -25,7 +25,7 @@ typedef struct {
  * radius of one of its strips about the strip's own centre (r for a single strip).  The batches' streams follow the
  * last entry in order: positions (3 words a vertex), V4-8 colours (1) or V3-32 / V3-16 normals (3 / 1.5, rounded up),
  * V2-16 / V2-32 uvs (1 / 2). */
-typedef struct { uint32_t ns; uint16_t q[3], r, rs, z; } dc_nnmesh_pk_t;
+typedef struct dc_nnmesh_pk { uint32_t ns; uint16_t q[3], r, rs, z; } dc_nnmesh_pk_t;
 typedef char dc_nm1_sizes[sizeof(dc_nm1_t) == 32 && sizeof(dc_nnmesh_pk_t) == 16 ? 1 : -1];
 
 static inline int dc_nnmesh_is(const uint32_t *w, const uint32_t nwords) {

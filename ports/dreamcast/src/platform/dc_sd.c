@@ -621,6 +621,17 @@ static dc_sd_p2_t sd_pa __attribute__((aligned(8))) = { .K = sk.K, .out = (dc_vq
  * sd_prelit's from the start (nothing changed before: K[29 31 33] and sd_iv are scratch); a vertex outside goes
  * there with the compact attempt skipped.  Same writes, counters and calls in the same order as sd_prelit. */
 static __attribute__((noinline)) int sd_fast_x(dc_vu1_t *v, const dc_sd_batch_t *b, const int itof);
+/* the screen rows of sk's constants (x = c0 K24 Q + K25, Q = 1 / (c3 K28)) for the packet of bound bp */
+static __attribute__((noinline)) void sd_sph(const uintptr_t bp) {
+    const float *const K = sk.K;
+    float L[3][4];
+    for (int j = 0; j < 4; j++) {
+        const float w = K[KMVP(3, j)] * K[28];
+        L[0][j] = K[KMVP(0, j)] * K[24] + K[25] * w; L[1][j] = K[KMVP(1, j)] * K[26] + K[27] * w; L[2][j] = w;
+    }
+    dc_vu1n_sph_set(L, ((const dc_sd_bound_t *)bp)->grid);
+    dc_vu1n_sph_key.gen = sk.gen; dc_vu1n_sph_key.kind = 2;
+}
 /* the handler's format test and sk's state are in the same test (sd_fast_x sorts a miss as the handler and sd_fast
  * did: another format, sk out of date, another check) */
 AI int sd_fast(dc_vu1_t *v, const dc_sd_batch_t *b, const int itof) {
@@ -678,17 +689,30 @@ AI int sd_fast(dc_vu1_t *v, const dc_sd_batch_t *b, const int itof) {
     /* several strips (dc_nnmesh.h; the caller cuts where a strip start does not suit the backface test: checked here) */
     uint32_t st = ((const dc_sd_bound_t *)bpa)->starts;
     if (__builtin_expect((uint32_t)((st & 0xAAAAAAAAu) != 0) & (uint32_t)((vu_f2u(f16[2]) << 1) != 0), 0)) return 0;
+    /* outside the drawn area by its sphere (dc_vu1.h dc_vu1n_sph_out): the pass runs over the last four vertices only,
+     * which give the registers, the last vertex's GIF words and the last two records as the whole batch does (the two
+     * before them their backface history), and the batch goes as one dropped after the pass.  of: the first of them */
+    uint32_t of = 0, out = 0;
+    if (sph) {
+        if ((dc_vu1n_sph_key.gen ^ sk.gen) | (dc_vu1n_sph_key.kind ^ 2u) | (uint32_t)(dc_vu1n_sph_key.grid != ((const dc_sd_bound_t *)bpa)->grid)) sd_sph(bpa);
+        out = (uint32_t)dc_vu1n_sph_out(b->tag, T, K[33], K[34]);
+        of = (n - 4) & -(out & (uint32_t)(n > 4));
+    }
     dc_sd_p2_t *const a = &sd_pa;
-    a->pos = b->pos; a->uv = b->uv; a->n = n; a->col = b->col;
+pass:
+    a->pos = b->pos + 3 * of; a->uv = b->uv + (itof ? of : 2 * of); a->n = n - of; a->col = b->col + of;
     {
         const uint32_t *const r28 = (const uint32_t *)v->vf[28], *const r29 = (const uint32_t *)v->vf[29];
         uint32_t *const h = (uint32_t *)a->h;
         h[0] = r28[0]; h[1] = r28[1]; h[2] = r28[2]; h[3] = r29[0]; h[4] = r29[1]; h[5] = r29[2];
-        h[6] = vu_f2u(f16[2]); h[7] = vu_f2u(v->q);
+        h[6] = vu_f2u(f16[2]) ^ of << 31; h[7] = vu_f2u(v->q);      /* (the cull sign alternates per vertex) */
     }
-    if (!(itof ? dc_sd_p2_PIv(a) : dc_sd_p2_Pv(a))) return st ? 0 : itof ? sd_slow_PI(v, b, 1) : sd_slow_P(v, b, 1);
-    for (; st; st &= st - 1) {                            /* a strip starts at vertex i: ADC on i and i + 1 */
-        uint32_t *const f = sd_iv + 8 * (uint32_t)__builtin_ctz(st) + DC_IV_F;
+    if (!(itof ? dc_sd_p2_PIv(a) : dc_sd_p2_Pv(a))) {
+        if (out) { out = 0; of = 0; goto pass; }
+        return st ? 0 : itof ? sd_slow_PI(v, b, 1) : sd_slow_P(v, b, 1);
+    }
+    for (st >>= of; st; st &= st - 1) {                   /* a strip starts at vertex i: ADC on i and i + 1 */
+        uint32_t *const f = sd_iv + 8 * (uint32_t)__builtin_ctz(st) + DC_IV_F;   /* (of: the starts before it are dropped) */
         f[0] |= 0x8000; f[8] |= 0x8000;
     }
     DC_STAT(dc_sd_stats.matched++);
@@ -699,8 +723,13 @@ AI int sd_fast(dc_vu1_t *v, const dc_sd_batch_t *b, const int itof) {
         d[0] = t0; d[1] = t1; d[2] = t2; d[3] = t3;
     }
     const uint32_t offc0 = sd_offc();
-    dc_vu1_iv_gif(&m[top + 113 + 3 * (n - 1)], sd_iv + 8 * (n - 1), 0);
-    const int r = dc_vu1n_sd_drop_ta_iv(v, top, sd_iv, n);   /* 3 dropped, 1 taken by the TA path */
+    dc_vu1_iv_gif(&m[top + 113 + 3 * (n - 1)], sd_iv + 8 * (n - of - 1), 0);
+    int r = 3;                                               /* 3 dropped, 1 taken by the TA path */
+    if (out) {
+        dc_vu1n_ta_drop(m[top + 112].u, sd_iv + 8 * (n - of - 2), n);
+        dc_vu1_stats.native_cull++;
+        DC_STAT(dc_sd_stats.b_out++; dc_sd_stats.b_out_verts += n);
+    } else r = dc_vu1n_sd_drop_ta_iv(v, top, sd_iv, n);
     DC_STAT(dc_sd_stats.culled += (uint32_t)r >> 1);
     if (r) {
         DC_STAT(dc_sd_stats.iv++); DC_STAT(dc_sd_stats.iv_verts += n);
@@ -942,7 +971,7 @@ void dc_sd_report(void) {
            " declined %lu\n", (unsigned long)s->s_taken, (unsigned long)s->s_verts, (unsigned long)s->s_declined,
            (unsigned long)s->l_taken, (unsigned long)s->l_verts, (unsigned long)s->l_declined, (unsigned long)s->v_taken,
            (unsigned long)s->v_verts, (unsigned long)s->v_declined);
-    printf("VU1SD: compact packets %lu (%lu v) | all-behind by sphere %lu | small (< %g px) %lu\n", (unsigned long)s->iv,
-           (unsigned long)s->iv_verts, (unsigned long)s->b_sphere, (double)SD_SMALL_PX, (unsigned long)s->b_small);
+    printf("VU1SD: compact packets %lu (%lu v) | all-behind by sphere %lu | small (< %g px) %lu | outside by sphere %lu (%lu v)\n", (unsigned long)s->iv,
+           (unsigned long)s->iv_verts, (unsigned long)s->b_sphere, (double)SD_SMALL_PX, (unsigned long)s->b_small, (unsigned long)s->b_out, (unsigned long)s->b_out_verts);
 }
 #endif

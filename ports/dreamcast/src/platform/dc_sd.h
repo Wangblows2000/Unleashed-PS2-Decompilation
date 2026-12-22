@@ -48,13 +48,14 @@ typedef struct {
     uint32_t matched, taken, d_entry, d_shape, off, d_const, d_near, d_xy, culled, verts, near, polys, s_taken, s_verts, s_declined,
              l_taken, l_verts, l_declined, v_taken, v_verts, v_declined, behind, b_verts, iv, iv_verts,
              b_sphere,                    /* of behind: decided by the batch's sphere (dc_nnmesh.h dc_sd_bound), no w pass */
-             b_small;                     /* no-clip prelit batches under SD_SMALL_PX on screen, not drawn (below) */
+             b_small,                     /* no-clip prelit batches under SD_SMALL_PX on screen, not drawn (below) */
+             b_out, b_out_verts;          /* prelit batches outside the drawn area by their sphere (dc_vu1n_sph_out), not transformed */
 } dc_sd_stats_t;
 /* Screen-size cull (aggressive-optimisation approval; user 2026-12-21 "hard chase 33 ms"): a no-clip prelit batch
  * (dc_vu1_native2.c nc_small: 6acba9e3 / c515657b of a native mesh packet, the fused and compact paths) whose sphere
  * (dc_nnmesh.h dc_sd_bound) projects within SD_SMALL_PX GS pixels of its centre is dropped as a culled packet (the TA's
  * strip history and GS registers from its last two vertices, VU memory and registers as the kernel leaves them). */
-#ifndef SD_SMALL_PX             /* (0: tests without the cull) */
+#ifndef SD_SMALL_PX             /* (0: tests without the no-clip handlers' two sphere drops) */
 #define SD_SMALL_PX 1.0f
 #endif
 extern dc_sd_stats_t dc_sd_stats;

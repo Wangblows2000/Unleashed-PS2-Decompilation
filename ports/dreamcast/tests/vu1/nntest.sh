@@ -3,11 +3,12 @@
 # docs/VU1.md "Native mesh packets").   sh tests/vu1/nntest.sh
 # Needs build-vu1/obj/vu1_gen_*.o and build-vu1/meshes/*.vmc (make -f tests/vu1/sd.mk sdtest).
 # Per corpus, the exporter's VIF1 packets against the converter's native packets through the same code:
-#  - one strip per batch (NM1_GROUP=0), the screen-size cull off (it needs the spheres only native packets have):
+#  - one strip per batch (NM1_GROUP=0), the no-clip handlers' sphere drops off (only native packets have spheres):
 #    records equal (GIF, VU1 registers, memory outside the input, counters, TA pool + call sequence; the input
 #    poisoned; small window, off-target, refusals);
-#  - stitched batches: the TA pool's triangles, every vertex word, in order: equal with no window and no screen-size
-#    cull; with both, B has only more triangles that are outside the window or tiny (a stitched batch drops as a whole).
+#  - stitched batches: the TA pool's triangles, every vertex word, in order: equal with no window and no sphere
+#    drops; with both, the two differ only in triangles that are outside the window or tiny (a stitched
+#    batch drops as a whole; a sphere outside the window drops before the transform).
 # Every model of the disc (the packets themselves): tests/vu1/nm1_check.py.
 set -e
 cd "$(dirname "$0")/../.."
@@ -28,8 +29,8 @@ for f in $B/meshes/*.vmc; do c=$(basename $f .vmc)
   for v in "" -w -o -r; do $D/cmp_ta $f $D/a $v >/dev/null 2>&1; $D/cmp_ta $D/one.vmc $D/b $v >/dev/null 2>&1; w="single, TA $v"; ck $D/cmp_ta -c $D/a $D/b; done
   $D/cmp_ta $f $D/a -W -T $D/ta >/dev/null 2>&1; $D/cmp_ta $D/st.vmc $D/b -W -T $D/tb > $D/st.txt 2>&1; w="stitched"; ck $D/cmp_ta -t $D/ta $D/tb
   grep "^nnmesh: native" $D/st.txt
-  for v in "" -w; do $D/cmp_tas $f $D/a $v -T $D/ta >/dev/null 2>&1; $D/cmp_tas $D/one.vmc $D/a $v -T $D/tc >/dev/null 2>&1; $D/cmp_tas $D/st.vmc $D/b $v -T $D/tb >/dev/null 2>&1
-    w="stitched, culls on $v"; ck $D/cmp_ta -t $D/tc $D/tb -x; done
+  for v in "" -w; do $D/cmp_tas $f $D/a $v -T $D/ta >/dev/null 2>&1; $D/cmp_tas $D/st.vmc $D/b $v -T $D/tb >$D/st.txt 2>&1
+    w="stitched, culls on $v"; ck $D/cmp_ta -t $D/ta $D/tb -x${v#-}; grep -o "small (.*" $D/st.txt; done
 done
 rm -f $D/a $D/b $D/ta $D/tb $D/tc $D/one.vmc $D/st.vmc
 [ $rc = 0 ] && echo "nntest: native mesh packets == VIF1 packets on $(ls $B/meshes/*.vmc | wc -l) corpora"

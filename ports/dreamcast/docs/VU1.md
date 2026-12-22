@@ -1918,8 +1918,9 @@ dc_nnmesh.c, draw-leaf wraps, 70 KiB of tables, signature, eviction, free hooks)
 - Checks: `tests/vu1/nm1_check.py` (every model of the disc, a decoder of its own: strips, vertex words, order, spheres,
   pointers, the rest of the file): 0 differing. `tests/vu1/nntest.sh` (host, 7 corpora: GIF, VU1 registers, memory,
   counters, TA pool + call sequence with small window / off-target / refusals / poisoned input; stitched batches: the
-  pool's triangles, every vertex word, in order): equal to the VIF1 packets through the same code, with the screen-size cull off (it needs a sphere, which every batch now has: before, only the
-  92 % of DR mesh draws the registry served).
+  pool's triangles, every vertex word, in order): equal to the VIF1 packets
+  through the same code, with the sphere drops of the no-clip programs off (every batch has a sphere now; before, only
+  the 92 % of DR mesh draws the registry served).
 - Stitched batches (hw-batch C2): consecutive strips of a packet share a batch while they fit 26 vertices (position /
   colour lists, flags 6 and 0xA; a lit strip stays alone). A packet is one material, format, program and draw order; the
   strips keep their order and no vertex is added or changed. Whole disc 529,275 -> 194,005 position / colour batches
@@ -1941,6 +1942,23 @@ dc_nnmesh.c, draw-leaf wraps, 70 KiB of tables, signature, eviction, free hooks)
   | dr_bf (backface test on) | 3241 | | 2014 |
   | dr with state 0x2000 (6acba9e3 fused) | 2631 | 2518 | 1584 |
   | corpus / corpus_close_bf / corpus_nc | 1874 / 2398 / 2467 | | 1736 / 2278 / 2222 |
+- Batches outside the drawn area by their sphere (hw-batch C3; dc_vu1_native.c dc_vu1n_sph_out): the four edges of
+  gs_pvr_vu_window (2 px margin) as planes in the sphere grid's units, set once per packet and window (dc_vu1n_sph_set /
+  sph_planes), one FIPR per plane and batch. The whole sphere beyond one edge, in front (no-clip programs: w > 0; c7a466da /
+  d8dd38e2: w inside the pass's own range), its Q inside the depth fit's range and a fresh window query equal to the
+  cached one: the batch goes the way of a batch dropped after its transform (ta_drop). sd_fast runs its pass over the last
+  four vertices only (registers, last vertex, strip history: identical to the full pass). The no-clip programs, which
+  had no off-screen drop at all, compute the last two vertices (nc_small_skip) and write only those to VU memory. Behind
+  the camera: sd_behind (sphere, before the transform) as before; the no-clip programs still have no such test (they do
+  not clip, so what they draw there is the game's).
+- Checks: `make -f tests/vu1/sd.mk build-vu1/sh4/sdviewsph_<native corpus>.elf` (SH-4, a 260 x 204 drawn area, 57 %
+  (dr) to 69 % (corpus) of the vertices rejected): the same batches with and without the test. Clip programs (dr, dr_bf, corpus, corpus_close_bf): GIF,
+  registers, VU memory and TA entries equal in every mesh. No-clip (corpus_nc, dr_nc): every triangle touching the area
+  equal and in order, the rest gone; registers equal but for those the tail reads past the last vertex (VF20-22 25, ACC,
+  Q: stale input in the game too).
+- Measured there (ns per vertex, without -> with; relative CPU only): dr 1466 -> 1093, dr_bf 1682 -> 1325, corpus 1628 ->
+  1191, corpus_close_bf 1968 -> 1552, corpus_nc 2202 -> 1845, dr_nc 1668 -> 1230. With the full area and nothing rejected
+  the test costs 16-31 ns per vertex (1-2 %).
 - What the registry measured (flycast): b196p 11.4 ms/frame of parsing and registering in DR, ~1.0 ms/frame since rn1 / rn3
   (parse once per packet, 0 in the steady state); dc_sd_table itself 3.4-4.0 ms/frame, ~1.9 us per batch, stays and
   falls with the batch count only.
