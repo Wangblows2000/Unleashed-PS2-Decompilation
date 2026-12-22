@@ -155,3 +155,7 @@ Before = a0ecf67f1. Flycast ms per streamed scene, pack + pointer estimate; one 
 
 Cache simulator: 113 -> 68 cycles per entry read. Dragon Road needs the pass (768 KiB unread, room 624); it goes when the VU1 kernels stop writing strips outside the screen.
 Scene cuts: Dragon Road 2 (2), 0x12 3 (3), 0x2A 8 (8), 0x36 10 (same cut with the old code: the pool, not the buffer), others 0; PVR-GUARD 0.
+| Dragon Road 30 s, frame skip off, ms/update | 124.1 (242 updates) | 120.6 (249) |
+
+Cache simulator: 113 -> 68 cycles per entry read. Dragon Road needs the pass (768 KiB unread, room 624); it goes when the VU1 kernels stop writing strips outside the screen.
+Scene cuts: Dragon Road start 2 (2), its 30 s run 3 (3 in the hw-shards report), 0x12 3 (3), 0x2A 8 (8), 0x36 10 (same cut with the old code: the pool, not the buffer), others 0; PVR-GUARD 0.
