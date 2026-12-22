@@ -9,12 +9,15 @@ built once, at build time, and takes the place of the codes:
         u32 vertices << 26 | strip starts (bit i: vertex i starts a new strip; the first strip's bit is not set)
         u16 centre x y z on the grid, u16 radius, u16 largest radius of one of its strips, u16 0
     the batches' streams, one batch after another: positions, colours (or normals), uvs, copied bit for bit
+Strips are stitched into batches of up to 26 vertices (groups): the strips' vertices one after another, none added,
+none changed; at a strip start the runtime ends the TA strip (or sets the GS ADC bit on its first two vertices), so the
+same triangles are drawn in the same order.
 A packet whose layout is not exactly the exporter's stays as it is (the VIF1 code path runs it).  The model file is
 compacted (packets are 16-byte aligned, nothing else moves relative to its neighbours) and every pointer in its NOF0
 list, the chunk sizes and the header offsets follow, so the original loader and draw code read it unchanged.
 tests/vu1/nm1_check.py proves every model: the same strips with the same vertex words in the same order.
 """
-import math, struct
+import math, os, struct
 
 MAGIC = 0x004E4D31                                 # VIF code 0 (NOP) with a non-zero immediate: never in a PS2 packet
 VMAX = 26                                          # vertices of a VU1 batch (the kernels' limit)
@@ -57,9 +60,16 @@ def box(P):
     return [(lo[j] + hi[j]) * 0.5 for j in range(3)], sum(hi[j] - lo[j] for j in range(3))
 def dist(P, c): return math.sqrt(max((p[0] - c[0]) ** 2 + (p[1] - c[1]) ** 2 + (p[2] - c[2]) ** 2 for p in P))
 
+GROUP = int(os.environ.get('NM1_GROUP', VMAX))         # (tests: 0 = one strip per batch)
 def groups(strips, fmt):
-    """strips -> batches (lists of consecutive strips)"""
-    return [[s] for s in strips]
+    """strips -> batches: consecutive strips together while they fit VMAX vertices.  Position / colour lists only: their
+    handlers take the strip starts (dc_vu1.c sd_ms); a lit strip (shape L) is a batch of its own.  The packet is one
+    material, format, program and draw order, and the strips stay in it"""
+    out, n = [], VMAX + 1
+    for s in strips:
+        if n + s[0] > GROUP or fmt & SHAPE_L: out.append([]); n = 0
+        out[-1].append(s); n += s[0]
+    return out
 
 def packet(data):
     """VIF1 mesh packet -> NM1 packet (bytes), None = not one"""
@@ -148,4 +158,4 @@ def convert(b, name=''):
     for pk, sz, r, vl in rep: out += [s[p:pk], r]; p = pk + sz
     return b''.join(bytes(x) for x in out + [s[p:]])
 
-CONVERTERS = {'.sno': ('sno-nm1-v1', convert)}
+CONVERTERS = {'.sno': ('sno-nm1-v2', convert)}

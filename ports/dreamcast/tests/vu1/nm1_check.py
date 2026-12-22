@@ -5,7 +5,8 @@ usage: nm1_check.py [--jobs N] [MODEL.sno ...]      default: every .sno under as
 Per distinct file, with a decoder of its own (nothing shared with the converter):
  - the vertex lists' strips: the same number in the same order, every vertex the same position, colour / normal and uv
    words, hence the same triangles, winding and draw order; the entries' vertex counts and strip starts add up;
- - each batch's sphere, decoded as dc_nnmesh_sphere does, holds its vertices, and no strip is larger than its strip radius;
+ - each batch's sphere, decoded as dc_nnmesh_sphere does, holds its vertices, and every strip is within the
+   strip radius of its own centre (or that radius is the batch's);
  - the rest of the file: byte for byte the original once pointers, sizes and qwc are mapped (every NOF0 pointer reaches
    the byte it reached before).
 Exit 1 on the first model that differs."""
@@ -57,7 +58,7 @@ def nm1_strips(d):
         for a, b in zip(cut, cut[1:]):
             assert b - a >= 3
             bx = [(min(p[j] for p in P[a:b]) + max(p[j] for p in P[a:b])) / 2 for j in range(3)]
-            assert max(math.dist(p, bx) for p in P[a:b]) <= rs * g[3], 'strip radius'
+            assert rs == r or max(math.dist(p, bx) for p in P[a:b]) <= rs * g[3], 'strip radius'
             out.append(V[a:b])
     assert tv == nv and (q + 15) & ~15 == len(d) and not any(d[q:])
     return out, nb

@@ -300,6 +300,9 @@ AI const dc_nnmesh_pk_t *nc_bound(const float **grid) {     /* the batch's table
     *grid = bp->grid;
     return bp->t;
 }
+AI uint32_t nc_starts(void) {                                    /* the strip starts of the batch the handler has (0: one strip) */
+    return ((const dc_sd_bound_t *)dc_weak_or((uintptr_t)&dc_sd_bound, (uintptr_t)&nc_nobound))->starts;
+}
 static __attribute__((noinline, unused)) int nc_small(const dc_nnmesh_pk_t *t, const float *grid) {   /* nk current */
     float S[4];
     dc_nnmesh_sphere(S, t, grid);
@@ -314,6 +317,12 @@ static __attribute__((noinline, unused)) int nc_small(const dc_nnmesh_pk_t *t, c
     const float bx = K[4] * c3 - c1 * K[12], by = K[5] * c3 - c1 * K[13], bz = K[6] * c3 - c1 * K[14];
     const float ex = (ax * ax + ay * ay) + az * az, ey = (bx * bx + by * by) + bz * bz, e = ex > ey ? ex : ey;
     const float lim = SD_SMALL_PX * wmin * c3;
+    if (nc_starts()) {
+        /* several strips: each one (radius rs about its own centre P0) within SD_SMALL_PX of P0's projection.
+         * |L0 - x(P0) L3| <= |L0 - x(S) L3| + |x(P0) - x(S)| |L3| <= |L0 - x(S) L3| (1 + r |L3| / wmin) */
+        const float rs = (float)t->rs * grid[3], g = wmin + r * (fabsf(K[12]) + fabsf(K[13]) + fabsf(K[14])), l2 = lim * wmin;
+        return ((rs * rs) * e) * (g * g) * 1.0201f < l2 * l2;
+    }
     return (r * r) * e * 1.0201f < lim * lim;
 }
 typedef struct { float q, X, Y, Z, F, S, T; uint32_t r2[16] __attribute__((aligned(8))); } nc_sk_t;
@@ -507,6 +516,11 @@ AI int nc_batch(dc_vu1_t *v, const uint32_t pc, const uint32_t cont, const int f
     }
     F = vmin(vmax0(fa + fb * q), 255.0f);                         /* the last vertex's (end registers) */
     }
+    for (uint32_t st = (fl & NC_PRELIT) ? nc_starts() : 0; st; st &= st - 1) {   /* a strip starts at vertex i: ADC on i, i + 1 */
+        const uint32_t i = (uint32_t)__builtin_ctz(st);
+        if (iv) { iv[8 * i + DC_IV_F] |= 0x8000; iv[8 * i + 8 + DC_IV_F] |= 0x8000; }
+        else { m[top + 115 + 3 * i].u[3] |= 0x8000; m[top + 118 + 3 * i].u[3] |= 0x8000; }
+    }
     /* the kick (XGKICK at TOP+112: the tag's NLOOP decides its size); compact: the last vertex's GIF words (gs_pvr's
      * GS registers, the tail's VF16), the TA, else the whole GIF packet and XGKICK as kick after a refused attempt */
     int out = 0;
@@ -665,7 +679,7 @@ int dc_vu1n_sd_ncf(dc_vu1_t *v, const dc_sd_batch_t *sb) {
         o[0] = h[0]; o[1] = h[1]; o[2] = h[2]; o[3] = h[3]; o[4] = t0; o[5] = t1; o[6] = t2; o[7] = t3;
         g[0] = t0; g[1] = t1; g[2] = t2; g[3] = t3;
     }
-    k->ndraw = n - 2;
+    uint32_t ss = nc_starts(), nx = 0;
 #ifdef DC_NC_SKIPCHK
     nck_pre(v, sb, top, n, fl);
 #endif
@@ -677,8 +691,11 @@ int dc_vu1n_sd_ncf(dc_vu1_t *v, const dc_sd_batch_t *sb) {
      * join is decided (with the tag above: one call; not joined, nc_batch writes them again with the batch), and the
      * scan into k: npos, amin, the depth range (k's kept when npos = 0) */
     ncf_fn(&a);
+    for (; ss; ss &= ss - 1, nx += 2) d[8 * (uint32_t)__builtin_ctz(ss) - 8] = 0xF0000000u;   /* a strip starts at vertex i: EOL on i - 1 */
+    k->ndraw = n - 2 - nx;
     typedef uint32_t __attribute__((may_alias)) u32a;
     if (__builtin_expect(!dc_vu1n_fuse_end(k, d, m[top + 112].u, n), 0)) NCF_DECLINE();   /* (d from fuse_begin: native.c and gs_pvr are linked) */
+    k->ntri -= nx;
     nct.t16 = t16; nct.n = n; nct.fl = (uint32_t)fl;
     {
         const u32a *const r = (const u32a *)&a.q;                  /* q X Y Z S T */

@@ -926,12 +926,14 @@ static __attribute__((noinline)) uint32_t vif1_one(const uint32_t *w, const uint
 static dc_sd_fn sd_fn[DC_VU1_MAXPROG];
 static uint8_t sd_idx[DC_VU1_MAXPROG];
 static uint8_t sd_tb[DC_VU1_MAXPROG];                  /* 1: the handler is tail-blind (dc_vu1.h "Lazy register tail") */
+static uint8_t sd_ms[DC_VU1_MAXPROG];                  /* the handler takes batches of several strips (nm_smask) */
 static __attribute__((noinline)) dc_sd_fn sd_find(unsigned s) {
     sd_idx[s] = 1;
     if (&dc_sd_nprogs)
         for (unsigned k = 0; k < dc_sd_nprogs && k < 16; k++) if (dc_sd_progs[k].key == dc_vu1_progs[s].key) {
             sd_fn[s] = dc_sd_progs[k].fn;
             sd_tb[s] = dc_sd_progs[k].key == 0x6acba9e3u || dc_sd_progs[k].key == 0xc515657bu;   /* dc_sd.c sd_nc */
+            sd_ms[s] = sd_tb[s] ? 1 : dc_sd_progs[k].key == 0xc7a466dau || dc_sd_progs[k].key == 0xd8dd38e2u ? 2 : 0;   /* sd_fast */
             break;
         }
     return sd_fn[s];
@@ -1296,16 +1298,23 @@ static inline __attribute__((always_inline)) uint32_t nm_prog(sd_m_t *const m) {
     if (s < DC_VU1_MAXPROG && ((f = sd_fn[s]) || (!sd_idx[s] && (f = sd_find(s)))) && dc_vu1_prog_calls[s]) { m->fn = f; m->s = s; }
     return s;
 }
-/* the batch m->b (n vertices, its strip starts) in pieces, each a run of whole strips: ms 0 one strip at a time, 2 cut
- * where a strip starts at an odd vertex of its piece (sd_ms).  A piece its handler declines goes on strip by strip, a
+/* The strip starts program s's handler does not take, as bits of the starts word: no-clip programs take any; c7a466da /
+ * d8dd38e2 take any with the backface test off (cull sign VU memory 506.z 0), else only even ones (the sign alternates
+ * from a batch's first vertex); every other handler none */
+static inline __attribute__((always_inline)) uint32_t nm_smask(const uint32_t s) {
+    const uint32_t k = sd_ms[s];
+    return k == 1 ? 0 : k == 2 ? ((dc_vu1.mem[506].u[2] << 1) ? 0xAAAAAAAAu : 0) : ~0u;
+}
+/* the batch m->b (n vertices, its strip starts) in pieces, each a run of whole strips cut at the starts in sm (nm_smask,
+ * by a vertex's index in its piece; ~0: one strip at a time).  A piece its handler declines goes on strip by strip, a
  * strip it declines as VIF codes */
-static __attribute__((noinline)) void nm_split(sd_m_t *const m, uint32_t starts, uint32_t ms, const nm_ctx_t *const x) {
+static __attribute__((noinline)) void nm_split(sd_m_t *const m, const uint32_t starts, uint32_t sm, const nm_ctx_t *const x) {
     const dc_sd_batch_t b = m->b;
     const dc_nnmesh_pk_t *const t = dc_sd_bound.t;
     const uint32_t uw = (b.fmt & DC_SD_UV16) ? 1 : 2;
     DC_STAT(dc_nnmesh_stats.split += starts != 0);
     for (uint32_t i = 0; i < b.n;) {
-        const uint32_t st = starts >> i >> 1 << 1, cut = ms ? st & 0xAAAAAAAAu : st;      /* bit j: vertex i + j; bit 0 is this piece */
+        const uint32_t st = starts >> i >> 1 << 1, cut = st & sm;      /* bit j: vertex i + j; bit 0 is this piece */
         const uint32_t n = cut ? (uint32_t)__builtin_ctz(cut) : b.n - i, in = st & ((1u << n) - 1u);   /* n <= 26 */
         const uint32_t *const h = nm_ht[n];
         m->b.hdr = h; m->b.tag = h + 4; m->b.n = n; m->b.top = vif.tops_cur;
@@ -1317,7 +1326,7 @@ static __attribute__((noinline)) void nm_split(sd_m_t *const m, uint32_t starts,
             dc_sd_bound.t = t; dc_sd_bound.starts = in;                                    /* (t: a sphere round the whole batch) */
             r = sd_run(m, 4, 4, 1, 4, 1);
         }
-        if (!r && in) { ms = 0; continue; }
+        if (!r && in) { sm = ~0u; continue; }
         if (!r) nm_codes(&m->b, x);
         i += n;
     }
@@ -1329,7 +1338,7 @@ uint32_t dc_nnmesh_run(const uint32_t *w, uint32_t nwords, unsigned *vifcnt, uns
     const uint32_t fmt = h->fmt, on = (dc_vu1_native_on != 0) & (vif.mode == 0), uw = (fmt & DC_SD_UV16) ? 1 : 2;
     const nm_ctx_t x = { vifcnt, ubytes, mbytes, cl, wl };
     sd_m_t m;
-    uint32_t ls = ~0u, nt = 0, nc = 0;                   /* nt - nc: taken batches of program m.s not yet counted */
+    uint32_t ls = ~0u, sm = 0, nt = 0, nc = 0;       /* nt - nc: taken batches of program m.s not yet counted */
     DC_STAT(dc_nnmesh_stats.packets++; dc_nnmesh_stats.batches += h->nb);
     dc_sd_bound.grid = h->grid;
     m.fn = 0; m.s = 0; m.b.fmt = fmt;
@@ -1339,22 +1348,23 @@ uint32_t dc_nnmesh_run(const uint32_t *w, uint32_t nwords, unsigned *vifcnt, uns
         const uint32_t n = t->ns >> 26, starts = t->ns & 0x3FFFFFFu, top = vif.tops_cur, hi = top + 1 + 3 * n, s = seg_at[dc_vu1.tpc & 0x7FF];
         const uint32_t *const hd = nm_ht[n], cw = (fmt & DC_SD_SHAPE_L) ? nm_colw(n, fmt) : n;
         const uint32_t fp = sd_fpscr(), fpv = fp | 1u | (1u << 18);
-        const uint32_t cond = (uint32_t)(hi <= 1023) & !sd_kc(top, hi) & on & (uint32_t)(starts == 0);
+        const uint32_t cond = (uint32_t)(hi <= 1023) & !sd_kc(top, hi) & on;
         const uint32_t pre = (uint32_t)((dc_vu1_tail == 0) | sd_tb[m.s]) & (uint32_t)(fp == fpv);   /* (m.s: s when s == ls, m.fn) */
         m.b.hdr = hd; m.b.tag = hd + 4; m.b.pos = p; m.b.col = p + 3 * n; m.b.uv = p + 3 * n + cw; m.b.n = n; m.b.top = top;
         p = m.b.uv + uw * n;
         dc_sd_bound.t = t; dc_sd_bound.starts = starts;
-        if (__builtin_expect(!((uint32_t)(s == ls) & (uint32_t)(m.fn != 0) & cond & pre), 0)) {
-            if (s != ls) { NM_TCOUNT(); m.s = 0; ls = nm_prog(&m); }      /* TPC's program changed: its handler */
-            if (!((uint32_t)(m.fn != 0) & cond)) goto split;
+        if (__builtin_expect(!((uint32_t)(s == ls) & (uint32_t)(m.fn != 0) & cond & pre & (uint32_t)((starts & sm) == 0)), 0)) {
+            if (s != ls) { NM_TCOUNT(); m.s = 0; ls = nm_prog(&m); sm = nm_smask(m.s); }   /* TPC's program changed: its handler */
+            if (!((uint32_t)(m.fn != 0) & cond & (uint32_t)((starts & sm) == 0))) goto split;
             if ((dc_vu1_tail != 0) & !sd_tb[m.s]) tail_run();             /* sd_run's pre-handler checks */
             if (fp != fpv) (void)fpscr_enter();
         }
         if (__builtin_expect(sd_run_fp(&m, 4, 4, 1, 4, 0, fp, 0) != 0, 1)) { nt++; continue; }
         if (!starts) { nm_codes(&m.b, &x); ls = ~0u; continue; }          /* declined: not asked again */
+        sm = ~0u;                                                         /* (strip by strip) */
     split:
         NM_TCOUNT();
-        if (on) nm_split(&m, starts, 0, &x);
+        if (on) nm_split(&m, starts, sm, &x);
         else {                                                            /* natives off, MODE set: every strip as codes */
             const dc_sd_batch_t b = m.b;
             for (uint32_t i = 0; i < b.n; i += m.b.n) {

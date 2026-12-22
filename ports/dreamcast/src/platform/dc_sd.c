@@ -655,7 +655,7 @@ AI int sd_fast(dc_vu1_t *v, const dc_sd_batch_t *b, const int itof) {
     SD_ACC(dc_sd_off | dc_sd_use_c);
 #endif
 #undef SD_ACC
-    if (bad) return sd_fast_x(v, b, itof);
+    if (bad) return sd_fast_x(v, b, itof);                /* (a batch of several strips: 0) */
     /* sd_prelit's sphere test (n >= 3, NLOOP n, rx: above), its conditions in one branch (dc_sd_bound read through
      * dc_weak_or: an empty bound when dc_vu1.c's is not linked; S used only when its table entry is not 0) */
     static const dc_sd_bound_t sd_nobound;
@@ -675,6 +675,9 @@ AI int sd_fast(dc_vu1_t *v, const dc_sd_batch_t *b, const int itof) {
             DC_STAT(dc_sd_stats.matched++); DC_STAT(dc_sd_stats.b_sphere++); return sd_behind(v, b, f16[2], kf);
         }
     }
+    /* several strips (dc_nnmesh.h; the caller cuts where a strip start does not suit the backface test: checked here) */
+    uint32_t st = ((const dc_sd_bound_t *)bpa)->starts;
+    if (__builtin_expect((uint32_t)((st & 0xAAAAAAAAu) != 0) & (uint32_t)((vu_f2u(f16[2]) << 1) != 0), 0)) return 0;
     dc_sd_p2_t *const a = &sd_pa;
     a->pos = b->pos; a->uv = b->uv; a->n = n; a->col = b->col;
     {
@@ -683,7 +686,11 @@ AI int sd_fast(dc_vu1_t *v, const dc_sd_batch_t *b, const int itof) {
         h[0] = r28[0]; h[1] = r28[1]; h[2] = r28[2]; h[3] = r29[0]; h[4] = r29[1]; h[5] = r29[2];
         h[6] = vu_f2u(f16[2]); h[7] = vu_f2u(v->q);
     }
-    if (!(itof ? dc_sd_p2_PIv(a) : dc_sd_p2_Pv(a))) return itof ? sd_slow_PI(v, b, 1) : sd_slow_P(v, b, 1);
+    if (!(itof ? dc_sd_p2_PIv(a) : dc_sd_p2_Pv(a))) return st ? 0 : itof ? sd_slow_PI(v, b, 1) : sd_slow_P(v, b, 1);
+    for (; st; st &= st - 1) {                            /* a strip starts at vertex i: ADC on i and i + 1 */
+        uint32_t *const f = sd_iv + 8 * (uint32_t)__builtin_ctz(st) + DC_IV_F;
+        f[0] |= 0x8000; f[8] |= 0x8000;
+    }
     DC_STAT(dc_sd_stats.matched++);
     {
         const uint32_t *const t = b->tag;
@@ -721,19 +728,23 @@ AI int sd_fast(dc_vu1_t *v, const dc_sd_batch_t *b, const int itof) {
 static int sd_c7a466da(dc_vu1_t *v, const dc_sd_batch_t *b) { return sd_fast(v, b, 1); }
 static int sd_d8dd38e2(dc_vu1_t *v, const dc_sd_batch_t *b) { return sd_fast(v, b, 0); }
 static __attribute__((noinline)) int sd_fast_x(dc_vu1_t *v, const dc_sd_batch_t *b, const int itof) {
+    const int ms = &dc_sd_bound && dc_sd_bound.starts;   /* several strips: only sd_fast's pass takes them */
+    if (ms && b->fmt != (itof ? (uint32_t)(DC_SD_UV16 | DC_SD_COL_USN) : (uint32_t)DC_SD_COL_USN)) return 0;
     if (b->fmt != (itof ? (uint32_t)(DC_SD_UV16 | DC_SD_COL_USN) : (uint32_t)DC_SD_COL_USN))
         return (b->fmt & (DC_SD_SHAPE_S | DC_SD_SHAPE_L)) ? 0 : sd_gen(v, b, itof);
     if (sk.okgen == dc_vu1_kgen || sk.gen == dc_vu1_kgen || (sk_build(v), !sk.ok))   /* another check / sk not ok */
-        return itof ? sd_slow_PI(v, b, 0) : sd_slow_P(v, b, 0);
+        return ms ? 0 : itof ? sd_slow_PI(v, b, 0) : sd_slow_P(v, b, 0);
     return itof ? sd_c7a466da(v, b) : sd_d8dd38e2(v, b);   /* sk rebuilt (okgen = kgen): the test again */
 }
 #else
 #define SD_GAME(itof) sd_prelit(v, b, (itof) ? F_ITOF | F_UV16 | F_CUSN : F_CUSN, 0)
 static int sd_c7a466da(dc_vu1_t *v, const dc_sd_batch_t *b) {   /* the game's format first: one branch */
+    if (&dc_sd_bound && dc_sd_bound.starts) return 0;      /* several strips: sd_fast's (SH-4 assembly) only */
     if (b->fmt != (DC_SD_UV16 | DC_SD_COL_USN)) return (b->fmt & (DC_SD_SHAPE_S | DC_SD_SHAPE_L)) ? 0 : sd_gen(v, b, 1);
     return SD_GAME(1);
 }
 static int sd_d8dd38e2(dc_vu1_t *v, const dc_sd_batch_t *b) {
+    if (&dc_sd_bound && dc_sd_bound.starts) return 0;
     if (b->fmt != DC_SD_COL_USN) return (b->fmt & (DC_SD_SHAPE_S | DC_SD_SHAPE_L)) ? 0 : sd_gen(v, b, 0);
     return SD_GAME(0);
 }

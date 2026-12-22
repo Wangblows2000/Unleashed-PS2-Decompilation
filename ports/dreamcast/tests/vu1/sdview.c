@@ -30,6 +30,17 @@ extern void (*dc_vu1n_ta_cap)(const uint32_t *tag, const uint32_t *iv, uint32_t 
 void dc_vu1_ta_close(void); uint32_t ta_stub_hash(uint32_t *nent); void ta_stub_reset(void);
 uint32_t ta_stub_pool_hash(void); const uint32_t *ta_stub_pool(uint32_t *nent);
 static uint32_t p0[8 * 16384] __attribute__((aligned(32))), p0n, ph[3];
+/* the pool's triangles (7 vertex words each, the strips resolved): equal for a corpus and its native packets
+ * (tests/vu1/vmc_nm1.py), whose batches, hence call sequence and VU1 registers, differ */
+static uint32_t trih[3] = { 2166136261u, 2166136261u, 2166136261u }, trin[3];
+static void tri_add(int md) {
+    uint32_t n, h = trih[md]; const uint32_t *p = ta_stub_pool(&n);
+    for (uint32_t i = 0, k = 0; i < n; i++, p += 8) {
+        if (++k >= 3) { trin[md]++; for (int j = -16; j < 8; j++) if (j & 7) h = (h ^ p[j]) * 16777619u; }
+        if (p[0] == 0xF0000000u) k = 0;
+    }
+    trih[md] = h;
+}
 #endif
 
 #ifdef SD_TA
@@ -126,7 +137,7 @@ int main(int argc, char **argv) {
             }
             gh[md] = g_h;
 #ifdef SD_TA
-            th[md] = ta_stub_hash(NULL); ph[md] = ta_stub_pool_hash();
+            th[md] = ta_stub_hash(NULL); ph[md] = ta_stub_pool_hash(); tri_add(md);
             if (md == 0) { uint32_t ne; const uint32_t *pp = ta_stub_pool(&ne); p0n = ne; memcpy(p0, pp, 32 * ne); }
             if (md == 2 && th[0] != th[2]) {
                 uint32_t ne; const uint32_t *pp = ta_stub_pool(&ne);
@@ -211,6 +222,10 @@ int main(int argc, char **argv) {
     { extern uint32_t dc_nc_skipchk[4] __attribute__((weak));   /* sd.mk sdviewchk: the cull's skip state vs the kernels' */
       if (&dc_nc_skipchk) printf("SDVIEW: skip check %lu batches compared, %lu differing (%lu words)\n", (unsigned long)dc_nc_skipchk[0],
                                  (unsigned long)dc_nc_skipchk[1], (unsigned long)dc_nc_skipchk[2]); }
+#ifdef SD_TA
+    printf("SDVIEW: triangles off %lu %08lx C %lu %08lx asm %lu %08lx\n", (unsigned long)trin[0], (unsigned long)trih[0], (unsigned long)trin[1],
+           (unsigned long)trih[1], (unsigned long)trin[2], (unsigned long)trih[2]);
+#endif
     printf("SDVIEW: output hash %08lx (assembly path: GIF, registers, VU memory, TA; equal across builds = same output)\n",
            (unsigned long)oh);
     printf("SDVIEW: done meshes %u vertices %lu | ns/v off %lu C %lu asm %lu | mismatches asm-C %lu sd-off %lu\n",
