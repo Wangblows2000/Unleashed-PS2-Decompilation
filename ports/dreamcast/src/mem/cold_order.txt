@@ -1,4 +1,12 @@
 #tier play
+_func_000D6BF0
+_boost_detail_sp_counted_impl_p_CStateMachineBase_CStateBase_vfunc01
+_func_000E9D30
+_CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgSetPosition_vfunc01
+_func_00552AF0
+_func_000DB420
+__ZdlPv
+_func_00167660
 _func_001FF940
 _func_001FF1D0
 _func_00525A30
@@ -50,7 +58,6 @@ _func_00538270
 _func_005DDC30
 _func_00587280
 _func_006093C0
-_func_000DB420
 _func_00521B10
 _DisplayerBase_vfunc01
 _func_00284150
@@ -192,7 +199,6 @@ _func_0028BCA0
 _func_0051F240
 _func_00523300
 _func_00532A40
-__ZdlPv
 _func_001FF760
 _func_002864E0
 _func_005165D0
@@ -257,7 +263,6 @@ _func_00518650
 _func_000D7AF0
 _func_005189C0
 _func_000D5570
-_func_000D6BF0
 _func_000D9520
 _func_000DCC90
 _func_0058E2B0
@@ -351,7 +356,6 @@ _func_00445270
 _func_000F6370
 _func_005224D0
 _func_00539B80
-_CMessageProcess_CMessageCallImp_TObjCamera_Message_MsgSetPosition_vfunc01
 _func_001EF3E0
 _func_000E3060
 _func_001ECCA0
@@ -634,7 +638,6 @@ _func_000F9970
 _func_001F8840
 __ZN11CD_000D2760D1Ev
 _func_001FA2C0
-_func_00552AF0
 _func_001F93B0
 _func_00517ED0
 _func_001F17E0
@@ -642,7 +645,6 @@ _func_001ECBB0
 _func_0028F7D0
 _func_0028F7E0
 _func_001FA620
-_func_000E9D30
 _func_0016F6D0
 _func_001F1800
 _func_001F17F0
@@ -820,7 +822,6 @@ _func_00287E00
 _func_003040C0
 _func_0051D070
 _func_000FDA10
-_func_00167660
 _func_00183F10
 _func_001F93C0
 _func_002115A0
@@ -1280,7 +1281,6 @@ __ZN28CStateMachineBase_CStateBaseD2Ev
 __ZN54CSDLIB_SubjectBase_CSDLIB_CSceneObserver_CSDLIB_CSceneD2Ev
 __ZN67boost_detail_sp_counted_impl_p_std_vector_float_std_allocator_floatC2EPv
 __ZN7CSqNutsD2Ev
-_boost_detail_sp_counted_impl_p_CStateMachineBase_CStateBase_vfunc01
 _func_000FB770
 _func_000FB790
 _func_0015FAD0
