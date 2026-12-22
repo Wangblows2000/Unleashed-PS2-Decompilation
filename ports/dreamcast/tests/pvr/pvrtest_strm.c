@@ -11,6 +11,10 @@
  * of a scene without offset colours: one scene, no flush. Case 4 sends 473 KiB: a flush after the mask, the mask kept.
  * Case 5: the same with a full-screen alpha 0 quad (ZTST ALWAYS, nearest Z) after the mask: the map is hidden everywhere (the
  * night stage: the game's fade quad hides the whole radar).
+ * Cases 6, 7: a flush, then the pool filled from a small target to its last chunks, then a VU1 packet (gs_pvr_vu_begin, the
+ * kernel's part played here) opens the screen's scene again, with the background copy and the kept masks: the entries
+ * begin found room for must still be there (6: a fan, 4 chunks; 7: a strip, 2 chunks, the OP chunk full too).
+ * Case 8: a mask, a flush, a full clear of the screen, a second flush, the map: the mask is gone, the map shows everywhere.
  * A PVR-GUARD line (pvr_ta.c: what a console would drop or hang on) fails the test.
  *   OUT=build-pvr/run_strm WALL=60 TMO=100 tools/run_flycast.sh build-pvr/pvrtest_strm.elf 200 'PVRSTRM: done'
  *   grep PVRSTRM: build-pvr/run_strm/serial.txt      (PASS) */
@@ -20,6 +24,7 @@
 #include "dc_gs_pvr.h"
 #include "gs_pvr_ext.h"
 #include "pvr_ta.h"
+#include "dc_vu1_ta.h"
 
 KOS_INIT_FLAGS(INIT_DEFAULT);
 #define PK_QW 1024
@@ -69,6 +74,69 @@ static void frame(int last_op) {
     if (last_op) strip(4, 0x800000FF, 0, 0, 350, 640, 440, 65000);                           /* red, opaque, in front */
     dc_gs_pvr_flip();
 }
+static int vu_took, vu_null;     /* begin's answer; entries the pool had no place for */
+static void vu_packet(int fan, uint32_t n) {   /* green, z behind the mask, over y 100-300 */
+    giftag(n, (fan ? 5 : 4) | ABE, 3, 0x412);
+    for (uint32_t i = 0; i < n; i++) {
+        int x = 640 * (int)(i / 2) / (int)((n - 1) / 2), y = i & 1 ? 300 : 100;
+        if (fan) { x = i < 2 ? 0 : 640; y = i == 1 ? 100 : 300; if (i > 2) y = 100 + 200 * (int)(i - 2) / (int)(n - 3); if (i == 2) y = 100; }
+        const float q = 1.0f; uint32_t w; memcpy(&w, &q, 4);
+        qw(0, w); qw(0x80ull << 32, 0x80ull << 32); qw((uint64_t)(2048 + x) * 16 | ((uint64_t)(2048 + y) * 16 << 32), 50000u << 4);
+    }
+    static dc_vu1_ta_t k; memset(&k, 0, sizeof k);
+    k.ndraw = n - 2; k.amin = 128;
+    vu_took = gs_pvr_vu_begin((const uint32_t *)pk, &k);
+    if (vu_took != 1) { flush(); return; }
+    const uint32_t *g = (const uint32_t *)pk + 4;
+    const float zv = ((float)((50000u >> 1) * 2) - k.zsub) * k.zmul + k.zadd;
+    for (uint32_t t = 0; t < (fan ? n - 2 : 1); t++) for (uint32_t j = 0; j < (fan ? 3 : n); j++) {
+        const uint32_t i = fan ? (j ? t + j : 0) : j, *v = g + 12 * i;
+        if (k.d == k.dend && !gs_pvr_vu_grow(&k)) { vu_null++; pq = 0; for (;;) { printf("PVRSTRM: no entry for vertex %u of %u: FAIL\nPVRSTRM: FAIL\nPVRSTRM: done\n", (unsigned)i, (unsigned)n); thd_sleep(1000); } }
+        float *d = (float *)k.d;
+        k.d[0] = j == (fan ? 2 : n - 1) ? PVR_CMD_VERTEX_EOL : PVR_CMD_VERTEX;
+        d[1] = ((float)(int)v[8] - k.ofx) * k.kx; d[2] = ((float)(int)v[9] - k.ofy) * k.ky; d[3] = zv; d[4] = d[5] = 0;
+        k.d[6] = 0xFF00FF00u; k.d[7] = 0; k.last = k.d; k.d += 8; k.nput++;
+    }
+    k.ntri = n - 2; if (fan) { k.pre = 0; k.last = NULL; } else k.pre = 3;
+    gs_pvr_vu_end(&k, g, n); pq = 0;
+}
+static void screen_on(int on) { ad1(FRAME_1, on ? 10ull << 16 : 0x8Cull | (4ull << 16)); ad1(SCISSOR_1, on ? (639ull << 16) | (447ull << 48) : (255ull << 16) | (255ull << 48)); flush(); }
+static void fill(int l, uint32_t chunks, int to_flush) {   /* visible strips into the small target: until a flush, or until `chunks` are free and list l's chunk is full */
+    const uint32_t f0 = ta_cur.flushes;
+    screen_on(0);
+    if (to_flush) { while (ta_cur.flushes == f0) strip(100, 0x40404040, 1, 0, 0, 256, 64, 1000); }
+    else while (ta_cur.flushes == f0 && (ta_room(l) || ta_free_chunks() > chunks)) {
+        const uint32_t r = ta_room(l);
+        strip(r >= 3 && r <= 100 ? (int)r : r > 100 && r < 103 ? 97 : 100, l == TA_OP ? 0x80404040 : 0x40404040, l != TA_OP, 0, 0, 256, 64, 1000);
+        if (r == 1 || r == 2) continue;
+    }
+    screen_on(1);
+}
+static void frame2(int c) {
+    screen_on(1); ad1(ZBUF_1, 280);
+    ad1(XYOFFSET_1, (2048 * 16) | ((uint64_t)(2048 * 16) << 32));
+    ad1(PRMODECONT, 1); ad1(TEST_1, (1ull << 16) | (2ull << 17)); ad1(ALPHA_1, 0x44); flush();
+    strip(4, 0x80400000, 0, 0, 0, 640, 448, 1000);
+    for (int i = 0; i < 8; i++) { strip(4, 0, 1, 0, i * 56, 200, i * 56 + 56, 60000); strip(4, 0, 1, 440, i * 56, 640, i * 56 + 56, 60000); }
+    fill(TA_TR, 0, 1);
+    if (c == 8) {
+        ad1(TEST_1, (1ull << 16) | (1ull << 17)); flush();
+        giftag(2, 6, 2, 0x51);
+        qw(0, 0x40ull | (0x80ull << 32)); qw(2048ull * 16 | (2048ull * 16 << 32), 0);
+        qw(0, 0x40ull | (0x80ull << 32)); qw((2048ull + 640) * 16 | ((2048ull + 448) * 16 << 32), 0); flush();
+        ad1(TEST_1, (1ull << 16) | (2ull << 17)); flush();
+        strip(4, 0x40404040, 1, 0, 0, 16, 16, 100);
+        fill(TA_TR, 0, 1);
+        strip(4, 0x80008000, 1, 0, 100, 640, 300, 50000);
+    } else {
+        if (c == 7) fill(TA_OP, TA_NCHUNKS, 0);
+        fill(TA_TR, c == 7 ? 2 : 4, 0);
+        const uint32_t fc = ta_free_chunks();
+        vu_packet(c == 6, c == 6 ? 165 : 120);
+        static int said; if (said != c) { said = c; printf("PVRSTRM: case %d: %u chunks free, begin %d, now %u\n", c, (unsigned)fc, vu_took, (unsigned)ta_free_chunks()); }
+    }
+    dc_gs_pvr_flip();
+}
 int main(int argc, char **argv) {
     (void)argc; (void)argv;
     dc_gs_pvr_init();
@@ -76,16 +144,16 @@ int main(int argc, char **argv) {
     gspriv[0x80 >> 3] = (2559ull << 32) | (447ull << 44) | (3ull << 23);
     dc_gs_pvr_priv_write(0x12000080, gspriv);
     int bad = 0;
-    for (int c = 0; c < 6; c++) {
+    for (int c = 0; c < 9; c++) {
         const uint32_t g0 = ta_guard_n;
         band = c != 2; nlast = c < 3 ? 45 : c == 3 ? 69 : 90; cover = c == 5;
-        for (int i = 0; i < 12; i++) { frame(c == 1); vid_waitvbl(); }
+        for (int i = 0; i < 12; i++) { if (c < 6) frame(c == 1); else frame2(c); vid_waitvbl(); }
         pvr_wait_ready(); pvr_wait_render_done(); vid_waitvbl(); vid_waitvbl();
         const uint32_t in = px(320, 210), out = px(100, 210), out2 = px(540, 210), op = px(320, 420);
         /* in the window green, outside it the blue ground (case 1: the scene begun by the last quad starts from a copy) */
         const int g_in = (in >> 5 & 63) > 20, g_out = (out >> 5 & 63) > 20 || (out2 >> 5 & 63) > 20, red = (op >> 11) > 20;
         const uint32_t guard = ta_guard_n - g0, fl = ta_last.flushes;   /* mid-frame flushes of the last frame */
-        const int ok = g_in == (c != 5) && !g_out && red == (c == 1) && !guard && (c == 0 || c == 3) == !fl;
+        const int ok = c >= 6 ? g_in && (c < 8 || g_out) && !guard && fl == (c == 8 ? 2 : 1) : g_in == (c != 5) && !g_out && red == (c == 1) && !guard && (c == 0 || c == 3) == !fl;
         bad += !ok;
         printf("PVRSTRM: case %d window %04x outside %04x %04x low %04x guard %u flushes %u: %s\n", c, (unsigned)in, (unsigned)out, (unsigned)out2, (unsigned)op, (unsigned)guard, (unsigned)fl, ok ? "ok" : "FAIL");
         dc_gs_pvr_report();

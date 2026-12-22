@@ -1866,6 +1866,11 @@ static void emit_flat(int si, uint32_t argb);
 static void batch_flush(int pool);
 static void pool_short(int l, uint32_t need);
 static int zcarry;   /* a mid-frame flush in this frame: a scene that goes on takes the depth masks along (ta_zkeep) */
+/* Pool entries the largest VU1 packet asks for (gs_pvr_vu_begin's room): 341 vertices (VU1 memory: tag + 3 n <= 1024
+ * quadwords), a fan, 3 n + 16. Its kernel writes without a NULL test, and begin tests the room before list_ready opens
+ * the scene, so what seg_ensure adds to a new scene must leave it: the background copy takes a chunk at most (begin asks
+ * for one more when the scene is not open), the depth masks only what is left beyond this. */
+#define VU_ROOM_MAX (3u * 341u + 16u)
 /* Make sure the current segment records into the open scene of target ti. clear: first primitive overwrites the
  * whole target (no copy of the previous content needed). Returns 0 when nothing can be recorded. */
 static int seg_ensure(int ti, int clear) {
@@ -1898,7 +1903,8 @@ static int seg_ensure(int ti, int clear) {
         if (scn[si].src >= 0) {
             emit_bg(si);
             const uint32_t *e, n = zcarry ? ta_zkeep(*tgt_bufp(T, scn[si].src), &e) : 0;
-            if (n && ta_avail(TA_TR, n + 64)) {
+            if (n && ta_free_chunks() * TA_CHUNK < VU_ROOM_MAX + ((n + TA_CHUNK - 1) & ~(TA_CHUNK - 1))) warn_once(28, "TA pool short: depth masks not kept over a flush");
+            else if (n) {
                 for (uint32_t k = 0; k < n; k++) ta_put32(TA_TR, e + 8 * k);
                 lserial[TA_TR] = 0; scn[si].tr_seen = 1;
             }
@@ -3050,6 +3056,8 @@ int gs_pvr_vu_begin(const uint32_t *tag, dc_vu1_ta_t *k) {
     /* OP-moved alpha test and a vertex below avmin: the parser (PT lock). The kernel writes the packet's vertices
      * after this call (pass 4), so their alpha comes from the kernel's pre-scan (k->amin). */
     if (cur.avmin && k->amin < cur.avmin) { VSC(r_amin); return 0; }
+    /* list_ready would open the scene: its background copy may take one of the chunks counted above */
+    if (tg[cur.tgt].open < 0 && ta_free_chunks() * TA_CHUNK < room + TA_CHUNK) { VSC(r_room); return 0; }
     if (fan) VSC(b_fan); else VSC(b_strip);
     const int l = cur.list;
     const int hdr = cur_seg >= 0 && seg_scn[cur_seg] == tg[cur.tgt].open && lserial[l] == cur.serial;
@@ -3153,6 +3161,7 @@ static __attribute__((noinline)) int vu_next_full(const uint32_t *tag, dc_vu1_ta
     const uint32_t room = vb.fan ? 3 * n + 16 : 2 * n + 16;   /* as begin (the unused chunks alone: every list) */
     if (ta_free_chunks() * TA_CHUNK < room)
         for (int i = 0; i < TA_NLISTS; i++) if (!ta_avail(i, room)) { VSC(n_ref); return 0; }
+    if (tg[cur.tgt].open < 0 && ta_free_chunks() * TA_CHUNK < room + TA_CHUNK) { VSC(n_ref); return 0; }   /* as begin: nothing drawn so far */
     if (k->npos) {
         if (vb.npos && !(k->qlo < vb.qlo) && !(k->qhi > vb.qhi)) {   /* inside the batch's extremes: vu_zmerge keeps vb */
             k->qlo = vb.qlo; k->zlo = vb.zlo; k->qhi = vb.qhi; k->zhi = vb.zhi;   /* and succeeds (no new solve) */

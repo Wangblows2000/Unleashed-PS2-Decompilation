@@ -403,7 +403,9 @@ int dc_pvr_diag(char *b, int n) {
     return o + snprintf(b + o, (size_t)(n - o), " TA op%lu pt%lu tr%lu", (unsigned long)ta_last.lbytes[0],
                         (unsigned long)ta_last.lbytes[1], (unsigned long)ta_last.lbytes[2]);
 }
-static pvr_ptr_t zk_cur;                    /* the open scene's capture ("depth kept over a mid-frame flush") */
+/* "depth kept over a mid-frame flush" (below) */
+static pvr_ptr_t zk_cur, zk_key;            /* the open scene's capture; the capture the kept entries belong to */
+static uint32_t zk_n;                       /* kept entries */
 /* 1: scene open (send its lists, then ta_close); 0: not kicked (bad target, reported): send nothing. */
 int ta_open(pvr_ptr_t rtt, uint32_t rw, uint32_t rh, uint32_t stride) {
     if (rtt ? (rw == 0 || rh == 0 || stride < rw || (stride & 3)) : (rw | rh | stride) != 0) {
@@ -432,6 +434,7 @@ int ta_open(pvr_ptr_t rtt, uint32_t rw, uint32_t rh, uint32_t stride) {
     }
     ta_is_open = 1;
     zk_cur = rtt;
+    if (rtt && rtt == zk_key) zk_n = 0;     /* the capture is drawn anew: its masks are in this scene's TR list, or gone (a clear) */
     return 1;
 }
 /* ---------------- 2D depth ties ----------------
@@ -480,8 +483,7 @@ static inline void tz_run(uint32_t *h, int q, uint32_t ties) {   /* end of a run
  * the same target starts its TR list with them (gs_pvr.c seg_ensure) and they are recorded again when that one is sent.
  * Belongs to one capture (zk_key), empty again at the end of the frame. Full: the rest is not kept (zk_over). */
 #define ZK_MAX 96u
-static uint32_t zk_e[ZK_MAX][8], zk_n;
-static pvr_ptr_t zk_key;                    /* the capture the entries belong to (zk_cur: the open scene's) */
+static uint32_t zk_e[ZK_MAX][8];
 static uint32_t zk_h[8], zk_c[8];           /* the run's header (as an invisible, untextured one); the last user clip */
 static uint8_t zk_on, zk_hd, zk_new = 1;        /* run: 1 its alpha 0 strips, 2 every strip; header stored; scene stored none yet */
 #ifndef DC_NOSTATS
