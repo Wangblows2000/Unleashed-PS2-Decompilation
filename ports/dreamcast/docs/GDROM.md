@@ -334,6 +334,8 @@ Runs `/media/wobbles/MAINSTORAGE/dcport/runs/hwfix3-chip` (dist, vis_chip_tut) a
 | tutorial gdl1 (order round 3) | 304 | 0.49 | 0.51 | 1.39 (0.63) | 13.4 | 0.55 |
 | Dragon Road gdl0 | 546 (incl. the first seconds' ANON re-reads) | 0.16 | 1.53 | 1.59 (1.11) | 3.1 | 0.19 |
 | Dragon Road gdl1 | 440 | 0.20 | 1.40 | 1.47 (0.85) | 2.3 | 0.17 |
+| tutorial gdl2 (round 4) | 365 | 0.73 | 0.45 | 1.46 (0.75) | 8.7 | 0.96 (victim slots 19, gdl1 29: texture pressure) |
+| Dragon Road gdl2 | 481 | 0.13 | 1.77 | - | 2.1 | 0.10 |
 A disc code page-in costs ~170 ms on the model and blocks the faulting (game) thread. Left in play: first touches of
 pages outside the pinned cluster (~0.5/s in the tutorial), ADXF reads on handles opened at the load (DR 1.4/s, no new
 opens), the stage music stream (16-sector refills; every refill after another class's read is a seek), and in the first
