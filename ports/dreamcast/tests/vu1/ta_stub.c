@@ -56,7 +56,7 @@ static int tag_ok(const uint32_t *tag) {
            && (ty == 4 || ty == 5);
 }
 uint32_t gs_pvr_vu_fgen;                  /* dc_vu1_ta.h: moved by everything here but fuse / fuse2 / fuse_done */
-uint32_t gs_pvr_vu_froom;                 /* dc_vu1_ta.h: 0, the stub's room rule (POOL) is not gs_pvr's free-chunk one */
+uint32_t gs_pvr_vu_froom;                 /* dc_vu1_ta.h */
 int gs_pvr_vu_begin(const uint32_t *tag, dc_vu1_ta_t *k) {
     gs_pvr_vu_fgen++;
     if (!inited) init();
@@ -108,6 +108,7 @@ uint32_t *gs_pvr_vu_fuse2(const uint32_t *tag, dc_vu1_ta_t *k, uint32_t need) {
     k->d = pool + 8 * used;
     if ((uint32_t)(chunk_end(k->d) - k->d) / 8 < need || k->d == k->dend) return NULL;
     ftag = tag;
+    gs_pvr_vu_froom = used + 512 < POOL ? POOL - 256 - used : 0;   /* below the POOL rule above */
     return k->d;
 }
 int gs_pvr_vu_fuse_done(dc_vu1_ta_t *k, uint32_t n) {
@@ -118,6 +119,26 @@ int gs_pvr_vu_fuse_done(dc_vu1_ta_t *k, uint32_t n) {
     return 1;
 }
 #endif
+/* a batch opened before its first packet's scan (dc_vu1n_nc_run) */
+extern int dc_vu1n_norun __attribute__((weak));
+int gs_pvr_vu_state(const uint32_t *tag) {
+    if (!inited) init();
+    if (!tag_ok(tag) || ta_stub_off || (&dc_vu1n_norun && dc_vu1n_norun)) return 0;
+    ta_stub_eol();
+    return 1;
+}
+int gs_pvr_vu_open(const uint32_t *tag, dc_vu1_ta_t *k, int st) {
+    (void)st;
+    gs_pvr_vu_fgen++;
+    if (used + 3 * (tag[0] & 0x7FFF) + 16 > POOL) return 0;
+    fill(k);
+    k->d = pool + 8 * used; k->dend = chunk_end(k->d);
+    k->nput = 0; k->fan = 0;
+    open_ = 1; memcpy(bt, tag, 16);
+    ftag = tag;
+    return 1;
+}
+void gs_pvr_vu_cancel(void) { gs_pvr_vu_fgen++; open_ = 0; }
 uint32_t *gs_pvr_vu_grow(dc_vu1_ta_t *k) {
     gs_pvr_vu_fgen++;
     ta_stub_calls[4]++;

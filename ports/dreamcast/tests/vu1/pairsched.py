@@ -16,7 +16,7 @@ import re, sys, random
 RUNS = 400
 FE = {'fadd', 'fsub', 'fmul', 'fdiv', 'fcmp/gt', 'fcmp/eq', 'float', 'ftrc', 'fsqrt', 'fsrra', 'fmac', 'frchg', 'fschg'}
 LS = {'fmov.s', 'fmov', 'flds', 'fsts', 'lds', 'sts', 'fldi0', 'fldi1', 'fabs', 'fneg', 'mov.l', 'mov.w'}
-EX = {'add', 'sub', 'and', 'or', 'xor', 'neg', 'not', 'movt', 'subc', 'dt', 'shll', 'shlr', 'shll8', 'shll16', 'shll2', 'shlr2', 'shlr8',
+EX = {'add', 'sub', 'and', 'or', 'xor', 'neg', 'not', 'movt', 'subc', 'dt', 'shll', 'shlr', 'shll8', 'shll16', 'shll2', 'shlr2', 'shlr8', 'shlr16',
       'swap.w', 'extu.b', 'extu.w', 'shld', 'shad'}
 MT = {'cmp/pz', 'cmp/pl', 'cmp/gt', 'cmp/hi', 'cmp/eq', 'tst', 'nop'}
 TW = {'fcmp/gt', 'fcmp/eq', 'subc', 'dt', 'shll', 'shlr'} | MT - {'nop'}          # write T
@@ -63,7 +63,7 @@ def parse1(line):
     elif op in ('flds', 'lds', 'float', 'ftrc', 'fsts', 'sts', 'neg', 'not', 'swap.w', 'extu.b', 'extu.w'): R.add(a[0]); W.add(a[1])
     elif op == 'fmac': R |= set(a); W.add(a[2])
     elif op in ('fldi0', 'fldi1', 'movt'): W.add(a[0])
-    elif op in ('fabs', 'fneg', 'fsrra', 'fsqrt', 'dt', 'shll', 'shlr', 'shll8', 'shll16', 'shll2', 'shlr2', 'shlr8'): R.add(a[0]); W.add(a[0])
+    elif op in ('fabs', 'fneg', 'fsrra', 'fsqrt', 'dt', 'shll', 'shlr', 'shll8', 'shll16', 'shll2', 'shlr2', 'shlr8', 'shlr16'): R.add(a[0]); W.add(a[0])
     elif op in ('nop', 'frchg', 'fschg'): pass
     else: raise SystemExit('pairsched: no operand rule: ' + line)
     if op in TW: W.add('T')
