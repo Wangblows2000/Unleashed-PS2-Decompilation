@@ -98,3 +98,10 @@ Flycast milliseconds are therefore good only for regression checks and for relat
 - **M2:** the disc wait is 0 in stages, and every stage is at or under 100 ms per update.
 - **M3:** every stage is at or under 50 ms per update.
 - **M4:** every stage is at or under 33.3 ms per update, with clean audio.
+
+### Console results
+
+| Date | Disc | Result (user report) |
+|---|---|---|
+| 2026-12-21 | cc29e8dd | about 1 fps in the tutorial, hang after GO!, blue band, streaks |
+| 2026-12-22 | morning disc (build 13, 623e9018; the user did not name the disc) | no crash, no visual bugs; tutorial 5.9 to 10.9 fps, Chip cutscene 19.9, title 17.9. Not stated: whether these are updates or pictures per second, whether Dragon Road or a night stage was played. M1 reached as far as the tutorial. |
