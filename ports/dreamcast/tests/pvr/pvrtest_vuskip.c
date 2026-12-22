@@ -127,6 +127,27 @@ int main(int argc, char **argv) {
         dc_gs_pvr_flip();
         dc_gs_pvr_report();
     }
+    /* orthographic packets (every Q 1) with a depth fit: begin, next and fuse_done leave them to the parser, which takes
+     * the depth from Z; the same packet with a second Q value is taken (begin 1, next 1, fuse_done 1) */
+    ad_begin(); ad(FRAME_1, 0 | (10ull << 16)); ad(SCISSOR_1, (639ull << 16) | (447ull << 48)); ad_end(); flush();
+    giftag(12, 1, 1, 4 | 1 << 3 | 1 << 4, 0, 3, 0x412);
+    for (int i = 0; i < 12; i++) vertex(i == 3 ? 0.25f : i == 7 ? 2.25f : 0.5f, 0);
+    flush();
+    giftag(3, 1, 1, 4 | 1 << 3 | 1 << 4, 0, 3, 0x412); pq = 0;
+    uint32_t tag[4]; memcpy(tag, pk, sizeof tag);
+    float fa, fb; int fok; gs_pvr_zfit(&fa, &fb, &fok);
+    static dc_vu1_ta_t k;
+    int r[6];
+#define SCAN(q0, q1) (k.npos = 3, k.ndraw = 1, k.amin = 128, k.qlo = (q0), k.qhi = (q1), k.zlo = fa + fb * (q0), k.zhi = fa + fb * (q1), k.pre = 0, k.last = NULL)
+    SCAN(1.0f, 1.0f); k.zlo = k.zhi = 1000.0f; r[0] = gs_pvr_vu_begin(tag, &k);
+    SCAN(1.0f, 1.5f); r[1] = gs_pvr_vu_begin(tag, &k);                        /* opens a batch (no entries written) */
+    SCAN(1.0f, 1.0f); r[2] = gs_pvr_vu_next(tag, &k);
+    SCAN(1.0f, 1.0f); r[3] = gs_pvr_vu_fuse_done(&k, 3);
+    SCAN(1.0f, 1.5f); r[4] = gs_pvr_vu_fuse_done(&k, 3);
+    SCAN(1.0f, 1.5f); r[5] = gs_pvr_vu_next(tag, &k);
+    const int ob = !(fok && r[0] == 0 && r[1] == 1 && r[2] == 0 && r[3] == 0 && r[4] == 1 && r[5] == 1);
+    bad += ob;
+    printf("PVRSKIP: ortho fit %d begin %d (Q spread %d) next %d fuse_done %d (Q spread %d %d): %s\n", fok, r[0], r[1], r[2], r[3], r[4], r[5], ob ? "FAIL" : "ok");
     printf("PVRSKIP: %u packets skipped, %u pairs differ -> %s\n", (unsigned)skips, (unsigned)bad, bad ? "FAIL" : "PASS");
     printf("PVRSKIP: done\n");
     for (;;) thd_sleep(100);

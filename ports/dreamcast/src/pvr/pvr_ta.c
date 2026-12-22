@@ -186,7 +186,9 @@ _Static_assert(TA_OPB_OP == TA_OPB_TR, "ta_opb_words");
  *  - own target: a scene samples the buffer it renders into. The CLX2 writes a tile back before it shades the next, so
  *    what a later tile fetches is already new: a 512 -> 640 stretch repeats itself to the right, every copy 1.25 x as
  *    far out as the one before (console photos 16 and 22 of 2026-12-22). Flycast binds the picture from before the
- *    scene and shows nothing. Allowed: the 1:1 background copy (first opaque header, texture replaces the colour).
+ *    scene and shows nothing. Allowed: a draw whose every texel is fetched at its own pixel (the background copy, or a 1:1
+ *    copy in place): no tile reads another. Everything else counts, also where scn_dst (gs_pvr.c) found no VRAM for a
+ *    capture and took the sampled one knowingly: the console's picture is wrong there, whatever the reason.
  *    A small VQ codebook starts below its own block (rec_vram): only its last entry counts;
  *  - OPB: object pointers of the scene (one per strip object, header strip length, per tile its box touches, + end of list)
  *    need more overflow blocks than pvr_init gave (opb_overflow_count x the per-tile bins). The TA then drops objects
@@ -221,14 +223,17 @@ static struct {
     uint32_t scenes, verts, degen, opb_peak, vb_peak;
     uint32_t tmax, tmax_at, ptrs_peak;        /* most object pointers in one tile (list << 16 | y << 8 | x), most in a scene */
     float xmax, ymax, zmax;
-    uint32_t rt0, rt1;                        /* VRAM the scene renders into (none: empty) */
+    uint32_t rt0, rt1, rtp;                   /* VRAM the scene renders into (none: empty), its pitch in pixels */
+    float ownw, ownh;                         /* the current header samples it: texture size (0: it does not) */
+    uint32_t owna;
     int strm; uint32_t nstrm, reg;            /* a streamed scene; streamed scenes seen; TA_NEXT_OPB use of this scene */
 } ck;
 static struct { uint32_t stage, ovf, reg, vb, sptr, sest, ns, any; } pk = { .stage = ~0u };   /* PVR-PEAK */
+uint32_t ta_guard_own;                        /* guard lines "scene samples its own target" (pvrtest_strm) */
 uint32_t ta_strm_open, ta_strm_est, ta_strm_ref;
 static uint32_t pk_ref0;
 extern uint32_t dc_game_stage(void) __attribute__((weak));   /* src/platform/dc_gamecut.c */
-static uint32_t gc_vtx, gc_strip, gc_hdr, gc_list, gc_tex, gc_opb, gc_vb, gc_far, gc_self, gc_pt;
+static uint32_t gc_vtx, gc_strip, gc_hdr, gc_list, gc_tex, gc_opb, gc_vb, gc_far, gc_pt;
 /* No GS vertex lies beyond: X / Y are 16-bit 12.4 words (0..4096 px) less XYOFFSET, times the screen scale (<= 2) */
 #define TA_XY_LIM 16384.0f
 static int chk_finite(float f) { uint32_t u; memcpy(&u, &f, 4); return ((u >> 23) & 0xFF) != 0xFF; }
@@ -256,6 +261,7 @@ static void chk_box(float x, float y) {
     if (y < ck.uy0) ck.uy0 = y;
     if (y > ck.uy1) ck.uy1 = y;
 }
+static const char own_msg[] = "scene samples its own target (texture target list)";
 static void chk_entries(int l, const uint32_t *e, uint32_t n) {
     for (; n; n--, e += 8) {
         const uint32_t pcw = e[0], type = pcw >> 29;
@@ -264,6 +270,11 @@ static void chk_entries(int l, const uint32_t *e, uint32_t n) {
             if (!ck.hdr_seen[l]) { guard_line(++gc_hdr, "vertex before the list's first header", (uint32_t)l, pcw, 0); ck.hdr_seen[l] = 1; ck.vsize = 28; ck.unit_max = 2; }
             float x, y, z; memcpy(&x, &e[1], 4); memcpy(&y, &e[2], 4); memcpy(&z, &e[3], 4);
             ck.verts++;
+            if (ck.ownw > 0) {                             /* own target: 1:1 at its own place? (one line per header) */
+                float u, v; memcpy(&u, &e[4], 4); memcpy(&v, &e[5], 4);
+                const float dx = u * ck.ownw - x, dy = v * ck.ownh - y;
+                if (!(dx < 0.125f && dx > -0.125f && dy < 0.125f && dy > -0.125f)) { ck.ownw = 0; guard_line(++ta_guard_own, own_msg, ck.owna, ck.rt0, (uint32_t)l); }
+            }
             if (!chk_finite(x) || !chk_finite(y) || !chk_finite(z) || !(z > 0.0f))
                 guard_line(++gc_vtx, "bad vertex (x y z*1e6)", (uint32_t)(int32_t)x, (uint32_t)(int32_t)y, (uint32_t)(int32_t)(z * 1e6f));
             float ax = x < 0 ? -x : x, ay = y < 0 ? -y : y;
@@ -298,6 +309,7 @@ static void chk_entries(int l, const uint32_t *e, uint32_t n) {
             ck.sprite = type == 5;
             ck.clip = (pcw >> 16) & 3;
             { static const uint8_t sl[4] = { 1, 2, 4, 6 }; ck.unit_max = sl[(pcw >> 18) & 3]; }
+            ck.ownw = 0;
             const int tex = (pcw >> 3) & 1, off = (pcw >> 2) & 1, uv16 = pcw & 1;
             ck.vsize = 12 + 4 + (tex ? (uv16 ? 4 : 8) : 0) + (off ? 4 : 0);
             if (tex) {
@@ -311,16 +323,19 @@ static void chk_entries(int l, const uint32_t *e, uint32_t n) {
                 if (vq) bytes += 2048;
                 if ((mip && us != vs) || (stride && (!nontw || mip)) || (nontw && mip) || (vq && nontw) || addr + (stride ? 0 : bytes) > (8u << 20))
                     guard_line(++gc_tex, "texture word (tsp tcw)", tsp, tcw, (uint32_t)l);
-                if (addr + (vq ? 2040 : 0) < ck.rt1 && addr + (stride ? 640u * 2u * 480u : bytes) > ck.rt0 && !(l == TA_OP && ck.hdr_seen[l] == 1 && !(tsp >> 6 & 3)))
-                    guard_line(++gc_self, "scene samples its own target (texture target list)", addr, ck.rt0, (uint32_t)l);
+                if (addr + (vq ? 2040 : 0) < ck.rt1 && addr + (stride ? 640u * 2u * 480u : bytes) > ck.rt0) {
+                    if (addr == ck.rt0 && nontw && !vq && !mip && !uv16 && bpp4 == 4 && (stride ? 640u : 8u << us) == ck.rtp) {
+                        ck.ownw = (float)(8u << us); ck.ownh = (float)(8u << vs); ck.owna = addr;   /* the vertices decide */
+                    } else guard_line(++ta_guard_own, own_msg, addr, ck.rt0, (uint32_t)l);
+                }
             }
         } else if (type == 1) {                            /* user tile clip */
             ck.cx0 = (int)(e[4] & 63); ck.cy0 = (int)(e[5] & 31); ck.cx1 = (int)(e[6] & 63); ck.cy1 = (int)(e[7] & 31);
         }
     }
 }
-static void chk_open(uint32_t rt, uint32_t bytes) {   /* render target: VRAM offset, size (0: the framebuffer) */
-    ck.rt0 = rt; ck.rt1 = rt + bytes;
+static void chk_open(uint32_t rt, uint32_t bytes, uint32_t pitch) {   /* render target: VRAM offset, size (0: the framebuffer), pitch in pixels */
+    ck.rt0 = rt; ck.rt1 = rt + bytes; ck.rtp = pitch; ck.ownw = 0;
     ck.strm = ta_strm_open != 0; ta_strm_open = 0; ck.reg = 0;
     ck.on = ck.strm ? (ck.nstrm++ % TA_CHK_STRM) == 0 : (ck.nscene++ % TA_CHK_EVERY) == 0;
     if (!ck.on) return;
@@ -385,7 +400,7 @@ static void chk_frame(void) {
 #define CHK_ENTRIES(l, p, n) do { if (ck.on) chk_entries((l), (const uint32_t *)(const void *)(p), (n)); } while (0)
 #else
 #define CHK_ENTRIES(l, p, n) ((void)0)
-#define chk_open(a, n) ((void)0)
+#define chk_open(a, n, p) ((void)0)
 #define chk_list_end(l, k) ((void)0)
 #define chk_close() ((void)0)
 #define chk_frame() ((void)0)
@@ -455,7 +470,7 @@ int ta_open(pvr_ptr_t rtt, uint32_t rw, uint32_t rh, uint32_t stride) {
         }
     }
     last_rtt = rtt != 0; lw = rw; lh = rh; ls = stride;
-    chk_open((uint32_t)(uintptr_t)rtt & 0x7FFFFFu, rtt ? stride * rh * 2u : 0);
+    chk_open((uint32_t)(uintptr_t)rtt & 0x7FFFFFu, rtt ? stride * rh * 2u : 0, stride);
     open_t1 = DC_STAT_NS();
     if (rtt ? pvr_scene_begin_rtt(rtt, rw, rh, stride) < 0 : (pvr_scene_begin(), 0)) {   /* (checked above: not reached) */
         guard_line(++g_bad, "bad target (KOS refused)", rw, rh, stride);

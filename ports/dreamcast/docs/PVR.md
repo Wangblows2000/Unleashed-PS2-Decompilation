@@ -265,14 +265,14 @@ Main RAM behind the skipped features (2026-12-09, for the 16 MiB fit, docs/MEMOR
 | GIF -> GS transfer (PATH3) | shared chunked TA pool, one TA DMA per run of pool-contiguous chunks at flip (or mid-frame batch flush when the pool / scene table is full); SQ fallback | DMAC ch2 -> TA FIFO | done | a flushed batch loses depth continuity | submit 56-120 us/frame (DMA) vs 190-873 us (SQ); `pvrtest_flush` 12/12 with 5 flushes per frame |
 | GS primitive order | in-list order kept, TR autosort off (presort); no-depth-test prims after TR/PT are promoted to TR/PT so 2D layering survives OP->PT->TR list order | ISP/TSP | done | promoted OP prims are drawn with ONE/ZERO in TR | cell (3,2) |
 | Render targets (FRAME != display) | scene per target; sampling a target seals its scene and renders it to texture first (ping-pong buffers, background copy of earlier content) | PVR render-to-texture | done | RGB565 output only (alpha of 32-bit targets lost) | cell (1,2) two passes |
-| Framebuffer-sourced textures | display-sized targets render to a shared 640x480 capture (render pitch 640, sampled as a 1024x512 stride texture, `TEXTURE_MODULO` 20: 600 KiB instead of 1 MiB per buffer, 2026-12-13) | PVR RTT | done | captures come from one pool, a buffer is taken when a scene is rendered and only if nothing still needs it (`scn_dst`; N targets over a flush: up to N + 1 buffers) | cell (2,2) = copy of (0,0), mean diff < 12 |
+| Framebuffer-sourced textures | display-sized targets render to a shared 640x480 capture (render pitch 640, sampled as a 1024x512 stride texture, `TEXTURE_MODULO` 20: 600 KiB instead of 1 MiB per buffer, 2026-12-13) | PVR RTT | done | captures come from one pool, a buffer is taken when a scene is rendered and only if nothing still needs it (`scn_dst`; as many as there are pictures still to be read: the newest of each screen target and every older one an open scene has sampled, at most `SCR_N` = 9 (5.4 MB); game logs so far: 2) | cell (2,2) = copy of (0,0), mean diff < 12 |
 | GS Z (ZTST GEQUAL/GREATER/ALWAYS) | STQ prims: z = Q; non-STQ: z from a per-frame fit Zgs = a + b*Q | ISP depth (1/w float) | done | needs >= 5% Q spread among depth-tested STQ prims; before the fit: Z * 2^-zbits + 1e-6 | cell (3,1) boundary at x = 560; fit a=1000 b=8e6 recovered exactly |
 | GS textures CT32/CT24/CT16, T8/T4 + CLUT | build-time records (assets/tools/pvrtex) stored in the asset itself (native leaves, identified by source address) or in a pack (keyed by transfer hash); T4 PAL4, T8 baked VQ/16-bit, CT32 565/1555/4444, CT16 1555 | TSP twiddled 565/1555/4444, VQ, PAL4; DMAC ch2 VRAM64 | done (test ELFs); in game after the AFS plugin is applied | T8 VQ lossy (gate per class: UI 40 dB, world/character 30, particles 28); T8 that fail VQ cost 2 B/texel; ARGB8888 palette | dev ELF: 73/73 records bit-exact vs runtime converter; `pvrtest_inl`: native leaves == original-byte path pixel for pixel (10 textures, 3 paths) |
 | GS upload source lifetime (GS keeps its copy) | native-leaf uploads load their VRAM texture / copy their CLUT at transfer time; freed when a later upload or render target overwrites the GS blocks (the game's only texture release); a re-upload of the same record within the next frame reuses the VRAM (no load) | VRAM, malloc (CLUT) | done (test) | live GS copies are not evictable (like GS memory, bounded by the game's GS use); parked copies are | `pvrtest_inl` row C (staging buffer overwritten before the draw); lifetime run: release -> free VRAM back to baseline, reuse 16/16 in place and on swap |
 | CLUT bank management | 64 units of 16 keyed by CLUT record identity (shared across CBPs/re-uploads); reuse after retirement, else steal a unit unused by the current frame (counted), else drop (counted) | palette RAM | done | stolen unit may show in an in-flight frame; T8 never uses palette RAM | pressure run: 0 steals, 0 full, 12/12 |
 | GS memory (4 MiB) | texture VRAM budget + LRU eviction of re-creatable views whose frames retired; frees deferred until retirement | 8 MiB VRAM | done | budget is soft: textures still used by unretired frames are kept | pressure run: 252 evictions, 12/12 |
 | ALPHA blend | Cs/Cd/0 x As/Ad/FIX -> PVR src/dst factors | TSP blend | partial | subtractive and other combinations approximated (SRCALPHA/INVSRCALPHA, warned); Ad treated as 1; no overbright | cell (1,1) |
-| Alpha test GEQUAL/GREATER | PT list, ALPHA_REF 0x80, blend always SRCALPHA / INVSRCALPHA (hw-order 2026-12-22; was ONE / ZERO without GS blending) | PT list | partial | LESS/LEQUAL/EQUAL ignored; ref fixed at 0x80; Flycast discards failing texels with any pair, so the pair is checked by the PVR-GUARD line, console check pending | cell (2,1); `pvrtest_strm` case 16 |
+| Alpha test GEQUAL/GREATER | PT list, ALPHA_REF 0x80, blend always SRCALPHA / INVSRCALPHA (hw-order 2026-12-22; was ONE / ZERO without GS blending) | PT list | partial | LESS/LEQUAL/EQUAL ignored; ref fixed at 0x80; Flycast discards failing texels with any pair, so the pair is checked by the PVR-GUARD line, console check pending | cell (2,1); `pvrtest_strm` case 21 |
 | Fog (FGE) | vertex fog via offset colour alpha | TSP vertex fog | partial | fog table not programmed from FOGCOL yet | not tested |
 | Scissor | PVR user clip (32 px tiles, rounded outward) | TA user clip | partial | tile granular | cells clip correctly; no finer test |
 | CLAMP | REPEAT / CLAMP per axis | TSP UV clamp | partial | REGION_* modes not emulated | |
@@ -388,13 +388,18 @@ OP / PT / TR: the game scenes only; picture: with the present copy and tile over
 - Picture repeated to the right, copies at 1.25 x: a present copy (512 -> 640) rendered into the buffer it samples. The PVR
   writes each tile back before the next one, tile columns left to right, so later tiles read new pixels. It came from a
   mid-frame flush while the display target was open (fixed in a0ecf67f1) and lasted as long as frames flushed. Flycast
-  samples the picture from before the scene: one step of the repeat, or none. `pvrtest_strm` case 15.
-- Black boxes around leaves and hedges: punch-through headers with blend ONE / ZERO (table above). `pvrtest_strm` case 16.
+  samples the picture from before the scene: one step of the repeat, or none. `pvrtest_strm` case 20. One route is left
+  since 0adb24c09: the same copy with no VRAM for a capture (Limits: `scn_dst` then takes the buffer the copy samples).
+- Black boxes around leaves and hedges: punch-through headers with blend ONE / ZERO (table above). `pvrtest_strm` case 21 (the header only).
+  CONSOLE CHECK PENDING: the cause is inferred. Wanted: photos of Arid Sands at "1" and just after "GO!" with clean leaves,
+  and the PVR time at the same moments (the cost of the fuller leaves and fences below is not measured).
 - The boxes hid a second fault, visible in both: leaves and thin bars lost by the texture diet. The game tests at GREATER 127
   with a linear filter, so only full alpha passes. 7 stray texels (of 16,384) made a palm texture graded, and bars thinner than
   a reduced texel fell under half coverage. `pvrtex.py` box_down / cut_level (build time, sizes unchanged): area passing the
-  test, original / before / now: palm crown 28 / 5 / 27 %, fence 24 / 8 / 23 %; 154 cut-out stage textures: mean error 6.0 ->
-  3.3 points (trial of the rule before the closest-level choice).
+  test, original / before / now: palm crown 28.4 / 4.9 / 27.3 %, `pet_mu_saku` 24 / 8 / 23 %, `pet_nm_fence_01` 27.6 / 19.5 /
+  30.1 %; mean error over all 309 cut-out textures 5.5 -> 2.6 points (the shipped rule, recomputed in the review). The rule
+  assumes GREATER 127 (logged in one Arid Sands run): a texture blended or tested more loosely looks fatter (`eu_st_gate01`
+  48 -> 73 % opaque).
 - Not a fault: the near-black vertical bands between the house fronts of Rooftop Run (photo 23). The emulator shows them at the
   same moment, and the original model has them: side walls of the houses with baked vertex colours of (17, 19, 35) of 128.
 - Dev builds report both: `PVR-GUARD: scene samples its own target`, `PVR-GUARD: punch-through blend`.
@@ -407,10 +412,22 @@ OP / PT / TR: the game scenes only; picture: with the present copy and tile over
   part's depth. Counted on the report line (`flush scn / pool`, `flush vram`; `between scenes`: the pool was
   full of finished scenes, nothing is cut). Exception: depth-only strips of the TR list
   (alpha 0 or ZTST ALWAYS, with Z write: fade quads at the nearest Z, window masks) go along into the next scene
-  (`ta_zkeep`, 96 entries, not when the pool is short). Replaying the earlier geometry needs
+  (`ta_zkeep`, 96 entries, not when the pool is short). A full clear in one sprite that writes Z, the first draw after
+  the flush, drops them and is a clear in the OP list; a clear in columns is a partial reset to `emit_sprite`: it goes
+  behind the masks in the TR list, and opaque geometry drawn after it in the same frame would be covered (the game clears
+  FBP 0 in columns, but for the next frame, which has no masks). Replaying the earlier geometry needs
   the vertex-buffer space whose lack caused the split. The hardware route is multi-pass (`TA_LIST_CONT`, region-array
   entries without Z clear), which keeps depth across passes of one render but still needs every pass in the vertex
   buffer; KOS has no multi-pass tile matrix (not implemented).
+- No VRAM for a capture (`no VRAM for a capture: one in use taken / scenes lost` on the report line): the scene is
+  rendered into the capture it started from (1:1 copy, right on the console too), else into one it samples, else into one
+  nothing open reads; its former owner's picture is gone. Limit: a scene that samples that same buffer scaled (512 -> 640
+  columns) or at another place reads tiles it has just written on a console: the picture repeats, as in photos 16 and 22 (Flycast does not show
+  it); one cut while it samples it goes on from its own picture. Such a draw is NOT exempt from `PVR-GUARD: scene samples its own target`, although
+  `scn_dst` takes the buffer knowingly: the guard reports what a console shows wrong. Exempt is only a draw that fetches every texel at its own
+  pixel (background copy, 1:1 copy in place), right on both; `pvrtest_strm` cases 16 (counted) and 22 (silent). A safe scaled copy needs a
+  second buffer, which is what is missing: the KOS framebuffers are in the 32-bit VRAM area and cannot be sampled. A scene is lost only when there are
+  fewer buffers than pictures still to be read; the displayed target's is then the last to go.
 - List streaming streams one list per scene (the TA takes each list once per scene). The other lists of the scene
   must fit in the TA pool until the scene is sealed: on stg061 1x the PT + TR lists (0.96 MB per frame) cause the
   remaining flushes at any vertex buffer size.
