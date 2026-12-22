@@ -86,3 +86,23 @@ Before = 5d1644476, after = dd656766d, both PROF=1 NOSTATS=1, one run each on th
 Cause removed: the driver re-derived 512 channel entries and the copy compared 12.4 KiB every 10 ms whatever had changed; a store log visits the changed groups only (docs/AICA.md). The cost is per second, not per update: it scales with the length of an update.
 ms/update over the pads' run windows did not move in the emulator (Dragon Road 58.7 -> 58.5, night 40.4 -> 40.5, tutorial 41.2 -> 41.0): inside the noise. Nothing left in the layer is a single cause above 0.1 ms except the switches themselves. Not done: the ENVX poll (its settle time guards a console-only hazard).
 Size: .text +6.8 KiB, .bss +1.2 KiB; .got stays below the same 16 KiB boundary.
+
+## hw-thrash (2026-12-22): code pages re-read in stage play
+Before = 3673da8f7 (as7), after = 2e2bff317 (th10; also holds hw-sys and the later hw-adstall commits), PROF=0 dev builds, one emulator run each,
+the same pads (forward and attacks for 2400 fields; tutorial.pad). Before ran on the laptop, after on the Deck. Page-in counts are of stage play.
+Emulator times; no console run.
+
+| pad | code pages from disc (overlay) | code pages from VRAM (overlay) | updates > 200 ms | > 500 ms | code page-in time in the updates > 200 ms | GS frames of the run | load ms | KOS low KiB | bad |
+|---|---|---|---|---|---|---|---|---|---|
+| night 0x4E (Deck; laptop) | 103 (33) -> 20 (4); 36 (7) | 4770 (1578) -> 1749 (726); 585 (250) | 72 -> 80; 72 | 28 -> 5 | 21.6 -> 4.0 s | 309 -> 731 | 24835 -> 26255 | 92 -> 90 | 0 |
+| night 0x54 | 19 (8) -> 6 (9) | 5428 (2289) -> 13 (22) | 45 -> 7 | 3 -> 2 | 3.9 -> 0.7 s | 713 -> 853 | 22312 -> 24432 | 55 -> 54 | 0 |
+| Dragon Road 0x18 | 9 (2) -> 1 (2) | 403 (206) -> 155 (18) | 8 -> 13 | 2 -> 3 | 1.1 -> 0.2 s | 491 -> 757 | 10671 -> 8161 | 92 -> 90 | 0 |
+| night 0x3C | 12 (5) -> 5 (7) | 65 (32) -> 5 (25) | 9 -> 4 | 2 -> 2 | 2.8 -> 1.2 s | 1194 -> 1248 | 20638 -> 15685 | 92 -> 90 | 0 |
+| tutorial | 22 (3) -> 9 (0) | 156 (2) -> 113 (0) | 11 -> 7 | 3 -> 0 | 2.9 -> 1.1 s | 1007 -> 1080 | 7157 -> 8347 | 92 -> 90 | 0 |
+
+0x4E varies between runs of the same build (two shown). Its updates over 200 ms did not get fewer: more
+updates run in the same time and what is left in them is mostly not code paging (25.4 s in all, 4.0 s of it code). File pages of ANON memory
+bouncing were the second cost there (3258 re-reads with this work alone, 101 with hw-adstall's b0d17e3ad). KOS low-water: 1.2 KiB of the 2 is iop_dm (hw-sys).
+Cache simulator, busy ms/update in three windows, before -> cold order o5 (model): 0x4E 158.6 / 118.8 / 122.8 -> 63.4 / 65.2 / 80.7,
+0x1E 71.6 / 66.0 / 87.1 -> 40.3 / 49.8 / 53.5, 0x2A 37.9 / 41.2 / 88.8 -> 36.4 / 41.3 / 56.0.
+Not run: the 14-stage bench sweep (0x4E after 12 stages in one boot), stages other than these five on the final build, a console.
