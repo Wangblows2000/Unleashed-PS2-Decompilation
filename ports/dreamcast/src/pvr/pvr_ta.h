@@ -79,8 +79,13 @@ extern uint32_t ta_ovf;
 extern int ta_mode;
 extern int ta_is_open;                                   /* between ta_open and ta_close */
 extern uint32_t ta_guard_n;                              /* PVR-GUARD events (tests) */
-/* Object pointers the TA will need for entries [s, e) of list l: estimate from one run of 12 entries per chunk. */
+/* Object pointers the TA will need for entries [s, e) of list l: estimate from one run of 12 entries per chunk; also
+ * added tile by tile to ta_opb_pool[l]. */
 uint32_t ta_opb_est(int l, uint32_t s, uint32_t e);
+extern uint16_t ta_opb_tile[TA_NLISTS][TA_TILES], ta_opb_pool[TA_NLISTS][TA_TILES];   /* quarter pointers per tile: sent of the
+                                                          * streamed scene / of its pool entries (gs_pvr.c opb_ok) */
+/* Overflow words of ta_opb_tile + ta_opb_pool scaled by k / 256; *sent: of ta_opb_tile alone. */
+uint32_t ta_opb_words(uint32_t k, uint32_t *sent);
 /* Overflow words the TA has used for the open scene (TA_NEXT_OPB); 0 when the register is not modelled (Flycast). */
 uint32_t ta_opb_sent(void);
 #ifndef DC_NOSTATS

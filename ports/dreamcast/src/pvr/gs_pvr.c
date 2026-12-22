@@ -3679,28 +3679,31 @@ _Static_assert(VB_ROOM / TA_VRAM_NUM * TA_VRAM_DEN >= TA_POOL_BYTES + (160u << 1
 static inline uint32_t *ta_at(int l, uint32_t i) {
     return (uint32_t *)(void *)(ta_pool + ((uint32_t)ta_chunk[l][i >> TA_CHUNK_SHIFT] << (TA_CHUNK_SHIFT + 5)) + ((i & (TA_CHUNK - 1)) << 5));
 }
-static inline void ta_mv(uint32_t *d, const uint32_t *s) {
-    d[0] = s[0]; d[1] = s[1]; d[2] = s[2]; d[3] = s[3]; d[4] = s[4]; d[5] = s[5]; d[6] = s[6]; d[7] = s[7];
+static inline void ta_mv(uint32_t *d, const uint32_t *s) {   /* whole cache line, destination not read */
+    const uint32_t b = s[1], c = s[2], e = s[3];
+    ta_movca(d, s[0]);
+    d[1] = b; d[2] = c; d[3] = e; d[4] = s[4]; d[5] = s[5]; d[6] = s[6]; d[7] = s[7];
 }
 /* Where v lies among the pixel centres k + 0.5 of [0, hi): 2 k between centres k - 1 and k, odd on a centre; past either
  * end as at the end.  Equal for all vertices of a triangle = no centre in its closed box. */
 static inline int px_cell(float v, float hi) {
-    if (v <= 0.0f) return 0;
-    if (v >= hi) return 2 * (int)hi;
+    if (__builtin_expect(!(v > 0.0f), 0)) return 0;
+    if (__builtin_expect(!(v < hi), 0)) return 2 * (int)hi;
     const float t = v + 0.5f;
     const int c = (int)t;
     return 2 * c - (t == (float)c);
 }
+/* One pass: a strip is looked at (words 0-2) up to its end, then only what is kept of it moves. */
 static uint32_t ta_pack(int l, ta_seg_t *sg, uint32_t ns, uint32_t pw, uint32_t ph) {
     const float fw = (float)pw, fh = (float)ph;
     uint32_t b = 0, vs = 28;
     for (uint32_t j = 0; j < ns; j++) {
-        uint32_t w = sg[j].s[l], nv = 0, st = w, f = 0, z = 0;   /* write index; open strip: vertices, first entry, drawn vertices [f, z) */
-        int x0 = 0, x1 = 0, y0 = 0, y1 = 0, hdr = 0;             /* cells of the last two vertices; last entry kept is a header */
-        for (uint32_t i = sg[j].s[l]; i < sg[j].e[l]; i++) {
-            const uint32_t *p = ta_at(l, i);
-            const uint32_t c = p[0];
-            __builtin_prefetch(p + 16);
+        const uint32_t e = sg[j].e[l];
+        uint32_t i = sg[j].s[l], w = i, hdr = 0;                 /* read / write index; the last entry kept is a header */
+        const uint32_t *p = i < e ? ta_at(l, i) : NULL;
+#define TA_NEXT() do { if (++i & (TA_CHUNK - 1)) p += 8; else if (i < e) p = ta_at(l, i); } while (0)
+        while (i < e) {
+            uint32_t c = p[0];
             if (c >> 29 != 7) {
                 if (c >> 29 == 4) {
                     vs = 16 + (c >> 3 & 1 ? (c & 1 ? 4 : 8) : 0) + (c & 4);
@@ -3709,25 +3712,33 @@ static uint32_t ta_pack(int l, ta_seg_t *sg, uint32_t ns, uint32_t pw, uint32_t 
                 } else hdr = 0;
                 if (w != i) ta_mv(ta_at(l, w), p);
                 w++;
+                TA_NEXT();
                 continue;
             }
-            const float *q = (const float *)(const void *)p;
-            const int x = px_cell(q[1], fw), y = px_cell(q[2], fh);
-            if (!nv) { st = w; f = z = 0; }
-            if (w != i) ta_mv(ta_at(l, w), p);
-            w++;
-            if (nv >= 2 && !((x == x1 && x == x0) || (y == y1 && y == y0))) { if (!z) f = nv - 2; z = nv + 1; }
-            nv++; x0 = x1; x1 = x; y0 = y1; y1 = y;
-            if (!(c >> 28 & 1)) continue;
+            const uint32_t st = i;
+            uint32_t nv = 0, f = 0, z = 0;                       /* vertices seen; of them drawn: [f, z) */
+            int x0 = -1, x1 = -2, y0 = -1, y1 = -2;              /* cells of the last two vertices (none yet: no cell) */
+            for (;;) {
+                __builtin_prefetch(p + 16);
+                const float *q = (const float *)(const void *)p;
+                const int x = px_cell(q[1], fw), y = px_cell(q[2], fh);
+                nv++;
+                if (!((x == x1 && x == x0) || (y == y1 && y == y0)) && nv > 2) { if (!z) f = nv - 3; z = nv; }
+                x0 = x1; x1 = x; y0 = y1; y1 = y;
+                TA_NEXT();
+                if (c >> 28 & 1 || i >= e) break;
+                c = p[0];
+            }
             const uint32_t n = z - f;                            /* vertices kept */
-            if (f) for (uint32_t k = 0; k < n; k++) ta_mv(ta_at(l, st + k), ta_at(l, st + f + k));
-            w = st + n; nv = 0;
             if (!n) continue;
+            if (st + f != w) for (uint32_t k = 0; k < n; k++) ta_mv(ta_at(l, w + k), ta_at(l, st + f + k));
+            w += n;
             ta_at(l, w - 1)[0] = PVR_CMD_VERTEX_EOL;
             hdr = 0;
             const uint32_t u = (n + 3) / 6;                      /* ceil((n - 2) / 6) units */
             b += 12 * u + vs * (n + 2 * (u - 1));
         }
+#undef TA_NEXT
         sg[j].e[l] = w;
     }
     return b;
@@ -3755,14 +3766,17 @@ static int spill_owner(int l) {   /* the one open scene owning list l's live poo
     return si;
 }
 /* May the streamed scene (or scene si, about to stream) go on? Overflow words it can reach before the next decision:
- * sent (the TA's register; the estimates' sum where it is not modelled) + the scene's pool entries (ta_opb_est; a list
- * of P pointers takes at most P x B / (B - 1) words) + one more pool at the scene's mean density + a block per tile.
+ * sent (the TA's register; the estimate where it is not modelled) + the scene's pool entries + the next pool, at most
+ * ta_lim chunks, at the scene's mean density + a block per tile (sampling error, and the next pool may lie elsewhere).
+ * Two bounds from the same sample (ta_opb_est): every pointer takes B / (B - 1) words (cheap, too high by what the tiles'
+ * first blocks hold: 11,100 pointers), and only if that is past the cap the sum over the tiles (ta_opb_words).
  * Past TA_OPB_CAP the scene ends here (batch_flush): everything is still drawn, only the depth is not carried over;
  * on the console the TA would drop the last objects of the frame (HUD, radar map) from the full tiles instead. */
 static int opb_short;   /* opb_ok refused (pool_short) */
 static uint32_t opb_p[TA_NLISTS], strm_ptr;   /* pointers: the scene's pool entries per list (last opb_scan); sent */
 static uint32_t opb_scan(int si) {            /* -> pool entries of the scene */
     uint32_t n = 0;
+    memset(ta_opb_pool, 0, sizeof ta_opb_pool);
     for (int l = 0; l < TA_NLISTS; l++) {
         uint32_t s = 0, e = 0; opb_p[l] = 0;
         for (int j = 0; j < nseg; j++) {
@@ -3775,13 +3789,16 @@ static uint32_t opb_scan(int si) {            /* -> pool entries of the scene */
     return n;
 }
 static int opb_ok(int si) {
+    if (strm < 0) memset(ta_opb_tile, 0, sizeof ta_opb_tile);
     const uint32_t n = opb_scan(si), p = opb_p[0] + opb_p[1] + opb_p[2];
-    const uint32_t sp = strm >= 0 ? strm_ptr : 0, sn = strm >= 0 ? strm_bytes / 32u : 0;
-    uint32_t w = strm >= 0 ? ta_opb_sent() : 0;
-    if (!w) w = sp + sp / 7u;
-    const uint32_t f = (sp + p) / ((sn + n) / 64u + 1u) * (TA_POOL_ENTRIES / 64u);   /* the next pool's pointers */
-    w += p + p / 7u + f + f / 7u + TA_OPB_OP * TA_TILES;
-    if (w <= TA_OPB_CAP) return 1;
+    const uint32_t sp = strm >= 0 ? strm_ptr : 0, all = (strm >= 0 ? strm_bytes / 32u : 0) + n;
+    const uint32_t reg = strm >= 0 ? ta_opb_sent() : 0, next = ta_lim * TA_CHUNK, spare = TA_OPB_OP * TA_TILES;
+    const uint32_t q = p + (sp + p) / (all / 64u + 1u) * (next / 64u);       /* pool and next pool */
+    if ((reg ? reg : sp + sp / 7u) + q + q / 7u + spare <= TA_OPB_CAP) return 1;
+    const uint32_t k = 256u + 256u * next / (all + 1u);
+    uint32_t sent;
+    const uint32_t end = ta_opb_words(k < 65536u ? k : 65535u, &sent);
+    if ((reg ? reg : sent) + (end - sent) + spare <= TA_OPB_CAP) return 1;
     opb_short = 1;
     return 0;
 }
@@ -3795,6 +3812,7 @@ static void strm_send(int si, int l, ta_seg_t *sg, uint32_t ns, int keep_open) {
     strm_vram += ta_pack(l, sg, ns, T->pw, T->ph);
     DC_STAT(S.pack_ns += DC_STAT_NS() - t0);
     strm_ptr += opb_p[l]; opb_p[l] = 0;
+    if (strm >= 0) for (uint32_t t = 0; t < TA_TILES; t++) ta_opb_tile[l][t] += ta_opb_pool[l][t];   /* < 0: closing */
     strm_bytes += ta_send_list(l, sg, ns, keep_open);
 }
 static int strm_room(void) {   /* the vertex buffer holds what was sent and the pool (none streaming: the pool) */
