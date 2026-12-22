@@ -3223,7 +3223,7 @@ int gs_pvr_vu_open(const uint32_t *tag, dc_vu1_ta_t *k, const int st) {
 #ifdef GS_PVR_PROFILE
     vu_t0 = timer_ns_gettime64();
 #endif
-    if (ta_free_chunks() * TA_CHUNK < 2 * (tag[0] & 0x7FFF) + 16) return 0;
+    if (ta_free_chunks() * TA_CHUNK < 2 * (tag[0] & 0x7FFF) + 16 + (tg[cur.tgt].open < 0 ? TA_CHUNK : 0)) return 0;   /* as begin: a new scene's background copy */
     VSC(b_strip);
     if (st == 2 || !(cur_seg >= 0 && seg_scn[cur_seg] == tg[cur.tgt].open && lserial[l] == cur.serial)) list_ready(0);
     if (!ta_room(l)) ta_grow(l);
