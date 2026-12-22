@@ -46,7 +46,11 @@ $(B)/sndfi_gen_chk.c: $(IRX) $(P)/src/aica/tools/irx2c.py
 $(B)/obj/sndfi_gen_chk.o: $(B)/sndfi_gen_chk.c $(P)/src/aica/iop_rt.h
 	@mkdir -p $(B)/obj
 	kos-cc $(CF) -I$(P)/src/aica -w -c $< -o $@
-$(B)/test_sndf_chk.elf: $(B)/obj/test_sndf.o $(B)/obj/banks_conv.o $(B)/obj/dc_dma.o $(filter-out %/sndfi_gen.o,$(AICA_OBJ)) $(B)/obj/sndfi_gen_chk.o
+# and iop_env.c compares the whole status block with its shadow after every copy (IRX2C-DMISS: a store without a mark)
+$(B)/obj/iop_env_chk.o: $(P)/src/aica/iop_env.c $(P)/src/aica/iop_rt.h
+	@mkdir -p $(B)/obj
+	kos-cc $(CF) -DIOP_DM_CHECK -I$(P)/src/aica -c $< -o $@
+$(B)/test_sndf_chk.elf: $(B)/obj/test_sndf.o $(B)/obj/banks_conv.o $(B)/obj/dc_dma.o $(filter-out %/sndfi_gen.o %/iop_env.o,$(AICA_OBJ)) $(B)/obj/iop_env_chk.o $(B)/obj/sndfi_gen_chk.o
 	kos-cc -o $@ $^ -lm
 $(B)/obj/test_sndf.o: test_sndf.c
 	kos-cc $(CF) -c $< -o $@

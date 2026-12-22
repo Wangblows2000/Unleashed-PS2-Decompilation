@@ -213,6 +213,7 @@ static int setdma_pack(uint32_t a, uint32_t dst, uint32_t size) {
         if (hi < a + size) memcpy(d + (hi - a), (const void *)(uintptr_t)hi, a + size - hi);
         if (sebank_read(sb.pack + (lo - sb.ee), hi - lo, d + (lo - a)))
             printf("SEBANK: pack read %#lx+%#lx failed\n", (unsigned long)(sb.pack + (lo - sb.ee)), (unsigned long)(hi - lo));
+        iop_mark(d, size);
     }
     sb.staged += hi - lo;
     if (sb.staged >= sb.len) sb.armed = 0;        /* whole part staged: these EE addresses are no longer SE wave data */
@@ -291,6 +292,7 @@ int dc_sndf_setdma(uint32_t src, uint32_t dst, uint32_t size) {
     if (!d) return 0;
     iop_lock(); vs_drop(dst, size); iop_unlock();
     memcpy(d, (const void *)(uintptr_t)a, size);
+    iop_mark(d, size);
     bank_arm(a, size);
     return 1;
 }

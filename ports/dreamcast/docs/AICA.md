@@ -394,6 +394,18 @@ RPC reply buffer 0x130c4) stay exact. SNDFI: 5 words 0x130c0..0x130d0, 1214 load
 - tests/aica Makefile: the generated driver is compiled with -I src/aica, and `anon_none.c` (no ANON pool) is linked,
   so the test ELFs build again after sndf.c / aica_ast.c started carving ANON memory.
 
+### Store log of the status block (2026-12-22)
+The sound thread re-derived 512 channel status entries from a 14 KiB table and the status copy compared all 12.4 KiB with
+its shadow, 100 times a second, for a handful of changed bytes: about 1100 operand misses each time, evicting the whole
+operand cache. irx2c.py (STATUS, tied to the sha256 of SNDFI.IRX) now marks a 32-byte group (`iop_dm`) after every store
+that is not proven to miss the block; `iop_mark()` does it for the platform's writes into IOP memory. `n_chan_status`
+(loop 0xB61C) visits marked channel entries, `sif_copy` compares marked groups only (group 0 always: the EE writes
+there), `n_status_clear` is the three byte-clear loops of 0xA900. The channel loop runs directly before the copy with no
+blocking call between them, so no mark is lost. A different SNDFI.IRX stops the build.
+- Proof: `tests/aica/host_sndf.sh OLD NEW`: the whole driver on a deterministic host IOP with real SE banks: libsd calls
+  and the EE mirror after every copy identical; `--check` (`IRX2C-DMISS`: changed without a mark) clean; mutants differ.
+- The lock's busy-time counter (two timer reads per lock pair, read by one test) is gone.
+
 ## Next (2026-12-10, after the b44 cut)
 1. **SNDFI IOP -> EE copies.** `sceSifSetDma` from SNDFI (`IMP(sifman_7)`, src/aica/iop_env.c) is a CPU memcpy into the
    TLB-mapped PS2 window. title_bgm (w1 relink + counters): the IOP hard timer runs at the original 200 Hz

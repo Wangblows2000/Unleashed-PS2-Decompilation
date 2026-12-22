@@ -134,7 +134,7 @@ int main(int argc, char **argv) {
     frames(10);
 
     aica_sd_trace = 1;
-    uint64_t busy0 = iop_busy_time_us(), w0 = timer_us_gettime64();
+    uint64_t w0 = timer_us_gettime64();
     int slot = 0;
     for (unsigned b = 0; b < NB; b++) {
         int nse = banks[b].nse > max_se ? max_se : banks[b].nse;
@@ -154,9 +154,9 @@ int main(int argc, char **argv) {
             slot = (slot + 1) % 0x30;
         }
     }
-    uint64_t busy = iop_busy_time_us() - busy0, wall = timer_us_gettime64() - w0;
-    printf("AICA-TEST: iop_busy_us=%llu wall_us=%llu sh4_pct_x100=%llu timer_ticks=%lu keyon=%lu keyoff=%lu envx=%lu g2w=%lu\n",
-           (unsigned long long)busy, (unsigned long long)wall, (unsigned long long)(busy * 10000 / (wall ? wall : 1)),
+    uint64_t wall = timer_us_gettime64() - w0;
+    printf("AICA-TEST: wall_us=%llu timer_ticks=%lu keyon=%lu keyoff=%lu envx=%lu g2w=%lu\n",
+           (unsigned long long)wall,
            (unsigned long)iop_timer_ticks(), (unsigned long)aica_sd_stats.keyon, (unsigned long)aica_sd_stats.keyoff,
            (unsigned long)aica_sd_stats.envx_reads, (unsigned long)aica_sd_stats.aica_writes);
     printf("UNLEASHED-DC: exit\n");
