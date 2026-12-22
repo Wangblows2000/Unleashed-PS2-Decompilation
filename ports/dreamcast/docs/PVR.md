@@ -142,6 +142,16 @@ pack. Residency, identity, disc and RAM follow from that.
   (texture swapping, in-place re-uploads, staging copies). Unclaimed parked VRAM is freed with the deferred-free
   stamp of the views that used it; under VRAM pressure (`tex_evict`) parked VRAM goes first. An adopted copy keeps
   the old stamp, so a later release cannot free it under a frame still in flight. Counters `reuse` / `park` / `drop`.
+- Park table size (hw-upload 2026-12-22): the game uploads a texture before nearly every use, so per drawn update the
+  same textures replace each other in GS memory (Apotos night 571 uploads, Dragon Road start 557, tutorial 228; skipped
+  updates upload nothing, so divide by the drawn frames, not by the flips). `upl` and its bytes on the GS-PVR line count
+  those GS transfers, not VRAM loads (loads = `dma` + `sq`, or `loaded` on the `GS-PVR UPL` line, with the reason the
+  copy was gone). With 64 park entries a cycle of 68-87 textures dropped each copy just before its re-upload: 2174 of
+  2578 loads of the night run and 1215 of 1567 of Dragon Road were `table full`; view table, VRAM budget, CLUTs and
+  PVR waits caused none. `PARK_MAX` 128, per drawn update: night 29.9 loads / 67 KB / 2.95 ms -> 0.1 / 0.1 KB / 0.03 ms,
+  Dragon Road 14.5 / 76 KB / 1.62 ms -> 0 (Flycast times; DMA is instant there). Watch `peak N of 128`.
+- What an upload costs now: identification only. Cache simulator, Dragon Road start: about 5.5 ms of 73.6 ms per
+  update for ~550 uploads (xfer_feed, upl_release, dc_vm_peek, xfer_start, xfer_begin), mostly instruction-cache misses.
 - Multi-pack API kept for packs outside the AFS (tests, development): `gs_pvr_attach_pack` (up to 8),
   `gs_pvr_detach_pack` (releases uploads identified from it). Hashing runs only while a pack is attached (release).
 - VQ gate per class (`pvrtex.VQ_GATE`, class from the inventory path: AFS entry name, then container/file names such
@@ -369,6 +379,13 @@ Older emulator measurements (build-time textures, native leaves, RAM rule, real-
 - The VU1-output path (stress phases 8-10) still lands in PT: 2.7 MB of PT per frame in phase 9, while the host
   analysis puts 87% of stg174 in OP. The vertex alpha or TEST that path passes keeps the states PT (VU1 agent).
 - Remaining caveat: a present does not keep the displayed buffer's content into the next frame.
+- Two scenes per frame (hw-upload 2026-12-22): the game draws into FBP 0 and then copies it to the displayed FBP 0x70,
+  so each frame renders to the 600 KiB capture and then draws it as a textured full-screen quad. This is PVR time (the
+  CPU goes on), not an upload. It stays: the capture is written through the 64-bit VRAM area and the scanout reads the
+  32-bit area, so swapping the scanout address cannot show it; drawing FBP 0 straight to the display buffer leaves
+  nothing to sample when a later frame copies the old picture again (counted: 252 frames in a Dragon Road run,
+  413 in the tutorial run, none in the stage-play windows), which is not known before the frame is drawn.
+  `bgcopy` before 00d46cef also counted scenes of skipped frames, which are never sent.
 - A third re-render of the same target in one frame can overwrite a buffer that is still waiting to be sampled.
 - Sampling the previously displayed buffer (previous frame) is unsupported. So are PSM reinterpretation of targets
   (for example a T8 view of CT32), Z-buffer sampling, and offscreen targets larger than 640x480.
@@ -388,8 +405,8 @@ Older emulator measurements (build-time textures, native leaves, RAM rule, real-
   blocks, so it is bounded by what the game keeps in GS memory (4 MiB minus frame buffers), x2 for T8 textures
   stored as 16-bit. Parked copies (released, kept 2 flips for reuse) go first under pressure. If VRAM still runs out
   the preload fails (counted `fail`) and the texture is missing until re-uploaded. In game: watch `vram` / `park` /
-  `reuse` / `drop` on the report line; a high `drop` with re-uploads more than one frame apart would argue for a
-  longer park window (memory vs DMA trade, no behaviour change).
+  `reuse` / `drop` on the report line, and `dropped: table full / age / vram` on the `GS-PVR UPL` line: many `age`
+  loads would argue for a longer park window (memory vs DMA trade, no behaviour change).
 - T8 textures that stay 16-bit (below their class gate, in scopes that the RAM plan did not need to shrink, or below
   the plan's floor) cost 2 B/texel in RAM and VRAM (PS2: 1 B/texel). PAL8 keeps 1 B/texel and is used for the 34
   `btn` T8 prompts; for the rest it needs one of the four 256-entry palette banks per distinct CLUT in every frame,

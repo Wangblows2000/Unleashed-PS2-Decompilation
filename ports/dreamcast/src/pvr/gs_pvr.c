@@ -490,8 +490,12 @@ static view_t *view_palloc(void) {    /* a place for a view that has its index: 
  * (transfer hash + size, native format / size / flags / aux) + fingerprint of the native data; nothing is evicted
  * that a draw could still need (a released GS texture can only come back by being uploaded again). Held for the
  * rest of the frame it was released in and the next one (PARK_TICKS flips), then freed as the upload would have
- * been; freed first under VRAM pressure (tex_evict). */
-#define PARK_MAX 64
+ * been; freed first under VRAM pressure (tex_evict).
+ * PARK_MAX: more than the distinct textures a frame cycles through GS memory, or the oldest copy goes just before its
+ * re-upload, every frame (64, b196p..348f6222: Dragon Road needs 68-73 and loaded 14 textures / 77 KB per update again,
+ * the Apotos night street 3.8 / 8.7 KB; with room for all: 0). Line "GS-PVR UPL", "table full", shows it. The parked
+ * copies' VRAM is bounded by those textures, not by the table (Dragon Road 94 KB; thrashing held 128 KB). */
+#define PARK_MAX 128
 #define PARK_TICKS 2
 /* Ghosts: the views of the released upload that are a function of that record alone (the record's texture view, the
  * marker of a T4 record baked at build time; at most one of each) stay in views[] with the parked VRAM (vg: first
@@ -502,9 +506,11 @@ static view_t *view_palloc(void) {    /* a place for a view that has its index: 
  * (no upload), and the parked ghosts of a staging DBP made its bucket chain long for every lookup and link there (b196p
  * Dragon Road: ~730 uploads a frame through a few DBPs, 64 park entries); chains stay sorted by vidx, so linking it again
  * when attached (ghost 2) gives every lookup the same result. */
-typedef struct { pvr_ptr_t p; uint32_t bytes, stamp, tick, hhi, hlo, usize, word, fmt, size, aux, fp; int32_t toff; uint16_t vg; } park_t;
+/* b32: VRAM block size in 32-byte units (what rec_vram allocates), toff: 0 .. -2048 (rec_vram), tick: low bits of park_tick */
+typedef struct { pvr_ptr_t p; uint32_t stamp, hhi, hlo, usize, word, fmt, size, aux, fp; uint16_t b32, vg; int16_t toff; uint8_t tick; } park_t;
+_Static_assert(sizeof(pvr_ptr_t) != 4 || sizeof(park_t) == 48, "park_t: 48 bytes");
 static park_t park[PARK_MAX];
-static uint32_t park_k[PARK_MAX];   /* hlo ^ fp of park[j]: park_take's first test, 4 bytes per entry (park_t is 52) */
+static uint32_t park_k[PARK_MAX];   /* hlo ^ fp of park[j]: park_take's first test, 4 bytes per entry (park_t is 48) */
 static int npark;
 static uint32_t park_tick;
 /* park_k index: chains of entries by key hash (head / next: index + 1, 0 = end), so park_take tests the entries with
@@ -512,6 +518,7 @@ static uint32_t park_tick;
 #define PARK_HN 64u
 #define PARK_H(k) (((k) ^ (k) >> 6 ^ (k) >> 12 ^ (k) >> 18 ^ (k) >> 24) & (PARK_HN - 1))
 static uint8_t park_hd[PARK_HN], park_nx[PARK_MAX];
+_Static_assert(PARK_MAX < 255, "park_hd / park_nx: index + 1 in a byte");
 static void park_hunlink(int j) {   /* entry j out of its key's chain */
     uint8_t *p = &park_hd[PARK_H(park_k[j])];
     while (*p != j + 1) p = &park_nx[*p - 1];
@@ -586,15 +593,16 @@ static void park_free(int j, int why) {
     (void)why;
 #endif
     for (uint16_t k = e->vg; k; ) { view_t *v = &views[k - 1]; k = v->unext; ghost_kill(v); }
-    vfree(e->p, e->bytes, e->stamp); vram_tex -= e->bytes;
-    gs_pvr_tex_stats.inl_park -= e->bytes; gs_pvr_tex_stats.inl_drop++;
+    const uint32_t bytes = e->b32 * 32u;
+    vfree(e->p, bytes, e->stamp); vram_tex -= bytes;
+    gs_pvr_tex_stats.inl_park -= bytes; gs_pvr_tex_stats.inl_drop++;
     park_del(j);
 }
 /* first entry of the lowest tick. Every entry's tick is park_tick or park_tick - 1 (park_put stamps park_tick; park_age,
  * the only place that advances park_tick, frees what reaches PARK_TICKS = 2), so the first entry not of park_tick is the
  * one the full minimum scan picked, else entry 0 */
 _Static_assert(PARK_TICKS == 2, "park_oldest: ticks in {park_tick - 1, park_tick}");
-static int park_oldest(void) { for (int j = 0; j < npark; j++) if (park[j].tick != park_tick) return j; return 0; }
+static int park_oldest(void) { for (int j = 0; j < npark; j++) if (park[j].tick != (uint8_t)park_tick) return j; return 0; }
 static void ghost_drop_one(void) {   /* view_palloc: every place taken, at least one by a ghost */
     for (int i = 0; i < npv; i++) {
         view_t *v = &views[i];
@@ -612,10 +620,10 @@ static void park_put(const upl_t *U, uint32_t stamp, uint16_t vg) {
     park_k[npark] = R->hlo ^ U->vfp;
     { uint8_t *h = &park_hd[PARK_H(park_k[npark])]; park_nx[npark] = *h; *h = (uint8_t)(npark + 1); }
     park_t *e = &park[npark++];
-    e->p = U->vram; e->bytes = U->vbytes; e->toff = U->vtoff; e->stamp = stamp; e->tick = park_tick;
+    e->p = U->vram; e->b32 = (uint16_t)(U->vbytes / 32); e->toff = (int16_t)U->vtoff; e->stamp = stamp; e->tick = (uint8_t)park_tick;
     e->hhi = R->hhi; e->hlo = R->hlo; e->usize = R->usize; e->word = rec_word(R); e->fmt = R->fmt; e->size = R->size;
     e->aux = R->aux; e->fp = U->vfp; e->vg = vg;
-    gs_pvr_tex_stats.inl_park += e->bytes;
+    gs_pvr_tex_stats.inl_park += U->vbytes;
 #ifndef DC_NOSTATS
     if ((uint32_t)npark > uc.npk) uc.npk = (uint32_t)npark;
     if (gs_pvr_tex_stats.inl_park > uc.pkb) uc.pkb = (uint32_t)gs_pvr_tex_stats.inl_park;
@@ -635,7 +643,7 @@ static int park_take(const pvtx_rec_t *R, uint32_t fp) {   /* index of the parke
 }
 static void park_age(void) {   /* once per flip */
     park_tick++;
-    for (int j = 0; j < npark; ) if (park_tick - park[j].tick >= PARK_TICKS) park_free(j, PF_AGE); else j++;
+    for (int j = 0; j < npark; ) if ((uint8_t)(park_tick - park[j].tick) >= PARK_TICKS) park_free(j, PF_AGE); else j++;
 }
 
 static void upl_release(int i) {
@@ -683,7 +691,7 @@ static void upl_release(int i) {
 static uint32_t tex_evict(uint32_t need) {
     uint32_t r = retired(), got = 0;
     zq_reap();
-    while (got < need && npark) { int j = park_oldest(); got += park[j].bytes; park_free(j, PF_VRAM); }   /* unused by any draw */
+    while (got < need && npark) { int j = park_oldest(); got += park[j].b32 * 32u; park_free(j, PF_VRAM); }   /* unused by any draw */
     while (got < need) {
         view_t *best = NULL;
         for (int k = 0; k < npv; k++) {
@@ -861,7 +869,7 @@ static int rec_vram(const pvtx_rec_t *R, const uint8_t *src, int sync, pvr_ptr_t
     if (!v) { S.vram_fail++; warn_once(10, "PVR VRAM exhausted for texture"); return -2; }
     if (pre && ((uint32_t)(uintptr_t)v & 0x7FFFFF) < pre) {   /* codebook base would fall below VRAM start */
         pvr_mem_free(v); vram_tex -= alloc;
-        alloc = bytes + pre; v = vram_alloc(alloc, 1);
+        alloc = (bytes + pre + 31) & ~31u; v = vram_alloc(alloc, 1);
         if (!v) { S.vram_fail++; return -2; }
         toff = (int32_t)pre;
     }
@@ -1097,8 +1105,8 @@ static void inl_attach(upl_t *U, const pvn_blk_t *B, const uint8_t *ba, uint32_t
 #endif
             if (j >= 0) {               /* same record released by a GS overwrite: its VRAM still holds the data */
                 const park_t *e = &park[j];
-                U->vram = e->p; U->vbytes = e->bytes; U->vtoff = e->toff; U->vstamp = e->stamp;
-                TS.inl_park -= e->bytes; TS.inl_reuse++; TS.inl_reuse_bytes += e->bytes; TS.inl_vram += e->bytes;
+                U->vram = e->p; U->vbytes = e->b32 * 32u; U->vtoff = e->toff; U->vstamp = e->stamp;
+                TS.inl_park -= U->vbytes; TS.inl_reuse++; TS.inl_reuse_bytes += U->vbytes; TS.inl_vram += U->vbytes;
                 for (uint16_t g = e->vg; g; ) {   /* its ghosts: attached to this upload (view_get) */
                     view_t *v = &views[g - 1];
                     g = v->unext;
