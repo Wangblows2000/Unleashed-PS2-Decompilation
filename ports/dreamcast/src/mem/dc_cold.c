@@ -132,6 +132,8 @@ static void l2_note(uint32_t pg) {           /* a page-in of pg (fills are seria
     l2_last[pg] = (uint16_t)c ? (uint16_t)c : 1u;
 }
 static uint8_t fk_gen[FK_N], fk_now;         /* stage / scene load (warm_load) a file page was last filed or asked for in */
+static uint8_t fk_in[FK_N];                  /* 1: an ANON frame holds the page too (dc_cold_file_held): its slot is a spare copy */
+static uint32_t l2_dupt;                     /* slots taken from a page some frame holds too (l2_file) */
 static uint32_t warm_pg, warm_n, vu_pg, vu_n;   /* .cold pages of the warm tier and of the gameplay VU1 microcode (warm_load) */
 static uint32_t l2_due(uint32_t pg) {        /* page-ins until pg's expected next page-in; ~0 = unknown or overdue (a head or warm page
                                               * or a file page dropped since this load: late, but before any other page nothing is known about) */
@@ -346,7 +348,12 @@ static void l2_victim(void *dst) {
 }
 /* page `pg` (its bytes at src) into an L2 slot unless L2 has it or every slot's page is due sooner: 1 = in L2 now */
 static int l2_file(uint32_t pg, const void *src) {
-    int old = irq_disable();
+    uint8_t inf[sizeof l2_of / 8];                        /* pages some frame holds now: their slots are spare copies, taken before
+                                                           * any only copy (their next eviction files them again, 0.4 ms; a page
+                                                           * refused here comes back from the disc, 130-370 ms) */
+    memset(inf, 0, sizeof inf);
+    int old = irq_disable(), dup = 0;
+    if (ftag) for (uint32_t k = 0; k < nfpool; k++) if (ftag[k] < sizeof l2_of) inf[ftag[k] >> 3] |= (uint8_t)(1u << (ftag[k] & 7));
     uint32_t s = ~0u, far = 0;
     const uint32_t was = l2_of[pg];                       /* slot + 1 that holds it now */
     if (pg < l2_head && l2_page[pg] == 0xFFFF && !l2_busy[pg] && !(pg < 32 && (l2_lent >> pg & 1u)) && !(was && l2_busy[was - 1])) s = pg;
@@ -357,11 +364,15 @@ static int l2_file(uint32_t pg, const void *src) {
         for (uint32_t i = L2_HEAD; i < L2_MAX; i++) {   /* empty slot, else the page expected latest (LRU among equals) */
             if (!l2s[i] || l2_busy[i]) continue;
             if (l2_page[i] == 0xFFFF) { s = i; break; }
-            uint32_t d = l2_due(l2_page[i]);
-            if (s == ~0u || d > far || (d == far && l2_use[i] < l2_use[s])) { far = d; s = i; }
+            const uint32_t q = l2_page[i];
+            const int in = (inf[q >> 3] >> (q & 7) & 1) || (q >= FK_BASE && fk_in[q - FK_BASE]);
+            uint32_t d = in ? ~0u : l2_due(q);
+            if (!in && d == ~0u) d--;                     /* an only copy nothing is known about: after the spare ones */
+            if (s == ~0u || d > far || (d == far && l2_use[i] < l2_use[s])) { far = d; s = i; dup = in; }
         }
         uint32_t d = l2_due(pg);                          /* nothing known: it ran a moment ago, so before those but the file pages */
-        if (s != ~0u && l2_page[s] != 0xFFFF && far != ~0u && (d < 0x7FFEu ? d : 0x7FFEu) >= far) { s = ~0u; l2_refused++; }   /* not sooner */
+        if (s != ~0u && l2_page[s] != 0xFFFF && (d < 0x7FFEu ? d : 0x7FFEu) >= far) { s = ~0u; l2_refused++; }   /* not sooner */
+        else if (s != ~0u && l2_page[s] != 0xFFFF && dup) l2_dupt++;
     }
     if (s == ~0u) { irq_restore(old); return 0; }
     l2_drop(s); l2_busy[s]++;
@@ -454,11 +465,23 @@ void dc_cold_file_put(uint32_t sa, uint32_t eo, const void *src) {
         if (l2_of[FK_BASE + c] || fk_busy[c]) continue;
         k = c; fkey[k].sa = sa; fkey[k].eo = eo; l2_last[FK_BASE + k] = l2_per[FK_BASE + k] = 0;
     }
+    if (k < FK_N) fk_in[k] = 0;                           /* dropped (or read as the base of a delta): the slot is the only copy */
     if (k == FK_N || fk_busy[k]) { irq_restore(old); return; }   /* busy: the interrupted thread is copying this page */
     fk_busy[k]++; fk_gen[k] = fk_now;
     irq_restore(old);
     if (l2_file(FK_BASE + k, src)) fk_puts++; else fk_ref++;
     old = irq_disable(); fk_busy[k]--; irq_restore(old);
+}
+/* does a slot hold the file page (1), so that its return needs no disc? in: 1 = an ANON frame holds its bytes now, 0 = none
+ * does, -1 = no news (only asked) */
+int dc_cold_file_held(uint32_t sa, uint32_t eo, int in) {
+    if (!l2s[0] || !sa) return 0;
+    int old = irq_disable();
+    uint32_t k = fk_find(sa, eo);
+    int r = k < FK_N && l2_of[FK_BASE + k];
+    if (k < FK_N && in >= 0) fk_in[k] = (uint8_t)in;
+    irq_restore(old);
+    return r;
 }
 /* texture backend thread (owner of pvr_mem_*), once per flip: victim slots from the VRAM above L2_KEEP */
 /* Slots come from the top of VRAM (src/mem/dc_pvrmem.h: the tenants stack down from it, textures up from the bottom).
@@ -592,6 +615,23 @@ int dc_cold_l2_release_span(uint32_t bytes, int code) {
     l2_pressed(nb * DC_VM_FRAME);
     l2_count();
     return 1;
+}
+/* the ANON pool's last resort (dc_vmem.c rt_last, any context): one victim slot leaves L2 for good and its 64 KiB VRAM
+ * block goes to the caller (the owner of the block from now on: freed with pvr_mem_free). Empty, else the page expected
+ * latest; every slot holds a copy of disc data, so nothing is lost but a later read. 0 = no slot (or all being copied) */
+uint32_t dc_cold_l2_yield(void) {
+    int old = irq_disable();
+    uint32_t s = ~0u, far = 0;
+    for (uint32_t i = L2_HEAD; i < L2_MAX; i++) {
+        if (!l2s[i] || l2_busy[i]) continue;
+        if (l2_page[i] == 0xFFFF) { s = i; break; }
+        uint32_t d = l2_due(l2_page[i]);
+        if (s == ~0u || d > far || (d == far && l2_use[i] < l2_use[s])) { far = d; s = i; }
+    }
+    uint32_t a = 0;
+    if (s != ~0u) { a = (uint32_t)(uintptr_t)l2s[s]; l2_drop(s); l2s[s] = NULL; l2_nv--; l2_released++; l2_count(); }
+    irq_restore(old);
+    return a;
 }
 /* dc_cold_init, before the region is added (no page mapped, the pool is free): head pages -> VRAM, read straight into
  * the pool (as many pages per disc command as the pool holds) and copied to VRAM; then the victim slots */
@@ -1021,11 +1061,11 @@ static void *rate_reporter(void *a) {
         if (n != last || h != last_h) {
             last_h = h;
             uint32_t d = n - last, ms = (uint32_t)(t1 - t0);
-            printf("cold: rate %lu.%lu pi/s (%lu in %lu ms, total %lu, fill %lu ms, %lu us each) | l2 hits %lu (%lu us each) victims %lu (%lu us each, refused %lu) slots %lu+%lu (min %lu max %lu, grown %lu released %lu, idle %lu, dup %lu, span %lu, floor %lu, keep %lu KiB max %lu) core %lu/%lu pinned%s | file pages: hit %lu miss %lu filed %lu refused %lu | sum bad l2 %lu disc %lu\n",
+            printf("cold: rate %lu.%lu pi/s (%lu in %lu ms, total %lu, fill %lu ms, %lu us each) | l2 hits %lu (%lu us each) victims %lu (%lu us each, refused %lu, over spare copies %lu) slots %lu+%lu (min %lu max %lu, grown %lu released %lu, idle %lu, dup %lu, span %lu, floor %lu, keep %lu KiB max %lu) core %lu/%lu pinned%s | file pages: hit %lu miss %lu filed %lu refused %lu | sum bad l2 %lu disc %lu\n",
                    (unsigned long)(d * 1000 / ms), (unsigned long)(d * 10000 / ms % 10), (unsigned long)d, (unsigned long)ms,
                    (unsigned long)n, (unsigned long)(fill_ns / 1000000), (unsigned long)(n ? fill_ns / 1000 / n : 0), (unsigned long)l2_hits,
                    (unsigned long)(l2_hits ? l2_hit_ns / 1000 / l2_hits : 0), (unsigned long)l2_victims,
-                   (unsigned long)(l2_victims ? l2_vict_ns / 1000 / l2_victims : 0), (unsigned long)l2_refused, (unsigned long)l2_head, (unsigned long)l2_nv,
+                   (unsigned long)(l2_victims ? l2_vict_ns / 1000 / l2_victims : 0), (unsigned long)l2_refused, (unsigned long)l2_dupt, (unsigned long)l2_head, (unsigned long)l2_nv,
                    (unsigned long)(l2_nv_min == ~0u ? 0 : l2_nv_min), (unsigned long)l2_nv_max, (unsigned long)l2_grown, (unsigned long)l2_released,
                    (unsigned long)l2_released_idle, (unsigned long)l2_released_dup, (unsigned long)l2_span, (unsigned long)l2_floor_hits,
                    (unsigned long)(l2_keep >> 10), (unsigned long)(l2_keep_max >> 10), (unsigned long)core_pinned, (unsigned long)core_pages, core_night ? " (night)" : "",

@@ -27,6 +27,14 @@ static int refill(void *dst, uint32_t sa, uint32_t sb, uint32_t eoff, void *t1, 
     nrefill++;
     return 0;
 }
+/* what src/mem/dc_cold.c gives dc_vmem.c (stage play, file pages held in VRAM, a slot for rt_last); off by default */
+static int c_play, c_held, c_in = -2, c_slots;
+static unsigned c_gets;
+int dc_cold_in_play(void) { return c_play; }
+int dc_cold_file_held(uint32_t sa, uint32_t eo, int in) { (void)eo; if (in >= 0) c_in = in; return c_held && sa == 7; }
+int dc_cold_file_get(uint32_t sa, uint32_t eo, void *dst) { if (!c_held || sa != 7) return -1; memcpy(dst, file + eo, PGB); c_gets++; return 0; }
+void dc_cold_file_put(uint32_t sa, uint32_t eo, const void *src) { (void)sa; (void)eo; (void)src; }
+uint32_t dc_cold_l2_yield(void) { return c_slots ? (c_slots--, (uint32_t)(uintptr_t)pvr_mem_malloc(PGB)) : 0; }
 static uint32_t rnd = 12345;
 static uint32_t xr(void) { rnd ^= rnd << 13; rnd ^= rnd >> 17; rnd ^= rnd << 5; return rnd; }
 void dc_zvram_write(void *vdst, const void *src, uint32_t n) { memcpy(vdst, src, n); }   /* lent "VRAM": plain RAM here */
@@ -962,6 +970,77 @@ int main(int argc, char **argv) {
         printf("INFO raw: slots added %lu, held at most %lu, stores %lu (%lu us each), restores %lu + moved %lu (%lu us each)\n",
                (unsigned long)rts.grown, (unsigned long)rts.hw, (unsigned long)rts.st, (unsigned long)(rts.st ? rts.sns / rts.st / 1000u : 0), (unsigned long)rts.rs,
                (unsigned long)rts.mig, (unsigned long)(rts.rs + rts.mig ? rts.rns / (rts.rs + rts.mig) / 1000u : 0));
+    }
+    {   /* stage play, no raw slot: pages queued for an AD never read the disc and never hold the pool. 6 file pages stored to all
+         * over + 8 refused pages without a file on 9 frames; adq / adh / rt_hold in every state */
+        const uint32_t VA8 = 0x18000000u, NF = FPG, NR = 8, NQ = NF + NR;
+        static uint32_t seed8[14];
+        int qid = dc_vm_add_anon(VA8, NQ * PGB), o, okq = qid >= 0;
+        dc_vm_anon_release(VA, NPG * PGB);
+        #define QW(q_, w_) ((((w_) + 1u) * 2654435761u ^ seed8[q_]) * 0x9E3779B1u ^ ((w_) << 7))
+        #define QF(q_, w_) (((uint32_t *)file)[(q_) * 16384 + (w_)] + ((w_) % 512u == 5u ? 0x00100000u : 0u))   /* a fixup in every 2 KiB */
+        #define QV(q_, w_) ((q_) < NF ? QF(q_, w_) : QW(q_, w_))
+        #define QCHECK(q_) ({ int ok_ = 1; for (uint32_t w_ = 0; w_ < 16384 && ok_; w_++) if (rdw(VA8 + (q_) * PGB + 4 * w_) != QV(q_, w_)) { ok_ = 0; \
+            printf("INFO play page %lu word %lu\n", (unsigned long)(q_), (unsigned long)w_); } ok_; })
+        #define QSLOT(q_) (reg[qid].fsi[q_] ? reg[qid].fsi[q_] - 1u : 0u)
+        for (uint32_t q = 0; okq && q < NQ; q++) { reg[qid].spx[q] = 255; seed8[q] = xr(); }
+        for (uint32_t q = 0; okq && q < NF; q++) for (uint32_t w = 0; w < 16384; w++) wrw(VA8 + q * PGB + 4 * w, ((uint32_t *)file)[q * 16384 + w]);
+        dc_vm_note_file(VA8, NF * PGB, 7, 0, 0);
+        for (uint32_t q = 0; okq && q < NF; q++) for (uint32_t w = 5; w < 16384; w += 512) wrw(VA8 + q * PGB + 4 * w, QF(q, w));
+        c_play = 1; c_held = 0; c_slots = 64;
+        uint32_t nf0 = nrefill, tk0 = rts.taken, md0 = ad.made, nr0 = nrt;
+        for (uint32_t q = NF; okq && q < NQ; q++) for (uint32_t w = 0; w < 16384; w++) wrw(VA8 + q * PGB + 4 * w, QW(q, w));
+        int okv = 1;
+        for (unsigned r = 0; r < 3; r++) for (uint32_t q = 0; q < NQ; q++) okv &= QCHECK(q);
+        unsigned nres = 0, nraw = 0, nrec = 0;
+        o = irq_disable();
+        for (uint32_t q = 0; okq && q < NQ; q++) { nres += reg[qid].apt[q] != 0; nraw += reg[qid].rti[q] != 0; nrec += reg[qid].fsa[q] != 0; }
+        irq_restore(o);
+        CHECK("play_no_stuck", okv && !nr0 && rts.taken > tk0 && nrefill == nf0 && ad.made == md0 && nres + nraw == NQ, "ok %d slots %u taken %lu refills %u made %lu resident %u raw %u",
+              okv, nrt, (unsigned long)(rts.taken - tk0), (unsigned)(nrefill - nf0), (unsigned long)(ad.made - md0), nres, nraw);
+        printf("INFO play: %u resident, %u raw, %u with a file record, slots taken %lu, squeezes %lu\n", nres, nraw, nrec, (unsigned long)(rts.taken - tk0), (unsigned long)zs.squeeze);
+        /* rt_last on a queued page with an AD and on one inside a slot release */
+        dc_vm_anon_release(VA8, NQ * PGB);
+        for (uint32_t w = 0; w < 16384; w++) wrw(VA8 + 4 * w, ((uint32_t *)file)[w]);
+        dc_vm_note_file(VA8, PGB, 7, 0, 0);
+        for (uint32_t w = 5; w < 16384; w += 512) wrw(VA8 + 4 * w, QF(0, w));
+        o = irq_disable();
+        for (unsigned q = 0; q < RT_MAX; q++) if (rta[q] && rto[q] == NOWN) { void *p_ = rt_take(q); pvr_mem_free(p_); }   /* no raw slot */
+        c_slots = 0;
+        unsigned i0 = fidx(reg[qid].apt[0]), sl = QSLOT(0);
+        int d1 = fdrop(i0, 1), q1 = adq[sl], h1 = adh[sl] != 0;   /* too many changes: queued */
+        fref[i0] = FR_NZ; fseen[i0] = (uint16_t)(now64() - FCOLD64);
+        tlb_flush_dyn();
+        irq_restore(o);
+        uint32_t rf1 = nrefill; md0 = ad.made;
+        for (int k = 0; k < 3; k++) ad_pass();
+        int noad = !adh[sl] && adq[sl] == 1 && nrefill == rf1 && ad.made == md0;   /* bytes not in VRAM: no AD, no disc */
+        c_held = 1; c_in = -2;
+        for (int k = 0; k < 3 && !adh[sl]; k++) ad_pass();
+        CHECK("play_ad_vram", d1 == 0 && q1 == 1 && !h1 && noad && adh[sl] && c_gets && c_in == 0 && nrefill == rf1, "drop %d adq %d adh %d noad %d adh %u gets %u in %d refills %u", d1, q1, h1,
+              noad, adh[sl], c_gets, c_in, (unsigned)(nrefill - rf1));
+        o = irq_disable();
+        i0 = fidx(reg[qid].apt[0]);
+        c_held = 0;
+        int d2 = fdrop(i0, 1), q2 = adq[sl], h2 = adh[sl] != 0;    /* the base left VRAM: not dropped, queued again */
+        irq_restore(o);
+        CHECK("play_ad_base_gone", !d2 && q2 == 1 && !h2 && reg[qid].apt[0], "drop %d adq %d adh %d", d2, q2, h2);
+        c_held = 1;
+        for (int k = 0; k < 3 && !adh[sl]; k++) ad_pass();
+        o = irq_disable();
+        i0 = fidx(reg[qid].apt[0]);
+        for (unsigned i = 0; i < zn; i++) if (i != i0) fref[i] &= ~FR_NZ;   /* page 0 is the only refused one */
+        c_slots = 1; rt_hold = 1;
+        int e1 = rt_last(now_ms());                      /* inside a slot release: refused, nothing taken */
+        rt_hold = 0;
+        int e2 = c_slots == 1, e3 = adh[sl] != 0;
+        int e4 = rt_last(now_ms());                      /* with an AD: record, queue and AD go, the page to VRAM */
+        tlb_flush_dyn();
+        int e5 = !c_slots && !adh[sl] && !adq[sl] && !reg[qid].fsa[0] && !reg[qid].fsi[0] && !reg[qid].apt[0] && reg[qid].rti[0];
+        irq_restore(o);
+        CHECK("play_last", !e1 && e2 && e3 && e4 && e5 && QCHECK(0), "hold %d slot kept %d ad %d last %d state %d", e1, e2, e3, e4, e5);
+        CHECK("play_raw_release", dc_vm_vraw_release(0xFFFFFFFFu) && !nrt && !rts.held && QCHECK(0), "slots %u held %lu", nrt, (unsigned long)rts.held);
+        c_play = 0; c_held = 0;
     }
     printf("INFO restore: pages %lu (%lu us avg, max %lu us), prefetched %lu (%lu us avg), SP parts %lu (%lu us avg) | bg compress yielded %lu\n",
            (unsigned long)zs.restored, (unsigned long)(zs.restored ? zs.dns / 1000u / zs.restored : 0), (unsigned long)(zs.max_rest / 1000u),
