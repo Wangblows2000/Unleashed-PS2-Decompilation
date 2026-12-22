@@ -86,3 +86,16 @@ Before = 5d1644476, after = dd656766d, both PROF=1 NOSTATS=1, one run each on th
 Cause removed: the driver re-derived 512 channel entries and the copy compared 12.4 KiB every 10 ms whatever had changed; a store log visits the changed groups only (docs/AICA.md). The cost is per second, not per update: it scales with the length of an update.
 ms/update over the pads' run windows did not move in the emulator (Dragon Road 58.7 -> 58.5, night 40.4 -> 40.5, tutorial 41.2 -> 41.0): inside the noise. Nothing left in the layer is a single cause above 0.1 ms except the switches themselves. Not done: the ENVX poll (its settle time guards a console-only hazard).
 Size: .text +6.8 KiB, .bss +1.2 KiB; .got stays below the same 16 KiB boundary.
+
+## hw-load (2026-12-22): stage load time (Flycast + GD-ROM latency model, one run each; not a console measurement)
+| load (bench:poke -> bench:loaded) | b45d79896 | hw-load |
+|---|---|---|
+| MYK day from the title | 16.8 s | 15.0 s |
+| SNW day after MYK | 33.8 s | 27.3 s |
+| EUC day after SNW | 40.0 s | 29.3 s |
+| CHN day after EUC | 42.5 s | 31.1 s |
+| CHN day from the title | 18.5 s | 17.2 s |
+
+Cause: 86 % of the CHN load is the drive, most of it seeks. Files and AFS entries now lie in load order next to COLD.BIN, directories are read once at boot, the
+next stage file is read ahead (docs/GDROM.md "Stage loads"). Largest rest: ~70 code pages read about twice in teardown + load (10 of 31 s).
+With the load's code placed together (tests/mem/coldload.py on cold_order.txt, not applied on this branch): MYK 12.4, SNW 24.3, EUC 19.2, CHN 20.7 s.
