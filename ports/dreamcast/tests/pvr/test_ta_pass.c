@@ -1,0 +1,86 @@
+/* Host test of src/pvr/ta_pass.h (tz_pass) on captured TA data (tools/prof/pvr_fill.c, tests/pvr/fill_pads.sh).
+ *   test_ta_pass self : random TR lists of tile-aligned rectangles (blend, alpha, depth test / write, user clip, one or two
+ *   depths per run, streamed in parts or whole) drawn by an exact model before and after: every tile must show the same layers.
+ *   test_ta_pass IN.tad OUT.tad : every scene's lists through tz_pass as ta_send_list sends them; the pictures must not change:
+ *   pvr_fill -t 0 -p A IN.tad; pvr_fill -t 0 -p B OUT.tad; cmp A0.ppm B0.ppm ...   (tests/pvr/fill_check.sh does all three) */
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+enum { TA_OP = 0, TA_PT = 1, TA_TR = 2, TA_NLISTS = 3 };
+enum { PVR_DEPTHCMP_NEVER = 0, PVR_DEPTHCMP_GREATER = 4, PVR_DEPTHCMP_GEQUAL = 6, PVR_DEPTHCMP_ALWAYS = 7 };
+#define TA_CHUNK 128u
+typedef struct { uint32_t s[TA_NLISTS], e[TA_NLISTS]; } ta_seg_t;
+static uint32_t *base;
+static uint32_t *ta_entry(int l, uint32_t i) { (void)l; return base + 8 * i; }
+#include "../../src/pvr/dc_stats.h"
+#include "../../src/pvr/ta_pass.h"
+static uint32_t L[8 * 512], M[8 * 512];
+static float fz(int k) { static const float z[8] = { 0.5f, 1.0f, 1.0001f, 2.0f, 3.0f, 3.0000005f, 6.0f, 6.67f }; return z[k & 7]; }
+static void draw(const uint32_t *b, uint32_t n, uint64_t *pic) {   /* GS / PVR presort order; a layer that changes nothing leaves pic */
+    static float zb[300]; uint32_t h[8] = { 0 }, clip[4] = { 0, 0, 19, 14 }; int run = 0;
+    for (int i = 0; i < 300; i++) { zb[i] = 1.5f; pic[i] = 0; }
+    for (uint32_t i = 0; i < n; i++) {
+        const uint32_t *p = b + 8 * i;
+        if (p[0] >> 29 == 1) { memcpy(clip, p + 4, 16); continue; }
+        if (p[0] >> 29 == 4) { memcpy(h, p, 32); run++; continue; }
+        const float *q = (const float *)p; const float z = q[3]; const unsigned f = h[1] >> 29;
+        const int none = h[2] >> 26 == (0 << 3 | 1) || ((h[2] >> 26 == (4 << 3 | 5) || h[2] >> 26 == (4 << 3 | 1)) && !(p[6] >> 24));
+        for (int y = 0; y < 15; y++) for (int x = 0; x < 20; x++) {
+            const float cx = x * 32 + 16, cy = y * 32 + 16; const int t = y * 20 + x;
+            if (cx < q[1] || cx > q[25] || cy < q[2] || cy > q[26]) continue;
+            if ((h[0] >> 16 & 3) == 2 && (x < (int)clip[0] || y < (int)clip[1] || x > (int)clip[2] || y > (int)clip[3])) continue;
+            if (!(f == 7 || (f == 6 && z >= zb[t]) || (f == 4 && z > zb[t]))) continue;
+            if (!(h[1] >> 26 & 1)) zb[t] = z;
+            if (!none) pic[t] = (pic[t] * 1000003u) ^ (uint64_t)(run * 64 + (int)(i & 63) + 1);
+        }
+        i += 3;
+    }
+}
+static int self(void) {
+    long bad = 0, drops = 0, waits = 0, cases = 400000; srand(1);
+    for (long c = 0; c < cases; c++) {
+        static uint64_t a[300], b[300]; uint32_t n = 0, cut = 0; const int runs = 2 + rand() % 7; base = L;
+        for (int r = 0; r < runs; r++) {
+            if (r == runs / 2) cut = n;
+            const int cl = rand() % 3 == 0; uint32_t *p;
+            if (cl) { p = L + 8 * n++; memset(p, 0, 32); p[0] = 1u << 29; if (rand() % 2) { p[4] = 1 + rand() % 3; p[5] = rand() % 3; p[6] = 12 + rand() % 7; p[7] = 9 + rand() % 5; } else { p[6] = 15; p[7] = 14; } }
+            p = L + 8 * n++; memset(p, 0, 32); static const int fs[8] = { 6, 6, 6, 4, 7, 7, 7, 0 }, bl[4] = { 4 << 3 | 5, 4 << 3 | 5, 4 << 3 | 1, 1 };
+            p[0] = 4u << 29 | 2u << 24 | (cl ? 2u << 16 : 0); p[1] = (uint32_t)fs[rand() % 8] << 29 | (uint32_t)(rand() % 3 == 0) << 26; p[2] = (uint32_t)bl[rand() % 4 ? rand() % 3 : 3] << 26 | 1u << 20;
+            const int strips = 1 + (rand() % 4 == 0), zero = rand() % 2; int zk = rand();
+            for (int s = 0; s < strips; s++) {
+                float x0 = 0, y0 = 0, x1 = 640, y1 = 480; if (rand() % 2) { x0 = 32 * (rand() % 8); y0 = 32 * (rand() % 6); x1 = x0 + 32 * (1 + rand() % 12); y1 = y0 + 32 * (1 + rand() % 9); }
+                if (rand() % 3 == 0) zk = rand();
+                for (int v = 0; v < 4; v++) { uint32_t *w = L + 8 * n++; float *g = (float *)w; memset(w, 0, 32); w[0] = 7u << 29 | (v == 3 ? 1u << 28 : 0); g[1] = v & 1 ? x1 : x0; g[2] = v & 2 ? y1 : y0; g[3] = fz(zk); w[6] = zero ? 0xFFFFFF : 0x80FFFFFF; }
+            }
+        }
+        memcpy(M, L, 32 * n); draw(M, n, a);
+        tz_max = 0; { float z = 1.5f; memcpy(&tz_max, &z, 4); } tz_done = 1u << TA_OP | 1u << TA_PT; tz_w[TA_TR] = 0; tz_hold = 0;
+        ta_seg_t g; memset(&g, 0, sizeof g); const uint32_t d0 = tv_drop, w0 = tv_wait;
+        if (rand() % 4 == 0) { g.e[TA_TR] = cut; tz_pass(TA_TR, &g, 1, 1); g.s[TA_TR] = cut; }
+        g.e[TA_TR] = n; tz_pass(TA_TR, &g, 1, 0); drops += tv_drop - d0; waits += tv_wait - w0;
+        draw(L, n, b); if (memcmp(a, b, sizeof a)) { if (!bad) printf("first difference: case %ld (%d runs)\n", c, runs); bad++; }
+    }
+    printf("self: %ld random lists, %ld runs dropped, %ld wrote depth, %ld lists with a difference\n", cases, drops, waits, bad);
+    return bad != 0;
+}
+int main(int argc, char **argv) {
+    if (argc == 2 && !strcmp(argv[1], "self")) return self();
+    if (argc != 3) { fprintf(stderr, "usage: test_ta_pass IN.tad OUT.tad\n"); return 2; }
+    FILE *f = fopen(argv[1], "rb"); if (!f) { perror(argv[1]); return 1; }
+    fseek(f, 0, SEEK_END); long n = ftell(f), o = 0; rewind(f); uint8_t *b = malloc((size_t)n + 32); if (fread(b, 1, (size_t)n, f) != (size_t)n) return 1; fclose(f);
+    int sc = 0;
+    while (o + 8 <= n && !memcmp(b + o, "SCN1", 4)) {
+        uint32_t k; memcpy(&k, b + o + 4, 4); base = (uint32_t *)(b + o + 8 + 0x2000); const uint32_t ne = k / 32;
+        uint32_t s = 0; int l = -1;
+        for (uint32_t i = 0; i < ne; i++) {
+            const uint32_t c = base[8 * i];
+            if (c >> 29 == 4 && l < 0) { const int t = (int)(c >> 24 & 7); l = t == 4 ? TA_PT : t == 2 ? TA_TR : TA_OP; }
+            if (c >> 29 == 0) { if (l >= 0) { ta_seg_t g; memset(&g, 0, sizeof g); g.s[l] = s; g.e[l] = i; tz_pass(l, &g, 1, 0); } s = i + 1; l = -1; }
+        }
+        tz_scene_end(); sc++; o += 8 + 0x2000 + (long)k;
+    }
+    printf("%d scenes, %u TR runs dropped, %u wrote depth\n", sc, (unsigned)tv_drop, (unsigned)tv_wait);
+    f = fopen(argv[2], "wb"); if (!f || fwrite(b, 1, (size_t)n, f) != (size_t)n) { perror(argv[2]); return 1; }
+    fclose(f); free(b); return 0;
+}
