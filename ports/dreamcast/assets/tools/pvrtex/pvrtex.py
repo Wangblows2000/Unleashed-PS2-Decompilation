@@ -351,8 +351,9 @@ CLUT_DROPPED = 0xFFFFFFFE   # aux of a KNOWN record standing for a CLUT transfer
 # path_class) and button prompts ('btn') are never reduced; PAL8 views never. The record's fmt bits 0-1 / 2-3 (FMT_NS) carry the U / V shift; the game still uploads
 # the original transfer sizes and draws with its TEX0 TW/TH: src/pvr/gs_pvr.c keeps the UVs normalized to TW/TH and
 # sizes the PVR texture from the record (pvrtex.h PVTX_FMT_NS), so a reduced texture maps exactly like the original.
-# Filter: box, colour weighted by alpha (premultiplied average: no dark fringes); binary-alpha sources stay binary
-# (coverage >= 0.5 kept), so alpha-tested cut-outs keep their outline and their 1555 / PT form. Mip levels > 0 carry
+# Filter: box, colour weighted by alpha (premultiplied average: no dark fringes); binary-alpha sources stay binary, so
+# alpha-tested cut-outs keep their 1555 / PT form; a texel is kept from half coverage, or less where thin parts would
+# fail the game's alpha test (cut_level; hw-order 2026-12-22: palm crowns kept 5% of their texture, 28% on the PS2). Mip levels > 0 carry
 # no data (the backend samples level 0), so the chain stays consistent.
 # Formats at the reduced size: direct and baked views -> 16-bit or VQ (class gate VQ_GATE, also for direct CT32 /
 # CT16 / CT24 views, which are 16-bit otherwise; a full-size VQ form that is smaller wins); PAL4 stays PAL4 (indices
@@ -383,8 +384,26 @@ def untwid16(fmt, nat, w, h):
 def _planes(argb):
     return np.stack([(argb >> 24) & 255, (argb >> 16) & 255, (argb >> 8) & 255, argb & 255], -1).astype(np.float64)
 
+CUT_STRAY = 0.01                          # share of texels with a graded alpha up to which a texture counts as binary
+def _pass_area(a, W, H):
+    '''share of a W x H grid over the texture (alpha plane a) where the bilinear alpha is full: what the game's alpha test
+    (GREATER 127, linear filter) keeps'''
+    h, w = a.shape; y = (np.arange(H) + .5) / H * h - .5; x = (np.arange(W) + .5) / W * w - .5
+    y0, x0 = np.floor(y).astype(int), np.floor(x).astype(int); fy, fx = (y - y0)[:, None], (x - x0)[None]
+    g = lambda i, j: a[i % h][:, j % w]
+    v = (g(y0, x0) * (1 - fx) + g(y0, x0 + 1) * fx) * (1 - fy) + (g(y0 + 1, x0) * (1 - fx) + g(y0 + 1, x0 + 1) * fx) * fy
+    return (v >= 254.5).mean()
+def cut_level(a, am, w, h):
+    '''box alpha from which a reduced cut-out texel is opaque: half, or lower where that keeps under 90% of the area the
+    original keeps in the alpha test (bars and leaves thinner than a reduced texel): the level that comes closest'''
+    want = _pass_area(a, 2 * w, 2 * h)
+    err = lambda t: abs(_pass_area(np.where(am >= t, 255.0, 0.0), 2 * w, 2 * h) - want)
+    if err(127.5) <= 0.1 * want or _pass_area(np.where(am >= 127.5, 255.0, 0.0), 2 * w, 2 * h) > want: return 127.5
+    return min((127.5, 112, 96, 80, 64, 48), key=err)
+
 def box_down(argb, w, h, s):
-    '''ARGB8888 raster (w, h) -> (w >> su, h >> sv): alpha-weighted box filter; binary alpha stays binary'''
+    '''ARGB8888 raster (w, h) -> (w >> su, h >> sv): alpha-weighted box filter; binary alpha (but for a few stray texels)
+    stays binary (cut_level)'''
     fu, fv = 1 << s[0], 1 << s[1]; nw, nh = w >> s[0], h >> s[1]
     c = _planes(argb).reshape(nh, fv, nw, fu, 4)
     a = c[..., 0]; wsum = a.sum((1, 3))
@@ -392,7 +411,7 @@ def box_down(argb, w, h, s):
                    c[..., 1:].mean((1, 3)))
     am = a.mean((1, 3))
     al0 = (argb >> 24) & 255
-    if ((al0 == 0) | (al0 == 255)).all(): am = np.where(am >= 127.5, 255.0, 0.0)
+    if ((al0 > 0) & (al0 < 255)).mean() <= CUT_STRAY and (al0 < 128).any(): am = np.where(am >= cut_level(a.reshape(h, w), am, w, h), 255.0, 0.0)
     o = np.concatenate([am[..., None], rgb], -1)
     o = np.clip(np.rint(o), 0, 255).astype(np.uint32).reshape(-1, 4)
     return (o[:, 0] << 24) | (o[:, 1] << 16) | (o[:, 2] << 8) | o[:, 3]

@@ -23,6 +23,12 @@
  * map shows everywhere, in the first column too (its state was built before the scene had the mask).
  * Cases 11-14: screen targets open together over two flushes (FBW 8 back buffer + FBW 10 display copy, both orders; two of
  * FBW 10; three): each goes on from its own picture, and the displayed one shows the others' where it samples them.
+ * Case 15: the game's present copy cut by a flush: a 512 wide back buffer in eight colour bands is stretched to the 640 wide
+ * display target, a flush comes while that target is open, it goes on. The copy must not be rendered into the buffer it
+ * reads: a console repeats the picture to the right (PVR-GUARD "scene samples its own target"; Flycast's picture is
+ * right either way, so the guard is the test).
+ * Case 16: the same with the alpha test on for that copy (a target's alpha is unknown: punch-through list): its header must
+ * blend SRCALPHA / INVSRCALPHA (PVR-GUARD "punch-through blend"; the picture is right in Flycast with any pair).
  * A PVR-GUARD line (pvr_ta.c: what a console would drop or hang on) fails the test.
  *   OUT=build-pvr/run_strm WALL=150 TMO=200 tools/run_flycast.sh build-pvr/pvrtest_strm.elf 900 'PVRSTRM: done'
  *   grep PVRSTRM: build-pvr/run_strm/serial.txt      (PASS) */
@@ -197,6 +203,26 @@ static void frame3(int n, const uint8_t *fbw, int first) {
     for (int t = 1; t < n; t++) sample(t_fbp[t], fbw[t], 256 + 64 * t);
     gspriv[0x70 >> 3] = t_fbp[0] | (10ull << 9); dc_gs_pvr_priv_write(0x12000070, gspriv);
 }
+/* case 15: back buffer (FBW 8) in 8 bands of 64 columns -> display target (FBW 10) x 1.25; flush; a mark; flip */
+static uint32_t band_col(int i) { return 0x80000000u | (i & 1 ? 0x70u : 0x10u) | (i & 2 ? 0x7000u : 0x1000u) | (i & 4 ? 0x700000u : 0x100000u); }
+static void frame4(int ate) {
+    ad1(ZBUF_1, 400); ad1(XYOFFSET_1, (2048 * 16) | ((uint64_t)(2048 * 16) << 32)); ad1(PRMODECONT, 1); ad1(TEST_1, (1ull << 16) | (1ull << 17)); ad1(ALPHA_1, 0x44); flush();
+    target(0, 8);
+    for (int i = 0; i < 8; i++) strip(4, band_col(i), 0, 64 * i, 0, 64 * i + 64, 448, 1000);
+    target(0x70, 10);
+    ad1(TEX0_1, (8ull << 14) | (10ull << 26) | (9ull << 30));
+    if (ate) ad1(TEST_1, 1ull | (5ull << 1) | (0x40ull << 4) | (1ull << 16) | (1ull << 17));
+    giftag(2, 6 | (1 << 4) | (1 << 8), 3, 0x531);
+    for (int i = 0; i < 2; i++) {
+        qw(0x80ull | (0x80ull << 32), 0x80ull | (0x80ull << 32)); qw((uint64_t)(i * 512 * 16) | ((uint64_t)(i * 448 * 16) << 32), 0);
+        qw((uint64_t)(2048 + i * 640) * 16 | ((uint64_t)(2048 + i * 448) * 16 << 32), 0);
+    }
+    flush();
+    if (ate) { ad1(TEST_1, (1ull << 16) | (1ull << 17)); flush(); }
+    fill(TA_TR, 0, 1);
+    target(0x70, 10); strip(4, 0x80808080, 0, 0, 400, 640, 448, 1000);
+    gspriv[0x70 >> 3] = 0x70 | (10ull << 9); dc_gs_pvr_priv_write(0x12000070, gspriv);
+}
 static int near565(uint32_t p, uint32_t rgba) {   /* GS colour 0x80 = full */
     int r = (int)(rgba & 255) * 2, g = (int)(rgba >> 8 & 255) * 2, b = (int)(rgba >> 16 & 255) * 2;
     r -= (int)(p >> 11) * 8; g -= (int)(p >> 5 & 63) * 4; b -= (int)(p & 31) * 8;
@@ -213,6 +239,16 @@ static int case3(int c) {
                    near565(b, n == 3 ? t_mark[2] : t_col[0]) && ta_guard_n == g0 && ta_last.flushes == 2;
     printf("PVRSTRM: case %d ground %04x marks %04x %04x %04x samples %04x %04x guard %u flushes %u: %s\n", c, (unsigned)bg, (unsigned)m0, (unsigned)m1, (unsigned)m2,
            (unsigned)a, (unsigned)b, (unsigned)(ta_guard_n - g0), (unsigned)ta_last.flushes, ok ? "ok" : "FAIL");
+    dc_gs_pvr_report();
+    return !ok;
+}
+static int case4(int ate) {
+    const uint32_t g0 = ta_guard_n; int bad = 0;
+    for (int i = 0; i < 24; i++) { frame4(ate); vid_waitvbl(); }
+    pvr_wait_ready(); pvr_wait_render_done(); vid_waitvbl(); vid_waitvbl();
+    for (int i = 0; i < 8; i++) bad += !near565(px(80 * i + 40, 200), band_col(i));
+    const int mark = near565(px(320, L(424)), 0x80808080), ok = !bad && mark && ta_guard_n == g0 && ta_last.flushes == 1;
+    printf("PVRSTRM: case %d bands wrong %d mark %d guard %u flushes %u: %s\n", 15 + ate, bad, mark, (unsigned)(ta_guard_n - g0), (unsigned)ta_last.flushes, ok ? "ok" : "FAIL");
     dc_gs_pvr_report();
     return !ok;
 }
@@ -237,6 +273,7 @@ int main(int argc, char **argv) {
         dc_gs_pvr_report();
     }
     for (int c = 11; c < 15; c++) bad += case3(c);
+    bad += case4(0) + case4(1);
     printf("PVRSTRM: %s\nPVRSTRM: done\n", bad ? "FAIL" : "PASS");
     for (;;) thd_sleep(100);
     return 0;

@@ -153,7 +153,7 @@ static struct {
     unsigned frames, prims, verts, dropped, off_target, no_tex, uploads, upl_bytes,
              hits, vram_fail, unsupported, evict, evict_bytes, baked, pal_new, pal_hit, scenes, rtt_scenes, bgcopy, flat_bg, clear_only,
              promoted, zfit, fastv,
-             flush_scn, flush_pool, flush_opb /* of flush_pool: the scene's object pointers (opb_ok) */, flush_split, dispfb_w, dispfb_chg, dispfb_tick, flip_empty, frame_scenes, l2l,   /* mid-frame flushes */
+             flush_scn, flush_pool, flush_done /* pool full, no scene open: nothing cut */, flush_opb /* of flush_pool: the scene's object pointers (opb_ok) */, flush_split, dispfb_w, dispfb_chg, dispfb_tick, flip_empty, frame_scenes, l2l,   /* mid-frame flushes */
              pt_op, pt_keep, pt_lock, t4baked,   /* alpha tests that cannot fail -> OP (states), PT kept, PT forced by a vertex */
              spills, strm_scenes, strm_kib, present,   /* list streaming (list_spill) */
              zq_wait, zq_force,   /* deferred-free queue full: waited for the PVR / freed the oldest early */
@@ -2407,6 +2407,10 @@ static void build_full(void) {
             list = TA_TR; cur.promoted = 1;
         } else if (list == TA_OP && pts) { list = TA_PT; cur.force_a = 1; cur.promoted = 1; }
     }
+    /* PT: always SRCALPHA / INVSRCALPHA (KOS's pair for this list, reported as the only valid one). With ONE / ZERO, as here
+     * before, a console showed the failing texels black (photos of 2026-12-22: trees in black boxes; inferred, console check
+     * pending). Flycast discards those texels whatever the pair, so its picture is the same either way. */
+    if (list == TA_PT) { src = PVR_BLEND_SRCALPHA; dst = PVR_BLEND_INVSRCALPHA; }
     cur.list = list; cur.use_fix = fix && list == TA_TR;
     cur.pt_need = list == TA_PT && !cur.force_a ? pt_need : 0; cur.fixalpha = gk == GK_BLOB ? DC_GFX_BLOB_ALPHA : (gs.alpha[c] >> 32) & 0xFF;
     if (gk == GK_BLOB) cur.decal = 0;   /* black texels x vertex colour; alpha = blob x blob_alpha */
@@ -2561,12 +2565,12 @@ static void emit_sprite(const pv_t *a, const pv_t *b) {
     const float wext = tgt_wext(T);
     int piece = cur.list == TA_OP && !cur.ztest && !cur.textured && !cur.fge && yl <= 0.5f && yh >= T->ph - 0.5f && xh > xl;
     int clear = piece && xl <= 0.5f && xh >= wext - 0.5f;
-    int si0 = T->open; uint32_t c0 = ta_cnt[TA_OP], f0 = S.flush_scn + S.flush_pool;
+    int si0 = T->open; uint32_t c0 = ta_cnt[TA_OP], f0 = S.flush_scn + S.flush_pool + S.flush_done;
     if (!strip_begin(clear)) return;
     strip_push(&p0); strip_push(&p1); strip_push(&p2); strip_push(&p3); strip_end(); S.prims++; frame_prims++;
     if (T->open < 0) return;
     scn_t *s = &scn[T->open];
-    if (!piece || f0 != S.flush_scn + S.flush_pool || (s->clr_n && b->argb != s->clr_col) || xl > s->cov_x + 0.5f) { s->cov_bad = 1; return; }
+    if (!piece || f0 != S.flush_scn + S.flush_pool + S.flush_done || (s->clr_n && b->argb != s->clr_col) || xl > s->cov_x + 0.5f) { s->cov_bad = 1; return; }
     if (s->cov_bad) return;
     s->clr_n += ta_cnt[TA_OP] - c0 - (T->open != si0 ? s->bg_n : 0);
     s->clr_col = b->argb;
@@ -3728,7 +3732,7 @@ void dc_gs_pvr_report(void) {
            "frame: gif %u us, TA wait %u us submit %u us (%u B, %u xfers, %s), PVR render %u us | "
            "pvrtex xfers %u (%u B, hash %u us) tex %u clut %u miss %u (view %u clut %u) pal steal %u full %u dma %u sq %u (%u B, %u us) | "
            "pvn %u (%u B, %u us) stub %u bad %u vram %u fail %u reuse %u (%u B) park %u drop %u | "
-           "TA pool %u KiB (frame %u, peak %u) flush scn %u pool %u (split strips %u) | stream: spills %u scenes %u (%u KiB) present %u, scene peak %u B (vbuf %u, used max %u) zq wait %u force %u, flush vram %u opb %u, largest cut frame %u KiB, pack %u us (%u entries), pointers %u us | "
+           "TA pool %u KiB (frame %u, peak %u) flush scn %u pool %u (and %u between scenes; split strips %u) | stream: spills %u scenes %u (%u KiB) present %u, scene peak %u B (vbuf %u, used max %u) zq wait %u force %u, flush vram %u opb %u, largest cut frame %u KiB, pack %u us (%u entries), pointers %u us | "
            "alpha test -> OP %u states, PT kept %u, PT lock %u, T4 baked %u | DISPFB writes %u chg %u tick %u, empty flips %u, skipped %u, local->local %u | "
            "tables: upl live %u peak %u (hi %u, max %u) views live %u peak %u (n %u, max %u) rc live %u peak %u (max %u) ovf %u us repl %u fp memo %u\n",
            S.frames, S.prims, S.verts, S.fastv, U_(S.fast_ns / 1000), U_(gs_pvr_stats.entries[0]), U_(gs_pvr_stats.entries[1]), U_(gs_pvr_stats.entries[2]), U_(ta_ovf),
@@ -3742,7 +3746,7 @@ void dc_gs_pvr_report(void) {
            U_(TS.inl), U_(TS.inl_bytes), U_(TS.inl_ns / 1000), U_(TS.inl_stub), U_(TS.inl_bad), U_(TS.inl_vram), U_(TS.inl_fail),
            U_(TS.inl_reuse), U_(TS.inl_reuse_bytes), U_(TS.inl_park), U_(TS.inl_drop),
            U_(TA_NCHUNKS * TA_CHUNK * 32 / 1024), U_(ta_last.chunks * TA_CHUNK * 32 / 1024), U_(ta_peak * TA_CHUNK * 32 / 1024),
-           S.flush_scn, S.flush_pool, S.flush_split, S.spills, S.strm_scenes, S.strm_kib, S.present, U_(ta_last.scene_peak), U_(DC_GS_PVR_VBUF), U_(st.vtx_buffer_used_max), S.zq_wait, S.zq_force, S.flush_vram, S.flush_opb, S.cut_kib, U_(S.pack_ns / 1000), S.pack_n, U_(S.opb_ns / 1000),
+           S.flush_scn, S.flush_pool, S.flush_done, S.flush_split, S.spills, S.strm_scenes, S.strm_kib, S.present, U_(ta_last.scene_peak), U_(DC_GS_PVR_VBUF), U_(st.vtx_buffer_used_max), S.zq_wait, S.zq_force, S.flush_vram, S.flush_opb, S.cut_kib, U_(S.pack_ns / 1000), S.pack_n, U_(S.opb_ns / 1000),
            S.pt_op, S.pt_keep, S.pt_lock, S.t4baked, S.dispfb_w, S.dispfb_chg, S.dispfb_tick, S.flip_empty, S.fskip, S.l2l,
            U_(upl_live), U_(upl_peak), U_(upl_hi_peak), U_(UPL_MAX), U_(view_live), U_(view_peak), U_(nviews), U_(VIEW_MAX),
            U_(rc_live), U_(rc_peak), U_(RC_MAX), U_(rc_ovf), U_(us_repl), U_(fpm_hit));
@@ -3804,15 +3808,19 @@ static void batch_reset(void) {
  * prints the DISPFB / flip counters. */
 static int flushing;   /* inside batch_flush (scenes being sealed / submitted) */
 static void batch_flush(int why) {   /* why: 0 scene / segment table full, 1 TA pool, 2 VRAM (vram_drain) */
-    static uint8_t said[3];
-    static const char *const what[3] = { "scene table full", "TA pool full", "VRAM full" };
+    static uint8_t said[4];
+    static const char *const what[4] = { "scene table full", "TA pool full", "VRAM full", "TA pool full of finished scenes" };
+    if (why == 1) {   /* 3: no scene is open (the next one needs the room of those sealed): they are submitted, none is cut */
+        why = 3;
+        for (int si = 0; si < nscn; si++) if (scn[si].order == 0) why = 1;
+    }
     if (!said[why]) {
         said[why] = 1;
         printf("GS-PVR: %s after %d scenes / %d segments / %u TA KiB since the last flip (DISPFB writes %u, FBP changes %u, "
                "flips %u, empty flips %u): flushing mid-frame\n", what[why], nscn, nseg,
                (unsigned)(ta_used * TA_CHUNK * 32 / 1024), S.dispfb_w, S.dispfb_chg, S.frames, S.flip_empty);
     }
-    if (why == 2) S.flush_vram++; else if (why) S.flush_pool++; else S.flush_scn++;
+    if (why == 2) S.flush_vram++; else if (why == 3) S.flush_done++; else if (why) S.flush_pool++; else S.flush_scn++;
     flushing = 1;
     strip_end(); vq_sync();
     seg_close();
