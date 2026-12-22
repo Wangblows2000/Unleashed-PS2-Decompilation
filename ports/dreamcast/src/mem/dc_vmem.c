@@ -1505,8 +1505,7 @@ static inline int frec(unsigned i) {                    /* frame i holds a page 
  * DELTA-DROPPED when at most DELTA_MAX of its 4 KiB sub-blocks differ from the file's (sub-block hashes of dc_vm_note_file):
  * those go raw to the compressed store (czh) and file_refill puts them back. Mode 1 may turn the frame itself into a
  * zframe when the store is full (zr_store conv; nothing for the caller then), mode 2 (carves) needs the frame back. A hash
- * miss without sub-block hashes, or with more changes, forgets the record (an ordinary dirty page). Mode 3 (zr_squeeze):
- * mode 1 without the stage-play rule, for a page whose return may read the disc. 1 = dropped. */
+ * miss without sub-block hashes, or with more changes, forgets the record (an ordinary dirty page). 1 = dropped. */
 extern int dc_cold_file_get(uint32_t sa, uint32_t eo, void *dst) __attribute__((weak));   /* src/mem/dc_cold.c: file pages in */
 extern void dc_cold_file_put(uint32_t sa, uint32_t eo, const void *src) __attribute__((weak));   /* the VRAM L2 slots */
 extern int dc_cold_in_play(void) __attribute__((weak));   /* stage play (dc_cold.c play_watch): the disc is the music's */
@@ -1517,7 +1516,9 @@ extern uint32_t dc_cold_l2_yield(void) __attribute__((weak));   /* one L2 slot's
  * (ad_pass) needs them at once (Dragon Road play: 7 AD passes and 4 re-reads in 30 s, two thirds of the AFS commands).
  * With no raw slot free it stays in its frame (as a refused page without a file does) unless VRAM holds the file's bytes,
  * for the AD and for the return (base_held): in play neither ever reads the disc. A frame that is needed and found nowhere
- * else comes from rt_last; with no VRAM left for that either, a delta drop comes before an exhausted pool (zr_squeeze). */
+ * else comes from rt_last. Not so a page with few changes (at most DELTA_MAX sub-blocks): it is delta-dropped whether VRAM
+ * holds the file's bytes or not, and may read the disc once at its return. Held back like the others, such pages filled the
+ * pool where the raw tier had no VRAM to grow (night 0x3C, one run of three: 260 file pages/s dropped and re-read for 8 s). */
 static inline int play_raw(void) { return dc_cold_in_play && dc_cold_in_play(); }
 static inline int base_held(const region_t *r, uint32_t pg, int in) { return dc_cold_file_held && dc_cold_file_held(r->fsa[pg], r->feo[pg], in); }
 static int fdrop_(unsigned i, int mode);
@@ -1545,8 +1546,7 @@ static int fdrop_(unsigned i, int mode) {
         uint32_t m = 0, n, q = 0;
         for (unsigned k = 0; k < NSUBB; k++) if (cur[k] != sbh[slot][k]) m |= 1u << k;
         if (!mode) return 0;                             /* (the caller compresses it, or forgets the record: raw tier) */
-        const int noread = !base_held(r, page, 0)        /* no frame holds the file's bytes now: a VRAM copy is the only one, whichever */
-                           && mode == 1 && play_raw();   /* branch comes next. In play the return of a delta page must not read the disc */
+        const int held = base_held(r, page, 0);          /* no frame holds the file's bytes now: a VRAM copy is the only one, in every branch */
         dhist[__builtin_popcount(m)]++;                  /* statistics (anon: delta): changed sub-blocks per delta attempt */
         dlog[dlogn & 15].va = r->va + (page << 16); dlog[dlogn & 15].pc = r->apc ? r->apc[page] : 0; dlog[dlogn & 15].m = m; dlogn++;
         if ((unsigned)__builtin_popcount(m) > DELTA_MAX) {
@@ -1558,21 +1558,17 @@ static int fdrop_(unsigned i, int mode) {
                 adq[slot] = 1;
                 return 0;
             }
-            if (noread) { ad_free(slot); adq[slot] = 1; return 0; }   /* the file's bytes left VRAM since: queued again */
+            if (!held && mode == 1 && play_raw()) { ad_free(slot); adq[slot] = 1; return 0; }   /* the file's bytes left VRAM since:
+                                                          * its return would read the disc. Queued again */
             dh = adh[slot]; adh[slot] = 0;              /* AD drop: the delta becomes the page's (czh) */
             ad.cur--; ad.bytes -= zr_len(dh); ad.drops++;
             zs.dcur++; zs.dbytes += zr_len(dh); sdm[slot] = SDM_AD; sdh[slot] = h; fs.ddrops++;
         } else {
             if (adh[slot]) ad_free(slot);                /* fewer changes now: the raw sub-blocks below */
-            if (noread && r->rti) {                      /* queued like the big ones (raw tier, rt_last), so the clock does not hash it again */
-                if (!adq[slot]) ad.q++;
-                adq[slot] = 1;
-                return 0;
-            }
             n = (uint32_t)__builtin_popcount(m) << 12;
             for (unsigned k = 0; k < NSUBB; k++) if (m & (1u << k)) { memcpy(zscratch + q, (const void *)(uintptr_t)(f + (k << 12)), 4096); q += 4096; }
             if (!dc_zr_fits(n)) {
-                if (mode == 2) return 0;
+                if (mode != 1) return 0;
                 conv = 1;                                /* the frame becomes a zframe (its sub-blocks are in the scratch) */
                 fown[i] = NOWN;
                 dc_zr_addframe(f);
@@ -1724,7 +1720,7 @@ static int rt_last(uint32_t now) {
  * again) and ADs (their page's next drop makes a new one) -- and its holes are compacted out, zframes back to the pool;
  * the clock then runs once more (the store has room again). Last, CLEAN file pages that are not DMA-pinned are dropped
  * whatever their use, in clock order, until one frame is free (re-read on their next touch); then a refused page goes to
- * VRAM taken from the code cache (rt_last), or is delta-dropped though its return reads the disc. It fails only when the
+ * VRAM taken from the code cache (rt_last). It fails only when the
  * pool holds nothing but live compressed data, pinned pages and refused pages, with no L2 slot and no free 64 KiB of VRAM
  * left: memory really exhausted. Optional work
  * (prefetch, AD) never comes here (anon_frame_opt). DRAGOON (0x57) b55: the pool ran dry with 511 KiB of retained copies
@@ -1749,11 +1745,6 @@ static uint32_t zr_squeeze(void) {
     }
     int rl = !f && rt_last(now);
     if (rl) f = anon_frame_raw();
-    for (unsigned k = 0; !f && k < zn; k++) {            /* no VRAM for it: small deltas that wait for the file's bytes (stage play) */
-        unsigned i = zhand + k < zn ? zhand + k : zhand + k - zn;
-        if (!(fown[i] != NOWN && (fref[i] & FR_NZ) && frec(i)) || (fpin[i] && (uint32_t)(now - fpin[i]) < PIN_MS)) continue;
-        if (fdrop(i, 3)) { nd++; if (!(f = anon_frame_raw())) f = zr_reclaim(); }   /* store full: its frame became room there, the clock again */
-    }
     if (nd || rl) tlb_flush_dyn();
     zs.squeezed += f != 0;
     if (zs.squeeze <= 32 || !(zs.squeeze & 63))

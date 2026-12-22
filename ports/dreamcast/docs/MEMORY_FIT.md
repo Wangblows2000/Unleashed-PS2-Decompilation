@@ -396,19 +396,22 @@ delta only from file bytes that an L2 slot in VRAM holds. The frame of a page in
 | queued, no raw slot, file bytes in VRAM | `ad_pass`: AD from VRAM (3.5 ms, no disc), then the AD drop |
 | queued, no raw slot, bytes not in VRAM | stays resident; after play the AD is made from the disc; if a demand fault finds no other frame: `rt_last` |
 | stored to in at most DELTA_MAX sub-blocks, bytes in VRAM | delta drop; the return is a copy + the sub-blocks |
-| the same, bytes not in VRAM | queued (rows above), not dropped: the return would read the disc |
+| the same, bytes not in VRAM | delta drop too; the return reads the disc once (on purpose, below) |
 | AD made (`adh`), page unchanged, bytes still in VRAM | AD drop; the return is a copy + the delta |
 | AD made, bytes gone from VRAM | AD freed, queued again (rows above): the return would read the disc |
 | AD made, page stored to since | AD freed, queued again |
 | `adq` 2 (delta refused) | record forgotten: ordinary refused page (raw tier, `rt_last`) |
 | `rt_hold` 1 (a raw slot is being given back, IRQs off) | no raw store and no `rt_last`; the release fails (`migfail`), nothing is lost; ends in the same IRQ-off section |
 A page stored to since its file read is no spare copy's owner: `fdrop_` tells `dc_cold.c` so (`fk_in` 0) before any delta drop or queueing, or L2
-would take the only VRAM copy of its base first. With no VRAM at all left, `zr_squeeze` delta-drops small-delta pages whatever VRAM holds.
+would take the only VRAM copy of its base first.
+Tried and left out: queueing small-delta pages too when VRAM lacks their base. With the raw tier short of VRAM they stay in their frames; in
+one of three ch.pad runs night 0x3C then dropped and re-read ~260 clean file pages/s for 8 s (27 updates in a row of ~280 ms, 131.1 ms per
+update; same base without it 119.6), and the VRAM code cache kept 9-13 victim slots in all three (control 21-23).
 `rt_last` (end of `zr_squeeze`): one refused page, whatever its record / queue / AD, to a raw slot made from an L2 victim slot
 (`dc_cold_l2_yield`: a copy of disc data) or free VRAM. No disc, no other thread. The pool is exhausted only when VRAM is too.
 Before this a queued page depended on the anon thread's disc read, which a squeeze skips and which needs three free frames itself.
 Tests: `tests/mem/deltatest.c` play_no_stuck (14 refused pages on 9 frames, no raw slot, no disc read, contents exact), play_ad_vram,
-play_ad_base_gone, play_flag_small / _queue / _ad, play_small_base_gone, play_small_squeeze, play_ad_late (play starts while
+play_ad_base_gone, play_flag_small / _queue / _ad, play_small_base_gone, play_ad_late (play starts while
 `ad_pass` waits for `refill_mtx`), raw_grow_full (`rt_last` takes the last slot index inside `dc_vm_vraw_grow`), play_last (with an AD; inside `rt_hold`), play_raw_release.
 
 ### 19.7 GCLOCK use counts; changed-sub-block census of retained copies (2026-12-13, code-first batch)
