@@ -3768,33 +3768,35 @@ static int spill_owner(int l) {   /* the one open scene owning list l's live poo
 /* May the streamed scene (or scene si, about to stream) go on? Overflow words it can reach before the next decision:
  * sent (the TA's register; the estimate where it is not modelled) + the scene's pool entries + the next pool, at most
  * ta_lim chunks, at the scene's mean density + a block per tile (sampling error, and the next pool may lie elsewhere).
- * Two bounds from the same sample (ta_opb_est): every pointer takes B / (B - 1) words (cheap, too high by what the tiles'
- * first blocks hold: 11,100 pointers), and only if that is past the cap the sum over the tiles (ta_opb_words).
+ * Two bounds: from a sample of the pool, every pointer taking B / (B - 1) words (cheap; too high by what the tiles' first
+ * blocks hold, 11,100 pointers, and one sampled full-screen strip counts for ten). Only if that is past the cap, all
+ * entries of the pool are read and the words summed over the tiles (ta_opb_words).
  * Past TA_OPB_CAP the scene ends here (batch_flush): everything is still drawn, only the depth is not carried over;
  * on the console the TA would drop the last objects of the frame (HUD, radar map) from the full tiles instead. */
 static int opb_short;   /* opb_ok refused (pool_short) */
 static uint32_t opb_p[TA_NLISTS], strm_ptr;   /* pointers: the scene's pool entries per list (last opb_scan); sent */
-static uint32_t opb_scan(int si) {            /* -> pool entries of the scene */
+static uint32_t opb_scan(int si, uint32_t run) {   /* reads run entries of each chunk -> pool entries of the scene */
     uint32_t n = 0;
     memset(ta_opb_pool, 0, sizeof ta_opb_pool);
     for (int l = 0; l < TA_NLISTS; l++) {
         uint32_t s = 0, e = 0; opb_p[l] = 0;
         for (int j = 0; j < nseg; j++) {
             if (seg_scn[j] != si || segs[j].e[l] <= segs[j].s[l]) continue;
-            if (segs[j].s[l] != e) { opb_p[l] += ta_opb_est(l, s, e); s = segs[j].s[l]; }   /* else adjacent: one range */
+            if (segs[j].s[l] != e) { opb_p[l] += ta_opb_est(l, s, e, run); s = segs[j].s[l]; }   /* else adjacent: one range */
             e = segs[j].e[l]; n += e - segs[j].s[l];
         }
-        opb_p[l] += ta_opb_est(l, s, e);
+        opb_p[l] += ta_opb_est(l, s, e, run);
     }
     return n;
 }
 static int opb_ok(int si) {
     if (strm < 0) memset(ta_opb_tile, 0, sizeof ta_opb_tile);
-    const uint32_t n = opb_scan(si), p = opb_p[0] + opb_p[1] + opb_p[2];
+    const uint32_t n = opb_scan(si, TA_OPB_RUN), p = opb_p[0] + opb_p[1] + opb_p[2];
     const uint32_t sp = strm >= 0 ? strm_ptr : 0, all = (strm >= 0 ? strm_bytes / 32u : 0) + n;
     const uint32_t reg = strm >= 0 ? ta_opb_sent() : 0, next = ta_lim * TA_CHUNK, spare = TA_OPB_OP * TA_TILES;
     const uint32_t q = p + (sp + p) / (all / 64u + 1u) * (next / 64u);       /* pool and next pool */
     if ((reg ? reg : sp + sp / 7u) + q + q / 7u + spare <= TA_OPB_CAP) return 1;
+    opb_scan(si, TA_CHUNK);
     const uint32_t k = 256u + 256u * next / (all + 1u);
     uint32_t sent;
     const uint32_t end = ta_opb_words(k < 65536u ? k : 65535u, &sent);
@@ -3880,7 +3882,7 @@ static void strm_close(void) {   /* the streamed scene is sealed: rest of its st
     int si = strm;
     ta_seg_t sg[SEG_MAX]; uint32_t ns = seg_ranges(si, sg);
 #ifndef DC_NOSTATS
-    opb_scan(si);
+    opb_scan(si, TA_OPB_RUN);
 #endif
     strm = -1;
     strm_send(si, strm_l, sg, ns, 0);
