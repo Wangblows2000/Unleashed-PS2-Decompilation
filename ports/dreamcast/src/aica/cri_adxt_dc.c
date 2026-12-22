@@ -92,8 +92,8 @@ enum { PH_NONE, PH_OPEN, PH_READY, PH_PLAY };
 #else
 #define RCACHE    (32 * 1024)          /* disc read granularity (bytes): 16 sectors, 2.7 .. 4 blocks of 2-3 ch */
 #endif
-#define RCACHE_BGM (64 * 1024)         /* stage music (AIXP, one at a time, reads for the whole stage): half the drive commands;
-                                        * RCACHE when the heap has no 64 KiB block */
+#define RCACHE_BGM (64 * 1024)         /* one long stream at a time (AIXP stage music, or an ADXT of >= 512 KiB: the night stages'
+                                        * music): half the drive commands. RCACHE when the heap has no 64 KiB block */
 #define AST_PREP  3                    /* blocks in sound RAM before PLAYING (0.77 s at 32 kHz); a start kept paused
                                           * (ADXPlayer: Pause(1), Start, wait ready, Pause(0)) tops up to the whole ring */
 #define POLL_MS   20
@@ -192,7 +192,9 @@ static void open_stream(slot_t *s, uint32_t g) {       /* g_mx not held; s->f is
     char magic[4] = { 0 };
     aica_ast_t *p = NULL;
     int miss = 0;
-    s->c_max = s->kind == K_AIXP ? RCACHE_BGM : RCACHE; s->c_len = 0;
+    int big = s->kind == K_AIXP || ADXF_GetFsizeSct(s->f) >= 256;
+    for (int i = 0; i < NSLOT; i++) if (g_slot[i].cache && g_slot[i].c_max == RCACHE_BGM) big = 0;   /* (this thread owns the caches) */
+    s->c_max = big ? RCACHE_BGM : RCACHE; s->c_len = 0;
     s->cache = memalign(32, s->c_max);
     if (!s->cache && s->c_max > RCACHE) s->cache = memalign(32, s->c_max = RCACHE);
     if (!s->cache || rd_adxf(s, 0, magic, 4) != 4 || memcmp(magic, "AST1", 4)) miss = 1;
