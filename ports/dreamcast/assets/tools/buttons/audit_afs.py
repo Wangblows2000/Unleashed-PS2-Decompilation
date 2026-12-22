@@ -10,6 +10,8 @@ decoder with the fixed PSMT4 swizzle):
   face   PS2 face-button discs: dark disc + saturated symbol hue (survey.faces), plus the symbol-fill rule below;
   shape  L1 / R1 caps, START, D-pad, left stick: every opaque component of a reference's size (+-2 px) compared with
          the reference component (mean |premultiplied RGBA| difference, tolerant to 16-bit / VQ storage);
+  scaled the same caps / sticks at any size: L / R + digit read glyph by glyph on a dark plate (survey.caps), stick /
+         START / D-pad by the luminance shape of a component (survey.icons_any);
   mono   white outline symbols in ordinary textures (survey.mono);
   glyph  font symbols (circle/square/triangle/cross) and letters of every .fte atlas (survey.classify, rules SYM_RULE);
   text   .fco cells that use a symbol glyph, or an L/R glyph before a digit (L1/R1/L2/R2/L3/R3), or (Latin tables)
@@ -37,7 +39,7 @@ import survey, svrio, fcofte, fcorender, pvn_decode, pvrtex  # noqa: E402
 from check_langalias import decode, leaves  # noqa: E402
 sys.argv = _argv
 
-AUDIT_V = 2
+AUDIT_V = 3
 SHAPE_THR = 14.0          # mean |premultiplied RGBA| (0-255) to a reference component; calibrated with --cal
 SHAPE_TOL = 2
 # DC replacement discs are filled with their colour (A red, B blue, X yellow, Y green); a PS2 face disc is dark with a
@@ -194,6 +196,10 @@ def tex_detect(a, refs, grefs, atlas):
     if sym.sum() >= 12 and (op & (mx < 82)).sum() >= 60: out += face_hits(a)
     if op.sum() >= 60:
         lab = survey.label(op); out += shape_hits(a, refs, lab)
+    if not atlas:                 # any size: large caps, small / tilted sticks (a font atlas: glyph + text detectors)
+        ov = lambda p, q: p[0] < q[0] + q[2] and q[0] < p[0] + p[2] and p[1] < q[1] + q[3] and q[1] < p[1] + p[3]
+        for x, y, w, h, k, sc in survey.caps(a) + survey.icons_any(a):
+            if not any(q[4] == 'shape' and ov(q, (x, y, w, h)) for q in out): out.append([x, y, w, h, 'scaled', k, sc])
     wh = op & (mx > 178) & (mx - mn < 0.25 * mx)
     if not atlas and wh.sum() >= 40:
         for x, y, w, h, k, sc in survey.mono(a, grefs):
@@ -387,7 +393,7 @@ def storage_recheck(hits):
     button there (IoU >= 0.3) = the detector reacts to the stored colours (16-bit / VQ, or a 4-bit texture baked by
     pvrtex's T4 plan), not to a prompt in the art. Such hits are allowed as STORAGE (listed in the summary). 'dc'
     leaves are never rechecked (their source is a substitute; a PS2 hit there stays a gap)."""
-    todo = [h for h in hits if not h['allow'] and h['cover'] == 'gap' and h['kind'] in ('face', 'shape', 'mono') and h['sid']]
+    todo = [h for h in hits if not h['allow'] and h['cover'] == 'gap' and h['kind'] in ('face', 'shape', 'scaled', 'mono') and h['sid']]
     if not todo: return
     idx = survey.load_index(); by = collections.defaultdict(list)
     for k in idx: by[k[:8]].append(k)
