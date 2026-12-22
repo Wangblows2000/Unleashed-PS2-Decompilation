@@ -44,7 +44,8 @@ kthread_t *thd_create_ex(const kthread_attr_t *a, void *(*fn)(void *), void *arg
     if (pthread_create(&k->t, &pa, tramp, k)) return NULL;
     return k;
 }
-u8 sndfi_img[64]; const u32 sndfi_size = 64, sndfi_lo = 0;
+u8 sndfi_img[64]; const u32 sndfi_size = 64, sndfi_lo = 0, sndfi_dm_lo = 0;
+u8 iop_dm[1216];
 void sndfi_relocate(void) {}
 u32 sndfi_entry(void) { return 1; }
 
