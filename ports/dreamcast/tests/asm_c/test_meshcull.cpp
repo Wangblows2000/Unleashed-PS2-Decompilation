@@ -68,7 +68,7 @@ typedef uint8_t u8; typedef uint32_t u32; typedef uint64_t u64; typedef float f3
 #define MX1   (HEAP + 0x2040u)
 #define RECT  (HEAP + 0x2080u)
 #define OBJ2  (HEAP + 0x3000u)
-struct dc_meshcull_stats { u32 tested, cull_near, cull_far, cull_side, nocam, nomatch, objskip, objdraw; };
+struct dc_meshcull_stats { u32 tested, cull_near, cull_far, cull_side, cull_dist, nocam, nomatch, objskip, objdraw; };
 extern "C" {
 volatile u32 dc_mips_argsp, dc_trace[32], dc_trace_i; u32 dc_ee_sa;
 f32 dc_vu0_vf[32][4] __attribute__((aligned(16))), dc_vu0_acc[4], dc_vu0_q, dc_vu0_i, dc_vu0_sink[4]; u32 dc_vu0_vi[32];
@@ -99,6 +99,7 @@ u32 func_0052BEB0(u32, u32);
 u32 func_00516560(u32, u32, f32);
 u32 func_00529070(u32);
 int dc_meshcull_test(u32 ms, u32 m);
+extern u32 dc_meshcull_owner;
 extern struct dc_meshcull_stats dc_meshcull_st;
 struct dc_meshcull_class { u32 kind, type, flags, vif0, n, qwc; };
 extern struct dc_meshcull_class dc_meshcull_census[16];
@@ -172,7 +173,7 @@ static void mat_rand(double m[16], int kind) {   /* column major, like the game'
     if (kind == 2) for (int k = 0; k < 3; k++) m[4 + k] += m[k] * range(-1.5, 1.5), m[8 + k] += m[4 + k] * range(-1.5, 1.5);
     m[3] = m[7] = m[11] = 0; m[15] = 1; m[12] = m[13] = m[14] = 0;
 }
-static long a_cases, a_culled[4], a_orig10, a_tight;
+static long a_dist[2], a_cases, a_culled[4], a_orig10, a_tight;
 static void math_tests(void) {
     for (long it = 0; it < 400000; it++) {
         static Cam c; static Pl pl[6];
@@ -260,6 +261,23 @@ static void math_tests(void) {
     cam_set(c, 0.5, 100.0);                     /* projection narrower than the cull range: the cull range counts */
     MF(MS1 + 8) = -500.0f; if (dc_meshcull_test(MS1, MX1) != 0) FAIL("culled inside the cull range");
     MF(MS1 + 8) = -1200.0f; if (dc_meshcull_test(MS1, MX1) != 2) FAIL("far cull missing");
+    /* draw distance: sets of a CStageChip (vptr 0x0084B070) only, drawn while the nearest point is within 200 + 2 radii */
+    c.zn = 1; c.zf = 30000;
+    for (int i = 0; i < 20000; i++) {
+        c.fovy = i & 1 ? range(1.08, 2.0) : range(0.2, 1.0);          /* the play camera's lens or wider / longer */
+        cam_set(c, c.zn, c.zf);
+        const double p11 = MF(D_PROJ + 0x14), zoom = p11 > 1.74 ? 1.74 / p11 : 1.0;
+        const double rad = lrange(1.0, 4000.0), lim = (200.0 + 3.0 * rad * 1.02) / zoom, z = lim * range(0.5, 1.5);
+        if (fabs(z / lim - 1.0) < 0.002 || z > 25000.0) continue;
+        MF(MS1 + 8) = (f32)-z; MF(MS1 + 12) = (f32)rad;
+        dc_meshcull_owner = 0x0084B070u; const int r = dc_meshcull_test(MS1, MX1);
+        dc_meshcull_owner = 0x00850EF0u; const int q = dc_meshcull_test(MS1, MX1);
+        dc_meshcull_owner = 0;
+        a_dist[r == 4]++;
+        if (r != (z > lim ? 4 : 0)) FAIL("draw distance: %d at depth %g, radius %g, p11 %g (limit %g)", r, z, rad, p11, lim);
+        if (q) FAIL("draw distance applied to another owner class");
+    }
+    if (a_dist[0] < 1000 || a_dist[1] < 1000) FAIL("draw distance: too few cases (%ld, %ld)", a_dist[0], a_dist[1]);
     printf("meshcull math: %ld cases: kept %ld, near %ld, far %ld, side %ld; original 0x10 on %ld uniform cases, "
            "%ld outside by the margin\n", a_cases, a_culled[0], a_culled[1], a_culled[2], a_culled[3], a_orig10, a_tight);
     if (a_culled[1] < 1000 || a_culled[2] < 1000 || a_culled[3] < 1000 || a_culled[0] < 1000 || a_tight < 1000)
