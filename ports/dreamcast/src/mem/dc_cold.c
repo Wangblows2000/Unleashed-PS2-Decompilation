@@ -885,6 +885,7 @@ static uint32_t game_word(uint32_t va, int *ok) {             /* a PS2 data-wind
                       * pin limit, frames - DC_VM_PIN_SPARE; past it they are only copied in and the clock keeps them) */
 static void play_watch(void) {
     static uint32_t other, next, tries, active, hot_tick, lend_tick, pg[PW_MAX];
+    static uint32_t warm_key;                                 /* mode (+ stage load) the warm tier was loaded for; 0 in play */
     if (!__cold_tier_play || !__cold_tier_night || !__cold_tier_play2 || !cold_lo) return;
     int ok;
     uint32_t m = game_word(MODE_VA, &ok);
@@ -896,7 +897,6 @@ static void play_watch(void) {
     uint32_t ms = 0, mp = m == MODE_ACTION ? game_word(MS_PTR_VA, &ok) : 0;
     if (mp && ok) ms = game_word(mp + 0x1C, &ok);
     if (m != MODE_ACTION || !ok || ms != MS_PLAY) {           /* not in gameplay: release the core */
-        static uint32_t warm_key;                             /* mode (+ stage load) the warm tier was loaded for */
         uint32_t key = m == MODE_ACTION ? (ok && ms ? 0x100u : 0u) : m == 6 || m == 14 || m == 15 ? m : 0;   /* adventure, world, scenario */
         int warm = key && key != warm_key && (other || m != MODE_ACTION);
         warm_key = key;
@@ -928,7 +928,7 @@ static void play_watch(void) {
     }
     if (!other) return;
     if (!active) {                                            /* stage entry: the page list of this stage type */
-        active = 1; next = 0; tries = 0; core_pages = 0;
+        active = 1; next = 0; tries = 0; core_pages = 0; warm_key = 0;
         memset(play_pi, 0, sizeof play_pi); memset(play_win, 0, sizeof play_win);
         ph_n = 0; play_on = 1;
         ph_unlent = 0;
