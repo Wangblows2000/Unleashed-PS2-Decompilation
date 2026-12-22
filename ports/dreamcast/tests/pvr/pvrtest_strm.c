@@ -18,6 +18,7 @@
  * begin found room for must still be there (6: a fan, 4 chunks; 7: a strip, 2 chunks, the OP chunk full too).
  * (Without the reserves 6 stops with no entry for a vertex; 7 passes there too.)
  * Case 8: a mask, a flush, a full clear of the screen, a second flush, the map: the mask is gone, the map shows everywhere.
+ * Case 9: as 8, but no second flush: the small target samples the cleared screen (the clear's scene is sealed, not sent yet).
  * A PVR-GUARD line (pvr_ta.c: what a console would drop or hang on) fails the test.
  *   OUT=build-pvr/run_strm WALL=150 TMO=200 tools/run_flycast.sh build-pvr/pvrtest_strm.elf 900 'PVRSTRM: done'
  *   grep PVRSTRM: build-pvr/run_strm/serial.txt      (PASS) */
@@ -128,14 +129,20 @@ static void frame2(int c) {
     strip(4, 0x80400000, 0, 0, 0, 640, 448, 1000);
     for (int i = 0; i < 8; i++) { strip(4, 0, 1, 0, i * 56, 200, i * 56 + 56, 60000); strip(4, 0, 1, 440, i * 56, 640, i * 56 + 56, 60000); }
     fill(TA_TR, 0, 1);
-    if (c == 8) {
+    if (c >= 8) {
         ad1(TEST_1, (1ull << 16) | (1ull << 17)); flush();
         giftag(2, 6, 2, 0x51);
         qw(0, 0x40ull | (0x80ull << 32)); qw(2048ull * 16 | (2048ull * 16 << 32), 0);
         qw(0, 0x40ull | (0x80ull << 32)); qw((2048ull + 640) * 16 | ((2048ull + 448) * 16 << 32), 0); flush();
         ad1(TEST_1, (1ull << 16) | (2ull << 17)); flush();
         strip(4, 0x40404040, 1, 0, 0, 16, 16, 100);
-        fill(TA_TR, 0, 1);
+        if (c == 8) fill(TA_TR, 0, 1);
+        else {
+            screen_on(0); ad1(TEX0_1, (10 * 32ull) | (10ull << 14) | (10ull << 26) | (9ull << 30));
+            giftag(4, 4 | (1 << 4) | (1 << 8), 2, 0x51);
+            for (int i = 0; i < 4; i++) { qw(0x80, 0x80ull << 32); qw((uint64_t)(2048 + (i >> 1) * 64) * 16 | ((uint64_t)(2048 + (i & 1) * 64) * 16 << 32), 1000); }
+            flush(); screen_on(1);
+        }
         strip(4, 0x80008000, 1, 0, 100, 640, 300, 50000);
     } else {
         if (c == 7) fill(TA_OP, TA_NCHUNKS, 0);
@@ -153,7 +160,7 @@ int main(int argc, char **argv) {
     gspriv[0x80 >> 3] = (2559ull << 32) | (447ull << 44) | (3ull << 23);
     dc_gs_pvr_priv_write(0x12000080, gspriv);
     int bad = 0;
-    for (int c = 0; c < 9; c++) {
+    for (int c = 0; c < 10; c++) {
         const uint32_t g0 = ta_guard_n;
         band = c == 2 ? 1 : c < 3 ? 5 : 8; nlast = c < 3 ? 45 : c == 3 ? 69 : 40; nv = c == 4 || c == 5 ? 480 : 100; cover = c == 5;
         for (int i = 0; i < 12; i++) { if (c < 6) frame(c == 1); else frame2(c); vid_waitvbl(); }

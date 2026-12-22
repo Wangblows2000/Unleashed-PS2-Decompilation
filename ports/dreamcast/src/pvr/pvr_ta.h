@@ -167,6 +167,7 @@ void ta_close(void);
 /* Depth-only TR entries (clip, header, strips) of the scene last rendered into this capture: *e, returns the count
  * (ta_pass.h "depth kept over a mid-frame flush"). */
 uint32_t ta_zkeep(pvr_ptr_t capture, const uint32_t **e);
+void ta_zdrop(pvr_ptr_t capture);   /* forget them: a scene that draws this capture anew was made */
 /* Return every pool chunk of list l (all its entries are sent or dead) and empty the list. */
 void ta_release(int l);
 /* End of frame: reset the pool, roll stats. */

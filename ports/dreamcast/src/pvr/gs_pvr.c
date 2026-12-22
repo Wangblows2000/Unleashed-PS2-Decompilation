@@ -1921,6 +1921,9 @@ static int seg_ensure(int ti, int clear) {
             }
         }
         else if (T->flat && !clear) emit_flat(si, T->flat_col);
+        /* what the kept masks hid in dst is drawn anew, whenever this scene is sent (sealed, it waits for the batch's end;
+         * a scene that goes on has its own already, copied above) */
+        ta_zdrop(*tgt_bufp(T, scn[si].dst));
     }
     return 1;
 }

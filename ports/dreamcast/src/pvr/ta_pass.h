@@ -127,6 +127,7 @@ static inline void zk_open(pvr_ptr_t rtt) {  /* a scene into rtt was accepted: w
     zk_cur = rtt;
     if (rtt && rtt == zk_key) zk_n = 0;     /* (its masks are in this scene's TR list, or gone: a clear) */
 }
+void ta_zdrop(pvr_ptr_t capture) { if (capture && capture == zk_key) zk_n = 0; }   /* a scene that will be rendered into it exists */
 uint32_t ta_zkeep(pvr_ptr_t capture, const uint32_t **e) { *e = zk_e[0]; return zk_key == capture ? zk_n : 0; }
 static void tz_pass(int l, const ta_seg_t *seg, int nseg, int keep_open) {
     const int track = l == TA_PT || (tz_done & ((1u << l) - 1)) != (1u << l) - 1;   /* depth only, no change */
