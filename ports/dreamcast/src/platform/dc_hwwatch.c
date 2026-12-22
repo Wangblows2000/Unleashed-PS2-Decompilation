@@ -394,11 +394,11 @@ void dc_hw_fatal(const char *why, uint32_t addr) {
 }
 
 /* Test hook, values 2..5 (tests/input/game/fatal_*.pad): really stop the way a fatal error would, to see the FATAL screen.
- * 2 write to an unmapped address (dc_fault_hook), 3 port trap (null virtual slot), 4 illegal instruction with our handler
+ * 2 illegal instruction (dc_fault_hook), 3 port trap (null virtual slot), 4 the same with our handler
  * for it removed (EXC_UNHANDLED_EXC path), 5 abort. Flycast does not raise address errors and stops at a slot illegal. */
 static void fatal_test(uint32_t k) {
     extern void dc_mw_null_slot(const void *, const void *, int, const char *) __attribute__((weak));
-    if (k == 2) *(volatile uint32_t *)0x50000000u = 0;
+    if (k == 2) __asm__ volatile(".word 0xfffd\n\tnop" : : : "memory");
     if (k == 3 && dc_mw_null_slot) dc_mw_null_slot(0, 0, 0, "test");
     if (k == 4) { irq_set_handler(EXC_ILLEGAL_INSTR, NULL, NULL); __asm__ volatile(".word 0xfffd\n\tnop" : : : "memory"); }
     if (k == 5) arch_abort();
