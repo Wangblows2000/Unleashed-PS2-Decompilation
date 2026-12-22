@@ -1997,7 +1997,7 @@ Two mesh families go from the disc's records to TA vertex entries in one step: n
   | | kernels + conversion | native | loop alone |
   |---|---|---|---|
   | 6acba9e3 | 373 | 162 | 34 |
-  | c7a466da, back faces on or off | not measured | 149 | 33 |
+  | c7a466da, back faces on or off (a vertex transformed; on: all entries are sent, 1.6 x the kernels') | 563 | 149 | 33 |
   | 51e3322a / 3c86d23c | 873 | 214, back faces on 221 | 52 + 34 + 28 |
 - Checks: nm1_check.py (every model, both record forms), nntest.sh (old path on the undone records), stripbench.sh SBCMP.
 
