@@ -1,0 +1,17 @@
+# Flycast regression check of a BENCH=1 disc (the disc drives itself; harness input is ignored):
+#   make BENCH=1 BENCH_STAGES=0x06,0x3C gdi ; run_script.py tests/input/bench/bench_check.pad build/gdi/disc.gdi
+set timeout 7200
+expect_absent /^FAULT:/
+expect_absent /^GAME: MISSING/
+expect_absent "UNLEASHED-DC: exit -> halted"
+wait_serial "BENCH: MYKd" 7200
+wait_serial /BENCH[|] MYKd/ 7200
+wait 900
+png bench_stage2
+poke &dc_hw_report_test 1
+wait 90
+png bench_hang
+wait_serial /BENCH[|] DONE/ 7200
+wait 600
+png bench_table
+end
