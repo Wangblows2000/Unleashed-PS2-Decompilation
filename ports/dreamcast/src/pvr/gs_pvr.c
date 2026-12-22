@@ -569,8 +569,22 @@ static void park_del(int j) {   /* the last entry takes index j (in its chain to
         park[j] = park[npark]; park_k[j] = park_k[npark];
     }
 }
-static void park_free(int j) {
+/* Upload census (dev builds, line "GS-PVR UPL"): why a native-leaf texture upload had to load its data into VRAM. A parked
+ * copy given back leaves its key and the reason here (direct mapped); the load that wanted it reads them. */
+enum { PF_FULL = 0, PF_AGE, PF_VRAM, PF_N };   /* park_free: table full, not re-uploaded for PARK_TICKS, VRAM needed */
+#ifndef DC_NOSTATS
+#define PL_N 128u
+static struct { uint32_t k; uint8_t why; } pl[PL_N];
+static struct { uint32_t drop[PF_N], load[PF_N + 1], load_b[PF_N + 1], ld_us, swap, same, clut, npk, cswap, ccopy, ccopy_b, mark, skup, dsp, dsp_n, dsp_max, dsp_old; uint32_t pkb; } uc;   /* load[PF_N]: first use (or key gone from pl) */
+static inline unsigned pl_slot(uint32_t k) { return (k ^ k >> 9 ^ k >> 18) & (PL_N - 1); }
+#endif
+static void park_free(int j, int why) {
     park_t *e = &park[j];
+#ifndef DC_NOSTATS
+    uc.drop[why]++; pl[pl_slot(park_k[j])].k = park_k[j]; pl[pl_slot(park_k[j])].why = (uint8_t)(why + 1);
+#else
+    (void)why;
+#endif
     for (uint16_t k = e->vg; k; ) { view_t *v = &views[k - 1]; k = v->unext; ghost_kill(v); }
     vfree(e->p, e->bytes, e->stamp); vram_tex -= e->bytes;
     gs_pvr_tex_stats.inl_park -= e->bytes; gs_pvr_tex_stats.inl_drop++;
@@ -594,7 +608,7 @@ static void ghost_drop_one(void) {   /* view_palloc: every place taken, at least
 }
 static void park_put(const upl_t *U, uint32_t stamp, uint16_t vg) {
     const pvtx_rec_t *R = &U->r0[U->vk];
-    if (npark == PARK_MAX) park_free(park_oldest());
+    if (npark == PARK_MAX) park_free(park_oldest(), PF_FULL);
     park_k[npark] = R->hlo ^ U->vfp;
     { uint8_t *h = &park_hd[PARK_H(park_k[npark])]; park_nx[npark] = *h; *h = (uint8_t)(npark + 1); }
     park_t *e = &park[npark++];
@@ -602,6 +616,10 @@ static void park_put(const upl_t *U, uint32_t stamp, uint16_t vg) {
     e->hhi = R->hhi; e->hlo = R->hlo; e->usize = R->usize; e->word = rec_word(R); e->fmt = R->fmt; e->size = R->size;
     e->aux = R->aux; e->fp = U->vfp; e->vg = vg;
     gs_pvr_tex_stats.inl_park += e->bytes;
+#ifndef DC_NOSTATS
+    if ((uint32_t)npark > uc.npk) uc.npk = (uint32_t)npark;
+    if (gs_pvr_tex_stats.inl_park > uc.pkb) uc.pkb = (uint32_t)gs_pvr_tex_stats.inl_park;
+#endif
 }
 static int park_take(const pvtx_rec_t *R, uint32_t fp) {   /* index of the parked copy of record R, -1 if none */
     const uint32_t k = R->hlo ^ fp;
@@ -617,7 +635,7 @@ static int park_take(const pvtx_rec_t *R, uint32_t fp) {   /* index of the parke
 }
 static void park_age(void) {   /* once per flip */
     park_tick++;
-    for (int j = 0; j < npark; ) if (park_tick - park[j].tick >= PARK_TICKS) park_free(j); else j++;
+    for (int j = 0; j < npark; ) if (park_tick - park[j].tick >= PARK_TICKS) park_free(j, PF_AGE); else j++;
 }
 
 static void upl_release(int i) {
@@ -665,7 +683,7 @@ static void upl_release(int i) {
 static uint32_t tex_evict(uint32_t need) {
     uint32_t r = retired(), got = 0;
     zq_reap();
-    while (got < need && npark) { int j = park_oldest(); got += park[j].bytes; park_free(j); }   /* unused by any draw */
+    while (got < need && npark) { int j = park_oldest(); got += park[j].bytes; park_free(j, PF_VRAM); }   /* unused by any draw */
     while (got < need) {
         view_t *best = NULL;
         for (int k = 0; k < npv; k++) {
@@ -1064,6 +1082,9 @@ static void inl_attach(upl_t *U, const pvn_blk_t *B, const uint8_t *ba, uint32_t
             const unsigned h = cfm_slot(i + k);   /* fingerprint known (cfm): a kept copy of this record, no copy */
             uint32_t *c = cfm[h].ba == (uintptr_t)ictx.ba && cfm[h].check == ictx.check && cfm[h].idx == i + k
                           ? cdat_take(R->fmt, R->hhi, R->hlo, cfm[h].fp) : NULL;
+#ifndef DC_NOSTATS
+            if (c) uc.cswap++; else { uc.ccopy++; uc.ccopy_b += R->fmt * 4u; }
+#endif
             if (c) { U->cdat = c; U->cn = (uint16_t)(R->fmt | k << 12); U->cfp = cfm[h].fp; }
             else if ((U->cdat = cdat_get(R->fmt))) { U->cn = (uint16_t)(R->fmt | k << 12); lrdw(U->cdat, d, R->fmt * 4); U->cfp = clut_fpm(d, R->fmt * 4, i + k, U->cdat); }
             else TS.inl_fail++;
@@ -1071,6 +1092,9 @@ static void inl_attach(upl_t *U, const pvn_blk_t *B, const uint8_t *ba, uint32_t
             uint32_t fp = rec_fpm(R, d, i + k);
             int j = park_take(R, fp);
             U->vk = (uint8_t)k; U->vfp = fp;
+#ifndef DC_NOSTATS
+            uc.swap += j >= 0;
+#endif
             if (j >= 0) {               /* same record released by a GS overwrite: its VRAM still holds the data */
                 const park_t *e = &park[j];
                 U->vram = e->p; U->vbytes = e->bytes; U->vtoff = e->toff; U->vstamp = e->stamp;
@@ -1083,8 +1107,19 @@ static void inl_attach(upl_t *U, const pvn_blk_t *B, const uint8_t *ba, uint32_t
                     ul_link(v);
                 }
                 park_del(j);
-            } else if (rec_vram(R, d, 1, &U->vram, &U->vbytes, &U->vtoff) == 0) TS.inl_vram += U->vbytes;
-            else TS.inl_fail++;
+            } else {
+#ifndef DC_NOSTATS
+                const uint32_t pk = R->hlo ^ fp;
+                const unsigned ps = pl_slot(pk), why = pl[ps].k == pk && pl[ps].why ? pl[ps].why - 1u : (unsigned)PF_N;
+                const uint64_t tl = DC_STAT_NS();
+                uc.load[why]++; uc.load_b[why] += R->size;
+#endif
+                if (rec_vram(R, d, 1, &U->vram, &U->vbytes, &U->vtoff) == 0) TS.inl_vram += U->vbytes;
+                else TS.inl_fail++;
+#ifndef DC_NOSTATS
+                uc.ld_us += (uint32_t)((DC_STAT_NS() - tl) / 1000);
+#endif
+            }
         }
     }
     const int x = rc ? rc_idx(rc) : -1;
@@ -1272,6 +1307,9 @@ static void xfer_feed(const void *p, uint32_t n) {
             const upl_t *O = &upl[xfer.u];
             if (id && (fast > 0 ? inl_same_recs(O, ba, i, O->nr) : inl_same(O, B, ba, i, j))) {   /* identical re-upload: nothing changes (counted as a park reuse) */
                 TS.inl++; TS.inl_bytes += O->bytes;
+#ifndef DC_NOSTATS
+                if (O->vram) uc.same++; else uc.clut++;
+#endif
                 if (O->vram) { TS.inl_reuse++; TS.inl_reuse_bytes += O->vbytes; }
                 xfer.u = -1; xfer.same = 0;
                 done = 1;
@@ -2128,6 +2166,9 @@ static void build_full(void) {
                 }
             }
             T->dsamp |= 1u << si;
+#ifndef DC_NOSTATS
+            if (T->screen && TT->screen && TT != T && TT->open < 0 && !TT->nscenes) uc.dsp_old++;   /* present copy of a picture drawn in an earlier frame */
+#endif
             if (TT->open >= 0) scene_seal(TT->open, 0);
             if (TT->latest < 0 && TT->flat) { seg_ensure(si, 0); seg_close(); if (TT->open >= 0) scene_seal(TT->open, 0); }   /* flat: capture it */
             if (strm >= 0 && T->open == strm)   /* the streamed scene samples content not rendered yet: end it first */
@@ -3550,6 +3591,13 @@ void dc_gs_pvr_report(void) {
            S.pt_op, S.pt_keep, S.pt_lock, S.t4baked, S.dispfb_w, S.dispfb_chg, S.dispfb_tick, S.flip_empty, S.fskip, S.l2l,
            U_(upl_live), U_(upl_peak), U_(upl_hi_peak), U_(UPL_MAX), U_(view_live), U_(view_peak), U_(nviews), U_(VIEW_MAX),
            U_(rc_live), U_(rc_peak), U_(RC_MAX), U_(rc_ovf), U_(us_repl), U_(fpm_hit));
+    printf("GS-PVR UPL: texture uploads kept in place %u, swapped with a parked copy %u, loaded %u = first %u (%u B) + dropped: table full %u (%u B) "
+           "age %u (%u B) vram %u (%u B), %u us | CLUT kept %u, swapped with a kept copy %u, copied %u (%u B) | parked copies given back: full %u age %u vram %u, peak %u of %u (%u B) | %u of the uploads in skipped frames | display scenes %u, mean %u max %u TA entries, copies of an earlier frame's picture %u\n",
+           U_(uc.same), U_(uc.swap), U_(uc.load[0] + uc.load[1] + uc.load[2] + uc.load[3]), U_(uc.load[PF_N]), U_(uc.load_b[PF_N]),
+           U_(uc.load[PF_FULL]), U_(uc.load_b[PF_FULL]), U_(uc.load[PF_AGE]), U_(uc.load_b[PF_AGE]), U_(uc.load[PF_VRAM]), U_(uc.load_b[PF_VRAM]),
+           U_(uc.ld_us), U_(uc.clut), U_(uc.cswap), U_(uc.ccopy), U_(uc.ccopy_b), U_(uc.drop[PF_FULL]), U_(uc.drop[PF_AGE]), U_(uc.drop[PF_VRAM]), U_(uc.npk), U_(PARK_MAX), U_(uc.pkb), U_(uc.skup), U_(uc.dsp),
+           U_(uc.dsp ? uc.dsp_n / uc.dsp : 0), U_(uc.dsp_max), U_(uc.dsp_old));
+    uc.npk = uc.pkb = uc.dsp = uc.dsp_n = uc.dsp_max = 0;   /* peaks per report window */
     if (dc_pvrmem_report) dc_pvrmem_report();   /* VRAM allocator: use, holes, window peaks, refusals */
     dc_gfx_report();
 #ifdef GS_PVR_VUSTATS
@@ -3811,13 +3859,19 @@ static void skip_flip(void) {
     seg_close();
     int keep = -1;
     if (strm >= 0) { keep = scn[strm].tgt; scene_seal(strm, 0); }
-    for (int si = 0; si < nscn; si++) scn[si].drop = 1;
+    for (int si = 0; si < nscn; si++) {
+        if (!scn[si].drop && !scn[si].sent) { if (scn[si].bg_kind == 1) S.bgcopy--; else if (scn[si].bg_kind == 2) S.flat_bg--; }   /* counters: backgrounds rendered */
+        scn[si].drop = 1;
+    }
     for (int i = 0; i < TGT_MAX; i++) {
         if (i == keep) { tk[i].latest = tg[i].latest; tk[i].flat = tg[i].flat; tk[i].flat_col = tg[i].flat_col; continue; }
         tg[i].latest = tk[i].latest; tg[i].flat = tk[i].flat; tg[i].flat_col = tk[i].flat_col;
         if (tg[i].latest >= 0 && !*tgt_bufp(&tg[i], tg[i].latest)) tg[i].latest = tk[i].latest = -1;   /* buffer gone */
     }
     gs_pvr_stats.scenes = 0; S.frame_scenes = 0; S.fskip++;
+#ifndef DC_NOSTATS
+    uc.skup += S.uploads - uc.mark; uc.mark = S.uploads;
+#endif
     ta_frame_end();
     batch_reset();
     for (int i = 0; i < TGT_MAX; i++) { tg[i].nscenes = 0; tg[i].sampled = 0; }
@@ -3840,6 +3894,9 @@ void dc_gs_pvr_flip(void) {
     const int fskip = dc_fskip_flip ? dc_fskip_flip(frame_prims || nscn) : 0;   /* frame skip (dc_gfx_policy.c; weak: backend-only harnesses) */
     if (!frame_prims && !nscn) { S.flip_empty++; return; }
     if (fskip) { skip_flip(); return; }   /* skipped game frame: nothing rendered, presented or aged */
+#ifndef DC_NOSTATS
+    uc.mark = S.uploads;
+#endif
     park_age();   /* per presented frame: the game writes DISPFB more than once per frame (DISPFB2 + DISPFB1); an empty
                    * write must not age parked textures, or a texture released in frame N is freed before its
                    * re-upload in frame N+1 */
@@ -3854,6 +3911,9 @@ void dc_gs_pvr_flip(void) {
         tgt_t *D = &tg[disp];
         if (D->open >= 0 && D->open == strm) { scene_seal(strm, 0); S.present++; }   /* streamed: rendered into its capture */
         if (D->open < 0 && (D->latest >= 0 || D->flat)) { seg_ensure(disp, 0); seg_close(); }   /* content only in the capture / flat */
+#ifndef DC_NOSTATS
+        if (D->open >= 0) { const uint32_t n = scn_entries(D->open); uc.dsp++; uc.dsp_n += n; if (n > uc.dsp_max) uc.dsp_max = n; }
+#endif
         if (D->open >= 0) scene_seal(D->open, 1);
     }
     gs_pvr_stats.entries[0] = ta_cnt[0]; gs_pvr_stats.entries[1] = ta_cnt[1]; gs_pvr_stats.entries[2] = ta_cnt[2];
