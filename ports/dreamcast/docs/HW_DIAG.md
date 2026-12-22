@@ -66,10 +66,20 @@ each), then shows the table and stops. Photograph it. About 20 minutes if loads 
 
 | column | meaning |
 |---|---|
-| load s | stage request to in-stage |
-| avg p90 wst | ms per game update over the 30 s run, frame skip off |
-| P D A C | ms per second waiting, as on the perf line |
+| marks (after the name) | `c`: the countdown did not reach 150 game updates in 180 s, so the run was measured inside it. `!`: the run left normal play during the 30 s (died, reached the goal, restarted): its numbers include time outside play |
+| load s | stage request to in-stage, seconds |
+| avg | ms per game update: wall time from the first to the last update end in the 30 s run over the updates between (the update already running at the start is skipped) |
+| p90 | 9 of 10 completed updates were at most this (10 ms steps above 1000; 9990 = that or more) |
+| wst | the longest update, including the one still running when the 30 s ended |
+| P D A C | ms per second waiting, as on the perf line (capped at 999 = the whole second) |
 | skip | frame skip the measured updates really ran with: must read `off` (every update drawn); `auto` / N / `mix` = numbers not comparable |
+
+`no update` in place of avg / p90: no update completed in the run; wst is how long it had been open. `NOLOAD`: not in the
+stage 5 minutes after the request. Serial has, per stage, the countdown (updates, seconds) and the run (updates, ms), and
+the mode / state when `!` was set.
+
+Older bench discs (before this layout): a 1000 in avg / p90 / wst means "at least 1000 ms" (each update was clamped), and
+their countdown gave up after 30 s (slower than 200 ms per update: measured inside the countdown, not marked).
 
 Stage names: area + d (day) / n (night). A hang or FAULT mid-sweep shows the finished rows above the HANG / FATAL screen: photograph
 it; a reboot starts again from the first stage.

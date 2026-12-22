@@ -1,8 +1,8 @@
 /* dc_bench: BENCH=1 (dev instrument, make dist forces it off): on-console autoplay benchmark. One boot, one photo.
  * Replays tests/input/game/common/boot_to_title.pad natively (table from tools/bench/gen_bench.py), then for act 1 of
  * every area does the stage pokes of tests/stage/stage_pad.py with frame skip off, waits for the stage (MActionSonic
- * state >= 8), 150 game updates of countdown, then 30 s of tests/input/bench/play.pad, and records load time, ms per
- * game update (avg / p90 / worst) and the perf line's wait classes in ms per second. The table is drawn when the sweep
+ * state >= 8), 150 game updates of countdown (at most 180 s), then 30 s of tests/input/bench/play.pad, and records load
+ * time, ms per game update (avg / p90 / worst, dc_bench_stat.h) and the perf line's wait classes in ms per second. The table is drawn when the sweep
  * ends, and also on top of the HANG report and the FATAL screen (dc_hwwatch.c reads dc_bench_row). Runs in the pad thread, once per vblank;
  * all durations are wall clock. */
 #include <kos.h>
@@ -12,6 +12,7 @@
 #include <string.h>
 #include "dc_disc.h"
 #include "dc_hwwatch.h"
+#include "dc_bench_stat.h"
 
 typedef struct { uint32_t addr, off; uint8_t deref, op; uint32_t v; } bcond_t;
 enum { BS_WAIT, BS_PAD, BS_COND, BS_PRESS };
@@ -26,24 +27,24 @@ typedef struct { const char *name; uint8_t id, area; uint16_t no; uint8_t night,
 #define MODEREQ_W 0x0087F874u
 #define MS_PTR    0x00872CACu       /* MActionSonic*; +0x1C state */
 #define COUNTDOWN_UPD 150
+#define COUNT_MS  180000u           /* countdown cap (150 updates at 1.2 s each); a row that hits it is marked 'c' */
 #define RUN_MS    30000u
 #define LOAD_MS   300000u
-#define HIST      1024              /* 1 ms bins (dc_fskip_flip clamps an update to 1 s) */
 
 extern int dc_fskip_mode;
 
-static uint16_t hist[HIST];
-static volatile uint32_t h_n, h_us, h_max;
+static bstat_t upd;
 static volatile int measuring;
 static volatile int fs_seen;                        /* dc_fskip_mode the measured updates ran with (99: it changed) */
-void dc_bench_upd(uint32_t us) {                    /* game thread (dc_perf_update) */
-    if (!measuring) return;
-    uint32_t ms = us / 1000;
-    hist[ms < HIST ? ms : HIST - 1]++;
-    int m = dc_fskip_mode;                          /* dc_fskip_flip picks the next frame's skip from it right after this */
-    if (!h_n) fs_seen = m; else if (fs_seen != m) fs_seen = 99;
-    h_n++; h_us += us;
-    if (us > h_max) h_max = us;
+void dc_bench_upd(uint32_t us) {                    /* game thread (dc_perf_update), at the end of an update */
+    (void)us;                                       /* clamped to 1 s: timed here instead */
+    int o = irq_disable();                          /* the pad thread closes the window */
+    if (measuring) {
+        int m = dc_fskip_mode;                      /* dc_fskip_flip picks the next frame's skip from it right after this */
+        if (!upd.first) fs_seen = m; else if (fs_seen != m) fs_seen = 99;
+        bs_flip(&upd, timer_us_gettime64());
+    }
+    irq_restore(o);
 }
 
 /* ---------------- table ---------------- */
@@ -119,11 +120,6 @@ static void poke_stage(const bstage_t *s) {
     for (int i = 0; i < NELEM(w); i++) *(volatile uint32_t *)(uintptr_t)w[i][0] = w[i][1];
     irq_restore(o);
 }
-static uint32_t p90(void) {
-    uint32_t want = h_n - h_n / 10, c = 0;
-    for (int i = 0; i < HIST; i++) if ((c += hist[i]) >= want) return (uint32_t)i;
-    return HIST;
-}
 static const char *fs_name(void) {
     static char b[8];
     if (fs_seen == 0) return "off";
@@ -133,6 +129,7 @@ static const char *fs_name(void) {
     return b;
 }
 enum { ST_BOOT, ST_POKE, ST_CLEAR, ST_LOAD, ST_COUNT, ST_RUN, ST_DONE };
+static uint32_t upto(uint32_t v, uint32_t max) { return v < max ? v : max; }
 static void add_row(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
 static void add_row(const char *fmt, ...) {
     va_list ap; va_start(ap, fmt);
@@ -145,12 +142,14 @@ void dc_bench_tick(void) {
     static int st = ST_BOOT, k;
     static run_t run;
     static uint32_t t_stage, t_state, load_ms, u0, p0[DCP_N], t_start;
-    static uint64_t busy0;
+    static uint64_t busy0, win_us;
+    static char m_count, m_play;                    /* row marks: countdown cap hit, left normal play in the window */
     if (st == ST_DONE) return;
     uint32_t now = (uint32_t)timer_ms_gettime64();
     if (!rows[0][0]) {
         t_start = now;
-        snprintf(rows[0], sizeof rows[0], "BENCH load s   avg p90  wst    P    D    A    C skip");
+        snprintf(rows[0], sizeof rows[0], "%-6s%6s%6s%5s%6s%4s%4s%4s%4s%5s",   /* the columns of the rows below */
+                 "BENCH", "load s", "avg", "p90", "wst", "P", "D", "A", "C", "skip");
         printf("BENCH| %s\n", rows[0]);
     }
     const bstage_t *s = &bench_stages[k];
@@ -180,37 +179,58 @@ void dc_bench_tick(void) {
             p_ly = -128;
             st = ST_COUNT;
         } else if (now - t_stage > LOAD_MS) {
-            add_row("%-5s NOLOAD mode %lu state %d", s->name, (unsigned long)rd(MODE_W), ms_state());
+            add_row("%-4s   NOLOAD mode %lu state %d", s->name, (unsigned long)rd(MODE_W), ms_state());
             goto next;
         }
         return;
-    case ST_COUNT:
+    case ST_COUNT: {
         dc_fskip_mode = 0;
-        if (rd(UPDATES_W) - u0 < COUNTDOWN_UPD && now - t_state < 30000u) return;
-        memset(hist, 0, sizeof hist); h_n = h_us = h_max = 0;
+        uint32_t cu = rd(UPDATES_W) - u0, cms = now - t_state;
+        if (cu < COUNTDOWN_UPD && cms < COUNT_MS) return;
+        m_count = cu < COUNTDOWN_UPD ? 'c' : ' ';
+        m_play = ' ';
+        printf("BENCH: %s countdown %lu updates in %lu.%lu s%s\n", s->name, (unsigned long)cu, (unsigned long)(cms / 1000),
+               (unsigned long)(cms / 100 % 10), m_count == 'c' ? " (cap)" : "");
         for (int i = 0; i < DCP_N; i++) p0[i] = dc_perf_us[i];
         busy0 = dc_disc_stats.busy_us;
+        int o = irq_disable();
+        bs_reset(&upd);
+        fs_seen = 0;
+        win_us = timer_us_gettime64();
         measuring = 1;
+        irq_restore(o);
         memset(&run, 0, sizeof run);
         t_state = now;
         st = ST_RUN;
-        return;
+        return; }
     case ST_RUN: {
         dc_fskip_mode = 0;
         uint32_t el = now - t_state;
+        /* died, goal, restart: the action mode leaves play (state 8) or the game leaves the mode */
+        if (m_play == ' ' && (rd(MODE_W) != 4 || ms_state() != 8)) {
+            m_play = '!';
+            printf("BENCH: %s left play %lu s into the run: mode %lu state %d\n", s->name, (unsigned long)(el / 1000),
+                   (unsigned long)rd(MODE_W), ms_state());
+        }
         if (el < RUN_MS) {
             if (run_steps(&run, bench_play, NELEM(bench_play), now)) memset(&run, 0, sizeof run);
             return;
         }
+        int o = irq_disable();
         measuring = 0;
-        uint32_t P = (dc_perf_us[DCP_PVR] - p0[DCP_PVR]) / el, A = (dc_perf_us[DCP_AICA] - p0[DCP_AICA]) / el,
-                 C = (dc_perf_us[DCP_COLD] - p0[DCP_COLD]) / el, D = (uint32_t)(dc_disc_stats.busy_us - busy0) / el,
-                 n = h_n, l10 = load_ms / 100;
-        if (n) add_row("%-5s %4lu.%lu %5lu %3lu %4lu %4lu %4lu %4lu %4lu %4s", s->name, (unsigned long)(l10 / 10),
-                       (unsigned long)(l10 % 10), (unsigned long)(h_us / n / 1000), (unsigned long)p90(),
-                       (unsigned long)(h_max / 1000), (unsigned long)P, (unsigned long)D, (unsigned long)A, (unsigned long)C, fs_name());
-        else add_row("%-5s %4lu.%lu  no game update %4lu %4lu %4lu %4lu", s->name, (unsigned long)(l10 / 10),
-                     (unsigned long)(l10 % 10), (unsigned long)P, (unsigned long)D, (unsigned long)A, (unsigned long)C);
+        uint64_t end_us = timer_us_gettime64();
+        irq_restore(o);
+        uint32_t P = upto((dc_perf_us[DCP_PVR] - p0[DCP_PVR]) / el, 999), A = upto((dc_perf_us[DCP_AICA] - p0[DCP_AICA]) / el, 999),
+                 C = upto((dc_perf_us[DCP_COLD] - p0[DCP_COLD]) / el, 999),
+                 D = upto((uint32_t)(dc_disc_stats.busy_us - busy0) / el, 999),
+                 n = upd.n, l10 = load_ms / 100, wst = upto(bs_worst_ms(&upd, win_us, end_us), 99999);
+        printf("BENCH: %s run %lu updates in %lu ms\n", s->name, (unsigned long)n, (unsigned long)((upd.last - upd.first) / 1000));
+        if (n) add_row("%-4s%c%c%4lu.%lu%6lu%5lu%6lu%4lu%4lu%4lu%4lu%5s", s->name, m_count, m_play, (unsigned long)(l10 / 10),
+                       (unsigned long)(l10 % 10), (unsigned long)upto(bs_avg_ms(&upd), 99999), (unsigned long)bs_p90_ms(&upd),
+                       (unsigned long)wst, (unsigned long)P, (unsigned long)D, (unsigned long)A, (unsigned long)C, fs_name());
+        else add_row("%-4s%c%c%4lu.%lu  no update  %6lu%4lu%4lu%4lu%4lu", s->name, m_count, m_play, (unsigned long)(l10 / 10),
+                     (unsigned long)(l10 % 10), (unsigned long)wst, (unsigned long)P, (unsigned long)D, (unsigned long)A,
+                     (unsigned long)C);
         goto next; }
     }
     return;
@@ -221,7 +241,8 @@ next:
     if (++k < NSTAGE) { st = ST_POKE; return; }
     st = ST_DONE;
     k = 0;
-    snprintf(note, sizeof note, "DONE %d stages, %lu s. ms/update; PDAC ms/s", NSTAGE, (unsigned long)((now - t_start) / 1000));
+    snprintf(note, sizeof note, "DONE %d st, %lu s. c=in countdown !=left play", NSTAGE,
+             (unsigned long)((now - t_start) / 1000));
     printf("BENCH| %s\n", note);
     dc_bench_final = 1;                             /* the watcher thread takes the screen */
 }

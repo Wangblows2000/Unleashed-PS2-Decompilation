@@ -520,11 +520,15 @@ th-meshcull:
 	sh tests/asm_c/test_meshcull.sh
 th-lzp:
 	sh tests/mem/lzp/host.sh $(wildcard build/COLD.plain)
+# BENCH=1 disc: ms per update averaging (src/platform/dc_bench_stat.h) on made-up update times
+th-bench:
+	mkdir -p build && cc -O1 -Wall -Isrc/platform tests/bench/stat_host.c -o build/bench_stat && build/bench_stat
+test-host: th-bench
 # easy builder (easybuild/): plans vs the Makefile targets, package.sh contents (no game data / build output / MW compiler)
 th-easybuild:
 	python3 tests/easybuild/test_easybuild.py
 test-host: th-easybuild
-.PHONY: test-host test_mmi th-vu1rt th-vif1 th-mem th-vmu th-gdrom th-movie th-rules th-eesched th-gamefast th-lzp th-meshcull th-easybuild th-csd-node th-ps2mem
+.PHONY: test-host test_mmi th-vu1rt th-vif1 th-mem th-vmu th-gdrom th-movie th-rules th-eesched th-gamefast th-lzp th-meshcull th-easybuild th-csd-node th-ps2mem th-bench
 
 # ---------------- reproducible GDI pipeline (all translation/conversion at build time) ----------------
 # make gdi   : extract -> convert assets -> translate+compile+link game code -> pack disc -> GDI -> validate
