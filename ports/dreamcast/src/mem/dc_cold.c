@@ -136,7 +136,10 @@ static uint32_t warm_pg, warm_n, vu_pg, vu_n;   /* .cold pages of the warm tier 
 static uint32_t l2_due(uint32_t pg) {        /* page-ins until pg's expected next page-in; ~0 = unknown or overdue (a head or warm page
                                               * or a file page dropped since this load: late, but before any other page nothing is known about) */
     uint32_t per = l2_per[pg], age = (uint16_t)(l2_fc - l2_last[pg]);   /* 16 bits: ~30 min of page-ins at night rates */
-    if (!per || per == 0xFFFFu || age > per + per / 2 + 8) return pg - warm_pg < warm_n || pg - vu_pg < vu_n || pg < L2_HEAD || (pg >= FK_BASE && fk_gen[pg - FK_BASE] == fk_now) ? 0x7FFFu : ~0u;
+    if (!per || per == 0xFFFFu || age > per + per / 2 + 8) {
+        if (pg >= FK_BASE && fk_gen[pg - FK_BASE] == fk_now) return 0x7FFEu;   /* its return is 2-3 drive commands, a code page's one */
+        return pg - warm_pg < warm_n || pg - vu_pg < vu_n || pg < L2_HEAD ? 0x7FFFu : ~0u;
+    }
     return per > age ? per - age : 0;
 }
 /* Stage play page-ins per page, every source (pinning copies, L2 head and victim hits, disc), since "cold: play start":
@@ -336,7 +339,7 @@ static int l2_file(uint32_t pg, const void *src) {
             uint32_t d = l2_due(l2_page[i]);
             if (s == ~0u || d > far || (d == far && l2_use[i] < l2_use[s])) { far = d; s = i; }
         }
-        uint32_t d = l2_due(pg);                          /* nothing known: it ran a moment ago, so before the pages above */
+        uint32_t d = l2_due(pg);                          /* nothing known: it ran a moment ago, so before those but the file pages */
         if (s != ~0u && l2_page[s] != 0xFFFF && far != ~0u && (d < 0x7FFEu ? d : 0x7FFEu) >= far) { s = ~0u; l2_refused++; }   /* not sooner */
     }
     if (s == ~0u) { irq_restore(old); return 0; }
@@ -848,7 +851,7 @@ static void play_hot(void) {                                  /* the pages with 
     dc_vm_pin_window();
 }
 /* Warm tier ("#tier warm" of src/mem/cold_order.txt): every function outside the head tiers that any profiled run entered
- * during stage play, a talk scene or a hub, placed together (6 pages), so its first uses do not each cost a seek (~170 ms
+ * during stage play, a talk scene or a hub, placed together (9 pages), so its first uses do not each cost a seek (~170 ms
  * on the faulting game thread). Read once per stage load / scene entry on this thread, in disc order: one seek, then
  * consecutive sectors, while the loading screen is up. A page already in a frame or in L2 is skipped; its later evictions
  * go to L2 (l2_due ranks a warm page before every page nothing is known about). For a stage also the gameplay VU1
