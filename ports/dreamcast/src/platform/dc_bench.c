@@ -169,7 +169,11 @@ void dc_bench_tick(void) {
         return;
     case ST_CLEAR:                                  /* the previous stage (or the title) is torn down */
         dc_fskip_mode = 0;
-        if ((rd(MODEREQ_W) == 0 && ms_state() < 8) || now - t_state > 60000u) { st = ST_LOAD; t_state = now; }
+        if (rd(MODEREQ_W) == 0 && ms_state() < 8) { st = ST_LOAD; t_state = now; }
+        else if (now - t_stage > LOAD_MS) {         /* never take the old stage for the new one */
+            add_row("%-4s   NOLOAD old stage, state %d", s->name, ms_state());
+            goto next;
+        }
         return;
     case ST_LOAD:
         dc_fskip_mode = 0;
