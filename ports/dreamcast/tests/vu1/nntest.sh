@@ -24,7 +24,7 @@ gcc $C -DSD_TA tests/vu1/sdcmp.c tests/vu1/vmc.c tests/vu1/ta_stub.c $O $D/n2.o 
 rc=0
 ck() { if out=$("$@" 2>&1); then echo "nntest $c $w: ok, $(echo "$out" | tail -1 | cut -c1-200)"; else echo "nntest $c $w: DIFF"; echo "$out" | tail -6; rc=1; fi; }
 for f in $B/meshes/*.vmc; do c=$(basename $f .vmc)
-  NM1_GROUP=0 python3 tests/vu1/vmc_nm1.py $f $D/one.vmc >/dev/null; python3 tests/vu1/vmc_nm1.py $f $D/st.vmc
+  NM1_GROUP=0 python3 tests/vu1/vmc_nm1.py $f $D/one.vmc --rigid >/dev/null; python3 tests/vu1/vmc_nm1.py $f $D/st.vmc --rigid
   for v in "" -P; do $D/cmp $f $D/a $v >/dev/null 2>&1; $D/cmp $D/one.vmc $D/b $v >/dev/null 2>&1; w="single, GIF $v"; ck $D/cmp -c $D/a $D/b; done
   for v in "" -w -o -r; do $D/cmp_ta $f $D/a $v >/dev/null 2>&1; $D/cmp_ta $D/one.vmc $D/b $v >/dev/null 2>&1; w="single, TA $v"; ck $D/cmp_ta -c $D/a $D/b; done
   $D/cmp_ta $f $D/a -W -T $D/ta >/dev/null 2>&1; $D/cmp_ta $D/st.vmc $D/b -W -T $D/tb > $D/st.txt 2>&1; w="stitched"; ck $D/cmp_ta -t $D/ta $D/tb

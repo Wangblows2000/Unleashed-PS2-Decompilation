@@ -27,8 +27,13 @@ typedef struct {
  * last entry in order: positions (3 words a vertex), V4-8 colours (1) or V3-32 / V3-16 normals (3 / 1.5, rounded up),
  * V2-16 / V2-32 uvs (1 / 2).
  * DC_NM1_TA: instead 5 words a vertex: uv, position (3), colour as PVR ARGB, every byte min(255, 2 x).  z: the smallest GS alpha byte of a colour batch. */
+#define DC_NM1_SKIN  0x40u                  /* fmt: a skinned mesh, below; DC_NM1_BONE1: its vertex list's flags are 0x31, not 0x11 */
+#define DC_NM1_BONE1 0x04u
 typedef struct dc_nnmesh_pk { uint32_t ns; uint16_t q[3], r, rs, z; } dc_nnmesh_pk_t;
-typedef char dc_nm1_sizes[sizeof(dc_nm1_t) == 32 && sizeof(dc_nnmesh_pk_t) == 16 ? 1 : -1];
+/* DC_NM1_SKIN: the header's grid[0] is the set of bones used (bit b), then a word ns per batch, then the vertices: */
+typedef struct dc_nm1_sk { uint16_t b, a; float p[3]; int16_t uv[2], n[3]; uint16_t w; } dc_nm1_sk_t;   /* position = (1 - w / 65535) M[a] p + w / 65535 M[b] p; a, b: 64 x bone (the same:
+                                                                                             * one bone); uv / 2048; n: a unit normal x 32767 */
+typedef char dc_nm1_sizes[sizeof(dc_nm1_sk_t) == 28 && sizeof(dc_nm1_t) == 32 && sizeof(dc_nnmesh_pk_t) == 16 ? 1 : -1];
 
 static inline int dc_nnmesh_is(const uint32_t *w, const uint32_t nwords) {
     return w[0] == DC_NM1_MAGIC && nwords >= 12 && w[1] == nwords;

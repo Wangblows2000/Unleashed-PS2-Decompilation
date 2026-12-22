@@ -22,7 +22,7 @@ tests/vu1/nm1_check.py proves every model: the same strips with the same vertex 
 import math, os, struct
 
 MAGIC = 0x004E4D31                                 # VIF code 0 (NOP) with a non-zero immediate: never in a PS2 packet
-TA = 0x80                                          # src/platform/dc_nnmesh.h DC_NM1_TA
+TA, SKIN, BONE1 = 0x80, 0x40, 4                    # src/platform/dc_nnmesh.h DC_NM1_TA, _SKIN, _BONE1
 VMAX = 26                                          # vertices of a VU1 batch (the kernels' limit)
 B = 0x20                                           # NSIF data base
 COL_USN, UV16, SHAPE_L, N16 = 1, 2, 16, 32         # src/platform/dc_sd.h DC_SD_*
@@ -95,8 +95,52 @@ def records(p, c, t):
         o += [t[4 * i:4 * i + 4], p[12 * i:12 * i + 12], bytes((b, g, r, a))]
     return b''.join(o)
 
-def packet(data):
-    """VIF1 mesh packet -> NM1 packet (bytes), None = not one"""
+def skin(data, bone1):
+    """skinned mesh packet (vertex list flags 0x11: two bones, 0x31: one) -> packet of DC_NM1_SKIN records, None = not one:
+    header (the grid's first word: the bones used, bit by bit), a word per batch (vertices, strip starts), 28 bytes a vertex: u16 byte offsets
+    64 b of bones B and A (the same: one bone), position, s16 uv / 2048, s16 unit normal / 32767, u16 weight of B / 65535"""
+    w = struct.unpack('<%dI' % (len(data) // 4), data); p, st, bones, top = 0, [], 0, 0x200
+    while any(w[p:]):
+        while w[p] == 0: p += 1
+        if w[p] != 0x01000404: return None
+        p += 1
+        if not any(w[p:]): break
+        while w[p] == 0: p += 1
+        n = ((w[p] >> 16 & 0xFF) - 2) // 3
+        if not 3 <= n <= VMAX or w[p] != (0x6C000000 | (2 + 3 * n) << 16 | top) or p + 1 & 3: return None
+        if w[p + 1:p + 5] != (n, 0, 0, n * 208) or w[p + 5:p + 9] != (0x8000 | n,) + TAG1: return None
+        p += 9; r = []
+        for i in range(n):
+            q = p + 12 * i; f = struct.unpack_from('<10f', data, 4 * q)
+            wt, b, a = (1.0, w[q + 3], w[q + 3]) if bone1 else (f[3], w[q + 10], w[q + 11])
+            if (a | b) & 3 or max(a, b) > 108 or not 0 <= wt <= 1 or not all(map(math.isfinite, f[:3] + f[4:7] + f[8:])): return None
+            wt = int(wt * 65535 + 0.5); a = b if wt == 65535 else a; b = a if wt == 0 else b
+            l = math.sqrt(sum(x * x for x in f[4:7])); uv = [int(math.floor(x * 2048 + 0.5)) for x in f[8:10]]
+            if l < 1e-6 or max(map(abs, uv)) > 32767: return None
+            bones |= 1 << a // 4 | 1 << b // 4
+            r.append(struct.pack('<2H3f2h3hH', 16 * b, 16 * a, *f[:3], *uv, *[int(math.floor(x / l * 32767 + 0.5)) for x in f[4:7]], wt))
+        p += 12 * n; top ^= 0x200
+        while w[p] == 0: p += 1
+        if w[p] != 0x17000000: return None
+        p += 1; st.append(r)
+    if not st: return None
+    g = [[]]
+    for r in st:                                           # strips stitched while they fit
+        if sum(map(len, g[-1])) + len(r) > VMAX: g.append([])
+        g[-1].append(r)
+    out = []
+    for x in g:
+        n = starts = 0
+        for r in x: starts |= (1 << n) if n else 0; n += len(r)
+        out.append(struct.pack('<I', n << 26 | starts))
+    b = bytearray(struct.pack('<8I', MAGIC, 0, len(g) | (SKIN | (BONE1 if bone1 else 0)) << 16, sum(map(len, st)), bones, 0, 0, 0))
+    b += b''.join(out) + b''.join(v for r in st for v in r); b += bytes(-len(b) % 16)
+    struct.pack_into('<I', b, 4, len(b) // 4)
+    return bytes(b)
+
+def packet(data, flags=0):
+    """VIF1 mesh packet of a vertex list with these flags -> NM1 packet (bytes), None = not one"""
+    if flags in (0x11, 0x31): return skin(data, flags == 0x31)
     w = struct.unpack('<%dI' % (len(data) // 4), data)
     r = parse(w)
     if r is None: return None
@@ -152,7 +196,7 @@ def convert(b, name=''):
     for i in range(nvtx):
         vl = u(pvtx + B + 8 * i + 4) + B
         qwc, pk = u(vl + 4), u(vl + 8) + B
-        r = packet(b[pk:pk + 16 * qwc])
+        r = packet(b[pk:pk + 16 * qwc], u(vl))
         if r is None: continue
         if len(r) >= 16 * qwc or pk < op + 8 or pk + 16 * qwc > op + 8 + on or pk & 15: raise ValueError('nm1: %s: packet %d' % (name, i))
         rep.append((pk, 16 * qwc, r, vl))
@@ -183,4 +227,4 @@ def convert(b, name=''):
     for pk, sz, r, vl in rep: out += [s[p:pk], r]; p = pk + sz
     return b''.join(bytes(x) for x in out + [s[p:]])
 
-CONVERTERS = {'.sno': ('sno-nm1-v4', convert)}
+CONVERTERS = {'.sno': ('sno-nm1-v5', convert)}

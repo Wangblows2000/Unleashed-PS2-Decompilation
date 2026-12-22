@@ -930,6 +930,7 @@ static uint8_t sd_tb[DC_VU1_MAXPROG];                  /* 1: the handler is tail
 static uint8_t sd_ms[DC_VU1_MAXPROG];                  /* the handler takes batches of several strips */
 static uint8_t sd_rn[DC_VU1_MAXPROG];                  /* DC_STRIP_*: dc_strip_run runs the program's batches of a native mesh packet */
 extern __typeof__(dc_strip_run) dc_strip_run __attribute__((weak));
+extern __typeof__(dc_skin_run) dc_skin_run __attribute__((weak));
 static __attribute__((noinline)) dc_sd_fn sd_find(unsigned s) {
     sd_idx[s] = 1;
     if (&dc_sd_nprogs)
@@ -937,7 +938,8 @@ static __attribute__((noinline)) dc_sd_fn sd_find(unsigned s) {
             sd_fn[s] = dc_sd_progs[k].fn;
             sd_tb[s] = dc_sd_progs[k].key == 0x6acba9e3u || dc_sd_progs[k].key == 0xc515657bu;   /* dc_sd.c sd_nc */
             sd_ms[s] = sd_tb[s] || dc_sd_progs[k].key == 0xc7a466dau || dc_sd_progs[k].key == 0xd8dd38e2u;   /* sd_nc, sd_fast */
-            sd_rn[s] = !dc_strip_run ? 0 : dc_sd_progs[k].key == 0x6acba9e3u ? DC_STRIP_NC : dc_sd_progs[k].key == 0xc7a466dau ? DC_STRIP_CLIP : 0;
+            sd_rn[s] = !dc_strip_run ? 0 : dc_sd_progs[k].key == 0x6acba9e3u ? DC_STRIP_NC : dc_sd_progs[k].key == 0xc7a466dau ? DC_STRIP_CLIP
+                       : dc_sd_progs[k].key == 0x51e3322au ? DC_STRIP_SKIN2 : dc_sd_progs[k].key == 0x3c86d23cu ? DC_STRIP_SKIN1 : 0;
             break;
         }
     return sd_fn[s];
@@ -1326,8 +1328,62 @@ static __attribute__((noinline)) void nm_split(sd_m_t *const m, const uint32_t s
         i += n;
     }
 }
+/* a strip of n skinned records as the exporter's codes: STCYCL 4/4, NOP, NOP, UNPACK V4-32 to TOP, MSCNT */
+static void nm_skin_codes(const dc_nm1_sk_t *r, const uint32_t n, const uint32_t one, const nm_ctx_t *const x) {
+    static uint32_t c[13 + 12 * DC_NM1_VMAX] __attribute__((aligned(16))) = { 0x01000404u };
+    uint32_t *d = c + 12;
+    c[3] = 0x6C000000u | (2 + 3 * n) << 16 | (vif.tops_cur & 0x3FF); memcpy(c + 4, nm_ht[n], 32);
+    for (uint32_t i = 0; i < n; i++, r++, d += 12) {
+        float *const f = (float *)d;
+        const uint32_t b = r->b >> 4, a = r->a >> 4;
+        f[0] = r->p[0]; f[1] = r->p[1]; f[2] = r->p[2]; f[3] = (float)r->w * (1.0f / 65535.0f);
+        f[4] = (float)r->n[0] * (1.0f / 32767.0f); f[5] = (float)r->n[1] * (1.0f / 32767.0f); f[6] = (float)r->n[2] * (1.0f / 32767.0f); f[7] = 0.0f;
+        f[8] = (float)r->uv[0] * (1.0f / 2048.0f); f[9] = (float)r->uv[1] * (1.0f / 2048.0f); d[10] = b; d[11] = a;
+        if (one) { d[3] = b; d[10] = 0; f[11] = 1.0f; }
+    }
+    *d++ = 0x17000000u;
+    dc_vu1_vif1_run(c, (uint32_t)(d - c), x->vifcnt, x->ubytes, x->mbytes, x->cl, x->wl);
+}
+static __attribute__((noinline)) uint32_t nm_skin(const uint32_t *w, const uint32_t nwords, const nm_ctx_t *const x) {
+    const dc_nm1_t *const h = (const dc_nm1_t *)w;
+    const uint32_t *const ns = (const uint32_t *)(h + 1), nb = h->nb, one = h->fmt & DC_NM1_BONE1;
+    const dc_nm1_sk_t *r = (const dc_nm1_sk_t *)(ns + nb);
+    uint32_t ask = 1;
+    DC_STAT(dc_nnmesh_stats.packets++; dc_nnmesh_stats.batches += nb);
+    for (uint32_t i = 0; i < nb;) {
+        sd_m_t m;
+        const uint32_t s = nm_prog(&m), top = vif.tops_cur;
+        if (ask & (uint32_t)(m.fn != 0) && sd_rn[s] == (one ? DC_STRIP_SKIN1 : DC_STRIP_SKIN2) && dc_skin_run && dc_vu1_native_on && !vif.mode && !vif.mask) {
+            const uint32_t tb[2] = { (vif.base + (vif.offset & -vif.dbf)) & 0x3FF, (vif.base + (vif.offset & -(vif.dbf ^ 1))) & 0x3FF };
+            uint32_t c = 0;
+            if ((dc_vu1_tail != 0) & !sd_tb[s]) tail_run();
+            const uint32_t fp = sd_fpscr();
+            dc_vu1_cur_prog = (uint16_t)s;
+            if (tb[0] == top && fp == (fp | 1u | (1u << 18)) && (c = dc_skin_run(&dc_vu1, sd_rn[s], ns + i, nb - i, w[4], r, tb))) {
+                dc_vu1.itop = vif.itops;
+                vif.dbf ^= c & 1; vif.tops_cur = tb[c & 1];
+                vif.cl = 4; vif.wl = 4; vif.fast = 1; vif.st = 1;
+                *x->cl = 4; *x->wl = 4;
+                dc_vu1_prog_calls[s] += c;
+                DC_STAT(dc_vu1_stats.mscal += c; dc_vu1_stats.runs += c; dc_vu1_stats.native += c; dc_vu1_stats.unpack += c; x->vifcnt[0x17] += c);
+                for (; c; c--) r += ns[i++] >> 26;
+                ask = 0;
+                continue;
+            }
+        }
+        ask = 1;
+        for (uint32_t n = ns[i] >> 26, st = ns[i] & 0x3FFFFFFu, j = 0, e; j < n; j = e, st &= st - 1) {
+            e = st ? (uint32_t)__builtin_ctz(st) : n;
+            nm_skin_codes(r, e - j, one, x);
+            r += e - j;
+        }
+        i++;
+    }
+    return nwords;
+}
 uint32_t dc_nnmesh_run(const uint32_t *w, uint32_t nwords, unsigned *vifcnt, unsigned *ubytes, unsigned *mbytes, uint32_t *cl, uint32_t *wl) {
     const dc_nm1_t *const h = (const dc_nm1_t *)w;
+    if (h->fmt & DC_NM1_SKIN) { const nm_ctx_t y = { vifcnt, ubytes, mbytes, cl, wl }; return nm_skin(w, nwords, &y); }
     const dc_nnmesh_pk_t *t = (const dc_nnmesh_pk_t *)(h + 1), *const te = t + h->nb;
     const uint32_t *p = (const uint32_t *)te;
     const uint32_t rec = h->fmt & DC_NM1_TA, fmt = h->fmt ^ rec, on = (dc_vu1_native_on != 0) & (vif.mode == 0) & (vif.mask == 0), uw = (fmt & DC_SD_UV16) ? 1 : 2;
