@@ -1,6 +1,6 @@
 # Kernel differential test (flycast): the work tree's assembly kernels against KDIFF_REF's, linked in one ELF, on random
 # batches (|w| < FMIN, guard-band exits, fog beyond both clamps, odd stream alignment), and ns per vertex / call of
-# both.  tests/vu1/kdiff_<k>.c: nc (dc_sd_nc_*), p2s (vu1n_p2_S2 / S1), sp2 (dc_sd_p2_PIv / Pv / PI / P), ncf (dc_sd_ncf_PI),
+# both.  tests/vu1/kdiff_<k>.c: nc (dc_sd_nc_*), p2s (vu1n_p2_S2 / S1), sp2 (dc_sd_p2_PIv / Pv / PI / P), ncf (dc_sd_ncr_PI),
 # p3s (vu1n_p3kv_S); em (dc_em_k3_I / F against the C loop of dc_vu1_native2.c em_batch, copied in the test); sw (the w test
 # inside dc_sd_p2_PIv / Pv against sd_prelit's C w pass, the packet against KDIFF_REF's when every w is inside).  Needs env.sh.
 #   make -f tests/vu1/kdiff.mk kdiff [KDIFF_REF=<commit>] [KDIFF=nc\ p2s\ sp2]   -> "KDIFF: ... 0 mismatching"

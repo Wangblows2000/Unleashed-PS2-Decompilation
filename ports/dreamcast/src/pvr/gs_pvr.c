@@ -2964,7 +2964,7 @@ int gs_pvr_vu_window(const uint32_t *tag, float *r) {
 /* the word for the state as it is now (after begin's / next's own list_ready, which may have flushed the batch) */
 #define VB_GATE_NOW(l) (dirty || gif.left || !cur.ok ? 0u : 1u | (cur_seg >= 0 && seg_scn[cur_seg] == tg[cur.tgt].open && lserial[l] == cur.serial ? 2u : 0u) \
                                                            | (!vb.fan && fk.mode ? 4u : 0u))
-static inline __attribute__((always_inline)) void vu_consts(dc_vu1_ta_t *k) {   /* the state's conversion constants */
+static __attribute__((noinline)) void vu_consts(dc_vu1_ta_t *k) {   /* the state's conversion constants */
     k->kx = fk.kx; k->ky = fk.ky; k->ofx = fk.ofx; k->ofy = fk.ofy;
     k->ua = fk.ua; k->ub = fk.ub; k->va = fk.va; k->vb = fk.vb;
     { const float ua = fk.ua, ub = fk.ub, va = fk.va, vb = fk.vb, uf = fk.uf, vf = fk.vf; const uint32_t u = gs.u, v = gs.v;

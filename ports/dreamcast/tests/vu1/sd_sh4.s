@@ -824,74 +824,53 @@
 	SD_NC _dc_sd_nc_P, 0
 	SD_NC _dc_sd_nc_PIv, 1, 1
 	SD_NC _dc_sd_nc_Pv, 0, 1
-! Fused no-clip prelit batch (dc_vu1_native2.c nc_fuse; dc_vu1_ta.h "Fused strip packets"): SD_NC's vertex (the input
-! written to VU memory, the same VU operations in the same order) with the TA entry written in the same loop
+! No-clip prelit batch of a run (dc_vu1_native2.c dc_vu1n_nc_run; dc_vu1_ta.h "Fused strip packets"): SD_NC's vertex (the same VU
+! operations in the same order) with the TA entry written in the same loop
 ! (VU1N_TAIV's STQ conversion, native_sh4.s: same operations) and the packet's scan (ta_iv_run: A minimum, the first
-! vertices with the smallest / largest Q > 0 and their Z words, their count).  No compact record.
+! vertices with the smallest / largest Q > 0 and their Z words, their count).  No compact record, the input is not written
+! to VU memory.
 ! F word = FTRC((fa + fb Q) * 16) clamped to 0 .. 4080 in integers (dc_vu1_native2.c ftoi4f).
-! dc_sd_ncf_PI0: for fogmask 0 (the entries' fog word is 0 whatever F is): no F word per vertex but the last (its
+! dc_sd_ncr_PI0: for fogmask 0 (the entries' fog word is 0 whatever F is): no F word per vertex but the last (its
 ! entry's fog word (~F << 20) & fogmask = 0 as well).
-! void dc_sd_ncf_<v>(dc_sd_ncf_t *a), a (dc_vu1_native2.c; 8-byte aligned, as KP and in: FMOV pairs) =
+! void dc_sd_ncr_<v>(dc_sd_ncf_t *a), a (dc_vu1_native2.c; 8-byte aligned, as KP: FMOV pairs) =
 !   0 KP, 4 pos (out: the last F word), 8 uv, 12 d (TA entries, 32-byte aligned), 16 n,
-!   20 col, 24 in, 28 MAXF, 32 2^-12, 36 FMIN, 40 fa, 44 fb, 48 ZMIN, 52 ub, 56 ua, 60 vb, 64 va, 68 ofx, 72 kx, 76 ofy,
+!   20 col, 24 -, 28 MAXF, 32 2^-12, 36 FMIN, 40 fa, 44 fb, 48 ZMIN, 52 ub, 56 ua, 60 vb, 64 va, 68 ofx, 72 kx, 76 ofy,
 !   80 ky, 84 16.0, 88 4080, 92 PVR_CMD_VERTEX, 96 0x80808080, 100 0x00FF00FF, 104 cm, 108 co, 112 fogmask,
-!   116 zlo word, 120 zhi word, 124 Q X Y Z S T of the last vertex (out), 148 amin, 152 -, 156 -, 160 -,
-!   164 g (the last vertex's three GIF qwords, out: NCFEND), 168 w27, 172 k (dc_vu1_ta_t: npos amin qlo zlo qhi zhi
+!   116 zlo word, 120 zhi word, 124 Q X Y Z S T of the last vertex (out), 148 -, 152 -, 156 -, 160 -,
+!   164 -, 168 -, 172 k (dc_vu1_ta_t: npos amin qlo zlo qhi zhi
 !   out), 176 the four words written instead of k's extremes when npos = 0.  a + 4: the last F word (out, PI0 too);
 !   a + 8 not written.
 ! Software-pipelined as native_sh4.s VU1N_P2S (every float operation and its operands per value as before; the
 ! entries, the input, the scan and the outputs are equal).  Per iteration, one flycast block up to the ZMIN branch:
-!   X(k)   (XF bank, FPSCR.SZ = 1): pos / uv / colour of vertex k into the input (pos as single FMOV.S between two
+!   X(k)   (XF bank, FPSCR.SZ = 1): pos / uv / colour of vertex k (pos as single FMOV.S between two
 !          FSCHGs: the streams are 4-byte aligned), its entry's command word (MOVCA.L: the line's first touch) and colour word,
-!          the A minimum (in a + 148), clip = MVP * (pos, 1), FDIV, uv ITOF12, r11 = |w| < FMIN;
+!          the A minimum (r10), clip = MVP * (pos, 1), FDIV, uv ITOF12, r11 = |w| < FMIN;
 !   F(k-1) (FR bank, SZ = 0): the F word, S T X Y Z * Q, the entry's x y z u v and fog words, then the scan;
 !   T(k):  clip, Q, S, T of vertex k into the FR bank as pairs; r11 -> Q = +-MAXF (the division is unconditional:
 !          FPSCR enables are 0).
-! Registers: r4 a, r5 KP cursor, r6 pos, r7 d (entry k after X(k)), r8 n, r9 uv, r10 in, r11 the guard flag, r12 npos,
+! Registers: r4 a, r5 KP cursor, r6 pos, r7 d (entry k after X(k)), r8 n, r9 uv, r10 the A minimum, r11 the guard flag, r12 npos,
 !   r13 a + 88, r14 col, r3 the constant cursor (F); XF bank: pos fr8 fr9 fr0, clip x y dr4, z w dr2, Q fr12, S fr13,
 !   T fr15; FR bank: fr0-3 clip (fr3 X after the conversion), fr10 Q, fr11 S, fr13 T, fr12 16, fr14 qlo, fr15 qhi.
 ! T (flag): the Q > ZMIN compare is the last T write before its branch.
-.macro NCFX mem=1
+.macro NCFX
 	frchg
 	! SCHED-BEGIN
-	! the 3 position words as single moves (FPSCR.SZ = 0 between the FSCHGs): loaded, and their copy into the input
-	! stored down from in + 12; FMOV.S moves the bits as the integer path did (6 LS operations fewer)
+	! the 3 position words as single moves (FPSCR.SZ = 0 between the FSCHGs)
 	fschg
 	fmov.s	@r6+,fr8
 	add	#32,r7
 	fmov.s	@r6+,fr9
-.if \mem
-	mov	r10,r1
-.endif
 	fmov.s	@r6+,fr0
-.if \mem
-	add	#12,r1
-	fmov.s	fr0,@-r1
-	fmov.s	fr9,@-r1
-	fmov.s	fr8,@-r1
-.endif
 	fschg
 	fmov	@r5+,dr4
 	fmul	fr8,fr4
 	fmul	fr8,fr5
 	fmov	@r5+,dr6
 	fmul	fr9,fr6
-.if \mem
-	mov	#0,r2
-.endif
 	fmul	fr9,fr7
-.if \mem
-	mov.l	r2,@(12,r10)
-.endif
 	fmov	@r5+,dr10
 	fmul	fr0,fr10
-.if \mem
-	mov.l	r2,@(40,r10)
-.endif
 	fmul	fr0,fr11
-.if \mem
-	mov.l	r2,@(44,r10)
-.endif
 	fmov	@r5+,dr12
 	fadd	fr6,fr4
 	fmov	@r5+,dr2
@@ -909,27 +888,6 @@
 	fmul	fr9,fr15
 	mov.l	@r14+,r1
 	fadd	fr12,fr4
-.if \mem
-	extu.b	r1,r0
-	mov.l	r0,@(16,r10)
-	mov	r1,r0
-	shlr8	r0
-	fadd	fr13,fr5
-	extu.b	r0,r2
-	mov.l	r2,@(20,r10)
-	shlr8	r0
-	extu.b	r0,r2
-	mov.l	r2,@(24,r10)
-	shlr8	r0
-	mov.l	r0,@(28,r10)
-	mov.l	@(60,r13),r3
-	cmp/hi	r0,r3
-	subc	r2,r2
-	sub	r3,r0
-	and	r2,r0
-	add	r0,r3
-	mov.l	r3,@(60,r13)
-.else
 	mov	r1,r0
 	shlr16	r0
 	fadd	fr13,fr5
@@ -939,7 +897,6 @@
 	sub	r10,r0
 	and	r2,r0
 	add	r0,r10
-.endif
 	mov.l	@(8,r13),r2
 	and	r1,r2
 	fmul	fr0,fr6
@@ -971,21 +928,12 @@
 	or	r0,r1
 	mov.l	r1,@(24,r7)
 	mov.w	@r9+,r3
-.if \mem
-	mov.l	r3,@(32,r10)
-.endif
 	mov.w	@r9+,r11
-.if \mem
-	mov.l	r11,@(36,r10)
-.endif
 	mov	#32,r0
 	fmov	dr2,dr0			! fr1 = w (a pair move: SZ = 1; XF fr0 / fr1 are free here, FPUL is not read after)
 	fmov	@(r0,r4),dr6
 	add	#-64,r5
 	fabs	fr1
-.if \mem
-	add	#48,r10
-.endif
 	fcmp/gt	fr1,fr7
 	lds	r3,fpul
 	float	fpul,fr13
@@ -1180,60 +1128,16 @@
 	bra	.Lfscan\t
 	mov.l	r1,@(32,r13)
 .endm
-! the batch's outputs for the caller (FPSCR.SZ = 0, the FR bank; r13 = a + 88, r10 = the input past the last vertex,
-! fr12 = 16): the last vertex's GIF words at g (a + 164): S T Q w27 (a + 168) | its colour qword copied from the
-! input (the four bytes) | FTOI4 of X Y Z, the F word (a + 4); then k (a + 172): npos (96), amin (120) and the
+! the batch's scan for the caller (FPSCR.SZ = 0, the FR bank; r13 = a + 88), k (a + 172): npos (96), amin (120) and the
 ! extremes qlo zlo qhi zhi (80; the Z words as gs_pvr's: ((w >> 4) & 0xFFFFFF) >> 1, times 2) -- to a + 176's
-! words instead when npos = 0 (k's kept).  r0-r3 r5 r6 r8 fr8: free.
-.macro NCFEND mem=1
+! words instead when npos = 0 (k's kept).  r0-r3 r6 r8 fr8: free.
+.macro NCFEND
 	! SCHED-BEGIN
 	mov	r13,r8
 	add	#76,r8
-.if \mem
-	mov.l	@r8,r5
-	mov.l	@(4,r8),r0
-	mov	r5,r1
-	add	#12,r1
-	mov.l	r0,@r1
-	fmov.s	fr10,@-r1
-	fmov.s	fr13,@-r1
-	fmov.s	fr11,@-r1
-	mov	r10,r2
-	add	#-32,r2
-	mov.l	@r2+,r0
-	mov.l	r0,@(16,r5)
-	mov.l	@r2+,r0
-	mov.l	r0,@(20,r5)
-	mov.l	@r2+,r0
-	mov.l	r0,@(24,r5)
-	mov.l	@r2,r0
-	mov.l	r0,@(28,r5)
-	fmov	fr3,fr8
-	fmul	fr12,fr8
-	ftrc	fr8,fpul
-	sts	fpul,r0
-	mov.l	r0,@(32,r5)
-	fmov	fr1,fr8
-	fmul	fr12,fr8
-	ftrc	fr8,fpul
-	sts	fpul,r0
-	mov.l	r0,@(36,r5)
-	fmov	fr2,fr8
-	fmul	fr12,fr8
-	ftrc	fr8,fpul
-	sts	fpul,r0
-	mov.l	r0,@(40,r5)
-	mov.l	@(4,r4),r0
-	mov.l	r0,@(44,r5)
-.endif
 	mov.l	@(8,r8),r6
 	mov	#120,r0
-.if \mem
-	mov.l	@(60,r13),r1
-	mov.l	r1,@(r0,r6)
-.else
 	mov.l	r10,@(r0,r6)
-.endif
 	mov	#96,r0
 	mov.l	r12,@(r0,r6)
 	mov.l	@(12,r8),r3
@@ -1286,7 +1190,7 @@
 	bra	\back
 	fneg	fr10
 .endm
-.macro SD_NCF name, uv16, fog=1, mem=1
+.macro SD_NCR name, uv16, fog=1
 	.text
 	.align 5
 	.global \name
@@ -1310,25 +1214,18 @@
 	mov.l	@(12,r4),r7
 	mov.l	@(16,r4),r8
 	mov.l	@(20,r4),r14
-.if \mem
-	mov.l	@(24,r4),r10
-.endif
 	mov	r4,r13
 	add	#88,r13
 	fldi0	fr14
 	fldi0	fr15
 	mov	#-1,r0
 	extu.b	r0,r0
-.if \mem
-	mov.l	r0,@(60,r13)
-.else
 	mov	r0,r10
-.endif
 	mov	#0,r12
 	add	#-32,r7
 	! SCHED-END
 	fschg
-	NCFX	\mem
+	NCFX
 	NCFT
 	bt	.Lb0\@
 	NCFQMAX	.Lb0\@
@@ -1338,7 +1235,7 @@
 	bra	.Llast\@
 	nop
 .Ltop\@:
-	NCFX	\mem
+	NCFX
 	NCFF	\fog
 	bf	.Lfrare_a\name
 	NCFSCAN	_a\name
@@ -1367,7 +1264,7 @@
 	fmov.s	fr1,@-r1
 	fmov.s	fr3,@-r1
 	fmov.s	fr10,@-r1
-	NCFEND	\mem
+	NCFEND
 	fmov.s	@r15+,fr15
 	fmov.s	@r15+,fr14
 	fmov.s	@r15+,fr13
@@ -1382,12 +1279,8 @@
 	mov.l	@r15+,r8
 	NCFUPD	_b\name
 .endm
-	SD_NCF _dc_sd_ncf_PI, 1
-	SD_NCF _dc_sd_ncf_PI0, 1, 0
-! mem 0 (dc_vu1_native2.c dc_vu1n_nc_run, a run of batches): the same entries and scan, the input not written to VU memory
-! and no GIF words of the last vertex (a + 24, 148, 164, 168 unused; r10 = the A minimum); a + 4, 124-147 as above
-	SD_NCF _dc_sd_ncr_PI, 1, 1, 0
-	SD_NCF _dc_sd_ncr_PI0, 1, 0, 0
+	SD_NCR _dc_sd_ncr_PI, 1
+	SD_NCR _dc_sd_ncr_PI0, 1, 0
 ! Stream-direct shape P / L matcher (dc_vu1.c sd_try; the C reference sd_match_c: the same checks).
 ! uint32_t dc_sd_match_p(const uint32_t *p, const uint32_t *e, sd_m_t *m, uint32_t topm): p at the STCYCL 4/4, e the
 ! packet end (e - p >= 6 words), topm = TOP | (VIF MASK != 0) << 31.  ~0: p[1] not V4-32 n 2 (not P / L).  Codes: V4-32 n 2 -> TOP,
