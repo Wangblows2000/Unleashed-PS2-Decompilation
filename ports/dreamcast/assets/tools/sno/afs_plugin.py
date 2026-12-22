@@ -9,7 +9,7 @@ built once, at build time, and takes the place of the codes:
         u32 vertices << 26 | strip starts (bit i: vertex i starts a new strip; the first strip's bit is not set)
         u16 centre x y z on the grid, u16 radius, u16 largest radius of one of its strips, u16 0
     the batches' streams, one batch after another: positions, colours (or normals), uvs, copied bit for bit
-Strips are stitched into batches of up to 26 vertices (groups): the strips' vertices one after another, none added,
+Strips are stitched into batches of up to 26 vertices (groups; tiny strips apart from large ones): the strips' vertices one after another, none added,
 none changed; at a strip start the runtime ends the TA strip (or sets the GS ADC bit on its first two vertices), so the
 same triangles are drawn in the same order.
 A packet whose layout is not exactly the exporter's stays as it is (the VIF1 code path runs it).  The model file is
@@ -61,15 +61,27 @@ def box(P):
 def dist(P, c): return math.sqrt(max((p[0] - c[0]) ** 2 + (p[1] - c[1]) ** 2 + (p[2] - c[2]) ** 2 for p in P))
 
 GROUP = int(os.environ.get('NM1_GROUP', VMAX))         # (tests: 0 = one strip per batch)
-def groups(strips, fmt):
-    """strips -> batches: consecutive strips together while they fit VMAX vertices.  Position / colour lists only: their
+BATCH, SEEN = 4.0, 0.25                                # groups: a batch's fixed cost in vertices; 1 / the radius always drawn
+def groups(strips, fmt, radius):
+    """strips -> batches: consecutive strips together, at most VMAX vertices.  Position / colour lists only: their
     handlers take the strip starts (dc_vu1.c sd_ms); a lit strip (shape L) is a batch of its own.  The packet is one
-    material, format, program and draw order, and the strips stay in it"""
-    out, n = [], VMAX + 1
-    for s in strips:
-        if n + s[0] > GROUP or fmt & SHAPE_L: out.append([]); n = 0
-        out[-1].append(s); n += s[0]
-    return out
+    material, format, program and draw order, and the strips stay in it.  The runtime drops a batch when each of its
+    strips is under a pixel on the screen, so tiny strips are kept apart from large ones where that is worth a batch:
+    the cut with the least BATCH + vertices * (share of the view distances at which the largest strip is drawn), that
+    share min(1, SEEN * radius) (SEEN: the share of Dragon Road's strips under a pixel in play, 18 %)"""
+    if fmt & SHAPE_L or not GROUP: return [[s] for s in strips]
+    best, cut = [0.0], [0]
+    for i in range(1, len(strips) + 1):
+        n, big, b, c = 0, 0.0, math.inf, 0
+        for j in range(i - 1, -1, -1):
+            n += strips[j][0]
+            if n > GROUP: break
+            big = max(big, radius[j]); x = best[j] + BATCH + n * min(1.0, SEEN * big)
+            if x < b: b, c = x, j
+        best.append(b); cut.append(c)
+    out, i = [], len(strips)
+    while i: out.append(strips[cut[i]:i]); i = cut[i]
+    return out[::-1]
 
 def packet(data):
     """VIF1 mesh packet -> NM1 packet (bytes), None = not one"""
@@ -78,10 +90,10 @@ def packet(data):
     if r is None: return None
     fmt, strips = r
     pos = lambda s: [struct.unpack_from('<3f', data, 4 * (s[1] + 3 * i)) for i in range(s[0])]
-    gs = groups(strips, fmt)
+    if not all(math.isfinite(x) for s in strips for p in pos(s) for x in p): return None
+    gs = groups(strips, fmt, [dist(p, box(p)[0]) for p in map(pos, strips)])
     if len(gs) > 0xFFFF: return None
     P = [[pos(s) for s in g] for g in gs]; Q = [[p for s in g for p in s] for g in P]
-    if not all(math.isfinite(x) for q in Q for p in q for x in p): return None
     # the grid holds the boxes' centres; one step is coarse enough for the radii as well (<= half a box's side sum)
     C = [box(q) for q in Q]
     lo = [min(c[j] for c, _ in C) for j in range(3)]
@@ -158,4 +170,4 @@ def convert(b, name=''):
     for pk, sz, r, vl in rep: out += [s[p:pk], r]; p = pk + sz
     return b''.join(bytes(x) for x in out + [s[p:]])
 
-CONVERTERS = {'.sno': ('sno-nm1-v2', convert)}
+CONVERTERS = {'.sno': ('sno-nm1-v3', convert)}

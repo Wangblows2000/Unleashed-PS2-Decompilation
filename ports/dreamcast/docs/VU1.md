@@ -1923,9 +1923,13 @@ dc_nnmesh.c, draw-leaf wraps, 70 KiB of tables, signature, eviction, free hooks)
   the 92 % of DR mesh draws the registry served).
 - Stitched batches (hw-batch C2): consecutive strips of a packet share a batch while they fit 26 vertices (position /
   colour lists, flags 6 and 0xA; a lit strip stays alone). A packet is one material, format, program and draw order; the
-  strips keep their order and no vertex is added or changed. Whole disc 529,275 -> 194,005 position / colour batches
-  (7.8 -> 21.3 vertices per batch); Dragon Road 3059 4,194 -> 1,092, 3053 3,440 -> 936, 3056 3,031 -> 1,192; Windmill Isle
-  2914 2,820 -> 999, 2916 3,709 -> 1,086. Models a further -5.4 MB (105.4 MB). At a strip start i the fused kernel's glue
+  strips keep their order and no vertex is added or changed. Whole disc 529,275 -> 204,661 position / colour batches
+  (7.8 -> 20.2 vertices per batch). The cut is the cheapest one by an estimate (afs_plugin.py groups: 4 vertices' worth
+  per batch, the batch's vertices times the share of view distances at which its largest strip is over a pixel): packing
+  as many strips as fit gives 194,005 batches, but a tiny strip beside a large one is never dropped, and in Dragon Road
+  that lost 94 % of the screen-size drops (57,845 -> 3,669 batches) for 8.6 % more PVR vertices a frame. Packed so:
+  Dragon Road 3059 4,194 -> 1,092, 3053 3,440 -> 936, 3056 3,031 -> 1,192; Windmill Isle
+  2914 2,820 -> 999, 2916 3,709 -> 1,086. Models a further -5.2 MB (105.5 MB). At a strip start i the fused kernel's glue
   puts the TA's end-of-strip on entry i - 1 (the entries are those of the separate strips), nc_batch and sd_fast set the
   GS ADC bit on vertices i and i + 1 (the strip-run converter, or the GS parser, then draws exactly the separate strips).
   c7a466da / d8dd38e2 alternate the backface sign from a batch's first vertex: with the test on (506.z != 0) sd_fast
