@@ -106,17 +106,16 @@ uint32_t ta_opb_sent(void) {
     const uint32_t init = PVR_GET(PVR_TA_OPB_INIT), pos = PVR_GET(PVR_TA_OPB_POS) << 2;
     return pos > init && pos <= PVR_GET(PVR_TA_OPB_END) ? (pos - init) >> 2 : 0;
 }
-/* Data in the pool: per chunk one run of OPB_RUN entries is cut into objects as the TA does (<= 6 triangles, the tiles
- * of the object's box) and scaled to the chunk. A full pool reads 384 of its 4096 entries. The user clip is not applied
- * (estimate too high there). */
-#define OPB_RUN 12u
+/* Data in the pool: per chunk one run of entries is cut into objects as the TA does (<= 6 triangles, the tiles
+ * of the object's box) and scaled to the chunk. With TA_OPB_RUN a full pool reads 384 of its 4096 entries. The user clip
+ * is not applied (too high there). */
 uint16_t ta_opb_tile[TA_NLISTS][TA_TILES], ta_opb_pool[TA_NLISTS][TA_TILES];
-uint32_t ta_opb_est(int l, uint32_t s, uint32_t e) {
+uint32_t ta_opb_est(int l, uint32_t s, uint32_t e, uint32_t run) {
     uint32_t sum = 0;
     while (s < e) {
         uint32_t n = TA_CHUNK - (s & (TA_CHUNK - 1));
         if (n > e - s) n = e - s;
-        const uint32_t m = n < OPB_RUN ? n : OPB_RUN;
+        const uint32_t m = n < run ? n : run;
         const uint32_t *p = ta_entry(l, s + (n - m) / 2);
         const uint16_t k = (uint16_t)(4u * n / m);                  /* quarter pointers a sampled one stands for */
         uint32_t t = 0; int nv = 0;

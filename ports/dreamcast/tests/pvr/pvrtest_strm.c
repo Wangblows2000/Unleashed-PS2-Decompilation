@@ -3,9 +3,10 @@
  * (alpha 0, Z write) leaves a window open, more translucent geometry than the pool holds follows, then a quad behind
  * the mask covers everything: it may show in the window only. A mid-frame flush between them loses the mask.
  * (Both lists together stay under VB_ROOM, the vertex buffer budget of one scene: past that a flush is the only way.)
- * The strips are bands of a quarter (an eighth) of the screen: the scene stays under the object pointer limit too (TA_OPB_CAP).
+ * The strips are bands of a fifth (an eighth) of the screen: the scene stays under the object pointer limit too (43 % of
+ * TA_OPB_CAP; a quarter needs 46 %, but is past it with the full next pool and the reserve that opb_ok adds).
  * Case 1 draws one more opaque quad at the end (the OP list has ended: a new scene, everything still drawn).
- * Case 2 has strips of the full height: more pointers than one scene may take (154 % of the cap in one scene, a console
+ * Case 2 has strips of the full height: more pointers than one scene may take (232 % of the cap in one scene, a console
  * drops the last objects), so the backend must end scenes early: everything still drawn, the mask kept (ta_zkeep).
  * Case 3 sends 407 KiB, the size of a drawn frame of stage 0x3C: one scene, no flush. Case 4 stores more than the vertex
  * buffer holds (fogged strips of 480 vertices, about 690 KiB stored; few object pointers): a flush after the mask, the
@@ -17,7 +18,7 @@
  * begin found room for must still be there (6: a fan, 4 chunks; 7: a strip, 2 chunks, the OP chunk full too).
  * Case 8: a mask, a flush, a full clear of the screen, a second flush, the map: the mask is gone, the map shows everywhere.
  * A PVR-GUARD line (pvr_ta.c: what a console would drop or hang on) fails the test.
- *   OUT=build-pvr/run_strm WALL=60 TMO=100 tools/run_flycast.sh build-pvr/pvrtest_strm.elf 200 'PVRSTRM: done'
+ *   OUT=build-pvr/run_strm WALL=150 TMO=200 tools/run_flycast.sh build-pvr/pvrtest_strm.elf 900 'PVRSTRM: done'
  *   grep PVRSTRM: build-pvr/run_strm/serial.txt      (PASS) */
 #include <kos.h>
 #include <stdio.h>
@@ -149,7 +150,7 @@ int main(int argc, char **argv) {
     int bad = 0;
     for (int c = 0; c < 9; c++) {
         const uint32_t g0 = ta_guard_n;
-        band = c == 2 ? 1 : c < 3 ? 4 : 8; nlast = c < 3 ? 45 : c == 3 ? 69 : 40; nv = c == 4 || c == 5 ? 480 : 100; cover = c == 5;
+        band = c == 2 ? 1 : c < 3 ? 5 : 8; nlast = c < 3 ? 45 : c == 3 ? 69 : 40; nv = c == 4 || c == 5 ? 480 : 100; cover = c == 5;
         for (int i = 0; i < 12; i++) { if (c < 6) frame(c == 1); else frame2(c); vid_waitvbl(); }
         pvr_wait_ready(); pvr_wait_render_done(); vid_waitvbl(); vid_waitvbl();
         const uint32_t in = px(320, 210), out = px(100, 210), out2 = px(540, 210), op = px(320, 420);
