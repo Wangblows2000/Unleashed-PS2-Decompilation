@@ -35,8 +35,8 @@ static pvr_ptr_t bufp;
 static void strip_end(void) {}
 static void vq_sync(void) {}
 static void seg_close(void) { if (cur_seg >= 0) for (int l = 0; l < TA_NLISTS; l++) segs[cur_seg].e[l] = ta_cnt[l]; cur_seg = -1; }
-static void tgt_geometry(tgt_t *T) { (void)T; }
-static int tgt_buf(tgt_t *T, int b) { (void)T; (void)b; return 1; }
+
+static int scn_dst(int si) { (void)si; return 1; }
 static pvr_ptr_t *tgt_bufp(tgt_t *T, int b) { (void)T; (void)b; return &bufp; }
 static uint32_t tgt_pitch(const tgt_t *T) { return (uint32_t)T->pw; }
 static int scene_cmp_order(const void *a, const void *b) { return scn[*(const int *)a].order - scn[*(const int *)b].order; }

@@ -241,6 +241,7 @@ static void vfree(pvr_ptr_t p, uint32_t bytes, uint32_t stamp) {
 typedef struct { float x, y, z, u, v; uint32_t argb, oargb; } pv_t;
 static struct {
     int ok, list, textured, stq, decal, fge, tgt, ztest, promoted, rtt;   /* rtt: samples a render target */
+    uint32_t reads;                 /* the screen capture buffer it samples (bit) */
     int nomemo;                     /* graphics policy: target not classified yet (the PRIM type decides) */
     pvr_poly_hdr_t hdr;
     uint32_t clip[8]; int clip_en;
@@ -1644,7 +1645,7 @@ typedef struct {
 /* clear tracking: clr_n = TA entries written by clear pieces (opaque untextured sprites without depth test, full
  * target height, one colour clr_col, left to right without gaps up to cov_x), bg_n = entries of the background copy /
  * flat quad, cov_bad = anything else drawn (sprites; other primitives show up as extra entries at the seal) */
-typedef struct { int8_t tgt, src, dst; uint8_t tr_seen, pt_seen, to_fb, drop, cov_bad, bg_kind, sent; int order; uint32_t clr_n, bg_n, clr_col; float cov_x; } scn_t;   /* sent: at the TA already (streamed) */
+typedef struct { int8_t tgt, src, dst; uint8_t tr_seen, pt_seen, to_fb, drop, cov_bad, bg_kind, sent; uint16_t reads; int order; uint32_t clr_n, bg_n, clr_col; float cov_x; } scn_t;   /* sent: at the TA already (streamed); reads: screen capture buffers it samples (bits) */
 static tgt_t tg[TGT_MAX];
 /* Committed content state per target: where its content lives (latest capture / flat colour) as of the last rendered
  * flip. A skipped game frame (frame skip, src/pvr/dc_gfx_policy.c) builds scenes that are dropped, so the latest /
@@ -1669,15 +1670,20 @@ static int nseg, cur_seg = -1;
 static uint32_t lserial[TA_NLISTS];
 
 static uint32_t pow2_at_least(uint32_t v) { uint32_t p = 8; while (p < v) p <<= 1; return p; }
-/* Screen-class targets share one pair of capture buffers: a capture is only needed inside the frame that made it (the
- * displayed scene renders to the framebuffer), and renders of consecutive frames are serialized. A capture is the
+/* Screen-class targets share the capture buffers scr_buf: a capture is rarely needed past the frame that made it (the
+ * displayed scene renders to the framebuffer), and renders are serialized. A scene gets its buffer when it is rendered
+ * (scn_dst: sealed, or its list starts to stream): one that nothing still needs, so N screen targets that go on over a
+ * mid-frame flush use N + 1 buffers at most, a frame without a flush one or two as before (a buffer per target, by turns,
+ * gave the back buffer and the display copy, both open at a flush, the same one: the later capture replaced the
+ * earlier, picture squeezed to the back buffer's 512 columns, or black). A capture is the
  * 640x480 render area only (600 KiB, render pitch 640 pixels) and is sampled as a stride texture (PVR_TXRFMT_X32_STRIDE,
  * TEXTURE_MODULO = 640 / 32, the only stride width in use): texture size and UVs stay 1024x512 as for the former
  * 1024x512 buffers (1 MiB each; the 384 columns / 32 rows outside the render area were never written). Offscreen
  * targets keep power-of-two buffers. */
 #define SCR_STRIDE 640u
-static pvr_ptr_t scr_buf[2];
-static uint32_t scr_stamp[2];
+#define SCR_N (TGT_MAX + 1)
+static pvr_ptr_t scr_buf[SCR_N];
+static uint32_t scr_stamp[SCR_N];
 static inline pvr_ptr_t *tgt_bufp(tgt_t *T, int k) { return T->screen ? &scr_buf[k] : &T->buf[k]; }
 static inline uint32_t *tgt_stampp(tgt_t *T, int k) { return T->screen ? &scr_stamp[k] : &T->stamp[k]; }
 static inline uint32_t tgt_pitch(const tgt_t *T) { return T->screen ? SCR_STRIDE : T->tw; }             /* render pitch, px */
@@ -1735,19 +1741,18 @@ static int tgt_get(uint32_t fbp, uint32_t fbw, uint32_t psm) {
  * g55 Dragon Road: two background copies at the start of play made the 2nd 1 MiB buffer, then unused but kept - L2
  * code slots 18+32 -> 18+13, 14 disc page-ins/s. */
 static inline uint32_t scr_bytes(void) { return SCR_STRIDE * 480u * 2u; }   /* = tgt_bytes() of a screen target: 640x480 stride buffer, 614400 B */
-static uint32_t scr_seen[2], scr_ms[2], scr_idle_ms = 3000, scr_freed;
-/* screen buffer k holds the newest content of a used screen target other than `self`, or a screen scene is open */
-static int scr_held(int k, int self) {
-    for (int i = 0; i < TGT_MAX; i++) if (i != self && tg[i].used && tg[i].screen && (tg[i].latest == k || tg[i].open >= 0)) return 1;
+static uint32_t scr_seen[SCR_N], scr_ms[SCR_N], scr_idle_ms = 3000, scr_freed;
+static int scr_held(int k) {   /* screen buffer k holds the newest content of a used screen target, or a screen scene is open */
+    for (int i = 0; i < TGT_MAX; i++) if (tg[i].used && tg[i].screen && (tg[i].latest == k || tg[i].open >= 0)) return 1;
     return 0;
 }
 static void scr_idle_free(void) {
     uint32_t now = (uint32_t)timer_ms_gettime64();
-    for (int k = 0; k < 2; k++) {
+    for (int k = 0; k < SCR_N; k++) {
         if (!scr_buf[k]) continue;
         if (!scr_ms[k] || scr_stamp[k] != scr_seen[k]) { scr_seen[k] = scr_stamp[k]; scr_ms[k] = now | 1; continue; }
         if (now - scr_ms[k] < scr_idle_ms) continue;
-        if (scr_held(k, -1)) continue;
+        if (scr_held(k)) continue;
         vfree(scr_buf[k], scr_bytes(), scr_stamp[k]); vram_rtt -= scr_bytes(); scr_buf[k] = NULL;
         printf("GS-PVR: screen capture buffer %d (%lu KiB) back to the VRAM heap after %lu ms unused (%lu given back)\n", k,
                (unsigned long)(scr_bytes() >> 10), (unsigned long)(now - scr_ms[k]), (unsigned long)++scr_freed);
@@ -1760,6 +1765,46 @@ static int tgt_buf(tgt_t *T, int k) {
     *p = vram_alloc(tgt_bytes(T), 0);
     if (!*p) { warn_once(22, "PVR VRAM exhausted for render target"); return 0; }
     if (T->screen && scr_freed && scr_idle_ms < 192000) scr_idle_ms *= 2;
+    return 1;
+}
+static int strm = -1, strm_l = -1;   /* scene whose list strm_l streams to the TA (list_spill), -1 none */
+/* The buffer scene si renders into, taken when it is sealed or its list starts to stream: 0 none (VRAM). Offscreen
+ * targets: s->dst of their own pair (seg_ensure). Screen targets: a buffer without anything still to be read, that is not
+ *  - one an open scene samples or starts from (reads; its own too), nor the one an open streamed scene renders into. Sealed
+ *    scenes are rendered in the order they were sealed, all before this one: what they read may go;
+ *  - the newest content of another target without an open scene (with one, it is in reads, or the scene began with a
+ *    clear and nothing needs it). Content neither drawn nor sampled since the last frame goes before VRAM is taken for
+ *    one more buffer; the target then has none (it never shows another target's picture).
+ * No VRAM: into the capture it starts from, if nothing else reads it: the PVR writes a tile after shading it, and the
+ * background copy reads each pixel at its own place. */
+static int scn_dst(int si) {
+    scn_t *s = &scn[si]; tgt_t *T = &tg[s->tgt];
+    tgt_geometry(T);
+    int k = s->dst;
+    if (T->screen) {
+        uint32_t need = 0, old = 0;
+        for (int j = 0; j < nscn; j++) if (j != si && !scn[j].order) need |= scn[j].reads;
+        if (strm >= 0 && tg[scn[strm].tgt].screen) need |= 1u << scn[strm].dst;
+        for (int i = 0; i < TGT_MAX; i++) {
+            const tgt_t *U = &tg[i];
+            if (U == T || !U->used || !U->screen || U->latest < 0 || U->open >= 0) continue;
+            if (scr_stamp[U->latest] + 1 < frame_no) old |= 1u << U->latest; else need |= 1u << U->latest;
+        }
+        const uint32_t busy = need | s->reads;
+        k = -1;
+        for (int j = SCR_N - 1; j >= 0; j--) if (!((busy | old) >> j & 1) && scr_buf[j]) k = j;
+        if (k < 0) for (int j = SCR_N - 1; j >= 0; j--) if (!(busy >> j & 1) && scr_buf[j]) k = j;
+        if (k < 0) for (int j = SCR_N - 1; j >= 0; j--) if (!(busy >> j & 1) && !scr_buf[j]) k = j;
+        if (k >= 0 && !tgt_buf(T, k)) k = -1;
+        if (k < 0 && s->src >= 0 && !(need >> s->src & 1)) k = s->src;
+        if (k < 0) return 0;
+        for (int i = 0; i < TGT_MAX; i++) if (i != s->tgt && tg[i].screen) {
+            if (tg[i].latest == k) tg[i].latest = -1;
+            if (tk[i].latest == k) tk[i].latest = -1;
+        }
+        s->dst = (int8_t)k;
+    } else if (!tgt_buf(T, k)) return 0;
+    ta_zdrop(*tgt_bufp(T, k));   /* what the kept masks hid there is drawn anew (a scene that goes on has its own already) */
     return 1;
 }
 /* GS memory occupied by a target, in 256-byte blocks */
@@ -1840,7 +1885,6 @@ static uint32_t scn_entries(int si) {
     for (int j = 0; j < nseg; j++) if (seg_scn[j] == si) for (int l = 0; l < TA_NLISTS; l++) n += segs[j].e[l] - segs[j].s[l];
     return n;
 }
-static int strm = -1, strm_l = -1;   /* scene whose list strm_l streams to the TA (list_spill), -1 none */
 static uint32_t strm_bytes, strm_vram;   /* streamed scene: TA input bytes sent, parameter bytes the TA stored for them */
 static uint32_t strm_done;               /* its lists already ended in the TA (bit = list) */
 #ifndef DC_NOSTATS
@@ -1867,8 +1911,7 @@ static void scene_seal(int si, int to_fb) {
         if (s->bg_kind == 1) S.bgcopy--; else if (s->bg_kind == 2) S.flat_bg--;   /* counters: backgrounds rendered */
         return;
     }
-    tgt_geometry(T);
-    if (!tgt_buf(T, s->dst)) { s->drop = 1; return; }
+    if (si != strm && !scn_dst(si)) { s->drop = 1; return; }
     T->latest = s->dst; T->flat = 0; T->sampled = 0; *tgt_stampp(T, s->dst) = frame_no;
     if (si == strm) strm_close();
 }
@@ -1896,9 +1939,8 @@ static int seg_ensure(int ti, int clear) {
         s->tgt = ti; s->order = 0;
         int prior = T->latest;
         if (prior >= 0 && !clear) { s->src = prior; s->dst = prior ^ 1; }
-        else { s->src = -1; s->dst = prior < 0 ? 0 : (T->sampled ? prior ^ 1 : prior);
-               if (T->screen && s->dst == 1 && scr_buf[0] && !(T->sampled && prior == 0) && !scr_held(0, ti)) s->dst = 0; }
-        /* screen buffer 1 only while a frame needs two: then idle, it goes back (scr_idle_free) */
+        else { s->src = -1; s->dst = prior < 0 ? 0 : (T->sampled ? prior ^ 1 : prior); }
+        if (T->screen) { s->dst = -1; if (s->src >= 0) s->reads = (uint16_t)(1u << s->src); }   /* dst: scn_dst */
         T->open = si; T->nscenes++;
         /* GS memory under the target is overwritten: textures uploaded there are gone */
         uint32_t b0, b1; tgt_range(T, &b0, &b1);
@@ -1921,9 +1963,6 @@ static int seg_ensure(int ti, int clear) {
             }
         }
         else if (T->flat && !clear) emit_flat(si, T->flat_col);
-        /* what the kept masks hid in dst is drawn anew, whenever this scene is sent (sealed, it waits for the batch's end;
-         * a scene that goes on has its own already, copied above) */
-        ta_zdrop(*tgt_bufp(T, scn[si].dst));
     }
     return 1;
 }
@@ -2114,11 +2153,17 @@ typedef struct {
 } bme_t;
 static bme_t bme[BME_N];
 static void build_full(void);
+/* 1: the next draw into T comes after translucent ones (2D order promotion): the open scene's, or the depth masks a new scene
+ * after a mid-frame flush starts with (seg_ensure): an opaque depth reset in the OP list would come before them */
+static int tr_before(tgt_t *T) {
+    const uint32_t *e;
+    return T->open >= 0 ? scn[T->open].tr_seen : zcarry && T->latest >= 0 && ta_zkeep(*tgt_bufp(T, T->latest), &e);
+}
 static void build_state(void) {
     if (dirty == 2 && bm.ok && bm.epoch == bs_epoch && !pt_lock) {
         tgt_t *T = &tg[cur.tgt];
         const int o = T->open;
-        if (o == bm.open && (o < 0 || (scn[o].tr_seen == bm.trs && scn[o].pt_seen == bm.pts))) {
+        if (o == bm.open && tr_before(T) == bm.trs && (o < 0 || scn[o].pt_seen == bm.pts)) {
             dirty = 0; cur.serial = ++serial_ctr; T->dstates++;
             S.hits += bm.hits; S.pal_hit += bm.palhit; S.t4baked += bm.t4; S.pt_op += bm.ptop; S.pt_keep += bm.ptkeep;
             S.promoted += bm.prom;
@@ -2133,7 +2178,7 @@ static void build_state(void) {
     if (!cur.ok || lk || cur.rtt || cur.nomemo) return;
     tgt_t *T = &tg[cur.tgt];
     bm.ok = 1; bm.epoch = bs_epoch; bm.open = T->open;
-    bm.trs = T->open >= 0 ? scn[T->open].tr_seen : 0; bm.pts = T->open >= 0 ? scn[T->open].pt_seen : 0;
+    bm.trs = (uint8_t)tr_before(T); bm.pts = T->open >= 0 ? scn[T->open].pt_seen : 0;
     bm.hits = S.hits - h0; bm.palhit = S.pal_hit - p0; bm.t4 = S.t4baked - t40; bm.ptop = S.pt_op - o0; bm.ptkeep = S.pt_keep - k0;
     bm.prom = S.promoted - r0;
 }
@@ -2142,7 +2187,7 @@ static void build_full(void) {
     int c = (gs.prim >> 9) & 1, tme = (pa >> 4) & 1, fge = (pa >> 5) & 1, abe = (pa >> 6) & 1, fst = (pa >> 8) & 1;
     uint64_t fr = gs.frame[c], zb = gs.zbuf[c], te = gs.test[c], t0 = gs.tex0[c];
     unsigned fbw = (fr >> 16) & 0x3F, fbp = fr & 0x1FF, fpsm = (fr >> 24) & 0x3F;
-    dirty = 0; cur.ok = 1; cur.serial = ++serial_ctr; cur.promoted = 0; cur.avmin = 0; cur.pt_need = 0; cur.rtt = 0;
+    dirty = 0; cur.ok = 1; cur.serial = ++serial_ctr; cur.promoted = 0; cur.avmin = 0; cur.pt_need = 0; cur.rtt = 0; cur.reads = 0;
     unsigned atst = (te >> 1) & 7, ate = te & 1, ztst = (te >> 17) & 3, zte = (te >> 16) & 1;
     if (ate && atst == 0) { cur.ok = 0; return; }                      /* alpha test NEVER */
     if (!fbw) { cur.ok = 0; return; }
@@ -2212,6 +2257,7 @@ static void build_full(void) {
                 for (int k = 0; k < nscn; k++) if (scn[k].tgt == si && scn[k].order > 0 && !scn[k].sent && !scn[k].drop) { scene_seal(strm, 0); break; }
             if (TT->latest < 0) { warn_once(27, "sampled render target has no content (previous frame / dropped)"); S.no_tex++; cur.ok = 0; return; }
             TT->sampled = 1; *tgt_stampp(TT, TT->latest) = frame_no;
+            if (TT->screen) cur.reads = 1u << TT->latest;
             tex_ptr = *tgt_bufp(TT, TT->latest); tex_w = TT->tw; tex_h = TT->th;
             tex_fmt = tgt_txfmt(TT); tex_alpha = 0;
             cur.ua = (float)(1u << tw) * TT->sx / TT->tw; cur.ub = ox * TT->sx / TT->tw;
@@ -2270,14 +2316,14 @@ static void build_full(void) {
     /* ord: the state cannot occlude through depth (no depth test, or ZBUF.ZMSK: no depth write), so only the GS
      * submission order places it against earlier primitives: order preservation below */
     const int ord = !cur.ztest || ((zb >> 32) & 1);
+    const int trs = ord && tr_before(T), pts = ord && T->open >= 0 && scn[T->open].pt_seen;
     if (gk == GK_KEEP && !TT && !(V && V->dt) && !pt_lock) {   /* header memo (bme) */
         const unsigned tx = cur.textured ? 1u | tcc << 1 | tfx << 2 | (unsigned)(tex_alpha != 0) << 4 | tex_lv << 5 |
                                            (unsigned)((gs.tex1[c] >> 5) & 1) << 7 | (unsigned)(gs.clamp[c] & 15) << 8 : 0;
-        const unsigned pd = ord && T->open >= 0 ? 1u | (unsigned)(scn[T->open].tr_seen != 0) << 1 | (unsigned)(scn[T->open].pt_seen != 0) << 2 : 0;
         K.w[0] = (uint32_t)te; K.w[1] = (uint32_t)(te >> 32); K.w[2] = (uint32_t)fbmsk;
         K.w[3] = (uint32_t)gs.alpha[c]; K.w[4] = (uint32_t)(gs.alpha[c] >> 32); K.w[5] = (uint32_t)sc; K.w[6] = (uint32_t)(sc >> 32);
         K.w[7] = (uint32_t)(uintptr_t)tex_ptr; K.w[8] = tex_fmt; K.w[9] = tex_w | tex_h << 16;
-        K.w[10] = (unsigned)fge | (unsigned)abe << 1 | (unsigned)((zb >> 32) & 1) << 2 | tx << 3 | pd << 15;
+        K.w[10] = (unsigned)fge | (unsigned)abe << 1 | (unsigned)((zb >> 32) & 1) << 2 | tx << 3 | (unsigned)trs << 15 | (unsigned)pts << 16;
         memcpy(&K.w[11], &T->sx, 4); memcpy(&K.w[12], &T->sy, 4); K.w[13] = T->pw | (uint32_t)T->ph << 16;
         const uint32_t h = K.w[7] ^ K.w[0] ^ K.w[3] ^ K.w[10] ^ K.w[5];
         E = &bme[(h ^ h >> 5 ^ h >> 11 ^ h >> 19) & (BME_N - 1)];
@@ -2319,13 +2365,12 @@ static void build_full(void) {
      * without depth write): after a TR primitive of the scene the GS draws them over it, the PVR's OP / PT lists
      * would draw them under it (TR renders last) */
     cur.force_a = 0;
-    if (ord && T->open >= 0 && list != TA_TR) {
-        const scn_t *s = &scn[T->open];
-        if (s->tr_seen) {
+    if (list != TA_TR) {
+        if (trs) {
             if (list == TA_PT) { src = PVR_BLEND_SRCALPHA; dst = PVR_BLEND_INVSRCALPHA; }
             else { src = PVR_BLEND_ONE; dst = PVR_BLEND_ZERO; }
             list = TA_TR; cur.promoted = 1;
-        } else if (list == TA_OP && s->pt_seen) { list = TA_PT; cur.force_a = 1; cur.promoted = 1; }
+        } else if (list == TA_OP && pts) { list = TA_PT; cur.force_a = 1; cur.promoted = 1; }
     }
     cur.list = list; cur.use_fix = fix && list == TA_TR;
     cur.pt_need = list == TA_PT && !cur.force_a ? pt_need : 0; cur.fixalpha = gk == GK_BLOB ? DC_GFX_BLOB_ALPHA : (gs.alpha[c] >> 32) & 0xFF;
@@ -2441,6 +2486,7 @@ static int list_ready(int clear) {   /* scene segment, room for a small primitiv
     if (lserial[l] != cur.serial) {
         if (cur.clip_en) ta_put32(l, cur.clip);
         ta_put32(l, (const uint32_t *)&cur.hdr);
+        s->reads |= (uint16_t)cur.reads;
         lserial[l] = cur.serial;
     }
     return 1;
@@ -3917,8 +3963,7 @@ static int list_spill(int chk) {   /* chk 0: strm_next has asked opb_ok */
     if (chk && !opb_ok(si)) return 0;
     if (strm < 0) {
         scn_t *s = &scn[si]; tgt_t *T = &tg[s->tgt];
-        tgt_geometry(T);
-        if (!tgt_buf(T, s->dst)) return 0;
+        if (!scn_dst(si)) return 0;
         /* scenes sealed earlier render first: send them now (their pool entries become dead) */
         int ord[SCN_MAX], no = 0;
         for (int k = 0; k < nscn; k++) if (!scn[k].drop && scn[k].order > 0 && !scn[k].sent) ord[no++] = k;
