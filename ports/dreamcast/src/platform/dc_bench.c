@@ -150,7 +150,7 @@ void dc_bench_tick(void) {
     uint32_t now = (uint32_t)timer_ms_gettime64();
     if (!rows[0][0]) {
         t_start = now;
-        snprintf(rows[0], sizeof rows[0], "BENCH  load s   avg p90  wst    P    D    A    C skip");
+        snprintf(rows[0], sizeof rows[0], "BENCH load s   avg p90  wst    P    D    A    C skip");
         printf("BENCH| %s\n", rows[0]);
     }
     const bstage_t *s = &bench_stages[k];
