@@ -81,9 +81,9 @@ def main():
     if a.check and os.path.exists(a.o):
         rank = {l.strip(): i for i, l in enumerate(open(a.o)) if l.strip() and l[0] != '#'}
         units.sort(key=lambda u: (u[3], rank.get(u[2], 1 << 30)))
-    r = []; x = lo + 0x400; g = 0
+    r = []; x = lo + 0x100; g = 0                      # behind the startup object (0xE0 bytes)
     for s, sz, n, k in units:
-        if k != g: x = blo if k == 2 else x + 0x40; g = k
+        if k != g: x = blo if k == 2 else ((x + 31) & ~31) + 0x20; g = k   # 0x20: the marker object dc_gametext_begin
         x = (x + 31) & ~31; r.append('%x %x %x %s %d' % (s, sz, x, n, k)); x += sz
     td = tempfile.mkdtemp(prefix='ilayout'); tool = os.path.join(td, 'ilayout'); uf = os.path.join(td, 'units'); open(uf, 'w').write('\n'.join(r) + '\n')
     subprocess.run(['g++', '-O3', '-march=native', '-o', tool, os.path.join(HERE, 'ilayout.cpp')], check=True)

@@ -114,12 +114,18 @@ def text_order(src, order_f, gametext, resident, defs, q):
         dst, sec = (bss, '.bss.') if n.startswith('bss:') else (native, '.text.')
         o, _, n = (n[4:] if dst is bss else n).rpartition('.o:')
         dst.append('    *%s(%s%s)' % (o + '.o' if o else '', sec, n))      # a static: only in the object of that name
-    out = ['    /* coldsplit.py --textorder: %d native functions, %d game objects */' % (len(native), len(game))]
+    out = ['    /* coldsplit.py --textorder: %d native functions, %d game objects */' % (len(native), len(game)),
+           '    *_kos_startup.o(.text .text.*)']                        # _start: 1ST_READ.BIN is entered at its first byte
     for n in native: out += ['    . = ALIGN(32);', n]
     out += ['    . = ALIGN(32);', '    %s(.text .text.*)' % q(gametext[0])]
     for f in game: out += ['    . = ALIGN(32);', '    %s(.text)' % q(f)]
     out += ['    %s(.text)' % q(f) for f in resident if f not in done]
     out += ['    %s(.text .text.*)' % q(gametext[1])]
+    # .text grows by the alignment of the listed functions; the script's empty .sub0-.sub9 (unused I-cache-sized overlays)
+    # align the end of .text to 8 KiB: that padding goes instead
+    ic = 'ICACHE_SIZE = 0x2000 ;'
+    if src.count(ic) != 1: sys.exit('coldsplit: --textorder: the linker script has no ' + ic)
+    src = src.replace(ic, 'ICACHE_SIZE = 32 ;')
     for st, new in (('    *(.text .stub .text.* .gnu.linkonce.t.*)\n', out),
                     ('   *(.dynbss)\n', [l for b in bss for l in ('   . = ALIGN(32);', b)])):
         if src.count(st) != 1: sys.exit('coldsplit: --textorder: the linker script has no single statement ' + st.strip())
