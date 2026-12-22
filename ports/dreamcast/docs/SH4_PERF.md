@@ -585,13 +585,14 @@ Most of a Dragon Road update is stall, not work. The misses are spread: no funct
 A fully associative cache of the same size would miss 38 % less (prompt window): the bound for placement. 84 % of the bytes of a
 missed resident line are used, so splitting error paths out of the hot functions would gain little.
 
-Same traces (hw-int 201d12f4) on the linked layouts before and after (`order_text.py --check`; hw-int 348f6222 = with the order file):
+Same traces (hw-int 201d12f4) replayed on the linked layouts before and after (`order_text.py --check`; after = hw-int 348f6222 linked
+with this order file, all 444 items at their offsets). Code changes between the two builds are not in the numbers, only the layout:
 
 | Trace | I-misses | D cost (misses + 0.5 write-backs) |
 |---|---|---|
-| Dragon Road start, 2 updates | 620,651 -> 540,882 (-13 %) | 661,116 -> 631,720 (-4 %) |
-| tutorial at the prompt, 3 updates | 383,784 -> 320,556 (-16 %) | 346,206 -> 316,850 (-8 %) |
-| tutorial, run forward, 3 updates | 407,558 -> 342,580 (-16 %) | 377,808 -> 360,784 (-5 %) |
+| Dragon Road start, 2 updates | 620,651 -> 513,752 (-17 %) | 661,116 -> 589,820 (-11 %) |
+| tutorial at the prompt, 3 updates | 383,784 -> 320,317 (-17 %) | 346,206 -> 287,104 (-17 %) |
+| tutorial, run forward, 3 updates | 407,558 -> 323,095 (-21 %) | 377,808 -> 334,546 (-11 %) |
 
 Refresh on the final sources, no emulator run needed: the traces of an older ELF are moved by symbol name (`OLD_ELF:PREFIX`).
 A new item set repacks the unlisted functions behind it, which costs about a third of the predicted gain; `--keep` then rearranges
