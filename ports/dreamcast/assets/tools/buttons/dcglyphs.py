@@ -48,7 +48,7 @@ def _finish(im, w, h):
     return np.asarray(im.resize((w, h), Image.BOX), np.uint8).copy()
 
 def draw(kind, w, h, style='icon'):
-    kind, _, arg = kind.partition(':')          # STICK:<dx> = thumb cap tilted by dx * size (animation frames)
+    kind, _, arg = kind.partition(':')          # STICK:<dx>[/<dy>] = thumb cap tilted by dx, dy * size (animation frames)
     W, H = w * SS, h * SS
     im = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
     s = min(W, H); cx, cy = W / 2, H / 2
@@ -105,12 +105,13 @@ def draw(kind, w, h, style='icon'):
     elif kind == 'STICK':
         r = s * 0.48
         d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(22, 22, 26, 255))                       # gate
-        dx = float(arg or 0) * s; r2 = r * 0.78
+        dx, dy = ([float(q) * s for q in arg.split('/')] + [0.0, 0.0])[:2] if arg else (0.0, 0.0); r2 = r * 0.78
         tx = min(max(cx + dx, r2), W - r2)                                                          # tilted cap
-        d.ellipse([tx - r2, cy - r2, tx + r2, cy + r2], fill=(150, 150, 158, 255))
+        ty = min(max(cy + dy, r2), H - r2)
+        d.ellipse([tx - r2, ty - r2, tx + r2, ty + r2], fill=(150, 150, 158, 255))
         r3 = r * 0.52
-        d.ellipse([tx - r3, cy - r3, tx + r3, cy + r3], fill=(100, 100, 108, 255))
-        _glaze(im, 'ellipse', [tx - r3 * 0.8, cy - r3 * 0.95, tx + r3 * 0.6, cy - r3 * 0.1], (190, 190, 198, 120))
+        d.ellipse([tx - r3, ty - r3, tx + r3, ty + r3], fill=(100, 100, 108, 255))
+        _glaze(im, 'ellipse', [tx - r3 * 0.8, ty - r3 * 0.95, tx + r3 * 0.6, ty - r3 * 0.1], (190, 190, 198, 120))
     else:
         raise ValueError(kind)
     return _finish(im, w, h)
