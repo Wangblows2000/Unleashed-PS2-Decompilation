@@ -9,6 +9,7 @@
 #include <dc/pvr.h>
 #include "pvr_ta.h"
 #include "../dma/dc_dma.h"
+#include "../platform/dc_hwwatch.h"
 
 uint8_t ta_pool[TA_NCHUNKS << (TA_CHUNK_SHIFT + 5)] __attribute__((aligned(32)));
 uint16_t ta_chunk[TA_NLISTS][TA_NCHUNKS];
@@ -100,7 +101,11 @@ static void guard_line(uint32_t n, const char *what, uint32_t a, uint32_t b, uin
 volatile int ta_yuv_busy;                   /* a movie frame is being converted (ta_yuv_begin .. ta_yuv_end) */
 static kthread_t *volatile yuv_thd;
 static int wait_ready(void) {               /* pvr_wait_ready with the timeout reported */
-    if (pvr_wait_ready() >= 0) return 0;
+    uint32_t t0 = (uint32_t)timer_us_gettime64();
+    int r = pvr_wait_ready();
+    dc_perf_add(DCP_PVR, (uint32_t)timer_us_gettime64() - t0);   /* perf line (src/prof/dc_hud.c) */
+    if (r >= 0) return 0;
+    dc_perf_rtmo++;
     guard_line(++g_tmo, "render timeout", ta_last.lbytes[0], ta_last.lbytes[1], ta_last.lbytes[2]);
     return -1;
 }
@@ -113,7 +118,9 @@ void ta_yuv_begin(void) {
     yuv_thd = thd_get_current();
     ta_yuv_busy = 1;
     if (!ta_is_open) wait_ready();
+    uint32_t t0 = (uint32_t)timer_us_gettime64();
     pvr_wait_render_done();
+    dc_perf_add(DCP_PVR, (uint32_t)timer_us_gettime64() - t0);
 }
 void ta_yuv_end(int complete) {
     ta_yuv_busy = 0; yuv_thd = NULL;
@@ -123,6 +130,15 @@ void ta_yuv_end(int complete) {
 static uint64_t open_t0, open_t1;
 static uint32_t open_b0;
 static uint32_t tmo, last_rtt, lw, lh, ls;  /* hang report: the scene whose render is awaited */
+/* Hang report line (dc_hwwatch.c): render timeouts, the scene whose render was last awaited (render target WxH /
+ * stride, or the framebuffer), TA bytes per list (opaque / punch-through / translucent) of the last frame. */
+int dc_pvr_diag(char *b, int n) {
+    int o = snprintf(b, (size_t)n, "pvr tmo%lu ", (unsigned long)g_tmo);
+    if (last_rtt) o += snprintf(b + o, (size_t)(n - o), "rtt%lux%lu/%lu", (unsigned long)lw, (unsigned long)lh, (unsigned long)ls);
+    else o += snprintf(b + o, (size_t)(n - o), "fb");
+    return o + snprintf(b + o, (size_t)(n - o), " TA op%lu pt%lu tr%lu", (unsigned long)ta_last.lbytes[0],
+                        (unsigned long)ta_last.lbytes[1], (unsigned long)ta_last.lbytes[2]);
+}
 /* 1: scene open (send its lists, then ta_close); 0: not kicked (bad target, reported): send nothing. */
 int ta_open(pvr_ptr_t rtt, uint32_t rw, uint32_t rh, uint32_t stride) {
     if (rtt ? (rw == 0 || rh == 0 || stride < rw || (stride & 3)) : (rw | rh | stride) != 0) {
@@ -136,15 +152,10 @@ int ta_open(pvr_ptr_t rtt, uint32_t rw, uint32_t rh, uint32_t stride) {
     open_t0 = DC_STAT_NS(); open_b0 = ta_cur.bytes;
     DC_CRUMB(CR_TA, 0xA, (uint32_t)(uintptr_t)rtt);
     if (wait_ready() < 0) {                 /* previous scene's TA data handed to the renderer; < 0: render timed out */
-        extern void dc_hw_report(const char *const *l, int n) __attribute__((weak));
-        if (++tmo == 20 && dc_hw_report) {  /* PVR hung (hardware rejects something Flycast accepts): report on screen */
-            static char b[4][48]; const char *l[4] = { b[0], b[1], b[2], b[3] };
-            snprintf(b[0], 48, "PVR HANG: 20 render timeouts");
-            snprintf(b[1], 48, "ISTNRM %08lx ISTERR %08lx", (unsigned long)*(volatile uint32_t *)0xA05F6900u, (unsigned long)*(volatile uint32_t *)0xA05F6908u);
-            if (last_rtt) snprintf(b[2], 48, "awaited: rtt %lux%lu stride %lu", (unsigned long)lw, (unsigned long)lh, (unsigned long)ls);
-            else snprintf(b[2], 48, "awaited: framebuffer scene");
-            snprintf(b[3], 48, "TA B op %lu pt %lu tr %lu", (unsigned long)ta_last.lbytes[0], (unsigned long)ta_last.lbytes[1], (unsigned long)ta_last.lbytes[2]);
-            dc_hw_report(l, 4);
+        if (++tmo == 20 && dc_hw_report) {  /* PVR hung (hardware rejects something Flycast accepts): the hang report
+                                             * (dc_hwwatch.c) now, its pvr line (dc_pvr_diag) names the awaited scene */
+            static const char *const l[1] = { "PVR HANG: 20 render timeouts" };
+            dc_hw_report(l, 1);
         }
     }
     last_rtt = rtt != 0; lw = rw; lh = rh; ls = stride;

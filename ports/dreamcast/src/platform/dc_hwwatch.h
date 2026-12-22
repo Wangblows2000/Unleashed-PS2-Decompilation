@@ -1,0 +1,36 @@
+/* dc_hwwatch: the one on-screen hang report (dc_hwwatch.c) and the always-on perf line (src/prof/dc_hud.c).
+ * Diagnostics only: nothing here changes what the game, DMA, disc, audio or PVR code does. Weak: test ELFs without
+ * dc_hwwatch.c / dc_hud.c link without them. */
+#pragma once
+#include <stdint.h>
+/* Paint report lines (and the thread snapshot below them) over the displayed picture; serial too. */
+void dc_hw_report(const char *const *l, int n) __attribute__((weak));
+/* Paint the FATAL screen (reason, address or 0). Any context, IRQs masked or not; returns with IRQs masked, and the caller
+ * must stop. dc_dbgio_tail: console byte `back` from the end of what was written (1 = last), -1 = none. */
+void dc_hw_fatal(const char *why, uint32_t addr) __attribute__((weak));
+int dc_dbgio_tail(uint32_t back) __attribute__((weak));
+/* Name for a wait object in the report (static objects of platform modules; up to 24). */
+void dc_hw_name(const void *obj, const char *name) __attribute__((weak));
+#define DC_HW_NAME(o, n) do { if (dc_hw_name) dc_hw_name((o), (n)); } while (0)
+/* Set once a report is painted: the perf line stops drawing over it. */
+__attribute__((weak)) volatile int dc_hw_reported;
+
+/* ---- perf line counters (dc_hud.c reads them once a second) ----
+ * Microseconds spent at existing wait points, accumulated by the code that already brackets the wait with timer reads
+ * (or one pair of reads added around the wait itself: never per primitive). Weak common definitions: every TU that
+ * includes this header shares one copy, so a module links with or without dc_hud.c. Plain += from several threads: a
+ * preemption between load and store can drop one sample (diagnostic counters, no lock). */
+enum { DCP_PVR,     /* pvr_wait_ready / render done (pvr_ta.c) + dc_dma_wait on the PVR engine (TA / texture DMA) */
+       DCP_AICA,    /* dc_dma_wait on the AICA engine (G2 DMA) + CPU G2 copies (spu_memload: G2 FIFO waits) */
+       DCP_COLD,    /* .cold code page-ins (dc_cold.c cold_fill: L2 VRAM copy or disc read + decode) */
+       DCP_N };   /* disc: dc_disc_stats.busy_us (dc_disc.c raw_read, already timed: drive busy incl. page-in reads) */
+__attribute__((weak)) volatile uint32_t dc_perf_us[DCP_N];
+__attribute__((weak)) volatile uint32_t dc_perf_upd_n, dc_perf_upd_us, dc_perf_upd_max;   /* game updates, sum / worst us */
+__attribute__((weak)) volatile uint32_t dc_perf_rtmo;                                      /* PVR render timeouts since boot */
+static inline void dc_perf_add(int k, uint32_t us) { dc_perf_us[k] += us; }
+static inline void dc_perf_update(uint32_t us) {   /* one game update took us (dc_gfx_policy.c dc_fskip_flip) */
+    dc_perf_upd_n++; dc_perf_upd_us += us;
+    if (us > dc_perf_upd_max) dc_perf_upd_max = us;
+}
+/* The perf line's current text (dc_hud.c; "" before the first second), shown in the hang report too. */
+extern const char *dc_hud_text(void) __attribute__((weak));

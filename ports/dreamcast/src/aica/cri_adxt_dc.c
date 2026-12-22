@@ -26,6 +26,7 @@
  * handles are opened by the wrappers (ADXF handle allocation is serialised by the EE token) and read / closed by
  * the worker. Shared state is under g_mx; no disc I/O and no __real_ call is made while holding it. */
 #include <kos.h>
+#include "../platform/dc_hwwatch.h"
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
@@ -271,6 +272,7 @@ static int start_native(U h, int kind, ADXF f, int afs, U a1, U a2, const char *
         /* g57 stk: hw 808 B: 8 KiB, canary-guarded (docs/MEMORY_FIT.md 21, i23) */
         static const kthread_attr_t at = { .create_detached = true, .stack_size = 8192, .prio = PRIO_DEFAULT - 1, .label = "aica-adxt" };
         if (!(g_thr = dc_thd_create(&at, worker, NULL))) { printf("AICA MISS stream: no worker thread\n"); return 0; }
+        DC_HW_NAME(&g_wake, "adxt wk"); DC_HW_NAME(&g_cv, "adxt cv"); DC_HW_NAME(&g_mx, "adxt mtx");
     }
     mutex_lock(&g_mx);
     slot_t *s = find(h);

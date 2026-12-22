@@ -11,6 +11,8 @@
 #include <dc/sound/sound.h>
 #include <dc/vblank.h>
 #include <stdio.h>
+#include "platform/dc_hwwatch.h"
+#include <arch/timer.h>
 #include <stdlib.h>
 #include <string.h>
 #include <malloc.h>
@@ -158,7 +160,9 @@ static void put(aica_ast_t *p, int c, uint32_t aram, uint32_t n) {
         dc_dma_ticket t = dc_dma_aica(aram, p->out[c], n, 0, NULL, NULL);
         if (t) { p->tk[c] = t; aica_ast_stats.dma++; return; }
     }
+    uint32_t t0 = (uint32_t)timer_us_gettime64();
     spu_memload(aram, p->out[c], n);
+    dc_perf_add(DCP_AICA, (uint32_t)timer_us_gettime64() - t0);   /* perf line (src/prof/dc_hud.c) */
 }
 static void out_wait(aica_ast_t *p, int c) {        /* out[c] may be rewritten / its ring segment played */
     if (p->tk[c]) { dc_dma_wait(DC_DMA_AICA_ENGINE, p->tk[c]); p->tk[c] = 0; }

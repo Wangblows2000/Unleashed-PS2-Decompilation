@@ -28,6 +28,7 @@
 #include <kos/timer.h>
 #include <arch/cache.h>
 #include <arch/irq.h>
+#include "dc_hwwatch.h"
 
 dc_disc_stats_t dc_disc_stats;
 uint32_t dc_disc_sim_kbps, dc_disc_sim_seek_us;
@@ -184,12 +185,15 @@ static void io_account(uint32_t lba, uint32_t n, uint64_t emu_us) {
     io_tick(now);
 }
 
+static volatile uint32_t g_cmd_t0, g_cmd_lba, g_cmd_n;   /* hang report: running drive command, start us | 1 (0 = none) */
 static int cmd_read(uint32_t lba, uint32_t n, void *buf, int dma) {
     int r = -1, tries;
     for (tries = 0; tries <= RETRIES; tries++) {
         uint64_t t0 = timer_us_gettime64();
         DC_CRUMB(CR_DISC, lba, (uint32_t)(uintptr_t)buf | (dma ? 1u : 0u));
+        g_cmd_lba = lba; g_cmd_n = n; g_cmd_t0 = (uint32_t)t0 | 1u;
         r = dma ? cdrom_read_sectors_ex(buf, lba + 150, n, true) : cdrom_read_sectors(buf, lba + 150, n);  /* FAD = LBA + 150 */
+        g_cmd_t0 = 0;
         io_account(lba, n, timer_us_gettime64() - t0);
         DC_CRUMB(CR_DISC_END, lba, (uint32_t)r);
         if (r == ERR_OK) return 0;
@@ -301,6 +305,16 @@ static void *reader(void *arg) {
     return 0;
 }
 
+/* Hang report line (dc_hwwatch.c): reader phase, running command age and extent, queue length, completions. */
+int dc_disc_diag(char *b, int n) {
+    uint32_t t0 = g_cmd_t0;
+    int q = -1;                                 /* -1: queue locked (being changed) */
+    if (g_reader && mutex_trylock(&g_q) == 0) { q = 0; for (dc_disc_req *r = g_head; r && q < 99; r = r->next) q++; mutex_unlock(&g_q); }
+    return snprintf(b, (size_t)n, "disc ph%d cmd %lums lba %lu x%lu q%d done %lu", g_phase,
+                    (unsigned long)(t0 ? ((uint32_t)timer_us_gettime64() - t0) / 1000u : 0), (unsigned long)g_cmd_lba,
+                    (unsigned long)g_cmd_n, q, (unsigned long)g_done_seq);
+}
+
 static mutex_t g_cm;
 static void start_reader(void) {
     static kthread_attr_t at = { .create_detached = true, .stack_size = 8192, .prio = PRIO_DEFAULT - 1, .label = "gdrom" };
@@ -311,6 +325,7 @@ static void start_reader(void) {
     mutex_init(&g_q, MUTEX_TYPE_NORMAL); cond_init(&g_cv); sem_init(&g_qsem, 0); mutex_init(&g_cm, MUTEX_TYPE_NORMAL);
     g_head = g_tail = 0;
     g_reader = thd_create_ex(&at, reader, 0);
+    DC_HW_NAME(&g_cv, "disc cv"); DC_HW_NAME(&g_qsem, "disc q"); DC_HW_NAME(&g_q, "disc mtx"); DC_HW_NAME(&g_cm, "disc sct");
 }
 
 extern void dc_vm_note_write(uint32_t va, uint32_t len) __attribute__((weak));   /* src/mem/dc_vmem.c */

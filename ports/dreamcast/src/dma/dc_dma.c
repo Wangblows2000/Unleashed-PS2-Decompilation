@@ -12,7 +12,9 @@
 #include <dc/sq.h>
 #include <dc/spu.h>
 #include <dc/g2bus.h>
+#include <stdio.h>
 #include "dc_dma.h"
+#include "../platform/dc_hwwatch.h"
 
 dc_dma_stats_t dc_dma_stats;
 
@@ -161,6 +163,17 @@ static void engine_start(int e) {
     else { E->stalled = 1; dc_dma_stats.start_fail++; }   /* channel held by a foreign user: retried from thread context */
 }
 
+/* Hang report line (dc_hwwatch.c): per engine busy, queued, stalled; read only. */
+int dc_dma_diag(char *b, int n) {
+    int o = 0;
+    for (int e = 0; e < DC_DMA_NENGINES && o < n; e++) {
+        engine_t *E = &eng[e];
+        o += snprintf(b + o, (size_t)(n - o), "%sdma%c b%d q%lu s%d", e ? " " : "", e ? 'A' : 'P', E->busy,
+                      (unsigned long)(E->tail - E->head), E->stalled);
+    }
+    return o;
+}
+
 static void run_deferred(void) {
     while (free_head != free_tail) {
         void *p;
@@ -186,6 +199,7 @@ int dc_dma_init(void) {
     g2_dma_init();                              /* idempotent in KOS; pvr_dma_init() is part of pvr_init() */
     memset(eng, 0, sizeof eng);
     inited = 1;
+    DC_HW_NAME(&eng[DC_DMA_PVR], "dmaP"); DC_HW_NAME(&eng[DC_DMA_AICA], "dmaA");
     return 0;
 }
 
@@ -273,7 +287,10 @@ void dc_dma_wait(int e, dc_dma_ticket t) {
         if (!dc_dma_done(e, t) && eng[e].busy) genwait_wait((void *)&eng[e], "dc_dma wait", 10);
         irq_restore(m);
     }
-    dc_dma_stats.wait_ns += timer_ns_gettime64() - t0;
+    {   uint64_t w = timer_ns_gettime64() - t0;
+        dc_dma_stats.wait_ns += w;
+        dc_perf_add(e == DC_DMA_PVR ? DCP_PVR : DCP_AICA, (w >> 32 ? 0xFFFFFFFFu : (uint32_t)w) / 1000u);   /* perf line (dc_hud.c) */
+    }
     run_deferred();
 }
 void dc_dma_wait_all(void) { for (int e = 0; e < DC_DMA_NENGINES; e++) dc_dma_wait(e, eng[e].issued_seq); }
