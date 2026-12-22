@@ -362,6 +362,7 @@ def main(argv):
     t0 = time.time()
     with open(os.path.join(out, 'stdout.txt'), 'w') as so, open(os.path.join(out, 'stderr.txt'), 'w') as se:
         env = dict(os.environ, FLYCAST_SERIAL_CONSOLE='1')
+        env.setdefault('FLYCAST_GDLAT', '1')     # GD-ROM seek/rotation/CAV transfer model (fork branch hw-gdlat); 0 = stock HLE
         env.setdefault('FLYCAST_FULLMMU', '1')   # forced full MMU (tools/run_flycast.sh); 0 = stock Flycast 2.7 behaviour
         env.update(gpu_env())   # frontend.c defaults to llvmpipe
         if env['FLYCAST_FULLMMU'] == '0': del env['FLYCAST_FULLMMU']   # the core only tests that the variable exists

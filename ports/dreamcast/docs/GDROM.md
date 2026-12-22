@@ -298,3 +298,31 @@ Output: `[io] t=.. ms +.. ms: N cmd N sct N seek, projected HW N ms (seek N), em
 every 5 s while there is drive activity (deltas), and one `[io] load t=a..b ms (..): ...` summary per load burst
 (non-stream commands with no gap of 1 s or more; a game transition is one burst). Stream commands inside a burst are
 listed in its breakdown, since every stream refill during a load costs two seeks on hardware.
+
+## Flycast GD-ROM timing model (`FLYCAST_GDLAT`, hw-disc 2026-12-21)
+
+Flycast with `reicast_hle_bios=enabled` completes a DMA read with no seek, at ~2 MB/s anywhere on the disc, so
+emulator runs hid the console's dominant disc cost. The fork (~/src/flycast, branch `hw-gdlat`,
+core/reios/gdrom_hle.cpp) now delays HLE `GDCC_DMAREAD` completion when `FLYCAST_GDLAT` is set and not `0`
+(`tools/run_flycast.sh` and `tools/input/run_script.py` set it to 1 by default; `FLYCAST_GDLAT=0` = stock HLE):
+- 2 ms per command;
+- off-sequence FAD (not the previous read's end): seek + settle `58 ms + 130 ms x sqrt(distance / 360,000 sectors)` plus
+  12 ms average rotational latency (half a turn: 12x CAV at the 58 mm outer radius ~2,570 rpm). Total 70..200 ms, the
+  same projection as the `[io]` lines above, so `emulator drive` ms on a GDLAT run ~ `projected HW` ms;
+- transfer at 12x CAV: 1.8 MB/s at the outer edge, scaled by the radius: the high-density area (FAD 45150..549300)
+  spans r = 33..58 mm at constant linear density, `r(fad) = sqrt(33^2 + (58^2 - 33^2) (fad - 45150) / 504150)`:
+  ~1.02 MB/s at its start, 1.8 MB/s at its end (`make dist` uses `--layout end`: data near the outer edge).
+Only completion is delayed: the SH-4 keeps running and the waiting KOS thread sleeps, as on a console. PIO reads
+(`GDCC_PIOREAD`, unused by dc_disc.c: every read is DMA) are not modelled. The numbers are a model (12x CAV, the
+coordinator's seek curve), not drive documentation: calibrate them against the console perf line's disc ms/s
+(branch hw-diag) when the photos come in.
+
+### Stage-loop disc traffic, release build (Flycast, before the model; `[io]` projected HW time)
+Runs `/media/wobbles/MAINSTORAGE/dcport/runs/hwfix3-chip` (dist, vis_chip_tut) and `hw2m-dr` (dr_xl):
+- Windmill Isle tutorial play (t = 117..163 s): per 5 s up to 37 cmd / 34 seek; cold 8-26 cmd (code page-ins: one
+  CLZ1 page ~22 sectors each, all seeks), afs 2-13 cmd (game ADXF reads), stream 7-9 cmd (16 sectors each, 2-7 of them
+  seeks because they interleave); projected HW 0.8-4.9 s per 5 s, the page-ins on the faulting (game) thread. Plus
+  ~13 code pages copied VRAM L2 -> frame per game frame (`cold: pl` counts ~50 per page per 2 s for pages 21 24 26 32
+  62 63 64 67 76 78 80): the per-frame code set exceeds the frames left after the core pins.
+- Dragon Road play: cold 1-5 cmd, afs 0-6 cmd, stream 7-8 cmd per 5 s; projected HW 1.1-2.3 s per 5 s. The same
+  cold pages (22 25 27 28 34 35 41 42 47 50 57 63 74 78 80) come back from the disc in every play window.
