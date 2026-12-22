@@ -17,6 +17,12 @@ typedef void *pvr_ptr_t;
 #define DC_STAT_NS() 0ull
 #define DC_CRUMB(a, b, c) ((void)0)
 #define DC_PVRMEM_TOP(n) vm_alloc()
+#pragma GCC diagnostic ignored "-Waddress"
+#define DC_PVRMEM_CODE(n) vm_alloc()
+static uint64_t host_ms;
+static uint64_t timer_ms_gettime64(void) { return host_ms += 100; }
+static uint32_t dc_pvrmem_other_peak(uint32_t *now) { *now = 0; return 0; }
+static void dc_pvrmem_not_code(void *p) { (void)p; }
 static int irq_off, fails, depth;
 static uint32_t rng = 1;
 static uint32_t rnd(uint32_t n) { rng ^= rng << 13; rng ^= rng >> 17; rng ^= rng << 5; return rng % n; }
@@ -170,7 +176,7 @@ static void tex_op(void) {
         }
         break;
     case 3: dc_cold_l2_release_span(1 + rnd(3 * DC_VM_FRAME), (int)rnd(2)); break;
-    default: l2_keep = L2_KEEP; dc_cold_l2_grow(rnd(24) * VPITCH);
+    default: l2_cap[0] = l2_cap[1] = ~0u; dc_cold_l2_grow(rnd(24) * VPITCH);
     }
     in_tex = 0;
 }

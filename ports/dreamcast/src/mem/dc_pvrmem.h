@@ -13,6 +13,8 @@
  *    l2_release, dc_vmem.c rt_victim), which widens the free gap between the two stacks.
  *  - dc_pvrmem_largest: the largest contiguous free block. Every caller checks it before allocating, so no request
  *    fails; a pvr_mem_malloc that still finds no hole is counted and logged ("pvrmem: ... refused").
+ *  - dc_pvrmem_alloc_code: alloc_top for the victim slots of the code cache, counted apart, so that dc_pvrmem_other_peak
+ *    says how much VRAM everything else needed at once since the last call: the cache takes the rest (dc_cold_l2_grow).
  * Blocks carry no header in VRAM (sizes live in a RAM table): adjacent blocks are exactly their size apart. Addresses
  * are 32-byte aligned P2 VRAM addresses in [PVR_RAM_INT_BASE + texture base, PVR_RAM_INT_TOP), as KOS returned.
  * Any thread; each call masks interrupts for its table walk (at most a few hundred entries). */
@@ -30,9 +32,13 @@ extern "C" {
 #define DC_PVRMEM_WEAK __attribute__((weak))
 #endif
 DC_PVRMEM_WEAK void *dc_pvrmem_alloc_top(uint32_t bytes);   /* NULL when no hole fits (a probe: not counted as refused) */
+DC_PVRMEM_WEAK void *dc_pvrmem_alloc_code(uint32_t bytes);  /* the same, a code cache slot */
+DC_PVRMEM_WEAK void dc_pvrmem_not_code(void *p);            /* a code cache slot given to another tenant */
+DC_PVRMEM_WEAK uint32_t dc_pvrmem_other_peak(uint32_t *now);   /* most bytes held by all but the code slots since the last call; now: held now */
 DC_PVRMEM_WEAK uint32_t dc_pvrmem_largest(void);
 DC_PVRMEM_WEAK void dc_pvrmem_report(void);                 /* one "pvrmem:" serial line; the window peaks restart */
 #define DC_PVRMEM_TOP(n) (dc_pvrmem_alloc_top ? dc_pvrmem_alloc_top(n) : pvr_mem_malloc(n))
+#define DC_PVRMEM_CODE(n) (dc_pvrmem_alloc_code ? dc_pvrmem_alloc_code(n) : DC_PVRMEM_TOP(n))
 #define DC_PVRMEM_FITS(n) (dc_pvrmem_largest ? dc_pvrmem_largest() >= (uint32_t)(n) : 1)
 #ifdef __cplusplus
 }

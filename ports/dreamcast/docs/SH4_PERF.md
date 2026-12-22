@@ -561,6 +561,18 @@ Run (stock pads, any GDI + its ELF; about 1-3 minutes extra per window):
 writes the instruction and data traces of the first N updates (.trc / .dtr). Deck: the core is in
 `~/Downloads/saturncast-linux-x64/flycast-cachesim`. Self test with hand-computed counts: `tests/cachesim/run.sh FLYCAST_DIR`.
 
+### Which code a stage runs: block log and cold order (hw-thrash 2026-12-22)
+Page-in logs and PROF samples name only code that faulted first or was sampled; 283 of 461 disc page-ins of stage play were functions in
+no tier of `src/mem/cold_order.txt`. Two complete sources instead: the `P` lines of the simulator above (short windows, entries per
+update) and, for whole stages, `tests/mem/flycast_blocklog.patch` (Flycast fork, core/hw/sh4/dyna/driver.cpp): `FLYCAST_BLOCKLOG=FILE.blk`
+empties the block cache every emulated second and writes each block compiled again (u32 address, u32 emulated ms).
+
+    FLYCAST_DIR=<patched core> FLYCAST_BLOCKLOG=$PWD/OUT.blk python3 tools/input/run_script.py PAD GDI --out OUT
+    python3 tests/mem/coldexec.py ELF OLD_ORDER NEW_ORDER --day 18=W0.txt,OTHER.elf:OUT.blk ... --night 4E=... --head 20.2 --fault SERIAL...
+
+`OTHER.elf:` matches a dump of another build by function name. `--head` is below the 22 pages of dc_cold.c L2_HEAD because
+coldsplit.py ranks whole objects: the linked tiers end 1.4-1.7 pages later than the estimate; tools/cold_head_check.py checks it.
+
 ### Placement of the hot functions and .bss objects
 `src/gametext/text_order.txt` (generated) lists the resident functions of the frame loop and the .bss objects they touch in
 the order that gives the fewest simulated misses; `tests/mem/coldsplit.py --textorder` puts them in front of .text / .bss, each

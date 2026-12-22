@@ -1,6 +1,6 @@
 #!/bin/sh
 # Host tests of the L2 page cache in src/mem/dc_cold.c: sh tests/mem/l2policy_host.sh
-#  l2policy_host: victim-slot policy (floor, grow margin hysteresis)
+#  l2policy_host: victim-slot policy (floor, grow margin from the measured peak)
 #  l2file_host:   slot bookkeeping (l2_file, l2_drop, l2_done, l2_get, l2_lend, l2_unlend, l2_reclaim, ph_trade, file keys, grow /
 #                 release) under random sequences with other threads running inside every copy; invariants after each step
 # DC_COLD=file: another dc_cold.c (an older version, a mutation).

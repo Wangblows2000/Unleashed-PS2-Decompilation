@@ -755,10 +755,13 @@ runs holding code pages before any texture was evicted.
   take the pages the clock evicts. Only the movie player (dc_cold_l2_release) may go lower.
 - Order: slots holding nothing unique, re-creatable textures of retired frames, raw-tier ANON pages, then code pages.
   The span release takes a run with code pages only after the texture evictions (code 0 before, 1 after).
-- Hysteresis: the bytes texture pressure takes raise the grow margin (l2_keep, 256 KiB .. 2 MiB); after 256 flips
-  without pressure it falls back one slot per 16 flips (a probe: if the textures still need the slot, the next release
-  raises it again, so a steady scene churns at most one slot per 256 flips). The victims no longer regrow into VRAM
-  the textures need the next frame.
+- Growth (hw-thrash 2026-12-22, replaces the hysteresis margin): the slot count grows only into VRAM that nothing but
+  code slots needed in the last 1-2 s: `dc_pvrmem_other_peak` gives the peak bytes of everything else (textures, targets,
+  raw ANON tier, zvram) in the last two 1 s buckets, and l2_keep = 256 KiB + (peak - now). For one bucket after a
+  release the count does not pass what it was. The old margin was the sum of all bytes pressure ever took (to 2 MiB)
+  and fell one slot per 16 flips after 256 quiet flips: 2-4 minutes at 1-3 updates/s, so one texture burst left the
+  cache small for the rest of the stage and disc reads kept the update rate low (0x4E: margin 1408 KiB and 24
+  slots from the first scene to the end of the run, 103 disc page-ins in 53 s of play).
 - Report: `cold: rate ... slots H+V (min, max, grown, released, idle, dup, span, floor N, keep K KiB max M)`.
 - Host tests: `sh tests/mem/l2span_host.sh` (floor counts empty slots, code 0 skips runs with unique pages),
   `sh tests/mem/l2policy_host.sh` (idle / keep stop at the floor, the movie release does not; churn model: 6 MiB,

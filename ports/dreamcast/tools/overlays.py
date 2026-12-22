@@ -723,7 +723,7 @@ def run_image(args):
                          + '; '.join(f'{n}: {", ".join(t[:6])}' for n, t in traps.items()))
 
 def run_hot(args):
-    """PROF serials (tools/prof: 'PROF R pc pr n ...' triples) -> HOT: every overlay function a sample's pc or pr falls in,
+    """PROF serials (tools/prof: 'PROF R pc pr n ...' triples) or cache simulator dumps (cachesim_K.txt) -> HOT: every overlay function a sample's pc or pr falls in,
     by the image ELFs of --out (img/<NAME>.elf, linked at the run-time windows), merged into the file (sample counts add up)."""
     img = os.path.join(args.out, 'img'); syms = []
     for n in NAMES:
@@ -734,6 +734,10 @@ def run_hot(args):
     syms.sort(); starts = [x[0] for x in syms]; hits = {}
     for path in args.serial:
         for l in open(path, errors='replace'):
+            if l.startswith('P ') and l.split()[2] != '0':   # cache simulator dump (docs/SH4_PERF.md): each function run in the window, once
+                v = int(l.split()[1], 16); i = bisect.bisect_right(starts, v) - 1
+                if OVL_VA <= v < OVL_VA + OVL_VSIZE and i >= 0 and v == starts[i]: hits.setdefault(syms[i][2], {})[syms[i][3]] = 1
+                continue
             if not l.startswith('PROF R '): continue
             w = l.split()[2:]
             for k in range(0, len(w) - 2, 3):
