@@ -262,8 +262,15 @@ static void thread_line(const snap_t *s) {
 }
 static uint32_t rep_no;
 static const char *rep_tag = "HANG";            /* "TESTHANG": report requested by a test pad (dc_hw_report_test) */
+#ifdef DC_BENCH
+extern const char *dc_bench_row(int i);   /* BENCH=1 table (dc_bench.c) */
+extern volatile int dc_bench_final;
+#endif
 static int build(const char *const *pre, int npre, uint32_t beat) {
     rn = 0;
+#ifdef DC_BENCH
+    for (int i = 0; dc_bench_row(i); i++) line("%s", dc_bench_row(i));   /* stages done stay on screen */
+#endif
     for (int i = 0; i < npre; i++) line("%s", pre[i]);
     char b[96];
     b[0] = 0; if (dc_ps2k_hang_hdr) dc_ps2k_hang_hdr(b, sizeof b);
@@ -333,6 +340,29 @@ static void paint(const char *const *pre, int npre, uint32_t beat) {
         dbgio_write_str(b);
     }
 }
+#ifdef DC_BENCH
+/* Black screen with these rows only (BENCH table at the end of the sweep). */
+static void bench_screen(const char *const *l, int n) {
+    dc_hw_reported = 1;
+    if (!fb_pick()) { vid_set_start(0); fb_pick(); }
+    if (fb.w < 624 || fb.h < 464) return;
+    fb_clear();
+    for (int i = 0; i < n && i < ROWS; i++) fb_text(i, l[i]);
+}
+/* BENCH sweep over: this thread (above every game thread) keeps the CPU, so the table stays on screen. */
+static void bench_table(void) {
+    const char *l[ROWS];
+    int n = 0;
+    while (n < ROWS && (l[n] = dc_bench_row(n))) n++;
+    for (;;) {
+        uint64_t t = timer_ms_gettime64();
+        while (timer_ms_gettime64() - t < 500) ;    /* a render already queued flips first */
+        bench_screen(l, n);
+        t = timer_ms_gettime64();
+        while (timer_ms_gettime64() - t < 5000) ;
+    }
+}
+#endif
 void dc_hw_report(const char *const *l, int n) {
     paint(l, n > 8 ? 8 : n, dc_hw_beat);
 }
@@ -349,7 +379,8 @@ static char *put_x(char *p, const char *e, uint32_t v) {
  * the caller stops. A fault calls it twice, before and after its register dump: the first reason and registers stay.
  * why = 0: repaint with the console text so far and keep that picture (later calls return: KOS's abort text and the
  * thread stack list would push the dump off the screen).
- * Rows: reason, registers (exceptions only), thread, perf line, then the last console text (it names the trap). */
+ * Rows: (BENCH=1: the table so far,) reason, registers (exceptions only), thread, perf line, then the last console text
+ * (it names the trap). */
 void dc_hw_fatal(const char *why, uint32_t addr) {
     static int calls, keep;
     static char head[3][COLS + 8];
@@ -379,10 +410,14 @@ void dc_hw_fatal(const char *why, uint32_t addr) {
     if (!fb_pick()) { vid_set_start(0); fb_pick(); }
     if (fb.w < 624 || fb.h < 464) return;
     fb_clear();
-    for (int i = 0; i < 3; i++) fb_text(i, head[i]);
-    if (dc_hud_text) fb_text(3, dc_hud_text());
+    int y = 0;                                  /* BENCH=1: table rows on top (at most 16, dc_bench.c) */
+#ifdef DC_BENCH
+    for (; y < ROWS - 11 && dc_bench_row(y); y++) fb_text(y, dc_bench_row(y));
+#endif
+    for (int i = 0; i < 3; i++) fb_text(y + i, head[i]);
+    if (dc_hud_text) fb_text(y + 3, dc_hud_text());
     if (!dc_dbgio_tail) return;
-    enum { T0 = 5, TN = ROWS - T0 };            /* console tail: wrapped at COLS, the last TN rows kept */
+    const int T0 = y + 5, TN = ROWS - T0;       /* console tail: wrapped at COLS, the last TN rows kept */
     int r = 0, x = 0, c;
     for (int i = 0; i < TN; i++) rl[i][0] = 0;
     for (uint32_t back = TN * COLS; back; back--) {
@@ -422,6 +457,9 @@ static void *watch(void *arg) {
     int still = 0;
     for (;;) {
         thd_sleep(1000);
+#ifdef DC_BENCH
+        if (dc_bench_final) bench_table();
+#endif
         if (dc_hw_report_test) { uint32_t k = dc_hw_report_test; dc_hw_report_test = 0; if (k == 1) report_test(); else fatal_test(k); }
         uint32_t b = dc_hw_beat;
         { static uint32_t tick; DC_CRUMB(CR_TICK, ++tick, b); }

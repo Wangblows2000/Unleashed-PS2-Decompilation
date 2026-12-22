@@ -1,0 +1,7 @@
+# BENCH=1 disc with any stage list, no step limit per stage (a thrashing stage needs more than the 2-minute cap of one
+# wait_serial): run with --until-serial "BENCH| DONE"; the result is the BENCH| lines of serial.txt.
+expect_absent /^FAULT:/
+expect_absent /^GAME: MISSING/
+expect_absent "UNLEASHED-DC: exit -> halted"
+repeat 12 wait 7200
+end
