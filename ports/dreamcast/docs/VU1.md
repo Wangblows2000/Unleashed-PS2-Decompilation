@@ -1451,6 +1451,9 @@ nor dual issue.
   path (not the game's for these programs) 3592 -> 3709 / 6176 -> 6263. In-game DR: not measured (Deck link down).
 
 ### Fused no-clip kernel (2026-12-20, ws-render; exact, SH-4 only)
+- Removed 2026-12-22 (hw-direct): the runs of batches below took over all its batches. dc_vu1n_sd_ncf, dc_sd_ncf_PI / PI0 and
+  dc_vu1n_fuse_begin / _slow / _finish / _end no longer exist; the entries about them further down are history. A single
+  6acba9e3 batch goes through sd_nc.
 - 6acba9e3 batches in the stream-direct path (dc_vu1_native2.c `nc_fuse`, sd_sh4.s `SD_NCF` -> `dc_sd_ncf_PI`): one
   assembly loop per batch reads the three VIF streams, writes the input to VU memory (as before), runs nc_batch's VU
   operations and vu1n_ta_iv_s's TA conversion in their order, and stores the TA entry at the pointer `gs_pvr_vu_fuse`
@@ -1982,6 +1985,8 @@ dc_nnmesh.c, draw-leaf wraps, 70 KiB of tables, signature, eviction, free hooks)
   FPSCR, window, room) once, tests each sphere against five planes with FIPR (four window edges, "certainly not tiny"),
   opens the TA strip batch itself (gs_pvr_vu_state / open / cancel), and writes registers, tags and the last GIF vertex for
   the last batch only.  A batch it cannot take stops it before that batch; the handler runs that one, the next asks again.
+- The kernels are dc_sd_ncr_PI / PI0 (sd_sh4.s SD_NCR). The fused join path of single batches (dc_sd_ncf_*, its glue) is gone, the
+  init of the no-clip programs is table loops: -7 KB against the first version.
 - Tests: tests/vu1/sd.mk sdviewrun_<native corpus> (runs against single batches), tests/vu1/ncinit_eq.c.
 - Measured, not kept: the same runner for c7a466da (exact: 0 of 285 / 114 meshes differ on six corpora; harness 2132 -> 1903
   ns/vertex, but in Dragon Road its group went 2.90 -> 3.67 ms per update: many batches cross the near plane, which ends the
