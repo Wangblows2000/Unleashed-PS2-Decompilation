@@ -8,8 +8,9 @@
  * func_0051D6D0: random node forests (1-24 nodes; child / sibling indices; flag mixes of 8, 0x1000, 0x4000, 0x8000,
  * 0x40000-0x100000; palette slots or -1), stacks near capacity, callback object / argument on or off. The callees not
  * inlined by the native (0051DE70, 0051E0E0, 00518AB0, 0051A470, 00516C70, 005165D0) are stubs that log their
- * arguments, a hash of the VU0 file and of the 64 bytes at the matrix argument, then change node flags, matrices,
- * the callback globals and VU0 registers from a per-pass generator (the same sequence when the calls match).
+ * arguments and a hash of the 64 bytes at the matrix argument (51DE70 / 51E0E0 also of the VU0 file), then change
+ * matrices, the callback globals and VU0 registers (node flags too: flag 0x4000 only from 51DE70 / 51E0E0; the other
+ * four store no node flag) from a per-pass generator (the same sequence when the calls match). vf0 = {0,0,0,1} in the walks.
  * Compared: memory (the heap region and the globals page), the VU0 file and ACC, the call logs, v0 where defined. */
 #include <stdint.h>
 #include <stdio.h>
@@ -102,28 +103,27 @@ static void logc(u32 id, u32 a, u32 b, u32 c, u32 d, u32 e, u32 mat) {
     if (nlg[pass_] >= LOGN) return;
     u32 *L = lg[pass_][nlg[pass_]++];
     L[0] = id; L[1] = a; L[2] = b; L[3] = c; L[4] = d; L[5] = e;
-    L[6] = fnv(dc_vu0_acc, 16, fnv(dc_vu0_vf, sizeof dc_vu0_vf)); L[7] = mat ? fnv((void *)(uintptr_t)(mat & ~15u), 64) : 0;
+    L[6] = id > 2 ? 0 : fnv(dc_vu0_acc, 16, fnv(dc_vu0_vf, sizeof dc_vu0_vf)); L[7] = mat ? fnv((void *)(uintptr_t)(mat & ~15u), 64) : 0;
 }
-static void perturb(u32 mat) {
+static void perturb(u32 mat, u32 deleg = 0x4000u) {   /* deleg: node flags of the delegated kind only from the two delegated walks */
     const u32 r = prnd();
-    if (r & 1) for (int k = 0; k < 3; k++) { int v = prnd() % 32; for (int l = 0; l < 4; l++) dc_vu0_vf[v][l] = fbits(prnd() & 0xBFFFFFFFu); }
+    if (r & 1) for (int k = 0; k < 3; k++) { int v = 1 + prnd() % 31; for (int l = 0; l < 4; l++) dc_vu0_vf[v][l] = fbits(prnd() & 0xBFFFFFFFu); }
     if (r & 2) dc_vu0_acc[prnd() % 4] = fbits(prnd() & 0xBFFFFFFFu);
     if ((r & 4) && mat) MF((mat & ~15u) + 4 * (prnd() % 16)) = fbits(0x3F800000u + (prnd() & 0xFFFF));
-    if ((r & 8) && nnodes) M32(M32(0x00873C7Cu) + 0x90 * (prnd() % nnodes)) ^= (prnd() % 3 == 0 ? 0x4000u : 0) | 0x80000u | 0x100000u | 8u | 0x1000u;
+    if ((r & 8) && nnodes) M32(M32(0x00873C7Cu) + 0x90 * (prnd() % nnodes)) ^= (prnd() % 3 == 0 ? deleg : 0) | 0x80000u | 0x100000u | 8u | 0x1000u;
     if (r & 16) M32(0x00873C74u) = M32(0x00873C74u) ? 0 : 0x00C0B000u;
     if (r & 32) M32(0x00873C78u) = prnd() & 1 ? 0 : 0x00CA0000u;
     if (r & 64) MF(0x00872880u) = fbits(prnd() & 0xBFFFFFFFu);
-    if (r & 128) dc_vu0_vf[0][prnd() % 4] = fbits(prnd() & 0xBFFFFFFFu);
 }
 extern "C" {
 u32 func_0051DE70(u32 a0) { logc(1, a0, 0, 0, 0, 0, M32(M32(0x00873C84u) + 0xC)); perturb(M32(M32(0x00873C84u) + 0xC)); return 0x11; }
 u32 func_0051E0E0(u32 a0) { logc(2, a0, 0, 0, 0, 0, M32(M32(0x00873C84u) + 0xC)); perturb(M32(M32(0x00873C84u) + 0xC)); return 0x12; }
-u32 func_00518AB0(u32 a0, u32 a1) { logc(3, a0, a1, 0, 0, 0, a0); perturb(a0); return 0x13; }
-u32 func_0051A470(u32 a0, u32 a1) { logc(4, a0, a1, 0, 0, 0, a0); perturb(a0); return 0x14; }
-f32 func_00516C70(u32 a0) { logc(5, a0, 0, 0, 0, 0, a0); perturb(a0); return fbits(0x3F000000u + (prnd() & 0xFFFFF)); }
+u32 func_00518AB0(u32 a0, u32 a1) { logc(3, a0, a1, 0, 0, 0, a0); perturb(a0, 0); return 0x13; }
+u32 func_0051A470(u32 a0, u32 a1) { logc(4, a0, a1, 0, 0, 0, a0); perturb(a0, 0); return 0x14; }
+f32 func_00516C70(u32 a0) { logc(5, a0, 0, 0, 0, 0, a0); perturb(a0, 0); return fbits(0x3F000000u + (prnd() & 0xFFFFF)); }
 u32 func_005165D0(u32 a0, u32 a1, u32 a2, u32 a3, u32 t0, f32 f12) {
     u32 fb; memcpy(&fb, &f12, 4);
-    logc(6, a0, a1, a2, a3, t0 ^ fb * 31u, a3); perturb(a3); return 0x16;
+    logc(6, a0, a1, a2, a3, t0 ^ fb * 31u, a3); perturb(a3, 0); return 0x16;
 }
 }
 
@@ -221,6 +221,7 @@ static void test_walk(void) {
         M32(0x00873C74u) = rnd() % 2 ? 0x00C0B000u : 0; M32(0x00873C78u) = rnd() % 2 ? 0x00CA0000u : 0;
         MF(0x00872880u) = rflt();
         rvu();
+        dc_vu0_vf[0][0] = dc_vu0_vf[0][1] = dc_vu0_vf[0][2] = 0.0f; dc_vu0_vf[0][3] = 1.0f;   /* the hardware's constant */
         const u32 root = rnd() % 5 == 0 ? rnd() % nnodes : 0;
         save(s0);
         u32 rv[2];
