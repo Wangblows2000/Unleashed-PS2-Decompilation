@@ -94,10 +94,20 @@ What A1 gains, by pairs of the same game update (tools/prof/ab.py, cache simulat
 | Dragon Road, before the run | a6bed73e without A1 -> 495ae5b1 | 93 | -0.2 +-0.3 | -0.1 +-0.0 |
 Night from run_start + 600 fields: the two runs never hold the same state, no pairs.
 The light-scene loss was cache misses of the layout; it is gone in the last row's build.
-@@FINAL@@
+
+Whole branch against hw-int a6bed73e (md5 3070eef8), same method. "slim" = 495ae5b1 (fc9ff0b3): A1 without the dead fused path, no C++ exception runtime.
+"final" = 22a39ad6 (2019930e): the same code with text_order.txt from its own traces (six windows: I-misses 3,457,514 -> 3,085,491, D cost 2,917,126 -> 2,723,686).
+| scene | busy, slim | busy, final (pairs) | of it issue / I-cache / D-cache | ANON pool, KOS low-water KiB: a6bed73e -> slim -> final |
+|---|---|---|---|---|
+| Dragon Road, running | -13.2 +-0.5 | 192 -> 175: -17.3 +-0.7 (90) | -4.5 / -6.9 / -5.2 | 11,328 in all; 67 -> 92 -> 108 |
+| Dragon Road, before the run | -0.2 +-0.3 | 67 -> 65: -1.8 +-0.3 (89) | 0.0 / -1.2 / -0.8 | same |
+| night 0x3C | -5.5 +-0.4 | 128 -> 118: -10.8 +-0.9 (37) | -2.0 / -5.0 / -3.4 | same |
+| tutorial at the prompt | -2.1 +-0.5 | 109 -> 103: -5.0 +-0.3 (78) | -0.9 / -2.1 / -1.9 | same |
+Only the issue part is A1's instructions for certain; the cache parts are A1, the smaller image and the new order together.
 RAM: A1 came with +8.8 KB of code. Now +1.75 KB: the fused single-batch path it replaces is removed (dc_sd_ncf_*, its glue) and nc_init is table loops. The
 C++ exception runtime (libsupc++ throw / terminate, the DWARF unwinder, .eh_frame) was linked for the guard of one function static; own guards
-(dc_cxxrt.c) take 33 KB of image out. .got 8c1b3c50 without A1 -> 8c1acdc4, _end 8c26d7a0 -> 8c269850 (.bss starts on a 16 KiB boundary: -16 KiB).
+(dc_cxxrt.c) take 33 KB of image out. .got 8c1b3c50 without A1 -> 8c1acdc4, _end 8c26d7a0 -> 8c269850 (.bss starts on a 16 KiB boundary: -16 KiB);
+final order: .got 8c1abf04, _end 8c265a20 (-32 KiB; .got is 252 bytes under the boundary: a merge can take 16 KiB of it back).
 KOS low-water follows the layout of a build, not chance: dir1-3 run through the same sequence (435 288 238 191 165 155 123 106), dirf night and tutorial
 too (.. 92). dir0 -> dir1: free before psmem 11,724 -> 11,707 KiB crossed a 64 KiB grain, ANON pool 11,200 -> 11,136 KiB: the "gain" 59 -> 106 KiB of
 low-water was that lost page frame. NOSTATS builds with and without A1: ANON pool 11,328 KiB, low-water 67-68 KiB in all three stages.

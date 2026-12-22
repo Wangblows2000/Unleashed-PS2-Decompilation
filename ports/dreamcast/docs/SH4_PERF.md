@@ -594,6 +594,9 @@ with this order file, all 444 items at their offsets). Code changes between the 
 | tutorial at the prompt, 3 updates | 383,784 -> 320,317 (-17 %) | 346,206 -> 287,104 (-17 %) |
 | tutorial, run forward, 3 updates | 407,558 -> 323,095 (-21 %) | 377,808 -> 334,546 (-11 %) |
 
+Refreshed for hw-direct 22a39ad6 (457 items; Dragon Road, night and tutorial, two windows each, 2 updates a window): I-misses 3,457,514 -> 3,085,491,
+D cost 2,917,126 -> 2,723,686; the order before it still listed four removed functions, which shifted the items behind them. Paired: docs/PERF_LEDGER.md, hw-direct.
+
 Refresh on the final sources, no emulator run needed: the traces of an older ELF are moved by symbol name (`OLD_ELF:PREFIX`).
 A new item set repacks the unlisted functions behind it, which costs about a third of the predicted gain; `--keep` then rearranges
 the same items in an ELF linked with the order file, so everything else stays where the search saw it. ~6 minutes each, relink after each:
