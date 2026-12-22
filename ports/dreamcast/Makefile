@@ -267,6 +267,10 @@ GAME_WRAPS += func_00636AB0
 # 0x516C70 / 0x5160C0 / 0x5157C0 / 0x5165D0 / 0x516800 NN view culling (src/platform/dc_nncull.c, host test th-nncull): matrix
 # scale, sphere and box against the view volume, per-node cull word; seven leaves inlined
 GAME_WRAPS += func_00516C70 func_005160C0 func_005157C0 func_00516800 func_005165D0
+# GS / VIF packet builder leaves of every draw set-up (src/platform/dc_gspacket.c, host test th-gspacket): open / close,
+# packet copy, UNPACK, register shadow flush, VU program call, next / ref tags
+GAME_WRAPS += func_00537960 func_005371A0 func_005371B0 func_00538210 func_00537D40 func_00536B00 func_005380D0
+GAME_WRAPS += func_00536110 func_00537210 func_00537220 func_00536980
 # 0x53FD00 wavelet block decode: hkaChunkCache sizing statistics (src/platform/dc_hkachunk.c, "hkachunk:" line)
 GAME_WRAPS += func_0053FD00
 GAME_WRAPS += func_00523640 func_005327C0 func_00532C40 func_00523900 func_0052BEB0 func_00532A40 func_00532F30 func_005239A0 func_0052CA90 func_005339B0   # dc_meshcull.c: NN rigid mesh-set cull (docs/VU1.md "Mesh-set cull")
@@ -479,6 +483,10 @@ test-host: th-drawsub
 th-nncull:
 	sh tests/asm_c/test_nncull.sh
 test-host: th-nncull
+# GS / VIF packet builder native exact replacements (src/platform/dc_gspacket.c) == the translated originals
+th-gspacket:
+	sh tests/asm_c/test_gspacket.sh
+test-host: th-gspacket
 # CSD native exact replacements (src/platform/dc_csdfast.c) == the translated originals (bin2asm + mips2c, game masks)
 th-csdfast:
 	sh tests/asm_c/test_csdfast.sh
