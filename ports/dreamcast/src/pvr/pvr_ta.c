@@ -64,7 +64,9 @@ uint32_t *ta_grow(int l) {
  *    held back until it ends.
  * Lines: the first 8 of each kind, then every 64th (counts in the line). */
 static uint32_t g_bad, g_tmo, g_yuv, g_hold;
+uint32_t ta_guard_n;
 static void guard_line(uint32_t n, const char *what, uint32_t a, uint32_t b, uint32_t c) {
+    ta_guard_n++;
     if (n <= 8 || !(n & 63)) printf("PVR-GUARD: %s #%lu (%lu %lu %lu)\n", what, (unsigned long)n, (unsigned long)a, (unsigned long)b, (unsigned long)c);
 }
 volatile int ta_yuv_busy;                   /* a movie frame is being converted (ta_yuv_begin .. ta_yuv_end) */
@@ -90,8 +92,59 @@ void ta_yuv_end(int complete) {
     if (!complete) guard_line(++g_yuv, "YUV frame cut by a render start", 0, 0, 0);
 }
 
+/* ---------------- object pointers ----------------
+ * The renderer's bound (gs_pvr.c opb_ok). Sent data: the TA's own position, exact. KOS programs the next block's
+ * address in words (<< 2); a value outside the overflow area is ignored (Flycast: never advances). */
+uint32_t ta_opb_sent(void) {
+    const uint32_t init = PVR_GET(PVR_TA_OPB_INIT), pos = PVR_GET(PVR_TA_OPB_POS) << 2;
+    return pos > init && pos <= PVR_GET(PVR_TA_OPB_END) ? (pos - init) >> 2 : 0;
+}
+/* Data in the pool: per chunk one run of OPB_RUN entries is cut into objects as the TA does (<= 6 triangles, the tiles
+ * of the object's box) and scaled to the chunk. A full pool reads 384 of its 4096 entries. The user clip is not applied
+ * (estimate too high there). */
+#define OPB_RUN 12u
+uint32_t ta_opb_est(int l, uint32_t s, uint32_t e) {
+    uint32_t sum = 0;
+    while (s < e) {
+        uint32_t n = TA_CHUNK - (s & (TA_CHUNK - 1));
+        if (n > e - s) n = e - s;
+        const uint32_t m = n < OPB_RUN ? n : OPB_RUN;
+        const uint32_t *p = ta_entry(l, s + (n - m) / 2);
+        uint32_t t = 0; int nv = 0;
+        float x0 = 0, y0 = 0, x1 = 0, y1 = 0, qx = 0, qy = 0;       /* box; previous vertex */
+        for (uint32_t i = 0; i < m; i++, p += 8) {
+            const uint32_t w = p[0];
+            const int vtx = (w >> 29) == 7;
+            if (vtx) {
+                const float x = ((const float *)p)[1], y = ((const float *)p)[2];
+                if (!nv) { x0 = x1 = x; y0 = y1 = y; }
+                else { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+                nv++;
+            }
+            const int full = nv == 8;
+            if (nv >= 3 && (full || !vtx || (w & (1u << 28)) || i + 1 == m)) {
+                if (x1 >= 0 && y1 >= 0 && x0 < 640.0f && y0 < 480.0f) {
+                    const int a = x0 > 0 ? (int)x0 >> 5 : 0, b = y0 > 0 ? (int)y0 >> 5 : 0;
+                    const int c = x1 < 639.0f ? (int)x1 >> 5 : 19, d = y1 < 479.0f ? (int)y1 >> 5 : 14;
+                    t += (uint32_t)((c - a + 1) * (d - b + 1));
+                }
+                if (full && !(w & (1u << 28))) {                    /* the next object repeats the last two vertices */
+                    const float x = ((const float *)p)[1], y = ((const float *)p)[2];
+                    nv = 2; x0 = x < qx ? x : qx; x1 = x < qx ? qx : x; y0 = y < qy ? y : qy; y1 = y < qy ? qy : y;
+                } else nv = 0;
+            }
+            if (!vtx || (w & (1u << 28))) nv = 0;
+            else { qx = ((const float *)p)[1]; qy = ((const float *)p)[2]; }
+        }
+        sum += m == n ? t : t * n / m;
+        s += n;
+    }
+    return sum;
+}
+
 /* ---------------- TA stream check (dev builds; compiled out with DC_NOSTATS, the dist profile) ----------------
- * Parses every 32-byte entry a sampled scene sends (one scene in TA_CHK_EVERY) the way the TA does and flags what the
+ * Parses every 32-byte entry a sampled scene sends (one in TA_CHK_STRM of the streamed scenes, one in TA_CHK_EVERY of
+ * the others: counted apart and odd, a streamed frame is always stream + present) the way the TA does and flags what the
  * real CLX2 handles differently from Flycast (Flycast's TA keeps everything in host memory and its GL rasterizer clips
  * any float). PVR-GUARD lines (pads fail on them):
  *  - bad vertex: x / y / z not finite, or z = 1/w <= 0 (the ISP's depth / perspective planes are then meaningless);
@@ -102,15 +155,19 @@ void ta_yuv_end(int complete) {
  *  - list type: the first global parameter of a list names another list (the TA latches the list type from it);
  *  - texture: mipmapped non-square (the TSP mip offsets assume u = v), stride + twiddled / mipmapped / paletted,
  *    texture outside the 8 MiB VRAM;
- *  - OPB: object pointers of the scene (one per strip unit of <= 6 triangles per tile its box touches, + end of list)
+ *  - OPB: object pointers of the scene (one per strip object, header strip length, per tile its box touches, + end of list)
  *    need more overflow blocks than pvr_init gave (opb_overflow_count x the per-tile bins). The TA then drops objects
  *    from tiles (TA_OL_LIMIT); Flycast has no limit;
  *  - vertex buffer: estimated parameter bytes (12 per unit + 16..28 per stored vertex) past the vertex buffer.
  * PVR-CHECK lines (every 512 frames, not an error): scenes / vertices checked, zero-area triangles (|det| <
  * TA_CULL_DET: the ISP draws them as one-scanline spans unless culled, see gs_pvr.c TA_CULL_DET), the largest
- * |x| / |y| / z, peak OPB overflow use and peak estimated vertex-buffer bytes of one scene. */
+ * |x| / |y| / z, peak OPB overflow use and peak estimated vertex-buffer bytes of one scene.
+ * PVR-PEAK line (with it, and when the stage changes): peaks since the stage began, per CGameSetting stage id: overflow
+ * words exact (checker) / from the TA's register (console only) of TA_OPB_CAP, of the largest streamed scene the exact
+ * pointers and the renderer's estimate, vertex buffer, streamed scenes checked, scenes ended by the pointer bound. */
 #ifndef DC_NOSTATS
-#define TA_CHK_EVERY 8u
+#define TA_CHK_EVERY 7u
+#define TA_CHK_STRM 3u
 #define TA_TW 20
 #define TA_TH 15
 static const uint8_t chk_bin[TA_NLISTS] = { TA_OPB_OP, TA_OPB_PT, TA_OPB_TR };     /* words per tile block */
@@ -124,14 +181,19 @@ static struct {
     int sprite;                               /* sprite header: 64-byte vertices (not parsed) */
     int clip, cx0, cy0, cx1, cy1;             /* user clip mode (2 inside) and its tile rectangle */
     float ux0, uy0, ux1, uy1;                 /* open strip unit's box */
-    int unit_tris;
+    int unit_tris, unit_max;                  /* triangles in the open object / the header's strip length */
     float px[2], py[2];
     uint32_t vbytes;
     /* window stats */
     uint32_t scenes, verts, degen, opb_peak, vb_peak;
     uint32_t tmax, tmax_at, ptrs_peak;        /* most object pointers in one tile (list << 16 | y << 8 | x), most in a scene */
     float xmax, ymax, zmax;
+    int strm; uint32_t nstrm, reg;            /* a streamed scene; streamed scenes seen; TA_NEXT_OPB use of this scene */
 } ck;
+static struct { uint32_t stage, ovf, reg, vb, sptr, sest, ns, any; } pk = { .stage = ~0u };   /* PVR-PEAK */
+uint32_t ta_strm_open, ta_strm_est, ta_strm_ref;
+static uint32_t pk_ref0;
+extern uint32_t dc_game_stage(void) __attribute__((weak));   /* src/platform/dc_gamecut.c */
 static uint32_t gc_vtx, gc_strip, gc_hdr, gc_list, gc_tex, gc_opb, gc_vb, gc_far;
 /* No GS vertex lies beyond: X / Y are 16-bit 12.4 words (0..4096 px) less XYOFFSET, times the screen scale (<= 2) */
 #define TA_XY_LIM 16384.0f
@@ -165,7 +227,7 @@ static void chk_entries(int l, const uint32_t *e, uint32_t n) {
         const uint32_t pcw = e[0], type = pcw >> 29;
         if (type == 7) {
             if (ck.sprite) { ck.sprite ^= 2; continue; }   /* (sprites: not used by this backend; 2 entries a vertex) */
-            if (!ck.hdr_seen[l]) { guard_line(++gc_hdr, "vertex before the list's first header", (uint32_t)l, pcw, 0); ck.hdr_seen[l] = 1; ck.vsize = 28; }
+            if (!ck.hdr_seen[l]) { guard_line(++gc_hdr, "vertex before the list's first header", (uint32_t)l, pcw, 0); ck.hdr_seen[l] = 1; ck.vsize = 28; ck.unit_max = 2; }
             float x, y, z; memcpy(&x, &e[1], 4); memcpy(&y, &e[2], 4); memcpy(&z, &e[3], 4);
             ck.verts++;
             if (!chk_finite(x) || !chk_finite(y) || !chk_finite(z) || !(z > 0.0f))
@@ -180,7 +242,7 @@ static void chk_entries(int l, const uint32_t *e, uint32_t n) {
             if (ck.nv >= 2) {
                 float det = (ck.px[1] - ck.px[0]) * (y - ck.py[0]) - (ck.py[1] - ck.py[0]) * (x - ck.px[0]);
                 if (!(det > TA_CULL_DET || det < -TA_CULL_DET)) ck.degen++;
-                if (++ck.unit_tris == 6) {                 /* a full unit: the next one repeats the last 2 vertices */
+                if (++ck.unit_tris >= ck.unit_max) {                 /* a full unit: the next one repeats the last 2 vertices */
                     chk_unit_close(l);
                     ck.ux0 = ck.ux1 = x; ck.uy0 = ck.uy1 = y; chk_box(ck.px[1], ck.py[1]);
                     ck.vbytes += 12 + 2 * ck.vsize;
@@ -200,6 +262,7 @@ static void chk_entries(int l, const uint32_t *e, uint32_t n) {
                 guard_line(++gc_list, "list type of the first header", (pcw >> 24) & 7, (uint32_t)l, pcw);
             ck.sprite = type == 5;
             ck.clip = (pcw >> 16) & 3;
+            { static const uint8_t sl[4] = { 1, 2, 4, 6 }; ck.unit_max = sl[(pcw >> 18) & 3]; }
             const int tex = (pcw >> 3) & 1, off = (pcw >> 2) & 1, uv16 = pcw & 1;
             ck.vsize = 12 + 4 + (tex ? (uv16 ? 4 : 8) : 0) + (off ? 4 : 0);
             if (tex) {
@@ -220,13 +283,15 @@ static void chk_entries(int l, const uint32_t *e, uint32_t n) {
     }
 }
 static void chk_open(void) {
-    ck.on = (ck.nscene++ % TA_CHK_EVERY) == 0;   /* by scene, not frame: frame skip (period up to 8) aliased a frame count */
+    ck.strm = ta_strm_open != 0; ta_strm_open = 0; ck.reg = 0;
+    ck.on = ck.strm ? (ck.nstrm++ % TA_CHK_STRM) == 0 : (ck.nscene++ % TA_CHK_EVERY) == 0;
     if (!ck.on) return;
     memset(chk_tiles, 0, sizeof chk_tiles);
     memset(ck.hdr_seen, 0, sizeof ck.hdr_seen);
     ck.nv = 0; ck.vbytes = 0; ck.sprite = 0; ck.unit_tris = 0;
 }
 static void chk_list_end(int l, int keep_open) {
+    if (ck.on) { const uint32_t r = ta_opb_sent(); if (r > ck.reg) ck.reg = r; }   /* list still open: this scene's */
     if (!ck.on || keep_open) return;
     if (ck.nv) { guard_line(++gc_strip, "list ends inside a strip", (uint32_t)ck.nv, (uint32_t)l, 0); chk_unit_close(l); ck.nv = 0; }
 }
@@ -247,13 +312,30 @@ static void chk_close(void) {
     const uint32_t pct = (uint32_t)((uint64_t)ovf * 100u / cap);
     if (pct > ck.opb_peak) ck.opb_peak = pct;
     if (ptrs > ck.ptrs_peak) ck.ptrs_peak = ptrs;
+    pk.any = 1;
+    if (ovf > pk.ovf) pk.ovf = ovf;
+    if (ck.reg > pk.reg) pk.reg = ck.reg;
+    if (ck.vbytes > pk.vb) pk.vb = ck.vbytes;
+    if (ck.strm) { pk.ns++; if (ptrs > pk.sptr) { pk.sptr = ptrs; pk.sest = ta_strm_est; } }
     if (ovf > cap) guard_line(++gc_opb, "OPB overflow (words cap)", ovf, cap, 0);
     if (ck.vbytes > ck.vb_peak) ck.vb_peak = ck.vbytes;
     if (ck.vbytes > TA_VBUF_BYTES) guard_line(++gc_vb, "vertex buffer overflow (est bytes)", ck.vbytes, TA_VBUF_BYTES, 0);
     ck.scenes++;
 }
+static void pk_line(void) {
+    if (!pk.any) return;
+    printf("PVR-PEAK: stage 0x%02lX OPB overflow %lu%% (words %lu, TA reg %lu, cap %u) streamed max pointers %lu est %lu, "
+           "vbuf %lu of %u KiB, streamed checked %lu, ended by pointer bound %lu\n", (unsigned long)pk.stage,
+           (unsigned long)(pk.ovf * 100u / TA_OPB_CAP), (unsigned long)pk.ovf, (unsigned long)pk.reg, (unsigned)TA_OPB_CAP,
+           (unsigned long)pk.sptr, (unsigned long)pk.sest, (unsigned long)(pk.vb >> 10), (unsigned)(TA_VBUF_BYTES >> 10),
+           (unsigned long)pk.ns, (unsigned long)(ta_strm_ref - pk_ref0));
+}
 static void chk_frame(void) {
-    if ((ck.frame++ % (TA_CHK_EVERY * 64u)) == 0 && ck.scenes) {
+    const uint32_t stg = dc_game_stage ? dc_game_stage() : 0;
+    if (pk.stage == ~0u) pk.stage = stg;                /* first frame */
+    if (stg != pk.stage) { pk_line(); memset(&pk, 0, sizeof pk); pk.stage = stg; pk_ref0 = ta_strm_ref; }
+    if ((ck.frame++ % 512u) == 0 && ck.scenes) {
+        pk_line();
         printf("PVR-CHECK: %lu scenes %lu verts, zero-area tris %lu, max |x| %d |y| %d z %d, OPB overflow peak %lu%% (pointers %lu, "
                "tile max %lu list %lu at %lu,%lu), vbuf est peak %lu KiB\n",
                (unsigned long)ck.scenes, (unsigned long)ck.verts, (unsigned long)ck.degen, (int)ck.xmax, (int)ck.ymax, (int)ck.zmax,
@@ -353,8 +435,8 @@ uint32_t ta_send_list(int l, const ta_seg_t *seg, int nseg, int keep_open) {
         rs = s; re = e; open = 1;
     }
     if (open) send_range(l, rs, re);
-    chk_list_end(l, keep_open);
     ta_sync();
+    chk_list_end(l, keep_open);
     if (keep_open) sq_unlock();             /* list left open: no end-of-list; pvr_list_begin locks again */
     else pvr_list_finish();                 /* blank header if empty + end-of-list */
     if (keep_open) ta_cur.submit_ns += DC_STAT_NS() - t0;   /* outside ta_open..ta_close timing */
