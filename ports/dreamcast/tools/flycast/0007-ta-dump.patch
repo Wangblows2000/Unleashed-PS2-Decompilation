@@ -1,0 +1,73 @@
+--- a/core/hw/pvr/Renderer_if.cpp
++++ b/core/hw/pvr/Renderer_if.cpp
+@@ -1,6 +1,7 @@
+ #include <cstdlib>
+ #include "Renderer_if.h"
+ #include "spg.h"
++#include "pvr_mem.h"
+ #include "rend/texconv.h"
+ #include "rend/transform_matrix.h"
+ #include "cfg/option.h"
+@@ -518,6 +519,52 @@
+ 	swapIntervalDetector.reset();
+ }
+ 
++#ifdef LIBRETRO
++// dcport: TA capture for tools/prof/pvr_fill.py. The input script line "option dcport_tadump=NAME" writes NAME.tad in the
++// working directory: every scene from after the next on-screen render to the one after it (one displayed picture), then VRAM.
++// Per scene: "SCN1", TA bytes, the PVR registers (0x2000 bytes, palette included), the TA data. End: "VRAM", bytes, data.
++#include "libretro.h"
++#include <cstdio>
++extern retro_environment_t environ_cb;
++static void dcport_tadump(TA_context *ctx)
++{
++	static std::string last;
++	static FILE *f;
++	static int st;	// 1: wait for an on-screen render, 2: recording
++	retro_variable v { "dcport_tadump", nullptr };
++	if (st == 0)
++	{
++		if (!environ_cb(RETRO_ENVIRONMENT_GET_VARIABLE, &v) || v.value == nullptr || last == v.value)
++			return;
++		last = v.value;
++		st = 1;
++	}
++	const bool rtt = (FB_W_SOF1 & 0x1000000) != 0;
++	if (st == 1)
++	{
++		if (rtt)
++			return;
++		f = fopen((last + ".tad").c_str(), "wb");
++		st = f == nullptr ? 0 : 2;
++		return;
++	}
++	u32 n = (u32)(ctx->tad.End() - ctx->tad.thd_root);
++	fwrite("SCN1", 1, 4, f);
++	fwrite(&n, 4, 1, f);
++	fwrite(&PvrReg(0, u32), 1, 0x2000, f);
++	fwrite(ctx->tad.thd_root, 1, n, f);
++	if (!rtt)
++	{
++		n = VRAM_SIZE;
++		fwrite("VRAM", 1, 4, f);
++		fwrite(&n, 4, 1, f);
++		fwrite(&vram[0], 1, n, f);
++		fclose(f);
++		st = 0;
++	}
++}
++#endif
++
+ void rend_start_render()
+ {
+ 	render_called = true;
+@@ -552,6 +599,9 @@
+ 	if (ctx == nullptr)
+ 		return;
+ 
++#ifdef LIBRETRO
++	dcport_tadump(ctx);
++#endif
+ 	FillBGP(ctx);
+ 
+ 	ctx->rend.isRTT = (FB_W_SOF1 & 0x1000000) != 0;

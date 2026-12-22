@@ -350,6 +350,30 @@ Older emulator measurements (build-time textures, native leaves, RAM rule, real-
   differ). The fast and generic paths fill pool chunks differently (chunk tails), so a flush lands in another strip,
   and a strip cut by a flush is restarted with its last two vertices again.
 
+### PVR render time per picture (hw-fill, 2026-12-22, estimate, not a console measurement)
+Flycast reports the PVR as free. `tools/prof/pvr_fill.c` rasterises the captured TA data of one picture (Flycast core with
+`tools/flycast/0007-ta-dump.patch`, pads from `tests/pvr/fill_pads.sh`) and counts tiles, triangles, shaded pixels and texture
+words; its header lists every constant with its source, guesses marked. est = ISP and TSP side by side, worst = added up.
+The present copy (512 -> 640 columns, linear 565) is 4.1 / 11.3 ms of every picture.
+
+`src/pvr/ta_pass.h` drops the translucent runs that draw nothing (the game's full-screen fade / filter quads at alpha 0, two
+to four in each stage picture, 2.5 ms each).
+`tests/pvr/fill_check.sh FILE.tad...` prints before / after and compares the pixels of every scene; `test_ta_pass self` checks
+the rule on random lists against an exact depth model.
+
+| picture (ms) | OP | PT | TR before -> after | picture est | picture worst |
+|---|---|---|---|---|---|
+| tutorial, prompt | 4.7 | 0.0 | 10.9 -> 3.2 | 19.4 -> 12.7 | 37.3 -> 29.3 |
+| tutorial, start | 4.3 | 1.1 | 17.0 -> 3.0 | 25.8 -> 12.7 | 51.5 -> 30.9 |
+| Dragon Road 5 s | 3.9 | 0.0 | 8.6 -> 1.6 | 16.7 -> 10.2 | 31.1 -> 23.6 |
+| Dragon Road 10 s (flushed: 2 game scenes) | 9.5 | 0.8 | 15.5 -> 3.4 | 31.0 -> 19.3 | 61.1 -> 43.1 |
+| night 0x3C 10 s | 4.5 | 0.7 | 8.5 -> 2.5 | 17.9 -> 12.1 | 36.4 -> 28.7 |
+| Chip talk | 3.1 | 0.0 | 11.3 -> 6.4 | 19.4 -> 14.4 | 38.9 -> 33.9 |
+| loading screen | 3.1 | 0.0 | 17.0 -> 11.8 | 25.0 -> 19.9 | 42.5 -> 37.1 |
+| title menu | 3.1 | 0.0 | 36.5 -> 23.8 | 44.5 -> 31.8 | 122.1 -> 91.1 |
+
+OP / PT / TR: the game scenes only; picture: with the present copy and tile overhead.
+
 ## Open issues
 - RTT output is RGB565: the alpha of 32-bit render targets is lost. ARGB4444 output would need an FB_W_CTRL switch per
   scene.

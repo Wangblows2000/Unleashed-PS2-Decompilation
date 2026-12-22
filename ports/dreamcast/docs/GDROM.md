@@ -364,7 +364,7 @@ From the Dreamcast/Dev.Box System Architecture document, not measured:
 What still used the disc or the VRAM L2 in play, and what now happens:
 | traffic | cause | change |
 |---|---|---|
-| "afs" commands in play | no game ADXF read: ANON re-reads of dropped file pages (`file_refill`, 2-3 commands each) and arithmetic-delta passes (`ad_pass`, the file page again) | a dropped page goes to a VRAM L2 slot keyed (entry sector, offset); its return is a copy, hash-checked. In play no AD pass; a refused page stored to since its read goes to the raw VRAM tier |
+| "afs" commands in play | no game ADXF read: ANON re-reads of dropped file pages (`file_refill`, 2-3 commands each) and arithmetic-delta passes (`ad_pass`, the file page again) | a dropped page goes to a VRAM L2 slot keyed (entry sector, offset); its return is a copy, hash-checked. In play an AD pass only when the raw tier is full (bytes from VRAM first, at most one disc page per 2 s); a refused page stored to since its read goes to the raw VRAM tier |
 | code page first touches | functions entered in play, talk scenes or hubs but placed in `rare` or unlisted, spread over ~60 pages | `#tier warm` (after `load`): ~2,000 functions, 8 pages, read in one sequential pass per stage load / scene entry |
 | L2 copies in talk scenes | Chip talk ran 36 code pages a frame over 29 frames (~1,100 copies/s) | the 62 functions of that loop outside the head tiers lie together at the start of the warm tier. Pinning the cycling pages outside stages was tried and removed: pins learned before the scene left 6 frames for it (1,290 copies/s) |
 | L2 copies in play | the 23 pinned pages were a fixed list; pages used every frame cycled through the 6 free frames while pinned pages ran about once a second (night 48-125 copies/s) | the page used least gives its pin to a cycling page (`dc_vm_pin_sample`, `ph_trade`; a page whose head slot is lent goes to a victim slot first); the per-frame functions moved into the pinned tiers |
@@ -377,4 +377,14 @@ Per second of stage play, Flycast + FLYCAST_GDLAT, dev GDI PROF=0, same pads (pg
 | Dragon Road hp3 | 217 | 1.57 | 0.20 | 0.26 | 0.78 | 1.3 | 0.13 | 107 / 636 |
 | tutorial gdl1 (= pg0 order) | 304 | 2.47 | 0.49 | 0.51 | 1.39 | 9.8 | 0.46 | 82 / 259 |
 | tutorial hp3 | 171 | 1.32 | 0.29 | 0.08 | 0.78 | 1.9 | 0.28 | 37 / 195 |
+| tutorial hp8 | 248 | 1.80 | 0.63 | 0.07 | 0.85 | 2.2 | 0.43 | 26 / 133 |
 | night 0x3C pg0 | 299 | 2.42 | 0.50 | 0.63 | 1.07 | 48.5 | 0.18 | 214 / 542 |
+| night hp5 (worse: day-only pages held the pins) | 180 | 1.39 | 0.26 | 0.19 | 0.81 | 180.0 | 0.21 | 115 / 575 |
+| night hp8 | 251 | 1.94 | 0.77 | 0.19 | 0.69 | 7.8 | 0.35 | 86 / 326 |
+
+hp8 = the final order (one run per row; code page-ins from the disc did not go down at night or in the tutorial against hp3).
+Dragon Road was not run on hp8 (last day run: hp5, 1.3 L2 copies/s, 285 drive ms/s). After the review fixes (dbd6984d, one run each):
+night 0x3C 10.9 L2 copies/s, 0.38 disc page-ins/s; Dragon Road 3.2 and 0.32 (hp5 counted the same way: 5.6 and 0.17). Open: with
+the raw tier full Dragon Road play made 8 arithmetic deltas in 31 s, 1.9 s in all (up to 590 ms each from the disc, ~4 ms from
+VRAM). Its worst update rose to 1102 ms (hp5: 518); that gap also holds three code page-ins, one of them behind such a read. Chip talk scene (tutorial, not stage
+play): L2 copies/s ~1,100 before, ~530 hp3, ~360 hp6, ~490 hp8: still a cycle of more pages than frames.
