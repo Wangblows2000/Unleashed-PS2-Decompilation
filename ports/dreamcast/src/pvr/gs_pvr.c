@@ -3236,6 +3236,12 @@ int gs_pvr_vu_open(const uint32_t *tag, dc_vu1_ta_t *k, const int st) {
     return 1;
 }
 void gs_pvr_vu_cancel(void) { gs_pvr_vu_fgen = 0; vb.on = 0; }
+void gs_pvr_vu_cull(const uint32_t mode) {   /* dc_vu1_ta.h; a header with other culling bits is another state for list_ready */
+    uint32_t *const w = (uint32_t *)&cur.hdr + 1, m = (*w & ~(uint32_t)PVR_TA_PM1_CULLING_MASK) | mode << PVR_TA_PM1_CULLING_SHIFT;
+    if (*w == m) return;
+    strip_end();
+    *w = m; cur.serial = ++serial_ctr; gs_pvr_vu_fgen = 0;
+}
 /* The next packet of a VU1 batch (fans, or strips with the same tag), after begin (or next) returned 1 and before end:
  * the kernel has overwritten k's per-packet scan fields (npos, qlo, zlo, qhi, zhi, amin, ndraw) with this packet's;
  * ntri / nput keep summing; for strips pre / last are still the previous packet's (its open strip is closed here).

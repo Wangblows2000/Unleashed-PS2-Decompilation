@@ -150,25 +150,12 @@ extern dc_vu1n_sph_key_t dc_vu1n_sph_key;
 void dc_vu1n_sph_set(const float L[3][4], const float *grid);
 struct dc_nnmesh_pk;
 int dc_vu1n_sph_out(const uint32_t *tag, const struct dc_nnmesh_pk *t, float lo, float hi);
-/* Runs of batches of one native mesh packet (dc_vu1_native2.c dc_vu1n_nc_run), the per-batch questions asked per run:
- *   dc_vu1n_run_room(tag)     entries free over the pool's unused chunks when packets with this tag join the open strip batch
- *                             fused (TA path on, no fan, the VU's FPSCR, the converter vu1n_ta_iv_s; k->d the next entry, one free there), else 0;
- *   dc_vu1n_sph_run(tag, uses) dc_vu1n_sph_out's planes for the rows set, 5 floats each (a b c -n d: a x + b y + c z - n R
- *                             + d > 0 = the sphere beyond that edge, grid units), counted as `uses` batches; NULL: no window.
- *                             A fifth one is the caller's (dc_vu1n_sph_set keeps it);
- *   dc_vu1n_sph_sure          the answer for a sphere beyond an edge (asked of the state as it is now; the planes may be
- *                             other ones afterwards: ask dc_vu1n_sph_run again) */
+/* Runs of batches of one native mesh packet (dc_strip.c): entries free over the pool's unused chunks when packets with this tag
+ * join the open strip batch fused (TA path on, no fan, the VU's FPSCR, STQ vertices; k->d the next entry, one free there), else 0 */
 uint32_t dc_vu1n_run_room(const uint32_t *tag);
 int dc_vu1n_run_open(const uint32_t *tag, int st);   /* no strip batch open, gs_pvr_vu_state(tag) = st: gs_pvr_vu_open for the
                                  * assembly converter's constants (k: dc_vu1n_fb_k, a new dc_vu1n_fb_gen); 0 = not; the
                                  * batch is the kernel's until it sets dc_vu1_ta_sopen (its first packet joined) */
-float *dc_vu1n_sph_run(const uint32_t *tag, uint32_t uses);
-int dc_vu1n_sph_sure(const uint32_t *tag, const struct dc_nnmesh_pk *t);
-/* the run: up to nt batches from entry t, the streams at *pp (advanced), 6acba9e3's formats; top: TOP of the first batch and
- * of the second (they alternate).  No strip batch open: the run opens one at the first batch it draws.  Returns the batches done (0: none, nothing changed): the TA pool, TPC, the lazy tail and
- * the counters as the handler leaves them batch by batch, TOPS the last one's; VU memory: the last batch's header, tags and
- * last GIF vertex only (no input: nothing reads it, as for a dropped batch) */
-uint32_t dc_vu1n_nc_run(dc_vu1_t *v, const struct dc_nnmesh_pk *t, uint32_t nt, const float *grid, const uint32_t **pp, const uint32_t top[2]);
 /* dc_vu1n_ta_drop: the packet with this tag (NLOOP n, at TOP+112) is not drawn, as a culled one: r2 = the records of
  * its last two vertices (the open strip batch's history and gs_pvr's GS registers); the direct TA path on */
 void dc_vu1n_ta_drop(const uint32_t *tag, const uint32_t *r2, uint32_t n);
@@ -178,7 +165,7 @@ static inline void dc_vu1_iv_gif(dc_vq_t *g, const uint32_t *e, const uint32_t l
     g[1].u[0] = c & 255; g[1].u[1] = (c >> 8) & 255; g[1].u[2] = (c >> 16) & 255; g[1].u[3] = c >> 24;
     g[2].u[0] = e[DC_IV_X]; g[2].u[1] = e[DC_IV_Y]; g[2].u[2] = e[DC_IV_Z]; g[2].u[3] = e[DC_IV_F];
 }
-/* The open strip batch for a run of batches (dc_vu1_native2.c dc_vu1n_nc_run, dc_sd_sh4.c dc_sd_ncr_*; dc_vu1_ta.h "Fused strip packets") */
+/* The open strip batch for a run of batches (dc_strip.c; dc_vu1_ta.h "Fused strip packets") */
 extern uint32_t dc_vu1n_fb_gen;      /* unchanged = the batch's k (dc_vu1n_fb_k) has the same conversion constants */
 /* ta_fuse_d's cached room stands for this tag: dc_vu1n_fzc_miss(tag, k, n, gs_pvr_vu_fgen) 0
  * (gs_pvr_vu_fgen and the tag's words as at the last fuse that answered an entry pointer, and either room for 2 n + 16

@@ -492,8 +492,10 @@ uint32_t __wrap_func_0052CA90(MC_ARGS) { mc_count(1, a0); return __real_func_005
 uint32_t __wrap_func_005339B0(MC_ARGS) { mc_count(2, a0); return __real_func_005339B0(MC_PASS); }
 
 void dc_nnmesh_report(void) __attribute__((weak));   /* dc_vu1.c: the "nnmesh:" line */
+void dc_strip_report(void) __attribute__((weak));    /* dc_strip.c: "strips:" */
 void dc_meshcull_report(void) {   /* PROF windows, after the "gamecut:" line (src/platform/dc_gamecut.c) */
     if (dc_nnmesh_report) dc_nnmesh_report();
+    if (dc_strip_report) dc_strip_report();
     const struct dc_meshcull_stats *s = &dc_meshcull_st;
     printf("meshcull: %lu mesh sets tested, culled %lu near, %lu far, %lu side, %lu draw distance; not tested: %lu no camera, %lu loop "
            "state mismatch; one-matrix object draws %lu, skipped whole %lu\n", (unsigned long)s->tested,

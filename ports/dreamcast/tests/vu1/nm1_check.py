@@ -4,7 +4,7 @@
 usage: nm1_check.py [--jobs N] [MODEL.sno ...]      default: every .sno under assets/extracted/oneps2/unpacked
 Per distinct file, with a decoder of its own (nothing shared with the converter):
  - the vertex lists' strips: the same number in the same order, every vertex the same position, colour / normal and uv
-   words, hence the same triangles, winding and draw order; the entries' vertex counts and strip starts add up;
+   words (records undone), hence the same triangles, winding and draw order; the entries' vertex counts and strip starts add up;
  - each batch's sphere, decoded as dc_nnmesh_sphere does, holds its vertices, and every strip is within the
    strip radius of its own centre (or that radius is the batch's);
  - the rest of the file: byte for byte the original once pointers, sizes and qwc are mapped (every NOF0 pointer reaches
@@ -45,10 +45,16 @@ def nm1_strips(d):
     f32 = lambda x: struct.unpack('<f', struct.pack('<f', x))[0]
     for i in range(nb):
         ns, qx, qy, qz, r, rs, z = struct.unpack_from('<I6H', d, 32 + 16 * i); n = ns >> 26; st = ns & 0x3FFFFFF
-        assert 3 <= n <= 26 and not st & 1 and not st >> n and z == 0
+        assert 3 <= n <= 26 and not st & 1 and not st >> n
         cs = 4 if not fmt & 16 else 6 if fmt & 32 else 12; us = 4 if fmt & 2 else 8
         cb = (n * cs + 3) & ~3
-        V = [(d[q + 12 * k:q + 12 * k + 12], d[q + 12 * n + cs * k:q + 12 * n + cs * k + cs], d[q + 12 * n + cb + us * k:q + 12 * n + cb + us * k + us]) for k in range(n)]
+        if fmt & 0x80:                       # 20-byte records: uv, position, PVR ARGB (every GS byte min(255, 2 x)): the GS colour back
+            assert fmt & 0x3F == 3, 'record format'
+            R5 = [d[q + 20 * k:q + 20 * k + 20] for k in range(n)]; h = lambda x: 0x80 if x == 255 else x >> 1
+            assert all(x == 255 or not x & 1 for r5 in R5 for x in r5[16:]), 'record colour'
+            V = [(x[4:16], bytes((h(x[18]), h(x[17]), h(x[16]), h(x[19]))), x[:4]) for x in R5]
+        else: V = [(d[q + 12 * k:q + 12 * k + 12], d[q + 12 * n + cs * k:q + 12 * n + cs * k + cs], d[q + 12 * n + cb + us * k:q + 12 * n + cb + us * k + us]) for k in range(n)]
+        assert z == (min(v[1][3] for v in V) if fmt & 1 else 0), 'smallest alpha'
         q += 12 * n + cb + us * n; tv += n
         P = [struct.unpack('<3f', v[0]) for v in V]
         c = [f32(g[j] + f32((qx, qy, qz)[j] * g[3])) for j in range(3)]; R = r * g[3]
@@ -62,6 +68,37 @@ def nm1_strips(d):
             out.append(V[a:b])
     assert tv == nv and (q + 15) & ~15 == len(d) and not any(d[q:])
     return out, nb
+
+def skin_check(a, b, one):
+    """a skinned packet's V4-32 codes against its records (their documented layout): order and positions exact, uv, normal, weight rounded -> counts"""
+    p, S = 0, []
+    while p < len(a):
+        c = U(a, p); p += 4; cmd, num = c >> 24 & 0x7F, c >> 16 & 0xFF
+        if cmd in (0, 1, 0x17): continue
+        assert cmd == 0x6C, 'code %08x' % c
+        n = U(a, p); assert num == 2 + 3 * n and U(a, p + 16) == 0x8000 | n
+        S.append([a[p + 32 + 48 * i:p + 80 + 48 * i] for i in range(n)]); p += 16 * num
+    mg, nw, nf, nv, bones = struct.unpack_from('<5I', b, 0); nb = nf & 0xFFFF; q = 32 + 4 * nb; T = []; used = 0
+    assert mg == 0x004E4D31 and nw * 4 == len(b) and nf >> 16 == (0x44 if one else 0x40)
+    for i in range(nb):
+        ns = U(b, 32 + 4 * i); n = ns >> 26; st = ns & 0x3FFFFFF; assert 3 <= n <= 26 and not st & 1 and not st >> n
+        cut = [0] + [k for k in range(n) if st >> k & 1] + [n]
+        for x, y in zip(cut, cut[1:]): T.append([b[q + 28 * k:q + 28 * k + 28] for k in range(x, y)])
+        q += 28 * n
+    assert (q + 15) & ~15 == len(b) and not any(b[q:]) and list(map(len, S)) == list(map(len, T)) and sum(map(len, S)) == nv, 'strips'
+    for s, t in zip(S, T):
+        for v, r in zip(s, t):
+            f = struct.unpack('<12f', v); w = struct.unpack('<12I', v); rb, ra, x, y, z, u0, u1, n0, n1, n2, wt = struct.unpack('<2H3f2h3hH', r)
+            assert (x, y, z) == f[:3] and abs(u0 / 2048 - f[8]) <= 1 / 4096 and abs(u1 / 2048 - f[9]) <= 1 / 4096, 'position / uv'
+            l = math.sqrt(sum(k * k for k in f[4:7])); assert all(abs(p / 32767 - k / l) < 2e-5 for p, k in zip((n0, n1, n2), f[4:7])), 'normal'
+            W = collections.Counter(); X = collections.Counter()
+            W[rb // 16] += wt / 65535; W[ra // 16] += 1 - wt / 65535
+            if one: X[w[3]] += 1
+            else: X[w[10]] += f[3]; X[w[11]] += 1 - f[3]
+            assert all(abs(W[k] - X[k]) < 1e-5 for k in set(W) | set(X)), 'bones'
+            used |= 1 << rb // 64 | 1 << ra // 64
+    assert used == bones, 'bone set'
+    return len(S), nb, nv
 
 def lists(b):
     ch, p = {}, 0
@@ -87,8 +124,14 @@ def check(fn):
         ma, mb = bytearray(a), bytearray(b)                # the rest: pointers and sizes zeroed, packets removed
         for (va, fa, sa, pa), (vb, fb, sb, pb) in zip(la, lb):
             assert fa == fb
-            if U(b, pb) == 0x004E4D31:
+            if U(b, pb) == 0x004E4D31 and fa in (0x11, 0x31):
+                x, k, y = skin_check(a[pa:pa + sa], b[pb:pb + sb], fa == 0x31); f = 'f%x_' % fa
+                C[f + 'packets'] += 1; C[f + 'strips'] += x; C[f + 'batches'] += k; C[f + 'vertices'] += y; C[f + 'bytes_in'] += sa; C[f + 'bytes_out'] += sb
+            elif U(b, pb) == 0x004E4D31:
                 x = vif_strips(a[pa:pa + sa]); y, k = nm1_strips(b[pb:pb + sb])
+                if U(b, pb + 8) >> 16 & 0x80:                # records: a colour above 0x80 is the PVR's 255 like 0x80
+                    C['f%x_bright' % fa] += any(max(v[1][:3]) > 0x80 for q in x for v in q)
+                    x = [[(v[0], bytes(min(0x80, k) for k in v[1][:3]) + v[1][3:], v[2]) for v in q] for q in x]
                 assert x == y, 'strips differ'
                 f = 'f%x_' % fa; C[f + 'packets'] += 1; C[f + 'strips'] += len(x); C[f + 'batches'] += k; C[f + 'vertices'] += sum(map(len, x))
                 C[f + 'tris'] += sum(len(s) - 2 for s in x); C[f + 'bytes_in'] += sa; C[f + 'bytes_out'] += sb

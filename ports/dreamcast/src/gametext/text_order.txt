@@ -249,7 +249,6 @@ dc_vu1n_sd_libcull @16aa0
 +__wrap_func_00518850
 sndfi_gen.o:SW @17060
 +__math_uflow
-dc_vu1n_nc_run @170a0
 +vmufs_shutdown
 dc_vu1.o:sd_match_s @179e0
 +dc_vm_pin_window
@@ -505,7 +504,6 @@ dc_gamefast.o:gf_mr_leaf @41480
 __wrap_func_005D46C0 @417a0
 __wrap_func_005CABB0 @425e0
 +_ZN18CD_ObjectGeneratorD2Ev
-dc_vu1_native2.o:nc_run_planes.constprop.0 @43640
 +iop_badjump
 dc_ps2k_thread.o:thread_slow.isra.0 @437c0
 +strtok

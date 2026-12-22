@@ -955,7 +955,7 @@ static __attribute__((noinline)) int sd_nc(dc_vu1_t *v, const dc_sd_batch_t *b, 
     }
     return sd_vm(v, b, fn, 0, 35);
 }
-static int sd_6acba9e3(dc_vu1_t *v, const dc_sd_batch_t *b) { return sd_nc(v, b, dc_vu1n_6acba9e3, 1); }   /* (a native packet: dc_vu1n_nc_run first) */
+static int sd_6acba9e3(dc_vu1_t *v, const dc_sd_batch_t *b) { return sd_nc(v, b, dc_vu1n_6acba9e3, 1); }   /* (a native packet: dc_strip_run first) */
 static int sd_db955cfa(dc_vu1_t *v, const dc_sd_batch_t *b) { return sd_vm(v, b, dc_vu1n_db955cfa, DC_SD_SHAPE_L, 35); }
 static int sd_fa46111f(dc_vu1_t *v, const dc_sd_batch_t *b) { return sd_vm(v, b, dc_vu1n_fa46111f, DC_SD_SHAPE_L, 35); }
 static int sd_61ab6261(dc_vu1_t *v, const dc_sd_batch_t *b) { return sd_vm(v, b, dc_vu1n_61ab6261, DC_SD_SHAPE_L, 26); }

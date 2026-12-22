@@ -157,17 +157,21 @@ void gs_pvr_vu_end_iv(dc_vu1_ta_t *k, const uint32_t *rec);
  * history then stays empty as the PRIM write left it, which differs from the parser only for a following vertex that
  * continues the strip without a tag PRIM write (every kernel packet has PRE).  The depth fit is not touched: the
  * caller guarantees the window rule.  Other packets (fan, NLOOP < 3, mid-tag): nothing but the open batch's end. */
-/* A run of strip packets (dc_vu1_native2.c dc_vu1n_nc_run) whose batch is opened before its first packet is converted:
+/* A run of strip packets (dc_strip.c) whose batch is opened before its first packet is converted:
  *   gs_pvr_vu_state(tag)       no batch open: the tag's PRIM write and the state build, as begin: 0 = not for this path (off-target,
  *                              mid-tag: begin decides, both steps are no-ops for it), 1 = the state was clean, 2 = built;
  *   gs_pvr_vu_open(tag, k, st) then: begin for a packet of the tag's NLOOP vertices or fewer without its scan (at least one
  *                              vertex drawn): list header, room, k's conversion constants, no vertex counted.  0 = no room;
  *   gs_pvr_vu_fuse_done        makes begin's tests on the scan (alpha minimum, depth-fit hazard) when that packet's entries
  *                              are written, as for every packet after it; refused:
- *   gs_pvr_vu_cancel()         the batch without a packet is dropped (the list keeps its header, as after an empty strip) */
+ *   gs_pvr_vu_cancel()         the batch without a packet is dropped (the list keeps its header, as after an empty strip);
+ *   gs_pvr_vu_cull(mode)       between state and open, no batch open: the header's triangle culling (PVR_CULLING_SMALL, as every
+ *                              state is built; _CCW / _CW: small ones and those of that winding).  Back to SMALL, the batch ended,
+ *                              before anything else draws */
 int gs_pvr_vu_state(const uint32_t *tag);
 int gs_pvr_vu_open(const uint32_t *tag, dc_vu1_ta_t *k, int st);
 void gs_pvr_vu_cancel(void);
+void gs_pvr_vu_cull(uint32_t mode);
 #define DC_VU1_TA_SKIP 1
 void gs_pvr_vu_skip(const uint32_t *tag, const uint32_t *rec, const uint32_t (*pfx)[8]);
 #ifdef DC_VU1_TA_SBATCH

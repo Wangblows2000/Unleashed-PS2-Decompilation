@@ -19,6 +19,7 @@ void dc_ps2k_dmac_complete(int channel);
 #include <stdio.h>
 #include <string.h>
 #include <arch/timer.h>
+#include "dc_strip.h"
 #include "../pvr/dc_stats.h"   /* DC_STAT: report-only counters (compiled out with DC_NOSTATS, the dist profile) */
 #include "dc_gs_pvr.h"
 #include "dc_vu1.h"
@@ -98,6 +99,7 @@ void dc_ps2hw_report(void) {
     dc_gs_pvr_report();
     dc_vu1_report();
     if (dc_nnmesh_report) dc_nnmesh_report();   /* "nnmesh:" native mesh packet counters */
+    if (dc_strip_report) dc_strip_report();     /* "strips:" the ones sent straight to TA entries */
 }
 /* First kicks, then at most every DC_PS2HW_REPORT_MS: a report is ~600 bytes of polled serial output (tens of ms on
  * a 115200-baud console), so a per-N-kicks report scaled its cost with the frame rate (docs/DMA.md). The clock is read

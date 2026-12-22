@@ -142,8 +142,7 @@ $(MV)/corpus.o $(MV)/corpus_close.o $(MV)/corpus_nc.o $(MV)/dr.o: $(MV)/%.o: $(B
 	kos-cc -c $(MV)/$*.S -o $@
 MVGEN = $(foreach g,$(GEN),$(S)/O2/$(g).o)
 MVCOM = $(MV)/native_sh4.o $(MV)/pvr_pvr_ta.o $(MV)/dma.o $(MVGEN)
-# s: the game's stream-direct path on the real gs_pvr.c (dc_sd.c, dc_vu1_native2.c and the VIF1 run loop linked: the
-# no-clip run dc_vu1n_nc_run of native packets); MV_CORPUS: the corpus of an s variant
+# s: the game's stream-direct path on the real gs_pvr.c (dc_sd.c, dc_vu1_native2.c and the VIF1 run loop linked); MV_CORPUS: the corpus of an s variant
 # (corpus_nc, dr: the no-clip programs), e.g. make -f tests/vu1/sh4.mk MV_VARS=ds MV_MODELS=0 MV_CORPUS=corpus_nc meshview
 MV_CORPUS ?= corpus_nc
 $(MV)/vmc_vif1.o: $(dir $(MVSRC))vmc.c $(dir $(MVSRC))vmc.h $(VU1_SRC)/dc_vu1.h

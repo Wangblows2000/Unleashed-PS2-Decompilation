@@ -384,7 +384,7 @@ static ta_lin_fn ta_iv_fn(const dc_vu1_ta_t *k) {
  * are never converted: the next joined packet replaces pre / pfx. */
 static uint32_t fb_pv[16] __attribute__((aligned(8)));
 static uint32_t fb_pfx;
-dc_vu1n_bfp_t dc_vu1n_bfp;            /* bf_join (dc_vu1_native2.c dc_vu1n_nc_run's too) */
+dc_vu1n_bfp_t dc_vu1n_bfp;            /* bf_join (dc_strip.c's too) */
 #define bfp dc_vu1n_bfp
 #define bf_flush dc_vu1n_bf_flush
 AI void ta_runs(dc_vu1_ta_t *k, const uint32_t *iv, const uint32_t n, uint32_t i, const ta_lin_fn fn) {   /* from vertex i >= 2 */
@@ -420,9 +420,9 @@ AI void ta_conv_tail(dc_vu1_ta_t *k, const uint32_t *iv, const uint32_t n, const
 void dc_vu1n_ta_conv(dc_vu1_ta_t *k, const uint32_t *iv, const uint32_t n, const int sum) { ta_conv(k, iv, n, sum, 0); }
 /* the open fan batch (lib_emit: the clipper's polygons, DC_VU1_TA_BATCH): fb_k holds the running pool pointer and
  * sums; fb_g / fb_n the last packet (still in VU memory at the close: pieces and fans alternate two buffers) */
-dc_vu1_ta_t dc_vu1n_fb_k __attribute__((aligned(32)));   /* (dc_vu1.h: dc_vu1n_nc_run writes through it) */
+dc_vu1_ta_t dc_vu1n_fb_k __attribute__((aligned(32)));   /* (dc_vu1.h: dc_strip.c writes through it) */
 #define fb_k dc_vu1n_fb_k
-const uint32_t *dc_vu1n_fb_g;         /* (dc_vu1n_nc_run writes them too) */
+const uint32_t *dc_vu1n_fb_g;         /* (dc_strip.c writes them too) */
 #define fb_g dc_vu1n_fb_g
 uint32_t dc_vu1n_fb_gen;            /* bumped when a batch opens: fb_k's conversion constants are new (dc_vu1.h) */
 #if DC_VU1_TA_SBATCH
@@ -963,21 +963,18 @@ AI void ta_drop_gif(const uint32_t *tag, const dc_vq_t *o0, const uint32_t n) { 
 #if DC_VU1_TA && DC_VU1_TA_SBATCH && defined(DC_VU_SH4) && DC_VU1N_ASM
 /* the converter choice is the batch's (fb_k's tables are begin's, as ta_iv_fuse): asked once per batch */
 static uint32_t fb_fgen = ~0u, fb_fok;
-#endif
-#ifdef DC_VU1N_TA_CAP
-int dc_vu1n_norun;                        /* tests/vu1/sdview.c: batch by batch */
+/* STQ vertices, colours doubled; any alpha table (dc_strip.c applies the punch-through list's).  Layers over the same triangles pass
+ * the PVR's depth test on equal depth only when one path converts them all: no table may send one layer to the kernels */
+AI int run_ok(const dc_vu1_ta_t *k) { return k->mode != 0 && (k->c8 == ta_c8ok || (ta_iv_fn(k), k->c8 == ta_c8ok)); }
 #endif
 uint32_t dc_vu1n_run_room(const uint32_t *tag) {   /* dc_vu1.h */
 #if DC_VU1_TA && DC_VU1_TA_SBATCH && defined(DC_VU_SH4) && DC_VU1N_ASM
     dc_vu1_ta_t *const k = &fb_k;
-#ifdef DC_VU1N_TA_CAP
-    if (dc_vu1n_norun) return 0;
-#endif
     if ((dc_vu1_ta_on == 0) | !fb_open | (k->fan != 0) | (gs_pvr_vu_fuse2 == 0) | !dc_vu1_fp_same()) return 0;
     if ((fb_fgen ^ dc_vu1n_fb_gen) | (fb_fok ^ 1)) {
         fb_fgen = dc_vu1n_fb_gen; fb_fok = ta_iv_fn(k) == vu1n_ta_iv_s;
-        if (!fb_fok) return 0;
     }
+    if (!run_ok(k)) return 0;
     return ta_fuse_d(tag, k, tag[0] & 0x7FFF, 1) ? fzc.froom : 0;
 #else
     (void)tag; return 0;
@@ -986,12 +983,9 @@ uint32_t dc_vu1n_run_room(const uint32_t *tag) {   /* dc_vu1.h */
 int dc_vu1n_run_open(const uint32_t *tag, const int st) {
 #if DC_VU1_TA && DC_VU1_TA_SBATCH && defined(DC_VU_SH4) && DC_VU1N_ASM
     dc_vu1_ta_t *const k = &fb_k;
-#ifdef DC_VU1N_TA_CAP
-    if (dc_vu1n_norun) return 0;
-#endif
     if (!gs_pvr_vu_open(tag, k, st)) return 0;
-    if (ta_iv_fn(k) != vu1n_ta_iv_s) { gs_pvr_vu_cancel(); return 0; }
-    fb_fgen = ++dc_vu1n_fb_gen; fb_fok = 1;
+    if (!run_ok(k)) { gs_pvr_vu_cancel(); return 0; }
+    fb_fgen = ++dc_vu1n_fb_gen; fb_fok = ta_iv_fn(k) == vu1n_ta_iv_s;
     k->ntri = 0; k->pre = 0; k->last = NULL; fb_pfx = 0;
     return 1;
 #else
@@ -1918,7 +1912,7 @@ AI const float *win_pre(const uint32_t *tag) {                 /* the cached win
  * included): the whole sphere is beyond when a x + b y + c z - n R + d > 0.  w: the w row, its n and slack.  Set once
  * per packet and window */
 dc_vu1n_sph_key_t dc_vu1n_sph_key;
-static struct { float p[5][5]; float L[3][4], w[6]; } sph;       /* p[4]: dc_vu1n_sph_run's caller's */
+static struct { float p[4][5]; float L[3][4], w[6]; } sph;
 void dc_vu1n_sph_set(const float L[3][4], const float *g) {
     const float s = g[3], gx = g[0], gy = g[1], gz = g[2], e = 65536.0f * s;
     const float mx = fabsf(gx) + e, my = fabsf(gy) + e, mz = fabsf(gz) + e;
@@ -1960,17 +1954,6 @@ static __attribute__((noinline)) int sph_sure(const uint32_t *tag, const dc_nnme
 #ifdef DC_VU1N_TA_CAP
 int dc_vu1n_sph_no;                      /* tests/vu1/sdview.c: without the sphere test */
 #endif
-int dc_vu1n_sph_sure(const uint32_t *tag, const struct dc_nnmesh_pk *t) { return sph_sure(tag, t, 0.0f, 3.0e38f); }   /* dc_vu1.h */
-float *dc_vu1n_sph_run(const uint32_t *tag, const uint32_t uses) {
-#ifdef DC_VU1N_TA_CAP
-    if (dc_vu1n_sph_no) return NULL;
-#endif
-    const float *const r = win_pre(tag);
-    if (!r) return NULL;
-    wc.ok = wc.ok > uses ? wc.ok - uses : 0;
-    if (!sph_ok) sph_planes(r);
-    return sph.p[0];
-}
 int dc_vu1n_sph_out(const uint32_t *tag, const struct dc_nnmesh_pk *t, const float lo, const float hi) {
 #ifdef DC_VU1N_TA_CAP
     if (dc_vu1n_sph_no) return 0;

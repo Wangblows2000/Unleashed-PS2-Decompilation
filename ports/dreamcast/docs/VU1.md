@@ -1451,7 +1451,7 @@ nor dual issue.
   path (not the game's for these programs) 3592 -> 3709 / 6176 -> 6263. In-game DR: not measured (Deck link down).
 
 ### Fused no-clip kernel (2026-12-20, ws-render; exact, SH-4 only)
-- Removed 2026-12-22 (hw-direct): the runs of batches below took over all its batches. dc_vu1n_sd_ncf, dc_sd_ncf_PI / PI0 and
+- Removed 2026-12-22 (hw-direct): the native strips below took over its batches. dc_vu1n_sd_ncf, dc_sd_ncf_PI / PI0 and
   dc_vu1n_fuse_begin / _slow / _finish / _end no longer exist; the entries about them further down are history. A single
   6acba9e3 batch goes through sd_nc.
 - 6acba9e3 batches in the stream-direct path (dc_vu1_native2.c `nc_fuse`, sd_sh4.s `SD_NCF` -> `dc_sd_ncf_PI`): one
@@ -1901,8 +1901,7 @@ dc_nnmesh.c, draw-leaf wraps, 70 KiB of tables, signature, eviction, free hooks)
   starts, sphere centre on a 16-bit grid, radius, largest strip radius} and the batches' position / colour or normal / uv
   words, copied bit for bit. Dropped: per batch 17 words of codes, header and GIF tag plus alignment NOPs (the header and
   tag are functions of n: checked per batch, a packet with any other word stays VIF codes). The file is compacted: NOF0
-  lists every pointer, no pointer reaches into a packet (checked), packets stay 16-aligned. Skinned lists (0x11 0x12
-  0x31 0x32) stay VIF codes.
+  lists every pointer, no pointer reaches into a packet (checked), packets stay 16-aligned. Skinned lists 0x12 / 0x32 stay VIF codes (0x11 / 0x31: "Native strips").
 - Disc facts (every .sno of the disc: 8,362 files, 2,906 distinct): 21,744 rigid packets, 542,152 batches, 4,279,613
   vertices, every one in the exporter's one layout (n 3-26, TOP alternating from 0x200). 7.7 vertices per batch over the
   disc, 5.8 in Dragon Road act files 3053 / 3059; 52 % of the flags 0xA batches have 4 vertices.
@@ -1979,22 +1978,44 @@ dc_nnmesh.c, draw-leaf wraps, 70 KiB of tables, signature, eviction, free hooks)
   (parse once per packet, 0 in the steady state); dc_sd_table itself 3.4-4.0 ms/frame, ~1.9 us per batch, stays and
   falls with the batch count only.
 
-### Runs of batches of a native packet (2026-12-22, hw-direct; exact, SH-4 only)
-- dc_nnmesh_run gives the rest of a packet to dc_vu1_native2.c dc_vu1n_nc_run when TPC's program is 6acba9e3 (dc_vu1.c
-  sd_rn) and the VIF / FPSCR / tail state is the usual one.  It asks what every batch asked (formats, cached constants,
-  FPSCR, window, room) once, tests each sphere against five planes with FIPR (four window edges, "certainly not tiny"),
-  opens the TA strip batch itself (gs_pvr_vu_state / open / cancel), and writes registers, tags and the last GIF vertex for
-  the last batch only.  A batch it cannot take stops it before that batch; the handler runs that one, the next asks again.
-- The kernels are dc_sd_ncr_PI / PI0 (sd_sh4.s SD_NCR). The fused join path of single batches (dc_sd_ncf_*, its glue) is gone, the
-  init of the no-clip programs is table loops: -7 KB against the first version.
-- Tests: tests/vu1/sd.mk sdviewrun_<native corpus> (runs against single batches), tests/vu1/ncinit_eq.c.
-- Measured, not kept: the same runner for c7a466da (exact: 0 of 285 / 114 meshes differ on six corpora; harness 2132 -> 1903
-  ns/vertex, but in Dragon Road its group went 2.90 -> 3.67 ms per update: many batches cross the near plane, which ends the
-  run, sets the next one up again and runs the vertex pass twice).  Compact records for the lit no-clip programs
-  (db955cfa, fa46111f): ta_run's time moved to ta_iv_run / ta_iv_fuse, net 0, +2 KB.  ta_run's re-scan is
-  mostly the near-plane fans (lib_emit) and the silhouettes, not those kernels.  Constant loads whose UNPACK is in the DMA
-  tag (0x536980) done from tag1_slow without staging, and mpg comparing a program's words once per transfer
+### Native strips (hw-strip 2026-12-22; src/platform/dc_strip.c, dc_strip_sh4.c, dc_skin_sh4.c; not bit-exact)
+Two mesh families go from the disc's records to TA vertex entries in one step: no VIF codes, no VU memory, no GIF vertices, no conversion pass.
+- Rigid, vertex colours (6acba9e3 no clip, c7a466da near clip): packets with V2-16 uvs and no alpha above 0x80 are stored as DC_NM1_TA
+  records {uv, x y z, PVR ARGB}, 20 bytes a vertex as before. Loop `dc_strip_f` / `_n`: one matrix (TA scale x viewport x MVP), 28 issue cycles.
+- Skinned, lit (51e3322a flags 0x11, 3c86d23c flags 0x31): DC_NM1_SKIN records of 28 bytes (48 in the PS2 packet), strips stitched to 26
+  vertices. Passes: `dc_skin_p` position by the bone's matrix (89 % of the vertices have one bone), `dc_skin_n` light sums by one matrix a
+  bone, `dc_skin_c` colour. Two bones: both products blended, the normal made a unit vector, as the program does. uv rounds to 1/2048.
+- Runner `dc_strip_run` / `dc_skin_run` (called by dc_nnmesh_run / nm_skin for a program's second and later runs): the rows, uv, fog, lights are
+  rebuilt when dc_vu1_kgen changes. Rigid batches: 7 sphere tests by FIPR (4 window edges, depth range near / far, size). gs_pvr is asked
+  (gs_pvr_vu_fuse_done) only for a lower alpha minimum or a depth outside the known range; the first / last depth samples are the
+  sphere's ends. A batch across the near plane is cut here (`near_batch`: whole triangles stay strips).
+- Back faces: VF16.z != 0 (the program sets ADC) is the PVR's culling by winding (`gs_pvr_vu_cull`): the run has a TA batch and a header of its own,
+  the header goes back to "cull if small" after it. An odd triangle that starts a strip after a near-plane cut gets one repeated vertex.
+- The old path keeps (dc_nnmesh_raw / nm_skin_codes give it its input back): a program's first run, natives off, MODE / MASK, no room or a state gs_pvr
+  refuses, flags 5 6 9, 0x12 / 0x32, silhouettes, environment maps, a skinned batch across the near plane, light set-ups
+  with a negative colour or a cap under 128.
+- Layers over the same triangles (grass over the path, shade over a wall) pass the PVR's depth test (GEQUAL) only on equal depth. The kernels
+  round after every product and cut x y to 1/16 px, the loop here does neither (FTRV): 1 / w is up to 7 float steps off, mostly to one side (28 % of Dragon Road's vertices nearer, 0.3 % farther). A
+  layer on the kernels' path under or over one on this path disappears (seen: the grass of the tutorial's path, a punch-through layer).
+  So no property that differs between layers may choose the path: the punch-through alpha table (`ptab`) and colours above 0x80 are done
+  here too. Left: a layer with flags 5 6 9 or MODE / MASK set over one of these meshes; none known.
+- Differences to the kernels, whole corpora (tests/vu1/stripbench.sh with SBCMP): x y <= 0.03 px, 1 / w 2e-6, uv 0 (skinned 1/4096), colours 0 (skinned 1 of
+  255); covered pixels of a 160 x 120 depth buffer: only rows an edge falls on exactly.
+- Cycles per TA entry, cache simulator, set-up and stub gs_pvr included (285 Dragon Road meshes, 139 vertices each; sonic.sno with 28 turned bones):
+  | | kernels + conversion | native | loop alone |
+  |---|---|---|---|
+  | 6acba9e3 | 373 | 162 | 34 |
+  | c7a466da, back faces on or off (a vertex transformed; on: all entries are sent, 1.6 x the kernels') | 563 | 149 | 33 |
+  | 51e3322a / 3c86d23c | 873 | 214, back faces on 221 | 52 + 34 + 28 |
+- Checks: nm1_check.py (every model, both record forms), nntest.sh (old path on the undone records), stripbench.sh SBCMP (in the emulator, through tools/input/run_script.py).
+- hw-direct's runner of the kernels (dc_vu1n_nc_run, dc_sd_ncr_PI / PI0: exact, 6acba9e3 only) is replaced by this one and gone, tests
+  included; a batch the strips refuse goes to the batch handlers. Of hw-direct stay nc_init (tests/vu1/ncinit_eq.c), the function
+  statics' guards, the code order.
+- hw-direct measured, not kept: compact records for the lit no-clip programs (db955cfa, fa46111f): ta_run's time moved to
+  ta_iv_run / ta_iv_fuse, net 0, +2 KB; ta_run's re-scan is mostly the near-plane fans (lib_emit) and the silhouettes. Constant loads
+  whose UNPACK is in the DMA tag (0x536980) done from tag1_slow without staging, and mpg comparing a program's words once per transfer
   (dc_dma_chain_serial): exact (walkeq), VIF + DMA walk + MPG 5.43 -> 4.97 ms, ms per update not lower.
+- A constant w (orthographic) stays on the old path: its depth is in the GS Z (gs_pvr.c VU_ORTHO).
 
 ### Kernel pairing and vertex pipelining (2026-12-20, ws-kern; exact)
 - Flycast's cycle model (core/hw/sh4/sh4_cycles.cpp) is the SH-4's dual issue without latencies: an instruction is free
