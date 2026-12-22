@@ -19,7 +19,7 @@ extern "C" {
 
 int dc_cold_init(const char *path, unsigned nframes);   /* 0 ok / no cold section; -1 error (printed) */
 #ifndef DC_COLD_FRAMES
-#define DC_COLD_FRAMES 29u                               /* 64 KiB frames passed to dc_cold_init by main.c (i12: 16 -> 32,
+#define DC_COLD_FRAMES 25u                               /* 64 KiB frames passed to dc_cold_init by main.c (i12: 16 -> 32,
                                                           the gameplay cluster pinned + the rest; carve pays the 1 MiB;
                                                           i18: 29, 3 frames to the ANON pool: dc_cold_prealloc runs before
                                                           psmem sizes ANON, so its pool grows by 192 KiB; g84 steady DR

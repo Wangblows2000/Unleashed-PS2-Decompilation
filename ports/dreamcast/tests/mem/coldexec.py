@@ -5,17 +5,19 @@ usage: coldexec.py ELF ORDER_IN ORDER_OUT --day STAGE=DUMP[,DUMP..] ... --night 
   DUMP   cachesim_K.txt of tools/input/run_script.py runs with FLYCAST_CACHESIM (docs/SH4_PERF.md "Cache simulator"): the
          "P pc count .." lines name every instruction run in the window, so the function list is complete (PROF samples
          and page-in logs, the sources of the older order, name only the code that was sampled or that faulted first)
+         or FILE.blk (Flycast with flycast_blocklog.patch, FLYCAST_BLOCKLOG=FILE.blk FLYCAST_DIR=...): the code run in every
+         second of a long run, between the marks bench:run_start and bench:run_end of FILE/input.log (run_script.py --out FILE)
   ELF    the ELF those runs used, whatever its layout; a dump of another ELF is OTHER.elf:DUMP (functions matched by name)
 A function counts for a stage when a window ran it, and as "every update" when it was entered at least 0.5 times per update in one
 of them. New tiers of src/mem/cold_order.txt (dc_cold.c play_watch pins play, day or night, pt, play2 in that order, up to the pin limit):
-  play    every update of day and night stages (most stages first)
-  day     every update, day stages only
-  night   every update, night stages only
+  play    every update of day stages and of night stages, then every update of one kind and some updates of the other
+  day     every update, never run in a night stage
+  night   every update, never run in a day stage
   pt      as before, less what moved
-  play2   run in some window but not every update (most stages first), then what the old play / day / night / play2 tiers held
-          that no window ran, in the old order
+  play2   run in some window but not every update, by the sum over the stages of the share of seconds (windows: 1) they ran in;
+          then what the old play / day / night / play2 tiers held that no window ran, in the old order
   menu, load, warm, rare: as before, less what moved; first in warm: the functions that the page-in lines ("cold: pi") of the
-          --fault serials (runs of ELF) name inside stage play and that no window ran. The old play2 rest that does not fit in --head pages (dc_cold.c L2_HEAD: play..load)
+          --fault serials (runs of ELF) name inside stage play and that no window ran. What of play2 does not fit in --head pages (dc_cold.c L2_HEAD: play..load)
   goes, last first, to the front of warm.
 --report: only print, per stage, the bytes and the 64 KiB pages the executed cold functions take in ELF's own layout."""
 import sys, os, re, bisect, subprocess, collections
@@ -45,6 +47,22 @@ def window(path, fs, ad):
             if i < 0 or pc >= ad[i] + fs[i][1]: continue
             out[ad[i]] = max(out.get(ad[i], 0), int(t[2]) / n if pc == ad[i] else 0)
     return out
+
+def blocks(path, fs, ad):
+    """function address -> share of the seconds of play it ran in, as a negative number"""
+    import numpy as np
+    d = path[:-4]; f0 = f1 = 0
+    for l in open(d + '/input.log'):
+        t = l.split()
+        if t[-1] == 'bench:run_start' and not f0: f0 = int(t[1])
+        if t[-1] == 'bench:run_end': f1 = int(t[1])
+    if not f0: return {}
+    a = np.fromfile(path, np.uint32); a = a[:len(a) & ~1].reshape(-1, 2); ms = a[:, 1]
+    a = a[(ms >= f0 * 16.6833) & (ms < (f1 or 1 << 30) * 16.6833) & (a[:, 0] >= LO) & (a[:, 0] < HI)]
+    sec = np.unique(a[:, 1] // 1000); A = np.array(ad); Z = np.array([z for _, z in fs])
+    i = np.searchsorted(A, a[:, 0], 'right') - 1; ok = (i >= 0) & (a[:, 0] < A[i] + Z[i])
+    u = np.unique(np.stack([i[ok], a[ok, 1] // 1000]), axis=1)[0]
+    return {ad[k]: -n / len(sec) for k, n in zip(*np.unique(u, return_counts=True))}
 
 def read_order(path):
     tiers = [(None, [])]
@@ -77,35 +95,44 @@ def main():
                     pc = int(m[1], 16); i = bisect.bisect_right(ad, pc) - 1
                     if i >= 0 and pc < ad[i] + fs[i][1]: fault[ad[i]] = 1
             continue
-        s, _, d = x.partition('='); run = {}
+        s, _, d = x.partition('='); run, share = {}, {}
         for p in d.split(','):
             e, _, q = p.rpartition(':')
-            if not e: w = window(q, fs, ad)
+            rd = blocks if q.endswith('.blk') else window
+            if not e: w = rd(q, fs, ad)
             else:
                 if e not in other: other[e] = syms(e)
                 f2, n2 = other[e]; w = {}
-                for f, r in window(q, f2, [x[0] for x in f2]).items():
+                for f, r in rd(q, f2, [x[0] for x in f2]).items():
                     f = next((at[n] for n in n2[f] if n in at), None)
-                    if f is not None: w[f] = max(w.get(f, 0), r)
-            for f, r in w.items(): run[f] = max(run.get(f, 0), r)
-        stages.append((s, kind, run))
+                    if f is not None: w[f] = r if r < 0 else max(w.get(f, 0), r)
+            for f, r in w.items():
+                if r < 0: share[f] = max(share.get(f, 0), -r); run.setdefault(f, 0)
+                else: run[f] = max(run.get(f, 0), r); share[f] = 1
+        stages.append((s, kind, run, share))
         ev = [f for f, r in run.items() if r >= 0.5]
         print('%-8s %-5s ran %4d functions, %4d KiB, on %2d pages; every update %4d, %4d KiB, on %2d pages' % (s, kind, len(run),
               sum(size[f] for f in run) >> 10, len({f >> 16 for f in run}), len(ev), sum(size[f] for f in ev) >> 10, len({f >> 16 for f in ev})))
     if report: return
     day, night, some = collections.Counter(), collections.Counter(), collections.Counter()
-    for _, k, run in stages:
+    kinds = collections.defaultdict(set)
+    for _, k, run, share in stages:
         for f, r in run.items():
-            some[f] += 1
+            some[f] += share[f]
+            if share[f] >= 0.1: kinds[f].add(k)
             if r >= 0.5: (day if k == 'day' else night)[f] += 1
     old = read_order(src); rank = {}
     for i, n in enumerate(n for _, ns in old for n in ns): rank.setdefault(n, i)
     rk = lambda f: min((rank[n] for n in names[f] if n in rank), default=1 << 30)
-    both = sorted((f for f in day if f in night), key=lambda f: (-day[f] - night[f], rk(f), f))
-    dayo = sorted((f for f in day if f not in night), key=lambda f: (-day[f], rk(f), f))
-    nito = sorted((f for f in night if f not in day), key=lambda f: (-night[f], rk(f), f))
+    ev = set(day) | set(night)
+    both = sorted((f for f in ev if len(kinds[f]) > 1), key=lambda f: (-min(day[f], night[f]), -day[f] - night[f], rk(f), f))
+    dayo = sorted((f for f in day if len(kinds[f]) < 2), key=lambda f: (-day[f], rk(f), f))
+    nito = sorted((f for f in night if len(kinds[f]) < 2), key=lambda f: (-night[f], rk(f), f))
     rare = sorted((f for f in some if f not in day and f not in night), key=lambda f: (-some[f], rk(f), f))
     T = {t: ns for t, ns in old}
+    base = {n for t in ('pt', 'menu', 'load') for n in T.get(t, ())}   # what the menus and stage loads run stays with them unless play runs it often
+    rare = [f for f in rare if some[f] >= 1 or not any(n in base for n in names[f])]
+    some = {f: r for f, r in some.items() if f in ev} | {f: some[f] for f in rare}
     head_t = {n for t in ('play', 'day', 'night', 'pt', 'play2', 'menu', 'load') for n in T.get(t, ())}
     fault = [f for f in fault if f not in some and not any(n in head_t for n in names[f])]
     moved = {n for f in list(some) + fault for n in names[f]}
@@ -119,14 +146,16 @@ def main():
     new['pt'] = keep(T['pt'])
     run2, rest2 = ln(rare), keep(T['play']) + keep(T.get('day', [])) + keep(T['night']) + keep(T['play2'])
     b = lambda ns: sum(size.get(f, 0) * (f < vu) for f in {by[n] for n in ns if n in by})
-    fixed = b(new['play']) + b(new['day']) + b(new['night']) + b(new['pt']) + b(run2) + b(keep(T['menu'])) + b(keep(T['load']))
+    fixed = b(new['play']) + b(new['day']) + b(new['night']) + b(new['pt']) + b(keep(T['menu'])) + b(keep(T['load']))
     room = int((head - 0.15) * 65536) - fixed                # 0.15: alignment and page-end gaps
     fit, k = 0, 0
+    rest2 = run2 + rest2
     while k < len(rest2):
         z = b([rest2[k]])
         if fit + z > room: break
         fit += z; k += 1
-    new['play2'] = run2 + rest2[:k]
+    new['play2'] = rest2[:k]
+    if k < len(rest2): print('play2 ends at a share sum of %.2f stages' % some.get(by.get(rest2[k]), 0))
     new['menu'], new['load'] = keep(T['menu']), keep(T['load'])
     new['warm'] = rest2[k:] + ln(fault) + keep(T['warm'])
     new['rare'] = keep(T['rare'])

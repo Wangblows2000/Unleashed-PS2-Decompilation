@@ -1,0 +1,34 @@
+--- a/core/hw/sh4/dyna/driver.cpp
++++ b/core/hw/sh4/dyna/driver.cpp
+@@ -12,6 +12,9 @@
+ #include "ngen.h"
+ #include "decoder.h"
+ #include "oslib/virtmem.h"
++#include "hw/sh4/sh4_sched.h"
++#include <cstdio>
++#include <cstdlib>
+ 
+ #if FEAT_SHREC != DYNAREC_NONE
+ 
+@@ -158,6 +161,21 @@
+ {
+ 	const u32 pc = Sh4cntx.pc;
+ 
++	/* FLYCAST_BLOCKLOG=FILE: every block compiled as two u32 (virtual address, emulated ms); the block cache is emptied every
++	 * FLYCAST_BLOCKLOG_MS (default 1000) emulated ms, so each interval lists all code that ran in it */
++	static FILE *blog; static int binit; static u64 bnext, bstep;
++	if (!binit) {
++		binit = 1;
++		const char *e = getenv("FLYCAST_BLOCKLOG"), *m = getenv("FLYCAST_BLOCKLOG_MS");
++		if (e && *e) blog = fopen(e, "wb");
++		bstep = m ? strtoul(m, nullptr, 0) : 1000;
++	}
++	if (blog) {
++		u64 ms = sh4_sched_now64() / (SH4_MAIN_CLOCK / 1000);
++		if (ms >= bnext) { if (bnext) Sh4Recompiler::Instance->ResetCache(); bnext = ms + bstep; }
++		u32 r[2] = { pc, (u32)ms };
++		fwrite(r, 4, 2, blog);
++	}
+ 	if (codeBuffer.getFreeSpace() < 32_KB || pc == 0x8c0000e0 || pc == 0xac010000 || pc == 0xac008300)
+ 		Sh4Recompiler::Instance->ResetCache();
+ 
