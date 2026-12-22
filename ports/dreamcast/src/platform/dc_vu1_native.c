@@ -585,6 +585,24 @@ AI void ta_scan(dc_vu1_ta_t *k, const uint32_t *g, const uint32_t n, const int i
     k->npos = npos; k->ndraw = ndraw; k->amin = amin;
     if (npos) { k->qlo = vu_u2f(qlob); k->zlo = ta_zf(g + 12 * ilo); k->qhi = vu_u2f(qhib); k->zhi = ta_zf(g + 12 * ihi); }
 }
+/* GS coordinate range (hw-pvr 2026-12-21). The GS takes X / Y from bits 0-15 of the XYZF2 words; the program clips every
+ * triangle to its guard band, so the PS2 never draws a vertex whose FTOI4 word has bits above them. The relaxed paths
+ * (rx_on: lib_cull pieces, kick_relaxed, the TA first in the batch loop) sent such packets to the TA unclipped, the
+ * whole word converted: screen x / y up to millions of pixels (TA stream check, tutorial stage: |x| 7.4e6). Flycast's GL
+ * clips them; the CLX2 does not: its tile binning and span setup lose them to float range / precision, drawn as
+ * one-scanline streaks beside the characters and a full-width tile-row band (console cc29e8dd). A packet with such a
+ * vertex is refused (ta_run, dc_vu1n_ta_iv: 0 = not taken, nothing changed): every caller then clips as the program does (library path,
+ * lib_redo, hand back to the translated program). Branch-free OR over the vertices. */
+AI uint32_t g_gs_out(const uint32_t *g, uint32_t n) {   /* GIF packet words: XYZF2 X / Y at w[8] / w[9] */
+    uint32_t o = 0;
+    for (uint32_t i = 0; i < n; i++) o |= g[12 * i + 8] | g[12 * i + 9];
+    return o >> 16;
+}
+AI uint32_t iv_gs_out(const uint32_t *iv, uint32_t n) {   /* compact records */
+    uint32_t o = 0;
+    for (uint32_t i = 0; i < n; i++) o |= iv[8 * i + DC_IV_X] | iv[8 * i + DC_IV_Y];
+    return o >> 16;
+}
 static int ta_run(void *p) {      /* caller FPSCR: scan, begin, convert, end; 0 = not taken */
     const ta_arg_t *a = (const ta_arg_t *)p;
     dc_vu1_ta_t *k = a->k;
@@ -593,6 +611,7 @@ static int ta_run(void *p) {      /* caller FPSCR: scan, begin, convert, end; 0 
     if (__builtin_expect(fo && !n, 0)) return 1;  /* NLOOP 0 (an empty clipper polygon): the parser skips the tag before
                                                    * PRE / PRIM (dc_gs_gif_stream), so it is a no-op inside the batch;
                                                    * fb_g / fb_n stay on the last packet with vertices */
+    if (__builtin_expect(g_gs_out(g, n) != 0, 0)) return 0;   /* beyond the GS range: the caller clips */
     SP_T(t5);
     const int fan = ((a->tag[1] >> 15) & 7) == 5;  /* the tag's PRIM: a fan converts from the GIF words, a strip from */
     if (fan) ta_scan(k, g, n, 0);                 /* records built by the scan (ta_ivb) */
@@ -1021,6 +1040,7 @@ void (*dc_vu1n_ta_cap)(const uint32_t *tag, const uint32_t *iv, uint32_t n);
 #endif
 int dc_vu1n_ta_iv(dc_vu1_t *v, uint32_t tagqw, const uint32_t *iv, uint32_t n) {
 #if DC_VU1_TA
+    if (__builtin_expect(iv_gs_out(iv, n) != 0, 0)) return 0;   /* beyond the GS range (g_gs_out): the caller clips */
     /* one branch on the usual path (a weak symbol's test, or a boolean & feeding a branch, is a branch else) */
     uintptr_t b = (uintptr_t)gs_pvr_vu_begin;
     __asm__("" : "+r"(b));
@@ -2631,6 +2651,7 @@ static __attribute__((noinline)) int sd_drop_iv_ask(dc_vu1_t *v, uint32_t top, c
  * standing: ta_iv_fuse's own way from there (its tests passed: fuse2, then the fold or ta_iv_slow); anything else
  * dc_vu1n_ta_iv from the start (nothing changed) */
 AI int ta_iv_go(dc_vu1_t *v, const uint32_t tagqw, const uint32_t *iv, const uint32_t n) {
+    if (__builtin_expect(iv_gs_out(iv, n) != 0, 0)) return 0;   /* beyond the GS range (g_gs_out): the caller clips */
     dc_vu1_ta_t *const k = &fb_k;
     const uint32_t *const tag = v->mem[tagqw].u;
     uintptr_t f2 = (uintptr_t)gs_pvr_vu_fuse2;

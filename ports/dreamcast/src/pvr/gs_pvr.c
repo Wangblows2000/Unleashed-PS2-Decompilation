@@ -135,9 +135,7 @@ static uint32_t vu_fser;
  * Measured game scenes ("scene peak", input bytes): Dragon Road 118,496 B (b53), title 100,192, stages 0x12 / 0x3C
  * 84,832; only the synthetic all-assets stress scenes (tests/stress, up to 1 MB) pass SCN_IN. Was 1 MiB: the 1 MiB
  * the two buffers gave up holds the compressed ANON store (DC_GS_PVR_ZVRAM, src/mem/dc_zvram.c): 16 main-RAM frames. */
-#ifndef DC_GS_PVR_VBUF   /* tests/stress may set it (-DDC_GS_PVR_VBUF=<bytes>, docs/PVR.md) with a bigger TA pool */
-#define DC_GS_PVR_VBUF (512u * 1024u)
-#endif
+/* DC_GS_PVR_VBUF: pvr_ta.h */
 #define DC_GS_PVR_ZVRAM (DC_GS_PVR_VBUF < (1024u << 10) ? 2u * ((1024u << 10) - DC_GS_PVR_VBUF) : 0u)
 #define TA_VRAM_NUM 5u
 #define TA_VRAM_DEN 4u
@@ -2267,7 +2265,7 @@ static void build_full(void) {
         cx.txr.uv_clamp = cu && cv ? PVR_UVCLAMP_UV : cu ? PVR_UVCLAMP_U : cv ? PVR_UVCLAMP_V : PVR_UVCLAMP_NONE;
     } else pvr_poly_cxt_col(&cx, lid[list]);
     cx.gen.alpha = has_a;
-    cx.gen.culling = PVR_CULLING_NONE;
+    cx.gen.culling = PVR_CULLING_SMALL;   /* zero-area triangles: no span on the console (pvr_ta.h TA_CULL_DET) */
     cx.gen.shading = true;
     cx.blend.src = src; cx.blend.dst = dst;
     if (!zte || ztst == 1) cx.depth.comparison = PVR_DEPTHCMP_ALWAYS;
@@ -3567,6 +3565,7 @@ static int scene_cmp_order(const void *a, const void *b) { return scn[*(const in
 static int batch_submit(void) {
     int ord[SCN_MAX], n = 0, on_screen = 0;
     PVR_SET(PVR_TEXTURE_MODULO, SCR_STRIDE / 32);   /* captures' stride (every frame: a PVR re-init by another user resets it) */
+    { const float cv = TA_CULL_DET; uint32_t u; memcpy(&u, &cv, 4); PVR_SET(PVR_OBJECT_CLIP, u); }   /* FPU_CULL_VAL, same reason */
     for (int si = 0; si < nscn; si++) if (!scn[si].drop && scn[si].order > 0 && !scn[si].sent) ord[n++] = si;
     qsort(ord, n, sizeof ord[0], scene_cmp_order);
     for (int k = 0; k < n; k++) {
@@ -3907,11 +3906,11 @@ void dc_gs_pvr_priv_write(uint32_t a, const uint64_t *gspriv) {
 
 void dc_gs_pvr_init_params(pvr_init_params_t *p) {
     memset(p, 0, sizeof *p);
-    p->opb_sizes[0] = PVR_BINSIZE_16; p->opb_sizes[1] = PVR_BINSIZE_0; p->opb_sizes[2] = PVR_BINSIZE_16;
-    p->opb_sizes[3] = PVR_BINSIZE_0; p->opb_sizes[4] = PVR_BINSIZE_8;
+    p->opb_sizes[0] = TA_OPB_OP; p->opb_sizes[1] = PVR_BINSIZE_0; p->opb_sizes[2] = TA_OPB_TR;
+    p->opb_sizes[3] = PVR_BINSIZE_0; p->opb_sizes[4] = TA_OPB_PT;   /* KOS PVR_BINSIZE_n = n words */
     p->vertex_buf_size = DC_GS_PVR_VBUF;
     p->autosort_disabled = 1;          /* keep GS submission order for translucent polys */
-    p->opb_overflow_count = 3;
+    p->opb_overflow_count = TA_OPB_OVF;
 }
 int dc_gs_pvr_init(void) {
     pvr_init_params_t p; dc_gs_pvr_init_params(&p);
@@ -3923,6 +3922,7 @@ int dc_gs_pvr_init(void) {
     pvr_set_pal_format(PVR_PAL_ARGB8888);
     PVR_SET(PVR_PT_ALPHA_REF, 0x80);
     PVR_SET(PVR_TEXTURE_MODULO, SCR_STRIDE / 32);   /* screen captures: stride textures (also set per batch_submit) */
+    { const float cv = TA_CULL_DET; uint32_t u; memcpy(&u, &cv, 4); PVR_SET(PVR_OBJECT_CLIP, u); }   /* FPU_CULL_VAL (pvr_ta.h) */
     pvr_set_zclip(0.0f);               /* background depth below every mapped z (>= ZMIN) */
     for (int i = 0; i < VIEW_MAX; i++) views[i].upl = -1;
     for (int i = 0; i < 256; i++) c8lut[i] = i >= 128 ? 255 : (uint8_t)(i * 2);
