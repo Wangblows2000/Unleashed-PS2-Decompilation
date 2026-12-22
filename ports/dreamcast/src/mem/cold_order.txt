@@ -1804,6 +1804,46 @@ _func_003249B0
 _func_0034C480
 _func_006169B0
 _func_0069A2E0
+_func_001C73F0
+_func_001C6570
+_func_0042B190
+_func_0055F420
+_func_001EA3C0
+_func_005190D0
+_func_0010DDD0
+_func_002131B0
+_func_006983A0
+_func_0042B400
+_func_00645940
+_func_0069A0B0
+_func_004D4F10
+_func_003F5700
+_func_001CA640
+_func_003F4D10
+_func_001053F0
+_func_000FA430
+_func_00188C70
+_func_00191D50
+_func_001E2B90
+_CPlayerSpeedPostureInputOutOfStick_MakeSharedPtr
+__ZN29CSonicStateScenarioStageStartD2Ev
+__ZN9CAreaRootD2Ev
+_func_000FA320
+_func_001668E0
+_func_001681F0
+_func_0016E5A0
+_func_0016E5D0
+_func_001843F0
+_func_0018B060
+_func_001B9CB0
+_func_001FF9B0
+_func_00200B60
+_func_00280550
+_func_002A6AD0
+_func_002B2A60
+_func_002DAA00
+_func_003FA650
+_func_00699DA8
 #tier night
 _func_005695C0
 _func_003D8390
@@ -4436,7 +4476,6 @@ _func_00287820
 _func_004FC220
 _func_004FA3E0
 _func_0047D8A0
-_func_006983A0
 _func_002201F0
 _func_002FC880
 _func_003422C0
@@ -4730,7 +4769,6 @@ _func_0044A7A0
 _func_005992B0
 _func_00640E40
 _func_00641210
-_func_00645940
 _CVector_Construct38
 __ZL1GP1Bi.isra.0
 __ZN10W21Pointee7__mw_v9Ej
@@ -4738,7 +4776,6 @@ __ZN15CMessageTypeSetD1Ev
 __ZN16UnkVirt_00162B507releaseEv
 _func_00113E60
 _func_0015E830
-_func_001CA640
 _func_001E12F0
 _func_001F3440
 _func_001F3600
@@ -4891,7 +4928,6 @@ _CPlayerSpeedPosture3DVerticalAir_MakeSharedPtr_MakeFunction0
 _CPlayerSpeedPostureInput2DStandard_MakeSharedPtr_MakeFunction0
 _CPlayerSpeedPostureInput3DStandard_MakeSharedPtr_MakeFunction0
 _CPlayerSpeedPostureInputOutOfControl_MakeSharedPtr_MakeFunction0
-_CPlayerSpeedPostureInputOutOfStick_MakeSharedPtr
 _CPlayerSpeedPostureInputOutOfStick_MakeSharedPtr_MakeFunction0
 _CPlayerSpeedPostureReference_MakeSharedPtr_MakeFunction0
 _CPlayerSpeedPostureStop3D_MakeSharedPtr_MakeFunction0
@@ -4986,7 +5022,6 @@ _func_000F1B30
 _func_000F2020
 _func_000F5240
 _func_000F5FD0
-_func_000FA430
 _func_000FD9C0
 _func_000FF070
 _func_0010F2D0
@@ -5029,7 +5064,6 @@ _func_0017B520
 _func_0017F910
 _func_0017FA00
 _func_0017FAB0
-_func_00188C70
 _func_0018A3E0
 _func_0018E9E0
 _func_001938E0
@@ -5173,7 +5207,6 @@ _func_00506620
 _func_00517760
 _func_00549080
 _func_0055CD30
-_func_0055F420
 _func_00592E60
 _func_0059A9D0
 _func_0059AC00
@@ -5357,7 +5390,6 @@ _func_005CD5B0
 _func_005CEC90
 _func_0041DDF0
 _func_0018B0B0
-_func_001681F0
 _func_005BA380
 _func_0066FE70
 _func_004E51C0
@@ -5368,7 +5400,6 @@ _func_00273F10
 _func_004E54D0
 _func_00403AE0
 _func_002735A0
-_func_001FF9B0
 _func_005502D0
 _func_0033FCD0
 _func_0027E8F0
@@ -5560,7 +5591,6 @@ _func_000F0690
 _func_000F08D0
 _func_000F08E0
 _func_000F11C0
-_func_000FA320
 _func_000FA340
 _func_000FA350
 _func_000FA360
@@ -5571,7 +5601,6 @@ _func_000FA420
 _func_000FA460
 _func_000FF650
 _func_00101C70
-_func_001053F0
 _func_0010BEE0
 _func_0010CF30
 _func_0010D350
@@ -5609,7 +5638,6 @@ _func_0016BD60
 _func_0016BE90
 _func_0016E210
 _func_0016E4B0
-_func_0016E5D0
 _func_00173B50
 _func_001761D0
 _func_00176A80
@@ -5656,7 +5684,6 @@ _func_001DCE10
 _func_001DCE20
 _func_001E20C0
 _func_001E2650
-_func_001E2B90
 _func_001E3440
 _func_001E4270
 _func_001E42E0
@@ -5674,10 +5701,8 @@ _func_001EF120
 _func_001F7510
 _func_001F7C30
 _func_001FBBA0
-_func_00200B60
 _func_00200FE0
 _func_002011E0
-_func_002131B0
 _func_002131D0
 _func_00250AF0
 _func_00266450
@@ -5804,7 +5829,6 @@ _func_003EEF40
 _func_003F0050
 _func_003F00F0
 _func_003F4AB0
-_func_003F4D10
 _func_003FDCF0
 _func_00418660
 _func_00418830
@@ -5817,7 +5841,6 @@ _func_00440A10
 _func_00442B20
 _func_004457A0
 _func_00462930
-_func_004D4F10
 _func_005053B0
 _func_005063D0
 _func_00506850
@@ -6119,7 +6142,6 @@ _func_0029E370
 _func_00417830
 _func_000FD150
 _func_0016C100
-_func_001C6570
 _func_003873A0
 _func_001E8070
 _func_002ED990
@@ -6231,7 +6253,6 @@ _func_000E61D0
 _func_000E6220
 _func_000E6260
 _func_000F20B0
-_func_001668E0
 _func_002233A0
 _func_002233B0
 _func_002233C0
@@ -6373,7 +6394,6 @@ _func_002A6160
 _func_002A6180
 _func_002A6190
 _func_002A61A0
-_func_002A6AD0
 _func_002A6D20
 _func_002A73E0
 _func_002A76B0
@@ -7708,7 +7728,6 @@ _func_0027FC40
 _func_0027FCB0
 _func_0027FD70
 _func_0027FD90
-_func_00280550
 _func_00280B50
 _func_00284D70
 _func_00288EF0
