@@ -1,9 +1,0 @@
-# FATAL screen check (src/platform/dc_hwwatch.c dc_hw_fatal, docs/HW_DIAG.md): the watcher thread really stops the program.
-# Kind 4: slot illegal instruction, no handler of ours: "unhandled exception 000001a0".
-# The program is dead afterwards, so the harness may report a fault: the check is fatal_slot.png (legible, right rows).
-include common/boot_to_title.pad
-mark fatal slot: test poke
-poke &dc_hw_report_test 4
-wait 200
-png fatal_slot
-end

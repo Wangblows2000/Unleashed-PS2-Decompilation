@@ -394,13 +394,13 @@ void dc_hw_fatal(const char *why, uint32_t addr) {
 }
 
 /* Test hook, values 2..5 (tests/input/game/fatal_*.pad): really stop the way a fatal error would, to see the FATAL screen.
- * 2 address error (dc_fault_hook), 3 port trap (null virtual slot), 4 slot illegal instruction (no handler of ours before
- * EXC_UNHANDLED_EXC), 5 abort. */
+ * 2 write to an unmapped address (dc_fault_hook), 3 port trap (null virtual slot), 4 illegal instruction with our handler
+ * for it removed (EXC_UNHANDLED_EXC path), 5 abort. Flycast does not raise address errors and stops at a slot illegal. */
 static void fatal_test(uint32_t k) {
     extern void dc_mw_null_slot(const void *, const void *, int, const char *) __attribute__((weak));
-    if (k == 2) *(volatile uint32_t *)0x8C010001u = 0;
+    if (k == 2) *(volatile uint32_t *)0x50000000u = 0;
     if (k == 3 && dc_mw_null_slot) dc_mw_null_slot(0, 0, 0, "test");
-    if (k == 4) __asm__ volatile(".word 0xa000\n\t.word 0xa000\n\tnop\n\tnop" : : : "memory");   /* bra in bra's slot */
+    if (k == 4) { irq_set_handler(EXC_ILLEGAL_INSTR, NULL, NULL); __asm__ volatile(".word 0xfffd\n\tnop" : : : "memory"); }
     if (k == 5) arch_abort();
 }
 /* Test hook (pads poke it: tests/input/game/hang_report.pad): 1 = paint a "TESTHANG" report now and keep the CPU for

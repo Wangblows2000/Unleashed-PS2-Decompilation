@@ -12,7 +12,7 @@
  * Cost: the counters are added at existing wait points only (src/platform/dc_hwwatch.h). This vblank handler reads the
  * timer every 15th vblank, rebuilds the text and its 1-bit bitmap once per window, and otherwise only copies that bitmap
  * into the displayed framebuffer when the displayed buffer changes (a new frame: FB_R_SOF1) - ~1.6 k 32-bit VRAM writes (glyph pairs and their drop shadow only)
- * per presented frame at 16 bpp. Glyphs: the hang report's cached 12x16 BIOS font (dc_hwwatch.c). Registered by
+ * per presented frame at 16 bpp (~4 k for the first draw of each new text into a buffer). Glyphs: the hang report's cached 12x16 BIOS font (dc_hwwatch.c). Registered by
  * dc_hw_watch_start after pvr_init, so it runs after KOS's flip in the same vblank. Stops once a hang report is painted. */
 #include <stdint.h>
 #include <string.h>
@@ -39,6 +39,9 @@ static uint16_t ent[BH * (NCH * 12 + 2 * MX) / 2], first[BH + 1];
 static uint32_t drawn_sof, vb, t0_ms, n0, s0, p0[DCP_N];
 static uint64_t busy0;
 static int have;
+/* A buffer can be shown again without a new render (repeated flip, stalled picture), still carrying an older text: the
+ * first draw of a text into each buffer writes the whole box, later ones only the glyph pairs. */
+static uint32_t ver, bwm, seen_sof[4], seen_ver[4], seen_i;   /* text number; widest text so far; buffers that carry it */
 static uint32_t self_us, self_n;            /* this file's own time and the frames it drew, this window */
 
 const char *dc_hud_text(void) { return txt; }
@@ -98,6 +101,8 @@ static void build(uint32_t now) {
         }
     }
     first[BH] = (uint16_t)ne;
+    if (bw > bwm) bwm = bw;
+    ver++;
     have = 1;
     drawn_sof = 0xFFFFFFFFu;                    /* redraw now */
 }
@@ -109,11 +114,22 @@ static void draw(void) {
     uint32_t wl = (sz & 0x3FFu) + 1, mod = (sz >> 20) & 0x3FFu, bpp = (uint32_t)depth[(ctrl >> 2) & 3];
     uint32_t stride = (wl + (mod ? mod : 1) - 1) * 4, w = wl * 4 / bpp, il = (REG(0xD0) >> 4) & 1;
     uint32_t s1 = REG(0x50) & 0x007FFFFCu, s2 = REG(0x54) & 0x007FFFFCu;
-    if (w < X0 + bw || stride > 8192) return;
+    if (w < X0 + bwm || stride > 8192) return;
+    uint32_t k0 = 0;
+    while (k0 < 4 && seen_sof[k0] != s1) k0++;
+    if (k0 == 4) { k0 = seen_i++ & 3; seen_sof[k0] = s1; seen_ver[k0] = 0; }
+    int full = seen_ver[k0] != ver;
+    seen_ver[k0] = ver;
     for (uint32_t y = 0; y < BH; y++) {
         uint32_t fy = Y0 + y, base = il ? ((fy & 1) ? s2 : s1) : s1, row = il ? fy >> 1 : fy;
         volatile uint8_t *ln = (volatile uint8_t *)(0xA5000000u + ((base + row * stride) & 0x007FFFFFu));
         const uint16_t *e = ent + first[y], *end = ent + first[y + 1];
+        static uint16_t row_all[(NCH * 12 + 2 * MX) / 2];
+        if (full) {
+            for (uint32_t x = 0; x < bwm; x += 2) row_all[x >> 1] = (uint16_t)(x << 1);
+            for (; e < end; e++) row_all[*e >> 2] = *e;
+            e = row_all; end = row_all + (bwm >> 1);
+        }
         if (bpp == 2) {                         /* 2 px per 32-bit write; little-endian: low half = left pixel */
             static const uint32_t lut[4] = { 0, 0x0000FFFFu, 0xFFFF0000u, 0xFFFFFFFFu };
             volatile uint32_t *d = (volatile uint32_t *)(ln + X0 * 2);

@@ -54,6 +54,6 @@ The program stopped for good: CPU fault, KOS panic, assert, abort or a fatal por
 
 No screen at all during a freeze means a lock-up with interrupts masked (no fault was raised) or dead video: say so, and whether the perf line is visible.
 
-Test: `tests/input/game/fatal_{fault,trap,slot,abort}.pad` poke `dc_hw_report_test` 2..5 at the title; the run itself ends as a fault, the check is the PNG.
+Test: `tests/input/game/fatal_{fault,trap,unhandled,abort}.pad` poke `dc_hw_report_test` 2..5 at the title; the run itself ends as a fault, the check is the PNG.
 
 Addresses: type the rows into a text file and run `tools/hang_symbolize.py` with the `build/unleashed.elf` of this disc.
