@@ -1790,9 +1790,9 @@ static void lib_clip(dc_vu1_t *v, lib_t *L, const uint32_t t, const uint32_t vi7
 /* Relaxed library (rx_on): triangle t with a vertex behind the w plane, clipped against that plane alone in clip space
  * (the x / y planes are the PVR's), culled as the library's clipper culls (winding of the first three polygon vertices,
  * cullsign mem[506].z, odd triangles flipped), sent to the TA as a fan packet in the piece buffer.  Front vertices are
- * the packet's own qwords; a new vertex on edge A (front) -> B: clip xy, S / Q, T / Q and RGBA linear in clip space
- * at w = VF16.w, then as the clipper's near-plane vertex (c_near_isect): Q = 1 / VF16.w, x y = clip * Q + mem[731],
- * S T = (S / Q) * Q, Z = mem[730].z * Q + mem[731].z (clip setup's mem[220].z), F = mem[220].w, FTOI4.
+ * the packet's own qwords less their ADC bit (clip setup's w & 0x3FFF); a new vertex on edge A (front) -> B:
+ * clip xy, S / Q, T / Q and RGBA linear in clip space at w = VF16.w, then as the clipper's near-plane vertex
+ * (c_near_isect): Q = 1 / VF16.w, x y = clip * Q + mem[731], S T = (S / Q) * Q, Z = mem[730].z * Q + mem[731].z (clip setup's mem[220].z), F = mem[220].w, FTOI4.
  * 0 = not done (a vertex with |Q| beyond 2^60, or the TA did not take it; nothing written that counts): lib_clip. */
 static int near_fast(dc_vu1_t *v, lib_t *L, const uint32_t t) {
 #if DC_VU1_TA
@@ -1818,6 +1818,8 @@ static int near_fast(dc_vu1_t *v, lib_t *L, const uint32_t t) {
         const uint32_t ia = t + k, ib = t + k1;
         if (fr[k]) {                                       /* the front vertex as the program wrote it */
             cpq(&o[0], &g[3 * ia]); cpq(&o[1], &g[3 * ia + 1]); cpq(&o[2], &g[3 * ia + 2]);
+            o[2].u[3] &= 0x3FFF;                           /* F alone, as clip_setup: the vertex's ADC is a strip triangle's
+                                                            * backface bit (computed with the vertices behind the camera) */
             const float *c = L->cq[ia], Q = g[3 * ia].f[2];
             xy[no][0] = c[0] * Q + K[25]; xy[no][1] = c[1] * Q + K[27];
             o += 3; no++;
