@@ -104,4 +104,4 @@ Flycast milliseconds are therefore good only for regression checks and for relat
 | Date | Disc | Result (user report) |
 |---|---|---|
 | 2026-12-21 | cc29e8dd | about 1 fps in the tutorial, hang after GO!, blue band, streaks |
-| 2026-12-22 | morning disc (build 13, 623e9018; the user did not name the disc) | no crash, no visual bugs; tutorial 5.9 to 10.9 fps, Chip cutscene 19.9, title 17.9. Not stated: whether these are updates or pictures per second, whether Dragon Road or a night stage was played. M1 reached as far as the tutorial. |
+| 2026-12-22 | morning disc (build 13, 623e9018; the user did not name the disc) | no crash, no visual bugs; tutorial 5.9 to 10.9 fps, Chip cutscene 19.9, title 17.9. Frame Skip was Off (user confirmed), so these are true drawn updates: tutorial 92 to 170 ms, Chip 50, title 56. Not stated: whether Dragon Road or a night stage was played. M1 reached as far as the tutorial. |
