@@ -390,6 +390,13 @@ OP / PT / TR: the game scenes only; picture: with the present copy and tile over
   mid-frame flush while the display target was open (fixed in a0ecf67f1) and lasted as long as frames flushed. Flycast
   samples the picture from before the scene: one step of the repeat, or none. `pvrtest_strm` case 15.
 - Black boxes around leaves and hedges: punch-through headers with blend ONE / ZERO (table above). `pvrtest_strm` case 16.
+- The boxes hid a second fault, visible in both: leaves and thin bars lost by the texture diet. The game tests at GREATER 127
+  with a linear filter, so only full alpha passes. 7 stray texels (of 16,384) made a palm texture graded, and bars thinner than
+  a reduced texel fell under half coverage. `pvrtex.py` box_down / cut_level (build time, sizes unchanged): area passing the
+  test, original / before / now: palm crown 28 / 5 / 27 %, fence 24 / 8 / 23 %; 154 cut-out stage textures: mean error 6.0 ->
+  3.3 points (trial of the rule before the closest-level choice).
+- Not a fault: the near-black vertical bands between the house fronts of Rooftop Run (photo 23). The emulator shows them at the
+  same moment, and the original model has them: side walls of the houses with baked vertex colours of (17, 19, 35) of 128.
 - Dev builds report both: `PVR-GUARD: scene samples its own target`, `PVR-GUARD: punch-through blend`.
 
 ## Open issues
