@@ -157,6 +157,7 @@ static uint32_t fs_auto_n(void) {
     for (uint32_t n = 1; n < FS_AUTO_MAX; n++) if (td + (n - 1) * ts <= n * FS_AUTO_TARGET_US) return n;
     return FS_AUTO_MAX;
 }
+extern void dc_perf_slow(uint64_t t) __attribute__((weak));   /* src/prof/dc_hud.c: what a slow update waited for (dev builds) */
 int dc_fskip_flip(int busy) {            /* busy: the window has GS work. 1: its GS work is a skipped frame's (dropped) */
     if (!fs_calls) {                     /* no displayer calls: the pending frame's packets, if this window ran any */
         if (!busy) return 0;
@@ -173,6 +174,7 @@ int dc_fskip_flip(int busy) {            /* busy: the window has GS work. 1: its
         dc_perf_update(dt);                  /* perf line: ms per game update (src/prof/dc_hud.c) */
     }
     fs_t0 = t;
+    if (dc_perf_slow) dc_perf_slow(t);
     if (dc_prof_stk_report) {            /* PROF builds: update counter for tools/prof/bench.py (u = game updates since boot; the tool rebases to the countdown end) */
         static uint32_t bu;
         if (++bu % 60 == 0) printf("BENCH u=%u t=%u fs=%u\n", (unsigned)bu, (unsigned)(t / 1000), (unsigned)fs_n);

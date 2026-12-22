@@ -386,5 +386,42 @@ hp8 = the final order (one run per row; code page-ins from the disc did not go d
 Dragon Road was not run on hp8 (last day run: hp5, 1.3 L2 copies/s, 285 drive ms/s). After the review fixes (dbd6984d, one run each):
 night 0x3C 10.9 L2 copies/s, 0.38 disc page-ins/s; Dragon Road 3.2 and 0.32 (hp5 counted the same way: 5.6 and 0.17). Open: with
 the raw tier full Dragon Road play made 8 arithmetic deltas in 31 s, 1.9 s in all (up to 590 ms each from the disc, ~4 ms from
-VRAM). Its worst update rose to 1102 ms (hp5: 518); that gap also holds three code page-ins, one of them behind such a read. Chip talk scene (tutorial, not stage
+VRAM); closed below. Chip talk scene (tutorial, not stage
 play): L2 copies/s ~1,100 before, ~530 hp3, ~360 hp6, ~490 hp8: still a cycle of more pages than frames.
+
+**Arithmetic deltas in play (hw-adstall, 2026-12-22).** The stall was the drive, not `refill_mtx` (no file re-read waited in the gap) and
+not the IRQ-off part (4-5 ms): an AD reads its file page with 2 commands (216-591 ms in Flycast, 230-370 ms projected on the
+console), and a code page-in queued behind it waits that long too. In play an AD is now made only from file bytes in VRAM; the ways
+out for every refused page are in MEMORY_FIT.md 19.6. Victim slots whose page a frame also holds are reused first. One run each,
+control = the same base (62631828) without the change; drive and afs from 5 s after the start:
+| run | ADs made in play | drive ms | afs commands | updates > 200 ms: n / sum ms | worst ms | ms per update |
+|---|---|---|---|---|---|---|
+| Dragon Road control | 8 (2,408 ms) | 12,898 | 42 | 9 / 4,070 | 1,318 | 114.8 |
+| Dragon Road | 0 | 4,766 | 2 | 8 / 2,736 | 734 | 111.8 |
+| ch.pad night 0x3C control | 1 (270 ms) | 12,116 | 8 | 16 / 7,357 | 1,218 | 113.3 |
+| ch.pad night 0x3C | 0 | 11,828 | 2 | 18 / 7,223 | 951 | 108.2 |
+| ch.pad then 0x06 control | 0 | 10,598 | 1 | 14 / 6,706 | 1,068 | 127.5 |
+| ch.pad then 0x06 | 0 | 8,273 | 0 | 10 / 4,120 | 701 | 119.7 |
+| night n3c.pad control | 0 in the window | - | - | 2 / 567 | 300 | 41.5 |
+| night n3c.pad | 0 | - | - | 1 / 233 | 234 | 40.7 |
+
+The AD column follows from the change. The drive time fell by more than the ADs' own 2.4 s: the rest is fewer file re-reads, cause not
+separated (a second build with the same AD code: 6,059 ms, 14 afs commands). `rt_last` never ran in these runs (0 squeezes): only
+deltatest exercises it. The worst-update columns do not prove it: the Dragon Road control's 1,318 ms gap is at
+the start of play, before its first AD (its gaps next to ADs: 500, 517, 384 ms), and the worst one left (734 ms) is two code page-ins,
+571 ms. ch.pad had one AD at most, so its gain is the slot reuse or run-to-run spread. The runs of hw-page above are no control: the base
+has other drawing changes. What is left above 200 ms is nearly all code pages read from the disc (130-280 ms each).
+**After the review fixes, on hw-int 5d1644476** (one run each; control = the same tree with the old dc_vmem.c; drive = sum of the `[io]`
+lines' emulator drive from 5 s after the start, counted differently from the table above; worst = `slow:` lines):
+| run | drive ms | updates > 200 ms: n / sum ms | worst ms | ms per update |
+|---|---|---|---|---|
+| Dragon Road (no control on this base) | 1,594 | 6 / 1,593 | 349 | 108.8 |
+| ch.pad 0x3C control / fixed | 7,919 / 6,437 | 22 / 9,019, 13 / 6,411 | 1,280 / 1,221 | 119.6 / 114.2 |
+| ch.pad 0x06 control / fixed | 6,190 / 5,247 | 13 / 5,662, 11 / 4,834 | 876 / 1,181 | 123.1 / 121.6 |
+| ch.pad 0x3C, spare flag set at the first store (as10) | 7,555 | 24 / 9,309 | 1,068 | 121.1 |
+| ch.pad 0x06, the same build | 5,155 | 11 / 4,793 | 1,264 | 121.1 |
+
+The differences are within the spread of runs; the worst updates are code page-ins (1.0-1.1 s of them).
+as10 was slower on 0x3C than the build before it (one run each): its VRAM code cache fell from 36 to 9 slots, by code this change does not touch.
+Tried and backed out, no gain: texture pressure taking pages known to return last, and 82 more functions in the warm tier (ch.pad 117.6
+and 125.4 ms per update, worst 1,118 and 1,134).

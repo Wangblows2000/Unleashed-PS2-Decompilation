@@ -17,6 +17,7 @@
  * per presented frame at 16 bpp (~4 k for the first 3 draws of each new text). Glyphs: the hang report's cached 12x16 BIOS font (dc_hwwatch.c). Registered by
  * dc_hw_watch_start after pvr_init, so it runs after KOS's flip in the same vblank. Stops once a hang report is painted. */
 #include <stdint.h>
+#include <stdio.h>
 #include <string.h>
 #include <arch/timer.h>
 #include <dc/vblank.h>
@@ -162,6 +163,28 @@ static void vbl(uint32_t code, void *data) {   /* IRQ context */
     self_us += (uint32_t)timer_us_gettime64() - t;
 }
 
+#ifndef DC_NOSTATS
+/* "slow: ..." serial line for every game update of SLOW_US or more, with what the wait counters took meanwhile (all
+ * threads; page-ins, re-reads and the drive overlap): so a stall in a log names its cause. Called once per update. */
+#define SLOW_US 200000u
+extern void dc_vm_slow_us(uint32_t v[3]) __attribute__((weak));   /* src/mem/dc_vmem.c: ANON codec, file re-reads with their lock wait, AD pass */
+void dc_perf_slow(uint64_t t) {
+    static uint64_t lt, lbusy;
+    static uint32_t l[DCP_N + 3];
+    uint32_t c[DCP_N + 3] = { 0 };
+    for (int k = 0; k < DCP_N; k++) c[k] = dc_perf_us[k];
+    if (dc_vm_slow_us) dc_vm_slow_us(c + DCP_N);
+    const uint64_t busy = dc_disc_stats.busy_us;
+    if (lt && t - lt >= SLOW_US) {
+        #define MS(k) (unsigned)((c[k] - l[k]) / 1000u)
+        printf("slow: update %u ms at t=%u | code page-ins %u, drive %u, file re-reads %u, ANON codec %u, AD %u, PVR %u, AICA %u ms\n", (unsigned)((t - lt) / 1000u),
+               (unsigned)(t / 1000u), MS(DCP_COLD), (unsigned)((busy - lbusy) / 1000u), MS(DCP_N + 1), MS(DCP_N), MS(DCP_N + 2), MS(DCP_PVR), MS(DCP_AICA));
+        #undef MS
+    }
+    lt = t; lbusy = busy;
+    memcpy(l, c, sizeof l);
+}
+#endif
 void dc_hud_start(void) {
     static int on;
     if (on) return;
