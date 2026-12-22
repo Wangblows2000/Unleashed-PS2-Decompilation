@@ -417,8 +417,38 @@ def load_plugins(a):
 def write_packs(out, keys):
     for fn in PACKS: fn(keys, os.path.dirname(os.path.abspath(out)))
 
+def conv_tags(a):
+    """what decides the stored leaves: every converter's cache tag (the plugins' tags cover their sources, plans and
+    class tables), the stream encoder and the layout flags"""
+    flags = ('leaf-share %s' % a[a.index('--leaf-share') + 1] if '--leaf-share' in a else '') + (' dedupe' if '--dedupe' in a else '')
+    return ['%s\t%s' % kv for kv in sorted((k, v[0]) for k, v in CONVERTERS.items())] + \
+           ['encoder\t' + ENC_TAG.decode(), 'flags\t' + flags]
+
+def write_tags(a):
+    """--tags STAMP: the stage stamp records conv_tags (check_tags compares it with the tree)"""
+    if '--tags' in a:
+        st = a[a.index('--tags') + 1]; os.makedirs(os.path.dirname(os.path.abspath(st)), exist_ok=True)
+        open(st + '.tmp', 'w').write('\n'.join(conv_tags(a)) + '\n'); os.replace(st + '.tmp', st)
+
+def check_tags(a):
+    """--check-tags STAMP: exit 1 when the AFS stamp does not hold the tags the current tree builds with (a seeded or
+    copied build dir whose ONEPS2.AFS came from other converters: 2026-12-21 a release GDI carried an AFS from before
+    the UI class fix fd761aa1, options labels and VMU text at 1/8); --check-tags STAMP --rm also deletes the stamp so
+    the next make rebuilds the AFS."""
+    st = a[a.index('--check-tags') + 1]
+    have = open(st).read().splitlines() if os.path.exists(st) else []
+    want = conv_tags(a)
+    if have == want: return 0
+    diff = sorted(set(want) - set(have))
+    print('build_dc_afs: %s does not match the tree (%s): %s' % (a[1], st if have else 'stamp without converter tags',
+          '; '.join(diff[:4]) or 'order'), file=sys.stderr)
+    if '--rm' in a and os.path.exists(st): os.unlink(st); print('build_dc_afs: removed %s (the AFS stage reruns)' % st, file=sys.stderr)
+    return 1
+
 def main(a):
     assets, out = a[0], a[1]
+    if '--check-tags' in a:
+        load_plugins(a); sys.exit(check_tags(a))
     jobs = int(a[a.index('--jobs') + 1]) if '--jobs' in a else 4
     if '--encoder' in a: sys.exit('build_dc_afs: --encoder was removed (zlib level 9 is the only encoder)')
     dedupe = '--dedupe' in a
@@ -442,6 +472,7 @@ def main(a):
         cov, keys = main_share(a, assets, out, jobs, cache, ex, texdir, entries, alias)
         write_coverage(assets, cov)
         write_packs(out, keys)
+        write_tags(a)
         return
     hdr = 8 + 8 * (n + 1); pos = (hdr + 2047) & ~2047
     table = [None] * n
@@ -473,6 +504,7 @@ def main(a):
     os.replace(out + '.tmp', out)
     write_coverage(assets, cov)
     write_packs(out, keys)
+    write_tags(a)
     print(f'{out}: {n} ids, {len(todo) - tot["dup"]} stored, {len(alias)} language-aliased, {tot["dup"]} duplicate-aliased '
           f'({tot["dup_bytes"]/1e6:.1f} MB saved), {pos/1e6:.1f} MB (uncompressed {tot["raw"]/1e6:.1f} MB, encoder clz1); '
           f'svr {STATS["svr"]} {STATS["svr_in"]/1e6:.1f} MB -> {STATS["svr_out"]/1e6:.1f} MB, missing dt {STATS["missing_dt"]}')
