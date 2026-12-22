@@ -20,8 +20,52 @@ The original IOP code is retained instruction for instruction; only its environm
   * jr through a jump table becomes a switch over the table's targets; code pointers handed to imports
     (thread entries, RPC handlers, timer handler) are dispatched by PREFIX_call(addr, ...).
 Only code reachable from the entry point, jal targets and relocated code pointers is translated (data embedded
-in .text is left alone)."""
-import struct, sys
+in .text is left alone).
+  * Store log (STATUS below; the module is SNDFI.IRX, checked by hash): every store of translated code that may reach
+    the status block or the channel table is followed by a mark of its 32-byte group in iop_dm[] (iop_rt.h). The 100 Hz
+    status update then visits the marked groups only: the module's loop over 512 channel entries and the copy of the
+    block to the EE read 26 KiB (more than the operand cache) for the one or two groups a tick changes. `--check`
+    compares both with the full loop / the full block on every copy (IRX2C-DMISS lines)."""
+import hashlib, struct, sys
+
+# SNDFI.IRX v2.28: the image offsets of the status block (*0x130c8) and the driver state (*0x130c0; both pointers are
+# written once, by the module entry), the state reset (`quiet`: hundreds of stores, no blocking import: it logs
+# everything once at its return) and the three byte-clear loops / the channel loop of the sound thread 0xa8c8.
+STATUS = dict(img='0d50362e4181e029d6ad53ccf6877b8166192f624143191df24945fae2aaa841', s=0x1318C, n=0x3080, g=0x179E0, chan=6024, nchan=512, end=0x179E0 + 6024 + 512 * 28,
+              quiet={0xC8F4}, native={0xA900: (0xAB14, 'n_status_clear();'), 0xB61C: (0xB834, 'n_chan_status();')})
+NATIVE_C = '''
+/* The sound thread's three clear loops: flag bytes of 256 channels, 48 and 48 state bytes. */
+static __attribute__((noinline)) void n_status_clear(void) {
+    u8 *s = (u8 *)(uintptr_t)(DLO + 11277u);
+    for (u32 k = 0; k < 256; k += 8, s += 32) { s[0] = 0; s[4] = 0; s[8] = 0; s[12] = 0; s[16] = 0; s[20] = 0; s[24] = 0; s[28] = 0; }
+    s = (u8 *)(uintptr_t)(DLO + 12300u);
+    for (u32 k = 0; k < 0x40; k += 4) *(u32a *)(s + k) = 0;      /* 12316..12363 and 12300..12347: one run of 64 bytes */
+    for (u32 k = 11277u >> 5; k <= 12363u >> 5; k++) iop_dm[k] = 1;
+}
+/* The sound thread's channel loop: status bytes +6924 / +6925 + 4 k = bytes +2 / +4 of the 28-byte channel entry k, for
+ * the entries in marked groups of the channel table and of the status bytes themselves (cleared by an init call). */
+static inline void n_chan(u32 k) {
+    const u8 *c = (const u8 *)(uintptr_t)(DCHAN + 28u * k); u8 *s = (u8 *)(uintptr_t)(DLO + 6924u + 4u * k);
+    u32 a = c[2], b = c[4];
+    if (s[0] != a || s[1] != b) { s[0] = (u8)a; s[1] = (u8)b; iop_dm[(6924u + 4u * k) >> 5] = 1; }
+}
+static __attribute__((noinline)) void n_chan_status(void) {
+    const u32 co = DCHAN - DLO, g1 = (co + 512u * 28u - 1u) >> 5;
+    for (u32 g = co >> 5 & ~3u; g <= g1; g += 4) {
+        if (!*(u32a *)(iop_dm + g)) continue;
+        for (u32 j = g; j < g + 4; j++) if (iop_dm[j]) {
+            iop_dm[j] = 0;
+            s32 o = (s32)(j * 32u - co), e = o + 31;
+            if (e < 0) continue;
+            for (u32 k = o < 0 ? 0 : (u32)o / 28u; k <= (u32)e / 28u && k < 512u; k++) n_chan(k);
+        }
+    }
+    for (u32 j = 6924u >> 5; j <= (6924u + 2047u) >> 5; j++) if (iop_dm[j]) {
+        s32 k0 = ((s32)(j * 32u) - 6924) / 4;
+        for (s32 k = k0 < 0 ? 0 : k0; k < k0 + 8 && k < 512; k++) n_chan((u32)k);
+    }
+@CHK@}
+'''
 
 REG = ['0', 'R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7', 'R8', 'R9', 'R10', 'R11', 'R12', 'R13', 'R14', 'R15', 'R16',
        'R17', 'R18', 'R19', 'R20', 'R21', 'R22', 'R23', 'R24', 'R25', 'R26', 'R27', 'R28', 'R29', 'R30', 'R31']
@@ -327,6 +371,17 @@ class Tr:
             if any(sec <= w < v + 4 for w in wbase): continue
             s.gvar[v] = struct.unpack_from('<I', s.img, v)[0] if v + 4 <= len(s.img) else 0
         s.gsite = {a: v for a, v in sites.items() if v in s.gvar}
+        for v in (0x130c0, 0x130c8):                             # STATUS: both state pointers are set once
+            if [o for o, _ in direct[v]].count(43) != 1 or v not in s.gvar: raise SystemExit(f'state pointer {v:#x}')
+
+    def logged(s, i):
+        """may this store reach the logged part of the image (STATUS)? Not if it goes to the MIPS stack or to a word of
+        the image named by its own HI16/LO16 pair outside that part (an index stays inside the named object)."""
+        if i.rs == 29 or s.cur in STATUS['quiet']: return False
+        his = s.lo_hi.get(i.a)
+        if not his: return True
+        v = ((s.word(his[0]) & 0xFFFF) << 16) + i.simm
+        return STATUS['s'] - 0x1000 <= v < STATUS['end']
 
     def ins(s, i):
         """C for one non-control instruction"""
@@ -387,11 +442,12 @@ class Tr:
         if op == 37: return setr(i.rt, f'MH({ea})')
         if op == 34: return f'{r(i.rt)} = iop_lwl({r(i.rt)}, {ea});' if i.rt else ''
         if op == 38: return f'{r(i.rt)} = iop_lwr({r(i.rt)}, {ea});' if i.rt else ''
-        if op == 40: return f'MB({ea}) = (u8){r(i.rt)};'
-        if op == 41: return f'MH({ea}) = (u16){r(i.rt)};'
-        if op == 43: return f'MW({ea}) = {r(i.rt)};'
-        if op == 42: return f'iop_swl({r(i.rt)}, {ea});'
-        if op == 46: return f'iop_swr({r(i.rt)}, {ea});'
+        log = s.logged(i)
+        if op == 40: return f'SB({ea}, {r(i.rt)});' if log else f'MB({ea}) = (u8){r(i.rt)};'
+        if op == 41: return f'SH({ea}, {r(i.rt)});' if log else f'MH({ea}) = (u16){r(i.rt)};'
+        if op == 43: return f'SW({ea}, {r(i.rt)});' if log else f'MW({ea}) = {r(i.rt)};'
+        if op == 42: return f'iop_swl({r(i.rt)}, {ea});' + (f' DLOG({ea});' if log else '')
+        if op == 46: return f'iop_swr({r(i.rt)}, {ea});' + (f' DLOG({ea});' if log else '')
         raise SystemExit(f'opcode {op} at {i.a:#x}')
 
     def call(s, t):
@@ -409,7 +465,7 @@ class Tr:
         raise SystemExit(f'branch at {i.a:#x}')
 
     def func(s, f):
-        body = s.funcs[f]
+        body = s.funcs[f]; s.cur = f
         bset = set(body)
         L = s.labels(body)
         out = [f'static u32 F_{f:05x}(u32 R4, u32 R5, u32 R6, u32 R7, u32 R29) {{',
@@ -425,6 +481,15 @@ class Tr:
         skip = set()
         for n, a in enumerate(body):
             if a in skip: continue
+            if a in STATUS['native']:                   # native loop: entered at its top only, left at its end only
+                end, c = STATUS['native'][a]
+                run = range(a, end, 4); q = Ins(end - 8, s.word(end - 8))
+                if kind(q) != 'br' or not a <= btarget(q) < end: raise SystemExit(f'native loop {a:#x}: no loop end at {end:#x}')
+                for x in body:
+                    if a < x < end or not bset.issuperset(run): continue
+                    q = Ins(x, s.word(x))
+                    if kind(q) in ('br', 'j') and a < (btarget(q) if kind(q) == 'br' else q.tgt) < end: raise SystemExit(f'jump into the native loop at {x:#x}')
+                skip.update(run); out.append(f'L_{a:05x}:;\n    {c}'); continue
             if a in L: out.append(f'L_{a:05x}:;')
             elif n and body[n - 1] != a - 4 and a != f:
                 # unreachable-by-fallthrough start that is not a branch target cannot happen
@@ -459,7 +524,7 @@ class Tr:
                     out.append(f'    T = {REG[i.rs]}; {dsc} switch (T - B) {{')
                     for t in sorted(set(s.tables[a])): out.append(f'    case {t:#x}: goto L_{t:05x};')
                     out.append(f'    default: iop_badjump({a:#x}, T); }}')
-        out.append('ret:\n    iop_v1 = R3; return R2;\n}\n')
+        out.append(f'ret:\n{"    dlog_all();" + chr(10) if f in STATUS["quiet"] else ""}    iop_v1 = R3; return R2;\n}}\n')
         return '\n'.join(out)
 
     def kept_lo(s):
@@ -491,18 +556,33 @@ class Tr:
                      '(unsigned long)pc, (unsigned long)g, (unsigned long)m); }')
             o.append('static void gchk(void) {' + ''.join(f' if (G_{v:05x} != MW(B + {v:#x}u)) gmiss({v | 0x80000000:#x}u, G_{v:05x}, MW(B + {v:#x}u));'
                                                          for v in sorted(s.gvar)) + ' }')
+        o.append(f'#define DLO (B + {STATUS["s"]:#x}u)\n#define DCHAN (B + {STATUS["g"] + STATUS["chan"]:#x}u)')
+        o.append(f'u8 iop_dm[IOP_DM_N] __attribute__((aligned(32)));\nconst u32 {p}_dm_lo = {STATUS["s"]:#x};')
+        o.append(f'_Static_assert(IOP_DM_N * 32u >= {STATUS["end"] - STATUS["s"]:#x}u && IOP_DM_S == {STATUS["n"]:#x}u, "iop_dm size");')
+        o.append('typedef u32 __attribute__((may_alias)) u32a;')
+        o.append('static inline void DLOG(u32 a) { a -= DLO; if (a < IOP_DM_N * 32u) iop_dm[a >> 5] = 1; }')
+        o.append('static __attribute__((noinline)) void dlog_all(void) { for (u32 i = 0; i < IOP_DM_N; i += 4) *(u32a *)(iop_dm + i) = 0x01010101u; }')
+        for n, m, t in (('SB', 'MB', 'u8'), ('SH', 'MH', 'u16'), ('SW', 'MW', 'u32')):
+            o.append(f'static __attribute__((noinline)) void {n}(u32 a, u32 v) {{ {m}(a) = ({t})v; DLOG(a); }}')
+        chk = ('    for (u32 k = 0; k < 512u; k++) {\n'
+               '        const u8 *c = (const u8 *)(uintptr_t)(DCHAN + 28u * k), *t = (const u8 *)(uintptr_t)(DLO + 6924u + 4u * k);\n'
+               '        static unsigned n; if ((t[0] != c[2] || t[1] != c[4]) && n++ < 16) printf("IRX2C-DMISS channel %lu\\n", (unsigned long)k);\n'
+               '    }\n')
+        if s.check: o.append('void iop_dm_check(u32 off) { static unsigned n; if (n++ < 16) printf("IRX2C-DMISS block +%#lx\\n", (unsigned long)off); }')
+        o.append(NATIVE_C.replace('@CHK@', chk if s.check else ''))
         for f in sorted(s.funcs): o.append(f'static u32 F_{f:05x}(u32, u32, u32, u32, u32);')
         for f in sorted(s.funcs): o.append(s.func(f))
         o.append(f'u32 {p}_call(u32 addr, u32 a0, u32 a1, u32 a2, u32 a3, u32 sp) {{\n    switch (addr - B) {{')
         for f in sorted(s.funcs): o.append(f'    case {f:#x}: return F_{f:05x}(a0, a1, a2, a3, sp);')
         o.append('    default: iop_badjump(0, addr); return 0;\n    }\n}')
         o.append(f'static const u32 {p}_r32[] = {{' + ','.join(f'{x:#x}' for x in s.r32) + '};')
-        o.append(f'void {p}_relocate(void) {{ for (unsigned i = 0; i < sizeof {p}_r32 / 4; i++) MW(B + {p}_r32[i]) += B; }}')
+        o.append(f'void {p}_relocate(void) {{ for (unsigned i = 0; i < sizeof {p}_r32 / 4; i++) MW(B + {p}_r32[i]) += B; dlog_all(); }}')
         o.append(f'u32 {p}_entry(void) {{ return B + {s.entry:#x}; }}')
         open(path, 'w').write('\n'.join(o) + '\n')
 
 def main():
     t = Tr(sys.argv[1], sys.argv[3])
+    if hashlib.sha256(bytes(t.img)).hexdigest() != STATUS['img']: raise SystemExit('irx2c: not the SNDFI.IRX the store log and native loops were made for (STATUS)')
     t.discover()
     t.gcache()
     t.check = sys.argv[4:] == ['--check']
