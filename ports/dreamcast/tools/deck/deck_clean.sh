@@ -46,6 +46,15 @@ while IFS= read -r d; do
   del "$d"
 done < <(ls -dt "$DESK"/SonicUnleashedDC*/ 2>/dev/null | sed 's|/$||')
 
+# 1b. Worker processes a re-executed gamelink.py left behind (~400 MB per build; fixed in gamelink.py reexec(), older
+#     branches still leak). Only orphans: parent is init, a multiprocessing helper by its command line, in one of our trees.
+for d in /proc/[0-9]*; do
+  p=${d#/proc/}; c=$(tr '\0' ' ' < "$d/cmdline" 2>/dev/null)
+  case "$c" in *"from multiprocessing.spawn import spawn_main"*|*"from multiprocessing.resource_tracker import main"*) ;; *) continue;; esac
+  [ "$(awk '/^PPid:/ {print $2}' "$d/status" 2>/dev/null)" = 1 ] || continue
+  case "$(readlink "$d/cwd")" in "$WT"/*) say "${DRY:+would }stop orphan worker $p"; [ -n "$DRY" ] || kill "$p";; esac
+done
+
 # 2. Trees: skipped when busy. The tree's build lock is held meanwhile, so no build can start under the deletion.
 for t in "$WT"/*/; do
   t=${t%/}; p=$t/ports/dreamcast; [ -d "$p/.deck-jobs" ] || continue

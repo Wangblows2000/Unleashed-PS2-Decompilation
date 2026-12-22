@@ -460,6 +460,14 @@ def m2c_pool():   # spawn context: never fork this multi-threaded process
             from concurrent.futures import ProcessPoolExecutor
             _M2C = ProcessPoolExecutor(JOBS, mp_context=multiprocessing.get_context('spawn'), initializer=mips2c.pool_init)
         return _M2C
+def reexec():
+    """Run this script again in place. The worker pool is shut down first: exec keeps no Python state, so its processes
+    (JOBS workers + the resource tracker, ~400 MB) would stay behind for good, waiting on a queue nobody writes."""
+    if _M2C is not None: _M2C.shutdown(wait=True)
+    from multiprocessing import resource_tracker as rt
+    if rt._resource_tracker._pid is not None: rt._resource_tracker._stop()
+    sys.stdout.flush(); sys.stderr.flush()
+    os.execv(sys.executable, [sys.executable] + sys.argv)
 def m2c_job(path, dst):
     import mips2c; return m2c_pool().submit(mips2c.pool_job, path, dst)
 # Per-unit source classification, cached across runs keyed on (mtime_ns, size) of the source (saved with the nm cache).
@@ -1935,7 +1943,7 @@ def main(roots):
             k = int(os.environ.get('GAMELINK_PROTO_RERUN', '0'))
             if k >= 3: raise SystemExit('gamelink: ARGMASK_FIXED rows still unbacked after 3 reruns')
             os.environ['GAMELINK_PROTO_RERUN'] = str(k + 1); sys.stdout.flush(); sys.stderr.flush()
-            os.execv(sys.executable, [sys.executable] + sys.argv)
+            reexec()
     # tail calls (B56-S, argmask `T F G` / `R F` lines): a translation leaving through `j G` at its entry sp hands G its
     # caller's dc_mips_argsp (mips2c pubsp), so its callers must publish when G may read stack args (effective column 4,
     # no row = reader) or the jump is computed; fixpoint over thunk chains. Only functions linked as translations
@@ -2251,7 +2259,7 @@ def main(roots):
             k = int(os.environ.get('GAMELINK_PROTO_RERUN', '0'))
             if k >= 3: raise SystemExit('gamelink: native-prototype guard still failing after 3 reruns')
             os.environ['GAMELINK_PROTO_RERUN'] = str(k + 1); sys.stdout.flush(); sys.stderr.flush()
-            os.execv(sys.executable, [sys.executable] + sys.argv)
+            reexec()
     undef |= {r for r in roots if r.startswith('func_')}   # unresolved roots get trap stubs (and fnptr patches)
     undef -= defined
     wrappers = []   # MW destructors take (this, short flag): flag>0 -> operator delete (docs/COMPATIBILITY.md)
