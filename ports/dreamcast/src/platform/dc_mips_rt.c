@@ -468,6 +468,7 @@ static int slot_emulate(irq_context_t *ctx, uint32_t tea, int (*ls)(irq_context_
     ctx->pc = tgt;
     return 1;
 }
+extern void dc_bench_fault(uint32_t, uint32_t, uint32_t, uint32_t) __attribute__((weak));
 static void dc_fault_hook(irq_t code, irq_context_t *ctx, void *data) {
     (void)data;
     if ((code == EXC_DTLB_MISS_READ || code == EXC_DTLB_MISS_WRITE) &&
@@ -483,6 +484,7 @@ static void dc_fault_hook(irq_t code, irq_context_t *ctx, void *data) {
         snprintf(b, sizeof b, "FAULT: evt %04x pc %08lx pr %08lx tea %08lx\n", (unsigned)code, (unsigned long)ctx->pc,
                  (unsigned long)ctx->pr, (unsigned long)*(volatile uint32_t *)0xFF00000Cu);
         dbgio_write_str(b); }
+    if (dc_bench_fault) dc_bench_fault((uint32_t)code, ctx->pc, ctx->pr, *(volatile uint32_t *)0xFF00000Cu);
     dc_trace_dump();
     {   char b[200]; int m = snprintf(b, sizeof b, "REGS:");
         for (int k = 0; k < 16; k++) m += snprintf(b + m, sizeof b - m, " %08lx", (unsigned long)ctx->r[k]);

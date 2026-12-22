@@ -11,13 +11,16 @@ WATCH  ?=
 #   once per second from the watchdog thread (runs, native / handed-back batches, direct TA share, ns per GS vertex; docs/VU1.md)
 # GS->PVR backend (src/pvr, docs/PVR.md; API src/platform/dc_gs_pvr.h; the v1 src/platform/dc_gs_pvr.c is deleted); its TA and
 # texture DMA use the shared queue of src/dma/dc_dma.c (already in SRCS below).
-SRCS    = $(filter-out $(if $(filter 1,$(DIAG)),,src/platform/dc_diag_cd.c) $(if $(filter 1,$(NOSTATS)),src/platform/dc_crumb.c),$(wildcard src/*.c src/platform/*.c src/mem/*.c)) \
+SRCS    = $(filter-out $(if $(filter 1,$(DIAG)),,src/platform/dc_diag_cd.c) $(if $(filter 1,$(BENCH)),,src/platform/dc_bench.c) $(if $(filter 1,$(NOSTATS)),src/platform/dc_crumb.c),$(wildcard src/*.c src/platform/*.c src/mem/*.c)) \
           src/pvr/gs_pvr.c src/pvr/pvr_ta.c src/pvr/dc_gfx_policy.c
 SRCS   += src/dma/dc_dma.c   # dc_disc: GD-ROM DMA straight into PS2-mapped memory (weak refs; docs/GDROM.md)
 SRCS   += src/prof/dc_hud.c   # always-on perf line (src/prof/dc_hud.c; legend there)
 SRCS   += $(if $(FPUDETECT),src/fpu/dc_fpu_ee.c)   # dev: EE float-semantics trap detector (docs/ABI_AUDIT.md)
 SRCS   += $(wildcard src/aica/*.c)   # AICA audio (docs/AICA.md)
 SRCS   += src/movie/m1v_dec.c src/movie/dc_movie.c src/movie/dc_mwsfd.c   # CRI Sofdec replacement (docs/MOVIE.md; sdk_map.txt MWSFD block)
+# BENCH=1 (dev only): on-console autoplay benchmark over act 1 of every area (src/platform/dc_bench.c, docs/HW_DIAG.md).
+# BENCH_STAGES=0x06,0x12: subset (stage ids).
+BENCH  ?= 0
 # PROF=1 (dev only): SH-4 sampling profiler, src/prof/dc_prof.c (TMU1 interrupt, started by a constructor; prints a
 #   PROF window to serial every PROF_PERIOD ms, or every PROF_FRAMES rendered frames when set; host side
 #   tools/prof/symbolize.py, docs/SH4_PERF.md). Optional PROF_HZ (default 997). Not for release.
@@ -50,7 +53,7 @@ KOS_CFLAGS += -Isrc -Wall $(if $(filter 1,$(DIAG)),-DDC_DIAG=1) $(if $(WATCH),-D
 TRACE  ?= 0
 export MIPS2C_TRACE = $(TRACE)
 export MIPS2C_ARGSP = sel
-CONFIG_VARS = EXPDISC=$(EXPDISC) DIAG=$(DIAG) WATCH=$(WATCH) DBGRING=$(DBGRING) SQCHECK=$(SQCHECK) WDDUMP=$(WDDUMP) PAD=$(PAD) FPUDETECT=$(FPUDETECT) TRACE=$(TRACE) DEVHEAP=$(DEVHEAP) ADXFTRACE=$(ADXFTRACE) VU1PROF=$(VU1PROF) GSDISP=$(GSDISP) PROF=$(PROF) HEAPLOG=$(HEAPLOG) NOSTATS=$(NOSTATS) PROF_HZ=$(PROF_HZ) PROF_PERIOD=$(PROF_PERIOD) PROF_FRAMES=$(PROF_FRAMES)
+CONFIG_VARS = EXPDISC=$(EXPDISC) DIAG=$(DIAG) WATCH=$(WATCH) DBGRING=$(DBGRING) SQCHECK=$(SQCHECK) WDDUMP=$(WDDUMP) PAD=$(PAD) FPUDETECT=$(FPUDETECT) TRACE=$(TRACE) DEVHEAP=$(DEVHEAP) ADXFTRACE=$(ADXFTRACE) VU1PROF=$(VU1PROF) GSDISP=$(GSDISP) PROF=$(PROF) BENCH=$(BENCH) BENCH_STAGES=$(BENCH_STAGES) HEAPLOG=$(HEAPLOG) NOSTATS=$(NOSTATS) PROF_HZ=$(PROF_HZ) PROF_PERIOD=$(PROF_PERIOD) PROF_FRAMES=$(PROF_FRAMES)
 ifneq ($(MAKECMDGOALS),dist)   # make dist: only its inner make (release variables) writes the stamps
 $(shell mkdir -p build; echo '$(CONFIG_VARS)' | cmp -s - build/config.stamp || echo '$(CONFIG_VARS)' > build/config.stamp)
 endif
@@ -91,6 +94,10 @@ build/obj/expdisc/%.o: experimental_disc/%.c build/config.stamp
 build/obj/%.o: src/%.c build/config.stamp
 	@mkdir -p $(dir $@)
 	kos-cc $(KOS_CFLAGS) -MMD -c $< -o $@
+build/obj/platform/dc_bench.o: KOS_CFLAGS += -Ibuild/bench
+build/obj/platform/dc_bench.o: build/bench/bench_tab.h
+build/bench/bench_tab.h: tools/bench/gen_bench.py tools/input/run_script.py tests/stage/stage_pad.py tests/input/game/common/boot_to_title.pad tests/input/bench/play.pad build/config.stamp
+	python3 tools/bench/gen_bench.py $@ '$(BENCH_STAGES)'
 build/obj/prof/dc_prof.o: KOS_CFLAGS += -O2 -DDC_PROF_AUTO $(if $(PROF_HZ),-DDC_PROF_HZ=$(PROF_HZ)) $(if $(PROF_PERIOD),-DDC_PROF_PERIOD=$(PROF_PERIOD)) $(if $(PROF_FRAMES),-DDC_PROF_FRAMES=$(PROF_FRAMES))
 
 # AICA audio (src/aica, docs/AICA.md): Sega SNDF driver SNDFI.IRX translated ahead of time to C (IOP side of the
@@ -682,7 +689,7 @@ input-padtest:
 # switch off), movies included, compact track 3 (no padding to the end of the high-density area), category size report,
 # whole-file content check, 700 MB cap (decimal, CD-R safe). Output build/dist/. Builds in build/ like a dev build: the
 # next dev build re-keys the TRACE-dependent mips2c objects (object-store hits once both sets were built).
-DIST_VARS = TRACE=0 MOVIES=1 DIAG=0 WATCH= DBGRING= SQCHECK= WDDUMP= PAD= FPUDETECT= DEVHEAP= ADXFTRACE= VU1PROF= HEAPLOG= GSDISP= PROF=0 NOSTATS=1
+DIST_VARS = TRACE=0 MOVIES=1 DIAG=0 WATCH= DBGRING= SQCHECK= WDDUMP= PAD= FPUDETECT= DEVHEAP= ADXFTRACE= VU1PROF= HEAPLOG= GSDISP= PROF=0 BENCH=0 NOSTATS=1
 dist:
 	$(MAKE) $(DIST_VARS) $(TARGET) assets $(ST)/ovl
 	python3 tools/make_gdi.py $(TARGET) $(DISC) build/dist --layout end

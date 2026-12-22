@@ -41,3 +41,17 @@ It appears after 6 s without a new frame (25 s if none was ever shown), repaints
 No screen at all during a freeze means interrupts are masked or the video is dead: say so.
 
 Addresses: type the rows into a text file and run `tools/hang_symbolize.py` with the `build/unleashed.elf` of this disc.
+
+## Bench disc (`make BENCH=1`)
+
+Boot it and leave the controller alone: it drives itself through act 1 of the 7 areas by day, then by night (14 stages, 30 s run
+each), then shows the table and stops. Photograph it. About 20 minutes if loads stay near a minute.
+
+| column | meaning |
+|---|---|
+| load s | stage request to in-stage |
+| avg p90 wst | ms per game update over the 30 s run, frame skip off |
+| P D A C | ms per second waiting, as on the perf line |
+
+Stage names: area + d (day) / n (night). A hang or FAULT mid-sweep shows the finished rows above the report: photograph
+it; a reboot starts again from the first stage.

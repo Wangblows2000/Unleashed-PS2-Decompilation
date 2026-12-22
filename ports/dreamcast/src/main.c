@@ -26,6 +26,7 @@ static void dc_halt(const char *why) {
     printf("UNLEASHED-DC: exit -> halted (%s)\n", why); fflush(stdout);
     { extern void dc_dbgio_sync(void); dc_dbgio_sync(); }   /* queued console text onto the line (dc_dbgio.c) */
     irq_disable();
+    { extern void dc_bench_halt(const char *) __attribute__((weak)); if (dc_bench_halt) dc_bench_halt(why); }
     for (;;) __asm__ volatile("sleep");
 }
 static void dc_exit_halt(void) { if (dcload_type == DCLOAD_TYPE_NONE) dc_halt("no loader to return to"); }

@@ -1,0 +1,11 @@
+# BENCH=1 run segment (compiled into the disc by tools/bench/gen_bench.py): hold forward + boost (X), jump (A) every few
+# seconds (also answers a tutorial prompt). Repeated until the 30 s measure window ends. Never START (pause).
+stick 0 -128
+wait 120
+hold X
+wait 120
+release X
+press A 6 30
+hold X
+wait 60
+release X

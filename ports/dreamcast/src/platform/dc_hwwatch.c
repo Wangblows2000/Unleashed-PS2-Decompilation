@@ -260,8 +260,11 @@ static void thread_line(const snap_t *s) {
 }
 static uint32_t rep_no;
 static const char *rep_tag = "HANG";            /* "TESTHANG": report requested by a test pad (dc_hw_report_test) */
+extern const char *dc_bench_row(int i) __attribute__((weak));   /* BENCH=1 table (dc_bench.c) */
+extern volatile int dc_bench_final __attribute__((weak));
 static int build(const char *const *pre, int npre, uint32_t beat) {
     rn = 0;
+    if (dc_bench_row) for (int i = 0; dc_bench_row(i); i++) line("%s", dc_bench_row(i));   /* stages done stay on screen */
     for (int i = 0; i < npre; i++) line("%s", pre[i]);
     char b[96];
     b[0] = 0; if (dc_ps2k_hang_hdr) dc_ps2k_hang_hdr(b, sizeof b);
@@ -323,6 +326,27 @@ static void paint(const char *const *pre, int npre, uint32_t beat) {
     fb_clear();
     for (int i = 0; i < n; i++) fb_text(i, rl[i]);
 }
+/* Black screen with these rows only (BENCH table: end of sweep, FAULT, halt). No locks, any context. */
+void dc_hw_screen(const char *const *l, int n) {
+    dc_hw_reported = 1;
+    if (!fb_pick()) { vid_set_start(0); fb_pick(); }
+    if (fb.w < 624 || fb.h < 464) return;
+    fb_clear();
+    for (int i = 0; i < n && i < ROWS; i++) fb_text(i, l[i]);
+}
+/* BENCH sweep over: this thread (above every game thread) keeps the CPU, so the table stays on screen. */
+static void bench_table(void) {
+    const char *l[ROWS];
+    int n = 0;
+    while (n < ROWS && (l[n] = dc_bench_row(n))) n++;
+    for (;;) {
+        uint64_t t = timer_ms_gettime64();
+        while (timer_ms_gettime64() - t < 500) ;    /* a render already queued flips first */
+        dc_hw_screen(l, n);
+        t = timer_ms_gettime64();
+        while (timer_ms_gettime64() - t < 5000) ;
+    }
+}
 void dc_hw_report(const char *const *l, int n) {
     paint(l, n > 8 ? 8 : n, dc_hw_beat);
 }
@@ -346,6 +370,7 @@ static void *watch(void *arg) {
     int still = 0;
     for (;;) {
         thd_sleep(1000);
+        if (&dc_bench_final && dc_bench_final) bench_table();
         if (dc_hw_report_test) { dc_hw_report_test = 0; report_test(); }
         uint32_t b = dc_hw_beat;
         { static uint32_t tick; DC_CRUMB(CR_TICK, ++tick, b); }

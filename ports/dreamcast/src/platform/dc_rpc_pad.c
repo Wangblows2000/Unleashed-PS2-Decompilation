@@ -99,6 +99,8 @@ static void write_frame(int p) {
     maple_device_t *d = cont_dev(p);
     cont_state_t *st = d ? (cont_state_t *)maple_dev_status(d) : NULL;
     int state, stable;
+    cont_state_t scripted;
+    if (p == 0 && dc_bench_pad && dc_bench_pad(&scripted)) st = &scripted;
 
     q->connected = st != NULL;
     if (!st) { q->age = 0; q->req_ticks = 0; q->rumble = q->rumble_want = 0; }
@@ -187,7 +189,10 @@ static void rumble_sync(int p) {
     if (rc == MAPLE_EOK) q->rumble = q->rumble_want;
 }
 
+extern void dc_bench_tick(void) __attribute__((weak));   /* BENCH=1: scripted input (dc_bench.c) */
+extern int dc_bench_pad(cont_state_t *st) __attribute__((weak));
 static void tick(void) {
+    if (dc_bench_tick) dc_bench_tick();
     mutex_lock(&lock);
     for (int p = 0; p < NPORT; p++) {
         pad_t *q = &pad[p];
