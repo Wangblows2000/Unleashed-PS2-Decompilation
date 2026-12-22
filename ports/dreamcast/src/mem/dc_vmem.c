@@ -3299,7 +3299,8 @@ static void ad_pass(void) {
     static uint32_t sq_seen;                             /* a squeeze since the last pass: memory is short, no optional work */
     uint32_t sq = zs.squeeze;
     if (sq != sq_seen) { sq_seen = sq; ad.starved++; return; }
-    if (!refill_fn || !fown || !afree || play_raw()) return;   /* stage play: no disc for an AD (raw tier instead) */
+    if (!refill_fn || !fown || !afree || (play_raw() && rt_room())) return;   /* stage play: no disc for an AD while the raw
+                                                          * tier has room; with none, a queued page could never leave its frame */
     for (int done = 0; done < 2; done++) {
         mutex_lock(&refill_mtx);
         int o = irq_disable();
