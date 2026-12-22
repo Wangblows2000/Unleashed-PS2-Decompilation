@@ -26,12 +26,9 @@
 u32 iop_v1;
 static mutex_t iop_mtx = MUTEX_INITIALIZER;
 static int cur_tid;                       /* IOP thread whose code currently runs (valid under the lock) */
-static uint64_t iop_busy_us;              /* time spent inside IOP code (profiling) */
-static uint64_t lock_t0;
 
-void iop_lock(void) { mutex_lock(&iop_mtx); lock_t0 = timer_us_gettime64(); }
-void iop_unlock(void) { iop_busy_us += timer_us_gettime64() - lock_t0; mutex_unlock(&iop_mtx); }
-uint64_t iop_busy_time_us(void) { return iop_busy_us; }
+void iop_lock(void) { mutex_lock(&iop_mtx); }
+void iop_unlock(void) { mutex_unlock(&iop_mtx); }
 
 void iop_trap(u32 pc, u32 code) { printf("IOP: trap %u at module pc %#lx\n", (unsigned)code, (unsigned long)(pc)); }
 void iop_break(u32 pc) { printf("IOP: break at %#lx\n", (unsigned long)pc); }
@@ -122,8 +119,15 @@ IMP(intrman_17) { (void)a1; (void)a2; (void)a3; (void)sp; if (a0) MW(a0) = 0; re
 IMP(intrman_18) { (void)a0; (void)a1; (void)a2; (void)a3; (void)sp; return 0; }             /* CpuResumeIntr(state) */
 IMP(loadcore_6) { (void)a0; (void)a1; (void)a2; (void)a3; (void)sp; return 0; }             /* RegisterLibraryEntries */
 IMP(loadcore_7) { (void)a0; (void)a1; (void)a2; (void)a3; (void)sp; return 0; }
-IMP(sysclib_12) { (void)a3; (void)sp; memcpy((void *)(uintptr_t)a0, (const void *)(uintptr_t)a1, a2); return a0; }
-IMP(sysclib_14) { (void)a3; (void)sp; memset((void *)(uintptr_t)a0, (int)a1, a2); return a0; }
+/* the platform wrote IOP memory [p, p + n): log it like the driver's own stores (after the write) */
+void iop_mark(const void *p, u32 n) {
+    u32 a = (u32)(uintptr_t)p - ((u32)(uintptr_t)sndfi_img - sndfi_lo + sndfi_dm_lo), e = a + n;
+    if (!n) return;
+    if ((s32)a < 0) { if ((s32)e <= 0) return; a = 0; }
+    for (u32 g = a >> 5; g < IOP_DM_N && g <= (e - 1) >> 5; g++) iop_dm[g] = 1;
+}
+IMP(sysclib_12) { (void)a3; (void)sp; memcpy((void *)(uintptr_t)a0, (const void *)(uintptr_t)a1, a2); iop_mark((void *)(uintptr_t)a0, a2); return a0; }
+IMP(sysclib_14) { (void)a3; (void)sp; memset((void *)(uintptr_t)a0, (int)a1, a2); iop_mark((void *)(uintptr_t)a0, a2); return a0; }
 IMP(stdio_4) {                            /* printf: 32-bit varargs, as on the IOP */
     printf("SNDFI: ");
     printf((const char *)(uintptr_t)a0, a1, a2, a3, SARG(sp, 0), SARG(sp, 1), SARG(sp, 2));
@@ -339,6 +343,9 @@ IMP(sifcmd_22) {                          /* sceSifRpcLoop: requests are deliver
 }
 IMP(sifcmd_24) { (void)a0; (void)a1; (void)a2; (void)a3; (void)sp; return 0; }
 IMP(sifcmd_25) { (void)a0; (void)a1; (void)a2; (void)a3; (void)sp; return 0; }
+#ifdef IOP_DM_CHECK                      /* with an irx2c.py --check driver only (tests/aica): a group changed without a mark */
+void iop_dm_check(u32 off);
+#endif
 static struct { u32 *img; u32 dst, src, n; int ok; } shw;   /* last 12416 B status block sent to the EE (sif_copy) */
 int iop_rpc_ready(u32 sid) { for (int i = 0; i < MAXSRV; i++) if (srv[i].sid == sid) return 1; return 0; }
 int iop_rpc_call(u32 sid, u32 fno, const void *send, u32 ssize, void *recv, u32 rsize) {
@@ -347,7 +354,7 @@ int iop_rpc_call(u32 sid, u32 fno, const void *send, u32 ssize, void *recv, u32 
         if (sid == 0x534E4446u) shw.ok = 0;       /* SNDF init/registration: the EE may have cleared its mirror */
         int me = cur_tid;
         cur_tid = srv[i].tid;
-        if (send && ssize) memcpy((void *)(uintptr_t)srv[i].buf, send, ssize);
+        if (send && ssize) { memcpy((void *)(uintptr_t)srv[i].buf, send, ssize); iop_mark((void *)(uintptr_t)srv[i].buf, ssize); }
         /* below the frames of the server thread parked in sceSifRpcLoop, like the IOP's own dispatch from that loop */
         u32 r = sndfi_call(srv[i].func, fno, srv[i].buf, ssize, 0, iop_thread_stack_top(srv[i].tid) - 0x100);
         if (recv && rsize && r) memcpy(recv, (const void *)(uintptr_t)r, rsize);
@@ -364,47 +371,44 @@ static void *ee_ptr(u32 a) {
     if ((a & 0x0F000000u) == 0x0C000000u) a |= 0x80000000u;
     return (void *)(uintptr_t)a;
 }
-/* The SNDFI timer copies its 12416 B status block to the EE mirror (0x8B4F00) 100 times a second, and between two copies
- * only a few words change (DR measurement: about one per copy, the status word at +0, which the EE also writes; the EE
- * clears the whole block at init). A shadow of the last block sent is compared with the source (both plain cached RAM;
- * the TLB-mapped destination is not read) and only the changed 32-byte groups are stored to the EE. Bytes 0..31 are always
- * stored (the EE's own writes land there); every SNDF RPC (init, buffer registration) drops the shadow, so an EE-side
- * clear is followed by a full copy. The EE sees the same bytes at the same moments as with a plain copy. */
+/* The SNDFI sound thread copies its 12416 B status block to the EE mirror (0x8B4F00) 100 times a second, and between two
+ * copies only a few words change (DR measurement: about one per copy, the status word at +0, which the EE also writes;
+ * the EE clears the whole block at init). Only the 32-byte groups the driver stored to since the last copy (iop_dm[],
+ * iop_rt.h) are compared with a shadow of the last block sent, and only changed ones are stored to the EE. Group 0 is
+ * always stored (the EE's own writes land there); every SNDF RPC (init, buffer registration) drops the shadow, so an
+ * EE-side clear is followed by a full copy. The EE sees the same bytes at the same moments as with a plain copy.
+ * Comparing the whole block read 24 KiB through the 16 KiB operand cache on every copy. Identity: tests/aica/host_eq.sh */
 #define SH_MIN 4096u
+#ifndef DM_OF       /* the store log of the block at s (tests/aica/host_sifcopy_eq.c has its own) */
+#define DM_OF(s, n) ((u32)(uintptr_t)(s) == (u32)(uintptr_t)sndfi_img - sndfi_lo + sndfi_dm_lo && (n) == IOP_DM_S ? iop_dm : NULL)
+#endif
 static void sif_copy(void *dst, const void *src, u32 n) {
     u32 *d = dst; const u32 *s = src;
-    if (n < SH_MIN || (n & 31) || ((uintptr_t)d & 3) || ((uintptr_t)s & 3)) { memcpy(dst, src, n); return; }
+    u8 *dm = n < SH_MIN || (n & 31) || ((uintptr_t)d & 3) || ((uintptr_t)s & 3) ? NULL : DM_OF(s, n);
+    if (!dm) { memcpy(dst, src, n); return; }
     if (!shw.img || shw.n != n) { free(shw.img); shw.img = memalign(32, n); shw.n = n; shw.ok = 0; if (!shw.img) { shw.n = 0; memcpy(dst, src, n); return; } }
     if (!shw.ok || shw.dst != (u32)(uintptr_t)d || shw.src != (u32)(uintptr_t)s) {
+        memset(dm, 0, n >> 5);
         memcpy(dst, src, n); memcpy(shw.img, src, n);
         shw.dst = (u32)(uintptr_t)d; shw.src = (u32)(uintptr_t)s; shw.ok = 1;
         return;
     }
     u32 *h = shw.img;
+    dm[0] = 0;
     memcpy(d, s, 32); memcpy(h, s, 32);               /* group 0 always: the EE's own writes land there */
-    /* two groups (64 bytes) an iteration: one loop test, one branch on "anything changed", prefetches one iteration
-     * ahead without a bound test (the old loop rebuilt its index and both prefetch addresses from a literal per group:
-     * ~45 SH-4 instructions a group); changed groups are stored in ascending order as before. Identity:
-     * tests/aica/host_eq.sh */
-    const u32 *p = s + 8, *end = s + n / 4;
-    u32 *q = h + 8;
-    for (; p + 16 <= end; p += 16, q += 16) {
-        /* the next iteration's four lines (P1 RAM: a prefetch past the end of either block is harmless) */
-        __builtin_prefetch(p + 16); __builtin_prefetch(p + 24); __builtin_prefetch(q + 16); __builtin_prefetch(q + 24);
-        u32 x0 = (p[0] ^ q[0]) | (p[1] ^ q[1]) | (p[2] ^ q[2]) | (p[3] ^ q[3]) |
-                 (p[4] ^ q[4]) | (p[5] ^ q[5]) | (p[6] ^ q[6]) | (p[7] ^ q[7]);
-        u32 x1 = (p[8] ^ q[8]) | (p[9] ^ q[9]) | (p[10] ^ q[10]) | (p[11] ^ q[11]) |
-                 (p[12] ^ q[12]) | (p[13] ^ q[13]) | (p[14] ^ q[14]) | (p[15] ^ q[15]);
-        if (__builtin_expect((x0 | x1) != 0, 0)) {
-            if (x0) { memcpy(d + (p - s), p, 32); memcpy(q, p, 32); }
-            if (x1) { memcpy(d + (p - s) + 8, p + 8, 32); memcpy(q + 8, p + 8, 32); }
+    for (u32 g = 0; g < n >> 5; g += 4) {             /* four marks at a time (iop_dm is 32-byte aligned) */
+        if (!*(u32 __attribute__((may_alias)) *)(dm + g)) continue;
+        for (u32 j = g; j < g + 4 && j < n >> 5; j++) {
+            if (!dm[j]) continue;
+            dm[j] = 0;                                /* before the group is read */
+            const u32 *p = s + j * 8; u32 *q = h + j * 8;
+            if (((p[0] ^ q[0]) | (p[1] ^ q[1]) | (p[2] ^ q[2]) | (p[3] ^ q[3]) |
+                 (p[4] ^ q[4]) | (p[5] ^ q[5]) | (p[6] ^ q[6]) | (p[7] ^ q[7])) != 0) { memcpy(d + j * 8, p, 32); memcpy(q, p, 32); }
         }
     }
-    if (p < end) {                                      /* an odd group count: the last one */
-        u32 x = (p[0] ^ q[0]) | (p[1] ^ q[1]) | (p[2] ^ q[2]) | (p[3] ^ q[3]) |
-                (p[4] ^ q[4]) | (p[5] ^ q[5]) | (p[6] ^ q[6]) | (p[7] ^ q[7]);
-        if (x) { memcpy(d + (p - s), p, 32); memcpy(q, p, 32); }
-    }
+#ifdef IOP_DM_CHECK
+    for (u32 k = 0; k < n / 4; k++) if (h[k] != s[k]) { iop_dm_check(k * 4); break; }
+#endif
 }
 IMP(sifman_7) {                           /* sceSifSetDma(desc {src, dest, size, attr} x n, n): IOP -> EE */
     (void)a2; (void)a3; (void)sp;

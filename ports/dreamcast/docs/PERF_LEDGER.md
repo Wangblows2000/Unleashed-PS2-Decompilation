@@ -81,3 +81,21 @@ gdi PROF=1 NOSTATS=1 (no dev TA checker), dragon_road_a1.pad, stock 16 MiB, GD-R
 How far to trust it: the runs drift apart (first 40 updates, with disc reads: 128 / 82 / 96 / 110 ms) and the older 112.1 (peak1, dev TA checker on, about 6 ms of self time) next to 113.1 here (checker off) puts the spread of one run at 5 ms or more. All three builds with A1 are 6-10 ms under dir0, but busy time per frame in windows 12-13 is not lower (87.6 -> 90.9-93.9; the scene differs: the untouched near-plane path went 5.18 -> 5.43-6.33), so the profile does not confirm that size. Harness (dr_nc_n3, same meshes): 1748 -> 1077 ns/vertex. A2: exact, reverted (near-plane batches end the run and run the vertex pass twice). C: exact (walkeq), its functions 5.43 -> 4.97, ms/update not lower: reverted. D: same triangles, net 0, reverted. docs/VU1.md "Runs of batches of a native packet".
 Proof of A1: sdviewrun_dr_nc_n3 / corpus_nc_n3 (SH-4, Flycast): TA entries, registers, last batch in VU memory, GIF: 0 of 285 / 114 meshes differ from batch by batch; ncinit_eq: 20,000 inits, 0 differ; nntest and sdtest pass. RAM: +9.4 KB code and data, _end +16.9 KB (.bss starts on a 16 KB boundary; 8 KB of it is slack).
 Kept state (dirf, dev GDI, no PROF): night 0x3C 40.6 ms/update (739; peak1 41.0, 733) and vis_chip_tut.pad 41.4 in the tutorial, "prompts answered" + 600 fields (240; peak1 40.9, 245): both PASS, no guard line, no difference beyond the spread. KOS low-water: 92 KiB in both (peak1: 141 night, 102 tutorial); Dragon Road 59 before, 106 with A1: it moves by tens of KiB from run to run.
+## hw-sys (2026-12-22): system layer (threads, semaphores, INTC, SIF, CRI, sound driver, timers, VBlank / AICA interrupts)
+Before = 5d1644476, after = dd656766d, both PROF=1 NOSTATS=1, one run each on the cache simulator (docs/SH4_PERF.md): "console" = issue + cache + bus stalls of its model, not a console measurement; "emulator" = issue only. us per game update; windows Dragon Road 20 updates from bench:run_start + 300 fields (37.5 ms/update, a light part of the stage), night 0x3C and tutorial 60 updates (about 41 ms). Idle work (dc_cold_prealloc in idle_cb, about 1.4 ms) and prof_isr are waiting / profiler and left out.
+| item | Dragon Road console (emulator) | night console | tutorial console |
+|---|---|---|---|
+| SNDFI sound tick, 200 Hz | 510 (137) -> 251 (104) | 581 -> 327 | 572 -> 315 |
+| SNDFI status copy, 100 Hz: 81 -> 13 us a call, 4 calls | 309 (160) -> 46 (26) | 334 -> 55 | 333 -> 54 |
+| KOS switches and locks: 31 thd_schedule at 2.5 us, 65 exceptions at 1.3 us, 24 genwait_wait at 2.1 us | 585 -> 637 | 641 -> 664 | 590 -> 587 |
+| memcpy / memset / memcmp, all callers (454 memcpy at 0.3 us; memcmp is the CSD memo and PVR caches) | 391 -> 376 | 572 -> 588 | 470 -> 463 |
+| EE kernel shims (dc_ps2k_prof_ee is profiler only) | 311 -> 326 | 347 -> 375 | 311 -> 318 |
+| VBlank, AICA, maple interrupts | 146 -> 154 | 202 -> 210 | 198 -> 219 |
+| CRI locks, server ticks, streams (dc_rna_setdma 8 at 6.6 us) | 118 -> 118 | 144 -> 147 | 123 -> 121 |
+| IOP threads, lock, timer | 91 -> 90 | 103 -> 107 | 99 -> 98 |
+| SPU2 / AICA registers (ENVX poll 2.4 us a read in the model, 6 a update in Dragon Road) | 38 -> 36 | 94 -> 97 | 177 -> 173 |
+| total | 2498 -> 2034 | 3019 -> 2569 | 2872 -> 2349 |
+
+Cause removed: the driver re-derived 512 channel entries and the copy compared 12.4 KiB every 10 ms whatever had changed; a store log visits the changed groups only (docs/AICA.md). The cost is per second, not per update: it scales with the length of an update.
+ms/update over the pads' run windows did not move in the emulator (Dragon Road 58.7 -> 58.5, night 40.4 -> 40.5, tutorial 41.2 -> 41.0): inside the noise. Nothing left in the layer is a single cause above 0.1 ms except the switches themselves. Not done: the ENVX poll (its settle time guards a console-only hazard).
+Size: .text +6.8 KiB, .bss +1.2 KiB; .got stays below the same 16 KiB boundary.

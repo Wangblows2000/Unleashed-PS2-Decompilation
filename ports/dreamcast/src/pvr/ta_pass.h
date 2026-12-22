@@ -1,0 +1,151 @@
+/* Edits of a list before it goes to the TA (pvr_ta.c ta_send_list; host test: tests/pvr/test_ta_pass.c). Uses ta_entry(),
+ * ta_seg_t and the TA_* constants of pvr_ta.h, nothing of KOS but its depth-compare names. */
+/* ---------------- 2D depth ties ----------------
+ * The GS compares integer Z exactly: 2D layers drawn at one Z with ZTST GEQUAL and Z write (CSD boxes, text, icons, HUD)
+ * always pass against their own earlier pieces. The CLX2 computes the depth of a pixel from a plane set up per triangle
+ * with truncated arithmetic on absolute screen coordinates, so a polygon whose vertices all hold one 1/w is stored a few
+ * units (2^-20 .. 2^-17 relative) off it, by an amount that differs from triangle to triangle: a later layer of equal (or
+ * minimally larger) depth fails GEQUAL in whole triangles of the layer below. Console, Chip talk box: the text, the name
+ * tab and the A icon missing in one triangle of the box's middle quad. Flycast interpolates such a depth exactly.
+ * Before an OP or TR list goes to the TA, a run (one header and its strips) with test GEQUAL (GREATER) whose strips all have
+ * one constant depth at or above (strictly above) everything written before them in the scene gets the test ALWAYS: nothing
+ * stored can fail it, so the picture is the GS one, without a tie left to the hardware. Written so far: the background
+ * plane (0) and the Z-writing strips in the PVR's order OP, PT, TR (punch-through always writes depth). A list sent
+ * before an earlier one is complete (a streamed PT / TR list) stays as it is.
+ * Depths are compared as integers: the order of non-negative floats (a NaN counts as the largest: nothing passes it).
+ * A strip of varying depth (3D: z = Q, not taken from the GS Z) counts TZ_ULP float steps lower: near-plane vertices round
+ * to a step above the 2D depth of the same GS Z (seen: 0x40D55556 / 0x40D55555), at a vertex or edge only.
+ * Cost: every TR entry is read (about 35 cycles each, estimate); an OP / PT list over TZ_SMALL entries (3D) only while
+ * depth-writing 2D strips were seen in the last TZ_HOLD scenes, else its depth counts as unknown and nothing changes (the
+ * first frame of a box over a 3D scene is left to the hardware). */
+#ifndef TZ_SMALL
+#define TZ_SMALL 256u
+#endif
+#define TZ_HOLD 64
+#define TZ_ULP 4
+static int32_t tz_max;                      /* largest depth (float bits) written so far in the open scene */
+static uint8_t tz_hold;                     /* scenes left in which large OP / PT lists are read */
+static uint8_t tz_done, tz_w[TA_NLISTS];    /* lists completely sent (bits); Z write of a streamed list's current run */
+#ifndef DC_NOSTATS
+static uint32_t tz_fix, tz_left, tz_scn;
+#endif
+/* ---------------- invisible translucent layers ----------------
+ * The PVR shades every translucent layer that passes the depth test, at one pixel per clock: the game's fade / filter quads
+ * drawn at alpha 0 in every stage picture (two to four of 512 x 480) cost 2.5 ms each on the console (estimate:
+ * tools/prof/pvr_fill.c), and nothing in Flycast. A TR run whose blend leaves the picture as it is (ZERO,ONE; SRCALPHA with
+ * ONE / INVSRCALPHA and all vertex alphas 0) gets the depth test NEVER: the ISP drops it, nothing is shaded. One that also
+ * writes depth waits in tv.p[] until the end of the list and is dropped if no later drawn run depends on that depth: each has
+ * the test ALWAYS (after the tie rule below) or lies, at one constant depth, behind the last rectangle over the whole clip
+ * area (tv.cov: hidden with or without the waiting runs, so NEVER too). Any other later test keeps the waiting runs. */
+#define TV_MAX 32
+#define TV_NEAR 8192                        /* float steps (2^-10 relative): "below" beyond the PVR's plane error */
+static struct { uint32_t *p[TV_MAX], clip[4], cclip[4]; int n, cov; int32_t cz; } tv;   /* cclip, cz: tiles of the last rectangle, least depth left there */
+#ifndef DC_NOSTATS
+static uint32_t tv_drop, tv_wait;
+#endif
+static inline void tv_never(uint32_t *h) { h[1] &= ~(7u << 29); DC_STAT(tv_drop++); }
+static int tv_rect(const float *q, const uint32_t *c) {   /* the 4-vertex strip q (x, y pairs) covers the pixel centres of the tiles c (x0 y0 x1 y1) */
+    const int a = q[0] == q[4] && q[2] == q[6] && q[1] == q[3] && q[5] == q[7], b = q[0] == q[2] && q[4] == q[6] && q[1] == q[5] && q[3] == q[7];
+    if (!a && !b) return 0;
+    const float x0 = q[0] < q[6] ? q[0] : q[6], x1 = q[0] < q[6] ? q[6] : q[0], y0 = q[1] < q[7] ? q[1] : q[7], y1 = q[1] < q[7] ? q[7] : q[1];
+    const float m = 0.25f;                  /* scaled GS coordinates: 511.9999 */
+    return x0 <= (float)(c[0] * 32) + m && y0 <= (float)(c[1] * 32) + m && x1 >= (float)(c[2] * 32 + 32) - m && y1 >= (float)(c[3] * 32 + 32) - m;
+}
+/* A complete TR run: h its header, aor the OR of its vertex colours, q / nv its first vertices and their number, z0 its depth
+ * when dz is 0. */
+static void tv_run(uint32_t *h, uint32_t aor, const float *q, uint32_t nv, int32_t z0, int32_t dz) {
+    static const uint32_t full[4] = { 0, 0, 19, 14 };
+    if (!nv) return;
+    const uint32_t t = h[2], s = t >> 29, d = t >> 26 & 7, *c = (h[0] >> 16 & 3) == 2 ? tv.clip : full;
+    const int none = (s == 0 && d == 1) || (s == 4 && (d == 5 || d == 1) && !(aor >> 24) && (t >> 20 & 1) && (!(h[0] & 8) || (t >> 6 & 3) == 3));
+    const int zw = !(h[1] >> 26 & 1), f = (int)(h[1] >> 29);
+    if (none && !zw) { tv_never(h); return; }
+    if (f == PVR_DEPTHCMP_NEVER) return;
+    const int wait = none && tv.n < TV_MAX;
+    if (wait) { tv.p[tv.n++] = h; DC_STAT(tv_wait++); }
+    if (f == PVR_DEPTHCMP_ALWAYS) {         /* does not depend on the depth below; what it leaves there: */
+        if (zw && !dz && nv == 4 && tv_rect(q, c)) { tv.cov = 1; tv.cz = z0; memcpy(tv.cclip, c, sizeof tv.cclip); }
+        else if (zw && (dz || z0 < tv.cz)) tv.cz = dz ? 0 : z0;
+        return;
+    }
+    if (wait || !tv.n) return;
+    if (tv.cov && !dz && z0 < tv.cz - TV_NEAR && (f == PVR_DEPTHCMP_GEQUAL || f == PVR_DEPTHCMP_GREATER) &&
+        c[0] >= tv.cclip[0] && c[1] >= tv.cclip[1] && c[2] <= tv.cclip[2] && c[3] <= tv.cclip[3]) { tv_never(h); return; }
+    tv.n = 0;                               /* a drawn run depends on the depth below: the runs waiting stay */
+}
+static inline void tz_run(uint32_t *h, int q, uint32_t ties) {   /* end of a run: h its header (NULL: sent before), q qualifies */
+    if (h && q > 0) h[1] |= 7u << 29;
+#ifndef DC_NOSTATS
+    if (q > 0) tz_fix++; else tz_left += ties;
+#else
+    (void)ties;
+#endif
+}
+static void tz_pass(int l, const ta_seg_t *seg, int nseg, int keep_open) {
+    const int track = l == TA_PT || (tz_done & ((1u << l) - 1)) != (1u << l) - 1;   /* depth only, no change */
+    if (l != TA_TR && !tz_hold) {
+        uint32_t n = 0;
+        for (int i = 0; i < nseg; i++) if (seg[i].e[l] > seg[i].s[l]) n += seg[i].e[l] - seg[i].s[l];
+        if (n > TZ_SMALL) tz_max = INT32_MAX;       /* unknown for the rest of the scene */
+    }
+    if (tz_max == INT32_MAX && l != TA_TR) { if (!keep_open) tz_done |= 1u << l; return; }
+    uint32_t *h = NULL, ties = 0;
+    int q = 0, first = 1;                   /* q: 1 the run qualifies so far, 0 no; first: next vertex starts a strip */
+    uint32_t *th = NULL, aor = 0, nv = 0; float xy[8]; int32_t rz = 0, rd = 0;   /* the TR run for tv_run */
+    if (l == TA_TR) tv.n = tv.cov = 0;      /* (a rectangle of a part sent before stays) */
+    int32_t gt = 0, w = l == TA_PT || tz_w[l], z0 = 0, zm = 0, dz = 0, max = tz_max;
+    for (int i = 0; i < nseg; i++) {
+        uint32_t s = seg[i].s[l], e = seg[i].e[l];
+        while (s < e) {
+            uint32_t *p = ta_entry(l, s), n = TA_CHUNK - (s & (TA_CHUNK - 1));
+            if (n > e - s) n = e - s;
+            s += n;
+            for (; n; n--, p += 8) {
+                __builtin_prefetch(p + 16);
+                const uint32_t c = p[0];
+                if (c >> 29 == 7) {
+                    const int32_t z = (int32_t)p[3];
+                    if (th) {
+                        if (nv < 4) memcpy(&xy[2 * nv], &p[1], 8);
+                        if (!nv++) rz = z;
+                        rd |= z ^ rz; aor |= p[6];
+                    }
+                    if (first) { z0 = zm = z; dz = 0; first = 0; }
+                    else { dz |= z ^ z0; if (z > zm) zm = z; }
+                    if (c & (1u << 28)) {   /* end of strip */
+                        if (q && (dz || z0 < max || (gt && z0 - TZ_ULP <= max))) q = 0;
+                        if (h && !dz && z0 == max) ties++;
+                        if (dz) zm -= TZ_ULP;
+                        else if (w && h && l == TA_TR) tz_hold = TZ_HOLD;
+                        if (w && zm > max) max = zm;
+                        first = 1;
+                    }
+                } else if (c >> 29 == 4) {
+                    tz_run(h, q, ties);
+                    if (l == TA_TR) { if (th) tv_run(th, aor, xy, nv, rz, rd); th = p; aor = nv = 0; rd = 0; }
+                    const uint32_t f = p[1] >> 29;
+                    h = !track && (f == PVR_DEPTHCMP_GEQUAL || f == PVR_DEPTHCMP_GREATER) ? p : NULL;
+                    q = h != NULL; gt = f == PVR_DEPTHCMP_GREATER; ties = 0;
+                    w = l == TA_PT || !((p[1] >> 26) & 1);
+                } else if (c >> 29 == 1 && l == TA_TR) {   /* user clip of the headers from here on: ends the run */
+                    if (th) { tz_run(h, q, ties); h = NULL; ties = 0; tv_run(th, aor, xy, nv, rz, rd); th = NULL; }
+                    memcpy(tv.clip, &p[4], sizeof tv.clip);
+                }
+            }
+        }
+    }
+    tz_run(h, keep_open ? 0 : q, ties);     /* (the last run of a streamed part may go on in the next part) */
+    if (th && !keep_open) { tv_run(th, aor, xy, nv, rz, rd); for (int i = 0; i < tv.n; i++) tv_never(tv.p[i]); }
+    if (!first && w && zm > max) max = zm;
+    tz_max = max; tz_w[l] = (uint8_t)w;
+    if (!keep_open) tz_done |= 1u << l;
+}
+static void tz_scene_end(void) {
+    if (tz_hold) tz_hold--;
+    tz_max = 0; tz_done = 0; memset(tz_w, 0, sizeof tz_w);
+#ifndef DC_NOSTATS
+    if (!(++tz_scn & 1023)) { printf("PVR-NOTE: depth ties: %lu runs sent with ALWAYS, %lu strips left to the PVR; invisible layers: %lu runs dropped, "
+                                      "%lu wrote depth (1024 scenes)\n", (unsigned long)tz_fix, (unsigned long)tz_left, (unsigned long)tv_drop, (unsigned long)tv_wait); tz_fix = tz_left = tv_drop = tv_wait = 0; }
+#endif
+}
+
