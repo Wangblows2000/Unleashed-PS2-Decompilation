@@ -585,13 +585,19 @@ Most of a Dragon Road update is stall, not work. The misses are spread: no funct
 A fully associative cache of the same size would miss 38 % less (prompt window): the bound for placement. 84 % of the bytes of a
 missed resident line are used, so splitting error paths out of the hot functions would gain little.
 
-Same traces on the real layout before (hw-int 201d12f4) and the order file's layout (misses of the traced updates):
+Same traces (hw-int 201d12f4) on the linked layouts before and after (`order_text.py --check`; hw-int 348f6222 = with the order file):
 
 | Trace | I-misses | D cost (misses + 0.5 write-backs) |
 |---|---|---|
-| Dragon Road start, 2 updates | 620,651 -> 505,236 (-19 %) | 661,116 -> 639,152 (-3 %) |
-| tutorial at the prompt, 3 updates | 383,784 -> 297,661 (-22 %) | 346,206 -> 299,756 (-13 %) |
-| tutorial, run forward, 3 updates | 407,558 -> 312,924 (-23 %) | 377,808 -> 348,319 (-8 %) |
+| Dragon Road start, 2 updates | 620,651 -> 540,882 (-13 %) | 661,116 -> 631,720 (-4 %) |
+| tutorial at the prompt, 3 updates | 383,784 -> 320,556 (-16 %) | 346,206 -> 316,850 (-8 %) |
+| tutorial, run forward, 3 updates | 407,558 -> 342,580 (-16 %) | 377,808 -> 360,784 (-5 %) |
+
+An order made for exactly the ELF it is linked into predicts -19 / -22 / -23 %: a last regeneration on the final sources is worth
+it. It needs no emulator run: the traces of an older ELF are moved by symbol name (`OLD_ELF:PREFIX`, ~6 minutes):
+
+    python3 tools/prof/order_text.py NEW_ELF OLD_ELF:DR/cachesim_0 OLD_ELF:TUT/cachesim_0 OLD_ELF:TUT/cachesim_1 --seconds 300
+    make ...    # relink
 
 Left (Dragon Road, per update): 30k write misses on `dc_vu1` and 19k on the stack page. dc_sd_ncf_PI and dc_sd_nc_PIv write whole
 32-byte lines of VU memory in order: `movca.l` for the full lines would save the read of each line.
