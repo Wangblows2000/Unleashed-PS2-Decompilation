@@ -377,4 +377,11 @@ Per second of stage play, Flycast + FLYCAST_GDLAT, dev GDI PROF=0, same pads (pg
 | Dragon Road hp3 | 217 | 1.57 | 0.20 | 0.26 | 0.78 | 1.3 | 0.13 | 107 / 636 |
 | tutorial gdl1 (= pg0 order) | 304 | 2.47 | 0.49 | 0.51 | 1.39 | 9.8 | 0.46 | 82 / 259 |
 | tutorial hp3 | 171 | 1.32 | 0.29 | 0.08 | 0.78 | 1.9 | 0.28 | 37 / 195 |
+| tutorial hp8 | 248 | 1.80 | 0.63 | 0.07 | 0.85 | 2.2 | 0.43 | 26 / 133 |
 | night 0x3C pg0 | 299 | 2.42 | 0.50 | 0.63 | 1.07 | 48.5 | 0.18 | 214 / 542 |
+| night hp5 (worse: day-only pages held the pins) | 180 | 1.39 | 0.26 | 0.19 | 0.81 | 180.0 | 0.21 | 115 / 575 |
+| night hp8 | 251 | 1.94 | 0.77 | 0.19 | 0.69 | 7.8 | 0.35 | 86 / 326 |
+
+hp8 = the final order (one run per row; code page-ins from the disc did not go down at night or in the tutorial against hp3).
+Dragon Road was not run on hp8 (last day run: hp5, 1.3 L2 copies/s, 285 drive ms/s). Chip talk scene (tutorial, not stage
+play): L2 copies/s ~1,100 before, ~530 hp3, ~360 hp6, ~490 hp8: still a cycle of more pages than frames.

@@ -1,7 +1,9 @@
 /* dc_hud: the always-on perf line (diagnostics disc; replaces the old L+R+Y toggled HUD). Top left of the picture:
- *   U33.4/61 29.9/s P120 D15 A3 C40 T0 H250
+ *   U33.4/61 29.9/s F4.1 P120 D15 A3 C40 T0 H250
  *   U  ms per game update over the last second: average / worst (dc_fskip_flip: time between game updates)
  *   /s game updates per second
+ *   F  new pictures shown per second (displayed buffer changes). Frame Skip Auto runs several updates per picture, so U
+ *      and /s alone look better than what is on screen; the drawn frame's own time is near U's worst value
  *   P  ms per second waiting on the PVR: pvr_wait_ready / render done (pvr_ta.c) + TA / texture DMA waits (dc_dma_wait)
  *   D  ms per second the GD-ROM drive was busy (dc_disc_stats.busy_us; includes the reads of code page-ins)
  *   A  ms per second on AICA / G2: G2 DMA waits + CPU copies to sound RAM (G2 FIFO)
@@ -44,6 +46,7 @@ static int have;
  * pairs. bwm = widest text so far. */
 static uint32_t bwm;
 static int full_left;
+static uint32_t pic_sof, pics;              /* F: displayed buffer changes, this window */
 static uint32_t self_us, self_n;            /* this file's own time and the frames it drew, this window */
 
 const char *dc_hud_text(void) { return txt; }
@@ -67,6 +70,7 @@ static void build(uint32_t now) {
     *p++ = 'U';
     if (n) { p = put_d1(p, s / n / 100); *p++ = '/'; p = put_u(p, mx / 1000); } else *p++ = '-';
     *p++ = ' '; p = put_d1(p, (uint32_t)((uint64_t)n * 10000u / dt)); *p++ = '/'; *p++ = 's';
+    *p++ = ' '; *p++ = 'F'; p = put_d1(p, (uint32_t)((uint64_t)pics * 10000u / dt)); pics = 0;
     *p++ = ' '; *p++ = 'P'; p = put_u(p, (pv[DCP_PVR] - p0[DCP_PVR]) / dt);
     *p++ = ' '; *p++ = 'D'; p = put_u(p, (uint32_t)(busy - busy0) / dt);
     *p++ = ' '; *p++ = 'A'; p = put_u(p, (pv[DCP_AICA] - p0[DCP_AICA]) / dt);
@@ -151,6 +155,7 @@ static void vbl(uint32_t code, void *data) {   /* IRQ context */
     int check = ++vb >= 15;
     uint32_t sof = REG(0x50);
     if (!check && (!have || sof == drawn_sof)) return;   /* this frame already carries the line */
+    if (sof != pic_sof) { pic_sof = sof; pics++; }
     uint32_t t = (uint32_t)timer_us_gettime64();         /* H: own cost, measured where it runs */
     if (check) { vb = 0; uint32_t now = (uint32_t)timer_ms_gettime64(); if (now - t0_ms >= 1000) build(now); }
     if (have && sof != drawn_sof) { drawn_sof = sof; draw(); self_n++; }

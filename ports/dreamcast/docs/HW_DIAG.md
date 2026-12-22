@@ -4,7 +4,7 @@ Base: cc29e8dd (last console-good build). This disc only adds reporting. Photogr
 
 ## Perf line (top left, always on)
 
-    U33.4/61 29.9/s P120 D15 A3 C40 T0 H250
+    U33.4/61 29.9/s F4.1 P120 D15 A3 C40 T0 H250
 
 Values cover the last second (longer, up to 5 s, if no game update landed in it).
 
@@ -12,6 +12,7 @@ Values cover the last second (longer, up to 5 s, if no game update landed in it)
 |---|---|
 | U a/w | ms per game update: average / worst (`-`: no update, e.g. a movie) |
 | /s | game updates per second |
+| F | new pictures shown per second. With Frame Skip Auto (default) it is far below the updates per second; the drawn frame's own time is near U's worst value |
 | P | ms per second waiting on the PVR (render wait, TA / texture DMA) |
 | D | ms per second the GD-ROM drive was busy |
 | A | ms per second on AICA / G2 (sound RAM copies and DMA waits) |

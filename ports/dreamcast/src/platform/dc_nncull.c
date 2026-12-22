@@ -1,0 +1,191 @@
+/* Native, exact replacements of the NN object / node view culling (ld --wrap, Makefile GAME_WRAPS), used by every stage:
+ * the node walk (dc_drawsub.c), the object tests 0x5169E0 / 0x516B50 / 0x1139B0 and the draw set-up 0x518B00. Same
+ * results, same memory writes in the same order as the translation; float operations in its order (product and sum
+ * rounded apart: -ffp-contract=off, and -mno-ieee as the translated units). Host test tests/asm_c/test_nncull.sh.
+ *
+ * func_00516C70 (m): the largest scale of matrix m: sqrt(max |row|^2 + 2 max |row_i . row_j|), 1.0 when that sum is
+ *   within 1 +- 1e-4.
+ * func_005160C0 (c, m, r): sphere (centre c in m's space, radius r) against the view volume; func_005157C0 (c, m, hx,
+ *   hy, hz): the box of half extents h. 0x10 outside; 2 inside; 4 / 8 / 0xC crosses the near / far plane; else 0x20
+ *   inside the outer (guard) planes or 0 across them. Inlined: 0x518130, 0x518230 (centre transform), 0x67B078 (fabs).
+ *   Near / far 0x89C794 / 0x89C790; planes {A, B} from 0x89C0A0: y, y, x, x, then the outer y, y, x, x (perspective:
+ *   A * coordinate + B * z; projection mode 0x873CD0 == 1, parallel: coordinate - A - B). The parallel box test takes
+ *   the y radius for the outer x planes, as the original does.
+ * func_005165D0 (flags, nodes, n, m, opts, scale): node n's cull word flags[n]; func_00516800 (n, bits): ORs bits into
+ *   the words of n, its following siblings and all their children (0x873C10 flags, 0x873C14 nodes of 0x90 bytes). */
+#include <stdint.h>
+#include <math.h>
+
+#define NC_W(a) (*(volatile uint32_t *)(uintptr_t)(a))
+#define NC_S16(a) (*(volatile int16_t *)(uintptr_t)(a))
+#define NC_F(a) (*(const float *)(uintptr_t)(a))
+#define NC_P(a) ((const float *)(uintptr_t)(a))
+#define NC_FLAGS 0x00873C10u
+#define NC_NODES 0x00873C14u
+#define NC_MODE  0x00873CD0u
+#define NC_NEAR  0x0089C794u
+#define NC_FAR   0x0089C790u
+#define NC_PL    0x0089C0A0u
+#define NC_INLINE static inline __attribute__((always_inline))
+
+/* against near / far: 0x10 outside, else the crossing bits 4 (near) and 8 (far) */
+NC_INLINE uint32_t nc_depth(float z, float r) {
+    const float n = -NC_F(NC_NEAR), f = -NC_F(NC_FAR);
+    if (!(z <= n + r) || z < f - r) return 0x10;
+    return (z <= n - r ? 0 : 4) | (z < f + r ? 8 : 0);
+}
+NC_INLINE float nc_len2(const float *a) { return a[1] * a[1] + a[0] * a[0] + a[2] * a[2]; }
+NC_INLINE float nc_absdot(const float *a, const float *b) { return fabsf(a[1] * b[1] + a[0] * b[0] + a[2] * b[2]); }
+NC_INLINE float nc_max(float a, float b) { return a <= b ? b : a; }
+
+float __wrap_func_00516C70(uint32_t a0) {
+    const float *m = NC_P(a0);
+    const float l = nc_max(nc_max(nc_len2(m), nc_len2(m + 4)), nc_len2(m + 8));
+    const float d = nc_max(nc_max(nc_absdot(m, m + 4), nc_absdot(m, m + 8)), nc_absdot(m + 4, m + 8));
+    const float s = (0.0f + l) + 2.0f * d;
+    if (s < 0x1.00068ep+0f && 0x1.fff2e4p-1f < s) return 1.0f;
+    return sqrtf(s);
+}
+
+typedef struct { float x, y, z; } nc_v3;
+NC_INLINE nc_v3 nc_centre(const float *c, const float *m) {   /* func_00518230 */
+    const float x = c[0], y = c[1], z = c[2];
+    nc_v3 p;
+    p.x = m[12] + (m[4] * y + m[0] * x + m[8] * z);
+    p.y = m[13] + (m[5] * y + m[1] * x + m[9] * z);
+    p.z = m[14] + (m[6] * y + m[2] * x + m[10] * z);
+    return p;
+}
+
+uint32_t __wrap_func_005160C0(uint32_t a0, uint32_t a1, float r) {
+    const nc_v3 p = nc_centre(NC_P(a0), NC_P(a1));
+    const uint32_t dep = nc_depth(p.z, r);
+    const float *pl = NC_P(NC_PL), n = -r;
+    uint32_t cross = dep;
+    if (dep == 0x10) return dep;
+    if (NC_W(NC_MODE) != 1) {
+        float c = p.y;
+        for (int i = 0; i < 4; i++, pl += 2) {
+            const float d = p.z * pl[1] + c * pl[0];
+            if (!(d <= r)) return 0x10;
+            if (!(d <= n)) cross |= 1;
+            if (i == 1) c = p.x;
+        }
+        if (!cross) return 2;
+        if (dep) return dep;
+        c = p.y;
+        for (int i = 0; i < 4; i++, pl += 2) {
+            if (!(p.z * pl[1] + c * pl[0] <= n)) return 0;
+            if (i == 1) c = p.x;
+        }
+        return 0x20;
+    }
+    float d = p.y - pl[0] - pl[1];
+    if (!(d <= r)) return 0x10;
+    if (!(d <= n)) cross |= 1;
+    d = p.y - pl[2] - pl[3];
+    if (d < n) return 0x10;
+    if (d < r) cross |= 1;
+    d = p.x - pl[4] - pl[5];
+    if (!(d <= r)) return 0x10;
+    if (!(d <= n)) cross |= 1;
+    d = p.x - pl[6] - pl[7];
+    if (d < n) return 0x10;
+    if (d < r) cross |= 1;
+    if (!cross) return 2;
+    if (dep) return dep;
+    if (!(p.y - pl[8] - pl[9] <= r) || p.y - pl[10] - pl[11] < n || !(p.x - pl[12] - pl[13] <= r) || p.x - pl[14] - pl[15] < n) return 0;
+    return 0x20;
+}
+
+uint32_t __wrap_func_005157C0(uint32_t a0, uint32_t a1, float hx, float hy, float hz) {
+    const float *m = NC_P(a1), *pl = NC_P(NC_PL);
+    const nc_v3 p = nc_centre(NC_P(a0), m);
+    const float az = hx * m[2], bz = hy * m[6], cz = hz * m[10];
+    const uint32_t dep = nc_depth(p.z, fabsf(az) + fabsf(bz) + fabsf(cz));
+    uint32_t cross = dep;
+    if (dep == 0x10) return dep;
+    if (NC_W(NC_MODE) != 1) {
+        /* i: 0 y, 1 x, 2 outer y, 3 outer x; two planes each */
+        for (int i = 0; i < 4; i++) {
+            const int k = !(i & 1);
+            const float a = hx * m[k], b = hy * m[4 + k], c = hz * m[8 + k], q = k ? p.y : p.x;
+            for (int j = 0; j < 2; j++, pl += 2) {
+                const float A = pl[0], B = pl[1];
+                const float r = fabsf(az * B + a * A) + fabsf(bz * B + b * A) + fabsf(cz * B + c * A), d = p.z * B + q * A;
+                if (i < 2) {
+                    if (!(d <= r)) return 0x10;
+                    if (!(d <= -r)) cross |= 1;
+                } else if (!(d <= -r)) return 0;
+            }
+            if (i == 1) {
+                if (!cross) return 2;
+                if (dep) return dep;
+            }
+        }
+        return 0x20;
+    }
+    const float rx = fabsf(hx * m[0]) + fabsf(hy * m[4]) + fabsf(hz * m[8]);
+    const float ry = fabsf(hx * m[1]) + fabsf(hy * m[5]) + fabsf(hz * m[9]);
+    float d = p.x - pl[4] - pl[5];
+    if (!(d <= rx)) return 0x10;
+    if (!(d <= -rx)) cross |= 1;
+    d = p.x - pl[6] - pl[7];
+    if (d < -rx) return 0x10;
+    if (d < rx) cross |= 1;
+    d = p.y - pl[0] - pl[1];
+    if (!(d <= ry)) return 0x10;
+    if (!(d <= -ry)) cross |= 1;
+    d = p.y - pl[2] - pl[3];
+    if (d < -ry) return 0x10;
+    if (d < ry) cross |= 1;
+    if (!cross) return 2;
+    if (dep) return dep;
+    if (!(p.y - pl[8] - pl[9] <= ry) || p.y - pl[10] - pl[11] < -ry || !(p.x - pl[12] - pl[13] <= ry) || p.x - pl[14] - pl[15] < -ry) return 0;
+    return 0x20;
+}
+
+uint32_t __wrap_func_00516800(uint32_t n, uint32_t bits) {
+    for (;;) {
+        const uint32_t nd = NC_W(NC_NODES) + n * 0x90u, f = NC_W(NC_FLAGS) + n * 4u;
+        NC_W(f) = NC_W(f) | bits;
+        const int32_t child = NC_S16(nd + 8);
+        if (child != -1) __wrap_func_00516800((uint32_t)child, bits);
+        const int32_t next = NC_S16(nd + 0xA);
+        if (next == -1) return 0;
+        n = (uint32_t)next;
+    }
+}
+
+uint32_t __wrap_func_005165D0(uint32_t flags, uint32_t nodes, uint32_t n, uint32_t m, uint32_t opts, float scale) {
+    const uint32_t f = flags + n * 4u, nd = nodes + n * 0x90u;
+    NC_W(NC_FLAGS) = flags; NC_W(NC_NODES) = nodes;
+    const uint32_t w = NC_W(f);
+    if (w & 0x401) return 0;
+    if (NC_W(nd) & 0x10) NC_W(f) = w | 1;
+    const uint32_t t = NC_W(nd);
+    if (t & 0x20) {
+        NC_W(f) = NC_W(f) | 1;
+        const int32_t child = NC_S16(nd + 8);
+        if (child != -1) __wrap_func_00516800((uint32_t)child, 1);
+        return 0;
+    }
+    if (!opts || (NC_S16(nd + 4) == -1 && !(opts & 8))) return 0;
+    uint32_t c = 0;
+    if ((t & 0x600000u) == 0x200000u && !(opts & 0x20))
+        c = __wrap_func_005157C0(nd + 0x70, m, NC_F(nd + 0x84), NC_F(nd + 0x88), NC_F(nd + 0x8C));
+    else {
+        const float r = NC_F(nd + 0x7C);
+        if (!(0.0f == r)) c = __wrap_func_005160C0(nd + 0x70, m, r * (opts & 0x10 ? __wrap_func_00516C70(m) : scale));
+    }
+    c |= NC_W(f);
+    NC_W(f) = c;
+    if (!(c & 0x10)) return 0;
+    c |= opts & 2 ? 0x400 : 1;
+    NC_W(f) = c;
+    if (opts & 8) {
+        const int32_t child = NC_S16(nd + 8);
+        if (child != -1) __wrap_func_00516800((uint32_t)child, c);
+    }
+    return 0;
+}

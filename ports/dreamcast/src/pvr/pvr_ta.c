@@ -110,6 +110,7 @@ uint32_t ta_opb_sent(void) {
  * of the object's box) and scaled to the chunk. A full pool reads 384 of its 4096 entries. The user clip is not applied
  * (estimate too high there). */
 #define OPB_RUN 12u
+uint16_t ta_opb_tile[TA_NLISTS][TA_TILES], ta_opb_pool[TA_NLISTS][TA_TILES];
 uint32_t ta_opb_est(int l, uint32_t s, uint32_t e) {
     uint32_t sum = 0;
     while (s < e) {
@@ -117,6 +118,7 @@ uint32_t ta_opb_est(int l, uint32_t s, uint32_t e) {
         if (n > e - s) n = e - s;
         const uint32_t m = n < OPB_RUN ? n : OPB_RUN;
         const uint32_t *p = ta_entry(l, s + (n - m) / 2);
+        const uint16_t k = (uint16_t)(4u * n / m);                  /* quarter pointers a sampled one stands for */
         uint32_t t = 0; int nv = 0;
         float x0 = 0, y0 = 0, x1 = 0, y1 = 0, qx = 0, qy = 0;       /* box; previous vertex */
         for (uint32_t i = 0; i < m; i++, p += 8) {
@@ -134,6 +136,7 @@ uint32_t ta_opb_est(int l, uint32_t s, uint32_t e) {
                     const int a = x0 > 0 ? (int)x0 >> 5 : 0, b = y0 > 0 ? (int)y0 >> 5 : 0;
                     const int c = x1 < 639.0f ? (int)x1 >> 5 : 19, d = y1 < 479.0f ? (int)y1 >> 5 : 14;
                     t += (uint32_t)((c - a + 1) * (d - b + 1));
+                    for (int v = b; v <= d; v++) { uint16_t *h = &ta_opb_pool[l][20 * v]; for (int u = a; u <= c; u++) h[u] += k; }
                 }
                 if (full && !(w & (1u << 28))) {                    /* the next object repeats the last two vertices */
                     const float x = ((const float *)p)[1], y = ((const float *)p)[2];
@@ -148,6 +151,23 @@ uint32_t ta_opb_est(int l, uint32_t s, uint32_t e) {
     }
     return sum;
 }
+/* A tile's list of n pointers and its end mark: the first block holds B - 1 of them and the link, every further block of
+ * B words B - 1 more (chk_close counts the same way). */
+static inline uint32_t opb_tile_words(uint32_t q, uint32_t B) {
+    const uint32_t n = (q + 3) / 4;
+    return n < B ? 0 : (n - 1) / (B - 1) * B;
+}
+uint32_t ta_opb_words(uint32_t k, uint32_t *sent) {
+    uint32_t a = 0, w = 0;
+    for (int l = 0; l < TA_NLISTS; l++) for (uint32_t t = 0; t < TA_TILES; t++) {
+        const uint32_t s = ta_opb_tile[l][t], e = (s + ta_opb_pool[l][t]) * k >> 8;
+        if (l == TA_PT) { a += opb_tile_words(s, TA_OPB_PT); w += opb_tile_words(e, TA_OPB_PT); }
+        else { a += opb_tile_words(s, TA_OPB_OP); w += opb_tile_words(e, TA_OPB_OP); }
+    }
+    *sent = a;
+    return w;
+}
+_Static_assert(TA_OPB_OP == TA_OPB_TR, "ta_opb_words");
 
 /* ---------------- TA stream check (dev builds; compiled out with DC_NOSTATS, the dist profile) ----------------
  * Parses every 32-byte entry a sampled scene sends (one in TA_CHK_STRM of the streamed scenes, one in TA_CHK_EVERY of

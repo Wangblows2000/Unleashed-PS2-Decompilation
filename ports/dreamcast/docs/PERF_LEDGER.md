@@ -49,3 +49,21 @@ Gate b197p: 0 trap stubs, 155 compile_fail, 0 `GAME: MISSING` (no increase vs b1
 
 Tutorial stage on b197p (cut agent run cuttut): 100 ms/update (user-requested row; conditions per the cut agent's pad, frame skip off).
 Stage runs on b197p: 0x42 PASS, 0x36 PASS (no FAULT, no GAME: MISSING).
+
+## hw-native (2026-12-22): cull, node walk and GS packet natives; first PROF profile of the merged hw-dev code
+Runs on the Deck, stock 16 MiB, GD-ROM latency model on. Before = 3f8f9b19 (peak1, no PROF), after = 97921130 (nat1, PROF=1: the profiler's cost is in "after" only). ms/update = fields x 16.683 / updates (memtrace.csv), one run each.
+| stage, window | before | after |
+|---|---|---|
+| Dragon Road Act 1, bench:run_start + 1800 fields | 112.1 (268 updates) | 112.9 (266) |
+| night 0x3C, bench:run_start + 1800 fields | 41.0 (733) | 41.2 (729) |
+| tutorial, "prompts answered" + 600 fields | 40.9 (245) | 41.4 (242) |
+
+No gain is visible at the level of an update; the differences are inside the run-to-run spread. There is no PROF run of the same code without the change, so the self time saved per group is not known.
+| group | self time after, Dragon Road (windows 12-13, 180 frames) | proof |
+|---|---|---|
+| NN view culling (dc_nncull.c) | 0.34 ms/frame with its callers' leaves | th-nncull, bit-equal |
+| node matrix walk (dc_drawsub.c) | 0.91 ms/frame, 0.32 of it Matrix4_Multiply for other callers; one node 7.06 -> 1.14 us, one product 1.21 us (Flycast, drawsub_sh4) | th-drawsub, drawsub_sh4, bit-equal |
+| GS / VIF packet leaves (dc_gspacket.c) | 0.48 ms/frame, without the close 0x537B60 (0.50) | th-gspacket, bit-equal |
+
+What game code (every function with a PS2 address) costs per update: Dragon Road 17.0 of 107.6 ms busy, 9.6 of it not native yet (translated MIPS or compiled decomp C, 556 functions); night 12.0 of 32.6, 6.3 not native (458); tutorial 10.3 of 26.8, 6.8 not native (727). Night and tutorial run at frame skip 8, so an update there is mostly game code, and part of the 41 ms is idle time (20 % and 35 % of the samples). Night: one window (14), tutorial: windows 21-22.
+Largest non-native functions left (ms/update): 0x28A380 CSD node 0.15-0.44, 0x61EFE0 0.25 and 0x28AA10 0.16 (tutorial), 0x58E2B0 0.28, 0x542890 0.22, 0x53FA20 0.19, 0x25EB60 0.17 (night), 0x287070 0.10-0.18, 0xD2E10 0.07-0.15.

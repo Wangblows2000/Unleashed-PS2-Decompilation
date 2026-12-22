@@ -585,13 +585,21 @@ Most of a Dragon Road update is stall, not work. The misses are spread: no funct
 A fully associative cache of the same size would miss 38 % less (prompt window): the bound for placement. 84 % of the bytes of a
 missed resident line are used, so splitting error paths out of the hot functions would gain little.
 
-Same traces on the real layout before (hw-int 201d12f4) and the order file's layout (misses of the traced updates):
+Same traces (hw-int 201d12f4) replayed on the linked layouts before and after (`order_text.py --check`; after = hw-int 348f6222 linked
+with this order file, all 444 items at their offsets). Code changes between the two builds are not in the numbers, only the layout:
 
 | Trace | I-misses | D cost (misses + 0.5 write-backs) |
 |---|---|---|
-| Dragon Road start, 2 updates | 620,651 -> 505,236 (-19 %) | 661,116 -> 639,152 (-3 %) |
-| tutorial at the prompt, 3 updates | 383,784 -> 297,661 (-22 %) | 346,206 -> 299,756 (-13 %) |
-| tutorial, run forward, 3 updates | 407,558 -> 312,924 (-23 %) | 377,808 -> 348,319 (-8 %) |
+| Dragon Road start, 2 updates | 620,651 -> 513,752 (-17 %) | 661,116 -> 589,820 (-11 %) |
+| tutorial at the prompt, 3 updates | 383,784 -> 320,317 (-17 %) | 346,206 -> 287,104 (-17 %) |
+| tutorial, run forward, 3 updates | 407,558 -> 323,095 (-21 %) | 377,808 -> 334,546 (-11 %) |
+
+Refresh on the final sources, no emulator run needed: the traces of an older ELF are moved by symbol name (`OLD_ELF:PREFIX`).
+A new item set repacks the unlisted functions behind it, which costs about a third of the predicted gain; `--keep` then rearranges
+the same items in an ELF linked with the order file, so everything else stays where the search saw it. ~6 minutes each, relink after each:
+
+    python3 tools/prof/order_text.py NEW_ELF OLD_ELF:DR OLD_ELF:TUT0 OLD_ELF:TUT1 --seconds 300          # items changed a lot
+    python3 tools/prof/order_text.py NEW_ELF OLD_ELF:DR OLD_ELF:TUT0 OLD_ELF:TUT1 --seconds 300 --keep   # after the relink
 
 Left (Dragon Road, per update): 30k write misses on `dc_vu1` and 19k on the stack page. dc_sd_ncf_PI and dc_sd_nc_PIv write whole
 32-byte lines of VU memory in order: `movca.l` for the full lines would save the read of each line.
