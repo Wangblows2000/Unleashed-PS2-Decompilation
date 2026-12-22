@@ -95,6 +95,8 @@ void ta_yuv_end(int complete) {
  * real CLX2 handles differently from Flycast (Flycast's TA keeps everything in host memory and its GL rasterizer clips
  * any float). PVR-GUARD lines (pads fail on them):
  *  - bad vertex: x / y / z not finite, or z = 1/w <= 0 (the ISP's depth / perspective planes are then meaningless);
+ *  - far vertex: |x| or |y| > TA_XY_LIM, beyond any GS coordinate (the VU1 direct paths once sent unclipped packets with
+ *    whole FTOI4 words: millions of pixels; the CLX2 bins / rasterizes them wrongly, Flycast clips them);
  *  - short strip: end-of-strip after fewer than 3 vertices; header inside an open strip; list ended inside a strip;
  *    a list (of a scene) starting with a vertex (the TA has no polygon type for it);
  *  - list type: the first global parameter of a list names another list (the TA latches the list type from it);
@@ -127,9 +129,12 @@ static struct {
     uint32_t vbytes;
     /* window stats */
     uint32_t scenes, verts, degen, opb_peak, vb_peak;
+    uint32_t tmax, tmax_at, ptrs_peak;        /* most object pointers in one tile (list << 16 | y << 8 | x), most in a scene */
     float xmax, ymax, zmax;
 } ck;
-static uint32_t gc_vtx, gc_strip, gc_hdr, gc_list, gc_tex, gc_opb, gc_vb;
+static uint32_t gc_vtx, gc_strip, gc_hdr, gc_list, gc_tex, gc_opb, gc_vb, gc_far;
+/* No GS vertex lies beyond: X / Y are 16-bit 12.4 words (0..4096 px) less XYOFFSET, times the screen scale (<= 2) */
+#define TA_XY_LIM 16384.0f
 static int chk_finite(float f) { uint32_t u; memcpy(&u, &f, 4); return ((u >> 23) & 0xFF) != 0xFF; }
 static void chk_unit_close(int l) {           /* bin the finished strip unit into the tiles its box touches */
     if (ck.unit_tris <= 0) { ck.unit_tris = 0; return; }
@@ -166,6 +171,7 @@ static void chk_entries(int l, const uint32_t *e, uint32_t n) {
             if (!chk_finite(x) || !chk_finite(y) || !chk_finite(z) || !(z > 0.0f))
                 guard_line(++gc_vtx, "bad vertex (x y z*1e6)", (uint32_t)(int32_t)x, (uint32_t)(int32_t)y, (uint32_t)(int32_t)(z * 1e6f));
             float ax = x < 0 ? -x : x, ay = y < 0 ? -y : y;
+            if (ax > TA_XY_LIM || ay > TA_XY_LIM) guard_line(++gc_far, "vertex beyond the GS range (x y list)", (uint32_t)(int32_t)x, (uint32_t)(int32_t)y, (uint32_t)l);
             if (ax > ck.xmax) ck.xmax = ax;
             if (ay > ck.ymax) ck.ymax = ay;
             if (z > ck.zmax) ck.zmax = z;
@@ -226,18 +232,21 @@ static void chk_list_end(int l, int keep_open) {
 }
 static void chk_close(void) {
     if (!ck.on) return;
-    uint32_t ovf = 0, init = 0;                       /* overflow words used / initial bin words */
+    uint32_t ovf = 0, init = 0, ptrs = 0;             /* overflow words used / initial bin words / object pointers */
     for (int l = 0; l < TA_NLISTS; l++) {
         const uint32_t B = chk_bin[l];
         init += B * TA_TW * TA_TH;
         for (int t = 0; t < TA_TW * TA_TH; t++) {
             const uint32_t n = chk_tiles[l][t] + 1u;  /* + end of list */
+            ptrs += n - 1;
+            if (n - 1 > ck.tmax) { ck.tmax = n - 1; ck.tmax_at = (uint32_t)l << 16 | (uint32_t)(t / TA_TW) << 8 | (uint32_t)(t % TA_TW); }
             if (n > B) ovf += (n - B + B - 2) / (B - 1) * B;
         }
     }
     const uint32_t cap = init * TA_OPB_OVF;
     const uint32_t pct = (uint32_t)((uint64_t)ovf * 100u / cap);
     if (pct > ck.opb_peak) ck.opb_peak = pct;
+    if (ptrs > ck.ptrs_peak) ck.ptrs_peak = ptrs;
     if (ovf > cap) guard_line(++gc_opb, "OPB overflow (words cap)", ovf, cap, 0);
     if (ck.vbytes > ck.vb_peak) ck.vb_peak = ck.vbytes;
     if (ck.vbytes > TA_VBUF_BYTES) guard_line(++gc_vb, "vertex buffer overflow (est bytes)", ck.vbytes, TA_VBUF_BYTES, 0);
@@ -245,10 +254,12 @@ static void chk_close(void) {
 }
 static void chk_frame(void) {
     if ((ck.frame++ % (TA_CHK_EVERY * 64u)) == 0 && ck.scenes) {
-        printf("PVR-CHECK: %lu scenes %lu verts, zero-area tris %lu, max |x| %d |y| %d z %d, OPB overflow peak %lu%%, vbuf est peak %lu KiB\n",
+        printf("PVR-CHECK: %lu scenes %lu verts, zero-area tris %lu, max |x| %d |y| %d z %d, OPB overflow peak %lu%% (pointers %lu, "
+               "tile max %lu list %lu at %lu,%lu), vbuf est peak %lu KiB\n",
                (unsigned long)ck.scenes, (unsigned long)ck.verts, (unsigned long)ck.degen, (int)ck.xmax, (int)ck.ymax, (int)ck.zmax,
-               (unsigned long)ck.opb_peak, (unsigned long)(ck.vb_peak >> 10));
-        ck.scenes = ck.verts = ck.degen = ck.opb_peak = ck.vb_peak = 0; ck.xmax = ck.ymax = ck.zmax = 0;
+               (unsigned long)ck.opb_peak, (unsigned long)ck.ptrs_peak, (unsigned long)ck.tmax, (unsigned long)(ck.tmax_at >> 16),
+               (unsigned long)(ck.tmax_at & 255), (unsigned long)(ck.tmax_at >> 8 & 255), (unsigned long)(ck.vb_peak >> 10));
+        ck.scenes = ck.verts = ck.degen = ck.opb_peak = ck.vb_peak = ck.tmax = ck.tmax_at = ck.ptrs_peak = 0; ck.xmax = ck.ymax = ck.zmax = 0;
     }
 }
 #define CHK_ENTRIES(l, p, n) do { if (ck.on) chk_entries((l), (const uint32_t *)(const void *)(p), (n)); } while (0)
