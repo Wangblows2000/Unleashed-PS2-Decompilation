@@ -66,7 +66,7 @@ under Open issues, not edited.
    prompt texture is stored as its exact 'btn' PVN1 leaf (PAL4 / PAL8, no VQ, never baked), no PS2 original is left,
    and check_buttons.py passes on the decoded leaves.
 
-## Inventory (survey 2026-12-08: 9,153 unique SVRs, 3,394 FTE atlases / 2,734 unique, all FCO cells)
+## Inventory (survey 2026-12-08, 2026-12-22: 9,153 unique SVRs, 3,394 FTE atlases / 2,734 unique, all FCO cells)
 Reviewed contact sheets: `build-buttons/probe/crops_*.png`, `build-buttons/survey/glyph_sheet.png`.
 | where | PS2 prompts found | DC replacement |
 |---|---|---|
@@ -79,6 +79,9 @@ Reviewed contact sheets: `build-buttons/probe/crops_*.png`, `build-buttons/surve
 | cp_ps2_qte01, cp_ev_qte_ps2_02 | cracked QTE discs | DC disc + original cracks/ring |
 | cp_ps2_qte00 (entry 1864) | white outline × ○ △ □ legend | white circled A B X Y |
 | bcp_sso_08 / bcp_sso_10 | left-stick tilt frames | stick, tilt per frame |
+| cp_ev_aa01 (Werehog action sheet, 12 stored copies; 2026-12-22) | large R1 cap | R cap |
+| cp_so_aa01 (Sonic action sheet, 24 copies) | large L1 cap, large R1 cap | L cap, R cap |
+| cp_ev_aa_ps201 / cp_ev_aa_ps202 (Werehog, 12 copies each) | 14 / 2 left-stick tilt frames | stick, tilt per frame (x and y) |
 | 61 font atlases (tutorial_ps2, pause_ps2, boss_ps2, evil_result_ps2, Chip_Talk_*, CautionMessage_ps2, SaveMain_ps2, option_pad, stage_select, NPC/Gallery docs ...) | 127 glyphs: □ 42, ○ 37, △ 24, × 24 | circled X B Y A (mono, ink colour kept) |
 | 31 FCO tables (JP/EN/FR/DE/IT/ES) | 67 "L1"/"R1" (30 L1, 37 R1) | "L"/"R" |
 | ui_option_key02 (4719 EU / 4720 US options key sheet) | PS2 D-pad (found by audit_afs.py 2026-12-08) | DC D-pad |
@@ -86,7 +89,7 @@ Reviewed contact sheets: `build-buttons/probe/crops_*.png`, `build-buttons/surve
 False positives rejected by review: stage/enemy/effect textures (rocks, plants, barrels, effects), letters/medals, kana
 "mu", lower-case o, degree sign, kanji "kai" (glyph rules in survey.py SYM_RULE, measured).
 Left unchanged (not PS2 prompts): Wii/GC-style sheets ui_key_02/03, ui_ctrl_focus01/02/03, ui_fs_ctrlicon and the
-lettered buttons in ui_option_key; generic arrows/rings of the stick animations.
+lettered buttons in ui_option_key; cp_evil_aa04 (Wii remote B); generic arrows/rings of the stick animations.
 
 ## Measurements (host, 2026-12-08)
 - `gen_buttons.py`: 110 SVR (264 icons/glyphs, 156,637 px, 129,609 bytes changed of 2,800,192; every SVR keeps
@@ -124,6 +127,23 @@ lettered buttons in ui_option_key; generic arrows/rings of the stick animations.
   is intact, but t4_plan.py's `path_class` never returns 'btn' (its btn exclusion is dead): the plan counts those 24
   as baked while their substitutes keep a CLUT each. Fix belongs to t4_plan.py (class from the buttons map.csv, as
   pvrtex afs_plugin `_classes`); reported to the PVR workstream.
+
+## Any-size caps and sticks (2026-12-22)
+- Found in play: night Dragon Road (stage 0x3C) showed a PS2 "R1" cap (cp_ev_aa01). Missed because every cap / stick
+  detector was tied to the ui_key icons' size: the survey matched exact pixels at 32x16 / 25x24, the audit components
+  within 2 px of that size (these caps are 76x31 / 82x32, the sticks 38x33), the face detector needs a symbol hue, and
+  curate.py only looked at listed texture names, so nothing reported them.
+- Detectors now (survey.py `caps`, `icons_any`; used by survey, curate and audit): L / R directly left of 1 / 2 / 3 read
+  glyph by glyph on a dark plate at any size; stick / START / D-pad by the luminance shape of a component, 14-96 px,
+  touching strip frames cut apart. curate.py prints `UNLISTED` for such a hit in a texture no list covers.
+- Survey rerun over all 9,153 unique SVRs: the class is these 4 textures (60 stored copies), no `UNLISTED` hit. Wii "B" caps
+  of cp_evil_aa04 are another platform's art and stay.
+- prompts.csv: +19 rows (4 textures: 1 L1, 2 R1, 16 sticks) -> 115 SVR (284 icons / glyphs) + 32 FCO (74 edits).
+  check_buttons.py ALL PASS 284/284. `--cal`: 0 textures missed, 9 single icons found only through a sibling (the 8 above
+  + one foreshortened stick frame of cp_ev_aa_ps201).
+- Audit of the DC AFS of 2026-12-22 (6,634 unique .svr): before 48 remaining (L1 4, R1 6, stick frames 28, 10 originals of
+  map.csv rows), all in the 4 textures; with the new gen_buttons output (`--overlay`) 142 hits, all allowed, 0 remaining.
+- Not yet seen in game: needs a build (stamps buttons -> vmutext, t4plan, ramplan, afs, GDI).
 
 ## In-game check (2026-12-21, emulator PNGs of b196-b199 story runs + tests/input/game/ui_text.pad)
 - Static audit rerun (audit_afs.py on the 2026-12-14 DC AFS, 6,634 unique .svr, 845 .fte, 844 .fco): 142 hits, all

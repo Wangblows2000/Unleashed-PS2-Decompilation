@@ -25,6 +25,9 @@ UI_TEX = {'ui_key_00', 'ui_key_01', 'ui_key_04', 'ui_key01_ps2', 'ui_ml_navi', '
           'bcp_sso_aa02'}
 CRACK_TEX = {'cp_ps2_qte01', 'cp_ev_qte_ps2_02'}          # silver-ringed cracked QTE icons: DC icon + cracks kept
 STICK_TEX = {'bcp_sso_08', 'bcp_sso_10'}
+# action-announce sheets of the stages (Werehog cp_ev_ath_ps2, Sonic cp_so_qte / cp_so_ath): large L1 / R1 caps and small
+# stick tilt frames, found by the scale-tolerant detectors survey.caps / survey.icons_any (2026-12-22)
+AA_TEX = {'cp_ev_aa01', 'cp_so_aa01', 'cp_ev_aa_ps201', 'cp_ev_aa_ps202'}
 CRACK_LAYOUT = {(7, 6): 'circle', (71, 6): 'cross', (7, 71): 'triangle', (71, 71): 'square'}   # as cp_ps2_qte00
 MONO_TEX = {'cp_ps2_qte00'}                               # baked white outline legend (QTE)
 # reviewed single decisions (original sha1 -> rows): the white PS2 left-stick cap marked "L" in the main-menu
@@ -96,6 +99,13 @@ def stick_tilt(a, x, y, w, h):
     xs = np.nonzero(m)[1]
     return float(np.clip((xs.mean() - (w - 1) / 2) / min(w, h), -0.2, 0.2))
 
+def stick_tilt_v(a, x, y, w, h):
+    """vertical offset of the lit cap from its rest place (a dome seen from the front rests above the frame centre)"""
+    c = a[y:y + h, x:x + w]; _, _, v = survey.hsv(c)
+    m = (c[..., 3] > 96) & (v > 0.25)
+    if not m.any(): return 0.0
+    return float(np.clip((np.nonzero(m)[0].mean() - 0.36 * h) / min(w, h), -0.2, 0.2))
+
 def main():
     idx = collections.defaultdict(list)
     for ln in open('converted/svr_index.tsv').read().splitlines()[1:]:
@@ -114,8 +124,15 @@ def main():
     pending, inh = [], [0]
     for sha in sorted(idx):
         nm = name[sha]
-        if nm not in UI_TEX | CRACK_TEX | STICK_TEX | MONO_TEX: continue
+        if nm not in UI_TEX | CRACK_TEX | STICK_TEX | MONO_TEX | AA_TEX: continue
         a = svrio.rgba(svrio.read(open(survey.UNP + idx[sha][0], 'rb').read()))
+        if nm in AA_TEX:
+            for x, y, w, h, k, _ in survey.caps(a):
+                add(kind='tex', key=sha, x=x, y=y, w=w, h=h, ps2=k, dc=k[0], style='icon')
+            for x, y, w, h, k, _ in survey.icons_any(a, 0.74):       # reviewed sheets: every frame of the strips
+                add(kind='tex', key=sha, x=x, y=y, w=w, h=h, ps2=k,
+                    dc='STICK:%+.2f/%+.2f' % (stick_tilt(a, x, y, w, h), stick_tilt_v(a, x, y, w, h)), style='icon')
+            continue
         if nm in STICK_TEX:
             lab = survey.label(a[..., 3] > 96)
             for i in np.unique(lab[lab > 0]):
@@ -176,6 +193,9 @@ def main():
         w.writeheader(); w.writerows(rows)
     for r in rows: stat[(r['kind'], r['ps2'], r['dc'].split(':')[0], r['style'])] += 1
     for k in sorted(stat): print(k, stat[k])
+    have = {r['key'] for r in rows}
+    for r in tex_hits:                     # prompts the survey found in a texture that no name list above covers: add it
+        if r['ps2_button'].startswith('any_') and r['sha1'] not in have: print('UNLISTED', r['sha1'][:10], r['example_path'], r['ps2_button'], r['score'])
     print('rows', len(rows), 'svr', len({r['key'] for r in rows if r['kind'] != 'text'}),
           'fco', len({r['key'] for r in rows if r['kind'] == 'text'}), 'unedited text pairs', dict(other), 'inherited from variants', inh[0])
 

@@ -30,7 +30,7 @@ TUT = 'evil_start_timetable.one/start_evil.one.d/tutorial_ps2.one.d/tutorial_ps2
 REF_GLYPH = {'circle': ('4666_', 3), 'square': ('4666_', 17), 'triangle': ('4666_', 36), 'R': ('4666_', 34),
              '1': ('4666_', 35), '2': ('4666_', 41), '3': ('4666_', 30), 'L': ('0748_', 46)}
 SYMBOLS = ('circle', 'cross', 'square', 'triangle')
-MONO_V = 3
+MONO_V = 4
 TEXT_V = 3
 PAIR_THR = 0.75   # L/R letter right before a digit: the Japanese full-width R scores 0.81 (vs L 0.25)
 # font symbol acceptance (soft score, ink height / 90th-percentile ink height of the table), measured on the
@@ -119,6 +119,112 @@ def mono(a, grefs):
         if kind and sc >= SYM_THR: out.append([int(x0), int(y0), int(bw), int(bh), 'mono_' + kind, round(sc, 3)])
     return out
 
+# ---- scale-tolerant detectors (2026-12-22): the reference matches above need the ui_key sizes (32x16 caps, 25x24
+# stick). The action-announce sheets of the stages (cp_ev_aa01 / cp_so_aa01: 78x31 caps, cp_ev_aa_ps201 / 202: 38x33
+# sticks) carry the same art at another size and passed both the survey and the audit.
+CAP_LET, CAP_DIG = 0.80, 0.70   # letter / digit score; measured over all unique SVRs: see docs/BUTTONS.md
+ICON_THR = 0.84                 # luminance correlation of a component with a stick / START / D-pad reference
+ICON_REFS = [('LSTICK', 'aed7f34da5', 6, 6, 25, 24), ('START', '001bd837a5', 6, 11, 24, 20), ('DPAD', '001bd837a5', 42, 8, 21, 21)]
+STICK_SHEETS = ('ad0bff0396', '8806fda9d8', 'eb932f5020')   # bcp_sso_08 / _10, cp_ev_aa_ps201: tilt frames ('L' dome)
+CAP_REFS = [('df65a9ddcd', 'R1'), ('a7981b07bf', 'L1')]     # cp_ev_aa01 / cp_so_aa01: letters of the big caps
+
+def lumi(c):
+    c = c.astype(np.float32)
+    return ((c[..., 0] * 0.299 + c[..., 1] * 0.587 + c[..., 2] * 0.114) * c[..., 3] / 255).astype(np.uint8)
+
+def boxes(mask, n0):
+    """(x, y, w, h, pixels, label) of the components of a mask with at least n0 pixels, and the label map"""
+    lab = label(mask); ys, xs = np.nonzero(lab)
+    if not len(ys): return [], lab
+    ll = lab[ys, xs]; o = np.argsort(ll, kind='stable'); ll, ys, xs = ll[o], ys[o], xs[o]
+    cut = np.flatnonzero(np.diff(ll)) + 1; out = []
+    for yy, xx, l in zip(np.split(ys, cut), np.split(xs, cut), ll[np.r_[0, cut]]):
+        if len(yy) >= n0:
+            out.append((int(xx.min()), int(yy.min()), int(np.ptp(xx)) + 1, int(np.ptp(yy)) + 1, len(yy), int(l)))
+    return out, lab
+
+_cr = None
+def cap_refs(paths=None):
+    """{'L' / 'R' / '1' / '2' / '3': [sharp vectors]}: the tutorial font's letters + the big caps' own"""
+    global _cr
+    if _cr is None:
+        paths = paths or load_index(); g = glyph_refs()[0]
+        _cr = {k: [g[k][0]] for k in 'LR123'}
+        for pre, txt in CAP_REFS:
+            a = svrio.rgba(svrio.read(open(UNP + paths[next(s for s in paths if s.startswith(pre))][0], 'rb').read()))
+            mx = a[..., :3].max(2); m = (mx > 140) & (a[..., 3] > 96)
+            m[:, :3] = False; bs, lab = boxes(m, 6)
+            bs = [b for b in bs if 10 <= b[3] <= 18 and b[1] < 16 and b[0] < 60 and b[2] < 16]
+            for ch, (x, y, w, h, n, l) in zip(txt, sorted(bs)):
+                _cr[ch].append(norm(np.where(lab[y:y + h, x:x + w] == l, mx[y:y + h, x:x + w], 0).astype(np.uint8)))
+    return _cr
+
+def caps(a):
+    """shoulder-button captions at any size: a bright L or R directly left of a bright 1 / 2 / 3 of the same height,
+    on an opaque dark plate; the rect is the plate's component (alpha > 0). Read glyph by glyph, so the plate's shape, glow and neighbours do not matter."""
+    al = a[..., 3] > 96
+    mx = a[..., :3].max(2).astype(np.int16); mn = a[..., :3].min(2).astype(np.int16)
+    out, refs, plates = [], cap_refs(), None
+    for thr in (140, 178):          # small captions are antialiased: two ink thresholds
+        ink_ = al & (mx > thr) & (mx - mn < 0.25 * mx)
+        if ink_.sum() < 12: continue
+        bs, lab = boxes(ink_, 6)
+        bs = [b for b in bs if 6 <= b[3] <= 64 and b[2] <= b[3] * 1.2]
+        for L in bs:
+            for D in bs:
+                gap = D[0] - (L[0] + L[2])
+                if D is L or not (0 <= gap <= 0.7 * L[3]) or abs(D[1] - L[1]) > 0.15 * L[3] + 1 or abs(D[3] - L[3]) > 0.15 * L[3] + 1: continue
+                g = []
+                for (x, y, w, h, n, l), ks in ((L, 'LR'), (D, '123')):
+                    v = norm(np.where(lab[y:y + h, x:x + w] == l, mx[y:y + h, x:x + w], 0).astype(np.uint8))
+                    g.append(max((float(v @ rv), k) for k in ks for rv in refs[k]) if v is not None else (0, ''))
+                if g[0][0] < CAP_LET or g[1][0] < CAP_DIG: continue
+                m = max(2, L[3] // 4)
+                x0, y0, x1, y1 = L[0] - m, min(L[1], D[1]) - m, D[0] + D[2] + m, max(L[1] + L[3], D[1] + D[3]) + m
+                if x0 < 0 or y0 < 0 or x1 > a.shape[1] or y1 > a.shape[0]: continue
+                rest = ~(ink_[y0:y1, x0:x1]); dark = al[y0:y1, x0:x1] & (mx[y0:y1, x0:x1] < 100)
+                if (dark & rest).sum() < 0.6 * rest.sum(): continue
+                if plates is None: plates = boxes(a[..., 3] > 0, 300)[0]
+                p = [b for b in plates if b[0] <= x0 and b[1] <= y0 and b[0] + b[2] >= x1 and b[1] + b[3] >= y1 and b[3] <= 4 * (y1 - y0)]
+                if p: x0, y0, x1, y1 = p[0][0], p[0][1], p[0][0] + p[0][2], p[0][1] + p[0][3]
+                r = [x0, y0, x1 - x0, y1 - y0, g[0][1] + g[1][1], round(min(g[0][0], g[1][0]), 2)]
+                if not any(q[4] == r[4] and abs(q[0] - r[0]) < 4 and abs(q[1] - r[1]) < 4 for q in out): out.append(r)
+    return out
+
+_ir = None
+def icon_refs(paths=None):
+    global _ir
+    if _ir is None:
+        paths = paths or load_index(); _ir = []
+        dec = lambda pre: svrio.rgba(svrio.read(open(UNP + paths[next(s for s in paths if s.startswith(pre))][0], 'rb').read()))
+        for k, pre, x, y, w, h in ICON_REFS:
+            c = dec(pre)[y:y + h, x:x + w]; _ir.append((k, norm(lumi(c)), w / h))
+        for pre in STICK_SHEETS:
+            a = dec(pre)
+            for x, y, w, h, n, l in boxes(a[..., 3] > 96, 600)[0]:
+                if h >= 30 and w < 1.4 * h: _ir.append(('LSTICK', norm(lumi(a[y:y + h, x:x + w])), w / h))
+    return _ir
+
+def icons_any(a, thr=ICON_THR):
+    """stick / START / D-pad icons at any size (14-96 px): luminance shape of every opaque component, dark art only"""
+    out = []
+    bs, lab = boxes(a[..., 3] > 96, 90)
+    parts = []                      # frames of a strip that touch each other are one component: cut it in equal parts
+    for x, y, w, h, n, l in bs:
+        k = int(round(w / (1.12 * h)))
+        parts += [(x + w * i // k, y, w * (i + 1) // k - w * i // k, h, n, l) for i in range(k)] if 2 <= k <= 8 else [(x, y, w, h, n, l)]
+    for x, y, w, h, n, l in parts:
+        if not (14 <= w <= 96 and 12 <= h <= 96): continue
+        c = a[y:y + h, x:x + w]; m = lab[y:y + h, x:x + w] == l
+        if m.sum() < 90: continue
+        mx = c[..., :3].max(2).astype(np.int16)[m]; mn = c[..., :3].min(2).astype(np.int16)[m]
+        if (mx < 110).mean() < 0.45 or (mx - mn > 60).mean() > 0.25: continue      # dark, unsaturated
+        v = norm(np.where(m, lumi(c), 0).astype(np.uint8))
+        if v is None: continue
+        sc, k = max(((float(v @ rv), k) for k, rv, ra in icon_refs() if 0.8 <= w / h / ra <= 1.25), default=(0, ''))
+        if sc >= thr: out.append([x, y, w, h, k, round(sc, 2)])
+    return out
+
 def premul(a):
     return a[..., :3].astype(np.int32) * a[..., 3:].astype(np.int32) // 255
 
@@ -199,11 +305,15 @@ def survey_textures(paths):
                         if sym.sum() >= 12 and (op & (mx < 82)).sum() >= 60: res['icons'] += faces(a)
                         res['icons'] += ref_matches(a, refs)
                 else:
-                    res = dict(old); res['icons'] = [i for i in old['icons'] if not i[4].startswith('mono_')]
+                    res = dict(old); res['icons'] = [i for i in old['icons'] if not i[4].startswith(('mono_', 'any_'))]
                 stem = re.sub(r'_\d{3}\.svr$', '', UNP + paths[sha][0])
                 atlas = ci(os.path.dirname(stem), os.path.basename(stem) + '.fte') is not None
                 wh = op & (mx > 178) & (mx - mn < 0.25 * mx)
                 if not atlas and wh.sum() >= 40: res['icons'] += mono(a, grefs)
+                ov = lambda p, q: p[0] < q[0] + q[2] and q[0] < p[0] + p[2] and p[1] < q[1] + q[3] and q[1] < p[1] + p[3]
+                if not atlas:                # the same caps / sticks at any other size: 'any_<kind>'
+                    res['icons'] += [[x, y, w, h, 'any_' + kd, sc] for x, y, w, h, kd, sc in caps(a) + icons_any(a)
+                                     if not any(ov(i, (x, y, w, h)) for i in res['icons'])]
                 res['mono'] = MONO_V
                 if res['icons']: res['roundtrip'] = int(svrio.write(t) == b)
             except Exception as e:
