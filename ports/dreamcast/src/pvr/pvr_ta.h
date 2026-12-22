@@ -158,6 +158,9 @@ void ta_yuv_begin(void);
 void ta_yuv_end(int complete);
 uint32_t ta_send_list(int l, const ta_seg_t *seg, int nseg, int keep_open);
 void ta_close(void);
+/* Depth-only TR entries (clip, header, strips) of the scene last rendered into this capture: *e, returns the count
+ * (pvr_ta.c "depth kept over a mid-frame flush"). */
+uint32_t ta_zkeep(pvr_ptr_t capture, const uint32_t **e);
 /* Return every pool chunk of list l (all its entries are sent or dead) and empty the list. */
 void ta_release(int l);
 /* End of frame: reset the pool, roll stats. */

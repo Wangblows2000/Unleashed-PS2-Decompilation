@@ -129,11 +129,12 @@ static uint32_t vu_fser;
  * line is KOS vtx_buffer_used_max: the real bytes, to tighten the bound with. Hardware only: flycast never advances
  * TA_ITP_CURRENT for the Dreamcast TA (reads 0) and does not enforce TA_VERTBUF_END, so no emulator run shows either.
  *  - a scene from the pool alone: <= TA pool (128 KiB) x 5/4 + 16 KiB (asserted below);
- *  - a streamed scene: sent + pooled <= SCN_IN (396 KiB of input; was: streamed list <= 202 KiB at 3/2 with the whole
+ *  - a streamed scene: sent + pooled <= SCN_IN (396 KiB of input; SCN_IN24, 444 KiB, without offset colours; was: streamed list <= 202 KiB at 3/2 with the whole
  *    pool reserved); past it pool_short flushes mid-frame (capture + background copy: nothing dropped, depth not
  *    carried over), as at 1 MiB.
  * Measured game scenes ("scene peak", input bytes): Dragon Road 118,496 B (b53), title 100,192, stages 0x12 / 0x3C
- * 84,832; only the synthetic all-assets stress scenes (tests/stress, up to 1 MB) pass SCN_IN. Was 1 MiB: the 1 MiB
+ * 84,832, but about 410 KiB in the 0x3C night street with full draw distance (2026-12-22); the synthetic all-assets
+ * stress scenes (tests/stress) up to 1 MB. Was 1 MiB: the 1 MiB
  * the two buffers gave up holds the compressed ANON store (DC_GS_PVR_ZVRAM, src/mem/dc_zvram.c): 16 main-RAM frames. */
 /* DC_GS_PVR_VBUF: pvr_ta.h */
 #define DC_GS_PVR_ZVRAM (DC_GS_PVR_VBUF < (1024u << 10) ? 2u * ((1024u << 10) - DC_GS_PVR_VBUF) : 0u)
@@ -1642,7 +1643,7 @@ typedef struct {
 /* clear tracking: clr_n = TA entries written by clear pieces (opaque untextured sprites without depth test, full
  * target height, one colour clr_col, left to right without gaps up to cov_x), bg_n = entries of the background copy /
  * flat quad, cov_bad = anything else drawn (sprites; other primitives show up as extra entries at the seal) */
-typedef struct { int8_t tgt, src, dst; uint8_t tr_seen, pt_seen, to_fb, drop, cov_bad, bg_kind, sent; int order; uint32_t clr_n, bg_n, clr_col; float cov_x; } scn_t;   /* sent: at the TA already (streamed) */
+typedef struct { int8_t tgt, src, dst; uint8_t tr_seen, pt_seen, to_fb, drop, cov_bad, bg_kind, sent, off; int order; uint32_t clr_n, bg_n, clr_col; float cov_x; } scn_t;   /* sent: at the TA already (streamed); off: has headers with an offset colour (fog) */
 static tgt_t tg[TGT_MAX];
 /* Committed content state per target: where its content lives (latest capture / flat colour) as of the last rendered
  * flip. A skipped game frame (frame skip, src/pvr/dc_gfx_policy.c) builds scenes that are dropped, so the latest /
@@ -1864,6 +1865,7 @@ static void emit_bg(int si);
 static void emit_flat(int si, uint32_t argb);
 static void batch_flush(int pool);
 static void pool_short(int l, uint32_t need);
+static int zcarry;   /* a mid-frame flush in this frame: a scene that goes on takes the depth masks along (ta_zkeep) */
 /* Make sure the current segment records into the open scene of target ti. clear: first primitive overwrites the
  * whole target (no copy of the previous content needed). Returns 0 when nothing can be recorded. */
 static int seg_ensure(int ti, int clear) {
@@ -1893,7 +1895,14 @@ static int seg_ensure(int ti, int clear) {
     for (int l = 0; l < TA_NLISTS; l++) { segs[cur_seg].s[l] = segs[cur_seg].e[l] = ta_cnt[l]; lserial[l] = 0; }
     T->lastdraw = ++draw_ctr;
     if (created) {
-        if (scn[si].src >= 0) emit_bg(si);
+        if (scn[si].src >= 0) {
+            emit_bg(si);
+            const uint32_t *e, n = zcarry ? ta_zkeep(*tgt_bufp(T, scn[si].src), &e) : 0;
+            if (n && ta_avail(TA_TR, n + 64)) {
+                for (uint32_t k = 0; k < n; k++) ta_put32(TA_TR, e + 8 * k);
+                lserial[TA_TR] = 0; scn[si].tr_seen = 1;
+            }
+        }
         else if (T->flat && !clear) emit_flat(si, T->flat_col);
     }
     return 1;
@@ -2413,6 +2422,7 @@ static int list_ready(int clear) {   /* scene segment, room for a small primitiv
         if (cur.clip_en) ta_put32(l, cur.clip);
         ta_put32(l, (const uint32_t *)&cur.hdr);
         lserial[l] = cur.serial;
+        s->off |= cur.hdr.cmd >> 2 & 1;
     }
     return 1;
 }
@@ -3645,7 +3655,8 @@ static void batch_reset(void) {
 /* Mid-frame flush when the scene / segment tables (pool = 0) or the TA pool (pool = 1) cannot take the next primitive:
  * every open scene is sealed as a capture of its target (render to texture), the batch is submitted and the pool
  * reset; drawing goes on in new scenes that start from those captures (emit_bg), so nothing is dropped and the
- * draw order is kept. The depth buffer does not carry over (the capture is colour only). The flip keeps its rule:
+ * draw order is kept. The depth buffer does not carry over (the capture is colour only) but for the depth-only masks
+ * (ta_zkeep). The flip keeps its rule:
  * the displayed target's capture goes to the framebuffer at the next DISPFB change. Typical cause: a game phase that
  * draws without changing DISPFB (front-buffer drawing during loading, docs/PVR.md); the first flush of each kind
  * prints the DISPFB / flip counters. */
@@ -3667,6 +3678,7 @@ static void batch_flush(int why) {   /* why: 0 scene / segment table full, 1 TA 
     batch_submit();
     ta_flush();
     batch_reset();
+    zcarry = 1;
     flushing = 0;
 }
 /* A texture does not fit in VRAM and deferred frees would make room, but they wait for frames to retire (frame
@@ -3708,11 +3720,16 @@ static int vram_drain(void) {
 #define TA_POOL_BYTES (TA_NCHUNKS * TA_CHUNK * 32u)
 #define SCN_IN ((DC_GS_PVR_VBUF - 16384u) / TA_VRAM_NUM * TA_VRAM_DEN)   /* TA input bytes of one scene: the vertex
                                                          * buffer in input bytes (DC_GS_PVR_VBUF comment), less a margin */
+/* The same for a scene without an offset colour (no fog so far): a stored vertex is 24 bytes at most, so a unit of 6
+ * triangles takes 12 + 8 x 24 = 204 bytes for 192 sent (17 / 16). Less 3 / 16 of the pool: what the entries pooled when
+ * the first fogged header comes can take more at 5 / 4; the next spill then applies SCN_IN. */
+#define SCN_IN24 ((DC_GS_PVR_VBUF - 16384u - TA_POOL_BYTES / 16u * 3u) / 17u * 16u)
+static uint32_t scn_in(int si) { return scn[si].off || SCN_IN24 < SCN_IN ? SCN_IN : SCN_IN24; }
 _Static_assert(TA_POOL_BYTES / TA_VRAM_DEN * TA_VRAM_NUM + 16384u <= DC_GS_PVR_VBUF, "a scene from the TA pool alone must fit the vertex buffer");
 _Static_assert(SCN_IN >= TA_POOL_BYTES + (160u << 10),
                "list streaming needs >= 160 KiB of input per scene beyond the pool (u32: a smaller buffer would wrap it)");
 static void strm_lim(void) {   /* the pool's chunk limit for the streamed scene's budget (none streaming: the pool) */
-    const uint32_t c = strm < 0 ? TA_NCHUNKS : strm_bytes >= SCN_IN ? 0 : (SCN_IN - strm_bytes) / (32u * TA_CHUNK);
+    const uint32_t in = strm < 0 ? 0 : scn_in(strm), c = strm < 0 ? TA_NCHUNKS : strm_bytes >= in ? 0 : (in - strm_bytes) / (32u * TA_CHUNK);
     ta_lim = c < TA_NCHUNKS ? c : TA_NCHUNKS;
 }
 static uint32_t seg_ranges(int si, ta_seg_t *sg) {   /* segments of scene si */
@@ -3775,7 +3792,7 @@ static int list_spill(int chk) {   /* chk 0: strm_next has asked opb_ok */
     if (si < 0 || !ta_cnt[l]) return 0;
     ta_seg_t sg[SEG_MAX]; uint32_t ns = seg_ranges(si, sg), n = 0;
     for (uint32_t j = 0; j < ns; j++) n += sg[j].e[l] - sg[j].s[l];
-    if ((strm >= 0 ? strm_bytes : 0) + 32u * TA_CHUNK * (ta_used - ta_nfree) > SCN_IN) return 0;   /* (ta_lim keeps it) */
+    if ((strm >= 0 ? strm_bytes : 0) + 32u * TA_CHUNK * (ta_used - ta_nfree) > scn_in(si)) return 0;   /* (ta_lim keeps it) */
     if (chk && !opb_ok(si)) return 0;
     if (strm < 0) {
         scn_t *s = &scn[si]; tgt_t *T = &tg[s->tgt];
@@ -3811,7 +3828,7 @@ static int strm_next(int l) {
     int b = -1; uint32_t best = 0;
     for (int c = 0; c < TA_NLISTS; c++) if (c != strm_l && !(strm_done >> c & 1) && ta_cnt[c] > best) { best = ta_cnt[c]; b = c; }
     if (b < 0 || spill_owner(b) != strm || (ta_cnt[strm_l] && spill_owner(strm_l) != strm)) return 0;
-    if (strm_bytes + 32u * TA_CHUNK * (ta_used - ta_nfree) > SCN_IN) return 0;   /* list_spill's budget: it would refuse */
+    if (strm_bytes + 32u * TA_CHUNK * (ta_used - ta_nfree) > scn_in(strm)) return 0;   /* list_spill's budget: it would refuse */
     if (!opb_ok(strm)) return 0;
     ta_seg_t sg[SEG_MAX]; const uint32_t ns = seg_ranges(strm, sg);
     const int e = strm_l;
@@ -3901,6 +3918,7 @@ void dc_gs_pvr_flip(void) {
     strip_end();
     const int fskip = dc_fskip_flip ? dc_fskip_flip(frame_prims || nscn) : 0;   /* frame skip (dc_gfx_policy.c; weak: backend-only harnesses) */
     if (!frame_prims && !nscn) { S.flip_empty++; return; }
+    zcarry = 0;
     if (fskip) { skip_flip(); return; }   /* skipped game frame: nothing rendered, presented or aged */
 #ifndef DC_NOSTATS
     uc.mark = S.uploads;

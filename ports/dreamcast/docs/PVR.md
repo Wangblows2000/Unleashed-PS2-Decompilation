@@ -365,7 +365,9 @@ Older emulator measurements (build-time textures, native leaves, RAM rule, real-
   scene.
 - After a scene split, depth is not restored: the background copy carries no depth. The same holds for a mid-frame
   batch flush (TA pool, vertex buffer, scene table or VRAM): later depth-tested geometry no longer sees the earlier
-  part's depth. Counted on the report line (`flush scn / pool`, `flush vram`). Replaying the earlier geometry needs
+  part's depth. Counted on the report line (`flush scn / pool`, `flush vram`). Exception: depth-only strips of the TR list
+  (alpha 0 or ZTST ALWAYS, with Z write: fade quads at the nearest Z, window masks) go along into the next scene
+  (`ta_zkeep`, 96 entries). Replaying the earlier geometry needs
   the vertex-buffer space whose lack caused the split. The hardware route is multi-pass (`TA_LIST_CONT`, region-array
   entries without Z clear), which keeps depth across passes of one render but still needs every pass in the vertex
   buffer; KOS has no multi-pass tile matrix (not implemented).
