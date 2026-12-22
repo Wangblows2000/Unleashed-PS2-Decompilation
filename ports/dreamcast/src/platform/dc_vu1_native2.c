@@ -656,7 +656,6 @@ typedef char ncf_check[(offsetof(dc_sd_ncf_t, maxf) == 28 && offsetof(dc_sd_ncf_
  * the last vertex's GIF words at a->g and the packet's scan into a->k (a->kalt for the extremes when npos = 0) */
 void dc_sd_ncf_PI(dc_sd_ncf_t *a);
 void dc_sd_ncf_PI0(dc_sd_ncf_t *a);   /* fogmask 0: no F word per vertex but the last */
-void dc_sd_ncr_PI(dc_sd_ncf_t *a); void dc_sd_ncr_PI0(dc_sd_ncf_t *a);   /* the same without a->in and a->g (dc_vu1n_nc_run) */
 extern __typeof__(dc_vu1n_fuse_begin) dc_vu1n_fuse_begin __attribute__((weak));
 extern __typeof__(dc_vu1n_fuse_finish) dc_vu1n_fuse_finish __attribute__((weak));
 extern __typeof__(dc_vu1n_fuse_begin_slow) dc_vu1n_fuse_begin_slow __attribute__((weak));
@@ -685,7 +684,7 @@ extern uint32_t dc_vu1n_fb_n __attribute__((weak));
 /* the frame is kept: its constants are rewritten only when nk (dc_vu1_kgen) or the open batch (dc_vu1n_fb_gen) changed */
 static dc_sd_ncf_t ncf __attribute__((aligned(32)));
 static uint32_t ncf_ng = ~0u, ncf_fg = ~0u;
-static void (*ncf_fn)(dc_sd_ncf_t *) = dc_sd_ncf_PI, (*ncf_rfn)(dc_sd_ncf_t *) = dc_sd_ncr_PI;   /* by the frame's fogmask (ncf_consts) */
+static void (*ncf_fn)(dc_sd_ncf_t *) = dc_sd_ncf_PI;   /* by the frame's fogmask (ncf_consts) */
 static uint32_t ncf_kq[4];                                        /* the kernel's depth range when npos = 0 (not kept) */
 static __attribute__((noinline)) void ncf_consts(const dc_vu1_ta_t *k) {
     dc_sd_ncf_t *const a = &ncf;
@@ -698,7 +697,7 @@ static __attribute__((noinline)) void ncf_consts(const dc_vu1_ta_t *k) {
     else { a->cm = 0x00FFFFFFu; a->co = k->rgbor | (uint32_t)k->alut[0] << 24; }
     a->fogmask = k->fogmask;
     a->w27 = nk.w27; a->k = (dc_vu1_ta_t *)k; a->kalt = ncf_kq;
-    ncf_fn = k->fogmask ? dc_sd_ncf_PI : dc_sd_ncf_PI0; ncf_rfn = k->fogmask ? dc_sd_ncr_PI : dc_sd_ncr_PI0;
+    ncf_fn = k->fogmask ? dc_sd_ncf_PI : dc_sd_ncf_PI0;
     ncf_ng = nk.gen; ncf_fg = dc_vu1n_fb_gen;
 }
 /* nk or the frame's constants out of date (one test per batch on the common path) */
@@ -786,187 +785,6 @@ int dc_vu1n_sd_ncf(dc_vu1_t *v, const dc_sd_batch_t *sb) {
 #undef a
 #undef NCF_DECLINE
 }
-#ifndef DC_NC_SKIPCHK
-/* dc_vu1.h: a run of batches of one native mesh packet that join the open TA strip batch (or open one), as dc_vu1n_sd_ncf batch by batch: what
- * holds for all of them (constants, tag, room, TOP's range) is asked once, what only the last batch leaves behind (VU
- * memory, the lazy tail, the batch's last vertex) is written once.  A batch: its sphere against the drawn area and the
- * screen-size cull in five plane tests, the kernel (dc_sd_sh4.c dc_sd_ncr_*: entries and scan, no VU memory), the join.
- * gs_pvr_vu_fuse_done is only asked when the scan could change its answer or the depth fit (an alpha minimum below
- * the ones accepted, a Q outside the batch's extremes).  A batch across a pool chunk's end is converted aside and copied
- * around gs_pvr_vu_grow, as ta_iv_seq splits it.  Ends before a batch it does not take (the caller's old path does). */
-extern __typeof__(dc_vu1n_run_room) dc_vu1n_run_room __attribute__((weak));
-extern __typeof__(gs_pvr_vu_grow) gs_pvr_vu_grow __attribute__((weak));
-extern __typeof__(gs_pvr_vu_state) gs_pvr_vu_state __attribute__((weak));
-extern __typeof__(gs_pvr_vu_cancel) gs_pvr_vu_cancel __attribute__((weak));
-/* plane 4: a batch certainly not under SD_SMALL_PX (nc_small).  small needs R |Lk - x L3| 1.01 < PX c3(S) for k = 0, 1
- * (R: the largest strip's radius; its other terms only make it harder), and |Lk - x L3| >= Pk, Lk's part across L3: so
- * R max(P0, P1) - PX c3(S) > 0 rules it out.  Rounding: nc_small's 1.01, P rounded down, c3's float slack as sph_planes */
-static float nc_pl[5][5] = { { 0, 0, 0, 0, -1.0f }, { 0, 0, 0, 0, -1.0f }, { 0, 0, 0, 0, -1.0f }, { 0, 0, 0, 0, -1.0f } };
-static __attribute__((noinline)) void nc_small_plane(const float *const g) {
-    const float *const K = nk.K, s = g[3], a = K[12], b = K[13], c = K[14], d = K[15];
-    const float w2 = (a * a + b * b) + c * c, iw = w2 > 0.0f ? 1.0f / w2 : 0.0f;
-    float P = 0.0f;
-    for (int k = 0; k < 8; k += 4) {
-        const float dt = ((K[k] * a + K[k + 1] * b) + K[k + 2] * c) * iw;
-        const float x = K[k] - dt * a, y = K[k + 1] - dt * b, z = K[k + 2] - dt * c, l = (x * x + y * y) + z * z;
-        if (l > P) P = l;
-    }
-    const float e = 65536.0f * s, mag = ((fabsf(a) * (fabsf(g[0]) + e) + fabsf(b) * (fabsf(g[1]) + e)) + fabsf(c) * (fabsf(g[2]) + e)) + fabsf(d);
-    float *const p = nc_pl[4];
-    p[0] = -SD_SMALL_PX * (a * s); p[1] = -SD_SMALL_PX * (b * s); p[2] = -SD_SMALL_PX * (c * s);
-    p[3] = __builtin_sqrtf(P) * 0.999f * s;
-    p[4] = -SD_SMALL_PX * ((((a * g[0] + b * g[1]) + c * g[2]) + d) + mag * 0x1p-17f);
-}
-/* bits 4-1: the sphere beyond plane 0-3 of p; bit 0: not small (plane 4, strip radius) */
-AI uint32_t nc_planes(const float *p, const dc_nnmesh_pk_t *const t) {
-    register float x __asm__("fr0") = (float)t->q[0], y __asm__("fr1") = (float)t->q[1], z __asm__("fr2") = (float)t->q[2],
-                   R __asm__("fr3") = (float)t->r;
-    const float rs = (float)t->rs;
-    uint32_t o = 0;
-#define NC_P "fmov.s @%[p]+,fr4\n\tfmov.s @%[p]+,fr5\n\tfmov.s @%[p]+,fr6\n\tfmov.s @%[p]+,fr7\n\tfmov.s @%[p]+,fr8\n\t" \
-             "fipr fv0,fv4\n\tfadd fr7,fr8\n\tfcmp/gt fr9,fr8\n\trotcl %[o]\n\t"
-    __asm__("fldi0 fr9\n\t" NC_P NC_P NC_P NC_P "fmov %[rs],fr3\n\t" NC_P : [p] "+r"(p), [o] "+r"(o), "+f"(R) : "f"(x), "f"(y), "f"(z),
-            [rs] "f"(rs), "m"(*(const float (*)[25])p) : "fr4", "fr5", "fr6", "fr7", "fr8", "fr9", "t");
-#undef NC_P
-    return o;
-}
-/* the four edges' planes and the fifth, for `uses` batches (nk and the rows current) */
-static __attribute__((noinline)) const float *nc_run_planes(const uint32_t *tag, const float *grid, const uint32_t uses) {
-    static uint32_t pg = ~0u; static const float *pgr;            /* nc_pl[4]'s constants and grid */
-    nc_sph(grid);
-    if ((pg != nk.gen) | (pgr != grid)) { nc_small_plane(grid); pg = nk.gen; pgr = grid; }
-    float *const p = dc_vu1n_sph_run(tag, uses);
-    if (!p) return nc_pl[0];
-    for (int i = 0; i < 5; i++) p[20 + i] = nc_pl[4][i];
-    return p;
-}
-uint32_t dc_vu1n_nc_run(dc_vu1_t *v, const dc_nnmesh_pk_t *t, const uint32_t nt, const float *grid, const uint32_t **const pp, const uint32_t top[2]) {
-    static const uint32_t rt[4] = { 0x8000u | DC_NM1_VMAX, 0x300E4000u, 0x412u, 0 };   /* the packet's tags (dc_vu1.c nm_ht) */
-    const int fl = NC_PRELIT | NC_ITOF_UV;
-    const uint32_t rmax = dc_vu1_ta_fuse_room_n(DC_NM1_VMAX), pc = v->tpc & 0x7FF;
-    uint32_t bad = (uint32_t)((pc != 47) & (pc != 93)) | (uint32_t)(dc_vu1n_ta_drop == NULL) | (uint32_t)(dc_vu1n_run_room == NULL);
-    for (int i = 0; i < 2; i++)
-        bad |= (uint32_t)(top[i] + 113 + 3 * DC_NM1_VMAX > 1024) | (uint32_t)kc_hit(top[i], top[i] + 1 + 3 * DC_NM1_VMAX)
-               | (uint32_t)kc_hit(top[i] + 112, top[i] + 112 + 3 * DC_NM1_VMAX);
-    if (bad) return 0;
-    int st = 0;                                                   /* != 0: no strip batch open yet */
-    if (dc_vu1_ta_sopen) { if (dc_vu1n_run_room(rt) < rmax) return 0; }
-    else if (!dc_vu1_ta_on || !gs_pvr_vu_state || !(st = gs_pvr_vu_state(rt))) return 0;
-    dc_vu1_ta_t *const k = &dc_vu1n_fb_k;
-    if (st) nk_get(v, fl); else ncf_refresh(v, k, fl);
-    const float *pl = nc_run_planes(rt, grid, nt);
-    dc_sd_ncf_t *const ap = &ncf;
-    const dc_nnmesh_pk_t *const t0 = t, *const te = t + nt, *drop = NULL;
-    const uint32_t *p = *pp, *lp = NULL, *dp = NULL;              /* the streams of the last batch drawn / dropped */
-    uint32_t *d = k->d, *dend = k->dend, *last = !st && k->pre == 3 ? k->last : NULL;
-    uint32_t nd = 0, nv = 0, nx = 0, ln = 0, am = 256, have = 0, redo = 0;   /* am, qlo, qhi: what fuse_done has accepted */
-    float qlo = 0.0f, qhi = 0.0f;
-    static uint32_t scr;                                          /* the EOL's place when no strip is open */
-    for (; t < te; t++) {
-        const uint32_t ns = t->ns, n = ns >> 26, *const pos = p, *const col = p + 3 * n;
-        uint32_t ss = ns & 0x3FFFFFFu;
-        if (__builtin_expect(n < 3, 0)) break;
-        const uint32_t o = nc_planes(pl, t);
-        if (__builtin_expect(o != 1, 0)) {
-            int c = 0;
-            if (o >> 1) {
-                c = dc_vu1n_sph_sure(rt, t);
-                pl = nc_run_planes(rt, grid, 0);
-                if (c) { DC_STAT(dc_sd_stats.b_out++; dc_sd_stats.b_out_verts += n); }
-            }
-            if (!c && !(o & 1) && nc_small(t, grid, ss)) { c = 1; DC_STAT(dc_sd_stats.b_small++); }
-            if (c) { p += 5 * n; drop = t; dp = pos; continue; }
-        }
-        if (__builtin_expect(st, 0)) {
-            if (!dc_vu1n_run_open(rt, st)) break;
-            ncf_refresh(v, k, fl);
-            d = k->d; dend = k->dend;
-        }
-        uint32_t *const w = __builtin_expect(d + 8 * n > dend, 0) ? nc_iv : d;
-        ap->pos = pos; ap->uv = col + n; ap->d = w; ap->n = n; ap->col = col;
-        ncf_rfn(ap);
-        for (; ss; ss &= ss - 1, nx += 2) w[8 * (uint32_t)__builtin_ctz(ss) - 8] = 0xF0000000u;   /* a strip starts at vertex i: EOL on i - 1 */
-        const uint32_t np = k->npos != 0;
-        uint32_t ask = (uint32_t)(k->amin < am) | (np & ((have ^ 1u) | (uint32_t)(k->qlo < qlo) | (uint32_t)(k->qhi > qhi)));
-        __asm__("" : "+r"(ask));
-        if (__builtin_expect(ask, 0)) {
-            if (last) { k->pre = 3; k->last = last; }             /* (else no strip open: as the batch before left it) */
-            if (!gs_pvr_vu_fuse_done(k, n)) {                     /* refused: this batch the old way */
-                if (st) gs_pvr_vu_cancel();
-                for (ss = ns & 0x3FFFFFFu; ss; ss &= ss - 1) nx -= 2;
-                redo = nd;
-                break;
-            }
-            if (k->amin < am) am = k->amin;
-            if (np) { qlo = k->qlo; qhi = k->qhi; have = 1; }
-        } else {
-            uint32_t *e = last;                                   /* the tag's prim_reset: the strip before */
-            e = (uint32_t *)dc_weak_or((uintptr_t)e, (uintptr_t)&scr);
-            e[0] = 0xF0000000u;
-        }
-        nd++; nv += n; ln = n; lp = pos; drop = NULL;
-        p += 5 * n;
-        if (__builtin_expect(w != d, 0)) {                        /* across the chunk's end */
-            const uint32_t m = (uint32_t)(dend - d);
-            memcpy(d, w, 4 * m);
-            k->d = d + m;
-            d = gs_pvr_vu_grow(k);
-            memcpy(d, w + m, 32 * n - 4 * m);
-            d += 8 * n - m; dend = k->dend;
-        } else d += 8 * n;
-        last = d - 8;
-        if (__builtin_expect((uint32_t)(w == nc_iv) | (uint32_t)st, 0)) {   /* the pool's room, the batch's first packet */
-            k->d = d; dc_vu1_ta_sopen = 1; st = 0;
-            if (dc_vu1n_run_room(rt) < rmax) { t++; break; }
-        }
-    }
-    const uint32_t cnt = (uint32_t)(t - t0);
-    if (!cnt) return 0;
-    *pp = p;
-    typedef uint32_t __attribute__((may_alias)) u32a;
-    dc_vq_t *const m = v->mem;
-    const uint32_t tp = top[(cnt - 1) & 1], n = drop ? drop->ns >> 26 : ln;
-    v->tops = tp;
-    {
-        uint32_t *const o = m[tp].u, *const g = m[tp + 112].u, t1 = 0x8000u | n;
-        o[0] = n; o[1] = 0; o[2] = 0; o[3] = n * 208u;            /* header, tag (dc_vu1.c NM_HT), the tag at TOP+112 */
-        o[4] = t1; o[5] = rt[1]; o[6] = rt[2]; o[7] = 0; g[0] = t1; g[1] = rt[1]; g[2] = rt[2]; g[3] = 0;
-    }
-    if (nd) {
-        k->d = d; k->last = last; k->pre = 3; k->nput += nv; k->ntri += nv - 2 * nd - nx;
-#ifndef DC_NOSTATS
-        if (dc_vu1n_bfp.prog != dc_vu1_cur_prog) dc_vu1n_bf_flush();
-        dc_vu1n_bfp.np += nd; dc_vu1n_bfp.tri += nv - 2 * nd;
-#endif
-        DC_STAT(dc_sd_stats.v_taken += nd; dc_sd_stats.v_verts += nv; dc_sd_stats.iv += nd; dc_sd_stats.iv_verts += nv);
-#if defined(DC_VU1_PROF) && defined(DC_VU_SH4)
-        dc_vu1_prof_direct(nv);
-#endif
-    }
-    v->tpc = 93;
-    if (drop) {                                                   /* its last two vertices, the strip history */
-        const dc_sd_batch_t b = { .pos = dp, .col = dp + 3 * n, .uv = dp + 4 * n, .n = n };
-        nc_small_gather(&m[tp + 2], &b, fl, n - 2);
-        nc_small_skip(v, tp, n, fl, 1);
-        return cnt;
-    }
-    if (redo) { ap->pos = lp; ap->uv = lp + 4 * n; ap->d = nc_iv; ap->n = n; ap->col = lp + 3 * n; ncf_rfn(ap); }   /* the frame is the refused batch's */
-    /* the last vertex: its GIF words in VU memory and for the strip batch's end (dc_vu1n_fuse_end), the lazy tail */
-    const float *const r = &ap->q;                                /* q X Y Z S T */
-    const uint32_t c = lp[4 * n - 1];
-    uint32_t *const f = dc_vu1n_fb_last;
-    f[0] = ((const u32a *)r)[4]; f[1] = ((const u32a *)r)[5]; f[2] = ((const u32a *)r)[0]; f[3] = nk.w27;
-    f[4] = c & 255; f[5] = (c >> 8) & 255; f[6] = (c >> 16) & 255; f[7] = c >> 24;
-    f[8] = (uint32_t)ftrc_i(r[1] * 16.0f); f[9] = (uint32_t)ftrc_i(r[2] * 16.0f); f[10] = (uint32_t)ftrc_i(r[3] * 16.0f);
-    f[11] = (uint32_t)(uintptr_t)ap->pos;                         /* (a + 4: the last F word) */
-    cpq(&m[tp + 110 + 3 * n], (const dc_vq_t *)f); cpq(&m[tp + 111 + 3 * n], (const dc_vq_t *)(f + 4)); cpq(&m[tp + 112 + 3 * n], (const dc_vq_t *)(f + 8));
-    dc_vu1n_fb_g = f; dc_vu1n_fb_n = 1;
-    nct.t16 = tp; nct.n = n; nct.fl = (uint32_t)fl; nct.q = r[0]; nct.X = r[1]; nct.Y = r[2]; nct.Z = r[3]; nct.S = r[4]; nct.T = r[5];
-    nct.fa = nk.fa; nct.fb = nk.fb; nct.fq = 1;
-    dc_vu1_tail = nc_tail_run;
-    return cnt;
-}
-#endif
 #endif
 int dc_vu1n_sd_nc(dc_vu1_t *v, const dc_sd_batch_t *b, int itof, int vif) {
 #if defined(DC_VU_SH4)

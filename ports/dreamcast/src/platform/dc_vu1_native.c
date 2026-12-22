@@ -992,15 +992,9 @@ __attribute__((noinline)) uint32_t *dc_vu1n_fuse_begin_slow(const uint32_t *tag)
 #else
 uint32_t *dc_vu1n_fuse_begin_slow(const uint32_t *tag) { (void)tag; return NULL; }
 #endif
-#ifdef DC_VU1N_TA_CAP
-int dc_vu1n_norun;                        /* tests/vu1/sdview.c: batch by batch */
-#endif
 uint32_t dc_vu1n_run_room(const uint32_t *tag) {   /* dc_vu1.h */
 #if DC_VU1_TA && DC_VU1_TA_SBATCH && defined(DC_VU_SH4) && DC_VU1N_ASM
     dc_vu1_ta_t *const k = &fb_k;
-#ifdef DC_VU1N_TA_CAP
-    if (dc_vu1n_norun) return 0;
-#endif
     if ((dc_vu1_ta_on == 0) | !fb_open | (k->fan != 0) | (gs_pvr_vu_fuse2 == 0) | !dc_vu1_fp_same()) return 0;
     if ((fb_fgen ^ dc_vu1n_fb_gen) | (fb_fok ^ 1)) {
         fb_fgen = dc_vu1n_fb_gen; fb_fok = ta_iv_fn(k) == vu1n_ta_iv_s;
@@ -1014,9 +1008,6 @@ uint32_t dc_vu1n_run_room(const uint32_t *tag) {   /* dc_vu1.h */
 int dc_vu1n_run_open(const uint32_t *tag, const int st) {
 #if DC_VU1_TA && DC_VU1_TA_SBATCH && defined(DC_VU_SH4) && DC_VU1N_ASM
     dc_vu1_ta_t *const k = &fb_k;
-#ifdef DC_VU1N_TA_CAP
-    if (dc_vu1n_norun) return 0;
-#endif
     if (!gs_pvr_vu_open(tag, k, st)) return 0;
     if (ta_iv_fn(k) != vu1n_ta_iv_s) { gs_pvr_vu_cancel(); return 0; }
     fb_fgen = ++dc_vu1n_fb_gen; fb_fok = 1;
@@ -1972,7 +1963,7 @@ AI const float *win_pre(const uint32_t *tag) {                 /* the cached win
  * included): the whole sphere is beyond when a x + b y + c z - n R + d > 0.  w: the w row, its n and slack.  Set once
  * per packet and window */
 dc_vu1n_sph_key_t dc_vu1n_sph_key;
-static struct { float p[5][5]; float L[3][4], w[6]; } sph;       /* p[4]: dc_vu1n_sph_run's caller's */
+static struct { float p[4][5]; float L[3][4], w[6]; } sph;
 void dc_vu1n_sph_set(const float L[3][4], const float *g) {
     const float s = g[3], gx = g[0], gy = g[1], gz = g[2], e = 65536.0f * s;
     const float mx = fabsf(gx) + e, my = fabsf(gy) + e, mz = fabsf(gz) + e;
@@ -2014,17 +2005,6 @@ static __attribute__((noinline)) int sph_sure(const uint32_t *tag, const dc_nnme
 #ifdef DC_VU1N_TA_CAP
 int dc_vu1n_sph_no;                      /* tests/vu1/sdview.c: without the sphere test */
 #endif
-int dc_vu1n_sph_sure(const uint32_t *tag, const struct dc_nnmesh_pk *t) { return sph_sure(tag, t, 0.0f, 3.0e38f); }   /* dc_vu1.h */
-float *dc_vu1n_sph_run(const uint32_t *tag, const uint32_t uses) {
-#ifdef DC_VU1N_TA_CAP
-    if (dc_vu1n_sph_no) return NULL;
-#endif
-    const float *const r = win_pre(tag);
-    if (!r) return NULL;
-    wc.ok = wc.ok > uses ? wc.ok - uses : 0;
-    if (!sph_ok) sph_planes(r);
-    return sph.p[0];
-}
 int dc_vu1n_sph_out(const uint32_t *tag, const struct dc_nnmesh_pk *t, const float lo, const float hi) {
 #ifdef DC_VU1N_TA_CAP
     if (dc_vu1n_sph_no) return 0;

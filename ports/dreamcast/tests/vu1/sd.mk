@@ -143,13 +143,6 @@ $(SV)/sdview_sph.o: tests/vu1/sdview.c $(SDDEP) tests/vu1/vmc.h
 	kos-cc $(SVCFL) -DSD_TA -DSD_SPH -c $< -o $@
 $(B)/sh4/sdviewsph_%.elf: $(SV)/sdview_sph.o $(SV)/ta_stub.o $(SV)/vmc.o $(SV)/dc_vu1.o $(SV)/native.o $(SV)/native2.o $(SV)/native_sh4.o $(SV)/sd.o $(SV)/sd_sh4.o $(SV)/c_%.o $(SVGEN)
 	kos-cc -o $@ $^ -lm
-# runs of batches (dc_vu1n_nc_run) against the same batches one by one, a native corpus:
-#   make -f tests/vu1/sd.mk build-vu1/sh4/sdviewrun_dr_nc_n3.elf
-$(SV)/sdview_run.o: tests/vu1/sdview.c $(SDDEP) tests/vu1/vmc.h
-	@mkdir -p $(SV)
-	kos-cc $(SVCFL) -DSD_TA -DSD_RUN $(SVRUN) -c $< -o $@
-$(B)/sh4/sdviewrun_%.elf: $(SV)/sdview_run.o $(SV)/ta_stub.o $(SV)/vmc.o $(SV)/dc_vu1.o $(SV)/native.o $(SV)/native2.o $(SV)/native_sh4.o $(SV)/sd.o $(SV)/sd_sh4.o $(SV)/c_%.o $(SVGEN)
-	kos-cc -o $@ $^ -lm
 sdview: $(B)/sh4/sdview_dr.elf $(B)/sh4/sdview_corpus.elf $(B)/sh4/sdview_corpus_nc.elf $(B)/sh4/sdview_corpus_turn.elf \
         $(B)/sh4/sdviewta_dr.elf $(B)/sh4/sdviewta_corpus_nc.elf
 .PHONY: sdview

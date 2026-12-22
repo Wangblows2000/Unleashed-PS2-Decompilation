@@ -119,11 +119,10 @@ int gs_pvr_vu_fuse_done(dc_vu1_ta_t *k, uint32_t n) {
     return 1;
 }
 #endif
-/* a batch opened before its first packet's scan (dc_vu1n_nc_run) */
-extern int dc_vu1n_norun __attribute__((weak));
+/* a batch opened before its first packet's scan (dc_strip.c) */
 int gs_pvr_vu_state(const uint32_t *tag) {
     if (!inited) init();
-    if (!tag_ok(tag) || ta_stub_off || (&dc_vu1n_norun && dc_vu1n_norun)) return 0;
+    if (!tag_ok(tag) || ta_stub_off) return 0;
     ta_stub_eol();
     return 1;
 }

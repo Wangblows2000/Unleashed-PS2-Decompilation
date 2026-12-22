@@ -168,42 +168,48 @@ AI uint32_t tests(const dc_nnmesh_pk_t *const t) {
     return o;
 }
 /* The entries of a batch across the near plane: every strip triangle with all three vertices in front goes on with its strip, one
- * with none is dropped, any other is cut at w = S.lo and drawn as a strip of its own.  Returns the entries written at d. */
-typedef struct { float x, y, z, w, u, v; uint32_t c; } cv_t;
-AI uint32_t *put(uint32_t *d, const cv_t *a) {
-    const float q = 1.0f / a->w;
-    f32a *const f = (f32a *)d;
-    d[0] = 0xE0000000u; f[1] = a->x * q; f[2] = a->y * q; f[3] = q; f[4] = a->u; f[5] = a->v; d[6] = (a->c & S.k.cm) | S.k.co;
+ * with none is dropped, any other is cut at w = S.lo and drawn as a strip of its own.  Returns the entries written at d.  XMTRX = S.M */
+typedef struct { float x, y, w, u, v; uint32_t c, e[6]; } cv_t;   /* e: the entry's words 1-3, 6, 7 of a vertex in front (word 0: unused) */
+AI void entry(cv_t *const o) {
+    f32a *const f = (f32a *)o->e;
+    const float q = 1.0f / o->w;
     float g = S.fog[0] + S.fog[1] * q;
+    f[1] = o->x * q; f[2] = o->y * q; f[3] = q;
     g = g < 0.0f ? 0.0f : g > 255.0f ? 255.0f : g;
-    d[7] = (255u - (uint32_t)g) << 24 & S.k.fogmask;
+    o->e[4] = (o->c & S.k.cm) | S.k.co; o->e[5] = (255u - (uint32_t)(int32_t)g) << 24 & S.k.fogmask;
+}
+AI uint32_t *put(uint32_t *const d, const cv_t *const a) {
+    const u32a *const t = (const u32a *)&a->u;
+    const uint32_t x = a->e[1], y = a->e[2], q = a->e[3], c = a->e[4], g = a->e[5], u = t[0], v = t[1];
+    d[0] = 0xE0000000u; d[1] = x; d[2] = y; d[3] = q; d[4] = u; d[5] = v; d[6] = c; d[7] = g;
     return d + 8;
 }
-static void cut(cv_t *o, const cv_t *a, const cv_t *b) {   /* a in front, b behind */
+NI void cut(cv_t *o, const cv_t *a, const cv_t *b) {              /* a in front, b behind */
     const float u = (a->w - S.lo) / (a->w - b->w);
-    o->x = a->x + (b->x - a->x) * u; o->y = a->y + (b->y - a->y) * u; o->z = a->z + (b->z - a->z) * u; o->w = S.lo;
+    o->x = a->x + (b->x - a->x) * u; o->y = a->y + (b->y - a->y) * u; o->w = S.lo;
     o->u = a->u + (b->u - a->u) * u; o->v = a->v + (b->v - a->v) * u;
-    const uint32_t i = (uint32_t)(u * 256.0f), ca = a->c, cb = b->c;
+    const uint32_t i = (uint32_t)(int32_t)(u * 256.0f), ca = a->c, cb = b->c;
     o->c = (((ca >> 8 & 0xFF00FFu) * (256 - i) + (cb >> 8 & 0xFF00FFu) * i) & 0xFF00FF00u)
          | (((ca & 0xFF00FFu) * (256 - i) + (cb & 0xFF00FFu) * i) >> 8 & 0xFF00FFu);
+    entry(o);
 }
 NI uint32_t near_batch(uint32_t *d, const uint32_t *r, const uint32_t n, const uint32_t starts) {
-    static cv_t V[DC_NM1_VMAX];
+    static cv_t V[DC_NM1_VMAX] __attribute__((aligned(32)));
     const uint32_t *const d0 = d;
-    const float *const M = S.M;
+    const float lo = S.lo;
     uint32_t fr = 0;
     for (uint32_t i = 0; i < n; i++, r += 5) {
         cv_t *const o = &V[i];
         const f32a *const p = (const f32a *)r;
-        const float x = p[1], y = p[2], z = p[3];
-        o->x = ((M[0] * x + M[4] * y) + M[8] * z) + M[12]; o->y = ((M[1] * x + M[5] * y) + M[9] * z) + M[13];
-        o->z = ((M[2] * x + M[6] * y) + M[10] * z) + M[14]; o->w = ((M[3] * x + M[7] * y) + M[11] * z) + M[15];
+        register float x __asm__("fr0") = p[1], y __asm__("fr1") = p[2], z __asm__("fr2") = p[3], w __asm__("fr3") = 1.0f;
+        __asm__("ftrv xmtrx,fv0" : "+f"(x), "+f"(y), "+f"(z), "+f"(w));
+        o->x = x; o->y = y; o->w = w;
         o->u = (float)(int16_t)r[0] * S.k.ua + S.k.ub; o->v = (float)((int32_t)r[0] >> 16) * S.k.va + S.k.vb; o->c = r[4];
-        fr |= (uint32_t)(o->w >= S.lo) << i;
+        if (w > lo) { fr |= 1u << i; entry(o); }
     }
     uint32_t open = 0;                                            /* vertices i, i + 1 are the open strip's last two */
     for (uint32_t i = 0; i + 2 < n; i++) {
-        if ((starts >> (i + 1) | starts >> (i + 2)) & 1) { if (open) d[-8] = EOL; open = 0; continue; }
+        if (starts >> (i + 1) & 3) { if (open) d[-8] = EOL; open = 0; continue; }
         const uint32_t f = fr >> i & 7;
         if (f == 7) {
             if (!open) { d = put(put(d, &V[i]), &V[i + 1]); open = 1; }
@@ -214,7 +220,7 @@ NI uint32_t near_batch(uint32_t *d, const uint32_t *r, const uint32_t n, const u
         open = 0;
         if (!f) continue;
         const cv_t *a = &V[i], *b = &V[i + 1], *c = &V[i + 2];
-        const int one = (f & (f - 1)) == 0;                       /* one in front (else one behind): that one first, order kept */
+        const int one = (f & (f - 1)) == 0;                       /* a: the only one in front, or the only one behind; the order kept */
         const uint32_t s = one ? f : f ^ 7;
         if (s == 2) { const cv_t *const h = a; a = b; b = c; c = h; } else if (s == 4) { const cv_t *const h = a; a = c; c = b; b = h; }
         cv_t x, y;
@@ -298,6 +304,7 @@ uint32_t dc_strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nnmesh_pk_t *t, 
         last = NULL;
         p += 5 * n;
         nd++; nv += n;
+        if (!xm) { xm = 1; dc_strip_xm(S.M); }
         if (__builtin_expect(near, 0)) {
             const uint32_t *w = aside;
             uint32_t left = 8 * near_batch(aside, pos, n, ns & 0x3FFFFFFu);
@@ -312,7 +319,6 @@ uint32_t dc_strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nnmesh_pk_t *t, 
             }
         } else {
             uint32_t ss = (ns & 0x3FFFFFFu) | 1u << n;
-            if (!xm) { xm = 1; dc_strip_xm(S.M); }
             ne += n; lc = p - 1;
             if (__builtin_expect(d + 8 * n > dend, 0)) {          /* across the chunk's end: m entries, the rest in the next one */
                 const uint32_t m = (uint32_t)(dend - d) >> 3;

@@ -4,7 +4,7 @@
 usage: nm1_check.py [--jobs N] [MODEL.sno ...]      default: every .sno under assets/extracted/oneps2/unpacked
 Per distinct file, with a decoder of its own (nothing shared with the converter):
  - the vertex lists' strips: the same number in the same order, every vertex the same position, colour / normal and uv
-   words, hence the same triangles, winding and draw order; the entries' vertex counts and strip starts add up;
+   words (records undone), hence the same triangles, winding and draw order; the entries' vertex counts and strip starts add up;
  - each batch's sphere, decoded as dc_nnmesh_sphere does, holds its vertices, and every strip is within the
    strip radius of its own centre (or that radius is the batch's);
  - the rest of the file: byte for byte the original once pointers, sizes and qwc are mapped (every NOF0 pointer reaches
@@ -45,10 +45,16 @@ def nm1_strips(d):
     f32 = lambda x: struct.unpack('<f', struct.pack('<f', x))[0]
     for i in range(nb):
         ns, qx, qy, qz, r, rs, z = struct.unpack_from('<I6H', d, 32 + 16 * i); n = ns >> 26; st = ns & 0x3FFFFFF
-        assert 3 <= n <= 26 and not st & 1 and not st >> n and z == 0
+        assert 3 <= n <= 26 and not st & 1 and not st >> n
         cs = 4 if not fmt & 16 else 6 if fmt & 32 else 12; us = 4 if fmt & 2 else 8
         cb = (n * cs + 3) & ~3
-        V = [(d[q + 12 * k:q + 12 * k + 12], d[q + 12 * n + cs * k:q + 12 * n + cs * k + cs], d[q + 12 * n + cb + us * k:q + 12 * n + cb + us * k + us]) for k in range(n)]
+        if fmt & 0x80:                       # 20-byte records: uv, position, PVR ARGB (every GS byte min(255, 2 x)): the GS colour back
+            assert fmt & 0x3F == 3, 'record format'
+            R5 = [d[q + 20 * k:q + 20 * k + 20] for k in range(n)]; h = lambda x: 0x80 if x == 255 else x >> 1
+            assert all(x == 255 or not x & 1 for r5 in R5 for x in r5[16:]), 'record colour'
+            V = [(x[4:16], bytes((h(x[18]), h(x[17]), h(x[16]), h(x[19]))), x[:4]) for x in R5]
+        else: V = [(d[q + 12 * k:q + 12 * k + 12], d[q + 12 * n + cs * k:q + 12 * n + cs * k + cs], d[q + 12 * n + cb + us * k:q + 12 * n + cb + us * k + us]) for k in range(n)]
+        assert z == (min(v[1][3] for v in V) if fmt & 1 else 0), 'smallest alpha'
         q += 12 * n + cb + us * n; tv += n
         P = [struct.unpack('<3f', v[0]) for v in V]
         c = [f32(g[j] + f32((qx, qy, qz)[j] * g[3])) for j in range(3)]; R = r * g[3]

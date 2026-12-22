@@ -26,15 +26,47 @@ static float fa(uint32_t a, uint32_t b, int rel) {
     union { uint32_t u; float f; } x, y; x.u = a; y.u = b;
     const float d = __builtin_fabsf(x.f - y.f), m = __builtin_fabsf(y.f); return !rel ? d : m > 0.0f ? d / m : d;
 }
+/* both pools drawn into a 160 x 120 depth buffer (nearest 1 / w wins): pixels that differ by more than 1/64 in 1 / w */
+#define RW 160
+#define RH 120
+static float zb[2][RW * RH];
+static void draw(const uint32_t *p, uint32_t n, float *z) {
+    memset(z, 0, 4 * RW * RH);
+    for (uint32_t i = 0, r = 0; i < n; r = p[8 * i] == 0xF0000000u ? 0 : r + 1, i++) {
+        if (r < 2) continue;
+        const float *a = (const float *)p + 8 * i - 16, *b = a + 8, *c = b + 8;
+        const float ax = a[1] * 0.25f, ay = a[2] * 0.25f, bx = b[1] * 0.25f, by = b[2] * 0.25f, cx = c[1] * 0.25f, cy = c[2] * 0.25f;
+        const float ar = (bx - ax) * (cy - ay) - (cx - ax) * (by - ay);
+        if (__builtin_fabsf(ar) < 1e-6f) continue;
+        float x0 = ax < bx ? ax : bx, x1 = ax > bx ? ax : bx, y0 = ay < by ? ay : by, y1 = ay > by ? ay : by;
+        x0 = cx < x0 ? cx : x0; x1 = cx > x1 ? cx : x1; y0 = cy < y0 ? cy : y0; y1 = cy > y1 ? cy : y1;
+        x0 = x0 < 0 ? 0 : x0; y0 = y0 < 0 ? 0 : y0; x1 = x1 > RW - 1 ? RW - 1 : x1; y1 = y1 > RH - 1 ? RH - 1 : y1;
+        if (x0 > x1 || y0 > y1) continue;
+        for (int y = (int)y0; y <= (int)y1; y++) for (int x = (int)x0; x <= (int)x1; x++) {
+            const float X = (float)x + 0.5f, Y = (float)y + 0.5f;
+            const float u = ((bx - X) * (cy - Y) - (cx - X) * (by - Y)) / ar, w = ((cx - X) * (ay - Y) - (ax - X) * (cy - Y)) / ar, t = 1.0f - u - w;
+            if (u < 0 || w < 0 || t < 0) continue;
+            const float q = u * a[3] + w * b[3] + t * c[3];
+            if (q > z[y * RW + x]) z[y * RW + x] = q;
+        }
+    }
+}
 static void compare(vmc_t *v) {
-    vmc_t o; uint32_t same = 0, eol = 0, nc = 0, nm = 0, dc = 0; float mx = 0, mq = 0, mu = 0;
+    vmc_t o; uint32_t same = 0, eol = 0, nc = 0, nm = 0, dc = 0; float mx = 0, mq = 0, mu = 0; uint32_t px = 0, bad = 0;
     if (vmc_open(&o, sd_corpus2, (uint32_t)(sd_corpus2_end - sd_corpus2)) || o.h->nmesh != v->h->nmesh) { printf("STRIPCMP: corpora differ\n"); return; }
     for (uint32_t i = 0; i < v->h->nmesh; i++) {
         uint32_t a, b; const uint32_t *p;
         ta_stub_reset(); vmc_kick(&o, i, VMC_PATH_VIF); dc_vu1_ta_close(); p = ta_stub_pool(&a); memcpy(other, p, 32 * a);
         ta_stub_reset(); vmc_kick(v, i, VMC_PATH_VIF); dc_vu1_ta_close(); p = ta_stub_pool(&b);
         nm += b;
-        if (a != b) { if (nc++ < 12) printf("STRIPCMP: mesh %lu entries %lu, kernels %lu\n", (unsigned long)i, (unsigned long)b, (unsigned long)a); continue; }
+        draw(other, a, zb[0]); draw(p, b, zb[1]);
+        uint32_t w = 0;
+        for (uint32_t j = 0; j < RW * RH; j++) { const float x = zb[0][j], y = zb[1][j], m = x > y ? x : y; px += m > 0; w += __builtin_fabsf(x - y) > m * (1.0f / 64.0f); }
+        bad += w;
+        if (w > 8) for (uint32_t j = 0, o = 0; j < RW * RH && o < 3; j++) if (zb[0][j] != zb[1][j] && __builtin_fabsf(zb[0][j] - zb[1][j]) > zb[0][j] / 64) { o++;
+            printf("STRIPCMP:  x %lu y %lu: kernels %08lx entries %08lx\n", (unsigned long)(j % RW), (unsigned long)(j / RW), (unsigned long)((uint32_t *)zb[0])[j], (unsigned long)((uint32_t *)zb[1])[j]); }
+        if (w > 8) printf("STRIPCMP: mesh %lu entries %lu, kernels %lu: %lu pixels\n", (unsigned long)i, (unsigned long)b, (unsigned long)a, (unsigned long)w);
+        if (a != b) { nc++; continue; }
         for (uint32_t j = 0; j < a; j++) {
             const uint32_t *x = p + 8 * j, *y = other + 8 * j; float d;
             eol += x[0] != y[0]; same++;
@@ -46,6 +78,7 @@ static void compare(vmc_t *v) {
     }
     printf("STRIPCMP: %lu entries, %lu compared, %lu meshes with another count; command words %lu, x y %d/1000 px (+ 1/1000 of it), 1/w %d * 2^-30, u v %d/1000000, colour / fog %lu\n",
            (unsigned long)nm, (unsigned long)same, (unsigned long)nc, (unsigned long)eol, (int)(mx * 1000.0f), (int)(mq * 0x1p30f), (int)(mu * 1e6f), (unsigned long)dc);
+    printf("STRIPCMP: pixels drawn %lu, differing %lu\n", (unsigned long)px, (unsigned long)bad);
     dc_strip_report();
 }
 #endif
