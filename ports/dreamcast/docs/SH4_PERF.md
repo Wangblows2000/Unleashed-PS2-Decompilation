@@ -542,6 +542,38 @@ build-cg/gamems.py over symbolize.py). Per lever (ms/frame of that window):
   (cold pages + page-ins), not single functions. ws-game2: 0xE48A0 / 0x509500 / 0x28A8B0 block-count cuts
   (docs/COMPATIBILITY.md).
 
+## Cache simulator (hw-icache 2026-12-22)
+Flycast charges nothing for cache misses, uncached reads or bus occupancy, so its milliseconds hide most of a console frame.
+The fork branch `hw-cachesim` (clone `~/src/flycast-cachesim`, `core/hw/sh4/cachesim.cpp`) runs short windows in the
+interpreter with the SH7750's cache tags, a bus occupancy model and the stalls charged to the emulated clock.
+Constants and sources: head of that file (SH7750 hardware manual section 4 caches, 13 SDRAM timing; MCR 0xC00A0E24;
+uncached access costs = Flycast's measured `sh4_cycles.cpp` tables). Not modelled: DMA / PVR bus contention, FPU and
+load-use latencies, disc and PVR waits beyond what Flycast has. Read the figures as counts and as a lower bound of time.
+
+Run (stock pads, any GDI + its ELF; about 1-3 minutes extra per window):
+
+    FLYCAST_DIR=<dir with flycast-headless + the fork's flycast_libretro.so> \
+    FLYCAST_CACHESIM='mark=bench:run_start@300;updates=20;trace=2' \
+    python3 tools/input/run_script.py tests/stage/dragon_road_a1.pad GDI --out OUT
+    python3 tools/prof/cachesim.py OUT/cachesim_0.txt ELF [--base OTHER.txt OTHER.elf] [--lines N]
+
+`mark=` text of a pad mark line `@` fields after it; several `mark=` give several windows (cachesim_0, _1, ...). `trace=N` also
+writes the instruction and data traces of the first N updates (.trc / .dtr). Deck: the core is in
+`~/Downloads/saturncast-linux-x64/flycast-cachesim`. Self test with hand-computed counts: `tests/cachesim/run.sh FLYCAST_DIR`.
+
+### Placement of the hot functions and .bss objects
+`src/gametext/text_order.txt` (generated) lists the resident functions of the frame loop and the .bss objects they touch in
+the order that gives the fewest simulated misses; `tests/mem/coldsplit.py --textorder` puts them in front of .text / .bss, each
+on a 32-byte line (~5 KiB of padding in total; `.sub0-9`'s empty 8 KiB alignment behind .text is dropped in exchange).
+`.bss` is 16 KiB aligned: check after the link that `.got` still ends below the same 16 KiB boundary as before, or the heap
+loses 16 KiB. Regenerate after a merge that changes many hot functions (names that vanished are harmless, but every size
+change shifts the functions behind it). Input: windows of the same release-flag ELF, one or more pads; ~8 minutes:
+
+    python3 tools/prof/order_text.py ELF OUT_DR/cachesim_0 OUT_TUT/cachesim_0 OUT_TUT/cachesim_1 --seconds 600 --seeds 3
+    python3 tools/prof/order_text.py ELF OUT_DR/cachesim_0 ... --check     # ELF's own layout against the order file
+
+@RESULTS@
+
 ## Physical-DC checks needed
 TMU1 sampling rate and ISR overhead; SCIF at SCBRR2 = 0 (profiler dumps); FPU double results under KOS FPSCR (DN=1,
 PR switching) for the soft-float fast path; all timings and ratios above (emulator); serial busy-wait cost.

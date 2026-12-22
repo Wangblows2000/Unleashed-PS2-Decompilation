@@ -1,0 +1,108 @@
+#!/usr/bin/env python3
+"""Placement order of the resident frame-loop functions and .bss objects for the SH-4's direct-mapped caches (8 KiB
+instruction, 16 KiB operand cache).
+
+usage: order_text.py ELF CACHESIM_PREFIX [PREFIX...] [-o src/gametext/text_order.txt] [--seconds N] [--seeds N] [--check]
+
+ELF + PREFIX.trc / PREFIX.dtr of windows of that ELF (Flycast fork branch hw-cachesim, FLYCAST_CACHESIM trace=N;
+docs/SH4_PERF.md "Cache simulator"), PREFIX e.g. build-cachesim/dr/cachesim_0. Every resident function the traces execute and every
+.bss object they touch is placed (tests/mem/coldsplit.py --textorder makes the linker script from the list): native
+functions, then the game objects between the gametext markers, and the .bss objects at the start of .bss. tools/prof/ilayout.cpp
+searches the order (simulated annealing on the simulated misses of all windows; .cold code, stacks, heap and PS2
+memory stay where they are and take part in the conflicts). --check: no search, costs of the ELF's layout and of the
+current order file. Regenerate after a merge that changes many hot functions.
+"""
+import argparse, collections, os, re, struct, subprocess, sys, tempfile
+import bisect
+COVER = (0.97, 0.97, 0.99)      # native, game, .bss
+HERE = os.path.dirname(os.path.abspath(__file__)); PORT = os.path.join(HERE, '../..')
+
+
+def sections(elf):
+    r = {}
+    for l in subprocess.run(['sh-elf-readelf', '-SW', elf], capture_output=True, text=True).stdout.splitlines():
+        p = l.replace('[ ', '[').split()
+        if len(p) > 6 and p[0][0] == '[' and p[1][0] == '.' and int(p[3], 16): r[p[1]] = (int(p[3], 16), int(p[3], 16) + int(p[5], 16))
+    return r
+
+
+def symbols(elf):
+    """address -> [(size, name, source stem of a local symbol or '')] of functions and objects"""
+    at, stem = {}, ''
+    for l in subprocess.run(['sh-elf-readelf', '-sW', elf], capture_output=True, text=True).stdout.splitlines():
+        p = l.split()
+        if len(p) < 8 or not p[0].endswith(':'): continue
+        if p[3] == 'FILE': stem = os.path.splitext(os.path.basename(p[7]))[0]; continue
+        if p[3] not in ('FUNC', 'OBJECT', 'NOTYPE') or p[6] in ('UND', 'ABS'): continue
+        n = p[7][1:] if p[7][0] == '_' else p[7]
+        z = int(p[2], 0)
+        if z or n in ('dc_gametext_begin', 'dc_gametext_end'): at.setdefault(int(p[1], 16), []).append((z, n, stem if p[4] == 'LOCAL' else ''))
+    return at
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('elf'); ap.add_argument('win', nargs='+'); ap.add_argument('-o', default=os.path.join(PORT, 'src/gametext/text_order.txt'))
+    ap.add_argument('--seconds', type=int, default=120); ap.add_argument('--seeds', type=int, default=3); ap.add_argument('--check', action='store_true')
+    ap.add_argument('--sample', type=int, default=3, help='search on every N-th slice of the traces (the result is checked on all of them)')
+    a = ap.parse_args()
+    at = symbols(a.elf); sec = sections(a.elf); lo, hi = sec['.text']; blo, bhi = sec['.bss']
+    gb = next(s for s, v in at.items() if any(n == 'dc_gametext_begin' for _, n, _ in v)); ge = next(s for s, v in at.items() if any(n == 'dc_gametext_end' for _, n, _ in v))
+    starts = sorted(s for s in at if lo <= s < hi or blo <= s < bhi)
+    count = collections.Counter()
+    for w in a.win:
+        d = open(w + '.trc', 'rb').read(); c = collections.Counter()
+        for s, n in struct.iter_unpack('<II', d[:len(d) & ~7]): c[s] += n // 2
+        if os.path.exists(w + '.dtr'):
+            d = open(w + '.dtr', 'rb').read()
+            for s, in struct.iter_unpack('<I', d[:len(d) & ~3]):
+                if blo <= s < bhi: c[s & ~3] += 1
+        count += c
+    ex = collections.Counter()
+    for s, n in count.items():
+        i = bisect.bisect_right(starts, s) - 1
+        if i >= 0 and s < starts[i] + max(z for z, _, _ in at[starts[i]]): ex[starts[i]] += n
+    units = []
+    for s in ex:
+        z, n, st = max(at[s], key=lambda t: (t[0], bool(re.match(r'func_|__wrap_', t[1])), t[1]))
+        g = 2 if s >= blo else 1 if gb <= s < ge else 0
+        name = {0: '', 1: '', 2: 'bss:'}[g] + (st + '.o:' if st and g != 1 else '') + n
+        if g != 2 or 32 <= z and n != 'text_page_data' and n[:3] != 'spr': units.append((s, z, name, g))      # small .bss variables stay packed with their object's others
+    units.sort(key=lambda u: (u[3], -ex[u[0]] / u[1]))
+    # every placed item costs ~16 bytes of alignment: only those behind COVER of their group's references
+    keep = []
+    for k in (0, 1, 2):
+        us = sorted((u for u in units if u[3] == k), key=lambda u: -ex[u[0]]); tot = sum(ex[u[0]] for u in us); c = 0
+        for u in us:
+            if c >= tot * COVER[k]: break
+            c += ex[u[0]]; keep.append(u)
+    keep = {u[0] for u in keep}
+    units = [u for u in units if u[0] in keep]
+    if a.check and os.path.exists(a.o):
+        rank = {l.strip(): i for i, l in enumerate(open(a.o)) if l.strip() and l[0] != '#'}
+        units.sort(key=lambda u: (u[3], rank.get(u[2], 1 << 30)))
+    r = []; x = lo + 0x100; g = 0                      # behind the startup object (0xE0 bytes)
+    for s, sz, n, k in units:
+        if k != g: x = blo + 0x5000 if k == 2 else ((x + 31) & ~31) + 0x20; g = k   # 0x20: the marker object dc_gametext_begin; 0x5000: coldsplit.py's page-aligned objects
+        x = (x + 31) & ~31; r.append('%x %x %x %s %d' % (s, sz, x, n, k)); x += sz
+    td = tempfile.mkdtemp(prefix='ilayout'); tool = os.path.join(td, 'ilayout'); uf = os.path.join(td, 'units'); open(uf, 'w').write('\n'.join(r) + '\n')
+    subprocess.run(['g++', '-O3', '-march=native', '-o', tool, os.path.join(HERE, 'ilayout.cpp')], check=True)
+    print('order_text: %d units; bytes: native %d, game %d, .bss %d' % ((len(units),) + tuple(sum(u[1] for u in units if u[3] == k) for k in (0, 1, 2))), flush=True)
+    tr = [w + e for w in a.win for e in ('.trc', '.dtr')]
+    if a.check: sys.exit(subprocess.run([tool, uf, '0', '1'] + tr, stdout=subprocess.DEVNULL).returncode)
+    env = dict(os.environ, ILAYOUT_SAMPLE=str(a.sample))
+    ps = [subprocess.Popen(['nice', '-n', '10', tool, uf, str(a.seconds), str(k + 1)] + tr, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=env) for k in range(a.seeds)]
+    best = None
+    for p in ps:
+        out, err = p.communicate(); sys.stderr.write(err); m = float(re.search(r'cost \S+ -> (\d+)', err.split('seed')[1]).group(1))
+        if best is None or m < best[0]: best = (m, out)
+    with open(a.o, 'w') as f:
+        f.write('# Written by tools/prof/order_text.py: hot resident functions and .bss objects in cache placement order (read by\n'
+                '# tests/mem/coldsplit.py --textorder). FILE.o:NAME = a static of that object. Regenerate: docs/SH4_PERF.md "Cache simulator".\n')
+        for l in best[1].splitlines(): f.write(l.split()[1] + '\n')
+    print('order_text: %s written; all windows, all slices:' % a.o, flush=True)
+    subprocess.run([sys.executable, os.path.abspath(__file__), a.elf] + a.win + ['-o', a.o, '--check'])
+
+
+if __name__ == '__main__':
+    main()
