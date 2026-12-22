@@ -326,3 +326,15 @@ Runs `/media/wobbles/MAINSTORAGE/dcport/runs/hwfix3-chip` (dist, vis_chip_tut) a
   62 63 64 67 76 78 80): the per-frame code set exceeds the frames left after the core pins.
 - Dragon Road play: cold 1-5 cmd, afs 0-6 cmd, stream 7-8 cmd per 5 s; projected HW 1.1-2.3 s per 5 s. The same
   cold pages (22 25 27 28 34 35 41 42 47 50 57 63 74 78 80) come back from the disc in every play window.
+
+### On the model: stage play (Flycast + FLYCAST_GDLAT, dev GDI, hw-disc gdl0..gdl2)
+| run | disc drive ms/s | cold cmd/s | afs cmd/s | stream cmd/s (seeks/s) | L2 code copies/s | disc page-ins/s |
+|---|---|---|---|---|---|---|
+| tutorial gdl0 (cc29e8dd) | 366 | 0.57 | 0.62 | 1.44 (0.76) | 164.8 | 0.45 |
+| tutorial gdl1 (order round 3) | 304 | 0.49 | 0.51 | 1.39 (0.63) | 13.4 | 0.55 |
+| Dragon Road gdl0 | 546 (incl. the first seconds' ANON re-reads) | 0.16 | 1.53 | 1.59 (1.11) | 3.1 | 0.19 |
+| Dragon Road gdl1 | 440 | 0.20 | 1.40 | 1.47 (0.85) | 2.3 | 0.17 |
+A disc code page-in costs ~170 ms on the model and blocks the faulting (game) thread. Left in play: first touches of
+pages outside the pinned cluster (~0.5/s in the tutorial), ADXF reads on handles opened at the load (DR 1.4/s, no new
+opens), the stage music stream (16-sector refills; every refill after another class's read is a seek), and in the first
+seconds of DR play ANON re-reads of dropped file pages (up to 1/s, max 519 ms each).
