@@ -5,6 +5,7 @@
 #include "dc_vmem.h"
 #include "../platform/dc_disc.h"
 #include "dc_lzp.h"
+#include "dc_vramrd.h"   /* VRAM -> RAM in cache-line bursts */
 #include "dc_pvrmem.h"   /* VRAM: L2 blocks from the top (DC_PVRMEM_TOP) */
 #include "../platform/dc_overlay.h"   /* window VA / L2 keys of overlay pages (play_hot) */
 #include <malloc.h>
@@ -75,9 +76,9 @@ static int cold_read(uint32_t pg, void *buf) {
  *    not regrow into the VRAM the textures need again the next frame (ws-page night 0x42, p5n42: 1225 grown / 1217
  *    released in one window, the slots at 0, 185 of 235 disc page-ins re-reads). The movie player takes any slot
  *    (dc_cold_l2_release, src/movie/dc_movie.c).
- * A page-in of a page held in L2 is a VRAM -> frame copy: no disc access. VRAM is accessed with fmov.d only (one
- * 64-bit bus access per 8 bytes in the 64-bit area; no store queues, so no interplay with TA submission), interrupts
- * masked per 256-byte block while FPSCR.SZ = 1. Slot bookkeeping is done with interrupts masked (page-ins come from
+ * A page-in of a page held in L2 is a VRAM -> frame copy: no disc access. VRAM is written with fmov.d only (one
+ * 64-bit bus access per 8 bytes in the 64-bit area; no store queues, so no interplay with TA submission) and read in
+ * cache-line bursts (dc_vramrd.h), interrupts masked per 256-byte block while FPSCR.SZ = 1. Slot bookkeeping is done with interrupts masked (page-ins come from
  * several threads, the release from the texture backend); a slot being copied is busy and is neither reused nor
  * freed. */
 #define L2_HEAD  22u                         /* pinned head pages: the gameplay tiers, menu loops and stage loads (i15: 21, the
@@ -190,9 +191,7 @@ static void play_pages(void) {
 
 /* Page copies VRAM <-> frame, 64 KiB, both 32-aligned, in 256-byte blocks with interrupts masked (FPSCR.SZ = 1 inside).
  * Per 32-byte line four 64-bit loads, then the four stores descending with pre-decrement (no pointer add between stores).
- * Frame -> VRAM (vram_put): VRAM is uncached, plain stores. VRAM -> P1 frame (l2_copy_sum, L2 hits): movca.l first
- * allocates the destination line in the operand cache without reading RAM (the four stores then overwrite all 32
- * bytes, the dummy longword included), so no RAM line fetch per line; frame_publish writes the frame back. */
+ * Frame -> VRAM (vram_put): VRAM is uncached, plain stores. VRAM -> P1 frame (l2_copy_sum, L2 hits): dc_vramrd.h. */
 _Static_assert(DC_VM_FRAME % 256 == 0, "L2 page copies: whole 256-byte blocks");
 static uint32_t l2_sum[L2_MAX];               /* checksum of each slot's page as written (verified on every read back) */
 static uint32_t l2_bad_r, pg_bad, *pg_sum, pg_nsum;   /* pg_sum: COLDSUM.BIN, expected sum per page */
@@ -212,32 +211,15 @@ static void l2_write(uint32_t s, uint32_t pg, const void *src) {
  * b = rotl(b, 3) ^ w[2i+1], a ^ b * 2654435761). The sum is taken per 256-byte block right after that block's copy:
  * movca.l has just allocated the block's 8 lines in the operand cache, so the hash reads the cache, not a second pass
  * over the 64 KiB frame in RAM after the copy (2,048 line fills per hit on hardware; the emulator models no cache).
- * VRAM accesses unchanged (64-bit, uncached P2, 256 bytes per IRQ-masked block). */
+ * VRAM read: 32-byte cache-line bursts through P1 (src/mem/dc_vramrd.h), 2,048 bus transactions per page, not the
+ * 8,192 single 64-bit reads through P2. */
 static uint32_t l2_copy_sum(void *dst, const void *src) {
     uint8_t *d = dst; const uint8_t *s = src;
     uint32_t a = 0, b = 0;
     for (uint32_t n = DC_VM_FRAME / 256; n; n--) {
         const uint32_t *w = (const uint32_t *)d;
-        uint32_t k = 256 / 32;
         int old = irq_disable();
-        __asm__ volatile(
-            "fschg\n"
-            "1:\n\t"
-            "fmov.d @%1+,dr0\n\t"
-            "fmov.d @%1+,dr2\n\t"
-            "fmov.d @%1+,dr4\n\t"
-            "fmov.d @%1+,dr6\n\t"
-            "movca.l r0,@%0\n\t"
-            "add #32,%0\n\t"
-            "fmov.d dr6,@-%0\n\t"
-            "fmov.d dr4,@-%0\n\t"
-            "fmov.d dr2,@-%0\n\t"
-            "fmov.d dr0,@-%0\n\t"
-            "dt %2\n\t"
-            "bf/s 1b\n\t"
-            "add #32,%0\n\t"
-            "fschg\n"
-            : "+r"(d), "+r"(s), "+r"(k) :: "r0", "fr0", "fr1", "fr2", "fr3", "fr4", "fr5", "fr6", "fr7", "memory", "t");
+        dc_vram_rd_lines(d, s, 256 / 32);
         irq_restore(old);
 #pragma GCC unroll 8
         for (uint32_t i = 0; i < 256 / 8; i++) { uint32_t x = w[2 * i], y = w[2 * i + 1]; a = (a << 1 | a >> 31) + x; b = (b << 3 | b >> 29) ^ y; }
