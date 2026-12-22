@@ -6,6 +6,10 @@
  * path on (the compact packets), its entries and call sequence compared too (reset per run, closed after it).  Lines:
  *   SDVIEW: mesh <i> v <n> | off <ns> C <ns> asm <ns> [MISMATCH ...]
  *   SDVIEW: done meshes M vertices V | ns/v off X C Y asm Z | mismatches asm-C A sd-off B
+ * -DSD_SPH (sdviewsph_*, a native corpus): a small drawn area and a wide depth fit; the C pass's run is the assembly
+ * pass without the sphere test (dc_vu1n_sph_out), so "asm-C" compares the batches it rejects with the same batches
+ * transformed ("sph regs / mem / pool / outside"; no-clip batches are not dropped after the transform: there the
+ * pool may only lose triangles outside the area).
  * tests/vu1/sd.mk sdview; run: OUT=<dir> WALL=600 TMO=650 tools/run_flycast.sh build-vu1/sh4/sdview_dr.elf 3000 'SDVIEW: done' */
 #include <kos.h>
 #include <arch/timer.h>
@@ -30,8 +34,53 @@ extern void (*dc_vu1n_ta_cap)(const uint32_t *tag, const uint32_t *iv, uint32_t 
 void dc_vu1_ta_close(void); uint32_t ta_stub_hash(uint32_t *nent); void ta_stub_reset(void);
 uint32_t ta_stub_pool_hash(void); const uint32_t *ta_stub_pool(uint32_t *nent);
 static uint32_t p0[8 * 16384] __attribute__((aligned(32))), p0n, ph[3];
+/* the pool's triangles (7 vertex words each, the strips resolved): equal for a corpus and its native packets
+ * (tests/vu1/vmc_nm1.py), whose batches, hence call sequence and VU1 registers, differ */
+static uint32_t trih[3] = { 2166136261u, 2166136261u, 2166136261u }, trin[3];
+static void tri_add(int md) {
+    uint32_t n, h = trih[md]; const uint32_t *p = ta_stub_pool(&n);
+    for (uint32_t i = 0, k = 0; i < n; i++, p += 8) {
+        if (++k >= 3) { trin[md]++; for (int j = -16; j < 8; j++) if (j & 7) h = (h ^ p[j]) * 16777619u; }
+        if (p[0] == 0xF0000000u) k = 0;
+    }
+    trih[md] = h;
+}
 #endif
 
+#ifdef SD_SPH
+extern int dc_vu1n_sph_no; extern float ta_stub_win[6];
+static uint32_t p1[8 * 16384] __attribute__((aligned(32))), p1n, sph_bad[5], sph_lost, sph_rh[3];
+/* the next triangle of a pool from entry *i (k: vertices of the open strip): its last entry, or NULL */
+static const uint32_t *tri_next(const uint32_t *p, uint32_t n, uint32_t *i, uint32_t *k) {
+    while (*i < n) {
+        const uint32_t *e = p + 8 * (*i)++;
+        const uint32_t c = ++*k;
+        if (e[0] == 0xF0000000u) *k = 0;
+        if (c >= 3) return e;
+    }
+    return NULL;
+}
+static int tri_eq(const uint32_t *a, const uint32_t *b) { for (int j = -16; j < 8; j++) if ((j & 7) && a[j] != b[j]) return 0; return 1; }
+static int tri_outside(const uint32_t *t) {
+    const float w = ta_stub_win[1] - (2048.0f - 320.0f), h = ta_stub_win[3] - (2048.0f - 224.0f);
+    int a = 15;
+    for (int j = -16; j <= 0; j += 8) {
+        const float x = ((const float *)(t + j))[1], y = ((const float *)(t + j))[2] * (448.0f / 480.0f);
+        a &= (x <= 0.0f) | (x >= w) << 1 | (y <= 0.0f) << 2 | (y >= h) << 3;
+    }
+    return a != 0;
+}
+/* p1 (without the test) -> the pool now (with it): only triangles outside the area gone; 0 = yes */
+static int sph_pool(void) {
+    uint32_t n, i = 0, k = 0, i1 = 0, k1 = 0; const uint32_t *p = ta_stub_pool(&n), *a = tri_next(p, n, &i, &k), *b;
+    while ((b = tri_next(p1, p1n, &i1, &k1))) {
+        if (a && tri_eq(a, b)) { a = tri_next(p, n, &i, &k); continue; }
+        if (!tri_outside(b)) return 1;
+        sph_lost++;
+    }
+    return a != NULL;
+}
+#endif
 #ifdef SD_TA
 /* TA output stage alone ("SDVIEW: tabench"): every compact packet dc_vu1n_ta_iv gets in the assembly path's run (tag,
  * the last vertex's GIF words, the records: dc_vu1_native.c -DDC_VU1N_TA_CAP) is recorded and replayed REPS times through
@@ -100,14 +149,21 @@ int main(int argc, char **argv) {
     printf("SDVIEW: start corpus %u meshes, REPS %d\n", (unsigned)v.h->nmesh, REPS);
 #endif
     dc_vu1_init(); memset(dc_vu1.mem, 0, sizeof dc_vu1.mem);
-    uint64_t tot[3] = { 0, 0, 0 }; uint32_t nv = 0, bad_ac = 0, bad_so = 0, oh = 2166136261u;
+#ifdef SD_SPH
+    { const float w[6] = { 2048.0f - 322.0f, 2048.0f - 60.0f, 2048.0f - 226.0f, 2048.0f - 20.0f, 1e-30f, 1e30f }; memcpy(ta_stub_win, w, sizeof w); }
+#endif
+    uint64_t tot[3] = { 0, 0, 0 }; uint32_t nv = 0, bad_ac = 0, bad_so = 0, bad_rg = 0, oh = 2166136261u;
     for (uint32_t i = 0; i < v.h->nmesh; i++) {
         dc_vu1_sync();
         memcpy(&snap, &dc_vu1, sizeof snap);
         uint32_t gh[3], rh[3], mh[3], th[3] = { 0, 0, 0 }; uint64_t best[3];
         dc_vu1_t after[1];
         for (int md = 0; md < 3; md++) {           /* 0 off, 1 C, 2 asm */
+#ifdef SD_SPH
+            dc_sd_off = md == 0; dc_sd_use_c = 0; dc_vu1n_sph_no = md != 2;
+#else
             dc_sd_off = md == 0; dc_sd_use_c = md == 1;
+#endif
             best[md] = ~0ull;
             for (int r = 0; r < REPS; r++) {
                 dc_vu1_sync();
@@ -126,8 +182,12 @@ int main(int argc, char **argv) {
             }
             gh[md] = g_h;
 #ifdef SD_TA
-            th[md] = ta_stub_hash(NULL); ph[md] = ta_stub_pool_hash();
+            th[md] = ta_stub_hash(NULL); ph[md] = ta_stub_pool_hash(); tri_add(md);
             if (md == 0) { uint32_t ne; const uint32_t *pp = ta_stub_pool(&ne); p0n = ne; memcpy(p0, pp, 32 * ne); }
+#ifdef SD_SPH
+            if (md == 1) { uint32_t ne; const uint32_t *pp = ta_stub_pool(&ne); p1n = ne; memcpy(p1, pp, 32 * ne); }
+            if (md == 2) { sph_bad[2] += ph[1] != ph[2]; if (sph_pool()) { sph_bad[3]++; printf("SDVIEW: MISMATCH sph pool mesh %u\n", (unsigned)i); } }
+#else
             if (md == 2 && th[0] != th[2]) {
                 uint32_t ne; const uint32_t *pp = ta_stub_pool(&ne);
                 printf("SDVIEW:  ta pool %d entries %lu/%lu\n", ph[0] != ph[2], (unsigned long)p0n, (unsigned long)ne);
@@ -142,7 +202,15 @@ int main(int argc, char **argv) {
                     }
             }
 #endif
+#endif
             dc_vu1_sync();
+#ifdef SD_SPH
+            {   /* the registers without what a no-clip batch's tail reads past its last vertex (stale input: nc_tail) */
+                static dc_vu1_t z; memcpy(&z, &dc_vu1, offsetof(dc_vu1_t, mem));
+                memset(z.vf[20], 0, 48); memset(z.vf[25], 0, 16); memset(z.acc, 0, 16); z.q = 0;
+                sph_rh[md] = fnv(2166136261u, &z, offsetof(dc_vu1_t, mem));
+            }
+#endif
             rh[md] = fnv(2166136261u, &dc_vu1, offsetof(dc_vu1_t, mem));
             mh[md] = fnv(2166136261u, dc_vu1.mem, sizeof dc_vu1.mem);
             dc_vu1_sync(); if (md == 0) memcpy(after, &dc_vu1, sizeof dc_vu1);
@@ -156,7 +224,10 @@ int main(int argc, char **argv) {
 #else
                   so = gh[0] != gh[2] || rh[0] != rh[2] || th[0] != th[2];
 #endif
-        bad_ac += ac; bad_so += so;
+#ifdef SD_SPH
+        sph_bad[0] += rh[1] != rh[2]; sph_bad[4] += sph_rh[1] != sph_rh[2]; sph_bad[1] += mh[1] != mh[2];
+#endif
+        bad_ac += ac; bad_so += so; bad_rg += rh[0] != rh[2];
         oh = fnv(oh, &gh[2], 4); oh = fnv(oh, &rh[2], 4); oh = fnv(oh, &mh[2], 4); oh = fnv(oh, &th[2], 4);
         nv += v.m[i].nvert;
         for (int md = 0; md < 3; md++) tot[md] += best[md];
@@ -164,7 +235,7 @@ int main(int argc, char **argv) {
                (unsigned long)best[1], (unsigned long)best[2], ac ? " MISMATCH asm-C" : "", so ? " MISMATCH sd-off" : "");
         if (so) printf("SDVIEW:  sd-off gif %d regs %d ta %d\n", gh[0] != gh[2], rh[0] != rh[2], th[0] != th[2]);
     }
-#ifdef SD_TA
+#if defined(SD_TA) && !defined(SD_SPH)
     if (&dc_vu1n_ta_cap) {
         dc_sd_off = 0; dc_sd_use_c = 0;
         for (uint32_t i = 0; i < v.h->nmesh; i++) {
@@ -211,10 +282,18 @@ int main(int argc, char **argv) {
     { extern uint32_t dc_nc_skipchk[4] __attribute__((weak));   /* sd.mk sdviewchk: the cull's skip state vs the kernels' */
       if (&dc_nc_skipchk) printf("SDVIEW: skip check %lu batches compared, %lu differing (%lu words)\n", (unsigned long)dc_nc_skipchk[0],
                                  (unsigned long)dc_nc_skipchk[1], (unsigned long)dc_nc_skipchk[2]); }
+#ifdef SD_TA
+    printf("SDVIEW: triangles off %lu %08lx C %lu %08lx asm %lu %08lx\n", (unsigned long)trin[0], (unsigned long)trih[0], (unsigned long)trin[1],
+           (unsigned long)trih[1], (unsigned long)trin[2], (unsigned long)trih[2]);
+#endif
+#ifdef SD_SPH
+    printf("SDVIEW: sph meshes differing: regs %lu (%lu but for the reads past the last vertex), VU memory %lu, TA entries %lu; a visible triangle lost or changed %lu; outside triangles not sent %lu\n",
+           (unsigned long)sph_bad[0], (unsigned long)sph_bad[4], (unsigned long)sph_bad[1], (unsigned long)sph_bad[2], (unsigned long)sph_bad[3], (unsigned long)sph_lost);
+#endif
     printf("SDVIEW: output hash %08lx (assembly path: GIF, registers, VU memory, TA; equal across builds = same output)\n",
            (unsigned long)oh);
-    printf("SDVIEW: done meshes %u vertices %lu | ns/v off %lu C %lu asm %lu | mismatches asm-C %lu sd-off %lu\n",
+    printf("SDVIEW: done meshes %u vertices %lu | ns/v off %lu C %lu asm %lu | mismatches asm-C %lu sd-off %lu (registers %lu)\n",
            (unsigned)v.h->nmesh, (unsigned long)nv, (unsigned long)(tot[0] / nv), (unsigned long)(tot[1] / nv),
-           (unsigned long)(tot[2] / nv), (unsigned long)bad_ac, (unsigned long)bad_so);
+           (unsigned long)(tot[2] / nv), (unsigned long)bad_ac, (unsigned long)bad_so, (unsigned long)bad_rg);
     return 0;
 }

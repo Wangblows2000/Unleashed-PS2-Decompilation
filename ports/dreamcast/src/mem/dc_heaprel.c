@@ -184,10 +184,8 @@ static uint32_t do_free(uint32_t p, uint32_t h, uint32_t doff, uint32_t (*real)(
  * of the merged free block's payload that no stale entry touches go back. Headers stay: the block's own (below the
  * payload) and the next block's (at its end) are outside the whole pages. */
 extern void dc_csdmemo_freed(uint32_t lo, uint32_t hi) __attribute__((weak));
-extern void dc_nnmesh_freed(uint32_t lo, uint32_t hi) __attribute__((weak));   /* src/platform/dc_nnmesh.h hook D */
 static uint32_t free_block(uint32_t p, uint32_t h, uint32_t doff, uint32_t (*real)(uint32_t)) {
     uint32_t m = 0, sz = 0, r;
-    if (dc_nnmesh_freed && p >= h) dc_nnmesh_freed(p - h, p - h + (RD(p - h + 0x10) >> 1));   /* mesh packets in the block */
     if (dc_csdmemo_freed && p >= h) dc_csdmemo_freed(p - h, p - h + (RD(p - h + 0x10) >> 1));   /* CSD lookups (src/mem/dc_csdmemo.c); the free reads this header too */
     if (!dc_heaprel_on || p < A_LO + h || p >= A_HI) return do_free(p, h, doff, real, 0, 0);
     uint32_t n = p - h;
@@ -218,7 +216,6 @@ uint32_t __wrap_func_000D57A0(uint32_t p) { return free_block(p, 0x40u, 0x3Cu, _
 uint32_t __wrap_func_000D56E0(uint32_t p) { return free_block(p, 0x20u, 0x1Cu, __real_func_000D56E0); }
 uint32_t __wrap_func_000D5680(uint32_t p) {
     uint32_t d = DESC + 10 * 0x30u;
-    if (dc_nnmesh_freed) dc_nnmesh_freed(p, p + 0x40u);
     if (dc_csdmemo_freed) dc_csdmemo_freed(p, p + 0x40u);   /* a TEMP_SMALL pool item (0x40 bytes) */
     int cur = p >= RD(d + 0x18) && p < RD(d + 0x1C);   /* also an item of the current pool: ambiguous, stays pinned */
     for (int i = 0; i < nsp && !cur; i++) {

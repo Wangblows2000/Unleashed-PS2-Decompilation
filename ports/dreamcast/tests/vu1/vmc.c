@@ -1,10 +1,10 @@
 /* Real-mesh corpus loader (vmc.h).  TEST ONLY: never linked into the game. */
 #include <string.h>
 #include "vmc.h"
-#ifdef VMC_NNMESH
+#include "dc_vu1.h"
+#ifdef VMC_VIF1RUN
 #include "dc_nnmesh.h"
 #endif
-#include "dc_vu1.h"
 
 int vmc_open(vmc_t *v, const void *blob, uint32_t size) {
     const vmc_hdr_t *h = (const vmc_hdr_t *)blob;
@@ -29,19 +29,10 @@ int vmc_feed_vif(const uint32_t *w, uint32_t n) {
 #define cl vmc_vifcyc[0]
 #define wl vmc_vifcyc[1]                     /* the snooped STCYCL (every STCYCL goes through vif1_run or the code below) */
 #endif
-#ifdef VMC_NNMESH     /* the walker's hook A (dc_nnmesh.h): a registered packet through dc_nnmesh_run */
-    const dc_nnmesh_t *nm = 0;
-    if (!vmc_vu_hook) { dc_nnmesh_register(w, n); nm = dc_nnmesh_lookup(w, n); }
-#endif
     while (n) {
 #ifdef VMC_VIF1RUN
         if (!vmc_vu_hook) {
-#ifdef VMC_NNMESH
-            const uint32_t k = nm ? dc_nnmesh_run(nm, w, n, vifcnt, &ub, &mb, &cl, &wl) : dc_vu1_vif1_run(w, n, vifcnt, &ub, &mb, &cl, &wl);
-            nm = 0;
-#else
-            const uint32_t k = dc_vu1_vif1_run(w, n, vifcnt, &ub, &mb, &cl, &wl);
-#endif
+            const uint32_t k = (dc_nnmesh_is(w, n) ? dc_nnmesh_run : dc_vu1_vif1_run)(w, n, vifcnt, &ub, &mb, &cl, &wl);
             w += k; n -= k;
             if (!n) break;
         }

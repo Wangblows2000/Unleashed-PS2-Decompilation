@@ -75,7 +75,7 @@ sdtest_ta: $(B)/sdcmp_off_ta $(B)/sdcmp_on_ta
 	  echo "sdtest_ta $$n: SD == per-code path with the direct TA path (full and small drawn area, off-target meshes$$r)"; \
 	done; rm -f $(B)/sd/*.toff $(B)/sd/*.ton
 .PHONY: sdtest sdtest_ta
-# NN mesh registry / packet runner (src/platform/dc_nnmesh.c, docs/VU1.md): the registered-packet path == the VIF1 loop
+# native mesh packets (assets/tools/sno/afs_plugin.py, dc_vu1.c dc_nnmesh_run, docs/VU1.md) == the VIF1 packets
 nntest: sdtest
 	sh tests/vu1/nntest.sh
 .PHONY: nntest
@@ -135,6 +135,13 @@ $(SV)/ta_stub.o: tests/vu1/ta_stub.c $(VU1_SRC)/dc_vu1_ta.h
 	@mkdir -p $(SV)
 	kos-cc $(SVCFL) -DTA_STUB_POOL=16384 -DTA_STUB_CH=128 -c $< -o $@
 $(B)/sh4/sdviewta_%.elf: $(SV)/sdview_ta.o $(SV)/ta_stub.o $(SV)/vmc.o $(SV)/dc_vu1.o $(SV)/native.o $(SV)/native2.o $(SV)/native_sh4.o $(SV)/sd.o $(SV)/sd_sh4.o $(SV)/c_%.o $(SVGEN)
+	kos-cc -o $@ $^ -lm
+# the sphere test against the drawn area (dc_vu1n_sph_out): batches it rejects against the same ones transformed; a corpus
+# of native packets (tests/vu1/vmc_nm1.py): make -f tests/vu1/sd.mk build-vu1/sh4/sdviewsph_dr_n1.elf
+$(SV)/sdview_sph.o: tests/vu1/sdview.c $(SDDEP) tests/vu1/vmc.h
+	@mkdir -p $(SV)
+	kos-cc $(SVCFL) -DSD_TA -DSD_SPH -c $< -o $@
+$(B)/sh4/sdviewsph_%.elf: $(SV)/sdview_sph.o $(SV)/ta_stub.o $(SV)/vmc.o $(SV)/dc_vu1.o $(SV)/native.o $(SV)/native2.o $(SV)/native_sh4.o $(SV)/sd.o $(SV)/sd_sh4.o $(SV)/c_%.o $(SVGEN)
 	kos-cc -o $@ $^ -lm
 sdview: $(B)/sh4/sdview_dr.elf $(B)/sh4/sdview_corpus.elf $(B)/sh4/sdview_corpus_nc.elf $(B)/sh4/sdview_corpus_turn.elf \
         $(B)/sh4/sdviewta_dr.elf $(B)/sh4/sdviewta_corpus_nc.elf

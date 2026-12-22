@@ -24,7 +24,6 @@ void dc_ps2k_dmac_complete(int channel);
 #include "dc_vu1.h"
 #include "dc_vumem.h"
 #include "dc_nnmesh.h"
-#pragma weak dc_nnmesh_run          /* with dc_nnmesh_lookup (weak): builds without the registry link */
 
 /* EE register page 0x10000000..0x1000FFFF. Only the 256-byte blocks that hold registers are backed (EE register map:
  * timers 0x0000/0x0800/0x1000/0x1800, IPU 0x2000, GIF 0x3000, VIF0 0x3800-0x39FF, VIF1 0x3C00-0x3DFF, FIFOs
@@ -98,7 +97,7 @@ void dc_ps2hw_report(void) {
     { extern volatile uint32_t dc_hwtrap_count; printf("HW: trapped pointer accesses %u\n", (unsigned)dc_hwtrap_count); }
     dc_gs_pvr_report();
     dc_vu1_report();
-    if (dc_nnmesh_report) dc_nnmesh_report();   /* "nnmesh:" registry counters (weak: with the registry linked) */
+    if (dc_nnmesh_report) dc_nnmesh_report();   /* "nnmesh:" native mesh packet counters */
 }
 /* First kicks, then at most every DC_PS2HW_REPORT_MS: a report is ~600 bytes of polled serial output (tens of ms on
  * a 115200-baud console), so a per-N-kicks report scaled its cost with the frame rate (docs/DMA.md). The clock is read
@@ -204,7 +203,7 @@ static void vif_stream(int unit, const uint32_t *w, uint32_t nwords, int ran) {
         if (unit == 1 && !ran) {                           /* complete VIF1 codes in one call (dc_vu1.c); the code it
                                                             * stops at (DIRECT*, split payload, unhandled) goes below */
             if (!vu1_ready) { dc_vu1_init(); vu1_ready = 1; }
-            uint32_t k = dc_vu1_vif1_run(w, nwords, st.vif, &st.vif_bytes_unpack, &st.mpg_bytes, &s->cl, &s->wl);
+            uint32_t k = (dc_nnmesh_is(w, nwords) ? dc_nnmesh_run : dc_vu1_vif1_run)(w, nwords, st.vif, &st.vif_bytes_unpack, &st.mpg_bytes, &s->cl, &s->wl);
             w += k; nwords -= k;
             if (!nwords) break;
         }
@@ -247,11 +246,9 @@ static inline const void *dma_ptr_v(uint32_t addr) {
 static inline __attribute__((always_inline)) void vif1_packet(const uint32_t *w, uint32_t nwords) {
     vif_state_t *s = &vifs[1];
     if (__builtin_expect(!(s->direct | s->need) && vu1_ready, 1)) {
-        /* dc_nnmesh.h hook A: a registered mesh packet runs from its batch table (the same arguments and result;
-         * no registry linked or no entry: the code run as before) */
-        const dc_nnmesh_t *const nm = dc_nnmesh_lookup ? dc_nnmesh_lookup(w, nwords) : 0;
-        const uint32_t k = nm ? dc_nnmesh_run(nm, w, nwords, st.vif, &st.vif_bytes_unpack, &st.mpg_bytes, &s->cl, &s->wl)
-                              : dc_vu1_vif1_run(w, nwords, st.vif, &st.vif_bytes_unpack, &st.mpg_bytes, &s->cl, &s->wl);
+        /* a native mesh packet (dc_nnmesh.h) runs from its batch table: the same arguments and result as the codes */
+        const uint32_t k = dc_nnmesh_is(w, nwords) ? dc_nnmesh_run(w, nwords, st.vif, &st.vif_bytes_unpack, &st.mpg_bytes, &s->cl, &s->wl)
+                                                   : dc_vu1_vif1_run(w, nwords, st.vif, &st.vif_bytes_unpack, &st.mpg_bytes, &s->cl, &s->wl);
         if (k < nwords) vif_stream(1, w + k, nwords - k, 1);
         return;
     }
