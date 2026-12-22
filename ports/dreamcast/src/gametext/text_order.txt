@@ -4,7 +4,7 @@
 dc_gamefast.o:sap_mindn_1 @100
 dc_vu1_native.o:lib_redo @200
 +dc_sceDmaReset
-gs_pvr.o:upl_release @320
+gs_pvr_upl_run @320
 +dc_ps2_dcache_wbinv
 dc_csdmemo.o:pk_scene @a60
 +aica_ast_hdr
@@ -253,7 +253,15 @@ dc_vu1_native.o:ta_fan @17780
 +__wrap_func_00518850
 dc_drawsub.o:ds_trans @17cc0
 +fb_console.o:fb_shutdown
-gs_pvr.o:xfer_feed @17f40
+gs_pvr.o:run_diff @17f40
+gs_pvr.o:upl_sleep
+gs_pvr.o:tgt_overlaps_range
+gs_pvr.o:xfer_start
+gs_pvr.o:xfer_begin
+gs_pvr.o:upl_ghosts
+gs_pvr.o:us_overlap_k.constprop.0
+gs_pvr.o:rs_move
+gs_pvr.o:upl_release
 +fb_console.o:fb_detected
 dc_sd.o:sd_nc @19520
 +dc_mips_cache_line
@@ -355,7 +363,7 @@ gs_pvr.o:view_get @2e260
 dc_vmem.o:prot_admit @2eb20
 +syscall_gdrom_check_drive
 __wrap_func_0039BAD0 @2ed20
-gs_pvr.o:xfer_start @2f940
+gs_pvr.o:run_learn @2f940
 +aica_chan_pos
 ps2_syscall @2ff00
 +lock_bfont
@@ -452,7 +460,7 @@ dc_ps2k_sys @3dea0
 +nanf
 dc_gamefast.o:gf_csd_push @3e780
 +IMP_libsd_17
-gs_pvr.o:xfer_begin @3e880
+gs_pvr.o:rs_free @3e880
 +vmu.o:vmu_block_write_callback
 dc_vu1n_ta_iv @3ece0
 __wrap_func_001F7B00 @3ed80
@@ -602,7 +610,10 @@ bss:dc_vu1_stats @d500
 bss:gs_pvr.o:vh @d560
 bss:dc_vu1.o:sd_fn @d660
 bss:gs_pvr.o:cdp @de60
-bss:gs_pvr.o:rcx @df00
+bss:gs_pvr.o:sh @df00
+bss:gs_pvr.o:uset
+bss:gs_pvr.o:uhv
+bss:gs_pvr.o:uz
 bss:gs_pvr.o:us @e800
 bss:dc_ps2k_thread.o:lz @ec00
 bss:dc_zram.o:ht @ec40
@@ -650,6 +661,8 @@ bss:dc_rna.o:obj @40360
 bss:dc_sd.o:nbuf @40760
 bss:wide_ind.o:dc_wmemo @42260
 bss:gs_pvr.o:upl @42a60
+bss:gs_pvr.o:rs
+bss:gs_pvr.o:rcx
 bss:gs_pvr.o:uo @4ba60
 bss:dc_vu1_native.o:bk_h @4be60
 bss:dc_ps2k_sys.o:buffer.8 @4be80

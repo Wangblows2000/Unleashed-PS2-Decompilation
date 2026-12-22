@@ -39,7 +39,7 @@ void dc_gs_gif_stream(const uint64_t *p, uint32_t qwc) {
     for (uint32_t k = 0; k < 4 * qwc; k++) GH = (GH ^ w[k]) * 16777619u;
 }
 void dc_gs_pvr_report(void) {}
-uint32_t gs_pvr_upl_run(uint32_t at, const uint32_t *q, uint32_t *qw) { (void)at; (void)q; (void)qw; return 0; }   /* no upload packets: tag by tag */
+uint32_t gs_pvr_upl_run(const uint32_t *q, uint32_t *qw) { (void)q; (void)qw; return 0; }   /* no upload packets: tag by tag */
 void dc_gs_pvr_priv_write(uint32_t a, const uint64_t *g) { (void)a; (void)g; }
 void dc_ps2k_dmac_complete(int ch) { (void)ch; }
 uint32_t dc_vblank_count(void) { return 0; }
