@@ -432,10 +432,103 @@ int ta_open(pvr_ptr_t rtt, uint32_t rw, uint32_t rh, uint32_t stride) {
     ta_is_open = 1;
     return 1;
 }
+/* ---------------- 2D depth ties ----------------
+ * The GS compares integer Z exactly: 2D layers drawn at one Z with ZTST GEQUAL and Z write (CSD boxes, text, icons, HUD)
+ * always pass against their own earlier pieces. The CLX2 computes the depth of a pixel from a plane set up per triangle
+ * with truncated arithmetic on absolute screen coordinates, so a polygon whose vertices all hold one 1/w is stored a few
+ * units (2^-20 .. 2^-17 relative) off it, by an amount that differs from triangle to triangle: a later layer of equal (or
+ * minimally larger) depth fails GEQUAL in whole triangles of the layer below. Console, Chip talk box: the text, the name
+ * tab and the A icon missing in one triangle of the box's middle quad. Flycast interpolates such a depth exactly.
+ * Before an OP or TR list goes to the TA, a run (one header and its strips) with test GEQUAL (GREATER) whose strips all have
+ * one constant depth at or above (strictly above) everything written before them in the scene gets the test ALWAYS: nothing
+ * stored can fail it, so the picture is the GS one, without a tie left to the hardware. Written so far: the background
+ * plane (0) and the Z-writing strips in the PVR's order OP, PT, TR (punch-through always writes depth). A list sent
+ * before an earlier one is complete (a streamed PT / TR list) stays as it is.
+ * Depths are compared as integers: the order of non-negative floats (a NaN counts as the largest: nothing passes it).
+ * A strip of varying depth (3D: z = Q, not taken from the GS Z) counts TZ_ULP float steps lower: near-plane vertices round
+ * to a step above the 2D depth of the same GS Z (seen: 0x40D55556 / 0x40D55555), at a vertex or edge only.
+ * Cost: every TR entry is read (about 35 cycles each, estimate); an OP / PT list over TZ_SMALL entries (3D) only while
+ * depth-writing 2D strips were seen in the last TZ_HOLD scenes, else its depth counts as unknown and nothing changes (the
+ * first frame of a box over a 3D scene is left to the hardware). */
+#ifndef TZ_SMALL
+#define TZ_SMALL 256u
+#endif
+#define TZ_HOLD 64
+#define TZ_ULP 4
+static int32_t tz_max;                      /* largest depth (float bits) written so far in the open scene */
+static uint8_t tz_hold;                     /* scenes left in which large OP / PT lists are read */
+static uint8_t tz_done, tz_w[TA_NLISTS];    /* lists completely sent (bits); Z write of a streamed list's current run */
+#ifndef DC_NOSTATS
+static uint32_t tz_fix, tz_left, tz_scn;
+#endif
+static inline void tz_run(uint32_t *h, int q, uint32_t ties) {   /* end of a run: h its header (NULL: sent before), q qualifies */
+    if (h && q > 0) h[1] |= 7u << 29;
+#ifndef DC_NOSTATS
+    if (q > 0) tz_fix++; else tz_left += ties;
+#else
+    (void)ties;
+#endif
+}
+static void tz_pass(int l, const ta_seg_t *seg, int nseg, int keep_open) {
+    const int track = l == TA_PT || (tz_done & ((1u << l) - 1)) != (1u << l) - 1;   /* depth only, no change */
+    if (l != TA_TR && !tz_hold) {
+        uint32_t n = 0;
+        for (int i = 0; i < nseg; i++) if (seg[i].e[l] > seg[i].s[l]) n += seg[i].e[l] - seg[i].s[l];
+        if (n > TZ_SMALL) tz_max = INT32_MAX;       /* unknown for the rest of the scene */
+    }
+    if (tz_max == INT32_MAX && l != TA_TR) { if (!keep_open) tz_done |= 1u << l; return; }
+    uint32_t *h = NULL, ties = 0;
+    int q = 0, first = 1;                   /* q: 1 the run qualifies so far, 0 no; first: next vertex starts a strip */
+    int32_t gt = 0, w = l == TA_PT || tz_w[l], z0 = 0, zm = 0, dz = 0, max = tz_max;
+    for (int i = 0; i < nseg; i++) {
+        uint32_t s = seg[i].s[l], e = seg[i].e[l];
+        while (s < e) {
+            uint32_t *p = ta_entry(l, s), n = TA_CHUNK - (s & (TA_CHUNK - 1));
+            if (n > e - s) n = e - s;
+            s += n;
+            for (; n; n--, p += 8) {
+                __builtin_prefetch(p + 16);
+                const uint32_t c = p[0];
+                if (c >> 29 == 7) {
+                    const int32_t z = (int32_t)p[3];
+                    if (first) { z0 = zm = z; dz = 0; first = 0; }
+                    else { dz |= z ^ z0; if (z > zm) zm = z; }
+                    if (c & (1u << 28)) {   /* end of strip */
+                        if (q && (dz || z0 < max || (gt && z0 - TZ_ULP <= max))) q = 0;
+                        if (h && !dz && z0 == max) ties++;
+                        if (dz) zm -= TZ_ULP;
+                        else if (w && h && l == TA_TR) tz_hold = TZ_HOLD;
+                        if (w && zm > max) max = zm;
+                        first = 1;
+                    }
+                } else if (c >> 29 == 4) {
+                    tz_run(h, q, ties);
+                    const uint32_t f = p[1] >> 29;
+                    h = !track && (f == PVR_DEPTHCMP_GEQUAL || f == PVR_DEPTHCMP_GREATER) ? p : NULL;
+                    q = h != NULL; gt = f == PVR_DEPTHCMP_GREATER; ties = 0;
+                    w = l == TA_PT || !((p[1] >> 26) & 1);
+                }
+            }
+        }
+    }
+    tz_run(h, keep_open ? 0 : q, ties);     /* (the last run of a streamed part may go on in the next part) */
+    if (!first && w && zm > max) max = zm;
+    tz_max = max; tz_w[l] = (uint8_t)w;
+    if (!keep_open) tz_done |= 1u << l;
+}
+static void tz_scene_end(void) {
+    if (tz_hold) tz_hold--;
+    tz_max = 0; tz_done = 0; memset(tz_w, 0, sizeof tz_w);
+#ifndef DC_NOSTATS
+    if (!(++tz_scn & 1023)) { printf("PVR-NOTE: depth ties: %lu runs sent with ALWAYS, %lu strips left to the PVR (1024 scenes)\n", (unsigned long)tz_fix, (unsigned long)tz_left); tz_fix = tz_left = 0; }
+#endif
+}
+
 uint32_t ta_send_list(int l, const ta_seg_t *seg, int nseg, int keep_open) {
     uint64_t t0 = DC_STAT_NS();
     uint32_t b0 = ta_cur.bytes;
     ta_cur.lbytes[l] -= b0;
+    tz_pass(l, seg, nseg, keep_open);       /* before any byte of the list goes, and before the store queues are locked */
     pvr_list_begin(list_id[l]);             /* same list still open: continues it (store queues locked again) */
     uint32_t rs = 0, re = 0; int open = 0;
     for (int i = 0; i < nseg; i++) {
@@ -467,6 +560,7 @@ void ta_close(void) {
     uint64_t t2 = DC_STAT_NS();
     ta_cur.wait_ns += open_t1 - open_t0; ta_cur.submit_ns += t2 - open_t1; ta_cur.scene_ns += t2 - open_t0; ta_cur.scenes++;
     if (ta_cur.bytes - open_b0 > ta_cur.scene_peak) ta_cur.scene_peak = ta_cur.bytes - open_b0;
+    tz_scene_end();
 }
 void ta_scene(pvr_ptr_t rtt, uint32_t rw, uint32_t rh, uint32_t stride, const ta_seg_t *seg, int nseg) {
     if (!ta_open(rtt, rw, rh, stride)) return;   /* not kicked (guard line printed) */
