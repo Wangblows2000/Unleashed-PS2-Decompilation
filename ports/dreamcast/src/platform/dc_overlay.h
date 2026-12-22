@@ -25,18 +25,17 @@
 typedef struct { uint32_t ps2, sh4; } dc_ovl_fn;            /* sorted by ps2 */
 typedef struct { uint32_t at, val; } dc_ovl_own;            /* word in the overlay's PS2 data: val at attach (0 = none) */
 typedef struct { uint32_t at, val, ps2; } dc_ovl_main;      /* word in main data: val at attach, ps2 back at detach */
-/* 'DCO2' image file header (sector 0). Sectors 1..: code (page k = bytes [2048 + 64 KiB k, ...), linked at va), then
- * the tables at 2048-aligned offsets. sum[k] = sum32 of page k's code words (checked at every page-in). main_sig /
+/* 'DCO3' image file header (sector 0). Sectors 1..: the tables (fn, own, main), then at code_off (whole sectors) the code
+ * (page k = bytes [code_off + 64 KiB k, ...), linked at va). sum[k] = sum32 of page k's code words (checked at every page-in). main_sig /
  * main_nfn: &dc_ovl_missing and game_funcs_count of the main ELF the image is linked against. hot: bytes of the hot
  * block at the window start (the PROF-sampled functions and their callees, tools/overlays.py; 0 = none). */
 typedef struct {
     uint32_t magic, id, load, va, code, npages, cstart, cend, fend;
-    uint32_t nfn, fn_off, nown, own_off, nmain, main_off, unres, main_sig, main_nfn, hot;
+    uint32_t nfn, fn_off, nown, own_off, nmain, main_off, unres, main_sig, main_nfn, hot, code_off;
     char name[16];
     uint32_t sum[DC_OVL_MAXPG];
 } dc_ovl_hdr;
-#define DC_OVL_MAGIC 0x324F4344u
-#define DC_OVL_HDR 2048u
+#define DC_OVL_MAGIC 0x334F4344u
 /* PS2 address in an overlay region -> SH-4 function of the resident overlay, or 0. */
 void *dc_overlay_resolve(uint32_t ps2addr);
 /* 1 when addr lies in a resident overlay's SH-4 code (a patched code pointer). */

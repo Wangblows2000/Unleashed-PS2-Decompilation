@@ -56,7 +56,7 @@ usage: build_dc_afs.py ASSETS_DIR OUT.AFS [--jobs N] [--no-cache] [--dedupe] [--
   segments {u32 out_off, u32 raw_len, u32 src, u32 zlen} sorted by src (absolute byte offset of the segment's
   stream in the AFS file), then its own inline streams. Together the segments tile [0, raw size) exactly;
   each stream inflates to raw_len (<= CHUNK) bytes at out_off. A group's streams sit contiguously right after the inline
-  streams of its lowest-id entry (the owner; its AFS extent covers them), so the owner reads one sequential span and
+  streams of its first placed entry (the owner; its AFS extent covers them), so the owner reads one sequential span and
   every other entry one extra span per group (a seek: 70-200 ms on a GD-ROM). The inflated bytes equal the DCZ1/raw
   entry exactly (afs_equiv.c). The Makefile's MIN (4 MiB since 2026-12-20, was 64 KiB) shares no cross-entry group of
   the current AFS: +58 MB of disc for 300 fewer extra spans (Makefile AFS_FLAGS).
@@ -66,7 +66,11 @@ usage: build_dc_afs.py ASSETS_DIR OUT.AFS [--jobs N] [--no-cache] [--dedupe] [--
   every entry holding one is 'DCZ2' with a SKIP segment {out_off, raw_len, src 0xFFFFFFFF, zlen 0} per range, which
   the reader (src/platform/cri_adxf_dc.c) does not write at all (demand-backed RAM pages stay unbacked); their
   logical content is the zeros of leaf'. A skip range is never part of a shared unit. Runs after the (cached)
-  converters on every build; the plugin's PACK(keys, out_dir) then writes the pack from exactly the keys stored.
+  converters on every build; the plugin's PACK(keys, out_dir) then writes the pack from exactly the keys
+  stored, its parts in the order of the keys (first use in the placement order below).
+- Placement: ids keep their table rows; the data lies in the order of ASSETS_DIR/afs_order.txt (entries every stage load
+  reads, then each stage's own in load order; tests/gdrom/afs_order.py), then the unlisted entries by id. A load then reads
+  forward over neighbours instead of jumping over the whole AFS (a seek costs ~70 ms + 130 ms x sqrt(distance / 360,000 sectors)).
 - Parallel (--jobs, default 4) and cached: compressed entries are kept in converted/afs_cache/<sha1 of the
   rebuilt entry + encoder tag>.z, so a rerun only compresses entries whose bytes changed. Output is identical
   for any job count and with or without the cache.
@@ -115,10 +119,10 @@ def rebuild(buf, texdir):
     return rebuild_ex(buf, texdir)[0]
 
 def rebuild_ex(buf, texdir):
-    """-> (rebuilt container, skip ranges [(off, len)] in it, set of split keys); see SPLITS."""
+    """-> (rebuilt container, skip ranges [(off, len)] in it, split keys in container order (dict)); see SPLITS."""
     ents = parse_one(buf)
-    if ents is None: return buf, [], set()
-    out, keys = [], set()
+    if ents is None: return buf, [], {}
+    out, keys = [], {}
     for raw, off, size in ents:
         sub = buf[off:off + size]
         name = raw.split(b'\0')[0].decode('ascii', 'replace')
@@ -147,7 +151,7 @@ def rebuild_ex(buf, texdir):
             if r is not None:
                 nsub, key, sk = r
                 if len(nsub) != len(sub): raise RuntimeError('split changed the size of ' + name)
-                sub = nsub; keys.add(key)
+                sub = nsub; keys[key] = 1
         out.append((raw, sub, sk))
     hdr = 8 + 64 * len(out)
     pos = (hdr + 31) & ~31
@@ -307,11 +311,24 @@ def write_coverage(assets, cov):
     dead = sorted(k for k in CONVERTERS if cov.get(k, [0])[0] and not cov[k][2])
     if dead: raise RuntimeError('build_dc_afs: converters for %s converted none of their leaves (afs_coverage.csv)' % dead)
 
+ORDER = 'afs_order.txt'          # in ASSETS_DIR: ids in the order their data lies in the AFS (tests/gdrom/afs_order.py)
+def placement(assets, alias):
+    """id -> place in the AFS: the ids ORDER lists first (an aliased id stands for the entry it names), the others by id"""
+    ids = []
+    for l in open(os.path.join(assets, ORDER)):
+        for w in l.split('#')[0].split():
+            lo, _, hi = w.partition('-'); ids += range(int(lo), int(hi or lo) + 1)
+    rank = {}
+    for i in ids: rank.setdefault(alias.get(i, i), len(rank))
+    return lambda i: (rank.get(i, len(rank)), i)
+
 def main_share(a, assets, out, jobs, cache, ex, texdir, entries, alias):
     min_share = int(a[a.index('--leaf-share') + 1])
     min_unit = int(a[a.index('--min-unit') + 1]) if '--min-unit' in a else 2048
     n = len(entries)
+    at = placement(assets, alias)
     stored = [(int(r['afs_index']), os.path.join(ex, 'raw', r['raw_file'])) for r in entries if int(r['afs_index']) not in alias]
+    stored.sort(key=lambda s: at(s[0]))
     first, dup_of, occ = {}, {}, {}
     with Pool(jobs) as pool:
         for i, digest, us in pool.imap(work_units, [(i, p, texdir, min_unit) for i, p in stored], chunksize=4):
@@ -321,7 +338,7 @@ def main_share(a, assets, out, jobs, cache, ex, texdir, entries, alias):
     groups = {}
     for h, oc in occ.items():
         if len(oc) < 2: continue
-        groups.setdefault(tuple(sorted({e for e, _, _, _ in oc})), []).append(h)
+        groups.setdefault(tuple(sorted({e for e, _, _, _ in oc}, key=at)), []).append(h)
     plan = {}                         # entry -> {off: (n, sha1)}
     owner_of, n_groups, n_reads = {}, 0, {}
     for key, hs in groups.items():
@@ -334,7 +351,7 @@ def main_share(a, assets, out, jobs, cache, ex, texdir, entries, alias):
         for e in key[1:]: n_reads[e] = n_reads.get(e, 0) + 1
     hdr = 8 + 8 * (n + 1); pos = (hdr + 2047) & ~2047
     table = [None] * n; where = {}; tot = {'raw': 0, 'dcz2': 0, 'nseg_max': 0, 'hdr_max': 0, 'shared': 0, 'skip': 0}
-    keys = set()
+    keys = {}
     cov = {}
     for k in STATS: STATS[k] = 0
     def jobs2():
@@ -370,7 +387,7 @@ def main_share(a, assets, out, jobs, cache, ex, texdir, entries, alias):
             for oo, ln, z in segs:                       # unit pieces: key (unit sha1, offset in the unit)
                 if isinstance(z, tuple) and z[1] is not None:
                     h = pl[z[0]][1]
-                    key = tuple(sorted({e for e, _, _, _ in occ[h]}))
+                    key = tuple(sorted({e for e, _, _, _ in occ[h]}, key=at))
                     order.setdefault(key, []).append(((h, oo - z[0]), z[1]))
             for key, lst in order.items():
                 for hk, z in lst:
@@ -421,6 +438,7 @@ def conv_tags(a):
     """what decides the stored leaves: every converter's cache tag (the plugins' tags cover their sources, plans and
     class tables), the stream encoder and the layout flags"""
     flags = ('leaf-share %s' % a[a.index('--leaf-share') + 1] if '--leaf-share' in a else '') + (' dedupe' if '--dedupe' in a else '')
+    flags += ' order ' + hashlib.sha1(open(os.path.join(a[0], ORDER), 'rb').read()).hexdigest()[:12]
     return ['%s\t%s' % kv for kv in sorted((k, v[0]) for k, v in CONVERTERS.items())] + \
            ['encoder\t' + ENC_TAG.decode(), 'flags\t' + flags]
 
@@ -478,7 +496,8 @@ def main(a):
     table = [None] * n
     todo = [(int(r['afs_index']), os.path.join(ex, 'raw', r['raw_file']), texdir, cache)
             for r in entries if int(r['afs_index']) not in alias]
-    seen = {}; tot = {'raw': 0, 'dup': 0, 'dup_bytes': 0}; keys = set()
+    todo.sort(key=lambda t, at=placement(assets, alias): at(t[0]))
+    seen = {}; tot = {'raw': 0, 'dup': 0, 'dup_bytes': 0}; keys = {}
     for k in STATS: STATS[k] = 0
     with open(out + '.tmp', 'wb') as f, Pool(jobs) as pool:
         f.write(b'\0' * pos)
