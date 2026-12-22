@@ -1,0 +1,9 @@
+# FATAL screen check (src/platform/dc_hwwatch.c dc_hw_fatal, docs/HW_DIAG.md): the watcher thread really stops the program.
+# Kind 2: write to unmapped 0x50000000 (tea): the ev/pc/pr/tea row, REGS / SPRAW / CODE / STACK rows.
+# The program is dead afterwards, so the harness may report a fault: the check is fatal_fault.png (legible, right rows).
+include common/boot_to_title.pad
+mark fatal fault: test poke
+poke &dc_hw_report_test 2
+wait 200
+png fatal_fault
+end

@@ -225,12 +225,27 @@ void dc_dbgio_sync(void) {
 }
 
 #ifndef DC_DBGIO_HOST
+#include "platform/dc_hwwatch.h"
+#include <dc/fs_dcload.h>
+int dc_dbgio_tail(uint32_t back) { return back && back <= wr && back <= rsize ? ring[(wr - back) & (rsize - 1u)] : -1; }
 /* -Wl,--wrap=arch_abort,--wrap=arch_reboot (Makefile): abort(), assert, kernel panics and the port's abort override
  * end in arch_abort, which masks interrupts before it returns to the loader. Weak: links without the wraps too
  * (the wrappers are then never called, and queued text before an abort can be lost). */
 void __real_arch_abort(void) __attribute__((noreturn, weak));
 void __real_arch_reboot(void) __attribute__((noreturn, weak));
-void __wrap_arch_abort(void) { DC_CRUMB(CR_ABORT, 0xAB0, (uint32_t)(uintptr_t)__builtin_return_address(0)); dc_dbgio_sync(); __real_arch_abort(); }
+/* Without dcload there is no loader to return to: KOS's arch_abort would reset the PVR (black screen) and re-enter the
+ * program. Paint the reason and stop here instead. */
+void __wrap_arch_abort(void) {
+    uint32_t ra = (uint32_t)(uintptr_t)__builtin_return_address(0);
+    DC_CRUMB(CR_ABORT, 0xAB0, ra);
+    if (dc_hw_fatal && dcload_type == DCLOAD_TYPE_NONE) {
+        dc_hw_fatal("abort from", ra);          /* leaves IRQs masked */
+        dbgio_write_str("UNLEASHED-DC: exit -> halted (abort)\n");
+        dc_dbgio_sync();
+        for (;;) __asm__ volatile("sleep");
+    }
+    dc_dbgio_sync(); __real_arch_abort();
+}
 void __wrap_arch_reboot(void) { DC_CRUMB(CR_ABORT, 0xEB0, (uint32_t)(uintptr_t)__builtin_return_address(0)); dc_dbgio_sync(); __real_arch_reboot(); }
 #endif
 

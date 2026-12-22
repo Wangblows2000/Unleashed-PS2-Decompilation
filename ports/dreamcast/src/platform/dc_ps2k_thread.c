@@ -468,6 +468,16 @@ void dc_ps2k_state_report(void) {
         printf("\n");
     }
 }
+/* ---- hang report (dc_hwwatch.c; read only, target only: the host models stub KOS) ---- */
+#ifndef DC_EESCHED_HOST
+int dc_ps2k_gate_of(const void *obj) {          /* EE id whose token gate obj is, else 0 */
+    for (int i = 1; i < thr_hi; i++) if (thr[i].used && obj == (const void *)&thr[i].gate) return i;
+    return 0;
+}
+int dc_ps2k_hang_hdr(char *b, int n) {
+    return snprintf(b, (size_t)n, "ee cur%d pd%d do%d di%d mw%d ml%d", cur, pending, dispatch_off, dc_ee_run_di, n_mutex_wait, n_mlost);
+}
+#endif
 static void *thread_entry(void *p) {
     int id = (int)(uintptr_t)p;
     sem_wait(&thr[id].gate);               /* wait for the EE CPU token */

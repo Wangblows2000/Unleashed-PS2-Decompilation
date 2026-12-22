@@ -468,6 +468,7 @@ static int slot_emulate(irq_context_t *ctx, uint32_t tea, int (*ls)(irq_context_
     ctx->pc = tgt;
     return 1;
 }
+extern void dc_hw_fatal(const char *why, uint32_t addr) __attribute__((weak));   /* dc_hwwatch.c */
 static void dc_fault_hook(irq_t code, irq_context_t *ctx, void *data) {
     (void)data;
     if ((code == EXC_DTLB_MISS_READ || code == EXC_DTLB_MISS_WRITE) &&
@@ -479,11 +480,24 @@ static void dc_fault_hook(irq_t code, irq_context_t *ctx, void *data) {
 #ifdef DC_WATCH_ADDR
     if ((code == EXC_DTLB_PV_WRITE || code == EXC_INITIAL_PAGE_WRITE) && slot_emulate(ctx, *(volatile uint32_t *)0xFF00000Cu, wp_ls)) return;
 #endif
+    if (dc_hw_fatal) dc_hw_fatal("CPU fault", 0);   /* on screen first: the dump below may fault or block */
     {   char b[96];
         snprintf(b, sizeof b, "FAULT: evt %04x pc %08lx pr %08lx tea %08lx\n", (unsigned)code, (unsigned long)ctx->pc,
                  (unsigned long)ctx->pr, (unsigned long)*(volatile uint32_t *)0xFF00000Cu);
         dbgio_write_str(b); }
     dc_trace_dump();
+    {   /* first, being long (the FATAL screen keeps the last text): code addresses stored on the stack around sp (saved pr chain, even when sp/frame are corrupted) */
+        extern char tlo[] __asm__("_start"), thi[] __asm__("_etext");
+        static char sb[1400]; int sm;
+        const uint32_t *q = (const uint32_t *)((ctx->r[15] & ~3u) - 0x100), *qe = q + 0x200;
+        sm = snprintf(sb, sizeof sb, "STKCODE:");
+        for (; q < qe; q++) {
+            if ((uintptr_t)q < 0x8C010000u || (uintptr_t)q >= 0x8D000000u) continue;
+            if (*q >= (uintptr_t)tlo && *q < (uintptr_t)thi && sm < (int)sizeof sb - 24)
+                sm += snprintf(sb + sm, sizeof sb - sm, " %08lx@%04lx", (unsigned long)*q, (unsigned long)((uintptr_t)q & 0xFFFF));
+        }
+        snprintf(sb + sm, sizeof sb - sm, "\n"); dbgio_write_str(sb);
+    }
     {   char b[200]; int m = snprintf(b, sizeof b, "REGS:");
         for (int k = 0; k < 16; k++) m += snprintf(b + m, sizeof b - m, " %08lx", (unsigned long)ctx->r[k]);
         snprintf(b + m, sizeof b - m, "\n"); dbgio_write_str(b);
@@ -492,18 +506,6 @@ static void dc_fault_hook(irq_t code, irq_context_t *ctx, void *data) {
         for (int k = 0; k < 16; k++) m += snprintf(b + m, sizeof b - m, " %08lx", (unsigned long)sp[k]);
         snprintf(b + m, sizeof b - m, "\n"); dbgio_write_str(b);
         snprintf(b, sizeof b, "THD: %s\n", thd_get_current() ? thd_get_current()->label : "?"); dbgio_write_str(b);
-        {   /* code addresses stored on the stack around sp (saved pr chain, even when sp/frame are corrupted) */
-            extern char tlo[] __asm__("_start"), thi[] __asm__("_etext");
-            static char sb[1400]; int sm;
-            const uint32_t *q = (const uint32_t *)((ctx->r[15] & ~3u) - 0x100), *qe = q + 0x200;
-            sm = snprintf(sb, sizeof sb, "STKCODE:");
-            for (; q < qe; q++) {
-                if ((uintptr_t)q < 0x8C010000u || (uintptr_t)q >= 0x8D000000u) continue;
-                if (*q >= (uintptr_t)tlo && *q < (uintptr_t)thi && sm < (int)sizeof sb - 24)
-                    sm += snprintf(sb + sm, sizeof sb - sm, " %08lx@%04lx", (unsigned long)*q, (unsigned long)((uintptr_t)q & 0xFFFF));
-            }
-            snprintf(sb + sm, sizeof sb - sm, "\n"); dbgio_write_str(sb);
-        }
         /* code bytes before/at the fault pc (compare with the ELF: corrupted .text?) */
         const uint32_t *cp = (const uint32_t *)((ctx->pc & ~3u) - 32);
         if ((uintptr_t)cp >= 0x8C010000u && (uintptr_t)cp < 0x8D000000u) {
@@ -520,12 +522,27 @@ static void dc_fault_hook(irq_t code, irq_context_t *ctx, void *data) {
         }
         snprintf(b + m, sizeof b - m, "\n"); dbgio_write_str(b);
     }
+    if (dc_hw_fatal) dc_hw_fatal(0, 0);         /* this dump stays on screen */
     { extern void dc_ps2k_stack_report(void); dc_ps2k_stack_report(); }
     irq_cb_t p = dc_prev_fault[code / 0x20];
     if (p.hdl) p.hdl(code, ctx, p.data);
     else { dbgio_printf("FAULT: no previous handler\n"); arch_abort();   /* arch_exit runs atexit handlers (mutexes) -> asserts inside the exception context */ }
 }
+/* Exceptions without a handler, and exceptions inside a handler. KOS panics after either; its register dump (used when
+ * nothing is installed here) goes through printf, which spins for good if the stopped thread holds the stdout lock. */
+static void dc_last_hook(irq_t code, irq_context_t *ctx, void *data) {
+    uint32_t ev = *(volatile uint32_t *)0xFF000024u;   /* EXPEVT */
+    if (dc_hw_fatal) dc_hw_fatal(data ? "double fault" : "unhandled exception", ev);
+    char b[200]; int m = snprintf(b, sizeof b, "FAULT: %s code %04x expevt %04lx pc %08lx pr %08lx\nREGS:", data ? "double" : "unhandled",
+                                  (unsigned)code, (unsigned long)ev, (unsigned long)ctx->pc, (unsigned long)ctx->pr);
+    dbgio_write_str(b); m = 0;
+    for (int k = 0; k < 16; k++) m += snprintf(b + m, sizeof b - m, " %08lx", (unsigned long)ctx->r[k]);
+    snprintf(b + m, sizeof b - m, "\n"); dbgio_write_str(b);
+    if (dc_hw_fatal) dc_hw_fatal(0, 0);
+}
 void dc_fault_hook_install(void) {
+    irq_set_handler(EXC_UNHANDLED_EXC, dc_last_hook, (void *)0);
+    irq_set_handler(EXC_DOUBLE_FAULT, dc_last_hook, (void *)1);
     static const irq_t codes[] = { EXC_ITLB_MISS, EXC_DTLB_MISS_WRITE, EXC_INSTR_ADDRESS, EXC_DATA_ADDRESS_WRITE, EXC_ILLEGAL_INSTR
 #ifdef DC_WATCH_ADDR
         , EXC_DTLB_PV_WRITE, EXC_INITIAL_PAGE_WRITE
