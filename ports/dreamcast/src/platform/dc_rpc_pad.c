@@ -91,6 +91,7 @@ static maple_device_t *cont_dev(int p) {
     return d && (d->info.functions & MAPLE_FUNC_CONTROLLER) ? d : NULL;
 }
 
+extern int dc_bench_pad(cont_state_t *st) __attribute__((weak));   /* BENCH=1 (dc_bench.c) */
 /* Build a 128 B frame image for pad p from the Maple state and write it to the older EE frame. */
 static void write_frame(int p) {
     pad_t *q = &pad[p];
@@ -190,7 +191,6 @@ static void rumble_sync(int p) {
 }
 
 extern void dc_bench_tick(void) __attribute__((weak));   /* BENCH=1: scripted input (dc_bench.c) */
-extern int dc_bench_pad(cont_state_t *st) __attribute__((weak));
 static void tick(void) {
     if (dc_bench_tick) dc_bench_tick();
     mutex_lock(&lock);
