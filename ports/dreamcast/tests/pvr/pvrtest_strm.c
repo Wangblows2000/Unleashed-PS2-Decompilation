@@ -38,7 +38,7 @@ static void giftag(uint32_t nloop, uint32_t prim, int nreg, uint64_t regs) {
     qw((nloop & 0x7FFF) | (1ull << 15) | (1ull << 46) | ((uint64_t)prim << 47) | ((uint64_t)nreg << 60), regs);
 }
 static void ad1(uint32_t reg, uint64_t v) { qw(1 | (1ull << 15) | (1ull << 60), 0xE); qw(v, reg); }
-enum { XYOFFSET_1 = 0x18, PRMODECONT = 0x1A, SCISSOR_1 = 0x40, ALPHA_1 = 0x42, TEST_1 = 0x47, FRAME_1 = 0x4C, ZBUF_1 = 0x4E };
+enum { XYOFFSET_1 = 0x18, PRMODECONT = 0x1A, TEX0_1 = 0x06, SCISSOR_1 = 0x40, ALPHA_1 = 0x42, TEST_1 = 0x47, FRAME_1 = 0x4C, ZBUF_1 = 0x4E };
 #define ABE (1 << 6)
 #define FGE (1 << 5)
 /* one flat-coloured strip of n vertices zigzagging over (x0, y0) - (x1, y1) */
@@ -108,6 +108,10 @@ static void screen_on(int on) { ad1(FRAME_1, on ? 10ull << 16 : 0x8Cull | (4ull 
 static void fill(int l, uint32_t chunks, int to_flush) {   /* visible strips into the small target: until a flush, or until `chunks` are free and list l's chunk is full */
     const uint32_t f0 = ta_cur.flushes;
     screen_on(0);
+    /* a textured draw first (the texture does not exist: not drawn), or the graphics policy takes the target for a shadow's */
+    ad1(TEX0_1, 0x3000ull | (4ull << 14) | (6ull << 26) | (6ull << 30)); giftag(3, 4 | (1 << 4) | (1 << 8), 2, 0x51);
+    for (int i = 0; i < 3; i++) { qw(0x80, 0x80ull << 32); qw((uint64_t)(2048 + i * 8) * 16 | ((uint64_t)(2048 + (i & 1) * 8) * 16 << 32), 1000); }
+    flush();
     if (to_flush) { while (ta_cur.flushes == f0) strip(100, 0x40404040, 1, 0, 0, 256, 64, 1000); }
     else while (ta_cur.flushes == f0 && (ta_room(l) || ta_free_chunks() > chunks)) {
         const uint32_t r = ta_room(l);
