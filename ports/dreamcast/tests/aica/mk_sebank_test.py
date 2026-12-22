@@ -16,7 +16,7 @@ import csv
 names = {int(r['afs_index']): r['raw_file'] for r in csv.DictReader(open(os.path.join(ex, 'afs_entries.csv')))}
 n = max(ids) + 1
 hdr = 8 + 8 * (n + 1); pos = (hdr + 2047) & ~2047
-table = [(0, 0)] * n; body = bytearray(); keys = set()
+table = [(0, 0)] * n; body = bytearray(); keys = {}
 for i in ids:
     raw = open(os.path.join(ex, 'raw', names[i]), 'rb').read()
     buf, skips, ks = B.rebuild_ex(raw, None); keys |= ks
