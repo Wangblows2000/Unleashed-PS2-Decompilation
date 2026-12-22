@@ -1,5 +1,13 @@
 # Handoff (2026-12-14, release b169)
 
+## 2026-12-22 06:10: console build 13 (hw-int 623e9018, merged into tex-b57)
+- Deck Desktop: `SonicUnleashedDC-0730-623e9018` (main), `SonicUnleashedDC-0730-backup-201d12f4` (build 9, no new paging / layout). Each has a README with what to photograph.
+- Emulator only: vis_chip_tut, dragon_road_a1, night 0x3C, hang_report, fatal_{fault,trap,abort,unhandled} PASS, 0 guard / fault lines, UI texture check PASS. Nothing here is proven on a console; the hang after GO! has no proven cause.
+- Speed (Flycast): Dragon Road ~135-157 ms per update with frame skip off; tutorial and night ~95 ms per drawn frame, ~4 pictures/s with frame skip Auto. The perf line's U and /s flatter this; use F.
+- Known faults: dark triangle spikes at the Dragon Road start, black radar bar at the start of night stages.
+- Not merged (running streams): hw-shards, hw-upload (texture uploads, radar bar), hw-native, hw-fill (PVR render time estimate), hw-bench2 (self-playing bench disc).
+- Plan: docs/HW_33MS_PLAN.md. Screens and perf line: docs/HW_DIAG.md.
+
 ## Release b169
 - Branch tex-b57 at 3e9bd93c; pushed to `dreamcast-port` only. `main` is the PS2 baseline: Dreamcast work is never pushed or merged there (main was restored to the baseline tree on 2026-12-14 after an accidental merge).
 - `make dist` -> GDI, `make dist-cdi` -> CDI (700 MB CD-R, 684 MB). Both carry the real movies and no developer tools: DIST_VARS forces NOSTATS=1, PROF=0 and every debug switch off (Makefile `DIST_VARS`).
