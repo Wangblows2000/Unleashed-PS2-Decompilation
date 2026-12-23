@@ -29,6 +29,10 @@
  * picture is in that capture; flush (it began without a capture). 17: as 16, but the back buffer goes on from the capture
  * itself, opened after the displayed one. 18: the displayed target alone, three parts (goes on from the capture: in place).
  * 19: as 18 with the back buffer open too: that one is lost, not the displayed one.
+ * Case 22: VRAM for two captures, not for a third: the displayed target samples the back buffer, which is marked again; flush;
+ * the same once more (both go on from their captures now); then it samples the last marks. Every mark shows, no scene is lost
+ * and none is rendered into a buffer it samples or over another target's picture (Flycast shows that one right, a console
+ * does not): the displayed target's scene has to be sealed first here, where 17 has it last.
  * A PVR-GUARD line (pvr_ta.c: what a console would drop or hang on) fails the test.
  *   OUT=build-pvr/run_strm WALL=400 TMO=500 tools/run_flycast.sh build-pvr/pvrtest_strm.elf 2400 'PVRSTRM: done'
  *   grep PVRSTRM: build-pvr/run_strm/serial.txt      (PASS) */
@@ -174,11 +178,11 @@ static void frame2(int c) {
 }
 static uint64_t gspriv[0x400];
 static void target(uint32_t fbp, uint32_t fbw) { ad1(FRAME_1, fbp | ((uint64_t)fbw << 16)); ad1(SCISSOR_1, (fbw * 64 - 1ull) << 16 | (447ull << 48)); flush(); }
-static void sample(uint32_t fbp, uint32_t fbw, int y) {   /* lines 0-63 of a target to y, 1:1 */
+static void sample(uint32_t fbp, uint32_t fbw, int v, int y) {   /* lines v to v + 63 of a target to y, 1:1 */
     ad1(TEX0_1, (fbp * 32ull) | ((uint64_t)fbw << 14) | (10ull << 26) | (9ull << 30));
     giftag(2, 6 | (1 << 4) | (1 << 8), 3, 0x531);
     for (int i = 0; i < 2; i++) {
-        qw(0x80ull | (0x80ull << 32), 0x80ull | (0x80ull << 32)); qw((uint64_t)(i * 512 * 16) | ((uint64_t)(i * 64 * 16) << 32), 0);
+        qw(0x80ull | (0x80ull << 32), 0x80ull | (0x80ull << 32)); qw((uint64_t)(i * 512 * 16) | ((uint64_t)((v + i * 64) * 16) << 32), 0);
         qw((uint64_t)(2048 + i * 512) * 16 | ((uint64_t)(2048 + y + i * 64) * 16 << 32), 70000);
     }
     flush();
@@ -204,7 +208,7 @@ static void frame3(int n, const uint8_t *fbw, int first) {
         for (int i = 0; i < n; i++) { const int t = (first + i) % n; mark3(t, fbw[t], 128 + 64 * pass); }
     }
     target(t_fbp[0], fbw[0]);
-    for (int t = 1; t < n; t++) sample(t_fbp[t], fbw[t], 256 + 64 * t);
+    for (int t = 1; t < n; t++) sample(t_fbp[t], fbw[t], 0, 256 + 64 * t);
     flip3();
 }
 static void frame4(int c) {
@@ -212,13 +216,22 @@ static void frame4(int c) {
     if (c == 17) { clear3(1, 8); fill(TA_TR, 0, 1); }
     if (c == 16) clear3(1, 8);
     clear3(0, 10);
-    if (c == 16) sample(t_fbp[1], 8, 320);
+    if (c == 16) sample(t_fbp[1], 8, 0, 320);
     if (c >= 18 && c < 20) { fill(TA_TR, 0, 1); mark3(0, 10, 128); }
     if (c == 17) mark3(1, 8, 128);
     if (c == 19) clear3(1, 8);
     fill(TA_TR, 0, 1);
     if (c < 18) mark3(0, 10, 128);
     mark3(0, 10, 192);
+    flip3();
+}
+static void frame22(void) {
+    begin3(); clear3(1, 8); clear3(0, 10);
+    for (int i = 0; i < 3; i++) {   /* the back buffer's marks at 0, 128, 192 go to 256, 320, 384 of the displayed target */
+        target(t_fbp[0], 10); sample(t_fbp[1], 8, i ? 64 + 64 * i : 0, 256 + 64 * i);
+        if (i == 2) break;
+        mark3(1, 8, 128 + 64 * i); fill(TA_TR, 0, 1); mark3(0, 10, 128 + 64 * i);
+    }
     flip3();
 }
 static int near565(uint32_t p, uint32_t rgba) {   /* GS colour 0x80 = full */
@@ -252,6 +265,30 @@ static int case4(int c) {
     dc_gs_pvr_report();
     return !ok;
 }
+static int case22(void) {
+    const uint32_t g0 = ta_guard_n, own = gs_pvr_stats.cap_own, other = gs_pvr_stats.cap_other, lost = gs_pvr_stats.cap_lost;
+    const uint32_t room = pvr_mem_available();
+    for (int i = 0; i < 12; i++) { frame22(); vid_waitvbl(); }
+    pvr_wait_ready(); pvr_wait_render_done(); vid_waitvbl(); vid_waitvbl();
+    uint32_t m[3], a[3]; int ok = near565(px(600, L(100)), t_col[0]);
+    for (int i = 0; i < 3; i++) {
+        m[i] = px(300, L(i ? 96 + 64 * i : 32)); a[i] = px(300, L(288 + 64 * i));
+        ok = ok && near565(m[i], t_mark[0]) && near565(a[i], t_mark[1]);
+    }
+    const uint32_t o = gs_pvr_stats.cap_own - own, x = gs_pvr_stats.cap_other - other, l = gs_pvr_stats.cap_lost - lost;
+    ok = ok && o && !x && !l && ta_guard_n == g0 && ta_last.flushes == 2 && room < 640u * 480 * 2;   /* o: VRAM was short */
+    printf("PVRSTRM: case 22 marks %04x %04x %04x samples %04x %04x %04x in place %u other's %u lost %u guard %u flushes %u: %s\n", (unsigned)m[0], (unsigned)m[1],
+           (unsigned)m[2], (unsigned)a[0], (unsigned)a[1], (unsigned)a[2], (unsigned)o, (unsigned)x, (unsigned)l, (unsigned)(ta_guard_n - g0), (unsigned)ta_last.flushes, ok ? "ok" : "FAIL");
+    dc_gs_pvr_report();
+    return !ok;
+}
+static pvr_ptr_t hog_vram(void) {   /* leaves 400 KiB: no room for one more capture (600 KiB) */
+    pvr_wait_ready(); pvr_wait_render_done();
+    const uint32_t n = pvr_mem_available();
+    pvr_ptr_t p = n > 512u << 10 ? pvr_mem_malloc((n - (400u << 10)) & ~31u) : NULL;
+    printf("PVRSTRM: VRAM free %u, then %u\n", (unsigned)n, (unsigned)pvr_mem_available());
+    return p;
+}
 int main(int argc, char **argv) {
     (void)argc; (void)argv;
     dc_gs_pvr_init();
@@ -259,12 +296,12 @@ int main(int argc, char **argv) {
     dc_gs_pvr_priv_write(0x12000080, gspriv);
     int bad = 0;
     for (int i = 0; i < 6; i++) { frame4(20); vid_waitvbl(); }       /* one capture and the small target's buffers; then the VRAM that is left goes */
-    pvr_wait_ready(); pvr_wait_render_done();
-    pvr_ptr_t hog = NULL;
-    const uint32_t nrtt = pvr_mem_available();
-    if (nrtt > 512u << 10) hog = pvr_mem_malloc((nrtt - (400u << 10)) & ~31u);
-    printf("PVRSTRM: VRAM free %u, then %u\n", (unsigned)nrtt, (unsigned)pvr_mem_available());
+    pvr_ptr_t hog = hog_vram();
     for (int c = 16; c < 20; c++) bad += case4(c);
+    if (hog) pvr_mem_free(hog);
+    for (int i = 0; i < 6; i++) { frame4(16); vid_waitvbl(); }       /* the second capture */
+    hog = hog_vram();
+    bad += case22();
     if (hog) pvr_mem_free(hog);
     for (int c = 0; c < 16; c++) {
         if (c == 11) c = 15;

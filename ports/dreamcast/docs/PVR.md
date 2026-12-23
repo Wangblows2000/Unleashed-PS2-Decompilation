@@ -394,16 +394,20 @@ OP / PT / TR: the game scenes only; picture: with the present copy and tile over
   (alpha 0 or ZTST ALWAYS, with Z write: fade quads at the nearest Z, window masks) go along into the next scene
   (`ta_zkeep`, 96 entries, not when the pool is short). A full clear in one sprite that writes Z, the first draw after
   the flush, drops them and is a clear in the OP list; a clear in columns is a partial reset to `emit_sprite`: it goes
-  behind the masks in the TR list, and opaque geometry drawn after it in the same frame would be covered (the game clears
-  FBP 0 in columns, but for the next frame, which has no masks). Replaying the earlier geometry needs
+  behind the masks in the TR list, and opaque geometry drawn after it in the same frame would be covered. The game clears
+  FBP 0 in columns, for the next frame but before the DISPFB write, so still in the old one: after a flush in that frame
+  the clear can meet kept masks. It is then promoted: a background copy, a full-screen TR layer and a capture, and the next
+  frame starts from a copy of it. The picture stays right; it is rare (no pool or scene-table cut in the night and shards logs). Replaying the earlier geometry needs
   the vertex-buffer space whose lack caused the split. The hardware route is multi-pass (`TA_LIST_CONT`, region-array
   entries without Z clear), which keeps depth across passes of one render but still needs every pass in the vertex
   buffer; KOS has no multi-pass tile matrix (not implemented).
-- No VRAM for a capture (`no VRAM for a capture: one in use taken / scenes lost` on the report line): the scene is
+- No VRAM for a capture (`no VRAM for a capture: rendered in place (own source) / into one it samples / another target's / scenes lost` on the report line): the scene is
   rendered into the capture it started from (1:1 copy, right on the console too), else into one it samples, else into one
   nothing open reads; its former owner's picture is gone. Limit: a scene that samples that same buffer scaled (512 -> 640
   columns) reads tiles it has just written on a console (Flycast does not show it), and one cut while it samples it goes on from its own picture. A scene is lost only when there are
   fewer buffers than pictures still to be read; the displayed target's is then the last to go.
+  A flush seals scenes in the order they were begun (one that samples a picture before the one that goes on from it, which may
+  render over it); only when the displayed target's scene finds no buffer is it sealed after the others (pvrtest_strm 17, 22).
 - List streaming streams one list per scene (the TA takes each list once per scene). The other lists of the scene
   must fit in the TA pool until the scene is sealed: on stg061 1x the PT + TR lists (0.96 MB per frame) cause the
   remaining flushes at any vertex buffer size.
