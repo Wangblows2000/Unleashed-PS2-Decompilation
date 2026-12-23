@@ -167,15 +167,20 @@ static inline uint32_t opb_tile_words(uint32_t q, uint32_t B) {
     const uint32_t n = (q + 3) / 4;
     return n < B ? 0 : (n - 1) / (B - 1) * B;
 }
-uint32_t ta_opb_words(uint32_t k, uint32_t *sent) {
-    uint32_t a = 0, w = 0;
-    for (int l = 0; l < TA_NLISTS; l++) for (uint32_t t = 0; t < TA_TILES; t++) {
-        const uint32_t s = ta_opb_tile[l][t], e = (s + ta_opb_pool[l][t]) * k >> 8;
-        if (l == TA_PT) { a += opb_tile_words(s, TA_OPB_PT); w += opb_tile_words(e, TA_OPB_PT); }
-        else { a += opb_tile_words(s, TA_OPB_OP); w += opb_tile_words(e, TA_OPB_OP); }
+uint32_t ta_opb_words(uint32_t k, uint32_t kp, uint32_t *sent) {
+    uint32_t a = 0, v = 0, w = 0;
+    for (int l = 0; l < TA_NLISTS; l++) {
+        const uint16_t *const ts = ta_opb_tile[l], *const tp = ta_opb_pool[l];
+        for (uint32_t t = 0; t < TA_TILES; t++) {
+            const uint32_t s = ts[t], p = tp[t];
+            if (!(s | p)) continue;
+            const uint32_t x = (s + p) * k >> 8, y = s + (p * kp >> 8);
+            if (l == TA_PT) { a += opb_tile_words(s, TA_OPB_PT); v += opb_tile_words(x, TA_OPB_PT); w += opb_tile_words(y, TA_OPB_PT); }
+            else { a += opb_tile_words(s, TA_OPB_OP); v += opb_tile_words(x, TA_OPB_OP); w += opb_tile_words(y, TA_OPB_OP); }
+        }
     }
     *sent = a;
-    return w;
+    return v > w ? v : w;
 }
 _Static_assert(TA_OPB_OP == TA_OPB_TR, "ta_opb_words");
 
