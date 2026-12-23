@@ -3,16 +3,20 @@
 
 usage: run_script.py SCRIPT CONTENT(.gdi|.elf) [--out DIR] [--fields N] [--wall S] [--tmo S] [--ram32]
                      [--system DIR] [--png-every N] [--until-serial TEXT] [--opt key=value ...] [--mem MiB]
-                     [--compile-only]
+                     [--fast LABEL] [--save-state FILE@LABEL [--save-only]] [--load-state FILE] [--compile-only]
   --out DIR      output directory (default build-input/run_<script name>); wiped first
   --system DIR   keep the flycast system dir (VMU image vmu_save_A1.bin) here between runs; default OUT/system (fresh)
   --ram32        DISABLED (2026-12-09): every run uses the stock 16 MiB console
+  --fast LABEL   skip the boot: start from a save state taken at the pad's `mark` or `png` step LABEL (stage pads:
+                 title_menu). The first run of a disc makes it on its way (a full run); later ones, also of other pads that
+                 begin with the same steps, start there. Several pads in a row: tools/input/fastpads.sh.
+  --save-state FILE@LABEL, --load-state FILE   the same by hand; LABEL may be field:N; --save-only stops there
 Exit status: 0 pass, 1 fail, 2 usage / infrastructure error. Output in OUT: serial.txt, input.log, input.steps,
 harness.txt, frames.csv, audio.wav, PNGs, result.txt.
 
 Emulator: one instance per call, through tools/memguard.sh (FLYCAST_MEM MiB, default 1400) and the same machine-wide
 emulator slots as tools/run_flycast.sh (FLYCAST_SLOTS, default 4); framebuffer emulation always on; analogue stick and
-trigger deadzones 0% so script values reach the game exactly. Frontend: build-input/flycast-headless-input
+trigger deadzones 0% so script values reach the game exactly. Frontend: build-input/flycast-headless-state
 (tools/input/mkfrontend.py; built here if missing or older than its sources: a host tool, not part of the game build).
 Drawing: the core (~/src/flycast branch fast-draw, core/hw/pvr/lazydraw.cpp) draws only what a PNG can show (`png` steps,
 --png-every, last.png); emulated timing, serial output, sound and PNGs are those of a full run. FLYCAST_DRAW=full draws
@@ -22,6 +26,17 @@ pixels (a change that shows nothing may count within 60 fields of real ones: 0-3
 The core writes the PNGs; last.png is read-only.
 FLYCAST_CODECACHE=32 (MB; default 10): faster again, but it shifts emulated time slightly (block cycle counts depend on
 the order of compilation): not for comparing timings with runs of the default size.
+
+Save states (tools/input/state.c): a run from a state equals the full run bit for bit: serial output with its fields, game
+memory, PNGs, sound, frames.csv, cache model (2026-12-23, plain and model core, two stages). A state is taken only with the
+same core file, disc (path, size, date), program, ELF, core options, controller and FLYCAST_GDLAT / FULLMMU / ..; else the
+run stops with the reason (--fast makes another state). It needs the cores flycast-state / flycast-model-state (--fast takes
+the -state neighbour of FLYCAST_DIR; same emulated time as the ones without: Flycast alone forgets its TLB table, the drive
+head and what the recompiler has seen, which moves the clock from the second field on). OUT is that of a full run, with the
+old field numbers, but: audio.wav is silent and wall_ms 0 before the state; PNGs from before it are missing and one at LABEL
+itself is not right (nothing drawn yet); a `trace` the pad that made the state did not have starts at the state; no `option` step, --png-every or own VMU image (--system) before it; a FLYCAST_CACHESIM or
+FLYCAST_PVRMS mark must come after it (--fast then does a full run). The host clock in the state is that of the run that
+made it. States: $FLYCAST_STATES (/tmp/dcport-states), 11 MB each, removed a day after their last use.
 
 Script (one command per line, # comments; NAMES = buttons joined by + or spaces):
   wait N                        let N fields (1/59.94 s) pass
@@ -266,6 +281,73 @@ def resolve_symbols(lines, content):
         return '0x%08X' % v
     return [re.sub(r'&([A-Za-z_][A-Za-z0-9_]*)', one, l) if l.startswith('W ') else l for l in lines]
 
+ENV_ID = ('FLYCAST_GDLAT', 'FLYCAST_FULLMMU', 'FLYCAST_CODECACHE', 'FLYCAST_WGUARD', 'FLYCAST_NORENDER', 'FLYCAST_DRAW')   # they change the machine
+ACT = 'FBSRMUVWOX'   # compiled steps that act on the machine or on time; the others (L T P D) only look
+
+def boot_file(track):
+    """the disc's 1ST_READ.BIN, read through ISO 9660 (data track at LBA 45000, 2048- or 2352-byte sectors)"""
+    f = open(track, 'rb'); raw = f.read(12) == b'\0' + b'\xff' * 10 + b'\0'
+    def rd(lba, n):
+        out = b''
+        for k in range((n + 2047) // 2048): f.seek((lba - 45000 + k) * (2352 if raw else 2048) + (16 if raw else 0)); out += f.read(2048)
+        return out[:n]
+    r = rd(45016, 2048)[156:]; d = rd(int.from_bytes(r[2:6], 'little'), int.from_bytes(r[10:14], 'little')); i = 0
+    while i < len(d):
+        if not d[i]: i = (i // 2048 + 1) * 2048; continue
+        if d[i + 33:i + 33 + d[i + 32]].split(b';')[0] == b'1ST_READ.BIN': return rd(int.from_bytes(d[i + 2:i + 6], 'little'), int.from_bytes(d[i + 10:i + 14], 'little'))
+        i += d[i]
+    raise OSError('no 1ST_READ.BIN in ' + track)
+
+def state_ident(core, content, opts, device, env):
+    """What a save state belongs to: core file, disc (path, size and date of every track), the program on it and its ELF,
+    core options, the environment that changes the machine -> dict"""
+    import hashlib
+    def sha(p):
+        with open(p, 'rb') as f: return hashlib.file_digest(f, 'sha256').hexdigest()
+    c = os.path.realpath(content); i = {'format': 1, 'core': sha(core), 'content': c}
+    if c.endswith('.gdi'):
+        t = [l.split() for l in open(c).read().splitlines()[1:] if l.strip()]
+        files = [os.path.join(os.path.dirname(c), x[4].strip('"')) for x in t]
+        i['tracks'] = [[os.path.basename(x), os.stat(x).st_size, os.stat(x).st_mtime_ns] for x in files]
+        i['program'] = hashlib.sha256(boot_file(next(x for x, w in zip(files, t) if w[1] == '45000'))).hexdigest()
+        elf = os.environ.get('RUN_ELF') or os.path.join(os.path.dirname(os.path.dirname(c)), 'unleashed.elf')
+    else: elf = c
+    i['elf'] = sha(elf) if os.path.exists(elf) else None
+    i['options'] = sorted(opts); i['device0'] = device; i['env'] = {k: env[k] for k in ENV_ID if k in env}
+    return i
+
+def state_read(path):
+    """a state file's ident (dict) and the acting steps that ran before it was saved"""
+    import json, struct
+    with open(path, 'rb') as f:
+        if f.readline() != b'DCFLYST1\n': raise ScriptError('%s is not a state file' % path)
+        ident = json.loads(f.readline())
+        while True:
+            h = f.read(16)
+            if len(h) < 16: raise ScriptError('%s is cut short' % path)
+            n = struct.unpack('<Q', h[8:])[0]
+            if h[:4] == b'STEP': return ident, [l.split('\t', 1)[1] for l in f.read(n).decode().splitlines()]
+            f.seek(n, 1)
+
+def early_window(steps, env):
+    """the cache model and the PVR times start at a mark (a text in input.log): None, or the one that `steps` hold"""
+    marks = [('FLYCAST_CACHESIM', m) for m in re.findall(r'mark=([^;@]+)', env.get('FLYCAST_CACHESIM', ''))]
+    marks += [('FLYCAST_PVRMS', x.rpartition('@')[0]) for x in env.get('FLYCAST_PVRMS', '').split(';') if '@' in x]
+    for v, m in marks:
+        if any(l[0] == 'L' and m in l for l in steps): return '%s, which starts at mark %r before the state' % (v, m)
+
+def state_check(path, ident, steps, env):
+    """None, or why this run cannot start from the state"""
+    old, ran = state_read(path)
+    bad = [k for k in sorted(set(old) | set(ident)) if old.get(k) != ident.get(k)]
+    if bad: return 'made with another %s' % ', '.join('%s (%s, now %s)' % (k, str(old.get(k))[:90], str(ident.get(k))[:90]) for k in bad)
+    i = 0
+    for want in ran:
+        while i < len(steps) and steps[i][0] not in ACT: i += 1
+        if i == len(steps) or steps[i] != want: return 'the pad must begin like the one that made it: step %d is %r, there %r' % (i + 1, steps[i] if i < len(steps) else 'end', want)
+        i += 1
+    return early_window(steps[:i], env)
+
 def matches(kind, text, line): return re.search(text, line) is not None if kind == 'r' else text in line
 
 def gpu_env():
@@ -300,13 +382,14 @@ def main(argv):
     if len(argv) < 2 or argv[0] in ('-h', '--help'): print(__doc__); return 2
     script, content = argv[0], argv[1]
     opt = {'--out': None, '--fields': '216000', '--wall': '1800', '--tmo': None, '--system': None, '--png-every': '0',
-           '--until-serial': None, '--mem': os.environ.get('FLYCAST_MEM', '1400')}
-    core_opts, ram32, compile_only, i = [], False, False, 2
+           '--until-serial': None, '--save-state': None, '--load-state': None, '--fast': None, '--mem': os.environ.get('FLYCAST_MEM', '1400')}
+    core_opts, ram32, compile_only, save_only, i = [], False, False, False, 2
     while i < len(argv):
         a = argv[i]
         if a == '--ram32':   # user rule 2026-12-09: stock 16 MiB only; no 32 MiB runs of any kind
             print('run_script: --ram32 is disabled: all testing runs on the stock 16 MiB Dreamcast', file=sys.stderr); return 2
         elif a == '--compile-only': compile_only = True
+        elif a == '--save-only': save_only = True
         elif a == '--opt':
             if '32mb' in argv[i + 1]: print('run_script: 32 MiB core option refused (stock 16 MiB only)', file=sys.stderr); return 2
             core_opts.append(argv[i + 1]); i += 1
@@ -323,10 +406,11 @@ def main(argv):
     if not os.path.exists(content): print('no such content', content); return 2
     try: comp.out = resolve_symbols(comp.out, content)
     except (ScriptError, OSError) as e: print('script error:', e); return 2
-    fe = os.environ.get('FLYCAST_INPUT_FE') or os.path.join(PORT, 'build-input', 'flycast-headless-input')
+    fe = os.environ.get('FLYCAST_INPUT_FE') or os.path.join(PORT, 'build-input', 'flycast-headless-state')
     fdir = os.environ.get('FLYCAST_DIR', os.path.expanduser('~/Downloads/saturncast-linux-x64/flycast'))
+    if opt['--fast'] and os.path.exists(fdir.rstrip('/') + '-state/flycast_libretro.so'): fdir = fdir.rstrip('/') + '-state'
     here = os.path.dirname(os.path.abspath(__file__))
-    srcs = [os.path.join(here, f) for f in ('mkfrontend.py', 'input_engine.c')]
+    srcs = [os.path.join(here, f) for f in ('mkfrontend.py', 'input_engine.c', 'state.c')]
     if not os.path.exists(fe) or any(os.path.getmtime(x) > os.path.getmtime(fe) for x in srcs):
         print('building', fe)
         os.makedirs(os.path.dirname(fe), exist_ok=True)   # fresh checkout / Deck tree: build-input/ does not exist yet
@@ -342,6 +426,9 @@ def main(argv):
             'reicast_internal_resolution=640x480', 'reicast_analog_stick_deadzone=0%', 'reicast_trigger_deadzone=0%']
     if ram32: opts.append('reicast_dc_32mb_mod=enabled')
     opts += core_opts
+    env = dict(os.environ, FLYCAST_SERIAL_CONSOLE='1')
+    env.setdefault('FLYCAST_GDLAT', '1')     # GD-ROM seek/rotation/CAV transfer model (fork branch hw-gdlat); 0 = stock HLE
+    env.setdefault('FLYCAST_FULLMMU', '1')   # forced full MMU (tools/run_flycast.sh); 0 = stock Flycast 2.7 behaviour
     cmd = [os.path.join(PORT, 'tools/memguard.sh'), opt['--mem'], fe, '--core', os.path.join(fdir, 'flycast_libretro.so'),
            '--content', os.path.abspath(content), '--out', os.path.abspath(out), '--system', os.path.abspath(sysdir),
            '--fields', opt['--fields'], '--wall-limit', opt['--wall'], '--input', os.path.abspath(steps)]
@@ -352,6 +439,43 @@ def main(argv):
     for o in opts:
         if 'emulate_framebuffer' in o and not o.endswith('=enabled'): print('framebuffer emulation must stay enabled'); return 2
         cmd += ['--opt', o]
+    fast = None                          # --fast: (state file, FE options that make it)
+    if opt['--save-state'] or opt['--load-state'] or opt['--fast']:
+        import hashlib, json
+        try:
+            core = os.path.join(fdir, 'flycast_libretro.so')
+            with open(core, 'rb') as f:
+                if b'DCPORT_STATE1' not in f.read(): raise ScriptError('the core in %s does not save all that its clock depends on; FLYCAST_DIR=~/Downloads/saturncast-linux-x64/flycast-state or flycast-model-state does' % fdir)
+            ident = state_ident(core, content, opts, comp.device, env)
+            vmu = os.path.exists(os.path.join(sysdir, 'dc', 'vmu_save_A1.bin'))
+            def label_step(label):
+                if label.startswith('field:'): int(label[6:]); return len(comp.out)
+                k = next((k for k, l in enumerate(comp.out) if l in ('L ' + label, 'P ' + label)), None)
+                if k is None: raise ScriptError('the script has no `mark` or `png` step %r' % label)
+                if any(l[0] == 'O' for l in comp.out[:k]): raise ScriptError('no state after an `option` step')
+                return k
+            if opt['--save-state']:
+                sf, at, label = opt['--save-state'].rpartition('@')
+                if not at: raise ScriptError('--save-state FILE@LABEL')
+                label_step(label)
+                cmd += ['--save-state', os.path.abspath(sf), '--save-label', label] + ['--save-only'] * save_only
+            if opt['--load-state']:
+                if int(opt['--png-every']): raise ScriptError('--load-state: use `png` steps, not --png-every')
+                if vmu: raise ScriptError('--load-state brings its own VMU image; %s has one' % sysdir)
+                why = state_check(opt['--load-state'], ident, comp.out, env)
+                if why: raise ScriptError('%s refused: %s' % (opt['--load-state'], why))
+                cmd += ['--load-state', os.path.abspath(opt['--load-state'])]
+            if opt['--fast'] and not (opt['--save-state'] or opt['--load-state']):
+                label = opt['--fast']; k = label_step(label)
+                why = ('--png-every' if int(opt['--png-every']) else 'the VMU image in ' + sysdir if vmu else 'a `field:` label' if label.startswith('field:')
+                       else early_window(comp.out[:k], env))
+                if why: print('--fast: a full run, because of', why)
+                else:
+                    key = json.dumps([ident, [l for l in comp.out[:k] if l[0] in ACT]], sort_keys=True)
+                    d = os.environ.get('FLYCAST_STATES', '/tmp/dcport-states'); os.makedirs(d, exist_ok=True)
+                    fast = (os.path.join(d, hashlib.sha256(key.encode()).hexdigest()[:20] + '.state'), label)
+            cmd += ['--state-ident', json.dumps(ident, sort_keys=True)]
+        except (ScriptError, OSError, ValueError, StopIteration) as e: print('state error:', e); return 2
     tmo = int(opt['--tmo'] or int(float(opt['--wall'])) + 120)
     # the machine-wide emulator slots of tools/run_flycast.sh
     # (FIFO: queue dcport-flycast.q/<prio><ns>.<pid>, only the oldest live waiter takes a slot; FLYCAST_PRIO=0 first).
@@ -382,12 +506,22 @@ def main(argv):
         if f.endswith('.%d' % os.getpid()):
             try: os.remove(os.path.join(qd, f))
             except OSError: pass
+    if fast:   # decided now, not before the queue: a run ahead in it may have made the state
+        if os.path.exists(fast[0]):
+            os.utime(fast[0]); mine = os.path.join(out, 'start.state')   # a link: the clean-up below cannot take it away
+            try: os.link(fast[0], mine)
+            except OSError: shutil.copy(fast[0], mine)
+            cmd += ['--load-state', os.path.abspath(mine)]
+        else: cmd += ['--save-state', fast[0], '--save-label', fast[1]]
+        print('--fast:', 'starts from' if '--load-state' in cmd else 'a full run that makes', fast[0], flush=True)
+        for f in os.listdir(os.path.dirname(fast[0])):   # 11 MB each: gone a day after their last use
+            f = os.path.join(os.path.dirname(fast[0]), f)
+            try:
+                if time.time() - os.path.getmtime(f) > 86400: os.remove(f)
+            except OSError: pass
     t0 = time.time()
     with open(os.path.join(out, 'stdout.txt'), 'w') as so, open(os.path.join(out, 'stderr.txt'), 'w') as se:
-        env = dict(os.environ, FLYCAST_SERIAL_CONSOLE='1')
-        env.setdefault('FLYCAST_GDLAT', '1')     # GD-ROM seek/rotation/CAV transfer model (fork branch hw-gdlat); 0 = stock HLE
         print('GD-ROM latency model FLYCAST_GDLAT=%s (a core not built from hw-gdlat ignores it)' % env['FLYCAST_GDLAT'], flush=True)
-        env.setdefault('FLYCAST_FULLMMU', '1')   # forced full MMU (tools/run_flycast.sh); 0 = stock Flycast 2.7 behaviour
         env.update(gpu_env())   # frontend.c defaults to llvmpipe
         if env['FLYCAST_FULLMMU'] == '0': del env['FLYCAST_FULLMMU']   # the core only tests that the variable exists
         # Early stop: a run whose serial already matched an expect_absent pattern has failed; it is stopped GRACE s after
@@ -414,6 +548,7 @@ def main(argv):
                         hit_t = time.time(); print('early stop: %r (expect_absent), stopping in %.0f s' % (line[:120], grace), file=sys.stderr); break
             if hit_t is not None and time.time() - hit_t > grace: p.terminate()
     fd.close()
+    if os.path.exists(os.path.join(out, 'start.state')): os.remove(os.path.join(out, 'start.state'))
     wall = time.time() - t0
     h = {}
     if os.path.exists(os.path.join(out, 'harness.txt')):

@@ -14,10 +14,12 @@ Changes against the stock frontend.c:
      instead of a byte-wise FNV-1a of a row-flipped, alpha-forced copy (~1.6-3 ms per field on the emulator's main
      thread: every field is presented with framebuffer emulation). Same predicate (the flip is a fixed permutation),
      minus hash collisions; the flip and alpha fill run only when a PNG is written (same PNG bytes).
+  7. --save-state / --load-state: save states (tools/input/state.c).
 usage: mkfrontend.py <flycast source dir> <frontend.c> <out binary>"""
 import os, re, subprocess, sys
 fc, src, out = sys.argv[1:4]
-engine = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'input_engine.c')
+here = os.path.dirname(os.path.abspath(__file__))
+engine, state = os.path.join(here, 'input_engine.c'), os.path.join(here, 'state.c')
 s = open(src).read()
 def rep(old, new):
     global s
@@ -32,7 +34,7 @@ rep('static const char *g_defk[256];',
     'static void inlogf(const char *fmt, ...);\n'
     'static const char *g_defk[256];')
 s, n = re.subn(r'static int write_png\(const char \*path, const uint8_t \*rgba, unsigned w, unsigned h\)\n\{.*?\n\}\n',
-               'static void save_png(const char *tag);\n#include "%s"\n' % engine, s, flags=re.S)
+               'static void save_png(const char *tag);\n#include "%s"\n#include "%s"\n' % (engine, state), s, flags=re.S)
 assert n == 1
 rep('''static void save_png(const char *tag)
 {
@@ -97,6 +99,11 @@ rep('                g_serial_tail_n = 0;\n',
     '                g_serial_tail_n = 0;\n')
 rep('        else if (ARG("--pad")) g_pad_path = argv[++i];',
     '        else if (ARG("--input")) g_in_path = argv[++i];\n'
+    '        else if (ARG("--save-state")) g_st_save = argv[++i];\n'
+    '        else if (ARG("--save-label")) g_st_label = argv[++i];\n'
+    '        else if (!strcmp(argv[i], "--save-only")) g_st_only = 1;\n'
+    '        else if (ARG("--load-state")) g_st_load = argv[++i];\n'
+    '        else if (ARG("--state-ident")) g_st_ident = argv[++i];\n'
     '        else if (ARG("--device0")) g_dev0 = (unsigned)strtoul(argv[++i], NULL, 0);\n'
     '        else if (ARG("--pad")) g_pad_path = argv[++i];')
 rep('    /* serial console: the core writes it to fd 1 */',
@@ -120,6 +127,18 @@ rep('    for (int i = 0; i < g_nopt; i++) fprintf(s, "option.%s = %s\\n", g_optk
     '    if (g_have_input) fprintf(s, "input_steps_done = %d\\ninput_steps = %d\\ninput_result = %s\\ninput_fail_step = %ld\\nrumble_events = %d\\n",\n'
     '                              g_in_i, g_nin, g_in_result, g_in_fail_step, g_nrum);\n'
     '    fclose(s);')
+# save states
+rep('    void *so = dlopen(g_core', '    if ((g_st_save && !g_st_label) || ((g_st_save || g_st_load) && !g_have_input)) { logf_("[state] needs --input and --save-label\\n"); return 1; }\n'
+    '    if (g_st_load && st_open()) return 1;\n    void *so = dlopen(g_core')
+rep('    SYM(retro_unload_game)', '    SYM(retro_serialize_size) SYM(retro_serialize) SYM(retro_unserialize)\n'
+    '    p_st_size = p_retro_serialize_size; p_st_get = p_retro_serialize; p_st_set = p_retro_unserialize;\n    SYM(retro_unload_game)')
+rep('    double t0 = now_s(), tprev = t0;\n    for (g_field = 0;',
+    '    if (g_st_load) {\n'
+    '        g_st_warm = 1; p_retro_run(); p_retro_run(); g_st_warm = 0;\n'
+    '        if (st_restore()) return 1;\n'
+    '    }\n'
+    '    double t0 = now_s(), tprev = t0;\n    for (g_field = g_start_field;')
+rep('    if (g_wav) fwrite(d, 4, frames, g_wav);', '    if (g_st_warm) return frames;\n    if (g_wav) fwrite(d, 4, frames, g_wav);')
 open(out + '.c', 'w').write(s)
 subprocess.check_call(['cc', '-O2', '-Wall', '-Wno-unused-parameter', '-Wno-unused-function', '-std=gnu11',
                        '-I' + fc + '/core/deps/libretro-common/include', '-I' + fc + '/core/deps/SDL/src/video/khronos',
