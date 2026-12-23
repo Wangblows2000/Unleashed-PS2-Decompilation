@@ -143,6 +143,9 @@ static uint32_t warm_pg, warm_n, vu_pg, vu_n;   /* .cold pages of the next and w
 static uint32_t next_pg, next_n;             /* pages of the next tier past the head: stage play code outside the pinned tiers (next_keep) */
 static uint8_t play_pi[FK_BASE];             /* page-ins since the play start (play_count) */
 static volatile uint32_t play_on;
+/* a load or a play begins: the periods measured so far say nothing about it (load code comes back once a stage: a period of ~300 page-ins, and the
+ * clock hardly moves in play, so it held its slot for the whole play in front of the file pages) */
+static void l2_phase(void) { memset(l2_last, 0, sizeof l2_last); memset(l2_per, 0, sizeof l2_per); }
 /* page-ins until pg's expected next page-in; ~0 = unknown or overdue. The pages without a period, first the one whose loss costs most:
  * a file page dropped since this load (its return is 2-3 drive commands, a code page's one), in play only if this play asked for it (night
  * 0x4E: 13-52 hits a play; other stages 0-3, of 30 pages filed in the load); in play, code this play has used; the next tier (in the load
@@ -150,9 +153,6 @@ static volatile uint32_t play_on;
  * the rest of their class is on the same pages of the rare tier). Once a play has asked for FK_MANY file pages, the others go before the next
  * tier: no stage is known to do both. A period counts within a load or a play only (l2_phase). The warm tier is the code of loads and talk scenes: with those outside
  * play, behind them in play (0x8000). */
-/* a load or a play begins: the periods measured so far say nothing about it (load code comes back once a stage: a period of ~300 page-ins, and the
- * clock hardly moves in play, so it held its slot for the whole play in front of the file pages) */
-static void l2_phase(void) { memset(l2_last, 0, sizeof l2_last); memset(l2_per, 0, sizeof l2_per); }
 static uint32_t l2_due(uint32_t pg) {
     uint32_t per = l2_per[pg], age = (uint16_t)(l2_fc - l2_last[pg]);   /* 16 bits: ~30 min of page-ins at night rates */
     if (!per || per == 0xFFFFu || age > per + per / 2 + 8) {
