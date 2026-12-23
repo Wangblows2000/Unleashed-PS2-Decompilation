@@ -35,6 +35,10 @@ int dc_lzp_open(const dc_disc_file *f, uint32_t plain_size);
  * dc_disc queue, a page-in), then decoded in place; bytes past the image's end zeroed. Returns the sectors read, -1 on a
  * read or decode error. Plain image: one read of the page's sectors into the frame, as before CLZ1. */
 int dc_lzp_read_page(const dc_disc_file *f, uint32_t page, void *frame, int urgent);
+/* The same in two halves, for a caller that does not wait: queue the page's read (0, or -1 with nothing queued); when r->state is
+ * DC_DISC_REQ_OK, decode it in place (sectors read, or -1). */
+int dc_lzp_page_submit(const dc_disc_file *f, uint32_t page, void *frame, dc_disc_req *r);
+int dc_lzp_page_finish(uint32_t page, void *frame);
 /* Pages [first, first + n) for a bulk fill (L2 head at boot): their sectors in as few reads as fit in `stage`
  * (stage_size bytes, 32-byte aligned), each page decoded into `frame` (a full plain page is passed in the stage) and
  * handed to put(page, data, u). Returns the pages delivered (fewer than n after a read or decode error). */
