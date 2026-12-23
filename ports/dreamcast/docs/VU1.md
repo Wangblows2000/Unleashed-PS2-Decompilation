@@ -2054,6 +2054,13 @@ Three mesh families go from the disc's records to TA vertex entries in one step:
   row of the same matrix, v one FIPR), then the skinned path's `dc_skin_c`. One alpha per mesh (the light program's), no word of it per vertex.
   E = mem[1008..1011] must give q = 1 for every normal (row 2 = 0 0 0 1; else the kernels: "strips:" line, "environment").
   The near-plane cut lights first and cuts the colours and u v, as the VU library does.
+- Skinned with a second layer (hw-sean 2026-12-23; render state 3: 404d6534 + 641dc91d two bones, 4428160b + 44c00b88 one bone; the enemies of night stage 0x4E's
+  battle): the program sends each batch twice, as 51e3322a / 3c86d23c do and then with uv = E (n, 1), E = mem[1012..1015], and other colour factors and caps
+  (mem[500], [501], [503]), each after its PRMODE (mem[504..505]).  `skin_env` draws all batches of the first layer, then all of the second, by the same loops;
+  x y and 1 / w of the two are the same words.  The game sets ABE on both; a first layer with vertex alpha 1 covers all but where its texels are translucent, and
+  only there may the order of the batches show.  Not taken (the program does it): a first layer with less alpha, q not 1, the near plane.  A batch of which only the first
+  layer was taken is drawn again whole by the program.  The rest of the family (3644da0e, 82b9cf29: uv from the position / from uv) is not done.
+  Stripbench corpus: `mesh_corpus.py --state 3`; per vertex, both layers: about 500 cycles.
 - Runner `dc_strip_run` / `dc_skin_run` (called by dc_nnmesh_run / nm_skin for a program's second and later runs): the rows, uv, fog, lights are
   rebuilt when dc_vu1_kgen changes. Rigid batches: 7 sphere tests by FIPR (4 window edges, depth range near / far, size). gs_pvr is asked
   (gs_pvr_vu_fuse_done) only for a lower alpha minimum or a depth outside the known range; the first / last depth samples are the
@@ -2061,7 +2068,7 @@ Three mesh families go from the disc's records to TA vertex entries in one step:
 - Back faces: VF16.z != 0 (the program sets ADC) is the PVR's culling by winding (`gs_pvr_vu_cull`): the run has a TA batch and a header of its own,
   the header goes back to "cull if small" after it. An odd triangle that starts a strip after a near-plane cut gets one repeated vertex.
 - The old path keeps (dc_nnmesh_raw / nm_skin_codes give it its input back): a program's first run, natives off, MODE / MASK, no room or a state gs_pvr
-  refuses, flags 6, 0x12 / 0x32, silhouettes, a skinned batch across the near plane, light set-ups
+  refuses, flags 6, 0x12 / 0x32, silhouettes (755c86fc, 4b85353b: untextured, and dc_vu1n_run_open takes only STQ states), a skinned batch across the near plane, light set-ups
   with a negative colour or a cap under 128.
 - Cuts (`near_batch`, `cut`): as the game's clipper (dc_vu1_native.c c_near_isect, c_xy_isect).  First the near plane, uv and colour linear in
   space; then its window (2048 +- 2040 GS pixels) with s/w, t/w, 1/w and the colour linear on the screen; sent as its fan.  Both parts are needed:

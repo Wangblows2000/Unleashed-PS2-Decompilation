@@ -258,3 +258,17 @@ from the regenerated text_order.txt; the base would gain part of that from a new
 The strips with the old order: Dragon Road -7.3 +- 0.5 (260 pairs), tutorial +2.0 +- 0.4, night +3.4 (medians): dma_chain1 had moved onto dc_vu1_vif1_run's cache lines.
 So run order_text.py after a merge of this branch; its new sizes shift the functions behind them.
 Memory: .text +2,944, .bss +1,504 bytes before the new order; KOS low-water 77 -> 79 KiB. Models -1.6 MB unpacked, ONEPS2.AFS -1.3 MB. Not run on a console.
+
+## Skinned environment-map layer (hw-sean against hw-lit f6a66e8df; NOSTATS=1, cache simulator, console cost model, frame skip off, ms per update)
+Night 0x4E (Jungle Joyride), the battle: 20 updates from 1300 fields after bench:run_start (updates 4992-5011 / 5007-5026: other game states, ab.py finds no pairs, so medians).
+| | base | new |
+|---|---|---|
+| elapsed, median | 252 | 186 |
+| busy, mean | 244.9 | 181.6 |
+| the same without l2_get / l2_write (dc_cold.c) | 242.7 | 158.0 |
+| 404d6534 + 641dc91d, translated | 54.4 | 0.1 |
+| gif_stream_full, build_state, memcpy, dc_vu1_run, pf_*, vertex_kick | 26.6 | 7.0 |
+
+From update 5009 on both builds page code between RAM and the VRAM store (l2_get + l2_write, 23.6 ms per update in the new window, which holds 18 such updates; the base's holds 3).
+Left there: 755c86fc (silhouettes, untextured) 7.4, near_batch 4.5. Before the battle the stage never runs these programs. Dragon Road (control, does not run them):
+-3.2 +- 2.4 busy, median of 55 pairs, with the build whose new path was still refused; code placement, not a gain of this change. Not run on a console.

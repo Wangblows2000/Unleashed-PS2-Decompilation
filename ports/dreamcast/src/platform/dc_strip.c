@@ -738,8 +738,8 @@ NI uint32_t skin_all(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const 
 }
 /* 404d6534 / 4428160b (skinned, two / one bone, render state 3) send each batch twice: as 51e3322a / 3c86d23c do, then with uv = E (n, 1), E = mem[1012..1015], and other colour
  * factors and caps (mem[500], [501], [503] for [496], [497], [499]), each packet after its PRMODE (mem[504..505]; the second one's value is the
- * upper half of the first's).  Here all batches of the first layer, then all of the second: the first is opaque (else not taken), so the picture is the
- * same.  A batch only the first layer took is drawn again by the program, over the same pixels.  It reads every constant from memory for each batch */
+ * upper half of the first's).  Here all batches of the first layer, then all of the second: the first layer's vertex alpha is 1 (else not taken), so this
+ * differs only behind translucent texels of a nearer batch, which show the first layer of the batch behind them without its second.  A batch only the first layer took is drawn again by the program, over the same pixels.  It reads every constant from memory for each batch */
 NI void layer(dc_vu1_t *v, const int two) {
     dc_vq_t *const m = v->mem;
     const float *const a = m[two ? 500 : 496].f, *const b = m[two ? 501 : 497].f;
@@ -753,7 +753,8 @@ NI uint32_t skin_env(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const 
     static uint32_t no = ~0u;                                     /* the second layer refused under these constants: not asked again for every batch */
     const dc_vq_t *const m = v->mem;
     const uint32_t pc = v->tpc;
-    if ((dc_vu1_ta_on == 0) | (no == dc_vu1_kgen) | ((m[504].u[0] & 0x7FFF) != 1) | (m[504].u[2] != 0xE) | (m[505].u[2] != 0x1B) | (m[505].u[0] >> 6 & 1)) {   /* one A+D, PRMODE, ABE */
+    if ((dc_vu1_ta_on == 0) | (no == dc_vu1_kgen) | ((m[504].u[0] & 0x7FFF) != 1) | (m[504].u[2] != 0xE) | (m[505].u[2] != 0x1B)
+        | (m[505].u[0] >> 6 & (uint32_t)!((m[1023].f[3] * m[497].f[3] >= 128.0f) & (m[499].f[2] >= 128.0f)))) {   /* one A+D, PRMODE; ABE with an alpha under 1 */
         ST(dc_strip_stats.r_state++); return 0;
     }
     layer(v, 0);
