@@ -509,6 +509,8 @@ dc_dbgio.o:pump @384e0
 +dcmv_audio_clock_us
 dc_vu1_native.o:lib_clip @38580
 +nmmgr_get_list
+dc_cri_adx_server @
+__wrap_func_006B8F98 @
 func_006C0E90 @39e00
 func_00286520 @39f40
 func_006BD128 @39f60
@@ -536,7 +538,6 @@ func_00688AB0 @3de20
 func_006A61B8 @3dfe0
 func_0066E350 @3e1a0
 func_00659128 @3e980
-func_006B4888 @3ea60
 func_006624A0 @3ebe0
 func_00689188 @3ec40
 func_006B95A8 @3ecc0
@@ -553,7 +554,6 @@ func_006A9F30 @3f600
 func_006A8550 @3f6a0
 func_006A5430 @3f840
 func_006A9230 @3f8e0
-func_006B8F98 @3f920
 func_006B0208 @3fb60
 func_0065B188 @3fd60
 func_006B00C0 @3fe00
