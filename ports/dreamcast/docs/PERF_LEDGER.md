@@ -378,3 +378,6 @@ without / with the fix, ab.py --state, 293 pairs of equal state: game thread -0.
 (-0.60 +- 1.41 mean, median -0.60 +- 0.40). HUD updates in the window 300 -> 174 (the first 6 s after a HUD start run at full rate). Night and tutorial not measured.
 Merged with hw-c16 843787c2e (a85e8abc5, default build, Deck): story_tutorial_clear_b.pad (7 stage ends through the result screen, longest update in that part of the run
 1550 ms; no before run), Dragon Road and night 0x3C pads: PASS, no PVR-GUARD, FAULT or HANG. The bench chain was not repeated on the merged tree. No console run.
+After the review (ecef84f9b; GD-ROM latency model, one run each, Deck, against hw-c16 843787c2e): the watchdog's limit in the teardown update is 60 s (printed with
+`cold: stage left`). Stage ends, updates of 1 s or more: 0x1E -> 0x24 3403 + 2166 -> 3102 + 2200 ms, 0x24 -> 0x2A 2262 + 1972 -> 1765 + 2142. Two misses with respawn on 0x24:
+play after the first respawn read 3 -> 1 code pages from the disc, 4 -> 4 file pages, no overlay page in either; no read-ahead while the miss is on screen.
