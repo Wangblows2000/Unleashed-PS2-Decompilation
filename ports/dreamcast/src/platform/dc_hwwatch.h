@@ -28,9 +28,15 @@ __attribute__((weak)) volatile uint32_t dc_perf_us[DCP_N];
 __attribute__((weak)) volatile uint32_t dc_perf_upd_n, dc_perf_upd_us, dc_perf_upd_max;   /* game updates, sum / worst us */
 __attribute__((weak)) volatile uint32_t dc_perf_rtmo;                                      /* PVR render timeouts since boot */
 static inline void dc_perf_add(int k, uint32_t us) { dc_perf_us[k] += us; }
+#ifdef DC_BENCH
+void dc_bench_upd(uint32_t us);   /* BENCH=1: dc_bench.c */
+#endif
 static inline void dc_perf_update(uint32_t us) {   /* one game update took us (dc_gfx_policy.c dc_fskip_flip) */
     dc_perf_upd_n++; dc_perf_upd_us += us;
     if (us > dc_perf_upd_max) dc_perf_upd_max = us;
+#ifdef DC_BENCH
+    dc_bench_upd(us);
+#endif
 }
 /* The perf line's current text (dc_hud.c; "" before the first second), shown in the hang report too. */
 extern const char *dc_hud_text(void) __attribute__((weak));

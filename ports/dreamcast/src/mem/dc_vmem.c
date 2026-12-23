@@ -135,10 +135,15 @@ static inline int fdropped(const region_t *r, uint32_t pg) { return r->fsa && r-
 static void fsub_free(region_t *r, uint32_t pg);
 static void dz_free(region_t *r, uint32_t pg);
 static int fdelta(const region_t *r, uint32_t pg);
+extern int dc_cold_file_held(uint32_t sa, uint32_t eo, int in) __attribute__((weak));   /* a slot holds the page (in: a frame does) */
+/* in: 1 = the VRAM copy of the page's file bytes is a spare one (a frame holds them, or nobody needs them), 0 = it is the only
+ * one (the page was stored to: a later delta needs it), -1 = only asked. At most FK_N compares, IRQs off (iwrite calls it) */
+static inline int base_held(const region_t *r, uint32_t pg, int in) { return dc_cold_file_held && dc_cold_file_held(r->fsa[pg], r->feo[pg], in); }
 static inline void fforget(region_t *r, uint32_t pg) {   /* the page is no longer the file's bytes (+ a delta) */
     if (r->fsa && r->fsa[pg]) {
         FEV(r, pg, r->apt[pg] ? 4 : 3);
         if (fdelta(r, pg)) dz_free(r, pg);               /* DELTA-DROPPED: its content goes away with the record */
+        base_held(r, pg, 1);                             /* nobody needs the file's bytes: its L2 slot goes before any code page */
         r->fsa[pg] = 0; fs.forgot++; fsub_free(r, pg);
     }
 }
@@ -484,7 +489,7 @@ static uint32_t rta[RT_MAX];            /* slot -> VRAM address (32-byte aligned
 static uint32_t rto[RT_MAX];            /* slot -> owner (region << 16 | page) of the page it holds, NOWN = empty */
 static uint8_t rtw[RT_MAX];             /* fnzw of the page (census) */
 static unsigned nrt, rt_hold;           /* slots; rt_hold: dc_vm_vraw_release running (no new copies) */
-static struct { uint32_t st, rs, pf, mig, migfail, grown, freed, held, hw, gfail; uint64_t sns, rns; } rts;
+static struct { uint32_t st, rs, pf, mig, migfail, grown, freed, held, hw, gfail, taken; uint64_t sns, rns; } rts;
 /* Grow backoff (g84: free VRAM above the keep threshold but no 64 KiB contiguous block, so every flip's grow failed and
  * KOS printed "out of PVR memory" each time; the rule shared with the L2 and zvram grows): after a failed pvr_mem_malloc,
  * no retry until vram_free is 64 KiB above the lowest value seen since the failure, or RT_BACKOFF grow calls passed. */
@@ -1509,9 +1514,16 @@ static inline int frec(unsigned i) {                    /* frame i holds a page 
 extern int dc_cold_file_get(uint32_t sa, uint32_t eo, void *dst) __attribute__((weak));   /* src/mem/dc_cold.c: file pages in */
 extern void dc_cold_file_put(uint32_t sa, uint32_t eo, const void *src) __attribute__((weak));   /* the VRAM L2 slots */
 extern int dc_cold_in_play(void) __attribute__((weak));   /* stage play (dc_cold.c play_watch): the disc is the music's */
+extern uint32_t dc_cold_l2_yield(void) __attribute__((weak));   /* one L2 slot's VRAM block, for good (rt_last) */
 /* Stage play: a refused page stored to since its file read goes to the raw tier with its record forgotten (0.4 ms there,
  * as much back), not to a delta: a delta page needs the file's bytes again, 2-3 drive commands at its return, and an AD
- * (ad_pass) needs them at once (Dragon Road play: 7 AD passes and 4 re-reads in 30 s, two thirds of the AFS commands). */
+ * (ad_pass) needs them at once (Dragon Road play: 7 AD passes and 4 re-reads in 30 s, two thirds of the AFS commands).
+ * With no raw slot free it stays in its frame (as a refused page without a file does) unless VRAM holds the file's bytes,
+ * for the AD and for the return (base_held). The AD never reads the disc in play; the return may, once: the base is looked
+ * for at the drop only, and L2 can lose it before the return. A frame that is needed and found nowhere else comes from
+ * rt_last. Not so a page with few changes (at most DELTA_MAX sub-blocks): it is delta-dropped whether VRAM holds the file's
+ * bytes or not, and may read the disc once at its return. Held back like the others, such pages filled the pool where the
+ * raw tier had no VRAM to grow (night 0x3C, one run of three: 260 file pages/s dropped and re-read for 8 s). */
 static inline int play_raw(void) { return dc_cold_in_play && dc_cold_in_play(); }
 static int fdrop_(unsigned i, int mode);
 static int fdrop(unsigned i, int mode) {                /* + snapshot of the page's wanted lines (dc_vm_peek) */
@@ -1537,7 +1549,8 @@ static int fdrop_(unsigned i, int mode) {
         unsigned slot = r->fsi[page] - 1u;
         uint32_t m = 0, n, q = 0;
         for (unsigned k = 0; k < NSUBB; k++) if (cur[k] != sbh[slot][k]) m |= 1u << k;
-        if (!mode) return 0;
+        const int held = base_held(r, page, 0);          /* no frame holds the file's bytes now: a VRAM copy is the only one, in every branch */
+        if (!mode) return 0;                             /* (the caller compresses it, or forgets the record: raw tier) */
         dhist[__builtin_popcount(m)]++;                  /* statistics (anon: delta): changed sub-blocks per delta attempt */
         dlog[dlogn & 15].va = r->va + (page << 16); dlog[dlogn & 15].pc = r->apc ? r->apc[page] : 0; dlog[dlogn & 15].m = m; dlogn++;
         if ((unsigned)__builtin_popcount(m) > DELTA_MAX) {
@@ -1549,6 +1562,8 @@ static int fdrop_(unsigned i, int mode) {
                 adq[slot] = 1;
                 return 0;
             }
+            if (!held && mode == 1 && play_raw()) { ad_free(slot); adq[slot] = 1; return 0; }   /* the file's bytes left VRAM since:
+                                                          * its return would read the disc. Queued again */
             dh = adh[slot]; adh[slot] = 0;              /* AD drop: the delta becomes the page's (czh) */
             ad.cur--; ad.bytes -= zr_len(dh); ad.drops++;
             zs.dcur++; zs.dbytes += zr_len(dh); sdm[slot] = SDM_AD; sdh[slot] = h; fs.ddrops++;
@@ -1675,14 +1690,44 @@ static uint32_t zr_reclaim_(unsigned *bgv, uint32_t *bgh) {
     irq_restore(o);
     return out;
 }
+/* A refused page (FR_NZ) out of its frame when nothing else gives one: a raw slot, made from an L2 victim slot (a copy of
+ * disc data) or free VRAM when none is empty. Its file record, queue entry (adq) and AD (adh) go: it is an ordinary dirty
+ * page then. So a page queued for an AD can always leave, with no disc and no help from another thread. Pages not
+ * referenced since the clock's last look first. Not inside a slot release (rt_hold: that slot must not come back).
+ * 1 = a frame is on the free list. IRQs off. */
+static int rt_last(uint32_t now) {
+    unsigned v = zn;
+    if (rt_hold) return 0;
+    for (unsigned k = 0; k < 2 * zn && v == zn; k++) {
+        unsigned i = (zhand + k) % zn;
+        if (fown[i] == NOWN || !(fref[i] & FR_NZ) || (k < zn && (fref[i] & FR_REF)) || (fpin[i] && (uint32_t)(now - fpin[i]) < PIN_MS)) continue;
+        if (reg[fown[i] >> 16].rti) v = i;
+    }
+    if (v == zn) return 0;
+    if (!rt_room()) {
+        unsigned q = 0;
+        while (q < RT_MAX && rta[q]) q++;
+        if (q == RT_MAX) return 0;
+        uint32_t a = dc_cold_l2_yield ? dc_cold_l2_yield() : 0;
+        if (!a) a = (uint32_t)(uintptr_t)DC_PVRMEM_TOP(DC_VM_FRAME);
+        if (!a) return 0;
+        rta[q] = a; rto[q] = NOWN; nrt++; rts.taken++;
+    }
+    region_t *r = &reg[fown[v] >> 16];
+    uint32_t pg = fown[v] & 0xFFFFu;
+    zr_unkeep(r, pg);
+    if (frec(v)) fforget(r, pg);
+    return rt_store(v);
+}
 /* ---- last resort for a demand frame (anon_frame: a fault, a re-read) when the clock and the slabs found none ----
  * The compressed store's caches go first -- retained copies of resident pages (kept: their next eviction compresses
  * again) and ADs (their page's next drop makes a new one) -- and its holes are compacted out, zframes back to the pool;
  * the clock then runs once more (the store has room again). Last, CLEAN file pages that are not DMA-pinned are dropped
- * whatever their use, in clock order, until one frame is free (re-read on their next touch). It fails only when the
- * pool holds nothing but live compressed data and pages that are incompressible, stored to or pinned: memory really
- * exhausted. Optional work (prefetch, AD) never comes here (anon_frame_opt). DRAGOON (0x57) b55: the pool ran dry with
- * 511 KiB of retained copies in the store. IRQs off. */
+ * whatever their use, in clock order, until one frame is free (re-read on their next touch); then a refused page goes to
+ * VRAM taken from the code cache (rt_last). It fails only when the pool holds nothing but live compressed data, pinned
+ * pages and refused pages, with no L2 slot and no free 64 KiB of VRAM left: memory really exhausted. Optional work
+ * (prefetch, AD) never comes here (anon_frame_opt). DRAGOON (0x57) b55: the pool ran dry with 511 KiB of retained copies
+ * in the store. IRQs off. */
 static uint32_t zr_squeeze(void) {
     int o = irq_disable();
     uint32_t f, now = now_ms(), kb = zs.kbytes, adb = ad.bytes, zf0 = dc_zr_frames(), nd = 0;
@@ -1701,12 +1746,14 @@ static uint32_t zr_squeeze(void) {
         if (!ffile(i) || (fpin[i] && (uint32_t)(now - fpin[i]) < PIN_MS)) continue;
         if (fdrop(i, 0)) { nd++; f = anon_frame_raw(); }
     }
-    if (nd) tlb_flush_dyn();
+    int rl = !f && rt_last(now);
+    if (rl) f = anon_frame_raw();
+    if (nd || rl) tlb_flush_dyn();
     zs.squeezed += f != 0;
     if (zs.squeeze <= 32 || !(zs.squeeze & 63))
-        printf("anon: squeeze %lu: kept %lu KiB + AD %lu KiB freed, zframes %lu -> %lu, file pages dropped %lu: %s\n", (unsigned long)zs.squeeze,
+        printf("anon: squeeze %lu: kept %lu KiB + AD %lu KiB freed, zframes %lu -> %lu, file pages dropped %lu%s: %s\n", (unsigned long)zs.squeeze,
                (unsigned long)((kb - zs.kbytes) >> 10), (unsigned long)((adb - ad.bytes) >> 10), (unsigned long)zf0, (unsigned long)dc_zr_frames(),
-               (unsigned long)nd, f ? "frame" : "NONE (pool exhausted)");
+               (unsigned long)nd, rl ? ", a refused page to VRAM" : "", f ? "frame" : "NONE (pool exhausted)");
     irq_restore(o);
     return f;
 }
@@ -1856,7 +1903,9 @@ static unsigned rt_demand(void) {                       /* resident refused page
         n += reg[fown[i] >> 16].rti != NULL;
     }
     irq_restore(o);
-    return n;
+    /* play: enough ahead for the clock (called once per flip), not one per waiting page: 22 slots stood for 8 pages, and
+     * texture pressure took the VRAM back from the code cache (0x3C: 21 -> 9..13 victim slots) */
+    return play && n > RT_STEP ? RT_STEP : n;
 }
 /* the slot to give back: kind 0 empty, 1 + pages (moved back into frames); RT_MAX = none. IRQs off */
 static unsigned rt_victim(int kind) {
@@ -1886,9 +1935,10 @@ unsigned dc_vm_vraw_grow(uint32_t vram_free) {
         if (!p) { rtb.on = 1; rtb.low = vram_free; rtb.calls = 0; rts.gfail++; break; }
         int o = irq_disable();
         unsigned q = 0;
-        while (rta[q]) q++;
-        rta[q] = (uint32_t)(uintptr_t)p; rto[q] = NOWN; nrt++;
+        while (q < RT_MAX && rta[q]) q++;
+        if (q < RT_MAX) { rta[q] = (uint32_t)(uintptr_t)p; rto[q] = NOWN; nrt++; }
         irq_restore(o);
+        if (q == RT_MAX) { pvr_mem_free(p); break; }    /* a fault's rt_last took the last index since the test above */
         vram_free -= RT_BLK; n++; rts.grown++;
     }
     if (!n && empty > want + RT_SPARE) {                /* spare empty slots: one back to VRAM (the L2 victims, textures) */
@@ -2521,6 +2571,7 @@ void *dc_vm_anon_carve(uint32_t bytes) {
                     uint32_t x = zr_reclaim();
                     if (!x) break;
                     afree[nafree++] = x | 0x80000000u;
+                    if (fown[ti] == NOWN) { moved = 1; continue; }   /* the clock took this very frame (free now, or a zframe) */
                     rc = zr_store(ti, 0);
                 }
                 if (rc <= 0) break;
@@ -2930,7 +2981,18 @@ static void pager_entry(fault_t *f) {
  * changed sub-blocks back from the compressed store (IRQs off, with the publish) and must then hash to what it was when
  * dropped. 0 = page backed (or no longer DROPPED), -1 = read failed / no frame. */
 #define RF_WAIT_MS (PIN_MS + 500u)             /* past one DMA pin period: pinned frames are evictable again */
+static uint64_t rf_us;                         /* time in file_refill, lock wait included (dc_vm_slow_us) */
+void dc_vm_slow_us(uint32_t v[3]) {            /* totals for the "slow:" line (src/prof/dc_hud.c) */
+    v[0] = (uint32_t)((zs.cns + zs.rns + zs.dns) / 1000u); v[1] = (uint32_t)rf_us; v[2] = ad.ms * 1000u;
+}
+static int file_refill_(region_t *r, uint32_t pg, uint32_t pc);
 static int file_refill(region_t *r, uint32_t pg, uint32_t pc) {
+    uint64_t t0 = timer_us_gettime64();
+    int rc = file_refill_(r, pg, pc);
+    rf_us += timer_us_gettime64() - t0;
+    return rc;
+}
+static int file_refill_(region_t *r, uint32_t pg, uint32_t pc) {
     int rc = 0;
     tcg_t tg; tcg_save(&tg);
     mutex_lock(&refill_mtx);
@@ -2994,6 +3056,7 @@ static int file_refill(region_t *r, uint32_t pg, uint32_t pc) {
         xc_free(r, pg);
         r->pst[pg] = dh ? PST_DIRTIED : PST_CLEAN;       /* CLEAN: D=0 from the next miss, a store makes it DIRTIED */
         fown[fidx(f)] = ((uint32_t)(r - reg) << 16) | pg;
+        if (!dh && dc_cold_file_held) dc_cold_file_held(sa, eo, 1);   /* its VRAM copy is a spare one now (with an AD: the base) */
         fref[fidx(f)] = vr ? FR_REF : FR_REF | FR_RR;    /* RR (compress, not drop, next time) is the price of a disc read */
         if (!vr && !fhot_has(sa)) { fhot[fhotn++ % FHOT_N] = sa; fh.add++; }   /* its entry's other pages: not dropped from now on */
         bg_mark(fidx(f));
@@ -3162,8 +3225,12 @@ void dc_vm_note_file(uint32_t va, uint32_t len, uint32_t sa, uint32_t sb, uint32
             if (r->pst[pg] != PST_CLEAN) { r->pst[pg] = PST_CLEAN; n++; }
             if (r->fsa) {
                 if (r->fsi && r->fsi[pg]) ad_free(r->fsi[pg] - 1u);   /* the read rewrote it: an AD is stale */
-                if (sa && refill_fn) { r->fsa[pg] = sa; r->fsb[pg] = sb; r->feo[pg] = eoff + (off - (va - r->va)); r->fhs[pg] = fhash_sub(r->apt[pg] | 0x80000000u, fsub_get(r, pg)); }
-                else fforget(r, pg);
+                if (sa && refill_fn) {
+                    if (r->fsa[pg]) base_held(r, pg, 1);   /* the old record goes */
+                    r->fsa[pg] = sa; r->fsb[pg] = sb; r->feo[pg] = eoff + (off - (va - r->va));
+                    base_held(r, pg, 1);                 /* the frame holds the file's bytes */
+                    r->fhs[pg] = fhash_sub(r->apt[pg] | 0x80000000u, fsub_get(r, pg));
+                } else fforget(r, pg);
             }
         }
         irq_restore(o);
@@ -3296,20 +3363,24 @@ static void anon_attr(void) {
  * drops / re-reads per second and the CPU time they took (cumulative counters, window deltas). */
 /* AD (see adq): make the deltas of queued pages FCOLD_MS unseen, at most 2 per call (anon thread, can block). The file's
  * bytes are re-read into a fresh frame (+ the 2 refill temps, as file_refill), then with IRQs off the page minus them is
- * stored compressed with the page hash. */
+ * stored compressed with the page hash. In stage play only with the bytes in VRAM: an AD's read is 2 drive commands (~370 ms
+ * with their seeks) in front of the code page-ins of the game thread, which wait for the drive (Dragon Road: one update of
+ * 1.1 s, 3 page-ins behind a 590 ms AD). A page whose bytes are not there keeps its frame (rt_last if it is needed). */
 static void ad_pass(void) {
     static uint32_t sq_seen;                             /* a squeeze since the last pass: memory is short, no optional work */
     uint32_t sq = zs.squeeze;
     if (sq != sq_seen) { sq_seen = sq; ad.starved++; return; }
-    if (!refill_fn || !fown || !afree || (play_raw() && rt_room())) return;   /* stage play: no disc for an AD while the raw
-                                                          * tier has room; with none, a queued page could never leave its frame */
-    for (int done = 0, disc = 0; done < 2 && !(disc && play_raw()); done++) {   /* in play one disc read per pass: the music's drive */
+    if (!refill_fn || !fown || !afree) return;
+    for (int done = 0; done < 2; done++) {
         mutex_lock(&refill_mtx);
+        const int play = play_raw();                     /* asked with the lock held: play may start during the wait for it */
+        if (play && rt_room()) { mutex_unlock(&refill_mtx); return; }   /* a queued page goes there with no codec */
         int o = irq_disable();
         uint16_t n64 = now64();
         unsigned i;
         for (i = 0; i < zn; i++)
-            if (fown[i] != NOWN && (fref[i] & FR_NZ) && !(fref[i] & FR_REF) && frec(i) && adpend(i) && (uint16_t)(n64 - fseen[i]) >= FCOLD64) break;
+            if (fown[i] != NOWN && (fref[i] & FR_NZ) && !(fref[i] & FR_REF) && frec(i) && adpend(i) && (uint16_t)(n64 - fseen[i]) >= FCOLD64
+                && (!play || base_held(&reg[fown[i] >> 16], fown[i] & 0xFFFFu, -1))) break;
         if (i == zn) { irq_restore(o); mutex_unlock(&refill_mtx); return; }
         region_t *r = &reg[fown[i] >> 16];
         uint32_t pg = fown[i] & 0xFFFFu, slot = r->fsi[pg] - 1u, sa = r->fsa[pg], sb = r->fsb[pg], eo = r->feo[pg];
@@ -3322,7 +3393,7 @@ static void ad_pass(void) {
         uint64_t t0 = timer_ns_gettime64();
         int rc = -1, vr = t2 && dc_cold_file_get && !dc_cold_file_get(sa, eo, (void *)(uintptr_t)f) && fhash(f) == r->fhs[pg];   /* from VRAM, */
         if (vr) rc = 0;
-        else if (t2) { disc = 1; rc = refill_fn((void *)(uintptr_t)f, sa, sb, eo, (void *)(uintptr_t)t1, (void *)(uintptr_t)t2); }   /* else the disc */
+        else if (t2 && !play) rc = refill_fn((void *)(uintptr_t)f, sa, sb, eo, (void *)(uintptr_t)t1, (void *)(uintptr_t)t2);   /* else the disc */
         if (!rc && !vr && dc_cold_file_put) dc_cold_file_put(sa, eo, (const void *)(uintptr_t)f);   /* the base of this page's refill */
         o = irq_disable();
         uint32_t pa = r->apt[pg];
@@ -3335,7 +3406,7 @@ static void ad_pass(void) {
             else {
                 if (!dc_zr_fits(len)) { dc_zr_addframe(t2); t2 = 0; }   /* store full: a temp frame becomes a zframe (as zr_store conv) */
                 if (!(adh[slot] = dc_zr_put(zscratch, len))) { ad.nofit++; for (uint32_t zf; (zf = dc_zr_reap()); ) afree[nafree++] = zf | 0x80000000u; }
-                else { adv[slot] = h; ad.made++; ad.cur++; ad.bytes += len; }
+                else { base_held(r, pg, 0); adv[slot] = h; ad.made++; ad.cur++; ad.bytes += len; }
             }
         } else ad.raced++;
         if (t2) afree[nafree++] = t2 | 0x80000000u;
@@ -3383,11 +3454,11 @@ static void *anon_rate(void *a) {
                               (unsigned long)prs.ret);
             if (nrt || rts.st) {                         /* raw tier: slots, pages in them, copies out and back */
                 printf("anon: raw %u VRAM slots, %lu pages held (hw %lu) | stores %lu (%lu us each), restores %lu (%lu us each) ahead %lu,"
-                       " moved back %lu (failed %lu), slots added %lu given back %lu, grow failed %lu\n",
+                       " moved back %lu (failed %lu), slots added %lu given back %lu, grow failed %lu, taken from the code cache %lu\n",
                        nrt, (unsigned long)rts.held, (unsigned long)rts.hw, (unsigned long)rts.st, (unsigned long)(rts.st ? rts.sns / rts.st / 1000u : 0),
                        (unsigned long)rts.rs, (unsigned long)(rts.rs + rts.pf + rts.mig ? rts.rns / (rts.rs + rts.pf + rts.mig) / 1000u : 0),
                        (unsigned long)rts.pf, (unsigned long)rts.mig, (unsigned long)rts.migfail, (unsigned long)rts.grown, (unsigned long)rts.freed,
-                       (unsigned long)rts.gfail);
+                       (unsigned long)rts.gfail, (unsigned long)rts.taken);
             }
             if (fnzw) {                                  /* resident refused pages: why, projected size, touched in this window, file */
                 unsigned c[7] = { 0 }, tw = 0, fl = 0, tot = 0;
@@ -3467,7 +3538,10 @@ static void iwrite(irq_t code, irq_context_t *ctx, void *data) {
     region_t *r = find(va);
     if (!r || r->kind != K_ANON || !r->pst || r->ashift != 16) { fatal_r(DC_VM_F_OUTSIDE, "initial page write outside tracked ANON", va, ctx); return; }
     uint32_t off = va - r->va;
-    if (r->pst[off >> 16] == PST_CLEAN || r->pst[off >> 16] == PST_TEX) { r->pst[off >> 16] = PST_DIRTIED; dc_vm_dirtied++; }
+    if (r->pst[off >> 16] == PST_CLEAN || r->pst[off >> 16] == PST_TEX) {
+        r->pst[off >> 16] = PST_DIRTIED; dc_vm_dirtied++;
+        if (r->fsi && r->fsi[off >> 16]) base_held(r, off >> 16, 0);   /* the frame no longer holds the file's bytes */
+    }
     if (!r->fsi || !r->fsi[off >> 16]) fforget(r, off >> 16);   /* written: no longer what the file gave; with sub-block hashes
                                                                  * the record stays (a later drop keeps the changed ones) */
     if (fref && r->apt[off >> 16] && (fref[fidx(r->apt[off >> 16])] & FR_NZ)) { fref[fidx(r->apt[off >> 16])] &= ~FR_NZ; zs.nzwrite++; }

@@ -8,7 +8,7 @@
 #   ~/.deck-keep      disc folder names that are never deleted, one per line
 #   ~/.deck-retired   worktree names whose stream is finished: the whole Deck tree goes (the laptop has the source)
 # Set DRY=1 to print what would be deleted.
-HOLD_GB=${HOLD_GB:-12}; KEEP_DISCS=${KEEP_DISCS:-4}; RUN_AGE_MIN=${RUN_AGE_MIN:-360}
+HOLD_GB=${HOLD_GB:-7}; KEEP_DISCS=${KEEP_DISCS:-4}; RUN_AGE_MIN=${RUN_AGE_MIN:-360}
 DESK=/mnt/c/Users/wobbles/Desktop
 REPO=$HOME/Desktop/unleashedps2/repo; WT=$REPO/.claude/worktrees
 LOG=$HOME/deck_clean.log

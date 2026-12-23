@@ -1,0 +1,14 @@
+# BENCH=1 disc: the table on top of the HANG report and of the FATAL screen, after one finished stage. The run ends as a
+# fault; the check is the two PNGs (docs/HW_DIAG.md).
+set timeout 7200
+wait_serial "BENCH: MYKd"
+wait_serial /BENCH[|] MYKd/
+wait 900
+poke &dc_hw_report_test 1
+wait 90
+png bench_hang
+wait 600
+poke &dc_hw_report_test 2
+wait 240
+png bench_fatal
+end

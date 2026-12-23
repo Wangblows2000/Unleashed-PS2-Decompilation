@@ -36,7 +36,10 @@ Owner: gdrom workstream. Files: `src/platform/dc_disc.[ch]`, `cri_adxf_dc.[ch]`,
       DMA goes to the uncached P2 alias, split at physical page breaks. Needs `src/dma/dc_dma.c` in the link (weak
       symbols); without it, or for unaligned buffers, the transfer uses the 32 KiB bounce buffer plus memcpy.
   - Errors are retried 3 times, with `cdrom_reinit` on DISC_CHG/NO_DISC/TIMEOUT.
-  - An 8-sector LRU cache serves directory sectors and partial head/tail sectors (`dc_disc_read_bytes`).
+  - A 5-sector LRU cache serves partial head/tail sectors (`dc_disc_read_bytes`).
+  - File table: `dc_disc_init` reads every directory once (one pass, breadth first as `make_gdi.py` lays them out) into a
+    table path hash -> lba, size (345 files, ~4 KiB); `dc_disc_open` never reads the disc. The directories lie at the
+    inner edge, the data at the outer one: a lookup on the disc cost 0.17-0.75 s of seeks per stage load.
 - `cri_adxf_dc.c`: true Nw semantics. `ReadNw` returns at once. `GetStat` reports READING until the data is in the
   caller's buffer, then READEND (the status is written last, after the data and counters).
   - Raw entries: chained 64-sector requests, completed on the reader thread.
@@ -53,6 +56,8 @@ Owner: gdrom workstream. Files: `src/platform/dc_disc.[ch]`, `cri_adxf_dc.[ch]`,
     no open wait, and a small entry is already in RAM. A claim while it is in flight waits for it (never longer
     than the open's own prefetch). A wrong guess
     costs one background read. Reads issued through `ADXF_DcReadSync` (platform self-test/tools) do not drive it.
+    Stage files are not in the table: they lie in load order (`assets/afs_order.txt`), so after one stage file the next
+    entry on the disc is read ahead, for every stage (`stage_next`; after the last one the start timetable, 4666 day / 4676 night).
     Table: `g_ra_def` in cri_adxf_dc.c (from `tests/gdrom/parse_trace.py` ids); `ADXF_DcSetReadAhead` replaces
     it, `adxf_dc_readahead = 0` (or `-DADXF_DC_RA_DEFAULT=0`) disables it.
   - DCZ2 entries (build agent's `--leaf-share`, patch `assets/tools/dcz2_adxf.patch` applied 2026-12-08): segment
@@ -386,5 +391,107 @@ hp8 = the final order (one run per row; code page-ins from the disc did not go d
 Dragon Road was not run on hp8 (last day run: hp5, 1.3 L2 copies/s, 285 drive ms/s). After the review fixes (dbd6984d, one run each):
 night 0x3C 10.9 L2 copies/s, 0.38 disc page-ins/s; Dragon Road 3.2 and 0.32 (hp5 counted the same way: 5.6 and 0.17). Open: with
 the raw tier full Dragon Road play made 8 arithmetic deltas in 31 s, 1.9 s in all (up to 590 ms each from the disc, ~4 ms from
-VRAM). Its worst update rose to 1102 ms (hp5: 518); that gap also holds three code page-ins, one of them behind such a read. Chip talk scene (tutorial, not stage
+VRAM); closed below. Chip talk scene (tutorial, not stage
 play): L2 copies/s ~1,100 before, ~530 hp3, ~360 hp6, ~490 hp8: still a cycle of more pages than frames.
+
+**Arithmetic deltas in play (hw-adstall, 2026-12-22).** The stall was the drive, not `refill_mtx` (no file re-read waited in the gap) and
+not the IRQ-off part (4-5 ms): an AD reads its file page with 2 commands (216-591 ms in Flycast, 230-370 ms projected on the
+console), and a code page-in queued behind it waits that long too. In play an AD is now made only from file bytes in VRAM; the ways
+out for every refused page are in MEMORY_FIT.md 19.6. Victim slots whose page a frame also holds are reused first. One run each,
+control = the same base (62631828) without the change; drive and afs from 5 s after the start:
+| run | ADs made in play | drive ms | afs commands | updates > 200 ms: n / sum ms | worst ms | ms per update |
+|---|---|---|---|---|---|---|
+| Dragon Road control | 8 (2,408 ms) | 12,898 | 42 | 9 / 4,070 | 1,318 | 114.8 |
+| Dragon Road | 0 | 4,766 | 2 | 8 / 2,736 | 734 | 111.8 |
+| ch.pad night 0x3C control | 1 (270 ms) | 12,116 | 8 | 16 / 7,357 | 1,218 | 113.3 |
+| ch.pad night 0x3C | 0 | 11,828 | 2 | 18 / 7,223 | 951 | 108.2 |
+| ch.pad then 0x06 control | 0 | 10,598 | 1 | 14 / 6,706 | 1,068 | 127.5 |
+| ch.pad then 0x06 | 0 | 8,273 | 0 | 10 / 4,120 | 701 | 119.7 |
+| night n3c.pad control | 0 in the window | - | - | 2 / 567 | 300 | 41.5 |
+| night n3c.pad | 0 | - | - | 1 / 233 | 234 | 40.7 |
+
+The AD column follows from the change. The drive time fell by more than the ADs' own 2.4 s: the rest is fewer file re-reads, cause not
+separated (a second build with the same AD code: 6,059 ms, 14 afs commands). `rt_last` never ran in these runs (0 squeezes): only
+deltatest exercises it. The worst-update columns do not prove it: the Dragon Road control's 1,318 ms gap is at
+the start of play, before its first AD (its gaps next to ADs: 500, 517, 384 ms), and the worst one left (734 ms) is two code page-ins,
+571 ms. ch.pad had one AD at most, so its gain is the slot reuse or run-to-run spread. The runs of hw-page above are no control: the base
+has other drawing changes. What is left above 200 ms is nearly all code pages read from the disc (130-280 ms each).
+**After the review fixes, on hw-int 5d1644476** (one run each; control = the same tree with the old dc_vmem.c; drive = sum of the `[io]`
+lines' emulator drive from 5 s after the start, counted differently from the table above; worst = `slow:` lines):
+| run | drive ms | updates > 200 ms: n / sum ms | worst ms | ms per update |
+|---|---|---|---|---|
+| Dragon Road (no control on this base) | 1,594 | 6 / 1,593 | 349 | 108.8 |
+| ch.pad 0x3C control / fixed | 7,919 / 6,437 | 22 / 9,019, 13 / 6,411 | 1,280 / 1,221 | 119.6 / 114.2 |
+| ch.pad 0x06 control / fixed | 6,190 / 5,247 | 13 / 5,662, 11 / 4,834 | 876 / 1,181 | 123.1 / 121.6 |
+| ch.pad 0x3C, spare flag set at the first store (as10) | 7,555 | 24 / 9,309 | 1,068 | 121.1 |
+| ch.pad 0x06, the same build | 5,155 | 11 / 4,793 | 1,264 | 121.1 |
+
+The differences are within the spread of runs; the worst updates are code page-ins (1.0-1.1 s of them).
+as10 was slower on 0x3C than the build before it (one run each): its VRAM code cache fell from 36 to 9 slots, by code this change does not touch.
+Tried and backed out, no gain: texture pressure taking pages known to return last, and 82 more functions in the warm tier (ch.pad 117.6
+and 125.4 ms per update, worst 1,118 and 1,134).
+## Stage loads: where the time goes, and the disc in load order (hw-load 2026-12-22)
+Tools: an `ADXFTRACE=1` build prints every drive command (`DISC C start_ms us lba sectors`) and every wait for one (`DISC W
+start_ms us lba sectors thread`); `tests/gdrom/load_phases.py RUN STATE.json AFS_HEAD [--list UNIT]` gives per load the time
+from `bench:poke` to `bench:loaded`, the action mode's load states, drive time by file class with commands / sectors / seeks / distance,
+waits by thread, and with `--list` every read. Pad: `tests/stage/sweep_pad.py 0x06,0x0C,0x12,0x18`: each load tears the last stage down.
+
+One run each, Flycast + GDLAT, s (drive busy in brackets):
+| load | before | layout + table + read-ahead |
+|---|---|---|
+| 0x06 MYK day (from the title) | 16.8 (12.2) | 15.0 (10.3) |
+| 0x0C SNW day | 33.8 (28.0) | 27.3 (21.4) |
+| 0x12 EUC day | 40.0 (32.8) | 29.3 (21.9) |
+| 0x18 CHN day, after EUC | 42.5 (36.6) | 31.1 (24.3) |
+| 0x18 CHN day (from the title) | 18.5 (13.5) | 17.2 (11.8) |
+
+CHN after EUC, before: the drive is busy 86 % of the load, unpacking and set-up without the drive 5.9 s.
+| cause | before | after |
+|---|---|---|
+| code pages (COLD.BIN), one seek each | 120 cmd, 16.1 s | 90 cmd, 10.2 s |
+| game files (ONEPS2.AFS) | 81 cmd, 8.9 s | 87 cmd, 7.2 s |
+| music stream | 24 cmd, 4.9 s | 17 cmd, 2.7 s |
+| enemy overlay | 3.0 s | 2.3 s |
+| sound banks | 2.6 s | 1.7 s |
+| directories | 0.75 s | 0 |
+A load after another stage takes 13-17 s longer than one from the title: the teardown (state 11) and the load run ~70 code pages, each
+read about twice, between them 8 ms of unpacking.
+
+What changed (same files, same order of requests, same data: `afs_equiv` 4,783 ids 0 mismatches, SEBANK parts identical):
+- `make_gdi.py place()`: movies, music, stage music, BIN + small files, SEBANK.BIN, COLD.BIN, ONEPS2.AFS: what a stage reads in turn
+  lies together. The groups that change with every link are rounded up, so a rebuild does not move the rest.
+- `build_dc_afs.py` stores the entries in the order of `assets/afs_order.txt`: shared stage files first, then each stage's
+  files in load order (`tests/gdrom/afs_order.py assets/manifest.csv > assets/afs_order.txt`).
+- SEBANK.BIN parts in load order, bank reads rounded up to whole sectors (no extra command for the tail).
+- `BIN/*.SH4` (DCO3): header and tables first, then the code: one command instead of one per table.
+- File table and read-ahead: see Design.
+
+Tried, not kept: the drive waits up to 25 ms after a code page for the next one before it goes to another file. Four loads 0.5-1.5 s
+shorter (one run), but it is a timed wait and holds the music stream back.
+
+Code pages, the largest rest: a load or teardown runs ~1.2 MB of `.cold` functions that lie on 64-69 of 121 pages (cache simulator,
+SNW, EUC, MYK night windows). `tests/mem/coldload.py apply` moves those that the head and warm tiers do not hold to the front of the rare tier
+(`tests/mem/cold_load.txt`): 35-36 pages, also on the order of branch hw-thrash. `src/mem/cold_order.txt` is not changed on this branch;
+measured with a list of the SNW and EUC windows only (CHN was not in it):
+| load | layout | layout + load code together | code reads |
+|---|---|---|---|
+| MYK day from the title | 15.0 s | 12.4 s | 55 -> 37 |
+| SNW day | 27.3 s | 24.3 s | 137 -> 120 |
+| EUC day | 29.3 s | 19.2 s | 139 -> 78 |
+| CHN day | 31.1 s | 20.7 s | 139 -> 84 |
+Code reads from the disc in the whole run, play included: 362 -> 226.
+Next: `anonrate` reads dropped heap pages back during the teardown (up to 18 far reads, 1.4-3.3 s of waits in EUC and CHN): the teardown
+is about to free them.
+
+Night, and with the code cache of branch hw-thrash (2e2bff317: L2 growth 4c31d0258, its cold order + `coldload.py apply`: 65-66 -> 37-38 pages), s from
+`bench:poke` to `bench:loaded`, one run per column (two for b45d79896 and for this branch alone at night: both given):
+| load | b45d79896 | this branch alone | with hw-thrash + load code together |
+|---|---|---|---|
+| MYK / SNW / EUC / CHN day | 16.8 / 33.8 / 40.0 / 42.5 | 15.0 / 27.3 / 29.3 / 31.1 | 12.4 / 13.2 / 15.8 / 16.2 |
+| MYK night (0x30, from the title) | 17.7, 17.6 | 15.0, 17.1 | 14.2 |
+| EUC night (0x3C) | 37.5, 37.3 | 32.8, 31.3 | 20.0 |
+| PTR night (0x48) | 43.0, 42.5 | 42.1, 52.0 | 21.5 |
+| EGB night (0x54) | 47.0, 43.7 | 58.2, 53.2 | 22.4 |
+This branch ALONE is slower on the last night load(s) of the chain: the L2 grow margin (hysteresis, here up to 1920 KiB) had less time to
+fall between two stages, the victim slots stayed at 8-9 and the teardown and load read their code pages 3-4 times (code commands 144-150 -> 252).
+4c31d0258 removes that margin: merge it with or before this branch.

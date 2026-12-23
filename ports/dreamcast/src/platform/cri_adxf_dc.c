@@ -1052,18 +1052,20 @@ static void hdr_done(dc_disc_req *r) {
  * data) are those of the normal path.
  * Table: boot order measured in game runs (tests/gdrom/parse_trace.py ids: 3 4198 1 4199 1842 4723 4217 4229 12
  * 4218, emulator, lead GDI 2026-12-07); -1 = after a partition load. ADXF_DcSetReadAhead replaces it.
- * Then the successors that tests/gdrom/stage_order.py finds in every ADXFTRACE run (ws-page pt GDI 2026-12-20: DR twice,
- * night 0x3C once; same order each time) with the next open < 3 s later (ADXF_IDLE_MS hands g_pf back): end of boot,
- * title (2265 1842 / 1922 1869 / 4766 4709), Dragon Road (4659 3050 | 4655 3051 4687 4676 3053 3054 3043 3044), night
- * 0x3C (4658 3361 | 4654 3362 4695 4666 3364 3365 3354). Left out: conflicts (after 1842: 4723 boot / 1870 title; after
- * 4723: 4217 boot / 4766 title; the first pair wins, the boot ones are kept), the stage pick after 4709 (4659 / 4658),
- * and gaps over 3 s (3050 -> 4655, 3361 -> 4654, 1870 -> 1922, 4712 -> 2265). */
+ * Then the title (2265 1842 / 1922 1869 / 4766 4709). Left out: conflicts (after 1842: 4723 boot / 1870 title; after 4723:
+ * 4217 boot / 4766 title; the first pair wins, the boot ones are kept) and gaps over 3 s (ADXF_IDLE_MS hands g_pf back).
+ * Stage loads: every stage opens the same sequence (ADXFTRACE runs of days and nights, 2026-12-22):
+ *   HUD (4658 night / 4659 day), space.bin, player (4654 / 4655), stage_model, stgNNN, start timetable (4666 / 4676),
+ *   stage_model_00, stage_model_01, havok_A, havok_B.
+ * The stage's own files lie on the disc in that order (assets/afs_order.txt), so the one that follows is the next entry of
+ * the AFS after the last stage file opened, whatever the stage: stage_next(). The fixed pairs of two stages that stood here
+ * before 2026-12-22 read the wrong stage's files in every other load (MYK day: 3 x 64 KiB and two long seeks each). */
 static const int32_t g_ra_def[] = { -1, 3,  3, 4198,  4198, 1,  1, 4199,  4199, 1842,  1842, 4723,  4723, 4217,
                                     4217, 4229,  4229, 12,  12, 4218,  4218, 4781,  4781, 4712,
-                                    2265, 1842,  1922, 1869,  4766, 4709,
-                                    4659, 3050,  4655, 3051,  3051, 4687,  4687, 4676,  4676, 3053,  3053, 3054,  3054, 3043,
-                                    3043, 3044,
-                                    4658, 3361,  4654, 3362,  3362, 4695,  4695, 4666,  4666, 3364,  3364, 3365,  3365, 3354 };
+                                    2265, 1842,  1922, 1869,  4766, 4709 };
+#define RA_IN(id, lo, hi) ((id) >= (lo) && (id) <= (hi))
+static int32_t g_ra_stage = -1;        /* last file of the stage's own opened */
+static int g_ra_left, g_ra_night;      /* files of the stage's own the running stage load still opens (7 of them); 0 = no stage load */
 static const int32_t *g_ra_tab = g_ra_def;
 static int g_ra_npairs = (int)(sizeof g_ra_def / sizeof g_ra_def[0] / 2);
 #ifndef ADXF_DC_RA_DEFAULT
@@ -1090,6 +1092,23 @@ static void ra_done(dc_disc_req *r) {  /* reader thread */
     cond_broadcast(&g_acv);
     mutex_unlock(&g_am);
 }
+static int ra_own(int32_t id) { return RA_IN(id, 2904, 3678) || RA_IN(id, 4683, 4708); }   /* a stage's own; the latter: its stgNNN.one */
+static void ra_note(int32_t id) {                       /* game thread: entry id is being opened */
+    if (id == 4658 || id == 4659) { g_ra_left = 7; g_ra_stage = -1; g_ra_night = id == 4658; }
+    else if (g_ra_left && ra_own(id)) { g_ra_stage = id; g_ra_left--; }
+}
+static int32_t stage_next(const PART *pt, int32_t after) {      /* the entry a stage load opens after `after`; -1 = none / not known */
+    const int32_t last = *(volatile int32_t *)&g_ra_stage;    /* read once: the worker comes here while ra_note() may set it to -1 */
+    uint32_t at, best = ~0u;
+    int32_t id = -1;
+    if (!g_ra_left || g_ra_left > 5 + !ra_own(after) || last < 0) return -1;     /* space.bin: the player comes 4 s later */
+    if (!ra_own(after) && !RA_IN(after, 4654, 4655) && !RA_IN(after, 4666, 4682)) return -1;
+    if (after == last && RA_IN(after, 4683, 4708)) return g_ra_night ? 4666 : 4676;
+    at = pt->base_sct[last];
+    for (uint32_t i = 0; i < pt->nfiles; i++)
+        if (pt->base_sct[i] > at && pt->base_sct[i] < best && pt->size_byte[i] >= 16) { best = pt->base_sct[i]; id = (int32_t)i; }
+    return id;
+}
 static void ra_kick(int32_t ptid, int32_t after) {      /* game thread or worker: read end / Close / partition load */
     PART *pt;
     int32_t id = -1;
@@ -1099,6 +1118,7 @@ static void ra_kick(int32_t ptid, int32_t after) {      /* game thread or worker
     pt = &g_part[ptid];
     if (pt->stat != ADXF_STAT_READEND) return;
     for (i = 0; i < g_ra_npairs; i++) if (g_ra_tab[2 * i] == after) { id = g_ra_tab[2 * i + 1]; break; }
+    if (id < 0) id = stage_next(pt, after);
     if (id < 0 || (uint32_t)id >= pt->nfiles || pt->size_byte[id] < 16) return;
     n = (pt->size_byte[id] + ADXF_SCT_SIZE - 1) / ADXF_SCT_SIZE;
     if (n > PF_SCT) n = PF_SCT;
@@ -1270,6 +1290,7 @@ ADXF ADXF_OpenAfs(int32_t ptid, int32_t flid) {
         int ra;
         f->open_pend = 1;
         f->hreq.lba = f->io->f.lba + f->base_sct; f->hreq.nsct = 1; f->hreq.buf = HDR(f);
+        ra_note(flid);
         mutex_lock(&g_am);
         if (!(ra = ra_claim(f, f->hreq.lba, n)) && adxf_dc_prefetch && g_pf && !g_pf_owner && !g_ra_busy
             && n > 1) {                                 /* g_pf exists only while a load runs (ring_get, ra_kick) */

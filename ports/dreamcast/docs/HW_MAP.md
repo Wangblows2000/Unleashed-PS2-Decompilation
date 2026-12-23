@@ -129,7 +129,7 @@ Unknown ids stay unbound; clients poll forever (logged once).
 Report likely predates platform link: `dc_hw_*`, `dc_vu0_*`, `dc_trace*`, `mips_*`, `memcpy/memset/memmove/abort` are provided by platform/newlib (reported missing at gamelink stage only).
 | Group | Symbols | Library / identification (disasm) | Status |
 |---|---|---|---|
-| C++ ABI | `_Znw..align_val_t`, `_ZdaPv(j)`, `_ZdlPvj`, `__cxa_atexit`, `__cxa_guard_acquire/release`, `__dso_handle`, `abort` | GCC runtime (decomp C) | missing: map to KOS libstdc++ or small shim (game heap `func_000D6BF0`) |
+| C++ ABI | `_Znw..align_val_t`, `_ZdaPv(j)`, `_ZdlPvj`, `__cxa_atexit`, `__cxa_guard_acquire/release`, `__dso_handle`, `abort` | GCC runtime (decomp C) | src/platform/dc_cxxrt.c (guards: MWCC's plain flag; no libstdc++ exception runtime in the link) |
 | libgcc | `__lshrdi3 __sdivsi3_i4i __udivsi3_i4i __unordsf2 __movmem_i4_even/odd` | SH-4 libgcc, provided at link | resolves at final link |
 | C++ destructor wrappers | ~75 `_Z*D1Ev/D2Ev` (UnkVirt_*, W*Poly*, ...) + `CPathDatabaseWrapper_Construct`, `CSonicPathCamera_BuildMessageTable`, `hkpWorld_Construct2` | game code (MWCC dtor contract, `__mwdt__` wrappers in stubs.c) | missing: trap if object freed/constructed (Havok + camera = gameplay) |
 | Game asm funcs, 0xD0000-0x65xxxx | ~120 `func_00xxxxxx` (e.g. 0x2A73E0, 0x53B310, 0x5AD148 ..., 0x63C2E0) | original game, `asm` fallback untranslated | missing: trap on first call |

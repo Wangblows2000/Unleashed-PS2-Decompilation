@@ -142,14 +142,13 @@ $(MV)/corpus.o $(MV)/corpus_close.o $(MV)/corpus_nc.o $(MV)/dr.o: $(MV)/%.o: $(B
 	kos-cc -c $(MV)/$*.S -o $@
 MVGEN = $(foreach g,$(GEN),$(S)/O2/$(g).o)
 MVCOM = $(MV)/native_sh4.o $(MV)/pvr_pvr_ta.o $(MV)/dma.o $(MVGEN)
-# s: the game's stream-direct path on the real gs_pvr.c (dc_sd.c, dc_vu1_native2.c and the VIF1 run loop linked: the
-# fused no-clip kernel dc_vu1n_sd_ncf with dc_vu1n_fuse_begin / finish); MV_CORPUS: the corpus of an s variant
+# s: the game's stream-direct path on the real gs_pvr.c (dc_sd.c, dc_vu1_native2.c and the VIF1 run loop linked); MV_CORPUS: the corpus of an s variant
 # (corpus_nc, dr: the no-clip programs), e.g. make -f tests/vu1/sh4.mk MV_VARS=ds MV_MODELS=0 MV_CORPUS=corpus_nc meshview
 MV_CORPUS ?= corpus_nc
 $(MV)/vmc_vif1.o: $(dir $(MVSRC))vmc.c $(dir $(MVSRC))vmc.h $(VU1_SRC)/dc_vu1.h
 	@mkdir -p $(MV)
 	kos-cc $(MVCFL) -DVMC_VIF1RUN -c $< -o $@
-# native2 with sd.o's DC_SD_TEST: the fused no-clip batch calls the tests' dc_sd_iv_hook (meshview's iv_left)
+# native2 with the same DC_SD_TEST as sd.o
 $(MV)/native2.o: $(VU1_SRC)/dc_vu1_native2.c $(VU1_SRC)/dc_vu1.h $(VU1_SRC)/dc_vu1_rt.h $(VU1_SRC)/dc_sd.h
 	@mkdir -p $(MV)
 	kos-cc $(MVCFL) -ffp-contract=off -DDC_SD_TEST -c $< -o $@

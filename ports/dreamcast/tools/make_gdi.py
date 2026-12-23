@@ -12,8 +12,10 @@ GD-ROM layout (as used by GDIBuilder images that boot on GD-EMU/Flycast):
            the track file is the whole area (1,032,499,200 bytes, sparse on disk).
            --layout compact: 1ST_READ.BIN follows the data and the track file ends there (smallest image; the
            distributable form).
-Track-3 order: system area, PVD (16), terminator (17), L/M path tables, directories (breadth first), data files
-(path order, then SEBANK.BIN, COLD.BIN, ONEPS2.AFS: rebuilt most often, read together in gameplay), 1ST_READ.BIN. File names are ISO9660 'NAME.EXT;1'
+Track-3 order: system area, PVD (16), terminator (17), L/M path tables, directories (breadth first), data files in the
+order of place() (movies, music, stage music, BIN and small files, SEBANK.BIN, COLD.BIN, ONEPS2.AFS), 1ST_READ.BIN. With
+--layout end the data lies against 1ST_READ.BIN at the outer edge (fastest part of a CAV disc), the unused sectors lie
+between the directories and the first file. File names are ISO9660 'NAME.EXT;1'
 (upper case, as dc_disc.c and the boot ROM read the primary directory); no Joliet/RockRidge.
 Deterministic: fixed timestamps (--date), makeip -d, sorted names, no host data in the image. Same inputs give
 the same image bytes whether built from scratch or updated.
@@ -40,11 +42,31 @@ SEC = 2048
 KOS = os.environ.get('KOS_BASE', '/opt/toolchains/kos')
 OBJCOPY = '/opt/toolchains/sh-elf/bin/sh-elf-objcopy'
 BOOT = '1ST_READ.BIN'
-# Placed last, in this order: the most frequently rebuilt data files (others keep their extents), and the files read
-# during gameplay kept together: COLD.BIN page-ins and SEBANK.BIN wave fetches interleave with ONEPS2.AFS reads, so
-# they sit right before it (a real drive seeks ~70 ms + 130 ms x sqrt(distance / 360,000 sectors); PS2_MOV, hundreds
-# of MB in a release image, would otherwise lie between COLD.BIN and the AFS; docs/GDROM.md "I/O accounting")
+# Data placement. A running stage reads four things in turn: code pages (COLD.BIN, BIN/*.SH4), game data (ONEPS2.AFS),
+# sound banks (SEBANK.BIN) and the stage music stream; almost every one of these reads is a seek (~70 ms + 130 ms x
+# sqrt(distance / 360,000 sectors), docs/GDROM.md "I/O accounting"), so these files are neighbours and the movies (hundreds
+# of MB in a release image, played alone) lie before all of them. ONEPS2.AFS itself starts with the entries every stage
+# load reads (assets/tools/build_dc_afs.py --order).
 TAIL = ['SEBANK.BIN', 'COLD.BIN', 'ONEPS2.AFS']
+def group(p):
+    """placement rank of file p (path tuple); a higher rank lies nearer to ONEPS2.AFS"""
+    if len(p) == 1 and p[0] in TAIL: return 4 + TAIL.index(p[0])
+    if p[0] == 'PS2_MOV': return 0
+    if p[0] == 'ADX': return 2 if len(p) > 1 and p[1].startswith('STG_') else 1
+    return 3
+# Groups whose size changes with every link (BIN/*.SH4, COLD.BIN) take a multiple of SLOT sectors (the free sectors lie
+# before them), 1ST_READ.BIN a multiple of SLOT_BOOT, so a new link does not move the hundreds of MB placed before them.
+SLOT, SLOT_BOOT = 512, 1024
+def place(sizes, end):
+    """sizes {path: bytes} -> {path: sector}, the files packed in group order against sector `end`"""
+    pos, cur = {}, end
+    for g in sorted({group(p) for p in sizes}, reverse=True):
+        fs = sorted(p for p in sizes if group(p) == g)
+        n = sum(nsec(sizes[p]) for p in fs)
+        cur -= n if g not in (3, 5) else (n + SLOT - 1) // SLOT * SLOT
+        at = cur if g not in (3, 5) else cur + -n % SLOT
+        for p in fs: pos[p] = at; at += nsec(sizes[p])
+    return pos, cur
 STATE = '.make_gdi_state.json'
 STATE_VER = 2
 POOL_KEEP = 4
@@ -76,9 +98,10 @@ class Iso:
         self.rdate = bytes([y - 1900, mo, d, 0, 0, 0, 0])
         self.vdate = ('%04d%02d%02d00000000' % (y, mo, d)).encode() + b'\0'
 
-    def build(self, tree, files_order, volid, sys_area=b'', fixed=None, vol_end=None):
-        """tree: {dir_path_tuple: (subdirs[], files[])}; files_order: [(path_tuple, size)] data placement order;
-        fixed: {path_tuple: lba_rel} extents placed by the caller (after layout). Returns (meta, extents, vol)."""
+    def build(self, tree, sizes, volid, sys_area=b'', boot=None, vol_end=None):
+        """tree: {dir_path_tuple: (subdirs[], files[])}; sizes: {path_tuple: bytes} of the data files; boot: (path, size),
+        placed after them. vol_end: the boot file ends 150 sectors before sector vol_end and the data lies against it;
+        None: data right after the directories, boot file next. Returns (meta, extents, vol, sectors used)."""
         dirs = []                                   # BFS order, children sorted (path table order)
         q = [()]
         while q:
@@ -114,14 +137,17 @@ class Iso:
             dloc[d] = cur; dlen[d] = dsize(d); cur += dlen[d]
         meta_end = cur
         ext = {}
-        for p, size in files_order:
-            ext[p] = (cur, size); cur += nsec(size)
-        data_end = cur
-        for p, (size, where) in (fixed or {}).items():
-            lba = cur if where == 'next' else where - nsec(size)
-            if lba < cur: sys.exit('make_gdi: data does not fit the high-density area')
-            ext[p] = (lba, size); cur = max(cur, lba + nsec(size))
-        vol = vol_end if vol_end is not None else cur
+        bsec = nsec(boot[1]) if boot else 0
+        if vol_end is not None:
+            pos, first = place(sizes, vol_end - 150 - (bsec + SLOT_BOOT - 1) // SLOT_BOOT * SLOT_BOOT)
+            if first < meta_end: sys.exit('make_gdi: data does not fit the high-density area')
+            blba, vol = vol_end - 150 - bsec, vol_end       # last sector of the boot file: LBA 549000
+        else:
+            pos, first = place(sizes, 0)
+            blba = meta_end - first; pos = {p: q + blba for p, q in pos.items()}; vol = blba + bsec
+        for p, size in sizes.items(): ext[p] = (pos[p], size)
+        if boot: ext[boot[0]] = (blba, boot[1])
+        total = meta_end + sum(nsec(z) for _, z in ext.values())
         def drec(name, lba, size, isdir):
             ln = 33 + len(name) + (1 - len(name) & 1)
             r = bytes([ln, 0]) + both32(self.base + lba) + both32(size) + self.rdate + bytes([2 if isdir else 0, 0, 0]) + \
@@ -155,7 +181,7 @@ class Iso:
         pvd[881] = 1
         meta[16 * SEC:17 * SEC] = pvd
         meta[17 * SEC:17 * SEC + 7] = b'\xffCD001\x01'
-        return bytes(meta), ext, vol, data_end
+        return bytes(meta), ext, vol, total
 
 def scan(data, excludes):
     """-> tree {dir tuple: (subdirs, files)}, files {path tuple: abs path}"""
@@ -180,6 +206,15 @@ def merge(tree, files, ov):
     for p in sorted(f2):
         if p in files: sys.exit(f'make_gdi: {"/".join(p)} is in DATA_DIR and in an --overlay tree')
         files[p] = f2[p]; tree[p[:-1]][1].append(p[-1])
+
+def check_hashes(paths):
+    """dc_disc.c finds a file by the 32-bit FNV-1a hash of its upper-case path and refuses to boot when two are equal"""
+    seen = {}
+    for p in paths:
+        h = 2166136261
+        for c in '/'.join(p).upper().encode(): h = (h ^ c) * 16777619 & 0xFFFFFFFF
+        if h in seen: sys.exit(f'make_gdi: {"/".join(p)} and {"/".join(seen[h])} have the same path hash {h:08x} (dc_disc.c files_load): rename one')
+        seen[h] = p
 
 def ident(p):
     st = os.stat(p); return [st.st_size, st.st_mtime_ns, st.st_ino, st.st_dev]
@@ -343,20 +378,19 @@ def main(a):
         merge(tree, files, scan(ov, set()))
     if (BOOT,) in files: sys.exit('make_gdi: DATA_DIR must not contain 1ST_READ.BIN')
     tree[()][1].append(BOOT)
-    order = sorted(files, key=lambda p: (p[-1] in TAIL and len(p) == 1, TAIL.index(p[-1]) if len(p) == 1 and p[-1] in TAIL else 0, p))
+    check_hashes(list(files) + [(BOOT,)])
     bsize = os.path.getsize(boot)
     iso = Iso(GD_START, date)
-    fixed = {(BOOT,): (bsize, GD_END - 150 - GD_START if layout == 'end' else 'next')}   # end: last sector LBA 549000
-    meta, ext, vol, data_end = iso.build(tree, [(p, os.path.getsize(files[p])) for p in order], 'UNLEASHED_DC',
-                                         iptoc(ipd), fixed, GD_END - GD_START if layout == 'end' else None)
-    items = {'/'.join(p): (ext[p][0], ext[p][1], ident(files[p]), files[p]) for p in order}
+    meta, ext, vol, used = iso.build(tree, {p: os.path.getsize(files[p]) for p in files}, 'UNLEASHED_DC', iptoc(ipd),
+                                     ((BOOT,), bsize), GD_END - GD_START if layout == 'end' else None)
+    items = {'/'.join(p): (ext[p][0], ext[p][1], ident(files[p]), files[p]) for p in files}
     items[BOOT] = (ext[(BOOT,)][0], bsize, bh, boot)
     t3 = os.path.join(out, 'track03.bin')
     w3, fresh = build_track(t3, meta, items, vol, full, pool)
     # track 1: low-density ISO (fixed content), track 2: silent audio, .gdi table
     low = Iso(0, date)
     readme = b'Sonic Unleashed Dreamcast port GD-ROM image\n'
-    lm, lext, lvol, _ = low.build({(): ([], ['README.TXT'])}, [(('README.TXT',), len(readme))], 'UNLEASHED_DC')
+    lm, lext, lvol, _ = low.build({(): ([], ['README.TXT'])}, {('README.TXT',): len(readme)}, 'UNLEASHED_DC')
     t1 = bytearray(max(lvol, 300) * SEC); t1[:len(lm)] = lm
     lba = lext[('README.TXT',)][0]; t1[lba * SEC:lba * SEC + len(readme)] = readme
     put_if_changed(os.path.join(out, 'track01.bin'), bytes(t1))
@@ -364,9 +398,8 @@ def main(a):
     ls = len(t1) // SEC
     put_if_changed(os.path.join(out, 'disc.gdi'),
                    ('3\n1 0 4 2048 track01.bin 0\n2 %d 0 2352 track02.raw 0\n3 %d 4 2048 track03.bin 0\n' % (ls + 150, GD_START)).encode())
-    used = data_end + nsec(bsize)
     print('GDI %s (%s layout, %s): track03 %d sectors used (%.1f MB data + %.1f MB 1ST_READ.BIN), file %.1f MB; wrote %.1f MB'
-          % (out, layout, 'full write' if fresh else 'incremental', used, (data_end * SEC) / 1e6, bsize / 1e6,
+          % (out, layout, 'full write' if fresh else 'incremental', used, (used * SEC - bsize) / 1e6, bsize / 1e6,
              vol * SEC / 1e6, w3 / 1e6))
 
 if __name__ == '__main__':

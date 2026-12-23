@@ -15,16 +15,37 @@
  * night stage: the game's fade quad hides the whole radar).
  * Cases 6, 7: a flush, then the pool filled from a small target to its last chunks, then a VU1 packet (gs_pvr_vu_begin, the
  * kernel's part played here) opens the screen's scene again, with the background copy and the kept masks: the entries
- * begin found room for must still be there (6: a fan, 4 chunks; 7: a strip, 2 chunks, the OP chunk full too).
- * (Without the reserves 6 stops with no entry for a vertex; 7 passes there too.)
+ * begin found room for must still be there (6: a fan, 4 chunks; 7: a strip, 2 chunks). begin asks for one chunk more when the
+ * scene is not open (the background copy; the OP chunk is full, so it takes one), so 5 and 3 are free: the fewest it takes the
+ * packet with. One less and it goes to the parser: the case fails when begin's answer is not 1 in every frame.
+ * (Were the masks kept there too, 6 would stop with no entry for a vertex; 7 has room for them.)
  * Case 8: a mask, a flush, a full clear of the screen, a second flush, the map: the mask is gone, the map shows everywhere.
  * Case 9: as 8, but no second flush: the small target samples the cleared screen (the clear's scene is sealed, not sent yet).
  * Case 10: a mask, a flush, then a depth reset drawn as 20 opaque columns (ZTST ALWAYS, no full clear): the
  * map shows everywhere, in the first column too (its state was built before the scene had the mask).
  * Cases 11-14: screen targets open together over two flushes (FBW 8 back buffer + FBW 10 display copy, both orders; two of
  * FBW 10; three): each goes on from its own picture, and the displayed one shows the others' where it samples them.
+ * Case 15: a mask, a flush, a full clear of the screen, then an opaque depth-tested quad: it shows (the clear is one in the
+ * OP list again; behind the masks in the TR list it would cover the quad). Cases 8, 9 and 15 promote nothing.
+ * Cases 16-19: VRAM filled so that only one capture fits (run first): 16: the displayed target samples the back buffer, whose
+ * picture is in that capture; flush (it began without a capture). 17: as 16, but the back buffer goes on from the capture
+ * itself, opened after the displayed one. 18: the displayed target alone, three parts (goes on from the capture: in place).
+ * 19: as 18 with the back buffer open too: that one is lost, not the displayed one.
+ * 23: as 16, with the back buffer's picture drawn at its own place. In 16 it is drawn 320 lines lower, over VRAM rows the scene
+ * has rewritten by then: Flycast's picture is right, a console's is not, so 16 must raise PVR-GUARD "scene samples its own
+ * target" and 23 must not.
+ * Case 20: the game's present copy cut by a flush: a 512 wide back buffer in eight colour bands is stretched to the 640 wide
+ * display target, a flush comes while that target is open, it goes on. The copy must not be rendered into the buffer it
+ * reads: a console repeats the picture to the right (PVR-GUARD "scene samples its own target"; Flycast's picture is
+ * right either way, so the guard is the test).
+ * Case 21: the same with the alpha test on for that copy (a target's alpha is unknown: punch-through list): its header must
+ * blend SRCALPHA / INVSRCALPHA (PVR-GUARD "punch-through blend"; the picture is right in Flycast with any pair).
+ * Case 22: VRAM for two captures, not for a third: the displayed target samples the back buffer, which is marked again; flush;
+ * the same once more (both go on from their captures now); then it samples the last marks. Every mark shows, no scene is lost
+ * and none is rendered into a buffer it samples or over another target's picture (Flycast shows that one right, a console
+ * does not): the displayed target's scene has to be sealed first here, where 17 has it last.
  * A PVR-GUARD line (pvr_ta.c: what a console would drop or hang on) fails the test.
- *   OUT=build-pvr/run_strm WALL=150 TMO=200 tools/run_flycast.sh build-pvr/pvrtest_strm.elf 900 'PVRSTRM: done'
+ *   OUT=build-pvr/run_strm WALL=400 TMO=500 tools/run_flycast.sh build-pvr/pvrtest_strm.elf 2400 'PVRSTRM: done'
  *   grep PVRSTRM: build-pvr/run_strm/serial.txt      (PASS) */
 #include <kos.h>
 #include <stdio.h>
@@ -84,7 +105,7 @@ static void frame(int last_op) {
     if (last_op) strip(4, 0x800000FF, 0, 0, 350, 640, 440, 65000);                           /* red, opaque, in front */
     dc_gs_pvr_flip();
 }
-static int vu_took, vu_null;     /* begin's answer; entries the pool had no place for */
+static int vu_took, vu_null, vu_ref;     /* begin's answer; entries the pool had no place for; packets not taken (or not at the chunks wanted) */
 static void vu_packet(int fan, uint32_t n) {   /* green, z behind the mask, over y 100-300 */
     giftag(n, (fan ? 5 : 4) | ABE, 3, 0x412);
     for (uint32_t i = 0; i < n; i++) {
@@ -133,21 +154,21 @@ static void frame2(int c) {
     strip(4, 0x80400000, 0, 0, 0, 640, 448, 1000);
     for (int i = 0; i < 8; i++) { strip(4, 0, 1, 0, i * 56, 200, i * 56 + 56, 60000); strip(4, 0, 1, 440, i * 56, 640, i * 56 + 56, 60000); }
     fill(TA_TR, 0, 1);
-    if (c == 8 || c == 9) {
+    if (c == 8 || c == 9 || c == 15) {
         ad1(TEST_1, (1ull << 16) | (1ull << 17)); flush();
         giftag(2, 6, 2, 0x51);
         qw(0, 0x40ull | (0x80ull << 32)); qw(2048ull * 16 | (2048ull * 16 << 32), 0);
         qw(0, 0x40ull | (0x80ull << 32)); qw((2048ull + 640) * 16 | ((2048ull + 448) * 16 << 32), 0); flush();
         ad1(TEST_1, (1ull << 16) | (2ull << 17)); flush();
-        strip(4, 0x40404040, 1, 0, 0, 16, 16, 100);
+        if (c != 15) strip(4, 0x40404040, 1, 0, 0, 16, 16, 100);
         if (c == 8) fill(TA_TR, 0, 1);
-        else {
+        else if (c == 9) {
             screen_on(0); ad1(TEX0_1, (10 * 32ull) | (10ull << 14) | (10ull << 26) | (9ull << 30));
             giftag(4, 4 | (1 << 4) | (1 << 8), 2, 0x51);
             for (int i = 0; i < 4; i++) { qw(0x80, 0x80ull << 32); qw((uint64_t)(2048 + (i >> 1) * 64) * 16 | ((uint64_t)(2048 + (i & 1) * 64) * 16 << 32), 1000); }
             flush(); screen_on(1);
         }
-        strip(4, 0x80008000, 1, 0, 100, 640, 300, 50000);
+        strip(4, 0x80008000, c != 15, 0, 100, 640, 300, 50000);
     } else if (c == 10) {
         ad1(TEST_1, (1ull << 16) | (1ull << 17)); flush();
         for (int i = 0; i < 20; i++) {
@@ -158,21 +179,23 @@ static void frame2(int c) {
         ad1(TEST_1, (1ull << 16) | (2ull << 17)); flush();
         strip(4, 0x80008000, 1, 0, 100, 640, 300, 50000);
     } else {
-        if (c == 7) fill(TA_OP, TA_NCHUNKS, 0);
-        fill(TA_TR, c == 7 ? 2 : 4, 0);
-        const uint32_t fc = ta_free_chunks();
+        const uint32_t want = c == 7 ? 3 : 5;
+        fill(TA_OP, TA_NCHUNKS, 0);
+        fill(TA_TR, want, 0);
+        const uint32_t fc = ta_free_chunks(), opr = ta_room(TA_OP);
         vu_packet(c == 6, c == 6 ? 165 : 120);
-        static int said; if (said != c) { said = c; printf("PVRSTRM: case %d: %u chunks free, begin %d, now %u\n", c, (unsigned)fc, vu_took, (unsigned)ta_free_chunks()); }
+        vu_ref += vu_took != 1 || fc != want || opr;
+        static int said; if (said != c) { said = c; printf("PVRSTRM: case %d: %u chunks free (OP chunk %u), begin %d, now %u\n", c, (unsigned)fc, (unsigned)opr, vu_took, (unsigned)ta_free_chunks()); }
     }
     dc_gs_pvr_flip();
 }
 static uint64_t gspriv[0x400];
 static void target(uint32_t fbp, uint32_t fbw) { ad1(FRAME_1, fbp | ((uint64_t)fbw << 16)); ad1(SCISSOR_1, (fbw * 64 - 1ull) << 16 | (447ull << 48)); flush(); }
-static void sample(uint32_t fbp, uint32_t fbw, int y) {   /* lines 0-63 of a target to y, 1:1 */
+static void sample(uint32_t fbp, uint32_t fbw, int v, int y) {   /* lines v to v + 63 of a target to y, 1:1 */
     ad1(TEX0_1, (fbp * 32ull) | ((uint64_t)fbw << 14) | (10ull << 26) | (9ull << 30));
     giftag(2, 6 | (1 << 4) | (1 << 8), 3, 0x531);
     for (int i = 0; i < 2; i++) {
-        qw(0x80ull | (0x80ull << 32), 0x80ull | (0x80ull << 32)); qw((uint64_t)(i * 512 * 16) | ((uint64_t)(i * 64 * 16) << 32), 0);
+        qw(0x80ull | (0x80ull << 32), 0x80ull | (0x80ull << 32)); qw((uint64_t)(i * 512 * 16) | ((uint64_t)((v + i * 64) * 16) << 32), 0);
         qw((uint64_t)(2048 + i * 512) * 16 | ((uint64_t)(2048 + y + i * 64) * 16 << 32), 70000);
     }
     flush();
@@ -180,22 +203,70 @@ static void sample(uint32_t fbp, uint32_t fbw, int y) {   /* lines 0-63 of a tar
 /* n screen targets, 0 = the displayed one (drawn in the order first ... ): each cleared to its colour, marked at lines 0-63;
  * flush; each marked at 128-191; flush; the displayed one takes the others' marks */
 static const uint32_t t_fbp[3] = { 0x70, 0, 0x100 }, t_col[3] = { 0x80000080, 0x80800000, 0x80808080 }, t_mark[3] = { 0x80008080, 0x80008000, 0x80800080 };
+static void begin3(void) { ad1(ZBUF_1, 400); ad1(XYOFFSET_1, (2048 * 16) | ((uint64_t)(2048 * 16) << 32)); ad1(PRMODECONT, 1); ad1(TEST_1, (1ull << 16) | (1ull << 17)); ad1(ALPHA_1, 0x44); flush(); }
+static void clear3(int t, uint32_t fbw) {   /* target t in its colour, its mark at lines 0-63 */
+    const uint32_t c = t_col[t]; target(t_fbp[t], fbw);
+    giftag(2, 6, 2, 0x51);
+    for (int j = 0; j < 2; j++) { qw((c & 255) | ((uint64_t)(c >> 8 & 255) << 32), (c >> 16 & 255) | (0x80ull << 32)); qw((uint64_t)(2048 + j * fbw * 64) * 16 | ((uint64_t)(2048 + j * 448) * 16 << 32), 0); }
+    flush();
+    strip(4, t_mark[t], 0, 0, 0, 512, 64, 1000);
+}
+static void mark3(int t, uint32_t fbw, int y) { target(t_fbp[t], fbw); strip(4, t_mark[t], 0, 0, y, 512, y + 64, 1000); }
+static void flip3(void) { gspriv[0x70 >> 3] = t_fbp[0] | (10ull << 9); dc_gs_pvr_priv_write(0x12000070, gspriv); }
 static void frame3(int n, const uint8_t *fbw, int first) {
-    ad1(ZBUF_1, 400); ad1(XYOFFSET_1, (2048 * 16) | ((uint64_t)(2048 * 16) << 32)); ad1(PRMODECONT, 1); ad1(TEST_1, (1ull << 16) | (1ull << 17)); ad1(ALPHA_1, 0x44); flush();
-    for (int i = 0; i < n; i++) {
-        const int t = (first + i) % n; const uint32_t c = t_col[t]; target(t_fbp[t], fbw[t]);
-        giftag(2, 6, 2, 0x51);
-        for (int j = 0; j < 2; j++) { qw((c & 255) | ((uint64_t)(c >> 8 & 255) << 32), (c >> 16 & 255) | (0x80ull << 32)); qw((uint64_t)(2048 + j * fbw[t] * 64) * 16 | ((uint64_t)(2048 + j * 448) * 16 << 32), 0); }
-        flush();
-        strip(4, t_mark[t], 0, 0, 0, 512, 64, 1000);
-    }
+    begin3();
+    for (int i = 0; i < n; i++) { const int t = (first + i) % n; clear3(t, fbw[t]); }
     for (int pass = 0; pass < 2; pass++) {
         fill(TA_TR, 0, 1);
-        for (int i = 0; i < n; i++) { const int t = (first + i) % n; target(t_fbp[t], fbw[t]); strip(4, t_mark[t], 0, 0, 128 + 64 * pass, 512, 192 + 64 * pass, 1000); }
+        for (int i = 0; i < n; i++) { const int t = (first + i) % n; mark3(t, fbw[t], 128 + 64 * pass); }
     }
     target(t_fbp[0], fbw[0]);
-    for (int t = 1; t < n; t++) sample(t_fbp[t], fbw[t], 256 + 64 * t);
-    gspriv[0x70 >> 3] = t_fbp[0] | (10ull << 9); dc_gs_pvr_priv_write(0x12000070, gspriv);
+    for (int t = 1; t < n; t++) sample(t_fbp[t], fbw[t], 0, 256 + 64 * t);
+    flip3();
+}
+static void frame4(int c) {
+    const int own = c == 23; if (own) c = 16;
+    begin3();
+    if (c == 17) { clear3(1, 8); fill(TA_TR, 0, 1); }
+    if (c == 16) clear3(1, 8);
+    clear3(0, 10);
+    if (c == 16) sample(t_fbp[1], 8, 0, own ? 0 : 320);
+    if (c >= 18 && c < 20) { fill(TA_TR, 0, 1); mark3(0, 10, 128); }
+    if (c == 17) mark3(1, 8, 128);
+    if (c == 19) clear3(1, 8);
+    fill(TA_TR, 0, 1);
+    if (c < 18) mark3(0, 10, 128);
+    mark3(0, 10, 192);
+    flip3();
+}
+/* cases 20, 21: back buffer (FBW 8) in 8 bands of 64 columns -> display target (FBW 10) x 1.25; flush; a mark; flip */
+static uint32_t band_col(int i) { return 0x80000000u | (i & 1 ? 0x70u : 0x10u) | (i & 2 ? 0x7000u : 0x1000u) | (i & 4 ? 0x700000u : 0x100000u); }
+static void frame5(int ate) {
+    ad1(ZBUF_1, 400); ad1(XYOFFSET_1, (2048 * 16) | ((uint64_t)(2048 * 16) << 32)); ad1(PRMODECONT, 1); ad1(TEST_1, (1ull << 16) | (1ull << 17)); ad1(ALPHA_1, 0x44); flush();
+    target(0, 8);
+    for (int i = 0; i < 8; i++) strip(4, band_col(i), 0, 64 * i, 0, 64 * i + 64, 448, 1000);
+    target(0x70, 10);
+    ad1(TEX0_1, (8ull << 14) | (10ull << 26) | (9ull << 30));
+    if (ate) ad1(TEST_1, 1ull | (5ull << 1) | (0x40ull << 4) | (1ull << 16) | (1ull << 17));
+    giftag(2, 6 | (1 << 4) | (1 << 8), 3, 0x531);
+    for (int i = 0; i < 2; i++) {
+        qw(0x80ull | (0x80ull << 32), 0x80ull | (0x80ull << 32)); qw((uint64_t)(i * 512 * 16) | ((uint64_t)(i * 448 * 16) << 32), 0);
+        qw((uint64_t)(2048 + i * 640) * 16 | ((uint64_t)(2048 + i * 448) * 16 << 32), 0);
+    }
+    flush();
+    if (ate) { ad1(TEST_1, (1ull << 16) | (1ull << 17)); flush(); }
+    fill(TA_TR, 0, 1);
+    target(0x70, 10); strip(4, 0x80808080, 0, 0, 400, 640, 448, 1000);
+    gspriv[0x70 >> 3] = 0x70 | (10ull << 9); dc_gs_pvr_priv_write(0x12000070, gspriv);
+}
+static void frame22(void) {
+    begin3(); clear3(1, 8); clear3(0, 10);
+    for (int i = 0; i < 3; i++) {   /* the back buffer's marks at 0, 128, 192 go to 256, 320, 384 of the displayed target */
+        target(t_fbp[0], 10); sample(t_fbp[1], 8, i ? 64 + 64 * i : 0, 256 + 64 * i);
+        if (i == 2) break;
+        mark3(1, 8, 128 + 64 * i); fill(TA_TR, 0, 1); mark3(0, 10, 128 + 64 * i);
+    }
+    flip3();
 }
 static int near565(uint32_t p, uint32_t rgba) {   /* GS colour 0x80 = full */
     int r = (int)(rgba & 255) * 2, g = (int)(rgba >> 8 & 255) * 2, b = (int)(rgba >> 16 & 255) * 2;
@@ -216,14 +287,70 @@ static int case3(int c) {
     dc_gs_pvr_report();
     return !ok;
 }
+static int case4(int c) {
+    const uint32_t g0 = ta_guard_n, o0 = ta_guard_own;
+    for (int i = 0; i < 12; i++) { frame4(c); vid_waitvbl(); }
+    pvr_wait_ready(); pvr_wait_render_done(); vid_waitvbl(); vid_waitvbl();
+    const uint32_t bg = px(600, L(100)), m0 = px(300, L(32)), m1 = px(300, L(160)), m2 = px(300, L(224)), a = px(300, L(352));
+    const int ok = near565(bg, t_col[0]) && near565(m0, t_mark[c == 23]) && near565(m1, t_mark[0]) && near565(m2, t_mark[0]) &&
+                   near565(a, c == 16 ? t_mark[1] : t_col[0]) && ta_guard_n - g0 == ta_guard_own - o0 && (ta_guard_own != o0) == (c == 16) && ta_last.flushes == (c < 17 || c == 23 ? 1 : 2);
+    printf("PVRSTRM: case %d ground %04x marks %04x %04x %04x sample %04x guard %u (own target %u) flushes %u: %s\n", c, (unsigned)bg, (unsigned)m0, (unsigned)m1, (unsigned)m2,
+           (unsigned)a, (unsigned)(ta_guard_n - g0), (unsigned)(ta_guard_own - o0), (unsigned)ta_last.flushes, ok ? "ok" : "FAIL");
+    dc_gs_pvr_report();
+    return !ok;
+}
+static int case5(int ate) {
+    const uint32_t g0 = ta_guard_n; int bad = 0;
+    for (int i = 0; i < 24; i++) { frame5(ate); vid_waitvbl(); }
+    pvr_wait_ready(); pvr_wait_render_done(); vid_waitvbl(); vid_waitvbl();
+    for (int i = 0; i < 8; i++) bad += !near565(px(80 * i + 40, 200), band_col(i));
+    const int mark = near565(px(320, L(424)), 0x80808080), ok = !bad && mark && ta_guard_n == g0 && ta_last.flushes == 1;
+    printf("PVRSTRM: case %d bands wrong %d mark %d guard %u flushes %u: %s\n", 20 + ate, bad, mark, (unsigned)(ta_guard_n - g0), (unsigned)ta_last.flushes, ok ? "ok" : "FAIL");
+    dc_gs_pvr_report();
+    return !ok;
+}
+static int case22(void) {
+    const uint32_t g0 = ta_guard_n, own = gs_pvr_stats.cap_own, other = gs_pvr_stats.cap_other, lost = gs_pvr_stats.cap_lost;
+    const uint32_t room = pvr_mem_available();
+    for (int i = 0; i < 12; i++) { frame22(); vid_waitvbl(); }
+    pvr_wait_ready(); pvr_wait_render_done(); vid_waitvbl(); vid_waitvbl();
+    uint32_t m[3], a[3]; int ok = near565(px(600, L(100)), t_col[0]);
+    for (int i = 0; i < 3; i++) {
+        m[i] = px(300, L(i ? 96 + 64 * i : 32)); a[i] = px(300, L(288 + 64 * i));
+        ok = ok && near565(m[i], t_mark[0]) && near565(a[i], t_mark[1]);
+    }
+    const uint32_t o = gs_pvr_stats.cap_own - own, x = gs_pvr_stats.cap_other - other, l = gs_pvr_stats.cap_lost - lost;
+    ok = ok && o && !x && !l && ta_guard_n == g0 && ta_last.flushes == 2 && room < 640u * 480 * 2;   /* o: VRAM was short */
+    printf("PVRSTRM: case 22 marks %04x %04x %04x samples %04x %04x %04x in place %u other's %u lost %u guard %u flushes %u: %s\n", (unsigned)m[0], (unsigned)m[1],
+           (unsigned)m[2], (unsigned)a[0], (unsigned)a[1], (unsigned)a[2], (unsigned)o, (unsigned)x, (unsigned)l, (unsigned)(ta_guard_n - g0), (unsigned)ta_last.flushes, ok ? "ok" : "FAIL");
+    dc_gs_pvr_report();
+    return !ok;
+}
+static pvr_ptr_t hog_vram(void) {   /* leaves 400 KiB: no room for one more capture (600 KiB) */
+    pvr_wait_ready(); pvr_wait_render_done();
+    const uint32_t n = pvr_mem_available();
+    pvr_ptr_t p = n > 512u << 10 ? pvr_mem_malloc((n - (400u << 10)) & ~31u) : NULL;
+    printf("PVRSTRM: VRAM free %u, then %u\n", (unsigned)n, (unsigned)pvr_mem_available());
+    return p;
+}
 int main(int argc, char **argv) {
     (void)argc; (void)argv;
     dc_gs_pvr_init();
     gspriv[0x80 >> 3] = (2559ull << 32) | (447ull << 44) | (3ull << 23);
     dc_gs_pvr_priv_write(0x12000080, gspriv);
     int bad = 0;
-    for (int c = 0; c < 11; c++) {
-        const uint32_t g0 = ta_guard_n;
+    for (int i = 0; i < 6; i++) { frame4(20); vid_waitvbl(); }       /* one capture and the small target's buffers; then the VRAM that is left goes */
+    pvr_ptr_t hog = hog_vram();
+    for (int c = 16; c < 20; c++) bad += case4(c);
+    bad += case4(23);
+    if (hog) pvr_mem_free(hog);
+    for (int i = 0; i < 6; i++) { frame4(16); vid_waitvbl(); }       /* the second capture */
+    hog = hog_vram();
+    bad += case22();
+    if (hog) pvr_mem_free(hog);
+    for (int c = 0; c < 16; c++) {
+        if (c == 11) c = 15;
+        const uint32_t g0 = ta_guard_n; vu_ref = 0;
         band = c == 2 ? 1 : c < 3 ? 5 : 8; nlast = c < 3 ? 45 : c == 3 ? 69 : 40; nv = c == 4 || c == 5 ? 480 : 100; cover = c == 5;
         for (int i = 0; i < 12; i++) { if (c < 6) frame(c == 1); else frame2(c); vid_waitvbl(); }
         pvr_wait_ready(); pvr_wait_render_done(); vid_waitvbl(); vid_waitvbl();
@@ -231,12 +358,13 @@ int main(int argc, char **argv) {
         /* in the window green, outside it the blue ground (case 1: the scene begun by the last quad starts from a copy) */
         const int g_in = (in >> 5 & 63) > 20, g_out = (out >> 5 & 63) > 20 || (out2 >> 5 & 63) > 20, red = (op >> 11) > 20;
         const uint32_t guard = ta_guard_n - g0, fl = ta_last.flushes;   /* mid-frame flushes of the last frame */
-        const int ok = c >= 6 ? g_in && (c < 8 || (out >> 5 & 63) > 20) && !guard && fl == (c == 8 ? 2 : 1) : g_in == (c != 5) && !g_out && red == (c == 1) && !guard && (c == 0 || c == 3) == !fl;
+        const int ok = c >= 6 ? g_in && (c < 8 || (out >> 5 & 63) > 20) && !guard && !vu_ref && fl == (c == 8 ? 2 : 1) : g_in == (c != 5) && !g_out && red == (c == 1) && !guard && (c == 0 || c == 3) == !fl;
         bad += !ok;
-        printf("PVRSTRM: case %d window %04x outside %04x %04x low %04x guard %u flushes %u: %s\n", c, (unsigned)in, (unsigned)out, (unsigned)out2, (unsigned)op, (unsigned)guard, (unsigned)fl, ok ? "ok" : "FAIL");
+        printf("PVRSTRM: case %d window %04x outside %04x %04x low %04x guard %u VU1 packets refused %d flushes %u: %s\n", c, (unsigned)in, (unsigned)out, (unsigned)out2, (unsigned)op, (unsigned)guard, vu_ref, (unsigned)fl, ok ? "ok" : "FAIL");
         dc_gs_pvr_report();
     }
     for (int c = 11; c < 15; c++) bad += case3(c);
+    bad += case5(0) + case5(1);
     printf("PVRSTRM: %s\nPVRSTRM: done\n", bad ? "FAIL" : "PASS");
     for (;;) thd_sleep(100);
     return 0;

@@ -11,13 +11,16 @@ WATCH  ?=
 #   once per second from the watchdog thread (runs, native / handed-back batches, direct TA share, ns per GS vertex; docs/VU1.md)
 # GS->PVR backend (src/pvr, docs/PVR.md; API src/platform/dc_gs_pvr.h; the v1 src/platform/dc_gs_pvr.c is deleted); its TA and
 # texture DMA use the shared queue of src/dma/dc_dma.c (already in SRCS below).
-SRCS    = $(filter-out $(if $(filter 1,$(DIAG)),,src/platform/dc_diag_cd.c) $(if $(filter 1,$(NOSTATS)),src/platform/dc_crumb.c),$(wildcard src/*.c src/platform/*.c src/mem/*.c)) \
+SRCS    = $(filter-out $(if $(filter 1,$(DIAG)),,src/platform/dc_diag_cd.c) $(if $(filter 1,$(BENCH)),,src/platform/dc_bench.c) $(if $(filter 1,$(NOSTATS)),src/platform/dc_crumb.c),$(wildcard src/*.c src/platform/*.c src/mem/*.c)) \
           src/pvr/gs_pvr.c src/pvr/pvr_ta.c src/pvr/dc_gfx_policy.c
 SRCS   += src/dma/dc_dma.c   # dc_disc: GD-ROM DMA straight into PS2-mapped memory (weak refs; docs/GDROM.md)
 SRCS   += src/prof/dc_hud.c   # always-on perf line (src/prof/dc_hud.c; legend there)
 SRCS   += $(if $(FPUDETECT),src/fpu/dc_fpu_ee.c)   # dev: EE float-semantics trap detector (docs/ABI_AUDIT.md)
 SRCS   += $(wildcard src/aica/*.c)   # AICA audio (docs/AICA.md)
 SRCS   += src/movie/m1v_dec.c src/movie/dc_movie.c src/movie/dc_mwsfd.c   # CRI Sofdec replacement (docs/MOVIE.md; sdk_map.txt MWSFD block)
+# BENCH=1 (dev only): on-console autoplay benchmark over act 1 of every area (src/platform/dc_bench.c, docs/HW_DIAG.md).
+# BENCH_STAGES=0x06,0x12: subset (stage ids).
+BENCH  ?= 0
 # PROF=1 (dev only): SH-4 sampling profiler, src/prof/dc_prof.c (TMU1 interrupt, started by a constructor; prints a
 #   PROF window to serial every PROF_PERIOD ms, or every PROF_FRAMES rendered frames when set; host side
 #   tools/prof/symbolize.py, docs/SH4_PERF.md). Optional PROF_HZ (default 997). Not for release.
@@ -39,7 +42,7 @@ OBJS    = $(patsubst src/%.c,build/obj/%.o,$(SRCS)) build/aica/sndfi_gen.o build
 # snapshots carry it; its members stay hot .text (coldsplit pages game and vu1 objects only). docs/SH4ZAM_ADOPTION.md.
 SHZ_LIB = build/obj/third_party/libsh4zam.a
 OBJS   += $(SHZ_LIB)
-KOS_CFLAGS += -Isrc -Wall $(if $(filter 1,$(DIAG)),-DDC_DIAG=1) $(if $(WATCH),-DDC_WATCH_ADDR=$(WATCH)u) $(if $(DBGRING),-DDC_DBGRING) $(if $(SQCHECK),-DDC_SQCHECK) $(if $(WDDUMP),-DDC_WD_DUMP=$(WDDUMP)u) $(if $(PAD),-DDC_PAD -DDC_PAD_STR='"$(PAD)"') $(if $(FPUDETECT),-DDC_FPU_DETECT) -DDC_RELEASE $(if $(NOSTATS),-DDC_NOSTATS) $(if $(filter 1,$(EXPDISC)),-DDC_EXPDISC) $(if $(DEVHEAP),-DDC_DEVHEAP) $(if $(ADXFTRACE),-DDC_ADXF_TRACE)
+KOS_CFLAGS += -Isrc -Wall $(if $(filter 1,$(DIAG)),-DDC_DIAG=1) $(if $(filter 1,$(BENCH)),-DDC_BENCH=1) $(if $(WATCH),-DDC_WATCH_ADDR=$(WATCH)u) $(if $(DBGRING),-DDC_DBGRING) $(if $(SQCHECK),-DDC_SQCHECK) $(if $(WDDUMP),-DDC_WD_DUMP=$(WDDUMP)u) $(if $(PAD),-DDC_PAD -DDC_PAD_STR='"$(PAD)"') $(if $(FPUDETECT),-DDC_FPU_DETECT) -DDC_RELEASE $(if $(NOSTATS),-DDC_NOSTATS) $(if $(filter 1,$(EXPDISC)),-DDC_EXPDISC) $(if $(DEVHEAP),-DDC_DEVHEAP) $(if $(ADXFTRACE),-DDC_ADXF_TRACE)
 
 # Build-variable stamp: changing DIAG/WATCH/SQCHECK/TRACE/... rebuilds what they affect (platform objects, game link).
 # TRACE=0: translated functions skip the per-entry dc_trace store (dc_trace_dump in fault reports then shows nothing
@@ -50,7 +53,7 @@ KOS_CFLAGS += -Isrc -Wall $(if $(filter 1,$(DIAG)),-DDC_DIAG=1) $(if $(WATCH),-D
 TRACE  ?= 0
 export MIPS2C_TRACE = $(TRACE)
 export MIPS2C_ARGSP = sel
-CONFIG_VARS = EXPDISC=$(EXPDISC) DIAG=$(DIAG) WATCH=$(WATCH) DBGRING=$(DBGRING) SQCHECK=$(SQCHECK) WDDUMP=$(WDDUMP) PAD=$(PAD) FPUDETECT=$(FPUDETECT) TRACE=$(TRACE) DEVHEAP=$(DEVHEAP) ADXFTRACE=$(ADXFTRACE) VU1PROF=$(VU1PROF) GSDISP=$(GSDISP) PROF=$(PROF) HEAPLOG=$(HEAPLOG) NOSTATS=$(NOSTATS) PROF_HZ=$(PROF_HZ) PROF_PERIOD=$(PROF_PERIOD) PROF_FRAMES=$(PROF_FRAMES)
+CONFIG_VARS = EXPDISC=$(EXPDISC) DIAG=$(DIAG) WATCH=$(WATCH) DBGRING=$(DBGRING) SQCHECK=$(SQCHECK) WDDUMP=$(WDDUMP) PAD=$(PAD) FPUDETECT=$(FPUDETECT) TRACE=$(TRACE) DEVHEAP=$(DEVHEAP) ADXFTRACE=$(ADXFTRACE) VU1PROF=$(VU1PROF) GSDISP=$(GSDISP) PROF=$(PROF) BENCH=$(BENCH) BENCH_STAGES=$(BENCH_STAGES) HEAPLOG=$(HEAPLOG) NOSTATS=$(NOSTATS) PROF_HZ=$(PROF_HZ) PROF_PERIOD=$(PROF_PERIOD) PROF_FRAMES=$(PROF_FRAMES)
 ifneq ($(MAKECMDGOALS),dist)   # make dist: only its inner make (release variables) writes the stamps
 $(shell mkdir -p build; echo '$(CONFIG_VARS)' | cmp -s - build/config.stamp || echo '$(CONFIG_VARS)' > build/config.stamp)
 endif
@@ -92,6 +95,10 @@ build/obj/expdisc/%.o: experimental_disc/%.c build/config.stamp
 build/obj/%.o: src/%.c build/config.stamp
 	@mkdir -p $(dir $@)
 	kos-cc $(KOS_CFLAGS) -MMD -c $< -o $@
+build/obj/platform/dc_bench.o: KOS_CFLAGS += -Ibuild/bench
+build/obj/platform/dc_bench.o: build/bench/bench_tab.h
+build/bench/bench_tab.h: tools/bench/gen_bench.py tools/input/run_script.py tests/stage/stage_pad.py tests/input/game/common/boot_to_title.pad tests/input/bench/play.pad build/config.stamp
+	python3 tools/bench/gen_bench.py $@ '$(BENCH_STAGES)'
 build/obj/prof/dc_prof.o: KOS_CFLAGS += -O2 -DDC_PROF_AUTO $(if $(PROF_HZ),-DDC_PROF_HZ=$(PROF_HZ)) $(if $(PROF_PERIOD),-DDC_PROF_PERIOD=$(PROF_PERIOD)) $(if $(PROF_FRAMES),-DDC_PROF_FRAMES=$(PROF_FRAMES))
 
 # AICA audio (src/aica, docs/AICA.md): Sega SNDF driver SNDFI.IRX translated ahead of time to C (IOP side of the
@@ -513,11 +520,15 @@ th-meshcull:
 	sh tests/asm_c/test_meshcull.sh
 th-lzp:
 	sh tests/mem/lzp/host.sh $(wildcard build/COLD.plain)
+# BENCH=1 disc: ms per update averaging (src/platform/dc_bench_stat.h) on made-up update times
+th-bench:
+	mkdir -p build && cc -O1 -Wall -Isrc/platform tests/bench/stat_host.c -o build/bench_stat && build/bench_stat
+test-host: th-bench
 # easy builder (easybuild/): plans vs the Makefile targets, package.sh contents (no game data / build output / MW compiler)
 th-easybuild:
 	python3 tests/easybuild/test_easybuild.py
 test-host: th-easybuild
-.PHONY: test-host test_mmi th-vu1rt th-vif1 th-mem th-vmu th-gdrom th-movie th-rules th-eesched th-gamefast th-lzp th-meshcull th-easybuild th-csd-node th-ps2mem
+.PHONY: test-host test_mmi th-vu1rt th-vif1 th-mem th-vmu th-gdrom th-movie th-rules th-eesched th-gamefast th-lzp th-meshcull th-easybuild th-csd-node th-ps2mem th-bench
 
 # ---------------- reproducible GDI pipeline (all translation/conversion at build time) ----------------
 # make gdi   : extract -> convert assets -> translate+compile+link game code -> pack disc -> GDI -> validate
@@ -597,7 +608,7 @@ $(ST)/ramplan: $(ST)/extract $(ST)/t4plan $(ST)/buttons $(ST)/vmutext $(BTN)/afs
 	PVRTEX_OUT=$(PVRTEX_OUT) $(PY) $(A)/tools/pvrtex/ram_plan.py $(A) --jobs 2 --plugin $(A)/tools/pvrtex/afs_plugin.py --plugin $(VMT)/afs_plugin.py --plugin $(BTN)/afs_plugin.py && touch $@
 # The AICA plugin also splits every SE bank: its wave data (SPU part) goes to $(DISC)/SEBANK.BIN, written by the same run
 # (plugin PACK); the AFS leaf keeps a stub and DCZ2 SKIP segments the reader never writes (docs/AICA.md "SE bank pack").
-$(ST)/afs: $(ST)/extract $(ST)/t4plan $(ST)/buttons $(ST)/vmutext $(ST)/aica $(ST)/ramplan $(BTN)/afs_plugin.py $(VMT)/afs_plugin.py $(A)/tools/build_dc_afs.py $(PVRTEX_DEPS) src/aica/tools/afs_plugin_aica.py $(A)/tools/sno/afs_plugin.py | $(A)/manifest.csv
+$(ST)/afs: $(ST)/extract $(ST)/t4plan $(ST)/buttons $(ST)/vmutext $(ST)/aica $(ST)/ramplan $(BTN)/afs_plugin.py $(VMT)/afs_plugin.py $(A)/tools/build_dc_afs.py $(PVRTEX_DEPS) src/aica/tools/afs_plugin_aica.py $(A)/afs_order.txt $(A)/tools/sno/afs_plugin.py | $(A)/manifest.csv
 	@mkdir -p $(DISC)
 	PVRTEX_OUT=$(PVRTEX_OUT) $(PY) $(A)/tools/build_dc_afs.py $(A) $(DISC)/ONEPS2.AFS $(AFS_FLAGS) $(AFS_PLUGINS) --tags $@ && touch $@
 # The stamp holds the converter tags the AFS was built with; AFS_TAGCHECK fails when they differ from the tree's (a seeded or
@@ -703,7 +714,7 @@ input-padtest:
 # switch off), movies included, compact track 3 (no padding to the end of the high-density area), category size report,
 # whole-file content check, 700 MB cap (decimal, CD-R safe). Output build/dist/. Builds in build/ like a dev build: the
 # next dev build re-keys the TRACE-dependent mips2c objects (object-store hits once both sets were built).
-DIST_VARS = TRACE=0 MOVIES=1 DIAG=0 WATCH= DBGRING= SQCHECK= WDDUMP= PAD= FPUDETECT= DEVHEAP= ADXFTRACE= VU1PROF= HEAPLOG= GSDISP= PROF=0 NOSTATS=1
+DIST_VARS = TRACE=0 MOVIES=1 DIAG=0 WATCH= DBGRING= SQCHECK= WDDUMP= PAD= FPUDETECT= DEVHEAP= ADXFTRACE= VU1PROF= HEAPLOG= GSDISP= PROF=0 BENCH=0 NOSTATS=1
 dist:
 	-$(AFS_TAGCHECK) --rm
 	$(MAKE) $(DIST_VARS) $(TARGET) assets $(ST)/ovl

@@ -41,14 +41,26 @@ static void seq_last(const uint32_t *w) {
     seq(w[0]); seq(w[1]); seq(w[2]); seq(w[4] & 255); seq(w[5] & 255); seq(w[6] & 255); seq(w[7] & 255); seq((w[11] >> 4) & 255);
 }
 static void init(void) {
-    for (int i = 0; i < 256; i++) { c8[i] = (uint8_t)(i >= 128 ? 255 : 2 * i); alut[i] = c8[i]; }   /* gs_pvr.c c8lut */
+    for (int i = 0; i < 256; i++) { c8[i] = (uint8_t)(i >= 128 ? 255 : 2 * i); 
+#ifdef STUB_PT   /* the punch-through list's table for that alpha reference (gs_pvr.c alut_p) */
+        alut[i] = (uint8_t)(i + 128 - STUB_PT < 0 ? 0 : i + 128 - STUB_PT > 255 ? 255 : i + 128 - STUB_PT);
+#else
+        alut[i] = c8[i];
+#endif
+    }   /* gs_pvr.c c8lut */
     inited = 1;
 }
 static uint32_t *chunk_end(uint32_t *d) { const uint32_t e = (uint32_t)(d - pool) / 8; return pool + 8 * ((e / CH + 1) * CH); }
 static void fill(dc_vu1_ta_t *k) {
     k->kx = 1.0f / 16.0f; k->ky = (480.0f / 448.0f) / 16.0f; k->ofx = 16.0f * (2048.0f - 320.0f); k->ofy = 16.0f * (2048.0f - 224.0f);
     k->ua = 1.0f; k->ub = 0.0f; k->va = 1.0f; k->vb = 0.0f; k->fu0 = 0.0f; k->fv0 = 0.0f;
-    k->zsub = 0.0f; k->zmul = 1.0f; k->zadd = 0.0f; k->fogmask = 0xFF000000u; k->rgbor = 0; k->alut = c8; k->c8 = c8;   /* alut == c8: the assembly converters run (dc_vu1_native.c ta_iv_fn) */ k->mode = 1;
+    k->zsub = 0.0f; k->zmul = 1.0f; k->zadd = 0.0f; k->fogmask = 0xFF000000u; k->rgbor = 0; 
+#ifdef STUB_PT
+    k->alut = alut;
+#else
+    k->alut = c8;
+#endif
+    k->c8 = c8;   /* alut == c8: the assembly converters run (dc_vu1_native.c ta_iv_fn) */ k->mode = 1;
 }
 static int tag_ok(const uint32_t *tag) {
     const uint32_t n = tag[0] & 0x7FFF, w1 = tag[1], ty = (w1 >> 15) & 7;
@@ -56,7 +68,7 @@ static int tag_ok(const uint32_t *tag) {
            && (ty == 4 || ty == 5);
 }
 uint32_t gs_pvr_vu_fgen;                  /* dc_vu1_ta.h: moved by everything here but fuse / fuse2 / fuse_done */
-uint32_t gs_pvr_vu_froom;                 /* dc_vu1_ta.h: 0, the stub's room rule (POOL) is not gs_pvr's free-chunk one */
+uint32_t gs_pvr_vu_froom;                 /* dc_vu1_ta.h */
 int gs_pvr_vu_begin(const uint32_t *tag, dc_vu1_ta_t *k) {
     gs_pvr_vu_fgen++;
     if (!inited) init();
@@ -108,6 +120,7 @@ uint32_t *gs_pvr_vu_fuse2(const uint32_t *tag, dc_vu1_ta_t *k, uint32_t need) {
     k->d = pool + 8 * used;
     if ((uint32_t)(chunk_end(k->d) - k->d) / 8 < need || k->d == k->dend) return NULL;
     ftag = tag;
+    gs_pvr_vu_froom = used + 512 < POOL ? POOL - 256 - used : 0;   /* below the POOL rule above */
     return k->d;
 }
 int gs_pvr_vu_fuse_done(dc_vu1_ta_t *k, uint32_t n) {
@@ -118,6 +131,27 @@ int gs_pvr_vu_fuse_done(dc_vu1_ta_t *k, uint32_t n) {
     return 1;
 }
 #endif
+/* a batch opened before its first packet's scan (dc_strip.c) */
+int gs_pvr_vu_state(const uint32_t *tag) {
+    if (!inited) init();
+    if (!tag_ok(tag) || ta_stub_off) return 0;
+    ta_stub_eol();
+    return 1;
+}
+int gs_pvr_vu_open(const uint32_t *tag, dc_vu1_ta_t *k, int st) {
+    (void)st;
+    gs_pvr_vu_fgen++;
+    if (used + 3 * (tag[0] & 0x7FFF) + 16 > POOL) return 0;
+    fill(k);
+    k->d = pool + 8 * used; k->dend = chunk_end(k->d);
+    k->nput = 0; k->fan = 0;
+    open_ = 1; memcpy(bt, tag, 16);
+    ftag = tag;
+    return 1;
+}
+uint32_t ta_stub_cull;                                         /* the last culling asked for but SMALL */
+void gs_pvr_vu_cull(uint32_t mode) { gs_pvr_vu_fgen++; if (mode != 1) ta_stub_cull = mode; }
+void gs_pvr_vu_cancel(void) { gs_pvr_vu_fgen++; open_ = 0; }
 uint32_t *gs_pvr_vu_grow(dc_vu1_ta_t *k) {
     gs_pvr_vu_fgen++;
     ta_stub_calls[4]++;

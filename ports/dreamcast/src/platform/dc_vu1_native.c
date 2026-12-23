@@ -384,7 +384,7 @@ static ta_lin_fn ta_iv_fn(const dc_vu1_ta_t *k) {
  * are never converted: the next joined packet replaces pre / pfx. */
 static uint32_t fb_pv[16] __attribute__((aligned(8)));
 static uint32_t fb_pfx;
-dc_vu1n_bfp_t dc_vu1n_bfp;            /* bf_join (dc_vu1.h: dc_vu1n_fuse_end's too) */
+dc_vu1n_bfp_t dc_vu1n_bfp;            /* bf_join (dc_strip.c's too) */
 #define bfp dc_vu1n_bfp
 #define bf_flush dc_vu1n_bf_flush
 AI void ta_runs(dc_vu1_ta_t *k, const uint32_t *iv, const uint32_t n, uint32_t i, const ta_lin_fn fn) {   /* from vertex i >= 2 */
@@ -420,9 +420,9 @@ AI void ta_conv_tail(dc_vu1_ta_t *k, const uint32_t *iv, const uint32_t n, const
 void dc_vu1n_ta_conv(dc_vu1_ta_t *k, const uint32_t *iv, const uint32_t n, const int sum) { ta_conv(k, iv, n, sum, 0); }
 /* the open fan batch (lib_emit: the clipper's polygons, DC_VU1_TA_BATCH): fb_k holds the running pool pointer and
  * sums; fb_g / fb_n the last packet (still in VU memory at the close: pieces and fans alternate two buffers) */
-dc_vu1_ta_t dc_vu1n_fb_k __attribute__((aligned(32)));   /* (dc_vu1.h: the fused kernels' quick test reads it) */
+dc_vu1_ta_t dc_vu1n_fb_k __attribute__((aligned(32)));   /* (dc_vu1.h: dc_strip.c writes through it) */
 #define fb_k dc_vu1n_fb_k
-const uint32_t *dc_vu1n_fb_g;         /* (dc_vu1.h dc_vu1n_fuse_end) */
+const uint32_t *dc_vu1n_fb_g;         /* (dc_strip.c writes them too) */
 #define fb_g dc_vu1n_fb_g
 uint32_t dc_vu1n_fb_gen;            /* bumped when a batch opens: fb_k's conversion constants are new (dc_vu1.h) */
 #if DC_VU1_TA_SBATCH
@@ -538,10 +538,9 @@ void dc_vu1n_bf_report(void) {
         printf(" %08lx %lu/%lu", (unsigned long)dc_vu1_progs[bfc[j].s].key, (unsigned long)bfc[j].adc, (unsigned long)bfc[j].tri);
     printf("\n");
 }
-#define TA_IVMAX 341              /* a packet in VU1 memory: tag + 3 n <= 1024 qwords */
-static uint32_t ta_ivb[8 * TA_IVMAX] __attribute__((aligned(32)));
+uint32_t dc_vu1n_ivb[8 * DC_VU1N_IVMAX] __attribute__((aligned(32)));
 /* depth-fit extremes (first vertex with the min / max Q > 0), drawn count, smallest A (the packet is final: passes 2 / 3
- * ran); iv: the compact records into ta_ivb (dc_vu1_ta.h), each line allocated by MOVCA.L */
+ * ran); iv: the compact records into dc_vu1n_ivb (dc_vu1_ta.h), each line allocated by MOVCA.L */
 /* the depth-fit extremes over the vertices with Q > 0 (qb: Q's bits, pos: Q > 0 as the FPU compares it): the first
  * such vertex sets both, then the first strictly smaller / larger one.  Every Q compared here is > 0 (pos), and for
  * floats > 0 the order of the values is the unsigned order of their bits, so the compares are integer ones and the
@@ -558,7 +557,7 @@ AI void scan_q(const uint32_t qb, const uint32_t pos, const uint32_t i, uint32_t
 }
 AI void ta_scan(dc_vu1_ta_t *k, const uint32_t *g, const uint32_t n, const int iv) {
     uint32_t npos = 0, ndraw = 0, ilo = 0, ihi = 0, amin = 255, qlob = 0, qhib = 0;
-    uint32_t *o = ta_ivb;
+    uint32_t *o = dc_vu1n_ivb;
     for (uint32_t i = 0; i < n; i++, o += 8) {
         const uint32_t *w = g + 12 * i;
         const uint32_t av = w[7] & 255;
@@ -615,8 +614,8 @@ static int ta_run(void *p) {      /* caller FPSCR: scan, begin, convert, end; 0 
     if (__builtin_expect(g_gs_out(g, n) != 0, 0)) return 0;   /* beyond the GS range: the caller clips */
     SP_T(t5);
     const int fan = ((a->tag[1] >> 15) & 7) == 5;  /* the tag's PRIM: a fan converts from the GIF words, a strip from */
-    if (fan) ta_scan(k, g, n, 0);                 /* records built by the scan (ta_ivb) */
-    else if (__builtin_expect(n > TA_IVMAX, 0)) return 0;   /* (not from VU1 memory) the XGKICK */
+    if (fan) ta_scan(k, g, n, 0);                 /* records built by the scan (dc_vu1n_ivb) */
+    else if (__builtin_expect(n > DC_VU1N_IVMAX, 0)) return 0;   /* (not from VU1 memory) the XGKICK */
     else ta_scan(k, g, n, 1);
     if (n >= 3) bf_note(n - 2, n - 2 - k->ndraw);   /* census: triangles reaching the TA path, ADC-marked */
     const int sf = fan ? 19 : 0;                  /* stage profile: fans in stages 24-27 */
@@ -626,7 +625,7 @@ static int ta_run(void *p) {      /* caller FPSCR: scan, begin, convert, end; 0 
         if (gs_pvr_vu_next(a->tag, k)) {
             SP_ACC(28, t6); SP_T(t7);
 #if DC_VU1_TA_SBATCH
-            if (!k->fan) { ta_conv_fb(ta_ivb, n, 1); fb_keep(g, n); }   /* strip batch: pre / last / pfx this packet's, sums kept */
+            if (!k->fan) { ta_conv_fb(dc_vu1n_ivb, n, 1); fb_keep(g, n); }   /* strip batch: pre / last / pfx this packet's, sums kept */
             else
 #endif
             { ta_fan(k, g, n); fb_g = g; fb_n = n; }
@@ -648,9 +647,9 @@ static int ta_run(void *p) {      /* caller FPSCR: scan, begin, convert, end; 0 
         if (a->batch && gs_pvr_vu_next) { fb_g = g; fb_n = n; fb_open = 1; dc_vu1n_fb_gen++; SP_ACC(7 + sf, t7); return 1; }
     } else {
 #if DC_VU1_TA_SBATCH
-        if (a->batch) { ta_conv_fb(ta_ivb, n, 0); fb_keep(g, n); fb_open = 1; dc_vu1n_fb_gen++; SP_ACC(7 + sf, t7); return 1; }   /* end at the close */
+        if (a->batch) { ta_conv_fb(dc_vu1n_ivb, n, 0); fb_keep(g, n); fb_open = 1; dc_vu1n_fb_gen++; SP_ACC(7 + sf, t7); return 1; }   /* end at the close */
 #endif
-        dc_vu1n_ta_conv(k, ta_ivb, n, 0);
+        dc_vu1n_ta_conv(k, dc_vu1n_ivb, n, 0);
     }
     SP_ACC(7 + sf, t7); SP_T(t8);
     gs_pvr_vu_end(k, g, n);
@@ -960,62 +959,36 @@ AI void ta_drop_gif(const uint32_t *tag, const dc_vq_t *o0, const uint32_t n) { 
     ta_drop(tag, r2, n);
 }
 #endif
-/* dc_vu1.h "Fused kernels".  dc_vu1n_fuse_begin: a kernel may write the entries of the packet with this tag itself,
- * joined to the open strip batch, with the assembly converter's arithmetic (vu1n_ta_iv_s: STQ mode, gs_pvr.c's colour
- * tables, the caller's FPSCR the VU mode) and gs_pvr_vu_fuse takes it: where its entries go, else NULL (one call per
- * batch for the kernel).  gs_pvr_vu_fuse(tag, k) is gs_pvr_vu_fuse2(tag, k, n): asked through ta_fuse_d as
- * ta_iv_fuse's fold path asks it (need n: the known answer without the call while gs_pvr_vu_fgen and the tag stand).  The batch's k: dc_vu1n_fuse_kp.
- * dc_vu1n_fuse_finish: gs_pvr_vu_fuse_done (0: not joined, nothing kept), then the packet (tag at VU memory `tag`, its
- * last vertex's GIF words written) joined at d; 1 = joined. */
-#if DC_VU1_TA && DC_VU1_TA_SBATCH
-dc_vu1_ta_t *const dc_vu1n_fuse_kp = &fb_k;
-#else
-dc_vu1_ta_t *const dc_vu1n_fuse_kp = 0;
-#endif
 #if DC_VU1_TA && DC_VU1_TA_SBATCH && defined(DC_VU_SH4) && DC_VU1N_ASM
 /* the converter choice is the batch's (fb_k's tables are begin's, as ta_iv_fuse): asked once per batch */
-uint32_t dc_vu1n_fb_fgen = ~0u, dc_vu1n_fb_fok;          /* (dc_vu1.h) */
-#define fb_fgen dc_vu1n_fb_fgen
-#define fb_fok dc_vu1n_fb_fok
-__attribute__((noinline)) uint32_t *dc_vu1n_fuse_begin_slow(const uint32_t *tag) {   /* dc_vu1.h */
+static uint32_t fb_fgen = ~0u, fb_fok;
+/* STQ vertices, colours doubled; any alpha table (dc_strip.c applies the punch-through list's).  Layers over the same triangles pass
+ * the PVR's depth test on equal depth only when one path converts them all: no table may send one layer to the kernels */
+AI int run_ok(const dc_vu1_ta_t *k) { return k->mode != 0 && (k->c8 == ta_c8ok || (ta_iv_fn(k), k->c8 == ta_c8ok)); }
+#endif
+uint32_t dc_vu1n_run_room(const uint32_t *tag) {   /* dc_vu1.h */
+#if DC_VU1_TA && DC_VU1_TA_SBATCH && defined(DC_VU_SH4) && DC_VU1N_ASM
     dc_vu1_ta_t *const k = &fb_k;
-    uint32_t bad = (dc_vu1_ta_on == 0) | (gs_pvr_vu_fuse == 0) | (gs_pvr_vu_fuse2 == 0) | !fb_open | (k->fan != 0);
-    bad |= !dc_vu1_fp_same();
-    if (bad) return NULL;
+    if ((dc_vu1_ta_on == 0) | !fb_open | (k->fan != 0) | (gs_pvr_vu_fuse2 == 0) | !dc_vu1_fp_same()) return 0;
     if ((fb_fgen ^ dc_vu1n_fb_gen) | (fb_fok ^ 1)) {
         fb_fgen = dc_vu1n_fb_gen; fb_fok = ta_iv_fn(k) == vu1n_ta_iv_s;
-        if (!fb_fok) return NULL;
     }
-    const uint32_t n = tag[0] & 0x7FFF;
-    return ta_fuse_d(tag, k, n, n);
-}
+    if (!run_ok(k)) return 0;
+    return ta_fuse_d(tag, k, tag[0] & 0x7FFF, 1) ? fzc.froom : 0;
 #else
-uint32_t *dc_vu1n_fuse_begin_slow(const uint32_t *tag) { (void)tag; return NULL; }
+    (void)tag; return 0;
 #endif
-uint32_t *dc_vu1n_fuse_begin(const uint32_t *tag) {
+}
+int dc_vu1n_run_open(const uint32_t *tag, const int st) {
 #if DC_VU1_TA && DC_VU1_TA_SBATCH && defined(DC_VU_SH4) && DC_VU1N_ASM
-    /* one branch for the checks, the cached choice and ta_fuse_d's cached room (its known answer: k->d) */
     dc_vu1_ta_t *const k = &fb_k;
-    uintptr_t f = (uintptr_t)gs_pvr_vu_fuse, f2 = (uintptr_t)gs_pvr_vu_fuse2;
-    __asm__("" : "+r"(f), "+r"(f2));
-    uint32_t bad = (dc_vu1_ta_on == 0) | (uint32_t)(f == 0) | (uint32_t)(f2 == 0) | !fb_open | (k->fan != 0);
-    __asm__("" : "+r"(bad));
-    bad |= (uint32_t)!dc_vu1_fp_same() | (fb_fgen ^ dc_vu1n_fb_gen) | (fb_fok ^ 1u);
-    __asm__("" : "+r"(bad));
-    bad |= ta_fuse_miss(tag, k, tag[0] & 0x7FFF);
-    if (__builtin_expect(!bad, 1)) return k->d;
-    return dc_vu1n_fuse_begin_slow(tag);
+    if (!gs_pvr_vu_open(tag, k, st)) return 0;
+    if (!run_ok(k)) { gs_pvr_vu_cancel(); return 0; }
+    fb_fgen = ++dc_vu1n_fb_gen; fb_fok = ta_iv_fn(k) == vu1n_ta_iv_s;
+    k->ntri = 0; k->pre = 0; k->last = NULL; fb_pfx = 0;
+    return 1;
 #else
-    (void)tag;
-    return NULL;
-#endif
-}
-int dc_vu1n_fuse_finish(dc_vu1_ta_t *k, uint32_t *d, const uint32_t *tag, uint32_t n) {
-#if DC_VU1_TA && DC_VU1_TA_SBATCH
-    return dc_vu1n_fuse_end(k, d, tag, n);   /* (census summed to the batch's end, as ta_iv_fuse; fb_keep) */
-#else
-    (void)k; (void)d; (void)tag; (void)n;
-    return 0;
+    (void)tag; (void)st; return 0;
 #endif
 }
 #if DC_VU1_TA
@@ -2493,9 +2466,9 @@ AI int batch_k(dc_vu1_t *v, uint32_t pc, const uint32_t first, const uint32_t co
     int lg = 0;                                                   /* lib_path's guess argument */
     if (!skin && lib_guess[fl] && top <= 528) return lib_path(v, top, n, fl, ret, cont, rec, h, 1, in);
 #if defined(DC_VU_SH4) && DC_VU1N_ASM
-    {   /* pass 2 (assembly; skinned: with the skin of each vertex): the compact records into ta_ivb */
+    {   /* pass 2 (assembly; skinned: with the skin of each vertex): the compact records into dc_vu1n_ivb */
         vu1n_p2_t *const a = &bk_p2;
-        a->K = K; a->in = in; a->rec = rec; a->out = (dc_vq_t *)(void *)ta_ivb; a->n = n; a->M = v->vf[1];
+        a->K = K; a->in = in; a->rec = rec; a->out = (dc_vq_t *)(void *)dc_vu1n_ivb; a->n = n; a->M = v->vf[1];
         a->pad[0] = (uint32_t)(uintptr_t)m - 48; a->pad[1] = 0;  /* (S2 / S1: P2SLA's VU memory - 48) */
         {
             const u32a *const s = (const u32a *)h;
@@ -2518,9 +2491,9 @@ AI int batch_k(dc_vu1_t *v, uint32_t pc, const uint32_t first, const uint32_t co
 #endif
     SP_ACC(2, t2); SP_T(t3);
 #if DC_VU1_TA
-    /* The packet as compact records (ta_ivb; dc_sd.c's form): passes 2 and 3 write them on SH-4, the C passes' GIF
+    /* The packet as compact records (dc_vu1n_ivb; dc_sd.c's form): passes 2 and 3 write them on SH-4, the C passes' GIF
      * words are converted.  The TA path (dc_vu1n_ta_iv) scans them itself: no GIF-word scan and repack per packet. */
-    uint32_t *const iv = ta_ivb;
+    uint32_t *const iv = dc_vu1n_ivb;
 #if !(defined(DC_VU_SH4) && DC_VU1N_ASM)
     iv_from_gif(o0, iv, n, fl & K_PRELIT);
 #endif

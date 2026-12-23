@@ -89,6 +89,7 @@ static void frame_tick(void) {   /* first displayer dispatch of each presented f
     part_heap_sample();
 }
 
+extern uint32_t dc_meshcull_owner;   /* dc_meshcull.c: the draw distance goes by owner class */
 static int skip_owner(uint32_t disp, int *hi) {
     DC_STAT(dc_gfx_stats.disp++);
     *hi = -1;
@@ -97,6 +98,7 @@ static int skip_owner(uint32_t disp, int *hi) {
     uint32_t own = rd32(disp + 0x28);
     if (!ps2_ptr(own)) return 0;
     uint32_t vt = rd32(own + 0x1C);
+    dc_meshcull_owner = vt;
     *hi = hist_add(vt);
     if (vt == DC_GFX_VT_NEPSTASK) {
         int keep;
@@ -157,6 +159,7 @@ static uint32_t fs_auto_n(void) {
     for (uint32_t n = 1; n < FS_AUTO_MAX; n++) if (td + (n - 1) * ts <= n * FS_AUTO_TARGET_US) return n;
     return FS_AUTO_MAX;
 }
+extern void dc_perf_slow(uint64_t t) __attribute__((weak));   /* src/prof/dc_hud.c: what a slow update waited for (dev builds) */
 int dc_fskip_flip(int busy) {            /* busy: the window has GS work. 1: its GS work is a skipped frame's (dropped) */
     if (!fs_calls) {                     /* no displayer calls: the pending frame's packets, if this window ran any */
         if (!busy) return 0;
@@ -173,6 +176,7 @@ int dc_fskip_flip(int busy) {            /* busy: the window has GS work. 1: its
         dc_perf_update(dt);                  /* perf line: ms per game update (src/prof/dc_hud.c) */
     }
     fs_t0 = t;
+    if (dc_perf_slow) dc_perf_slow(t);
     if (dc_prof_stk_report) {            /* PROF builds: update counter for tools/prof/bench.py (u = game updates since boot; the tool rebases to the countdown end) */
         static uint32_t bu;
         if (++bu % 60 == 0) printf("BENCH u=%u t=%u fs=%u\n", (unsigned)bu, (unsigned)(t / 1000), (unsigned)fs_n);
@@ -190,11 +194,17 @@ uint32_t __wrap_DisplayerBase_vfunc01(DC_GFX_ARGS) {
     int hi;
     fs_calls++;
     if (fs_now) return 0;
-    if (skip_owner(a0, &hi)) return 0;
-    if (!timing || hi < 0 || tdep >= 8) return __real_DisplayerBase_vfunc01(DC_GFX_PASS);
+    const uint32_t outer = dc_meshcull_owner;
+    if (skip_owner(a0, &hi)) { dc_meshcull_owner = outer; return 0; }
+    if (!timing || hi < 0 || tdep >= 8) {
+        const uint32_t v = __real_DisplayerBase_vfunc01(DC_GFX_PASS);
+        dc_meshcull_owner = outer;
+        return v;
+    }
     const uint64_t ts = timer_ns_gettime64();
     tsub[tdep++] = 0;
     const uint32_t r = __real_DisplayerBase_vfunc01(DC_GFX_PASS);
+    dc_meshcull_owner = outer;
     const uint64_t el = timer_ns_gettime64() - ts;
     hist[hi].ns += el - tsub[--tdep];
     if (tdep) tsub[tdep - 1] += el;

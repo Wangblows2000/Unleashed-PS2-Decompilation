@@ -1,0 +1,119 @@
+/* Cycles of the VU1 mesh path in the cache simulator (docs/SH4_PERF.md "Cache simulator").  TEST ONLY.
+ * The embedded corpus (sd_corpus: a native corpus, tests/vu1/vmc_nm1.py), every mesh through the game's VIF1 path with the
+ * direct TA path over tests/vu1/ta_stub.c, again and again; sb_upd is stored once per round (cachesim's updaddr).
+ *   tests/vu1/stripbench.sh CORPUS */
+#include <kos.h>
+#include <arch/mmu.h>
+#include <stdio.h>
+#include <string.h>
+#include "dc_vu1.h"
+#include "dc_sd.h"
+#include "vmc.h"
+const dc_vu1_prog_t dc_vu0_progs[1];
+const unsigned dc_vu0_nprogs = 0;
+float dc_vu0_vf[32][4], dc_vu0_acc[4], dc_vu0_q, dc_vu0_i;
+uint32_t dc_vu0_vi[32];
+extern uint8_t sd_corpus[], sd_corpus_end[];
+void dc_vu1_ta_close(void); void ta_stub_reset(void); uint32_t ta_stub_hash(uint32_t *nent); uint32_t ta_stub_pool_hash(void);
+const uint32_t *ta_stub_pool(uint32_t *nent);
+volatile uint32_t sb_upd;
+void dc_gif_stream(const uint64_t *p, uint32_t qwc) { (void)p; (void)qwc; }
+#ifdef SB_CMP                       /* a second native corpus of the same meshes by the kernels (vmc_nm1.py without PVR colours): entries compared */
+#include "dc_strip.h"
+extern uint8_t sd_corpus2[], sd_corpus2_end[];
+static uint32_t other[8 * 16384];
+static float fa(uint32_t a, uint32_t b, int rel) {
+    union { uint32_t u; float f; } x, y; x.u = a; y.u = b;
+    const float d = __builtin_fabsf(x.f - y.f), m = __builtin_fabsf(y.f); return !rel ? d : m > 0.0f ? d / m : d;
+}
+/* both pools drawn into a 160 x 120 depth buffer (nearest 1 / w wins): pixels that differ by more than 1/64 in 1 / w */
+#define RW 160
+#define RH 120
+static float zb[2][RW * RH], ab[2][RW * RH], ub[2][RW * RH];   /* depth; alpha and u there, perspective correct as the PVR draws them */
+extern uint32_t ta_stub_cull;
+static void draw(const uint32_t *p, uint32_t n, int to, uint32_t cull) {   /* cull: PVR_CULLING_* (2: negative, 3: positive ones dropped) */
+    float *const z = zb[to], *const al = ab[to], *const tu = ub[to];
+    memset(z, 0, 4 * RW * RH);
+    for (uint32_t i = 0, r = 0; i < n; r = p[8 * i] == 0xF0000000u ? 0 : r + 1, i++) {
+        if (r < 2) continue;
+        const float *a = (const float *)p + 8 * i - 16, *b = a + 8, *c = b + 8;
+        const float ax = a[1] * 0.25f, ay = a[2] * 0.25f, bx = b[1] * 0.25f, by = b[2] * 0.25f, cx = c[1] * 0.25f, cy = c[2] * 0.25f;
+        const float ar = (bx - ax) * (cy - ay) - (cx - ax) * (by - ay);
+        if (__builtin_fabsf(ar) < 1e-6f || (cull > 1 && ((ar > 0.0f) ^ (r & 1)) == (cull == 3))) continue;
+        float x0 = ax < bx ? ax : bx, x1 = ax > bx ? ax : bx, y0 = ay < by ? ay : by, y1 = ay > by ? ay : by;
+        x0 = cx < x0 ? cx : x0; x1 = cx > x1 ? cx : x1; y0 = cy < y0 ? cy : y0; y1 = cy > y1 ? cy : y1;
+        x0 = x0 < 0 ? 0 : x0; y0 = y0 < 0 ? 0 : y0; x1 = x1 > RW - 1 ? RW - 1 : x1; y1 = y1 > RH - 1 ? RH - 1 : y1;
+        if (x0 > x1 || y0 > y1) continue;
+        for (int y = (int)y0; y <= (int)y1; y++) for (int x = (int)x0; x <= (int)x1; x++) {
+            const float X = (float)x + 0.5f, Y = (float)y + 0.5f;
+            const float u = ((bx - X) * (cy - Y) - (cx - X) * (by - Y)) / ar, w = ((cx - X) * (ay - Y) - (ax - X) * (cy - Y)) / ar, t = 1.0f - u - w;
+            if (u < 0 || w < 0 || t < 0) continue;
+            const float q = u * a[3] + w * b[3] + t * c[3];
+            if (!(q > z[y * RW + x])) continue;
+            const float qa = u * a[3] / q, qb = w * b[3] / q, qc = t * c[3] / q;
+            z[y * RW + x] = q; tu[y * RW + x] = qa * a[4] + qb * b[4] + qc * c[4];
+            al[y * RW + x] = qa * (float)(p[8 * i - 10] >> 24) + qb * (float)(p[8 * i - 2] >> 24) + qc * (float)(p[8 * i + 6] >> 24);
+        }
+    }
+}
+static void compare(vmc_t *v) {
+    vmc_t o; uint32_t same = 0, eol = 0, nc = 0, nm = 0, dc = 0; float mx = 0, mq = 0, mu = 0; uint32_t px = 0, bad = 0, ca = 0, cu = 0, ramp = 0, far = 0;
+    uint32_t zs[3] = { 0, 0, 0 }; int32_t zu = 0, zd = 0;   /* depth words: equal, farther, nearer than the kernels'; the most, in float steps */
+    if (vmc_open(&o, sd_corpus2, (uint32_t)(sd_corpus2_end - sd_corpus2)) || o.h->nmesh != v->h->nmesh) { printf("STRIPCMP: corpora differ\n"); return; }
+    for (uint32_t i = 0; i < v->h->nmesh; i++) {
+        uint32_t a, b; const uint32_t *p;
+        ta_stub_reset(); vmc_kick(&o, i, VMC_PATH_VIF); dc_vu1_ta_close(); p = ta_stub_pool(&a); memcpy(other, p, 32 * a);
+        ta_stub_cull = 0; ta_stub_reset(); vmc_kick(v, i, VMC_PATH_VIF); dc_vu1_ta_close(); p = ta_stub_pool(&b);
+        nm += b;
+        for (uint32_t j = 0; j < b; j++) { const float *e = (const float *)p + 8 * j; far += !(__builtin_fabsf(e[1]) < 2400.0f && __builtin_fabsf(e[2]) < 2560.0f); }
+        draw(other, a, 0, 0); draw(p, b, 1, ta_stub_cull);
+        uint32_t w = 0;
+        for (uint32_t j = 0; j < RW * RH; j++) { const float x = zb[0][j], y = zb[1][j], m = x > y ? x : y; px += m > 0; w += __builtin_fabsf(x - y) > m * (1.0f / 64.0f);
+            if (m > 0 && __builtin_fabsf(x - y) <= m * 0x1p-10f) { ca += __builtin_fabsf(ab[0][j] - ab[1][j]) > 3.0f; cu += __builtin_fabsf(ub[0][j] - ub[1][j]) > 0.02f; ramp += ab[0][j] > 3.0f && ab[0][j] < 252.0f; } }
+        bad += w;
+        if (w > 8) for (uint32_t j = 0, o = 0; j < RW * RH && o < 3; j++) if (zb[0][j] != zb[1][j] && __builtin_fabsf(zb[0][j] - zb[1][j]) > zb[0][j] / 64) { o++;
+            printf("STRIPCMP:  x %lu y %lu: kernels %08lx entries %08lx\n", (unsigned long)(j % RW), (unsigned long)(j / RW), (unsigned long)((uint32_t *)zb[0])[j], (unsigned long)((uint32_t *)zb[1])[j]); }
+        if (w > 8) printf("STRIPCMP: mesh %lu entries %lu, kernels %lu: %lu pixels\n", (unsigned long)i, (unsigned long)b, (unsigned long)a, (unsigned long)w);
+        if (a != b) { nc++; continue; }
+        for (uint32_t j = 0; j < a; j++) {
+            const uint32_t *x = p + 8 * j, *y = other + 8 * j; float d;
+            eol += x[0] != y[0]; same++;
+            for (int k = 1; k < 3; k++) if ((d = fa(x[k], y[k], 0) / (1.0f + __builtin_fabsf(((const float *)y)[k]) * 0.001f)) > mx) { mx = d; if (d > 0.13f) printf("STRIPCMP: mesh %lu entry %lu word %d %08lx %08lx\n", (unsigned long)i, (unsigned long)j, k, (unsigned long)x[k], (unsigned long)y[k]); }
+            if ((d = fa(x[3], y[3], 1)) > mq) mq = d;
+            { const int32_t e = (int32_t)(x[3] - y[3]); zs[e ? 1 + (e > 0) : 0]++; if (e > zu) zu = e; if (e < zd) zd = e; }
+            for (int k = 4; k < 6; k++) if ((d = fa(x[k], y[k], 0)) > mu) mu = d;
+            for (int k = 6; k < 8; k++) for (int s = 0; s < 32; s += 8) { const int e = (int)(x[k] >> s & 255) - (int)(y[k] >> s & 255); const uint32_t g = (uint32_t)(e < 0 ? -e : e); if (g > dc) { dc = g; printf("STRIPCMP: mesh %lu entry %lu word %d %08lx %08lx\n", (unsigned long)i, (unsigned long)j, k, (unsigned long)x[k], (unsigned long)y[k]); } }
+        }
+    }
+    printf("STRIPCMP: %lu entries, %lu compared, %lu meshes with another count; command words %lu, x y %d/1000 px (+ 1/1000 of it), 1/w %d * 2^-30, u v %d/1000000, colour / fog %lu\n",
+           (unsigned long)nm, (unsigned long)same, (unsigned long)nc, (unsigned long)eol, (int)(mx * 1000.0f), (int)(mq * 0x1p30f), (int)(mu * 1e6f), (unsigned long)dc);
+    printf("STRIPCMP: 1/w: %lu equal, %lu farther (%ld steps at most), %lu nearer (%ld)\n", (unsigned long)zs[0], (unsigned long)zs[1], (long)-zd, (unsigned long)zs[2], (long)zu);
+    printf("STRIPCMP: pixels drawn %lu, differing %lu; same depth: another alpha %lu (alpha between the ends: %lu), another u %lu; vertices beyond the GS range %lu\n",
+           (unsigned long)px, (unsigned long)bad, (unsigned long)ca, (unsigned long)ramp, (unsigned long)cu, (unsigned long)far);
+    dc_strip_report();
+}
+#endif
+int main(int argc, char **argv) {
+    (void)argc; (void)argv;
+    __builtin_sh_set_fpscr(__builtin_sh_get_fpscr() | 1u | (1u << 18));
+    mmu_init_basic();
+    vmc_t v;
+    if (vmc_open(&v, sd_corpus, (uint32_t)(sd_corpus_end - sd_corpus))) { printf("STRIPBENCH: corpus rejected\n"); return 1; }
+    dc_vu1_ta_on = 1; dc_vu1_init(); memset(dc_vu1.mem, 0, sizeof dc_vu1.mem);
+    uint32_t nv = 0, ne = 0, nb = 0;
+    for (uint32_t i = 0; i < v.h->nmesh; i++) {
+        uint32_t e; ta_stub_reset(); vmc_kick(&v, i, VMC_PATH_VIF); dc_vu1_ta_close(); ta_stub_pool(&e); ne += e;
+        nv += v.m[i].nvert; nb += v.m[i].nbatch;
+    }
+    dc_vu1_report();
+#ifdef SB_CMP
+    compare(&v);
+#endif
+    printf("STRIPBENCH: meshes %lu vertices %lu strips %lu entries %lu\n", (unsigned long)v.h->nmesh, (unsigned long)nv, (unsigned long)nb, (unsigned long)ne);
+    for (;;) {
+        for (uint32_t i = 0; i < v.h->nmesh; i++) {
+            ta_stub_reset(); vmc_kick(&v, i, VMC_PATH_VIF); dc_vu1_ta_close();
+        }
+        sb_upd++;
+    }
+}

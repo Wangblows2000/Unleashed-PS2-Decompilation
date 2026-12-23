@@ -561,6 +561,18 @@ Run (stock pads, any GDI + its ELF; about 1-3 minutes extra per window):
 writes the instruction and data traces of the first N updates (.trc / .dtr). Deck: the core is in
 `~/Downloads/saturncast-linux-x64/flycast-cachesim`. Self test with hand-computed counts: `tests/cachesim/run.sh FLYCAST_DIR`.
 
+### Which code a stage runs: block log and cold order (hw-thrash 2026-12-22)
+Page-in logs and PROF samples name only code that faulted first or was sampled; 283 of 461 disc page-ins of stage play were functions in
+no tier of `src/mem/cold_order.txt`. Two complete sources instead: the `P` lines of the simulator above (short windows, entries per
+update) and, for whole stages, `tests/mem/flycast_blocklog.patch` (Flycast fork, core/hw/sh4/dyna/driver.cpp): `FLYCAST_BLOCKLOG=FILE.blk`
+empties the block cache every emulated second and writes each block compiled again (u32 address, u32 emulated ms).
+
+    FLYCAST_DIR=<patched core> FLYCAST_BLOCKLOG=$PWD/OUT.blk python3 tools/input/run_script.py PAD GDI --out OUT
+    python3 tests/mem/coldexec.py ELF OLD_ORDER NEW_ORDER --day 18=W0.txt,OTHER.elf:OUT.blk ... --night 4E=... --head 20.2 --fault SERIAL...
+
+`OTHER.elf:` matches a dump of another build by function name. `--head` is below the 22 pages of dc_cold.c L2_HEAD because
+coldsplit.py ranks whole objects: the linked tiers end 1.4-1.7 pages later than the estimate; tools/cold_head_check.py checks it.
+
 ### Placement of the hot functions and .bss objects
 `src/gametext/text_order.txt` (generated) lists the resident functions of the frame loop and the .bss objects they touch in
 the order that gives the fewest simulated misses; `tests/mem/coldsplit.py --textorder` puts them in front of .text / .bss, each
@@ -594,6 +606,9 @@ with this order file, all 444 items at their offsets). Code changes between the 
 | tutorial at the prompt, 3 updates | 383,784 -> 320,317 (-17 %) | 346,206 -> 287,104 (-17 %) |
 | tutorial, run forward, 3 updates | 407,558 -> 323,095 (-21 %) | 377,808 -> 334,546 (-11 %) |
 
+Refreshed for hw-direct 22a39ad6 (457 items; Dragon Road, night and tutorial, two windows each, 2 updates a window): I-misses 3,457,514 -> 3,085,491,
+D cost 2,917,126 -> 2,723,686; the order before it still listed four removed functions, which shifted the items behind them. Paired: docs/PERF_LEDGER.md, hw-direct.
+
 Refresh on the final sources, no emulator run needed: the traces of an older ELF are moved by symbol name (`OLD_ELF:PREFIX`).
 A new item set repacks the unlisted functions behind it, which costs about a third of the predicted gain; `--keep` then rearranges
 the same items in an ELF linked with the order file, so everything else stays where the search saw it. ~6 minutes each, relink after each:
@@ -601,7 +616,7 @@ the same items in an ELF linked with the order file, so everything else stays wh
     python3 tools/prof/order_text.py NEW_ELF OLD_ELF:DR OLD_ELF:TUT0 OLD_ELF:TUT1 --seconds 300          # items changed a lot
     python3 tools/prof/order_text.py NEW_ELF OLD_ELF:DR OLD_ELF:TUT0 OLD_ELF:TUT1 --seconds 300 --keep   # after the relink
 
-Left (Dragon Road, per update): 30k write misses on `dc_vu1` and 19k on the stack page. dc_sd_ncf_PI and dc_sd_nc_PIv write whole
+Left (Dragon Road, per update): 30k write misses on `dc_vu1` and 19k on the stack page. dc_sd_nc_PIv writes whole
 32-byte lines of VU memory in order: `movca.l` for the full lines would save the read of each line.
 Page-in of a 64 KiB cold page from the VRAM L2: 3.5 ms of uncached reads (0.43 us per 8 bytes) + 0.4 ms of instructions; as 32-byte
 line fills ~1.2 ms (0.59 us per line measured in copy64 with the next line prefetched, against 1.73 us).
@@ -622,6 +637,9 @@ With another disc speed (`FLYCAST_GDLAT=0`), which moves everything by 52 update
 decompression are up to 100 ms apart: they widen the mean, not the median. In the full run scene (24,000 vertices, two runs of
 f88a662d 115 updates apart) 22 of 22 pairs are bit-equal: busy +0.03 +-0.77 ms, game thread -0.03 +-0.20 ms. In the Chip talk (18 page-ins an update) the median is
 only good to +-2.9 ms. A build is a different code layout: caches move by some tenths of a ms for that alone.
+`--state` pairs builds that send other vertices by design (back faces left to the PVR): the shift with the most equal random states. It is
+only sharp when the scene draws random numbers often: Dragon Road with `FLYCAST_GDLAT=0`, 210 of 213 pairs at one shift, about 100 beside it.
+Night 0x3C never repeats a state between two runs: compare the runs' medians (the base against itself there: -0.5 +-0.6 ms).
 Two builds must have different md5 sums: `DECK_REF=... deck.sh build` stamps the sources with the commit's time, so make can take the
 older build's objects for new ones (happened here: "0.00 ms" between two copies of one ELF). `touch` the changed files, then build.
 
@@ -632,7 +650,8 @@ Used once: hw-direct 535e2415d against its base f88a662d, Dragon Road, `FLYCAST_
 | running, 24,000 TA vertices | 51 | 194.6 -> 184.6: -9.5 +-0.7 | 174.7 -> 165.4: -9.1 +-0.2 |
 | before the run, 3,400 TA vertices | 96 | 68.6 -> 69.5: +1.2 +-0.2 | +1.0 +-0.1 (all of it cache misses, no instructions) |
 
-(median of the pairs; the first two columns' figures are means.) In the full scene issue is -5.2 and I-cache -3.2.
+(median of the pairs; the first two columns' figures are means.) In the full scene issue is -5.2 and I-cache -3.2. Night, tutorial and
+the final build: docs/PERF_LEDGER.md, hw-direct.
 
 ### Upload sets (hw-uplid 2026-12-22)
 Base 81a57a1af against 9e77acba2 (docs/PVR.md "Upload sets"), both PROF=0 NOSTATS=1, laptop simulator, frame skip off, ab.py; ms per drawn update:

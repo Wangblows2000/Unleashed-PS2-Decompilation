@@ -70,7 +70,20 @@
 #define MC_RAD_K 1.02f
 #define MC_ABS_K 1.0e-4f
 
-struct dc_meshcull_stats { uint32_t tested, cull_near, cull_far, cull_side, nocam, nomatch, objskip, objdraw; } dc_meshcull_st;
+/* ---- draw distance of the course and its scenery (user 2026-12-22: "the draw distance should be cut") ----
+ * A mesh set drawn by a CStageChip (the only owner of course and scenery models; objects, enemies, rings, characters
+ * and effects have owners of their own and are never cut) is drawn while its nearest point is closer than
+ *     MC_DIST_A + MC_DIST_B x its radius
+ * so small sets go first and large ones (the course ahead, terrain, sky and backdrop) stay. One rule for every stage;
+ * depth only, so a set comes in once as the camera approaches. A lens longer than the play camera's (cutscenes, p11 >
+ * MC_DIST_P11) counts depth shorter by the same factor; a wider one (boost) changes nothing. */
+#define MC_DIST_A 200.0f
+#define MC_DIST_B 2.0f
+#define MC_DIST_P11 1.74f
+#define MC_VT_CHIP 0x0084B070u
+uint32_t dc_meshcull_owner;   /* class (vptr) whose draw runs: dc_gfx_policy.c, displayer dispatch */
+
+struct dc_meshcull_stats { uint32_t tested, cull_near, cull_far, cull_side, cull_dist, nocam, nomatch, objskip, objdraw; } dc_meshcull_st;
 
 /* ---- census of the mesh sets that stay (measurement for a native NN draw path: what the "plain" case would cover) ----
  * Per class = (loop, vertex-list entry type, vertex-list flags, first VIF word of the prebuilt packet: STCYCL 3/1
@@ -107,6 +120,7 @@ static struct {
     float gf, pf;                /* report: the cull far word and the projection's own far (0: not derived) */
     float xa, xb, ya, yb;        /* side planes: nx = +-c, nz = c t; kept as t (slope) and c = 1 / sqrt(1 + t^2) */
     float xac, xbc, yac, ybc;
+    float zoom;                  /* draw distance: view depth x zoom = the depth as the play camera would show it */
 } mc_cam = { .key = { 1, 0 } };
 
 /* report: the last camera that was usable for the cull (the last one built may be a HUD / other projection), how many
@@ -164,6 +178,7 @@ static __attribute__((noinline)) void mc_cam_build(void) {
     mc_cam.xb = txb; mc_cam.xbc = 1.0f / mc_sqrt(1.0f + txb * txb);
     mc_cam.ya = tya; mc_cam.yac = 1.0f / mc_sqrt(1.0f + tya * tya);
     mc_cam.yb = tyb; mc_cam.ybc = 1.0f / mc_sqrt(1.0f + tyb * tyb);
+    mc_cam.zoom = p11 > MC_DIST_P11 ? MC_DIST_P11 / p11 : 1.0f;
     mc_cam.ok = 1;
     mc_rep.zn = mc_cam.zn; mc_rep.zf = mc_cam.zf; mc_rep.gf = mc_cam.gf; mc_rep.pf = mc_cam.pf; mc_rep.p22 = p22; mc_rep.p32 = p32;
     mc_rep.n++;
@@ -211,7 +226,7 @@ static inline uint32_t mc_planes(uint32_t ms, uint32_t m, float *zo, float *ro) 
 }
 static inline int mc_code(uint32_t k) { return (k & 1u) ? 1 : (k & 2u) ? 2 : 3; }
 
-/* 0 keep; 1 behind the near plane, 2 beyond far, 3 outside a side plane; -1 no usable camera (keep).
+/* 0 keep; 1 behind the near plane, 2 beyond far, 3 outside a side plane, 4 past the draw distance; -1 no usable camera (keep).
  * ms = mesh set, m = its matrix to view space */
 int dc_meshcull_test(uint32_t ms, uint32_t m) {
     if (!mc_cam_get()) return -1;
@@ -220,6 +235,7 @@ int dc_meshcull_test(uint32_t ms, uint32_t m) {
     const uint32_t k = mc_planes(ms, m, &z, &r);
     if (k == MC_UNUSABLE) return 0;
     if (k) return mc_code(k);
+    if (dc_meshcull_owner == MC_VT_CHIP && -z * mc_cam.zoom - r > MC_DIST_A + MC_DIST_B * r) return 4;
     if (-z > mc_rep.dmax) mc_rep.dmax = -z;
     if (-z - r > mc_rep.nmax) mc_rep.nmax = -z - r;
     return 0;
@@ -278,6 +294,7 @@ static int mc_decide(uint32_t fl) {
     if (r == 1) dc_meshcull_st.cull_near++;
     else if (r == 2) dc_meshcull_st.cull_far++;
     else if (r == 3) dc_meshcull_st.cull_side++;
+    else if (r == 4) dc_meshcull_st.cull_dist++;
     return r > 0;
 }
 
@@ -475,12 +492,14 @@ uint32_t __wrap_func_0052CA90(MC_ARGS) { mc_count(1, a0); return __real_func_005
 uint32_t __wrap_func_005339B0(MC_ARGS) { mc_count(2, a0); return __real_func_005339B0(MC_PASS); }
 
 void dc_nnmesh_report(void) __attribute__((weak));   /* dc_vu1.c: the "nnmesh:" line */
+void dc_strip_report(void) __attribute__((weak));    /* dc_strip.c: "strips:" */
 void dc_meshcull_report(void) {   /* PROF windows, after the "gamecut:" line (src/platform/dc_gamecut.c) */
     if (dc_nnmesh_report) dc_nnmesh_report();
+    if (dc_strip_report) dc_strip_report();
     const struct dc_meshcull_stats *s = &dc_meshcull_st;
-    printf("meshcull: %lu mesh sets tested, culled %lu near, %lu far, %lu side; not tested: %lu no camera, %lu loop "
+    printf("meshcull: %lu mesh sets tested, culled %lu near, %lu far, %lu side, %lu draw distance; not tested: %lu no camera, %lu loop "
            "state mismatch; one-matrix object draws %lu, skipped whole %lu\n", (unsigned long)s->tested,
-           (unsigned long)s->cull_near, (unsigned long)s->cull_far, (unsigned long)s->cull_side, (unsigned long)s->nocam,
+           (unsigned long)s->cull_near, (unsigned long)s->cull_far, (unsigned long)s->cull_side, (unsigned long)s->cull_dist, (unsigned long)s->nocam,
            (unsigned long)s->nomatch, (unsigned long)s->objdraw, (unsigned long)s->objskip);
     printf("meshcull: last usable camera (%lu built): near %.3f far %.1f (cull far word %.1f, projection far %.1f, m10 %g "
            "m14 %g); kept sets reach depth %.1f (centre), %.1f (nearest point)\n", (unsigned long)mc_rep.n, (double)mc_rep.zn,

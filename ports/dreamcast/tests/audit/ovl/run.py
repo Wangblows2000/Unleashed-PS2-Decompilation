@@ -11,7 +11,7 @@ usage, from ports/dreamcast after `. ./env.sh`:  ~/src/venv/bin/python tests/aud
   3 every main-code reference into an overlay region resolves: each jal / j target in main code and each main-data word
     holding an overlay function start names a function of an overlay of that region (host dc_overlay_resolve over the
     images' descriptor tables); each main-data word is in that overlay's main patch table
-  4 images: DCO2 header (magic, id, load, window, page sums, extents = manifest), function table sorted and pointing at
+  4 images: DCO3 header (magic, id, load, window, page sums, extents = manifest), function table sorted and pointing at
     each func_X of the image's own link (at its window), own / main code-pointer words in range, no trap stubs
   5 main ELF: each report ovlthunk name is a 16-byte thunk (PS2 address literal, jump to dc_ovl_tramp); game_funcs holds
     no overlay address; other overlay-region func_X names are 12-byte family forwarders only; RAM against OVL_REF
@@ -40,10 +40,10 @@ for p, files in (('ovl_gamelink.patch', 'tools/gamelink.py'), ('ovl_makefile.pat
     pp = os.path.join('tools', 'audit', 'patches', p)
     if not os.path.exists(pp): check(f'{p} present', False); continue
     if PS.integrated(pp)[0]: check(f'{p} integrated ({files})', True); continue
-    sup = {'ovl_overlays.patch': ('tools/overlays.py', 'DCO2 = 0x324F4344'),
+    sup = {'ovl_overlays.patch': ('tools/overlays.py', 'DCO3 = 0x334F4344'),
            'ovl_platform.patch': ('src/platform/dc_overlay.h', 'DC_OVL_MAGIC 0x324F4344u')}.get(p)
-    if sup and sup[1] in open(sup[0]).read():   # its relocated whole-image (DCO1) loader was replaced by demand-paged DCO2 images
-        check(f'{p} superseded by the demand-paged DCO2 images ({sup[0]})', True); continue
+    if sup and sup[1] in open(sup[0]).read():   # its relocated whole-image (DCO1) loader was replaced by demand-paged DCO3 images
+        check(f'{p} superseded by the demand-paged DCO3 images ({sup[0]})', True); continue
     td = tempfile.mkdtemp(prefix='ovlp'); base = os.path.join(td, 'ports', 'dreamcast')
     for f in files.split():
         if os.path.exists(f): os.makedirs(os.path.dirname(os.path.join(base, f)), exist_ok=True); shutil.copy(f, os.path.join(base, f))
@@ -118,11 +118,11 @@ for n in sorted(man):
     if not os.path.exists(pth): print(f'info: {pth} missing (overlays.py image not run), image checks skipped for {n}'); continue
     d = open(pth, 'rb').read(); m = man[n]
     (magic, oid, load, va, code, npg, cstart, cend, fend, nfn, fn_off, nown, own_off, nmain, main_off, unres, msig,
-     mnfn, hot) = struct.unpack_from('<19I', d); sums = struct.unpack_from('<32I', d, 92)
-    b = d[2048:2048 + code]
-    hdr_ok = (magic == 0x324F4344 and oid == m['id'] and load == m['load'] and 0x60000000 <= va and va + 0x10000 * npg <= 0x61000000
-              and npg == (code + 0xFFFF) // 0x10000 <= 32 and hot <= code and fn_off == 2048 + (code + 2047) // 2048 * 2048
-              and own_off == fn_off + 8 * nfn and main_off == own_off + 8 * nown and len(d) == main_off + 12 * nmain
+     mnfn, hot, code_off) = struct.unpack_from('<20I', d); sums = struct.unpack_from('<32I', d, 96)
+    b = d[code_off:code_off + code]
+    hdr_ok = (magic == 0x334F4344 and oid == m['id'] and load == m['load'] and 0x60000000 <= va and va + 0x10000 * npg <= 0x61000000
+              and npg == (code + 0xFFFF) // 0x10000 <= 32 and hot <= code and fn_off == 2048 and code_off == (main_off + 12 * nmain + 2047) // 2048 * 2048
+              and own_off == fn_off + 8 * nfn and main_off == own_off + 8 * nown and len(d) == code_off + (code + 2047) // 2048 * 2048
               and all(sum(struct.unpack_from(f'<{min(0x10000, code - 0x10000 * k) // 4}I', b, 0x10000 * k)) & 0xFFFFFFFF == sums[k]
                       for k in range(npg)) and (cstart, cend, fend) == (load + 0x40, load + 0x40 + m['text'], load + 0x40 + m['text'] + m['data']))
     tab = [struct.unpack_from('<2I', d, fn_off + 8 * k) for k in range(nfn)]
@@ -139,7 +139,7 @@ for n in sorted(man):
     patch_ok = (all(cend <= at < fend and (v in sh or not va <= v < va + code) for at, v in own) and sum(v == 0 for _, v in own) == unres
                 and all(0x00600000 <= at < LO and t in fns[n] and sym.get(t) == v for at, v, t in mainp))
     rep = json.load(open(os.path.join(OUT, 'img', 'images.json'))).get(n, {}) if os.path.exists(os.path.join(OUT, 'img', 'images.json')) else {}
-    check(f'image {n}: DCO2 header / page sums, window 0x{va:08X} ({npg} pages), {nfn} functions -> own func_X, '
+    check(f'image {n}: DCO3 header / page sums, window 0x{va:08X} ({npg} pages), {nfn} functions -> own func_X, '
           f'{nown} own + {nmain} main code-pointer words in range, 0 trap stubs',
           hdr_ok and tab_ok and patch_ok and rep.get('traps') == [], dict(hdr=hdr_ok, tab=tab_ok, patch=patch_ok, traps=rep.get('traps')))
     if os.path.exists(e0):   # no function spans two 64 KiB pages (demand-paged frames; tools/overlays.py crossing)

@@ -29,7 +29,8 @@
  *   0 PVR_CMD_VERTEX (EOL patched on a strip's last entry), 1 x = ((float)(int32_t)X - ofx) * kx, 2 y (same): the
  *     whole X / Y word (the GS takes bits 0-15; a packet inside the guard band has nothing above them, a kernel's
  *     packet with x / y beyond it goes only to the TA, which clips on the PVR),
- *   3 z: mode 1/2 Q (ZMIN if !(Q > ZMIN)), mode 0 fmac(zf - zsub, zmul, zadd) (ZMIN if !(z > ZMIN)) with
+ *   3 z: mode 1/2 Q (ZMIN if !(Q > ZMIN); a packet whose every Q is 1 has its depth in Z: with a depth fit begin / next /
+ *     fuse_done refuse it, the parser converts it), mode 0 fmac(zf - zsub, zmul, zadd) (ZMIN if !(z > ZMIN)) with
  *     zf = (float)(int32_t)((((F word 2) >> 4) & 0xFFFFFF) >> 1) * 2,
  *   4 u: mode 1/2 fmac(ua, S * rq, ub), rq = recip_q(Q) (FSRRA(Q * Q), sign of Q, 0 if !(Q * Q > 0)); mode 0 fu0,
  *   5 v (same with T, va, vb, fv0),
@@ -156,6 +157,21 @@ void gs_pvr_vu_end_iv(dc_vu1_ta_t *k, const uint32_t *rec);
  * history then stays empty as the PRIM write left it, which differs from the parser only for a following vertex that
  * continues the strip without a tag PRIM write (every kernel packet has PRE).  The depth fit is not touched: the
  * caller guarantees the window rule.  Other packets (fan, NLOOP < 3, mid-tag): nothing but the open batch's end. */
+/* A run of strip packets (dc_strip.c) whose batch is opened before its first packet is converted:
+ *   gs_pvr_vu_state(tag)       no batch open: the tag's PRIM write and the state build, as begin: 0 = not for this path (off-target,
+ *                              mid-tag: begin decides, both steps are no-ops for it), 1 = the state was clean, 2 = built;
+ *   gs_pvr_vu_open(tag, k, st) then: begin for a packet of the tag's NLOOP vertices or fewer without its scan (at least one
+ *                              vertex drawn): list header, room, k's conversion constants, no vertex counted.  0 = no room;
+ *   gs_pvr_vu_fuse_done        makes begin's tests on the scan (alpha minimum, depth-fit hazard) when that packet's entries
+ *                              are written, as for every packet after it; refused:
+ *   gs_pvr_vu_cancel()         the batch without a packet is dropped (the list keeps its header, as after an empty strip);
+ *   gs_pvr_vu_cull(mode)       between state and open, no batch open: the header's triangle culling (PVR_CULLING_SMALL, as every
+ *                              state is built; _CCW / _CW: small ones and those of that winding).  Back to SMALL, the batch ended,
+ *                              before anything else draws */
+int gs_pvr_vu_state(const uint32_t *tag);
+int gs_pvr_vu_open(const uint32_t *tag, dc_vu1_ta_t *k, int st);
+void gs_pvr_vu_cancel(void);
+void gs_pvr_vu_cull(uint32_t mode);
 #define DC_VU1_TA_SKIP 1
 void gs_pvr_vu_skip(const uint32_t *tag, const uint32_t *rec, const uint32_t (*pfx)[8]);
 #ifdef DC_VU1_TA_SBATCH
@@ -173,4 +189,6 @@ void dc_vu1_ta_close(void);
  * summing); sets last / pre / pfx, adds nput / ntri.  Producers: ta_run's scan, dc_sd.c's pass 2. */
 enum { DC_IV_T, DC_IV_Q, DC_IV_S, DC_IV_Z, DC_IV_X, DC_IV_Y, DC_IV_C, DC_IV_F };
 void dc_vu1n_ta_conv(dc_vu1_ta_t *k, const uint32_t *iv, uint32_t n, int sum);
+#define DC_VU1N_IVMAX 341         /* a packet in VU1 memory: tag + 3 n <= 1024 qwords */
+extern uint32_t dc_vu1n_ivb[8 * DC_VU1N_IVMAX];   /* dc_vu1_native.c: one packet's compact records; dc_strip.c: a cut batch's entries */
 #endif
