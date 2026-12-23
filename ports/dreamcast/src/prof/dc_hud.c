@@ -87,11 +87,13 @@ static void build(uint32_t now) {
     *p++ = ' '; *p++ = 'C'; p = put_u(p, (pv[DCP_COLD] - p0[DCP_COLD]) / dt);
     if (dc_perf_rtmo) { *p++ = ' '; *p++ = 'T'; p = put_u(p, dc_perf_rtmo); }
     if (dc_perf_passes) { *p++ = ' '; *p++ = 'L'; p = put_u(p, dc_perf_passes); *p++ = '/'; p = put_u(p, dc_perf_pass_us); }
+    *p++ = ' '; *p++ = 'R'; p = put_u(p, *(volatile uint32_t *)0xA05F689Cu & 15);   /* system bus revision: 8 to 10 have the texture bug, 11 not */
     *p++ = ' '; *p++ = 'X';
     if (dc_perf_vtest != 1) *p++ = dc_perf_vtest ? '!' : '?';
     else if (!vf) *p++ = '0';
     for (int k = 0; k < DCV_N; k++) if (dc_perf_vf[k]) { *p++ = (char)('a' + k); p = put_u(p, dc_perf_vf[k]); }
     if (dc_perf_fifo) { *p++ = ' '; *p++ = 'Q'; p = put_u(p, dc_perf_fifo); }
+    if (dc_perf_lost) { *p++ = ' '; *p++ = 'N'; p = put_u(p, dc_perf_lost); }
     if (!vf) { *p++ = ' '; *p++ = 'H'; if (self_n) p = put_u(p, self_us / self_n); else *p++ = '-'; }
     self_us = self_n = 0;
     *p = 0;

@@ -4,7 +4,7 @@ Base: cc29e8dd (last console-good build). This disc only adds reporting. Photogr
 
 ## Perf line (top left, always on)
 
-    U33.4/61 29.9/s F4.1 P120 D15 A3 C40 X0 H250
+    U33.4/61 29.9/s F4.1 P120 D15 A3 C40 R11 X0 H250
 
 Values cover the last second (longer, up to 5 s, if no game update landed in it).
 
@@ -18,8 +18,10 @@ Values cover the last second (longer, up to 5 s, if no game update landed in it)
 | A | ms per second on AICA / G2 (sound RAM copies and DMA waits) |
 | C | ms per second in code page-ins (includes their disc reads, also counted in D) |
 | T | PVR render timeouts since boot; only shown once there was one |
+| R | revision of the console's system bus chip (Holly), always the same on one console: 8 = 2.2, 9 = 2.3, 10 = 2.4 / 2.41, 11 = 2.42. **8 or 9 (10 in part): the chip itself can show and even store wrong texture data** (its maker's bug list, no. 28; VQ textures most), no program can prevent it. 11: ruled out |
 | X | faults in video memory (VRAM) since boot, see below |
 | Q | store-queue bursts to the graphics chip that found its FIFO not empty and waited, since boot; only shown once there was one. Not a fault |
+| N | textures lost since boot for want of VRAM or palette units (the draw is left out: a hole), and blocks freed too early; only shown once there was one |
 | H | microseconds the line itself costs per drawn frame (330 = 1% of 33 ms) |
 
 ### Field X
@@ -41,7 +43,7 @@ With `X?` or `X!` a missing count proves nothing. Otherwise a letter and a count
 
 Textures are checked by samples: 8 lines each, once after the upload, then one older texture per drawn frame. **When textures
 look broken, photograph the perf line too**: a = transfer, b = something writes over textures, f / g / i = the game's own
-memory in VRAM, X0 = the VRAM is right where it was looked at and the fault is in the palette, the binding or the source data.
+memory in VRAM, N = no room for the texture, R 8 to 10 = perhaps the chip, X0 = the VRAM is right where it was looked at and the fault is in the palette, the binding or the source data.
 
 P, D, A, C near 1000 means that wait is the whole second. All low with a high U means CPU-bound.
 

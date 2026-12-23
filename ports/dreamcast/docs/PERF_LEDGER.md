@@ -472,3 +472,9 @@ Merged with hw-c16 843787c2e (a85e8abc5, default build, Deck): story_tutorial_cl
 After the review (ecef84f9b; GD-ROM latency model, one run each, Deck, against hw-c16 843787c2e): the watchdog's limit in the teardown update is 60 s (printed with
 `cold: stage left`). Stage ends, updates of 1 s or more: 0x1E -> 0x24 3403 + 2166 -> 3102 + 2200 ms, 0x24 -> 0x2A 2262 + 1972 -> 1765 + 2142. Two misses with respawn on 0x24:
 play after the first respawn read 3 -> 1 code pages from the disc, 4 -> 4 file pages, no overlay page in either; no read-ahead while the miss is on screen.
+
+Not taken: SH-4 assembly for the inner loop of tz_pass (ta_pass.h) and the tile box of ta_opb_est (pvr_ta.c), 204 bytes smaller together, output bit-equal
+on the host and in Flycast. Dragon Road, both loops written over the old ones in one linked disc (same layout), simulator, 150 updates, ab.py --state, 146 pairs:
+game thread +0.39 +-0.04 ms an update (median), no gain. tz_pass: latency -0.35 ms, wait for cache lines +0.52: the loop reads 16,000 lines an update at
+about 18 cycles each, that is the memory's pace, not the code's. ta_opb_est: latency -0.03, issue +0.03. Less time there needs fewer lines read (depth and colour
+bits gathered when the strip is written), not a faster loop. Other stages not measured.
