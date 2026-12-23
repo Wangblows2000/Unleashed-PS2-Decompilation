@@ -412,7 +412,8 @@ The room is 640 KiB less 16 (`VB_ROOM`). `strm_send` adds to `strm_vram` what th
 - by the bound, without reading them: 40 bytes an entry (5 / 4) less what the writers know (`ta_less`: headers and clips store
   nothing, the native strips store what their lengths say: about 30 bytes an entry). At the close of a scene if all that is
   left fits that way; before that if the entries still to come would fit packed: `strm_rest`, by the larger of the last two
-  scenes plus a sixteenth, at least a pool, at `VB_PACKED` = 27 bytes (hw-walk; before: a fixed 192 KiB);
+  scenes plus a sixteenth, at `VB_PACKED` = 27 bytes, and at least a full pool by the bound, 160 KiB (hw-walk had 108 KiB: see
+  "Pool full of the lists that wait"). A scene cut for want of room counts as the whole buffer for the next two;
 - else counted by `ta_pack`, which reads the list and takes out what draws nothing: strips outside one edge or without a
   pixel centre, and such triangles at both ends (an even number at the front: winding kept). Most strips are decided by two
   or three vertices.
@@ -464,7 +465,21 @@ The three lists share 4,096 entries (128 KiB); one streams, the other two wait. 
 the scene was cut: at once if the next draw was opaque, else at the first opaque draw after the OP list had been ended. Such cuts,
 counted from sweep logs (`flush scn / pool` less the pointer cuts, `flush vram N opb N`):
 
-@@TABLE@@
+| cuts for a full pool (of these for pointers) | 1b8ca4d2f (bench15a) | hw-c16 de0042ae3 (bench16w) |
+|---|---|---|
+| Apotos day / night | 0 / 19 (18) | 81 / 8 (4) |
+| Holoska day / night | 0 / 92 | 0 / 148 |
+| Spagonia day / night | 2 / 0 | 26 / 0 |
+| Chun-nan day / night | 0 / 0 | 133 / 23 |
+| Shamar day / night | 0 / 0 | 6 / 0 |
+| Adabat day / night | 250 / 277 | 305 / 247 |
+| Eggmanland day / night | 369 (201) / 42 | 426 (190) / 140 |
+| all 14 (frames) | 1,051 of 22,502 | 1,543 of 23,577 |
+
+The walker disc (bench16w) has more of them for a second reason: scenes sent unread until only 108 KiB of the vertex buffer
+were left, while `strm_lim` allows waiting entries 40 bytes each. The pool shrank, the waiting lists filled it, the scene was cut,
+and its parts then passed for small scenes, which are sent unread: the next frame was cut again. Dragon Road read 1,070 entries
+a scene there instead of 9,600. Both causes are removed here.
 
 Now one rule for every scene (gs_pvr.c `strm_next`, `late_tr`): the streamed OP list is ended, the TR list streams next (PT, if it
 holds over half the pool), and opaque draws that come later go on in the TR list. The PVR draws that list last and in the order sent (no autosort), with each header's own
@@ -477,7 +492,15 @@ the pixels its texture leaves out; one whose alpha is known to pass can, `cur.fo
 - Still cut: PT alone fills the pool, or goes on after its list has ended; the vertex buffer; the object pointers.
 - Tests: `ta_pack.sh` (random scenes), `pvrtest_strm` cases 1 and 24.
 
-@@RESULT@@
+Measured (emulator, disc f32d93f7b unless named; runs of a stage do not show the same frames, so cut counts compare roughly):
+- Dragon Road, 300 updates, against hw-c16: cuts 117 -> 2; ms per update -1.6 +- 2.4 (`ab.py`, 108 pairs with equal vertices): no loss shown.
+- Boss 0x16: 3e36eee62 (without the vertex buffer rule) still had 74 cuts, all for the vertex buffer, none for the pool.
+- What is left is the vertex buffer: scenes of 510 to 550 KiB after `ta_pack` plus the room the waiting lists need (160 KiB)
+  exceed VB_ROOM (624 KiB). Such a view gave Holoska day 13 cuts in a run where the older runs, on lighter views, had none.
+- PVR time of late opaque draws, two boss scenes (`pvr_fill`, the late strips left in TR against moved to OP): estimate equal
+  (17.35 and 12.16 ms a picture), worst case +0.36 ms at most; pictures equal to the byte. 72 and 94 headers, 3,076 and 2,719 vertices.
+- Code +384 bytes, no data. `pvrtest_strm` PASS; `pvrtest_flush` 14 of 16, the same two cells ((1,2), (2,2)) fail without the change.
+  Its forced flush now falls after cells (1,2) and (3,2): they take the background copy's dither step (one RGB565 step).
 
 ### TA checker counted one unit too many (2026-12-23)
 The bench sweep before 15a printed `vertex buffer overflow` three times on night 0x36 (641 of 640 KiB). `pvr_ta.c` opened a new unit as soon as
