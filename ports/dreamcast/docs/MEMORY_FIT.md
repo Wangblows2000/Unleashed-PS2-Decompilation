@@ -830,6 +830,47 @@ play ends, released over 1-8 ticks.
 - (b) Then retry the day skip of pages wholly inside the night tier: 1-2 day pins freed for play_hot.
 - (c) Night speed belongs to the render / VU1 workstreams.
 
+### 20.7 Code pages in stage play: why a page was in neither RAM nor VRAM (2026-12-22, hw-thrash)
+
+**Cause** (night 0x4E and 0x54 at 345-1000 ms an update in the bench sweep; the other stages lost 130-280 ms per read):
+1. The VRAM code cache did not come back after a texture burst: its grow margin was the sum of all pressure of the stage (20.4). 0x4E kept
+   24 slots to the end of the run.
+2. The code of one update (290-460 KiB) lay on 20-26 pages plus 3-4 overlay pages, against 23 pins. 283 of 461 disc page-ins of play were
+   functions in no tier: the order came from samples and page-in logs, which miss what runs rarely.
+
+**Changes.** Growth by the peak use of the other VRAM owners in the last 1-2 s (20.4). `cold_order.txt` from the code whole stages execute
+(docs/SH4_PERF.md "Which code a stage runs"; cache simulator windows of all 14 stages, block logs of 8: 0x12 0x18 0x1E 0x3C 0x42 0x48 0x4E
+0x54), with a `day` tier next to `night`; play_watch pins the common tier, the stage type's own tier, then pt / play2.
+
+**Scenes without pins (2026-12-23).** The first order looked at pinned play only and spread the rest: the load freeze before `cold: play start`
+runs 700-1100 KiB of functions, on 35-42 pages a second against 25 frames, all copied round from VRAM (0x3C: 2717 copies; freeze 6266 ms before
+hw-thrash, 8550 with that order: `HANG` painted), and the Chip talk loop went from ~500 to ~870 copies/s. Now the code of one scene (day load,
+night load, talk, stage end to next load, functions that faulted in play) stands side by side inside every tier (`coldexec.py --keep --scene
+--fault`), and `tests/mem/coldreplay.py` replays an order against loads, plays and scenes before a build. Block logs: 14 stages, one talk scene.
+What no log and no fault line saw is still placed blind (story menus, results, bosses, water).
+
+**Memory: 25 code frames** (29 until 2026-12-23; the first comparison counted the th12 runs, a 29-frame build, as 25). The 4 frames go to ANON
+(256 KiB). With 29, the ANON store in VRAM is larger at first (1856 KiB), but the stage's 600 KiB capture buffer then empties 10 adjacent zframes
+(gs_pvr.c vram_alloc asks `dc_zvram_release_run` before `dc_cold_l2_release_span`; serial "zvram: 10 adjacent zframes") and the store stays at
+1216 KiB in 0x3C / 0x4E; with 25 the buffer takes code slots (35 -> 21) and the store keeps 1536 KiB. ANON codec, ms per whole play, all runs:
+
+| stage | 25 frames | 29 frames |
+|---|---|---|
+| night 0x3C | 132-243 | 503-742 |
+| day 0x18 | 511-642 | 891-1281 |
+| night 0x4E | 1278-1655 | 1484-4852 (medians 1.5 / 3.1 s) |
+| night 0x54 | 414-616 | 511-693 |
+
+Load freeze with 25 (th11): 3484 / 3705 / 4256 ms on 0x3C / 0x54 / 0x4E, 25-52 copies. Replay of 16 plays: 840 copies from VRAM with 25, 223 with 29
+(not seen that clearly in runs: 0x4E 445-2500 against 439-2038). Largest free hole smaller than before hw-thrash (0x4E 233 -> 69 KiB, tutorial 160 ->
+76). Sound RAM as a further store: not tried. HANG margin: a freeze part of 1.0-2.3 s is not drive time; a console that needs 1.6 x that passes the
+6 s of the report on Rooftop Run (2.3 x Dragon Road); the stage-end update of the chain took 5700 ms.
+
+**Two crashes met on the way** (fixed in 2e2bff317): dc_vm_anon_carve stored an ownerless frame when the clock, making room in a full store,
+took the frame being carved (the stage music's open: tutorial and Chip talk pads faulted, pass since; no unit test); SNDFI key on of a slot no sound had used (irx2c.py KEYON).
+
+Results: docs/PERF_LEDGER.md "hw-thrash".
+
 ### 19.15 Sub-page residency (SP) (2026-12-13, code-first batch)
 - **Problem.** Carve's DR measurement: the heap working set is ~210 x 64 KiB pages against ~128 frames. Restores by heap: TEMP 50%, TEMP_SMALL 15%, STATIC 13%, AREA1 10%, PLAYER 8%. 62% of re-touched pages come back within 16 evictions. If those pages are touched in only a few 4 KiB parts per update, whole-page residency wastes most of each frame.
 - **Store.** A page evicted after it has come back at least once (aes set, no file record, spx 0) is stored as an SP blob.

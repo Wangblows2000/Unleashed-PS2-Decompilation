@@ -170,9 +170,10 @@ static inline int mapped_whole(int idx, uint32_t addr, uint32_t n) {
  * MPG_CN uploads' words, each at most 512 (one MPG code: NUM <= 256 instructions); an upload from the same source with
  * the same address, size and words has the same key.  16 KiB of .bss (docs/MEMORY_FIT.md) */
 #define MPG_CN 8
+extern volatile uint32_t dc_dma_chain_serial __attribute__((weak));   /* dc_ps2hw.c "transfer serial" */
 #define MPG_CW 512
 static uint32_t mpg_cw[MPG_CN][MPG_CW];
-static struct { const uint32_t *w; uint32_t addr, nwords, key; } mpg_c[MPG_CN];
+static struct { const uint32_t *w; uint32_t addr, nwords, key, ser; } mpg_c[MPG_CN];   /* ser: the kick that compared it last */
 static uint32_t mpg_cnext;
 static inline __attribute__((always_inline)) int words_eq(const uint32_t *a, const uint32_t *b, uint32_t n) {
     uint32_t x = 0;                                   /* 16 words a branch (flycast: a block per branch) */
@@ -187,8 +188,12 @@ static inline __attribute__((always_inline)) int words_eq(const uint32_t *a, con
     return !x;
 }
 static uint32_t mpg_key(uint32_t addr, const uint32_t *w, uint32_t nwords) {
+    /* the kick (EE memory does not change in it), 0: none, or a source outside EE memory (the walker's staging buffer) */
+    const uint32_t ser = &dc_dma_chain_serial && (uintptr_t)w < 0x02000000u ? dc_dma_chain_serial : 0;
     for (uint32_t j = 0; j < MPG_CN; j++)
         if (mpg_c[j].w == w && mpg_c[j].addr == addr && mpg_c[j].nwords == nwords) {
+            if (ser && mpg_c[j].ser == ser) return mpg_c[j].key;
+            mpg_c[j].ser = ser;
             if (words_eq(w, mpg_cw[j], nwords)) return mpg_c[j].key;
             const uint32_t key = hash_chunk(addr, w, nwords);  /* the same source with new words: the entry follows */
             memcpy(mpg_cw[j], w, 4 * nwords); mpg_c[j].key = key;
@@ -198,7 +203,7 @@ static uint32_t mpg_key(uint32_t addr, const uint32_t *w, uint32_t nwords) {
     if (nwords <= MPG_CW) {
         const uint32_t j = mpg_cnext++ % MPG_CN;
         memcpy(mpg_cw[j], w, 4 * nwords);
-        mpg_c[j].w = w; mpg_c[j].addr = addr; mpg_c[j].nwords = nwords; mpg_c[j].key = key;
+        mpg_c[j].w = w; mpg_c[j].addr = addr; mpg_c[j].nwords = nwords; mpg_c[j].key = key; mpg_c[j].ser = ser;
     }
     return key;
 }
@@ -590,11 +595,11 @@ static void unpack(struct vifst *vs, dc_vq_t *mem, uint32_t amask, uint32_t code
     uint32_t nelem = vn + 1, bits = (32u >> vl) * nelem;
     if (vl == 3) { nelem = 4; bits = 16; }
     if (flg) addr = (addr + vs->tops_cur) & amask;
-    if (mem == dc_vu1.mem) {                      /* native-kernel constant cache: qwords 218-219, 730-731, 1016-1019 */
+    if (mem == dc_vu1.mem) {                      /* native-kernel constant cache: qwords 218-219, 730-731, 1008-1019 */
         /* last qword written: addr + (n1 / wl) * cl + n1 % wl (CL > WL) <= addr + n1 * cl; else addr + n1 (no division;
-         * a wrap past 1023 counts as reaching 1016-1019) */
+         * a wrap past 1023 counts as reaching 1008-1019) */
         const uint32_t n1 = (num ? num : 256) - 1, last = addr + (cl > wl ? n1 * cl : n1);
-        if (last >= 218 && (addr <= 219 || (addr <= 731 && last >= 730) || last >= 1016)) dc_vu1_kgen++;
+        if (last >= 218 && (addr <= 219 || (addr <= 731 && last >= 730) || last >= 1008)) dc_vu1_kgen++;
     }
     if (!num) num = 256;
     DC_STAT(dc_vu1_stats.unpack++);
@@ -761,7 +766,7 @@ static inline __attribute__((always_inline)) void unpack_fast(const uint32_t imm
                                                              const uint32_t vn, const uint32_t addr, const uint32_t st, const uint32_t last) {
     PROF_T0();
     SP_T(t12);
-    if (last >= 218 && (addr <= 219 || (addr <= 731 && last >= 730) || last >= 1016)) dc_vu1_kgen++;
+    if (last >= 218 && (addr <= 219 || (addr <= 731 && last >= 730) || last >= 1008)) dc_vu1_kgen++;
     DC_STAT(dc_vu1_stats.unpack++);
     uint32_t *q = dc_vu1.mem[addr].u;
     const uint32_t *w = data, sw = 4 * st;
@@ -959,7 +964,7 @@ typedef char sd_m_check[sizeof(void *) != 4 || (offsetof(sd_m_t, b.col) == 12 &&
                          && offsetof(sd_m_t, nz) == 44 && offsetof(sd_m_t, pw) == 48) ? 1 : -1];   /* sd_sh4.s dc_sd_match_p */
 /* [TOP, hi] (qwords) holds a constant the kernels cache (per code: the batch declined) */
 static inline uint32_t sd_kc(const uint32_t top, const uint32_t hi) {   /* no branch (flycast: a block per branch) */
-    return (uint32_t)(hi >= 218) & ((uint32_t)(top <= 219) | ((uint32_t)(top <= 731) & (uint32_t)(hi >= 730)) | (uint32_t)(hi >= 1016));
+    return (uint32_t)(hi >= 218) & ((uint32_t)(top <= 219) | ((uint32_t)(top <= 731) & (uint32_t)(hi >= 730)) | (uint32_t)(hi >= 1008));
 }
 /* shape S (dc_sd.h) at p (the STCYCL 4/4): NOP*, V4-32 (num 2 + 3n) -> TOP with its payload qword-aligned (the header's
  * first halfword n), NOP*, MSCNT inside [p, e) -> the words through the MSCNT, m's b (but pc), nz (bit 31 set), pw;
@@ -1034,7 +1039,7 @@ __attribute__((weak)) uint32_t dc_sd_match_p(const uint32_t *p, const uint32_t *
  * buffers batch by batch); 64 bytes in all.  An entry holds the batch's six code words as matched (the three UNPACKs'
  * NUM fields cleared), topm, the layout's fmt and nmax: the n up to which the input stays clear of the cached
  * constants and of the memory end for this TOP (sd_kc fails from one hi up: hi >= 218 for TOP <= 219, 730 for TOP <=
- * 731, else 1016).  Hit: every word the matcher looks at equals the entry's but NUM, the same NUM n in the three
+ * 731, else 1008).  Hit: every word the matcher looks at equals the entry's but NUM, the same NUM n in the three
  * UNPACKs, 1 <= n <= nmax, the MSCNT right after the uv payload inside the packet: the matcher's result is a function
  * of exactly these, so it is the entry's with n.  Anything else (other formats, NOPs, masks, a short packet) is a miss:
  * the matcher runs (and refills the entry when the batch has the layout). */
@@ -1069,7 +1074,7 @@ static __attribute__((noinline)) void sd_memo_fill(const uint32_t *const p, cons
     const uint32_t top = topm & 0x3FF, f = m->b.fmt;
     if (m->nz | (f & (DC_SD_SHAPE_S | DC_SD_SHAPE_L)) | !(f & DC_SD_UV16)) return;
     sd_pm_t *const k = &sd_pm[vif.dbf & 1];
-    const int32_t lim = top <= 219 ? 218 : top <= 731 ? 730 : 1016, room = lim - (int32_t)top - 2;   /* top + 1 + 3n < lim */
+    const int32_t lim = top <= 219 ? 218 : top <= 731 ? 730 : 1008, room = lim - (int32_t)top - 2;   /* top + 1 + 3n < lim */
     const uint32_t nm = 0xFF00FFFFu;                                  /* the UNPACK code without NUM */
     k->k1 = p[1]; k->k10 = p[10]; k->k2 = p[11] & nm; k->kq = m->b.col[-1] & nm; k->kuv = m->b.uv[-1] & nm;
     k->topm = topm; k->fmt = f; k->nmax = room >= 3 ? (uint32_t)room / 3 : 0;
@@ -1111,7 +1116,7 @@ static inline __attribute__((always_inline)) uint32_t sd_memo_s(const uint32_t *
 static __attribute__((noinline)) void sd_memo_s_fill(const uint32_t *const p, const sd_m_t *const m, const uint32_t topm, const uint32_t k) {
     sd_sm_t *const s = &sd_sm[vif.dbf & 1];
     const uint32_t top = topm & 0x3FF, a = (uint32_t)(m->b.hdr - p) - 2, z = (m->nz & 0x7FFFFFFFu) - a;
-    const int32_t lim = top <= 219 ? 218 : top <= 731 ? 730 : 1016, room = lim - (int32_t)top;    /* top + num - 1 < lim */
+    const int32_t lim = top <= 219 ? 218 : top <= 731 ? 730 : 1008, room = lim - (int32_t)top;    /* top + num - 1 < lim */
     s->ok = 0;
     if (a > 255 || z > 255 || p + 2 + a + m->pw + z + 1 != p + k) return;
     s->cu = m->b.hdr[-1] & 0xFF00FFFFu; s->topm = topm; s->nummax = room >= 5 ? (uint32_t)room : 0;
@@ -1474,6 +1479,50 @@ void dc_nnmesh_report(void) {
            (unsigned long)s->batches, (unsigned long)s->split, (unsigned long)s->codes, (unsigned long)dc_sd_try_calls);
 }
 #endif
+/* n quadwords to VU memory from addr, inside it: unpack_fast's V4-32 with STCYCL n/n; the constants' generation only when a
+ * value changed (the game sends a mesh its light, fog and matrix again for every material) */
+static inline __attribute__((always_inline)) void put_const(const uint32_t addr, const uint32_t *s, const uint32_t n) {
+    uint32_t *d = dc_vu1.mem[addr].u, x = 0;
+    const uint32_t *const e = s + 4 * n;
+    DC_STAT(dc_vu1_stats.unpack++);
+    do {
+        const uint32_t a = s[0], b = s[1], c = s[2], f = s[3];
+        x |= ((d[0] ^ a) | (d[1] ^ b)) | ((d[2] ^ c) | (d[3] ^ f));
+        d[0] = a; d[1] = b; d[2] = c; d[3] = f;
+        s += 4; d += 4;
+    } while (s != e);
+    const uint32_t last = addr + n - 1;
+    if (x && last >= 218 && (addr <= 219 || (addr <= 731 && last >= 730) || last >= 1008)) dc_vu1_kgen++;
+}
+uint32_t dc_vu1_packet(const uint32_t *w, const uint32_t qwc, uint32_t *cl, uint32_t *wl) {
+    const uint32_t a = w[0], b = w[1], c = w[2], d = w[3];
+    if (a == 0x01000404u) {                           /* STCYCL 4/4, NOP, NOP, UNPACK V4-32 of the rest */
+        const uint32_t n = qwc - 1, ad = d & 0x7FFF;
+        if ((b | c | ((d & 0xFFFF8000u) ^ (0x6C000000u | n << 16))) | (n - 1 > 254) | vif.mode | (ad + n > 1024)) return DC_PKT_NO;
+        TAIL_SYNC();
+        vif.cl = vif.wl = 4; vif.fast = 1; vif.st = 1; *cl = *wl = 4;
+        put_const(ad, w + 4, n);
+        return DC_PKT_CONST;
+    }
+    if (qwc != 1 || d) return DC_PKT_NO;
+    if ((((a ^ 0x03000000u) | (b ^ 0x02000000u) | (c ^ 0x14000000u)) & 0xFF000000u) == 0) {   /* BASE, OFFSET, MSCAL, NOP */
+        TAIL_SYNC();
+        vif.base = vif.tops_cur = a & 0x3FF; vif.offset = b & 0x3FF; vif.dbf = 0;
+        start_program(c & 0xFFFF);
+        return DC_PKT_INIT;
+    }
+    if (a >> 24 != 0x20 || c) return DC_PKT_NO;       /* STMASK, NOP, NOP */
+    TAIL_SYNC();
+    vif.mask = b;
+    return DC_PKT_MASK;
+}
+uint32_t dc_vu1_tag_unpack(const uint32_t code, const uint32_t *w, const uint32_t qwc) {
+    const uint32_t ad = code & 0xFFFF;
+    if (!vif.fast | (vif.st != 1) | (ad + qwc > 1024)) return 0;
+    TAIL_SYNC();
+    put_const(ad, w, qwc);
+    return 1;
+}
 uint32_t dc_vu1_vif1_run(const uint32_t *w, uint32_t nwords, unsigned *vifcnt, unsigned *ubytes, unsigned *mbytes,
                          uint32_t *cl, uint32_t *wl) {
     const uint32_t *p = w, *const e = w + nwords;

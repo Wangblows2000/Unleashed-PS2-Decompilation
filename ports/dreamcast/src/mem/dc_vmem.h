@@ -109,7 +109,7 @@ int dc_vm_resident(uint32_t va);                       /* PAGED page of va is re
 /* Pin (on) / unpin (off) the frames of the resident PAGED pages in [va, va+size): the clock never takes a pinned frame.
  * Returns the pages pinned / released; a page that is not resident is skipped (touch it, then pin again). At most
  * nframes - DC_VM_PIN_SPARE frames are pinned at a time (the rest serve the other .cold and overlay pages). 6 (i18):
- * with 25 frames (dc_cold.h DC_COLD_FRAMES) 19 pin = the gameplay cluster (~18-21 pages), its VU1 microcode (2), the
+ * with 29 frames (dc_cold.h DC_COLD_FRAMES) 23 pin = the gameplay cluster (~18-21 pages), its VU1 microcode (2), the
  * overlay hot pages (1-2) and dc_cold.c play_hot's pages (pages that keep paging in play); 6 frames rotate for the
  * unpinned .cold and overlay pages (refills from the VRAM L2, ~0.3 ms each). The frames come from the fixed PAGED pool
  * (dc_cold_prealloc), not from ANON: a pin costs no RAM, only one of the frames the clock rotates. */

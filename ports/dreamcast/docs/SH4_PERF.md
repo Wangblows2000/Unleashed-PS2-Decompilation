@@ -565,13 +565,26 @@ writes the instruction and data traces of the first N updates (.trc / .dtr). Dec
 Page-in logs and PROF samples name only code that faulted first or was sampled; 283 of 461 disc page-ins of stage play were functions in
 no tier of `src/mem/cold_order.txt`. Two complete sources instead: the `P` lines of the simulator above (short windows, entries per
 update) and, for whole stages, `tests/mem/flycast_blocklog.patch` (Flycast fork, core/hw/sh4/dyna/driver.cpp): `FLYCAST_BLOCKLOG=FILE.blk`
-empties the block cache every emulated second and writes each block compiled again (u32 address, u32 emulated ms).
+empties the block cache every emulated second (`FLYCAST_BLOCKLOG_MS=N`: every N ms) and writes each block compiled again (u32 address,
+u32 emulated ms).
 
     FLYCAST_DIR=<patched core> FLYCAST_BLOCKLOG=$PWD/OUT.blk python3 tools/input/run_script.py PAD GDI --out OUT
     python3 tests/mem/coldexec.py ELF OLD_ORDER NEW_ORDER --day 18=W0.txt,OTHER.elf:OUT.blk ... --night 4E=... --head 20.2 --fault SERIAL...
 
 `OTHER.elf:` matches a dump of another build by function name. `--head` is below the 22 pages of dc_cold.c L2_HEAD because
 coldsplit.py ranks whole objects: the linked tiers end 1.4-1.7 pages later than the estimate; tools/cold_head_check.py checks it.
+
+Pinned play is not all: a stage load and a talk scene run without pins, and their code goes round between VRAM and RAM when it lies on
+more pages than there are frames. `--keep` leaves the tiers as they are and only puts the code of one scene (day load, night load, each
+`--scene 'NAME:A..B=FILE.blk'` between two pad marks) side by side inside them:
+
+    python3 tests/mem/coldexec.py ELF ORDER NEW --keep --night 3C=OTHER.elf:3C.blk ... --day 18=... --scene 'talk:Chip talk..first stage=TUT.blk'
+    python3 tests/mem/coldreplay.py --table build/game/objs.list OBJS
+    python3 tests/mem/coldreplay.py ELF ORDER,NEW OTHER.elf:3C.blk ... --objs OBJS --frames 25,29 --stages
+
+coldreplay.py places an order as coldsplit.py does and replays the log through the frame clock, the pins and the VRAM slots: copies and
+disc reads per stage load and play. **Replay every order against the loads and the plays before a build.** Load of 0x3C: 2717 copies
+measured, 2453 replayed from a log of 20 ms steps, 1351 from 1 s steps (enough to compare orders, not a forecast).
 
 ### Placement of the hot functions and .bss objects
 `src/gametext/text_order.txt` (generated) lists the resident functions of the frame loop and the .bss objects they touch in
@@ -742,6 +755,61 @@ What could (estimates, not measured):
 So 33 ms with every update drawn is out of reach in Dragon Road and night 0x3C even with all of it, and just missed in the tutorial;
 Dragon Road also needs about half the vertices. A skipped update costs 10-13 ms at the prompt and 21-24 ms in the run today: drawing one of two
 would bring the tutorial to about 33 ms on average.
+
+### Calibration on the bench-disc photos, 2026-12-22 (disc b3ae3c91)
+Model = cache simulator with OVERHEAD 4, runs `t_*_base` (hw-int before hw-direct); 200 MHz; ms per game update. Console CPU = U - P - C of the photo's perf line. Stages: DR Dragon Road, CE Cool Edge, WI Windmill Isle, RR Rooftop Run, AS Arid Sands.
+
+**One rule for page copies:** C is taken out of the console time and the copies out of the model, in every photo. Model copies = 8.7 ms per ms of uncached stall above the stage's copy-free level; 8.7 comes from two CE perf lines of the same emulator run (C127, C177),
+single page-ins suggest 11, which would lower the two CE rows and WI 1.47 s by up to 4 ms more.
+
+| photo | console CPU | model | copies taken out of the model | model without copies | raw error | fitted (OVERHEAD 10) |
+|---|---|---|---|---|---|---|
+| DR title card (rows picked by scene) | 101.1 | 82.1 | 0 | 82.1 | -19 % | -7 % |
+| DR countdown "1" | 210.3 | 189.3 | 0 | 189.3 | -10 % | +3 % |
+| DR GO!, 0.23 s | 225.8 | 196.1 | 0 | 196.1 | -13 % | 0 % |
+| DR 2.43 s by race clock (not in the fit) | 229.5 | 182.1 | 0 | 182.1 | -21 % | -9 % |
+| DR 2.43 s by scene (not in the fit) | 229.5 | 201.6 | 0 | 201.6 | -12 % | +1 % |
+| CE countdown "2" | 68.0 | 60.1 | 0 | 60.1 | -12 % | 0 % |
+| CE GO!, 0.33 s | 131.7 | 117.3 | 0 | 117.3 | -11 % | +1 % |
+| CE 3.93 s | 111.4 | 106.3 | 13.1 | 93.2 | -16 % | -5 % |
+| CE 4.70 s | 105.6 | 98.6 | 13.8 | 84.8 | -20 % | -9 % |
+| WI countdown "2" | 92.9 | 83.5 | 0 | 83.5 | -10 % | +3 % |
+| WI GO!, 0.40 s | 173.4 | 155.9 | 0 | 155.9 | -10 % | +2 % |
+| WI 1.47 s | 169.6 | 175.3 | 12.8 | 162.5 | -4 % | +9 % |
+
+DR 2.43 s: the photo has Sonic under the red gate (24,000 vertices in the model there); at that clock the emulator run is already past it (20,700). No emulator picture shows the gate, so the scene match is a judgement: both figures are given, neither is fitted.
+
+**Fit:** the model is 4-20 % low. OVERHEAD about 10 (9-12, depending on the photos used) removes the mean error, rms 5.0 % over 10 photos (5.5 % with DR 2.43 s by clock). It is an effective factor for the total, not a measured latency: one uniform factor of 1.14, or 1.7 x
+the FPU / register latency, fits equally well (rms 5.1 %). `cachesim.cpp` keeps 4.
+
+**Code layout is not the cause.** The traces of hw-int 201d12f4 replayed on the disc's own ELF (its .text, .rodata and .data are byte-equal to the disc's 1ST_READ.BIN) and on the ELF of the model runs (`order_text.py --check`, no emulator run):
+
+| trace | I-misses: disc / model ELF | D cost: disc / model ELF |
+|---|---|---|
+| Dragon Road start | 545,114 / 549,839 (-1 %) | 613,646 / 631,501 (-3 %) |
+| tutorial at the prompt | 322,965 / 348,144 (-7 %) | 302,028 / 316,579 (-5 %) |
+| tutorial, run forward | 343,459 / 370,993 (-7 %) | 346,724 / 355,331 (-2 %) |
+
+The disc's older order file is no worse than the refreshed one on the newer code; it would make the gap 1-2 ms larger, not smaller. Limits: layout only (functions moved by name, 5-8 % of the instructions in functions of another size), no CE or WI trace. Of the older code, only
+hw-sys has a figure: about 1.2 % (0.46 of 37.5 ms), used in place of the guessed 2 %. Left as candidates: memory latency, FPU latency, bus contention by DMA / PVR, page-fault work outside C. The photos cannot tell them apart.
+
+**ms per update at GO! (RR 2.0 s, AS 0.6 s).** Issue, latency, I, D = raw model shares scaled by the fit, NOT calibrated groups. "TA wait" and C are read from the photo.
+
+| stage | issue | latency | I | D + uncached | TA wait (P) | C | disc: sum (photo) | hw-int b8e72cc41 | all streams, no page copies | page copies on top |
+|---|---|---|---|---|---|---|---|---|---|---|
+| DR | 68 | 38 | 70 | 49 | 8 | 25 | 258 ±26 (259) | 235 ±28 | 147 ±30 | 0-25 |
+| WI | 57 | 32 | 54 | 35 | 6 | 0 | 183 ±18 (179) | 170 ±20 | 118 ±25 | 0-11 |
+| CE | 43 | 25 | 38 | 27 | 5 | 4 | 142 ±14 (140) | 133 ±16 | 93 ±18 | 0-8 |
+| RR, no model | 51 | 28 | 48 | 32 | 6 | 60 | made to equal the photo, 224 | 213 ±30 | 106 ±35 | up to 60 |
+| AS, no model | 59 | 33 | 55 | 37 | 6 | 28 | made to equal the photo, 217 | 205 ±30 | 123 ±35 | 16-28 |
+
+RR and AS: the photo's CPU time split by WI's shares, so they check nothing; their stream gain is WI's (31 %). hw-int: only DR's hw-direct gain is paired (-17.3 raw); WI -10, CE -6, RR / AS -8 are estimates; C is kept from the photo. Streams in DR: hw-strip -56.5 raw (it replaces
+hw-direct's A1) and half of hw-drawdist's -28.1. **33 ms is not reached in any stage.** CE's page copies may be worse now: the newer build copies 12-22 ms per update in the emulator where the disc's photos show 0-8.
+C is wall time in `cold_fill`, preemption included; it overlaps D, never add them. RR: C 267 ms/s, D at most 128 of it, so about 139 is copying and decoding (not a lower bound). TA wait: about 0.3 us per TA entry fits DR and WI, but is low for CE (1.4 against 3.8 ms at 4.7 s).
+
+**Largest items after the streams (estimates, ±30 %; DR / WI / CE / RR / AS):** vertex path the strips leave 40 / 31 / 26 / 31 / 34; game code 26 / 16-25 / 17 / 21 / 23; code page copies 0-25 / 0-11 / 0-8 / 60 / 16-28 (first in RR, second in AS); PS2 packets and GS state 21 / 12 / 12 / 15 / 15;
+texture upload identification 11 / 5 / 5 / 8 / 8. CE's countdown also waits 22 of 90 ms for the PVR (disc without hw-fill).
+**Error:** totals ±10 % (single photos -9 to +9 % after the fit), groups at least ±20 %. To settle it: the page-in count beside C on the next disc, and a RAM / VRAM line-fill timing on the console.
 
 ## Physical-DC checks needed
 TMU1 sampling rate and ISR overhead; SCIF at SCBRR2 = 0 (profiler dumps); FPU double results under KOS FPSCR (DN=1,

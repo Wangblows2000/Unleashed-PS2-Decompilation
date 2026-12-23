@@ -172,6 +172,7 @@ walkeq: $(B)/walk_eq_ref $(B)/walk_eq_new
 	@mkdir -p $(B)/sd
 	$(B)/walk_eq_ref $(SD_CORPORA) > $(B)/sd/walk_ref.txt
 	$(B)/walk_eq_new $(SD_CORPORA) > $(B)/sd/walk_new.txt
+	@for f in ref new; do sed -i 's/ | split vif0 .*staged)//; /^VU1SD memo/d; s/; sd_try calls.*//' $(B)/sd/walk_$$f.txt; done   # how, not what
 	@cmp $(B)/sd/walk_ref.txt $(B)/sd/walk_new.txt && grep -c . $(B)/sd/walk_new.txt | sed 's/$$/ lines identical: walker == $(WALK_REF)/' && grep '^WALKEQ\|^HW: kicks\|^VU1SD: matched' $(B)/sd/walk_new.txt
 FORCE:
 .PHONY: walkeq FORCE

@@ -54,7 +54,7 @@ def main():
     o('set timeout 3600')
     for e in ['"HEAP EXHAUSTED"', '"is not IOP memory"', '"FATAL out of ANON frames"', '"zram: full"', '"psmem: static TLB map failed"', '/^GAME: MISSING/',
               '/^GAME: computed call to PS2 code .* not linked/', '/^GAME: PS2 instruction/', '/^FAULT:/',
-              '"UNLEASHED-DC: exit -> halted"', '/^AICA MISS stream/']:
+              '"UNLEASHED-DC: exit -> halted"', '/^AICA MISS stream/', '/^HANG/']:   # HANG: the report a console paints over the picture (dc_hwwatch.c)
         o('expect_absent ' + e)
     o('expect "MMU check ok"\nexpect /VMU: close +-> 0,/')
     # same traces as dragon_road_a1.pad, plus the heap stack top and TEMP / AREA1 descriptor words (allocation activity

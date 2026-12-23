@@ -3,6 +3,7 @@
 # same length). Included by opening_chip.pad, opening_skip.pad and tutorial.pad. Fresh VMU (the harness default).
 include boot_to_title.pad
 expect_absent /^FAULT:/
+expect_absent /^HANG/
 expect_absent "Thread stack underrun"
 expect_absent "is not IOP memory"
 expect_absent "FATAL out of ANON frames"

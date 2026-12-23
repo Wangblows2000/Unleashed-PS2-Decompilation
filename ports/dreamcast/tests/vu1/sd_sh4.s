@@ -934,7 +934,7 @@ _dc_sd_match_p:
 	movt	r0
 	or	r0,r8
 	! hi = TOP + 1 + 3n (the last input qword) <= 1023 and clear of the cached constants: not (hi >= 218 and
-	! (TOP <= 219 or (TOP <= 731 and hi >= 730) or hi >= 1016))
+	! (TOP <= 219 or (TOP <= 731 and hi >= 730) or hi >= 1008))
 	mov	r9,r14
 	add	r14,r14
 	add	r9,r14
@@ -959,7 +959,7 @@ _dc_sd_match_p:
 	movt	r10
 	and	r10,r0
 	or	r0,r7
-	mov.w	.Lpm_1016,r2
+	mov.w	.Lpm_1008,r2
 	cmp/hs	r2,r1
 	movt	r0
 	or	r0,r7
@@ -1139,4 +1139,4 @@ _dc_sd_match_p:
 .Lpm_7f:	.long	0x7F000000
 .Lpm_218:	.word	218
 .Lpm_730:	.word	730
-.Lpm_1016:	.word	1016
+.Lpm_1008:	.word	1008

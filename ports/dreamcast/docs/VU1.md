@@ -239,7 +239,7 @@ Kernel = batch(), parameterised per program:
 - Constant cache (`kc`): the prechecks above that read constants (upper guard band, VF0.w, caps) and the pass-2 /
   pass-3 constant tables are built once and reused while `dc_vu1_kgen` and the kernel are unchanged. dc_vu1.c bumps
   `dc_vu1_kgen` on every translated run (all VF / VI changes outside the kernels), reset, EE access to VU1 memory, and
-  any UNPACK that reaches qwords 218-219, 730-731 or 1016-1019 (upper bound of the CL / WL pattern, no division); the
+  any UNPACK that reaches qwords 218-219, 730-731 or 1008-1019 (1008-1011: the environment map, dc_strip.c) (upper bound of the CL / WL pattern, no division); the
   kernel bumps it when its packet reaches them. The lower guard band (VF16, or the qword at VI6 on a cont entry) is
   read and checked per batch. Corpus: 1,754 of 1,868 batches reuse the tables (one build per mesh).
 - Pass 1 (skinned only, C): the bone row pointers per vertex (wrap check), and the skin of the last vertex for the
@@ -381,6 +381,14 @@ to 655,204 in batches beyond one edge. Host meshrun (TA off) unchanged.
 loop with the counters summed locally, every other code through `vif1_one` (the previous per-code body): g67 DR spent
 9.1 ms per frame in this function, ~60 % of it per-code overhead (~10,700 codes per frame: NOP x2.3, STCYCL x2, UNPACK
 x4 per batch). Exact: tests/vu1/vif1run_eq.c (77,581 lines equal), unpack_eq.c (200,000 lines equal to b73).
+
+### Packets between the meshes, and an init with the same inputs (hw-walk 2026-12-23; exact)
+- `dma_chain1` gives a tag's data to `dc_vu1_packet` first: a packet that is one constant block (STCYCL 4/4 and an UNPACK V4-32 to an absolute address),
+  BASE / OFFSET / MSCAL 0 or STMASK is done whole. A ref tag whose second code is the UNPACK of its data goes to `dc_vu1_tag_unpack`. Everything else
+  goes to `dc_vu1_vif1_run` as before. A whole A+D packet is written at the head of `dc_gs_gif_stream`, before the GIF parser's frame is built.
+- `put_const` changes `dc_vu1_kgen` only when a value changed (218-219, 730-731, 1008-1023: since hw-lit the environment map at 1008-1011 counts, an init no longer renews what `dc_strip.c` keeps of it). MSCAL 0 with the inputs of the last init (496-499, 506-511, 220.x; `dc_vu1n_init_same`)
+  keeps the generation, and with it what the kernels and strips derived from the constants. VF16-18 and VF24-27 are loaded every time.
+- tests/dma/walk_eq.c (13 corpora, material packets sent again same and changed): GIF hash, registers, VU memory equal to the old path.
 
 ### VIF1 packet path and VU1 dispatch (2026-12-14, i19, after i12; all exact)
 g75 DR (b75, PROF windows 10-11, 161 frames at 117.5 ms): VIF1 interpreter + VU1 dispatch 22.9 ms/f (dc_vu1_vif1_run
@@ -1866,6 +1874,60 @@ nor dual issue.
   vertex-list type, vertex-list flags, first VIF word), with their packet quadwords; `meshcull: kept class ...` lines
   in PROF windows. Disc data (all stg* models, 29,785 mesh sets, 10.2 M qw): rigid with vertex flags 0xA (prelit
   V3-32 / V4-8 / V2-32 streams) = 28,217 sets, 94.2 % of the quadwords; rigid 0x6 2.3 %; skinned 0x11 / 0x31 3.5 %. Every packet starts with STCYCL 4/4, so the flags word is the class key.
+
+### Draw distance of the course and its scenery (hw-drawdist; src/platform/dc_nncull.c NC_DIST_A / _B)
+- Rule: a model drawn by a CStageChip is drawn while the nearest point of its sphere is closer to the eye than 200 units +
+  2 radii, in a straight line. One rule for every stage. It is an extra "outside" answer of the game's own sphere test
+  (0x5160C0, called by 0x5169E0 / 0x516B50): a cut model is not set up at all, and it is drawn whole or not at all. The first
+  version (2026-12-22) decided per mesh set by view depth; it left half models (roofs without walls) and changed when the
+  camera turned. Draw only: activation, collision and logic as before.
+- CStageChip (vptr 0x0084B070; dc_gfx_policy.c sets dc_nncull_chip around its displayer draw) owns course, terrain, scenery,
+  sky and water. Rings, springs, dash panels, goal ring, hub gates, enemies and characters have their own classes: never cut.
+  Grind rails have no class: they are parts of 28 course models (radius 36-602), so they are in the rule and come into view
+  at least 272 units ahead, about 3.5 s at boost speed (77 units/s), 7 s at a run. Sky models (radius 1,000 and more): always in.
+- A longer lens than the play camera's (cutscenes) sees farther by the same factor; the boost's wider one does not count.
+  No fog hides the edge: the course is drawn with fog off.
+- No hysteresis. Dragon Road, 693 updates in a row: 10 state changes, all at a camera jump (countdown, respawn) or a model
+  coming in once as it is approached (3 in play); none leaves and comes back. By view depth the same rule changes 16 times.
+  Cool Edge: none at all. At 200 + 1 r one Cool Edge model (radius 209) goes out and comes back 2 updates later: that value
+  would need a hysteresis band.
+- Pop-in can be seen: the 3 Dragon Road models that come in during play do so with a bounding sphere of about 90 px radius (two, model radius 126,
+  at 578 units) and 120 px (radius 371, at 1313 units) on the 640 x 480 picture; the model is smaller than its sphere.
+- Share of the drawn mesh vertices cut (offline, from per-draw dumps):
+
+  | stage | 200 + 2 r | 200 + 1 r | 100 + 1 r | per mesh set by depth: 200 + 2 r / 100 + 1 r |
+  |---|---|---|---|---|
+  | Dragon Road | 18.5 % | 29.1 % | 29.6 % | 23.5 / 42.7 % |
+  | Windmill Isle | 1.9 % | 3.3 % | 5.8 % | 4.4 / 11.4 % |
+  | Cool Edge | 0 | 5.7 % | 8.5 % | 7.2 / 15.0 % |
+  | Arid Sands | 0 | 0 | 0 | 0 / 1.1 % |
+  | boss 0x16 | 2.8 % | 6.5 % | 9.6 % | - |
+
+  Rooftop Run and night 0x3C draw nothing past 250 units: no draw distance helps them.
+- ms per game update (cache simulator, busy time, frame skip off, one ELF with the numbers poked, renderer of hw-b14 d22e2b169; same
+  update and same random state in every pair; scenes over 9,000 (Dragon Road) or 5,000 TA vertices; medians of the pairs):
+
+  | stage | pairs | none | 200 + 2 r | 200 + 1 r | 100 + 1 r |
+  |---|---|---|---|---|---|
+  | Dragon Road, TA vertices | 486 | 15,984 | 13,208 | 12,083 | 11,986 |
+  | Dragon Road, ms | | 194.2 | 174.8 (-18.9 +-0.3) | 164.3 (-22.8 +-0.8) | 165.0 (-23.8 +-0.6) |
+  | Windmill Isle, TA vertices | 265 | 15,283 | 14,331 | 13,574 | 12,747 |
+  | Windmill Isle, ms | | 151.9 | 147.1 (-3.7 +-0.6) | 141.6 (-9.6 +-0.5) | 137.6 (-13.1 +-1.2) |
+
+  (Per mesh set, on the renderer before hw-direct: -28.1 and -9.6 at 200 + 2 r, -43.5 and -17.9 at 100 + 1 r; not comparable.)
+- Pictures (same update, none against 200 + 2 r): Dragon Road counts 900, 1020, 1260, 1400, 1850 differ in 0.05-1.2 % of the
+  pixels, all in one small box at the horizon (parts of the far palace); Windmill Isle 840 in 0.1 % (far windmills), 1020 and
+  1200 in none; Cool Edge 840, 1020, 1200 in none. Sonic and everything near are the same pixels.
+- Holes in Sonic, water over the road and far rocks over the gate walls in the first version's pictures: not the draw distance
+  but a mid-frame cut. When a scene outgrew its vertex buffer (396 KiB of input then), a new scene began without the old
+  depth, so later geometry covered nearer geometry; the vertex count only moved the place of the cut. With the renderer of
+  hw-b14 (640 KiB, stored bytes counted) Dragon Road and Windmill Isle have no such cut in play, with or without the rule.
+- **Open: boss 0x16 still has that fault, in nearly every play frame** (240 cuts in 625 updates, no draw distance set). Cause: the
+  128 KiB entry pool, not the vertex buffer (290-400 of 639 KB used): while the opaque list streams, 2,400-3,100 translucent and
+  700-1,000 punch-through entries wait in the pool and fill all 32 chunks (gs_pvr.c pool_short -> batch_flush(1)).
+- th-nncull: 400,000 cases of the rule (distance, radius, lens, another owner class, the chip's own test), 6 more negative
+  controls. Release disc (hw-b14 fbbb96fe5 merged): vis_chip_tut.pad and a Dragon Road run with 33 pictures PASS, no
+  mid-frame cut in play; no picture-to-picture jump and return at the horizon. Not run on a console.
 
 ### Native NN mesh path: finding and design (2026-12-20, ws-render; not implemented)
 - A mesh cannot go to the TA at draw-call time and stay exact. Every NN draw function only appends to the DMA chain

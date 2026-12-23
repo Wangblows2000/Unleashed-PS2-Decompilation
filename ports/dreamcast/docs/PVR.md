@@ -398,11 +398,21 @@ the rule, and the masks kept over a flush, on random lists against an exact dept
 
 OP / PT / TR: the game scenes only; picture: with the present copy and tile overhead.
 
+### State to header (hw-walk 2026-12-23)
+- `geo_build`: target, transform and clip are kept while FRAME, ZBUF, SCISSOR and XYOFFSET stay the same on a screen target; forgotten at a flip and a
+  DISPLAY write. `hdr_words` makes the header's words directly; tests/pvr/hdr_words.sh compares them with `pvr_poly_compile`: 0 of 4,000,000 differ.
+- The pointer forecast's scene density counts entries that draw (`strm_draw`: what `ta_pack` left, of a part sent unread what `ta_opb_est`'s sample finds on
+  the target): undrawn strips sent unread made it too low. Case 4 of ta_pack_host.c, 40 other seeds, 8,960 frames, past the cap with the estimate alone /
+  the TA register: hw-strip2 2 / 0, without this 5 / 1, now 1 / 0; cuts 1,860 / 2,024, 1,694 / 1,845, 1,900 / 2,052.
+- Tried and removed: a link in each header to the next, so that `tz_pass` leaves a run once nothing more in it matters. It applied to about 9 runs an update
+  (most runs write depth): `ta_send_list` 2.23 -> 2.27 ms in Dragon Road, 1.89 -> 2.03 at night.
+
 ### Budget of a streamed scene: `ta_pack` only where it is needed (hw-pack 2026-12-22)
 The room is 640 KiB less 16 (`VB_ROOM`). `strm_send` adds to `strm_vram` what the TA stores for the entries it sends:
-- by the bound, 40 bytes an entry (5 / 4), without reading them: at the close of a scene if all that is left fits that way;
-  before that up to 192 KiB (`VB_LOOSE`), if the larger of the last two streamed scenes is over 4,096 entries and would have
-  fitted unread (`strm_loose`);
+- by the bound, without reading them: 40 bytes an entry (5 / 4) less what the writers know (`ta_less`: headers and clips store
+  nothing, the native strips store what their lengths say: about 30 bytes an entry). At the close of a scene if all that is
+  left fits that way; before that if the entries still to come would fit packed: `strm_rest`, by the larger of the last two
+  scenes plus a sixteenth, at least a pool, at `VB_PACKED` = 27 bytes (hw-walk; before: a fixed 192 KiB);
 - else counted by `ta_pack`, which reads the list and takes out what draws nothing: strips outside one edge or without a
   pixel centre, and such triangles at both ends (an even number at the front: winding kept). Most strips are decided by two
   or three vertices.
@@ -451,6 +461,12 @@ cap in 2 x 2,240 frames, 728 on a0ecf67f1.
 
 Scenes still cut without a full vertex buffer: the pool full of PT + TR entries while OP streams (night 0x36 at the end of
 the run: 2,135 + 1,905 entries; the same with every entry packed). See the list streaming point below.
+### TA checker counted one unit too many (2026-12-23)
+The bench sweep before 15a printed `vertex buffer overflow` three times on night 0x36 (641 of 640 KiB). `pvr_ta.c` opened a new unit as soon as
+one was full (6 triangles), also when the strip ended there: 68 bytes too many per such strip. Counted right, a later run of the same stage peaks
+at 611 KiB, below VB_ROOM (624), without a line. Another run, not the same scenes, and one streamed scene in three is checked. The `vbuf`
+figures of older logs are too high for the same reason. Release builds hold no checker.
+
 ### Faults a console shows and Flycast hides (hw-order, 2026-12-22, photos of the bench disc b3ae3c91)
 - Picture repeated to the right, copies at 1.25 x: a present copy (512 -> 640) rendered into the buffer it samples. The PVR
   writes each tile back before the next one, tile columns left to right, so later tiles read new pixels. It came from a

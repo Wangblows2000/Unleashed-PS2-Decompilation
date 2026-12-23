@@ -151,10 +151,6 @@ Before = a0ecf67f1. Flycast ms per streamed scene, pack + pointer estimate; one 
 | night 0x3C | 5.7 + 0.8 | 0.9 + 0.7 |
 | day act 1 chain, 7 stages (pack only) | 3.7 | 0.60 |
 | night act 1 chain, 7 stages (pack only) | 3.2 | 0.38 |
-| Dragon Road 30 s, frame skip off, ms/update | 120.1 (116.0 before hw-shards, scene cut) | @DR@ |
-
-Cache simulator: 113 -> 68 cycles per entry read. Dragon Road needs the pass (768 KiB unread, room 624); it goes when the VU1 kernels stop writing strips outside the screen.
-Scene cuts: Dragon Road 2 (2), 0x12 3 (3), 0x2A 8 (8), 0x36 10 (same cut with the old code: the pool, not the buffer), others 0; PVR-GUARD 0.
 | Dragon Road 30 s, frame skip off, ms/update | 124.1 (242 updates) | 120.6 (249) |
 
 Cache simulator: 113 -> 68 cycles per entry read. Dragon Road needs the pass (768 KiB unread, room 624); it goes when the VU1 kernels stop writing strips outside the screen.
@@ -186,6 +182,68 @@ layout model, no change in the I-cache time of that pair (+0.15 +- 0.17 ms).
 Largest rest in Dragon Road, by self time: gs_pvr 29.5 ms (streamed list 5.8, state 3.3, uploads 3.0), VIF1 / packet walk 9.8, the lit no-clip and environment
 kernels without strips about 7 (db955cfa 2.5, 61ab6261 with dc_em_k3_I 3.7, fa46111f 0.5; night under 0.1), their conversion about 3.
 Memory: KOS low-water 45 -> 95 KiB, ANON pool -64 KiB (one grain), l2 VRAM equal. Not run on a console.
+
+## hw-thrash (2026-12-22): code pages re-read in stage play
+Before = 3673da8f7 (as7), after = 2e2bff317 (th10), PROF=0 dev builds, one emulator run each, the same pads (forward and attacks for
+2400 fields; tutorial.pad). Page-in counts are of stage play. Emulator times; no console run.
+**The pair is not clean.** After also holds hw-sys and the later hw-adstall commits (b0d17e3ad, 5fb2f3152), and before ran on the laptop,
+after on the Deck. Headline = the pair on one host (night 0x4E, laptop, as7 -> th8): code pages from disc 103 -> 36, updates > 200 ms
+72 -> 72, > 500 ms 28 -> 12, code page-in time in the updates > 200 ms 21.6 -> 6.0 s. The frames of the run and the updates > 500 ms
+are not from this work alone: ANON file pages bouncing were the second cost there (3258 re-reads with this work alone, 101 with
+b0d17e3ad).
+
+| pad (laptop -> Deck) | code pages from disc (overlay) | code pages from VRAM (overlay) | updates > 200 ms | > 500 ms | code page-in time in the updates > 200 ms | load ms | KOS low KiB | bad |
+|---|---|---|---|---|---|---|---|---|
+| night 0x4E | 103 (33) -> 20 (4) | 4770 (1578) -> 1749 (726) | 72 -> 80 | 28 -> 5 | 21.6 -> 4.0 s | 24835 -> 26255 | 92 -> 90 | 0 |
+| night 0x54 | 19 (8) -> 6 (9) | 5428 (2289) -> 13 (22) | 45 -> 7 | 3 -> 2 | 3.9 -> 0.7 s | 22312 -> 24432 | 55 -> 54 | 0 |
+| Dragon Road 0x18 | 9 (2) -> 1 (2) | 403 (206) -> 155 (18) | 8 -> 13 | 2 -> 3 | 1.1 -> 0.2 s | 10671 -> 8161 | 92 -> 90 | 0 |
+| night 0x3C | 12 (5) -> 5 (7) | 65 (32) -> 5 (25) | 9 -> 4 | 2 -> 2 | 2.8 -> 1.2 s | 20638 -> 15685 | 92 -> 90 | 0 |
+| tutorial | 22 (3) -> 9 (0) | 156 (2) -> 113 (0) | 11 -> 7 | 3 -> 0 | 2.9 -> 1.1 s | 7157 -> 8347 | 92 -> 90 | 0 |
+
+0x4E varies between runs of one build. What is left in its updates over 200 ms is mostly not code paging (25.4 s in all, 4.0 s of it
+code). KOS low-water: 1.2 KiB of the 2 is iop_dm (hw-sys).
+
+**Load freeze and scenes (2026-12-23).** The order of the table above (2e2bff317) made the load freeze before `cold: play start` longer and Chip's talk
+scene slower; the order of this round (scenes side by side, 29 code frames) takes both back. One run each; a7 and th8 on the laptop, th10 and
+th15 on the Deck (emulated time, PROF=0). Copies = code page-ins of the freeze update, `slow:` line.
+
+| last update before the play start | a7 (3673da8f7) | 2e2bff317 | now (th15) | HANG reports a7 / 2e2bff317 / now |
+|---|---|---|---|---|
+| night 0x3C | 6266 ms, 3177 | 8607 ms, 4844 | 3458 ms, 5 | 0 / 1 / 0 |
+| night 0x54 | 7838 ms, 4595 | 9477 ms, 5380 | 3961 ms, 13 | 1 / 1 / 0 |
+| night 0x4E | 9745 ms, 5769 | 10657 ms, 6094 | 4071 ms, 16 | 1 / 1 / 0 |
+| Dragon Road 0x18 | - | 5298 ms, 1402 | 3909 ms, 5 | - / 0 / 0 |
+| tutorial | - | 3565 ms, 1170 | 2432 ms, 4 | - / 0 / 0 |
+| chain: Rooftop Run 0x12 | - | 5727 ms, 1190 | 4533 ms, 5 | - / 3 in the chain / 0 |
+| chain: Arid Sands 0x1E | - | 3715 ms, 815 | 2858 ms, 5 | |
+| chain: Cool Edge 0x0C | - | 7585 ms, 4766 | 2104 ms, 4 | |
+
+What is left of a freeze is the drive (1.7-3.1 s) and work. In play, 2e2bff317 -> now: 0x4E code pages from disc 17 -> 6 and copies from VRAM 63 -> 36
+per s; chain stages disc 5 / 8 / 6 -> 0 / 0 / 8, copies 2.3 / 2.5 / 1.0 -> 1.2 / 0.7 / 9.1 per s (1.0 / 0.7 / 7.8 ms per s). **Cool Edge got worse in
+this run:** Sonic took the bobsleigh spring (`CSonicStateBobsleighSpring`), code no log had seen: 7 pages from the disc and ~160 copies in 4 s,
+once. A block log of such a moment, or the run's serial as `--fault`, puts it in place. Chip talk 870 -> at most 13 copies/s (whole pad
+22782 -> 231). Stage end to next load (forced by the pad): a `HANG` report before, none now.
+Replay of a 0x4E log the order was not made from (but page faults of earlier runs of that pad were used), 29 frames: a7 order load 448 copies / 62 disc, play 9040 / 115; now 47 / 13 and 134 / 3. Replay of
+Rooftop Run, Arid Sands, Cool Edge play, a7 order -> now: 4513 -> 10, 4978 -> 9, 630 -> 3 copies: these are the stages whose console photos showed 60 and
+16-28 ms of code copies an update with the old order. **No console run of this order yet.**
+Not run: the 14-stage sweep, story flow with results, bosses, water levels.
+
+
+## Packet walk, draw state, streamed list (hw-walk 8a2dc8bfd on hw-strip2 + hw-uplid; PROF=1 NOSTATS=1, console cost model, frame skip off, busy ms per update)
+| scene | base 05ffb4e61 | hw-walk | change | compared |
+|---|---|---|---|---|
+| Dragon Road, run | 114.3 | 96.3 | -17.0 +- 0.7 | 282 pairs of equal game state, median; mean -15.3 +- 2.1 |
+| tutorial 0x06, run | 95.8 | 81.9 | -13.5 +- 0.5 | 141 pairs, median |
+| night 0x3C, run | 99.4 | 82.9 | -16.1 +- 3.1 | states never equal: medians of 149 updates, not paired; means 98.5 -> 82.5 |
+
+The change holds hw-strip2 788b608b6 and b42043b91 too, merged after the base. The three steps alone (0363e6d9f): Dragon Road -10.1 +- 0.8 (288 pairs), night
+-9.3 +- 3.7 (not paired); tutorial not measured apart. By function there, Dragon Road / night: streamed list (strm_send, ta_shift, ta_opb_est) 6.2 -> 2.7 /
+2.4 -> 0.5, VIF1 and GIF walk with init and constants 9.6 -> 7.5 / 11.8 -> 9.1, state build and list_ready 3.3 -> 2.2 / 4.9 -> 2.9, uploads unchanged (5.2 -> 5.5 / 7.5 -> 7.4).
+The emulator was ended by its 1400 MiB memory limit after the tutorial's window was written, in both builds: the pad's end was not reached.
+Memory: KOS low-water 96 -> 95 KiB. pvrtest_strm PASS (25 cases). Not run on a console.
+More entries reach the TA, since strips that draw nothing are left in where the scene fits: Dragon Road 11,679 -> 14,687 an update, tutorial +1,383. By the console
+calibration (0.3 us an entry) that is about 0.9 / 0.4 ms of TA wait, which busy ms leave out.
+Largest rest of this part, Dragon Road / night (w6 profile): uploads 5.3 / 7.3 (gs_pvr_upl_run 2.1 / 2.5), ta_send_list 2.3 / 2.0, strm_send 1.7 / 0.1, build_state 1.4 / 1.9, dma_chain1 1.3 / 1.5.
 
 ## Lit and environment strips (hw-lit 9a8e61b05 against hw-uplid2 44b08a12b; PROF=1 NOSTATS=1, console cost model, frame skip off, ms per update)
 | scene | base busy | hw-lit busy | busy, median | game thread, median | compared |
