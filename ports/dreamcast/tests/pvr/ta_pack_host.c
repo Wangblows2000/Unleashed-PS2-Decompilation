@@ -228,7 +228,10 @@ static void put(int l) {                                        /* list_ready an
     cur.late = 0; cur.list = l; cur.hdr[0] = ltype[l] << 24; cur.force_a = l == TA_PT && rand() % 8 == 0;
     if (!calm && strm >= 0 && l != strm_l && rand() % 4000 == 0) { seg_close(); n_mid += ta_cnt[strm_l] && strm_next(); }   /* ended with entries in the pool */
     if (strm_done) late_tr();
-    if (!ta_avail(cur.list, 32) && nscn) pool_short(32, 0);
+    if (!ta_avail(cur.list, 32) && nscn) {
+        const uint32_t p0 = S.passes; pool_short(32, 0);
+        if (S.passes != p0 && cur.late) DIE("an opaque state stays in the translucent list of a new pass");
+    }
     l = cur.list;
     if ((strm_done >> l & 1) && tg[0].open == strm) { n_shut++; if (!pass_next()) strm_flush(); l = cur.list; if (l != l0 || cur.late) DIE("list %d after a cut: %d", l0, l); }
     if (l != l0 && (l != TA_TR || (l0 == TA_PT && !cur.force_a))) DIE("list %d goes on in list %d", l0, l);
@@ -330,7 +333,18 @@ int main(int argc, char **argv) {
     if ((pass & 1) && n_cut > cut0 + (pass == 1 ? 6 : 0)) DIE("more scenes cut than with every entry packed");
     cut0 = n_cut;
     }
-    tg[0].pw = W = 640; tg[0].ph = H = 448; raster = 0; n_cut = n_opb = n_scene = wmax = vmax = 0;
+    tg[0].pw = W = 640; tg[0].ph = H = 448; raster = 0;
+    for (reg_on = 0; reg_on < 2; reg_on++) {
+        n_cut = n_opb = n_scene = n_pass = wmax = vmax = 0;
+        for (int f = 0; f < 300; f++) {                         /* the lists in turns: passes, and most of the overflow words in use */
+            srand((unsigned)f); big = 0.5f + rand() % 100 / 20.f;
+            for (int r = 1 + rand() % 5; r > 0; r--) for (int l = 0; l < TA_NLISTS; l++) for (int k = rand() % BIGP(300); k > 0; k--) put(l);
+            scene_end();
+        }
+        printf("lists in turns, large, %s: %u scenes, %u further passes, %u cut (%u by pointers), most overflow words %u\n", reg_on ? "TA register" : "estimate alone", n_scene, n_pass, n_cut, n_opb, wmax);
+        if (!n_pass || !n_opb) DIE("no pass near the pointer limit");
+    }
+    reg_on = 0; n_cut = n_opb = n_scene = wmax = vmax = 0;
     for (int f = 0; f < 400; f++) {
         srand((unsigned)f); big = 0.5f + rand() % 100 / 20.f;
         for (int l = 0; l < TA_NLISTS; l++) for (int k = rand() % BIGP(1200); k > 0; k--) put(l);
