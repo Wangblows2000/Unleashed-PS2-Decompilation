@@ -1,10 +1,10 @@
 /* dc_zvram: PVR VRAM for the compressed ANON page store. See dc_zvram.h. */
 #include "dc_vramrd.h"
 #include "dc_zvram.h"
+#include "../platform/dc_hwwatch.h"   /* dc_perf_vf */
 #include <stdio.h>
-#ifdef DC_ZV_HOST       /* host test (tests/mem/zvram_rt.c): "VRAM" is plain memory, the 64-bit steps are C */
-#include <stdlib.h>
 #include <string.h>
+#ifdef DC_ZV_HOST       /* host test (tests/mem/zvram_rt.c): "VRAM" is plain memory, the 64-bit steps are C */
 static inline int irq_disable(void) { return 0; }
 static inline void irq_restore(int o) { (void)o; }
 void *zv_host_alloc(uint32_t n);   /* the test: below 4 GiB (block store addresses are 32-bit) */
@@ -33,6 +33,9 @@ extern uint32_t dc_vm_zv_yield(void) __attribute__((weak));
 extern uint32_t dc_vm_zv_yield_at(uint32_t a) __attribute__((weak));   /* the same for the zvram zframe at a */
 extern uint32_t dc_zr_vused(uint32_t a) __attribute__((weak));        /* src/mem/dc_zram.c: its blocks in use (~0u: none) */
 extern int dc_zr_vadd(uint32_t a) __attribute__((weak));   /* src/mem/dc_zram.c: a VRAM zframe joins the store (IRQs off) */
+#ifndef DC_NOSTATS
+static void zv_selftest(uint8_t *v);
+#endif
 
 uint32_t dc_zvram_init(uint32_t bytes) {
     uint32_t n = bytes / DC_ZV_FRAME;
@@ -53,6 +56,9 @@ uint32_t dc_zvram_init(uint32_t bytes) {
     printf("zvram: %lu KiB of VRAM from %p: %lu zframes of the compressed ANON store (main RAM zframes only past them; "
            "they yield to textures before L2 code slots)\n", (unsigned long)(zv_n * DC_ZV_FRAME >> 10),
            (void *)(uintptr_t)zv_a[0], (unsigned long)zv_n);
+#ifndef DC_NOSTATS
+    zv_selftest((uint8_t *)(uintptr_t)zv_a[0]);
+#endif
     return zv_n;
 }
 uint32_t dc_zvram_frames(uint32_t *a) {
@@ -137,76 +143,130 @@ unsigned dc_zvram_grow(uint32_t vram_free) {
     return n;
 }
 
-/* 32-byte steps (FPSCR.SZ = 1 inside; KOS runs handlers and threads with SZ = 0), at most 8 steps (256 B) per
- * interrupt-masked stretch. d and s 8-byte aligned. to_ram with both 32-byte aligned (whole blocks, raw-tier pages):
- * cache-line bursts (dc_vramrd.h); else single 64-bit bus accesses. */
-static void copy64(uint8_t *d, const uint8_t *s, uint32_t steps, int to_ram) {
-    while (steps) {
-        uint32_t k = steps < 8 ? steps : 8;
-        steps -= k;
-        int old = irq_disable();
+/* 32-byte cache-line bursts (dc_vramrd.h), at most 8 (256 B) per interrupt-masked stretch. No 8-byte access to VRAM.
+ * Every line written is read back and written again while it differs (wr_check). These are the only copies of game memory
+ * (ANON pages, whole or compressed): unlike an L2 page (dc_cold.c: checksum, then the disc) a bad one cannot be fetched
+ * again, and one wrong byte in a compressed page garbles the rest of it, textures the game keeps there included. The
+ * console had 44 damaged L2 pages in one session. The read-back costs ~0.61 us a line on the console: 0.3 ms for a
+ * compressed page of 15 KiB (7-30 ms to compress), 1.25 ms for a raw one. */
 #ifdef DC_ZV_HOST
-        memcpy(d, s, k * 32u); d += k * 32u; s += k * 32u; (void)to_ram;
+#define VP2(a) ((volatile uint32_t *)(uintptr_t)(a))
 #else
-        if (to_ram && !(((uintptr_t)d | (uintptr_t)s) & 31)) {
-            dc_vram_rd_lines(d, s, k); d += k * 32u; s += k * 32u;
-        } else {
-            d += 32;                                     /* the stores pre-decrement from the end of the step */
-            __asm__ volatile(
-                "fschg\n"
-                "1:\n\t"
-                "fmov.d @%1+,dr0\n\t"
-                "fmov.d @%1+,dr2\n\t"
-                "fmov.d @%1+,dr4\n\t"
-                "fmov.d @%1+,dr6\n\t"
-                "fmov.d dr6,@-%0\n\t"
-                "fmov.d dr4,@-%0\n\t"
-                "fmov.d dr2,@-%0\n\t"
-                "fmov.d dr0,@-%0\n\t"
-                "dt %2\n\t"
-                "bf/s 1b\n\t"
-                "add #64,%0\n\t"
-                "fschg\n"
-                : "+r"(d), "+r"(s), "+r"(k) :: "fr0", "fr1", "fr2", "fr3", "fr4", "fr5", "fr6", "fr7", "memory", "t");
-            d -= 32;
-        }
+#define VP2(a) ((volatile uint32_t *)(((uintptr_t)(a) & 0x1FFFFFFFu) | 0xA0000000u))
 #endif
-        irq_restore(old);
-    }
-}
-/* VRAM is accessed in 32-bit words at least (no byte accesses): an unaligned head / tail is merged into its word */
-static inline uint32_t vrd32(uintptr_t a) { return *(volatile uint32_t *)a; }
-static inline void vwr32(uintptr_t a, uint32_t v) { *(volatile uint32_t *)a = v; }
-
-void dc_zvram_write(void *vdst, const void *src, uint32_t n) {
-    uintptr_t d = (uintptr_t)vdst;
+#ifndef DC_NOSTATS
+/* test pads, tests/mem: 1 the next line written arrives damaged, 2 the same and no rewrite helps, 3 the next read of a
+ * line or more returns a wrong word, 4 it finds its data damaged */
+volatile uint32_t dc_zv_poke;
+#define ZV_POKE(k) (dc_zv_poke == (k) && (dc_zv_poke = 0, 1))
+#else
+#define ZV_POKE(k) 0
+#endif
+static int wr_check(uint8_t *d, const void *src, uint32_t lines) {   /* interrupts masked; 1 = VRAM holds the lines */
+    uint32_t ln[8] __attribute__((aligned(32)));
     const uint8_t *s = src;
-    while (n && (d & 3)) {                               /* head bytes: read-modify-write of their word */
-        uint32_t sh = (uint32_t)(d & 3) * 8, w = vrd32(d & ~(uintptr_t)3);
-        w = (w & ~(0xFFu << sh)) | (uint32_t)*s++ << sh;
-        vwr32(d & ~(uintptr_t)3, w); d++; n--;
+    int ok = 1;
+    for (; lines; lines--, d += 32, s += 32) {
+        const uint32_t *w = (const uint32_t *)(const void *)s;
+        const int stuck = ZV_POKE(2);
+        if (stuck || ZV_POKE(1)) *VP2(d) ^= 0x100u;
+        for (int t = 0; ; t++) {
+            uint32_t x = 0;
+            dc_vram_rd_lines(ln, d, 1);
+            for (int i = 0; i < 8; i++) x |= ln[i] ^ w[i];
+            if (!x) break;
+            if (!t) dc_perf_vf[DCV_ANON]++;              /* lines, not attempts */
+            if (t == 3) { dc_perf_vf[DCV_ANSTUCK]++; ok = 0; break; }
+            dc_vram_wr_lines(d, s, 1);
+            if (stuck) *VP2(d) ^= 0x100u;
+        }
     }
-    if (!((d | (uintptr_t)s) & 7) && n >= 32) {
-        copy64((uint8_t *)d, s, n >> 5, 0);
-        d += n & ~31u; s += n & ~31u; n &= 31u;
-    }
-    if (!((uintptr_t)s & 3)) for (; n >= 4; n -= 4, d += 4, s += 4) vwr32(d, *(const uint32_t *)s);
-    else for (; n >= 4; n -= 4, d += 4, s += 4) vwr32(d, (uint32_t)s[0] | (uint32_t)s[1] << 8 | (uint32_t)s[2] << 16 | (uint32_t)s[3] << 24);
-    if (n) {                                             /* tail bytes */
-        uint32_t w = vrd32(d);
-        for (uint32_t k = 0; k < n; k++) w = (w & ~(0xFFu << (8 * k))) | (uint32_t)s[k] << (8 * k);
-        vwr32(d, w);
-    }
+    return ok;
 }
+int dc_zvram_write(void *vdst, const void *src, uint32_t n) {
+    uint8_t *d = vdst;
+    const uint8_t *s = src;
+    int ok = 1;
+    while (n) {
+        const uint32_t o = (uint32_t)((uintptr_t)d & 31);
+        uint32_t k;
+        if (!o && n >= 32 && !((uintptr_t)s & 7)) {
+            k = n >> 5 < 8 ? n >> 5 : 8;
+            int old = irq_disable();
+            dc_vram_wr_lines(d, s, k);
+            ok &= wr_check(d, s, k);
+            irq_restore(old);
+            k *= 32;
+        } else {                                         /* part of a line (the rest of it kept), or a source off 8 bytes */
+            uint64_t ln[4] __attribute__((aligned(32)));
+            k = 32 - o < n ? 32 - o : n;
+            int old = irq_disable();
+            if (k < 32) dc_zvram_read2(ln, d - o, 32);
+            memcpy((uint8_t *)ln + o, s, k);
+            dc_vram_wr_lines(d - o, ln, 1);
+            ok &= wr_check(d - o, ln, 1);
+            irq_restore(old);
+        }
+        d += k; s += k; n -= k;
+    }
+    return ok;
+}
+/* VRAM is read in 32-bit words at least (no byte accesses) */
+static inline uint32_t vrd32(uintptr_t a) { return *(volatile uint32_t *)a; }
 void dc_zvram_read(void *dst, const void *vsrc, uint32_t n) {
     uint8_t *d = dst;
     uintptr_t s = (uintptr_t)vsrc;
+    const int flip = n >= 32 && ZV_POKE(3);
+    if (n >= 32 && ZV_POKE(4)) *VP2((s + 3) & ~(uintptr_t)3) ^= 0x100u;
     while (n && (s & 3)) { *d++ = (uint8_t)(vrd32(s & ~(uintptr_t)3) >> ((s & 3) * 8)); s++; n--; }
-    if (!(((uintptr_t)d | s) & 7) && n >= 32) {
-        copy64(d, (const uint8_t *)s, n >> 5, 1);
-        d += n & ~31u; s += n & ~31u; n &= 31u;
+    if (!((uintptr_t)d & 3)) for (; n >= 4 && (s & 31); n -= 4, d += 4, s += 4) *(uint32_t *)d = vrd32(s);   /* up to a line */
+    while (!(s & 31) && !((uintptr_t)d & 7) && n >= 32) {
+        const uint32_t k = n >> 5 < 8 ? n >> 5 : 8;
+        int old = irq_disable();
+        if (!((uintptr_t)d & 31)) dc_vram_rd_lines(d, (const void *)s, k);
+        else for (uint32_t i = 0; i < k; i++) {          /* off a line boundary: through one line on the stack */
+            uint64_t ln[4] __attribute__((aligned(32)));
+            dc_vram_rd_lines(ln, (const uint8_t *)s + i * 32u, 1);
+            uint64_t *q = (uint64_t *)(d + i * 32u);
+            q[0] = ln[0]; q[1] = ln[1]; q[2] = ln[2]; q[3] = ln[3];
+        }
+        irq_restore(old);
+        d += k * 32u; s += k * 32u; n -= k * 32u;
     }
     if (!((uintptr_t)d & 3)) for (; n >= 4; n -= 4, d += 4, s += 4) *(uint32_t *)d = vrd32(s);
     else for (; n >= 4; n -= 4, d += 4, s += 4) { uint32_t w = vrd32(s); d[0] = (uint8_t)w; d[1] = (uint8_t)(w >> 8); d[2] = (uint8_t)(w >> 16); d[3] = (uint8_t)(w >> 24); }
     if (n) { uint32_t w = vrd32(s); for (uint32_t k = 0; k < n; k++) d[k] = (uint8_t)(w >> (8 * k)); }
+    if (flip) *(uint8_t *)dst ^= 1u;
 }
+void dc_zvram_read2(void *dst, const void *vsrc, uint32_t n) {
+    uint8_t *d = dst, t[32] __attribute__((aligned(32)));   /* (small: exception stack) */
+    const uint8_t *s = vsrc;
+    dc_zvram_read(d, s, n);
+    for (uint32_t k; n; d += k, s += k, n -= k) {
+        k = n < sizeof t ? n : (uint32_t)sizeof t;
+        for (int r = 0; r < 4; r++) {
+            dc_zvram_read(t, s, k);
+            if (!memcmp(t, d, k)) break;
+            if (!r) dc_perf_vf[DCV_ANRD]++;
+            memcpy(d, t, k);
+        }
+    }
+}
+#ifndef DC_NOSTATS
+/* At boot, on a zframe nobody uses yet: a word changed through P2 right after the write must be found, counted once and
+ * repaired. So the read-back sees the VRAM, not the cache line just written: without this a console photo with no faults
+ * would prove nothing. Result: field X of the perf line (dc_hud.c). */
+static void zv_selftest(uint8_t *v) {
+    uint32_t a[16] __attribute__((aligned(32))), b[16] __attribute__((aligned(32)));
+    const uint32_t f0 = dc_perf_vf[DCV_ANON];
+    for (uint32_t i = 0; i < 16; i++) a[i] = 0x9E3779B1u * (i + 1);
+    dc_zv_poke = 1;
+    int ok = dc_zvram_write(v, a, sizeof a);
+    ok &= dc_perf_vf[DCV_ANON] == f0 + 1 && !dc_zv_poke;
+    dc_zvram_read(b, v, sizeof b);
+    ok &= !memcmp(a, b, sizeof a);
+    dc_zv_poke = 0; dc_perf_vf[DCV_ANON] = f0;
+    dc_perf_vtest = ok ? 1 : 2;
+    printf("zvram: read-back self-test %s\n", ok ? "ok" : "FAILED: a damaged line was not seen or not repaired");
+}
+#endif

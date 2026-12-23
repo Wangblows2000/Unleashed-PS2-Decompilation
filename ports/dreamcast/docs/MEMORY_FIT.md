@@ -273,7 +273,7 @@ All numbers are flycast at 16 MiB, Dragon Road (DR) run window unless noted.
 - **FCOLD.** A re-read page the codec refuses is dropped again only after 10 s unseen. Fallback: after 3 sweeps without a victim it is dropped anyway.
 - **Delta drop.** A file page stored to keeps its record and its 16 sub-block hashes. If it is refused with at most 8 changed sub-blocks:
   - the changed sub-blocks go raw to zram (`czh`), and the frame is dropped;
-  - `file_refill` re-reads the page, puts them back (`dc_zr_read`), and checks the whole-page hash.
+  - `file_refill` re-reads the page, puts them back (`dc_zr_data`, checked), and checks the whole-page hash.
 - `fdelta()` marks the DELTA-DROPPED state explicitly (`sdm`). `fforget`, release and note_write free the delta.
 
 | DR run window, 30 s (Flycast) | base | shipped (FCOLD + delta) | + loop protection (rejected) |
@@ -588,7 +588,7 @@ game scene measured is 118,496 B of TA input (DR, b53); the title peaks at 100,1
 - `dc_zram.c` registers these zframes in `dc_zr_init`:
   - It fills them before any pool zframe: VRAM first, then the fullest.
   - It never reaps them, so they never go to `afree`; reaped frames are always pool frames.
-  - `dc_zr_ptr` returns NULL for them. A whole-page decode gathers into the scratch, and `dc_zr_read` (sub-page
+  - `dc_zr_ptr` returns NULL for them. A whole-page decode gathers into the scratch (`dc_zr_data`, checked), and `dc_zr_read` (sub-page
     restores) reads VRAM directly with no bounce.
   - `dc_zr_frames` counts pool zframes only. The `zram: rate` line adds `vram <used> of <total> KiB`.
   - Compaction (19.14) empties pool zframes only, into free blocks of the others, VRAM first. So once VRAM blocks
@@ -597,7 +597,11 @@ game scene measured is 118,496 B of TA input (DR, b53); the title peaks at 100,1
     - A handle wholly in the victim zframe moves whole.
     - In a chain that also has blocks elsewhere, only the victim's blocks move, so a source block is always main RAM.
     - Every copy is one `zb_put`.
-- Access is CPU only, 64-bit fmov.d with interrupts masked per 256 B, as the L2 slots do. It never uses the store
+- Access is CPU only, in 32-byte cache-line bursts (src/mem/dc_vramrd.h; until hw-texfix 2026-12-23 64-bit fmov.d) with
+  interrupts masked per 256 B, as the L2 slots do. Every line written is read back and rewritten if it differs
+  (~0.61 us a line on the console: 0.3 ms for a compressed page of 15 KiB, 1.25 ms for a raw one); a block that stays wrong is left for another
+  one, a raw slot is refused. Each entry, each raw slot and each 4 KiB part of an SP page has a sum, checked when it comes back from VRAM: a
+  difference is read again (misread) or, damaged for good, counted and decoded with a bounded decoder (`dc_lz_decompress_bad`). It never uses the store
   queues (TA submission owns them) and never DMA: the store runs with interrupts off, in the TLB-miss handler, and the
   ch2 queue is shared with TA and texture transfers and completes by interrupt.
 - Emulator cost: 267 / 272 us per 64 KiB write / read (the L2 victim / hit copies), so ~60 us per page copy, against

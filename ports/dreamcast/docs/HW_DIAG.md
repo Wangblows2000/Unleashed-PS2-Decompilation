@@ -4,7 +4,7 @@ Base: cc29e8dd (last console-good build). This disc only adds reporting. Photogr
 
 ## Perf line (top left, always on)
 
-    U33.4/61 29.9/s F4.1 P120 D15 A3 C40 T0 H250
+    U33.4/61 29.9/s F4.1 P120 D15 A3 C40 X0 H250
 
 Values cover the last second (longer, up to 5 s, if no game update landed in it).
 
@@ -17,8 +17,31 @@ Values cover the last second (longer, up to 5 s, if no game update landed in it)
 | D | ms per second the GD-ROM drive was busy |
 | A | ms per second on AICA / G2 (sound RAM copies and DMA waits) |
 | C | ms per second in code page-ins (includes their disc reads, also counted in D) |
-| T | PVR render timeouts since boot (should be 0) |
+| T | PVR render timeouts since boot; only shown once there was one |
+| X | faults in video memory (VRAM) since boot, see below |
+| Q | store-queue bursts to the graphics chip that found its FIFO not empty and waited, since boot; only shown once there was one. Not a fault |
 | H | microseconds the line itself costs per drawn frame (330 = 1% of 33 ms) |
+
+### Field X
+
+`X0`: no fault seen, and the test at boot proved that a damaged line would be seen. `X?`: that test did not run; `X!`: it failed.
+With `X?` or `X!` a missing count proves nothing. Otherwise a letter and a count per kind, for example `Xc44f3`; A and H are then left out.
+
+| letter | meaning |
+|---|---|
+| a | textures wrong right after their upload |
+| b | textures right at first, changed later |
+| c | L2 pages (code, overlay or game file data kept in VRAM) damaged there; they are read from the disc again |
+| d | L2 pages only misread, right the second time |
+| e | PVR DMAs that ended at the wrong place |
+| f | game memory kept in VRAM: 32-byte lines that arrived damaged and were written again |
+| g | the same memory: came back damaged, no good copy left. The game goes on with bad data: expect broken textures or a crash |
+| h | the same memory: only misread, right the second time |
+| i | the same memory: lines that three rewrites did not repair; the data went elsewhere |
+
+Textures are checked by samples: 8 lines each, once after the upload, then one older texture per drawn frame. **When textures
+look broken, photograph the perf line too**: a = transfer, b = something writes over textures, f / g / i = the game's own
+memory in VRAM, X0 = the VRAM is right where it was looked at and the fault is in the palette, the binding or the source data.
 
 P, D, A, C near 1000 means that wait is the whole second. All low with a high U means CPU-bound.
 

@@ -1032,6 +1032,24 @@ uint32_t dc_lz_compress_n(const uint8_t *src, uint32_t bytes, uint8_t *dst, uint
 void dc_lz_decompress_n(const uint8_t *src, uint32_t n, uint8_t *dst, uint32_t bytes) { lz_decompress(src, n, dst, bytes); }
 #endif
 
+void dc_lz_decompress_bad(const uint8_t *src, uint32_t n, uint8_t *dst, uint32_t bytes) {   /* lz_decompress, every step bounded */
+    const uint8_t *lp = src, *cp = src + n;
+    uint32_t *const base = (uint32_t *)(void *)dst, *op = base, *const end = base + bytes / 4;
+#define NEXTB() (cp > lp ? *--cp : (stop = 1, 0u))
+    for (int stop = 0; !stop && op < end; ) {
+        uint32_t t = NEXTB(), b, lit = t >> 4;
+        if (lit == 15) do { b = NEXTB(); lit += b; } while (b == 255);
+        for (; lit && op < end && cp - lp >= 4; lit--, lp += 4) *op++ = *(const uint32_t *)(const void *)lp;
+        if (lit || op >= end || stop) break;
+        uint32_t off = NEXTB(), ml = (t & 15) + 2;
+        if (off & 0x80) off = (off & 0x7F) << 8 | NEXTB();
+        if (ml == 17) do { b = NEXTB(); ml += b; } while (b == 255);
+        if (!off || off > (uint32_t)(op - base)) break;
+        for (; ml && op < end; ml--, op++) *op = op[-(int32_t)off];
+    }
+#undef NEXTB
+    while (op < end) *op++ = 0;
+}
 /* ---- block store ----
  * A compressed page is a chain of 2 KiB blocks in "zframes" (pool frames cut into 32 blocks); the chain links and the
  * handle table live in the metadata area given to dc_zr_init (the unused half of dc_vmem's compress scratch frame, so
@@ -1051,8 +1069,13 @@ static uint8_t zfn[NZF];                   /* free blocks */
 static uint8_t zfv[NZF];                   /* 1 = VRAM zframe (src/mem/dc_zvram.c), 2 = lent VRAM zframe (dc_zr_vlend) */
 #include "dc_zvram.h"                      /* DC_ZV_MAX; the functions are weak below */
 extern uint32_t dc_zvram_frames(uint32_t *a) __attribute__((weak));               /* src/mem/dc_zvram.c (absent in */
-extern void dc_zvram_write(void *vdst, const void *src, uint32_t n) __attribute__((weak));   /* tests: no VRAM zframes) */
+extern int dc_zvram_write(void *vdst, const void *src, uint32_t n) __attribute__((weak));   /* tests: no VRAM zframes) */
 extern void dc_zvram_read(void *dst, const void *vsrc, uint32_t n) __attribute__((weak));
+extern void dc_zvram_read2(void *dst, const void *vsrc, uint32_t n) __attribute__((weak));
+#include "dc_coldsum.h"                    /* sum_run */
+#include "../platform/dc_hwwatch.h"        /* dc_perf_vf */
+static uint32_t esum[DC_ZR_NENT];          /* handle -> sum of its bytes as given to dc_zr_put */
+static uint32_t evr[DC_ZR_NENT / 32];      /* handles with bytes that were in VRAM since their last check (dc_zr_data) */
 static uint16_t *bnext;                    /* [NZF * ZBPF] next block of the chain, BEND = last */
 static struct zent { uint16_t len, first; } *ent;   /* [NENT] handle -> length, first block; len 0 = unused */
 static uint32_t nzf_used, nzv, nzl, bfree, vfree, efree_hint = 1;   /* vfree: free blocks in VRAM zframes; nzl: lent ones */
@@ -1074,8 +1097,10 @@ int dc_zr_init(void *meta, uint32_t bytes) {
     return 0;
 }
 static inline uint8_t *blk_p(uint32_t b) { return (uint8_t *)(uintptr_t)zfp[b >> 5] + (b & 31u) * ZB; }
-static inline void zb_put(uint32_t b, const uint8_t *src, uint32_t n) {   /* n bytes from block b's start (same zframe) */
-    if (zfv[b >> 5]) dc_zvram_write(blk_p(b), src, n); else memcpy(blk_p(b), src, n);
+static inline int zb_put(uint32_t b, const uint8_t *src, uint32_t n) {   /* n bytes to block b's start; 0 = VRAM did not take them */
+    if (zfv[b >> 5]) return dc_zvram_write(blk_p(b), src, n);
+    memcpy(blk_p(b), src, n);
+    return 1;
 }
 static inline void zb_get(uint8_t *dst, uint32_t b, uint32_t off, uint32_t n) {   /* bytes [off, off + n) of block b */
     if (zfv[b >> 5]) dc_zvram_read(dst, blk_p(b) + off, n); else memcpy(dst, blk_p(b) + off, n);
@@ -1134,7 +1159,23 @@ uint16_t dc_zr_put(const uint8_t *src, uint32_t len) {
     if (b == BEND) return 0;
     efree_hint = e + 1;
     ent[e].first = (uint16_t)b; ent[e].len = (uint16_t)len;
-    for (uint32_t o = 0; o < len; o += ZB, b = bnext[b]) zb_put(b, src + o, len - o < ZB ? len - o : ZB);
+    evr[e >> 5] &= ~(1u << (e & 31u));
+    uint32_t sa = 0, sb = 0, hold = BEND;            /* hold: blocks that did not take the data, taken until the end */
+    uint16_t *lk = &ent[e].first;                    /* the link to the current block */
+    for (uint32_t o = 0; o < len; o += ZB, lk = &bnext[*lk]) {
+        const uint32_t n = len - o < ZB ? len - o : ZB;
+        while (!zb_put(b = *lk, src + o, n)) {       /* this block's VRAM does not keep the data: another block */
+            const uint32_t b2 = blk_alloc(1);
+            if (b2 == BEND) { blk_free(ent[e].first, len); ent[e].len = 0; e = 0; goto out; }
+            bnext[b2] = bnext[b]; *lk = (uint16_t)b2;
+            bnext[b] = (uint16_t)hold; hold = b;
+        }
+        if (zfv[b >> 5]) evr[e >> 5] |= 1u << (e & 31u);
+        sum_run(&sa, &sb, src + o, n);               /* (in the cache now) */
+    }
+    esum[e] = sum_fin(sa, sb);
+out:
+    for (uint32_t nx; hold != BEND; hold = nx) { nx = bnext[hold]; blk_free1(hold); }
     return (uint16_t)e;
 }
 /* Compaction (anon_evict, idle time): the blocks in use in the pool zframe with the fewest blocks in use move to free
@@ -1146,18 +1187,25 @@ uint16_t dc_zr_put(const uint8_t *src, uint32_t len) {
  * moves (zf_empty: a VRAM source block is read over the 64-bit bus, VRAM to VRAM through 256 B on the stack).
  * 1 = a zframe emptied. IRQs off. */
 uint32_t dc_zr_free_blocks(void) { return bfree; }
-static __attribute__((noinline)) void blk_vv(uint8_t *d, const uint8_t *s, uint32_t n) {   /* VRAM -> VRAM (yield only: */
-    uint8_t t[256];                                                                        /* not on the fault path stack) */
-    for (uint32_t o = 0; o < n; o += sizeof t) {
+static __attribute__((noinline)) int blk_vv(uint8_t *d, const uint8_t *s, uint32_t n) {   /* VRAM -> VRAM (yield only: */
+    uint8_t t[256] __attribute__((aligned(32)));                                          /* not on the fault path stack) */
+    int ok = 1;
+    for (uint32_t o = 0; o < n && ok; o += sizeof t) {
         uint32_t k = n - o < sizeof t ? n - o : (uint32_t)sizeof t;
-        dc_zvram_read(t, s + o, k);
-        dc_zvram_write(d + o, t, k);
+        dc_zvram_read2(t, s + o, k);
+        ok = dc_zvram_write(d + o, t, k);
     }
+    return ok;
 }
-static inline void blk_move(uint32_t b, uint32_t ob, uint32_t n) {   /* n bytes from block ob's start -> block b */
-    if (!zfv[ob >> 5]) zb_put(b, blk_p(ob), n);
-    else if (!zfv[b >> 5]) dc_zvram_read(blk_p(b), blk_p(ob), n);
-    else blk_vv(blk_p(b), blk_p(ob), n);
+/* n bytes from block ob's start -> block b of handle e; 0 = VRAM did not take them (ob is as it was). Read twice from
+ * VRAM: a misread copied on would be damage. The handle's sum stays the one of the bytes put, so damage already there
+ * is still found (evr). */
+static inline int blk_move(uint32_t e, uint32_t b, uint32_t ob, uint32_t n) {
+    if (zfv[b >> 5]) evr[e >> 5] |= 1u << (e & 31u);
+    if (!zfv[ob >> 5]) return zb_put(b, blk_p(ob), n);
+    if (zfv[b >> 5]) return blk_vv(blk_p(b), blk_p(ob), n);
+    dc_zvram_read2(blk_p(b), blk_p(ob), n);
+    return 1;
 }
 static void zf_empty(int z) {                            /* zexcl == z: its blocks in use to free blocks elsewhere */
     for (uint32_t e = 1; e < NENT && zfn[z] < ZBPF; e++) {
@@ -1167,9 +1215,11 @@ static void zf_empty(int z) {                            /* zexcl == z: its bloc
         if (!in) continue;
         if (all) {
             uint32_t nb = blk_alloc((len + ZB - 1) / ZB), b = nb;
+            int ok = 1;
             if (nb == BEND) break;
             ob = ent[e].first;
-            for (uint32_t o = 0; o < len; o += ZB, ob = bnext[ob], b = bnext[b]) blk_move(b, ob, len - o < ZB ? len - o : ZB);
+            for (uint32_t o = 0; o < len && ok; o += ZB, ob = bnext[ob], b = bnext[b]) ok = blk_move(e, b, ob, len - o < ZB ? len - o : ZB);
+            if (!ok) { blk_free(nb, len); continue; }        /* it stays: the zframe is not empty, the callers try again */
             blk_free(ent[e].first, len);
             ent[e].first = (uint16_t)nb;
             continue;
@@ -1179,7 +1229,7 @@ static void zf_empty(int z) {                            /* zexcl == z: its bloc
             uint32_t ob1 = *lk, b;
             if ((ob1 >> 5) != (uint32_t)z) continue;
             if ((b = blk_alloc(1)) == BEND) { e = NENT; break; }
-            blk_move(b, ob1, len - o < ZB ? len - o : ZB);
+            if (!blk_move(e, b, ob1, len - o < ZB ? len - o : ZB)) { blk_free1(b); continue; }
             bnext[b] = bnext[ob1]; *lk = (uint16_t)b;
             blk_free1(ob1);
         }
@@ -1267,6 +1317,32 @@ uint32_t dc_zr_get(uint16_t h, uint8_t *dst) {
     uint32_t len = ent[h].len, b = ent[h].first;
     for (uint32_t o = 0; o < len; o += ZB, b = bnext[b]) zb_get(dst + o, b, 0, len - o < ZB ? len - o : ZB);
     return len;
+}
+const uint8_t *dc_zr_data(uint16_t h, uint8_t *tmp, int *bad) {
+    const uint8_t *p = dc_zr_ptr(h);
+    const uint32_t len = ent[h].len, m = 1u << (h & 31u);
+    *bad = 0;
+    if (!(evr[h >> 5] & m)) {                        /* never in VRAM since it was put or checked */
+        if (!p) dc_zr_get(h, tmp);
+        return p ? p : tmp;
+    }
+    for (int t = 0; ; t++) {
+        uint32_t a = 0, b = 0, vr = 0;
+        if (p) sum_run(&a, &b, p, len);
+        else for (uint32_t o = 0, k = ent[h].first; o < len; o += ZB, k = bnext[k]) {
+            const uint32_t n = len - o < ZB ? len - o : ZB;
+            vr |= zfv[k >> 5];
+            zb_get(tmp + o, k, 0, n);
+            sum_run(&a, &b, tmp + o, n);
+        }
+        if (sum_fin(a, b) == esum[h]) {
+            if (t) dc_perf_vf[DCV_ANRD]++;
+            if (!vr) evr[h >> 5] &= ~m;              /* all in RAM now */
+            break;
+        }
+        if (t) { dc_perf_vf[DCV_ANBAD]++; *bad = 1; break; }
+    }
+    return p ? p : tmp;
 }
 void dc_zr_free(uint16_t h) {
     blk_free(ent[h].first, ent[h].len);

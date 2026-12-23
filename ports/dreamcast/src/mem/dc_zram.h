@@ -34,6 +34,8 @@ extern uint16_t dc_lz_est;     /* why 2: projected compressed size, KiB */
 extern int (*dc_lz_yield)(void);
 extern int dc_lz_aborted;
 void dc_lz_decompress_n(const uint8_t *src, uint32_t n, uint8_t *dst, uint32_t bytes);
+/* a damaged block: reads only src[0, n), writes exactly `bytes`; right up to the damage, zero from where nothing can be decoded */
+void dc_lz_decompress_bad(const uint8_t *src, uint32_t n, uint8_t *dst, uint32_t bytes);
 
 /* block store: a compressed page is a chain of 2 KiB blocks in zframes (pool frames given with dc_zr_addframe).
  * Handles are 16-bit, never 0 or DC_ZR_ZERO. IRQs off / exception context (no locking). */
@@ -42,9 +44,14 @@ int dc_zr_fits(uint32_t len);                             /* the free blocks hol
 uint16_t dc_zr_put(const uint8_t *src, uint32_t len);     /* copy len bytes into blocks; 0 = no room (dc_zr_fits) */
 void dc_zr_addframe(uint32_t p1);                         /* frame p1 becomes a zframe of free blocks */
 uint32_t dc_zr_len(uint16_t h);
-uint32_t dc_zr_get(uint16_t h, uint8_t *dst);             /* gather the bytes into dst (contiguous); returns the length */
+/* h's bytes: in place when consecutive in RAM, else gathered into tmp (len bytes). What came out of VRAM is checked against
+ * the sum dc_zr_put took and read again when it differs (perf line field X: misread / damaged). *bad = 1: damaged, there is
+ * no good copy: the bytes as they are, for dc_lz_decompress_bad only (the fast decoders trust their input). */
+const uint8_t *dc_zr_data(uint16_t h, uint8_t *tmp, int *bad);
+uint32_t dc_zr_get(uint16_t h, uint8_t *dst);             /* the bytes into dst (contiguous), as they are; returns the length */
 const uint8_t *dc_zr_ptr(uint16_t h);                     /* h's bytes when its blocks are consecutive in one zframe (no gather), else NULL */
-void dc_zr_read(uint16_t h, uint32_t off, uint8_t *dst, uint32_t n);   /* bytes [off, off + n) of h's data (within its length) */
+void dc_zr_read(uint16_t h, uint32_t off, uint8_t *dst, uint32_t n);   /* bytes [off, off + n) of h's data (within its length), not
+                                                           * checked: the caller has a sum of the part (dc_vmem.c sp_decode) */
 void dc_zr_free(uint16_t h);
 uint32_t dc_zr_reap(void);                                /* P1 frame of a zframe with no block in use (taken out), 0 = none */
 uint32_t dc_zr_frames(void);              /* pool frames in use as zframes (main RAM; VRAM zframes: dc_zr_vblocks) */

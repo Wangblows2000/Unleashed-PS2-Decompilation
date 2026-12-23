@@ -433,7 +433,7 @@ static void chk_frame(void) {
 #define TA_DMA_MIN 4096u
 static dc_dma_ticket ta_pending;
 static void ta_sync(void) {
-    if (ta_pending) { uint64_t t = DC_STAT_NS(); dc_dma_wait(DC_DMA_PVR, ta_pending); ta_pending = 0; ta_cur.dmawait_ns += DC_STAT_NS() - t; }
+    if (ta_pending) { uint64_t t = DC_STAT_NS(); dc_dma_wait(DC_DMA_PVR, ta_pending); dc_dma_fifo(); ta_pending = 0; ta_cur.dmawait_ns += DC_STAT_NS() - t; }
 }
 static void send_bytes(const uint8_t *src, uint32_t bytes) {
     ta_cur.bytes += bytes; ta_cur.xfers++;
@@ -458,6 +458,7 @@ static void send_range(int l, uint32_t s, uint32_t e) {
     }
 }
 
+#include "ta_texchk.h"   /* are the textures in VRAM what was uploaded? (stats builds) */
 static uint64_t open_t0, open_t1;
 static uint32_t open_b0;
 static uint32_t tmo, last_rtt, lw, lh, ls;  /* hang report: the scene whose render is awaited */
@@ -565,6 +566,7 @@ void ta_release(int l) {
 void ta_frame_end(void) {
     zk_n = 0;                               /* (depth is kept within a frame only) */
     chk_frame();
+    tk_frame();
     pool_reset();
     ta_last = ta_cur;
     memset(&ta_cur, 0, sizeof ta_cur);
