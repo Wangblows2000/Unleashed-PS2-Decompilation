@@ -106,6 +106,7 @@ static uint32_t dc_vm_pin_cool(unsigned cool, unsigned skip) {
     return 0;
 }
 static unsigned npin(void) { unsigned n = 0; for (uint32_t k = 0; k < NFR; k++) n += fpinned[k]; return n; }
+static uint32_t n_vu;                                     /* trades that gave up a page of VU1 microcode */
 static int dc_vm_pin(uint32_t va, uint32_t size, int on) {
     uint32_t pg = (va - cold_lo) / DC_VM_FRAME;
     (void)size;
@@ -219,6 +220,7 @@ static void corrupt(void) {                               /* a VRAM word of a fi
     uint32_t s = rnd(L2_MAX);
     if (l2s[s] && l2_page[s] != 0xFFFF && !l2_busy[s]) { vtag[blk(l2s[s])] = 0xC0220000u; n_corrupt++; }
 }
+static unsigned npin_vu(void) { unsigned n = 0; for (uint32_t k = 0; k < NFR; k++) n += fpinned[k] && fpg[k] - vu_pg < vu_n; return n; }
 static uint32_t ph_v[PH_MAX], ph_k, stage_n, unl_n;
 static void rep_op(void) {                                /* play_watch */
     if (in_rep) return;
@@ -229,6 +231,8 @@ static void rep_op(void) {                                /* play_watch */
         for (uint32_t back = held_pg & ~keep, p = 0; back; p++, back >>= 1) if (back & 1u) dc_vm_pin(cold_lo + p * DC_VM_FRAME, 1, 0);
         held_pg = keep; lend_pg = keep;
         if (rnd(4) == 0) {                                /* a stage: pin a list of head pages, then lend their slots */
+            vu_pg = NPG - 2; vu_n = 2;                    /* VU1 microcode: pinned first, no head slot */
+            for (uint32_t p = 0; p < vu_n; p++) if (page_in(vu_pg + p)) dc_vm_pin(cold_lo + (vu_pg + p) * DC_VM_FRAME, 1, 1);
             playing = 1; unl_n += ph_unlent; ph_unlent = 0; ph_k = 0;
             for (uint32_t t = 0, p = rnd(L2_HEAD); t < L2_HEAD; t++, p = (p + 1) % L2_HEAD) {
                 if (held_pg >> p & 1u) { held_pg &= ~(1u << p); lend_pg |= 1u << p; continue; }
@@ -243,7 +247,7 @@ static void rep_op(void) {                                /* play_watch */
         for (uint32_t k = 0; k < NFR; k++) pinned |= fpg[k] == pg && fpinned[k];
         if (!pinned && ph_k < PH_MAX && page_in(pg)) {
             if (dc_vm_pin(va, 1, 1)) ph_v[ph_k++] = va;
-            else if (ph_trade(va, 4 + rnd(60))) { ph_v[ph_k++] = va; n_trade++; }
+            else { unsigned v0 = npin_vu(); if (ph_trade(va, 4 + rnd(60))) { ph_v[ph_k++] = va; n_trade++; n_vu += npin_vu() < v0; } }
         }
     } else {                                              /* play end */
         if (l2_lent) l2_reclaim(1);
@@ -251,6 +255,7 @@ static void rep_op(void) {                                /* play_watch */
         for (uint32_t p = 0; p < L2_HEAD; p++) if (!(keep >> p & 1u)) dc_vm_pin(cold_lo + p * DC_VM_FRAME, 1, 0);
         held_pg = keep;
         for (uint32_t k = 0; k < ph_k; k++) dc_vm_pin(ph_v[k], 1, 0);
+        for (uint32_t p = 0; p < vu_n; p++) dc_vm_pin(cold_lo + (vu_pg + p) * DC_VM_FRAME, 1, 0);
         ph_k = 0; lend_pg = keep; playing = 0; stage_n++;
     }
     in_rep = 0;
@@ -447,7 +452,7 @@ int main(int argc, char **argv) {
     uint32_t n = argc > 1 ? (uint32_t)atoi(argv[1]) : 300;
     for (uint32_t s = 1; s <= n && !fails; s++) run(s);
     if (!fails) policy();
-    printf("l2file_host: %u steps, %u stages, %u trades, %u head pages home, slots taken back %u, corrupt %u (caught %u), l2 hits %u, filed %u, refused %u (over spare copies %u), released %u, yielded %u, moved %u, read ahead %u of %u (%u not kept): %s\n",
-           n_step, stage_n, n_trade, n_home, unl_n, n_corrupt, l2_bad_r, l2_hits, l2_victims, l2_refused, l2_dupt, l2_released, n_yield, l2_moved, n_next, n_read, n_lost, fails ? "FAILED" : "all pass");
+    printf("l2file_host: %u steps, %u stages, %u trades (%u of microcode pages), %u head pages home, slots taken back %u, corrupt %u (caught %u), l2 hits %u, filed %u, refused %u (over spare copies %u), released %u, yielded %u, moved %u, read ahead %u of %u (%u not kept): %s\n",
+           n_step, stage_n, n_trade, n_vu, n_home, unl_n, n_corrupt, l2_bad_r, l2_hits, l2_victims, l2_refused, l2_dupt, l2_released, n_yield, l2_moved, n_next, n_read, n_lost, fails || !n_vu ? "FAILED" : "all pass");
     return fails != 0;
 }

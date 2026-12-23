@@ -9,9 +9,11 @@ enum { DC_STRIP_NC = 1,                 /* 6acba9e3: no near-plane clip */
        DC_STRIP_CLIP = 2,               /* c7a466da: clipped at VF16.w */
        DC_STRIP_SKIN2 = 3, DC_STRIP_SKIN1 = 4,     /* 51e3322a / 3c86d23c: skinned, lit (dc_skin_run) */
        DC_STRIP_LIT = 8,                /* + NC: db955cfa fa46111f, + CLIP: 41493c4e 5914e443: lit, DC_NM1_LIT records */
-       DC_STRIP_ENV = 16,               /* + CLIP + LIT: 7b747471 61ab6261: environment-mapped, uv from the normal */
+       DC_STRIP_ENV = 16,               /* + LIT, + CLIP: 7b747471 61ab6261, + NC: 3948d9ad 45920168: environment-mapped, uv from the normal */
        DC_STRIP_ITOF = 32,              /* the second program of each pair: for packets with DC_SD_N16 */
        /* + SKIN2: 404d6534, + SKIN1: 4428160b: those packets, then the same vertices as a second layer with the environment map's uv */
+       DC_STRIP_SIL = 128,              /* the silhouettes 755c86fc 4b85353b, + SKIN2: 8a6fabee, + SKIN1: ea11290f: no strip code; their packets
+                                         * are skipped while the draw state is off-target (dc_vu1n_sil_off) */
        DC_STRIP_LAYER2 = 64 };          /* (dc_strip.c only: that layer) */
 struct dc_nnmesh_pk; struct dc_nm1_sk; struct dc_nm1;
 /* up to nt batches of the packet h from entry t, the streams at *pp (advanced).  top: TOP of the first batch and of the second.  Returns the
@@ -22,7 +24,7 @@ uint32_t dc_strip_run(dc_vu1_t *v, uint32_t fam, const struct dc_nm1 *h, const s
 uint32_t dc_skin_run(dc_vu1_t *v, uint32_t fam, const uint32_t *ns, uint32_t nb, uint32_t bones, const struct dc_nm1_sk *rec, const uint32_t top[2]);
 typedef struct { uint32_t skruns, skbatches, skverts; } dc_skin_stats_t;
 extern dc_skin_stats_t dc_skin_stats;
-typedef struct { uint32_t runs, batches, verts, entries, out, small, behind, near, r_state, r_rows, r_cull, r_env, r_near, r_far, r_done, room, r_room, lruns, lbatches, lverts; }   /* l*: the lit programs' part */ dc_strip_stats_t;
+typedef struct { uint32_t runs, batches, verts, entries, out, small, behind, near, r_state, r_rows, r_cull, r_env, r_near, r_far, r_done, room, r_room, half, lruns, lbatches, lverts; }   /* half: first layers without a second; l*: the lit programs' part */ dc_strip_stats_t;
 extern dc_strip_stats_t dc_strip_stats;
 void dc_strip_report(void) __attribute__((weak));
 #endif

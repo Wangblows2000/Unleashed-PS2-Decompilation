@@ -61,7 +61,7 @@ typedef struct dc_vu1_ta {
     float zsub, zmul, zadd;          /* mode 0 depth */
     uint32_t fogmask, rgbor;
     const uint8_t *alut, *c8;
-    uint32_t mode;                   /* 0 UV / untextured, 1 STQ, 2 STQ with depth-fit samples */
+    uint32_t mode;                   /* 0 UV, 1 STQ or untextured (flat), 2 STQ with depth-fit samples */
     /* kernel -> gs_pvr_vu_begin: Q extremes of the packet (first vertex with the smallest / largest Q > 0, its
      * zf), npos = vertices with Q > 0; ndraw = drawn vertices (index >= 2, ADC clear) */
     float qlo, zlo, qhi, zhi;
@@ -79,6 +79,7 @@ typedef struct dc_vu1_ta {
     uint32_t pfx[2][8] __attribute__((aligned(32)));   /* pre == 2: the unsent prefix (entry words) */
     uint32_t nvtx;                   /* kernel: GS vertices of a fan batch's packets (offset 192; gs_pvr.c keeps its own sum) */
     uint32_t *less, vs;              /* gs_pvr_vu_begin / open -> kernel: the list's ta_less (pvr_ta.h), parameter bytes the TA stores per vertex */
+    uint32_t flat;                   /* gs_pvr_vu_begin / open -> kernel: untextured (u v unused; mode 1: depth Q as STQ, 0 before the first depth fit: from Z) */
 } dc_vu1_ta_t;
 
 /* gs_pvr.c */
@@ -101,7 +102,7 @@ void gs_pvr_vu_end(dc_vu1_ta_t *k, const uint32_t *gif, uint32_t n);   /* gif: f
 int gs_pvr_vu_next(const uint32_t *tag, dc_vu1_ta_t *k);
 /* Fused strip packets (DC_VU1_TA_FUSE; dc_vu1_native2.c nc_fuse): a kernel that writes a joined strip packet's TA
  * entries in its own vertex loop, before the packet's scan (npos .. amin) exists.  Only the common join: the open
- * strip batch (begin / next returned 1 for k), the same tag words, a clean on-target STQ state (mode 1 / 2) whose list
+ * strip batch (begin / next returned 1 for k), the same tag words, a clean on-target state, STQ (mode 1 / 2) or untextured, whose list
  * header is in the segment, and the packet's n entries fitting the list's current pool chunk.
  *   gs_pvr_vu_fuse(tag, k)      NULL = not this way (nothing changed but the batch's entries so far being committed,
  *                               as next does first: the kernel takes the usual path, whose next / begin decide);
@@ -173,6 +174,7 @@ void gs_pvr_vu_end_iv(dc_vu1_ta_t *k, const uint32_t *rec);
  *                              state is built; _CCW / _CW: small ones and those of that winding).  Back to SMALL, the batch ended,
  *                              before anything else draws */
 int gs_pvr_vu_state(const uint32_t *tag);
+int gs_pvr_vu_depth(void);           /* 1 = these packets are depth-tested and write the depth: the batches' order does not show (but behind translucent texels) */
 int gs_pvr_vu_open(const uint32_t *tag, dc_vu1_ta_t *k, int st);
 void gs_pvr_vu_cancel(void);
 int gs_pvr_vu_low(uint32_t n);

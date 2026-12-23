@@ -31,11 +31,12 @@ void dc_gif_stream(const uint64_t *p, uint32_t qwc) {
         const uint32_t tag[4] = { 0x8000u | (n < 3 ? 3 : n), w[1], w[2], w[3] }; w += 4;
         memset(&k, 0, sizeof k);
         if (!(st = gs_pvr_vu_state(tag)) || !gs_pvr_vu_open(tag, &k, st)) { printf("STRIPCMP: GIF packet lost\n"); w += 12 * n; continue; }
-        const uint32_t *const w0 = w;
+        const uint32_t *const w0 = w; int o1 = 1;    /* (the stub's depth fit is not the corpora's: only a packet with every Q = 1 is orthographic) */
+        for (uint32_t i = 0; i < n; i++) o1 &= ((const float *)w)[12 * i + 2] == 1.0f;
         for (uint32_t i = 0; i < n; i++, w += 12) {
             const float q = ((const float *)w)[2]; union { float f; uint32_t u; } c; uint32_t *const r = rec[i < 2 ? i : 2];
             r[0] = 0xE0000000u;
-            c.f = ((float)(w[8] & 0xFFFF) - k.ofx) * k.kx; r[1] = c.u; c.f = ((float)(w[9] & 0xFFFF) - k.ofy) * k.ky; r[2] = c.u; c.f = q; r[3] = c.u;
+            c.f = ((float)(w[8] & 0xFFFF) - k.ofx) * k.kx; r[1] = c.u; c.f = ((float)(w[9] & 0xFFFF) - k.ofy) * k.ky; r[2] = c.u; c.f = q; if (o1) { const float z = ((float)(int32_t)((w[10] >> 4 & 0xFFFFFF) >> 1) * 2.0f - k.zsub) * k.zmul; if (!(z > 0.99f && z < 1.01f)) c.f = z; } r[3] = c.u;
             c.f = ((const float *)w)[0] / q; r[4] = c.u; c.f = ((const float *)w)[1] / q; r[5] = c.u;
             r[6] = (uint32_t)k.c8[w[7] & 255] << 24 | (uint32_t)k.c8[w[4] & 255] << 16 | (uint32_t)k.c8[w[5] & 255] << 8 | k.c8[w[6] & 255];
             r[7] = (255 - (w[11] >> 4 & 255)) << 24 & k.fogmask;
@@ -118,7 +119,7 @@ static uint32_t layers(uint32_t *const p, const uint32_t n, uint32_t *const n1) 
     return un;
 }
 static void compare(vmc_t *v) {
-    vmc_t o; uint32_t same = 0, eol = 0, nc = 0, nm = 0, dc = 0; float mx = 0, mq = 0, mu = 0; uint32_t px = 0, bad = 0, cd[NAT] = { 0 }, ramp = 0, far = 0, nt = 0;
+    vmc_t o; uint32_t same = 0, eol = 0, nc = 0, nm = 0, dc = 0; float mx = 0, mq = 0, mu = 0; uint32_t fail = 0, n2 = 0, d2 = 0, u2 = 0, g2 = 0, a2 = 0, px = 0, bad = 0, cd[NAT] = { 0 }, ramp = 0, far = 0, nt = 0;
     uint32_t zs[3] = { 0, 0, 0 }; int32_t zu = 0, zd = 0;   /* depth words: equal, farther, nearer than the kernels'; the most, in float steps */
     if (vmc_open(&o, sd_corpus2, (uint32_t)(sd_corpus2_end - sd_corpus2)) || o.h->nmesh != v->h->nmesh) { printf("STRIPCMP: corpora differ\n"); return; }
     for (uint32_t i = 0; i < v->h->nmesh; i++) {
@@ -126,16 +127,18 @@ static void compare(vmc_t *v) {
         ta_stub_reset(); vmc_kick(&o, i, VMC_PATH_VIF); dc_vu1_ta_close(); p = ta_stub_pool(&a); memcpy(other, p, 32 * a);
         ta_stub_cull = 0; ta_stub_reset(); vmc_kick(v, i, VMC_PATH_VIF); dc_vu1_ta_close(); p = ta_stub_pool(&b);
         if (v->m[i].chunk == 0x404d6534u || v->m[i].chunk == 0x4428160bu) {
-            uint32_t na, nb, d = 0, n = 0, eu = 0, eg = 0;
-            const uint32_t x = layers(other, a, &na), y = layers((uint32_t *)p, b, &nb);
-            draw(other + 8 * na, a - na, 0, 0); draw(p + 8 * nb, b - nb, 1, ta_stub_cull);   /* the second layers alone: u + 2 v and green */
+            uint32_t na, nb, d = 0, n = 0, eu = 0, eg = 0, ea = 0;
+            uint32_t x, y;
+            x = layers(other, a, &na); y = layers((uint32_t *)p, b, &nb);
+            draw(other + 8 * na, a - na, 0, 0); draw(p + 8 * nb, b - nb, 1, ta_stub_cull);   /* the second layers alone: u + 2 v, green and alpha */
             for (uint32_t j = 0; j < RW * RH; j++) {
                 const float g = zb[0][j], h = zb[1][j], m = g > h ? g : h; n += m > 0;
                 if (__builtin_fabsf(g - h) > m * (1.0f / 64.0f)) d++;
-                else if (m > 0) { const float *e = at[0][j], *f = at[1][j]; eu += __builtin_fabsf(e[PU] + 2.0f * e[PV] - f[PU] - 2.0f * f[PV]) > 0.004f; eg += __builtin_fabsf(e[PG] - f[PG]) > 2.0f; }
+                else if (m > 0) { const float *e = at[0][j], *f = at[1][j]; eu += __builtin_fabsf(e[PU] + 2.0f * e[PV] - f[PU] - 2.0f * f[PV]) > 0.004f; eg += __builtin_fabsf(e[PG] - f[PG]) > 2.0f; ea += __builtin_fabsf(e[PA] - f[PA]) > 2.0f; }
             }
-            printf("STRIPCMP: mesh %lu: strips with one layer: kernels %lu, entries %lu; second layer: pixels %lu, differing %lu, another u %lu, green %lu\n",
-                   (unsigned long)i, (unsigned long)x, (unsigned long)y, (unsigned long)n, (unsigned long)d, (unsigned long)eu, (unsigned long)eg);
+            fail |= x != y; n2 += n; d2 += d; u2 += eu; g2 += eg; a2 += ea;
+            printf("STRIPCMP: mesh %lu: strips with one layer: kernels %lu, entries %lu; second layer: pixels %lu, differing %lu, another u %lu, green %lu, alpha %lu\n",
+                   (unsigned long)i, (unsigned long)x, (unsigned long)y, (unsigned long)n, (unsigned long)d, (unsigned long)eu, (unsigned long)eg, (unsigned long)ea);
         }
         nm += b;
         for (uint32_t j = 0; j < b; j++) { const float *e = (const float *)p + 8 * j; far += !(__builtin_fabsf(e[1]) < 2400.0f && __builtin_fabsf(e[2]) < 2560.0f); }
@@ -164,6 +167,11 @@ static void compare(vmc_t *v) {
     printf("STRIPCMP: 1/w: %lu equal, %lu farther (%ld steps at most), %lu nearer (%ld)\n", (unsigned long)zs[0], (unsigned long)zs[1], (long)-zd, (unsigned long)zs[2], (long)zu);
     printf("STRIPCMP: pixels drawn %lu, differing %lu; same depth: another alpha %lu (alpha between the ends: %lu), u %lu, v %lu, red %lu, green %lu, blue %lu, fog %lu (not compared, two surfaces there: %lu); vertices beyond the GS range %lu\n",
            (unsigned long)px, (unsigned long)bad, (unsigned long)cd[PA], (unsigned long)ramp, (unsigned long)cd[PU], (unsigned long)cd[PV], (unsigned long)cd[PR], (unsigned long)cd[PG], (unsigned long)cd[PB], (unsigned long)cd[PF], (unsigned long)nt, (unsigned long)far);
+    /* the limits: twice what the corpora of docs/VU1.md show (edges of a pixel, colours of steep ones); tests/vu1/stripbreak.sh's copies are 5 times over or more */
+    for (int k = 0; k < NAT; k++) fail |= cd[k] > px / 250;
+    fail |= (px == 0) | (bad > px / 250) | (d2 > n2 / 250) | (u2 > n2 / 16) | (g2 > n2 / 250) | (a2 > n2 / 250);
+    printf("STRIPCMP: second layers: pixels %lu, differing %lu, another u %lu, green %lu, alpha %lu\n", (unsigned long)n2, (unsigned long)d2, (unsigned long)u2, (unsigned long)g2, (unsigned long)a2);
+    printf("STRIPCMP: %s\n", fail ? "FAIL" : "PASS");
     dc_strip_report();
 }
 #endif

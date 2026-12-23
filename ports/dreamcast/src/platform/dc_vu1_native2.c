@@ -795,6 +795,8 @@ AI int em_batch(dc_vu1_t *v, const uint32_t pc, const int itofn, const int k3c) 
     v->tpc = 120;
     return -1;
 }
+/* 45920168 / 3948d9ad (environment map, no near-plane clip): the init of the four above; the batches are dc_strip.c's or the program's */
+int dc_vu1n_emnc(dc_vu1_t *v, uint32_t pc) { return pc ? 0 : nc_init(v); }
 int dc_vu1n_61ab6261(dc_vu1_t *v, uint32_t pc) { nk_get(v, NC_EM); return nk.k3 ? em_batch(v, pc, 1, 1) : em_batch(v, pc, 1, 0); }   /* (nk_get: em_batch's) */
 int dc_vu1n_7b747471(dc_vu1_t *v, uint32_t pc) { nk_get(v, NC_EM); return nk.k3 ? em_batch(v, pc, 0, 1) : em_batch(v, pc, 0, 0); }
 #endif
