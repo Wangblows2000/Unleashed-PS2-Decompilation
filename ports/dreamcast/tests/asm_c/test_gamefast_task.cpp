@@ -118,8 +118,12 @@ static u32 s_bualloc(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32,
 static u32 s_bufree(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
 static u32 s_butask(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
 extern "C" u32 func_001F3360(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
+extern "C" u32 func_001F7B00(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
+static u32 s_yes(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32) { return 1; }   /* 0x000D51A0 */
 static void *resolve(u32 addr) {   /* vtable words: 0x00100000 | slot */
     switch (addr) {
+    case 0x001F7B00: return (void *)func_001F7B00;   /* test_task, test_sw: translated */
+    case 0x000D51A0: return (void *)s_yes;
     case 0x00100008: return (void *)s_0x08; case 0x00100010: return (void *)s_0x10;
     case 0x00100014: return (void *)s_0x14; case 0x0010001C: return (void *)s_0x1C;
     case 0x00100064: return (void *)s_0x64;   /* test_sw: switch-state change virtual */
@@ -152,7 +156,10 @@ static void *resolve(u32 addr) {   /* vtable words: 0x00100000 | slot */
 typedef struct { volatile u32 key; void *volatile fn; } dc_ic_t;
 extern "C" { dc_ic_t dc_rmemo[1024]; }   /* resolve memo (empty: every probe misses into the recording mips_resolve) */
 extern "C" {
-void *mips_resolve(u32 addr) { T(0x5E50 << 16); T(addr); return resolve(addr); }
+void *mips_resolve(u32 addr) {   /* the native walk answers these two itself */
+    if (addr != 0x001F7B00u && addr != 0x000D51A0u) { T(0x5E50 << 16); T(addr); }
+    return resolve(addr);
+}
 void *mips_resolve_w(u32 addr, u32 h1, u32 h2, u32 h3) { T(0x5E57 << 16); T(addr); T(h1); T(h2); T(h3); return resolve(addr); }
 void *dc_ic_miss(dc_ic_t *, u32 addr) { return mips_resolve(addr); }
 void *dc_ic_miss_w(dc_ic_t *, u32 addr, u32 h1, u32 h2, u32 h3) { return mips_resolve_w(addr, h1, h2, h3); }
@@ -161,8 +168,8 @@ u32 func_00539F80(u32 a0, u32 a1, u32 a2) { T(0x539F << 16); T(a0); T(a2); (void
 u32 func_000E4CE0(void) { return 0; }
 }
 static u32 node_new(u32 parent, u32 kind) {
-    u32 n = heap_top; heap_top += 0x40;
-    memset((void *)(uintptr_t)n, 0, 0x40);
+    u32 n = heap_top; heap_top += 0xC0;
+    memset((void *)(uintptr_t)n, 0, 0xC0);
     M32(n + 0x1C) = VTB + (kind & 7) * 0x40;
     M16(n + 4) = 0; M32(n + 0x24) = parent;
     if (parent) {   /* append at the tail of the child list */
@@ -172,6 +179,7 @@ static u32 node_new(u32 parent, u32 kind) {
     }
     return n;
 }
+#define SWIN (VTB + 0x300u)   /* 16 input bytes */
 static void build(u32 parent, int depth, u32 r) {
     int nk = (int)(hsh(r, 77) % (depth ? 5 : 7));
     for (int i = 0; i < nk; i++) {
@@ -181,6 +189,12 @@ static void build(u32 parent, int depth, u32 r) {
         M16(n + 4) = fl[h % (sizeof fl / sizeof fl[0])];
         if ((h >> 4 & 7) == 0) M16(n + 4) |= 0x8000;
         M16(n + 0x1A) = (h >> 8 & 3) == 0 ? (uint16_t)(1u << (h >> 10 & 3)) : 0;
+        /* switch state of func_001F7B00 (kinds 0-2): enable, current, previous byte, two input bytes */
+        static const int8_t sv[4] = { 0, 1, 2, -1 };
+        const u32 g = hsh(h, 5);
+        *(volatile int8_t *)(uintptr_t)(n + 0xB4) = (g & 3) ? 1 : 0; *(volatile int8_t *)(uintptr_t)(n + 0xB5) = g >> 2 & 7 ? g >> 5 & 1 : sv[g >> 5 & 3];
+        *(volatile int8_t *)(uintptr_t)(n + 0xB6) = sv[g >> 7 & 3];
+        M32(n + 0xAC) = SWIN + (g >> 9 & 15); M32(n + 0xB0) = SWIN + (g >> 13 & 15);
         if (depth < 4) build(n, depth + 1, h);
     }
 }
@@ -203,7 +217,11 @@ int test_task(void) {
     for (u32 seed = 1; seed <= 4000; seed++) {
         memset((void *)(uintptr_t)GLO, 0, GSZ); memset((void *)(uintptr_t)HEAP, 0, 0x100000);
         for (u32 k = 0; k < 8; k++) for (u32 s = 8; s <= 0x1C; s += 4) M32(VTB + k * 0x40 + s) = 0x00100000u | s;
+        for (u32 k = 0; k < 3; k++) M32(VTB + k * 0x40 + 0x64) = 0x00100064u;
+        for (u32 k = 0; k < 3; k++) M32(VTB + k * 0x40 + 0x1C) = 0x001F7B00u;
+        M32(VTB + 3 * 0x40 + 0x1C) = 0x000D51A0u;
         seedv = seed * 0x9E3779B97F4A7C15ull;
+        for (u32 k = 0; k < 16; k += 4) M32(SWIN + k) = 0x01020001u >> (hsh(seed, 40 + k) & 24);
         heap_top = HEAP;
         M32(TASK_MAIN) = seed % 50 == 0 ? 0 : MAINT;   /* 1 run in 50: first-call lazy main-task path */
         M32(TASK_DEPTH) = seed & 3;

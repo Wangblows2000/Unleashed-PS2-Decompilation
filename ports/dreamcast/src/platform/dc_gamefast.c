@@ -110,6 +110,24 @@ static inline __attribute__((always_inline)) gf_fn gf_rm(uint32_t a) {
     if (k1 == a && k2 == a && a != 0) return (gf_fn)f;
     return (gf_fn)mips_resolve(a);
 }
+/* "may update" answered in place for the two functions nearly every task has there (~500 calls an update, 16 arguments
+ * each): func_000D51A0 = 1, and func_001F7B00 (below) while the task's switch state stays as it is (enable byte +0xB4
+ * clear: 1; else previous = current = (an input byte is 1)). 0: not answered, nothing written. */
+static inline __attribute__((always_inline)) int gf_may_update(uint32_t s1, uint32_t jt, uint32_t *v0) {
+#define SW8(a) (*(volatile int8_t *)(uintptr_t)(a))
+    if (jt == 0x001F7B00u) {
+        if (SW8(s1 + 0xB4)) {
+            const int8_t cur = SW8(s1 + 0xB5);
+            const int8_t in = *(volatile uint8_t *)(uintptr_t)GF_W32(s1 + 0xAC) == 1 || *(volatile uint8_t *)(uintptr_t)GF_W32(s1 + 0xB0) == 1;
+            if (in != cur) return 0;
+            SW8(s1 + 0xB6) = cur;
+            *v0 = cur != 0;
+        } else *v0 = 1;
+        return 1;
+    }
+    if (jt == 0x000D51A0u) { *v0 = 1; return 1; }
+    return 0;
+}
 uint32_t __wrap_func_000E48A0(GF_ARGS) {
     if (!GF_W32(TASK_MAIN)) return __real_func_000E48A0(a0, a1, GF_REST);
     uint32_t frame[2] = { 0, 0 }, v0 = 0;
@@ -151,7 +169,7 @@ uint32_t __wrap_func_000E48A0(GF_ARGS) {
         }
         if (!s0 || !(GF_W16(s1 + 0x1A) & s0)) {
             uint32_t jt = GF_VT(s1, 0x1C);
-            dc_mips_argsp = ap; v0 = gf_rm(jt)(s1, a1, GF_REST);
+            if (!gf_may_update(s1, jt, &v0)) { dc_mips_argsp = ap; v0 = gf_rm(jt)(s1, a1, GF_REST); }
             if (v0) { jt = GF_VT(s1, 0x14); dc_mips_argsp = ap; v0 = gf_rm(jt)(s1, a1, GF_REST); }
         }
         /* recursion into a childless task (main task set): its walk only bumps and restores the depth word, no call,
