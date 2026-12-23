@@ -2004,8 +2004,8 @@ Two mesh families go from the disc's records to TA vertex entries in one step: n
 - Layers over the same triangles pass the PVR's depth test (GEQUAL) only on equal depth. The kernels round after every product and cut x y to
   1/16 px, the loop here does neither (FTRV): 1 / w is up to 7 float steps off, mostly to one side (28 % of Dragon Road's vertices nearer, 0.3 %
   farther). So no property that differs between layers should choose the path: the punch-through alpha table (`ptab`) and colours above 0x80 are
-  done here too. A precaution from the numbers; the fault was not seen in the game. Pool room must not choose either: a run that finds too few
-  free entries closes the batch, makes room as list_ready does (`gs_pvr_vu_room`) and goes on here; "strips:" prints it as "room made", and as "no
+  done here too. A precaution from the numbers; the fault was not seen in the game. Pool room must not choose either: a run whose batch
+  takes no more (too few free entries, the chunk just full, another tag's batch open) closes it, makes room as list_ready does (`gs_pvr_vu_room`) and goes on here; "strips:" prints it as "room made", and as "no
   room" what still went to the kernels (expected 0).  Left: flags 5 6 9 or MODE / MASK over one of these meshes; a batch `gs_pvr_vu_fuse_done`
   refuses ("depth fit / alpha"); a skinned batch that touches the near plane or the GS range ("near").
 - Differences to the kernels, whole corpora (tests/vu1/stripbench.sh with SBCMP): x y <= 0.03 px, 1 / w 2e-6, uv 0 (skinned 1/4096), colours 0 (skinned 1 of

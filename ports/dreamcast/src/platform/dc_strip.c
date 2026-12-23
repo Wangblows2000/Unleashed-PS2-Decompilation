@@ -362,7 +362,7 @@ NI float zf(const float q) {
     const float A = Z[j] / W[j];
     return (float)(((int32_t)(A + (Z[3] - A * W[3]) * q) & 0xFFFFFF) >> 1) * 2.0f;
 }
-static int again;                       /* a run ended for want of room: asked again for its other batches */
+static int again;                       /* a run ended because its batch takes no more (after at least one packet): asked again for the others */
 AI uint32_t strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nnmesh_pk_t *t, const uint32_t nt, const float *grid, const uint32_t **const pp, const uint32_t top[2]) {
     /* the packet's GIF tags (dc_vu1.c nm_ht); the opening one's NLOOP asks for ROOM entries */
     enum { ROOM = NEAR_MAX + 3 * DC_NM1_VMAX };
@@ -373,10 +373,8 @@ AI uint32_t strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nnmesh_pk_t *t, 
     if (((S.gen ^ dc_vu1_kgen) | (S.fam ^ fam)) != 0 && !rows(v, fam, pc)) { ST(dc_strip_stats.r_rows++); return 0; }
     const uint32_t cull = S.cull != PVR_CULLING_SMALL;            /* its own TA batch, under a header with the culling */
     if (cull & (uint32_t)(dc_vu1_ta_sopen != 0)) dc_vu1_ta_close();
-    if (dc_vu1_ta_sopen && dc_vu1n_run_room(rt) < ROOM) {         /* no room: made below, never the kernels (layers share a path) */
-        if (!gs_pvr_vu_low(ROOM)) { ST(dc_strip_stats.r_state++); return 0; }
-        dc_vu1_ta_close();
-    }
+    if (dc_vu1_ta_sopen && dc_vu1n_run_room(rt) < ROOM) dc_vu1_ta_close();   /* no room, the chunk just full, another tag's batch: a new one
+                                                                   * below, never the kernels (layers share a path) */
     if (!dc_vu1_ta_sopen) {
         if (!(st = gs_pvr_vu_state(rt))) { ST(dc_strip_stats.r_state++); return 0; }
         if (gs_pvr_vu_room(ROOM)) ST(dc_strip_stats.room++);
@@ -477,7 +475,7 @@ AI uint32_t strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nnmesh_pk_t *t, 
         }
         if (__builtin_expect(near | (uint32_t)st, 0)) {           /* the lists' room again, the batch's first packet */
             k->d = d; dc_vu1_ta_sopen = 1; st = 0;
-            if (dc_vu1n_run_room(rt) < ROOM) { t++; again = gs_pvr_vu_low(ROOM); break; }
+            if (dc_vu1n_run_room(rt) < ROOM) { t++; again = 1; break; }
             d = k->d; dend = k->dend;
         }
     }
@@ -561,10 +559,8 @@ AI uint32_t skin_run(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const 
     if (((S.gen ^ dc_vu1_kgen) | (S.fam ^ fam)) != 0 && !rows(v, fam, pc)) { ST(dc_strip_stats.r_rows++); return 0; }
     const uint32_t cull = S.cull != PVR_CULLING_SMALL;
     if (cull & (uint32_t)(dc_vu1_ta_sopen != 0)) dc_vu1_ta_close();
-    if (dc_vu1_ta_sopen && dc_vu1n_run_room(rt) < ROOM) {         /* no room: made below, never the kernels (layers share a path) */
-        if (!gs_pvr_vu_low(ROOM)) { ST(dc_strip_stats.r_state++); return 0; }
-        dc_vu1_ta_close();
-    }
+    if (dc_vu1_ta_sopen && dc_vu1n_run_room(rt) < ROOM) dc_vu1_ta_close();   /* no room, the chunk just full, another tag's batch: a new one
+                                                                   * below, never the kernels (layers share a path) */
     if (!dc_vu1_ta_sopen) {
         if (!(st = gs_pvr_vu_state(rt))) { ST(dc_strip_stats.r_state++); return 0; }
         if (gs_pvr_vu_room(ROOM)) ST(dc_strip_stats.room++);
@@ -627,7 +623,7 @@ AI uint32_t skin_run(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const 
         } else d += 8 * n;
         if (__builtin_expect(cross | (uint32_t)st, 0)) {
             k->d = d; dc_vu1_ta_sopen = 1; st = 0;
-            if (dc_vu1n_run_room(rt) < ROOM) { i++; again = gs_pvr_vu_low(ROOM); break; }
+            if (dc_vu1n_run_room(rt) < ROOM) { i++; again = 1; break; }
             d = k->d; dend = k->dend;
         }
     }
