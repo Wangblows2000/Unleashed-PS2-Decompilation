@@ -368,6 +368,12 @@ loaded (0.2 %). The cost was the bookkeeping of the swap: per upload a search an
 and an index each, then the draw's look-up. Now a swap is one step in the index per packet; views stay on their upload (docs/PVR.md
 "Upload sets"). Upload functions at night, by self time: 7.0 -> 3.9 ms (gs_pvr_upl_run 2.2 -> 1.3, view_get 0.95 -> 0.57, views / chains / index 2.1 -> 0.8,
 run_diff 0.63 -> 0.46). Rest: gs_pvr_upl_run and the packet comparison read the packet itself (8 cache lines).
-Dragon Road 6.2 -> 3.9 ms. Its mean gains less than its median: in about 35 updates (4740-4781) the new run did more ANON paging (page compression and
-restores, part restores 82 -> 160 over the run) and 13-20 ms more in single updates. One run per side: chance or not is not settled.
+Dragon Road 6.2 -> 3.9 ms. That run's mean gained less than its median: more ANON paging (part restores 82 -> 160), 13-20 ms more in single updates.
+Repeated on the merged tree (base b7568b879, hw-playcode + hw-c16; 295 pairs): f8b024185 -3.65 median, -3.59 mean (part restores 305 -> 781); 4f2b6e459 88.3 -> 83.1,
+median -4.04 +- 0.32, mean -5.16 +- 1.27 (305 -> 262). Upload functions 7.2 -> 4.1 ms. The slow updates 4740-4781 did not come back in either.
+Part restores scatter by themselves: base 82-305 over six runs (two builds, start shifted by some fields), 4f2b6e459 208-262 over four; the 781 is not explained.
+Between the two commits: a packet was compared with the last sleeping set of its source only, and learned again where another one fitted. On the host the sets
+moved and packets learned are the base's again; in the game the count did not change (999 / 1,019 learned in Dragon Road), so it is not what moved the paging.
+Open, base too: nearly every dc_vm_peek miss is "no room" with 24-54 of the 576 snapshot lines in use: a page whose wanted lines do not fit in one piece is
+paged in at its next read after every eviction (100-190 times a run).
 Memory: .bss -5.6 KB. Not run on a console.
