@@ -893,6 +893,9 @@ stages; Cool Edge day 17, the others 0-5. Two causes:
 - l2_due in play: file pages this play has asked for, code used in this play, the next tier, the other file pages of the load, then head /
   microcode / rare pages run since the load, the warm tier. File pages filed in a load filled 30 of 32 slots of Cool Edge and were asked for 0-3
   times a play in 9 of 11 stages (night 0x4E 13-52, one play of Arid Sands 28); with all of them in front, the next tier was lost before the first update.
+- hw-fkrank (2026-12-23): once a play has asked for 4 file pages (FK_MANY; misses count), the load's other file pages go before the next tier too. The page-in
+  periods are cleared at a load and at a play start (l2_phase): in play the page-in clock moves by ~30, so load code with a period of 14-149 measured
+  in the load stood in front of every file page for the whole play (slot dump of night 0x4E: 9 of 21 slots at the play start).
 - l2_move: a slot the textures take first hands its page to the slot of a page worth less (serial `moved`). The move checks
   the page's sum, reads once more on a difference and drops a damaged slot.
 - next_keep / next_poll: once the stage list is pinned, the cold-rate thread queues the read of a missing next page, one at a time, and a later tick files it in L2: play_watch
