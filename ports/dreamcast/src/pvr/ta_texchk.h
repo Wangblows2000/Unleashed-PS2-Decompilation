@@ -63,11 +63,15 @@ static void tk_frame(void) {
     for (unsigned k = 0; k < TK_N; k++) { const unsigned s = tk_rr++ % TK_N; if (tk_e[s].blk) { tk_look(s); break; } }
 }
 void dc_texchk_report(void) {
-    printf("TEXCHK: uploads %lu looks %lu | bad after upload %lu, changed later %lu | L2 damaged %lu, misread %lu | DMA end wrong %lu | game memory lines rewritten %lu | "
-           "SQ to the TA / texture port %lu: DMA still running %lu, unwaited and running at 250 MB/s %lu tex %lu TA\n",
+    printf("TEXCHK: uploads %lu looks %lu | bad after upload %lu, changed later %lu | L2 damaged %lu, misread %lu | DMA end wrong %lu (%lu at the start, SAR2 never moved) | "
+           "game memory: lines rewritten %lu, not repaired %lu, came back damaged %lu, misread %lu | self-test %s | "
+           "SQ to the TA / texture port %lu: DMA still running %lu, unwaited and running at 250 MB/s %lu tex %lu TA, FIFO not empty %lu (stuck %lu); DMA held for a burst %lu\n",
            (unsigned long)tk_cnt, (unsigned long)tk_looks, (unsigned long)tk_bad_up, (unsigned long)tk_bad_late,
-           (unsigned long)dc_perf_vf[DCV_L2], (unsigned long)dc_perf_vf[DCV_L2RD], (unsigned long)dc_perf_vf[DCV_DMA], (unsigned long)dc_perf_vf[DCV_ANON],
-           (unsigned long)dc_dma_stats.sq4, (unsigned long)dc_dma_stats.sq4_wait, (unsigned long)dc_dma_stats.sq4_model[0], (unsigned long)dc_dma_stats.sq4_model[1]);
+           (unsigned long)dc_perf_vf[DCV_L2], (unsigned long)dc_perf_vf[DCV_L2RD], (unsigned long)dc_perf_vf[DCV_DMA], (unsigned long)dc_dma_stats.end_start,
+           (unsigned long)dc_perf_vf[DCV_ANON], (unsigned long)dc_perf_vf[DCV_ANSTUCK], (unsigned long)dc_perf_vf[DCV_ANBAD], (unsigned long)dc_perf_vf[DCV_ANRD],
+           dc_perf_vtest == 1 ? "ok" : dc_perf_vtest ? "FAILED" : "not run",
+           (unsigned long)dc_dma_stats.sq4, (unsigned long)dc_dma_stats.sq4_wait, (unsigned long)dc_dma_stats.sq4_model[0], (unsigned long)dc_dma_stats.sq4_model[1],
+           (unsigned long)dc_dma_stats.sq4_fifo, (unsigned long)dc_dma_stats.sq4_fifo_stuck, (unsigned long)dc_dma_stats.sq4_hold);
 }
 #else
 #define tk_frame() ((void)0)

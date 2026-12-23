@@ -10,6 +10,7 @@
 #include <kos/genwait.h>
 #include <dc/pvr.h>
 #include <dc/sq.h>
+#include <dc/fifo.h>
 #include <dc/spu.h>
 #include <dc/g2bus.h>
 #include <stdio.h>
@@ -141,9 +142,15 @@ static void irq_done(void *data) {                    /* interrupt context */
     engine_t *E = &eng[e];
     req_t *r = &E->q[E->head % QN];
     DC_CRUMB(CR_DMAIRQ, (uint32_t)e << 28 | (E->head & 0xFFFFFFF), r->src_pa);
-    if (e == DC_DMA_PVR) {   /* did the DMAC send this request, all of it? (Flycast leaves SAR2 at the start) */
+    if (e == DC_DMA_PVR) {   /* did the DMAC send this request, all of it? */
+        /* Flycast never moves SAR2, the console's DMAC does: "still at the start" counts as wrong from the first DMA that
+         * moved it, those before included. */
+        static uint8_t moves;
         const uint32_t sar = *(volatile uint32_t *)0xFFA00020u & 0x1FFFFFFFu, tcr = *(volatile uint32_t *)0xFFA00028u;
-        if (tcr || (sar != r->src_pa + r->len && sar != r->src_pa)) {
+        if (!tcr && sar == r->src_pa + r->len) {
+            if (!moves) { moves = 1; dc_dma_stats.end_bad += dc_dma_stats.end_start; dc_perf_vf[DCV_DMA] += dc_dma_stats.end_start; }
+        } else if (!tcr && sar == r->src_pa && !moves) dc_dma_stats.end_start++;
+        else {
             dc_dma_stats.end_bad++; dc_perf_vf[DCV_DMA]++;   /* (no printf in the interrupt: ta_texchk.h prints it) */
             dc_dma_stats.end_sar = sar - r->src_pa; dc_dma_stats.end_tcr = tcr; dc_dma_stats.end_len = r->len;
         }
@@ -221,11 +228,23 @@ int dc_dma_init(void) {
     return 0;
 }
 
+/* Who set the store queues last, and to the TA / texture port? Written with KOS's store queue mutex held. */
+static kthread_t *volatile sq_thd;
+static volatile uint8_t sq_port;
 static int enqueue(int e, uint32_t src_pa, uint32_t dst, uint32_t len, int kind, int last, dc_dma_ticket seq,
                    dc_dma_cb cb, void *arg, void *to_free) {
     engine_t *E = &eng[e];
+    int held = 0;
     for (;;) {                                  /* queue full: wait for the running request */
         irq_mask_t m = irq_disable();
+        if (e == DC_DMA_PVR && sq_port && sq_thd != thd_get_current() && !held) {
+            /* another thread set the store queues to the TA / texture port and may be in its burst: the mutex is free once it
+             * is not. Held until the request is queued: the next burst then waits for it (dc_dma_sq). */
+            irq_restore(m);
+            sq_lock((void *)0x0C000000u);       /* (RAM; nothing is written) */
+            held = 1; dc_dma_stats.sq4_hold++;
+            continue;
+        }
         if (E->tail - E->head < QN) {
             req_t *r = &E->q[E->tail % QN];
             r->src_pa = src_pa; r->dst = dst; r->len = len; r->kind = (uint8_t)kind; r->last = (uint8_t)last;
@@ -233,6 +252,7 @@ static int enqueue(int e, uint32_t src_pa, uint32_t dst, uint32_t len, int kind,
             E->tail++;
             if (!E->busy) engine_start(e);
             irq_restore(m);
+            if (held) sq_unlock();
             dc_dma_stats.chunks[e]++;
             return 0;
         }
@@ -254,12 +274,24 @@ static void engine_idle(int e) {                /* thread context: until nothing
     }
     dc_perf_add(e == DC_DMA_PVR ? DCP_PVR : DCP_AICA, (uint32_t)((timer_ns_gettime64() - t0) / 1000u));
 }
-void dc_dma_sq4(int ta) {
+/* The TA / texture port's FIFO: SB_TFREM (free 32-byte entries; 8 = empty) and the SH-4 side's write buffer (FIFO_SH4). A
+ * DMA's end interrupt says the last bytes left the DMAC, not that they left the FIFO. Bounded, and given up after 8 such
+ * waits: a register that reads otherwise than documented must neither stop nor slow the game. */
+#define TA_FREE (*(volatile uint32_t const *)0xA05F6880u & 15u)
+void dc_dma_fifo(void) {
+    if ((TA_FREE >= 8u && !(FIFO_STATUS & FIFO_SH4)) || dc_dma_stats.sq4_fifo_stuck >= 8u) return;
+    dc_dma_stats.sq4_fifo++; dc_perf_fifo++;
+    const uint64_t t0 = timer_ns_gettime64();
+    while (TA_FREE < 8u || (FIFO_STATUS & FIFO_SH4)) if (timer_ns_gettime64() - t0 > 1000000u) { dc_dma_stats.sq4_fifo_stuck++; break; }
+}
+void dc_dma_sq(uint32_t pa) {
+    const int ta = !(pa & 0x01000000u), port = (pa & 0x1C000000u) == 0x10000000u;
+    if (!irq_inside_int()) { sq_port = (uint8_t)port; sq_thd = thd_get_current(); }   /* before the look at the queue */
+    if (!port) return;
     (void)ta;
     DC_STAT(dc_dma_stats.sq4++; if (model_end && timer_ns_gettime64() < model_end) dc_dma_stats.sq4_model[ta != 0]++; model_end = 0);
-    if (!dc_dma_busy(DC_DMA_PVR) || irq_inside_int()) return;
-    dc_dma_stats.sq4_wait++;
-    engine_idle(DC_DMA_PVR);
+    if (dc_dma_busy(DC_DMA_PVR) && !irq_inside_int()) { dc_dma_stats.sq4_wait++; engine_idle(DC_DMA_PVR); }
+    dc_dma_fifo();
 }
 
 static dc_dma_ticket submit(int e, const void *src, uint32_t dst, size_t len, int kind, unsigned flags, dc_dma_cb cb, void *arg) {

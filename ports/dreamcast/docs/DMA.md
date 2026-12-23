@@ -24,12 +24,16 @@ the scene that samples it is rendered; **every user of SH-4 DMAC ch2 / G2 DMA ch
 direct KOS `pvr_dma_*`/`spu_dma_transfer` call while a queued request runs gets EINPROGRESS; a queue start that finds
 the channel busy is retried from thread context: `dc_dma_stats.start_fail`).
 **Store queues to the TA / texture port (0x10000000-0x13FFFFFF) never overlap a PVR DMA** (System Architecture, ch2-DMA: a CPU
-burst there loses DMA data; hw-texfix 2026-12-23): every `sq_lock` goes through `__wrap_mmu_set_sq_addr`
-(src/platform/dc_sqmmu.c), which calls `dc_dma_sq4` for such a destination and returns once the queue is empty. Before, a
+burst there loses DMA data; hw-texfix 2026-12-23), nor start before the port's FIFO is empty (same manual, SH-4 access table): every `sq_lock` goes through `__wrap_mmu_set_sq_addr`
+(src/platform/dc_sqmmu.c), which calls `dc_dma_sq`: for such a
+destination it returns once the queue and the FIFO (SB_TFREM, SB_FFST) are empty. The other direction: `enqueue` takes KOS's store queue mutex
+first when another thread set the queues to that port last, so no DMA starts inside its burst (`sq4_hold`). Before, a
 texture pack record under 4 KiB could go out by store queues behind larger records still on their way by DMA (0 cases in a
 Spagonia day load and run, so not the cause of the 23 December photos). Flycast finishes a
 DMA in its start write, so only the "TEXCHK:" line's model (nobody waited, 250 MB/s) shows there what the old code overlapped. A refused request (unmapped page)
-waits for its queued part and completes its ticket. irq_done compares SAR2 / TCR2 with the request's end (`end_bad`).
+waits for its queued part and completes its ticket. irq_done compares SAR2 / TCR2 with the request's end (`end_bad`). Flycast never
+moves SAR2: "still at the start" is counted apart (`end_start`) until one DMA has moved it, and as wrong from then on, those before included.
+Test: tests/mem/vramtest.c.
 Requests are split where the physical backing of the source is discontiguous (e.g. PS2 window page boundaries).
 
 KOS facts found while building this (relevant to every agent):

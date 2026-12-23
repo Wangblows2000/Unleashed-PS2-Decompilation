@@ -71,15 +71,21 @@ dc_dma_ticket dc_dma_last(int engine);          /* last ticket issued (0 if none
 void dc_dma_wait_all(void);
 int  dc_dma_busy(int engine);                   /* requests queued or running */
 /* Store queues and the TA / texture port (0x10000000-0x13FFFFFF): no CPU burst may go there while a PVR DMA runs (the DMA
- * loses data; System Architecture, ch2-DMA). __wrap_mmu_set_sq_addr (src/platform/dc_sqmmu.c), which every sq_lock passes,
- * calls this for such a destination: returns once the PVR queue is empty. ta: the destination is the TA. */
-void dc_dma_sq4(int ta);
+ * loses data; System Architecture, ch2-DMA), nor before the port's FIFO is empty (same document, SH-4 access table).
+ * __wrap_mmu_set_sq_addr (src/platform/dc_sqmmu.c), which every sq_lock passes with KOS's store queue mutex held, calls
+ * dc_dma_sq for every destination (pa: physical): for that port it returns once the PVR queue and the FIFO are empty. The
+ * other direction: a request from another thread is not queued before that burst is over (enqueue, store queue mutex).
+ * dc_dma_fifo: the FIFO part alone, for a burst after a DMA of the same thread inside one sq_lock (pvr_ta.c). */
+void dc_dma_sq(uint32_t pa);
+void dc_dma_fifo(void);
 void dc_dma_poll(void);                         /* deferred frees + restarts a queue stalled by a foreign user */
 
 typedef struct {
     uint32_t reqs[DC_DMA_NENGINES], chunks[DC_DMA_NENGINES], bytes[DC_DMA_NENGINES], rejected, start_fail, waits;
     uint64_t wait_ns, wback_ns;
-    uint32_t sq4, sq4_wait, sq4_model[2];       /* dc_dma_sq4: calls, waited, nobody waited and a DMA at 250 MB/s would still run (texture, TA) */
+    uint32_t sq4_fifo, sq4_fifo_stuck, sq4_hold;   /* bursts that found the FIFO not empty; still not after 1 ms (sent anyway); requests held for another thread's burst */
+    uint32_t end_start;                         /* PVR DMAs that ended with SAR2 at the start, while no DMA has ever moved it (Flycast: all) */
+    uint32_t sq4, sq4_wait, sq4_model[2];       /* dc_dma_sq to that port: calls, waited, nobody waited and a DMA at 250 MB/s would still run (texture, TA) */
     uint32_t end_bad, end_sar, end_tcr, end_len;   /* PVR DMAs whose SAR2 / TCR2 did not end at the request's end; the last one: SAR2 - start, TCR2, bytes */
 } dc_dma_stats_t;
 extern dc_dma_stats_t dc_dma_stats;

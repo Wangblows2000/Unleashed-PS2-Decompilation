@@ -11,9 +11,10 @@
  * so fixing this one function covers them all. Here: IRQs masked, the two data-array words written from P2, read back,
  * then 8 nops before returning to cached code (as dc_vmem.c tlb_flush_keep_wired_p2).
  *
- * The same place keeps the bus rule for the TA / texture port (0x10000000-0x13FFFFFF): no CPU burst there while a ch2 DMA
- * runs, or the DMA loses data (dc_dma_sq4). The texture packs could break it: a record under 4 KiB by store queues
- * right behind larger ones still on their way by DMA (gs_pvr.c rec_vram, not waited for), or a list opened after them. */
+ * The same place keeps the bus rules for the TA / texture port (0x10000000-0x13FFFFFF): no CPU burst there while a ch2 DMA
+ * runs, or the DMA loses data, and none before the port's FIFO is empty (dc_dma_sq). The texture packs could break the
+ * first: a record under 4 KiB by store queues right behind larger ones still on their way by DMA (gs_pvr.c rec_vram, not
+ * waited for), or a list opened after them. */
 #include <kos.h>
 #include <arch/irq.h>
 #include <stdint.h>
@@ -29,7 +30,7 @@ static void __attribute__((noinline)) sq_set_p2(uint32_t ppn1) {
 }
 void __wrap_mmu_set_sq_addr(void *addr) {
     uint32_t ppn1 = (uint32_t)(uintptr_t)addr & 0x1FF00000u;
-    if ((ppn1 & 0x1C000000u) == 0x10000000u) dc_dma_sq4(!(ppn1 & 0x01000000u));
+    dc_dma_sq(ppn1);
     irq_mask_t o = irq_disable();
     ((void (*)(uint32_t))((uintptr_t)sq_set_p2 | 0xA0000000u))(ppn1);
     irq_restore(o);

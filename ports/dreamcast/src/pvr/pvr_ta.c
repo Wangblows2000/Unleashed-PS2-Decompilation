@@ -433,7 +433,7 @@ static void chk_frame(void) {
 #define TA_DMA_MIN 4096u
 static dc_dma_ticket ta_pending;
 static void ta_sync(void) {
-    if (ta_pending) { uint64_t t = DC_STAT_NS(); dc_dma_wait(DC_DMA_PVR, ta_pending); ta_pending = 0; ta_cur.dmawait_ns += DC_STAT_NS() - t; }
+    if (ta_pending) { uint64_t t = DC_STAT_NS(); dc_dma_wait(DC_DMA_PVR, ta_pending); dc_dma_fifo(); ta_pending = 0; ta_cur.dmawait_ns += DC_STAT_NS() - t; }
 }
 static void send_bytes(const uint8_t *src, uint32_t bytes) {
     ta_cur.bytes += bytes; ta_cur.xfers++;
