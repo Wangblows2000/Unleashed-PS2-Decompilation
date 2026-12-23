@@ -223,7 +223,7 @@ GAME_WRAPS += func_006B1360 func_006B13D0 func_006B16B8 func_006B0F48 func_006B1
 GAME_WRAPS += func_006A4168 func_006B09C0
 # native exact replacements of hot small game functions (src/platform/dc_gamefast.c, host test th-gamefast):
 # 0x1FF820 bitset<128>x2 map comparator (with its per-bit test 0x1FF940), 0x28A8B0 CSD vertex colour tint
-GAME_WRAPS += func_001FF820 func_0028A8B0
+GAME_WRAPS += func_001FF820 func_0028A8B0 func_0028A380
 # 0xE48A0 task-tree walk (WATCH= builds wrap the original with the tree check instead: WATCH_WRAPS, dc_watchsw.c)
 GAME_WRAPS += $(if $(WATCH),,func_000E48A0)
 # 0x1FF1D0 KeyTable pair test (bitset AND any), 0x1EF830 the pair filter on it
@@ -522,6 +522,9 @@ test-host: th-hkachunk
 # displayer list walk + DisplayerBase draw call (src/pvr/dc_gfx_policy.c) == the translated originals
 th-displist: ; sh tests/asm_c/test_displist.sh
 test-host: th-displist
+# CSD cast draw 0028A380 (src/platform/dc_csdfast.c) == the translated original
+th-csdplace: ; sh tests/asm_c/test_csdplace.sh
+test-host: th-csdplace
 th-bits: ; mkdir -p build && cc -O2 -o build/bits_host tests/mem/bits_host.c && build/bits_host   # src/platform/dc_bits.c
 test-host: th-bits
 # Havok animation sample-and-combine native exact replacement (src/platform/dc_hkasample.c) == the translated original

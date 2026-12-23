@@ -53,7 +53,8 @@ void dc_mips_cache_line(u32) {}
 EITHER(0028A0A0) EITHER(002896A0) EITHER(00289BA0) EITHER(00289F10) EITHER(0028D560) EITHER(0028D5D0)
 u32 __real_func_0028A8B0(FA); u32 nat_func_0028A8B0(u32);
 u32 __wrap_func_0028A8B0(FA) { tints[nat]++; quads[nat] += M32(a0 + 0x88); return nat ? nat_func_0028A8B0(a0) : __real_func_0028A8B0(PA); }
-u32 __real_func_0028A380(FA); u32 __wrap_func_0028A380(FA) { casts[nat]++; return __real_func_0028A380(PA); }
+u32 __real_func_0028A380(FA); u32 nat_func_0028A380(u32, u32, u32, u32);
+u32 __wrap_func_0028A380(FA) { casts[nat]++; return nat ? nat_func_0028A380(a0, a1, a2, a3) : __real_func_0028A380(PA); }
 u32 __real_func_00287DA0(FA); u32 nat_func_00287DA0(u32, u32); u32 __real_func_00287F60(FA); u32 nat_func_00287F60(u32, u32);
 u32 __real_func_00287E30(FA); u32 nat_func_00287E30(u32, f32, f32); u32 __real_func_00287EE0(FA); u32 nat_func_00287EE0(u32, f32, f32);
 u32 func_00280F70(FA); u32 func_0028E290(FA); u32 func_0028E300(FA); u32 func_0028ED40(FA); u32 func_00288FD0(FA);

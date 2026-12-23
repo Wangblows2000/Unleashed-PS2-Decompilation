@@ -228,3 +228,144 @@ uint32_t __wrap_func_00287E30(uint32_t a0, float x, float y) {   /* func_0028F5D
     x = x - CS_F32(0x008813D0u); y = y - CS_F32(0x008813D4u);
     return cs_put(cs_pattern(a0), 0x2C, cs_bits(x), 0x30, cs_bits(y), 6u);
 }
+
+/* func_0028A380 (node, anim, parent, ctx): draw one cast (decomp src/gameplay/s12j_func_0028A380.cpp), called by the cast walk
+ * gf_csd_cast for every marked cast. Bits of node+0x7C: 0x10000 place: the node's 2 x 3 matrix {a, b, tx, c, d, ty} (+0),
+ * its scale chain (+0x18) and rotation chain (+0x1C) from those of the node below it on the node stack (0028D690 /
+ * 0028DA40 / 0028D8F0 / 0028D7C0 by layout bits 0x300, inheritance bits 2 and 0xC00), turned by +0x34 degrees (0028DB90)
+ * and scaled by +0x38 / +0x3C (0028DD60), then every vertex +0x8C through it into +0x90 (0028AA10, unit scale 0028BCD0); 0x20000
+ * the hide word +0x20; 0x40000 the colour +0x24 (byte product with the parent's / 255) and the vertex tint 0028A8B0.
+ * ~25 calls a cast in the original, the matrix words read and written back at each. Here the three matrices stay in
+ * registers and are written once: float operations and their order as the translation's (madd = product, then sum),
+ * divisions as its dc_ee_divf. As the original, 0028AA10 leaves the source y divided and multiplied by the aspect.
+ * The translated function does it when the node is not the stack's top, sits on itself, or lacks a chain matrix. */
+#define CSD_S 0x00873168u   /* node below the top of the CSD node stack (vector at 0x873164, dc_gamefast.c gf_csd_push) */
+#define CSD_D 0x0087316Cu   /* top */
+uint32_t __real_func_0028A380(uint32_t, uint32_t, uint32_t, uint32_t);
+void func_0028A8B0(uint32_t);
+float func_0067AFC8(float), func_0067B2A0(float);   /* cosf, sinf of the game's libm */
+static inline float cs_flt(uint32_t u) { float f; memcpy(&f, &u, 4); return f; }
+static inline float cs_div(float a, float b) {   /* mips2c dc_ee_divf */
+    const uint32_t ub = cs_bits(b);
+    if (!(ub & 0x7F800000u)) return cs_flt(((cs_bits(a) ^ ub) & 0x80000000u) | 0x7F7FFFFFu);
+    const float q = a / b;
+    const uint32_t u = cs_bits(q);
+    return (u & 0x7F800000u) == 0x7F800000u ? cs_flt((u & 0x80000000u) | 0x7F7FFFFFu) : q;
+}
+/* func_0028BCD0 for kinds >= 2 (others: 1): how much the drawn size differs from the cast's own (text and picture casts with a set size) */
+static __attribute__((noinline)) void cs_unit(uint32_t an, uint32_t ctx, float *sx, float *sy) {
+    const int32_t kind = (int32_t)CS_R32(an);
+    const float w = __builtin_fabsf(CS_F32(an + 0x1C) - CS_F32(an + 0xC)), h = __builtin_fabsf(CS_F32(an + 0x18) - CS_F32(an + 0x10));
+    const float gx = CS_F32(0x00871410u), gy = CS_F32(0x00871414u);
+    const int32_t iw = (int32_t)CS_R32(an + 0x50), ih = (int32_t)CS_R32(an + 0x54);
+    if (!(CS_R32(an + 0x58) & 4)) {
+        *sx = cs_div(cs_div((float)iw, gx), w);
+        *sy = cs_div(cs_div((float)ih, gy), h);
+        return;
+    }
+    switch (CS_R32(an + (kind < 3 ? 0x5C : 0x70))) {
+    case 0: {
+        const float r = __builtin_sqrtf(__builtin_fabsf(cs_div(gx * gy, cs_div((float)(int32_t)((uint32_t)iw * (uint32_t)ih), w * h))));
+        *sx = cs_div(r, cs_div(gx, cs_div((float)iw, w)));
+        *sy = cs_div(r, cs_div(gy, cs_div((float)ih, h)));
+        break;
+    }
+    case 1: *sy = cs_div(cs_div(gx, CS_F32(ctx + 0x40)), gy); break;
+    case 2: *sx = cs_div(CS_F32(ctx + 0x40) * gy, gx); break;
+    }
+}
+typedef struct { float a, b, tx, c, d, ty; } __attribute__((may_alias)) cs_m23;
+#define CS_M(p) ((cs_m23 *)(uintptr_t)(p))
+static __attribute__((noinline)) void cs_place(uint32_t n, uint32_t an, uint32_t ctx, uint32_t s) {
+    const uint32_t fl = CS_R32(an + 0x34);
+    cs_m23 *const nm = CS_M(n), *const na = CS_M(CS_R32(n + 0x18)), *const nb = CS_M(CS_R32(n + 0x1C));
+    const cs_m23 *const sm = CS_M(s), *const sa = CS_M(CS_R32(s + 0x18)), *const sb = CS_M(CS_R32(s + 0x1C));
+    const float asp = (int32_t)CS_R32(ctx) > 0 ? CS_F32(ctx + 0x40) : CS_F32(0x00870058u), unit = CS_F32(0x008813F8u);
+    const float x = CS_F32(n + 0x2C) * CS_F32(0x008813C0u), y = CS_F32(n + 0x30) * CS_F32(0x008813C4u) * cs_div(unit, asp);
+    float tx = x, ty = y;
+    switch (fl & 0x300) {
+    case 0x300: tx = sm->tx + (sm->b * y + sm->a * x); ty = sm->ty + (sm->d * y + sm->c * x);
+                nb->tx = sb->tx; nb->ty = sb->ty; na->tx = sa->tx; na->ty = sa->ty; break;
+    case 0x200: ty = (0.0f + sm->ty) + sm->d * y; break;
+    case 0x100: tx = (0.0f + sm->tx) + sm->a * x; break;
+    }
+    nm->tx = tx; nm->ty = ty;
+    float ma, mb, mc, md, aa = sa->a, ab = sa->b, ac = sa->c, ad = sa->d, ba = sb->a, bb = sb->b, bc = sb->c, bd = sb->d, kx = 1.0f, ky = 1.0f;
+    const int own = !(fl & 2);   /* no rotation from below */
+    int rescale = 0;
+    if (own) { ma = aa; mb = ab; mc = ac; md = ad; ba = bd = 1.0f; bb = bc = 0.0f; }
+    else { ma = sm->a; mb = sm->b; mc = sm->c; md = sm->d; }
+    switch (fl & 0xC00) {
+    case 0x400:
+        if (own) { mb = mc = ab = ac = 0.0f; md = ad = 1.0f; }
+        else { ma = ba; mb = bb; mc = bc; md = bd; ad = 1.0f; kx = aa; rescale = 1; }
+        break;
+    case 0x800:
+        if (own) { mb = mc = ab = ac = 0.0f; ma = aa = 1.0f; }
+        else { ma = ba; mb = bb; mc = bc; md = bd; aa = 1.0f; ky = ad; rescale = 1; }
+        break;
+    case 0:
+        if (own) { ma = md = 1.0f; mb = mc = 0.0f; } else { ma = ba; mb = bb; mc = bc; md = bd; }
+        aa = ad = 1.0f; ab = ac = 0.0f;
+        break;
+    }
+    CS_R32(CSD_S) = n;   /* func_0028D670 */
+    const float rot = CS_F32(0x00870060u) * CS_F32(n + 0x34);
+    const float co = func_0067AFC8(rot), si = func_0067B2A0(rot), ns = -1.0f * si;
+    float t = mb;
+    mb = t * co + ma * si; ma = t * ns + ma * co;
+    t = md;
+    md = t * co + mc * si; mc = t * ns + mc * co;
+    t = bb;
+    bb = (0.0f + t * co) + ba * si; ba = (0.0f + t * ns) + ba * co;
+    t = bd;
+    bd = (0.0f + t * co) + bc * si; bc = (0.0f + t * ns) + bc * co;
+    nb->a = ba; nb->b = bb; nb->c = bc; nb->d = bd;
+    const float sx = CS_F32(n + 0x38), sy = CS_F32(n + 0x3C);
+    ma *= sx; mb *= sy; mc *= sx; md *= sy;
+    aa *= sx; ab *= sy; ac *= sx; ad *= sy;
+    if (rescale) {
+        ma *= kx; mb *= ky; mc *= kx; md *= ky;
+        aa *= kx; ab *= ky; ac *= kx; ad *= ky;
+    }
+    nm->a = ma; nm->b = mb; nm->c = mc; nm->d = md;
+    na->a = aa; na->b = ab; na->c = ac; na->d = ad;
+    /* func_0028AA10: the vertices */
+    const float q = cs_div(asp, unit);
+    const float ox = CS_F32(0x008813D0u) * CS_F32(0x008813C0u), oy = CS_F32(0x008813D4u) * CS_F32(0x008813C4u);
+    float ux = 1.0f, uy = 1.0f;
+    if ((int32_t)CS_R32(an) >= 2) cs_unit(an, ctx, &ux, &uy);
+    const uint32_t st = CS_R32(n + 0x94) ? 20u : 12u;
+    uint32_t v = CS_R32(n + 0x8C), o = CS_R32(n + 0x90);
+    for (int32_t k = (int32_t)CS_R32(n + 0x88) * 4; k > 0; k--, v += st, o += st) {
+        const float vx = CS_F32(v), vy = cs_div(CS_F32(v + 4), q);
+        const float px = tx + (mb * vy + ma * vx), py = ty + (md * vy + mc * vx);
+        CS_F32(v + 4) = vy * q;
+        CS_F32(o) = ((px - tx) * ux + tx) + ox;
+        CS_F32(o + 4) = ((py - ty) * uy + ty) * q + oy;
+    }
+}
+uint32_t __wrap_func_0028A380(uint32_t n, uint32_t an, uint32_t par, uint32_t ctx) {
+    const uint32_t w = CS_R32(n + 0x7C), fl = CS_R32(an + 0x34);
+    if (w & 0x10000) {
+        const uint32_t vec = CS_R32(CSD_S - 4), top = CS_R32(CS_R32(vec + 8) + (CS_R32(vec + 4) << 2) - 4), s = CS_R32(CSD_S);
+        if (top != n || CS_R32(CSD_D) != n || s == n || !CS_R32(n + 0x18) || !CS_R32(n + 0x1C)) return __real_func_0028A380(n, an, par, ctx);
+        cs_place(n, an, ctx, s);
+    }
+    if (w & 0x20000) {
+        const uint32_t h = CS_R32(n + 0x28);
+        CS_R32(n + 0x20) = par && (fl & 0x10) ? h | CS_R32(par + 0x20) : h;
+    }
+    if (w & 0x40000) {
+        uint32_t c = CS_R32(n + 0x44);
+        if (par && (fl & 8)) {
+            const uint32_t p = CS_R32(par + 0x24);
+            uint32_t r = 0;
+            for (uint32_t k = 0; k < 32; k += 8) r |= (((c >> k & 0xFF) * (p >> k & 0xFF) * 0x8081u) >> 23) << k;   /* / 255, exact below 65536 */
+            c = r;
+        }
+        CS_R32(n + 0x24) = c;
+        func_0028A8B0(n);
+    }
+    return 0;   /* unused: gf_csd_cast's caller drops it (the node stack pop follows) */
+}
