@@ -186,3 +186,17 @@ layout model, no change in the I-cache time of that pair (+0.15 +- 0.17 ms).
 Largest rest in Dragon Road, by self time: gs_pvr 29.5 ms (streamed list 5.8, state 3.3, uploads 3.0), VIF1 / packet walk 9.8, the lit no-clip and environment
 kernels without strips about 7 (db955cfa 2.5, 61ab6261 with dc_em_k3_I 3.7, fa46111f 0.5; night under 0.1), their conversion about 3.
 Memory: KOS low-water 45 -> 95 KiB, ANON pool -64 KiB (one grain), l2 VRAM equal. Not run on a console.
+
+## Packet walk, draw state, streamed list (hw-walk 8a2dc8bfd on hw-strip2 + hw-uplid; PROF=1 NOSTATS=1, console cost model, frame skip off, busy ms per update)
+| scene | base 05ffb4e61 | hw-walk | change | compared |
+|---|---|---|---|---|
+| Dragon Road, run | 114.3 | 96.3 | -17.0 +- 0.7 | 282 pairs of equal game state, median |
+| tutorial 0x06, run | 95.8 | 81.9 | -13.5 +- 0.5 | 141 pairs, median |
+| night 0x3C, run | 99.4 | 82.9 | -16.1 +- 3.1 | states never equal: means of 149 updates, not paired |
+
+The change holds hw-strip2 788b608b6 and b42043b91 too, merged after the base. The three steps alone (0363e6d9f): Dragon Road -10.1 +- 0.8 (288 pairs), night
+-9.3 +- 3.7 (not paired); tutorial not measured apart. By function there, Dragon Road / night: streamed list (strm_send, ta_shift, ta_opb_est) 6.2 -> 2.7 /
+2.4 -> 0.5, VIF1 and GIF walk with init and constants 9.6 -> 7.5 / 11.8 -> 9.1, state build and list_ready 3.3 -> 2.2 / 4.9 -> 2.9, uploads unchanged (5.2 -> 5.5 / 7.5 -> 7.4).
+The emulator was ended by its 1400 MiB memory limit after the tutorial's window was written, in both builds: the pad's end was not reached.
+Memory: KOS low-water 96 -> 95 KiB. pvrtest_strm PASS (25 cases). Not run on a console.
+Largest rest of this part, Dragon Road / night (w6 profile): uploads 5.3 / 7.3 (gs_pvr_upl_run 2.1 / 2.5), ta_send_list 2.3 / 2.0, strm_send 1.7 / 0.1, build_state 1.4 / 1.9, dma_chain1 1.3 / 1.5.
