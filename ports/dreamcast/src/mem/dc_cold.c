@@ -141,12 +141,14 @@ static uint32_t warm_pg, warm_n, vu_pg, vu_n;   /* .cold pages of the next and w
 static uint32_t next_pg, next_n;             /* pages of the next tier past the head: stage play code outside the pinned tiers (next_keep) */
 static uint8_t play_pi[FK_BASE];             /* page-ins since the play start (play_count) */
 static volatile uint32_t play_on;
+static volatile uint32_t left;                /* a stage was played and nothing is loaded since (its heaps are about to be freed) */
 /* page-ins until pg's expected next page-in; ~0 = unknown or overdue. The pages without a period, first the one whose loss costs most:
  * a file page dropped since this load (its return is 2-3 drive commands, a code page's one), in play only if this play asked for it (night
  * 0x4E: 13-52 hits a play; other stages 0-3, of 30 pages filed in the load); in play, code this play has used; the next tier (in the load
  * too: its last update runs some of it); in play, the other file pages of the load; then the head, the microcode and what ran since this load began (a stage's own objects: their constructors run in the load,
  * the rest of their class is on the same pages of the rare tier). The warm tier is the code of loads and talk scenes: with those outside
- * play, behind them in play (0x8000). */
+ * play, behind them in play (0x8000). Between a stage and the next load the enemy overlay's pages keep their rank: most stage changes load the
+ * same overlay again. */
 static uint32_t l2_due(uint32_t pg) {
     uint32_t per = l2_per[pg], age = (uint16_t)(l2_fc - l2_last[pg]);   /* 16 bits: ~30 min of page-ins at night rates */
     if (!per || per == 0xFFFFu || age > per + per / 2 + 8) {
@@ -155,7 +157,7 @@ static uint32_t l2_due(uint32_t pg) {
         if (pg - next_pg < next_n) return 0x7FFDu;
         if (pg < L2_HEAD || pg - vu_pg < vu_n) return 0x7FFFu;
         if (pg - warm_pg < warm_n) return play_on ? 0x8000u : 0x7FFFu;
-        return play_on && cd_gen[pg] == fk_now ? 0x7FFFu : ~0u;
+        return (play_on || (left && pg >= DC_OVL_L2KEY)) && cd_gen[pg] == fk_now ? 0x7FFFu : ~0u;
     }
     return per > age ? per - age : 0;
 }
@@ -195,8 +197,8 @@ static void pl_flush(void) {   /* reporter thread */
     if (k > 8) printf("%s\n", line);
 }
 static uint8_t play_win[512];                /* the same, since play_hot last looked (2 s) */
-static volatile uint32_t left;                /* a stage was played and nothing is loaded since (its heaps are about to be freed) */
 int dc_cold_in_play(void) { return play_on || left; }
+int dc_cold_playing(void) { return (int)play_on; }
 static void play_count(uint32_t pg) {
     if (!play_on || pg >= sizeof play_pi) return;
     if (play_pi[pg] < 255) play_pi[pg]++;
@@ -921,6 +923,7 @@ extern int dc_overlay_contains(uint32_t a) __attribute__((weak));
 #define NIGHT_VA    0x0087F7C4u
 #define MS_PTR_VA   0x00872CACu                               /* action mode object; +0x1C = its state word */
 #define MS_PLAY     8u
+#define MS_RESULT 9u                         /* the result screen (func_000EE6E0); 10 = miss or game over, 11 = leave */
 static uint32_t core_pinned, core_pages, core_night;
 /* Stage play pages the stage list does not name but that keep paging (g84 night: ENM_NIGH window pages 34 / 37, past
  * the overlay's hot prefix, ~12 L2 copies/s at 0.29 ms each; code a relayout has not placed yet) are pinned: every 2 s
@@ -1094,25 +1097,26 @@ static void next_keep(void) {
                       * pin limit, frames - DC_VM_PIN_SPARE; past it they are only copied in and the clock keeps them) */
 /* The stage is left (goal, game over, quit): the update that tears it down also builds the next mode and loads its enemy overlay, in the
  * original too, and ran 10-14 pages of the next and warm tiers, one seek each. Read here first, in disc order: one seek. What has no slot
- * worth less stays away (a page-in as before). play_watch does the same a page per tick while the result or game over screen is up. */
+ * worth less stays away (a page-in as before). play_watch does the same a page per tick while the result screen is up. */
 static int page_ahead(uint32_t pg) {                         /* read now, on the calling thread; 1: kept */
-    void *f = dc_vm_frame_take(l2_victim);
+    void *f = l2_room(pg, 0) ? dc_vm_frame_take(l2_victim) : NULL;
     if (!f) return 0;
-    int ok = dc_lzp_read_page(&cold_file, pg, f, 1) >= 0 && (!pg_sum || pg >= pg_nsum || sum64k(f) == pg_sum[pg]);
+    int ok = l2_room(pg, 0) && dc_lzp_read_page(&cold_file, pg, f, 1) >= 0 && (!pg_sum || pg >= pg_nsum || sum64k(f) == pg_sum[pg]);
     if (ok) ok = l2_file(pg, f);
     dc_vm_frame_give(f);
     return ok;
 }
+extern int dc_hw_limit(void) __attribute__((weak));          /* dc_hwwatch.c */
 extern uint32_t __real_func_000E7DC0(uint32_t);
 uint32_t __wrap_func_000E7DC0(uint32_t self) {               /* MActionSonic_vfunc02 */
     unsigned n = 0;
     uint64_t t0 = timer_ms_gettime64();
     left = 1; play_on = 0;                                    /* play_watch unpins at its next tick */
-    for (uint32_t pg = warm_pg; pg < warm_pg + warm_n; pg++) if (page_away(pg) && l2_room(pg, 0)) n += page_ahead(pg);
-    printf("cold: stage left: %u of %lu pages read ahead in %lu ms\n", n, (unsigned long)warm_n, (unsigned long)(timer_ms_gettime64() - t0));
+    for (uint32_t pg = warm_pg; pg < warm_pg + warm_n; pg++) if (page_away(pg)) n += page_ahead(pg);
+    printf("cold: stage left: %u of %lu pages read ahead in %lu ms, hang report after %d s\n", n, (unsigned long)warm_n, (unsigned long)(timer_ms_gettime64() - t0), dc_hw_limit ? dc_hw_limit() : 0);
     return __real_func_000E7DC0(self);
 }
-static void left_keep(void) {                                 /* result / game over screen: one page at a time */
+static void left_keep(void) {                                 /* result screen: one page at a time */
     if (next_f) return;
     for (uint32_t pg = warm_pg; pg < warm_pg + warm_n; pg++) {
         uint8_t *t = &next_try[(pg - warm_pg) & 31];
@@ -1163,7 +1167,7 @@ static void play_watch(void) {
         if (active) { left = 1; memset(next_try, 0, sizeof next_try); pl_flush(); play_pages(); printf("cold: play end (%u pinned head pages held: slots still lent)\n", (unsigned)__builtin_popcount(keep)); }   /* tests/mem/faultphase.py: stage play spans */
         core_pinned = 0; active = 0; play_on = 0; lend_pg = keep; lend_tick = 0;
         if (key || m != MODE_ACTION) left = 0;
-        else if (left && ms > MS_PLAY) left_keep();
+        else if (left && ms == MS_RESULT) left_keep();            /* not in state 10: a miss goes back to play without a load */
         if (warm) warm_load(m);
         return;
     }

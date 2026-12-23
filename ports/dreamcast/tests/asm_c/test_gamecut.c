@@ -35,6 +35,7 @@ typedef uint32_t u32;
 u32 __wrap_func_003B5FA0(ARGS);
 void __wrap_func_003A8470(u32 self);
 u32 __wrap_func_0028E420(ARGS);
+u32 __wrap_func_0028E300(ARGS);
 void __wrap_func_001F0DB0(void);
 
 static int fails;
@@ -53,6 +54,12 @@ u32 __real_func_003B5FA0(ARGS) {
     return 0x1234;
 }
 void __real_func_003A8470(u32 self) { (void)self; vf02_calls++; }
+static u32 e300_calls;
+u32 __real_func_0028E300(ARGS) {
+    (void)a1; (void)a2; (void)a3; (void)t0; (void)t1; (void)t2; (void)t3;
+    (void)f12; (void)f13; (void)f14; (void)f15; (void)f16; (void)f17; (void)f18; (void)f19;
+    e300_calls++; return a0 ^ 0x33u;
+}
 u32 __real_func_0028E420(ARGS) {
     (void)a1; (void)a2; (void)a3; (void)t0; (void)t1; (void)t2; (void)t3;
     (void)f12; (void)f13; (void)f14; (void)f15; (void)f16; (void)f17; (void)f18; (void)f19;
@@ -83,7 +90,7 @@ static void test_hud_random(void) {
         int pending_dirty = 0;
         for (int i = 0; i < n; i++) {
             float dt = rdt(); int ran;
-            if (rnd() % 23 == 0) { __wrap_func_0028E420(P50, 1, 2, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0); pending_dirty = 1; }
+            if (rnd() % 23 == 0) { (rnd() & 1 ? __wrap_func_0028E420 : __wrap_func_0028E300)(P50, 1, 2, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0); pending_dirty = 1; }
             const double before = hud_dt_sum;
             since += dt; in += dt;
             hud(HUD, dt, &ran);
@@ -150,6 +157,8 @@ static void test_hud_guards(void) {
     /* 28E420 passes through */
     u32 e = e420_calls, r = __wrap_func_0028E420(0x77, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
     CHECK(e420_calls == e + 1 && r == (0x77u ^ 0x55u), "28E420 not passed through");
+    e = e300_calls; r = __wrap_func_0028E300(0x77, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    CHECK(e300_calls == e + 1 && r == (0x77u ^ 0x33u), "28E300 not passed through");
 }
 
 /* ---- Havok pool GC ---- */

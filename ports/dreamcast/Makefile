@@ -182,9 +182,9 @@ GAME_WRAPS += func_00222D40
 GAME_WRAPS += func_000E7DC0
 # game behaviour policy (src/platform/dc_gamecut.c, host test th-gamecut; not exact, docs/ROADMAP_30FPS.md): HUD update
 # CsdDisp_vfunc03 0x3B5FA0 every 2nd steady-play frame with the dt carried (HUD still drawn every frame; vfunc02 starts
-# the full-rate run-in, an outside node rebuild 0x28E420 forces the next update); Havok pool GC 0x1F0DB0 1 in 16
+# the full-rate run-in, an outside node rebuild 0x28E420 / 0x28E300 forces the next update); Havok pool GC 0x1F0DB0 1 in 16
 # steady-play frames (page growth >= 2 forces a run)
-GAME_WRAPS += func_003B5FA0 func_003A8470 func_0028E420 func_001F0DB0   # 3A8470 = CsdDisp_vfunc02
+GAME_WRAPS += func_003B5FA0 func_003A8470 func_0028E420 func_0028E300 func_001F0DB0   # 3A8470 = CsdDisp_vfunc02
 # EE newlib sprintf 0x681230 / snprintf 0x681140: native exact integer path (c d i o u x X s %, flags, widths,
 # precisions, h; arguments in registers), the rest to the originals (src/platform/dc_sprintf.c, host test th-sprintf)
 GAME_WRAPS += func_00681230 func_00681140

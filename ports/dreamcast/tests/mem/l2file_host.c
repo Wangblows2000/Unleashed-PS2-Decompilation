@@ -13,6 +13,7 @@
 #include <stdlib.h>
 #include <string.h>
 typedef void *pvr_ptr_t;
+#define DC_OVL_L2KEY 256u                                  /* src/platform/dc_overlay.h */
 #define DC_VM_FRAME 65536u
 #define DC_STAT_NS() 0ull
 #define DC_CRUMB(a, b, c) ((void)0)
@@ -393,6 +394,12 @@ static void ranks(void) {
     for (uint32_t i = 0; i + 1 < sizeof p / sizeof *p; i++) if (l2_due(p[i]) >= l2_due(p[i + 1])) FAIL("ranks: in play page %u not before %u", p[i], p[i + 1]);
     play_on = 0;                                          /* the load: its file pages, next tier, then warm and head alike */
     if (l2_due(fl) >= l2_due(next) || l2_due(next) >= l2_due(warm) || l2_due(warm) != l2_due(0) || l2_due(0) >= l2_due(old)) FAIL("ranks: in the load");
+    const uint32_t ov = DC_OVL_L2KEY + 2, ovo = DC_OVL_L2KEY + 3;   /* the stage is left: its overlay's pages like warm ones, one of an older stage and rare code last */
+    cd_gen[ov] = cd_gen[old] = 7;
+    if (l2_due(ov) != ~0u) FAIL("ranks: overlay page in the load");
+    left = 1;
+    if (l2_due(ov) != l2_due(warm) || l2_due(ovo) != ~0u || l2_due(old) != ~0u) FAIL("ranks: stage left");
+    left = 0; cd_gen[ov] = cd_gen[old] = 0;
 }
 /* which slot l2_file takes: 6 victim slots, the frames hold pages 30..45 */
 static void policy(void) {
