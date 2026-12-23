@@ -12,7 +12,19 @@
  *   A * coordinate + B * z; projection mode 0x873CD0 == 1, parallel: coordinate - A - B). The parallel box test takes
  *   the y radius for the outer x planes, as the original does.
  * func_005165D0 (flags, nodes, n, m, opts, scale): node n's cull word flags[n]; func_00516800 (n, bits): ORs bits into
- *   the words of n, its following siblings and all their children (0x873C10 flags, 0x873C14 nodes of 0x90 bytes). */
+ *   the words of n, its following siblings and all their children (0x873C10 flags, 0x873C14 nodes of 0x90 bytes).
+ *
+ * ---- Draw distance of the course and its scenery (user 2026-12-22: "the draw distance should be cut") ----
+ * One addition to the game's rules: while a CStageChip draws (dc_nncull_chip, set by the displayer dispatch in
+ * dc_gfx_policy.c), the sphere test of its model (0x5169E0 / 0x516B50 -> 0x5160C0) also answers "outside" when the
+ * sphere's nearest point is farther from the eye than
+ *     NC_DIST_A + NC_DIST_B x its radius.
+ * So a model is drawn whole or not at all, small ones go first, and nothing of a cut one is set up. Distance in a
+ * straight line: it does not change when the camera turns. A lens longer than the play camera's (cutscenes, p11 >
+ * NC_DIST_P11) sees farther by the same factor; a wider one (boost) changes nothing. One rule for every stage.
+ * CStageChip owns course, scenery and sky; enemies, rings, springs, rails with a class of their own, characters and
+ * effects are never cut. Not touched: the node walk below, and the chip's own test 0x1139B0 (sphere at chip + 0x160):
+ * it runs before a sky model is moved to the camera, and "outside" there keeps it from being moved. */
 #include <stdint.h>
 #include <math.h>
 
@@ -57,8 +69,7 @@ NC_INLINE nc_v3 nc_centre(const float *c, const float *m) {   /* func_00518230 *
     return p;
 }
 
-uint32_t __wrap_func_005160C0(uint32_t a0, uint32_t a1, float r) {
-    const nc_v3 p = nc_centre(NC_P(a0), NC_P(a1));
+static uint32_t nc_sphere(nc_v3 p, float r) {
     const uint32_t dep = nc_depth(p.z, r);
     const float *pl = NC_P(NC_PL), n = -r;
     uint32_t cross = dep;
@@ -96,6 +107,28 @@ uint32_t __wrap_func_005160C0(uint32_t a0, uint32_t a1, float r) {
     if (dep) return dep;
     if (!(p.y - pl[8] - pl[9] <= r) || p.y - pl[10] - pl[11] < n || !(p.x - pl[12] - pl[13] <= r) || p.x - pl[14] - pl[15] < n) return 0;
     return 0x20;
+}
+
+#define NC_PROJ11 0x0089C6F4u   /* the projection matrix D_0089C6E0, [1][1]: 1 / tan(half the vertical angle) */
+#define NC_DIST_A 200.0f
+#define NC_DIST_B 2.0f
+#define NC_DIST_P11 1.74f
+uint32_t dc_nncull_chip;   /* the CStageChip whose draw runs, 0: another class */
+uint32_t dc_nncull_dist;   /* models not drawn for the draw distance (report) */
+NC_INLINE int nc_past(nc_v3 p, float r) {
+    const float p11 = NC_F(NC_PROJ11);
+    float lim = NC_DIST_A + (NC_DIST_B + 1.0f) * r;
+    if (p11 > NC_DIST_P11) lim *= p11 * (1.0f / NC_DIST_P11);
+    return p.x * p.x + p.y * p.y + p.z * p.z > lim * lim;
+}
+uint32_t __wrap_func_005160C0(uint32_t a0, uint32_t a1, float r) {
+    const nc_v3 p = nc_centre(NC_P(a0), NC_P(a1));
+    const uint32_t v = nc_sphere(p, r);
+    if (dc_nncull_chip && v != 0x10 && a0 != dc_nncull_chip + 0x160u && NC_W(NC_MODE) != 1 && nc_past(p, r)) {
+        dc_nncull_dist++;
+        return 0x10;
+    }
+    return v;
 }
 
 uint32_t __wrap_func_005157C0(uint32_t a0, uint32_t a1, float hx, float hy, float hz) {
@@ -176,7 +209,7 @@ uint32_t __wrap_func_005165D0(uint32_t flags, uint32_t nodes, uint32_t n, uint32
         c = __wrap_func_005157C0(nd + 0x70, m, NC_F(nd + 0x84), NC_F(nd + 0x88), NC_F(nd + 0x8C));
     else {
         const float r = NC_F(nd + 0x7C);
-        if (!(0.0f == r)) c = __wrap_func_005160C0(nd + 0x70, m, r * (opts & 0x10 ? __wrap_func_00516C70(m) : scale));
+        if (!(0.0f == r)) c = nc_sphere(nc_centre(NC_P(nd + 0x70), NC_P(m)), r * (opts & 0x10 ? __wrap_func_00516C70(m) : scale));
     }
     c |= NC_W(f);
     NC_W(f) = c;
