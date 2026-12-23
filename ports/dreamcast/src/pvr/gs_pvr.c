@@ -3938,7 +3938,7 @@ _Static_assert(VB_ROOM / TA_VRAM_NUM * TA_VRAM_DEN >= TA_POOL_BYTES + (160u << 1
  *  - Nothing drawn: a triangle is drawn where it covers a pixel centre (HALF_OFFSET 7, KOS: centres at + 0.5), so one
  *    whose box holds no centre column or no centre row of the w x h target draws nothing, whatever its state (a far
  *    mesh: 40 % of the triangles of Dragon Road's start).  A strip loses its undrawn triangles at both ends (an even
- *    number at the front: the winding stays); inside it they stay.
+ *    number at the front: the winding stays); inside it they stay. So with back faces, where the header culls them.
  *  - Stored: per strip unit of <= 6 triangles an ISP/TSP, TSP and TCW word (12 B) and its vertices, a unit after the
  *    first repeating 2 vertices; a vertex is xyz (12), uv (8, or 4 packed), base colour (4), offset colour (4) as its
  *    polygon header says.  Global parameters and tile clips: none. */
@@ -4069,11 +4069,17 @@ static inline uint32_t strip_tail(const uint32_t *p, uint32_t n, float fw, float
 #undef V
     return r;
 }
+/* Triangle i of the strip at p is culled by the PVR: winding modes 2 / 3 (gs_pvr_vu_cull), det < 0 / > 0, mirrored for odd i. */
+static inline int strip_back(const uint32_t *p, uint32_t i, uint32_t mode) {
+    const float *const v = (const float *)(const void *)(p + 8 * i);
+    const float d = (v[9] - v[1]) * (v[18] - v[2]) - (v[17] - v[1]) * (v[10] - v[2]);
+    return (mode ^ i) & 1 ? d > 0.0f : d < 0.0f;
+}
 static uint32_t ta_pack(int l, ta_seg_t *sg, uint32_t ns, uint32_t pw, uint32_t ph) {
     const float fw = (float)pw, fh = (float)ph;
     const int hx = (int)(pw << 16 | 1), hy = (int)(ph << 16 | 1);
 #define MOVE(to) do { const uint32_t t_ = (to); if (t_ > a) { if (w != a) ta_shift(l, w, a, t_ - a); w += t_ - a; } } while (0)
-    uint32_t b = 0, vs = 28, un = 0, sv = 0;                     /* units, stored vertices under the header */
+    uint32_t b = 0, vs = 28, un = 0, sv = 0, cu = 0;                     /* units, stored vertices under the header */
     for (uint32_t j = 0; j < ns; j++) {
         const uint32_t e = sg[j].e[l];
         uint32_t i = sg[j].s[l], w = i, hdr = 0, a = i;          /* read / write index; the last entry kept is a header; */
@@ -4094,6 +4100,11 @@ static uint32_t ta_pack(int l, ta_seg_t *sg, uint32_t ns, uint32_t pw, uint32_t 
                             if (t > 2) k -= t - 2;
                             if (drop < -2) f = (uint32_t)(-drop - 2) & ~1u;   /* even: the winding of the rest stays */
                         }
+                        if (cu > 1 && n <= m) {                  /* back faces at both ends */
+                            while (k >= f + 3 && strip_back(p, f, cu)) f++;
+                            f &= ~1u;
+                            while (k >= f + 3 && strip_back(p, k - 3, cu)) k--;
+                        }
                         if (k < f + 3) drop = 1;                 /* one end's vertices and the other's: nothing between */
                         else {
                             if (f) { MOVE(i); a = i + f; }
@@ -4105,7 +4116,7 @@ static uint32_t ta_pack(int l, ta_seg_t *sg, uint32_t ns, uint32_t pw, uint32_t 
                     }
                 } else if (c >> 29 == 4) {
                     b += vs * sv; sv = 0;
-                    vs = 16 + (c >> 3 & 1 ? (c & 1 ? 4 : 8) : 0) + (c & 4);
+                    vs = 16 + (c >> 3 & 1 ? (c & 1 ? 4 : 8) : 0) + (c & 4); cu = p[1] >> 27 & 3;
                     if (hdr) {                                   /* every strip of the header before was undrawn */
                         MOVE(i); a = i;
                         w--;
@@ -4410,7 +4421,8 @@ static int pass_next(void) {
     strip_end(); vq_sync(); seg_close();
     for (int j = 0; j < nseg; j++) for (int l = 0; l < TA_NLISTS; l++)
         if (segs[j].e[l] > segs[j].s[l] && seg_scn[j] != strm && !scn[seg_scn[j]].sent) return 0;
-    if (strm_vram + POOL_VRAM > VB_ROOM || !strm_room()) return 0;
+    /* the pool by the bound, and chunks for the next pass: the first strip's, the current state's, some of the other lists */
+    if (strm_vram + TA_ENTRY_VRAM * TA_CHUNK * (ta_used - ta_nfree + 8u) > VB_ROOM) return 0;
     strm_more = 1;
     const int ok = opb_ok(strm);
     strm_more = 0;

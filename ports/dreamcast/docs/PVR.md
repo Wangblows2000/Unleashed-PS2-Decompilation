@@ -544,6 +544,12 @@ continues. The GS order holds between passes whatever the list, so a PT draw in 
 - Not proven on a console. Flycast draws the passes but ignores the region array's Z clear bit (without it all 32 cases pass too): only `ta_sets.sh` checks the bit.
   `tools/flycast/0007-ta-dump.patch` writes the first pass only.
 
+Pixels the cut spoiled in the battle, before the change (three pictures captured at the TA, disc 56b662c54 + counters, `pvr_fill -c 0` against `-c 1`):
+43 to 46 % of the screen differ, 34 to 38 % by 32 or more of 255. The whole picture is one scene of 1,001 to 1,052 KiB there (OP 401 to 467, PT 206 to 224,
+TR 356 to 376), so it is also at the limit of the vertex buffer. Its bytes: nothing without fog, no strip twice but 45 KiB, no invisible layers (5 to 7 KiB);
+units of six triangles repeat vertices for 101 to 107 KiB (the PVR's longest unit). What can go exactly: back faces the header culls by winding
+(3,500 to 4,400 of some 9,000 triangles under such headers in the frame): `ta_pack` now takes them off both ends of a strip, 62 to 87 KiB a picture.
+
 ### Two buffer sets of unequal size (hw-floor, 2026-12-23)
 Console photos of 2026-12-23: Jungle Joyride's pier without planks (water in their place), Eggmanland's lava floor over Sonic and
 through other floors, a black hole in it. All are the mid-frame cut: colour goes on, depth does not, so what is drawn after the

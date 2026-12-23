@@ -139,10 +139,10 @@ static void parse(const uint32_t *p, uint32_t n) {
             }
             obj_t *O = &ob[no - 1]; objn++; O->n++; T->obj = no - 1;
             O->x0 = fminf(O->x0, T->x0); O->x1 = fmaxf(O->x1, T->x1); O->y0 = fminf(O->y0, T->y0); O->y1 = fmaxf(O->y1, T->y1);
-            dr[cur].ntri++; (void)cm;
-            if (det != 0 && isfinite(det)) nt++;       /* zero area: still in the object, never a pixel */
+            dr[cur].ntri++;
+            /* zero area, or culled by winding (modes 2 / 3: det < 0 / > 0, the odd triangles of a strip mirrored): still in the object, never a pixel */
+            if (det != 0 && isfinite(det) && (cm < 2 || (det > 0) == (sn & 1 ? cm == 3 : cm == 2))) nt++;
             s[0] = s[1]; s[1] = v;
-            /* strip parity does not matter here: coverage and planes are orientation free, culling modes 2/3 are not used */
         } else s[sn] = v;
         sn++;
         if (p[0] >> 28 & 1) { sn = 0; objn = 0; }

@@ -60,7 +60,7 @@ static void emit_none(int si);
 #define DIE(...) do { printf("FAIL " __VA_ARGS__); putchar('\n'); exit(1); } while (0)
 
 /* order-dependent hash of (header, vertex tags, covered pixels) of every drawn triangle; stored bytes, object pointers */
-typedef struct { uint64_t h; uint32_t sto, ptr, hd, vs; uint16_t tile[TA_TILES], box[16][21]; } img_t;   /* box: tile as differences, modulo 65536 */
+typedef struct { uint64_t h; uint32_t sto, ptr, hd, vs, cu; uint16_t tile[TA_TILES], box[16][21]; } img_t;   /* box: tile as differences, modulo 65536 */
 static int raster = 1, shorts;   /* shorts: strips of one or two vertices (draw nothing) among the others */
 static void mix(img_t *g, uint32_t v) { g->h = (g->h ^ v) * 1099511628211ull; }
 static void img(img_t *g, const uint32_t *e, uint32_t cnt) {
@@ -68,7 +68,7 @@ static void img(img_t *g, const uint32_t *e, uint32_t cnt) {
     for (uint32_t i = 0; i < cnt; i++, e += 8) {
         if (e[0] >> 29 != 7) {
             if (n) DIE("header in strip");
-            if (e[0] >> 29 == 4) { g->hd = e[4]; g->vs = 16 + (e[0] >> 3 & 1 ? (e[0] & 1 ? 4 : 8) : 0) + (e[0] & 4); }
+            if (e[0] >> 29 == 4) { g->hd = e[4]; g->cu = e[1] >> 27 & 3; g->vs = 16 + (e[0] >> 3 & 1 ? (e[0] & 1 ? 4 : 8) : 0) + (e[0] & 4); }
             else mix(g, e[4]);
             continue;
         }
@@ -87,7 +87,8 @@ static void img(img_t *g, const uint32_t *e, uint32_t cnt) {
         }
         for (int t = 2; t < n && raster; t++) {
             const double ax = v[t-2][0], ay = v[t-2][1], bx = v[t-1][0], by = v[t-1][1], cx = v[t][0], cy = v[t][1];
-            if ((bx - ax) * (cy - ay) - (cx - ax) * (by - ay) == 0) continue;
+            const double det = (bx - ax) * (cy - ay) - (cx - ax) * (by - ay);
+            if (det == 0 || (g->cu > 1 && (det > 0) == (t & 1 ? g->cu == 2 : g->cu == 3))) continue;   /* culled by the PVR (t - 2 odd: mirrored) */
             int any = 0;
             double lo[2] = { ax, ay }, hi[2] = { ax, ay };                       /* only pixels in the triangle's box can pass */
             for (int k = t - 1; k <= t; k++) for (int c = 0; c < 2; c++) { if (v[k][c] < lo[c]) lo[c] = v[k][c]; if (v[k][c] > hi[c]) hi[c] = v[k][c]; }
@@ -113,7 +114,7 @@ static uint32_t gen(uint32_t *e, int hdr, int first) {
     if (hdr) {
         uint32_t *p; static const uint8_t cmp[4] = { 6, 6, 7, PVR_DEPTHCMP_GREATER };
         if (!first && rand() % 8 == 0) { p = NEW(); p[0] = 0x20000000; p[4] = (uint32_t)rand(); p[7] = p[4] | 1; }
-        p = NEW(); p[0] = 0x808C0000u | (cur.hdr[0] & 7u << 24) | (rand() & 0xD); p[4] = (uint32_t)rand(); p[1] = (uint32_t)cmp[p[4] >> 8 & 3] << 29;
+        p = NEW(); p[0] = 0x808C0000u | (cur.hdr[0] & 7u << 24) | (rand() & 0xD); p[4] = (uint32_t)rand(); p[1] = (uint32_t)cmp[p[4] >> 8 & 3] << 29 | (p[4] >> 10 & 3) << 27;
     }
     const int n = shorts && rand() % 16 == 0 ? 1 + rand() % 2 : 3 + rand() % (rand() % 3 ? 3 : 18);
     const float cx = rand() % (W * 16 + 320) / 16.f - 10, cy = rand() % (H * 16 + 320) / 16.f - 10, r = (rand() % 4 == 0 ? 20.f : rand() % 2 ? 0.6f : 2.f) * big;
