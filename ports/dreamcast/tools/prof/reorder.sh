@@ -3,6 +3,7 @@
 # Run it on the laptop in the port root of the tree to order (its Deck tree is used, nothing else may build in it); 2-3 h, resumable: STEP = 1-6.
 #  1 build with the present order file (PROF=1 NOSTATS=1), kept as build-snap/TAG0   2 traces of Dragon Road, night 0x3C, tutorial (tests/input/order)
 #  3 search the items and their order   4 link with it   5 the same items rearranged in the relinked layout   6 build, misses before / after, the same runs, ab.py
+# FLYCAST_PRIO=0 in the environment: its emulator runs go first in the queue (lead only).
 # Leaves the new text_order.txt in the working tree, uncommitted; results in build-order/TAG.log and on the Deck in build-deck-run/TAG{0,2}_SCENE.
 set -e
 T=${1:?TAG}; S=${2:-1}; cd "$(dirname "$0")/../.."; P=$PWD; D=tools/deck/deck.sh; export DECK_TREE=$(git rev-parse --show-toplevel)
@@ -18,7 +19,7 @@ runs() {    # runs BUILD GDI ELF TRACE: the three scenes at once
   local s m j=; for s in dr n3 tut; do
     case $s in dr) m='mark=bench:run_start@0;updates=300';; n3) m='mark=bench:run_start@60;updates=150';; tut) m='mark=hwm:run@60;updates=150';; esac
     j="$j $1_$s"; r "test -f .deck-jobs/$1_$s.nonce && [ \"\$(cat .deck-jobs/$1_$s.rc 2>/dev/null || echo 0)\" = 0 ]" && { echo "$1_$s runs or has run"; continue; }
-    DECK_NOSYNC=1 go run $1_$s -- env FLYCAST_GDLAT=0 FLYCAST_MEM=2000 '"PATH=$PATH:/opt/toolchains/sh-elf/bin"' sh tools/prof/updrun.sh $1_$s tests/input/order/$s.pad $2 $3 "'$m$4'" "''"; done
+    DECK_NOSYNC=1 go run $1_$s -- env FLYCAST_PRIO=${FLYCAST_PRIO:-1} FLYCAST_GDLAT=0 FLYCAST_MEM=2000 '"PATH=$PATH:/opt/toolchains/sh-elf/bin"' sh tools/prof/updrun.sh $1_$s tests/input/order/$s.pad $2 $3 "'$m$4'" "''"; done
   job $j; r "cd build-deck-run; wc -l $1_{dr,n3,tut}/cachesim_0.upd; grep -h ^RESULT $1_{dr,n3,tut}/result.txt; grep -cE 'PVR-GUARD|^FAULT|HANG' $1_{dr,n3,tut}/serial.txt || true"; }
 order() {   # order TAG ELF PREFIX_OF_WINDOWS ARGS...
   local t=$1 e=$2 w=$3; shift 3
