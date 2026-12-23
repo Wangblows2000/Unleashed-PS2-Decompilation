@@ -138,6 +138,18 @@ NI void consts(const dc_vu1_ta_t *const k) {
     S.fn = k->fogmask ? dc_strip_f : dc_strip_n;
     S.tgen = dc_vu1n_fb_gen;
 }
+/* ta_less of a batch: n entries, bit v of ss: a strip starts at vertex v (v > 0; bit n: the end).  Strip of k: (k + 3) / 6 units of <= 6
+ * triangles, 12 bytes each, the vertices, two again per further unit */
+AI uint32_t less(uint32_t ss, const uint32_t n, const uint32_t vs) {
+    uint32_t u = 0, x = n, p = 0;
+    ss &= ~1u;
+    do {
+        const uint32_t b = ss & -ss, v = (fu((float)(int32_t)b) >> 23) - 127;
+        ss ^= b;
+        u += (v - p + 3) * 43 >> 8; x -= 2; p = v;
+    } while (ss);
+    return 40 * n - (vs * (x + 2 * u) + 12 * u);                  /* (40: gs_pvr.c TA_ENTRY_VRAM) */
+}
 /* the punch-through list: its alpha (the GS alpha + 128 - the test's reference) in n written entries; the records hold min(255, 2 alpha) */
 NI void ptab(uint32_t *d, uint32_t n) {
     uint8_t *a = (uint8_t *)d + 27;
@@ -467,6 +479,7 @@ AI uint32_t strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nnmesh_pk_t *t, 
                 if (__builtin_expect(S.at != NULL, 0)) ptab(d, n);
                 d += 8 * n;
             }
+            *k->less += less(ss, n, k->vs);
         }
         if (__builtin_expect(near | (uint32_t)st, 0)) {           /* the lists' room again, the batch's first packet */
             k->d = d; dc_vu1_ta_sopen = 1; st = 0;
@@ -607,6 +620,7 @@ AI uint32_t skin_run(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const 
             k->d = d + m; d = gs_pvr_vu_grow(k); dend = k->dend;
             memcpy(d, aside + m, 4 * (8 * n - m)); d += 8 * n - m;
         } else d += 8 * n;
+        *k->less += less((ns[i] & 0x3FFFFFFu) | 1u << n, n, k->vs);
         if (__builtin_expect(cross | (uint32_t)st, 0)) {
             k->d = d; dc_vu1_ta_sopen = 1; st = 0;
             if (dc_vu1n_run_room(rt) < ROOM) { i++; break; }

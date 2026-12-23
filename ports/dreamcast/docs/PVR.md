@@ -400,9 +400,10 @@ OP / PT / TR: the game scenes only; picture: with the present copy and tile over
 
 ### Budget of a streamed scene: `ta_pack` only where it is needed (hw-pack 2026-12-22)
 The room is 640 KiB less 16 (`VB_ROOM`). `strm_send` adds to `strm_vram` what the TA stores for the entries it sends:
-- by the bound, 40 bytes an entry (5 / 4), without reading them: at the close of a scene if all that is left fits that way;
-  before that up to 192 KiB (`VB_LOOSE`), if the larger of the last two streamed scenes is over 4,096 entries and would have
-  fitted unread (`strm_loose`);
+- by the bound, without reading them: 40 bytes an entry (5 / 4) less what the writers know (`ta_less`: headers and clips store
+  nothing, the native strips store what their lengths say: about 30 bytes an entry). At the close of a scene if all that is
+  left fits that way; before that if the entries still to come would fit packed: `strm_rest`, by the larger of the last two
+  scenes plus a sixteenth, at least a pool, at `VB_PACKED` = 27 bytes (hw-walk; before: a fixed 192 KiB);
 - else counted by `ta_pack`, which reads the list and takes out what draws nothing: strips outside one edge or without a
   pixel centre, and such triangles at both ends (an even number at the front: winding kept). Most strips are decided by two
   or three vertices.

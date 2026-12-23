@@ -141,6 +141,7 @@ static uint32_t vu_fser;
 #define DC_GS_PVR_ZVRAM (DC_GS_PVR_VBUF < (1024u << 10) ? 864u << 10 : 0u)
 #define TA_VRAM_NUM 5u
 #define TA_VRAM_DEN 4u
+#define TA_ENTRY_VRAM (32u * TA_VRAM_NUM / TA_VRAM_DEN)   /* per entry not looked at; less where the writer said so (ta_less) */
 #ifndef SCN_MAX
 #define SCN_MAX 24     /* PVR scenes per batch (frame, or up to a mid-frame flush) */
 #endif
@@ -1922,7 +1923,7 @@ static int tgt_lookup_tex(uint32_t tbp0, uint32_t *ox, uint32_t *oy) { return tg
 
 static void seg_close(void) {
     if (cur_seg < 0) return;
-    for (int l = 0; l < TA_NLISTS; l++) segs[cur_seg].e[l] = ta_cnt[l];
+    for (int l = 0; l < TA_NLISTS; l++) { segs[cur_seg].e[l] = ta_cnt[l]; segs[cur_seg].le[l] = ta_less[l]; }
     cur_seg = -1;
 }
 /* width of the target's GS extent in PVR pixels (a screen-class target narrower than the display, e.g. FBW 8 = 512
@@ -2004,7 +2005,7 @@ static int seg_ensure(int ti, int clear) {
     }
     cur_seg = nseg++;
     seg_scn[cur_seg] = si;
-    for (int l = 0; l < TA_NLISTS; l++) { segs[cur_seg].s[l] = segs[cur_seg].e[l] = ta_cnt[l]; lserial[l] = 0; }
+    for (int l = 0; l < TA_NLISTS; l++) { segs[cur_seg].s[l] = segs[cur_seg].e[l] = ta_cnt[l]; segs[cur_seg].ls[l] = segs[cur_seg].le[l] = ta_less[l]; lserial[l] = 0; }
     T->lastdraw = ++draw_ctr;
     if (created) {
         if (scn[si].src >= 0) {
@@ -2542,8 +2543,8 @@ static int list_ready(int clear) {   /* scene segment, room for a small primitiv
     scn_t *s = &scn[seg_scn[cur_seg]];
     if (l == TA_TR) s->tr_seen = 1; else if (l == TA_PT) s->pt_seen = 1;
     if (lserial[l] != cur.serial) {
-        if (cur.clip_en) ta_put32(l, cur.clip);
-        ta_put32(l, (const uint32_t *)&cur.hdr);
+        if (cur.clip_en) { ta_put32(l, cur.clip); ta_less[l] += TA_ENTRY_VRAM; }
+        ta_put32(l, (const uint32_t *)&cur.hdr); ta_less[l] += TA_ENTRY_VRAM;
         s->reads |= (uint16_t)cur.reads;
         lserial[l] = cur.serial;
     }
@@ -3167,6 +3168,7 @@ static __attribute__((noinline)) void vu_consts(dc_vu1_ta_t *k) {   /* the state
       k->fu0 = ua * ((float)(int32_t)u * uf) + ub; k->fv0 = va * ((float)(int32_t)v * vf) + vb; }   /* as PF_BODY mode 0 */
     k->zsub = fk.zsub; k->zmul = fk.zmul; k->zadd = fk.zadd;
     k->fogmask = fk.fogmask; k->rgbor = fk.rgbor; k->alut = fk.alut; k->c8 = c8lut; k->mode = (uint32_t)fk.mode;
+    k->less = &ta_less[cur.list]; { const uint32_t c = cur.hdr.cmd; k->vs = 16 + (c >> 3 & 1 ? (c & 1 ? 4 : 8) : 0) + (c & 4); }   /* as ta_pack */
 }
 int gs_pvr_vu_begin(const uint32_t *tag, dc_vu1_ta_t *k) {
     const uint32_t n = tag[0] & 0x7FFF, w1 = tag[1];
@@ -3918,12 +3920,8 @@ static int vram_drain(void) {
  * Object pointers (console only: pvr_ta.h TA_OPB_CAP, Flycast has no limit): opb_ok, once per spill. */
 #define TA_POOL_BYTES (TA_NCHUNKS * TA_CHUNK * 32u)
 #define VB_ROOM (DC_GS_PVR_VBUF - 16384u)
-#define TA_ENTRY_VRAM (32u * TA_VRAM_NUM / TA_VRAM_DEN)
-/* A scene that goes on is sent unread up to here, if the larger of the last two streamed scenes is larger than the pool and would
- * have fitted unread. Its end is not known: this is what a scene of 25,000 entries (Dragon Road: 21 bytes an entry packed, 529
- * KiB) can nearly spare, 4,900 entries by the bound, 90 KiB more than packed. Such a scene is cut then (the pool shrinks with
- * the room left), so it must not come as a surprise: there 32 cuts, not 2, if every scene did it. */
-#define VB_LOOSE (192u << 10)
+/* What an entry stores after ta_pack, for the part of a scene still to come (strm_rest): Dragon Road 21 to 25 bytes. */
+#define VB_PACKED 27u
 _Static_assert(TA_POOL_BYTES / TA_VRAM_DEN * TA_VRAM_NUM <= VB_ROOM, "a scene from the TA pool alone must fit the vertex buffer");
 _Static_assert(VB_ROOM / TA_VRAM_NUM * TA_VRAM_DEN >= TA_POOL_BYTES + (160u << 10), "list streaming needs >= 160 KiB of input per scene beyond the pool");
 /* Entries of list l about to leave the pool in a streamed scene that needs it (strm_send): strips that draw nothing are
@@ -4152,17 +4150,26 @@ static int spill_owner(int l) {   /* the one open scene owning list l's live poo
  * on the console the TA would drop the last objects of the frame (HUD, radar map) from the full tiles instead. */
 static int opb_short;   /* opb_ok refused (pool_short) */
 static uint32_t opb_p[TA_NLISTS], strm_ptr;   /* pointers: the scene's pool entries per list (last opb_scan); sent */
-static uint32_t opb_scan(int si, uint32_t run) {   /* reads run entries of each chunk -> pool entries of the scene */
+static int opb_scn = -1;   /* scene and run of what ta_opb_i, ta_opb_pool and opb_p hold */
+static uint32_t opb_run;
+/* reads run entries of each chunk (TA_OPB_RUN: of what came since the last scan) -> pool entries of the scene */
+static uint32_t opb_scan(int si, uint32_t run) {
     uint32_t n = 0;
-    memset(ta_opb_pool, 0, sizeof ta_opb_pool);
+    const int again = si != opb_scn || run > opb_run;
+    opb_scn = si; opb_run = run;
     for (int l = 0; l < TA_NLISTS; l++) {
-        uint32_t s = 0, e = 0; opb_p[l] = 0;
+        const uint32_t i = again ? 0 : ta_opb_i[l];
+        uint32_t s = i, e = i;
+        if (!i) { opb_p[l] = 0; memset(ta_opb_pool[l], 0, sizeof ta_opb_pool[l]); }
         for (int j = 0; j < nseg; j++) {
             if (seg_scn[j] != si || segs[j].e[l] <= segs[j].s[l]) continue;
-            if (segs[j].s[l] != e) { opb_p[l] += ta_opb_est(l, s, e, run); s = segs[j].s[l]; }   /* else adjacent: one range */
-            e = segs[j].e[l]; n += e - segs[j].s[l];
+            n += segs[j].e[l] - segs[j].s[l];
+            if (segs[j].e[l] <= i) continue;
+            if (segs[j].s[l] > e) { opb_p[l] += ta_opb_est(l, s, e, run); s = segs[j].s[l]; }   /* else adjacent: one range */
+            e = segs[j].e[l];
         }
         opb_p[l] += ta_opb_est(l, s, e, run);
+        ta_opb_i[l] = e;
     }
     return n;
 }
@@ -4188,30 +4195,38 @@ static int opb_ok(int si) {
     return r;
 }
 /* The one way of a streamed scene's entries to the TA (list_spill, strm_next, strm_close): count what the TA stores for
- * them, and their object pointers, and send them. They are read (ta_pack) only where the bound is not enough: while the
- * scene goes on, past VB_LOOSE (strm_loose); when it closes, if what is left does not fit by the bound. The pointers are
+ * them, and their object pointers, and send them. They are read (ta_pack) only where the bound (TA_ENTRY_VRAM, less what the
+ * writers know: ta_less) is not enough: while the scene goes on, if what is likely to follow (strm_rest) would not fit
+ * packed; when it closes, if what is left does not fit by the bound. The pointers are
  * opb_p, the estimate of the last opb_scan, made of the entries as they were before ta_pack: packing only takes undrawn
  * triangles out, so it does not fall below the same estimate of what is sent by more than the sampling error. opb_scan
  * must run after the last entry went into the pool. */
 static uint32_t strm_in, strm_last[2];   /* entries of the streamed scene so far, before packing; of the last two */
-static uint32_t strm_loose(void) {   /* see VB_LOOSE; a small target's scene (a hundred entries) says nothing about the next */
-    const uint32_t m = strm_last[0] > strm_last[1] ? strm_last[0] : strm_last[1];
-    return m > TA_POOL_ENTRIES && m * TA_ENTRY_VRAM <= VB_ROOM ? VB_LOOSE : 0;
+/* Bytes to keep for the entries that follow in the scene: by the larger of the last two scenes, a sixteenth more, a pool's worth at
+ * least. Too little cuts the scene (the pool shrinks with the room left). A small target's scene (a hundred entries) says
+ * nothing about the next: all of the buffer. */
+static uint32_t strm_rest(void) {
+    uint32_t m = strm_last[0] > strm_last[1] ? strm_last[0] : strm_last[1];
+    if (m <= TA_POOL_ENTRIES) return VB_ROOM;
+    m += m / 16;
+    return (m > strm_in + TA_POOL_ENTRIES ? m - strm_in : TA_POOL_ENTRIES) * VB_PACKED;
 }
 static void strm_send(int si, int l, ta_seg_t *sg, uint32_t ns, int keep_open) {
     const tgt_t *T = &tg[scn[si].tgt];
     const uint64_t t0 __attribute__((unused)) = DC_STAT_NS();
-    uint32_t n = 0, a = 0;                                  /* entries: of the list, of the scene (closing: all to come) */
+    uint32_t n = 0, b = 0, a = 0;                           /* entries of the list; bytes at most: it, the scene (closing: all to come) */
     for (uint32_t j = 0; j < ns; j++) {
         n += sg[j].e[l] - sg[j].s[l];
-        for (int c = 0; c < TA_NLISTS; c++) if (strm < 0 && !(strm_done >> c & 1)) a += sg[j].e[c] - sg[j].s[c];
+        b += (sg[j].e[l] - sg[j].s[l]) * TA_ENTRY_VRAM - (sg[j].le[l] - sg[j].ls[l]);
+        for (int c = 0; c < TA_NLISTS; c++)
+            if (strm < 0 && !(strm_done >> c & 1)) a += (sg[j].e[c] - sg[j].s[c]) * TA_ENTRY_VRAM - (sg[j].le[c] - sg[j].ls[c]);
     }
     if (strm < 0) strm_done |= 1u << l;
     strm_in += n;
-    if (strm_vram + (strm < 0 ? a : n) * TA_ENTRY_VRAM <= (strm < 0 ? VB_ROOM : strm_loose())) strm_vram += n * TA_ENTRY_VRAM;
+    if (strm_vram + (strm < 0 ? a : b + strm_rest()) <= VB_ROOM) strm_vram += b;
     else { strm_vram += ta_pack(l, sg, ns, T->pw, T->ph); DC_STAT(S.pack_n += n); }
     DC_STAT(S.pack_ns += DC_STAT_NS() - t0);
-    strm_ptr += opb_p[l]; opb_p[l] = 0;
+    strm_ptr += opb_p[l]; opb_p[l] = 0; ta_opb_i[l] = 0;
     if (strm >= 0) for (uint32_t t = 0; t < TA_TILES; t++) ta_opb_tile[l][t] += ta_opb_pool[l][t];   /* < 0: closing */
     strm_bytes += ta_send_list(l, sg, ns, keep_open);
 }
@@ -4253,7 +4268,7 @@ static int list_spill(int chk) {   /* chk 0: strm_next has asked opb_ok */
     strm_send(si, l, sg, ns, 1);
     ta_release(l);
     strm_lim();
-    for (int j = 0; j < nseg; j++) segs[j].s[l] = segs[j].e[l] = 0;
+    for (int j = 0; j < nseg; j++) segs[j].s[l] = segs[j].e[l] = segs[j].ls[l] = segs[j].le[l] = 0;
     lserial[l] = 0;
     S.spills++;
     return 1;
@@ -4270,7 +4285,7 @@ static int strm_next(int l) {
     const int e = strm_l;
     strm_send(strm, e, sg, ns, 0);
     ta_release(e);
-    for (int j = 0; j < nseg; j++) segs[j].s[e] = segs[j].e[e] = 0;
+    for (int j = 0; j < nseg; j++) segs[j].s[e] = segs[j].e[e] = segs[j].ls[e] = segs[j].le[e] = 0;
     lserial[e] = 0;
     strm_done |= 1u << e; strm_l = b;
     return list_spill(0);
