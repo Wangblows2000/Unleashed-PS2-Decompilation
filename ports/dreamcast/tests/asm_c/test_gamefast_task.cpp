@@ -38,6 +38,8 @@ static void T(u32 w) { if (ntr < (1u << 20)) tr[ntr++] = w; }
 static u32 fbits(f32 f) { u32 u; memcpy(&u, &f, 4); return u; }
 static u32 hsh(u32 a, u32 b) { u64 x = seedv ^ ((u64)a << 32 | b); x ^= x >> 33; x *= 0xff51afd7ed558ccdull; x ^= x >> 33; x *= 0xc4ceb9fe1a85ec53ull; x ^= x >> 33; return (u32)x; }
 static u32 node_new(u32 parent, u32 kind);
+static int no2;   /* test_task: trees without flag bit 2 (its may-update call is always out of line) */
+static uint16_t fbit(u32 h) { const u32 k = h % 6; return no2 && k == 1 ? 0 : (uint16_t)(1u << k); }
 static void unlink_node(u32 n) {   /* parent pointer at +0x24 (harness field) */
     u32 p = M32(n + 0x24); if (!p) return;
     u32 *pp = (u32 *)(uintptr_t)(p + 0x14);
@@ -58,7 +60,7 @@ static u32 stub(u32 slot, u32 a0, u32 a1, u32 a2, u32 a3, u32 t0, u32 t1, u32 t2
         return h & 0x10;
     }
     case 0x10:     /* start: sometimes sets state bits */
-        if ((h & 7) == 0) M16(a0 + 4) |= (uint16_t)(1u << ((h >> 3) % 6));
+        if ((h & 7) == 0) M16(a0 + 4) |= fbit(h >> 3);
         if ((h & 0x3F) == 1) M16(a0 + 4) |= 0x8000;
         return h & 0x100;
     case 0x1C:     /* may update */
@@ -69,11 +71,19 @@ static u32 stub(u32 slot, u32 a0, u32 a1, u32 a2, u32 a3, u32 t0, u32 t1, u32 t2
         return h;
     case 0x14:     /* update: flag changes on itself / a child / a sibling, a new child, depth word read */
         T(M32(TASK_DEPTH));
-        if ((h & 0xF) == 0) M16(a0 + 4) |= (uint16_t)(1u << ((h >> 4) % 6));
-        if ((h & 0xF) == 1 && M32(a0 + 0x14)) M16(M32(a0 + 0x14) + 4) |= (uint16_t)(1u << ((h >> 4) % 6));
+        if ((h & 0xF) == 0) M16(a0 + 4) |= fbit(h >> 4);
+        if ((h & 0xF) == 1 && M32(a0 + 0x14)) M16(M32(a0 + 0x14) + 4) |= fbit(h >> 4);
         if ((h & 0xF) == 2 && M32(a0 + 0xC)) M16(M32(a0 + 0xC) + 4) |= 0x20;
         if ((h & 0x1F) == 3 && heap_top < HEAP + 0xF0000) node_new(a0, h >> 20);
         if ((h & 0x3F) == 4) M16(a0 + 0x1A) = (uint16_t)(h >> 16);
+        /* tasks leaving and joining the list being walked: the next sibling, itself, its first child; a new last sibling */
+        if ((h & 0x3F) == 5 && M32(a0 + 0xC) && M32(M32(a0 + 0xC) + 0x24)) unlink_node(M32(a0 + 0xC));
+        if ((h & 0x3F) == 6) unlink_node(a0);
+        if ((h & 0x3F) == 7 && M32(a0 + 0x14)) unlink_node(M32(a0 + 0x14));
+        if ((h & 0x3F) == 8 && M32(a0 + 0x24) && heap_top < HEAP + 0xF0000) node_new(M32(a0 + 0x24), h >> 20);
+        /* an input byte / the enable byte of a later may-update */
+        if ((h & 0xF) == 9) *(volatile u8 *)(uintptr_t)(0x00880300u + (h >> 8 & 15)) ^= 1;
+        if ((h & 0x3F) == 10 && M32(a0 + 0xC) && M32(M32(a0 + 0xC) + 0xAC)) *(volatile u8 *)(uintptr_t)(M32(a0 + 0xC) + 0xB4) ^= 1;
         return h & 0x200;
     }
     return 0;
@@ -118,15 +128,31 @@ static u32 s_bualloc(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32,
 static u32 s_bufree(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
 static u32 s_butask(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
 extern "C" u32 func_001F3360(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
-static void *resolve(u32 addr) {   /* vtable words: 0x00100000 | slot */
+extern "C" u32 func_001F7B00(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
+extern "C" u32 func_000D51A0(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32) { return 1; }
+/* The vtable words of a disc are linked addresses (tools/make_psdata.py --fnptr): LK(f) in most runs, the PS2 address in
+ * the rest. The natives must answer both in place: calls of the native pass that went out of line are counted. */
+#define LK(f) ((u32)(uintptr_t)(f))
+static int native_; static long ool_yes, ool_sw, ool_flt, tr_yes, tr_sw, tr_flt;
+static u32 n_sw(u32 a0, u32 a1, u32 a2, u32 a3, u32 t0, u32 t1, u32 t2, u32 t3, f32 f12, f32 f13, f32 f14, f32 f15, f32 f16, f32 f17, f32 f18, f32 f19) {
+    const int on = *(volatile int8_t *)(uintptr_t)(a0 + 0xB4) != 0;
+    if (!on || (*(u8 *)(uintptr_t)M32(a0 + 0xAC) == 1 || *(u8 *)(uintptr_t)M32(a0 + 0xB0) == 1) == *(volatile int8_t *)(uintptr_t)(a0 + 0xB5)) ool_sw++;   /* no change of state: had to be in place */
+    return func_001F7B00(a0, a1, a2, a3, t0, t1, t2, t3, f12, f13, f14, f15, f16, f17, f18, f19);
+}
+static void *resolve(u32 addr) {   /* vtable words: linked addresses, PS2 addresses, 0x00100000 | slot */
+    if (addr == LK(func_001F7B00)) addr = 0x001F7B00;
+    if (addr == LK(func_000D51A0)) addr = 0x000D51A0;
+    if (addr == LK(func_001F3360)) addr = 0x001F3360;
     switch (addr) {
+    case 0x001F7B00: if (native_) return (void *)n_sw; tr_sw++; return (void *)func_001F7B00;   /* test_task, test_sw: translated */
+    case 0x000D51A0: ++*(native_ ? &ool_yes : &tr_yes); return (void *)func_000D51A0;
     case 0x00100008: return (void *)s_0x08; case 0x00100010: return (void *)s_0x10;
     case 0x00100014: return (void *)s_0x14; case 0x0010001C: return (void *)s_0x1C;
     case 0x00100064: return (void *)s_0x64;   /* test_sw: switch-state change virtual */
     case 0x00100070: return (void *)s_tv;     /* test_tt: timer expiry virtual */
     case 0x00100074: return (void *)s_rf;     /* test_rc: another collision filter */
     case 0x00100078: return (void *)s_rc;     /* test_rc: shape castRay */
-    case 0x001F3360: return (void *)func_001F3360;   /* test_rc: CCollisionFilter thunk (translated) */
+    case 0x001F3360: ++*(native_ ? &ool_flt : &tr_flt); return (void *)func_001F3360;   /* test_rc: CCollisionFilter thunk (translated) */
     case 0x00100084: return (void *)s_swc;    /* test_sw3: ray collector */
     case 0x00100088: return (void *)s_sal;    /* test_sw3: frame allocator push */
     case 0x0010008C: return (void *)s_sfr;    /* test_sw3: frame allocator block pop */
@@ -152,7 +178,10 @@ static void *resolve(u32 addr) {   /* vtable words: 0x00100000 | slot */
 typedef struct { volatile u32 key; void *volatile fn; } dc_ic_t;
 extern "C" { dc_ic_t dc_rmemo[1024]; }   /* resolve memo (empty: every probe misses into the recording mips_resolve) */
 extern "C" {
-void *mips_resolve(u32 addr) { T(0x5E50 << 16); T(addr); return resolve(addr); }
+void *mips_resolve(u32 addr) {   /* the native walk answers these two itself */
+    if (addr != 0x001F7B00u && addr != 0x000D51A0u && addr != LK(func_001F7B00) && addr != LK(func_000D51A0)) { T(0x5E50 << 16); T(addr); }
+    return resolve(addr);
+}
 void *mips_resolve_w(u32 addr, u32 h1, u32 h2, u32 h3) { T(0x5E57 << 16); T(addr); T(h1); T(h2); T(h3); return resolve(addr); }
 void *dc_ic_miss(dc_ic_t *, u32 addr) { return mips_resolve(addr); }
 void *dc_ic_miss_w(dc_ic_t *, u32 addr, u32 h1, u32 h2, u32 h3) { return mips_resolve_w(addr, h1, h2, h3); }
@@ -161,8 +190,8 @@ u32 func_00539F80(u32 a0, u32 a1, u32 a2) { T(0x539F << 16); T(a0); T(a2); (void
 u32 func_000E4CE0(void) { return 0; }
 }
 static u32 node_new(u32 parent, u32 kind) {
-    u32 n = heap_top; heap_top += 0x40;
-    memset((void *)(uintptr_t)n, 0, 0x40);
+    u32 n = heap_top; heap_top += 0xC0;
+    memset((void *)(uintptr_t)n, 0, 0xC0);
     M32(n + 0x1C) = VTB + (kind & 7) * 0x40;
     M16(n + 4) = 0; M32(n + 0x24) = parent;
     if (parent) {   /* append at the tail of the child list */
@@ -172,6 +201,7 @@ static u32 node_new(u32 parent, u32 kind) {
     }
     return n;
 }
+#define SWIN (VTB + 0x300u)   /* 16 input bytes */
 static void build(u32 parent, int depth, u32 r) {
     int nk = (int)(hsh(r, 77) % (depth ? 5 : 7));
     for (int i = 0; i < nk; i++) {
@@ -179,8 +209,15 @@ static void build(u32 parent, int depth, u32 r) {
         static const uint16_t fl[] = { 0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0, 0x81, 0x82, 0x90, 0xB0, 0x83, 0x8080, 0x80A0,
                                        0x84, 0x22, 0x10, 0x01, 0x02, 0x0, 0x80, 0x80 };
         M16(n + 4) = fl[h % (sizeof fl / sizeof fl[0])];
+        if (no2) M16(n + 4) &= ~2;
         if ((h >> 4 & 7) == 0) M16(n + 4) |= 0x8000;
         M16(n + 0x1A) = (h >> 8 & 3) == 0 ? (uint16_t)(1u << (h >> 10 & 3)) : 0;
+        /* switch state of func_001F7B00 (kinds 0-2): enable, current, previous byte, two input bytes */
+        static const int8_t sv[4] = { 0, 1, 2, -1 };
+        const u32 g = hsh(h, 5);
+        *(volatile int8_t *)(uintptr_t)(n + 0xB4) = (g & 3) ? 1 : 0; *(volatile int8_t *)(uintptr_t)(n + 0xB5) = g >> 2 & 7 ? g >> 5 & 1 : sv[g >> 5 & 3];
+        *(volatile int8_t *)(uintptr_t)(n + 0xB6) = sv[g >> 7 & 3];
+        M32(n + 0xAC) = SWIN + (g >> 9 & 15); M32(n + 0xB0) = SWIN + (g >> 13 & 15);
         if (depth < 4) build(n, depth + 1, h);
     }
 }
@@ -199,11 +236,18 @@ int map_window(void) {   /* before test_task / test_ktable / test_sap */
 }
 int test_task(void) {
     for (u32 k = 0; k < 8; k++) for (u32 s = 8; s <= 0x1C; s += 4) M32(VTB + k * 0x40 + s) = 0x00100000u | s;
-    long bad = 0, runs = 0, calls = 0;
+    long bad = 0, runs = 0, calls = 0, oy = 0, os = 0;
+    tr_yes = tr_sw = 0;
     for (u32 seed = 1; seed <= 4000; seed++) {
+        ool_yes = ool_sw = 0;
         memset((void *)(uintptr_t)GLO, 0, GSZ); memset((void *)(uintptr_t)HEAP, 0, 0x100000);
         for (u32 k = 0; k < 8; k++) for (u32 s = 8; s <= 0x1C; s += 4) M32(VTB + k * 0x40 + s) = 0x00100000u | s;
+        for (u32 k = 0; k < 3; k++) M32(VTB + k * 0x40 + 0x64) = 0x00100064u;
+        for (u32 k = 0; k < 3; k++) M32(VTB + k * 0x40 + 0x1C) = seed & 3 ? LK(func_001F7B00) : 0x001F7B00u;
+        M32(VTB + 3 * 0x40 + 0x1C) = seed & 3 ? LK(func_000D51A0) : 0x000D51A0u;
+        no2 = (seed >> 2) & 1;
         seedv = seed * 0x9E3779B97F4A7C15ull;
+        for (u32 k = 0; k < 16; k += 4) M32(SWIN + k) = 0x01020001u >> (hsh(seed, 40 + k) & 24);
         heap_top = HEAP;
         M32(TASK_MAIN) = seed % 50 == 0 ? 0 : MAINT;   /* 1 run in 50: first-call lazy main-task path */
         M32(TASK_DEPTH) = seed & 3;
@@ -218,10 +262,12 @@ int test_task(void) {
         for (int v = 0; v < 2; v++) {
             if (v) memset((void *)(uintptr_t)HEAP, 0, 0x100000);
             load(snapG, snapH, hsave); heap_top = hsave; ntr = 0; ncall = 0; h_sp = 0;
+            native_ = v && M32(TASK_MAIN);   /* the first-call path is the translated original */
             rv[v] = (v ? __wrap_func_000E48A0 : func_000E48A0)(root, a1, 0x11112222u, 0xA3A3A3A3u, 0x7, 0x8, 0x9, 0xA, dt,
                                                                 1.5f, -2.5f, 3.25f, 0.0f, -0.0f, 7.0f, 8.0f);
             if (!v) { save(memG, memH, 0x01100000u); memcpy(trA, tr, ntr * 4); ntrA = ntr; }
         }
+        native_ = 0; if (no2) { oy += ool_yes; os += ool_sw; }
         runs++; calls += ncall;
         int same_tr = ntrA == ntr && !memcmp(trA, tr, ntr * 4), same_mem = !memcmp(memG, (void *)(uintptr_t)GLO, GSZ) && !memcmp(memH, (void *)(uintptr_t)HEAP, 0x100000);
         if ((!same_tr || !same_mem || rv[0] != rv[1]) && bad++ < 6) {
@@ -230,8 +276,10 @@ int test_task(void) {
                    same_tr ? "same" : "DIFF", ntrA, ntr, i, i < ntrA ? trA[i] : 0, i < ntr ? tr[i] : 0, same_mem ? "same" : "DIFF", rv[0], rv[1]);
         }
     }
-    printf("func_000E48A0: %ld walks (%ld virtual calls), %ld mismatches\n", runs, calls, bad);
-    return bad != 0;
+    no2 = 0;
+    printf("func_000E48A0: %ld walks (%ld virtual calls), %ld mismatches; may-update calls of the original %ld + %ld, native out of line that had to be in place %ld + %ld\n",
+           runs, calls, bad, tr_yes, tr_sw, oy, os);
+    return bad != 0 || oy || os || tr_yes < 1000 || tr_sw < 1000;
 }
 
 /* ---- func_001FF1D0 (KeyTable pair test) and func_001EF830 (pair filter): translated originals (FF6F0 index check,
@@ -243,6 +291,8 @@ u32 func_001FF1D0(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f3
 u32 func_001EF830(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
 u32 __wrap_func_001FF1D0(u32 a, u32 b);
 u32 __wrap_func_001EF830(u32 self, u32 a, u32 b);
+u32 func_001F3260(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32);
+u32 __wrap_func_001F3260(u32 out, u32 self, u32 a, u32 b);
 u32 __real_func_001FF1D0(u32 a, u32 b) { return func_001FF1D0(a, b, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0); }
 }
 #define KT_TABLE 0x00872F90u
@@ -273,6 +323,11 @@ int test_ktable(void) {
                 const u32 e1 = __wrap_func_001EF830(0x1234u, aa, bb);
                 const int t4 = h_trap;
                 n_ += 2;
+                /* the collidable filter's virtual around it: result byte (its neighbours kept) and v0 */
+                M32(0x00873124u) = aa; M32(0x0087315Cu) = bb;
+                M32(0x00873180u) = 0xA5A5A5A5u; const u32 f0 = func_001F3260(0x00873181u, 0x1234u, 0x00873100u, 0x00873140u, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0), m0 = M32(0x00873180u);
+                M32(0x00873180u) = 0xA5A5A5A5u; const u32 f1 = __wrap_func_001F3260(0x00873181u, 0x1234u, 0x00873100u, 0x00873140u), m1 = M32(0x00873180u);
+                if ((f0 != f1 || m0 != m1) && bad++ < 6) printf("1F3260 MISMATCH seed %u a %08x b %08x: %u/%u %08x/%08x\n", seed, aa, bb, f0, f1, m0, m1);
                 if ((r0 != r1 || e0 != e1 || t1 - t0 != t2 - t1 || t3 - t2 != t4 - t3) && bad++ < 6)
                     printf("1FF1D0/1EF830 MISMATCH seed %u a %08x b %08x: pair %u/%u filter %u/%u traps %d/%d %d/%d\n", seed,
                            aa, bb, r0, r1, e0, e1, t1 - t0, t2 - t1, t3 - t2, t4 - t3);
@@ -666,7 +721,7 @@ extern "C" {
 float dc_vu0_vf[32][4] __attribute__((aligned(16))), dc_vu0_acc[4], dc_vu0_q, dc_vu0_i, dc_vu0_sink[4];
 u32 dc_vu0_vi[32];
 u32 Matrix4_Multiply(u32, u32, u32);
-u32 __wrap_Matrix4_Multiply(u32, u32, u32);
+u32 mat4_ref(u32, u32, u32);   /* tests/asm_c/mat4_ref.c */
 }
 #define M4_LO 0x00E00000u
 static float m4_val(u32 h) {
@@ -704,7 +759,7 @@ int test_m4(void) {
         u32 rv[2];
         for (int v = 0; v < 2; v++) {
             memcpy((void *)(uintptr_t)M4_LO, sv, 0x200); memcpy(dc_vu0_vf, svf, sizeof svf); memcpy(dc_vu0_acc, sacc, 16); h_sp = 0;
-            rv[v] = v ? __wrap_Matrix4_Multiply(a0, a1, a2) : Matrix4_Multiply(a0, a1, a2);
+            rv[v] = v ? mat4_ref(a0, a1, a2) : Matrix4_Multiply(a0, a1, a2);
             memcpy(mem[v], (void *)(uintptr_t)M4_LO, 0x200); memcpy(vs[v], dc_vu0_vf, sizeof dc_vu0_vf); memcpy(vs[v] + sizeof dc_vu0_vf, dc_vu0_acc, 16);
         }
         n_++;
@@ -882,6 +937,12 @@ u32 func_0051EDE0(u32 a0) { T(0xEDE0); T(a0); return hsh(++ncall, a0); }
 #define TX_LO 0x00E60000u
 #define TX_SZ 0x00004000u
 static u8 txS[TX_SZ], txA[TX_SZ];
+extern "C" {   /* list changes: the native drops its lookup memo, the change itself is made by the test */
+u32 __real_func_0050A020(u32, u32, u32, u32) { return 0; }
+u32 __real_func_0050A0E0(u32, u32, u32, u32) { return 0; }
+u32 __real_func_0050A170(u32, u32, u32, u32) { return 0; }
+u32 __wrap_func_0050A020(u32, u32, u32, u32); u32 __wrap_func_0050A0E0(u32, u32, u32, u32); u32 __wrap_func_0050A170(u32, u32, u32, u32);
+}
 int test_tx(void) {
     long bad = 0, n_ = 0;
     for (u32 seed = 1; seed <= 40000; seed++) {
@@ -904,10 +965,20 @@ int test_tx(void) {
         const u32 b = (hk >> 12) & 3;
         if ((hk >> 16) & 1) { M32(s + 0xC) = M32(kp); M32(s + 0x10) = (hk >> 17) & 1 ? b : b ^ 1; }
         memcpy(txS, (void *)(uintptr_t)TX_LO, TX_SZ);
-        u32 rv[2][2];
+        u32 rv[2][12] = {};
         for (int v = 0; v < 2; v++) {
             memcpy((void *)(uintptr_t)TX_LO, txS, TX_SZ);
             ntr = 0; ncall = 0; h_sp = 0;
+            if (v) __wrap_func_0050A170(0, 0, 0, 0);   /* another list at the same address */
+            for (u32 q = 0; q < 5; q++) {   /* a run of lookups; between them a node unlinked (left in memory), or its key given to another */
+                const u32 g = hsh(seed, 600 + q), nd = TX_LO + 0x100 + 0x40 * (n ? (g >> 4) % n : 0);
+                M32(kp + 4) = 0x1000 + (g >> 12) % (nk + 2);
+                rv[v][2 + q] = v ? __wrap_func_005096A0(s, kp + 4) : func_005096A0(s, kp + 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+                if (n && (g & 3) == 0 && M32(nd)) {
+                    M32(M32(nd) + 4) = M32(nd + 4); M32(M32(nd + 4)) = M32(nd); M32(nd) = 0;
+                    if (v) (g & 4 ? __wrap_func_0050A020 : __wrap_func_0050A0E0)(0, 0, 0, 0);
+                }
+            }
             if (v) { rv[v][0] = __wrap_func_005096A0(s, kp); rv[v][1] = __wrap_func_00509500(s, kp, b); }
             else {
                 rv[v][0] = func_005096A0(s, kp, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
@@ -1450,7 +1521,7 @@ int test_rc(void) {
         M32(th + 4) = rays; M32(th + 8) = flt + 0x14 * ((hsh(seed, 3) & 1) ? 1 : 0); M32(th + 0xC) = outs; M32(th + 0x10) = 16 + 4 * (hsh(seed, 4) % 4);
         const u32 fo = M32(th + 8);
         M32(fo) = flt + 0x40;
-        M32(flt + 0x40 + 0xC) = (hsh(seed, 5) % 3) ? 0x001F3360u : 0x00100074u;
+        M32(flt + 0x40 + 0xC) = (hsh(seed, 5) % 3) ? (seed & 3 ? LK(func_001F3360) : 0x001F3360u) : 0x00100074u;
         M32(c) = (hsh(seed, 6) % 6) ? sh : 0;
         M32(sh) = sh + 0x40; M32(sh + 0x40 + 0x18) = 0x00100078u;
         M32(c + 8) = tf; M32(c + 0x1C) = hsh(seed, 7) % n;
@@ -1460,13 +1531,13 @@ int test_rc(void) {
         const f32 fa = 1.5f, fb = -2.25f;
         for (int v = 0; v < 2; v++) {
             memcpy((void *)(uintptr_t)RC_LO, rcS, RC_SZ);
-            ntr = 0; ncall = 0; h_sp = 0;
+            ntr = 0; ncall = 0; h_sp = 0; native_ = v;
             rv[v] = fbits((v ? __wrap_func_00587280 : func_00587280)(th, hd + 0x40, i, 0x3333u, 0x4444u, 0x5555u, 0x6666u, 0x7777u, fa, 0, 0, 0, 0, 0, 0, fb));
             if (!v) {
                 memcpy(rcA, (void *)(uintptr_t)RC_LO, RC_SZ);
                 ntrA = 0;
                 for (u32 k = 0; k < ntr;) {   /* drop the translation's resolve of the CCollisionFilter thunk */
-                    if (tr[k] == 0x5E570000u && k + 1 < ntr && tr[k + 1] == 0x001F3360u) { k += 5; continue; }
+                    if (tr[k] == 0x5E570000u && k + 1 < ntr && (tr[k + 1] == 0x001F3360u || tr[k + 1] == LK(func_001F3360))) { k += 5; continue; }
                     trA[ntrA++] = tr[k++];
                 }
             }
@@ -1478,8 +1549,9 @@ int test_rc(void) {
             printf("587280 MISMATCH seed %u: f0 %08x/%08x trace %u/%u (first diff %u), mem diff at %08x\n", seed, rv[0], rv[1], ntrA, ntr, k, RC_LO + o);
         }
     }
-    printf("func_00587280: %ld candidates (%ld stub calls), %ld mismatches\n", n_, hits, bad);
-    return bad != 0;
+    native_ = 0;
+    printf("func_00587280: %ld candidates (%ld stub calls), %ld mismatches; filter calls of the original %ld, native %ld\n", n_, hits, bad, tr_flt, ool_flt);
+    return bad != 0 || ool_flt || tr_flt < 1000;
 }
 
 /* ---- func_00611EC0 hkp3AxisSweep::castRay (translated) vs native: 0-40 objects with random quantised AABBs on three

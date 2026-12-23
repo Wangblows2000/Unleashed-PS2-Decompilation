@@ -73,6 +73,7 @@ void __wrap_func_0028A8B0(uint32_t self) {
 typedef struct { volatile uint32_t key; void *volatile fn; } gf_ic_t;   /* = mips2c's dc_ic_t (wide_ind.c) */
 void *dc_ic_miss(gf_ic_t *ic, uint32_t addr);
 void *dc_ic_miss_w(gf_ic_t *ic, uint32_t addr, uint32_t h1, uint32_t h2, uint32_t h3);
+extern float dc_vu0_vf[32][4], dc_vu0_acc[4];
 extern volatile uint32_t dc_mips_argsp;
 typedef uint32_t (*gf_fn)(uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t,
                           float, float, float, float, float, float, float, float);
@@ -109,6 +110,29 @@ static inline __attribute__((always_inline)) gf_fn gf_rm(uint32_t a) {
     k1 = e[1].key; f = e[1].fn; k2 = e[1].key;
     if (k1 == a && k2 == a && a != 0) return (gf_fn)f;
     return (gf_fn)mips_resolve(a);
+}
+/* A code pointer read from game data (vtable slot, callback word) is the linked address of its function: tools/make_psdata.py
+ * --fnptr writes it at build time (--wrap resolved, as in these references). The PS2 address stays only in words of functions
+ * outside the link's list. */
+#define GF_IS(word, fn, ps2) ((word) == (uint32_t)(uintptr_t)(fn) || (word) == (ps2))
+extern uint32_t func_001F7B00(GF_ARGS), func_000D51A0(GF_ARGS), func_001F3360(GF_ARGS);
+/* "may update" answered in place for the two functions nearly every task has there (~500 calls an update, 16 arguments
+ * each): func_000D51A0 = 1, and func_001F7B00 (below) while the task's switch state stays as it is (enable byte +0xB4
+ * clear: 1; else previous = current = (an input byte is 1)). 0: not answered, nothing written. */
+static inline __attribute__((always_inline)) int gf_may_update(uint32_t s1, uint32_t jt, uint32_t *v0) {
+#define SW8(a) (*(volatile int8_t *)(uintptr_t)(a))
+    if (GF_IS(jt, func_001F7B00, 0x001F7B00u)) {
+        if (SW8(s1 + 0xB4)) {
+            const int8_t cur = SW8(s1 + 0xB5);
+            const int8_t in = *(volatile uint8_t *)(uintptr_t)GF_W32(s1 + 0xAC) == 1 || *(volatile uint8_t *)(uintptr_t)GF_W32(s1 + 0xB0) == 1;
+            if (in != cur) return 0;
+            SW8(s1 + 0xB6) = cur;
+            *v0 = cur != 0;
+        } else *v0 = 1;
+        return 1;
+    }
+    if (GF_IS(jt, func_000D51A0, 0x000D51A0u)) { *v0 = 1; return 1; }
+    return 0;
 }
 uint32_t __wrap_func_000E48A0(GF_ARGS) {
     if (!GF_W32(TASK_MAIN)) return __real_func_000E48A0(a0, a1, GF_REST);
@@ -151,7 +175,7 @@ uint32_t __wrap_func_000E48A0(GF_ARGS) {
         }
         if (!s0 || !(GF_W16(s1 + 0x1A) & s0)) {
             uint32_t jt = GF_VT(s1, 0x1C);
-            dc_mips_argsp = ap; v0 = gf_rm(jt)(s1, a1, GF_REST);
+            if (!gf_may_update(s1, jt, &v0)) { dc_mips_argsp = ap; v0 = gf_rm(jt)(s1, a1, GF_REST); }
             if (v0) { jt = GF_VT(s1, 0x14); dc_mips_argsp = ap; v0 = gf_rm(jt)(s1, a1, GF_REST); }
         }
         /* recursion into a childless task (main task set): its walk only bumps and restores the depth word, no call,
@@ -181,8 +205,17 @@ uint32_t __wrap_func_001FF1D0(uint32_t a, uint32_t b) {
 uint32_t __wrap_func_001EF830(uint32_t self, uint32_t a, uint32_t b) {
     (void)self;
     if (a == 1 || b == 1) return 0;
-    if (__wrap_func_001FF1D0(a, b)) return 1;
-    return __wrap_func_001FF1D0(b, a);
+    const uint32_t t = GF_U32(KT_TABLE), n = GF_U32(t + 4), d = GF_U32(t + 8);
+    if (a >= n || b >= n) return __wrap_func_001FF1D0(a, b) ? 1 : __wrap_func_001FF1D0(b, a);
+    /* both directions at once: an entry is one cache line, the tests are pure */
+    const uint32_t *p = (const uint32_t *)(uintptr_t)(d + (a << 5)), *q = (const uint32_t *)(uintptr_t)(d + (b << 5));
+    return ((p[4] & q[0]) | (p[5] & q[1]) | (p[6] & q[2]) | (p[7] & q[3]) | (q[4] & p[0]) | (q[5] & p[1]) | (q[6] & p[2]) | (q[7] & p[3])) != 0;
+}
+/* func_001F3260 (out, filter, a, b): the collidable filter's virtual on it: *out = pair filter (a+0x24, b+0x1C) */
+uint32_t __wrap_func_001F3260(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3) {
+    const uint32_t v = __wrap_func_001EF830(a1, GF_U32(a2 + 0x24), GF_U32(a3 + 0x1C));
+    *(volatile uint8_t *)(uintptr_t)a0 = (uint8_t)v;
+    return v;
 }
 
 /* Broadphase sweep-and-prune endpoint lists (bin2asm; caller func_0060D270): a list is {data, s32 n, cap (low 30
@@ -424,6 +457,11 @@ uint32_t __wrap_func_006093C0(GF_ARGS) {
  *   and !(+0x7C & 0x80000): func_0028A0A0 (all arguments, t0 = a7), dirty bits 0x18000 / 0x28000 / 0x48000 for changed
  *   +0x28 / +0x44 / +0x40, func_0028ACE0 on a +0x40 change, func_0028A7D0 + 0x48000 unless the colour bits 0xF00 are all
  *   set; then func_0028A380 (node, anim, parent, a7) when +0x7C & 0x8000.
+ *   Not the original (draw data only, hw-game): the original marks 0x18000 / 0x48000 on every pass of a node whose
+ *   transform / vertex colour channels are still animated, and a mark redraws the node's whole subtree. Here a mark is
+ *   set only when a channel really changed, or the node was not drawn since its buffers were made (node +0x140 bits 1 /
+ *   2, cleared with the word by the rebuilds 0028E300 / 0028E420; 0028ACE0 carries positions and colours over to its new
+ *   buffers): the skipped redraw would have stored what is there.
  * Same loads / stores / calls in the same order as the translations; the callees get the arguments their argument masks
  * read (build/game/argmask_eff.txt: 0028E290 4, 0028A0A0 8+8, 0028ACE0 3 (+ f14-f19 at this
  * site), 0028A7D0 1, 0028A380 4). Native, the recursion takes flags / depth as plain arguments (no 64 B stack-argument
@@ -464,6 +502,20 @@ static uint32_t gf_csd_push(uint32_t node) {
 uint32_t __wrap_func_0028D560(uint32_t a0) { return gf_csd_push(a0); }
 static void gf_csd_pop(void) { const uint32_t vec = S32(CSD_STK); S32(vec + 4) = S32(vec + 4) - 1; }
 uint32_t __wrap_func_0028D5D0(void) { gf_csd_pop(); return 0; }
+/* func_0028A7D0 (node): the four vertex colours +0x48 into every source quad; here only words that differ are stored.
+ * Returns whether one did. */
+static int gf_csd_vcol(uint32_t n) {
+    const uint32_t st = S32(n + 0x94) ? 20u : 12u;
+    uint32_t s = S32(n + 0x8C) + 8u, d = 0;
+    for (int32_t i = (int32_t)S32(n + 0x88); i > 0; i--)
+        for (uint32_t j = 0; j < 4; j++, s += st) {
+            const uint32_t c = S32(n + 0x48 + 4 * j), x = S32(s) ^ c;
+            if (x) { d |= x; S32(s) = c; }
+        }
+    return d != 0;
+}
+#define CSD_TINTED 2u   /* node +0x140: the drawn colours are current (bit 0 = the original's ready flag) */
+#define CSD_PLACED 4u   /* node +0x140: matrix and drawn positions are current */
 static uint32_t gf_csd_cast(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, uint32_t t0, uint32_t t1, uint32_t t2,
                             uint32_t t3, float f12, float f13, float f14, float f15, float f16, float f17, float f18, float f19) {
     uint32_t v0 = 0, v1;
@@ -474,22 +526,26 @@ static uint32_t gf_csd_cast(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3, 
         const uint32_t s2 = S32(a0 + 0x7C);
         if (!(s2 & 0x80000)) {
             const uint32_t s1 = S32(a0 + 0x28), s0 = S32(a0 + 0x44);
+            const uint32_t p0 = S32(a0 + 0x2C), p1 = S32(a0 + 0x30), p2 = S32(a0 + 0x34), p3 = S32(a0 + 0x38), p4 = S32(a0 + 0x3C);
             const float f20 = *(volatile float *)(uintptr_t)(a0 + 0x40);
             const int s7 = (s2 & 0xF00) == 0xF00;
             v0 = func_0028A0A0(a0, a1, a2, a3, t1, t1, t2, t3, GF_FREST);
-            if (!(s2 & 0x200000)) S32(a0 + 0x7C) = S32(a0 + 0x7C) | 0x18000;
+            if (!(s2 & 0x200000) && (!(S32(a0 + 0x140) & CSD_PLACED) || ((p0 ^ S32(a0 + 0x2C)) | (p1 ^ S32(a0 + 0x30)) |
+                    (p2 ^ S32(a0 + 0x34)) | (p3 ^ S32(a0 + 0x38)) | (p4 ^ S32(a0 + 0x3C)))))
+                S32(a0 + 0x7C) = S32(a0 + 0x7C) | 0x18000;
             if (s1 != S32(a0 + 0x28)) S32(a0 + 0x7C) = S32(a0 + 0x7C) | 0x28000;
             if (s0 != S32(a0 + 0x44)) S32(a0 + 0x7C) = S32(a0 + 0x7C) | 0x48000;
             const float f0 = *(volatile float *)(uintptr_t)(a0 + 0x40);
             if (!(f20 == f0)) v0 = func_0028ACE0(a0, a1, t1, 0, 0, 0, 0, 0, 0, 0, f14, f15, f16, f17, f18, f19);
-            if (!s7) {
-                v0 = func_0028A7D0(a0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+            if (!s7 && (gf_csd_vcol(a0) || !(S32(a0 + 0x140) & CSD_TINTED)))
                 S32(a0 + 0x7C) = S32(a0 + 0x7C) | 0x48000;
-            }
         }
         v1 = S32(a0 + 0x7C);
     }
-    if (v1 & 0x8000) v0 = func_0028A380(a0, a1, t0, t1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    if (v1 & 0x8000) {
+        v0 = func_0028A380(a0, a1, t0, t1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+        S32(a0 + 0x140) = S32(a0 + 0x140) | (v1 >> 17 & CSD_TINTED) | (v1 >> 14 & CSD_PLACED);
+    }
     return v0;
 }
 uint32_t __wrap_func_00289F10(GF_ARGS) { return gf_csd_cast(a0, a1, a2, a3, t0, t1, t2, t3, GF_FREST); }
@@ -541,52 +597,13 @@ static uint32_t gf_csd_tree(uint32_t ctx, uint32_t i, uint32_t s, uint32_t s3, u
     }
     const int32_t c2 = (int32_t)S32(S32(s + 0xC) + (i << 3) + 4);
     if (c2 >= 0) v0 = gf_csd_tree(ctx, (uint32_t)c2, s, s3, s4, a5, parent, a7, flags, depth, GF_FREST);
-    S32(node + 0x140) = 1;
+    S32(node + 0x140) = S32(node + 0x140) | 1;
     return v0;
 }
 uint32_t __wrap_func_00289BA0(GF_ARGS) {   /* stack arguments: flags at caller sp+0, depth at sp+8 */
     const uint32_t sp = dc_mips_argsp;
     return gf_csd_tree(a0, a1, a2, a3, t0, t1, t2, t3, S32(sp), S32(sp + 8), GF_FREST);
 }
-
-/* Matrix4_Multiply (dst, a, b) = func_005184C0, VU0 macro code (src/gameplay/Matrix4_Multiply_005184C0.cpp): vf1-vf4 =
- * a's rows, vf5-vf8 = b's rows (lqc2: 16-byte aligned), row j of dst = vf1 * b[j].x + vf2 * b[j].y + vf3 * b[j].z +
- * vf4 * b[j].w through ACC (each product rounded, then added: fp-contract off, as the game objects), vf10-vf13 = the
- * rows, stored with sqc2 after all loads. As the translation: the same float operations in the same order, and the VU0
- * register file it leaves (vf1-vf8, ACC after the last MADDA, vf10-vf13) written back. Callers reach it under both
- * names (syms.ld aliases func_005184C0 to it, so both are wrapped). g67 DR PROF: 0.32 ms/frame. */
-extern float dc_vu0_vf[32][4], dc_vu0_acc[4];
-__attribute__((optimize("fp-contract=off"))) uint32_t __wrap_Matrix4_Multiply(uint32_t a0, uint32_t a1, uint32_t a2) {
-    /* vf1-vf8 = the a / b rows first (every input read before dst is written: dst may be a or b), then each row from
-     * those copies straight into vf10-vf13 and dst (b105 DR PROF: 2.28 ms/frame for the loop version) */
-    typedef uint32_t gf_m4w __attribute__((may_alias));
-    const gf_m4w *A = (const gf_m4w *)(uintptr_t)(a1 & ~15u), *B = (const gf_m4w *)(uintptr_t)(a2 & ~15u);
-    gf_m4w *VA = (gf_m4w *)&dc_vu0_vf[1][0], *VB = (gf_m4w *)&dc_vu0_vf[5][0];
-    float *D = (float *)(uintptr_t)(a0 & ~15u);
-#define GF_M4_CP(k) VA[k] = A[k], VB[k] = B[k]
-    GF_M4_CP(0); GF_M4_CP(1); GF_M4_CP(2); GF_M4_CP(3); GF_M4_CP(4); GF_M4_CP(5); GF_M4_CP(6); GF_M4_CP(7);
-    GF_M4_CP(8); GF_M4_CP(9); GF_M4_CP(10); GF_M4_CP(11); GF_M4_CP(12); GF_M4_CP(13); GF_M4_CP(14); GF_M4_CP(15);
-#undef GF_M4_CP
-    {   /* restrict in this block only: nothing here writes the copies; dst never points into the VU0 file */
-    const float *__restrict V = &dc_vu0_vf[0][0];
-    float *__restrict R = &dc_vu0_vf[10][0];
-    /* two output columns at a time: their 8 a-elements stay in registers while the 4 b rows stream past */
-#define GF_M4_EL(j, l) { float a = m0##l * b0; a = a + m1##l * b1; a = a + m2##l * b2; \
-                         if ((j) == 3) dc_vu0_acc[l] = a; \
-                         const float r = a + m3##l * b3; R[4 * (j) + (l)] = r; D[4 * (j) + (l)] = r; }
-#define GF_M4_ROW(j, l, k) { const float b0 = V[20 + 4 * (j)], b1 = V[21 + 4 * (j)], b2 = V[22 + 4 * (j)], b3 = V[23 + 4 * (j)]; \
-                             GF_M4_EL(j, l) GF_M4_EL(j, k) }
-#define GF_M4_COLS(l, k) { const float m0##l = V[4 + (l)], m1##l = V[8 + (l)], m2##l = V[12 + (l)], m3##l = V[16 + (l)], \
-                                       m0##k = V[4 + (k)], m1##k = V[8 + (k)], m2##k = V[12 + (k)], m3##k = V[16 + (k)]; \
-                           GF_M4_ROW(0, l, k) GF_M4_ROW(1, l, k) GF_M4_ROW(2, l, k) GF_M4_ROW(3, l, k) }
-    GF_M4_COLS(0, 1) GF_M4_COLS(2, 3)
-    }
-#undef GF_M4_COLS
-#undef GF_M4_ROW
-#undef GF_M4_EL
-    return 0;
-}
-uint32_t __wrap_func_005184C0(uint32_t a0, uint32_t a1, uint32_t a2) { return __wrap_Matrix4_Multiply(a0, a1, a2); }
 
 /* func_001F7B00 (obj): per-task switch-state step (called by the task walk for many tasks; src/asm/asm_func_001F7B00.cpp),
  * with its leaf callees inlined: on the s8 state block o = obj+0xA8 (+0xC enable, +0xD current, +0xE previous, +4 / +8
@@ -660,7 +677,12 @@ uint32_t __wrap_func_00109E00(GF_ARGS) {
  * The key search (gf_tx_find) tests four nodes a step in one block: the list is a ring through the end node (end + 4 =
  * head word, end + 0x10 = a list word), so reading up to three nodes past the stop only reads ring nodes / list words;
  * no store. Same first node as the one-node loop. tex-b57 DR PROF: 00509500 0.59 ms/frame, ~all of it in that loop
- * (two Flycast blocks a node). */
+ * (two Flycast blocks a node).
+ * Lookup memo (hw-game: the search was ~100 nodes with a data miss each, 40-60 times an update): per key & 127 the node
+ * the last search of this list found, taken when its key word still matches. Keys are unique (func_00509850 hands out an
+ * unused one) and never rewritten in a node, so a remembered node is wrong only after the list changed: its node
+ * erase (func_0050A020 range, func_0050A0E0 one) and insert (func_0050A170) forget everything (ld --wrap; insert too, so
+ * that a list made anew at the same address starts empty). */
 uint32_t func_00509C50(uint32_t, uint32_t);
 uint32_t func_00509D80(uint32_t, uint32_t);
 uint32_t func_0051EDE0(uint32_t);
@@ -675,12 +697,26 @@ static inline __attribute__((always_inline)) uint32_t gf_tx_find(uint32_t n, con
         n = S32(n3 + 4);
     }
 }
+static uint32_t gf_tx_list, gf_tx_memo[128];   /* node per key & 127, of the list gf_tx_list (0: none) */
+static inline uint32_t gf_tx_get(uint32_t a0, uint32_t key) {
+    if (gf_tx_list == a0) {
+        const uint32_t n = gf_tx_memo[key & 127];
+        if (n && S32(n + 0x10) == key) return n;
+    } else { memset(gf_tx_memo, 0, sizeof gf_tx_memo); gf_tx_list = a0; }
+    const uint32_t n = gf_tx_find(S32(a0 + 0x1C), a0 + 0x18, key);
+    if (n != a0 + 0x18) gf_tx_memo[key & 127] = n;
+    return n;
+}
+#define GF_TX_CHANGE(f) uint32_t __real_##f(uint32_t, uint32_t, uint32_t, uint32_t); \
+    uint32_t __wrap_##f(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3) { gf_tx_list = 0; return __real_##f(a0, a1, a2, a3); }
+GF_TX_CHANGE(func_0050A020)
+GF_TX_CHANGE(func_0050A0E0)
+GF_TX_CHANGE(func_0050A170)
 uint32_t __wrap_func_00509500(uint32_t a0, uint32_t a1, uint32_t a2) {
     const uint32_t key = S32(a1);
     if (!key || !S32(a0 + 0x14)) return (uint32_t)-1;
     if (S32(a0 + 0xC) == key && S32(a0 + 0x10) == a2) return 1;
-    const uint32_t e = a0 + 0x18;
-    const uint32_t n = gf_tx_find(S32(a0 + 0x1C), e, key);
+    const uint32_t n = gf_tx_get(a0, key);
     S32(a0 + 0xC) = key;
     S32(a0 + 0x10) = a2;
     if (!S32(n + 0x2C)) func_00509C50(n + 8, S32(a0 + 8));
@@ -689,7 +725,7 @@ uint32_t __wrap_func_00509500(uint32_t a0, uint32_t a1, uint32_t a2) {
 }
 uint32_t __wrap_func_005096A0(uint32_t a0, uint32_t a1) {
     if (!S32(a0 + 0x14)) return 0;
-    const uint32_t e = a0 + 0x18, n = gf_tx_find(S32(a0 + 0x1C), e, S32(a1));
+    const uint32_t e = a0 + 0x18, n = gf_tx_get(a0, S32(a1));
     return n == e ? 0 : S32(n + 0x1C);
 }
 
@@ -1188,7 +1224,6 @@ void __wrap_func_001F9760(uint32_t d, uint32_t s) {
  * with every product and sum rounded (EE MUL / ADDA / MADD as the translation), +0x2C / +0x3C = 0, +0x40 = in[0x24];
  * then shape vtable +0x18 (shape, this + 0x20, c, o) computed. Returns o[1] read after the calls. t0-t3 / f12-f19
  * pass through as the translation's. g67: 587280 0.15 DR / 0.27 night ms/frame + 1F3360 / 1F3260 thunks 0.07-0.1. */
-#define GF_FILTER_THUNK 0x001F3360u
 static gf_ic_t gf_ic_rf, gf_ic_rc;
 static volatile uint8_t gf_rc_ret[16] __attribute__((aligned(16)));   /* the filter's hkBool (translated filters) */
 __attribute__((optimize("fp-contract=off")))
@@ -1209,7 +1244,7 @@ float __wrap_func_00587280(GF_ARGS) {
         const uint32_t flt = S32(a0 + 8), in = S32(a0 + 4) + a2 * 48, jt = S32(S32(flt) + 0xC);
         uint32_t frame[4] = { 0, 0, 0, 0 };
         int8_t hit;
-        if (jt == GF_FILTER_THUNK) {
+        if (GF_IS(jt, func_001F3360, 0x001F3360u)) {
             hit = (int8_t)(uint8_t)__wrap_func_001EF830(flt - 0x14, S32(in + 0x24), S32(c + 0x1C));
         } else {
             dc_mips_argsp = (uint32_t)(uintptr_t)frame;

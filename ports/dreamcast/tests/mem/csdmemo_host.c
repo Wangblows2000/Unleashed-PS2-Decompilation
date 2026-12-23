@@ -273,7 +273,31 @@ static void build(int t) {   /* table t in its block: sorted names (some duplica
         free(tmp);
     }
 }
+/* the free filter alone: random memoised addresses, random ranges (byte ends, 1 B to 60 KiB): a range that holds one is
+ * always a hit, a range with none in the 256-byte pieces it touches (nor in pieces that share their bits) never */
+static int piece_test(void) {
+    static uint32_t ad[64]; long bad = 0, hits = 0, near = 0;
+    for (uint32_t t = 0; t < 4000; t++) {
+        memset(cf, 0, sizeof cf); memset(cg, 0, sizeof cg);
+        for (int i = 0; i < 64; i++) cf_set(ad[i] = 0x00A00000u + (((uint32_t)rand() * 32768u + (uint32_t)rand()) & 0x3FFFFCu));
+        for (int k = 0; k < 200; k++) {
+            uint32_t n = 1u + ((uint32_t)rand() % (k & 1 ? 700u : 61440u)), lo = ad[rand() & 63] - (uint32_t)rand() % (n + 600u), last = lo + n - 1u;
+            int in = 0, touch = 0;
+            for (int i = 0; i < 64; i++) {
+                in |= ad[i] >= lo && ad[i] <= last;
+                for (uint32_t g = lo >> 8; g <= last >> 8; g++) touch |= ((g ^ ad[i] >> 8) & 8191u) == 0;
+            }
+            int h = cf_hit(lo, last);
+            hits += in; near += !in && h;
+            if ((in && !h) || (!touch && h)) bad++;
+        }
+    }
+    memset(cf, 0, sizeof cf); memset(cg, 0, sizeof cg);
+    printf("csdmemo_host free filter: %ld ranges with a memoised address, %ld without but scanned, %ld wrong: %s\n", hits, near, bad, bad ? "FAIL" : "PASS");
+    return bad != 0;
+}
 int main(void) {
+    if (piece_test()) return 1;
     if (mmap((void *)0x00800000, 0x01800000, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED, -1, 0) != (void *)0x00800000) return 2;
     W(BLK_BASE) = 0x00A00000u; W(BLK_SIZE) = 0x01400000u;   /* heap block [0xA00000, 0x1E00000) */
     for (int t = 0; t < NT; t++) {

@@ -26,6 +26,7 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <malloc.h>
 #include <string.h>
 #include "dc_csdarena.h"
 
@@ -54,13 +55,28 @@ static struct { uint32_t calls, str, hits, miss, stores, skip, inval, chk, mism,
 /* Free filter (i25): one bit per 2 KiB page (address bits 11-23: a 16 MiB window, addresses 16 MiB apart share a bit,
  * which costs a scan, never a miss) for every address an entry dies by: bsearch table starts, scene map tree headers
  * and returned nodes. Set when an entry stores the address; cleared only by a rebuild after each scan (bits of entries
- * evicted or dropped since then stay set: a stale bit costs a scan). A free of more than CF_SPAN pages scans. */
+ * evicted or dropped since then stay set: a stale bit costs a scan). A free of more than CF_SPAN pages scans.
+ * Inside a page whose bit is set, a second map of 256-byte pieces (address bits 8-20, the same rules): the CSD nodes
+ * share their pages with small blocks that come and go every update (Dragon Road: 3,011 scans, 179 entries dropped). */
 #define CF_SH   11u
 #define CF_N    8192u
 #define CF_SPAN 32u
-static uint32_t cf[CF_N / 32];   /* 1 KiB */
-static inline void cf_set(uint32_t a) { uint32_t p = (a >> CF_SH) & (CF_N - 1u); cf[p >> 5] |= 1u << (p & 31u); }
+#define CG_SH   8u
+static uint32_t cf[CF_N / 32], cg[CF_N / 32];   /* 1 KiB each */
+static inline void cf_set(uint32_t a) { uint32_t p = (a >> CF_SH) & (CF_N - 1u); cf[p >> 5] |= 1u << (p & 31u);
+                                      p = (a >> CG_SH) & (CF_N - 1u); cg[p >> 5] |= 1u << (p & 31u); }
 static inline int cf_has(uint32_t p) { p &= CF_N - 1u; return (int)(cf[p >> 5] >> (p & 31u) & 1u); }
+/* [lo, last] may hold a memoised address */
+static int cf_hit(uint32_t lo, uint32_t last) {
+    for (uint32_t p = lo >> CF_SH; p <= last >> CF_SH; p++) {
+        if (!cf_has(p)) continue;
+        uint32_t g = p << (CF_SH - CG_SH), e = g + (1u << (CF_SH - CG_SH)) - 1u;
+        if (g < lo >> CG_SH) g = lo >> CG_SH;
+        if (e > last >> CG_SH) e = last >> CG_SH;
+        for (; g <= e; g++) if (cg[(g & (CF_N - 1u)) >> 5] >> (g & 31u) & 1u) return 1;
+    }
+    return 0;
+}
 
 extern int func_00288FC0();
 extern int func_00288FB0();
@@ -237,9 +253,12 @@ void __wrap_func_00285E60(uint32_t t, uint32_t it, uint32_t a2, uint32_t a3) { m
  * layouts drop entries as for the bound memo above; 1 hit in 64 (DIAG: every hit) walks both bounds again and a
  * mismatch turns this memo off for good. The RCPtr calls are the decomp's, in its order. Trees outside the heap block
  * and the arena, null names, names of CSDM_ML or more bytes, and everything once off: the original function. */
-#define CSDM_PN 64u            /* entries: 32 sets x 2 ways */
-typedef struct { uint32_t tree, kp, cnt, lb, ub, use; uint8_t valid, pad[3]; char key[CSDM_ML]; } pk_ent;
+#define CSDM_PN 128u           /* entries: 32 sets x 4 ways (a night update makes ~94 lookups; with 2 ways one in
+                                * three missed, 97,832 of 300,001) */
+#define CSDM_PW 4u
+typedef struct { uint32_t tree, cnt, lb, ub, use; uint8_t valid, pad[3]; char key[CSDM_ML]; } pk_ent;
 static pk_ent *pk;
+static uint32_t *pk_tag;      /* the entries' name pointers, a set's four in one cache line (behind pk) */
 static int pk_state;           /* 0 not yet, 1 on, -1 off */
 static uint32_t pk_clock;
 static struct { uint32_t calls, hits, miss, skip, inval, chk, mism; } ps;
@@ -262,17 +281,19 @@ static void pk_scene(uint32_t ret, uint32_t m, uint32_t key) {
     ps.calls++;
     if (pk_state < 0 || !key || !cm_room(tree)) { ps.skip++; __real_CsdmProject_GetSceneByKey(ret, m, key); return; }
     if (!pk_state) {
-        pk = calloc(CSDM_PN, sizeof *pk);
-        pk_state = pk ? 1 : -1;
+        pk_tag = memalign(32, CSDM_PN * (sizeof *pk_tag + sizeof *pk));
+        pk_state = pk_tag ? 1 : -1;
+        if (pk_tag) { memset(pk_tag, 0, CSDM_PN * (sizeof *pk_tag + sizeof *pk)); pk = (pk_ent *)(pk_tag + CSDM_PN); }
         if (!pk) { __real_CsdmProject_GetSceneByKey(ret, m, key); return; }
     }
     const char *k = (const char *)(uintptr_t)key;
-    const uint32_t cnt = RD(tree), set = (((tree * 0x9E3779B1u) ^ (key * 0x85EBCA77u)) >> 27) * 2u;
+    const uint32_t cnt = RD(tree), set = (((tree * 0x9E3779B1u) ^ (key * 0x85EBCA77u)) >> 27) * CSDM_PW;
     uint32_t lb, ub;
     pk_ent *e = 0;
-    for (uint32_t w = 0; w < 2 && !e; w++) {
+    for (uint32_t w = 0; w < CSDM_PW && !e; w++) {
         pk_ent *x = &pk[set + w];
-        if (x->valid && x->kp == key && x->tree == tree && x->cnt == cnt) {
+        if (pk_tag[set + w] != key) continue;
+        if (x->valid && x->tree == tree && x->cnt == cnt) {
             uint32_t i = 0;
             while (x->key[i] == k[i] && k[i]) i++;   /* stored copy holds its NUL within CSDM_ML */
             if (x->key[i] == k[i]) e = x;
@@ -302,8 +323,11 @@ static void pk_scene(uint32_t ret, uint32_t m, uint32_t key) {
         pk_walk(tree, key, &lb, &ub);
         while (len < CSDM_ML && k[len]) len++;
         if (len < CSDM_ML) {
-            e = &pk[set + (pk[set].valid && (!pk[set + 1].valid || pk[set + 1].use < pk[set].use))];
-            e->tree = tree; e->kp = key; e->cnt = cnt; e->lb = lb; e->ub = ub; e->use = ++pk_clock;
+            e = &pk[set];   /* a free way, else the one used longest ago */
+            for (uint32_t w = 1; w < CSDM_PW && e->valid; w++)
+                if (!pk[set + w].valid || pk[set + w].use < e->use) e = &pk[set + w];
+            pk_tag[e - pk] = key;
+            e->tree = tree; e->cnt = cnt; e->lb = lb; e->ub = ub; e->use = ++pk_clock;
             memcpy(e->key, k, len); e->key[len] = 0; e->valid = 1;
             cf_set(tree); cf_set(lb); cf_set(ub);
         }
@@ -335,18 +359,16 @@ static void mm_freed(uint32_t lo, uint32_t hi) {
 }
 /* Heap memory [lo, hi) was freed (or laid out again): entries whose table starts inside it die; scene map entries
  * whose tree header or returned node lies inside it die. The filter first; a scan rebuilds it from the entries left. */
+extern uint32_t dc_hkachunk_live __attribute__((weak));   /* decoded animation blocks (src/platform/dc_hkachunk.c) */
+extern void dc_hkachunk_freed(uint32_t lo, uint32_t hi) __attribute__((weak));
 void dc_csdmemo_freed(uint32_t lo, uint32_t hi) {
+    if (&dc_hkachunk_live && dc_hkachunk_live) dc_hkachunk_freed(lo, hi);
     if ((cm_state <= 0 && mm_state <= 0 && pk_state <= 0) || hi <= lo) return;
     cs.frees++;
-    uint32_t p0 = lo >> CF_SH, p1 = (hi - 1u) >> CF_SH;
-    if (p1 - p0 < CF_SPAN) {
-        uint32_t p = p0;
-        while (p <= p1 && !cf_has(p)) p++;
-        if (p > p1) return;
-    }
+    if (((hi - 1u) >> CF_SH) - (lo >> CF_SH) < CF_SPAN && !cf_hit(lo, hi - 1u)) return;
     cs.scans++;
     mm_freed(lo, hi);
-    memset(cf, 0, sizeof cf);
+    memset(cf, 0, sizeof cf); memset(cg, 0, sizeof cg);
     if (pk_state > 0)
         for (uint32_t i = 0; i < CSDM_PN; i++)
             if (pk[i].valid) { cf_set(pk[i].tree); cf_set(pk[i].lb); cf_set(pk[i].ub); }

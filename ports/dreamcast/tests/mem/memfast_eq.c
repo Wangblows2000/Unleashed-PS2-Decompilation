@@ -3,6 +3,7 @@
  * newlib (__real_memcpy / __real_memset) run on an identical copy. Each call goes through memfast_probe.s, which also
  * checks FPSCR, fr12-15 and the XF bank (XMTRX) after the call and shows the path taken (SH4ZAM leaves data in fr0-11;
  * the 4-byte memcpy path and newlib touch no FP register): the path must match the dc_memfast.h predicate.
+ * memcpy goes through __wrap_memcpy (its own word loop below 256 B).
  * Cases: P1 arenas, their P2 (uncached) and P0 (MMU off: physical) aliases; memcpy n 0-512 x src/dst offsets 0-31,
  * n = 0x880, 12416, 2048 +/- 40, 32 KiB, 64 KiB, random n up to 64 KiB (log-uniform); memset the same sizes with
  * c = 0x00/0xFF/0xA5/random; FPSCR 0x00040001 (EE threads) and 0 (KOS handlers) fast, PR/SZ/FR set -> newlib;
@@ -20,6 +21,7 @@
 #include "platform/dc_memfast.h"
 
 void *__real_memcpy(void *, const void *, size_t);
+void *__wrap_memcpy(void *, const void *, size_t);   /* the entry every caller gets: small word copies there, the rest = dc_memfast_cpy */
 void *__real_memset(void *, int, size_t);
 void memfast_probe(void *fn, const uint32_t *in, uint32_t *out);
 
@@ -64,7 +66,7 @@ static void cpy_case(uint32_t n, uint32_t so, uint32_t dof) {
     uint32_t w = GB + dof + n + GA, k = rnd() & 0x3FFC;
     __real_memcpy(b, z + k, w); __real_memcpy(r, z + k, w);
     uint8_t *d = b + GB + dof, *s = a + SBASE + so;
-    int fast = probe((void *)dc_memfast_cpy, d, (uint32_t)s, n);
+    int fast = probe((void *)__wrap_memcpy, d, (uint32_t)s, n);
     __real_memcpy(r + GB + dof, s, n);
     int exp = !expect_fallback && dc_memfast_cpy_ok((uint32_t)d, (uint32_t)s, n) && !(((uint32_t)s - (uint32_t)d) & 7u);
     n_cases++; n_fast += fast;
@@ -145,8 +147,11 @@ static void class_cases(void) {
             uint8_t *s = B + 8192, *d = s + dlt, *rs_ = R + 8192, *rd = rs_ + dlt;
             __real_memcpy(B, N, 16384); __real_memcpy(R, N, 16384);
             bad += dc_memfast_cpy_ok((uint32_t)d, (uint32_t)s, n) != 0;
-            int fast = probe((void *)dc_memfast_cpy, d, (uint32_t)s, n);
-            __real_memcpy(rd, rs_, n);
+            int fast = probe((void *)__wrap_memcpy, d, (uint32_t)s, n);
+            if (n < 256) {   /* the entry's own word loop, from the end down: right for d > s, where newlib's result is neither */
+                memmove(rd, rs_, n);
+                if (dlt < 0) continue;
+            } else __real_memcpy(rd, rs_, n);
             bad += fast + (memcmp(B, R, 16384) != 0); n_cases++;
         }
     /* executed: VRAM and sound RAM (P2) <-> RAM: newlib path, same bytes */
@@ -155,7 +160,7 @@ static void class_cases(void) {
         for (uint32_t n = 128; n <= 4096; n <<= 2) {
             uint8_t *dv = (uint8_t *)exe[i], *rv = dv + 8192;
             __real_memset(dv, 0x5A, n + 64); __real_memset(rv, 0x5A, n + 64);
-            bad += probe((void *)dc_memfast_cpy, dv, (uint32_t)(A + SBASE), n); __real_memcpy(rv, A + SBASE, n);
+            bad += probe((void *)__wrap_memcpy, dv, (uint32_t)(A + SBASE), n); __real_memcpy(rv, A + SBASE, n);
             bad += memcmp(dv, rv, n + 64) != 0;
             bad += probe((void *)dc_memfast_cpy, B + GB, (uint32_t)dv, n);
             bad += memcmp(B + GB, dv, n) != 0;
