@@ -882,6 +882,12 @@ u32 func_0051EDE0(u32 a0) { T(0xEDE0); T(a0); return hsh(++ncall, a0); }
 #define TX_LO 0x00E60000u
 #define TX_SZ 0x00004000u
 static u8 txS[TX_SZ], txA[TX_SZ];
+extern "C" {   /* list changes: the native drops its lookup memo, the change itself is made by the test */
+u32 __real_func_0050A020(u32, u32, u32, u32) { return 0; }
+u32 __real_func_0050A0E0(u32, u32, u32, u32) { return 0; }
+u32 __real_func_0050A170(u32, u32, u32, u32) { return 0; }
+u32 __wrap_func_0050A020(u32, u32, u32, u32); u32 __wrap_func_0050A0E0(u32, u32, u32, u32); u32 __wrap_func_0050A170(u32, u32, u32, u32);
+}
 int test_tx(void) {
     long bad = 0, n_ = 0;
     for (u32 seed = 1; seed <= 40000; seed++) {
@@ -904,10 +910,20 @@ int test_tx(void) {
         const u32 b = (hk >> 12) & 3;
         if ((hk >> 16) & 1) { M32(s + 0xC) = M32(kp); M32(s + 0x10) = (hk >> 17) & 1 ? b : b ^ 1; }
         memcpy(txS, (void *)(uintptr_t)TX_LO, TX_SZ);
-        u32 rv[2][2];
+        u32 rv[2][12] = {};
         for (int v = 0; v < 2; v++) {
             memcpy((void *)(uintptr_t)TX_LO, txS, TX_SZ);
             ntr = 0; ncall = 0; h_sp = 0;
+            if (v) __wrap_func_0050A170(0, 0, 0, 0);   /* another list at the same address */
+            for (u32 q = 0; q < 5; q++) {   /* a run of lookups; between them a node unlinked (left in memory), or its key given to another */
+                const u32 g = hsh(seed, 600 + q), nd = TX_LO + 0x100 + 0x40 * (n ? (g >> 4) % n : 0);
+                M32(kp + 4) = 0x1000 + (g >> 12) % (nk + 2);
+                rv[v][2 + q] = v ? __wrap_func_005096A0(s, kp + 4) : func_005096A0(s, kp + 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+                if (n && (g & 3) == 0 && M32(nd)) {
+                    M32(M32(nd) + 4) = M32(nd + 4); M32(M32(nd + 4)) = M32(nd); M32(nd) = 0;
+                    if (v) (g & 4 ? __wrap_func_0050A020 : __wrap_func_0050A0E0)(0, 0, 0, 0);
+                }
+            }
             if (v) { rv[v][0] = __wrap_func_005096A0(s, kp); rv[v][1] = __wrap_func_00509500(s, kp, b); }
             else {
                 rv[v][0] = func_005096A0(s, kp, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);

@@ -90,6 +90,8 @@ neg "texture-swap search lane order" tx 's/return s0 ? n : s1 ? n1 : s2 ? n2 : n
 neg "texture-swap search lane-3 match taken as the end" tx 's/return s0 ? n : s1 ? n1 : s2 ? n2 : n3;/return s0 ? n : s1 ? n1 : s2 ? n2 : e;/'
 neg "texture-swap search lane-2 key word" tx 's/k2 = S32(n2 + 0x10)/k2 = S32(n2 + 0xC)/'
 neg "texture-swap value lookup past the end" tx 's/return n == e ? 0 : S32(n + 0x1C);/return S32(n + 0x1C);/'
+neg "texture-swap memo kept over a list change" tx 's/{ gf_tx_list = 0; return __real/{ return __real/'
+neg "texture-swap memo key check" tx 's/if (n \&\& S32(n + 0x10) == key) return n;/if (n) return n;/'
 neg "texture-swap cached pair" tx 's/S32(a0 + 0x10) == a2) return 1;/S32(a0 + 0x10) != a2) return 1;/'
 neg "wavelet decode 16-bit fill byte order" hk1 's/            if (U8M(mp) \& m) { U8M(a2) = (uint8_t)lo; U8M(a2 + 1) = (uint8_t)hi; a2 += 2; }/            if (U8M(mp) \& m) { U8M(a2) = (uint8_t)hi; U8M(a2 + 1) = (uint8_t)lo; a2 += 2; }/'
 neg "wavelet decode bit-count wrap" hk1 's/                t0 = (s0 + U8M(a1)) \& 0xFF;/                t0 = (s0 + U8M(a1)) \& 0x7F;/'

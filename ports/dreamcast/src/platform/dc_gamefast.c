@@ -683,7 +683,12 @@ uint32_t __wrap_func_00109E00(GF_ARGS) {
  * The key search (gf_tx_find) tests four nodes a step in one block: the list is a ring through the end node (end + 4 =
  * head word, end + 0x10 = a list word), so reading up to three nodes past the stop only reads ring nodes / list words;
  * no store. Same first node as the one-node loop. tex-b57 DR PROF: 00509500 0.59 ms/frame, ~all of it in that loop
- * (two Flycast blocks a node). */
+ * (two Flycast blocks a node).
+ * Lookup memo (hw-game: the search was ~100 nodes with a data miss each, 40-60 times an update): per key & 127 the node
+ * the last search of this list found, taken when its key word still matches. Keys are unique (func_00509850 hands out an
+ * unused one) and never rewritten in a node, so a remembered node is wrong only after the list changed: its node
+ * erase (func_0050A020 range, func_0050A0E0 one) and insert (func_0050A170) forget everything (ld --wrap; insert too, so
+ * that a list made anew at the same address starts empty). */
 uint32_t func_00509C50(uint32_t, uint32_t);
 uint32_t func_00509D80(uint32_t, uint32_t);
 uint32_t func_0051EDE0(uint32_t);
@@ -698,12 +703,26 @@ static inline __attribute__((always_inline)) uint32_t gf_tx_find(uint32_t n, con
         n = S32(n3 + 4);
     }
 }
+static uint32_t gf_tx_list, gf_tx_memo[128];   /* node per key & 127, of the list gf_tx_list (0: none) */
+static inline uint32_t gf_tx_get(uint32_t a0, uint32_t key) {
+    if (gf_tx_list == a0) {
+        const uint32_t n = gf_tx_memo[key & 127];
+        if (n && S32(n + 0x10) == key) return n;
+    } else { memset(gf_tx_memo, 0, sizeof gf_tx_memo); gf_tx_list = a0; }
+    const uint32_t n = gf_tx_find(S32(a0 + 0x1C), a0 + 0x18, key);
+    if (n != a0 + 0x18) gf_tx_memo[key & 127] = n;
+    return n;
+}
+#define GF_TX_CHANGE(f) uint32_t __real_##f(uint32_t, uint32_t, uint32_t, uint32_t); \
+    uint32_t __wrap_##f(uint32_t a0, uint32_t a1, uint32_t a2, uint32_t a3) { gf_tx_list = 0; return __real_##f(a0, a1, a2, a3); }
+GF_TX_CHANGE(func_0050A020)
+GF_TX_CHANGE(func_0050A0E0)
+GF_TX_CHANGE(func_0050A170)
 uint32_t __wrap_func_00509500(uint32_t a0, uint32_t a1, uint32_t a2) {
     const uint32_t key = S32(a1);
     if (!key || !S32(a0 + 0x14)) return (uint32_t)-1;
     if (S32(a0 + 0xC) == key && S32(a0 + 0x10) == a2) return 1;
-    const uint32_t e = a0 + 0x18;
-    const uint32_t n = gf_tx_find(S32(a0 + 0x1C), e, key);
+    const uint32_t n = gf_tx_get(a0, key);
     S32(a0 + 0xC) = key;
     S32(a0 + 0x10) = a2;
     if (!S32(n + 0x2C)) func_00509C50(n + 8, S32(a0 + 8));
@@ -712,7 +731,7 @@ uint32_t __wrap_func_00509500(uint32_t a0, uint32_t a1, uint32_t a2) {
 }
 uint32_t __wrap_func_005096A0(uint32_t a0, uint32_t a1) {
     if (!S32(a0 + 0x14)) return 0;
-    const uint32_t e = a0 + 0x18, n = gf_tx_find(S32(a0 + 0x1C), e, S32(a1));
+    const uint32_t e = a0 + 0x18, n = gf_tx_get(a0, S32(a1));
     return n == e ? 0 : S32(n + 0x1C);
 }
 

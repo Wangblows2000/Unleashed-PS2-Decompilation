@@ -245,7 +245,7 @@ GAME_WRAPS += func_001F7B00
 # 0x109E00 timer-owner tree update with 0xFEA60 / 0x10BBE0 and the no-expiry case of 0x10C0E0 inlined
 GAME_WRAPS += func_00109E00
 # 0x509500 / 0x5096A0 texture-swap list lookups (paged, 10 / 16 callers)
-GAME_WRAPS += func_00509500 func_005096A0
+GAME_WRAPS += func_00509500 func_005096A0 func_0050A020 func_0050A0E0 func_0050A170   # erase / insert: the lookup memo is dropped
 # 0x5465C0 / 0x5469F0 / 0x547380 Havok wavelet block decode / dequantise / inverse transform (night; bin2asm units)
 GAME_WRAPS += func_005465C0 func_005469F0 func_00547380
 # 0x28C0A0 CSD scene update walk with 0x28C150 / 0x28C200 inlined; 0x28C810 texlist getter fast path (all paged)
