@@ -390,6 +390,8 @@ OP / PT / TR: the game scenes only; picture: with the present copy and tile over
   mid-frame flush while the display target was open (fixed in a0ecf67f1) and lasted as long as frames flushed. Flycast
   samples the picture from before the scene: one step of the repeat, or none. `pvrtest_strm` case 20. One route is left
   since 0adb24c09: the same copy with no VRAM for a capture (Limits: `scn_dst` then takes the buffer the copy samples).
+  Merged tree 7687e9e1b, Arid Sands from the title to 0'00"7 (emulator, one run): `no VRAM for a capture` 0 taken, 0 lost,
+  0 PVR-GUARD lines, no TA pool flush, one VRAM flush. Other stages not run on the merged tree: read the counter there too.
 - Black boxes around leaves and hedges: punch-through headers with blend ONE / ZERO (table above). `pvrtest_strm` case 21 (the header only).
   CONSOLE CHECK PENDING: the cause is inferred. Wanted: photos of Arid Sands at "1" and just after "GO!" with clean leaves,
   and the PVR time at the same moments (the cost of the fuller leaves and fences below is not measured).
