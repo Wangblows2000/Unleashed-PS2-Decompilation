@@ -1867,47 +1867,54 @@ nor dual issue.
   in PROF windows. Disc data (all stg* models, 29,785 mesh sets, 10.2 M qw): rigid with vertex flags 0xA (prelit
   V3-32 / V4-8 / V2-32 streams) = 28,217 sets, 94.2 % of the quadwords; rigid 0x6 2.3 %; skinned 0x11 / 0x31 3.5 %. Every packet starts with STCYCL 4/4, so the flags word is the class key.
 
-### Draw distance of the course and its scenery (2026-12-22, hw-drawdist; src/platform/dc_meshcull.c MC_DIST_A / _B)
-- Rule: a mesh set drawn by a CStageChip is drawn while its nearest point (sphere, view depth) is closer than 200 units +
-  2 radii. One rule for every stage. It sits after the frustum test of the same function, on numbers that test already has
-  (one multiply-add and a compare), so a cut set costs no material setup, matrix upload, packet, transform or TA entry,
-  and an object with no set left is not drawn at all (mc_object_skipped). Draw only: activation, collision, logic as before.
-- CStageChip (vptr 0x0084B070; dc_gfx_policy.c notes the owner class of the running displayer draw) owns course, terrain,
-  scenery, sky and backdrop, nothing else. Rings, springs, panels, enemies, characters have their own classes: never cut.
-  Sky and backdrop sets have radii of 1,000 and more around the camera: always in.
-- A longer lens than the play camera's (cutscenes) counts depth shorter by the same factor; the boost's wider one does not
-  count. No hysteresis: the test depends on depth only, so a set comes in once as the camera approaches; it can flicker only
-  when the camera swings exactly at a set's limit. No fog to hide the edge: the course is drawn with fog off.
-- The far plane did nothing: 6,000 units (DC_GFX_FAR_SCALE 0.6 x 10,000), and no stage measured draws a set past 2,000.
-- Census (share of the vertices of all drawn mesh sets, forward + frame skip 4, 36-113 drawn frames a stage; what lies past a
-  depth is course and scenery almost entirely, enemies and gimmicks at most 5 points of it):
+### Draw distance of the course and its scenery (hw-drawdist; src/platform/dc_nncull.c NC_DIST_A / _B)
+- Rule: a model drawn by a CStageChip is drawn while the nearest point of its sphere is closer to the eye than 200 units +
+  2 radii, in a straight line. One rule for every stage. It is an extra "outside" answer of the game's own sphere test
+  (0x5160C0, called by 0x5169E0 / 0x516B50): a cut model is not set up at all, and it is drawn whole or not at all. The first
+  version (2026-12-22) decided per mesh set by view depth; it left half models (roofs without walls) and changed when the
+  camera turned. Draw only: activation, collision and logic as before.
+- CStageChip (vptr 0x0084B070; dc_gfx_policy.c sets dc_nncull_chip around its displayer draw) owns course, terrain, scenery,
+  sky and water. Rings, springs, dash panels, goal ring, hub gates, enemies and characters have their own classes: never cut.
+  Grind rails have no class: they are parts of 28 course models (radius 36-602), so they are in the rule and come into view
+  at least 272 units ahead, about 3.5 s at boost speed (77 units/s), 7 s at a run. Sky models (radius 1,000 and more): always in.
+- A longer lens than the play camera's (cutscenes) sees farther by the same factor; the boost's wider one does not count.
+  No fog hides the edge: the course is drawn with fog off.
+- No hysteresis. Dragon Road, 693 updates in a row: 10 state changes, all at a camera jump (countdown, respawn) or a model
+  coming in once as it is approached (3 in play); none leaves and comes back. By view depth the same rule changes 16 times.
+- Share of the drawn mesh vertices cut (offline, from per-draw dumps):
 
-  | stage | past 250 | past 500 | past 750 | past 1000 | cut by 200 + 2 r | cut by 100 + 1 r |
-  |---|---|---|---|---|---|---|
-  | Dragon Road | 49.5 % | 30.8 % | 10.9 % | 1.9 % | 23.5 % | 42.7 % |
-  | Cool Edge | 19.4 % | 7.5 % | 1.5 % | 0 | 7.0 % | 14.5 % |
-  | Windmill Isle | 11.4 % | 2.9 % | 0.5 % | 0 | 4.4 % | 11.4 % |
-  | Rooftop Run | 0 | 0 | 0 | 0 | 0.1 % | 3.6 % |
-  | Arid Sands | 0 | 0 | 0 | 0 | 0 | 1.1 % |
-  | night 0x3C | 0 | 0 | 0 | 0 | 0 | 0 |
+  | stage | 200 + 2 r | 200 + 1 r | 100 + 1 r | per mesh set by depth: 200 + 2 r / 100 + 1 r |
+  |---|---|---|---|---|
+  | Dragon Road | 15.8 % | 28.9 % | 31.7 % | 23.5 / 42.7 % |
+  | Windmill Isle | 1.9 % | 3.3 % | 5.8 % | 4.4 / 11.4 % |
+  | Cool Edge | 0 | 2.5 % | 6.2 % | 7.2 / 15.0 % |
+  | Arid Sands | 0 | 0 | 0 | 0 / 1.1 % |
+  | boss 0x16 | 2.8 % | 6.5 % | 9.6 % | - |
 
-  Rooftop Run, Arid Sands and 0x3C already load only what is near: no draw distance helps them.
-- ms per game update (cache simulator, busy time, frame skip off, one ELF with the two numbers poked, so no layout noise).
-  The runs hold the same updates: bit-equal vertices until the first cut set, then the same update number and random state in
-  every pair; scenes over 9,000 (Dragon Road) or 5,000 TA vertices:
+  Rooftop Run and night 0x3C draw nothing past 250 units: no draw distance helps them.
+- ms per game update (cache simulator, busy time, frame skip off, one ELF with the numbers poked, renderer of hw-b14 d22e2b169; same
+  update and same random state in every pair; scenes over 9,000 (Dragon Road) or 5,000 TA vertices; medians of the pairs):
 
-  | stage | pairs | TA vertices: none / 200 + 2 r / 100 + 1 r | busy ms | median 200 + 2 r | median 100 + 1 r |
+  | stage | pairs | none | 200 + 2 r | 200 + 1 r | 100 + 1 r |
   |---|---|---|---|---|---|
-  | Dragon Road | 120 | 23,152 / 17,949 / 14,187 | 196.4 / 166.7 / 151.4 | -28.1 +-0.7 | -43.5 +-1.0 |
-  | Windmill Isle | 222 | 17,794 / 15,811 / 12,754 | 154.6 / 144.6 / 136.0 | -9.6 +-1.0 | -17.9 +-0.7 |
-  | Cool Edge | 225 | 10,788 / 10,459 / 9,666 | 114.4 / 112.8 / 113.0 | -0.3 +-0.2 | -1.0 +-0.4 |
+  | Dragon Road, TA vertices | 486 | 15,984 | 13,208 | 12,083 | 11,986 |
+  | Dragon Road, ms | | 194.2 | 174.8 (-18.9 +-0.3) | 164.3 (-22.8 +-0.8) | 165.0 (-23.8 +-0.6) |
+  | Windmill Isle, TA vertices | 265 | 15,283 | 14,331 | 13,574 | 12,747 |
+  | Windmill Isle, ms | | 151.9 | 147.1 (-3.7 +-0.6) | 141.6 (-9.6 +-0.5) | 137.6 (-13.1 +-1.2) |
 
-- What is missing on the pictures (same update): Dragon Road: part of the palace on the horizon (its sets go one by one, so
-  strips of roof stay for a moment), at 100 + 1 r all of it and the far gate at the end of the road; Windmill Isle: the far
-  windmills (both values); Cool Edge: nothing seen. The course under Sonic and ahead stays with both.
-- The water drawn over road, Sonic and posts in Dragon Road is in the pictures without the cut too (draw order, not this).
-- th-meshcull: 20,000 cases of the rule (depth, radius, lens; another owner class is never cut), 3 more negative controls.
-  Release disc of the merged tree: tests/input/game/vis_chip_tut.pad PASS (2026-12-22). Not run on a console.
+  (Per mesh set, on the renderer before hw-direct: -28.1 and -9.6 at 200 + 2 r, -43.5 and -17.9 at 100 + 1 r; not comparable.)
+- Pictures (same update, none against 200 + 2 r): Dragon Road counts 900, 1020, 1260, 1400, 1850 differ in 0.05-1.2 % of the
+  pixels, all in one small box at the horizon (parts of the far palace); Windmill Isle 840 in 0.1 % (far windmills), 1020 and
+  1200 in none. Sonic and everything near are the same pixels.
+- Holes in Sonic, water over the road and far rocks over the gate walls in the first version's pictures: not the draw distance
+  but a mid-frame cut. When a scene outgrew its vertex buffer (396 KiB of input then), a new scene began without the old
+  depth, so later geometry covered nearer geometry; the vertex count only moved the place of the cut. With the renderer of
+  hw-b14 (640 KiB, stored bytes counted) Dragon Road and Windmill Isle have no such cut in play, with or without the rule.
+- **Open: boss 0x16 still has that fault, in nearly every play frame** (240 cuts in 625 updates, no draw distance set). Cause: the
+  128 KiB entry pool, not the vertex buffer (290-400 of 639 KB used): while the opaque list streams, 2,400-3,100 translucent and
+  700-1,000 punch-through entries wait in the pool and fill all 32 chunks (gs_pvr.c pool_short -> batch_flush(1)).
+- th-nncull: 400,000 cases of the rule (distance, radius, lens, another owner class, the chip's own test), 6 more negative
+  controls. Not run on a console.
 
 ### Native NN mesh path: finding and design (2026-12-20, ws-render; not implemented)
 - A mesh cannot go to the TA at draw-call time and stay exact. Every NN draw function only appends to the DMA chain

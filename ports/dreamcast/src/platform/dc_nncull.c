@@ -22,8 +22,9 @@
  * So a model is drawn whole or not at all, small ones go first, and nothing of a cut one is set up. Distance in a
  * straight line: it does not change when the camera turns. A lens longer than the play camera's (cutscenes, p11 >
  * NC_DIST_P11) sees farther by the same factor; a wider one (boost) changes nothing. One rule for every stage.
- * CStageChip owns course, scenery and sky; enemies, rings, springs, rails with a class of their own, characters and
- * effects are never cut. Not touched: the node walk below, and the chip's own test 0x1139B0 (sphere at chip + 0x160):
+ * CStageChip owns course, scenery and sky; enemies, rings, springs, gates, characters and effects have classes of
+ * their own and are never cut. Grind rails are part of course models: in the rule, in view from 200 units + 2 radii
+ * on. Not touched: the node walk below, and the chip's own test 0x1139B0 (sphere at chip + 0x160):
  * it runs before a sky model is moved to the camera, and "outside" there keeps it from being moved. */
 #include <stdint.h>
 #include <math.h>

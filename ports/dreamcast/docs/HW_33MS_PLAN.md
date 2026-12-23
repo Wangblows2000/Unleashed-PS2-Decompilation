@@ -69,7 +69,7 @@ Flycast milliseconds are therefore good only for regression checks and for relat
 - Generate mipmaps and VQ at build time, for texture-cache hits and bandwidth.
 - Tune object-pointer-buffer sizes.
 - Set a polygon and draw-distance budget per stage class. It must be a broad rule, not a per-level patch.
-  Draw distance done (hw-drawdist, docs/VU1.md "Draw distance"): course and scenery sets within 200 units + 2 radii. Model, ms per update: Dragon Road -28, Windmill Isle -10, Cool Edge 0; Rooftop Run, Arid Sands and night 0x3C draw nothing past 250 units.
+  Draw distance done (hw-drawdist, docs/VU1.md "Draw distance"): course and scenery models within 200 units + 2 radii. Model, ms per update: Dragon Road -19, Windmill Isle -4 (200 + 1 radius: -23 / -10; 100 + 1: -24 / -13); Rooftop Run, Arid Sands and night 0x3C draw nothing past 250 units.
 
 **L5. Audio on hardware.**
 - Stream AICA-native ADPCM, with no SH-4 decode.
