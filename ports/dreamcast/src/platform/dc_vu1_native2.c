@@ -105,9 +105,9 @@ AI uint32_t ftoi4f(float x) {
 }
 AI void cpq(dc_vq_t *d, const dc_vq_t *s) { const uint32_t a = s->u[0], b = s->u[1], c = s->u[2], e = s->u[3]; d->u[0] = a; d->u[1] = b; d->u[2] = c; d->u[3] = e; }
 AI void vld(float *d, const dc_vq_t *s) { const float a = s->f[0], b = s->f[1], c = s->f[2], e = s->f[3]; d[0] = a; d[1] = b; d[2] = c; d[3] = e; }
-/* [lo, hi] (qwords) holds a constant the dc_vu1_native.c kernels cache (218-219, 730-731, 1016-1019) */
+/* [lo, hi] (qwords) holds a constant the dc_vu1_native.c kernels cache (218-219, 730-731, 1008-1019) */
 AI int kc_hit(const uint32_t lo, const uint32_t hi) {   /* bitwise: no branch */
-    return (hi >= 218) & ((lo <= 219) | ((lo <= 731) & (hi >= 730)) | (hi >= 1016));
+    return (hi >= 218) & ((lo <= 219) | ((lo <= 731) & (hi >= 730)) | (hi >= 1008));
 }
 /* guard band limit usable with a direct compare (dc_vu1_native.c gb_ok): g - s < 0 <=> g < s when g is +0 or
  * 2^-100 <= |g| <= 2^26 (no flushed difference; s is a computed value, never denormal) */
@@ -135,7 +135,7 @@ AI float l4t(const float **p, const float x, const float y, const float z, const
 }
 
 /* Constant block, rebuilt when dc_vu1_kgen (translated runs, which include every init; UNPACK into 218-219 /
- * 730-731 / 1016-1019; EE access) or the kernel changes.  Every value is a register the init set (the batches leave
+ * 730-731 / 1008-1019; EE access) or the kernel changes.  Every value is a register the init set (the batches leave
  * them unchanged), plus 61ab6261's viewport mem[730] / mem[731] (its per-vertex reload).
  *   K: 0-15 MVP lanes (VF1-4: lane i = coefficients i, 4 + i, 8 + i, 12 + i), 16-31 L lanes (VF5-8), 32-47 C lanes
  *   (VF9-12; k3: lanes 0-2 as ((C0 l0 + C1 l1) + C2 l2) + C3 at 32-43); 48-51 E (61ab6261: mem[1008-1011] lanes,
@@ -560,30 +560,33 @@ AI int nc_batch(dc_vu1_t *v, const uint32_t pc, const uint32_t cont, const int f
 static __attribute__((noinline, optimize("Os"))) int nc_init(dc_vu1_t *v) {
     static const uint16_t vi0[6][2] = { { 2, 496 }, { 3, 508 }, { 4, 1016 }, { 5, 730 }, { 8, 218 }, { 1, 504 } };
     static const struct { uint16_t a; uint8_t r, n; } lq[7] = {
-        { 496, 16, 2 }, { 499, 18, 1 }, { 508, 1, 4 }, { 1016, 5, 8 }, { 730, 26, 2 }, { 218, 15, 1 }, { 219, 24, 1 } };
+        { 508, 1, 4 }, { 1016, 5, 8 }, { 496, 16, 2 }, { 499, 18, 1 }, { 730, 26, 2 }, { 218, 15, 1 }, { 219, 24, 1 } };
     float (*const f)[4] = v->vf;
+    static float acc[4];
     const uint32_t z = v->vi[0];
     for (int i = 0; i < 6; i++) v->vi[vi0[i][0]] = (z + vi0[i][1]) & 0xFFFF;
-    for (int i = 0; i < 7; i++) for (int j = 0; j < lq[i].n; j++) {
+    const int same = dc_vu1n_init_same(v->mem, 3, z);             /* VF1-12 are still what this left (dc_vu1_native.c) */
+    for (int i = same ? 2 : 0; i < 7; i++) for (int j = 0; j < lq[i].n; j++) {
         const float *const s = v->mem[(z + lq[i].a + j) & 0x3FF].f; float *const d = f[lq[i].r + j];
         const float a = s[0], b = s[1], c = s[2], e = s[3];
         d[0] = a; d[1] = b; d[2] = c; d[3] = e;
     }
-    for (int i = 0; i < 16; i++) f[9][i] = f[9][i] * f[i < 12 ? 16 : 17][i & 3];
+    if (!same) for (int i = 0; i < 16; i++) f[9][i] = f[9][i] * f[i < 12 ? 16 : 17][i & 3];
     dc_vu1_xgkick(v, v->vi[1] & 0x3FF);
     for (int i = 0; i < 12; i++) f[20][i] = 0.0f;
     f[20][0] = 0.0f + f[26][0]; f[21][1] = 0.0f + f[26][1]; f[22][2] = f[26][2];
     for (int j = 0; j < 3; j++) f[23][j] = f[27][j];
     f[23][3] = 1.0f;
+    v->tpc = 47;
+    if (same) { for (int j = 0; j < 4; j++) v->acc[j] = acc[j]; return -1; }
     for (float *c = f[1]; c != f[5]; c += 4) {
         const float b0 = c[0], b1 = c[1], b2 = c[2], b3 = c[3];
         for (int j = 0; j < 4; j++) {
             const float a = (f[20][j] * b0 + f[21][j] * b1) + f[22][j] * b2;
-            v->acc[j] = a; c[j] = a + f[23][j] * b3;
+            acc[j] = v->acc[j] = a; c[j] = a + f[23][j] * b3;
         }
     }
-    v->tpc = 47;
-    dc_vu1_kgen++;
+    dc_vu1n_init_new();
     return -1;
 }
 int dc_vu1n_6acba9e3(dc_vu1_t *v, uint32_t pc) { return pc ? nc_batch(v, pc, 93, NC_PRELIT | NC_ITOF_UV, NULL, NULL, 0) : nc_init(v); }

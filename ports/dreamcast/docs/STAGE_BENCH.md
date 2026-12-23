@@ -25,7 +25,7 @@ exhausted, exit halt, `AICA MISS stream`) fail the run.
   second and ms per update (counter `0x00874524`, +1 per mode update), GS-PVR frames and prims/verts per frame (deltas
   of the cumulative `GS-PVR: frames/prims/verts` line), the last frame's GIF/TA/PVR times, VRAM and TA-pool numbers,
   HW kicks and DMA bytes, and any VU1/TA stat lines;
-- a verdict (`BENCH VERDICT`, exit 1): run window missing, fewer than 3 changed pictures, and with `--base PREV.json`
+- a verdict (`BENCH VERDICT`, exit 1): run window missing, FROZEN (`picture_life` in bench.py), and with `--base PREV.json`
   (an earlier build's `--json` output; gates.sh picks the newest `build/run_*/dr_bench.json`) changed pictures < 50 %
   of PREV, picture fps / updates per s < 80 % of PREV (once PREV has >= 30 changed pictures), load > 125 % of PREV.
   Tolerances get tightened once the b49+ history shows the noise.

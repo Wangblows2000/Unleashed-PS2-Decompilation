@@ -3,12 +3,12 @@
  * The VRAM the PVR vertex buffers gave up (src/pvr/gs_pvr.c DC_GS_PVR_VBUF) becomes zframes of the block store: the
  * store fills them before it takes ANON pool frames, so the compressed copies leave main RAM. They are never reaped
  * (they are not pool frames) and dc_zr_ptr gives no direct pointer into them: whole-page decodes gather into the
- * scratch, partial reads (dc_zr_read) read VRAM directly.
+ * scratch (dc_zr_data: checked against the sum taken when it was stored), partial reads (dc_zr_read) read VRAM directly.
  * i25: one pvr_mem block per zframe, so they can go back under texture pressure: gs_pvr's allocator calls
  * dc_zvram_release after its own texture LRU and the raw tier, before any L2 code slot that costs a disc read
  * (dc_cold_l2_release_keep). A released zframe's blocks move to free blocks elsewhere, pool frames added as needed
  * (src/mem/dc_vmem.c dc_vm_zv_yield). dc_zvram_grow takes them back once per flip, before the raw tier and L2 grow.
- * Access is CPU only, 64-bit (fmov.d, 32 B per step, interrupts masked per 256 B as src/mem/dc_cold.c), never the
+ * Access is CPU only, in 32-byte bursts (dc_vramrd.h; every write read back; interrupts masked per 256 B as src/mem/dc_cold.c), never the
  * store queues (TA submission uses them) and never DMA (the store runs with interrupts off, in the TLB-miss handler,
  * and the ch2 queue of src/dma is shared with TA / texture transfers and completes by interrupt). */
 #ifndef DC_ZVRAM_H
@@ -38,9 +38,12 @@ unsigned dc_zvram_grow(uint32_t vram_free);
  * once freed (one chunk), the run with the fewest blocks in use; returns the bytes freed (0: no such run). Same thread. */
 #define DC_ZV_RUN_MIN (256u << 10)
 uint32_t dc_zvram_release_run(uint32_t bytes);
-/* RAM -> VRAM / VRAM -> RAM copies of n bytes. Any alignment; 8-aligned pairs take the 64-bit path. */
-void dc_zvram_write(void *vdst, const void *src, uint32_t n);
+/* RAM -> VRAM / VRAM -> RAM copies of n bytes, any alignment. write: whole 32-byte bursts only, every line read back and
+ * written again while it differs; 1 = the data is in VRAM, 0 = a line stayed wrong (keep the source). read: as it comes,
+ * the caller has a sum. read2: for bytes without a sum of their own, read until two reads agree. */
+int dc_zvram_write(void *vdst, const void *src, uint32_t n);
 void dc_zvram_read(void *dst, const void *vsrc, uint32_t n);
+void dc_zvram_read2(void *dst, const void *vsrc, uint32_t n);
 #ifdef __cplusplus
 }
 #endif

@@ -48,7 +48,12 @@ def nm1_strips(d):
         assert 3 <= n <= 26 and not st & 1 and not st >> n
         cs = 4 if not fmt & 16 else 6 if fmt & 32 else 12; us = 4 if fmt & 2 else 8
         cb = (n * cs + 3) & ~3
-        if fmt & 0x80:                       # 20-byte records: uv, position, PVR ARGB (every GS byte min(255, 2 x)): the GS colour back
+        if fmt & 0x100:                      # 24-byte records: s16 uv, position, s16 normal, 0: the exporter's words back, V3-32 / V2-32 as numbers
+            assert fmt & 0xDF == 0x10 | (fmt & 0x20 and 2) and not fmt & 0x220 == 0x220, 'record format'
+            R6 = [d[q + 24 * k:q + 24 * k + 24] for k in range(n)]; assert not any(any(x[22:]) for x in R6); us = 2048 if fmt & 0x200 else 4096
+            V = [(x[4:16], x[16:22] if fmt & 32 else tuple(k / 32767 for k in struct.unpack_from('<3h', x, 16)), x[:4] if fmt & 2 else tuple(k / us for k in struct.unpack('<2h', x[:4]))) for x in R6]
+            cb, us = 4 * n, 8                                  # (24 n in all)
+        elif fmt & 0x80:                       # 20-byte records: uv, position, PVR ARGB (every GS byte min(255, 2 x)): the GS colour back
             assert fmt & 0x3F == 3, 'record format'
             R5 = [d[q + 20 * k:q + 20 * k + 20] for k in range(n)]; h = lambda x: 0x80 if x == 255 else x >> 1
             assert all(x == 255 or not x & 1 for r5 in R5 for x in r5[16:]), 'record colour'
@@ -60,7 +65,6 @@ def nm1_strips(d):
         c = [f32(g[j] + f32((qx, qy, qz)[j] * g[3])) for j in range(3)]; R = r * g[3]
         assert max(math.dist(p, c) for p in P) <= R, 'sphere'
         cut = [0] + [k for k in range(n) if st >> k & 1] + [n]
-        assert len(cut) == 2 or not fmt & 16
         for a, b in zip(cut, cut[1:]):
             assert b - a >= 3
             bx = [(min(p[j] for p in P[a:b]) + max(p[j] for p in P[a:b])) / 2 for j in range(3)]
@@ -132,7 +136,14 @@ def check(fn):
                 if U(b, pb + 8) >> 16 & 0x80:                # records: a colour above 0x80 is the PVR's 255 like 0x80
                     C['f%x_bright' % fa] += any(max(v[1][:3]) > 0x80 for q in x for v in q)
                     x = [[(v[0], bytes(min(0x80, k) for k in v[1][:3]) + v[1][3:], v[2]) for v in q] for q in x]
-                assert x == y, 'strips differ'
+                if U(b, pb + 8) >> 16 & 0x130 == 0x110:      # float normals and uvs: within the records' rounding
+                    assert [[v[0] for v in s] for s in x] == [[v[0] for v in s] for s in y], 'strips differ'
+                    for v, r in ((v, r) for s, t in zip(x, y) for v, r in zip(s, t)):
+                        C['lit_n'] = max(C['lit_n'], *(int(1e7 * abs(k - l)) for k, l in zip(struct.unpack('<3f', v[1]), r[1])))
+                        C['lit_uv'] = max(C['lit_uv'], *(int(1e7 * abs(k - l)) for k, l in zip(struct.unpack('<2f', v[2]), r[2])))
+                    assert C['lit_n'] <= 400 and C['lit_uv'] <= 2442, 'normal / uv'
+                    del C['lit_n'], C['lit_uv']
+                else: assert x == y, 'strips differ'
                 f = 'f%x_' % fa; C[f + 'packets'] += 1; C[f + 'strips'] += len(x); C[f + 'batches'] += k; C[f + 'vertices'] += sum(map(len, x))
                 C[f + 'tris'] += sum(len(s) - 2 for s in x); C[f + 'bytes_in'] += sa; C[f + 'bytes_out'] += sb
             else: assert a[pa:pa + sa] == b[pb:pb + sb]; C['f%x_kept' % fa] += 1

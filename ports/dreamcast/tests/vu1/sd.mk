@@ -172,9 +172,20 @@ walkeq: $(B)/walk_eq_ref $(B)/walk_eq_new
 	@mkdir -p $(B)/sd
 	$(B)/walk_eq_ref $(SD_CORPORA) > $(B)/sd/walk_ref.txt
 	$(B)/walk_eq_new $(SD_CORPORA) > $(B)/sd/walk_new.txt
+	@for f in ref new; do sed -i 's/ | split vif0 .*staged)//; /^VU1SD memo/d; s/; sd_try calls.*//' $(B)/sd/walk_$$f.txt; done   # how, not what
 	@cmp $(B)/sd/walk_ref.txt $(B)/sd/walk_new.txt && grep -c . $(B)/sd/walk_new.txt | sed 's/$$/ lines identical: walker == $(WALK_REF)/' && grep '^WALKEQ\|^HW: kicks\|^VU1SD: matched' $(B)/sd/walk_new.txt
 FORCE:
 .PHONY: walkeq FORCE
+
+# every UNPACK path renews dc_vu1_kgen for the qwords the kernels and strips keep something of (host; tests/vu1/stripbreak.sh: a broken copy)
+$(B)/kgen_watch: tests/vu1/kgen_watch.c $(addprefix $(VU1_SRC)/,dc_vu1.c dc_vu1_native.c dc_vu1_native2.c dc_sd.c) $(SDDEP) $(GENO) FORCE
+	$(CC) $(CFL) -DDC_SD_TEST -o $@ tests/vu1/kgen_watch.c $(addprefix $(VU1_SRC)/,dc_vu1.c dc_vu1_native.c dc_vu1_native2.c dc_sd.c) $(GENO) -lm
+kgenwatch: $(B)/kgen_watch
+	$(B)/kgen_watch
+# lights, colour matrices and environment matrices of each mesh's own, and changes without an init (tests/vu1/vmc_light.py)
+$(B)/meshes/%_ml.vmc: tests/vu1/vmc_light.py $(B)/meshes/%.vmc
+	$(PY) $^ $@
+.PHONY: kgenwatch
 
 # the same on SH-4 (flycast) with one embedded corpus as dense game-shaped chains: equal "WALKEQ" / counter lines between the
 # two ELFs, and the time inside the kicks ("WALKEQ round"):  make -f tests/vu1/sd.mk walkbench [WALK_REF=<commit>]

@@ -67,12 +67,15 @@ enum { TA_SUBMIT_DMA = 0, TA_SUBMIT_SQ = 1 };
  * zero areas; a GS triangle of < 1/16 px^2 covers a pixel centre with probability < 1/16. */
 #define TA_CULL_DET 0.125f
 
-typedef struct { uint32_t s[TA_NLISTS], e[TA_NLISTS]; } ta_seg_t;   /* entry ranges [s,e) per list */
+typedef struct { uint32_t s[TA_NLISTS], e[TA_NLISTS], ls[TA_NLISTS], le[TA_NLISTS]; } ta_seg_t;   /* entry ranges [s,e) per list; ta_less there */
 
 extern uint8_t ta_pool[];
 extern uint16_t ta_chunk[TA_NLISTS][TA_NCHUNKS];
 extern uint32_t *ta_wp[TA_NLISTS], *ta_we[TA_NLISTS];   /* next free slot / end of the list's current chunk */
 extern uint32_t ta_cnt[TA_NLISTS];                       /* entries of each list this frame */
+/* Parameter bytes the entries of list l in the pool certainly store less than TA_VRAM_NUM / TA_VRAM_DEN of their input: added by
+ * the writers that know (headers and clips store nothing; dc_strip.c: its strips' lengths), never too much. */
+extern uint32_t ta_less[TA_NLISTS];
 extern uint32_t ta_used, ta_peak;                        /* chunks handed out this frame / most in one frame */
 extern uint32_t ta_nfree;                                /* released chunks (ta_release) available for reuse */
 extern uint32_t ta_ovf;
@@ -84,6 +87,8 @@ extern uint32_t ta_guard_own;                            /* those of a scene tha
  * estimate; TA_CHUNK: all entries); also added tile by tile to ta_opb_pool[l]. */
 #define TA_OPB_RUN 12u
 uint32_t ta_opb_est(int l, uint32_t s, uint32_t e, uint32_t run);
+extern uint32_t ta_opb_draw[TA_NLISTS];                   /* += vertices of those entries in objects on the target (same sample) */
+extern uint32_t ta_opb_i[TA_NLISTS];                      /* entries of list l counted in ta_opb_pool (gs_pvr.c opb_scan); 0 with its chunks */
 extern uint16_t ta_opb_tile[TA_NLISTS][TA_TILES], ta_opb_pool[TA_NLISTS][TA_TILES];   /* quarter pointers per tile: sent of the
                                                           * streamed scene / of its pool entries (gs_pvr.c opb_ok) */
 /* Overflow words, the larger of (ta_opb_tile + ta_opb_pool) x k / 256 and ta_opb_tile + ta_opb_pool x kp / 256;
@@ -176,4 +181,7 @@ void ta_release(int l);
 void ta_frame_end(void);
 /* Mid-frame batch flush (gs_pvr.c batch_flush, after its scenes were submitted): reset the pool, keep the frame stats. */
 void ta_flush(void);
+/* texture check, stats builds (ta_texchk.h) */
+void dc_texchk_upload(const void *blk, const void *dst, const void *src, uint32_t n);
+void dc_texchk_report(void);
 #endif

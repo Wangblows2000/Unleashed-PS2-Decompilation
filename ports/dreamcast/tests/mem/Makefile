@@ -6,7 +6,7 @@ B     := $(PORT)/build-mem
 CFLAGS_T := $(KOS_CFLAGS) -O2 -Wall -I$(PORT)/src -I$(PORT)/src/platform
 
 # Host tests (no emulator; part of `make test-host`): make -C tests/mem heaprel_host csdmemo_host kosspill_host csdarena_host zram_rt zvram_rt
-all: $(B)/covtest_p.elf $(B)/vmtest.elf $(B)/coldtest_gdi/disc.gdi $(B)/coldtest_fatal_gdi/disc.gdi $(B)/htoptest.elf $(B)/eitest_old.elf $(B)/deltatest.elf
+all: $(B)/covtest_p.elf $(B)/vmtest.elf $(B)/coldtest_gdi/disc.gdi $(B)/coldtest_fatal_gdi/disc.gdi $(B)/htoptest.elf $(B)/eitest_old.elf $(B)/deltatest.elf $(B)/vramtest.elf
 
 $(B)/obj/%.o: %.c
 	@mkdir -p $(B)/obj
@@ -202,6 +202,11 @@ $(B)/zvram_rt: zvram_rt.c $(PORT)/src/mem/dc_zram.c $(PORT)/src/mem/dc_zram.h $(
 zvram_rt: $(B)/zvram_rt
 	$(B)/zvram_rt
 .PHONY: heaprel_host zram_rt zvram_rt
+# target: VRAM copies, their fault checks (faults put in) and the store-queue / DMA rules; run with vramtest.pad
+VT_SRC := vramtest.c $(PORT)/src/mem/dc_zvram.c $(PORT)/src/mem/dc_zram.c $(PORT)/src/mem/dc_pvrmem.c $(PORT)/src/dma/dc_dma.c $(PORT)/src/platform/dc_sqmmu.c
+$(B)/vramtest.elf: $(VT_SRC) $(wildcard $(PORT)/src/mem/*.h) $(PORT)/src/dma/dc_dma.h $(PORT)/src/platform/dc_hwwatch.h
+	@mkdir -p $(B)
+	kos-cc $(CFLAGS_T) -I$(PORT)/src/mem $(VT_SRC) -Wl,--wrap=mmu_set_sq_addr -o $@
 # host: hit rate of the dc_vm_peek memo, old direct-mapped form against the 4-way sets (src/mem/dc_vmem.c xm)
 $(B)/peekmemo_host: peekmemo_host.c
 	@mkdir -p $(dir $@)

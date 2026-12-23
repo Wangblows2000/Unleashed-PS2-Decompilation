@@ -3,6 +3,8 @@
 #include "../pvr/dc_stats.h"
 #include "dc_vmem.h"
 #include "dc_zram.h"
+#include "dc_coldsum.h"   /* sum_run: pages kept in VRAM */
+#include "../platform/dc_hwwatch.h"   /* dc_perf_vf */
 #include "dc_pvrmem.h"   /* raw tier slots from the top of VRAM (DC_PVRMEM_TOP) */
 #include <kos.h>
 #include <arch/irq.h>
@@ -374,32 +376,46 @@ static void zr_drop(uint16_t h) {                        /* free a compressed co
 }
 static inline uint32_t zr_len(uint16_t h) { return dc_zr_len(h) + (h < DC_ZR_NENT && pth[h] ? dc_zr_len(pth[h]) : 0); }
 /* patch blob: the m stream lengths (u16, padded to 4 bytes), then the m streams (multiples of 4 bytes) in sub-block order */
-/* + the hash sums of those sub-blocks (8 bytes each) */
+/* + per sub-block PT_TR bytes: its hash sums (a, b) and pt_chk over its stream, length and sums (one part of an SP page is
+ * read from VRAM alone, sp_decode: this tells a wrong length, stream or sum before the decoder, which trusts its input, runs) */
+#define PT_TR 12u
+static uint32_t pt_chk(const void *s, uint32_t n, const uint32_t *ab) {
+    uint32_t a = ab[0] + n, b = ab[1];
+    sum_run(&a, &b, s, n);
+    return sum_fin(a, b);
+}
 static uint32_t pt_make_to(uint32_t f, uint32_t mask, const uint32_t *ab, uint8_t *dst, uint32_t cap0) {   /* -> dst; 0 = no fit */
     unsigned m = (unsigned)__builtin_popcount(mask);
-    uint32_t o = (2u * m + 3u) & ~3u, cap = cap0 - 8u * m;
+    uint32_t o = (2u * m + 3u) & ~3u, cap = cap0 - PT_TR * m;
     uint16_t *len = (uint16_t *)dst;
     for (unsigned k = 0, j = 0; k < NSUBB; k++) if (mask >> k & 1u) {
         uint32_t n = o < cap ? dc_lz_compress_n((const uint8_t *)(uintptr_t)(f + (k << 12)), 4096u, dst + o, cap - o) : 0;
         if (!n) return 0;
         len[j++] = (uint16_t)n; o += n;
     }
-    uint32_t *t = (uint32_t *)(dst + o);
-    for (unsigned k = 0; k < NSUBB; k++) if (mask >> k & 1u) { *t++ = ab[2 * k]; *t++ = ab[2 * k + 1]; }
-    return o + 8u * m;
+    uint32_t *t = (uint32_t *)(dst + o), q = (2u * m + 3u) & ~3u;
+    for (unsigned k = 0, j = 0; k < NSUBB; k++) if (mask >> k & 1u) {
+        t[0] = ab[2 * k]; t[1] = ab[2 * k + 1]; t[2] = pt_chk(dst + q, len[j], t);
+        t += 3; q += len[j++];
+    }
+    return o + PT_TR * m;
 }
 static uint32_t pt_make(uint32_t f, uint32_t mask, const uint32_t *ab) { return pt_make_to(f, mask, ab, zscratch, PT_CAP); }   /* sub-blocks `mask` of frame f -> zscratch */
-static void pt_apply(uint16_t ph, uint32_t mask, uint32_t f, uint32_t *ab) {   /* decode patch ph over the sub-blocks `mask` of f */
-    const uint8_t *p = dc_zr_ptr(ph);
-    if (!p) { dc_zr_get(ph, zscratch); p = zscratch; }
+static int pt_apply(uint16_t ph, uint32_t mask, uint32_t f, uint32_t *ab) {   /* decode patch ph over the sub-blocks `mask` of f; 1 = damaged */
+    int bad;
+    const uint8_t *p = dc_zr_data(ph, zscratch, &bad);
     const uint16_t *len = (const uint16_t *)p;
-    uint32_t o = (2u * (uint32_t)__builtin_popcount(mask) + 3u) & ~3u;
+    const uint32_t m = (uint32_t)__builtin_popcount(mask), end = dc_zr_len(ph) - PT_TR * m;
+    uint32_t o = (2u * m + 3u) & ~3u;
     for (unsigned k = 0, j = 0; k < NSUBB; k++) if (mask >> k & 1u) {
-        dc_lz_decompress_n(p + o, len[j], (uint8_t *)(uintptr_t)(f + (k << 12)), 4096u);
+        uint8_t *d = (uint8_t *)(uintptr_t)(f + (k << 12));
+        if (!bad) dc_lz_decompress_n(p + o, len[j], d, 4096u);
+        else dc_lz_decompress_bad(p + o, o < end && !(o & 3u) ? (len[j] < end - o ? len[j] : end - o) : 0, d, 4096u);
         o += len[j++];
     }
-    const uint32_t *t = (const uint32_t *)(p + o);
-    for (unsigned k = 0; k < NSUBB; k++) if (mask >> k & 1u) { ab[2 * k] = t[0]; ab[2 * k + 1] = t[1]; t += 2; }
+    const uint32_t *t = (const uint32_t *)(p + end);
+    for (unsigned k = 0; k < NSUBB; k++) if (mask >> k & 1u) { ab[2 * k] = t[0]; ab[2 * k + 1] = t[1]; t += 3; }
+    return bad;
 }
 static void zr_unkeep(region_t *r, uint32_t page) {     /* resident page: free its retained compressed copy */
     uint16_t h = r->czh ? r->czh[page] : 0;
@@ -495,13 +511,40 @@ static struct { uint32_t st, rs, pf, mig, migfail, grown, freed, held, hw, gfail
  * no retry until vram_free is 64 KiB above the lowest value seen since the failure, or RT_BACKOFF grow calls passed. */
 #define RT_BACKOFF 64u
 static struct { uint32_t low, calls; uint8_t on; } rtb;
-extern void dc_zvram_write(void *vdst, const void *src, uint32_t n) __attribute__((weak));   /* src/mem/dc_zvram.c: 64-bit */
-extern void dc_zvram_read(void *dst, const void *vsrc, uint32_t n) __attribute__((weak));    /* bus; tests: plain copies */
-static inline void rt_put(uint32_t v, uint32_t f, uint32_t n) {
-    if (dc_zvram_write) dc_zvram_write((void *)(uintptr_t)v, (const void *)(uintptr_t)f, n); else memcpy((void *)(uintptr_t)v, (const void *)(uintptr_t)f, n);
+extern int dc_zvram_write(void *vdst, const void *src, uint32_t n) __attribute__((weak));    /* src/mem/dc_zvram.c (tests: */
+extern void dc_zvram_read(void *dst, const void *vsrc, uint32_t n) __attribute__((weak));    /* plain copies) */
+extern void dc_zvram_read2(void *dst, const void *vsrc, uint32_t n) __attribute__((weak));
+static uint32_t rtsum[RT_MAX];          /* sum of the page as stored (dc_coldsum.h sum_run) */
+static uint8_t rtbad[RT_MAX];           /* 1 = the slot did not take a page (a line stayed wrong): not used again */
+/* a page to / from its slot, 4 KiB at a time (summed while it is in the cache) */
+static int rt_put(unsigned s, uint32_t f) {              /* 1 = done, 0 = the slot is refused from now on */
+    uint32_t a = 0, b = 0;
+    for (uint32_t o = 0; o < DC_VM_FRAME; o += 4096) {
+        if (!dc_zvram_write) memcpy((void *)(uintptr_t)(rta[s] + o), (const void *)(uintptr_t)(f + o), 4096);
+        else if (!dc_zvram_write((void *)(uintptr_t)(rta[s] + o), (const void *)(uintptr_t)(f + o), 4096)) { rtbad[s] = 1; return 0; }
+        sum_run(&a, &b, (const void *)(uintptr_t)(f + o), 4096);
+    }
+    rtsum[s] = sum_fin(a, b);
+    return 1;
 }
-static inline void rt_get(void *d, uint32_t v, uint32_t n) {
-    if (dc_zvram_read) dc_zvram_read(d, (const void *)(uintptr_t)v, n); else memcpy(d, (const void *)(uintptr_t)v, n);
+/* A copy that differs from the page stored is read again: right now = a misread; else the slot is damaged and there is no
+ * other copy: the game gets it as it is, counted (perf line field X). */
+static void rt_get(uint32_t f, unsigned s) {
+    for (int t = 0; t < 2; t++) {
+        uint32_t a = 0, b = 0;
+        for (uint32_t o = 0; o < DC_VM_FRAME; o += 4096) {
+            if (dc_zvram_read) dc_zvram_read((void *)(uintptr_t)(f + o), (const void *)(uintptr_t)(rta[s] + o), 4096);
+            else memcpy((void *)(uintptr_t)(f + o), (const void *)(uintptr_t)(rta[s] + o), 4096);
+            sum_run(&a, &b, (const void *)(uintptr_t)(f + o), 4096);
+        }
+        const int ok = sum_fin(a, b) == rtsum[s];
+        if (t) dc_perf_vf[ok ? DCV_ANRD : DCV_ANBAD]++;
+        if (ok) return;
+    }
+}
+/* a few bytes of a page in its slot (dc_vm_peek): no sum of their own, so read twice */
+static inline void rt_peek(void *d, uint32_t v, uint32_t n) {
+    if (dc_zvram_read2) dc_zvram_read2(d, (const void *)(uintptr_t)v, n); else memcpy(d, (const void *)(uintptr_t)v, n);
 }
 static void rt_free(unsigned s) {                       /* slot s is empty again (page restored, or released); IRQs off */
     if (rto[s] == NOWN) return;
@@ -808,7 +851,7 @@ static int peek_slow(region_t *r, uint32_t off, uint8_t *d, uint32_t n) {
             memcpy(d, (const void *)(uintptr_t)((r->apt[pg] | 0x80000000u) + po), m);
             xc_want(r, pg, po, m); xs.res++;
         } else if (r->rti && r->rti[pg]) {               /* raw tier: the page itself, in VRAM */
-            rt_get(d, rta[r->rti[pg] - 1u] + po, m); xs.snap++;
+            rt_peek(d, rta[r->rti[pg] - 1u] + po, m); xs.snap++;
         } else if (r->spi && r->spi[pg] && sp_peek(r, pg, po, m, d)) {
             xs.spk++;                                    /* SP page, the parts read are resident: their slots */
         } else {
@@ -906,39 +949,51 @@ static void part_ab(uint32_t p1, uint32_t *ab) {        /* fhash_ab of one 4 KiB
 static inline int sp_ok(const region_t *r, uint32_t page) {   /* store this page as SP: evicted before (it came back), no file record */
     return r->spi && !r->spx[page] && r->aes && r->aes[page] && !(r->fsa && r->fsa[page]);
 }
-static void sp_lens(uint16_t h, uint16_t *len) {
+/* part k of blob h -> dst (P1), its sums -> ab. Only the part is read: header, trailer entry, stream; wrong (pt_chk) = read
+ * again. Damaged for good: decoded as far as it goes, counted; its content then differs from ab, so it is written back
+ * whole when it leaves. */
+static void sp_decode(uint16_t h, unsigned k, uint32_t dst, uint32_t *ab) {
     const uint8_t *p = dc_zr_ptr(h);
-    if (p) memcpy(len, p, SP_HDR); else dc_zr_read(h, 0, (uint8_t *)len, SP_HDR);
-}
-static void sp_decode(uint16_t h, unsigned k, uint32_t dst, uint32_t *ab) {   /* part k of blob h -> dst (P1), its sums -> ab */
-    uint16_t len[NSUBB];
-    uint32_t o = SP_HDR, t;
-    unsigned j;
-    sp_lens(h, len);
-    for (j = 0; j < k; j++) o += len[j];
-    for (t = o; j < NSUBB; j++) t += len[j];
-    const uint8_t *p = dc_zr_ptr(h);
-    if (p) { memcpy(ab, p + t + 8u * k, 8u); dc_lz_decompress_n(p + o, len[k], (uint8_t *)(uintptr_t)dst, 4096u); }
-    else {
-        dc_zr_read(h, t + 8u * k, (uint8_t *)ab, 8u);
-        dc_zr_read(h, o, zscratch, len[k]);
-        dc_lz_decompress_n(zscratch, len[k], (uint8_t *)(uintptr_t)dst, 4096u);
+    const uint32_t end = dc_zr_len(h) - PT_TR * NSUBB;
+    for (int tr = 0; ; tr++) {
+        uint16_t len[NSUBB];
+        uint32_t o = SP_HDR, w[3];
+        const uint8_t *s = zscratch;
+        if (p) { memcpy(len, p, SP_HDR); memcpy(w, p + end + PT_TR * k, PT_TR); }
+        else { dc_zr_read(h, 0, (uint8_t *)len, SP_HDR); dc_zr_read(h, end + PT_TR * k, (uint8_t *)w, PT_TR); }
+        for (unsigned j = 0; j < k; j++) o += len[j];
+        uint32_t n = o < end && !(o & 3u) ? (len[k] < end - o ? len[k] & ~3u : end - o) : 0;
+        if (p) s = p + o; else if (n) dc_zr_read(h, o, zscratch, n);
+        ab[0] = w[0]; ab[1] = w[1];
+        if (n && n == len[k] && pt_chk(s, n, w) == w[2]) {
+            if (tr) dc_perf_vf[DCV_ANRD]++;
+            dc_lz_decompress_n(s, n, (uint8_t *)(uintptr_t)dst, 4096u);
+            return;
+        }
+        if (tr) { dc_perf_vf[DCV_ANBAD]++; dc_lz_decompress_bad(s, n, (uint8_t *)(uintptr_t)dst, 4096u); return; }
     }
 }
 static int sp_write(region_t *r, uint32_t page, unsigned k, uint32_t p1, const uint32_t *ab) {   /* part k changed: a new blob */
     uint16_t h = r->czh[page], len[NSUBB];
-    uint32_t tot = dc_zr_len(h), o = SP_HDR, n = 0;
-    sp_lens(h, len);
-    for (unsigned j = 0; j < k; j++) o += len[j];
-    uint32_t rest = tot - o - len[k];                    /* the streams after k + the sums */
-    if (o > SP_HDR) dc_zr_read(h, SP_HDR, zscratch + SP_HDR, o - SP_HDR);
+    uint32_t tot = dc_zr_len(h), o = SP_HDR, e = SP_HDR, n = 0;
+    int bad;
+    const uint8_t *src = dc_zr_data(h, zscratch, &bad);  /* the other parts go into the new blob: checked first. A damaged one
+                                                          * keeps its pt_chk: sp_decode still finds it */
+    memcpy(len, src, SP_HDR);
+    uint32_t odd = 0;
+    for (unsigned j = 0; j < NSUBB; j++) { if (j < k) o += len[j]; e += len[j]; odd |= len[j] & 3u; }
+    if (odd || e + PT_TR * NSUBB != tot) return 0;              /* damaged lengths: the part stays resident */
+    uint32_t rest = tot - o - len[k];                    /* the streams after k + the trailer */
+    uint8_t *hi = zscratch + DC_ZR_MAXLEN - rest;        /* out of the way of the new stream */
+    if (src != zscratch) memcpy(zscratch, src, o);
+    memmove(hi, src + o + len[k], rest);
     if (o + rest < DC_ZR_MAXLEN) n = dc_lz_compress_n((const uint8_t *)(uintptr_t)p1, 4096u, zscratch + o, DC_ZR_MAXLEN - o - rest);
     if (!n) return 0;
-    dc_zr_read(h, o + len[k], zscratch + o + n, rest);
+    memmove(zscratch + o + n, hi, rest);
     len[k] = (uint16_t)n;
     memcpy(zscratch, len, SP_HDR);
-    uint32_t nt = o + n + rest;
-    memcpy(zscratch + nt - 8u * NSUBB + 8u * k, ab, 8u);
+    uint32_t nt = o + n + rest, *tr = (uint32_t *)(void *)(zscratch + nt - PT_TR * NSUBB + PT_TR * k);
+    tr[0] = ab[0]; tr[1] = ab[1]; tr[2] = pt_chk(zscratch + o, n, ab);
     if (!dc_zr_fits(nt)) { uint32_t zf = anon_frame_raw(); if (zf) dc_zr_addframe(zf); }
     uint16_t h2 = dc_zr_put(zscratch, nt);
     if (!h2) { for (uint32_t zf; (zf = dc_zr_reap()); ) afree[nafree++] = zf | 0x80000000u; return 0; }
@@ -1256,18 +1311,20 @@ static uint32_t zr_restore(region_t *r, uint32_t off, int purge, int pf) {   /* 
     uint64_t t0 = DC_STAT_NS();
     uint16_t h = r->czh[page];
     uint32_t ab[2 * NSUBB];
+    int bad = 0;                                         /* damaged in VRAM (counted: perf line field X), no other copy */
     if (h == DC_ZR_ZERO) zero_lines(f, DC_VM_FRAME, purge);
     else {
-        const uint8_t *zp = dc_zr_ptr(h);                /* consecutive blocks: decoded in place, else gathered */
+        const uint8_t *zp = dc_zr_data(h, zscratch, &bad);   /* consecutive blocks: decoded in place, else gathered (anon_frame above
+                                                              * is done with the scratch) */
         uint32_t n = dc_zr_len(h) - ZT_AB;
-        if (!zp) { dc_zr_get(h, zscratch); zp = zscratch; }   /* (anon_frame above is done with the scratch) */
-        dc_lz_decompress(zp, n, (uint8_t *)(uintptr_t)f);
+        if (!bad) dc_lz_decompress(zp, n, (uint8_t *)(uintptr_t)f);
+        else dc_lz_decompress_bad(zp, n, (uint8_t *)(uintptr_t)f, DC_VM_FRAME);
         memcpy(ab, zp + n, ZT_AB);
-        if (pth[h]) pt_apply(pth[h], ptm[h], f, ab);
+        if (pth[h]) bad |= pt_apply(pth[h], ptm[h], f, ab);
         if (purge) for (uint32_t a = f; a < f + DC_VM_FRAME; a += 32) __asm__ volatile("ocbp @%0" :: "r"(a) : "memory");
     }
     if (h != DC_ZR_ZERO && fkh && zs.kbytes + zr_len(h) > KEEP_MAX) kept_trim(zr_len(h));   /* aged copies make room */
-    if (h != DC_ZR_ZERO && fkh && zs.kbytes + zr_len(h) <= KEEP_MAX) {   /* keep the copy: a clean re-eviction is free */
+    if (h != DC_ZR_ZERO && !bad && fkh && zs.kbytes + zr_len(h) <= KEEP_MAX) {   /* keep the copy: a clean re-eviction is free */
         fkh[fidx(f)] = ab_hash(ab, fks ? fks + NSUBB * fidx(f) : NULL);   /* the sums stored with the page: no hashing here */
         if (fkt) fkt[fidx(f)] = (uint16_t)zs.stored;
         zs.kcur++; zs.kbytes += zr_len(h);
@@ -1312,7 +1369,7 @@ static uint32_t rt_restore(region_t *r, uint32_t page, int purge, int mode) {
     uint64_t t0 = DC_STAT_NS();
     unsigned fi = fidx(f);
     uint32_t own = ((uint32_t)(r - reg) << 16) | page;
-    rt_get((void *)(uintptr_t)f, rta[s], DC_VM_FRAME);
+    rt_get(f, s);
     if (purge) for (uint32_t a = f; a < f + DC_VM_FRAME; a += 32) __asm__ volatile("ocbp @%0" :: "r"(a) : "memory");
     r->apt[page] = f & 0x1FFFFFFFu;
     fown[fi] = own;
@@ -1347,10 +1404,9 @@ static int rt_store(unsigned i) {
     region_t *r = &reg[own >> 16];
     unsigned s = 0;
     if (!r->rti || rt_hold || !nrt) return 0;
-    while (s < RT_MAX && !(rta[s] && rto[s] == NOWN)) s++;
-    if (s == RT_MAX) return 0;
     uint64_t t0 = DC_STAT_NS();
-    rt_put(rta[s], f, DC_VM_FRAME);
+    while (s < RT_MAX && !(rta[s] && rto[s] == NOWN && !rtbad[s] && rt_put(s, f))) s++;
+    if (s == RT_MAX) return 0;
     rto[s] = own; r->rti[page] = (uint8_t)(s + 1u); rtw[s] = fnzw ? fnzw[i] : 0;
     if (++rts.held > rts.hw) rts.hw = rts.held;
     rts.st++; pev_add(r, page, PE_RAWST, 0);
@@ -1370,7 +1426,7 @@ static int rt_store(unsigned i) {
 }
 static int rt_room(void) {                              /* rt_store has an empty slot */
     if (rt_hold) return 0;
-    for (unsigned q = 0; q < RT_MAX; q++) if (rta[q] && rto[q] == NOWN) return 1;
+    for (unsigned q = 0; q < RT_MAX; q++) if (rta[q] && rto[q] == NOWN && !rtbad[q]) return 1;
     return 0;
 }
 /* compress frame i into the store; 1 = done (frame freed or turned into a zframe), 0 = page not compressible */
@@ -1919,7 +1975,7 @@ static unsigned rt_victim(int kind) {
 }
 static void *rt_take(unsigned s) {                      /* slot s (empty) leaves the tier; IRQs off */
     void *p = (void *)(uintptr_t)rta[s];
-    rta[s] = 0; nrt--; rts.freed++;
+    rta[s] = 0; rtbad[s] = 0; nrt--; rts.freed++;
     return p;
 }
 unsigned dc_vm_vraw_grow(uint32_t vram_free) {
@@ -3053,14 +3109,17 @@ static int file_refill_(region_t *r, uint32_t pg, uint32_t pc) {
             if (m & SDM_AD) {                            /* page = file + AD, word by word (t1: the inflated AD) */
                 uint32_t *pw = (uint32_t *)(uintptr_t)f;
                 const uint32_t *dw = (const uint32_t *)(uintptr_t)t1;
-                const uint8_t *zp = dc_zr_ptr(dh);
-                if (!zp) { dc_zr_get(dh, zscratch); zp = zscratch; }
-                dc_lz_decompress(zp, dc_zr_len(dh), (uint8_t *)(uintptr_t)t1);
+                int zb;
+                const uint8_t *zp = dc_zr_data(dh, zscratch, &zb);
+                if (!zb) dc_lz_decompress(zp, dc_zr_len(dh), (uint8_t *)(uintptr_t)t1);
+                else dc_lz_decompress_bad(zp, dc_zr_len(dh), (uint8_t *)(uintptr_t)t1, DC_VM_FRAME);
                 for (unsigned k = 0; k < DC_VM_FRAME / 4; k++) pw[k] += dw[k];
                 zs.dcur--; zs.dbytes -= zr_len(dh); r->czh[pg] = 0; sdm[slot] = 0;
                 adh[slot] = dh; adv[slot] = sdh[slot]; adq[slot] = 1; ad.cur++; ad.bytes += zr_len(dh);   /* kept for the next drop */
             } else {
-                for (unsigned k = 0; k < NSUBB; k++) if (m & (1u << k)) { dc_zr_read(dh, q, (uint8_t *)(uintptr_t)(f + (k << 12)), 4096); q += 4096; }
+                int zb;
+                const uint8_t *zp = dc_zr_data(dh, zscratch, &zb);
+                for (unsigned k = 0; k < NSUBB; k++) if (m & (1u << k)) { memcpy((void *)(uintptr_t)(f + (k << 12)), zp + q, 4096); q += 4096; }
                 dz_free(r, pg);
             }
             bad |= fhash(f) != sdh[slot];

@@ -41,8 +41,9 @@ static void *ad_thread(void *a) { (void)a; ad_pass(); return NULL; }
 uint32_t dc_cold_l2_yield(void) { return c_slots ? (c_slots--, (uint32_t)(uintptr_t)pvr_mem_malloc(PGB)) : 0; }
 static uint32_t rnd = 12345;
 static uint32_t xr(void) { rnd ^= rnd << 13; rnd ^= rnd >> 17; rnd ^= rnd << 5; return rnd; }
-void dc_zvram_write(void *vdst, const void *src, uint32_t n) { memcpy(vdst, src, n); }   /* lent "VRAM": plain RAM here */
+int dc_zvram_write(void *vdst, const void *src, uint32_t n) { memcpy(vdst, src, n); return 1; }   /* lent "VRAM": plain RAM here */
 void dc_zvram_read(void *dst, const void *vsrc, uint32_t n) { memcpy(dst, vsrc, n); }
+void dc_zvram_read2(void *dst, const void *vsrc, uint32_t n) { memcpy(dst, vsrc, n); }
 static uint32_t rdw(uint32_t a) { uint32_t v = *(volatile uint32_t *)(uintptr_t)a; __asm__ volatile("" ::: "memory"); return v; }
 static void wrw(uint32_t a, uint32_t v) { *(volatile uint32_t *)(uintptr_t)a = v; __asm__ volatile("" ::: "memory"); }
 static uint32_t expect[FPG][16384];
@@ -939,6 +940,8 @@ int main(int argc, char **argv) {
         irq_restore(o);
         /* pressure rounds, slots added as a flip would (other refused pages of earlier tests lost their file records) */
         #define RPRESS(c) for (nr = 0; nr < 80 && (c); nr++) { pressure(1); dc_vm_vraw_grow((uint32_t)pvr_mem_available()); }
+        /* pressure pages still stored in parts since the SP block take no frames (which ones is a matter of timing): whole again */
+        for (uint32_t p = 16; p < NPG; p++) for (uint32_t k = 0; k < NSUBB; k++) (void)rdw(VA + p * PGB + (k << 12));
         unsigned nr;
         RPRESS(reg[rid].apt[1] || reg[rid].apt[2]);
         int out3 = s0 && !reg[rid].apt[0] && !reg[rid].apt[1] && !reg[rid].apt[2] && reg[rid].rti[0] && reg[rid].rti[1] && reg[rid].rti[2];

@@ -150,17 +150,28 @@ static void tz_pass(int l, const ta_seg_t *seg, int nseg, int keep_open) {
             if (n > e - s) n = e - s;
             s += n;
             for (; n; n--, p += 8) {
-                __builtin_prefetch(p + 16);
-                const uint32_t c = p[0];
+                uint32_t c = p[0];
                 if (c >> 29 == 7) {
-                    const int32_t z = (int32_t)p[3];
-                    if (th) {
-                        if (nv < 4) memcpy(&xy[2 * nv], &p[1], 8);
-                        if (!nv++) rz = z;
-                        rd |= z ^ rz; aor |= p[6];
+                    /* the strip, or its part in this chunk, in one go */
+                    if (first) { z0 = zm = (int32_t)p[3]; dz = 0; first = 0; col = 0; st = s - n; }
+                    const uint32_t *const v0 = p, *v = p, *const pe = p + 8 * n;
+                    __builtin_prefetch(p + 8);
+                    for (;;) {
+                        const int32_t z = (int32_t)p[3];
+                        const uint32_t o = p[6];
+                        __builtin_prefetch(p + 16);
+                        dz |= z ^ z0; col |= o;
+                        if (z > zm) zm = z;
+                        if (c >> 28 & 1 || p + 8 == pe) break;
+                        p += 8; c = p[0];
                     }
-                    if (first) { z0 = zm = z; dz = 0; first = 0; col = p[6]; st = s - n; }
-                    else { dz |= z ^ z0; if (z > zm) zm = z; col |= p[6]; }
+                    n = (uint32_t)(pe - p) / 8;
+                    if (th) {
+                        if (!nv) rz = (int32_t)v[3];
+                        for (uint32_t k = nv; k < 4 && v <= p; k++, v += 8) memcpy(&xy[2 * k], &v[1], 8);
+                        nv += (uint32_t)(p - v0) / 8 + 1;
+                        rd |= dz | (z0 ^ rz); aor |= col;
+                    }
                     if (c & (1u << 28)) {   /* end of strip */
                         if (q && (dz || z0 < max || (gt && z0 - TZ_ULP <= max))) q = 0;
                         if (h && !dz && z0 == max) ties++;
