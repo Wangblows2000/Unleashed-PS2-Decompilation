@@ -582,7 +582,7 @@ the same frame; five rounds of: passes / cut as before / a further pass forced e
   is right there was not examined.
 - cut and early-pass pictures were the same in all five rounds, the passes' in three of five: the other two were cut frames. The frame counts 981 of
   996 KiB when all is read; after two whole scenes `strm_rest` trusted `VB_PACKED` again, sent the first entries unread, and the next was cut: a
-  flicker every few pictures. Now all is read while the scenes are about as large as the one that was cut (`strm_need`; `ta_pack.sh`, equal frames of 81
+  flicker every few pictures. Now each such cut raises the estimate (`strm_pk`; `ta_pack.sh`, equal frames of 81
   sizes: 6 were cut now and then, now none).
 0 guard lines, 0 faults. Flycast's render times are not a console's, so the waits it saves there are not measured.
 

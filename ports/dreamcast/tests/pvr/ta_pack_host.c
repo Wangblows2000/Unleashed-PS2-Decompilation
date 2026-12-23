@@ -288,24 +288,24 @@ static void case5(int size, int vary) {
     if (cuts[1]) DIE("a frame that fits was cut");
 }
 static void case6(void) {
-    /* one frame over and over, as with the game paused, from well below the buffer's size to past it: from the fourth time on it is cut
+    /* one frame over and over, as with the game paused, from well below the buffer's size to past it: from the eleventh time on it is cut
      * always or never. (A picture that is cut now and then flickers.) */
     uint32_t nev = 0, alw = 0, mix = 0, first = 0;
     tg[0].pw = W = 640; tg[0].ph = H = 448; big = 1; raster = reg_on = 0; calm = 1; vb_packed = 16;   /* less than these entries store, as in the battle of 0x4E */
     for (int size = 130; size <= 210; size++) {
-        uint32_t cuts = 0; strm_last[0] = strm_last[1] = 0;
-        for (int f = 0; f < 10; f++) {
+        uint32_t cuts = 0; strm_last[0] = strm_last[1] = strm_pk = 0;
+        for (int f = 0; f < 25; f++) {
             srand((unsigned)size); n_cut = 0;
             for (uint32_t w = 0, a0 = serial, want = VB_ROOM / 32 * (uint32_t)size / 100; serial - a0 < want;) {
                 beside = rand() % 32 == 0; put(TA_OP);
                 if (!w && serial - a0 > want / 2) { w = 1; beside = 0; for (uint32_t a = serial; serial - a < TA_POOL_ENTRIES / 2;) put(TA_PT); for (uint32_t a = serial; serial - a < TA_POOL_ENTRIES / 8;) put(TA_TR); }
             }
             beside = 0; scene_end();
-            if (f > 2) cuts += n_cut != 0; else first += n_cut != 0;
+            if (f > 9) cuts += n_cut != 0; else first += n_cut != 0;
         }
-        if (!cuts) nev++; else if (cuts == 7) alw++; else mix++;
+        if (!cuts) nev++; else if (cuts == 15) alw++; else mix++;
     }
-    printf("equal frames, 81 sizes: %u never cut, %u always, %u now and then (first three frames: %u cut)\n", nev, alw, mix, first);
+    printf("equal frames, 81 sizes: %u never cut, %u always, %u now and then (first ten frames: %u cut)\n", nev, alw, mix, first);
     if (mix || !nev || !alw) DIE("equal frames are not treated alike, or the sizes miss the limit");
 }
 int main(int argc, char **argv) {

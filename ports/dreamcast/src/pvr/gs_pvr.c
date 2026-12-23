@@ -4254,20 +4254,21 @@ static int opb_ok(int si) {
 static int strm_ends;                    /* strm_end for a further pass (pass_next): it has raised the lists itself */
 static int strm_cut;                     /* the scene ends for want of room in the vertex buffer (pool_short) */
 static uint32_t strm_in, strm_last[2];   /* entries of the streamed scene so far, before packing; of the last two */
-static uint32_t strm_need = ~0u;         /* entries the last scene cut for want of room had sent by then */
+static uint32_t strm_pk, rd_n, rd_b;     /* bytes an entry is reckoned at over VB_PACKED; entries read in the scene, what they store */
 #define POOL_VRAM (TA_POOL_BYTES / TA_VRAM_DEN * TA_VRAM_NUM)   /* a full pool by the bound */
 /* Bytes to keep for the entries that follow in the scene: by the larger of the last two scenes, a sixteenth more; a full pool by
  * the bound at least, for that is what strm_lim allows the lists that wait: with less the pool shrinks, and they fill it. A
  * small target's scene (a hundred entries) says nothing about the next: all of the buffer. A scene cut for want of room does
  * not tell the size of the whole either (its parts would pass for small scenes, sent unread, and the next frame is cut again):
- * all of the buffer too (strm_close: ~0), so a frame that fits when all of it is read is not cut twice. And while the scenes are not
- * a sixteenth smaller than what that one had sent when it was cut, all is read: VB_PACKED may be too little for them, and once two whole
- * scenes had passed the next was cut again, every few pictures (the battle of 0x4E paused: a flicker). */
+ * all of the buffer too (strm_close: ~0), so a frame that fits when all of it is read is not cut twice. Where VB_PACKED is
+ * too little for a stage's entries, the next was cut again once two whole scenes had passed, every few pictures (the battle of 0x4E paused:
+ * a flicker). So each such cut raises it, to what the scene's entries stored or by one (strm_flush): equal scenes end up cut never or, too
+ * large even when read, always. A scene of half the buffer by the bound sets it back. */
 static uint32_t strm_rest(void) {
     uint32_t m = strm_last[0] > strm_last[1] ? strm_last[0] : strm_last[1];
-    if (m <= TA_POOL_ENTRIES || m >= strm_need - strm_need / 16) return VB_ROOM;   /* (~0 too) */
+    if (m <= TA_POOL_ENTRIES || m == ~0u) return VB_ROOM;
     m += m / 16;
-    m = m > strm_in ? (m - strm_in) * VB_PACKED : 0;
+    m = m > strm_in ? (m - strm_in) * (VB_PACKED + strm_pk) : 0;
     return m > POOL_VRAM ? m : POOL_VRAM;
 }
 /* A punch-through draw after a late opaque one (late_tr) comes before it on the PVR (lists OP, PT, TR), and where both have the same
@@ -4319,7 +4320,8 @@ static void strm_send(int si, int l, ta_seg_t *sg, uint32_t ns, int keep_open) {
     strm_in += n;
     if (strm_vram + (strm < 0 ? a : b + strm_rest()) <= VB_ROOM) { strm_vram += b; strm_draw += ta_opb_draw[l] < n ? ta_opb_draw[l] : n; }
     else {
-        strm_vram += ta_pack(l, sg, ns, T->pw, T->ph); DC_STAT(S.pack_n += n);
+        const uint32_t r = ta_pack(l, sg, ns, T->pw, T->ph);
+        strm_vram += r; rd_b += r; rd_n += n; DC_STAT(S.pack_n += n);
         for (uint32_t j = 0; j < ns; j++) strm_draw += sg[j].e[l] - sg[j].s[l];
     }
     DC_STAT(S.pack_ns += DC_STAT_NS() - t0);
@@ -4360,7 +4362,7 @@ static int list_spill(int chk) {   /* chk 0: strm_next has asked opb_ok */
         ta_strm_open = 1;
 #endif
         if (!ta_open(*tgt_bufp(T, s->dst), T->pw, T->ph, tgt_pitch(T), 0)) return 0;   /* not kicked: batch_flush instead */
-        strm = si; strm_bytes = strm_vram = strm_in = strm_draw = 0; strm_done = 0; strm_ptr = strm_ptrs = strm_ow = 0; rs_n = 0; rs_late = 0; S.strm_scenes++;
+        strm = si; strm_bytes = strm_vram = strm_in = strm_draw = 0; strm_done = 0; strm_ptr = strm_ptrs = strm_ow = 0; rs_n = 0; rs_late = 0; rd_n = rd_b = 0; S.strm_scenes++;
         ta_strm_begin();
     }
     strm_l = l;
@@ -4471,7 +4473,9 @@ static void strm_close(void) {   /* the streamed scene is sealed: the rest of it
 #ifndef DC_NOSTATS
     ta_strm_est = strm_ptrs + strm_ptr;
 #endif
-    strm_done = 0; strm_last[1] = strm_last[0]; strm_last[0] = strm_cut ? ~0u : strm_in; strm_cut = 0;
+    strm_done = 0; strm_last[1] = strm_last[0]; strm_last[0] = strm_cut ? ~0u : strm_in;
+    if (strm_last[1] != ~0u && strm_last[0] <= VB_ROOM / TA_ENTRY_VRAM / 2) strm_pk = 0;   /* (not the rest of a cut one) */
+    strm_cut = 0;
     ta_close();
     scn[si].sent = 1; S.scenes++; S.frame_scenes++; S.rtt_scenes++; S.strm_kib += strm_bytes >> 10;
     DC_STAT(strm_less += strm_bytes - strm_vram);
@@ -4489,7 +4493,12 @@ static void strm_flush(void) {
 #endif
     }
     strm_cut = strm >= 0 && strm_vram + POOL_VRAM > VB_ROOM;
-    if (strm_cut) strm_need = strm_in;
+    if (strm_cut) {
+        const uint32_t r = rd_n ? rd_b / rd_n + 1 : 0; uint32_t p = VB_PACKED + strm_pk;
+        p = r > p ? r : p + 1;
+        if (p > TA_ENTRY_VRAM) p = TA_ENTRY_VRAM;
+        if (p > VB_PACKED) strm_pk = p - VB_PACKED;
+    }
     DC_STAT(S.flush_vb += (unsigned)strm_cut);
     batch_flush(1);
     opb_short = 0;
