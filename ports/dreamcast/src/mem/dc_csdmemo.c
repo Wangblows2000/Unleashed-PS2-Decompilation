@@ -54,13 +54,28 @@ static struct { uint32_t calls, str, hits, miss, stores, skip, inval, chk, mism,
 /* Free filter (i25): one bit per 2 KiB page (address bits 11-23: a 16 MiB window, addresses 16 MiB apart share a bit,
  * which costs a scan, never a miss) for every address an entry dies by: bsearch table starts, scene map tree headers
  * and returned nodes. Set when an entry stores the address; cleared only by a rebuild after each scan (bits of entries
- * evicted or dropped since then stay set: a stale bit costs a scan). A free of more than CF_SPAN pages scans. */
+ * evicted or dropped since then stay set: a stale bit costs a scan). A free of more than CF_SPAN pages scans.
+ * Inside a page whose bit is set, a second map of 256-byte pieces (address bits 8-20, the same rules): the CSD nodes
+ * share their pages with small blocks that come and go every update (Dragon Road: 3,011 scans, 179 entries dropped). */
 #define CF_SH   11u
 #define CF_N    8192u
 #define CF_SPAN 32u
-static uint32_t cf[CF_N / 32];   /* 1 KiB */
-static inline void cf_set(uint32_t a) { uint32_t p = (a >> CF_SH) & (CF_N - 1u); cf[p >> 5] |= 1u << (p & 31u); }
+#define CG_SH   8u
+static uint32_t cf[CF_N / 32], cg[CF_N / 32];   /* 1 KiB each */
+static inline void cf_set(uint32_t a) { uint32_t p = (a >> CF_SH) & (CF_N - 1u); cf[p >> 5] |= 1u << (p & 31u);
+                                      p = (a >> CG_SH) & (CF_N - 1u); cg[p >> 5] |= 1u << (p & 31u); }
 static inline int cf_has(uint32_t p) { p &= CF_N - 1u; return (int)(cf[p >> 5] >> (p & 31u) & 1u); }
+/* [lo, last] may hold a memoised address */
+static int cf_hit(uint32_t lo, uint32_t last) {
+    for (uint32_t p = lo >> CF_SH; p <= last >> CF_SH; p++) {
+        if (!cf_has(p)) continue;
+        uint32_t g = p << (CF_SH - CG_SH), e = g + (1u << (CF_SH - CG_SH)) - 1u;
+        if (g < lo >> CG_SH) g = lo >> CG_SH;
+        if (e > last >> CG_SH) e = last >> CG_SH;
+        for (; g <= e; g++) if (cg[(g & (CF_N - 1u)) >> 5] >> (g & 31u) & 1u) return 1;
+    }
+    return 0;
+}
 
 extern int func_00288FC0();
 extern int func_00288FB0();
@@ -345,15 +360,10 @@ void dc_csdmemo_freed(uint32_t lo, uint32_t hi) {
     if (&dc_hkachunk_live && dc_hkachunk_live) dc_hkachunk_freed(lo, hi);
     if ((cm_state <= 0 && mm_state <= 0 && pk_state <= 0) || hi <= lo) return;
     cs.frees++;
-    uint32_t p0 = lo >> CF_SH, p1 = (hi - 1u) >> CF_SH;
-    if (p1 - p0 < CF_SPAN) {
-        uint32_t p = p0;
-        while (p <= p1 && !cf_has(p)) p++;
-        if (p > p1) return;
-    }
+    if (((hi - 1u) >> CF_SH) - (lo >> CF_SH) < CF_SPAN && !cf_hit(lo, hi - 1u)) return;
     cs.scans++;
     mm_freed(lo, hi);
-    memset(cf, 0, sizeof cf);
+    memset(cf, 0, sizeof cf); memset(cg, 0, sizeof cg);
     if (pk_state > 0)
         for (uint32_t i = 0; i < CSDM_PN; i++)
             if (pk[i].valid) { cf_set(pk[i].tree); cf_set(pk[i].lb); cf_set(pk[i].ub); }
