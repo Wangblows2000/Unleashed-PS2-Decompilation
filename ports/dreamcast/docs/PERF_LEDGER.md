@@ -186,3 +186,17 @@ layout model, no change in the I-cache time of that pair (+0.15 +- 0.17 ms).
 Largest rest in Dragon Road, by self time: gs_pvr 29.5 ms (streamed list 5.8, state 3.3, uploads 3.0), VIF1 / packet walk 9.8, the lit no-clip and environment
 kernels without strips about 7 (db955cfa 2.5, 61ab6261 with dc_em_k3_I 3.7, fa46111f 0.5; night under 0.1), their conversion about 3.
 Memory: KOS low-water 45 -> 95 KiB, ANON pool -64 KiB (one grain), l2 VRAM equal. Not run on a console.
+
+## Game code natives (hw-game 3125251a8 against hw-strip2 b42043b91; PROF=1 NOSTATS=1, console cost model, frame skip off, busy ms per update)
+| scene | hw-strip2 | hw-game | change (median) | mean | compared |
+|---|---|---|---|---|---|
+| Dragon Road, run | 100.7 (mean) | 95.7 (mean) | -3.86 +- 0.29 (game thread -3.48 +- 0.18) | -4.94 +- 1.17 | 294 pairs of equal game state, 172 of them with bit-equal vertices |
+| night 0x3C, run | 96.9 | 91.8 | -5.11 +- 0.97 | -5.4 | medians, not paired |
+| tutorial, run | 69.4 | 65.5 | -3.99 +- 0.38 | -4.1 | medians, not paired |
+
+By cause in Dragon Road (median): issue -1.2, latency -0.5, I-cache -0.8, D-cache -1.3. Before the new text_order.txt (be5ee776e and earlier) the natives alone gave
+-2.8 +- 0.2 (Dragon Road) and -1.6 +- 0.7 (night, mean -2.7) against 788b608b6: they moved the hot functions onto each other's cache lines.
+Functions (Dragon Road, self ms): texture-swap list 0.63 -> 0.09, CSD tint / walk / cast draw 1.50 -> 0.32, memcpy entry 0.58 -> 0.37, Matrix4_Multiply 0.74 -> 0.47,
+CSD memo free scans 0.23 -> 0.06; night: wavelet decode and transform 1.10 -> 0.03. Split of the game code: docs/HOT_GAME_FUNCS.md.
+Memory: KOS low water 95 -> 93 KiB. Flycast itself grows past 1400 MiB in the tutorial pad (field ~8800, any build): FLYCAST_MEM=2000 for that run.
+Not run on a console.

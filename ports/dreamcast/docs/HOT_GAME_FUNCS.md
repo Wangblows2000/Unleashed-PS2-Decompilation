@@ -142,7 +142,7 @@ By call tree of the raw traces (`trace=3`), renderer, VU1, KOS threads and inter
 The translated part is 13.3 ms in Dragon Road (issue 4.1, latency 1.7, I 4.2, D 3.4), 11.1 at night; no single function there is above
 0.75 ms, so the rest is cache layout and many small functions. Replaced on this branch (each exact against the translated original,
 negative controls included): CSD redraw only on a real change and the whole cast draw (th-csdscene, th-csdplace), texture-swap list memo, scene
-lookup sets, wavelet decode kept between updates (th-hkachunk), task walk, displayer walk (th-displist), pair filter, `__ctzsi2`,
+lookup sets and free filter, wavelet decode kept between updates (th-hkachunk), task walk, displayer walk (th-displist), pair filter, `__ctzsi2`,
 memcpy below 256 bytes (memfast_eq), Matrix4_Multiply (mat4_eq; 464 -> 266 instructions, 930 -> 348 bytes).
 Trap found there: with FPSCR.SZ = 1 a register-to-register FMOV also moves a pair (odd numbers name XD registers), not one float.
 Not worth it: dropping the dead VU0 register stores (0.06 ms).
