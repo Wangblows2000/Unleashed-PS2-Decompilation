@@ -144,6 +144,12 @@ The translated part is 13.3 ms in Dragon Road (issue 4.1, latency 1.7, I 4.2, D 
 negative controls included): CSD redraw only on a real change and the whole cast draw (th-csdscene, th-csdplace), texture-swap list memo, scene
 lookup sets and free filter, wavelet decode kept between updates (th-hkachunk), task walk, displayer walk (th-displist), pair filter, `__ctzsi2`,
 memcpy below 256 bytes (memfast_eq), Matrix4_Multiply (mat4_eq; 464 -> 266 instructions, 930 -> 348 bytes).
+Answered in place only since fa69ae817: "may update" of the task walk (func_001F7B00, func_000D51A0), DisplayerBase_vfunc01 in the displayer walk, and the
+ray caster's collision filter (func_001F3360, older code). Before, they compared the vtable word with the PS2 address, but `make_psdata.py --fnptr` has put
+the linked address there: every call went out of line. **A code pointer read from game data must be compared with the linked symbol** (`GF_IS` in
+dc_gamefast.c; the PS2 address only as a second case), and a host test must hold linked addresses in its vtables and count the out-of-line calls.
+The CSD redraw rule on the console's rounding (toward zero): the original's y = y / aspect * aspect loses about one last-place unit of y a
+redraw (2.7e-5 pixels on a 448-line screen); the native draws once and does not creep. th-csdscene runs that mode too.
 Trap found there: with FPSCR.SZ = 1 a register-to-register FMOV also moves a pair (odd numbers name XD registers), not one float.
 Not worth it: dropping the dead VU0 register stores (0.06 ms).
 Largest rest: ray casts (func_00587470 tree 2.1 / 2.6 / 4.7 ms, native walks inside), sweep and prune 0.8 (3.3 in the tutorial, native), packet builders
