@@ -4,13 +4,14 @@
 MOVCA.L allocates the line without reading memory.  A store in front of it fills the line; if an interrupt, a purge or another access
 puts the line out of the cache in between, MOVCA.L starts an empty one and that store is lost.  Flycast has no operand cache: only a console shows it.
 
-  movca_order.py FILE.elf|FILE.o ...      exit 1 and one line for each MOVCA.L with a store to its line in front
+  movca_order.py [--state S] FILE.elf|FILE.o ...      exit 1 and one line for each MOVCA.L with a store to its line in front, or without any MOVCA.L
+                          S keeps the contents found good: only other ones are looked at again
 
 Every MOVCA.L in the disassembly: the ways into it (up to DEPTH instructions back, through branches, round loops) are run with symbolic
 registers; a store with the same base inside [address, address + 32) and no MOVCA.L of that line before it is an error.  Not seen: a
 store through a pointer that was reloaded from memory or worked out apart, one in a function called on the way, one further back than DEPTH.
 The control (a vertex loop in the right and in a wrong order) runs each time."""
-import os, re, subprocess, sys
+import hashlib, os, re, subprocess, sys
 
 DEPTH, WAYS = 110, 20000
 STOPPED = []                                                      # MOVCA.L with more ways into it than that
@@ -73,7 +74,7 @@ def before(x, r, ins):
     """the register that holds, in front of instruction x, what r is made from behind it: '' = nothing known (the way may start at x)"""
     op, arg, val = ins[x]
     if r is None: return None                                     # (a literal's address: known anywhere)
-    if r < 'r8' and ins.get(x - 2, ('',))[0] in ('jsr', 'bsr', 'bsrf'): return ''
+    if int(r[1:]) < 8 and ins.get(x - 2, ('',))[0] in ('jsr', 'bsr', 'bsrf'): return ''
     if arg.split(',')[-1] != r or MEM.match(arg) or op.startswith(NODEST): return r
     if op == 'mov' and re.fullmatch(r'r\d+', arg.split(',')[0]): return arg.split(',')[0]
     if op == 'add' and arg[0] == '#': return r
@@ -162,7 +163,7 @@ def section(text):
         if cut: STOPPED.append((sym[a], a))
         for w in ws:
             s = run(w, code, AT.get(sym[a], 0))
-            if s: bad.append((sym[a], a, s)); break
+            if s is not None: bad.append((sym[a], a, s)); break
     return n, bad
 
 
@@ -181,7 +182,23 @@ GOOD = """00000000 <_f>:
 """
 WRONG = (GOOD.replace('a:	movca.l	r0,@r14', 'a:	mov.l	r3,@(24,r14)').replace('c:	mov.l	r3,@(24,r14)', 'c:	movca.l	r0,@r14'),
          GOOD.replace('a:	movca.l	r0,@r14', 'a:	fmov.s	fr5,@-r7').replace('e:	fmov.s	fr5,@-r7', 'e:	movca.l	r0,@r14').replace('c:	mov.l	r3,@(24,r14)', 'c:	nop'),
-         GOOD.replace('2:	mov.l	r2,@(28,r14)', '2:	nop').replace('4:	add	#32,r14', '4:	mov.l	r2,@(60,r14)').replace('6:	mov	r14,r7', '6:	add	#32,r14').replace('8:	add	#24,r7', '8:	mov	r14,r7'))
+         GOOD.replace('2:	mov.l	r2,@(28,r14)', '2:	nop').replace('4:	add	#32,r14', '4:	mov.l	r2,@(60,r14)').replace('6:	mov	r14,r7', '6:	add	#32,r14').replace('8:	add	#24,r7', '8:	mov	r14,r7'),
+         # a store before a call, through a register the call keeps (r10 is not r1)
+         """00000000 <_g>:
+   0:	mov.l	r2,@(4,r10)
+   2:	jsr	@r1
+   4:	nop
+   6:	movca.l	r0,@r10
+   8:	rts
+   a:	nop
+""",
+         # the store at address 0
+         """00000000 <_h>:
+   0:	mov.l	r2,@(4,r4)
+   2:	movca.l	r0,@r4
+   4:	rts
+   6:	nop
+""")
 
 
 def dump(f):
@@ -196,14 +213,25 @@ def dump(f):
 
 def main():
     if check(GOOD) != (1, []) or any(len(check(w)[1]) != 1 for w in WRONG): sys.exit('MOVCA-ORDER: the control failed: the check itself is broken')
-    bad = n = 0
-    for f in sys.argv[1:]:
+    files, seen, state = sys.argv[1:], {}, None
+    if files[:1] == ['--state']: state, files = files[1], files[2:]
+    me = hashlib.sha1(open(__file__, 'rb').read()).hexdigest()    # another version of the check: everything again
+    try: seen = {l.split()[0]: int(l.split()[1]) for l in open(state)} if state else {}
+    except (OSError, ValueError, IndexError): pass
+    good, bad, n, new = {}, 0, 0, 0
+    for f in files:
+        key = hashlib.sha1(me.encode() + open(f, 'rb').read()).hexdigest()   # by content: an object's age says nothing (snapshots, rsync -a)
+        if key in seen: good[key] = seen[key]; n += seen[key]; continue
         del STOPPED[:]
-        k, b = check(dump(f)); n += k; bad += len(b)
+        k, b = check(dump(f)); n += k; bad += len(b); new += 1
         for s, a, w in b: print('MOVCA-ORDER: %s: %s: the store at %x comes before the MOVCA.L of its line at %x' % (f, s, w, a))
         for s, a in STOPPED: print('MOVCA-ORDER: %s: %s: MOVCA.L at %x: stopped after %d ways into it, the others not seen' % (f, s, a, WAYS))
-    print('MOVCA-ORDER: %d files, %d MOVCA.L, %d behind a store to their line' % (len(sys.argv) - 1, n, bad))
-    return 1 if bad else 0
+        if not b and not STOPPED: good[key] = k
+    if state:
+        with open(state, 'w') as o: o.writelines('%s %d\n' % x for x in good.items())
+    print('MOVCA-ORDER: %d files (%d new), %d MOVCA.L, %d behind a store to their line' % (len(files), new, n, bad))
+    if not n: print('MOVCA-ORDER: no MOVCA.L at all: wrong files?')
+    return 1 if bad or not n else 0
 
 
 if __name__ == '__main__': sys.exit(main())

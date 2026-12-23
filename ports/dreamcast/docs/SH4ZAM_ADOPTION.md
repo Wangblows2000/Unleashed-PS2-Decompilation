@@ -155,8 +155,8 @@ Results, items 1, 4, 5 and the vertex loops dc_strip_f / _n put in order for the
   before it writes and goes to `aside` when that does not fit into the chunk.  A batch stays within NEAR_MAX (12 entries a triangle, a convex cut's most): a fan
   over that uses what the triangles before it left, or is not drawn.  9 and 10 points came only rounded to nearest, at the window's corners; rounded toward zero
   (the game) 8 at most in 9 x 10^8 random cuts there.
-- MOVCA.L must be the first store to its line (a store in front is lost if the line leaves the cache in between): tools/movca_order.py checks the objects that
-  changed before each link (build/stamps/movca).  Flycast has no operand cache; that the lines come out whole under interrupts is for a console to show.
+- MOVCA.L must be the first store to its line (a store in front is lost if the line leaves the cache in between): tools/movca_order.py checks our objects
+  before each link (build/movca.ok keeps the contents found good).  Flycast has no operand cache; that the lines come out whole under interrupts is for a console to show.
 - dc_skin_p reads 8 bytes past the last record, as before the reordering.
 
 Rejected: Matrix4_Multiply 0.1 (game state, exact only); mc_planes 0.15; memcpy size floors 0.05; the P0 guard of dc_memfast.h stays (PREF

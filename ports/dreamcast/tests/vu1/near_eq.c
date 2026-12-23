@@ -71,6 +71,12 @@ static void corner_tri(uint32_t *const r, const uint32_t sw, const uint32_t *con
     S.lo = ff(t[4]); S.wk = 0;
     for (uint32_t i = 0; i < 9; i++) r[sw * (i / 3) + 1 + i % 3] = t[5 + i];
 }
+/* more points than cut()'s arrays hold: said here, not called (it would write over the stack) */
+static uint32_t over(void) {
+    if (ref_most <= CUT_PTS) return 0;
+    if (bad++ < 12) printf("NEAR_EQ case %lu: a cut of %lu points, the array holds %lu\n", (unsigned long)cases, (unsigned long)ref_most, (unsigned long)CUT_PTS);
+    return 1;
+}
 static void one(const uint32_t *const corner) {
     const uint32_t form = rnd() % 5, lit = form >= 3, env = form == 4, rn = rnd() % 32, n = corner ? 3 : rn < 3 ? rn : rn == 3 ? DC_NM1_VMAX : 3 + rnd() % 24, sw = lit ? 6 : 5;
     S.fam = lit ? DC_STRIP_CLIP | DC_STRIP_LIT | (env ? DC_STRIP_ENV : 0) : DC_STRIP_CLIP;
@@ -108,7 +114,9 @@ static void one(const uint32_t *const corner) {
     if (rnd() & 1) for (uint32_t i = 3; i + 3 <= n; i++) if (!(rnd() % 5)) { st |= 1u << i; i += 2; }
     dc_strip_xm(S.M);
     uint64_t t0 = timer_ns_gettime64();
+    ref_most = 0;
     const uint32_t a = n < 3 ? 0 : ref_near_batch(refb, rec, n, st);
+    if (over()) { cases++; return; }
     if (S.at && a) ptab(refb, a);
     uint64_t t1 = timer_ns_gettime64();
     dc_vu1_ta_t *const k = &dc_vu1n_fb_k;
@@ -237,8 +245,10 @@ static void cuts(void) {
             q[1] = in ? 2 * S.lo * (S.g[m & 1] + (m & 2 ? 100.0f : -100.0f)) : 0; q[2] = in ? 2 * S.lo * (S.g[2 + (m >> 2 & 1)] + (m & 8 ? 100.0f : -100.0f)) : 0; q[3] = in ? 2 * S.lo : 0;
             T[i].x = q[1]; T[i].y = q[2]; T[i].w = q[3]; T[i].u = v[4]; T[i].v = v[5]; T[i].c = e[8 * i + 6]; memcpy(T[i].e, e + 8 * i, 16); T[i].o = ref_beyond(x, y);
         }
+        ref_most = 0;
         const uint32_t a = (uint32_t)(ref_cut(refb, T, f, rev) - refb) >> 3, p = a ? (a >> 1) + 2 : 0, left = rnd() & 3 ? 288 : rnd() % 40, o = rnd() % (CH + 1);
         if (p > pts) pts = p;
+        if (over()) { diff++; continue; }
         for (uint32_t i = 0; i < 8 * 40; i++) pool[8 * CH + i] = 0xDEADBEEF;
         uint32_t *const d = pool + 8 * o, *const x = cut(d, pool + 8 * CH, left, e, rec, 5, f, rev), *const w = a <= left && a > CH - o ? aside : d;
         const uint32_t want = a <= left ? a : 0; uint32_t k = x != w + 8 * want; not_ += a > left; asd += w != d;

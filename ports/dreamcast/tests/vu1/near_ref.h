@@ -34,6 +34,7 @@ AI uint32_t ref_mixc(const uint32_t a, const uint32_t b, const float u) {
     return (((a >> 8 & 0xFF00FFu) * (256 - i) + (b >> 8 & 0xFF00FFu) * i) & 0xFF00FF00u)
          | (((a & 0xFF00FFu) * (256 - i) + (b & 0xFF00FFu) * i) >> 8 & 0xFF00FFu);
 }
+static uint32_t ref_most;                /* the most points a polygon had since it was set to 0 */
 NI uint32_t *ref_cut(uint32_t *d, const ref_cv_t *const T, const uint32_t f, const uint32_t rev) {   /* the triangle T; rev: drawn the other way round; f: its vertices in front */
     ref_pv_t P[2][20], *a = P[0], *b = P[1];
     uint32_t n = 0, any = 0, all = 15;
@@ -74,7 +75,7 @@ NI uint32_t *ref_cut(uint32_t *d, const ref_cv_t *const T, const uint32_t f, con
             o->s = A->s + (B->s - A->s) * u; o->t = A->t + (B->t - A->t) * u; o->c = ref_mixc(A->c, B->c, u);
             if (k & 2) o->y = g; else o->x = g;
         }
-        ref_pv_t *const h = a; a = b; b = h; n = m;
+        ref_pv_t *const h = a; a = b; b = h; n = m; if (m > ref_most) ref_most = m;
     }
     if (n < 3) return d;
     /* the program's fan from the first point (other diagonals shade otherwise on the PVR), two triangles a strip */
