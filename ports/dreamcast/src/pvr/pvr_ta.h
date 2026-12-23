@@ -79,6 +79,7 @@ extern uint32_t ta_ovf;
 extern int ta_mode;
 extern int ta_is_open;                                   /* between ta_open and ta_close */
 extern uint32_t ta_guard_n;                              /* PVR-GUARD events (tests) */
+extern uint32_t ta_guard_own;                            /* those of a scene that samples its own target (dev builds) */
 /* Object pointers the TA will need for entries [s, e) of list l, from one run of `run` entries per chunk (TA_OPB_RUN: an
  * estimate; TA_CHUNK: all entries); also added tile by tile to ta_opb_pool[l]. */
 #define TA_OPB_RUN 12u
