@@ -1,7 +1,7 @@
 /* dc_hwwatch: the one hang report for real hardware (no serial cable needed); replaces the old "HANG beat" line and the
  * separate "PVR HANG" render-timeout screen. Diagnostics only: it reads state, it repairs nothing.
  * A thread above every port thread wakes once a second and watches dc_hw_beat (bumped per flip in gs_pvr.c and per
- * shown movie frame in dc_movie.c). Once the game has presented a frame, 6 s without a beat (25 s if no frame was ever
+ * shown movie frame in dc_movie.c). Once the game has presented a frame, 10 s without a beat (25 s if no frame was ever
  * shown) paints the report over the displayed picture, again every 10 s while the hang lasts (#n counts them), and
  * prints it on serial. pvr_ta.c paints it too at the 20th PVR render timeout (its "PVR HANG" line on top).
  *   header: tag#n, beat, uptime s, EE scheduler (token holder, pending preemption, dispatch / EIE state, mutex waits);
@@ -464,12 +464,12 @@ static void *watch(void *arg) {
         uint32_t b = dc_hw_beat;
         { static uint32_t tick; DC_CRUMB(CR_TICK, ++tick, b); }
         if (b != last) {
-            /* A load of more than 6 s without a frame paints the report too. Frames are back and one of them replaced the
+            /* A load of more than 10 s without a frame paints the report too. Frames are back and one of them replaced the
              * report on screen: the perf line resumes (it stayed off for the rest of the run before). */
             if (dc_hw_reported && FB_SOF1 != rep_sof) dc_hw_reported = 0;
             last = b; still = 0; continue;
         }
-        int trig = b ? 6 : 25;                   /* no frame at all: report after 25 s */
+        int trig = b ? 10 : 25;                  /* a stage load may hold one frame for up to 10 s; no frame at all: 25 s */
         if (++still >= trig && (still - trig) % 10 == 0) paint(NULL, 0, b);
     }
     return NULL;

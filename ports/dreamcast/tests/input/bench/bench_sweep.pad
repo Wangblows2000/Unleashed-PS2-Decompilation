@@ -1,6 +1,6 @@
 # Full BENCH=1 sweep in Flycast (stability check, not a benchmark; the disc drives itself, harness input is ignored):
 #   run_script.py tests/input/bench/bench_sweep.pad build/gdi/disc.gdi --out OUT --wall 21600 --fields 400000
-# HANG lines during a long load are normal (6 s without a frame); a real hang fails the next wait_serial.
+# HANG lines during a long load are normal (10 s without a frame); a real hang fails the next wait_serial.
 set timeout 7200
 expect_absent /^FAULT:/
 expect_absent /^GAME: MISSING/
