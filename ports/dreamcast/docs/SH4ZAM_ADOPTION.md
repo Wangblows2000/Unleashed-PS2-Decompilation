@@ -140,7 +140,7 @@ Results, items 1, 4, 5 and the vertex loops dc_strip_f / _n put in order for the
 | corpus | g0 | g1 | h1 | j0 | lit | skinned |
 |---|---|---|---|---|---|---|
 | before | 599 | 559 | 747 | 424 | 334 | 240 |
-| after | 527 | 485 * | 682 | 374 * | 332 * | 234 |
+| after | 527 | 485 * | 682 | 346 | 295 | 234 |
 
 (* before the last fix of the vertex loops.)  A run holds a broken number of rounds: +- 3 %.  In a scene: not measured yet (the A/B decides what stays).
 - Item 1: near_batch + cut + dc_near_m 154 -> ~105 cycles an entry (g0).  The entry loop now writes to the chunk, so its cache misses count there, not in the copy.
