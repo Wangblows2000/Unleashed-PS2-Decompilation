@@ -54,6 +54,7 @@
  * the same once more (both go on from their captures now); then it samples the last marks. Every mark shows, no scene is lost
  * and none is rendered into a buffer it samples or over another target's picture (Flycast shows that one right, a console
  * does not): the displayed target's scene has to be sealed first here, where 17 has it last.
+ * 31, 32: windows that change in every list, over three passes and over a cut: the picture, and no clip change behind a drawn strip.
  * A PVR-GUARD line (pvr_ta.c: what a console would drop or hang on) fails the test.
  *   OUT=build-pvr/run_strm WALL=400 TMO=500 tools/run_flycast.sh build-pvr/pvrtest_strm.elf 3600 'PVRSTRM: done'
  *   grep PVRSTRM: build-pvr/run_strm/serial.txt      (PASS) */
@@ -461,6 +462,40 @@ static int case28(int c) {
     dc_gs_pvr_report();
     return bad;
 }
+/* Windows (user clips) that change in every list, over further passes and, 32, a cut: PVR-GUARD "clip change right behind a drawn strip" (gs_pvr.c clip_to) */
+static void window(int x0, int x1) { ad1(SCISSOR_1, (uint64_t)x0 | (uint64_t)x1 << 16 | (447ull << 48)); flush(); }
+static void frame31(int rounds) {
+    ad1(FRAME_1, 10ull << 16); ad1(ZBUF_1, 280);
+    ad1(XYOFFSET_1, (2048 * 16) | ((uint64_t)(2048 * 16) << 32)); window(0, 639);
+    ad1(PRMODECONT, 1); ad1(ALPHA_1, 0x44); test(ZGE);
+    strip(4, 0x80FF0000, 0, 0, 0, 640, 448, 1000);                                           /* blue ground */
+    for (int r = 0; r < rounds; r++) {
+        window(0, 639);
+        pstrips(43);
+        layer(43, 100, 0x00FFFFFF, 1, 2000);
+        window(160, 319); strip(4, 0x8000FF00, 0, 0, 0, 640, 340, 50000);                    /* green, opaque */
+        window(320, 479); pt_strip(0x8000FF00, 0, 640, 50000 + (uint32_t)r);
+        window(480, 639); strip(4, 0x80FF00FF, 1, 0, 0, 640, 340, 55000);                    /* magenta, a layer */
+        window(320, 479); strip(4, 0x800000FF, 1, 0, 0, 640, 340, 55000);                    /* red, a layer */
+    }
+    window(0, 639);
+    dc_gs_pvr_flip();
+}
+static int case31(int c) {
+    const uint32_t g0 = ta_guard_n;
+    band = 8;
+    for (int i = 0; i < 12; i++) { frame31(c == 31 ? 2 : 5); vid_waitvbl(); }
+    pvr_wait_ready(); pvr_wait_render_done(); vid_waitvbl(); vid_waitvbl();
+    static const uint32_t want[6] = { 0x80800000, 0x80008000, 0x80000080, 0x80800080, 0x80800000, 0x80008000 };
+    static const int at[6][2] = { { 100, 200 }, { 240, 200 }, { 400, 200 }, { 560, 200 }, { 240, 400 }, { 400, 400 } };
+    int bad = ta_guard_n != g0 || (c == 31 ? ta_last.flushes || ta_last.passes != 2 : !ta_last.flushes);
+    uint32_t p[6];
+    for (int i = 0; i < 6; i++) { p[i] = px(at[i][0], L(at[i][1])); bad |= !near565(p[i], want[i]); }
+    printf("PVRSTRM: case %d windows %04x %04x %04x %04x low %04x %04x guard %u passes %u flushes %u: %s\n", c, (unsigned)p[0], (unsigned)p[1], (unsigned)p[2], (unsigned)p[3],
+           (unsigned)p[4], (unsigned)p[5], (unsigned)(ta_guard_n - g0), (unsigned)ta_last.passes, (unsigned)ta_last.flushes, bad ? "FAIL" : "ok");
+    dc_gs_pvr_report();
+    return bad;
+}
 static pvr_ptr_t hog_vram(void) {   /* leaves 400 KiB: no room for one more capture (600 KiB) */
     pvr_wait_ready(); pvr_wait_render_done();
     const uint32_t n = pvr_mem_available();
@@ -501,7 +536,7 @@ int main(int argc, char **argv) {
     for (int c = 11; c < 15; c++) bad += case3(c);
     bad += case24();
     bad += case25(25, 0) + case25(25, 1) + case25(26, 1) + case25(27, 1);
-    bad += case28(28) + case28(29) + case28(30);
+    bad += case28(28) + case28(29) + case28(30) + case31(31) + case31(32);
     bad += case5(0) + case5(1);
     printf("PVRSTRM: %s\nPVRSTRM: done\n", bad ? "FAIL" : "PASS");
     for (;;) thd_sleep(100);

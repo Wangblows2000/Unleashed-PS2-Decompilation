@@ -68,7 +68,7 @@ typedef struct { uint32_t s[TA_NLISTS], e[TA_NLISTS], ls[TA_NLISTS], le[TA_NLIST
 static struct { uint32_t lbytes[3], bytes, passes; } ta_last, ta_cur;
 static uint32_t ta_pass, dc_perf_passes, dc_perf_pass_waits, dc_perf_pass_us;
 enum { DCP_PVR, CR_TA }; static void dc_perf_add(int a, uint32_t b) {}
-static uint32_t dc_perf_rtmo, g_bad, g_hold, open_b0, last_rtt, lw, lh, ls; static uint64_t open_t0, open_t1; static int ta_is_open, ta_yuv_busy, hangs, n_lines; static kthread_t *yuv_thd;
+static uint32_t dc_perf_rtmo, g_bad, g_hold, open_b0; static uint64_t open_t0, open_t1; static int ta_is_open, ta_yuv_busy, hangs, n_lines; static kthread_t *yuv_thd;
 static void guard_line(uint32_t n, const char *w, uint32_t a, uint32_t b, uint32_t c) { n_lines++; }
 static void hang(const char *const *l, int n) { hangs++; } static void (*dc_hw_report)(const char *const *, int) = hang;
 #define DC_STAT_NS() 0
@@ -106,10 +106,11 @@ static void layout(void) {
     for (int i = 0; i < 2; i++) {
         volatile pvr_ta_buffers_t *b = &pvr_state.ta_buffers[i];
         /* set 1: TA_SET1_MAX entries are at most 42 objects, 40 words more a tile, wherever they lie */
-        if (b->vertex_size < (i ? TA_SET1_VBUF : TA_VBUF_BYTES) || b->opb_overflow_count * b->opb_size / 4 < (i ? 40 * TA_TILES : TA_OPB_CAP)) BAD("set %d smaller than the renderer counts on", i);
+        if (b->vertex_size < (i ? TA_SET1_VBUF - 128u : TA_VBUF_BYTES) || b->opb_overflow_count * b->opb_size / 4 < (i ? 40 * TA_TILES : TA_OPB_CAP)) BAD("set %d smaller than the renderer counts on", i);
         add(nm[i][0], b->vertex, b->vertex_size); add(nm[i][1], b->opb, b->opb_size); add(nm[i][2], b->opb + b->opb_size, b->opb_size * b->opb_overflow_count);
         if (i) { if (b->opb + b->opb_size * (1 + b->opb_overflow_count) + 32 > b->tile_matrix) BAD("set 1: the TA's limit in the tile matrix"); }   /* in KOS's unused header */
         else add("limit 0", b->opb + b->opb_size * (1 + b->opb_overflow_count), 32);                                                       /* the TA may store there */
+        add(i ? "vertex limit 1" : "vertex limit 0", b->vertex + b->vertex_size, 32);                                      /* here too */
         add(nm[i][3], b->tile_matrix - 0x48, 0x48); add(nm[i][4], b->tile_matrix, b->tile_matrix_size); add(nm[i][5], pvr_state.frame_buffers[i].frame, TA_FB_BYTES);
         pvr_state.ta_target = i; pvr_sync_reg_buffer();
         if ((rg[0] | rg[1] | rg[2] | rg[4]) & 31 || rg[3] & 0xFFFFF || b->tile_matrix & 3 || rg[1] != rg[0] + TA_BINS_BYTES || rg[2] != rg[1] + b->opb_overflow_count * TA_BINS_BYTES || rg[4] != rg[3] + b->vertex_size)

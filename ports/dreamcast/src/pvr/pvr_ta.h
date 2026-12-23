@@ -73,8 +73,8 @@ enum { TA_SUBMIT_DMA = 0, TA_SUBMIT_SQ = 1 };
 #define TA_PASS_MAX 4u
 #define TA_MULTI_BYTES (24u * (1u + TA_TILES * TA_PASS_MAX))
 /* pvr_init's vertex buffer size, so that KOS's halves are as large as the larger of: set 1 and two framebuffers; set 0 */
-#define TA_KOS_VBUF (TA_SET1_VBUF + TA_FB_BYTES + TA_FB_BYTES + TA_BINS_BYTES * (1u + TA_OPB_OVF1) >= DC_GS_PVR_VBUF + 768u + TA_MULTI_BYTES + TA_BINS_BYTES * (1u + TA_OPB_OVF) \
-    ? TA_SET1_VBUF + TA_FB_BYTES : DC_GS_PVR_VBUF + 768u + TA_MULTI_BYTES + TA_BINS_BYTES * (TA_OPB_OVF - TA_OPB_OVF1) - TA_FB_BYTES)
+#define TA_KOS_VBUF (TA_SET1_VBUF + TA_FB_BYTES + TA_FB_BYTES + TA_BINS_BYTES * (1u + TA_OPB_OVF1) >= DC_GS_PVR_VBUF + 896u + TA_MULTI_BYTES + TA_BINS_BYTES * (1u + TA_OPB_OVF) \
+    ? TA_SET1_VBUF + TA_FB_BYTES : DC_GS_PVR_VBUF + 896u + TA_MULTI_BYTES + TA_BINS_BYTES * (TA_OPB_OVF - TA_OPB_OVF1) - TA_FB_BYTES)
 #define TA_TILES 300u                                    /* 640 x 480 */
 #define TA_OPB_CAP ((TA_OPB_OP + TA_OPB_PT + TA_OPB_TR) * TA_TILES * TA_OPB_OVF)   /* words of set 0's overflow area */
 #define TA_OPB_CAPP(p) (TA_OPB_CAP - (p) * (TA_BINS_BYTES / 4u + 8u))   /* the same after p further passes (32 bytes at the limit: the TA uses them when it is passed) */

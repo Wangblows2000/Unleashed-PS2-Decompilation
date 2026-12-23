@@ -283,8 +283,9 @@ static int build(const char *const *pre, int npre, uint32_t beat) {
              (unsigned long)(*(volatile uint32_t *)0xA05F6808u & 1), (unsigned long)(*(volatile uint32_t *)0xA05F7814u & 1),
              (unsigned long)(*(volatile uint32_t *)0xA05F7818u & 1), (unsigned long)(*(volatile uint32_t *)0xA05F7414u & 1),
              (unsigned long)(*(volatile uint32_t *)0xA05F7418u & 1), (unsigned long)(*(volatile uint32_t *)0xA05F6C18u & 1));
-        line("IST N%08lx E%08lx X%08lx", (unsigned long)*(volatile uint32_t *)0xA05F6900u,
-             (unsigned long)*(volatile uint32_t *)0xA05F6908u, (unsigned long)*(volatile uint32_t *)0xA05F6904u);
+        line("IST N%08lx E%08lx X%08lx rev%lx/%lx", (unsigned long)*(volatile uint32_t *)0xA05F6900u,
+             (unsigned long)*(volatile uint32_t *)0xA05F6908u, (unsigned long)*(volatile uint32_t *)0xA05F6904u,
+             (unsigned long)(*(volatile uint32_t *)0xA05F8004u & 0xFFFF), (unsigned long)(*(volatile uint32_t *)0xA05F689Cu & 0xFF));   /* PVR and system bus revision */
     }
     { char d[64] = "", c[64] = ""; if (dc_dma_diag) dc_dma_diag(d, sizeof d); if (dc_disc_diag) dc_disc_diag(c, sizeof c); line("%s", d); line("%s", c); }
     { char p[64] = "pvr -"; if (dc_pvr_diag) dc_pvr_diag(p, sizeof p); line("%s", p); }

@@ -297,7 +297,7 @@ Main RAM behind the skipped features (2026-12-09, for the 16 MiB fit, docs/MEMOR
 | ALPHA blend | Cs/Cd/0 x As/Ad/FIX -> PVR src/dst factors | TSP blend | partial | subtractive and other combinations approximated (SRCALPHA/INVSRCALPHA, warned); Ad treated as 1; no overbright | cell (1,1) |
 | Alpha test GEQUAL/GREATER | PT list, ALPHA_REF 0x80, blend always SRCALPHA / INVSRCALPHA (hw-order 2026-12-22; was ONE / ZERO without GS blending) | PT list | partial | LESS/LEQUAL/EQUAL ignored; ref fixed at 0x80; Flycast discards failing texels with any pair, so the pair is checked by the PVR-GUARD line, console check pending | cell (2,1); `pvrtest_strm` case 21 |
 | Fog (FGE) | vertex fog via offset colour alpha | TSP vertex fog | partial | fog table not programmed from FOGCOL yet | not tested |
-| Scissor | PVR user clip (32 px tiles, rounded outward) | TA user clip | partial | tile granular | cells clip correctly; no finer test |
+| Scissor | PVR user clip (32 px tiles, rounded outward) | TA user clip | partial | tile granular | cells clip correctly; no finer test. Changes: `clip_to` (chip bug 18) |
 | CLAMP | REPEAT / CLAMP per axis | TSP UV clamp | partial | REGION_* modes not emulated | |
 
 ## Depth calibration (math)
@@ -546,10 +546,8 @@ has, and cut. The GS order holds between passes whatever the list, so a PT draw 
   only when it begins: 48,000, 36,000, 24,000 words are left (less 8 each). The matrix for several passes takes 28 KiB of set 0's vertices: 1,012 KiB, 794 used at most so far.
   Texture memory is unchanged, main memory +0.
 - KOS starts the render when all enabled lists have ended. A list bit that never ends (`TA_HOLD`) keeps it from that until the last pass (`ta_strm_last`).
-- Each further pass starts with an opaque strip that never passes the depth test (`emit_none`): Sega asks for one below
-  translucent polygons that the PVR does not sort, and Flycast ends its pass list at a tile entry without an opaque list. It covers 640 x 480 whatever
-  the target's size: the tile matrix always has 300 tiles. It is sent again before a user clip that follows it (Dev.Box bug list: the clip
-  changes one strip too early).
+- Each pass starts with an opaque strip that never passes the depth test (`emit_none`; "TA rules of the chip's bug list" below). Flycast ends its
+  pass list at a tile entry without an opaque list. It covers 640 x 480 whatever the target's size: the tile matrix always has 300 tiles.
 - The empty first entry of every tile matrix is pre-sorted like the others (0x30000000; KOS writes 0x10000000): the bug list says drawing may hang where the
   sort mode changes between tiles.
 - `TA_OL_LIMIT` is an address the TA may store at, so it must be no other area's (register notes). 128 unused bytes lie behind set 0's overflow area; in
@@ -593,8 +591,38 @@ the same frame; five rounds of: passes / cut as before / a further pass forced e
 - cut and early-pass pictures were the same in all five rounds, the passes' in three of five: the other two were cut frames. The frame counts 981 of
   996 KiB when all is read; after two whole scenes `strm_rest` trusted `VB_PACKED` again, sent the first entries unread, and the next was cut: a
   flicker every few pictures. Now each such cut raises the estimate (`strm_pk`; `ta_pack.sh`, equal frames of 81
-  sizes: 6 were cut now and then, now none).
+  sizes: 6 were cut now and then, now none). Another stage or 16 small streamed scenes in a row clear it (hw-ta; until then one did, and a
+  frame that streams a large scene and a small one cleared it every time).
 0 guard lines, 0 faults. Flycast's render times are not a console's, so the waits it saves there are not measured.
+
+### TA rules of the chip's bug list (hw-ta, 2026-12-23)
+Dev.Box System Architecture, section 9, table 9-4. Flycast has none of these faults, so the rules are checked on the entries themselves.
+
+| rule | chips | what is sent |
+|---|---|---|
+| 18: a change of user clip rectangle, or of the clip mode in the header, acts one strip early | all | `clip_to`, the only writer of clips: before a change, one strip of the old state in one tile, depth test NEVER (header and 3 vertices). Per scene, pass and list; also in the replay of the depth masks (`masks_put`). A rectangle already in force is not sent again |
+| 22: drawing may hang where the sort mode changes between tiles | 2.2 to 2.42 | pre-sort bit in every tile entry, the empty first one too; `emit_none`, an invisible opaque strip over all 300 tiles, first in every pass of every scene, targets included |
+| `TA_ISP_LIMIT` / `TA_OL_LIMIT` are addresses the TA may store at | all | 128 unused bytes before the end of both sets' vertices (they were set 0's bins and framebuffer 0), as already behind the pointers |
+| 17: a clip rectangle may hang the TA unless strips hold one triangle | PVR revision 0x01 / 0x02 | nothing: no retail console should have it. The revision is on the serial line at boot (`PVR-TA: chip revision`) and in the hang report (`rev`) |
+
+Entries per picture, counted by applying the rules to captures (`tools/flycast/0007-ta-dump.patch`; render time: `pvr_fill`, estimate):
+
+| capture | scenes | clip words | strips before a change | entries | render |
+|---|---|---|---|---|---|
+| Dragon Road, 10 s | 3 | 289 -> 5 | 7 | 24,618 -> 24,377 | 21.24 -> 21.31 ms |
+| night 0x3C, 10 s | 2 | 192 -> 3 | 4 | 10,632 -> 10,469 | 12.08 -> 12.24 ms |
+| 0x4E battle, 25 s (older disc, with cuts) | 5 | 243 -> 10 | 13 | 37,474 -> 37,318 | 42.32 -> 42.44 ms |
+
+The clip had been sent with every header, so fewer entries go now than before. `emit_none` costs 5 entries and 300 pointers a pass.
+Checks: `PVR-GUARD: clip change right behind a drawn strip` and `no opaque strip over the screen` (stats builds, after all edits of a list);
+`ta_pack.sh` (every header under the clip its state asked for, random windows over passes and cuts, masks), `ta_sets.sh` (both limits), `pvrtest_strm` 31, 32.
+Not run on a console.
+
+Waits for set 0 (0x4E battle, 16 -> 82): one for each picture whose large scene is itself the one displayed. In four runs the count is 16 plus the `present` counter of the
+GS-PVR line exactly (16 + 0, 16 + 65, 15 + 69, 16 + 66). There is no copy to the display then, so two large scenes follow each other.
+It costs nothing against the usual order: there the small scene in between waits for the same render, inside KOS's wait, where it is not counted (model with KOS's
+own code, 30 ms a large and 2 ms a small render: 4 pictures 110 ms with copies, 95 without). Only a second large buffer set would save it. The first waits of a stage and
+every 64th print `PVR-NOTE: wait for set 0` with both scenes' size and entries.
 
 ### Two buffer sets of unequal size (hw-floor, 2026-12-23)
 Console photos of 2026-12-23: Jungle Joyride's pier without planks (water in their place), Eggmanland's lava floor over Sonic and
