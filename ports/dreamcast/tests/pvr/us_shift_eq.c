@@ -46,7 +46,7 @@ static void check(long op, const char *what) {
         int at = -1, st = -1;
         for (int i = 0; i < upl_hi; i++) if (ub1[i] && ub0[i] <= b && b < ub1[i]) at = i;
         for (int i = 0; i < upl_hi; i++) if (ub1[i] && ub0[i] == b) st = i;
-        if (us_at(b) != at || us_start(b) != st) bad = 1;
+        if (us_at(b) != at || us_start(b) != st || us_base(b) != st) bad = 1;
     }
     int lo = -1;
     for (int i = 0; i < upl_hi; i++) if (!ub1[i]) { lo = i; break; }

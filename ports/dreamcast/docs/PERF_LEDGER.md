@@ -382,3 +382,24 @@ Stats build, vis_chip_tut and night 0x3C: PASS, PVR-GUARD / FAULT / HANG 0; stri
 The silhouette programs 8a6fabee / ea11290f draw nothing: 72,800 of 72,800 batches (1,116,752 vertices, tutorial) and 46,550 of 46,550 (night) are off-target (alpha test NEVER; AFAIL FB_ONLY, which this backend does not draw), yet each
 is still unpacked to VIF codes and VU memory; the rigid one, 755c86fc (translated, 7.3 ms an update in 0x4E's battle before hw-sean's build), the same: 16,940 of 16,940 vertices off-target in 0x4E.
 Measured before the merge of hw-game, hw-pool, hw-sean; the merged tree: night 0x4E stats run PASS, guard / fault / hang 0, state 0, rows 0, near 20; not timed. Not run on a console.
+
+## Texture swaps (hw-upload3 9310fdde6 on hw-c16 cd63c799f; PROF=1 NOSTATS=1, console cost model, frame skip off, busy ms per update)
+| scene | base | hw-upload3 | change (median) | compared |
+|---|---|---|---|---|
+| Dragon Road, run | 85.2 | 84.1 | -2.60 +- 0.32 (game thread -2.92 +- 0.07); mean only -1.13 +- 0.71 | 294 pairs, bit-equal vertices |
+| night 0x3C, run | 76.1 | 71.3 | -4.65 +- 0.19 (game thread -4.54 +- 0.06) | 57 pairs of equal game state, vertices not bit-equal |
+
+Which uploads carry new bytes: next to none. Bench sweep of 14 stages (hw-pool sweep19): 373,428 texture uploads swapped with a copy already in VRAM, 48,264 over themselves, 964
+loaded (0.2 %). The cost was the bookkeeping of the swap: per upload a search and a shift of the upload index, views out of and into two chains
+and an index each, then the draw's look-up. Now a swap is one step in the index per packet; views stay on their upload (docs/PVR.md
+"Upload sets"). Upload functions at night, by self time: 7.0 -> 3.9 ms (gs_pvr_upl_run 2.2 -> 1.3, view_get 0.95 -> 0.57, views / chains / index 2.1 -> 0.8,
+run_diff 0.63 -> 0.46). Rest: gs_pvr_upl_run and the packet comparison read the packet itself (8 cache lines).
+Dragon Road 6.2 -> 3.9 ms. That run's mean gained less than its median: more ANON paging (part restores 82 -> 160), 13-20 ms more in single updates.
+Repeated on the merged tree (base b7568b879, hw-playcode + hw-c16; 295 pairs): f8b024185 -3.65 median, -3.59 mean (part restores 305 -> 781); 4f2b6e459 88.3 -> 83.1,
+median -4.04 +- 0.32, mean -5.16 +- 1.27 (305 -> 262). Upload functions 7.2 -> 4.1 ms. The slow updates 4740-4781 did not come back in either.
+Part restores scatter by themselves: base 82-305 over six runs (two builds, start shifted by some fields), 4f2b6e459 208-262 over four; the 781 is not explained.
+Between the two commits: a packet was compared with the last sleeping set of its source only, and learned again where another one fitted. On the host the sets
+moved and packets learned are the base's again; in the game the count did not change (999 / 1,019 learned in Dragon Road), so it is not what moved the paging.
+Open, base too: nearly every dc_vm_peek miss is "no room" with 24-54 of the 576 snapshot lines in use: a page whose wanted lines do not fit in one piece is
+paged in at its next read after every eviction (100-190 times a run).
+Memory: .bss -5.6 KB. Not run on a console.
