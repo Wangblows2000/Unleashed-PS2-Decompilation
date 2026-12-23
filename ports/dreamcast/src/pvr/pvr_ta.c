@@ -58,20 +58,6 @@ static void ta_sets(void) {
     pvr_sync_reg_buffer();
     irq_restore(o);
 }
-/* A large scene needs set 0. Called with the last scene's render started (wait_ready: the TA is idle), so if set 1 is next, set 0
- * is the one being rendered: when that is done the TA can have it again. */
-uint32_t ta_set_waits;
-static void ta_set0(void) {
-    if (!pvr_state.ta_target) return;
-    const uint32_t t0 = (uint32_t)timer_us_gettime64();
-    pvr_wait_render_done();
-    const int o = irq_disable();
-    pvr_state.ta_target = 0;
-    pvr_sync_reg_buffer();
-    irq_restore(o);
-    ta_set_waits++;
-    dc_perf_add(DCP_PVR, (uint32_t)timer_us_gettime64() - t0);
-}
 void ta_init(void) {
     ta_sets();
     dc_dma_init();
@@ -105,7 +91,7 @@ uint32_t *ta_grow(int l) {
  *    frame the converter did not complete (ta_yuv_end(0)) and a kick from another thread while a conversion runs is
  *    held back until it ends.
  * Lines: the first 8 of each kind, then every 64th (counts in the line). */
-static uint32_t g_bad, g_tmo, g_yuv, g_hold;
+static uint32_t g_bad, g_yuv, g_hold;
 uint32_t ta_guard_n;
 static void guard_line(uint32_t n, const char *what, uint32_t a, uint32_t b, uint32_t c) {
     ta_guard_n++;
@@ -113,14 +99,45 @@ static void guard_line(uint32_t n, const char *what, uint32_t a, uint32_t b, uin
 }
 volatile int ta_yuv_busy;                   /* a movie frame is being converted (ta_yuv_begin .. ta_yuv_end) */
 static kthread_t *volatile yuv_thd;
+static uint32_t g_tmo;
+static void render_tmo(void) {              /* a wait for the PVR gave up after KOS's 100 ms: HUD T, serial, hang report at the 20th */
+    dc_perf_rtmo++;
+    guard_line(++g_tmo, "render timeout", ta_last.lbytes[0], ta_last.lbytes[1], ta_last.lbytes[2]);
+    if (g_tmo == 20 && dc_hw_report) {      /* PVR hung (hardware rejects something Flycast accepts): the hang report
+                                             * (dc_hwwatch.c) now, its pvr line (dc_pvr_diag) names the awaited scene */
+        static const char *const l[1] = { "PVR HANG: 20 render timeouts" };
+        dc_hw_report(l, 1);
+    }
+}
 static int wait_ready(void) {               /* pvr_wait_ready with the timeout reported */
     uint32_t t0 = (uint32_t)timer_us_gettime64();
     int r = pvr_wait_ready();
     dc_perf_add(DCP_PVR, (uint32_t)timer_us_gettime64() - t0);   /* perf line (src/prof/dc_hud.c) */
     if (r >= 0) return 0;
-    dc_perf_rtmo++;
-    guard_line(++g_tmo, "render timeout", ta_last.lbytes[0], ta_last.lbytes[1], ta_last.lbytes[2]);
+    render_tmo();
     return -1;
+}
+/* Until every kicked scene is rendered (with a scene open here: the earlier one). KOS's waits give up after 100 ms, and the callers
+ * write or free what the PVR may still read: wait again, however long it takes, each timeout reported. */
+uint32_t ta_wait_idle(void) {               /* returns us */
+    const uint32_t t0 = (uint32_t)timer_us_gettime64();
+    while (pvr_state.render_busy || (!ta_is_open && pvr_state.ta_busy))
+        if ((pvr_state.render_busy ? pvr_wait_render_done() : pvr_wait_ready()) < 0) render_tmo();
+    const uint32_t t = (uint32_t)timer_us_gettime64() - t0;
+    dc_perf_add(DCP_PVR, t);
+    return t;
+}
+/* A large scene needs set 0. Called with the last scene's render started (ta_open: the TA is idle), so if set 1 is next, set 0 is
+ * the one being rendered; when that is done the TA can have it again. */
+uint32_t ta_set_waits, ta_set_wait_us;
+static void ta_set0(void) {
+    if (!pvr_state.ta_target) return;
+    ta_set_wait_us += ta_wait_idle();
+    const int o = irq_disable();
+    pvr_state.ta_target = 0;
+    pvr_sync_reg_buffer();
+    irq_restore(o);
+    ta_set_waits++;
 }
 /* Before the movie player feeds the YUV converter: no render may start until ta_yuv_end. Renders start in the PVR
  * interrupt once a scene's lists are in (ta_busy) and the previous render is done / flipped; so the last kicked scene
@@ -130,10 +147,7 @@ static int wait_ready(void) {               /* pvr_wait_ready with the timeout r
 void ta_yuv_begin(void) {
     yuv_thd = thd_get_current();
     ta_yuv_busy = 1;
-    if (!ta_is_open) wait_ready();
-    uint32_t t0 = (uint32_t)timer_us_gettime64();
-    pvr_wait_render_done();
-    dc_perf_add(DCP_PVR, (uint32_t)timer_us_gettime64() - t0);
+    ta_wait_idle();
 }
 void ta_yuv_end(int complete) {
     ta_yuv_busy = 0; yuv_thd = NULL;
@@ -141,10 +155,24 @@ void ta_yuv_end(int complete) {
 }
 
 /* ---------------- object pointers ----------------
- * The renderer's bound (gs_pvr.c opb_ok). Sent data: the TA's own position, exact. KOS programs the next block's
- * address in words (<< 2); a value outside the overflow area is ignored (Flycast: never advances). */
+ * The renderer's bound (gs_pvr.c opb_ok). Sent data: the TA's own position, exact. Its unit is not documented for certain (KOS
+ * prints it << 2: words), so it is taken from the register itself: after the list init, before a scene's first data, it holds
+ * the start value just written, in its own unit. Anything else there, or a value outside the overflow area: 0, the estimate
+ * alone (Flycast: bytes, never advances). */
+static int opb_sh = -1;                     /* register value << opb_sh = bytes; -1: not usable */
+static void opb_unit(void) {                /* ta_open, for every scene */
+    static int said;
+    const uint32_t init = PVR_GET(PVR_TA_OPB_INIT), pos = PVR_GET(PVR_TA_OPB_POS);
+    const int sh = !init ? -1 : pos == init ? 0 : pos << 2 == init ? 2 : -1;
+    if ((sh != opb_sh || !said) && said < 4) {
+        said++;
+        printf("PVR-TA: pointer register %lx at start %lx: %s\n", (unsigned long)pos, (unsigned long)init, sh < 0 ? "not usable, estimate" : sh ? "words" : "bytes");
+    }
+    opb_sh = sh;
+}
 uint32_t ta_opb_sent(void) {
-    const uint32_t init = PVR_GET(PVR_TA_OPB_INIT), pos = PVR_GET(PVR_TA_OPB_POS) << 2;
+    if (opb_sh < 0) return 0;
+    const uint32_t init = PVR_GET(PVR_TA_OPB_INIT), pos = PVR_GET(PVR_TA_OPB_POS) << opb_sh;
     return pos > init && pos <= PVR_GET(PVR_TA_OPB_END) ? (pos - init) >> 2 : 0;
 }
 /* Data in the pool: per chunk one run of entries is cut into objects as the TA does (<= 6 triangles, the tiles
@@ -256,7 +284,7 @@ _Static_assert(TA_OPB_OP == TA_OPB_TR, "ta_opb_words");
  * PVR-CHECK lines (every 512 frames, not an error): scenes / vertices checked, zero-area triangles (|det| <
  * TA_CULL_DET: the ISP draws them as one-scanline spans unless culled, see gs_pvr.c TA_CULL_DET), the largest
  * |x| / |y| / z, peak OPB overflow use and peak estimated vertex-buffer bytes of one scene.
- * PVR-PEAK line (with it, and when the stage changes): peaks since the stage began, per CGameSetting stage id: overflow
+ * PVR-PEAK line (with every GS-PVR line, and when the stage changes): peaks since the stage began, per CGameSetting stage id: overflow
  * words exact (checker) / from the TA's register (console only) of TA_OPB_CAP, of the largest streamed scene the exact
  * pointers and the renderer's estimate, vertex buffer, streamed scenes checked, scenes ended by the pointer bound. */
 #ifndef DC_NOSTATS
@@ -291,7 +319,7 @@ static struct {
 static struct { uint32_t stage, ovf, reg, vb, sptr, sest, ns, any; } pk = { .stage = ~0u };   /* PVR-PEAK */
 uint32_t ta_guard_own;                        /* guard lines "scene samples its own target" (pvrtest_strm) */
 uint32_t ta_strm_open, ta_strm_est, ta_strm_ref;
-static uint32_t pk_ref0, pk_sw0;
+static uint32_t pk_ref0, pk_sw0, pk_su0;
 extern uint32_t dc_game_stage(void) __attribute__((weak));   /* src/platform/dc_gamecut.c */
 static uint32_t gc_vtx, gc_strip, gc_hdr, gc_list, gc_tex, gc_opb, gc_vb, gc_far, gc_pt;
 /* No GS vertex lies beyond: X / Y are 16-bit 12.4 words (0..4096 px) less XYOFFSET, times the screen scale (<= 2) */
@@ -438,20 +466,19 @@ static void chk_close(void) {
     if (ck.vbytes > vcap) guard_line(++gc_vb, "vertex buffer overflow (est bytes)", ck.vbytes, vcap, (uint32_t)ck.set);
     ck.scenes++;
 }
-static void pk_line(void) {
+void ta_peak_report(void) {              /* with every GS-PVR line: the last one of a run says how it ended */
     if (!pk.any) return;
     printf("PVR-PEAK: stage 0x%02lX OPB overflow %lu%% (words %lu, TA reg %lu, cap %u) streamed max pointers %lu est %lu, "
-           "vbuf %lu of %u KiB, streamed checked %lu, ended by pointer bound %lu; large scenes that waited for their buffer set %lu\n", (unsigned long)pk.stage,
+           "vbuf %lu of %u KiB, streamed checked %lu, ended by pointer bound %lu; large scenes that waited for their buffer set %lu, %lu us\n", (unsigned long)pk.stage,
            (unsigned long)(pk.ovf * 100u / TA_OPB_CAP), (unsigned long)pk.ovf, (unsigned long)pk.reg, (unsigned)TA_OPB_CAP,
            (unsigned long)pk.sptr, (unsigned long)pk.sest, (unsigned long)(pk.vb >> 10), (unsigned)(TA_VBUF_BYTES >> 10),
-           (unsigned long)pk.ns, (unsigned long)(ta_strm_ref - pk_ref0), (unsigned long)(ta_set_waits - pk_sw0));
+           (unsigned long)pk.ns, (unsigned long)(ta_strm_ref - pk_ref0), (unsigned long)(ta_set_waits - pk_sw0), (unsigned long)(ta_set_wait_us - pk_su0));
 }
 static void chk_frame(void) {
     const uint32_t stg = dc_game_stage ? dc_game_stage() : 0;
     if (pk.stage == ~0u) pk.stage = stg;                /* first frame */
-    if (stg != pk.stage) { pk_line(); memset(&pk, 0, sizeof pk); pk.stage = stg; pk_ref0 = ta_strm_ref; pk_sw0 = ta_set_waits; }
+    if (stg != pk.stage) { ta_peak_report(); memset(&pk, 0, sizeof pk); pk.stage = stg; pk_ref0 = ta_strm_ref; pk_sw0 = ta_set_waits; pk_su0 = ta_set_wait_us; }
     if ((ck.frame++ % 512u) == 0 && ck.scenes) {
-        pk_line();
         printf("PVR-CHECK: %lu scenes %lu verts, zero-area tris %lu, max |x| %d |y| %d z %d, OPB overflow peak %lu%% (pointers %lu, "
                "tile max %lu list %lu at %lu,%lu), vbuf est peak %lu KiB\n",
                (unsigned long)ck.scenes, (unsigned long)ck.verts, (unsigned long)ck.degen, (int)ck.xmax, (int)ck.ymax, (int)ck.zmax,
@@ -502,7 +529,7 @@ static void send_range(int l, uint32_t s, uint32_t e) {
 
 static uint64_t open_t0, open_t1;
 static uint32_t open_b0;
-static uint32_t tmo, last_rtt, lw, lh, ls;  /* hang report: the scene whose render is awaited */
+static uint32_t last_rtt, lw, lh, ls;  /* hang report: the scene whose render is awaited */
 /* Hang report line (dc_hwwatch.c): render timeouts, the scene whose render was last awaited (render target WxH /
  * stride, or the framebuffer), TA bytes per list (opaque / punch-through / translucent) of the last frame. */
 int dc_pvr_diag(char *b, int n) {
@@ -525,14 +552,9 @@ int ta_open(pvr_ptr_t rtt, uint32_t rw, uint32_t rh, uint32_t stride, int small)
     }
     open_t0 = DC_STAT_NS(); open_b0 = ta_cur.bytes;
     DC_CRUMB(CR_TA, 0xA, (uint32_t)(uintptr_t)rtt);
-    if (wait_ready() < 0) {                 /* previous scene's TA data handed to the renderer; < 0: render timed out */
-        if (++tmo == 20 && dc_hw_report) {  /* PVR hung (hardware rejects something Flycast accepts): the hang report
-                                             * (dc_hwwatch.c) now, its pvr line (dc_pvr_diag) names the awaited scene */
-            static const char *const l[1] = { "PVR HANG: 20 render timeouts" };
-            dc_hw_report(l, 1);
-        }
-    }
+    while (wait_ready() < 0) ;              /* previous scene's TA data handed to the renderer: until then its set is not free */
     if (!small) ta_set0();
+    opb_unit();
     last_rtt = rtt != 0; lw = rw; lh = rh; ls = stride;
     chk_open((uint32_t)(uintptr_t)rtt & 0x7FFFFFu, rtt ? stride * rh * 2u : 0, stride);
     open_t1 = DC_STAT_NS();

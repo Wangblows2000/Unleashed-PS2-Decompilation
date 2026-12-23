@@ -47,8 +47,8 @@ enum { TA_SUBMIT_DMA = 0, TA_SUBMIT_SQ = 1 };
 #define TA_OPB_PT 8
 #define TA_OPB_TR 16
 /* Two sets of unequal size (pvr_ta.c ta_sets). KOS renders one set while the TA fills the other, and gives both the same
- * size; but a frame is one large scene (the game's picture) and one small one (its copy to the display, 5 entries), so the
- * large scene always met the same set and the other half of the memory held a quad. Now set 0 takes any scene, set 1 only
+ * size; but a frame is one large scene (the game's picture) and one small one (its copy to the display, usually 81 entries), so the
+ * large scene always met the same set and the other half of the memory was nearly empty. Now set 0 takes any scene, set 1 only
  * scenes of up to TA_SET1_MAX pool entries; both framebuffers lie in set 1's bank. In the frame's usual order the sets still
  * alternate and nothing waits; a large scene whose turn is set 1 waits for the render that uses set 0 (ta_set0).
  * Set 0's two limits are chosen to be reached together: Eggmanland's largest frames are 941 KiB of TA input, about 794 KiB
@@ -97,7 +97,9 @@ extern uint32_t ta_nfree;                                /* released chunks (ta_
 extern uint32_t ta_ovf;
 extern int ta_mode;
 extern int ta_is_open;                                   /* between ta_open and ta_close */
-extern uint32_t ta_set_waits;                            /* large scenes that had to wait for set 0 */
+extern uint32_t ta_set_waits, ta_set_wait_us;            /* large scenes that had to wait for set 0 */
+uint32_t ta_wait_idle(void);                             /* until the PVR has drawn every closed scene; returns us */
+void ta_peak_report(void);                               /* PVR-PEAK line (not with DC_NOSTATS) */
 extern uint32_t ta_guard_n;                              /* PVR-GUARD events (tests) */
 extern uint32_t ta_guard_own;                            /* those of a scene that samples its own target (dev builds) */
 /* Object pointers the TA will need for entries [s, e) of list l, from one run of `run` entries per chunk (TA_OPB_RUN: an

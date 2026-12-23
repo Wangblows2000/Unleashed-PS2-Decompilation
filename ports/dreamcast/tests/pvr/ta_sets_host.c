@@ -1,0 +1,157 @@
+/* Host test of the two TA buffer sets (src/pvr/pvr_ta.c ta_sets, ta_set0, ta_open). Run: tests/pvr/ta_sets.sh
+ *  1. Layout: KOS allocates, ta_sets divides anew. No two regions of the 8 MiB overlap, none reaches texture memory, the
+ *     addresses are aligned as the registers want, every tile matrix entry points at its tile's bins in its own set.
+ *  2. Scenes through ta_scene, KOS's hand-over (pvr_irq.c pvr_render_lists) and its waits, which give up after 100 ms, played with
+ *     a clock: the TA is never started on, and never writes, the set being rendered or the one waiting to be; a scene over
+ *     TA_SET1_MAX goes to set 0; usual order: no wait; renders of 250 ms and 2.5 s: each timeout counted, one hang report at the 20th.
+ *  3. The pointer register in words, in bytes, not advancing (Flycast), and with something else in it at the start. */
+#include <stdio.h>
+#include <stdlib.h>
+#include <stdint.h>
+#include <stdbool.h>
+#include <string.h>
+#include <assert.h>
+/* ---- KOS */
+typedef int semaphore_t, pvr_list_t; typedef void *pvr_ptr_t; typedef struct { int id; } kthread_t;
+typedef struct { int opb_sizes[5]; uint32_t vertex_buf_size; int dma_enabled, fsaa_enabled, autosort_disabled, opb_overflow_count, vbuf_doublebuf_disabled; } pvr_init_params_t;
+#define BIT(n) (1u << (n))
+#define __is_aligned(a, b) (!((a) % (b)))
+#define __align_up(a, b) (((a) + (b) - 1) & ~((b) - 1))
+#define assert_msg(a, b) assert(a)
+enum { PVR_BINSIZE_0 = 0, PVR_BINSIZE_8 = 8, PVR_BINSIZE_16 = 16, PVR_BINSIZE_32 = 32 };
+static struct { int width, height, pm; } vm0 = { 640, 480, 0 }, *vid_mode = &vm0; static int vid_pmode_bpp[1] = { 2 };
+#include "st.inc"
+volatile pvr_state_t pvr_state; static uint32_t vram[2 << 20], view;
+enum { PVR_TA_OPB_START, PVR_TA_OPB_INIT, PVR_TA_OPB_END, PVR_TA_VERTBUF_START, PVR_TA_VERTBUF_END, PVR_TILEMAT_CFG, PVR_OPB_CFG, PVR_TA_INIT, PVR_TA_OPB_POS, NR };
+static uint32_t rg[NR]; static int bad, reading = -1, pos_mode;
+#define PVR_TA_INIT_GO 0x80000000u
+#define BAD(...) do { bad++; printf("FAIL " __VA_ARGS__); putchar('\n'); } while (0)
+static int reg_set(void) { return rg[PVR_TA_OPB_START] == pvr_state.ta_buffers[1].opb; }
+static void PVR_SET(int r, uint32_t v) {
+    rg[r] = v;
+    if (r != PVR_TA_INIT) return;
+    if (reg_set() == reading) BAD("the TA restarts on set %d while it is rendered", reading);
+    rg[PVR_TA_OPB_POS] = pos_mode == 0 ? rg[PVR_TA_OPB_INIT] >> 2 : pos_mode == 1 ? rg[PVR_TA_OPB_INIT] : pos_mode == 2 ? 0 : 0x12345;
+}
+static uint32_t PVR_GET(int r) { return rg[r]; }
+static void vid_set_start(uint32_t b) { view = b; }
+#define irq_disable() 0
+#define irq_restore(o) (void)(o)
+#define arch_abort() (printf("FAIL ABORT\n"), exit(3))
+#include "buf.inc"
+/* the clock: a render lasts dur ms; a scene closed while one runs waits for it */
+static uint64_t now; static uint64_t t_end; static uint32_t dur;
+uint64_t timer_us_gettime64(void) { return now * 1000; }
+static void render_lists(void) {
+    if (!pvr_state.ta_busy || pvr_state.render_busy) return;
+    reading = pvr_state.ta_target; pvr_state.ta_target ^= 1; pvr_state.render_busy = 1; t_end = now + dur;
+    pvr_sync_reg_buffer(); pvr_state.ta_busy = 0;
+}
+static int until_done(void) {                               /* 100 ms at most */
+    if (t_end > now + 100) { now += 100; return -1; }
+    if (t_end > now) now = t_end;
+    pvr_state.render_busy = 0; reading = -1; render_lists();
+    return 0;
+}
+int pvr_wait_render_done(void) { return pvr_state.render_busy ? until_done() : 0; }
+int pvr_wait_ready(void) { return pvr_state.ta_busy ? until_done() : 0; }
+static int pvr_scene_begin_rtt(pvr_ptr_t p, uint32_t w, uint32_t h, uint32_t s) { return 0; }
+static void pvr_scene_begin(void) {}
+/* ---- the parts of pvr_ta.c around it */
+#define TA_NLISTS 3
+typedef struct { uint32_t s[TA_NLISTS], e[TA_NLISTS], ls[TA_NLISTS], le[TA_NLISTS]; } ta_seg_t;
+static struct { uint32_t lbytes[3], bytes; } ta_last, ta_cur;
+enum { DCP_PVR, CR_TA }; static void dc_perf_add(int a, uint32_t b) {}
+static uint32_t dc_perf_rtmo, g_bad, g_hold, open_b0, last_rtt, lw, lh, ls; static uint64_t open_t0, open_t1; static int ta_is_open, ta_yuv_busy, hangs, n_lines; static kthread_t *yuv_thd;
+static void guard_line(uint32_t n, const char *w, uint32_t a, uint32_t b, uint32_t c) { n_lines++; }
+static void hang(const char *const *l, int n) { hangs++; } static void (*dc_hw_report)(const char *const *, int) = hang;
+#define DC_STAT_NS() 0
+#define DC_CRUMB(a, b, c) ((void)0)
+#define chk_open(a, b, c) ((void)0)
+#define zk_open(a) ((void)0)
+static kthread_t *thd_get_current(void) { return NULL; } static void thd_pass(void) {}
+static uint32_t cur_n;
+static uint32_t ta_send_list(int l, const ta_seg_t *g, int n, int keep) {
+    if (l) return 0;
+    const int s = reg_set();
+    if (s != pvr_state.ta_target) BAD("registers on set %d, ta_target %d", s, pvr_state.ta_target);
+    if (s == reading) BAD("scene of %u entries written into the set being rendered", (unsigned)g->e[0]);
+    if (pvr_state.ta_busy) BAD("scene of %u entries written over one not rendered yet", (unsigned)g->e[0]);
+    if (g->e[0] > 128 && s) BAD("scene of %u entries in set 1", (unsigned)g->e[0]);
+    return 0;
+}
+static void ta_close(void) { ta_is_open = 0; pvr_state.ta_busy = 1; render_lists(); }
+#include "ta.inc"
+#include "sets.inc"
+/* ---- 1 */
+typedef struct { const char *n; uint32_t a, z; } rgn; static rgn r[32]; static int nr;
+static void add(const char *n, uint32_t a, uint32_t s) { r[nr++] = (rgn){ n, a, a + s }; }
+static int cmp(const void *x, const void *y) { return ((const rgn *)x)->a < ((const rgn *)y)->a ? -1 : 1; }
+static void layout(void) {
+    static const char *const nm[2][6] = { { "vertices 0", "bins 0", "overflow 0", "matrix header 0", "matrix 0", "framebuffer 0" }, { "vertices 1", "bins 1", "overflow 1", "matrix header 1", "matrix 1", "framebuffer 1" } };
+    const uint32_t base = pvr_state.texture_base;
+    memset(vram, 0x55, sizeof vram);
+    ta_sets();
+    const uint32_t H = pvr_state.texture_base / 2;
+    if (base != 2 * H) BAD("texture memory moved");
+    if (view != pvr_state.frame_buffers[pvr_state.view_target].frame) BAD("display at %06x", view);
+    for (int i = 0; i < 2; i++) {
+        volatile pvr_ta_buffers_t *b = &pvr_state.ta_buffers[i];
+        /* set 1: TA_SET1_MAX entries are at most 42 objects, 40 words more a tile, wherever they lie */
+        if (b->vertex_size < (i ? TA_SET1_VBUF : TA_VBUF_BYTES) || b->opb_overflow_count * b->opb_size / 4 < (i ? 40 * TA_TILES : TA_OPB_CAP)) BAD("set %d smaller than the renderer counts on", i);
+        add(nm[i][0], b->vertex, b->vertex_size); add(nm[i][1], b->opb, b->opb_size); add(nm[i][2], b->opb + b->opb_size, b->opb_size * b->opb_overflow_count);
+        add(nm[i][3], b->tile_matrix - 0x48, 0x48); add(nm[i][4], b->tile_matrix, b->tile_matrix_size); add(nm[i][5], pvr_state.frame_buffers[i].frame, TA_FB_BYTES);
+        pvr_state.ta_target = i; pvr_sync_reg_buffer();
+        if ((rg[0] | rg[1] | rg[2] | rg[4]) & 31 || rg[3] & 0xFFFFF || b->tile_matrix & 3 || rg[1] != rg[0] + TA_BINS_BYTES || rg[2] != rg[1] + b->opb_overflow_count * TA_BINS_BYTES || rg[4] != rg[3] + b->vertex_size)
+            BAD("set %d registers", i);
+        const uint32_t *v = vram + b->tile_matrix / 4 + 6; int wrong = 0;
+        for (uint32_t x = 0; x < 20; x++) for (uint32_t y = 0; y < 15; y++, v += 6) {
+            const uint32_t t = y * 20 + x, cw = y << 8 | x << 2 | 1u << 29 | (x == 19 && y == 14 ? 1u << 31 : 0);
+            wrong += v[0] != cw || v[1] != b->opb + 4 * TA_OPB_OP * t || v[2] != 0x80000000u || v[3] != b->opb + 4 * TA_OPB_OP * TA_TILES + 4 * TA_OPB_TR * t ||
+                     v[4] != 0x80000000u || v[5] != b->opb + 4 * (TA_OPB_OP + TA_OPB_TR) * TA_TILES + 4 * TA_OPB_PT * t;
+        }
+        if (wrong) BAD("set %d: %d tile matrix entries", i, wrong);
+    }
+    pvr_state.ta_target = 0; pvr_sync_reg_buffer();
+    add("textures (bank 0)", H, 0x400000 - H); add("textures (bank 1)", 0x400000 + H, 0x400000 - H); add("end", 0x800000, 0);
+    qsort(r, (size_t)nr, sizeof *r, cmp);
+    for (int i = 0; i < nr; i++) {
+        printf("%06x-%06x %s\n", (unsigned)r[i].a, (unsigned)r[i].z, r[i].n);
+        if (i && r[i].a < r[i - 1].z) BAD("%s overlaps %s", r[i].n, r[i - 1].n);
+    }
+}
+/* ---- 2: L large, S small, '.' the renders before are done, those after take 250 ms; ms per render; expected: waits for set 0, timeouts, hang reports */
+static void scenes(const char *seq, uint32_t ms, uint32_t waits, uint32_t tmo0, uint32_t tmo1, int hang_n) {
+    pvr_state.ta_target = 0; pvr_state.ta_busy = pvr_state.render_busy = 0; reading = -1; pvr_sync_reg_buffer();
+    dur = ms; hangs = 0; g_tmo = dc_perf_rtmo = 0; n_lines = 0; const uint32_t w0 = ta_set_waits;
+    for (const char *c = seq; *c; c++) {
+        if (*c == '.') { until_done(); dur = 250; continue; }
+        const ta_seg_t g = { .e = { *c == 'L' ? 129 : 128 } }; ta_scene(NULL, 0, 0, 0, &g, 1); now += 5; }
+    printf("%s, %u ms a render: %u waits for set 0, %u timeouts, %d hang reports\n", seq, ms, ta_set_waits - w0, dc_perf_rtmo, hangs);
+    if (ta_set_waits - w0 != waits) BAD("waits, expected %u", waits);
+    if (dc_perf_rtmo < tmo0 || dc_perf_rtmo > tmo1 || g_tmo != dc_perf_rtmo || n_lines != (int)dc_perf_rtmo) BAD("timeouts, expected %u to %u, each on the HUD and the serial line", tmo0, tmo1);
+    if (hangs != hang_n) BAD("hang reports, expected %d", hang_n);
+}
+/* ---- 3 */
+static void reg(int mode, int sh, uint32_t adv, uint32_t want) {   /* adv: words the TA has taken since */
+    pos_mode = mode; pvr_state.ta_target = 0; reading = -1; pvr_sync_reg_buffer(); opb_unit();
+    rg[PVR_TA_OPB_POS] += adv * (mode ? 4 : 1);
+    if (opb_sh != sh || ta_opb_sent() != want) BAD("pointer register, mode %d: shift %d, %u words, expected %d, %u", mode, opb_sh, ta_opb_sent(), sh, want);
+}
+int main(void) {
+    const pvr_init_params_t p = { { TA_OPB_OP, 0, TA_OPB_TR, 0, TA_OPB_PT }, TA_KOS_VBUF, 0, 0, 1, TA_OPB_OVF1, 0 };
+    pvr_state.vbuf_doublebuf = 1; pvr_allocate_buffers(&p); pvr_init_tile_matrices(true); pvr_state.valid = 1;
+    layout();
+    scenes("LSLSLSLS", 30, 0, 0, 0, 0);
+    scenes("LLLL", 30, 3, 0, 0, 0);
+    scenes("SLSSLLSL", 30, 3, 0, 0, 0);
+    scenes("LL", 250, 1, 2, 2, 0);
+    scenes("LSL", 250, 0, 2, 2, 0);
+    scenes("SSS", 250, 0, 2, 4, 0);
+    scenes("L.SLL", 30, 1, 2, 4, 0);          /* a large scene waits in set 0 while set 1 is rendered: not to be written over */
+    scenes("LL", 2500, 1, 24, 24, 1);
+    reg(0, 2, 0, 0); reg(0, 2, 1600, 1600); reg(0, 2, TA_OPB_CAP, TA_OPB_CAP);
+    reg(1, 0, 0, 0); reg(1, 0, 1600, 1600); reg(2, -1, 1600, 0); reg(3, -1, 0, 0);
+    puts(bad ? "FAIL" : "PASS");
+    return bad != 0;
+}

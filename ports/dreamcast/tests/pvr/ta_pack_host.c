@@ -6,7 +6,7 @@
  *     everything sent or more, by 5 / 4 of the input at most, and fits the buffer, also in frames that must be cut. Once
  *     with every entry packed until the scene closes (VB_PACKED: all of the buffer), once as the game does: hardly more cuts, less read.
  *  3. The same with large strips on a 640 x 448 target (pixels not compared): the overflow words the TA needs (counted
- *     exactly) stay under TA_OPB_CAP (by the estimate alone: within a tenth, counted), and scenes that use most of it are not cut.
+ *     exactly) stay under TA_OPB_CAP, and scenes that use most of it are not cut.
  *  4. The same with strips beside the target first (sent unread: they say nothing about what follows), then 500 to 2000
  *     large ones; with the TA's pointer register (console) and with the estimate alone (Flycast). */
 #include <stdio.h>
@@ -124,7 +124,7 @@ static uint32_t gen(uint32_t *e, int hdr, int first) {
 #define BIGP(n) ((int)((n) * (uint64_t)TA_OPB_CAP / 24000u))     /* and for 24,000 overflow words */
 static uint32_t rec[TA_NLISTS][8 * LOG], got[TA_NLISTS][8 * LOG], nrec[TA_NLISTS], ngot[TA_NLISTS];
 static int ended[TA_NLISTS], ta_isopen;
-static uint32_t n_over, n_shut, n_mid, n_scene, n_next, n_cut, n_opb, n_in, n_out, vmax, wmax; static uint64_t est, ptrs;
+static uint32_t n_shut, n_mid, n_scene, n_next, n_cut, n_opb, n_in, n_out, vmax, wmax; static uint64_t est, ptrs;
 int ta_open(pvr_ptr_t t, uint32_t w, uint32_t h, uint32_t p, int small) { (void)t; (void)p; (void)small; if (ta_isopen || w != W || h != H) DIE("ta_open"); ta_isopen = 1; return 1; }
 uint32_t ta_send_list(int l, const ta_seg_t *g, int ns, int keep) {
     uint32_t n = 0;
@@ -160,9 +160,7 @@ void ta_close(void) {
     }
     if (sto > strm_vram || strm_vram > sent * 40) DIE("scene %u counted %u, stored %u, sent %u", n_scene, strm_vram, sto, sent);
     if (strm_vram > VB_ROOM) DIE("scene %u counts %u of %u", n_scene, strm_vram, VB_ROOM);
-    /* strict with the TA's register, as on the console; without it (Flycast, which has no limit) the samples' errors add up */
-    n_over += words > TA_OPB_CAP;
-    if (words > TA_OPB_CAP + (reg_on ? 0 : TA_OPB_CAP / 10)) DIE("scene %u needs %u overflow words of %u", n_scene, words, TA_OPB_CAP);
+    if (words > TA_OPB_CAP) DIE("scene %u needs %u overflow words of %u", n_scene, words, TA_OPB_CAP);
     if (strm_vram > vmax) vmax = strm_vram;
     if (words > wmax) wmax = words;
     est += ta_strm_est;
@@ -265,7 +263,7 @@ int main(void) {
     printf("pointer limit: %u scenes, %u cut (%u by pointers), most overflow words %u of %u\n", n_scene, n_cut, n_opb, wmax, TA_OPB_CAP);
     if (!n_opb || wmax < TA_OPB_CAP / 10 * 7) DIE("pointer limit not exercised, or scenes cut far below it");
     for (reg_on = 0; reg_on < 2; reg_on++) {
-        n_cut = n_opb = n_scene = wmax = vmax = n_over = 0;
+        n_cut = n_opb = n_scene = wmax = vmax = 0;
         for (int off = 0; off <= 9000; off += 1500) for (int dn = 500; dn <= BIGP(2000); dn += 500) for (int sz = 1; sz <= 8; sz++) for (int f = 0; f < 10; f++) {
             srand((unsigned)f + 1000);
             beside = 1; big = 1; for (int k = 0; k < off / 6; k++) put(TA_OP);
@@ -273,7 +271,7 @@ int main(void) {
             for (int k = 0; k < 100; k++) put(TA_TR);
             scene_end();
         }
-        printf("nothing, then dense, %s: %u scenes, %u cut (%u by pointers), most overflow words %u of %u, %u scenes past it\n", reg_on ? "TA register" : "estimate alone", n_scene, n_cut, n_opb, wmax, TA_OPB_CAP, n_over);
+        printf("nothing, then dense, %s: %u scenes, %u cut (%u by pointers), most overflow words %u of %u\n", reg_on ? "TA register" : "estimate alone", n_scene, n_cut, n_opb, wmax, TA_OPB_CAP);
     }
     puts("PASS");
     return 0;
