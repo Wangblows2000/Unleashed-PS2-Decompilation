@@ -483,20 +483,34 @@ a scene there instead of 9,600. Both causes are removed here.
 
 Now one rule for every scene (gs_pvr.c `strm_next`, `late_tr`): the streamed OP list is ended, the TR list streams next (PT, if it
 holds over half the pool), and opaque draws that come later go on in the TR list. The PVR draws that list last and in the order sent (no autosort), with each header's own
-depth test and Z write, so the picture is the GS one. No memory, no copy, no wait. A PT draw cannot move (a TR polygon writes the depth of
+depth test and Z write, so the picture is the GS one (one exception, next item). No memory, no copy, no wait. A PT draw cannot move (a TR polygon writes the depth of
 the pixels its texture leaves out; one whose alpha is known to pass can, `cur.force_a`).
+- A punch-through draw after a late opaque one is drawn before it by the PVR (OP, PT, TR), and at equal depth (a decal on its ground)
+  the opaque one would cover it, or not, depending on how full the pool was. So everything drawn from there on, in both lists, is moved
+  nearer by 2^-15 of its depth as it is sent (`strm_order`, `strm_raise`): the punch-through draw lies in front of what came
+  before it, and a translucent layer or opaque draw that follows at its depth is moved as far and still passes. If only the punch-through
+  draw moved, such a layer would be hidden. The step is above the PVR's plane error (2^-20 to 2^-17); runs tested with GREATER stay.
+  In the recorded order of 9 stages (682 frames, every fifth with an event) only Adabat day reaches it: 44 of 89 frames, once a frame, some 290
+  punch-through entries after it (652 at most). Nothing is read or changed in other scenes. Counter: `punch-through behind them N times`.
+- As ever while nothing is streamed: an opaque draw after a punch-through one at equal depth is drawn before it (OP list) and loses.
+- Left as it was: translucent parts sent before the scene closes get no 2D tie fix (`ta_pass.h`: a run may be set to ALWAYS only when nothing
+  nearer can still come, and punch-through draws may come until the close, also when there were none so far). 2D layers of one depth in
+  such a part can lose triangles on a console, as before hw-pool in every streamed TR list. HUD and text come last in the frame, in the last part.
 - Cost: hidden pixels of late opaque strips are shaded (the PVR defers shading only in the OP list), and `ta_pass.h` reads each TR
   entry. Counter: `opaque after its list's end N states`.
 - `strm_close` reads the depths of a waiting OP / PT list before it sends the last TR part (`ta_depths`), so the 2D tie rule still
   holds when TR reaches the TA first.
 - Still cut: PT alone fills the pool, or goes on after its list has ended; the vertex buffer; the object pointers.
-- Tests: `ta_pack.sh` (random scenes), `pvrtest_strm` cases 1 and 24.
+- After a cut for want of room the next two scenes are read whole (`strm_last` ~0): a frame that fits when read is not cut twice.
+- Tests: `ta_pack.sh` (random scenes: header types, depth steps, depth pass; case 5: the room kept, frames after a cut), `pvrtest_strm`
+  cases 1, 24 to 27. Broken copies of the rule fail them: late header of the opaque type, rule off, `ta_depths` off, either half of the
+  room rule off, no depth step, step for one list only, `late_end` off, VU1 list not read again.
 
 Measured (emulator, disc f32d93f7b unless named; runs of a stage do not show the same frames, so cut counts compare roughly):
 - Dragon Road, 300 updates, against hw-c16: cuts 117 -> 2; ms per update -1.6 +- 2.4 (`ab.py`, 108 pairs with equal vertices): no loss shown.
 - Boss 0x16: 3e36eee62 (without the vertex buffer rule) still had 74 cuts, all for the vertex buffer, none for the pool.
 - What is left is the vertex buffer: scenes of 510 to 550 KiB after `ta_pack` plus the room the waiting lists need (160 KiB)
-  exceed VB_ROOM (624 KiB). Such a view gave Holoska day 13 cuts in a run where the older runs, on lighter views, had none.
+  exceed VB_ROOM (624 KiB then, 1,024 since hw-floor: next section). Such a view gave Holoska day 13 cuts in a run where the older runs, on lighter views, had none.
 - PVR time of late opaque draws, two boss scenes (`pvr_fill`, the late strips left in TR against moved to OP): estimate equal
   (17.35 and 12.16 ms a picture), worst case +0.36 ms at most; pictures equal to the byte. 72 and 94 headers, 3,076 and 2,719 vertices.
 - Code +384 bytes, no data. `pvrtest_strm` PASS; `pvrtest_flush` 14 of 16, the same two cells ((1,2), (2,2)) fail without the change.

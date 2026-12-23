@@ -15,5 +15,6 @@ cat > "$d/kos.h" <<'K'
 typedef void *pvr_ptr_t;
 #define PVR_CMD_VERTEX_EOL 0xF0000000u
 #define PVR_LIST_TR_POLY 2
+#define PVR_DEPTHCMP_GREATER 4
 K
-gcc -O2 -Wall -fno-strict-aliasing -I"$d" -I$P -o "$d/t" tests/pvr/ta_pack_host.c && "$d/t"
+gcc -O2 -Wall -fno-strict-aliasing -I"$d" -I$P -o "$d/t" tests/pvr/ta_pack_host.c && "$d/t" "$@"
