@@ -16,8 +16,10 @@ trigger deadzones 0% so script values reach the game exactly. Frontend: build-in
 (tools/input/mkfrontend.py; built here if missing or older than its sources: a host tool, not part of the game build).
 Drawing: the core (~/src/flycast branch fast-draw, core/hw/pvr/lazydraw.cpp) draws only what a PNG can show (`png` steps,
 --png-every, last.png); emulated timing, serial output, sound and PNGs are those of a full run. FLYCAST_DRAW=full draws
-every scene: for a program that reads the PVR's framebuffer back, or to check the emulator itself. Without a PNG at the
-field, frames.csv 'changed' compares the scenes' TA data and textures instead of pixels.
+every scene: for a program that reads the PVR's framebuffer back, or to check the emulator itself. frames.csv 'changed'
+is 1 once per new picture, as in a full run; it compares what the pictures are made of and, while they stand still, their
+pixels (a change that shows nothing may count within 60 fields of real ones: 0-3 in 1000 on fades and black screens).
+The core writes the PNGs; last.png is read-only.
 FLYCAST_CODECACHE=32 (MB; default 10): faster again, but it shifts emulated time slightly (block cycle counts depend on
 the order of compilation): not for comparing timings with runs of the default size.
 
