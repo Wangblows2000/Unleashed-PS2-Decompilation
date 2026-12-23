@@ -21,7 +21,7 @@ $(B)/covtest_p.elf: $(B)/covtest.elf covpatch.py
 	sh-elf-nm -S --defined-only $< | python3 -c "import sys; [print('%s\t%d\tgame:test\t%s' % (p[0], int(p[1], 16), p[3])) for p in (l.split() for l in sys.stdin) if len(p) == 4 and p[2] in 'Tt' and 'covf_' in p[3]]" > $(B)/covtest.funcs.tsv
 	python3 covpatch.py $< $(B)/covtest.funcs.tsv $@
 
-$(B)/obj/dc_vmem.o: $(PORT)/src/mem/dc_vmem.c $(PORT)/src/mem/dc_vmem.h
+$(B)/obj/dc_vmem.o: $(PORT)/src/mem/dc_vmem.c $(PORT)/src/mem/dc_vmem.h $(PORT)/src/mem/dc_vmpeek.h
 	@mkdir -p $(B)/obj
 	kos-cc $(CFLAGS_T) -c $< -o $@
 # dc_vmem.c stores evicted ANON pages compressed (dc_zram.c): every dc_vmem link needs dc_zram.o
@@ -214,6 +214,13 @@ $(B)/peekmemo_host: peekmemo_host.c
 peekmemo_host: $(B)/peekmemo_host
 	$(B)/peekmemo_host
 .PHONY: peekmemo_host
+# host: want sets and line pool of the dc_vm_peek snapshots (src/mem/dc_vmpeek.h) against an exact model
+$(B)/peekwant_host: peekwant_host.c $(PORT)/src/mem/dc_vmpeek.h
+	@mkdir -p $(dir $@)
+	cc -O2 -Wall -Werror -I$(PORT)/src/mem peekwant_host.c -o $@
+peekwant_host: $(B)/peekwant_host
+	$(B)/peekwant_host
+.PHONY: peekwant_host
 # host: dc_vmem.c now_ms without the 64-bit division (src/mem/dc_nowms.h) == the 64-bit form
 $(B)/nowms_host: nowms_host.c $(PORT)/src/mem/dc_nowms.h
 	@mkdir -p $(dir $@)

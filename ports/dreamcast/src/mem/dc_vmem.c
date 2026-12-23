@@ -673,115 +673,43 @@ static region_t *find(uint32_t va) {
  * line pool is the unused tail of the scratch frame after the block store's metadata (dc_zr_init: DC_ZR_META), 576
  * lines, so the tables take no memory of their own (they were 65 KiB of .bss: a 256-byte line bitmap per want set and
  * a 48 KiB pool). */
-#define XL 32u                          /* line bytes */
-#define NXW 64u                         /* pages with a want set */
-#define XWR 12u                         /* line ranges per want set */
-#define NXL ((DC_VM_FRAME - DC_ZR_MAXLEN - DC_ZR_META) / XL)   /* snapshot lines in the scratch frame's tail */
-typedef struct { uint8_t *slot; uint32_t use; uint16_t base, n; uint8_t nr, lk; uint16_t rs[XWR], rn[XWR]; } xw_t;   /* slot:
-                                         * &xwi[page] of the owner (NULL = free); n: lines in the snapshot (0 = none), from
-                                         * line base; nr ranges [rs, rs + rn), ascending, disjoint, not adjacent; lk: the
-                                         * range the last xw_add found or made (a hint, checked against rs / rn / nr) */
-static xw_t xw[NXW];
+#define NXL ((DC_VM_FRAME - DC_ZR_MAXLEN - DC_ZR_META) / 32u)   /* snapshot lines in the scratch frame's tail */
+#include "dc_vmpeek.h"                  /* xw_t want sets, xln line pool (zscratch + DC_ZR_MAXLEN + DC_ZR_META) */
 static uint8_t xg[NXW];                 /* per set: generation, bumped when the set is given to a page (dc_vm_peek memo) */
-static uint8_t (*xln)[XL];              /* zscratch + DC_ZR_MAXLEN + DC_ZR_META; NULL until the store is set up */
-static uint32_t xused[(NXL + 31) / 32];
 static uint32_t xuse;
 static struct { uint32_t res, snap, miss, cap, capfail, lines, lines_hw, wfull, wpages, mmiss, spk, msp, mnw, mns, mnl; } xs;
-static int xl_alloc(unsigned n) {                       /* first fit: n contiguous free lines, -1 = none */
-    if (!xln) return -1;
-    for (unsigned s0 = 0; s0 + n <= NXL; ) {
-        unsigned k = 0;
-        while (k < n && !(xused[(s0 + k) >> 5] & (1u << ((s0 + k) & 31)))) k++;
-        if (k == n) { for (k = 0; k < n; k++) xused[(s0 + k) >> 5] |= 1u << ((s0 + k) & 31); return (int)s0; }
-        s0 += k + 1;
-    }
-    return -1;
-}
 static void xc_free(const region_t *r, uint32_t pg) {   /* page backed again or released: its snapshot goes */
-    if (!r->xwi || !r->xwi[pg]) return;
-    xw_t *w = &xw[r->xwi[pg] - 1];
-    for (unsigned k = 0; k < w->n; k++) xused[(w->base + k) >> 5] &= ~(1u << ((w->base + k) & 31));
-    xs.lines -= w->n; w->n = 0;
+    if (r->xwi && r->xwi[pg]) xs.lines -= xw_unsnap(&xw[r->xwi[pg] - 1]);
 }
 static void xc_unwant(const region_t *r, uint32_t pg) { /* released: the want set goes too (new memory, new readers) */
     if (!r->xwi || !r->xwi[pg]) return;
     xc_free(r, pg);
-    xw[r->xwi[pg] - 1].slot = NULL; r->xwi[pg] = 0; xs.wpages--;
+    xw_drop(&xw[r->xwi[pg] - 1]); xs.wpages--;
 }
 static void xc_capture(const region_t *r, uint32_t pg, uint32_t f) {   /* page leaving residency, frame f (P1) holds it */
     if (!r->xwi || !r->xwi[pg]) return;
     xw_t *w = &xw[r->xwi[pg] - 1];
-    unsigned n = 0;
-    if (w->n) return;
-    for (unsigned k = 0; k < w->nr; k++) n += w->rn[k];
-    if (!n) return;
-    int b = xl_alloc(n);
-    if (b < 0) { xs.capfail++; return; }
-    w->base = (uint16_t)b; w->n = (uint16_t)n;
-    for (unsigned k = 0, q = (unsigned)b; k < w->nr; q += w->rn[k], k++)
-        memcpy(xln[q], (const void *)(uintptr_t)(f + w->rs[k] * XL), w->rn[k] * XL);
-    xs.cap++; xs.lines += n; if (xs.lines > xs.lines_hw) xs.lines_hw = xs.lines;
-}
-static int xc_line(const xw_t *w, unsigned l) {         /* snapshot line of page line l, -1 = not in the snapshot */
-    if (!w->n) return -1;
-    for (unsigned k = 0, rk = 0; k < w->nr; rk += w->rn[k], k++) {
-        if (l < w->rs[k]) return -1;
-        if (l < (unsigned)w->rs[k] + w->rn[k]) return w->base + (int)(rk + l - w->rs[k]);
-    }
-    return -1;
-}
-static void xw_add(xw_t *w, unsigned a, unsigned b) {   /* lines [a, b] into the want set */
-    for (;;) {
-        unsigned k = 0, nr = w->nr, hi = nr;
-        while (k < hi) {                                 /* first range that ends at a - 1 or later (ends ascend) */
-            unsigned m = (k + hi) >> 1;
-            if ((unsigned)w->rs[m] + w->rn[m] < a) k = m + 1; else hi = m;
-        }
-        if (k < nr && w->rs[k] <= b + 1) {               /* overlaps or touches [a, b]: grow it, absorb the ranges it reaches */
-            unsigned s0 = w->rs[k], e = s0 + w->rn[k], j = k + 1;
-            w->lk = (uint8_t)k;
-            if (s0 <= a && e > b) return;                /* (the usual case: read again) */
-            if (a < s0) s0 = a;
-            if (b + 1 > e) e = b + 1;
-            while (j < nr && w->rs[j] <= e) { unsigned e2 = (unsigned)w->rs[j] + w->rn[j]; if (e2 > e) e = e2; j++; }
-            w->rs[k] = (uint16_t)s0; w->rn[k] = (uint16_t)(e - s0);
-            for (unsigned q = j; q < nr; q++) { w->rs[q - (j - k - 1)] = w->rs[q]; w->rn[q - (j - k - 1)] = w->rn[q]; }
-            w->nr = (uint8_t)(nr - (j - k - 1));
-            return;
-        }
-        if (nr < XWR) {                                  /* a new range at k */
-            for (unsigned q = nr; q > k; q--) { w->rs[q] = w->rs[q - 1]; w->rn[q] = w->rn[q - 1]; }
-            w->rs[k] = (uint16_t)a; w->rn[k] = (uint16_t)(b - a + 1); w->nr = (uint8_t)(nr + 1); w->lk = (uint8_t)k;
-            return;
-        }
-        unsigned m = 0, gap = ~0u;                       /* full: the two neighbours with the smallest gap become one */
-        for (unsigned q = 0; q + 1 < nr; q++) { unsigned g = w->rs[q + 1] - ((unsigned)w->rs[q] + w->rn[q]); if (g < gap) { gap = g; m = q; } }
-        w->rn[m] = (uint16_t)(w->rs[m + 1] + w->rn[m + 1] - w->rs[m]);
-        for (unsigned q = m + 1; q + 1 < nr; q++) { w->rs[q] = w->rs[q + 1]; w->rn[q] = w->rn[q + 1]; }
-        w->nr = (uint8_t)(nr - 1);
-    }
+    if (xw_held(w)) return;
+    unsigned fail = 0, got = xw_save(w, (const uint8_t *)(uintptr_t)f, &fail);
+    if (fail) xs.capfail++;
+    if (got) xs.cap++;
+    xs.lines += got; if (xs.lines > xs.lines_hw) xs.lines_hw = xs.lines;
 }
 static void xc_want(region_t *r, uint32_t pg, uint32_t po, uint32_t n) {   /* resident page: lines [po, po + n) are read */
     if (!r->xwi) return;
     unsigned wi = r->xwi[pg];
-    if (!wi) {                                           /* a free set, else the least recently used one without a snapshot */
-        int best = -1;
-        for (unsigned k = 0; k < NXW; k++) {
-            if (!xw[k].slot) { best = (int)k; break; }
-            if (!xw[k].n && (best < 0 || (int32_t)(xw[k].use - xw[best].use) < 0)) best = (int)k;
-        }
-        if (best < 0) { xs.wfull++; return; }
-        xw_t *w = &xw[best];
-        if (w->slot) *w->slot = 0; else xs.wpages++;
-        w->nr = 0; w->n = 0; xg[best]++;
-        w->slot = &r->xwi[pg]; r->xwi[pg] = (uint8_t)(best + 1); wi = (unsigned)best + 1;
+    if (!wi) {
+        uint32_t dropped = 0;
+        int e = xw_new(&r->xwi[pg], &dropped);
+        if (e < 0) { xs.wfull++; return; }
+        xs.wpages += 1u - dropped; xg[e]++; wi = (unsigned)e + 1;
     }
     xw_t *w = &xw[wi - 1];
     w->use = ++xuse;
-    if (w->n) return;                                    /* (never: a resident page has no snapshot) */
+    if (xw_held(w)) return;                              /* (never: a resident page has no snapshot) */
     unsigned a = po / XL, b = (po + n - 1) / XL, k = w->lk;
     if (k < w->nr && w->rs[k] <= a && (unsigned)w->rs[k] + w->rn[k] > b) return;   /* the range of the last add */
-    xw_add(w, a, b);
+    xw_put(w, a, b);
 }
 /* dc_vm_peek fast path. The backend peeks the same leaf bytes of every texture it uploads, every frame: ~14k peeks/s at
  * night (g67), ~3 us each in flycast, most of it xc_want (a call and a linear range scan) and the memcpy call. Here: the
@@ -857,7 +785,7 @@ static int peek_slow(region_t *r, uint32_t off, uint8_t *d, uint32_t n) {
         } else {
             const xw_t *w = r->xwi && r->xwi[pg] ? &xw[r->xwi[pg] - 1] : NULL;
             for (uint32_t q = po; q < po + m && !rc; ) {
-                int sl = w ? xc_line(w, q / XL) : -1;
+                int sl = w ? xw_line(w, q / XL) : -1;
                 uint32_t k = XL - q % XL < po + m - q ? XL - q % XL : po + m - q;
                 if (sl < 0) rc = 1;
                 else memcpy(d + (q - po), &xln[sl][q % XL], k);
@@ -866,7 +794,7 @@ static int peek_slow(region_t *r, uint32_t off, uint8_t *d, uint32_t n) {
             if (!rc) xs.snap++;
             else if (r->spi && r->spi[pg]) xs.msp++;     /* miss causes: SP page (its snapshot went when it became SP), */
             else if (!w) xs.mnw++;                       /* no want set, */
-            else if (!w->n) xs.mns++;                    /* no snapshot (capture found no room, or never captured), */
+            else if (!xw_held(w)) xs.mns++;                    /* no snapshot (capture found no room, or never captured), */
             else xs.mnl++;                               /* lines never read while resident */
         }
         d += m; off += m;
