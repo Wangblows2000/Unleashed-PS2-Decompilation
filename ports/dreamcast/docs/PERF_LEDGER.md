@@ -272,3 +272,18 @@ Picture, Dragon Road at equal state, strips on against off on one disc (sd_rn wo
 at far edges, at 860 also the last column (x = 639); the perf line differs by its own numbers. One of six shots at 1000 fell into another update.
 Stats build: vis_chip_tut, Dragon Road, night PASS; PVR-GUARD, FAULT, HANG, strips ended for no room, PVR memory refusals all 0. Night: 8,387 strip runs ended by state and
 18,942 by rows, 400 by the near plane (the kernels draw those; hw-strip2 had such counts too), Dragon Road 12 near. Not run on a console.
+
+## Texture swaps (hw-upload3 9310fdde6 on hw-c16 cd63c799f; PROF=1 NOSTATS=1, console cost model, frame skip off, busy ms per update)
+| scene | base | hw-upload3 | change (median) | compared |
+|---|---|---|---|---|
+| Dragon Road, run | 85.2 | 84.1 | -2.60 +- 0.32 (game thread -2.92 +- 0.07); mean only -1.13 +- 0.71 | 294 pairs, bit-equal vertices |
+| night 0x3C, run | 76.1 | 71.3 | -4.65 +- 0.19 (game thread -4.54 +- 0.06) | 57 pairs of equal game state, vertices not bit-equal |
+
+Which uploads carry new bytes: next to none. Bench sweep of 14 stages (hw-pool sweep19): 373,428 texture uploads swapped with a copy already in VRAM, 48,264 over themselves, 964
+loaded (0.2 %). The cost was the bookkeeping of the swap: per upload a search and a shift of the upload index, views out of and into two chains
+and an index each, then the draw's look-up. Now a swap is one step in the index per packet; views stay on their upload (docs/PVR.md
+"Upload sets"). Upload functions at night, by self time: 7.0 -> 3.9 ms (gs_pvr_upl_run 2.2 -> 1.3, view_get 0.95 -> 0.57, views / chains / index 2.1 -> 0.8,
+run_diff 0.63 -> 0.46). Rest: gs_pvr_upl_run and the packet comparison read the packet itself (8 cache lines).
+Dragon Road 6.2 -> 3.9 ms. Its mean gains less than its median: in about 35 updates (4740-4781) the new run did more ANON paging (page compression and
+restores, part restores 82 -> 160 over the run) and 13-20 ms more in single updates. One run per side: chance or not is not settled.
+Memory: .bss -5.6 KB. Not run on a console.

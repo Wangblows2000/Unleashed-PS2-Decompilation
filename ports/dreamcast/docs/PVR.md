@@ -154,15 +154,20 @@ pack. Residency, identity, disc and RAM follow from that.
   two transfers: CLUT, image) and calls it again for every use. The VIF1 walker offers each call to `gs_pvr_upl_run`; a packet
   whose uploads are held by a set is taken in one step, without GIF parsing or identification of its transfers.
   - Taken only if: every word of the packet with a meaning equals the set's (addresses, formats, sizes, sources); the
-    asset's stub (magic, check, block offset, span) read now is the one the set was made from; no DT binding; no render
-    target over the blocks. Everything else goes transfer by transfer as before (`run_learn` then makes a set).
+    asset's stub (magic, check, block offset, span), read once per DMA chain (`dc_dma_chain_serial`), is the one the set was
+    made from; no DT binding; no render target over the blocks. Everything else goes transfer by transfer as before (`run_learn` then makes a set).
   - Why the source can not have changed: leaf data is written once by the asset load, before its address reaches the game;
     other data there has another stub or none; pages that move or are compressed keep address and bytes; CLUTs the game
     animates have another source address, or overwrite the stub.
-  - A member another upload covers goes to sleep instead of to the park: it leaves `us[]`, its views become ghosts, slot and VRAM stay.
-    The packet's return wakes it. VRAM pressure and the park's age limit end the set (`rs_free`). The game sends one asset to several
+  - A member another upload covers goes to sleep instead of to the park: it leaves `us[]`; slot, records, CLUT copy, VRAM and views stay
+    as they are. The packet's return wakes it (`rs_wake`): one place in `us[]` for the whole set, two bits per upload, nothing else
+    (hw-upload3 2026-12-23). VRAM pressure and the park's age limit end the set (`rs_free`). The game sends one asset to several
     GS addresses: a set asleep as a whole is moved to the address the packet names (`rs_move`).
-  - Sets are found by the source address of their first transfer (`sh`). Tables: `RS_N` 176 sets, `UPL_MAX` 352 slots, `RC_MAX` 384 records (peaks with larger tables: 138 / 279 / 279 over stg061 -> stg174 -> stg031, 117 / 235 / 235 in night 0x3C; with 96 / 288 / 192 night 0x3C kept ~27 packets a frame on the old path, records on the heap). A full table ends sets (`upl_take`, host test tests/pvr/upl_full.c).
+  - Views have no TBP0 hash: `view_get` finds the live upload at TBP0 (`us_base`: hash of the slot last put at a block; else the search of
+    `us[]`), then the view in that upload's chain (`view_t.blk` = block offset in it). So a sleeping upload's views need no change to be out
+    of reach, and a set moved to another address takes them along. A view baked with a CLUT whose upload is new (another `seq`) is
+    checked again (`view_pick`) and kept, not made a second time.
+  - Sets are found by the source address of their first transfer (`sh`). Tables: `RS_N` 176 sets of 64 bytes (`RS_T` 2 transfers; a longer packet counts as `other form`), `UPL_MAX` 352 slots, `RC_MAX` 384 records (peaks with larger tables: 138 / 279 / 279 over stg061 -> stg174 -> stg031, 117 / 235 / 235 in night 0x3C; with 96 / 288 / 192 night 0x3C kept ~27 packets a frame on the old path, records on the heap). A full table ends sets (`upl_take`, host test tests/pvr/upl_full.c).
   - Line `GS-PVR SET:`; `by transfer` = learned, `other form` = a call that looks like an upload but is not one the set code knows (0 expected).
   - Test build: `#define GS_PVR_RUN_CHECK 1` at the top of gs_pvr.c (not a make switch) runs the old identification beside every packet taken
     (`gs_pvr_runchk.h`) and compares upload, CLUT, texture bytes and the whole upload table: `GS-PVR SETCHK: ... 0 differences`.
