@@ -1881,6 +1881,8 @@ nor dual issue.
   No fog hides the edge: the course is drawn with fog off.
 - No hysteresis. Dragon Road, 693 updates in a row: 10 state changes, all at a camera jump (countdown, respawn) or a model
   coming in once as it is approached (3 in play); none leaves and comes back. By view depth the same rule changes 16 times.
+  Cool Edge: none at all. At 200 + 1 r one Cool Edge model (radius 209) goes out and comes back 2 updates later: that value
+  would need a hysteresis band.
 - Share of the drawn mesh vertices cut (offline, from per-draw dumps):
 
   | stage | 200 + 2 r | 200 + 1 r | 100 + 1 r | per mesh set by depth: 200 + 2 r / 100 + 1 r |
@@ -1905,7 +1907,7 @@ nor dual issue.
   (Per mesh set, on the renderer before hw-direct: -28.1 and -9.6 at 200 + 2 r, -43.5 and -17.9 at 100 + 1 r; not comparable.)
 - Pictures (same update, none against 200 + 2 r): Dragon Road counts 900, 1020, 1260, 1400, 1850 differ in 0.05-1.2 % of the
   pixels, all in one small box at the horizon (parts of the far palace); Windmill Isle 840 in 0.1 % (far windmills), 1020 and
-  1200 in none. Sonic and everything near are the same pixels.
+  1200 in none; Cool Edge 840, 1020, 1200 in none. Sonic and everything near are the same pixels.
 - Holes in Sonic, water over the road and far rocks over the gate walls in the first version's pictures: not the draw distance
   but a mid-frame cut. When a scene outgrew its vertex buffer (396 KiB of input then), a new scene began without the old
   depth, so later geometry covered nearer geometry; the vertex count only moved the place of the cut. With the renderer of
@@ -1914,7 +1916,8 @@ nor dual issue.
   128 KiB entry pool, not the vertex buffer (290-400 of 639 KB used): while the opaque list streams, 2,400-3,100 translucent and
   700-1,000 punch-through entries wait in the pool and fill all 32 chunks (gs_pvr.c pool_short -> batch_flush(1)).
 - th-nncull: 400,000 cases of the rule (distance, radius, lens, another owner class, the chip's own test), 6 more negative
-  controls. Not run on a console.
+  controls. Release disc (hw-b14 fbbb96fe5 merged): vis_chip_tut.pad and a Dragon Road run with 33 pictures PASS, no
+  mid-frame cut in play; no picture-to-picture jump and return at the horizon. Not run on a console.
 
 ### Native NN mesh path: finding and design (2026-12-20, ws-render; not implemented)
 - A mesh cannot go to the TA at draw-call time and stay exact. Every NN draw function only appends to the DMA chain
