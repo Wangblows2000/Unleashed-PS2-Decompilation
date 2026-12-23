@@ -35,11 +35,12 @@ With `X?` or `X!` a missing count proves nothing. Otherwise a letter and a count
 | b | textures right at first, changed later |
 | c | L2 pages (code, overlay or game file data kept in VRAM) damaged there; they are read from the disc again |
 | d | L2 pages only misread, right the second time |
-| e | PVR DMAs that ended at the wrong place, or with a TA error (FIFO overflow, illegal parameter) while they ran |
+| e | PVR DMAs that ended at the wrong place, or errors the TA raised (input FIFO overflow, illegal parameter); the hang report's `dmaP` line tells them apart |
 | f | game memory kept in VRAM: 32-byte lines that arrived damaged and were written again |
 | g | the same memory: came back damaged, no good copy left. The game goes on with bad data: expect broken textures or a crash |
 | h | the same memory: only misread, right the second time |
 | i | the same memory: lines that three rewrites did not repair; the data went elsewhere |
+| j | large scenes of which the graphics chip stored less than was sent: triangles are missing. One scene in 61 is compared (BENCH=1), one in 3 (stats builds), none in a release |
 
 Textures are checked by samples: 8 lines each, once after the upload, then one older texture per drawn frame. **When textures
 look broken, photograph the perf line too**: a = transfer, b = something writes over textures, f / g / i = the game's own
@@ -58,7 +59,7 @@ A load of over 60 s without a frame paints it too. That may not be a hang: wait 
 | `HANG#n b.. ..s ee cur.. pd do di mw ml` | n: repaint count; b: frames shown (same on two photos: stuck); uptime; game scheduler state |
 | `DMAOR.. C2 chcr/tcr C2D AD GD MD` | SH-4 DMAC and DMA start bits (TA ch2, AICA, GD-ROM, maple); 1 = still running |
 | `IST N.. E.. X.. revP/S` | pending Holly interrupts: normal, error, external. E non-zero is a hardware error. Chip revisions: PVR (0x005F8004) and system bus (0x005F689C); also on the serial line at boot. PVR 1 or 2 has TA bug 17 (docs/PVR.md) |
-| `dmaP b q s / dmaA b q s` | port DMA queues (PVR, AICA): busy, queued, stalled. Then, only after such a fault: `STOP` (the PVR queue was stopped on purpose, a transfer lost data; `e`: seen, not stopped) and hex: SAR2 - start / TCR2 / TA error bits (20 FIFO overflow, 10 illegal parameter) / those raised with no TA DMA running. Photograph it |
+| `dmaP b q s / dmaA b q s` | port DMA queues (PVR, AICA): busy, queued, stalled. Then, only after a fault: ` e<transfers ended wrong>:<SAR2 - start>/<TCR2 left> o<TA FIFO overflows> i<illegal parameters>`. Photograph it |
 | `disc ph cmd ms lba x q done` | disc reader: phase, age of the running command, sector and count, queue, completed |
 | `pvr tmo.. pN/L rtt WxH/S or fb, op pt tr K` | timeouts, TA pass / lists finished in it (hex bits 1 OP, 4 TR, 10 PT, 80 never), scene last awaited, TA KiB per list |
 | `perf ...` | last perf line |

@@ -139,14 +139,13 @@ static void model_wait(dc_dma_ticket t) {
     if (e > now) { model_off += e - now; dc_dma_stats.model_us += (uint32_t)(e - now) / 1000u; }
 }
 #endif
-/* A transfer that lost data is not passed over: the queue stops, with its registers kept (dc_dma_diag), whoever waits for it waits, and
- * the hang report comes. Only on a machine that has ended STOP_AFTER of them as the manual says (TCR2 0, no TA error): a console
- * that reads otherwise than documented is counted, not stopped. */
-#define STOP_AFTER 256u
-#define ISTERR (*(volatile uint32_t *)0xA05F6908u)   /* writing a bit clears it */
-#define TA_ERR 0x30u                        /* TA: FIFO overflow, illegal parameter */
-static uint32_t dma_clean;
-static volatile uint8_t dma_stop;
+/* The TA's error events: input FIFO overflow (data lost), illegal parameter (a strip without its end). Counted, nothing else. KOS reads and
+ * clears all of SB_ISTERR at every Holly interrupt and calls the handler of each bit it finds; the events themselves are not enabled, so
+ * they cause no interrupt: a count is an interrupt that found the bit. */
+static void ta_err(uint32_t code, void *data) {
+    (void)data;
+    dc_dma_stats.ta_err[code == ASIC_EVT_PVR_TA_INPUT_ERR]++; dc_perf_vf[DCV_DMA]++;
+}
 static void *volatile freeq[QN];
 static volatile uint32_t free_head, free_tail;
 static int inited;
@@ -162,15 +161,12 @@ static void irq_done(void *data) {                    /* interrupt context */
          * moved it, those before included. */
         static uint8_t moves;
         const uint32_t sar = *(volatile uint32_t *)0xFFA00020u & 0x1FFFFFFFu, tcr = *(volatile uint32_t *)0xFFA00028u;
-        const uint32_t err = r->kind == DC_DMA_TA ? ISTERR & TA_ERR : 0;
-        if (!tcr && !err && dma_clean < STOP_AFTER) dma_clean++;
-        if (!tcr && !err && sar == r->src_pa + r->len) {
+        if (!tcr && sar == r->src_pa + r->len) {
             if (!moves) { moves = 1; dc_dma_stats.end_bad += dc_dma_stats.end_start; dc_perf_vf[DCV_DMA] += dc_dma_stats.end_start; }
-        } else if (!tcr && !err && sar == r->src_pa && !moves) dc_dma_stats.end_start++;
+        } else if (!tcr && sar == r->src_pa && !moves) dc_dma_stats.end_start++;
         else {
             dc_dma_stats.end_bad++; dc_perf_vf[DCV_DMA]++;   /* (no printf in the interrupt: ta_texchk.h prints it) */
-            dc_dma_stats.end_sar = sar - r->src_pa; dc_dma_stats.end_tcr = tcr; dc_dma_stats.end_len = r->len; dc_dma_stats.end_err = err;
-            if ((tcr || err) && dma_clean >= STOP_AFTER) { dma_stop = 1; return; }
+            dc_dma_stats.end_sar = sar - r->src_pa; dc_dma_stats.end_tcr = tcr; dc_dma_stats.end_len = r->len;
         }
     }
     if (r->last) {
@@ -197,7 +193,6 @@ static void engine_start(int e) {
     req_t *r = &E->q[E->head % QN];
     int rc;
     DC_CRUMB(e == DC_DMA_PVR ? CR_PVRDMA : CR_AICADMA, r->src_pa | (uint32_t)r->kind << 29, r->dst ^ r->len << 20);
-    if (e == DC_DMA_PVR && r->kind == DC_DMA_TA) { const uint32_t x = ISTERR & TA_ERR; if (x) { if (x & ~dc_dma_stats.err_out) dc_perf_vf[DCV_DMA]++; dc_dma_stats.err_out |= x; ISTERR = x; } }
     if (e == DC_DMA_PVR)
         rc = pvr_dma_transfer((const void *)(uintptr_t)(0xA0000000u | r->src_pa), r->dst, r->len, pvr_kind[r->kind],
                               false, irq_done, (void *)(uintptr_t)e);
@@ -215,8 +210,9 @@ int dc_dma_diag(char *b, int n) {
         o += snprintf(b + o, (size_t)(n - o), "%sdma%c b%d q%lu s%d", e ? " " : "", e ? 'A' : 'P', E->busy,
                       (unsigned long)(E->tail - E->head), E->stalled);
     }
-    if (o < n && (dma_stop || dc_dma_stats.err_out)) o += snprintf(b + o, (size_t)(n - o), " %s%lx/%lx/%lx/%lx", dma_stop ? "STOP" : "e", (unsigned long)dc_dma_stats.end_sar,
-                      (unsigned long)dc_dma_stats.end_tcr, (unsigned long)dc_dma_stats.end_err, (unsigned long)dc_dma_stats.err_out);
+    const dc_dma_stats_t *const s = &dc_dma_stats;
+    if (o < n && (s->end_bad || s->ta_err[0] || s->ta_err[1])) o += snprintf(b + o, (size_t)(n - o), " e%lu:%lx/%lx o%lu i%lu", (unsigned long)s->end_bad,
+                      (unsigned long)s->end_sar, (unsigned long)s->end_tcr, (unsigned long)s->ta_err[0], (unsigned long)s->ta_err[1]);
     return o;
 }
 
@@ -244,6 +240,7 @@ int dc_dma_init(void) {
     if (inited) return 0;
     g2_dma_init();                              /* idempotent in KOS; pvr_dma_init() is part of pvr_init() */
     memset(eng, 0, sizeof eng);
+    asic_evt_set_handler(ASIC_EVT_PVR_TA_INPUT_OVERFLOW, ta_err, NULL); asic_evt_set_handler(ASIC_EVT_PVR_TA_INPUT_ERR, ta_err, NULL);
     inited = 1;
     DC_HW_NAME(&eng[DC_DMA_PVR], "dmaP"); DC_HW_NAME(&eng[DC_DMA_AICA], "dmaA");
     return 0;

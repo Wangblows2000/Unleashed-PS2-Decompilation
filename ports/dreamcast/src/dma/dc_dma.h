@@ -88,8 +88,8 @@ typedef struct {
     uint32_t sq4_fifo, sq4_fifo_stuck, sq4_hold;   /* bursts that found the FIFO not empty; still not after 1 ms (sent anyway); requests held for another thread's burst */
     uint32_t end_start;                         /* PVR DMAs that ended with SAR2 at the start, while no DMA has ever moved it (Flycast: all) */
     uint32_t sq4, sq4_wait, model_us;           /* dc_dma_sq to that port: calls, waited; all waits for PVR DMAs if they took 5 ns a byte (dc_dma.c model_wait) */
-    uint32_t end_bad, end_sar, end_tcr, end_len;   /* PVR DMAs whose SAR2 / TCR2 did not end at the request's end, or with a TA error; the last one: SAR2 - start, TCR2, bytes */
-    uint32_t end_err, err_out;                  /* the TA's error bits then (SB_ISTERR 0x20 FIFO overflow, 0x10 illegal parameter); those raised while no TA DMA ran */
+    uint32_t end_bad, end_sar, end_tcr, end_len;   /* PVR DMAs whose SAR2 / TCR2 did not end at the request's end; the last one: SAR2 - start, TCR2, bytes */
+    uint32_t ta_err[2];                         /* interrupts that found the TA's input FIFO overflow [0], illegal parameter [1] raised (dc_dma.c ta_err) */
 } dc_dma_stats_t;
 extern dc_dma_stats_t dc_dma_stats;
 

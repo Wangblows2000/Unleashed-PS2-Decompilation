@@ -211,6 +211,7 @@ void ta_yuv_begin(void) {
     yuv_thd = thd_get_current();
     ta_yuv_busy = 1;
     ta_wait_idle();
+    dc_dma_wait(DC_DMA_PVR, dc_dma_last(DC_DMA_PVR));   /* channel 2 too: the converter's registers must not change while it runs (docs/DMA.md) */
 }
 void ta_yuv_end(int complete) {
     ta_yuv_busy = 0; yuv_thd = NULL;
@@ -576,6 +577,8 @@ static void chk_frame(void) {
 #define chk_frame() ((void)0)
 #endif
 
+#include "ta_itp.h"      /* did all of a scene arrive at the TA? (stats and bench builds) */
+
 /* TA ranges >= TA_DMA_MIN bytes go through the shared DMA queue (src/dma: SH-4 DMAC ch2, FIFO with texture uploads);
  * smaller ones by store queues. Queued TA transfers reach the TA in submission order, so consecutive DMA ranges are
  * not waited for; anything written to the TA by the CPU (SQ range, pvr_list_finish) first waits for the last one.
@@ -629,6 +632,7 @@ static void send_range(int l, uint32_t s, uint32_t e, int open) {
         while (s + n < e && ta_chunk[l][(s + n) >> TA_CHUNK_SHIFT] == ++c) n += TA_CHUNK;
         if (n > e - s) n = e - s;
         CHK_ENTRIES(l, ta_pool + (c0 << (TA_CHUNK_SHIFT + 5)) + (off << 5), n);
+        ITP_ENTRIES(ta_pool + (c0 << (TA_CHUNK_SHIFT + 5)) + (off << 5), n);
         send_run(c0, off, n, open);
         s += n;
     }
@@ -729,6 +733,7 @@ int ta_open(pvr_ptr_t rtt, uint32_t rw, uint32_t rh, uint32_t stride, int small)
     open_t0 = DC_STAT_NS(); open_b0 = ta_cur.bytes;
     DC_CRUMB(CR_TA, 0xA, (uint32_t)(uintptr_t)rtt);
     while (wait_ready() < 0) ;              /* previous scene's TA data handed to the renderer: until then its set is not free */
+    itp_open(rw, rh, !small);
     if (!small) ta_set0(rtt != 0, rw, rh);
     ta_pass = 0;
     if (!pvr_state.ta_target) pvr_state.ta_buffers[0].tile_matrix = ta_single;   /* (its last render has read the register) */

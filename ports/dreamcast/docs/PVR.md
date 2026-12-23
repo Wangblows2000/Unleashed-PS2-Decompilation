@@ -717,7 +717,9 @@ The ends of the three lists are still waited for (the end-of-list goes by store 
 do while channel 2 runs". Threads that used to run in those waits (background eviction, sound) now get that time elsewhere.
 Checks: `sh tests/pvr/ta_dma.sh`, a DMA of 10 to 530 MB/s that reads RAM behind the cache: 200 MB/s, 2.49 ms of transfers a scene, 0.77 waited (four spills a scene);
 seven broken copies fail. Stats builds: `PVR-GUARD: pool chunk written while the DMA reads it`, `TA written / registers written beside its DMA`, and in the TEXCHK
-line the waits as if a DMA took 5 ns a byte. On a console: column TA of the bench table. Not run there.
+line the waits as if a DMA took 5 ns a byte. Dragon Road, stats disc, Deck, 138 pictures with 5.3 spills each: 0.25 ms an update waited of about 3 ms of transfers
+(200 MB/s; the emulated update takes far longer than 33 ms, so a fast console waits more), no guard line, PASS. On a console: column TA of the bench table, and
+field X `e` / `j` for lost data (docs/DMA.md). Not run there.
 
 ### Wrong or stale texels on a console only: audit (hw-tex2, 2026-12-23)
 Seen on disc 15a (1b8ca4d2f): textures striped, repeated or missing for about a second, then right. 15a has none of the hw-texfix

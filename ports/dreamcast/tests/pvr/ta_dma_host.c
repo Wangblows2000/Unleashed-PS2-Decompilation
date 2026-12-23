@@ -68,6 +68,7 @@ static void pvr_list_finish(void) { static const uint32_t end[8]; idle("end of l
 #define CHK_ENTRIES(l, p, n) ((void)0)
 #define chk_list_end(l, k) ((void)0)
 static void ta_depths(int l, const ta_seg_t *s, int n, int k) {}
+#define ITP_ENTRIES(p, n) ((void)0)
 static void bus_free(const char *what); static void ta_sync(void);
 static void guard_line(uint32_t n, const char *what, uint32_t a, uint32_t b, uint32_t c) { guards++; }
 #include "ta.inc"
@@ -112,36 +113,69 @@ static void scenes(int n, const char *what) {
     printf("ta_dma: %-34s %u lines, %u DMAs, CPU waited %.2f of %.2f ms a scene\n", what, nwant, qt, waited / 1e6 / n, nwant * ns / 1e6 / n);
 }
 /* ---- irq_done ---- */
-static uint32_t R_SAR, R_TCR, ISTERR;
+static uint32_t R_SAR, R_TCR;
 typedef struct { uint32_t src_pa, dst, len; uint8_t kind, last; uint32_t seq; void (*cb)(void *); void *arg, *to_free; } req_t;
 #define QN 64
 typedef struct { req_t q[QN]; volatile uint32_t head, tail; volatile int busy, stalled; volatile uint32_t done_seq, issued_seq; } engine_t;
 static engine_t eng[2]; static void *volatile freeq[QN]; static volatile uint32_t free_head, free_tail;
-static struct { uint32_t end_bad, end_start, end_sar, end_tcr, end_len, end_err, err_out; } dc_dma_stats;
-enum { DCV_DMA }; static uint32_t dc_perf_vf[1];
+static struct { uint32_t end_bad, end_start, end_sar, end_tcr, end_len; } dc_dma_stats;
+enum { DCV_DMA, DCV_TASHORT }; static uint32_t dc_perf_vf[2];
 #define DC_CRUMB(a, b, c) ((void)0)
 static void engine_start(int e) { eng[e].busy = 1; }
 static int genwait_wake_cnt(void *o, int n, int e) { return 0; } static void thd_schedule(int f) {}
 #include "irq.inc"
-static int end1(int kind, uint32_t tcr, uint32_t err, uint32_t sar) {      /* one request ends so; 1: the queue went on */
+static int end1(int kind, uint32_t tcr, uint32_t sar) {      /* one request ends so; 1: the queue went on */
     engine_t *E = &eng[0]; req_t *r = &E->q[E->tail++ % QN];
     memset(r, 0, sizeof *r); r->src_pa = 0x0C100000; r->len = 4096; r->kind = (uint8_t)kind; r->last = 1; r->seq = ++E->issued_seq; E->busy = 1;
-    R_SAR = r->src_pa + sar; R_TCR = tcr; ISTERR = err;
+    R_SAR = r->src_pa + sar; R_TCR = tcr;
     irq_done((void *)0);
-    const int on = E->done_seq == r->seq && E->head == E->tail;
-    if (!on) { CHECK(E->busy, "stopped, but not busy"); E->head = E->tail; E->done_seq = E->issued_seq; dma_stop = 0; }
-    return on;
+    return E->done_seq == r->seq && E->head == E->tail && !E->busy;
 }
 static void ends(void) {
-    CHECK(end1(DC_DMA_TA, 5, 0, 0) && dc_dma_stats.end_bad == 1, "first transfers: counted, not stopped");
-    for (int i = 0; i < 300; i++) CHECK(end1(i & 1, 0, 0, 0), "Flycast's end");   /* SAR2 never moves */
+    CHECK(end1(DC_DMA_TA, 5, 0) && dc_dma_stats.end_bad == 1, "first transfer short: counted, goes on");
+    for (int i = 0; i < 300; i++) CHECK(end1(i & 1, 0, 0), "Flycast's end");   /* SAR2 never moves */
     CHECK(dc_dma_stats.end_bad == 1, "SAR2 at the start counted as wrong");
-    CHECK(!end1(DC_DMA_TA, 5, 0, 4096 - 160), "TCR2 not 0: goes on");
-    CHECK(!end1(DC_DMA_TA, 0, 0x20, 4096), "TA FIFO overflow: goes on");
-    CHECK(!end1(DC_DMA_TA, 0, 0x10, 4096), "illegal parameter: goes on");
-    CHECK(end1(DC_DMA_VRAM64, 0, 0x20, 4096), "TA error during a texture upload: stopped");
-    CHECK(end1(DC_DMA_TA, 0, 0xC, 4096), "TA buffer limits are not the transfer's fault");
+    CHECK(end1(DC_DMA_TA, 5, 4096 - 160) && dc_dma_stats.end_bad == 2 && dc_dma_stats.end_tcr == 5 && dc_dma_stats.end_sar == 4096 - 160, "short after 300 good ones: counted, goes on");
+    CHECK(end1(DC_DMA_VRAM64, 0, 4096) && dc_dma_stats.end_bad == 302 && dc_perf_vf[DCV_DMA] == 302, "SAR2 moves after all: those at the start count (%u)", dc_dma_stats.end_bad);
 }
+/* ---- ta_itp.h: a scene's strips against the bytes a TA stores for them, some of them lost ---- */
+static struct { size_t vtx_buf_used; } pvr_state;
+#undef ITP_ENTRIES
+#include "ta_itp.h"
+#if defined(DC_BENCH) || !defined(DC_NOSTATS)
+static uint32_t E8[8 * 4000];
+static void fl(uint32_t *d, float f) { memcpy(d, &f, 4); }
+static void itp(void) {
+    uint32_t n = 0, sum = 0, off = 0;
+#define L (E8 + 8 * n)
+    memset(E8, 0, sizeof E8);
+    L[0] = 1u << 29; L[4] = 5; L[5] = 5; L[6] = 6; L[7] = 6; n++;                                    /* clip: 160..223 */
+    static const struct { uint32_t h; int nv, vs, out, max; } T[] = {                               /* header word, vertices, bytes each, off the target / clipped */
+        { 0x808C0008, 3, 24, 0, 6 }, { 0x808C0009, 8, 20, 0, 6 }, { 0x808C000C, 9, 28, 0, 6 }, { 0x808C0000, 30, 16, 0, 6 }, { 0x80800008, 5, 24, 0, 1 },
+        { 0x808C0008, 9, 24, 1, 6 }, { 0x808E0008, 4, 24, 0, 6 }, { 0x808E0008, 4, 24, 2, 6 } };
+    for (int r = 0; r < 20; r++) for (unsigned t = 0; t < sizeof T / sizeof *T; t++) {
+        L[0] = T[t].h; n++;
+        const float x0 = T[t].out == 1 ? 700 : T[t].out == 2 ? 300 : 180, y0 = 180;
+        for (int v = 0; v < T[t].nv; v++) { L[0] = 0xE0000000u | (v == T[t].nv - 1 ? 1u << 28 : 0); fl(L + 1, x0 + (float)v); fl(L + 2, y0 + (v & 1 ? 9 : 0)); fl(L + 3, 1); n++; }
+        uint32_t b = 0; int tri = T[t].nv - 2;
+        for (; tri > 0; tri -= T[t].max) b += 12 + (uint32_t)(((tri < T[t].max ? tri : T[t].max) + 2) * T[t].vs);
+        if (T[t].out) off += b; else sum += b;
+    }
+    const uint32_t C[][3] = { { sum, 0, 1 }, { sum + off, 0, 1 }, { sum - 24, 1, 1 }, { 0, 0, 0 }, { 0xFFC00000u, 0, 0 } };   /* stored; short?; a reading? */
+    for (unsigned c = 0; c < 5; c++) {
+        ip.seen = 0; itp_open(0, 0, 1); CHECK(ip.on && !pvr_state.vtx_buf_used, "scene not taken");
+        for (uint32_t i = 0; i < n; i += 100) ITP_ENTRIES(E8 + 8 * i, n - i < 100 ? n - i : 100);         /* in parts, as they are sent */
+        CHECK(ip.min == sum && ip.maybe == off, "stored bytes: %u and %u, not %u and %u", ip.min, ip.maybe, sum, off);
+        const uint32_t b0 = ip.bad, s0 = ip.scenes; dc_perf_vf[DCV_TASHORT] = 0;
+        pvr_state.vtx_buf_used = C[c][0]; itp_open(0, 0, 0);
+        CHECK(ip.bad - b0 == C[c][1] && dc_perf_vf[DCV_TASHORT] == C[c][1] && ip.scenes - s0 == C[c][2] && !ip.on, "position %u: short %u, compared %u", C[c][0], ip.bad - b0, ip.scenes - s0);
+        CHECK(!C[c][1] || ip.bad_by == 24, "short by %u", ip.bad_by);
+    }
+    ip.seen = 1; itp_open(0, 0, 1); CHECK(!ip.on, "every scene is read");
+}
+#else
+static void itp(void) {}
+#endif
 int main(void) {
     srand(3);
     ns = 160; scenes(12, "200 MB/s"); ns = 320; scenes(12, "100 MB/s"); ns = 60; scenes(12, "530 MB/s");
@@ -158,7 +192,7 @@ int main(void) {
         until(qt);
     }
 #endif
-    ends();
+    ends(); itp();
     printf("ta_dma: %s\n", bad ? "FAIL" : "PASS");
     return !!bad;
 }

@@ -57,7 +57,9 @@ static void tk_look(unsigned s) {
 }
 static void tk_frame(void) {
     static uint32_t eb;
-    if (dc_dma_stats.end_bad != eb) { eb = dc_dma_stats.end_bad; guard_line(eb, "DMA ended wrong (SAR2 - start, TCR2, TA error)", dc_dma_stats.end_sar, dc_dma_stats.end_tcr, dc_dma_stats.end_err); }
+    if (dc_dma_stats.end_bad != eb) { eb = dc_dma_stats.end_bad; guard_line(eb, "DMA ended wrong (SAR2 - start, TCR2, bytes)", dc_dma_stats.end_sar, dc_dma_stats.end_tcr, dc_dma_stats.end_len); }
+    { static uint32_t te; const uint32_t x = dc_dma_stats.ta_err[0] + dc_dma_stats.ta_err[1]; if (x != te) { te = x; guard_line(x, "TA error (FIFO overflows, illegal parameters)", dc_dma_stats.ta_err[0], dc_dma_stats.ta_err[1], 0); } }
+    { static uint32_t js; if (ip.bad != js) { js = ip.bad; guard_line(js, "TA stored less than was sent (bytes short, at least)", ip.bad_by, 0, 0); } }
     if (dc_dma_busy(DC_DMA_PVR)) return;
     for (unsigned s = 0; tk_new && s < TK_N; s++) if (tk_e[s].fresh) tk_look(s);
     for (unsigned k = 0; k < TK_N; k++) { const unsigned s = tk_rr++ % TK_N; if (tk_e[s].blk) { tk_look(s); break; } }
@@ -65,13 +67,15 @@ static void tk_frame(void) {
 void dc_texchk_report(void) {
     printf("TEXCHK: uploads %lu looks %lu | bad after upload %lu, changed later %lu | L2 damaged %lu, misread %lu | DMA end wrong %lu (%lu at the start, SAR2 never moved) | "
            "game memory: lines rewritten %lu, not repaired %lu, came back damaged %lu, misread %lu | self-test %s | "
-           "SQ to the TA / texture port %lu: waited for a DMA %lu, all DMA waits at 200 MB/s %lu ms, FIFO not empty %lu (stuck %lu); DMA held for a burst %lu\n",
+           "SQ to the TA / texture port %lu: waited for a DMA %lu, all DMA waits at 200 MB/s %lu ms, FIFO not empty %lu (stuck %lu); DMA held for a burst %lu | "
+           "scenes compared with the TA's position %lu, short %lu, no reading %lu, most bytes left out %lu\n",
            (unsigned long)tk_cnt, (unsigned long)tk_looks, (unsigned long)tk_bad_up, (unsigned long)tk_bad_late,
            (unsigned long)dc_perf_vf[DCV_L2], (unsigned long)dc_perf_vf[DCV_L2RD], (unsigned long)dc_perf_vf[DCV_DMA], (unsigned long)dc_dma_stats.end_start,
            (unsigned long)dc_perf_vf[DCV_ANON], (unsigned long)dc_perf_vf[DCV_ANSTUCK], (unsigned long)dc_perf_vf[DCV_ANBAD], (unsigned long)dc_perf_vf[DCV_ANRD],
            dc_perf_vtest == 1 ? "ok" : dc_perf_vtest ? "FAILED" : "not run",
            (unsigned long)dc_dma_stats.sq4, (unsigned long)dc_dma_stats.sq4_wait, (unsigned long)dc_dma_stats.model_us / 1000u,
-           (unsigned long)dc_dma_stats.sq4_fifo, (unsigned long)dc_dma_stats.sq4_fifo_stuck, (unsigned long)dc_dma_stats.sq4_hold);
+           (unsigned long)dc_dma_stats.sq4_fifo, (unsigned long)dc_dma_stats.sq4_fifo_stuck, (unsigned long)dc_dma_stats.sq4_hold,
+           (unsigned long)ip.scenes, (unsigned long)ip.bad, (unsigned long)ip.noread, (unsigned long)ip.max_maybe);
 }
 #else
 #define tk_frame() ((void)0)
