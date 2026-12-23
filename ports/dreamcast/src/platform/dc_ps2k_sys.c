@@ -57,6 +57,19 @@ static int tlb_probe(uint32_t hi) {   /* match on VPN2 (hi bits 31..13) */
 
 /* ---- SIF / IOP: none on DC ---- */
 static uint32_t sif_trid = 1;
+/* sceSifSetDma's body (syscall 0x77; also the native DTX exchange, dc_cridtr.c): transfer id, 0 = failure. The sound IOP
+ * side (DTR PCM rings, DTX packets) is native and synchronous: dc_rna.c */
+uint32_t dc_ps2k_sif_setdma(const uint32_t *d, uint32_t n) {
+    extern int dc_rna_setdma(const uint32_t *, uint32_t);
+    static unsigned nlog;
+    if (n == 0) return 0;
+    if (!dc_rna_setdma(d, n) && nlog++ < 8)
+        printf("ps2k: sceSifSetDma(%u desc) src %08lx dest %08lx size %#lx: no IOP consumer, NOT delivered\n", (unsigned)n,
+               (unsigned long)d[0], (unsigned long)d[1], (unsigned long)d[2]);
+    uint32_t id = sif_trid++;
+    if (!sif_trid) sif_trid = 1;
+    return id;
+}
 
 /* Minimal EE-style kernel printf: up to 4 integer/pointer args (a1..a3, t0). Floats are not supported. */
 static void kprint(uint32_t fmt, const uint32_t *args) {
@@ -256,17 +269,7 @@ static uint32_t sys_call(int n, int32_t num, uint32_t a0, uint32_t a1, uint32_t 
                     * pending since SetDma delivers nothing) */
         return (uint32_t)-1;
     case 0x77:     /* sceSifSetDma(dmat, count) / isceSifSetDma: returns transfer id (0 = failure) */
-        if (a1 == 0) return 0;
-        {   /* sound IOP side (DTR PCM rings, DTX packets) is native and synchronous: dc_rna.c */
-            extern int dc_rna_setdma(const uint32_t *, uint32_t);
-            static unsigned nlog;
-            if (!dc_rna_setdma((const uint32_t *)P(a0), a1) && nlog++ < 8) {
-                const uint32_t *d = (const uint32_t *)P(a0);
-                printf("ps2k: sceSifSetDma(%u desc) src %08lx dest %08lx size %#lx: no IOP consumer, NOT delivered\n", (unsigned)a1,
-                       (unsigned long)d[0], (unsigned long)d[1], (unsigned long)d[2]);
-            }
-        }
-        { uint32_t id = sif_trid++; if (!sif_trid) sif_trid = 1; return id; }
+        return dc_ps2k_sif_setdma((const uint32_t *)P(a0), a1);
     case 0x78:     /* sceSifSetDChain / isceSifSetDChain */
         return 0;
     case 0x79: case 0x7A: {   /* sceSifSetReg(reg, val) / sceSifGetReg(reg) */

@@ -12,8 +12,9 @@ mkdir -p build; T=$(mktemp -d build/test_cridtr.XXXXXX); [ -n "$KEEP" ] || trap 
 $PY - $T <<'EOF'
 import re, subprocess, sys
 T = sys.argv[1]; seen = set()
-todo = ['006BF8B8', '006C4380', '006C3450', '006C5078']
-stub = {'006C48F8', '006C4910', '006C2DC8', '006C3BA8'}   # recording stubs in the harness
+todo = ['006BF8B8', '006C4380', '006C3450', '006C5078', '006B8F98']
+stub = {'006C48F8', '006C4910', '006C2DC8', '006C3BA8',
+        '00658620', '00658630', '00658C98', '00658B58', '006624A0', '006624F0', '0067EB10'}   # recording stubs in the harness
 dsrc = {}
 while todo:
     a = todo.pop()
@@ -24,7 +25,7 @@ while todo:
     todo += re.findall(r'\b(?:jal|j)\s+func_([0-9A-F]{8})\b', src)
 EOF
 # build/game/argmask_eff.txt rows of the closure (the 'k' column: callee keeps v0, as in the game build)
-printf 'func_006BF8B8 6 0 0 -\nfunc_006C1518 8 8 1 -\nfunc_006C1530 8 8 1 -\nfunc_006C2DC8 8 8 0 -\nfunc_006C3450 8 8 1 -\nfunc_006C34B0 8 8 0 -\nfunc_006C3BA8 4 0 0 -\nfunc_006C4380 8 8 0 -\nfunc_006C5078 8 8 0 -\n' > $T/masks.txt
+printf 'func_006BF8B8 6 0 0 -\nfunc_006C1518 8 8 1 -\nfunc_006C1530 8 8 1 -\nfunc_006C2DC8 8 8 0 -\nfunc_006C3450 8 8 1 -\nfunc_006C34B0 8 8 0 -\nfunc_006C3BA8 4 0 0 -\nfunc_006C4380 8 8 0 -\nfunc_006C5078 8 8 0 -\nfunc_006B8F98 8 8 0 -\nfunc_0065B188 5 0 0 -\nfunc_0065B0C0 5 0 0 -\nfunc_00658620 5 0 0 -\nfunc_00658630 5 0 0 -\nfunc_00658C98 2 0 0 -\nfunc_00658B58 2 0 0 -\nfunc_006624A0 1 0 0 -\nfunc_006624F0 0 0 0 -\nfunc_0067EB10 3 0 0 -\n' > $T/masks.txt
 for f in $T/a_*.cpp; do
   o=$T/m_${f##*/a_}
   MIPS2C_TRACE=0 MIPS2C_MASKS=$T/masks.txt MIPS2C_HOTIND=src/game/hot_indirect.txt python3 tools/mips2c.py $f $o
@@ -59,3 +60,15 @@ neg "6C5078 busy flag" 's/            CD_W(s1) = 1;/            CD_W(s1) = 2;/'
 neg "6C5078 upper halves" 's/h1 = CD_HI(a1)/h1 = 0/'
 neg "6C5078 counter" 's/CD_W(c) = CD_W(c) + 1;/CD_W(c) = CD_W(c) + 2;/'
 neg "6C5078 next entry" 's/        v0 = CD_W(s0);/        v0 = CD_W(s0 - 12);/'
+neg "6C4380 inline GetChunk: native unlock test" 's/ && CD_W(0x008BC8C8u) == CD_A(&dc_cri_adxps2_unlock)$//'
+neg "6C4380 inline GetChunk: SJ nest test" 's/(int32_t)CD_W(0x007A2320u) > 0/1/'
+neg "6C4380 inline GetChunk: ADX nest test" 's/(int32_t)CD_W(0x00784D20u) > 0/1/'
+neg "6C4380 inline GetChunk: closed SJ" 's/ && ra0 && CD_S8(ra0 + 4)) {/ \&\& ra0) {/'
+neg "6C4380 inline GetChunk: free list" 's/CD_W(node) = CD_W(ra0 + 0x14);/;/'
+neg "6C4380 inline GetChunk: empty chunk unlinked" 's/if (!len) break;/if (!len) { CD_W(head) = node; break; }/'
+neg "6B8F98 signed sequence test" 's/if ((int32_t)CD_W(h + 8) >= (int32_t)CD_W(CD_W/if (CD_W(h + 8) >= CD_W(CD_W/'
+neg "6B8F98 trailer re-read after the callback" 's/CD_W(h + 8) = seq;$/CD_W(h + 8) = CD_W(h + 8) + 1;/'
+neg "6B8F98 library descriptor" 's/fr\[7\] = 0x44; n = 2;/fr[7] = 0x44;/'
+neg "6B8F98 retry until an id" 's/} while (!id);/} while (0);/'
+neg "6B8F98 enable byte" 's/& 0x00FFFF00u) != 0x00010000u/\& 0x0000FF00u) != 0/'
+neg "6B8F98 address mask" 's/CD_W(h + 0xC) & 0x0FFFFFFFu/CD_W(h + 0xC)/'
