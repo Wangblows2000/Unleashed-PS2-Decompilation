@@ -10,6 +10,7 @@
  *  4. The same with strips beside the target first (sent unread: they say nothing about what follows), then 500 to 2000
  *     large ones; with the TA's pointer register (console) and with the estimate alone (Flycast).
  *  5. The room kept for the lists that wait (strm_rest) and the frames after a cut one (strm_cut): no cut.
+ *  A scene may have several passes (pass_next): each is compared by itself, bytes and overflow words are counted over all.
  * In 2 to 4 also: every header has its list's type (late_tr), the depths of a list that waits are read before the last
  * translucent part goes, and each vertex has the depth step of its place in the order drawn (strm_order). */
 #include <stdio.h>
@@ -26,12 +27,12 @@ uint32_t ta_strm_open, ta_strm_est, ta_strm_ref;
 /* ---- the parts of gs_pvr.c around the streaming code */
 #define SCN_MAX 4
 #define SEG_MAX 96
-typedef struct { int tgt, dst, order, sent, drop, to_fb; } scn_t;
+typedef struct { int tgt, dst, order, sent, drop, to_fb, tr_seen, pt_seen; } scn_t;
 typedef struct { int open, pw, ph; } tgt_t;
 static scn_t scn[SCN_MAX]; static tgt_t tg[1]; static int nscn;
 static ta_seg_t segs[SEG_MAX]; static int seg_scn[SEG_MAX], nseg, cur_seg = -1;
 static uint32_t lserial[TA_NLISTS];
-static struct { uint32_t strm_scenes, spills, scenes, frame_scenes, rtt_scenes, strm_kib, flush_opb; uint64_t pack_ns, opb_ns; uint32_t pack_n, late, raise, flush_vb; } S;
+static struct { uint32_t strm_scenes, spills, scenes, frame_scenes, rtt_scenes, strm_kib, flush_opb; uint64_t pack_ns, opb_ns; uint32_t pack_n, late, raise, passes, flush_vb; } S;
 static struct { int tgt, list, force_a, late_l; uint32_t hdr[8], serial, late; } cur;
 static uint32_t serial_ctr, gs_pvr_vu_fgen;
 static uint64_t t_ns; static uint32_t strm_less;
@@ -53,11 +54,13 @@ static int scene_cmp_order(const void *a, const void *b) { return scn[*(const in
 void ta_scene(pvr_ptr_t t, uint32_t w, uint32_t h, uint32_t p, const ta_seg_t *g, int n) { (void)t; (void)w; (void)h; (void)p; (void)g; (void)n; abort(); }
 uint32_t ta_opb_sent(void);
 static void batch_flush(int why);
+static int seg_ensure(int ti, int clear);
+static void emit_none(void); static int none_last;
 #include "strm.inc"
 #define DIE(...) do { printf("FAIL " __VA_ARGS__); putchar('\n'); exit(1); } while (0)
 
 /* order-dependent hash of (header, vertex tags, covered pixels) of every drawn triangle; stored bytes, object pointers */
-typedef struct { uint64_t h; uint32_t sto, ptr, hd, vs; uint16_t tile[TA_TILES], box[16][21]; } img_t;   /* box: tile as differences, modulo 65536 */
+typedef struct { uint64_t h; uint32_t sto, ptr, hd, vs, cu; uint16_t tile[TA_TILES], box[16][21]; } img_t;   /* box: tile as differences, modulo 65536 */
 static int raster = 1, shorts;   /* shorts: strips of one or two vertices (draw nothing) among the others */
 static void mix(img_t *g, uint32_t v) { g->h = (g->h ^ v) * 1099511628211ull; }
 static void img(img_t *g, const uint32_t *e, uint32_t cnt) {
@@ -65,7 +68,7 @@ static void img(img_t *g, const uint32_t *e, uint32_t cnt) {
     for (uint32_t i = 0; i < cnt; i++, e += 8) {
         if (e[0] >> 29 != 7) {
             if (n) DIE("header in strip");
-            if (e[0] >> 29 == 4) { g->hd = e[4]; g->vs = 16 + (e[0] >> 3 & 1 ? (e[0] & 1 ? 4 : 8) : 0) + (e[0] & 4); }
+            if (e[0] >> 29 == 4) { g->hd = e[4]; g->cu = e[1] >> 27 & 3; g->vs = 16 + (e[0] >> 3 & 1 ? (e[0] & 1 ? 4 : 8) : 0) + (e[0] & 4); }
             else mix(g, e[4]);
             continue;
         }
@@ -84,7 +87,8 @@ static void img(img_t *g, const uint32_t *e, uint32_t cnt) {
         }
         for (int t = 2; t < n && raster; t++) {
             const double ax = v[t-2][0], ay = v[t-2][1], bx = v[t-1][0], by = v[t-1][1], cx = v[t][0], cy = v[t][1];
-            if ((bx - ax) * (cy - ay) - (cx - ax) * (by - ay) == 0) continue;
+            const double det = (bx - ax) * (cy - ay) - (cx - ax) * (by - ay);
+            if (det == 0 || (g->cu > 1 && (det > 0) == (t & 1 ? g->cu == 2 : g->cu == 3))) continue;   /* culled by the PVR (t - 2 odd: mirrored) */
             int any = 0;
             double lo[2] = { ax, ay }, hi[2] = { ax, ay };                       /* only pixels in the triangle's box can pass */
             for (int k = t - 1; k <= t; k++) for (int c = 0; c < 2; c++) { if (v[k][c] < lo[c]) lo[c] = v[k][c]; if (v[k][c] > hi[c]) hi[c] = v[k][c]; }
@@ -110,7 +114,7 @@ static uint32_t gen(uint32_t *e, int hdr, int first) {
     if (hdr) {
         uint32_t *p; static const uint8_t cmp[4] = { 6, 6, 7, PVR_DEPTHCMP_GREATER };
         if (!first && rand() % 8 == 0) { p = NEW(); p[0] = 0x20000000; p[4] = (uint32_t)rand(); p[7] = p[4] | 1; }
-        p = NEW(); p[0] = 0x808C0000u | (cur.hdr[0] & 7u << 24) | (rand() & 0xD); p[4] = (uint32_t)rand(); p[1] = (uint32_t)cmp[p[4] >> 8 & 3] << 29;
+        p = NEW(); p[0] = 0x808C0000u | (cur.hdr[0] & 7u << 24) | (rand() & 0xD); p[4] = (uint32_t)rand(); p[1] = (uint32_t)cmp[p[4] >> 8 & 3] << 29 | (p[4] >> 10 & 3) << 27;
     }
     const int n = shorts && rand() % 16 == 0 ? 1 + rand() % 2 : 3 + rand() % (rand() % 3 ? 3 : 18);
     const float cx = rand() % (W * 16 + 320) / 16.f - 10, cy = rand() % (H * 16 + 320) / 16.f - 10, r = (rand() % 4 == 0 ? 20.f : rand() % 2 ? 0.6f : 2.f) * big;
@@ -130,29 +134,31 @@ static int o_late, o_n; static uint32_t n_step;                 /* the order as 
 #define LOG 131072
 #define BIG(n) ((int)((n) * (uint64_t)VB_ROOM / (624u << 10)))    /* strip counts chosen for a buffer of 640 KiB */
 #define BIGP(n) ((int)((n) * (uint64_t)TA_OPB_CAP / 24000u))     /* and for 24,000 overflow words */
+uint32_t ta_pass; int ta_keepz; static int refuse, refused, n_ref;   /* every 3rd pass refused by the TA's position; the scene must be closed */
 static uint32_t rec[TA_NLISTS][8 * LOG], got[TA_NLISTS][8 * LOG], nrec[TA_NLISTS], ngot[TA_NLISTS];
 static int ended[TA_NLISTS], ta_isopen;
-static uint32_t n_shut, n_mid, n_scene, n_next, n_cut, n_opb, n_in, n_out, vmax, wmax; static uint64_t est, ptrs;
+static uint32_t n_shut, n_pass, n_mid, n_scene, n_next, n_cut, n_opb, n_in, n_out, vmax, wmax; static uint64_t est, ptrs;
 int ta_open(pvr_ptr_t t, uint32_t w, uint32_t h, uint32_t p, int small) { (void)t; (void)p; (void)small; if (ta_isopen || w != W || h != H) DIE("ta_open"); ta_isopen = 1; return 1; }
 uint32_t ta_send_list(int l, const ta_seg_t *g, int ns, int keep) {
     uint32_t n = 0;
     if (!ta_isopen || ended[l]) DIE("list %d sent after its end", l);
     for (int c = 0; c < TA_NLISTS; c++) if (c != l && ngot[c] && !ended[c]) DIE("list %d sent while %d is open", l, c);
-    if (strm < 0 && l == TA_TR) for (int c = 0; c < TA_TR; c++) if (!ended[c] && !dread[c]) DIE("depths of list %d not read before the last translucent part", c);
+    if ((strm < 0 || strm_ends) && l == TA_TR) for (int c = 0; c < TA_TR; c++) if (!ended[c] && !dread[c]) DIE("depths of list %d not read before the last translucent part", c);
     for (int j = 0; j < ns; j++) for (uint32_t i = g[j].s[l]; i < g[j].e[l]; i++, n++) {
         const uint32_t *const e = ta_entry(l, i); const float *const f = (const float *)(const void *)e;
         if (e[0] >> 29 == 4 && (e[0] >> 24 & 7) != ltype[l]) DIE("list %d: header of type %u", l, e[0] >> 24 & 7);
         if (e[0] >> 29 == 7 && f[3] != 1.0f + step[e[6] % SER] / 32768.0f) DIE("list %d: depth %.8f, %u steps wanted", l, f[3], step[e[6] % SER]);
         memcpy(got[l] + 8 * ngot[l]++, e, 32);
     }
-    if (!keep) { ended[l] = 1; if (strm >= 0) n_next++; }
+    if (!keep) { ended[l] = 1; if (strm >= 0 && !strm_ends) n_next++; if (ta_keepz != (strm >= 0 && ta_pass + 1 < TA_PASS_MAX)) DIE("list %d ends in pass %u, a further one possible: %d, ta_keepz %d", l, ta_pass, strm >= 0, ta_keepz); }
+    else if (ta_keepz) DIE("ta_keepz with an open list");
     return 32 * n;
 }
-static uint32_t reg_words; static int reg_at[TA_NLISTS];
+static uint32_t reg_words, reg_past; static int reg_at[TA_NLISTS], hold;   /* reg_past: words of the passes that have ended */
 uint32_t ta_opb_sent(void) {                                    /* the register: overflow words of what was sent */
     static img_t g[TA_NLISTS];
     if (!reg_on) return 0;
-    reg_words = 0;
+    reg_words = reg_past;
     for (int l = 0; l < TA_NLISTS; l++) {
         if (!reg_at[l]) g[l] = (img_t){ .vs = 28 };
         img(&g[l], got[l] + 8 * reg_at[l], ngot[l] - (uint32_t)reg_at[l]); reg_at[l] = (int)ngot[l];
@@ -160,9 +166,9 @@ uint32_t ta_opb_sent(void) {                                    /* the register:
     }
     return reg_words;
 }
-void ta_close(void) {
-    uint32_t sto = 0, words = 0, sent = 0; static img_t a, b;
-    ta_isopen = 0; n_scene++;
+static uint32_t sto, words, sent;                               /* of the scene, all passes */
+static void pass_end(void) {                                    /* what was recorded for this pass, no more and no less, and its lists have ended */
+    static img_t a, b;
     for (int l = 0; l < TA_NLISTS; l++) {
         if (!ended[l]) DIE("list %d not ended", l);
         a = b = (img_t){ .h = 1469598103934665603ull, .vs = 28 };
@@ -172,13 +178,27 @@ void ta_close(void) {
         for (uint32_t t = 0; t < TA_TILES; t++) words += opb_tile_words(4u * b.tile[t], l == TA_PT ? TA_OPB_PT : TA_OPB_OP);
         sto += b.sto; sent += ngot[l]; ptrs += b.ptr; n_in += nrec[l]; n_out += ngot[l];
     }
+    if (words > TA_OPB_CAPP(ta_pass)) DIE("scene %u, pass %u: %u overflow words of %u", n_scene, ta_pass, words, TA_OPB_CAPP(ta_pass));
+    memset(nrec, 0, sizeof nrec); memset(ngot, 0, sizeof ngot); memset(ended, 0, sizeof ended); memset(dread, 0, sizeof dread); o_late = 0; memset(reg_at, 0, sizeof reg_at);
+}
+void ta_strm_begin(void) { if (!ta_isopen) DIE("ta_strm_begin"); hold = 1; }
+void ta_strm_last(void) { if (!hold || (ended[0] && ended[1] && ended[2]) != refused) DIE("the render could start before the last pass ends"); hold = 0; }
+int ta_pass_begin(void) {
+    if (!hold || ta_pass + 1 >= TA_PASS_MAX) DIE("pass %u", ta_pass + 1);
+    if (refuse && refuse++ % 3 == 0) { if (!(ended[0] && ended[1] && ended[2])) DIE("refused before its lists have ended"); refused = 1; n_ref++; return 0; }
+    pass_end(); reg_past = words; ta_pass++; n_pass++;
+    if (words > TA_OPB_CAPP(ta_pass)) DIE("scene %u: overflow words reach the bins of pass %u", n_scene, ta_pass);
+    return 1;
+}
+void ta_close(void) {
+    if (hold) DIE("closed while more passes may come");
+    ta_isopen = refused = 0; n_scene++; pass_end();
     if (sto > strm_vram || strm_vram > sent * 40) DIE("scene %u counted %u, stored %u, sent %u", n_scene, strm_vram, sto, sent);
     if (strm_vram > VB_ROOM) DIE("scene %u counts %u of %u", n_scene, strm_vram, VB_ROOM);
-    if (words > TA_OPB_CAP) DIE("scene %u needs %u overflow words of %u", n_scene, words, TA_OPB_CAP);
     if (strm_vram > vmax) vmax = strm_vram;
     if (words > wmax) wmax = words;
     est += ta_strm_est;
-    memset(nrec, 0, sizeof nrec); memset(ngot, 0, sizeof ngot); memset(ended, 0, sizeof ended); memset(dread, 0, sizeof dread); o_late = o_n = 0; memset(reg_at, 0, sizeof reg_at);
+    o_n = 0; sto = words = sent = reg_past = ta_pass = 0;
 }
 static void scene_end(void) {                                   /* scene_seal of the open scene, batch_submit, batch_reset */
     seg_close();
@@ -188,22 +208,38 @@ static void scene_end(void) {                                   /* scene_seal of
 }
 static void batch_flush(int why) { (void)why; n_cut++; n_opb += opb_short; scene_end(); late_end(); }
 static uint32_t vsz[TA_NLISTS] = { 28, 28, 28 };
+static int seg_ensure(int ti, int clear) {
+    (void)clear;
+    if (cur_seg >= 0) return 1;
+    if (nseg >= SEG_MAX) batch_flush(0);
+    if (tg[ti].open < 0) { memset(&scn[0], 0, sizeof scn[0]); nscn = 1; tg[ti].open = 0; }
+    cur_seg = nseg++; seg_scn[cur_seg] = 0;
+    for (int c = 0; c < TA_NLISTS; c++) { segs[cur_seg].s[c] = segs[cur_seg].e[c] = ta_cnt[c]; segs[cur_seg].ls[c] = segs[cur_seg].le[c] = ta_less[c]; lserial[c] = 0; }
+    return 1;
+}
+static void emit_none(void) {                                   /* the first strip of a further pass */
+    if (seg_scn[cur_seg] != strm || nseg != 1 || ta_used - ta_nfree) DIE("a pass begins with entries in the pool");
+    for (int i = 0; i < 5; i++) {
+        uint32_t d[8] = { i ? i == 4 ? 0xF0000000u : 0xE0000000u : 0x808C0000u }; const float v[3] = { i == 2 || i == 4 ? 640 : 0, i > 2 ? 480 : 0, 1 };
+        if (i) { memcpy(d + 1, v, 12); d[6] = serial; step[serial++ % SER] = (uint8_t)o_n; }
+        ta_put32(TA_OP, d); memcpy(rec[TA_OP] + 8 * nrec[TA_OP]++, d, 32);
+    }
+    lserial[TA_OP] = 0;
+}
 static void put(int l) {                                        /* list_ready and a strip */
     static uint32_t e[8 * 32];
     const int l0 = l;
     cur.late = 0; cur.list = l; cur.hdr[0] = ltype[l] << 24; cur.force_a = l == TA_PT && rand() % 8 == 0;
     if (!calm && strm >= 0 && l != strm_l && rand() % 4000 == 0) { seg_close(); n_mid += ta_cnt[strm_l] && strm_next(); }   /* ended with entries in the pool */
     if (strm_done) late_tr();
-    if (!ta_avail(cur.list, 32) && nscn) pool_short(32, 0);
-    l = cur.list;
-    if ((strm_done >> l & 1) && tg[0].open == strm) { n_shut++; batch_flush(1); l = cur.list; if (l != l0 || cur.late) DIE("list %d after a cut: %d", l0, l); }
-    if (l != l0 && (l != TA_TR || (l0 == TA_PT && !cur.force_a))) DIE("list %d goes on in list %d", l0, l);
-    if (cur_seg < 0) {
-        if (nseg >= SEG_MAX) batch_flush(0);
-        if (tg[0].open < 0) { memset(&scn[0], 0, sizeof scn[0]); nscn = 1; tg[0].open = 0; }
-        cur_seg = nseg++; seg_scn[cur_seg] = 0;
-        for (int c = 0; c < TA_NLISTS; c++) { segs[cur_seg].s[c] = segs[cur_seg].e[c] = ta_cnt[c]; segs[cur_seg].ls[c] = segs[cur_seg].le[c] = ta_less[c]; lserial[c] = 0; }
+    if (!ta_avail(cur.list, 32) && nscn) {
+        const uint32_t p0 = S.passes; pool_short(32, 0);
+        if (S.passes != p0 && cur.late) DIE("an opaque state stays in the translucent list of a new pass");
     }
+    l = cur.list;
+    if ((strm_done >> l & 1) && tg[0].open == strm) { n_shut++; if (!pass_next()) strm_flush(); l = cur.list; if (l != l0 || cur.late) DIE("list %d after a cut: %d", l0, l); }
+    if (l != l0 && (l != TA_TR || (l0 == TA_PT && !cur.force_a))) DIE("list %d goes on in list %d", l0, l);
+    seg_ensure(0, 0);
     if (strm_done) {
         strm_order();
         if (l != l0) o_late = 1; else if (l == TA_PT && o_late) { o_late = 0; if (o_n < RS_MAX) o_n++; n_step++; }
@@ -251,7 +287,29 @@ static void case5(int size, int vary) {
     printf("lists that wait, buffer nearly full: 3 sudden large frames cut %u times, 42 others %u\n", cuts[0], cuts[1]);
     if (cuts[1]) DIE("a frame that fits was cut");
 }
+static void case6(void) {
+    /* one frame over and over, as with the game paused, from well below the buffer's size to past it: from the eleventh time on it is cut
+     * always or never. (A picture that is cut now and then flickers.) */
+    uint32_t nev = 0, alw = 0, mix = 0, first = 0;
+    tg[0].pw = W = 640; tg[0].ph = H = 448; big = 1; raster = reg_on = 0; calm = 1; vb_packed = 16;   /* less than these entries store, as in the battle of 0x4E */
+    for (int size = 130; size <= 210; size++) {
+        uint32_t cuts = 0; strm_last[0] = strm_last[1] = strm_pk = 0;
+        for (int f = 0; f < 25; f++) {
+            srand((unsigned)size); n_cut = 0;
+            for (uint32_t w = 0, a0 = serial, want = VB_ROOM / 32 * (uint32_t)size / 100; serial - a0 < want;) {
+                beside = rand() % 32 == 0; put(TA_OP);
+                if (!w && serial - a0 > want / 2) { w = 1; beside = 0; for (uint32_t a = serial; serial - a < TA_POOL_ENTRIES / 2;) put(TA_PT); for (uint32_t a = serial; serial - a < TA_POOL_ENTRIES / 8;) put(TA_TR); }
+            }
+            beside = 0; scene_end();
+            if (f > 9) cuts += n_cut != 0; else first += n_cut != 0;
+        }
+        if (!cuts) nev++; else if (cuts == 15) alw++; else mix++;
+    }
+    printf("equal frames, 81 sizes: %u never cut, %u always, %u now and then (first ten frames: %u cut)\n", nev, alw, mix, first);
+    if (mix || !nev || !alw) DIE("equal frames are not treated alike, or the sizes miss the limit");
+}
 int main(int argc, char **argv) {
+    if (argc == 2) { tg[0] = (tgt_t){ -1, W, H }; pool_reset(); case6(); return 0; }
     if (argc > 2) { tg[0] = (tgt_t){ -1, W, H }; pool_reset(); case5(atoi(argv[1]), atoi(argv[2])); return 0; }
     uint64_t tin = 0, tout = 0;
     static uint32_t a[8 * TA_POOL_ENTRIES];
@@ -283,7 +341,7 @@ int main(int argc, char **argv) {
     tg[0] = (tgt_t){ -1, W, H }; pool_reset();
     uint32_t cut0 = 0;
     for (int pass = 0; pass < 4; pass++) {                      /* 0, 1: sizes at random; 2, 3: near the buffer's, a few % from frame to frame */
-    vb_packed = pass & 1 ? VB_PACKED_SRC : VB_ROOM / TA_POOL_ENTRIES; S.pack_n = S.spills = S.late = n_step = n_shut = n_mid = n_scene = n_next = n_cut = n_opb = n_in = n_out = vmax = 0; est = ptrs = 0;
+    vb_packed = pass & 1 ? VB_PACKED_SRC : VB_ROOM / TA_POOL_ENTRIES; S.pack_n = S.spills = S.late = n_step = n_shut = n_pass = n_mid = n_scene = n_next = n_cut = n_opb = n_in = n_out = vmax = 0; est = ptrs = 0;
     int sz[TA_NLISTS] = { BIG(1200), BIG(500), BIG(1000) };
     for (int f = 0; f < 66; f++) {                              /* frames: lists in the game's order, or mixed; 6 too large */
         srand((unsigned)f);
@@ -293,7 +351,7 @@ int main(int argc, char **argv) {
         scene_end();
     }
     printf("streaming, %u bytes an entry to come: %u scenes, %u spills, %u list switches (%u with entries), %u cut (%u by pointers), entries %u -> %u, read %u, most counted %u of %u, "
-           "pointers %llu estimated %llu, %u strips opaque after their list's end, %u cuts for an ended list, %u depth steps\n", vb_packed, n_scene, S.spills, n_next, n_mid, n_cut, n_opb, n_in, n_out, S.pack_n, vmax, VB_ROOM, (unsigned long long)ptrs, (unsigned long long)est, S.late, n_shut, n_step);
+           "pointers %llu estimated %llu, %u strips opaque after their list's end, %u draws for an ended list, %u further passes, %u depth steps\n", vb_packed, n_scene, S.spills, n_next, n_mid, n_cut, n_opb, n_in, n_out, S.pack_n, vmax, VB_ROOM, (unsigned long long)ptrs, (unsigned long long)est, S.late, n_shut, n_pass, n_step);
     if (!S.late || (pass < 2 && !n_step)) DIE("no opaque draw after its list's end, or no punch-through one after that");
     if (n_next < 20 || (pass < 2 && vmax < VB_ROOM / 10 * 9)) DIE("no list switch or no full buffer exercised");
     if (est + est / 7 < ptrs) DIE("pointer estimate and opb_fits' seventh below what was sent");
@@ -301,7 +359,26 @@ int main(int argc, char **argv) {
     if ((pass & 1) && n_cut > cut0 + (pass == 1 ? 6 : 0)) DIE("more scenes cut than with every entry packed");
     cut0 = n_cut;
     }
-    tg[0].pw = W = 640; tg[0].ph = H = 448; raster = 0; n_cut = n_opb = n_scene = wmax = vmax = 0;
+    tg[0].pw = W = 640; tg[0].ph = H = 448; raster = 0;
+    for (reg_on = 0; reg_on < 2; reg_on++) {
+        n_cut = n_opb = n_scene = n_pass = wmax = vmax = 0;
+        for (int f = 0; f < 300; f++) {                         /* the lists in turns: passes, and most of the overflow words in use */
+            srand((unsigned)f); big = 0.5f + rand() % 100 / 20.f;
+            for (int r = 1 + rand() % 5; r > 0; r--) for (int l = 0; l < TA_NLISTS; l++) for (int k = rand() % BIGP(300); k > 0; k--) put(l);
+            scene_end();
+        }
+        printf("lists in turns, large, %s: %u scenes, %u further passes, %u cut (%u by pointers), most overflow words %u\n", reg_on ? "TA register" : "estimate alone", n_scene, n_pass, n_cut, n_opb, wmax);
+        if (!n_pass || !n_opb) DIE("no pass near the pointer limit");
+    }
+    reg_on = 0; refuse = 1; n_cut = n_opb = n_scene = n_pass = 0;
+    for (int f = 0; f < 300; f++) {                             /* the same, every third pass refused: all is still drawn, once */
+        srand((unsigned)f); big = 0.5f + rand() % 100 / 20.f;
+        for (int r = 1 + rand() % 5; r > 0; r--) for (int l = 0; l < TA_NLISTS; l++) for (int k = rand() % BIGP(300); k > 0; k--) put(l);
+        scene_end();
+    }
+    printf("passes refused by the TA's position: %d, %u scenes, %u further passes, %u cut (%u by pointers)\n", n_ref, n_scene, n_pass, n_cut, n_opb);
+    if (!n_ref || (int)n_cut < n_ref) DIE("no refused pass, or no cut after one");
+    refuse = 0; n_cut = n_opb = n_scene = wmax = vmax = 0;
     for (int f = 0; f < 400; f++) {
         srand((unsigned)f); big = 0.5f + rand() % 100 / 20.f;
         for (int l = 0; l < TA_NLISTS; l++) for (int k = rand() % BIGP(1200); k > 0; k--) put(l);
@@ -320,7 +397,7 @@ int main(int argc, char **argv) {
         }
         printf("nothing, then dense, %s: %u scenes, %u cut (%u by pointers), most overflow words %u of %u\n", reg_on ? "TA register" : "estimate alone", n_scene, n_cut, n_opb, wmax, TA_OPB_CAP);
     }
-    case5(16, 0); case5(7, 60);
+    case5(16, 0); case5(7, 60); case6();
     puts("PASS");
     return 0;
 }
