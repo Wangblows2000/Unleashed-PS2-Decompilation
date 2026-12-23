@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Cold code order from executed-code windows: the functions stage play really runs, side by side.
 
-usage: coldexec.py ELF ORDER_IN ORDER_OUT --day STAGE=DUMP[,DUMP..] ... --night STAGE=DUMP[,DUMP..] ... [--fault SERIAL ...] [--head PAGES] [--report]
+usage: coldexec.py ELF ORDER_IN ORDER_OUT --day STAGE=DUMP[,DUMP..] ... --night STAGE=DUMP[,DUMP..] ... [--fault SERIAL ...] [--head PAGES] [--report] [--keep] [--scene 'NAME:A..B=FILE.blk' ...]
   DUMP   cachesim_K.txt of tools/input/run_script.py runs with FLYCAST_CACHESIM (docs/SH4_PERF.md "Cache simulator"): the
          "P pc count .." lines name every instruction run in the window, so the function list is complete (PROF samples
          and page-in logs, the sources of the older order, name only the code that was sampled or that faulted first)
@@ -19,6 +19,12 @@ of them. New tiers of src/mem/cold_order.txt (dc_cold.c play_watch pins play, da
   menu, load, warm, rare: as before, less what moved; first in warm: the functions that the page-in lines ("cold: pi") of the
           --fault serials (runs of ELF) name inside stage play and that no window ran. What of play2 does not fit in --head pages (dc_cold.c L2_HEAD: play..load)
   goes, last first, to the front of warm.
+Scenes: code that runs without the stage pins must fit the frame pool at once, or its pages go round between VRAM and RAM. Stage init
+(the update without a flip before the play start: the 12 s before "cold: play start" in FILE/serial_fields.txt of a .blk dump, a
+scene per stage kind) runs 700-1100 KiB of functions, half of them never in play; --scene 'NAME:A..B=FILE.blk' adds what runs
+between two marks of FILE/input.log (talk scenes, menus). Inside every tier the functions of the same scenes stand side by side,
+and those outside the gameplay tiers lead the warm tier (read from the disc at the start of a load).
+--keep: the tiers stay as in ORDER_IN; only this order inside them is made. Check the result with coldreplay.py before a build.
 --report: only print, per stage, the bytes and the 64 KiB pages the executed cold functions take in ELF's own layout."""
 import sys, os, re, bisect, subprocess, collections
 NM = os.environ.get('NM', 'sh-elf-nm')
@@ -64,6 +70,89 @@ def blocks(path, fs, ad):
     u = np.unique(np.stack([i[ok], a[ok, 1] // 1000]), axis=1)[0]
     return {ad[k]: -n / len(sec) for k, n in zip(*np.unique(u, return_counts=True))}
 
+LOAD_MS = 12000
+def stages(run):
+    """[(start of the load window, play start, play end, night)] of a run_script.py directory, emulated ms"""
+    out, cur, last, prev = [], None, 0, 0
+    for l in open(run + '/serial_fields.txt', errors='replace'):
+        f, _, t = l.partition('\t')
+        if not f.isdigit(): continue
+        last = int(f) * 16.6833
+        if t.startswith('cold: play start'): cur = [max(prev, last - LOAD_MS), last, None, 'night' in t]
+        elif t.startswith('cold: play end') and cur: out.append((cur[0], cur[1], last, cur[3])); cur, prev = None, last
+    if cur: out.append((cur[0], cur[1], last, cur[3]))
+    return out
+
+def between(run, span):
+    """emulated ms of the marks 'A..B' (parts of the mark text in input.log) of a run"""
+    t, (m0, m1) = [None, None], span.split('..')
+    for l in open(run + '/input.log', errors='replace'):
+        q = l.split(None, 3)
+        if len(q) < 4 or q[2] != 'mark': continue
+        if t[0] is None and m0 in q[3]: t[0] = int(q[1]) * 16.6833
+        elif t[0] is not None and t[1] is None and m1 in q[3]: t[1] = int(q[1]) * 16.6833
+    if None in t: sys.exit('%s: no marks %s' % (run, span))
+    return t
+
+def phases(path, fs, ad, scene=None):
+    """[(kind, {functions}, {function: share of the seconds of play})] of a block log: a stage load ('day' / 'night') and its play each,
+    or with scene = 'NAME:A..B' the functions run between two marks"""
+    import numpy as np
+    a = np.fromfile(path, np.uint32); a = a[:len(a) & ~1].reshape(-1, 2); a = a[(a[:, 0] >= LO) & (a[:, 0] < HI)]
+    A = np.array(ad); Z = np.array([z for _, z in fs]); i = np.searchsorted(A, a[:, 0], 'right') - 1; ok = (i >= 0) & (a[:, 0] < A[i] + Z[i])
+    i, ms, out = i[ok], a[ok, 1], []
+    ran = lambda t0, t1: {ad[x] for x in np.unique(i[(ms >= t0) & (ms < t1)])}
+    if scene:
+        name, _, span = scene.partition(':')
+        return [(name, ran(*between(path[:-4], span)), {})]
+    for t0, p0, p1, night in stages(path[:-4]):
+        k = (ms >= p0) & (ms < p1); sec = ms[k] // 1000; n = max(len(np.unique(sec)), 1)
+        u, c = np.unique(np.unique(i[k] * 1000000 + sec) // 1000000, return_counts=True)
+        out.append(('night' if night else 'day', ran(t0, p0), {ad[x]: y / n for x, y in zip(u, c)}))
+    return out
+
+def arrange(new, names, size, runs):
+    """the order inside the tiers (docstring: scenes); runs: phases() of all logs"""
+    sets, share, n = collections.defaultdict(set), collections.Counter(), 0
+    for kind, ran, pl in runs:
+        sets[kind] |= ran; n += bool(pl)
+        for f, r in pl.items(): share[f] += r
+    scenes = sorted(sets); at = {x: f for f, ns in names.items() for x in ns}
+    held = {x for ns in new.values() for x in ns}
+    known = lambda ns: list(dict.fromkeys(at[x] for x in ns if x in at))
+    def groups(fl, play):
+        """functions with the same scenes side by side, the groups in the order that touches the fewest pages per scene"""
+        g = collections.defaultdict(list)
+        for f in fl: g[tuple(f in sets[s] for s in scenes) + ((share[f] >= 0.005 * n,) if play else ())].append(f)
+        key, wt = list(g), [1] * len(scenes) + [3]
+        z = {k: sum(size.get(f, 0) + 3 & ~3 for f in g[k]) for k in key}
+        def cost(o):
+            c = 0
+            for s in range(len(o[0])):
+                pos, pg = 0, set()
+                for k in o:
+                    if k[s] and z[k]: pg.update(range(pos >> 13, (pos + z[k] - 1 >> 13) + 1))   # 8 KiB steps: the tier start moves
+                    pos += z[k]
+                c += wt[s] * (len({p >> 3 for p in pg}) + 0.2 * (max(pg) - min(pg) >> 3 if pg else 0))
+            return c
+        best = sorted(key, key=lambda k: [not x for x in k]); low = cost(best) if best else 0
+        moved = True
+        while moved:                                                          # one group to another place, while that helps
+            moved = False
+            for i in range(len(best)):
+                for j in range(len(best)):
+                    o = best[:i] + best[i + 1:]; o.insert(j, best[i]); c = cost(o)
+                    if c < low - 1e-9: best, low, moved = o, c, True
+        return [f for k in best for f in (sorted(g[k], key=lambda f: -share[f]) if play else g[k])]
+    ln = lambda fl: [x for f in fl for x in names[f]]
+    for t in ('play', 'day', 'night', 'pt', 'play2'): new[t] = ln(groups(known(new[t]), False)) + [x for x in new[t] if x not in at]
+    some = set().union(*sets.values()) | set(share)
+    lead = known(new['warm']); lead += [f for f in known(new['rare']) if f in some]
+    lead += [f for f in sorted(some) if not held & set(names[f])]
+    s = {f for f in lead if f in some}
+    new['warm'] = ln(groups([f for f in lead if f in s], True)) + [x for x in new['warm'] if at.get(x) not in s]
+    s = set(new['warm']); new['rare'] = [x for x in new['rare'] if x not in s]
+
 def read_order(path):
     tiers = [(None, [])]
     for l in open(path):
@@ -72,20 +161,29 @@ def read_order(path):
         elif l and not l.startswith('#'): tiers[-1][1].append(l)
     return tiers
 
+def write(dst, new, names, size, runs):
+    if runs: arrange(new, names, size, runs)
+    seen = set()                                                              # a name of several objects (statics): its first place counts
+    with open(dst, 'w') as o:
+        for t, ns in new.items():
+            new[t] = [n for n in dict.fromkeys(ns) if n not in seen]; seen.update(new[t])
+            o.write('#tier %s\n' % t + ''.join(n + '\n' for n in new[t]))
+
 def main():
     a = sys.argv[1:]
     head = 22
     if '--head' in a: i = a.index('--head'); head = float(a[i + 1]); del a[i:i + 2]
-    report = '--report' in a
-    if report: a.remove('--report')
+    report, same = '--report' in a, '--keep' in a
+    for x in ('--report', '--keep'):
+        if x in a: a.remove(x)
     elf, src, dst, *rest = a
     fs, names = syms(elf); ad = [x[0] for x in fs]; size = dict(fs)
     vu = next((x for x, ns in names.items() if '__cold_game_end' in ns), HI)   # VU1 microcode: ranked by the same tiers, placed past the game code
-    stages, kind, other = [], None, {}
+    stages, runs, kind, other = [], [], None, {}
     at = {n: x for x, ns in names.items() for n in ns}
     fault = {}
     for x in rest:
-        if x in ('--day', '--night', '--fault'): kind = x[2:]; continue
+        if x in ('--day', '--night', '--fault', '--scene'): kind = x[2:]; continue
         if kind == 'fault':
             on = 0
             for l in open(x, errors='replace'):
@@ -96,9 +194,16 @@ def main():
                     if i >= 0 and pc < ad[i] + fs[i][1]: fault[ad[i]] = 1
             continue
         s, _, d = x.partition('='); run, share = {}, {}
+        scene = s if kind == 'scene' else None
         for p in d.split(','):
             e, _, q = p.rpartition(':')
             rd = blocks if q.endswith('.blk') else window
+            if rd is blocks:                                                         # the loads and plays of the log, all stages of it
+                if e and e not in other: other[e] = syms(e)
+                f2, n2 = other[e] if e else (fs, names)
+                own = lambda f: f if not e else next((at[n] for n in n2[f] if n in at), None)
+                runs += [(n, {own(f) for f in ld} - {None}, {own(f): r for f, r in pl.items() if own(f) is not None}) for n, ld, pl in phases(q, f2, [x[0] for x in f2], scene)]
+                if same or scene: continue
             if not e: w = rd(q, fs, ad)
             else:
                 if e not in other: other[e] = syms(e)
@@ -109,11 +214,16 @@ def main():
             for f, r in w.items():
                 if r < 0: share[f] = max(share.get(f, 0), -r); run.setdefault(f, 0)
                 else: run[f] = max(run.get(f, 0), r); share[f] = 1
+        if same or scene: continue
         stages.append((s, kind, run, share))
         ev = [f for f, r in run.items() if r >= 0.5]
         print('%-8s %-5s ran %4d functions, %4d KiB, on %2d pages; every update %4d, %4d KiB, on %2d pages' % (s, kind, len(run),
               sum(size[f] for f in run) >> 10, len({f >> 16 for f in run}), len(ev), sum(size[f] for f in ev) >> 10, len({f >> 16 for f in ev})))
     if report: return
+    old = read_order(src)
+    if same:
+        new = collections.OrderedDict((t, ns) for t, ns in old if t)
+        return write(dst, new, names, size, runs)
     day, night, some = collections.Counter(), collections.Counter(), collections.Counter()
     kinds = collections.defaultdict(set)
     for _, k, run, share in stages:
@@ -121,7 +231,7 @@ def main():
             some[f] += share[f]
             if share[f] >= 0.1: kinds[f].add(k)
             if r >= 0.5: (day if k == 'day' else night)[f] += 1
-    old = read_order(src); rank = {}
+    rank = {}
     for i, n in enumerate(n for _, ns in old for n in ns): rank.setdefault(n, i)
     rk = lambda f: min((rank[n] for n in names[f] if n in rank), default=1 << 30)
     ev = set(day) | set(night)
@@ -159,9 +269,7 @@ def main():
     new['menu'], new['load'] = keep(T['menu']), keep(T['load'])
     new['warm'] = rest2[k:] + ln(fault) + keep(T['warm'])
     new['rare'] = keep(T['rare'])
-    with open(dst, 'w') as o:
-        for t, ns in new.items():
-            o.write('#tier %s\n' % t + ''.join(n + '\n' for n in ns))
+    write(dst, new, names, size, runs)
     pos = 0
     for t, ns in new.items():
         print('%-6s %5d names %5d KiB, starts at page %5.2f (was %d names, %d KiB)' % (t, len(ns), b(ns) >> 10, pos / 65536, len(T.get(t, ())), b(T.get(t, ())) >> 10)); pos += b(ns)
