@@ -14,6 +14,7 @@
 /* PVR kick guard (src/pvr/pvr_ta.c): the PVR idle around each converted frame. Weak: tests/movie links no backend. */
 extern void ta_yuv_begin(void) __attribute__((weak));
 extern void ta_yuv_end(int complete) __attribute__((weak));
+extern uint32_t ta_wait_idle(void) __attribute__((weak));
 static int yuv_open;   /* a frame's conversion is running (ta_yuv_begin done, ta_yuv_end due) */
 static void yuv_close(int complete) { if (yuv_open) { yuv_open = 0; if (ta_yuv_end) ta_yuv_end(complete); } }
 static inline uint64_t now_us(void) { return timer_us_gettime64(); }
@@ -65,6 +66,7 @@ int dcmv_create(dcmv *m, int w, int h, void *work, size_t worksz, int flags) {
 void dcmv_destroy(dcmv *m) {
     int k;
     dcmv_stop(m);
+    if (ta_wait_idle && (m->tex[0] || m->tex[1])) ta_wait_idle();   /* the last picture may still be drawn from them */
     for (k = 0; k < 2; k++) if (m->tex[k]) { pvr_mem_free(m->tex[k]); m->tex[k] = NULL; }
 }
 

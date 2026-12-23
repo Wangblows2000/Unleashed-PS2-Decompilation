@@ -50,6 +50,7 @@
  *    re-sending a register with its current value keeps the state and header (SETR).
  *  - Scene: finished when DISPFB1/2.FBP changes (double buffer flip) or dc_gs_pvr_flip(). */
 #include "platform/dc_crumb.h"
+#include "platform/dc_hwwatch.h"   /* dc_perf_lost */
 #include "../mem/dc_vmem.h"
 #include "../mem/dc_cold.h"
 #include "../mem/dc_pvrmem.h"   /* the VRAM allocator (weak: harnesses keep KOS's) */
@@ -230,13 +231,14 @@ static void vfree(pvr_ptr_t p, uint32_t bytes, uint32_t stamp) {
     if (!p) return;
     if (stamp <= retired()) { pvr_mem_free(p); return; }
     if (nzq == ZQ_MAX) zq_reap();
-    /* Full: wait for the PVR - never while this backend holds a TA scene open (list streaming): KOS pvr_wait_ready
-     * then cannot return before its 100 ms timeout (ta_busy clears only when all lists of the open scene arrived). */
-    if (nzq == ZQ_MAX && !ta_is_open) { S.zq_wait++; ta_wait_idle(); zq_reap(); }
-    if (nzq == ZQ_MAX) {   /* still full: free the oldest frame's entry early */
-        int o = 0;
-        for (int i = 1; i < nzq; i++) if (zq[i].stamp < zq[o].stamp) o = i;
-        S.zq_force++; pvr_mem_free(zq[o].p); vram_zq -= zq[o].bytes; zq[o] = zq[--nzq];
+    if (nzq == ZQ_MAX) {   /* full: when the PVR has drawn what it was given (with a scene open here: the earlier ones), nothing reads the
+                            * blocks of earlier frames any more (their scenes went out at the flip at the latest) */
+        S.zq_wait++; ta_wait_idle();
+        for (int i = 0; i < nzq; )
+            if (zq[i].stamp < frame_no) { pvr_mem_free(zq[i].p); vram_zq -= zq[i].bytes; zq[i] = zq[--nzq]; } else i++;
+    }
+    if (nzq == ZQ_MAX) {   /* all of this frame: one goes early, what is drawn with it may show other texels */
+        S.zq_force++; dc_perf_lost++; nzq--; pvr_mem_free(zq[nzq].p); vram_zq -= zq[nzq].bytes;
     }
     zq[nzq].p = p; zq[nzq].bytes = bytes; zq[nzq].stamp = stamp; nzq++; vram_zq += bytes;
 }
@@ -881,11 +883,11 @@ static int rec_vram(const pvtx_rec_t *R, const uint8_t *src, int sync, pvr_ptr_t
     int32_t toff = 0;
     if (R->flags & PVTX_FL_VQ) pre = 2048 - (R->size - wh / 4);   /* codebook entries below a small codebook */
     pvr_ptr_t v = vram_alloc(alloc, 1);
-    if (!v) { S.vram_fail++; warn_once(10, "PVR VRAM exhausted for texture"); return -2; }
+    if (!v) { S.vram_fail++; dc_perf_lost++; warn_once(10, "PVR VRAM exhausted for texture"); return -2; }
     if (pre && ((uint32_t)(uintptr_t)v & 0x7FFFFF) < pre) {   /* codebook base would fall below VRAM start */
         pvr_mem_free(v); vram_tex -= alloc;
         alloc = (bytes + pre + 31) & ~31u; v = vram_alloc(alloc, 1);
-        if (!v) { S.vram_fail++; return -2; }
+        if (!v) { S.vram_fail++; dc_perf_lost++; return -2; }
         toff = (int32_t)pre;
     }
     uint8_t *dst = (uint8_t *)v + toff;
@@ -1368,7 +1370,7 @@ static const pvtx_rec_t *rec_clut(const upl_t *U) {
 
 /* Palette RAM: 64 units of 16 entries (a 256-entry CLUT takes 16 aligned units). Units hold CLUT records keyed by
  * record identity (identical CLUTs at different CBPs or re-uploaded share a unit) + CSA + size. A unit is rewritten
- * once no frame in flight uses it; failing that, one not used by the frame being built (counted: pal_steal). */
+ * once no frame in flight uses it; failing that, one not used by the frame being built, after a wait for the PVR (counted: pal_steal). */
 static struct { uint64_t id; uint32_t csa, ncol; uint8_t valid; uint16_t ge1, ge80; } pb[64];   /* indexed by first unit; id = CLUT hash;
                                                                                 * PAL4: entries with GS alpha >= 1 / >= 0x80 */
 static uint32_t unit_last[64];                                                  /* frame stamp of last use */
@@ -1414,8 +1416,9 @@ static int pal_bind(uint32_t cbp, uint32_t csa, uint32_t cpsm, unsigned ncol) {
         if (newest >= frame_no) continue;             /* used by the frame being built */
         if (newest < best_age) { best_age = newest; best = u; if (!newest) break; }
     }
-    if (best < 0) { TS.pal_full++; return -1; }
-    if (best_age > r) TS.pal_steal++;
+    if (best < 0) { TS.pal_full++; dc_perf_lost++; return -1; }
+    if (best_age > r) { TS.pal_steal++; ta_wait_idle(); }   /* an earlier frame may still be drawn with these colours (a console reads them while it
+                                                             * draws, Flycast when the render starts); once waited, at once for the rest of the frame */
     {
         const uint32_t *t = cd;
         uint32_t cnt = C->fmt, base = cnt >= 256 ? csa * 16 : 0;

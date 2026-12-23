@@ -299,6 +299,8 @@ static dc_dma_ticket submit(int e, const void *src, uint32_t dst, size_t len, in
     run_deferred();
     if (!len || ((uintptr_t)src & 31u) || (e == DC_DMA_PVR && (len & 31u))) { dc_dma_stats.rejected++; return 0; }
     uint64_t t0 = timer_ns_gettime64();
+    for (size_t o = 0, c; o < len; o += c) if (dc_dma_phys((const uint8_t *)src + o, &c) == 0xFFFFFFFFu || !c) break;   /* pinned first: a page
+                                                 * that left and came back after the write-back would have dirty lines again */
     dc_dma_wback(src, len);
     dc_dma_stats.wback_ns += timer_ns_gettime64() - t0;
     dc_dma_ticket seq = ++eng[e].issued_seq;

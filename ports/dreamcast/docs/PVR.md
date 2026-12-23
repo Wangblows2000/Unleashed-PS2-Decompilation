@@ -62,8 +62,8 @@ transfer of the inventory once, at build time, into the PVR-native form; the bac
   `gs_pvr_tex_stats.miss`. Release builds have no converter and no copies of upload bytes; `-DGS_PVR_DEV_CONVERT`
   keeps the old converter as a development fallback for misses (and the palette-full bake); `-DGS_PVR_VERIFY`
   compares every record with it.
-- Palette RAM: units reused once no frame in flight uses them; failing that, a unit not used by the frame being built
-  (counted `pal_steal`: the in-flight frame may show it); none: the primitive is dropped (`pal_full`, release).
+- Palette RAM: units reused once no frame in flight uses them; failing that, a unit not used by the frame being built, after a wait
+  for the PVR (counted `pal_steal`); none: the primitive is dropped (`pal_full`, release).
 - Test pack: `dump_xfers` (host) writes the test's transfers, `pvrtex.py xfers` converts them, the ELF embeds the pack.
   Inventory pack: `pvrtex.py svr ASSETS OUT --jobs 2` -> `OUT/PVRTEX.BIN`, `coverage.csv` (per manifest row:
   converted / partial / failed + note), `stats.txt`; VQ results cached in `OUT/vq/` (incremental reruns).
@@ -703,6 +703,30 @@ figures of older logs are too high for the same reason. Release builds hold no c
   one in 7 normal scenes and one in 3 streamed scenes: a single bad scene can pass without a line. The `no VRAM for a capture`
   counters see every scene: a stage check reads `into one it samples / another target's` and `scenes lost` (both must be 0)
   as well as the guard lines. `in place (own source)` is harmless.
+
+### Wrong or stale texels on a console only: audit (hw-tex2, 2026-12-23)
+Seen on disc 15a (1b8ca4d2f): textures striped, repeated or missing for about a second, then right. 15a has none of the hw-texfix
+changes. Sources: Dev.Box System Architecture (section / table), KOS. "About a second": a damaged upload stays until the texture is loaded again.
+
+| way | rule | state of the code | about a second? |
+|---|---|---|---|
+| store-queue burst or VRAM write during a PVR DMA, or into a full FIFO | 2.6 "burst write ... could result in the loss of some data"; Table 2-1 | broken on 15a, fixed by hw-texfix (`dc_dma_sq`, `dc_dma_fifo`, dc_vramrd.h) | yes: best candidate |
+| bug 28: "texture data flickers (VQ is obvious) ... may even be damaged", no fix | table 9-4, Holly 2.2, 2.3, in part 2.4 | cannot tell: field R of the overlay names the chip | yes |
+| palette unit rewritten while an earlier frame is drawn with it | the PVR reads palette RAM as it draws; Flycast takes it at STARTRENDER | was broken (`pal_steal`; 0 in the logs looked at), now waits | no: one frame |
+| VRAM block freed while drawn: queue of 384 full | same for texels | was broken while a scene streams (`zq_force`; 0 so far), now waits | one frame |
+| movie textures freed under the last picture | same | was broken (`dcmv_destroy`), now waits | one frame |
+| DMA source page leaves and comes back between write-back and translation: dirty lines | SH-4: DMA does not see the cache | a window of microseconds, closed: pages pinned first (`submit`) | yes, rare |
+| texture lost for want of VRAM / palette units | - | counted: field N of the overlay | until loaded: holes |
+| block reuse against the render end, passes and copies | - | holds: 3 flips, `vram_drain` waits | |
+| upload complete before STARTRENDER | - | holds: `ta_close` waits for the last DMA; bursts share the FIFO with the lists | |
+| write-back before DMA | - | holds (`dc_dma_wback`; whole-cache purge from 64 KiB) | |
+| LMMODE (64-bit path), TEXT_CONTROL stride 640, SPAN_SORT_CFG | registers | hold: written at init only, no 32-bit DMA user | |
+| VQ codebook, twiddled and 32-byte addresses | - | hold | |
+| ANON store, raw pages, L2 copies in VRAM against texture blocks | - | hold: one allocator, copies by the CPU under `l2_busy` or with IRQs off | |
+| GD-ROM DMA into cached pages | - | holds: purged before the read | |
+| bugs 2, 3, 6, 23 of table 9-4 | fixed by 2.4 at the latest | 23 (two pixels at an edge) is all a 2.2 / 2.3 shows | |
+
+Test: `sh tests/pvr/inflight.sh` runs the four pieces of code against a model of the chip; each older version fails it. Not run on a console.
 
 ## Open issues
 - RTT output is RGB565: the alpha of 32-bit render targets is lost. ARGB4444 output would need an FB_W_CTRL switch per
