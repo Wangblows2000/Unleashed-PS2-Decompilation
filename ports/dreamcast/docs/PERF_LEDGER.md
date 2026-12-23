@@ -387,6 +387,21 @@ Calls an update, Dragon Road / night / tutorial: func_001F7B00 633 / 460 / 240 -
 205 / 213 / 104 -> 0, func_001F3360 (ray filter thunk) 142 / 328 / 155 -> 0. The gain of the shortcuts alone was not measured apart.
 Memory: KOS low water 81 -> 78 KiB. Default dev build (PROF=0) pads Dragon Road, night 0x3C, tutorial: PASS, no PVR-GUARD, FAULT or HANG. Not run on a console.
 
+## File pages before load code and the next tier in L2 (hw-fkrank; BENCH=1 PROF=0, drive model on, frame skip off): mixed, not merged
+Two disc orders per side, one run each (the emulator is deterministic: the same disc again gives the same figures). Sample 1 on hw-c16 859a18670 (stages 0x4E, 0x18, trace lines in),
+sample 2 on 106d1decc (0x18, 0x48, 0x4E). Re-reads, drive and worst are ms in the 30 s of play; re-reads and drive only from updates over 200 ms.
+| stage | sample | average update | re-reads | drive | worst update | code pages from the disc |
+|---|---|---|---|---|---|---|
+| night 0x4E | 1 | 154 -> 152 | 1653 -> 1366 | 1730 -> 1931 | 740 -> 713 | 0 -> 0 |
+| night 0x4E | 2 | 132 -> 125 | 1764 -> 1173 | 1795 -> 1155 | 775 -> 689 | 0 -> 0 |
+| Dragon Road 0x18 | 1 | 91 -> 90 | 1395 -> 824 | 1303 -> 778 | 1001 -> 467 | 0 -> 0 |
+| Dragon Road 0x18 | 2 | **85 -> 88** | **1226 -> 1535** | **1106 -> 1715** | 382 -> 433 | **0 -> 1** (page 22, next tier) |
+| night 0x48 | 2 | 44 -> 44 | 358 -> 173 | 339 -> 166 | 222 -> 209 | 0 -> 0 |
+
+The page lost in Dragon Road is one the second rule (FK_MANY: after 4 file pages asked for, the load's file pages before the next tier) ranks lower. The first rule alone (l2_phase: periods
+cleared at a load and at a play start) was not measured apart. Both rows are the version before the review: there a first miss already ranked as asked for, which costs the
+next tier its slots too (MEMORY_FIT.md 20.8); the corrected version is host tested only. 0 PVR-GUARD, FAULT, HANG. Not run on a console.
+
 ## Skinned environment-map layer (hw-sean against hw-lit f6a66e8df; NOSTATS=1, cache simulator, console cost model, frame skip off, ms per update)
 Night 0x4E (Jungle Joyride), the battle: 20 updates from 1300 fields after bench:run_start (updates 4992-5011 / 5007-5026: other game states, ab.py finds no pairs, so medians).
 | | base | new |

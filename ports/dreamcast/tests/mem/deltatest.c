@@ -32,7 +32,7 @@ static int c_play, c_held, c_in = -2, c_slots;
 static unsigned c_gets;
 int dc_cold_in_play(void) { return c_play; }
 int dc_cold_file_held(uint32_t sa, uint32_t eo, int in) { (void)eo; if (in >= 0) c_in = in; return c_held && sa == 7; }
-int dc_cold_file_get(uint32_t sa, uint32_t eo, void *dst) { if (!c_held || sa != 7) return -1; memcpy(dst, file + eo, PGB); c_gets++; return 0; }
+int dc_cold_file_get(uint32_t sa, uint32_t eo, void *dst, int game) { (void)game; if (!c_held || sa != 7) return -1; memcpy(dst, file + eo, PGB); c_gets++; return 0; }
 void dc_cold_file_put(uint32_t sa, uint32_t eo, const void *src) { (void)sa; (void)eo; (void)src; }
 static void (*c_top)(void);              /* called inside dc_vm_vraw_grow's allocation: another thread's fault */
 void *dc_pvrmem_alloc_top(uint32_t n) { if (c_top) c_top(); return pvr_mem_malloc(n); }

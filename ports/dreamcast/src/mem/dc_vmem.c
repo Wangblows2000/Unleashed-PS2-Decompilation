@@ -1496,7 +1496,7 @@ static inline int frec(unsigned i) {                    /* frame i holds a page 
  * those go raw to the compressed store (czh) and file_refill puts them back. Mode 1 may turn the frame itself into a
  * zframe when the store is full (zr_store conv; nothing for the caller then), mode 2 (carves) needs the frame back. A hash
  * miss without sub-block hashes, or with more changes, forgets the record (an ordinary dirty page). 1 = dropped. */
-extern int dc_cold_file_get(uint32_t sa, uint32_t eo, void *dst) __attribute__((weak));   /* src/mem/dc_cold.c: file pages in */
+extern int dc_cold_file_get(uint32_t sa, uint32_t eo, void *dst, int game) __attribute__((weak));   /* src/mem/dc_cold.c: file pages in */
 extern void dc_cold_file_put(uint32_t sa, uint32_t eo, const void *src) __attribute__((weak));   /* the VRAM L2 slots */
 extern int dc_cold_in_play(void) __attribute__((weak));   /* stage play (dc_cold.c play_watch): the disc is the music's */
 extern uint32_t dc_cold_l2_yield(void) __attribute__((weak));   /* one L2 slot's VRAM block, for good (rt_last) */
@@ -3020,7 +3020,7 @@ static int file_refill_(region_t *r, uint32_t pg, uint32_t pc) {
     uint64_t t0 = timer_ns_gettime64();
     int vr = 0;                                          /* from VRAM (the hash of the read confirms it), no disc */
     if (!t2) rc = -1;
-    else if (dc_cold_file_get && !dc_cold_file_get(sa, eo, (void *)(uintptr_t)f) && fhash(f) == r->fhs[pg]) { vr = 1; fs.vrr++; }
+    else if (dc_cold_file_get && !dc_cold_file_get(sa, eo, (void *)(uintptr_t)f, 1) && fhash(f) == r->fhs[pg]) { vr = 1; fs.vrr++; }
     else for (unsigned tr = 0; tr < 2; tr++) {
         if (!(rc = refill_fn((void *)(uintptr_t)f, sa, sb, eo, (void *)(uintptr_t)t1, (void *)(uintptr_t)t2))) break;
         fs.rr_retry++;
@@ -3394,7 +3394,7 @@ static void ad_pass(void) {
         anon_used_update();
         irq_restore(o);
         uint64_t t0 = timer_ns_gettime64();
-        int rc = -1, vr = t2 && dc_cold_file_get && !dc_cold_file_get(sa, eo, (void *)(uintptr_t)f) && fhash(f) == r->fhs[pg];   /* from VRAM, */
+        int rc = -1, vr = t2 && dc_cold_file_get && !dc_cold_file_get(sa, eo, (void *)(uintptr_t)f, 0) && fhash(f) == r->fhs[pg];   /* from VRAM, */
         if (vr) rc = 0;
         else if (t2 && !play) rc = refill_fn((void *)(uintptr_t)f, sa, sb, eo, (void *)(uintptr_t)t1, (void *)(uintptr_t)t2);   /* else the disc */
         if (!rc && !vr && dc_cold_file_put) dc_cold_file_put(sa, eo, (const void *)(uintptr_t)f);   /* the base of this page's refill */
