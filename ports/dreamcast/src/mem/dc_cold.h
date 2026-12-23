@@ -36,7 +36,8 @@ void dc_cold_stats(void);                                /* print page-in / evic
 int dc_cold_frame_get(void *frame, uint32_t key);       /* another PAGED region's page `key` (>= .cold pages, < 512) into a
                                                           pool frame: 0 = copied from the VRAM L2, -1 = read it (dc_cold.c) */
 void dc_cold_frame_put(void *frame, uint32_t key);      /* ... read and verified: filed in L2 when the frame is taken */
-int dc_cold_in_play(void);                               /* 1 from the stage's play state to its end (play_watch) */
+int dc_cold_playing(void);                               /* 1 in the stage's play state only */
+int dc_cold_in_play(void);                               /* 1 from the stage's play state to the next load (play_watch) */
 /* 64 KiB pages of disc files (AFS entry sector sa, offset eo in the entry) in the same VRAM slots: dc_vmem.c files a page
  * it drops (put) and asks here (get, 0 = copied) before it re-reads the disc. Bytes are the file's: never stale. */
 int dc_cold_file_get(uint32_t sa, uint32_t eo, void *dst);
