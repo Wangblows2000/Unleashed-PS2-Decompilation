@@ -372,3 +372,7 @@ Load s of the four stages: 14.6, 16.0, 18.4, 14.0 -> 14.3, 14.7, 17.6, 13.0. No 
 What is left is drive time: first uses of code pages L2 had no room for (3-5 of 17 were read ahead), the music stream, the overlay file itself.
 Ray casts and collision after the filter fix (profiles of hgw3, Dragon Road / night 0x3C / tutorial, ms per update): all physics 6.4 / 3.6 / 7.8, ray casts
 together 1.4 / 0.9 / 1.6, sweep and prune 1.2 / 0.3 / 1.2; largest single function castRay 0x611EC0 0.60 / 0.43 / 0.54. No single saving of 2 ms: not pursued.
+
+HUD half rate back on (dc_gamecut.c; it had not run since 257d847e8, 2026-12-20). Dragon Road run, PROF=1 NOSTATS=1, console cost model, 300 updates, same tree
+without / with the fix, ab.py --state, 293 pairs of equal state: game thread -0.98 +- 0.46 ms per update (mean), median -0.82 +- 0.42; busy 98.0 -> 97.4
+(-0.60 +- 1.41 mean, median -0.60 +- 0.40). HUD updates in the window 300 -> 174 (the first 6 s after a HUD start run at full rate). Night and tutorial not measured.
