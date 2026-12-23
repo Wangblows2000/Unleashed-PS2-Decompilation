@@ -3242,6 +3242,13 @@ int gs_pvr_vu_open(const uint32_t *tag, dc_vu1_ta_t *k, const int st) {
     return 1;
 }
 void gs_pvr_vu_cancel(void) { gs_pvr_vu_fgen = 0; vb.on = 0; }
+int gs_pvr_vu_low(const uint32_t n) { return ta_free_chunks() * TA_CHUNK < n; }
+int gs_pvr_vu_room(const uint32_t n) {   /* dc_vu1_ta.h; the state is built: as list_ready, which opens the header again */
+    const uint32_t need = n + 16 + (tg[cur.tgt].open < 0 ? TA_CHUNK : 0);        /* gs_pvr_vu_open's */
+    if (ta_free_chunks() * TA_CHUNK >= need) return 0;
+    if (nscn) { gs_pvr_vu_fgen = 0; pool_short(cur.list, need + TA_CHUNK); }     /* (it counts the rest of the list's own chunk) */
+    return 1;
+}
 void gs_pvr_vu_cull(const uint32_t mode) {   /* dc_vu1_ta.h; a header with other culling bits is another state for list_ready */
     uint32_t *const w = (uint32_t *)&cur.hdr + 1, m = (*w & ~(uint32_t)PVR_TA_PM1_CULLING_MASK) | mode << PVR_TA_PM1_CULLING_SHIFT;
     if (*w == m) return;
