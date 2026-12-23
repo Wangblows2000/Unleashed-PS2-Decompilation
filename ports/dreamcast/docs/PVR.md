@@ -414,6 +414,27 @@ VU1 kernels), and then the scene fits by the bound and nothing is read. Left in 
 undrawn triangles, about 14 clocks each at 100 MHz (1,500 of them, a quarter of a 10,000-entry scene: 0.2 ms; an estimate),
 and their TA transfer.
 
+Object pointers (`opb_fits`): the forecast for the next pool was the scene's mean density, which entries sent unread and undrawn
+lower. Now twice the larger of mean and pool density; if a whole pool does not fit that way, the next decision comes after a
+half or a quarter pool, and only then is the scene cut. Past the cheap bound the sampled pointers are summed tile by tile before the
+pool is read whole. tests/pvr/ta_pack_host.c case 4 (strips beside the target first,
+then large ones), 40 seeds, 8,960 frames, estimate alone / TA register:
+
+| | past the cap | cuts | most words of 24,000 |
+|---|---|---|---|
+| a0ecf67f1 | 12 / 9 | 2,070 / 2,042 | 27,776 / 25,376 |
+| 9adc4e2c1 | 27 / 21 | 1,893 / 1,880 | 27,968 / 29,104 |
+| now | 0 / 0 | 1,775 / 1,935 | 23,648 / 23,488 |
+
+Flycast, 0x2A then Dragon Road start (one run; before = hw-pack runs of other pads): PVR-GUARD 0. 0x2A 9 cuts (8), all by the pointer
+bound, before by other reasons; peak 17,824 words = 74 % (before not recorded). Dragon Road start 2 cuts in the first 88
+frames (2), 0 by pointers, peak 10,040 words = 41 % (42 %). Pointer time there 2.2 -> 2.7 ms a scene, 0.25 -> 0.32 a spill
+(estimate alone; different hosts). The console's register, exact, should pass the cheap bound more often: not measured.
+
+Left, also before: a single pool that needs more than the cap by itself (over 5 tiles an entry on average). It is not known until
+it is full, and its flush is one scene. With the test's largest strips doubled (radius 180 to 320 px): 352 scenes past the
+cap in 2 x 2,240 frames, 728 on a0ecf67f1.
+
 Scenes still cut without a full vertex buffer: the pool full of PT + TR entries while OP streams (night 0x36 at the end of
 the run: 2,135 + 1,905 entries; the same with every entry packed). See the list streaming point below.
 
