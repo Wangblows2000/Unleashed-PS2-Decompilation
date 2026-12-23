@@ -562,7 +562,8 @@ Measured (emulator, one run each; base = 56b662c54):
 | Eggmanland night 0x54 (25f1ee37a) | 0 | 0 | 8, 73 ms | 35.7 |
 
 The two cuts left are single frames at the limit (1,007 and 1,011 KiB counted, room 996). Part of the count is the bound for entries sent unread, as the frames
-before had been smaller; whether they would fit if read from the start was not examined.0 guard lines, 0 faults. Flycast's render times are not a console's, so the waits it saves there are not measured.
+before had been smaller; whether they would fit if read from the start was not examined.
+0 guard lines, 0 faults. Flycast's render times are not a console's, so the waits it saves there are not measured.
 
 ### Two buffer sets of unequal size (hw-floor, 2026-12-23)
 Console photos of 2026-12-23: Jungle Joyride's pier without planks (water in their place), Eggmanland's lava floor over Sonic and
