@@ -28,8 +28,9 @@ typedef struct { int open, pw, ph; } tgt_t;
 static scn_t scn[SCN_MAX]; static tgt_t tg[1]; static int nscn;
 static ta_seg_t segs[SEG_MAX]; static int seg_scn[SEG_MAX], nseg, cur_seg = -1;
 static uint32_t lserial[TA_NLISTS];
-static struct { uint32_t strm_scenes, spills, scenes, frame_scenes, rtt_scenes, strm_kib, flush_opb; uint64_t pack_ns, opb_ns; uint32_t pack_n; } S;
-static struct { int tgt; } cur;
+static struct { uint32_t strm_scenes, spills, scenes, frame_scenes, rtt_scenes, strm_kib, flush_opb; uint64_t pack_ns, opb_ns; uint32_t pack_n, late, flush_vb; } S;
+static struct { int tgt, list, force_a, late_l; uint32_t hdr[8], serial, late; } cur;
+static uint32_t serial_ctr, gs_pvr_vu_fgen;
 static uint64_t t_ns; static uint32_t strm_less;
 #define DC_STAT_NS() t_ns
 #define DC_STAT(...) __VA_ARGS__
@@ -40,6 +41,7 @@ static void strip_end(void) {}
 static void vq_sync(void) {}
 static void seg_close(void) { if (cur_seg >= 0) for (int l = 0; l < TA_NLISTS; l++) { segs[cur_seg].e[l] = ta_cnt[l]; segs[cur_seg].le[l] = ta_less[l]; } cur_seg = -1; }
 
+void ta_depths(int l, const ta_seg_t *g, int n, int keep) { (void)l; (void)g; (void)n; (void)keep; }
 static int scn_dst(int si) { (void)si; return 1; }
 static pvr_ptr_t *tgt_bufp(tgt_t *T, int b) { (void)T; (void)b; return &bufp; }
 static uint32_t tgt_pitch(const tgt_t *T) { return (uint32_t)T->pw; }
@@ -118,7 +120,7 @@ static uint32_t gen(uint32_t *e, int hdr, int first) {
 #define LOG 65536
 static uint32_t rec[TA_NLISTS][8 * LOG], got[TA_NLISTS][8 * LOG], nrec[TA_NLISTS], ngot[TA_NLISTS];
 static int ended[TA_NLISTS], ta_isopen;
-static uint32_t n_mid, n_scene, n_next, n_cut, n_opb, n_in, n_out, vmax, wmax; static uint64_t est, ptrs;
+static uint32_t n_shut, n_mid, n_scene, n_next, n_cut, n_opb, n_in, n_out, vmax, wmax; static uint64_t est, ptrs;
 int ta_open(pvr_ptr_t t, uint32_t w, uint32_t h, uint32_t p) { (void)t; (void)p; if (ta_isopen || w != W || h != H) DIE("ta_open"); ta_isopen = 1; return 1; }
 uint32_t ta_send_list(int l, const ta_seg_t *g, int ns, int keep) {
     uint32_t n = 0;
@@ -166,13 +168,18 @@ static void scene_end(void) {                                   /* scene_seal of
     memset(nrec, 0, sizeof nrec);
     pool_reset(); nscn = nseg = 0; tg[0].open = -1; memset(lserial, 0, sizeof lserial);
 }
-static void batch_flush(int why) { (void)why; n_cut++; n_opb += opb_short; scene_end(); }
+static void batch_flush(int why) { (void)why; n_cut++; n_opb += opb_short; scene_end(); late_end(); }
 static uint32_t vsz[TA_NLISTS] = { 28, 28, 28 };
 static void put(int l) {                                        /* list_ready and a strip */
     static uint32_t e[8 * 32];
-    if (!ta_avail(l, 32) && nscn) pool_short(l, 32);
-    if ((strm_done >> l & 1) && tg[0].open == strm) batch_flush(1);
-    if (strm >= 0 && l != strm_l && rand() % 4000 == 0) { seg_close(); n_mid += ta_cnt[strm_l] && strm_next(l); }   /* ended with entries in the pool */
+    const int l0 = l;
+    cur.late = 0; cur.list = l; cur.force_a = l == TA_PT && rand() % 8 == 0;
+    if (strm >= 0 && l != strm_l && rand() % 4000 == 0) { seg_close(); n_mid += ta_cnt[strm_l] && strm_next(); }   /* ended with entries in the pool */
+    if (strm_done) late_tr();
+    if (!ta_avail(cur.list, 32) && nscn) pool_short(32, 0);
+    l = cur.list;
+    if ((strm_done >> l & 1) && tg[0].open == strm) { n_shut++; batch_flush(1); l = cur.list; if (l != l0 || cur.late) DIE("list %d after a cut: %d", l0, l); }
+    if (l != l0 && (l != TA_TR || (l0 == TA_PT && !cur.force_a))) DIE("list %d goes on in list %d", l0, l);
     if (cur_seg < 0) {
         if (nseg >= SEG_MAX) batch_flush(0);
         if (tg[0].open < 0) { memset(&scn[0], 0, sizeof scn[0]); nscn = 1; tg[0].open = 0; }
@@ -226,7 +233,7 @@ int main(void) {
     tg[0] = (tgt_t){ -1, W, H }; pool_reset();
     uint32_t cut0 = 0;
     for (int pass = 0; pass < 4; pass++) {                      /* 0, 1: sizes at random; 2, 3: near the buffer's, a few % from frame to frame */
-    vb_packed = pass & 1 ? VB_PACKED_SRC : VB_ROOM / TA_POOL_ENTRIES; S.pack_n = S.spills = n_mid = n_scene = n_next = n_cut = n_opb = n_in = n_out = vmax = 0; est = ptrs = 0;
+    vb_packed = pass & 1 ? VB_PACKED_SRC : VB_ROOM / TA_POOL_ENTRIES; S.pack_n = S.spills = S.late = n_shut = n_mid = n_scene = n_next = n_cut = n_opb = n_in = n_out = vmax = 0; est = ptrs = 0;
     int sz[TA_NLISTS] = { 1200, 500, 1000 };
     for (int f = 0; f < 66; f++) {                              /* frames: lists in the game's order, or mixed; 6 too large */
         srand((unsigned)f);
@@ -236,7 +243,7 @@ int main(void) {
         scene_end();
     }
     printf("streaming, %u bytes an entry to come: %u scenes, %u spills, %u list switches (%u with entries), %u cut (%u by pointers), entries %u -> %u, read %u, most counted %u of %u, "
-           "pointers %llu estimated %llu\n", vb_packed, n_scene, S.spills, n_next, n_mid, n_cut, n_opb, n_in, n_out, S.pack_n, vmax, VB_ROOM, (unsigned long long)ptrs, (unsigned long long)est);
+           "pointers %llu estimated %llu, %u strips opaque after their list's end, %u cuts for an ended list\n", vb_packed, n_scene, S.spills, n_next, n_mid, n_cut, n_opb, n_in, n_out, S.pack_n, vmax, VB_ROOM, (unsigned long long)ptrs, (unsigned long long)est, S.late, n_shut);
     if (n_next < 20 || (pass < 2 && vmax < VB_ROOM / 10 * 9)) DIE("no list switch or no full buffer exercised");
     if (est + est / 7 < ptrs) DIE("pointer estimate and opb_fits' seventh below what was sent");
     if (!n_mid && pass < 2) DIE("no list ended with entries in the pool");
