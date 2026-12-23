@@ -668,11 +668,9 @@ static region_t *find(uint32_t va) {
  * residency (compressed, dropped, delta-dropped: zr_store / fdrop, also from the carves) its wanted lines are copied
  * from the frame into the line pool. A page that is not resident cannot change (a store faults it in first), so the
  * snapshot is its content until the page is backed again (anon_back, file_refill) or released, which free it.
- * Sizes (DR b53: 31 want pages, 322 lines at most): a want set is up to XWR line ranges (a page's readers parse a few
- * structures: leaf stub, block, fingerprint, CLUT), merged at the smallest gap when full (the gap is captured too); the
- * line pool is the unused tail of the scratch frame after the block store's metadata (dc_zr_init: DC_ZR_META), 576
- * lines, so the tables take no memory of their own (they were 65 KiB of .bss: a 256-byte line bitmap per want set and
- * a 48 KiB pool). */
+ * Sizes (2026-12-23: 28-34 want pages, 373 lines at most in Dragon Road, 466 in 0x4E; the largest page 170 lines in 37
+ * ranges): the want sets are chains of 12 line ranges (dc_vmpeek.h, 4 KiB in all); the line pool is the unused tail of
+ * the scratch frame after the block store's metadata (dc_zr_init: DC_ZR_META), 576 lines, no memory of its own. */
 #define NXL ((DC_VM_FRAME - DC_ZR_MAXLEN - DC_ZR_META) / 32u)   /* snapshot lines in the scratch frame's tail */
 #include "dc_vmpeek.h"                  /* xw_t want sets, xln line pool (zscratch + DC_ZR_MAXLEN + DC_ZR_META) */
 static uint8_t xg[NXW];                 /* per set: generation, bumped when the set is given to a page (dc_vm_peek memo) */
@@ -746,13 +744,15 @@ int dc_vm_peek(uint32_t va, void *dst, uint32_t n) {
     if (!n || off + n > r->size || off + n < off) return -1;
     if (po + n > DC_VM_FRAME || !r->xwi) return peek_slow(r, off, dst, n);
     int o = irq_disable();
-    if (!r->apt[pg]) { irq_restore(o); return peek_slow(r, off, dst, n); }
-    const uint8_t *s = (const uint8_t *)(uintptr_t)((r->apt[pg] | 0x80000000u) + po);   /* inside one resident page */
+    const uint8_t *s;
+    if (r->apt[pg]) s = (const uint8_t *)(uintptr_t)((r->apt[pg] | 0x80000000u) + po);   /* inside one resident page */
+    else if (!r->xwi[pg] || !(s = xw_at(&xw[r->xwi[pg] - 1], po, n))) { irq_restore(o); return peek_slow(r, off, dst, n); }   /* else its snapshot */
     if (n <= 64 && !(((uintptr_t)dst | (uintptr_t)s | n) & 3)) {   /* the stub / block headers: words, no memcpy call */
         uint32_t *dw = (uint32_t *)dst;
         const uint32_t *sw = (const uint32_t *)s;
         for (uint32_t k = n >> 2; k; k--) { *dw++ = *sw++; __asm__("" : "+r"(dw), "+r"(sw)); }   /* (no memcpy pattern) */
     } else memcpy(dst, s, n);
+    if (!r->apt[pg]) { xs.snap++; irq_restore(o); return 0; }
     unsigned wi = r->xwi[pg], h = XM_H(va), k = XM_WAYS;
     if (wi) for (k = 0; k < XM_WAYS; k++)
         if (xm[h][k].va == va && xm[h][k].n >= n && xm[h][k].wi == wi && xm[h][k].gen == xg[wi - 1]) break;

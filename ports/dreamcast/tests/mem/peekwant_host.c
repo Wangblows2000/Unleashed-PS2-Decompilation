@@ -10,7 +10,7 @@
 #define NP 44u
 #define PL 2048u
 static uint8_t pool[NXL][XL], page[NP][PL * XL], xwi[NP], want[NP][PL], merged[NP], out[NP];
-static uint32_t rs = 2463534242u, bad;
+static uint32_t rs = 2463534242u, bad, hits, split;
 static uint32_t rnd(void) { rs ^= rs << 13; rs ^= rs >> 17; rs ^= rs << 5; return rs; }
 #define CHECK(c, ...) do { if (!(c)) { if (bad++ < 10) { printf("FAIL line %d: ", __LINE__); printf(__VA_ARGS__); printf("\n"); } } } while (0)
 static void reads(unsigned p, unsigned a, unsigned b) {
@@ -51,6 +51,14 @@ static void check(void) {
             int s = xw_line(&xw[xwi[p] - 1], l);
             if (s >= 0) CHECK(out[p] && in[l] && !memcmp(xln[s], page[p] + l * XL, XL), "page %u line %u: snapshot", p, l);
         }
+        for (unsigned t = 0; t < 64; t++) {              /* the one-range read against the line by line one */
+            unsigned po = rnd() % (PL * XL), n = 1 + rnd() % 160, all = 1;
+            if (po + n > PL * XL) n = PL * XL - po;
+            for (unsigned l = po / XL; l <= (po + n - 1) / XL; l++) all &= xw_line(&xw[xwi[p] - 1], l) >= 0;
+            const uint8_t *s = xw_at(&xw[xwi[p] - 1], po, n);
+            if (s) { hits++; CHECK(all && !memcmp(s, page[p] + po, n), "page %u: [%u, +%u) read", p, po, n); }
+            else split += all;                           /* all there, not in one range: the slow path reads it */
+        }
     }
     for (unsigned k = 0; k < NXW; k++) used += xw[k].slot != NULL;
     for (unsigned k = 0; k < NXL; k++) bits += xused[k >> 5] >> (k & 31) & 1u;
@@ -75,6 +83,7 @@ int main(void) {
         if (it % 64 == 0) check();
     }
     check();
-    printf("%u evictions, %u with a snapshot\npeekwant_host: %s\n", evs, snaps, bad ? "FAIL" : "PASS");
+    CHECK(hits > 1000 && split < hits / 20, "%u reads in one range, %u not", hits, split);
+    printf("%u evictions, %u with a snapshot; %u reads in one range, %u in more\npeekwant_host: %s\n", evs, snaps, hits, split, bad ? "FAIL" : "PASS");
     return bad != 0;
 }

@@ -133,4 +133,17 @@ static int xw_line(const xw_t *w, unsigned l) {         /* pool line that holds 
     }
     return -1;
 }
+/* bytes [po, po + n) of the page in the pool when one range holds them all (nearly every read: its lines were added as
+ * one), else NULL: xw_line line by line */
+static inline const uint8_t *xw_at(const xw_t *w, unsigned po, unsigned n) {
+    const unsigned a = po / XL, b = (po + n - 1u) / XL;
+    for (const xw_t *x; (x = xw_next(w)) && x->rs[0] <= a; ) w = x;
+    if (!w->n) return NULL;
+    const uint16_t *s = w->rs, *l = w->rn;
+    for (unsigned q = w->base, k = w->nr; k; k--, s++, l++) {
+        if (b < (unsigned)*s + *l) return a >= *s ? xln[q + a - *s] + po % XL : NULL;
+        q += *l;
+    }
+    return NULL;
+}
 #endif
