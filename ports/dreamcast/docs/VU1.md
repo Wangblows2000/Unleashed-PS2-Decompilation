@@ -324,6 +324,17 @@ Exactness evidence:
   TOP > 528, n outside 1-26 or header != n*208 or NLOOP != n, clipping on, guard band outside `gb_ok`, VF0.w != 1,
   a bone wrapping VU memory. Registers left as the program: VF16, VF24-27 (packet vertex n-2 / its clip row on the
   library path), VF28 / VF29, Q, I = -1, VI6 = 506, VI7, VI8, TPC.
+- Off-target packets skipped whole (hw-sil 2026-12-23; dc_vu1.c `nm_sil`, `nm_skin_sil`, `dc_nnmesh_run`; dc_vu1_native.c `dc_vu1n_sil_*`).
+  In the game these programs draw the extruded volumes of a stencil shadow pass: alpha test NEVER with AFAIL FB_ONLY (TEST 0x71001, FBP 0), i.e. on
+  the GS colour without depth. gs_pvr.c draws none of that pass (docs/PVR.md, Silhouettes), so here such a packet has no output. Decided per
+  native packet from gs_pvr.c's state, nothing else (a backend that draws the state gets every strip again): the program's first act, the PRMODE packet at 504, goes to the GS, then `gs_pvr_vu_off` with
+  the strips' tag (its PRIM; NLOOP = all the packet's vertices, for the count) says whether the state is off-target. That GS state is the same for
+  every strip of the packet (same 504, same tag words), so one answer holds for all. Not off-target: nothing is skipped, only 504 is sent once more.
+  Left as the last strip leaves it: TPC, VF16, VF24-27, VI6-8, I (`sil_off_regs`, shared with `sil_batch`), TOP / double buffer, STCYCL.
+  755c86fc / 4b85353b (rigid, no kernel) run their packet's last batch as before, which writes the registers and moves dc_vu1_kgen.
+  Not left: the TOP buffers' content, VI14, VF18.w, mem[220].z and TOP+224.. (the library's scratch; all written before they are read).
+  `sh tests/vu1/sil_eq.sh`: the skip against the same packets strip by strip, off-target and drawn in turn, drawn directly after a skip: registers, memory,
+  TOP, GS packets, TA entries; six broken copies must be seen. gs_pvr.c reports each NEVER state that writes on the GS ("alpha test NEVER with AFAIL").
 - Corpus: `mesh_corpus.py --state 0x10000 --bones-seed N` (random bone rotations up to ~35 degrees, light_local +
   extrusion at qword 0x2DC). Host meshrun -N: normal (seed 1) 1,308 native runs, close (seed 2, --dist 0.8 --yaw 0.6)
   1,216 on the library path, mid (seed 3, --dist 1.25 --yaw 0.3) 991; all 0 mismatching runs, also with -P; the family
@@ -2059,14 +2070,17 @@ Three mesh families go from the disc's records to TA vertex entries in one step:
 - Orthographic (w row 0 0 0 1; the night stages' c7a466da, about 20 batches an update; hw-strip3): 1 / w is 1 on every vertex, the depth is in the GS Z. `zdep`
   writes it after the loop as gs_pvr.c's parser converts it (depth fit solved and textured, or untextured: (Z - a) / b; no fit yet: 1). No samples go to the
   depth fit; a batch past the near limit or the window goes to the kernels. The parser's clamp to a 16-bit Z format is not done.
-- Untextured (`k->flat`): u v are not used, the depth is 1 / w as for a textured mesh (the parser maps Z by the depth fit, which approximates it).
+- Untextured (`k->flat`): u v are not used, the depth is 1 / w as for a textured mesh, in the strips and (hw-sil, gs_pvr.c `VU_STQ`) in every kernel packet:
+  layers over the same triangles match whoever draws them. The next batches join the open TA batch (before hw-sil each one opened its own). Left on
+  the depth fit, which approximates 1 / w: what `gs_pvr_vu_begin` refuses (the parser: no room, orthographic), and all before the first fit.
   Textured with GS UV registers stays refused.
 - Skinned with a second layer (hw-sean 2026-12-23; render state 3: 404d6534 + 641dc91d two bones, 4428160b + 44c00b88 one bone; the enemies of night stage 0x4E's
   battle): the program sends each batch twice, as 51e3322a / 3c86d23c do and then with uv = E (n, 1), E = mem[1012..1015], and other colour factors and caps
   (mem[500], [501], [503]), each after its PRMODE (mem[504..505]).  `skin_env` draws all batches of the first layer, then all of the second, by the same loops;
   x y and 1 / w of the two are the same words.  The game sets ABE on both; a first layer with vertex alpha 1 covers all but where its texels are translucent, and
   only there may the order of the batches show.  Not taken (the program does it): a first layer with less alpha, q not 1, the near plane, no depth
-  test or no depth write (`gs_pvr_vu_depth`: the last batch drawn is seen, hw-strip3).  `layer` writes VF1-4, 9-12, 16-18, so it moves dc_vu1_kgen (`dc_vu1n_init_same`).  A batch of which only the first
+  test or no depth write (`gs_pvr_vu_depth`: the last batch drawn is seen, hw-strip3).  All that is asked before the first layer is drawn (hw-sil; a second layer refused
+  later had its first one drawn twice; "first layers without a second" on the strips: line must stay 0; `stripbreak.sh q` / `late`).  `layer` writes VF1-4, 9-12, 16-18, so it moves dc_vu1_kgen (`dc_vu1n_init_same`).  A batch of which only the first
   layer was taken is drawn again whole by the program.  The rest of the family (3644da0e, 82b9cf29: uv from the position / from uv) is not done.
   Stripbench corpus: `mesh_corpus.py --state 3` (the second layer's alpha cap bites, the first one's does not; `stripbreak.sh cap2`); per vertex, both layers: about 500 cycles.
 - Runner `dc_strip_run` / `dc_skin_run` (called by dc_nnmesh_run / nm_skin for a program's second and later runs): the rows, uv, fog, lights are
@@ -2076,8 +2090,10 @@ Three mesh families go from the disc's records to TA vertex entries in one step:
 - Back faces: VF16.z != 0 (the program sets ADC) is the PVR's culling by winding (`gs_pvr_vu_cull`): the run has a TA batch and a header of its own,
   the header goes back to "cull if small" after it. An odd triangle that starts a strip after a near-plane cut gets one repeated vertex.
 - The old path keeps (dc_nnmesh_raw / nm_skin_codes give it its input back): a program's first run, natives off, MODE / MASK, no room or a state gs_pvr
-  refuses, flags 6, 0x12 / 0x32, silhouettes (755c86fc, 4b85353b: untextured, and dc_vu1n_run_open takes only STQ states), a skinned batch across the near plane, light set-ups
+  refuses, flags 6, 0x12 / 0x32, silhouettes (755c86fc, 4b85353b: the shadow pass, off-target), a skinned batch across the near plane, light set-ups
   with a negative colour or a cap under 128.
+- `near_batch` first leaves out the triangles whose three vertices lie beyond one edge of the drawn area + 2 pixels (hw-sil; x < edge * w, also across
+  the near plane, no division); only the vertices of the others get their entry. One such triangle between two drawn ones stays, for the strip.
 - Cuts (`near_batch`, `cut`): as the game's clipper (dc_vu1_native.c c_near_isect, c_xy_isect).  First the near plane, uv and colour linear in
   space; then its window (2048 +- 2040 GS pixels) with s/w, t/w, 1/w and the colour linear on the screen; sent as its fan.  Both parts are needed:
   the GS shades linearly on the screen, the PVR in perspective, so without the window cut a ramp towards a vertex at the near plane covers the
@@ -2120,8 +2136,9 @@ Three mesh families go from the disc's records to TA vertex entries in one step:
   ta_iv_run / ta_iv_fuse, net 0, +2 KB; ta_run's re-scan is mostly the near-plane fans (lib_emit) and the silhouettes. Constant loads
   whose UNPACK is in the DMA tag (0x536980) done from tag1_slow without staging, and mpg comparing a program's words once per transfer
   (dc_dma_chain_serial): exact (walkeq), VIF + DMA walk + MPG 5.43 -> 4.97 ms, ms per update not lower.
-- One-bone skinned packets as VIF codes: words 2 and 3 of the uv qword are 1.0. 1 / w is Q times word 2 in a653623f and 4428160b; `nm_skin_codes` wrote 0 there from
-  2026-12-22 (depth 0, u v infinite: the part vanished behind anything) until hw-strip3 (nm1_check.py checks it).
+- One-bone skinned packets as VIF codes: words 2 and 3 of the uv qword are 1.0. 1 / w is Q times word 2 in a653623f; `nm_skin_codes` wrote 0 there from
+  2026-12-22 (depth 0, u v infinite: the part vanished behind anything) until hw-strip3 (nm1_check.py checks it). 4428160b sets that word itself (pc 111):
+  it was never affected.
 
 ### Kernel pairing and vertex pipelining (2026-12-20, ws-kern; exact)
 - Flycast's cycle model (core/hw/sh4/sh4_cycles.cpp) is the SH-4's dual issue without latencies: an instruction is free
