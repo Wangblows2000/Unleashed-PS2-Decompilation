@@ -159,6 +159,8 @@ Scene cuts: Dragon Road 2 (2), 0x12 3 (3), 0x2A 8 (8), 0x36 10 (same cut with th
 
 Cache simulator: 113 -> 68 cycles per entry read. Dragon Road needs the pass (768 KiB unread, room 624); it goes when the VU1 kernels stop writing strips outside the screen.
 Scene cuts: Dragon Road start 2 (2), its 30 s run 3 (3 in the hw-shards report), 0x12 3 (3), 0x2A 8 (8), 0x36 10 (same cut with the old code: the pool, not the buffer), others 0; PVR-GUARD 0.
+Merged with hw-thrash 2e2bff317 and coldload.py applied (experiment, not on a branch): day chain 12.4 / 13.2 / 15.8 / 16.2 s, night chain MYK, EUC, PTR, EGB 14.2 / 20.0 / 21.5 / 22.4 s
+(b45d79896: 17.7 / 37.5 / 43.0 / 47.0). hw-load alone: PTR and EGB night 42-52 and 53-58 s, slower than before; needs 4c31d0258 (docs/GDROM.md "Stage loads").
 
 ## Native strips (hw-strip 71e04f27f against a6bed73e9; PROF=1 NOSTATS=1, console cost model, busy ms per update)
 | scene | base | native | change | compared |

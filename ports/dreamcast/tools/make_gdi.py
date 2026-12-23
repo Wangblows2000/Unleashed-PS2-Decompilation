@@ -147,7 +147,7 @@ class Iso:
             blba = meta_end - first; pos = {p: q + blba for p, q in pos.items()}; vol = blba + bsec
         for p, size in sizes.items(): ext[p] = (pos[p], size)
         if boot: ext[boot[0]] = (blba, boot[1])
-        used = meta_end + sum(nsec(z) for _, z in ext.values())
+        total = meta_end + sum(nsec(z) for _, z in ext.values())
         def drec(name, lba, size, isdir):
             ln = 33 + len(name) + (1 - len(name) & 1)
             r = bytes([ln, 0]) + both32(self.base + lba) + both32(size) + self.rdate + bytes([2 if isdir else 0, 0, 0]) + \
@@ -181,7 +181,7 @@ class Iso:
         pvd[881] = 1
         meta[16 * SEC:17 * SEC] = pvd
         meta[17 * SEC:17 * SEC + 7] = b'\xffCD001\x01'
-        return bytes(meta), ext, vol, used
+        return bytes(meta), ext, vol, total
 
 def scan(data, excludes):
     """-> tree {dir tuple: (subdirs, files)}, files {path tuple: abs path}"""
@@ -206,6 +206,15 @@ def merge(tree, files, ov):
     for p in sorted(f2):
         if p in files: sys.exit(f'make_gdi: {"/".join(p)} is in DATA_DIR and in an --overlay tree')
         files[p] = f2[p]; tree[p[:-1]][1].append(p[-1])
+
+def check_hashes(paths):
+    """dc_disc.c finds a file by the 32-bit FNV-1a hash of its upper-case path and refuses to boot when two are equal"""
+    seen = {}
+    for p in paths:
+        h = 2166136261
+        for c in '/'.join(p).upper().encode(): h = (h ^ c) * 16777619 & 0xFFFFFFFF
+        if h in seen: sys.exit(f'make_gdi: {"/".join(p)} and {"/".join(seen[h])} have the same path hash {h:08x} (dc_disc.c files_load): rename one')
+        seen[h] = p
 
 def ident(p):
     st = os.stat(p); return [st.st_size, st.st_mtime_ns, st.st_ino, st.st_dev]
@@ -369,6 +378,7 @@ def main(a):
         merge(tree, files, scan(ov, set()))
     if (BOOT,) in files: sys.exit('make_gdi: DATA_DIR must not contain 1ST_READ.BIN')
     tree[()][1].append(BOOT)
+    check_hashes(list(files) + [(BOOT,)])
     bsize = os.path.getsize(boot)
     iso = Iso(GD_START, date)
     meta, ext, vol, used = iso.build(tree, {p: os.path.getsize(files[p]) for p in files}, 'UNLEASHED_DC', iptoc(ipd),
