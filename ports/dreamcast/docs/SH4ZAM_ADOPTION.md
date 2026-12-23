@@ -147,12 +147,17 @@ Results, items 1, 4, 5 and the vertex loops dc_strip_f / _n put in order for the
 - Item 4: dc_skin_p 45 -> 32 and dc_skin_c 25 -> 13.5 cycles a vertex in the pipeline alone; with the cache 52 -> 48 and 28 -> 23: latency
   -12 and -10, but cache stalls +7 and +5.  dc_skin_n: 25 -> 21 possible, 0.07 ms, not done.
 - Item 3 dropped: the FSQRTs cost 0.05 - 0.25 ms of latency; not worth a culling proof.
-- Bytes of code (-O2): near_batch 1484 -> 1288, cut 1936 -> 1452, new spill 152, putp 124, dc_near_m 256; dc_strip_run (with tests()) 4072 -> 4112; skin and vertex
+- Bytes of code (-O2): near_batch 1484 -> 1396, cut 1936 -> 1504, new spill 152, putp 124, dc_near_m 256; dc_strip_run (with tests()) 4072 -> 4112; skin and vertex
   loops the same.  .bss -1352.
 - Same results: tests/vu1/near_eq.sh, old code against new on the SH-4 under both roundings, with and without a 10 kHz interrupt that uses the FP banks and purges
   the cache: sphere tests, skin and vertex loops bit for bit; near-plane entries bit for bit but the fog byte, one step in 6 of 96,404 (drawing only).
-- MOVCA.L must be the first store to its line (a store in front is lost if the line leaves the cache in between): tools/movca_order.py checks every link.  Flycast
-  has no operand cache; that the lines come out whole under interrupts is for a console to show.
+- Room: a cut triangle has at most 19 points (a plane leaves at most 3 n / 2 of n, whatever the coordinates and the rounding), 35 entries; `cut` counts its fan
+  before it writes and goes to `aside` when that does not fit into the chunk.  A batch stays within NEAR_MAX (12 entries a triangle, a convex cut's most): a fan
+  over that uses what the triangles before it left, or is not drawn.  9 and 10 points came only rounded to nearest, at the window's corners; rounded toward zero
+  (the game) 8 at most in 9 x 10^8 random cuts there.
+- MOVCA.L must be the first store to its line (a store in front is lost if the line leaves the cache in between): tools/movca_order.py checks the objects that
+  changed before each link (build/stamps/movca).  Flycast has no operand cache; that the lines come out whole under interrupts is for a console to show.
+- dc_skin_p reads 8 bytes past the last record, as before the reordering.
 
 Rejected: Matrix4_Multiply 0.1 (game state, exact only); mc_planes 0.15; memcpy size floors 0.05; the P0 guard of dc_memfast.h stays (PREF
 on a UTLB miss does nothing, so the copy would only lose its prefetch, but MOVCA.L does fault); FIPR / FTRV / FSRRA / FSCA in physics,

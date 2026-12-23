@@ -35,7 +35,7 @@ AI uint32_t ref_mixc(const uint32_t a, const uint32_t b, const float u) {
          | (((a & 0xFF00FFu) * (256 - i) + (b & 0xFF00FFu) * i) >> 8 & 0xFF00FFu);
 }
 NI uint32_t *ref_cut(uint32_t *d, const ref_cv_t *const T, const uint32_t f, const uint32_t rev) {   /* the triangle T; rev: drawn the other way round; f: its vertices in front */
-    ref_pv_t P[2][9], *a = P[0], *b = P[1];
+    ref_pv_t P[2][20], *a = P[0], *b = P[1];
     uint32_t n = 0, any = 0, all = 15;
     for (int i = 0; i < 3; i++) {
         const int j = i == 2 ? 0 : i + 1;

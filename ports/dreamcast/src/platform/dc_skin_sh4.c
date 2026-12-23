@@ -7,7 +7,7 @@
  * void dc_lit_e(r, l, n, d, V): and with an environment map's u v into the entries at d: u = the fourth row of XMTRX, v = V (n, 1).
  * void dc_skin_c(C, l, d, n, or): the entries' colour words: C l with a byte's 256 at 2^31, where FTRC saturates.
  * dc_skin_p and dc_skin_c finish a vertex under the next one's FTRV (order: a search over all legal ones with the timing model's latencies): the last
- * steps of the vertex before stand at the loop's top, the first round's go to a word on the stack.  dc_skin_p reads 16 bytes, dc_skin_c 6 floats
+ * steps of the vertex before stand at the loop's top, the first round's go to a word on the stack.  dc_skin_p reads 8 bytes, dc_skin_c 6 floats
  * past the batch's end.  In dc_skin_p r14 = the entry, r7 = the one before + 4, r12 = eol turned so that the vertex's bit is bit 28. */
 #if defined(__sh__)
 __asm__(
@@ -113,13 +113,13 @@ __asm__(
     "	fmov.s	@r4+,fr0\n"
     "	rotcl	r5\n"
     "	mov	r14,r7\n"
-    "	fmov.s	@r4+,fr1\n"
     "	fldi1	fr3\n"
     "	ftrc	fr8,fpul\n"
-    "	fmov.s	@r4+,fr2\n"
     "	dt	r3\n"
     "	bt	9f\n"
+    "	fmov.s	@r4+,fr1\n"
     "	cmp/eq	r1,r8\n"
+    "	fmov.s	@r4+,fr2\n"
     "	bt/s	1b\n"
     "	add	#28,r14\n"
     "3:\n"

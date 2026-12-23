@@ -51,8 +51,28 @@ static uint32_t dist(const uint32_t a, const uint32_t b) { union { uint32_t u; f
 static float ff(const uint32_t a) { union { uint32_t u; float f; } x = { a }; return x.f; }
 static uint32_t wd[8], bad, cnt, ents, cases, none, spl; static uint32_t mu, mq; static float mxy;
 static uint64_t tr, tn;
-static void one(void) {
-    const uint32_t form = rnd() % 5, lit = form >= 3, env = form == 4, n = 3 + rnd() % 24, sw = lit ? 6 : 5;
+static uint32_t most, big[20];           /* the largest cut polygon of the one-triangle batches; how often each size came */
+/* corner: a triangle whose cut has its points within 3 float steps of the clipper's window's corners: rounding makes more than a convex one's 8.
+ * Found on the host: 2 x 10^8 random ones gave 9 points 807 times rounded to nearest, never rounded toward zero (the game's mode); 10 by changing those
+ * by single float steps.  Window (S.g), S.lo, three x y w; points rounded to nearest */
+static const uint32_t CT[][14] = {
+    { 0xC4E8C4C1, 0x45240AF4, 0xC4D5399F, 0x4503FAE2, 0x3FC1DA44, 0x4ACFFE86, 0xCAB0F726, 0x00000000, 0xC5306FD1, 0x45481467, 0x3FC20BC9, 0xC726E07B, 0x473D3D18, 0x41B78830 },   /* 9 */
+    { 0xC4B1E99E, 0x44F16409, 0xC4D7B0F9, 0x45060306, 0x3F2F3BB8, 0xC68D9C67, 0x46D555EE, 0x414BC3ED, 0xC4BB9AEF, 0xC43C3781, 0x3EDF6401, 0x46C02314, 0xC6ABAE6A, 0x414BC3EE },   /* 9 */
+    { 0xC4FD462B, 0x45307A7A, 0xC4ED50B1, 0x4514B26C, 0x3F624670, 0xC4E16F36, 0xC4D33AD1, 0x3F63DC58, 0xC5DB5EA1, 0xC5CD8C0B, 0x405DBB0B, 0x4916661A, 0x4904A7BA, 0x00000000 },   /* 9 */
+    { 0xC4F5EB9E, 0x45288F2F, 0xC4E5D8CF, 0x450F4863, 0x400C5484, 0x476C30B8, 0x4748C5AC, 0x41B35B84, 0x3B7FFFEB, 0x00000000, 0x00000000, 0xC6F8D859, 0xC6E89499, 0x418185B5 },   /* 10 */
+    { 0xC4FD2D2C, 0x452EC736, 0xC4E78921, 0x45139D95, 0x4019545C, 0xC728CD9B, 0x4744D7BB, 0x41AAAF8B, 0x00000000, 0x3B80004F, 0x00000000, 0x47691055, 0xC71A5FE9, 0x41AAAF9C },   /* 10 */
+    { 0xC4F5EB5C, 0x45288F41, 0xC4E5D8E0, 0x450F4886, 0x400C54B8, 0x476C30DF, 0x4748C5E9, 0x41B35B8E, 0x3B800011, 0x00000000, 0x00000000, 0xC6F8D806, 0xC6E8949C, 0x418185AD },   /* 10 */
+};
+#define NCT (sizeof CT / sizeof CT[0])
+static void corner_tri(uint32_t *const r, const uint32_t sw, const uint32_t *const t) {
+    for (int i = 0; i < 16; i++) S.M[i] = 0;
+    S.M[0] = S.M[5] = S.M[11] = 1; S.M[10] = 0.5f;                /* x y w = the record's x y z */
+    for (int i = 0; i < 4; i++) S.g[i] = ff(t[i]);
+    S.lo = ff(t[4]); S.wk = 0;
+    for (uint32_t i = 0; i < 9; i++) r[sw * (i / 3) + 1 + i % 3] = t[5 + i];
+}
+static void one(const uint32_t *const corner) {
+    const uint32_t form = rnd() % 5, lit = form >= 3, env = form == 4, rn = rnd() % 32, n = corner ? 3 : rn < 3 ? rn : rn == 3 ? DC_NM1_VMAX : 3 + rnd() % 24, sw = lit ? 6 : 5;
     S.fam = lit ? DC_STRIP_CLIP | DC_STRIP_LIT | (env ? DC_STRIP_ENV : 0) : DC_STRIP_CLIP;
     const float kx = rf(0.8f, 1.3f), ky = rf(0.9f, 1.1f), ox = -rf(1700, 1740) * kx, oy = -rf(1800, 1840) * ky;
     S.g[0] = 8 * kx + ox; S.g[1] = 4088 * kx + ox; S.g[2] = 8 * ky + oy; S.g[3] = 4088 * ky + oy;
@@ -83,11 +103,12 @@ static void one(void) {
         r[0] = rnd(); for (int j = 0; j < 3; j++) { p[j] += rf(-sz, sz); q[1 + j] = p[j]; }
         r[4] = rnd(); if (lit) r[5] = rnd() & 0xFFFF;
     }
+    if (corner) corner_tri(rec, sw, corner);
     uint32_t st = 0;
     if (rnd() & 1) for (uint32_t i = 3; i + 3 <= n; i++) if (!(rnd() % 5)) { st |= 1u << i; i += 2; }
     dc_strip_xm(S.M);
     uint64_t t0 = timer_ns_gettime64();
-    const uint32_t a = ref_near_batch(refb, rec, n, st);
+    const uint32_t a = n < 3 ? 0 : ref_near_batch(refb, rec, n, st);
     if (S.at && a) ptab(refb, a);
     uint64_t t1 = timer_ns_gettime64();
     dc_vu1_ta_t *const k = &dc_vu1n_fb_k;
@@ -100,7 +121,14 @@ static void one(void) {
     const uint32_t b = near_batch(k, &d, rec, n, st);
     uint64_t t3 = timer_ns_gettime64();
     tr += t1 - t0; tn += t3 - t2;
-    cases++; ents += a; none += !a; spl += nextc != 0;
+    cases++; if (n == 3 && b < 40) { const uint32_t pt = b ? (b >> 1) + 2 : 0; big[pt < 20 ? pt : 19]++; if (pt > most) most = pt; }
+    if (b > NEAR_MAX) { bad++; printf("NEAR_EQ case %lu: %lu entries, more than the batch's room\n", (unsigned long)cases, (unsigned long)b); }
+    {   /* the end it returns, and the chunk's */
+        uint32_t e = o0 + b, g = 0; for (; e > CH; e -= CH) g += 2;
+        if (d != pool + 8 * (CH * g + e) || k->dend != pool + 8 * CH * (g + 1)) { bad++; if (bad < 12) printf("NEAR_EQ case %lu n %lu: end %ld, chunk's end %ld; expected %lu, %lu\n", (unsigned long)cases, (unsigned long)n,
+            (long)(d - pool) / 8, (long)(k->dend - pool) / 8, (unsigned long)(CH * g + e), (unsigned long)(CH * (g + 1))); }
+    }
+    ents += a; none += !a; spl += nextc != 0;
     if (pool[8 * CH] != 0xDEADBEEF) { bad++; printf("NEAR_EQ case %lu: a write past the chunk\n", (unsigned long)cases); }
     if (a != b) { cnt++; if (cnt < 6) printf("NEAR_EQ case %lu form %lu n %lu: %lu entries, reference %lu\n", (unsigned long)cases, (unsigned long)form, (unsigned long)n, (unsigned long)b, (unsigned long)a); return; }
     uint32_t c = 0, i = o0; int w = -1;
@@ -194,6 +222,32 @@ static void vloops(void) {
     }
     printf("NEAR_EQ vertex loops: 20000 batches, %lu vertices, %lu differ\n", (unsigned long)vs, (unsigned long)diff);
 }
+/* cut() alone with entries and records that do not belong together: polygons that cross themselves, up to 16 points; `left` and the chunk's end anywhere */
+static void cuts(void) {
+    uint32_t pts = 0, not_ = 0, asd = 0, diff = 0; static uint32_t e[24] __attribute__((aligned(32)));
+    for (int c = 0; c < 40000; c++) {
+        const uint32_t f = 1 + rnd() % 7, rev = rnd() & 1; ref_cv_t T[3];
+        for (int i = 0; i < 16; i++) S.M[i] = 0;
+        S.M[0] = S.M[5] = S.M[11] = 1; dc_strip_xm(S.M);
+        for (uint32_t i = 0; i < 3; i++) {
+            f32a *const v = (f32a *)e + 8 * i, *const q = (f32a *)rec + 5 * i; const uint32_t h = rnd();
+            const float x = rnd() & 7 ? S.g[h & 1] + (h & 2 ? 100.0f : -100.0f) : rf(-9e3f, 9e3f), y = rnd() & 7 ? S.g[2 + (h >> 2 & 1)] + (h & 8 ? 100.0f : -100.0f) : rf(-9e3f, 9e3f);
+            e[8 * i] = 0xE0000000u; v[1] = x; v[2] = y; v[3] = rf(0.01f, 1); v[4] = rf(-9, 9); v[5] = rf(-9, 9); e[8 * i + 6] = rnd(); e[8 * i + 7] = 0;
+            const uint32_t m = rnd(); const int in = (int)(f >> i & 1);   /* the point at w = lo half way between a vertex in front and one at 0: anywhere */
+            q[1] = in ? 2 * S.lo * (S.g[m & 1] + (m & 2 ? 100.0f : -100.0f)) : 0; q[2] = in ? 2 * S.lo * (S.g[2 + (m >> 2 & 1)] + (m & 8 ? 100.0f : -100.0f)) : 0; q[3] = in ? 2 * S.lo : 0;
+            T[i].x = q[1]; T[i].y = q[2]; T[i].w = q[3]; T[i].u = v[4]; T[i].v = v[5]; T[i].c = e[8 * i + 6]; memcpy(T[i].e, e + 8 * i, 16); T[i].o = ref_beyond(x, y);
+        }
+        const uint32_t a = (uint32_t)(ref_cut(refb, T, f, rev) - refb) >> 3, p = a ? (a >> 1) + 2 : 0, left = rnd() & 3 ? 288 : rnd() % 40, o = rnd() % (CH + 1);
+        if (p > pts) pts = p;
+        for (uint32_t i = 0; i < 8 * 40; i++) pool[8 * CH + i] = 0xDEADBEEF;
+        uint32_t *const d = pool + 8 * o, *const x = cut(d, pool + 8 * CH, left, e, rec, 5, f, rev), *const w = a <= left && a > CH - o ? aside : d;
+        const uint32_t want = a <= left ? a : 0; uint32_t k = x != w + 8 * want; not_ += a > left; asd += w != d;
+        for (uint32_t i = 0; i < 8 * want; i++) k |= w[i] != refb[i] && (i & 7) != 7;
+        for (uint32_t i = 0; i < 8 * 40; i++) k |= pool[8 * CH + i] != 0xDEADBEEF;
+        if (k && diff++ < 5) printf("NEAR_EQ cut case %d front %lu left %lu at %lu: end %ld, reference %lu entries\n", c, (unsigned long)f, (unsigned long)left, (unsigned long)o, (long)(x - w) / 8, (unsigned long)a);
+    }
+    printf("NEAR_EQ cuts: 40000 polygons, up to %lu points, %lu refused, %lu over a chunk's end, %lu differ\n", (unsigned long)pts, (unsigned long)not_, (unsigned long)asd, (unsigned long)diff);
+}
 int main(int argc, char **argv) {
     (void)argc; (void)argv;
     for (int rm = 1; rm >= 0; rm--) for (int on = 0; on < 2; on++) {       /* the game's rounding (toward zero), then to nearest */
@@ -201,8 +255,11 @@ int main(int argc, char **argv) {
         for (int i = 0; i < 256; i++) at[i] = (uint8_t)(255 - i);
         if (on) { irq_set_handler(EXC_TMU1_TUNI1, isr, NULL); TMU_TCOR1 = TMU_TCNT1 = 50000000u / (4u * 10000u); TMU_TCR1 = 0x0020u; irq_set_priority(IRQ_SRC_TMU1, 15); TMU_TSTR = TMU_TSTR | 2u; }
         bad = cnt = ents = cases = none = spl = mu = mq = 0; mxy = 0; tr = tn = 0; sd = 0x1234567u + (uint32_t)on;
-        for (int i = 0; i < 20000; i++) one();
-        spheres(); skin(); vloops();
+        for (int i = 0; i < 20000; i++) one(NULL);
+memset(big, 0, sizeof big); most = 0;
+        for (uint32_t i = 0; i < 100 * NCT; i++) one(CT[i % NCT]);
+        printf("NEAR_EQ window corners: %lu cases, largest cut %lu points; 9 points %lu, 10 points %lu\n", (unsigned long)(100 * NCT), (unsigned long)most, (unsigned long)big[9], (unsigned long)big[10]);
+        cuts(); spheres(); skin(); vloops();
         if (on) { TMU_TSTR = TMU_TSTR & ~2u; TMU_TCR1 = 0; irq_set_priority(IRQ_SRC_TMU1, 0); }
         printf("NEAR_EQ words not the same bits: command %lu, x %lu, y %lu, 1/w %lu, u %lu, v %lu, colour %lu, fog %lu\n", (unsigned long)wd[0], (unsigned long)wd[1], (unsigned long)wd[2], (unsigned long)wd[3], (unsigned long)wd[4], (unsigned long)wd[5], (unsigned long)wd[6], (unsigned long)wd[7]);
         memset(wd, 0, sizeof wd);

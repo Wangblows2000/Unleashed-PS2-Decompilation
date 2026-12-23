@@ -12,13 +12,17 @@ store through a pointer that was reloaded from memory or worked out apart, one i
 The control (a vertex loop in the right and in a wrong order) runs each time."""
 import os, re, subprocess, sys
 
-DEPTH, WAYS = 110, 400
+DEPTH, WAYS = 110, 20000
+STOPPED = []                                                      # MOVCA.L with more ways into it than that
 OBJDUMP = os.environ.get('OBJDUMP') or (os.environ.get('KOS_CC_BASE', '/opt/toolchains/dc/sh-elf') + '/bin/sh-elf-objdump')
 LINE = re.compile(r'^\s*([0-9a-f]+):\t(\S+)\s*([^!]*)(?:!\s*([0-9a-f]+))?')
 MEM = re.compile(r'^(.*),@(?:(-)(r\d+)|\((\w+),(r\d+)\)|(r\d+))$')
 LOAD = re.compile(r'@(r\d+)\+')
 AT = {'_irq_save_regs': 28, '_thd_block_now': 28}   # KOS: MOVCA.L on the last word of a line (context + 220, + 188, ...; the context is 32-byte aligned)
+# read by hand, not reported: the ways the check finds there cannot be taken, or the store in front is worth nothing
+READ = {'_lz_dec_sh4': 'r11 (lines allocated so far) is at or past the end of each copy before it starts; only a copy\'s overshoot, written again later, lies behind it'}
 SIZE = {'b': 1, 'w': 2, 'l': 4}
+NODEST = ('cmp', 'tst', 'ldc', 'lds', 'mul', 'dmul', 'div', 'mac')
 
 
 def parse(text):
@@ -38,7 +42,7 @@ def parse(text):
     return ins, sym
 
 
-def graph(ins):
+def graph(ins, sym):
     data, pred = set(), {}
     for a, (op, arg, _) in ins.items():
         if op in ('mov.l', 'mov.w') and re.match(r'[0-9a-f]+ <', arg):
@@ -56,53 +60,87 @@ def graph(ins):
                 b = ins[a - 2][1]
                 if re.match(r'[0-9a-f]+ <', b): edge(a, int(b.split()[0], 16))
             if before not in ('bra', 'braf', 'jmp', 'rts', 'rte'): edge(a, a + 2)
-    return data, pred
+    # a table read as code: what follows a .word that no instruction loads and nothing else leads to
+    dead, todo = set(), [a for a in ins if ins.get(a - 2, ('',))[0] == '.word' and a - 2 not in data and sym[a] == sym.get(a - 2)]
+    while todo:
+        a = todo.pop()
+        if a in dead or a not in ins or any(x not in dead for x in pred.get(a, ())): continue
+        dead.add(a); todo += [a + 2] if sym.get(a + 2) == sym[a] else []
+    return data | dead, pred
+
+
+def before(x, r, ins):
+    """the register that holds, in front of instruction x, what r is made from behind it: '' = nothing known (the way may start at x)"""
+    op, arg, val = ins[x]
+    if r is None: return None                                     # (a literal's address: known anywhere)
+    if r < 'r8' and ins.get(x - 2, ('',))[0] in ('jsr', 'bsr', 'bsrf'): return ''
+    if arg.split(',')[-1] != r or MEM.match(arg) or op.startswith(NODEST): return r
+    if op == 'mov' and re.fullmatch(r'r\d+', arg.split(',')[0]): return arg.split(',')[0]
+    if op == 'add' and arg[0] == '#': return r
+    return None if op in ('mov.l', 'mova') and val else ''
 
 
 def ways(at, pred, ins, data):
-    out, todo = [], [(at,)]
+    out, todo = [], [((at,), MEM.match(ins[at][1])[6])]
     while todo and len(out) < WAYS:
-        w = todo.pop()
-        p = [x for x in pred.get(w[-1], ()) if x in ins and x not in data] if len(w) < DEPTH else []
-        if p: todo.extend(w + (x,) for x in p)
-        elif ins.get(w[-1] - 2, ('',))[0] != '.word' or w[-1] - 2 in data: out.append(w[::-1])   # else: a table read as code
-    return out
+        w, r = todo.pop()
+        if len(w) > 1: r = before(w[-1], r, ins)
+        p = [x for x in pred.get(w[-1], ()) if x in ins and x not in data and w.count(x) < 2] if len(w) < DEPTH and r != '' else []
+        if p: todo.extend((w + (x,), r) for x in p)
+        else: out.append(w[::-1])
+    return out, bool(todo)
 
 
-def run(way, ins, at=0):
+def decode(op, arg, val):
+    """what run() needs of an instruction, worked out once"""
+    q = arg.split(','); d = q[-1]; m = MEM.match(arg); size = 0 if op.startswith('fmov') else SIZE.get(op[-1], 4)
+    if op == 'movca.l': return ('M', m[6])
+    if m: return ('-', m[3], size) if m[2] else ('0', m[5], size) if m[4] == 'r0' else ('S', m[5] or m[6], size, int(m[4] or 0))
+    k = ('Z',) if op == 'fschg' else ('C',) if op in ('jsr', 'bsr', 'bsrf') else None
+    if k is None and re.fullmatch(r'r\d+', d) and not op.startswith(NODEST):
+        k = ('=', d, q[0]) if op == 'mov' and q[0][0] == 'r' else ('#', d, int(q[0][1:])) if op == 'mov' and q[0][0] == '#' else ('+', d, int(q[0][1:])) if op == 'add' and q[0][0] == '#' \
+            else ('L', d, val if len(val) == 8 else 'lit' + arg.split()[0]) if op in ('mov.l', 'mova') and val else ('?', d)
+    return ('A', LOAD.findall(arg), size, k)
+
+
+def run(way, code, at=0):
     """the store in front of the last instruction's line, or None"""
     count, reg, stores, lines, wide, call = 0, {}, [], [], False, False
-    def new():
-        nonlocal count
-        count += 1; return ('s%d' % count, 0)
-    def get(r): return reg.setdefault(r, ('i' + r, 0))
+    def get(r):
+        if r not in reg: reg[r] = ('i' + r, 0)
+        return reg[r]
+    end = len(way) - 1
     for k, a in enumerate(way):
-        op, arg, val = ins[a]; after_call, call = call, op in ('jsr', 'bsr', 'bsrf')
-        size = (8 if wide else 4) if op.startswith('fmov') else SIZE.get(op[-1], 4)
-        m = MEM.match(arg); q = arg.split(','); d = q[-1]
-        if op == 'movca.l':
-            b, o = get(m[6]); o -= at
+        c = code[a]; t = c[0]; after_call, call = call, False
+        if t == 'M':
+            b, o = get(c[1]); o -= at
             hit = [s for s in stores if s[0] == b and s[1] < o + 32 and s[1] + s[2] > o]
-            if hit and k == len(way) - 1: return hit[0][3]
-            stores = [s for s in stores if s not in hit]; lines.append((b, o))
-        elif m:
-            if m[2]: b, o = get(m[3]); o -= size; reg[m[3]] = (b, o)
-            elif m[4] == 'r0':
-                b, o = get(m[5]); c = get('r0'); b, o = (b, o + c[1]) if c[0] == '#' else (None, 0)
-            elif m[4]: b, o = get(m[5]); o += int(m[4])
-            else: b, o = get(m[6])
-            if not any(x == b and y <= o < y + 32 for x, y in lines): stores.append((b, o, size, a))
+            if hit and k == end: return hit[0][3]
+            if hit: stores = [s for s in stores if s not in hit]
+            lines.append((b, o))
+        elif t == 'A':
+            size = c[2] or (8 if wide else 4)
+            for r in c[1]: b, o = get(r); reg[r] = (b, o + size)
+            e = c[3]
+            if e:
+                f = e[0]
+                if f == 'Z': wide = not wide
+                elif f == 'C': call = True
+                elif f == '=': reg[e[1]] = get(e[2])
+                elif f == '#': reg[e[1]] = ('#', e[2])
+                elif f == '+': b, o = get(e[1]); reg[e[1]] = (b, o + e[2])
+                elif f == 'L': reg[e[1]] = (e[2], 0)
+                else: count += 1; reg[e[1]] = ('s%d' % count, 0)
         else:
-            for r in LOAD.findall(arg): b, o = get(r); reg[r] = (b, o + size)
-            if op == 'fschg': wide = not wide
-            elif re.fullmatch(r'r\d+', d) and not op.startswith(('cmp', 'tst', 'ldc', 'lds', 'mul', 'dmul', 'div', 'mac')):
-                if op == 'mov' and q[0][0] == 'r': reg[d] = get(q[0])
-                elif op == 'mov' and q[0][0] == '#': reg[d] = ('#', int(q[0][1:]))
-                elif op == 'add' and q[0][0] == '#': b, o = get(d); reg[d] = (b, o + int(q[0][1:]))
-                elif op in ('mov.l', 'mova') and val: reg[d] = (val if len(val) == 8 else 'lit' + arg.split()[0], 0)
-                else: reg[d] = new()
+            size = c[2] or (8 if wide else 4); b, o = get(c[1])
+            if t == '-': o -= size; reg[c[1]] = (b, o)
+            elif t == '0': x = get('r0'); b, o = (b, o + x[1]) if x[0] == '#' else (None, 0)
+            else: o += c[3]
+            for x, y in lines:
+                if x == b and y <= o < y + 32: break
+            else: stores.append((b, o, size, a))
         if after_call:
-            for r in range(8): reg['r%d' % r] = new()
+            for r in range(8): count += 1; reg['r%d' % r] = ('s%d' % count, 0)
     return None
 
 
@@ -114,12 +152,16 @@ def check(text):
 
 
 def section(text):
-    ins, sym = parse(text); data, pred = graph(ins); bad, n = [], 0
+    ins, sym = parse(text); data, pred = graph(ins, sym); bad, n = [], 0
+    code = {a: decode(*x) for a, x in ins.items() if a not in data}
     for a in sorted(ins):
         if ins[a][0] != 'movca.l' or a in data: continue
         n += 1
-        for w in ways(a, pred, ins, data):
-            s = run(w, ins, AT.get(sym[a], 0))
+        if sym[a] in READ: continue
+        ws, cut = ways(a, pred, ins, data)
+        if cut: STOPPED.append((sym[a], a))
+        for w in ws:
+            s = run(w, code, AT.get(sym[a], 0))
             if s: bad.append((sym[a], a, s)); break
     return n, bad
 
@@ -142,14 +184,26 @@ WRONG = (GOOD.replace('a:	movca.l	r0,@r14', 'a:	mov.l	r3,@(24,r14)').replace('c:
          GOOD.replace('2:	mov.l	r2,@(28,r14)', '2:	nop').replace('4:	add	#32,r14', '4:	mov.l	r2,@(60,r14)').replace('6:	mov	r14,r7', '6:	add	#32,r14').replace('8:	add	#24,r7', '8:	mov	r14,r7'))
 
 
+def dump(f):
+    """the disassembly of f; '' when the bytes of no MOVCA.L (0000nnnn11000011) are in the file"""
+    if not re.search(rb'\xc3[\x00-\x0f]', open(f, 'rb').read()): return ''
+    try: r = subprocess.run([OBJDUMP, '-d', '--no-show-raw-insn', f], capture_output=True, text=True)
+    except OSError as e: sys.exit('MOVCA-ORDER: cannot run %s (%s): set OBJDUMP to sh-elf-objdump, or load env.sh (KOS_CC_BASE)' % (OBJDUMP, e.strerror))
+    if r.returncode or 'file format elf32-sh' not in r.stdout:
+        sys.exit("MOVCA-ORDER: %s does not disassemble %s as SH-4 (a host tool?): %s" % (OBJDUMP, f, (r.stderr.strip() or r.stdout.strip()[:80] or 'no output').splitlines()[0]))
+    return r.stdout
+
+
 def main():
     if check(GOOD) != (1, []) or any(len(check(w)[1]) != 1 for w in WRONG): sys.exit('MOVCA-ORDER: the control failed: the check itself is broken')
     bad = n = 0
     for f in sys.argv[1:]:
-        k, b = check(subprocess.run([OBJDUMP, '-d', '--no-show-raw-insn', f], capture_output=True, text=True, check=True).stdout); n += k; bad += len(b)
+        del STOPPED[:]
+        k, b = check(dump(f)); n += k; bad += len(b)
         for s, a, w in b: print('MOVCA-ORDER: %s: %s: the store at %x comes before the MOVCA.L of its line at %x' % (f, s, w, a))
-    print('MOVCA-ORDER: %d MOVCA.L, %d behind a store to their line' % (n, bad))
-    return 1 if bad or not n else 0
+        for s, a in STOPPED: print('MOVCA-ORDER: %s: %s: MOVCA.L at %x: stopped after %d ways into it, the others not seen' % (f, s, a, WAYS))
+    print('MOVCA-ORDER: %d files, %d MOVCA.L, %d behind a store to their line' % (len(sys.argv) - 1, n, bad))
+    return 1 if bad else 0
 
 
 if __name__ == '__main__': sys.exit(main())

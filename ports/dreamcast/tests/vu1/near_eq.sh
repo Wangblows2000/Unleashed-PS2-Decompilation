@@ -1,5 +1,5 @@
 #!/bin/bash
-# tests/vu1/near_eq.sh OUTDIR [break] : near_eq.elf, and with `break` nine wrong copies of dc_strip.c / dc_near_m, each of which the test must show.
+# tests/vu1/near_eq.sh OUTDIR [break] : near_eq.elf, and with `break` eleven wrong copies of dc_strip.c / dc_near_m, each of which the test must show.
 # dc_skin_sh4.c's and dc_strip_sh4.c's loops as they were at 5b081e326 come out of git.
 # Run: tools/input/run_script.py PAD OUTDIR/near_eq.elf --until-serial "NEAR_EQ DONE"  (PAD: `wait 90000`)
 set -e
@@ -17,7 +17,9 @@ x() { local n=$1 f=$2; shift 2; sed "$@" $f > $O/$n.c; ! cmp -s $f $O/$n.c || { 
 x bk_start $C 's/~(starts >> 1 | starts >> 2);/~(starts >> 2);/'; b bk_start $O/bk_start.c $K                  # a triangle over a strip start
 x bk_swap $C 's/const uint32_t swp = odd \&/const uint32_t swp = 0 \&/'; b bk_swap $O/bk_swap.c $K               # winding
 x bk_lo $C 's/q = 1.0f \/ S.lo;/q = 1.0005f \/ S.lo;/'; b bk_lo $O/bk_lo.c $K                                    # cut vertices
-x bk_room $C 's/enum { CUT_MAX = 12 }/enum { CUT_MAX = 1 }/'; b bk_room $O/bk_room.c $K                          # a chunk's end
+x bk_room $C 's/if (__builtin_expect(d + 8 \* c > dend, 0)) d = aside;//'; b bk_room $O/bk_room.c $K                    # a chunk's end
+x bk_left $C 's/if (__builtin_expect(c > left, 0)) return d;//'; b bk_left $O/bk_left.c $K                                       # the batch's room
+x bk_max $C 's/CUT_PTS = 19/CUT_PTS = 9/'; b bk_max $O/bk_max.c $K                                                       # no more than 9 points
 x bk_edge $K 's/	or	r7,r3/	mov	r7,r3/'; b bk_edge $PWD/$C $O/bk_edge.c                                          # one edge's mask lost
 sed 's/shld	r9,r2/shld	r10,r2/' src/platform/dc_skin_sh4.c > $O/bk_skin.c; kos-cc $F -c $O/bk_skin.c -o $O/b.o; b bk_skin $PWD/$C $K; kos-cc $F -c src/platform/dc_skin_sh4.c -o $O/b.o   # green
 sed 's/@(10,r4),r0/@(8,r4),r0/' src/platform/dc_skin_sh4.c > $O/bk_blend.c; kos-cc $F -c $O/bk_blend.c -o $O/b.o; b bk_blend $PWD/$C $K; kos-cc $F -c src/platform/dc_skin_sh4.c -o $O/b.o   # the weight of two bones

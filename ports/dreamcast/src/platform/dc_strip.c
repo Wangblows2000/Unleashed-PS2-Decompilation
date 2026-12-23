@@ -312,11 +312,10 @@ AI uint32_t tests(const dc_nnmesh_pk_t *const t) {
  * colour unless the window cuts it first (tutorial ground: the dirt layer over the grass).  XMTRX = S.M.
  * dc_near_m (dc_strip_near_sh4.c) finds the triangles that show anything, the batch's own loop makes the entries of their vertices (NE; what it
  * writes for a vertex at or behind the eye is not used), here they are put in order.  The entries go straight into the list's chunk; only a
- * triangle's that may not fit any more go through `aside`.  MOVCA.L: whole entries of 32 bytes, all eight words stored right behind it */
+ * triangle's that do not fit any more go through `aside`.  MOVCA.L: whole entries of 32 bytes, all eight words stored right behind it */
 typedef struct { float x, y, q, s, t; uint32_t c; } pv_t;            /* on the screen: s = u q, t = v q */
 void dc_near_m(const float *c, const uint32_t *pos, uint32_t *o, uint32_t n, uint32_t gap);
 static uint32_t NE[8 * DC_NM1_VMAX] __attribute__((aligned(32)));
-enum { CUT_MAX = 12 };                  /* entries of one triangle, cut (near plane and four edges: a fan of at most 6) */
 AI uint32_t beyond(const float x, const float y) {
     return (uint32_t)(x < S.g[0]) | (uint32_t)(x > S.g[1]) << 1 | (uint32_t)(y < S.g[2]) << 2 | (uint32_t)(y > S.g[3]) << 3;
 }
@@ -335,9 +334,12 @@ AI uint32_t mixc(const uint32_t a, const uint32_t b, const float u) {
     return (((a >> 8 & 0xFF00FFu) * (256 - i) + (b >> 8 & 0xFF00FFu) * i) & 0xFF00FF00u)
          | (((a & 0xFF00FFu) * (256 - i) + (b & 0xFF00FFu) * i) >> 8 & 0xFF00FFu);
 }
-/* the triangle of entries e, records r (sw words each); rev: drawn the other way round; f: its vertices in front */
-NI uint32_t *cut(uint32_t *d, const uint32_t *const e, const uint32_t *const r, const uint32_t sw, const uint32_t f, const uint32_t rev) {
-    pv_t P[2][20], *a = P[0], *b = P[1];
+enum { CUT_PTS = 19, CUT_MAX = 2 * (CUT_PTS - 2) + 1 };           /* points of one triangle, cut, at most; entries of their fan */
+/* the triangle of entries e, records r (sw words each); rev: drawn the other way round; f: its vertices in front.  To d, or to `aside` when it does
+ * not fit before dend; returns the end.  More than `left` entries: none.  No bound on the points is assumed here but the array's: a plane
+ * leaves in + (sign changes round the polygon) <= in + 2 min(in, out) <= 3 n / 2 of n points, whatever the coordinates are */
+NI uint32_t *cut(uint32_t *d, const uint32_t *const dend, const uint32_t left, const uint32_t *const e, const uint32_t *const r, const uint32_t sw, const uint32_t f, const uint32_t rev) {
+    pv_t P[2][CUT_PTS], *a = P[0], *b = P[1];                          /* 3 -> 4, 6, 9, 13, 19 (a convex one: 8; rounding makes 9 and 10) */
     uint32_t n = 0, any = 0, all = 15;
     for (int i = 0; i < 3; i++) {
         const int j = i == 2 ? 0 : i + 1;
@@ -386,6 +388,9 @@ NI uint32_t *cut(uint32_t *d, const uint32_t *const e, const uint32_t *const r, 
         pv_t *const h = a; a = b; b = h; n = m;
     }
     if (n < 3) return d;
+    const uint32_t c = 2 * (n - 2) + (n & 1);                     /* entries: a strip of 4 for two triangles, of 3 for the last odd one */
+    if (__builtin_expect(c > left, 0)) return d;
+    if (__builtin_expect(d + 8 * c > dend, 0)) d = aside;
     /* the program's fan from the first point (other diagonals shade otherwise on the PVR), two triangles a strip */
     for (uint32_t i = 1; i + 1 < n; i += 2) {
         d = putp(d, &a[i]);
@@ -410,6 +415,7 @@ NI uint32_t *spill(dc_vu1_ta_t *const k, uint32_t *d, uint32_t left) {
 /* the batch's entries at *dd (and in the chunks after it: k->dend); returns their number */
 NI uint32_t near_batch(dc_vu1_ta_t *const k, uint32_t **const dd, const uint32_t *const r, const uint32_t n, const uint32_t starts) {
     const uint32_t lit = S.fam & DC_STRIP_LIT, sw = lit ? 6 : 5;
+    if (n < 3) return 0;
     /* the drawn area (2 pixels more; not known: the clipper's window) in XMTRX's units: a triangle with all three vertices beyond one of its
      * edges shows nothing, also one across the near plane (the edge's plane goes through the eye: no division) */
     float c[9]; uint32_t o[3];
@@ -430,7 +436,7 @@ NI uint32_t near_batch(dc_vu1_ta_t *const k, uint32_t **const dd, const uint32_t
     if (lit) { light(r + sw * v0, NE + 8 * v0, v1 - v0 + 1); dc_strip_xm(S.M); }
     dr |= dr << 1 & dr >> 1 & (in & in >> 1 & in >> 2);           /* one left out between two drawn ones: the strip goes on */
     const uint32_t odd = S.cull != PVR_CULLING_SMALL;             /* a strip's odd triangles are wound the other way: kept so */
-    uint32_t *d = *dd, *s = d, *lim = k->dend - 8 * CUT_MAX;      /* s: from here on ptab is due */
+    uint32_t *d = *dd, *s = d, *dend = k->dend;                   /* s: from here on ptab is due */
     uint32_t open = 0, s0 = 0, ne = 0;                            /* vertices i, i + 1 are the open strip's last two; s0: the strip's first */
     for (uint32_t i = 0; i + 2 <= v1; i++) {
         const uint32_t st = starts >> (i + 1) & 3;
@@ -440,20 +446,24 @@ NI uint32_t near_batch(dc_vu1_ta_t *const k, uint32_t **const dd, const uint32_t
             continue;
         }
         const uint32_t swp = odd & (i - s0), *const e = NE + 8 * i;
-        uint32_t *const w = __builtin_expect(d > lim, 0) ? aside : d, *x = w;
+        uint32_t *w = d, *x;
         if ((in >> i & 7) == 7) {
             const uint32_t *q = e + 16;
+            if (__builtin_expect(d + 8 * 4 > dend, 0)) w = aside;
+            x = w;
             if (!open) { q = e; open = 1; if (swp) x = put(x, e); }
             do { x = put(x, q); q += 8; } while (q <= e + 16);
         } else {
             if (open) { d[-8] = EOL; open = 0; }
-            x = cut(x, e, r + sw * i, sw, ft >> i & 7, swp & 1);
+            /* the batch's room is 12 entries a triangle (NEAR_MAX: the convex most); more, from rounding, only out of what others left */
+            x = cut(d, dend, 12 * (DC_NM1_VMAX - n + i + 1) - ne, e, r + sw * i, sw, ft >> i & 7, swp & 1);
+            if (__builtin_expect((uint32_t)x - (uint32_t)aside <= 32 * CUT_MAX, 0)) w = aside;
         }
         const uint32_t c1 = (uint32_t)(x - w) >> 3;
         ne += c1;
         if (__builtin_expect(w != d, 0)) {
             if (S.at) { if (d != s) ptab(s, (uint32_t)(d - s) >> 3); if (c1) ptab(aside, c1); }
-            s = d = spill(k, d, c1); lim = k->dend - 8 * CUT_MAX;
+            s = d = spill(k, d, c1); dend = k->dend;
         } else d = x;
     }
     if (open) d[-8] = EOL;
