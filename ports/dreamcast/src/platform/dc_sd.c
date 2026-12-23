@@ -126,7 +126,7 @@ AI int rx_on(const dc_vq_t *m) {
 }
 #endif
 
-AI int kc_hit(const uint32_t lo, const uint32_t hi) { return (hi >= 218) & ((lo <= 219) | ((lo <= 731) & (hi >= 730)) | (hi >= 1016)); }
+AI int kc_hit(const uint32_t lo, const uint32_t hi) { return (hi >= 218) & ((lo <= 219) | ((lo <= 731) & (hi >= 730)) | (hi >= 1008)); }
 static uint32_t sd_iv[8 * SD_NV] __attribute__((aligned(32)));   /* the compact packet (dc_vu1.h) */
 #if DC_VU1_TA
 AI uint32_t le0(const float d) { const uint32_t u = vu_f2u(d); return (u >> 31) | (((u >> 23) & 255) == 0); }   /* MAC S | Z */

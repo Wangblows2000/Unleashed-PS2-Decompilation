@@ -239,7 +239,7 @@ Kernel = batch(), parameterised per program:
 - Constant cache (`kc`): the prechecks above that read constants (upper guard band, VF0.w, caps) and the pass-2 /
   pass-3 constant tables are built once and reused while `dc_vu1_kgen` and the kernel are unchanged. dc_vu1.c bumps
   `dc_vu1_kgen` on every translated run (all VF / VI changes outside the kernels), reset, EE access to VU1 memory, and
-  any UNPACK that reaches qwords 218-219, 730-731 or 1016-1019 (upper bound of the CL / WL pattern, no division); the
+  any UNPACK that reaches qwords 218-219, 730-731 or 1008-1019 (1008-1011: the environment map, dc_strip.c) (upper bound of the CL / WL pattern, no division); the
   kernel bumps it when its packet reaches them. The lower guard band (VF16, or the qword at VI6 on a cont entry) is
   read and checked per batch. Corpus: 1,754 of 1,868 batches reuse the tables (one build per mesh).
 - Pass 1 (skinned only, C): the bone row pointers per vertex (wrap check), and the skin of the last vertex for the
@@ -386,7 +386,7 @@ x4 per batch). Exact: tests/vu1/vif1run_eq.c (77,581 lines equal), unpack_eq.c (
 - `dma_chain1` gives a tag's data to `dc_vu1_packet` first: a packet that is one constant block (STCYCL 4/4 and an UNPACK V4-32 to an absolute address),
   BASE / OFFSET / MSCAL 0 or STMASK is done whole. A ref tag whose second code is the UNPACK of its data goes to `dc_vu1_tag_unpack`. Everything else
   goes to `dc_vu1_vif1_run` as before. A whole A+D packet is written at the head of `dc_gs_gif_stream`, before the GIF parser's frame is built.
-- `put_const` changes `dc_vu1_kgen` only when a value changed. MSCAL 0 with the inputs of the last init (496-499, 506-511, 220.x; `dc_vu1n_init_same`)
+- `put_const` changes `dc_vu1_kgen` only when a value changed (218-220, 730-731, 1008-1023: since hw-lit the environment map at 1008-1011 counts, an init no longer renews what `dc_strip.c` keeps of it). MSCAL 0 with the inputs of the last init (496-499, 506-511, 220.x; `dc_vu1n_init_same`)
   keeps the generation, and with it what the kernels and strips derived from the constants. VF16-18 and VF24-27 are loaded every time.
 - tests/dma/walk_eq.c (13 corpora, material packets sent again same and changed): GIF hash, registers, VU memory equal to the old path.
 
@@ -1985,8 +1985,8 @@ dc_nnmesh.c, draw-leaf wraps, 70 KiB of tables, signature, eviction, free hooks)
   pool's triangles, every vertex word, in order): equal to the VIF1 packets
   through the same code, with the sphere drops of the no-clip programs off (every batch has a sphere now; before, only
   the 92 % of DR mesh draws the registry served).
-- Stitched batches (hw-batch C2): consecutive strips of a packet share a batch while they fit 26 vertices (position /
-  colour lists, flags 6 and 0xA; a lit strip stays alone). A packet is one material, format, program and draw order; the
+- Stitched batches (hw-batch C2): consecutive strips of a packet share a batch while they fit 26 vertices (flags 6 and
+  0xA; since hw-lit also the lit records of 5 and 9, "Native strips"). A packet is one material, format, program and draw order; the
   strips keep their order and no vertex is added or changed. Whole disc 529,275 -> 204,661 position / colour batches
   (7.8 -> 20.2 vertices per batch). The cut is the cheapest one by an estimate (afs_plugin.py groups: 4 vertices' worth
   per batch, the batch's vertices times the share of view distances at which its largest strip is over a pixel): packing
@@ -2041,12 +2041,19 @@ dc_nnmesh.c, draw-leaf wraps, 70 KiB of tables, signature, eviction, free hooks)
   falls with the batch count only.
 
 ### Native strips (hw-strip 2026-12-22; src/platform/dc_strip.c, dc_strip_sh4.c, dc_skin_sh4.c; not bit-exact)
-Two mesh families go from the disc's records to TA vertex entries in one step: no VIF codes, no VU memory, no GIF vertices, no conversion pass.
+Three mesh families go from the disc's records to TA vertex entries in one step: no VIF codes, no VU memory, no GIF vertices, no conversion pass.
 - Rigid, vertex colours (6acba9e3 no clip, c7a466da near clip): packets with V2-16 uvs and no alpha above 0x80 are stored as DC_NM1_TA
   records {uv, x y z, PVR ARGB}, 20 bytes a vertex as before. Loop `dc_strip_f` / `_n`: one matrix (TA scale x viewport x MVP), 28 issue cycles.
 - Skinned, lit (51e3322a flags 0x11, 3c86d23c flags 0x31): DC_NM1_SKIN records of 28 bytes (48 in the PS2 packet), strips stitched to 26
   vertices. Passes: `dc_skin_p` position by the bone's matrix (89 % of the vertices have one bone), `dc_skin_n` light sums by one matrix a
   bone, `dc_skin_c` colour. Two bones: both products blended, the normal made a unit vector, as the program does. uv rounds to 1/2048.
+- Rigid, lit (hw-lit 2026-12-23): db955cfa / fa46111f no clip, 41493c4e / 5914e443 near clip, 7b747471 / 61ab6261 environment map (render state 0x10;
+  each pair: float / ITOF12 normals, flags 5 / 9). DC_NM1_LIT records of 24 bytes {s16 uv / 4096 (DC_NM1_UV11: / 2048), x y z, s16 normal, 0}; every
+  packet of the disc with flags 5 or 9 (762 distinct, 154,916 vertices) takes the form: the float normals are unit vectors (/ 32767), |uv| < 16.
+  Loop `dc_lit_f` / `_n` (position, uv, fog), then `dc_lit_l` (light sums by one matrix) or `dc_lit_e` (and the environment map's u v: u is the 4th
+  row of the same matrix, v one FIPR), then the skinned path's `dc_skin_c`. One alpha per mesh (the light program's), no word of it per vertex.
+  E = mem[1008..1011] must give q = 1 for every normal (row 2 = 0 0 0 1; else the kernels: "strips:" line, "environment").
+  The near-plane cut lights first and cuts the colours and u v, as the VU library does.
 - Runner `dc_strip_run` / `dc_skin_run` (called by dc_nnmesh_run / nm_skin for a program's second and later runs): the rows, uv, fog, lights are
   rebuilt when dc_vu1_kgen changes. Rigid batches: 7 sphere tests by FIPR (4 window edges, depth range near / far, size). gs_pvr is asked
   (gs_pvr_vu_fuse_done) only for a lower alpha minimum or a depth outside the known range; the first / last depth samples are the
@@ -2054,7 +2061,7 @@ Two mesh families go from the disc's records to TA vertex entries in one step: n
 - Back faces: VF16.z != 0 (the program sets ADC) is the PVR's culling by winding (`gs_pvr_vu_cull`): the run has a TA batch and a header of its own,
   the header goes back to "cull if small" after it. An odd triangle that starts a strip after a near-plane cut gets one repeated vertex.
 - The old path keeps (dc_nnmesh_raw / nm_skin_codes give it its input back): a program's first run, natives off, MODE / MASK, no room or a state gs_pvr
-  refuses, flags 5 6 9, 0x12 / 0x32, silhouettes, environment maps, a skinned batch across the near plane, light set-ups
+  refuses, flags 6, 0x12 / 0x32, silhouettes, a skinned batch across the near plane, light set-ups
   with a negative colour or a cap under 128.
 - Cuts (`near_batch`, `cut`): as the game's clipper (dc_vu1_native.c c_near_isect, c_xy_isect).  First the near plane, uv and colour linear in
   space; then its window (2048 +- 2040 GS pixels) with s/w, t/w, 1/w and the colour linear on the screen; sent as its fan.  Both parts are needed:
@@ -2068,7 +2075,7 @@ Two mesh families go from the disc's records to TA vertex entries in one step: n
   farther). So no property that differs between layers should choose the path: the punch-through alpha table (`ptab`) and colours above 0x80 are
   done here too. A precaution from the numbers; the fault was not seen in the game. Pool room must not choose either: a run whose batch
   takes no more (too few free entries, the chunk just full, another tag's batch open) closes it, makes room as list_ready does (`gs_pvr_vu_room`) and goes on here; "strips:" prints it as "room made", and as "no
-  room" what still went to the kernels (expected 0).  Left: flags 5 6 9 or MODE / MASK over one of these meshes; a batch `gs_pvr_vu_fuse_done`
+  room" what still went to the kernels (expected 0).  Left: flags 6 or MODE / MASK over one of these meshes; a batch `gs_pvr_vu_fuse_done`
   refuses ("depth fit / alpha"); a skinned batch that touches the near plane or the GS range ("near").
 - Differences to the kernels, whole corpora (tests/vu1/stripbench.sh with SBCMP): x y <= 0.03 px, 1 / w 2e-6, uv 0 (skinned 1/4096), colours 0 (skinned 1 of
   255); covered pixels of a 160 x 120 depth buffer: only rows an edge falls on exactly.
@@ -2078,7 +2085,19 @@ Two mesh families go from the disc's records to TA vertex entries in one step: n
   | 6acba9e3 | 373 | 170 | 34 |
   | c7a466da, back faces on or off (a vertex transformed; on: all entries are sent, 1.6 x the kernels') | 563 | 153 | 36 |
   | 51e3322a / 3c86d23c | 873 | 225 (11: the 2048-pixel check) | 52 + 34 + 28 |
-- Checks: nm1_check.py (every model, both record forms), nntest.sh (old path on the undone records), stripbench.sh SBCMP (in the emulator, through tools/input/run_script.py).
+  | db955cfa / fa46111f (24 lit object meshes, 90 vertices each, set-up of each included) | 1030 | 363 | 39 + 27 + 32 |
+  | 41493c4e / 5914e443 (the same) | 1222 | 500 | 35 + 33 + 37 |
+  | 61ab6261 / 7b747471 (the same; many of the kernels' batches go on to the translated VU library here; Dragon Road before: about 950) | 3599 | 569 | 34 + 39 + 34 |
+- Lit and environment, stripbench SBCMP, nine lit corpora: x y <= 0.033 px, 1 / w 2 float steps, uv 0, colours 1 of 255; pixels 13-23 of 53,000-129,000. A double-sided
+  mesh without culling has another environment u where its two sides tie in depth (either side may win there with the kernels too).
+- Constants that change without an init: `STALE` rebuilds the rows when the generation moved (UNPACKs to 218-220, 730-731, 1008-1023; an init with new inputs) or
+  the guard band qword 506 differs from the one they were made with (the programs' later batches read it from memory). Host: `make -f tests/vu1/sd.mk kgenwatch`,
+  every UNPACK path against every kept qword. The kernels' caches (`kc`, `nk`, `sk`) hold registers an init sets and the watched qwords only; 506 they read per batch.
+- stripbench's picture check covers depth, alpha, u, v, red, green, blue and fog of every pixel but those where two surfaces have one depth. Corpora `*_ml`
+  (`vmc_light.py`): three lights, colour matrix, alpha and environment matrix of each mesh's own; a mesh again after an environment matrix or a cull sign alone.
+  `vmc_cat.py` puts corpora into one run. `stripbreak.sh` makes broken copies: attributes off, 1008-1015 not watched, 506 not seen; each check shows its fault.
+  Pixels that differ, 14 lit corpora (1,093 meshes, 1,658,712 pixels): depth 334, alpha 0, u 534, v 239, red 36, green 21, blue 29, fog 0 (172,760 with two surfaces left out).
+- Checks: nm1_check.py (every model, all record forms), nntest.sh (old path on the undone records), stripbench.sh SBCMP (in the emulator, through tools/input/run_script.py).
 - hw-direct's runner of the kernels (dc_vu1n_nc_run, dc_sd_ncr_PI / PI0: exact, 6acba9e3 only) is replaced by this one and gone, tests
   included; a batch the strips refuse goes to the batch handlers. Of hw-direct stay nc_init (tests/vu1/ncinit_eq.c), the function
   statics' guards, the code order.

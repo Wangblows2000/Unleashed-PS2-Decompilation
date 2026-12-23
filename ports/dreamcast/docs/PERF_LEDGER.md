@@ -151,10 +151,6 @@ Before = a0ecf67f1. Flycast ms per streamed scene, pack + pointer estimate; one 
 | night 0x3C | 5.7 + 0.8 | 0.9 + 0.7 |
 | day act 1 chain, 7 stages (pack only) | 3.7 | 0.60 |
 | night act 1 chain, 7 stages (pack only) | 3.2 | 0.38 |
-| Dragon Road 30 s, frame skip off, ms/update | 120.1 (116.0 before hw-shards, scene cut) | @DR@ |
-
-Cache simulator: 113 -> 68 cycles per entry read. Dragon Road needs the pass (768 KiB unread, room 624); it goes when the VU1 kernels stop writing strips outside the screen.
-Scene cuts: Dragon Road 2 (2), 0x12 3 (3), 0x2A 8 (8), 0x36 10 (same cut with the old code: the pool, not the buffer), others 0; PVR-GUARD 0.
 | Dragon Road 30 s, frame skip off, ms/update | 124.1 (242 updates) | 120.6 (249) |
 
 Cache simulator: 113 -> 68 cycles per entry read. Dragon Road needs the pass (768 KiB unread, room 624); it goes when the VU1 kernels stop writing strips outside the screen.
@@ -186,6 +182,7 @@ layout model, no change in the I-cache time of that pair (+0.15 +- 0.17 ms).
 Largest rest in Dragon Road, by self time: gs_pvr 29.5 ms (streamed list 5.8, state 3.3, uploads 3.0), VIF1 / packet walk 9.8, the lit no-clip and environment
 kernels without strips about 7 (db955cfa 2.5, 61ab6261 with dc_em_k3_I 3.7, fa46111f 0.5; night under 0.1), their conversion about 3.
 Memory: KOS low-water 45 -> 95 KiB, ANON pool -64 KiB (one grain), l2 VRAM equal. Not run on a console.
+
 ## hw-thrash (2026-12-22): code pages re-read in stage play
 Before = 3673da8f7 (as7), after = 2e2bff317 (th10), PROF=0 dev builds, one emulator run each, the same pads (forward and attacks for
 2400 fields; tutorial.pad). Page-in counts are of stage play. Emulator times; no console run.
@@ -247,3 +244,31 @@ Memory: KOS low-water 96 -> 95 KiB. pvrtest_strm PASS (25 cases). Not run on a c
 More entries reach the TA, since strips that draw nothing are left in where the scene fits: Dragon Road 11,679 -> 14,687 an update, tutorial +1,383. By the console
 calibration (0.3 us an entry) that is about 0.9 / 0.4 ms of TA wait, which busy ms leave out.
 Largest rest of this part, Dragon Road / night (w6 profile): uploads 5.3 / 7.3 (gs_pvr_upl_run 2.1 / 2.5), ta_send_list 2.3 / 2.0, strm_send 1.7 / 0.1, build_state 1.4 / 1.9, dma_chain1 1.3 / 1.5.
+
+## Lit and environment strips (hw-lit 9a8e61b05 against hw-uplid2 44b08a12b; PROF=1 NOSTATS=1, console cost model, frame skip off, ms per update)
+| scene | base busy | hw-lit busy | busy, median | game thread, median | compared |
+|---|---|---|---|---|---|
+| Dragon Road, whole window | 96.1 | 82.3 | -13.1 +- 0.5 | -11.9 +- 0.1 | 261 pairs of the same random state (ab.py --near 3) |
+| of it the run, over 15,000 vertices | 123.7 | 102.8 | -14.9 +- 3.8 | -12.6 +- 3.2 | 42 pairs |
+| tutorial, run | 68.0 | 66.4 | -1.6 +- 0.5 | -1.3 +- 0.4 | 99 pairs, none bit-equal |
+| night 0x3C, run | 88.5 | 86.4 | -2.1 | -1.4 | medians of 148 updates, no pairs |
+
+Two causes. The strips: issue and latency, which the placement of code cannot change: Dragon Road -7.0, tutorial +0.2, night +0.2. The rest is caches,
+from the regenerated text_order.txt; the base would gain part of that from a new order too (not measured).
+The strips with the old order: Dragon Road -7.3 +- 0.5 (260 pairs), tutorial +2.0 +- 0.4, night +3.4 (medians): dma_chain1 had moved onto dc_vu1_vif1_run's cache lines.
+So run order_text.py after a merge of this branch; its new sizes shift the functions behind them.
+Memory: .text +2,944, .bss +1,504 bytes before the new order; KOS low-water 77 -> 79 KiB. Models -1.6 MB unpacked, ONEPS2.AFS -1.3 MB. Not run on a console.
+
+## Lit strips on the packet walk (hw-lit b768d50d0 against hw-c16 de0042ae3; PROF=1 NOSTATS=1, console cost model, frame skip off, busy ms per update)
+| scene | hw-c16 | hw-lit | paired median | of it issue + latency | compared |
+|---|---|---|---|---|---|
+| Dragon Road, whole window | 102.7 | 84.9 | -16.4 +- 0.7 | -7.5 | 202 pairs (35 bit-equal) |
+| tutorial 0x06, run | 65.1 | 61.9 | -2.4 +- 0.5 | +0.7 | 78 pairs, none bit-equal |
+| night 0x3C, run | 80.1 | 74.8 | -4.1 +- 1.3 | +0.3 | 29 pairs, 3 bit-equal |
+| Cool Edge 0x0C, run (the order was not made from it) | 72.6 | 60.4 | -2.2 +- 0.5 | +0.1 | 40 pairs, 37 bit-equal, all from the light part of the window (41.6 ms); the medians compare unequal states |
+
+Columns 2 and 3 are medians of each window. hw-lit has the text_order.txt made from the merged code, hw-c16 its own: outside Dragon Road the gain is caches, that is the order.
+Picture, Dragon Road at equal state, strips on against off on one disc (sd_rn words set to 0 at action_time 848 and 988): 700 (both on) 0 pixels differ; 860 and 1000: 38-43 pixels
+at far edges, at 860 also the last column (x = 639); the perf line differs by its own numbers. One of six shots at 1000 fell into another update.
+Stats build: vis_chip_tut, Dragon Road, night PASS; PVR-GUARD, FAULT, HANG, strips ended for no room, PVR memory refusals all 0. Night: 8,387 strip runs ended by state and
+18,942 by rows, 400 by the near plane (the kernels draw those; hw-strip2 had such counts too), Dragon Road 12 near. Not run on a console.

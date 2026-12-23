@@ -221,6 +221,8 @@ def const_stream(slus, mat, nmtx, mvp, light_local, state=0, extrude=0.0, rng=No
     # light 0 = white directional (model / node space), lights 1-2 off, ambient channel w
     L = [[light_local[0], 0, 0, 0], [light_local[1], 0, 0, 0], [light_local[2], 0, 0, 0], [0, 0, 0, 1]]
     s += unpack(0x3F8, b''.join(f32(x) for q in L for x in q))
+    if state & 0x10:                                                   # environment map (0x51E4E0): column j = {s, t, q} of normal component j
+        s += unpack(0x3F0, b''.join(f32(x) for q in ([0.4, -0.18, 0, 0], [0, -0.4, 0, 0], [0.3, 0.24, 0, 0], [0.5, 0.5, 1, 0]) for x in q))
     s += unpack(0x3FC, b''.join(f32(x) for x in (0.7, 0.7, 0.7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.45, 0.45, 0.45, 1.0)))
     s += struct.pack('<4I', 0x03000000, 0x02000200, 0x14000000, 0)     # BASE 0, OFFSET 0x200, MSCAL 0 (func_00537EA0)
     while len(s) % 16: s += bytes(4)
