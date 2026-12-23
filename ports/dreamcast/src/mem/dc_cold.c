@@ -142,16 +142,16 @@ static uint32_t next_pg, next_n;             /* pages of the next tier past the 
 static uint8_t play_pi[FK_BASE];             /* page-ins since the play start (play_count) */
 static volatile uint32_t play_on;
 /* page-ins until pg's expected next page-in; ~0 = unknown or overdue. The pages without a period, first the one whose loss costs most:
- * in play, code this play has used, then the next tier; a file page dropped since this load (its return is 2-3 drive commands, a code
- * page's one); then the head, the microcode and what ran since this load began (a stage's own objects: their constructors run in the load,
+ * a file page dropped since this load (its return is 2-3 drive commands, a code page's one); in play, code this play has used, then the
+ * next tier (a guess: it must not cost night stages their file pages); then the head, the microcode and what ran since this load began (a stage's own objects: their constructors run in the load,
  * the rest of their class is on the same pages of the rare tier). The warm tier is the code of loads and talk scenes: with those outside
  * play, behind them in play (0x8000). */
 static uint32_t l2_due(uint32_t pg) {
     uint32_t per = l2_per[pg], age = (uint16_t)(l2_fc - l2_last[pg]);   /* 16 bits: ~30 min of page-ins at night rates */
     if (!per || per == 0xFFFFu || age > per + per / 2 + 8) {
-        if (pg >= FK_BASE) return fk_gen[pg - FK_BASE] == fk_now ? 0x7FFEu : ~0u;
-        if (play_on && play_pi[pg]) return 0x7FFCu;
-        if (play_on && pg - next_pg < next_n) return 0x7FFDu;
+        if (pg >= FK_BASE) return fk_gen[pg - FK_BASE] == fk_now ? 0x7FFCu : ~0u;
+        if (play_on && play_pi[pg]) return 0x7FFDu;
+        if (play_on && pg - next_pg < next_n) return 0x7FFEu;
         if (pg < L2_HEAD || pg - vu_pg < vu_n) return 0x7FFFu;
         if (pg - warm_pg < warm_n) return play_on ? 0x8000u : 0x7FFFu;
         return play_on && cd_gen[pg] == fk_now ? 0x7FFFu : ~0u;

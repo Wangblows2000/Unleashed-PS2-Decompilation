@@ -10,10 +10,12 @@ Before (hw-thrash) the warm tier held everything a log saw outside the pinned ti
   next   functions of the warm and rare tiers that some stage play ran, what stage loads run too first, then the most common (the tier starts in the VRAM head's rest);
          src/mem/dc_cold.c next_keep keeps these pages in memory during play
   warm   the rest of the old warm tier, in its order: stage loads, talk scenes, hubs
-  rare   everything else in the order of the PS2 image, i.e. source file by source file: code no log saw is used class by class
-         (functions seen in one play only, as if no log had seen them: 48 pages by PS2 address, 57 along the call graph, 111 at random)
+  rare   first what the old order lists there (boot, menus, loads) and the functions of the page-in lines outside play, then the rest in the
+         order of the PS2 image, i.e. source file by source file: code no log saw is used class by class (functions seen in one play only,
+         as if no log had seen them: 48 pages by PS2 address, 57 along the call graph, 111 at random)
 The PS2 address of a function: its object's name (*_XXXXXXXX.cpp.o), the pointer the original data holds where the link has the function
-(.fnptr_build), or its own name (func_XXXXXXXX). Run it after coldexec.py; check the result with coldreplay.py."""
+(.fnptr_build), or its own name (func_XXXXXXXX). Run it after coldexec.py. Run on an order that
+has a next tier, it keeps that tier and adds what the new logs and serials show; check the result with coldreplay.py."""
 import sys, os, re, bisect, struct, subprocess, collections
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from coldexec import syms, phases, read_order, NM
@@ -41,15 +43,15 @@ def ps2_addresses(elf, objs, psdata, fs, names):
     return out
 
 def faults(path, fs):
-    """functions of the page-in lines inside stage play"""
-    ad, on, out = [f[0] for f in fs], 0, set()
+    """(functions of the page-in lines inside stage play, those of the lines outside it: loads, menus, boot)"""
+    ad, on, out = [f[0] for f in fs], 0, (set(), set())
     for l in open(path, errors='replace'):
         if l.startswith('cold: play start'): on = 1
         elif l.startswith('cold: play end'): on = 0
-        elif on and l.startswith(('cold: pi ', 'cold: pl ')):
+        elif l.startswith(('cold: pi ', 'cold: pl ')):
             for x in re.findall(r'\b(4[0-9a-f]{7})\b', l):
                 pc = int(x, 16); i = bisect.bisect_right(ad, pc) - 1
-                if i >= 0 and pc < ad[i] + fs[i][1]: out.add(ad[i])
+                if i >= 0 and pc < ad[i] + fs[i][1]: out[not on].add(ad[i])
     return out
 
 def main(a):
@@ -57,25 +59,28 @@ def main(a):
     elf, objs, psdata, src, dst, *rest = a
     fs, names = syms(elf); at = {n: x for x, ns in names.items() for n in ns}; size = dict(fs)
     end = next(x for x, ns in names.items() if '__cold_game_end' in ns)
-    other, runs, kind, flt = {'': (fs, names)}, collections.Counter(), None, set(); load = set()
+    other, runs, kind, flt = {'': (fs, names)}, collections.Counter(), None, set(); load, lft = set(), set()
     for x in rest:
         if x in ('--log', '--fault'): kind = x[2:]; continue
         e, _, p = x.rpartition(':')
         if e not in other: other[e] = syms(e)
         f2, n2 = other[e]; own = lambda f: next((at[n] for n in n2[f] if n in at), None)
-        if kind == 'fault': flt |= {own(f) for f in faults(p, f2)}
+        if kind == 'fault':
+            x, y = faults(p, f2); flt |= {own(f) for f in x}; lft |= {own(f) for f in y}
         else:
             for _, ld, pl in phases(p, f2, [f[0] for f in f2]): runs.update({own(f) for f in pl}); load |= {own(f) for f in ld}
     tiers = collections.OrderedDict((t, ns) for t, ns in read_order(src) if t)
-    old = tiers.pop('next', [])                           # run again on its own result
-    tiers['warm'] = old + tiers['warm']
+    old = tiers.pop('next', [])
     known = lambda ns: list(dict.fromkeys(at[n] for n in ns if n in at and at[n] < end))
     pinned = {f for t, ns in tiers.items() if t not in ('warm', 'rare') for f in known(ns)}
     ps2 = ps2_addresses(elf, objs, psdata, fs, names); key = lambda f: (ps2.get(f, 1 << 32), f)
-    nxt = [f for f, _ in fs if f < end and f not in pinned and (runs[f] or f in flt)]
+    was = [f for f in known(old) if f not in pinned]; s = set(was)
+    nxt = [f for f, _ in fs if f < end and f not in pinned and f not in s and (runs[f] or f in flt)]
     nxt.sort(key=lambda f: (f not in load, -min(runs[f], 8), key(f)))     # what loads run too stands together: a load pages fewer of them
-    s = set(nxt); warm = [f for f in known(tiers['warm']) if f not in s and f not in pinned]; w = set(warm)
-    rare = sorted((f for f, _ in fs if f < end and f not in pinned and f not in s and f not in w), key=key)
+    nxt = was + nxt; s = set(nxt); warm = [f for f in known(tiers['warm']) if f not in s and f not in pinned]; w = set(warm)
+    front = [f for f in known(tiers['rare']) if f not in s and f not in w and f not in pinned]; s.update(front)
+    front += sorted((f for f in lft if f and f < end and f not in s and f not in w and f not in pinned), key=key); s.update(front)
+    rare = front + sorted((f for f, _ in fs if f < end and f not in pinned and f not in s and f not in w and f in ps2), key=key)
     new, seen = collections.OrderedDict(), set()
     for t, ns in tiers.items():
         if t == 'warm': new['next'] = [n for f in nxt for n in names[f]]
@@ -85,6 +90,6 @@ def main(a):
             ns = [n for n in dict.fromkeys(ns) if n not in seen and not n.startswith('__cold_')]; seen.update(ns)
             o.write('#tier %s\n' % t + ''.join(n + '\n' for n in ns))
     kib = lambda q: sum(size[f] for f in q) >> 10
-    print('next %d functions, %d KiB (%d by page-in lines alone, %d KiB); warm %d KiB; rare %d KiB, %d functions without a PS2 address' % (len(nxt),
-          kib(nxt), sum(not runs[f] for f in nxt), kib([f for f in nxt if not runs[f]]), kib(warm), kib(rare), sum(f not in ps2 for f in rare)))
+    print('next %d functions, %d KiB (%d by page-in lines alone, %d KiB); warm %d KiB; rare %d KiB listed first, %d KiB by address' % (len(nxt),
+          kib(nxt), sum(not runs[f] for f in nxt), kib([f for f in nxt if not runs[f]]), kib(warm), kib(front), kib(rare[len(front):])))
 main(sys.argv[1:])
