@@ -14,6 +14,12 @@ Emulator: one instance per call, through tools/memguard.sh (FLYCAST_MEM MiB, def
 emulator slots as tools/run_flycast.sh (FLYCAST_SLOTS, default 4); framebuffer emulation always on; analogue stick and
 trigger deadzones 0% so script values reach the game exactly. Frontend: build-input/flycast-headless-input
 (tools/input/mkfrontend.py; built here if missing or older than its sources: a host tool, not part of the game build).
+Drawing: the core (~/src/flycast branch fast-draw, core/hw/pvr/lazydraw.cpp) draws only what a PNG can show (`png` steps,
+--png-every, last.png); emulated timing, serial output, sound and PNGs are those of a full run. FLYCAST_DRAW=full draws
+every scene: for a program that reads the PVR's framebuffer back, or to check the emulator itself. Without a PNG at the
+field, frames.csv 'changed' compares the scenes' TA data and textures instead of pixels.
+FLYCAST_CODECACHE=32 (MB; default 10): faster again, but it shifts emulated time slightly (block cycle counts depend on
+the order of compilation): not for comparing timings with runs of the default size.
 
 Script (one command per line, # comments; NAMES = buttons joined by + or spaces):
   wait N                        let N fields (1/59.94 s) pass
@@ -438,6 +444,9 @@ def main(argv):
     except OSError: eg = '?'
     sw = env.get('LIBGL_ALWAYS_SOFTWARE') == '1'
     res.append('renderer: %s%s' % (eg, '' if sw or 'llvmpipe' not in eg else ' (WARNING: GPU chosen, Mesa fell back to llvmpipe)'))
+    try: lazy = [l.strip() for l in open(os.path.join(out, 'stderr.txt'), errors='replace') if l.startswith('LAZYDRAW: ')]
+    except OSError: lazy = []
+    res.append('drawing: %s' % (lazy[-1][10:] if lazy else 'every scene'))
     res.append('rumble events %s; PNGs: %s' % (h.get('rumble_events', '0'),
                ' '.join(sorted(f for f in os.listdir(out) if f.endswith('.png'))) or 'none'))
     res.append('RESULT: %s%s' % ('PASS' if not fails else 'FAIL', '' if not fails else ' - ' + '; '.join(fails)))
