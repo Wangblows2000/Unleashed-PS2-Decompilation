@@ -4,7 +4,7 @@
 usage: sweep_check.py RUN [--elf ELF] [--json]
 Verdicts (first that applies): FAULT (FAULT: / GAME: abort, null call, PS2 instruction, not-linked call), MISSING
 (GAME: MISSING), HEAP (heap / ANON / zram exhausted), HANG (game update counter 0x00874524 stops for >= 600 fields
-after the stage loaded, or a dc_hwwatch HANG report after it; one while loading = load note with the longest
+after the stage loaded, or a dc_hwwatch HANG report, also while loading: a console paints it over the picture; load note with the longest
 unchanged-picture gap), NOLOAD (no bench:loaded mark: the load never reached
 MActionSonic state 8), BLACK (>= 75 % of post-load periodic PNGs near-black or flat), NOMISSION (mission unit qN: the mission word
 +0xC8 was not N when the stage loaded), FROZEN (< 3 changed pictures in
@@ -143,7 +143,7 @@ def check(d, elf=None):
         if faults: v = 'FAULT'
         elif miss: v = 'MISSING'
         elif heap: v = 'HEAP'
-        elif [1 for f, x in hang if l1 is None or f >= l1] or r.get('max_update_stall', 0) >= 600: v = 'HANG'
+        elif hang or r.get('max_update_stall', 0) >= 600: v = 'HANG'
         elif l1 is None: v = 'NOLOAD'
         elif r.get('pngs') and r['pngs_black_or_flat'] * 4 >= r['pngs'] * 3: v = 'BLACK'
         elif a is not None and r.get('pictures_changed', 0) < 3: v = 'FROZEN'
