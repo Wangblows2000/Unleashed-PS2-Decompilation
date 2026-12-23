@@ -408,7 +408,7 @@ OP / PT / TR: the game scenes only; picture: with the present copy and tile over
   (most runs write depth): `ta_send_list` 2.23 -> 2.27 ms in Dragon Road, 1.89 -> 2.03 at night.
 
 ### Budget of a streamed scene: `ta_pack` only where it is needed (hw-pack 2026-12-22)
-The room is 640 KiB less 16 (`VB_ROOM`). `strm_send` adds to `strm_vram` what the TA stores for the entries it sends:
+The room is the large buffer set's 1,040 KiB less 16 (`VB_ROOM`; 640 KiB until hw-floor, "Two buffer sets of unequal size"; the numbers below are from then). `strm_send` adds to `strm_vram` what the TA stores for the entries it sends:
 - by the bound, without reading them: 40 bytes an entry (5 / 4) less what the writers know (`ta_less`: headers and clips store
   nothing, the native strips store what their lengths say: about 30 bytes an entry). At the close of a scene if all that is
   left fits that way; before that if the entries still to come would fit packed: `strm_rest`, by the larger of the last two
@@ -502,6 +502,42 @@ Measured (emulator, disc f32d93f7b unless named; runs of a stage do not show the
 - Code +384 bytes, no data. `pvrtest_strm` PASS; `pvrtest_flush` 14 of 16, the same two cells ((1,2), (2,2)) fail without the change.
   Its forced flush now falls after cells (1,2) and (3,2): they take the background copy's dither step (one RGB565 step).
 
+### Two buffer sets of unequal size (hw-floor, 2026-12-23)
+Console photos of 2026-12-23: Jungle Joyride's pier without planks (water in their place), Eggmanland's lava floor over Sonic and
+through other floors, a black hole in it. All are the mid-frame cut: colour goes on, depth does not, so what is drawn after the
+cut covers what was in front of it. Flycast shows the same (same pads, same disc).
+- Jungle Joyride: the TA pool was full of the lists that wait; the rule above ends that.
+- Eggmanland: one scene needs more than a buffer set held (up to 579 of 640 KiB and 97 % of the 24,000 pointer words when it was
+  cut). KOS makes two equal sets, one filled while the other is rendered. But a frame is one large scene and one small one (the copy
+  to the display, 5 entries), so the second set held a quad.
+
+`ta_sets` (`pvr_ta.c`) divides the same memory again after `pvr_init`; KOS is not changed, only its addresses (`pvr_state`):
+
+| | bank 0 (VRAM 0) | bank 1 (0x400000) |
+|---|---|---|
+| before | 640 KiB vertices, 12,000 + 24,000 pointer words, tile matrix, framebuffer | the same |
+| now | 1,040 KiB vertices, 12,000 + 60,000 words, tile matrix | 32 KiB vertices, 12,000 + 12,000 words, tile matrix, both framebuffers |
+
+- Set 0 takes any scene, set 1 only scenes of at most 128 entries (`TA_SET1_MAX`: they fit wherever they lie). The usual order
+  large, small, large alternates as before: no wait. A large scene whose turn is set 1 (two large ones in a row: a cut frame, a
+  frame without a copy) waits until set 0 is rendered (`ta_set0`); counted on the PVR-PEAK line.
+- Each half is 55 KiB smaller than before: 110 KiB more texture memory.
+- `ta_pack` reads less: more scenes fit by the bound.
+- Flycast has neither limit, nor the register: what the sets hold on a console is computed (`PVR-GUARD` checks both caps per set).
+
+Flycast, stage start, countdown and 480 fields of running (cumulative counters at the end; before = hw-c16):
+
+| | mid-frame cuts | of them by pointers | pointer accounting, whole run |
+|---|---|---|---|
+| Jungle Joyride day 0x24 | 20 -> 0 | 0 -> 0 | 28 -> 27 ms |
+| Eggmanland day 0x2A | 33 -> 0 (18 with 1,136 KiB and 36,000 words) | 17 -> 0 | 193 -> 51 ms |
+| Dragon Road start (shards.pad; with 1,136 KiB and 36,000 words) | 0 | 0 | |
+
+The planks lie under Sonic in Jungle Joyride, also 300 fields into the run, where the old build shows water only; the lava floor no longer covers him.
+Frames that were not cut before have the same pixels. No large scene waited for its set in play, as far as the PVR-PEAK lines go.
+`pvrtest_strm` 25 cases, `ta_pack.sh` pass (with the TA's register at most 53,600 of 60,000 words; by the estimate alone, which only Flycast
+uses, 51 of 5,944 synthetic scenes pass the cap by up to a tenth). Not run on a console.
+
 ### TA checker counted one unit too many (2026-12-23)
 The bench sweep before 15a printed `vertex buffer overflow` three times on night 0x36 (641 of 640 KiB). `pvr_ta.c` opened a new unit as soon as
 one was full (6 triangles), also when the strip ended there: 68 bytes too many per such strip. Counted right, a later run of the same stage peaks
@@ -564,8 +600,8 @@ figures of older logs are too high for the same reason. Release builds hold no c
 - List streaming streams one list at a time (the TA takes each list once per scene). OP goes first, then TR with the opaque draws
   still to come; PT entries wait in the TA pool until the scene is sealed, and a scene with more than about 4,000 of them after
   its OP list has ended is cut ("Pool full of the lists that wait").
-- KOS `pvr_init` allocates two vertex buffers, OPB sets and tile matrices (`pvr_buffers.c`, also with
-  `vbuf_doublebuf_disabled`), so `DC_GS_PVR_VBUF` costs twice its size in texture RAM.
+- KOS `pvr_init` allocates two equal vertex buffers, OPB sets and tile matrices (`pvr_buffers.c`, also with
+  `vbuf_doublebuf_disabled`); `ta_init` divides that memory anew ("Two buffer sets of unequal size").
 - CT16 alpha levels (`FL_AMIN`) assume the backend draws CT16 alpha as converted (bit 15 -> 255 / 0), as the converter
   does (TEXA TA0 0, TA1 >= 0x80). A game TEXA with TA1 < 0x80 would make the OP decision wrong for those textures.
 - The VU1-output path (stress phases 8-10) still lands in PT: 2.7 MB of PT per frame in phase 9, while the host
