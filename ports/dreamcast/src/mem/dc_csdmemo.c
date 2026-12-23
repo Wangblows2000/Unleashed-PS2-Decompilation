@@ -26,6 +26,7 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <malloc.h>
 #include <string.h>
 #include "dc_csdarena.h"
 
@@ -255,8 +256,9 @@ void __wrap_func_00285E60(uint32_t t, uint32_t it, uint32_t a2, uint32_t a3) { m
 #define CSDM_PN 128u           /* entries: 32 sets x 4 ways (a night update makes ~94 lookups; with 2 ways one in
                                 * three missed, 97,832 of 300,001) */
 #define CSDM_PW 4u
-typedef struct { uint32_t tree, kp, cnt, lb, ub, use; uint8_t valid, pad[3]; char key[CSDM_ML]; } pk_ent;
+typedef struct { uint32_t tree, cnt, lb, ub, use; uint8_t valid, pad[3]; char key[CSDM_ML]; } pk_ent;
 static pk_ent *pk;
+static uint32_t *pk_tag;      /* the entries' name pointers, a set's four in one cache line (behind pk) */
 static int pk_state;           /* 0 not yet, 1 on, -1 off */
 static uint32_t pk_clock;
 static struct { uint32_t calls, hits, miss, skip, inval, chk, mism; } ps;
@@ -279,8 +281,9 @@ static void pk_scene(uint32_t ret, uint32_t m, uint32_t key) {
     ps.calls++;
     if (pk_state < 0 || !key || !cm_room(tree)) { ps.skip++; __real_CsdmProject_GetSceneByKey(ret, m, key); return; }
     if (!pk_state) {
-        pk = calloc(CSDM_PN, sizeof *pk);
-        pk_state = pk ? 1 : -1;
+        pk_tag = memalign(32, CSDM_PN * (sizeof *pk_tag + sizeof *pk));
+        pk_state = pk_tag ? 1 : -1;
+        if (pk_tag) { memset(pk_tag, 0, CSDM_PN * (sizeof *pk_tag + sizeof *pk)); pk = (pk_ent *)(pk_tag + CSDM_PN); }
         if (!pk) { __real_CsdmProject_GetSceneByKey(ret, m, key); return; }
     }
     const char *k = (const char *)(uintptr_t)key;
@@ -289,7 +292,8 @@ static void pk_scene(uint32_t ret, uint32_t m, uint32_t key) {
     pk_ent *e = 0;
     for (uint32_t w = 0; w < CSDM_PW && !e; w++) {
         pk_ent *x = &pk[set + w];
-        if (x->valid && x->kp == key && x->tree == tree && x->cnt == cnt) {
+        if (pk_tag[set + w] != key) continue;
+        if (x->valid && x->tree == tree && x->cnt == cnt) {
             uint32_t i = 0;
             while (x->key[i] == k[i] && k[i]) i++;   /* stored copy holds its NUL within CSDM_ML */
             if (x->key[i] == k[i]) e = x;
@@ -322,7 +326,8 @@ static void pk_scene(uint32_t ret, uint32_t m, uint32_t key) {
             e = &pk[set];   /* a free way, else the one used longest ago */
             for (uint32_t w = 1; w < CSDM_PW && e->valid; w++)
                 if (!pk[set + w].valid || pk[set + w].use < e->use) e = &pk[set + w];
-            e->tree = tree; e->kp = key; e->cnt = cnt; e->lb = lb; e->ub = ub; e->use = ++pk_clock;
+            pk_tag[e - pk] = key;
+            e->tree = tree; e->cnt = cnt; e->lb = lb; e->ub = ub; e->use = ++pk_clock;
             memcpy(e->key, k, len); e->key[len] = 0; e->valid = 1;
             cf_set(tree); cf_set(lb); cf_set(ub);
         }
