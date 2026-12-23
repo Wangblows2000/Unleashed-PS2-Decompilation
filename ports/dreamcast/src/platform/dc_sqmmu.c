@@ -12,8 +12,8 @@
  * then 8 nops before returning to cached code (as dc_vmem.c tlb_flush_keep_wired_p2).
  *
  * The same place keeps the bus rule for the TA / texture port (0x10000000-0x13FFFFFF): no CPU burst there while a ch2 DMA
- * runs, or the DMA loses data (dc_dma_sq4). The texture packs broke it: a record under 4 KiB went by store queues right
- * behind larger ones still on their way by DMA (gs_pvr.c rec_vram, not waited for), and so did a list opened after them. */
+ * runs, or the DMA loses data (dc_dma_sq4). The texture packs could break it: a record under 4 KiB by store queues
+ * right behind larger ones still on their way by DMA (gs_pvr.c rec_vram, not waited for), or a list opened after them. */
 #include <kos.h>
 #include <arch/irq.h>
 #include <stdint.h>

@@ -26,7 +26,8 @@ the channel busy is retried from thread context: `dc_dma_stats.start_fail`).
 **Store queues to the TA / texture port (0x10000000-0x13FFFFFF) never overlap a PVR DMA** (System Architecture, ch2-DMA: a CPU
 burst there loses DMA data; hw-texfix 2026-12-23): every `sq_lock` goes through `__wrap_mmu_set_sq_addr`
 (src/platform/dc_sqmmu.c), which calls `dc_dma_sq4` for such a destination and returns once the queue is empty. Before, a
-texture pack record under 4 KiB went out by store queues behind larger records still on their way by DMA. Flycast finishes a
+texture pack record under 4 KiB could go out by store queues behind larger records still on their way by DMA (0 cases in a
+Spagonia day load and run, so not the cause of the 23 December photos). Flycast finishes a
 DMA in its start write, so only the "TEXCHK:" line's model (nobody waited, 250 MB/s) shows there what the old code overlapped. A refused request (unmapped page)
 waits for its queued part and completes its ticket. irq_done compares SAR2 / TCR2 with the request's end (`end_bad`).
 Requests are split where the physical backing of the source is discontiguous (e.g. PS2 window page boundaries).
