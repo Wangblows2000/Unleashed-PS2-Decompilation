@@ -167,10 +167,14 @@ pack. Residency, identity, disc and RAM follow from that.
     `us[]`), then the view in that upload's chain (`view_t.blk` = block offset in it). So a sleeping upload's views need no change to be out
     of reach, and a set moved to another address takes them along. A view baked with a CLUT whose upload is new (another `seq`) is
     checked again (`view_pick`) and kept, not made a second time.
+  - A view of a banded level (`view_t.band`) asks `view_pick` at every use: whether it may be drawn hangs on the uploads of its other
+    bands. A DT binding (movie) goes before any upload at its TBP0: an upload over it ends it, so one that is there is the newer.
   - Sets are found by the source address of their first transfer (`sh`). Tables: `RS_N` 176 sets of 64 bytes (`RS_T` 2 transfers; a longer packet counts as `other form`), `UPL_MAX` 352 slots, `RC_MAX` 384 records (peaks with larger tables: 138 / 279 / 279 over stg061 -> stg174 -> stg031, 117 / 235 / 235 in night 0x3C; with 96 / 288 / 192 night 0x3C kept ~27 packets a frame on the old path, records on the heap). A full table ends sets (`upl_take`, host test tests/pvr/upl_full.c).
   - Line `GS-PVR SET:`; `by transfer` = learned, `other form` = a call that looks like an upload but is not one the set code knows (0 expected).
   - Test build: `#define GS_PVR_RUN_CHECK 1` at the top of gs_pvr.c (not a make switch) runs the old identification beside every packet taken
-    (`gs_pvr_runchk.h`) and compares upload, CLUT, texture bytes and the whole upload table: `GS-PVR SETCHK: ... 0 differences`.
+    (`gs_pvr_runchk.h`) and compares upload, CLUT, texture bytes and the whole upload table, and every view a draw gets (record, CLUT
+    pairing, bands, VRAM and the data in it) with a look-up without index, chain or cached view: `GS-PVR SETCHK: ... 0 differences`.
+  - Host test tests/pvr/upl_view.c: the same source under random packets, draws, bindings and flips against an oracle; also with a full view table.
 - Multi-pack API kept for packs outside the AFS (tests, development): `gs_pvr_attach_pack` (up to 8),
   `gs_pvr_detach_pack` (releases uploads identified from it). Hashing runs only while a pack is attached (release).
 - VQ gate per class (`pvrtex.VQ_GATE`, class from the inventory path: AFS entry name, then container/file names such

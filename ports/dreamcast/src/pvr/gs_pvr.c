@@ -336,6 +336,7 @@ typedef struct {
                                               * place in views[] is only storage */
     uint8_t ghost;                           /* kept across a replaced upload (see park): 1 with the parked VRAM,
                                               * 2 attached to the upload that took it, not a view yet (no index) */
+    uint8_t band;                            /* of an upload with a banded level: drawable or not hangs on other uploads (view_get) */
     uint32_t cseq;
     pvr_ptr_t vram; const dc_tex *dt; uint32_t blocks;
     float dus, dvs;                          /* DT binding with a UV map (dc_gs_pvr_bind_dt_uv): DC texture units per
@@ -1129,7 +1130,8 @@ static void inl_attach(upl_t *U, const pvn_blk_t *B, const uint8_t *ba, uint32_t
                 for (uint16_t g = e->vg; g; ) {   /* its ghosts: attached to this upload (view_get) */
                     view_t *v = &views[g - 1];
                     g = v->unext;
-                    v->ghost = 2; v->upl = (int16_t)(U - upl); v->vram = U->vram; v->toff = U->vtoff;
+                    v->ghost = 2; v->upl = (int16_t)(U - upl); v->toff = U->vtoff;
+                    if (v->borrow) v->vram = U->vram;   /* the T4 marker holds none: view_drop_vram would free it as its own */
                     ul_link(v);
                 }
                 park_del(j);
@@ -1502,6 +1504,7 @@ static int view_load(view_t *V) {
     upl_t *U = &upl[V->upl];
     const pvtx_rec_t *R = NULL;
     if (!U->done) return -1;
+    for (uint32_t k = 0; U->r0 && k < U->nr; k++) if (U->r0[k].kind == PVTX_TEX && (U->r0[k].flags & PVTX_FL_BANDS)) V->band = 1;
     const int rc = view_pick(U, !V->px && !V->py, V->psm, V->tw, V->th, V->baked, V->cbp, V->csa, V->cpsm, &R);
     if (R) return view_from_rec(V, R);
     if (rc == -3) return -3;
@@ -1545,18 +1548,25 @@ static int view_valloc(void) {
 static int view_t4baked;   /* last view_get: NULL because the T4 view is baked (view_load -3): get it with its CLUT */
 static view_t *view_get(uint32_t tbp0, unsigned psm, unsigned tw, unsigned th, int baked, uint32_t cbp, uint32_t csa, uint32_t cpsm, uint32_t cseq) {
     view_t *g = NULL, *v = NULL;
+    view_t4baked = 0;
+    if (!baked && dt_any()) DT_EACH(i)                       /* DT binding by block address (any PSM/size): newer than every
+                                                              * upload under it (an upload over its blocks ends it) */
+        if (views[i].blk == tbp0) { DC_STAT(S.hits++); return &views[i]; }
     int ui = us_base(tbp0); uint32_t ofs = 0;                /* the only live upload holding TBP0 */
     if (ui < 0 && (ui = us_at(tbp0)) >= 0) ofs = tbp0 - ub0[ui];
     if (ui >= 0) v = view_find(ui, ofs, psm, tw, th, baked, cbp, csa, cpsm, cseq, &g);
-    view_t4baked = 0;
     if (v) {
+        if (v->band && (v->state == 1 || v->state == 2)) {   /* its other bands may have gone or come since: ask again */
+            const pvtx_rec_t *R;
+            view_pick(&upl[ui], !v->px && !v->py, psm, tw, th, baked, cbp, csa, cpsm, &R);
+            if (!R) return NULL;
+            if (v->state == 2) v->state = 0;                 /* all there now: loaded below */
+        }
         if (v->state == 4) { view_t4baked = 1; return NULL; }
         if (v->state == 2) return NULL;
         if (v->state == 3 && v->fail_frame == frame_no) return NULL;     /* VRAM failure: retry next frame */
         if (v->state == 1) { DC_STAT(S.hits++); v->last_used = frame_no; return v; }
     }
-    if (!baked && !v) DT_EACH(i)                             /* DT binding by block address (any PSM/size) */
-        if (views[i].blk == tbp0) { DC_STAT(S.hits++); return &views[i]; }
     if (g && !v) {   /* a ghost of this texture on its upload, or its view with another CLUT (view_find): the view built
                       * below, if the record selection gives what it holds */
         const upl_t *U = &upl[ui];
@@ -1603,6 +1613,15 @@ static view_t *view_get(uint32_t tbp0, unsigned psm, unsigned tw, unsigned th, i
     v->state = 1;
     return v;
 }
+#ifdef GS_PVR_RUN_CHECK
+static void view_chk(const view_t *v, uint32_t tbp0, unsigned psm, unsigned tw, unsigned th, int baked, uint32_t cbp, uint32_t csa, uint32_t cpsm);
+static view_t *view_get_chk(uint32_t tbp0, unsigned psm, unsigned tw, unsigned th, int baked, uint32_t cbp, uint32_t csa, uint32_t cpsm, uint32_t cseq) {
+    view_t *v = view_get(tbp0, psm, tw, th, baked, cbp, csa, cpsm, cseq);
+    view_chk(v, tbp0, psm, tw, th, baked, cbp, csa, cpsm);
+    return v;
+}
+#define view_get view_get_chk
+#endif
 
 int dc_gs_pvr_bind_dt(uint32_t tbp0, uint32_t blocks, const dc_tex *t) { return dc_gs_pvr_bind_dt_uv(tbp0, blocks, t, 0.0f, 0.0f); }
 /* us/vs > 0: the game's texture coordinates are taken as normalized to its TEX0 TW/TH (texel UVs / 2^TW, ST as is)
@@ -3764,7 +3783,7 @@ void dc_gs_pvr_report(void) {
     printf("GS-PVR SET: upload packets taken whole %u (%u transfers, %u put back), by transfer %u, other form %u, sets made %u ended %u (record wanted elsewhere %u) moved %u, uploads asleep %u peak %u, slots %u, CLUT bytes asleep %u\n",
            U_(rc_s.run), U_(rc_s.xfer), U_(rc_s.wake), U_(rc_s.no), U_(rc_s.other), U_(rc_s.made), U_(rc_s.lost), U_(rc_s.steal), U_(rc_s.move), U_(rc_s.nz), U_(rc_s.nz_peak), U_(upl_hi), U_(rs_clut()));
 #ifdef GS_PVR_RUN_CHECK
-    printf("GS-PVR SETCHK: %u packets, %u transfers compared, %u uploads' data compared, %u differences\n", U_(ck.run), U_(ck.xfer), U_(ck.data), U_(ck.bad));
+    printf("GS-PVR SETCHK: %u packets, %u transfers compared, %u uploads' data compared, %u views, %u differences\n", U_(ck.run), U_(ck.xfer), U_(ck.data), U_(ck.view), U_(ck.bad));
 #endif
     uc.npk = uc.pkb = uc.dsp = uc.dsp_n = uc.dsp_max = 0;   /* peaks per report window */
     if (dc_pvrmem_report) dc_pvrmem_report();   /* VRAM allocator: use, holes, window peaks, refusals */
