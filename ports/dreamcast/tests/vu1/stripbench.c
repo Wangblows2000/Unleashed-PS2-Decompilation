@@ -91,7 +91,7 @@ static void draw(const uint32_t *p, uint32_t n, int to, uint32_t cull) {   /* cu
         }
     }
 }
-/* 404d6534 draws every strip twice, natively all first layers of a run before the second ones: here first layers in order, then second ones, a
+/* 404d6534 and 4428160b draw every strip twice, natively all first layers of a run before the second ones: here first layers in order, then second ones, a
  * second one = the words 1..3 of an earlier unpaired strip.  Returns the strips without a second layer */
 static uint32_t layers(uint32_t *const p, const uint32_t n, uint32_t *const n1) {
     static uint32_t t[8 * 16384]; static uint16_t at[8192], ln[8192]; static uint8_t two[8192];   /* 0 unpaired, 1 paired first, 2 second */
@@ -117,7 +117,7 @@ static void compare(vmc_t *v) {
         uint32_t a, b; const uint32_t *p;
         ta_stub_reset(); vmc_kick(&o, i, VMC_PATH_VIF); dc_vu1_ta_close(); p = ta_stub_pool(&a); memcpy(other, p, 32 * a);
         ta_stub_cull = 0; ta_stub_reset(); vmc_kick(v, i, VMC_PATH_VIF); dc_vu1_ta_close(); p = ta_stub_pool(&b);
-        if (v->m[i].chunk == 0x404d6534u) {
+        if (v->m[i].chunk == 0x404d6534u || v->m[i].chunk == 0x4428160bu) {
             uint32_t na, nb, d = 0, n = 0, eu = 0, eg = 0;
             const uint32_t x = layers(other, a, &na), y = layers((uint32_t *)p, b, &nb);
             csh = 8; draw(other + 8 * na, a - na, 0, 0); draw(p + 8 * nb, b - nb, 1, ta_stub_cull); csh = 24;   /* the second layers alone: u + 2 v and green */

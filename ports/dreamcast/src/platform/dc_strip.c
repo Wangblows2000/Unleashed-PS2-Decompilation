@@ -604,7 +604,7 @@ NI uint32_t bones(const float *const m, const float *b, float *o, uint32_t set, 
     }
     return ok;
 }
-/* SKINE's second layer: E (n, 1) of the unit normals n for dc_skin_n, which gives 2 max(x, 0): lifted above 0, B takes it off again.  0 = its q is not 1 */
+/* the second layer: E (n, 1) of the unit normals n for dc_skin_n, which gives 2 max(x, 0): lifted above 0, B takes it off again.  0 = its q is not 1 */
 static struct { float E[16], L[16], b[16 * 28], su, sv, ou, ov; } SE __attribute__((aligned(32)));
 NI int env_rows(const dc_vu1_t *v, const dc_vu1_ta_t *const k, const float *const rb, const uint32_t set) {
     const dc_vq_t *const E = &v->mem[1012];
@@ -626,7 +626,7 @@ AI uint32_t skin_run(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const 
     enum { ROOM = 3 * DC_NM1_VMAX };
     static const uint32_t rt[4] = { 0x8000u | DC_NM1_VMAX, 0x300E4000u, 0x412u, 0 }, ro[4] = { 0x8000u | ROOM / 2, 0x300E4000u, 0x412u, 0 };
     static float mb[28 * 16] __attribute__((aligned(32))), lb[28 * 16] __attribute__((aligned(32))), l[3 * DC_NM1_VMAX] __attribute__((aligned(32)));
-    const uint32_t pc = v->tpc & 0x7FF, two = fam & DC_STRIP_ENV, first = two ? 2 : 33, cont = two ? 297 : fam == DC_STRIP_SKIN2 ? 196 : 170;
+    const uint32_t pc = v->tpc & 0x7FF, two = fam & DC_STRIP_ENV, first = two ? 2 : 33, one = (fam & 7) == DC_STRIP_SKIN1, cont = two ? (one ? 271 : 297) : one ? 170 : 196;
     int st = 0, eb = 0;
     if (((pc != first) & (pc != cont)) | (dc_vu1_ta_on == 0)) { ST(dc_strip_stats.r_state++); return 0; }
     if (((S.gen ^ dc_vu1_kgen) | (S.fam ^ fam) | two) != 0 && !rows(v, fam, pc)) { ST(dc_strip_stats.r_rows++); return 0; }   /* (two layers: skin_env's constants) */
@@ -736,7 +736,7 @@ NI uint32_t skin_all(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const 
     } while (__builtin_expect((again != 0) & (uint32_t)(c < nb), 0));
     return c;
 }
-/* 404d6534 (skinned, render state 0x10) sends each batch twice: as 51e3322a does, then with uv = E (n, 1), E = mem[1012..1015], and other colour
+/* 404d6534 / 4428160b (skinned, two / one bone, render state 3) send each batch twice: as 51e3322a / 3c86d23c do, then with uv = E (n, 1), E = mem[1012..1015], and other colour
  * factors and caps (mem[500], [501], [503] for [496], [497], [499]), each packet after its PRMODE (mem[504..505]; the second one's value is the
  * upper half of the first's).  Here all batches of the first layer, then all of the second: the first is opaque (else not taken), so the picture is the
  * same.  A batch only the first layer took is drawn again by the program, over the same pixels.  It reads every constant from memory for each batch */
@@ -749,7 +749,7 @@ NI void layer(dc_vu1_t *v, const int two) {
     else m[221].u[0] = 0;
     dc_vu1n_xgkick(v, two ? 222 : 504);
 }
-NI uint32_t skin_env(dc_vu1_t *v, const uint32_t *ns, const uint32_t nb, const uint32_t set, const dc_nm1_sk_t *rec) {
+NI uint32_t skin_env(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const uint32_t nb, const uint32_t set, const dc_nm1_sk_t *rec) {
     static uint32_t no = ~0u;                                     /* the second layer refused under these constants: not asked again for every batch */
     const dc_vq_t *const m = v->mem;
     const uint32_t pc = v->tpc;
@@ -757,16 +757,16 @@ NI uint32_t skin_env(dc_vu1_t *v, const uint32_t *ns, const uint32_t nb, const u
         ST(dc_strip_stats.r_state++); return 0;
     }
     layer(v, 0);
-    uint32_t c = skin_all(v, DC_STRIP_SKINE, ns, nb, set, rec);
+    uint32_t c = skin_all(v, fam, ns, nb, set, rec);
     if (!c) return 0;
     v->tpc = pc;
     layer(v, 1);
-    c = skin_all(v, DC_STRIP_SKINE | DC_STRIP_LAYER2, ns, c, set, rec);
+    c = skin_all(v, fam | DC_STRIP_LAYER2, ns, c, set, rec);
     if (!c) { no = dc_vu1_kgen; v->tpc = pc; }
     return c;
 }
 uint32_t dc_skin_run(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const uint32_t nb, const uint32_t set, const dc_nm1_sk_t *rec, const uint32_t top[2]) {
-    const uint32_t c = fam == DC_STRIP_SKINE ? skin_env(v, ns, nb, set, rec) : skin_all(v, fam, ns, nb, set, rec);
+    const uint32_t c = fam & DC_STRIP_ENV ? skin_env(v, fam, ns, nb, set, rec) : skin_all(v, fam, ns, nb, set, rec);
     if (c) {
         const float *const g = v->mem[506].f;
         v->tops = top[(c - 1) & 1];
