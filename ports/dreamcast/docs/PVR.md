@@ -408,7 +408,7 @@ OP / PT / TR: the game scenes only; picture: with the present copy and tile over
   (most runs write depth): `ta_send_list` 2.23 -> 2.27 ms in Dragon Road, 1.89 -> 2.03 at night.
 
 ### Budget of a streamed scene: `ta_pack` only where it is needed (hw-pack 2026-12-22)
-The room is the large buffer set's 1,136 KiB less 16 (`VB_ROOM`; 640 KiB until hw-floor, "Two buffer sets of unequal size"; the numbers below are from then). `strm_send` adds to `strm_vram` what the TA stores for the entries it sends:
+The room is the large buffer set's 1,040 KiB less 16 (`VB_ROOM`; 640 KiB until hw-floor, "Two buffer sets of unequal size"; the numbers below are from then). `strm_send` adds to `strm_vram` what the TA stores for the entries it sends:
 - by the bound, without reading them: 40 bytes an entry (5 / 4) less what the writers know (`ta_less`: headers and clips store
   nothing, the native strips store what their lengths say: about 30 bytes an entry). At the close of a scene if all that is
   left fits that way; before that if the entries still to come would fit packed: `strm_rest`, by the larger of the last two
@@ -493,7 +493,7 @@ cut covers what was in front of it. Flycast shows the same (same pads, same disc
 | | bank 0 (VRAM 0) | bank 1 (0x400000) |
 |---|---|---|
 | before | 640 KiB vertices, 12,000 + 24,000 pointer words, tile matrix, framebuffer | the same |
-| now | 1,136 KiB vertices, 12,000 + 36,000 words, tile matrix | 32 KiB vertices, 12,000 + 12,000 words, tile matrix, both framebuffers |
+| now | 1,040 KiB vertices, 12,000 + 60,000 words, tile matrix | 32 KiB vertices, 12,000 + 12,000 words, tile matrix, both framebuffers |
 
 - Set 0 takes any scene, set 1 only scenes of at most 128 entries (`TA_SET1_MAX`: they fit wherever they lie). The usual order
   large, small, large alternates as before: no wait. A large scene whose turn is set 1 (two large ones in a row: a cut frame, a

@@ -136,7 +136,7 @@ static uint32_t vu_fser;
  * Size: Dragon Road's start, the arch and bridge in view, stores 804 KB as sent by the game and 576 KB without the
  * strips that draw nothing (2026-12-22; it was cut at 396 KB of input: the courtyard floor lost under the lake and the
  * rocks below it); the 0x3C night street sends about 410 KiB, stores less. 640 KiB a set until 2026-12-23: Eggmanland stored up to
- * 579 KiB before it was cut (its floor drawn over Sonic, black holes in it); now 1,136 KiB for set 0, in the same memory. */
+ * 579 KiB before it was cut (its floor drawn over Sonic, black holes in it); now 1,040 KiB for set 0, in the same memory. */
 /* DC_GS_PVR_VBUF: pvr_ta.h */
 /* the compressed ANON store's VRAM (src/mem/dc_zvram.c): what two sets of 1 MiB + 3 x OPB overflow took more, 13
  * zframes (it yields them to textures and captures) */
@@ -4180,7 +4180,7 @@ static int opb_fits(int si) {
         for (;;) {
             uint32_t sent;
             const uint32_t w = ta_opb_words(256u + e / ns, 256u + e / np, &sent);
-            if ((reg ? reg : sent + sent / 16u) + (w - sent) <= cap) return 1;   /* no register (emulator): the samples' error adds up */
+            if ((reg ? reg : sent) + (w - sent) <= cap) return 1;
             if (all_read) break;
             opb_scan(si, TA_CHUNK); all_read = 1;
         }

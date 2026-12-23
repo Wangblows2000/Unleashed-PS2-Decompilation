@@ -51,14 +51,16 @@ enum { TA_SUBMIT_DMA = 0, TA_SUBMIT_SQ = 1 };
  * large scene always met the same set and the other half of the memory held a quad. Now set 0 takes any scene, set 1 only
  * scenes of up to TA_SET1_MAX pool entries; both framebuffers lie in set 1's bank. In the frame's usual order the sets still
  * alternate and nothing waits; a large scene whose turn is set 1 waits for the render that uses set 0 (ta_set0).
+ * Set 0's two limits are chosen to be reached together: Eggmanland's largest frames are 941 KiB of TA input, about 794 KiB
+ * stored, and some 45,000 words with opb_ok's reserve (with 1,136 KiB and 36,000 words 18 frames were still cut, at 740 KiB).
  * Set 1's overflow area: 128 entries are at most 42 objects, so at most 32 words more a tile in OP and TR and 40 in PT:
  * 12,000 words hold them wherever they lie. */
-#define TA_OPB_OVF 3                                     /* set 0: 36,000 words */
+#define TA_OPB_OVF 5                                     /* set 0: 60,000 words */
 #define TA_OPB_OVF1 1
 #define TA_SET1_MAX 128u
 #define TA_SET1_VBUF (32u * 1024u)
 #ifndef DC_GS_PVR_VBUF   /* set 0. Tests/stress may set it (-DDC_GS_PVR_VBUF=<bytes>, docs/PVR.md) with a bigger TA pool */
-#define DC_GS_PVR_VBUF (1136u * 1024u)
+#define DC_GS_PVR_VBUF (1040u * 1024u)
 #endif
 #define TA_VBUF_BYTES DC_GS_PVR_VBUF
 #define TA_FB_BYTES (640u * 480u * 2u)
