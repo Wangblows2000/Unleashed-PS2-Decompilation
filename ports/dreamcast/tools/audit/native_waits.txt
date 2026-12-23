@@ -19,3 +19,4 @@ src/aica/cri_adxt_dc.c          native_stop      &g_cv             kos-thread  "
 src/aica/iop_env.c              IMP(thbase_24)   &th[me].wake      non-ee      IOP model thread SleepThread (IOP threads only)
 src/aica/iop_env.c              IMP(sifcmd_22)   &never            non-ee      IOP sceSifRpcLoop parks an IOP thread forever
 src/aica/iop_env.c              timer_main       &tm_park          non-ee      "iop-timer" thread only (StartHardTimer's thd_create_ex entry) parks while an IOP thread holds the tick duty; duty_drop / FreeHardTimer signal
+src/dma/dc_dma.c engine_idle (void*)E irq every finished request wakes E in irq_done (DMAC / Holly interrupt); 10 ms timeout besides

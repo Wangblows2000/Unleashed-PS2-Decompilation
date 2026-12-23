@@ -427,6 +427,20 @@ The silhouette programs 8a6fabee / ea11290f draw nothing: 72,800 of 72,800 batch
 is still unpacked to VIF codes and VU memory; the rigid one, 755c86fc (translated, 7.3 ms an update in 0x4E's battle before hw-sean's build), the same: 16,940 of 16,940 vertices off-target in 0x4E.
 Measured before the merge of hw-game, hw-pool, hw-sean; the merged tree: night 0x4E stats run PASS, guard / fault / hang 0, state 0, rows 0, near 20; not timed. Not run on a console.
 
+## Character shadow pass not built (hw-sil2 2026-12-23 on hw-c16; PROF=1 NOSTATS=1, console cost model, frame skip off, busy ms per update)
+func_00508660 with casters empties its list instead of building the shadow volumes (docs/PVR.md, Character shadows). One ELF, the pass on / off by a poke;
+"on" already has hw-sil's packet skip, so this is what was left.
+| scene | pass on | pass off | compared |
+|---|---|---|---|
+| Dragon Road, run | 86.03 (mean) | 83.35 (mean) | median **-0.97 +- 0.17**, game thread -0.97 +- 0.01; 296 of 296 pairs of equal game state at shift -2, 263 with bit-equal vertices (mean -2.68 +- 2.23: code paging) |
+| night 0x3C, run | 68.07 (mean) | 67.10 (mean) | median **-0.93 +- 0.16**, game thread -0.87 +- 0.02; 147 of 148 pairs of equal game state with bit-equal vertices (switched at run_start) |
+| night 0x4E, the battle | 167.9 (median) | 154.4 (median) | 40 updates each, no pairs; 9.7 of the 20 ms between the means is paging and code reads that differ between any two runs |
+
+0x4E by function: vu1c_755c86fc (the rigid volumes) 1.23 -> 0, vif1_run 1.02 -> 0.64, dma_chain1 2.42 -> 2.09, dc_vu1_packet 1.23 -> 1.03, gs_gif_stream 1.41 -> 1.23; the rest of the drop is not
+assigned. The packet buffers are allocated once at the stage start, so no memory is freed; the bytes the pass put in them were not measured. Text -10.6 KB, bss -0.4 KB.
+Picture at one paused instant, pass on against off: 0 of 307,200 pixels differ (0x3C at action time 400 / 700 / 1000 / 1300, 0x4E at 500 / 1300 / 1700; perf text rows masked).
+Merged tree 4cc0496b7 (default build): vis_chip_tut and night 0x4E pads PASS, PVR-GUARD / FAULT / HANG 0, passes skipped 104 and 263. Not run on a console.
+
 ## Texture swaps (hw-upload3 9310fdde6 on hw-c16 cd63c799f; PROF=1 NOSTATS=1, console cost model, frame skip off, busy ms per update)
 | scene | base | hw-upload3 | change (median) | compared |
 |---|---|---|---|---|
@@ -444,8 +458,7 @@ median -4.04 +- 0.32, mean -5.16 +- 1.27 (305 -> 262). Upload functions 7.2 -> 4
 Part restores scatter by themselves: base 82-305 over six runs (two builds, start shifted by some fields), 4f2b6e459 208-262 over four; the 781 is not explained.
 Between the two commits: a packet was compared with the last sleeping set of its source only, and learned again where another one fitted. On the host the sets
 moved and packets learned are the base's again; in the game the count did not change (999 / 1,019 learned in Dragon Road), so it is not what moved the paging.
-Open, base too: nearly every dc_vm_peek miss is "no room" with 24-54 of the 576 snapshot lines in use: a page whose wanted lines do not fit in one piece is
-paged in at its next read after every eviction (100-190 times a run).
+Nearly every dc_vm_peek miss, base too, was "no room": see hw-peek below.
 Memory: .bss -5.6 KB. Not run on a console.
 
 ## hw-rays (2026-12-23): the update that ends a stage; HUD half rate
@@ -485,3 +498,29 @@ on the host and in Flycast. Dragon Road, both loops written over the old ones in
 game thread +0.39 +-0.04 ms an update (median), no gain. tz_pass: latency -0.35 ms, wait for cache lines +0.52: the loop reads 16,000 lines an update at
 about 18 cycles each, that is the memory's pace, not the code's. ta_opb_est: latency -0.03, issue +0.03. Less time there needs fewer lines read (depth and colour
 bits gathered when the strip is written), not a faster loop. Other stages not measured.
+
+## hw-peek (2026-12-23): snapshots of pages full of small leaves (dc_vm_peek)
+Cause of the "no room" misses (a print at every miss, Dragon Road, night 0x3C, 0x4E; console cost model): not that a page's lines must fit in one piece (1 miss of
+those looked at). A want set had 12 line ranges and closed the smallest gap when full. A page of small leaves and CLUTs then asked for 655 (night), 1244 (Dragon
+Road, with all 576 lines of the pool free) and 1353 lines (0x4E), so it never had a snapshot, and every read after an eviction paged it in: a file page read again and
+1-3 evictions, 5-21 ms. The Dragon Road page is read in 37 ranges, 170 lines.
+Cost before, per update of the measured window: Dragon Road 0.5 ms (5-20 ms in the updates it hits; 34-38 of 677 ms in the updates over 150 ms), 0x4E 3.1 ms (most
+of it one 124 ms miss; 186 of 12588 ms in those over 150 ms), night 0x3C nothing (9 misses, all in the load). So it is not what makes the updates of 700-1000 ms at the start of
+the 0x4E fight.
+Fix: a full want set goes on in unused sets (28-34 of 64 are used as first ones), no gaps; each part has its own run of pool lines; no more memory. A read that lies in one
+range of a snapshot is the same short copy as one of a resident page (through peek_slow it took 0.57 ms an update in Dragon Road, 130 reads an update against 3).
+
+| run (one each) | misses | "no room" | snapshot reads | pool lines, peak of 576 |
+|---|---|---|---|---|
+| Dragon Road, before (six runs with the old sets: 66-191 misses) | 66 | 62 | 969 | 570 |
+| Dragon Road, whole sets | 7 | 0 | 39563 | 373 |
+| 0x4E, before | 37 (25 SP) | 8 | 1565 | 451 |
+| 0x4E, whole sets | 42 (32 SP) | 0 | 5290 | 466 |
+
+SP misses (a part of the page is out) restore one 4 KiB part, 0.1-0.6 ms.
+Gain, ab.py --state, Dragon Road, pairs of equal state, busy ms per update:
+- Whole sets without the short copy, on e969c5dda (295 pairs): mean -1.14 +- 1.05, median +0.04 +- 0.18; updates over 100 ms 55 -> 43.
+- Both parts, on 106d1decc (297 pairs): mean -2.18 +- 1.22, median -1.87 +- 0.52; updates over 100 ms 44 -> 38. About 1.7 ms of it is less D-cache time in the strip renderer
+  (dc_strip_run, planes, rows, near_batch), code this change does not touch: placement, not a gain to count on. Paging and peeks: about -0.6 ms (l2_copy_sum -0.5, fhash_ab -0.3,
+  peeks +0.12, decompression up).
+0x4E: no equal states; mean 168 -> 158 ms on e969c5dda, but another run of the old code gave 237: not a measured gain.

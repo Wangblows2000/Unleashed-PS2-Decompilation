@@ -154,8 +154,8 @@ GAME_WRAPS += mmu_set_sq_addr   # store-queue retarget from P2 with the MMU on (
 # graphics policy (src/pvr/dc_gfx_policy.h): the displayer draw dispatch 0x000D28B0 (syms.ld aliases func_000D28B0 to
 # it) decides particle / decoration draws per owner class (fixed policy)
 GAME_WRAPS += DisplayerBase_vfunc01 func_000D2E10   # and the displayer list walk around it (host test th-displist)
-# and the skinned mesh draws 0x52F570 / 0x522F20, skipped for the character silhouette render state (0x10000)
-GAME_WRAPS += func_0052F570 func_00522F20
+# and the character shadow pass 0x508660 (stencil volumes the backend does not draw): its caster list is emptied, nothing built
+GAME_WRAPS += func_00508660
 # and the draw distance: far x 0.75 at the NN perspective matrix 0x521160, the NN clip/cull far 0x5290F0 and the camera fog 0xF62A0
 GAME_WRAPS += func_00521160 func_005290F0 func_000F62A0
 GAME_WRAPS += func_000D57A0 func_000D56E0 func_000D5680   # game heap frees -> ANON frames (src/mem/dc_heaprel.c)
@@ -457,7 +457,7 @@ th-vif1:
 	build-vu1/vif1run_eq 0 > build-vu1/vif1run_eq.0 && build-vu1/vif1run_eq 1 > build-vu1/vif1run_eq.1
 	cmp build-vu1/vif1run_eq.0 build-vu1/vif1run_eq.1 && echo "th-vif1: OK"
 th-mem:
-	$(MAKE) -C tests/mem heaprel_host csdmemo_host kosspill_host csdarena_host zram_rt zvram_rt coldsum_host nowms_host peekmemo_host
+	$(MAKE) -C tests/mem heaprel_host csdmemo_host kosspill_host csdarena_host zram_rt zvram_rt coldsum_host nowms_host peekmemo_host peekwant_host
 th-vmu:
 	$(MAKE) -f tests/vmu/Makefile host
 th-gdrom:

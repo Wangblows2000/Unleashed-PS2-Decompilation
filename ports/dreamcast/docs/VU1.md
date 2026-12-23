@@ -310,38 +310,10 @@ Exactness evidence:
   - renders: 0 differing pixels.
   - This is a hardware-transform rounding difference, documented in COMPATIBILITY.md.
 
-### Silhouette kernels (2026-12-13; dc_vu1_native.c `sil_batch`: 8a6fabee, ea11290f)
-- Render state D_0089C934 = 0x10000 selects these programs for the skinned characters (Sonic in Dragon Road). g55 DR
-  profile: vu1c_8a6fabee 158 samples = 4.4 ms/frame, the top VU1 program. Program, per vertex: XGKICK of the PRMODE
-  A+D packet (mem[504]) first; skin (2-bone: A, B blended by w / 1 - w; 1-bone: bone at pos.w, then + 0 as the
-  program's ADD VF0.x); P.xyz += VF9 (= L.xyz * L.w) when 0 - L . N has MAC S or Z; clip = MVP (P, 1); Q, STQ (w lane: the
-  uv qword's word 3), RGBA = FTOI0(VF8), screen, guard band, fog and ADC as the family's pass 2. The program's lighting
-  (into VF13) is dead: VF13 is overwritten by the FTOI4 output before any read.
-- C, one loop, every float operation the program's in its order; empty asm memory barriers (`SIL_SEQ`, in `sil_bone`
-  and after the extrusion) keep GCC from hoisting a vertex's loads ahead of its arithmetic (it spilled them). Then the
-  packet goes direct TA / XGKICK (all vertices inside the guard band), else `lib_emit` (clipping is off for these
-  programs: mem[220].x & mem[221].x = 0; on is handed back). Prechecks hand back: pc not 24 / cont (169, 1-bone 150),
-  TOP > 528, n outside 1-26 or header != n*208 or NLOOP != n, clipping on, guard band outside `gb_ok`, VF0.w != 1,
-  a bone wrapping VU memory. Registers left as the program: VF16, VF24-27 (packet vertex n-2 / its clip row on the
-  library path), VF28 / VF29, Q, I = -1, VI6 = 506, VI7, VI8, TPC.
-- Off-target packets skipped whole (hw-sil 2026-12-23; dc_vu1.c `nm_sil`, `nm_skin_sil`, `dc_nnmesh_run`; dc_vu1_native.c `dc_vu1n_sil_*`).
-  In the game these programs draw the extruded volumes of a stencil shadow pass: alpha test NEVER with AFAIL FB_ONLY (TEST 0x71001, FBP 0), i.e. on
-  the GS colour without depth. gs_pvr.c draws none of that pass (docs/PVR.md, Silhouettes), so here such a packet has no output. Decided per
-  native packet from gs_pvr.c's state, nothing else (a backend that draws the state gets every strip again): the program's first act, the PRMODE packet at 504, goes to the GS, then `gs_pvr_vu_off` with
-  the strips' tag (its PRIM; NLOOP = all the packet's vertices, for the count) says whether the state is off-target. That GS state is the same for
-  every strip of the packet (same 504, same tag words), so one answer holds for all. Not off-target: nothing is skipped, only 504 is sent once more.
-  Left as the last strip leaves it: TPC, VF16, VF24-27, VI6-8, I (`sil_off_regs`, shared with `sil_batch`), TOP / double buffer, STCYCL.
-  755c86fc / 4b85353b (rigid, no kernel) run their packet's last batch as before, which writes the registers and moves dc_vu1_kgen.
-  Not left: the TOP buffers' content, VI14, VF18.w, mem[220].z and TOP+224.. (the library's scratch; all written before they are read).
-  `sh tests/vu1/sil_eq.sh`: the skip against the same packets strip by strip, off-target and drawn in turn, drawn directly after a skip: registers, memory,
-  TOP, GS packets, TA entries; six broken copies must be seen. gs_pvr.c reports each NEVER state that writes on the GS ("alpha test NEVER with AFAIL").
-- Corpus: `mesh_corpus.py --state 0x10000 --bones-seed N` (random bone rotations up to ~35 degrees, light_local +
-  extrusion at qword 0x2DC). Host meshrun -N: normal (seed 1) 1,308 native runs, close (seed 2, --dist 0.8 --yaw 0.6)
-  1,216 on the library path, mid (seed 3, --dist 1.25 --yaw 0.3) 991; all 0 mismatching runs, also with -P; the family
-  corpora (c0 1,868, c0c 518 library / 313 clipped) unchanged. SH-4 meshview (flycast): native GIF == translated
-  (0 differing words), meshcheck 118/118 hashes equal to the host; kick ns/v translated -> native: 8a6fabee 4,947 -> 3,202
-  (close 7,488 -> 3,505), ea11290f 4,201 -> 2,855 (close 6,105 -> 3,103). vstress (no state-0x10000 content): the 7
-  per-phase PNGs byte-identical to the base, phase times equal (the FTRC FTOI changes no output).
+### Silhouette programs (8a6fabee, ea11290f skinned; 755c86fc, 4b85353b rigid): never run (hw-sil2)
+The extruded volumes of the game's stencil shadow pass (keys 0x10xxx, loaded only by the pass's material callback 0x508DC0). The pass is not
+built any more (docs/PVR.md, Character shadows), so the native kernels of 2026-12-13 (`sil_batch`) and hw-sil's packet skip (`nm_sil`) are gone
+(-10.6 KB of code); the translated programs stay in the tables. `mesh_corpus.py --state 0x10000` still makes a corpus of them.
 
 ### Whole-batch cull, back-face census and VIF run loop (2026-12-14, i12 / i12b; cull: game path only)
 With the direct TA path on and the program's clipping on (`rx_on`), a family batch (`batch_k`) that would draw nothing
@@ -572,7 +544,7 @@ take the exact paths (host scene: 375,040 runs, 0 mismatching):
   the library's exit before the triangle loop (empty packet, registers) without computing the packet.
 - Off-target packets (gs_pvr.c): `gs_pvr_vu_begin` returns 2 when the draw state is off-target (e.g. alpha test NEVER):
   the packet is consumed with the parser's bookkeeping (counters, GS vertex registers, zero history), no XGKICK /
-  parse. After such a packet the kernel's next batch (`off_guess`, families and the silhouette kernels) first calls
+  parse. After such a packet the kernel's next batch (`off_guess`, families) first calls
   `gs_pvr_vu_off(tag)` (PRIM write, state build) and skips the whole batch when it is off-target (registers as the
   direct path; VF28 / VF29 / Q, read only by the next batch's first two backface tests, which draw nothing, are not
   computed).
@@ -963,11 +935,16 @@ Exactness evidence (flycast):
   their counts, the depth-fit state, and VU1 memory and registers. Result: 114 meshes x 2, 67,762 entries,
   3,736 of 3,964 kicks direct (the other 228 are the MSCAL 0 init packets, XGKICKed by the translated program),
   0 differing words, depth fit and VU1 state identical.
+  Since hw-sil the depth of untextured kernel packets is Q, the parser's (Z - a) / b (gs_pvr.c `VU_STQ`): in the untextured half the vertices'
+  depth word is left out of the compare and counted on the "ta total" line; the textured half runs first, so that a depth fit is there. Result
+  (hw-sil2): 67,762 entries, 0 differing words, 0 meshes; 32,883 depth words not compared.
 - meshview `cd` (MV_TACMP on the close-camera corpus, guard band crossings: the clipper runs), with the fan
   gs_pvr.c: 114 meshes x 2, 57,542 entries, 0 differing words, depth fit and VU1 state identical. Direct packets
   3,428 of 4,676 kicks (without fans, build-vu1/pv4/run_mv0cd: 2,842; the other 1,248, strips and fans, are refused
   by begin's existing checks, e.g. the init packets, the depth-fit hazard, off-target state; not broken down). meshcheck 0 / 114 mismatching for `_`, `c`,
   `d`, `cd` (build-vu1/pv5/run_mv0*).
+  `cd` is no gate any more: batches outside the drawn area are dropped before the transform on the direct path only, so counts and VU1 state differ
+  (53 of 228 mesh runs, the same figures at 859a18670 and with hw-sil; with the area test off the entries are 57,542 again).
 - vstress, flycast (build-vu1/pv4/run_vs_t without fans, build-vu1/pv5/run_vs_f with): counts and GS-PVR identical
   except the direct packet count (terrain 396 -> 1,175 per frame) and the fast count above.
 
@@ -1465,7 +1442,7 @@ nor dual issue.
   output hash (GIF, registers, VU memory, TA) equal to the previous tree on corpus_nc and dr, asm == C, sd-off 0.
   Real gs_pvr.c: meshview_0d (`make -f tests/vu1/sh4.mk MV_VARS=d MV_MODELS=0 MVXF=-DGS_PVR_VUSTATS meshview`, game
   FPSCR): direct vs GS parser 114 meshes x 2, 67,762 entries, 0 differing words, depth fit / VU1 state equal, with
-  1,399 of 3,345 joins fused (the rest: untextured mode 0 or ADC packets). "GS-PVR VU:" line: `next joined N (fused M)`.
+  1,399 of 3,345 joins fused (the rest: untextured or ADC packets; since hw-sil untextured ones join too). "GS-PVR VU:" line: `next joined N (fused M)`.
 - Measured (sdviewta, flycast, ns per vertex, SD assembly path): corpus_nc 2967 -> 2936, dr 4449 -> 4390; the per-code
   path (not the game's for these programs) 3592 -> 3709 / 6176 -> 6263. In-game DR: not measured (Deck link down).
 
@@ -1837,7 +1814,7 @@ nor dual issue.
   func_00522D90`, inert without):
   - Not at the reset. The render state is only final after the material setup (D_0089C934 |= D_0089C938), and state
     0x10000 selects the silhouette programs, which push vertices along the light direction: outside the bones' hull.
-    (dc_gfx_policy.c already skips those leaves in 0x522F20, which is why that leaf cannot be wrapped a second time.)
+    (That pass is not built since hw-sil2, but the test costs nothing and keeps the cull right without that rule.)
   - At the return of the material setup instead (func_00522D50 in 0x5233A0, func_00522D90 in 0x52C2E0): its result 0
     is the game's own "skip this mesh set" path. For a culled set the wrap does the light matrix reload the loop
     would do next (D_0089C698: 0x523300 / 0x52BAA0) and returns 0, so the iteration runs complete except for the
@@ -2072,7 +2049,8 @@ Three mesh families go from the disc's records to TA vertex entries in one step:
   depth fit; a batch past the near limit or the window goes to the kernels. The parser's clamp to a 16-bit Z format is not done.
 - Untextured (`k->flat`): u v are not used, the depth is 1 / w as for a textured mesh, in the strips and (hw-sil, gs_pvr.c `VU_STQ`) in every kernel packet:
   layers over the same triangles match whoever draws them. The next batches join the open TA batch (before hw-sil each one opened its own). Left on
-  the depth fit, which approximates 1 / w: what `gs_pvr_vu_begin` refuses (the parser: no room, orthographic), and all before the first fit.
+  the depth fit, which approximates 1 / w: what the parser converts: packets of the translated programs
+  (XGKICK) and those `gs_pvr_vu_begin` refuses (no room, orthographic, depth-fit samples that cannot be merged as a batch: `r_zhaz`), and all before the first fit.
   Textured with GS UV registers stays refused.
 - Skinned with a second layer (hw-sean 2026-12-23; render state 3: 404d6534 + 641dc91d two bones, 4428160b + 44c00b88 one bone; the enemies of night stage 0x4E's
   battle): the program sends each batch twice, as 51e3322a / 3c86d23c do and then with uv = E (n, 1), E = mem[1012..1015], and other colour factors and caps
@@ -2090,7 +2068,7 @@ Three mesh families go from the disc's records to TA vertex entries in one step:
 - Back faces: VF16.z != 0 (the program sets ADC) is the PVR's culling by winding (`gs_pvr_vu_cull`): the run has a TA batch and a header of its own,
   the header goes back to "cull if small" after it. An odd triangle that starts a strip after a near-plane cut gets one repeated vertex.
 - The old path keeps (dc_nnmesh_raw / nm_skin_codes give it its input back): a program's first run, natives off, MODE / MASK, no room or a state gs_pvr
-  refuses, flags 6, 0x12 / 0x32, silhouettes (755c86fc, 4b85353b: the shadow pass, off-target), a skinned batch across the near plane, light set-ups
+  refuses, flags 6, 0x12 / 0x32, a skinned batch across the near plane, light set-ups
   with a negative colour or a cap under 128.
 - `near_batch` first leaves out the triangles whose three vertices lie beyond one edge of the drawn area + 2 pixels (hw-sil; x < edge * w, also across
   the near plane, no division); only the vertices of the others get their entry. One such triangle between two drawn ones stays, for the strip.

@@ -251,27 +251,18 @@ uint32_t __wrap_func_000D2E10(uint32_t a0) {
     return v0;
 }
 
-/* ---- character shadow pass: skinned silhouette draws (render state 0x10000) ----
- * The render state word D_0089C934 (reset per mesh by func_00523900, the material setup ORs D_0089C938 into it) with
- * bits 0x1C000 == 0x10000 selects the extruded-silhouette programs (8a6fabee 2-bone, ea11290f 1-bone; docs/VU1.md) in
- * both skinned mesh draws: func_0052F570 (palette skins; called by 5233A0, 52C140, 52C2E0) and func_00522F20 (5233A0).
- * Their batches draw with alpha test NEVER into the shadow render target, and the backend draws no alpha-test-NEVER
- * state (gs_pvr.c build_full), so skipping the whole call changes no output. Each call only builds that mesh's
- * packets (bone upload, program upload when the key changes, DMA REF) and caches the program key in D_0089C954; the
- * cache keeps the key of the program still loaded, which stays right because the silhouette program is not uploaded
- * either. The state word bits the calls set are reset with the next mesh. No caller reads their return value. The
- * shadow target keeps its per-frame clear (a clear-only scene) and the ground pass samples it exactly as before. */
-#define D_RSTATE 0x0089C934u
-extern uint32_t __real_func_0052F570(DC_GFX_ARGS);
-extern uint32_t __real_func_00522F20(DC_GFX_ARGS);
-static inline int silhouette_state(void) { return (rd32(D_RSTATE) & 0x1C000u) == 0x10000u; }
-uint32_t __wrap_func_0052F570(DC_GFX_ARGS) {
-    if (silhouette_state()) { DC_STAT(dc_gfx_stats.shadow_cut++); return 0; }
-    return __real_func_0052F570(DC_GFX_PASS);
-}
-uint32_t __wrap_func_00522F20(DC_GFX_ARGS) {
-    if (silhouette_state()) { DC_STAT(dc_gfx_stats.shadow_cut++); return 0; }
-    return __real_func_00522F20(DC_GFX_PASS);
+/* ---- character shadow pass: func_00508660 (the shadow manager's draw, GameDisplay +0x60; its one caller 0x111F30 does nothing else) ----
+ * A stencil shadow: clear of a counter in destination alpha, per caster (list at +0x210, func_00508CC0 adds up to 32 an update) a ray to the
+ * ground (func_00201EA0: how far the volume reaches) and the model drawn twice as its extruded volume (func_0052CA90, flags 0x40 / 0x60), then
+ * two copies through CT16 and the resolve. All of it but the last is alpha test NEVER with AFAIL FB_ONLY, which the backend does not draw
+ * (gs_pvr.c build_full), nor the resolve on destination alpha: the pass has never shown anything here.
+ * An empty list is the game's own case (it returns at once, no stage or menu needs the pass), so the list is emptied as the pass does at its
+ * end and nothing is built: no rays, matrices, packets, DMA tags or VU1 runs. What it writes else is its own (light direction D_0089C050, reach
+ * gp-0x5704: read by its material callback 0x508DC0 only) or put back at its end (callback, backface switch). */
+extern uint32_t func_00508C60(uint32_t);
+uint32_t __wrap_func_00508660(uint32_t mgr) {
+    if ((int32_t)rd32(mgr + 0x210) > 0) { DC_STAT(dc_gfx_stats.shadow_cut++); func_00508C60(mgr); }
+    return 0;
 }
 
 /* ---- draw distance: far x DC_GFX_FAR_SCALE at the NN view setters ----
