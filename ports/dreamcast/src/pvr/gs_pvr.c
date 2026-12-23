@@ -4199,15 +4199,20 @@ static int opb_ok(int si) {
  * opb_p, the estimate of the last opb_scan, made of the entries as they were before ta_pack: packing only takes undrawn
  * triangles out, so it does not fall below the same estimate of what is sent by more than the sampling error. opb_scan
  * must run after the last entry went into the pool. */
+static int strm_cut;                     /* the scene ends for want of room in the vertex buffer (pool_short) */
 static uint32_t strm_in, strm_last[2];   /* entries of the streamed scene so far, before packing; of the last two */
-/* Bytes to keep for the entries that follow in the scene: by the larger of the last two scenes, a sixteenth more, a pool's worth at
- * least. Too little cuts the scene (the pool shrinks with the room left). A small target's scene (a hundred entries) says
- * nothing about the next: all of the buffer. */
+#define POOL_VRAM (TA_POOL_BYTES / TA_VRAM_DEN * TA_VRAM_NUM)   /* a full pool by the bound */
+/* Bytes to keep for the entries that follow in the scene: by the larger of the last two scenes, a sixteenth more; a full pool by
+ * the bound at least, for that is what strm_lim allows the lists that wait: with less the pool shrinks, and they fill it. A
+ * small target's scene (a hundred entries) says nothing about the next: all of the buffer. A scene cut for want of room does
+ * not tell the size of the whole either (its parts would pass for small scenes, sent unread, and the next frame is cut again): it
+ * counts as the whole buffer (strm_close). */
 static uint32_t strm_rest(void) {
     uint32_t m = strm_last[0] > strm_last[1] ? strm_last[0] : strm_last[1];
     if (m <= TA_POOL_ENTRIES) return VB_ROOM;
     m += m / 16;
-    return (m > strm_in + TA_POOL_ENTRIES ? m - strm_in : TA_POOL_ENTRIES) * VB_PACKED;
+    m = m > strm_in ? (m - strm_in) * VB_PACKED : 0;
+    return m > POOL_VRAM ? m : POOL_VRAM;
 }
 static void strm_send(int si, int l, ta_seg_t *sg, uint32_t ns, int keep_open) {
     const tgt_t *T = &tg[scn[si].tgt];
@@ -4330,7 +4335,7 @@ static void strm_close(void) {   /* the streamed scene is sealed: rest of its st
 #ifndef DC_NOSTATS
     ta_strm_est = strm_ptr;
 #endif
-    strm_done = 0; strm_last[1] = strm_last[0]; strm_last[0] = strm_in;
+    strm_done = 0; strm_last[1] = strm_last[0]; strm_last[0] = strm_cut ? VB_ROOM / VB_PACKED : strm_in; strm_cut = 0;
     ta_close();
     scn[si].sent = 1; S.scenes++; S.frame_scenes++; S.rtt_scenes++; S.strm_kib += strm_bytes >> 10;
     DC_STAT(strm_less += strm_bytes - strm_vram);
@@ -4354,7 +4359,8 @@ static void pool_short(uint32_t need, int all) {
         ta_strm_ref++;
 #endif
     }
-    DC_STAT(if (!opb_short && strm >= 0 && ta_lim < TA_NCHUNKS && opb_lim >= TA_NCHUNKS) S.flush_vb++);
+    strm_cut = strm >= 0 && strm_vram + POOL_VRAM > VB_ROOM;
+    DC_STAT(S.flush_vb += (unsigned)strm_cut);
     batch_flush(1);
 }
 
