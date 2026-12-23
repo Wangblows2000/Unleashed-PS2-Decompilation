@@ -27,6 +27,15 @@ enum { DCP_PVR,     /* pvr_wait_ready / render done (pvr_ta.c) + dc_dma_wait on 
 __attribute__((weak)) volatile uint32_t dc_perf_us[DCP_N];
 __attribute__((weak)) volatile uint32_t dc_perf_upd_n, dc_perf_upd_us, dc_perf_upd_max;   /* game updates, sum / worst us */
 __attribute__((weak)) volatile uint32_t dc_perf_rtmo;                                      /* PVR render timeouts since boot */
+/* VRAM faults since boot (perf line field X): texture wrong right after its upload / changed later (src/pvr/ta_texchk.h),
+ * L2 page (code, overlay or dropped file page) damaged in VRAM / only misread (dc_cold.c l2_get), PVR DMA that ended at
+ * the wrong place (dc_dma.c). Game memory kept in VRAM: line wrong right after its write, written again (dc_zvram.c
+ * wr_check); page or part that came back damaged, no good copy left / only misread (dc_zram.c dc_zr_data, dc_vmem.c);
+ * line still wrong after 3 rewrites, the page went elsewhere */
+enum { DCV_UPL, DCV_LATE, DCV_L2, DCV_L2RD, DCV_DMA, DCV_ANON, DCV_ANBAD, DCV_ANRD, DCV_ANSTUCK, DCV_N };
+__attribute__((weak)) volatile uint32_t dc_perf_vf[DCV_N];
+__attribute__((weak)) volatile uint32_t dc_perf_vtest;   /* stats builds: read-back self-test at boot (dc_zvram.c): 0 not run, 1 ok, 2 failed */
+__attribute__((weak)) volatile uint32_t dc_perf_fifo;    /* CPU bursts to the TA / texture port that found its FIFO not empty (dc_dma.c) */
 static inline void dc_perf_add(int k, uint32_t us) { dc_perf_us[k] += us; }
 #ifdef DC_BENCH
 void dc_bench_upd(uint32_t us);   /* BENCH=1: dc_bench.c */

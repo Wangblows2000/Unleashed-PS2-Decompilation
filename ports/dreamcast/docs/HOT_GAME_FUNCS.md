@@ -123,6 +123,38 @@ cited 5.4 ms/f for the 1FF820 / 1FF940 / 2003A0 group before replacement).
 - Method: bucket every `PROF P` pc by .cold/.text range, nm function starts and the halfword at pc-4 (script in the
   ws-xlate commit message of this section).
 
+## Where the game code's time goes (hw-game 2026-12-23; cache simulator, hw-strip2 788b608b6, ms per update, frame skip off)
+By call tree of the raw traces (`trace=3`), renderer, VU1, KOS threads and interrupts excluded. I / D = cache stalls; uncached reads ~0.
+
+| area | Dragon Road (issue / latency / I / D) | night 0x3C | tutorial (3 updates) |
+|---|---|---|---|
+| model draw preparation (0x51-0x53xxxx, 0x0D9xxx) | 7.7 (2.6 / 1.0 / 1.9 / 2.1) | 6.3 | 11.2 |
+| physics (Havok 0x54-0x66xxxx, broadphase, ray casts) | 5.8 (2.1 / 1.1 / 1.5 / 1.1) | 3.9 | 15.1 |
+| HUD (CSD 0x28xxxx and its callers) | 3.9 (1.4 / 0.7 / 0.6 / 1.2) | 2.3 | 7.8 |
+| tasks, timers, lists | 2.5 | 1.8 | 3.0 |
+| stage objects, player, camera | 2.5 | 2.0 | 3.1 |
+| libraries (division, strings, softfp) | 1.9 | 1.9 | 3.3 |
+| memory copies | 1.0 | 1.4 | 1.5 |
+| Havok animation decode | 0 | 1.9 | 0 |
+| rest | 1.1 | 1.1 | 2.0 |
+| **sum** | **26.5** | **22.7** | **47.0** |
+
+The translated part is 13.3 ms in Dragon Road (issue 4.1, latency 1.7, I 4.2, D 3.4), 11.1 at night; no single function there is above
+0.75 ms, so the rest is cache layout and many small functions. Replaced on this branch (each exact against the translated original,
+negative controls included): CSD redraw only on a real change and the whole cast draw (th-csdscene, th-csdplace), texture-swap list memo, scene
+lookup sets and free filter, wavelet decode kept between updates (th-hkachunk), task walk, displayer walk (th-displist), pair filter, `__ctzsi2`,
+memcpy below 256 bytes (memfast_eq), Matrix4_Multiply (mat4_eq; 464 -> 266 instructions, 930 -> 348 bytes).
+Answered in place only since fa69ae817: "may update" of the task walk (func_001F7B00, func_000D51A0), DisplayerBase_vfunc01 in the displayer walk, and the
+ray caster's collision filter (func_001F3360, older code). Before, they compared the vtable word with the PS2 address, but `make_psdata.py --fnptr` has put
+the linked address there: every call went out of line. **A code pointer read from game data must be compared with the linked symbol** (`GF_IS` in
+dc_gamefast.c; the PS2 address only as a second case), and a host test must hold linked addresses in its vtables and count the out-of-line calls.
+The CSD redraw rule on the console's rounding (toward zero): the original's y = y / aspect * aspect loses about one last-place unit of y a
+redraw (2.7e-5 pixels on a 448-line screen); the native draws once and does not creep. th-csdscene runs that mode too.
+Trap found there: with FPSCR.SZ = 1 a register-to-register FMOV also moves a pair (odd numbers name XD registers), not one float.
+Not worth it: dropping the dead VU0 register stores (0.06 ms).
+Largest rest: ray casts (func_00587470 tree 2.1 / 2.6 / 4.7 ms, native walks inside), sweep and prune 0.8 (3.3 in the tutorial, native), packet builders
+0x537B60 / 0x537D40 / 0x538210 0.75, func_0061EFE0 1.0 in the tutorial (translated), 64-bit timer divisions 0.3, I-misses of the translated code ~4.
+
 ## Method notes / caveats
 - Self time only. Inclusive cost of a caller chain (e.g. the HUD update path, 3.4 ms/f DR after the b97+ natives per
   build-plan/nonrender_plan_b94.md) is larger than the sum of its leaves; the PR-based caller table is exact only for leaves.
