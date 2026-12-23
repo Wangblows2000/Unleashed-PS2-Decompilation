@@ -337,7 +337,7 @@ AI uint32_t mixc(const uint32_t a, const uint32_t b, const float u) {
 }
 /* the triangle of entries e, records r (sw words each); rev: drawn the other way round; f: its vertices in front */
 NI uint32_t *cut(uint32_t *d, const uint32_t *const e, const uint32_t *const r, const uint32_t sw, const uint32_t f, const uint32_t rev) {
-    pv_t P[2][9], *a = P[0], *b = P[1];
+    pv_t P[2][20], *a = P[0], *b = P[1];
     uint32_t n = 0, any = 0, all = 15;
     for (int i = 0; i < 3; i++) {
         const int j = i == 2 ? 0 : i + 1;
