@@ -237,7 +237,7 @@ static void next_op(void) {
         uint32_t k = 0;
         while (k < NFR && fpg[k] != pg) k++;
         if (l2_of[pg] || k < NFR) continue;
-        if (!l2_room(pg)) break;
+        if (!l2_room(pg, (int)rnd(2))) continue;
         for (k = 0; k < NFR && (fpinned[k] || fpg[k] == 0xFFFFFFFFu); k++);
         if (k == NFR) break;
         in_pager = 1;                                     /* dc_vm_frame_take: under the pager lock */
@@ -324,7 +324,8 @@ static void policy(void) {
     uint32_t low = L2_HEAD;
     for (uint32_t s = L2_HEAD; s < L2_HEAD + 6; s++) if (l2s[s] < l2s[low]) low = s;
     for (uint32_t s = L2_HEAD, p = 50; s < L2_HEAD + 6; s++) { const uint32_t pg = s == low ? 25 : p++; vtag[blk(l2s[s])] = l2_sum[s] = PTAG(pg); l2_page[s] = (uint16_t)pg; l2_of[pg] = (uint8_t)(s + 1); }
-    if (!l2_room(24)) FAIL("policy: no room for a next page beside five unknown ones");
+    if (!l2_room(24, 0)) FAIL("policy: no room for a next page beside five unknown ones");
+    if (l2_room(24, 1)) FAIL("policy: an only copy taken for a spare slot");
     const uint32_t nv0 = l2_nv; l2_nv += L2_FLOOR;        /* above the floor */
     dc_cold_l2_release_keep(DC_VM_FRAME);
     l2_nv -= L2_FLOOR;
@@ -332,7 +333,7 @@ static void policy(void) {
     if (!l2_of[25] || vtag[blk(l2s[l2_of[25] - 1])] != PTAG(25)) FAIL("policy: the next page left L2 with its slot");
     for (uint32_t s = L2_HEAD; s < L2_HEAD + 6; s++) if (l2s[s] && l2_page[s] != 0xFFFF && l2_page[s] != 25) { l2_drop(s); l2_page[s] = (uint16_t)(24 + s - L2_HEAD + (24 + s - L2_HEAD >= 25)); l2_of[l2_page[s]] = (uint8_t)(s + 1); }
     next_n = 8;
-    if (l2_room(31)) FAIL("policy: a next page asks for the slot of another one");
+    if (l2_room(31, 0)) FAIL("policy: a next page asks for the slot of another one");
     play_on = 0; next_n = 5;
     for (uint32_t s = L2_HEAD; s < L2_MAX; s++) if (!l2s[s]) { l2s[s] = vm_alloc(); l2_page[s] = 0xFFFF; l2_nv++; break; }
     uint32_t n = 0;

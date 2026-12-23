@@ -695,14 +695,14 @@ int dc_cold_l2_release_span(uint32_t bytes, int code) {
     l2_count();
     return 1;
 }
-/* would page pg, not in L2, get a slot, and not that of a page worth as much */
-static int l2_room(uint32_t pg) {
+/* would page pg, not in L2, get a slot, and not that of a page worth as much; spare: only an empty slot or a spare copy's */
+static int l2_room(uint32_t pg, int spare) {
     uint8_t inf[sizeof l2_of / 8];
     uint32_t far; int dup;
     l2_held(inf);
     int old = irq_disable();
     const uint32_t s = l2_cheapest(inf, NULL, &far, &dup);
-    const int ok = s != ~0u && l2_due(pg) < far;
+    const int ok = s != ~0u && (spare ? far == ~0u : l2_due(pg) < far);
     irq_restore(old);
     return ok;
 }
@@ -1054,21 +1054,20 @@ static void tiers_init(void) {
 /* In play, once the stage list is pinned: a page of the next tier that neither a frame nor L2 holds (the load's own code or its textures
  * took the slot after warm_load) is read again on this thread, one per tick, while L2 has a slot for it that holds nothing worth as much.
  * The read is not urgent and holds no pager lock: a page-in of the game goes on beside it, its disc read goes first. */
-static uint32_t next_tried, next_bad;                     /* a bit per page: read ahead in this play. Once: at night the file pages take the slot again;
-                                                           * reads that ended without a slot (taken meanwhile): 4 a play */
+static uint8_t next_try[32];                              /* reads of this play per page: again only into a spare slot (textures took the slot and
+                                                           * gave it back; at night the file pages have it, and keep it), 4 at most */
 static void next_keep(void) {
-    if (next_bad >= 4) return;
     for (uint32_t pg = next_pg; pg < next_pg + next_n; pg++) {
-        const uint32_t bit = 1u << ((pg - next_pg) & 31);
-        if ((next_tried & bit) || l2_of[pg] || dc_vm_resident(cold_lo + pg * DC_VM_FRAME)) continue;
-        if (!l2_room(pg)) return;
+        uint8_t *t = &next_try[(pg - next_pg) & 31];
+        if (*t >= 4 || l2_of[pg] || dc_vm_resident(cold_lo + pg * DC_VM_FRAME)) continue;
+        if (!l2_room(pg, *t > 0)) continue;
         void *f = dc_vm_frame_take(l2_victim);
         if (!f) return;
+        ++*t;
         uint64_t t0 = timer_ms_gettime64();
         int ok = dc_lzp_read_page(&cold_file, pg, f, 0) >= 0 && (!pg_sum || pg >= pg_nsum || sum64k(f) == pg_sum[pg]);
         if (ok) ok = l2_file(pg, f);
         dc_vm_frame_give(f);
-        if (ok) next_tried |= bit; else next_bad++;
         printf("cold: next tier: page %lu read ahead in %lu ms%s\n", (unsigned long)pg, (unsigned long)(timer_ms_gettime64() - t0), ok ? "" : ", not kept");
         return;
     }
@@ -1122,7 +1121,7 @@ static void play_watch(void) {
         active = 1; next = 0; tries = 0; core_pages = 0; warm_key = 0;
         memset(play_pi, 0, sizeof play_pi); memset(play_win, 0, sizeof play_win);
         ph_n = 0; play_on = 1;
-        ph_unlent = 0; next_tried = next_bad = 0;
+        ph_unlent = 0; memset(next_try, 0, sizeof next_try);
         core_night = game_word(NIGHT_VA, &ok) == 1 && ok;
         pl_flush();
         printf("cold: play start%s\n", core_night ? " (night)" : "");
