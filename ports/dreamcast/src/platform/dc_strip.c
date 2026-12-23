@@ -604,14 +604,32 @@ NI uint32_t bones(const float *const m, const float *b, float *o, uint32_t set, 
     }
     return ok;
 }
+/* SKINE's second layer: E (n, 1) of the unit normals n for dc_skin_n, which gives 2 max(x, 0): lifted above 0, B takes it off again.  0 = its q is not 1 */
+static struct { float E[16], L[16], b[16 * 28], su, sv, ou, ov; } SE __attribute__((aligned(32)));
+NI int env_rows(const dc_vu1_t *v, const dc_vu1_ta_t *const k, const float *const rb, const uint32_t set) {
+    const dc_vq_t *const E = &v->mem[1012];
+    float up[2];
+    if (((E[0].u[2] | E[1].u[2] | E[2].u[2]) << 1) | (E[3].u[2] ^ 0x3F800000u)) return -1;
+    for (int i = 0; i < 2; i++) {
+        const float l = root((E[0].f[i] * E[0].f[i] + E[1].f[i] * E[1].f[i]) + E[2].f[i] * E[2].f[i]) * 1.01f - E[3].f[i];
+        up[i] = l > 0.0f ? l : 0.0f;
+    }
+    for (int j = 0; j < 4; j++) {
+        SE.L[4 * j] = E[j].f[0] + (j == 3 ? up[0] : 0.0f); SE.L[4 * j + 1] = E[j].f[1] + (j == 3 ? up[1] : 0.0f);
+        SE.L[4 * j + 2] = 0.0f; SE.L[4 * j + 3] = j == 3 ? 1.0f : 0.0f;
+        for (int i = 0; i < 4; i++) SE.E[4 * j + i] = SE.L[4 * j + i] * (j < 3 ? 1.0f / 32767.0f : 1.0f);
+    }
+    SE.su = 0.5f * k->ua; SE.ou = k->ub - up[0] * k->ua; SE.sv = 0.5f * k->va; SE.ov = k->vb - up[1] * k->va;
+    return (int)bones(SE.E, rb, SE.b, set, 1);
+}
 AI uint32_t skin_run(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const uint32_t nb, const uint32_t set, const dc_nm1_sk_t *r) {
     enum { ROOM = 3 * DC_NM1_VMAX };
     static const uint32_t rt[4] = { 0x8000u | DC_NM1_VMAX, 0x300E4000u, 0x412u, 0 }, ro[4] = { 0x8000u | ROOM / 2, 0x300E4000u, 0x412u, 0 };
     static float mb[28 * 16] __attribute__((aligned(32))), lb[28 * 16] __attribute__((aligned(32))), l[3 * DC_NM1_VMAX] __attribute__((aligned(32)));
-    const uint32_t pc = v->tpc & 0x7FF, cont = fam == DC_STRIP_SKIN2 ? 196 : 170;
-    int st = 0;
-    if (((pc != 33) & (pc != cont)) | (dc_vu1_ta_on == 0)) { ST(dc_strip_stats.r_state++); return 0; }
-    if (((S.gen ^ dc_vu1_kgen) | (S.fam ^ fam)) != 0 && !rows(v, fam, pc)) { ST(dc_strip_stats.r_rows++); return 0; }
+    const uint32_t pc = v->tpc & 0x7FF, two = fam & DC_STRIP_ENV, first = two ? 2 : 33, cont = two ? 297 : fam == DC_STRIP_SKIN2 ? 196 : 170;
+    int st = 0, eb = 0;
+    if (((pc != first) & (pc != cont)) | (dc_vu1_ta_on == 0)) { ST(dc_strip_stats.r_state++); return 0; }
+    if (((S.gen ^ dc_vu1_kgen) | (S.fam ^ fam) | two) != 0 && !rows(v, fam, pc)) { ST(dc_strip_stats.r_rows++); return 0; }   /* (two layers: skin_env's constants) */
     const uint32_t cull = S.cull != PVR_CULLING_SMALL;
     if (cull & (uint32_t)(dc_vu1_ta_sopen != 0)) dc_vu1_ta_close();
     if (dc_vu1_ta_sopen && dc_vu1n_run_room(rt) < ROOM) dc_vu1_ta_close();   /* no room, the chunk just full, another tag's batch: a new one
@@ -635,6 +653,11 @@ AI uint32_t skin_run(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const 
         float L[16] __attribute__((aligned(8)));
         for (int i = 0; i < 16; i++) L[i] = i < 12 ? SL.L[i] * (1.0f / 32767.0f) : SL.L[i];
         if (!bones(L, K.rb, lb, set, 1)) K.lb = NULL;
+    }
+    dc_skin_k_t KE = K;
+    if (fam & DC_STRIP_LAYER2) {
+        if ((eb = env_rows(v, k, K.rb, set)) < 0) { ST(dc_strip_stats.r_env++); if (st) gs_pvr_vu_cancel(); return 0; }
+        KE.lb = eb ? SE.b : NULL; KE.L = SE.L;
     }
     const float lo = 1.0f / S.hi, hi = 1.0f / S.lo;
     const uint32_t co = k->rgbor | (uint32_t)k->alut[SL.a] << 24;
@@ -667,6 +690,12 @@ AI uint32_t skin_run(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const 
         }
         if (last) last[0] = EOL;
         last = NULL;
+        if (fam & DC_STRIP_LAYER2) {
+            dc_skin_n(&KE, r, l, n);
+            const float su = SE.su, sv = SE.sv, ou = SE.ou, ov = SE.ov, *e = l;
+            f32a *q = (f32a *)o + 4;
+            for (uint32_t j = n; j; j--, q += 8, e += 3) { q[0] = e[0] * su + ou; q[1] = e[1] * sv + ov; }
+        }
         dc_skin_n(&K, r, l, n);
         dc_skin_c(SL.C, l, o, n, co);
         r += n; ne += n;
@@ -697,7 +726,7 @@ AI uint32_t skin_run(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const 
     ST(dc_skin_stats.skruns++; dc_skin_stats.skbatches += i; dc_skin_stats.skverts += ne);
     return i;
 }
-uint32_t dc_skin_run(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const uint32_t nb, const uint32_t set, const dc_nm1_sk_t *rec, const uint32_t top[2]) {
+NI uint32_t skin_all(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const uint32_t nb, const uint32_t set, const dc_nm1_sk_t *rec) {
     uint32_t c = 0;
     do {
         const uint32_t n = (again = 0, skin_run(v, fam, ns + c, nb - c, set, rec));
@@ -705,6 +734,39 @@ uint32_t dc_skin_run(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const 
         for (uint32_t i = 0; i < n; i++) rec += ns[c + i] >> 26;
         c += n;
     } while (__builtin_expect((again != 0) & (uint32_t)(c < nb), 0));
+    return c;
+}
+/* 404d6534 (skinned, render state 0x10) sends each batch twice: as 51e3322a does, then with uv = E (n, 1), E = mem[1012..1015], and other colour
+ * factors and caps (mem[500], [501], [503] for [496], [497], [499]), each packet after its PRMODE (mem[504..505]; the second one's value is the
+ * upper half of the first's).  Here all batches of the first layer, then all of the second: the first is opaque (else not taken), so the picture is the
+ * same.  A batch only the first layer took is drawn again by the program, over the same pixels.  It reads every constant from memory for each batch */
+NI void layer(dc_vu1_t *v, const int two) {
+    dc_vq_t *const m = v->mem;
+    const float *const a = m[two ? 500 : 496].f, *const b = m[two ? 501 : 497].f;
+    memcpy(v->vf[1], &m[508], 64); memcpy(v->vf[16], &m[506], 32); memcpy(v->vf[18], &m[two ? 503 : 499], 16);
+    for (int j = 0; j < 4; j++) for (int i = 0; i < 4; i++) v->vf[9 + j][i] = m[1020 + j].f[i] * (j < 3 ? a : b)[i];
+    if (two) { m[222] = m[504]; m[223] = m[505]; m[223].u[0] = m[505].u[1]; }
+    else m[221].u[0] = 0;
+    dc_vu1n_xgkick(v, two ? 222 : 504);
+}
+NI uint32_t skin_env(dc_vu1_t *v, const uint32_t *ns, const uint32_t nb, const uint32_t set, const dc_nm1_sk_t *rec) {
+    static uint32_t no = ~0u;                                     /* the second layer refused under these constants: not asked again for every batch */
+    const dc_vq_t *const m = v->mem;
+    const uint32_t pc = v->tpc;
+    if ((dc_vu1_ta_on == 0) | (no == dc_vu1_kgen) | ((m[504].u[0] & 0x7FFF) != 1) | (m[504].u[2] != 0xE) | (m[505].u[2] != 0x1B) | (m[505].u[0] >> 6 & 1)) {   /* one A+D, PRMODE, ABE */
+        ST(dc_strip_stats.r_state++); return 0;
+    }
+    layer(v, 0);
+    uint32_t c = skin_all(v, DC_STRIP_SKINE, ns, nb, set, rec);
+    if (!c) return 0;
+    v->tpc = pc;
+    layer(v, 1);
+    c = skin_all(v, DC_STRIP_SKINE | DC_STRIP_LAYER2, ns, c, set, rec);
+    if (!c) { no = dc_vu1_kgen; v->tpc = pc; }
+    return c;
+}
+uint32_t dc_skin_run(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const uint32_t nb, const uint32_t set, const dc_nm1_sk_t *rec, const uint32_t top[2]) {
+    const uint32_t c = fam == DC_STRIP_SKINE ? skin_env(v, ns, nb, set, rec) : skin_all(v, fam, ns, nb, set, rec);
     if (c) {
         const float *const g = v->mem[506].f;
         v->tops = top[(c - 1) & 1];

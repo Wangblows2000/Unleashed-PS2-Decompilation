@@ -10,7 +10,9 @@ enum { DC_STRIP_NC = 1,                 /* 6acba9e3: no near-plane clip */
        DC_STRIP_SKIN2 = 3, DC_STRIP_SKIN1 = 4,     /* 51e3322a / 3c86d23c: skinned, lit (dc_skin_run) */
        DC_STRIP_LIT = 8,                /* + NC: db955cfa fa46111f, + CLIP: 41493c4e 5914e443: lit, DC_NM1_LIT records */
        DC_STRIP_ENV = 16,               /* + CLIP + LIT: 7b747471 61ab6261: environment-mapped, uv from the normal */
-       DC_STRIP_ITOF = 32 };            /* the second program of each pair: for packets with DC_SD_N16 */
+       DC_STRIP_ITOF = 32,              /* the second program of each pair: for packets with DC_SD_N16 */
+       DC_STRIP_SKINE = DC_STRIP_SKIN2 | DC_STRIP_ENV,            /* 404d6534: 51e3322a's packet, then the same vertices as a second layer with the environment map's uv */
+       DC_STRIP_LAYER2 = 64 };          /* (dc_strip.c only: + SKINE, that layer) */
 struct dc_nnmesh_pk; struct dc_nm1_sk; struct dc_nm1;
 /* up to nt batches of the packet h from entry t, the streams at *pp (advanced).  top: TOP of the first batch and of the second.  Returns the
  * batches done, 0 = none, nothing changed (the caller's old path takes at least the next one).  VU state after it: TPC, TOPS, the
