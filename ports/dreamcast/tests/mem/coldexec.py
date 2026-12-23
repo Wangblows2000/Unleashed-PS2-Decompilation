@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Cold code order from executed-code windows: the functions stage play really runs, side by side.
 
-usage: coldexec.py ELF ORDER_IN ORDER_OUT --day STAGE=DUMP[,DUMP..] ... --night STAGE=DUMP[,DUMP..] ... [--fault SERIAL ...] [--head PAGES] [--report] [--keep] [--scene 'NAME:A..B=FILE.blk' ...]
+usage: coldexec.py ELF ORDER_IN ORDER_OUT --day STAGE=DUMP[,DUMP..] ... --night STAGE=DUMP[,DUMP..] ... [--fault [OTHER.elf:]SERIAL ...] [--head PAGES] [--report] [--keep] [--scene 'NAME:A..B=FILE.blk' ...]
   DUMP   cachesim_K.txt of tools/input/run_script.py runs with FLYCAST_CACHESIM (docs/SH4_PERF.md "Cache simulator"): the
          "P pc count .." lines name every instruction run in the window, so the function list is complete (PROF samples
          and page-in logs, the sources of the older order, name only the code that was sampled or that faulted first)
@@ -17,14 +17,14 @@ of them. New tiers of src/mem/cold_order.txt (dc_cold.c play_watch pins play, da
   play2   run in some window but not every update, by the sum over the stages of the share of seconds (windows: 1) they ran in;
           then what the old play / day / night / play2 tiers held that no window ran, in the old order
   menu, load, warm, rare: as before, less what moved; first in warm: the functions that the page-in lines ("cold: pi") of the
-          --fault serials (runs of ELF) name inside stage play and that no window ran. What of play2 does not fit in --head pages (dc_cold.c L2_HEAD: play..load)
+          --fault serials (runs of ELF, or of OTHER.elf) name inside stage play and that no window ran. What of play2 does not fit in --head pages (dc_cold.c L2_HEAD: play..load)
   goes, last first, to the front of warm.
 Scenes: code that runs without the stage pins must fit the frame pool at once, or its pages go round between VRAM and RAM. Stage init
 (the update without a flip before the play start: the 12 s before "cold: play start" in FILE/serial_fields.txt of a .blk dump, a
 scene per stage kind) runs 700-1100 KiB of functions, half of them never in play; --scene 'NAME:A..B=FILE.blk' adds what runs
-between two marks of FILE/input.log (talk scenes, menus). Inside every tier the functions of the same scenes stand side by side,
+between two marks of FILE/input.log, each time they come (talk scenes, menus, the end of a stage). Inside every tier the functions of the same scenes stand side by side,
 and those outside the gameplay tiers lead the warm tier (read from the disc at the start of a load).
---keep: the tiers stay as in ORDER_IN; only this order inside them is made. Check the result with coldreplay.py before a build.
+--keep: the tiers stay as in ORDER_IN; only this order inside them is made (the --fault functions are one more scene). Check the result with coldreplay.py before a build.
 --report: only print, per stage, the bytes and the 64 KiB pages the executed cold functions take in ELF's own layout."""
 import sys, os, re, bisect, subprocess, collections
 NM = os.environ.get('NM', 'sh-elf-nm')
@@ -84,15 +84,15 @@ def stages(run):
     return out
 
 def between(run, span):
-    """emulated ms of the marks 'A..B' (parts of the mark text in input.log) of a run"""
-    t, (m0, m1) = [None, None], span.split('..')
+    """[(from, to)] emulated ms: every stretch between the marks 'A..B' (parts of the mark text in input.log) of a run"""
+    out, t, (m0, m1) = [], None, span.split('..')
     for l in open(run + '/input.log', errors='replace'):
         q = l.split(None, 3)
         if len(q) < 4 or q[2] != 'mark': continue
-        if t[0] is None and m0 in q[3]: t[0] = int(q[1]) * 16.6833
-        elif t[0] is not None and t[1] is None and m1 in q[3]: t[1] = int(q[1]) * 16.6833
-    if None in t: sys.exit('%s: no marks %s' % (run, span))
-    return t
+        if t is None and m0 in q[3]: t = int(q[1]) * 16.6833
+        elif t is not None and m1 in q[3]: out.append((t, int(q[1]) * 16.6833)); t = None
+    if not out: sys.exit('%s: no marks %s' % (run, span))
+    return out
 
 def phases(path, fs, ad, scene=None):
     """[(kind, {functions}, {function: share of the seconds of play})] of a block log: a stage load ('day' / 'night') and its play each,
@@ -104,7 +104,7 @@ def phases(path, fs, ad, scene=None):
     ran = lambda t0, t1: {ad[x] for x in np.unique(i[(ms >= t0) & (ms < t1)])}
     if scene:
         name, _, span = scene.partition(':')
-        return [(name, ran(*between(path[:-4], span)), {})]
+        return [(name, set().union(*(ran(*w) for w in between(path[:-4], span))), {})]
     for t0, p0, p1, night in stages(path[:-4]):
         k = (ms >= p0) & (ms < p1); sec = ms[k] // 1000; n = max(len(np.unique(sec)), 1)
         u, c = np.unique(np.unique(i[k] * 1000000 + sec) // 1000000, return_counts=True)
@@ -185,13 +185,16 @@ def main():
     for x in rest:
         if x in ('--day', '--night', '--fault', '--scene'): kind = x[2:]; continue
         if kind == 'fault':
-            on = 0
+            on = 0; e, _, x = x.rpartition(':')
+            if e and e not in other: other[e] = syms(e)
+            f2, n2 = other[e] if e else (fs, names); a2 = [f[0] for f in f2]
             for l in open(x, errors='replace'):
-                if l.startswith('cold: play '): on = l.startswith('cold: play start')
+                if re.match('cold: play (start|end)', l): on = l.startswith('cold: play start')
                 m = re.match(r'cold: pi \d+ (\w+)', l) if on else None
                 if m:
-                    pc = int(m[1], 16); i = bisect.bisect_right(ad, pc) - 1
-                    if i >= 0 and pc < ad[i] + fs[i][1]: fault[ad[i]] = 1
+                    pc = int(m[1], 16); i = bisect.bisect_right(a2, pc) - 1
+                    f = next((at[n] for n in n2[a2[i]] if n in at), None) if i >= 0 and pc < a2[i] + f2[i][1] else None
+                    if f is not None: fault[f] = 1
             continue
         s, _, d = x.partition('='); run, share = {}, {}
         scene = s if kind == 'scene' else None
@@ -223,6 +226,7 @@ def main():
     old = read_order(src)
     if same:
         new = collections.OrderedDict((t, ns) for t, ns in old if t)
+        runs.append(('fault', {f for f in fault if not any(set(new.get(t, ())) & set(names[f]) for t in ('play', 'day', 'night', 'pt', 'play2', 'menu', 'load'))}, {}))
         return write(dst, new, names, size, runs)
     day, night, some = collections.Counter(), collections.Counter(), collections.Counter()
     kinds = collections.defaultdict(set)

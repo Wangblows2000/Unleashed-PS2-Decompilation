@@ -13,7 +13,7 @@ usage: coldreplay.py ELF ORDER[,ORDER..] LOG.blk [LOG.blk ..] [--objs TABLE] [--
           1000 ms shows which order is better, 20 ms comes near the counts of the serial log.
 Per stage of a log two segments: load = the LOAD_MS (12 s) before the play start (stage init, one update without a flip: the freeze the
 player sees and dc_hwwatch.c times), play = the rest up to the play end.
---scene: the time between two marks of LOG/input.log, no stage pins. Printed: copies from VRAM / pages from the disc."""
+--scene: the time between two marks of LOG/input.log (each time they come), no stage pins. Printed: copies from VRAM / pages from the disc."""
 import sys, os, re, collections
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -92,7 +92,7 @@ def load_log(path, lay, scene=None):
         u = np.where((b[:, 0] >= OVL) & (b[:, 0] < OVL + 0x400000), -1 - (b[:, 0] - OVL >> 16), u)
         ok = u != 1 << 20
         return b[ok, 1], u[ok]
-    if scene: return [(None, cut(*between(blk[:-4], scene.partition(':')[2])), None)]
+    if scene: return [(None, cut(*w), None) for w in between(blk[:-4], scene.partition(':')[2])]
     for t0, p0, p1, night in stages(blk[:-4]): out.append((night, cut(t0, p0), cut(p0, p1)))
     return out
 
