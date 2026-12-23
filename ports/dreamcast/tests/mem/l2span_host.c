@@ -1,6 +1,6 @@
 /* Host test of dc_cold_l2_release_span's run selection (src/mem/dc_cold.c).  TEST ONLY.
  * tests/mem/l2span_host.sh cuts the function out of dc_cold.c into build-mem/l2span_body.inc; the tables it reads are
- * defined here.  Cases: neighbours by pitch, a foreign block between slots, busy slots, the least recently used run,
+ * defined here (dc_pvrmem_span is the real one, with a hole list of the test).  Cases: neighbours, a foreign block between slots, free holes between slots, busy slots, the least recently used run,
  * pages a frame also holds, the L2_FLOOR rule (victim slots, empty ones included), code 0 (no unique page in the run),
  * one-slot requests, no run. */
 #include <stdio.h>
@@ -22,12 +22,12 @@ static uint32_t pressed;
 static void l2_pressed(uint32_t got) { pressed += got; }
 static int l2_move(uint32_t s, const uint8_t *skip) { (void)s; (void)skip; return 0; }   /* tests/mem/l2file_host.c tests the moves */
 #include "l2span_body.inc"
-#define P 65600u                                    /* block pitch */
+#define P 65536u
 static uint8_t *const V = (uint8_t *)0x1000000;
 static void reset(void) {
     memset(l2s, 0, sizeof l2s); memset(l2_of, 0, sizeof l2_of); memset(l2_busy, 0, sizeof l2_busy); memset(l2_use, 0, sizeof l2_use);
     for (unsigned i = 0; i < L2_MAX; i++) l2_page[i] = 0xFFFF;
-    l2s[0] = V - (1u << 22); l2_nv = 0; nfreed = 0; ftag = ftag_; nfpool = 0; l2_floor_hits = 0;
+    l2s[0] = V - (1u << 22); l2_nv = 0; nfreed = 0; ftag = ftag_; nfpool = 0; l2_floor_hits = 0; nfx = 0;
 }
 static void slot(unsigned s, unsigned pos, unsigned pg, unsigned use) {   /* slot s at V + pos * P (+ extra via pos >= 1000: a gap) */
     l2s[s] = V + (pos % 1000) * P + (pos / 1000) * 4096u; l2_page[s] = (uint16_t)pg; l2_use[s] = use; l2_nv++;
@@ -84,6 +84,14 @@ int main(void) {
     CHECK(was_freed(2) && was_freed(3));
     nfreed = 0;
     CHECK(dc_cold_l2_release_span(65536 + 64, 1) == 1); CHECK(nfreed == 2 && l2_nv == 8);
+    /* holes between, before and behind the slots count: 12 slots at the even places, the odd ones free: 5 places = 2 slots, the oldest */
+    reset();
+    for (unsigned i = 0; i < 12; i++) { slot(30 + i, 2 * i, 100 + i, i == 6 || i == 7 ? 1 : 50 + i); fxa[nfx] = (uint32_t)(uintptr_t)V + (2 * i + 1) * P; fxn[nfx++] = P; }
+    CHECK(dc_cold_l2_release_span(5 * 65536, 1) == 1); CHECK(nfreed == 2 && was_freed(12) && was_freed(14));
+    /* a foreign block in one of the holes: no run across it; fewer unique pages win over older ones */
+    reset();
+    for (unsigned i = 0; i < 12; i++) { slot(30 + i, 2 * i, i == 9 ? 0xFFFF : 100 + i, i < 3 ? 1 : 50 + i); if (i != 1) { fxa[nfx] = (uint32_t)(uintptr_t)V + (2 * i + 1) * P; fxn[nfx++] = P; } }
+    CHECK(dc_cold_l2_release_span(5 * 65536, 1) == 1); CHECK(nfreed == 2 && was_freed(18) && (was_freed(16) || was_freed(20)));
     /* too few slots / no L2 */
     reset(); slot(30, 0, 100, 1); slot(31, 1, 101, 1);
     CHECK(dc_cold_l2_release_span(131072 + 64, 1) == 0);
