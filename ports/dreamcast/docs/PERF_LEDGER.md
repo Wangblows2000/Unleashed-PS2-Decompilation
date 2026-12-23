@@ -472,6 +472,12 @@ After the review (ecef84f9b; GD-ROM latency model, one run each, Deck, against h
 `cold: stage left`). Stage ends, updates of 1 s or more: 0x1E -> 0x24 3403 + 2166 -> 3102 + 2200 ms, 0x24 -> 0x2A 2262 + 1972 -> 1765 + 2142. Two misses with respawn on 0x24:
 play after the first respawn read 3 -> 1 code pages from the disc, 4 -> 4 file pages, no overlay page in either; no read-ahead while the miss is on screen.
 
+Not taken: SH-4 assembly for the inner loop of tz_pass (ta_pass.h) and the tile box of ta_opb_est (pvr_ta.c), 204 bytes smaller together, output bit-equal
+on the host and in Flycast. Dragon Road, both loops written over the old ones in one linked disc (same layout), simulator, 150 updates, ab.py --state, 146 pairs:
+game thread +0.39 +-0.04 ms an update (median), no gain. tz_pass: latency -0.35 ms, wait for cache lines +0.52: the loop reads 16,000 lines an update at
+about 18 cycles each, that is the memory's pace, not the code's. ta_opb_est: latency -0.03, issue +0.03. Less time there needs fewer lines read (depth and colour
+bits gathered when the strip is written), not a faster loop. Other stages not measured.
+
 ## hw-peek (2026-12-23): snapshots of pages full of small leaves (dc_vm_peek)
 Cause of the "no room" misses (a print at every miss, Dragon Road, night 0x3C, 0x4E; console cost model): not that a page's lines must fit in one piece (1 miss of
 those looked at). A want set had 12 line ranges and closed the smallest gap when full. A page of small leaves and CLUTs then asked for 655 (night), 1244 (Dragon

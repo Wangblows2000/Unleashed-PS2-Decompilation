@@ -31,7 +31,7 @@ $(B)/obj/dc_zram.o: $(PORT)/src/mem/dc_zram.c $(PORT)/src/mem/dc_zram.h
 $(B)/vmtest.elf: $(B)/obj/vmtest.o $(B)/obj/dc_vmem.o $(B)/obj/dc_zram.o
 	kos-cc -o $@ $^
 # file-backed ANON pages: drops, delta drops, FCOLD (deltatest.c includes src/mem/dc_vmem.c)
-$(B)/obj/deltatest.o: deltatest.c $(PORT)/src/mem/dc_vmem.c $(PORT)/src/mem/dc_vmem.h $(PORT)/src/mem/dc_zram.h
+$(B)/obj/deltatest.o: deltatest.c $(PORT)/src/mem/dc_vmem.c $(PORT)/src/mem/dc_vmem.h $(PORT)/src/mem/dc_vmpeek.h $(PORT)/src/mem/dc_zram.h
 	@mkdir -p $(B)/obj
 	kos-cc $(CFLAGS_T) -I$(PORT)/src/mem -c $< -o $@
 $(B)/obj/dc_zram.o: $(PORT)/src/mem/dc_zram.c $(PORT)/src/mem/dc_zram.h
