@@ -123,9 +123,11 @@ th15 on the Deck (emulated time, PROF=0). Copies = code page-ins of the freeze u
 | chain: Cool Edge 0x0C | - | 7585 ms, 4766 | 2104 ms, 4 | |
 
 What is left of a freeze is the drive (1.7-3.1 s) and work. In play, 2e2bff317 -> now: 0x4E code pages from disc 17 -> 6 and copies from VRAM 63 -> 36
-per s; chain stages disc 5 / 8 / 6 -> 0 / 0 / 0, copies 1.0-2.5 -> 0.7-1.5 per s (about 1 ms per s). Chip talk 870 -> at most 13 copies/s (whole pad
+per s; chain stages disc 5 / 8 / 6 -> 0 / 0 / 8, copies 2.3 / 2.5 / 1.0 -> 1.2 / 0.7 / 9.1 per s (1.0 / 0.7 / 7.8 ms per s). **Cool Edge got worse in
+this run:** Sonic took the bobsleigh spring (`CSonicStateBobsleighSpring`), code no log had seen: 7 pages from the disc and ~160 copies in 4 s,
+once. A block log of such a moment, or the run's serial as `--fault`, puts it in place. Chip talk 870 -> at most 13 copies/s (whole pad
 22782 -> 231). Stage end to next load (forced by the pad): a `HANG` report before, none now.
-Replay of a 0x4E log the order was not made from, 29 frames: a7 order load 448 copies / 62 disc, play 9040 / 115; now 47 / 13 and 134 / 3. Replay of
+Replay of a 0x4E log the order was not made from (but page faults of earlier runs of that pad were used), 29 frames: a7 order load 448 copies / 62 disc, play 9040 / 115; now 47 / 13 and 134 / 3. Replay of
 Rooftop Run, Arid Sands, Cool Edge play, a7 order -> now: 4513 -> 10, 4978 -> 9, 630 -> 3 copies: these are the stages whose console photos showed 60 and
 16-28 ms of code copies an update with the old order. **No console run of this order yet.**
 Not run: the 14-stage sweep, story flow with results, bosses, water levels.
