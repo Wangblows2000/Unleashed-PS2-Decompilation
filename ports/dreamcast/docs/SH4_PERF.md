@@ -638,6 +638,29 @@ Used once: hw-direct 535e2415d against its base f88a662d, Dragon Road, `FLYCAST_
 (median of the pairs; the first two columns' figures are means.) In the full scene issue is -5.2 and I-cache -3.2. Night, tutorial and
 the final build: docs/PERF_LEDGER.md, hw-direct.
 
+### Upload sets (hw-uplid 2026-12-22)
+Base 81a57a1af against 9e77acba2 (docs/PVR.md "Upload sets"), both PROF=0 NOSTATS=1, laptop simulator, frame skip off, ab.py; ms per drawn update:
+
+| scene | pairs, bit-equal | busy, median | game thread, median | upload functions, mean |
+|---|---|---|---|---|
+| Dragon Road, first 58 updates of the run | 53 | -3.92 +-2.04 | -3.03 +-0.76 | 7.5 -> 4.8 |
+| Dragon Road, running (700 fields on) | 51 | -7.90 +-0.58 (208.3 -> 200.1) | -7.60 +-0.10 | 22.1 -> 15.6 |
+| Night 0x3C, more than 6,000 vertices | 19, not bit-equal (random state pinned by a poke, vertex counts within 0.5 %) | -7.03 +-0.81 (147.2 -> 141.6) | -5.97 +-0.18 | 18.6 -> 13.2 |
+| Tutorial prompt, same scene (base with `FLYCAST_GDLAT=0`) | 6, not bit-equal (vertex counts within 0.5 %) | -6.28 +-2.65; all 58 updates, unpaired means 116.0 -> 109.9 | -4.89 +-1.33 | 10.4 -> 7.4 |
+| Tutorial prompt, base in its other state (198 vertices more) | 58, not bit-equal | -5.69 +-0.46 | -5.18 +-0.13 | |
+
+Upload functions = xfer_*, upl_*, park_*, view_get, clut_upl, GIF parsing and the chain walk (all of these, not uploads alone). What is left: gs_pvr_upl_run
+and run_diff (packet and stub compared, 2.7 ms at night), dma_chain1, view_get. `text_order.txt` was changed by hand
+for the new functions: run order_text.py again at the next integration.
+
+The tutorial prompt has two states of the game, by timing alone: Sonic stands in one of two spots and 7,802 or 7,604 vertices are drawn
+(a windmill solid or fading, one ground strip culled). The base draws either, by `FLYCAST_GDLAT` 1 or 0. Pair only runs in the same state. A poke of the
+random state (0x0077F518, 0x0077F51C) at the window's mark lets runs of the night stage pair at all.
+
+How far to trust it: only Dragon Road is proven on bit-equal updates. The tutorial figure rests on 6 near pairs against a base run at another disc
+speed. All of it is simulator time, none from a console. The night figure was taken with the record table overflowing (RC_MAX 192, RS_N 96); the
+tables have been larger since, not timed again.
+
 ### Model of the disc seen on a console 2026-12-22 (hw-model)
 Build f88a662d (7 commits after the disc's 623e9018). ms per game update at 200 MHz; PVR = pvr_fill estimate (worst case), docs/PVR.md.
 
