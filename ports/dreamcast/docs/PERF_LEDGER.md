@@ -307,3 +307,19 @@ front is boot and load code) and night 0x4E re-read twice as many file pages whe
 Cool Edge: the 4 pages left in pc2b and pc3b were first uses of the bobsleigh take-on (now in the next tier). pc5b then read 3 next-tier pages again:
 file pages of the load held 30 of 32 slots, hence their rank in l2_due.
 Its route was in the input of the order: Cool Edge measures the fix, not how well unseen stages do (docs/MEMORY_FIT.md 20.8 has the held-out count).
+
+## hw-rays (2026-12-23): the update that ends a stage; HUD half rate
+Bench disc (BENCH=1 PROF=0, stages 0x12 -> 0x18 -> 0x48 -> 0x54, stage end forced by the pad), Flycast with the GD-ROM latency model, one run each: emulator
+values. Not on a console: the "5.7 s update at the end of a stage" is an emulator figure too (docs/MEMORY_FIT.md), no console photo shows one.
+Before = 4e5a2b446 (hrbase), overlay = 41209981c (hrA: overlay kept, no AD disc read), all = 4da9b7c63 (hrB: also the pages read first). hrA ran on the laptop, the others on the Deck.
+
+| stage end | update that ends it, ms (before / overlay / all) | its drive time, ms | overlay commands | all updates of 1 s or more up to the next stage, ms (before -> all) |
+|---|---|---|---|---|
+| 0x12 -> 0x18 (day, same overlay) | 3748 / 3162 / 3054 | 3130 / 2788 / 2590 | 41 / 6 / 5 | 8930 -> 6912 |
+| 0x18 -> 0x48 (day to night) | 4452 / 4212 / 3037 | 3776 / 3633 / 2361 | 45 / 14 / 14 | 9746 -> 8057 |
+| 0x48 -> 0x54 (night, same overlay) | 3081 / 1947 / 2126 | 2717 / 1651 / 1626 | 45 / 4 / 6 | 4649 -> 3686 |
+
+Load s of the four stages: 14.6, 16.0, 18.4, 14.0 -> 14.3, 14.7, 17.6, 13.0. No PVR-GUARD, FAULT, HANG or checksum line.
+What is left is drive time: first uses of code pages L2 had no room for (3-5 of 17 were read ahead), the music stream, the overlay file itself.
+Ray casts and collision after the filter fix (profiles of hgw3, Dragon Road / night 0x3C / tutorial, ms per update): all physics 6.4 / 3.6 / 7.8, ray casts
+together 1.4 / 0.9 / 1.6, sweep and prune 1.2 / 0.3 / 1.2; largest single function castRay 0x611EC0 0.60 / 0.43 / 0.54. No single saving of 2 ms: not pursued.
