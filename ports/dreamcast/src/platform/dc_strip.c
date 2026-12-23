@@ -104,6 +104,11 @@ NI int rows(const dc_vu1_t *v, const uint32_t key) {
         const float w = f1[4 * j + 3];
         S.R[0][j] = f1[4 * j] * f26[0] + f27[0] * w; S.R[1][j] = f1[4 * j + 1] * f26[1] + f27[1] * w;
         S.R[2][j] = f1[4 * j + 2] * f26[2] + f27[2] * w; S.R[3][j] = w;
+        if (nc) for (int i = 0; i < 3; i++) {                     /* that init multiplies and adds apart (no FMAC): its bits, so that vertices compare equal */
+            float p = f1[4 * j + i] * f26[i], q = f27[i] * w;
+            __asm__("" : "+f"(p), "+f"(q));
+            S.R[i][j] = p + q;
+        }
     }
     S.fog[0] = f24[3]; S.fog[1] = f25[3];
     if (nc) {
