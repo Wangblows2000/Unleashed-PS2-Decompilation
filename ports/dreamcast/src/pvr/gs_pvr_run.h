@@ -68,7 +68,14 @@ static rset_t *run_find(const uint32_t *q) {
         if (!d) return S1;
         if (d == RD_DBP && S1->nz == S1->n) M = S1;
     }
-    return M && run_diff(q, M) == RD_DBP && rs_move(M, q) ? M : NULL;
+    if (M && run_diff(q, M) != RD_DBP) {   /* another form of the source's packets (TRXPOS or not, other second transfer): the last that fits */
+        M = NULL;
+        for (unsigned s = sh[SH_H(src)]; s; s = rs[s - 1].nx) {
+            rset_t *S1 = &rs[s - 1];
+            if (S1->t[0].src == src && S1->nz == S1->n && run_diff(q, S1) == RD_DBP) M = S1;
+        }
+    }
+    return M && rs_move(M, q) ? M : NULL;
 }
 #ifdef GS_PVR_RUN_CHECK
 static void run_chk(const rset_t *S1, const uint32_t *q, const void *ic);

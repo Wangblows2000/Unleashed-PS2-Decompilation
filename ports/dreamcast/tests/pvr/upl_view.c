@@ -188,5 +188,5 @@ int main(int c,char**v){ rng=c>1?atoi(v[1]):1; long ops=c>2?atol(v[2]):300000; i
 #ifdef GS_PVR_RUN_CHECK
   printf("self-check: %u packets, %u views, %u differences | ",ck.run,ck.view,ck.bad); if(ck.bad) nwrong++;
 #endif
-  printf("%d draws: %d as expected, %d with nothing to draw, %d short of a table | %d packets, %d whole, %u moved, %u woken | views peak %u: %s\n",
-         ndraw,nok,nneg,nmiss,npk_,nrun,rc_s.move,rc_s.wake,view_peak,nwrong?"WRONG":"equal"); return nwrong!=0; }
+  printf("%d draws: %d as expected, %d with nothing to draw, %d short of a table | %d packets, %d whole, %u moved, %u woken, %u learned | views peak %u: %s\n",
+         ndraw,nok,nneg,nmiss,npk_,nrun,rc_s.move,rc_s.wake,rc_s.no,view_peak,nwrong?"WRONG":"equal"); return nwrong!=0; }
