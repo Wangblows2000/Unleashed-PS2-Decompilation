@@ -1,0 +1,6 @@
+# tests/mem/vramtest.c: python3 tools/input/run_script.py tests/mem/vramtest.pad build-mem/vramtest.elf --out build-mem/run_vramtest --png-every 0
+set timeout 3600
+expect "VT done: 0 failures"
+expect_absent "VT FAIL"
+wait_serial "VT done" 3600
+end

@@ -138,7 +138,7 @@ int vu1n_p3kv_L(vu1n_p3_t *a); int vu1n_p3kv_LI(vu1n_p3_t *a); int vu1n_p3kv_S(v
 #endif
 
 /* Constant cache: the pass-2 / pass-3 constants and the precheck result, reused while dc_vu1_kgen (dc_vu1.c: translated
- * runs, reset, EE access, UNPACK into 218-219 / 730-731 / 1016-1019; here: a packet over them) and the kernel are
+ * runs, reset, EE access, UNPACK into 218-219 / 730-731 / 1008-1019; here: a packet over them) and the kernel are
  * unchanged.  The guard band's lower limits (VF16: the register, or the qword at VI6 on a cont entry) are read and
  * checked per batch into K2 29 / 31 / 33.
  * K2 (laid out for the assembly's FMOV.D pair loads: every pair at an 8-byte boundary, in the order pass 2 uses them):
@@ -1312,9 +1312,9 @@ AI int xy_in_iv(const uint32_t *iv, const uint32_t n, const float *K) {   /* xy_
     return !bad;
 }
 
-/* [lo, hi] (qwords) holds a constant the kernels cache (218-219, 730-731, 1016-1019) */
+/* [lo, hi] (qwords) holds a constant the kernels cache (218-219, 730-731, 1008-1011, 1016-1019) */
 AI int kc_hit(const uint32_t lo, const uint32_t hi) {   /* (no branch) */
-    return (hi >= 218) & ((lo <= 219) | ((lo <= 731) & (hi >= 730)) | (hi >= 1016));
+    return (hi >= 218) & ((lo <= 219) | ((lo <= 731) & (hi >= 730)) | (hi >= 1008));
 }
 
 /* ---- library path: the library at micro 1024 (units 264c204a / 68b5f971 / 2f77f5b7 / 82fefe1a; docs/VU1.md
@@ -2769,7 +2769,7 @@ int dc_vu1n_sd_libcull(dc_vu1_t *v, uint32_t top, const float (*cq)[4], const ui
  * 507); 2: 51e3322a / 3c86d23c (skinned: as 1 with VI1 kept and 221.x = VI0).  The constant cache is rebuilt after it
  * (dc_vu1_kgen, as after a translated run). */
 /* The registers an init sets are still there when it ran last with these inputs and nothing changed them since: the generation
- * covers translated runs, the other inits and the constants at 218-219, 730-731, 1016-1023; the rest is compared here.  Then
+ * covers translated runs, the other inits and the constants at 218-219, 730-731, 1008-1023; the rest is compared here.  Then
  * no new generation: what the kernels derived from the constants holds (a mesh's materials differ in nothing here). */
 static struct { uint32_t gen; int kind; uint32_t z, a[40], clip; } im __attribute__((aligned(32))) = { .kind = -1 };
 void dc_vu1n_init_new(void) { im.gen = ++dc_vu1_kgen; }

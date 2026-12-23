@@ -151,10 +151,6 @@ Before = a0ecf67f1. Flycast ms per streamed scene, pack + pointer estimate; one 
 | night 0x3C | 5.7 + 0.8 | 0.9 + 0.7 |
 | day act 1 chain, 7 stages (pack only) | 3.7 | 0.60 |
 | night act 1 chain, 7 stages (pack only) | 3.2 | 0.38 |
-| Dragon Road 30 s, frame skip off, ms/update | 120.1 (116.0 before hw-shards, scene cut) | @DR@ |
-
-Cache simulator: 113 -> 68 cycles per entry read. Dragon Road needs the pass (768 KiB unread, room 624); it goes when the VU1 kernels stop writing strips outside the screen.
-Scene cuts: Dragon Road 2 (2), 0x12 3 (3), 0x2A 8 (8), 0x36 10 (same cut with the old code: the pool, not the buffer), others 0; PVR-GUARD 0.
 | Dragon Road 30 s, frame skip off, ms/update | 124.1 (242 updates) | 120.6 (249) |
 
 Cache simulator: 113 -> 68 cycles per entry read. Dragon Road needs the pass (768 KiB unread, room 624); it goes when the VU1 kernels stop writing strips outside the screen.
@@ -186,6 +182,7 @@ layout model, no change in the I-cache time of that pair (+0.15 +- 0.17 ms).
 Largest rest in Dragon Road, by self time: gs_pvr 29.5 ms (streamed list 5.8, state 3.3, uploads 3.0), VIF1 / packet walk 9.8, the lit no-clip and environment
 kernels without strips about 7 (db955cfa 2.5, 61ab6261 with dc_em_k3_I 3.7, fa46111f 0.5; night under 0.1), their conversion about 3.
 Memory: KOS low-water 45 -> 95 KiB, ANON pool -64 KiB (one grain), l2 VRAM equal. Not run on a console.
+
 ## hw-thrash (2026-12-22): code pages re-read in stage play
 Before = 3673da8f7 (as7), after = 2e2bff317 (th10), PROF=0 dev builds, one emulator run each, the same pads (forward and attacks for
 2400 fields; tutorial.pad). Page-in counts are of stage play. Emulator times; no console run.
@@ -231,6 +228,47 @@ Rooftop Run, Arid Sands, Cool Edge play, a7 order -> now: 4513 -> 10, 4978 -> 9,
 16-28 ms of code copies an update with the old order. **No console run of this order yet.**
 Not run: the 14-stage sweep, story flow with results, bosses, water levels.
 
+## hw-playcode (2026-12-23): code pages read from the disc in stage play
+Bench discs (BENCH=1 PROF=0), Deck, Flycast with the GD-ROM latency model, one run each: emulator values, no console run, no ab.py pair.
+Before = 44f06b435 (pc0b, 4 stages) and the 14-stage sweep of 15a; after = pc2b (4 stages) and pc3b (stopped after Dragon Road). Page-ins, updates
+over 200 ms, their code page-in time and the worst update are of play from the countdown on; copies = code pages from VRAM over the stage. Load = `BENCH|` load s; freeze = last
+`slow:` line before `cold: play start`.
+
+| stage | code pages from disc | worst update ms | code page-in ms in updates > 200 ms | copies from VRAM | load s | freeze ms |
+|---|---|---|---|---|---|---|
+| Cool Edge day 0x0C | 17, 16 -> 4, 5 | 947, 1113 -> 605, 594 | 1862, 1840 -> 503, 634 | 2690, 2472 -> 324, 258 | 13.3, 15.0 -> 14.4, 14.6 | 1703, 3493 -> 2253, 2801 |
+| Windmill Isle day 0x06 | 5, 1 -> 0, 0 | 850, 223 -> 130, 132 | 773, 150 -> 0, 0 | 215, 263 -> 166, 118 | 11.5, 12.0 -> 11.2, 11.3 | 263, 1938 -> 263, 1961 |
+| Rooftop Run day 0x12 | 2 -> 1 | 280 -> 276 | 294 -> 147 | 131 -> 115 | 15.0 -> 14.7 | - |
+| Dragon Road 0x18 | 1, 2 -> 0, 0 | 428, 580 -> 439, 652 | 158, 294 -> 0, 0 | 124, 137 -> 134, 164 | 14.9, 15.6 -> 14.2, 16.1 | - |
+| night 0x4E | 2, 2 -> 0 | 733, 757 -> 756 | 290, 474 -> 0 | 193, 177 -> 242 | 15.6, 17.7 -> 18.2 | - |
+
+**Final state (1748f489f, pc6b: Cool Edge, Windmill Isle, night 0x4E in this order; the chain differs, so load and freeze do not compare one to one):**
+
+| stage | code pages from disc | worst update ms | code page-in ms in updates > 200 ms | copies from VRAM | load s | freeze ms |
+|---|---|---|---|---|---|---|
+| Cool Edge day 0x0C | 17, 16 -> 1 | 947, 1113 -> 302 | 1862, 1840 -> 135 | 2690, 2472 -> 192 | 13.3, 15.0 -> 13.0 | 1703, 3493 -> 2567 |
+| Windmill Isle day 0x06 | 5, 1 -> 0 | 850, 223 -> 126 | 773, 150 -> 0 | 215, 263 -> 213 | 11.5, 12.0 -> 13.4 | 263, 1938 -> 1230 |
+| night 0x4E | 2, 2 -> 0 | 733, 757 -> 762 | 290, 474 -> 0 | 193, 177 -> 181 | 15.6, 17.7 -> 17.5 | 2945, 3799 -> **5795** |
+
+**The 5.8 s freeze of night 0x4E** needs the stages before it (Cool Edge, Windmill Isle: pc6b); the same code going straight there takes 3.7 s. Like for like (one disc each side, 0x4E first, then Dragon Road 0x18, Deck, GD-ROM latency
+model, one run each, 44f06b435 -> ba2d7d86f):
+
+| | freeze ms | drive ms, commands | file re-reads ms | first long update of the load ms | load s |
+|---|---|---|---|---|---|
+| 0x4E | 3452 -> 3679 | 2368, 22 -> 2577, 23 | 0 -> 0 | - | 15.5 -> 15.5 |
+| 0x18 after it | 3944 -> 4771 | 2147, 15 -> 2904, 20 | 741 -> 1719 | 6835 -> 5730 | 21.0 -> 19.9 (serial times) |
+
+The reads of that update (ADXFTRACE=1): at 0x4E 20 of them are pages of the enemy overlay `BIN/ENM_NIGH.SH4`, on both sides, 13 pages, 7 of them read twice within the update
+(probably because l2_due gives an overlay page no rank in a load, so L2 refuses or drops it first); two are the jingle, one (new) a page of the next tier, 131 ms. At 0x18: dropped file pages
+of the heap, enemy overlay pages and music refills in turn, a seek each; more file pages were refused by a full L2 in the new run (21 against 11 since boot). No read-ahead ran in a load. **Open:** keep the
+overlay pages of the running load in L2 (about 1 s of the 0x4E freeze). 
+
+What is left in the worst updates of Dragon Road and night 0x4E is file pages read again (no code). Load times of one build vary by 1-2 s between
+runs: no change shown either way. A first order (pc1b) that placed the whole rare tier by address made the load 1.5-2.9 s longer (its listed
+front is boot and load code) and night 0x4E re-read twice as many file pages when next-tier code went before them in L2: both taken back.
+Cool Edge: the 4 pages left in pc2b and pc3b were first uses of the bobsleigh take-on (now in the next tier). pc5b then read 3 next-tier pages again:
+file pages of the load held 30 of 32 slots, hence their rank in l2_due.
+Its route was in the input of the order: Cool Edge measures the fix, not how well unseen stages do (docs/MEMORY_FIT.md 20.8 has the held-out count).
 
 ## Packet walk, draw state, streamed list (hw-walk 8a2dc8bfd on hw-strip2 + hw-uplid; PROF=1 NOSTATS=1, console cost model, frame skip off, busy ms per update)
 | scene | base 05ffb4e61 | hw-walk | change | compared |
@@ -247,6 +285,34 @@ Memory: KOS low-water 96 -> 95 KiB. pvrtest_strm PASS (25 cases). Not run on a c
 More entries reach the TA, since strips that draw nothing are left in where the scene fits: Dragon Road 11,679 -> 14,687 an update, tutorial +1,383. By the console
 calibration (0.3 us an entry) that is about 0.9 / 0.4 ms of TA wait, which busy ms leave out.
 Largest rest of this part, Dragon Road / night (w6 profile): uploads 5.3 / 7.3 (gs_pvr_upl_run 2.1 / 2.5), ta_send_list 2.3 / 2.0, strm_send 1.7 / 0.1, build_state 1.4 / 1.9, dma_chain1 1.3 / 1.5.
+
+## Lit and environment strips (hw-lit 9a8e61b05 against hw-uplid2 44b08a12b; PROF=1 NOSTATS=1, console cost model, frame skip off, ms per update)
+| scene | base busy | hw-lit busy | busy, median | game thread, median | compared |
+|---|---|---|---|---|---|
+| Dragon Road, whole window | 96.1 | 82.3 | -13.1 +- 0.5 | -11.9 +- 0.1 | 261 pairs of the same random state (ab.py --near 3) |
+| of it the run, over 15,000 vertices | 123.7 | 102.8 | -14.9 +- 3.8 | -12.6 +- 3.2 | 42 pairs |
+| tutorial, run | 68.0 | 66.4 | -1.6 +- 0.5 | -1.3 +- 0.4 | 99 pairs, none bit-equal |
+| night 0x3C, run | 88.5 | 86.4 | -2.1 | -1.4 | medians of 148 updates, no pairs |
+
+Two causes. The strips: issue and latency, which the placement of code cannot change: Dragon Road -7.0, tutorial +0.2, night +0.2. The rest is caches,
+from the regenerated text_order.txt; the base would gain part of that from a new order too (not measured).
+The strips with the old order: Dragon Road -7.3 +- 0.5 (260 pairs), tutorial +2.0 +- 0.4, night +3.4 (medians): dma_chain1 had moved onto dc_vu1_vif1_run's cache lines.
+So run order_text.py after a merge of this branch; its new sizes shift the functions behind them.
+Memory: .text +2,944, .bss +1,504 bytes before the new order; KOS low-water 77 -> 79 KiB. Models -1.6 MB unpacked, ONEPS2.AFS -1.3 MB. Not run on a console.
+
+## Lit strips on the packet walk (hw-lit b768d50d0 against hw-c16 de0042ae3; PROF=1 NOSTATS=1, console cost model, frame skip off, busy ms per update)
+| scene | hw-c16 | hw-lit | paired median | of it issue + latency | compared |
+|---|---|---|---|---|---|
+| Dragon Road, whole window | 102.7 | 84.9 | -16.4 +- 0.7 | -7.5 | 202 pairs (35 bit-equal) |
+| tutorial 0x06, run | 65.1 | 61.9 | -2.4 +- 0.5 | +0.7 | 78 pairs, none bit-equal |
+| night 0x3C, run | 80.1 | 74.8 | -4.1 +- 1.3 | +0.3 | 29 pairs, 3 bit-equal |
+| Cool Edge 0x0C, run (the order was not made from it) | 72.6 | 60.4 | -2.2 +- 0.5 | +0.1 | 40 pairs, 37 bit-equal, all from the light part of the window (41.6 ms); the medians compare unequal states |
+
+Columns 2 and 3 are medians of each window. hw-lit has the text_order.txt made from the merged code, hw-c16 its own: outside Dragon Road the gain is caches, that is the order.
+Picture, Dragon Road at equal state, strips on against off on one disc (sd_rn words set to 0 at action_time 848 and 988): 700 (both on) 0 pixels differ; 860 and 1000: 38-43 pixels
+at far edges, at 860 also the last column (x = 639); the perf line differs by its own numbers. One of six shots at 1000 fell into another update.
+Stats build: vis_chip_tut, Dragon Road, night PASS; PVR-GUARD, FAULT, HANG, strips ended for no room, PVR memory refusals all 0. Night: 8,387 strip runs ended by state and
+18,942 by rows, 400 by the near plane (the kernels draw those; hw-strip2 had such counts too), Dragon Road 12 near. Not run on a console.
 
 ## Game code natives (hw-game 3125251a8 against hw-strip2 b42043b91; PROF=1 NOSTATS=1, console cost model, frame skip off, busy ms per update)
 | scene | hw-strip2 | hw-game | change (median) | mean | compared |
@@ -276,37 +342,20 @@ same scenes; other stages were not measured.
 Calls an update, Dragon Road / night / tutorial: func_001F7B00 633 / 460 / 240 -> 0.1 / 0 / 0, func_000D51A0 130 / 102 / 65 -> 0, DisplayerBase_vfunc01
 205 / 213 / 104 -> 0, func_001F3360 (ray filter thunk) 142 / 328 / 155 -> 0. The gain of the shortcuts alone was not measured apart.
 Memory: KOS low water 81 -> 78 KiB. Default dev build (PROF=0) pads Dragon Road, night 0x3C, tutorial: PASS, no PVR-GUARD, FAULT or HANG. Not run on a console.
-## hw-playcode (2026-12-23): code pages read from the disc in stage play
-Bench discs (BENCH=1 PROF=0), Deck, Flycast with the GD-ROM latency model, one run each: emulator values, no console run, no ab.py pair.
-Before = 44f06b435 (pc0b, 4 stages) and the 14-stage sweep of 15a; after = pc2b (4 stages) and pc3b (stopped after Dragon Road). Page-ins, updates
-over 200 ms, their code page-in time and the worst update are of play from the countdown on; copies = code pages from VRAM over the stage. Load = `BENCH|` load s; freeze = last
-`slow:` line before `cold: play start`.
 
-| stage | code pages from disc | worst update ms | code page-in ms in updates > 200 ms | copies from VRAM | load s | freeze ms |
-|---|---|---|---|---|---|---|
-| Cool Edge day 0x0C | 17, 16 -> 4, 5 | 947, 1113 -> 605, 594 | 1862, 1840 -> 503, 634 | 2690, 2472 -> 324, 258 | 13.3, 15.0 -> 14.4, 14.6 | 1703, 3493 -> 2253, 2801 |
-| Windmill Isle day 0x06 | 5, 1 -> 0, 0 | 850, 223 -> 130, 132 | 773, 150 -> 0, 0 | 215, 263 -> 166, 118 | 11.5, 12.0 -> 11.2, 11.3 | 263, 1938 -> 263, 1961 |
-| Rooftop Run day 0x12 | 2 -> 1 | 280 -> 276 | 294 -> 147 | 131 -> 115 | 15.0 -> 14.7 | - |
-| Dragon Road 0x18 | 1, 2 -> 0, 0 | 428, 580 -> 439, 652 | 158, 294 -> 0, 0 | 124, 137 -> 134, 164 | 14.9, 15.6 -> 14.2, 16.1 | - |
-| night 0x4E | 2, 2 -> 0 | 733, 757 -> 756 | 290, 474 -> 0 | 193, 177 -> 242 | 15.6, 17.7 -> 18.2 | - |
+## Skinned environment-map layer (hw-sean against hw-lit f6a66e8df; NOSTATS=1, cache simulator, console cost model, frame skip off, ms per update)
+Night 0x4E (Jungle Joyride), the battle: 20 updates from 1300 fields after bench:run_start (updates 4992-5011 / 5007-5026: other game states, ab.py finds no pairs, so medians).
+| | base | new |
+|---|---|---|
+| elapsed, median | 252 | 186 |
+| busy, mean | 244.9 | 181.6 |
+| the same without l2_get / l2_write (dc_cold.c) | 242.7 | 158.0 |
+| 404d6534 + 641dc91d, translated | 54.4 | 0.1 |
+| gif_stream_full, build_state, memcpy, dc_vu1_run, pf_*, vertex_kick | 26.6 | 7.0 |
 
-**Final state (1748f489f, pc6b: Cool Edge, Windmill Isle, night 0x4E in this order; the chain differs, so load and freeze do not compare one to one):**
-
-| stage | code pages from disc | worst update ms | code page-in ms in updates > 200 ms | copies from VRAM | load s | freeze ms |
-|---|---|---|---|---|---|---|
-| Cool Edge day 0x0C | 17, 16 -> 1 | 947, 1113 -> 302 | 1862, 1840 -> 135 | 2690, 2472 -> 192 | 13.3, 15.0 -> 13.0 | 1703, 3493 -> 2567 |
-| Windmill Isle day 0x06 | 5, 1 -> 0 | 850, 223 -> 126 | 773, 150 -> 0 | 215, 263 -> 213 | 11.5, 12.0 -> 13.4 | 263, 1938 -> 1230 |
-| night 0x4E | 2, 2 -> 0 | 733, 757 -> 762 | 290, 474 -> 0 | 193, 177 -> 181 | 15.6, 17.7 -> 17.5 | 2945, 3799 -> **5795** |
-
-**Open:** the freeze of night 0x4E: 5.8 s, 4.3 s of it drive, near the 6 s of the `HANG` report. One run, after another stage than before; 15a had 5371 ms
-on another stage of its chain. Not explained; the next full sweep must look at it. Dragon Road was last run with pc3b, not with the final state.
-
-What is left in the worst updates of Dragon Road and night 0x4E is file pages read again (no code). Load times of one build vary by 1-2 s between
-runs: no change shown either way. A first order (pc1b) that placed the whole rare tier by address made the load 1.5-2.9 s longer (its listed
-front is boot and load code) and night 0x4E re-read twice as many file pages when next-tier code went before them in L2: both taken back.
-Cool Edge: the 4 pages left in pc2b and pc3b were first uses of the bobsleigh take-on (now in the next tier). pc5b then read 3 next-tier pages again:
-file pages of the load held 30 of 32 slots, hence their rank in l2_due.
-Its route was in the input of the order: Cool Edge measures the fix, not how well unseen stages do (docs/MEMORY_FIT.md 20.8 has the held-out count).
+From update 5009 on both builds page code between RAM and the VRAM store (l2_get + l2_write, 23.6 ms per update in the new window, which holds 18 such updates; the base's holds 3).
+Left there: 755c86fc (silhouettes, untextured) 7.4, near_batch 4.5. Before the battle the stage never runs these programs. Dragon Road (control, does not run them):
+-3.2 +- 2.4 busy, median of 55 pairs, with the build whose new path was still refused; code placement, not a gain of this change. Not run on a console.
 
 ## hw-rays (2026-12-23): the update that ends a stage; HUD half rate
 Bench disc (BENCH=1 PROF=0, stages 0x12 -> 0x18 -> 0x48 -> 0x54, stage end forced by the pad), Flycast with the GD-ROM latency model, one run each: emulator

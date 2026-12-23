@@ -11,11 +11,15 @@
 #ifndef DC_NNMESH_H
 #define DC_NNMESH_H
 #include <stdint.h>
+#include "dc_sd.h"
 
 #define DC_NM1_MAGIC 0x004E4D31u            /* VIF code 0 (NOP) with a non-zero immediate: in no PS2 packet */
 #define DC_NM1_VMAX  26u                    /* vertices of a batch */
 #define DC_NM1_TA    0x80u                  /* fmt, with V4-8 colours and V2-16 uvs only: records, below */
-typedef struct {
+#define DC_NM1_LIT   0x100u                 /* fmt, with SHAPE_L: records of a lit or environment-mapped mesh, below */
+#define DC_NM1_UV11  0x200u                 /* their uv / 2048, else / 4096 */
+#define DC_NM1_FMT   0x3Fu                  /* the DC_SD_* bits: the exporter's streams */
+typedef struct dc_nm1 {
     uint32_t magic, nwords;                 /* words in the packet, header included (= the REF's) */
     uint16_t nb, fmt;                       /* batches; DC_SD_COL_USN | UV16 | SHAPE_L | N16, the same for all */
     uint32_t nv;                            /* vertices */
@@ -27,6 +31,7 @@ typedef struct {
  * last entry in order: positions (3 words a vertex), V4-8 colours (1) or V3-32 / V3-16 normals (3 / 1.5, rounded up),
  * V2-16 / V2-32 uvs (1 / 2).
  * DC_NM1_TA: instead 5 words a vertex: uv, position (3), colour as PVR ARGB, every byte min(255, 2 x).  z: the smallest GS alpha byte of a colour batch. */
+/* DC_NM1_LIT: 6 words a vertex: s16 uv[2], position (3), s16 normal[3] (x 4096 with N16: the exporter's bits, else x 32767), 0 */
 #define DC_NM1_SKIN  0x40u                  /* fmt: a skinned mesh, below; DC_NM1_BONE1: its vertex list's flags are 0x31, not 0x11 */
 #define DC_NM1_BONE1 0x04u
 typedef struct dc_nnmesh_pk { uint32_t ns; uint16_t q[3], r, rs, z; } dc_nnmesh_pk_t;
@@ -56,6 +61,29 @@ static inline void dc_nnmesh_sphere(float S[4], const dc_nnmesh_pk_t *const t, c
     const float s = grid[3];
     S[0] = grid[0] + (float)t->q[0] * s; S[1] = grid[1] + (float)t->q[1] * s; S[2] = grid[2] + (float)t->q[2] * s;
     S[3] = (float)t->r * s;
+}
+/* n DC_NM1_LIT records as the streams of the format f: positions, normals, uvs */
+static inline void dc_nnmesh_raw_lit(uint32_t *pos, const uint32_t *s, const uint32_t n, const uint32_t f) {
+    uint32_t *const col = pos + 3 * n;
+    if (f & DC_SD_N16) {
+        uint16_t *c = (uint16_t *)col;
+        uint32_t *uv = col + ((3 * n + 1) >> 1);
+        for (uint32_t i = 0; i < n; i++, s += 6, pos += 3) {
+            const uint16_t *const h = (const uint16_t *)(s + 4);
+            pos[0] = s[1]; pos[1] = s[2]; pos[2] = s[3]; *uv++ = s[0];
+            *c++ = h[0]; *c++ = h[1]; *c++ = h[2];
+        }
+        if (n & 1) *c = 0;
+    } else {
+        const float u = f & DC_NM1_UV11 ? 1.0f / 2048.0f : 1.0f / 4096.0f;
+        float *c = (float *)col, *uv = c + 3 * n;
+        for (uint32_t i = 0; i < n; i++, s += 6, pos += 3) {
+            const int16_t *const h = (const int16_t *)(s + 4), *const t = (const int16_t *)s;
+            pos[0] = s[1]; pos[1] = s[2]; pos[2] = s[3];
+            *uv++ = (float)t[0] * u; *uv++ = (float)t[1] * u;
+            *c++ = (float)h[0] * (1.0f / 32767.0f); *c++ = (float)h[1] * (1.0f / 32767.0f); *c++ = (float)h[2] * (1.0f / 32767.0f);
+        }
+    }
 }
 /* n DC_NM1_TA records as the streams of the other form, for the VU1 handlers: positions, GS colours (2 x undone: x <= 0x80), uvs */
 static inline void dc_nnmesh_raw(uint32_t *pos, const uint32_t *s, const uint32_t n) {

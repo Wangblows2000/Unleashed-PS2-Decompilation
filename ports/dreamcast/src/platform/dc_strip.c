@@ -29,20 +29,26 @@ typedef struct {                        /* dc_strip_sh4.c: this order */
 } dc_strip_k_t;
 void dc_strip_f(const dc_strip_k_t *k, const uint32_t *rec, uint32_t *d, uint32_t eol);
 void dc_strip_n(const dc_strip_k_t *k, const uint32_t *rec, uint32_t *d, uint32_t eol);
+void dc_lit_f(const dc_strip_k_t *k, const uint32_t *rec, uint32_t *d, uint32_t eol);   /* DC_NM1_LIT records, no colour */
+void dc_lit_n(const dc_strip_k_t *k, const uint32_t *rec, uint32_t *d, uint32_t eol);
 void dc_strip_xm(const float *m);
+void dc_lit_l(const uint32_t *nrm, float *l, uint32_t n);                                /* dc_skin_sh4.c */
+void dc_lit_e(const uint32_t *nrm, float *l, uint32_t n, uint32_t *d, const float *vrow);
+void dc_skin_c(const float *C, const float *l, uint32_t *d, uint32_t n, uint32_t or_);
 
-/* what a run needs, rebuilt when the VU constants (dc_vu1_kgen), the program, the grid or the open TA batch's state change */
+/* what a run needs, rebuilt when the VU constants (dc_vu1_kgen), the program (fam: with the records' format), the grid or the open TA batch's state change */
 static struct {
     float M[16] __attribute__((aligned(32)));   /* columns: TA x, TA y, GS z, w of position x y z 1 */
     float p[7][5];                      /* sphere tests in grid units, > 0: beyond the edge x0 x1 y0 y1 of the drawn area; its
                                          * nearest / farthest w outside the known depth range; its largest strip over a pixel */
     dc_strip_k_t k;
     float R[4][4];                      /* rows: GS x, y, z numerators, w */
+    float E[2][4];                      /* environment map: s, t of a record's normal */
     float uv[4], fog[2];                /* s = uv[0] raw + uv[1], t; fog = [0] + [1] / w */
     float W[4], n, e, lo, hi;           /* w in grid units, its length, the float slack; batches with lo < w < hi are drawn whole */
     float win[4], qlo, qhi;
     float g[4], gn[2], gk;              /* the clipper's window in TA pixels x0 x1 y0 y1; its planes' lengths; w0 > gk r: a sphere on the screen is inside it */
-    uint32_t gen, fam, tgen, cull; const float *grid; int wk; const uint8_t *at;   /* cull: PVR_CULLING_*; at: the punch-through list's alpha table or NULL */
+    uint32_t gen, fam, gz, gw, tgen, cull; const float *grid; int wk; const uint8_t *at;   /* cull: PVR_CULLING_*; at: the punch-through list's alpha table or NULL */
     void (*fn)(const dc_strip_k_t *, const uint32_t *, uint32_t *, uint32_t);
 } S = { .gen = ~0u, .tgen = ~0u };
 #define SLACK 0x1p-17f
@@ -58,8 +64,9 @@ _Static_assert(8 * DC_VU1N_IVMAX >= 8 * (NEAR_MAX + DC_NM1_VMAX), "entries of on
 AI uint32_t fu(const float f) { union { float f; uint32_t u; } c; c.f = f; return c.u; }
 AI float root(const float x) { return __builtin_sqrtf(x); }
 
-/* the lit programs' light matrix (columns, lane 3: 0 0 0 1) and colour matrix, as dc_skin_n / dc_skin_c want them; 0 = other ones */
-static struct { float L[16], C[16]; uint32_t a; } SL __attribute__((aligned(32)));
+/* the lit programs' light matrix (columns, lane 3: 0 0 0 1) and colour matrix, as dc_skin_n / dc_skin_c want them; 0 = other ones.
+ * N, V: a rigid mesh's (dc_lit_l, dc_lit_e): L for the records' normals, the environment map's u in lane 3 and v */
+static struct { float L[16], C[16], N[16], V[4]; uint32_t a; } SL __attribute__((aligned(32)));
 NI int lights(const dc_vu1_t *v) {
     const float *const L = v->mem[1016].f, *const C = v->vf[9], cap = v->vf[18][1], capa = v->vf[18][2];
     uint32_t bad = (uint32_t)!(cap >= 128.0f) | (fu(L[15]) ^ 0x3F800000u);   /* (a byte over 127 is 255 on the PVR) */
@@ -76,23 +83,29 @@ NI int lights(const dc_vu1_t *v) {
     SL.a = a > 0.0f ? (uint32_t)(int32_t)a : 0;
     return !bad && SL.a < 256;
 }
+/* rows' result is for another program or for constants that changed since: the generation (dc_vu1.c: UNPACKs to 218-220, 730-731, 1008-1023, an init with new
+ * inputs), and the guard band qword, which the programs' later batches read from memory with no init */
+#define STALE(v, k) (((S.gen ^ dc_vu1_kgen) | (S.fam ^ (k)) | (S.gz ^ (v)->mem[506].u[2]) | (S.gw ^ (v)->mem[506].u[3])) != 0)
 /* the VU constants of the program: rows, uv, fog, near limit; 0 = not a state this path draws */
-NI int rows(const dc_vu1_t *v, const uint32_t fam, const uint32_t pc) {
+NI int rows(const dc_vu1_t *v, const uint32_t key, const uint32_t pc) {
+    const uint32_t fam = key & 0xFF, lit = fam & DC_STRIP_LIT, env = fam & DC_STRIP_ENV;
+    const float us = lit && (key >> 8 & DC_NM1_UV11) ? 1.0f / 2048.0f : 1.0f / 4096.0f;
     const dc_vq_t *const m = v->mem;
     const float *const f1 = v->vf[1];
-    S.gen = dc_vu1_kgen; S.fam = 0; S.tgen = ~0u; S.grid = NULL; S.cull = PVR_CULLING_SMALL;
-    if (fam == DC_STRIP_NC) {
+    S.gen = dc_vu1_kgen; S.gz = m[506].u[2]; S.gw = m[506].u[3]; S.fam = 0; S.tgen = ~0u; S.grid = NULL; S.cull = PVR_CULLING_SMALL;
+    if ((fam & 7) == DC_STRIP_NC) {
         for (int i = 0; i < 4; i++) for (int j = 0; j < 4; j++) S.R[i][j] = f1[4 * j + i];
-        S.uv[0] = S.uv[2] = 1.0f / 4096.0f; S.uv[1] = S.uv[3] = 0.0f;
+        S.uv[0] = S.uv[2] = us; S.uv[1] = S.uv[3] = 0.0f;
         S.fog[0] = v->vf[15][3]; S.fog[1] = v->vf[24][3];
         S.lo = 1.0e-6f; S.hi = 3.0e38f;
     } else {
-        const int skin = fam != DC_STRIP_CLIP;                    /* (the skinned programs read them from memory) */
-        const float *const f24 = skin ? m[218].f : v->vf[24], *const f25 = skin ? m[219].f : v->vf[25];
-        const float *const f26 = skin ? m[730].f : v->vf[26], *const f27 = skin ? m[731].f : v->vf[27];
+        const int skin = (fam & 7) != DC_STRIP_CLIP, mem = skin | (env != 0);   /* (the skinned and environment programs read them from memory) */
+        const uint32_t first = skin ? 33 : lit ? 34 : 24;
+        const float *const f24 = mem ? m[218].f : v->vf[24], *const f25 = mem ? m[219].f : v->vf[25];
+        const float *const f26 = mem ? m[730].f : v->vf[26], *const f27 = mem ? m[731].f : v->vf[27];
         const uint32_t *const g = m[506].u;
         /* the guard band and back-face sign of the next batch (VF16) and of the later ones the same, the relaxed clip on */
-        const uint32_t *const f16 = pc == (skin ? 33u : 24u) ? (const u32a *)v->vf[16] : g;
+        const uint32_t *const f16 = pc == first ? (const u32a *)v->vf[16] : g;
         if (g[2] << 1) {                /* the program drops a strip's first triangle when its cross product times -VF16.z is positive */
             if (g[2] != f16[2]) { ST(dc_strip_stats.r_cull++); return 0; }
             S.cull = g[2] >> 31 ? PVR_CULLING_CW : PVR_CULLING_CCW;
@@ -103,14 +116,24 @@ NI int rows(const dc_vu1_t *v, const uint32_t fam, const uint32_t pc) {
             S.R[0][j] = f1[4 * j] * f26[0] + f27[0] * w; S.R[1][j] = f1[4 * j + 1] * f26[1] + f27[1] * w;
             S.R[2][j] = f1[4 * j + 2] * f26[2] + f27[2] * w; S.R[3][j] = w;
         }
-        S.uv[0] = f25[0] * (1.0f / 4096.0f); S.uv[1] = f24[0]; S.uv[2] = f25[1] * (1.0f / 4096.0f); S.uv[3] = f24[1];
+        S.uv[0] = f25[0] * us; S.uv[1] = f24[0]; S.uv[2] = f25[1] * us; S.uv[3] = f24[1];
         S.fog[0] = f24[3]; S.fog[1] = f25[3];
         S.lo = m[506].f[3]; S.hi = v->vf[17][3];
         if (!((S.lo > 1.0e-6f) & (S.hi > S.lo))) return 0;
         if (skin && !lights(v)) return 0;
     }
+    if (lit) {
+        if (!lights(v)) return 0;
+        const float ns = fam & DC_STRIP_ITOF ? 1.0f / 4096.0f : 1.0f / 32767.0f;
+        for (int i = 0; i < 16; i++) SL.N[i] = i < 12 ? SL.L[i] * ns : SL.L[i];
+        if (env) {                      /* s = E0 (n, 1), t = E1 (n, 1); q = 1 for every normal or it is no plain uv */
+            const dc_vq_t *const E = &m[1008];
+            if (((E[0].u[2] | E[1].u[2] | E[2].u[2]) << 1) | (E[3].u[2] ^ 0x3F800000u)) { ST(dc_strip_stats.r_env++); return 0; }
+            for (int j = 0; j < 4; j++) { const float x = j < 3 ? ns : 1.0f; S.E[0][j] = E[j].f[0] * x; S.E[1][j] = E[j].f[1] * x; }
+        }
+    }
     if (!((fu(S.R[3][0]) | fu(S.R[3][1]) | fu(S.R[3][2])) << 1)) return 0;   /* w constant: the depth is in Z, not in 1 / w (gs_pvr.c VU_ORTHO) */
-    S.fam = fam;
+    S.fam = key;
     return 1;
 }
 AI void range(void) {                   /* planes 4, 5: from the depth range known so far */
@@ -131,12 +154,24 @@ NI void consts(const dc_vu1_ta_t *const k) {
     c->ua = S.uv[0] * k->ua; c->ub = S.uv[1] * k->ua + k->ub; c->va = S.uv[2] * k->va; c->vb = S.uv[3] * k->va + k->vb;
     c->fa = (128.0f - S.fog[0]) * 16777216.0f - 4096.0f; c->fb = S.fog[1] * -16777216.0f;
     S.at = NULL;
-    if (k->alut == k->c8) { c->cm = ~0u; c->co = k->rgbor; }
+    if (S.fam & DC_STRIP_LIT) {         /* one alpha for the mesh; the colour words are dc_skin_c's */
+        c->cm = 0x00FFFFFFu; c->co = k->rgbor | (uint32_t)k->alut[SL.a] << 24;
+        if (S.fam & DC_STRIP_ENV) for (int j = 0; j < 4; j++) {
+            SL.N[4 * j + 3] = S.E[0][j] * k->ua + (j == 3 ? k->ub : 0.0f); SL.V[j] = S.E[1][j] * k->va + (j == 3 ? k->vb : 0.0f);
+        }
+    } else if (k->alut == k->c8) { c->cm = ~0u; c->co = k->rgbor; }
     else if (k->alut[0] != k->alut[255]) { c->cm = ~0u; c->co = k->rgbor; S.at = k->alut; }   /* gs_pvr.c alut_p */
     else { c->cm = 0x00FFFFFFu; c->co = k->rgbor | (uint32_t)k->alut[0] << 24; }
     c->fogmask = k->fogmask; c->x80 = 0x80000000u;
-    S.fn = k->fogmask ? dc_strip_f : dc_strip_n;
+    S.fn = S.fam & DC_STRIP_LIT ? (k->fogmask ? dc_lit_f : dc_lit_n) : k->fogmask ? dc_strip_f : dc_strip_n;
     S.tgen = dc_vu1n_fb_gen;
+}
+/* n DC_NM1_LIT records' colours (and the environment map's u v) into the entries at d */
+AI void light(const uint32_t *const rec, uint32_t *const d, const uint32_t n) {
+    static float l[3 * DC_NM1_VMAX] __attribute__((aligned(32)));
+    dc_strip_xm(SL.N);
+    if (S.fam & DC_STRIP_ENV) dc_lit_e(rec + 4, l, n, d, SL.V); else dc_lit_l(rec + 4, l, n);
+    dc_skin_c(SL.C, l, d, n, S.k.co);
 }
 /* ta_less of a batch: n entries, bit v of ss: a strip starts at vertex v (v > 0; bit n: the end).  Strip of k: (k + 3) / 6 units of <= 6
  * triangles, 12 bytes each, the vertices, two again per further unit */
@@ -191,7 +226,7 @@ NI void planes(const float *const grid, const float *const win) {
         S.gn[i] = (root((a * a + b * b) + c * c) + GSW * root((S.R[3][0] * S.R[3][0] + S.R[3][1] * S.R[3][1]) + S.R[3][2] * S.R[3][2])) * 1.001f;
     }
     float *const p = S.p[6];
-    if (S.fam == DC_STRIP_NC) {         /* rs P - SD_SMALL_PX w(centre) > 0: certainly not small; P: the longer of the x / y rows' parts across w's */
+    if ((S.fam & 7) == DC_STRIP_NC) {   /* rs P - SD_SMALL_PX w(centre) > 0: certainly not small; P: the longer of the x / y rows' parts across w's */
         float P = 0.0f;
         const float iw = ww > 0.0f ? 1.0f / ww : 0.0f;
         for (int i = 0; i < 2; i++) {
@@ -337,32 +372,37 @@ NI uint32_t *cut(uint32_t *d, const cv_t *const T, const uint32_t f, const uint3
 }
 NI uint32_t near_batch(uint32_t *d, const uint32_t *r, const uint32_t n, const uint32_t starts) {
     static cv_t V[DC_NM1_VMAX] __attribute__((aligned(32)));
+    static uint32_t le[8 * DC_NM1_VMAX] __attribute__((aligned(32)));
+    const uint32_t lit = S.fam & DC_STRIP_LIT, env = S.fam & DC_STRIP_ENV, sw = lit ? 6 : 5;
+    if (lit) { light(r, le, n); dc_strip_xm(S.M); }
     const uint32_t *const d0 = d;
     const float lo = S.lo;
     uint32_t fr = 0, in = 0;                                      /* in front of the near plane; and inside the window */
-    for (uint32_t i = 0; i < n; i++, r += 5) {
+    for (uint32_t i = 0; i < n; i++, r += sw) {
         cv_t *const o = &V[i];
         const f32a *const p = (const f32a *)r;
         register float x __asm__("fr0") = p[1], y __asm__("fr1") = p[2], z __asm__("fr2") = p[3], w __asm__("fr3") = 1.0f;
         __asm__("ftrv xmtrx,fv0" : "+f"(x), "+f"(y), "+f"(z), "+f"(w));
         o->x = x; o->y = y; o->w = w;
         o->u = (float)(int16_t)r[0] * S.k.ua + S.k.ub; o->v = (float)((int32_t)r[0] >> 16) * S.k.va + S.k.vb; o->c = r[4];
+        if (lit) o->c = le[8 * i + 6];
+        if (env) { const f32a *const e = (const f32a *)&le[8 * i]; o->u = e[4]; o->v = e[5]; }
         if (w > lo) { fr |= 1u << i; entry(o); in |= (uint32_t)!o->o << i; }
     }
     const uint32_t odd = S.cull != PVR_CULLING_SMALL;             /* a strip's odd triangles are wound the other way: kept so */
     uint32_t open = 0, s0 = 0;                                    /* vertices i, i + 1 are the open strip's last two; s0: the strip's first */
     for (uint32_t i = 0; i + 2 < n; i++) {
         if (starts >> (i + 1) & 3) { if (open) d[-8] = EOL; open = 0; s0 = starts >> (i + 1) & 1 ? i + 1 : i + 2; continue; }
-        const uint32_t f = fr >> i & 7, sw = odd & (i - s0);
+        const uint32_t f = fr >> i & 7, swp = odd & (i - s0);
         if ((in >> i & 7) == 7) {
-            if (!open) { if (sw) d = put(d, &V[i]); d = put(put(d, &V[i]), &V[i + 1]); open = 1; }
+            if (!open) { if (swp) d = put(d, &V[i]); d = put(put(d, &V[i]), &V[i + 1]); open = 1; }
             d = put(d, &V[i + 2]);
             continue;
         }
         if (open) d[-8] = EOL;
         open = 0;
         if (!f) continue;
-        d = cut(d, &V[i], f, sw & 1);
+        d = cut(d, &V[i], f, swp & 1);
     }
     if (open) d[-8] = EOL;
     return (uint32_t)(d - d0) >> 3;
@@ -375,14 +415,19 @@ NI float zf(const float q) {
     return (float)(((int32_t)(A + (Z[3] - A * W[3]) * q) & 0xFFFFFF) >> 1) * 2.0f;
 }
 static int again;                       /* a run ended because its batch takes no more (after at least one packet): asked again for the others */
-AI uint32_t strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nnmesh_pk_t *t, const uint32_t nt, const float *grid, const uint32_t **const pp, const uint32_t top[2]) {
+AI uint32_t strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, const dc_nnmesh_pk_t *t, const uint32_t nt, const uint32_t **const pp, const uint32_t top[2]) {
+    const float *const grid = h->grid;
+    const uint32_t lit = fam & DC_STRIP_LIT, nc = (fam & 7) == DC_STRIP_NC, key = lit ? fam | (uint32_t)h->fmt << 8 : fam, sw = lit ? 6 : 5;
+    /* the programs' entries for the first batch and the later ones */
+    const uint32_t first = nc ? 47 : lit ? 34 : 24, cont = !lit ? nc ? 93 : 96 : fam & DC_STRIP_ENV ? 120 : (nc ? 96 : 110) + (fam & DC_STRIP_ITOF ? 2 : 0);
     /* the packet's GIF tags (dc_vu1.c nm_ht); the opening one's NLOOP asks for ROOM entries */
     enum { ROOM = NEAR_MAX + 3 * DC_NM1_VMAX };
     static const uint32_t rt[4] = { 0x8000u | DC_NM1_VMAX, 0x300E4000u, 0x412u, 0 }, ro[4] = { 0x8000u | ROOM / 2, 0x300E4000u, 0x412u, 0 };
     const uint32_t pc = v->tpc & 0x7FF;
     int st = 0;                                                   /* != 0: no strip batch open yet */
-    if (__builtin_expect(((fam == DC_STRIP_NC ? (pc != 47) & (pc != 93) : (pc != 24) & (pc != 96)) != 0) | (dc_vu1_ta_on == 0), 0)) { ST(dc_strip_stats.r_state++); return 0; }
-    if (((S.gen ^ dc_vu1_kgen) | (S.fam ^ fam)) != 0 && !rows(v, fam, pc)) { ST(dc_strip_stats.r_rows++); return 0; }
+    if (__builtin_expect(((pc != first) & (pc != cont)) | (uint32_t)(dc_vu1_ta_on == 0), 0)) { ST(dc_strip_stats.r_state++); return 0; }
+    if (STALE(v, key) && !rows(v, key, pc)) { ST(dc_strip_stats.r_rows++); return 0; }
+    const uint32_t la = lit ? SL.a : 0;                           /* (an entry's z is 0 there) */
     const uint32_t cull = S.cull != PVR_CULLING_SMALL;            /* its own TA batch, under a header with the culling */
     if (cull & (uint32_t)(dc_vu1_ta_sopen != 0)) dc_vu1_ta_close();
     if (dc_vu1_ta_sopen && dc_vu1n_run_room(rt) < ROOM) dc_vu1_ta_close();   /* no room, the chunk just full, another tag's batch: a new one
@@ -408,7 +453,7 @@ AI uint32_t strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nnmesh_pk_t *t, 
     uint32_t nd = 0, ne = 0, nv = 0, am = 256, xm = 0;            /* am: the smallest alpha accepted; xm: XMTRX is ours */
     const uint32_t *lc = NULL;                                    /* the last drawn vertex's colour */
     for (; t < te; t++) {
-        const uint32_t ns = t->ns, n = ns >> 26, *const pos = p;
+        const uint32_t ns = t->ns, n = ns >> 26, z = t->z | la, *const pos = p;
         uint32_t near = 0, behind = 0;                            /* near: to be cut (near plane, clipper's window) */
         float w0 = 0.0f, w1 = 0.0f;                               /* (a: the sphere's nearest and farthest w) */
         const uint32_t o = tests(t), a = o & 6;
@@ -419,13 +464,13 @@ AI uint32_t strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nnmesh_pk_t *t, 
                 if (!(w1 < S.hi)) { ST(dc_strip_stats.r_far++); break; }
                 behind = !(w0 > S.lo);
                 if (behind) {
-                    if (fam == DC_STRIP_NC) { ST(dc_strip_stats.r_near++); break; }
-                    if (w1 < S.lo) { p += 5 * n; ST(dc_strip_stats.behind++); continue; }
+                    if (nc) { ST(dc_strip_stats.r_near++); break; }
+                    if (w1 < S.lo) { p += sw * n; ST(dc_strip_stats.behind++); continue; }
                 }
-                if (o >> 3) { p += 5 * n; ST(dc_strip_stats.out++); continue; }
+                if (o >> 3) { p += sw * n; ST(dc_strip_stats.out++); continue; }
                 near = behind | (uint32_t)(w0 < S.gk * (float)t->r && !inwin(t, grid));
-            } else if (o >> 3) { p += 5 * n; ST(dc_strip_stats.out++); continue; }
-            if (!(o & 1) && !near && small(t, grid)) { p += 5 * n; ST(dc_strip_stats.small++); continue; }
+            } else if (o >> 3) { p += sw * n; ST(dc_strip_stats.out++); continue; }
+            if (!(o & 1) && !near && small(t, grid)) { p += sw * n; ST(dc_strip_stats.small++); continue; }
         }
         if (__builtin_expect(st | (int)(S.tgen ^ dc_vu1n_fb_gen), 0)) {
             if (st) {
@@ -434,8 +479,8 @@ AI uint32_t strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nnmesh_pk_t *t, 
             }
             if (S.tgen != dc_vu1n_fb_gen) consts(k);
         }
-        if (__builtin_expect(a | (uint32_t)(t->z < am), 0)) {     /* a new alpha minimum, a depth outside the known range: gs_pvr's answer */
-            k->npos = 0; k->ndraw = n - 2; k->amin = t->z;
+        if (__builtin_expect(a | (uint32_t)(z < am), 0)) {     /* a new alpha minimum, a depth outside the known range: gs_pvr's answer */
+            k->npos = 0; k->ndraw = n - 2; k->amin = z;
             if (a) {                                              /* the sphere's two ends: on the same line as the vertices' samples */
                 const float lo = 1.0f / w1, hi = 1.0f / (behind ? S.lo : w0);
                 if ((lo < S.qlo) | (hi > S.qhi)) { k->npos = n; k->qlo = lo; k->qhi = hi; k->zlo = zf(lo); k->zhi = zf(hi); }
@@ -443,14 +488,14 @@ AI uint32_t strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nnmesh_pk_t *t, 
             const uint32_t np = k->npos;
             if (last) { k->pre = 3; k->last = last; }
             if (!gs_pvr_vu_fuse_done(k, n)) { if (st) gs_pvr_vu_cancel(); ST(dc_strip_stats.r_done++); break; }
-            if (t->z < am) am = t->z;
+            if (z < am) am = z;
             if (np) { S.qlo = k->qlo; S.qhi = k->qhi; range(); }
         }
         if (last) last[0] = EOL;                                  /* (the strip the old path left open) */
         last = NULL;
-        p += 5 * n;
+        p += sw * n;
         nd++; nv += n;
-        if (!xm) { xm = 1; dc_strip_xm(S.M); }
+        if (!xm | (lit != 0)) { xm = 1; dc_strip_xm(S.M); }
         if (__builtin_expect(near, 0)) {
             const uint32_t *w = aside;
             uint32_t left = 8 * near_batch(aside, pos, n, ns & 0x3FFFFFFu);
@@ -466,22 +511,22 @@ AI uint32_t strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nnmesh_pk_t *t, 
             }
         } else {
             uint32_t ss = (ns & 0x3FFFFFFu) | 1u << n;
-            ne += n; lc = p - 1;
+            ne += n; lc = lit ? NULL : p - 1;
             if (__builtin_expect(d + 8 * n > dend, 0)) {          /* across the chunk's end: m entries, the rest in the next one */
                 const uint32_t m = (uint32_t)(dend - d) >> 3;
                 if (m) {
                     S.fn(&S.k, pos, d, (ss & ((1u << m) - 1u)) | 1u << m);
-                    if (S.at) ptab(d, m);
+                    if (lit) { light(pos, d, m); dc_strip_xm(S.M); } else if (S.at) ptab(d, m);
                     d += 8 * m;
                     if (!(ss >> m & 1)) d[-8] = 0xE0000000u;      /* (the strip goes on) */
                 }
                 k->d = d; d = gs_pvr_vu_grow(k); dend = k->dend;
-                S.fn(&S.k, pos + 5 * m, d, ss >> m);
-                if (S.at) ptab(d, n - m);
+                S.fn(&S.k, pos + sw * m, d, ss >> m);
+                if (lit) light(pos + sw * m, d, n - m); else if (S.at) ptab(d, n - m);
                 d += 8 * (n - m); near = 1;
             } else {
                 S.fn(&S.k, pos, d, ss);
-                if (__builtin_expect(S.at != NULL, 0)) ptab(d, n);
+                if (lit) light(pos, d, n); else if (__builtin_expect(S.at != NULL, 0)) ptab(d, n);
                 d += 8 * n;
             }
             *k->less += less(ss, n, k->vs);
@@ -499,7 +544,7 @@ AI uint32_t strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nnmesh_pk_t *t, 
         uint32_t *const f = dc_vu1n_fb_last;                      /* the GS vertex registers at the batch's end */
         k->last = d - 8; k->pre = 3; k->nput += ne; k->ntri += nv - 2 * nd;
         const uint32_t cl = lc ? *lc : e[6];
-        f[0] = e[4]; f[1] = e[5]; f[2] = e[3]; f[3] = 0; f[4] = cl >> 17 & 127; f[5] = cl >> 9 & 127; f[6] = cl >> 1 & 127; f[7] = cl >> 25;
+        f[0] = e[4]; f[1] = e[5]; f[2] = e[3]; f[3] = 0; f[4] = cl >> 17 & 127; f[5] = cl >> 9 & 127; f[6] = cl >> 1 & 127; f[7] = lit ? la : cl >> 25;
         f[8] = f[9] = f[10] = f[11] = 0;
         dc_vu1n_fb_g = f; dc_vu1n_fb_n = 1;
 #ifndef DC_NOSTATS
@@ -510,21 +555,22 @@ AI uint32_t strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nnmesh_pk_t *t, 
     if (!c) return 0;
     *pp = p;
     v->tops = top[(c - 1) & 1];
-    v->tpc = fam == DC_STRIP_NC ? 93 : 96;
-    if (fam == DC_STRIP_CLIP) {
+    v->tpc = cont;
+    if (!nc) {
         const float *const g = v->mem[506].f;
         v->vf[16][0] = g[0]; v->vf[16][1] = g[1]; v->vf[16][2] = g[2]; v->vf[16][3] = g[3];
         v->vi[6] = 506; v->vi[7] = v->tops & 0xFFFF; v->i = 255.0f;
     }
-    ST(dc_strip_stats.runs++; dc_strip_stats.batches += c; dc_strip_stats.verts += nv; dc_strip_stats.entries += ne);
+    ST(dc_strip_stats.runs++; dc_strip_stats.batches += c; dc_strip_stats.verts += nv; dc_strip_stats.entries += ne;
+       if (lit) { dc_strip_stats.lruns++; dc_strip_stats.lbatches += c; dc_strip_stats.lverts += nv; });
     return c;
 }
-uint32_t dc_strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nnmesh_pk_t *t, const uint32_t nt, const float *grid, const uint32_t **const pp, const uint32_t top[2]) {
+uint32_t dc_strip_run(dc_vu1_t *v, const uint32_t fam, const dc_nm1_t *const h, const dc_nnmesh_pk_t *t, const uint32_t nt, const uint32_t **const pp, const uint32_t top[2]) {
     uint32_t c = 0;
     do {
         const uint32_t tb[2] = { top[c & 1], top[~c & 1] };
         again = 0;
-        c += strip_run(v, fam, t + c, nt - c, grid, pp, tb);
+        c += strip_run(v, fam, h, t + c, nt - c, pp, tb);
         if (S.cull != PVR_CULLING_SMALL) { dc_vu1_ta_close(); gs_pvr_vu_cull(PVR_CULLING_SMALL); }
     } while (__builtin_expect((again != 0) & (uint32_t)(c < nt), 0));
     return c;
@@ -537,7 +583,6 @@ typedef struct {                        /* dc_skin_sh4.c: this order */
 } dc_skin_k_t;
 uint32_t dc_skin_p(const dc_skin_k_t *k, const dc_nm1_sk_t *rec, uint32_t *d, uint32_t n, uint32_t eol);
 void dc_skin_n(const dc_skin_k_t *k, const dc_nm1_sk_t *rec, float *l, uint32_t n);
-void dc_skin_c(const float *C, const float *l, uint32_t *d, uint32_t n, uint32_t or_);
 #define XF(x, y, z, w) __asm__("ftrv xmtrx,fv0" : "+f"(x), "+f"(y), "+f"(z), "+f"(w))
 /* bone matrices (VU columns, lane 3 free): out[b] = m bone[b]; unit = 1: its 3 x 3 part without its scale, the fourth column m's.  0 = a bone that scales unevenly */
 NI uint32_t bones(const float *const m, const float *b, float *o, uint32_t set, const int unit) {
@@ -562,14 +607,32 @@ NI uint32_t bones(const float *const m, const float *b, float *o, uint32_t set, 
     }
     return ok;
 }
+/* the second layer: E (n, 1) of the unit normals n for dc_skin_n, which gives 2 max(x, 0): lifted above 0, B takes it off again.  0 = its q is not 1 */
+static struct { float E[16], L[16], b[16 * 28], su, sv, ou, ov; } SE __attribute__((aligned(32)));
+NI int env_rows(const dc_vu1_t *v, const dc_vu1_ta_t *const k, const float *const rb, const uint32_t set) {
+    const dc_vq_t *const E = &v->mem[1012];
+    float up[2];
+    if (((E[0].u[2] | E[1].u[2] | E[2].u[2]) << 1) | (E[3].u[2] ^ 0x3F800000u)) return -1;
+    for (int i = 0; i < 2; i++) {
+        const float l = root((E[0].f[i] * E[0].f[i] + E[1].f[i] * E[1].f[i]) + E[2].f[i] * E[2].f[i]) * 1.01f - E[3].f[i];
+        up[i] = l > 0.0f ? l : 0.0f;
+    }
+    for (int j = 0; j < 4; j++) {
+        SE.L[4 * j] = E[j].f[0] + (j == 3 ? up[0] : 0.0f); SE.L[4 * j + 1] = E[j].f[1] + (j == 3 ? up[1] : 0.0f);
+        SE.L[4 * j + 2] = 0.0f; SE.L[4 * j + 3] = j == 3 ? 1.0f : 0.0f;
+        for (int i = 0; i < 4; i++) SE.E[4 * j + i] = SE.L[4 * j + i] * (j < 3 ? 1.0f / 32767.0f : 1.0f);
+    }
+    SE.su = 0.5f * k->ua; SE.ou = k->ub - up[0] * k->ua; SE.sv = 0.5f * k->va; SE.ov = k->vb - up[1] * k->va;
+    return (int)bones(SE.E, rb, SE.b, set, 1);
+}
 AI uint32_t skin_run(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const uint32_t nb, const uint32_t set, const dc_nm1_sk_t *r) {
     enum { ROOM = 3 * DC_NM1_VMAX };
     static const uint32_t rt[4] = { 0x8000u | DC_NM1_VMAX, 0x300E4000u, 0x412u, 0 }, ro[4] = { 0x8000u | ROOM / 2, 0x300E4000u, 0x412u, 0 };
     static float mb[28 * 16] __attribute__((aligned(32))), lb[28 * 16] __attribute__((aligned(32))), l[3 * DC_NM1_VMAX] __attribute__((aligned(32)));
-    const uint32_t pc = v->tpc & 0x7FF, cont = fam == DC_STRIP_SKIN2 ? 196 : 170;
-    int st = 0;
-    if (((pc != 33) & (pc != cont)) | (dc_vu1_ta_on == 0)) { ST(dc_strip_stats.r_state++); return 0; }
-    if (((S.gen ^ dc_vu1_kgen) | (S.fam ^ fam)) != 0 && !rows(v, fam, pc)) { ST(dc_strip_stats.r_rows++); return 0; }
+    const uint32_t pc = v->tpc & 0x7FF, two = fam & DC_STRIP_ENV, first = two ? 2 : 33, one = (fam & 7) == DC_STRIP_SKIN1, cont = two ? (one ? 271 : 297) : one ? 170 : 196;
+    int st = 0, eb = 0;
+    if (((pc != first) & (pc != cont)) | (dc_vu1_ta_on == 0)) { ST(dc_strip_stats.r_state++); return 0; }
+    if ((two || STALE(v, fam)) && !rows(v, fam, pc)) { ST(dc_strip_stats.r_rows++); return 0; }   /* (two layers: skin_env's constants) */
     const uint32_t cull = S.cull != PVR_CULLING_SMALL;
     if (cull & (uint32_t)(dc_vu1_ta_sopen != 0)) dc_vu1_ta_close();
     if (dc_vu1_ta_sopen && dc_vu1n_run_room(rt) < ROOM) dc_vu1_ta_close();   /* no room, the chunk just full, another tag's batch: a new one
@@ -593,6 +656,11 @@ AI uint32_t skin_run(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const 
         float L[16] __attribute__((aligned(8)));
         for (int i = 0; i < 16; i++) L[i] = i < 12 ? SL.L[i] * (1.0f / 32767.0f) : SL.L[i];
         if (!bones(L, K.rb, lb, set, 1)) K.lb = NULL;
+    }
+    dc_skin_k_t KE = K;
+    if (fam & DC_STRIP_LAYER2) {
+        if ((eb = env_rows(v, k, K.rb, set)) < 0) { ST(dc_strip_stats.r_env++); if (st) gs_pvr_vu_cancel(); return 0; }
+        KE.lb = eb ? SE.b : NULL; KE.L = SE.L;
     }
     const float lo = 1.0f / S.hi, hi = 1.0f / S.lo;
     const uint32_t co = k->rgbor | (uint32_t)k->alut[SL.a] << 24;
@@ -625,6 +693,12 @@ AI uint32_t skin_run(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const 
         }
         if (last) last[0] = EOL;
         last = NULL;
+        if (fam & DC_STRIP_LAYER2) {
+            dc_skin_n(&KE, r, l, n);
+            const float su = SE.su, sv = SE.sv, ou = SE.ou, ov = SE.ov, *e = l;
+            f32a *q = (f32a *)o + 4;
+            for (uint32_t j = n; j; j--, q += 8, e += 3) { q[0] = e[0] * su + ou; q[1] = e[1] * sv + ov; }
+        }
         dc_skin_n(&K, r, l, n);
         dc_skin_c(SL.C, l, o, n, co);
         r += n; ne += n;
@@ -655,7 +729,7 @@ AI uint32_t skin_run(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const 
     ST(dc_skin_stats.skruns++; dc_skin_stats.skbatches += i; dc_skin_stats.skverts += ne);
     return i;
 }
-uint32_t dc_skin_run(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const uint32_t nb, const uint32_t set, const dc_nm1_sk_t *rec, const uint32_t top[2]) {
+NI uint32_t skin_all(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const uint32_t nb, const uint32_t set, const dc_nm1_sk_t *rec) {
     uint32_t c = 0;
     do {
         const uint32_t n = (again = 0, skin_run(v, fam, ns + c, nb - c, set, rec));
@@ -663,6 +737,40 @@ uint32_t dc_skin_run(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const 
         for (uint32_t i = 0; i < n; i++) rec += ns[c + i] >> 26;
         c += n;
     } while (__builtin_expect((again != 0) & (uint32_t)(c < nb), 0));
+    return c;
+}
+/* 404d6534 / 4428160b (skinned, two / one bone, render state 3) send each batch twice: as 51e3322a / 3c86d23c do, then with uv = E (n, 1), E = mem[1012..1015], and other colour
+ * factors and caps (mem[500], [501], [503] for [496], [497], [499]), each packet after its PRMODE (mem[504..505]; the second one's value is the
+ * upper half of the first's).  Here all batches of the first layer, then all of the second: the first layer's vertex alpha is 1 (else not taken), so this
+ * differs only behind translucent texels of a nearer batch, which show the first layer of the batch behind them without its second.  A batch only the first layer took is drawn again by the program, over the same pixels.  It reads every constant from memory for each batch */
+NI void layer(dc_vu1_t *v, const int two) {
+    dc_vq_t *const m = v->mem;
+    const float *const a = m[two ? 500 : 496].f, *const b = m[two ? 501 : 497].f;
+    memcpy(v->vf[1], &m[508], 64); memcpy(v->vf[16], &m[506], 32); memcpy(v->vf[18], &m[two ? 503 : 499], 16);
+    for (int j = 0; j < 4; j++) for (int i = 0; i < 4; i++) v->vf[9 + j][i] = m[1020 + j].f[i] * (j < 3 ? a : b)[i];
+    if (two) { m[222] = m[504]; m[223] = m[505]; m[223].u[0] = m[505].u[1]; }
+    else m[221].u[0] = 0;
+    dc_vu1n_xgkick(v, two ? 222 : 504);
+}
+NI uint32_t skin_env(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const uint32_t nb, const uint32_t set, const dc_nm1_sk_t *rec) {
+    static uint32_t no = ~0u;                                     /* the second layer refused under these constants: not asked again for every batch */
+    const dc_vq_t *const m = v->mem;
+    const uint32_t pc = v->tpc;
+    if ((dc_vu1_ta_on == 0) | (no == dc_vu1_kgen) | ((m[504].u[0] & 0x7FFF) != 1) | (m[504].u[2] != 0xE) | (m[505].u[2] != 0x1B)
+        | (m[505].u[0] >> 6 & (uint32_t)!((m[1023].f[3] * m[497].f[3] >= 128.0f) & (m[499].f[2] >= 128.0f)))) {   /* one A+D, PRMODE; ABE with an alpha under 1 */
+        ST(dc_strip_stats.r_state++); return 0;
+    }
+    layer(v, 0);
+    uint32_t c = skin_all(v, fam, ns, nb, set, rec);
+    if (!c) return 0;
+    v->tpc = pc;
+    layer(v, 1);
+    c = skin_all(v, fam | DC_STRIP_LAYER2, ns, c, set, rec);
+    if (!c) { no = dc_vu1_kgen; v->tpc = pc; }
+    return c;
+}
+uint32_t dc_skin_run(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const uint32_t nb, const uint32_t set, const dc_nm1_sk_t *rec, const uint32_t top[2]) {
+    const uint32_t c = fam & DC_STRIP_ENV ? skin_env(v, fam, ns, nb, set, rec) : skin_all(v, fam, ns, nb, set, rec);
     if (c) {
         const float *const g = v->mem[506].f;
         v->tops = top[(c - 1) & 1];
@@ -675,9 +783,10 @@ uint32_t dc_skin_run(dc_vu1_t *v, const uint32_t fam, const uint32_t *ns, const 
 void dc_strip_report(void) {
     const dc_strip_stats_t *const s = &dc_strip_stats;
     printf("strips: runs %lu, batches %lu, vertices %lu, entries %lu; not drawn: outside %lu, small %lu, behind %lu; near plane %lu; room made %lu; ended by: no room %lu, state %lu, "
-           "rows %lu (back faces %lu), depth fit / alpha %lu, near %lu, far %lu\n", (unsigned long)s->runs, (unsigned long)s->batches,
+           "rows %lu (back faces %lu, environment %lu), depth fit / alpha %lu, near %lu, far %lu\n", (unsigned long)s->runs, (unsigned long)s->batches,
            (unsigned long)s->verts, (unsigned long)s->entries, (unsigned long)s->out, (unsigned long)s->small, (unsigned long)s->behind,
-           (unsigned long)s->near, (unsigned long)s->room, (unsigned long)s->r_room, (unsigned long)s->r_state, (unsigned long)s->r_rows, (unsigned long)s->r_cull, (unsigned long)s->r_done,
+           (unsigned long)s->near, (unsigned long)s->room, (unsigned long)s->r_room, (unsigned long)s->r_state, (unsigned long)s->r_rows, (unsigned long)s->r_cull, (unsigned long)s->r_env, (unsigned long)s->r_done,
            (unsigned long)s->r_near, (unsigned long)s->r_far);
+    printf("lit strips: runs %lu, batches %lu, vertices %lu\n", (unsigned long)s->lruns, (unsigned long)s->lbatches, (unsigned long)s->lverts);
     printf("skinned: runs %lu, batches %lu, vertices %lu\n", (unsigned long)dc_skin_stats.skruns, (unsigned long)dc_skin_stats.skbatches, (unsigned long)dc_skin_stats.skverts);
 }

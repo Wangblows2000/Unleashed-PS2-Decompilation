@@ -3,11 +3,12 @@
  * matrix (dc_strip_xm: x y Z w).  eol = strip starts | 1 << vertices: bit i + 1 set = entry i ends a strip.
  * Entry: command, x / w, y / w, 1 / w, u, v, (colour & cm) | co, fog alpha.  Fog: FTRC((fa + fb / w)) saturates at both ends,
  * fa / fb scaled to the top byte less 128, so the clamp to 0..255 costs an XOR.  dc_strip_n: fogmask 0, the word 0.
+ * dc_lit_f / _n: the same for DC_NM1_LIT records, the colour word left to dc_skin_c.
  * Ordered by hand for the SH-4's pairs: the fog of a vertex ends and the uv of the next one starts under the transform, and no FPU
  * operation waits behind the divide (28 cycles a vertex, tests/vu1/stripbench.sh).  r4 records r14 entry r7 its floats r12 eol r13 prefetch */
 #if defined(__sh__)
 __asm__(
-    ".macro STRIP name, fog\n"
+    ".macro STRIP name, fog, lit=0\n"
     "	.align 5\n"
     "	.global \\name\n"
     "\\name:\n"
@@ -51,7 +52,7 @@ __asm__(
     "	fmul	fr14,fr5\n"
     "	shll2	r0\n"
     "	ftrv	xmtrx,fv0\n"
-    "	mov.l	@r4+,r3\n"
+    ".if \\lit\n	add	#8,r4\n.else\n	mov.l	@r4+,r3\n.endif\n"
     "	fadd	fr13,fr4\n"
     "	mov.w	@r4+,r1\n"
     "	fadd	fr15,fr5\n"
@@ -67,7 +68,7 @@ __asm__(
     "	fldi1	fr3\n"
     ".if \\fog\n	ftrc	fr9,fpul\n.endif\n"
     "	ftrv	xmtrx,fv0\n"
-    "	mov.l	@r4+,r3\n"
+    ".if \\lit\n	add	#8,r4\n.else\n	mov.l	@r4+,r3\n.endif\n"
     "	shlr	r12\n"
     "	fldi1	fr9\n"
     "	mov	r12,r0\n"
@@ -88,14 +89,14 @@ __asm__(
     "	shll8	r0\n"
     "	pref	@r13\n"
     "	shll16	r0\n"
-    "	and	r8,r3\n"
+    ".ifeq \\lit\n	and	r8,r3\n.endif\n"
     "	movca.l	r0,@r14\n"
-    "	or	r9,r3\n"
+    ".ifeq \\lit\n	or	r9,r3\n.endif\n"
     "	mov	r14,r7\n"
-    "	mov.l	r3,@(24,r14)\n"
+    ".ifeq \\lit\n	mov.l	r3,@(24,r14)\n.endif\n"
     "	add	#24,r7\n"
     "	fmov.s	fr5,@-r7\n"
-    "	add	#20,r13\n"
+    ".if \\lit\n	add	#24,r13\n.else\n	add	#20,r13\n.endif\n"
     "	fmov.s	fr4,@-r7\n"
     "	float	fpul,fr4\n"
     "	lds	r1,fpul\n"
@@ -143,6 +144,8 @@ __asm__(
     "	.text\n"
     "	STRIP _dc_strip_f, 1\n"
     "	STRIP _dc_strip_n, 0\n"
+    "	STRIP _dc_lit_f, 1, 1\n"
+    "	STRIP _dc_lit_n, 0, 1\n"
     "	.align 2\n"
     "	.global _dc_strip_xm\n"
     "_dc_strip_xm:\n"                                         /* XMTRX = m[16] (columns; 8-byte aligned) */

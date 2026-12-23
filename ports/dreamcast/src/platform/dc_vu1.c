@@ -595,11 +595,11 @@ static void unpack(struct vifst *vs, dc_vq_t *mem, uint32_t amask, uint32_t code
     uint32_t nelem = vn + 1, bits = (32u >> vl) * nelem;
     if (vl == 3) { nelem = 4; bits = 16; }
     if (flg) addr = (addr + vs->tops_cur) & amask;
-    if (mem == dc_vu1.mem) {                      /* native-kernel constant cache: qwords 218-219, 730-731, 1016-1019 */
+    if (mem == dc_vu1.mem) {                      /* native-kernel constant cache: qwords 218-220, 730-731, 1008-1023 */
         /* last qword written: addr + (n1 / wl) * cl + n1 % wl (CL > WL) <= addr + n1 * cl; else addr + n1 (no division;
-         * a wrap past 1023 counts as reaching 1016-1019) */
+         * a wrap past 1023 counts as reaching 1008) */
         const uint32_t n1 = (num ? num : 256) - 1, last = addr + (cl > wl ? n1 * cl : n1);
-        if (last >= 218 && (addr <= 219 || (addr <= 731 && last >= 730) || last >= 1016)) dc_vu1_kgen++;
+        if (last >= 218 && (addr <= 220 || (addr <= 731 && last >= 730) || last >= 1008)) dc_vu1_kgen++;
     }
     if (!num) num = 256;
     DC_STAT(dc_vu1_stats.unpack++);
@@ -766,7 +766,7 @@ static inline __attribute__((always_inline)) void unpack_fast(const uint32_t imm
                                                              const uint32_t vn, const uint32_t addr, const uint32_t st, const uint32_t last) {
     PROF_T0();
     SP_T(t12);
-    if (last >= 218 && (addr <= 219 || (addr <= 731 && last >= 730) || last >= 1016)) dc_vu1_kgen++;
+    if (last >= 218 && (addr <= 220 || (addr <= 731 && last >= 730) || last >= 1008)) dc_vu1_kgen++;
     DC_STAT(dc_vu1_stats.unpack++);
     uint32_t *q = dc_vu1.mem[addr].u;
     const uint32_t *w = data, sw = 4 * st;
@@ -940,12 +940,18 @@ extern __typeof__(dc_skin_run) dc_skin_run __attribute__((weak));
 static __attribute__((noinline)) dc_sd_fn sd_find(unsigned s) {
     sd_idx[s] = 1;
     if (&dc_sd_nprogs)
-        for (unsigned k = 0; k < dc_sd_nprogs && k < 16; k++) if (dc_sd_progs[k].key == dc_vu1_progs[s].key) {
+        for (unsigned k = 0; k < dc_sd_nprogs; k++) if (dc_sd_progs[k].key == dc_vu1_progs[s].key) {
             sd_fn[s] = dc_sd_progs[k].fn;
             sd_tb[s] = dc_sd_progs[k].key == 0x6acba9e3u || dc_sd_progs[k].key == 0xc515657bu;   /* dc_sd.c sd_nc */
             sd_ms[s] = sd_tb[s] || dc_sd_progs[k].key == 0xc7a466dau || dc_sd_progs[k].key == 0xd8dd38e2u;   /* sd_nc, sd_fast */
             sd_rn[s] = !dc_strip_run ? 0 : dc_sd_progs[k].key == 0x6acba9e3u ? DC_STRIP_NC : dc_sd_progs[k].key == 0xc7a466dau ? DC_STRIP_CLIP
-                       : dc_sd_progs[k].key == 0x51e3322au ? DC_STRIP_SKIN2 : dc_sd_progs[k].key == 0x3c86d23cu ? DC_STRIP_SKIN1 : 0;
+                       : dc_sd_progs[k].key == 0x51e3322au ? DC_STRIP_SKIN2 : dc_sd_progs[k].key == 0x3c86d23cu ? DC_STRIP_SKIN1
+                       : dc_sd_progs[k].key == 0x404d6534u || dc_sd_progs[k].key == 0x641dc91du ? DC_STRIP_SKIN2 | DC_STRIP_ENV
+                       : dc_sd_progs[k].key == 0x4428160bu || dc_sd_progs[k].key == 0x44c00b88u ? DC_STRIP_SKIN1 | DC_STRIP_ENV
+                       : dc_sd_progs[k].key == 0xdb955cfau ? DC_STRIP_LIT | DC_STRIP_NC : dc_sd_progs[k].key == 0xfa46111fu ? DC_STRIP_LIT | DC_STRIP_NC | DC_STRIP_ITOF
+                       : dc_sd_progs[k].key == 0x41493c4eu ? DC_STRIP_LIT | DC_STRIP_CLIP : dc_sd_progs[k].key == 0x5914e443u ? DC_STRIP_LIT | DC_STRIP_CLIP | DC_STRIP_ITOF
+                       : dc_sd_progs[k].key == 0x7b747471u ? DC_STRIP_LIT | DC_STRIP_ENV | DC_STRIP_CLIP
+                       : dc_sd_progs[k].key == 0x61ab6261u ? DC_STRIP_LIT | DC_STRIP_ENV | DC_STRIP_CLIP | DC_STRIP_ITOF : 0;
             break;
         }
     return sd_fn[s];
@@ -960,7 +966,7 @@ typedef char sd_m_check[sizeof(void *) != 4 || (offsetof(sd_m_t, b.col) == 12 &&
                          && offsetof(sd_m_t, nz) == 44 && offsetof(sd_m_t, pw) == 48) ? 1 : -1];   /* sd_sh4.s dc_sd_match_p */
 /* [TOP, hi] (qwords) holds a constant the kernels cache (per code: the batch declined) */
 static inline uint32_t sd_kc(const uint32_t top, const uint32_t hi) {   /* no branch (flycast: a block per branch) */
-    return (uint32_t)(hi >= 218) & ((uint32_t)(top <= 219) | ((uint32_t)(top <= 731) & (uint32_t)(hi >= 730)) | (uint32_t)(hi >= 1016));
+    return (uint32_t)(hi >= 218) & ((uint32_t)(top <= 219) | ((uint32_t)(top <= 731) & (uint32_t)(hi >= 730)) | (uint32_t)(hi >= 1008));
 }
 /* shape S (dc_sd.h) at p (the STCYCL 4/4): NOP*, V4-32 (num 2 + 3n) -> TOP with its payload qword-aligned (the header's
  * first halfword n), NOP*, MSCNT inside [p, e) -> the words through the MSCNT, m's b (but pc), nz (bit 31 set), pw;
@@ -1035,7 +1041,7 @@ __attribute__((weak)) uint32_t dc_sd_match_p(const uint32_t *p, const uint32_t *
  * buffers batch by batch); 64 bytes in all.  An entry holds the batch's six code words as matched (the three UNPACKs'
  * NUM fields cleared), topm, the layout's fmt and nmax: the n up to which the input stays clear of the cached
  * constants and of the memory end for this TOP (sd_kc fails from one hi up: hi >= 218 for TOP <= 219, 730 for TOP <=
- * 731, else 1016).  Hit: every word the matcher looks at equals the entry's but NUM, the same NUM n in the three
+ * 731, else 1008).  Hit: every word the matcher looks at equals the entry's but NUM, the same NUM n in the three
  * UNPACKs, 1 <= n <= nmax, the MSCNT right after the uv payload inside the packet: the matcher's result is a function
  * of exactly these, so it is the entry's with n.  Anything else (other formats, NOPs, masks, a short packet) is a miss:
  * the matcher runs (and refills the entry when the batch has the layout). */
@@ -1070,7 +1076,7 @@ static __attribute__((noinline)) void sd_memo_fill(const uint32_t *const p, cons
     const uint32_t top = topm & 0x3FF, f = m->b.fmt;
     if (m->nz | (f & (DC_SD_SHAPE_S | DC_SD_SHAPE_L)) | !(f & DC_SD_UV16)) return;
     sd_pm_t *const k = &sd_pm[vif.dbf & 1];
-    const int32_t lim = top <= 219 ? 218 : top <= 731 ? 730 : 1016, room = lim - (int32_t)top - 2;   /* top + 1 + 3n < lim */
+    const int32_t lim = top <= 219 ? 218 : top <= 731 ? 730 : 1008, room = lim - (int32_t)top - 2;   /* top + 1 + 3n < lim */
     const uint32_t nm = 0xFF00FFFFu;                                  /* the UNPACK code without NUM */
     k->k1 = p[1]; k->k10 = p[10]; k->k2 = p[11] & nm; k->kq = m->b.col[-1] & nm; k->kuv = m->b.uv[-1] & nm;
     k->topm = topm; k->fmt = f; k->nmax = room >= 3 ? (uint32_t)room / 3 : 0;
@@ -1112,7 +1118,7 @@ static inline __attribute__((always_inline)) uint32_t sd_memo_s(const uint32_t *
 static __attribute__((noinline)) void sd_memo_s_fill(const uint32_t *const p, const sd_m_t *const m, const uint32_t topm, const uint32_t k) {
     sd_sm_t *const s = &sd_sm[vif.dbf & 1];
     const uint32_t top = topm & 0x3FF, a = (uint32_t)(m->b.hdr - p) - 2, z = (m->nz & 0x7FFFFFFFu) - a;
-    const int32_t lim = top <= 219 ? 218 : top <= 731 ? 730 : 1016, room = lim - (int32_t)top;    /* top + num - 1 < lim */
+    const int32_t lim = top <= 219 ? 218 : top <= 731 ? 730 : 1008, room = lim - (int32_t)top;    /* top + num - 1 < lim */
     s->ok = 0;
     if (a > 255 || z > 255 || p + 2 + a + m->pw + z + 1 != p + k) return;
     s->cu = m->b.hdr[-1] & 0xFF00FFFFu; s->topm = topm; s->nummax = room >= 5 ? (uint32_t)room : 0;
@@ -1311,8 +1317,14 @@ static inline __attribute__((always_inline)) uint32_t nm_prog(sd_m_t *const m) {
     if (s < DC_VU1_MAXPROG && ((f = sd_fn[s]) || (!sd_idx[s] && (f = sd_find(s)))) && dc_vu1_prog_calls[s]) { m->fn = f; m->s = s; }
     return s;
 }
-/* the batch m->b (n vertices, its strip starts) one strip at a time, a strip its handler declines as VIF codes */
-static __attribute__((noinline)) void nm_split(sd_m_t *const m, const uint32_t starts, const nm_ctx_t *const x) {
+/* n DC_NM1_LIT records as b's streams, in nm_tmp */
+static void nm_lit(dc_sd_batch_t *const b, const uint32_t *const rec, const uint32_t n, const uint32_t lf) {
+    dc_nnmesh_raw_lit(nm_tmp, rec, n, lf);
+    b->pos = nm_tmp; b->col = nm_tmp + 3 * n; b->uv = b->col + nm_colw(n, lf);
+}
+/* the batch m->b (n vertices, its strip starts) one strip at a time, a strip its handler declines as VIF codes; lit: its DC_NM1_LIT records
+ * (format lf) or NULL, m->b's streams in nm_tmp written again for each strip */
+static __attribute__((noinline)) void nm_split(sd_m_t *const m, const uint32_t starts, const uint32_t *const lit, const uint32_t lf, const nm_ctx_t *const x) {
     const dc_sd_batch_t b = m->b;
     const dc_nnmesh_pk_t *const t = dc_sd_bound.t;
     const uint32_t uw = (b.fmt & DC_SD_UV16) ? 1 : 2;
@@ -1322,7 +1334,8 @@ static __attribute__((noinline)) void nm_split(sd_m_t *const m, const uint32_t s
         const uint32_t n = st ? 1u + (uint32_t)__builtin_ctz(st) : b.n - i;
         const uint32_t *const h = nm_ht[n];
         m->b.hdr = h; m->b.tag = h + 4; m->b.n = n; m->b.top = vif.tops_cur;
-        m->b.pos = b.pos + 3 * i; m->b.col = b.col + i; m->b.uv = b.uv + uw * i;          /* (shape L: one strip a batch, i 0) */
+        if (lit) nm_lit(&m->b, lit + 6 * i, n, lf);
+        else { m->b.pos = b.pos + 3 * i; m->b.col = b.col + i; m->b.uv = b.uv + uw * i; }
         const uint32_t hi = m->b.top + 1 + 3 * n;
         int r = 0;
         nm_prog(m);
@@ -1349,6 +1362,11 @@ static void nm_skin_codes(const dc_nm1_sk_t *r, const uint32_t n, const uint32_t
     *d++ = 0x17000000u;
     dc_vu1_vif1_run(c, (uint32_t)(d - c), x->vifcnt, x->ubytes, x->mbytes, x->cl, x->wl);
 }
+/* the skinned programs with a second layer are in two parts, a batch resumes in the second: s is that one or the first, which is loaded too */
+static int nm_two(const uint32_t s, const uint32_t one) {
+    const uint32_t f = seg_at[2];
+    return sd_rn[s] == (DC_STRIP_ENV | (one ? DC_STRIP_SKIN1 : DC_STRIP_SKIN2)) && f < DC_VU1_MAXPROG && dc_vu1_progs[f].key == (one ? 0x4428160bu : 0x404d6534u);
+}
 static __attribute__((noinline)) uint32_t nm_skin(const uint32_t *w, const uint32_t nwords, const nm_ctx_t *const x) {
     const dc_nm1_t *const h = (const dc_nm1_t *)w;
     const uint32_t *const ns = (const uint32_t *)(h + 1), nb = h->nb, one = h->fmt & DC_NM1_BONE1;
@@ -1358,7 +1376,7 @@ static __attribute__((noinline)) uint32_t nm_skin(const uint32_t *w, const uint3
     for (uint32_t i = 0; i < nb;) {
         sd_m_t m;
         const uint32_t s = nm_prog(&m), top = vif.tops_cur;
-        if (ask & (uint32_t)(m.fn != 0) && sd_rn[s] == (one ? DC_STRIP_SKIN1 : DC_STRIP_SKIN2) && dc_skin_run && dc_vu1_native_on && !vif.mode && !vif.mask) {
+        if (ask & (uint32_t)(m.fn != 0) && (sd_rn[s] == (one ? DC_STRIP_SKIN1 : DC_STRIP_SKIN2) || nm_two(s, one)) && dc_skin_run && dc_vu1_native_on && !vif.mode && !vif.mask) {
             const uint32_t tb[2] = { (vif.base + (vif.offset & -vif.dbf)) & 0x3FF, (vif.base + (vif.offset & -(vif.dbf ^ 1))) & 0x3FF };
             uint32_t c = 0;
             if ((dc_vu1_tail != 0) & !sd_tb[s]) tail_run();
@@ -1391,7 +1409,7 @@ uint32_t dc_nnmesh_run(const uint32_t *w, uint32_t nwords, unsigned *vifcnt, uns
     if (h->fmt & DC_NM1_SKIN) { const nm_ctx_t y = { vifcnt, ubytes, mbytes, cl, wl }; return nm_skin(w, nwords, &y); }
     const dc_nnmesh_pk_t *t = (const dc_nnmesh_pk_t *)(h + 1), *const te = t + h->nb;
     const uint32_t *p = (const uint32_t *)te;
-    const uint32_t rec = h->fmt & DC_NM1_TA, fmt = h->fmt ^ rec, on = (dc_vu1_native_on != 0) & (vif.mode == 0) & (vif.mask == 0), uw = (fmt & DC_SD_UV16) ? 1 : 2;
+    const uint32_t rec = h->fmt & (DC_NM1_TA | DC_NM1_LIT), lit = h->fmt & DC_NM1_LIT, fmt = h->fmt & DC_NM1_FMT, on = (dc_vu1_native_on != 0) & (vif.mode == 0) & (vif.mask == 0), uw = (fmt & DC_SD_UV16) ? 1 : 2;
     const nm_ctx_t x = { vifcnt, ubytes, mbytes, cl, wl };
     sd_m_t m;
     uint32_t *const raw = nm_tmp;              /* a batch's records as streams, for the handlers */
@@ -1399,7 +1417,8 @@ uint32_t dc_nnmesh_run(const uint32_t *w, uint32_t nwords, unsigned *vifcnt, uns
     DC_STAT(dc_nnmesh_stats.packets++; dc_nnmesh_stats.batches += h->nb);
     dc_sd_bound.grid = h->grid;
     m.fn = 0; m.s = 0; m.b.fmt = fmt;
-    const uint32_t rfmt = on & (uint32_t)(fmt == (DC_SD_UV16 | DC_SD_COL_USN));
+    const uint32_t rfmt = on & (uint32_t)((fmt == (DC_SD_UV16 | DC_SD_COL_USN)) | (lit != 0));
+    const uint32_t fam = !lit ? 0 : fmt & DC_SD_N16 ? DC_STRIP_LIT | DC_STRIP_ITOF : DC_STRIP_LIT;   /* the programs for these records (dc_strip.h) */
     uint32_t ask = 1;
     /* the taken batches' VU1 counters once per packet, dc_vu1_prog_calls before anything that may read it */
 #define NM_TCOUNT() do { dc_vu1_prog_calls[m.s] += nt - nc; nc = nt; } while (0)
@@ -1409,12 +1428,13 @@ uint32_t dc_nnmesh_run(const uint32_t *w, uint32_t nwords, unsigned *vifcnt, uns
         const uint32_t fp = sd_fpscr(), fpv = fp | 1u | (1u << 18);
         const uint32_t cond = (uint32_t)(hi <= 1023) & !sd_kc(top, hi) & on;
         if (__builtin_expect((uint32_t)(s != ls) & rfmt, 0)) { NM_TCOUNT(); m.s = 0; ls = nm_prog(&m); sm = sd_ms[m.s] ? 0 : ~0u; }   /* (as below) */
+        if (__builtin_expect((lit != 0) & (uint32_t)(dc_vu1_tail != 0) & !sd_tb[m.s], 0)) tail_run();
         const uint32_t pre = (uint32_t)((dc_vu1_tail == 0) | sd_tb[m.s]) & (uint32_t)(fp == fpv);   /* (m.s: s when s == ls, m.fn) */
-        if (ask & rfmt & (uint32_t)(rec != 0) & (uint32_t)(s == ls) & (uint32_t)(m.fn != 0) & (uint32_t)(sd_rn[m.s] != 0) & pre) {
+        if (ask & rfmt & (uint32_t)(rec != 0) & (uint32_t)(s == ls) & (uint32_t)(m.fn != 0) & (uint32_t)((sd_rn[m.s] != 0) & ((sd_rn[m.s] & (DC_STRIP_LIT | DC_STRIP_ITOF)) == fam)) & pre) {
             const uint32_t tb[2] = { (vif.base + (vif.offset & -vif.dbf)) & 0x3FF, (vif.base + (vif.offset & -(vif.dbf ^ 1))) & 0x3FF };
             uint32_t c = 0;
             ask = 0; dc_vu1_cur_prog = (uint16_t)s;
-            if (tb[0] == top && (c = dc_strip_run(&dc_vu1, sd_rn[m.s], t, (uint32_t)(te - t), h->grid, &p, tb))) {
+            if (tb[0] == top && (c = dc_strip_run(&dc_vu1, sd_rn[m.s], h, t, (uint32_t)(te - t), &p, tb))) {
                 dc_vu1.itop = vif.itops;
                 vif.dbf ^= c & 1; vif.tops_cur = tb[c & 1];
                 vif.cl = 4; vif.wl = 4; vif.fast = 1; vif.st = 1;     /* as sd_run_fp after a batch */
@@ -1424,8 +1444,10 @@ uint32_t dc_nnmesh_run(const uint32_t *w, uint32_t nwords, unsigned *vifcnt, uns
         }
         ask = 1;
         m.b.hdr = hd; m.b.tag = hd + 4; m.b.pos = p; m.b.col = p + 3 * n; m.b.uv = p + 3 * n + cw; m.b.n = n; m.b.top = top;
+        const uint32_t *const lr = lit ? p : NULL;
         p = m.b.uv + uw * n;
-        if (rec) { dc_nnmesh_raw(raw, m.b.pos, n); m.b.pos = raw; m.b.col = raw + 3 * n; m.b.uv = raw + 4 * n; }
+        if (lit) { p = lr + 6 * n; nm_lit(&m.b, lr, n, h->fmt); }
+        else if (rec) { dc_nnmesh_raw(raw, m.b.pos, n); m.b.pos = raw; m.b.col = raw + 3 * n; m.b.uv = raw + 4 * n; }
         dc_sd_bound.t = t; dc_sd_bound.starts = starts;
         if (__builtin_expect(!((uint32_t)(s == ls) & (uint32_t)(m.fn != 0) & cond & pre & (uint32_t)((starts & sm) == 0)), 0)) {
             if (s != ls) { NM_TCOUNT(); m.s = 0; ls = nm_prog(&m); sm = sd_ms[m.s] ? 0 : ~0u; }   /* TPC's program changed: its handler */
@@ -1437,13 +1459,14 @@ uint32_t dc_nnmesh_run(const uint32_t *w, uint32_t nwords, unsigned *vifcnt, uns
         if (!starts) { nm_codes(&m.b, &x); ls = ~0u; continue; }          /* declined: not asked again */
     split:
         NM_TCOUNT();
-        if (on) nm_split(&m, starts, &x);
+        if (on) nm_split(&m, starts, lr, h->fmt, &x);
         else {                                                            /* natives off, MODE set: every strip as codes */
             const dc_sd_batch_t b = m.b;
             for (uint32_t i = 0; i < b.n; i += m.b.n) {
                 const uint32_t c = starts >> i >> 1;
                 m.b.n = c ? 1u + (uint32_t)__builtin_ctz(c) : b.n - i;
                 m.b.hdr = nm_ht[m.b.n]; m.b.tag = m.b.hdr + 4; m.b.pos = b.pos + 3 * i; m.b.col = b.col + i; m.b.uv = b.uv + uw * i;
+                if (lit) nm_lit(&m.b, lr + 6 * i, m.b.n, h->fmt);
                 nm_codes(&m.b, &x);
             }
         }
@@ -1476,7 +1499,7 @@ static inline __attribute__((always_inline)) void put_const(const uint32_t addr,
         s += 4; d += 4;
     } while (s != e);
     const uint32_t last = addr + n - 1;
-    if (x && last >= 218 && (addr <= 219 || (addr <= 731 && last >= 730) || last >= 1016)) dc_vu1_kgen++;
+    if (x && last >= 218 && (addr <= 220 || (addr <= 731 && last >= 730) || last >= 1008)) dc_vu1_kgen++;
 }
 uint32_t dc_vu1_packet(const uint32_t *w, const uint32_t qwc, uint32_t *cl, uint32_t *wl) {
     const uint32_t a = w[0], b = w[1], c = w[2], d = w[3];

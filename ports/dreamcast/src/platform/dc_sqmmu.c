@@ -9,10 +9,16 @@
  * L2 code slots, the VRAM compressed store, textures) and feeds the TA garbage (render timeouts), at random times.
  * Every SQ user goes through sq_lock / sq_unlock (pvr_prim, pvr_txr_load, sq_cpy / sq_set, spu, snd_stream, dc_sq_copy),
  * so fixing this one function covers them all. Here: IRQs masked, the two data-array words written from P2, read back,
- * then 8 nops before returning to cached code (as dc_vmem.c tlb_flush_keep_wired_p2). */
+ * then 8 nops before returning to cached code (as dc_vmem.c tlb_flush_keep_wired_p2).
+ *
+ * The same place keeps the bus rules for the TA / texture port (0x10000000-0x13FFFFFF): no CPU burst there while a ch2 DMA
+ * runs, or the DMA loses data, and none before the port's FIFO is empty (dc_dma_sq). The texture packs could break the
+ * first: a record under 4 KiB by store queues right behind larger ones still on their way by DMA (gs_pvr.c rec_vram, not
+ * waited for), or a list opened after them. */
 #include <kos.h>
 #include <arch/irq.h>
 #include <stdint.h>
+#include "../dma/dc_dma.h"
 
 static void __attribute__((noinline)) sq_set_p2(uint32_t ppn1) {
     volatile uint32_t *d62 = (volatile uint32_t *)(0xF7000000u | (0x3Eu << 8));
@@ -24,6 +30,7 @@ static void __attribute__((noinline)) sq_set_p2(uint32_t ppn1) {
 }
 void __wrap_mmu_set_sq_addr(void *addr) {
     uint32_t ppn1 = (uint32_t)(uintptr_t)addr & 0x1FF00000u;
+    dc_dma_sq(ppn1);
     irq_mask_t o = irq_disable();
     ((void (*)(uint32_t))((uintptr_t)sq_set_p2 | 0xA0000000u))(ppn1);
     irq_restore(o);

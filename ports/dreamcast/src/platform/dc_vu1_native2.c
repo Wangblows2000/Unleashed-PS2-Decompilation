@@ -105,9 +105,9 @@ AI uint32_t ftoi4f(float x) {
 }
 AI void cpq(dc_vq_t *d, const dc_vq_t *s) { const uint32_t a = s->u[0], b = s->u[1], c = s->u[2], e = s->u[3]; d->u[0] = a; d->u[1] = b; d->u[2] = c; d->u[3] = e; }
 AI void vld(float *d, const dc_vq_t *s) { const float a = s->f[0], b = s->f[1], c = s->f[2], e = s->f[3]; d[0] = a; d[1] = b; d[2] = c; d[3] = e; }
-/* [lo, hi] (qwords) holds a constant the dc_vu1_native.c kernels cache (218-219, 730-731, 1016-1019) */
+/* [lo, hi] (qwords) holds a constant the dc_vu1_native.c kernels cache (218-219, 730-731, 1008-1019) */
 AI int kc_hit(const uint32_t lo, const uint32_t hi) {   /* bitwise: no branch */
-    return (hi >= 218) & ((lo <= 219) | ((lo <= 731) & (hi >= 730)) | (hi >= 1016));
+    return (hi >= 218) & ((lo <= 219) | ((lo <= 731) & (hi >= 730)) | (hi >= 1008));
 }
 /* guard band limit usable with a direct compare (dc_vu1_native.c gb_ok): g - s < 0 <=> g < s when g is +0 or
  * 2^-100 <= |g| <= 2^26 (no flushed difference; s is a computed value, never denormal) */
@@ -135,7 +135,7 @@ AI float l4t(const float **p, const float x, const float y, const float z, const
 }
 
 /* Constant block, rebuilt when dc_vu1_kgen (translated runs, which include every init; UNPACK into 218-219 /
- * 730-731 / 1016-1019; EE access) or the kernel changes.  Every value is a register the init set (the batches leave
+ * 730-731 / 1008-1019; EE access) or the kernel changes.  Every value is a register the init set (the batches leave
  * them unchanged), plus 61ab6261's viewport mem[730] / mem[731] (its per-vertex reload).
  *   K: 0-15 MVP lanes (VF1-4: lane i = coefficients i, 4 + i, 8 + i, 12 + i), 16-31 L lanes (VF5-8), 32-47 C lanes
  *   (VF9-12; k3: lanes 0-2 as ((C0 l0 + C1 l1) + C2 l2) + C3 at 32-43); 48-51 E (61ab6261: mem[1008-1011] lanes,
