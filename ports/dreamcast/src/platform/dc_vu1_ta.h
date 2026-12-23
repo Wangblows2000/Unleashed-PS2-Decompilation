@@ -79,6 +79,7 @@ typedef struct dc_vu1_ta {
     uint32_t pfx[2][8] __attribute__((aligned(32)));   /* pre == 2: the unsent prefix (entry words) */
     uint32_t nvtx;                   /* kernel: GS vertices of a fan batch's packets (offset 192; gs_pvr.c keeps its own sum) */
     uint32_t *less, vs;              /* gs_pvr_vu_begin / open -> kernel: the list's ta_less (pvr_ta.h), parameter bytes the TA stores per vertex */
+    uint32_t flat;                   /* gs_pvr_vu_begin / open -> kernel: untextured (mode 0; dc_strip.c: u v unused, depth 1 / w) */
 } dc_vu1_ta_t;
 
 /* gs_pvr.c */

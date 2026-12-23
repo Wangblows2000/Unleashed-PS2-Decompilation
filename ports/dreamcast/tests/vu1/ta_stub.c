@@ -55,6 +55,10 @@ static void fill(dc_vu1_ta_t *k) {
     k->kx = 1.0f / 16.0f; k->ky = (480.0f / 448.0f) / 16.0f; k->ofx = 16.0f * (2048.0f - 320.0f); k->ofy = 16.0f * (2048.0f - 224.0f);
     k->ua = 1.0f; k->ub = 0.0f; k->va = 1.0f; k->vb = 0.0f; k->fu0 = 0.0f; k->fv0 = 0.0f;
     k->zsub = 0.0f; k->zmul = 1.0f; k->zadd = 0.0f; k->fogmask = 0xFF000000u; k->rgbor = 0;
+#ifdef TA_STUB_ORTH                       /* a depth fit: packets with every 1 / w = 1 take their depth from Z (gs_pvr.c VU_ORTHO: refused here) */
+    k->zsub = 1000.0f; k->zmul = 0x1p-23f;
+#endif
+    k->flat = 0;
     { static uint32_t less; k->less = &less; k->vs = 28; }
 #ifdef STUB_PT
     k->alut = alut;
@@ -68,12 +72,17 @@ static int tag_ok(const uint32_t *tag) {
     return n >= 3 && ((tag[0] >> 15) & 1) && !((w1 >> 26) & 3) && (w1 >> 28) == 3 && (tag[2] & 0xFFF) == 0x412 && ((w1 >> 14) & 1)
            && (ty == 4 || ty == 5);
 }
+#ifdef TA_STUB_ORTH
+#define ORTH(k) ((k)->npos && (k)->qlo == 1.0f && (k)->qhi == 1.0f)
+#else
+#define ORTH(k) 0
+#endif
 uint32_t gs_pvr_vu_fgen;                  /* dc_vu1_ta.h: moved by everything here but fuse / fuse2 / fuse_done */
 uint32_t gs_pvr_vu_froom;                 /* dc_vu1_ta.h */
 int gs_pvr_vu_begin(const uint32_t *tag, dc_vu1_ta_t *k) {
     gs_pvr_vu_fgen++;
     if (!inited) init();
-    if (!tag_ok(tag) || used + 3 * (tag[0] & 0x7FFF) + 16 > POOL || (ta_stub_refuse && k->ndraw % 3 == 1)) {
+    if (!tag_ok(tag) || ORTH(k) || used + 3 * (tag[0] & 0x7FFF) + 16 > POOL || (ta_stub_refuse && k->ndraw % 3 == 1)) {
         ta_stub_calls[1]++; seq(0xB0); return 0;
     }
     ta_stub_eol();
@@ -95,7 +104,7 @@ int gs_pvr_vu_next(const uint32_t *tag, dc_vu1_ta_t *k) {
     gs_pvr_vu_fgen++;
     const uint32_t n = tag[0] & 0x7FFF;
     if (!n && open_) { seq(0xA0); return 1; }
-    if (!open_ || ta_stub_off || n < 3 || (tag[0] & ~0x7FFFu) != (bt[0] & ~0x7FFFu) || tag[1] != bt[1] || tag[2] != bt[2] || tag[3] != bt[3]
+    if (!open_ || ta_stub_off || n < 3 || ORTH(k) || (tag[0] & ~0x7FFFu) != (bt[0] & ~0x7FFFu) || tag[1] != bt[1] || tag[2] != bt[2] || tag[3] != bt[3]
         || used + 3 * n + 16 > POOL) { ta_stub_calls[3]++; seq(0xA1); return 0; }
     ta_stub_calls[2]++; seq(0xA2); seq(tag[0]); seq(k->npos); seq(k->ndraw); seq(k->amin);
     if (k->npos) { uint32_t u; memcpy(&u, &k->qlo, 4); seq(u); memcpy(&u, &k->qhi, 4); seq(u); memcpy(&u, &k->zlo, 4); seq(u); memcpy(&u, &k->zhi, 4); seq(u); }
@@ -125,6 +134,7 @@ uint32_t *gs_pvr_vu_fuse2(const uint32_t *tag, dc_vu1_ta_t *k, uint32_t need) {
     return k->d;
 }
 int gs_pvr_vu_fuse_done(dc_vu1_ta_t *k, uint32_t n) {
+    if (ORTH(k)) return 0;
     (void)n; ta_stub_fused++;
     ta_stub_calls[2]++; seq(0xA2); seq(ftag[0]); seq(k->npos); seq(k->ndraw); seq(k->amin);
     if (k->npos) { uint32_t u; memcpy(&u, &k->qlo, 4); seq(u); memcpy(&u, &k->qhi, 4); seq(u); memcpy(&u, &k->zlo, 4); seq(u); memcpy(&u, &k->zhi, 4); seq(u); }

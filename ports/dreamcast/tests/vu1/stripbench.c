@@ -31,11 +31,12 @@ void dc_gif_stream(const uint64_t *p, uint32_t qwc) {
         const uint32_t tag[4] = { 0x8000u | (n < 3 ? 3 : n), w[1], w[2], w[3] }; w += 4;
         memset(&k, 0, sizeof k);
         if (!(st = gs_pvr_vu_state(tag)) || !gs_pvr_vu_open(tag, &k, st)) { printf("STRIPCMP: GIF packet lost\n"); w += 12 * n; continue; }
-        const uint32_t *const w0 = w;
+        const uint32_t *const w0 = w; int o1 = 1;    /* (the stub's depth fit is not the corpora's: only a packet with every Q = 1 is orthographic) */
+        for (uint32_t i = 0; i < n; i++) o1 &= ((const float *)w)[12 * i + 2] == 1.0f;
         for (uint32_t i = 0; i < n; i++, w += 12) {
             const float q = ((const float *)w)[2]; union { float f; uint32_t u; } c; uint32_t *const r = rec[i < 2 ? i : 2];
             r[0] = 0xE0000000u;
-            c.f = ((float)(w[8] & 0xFFFF) - k.ofx) * k.kx; r[1] = c.u; c.f = ((float)(w[9] & 0xFFFF) - k.ofy) * k.ky; r[2] = c.u; c.f = q; r[3] = c.u;
+            c.f = ((float)(w[8] & 0xFFFF) - k.ofx) * k.kx; r[1] = c.u; c.f = ((float)(w[9] & 0xFFFF) - k.ofy) * k.ky; r[2] = c.u; c.f = q; if (o1) { const float z = ((float)(int32_t)((w[10] >> 4 & 0xFFFFFF) >> 1) * 2.0f - k.zsub) * k.zmul; if (!(z > 0.99f && z < 1.01f)) c.f = z; } r[3] = c.u;
             c.f = ((const float *)w)[0] / q; r[4] = c.u; c.f = ((const float *)w)[1] / q; r[5] = c.u;
             r[6] = (uint32_t)k.c8[w[7] & 255] << 24 | (uint32_t)k.c8[w[4] & 255] << 16 | (uint32_t)k.c8[w[5] & 255] << 8 | k.c8[w[6] & 255];
             r[7] = (255 - (w[11] >> 4 & 255)) << 24 & k.fogmask;

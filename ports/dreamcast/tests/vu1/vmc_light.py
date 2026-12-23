@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """A mesh corpus with lights that differ from mesh to mesh, and constants that change without an init: in.vmc -> out.vmc
  - every mesh: three directional lights, a colour matrix with ambient and alpha of its own (mesh_corpus.py gives all the same light);
-   environment programs (61ab6261, 7b747471): a matrix of its own;
+   environment programs (61ab6261, 7b747471, 3948d9ad, 45920168): a matrix of its own;
  - behind an environment mesh the same mesh again after nothing but an UNPACK V4-32 x4 to 0x3F0 with another matrix (no MSCAL 0);
  - behind every mesh the same one again after nothing but an UNPACK to 0x1FA with another cull sign (the later batches' VF16).
 What a run derives from these qwords (dc_strip.c rows) must follow them.  tests/vu1/stripbench.sh with SBCMP shows it.
@@ -26,7 +26,7 @@ def add(data): st.append([bytearray(data), 2, 0]); return len(st) - 1
 BO = struct.pack('<4I', 0x03000200, 0x02000200, 0, 0)              # BASE, OFFSET 0x200: the mesh packets' first batch goes to 512, as after an init
 out = []; seen = set(); ne = 0
 for i in range(nm):
-    m = list(struct.unpack_from('<16I', b, om + 64 * i)); c = m[4]; d = st[c][0]; e = m[6] in (0x61ab6261, 0x7b747471)
+    m = list(struct.unpack_from('<16I', b, om + 64 * i)); c = m[4]; d = st[c][0]; e = m[6] in (0x61ab6261, 0x7b747471, 0x3948d9ad, 0x45920168)
     if c in seen: sys.exit('vmc_light: two meshes share constants')
     seen.add(c); put(d, 0x6C0403F8, lights()); put(d, 0x6C0403FC, colours())
     if e: put(d, 0x6C0403F0, env())
