@@ -325,6 +325,7 @@ Left there: 755c86fc (silhouettes, untextured) 7.4, near_batch 4.5. Before the b
 One ELF, the skip off by pokes to sd_rn; `ab.py --state`, 147 pairs each. Tutorial by function: nm_skin 0.78 -> 0.04, dc_vu1_vif1_run 0.75 -> 0.23, n_8a6fabee 0.51 -> 0, dc_vu1_run 0.34 -> 0.23.
 Not in the table (against hw-strip3's profile of the same scenes): `near_batch` + `cut` 0x3C 1.67 -> 1.06, tutorial 3.68 -> 2.83.
 Off-target silhouette strips skipped: tutorial run 77,300, 0x4E's battle 20,273. Both stats runs PASS, PVR-GUARD / FAULT / HANG 0.
+Same picture: Dragon Road run, 12 shots at equal action time, skip on against off: 0 pixels differ outside the timing line and a hex panel that both runs show at times; 0x3C: 147 of 148 updates send bit-equal x y z.
 Open: the game still builds and sends these packets (bone upload, list entries): leaving them out at func_0052CD10 / 0x0052CF60 / 0x00523060 would decide from the render state.
 
 ## Strips: orthographic, untextured, environment map without clip (hw-strip3 2026-12-23 against hw-c16 with hw-lit; PROF=1 NOSTATS=1, console cost model, frame skip off, busy ms per update)
