@@ -41,15 +41,15 @@ enum { TA_SUBMIT_DMA = 0, TA_SUBMIT_SQ = 1 };
  * Object pointer bins, words per tile and list (KOS PVR_BINSIZE_*): when a tile's block is full the TA links a new block
  * of the same size from the overflow area (TA_NEXT_OPB_INIT .. TA_OL_LIMIT = TA_OPB_OVF x the bins of all tiles).
  * Layout (KOS pvr_buffers.c, per buffer set): OP bins 300 x 16 words, TR 300 x 16, PT 300 x 8 = 12,000 words, then the
- * shared overflow area, 36,000 words (TA_ALLOC_CTRL bit 20 = 0: it grows up). A block holds B - 1 pointers and, in its
+ * shared overflow area, 24,000 words (TA_ALLOC_CTRL bit 20 = 0: it grows up). A block holds B - 1 pointers and, in its
  * last word, the link to the next block or the end of list. At TA_OL_LIMIT the TA raises an interrupt and stops storing
  * pointers: a tile whose block is full loses every later object, i.e. what is sent last (HUD, map). */
 #define TA_OPB_OP 16
 #define TA_OPB_PT 8
 #define TA_OPB_TR 16
-#define TA_OPB_OVF 3
+#define TA_OPB_OVF 2   /* Dragon Road's start (572 KB of TA input): 10,112 of the 24,000 words (TA stream check) */
 #ifndef DC_GS_PVR_VBUF   /* tests/stress may set it (-DDC_GS_PVR_VBUF=<bytes>, docs/PVR.md) with a bigger TA pool */
-#define DC_GS_PVR_VBUF (512u * 1024u)
+#define DC_GS_PVR_VBUF (640u * 1024u)
 #endif
 #define TA_VBUF_BYTES DC_GS_PVR_VBUF
 #define TA_TILES 300u                                    /* 640 x 480 */
@@ -79,8 +79,15 @@ extern uint32_t ta_ovf;
 extern int ta_mode;
 extern int ta_is_open;                                   /* between ta_open and ta_close */
 extern uint32_t ta_guard_n;                              /* PVR-GUARD events (tests) */
-/* Object pointers the TA will need for entries [s, e) of list l: estimate from one run of 12 entries per chunk. */
-uint32_t ta_opb_est(int l, uint32_t s, uint32_t e);
+extern uint32_t ta_guard_own;                            /* those of a scene that samples its own target (dev builds) */
+/* Object pointers the TA will need for entries [s, e) of list l, from one run of `run` entries per chunk (TA_OPB_RUN: an
+ * estimate; TA_CHUNK: all entries); also added tile by tile to ta_opb_pool[l]. */
+#define TA_OPB_RUN 12u
+uint32_t ta_opb_est(int l, uint32_t s, uint32_t e, uint32_t run);
+extern uint16_t ta_opb_tile[TA_NLISTS][TA_TILES], ta_opb_pool[TA_NLISTS][TA_TILES];   /* quarter pointers per tile: sent of the
+                                                          * streamed scene / of its pool entries (gs_pvr.c opb_ok) */
+/* Overflow words of ta_opb_tile + ta_opb_pool scaled by k / 256; *sent: of ta_opb_tile alone. */
+uint32_t ta_opb_words(uint32_t k, uint32_t *sent);
 /* Overflow words the TA has used for the open scene (TA_NEXT_OPB); 0 when the register is not modelled (Flycast). */
 uint32_t ta_opb_sent(void);
 #ifndef DC_NOSTATS
@@ -158,6 +165,10 @@ void ta_yuv_begin(void);
 void ta_yuv_end(int complete);
 uint32_t ta_send_list(int l, const ta_seg_t *seg, int nseg, int keep_open);
 void ta_close(void);
+/* Depth-only TR entries (clip, header, strips) of the scene last rendered into this capture: *e, returns the count
+ * (ta_pass.h "depth kept over a mid-frame flush"). */
+uint32_t ta_zkeep(pvr_ptr_t capture, const uint32_t **e);
+void ta_zdrop(pvr_ptr_t capture);   /* forget them: a scene that draws this capture anew was made */
 /* Return every pool chunk of list l (all its entries are sent or dead) and empty the list. */
 void ta_release(int l);
 /* End of frame: reset the pool, roll stats. */
