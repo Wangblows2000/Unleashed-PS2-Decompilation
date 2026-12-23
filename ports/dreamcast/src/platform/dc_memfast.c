@@ -36,5 +36,57 @@ void *dc_memfast_set(void *dst, int c, size_t n) {
         return fast_set(dst, c, n);
     return __real_memset(dst, c, n);
 }
-void *__wrap_memcpy(void *dst, const void *src, size_t n) __attribute__((weak, alias("dc_memfast_cpy")));
+/* memcpy entry (hw-game: ~900-1500 calls an update, nearly all < 256 B and word aligned; the dispatch above plus newlib's
+ * size / alignment / Duff prologue cost more than the copy): n < 256 with dst, src and n 4-aligned is copied here,
+ * whole words from the end down as newlib does; the rest goes to dc_memfast_cpy. */
+__asm__(".section .text.__wrap_memcpy,\"ax\",@progbits\n"
+"	.align 5\n"
+"	.weak ___wrap_memcpy\n"
+"	.type ___wrap_memcpy,@function\n"
+"___wrap_memcpy:\n"
+"	mov	r4,r0\n"
+"	or	r5,r0\n"
+"	or	r6,r0\n"
+"	extu.b	r6,r1\n"
+"	tst	#3,r0\n"
+"	bf.s	5f\n"
+"	cmp/eq	r1,r6\n"
+"	bf	5f\n"
+"	add	r6,r5\n"
+"	add	r6,r4\n"
+"	shlr2	r6\n"
+"	shlr	r6\n"            /* one word */
+"	bf	1f\n"
+"	add	#-4,r5\n"
+"	mov.l	@r5,r1\n"
+"	mov.l	r1,@-r4\n"
+"1:	shlr	r6\n"            /* two words */
+"	bf	2f\n"
+"	add	#-8,r5\n"
+"	mov.l	@(4,r5),r1\n"
+"	mov.l	@r5,r2\n"
+"	mov.l	r1,@-r4\n"
+"	mov.l	r2,@-r4\n"
+"2:	tst	r6,r6\n"
+"	bt	4f\n"
+"3:	add	#-16,r5\n"       /* four words a pass */
+"	mov.l	@(12,r5),r1\n"
+"	dt	r6\n"
+"	mov.l	@(8,r5),r2\n"
+"	mov.l	@(4,r5),r3\n"
+"	mov.l	@r5,r7\n"
+"	mov.l	r1,@-r4\n"
+"	mov.l	r2,@-r4\n"
+"	mov.l	r3,@-r4\n"
+"	bf.s	3b\n"
+"	mov.l	r7,@-r4\n"
+"4:	rts\n"
+"	mov	r4,r0\n"
+"5:	mov.l	6f,r0\n"
+"	jmp	@r0\n"
+"	nop\n"
+"	.align 2\n"
+"6:	.long	_dc_memfast_cpy\n"
+"	.size ___wrap_memcpy,.-___wrap_memcpy\n"
+"	.previous\n");
 void *__wrap_memset(void *dst, int c, size_t n) __attribute__((weak, alias("dc_memfast_set")));

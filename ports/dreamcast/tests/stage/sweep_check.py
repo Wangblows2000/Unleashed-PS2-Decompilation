@@ -98,7 +98,7 @@ def check(d, elf=None):
         r['missing'] = ['@%s %s' % (f, s[:150]) for f, s in miss[:3]]
         r['heap'] = ['@%s %s' % (f, s[:150]) for f, s in heap[:2]]
         if hang: r['hang_report'] = ['@%s %s' % (f, s[:150]) for f, s in hang[:2]]
-        if hang and l1 is not None and all(f < l1 for f, x in hang): r['load_busy'] = len(hang)   # main thread >= 6 s in one load step
+        if hang and l1 is not None and all(f < l1 for f, x in hang): r['load_busy'] = len(hang)   # main thread >= 60 s in one load step
         if l1 is not None:   # longest stretch without a changed picture while loading (loading screen animation)
             ch = [f for f, pr, c, *_ in fr if p0 <= f <= l1 and c]
             r['load_pic_gap'] = max(b - a for a, b in zip([p0] + ch, ch + [l1]))
@@ -170,7 +170,7 @@ def main(argv):
             r['unit'], r['verdict'], r.get('load_fields'), r.get('ms_per_update'), r.get('max_update_stall'), r.get('stall_at'),
             r.get('pictures_changed'), r.get('run_fields'), r.get('pngs_black_or_flat'), r.get('pngs'), r['pvr_mem'], r.get('ms_state_last'),
             ' '.join(r.get('bgm') or [])))
-        if r.get('load_busy'): print('  load: %d dc_hwwatch report(s) while loading (game main loop >= 6 s in one step); longest unchanged picture %s f' % (r['load_busy'], r.get('load_pic_gap')))
+        if r.get('load_busy'): print('  load: %d dc_hwwatch report(s) while loading (game main loop >= 60 s in one step); longest unchanged picture %s f' % (r['load_busy'], r.get('load_pic_gap')))
         for k in ('faults', 'missing', 'heap', 'hang_report'):
             for s in r.get(k) or []: print('  %s: %s' % (k, s))
         if r['verdict'] == 'FROZEN': print('  frozen:', r['life']['frozen'])

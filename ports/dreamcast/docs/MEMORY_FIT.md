@@ -551,7 +551,8 @@ play_ad_base_gone, play_flag_small / _queue / _ad / _mode0 / _iwrite (called dir
 
 ## 20. Compressed store in VRAM (2026-12-13; src/mem/dc_zvram.c)
 
-**Since hw-shards (2026-12-22):** `DC_GS_PVR_VBUF` 640 KiB per set and 13 VRAM zframes (`DC_GS_PVR_ZVRAM` 864 KiB). The
+**Since hw-floor (2026-12-23):** the two buffer sets are unequal (1,040 and 32 KiB of vertices, docs/PVR.md "Two buffer sets of unequal size"); still 13 zframes,
+110 KiB more for textures. **Since hw-shards (2026-12-22):** `DC_GS_PVR_VBUF` 640 KiB per set and 13 VRAM zframes (`DC_GS_PVR_ZVRAM` 864 KiB). The
 512 KiB, 16 zframes, 3/2 bound and 202 KiB cap below are the first version. Now: 5/4 of the input, or the bytes counted by
 `ta_pack` (docs/PVR.md "Budget of a streamed scene").
 
@@ -874,6 +875,33 @@ Load freeze with 25 (th11): 3484 / 3705 / 4256 ms on 0x3C / 0x54 / 0x4E, 25-52 c
 took the frame being carved (the stage music's open: tutorial and Chip talk pads faulted, pass since; no unit test); SNDFI key on of a slot no sound had used (irx2c.py KEYON).
 
 Results: docs/PERF_LEDGER.md "hw-thrash".
+
+### 20.8 Code pages still read from the disc in stage play: the next tier (2026-12-23, hw-playcode)
+
+**What was read** (14-stage sweep of build 15a, every `cold: pi N .. disc` between a stage's countdown and its last update): 36 pages in 10 of 14
+stages; Cool Edge day 17, the others 0-5. Two causes:
+1. *Capacity (all stages).* 23 of the 36 were pages of the warm tier, read in the load and lost again. The tier had 1116 KiB on 19 pages, of
+   which stage play ever ran 171 KiB, spread over 6 and more of them; L2 has 12-40 victim slots in play. l2_due ranked all 19 alike and behind the
+   file pages, and the textures take a slot by its address, whatever it holds.
+2. *Order (Cool Edge).* The bobsleigh code (`CSonicStateBobsleigh*`, seen by no log) lay on 8 pages of the rare tier.
+
+**Changes.**
+- `tests/mem/coldnext.py` splits the warm tier: `next` = every function outside the pinned tiers that a block log or a page-in line saw in stage
+  play (236 KiB: 0.65 page inside the VRAM head and 3 past it), `warm` = the rest (loads, talk, hubs). The rare tier now follows the PS2
+  image, i.e. source file by source file. warm_load reads both tiers as before: the same pages in the load.
+- l2_due in play: file pages this play has asked for, code used in this play, the next tier, the other file pages of the load, then head /
+  microcode / rare pages run since the load, the warm tier. File pages filed in a load filled 30 of 32 slots of Cool Edge and were asked for 0-3
+  times a play in 9 of 11 stages (night 0x4E 13-52, one play of Arid Sands 28); with all of them in front, the next tier was lost before the first update.
+- l2_move: a slot the textures take first hands its page to the slot of a page worth less (serial `moved`). The move checks
+  the page's sum, reads once more on a difference and drops a damaged slot.
+- next_keep / next_poll: once the stage list is pinned, the cold-rate thread queues the read of a missing next page, one at a time, and a later tick files it in L2: play_watch
+  (unpins, stage-end load, dc_cold_in_play) never waits for the disc. A page a second time only into a spare slot. It takes a code frame meanwhile (dc_vmem.c
+  dc_vm_frame_take / _give) and asks for a slot again after that, since the page of that frame is filed first. Not urgent, no pager lock: a page-in of the game goes first; of the
+  same page it is a second read. Serial `cold: next tier: page N read ahead`.
+
+**Replay** (17 loads and plays of 10 block logs, 25 frames, 26 slots, coldreplay.py): load 1135 copies / 107 disc -> 1080 / 108, play 1586 / 5 -> 995 / 3.
+Held out: an order made without the sweep's own page-in lines puts 29 of its 36 play page-ins into next or a pinned tier (Cool Edge 14 of 17; an earlier run of that route was in the input).
+Code no log saw still comes from the disc at its first use.
 
 ### 19.15 Sub-page residency (SP) (2026-12-13, code-first batch)
 - **Problem.** Carve's DR measurement: the heap working set is ~210 x 64 KiB pages against ~128 frames. Restores by heap: TEMP 50%, TEMP_SMALL 15%, STATIC 13%, AREA1 10%, PLAYER 8%. 62% of re-touched pages come back within 16 evictions. If those pages are touched in only a few 4 KiB parts per update, whole-page residency wastes most of each frame.

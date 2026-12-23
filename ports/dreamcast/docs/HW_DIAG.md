@@ -47,9 +47,9 @@ P, D, A, C near 1000 means that wait is the whole second. All low with a high U 
 
 ## Hang screen (black, up to 28 rows)
 
-It appears after 6 s without a new frame (25 s if none was ever shown), repaints every 10 s, and also at the 20th render timeout (first row `PVR HANG`).
+It appears after 10 s without a new frame in stage play, after 60 s anywhere else (loads, boot, menus, movies: a real disc can be slow), repaints every 10 s, and also at the 20th render timeout (first row `PVR HANG`).
 
-A long load (over 6 s without a frame) paints it too. That is not a hang: wait 30 s. If the game goes on, the screen goes away and the perf line comes back; if not, photograph it.
+A load of over 60 s without a frame paints it too. That may not be a hang: wait 30 s. If the game goes on, the screen goes away and the perf line comes back; if not, photograph it.
 
 | row | meaning |
 |---|---|

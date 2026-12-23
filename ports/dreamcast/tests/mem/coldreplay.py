@@ -134,7 +134,7 @@ class Replay:
     def load(s, seg):
         s.win = {}
         for i in range(s.n): s.pin[i] = 0
-        for p in range(s.at['warm'] // PG, (s.at['rare'] - 1) // PG + 1):       # warm_load
+        for p in range(max(s.at.get('next', s.at['warm']) // PG, HEAD), (s.at['rare'] - 1) // PG + 1):       # warm_load
             if p not in s.where and p not in s.vic: s.touch(p)
         s.count()
         for _, p in s.pages(seg): s.touch(p)

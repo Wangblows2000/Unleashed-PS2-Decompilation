@@ -271,7 +271,7 @@ def main():
     new['play2'] = rest2[:k]
     if k < len(rest2): print('play2 ends at a share sum of %.2f stages' % some.get(by.get(rest2[k]), 0))
     new['menu'], new['load'] = keep(T['menu']), keep(T['load'])
-    new['warm'] = rest2[k:] + ln(fault) + keep(T['warm'])
+    new['warm'] = rest2[k:] + ln(fault) + keep(T.get('next', [])) + keep(T['warm'])   # tests/mem/coldnext.py makes the next tier again
     new['rare'] = keep(T['rare'])
     write(dst, new, names, size, runs)
     pos = 0

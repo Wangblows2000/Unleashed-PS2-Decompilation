@@ -413,11 +413,12 @@ OP / PT / TR: the game scenes only; picture: with the present copy and tile over
   (most runs write depth): `ta_send_list` 2.23 -> 2.27 ms in Dragon Road, 1.89 -> 2.03 at night.
 
 ### Budget of a streamed scene: `ta_pack` only where it is needed (hw-pack 2026-12-22)
-The room is 640 KiB less 16 (`VB_ROOM`). `strm_send` adds to `strm_vram` what the TA stores for the entries it sends:
+The room is the large buffer set's 1,040 KiB less 16 (`VB_ROOM`; 640 KiB until hw-floor, "Two buffer sets of unequal size"; the numbers below are from then). `strm_send` adds to `strm_vram` what the TA stores for the entries it sends:
 - by the bound, without reading them: 40 bytes an entry (5 / 4) less what the writers know (`ta_less`: headers and clips store
   nothing, the native strips store what their lengths say: about 30 bytes an entry). At the close of a scene if all that is
   left fits that way; before that if the entries still to come would fit packed: `strm_rest`, by the larger of the last two
-  scenes plus a sixteenth, at least a pool, at `VB_PACKED` = 27 bytes (hw-walk; before: a fixed 192 KiB);
+  scenes plus a sixteenth, at `VB_PACKED` = 27 bytes, and at least a full pool by the bound, 160 KiB (hw-walk had 108 KiB: see
+  "Pool full of the lists that wait"). A scene cut for want of room counts as the whole buffer for the next two;
 - else counted by `ta_pack`, which reads the list and takes out what draws nothing: strips outside one edge or without a
   pixel centre, and such triangles at both ends (an even number at the front: winding kept). Most strips are decided by two
   or three vertices.
@@ -464,8 +465,106 @@ Left, also before: a single pool that needs more than the cap by itself (over 5 
 it is full, and its flush is one scene. With the test's largest strips doubled (radius 180 to 320 px): 352 scenes past the
 cap in 2 x 2,240 frames, 728 on a0ecf67f1.
 
-Scenes still cut without a full vertex buffer: the pool full of PT + TR entries while OP streams (night 0x36 at the end of
-the run: 2,135 + 1,905 entries; the same with every entry packed). See the list streaming point below.
+### Pool full of the lists that wait (hw-pool, 2026-12-23)
+The three lists share 4,096 entries (128 KiB); one streams, the other two wait. Before, with OP streaming and PT + TR filling the pool,
+the scene was cut: at once if the next draw was opaque, else at the first opaque draw after the OP list had been ended. Such cuts,
+counted from sweep logs (`flush scn / pool` less the pointer cuts, `flush vram N opb N`):
+
+| cuts for a full pool (of these for pointers) | 1b8ca4d2f (bench15a) | hw-c16 de0042ae3 (bench16w) |
+|---|---|---|
+| Apotos day / night | 0 / 19 (18) | 81 / 8 (4) |
+| Holoska day / night | 0 / 92 | 0 / 148 |
+| Spagonia day / night | 2 / 0 | 26 / 0 |
+| Chun-nan day / night | 0 / 0 | 133 / 23 |
+| Shamar day / night | 0 / 0 | 6 / 0 |
+| Adabat day / night | 250 / 277 | 305 / 247 |
+| Eggmanland day / night | 369 (201) / 42 | 426 (190) / 140 |
+| all 14 (frames) | 1,051 of 22,502 | 1,543 of 23,577 |
+
+The walker disc (bench16w) has more of them for a second reason: scenes sent unread until only 108 KiB of the vertex buffer
+were left, while `strm_lim` allows waiting entries 40 bytes each. The pool shrank, the waiting lists filled it, the scene was cut,
+and its parts then passed for small scenes, which are sent unread: the next frame was cut again. Dragon Road read 1,070 entries
+a scene there instead of 9,600. Both causes are removed here.
+
+Now one rule for every scene (gs_pvr.c `strm_next`, `late_tr`): the streamed OP list is ended, the TR list streams next (PT, if it
+holds over half the pool), and opaque draws that come later go on in the TR list. The PVR draws that list last and in the order sent (no autosort), with each header's own
+depth test and Z write, so the picture is the GS one (one exception, next item). No memory, no copy, no wait. A PT draw cannot move (a TR polygon writes the depth of
+the pixels its texture leaves out; one whose alpha is known to pass can, `cur.force_a`).
+- A punch-through draw after a late opaque one is drawn before it by the PVR (OP, PT, TR), and at equal depth (a decal on its ground)
+  the opaque one would cover it, or not, depending on how full the pool was. So everything drawn from there on, in both lists, is moved
+  nearer by 2^-15 of its depth as it is sent (`strm_order`, `strm_raise`): the punch-through draw lies in front of what came
+  before it, and a translucent layer or opaque draw that follows at its depth is moved as far and still passes. If only the punch-through
+  draw moved, such a layer would be hidden. The step is above the PVR's plane error (2^-20 to 2^-17); runs tested with GREATER stay.
+  In the recorded order of 9 stages (682 frames, every fifth with an event) only Adabat day reaches it: 44 of 89 frames, once a frame, some 290
+  punch-through entries after it (652 at most), some 8,000 entries moved in all: about 1.2 ms in such a frame (estimate, 30 cycles an entry). Nothing is read or changed in other scenes. Counter: `punch-through behind them N times`.
+- As ever while nothing is streamed: an opaque draw after a punch-through one at equal depth is drawn before it (OP list) and loses.
+- Left as it was: translucent parts sent before the scene closes get no 2D tie fix (`ta_pass.h`: a run may be set to ALWAYS only when nothing
+  nearer can still come, and punch-through draws may come until the close, also when there were none so far). 2D layers of one depth in
+  such a part can lose triangles on a console, as before hw-pool in every streamed TR list. HUD and text come last in the frame, in the last part.
+- Cost: hidden pixels of late opaque strips are shaded (the PVR defers shading only in the OP list), and `ta_pass.h` reads each TR
+  entry. Counter: `opaque after its list's end N states`.
+- `strm_close` reads the depths of a waiting OP / PT list before it sends the last TR part (`ta_depths`), so the 2D tie rule still
+  holds when TR reaches the TA first.
+- Still cut: PT alone fills the pool, or goes on after its list has ended; the vertex buffer; the object pointers.
+- After a cut for want of room the next two scenes are read whole (`strm_last` ~0): a frame that fits when read is not cut twice.
+- Tests: `ta_pack.sh` (random scenes: header types, depth steps, depth pass; case 5: the room kept, frames after a cut), `pvrtest_strm`
+  cases 1, 24 to 27. Broken copies of the rule fail them: late header of the opaque type, rule off, `ta_depths` off, either half of the
+  room rule off, no depth step, step for one list only, `late_end` off, VU1 list not read again.
+
+Measured (emulator, disc f32d93f7b unless named; runs of a stage do not show the same frames, so cut counts compare roughly):
+- Dragon Road, 300 updates, against hw-c16: cuts 117 -> 2; ms per update -1.6 +- 2.4 (`ab.py`, 108 pairs with equal vertices): no loss shown.
+- Boss 0x16: 3e36eee62 (without the vertex buffer rule) still had 74 cuts, all for the vertex buffer, none for the pool.
+- What is left is the vertex buffer: scenes of 510 to 550 KiB after `ta_pack` plus the room the waiting lists need (160 KiB)
+  exceed VB_ROOM (624 KiB then, 1,024 since hw-floor: next section). Such a view gave Holoska day 13 cuts in a run where the older runs, on lighter views, had none.
+- PVR time of late opaque draws, two boss scenes (`pvr_fill`, the late strips left in TR against moved to OP): estimate equal
+  (17.35 and 12.16 ms a picture), worst case +0.36 ms at most; pictures equal to the byte. 72 and 94 headers, 3,076 and 2,719 vertices.
+- Code +384 bytes, no data. `pvrtest_strm` PASS; `pvrtest_flush` 14 of 16, the same two cells ((1,2), (2,2)) fail without the change.
+  Its forced flush now falls after cells (1,2) and (3,2): they take the background copy's dither step (one RGB565 step).
+
+### Two buffer sets of unequal size (hw-floor, 2026-12-23)
+Console photos of 2026-12-23: Jungle Joyride's pier without planks (water in their place), Eggmanland's lava floor over Sonic and
+through other floors, a black hole in it. All are the mid-frame cut: colour goes on, depth does not, so what is drawn after the
+cut covers what was in front of it. Flycast shows the same (same pads, same disc).
+- Jungle Joyride: the TA pool was full of the lists that wait; the rule above ends that.
+- Eggmanland: one scene needs more than a buffer set held (up to 579 of 640 KiB and 97 % of the 24,000 pointer words when it was
+  cut). KOS makes two equal sets, one filled while the other is rendered. But a frame is one large scene and one small one (the copy
+  to the display, usually 81 entries), so the second set was nearly empty.
+
+`ta_sets` (`pvr_ta.c`) divides the same memory again after `pvr_init`; KOS is not changed, only its addresses (`pvr_state`):
+
+| | bank 0 (VRAM 0) | bank 1 (0x400000) |
+|---|---|---|
+| before | 640 KiB vertices, 12,000 + 24,000 pointer words, tile matrix, framebuffer | the same |
+| now | 1,040 KiB vertices, 12,000 + 60,000 words, tile matrix | 32 KiB vertices, 12,000 + 12,000 words, tile matrix, both framebuffers |
+
+- Set 0 takes any scene, set 1 only scenes of at most 128 entries (`TA_SET1_MAX`: they fit wherever they lie). The usual order
+  large, small, large alternates as before: no wait. A large scene whose turn is set 1 (two large ones in a row: a cut frame, a
+  frame without a copy) waits until set 0 is rendered (`ta_set0`), also past the 100 ms after which KOS's waits give up (each such timeout: HUD `T`,
+  `PVR-GUARD: render timeout`, hang report at the 20th; the same loop now guards every place that writes or frees what the PVR reads); number and time on the PVR-PEAK line (printed with every GS-PVR line).
+- Each half is 55 KiB smaller than before: 110 KiB more texture memory.
+- `ta_pack` reads less: more scenes fit by the bound.
+- Pointers sent come from the TA's register (`TA_NEXT_OPB`). Its unit is not documented for certain, so it is read off before each scene:
+  the register then holds the start address just written, in words or in bytes (serial: `PVR-TA: pointer register`); anything else = the
+  estimate alone, now with a fifth on top (sampled runs cut strips short: up to a fifth of the pointers missing).
+- Flycast has neither limit, and its register does not advance: what the sets hold on a console is computed (`PVR-GUARD` checks both caps per set).
+- `tests/pvr/ta_sets.sh`: the VRAM map and tile matrices with KOS's own allocation code; scenes in all orders with slow renders; the register's units.
+
+Flycast, stage start, countdown and 480 fields of running (cumulative counters at the end; before = hw-c16):
+
+| | mid-frame cuts | of them by pointers | pointer accounting, whole run |
+|---|---|---|---|
+| Jungle Joyride day 0x24 | 20 -> 0 | 0 -> 0 | 28 -> 27 ms |
+| Eggmanland day 0x2A | 33 -> 0 (18 with 1,136 KiB and 36,000 words) | 17 -> 0 | 193 -> 51 ms |
+| Dragon Road start (shards.pad; with 1,136 KiB and 36,000 words) | 0 | 0 | |
+
+The planks lie under Sonic in Jungle Joyride, also 300 fields into the run, where the old build shows water only; the lava floor no longer covers him.
+Frames that were not cut before have the same pixels. Waits for set 0 in
+Eggmanland play (Flycast, f_egb.pad, last 9.8 s up to the last PVR-PEAK line, 30 pictures drawn): 6 large scenes, 71 ms in all, 12 ms
+each, all in the first 4.6 s, none in the 5.2 s after. They come when a picture needs more than one large scene. A console's times
+are not measured: Flycast's render times are not the hardware's.
+`pvrtest_strm` 25 cases, `ta_pack.sh` pass (most pointer words of 60,000: 53,600 with the TA's register, 54,496 by the
+estimate alone). Not run on a console.
+
 ### TA checker counted one unit too many (2026-12-23)
 The bench sweep before 15a printed `vertex buffer overflow` three times on night 0x36 (641 of 640 KiB). `pvr_ta.c` opened a new unit as soon as
 one was full (6 triangles), also when the strip ended there: 68 bytes too many per such strip. Counted right, a later run of the same stage peaks
@@ -525,11 +624,11 @@ figures of older logs are too high for the same reason. Release builds hold no c
   fewer buffers than pictures still to be read; the displayed target's is then the last to go.
   A flush seals scenes in the order they were begun (one that samples a picture before the one that goes on from it, which may
   render over it); only when the displayed target's scene finds no buffer is it sealed after the others (pvrtest_strm 17, 22).
-- List streaming streams one list per scene (the TA takes each list once per scene). The other lists of the scene
-  must fit in the TA pool until the scene is sealed: on stg061 1x the PT + TR lists (0.96 MB per frame) cause the
-  remaining flushes at any vertex buffer size.
-- KOS `pvr_init` allocates two vertex buffers, OPB sets and tile matrices (`pvr_buffers.c`, also with
-  `vbuf_doublebuf_disabled`), so `DC_GS_PVR_VBUF` costs twice its size in texture RAM.
+- List streaming streams one list at a time (the TA takes each list once per scene). OP goes first, then TR with the opaque draws
+  still to come; PT entries wait in the TA pool until the scene is sealed, and a scene with more than about 4,000 of them after
+  its OP list has ended is cut ("Pool full of the lists that wait").
+- KOS `pvr_init` allocates two equal vertex buffers, OPB sets and tile matrices (`pvr_buffers.c`, also with
+  `vbuf_doublebuf_disabled`); `ta_init` divides that memory anew ("Two buffer sets of unequal size").
 - CT16 alpha levels (`FL_AMIN`) assume the backend draws CT16 alpha as converted (bit 15 -> 255 / 0), as the converter
   does (TEXA TA0 0, TA1 >= 0x80). A game TEXA with TA1 < 0x80 would make the OP decision wrong for those textures.
 - The VU1-output path (stress phases 8-10) still lands in PT: 2.7 MB of PT per frame in phase 9, while the host

@@ -116,6 +116,7 @@ u32 func_0028D560(u32 a0, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32,
     M32(a0 + 0x7C) = prnd();
     return prnd();
 }
+u32 CsdmScene_GetOrCreateMotionPattern(u32) { abort(); }   /* the setters: test_csdscene */
 u32 func_0028D5D0(u32, u32, u32, u32, u32, u32, u32, u32, f32, f32, f32, f32, f32, f32, f32, f32) {
     logc(8, M32(PAR + 0x7C), 0, 0, 0, 0, 0, 0, 0, 0);
     return prnd();
