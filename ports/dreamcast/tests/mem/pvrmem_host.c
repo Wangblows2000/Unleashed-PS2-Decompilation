@@ -9,7 +9,9 @@
 #define BASE 0x0428d520u   /* host: below 4 GiB, not 32-aligned on purpose (rounded up) */
 #define SIZE (6u << 20)
 static uint8_t own[SIZE / 32];   /* 0 free, else 1 + block index % 250 */
-static struct { uint32_t a, n; int hi; } blk[4096]; static int nb;
+static struct { uint32_t a, n; int hi; } blk[4096]; static int nb;   /* hi: 1 top tenant, 2 code slot */
+static uint32_t opk;             /* model of dc_pvrmem_other_peak */
+static uint32_t others(void) { uint32_t s = 0; for (int i = 0; i < nb; i++) if (blk[i].hi != 2) s += blk[i].n; return s; }
 static int fails;
 #define CHECK(c, ...) do { if (!(c)) { printf("FAIL: " __VA_ARGS__); printf("\n"); if (++fails > 5) exit(1); } } while (0)
 static void verify(void) {
@@ -44,20 +46,27 @@ int main(void) {
         if (op < 2 && nb < 4000) {
             uint32_t n = rsize(), big = dc_pvrmem_largest(), lo_fit = 0, hi_fit = 0;
             for (unsigned i = 0; i < nfx; i++) if (fxn[i] >= n) { if (!lo_fit) lo_fit = fxa[i]; hi_fit = fxa[i] + fxn[i] - n; }
-            int hi = op == 1;
-            uint32_t a = (uint32_t)(uintptr_t)(hi ? dc_pvrmem_alloc_top(n) : pvr_mem_malloc(n));
+            int hi = op == 1 ? 1 + rand() % 2 : 0;
+            uint32_t a = (uint32_t)(uintptr_t)(hi == 2 ? dc_pvrmem_alloc_code(n) : hi ? dc_pvrmem_alloc_top(n) : pvr_mem_malloc(n));
             if (big >= n && pm.nblk < PM_NA * 3 / 4 - 1) CHECK(a, "step %d: %u B refused with largest %u", step, n, big);
             if (big < n) CHECK(!a, "step %d: served without a hole", step);
             if (a) {
                 CHECK(a == (hi ? hi_fit : lo_fit), "step %d: placement %08x want %08x (hi %d)", step, a, hi ? hi_fit : lo_fit, hi);
                 for (uint32_t x = a; x < a + n; x += 32) { CHECK(!own[(x - pm_base) / 32], "overlap"); own[(x - pm_base) / 32] = 1; }
                 blk[nb].a = a; blk[nb].n = n; blk[nb].hi = hi; nb++;
+                if (hi == 2 && rand() % 16 == 0) { dc_pvrmem_not_code((void *)(uintptr_t)a); blk[nb - 1].hi = 1; }
+                if (others() > opk) opk = others();
             }
         } else if (nb) {
             int k = rand() % nb;
             pvr_mem_free((pvr_ptr_t)(uintptr_t)blk[k].a);
             for (uint32_t x = blk[k].a; x < blk[k].a + blk[k].n; x += 32) own[(x - pm_base) / 32] = 0;
             blk[k] = blk[--nb];
+        }
+        if (rand() % 8 == 0) {
+            uint32_t now, p = dc_pvrmem_other_peak(&now);
+            CHECK(now == others() && p == opk, "step %d: other peak %u now %u, want %u %u", step, p, now, opk, others());
+            opk = now;
         }
         if (step % 97 == 0 || step < 2000) verify();
     }

@@ -14,7 +14,7 @@ offsets and every byte it reads stay the same; src/aica/sndf.c recognises the ba
 serves the SPU chunk transfers (SetDma + rSdVoiceTrans) from the pack straight into sound RAM.
   stub = 'DCSB', u32 spu_off, u32 spu_len, u32 version 1, u8 key[16] (SHA-1 of the SPU part, first 16 bytes)
   SEBANK.BIN = 'DCSP', u32 version 1, u32 n, u32 header bytes (16 + 32 n), then n x {key[16], u32 off, u32 len,
-  u32 0, u32 0} sorted by key; each part at a 2048-aligned offset (whole sectors: GD-ROM DMA into the bounce buffer).
+  u32 0, u32 0} sorted by key; each part at a 2048-aligned offset, in load order (whole sectors: GD-ROM DMA into the bounce buffer).
   Parts are kept content-addressed in CONV/sebank/<key>.spu between the AFS workers and PACK."""
 import hashlib, os, struct, subprocess, tempfile
 
@@ -78,8 +78,8 @@ def se_split(leaf, name):
 
 
 def se_pack(keys, out_dir):
-    """SEBANK.BIN in out_dir (next to ONEPS2.AFS) from exactly the keys the AFS stubs reference"""
-    keys = sorted(keys)
+    """SEBANK.BIN in out_dir (next to ONEPS2.AFS) from exactly the keys the AFS stubs reference;
+    index sorted by key (binary search), parts in the order of `keys` = the order a load asks for them (no seek between them)"""
     hb = 16 + 32 * len(keys)
     pos, index, parts = (hb + 2047) & ~2047, [], []
     for k in keys:
@@ -90,7 +90,7 @@ def se_pack(keys, out_dir):
         pos = (pos + len(d) + 2047) & ~2047
     path = os.path.join(out_dir, PACK_NAME)
     with open(path + '.tmp', 'wb') as g:
-        g.write(b'DCSP' + struct.pack('<III', 1, len(keys), hb) + b''.join(index))
+        g.write(b'DCSP' + struct.pack('<III', 1, len(keys), hb) + b''.join(sorted(index)))
         for o, d in parts:
             g.seek(o); g.write(d)
         g.truncate(pos)

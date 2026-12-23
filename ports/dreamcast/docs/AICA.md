@@ -344,8 +344,8 @@ attract with both movies, title, Start Game -> SELECT FILE).**
 
 ## SE bank pack (SEBANK.BIN; 2026-12-09, stock 16 MiB)
 SE wave data (each bank's SPU part, pre-converted AICA blocks) no longer passes through EE memory. Build:
-`afs_plugin_aica.py` SPLIT moves every distinct SPU part into `$(DISC)/SEBANK.BIN` (60 parts, 2048-aligned, index by
-SHA-1 prefix). The bank leaf keeps its size, header and IOP part. A 32-byte stub `DCSB` follows the IOP part (in its
+`afs_plugin_aica.py` SPLIT moves every distinct SPU part into `$(DISC)/SEBANK.BIN` (60 parts, 2048-aligned, in the
+order the stage loads read them, index sorted by SHA-1 prefix). The bank leaf keeps its size, header and IOP part. A 32-byte stub `DCSB` follows the IOP part (in its
 >= 128 B zero padding), and `[iop + 32, total)` is a DCZ2 SKIP segment (src 0xFFFFFFFF). `cri_adxf_dc.c` never writes
 that segment, so its ANON pages stay unbacked; a partial-read cache gets zeros. Runtime (`sndf.c`): the IOP-part SetDma
 of a bank arms it from the stub. SetDma's from the SPU part copy nothing; they record the staging range as pack bytes.

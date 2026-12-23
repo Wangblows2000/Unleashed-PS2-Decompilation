@@ -72,10 +72,13 @@ static int cold_read(uint32_t pg, void *buf) {
  *    cost order: slots that hold nothing unique first (empty, or a page some frame also holds:
  *    dc_cold_l2_release_idle), then re-creatable textures and VRAM-held ANON pages, then code pages, those unused for
  *    L2_IDLE_FLIPS flips first (dc_cold_l2_release_keep); never below L2_FLOOR victim slots (empty ones count: they
- *    take the pages the frame clock evicts). Hysteresis: what texture pressure takes back raises the margin (l2_keep,
- *    up to L2_KEEP_MAX); after L2_KEEP_QUIET flips without pressure it falls back one slot per L2_KEEP_DECAY, so the victims do
- *    not regrow into the VRAM the textures need again the next frame (ws-page night 0x42, p5n42: 1225 grown / 1217
- *    released in one window, the slots at 0, 185 of 235 disc page-ins re-reads). The movie player takes any slot
+ *    take the pages the frame clock evicts). The victims do not regrow into VRAM the textures need again the next frame
+ *    (ws-page night 0x42, p5n42: 1225 grown / 1217 released in one window, the slots at 0, 185 of 235 disc page-ins
+ *    re-reads): the grow margin is L2_KEEP plus what everything else held at its peak in the last L2_WIN..2 * L2_WIN flips beyond
+ *    what it holds now (dc_pvrmem_other_peak: measured). Until hw-thrash the margin was the sum of all bytes texture
+ *    pressure had taken, up to 2 MiB, also those that stayed allocated (counted twice), and fell only after 256 flips
+ *    without pressure, one slot per 16: at 1-3 updates a second the cache stood at its floor for minutes beside free VRAM
+ *    while the pages of every update came from the disc, which kept the stage at 1-3 updates a second (night 0x54, 0x4E). The movie player takes any slot
  *    (dc_cold_l2_release, src/movie/dc_movie.c).
  * A page-in of a page held in L2 is a VRAM -> frame copy: no disc access. VRAM is written with fmov.d only (one
  * 64-bit bus access per 8 bytes in the 64-bit area; no store queues, so no interplay with TA submission) and read in
@@ -86,10 +89,8 @@ static int cold_read(uint32_t pg, void *buf) {
                                               * g67 fault functions; i16: 22, the g75 L2-hit functions + DR PROF set) */
 #define L2_MAX   128u                        /* slot table (8 MiB: never the limit) */
 #define L2_KEEP  (256u << 10)                /* least free VRAM the victims leave to the texture allocators */
-#define L2_KEEP_MAX (2u << 20)               /* margin cap (texture pressure raises it, see above) */
-#define L2_KEEP_QUIET 256u                   /* flips without texture pressure before the margin starts to fall */
-#define L2_KEEP_DECAY 16u                    /* then one slot per this many flips (a probe: if the textures still need
-                                              * it, the next release raises the margin again: <= 1 slot per 256 flips) */
+#define L2_WIN    8u                         /* a bucket of the demand peak (two are kept): at least this many flips ... */
+#define L2_WIN_MS 1000u                      /* ... and this long. A need that comes back later costs some slots given back once per bucket */
 #define L2_BLK   (DC_VM_FRAME + 64u)         /* VRAM taken per victim slot, with the pvr_mem chunk overhead */
 static uint8_t *l2s[L2_MAX];                 /* slot -> VRAM (NULL = no block); [0, l2_head) = head block */
 static uint32_t l2_head, l2_nv;              /* head slots filled, victim slots held */
@@ -488,25 +489,35 @@ int dc_cold_file_held(uint32_t sa, uint32_t eo, int in) {
  * A missed slot (free VRAM above the margin but no 64 KiB hole) is asked for again only when the free VRAM rose by a
  * slot or after 64 flips (under KOS's dlmalloc each miss was an "out of PVR memory" line: g75 DR 188 in the run) */
 static uint32_t l2_gfail_free, l2_gfail_flip;
-static uint32_t l2_keep = L2_KEEP, l2_keep_flip, l2_decay_flip, l2_keep_max;   /* grow margin (hysteresis), last raise, last decay, peak */
-static void l2_pressed(uint32_t got) {                    /* texture pressure took `got` bytes of victim slots */
-    if (!got) return;
-    l2_keep = l2_keep + got > L2_KEEP_MAX ? L2_KEEP_MAX : l2_keep + got;
+static uint32_t l2_keep = L2_KEEP, l2_keep_max;           /* grow margin now, its highest value since the last rate line */
+static uint32_t l2_pk[2], l2_cap[2] = { ~0u, ~0u }, l2_win_flip, l2_win_ms;   /* this and the last L2_WIN flips: peak of the other VRAM users, slots after a release */
+static void l2_pressed(uint32_t got) {                    /* texture pressure took `got` bytes of victim slots: no more slots than are left
+                                                           * for a window (a peak in bytes does not show a need for one large hole) */
+    if (got && l2_nv < l2_cap[0]) l2_cap[0] = l2_nv;
+}
+static uint32_t l2_window(void) {                         /* once per flip: sets l2_keep, returns the slot cap */
+    uint32_t now = 0, pk = dc_pvrmem_other_peak ? dc_pvrmem_other_peak(&now) : 0;
+    if (pk > l2_pk[0]) l2_pk[0] = pk;
+    pk = l2_pk[0] > l2_pk[1] ? l2_pk[0] : l2_pk[1];
+    l2_keep = L2_KEEP + (pk > now ? pk - now : 0);
     if (l2_keep > l2_keep_max) l2_keep_max = l2_keep;
-    l2_keep_flip = l2_flip;
+    const uint32_t cap = l2_cap[0] < l2_cap[1] ? l2_cap[0] : l2_cap[1];
+    const uint32_t ms = (uint32_t)timer_ms_gettime64();
+    if (l2_flip - l2_win_flip >= L2_WIN && ms - l2_win_ms >= L2_WIN_MS) {
+        l2_pk[1] = l2_pk[0]; l2_pk[0] = now; l2_cap[1] = l2_cap[0]; l2_cap[0] = ~0u; l2_win_flip = l2_flip; l2_win_ms = ms;
+    }
+    return cap;
 }
 unsigned dc_cold_l2_grow(uint32_t vram_free) {
     unsigned n = 0;
     l2_flip++;                                            /* the idle clock of dc_cold_l2_release_idle */
     if (!l2s[0]) return 0;                                /* no L2 (no .cold or no head block) */
-    if (l2_keep > L2_KEEP && l2_flip - l2_keep_flip >= L2_KEEP_QUIET && l2_flip - l2_decay_flip >= L2_KEEP_DECAY) {
-        l2_keep = l2_keep - L2_KEEP > DC_VM_FRAME ? l2_keep - DC_VM_FRAME : L2_KEEP; l2_decay_flip = l2_flip;
-    }
+    const uint32_t cap = l2_window();
     if (l2_gfail_flip && vram_free < l2_gfail_free + L2_BLK && l2_flip - l2_gfail_flip < 64) return 0;
     l2_gfail_flip = 0;
-    for (uint32_t s = L2_HEAD; s < L2_MAX && vram_free >= l2_keep + L2_BLK; s++) {
+    for (uint32_t s = L2_HEAD; s < L2_MAX && l2_nv < cap && vram_free >= l2_keep + L2_BLK; s++) {
         if (l2s[s]) continue;
-        pvr_ptr_t p = DC_PVRMEM_TOP(DC_VM_FRAME);
+        pvr_ptr_t p = DC_PVRMEM_CODE(DC_VM_FRAME);
         if (!p) { l2_gfail_free = vram_free; l2_gfail_flip = l2_flip; break; }
         int old = irq_disable();
         l2_page[s] = 0xFFFF; l2_use[s] = 0; l2_fl[s] = l2_flip; l2s[s] = (uint8_t *)p; l2_nv++;
@@ -524,7 +535,7 @@ unsigned dc_cold_l2_grow(uint32_t vram_free) {
  * (dc_cold_l2_release_keep, after the textures of retired frames and the VRAM-held ANON pages: a texture comes back
  * from RAM, a code page that left L2 from the disc, 40-200 ms): any slot, in the order empty, held by a frame, unused
  * for L2_IDLE_FLIPS flips, the rest. Modes 1 and 2 (texture pressure) leave L2_FLOOR victim slots, empty ones
- * included, and raise the grow margin by what they take (g62 DR: L2 drained to 0 slots -> 28 page-ins in 2 s; p5n42
+ * included, and cap the slots for a window (l2_pressed; g62 DR: L2 drained to 0 slots -> 28 page-ins in 2 s; p5n42
  * night: the floor counted only unique pages, so empty slots went to 0 each frame and were regrown each flip). */
 static uint32_t l2_release(uint32_t bytes, int mode) {
     uint32_t got = 0;
@@ -569,7 +580,7 @@ uint32_t dc_cold_l2_release_keep(uint32_t bytes) { return l2_release(bytes, 2); 
  * most recently used slot is the oldest (empty slots and pages a frame also holds count as never used) is freed, unless
  * that would leave fewer than L2_FLOOR victim slots (l2_release's rule).  code 0: only runs whose slots hold nothing
  * unique (asked before the texture evictions); code 1: runs with code pages too (after them: textures go before code
- * pages).  1 = freed (at least bytes contiguous, plus whatever free VRAM borders the run; raises the grow margin as
+ * pages).  1 = freed (at least bytes contiguous, plus whatever free VRAM borders the run; caps the slots as
  * l2_release does); 0 = no such run, nothing changed. */
 int dc_cold_l2_release_span(uint32_t bytes, int code) {
     const uint32_t need = (bytes + 96u + DC_VM_FRAME - 1) / DC_VM_FRAME;
@@ -631,6 +642,7 @@ uint32_t dc_cold_l2_yield(void) {
     uint32_t a = 0;
     if (s != ~0u) { a = (uint32_t)(uintptr_t)l2s[s]; l2_drop(s); l2s[s] = NULL; l2_nv--; l2_released++; l2_count(); }
     irq_restore(old);
+    if (a && dc_pvrmem_not_code) dc_pvrmem_not_code((void *)(uintptr_t)a);
     return a;
 }
 /* dc_cold_init, before the region is added (no page mapped, the pool is free): head pages -> VRAM, read straight into
@@ -804,10 +816,10 @@ static void *reporter(void *a) {
  * every serial log shows the paging rate of each phase (steady phases should print nothing). */
 /* Gameplay cluster (memory plan item 6, i12: the whole cluster [__cold_tier_play, __cold_tier_menu), core first, up to the pin
  * limit; with 32 frames 20 pin, so stage play runs without frame thrash). Gameplay core: .cold tiers fixed at build time (coldsplit.py symbols __cold_tier_NAME from the
- * "#tier" lines of src/mem/cold_order.txt, tests/mem/coldtiers.py). [__cold_tier_play, __cold_tier_night) = code run in
- * at least half of the steady day-stage gameplay windows, [__cold_tier_night, __cold_tier_pt) = the same for night
- * (Werehog) stages, not already in the day core (__cold_tier_pt starts the gameplay code the menus share, which is not
- * core: without a pt tier the night core ends at __cold_tier_play2). Both lie in the L2 head (VRAM, read at boot), as do the rest of the
+ * "#tier" lines of src/mem/cold_order.txt, tests/mem/coldtiers.py). [__cold_tier_play, __cold_tier_day) = code run in
+ * every update of day and night stages, [__cold_tier_day, __cold_tier_night) = of day stages only, [__cold_tier_night,
+ * __cold_tier_pt) = of night (Werehog) stages only; pt = gameplay code the menus share, play2 = code run in some updates (first), then
+ * the rest (tests/mem/coldexec.py, from the functions the cache simulator saw run). All lie in the L2 head (VRAM, read at boot), as do the rest of the
  * gameplay cluster, the menu loops and the stage-load code: pinning reads no disc. When gameplay starts (mode word
  * 0x0087099C = 4 = MActionSonic after another mode, boot also starts at 4, and the action mode's state word
  * [0x00872CAC]+0x1C = 8 = play), this thread copies the core of that stage type into frames and pins them (dc_vm_pin;
@@ -815,6 +827,7 @@ static void *reporter(void *a) {
  * else (load states 1-7, a restart, any other mode) unpins them, so the stage load keeps every frame for the load
  * code. Stage type: the stage record's night flag (0x0087F7C4, 1 = night), the same for every stage. */
 extern char __cold_tier_play[] __asm__("__cold_tier_play") __attribute__((weak));
+extern char __cold_tier_day[] __asm__("__cold_tier_day") __attribute__((weak));
 extern char __cold_tier_night[] __asm__("__cold_tier_night") __attribute__((weak));
 extern char __cold_tier_play2[] __asm__("__cold_tier_play2") __attribute__((weak));
 extern char __cold_tier_pt[] __asm__("__cold_tier_pt") __attribute__((weak));
@@ -965,8 +978,7 @@ static void play_watch(void) {
     int ok;
     uint32_t m = game_word(MODE_VA, &ok);
     if (!ok) return;
-    uint32_t d0 = (uint32_t)(uintptr_t)__cold_tier_play & ~(DC_VM_FRAME - 1), d1 = (uint32_t)(uintptr_t)__cold_tier_night;
-    uint32_t n0 = d1 & ~(DC_VM_FRAME - 1), n1 = (uint32_t)(uintptr_t)(__cold_tier_pt ? __cold_tier_pt : __cold_tier_play2);
+    uint32_t d0 = (uint32_t)(uintptr_t)__cold_tier_play & ~(DC_VM_FRAME - 1), n1 = (uint32_t)(uintptr_t)(__cold_tier_pt ? __cold_tier_pt : __cold_tier_play2);
     uint32_t e = __cold_tier_menu ? ((uint32_t)(uintptr_t)__cold_tier_menu + DC_VM_FRAME - 1) & ~(DC_VM_FRAME - 1) : n1;   /* cluster end */
     if (e < n1) e = n1;
     uint32_t ms = 0, mp = m == MODE_ACTION ? game_word(MS_PTR_VA, &ok) : 0;
@@ -1016,13 +1028,15 @@ static void play_watch(void) {
         if (__cold_vu1_play && __cold_vu1_play_end)
             for (uint32_t va = (uint32_t)(uintptr_t)__cold_vu1_play & ~(DC_VM_FRAME - 1), k = 0;
                  va < (uint32_t)(uintptr_t)__cold_vu1_play_end && k < 3 && core_pages < PW_MAX; va += DC_VM_FRAME, k++) pg[core_pages++] = va;
-        if (core_night)
-            for (uint32_t va = n0; va < n1 && core_pages < PW_MAX; va += DC_VM_FRAME) pg[core_pages++] = va;
-        for (uint32_t va = d0; va < e && core_pages < PW_MAX; va += DC_VM_FRAME) {   /* day core, then pt + play2 */
-            uint32_t k = 0;
-            while (k < core_pages && pg[k] != va) k++;
-            if (k == core_pages) pg[core_pages++] = va;   /* not listed yet (the night pages, n0 shared with the core) */
-        }
+        /* the common core, the core of this stage type, pt + play2, and last the pages only the other type runs */
+        uint32_t s1 = (uint32_t)(uintptr_t)(__cold_tier_day ? __cold_tier_day : __cold_tier_night), s2 = (uint32_t)(uintptr_t)__cold_tier_night;
+        const uint32_t part[4][2] = { { d0, s1 }, { core_night ? s2 : s1, core_night ? n1 : s2 }, { n1, e }, { d0, e } };
+        for (int i = 0; i < 4; i++)
+            for (uint32_t va = part[i][0] & ~(DC_VM_FRAME - 1); va < part[i][1] && core_pages < PW_MAX; va += DC_VM_FRAME) {
+                uint32_t k = 0;
+                while (k < core_pages && pg[k] != va) k++;
+                if (k == core_pages) pg[core_pages++] = va;   /* not listed yet (a page two parts share) */
+            }
     }
     while (next < core_pages && tries < 64) {                /* copy in (L2 head) and pin, one page at a time */
         uint32_t va = pg[next], hp = va - cold_lo < l2_head * DC_VM_FRAME && l2_head <= 32 ? (va - cold_lo) / DC_VM_FRAME : 32;

@@ -20,11 +20,11 @@ Every overlay function is translated from the BIN (MIPS -> mips2c -> SH-4, as ga
 name func_XXXXXXXX; each overlay links into its own image against the main ELF's symbols (absolute), so the main image
 holds no overlay code. Each image is linked at its own fixed window (WIN, inside src/platform/dc_overlay.h DC_OVL_VA) and
 is read-only code + constants, demand-paged by dc_overlay.c through dc_vmem: no run-time relocation, no resident image.
-Image 'DCO2' (little endian; struct dc_ovl_hdr): sector 0 = header {magic, MWo3 id, load, window va, code size, pages,
+Image 'DCO3' (little endian; struct dc_ovl_hdr): sector 0 = header {magic, MWo3 id, load, window va, code size, pages,
 cstart, cend, fend, function count + offset, own / main code-pointer counts + offsets, unresolved, main ELF stamp
-(&dc_ovl_missing, game_funcs_count), hot block bytes, name[16], sum32 per 64 KiB page}; then the code (page k at byte 2048 + 64 KiB k);
-then the tables, every value fixed here: functions {PS2, SH-4} sorted, own-data words {at, SH-4 value}, main-data words
-{at, SH-4 value, PS2 value}. Build-time proofs (image fails otherwise): no overlay function is reached with interrupts
+(&dc_ovl_missing, game_funcs_count), hot block bytes, code offset, name[16], sum32 per 64 KiB page}; then the tables, every value fixed here: functions
+{PS2, SH-4} sorted, own-data words {at, SH-4 value}, main-data words {at, SH-4 value, PS2 value}; then the code (page k at
+byte code offset + 64 KiB k). Build-time proofs (image fails otherwise): no overlay function is reached with interrupts
 masked or from an emulated interrupt handler (tests/mem/pinned.py overlay contexts: a page fault there cannot block),
 and the MIPS text is never read (text_never_read: dc_overlay.c gives its whole pages back after attach).
 
@@ -453,7 +453,7 @@ OVL_VA, OVL_VSIZE, OVL_MAXPG, PAGE = 0x60000000, 0x01000000, 32, 0x10000
 WIN = {'ENM_DAY': (0x60000000, 0x200000), 'ENM_NIGH': (0x60200000, 0x200000)}
 WIN.update({n: (0x60400000 + k * 0x80000, 0x80000) for k, n in enumerate(NAMES[2:])})
 TAB_CAP = {0x008CEA00: 0xC000, 0x00983B00: 0x3000}   # resident function-table bytes per region (DC_OVL_TAB1, DC_OVL_TABBUF)
-DCO2 = 0x324F4344
+DCO3 = 0x334F4344
 
 def nm_syms(path, flag=None):
     r = subprocess.run(['sh-elf-nm'] + ([flag] if flag else []) + [path], capture_output=True, text=True, check=True).stdout
@@ -582,7 +582,7 @@ def text_never_read(ovls):
     return bad, rep
 
 def run_image(args):
-    """per overlay: objects + libgcc linked at its window (main symbols absolute from --elf) -> DCO2 image + tables"""
+    """per overlay: objects + libgcc linked at its window (main symbols absolute from --elf) -> DCO3 image + tables"""
     out = args.out; img = os.path.join(out, 'img'); os.makedirs(img, exist_ok=True)
     man = json.load(open(os.path.join(out, 'manifest.json')))['overlays']
     only = set(args.only.split(',')) if args.only else None
@@ -688,13 +688,14 @@ def run_image(args):
         if len(fn) * 8 > TAB_CAP[o.region]: raise SystemExit(f'overlays: {n}: function table {len(fn) * 8} B > {TAB_CAP[o.region]} B (dc_overlay.h)')
         sums = [sum(struct.unpack_from(f'<{min(PAGE, len(b) - k * PAGE) // 4}I', b, k * PAGE)) & 0xFFFFFFFF for k in range(npg)]
         code = b + bytes(-len(b) % 2048)
-        fn_off = DCO_HDR + len(code); own_off = fn_off + 8 * len(fn); main_off = own_off + 8 * len(own)
+        fn_off = DCO_HDR; own_off = fn_off + 8 * len(fn); main_off = own_off + 8 * len(own)
+        code_off = (main_off + 12 * len(mainp) + 2047) & ~2047   # the tables lie before the code: an attach reads one run of sectors
         he = max(sy[f'_{o.sym(a)}'] + fsz[f'_{o.sym(a)}'] for a in hot) if hot else va   # hot block end (checked below)
-        hdr = struct.pack('<19I16s', DCO2, m['id'], m['load'], va, len(b), npg, o.cstart, o.cend, o.fend, len(fn), fn_off,
-                          len(own), own_off, len(mainp), main_off, unres, main['_dc_ovl_missing'], gcount, he - va, n.encode())
+        hdr = struct.pack('<20I16s', DCO3, m['id'], m['load'], va, len(b), npg, o.cstart, o.cend, o.fend, len(fn), fn_off,
+                          len(own), own_off, len(mainp), main_off, unres, main['_dc_ovl_missing'], gcount, he - va, code_off, n.encode())
         hdr += struct.pack(f'<{OVL_MAXPG}I', *(sums + [0] * (OVL_MAXPG - npg)))
-        data = (hdr.ljust(DCO_HDR, b'\0') + code + b''.join(struct.pack('<2I', *x) for x in fn)
-                + b''.join(struct.pack('<2I', *x) for x in own) + b''.join(struct.pack('<3I', *x) for x in mainp))
+        data = (hdr.ljust(DCO_HDR, b'\0') + b''.join(struct.pack('<2I', *x) for x in fn)
+                + b''.join(struct.pack('<2I', *x) for x in own) + b''.join(struct.pack('<3I', *x) for x in mainp)).ljust(code_off, b'\0') + code
         dst = os.path.join(img, n + '.SH4')
         if not os.path.exists(dst) or open(dst, 'rb').read() != data: open(dst, 'wb').write(data)
         rep[n] = dict(code=len(b), va=va, pages=npg, functions=len(fn), fn_bytes=8 * len(fn), own=len(own), main=len(mainp),
@@ -723,7 +724,7 @@ def run_image(args):
                          + '; '.join(f'{n}: {", ".join(t[:6])}' for n, t in traps.items()))
 
 def run_hot(args):
-    """PROF serials (tools/prof: 'PROF R pc pr n ...' triples) -> HOT: every overlay function a sample's pc or pr falls in,
+    """PROF serials (tools/prof: 'PROF R pc pr n ...' triples) or cache simulator dumps (cachesim_K.txt) -> HOT: every overlay function a sample's pc or pr falls in,
     by the image ELFs of --out (img/<NAME>.elf, linked at the run-time windows), merged into the file (sample counts add up)."""
     img = os.path.join(args.out, 'img'); syms = []
     for n in NAMES:
@@ -734,6 +735,10 @@ def run_hot(args):
     syms.sort(); starts = [x[0] for x in syms]; hits = {}
     for path in args.serial:
         for l in open(path, errors='replace'):
+            if l.startswith('P ') and l.split()[2] != '0':   # cache simulator dump (docs/SH4_PERF.md): each function run in the window, once
+                v = int(l.split()[1], 16); i = bisect.bisect_right(starts, v) - 1
+                if OVL_VA <= v < OVL_VA + OVL_VSIZE and i >= 0 and v == starts[i]: hits.setdefault(syms[i][2], {})[syms[i][3]] = 1
+                continue
             if not l.startswith('PROF R '): continue
             w = l.split()[2:]
             for k in range(0, len(w) - 2, 3):

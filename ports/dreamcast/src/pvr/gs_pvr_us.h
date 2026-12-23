@@ -1,6 +1,6 @@
 /* gs_pvr_us.h: the live-upload index of src/pvr/gs_pvr.c (us[] by first GS block, uu used-slot bits), included there
  * after its tables and by the host test tests/pvr/us_shift_eq.c. The includer defines UPL_MAX and
- *   uint16_t ub0[UPL_MAX], ub1[UPL_MAX], us[UPL_MAX]; int nus, upl_hi; uint32_t uu[UPL_MAX / 32], us_gen; int us_keep;
+ *   uint16_t ub0[UPL_MAX], ub1[UPL_MAX], us[UPL_MAX]; int nus, upl_hi; uint32_t uu[UPL_MAX / 32], uz[UPL_MAX / 32], us_gen; int us_keep;
  * (static in gs_pvr.c). Invariant: us[0..nus) = the live slots in ascending ub0, live ranges disjoint. */
 #ifndef GS_PVR_US_H
 #define GS_PVR_US_H
@@ -49,9 +49,9 @@ static int us_overlap_k(int kl, uint32_t b0, uint16_t *o) {
     return n;
 }
 static __attribute__((unused)) int us_overlap(uint32_t b0, uint32_t b1, uint16_t *o) { return us_overlap_k(us_lt(b1), b0, o); }
-static int upl_free_lo(void) {                 /* lowest free slot below upl_hi, -1: none */
+static int upl_free_lo(void) {                 /* lowest slot below upl_hi neither live nor asleep (uz), -1: none */
     for (int w = 0; w * 32 < upl_hi; w++)
-        if (~uu[w]) { const int i = w * 32 + __builtin_ctz(~uu[w]); return i < upl_hi ? i : -1; }
+        if (~(uu[w] | uz[w])) { const int i = w * 32 + __builtin_ctz(~(uu[w] | uz[w])); return i < upl_hi ? i : -1; }
     return -1;
 }
 /* us[k0 .. k0 + n): the n uploads (slots o[0..n)) a new upload's range overlapped, released by xfer_start with

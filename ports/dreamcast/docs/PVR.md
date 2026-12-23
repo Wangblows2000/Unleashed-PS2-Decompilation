@@ -142,6 +142,16 @@ pack. Residency, identity, disc and RAM follow from that.
   (texture swapping, in-place re-uploads, staging copies). Unclaimed parked VRAM is freed with the deferred-free
   stamp of the views that used it; under VRAM pressure (`tex_evict`) parked VRAM goes first. An adopted copy keeps
   the old stamp, so a later release cannot free it under a frame still in flight. Counters `reuse` / `park` / `drop`.
+- Park table size (hw-upload 2026-12-22): the game uploads a texture before nearly every use, so per drawn update the
+  same textures replace each other in GS memory (Apotos night 571 uploads, Dragon Road start 557, tutorial 228; skipped
+  updates upload nothing, so divide by the drawn frames, not by the flips). `upl` and its bytes on the GS-PVR line count
+  those GS transfers, not VRAM loads (loads = `dma` + `sq`, or `loaded` on the `GS-PVR UPL` line, with the reason the
+  copy was gone). With 64 park entries a cycle of 68-87 textures dropped each copy just before its re-upload: 2174 of
+  2578 loads of the night run and 1215 of 1567 of Dragon Road were `table full`; view table, VRAM budget, CLUTs and
+  PVR waits caused none. `PARK_MAX` 128, per drawn update: night 29.9 loads / 67 KB / 2.95 ms -> 0.1 / 0.1 KB / 0.03 ms,
+  Dragon Road 14.5 / 76 KB / 1.62 ms -> 0 (Flycast times; DMA is instant there). Watch `peak N of 128`.
+- What an upload costs now: identification only. Cache simulator, Dragon Road start: about 5.5 ms of 73.6 ms per
+  update for ~550 uploads (xfer_feed, upl_release, dc_vm_peek, xfer_start, xfer_begin), mostly instruction-cache misses.
 - Multi-pack API kept for packs outside the AFS (tests, development): `gs_pvr_attach_pack` (up to 8),
   `gs_pvr_detach_pack` (releases uploads identified from it). Hashing runs only while a pack is attached (release).
 - VQ gate per class (`pvrtex.VQ_GATE`, class from the inventory path: AFS entry name, then container/file names such
@@ -255,14 +265,14 @@ Main RAM behind the skipped features (2026-12-09, for the 16 MiB fit, docs/MEMOR
 | GIF -> GS transfer (PATH3) | shared chunked TA pool, one TA DMA per run of pool-contiguous chunks at flip (or mid-frame batch flush when the pool / scene table is full); SQ fallback | DMAC ch2 -> TA FIFO | done | a flushed batch loses depth continuity | submit 56-120 us/frame (DMA) vs 190-873 us (SQ); `pvrtest_flush` 12/12 with 5 flushes per frame |
 | GS primitive order | in-list order kept, TR autosort off (presort); no-depth-test prims after TR/PT are promoted to TR/PT so 2D layering survives OP->PT->TR list order | ISP/TSP | done | promoted OP prims are drawn with ONE/ZERO in TR | cell (3,2) |
 | Render targets (FRAME != display) | scene per target; sampling a target seals its scene and renders it to texture first (ping-pong buffers, background copy of earlier content) | PVR render-to-texture | done | RGB565 output only (alpha of 32-bit targets lost) | cell (1,2) two passes |
-| Framebuffer-sourced textures | display-sized targets render to a shared 640x480 capture (render pitch 640, sampled as a 1024x512 stride texture, `TEXTURE_MODULO` 20: 600 KiB instead of 1 MiB per buffer, 2026-12-13) | PVR RTT | done | one capture pool: two different screen-sized targets sampled in one frame conflict | cell (2,2) = copy of (0,0), mean diff < 12 |
+| Framebuffer-sourced textures | display-sized targets render to a shared 640x480 capture (render pitch 640, sampled as a 1024x512 stride texture, `TEXTURE_MODULO` 20: 600 KiB instead of 1 MiB per buffer, 2026-12-13) | PVR RTT | done | captures come from one pool, a buffer is taken when a scene is rendered and only if nothing still needs it (`scn_dst`; as many as there are pictures still to be read: the newest of each screen target and every older one an open scene has sampled, at most `SCR_N` = 9 (5.4 MB); game logs so far: 2) | cell (2,2) = copy of (0,0), mean diff < 12 |
 | GS Z (ZTST GEQUAL/GREATER/ALWAYS) | STQ prims: z = Q; non-STQ: z from a per-frame fit Zgs = a + b*Q | ISP depth (1/w float) | done | needs >= 5% Q spread among depth-tested STQ prims; before the fit: Z * 2^-zbits + 1e-6 | cell (3,1) boundary at x = 560; fit a=1000 b=8e6 recovered exactly |
 | GS textures CT32/CT24/CT16, T8/T4 + CLUT | build-time records (assets/tools/pvrtex) stored in the asset itself (native leaves, identified by source address) or in a pack (keyed by transfer hash); T4 PAL4, T8 baked VQ/16-bit, CT32 565/1555/4444, CT16 1555 | TSP twiddled 565/1555/4444, VQ, PAL4; DMAC ch2 VRAM64 | done (test ELFs); in game after the AFS plugin is applied | T8 VQ lossy (gate per class: UI 40 dB, world/character 30, particles 28); T8 that fail VQ cost 2 B/texel; ARGB8888 palette | dev ELF: 73/73 records bit-exact vs runtime converter; `pvrtest_inl`: native leaves == original-byte path pixel for pixel (10 textures, 3 paths) |
 | GS upload source lifetime (GS keeps its copy) | native-leaf uploads load their VRAM texture / copy their CLUT at transfer time; freed when a later upload or render target overwrites the GS blocks (the game's only texture release); a re-upload of the same record within the next frame reuses the VRAM (no load) | VRAM, malloc (CLUT) | done (test) | live GS copies are not evictable (like GS memory, bounded by the game's GS use); parked copies are | `pvrtest_inl` row C (staging buffer overwritten before the draw); lifetime run: release -> free VRAM back to baseline, reuse 16/16 in place and on swap |
 | CLUT bank management | 64 units of 16 keyed by CLUT record identity (shared across CBPs/re-uploads); reuse after retirement, else steal a unit unused by the current frame (counted), else drop (counted) | palette RAM | done | stolen unit may show in an in-flight frame; T8 never uses palette RAM | pressure run: 0 steals, 0 full, 12/12 |
 | GS memory (4 MiB) | texture VRAM budget + LRU eviction of re-creatable views whose frames retired; frees deferred until retirement | 8 MiB VRAM | done | budget is soft: textures still used by unretired frames are kept | pressure run: 252 evictions, 12/12 |
 | ALPHA blend | Cs/Cd/0 x As/Ad/FIX -> PVR src/dst factors | TSP blend | partial | subtractive and other combinations approximated (SRCALPHA/INVSRCALPHA, warned); Ad treated as 1; no overbright | cell (1,1) |
-| Alpha test GEQUAL/GREATER | PT list, ALPHA_REF 0x80 | PT list | partial | LESS/LEQUAL/EQUAL ignored; ref fixed at 0x80 | cell (2,1) |
+| Alpha test GEQUAL/GREATER | PT list, ALPHA_REF 0x80, blend always SRCALPHA / INVSRCALPHA (hw-order 2026-12-22; was ONE / ZERO without GS blending) | PT list | partial | LESS/LEQUAL/EQUAL ignored; ref fixed at 0x80; Flycast discards failing texels with any pair, so the pair is checked by the PVR-GUARD line, console check pending | cell (2,1); `pvrtest_strm` case 16 |
 | Fog (FGE) | vertex fog via offset colour alpha | TSP vertex fog | partial | fog table not programmed from FOGCOL yet | not tested |
 | Scissor | PVR user clip (32 px tiles, rounded outward) | TA user clip | partial | tile granular | cells clip correctly; no finer test |
 | CLAMP | REPEAT / CLAMP per axis | TSP UV clamp | partial | REGION_* modes not emulated | |
@@ -359,7 +369,7 @@ The present copy (512 -> 640 columns, linear 565) is 4.1 / 11.3 ms of every pict
 `src/pvr/ta_pass.h` drops the translucent runs that draw nothing (the game's full-screen fade / filter quads at alpha 0, two
 to four in each stage picture, 2.5 ms each).
 `tests/pvr/fill_check.sh FILE.tad...` prints before / after and compares the pixels of every scene; `test_ta_pass self` checks
-the rule on random lists against an exact depth model.
+the rule, and the masks kept over a flush, on random lists against an exact depth model.
 
 | picture (ms) | OP | PT | TR before -> after | picture est | picture worst |
 |---|---|---|---|---|---|
@@ -374,15 +384,73 @@ the rule on random lists against an exact depth model.
 
 OP / PT / TR: the game scenes only; picture: with the present copy and tile overhead.
 
+### Budget of a streamed scene: `ta_pack` only where it is needed (hw-pack 2026-12-22)
+The room is 640 KiB less 16 (`VB_ROOM`). `strm_send` adds to `strm_vram` what the TA stores for the entries it sends:
+- by the bound, 40 bytes an entry (5 / 4), without reading them: at the close of a scene if all that is left fits that way;
+  before that up to 192 KiB (`VB_LOOSE`), if the larger of the last two streamed scenes is over 4,096 entries and would have
+  fitted unread (`strm_loose`);
+- else counted by `ta_pack`, which reads the list and takes out what draws nothing: strips outside one edge or without a
+  pixel centre, and such triangles at both ends (an even number at the front: winding kept). Most strips are decided by two
+  or three vertices.
+
+Sent + 5 / 4 of the pool stays <= `VB_ROOM` in every case (`strm_lim`, `strm_room`).
+
+| | entries per scene | read before -> after | pack + pointers, Flycast ms per scene | cache simulator, estimate for pack |
+|---|---|---|---|---|
+| Dragon Road start (shards.pad, 80 scenes) | 18,200 | all -> 15,300 | 11.9 + 1.8 -> 7.3 + 1.6 | 10.3 -> 5.2 ms |
+| night 0x3C (63 scenes) | 7,800 | all -> 2,080 | 5.7 + 0.8 -> 0.9 + 0.7 | 4.4 -> 0.7 ms |
+| tutorial 0x06 (147 scenes) | | 3,540 after | 1.4 + 0.6 after | 1.2 ms after |
+| seven day acts (639 scenes) | | 1,510 after | 3.7 (pack) -> 0.60 + 0.34 | |
+| seven night acts (792 scenes) | | 1,025 after | 3.2 (pack) -> 0.38 + 0.53 | |
+
+Per entry read (tests/pvr/packbench.sh, OP lists of seven Dragon Road pools, 21,608 entries): `ta_pack` 113 -> 68 cycles (issue
+27, misses 17, latency 24; 0.29 read misses, before 0.09: the prefetches cover less of a shorter loop), stored bytes 462 -> 475
+KB; `ta_opb_est` 9.8 -> 7.5 cycles per pool entry (12 of 128 read).
+
+Tried: reading only what the previous scene's size asks for (Dragon Road still reads 80 to 98 %); whole strips only (63 cycles,
+501 KB: too close to the room in Dragon Road); 192 KiB unread in every scene (32 scenes cut in Dragon Road instead of 2). Counting
+in the producers gives no gain: two thirds of the saving are strips outside the screen, which are cheapest never written (the
+VU1 kernels), and then the scene fits by the bound and nothing is read. Left in where nothing is read: the PVR's set-up of the
+undrawn triangles, about 14 clocks each at 100 MHz (1,500 of them, a quarter of a 10,000-entry scene: 0.2 ms; an estimate),
+and their TA transfer.
+
+Scenes still cut without a full vertex buffer: the pool full of PT + TR entries while OP streams (night 0x36 at the end of
+the run: 2,135 + 1,905 entries; the same with every entry packed). See the list streaming point below.
+### Faults a console shows and Flycast hides (hw-order, 2026-12-22, photos of the bench disc b3ae3c91)
+- Picture repeated to the right, copies at 1.25 x: a present copy (512 -> 640) rendered into the buffer it samples. The PVR
+  writes each tile back before the next one, tile columns left to right, so later tiles read new pixels. It came from a
+  mid-frame flush while the display target was open (fixed in a0ecf67f1) and lasted as long as frames flushed. Flycast
+  samples the picture from before the scene: one step of the repeat, or none. `pvrtest_strm` case 15.
+- Black boxes around leaves and hedges: punch-through headers with blend ONE / ZERO (table above). `pvrtest_strm` case 16.
+- The boxes hid a second fault, visible in both: leaves and thin bars lost by the texture diet. The game tests at GREATER 127
+  with a linear filter, so only full alpha passes. 7 stray texels (of 16,384) made a palm texture graded, and bars thinner than
+  a reduced texel fell under half coverage. `pvrtex.py` box_down / cut_level (build time, sizes unchanged): area passing the
+  test, original / before / now: palm crown 28 / 5 / 27 %, fence 24 / 8 / 23 %; 154 cut-out stage textures: mean error 6.0 ->
+  3.3 points (trial of the rule before the closest-level choice).
+- Not a fault: the near-black vertical bands between the house fronts of Rooftop Run (photo 23). The emulator shows them at the
+  same moment, and the original model has them: side walls of the houses with baked vertex colours of (17, 19, 35) of 128.
+- Dev builds report both: `PVR-GUARD: scene samples its own target`, `PVR-GUARD: punch-through blend`.
+
 ## Open issues
 - RTT output is RGB565: the alpha of 32-bit render targets is lost. ARGB4444 output would need an FB_W_CTRL switch per
   scene.
 - After a scene split, depth is not restored: the background copy carries no depth. The same holds for a mid-frame
   batch flush (TA pool, vertex buffer, scene table or VRAM): later depth-tested geometry no longer sees the earlier
-  part's depth. Counted on the report line (`flush scn / pool`, `flush vram`). Replaying the earlier geometry needs
+  part's depth. Counted on the report line (`flush scn / pool`, `flush vram`; `between scenes`: the pool was
+  full of finished scenes, nothing is cut). Exception: depth-only strips of the TR list
+  (alpha 0 or ZTST ALWAYS, with Z write: fade quads at the nearest Z, window masks) go along into the next scene
+  (`ta_zkeep`, 96 entries, not when the pool is short). A full clear in one sprite that writes Z, the first draw after
+  the flush, drops them and is a clear in the OP list; a clear in columns is a partial reset to `emit_sprite`: it goes
+  behind the masks in the TR list, and opaque geometry drawn after it in the same frame would be covered (the game clears
+  FBP 0 in columns, but for the next frame, which has no masks). Replaying the earlier geometry needs
   the vertex-buffer space whose lack caused the split. The hardware route is multi-pass (`TA_LIST_CONT`, region-array
   entries without Z clear), which keeps depth across passes of one render but still needs every pass in the vertex
   buffer; KOS has no multi-pass tile matrix (not implemented).
+- No VRAM for a capture (`no VRAM for a capture: one in use taken / scenes lost` on the report line): the scene is
+  rendered into the capture it started from (1:1 copy, right on the console too), else into one it samples, else into one
+  nothing open reads; its former owner's picture is gone. Limit: a scene that samples that same buffer scaled (512 -> 640
+  columns) reads tiles it has just written on a console (Flycast does not show it), and one cut while it samples it goes on from its own picture. A scene is lost only when there are
+  fewer buffers than pictures still to be read; the displayed target's is then the last to go.
 - List streaming streams one list per scene (the TA takes each list once per scene). The other lists of the scene
   must fit in the TA pool until the scene is sealed: on stg061 1x the PT + TR lists (0.96 MB per frame) cause the
   remaining flushes at any vertex buffer size.
@@ -393,6 +461,13 @@ OP / PT / TR: the game scenes only; picture: with the present copy and tile over
 - The VU1-output path (stress phases 8-10) still lands in PT: 2.7 MB of PT per frame in phase 9, while the host
   analysis puts 87% of stg174 in OP. The vertex alpha or TEST that path passes keeps the states PT (VU1 agent).
 - Remaining caveat: a present does not keep the displayed buffer's content into the next frame.
+- Two scenes per frame (hw-upload 2026-12-22): the game draws into FBP 0 and then copies it to the displayed FBP 0x70,
+  so each frame renders to the 600 KiB capture and then draws it as a textured full-screen quad. This is PVR time (the
+  CPU goes on), not an upload. It stays: the capture is written through the 64-bit VRAM area and the scanout reads the
+  32-bit area, so swapping the scanout address cannot show it; drawing FBP 0 straight to the display buffer leaves
+  nothing to sample when a later frame copies the old picture again (counted: 252 frames in a Dragon Road run,
+  413 in the tutorial run, none in the stage-play windows), which is not known before the frame is drawn.
+  `bgcopy` before 00d46cef also counted scenes of skipped frames, which are never sent.
 - A third re-render of the same target in one frame can overwrite a buffer that is still waiting to be sampled.
 - Sampling the previously displayed buffer (previous frame) is unsupported. So are PSM reinterpretation of targets
   (for example a T8 view of CT32), Z-buffer sampling, and offscreen targets larger than 640x480.
@@ -412,8 +487,8 @@ OP / PT / TR: the game scenes only; picture: with the present copy and tile over
   blocks, so it is bounded by what the game keeps in GS memory (4 MiB minus frame buffers), x2 for T8 textures
   stored as 16-bit. Parked copies (released, kept 2 flips for reuse) go first under pressure. If VRAM still runs out
   the preload fails (counted `fail`) and the texture is missing until re-uploaded. In game: watch `vram` / `park` /
-  `reuse` / `drop` on the report line; a high `drop` with re-uploads more than one frame apart would argue for a
-  longer park window (memory vs DMA trade, no behaviour change).
+  `reuse` / `drop` on the report line, and `dropped: table full / age / vram` on the `GS-PVR UPL` line: many `age`
+  loads would argue for a longer park window (memory vs DMA trade, no behaviour change).
 - T8 textures that stay 16-bit (below their class gate, in scopes that the RAM plan did not need to shrink, or below
   the plan's floor) cost 2 B/texel in RAM and VRAM (PS2: 1 B/texel). PAL8 keeps 1 B/texel and is used for the 34
   `btn` T8 prompts; for the rest it needs one of the four 256-entry palette banks per distinct CLUT in every frame,
