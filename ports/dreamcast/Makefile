@@ -145,6 +145,7 @@ GAME_WRAPS += memcpy memset   # exact SH4ZAM block copy/fill dispatch: src/platf
 GAME_WRAPS += sqrtf   # EE sqrt.s = sqrt(|x|): src/platform/dc_ee_math.c (docs/ABI_AUDIT.md class 5)
 GAME_WRAPS += func_0047DB50 func_0047DB40 func_00453DA0   # options 'Frame Skip' (vibration byte 0/1/N -> dc_fskip_mode, Left/Right cycle): src/platform/dc_fskip_menu.c
 GAME_WRAPS += func_0040E680 CPadInfo_SqDispatch0031C860   # cutscene skip on Start (movie first viewing; talk fast-forward): src/platform/dc_cutskip.c
+GAME_WRAPS += func_001F5A30 SquirrelObject_CompileScript   # script object left unwritten by a failed script: null object (func_001F5920 is a link-script alias): src/platform/dc_sqresult.c
 GAME_WRAPS += func_0067D008   # fprintf: dc_heapcfg.c keeps the last stderr message for dc_game_abort (docs/ABI_AUDIT.md section 24)
 # console: the interrupt-driven SCIF writer (src/platform/dc_dbgio.c) puts its queued text on the line before the CPU
 # stops taking interrupts for good (abort / assert / panic / LoadExecPS2 reboot)
@@ -178,11 +179,13 @@ GAME_WRAPS += mm_sbrk
 # CSD library blocks bound for TEMP -> a never-paged 576 KiB arena (DIRECT, carved from the ANON pool) on a 13th heap
 # descriptor with TEMP's lifetime: the HUD's per-frame project / scene / cast reads stop faulting (src/mem/dc_csdarena.c)
 GAME_WRAPS += func_00222D40
+# the end of a stage (MActionSonic_vfunc02, called through its vtable): the code pages of the teardown and the next load, read in disc order first (src/mem/dc_cold.c)
+GAME_WRAPS += func_000E7DC0
 # game behaviour policy (src/platform/dc_gamecut.c, host test th-gamecut; not exact, docs/ROADMAP_30FPS.md): HUD update
 # CsdDisp_vfunc03 0x3B5FA0 every 2nd steady-play frame with the dt carried (HUD still drawn every frame; vfunc02 starts
-# the full-rate run-in, an outside node rebuild 0x28E420 forces the next update); Havok pool GC 0x1F0DB0 1 in 16
+# the full-rate run-in, an outside node rebuild 0x28E420 / 0x28E300 forces the next update); Havok pool GC 0x1F0DB0 1 in 16
 # steady-play frames (page growth >= 2 forces a run)
-GAME_WRAPS += func_003B5FA0 CsdDisp_vfunc02 func_0028E420 func_001F0DB0
+GAME_WRAPS += func_003B5FA0 func_003A8470 func_0028E420 func_0028E300 func_001F0DB0   # 3A8470 = CsdDisp_vfunc02
 # EE newlib sprintf 0x681230 / snprintf 0x681140: native exact integer path (c d i o u x X s %, flags, widths,
 # precisions, h; arguments in registers), the rest to the originals (src/platform/dc_sprintf.c, host test th-sprintf)
 GAME_WRAPS += func_00681230 func_00681140
@@ -385,6 +388,8 @@ $(TARGET): $(OBJS) $(VU1_OBJS) $(VU0_OBJS) $(GAMETEXT) build/game/objs.list buil
 	$(PINCHECK) || { [ $$? = 3 ] && $(COLDSPLIT) && $(GAME_LINK) && $(PINCHECK); } || { rm -f $@; false; }
 	python3 tools/entry_amb.py $@ || { rm -f $@; false; }   # dc_entry_amb (mips_resolve's ambiguous game entries) into the ELF
 	python3 tools/cold_head_check.py $@ || { rm -f $@; false; }   # play..load tiers inside the pinned VRAM head (dc_cold.c L2_HEAD)
+	printf '%s\n' $(foreach w,$(GAME_WRAPS),___wrap_$(w)) | LC_ALL=C sort -u > build/wraps.want; sh-elf-nm $@ | awk '{ print $$NF }' | LC_ALL=C sort -u | LC_ALL=C comm -23 build/wraps.want - > build/wraps.miss; \
+	  [ ! -s build/wraps.miss ] || { echo "GAME_WRAPS nothing calls (vtable-only functions are named func_XXXXXXXX in fnptr.c):" `cat build/wraps.miss`; rm -f $@; false; }
 	python3 tools/weak_undef.py $@ || { rm -f $@; false; }   # no unreviewed weak-undefined symbol (address 0) in the game ELF
 	python3 tests/mem/coldcross.py $@ || { rm -f $@; false; }   # no .cold function may straddle a 64 KiB page (Flycast dynarec literal hazard)
 	python3 src/mem/tools/coldpack.py $@ build/COLD.plain
@@ -452,6 +457,7 @@ th-vmu:
 	$(MAKE) -f tests/vmu/Makefile host
 th-gdrom:
 	$(MAKE) -f tests/gdrom/Makefile host
+	sh tests/gdrom/ovlstream_host.sh
 # the M1V decoder check needs a real converted movie (MOVIES=1 conversion); MOVIES=0-only trees print SKIP
 th-movie:
 	@if [ -f assets/converted/movie/MOVIE1/M3_04.M1V ]; then $(MAKE) -C tests/movie hostcheck; \
@@ -459,6 +465,7 @@ th-movie:
 th-rules:
 	python3 tests/translator/test_rules.py && python3 tests/mem/test_family_index.py
 	python3 tests/translator/test_inarg_copy.py
+	python3 tests/translator/test_sq_result.py
 	mkdir -p build && g++ -O2 -o build/ti_assign_eq tests/translator/ti_assign_eq.cpp && build/ti_assign_eq
 th-eesched:
 	python3 tests/audit/eesched/run.py --quick

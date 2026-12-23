@@ -435,7 +435,8 @@ def crossing(elf, va, end):
     return sorted(out)
 
 def hot_closure(o, funcs, seeds):
-    """seeds + every overlay function they reach by direct calls (jal inside the overlay), sorted by address"""
+    """seeds, then every other overlay function they reach by direct calls (jal inside the overlay), both by address: what a
+    log saw run stands together, a callee no log saw does not spread it over another page"""
     out, work = set(), [a for a in seeds if a in funcs]
     while work:
         a = work.pop()
@@ -446,7 +447,7 @@ def hot_closure(o, funcs, seeds):
             if w >> 26 == 3:
                 t = ((x + 4) & 0xF0000000) | ((w & 0x3FFFFFF) << 2)
                 if t in funcs and t not in out: work.append(t)
-    return sorted(out)
+    return sorted(out, key=lambda a: (a not in seeds, a))
 # Paged windows (src/platform/dc_overlay.h DC_OVL_VA / DC_OVL_VSIZE / DC_OVL_MAXPG): each image is linked at its own
 # window, so its SH-4 addresses never change and a page of it is its file's bytes. ENM_* 2 MiB, bosses 512 KiB.
 OVL_VA, OVL_VSIZE, OVL_MAXPG, PAGE = 0x60000000, 0x01000000, 32, 0x10000
@@ -690,7 +691,8 @@ def run_image(args):
         code = b + bytes(-len(b) % 2048)
         fn_off = DCO_HDR; own_off = fn_off + 8 * len(fn); main_off = own_off + 8 * len(own)
         code_off = (main_off + 12 * len(mainp) + 2047) & ~2047   # the tables lie before the code: an attach reads one run of sectors
-        he = max(sy[f'_{o.sym(a)}'] + fsz[f'_{o.sym(a)}'] for a in hot) if hot else va   # hot block end (checked below)
+        # hot block end (checked below): the last function a log saw run; the callees behind it no log saw are not worth a pinned frame
+        he = max(sy[f'_{o.sym(a)}'] + fsz[f'_{o.sym(a)}'] for a in hot if a in hotl[n]) if hot else va
         hdr = struct.pack('<20I16s', DCO3, m['id'], m['load'], va, len(b), npg, o.cstart, o.cend, o.fend, len(fn), fn_off,
                           len(own), own_off, len(mainp), main_off, unres, main['_dc_ovl_missing'], gcount, he - va, code_off, n.encode())
         hdr += struct.pack(f'<{OVL_MAXPG}I', *(sums + [0] * (OVL_MAXPG - npg)))
@@ -704,7 +706,7 @@ def run_image(args):
         if hot:   # the hot block must be the start of the window (the link placed it first)
             if min(sy[f'_{o.sym(a)}'] for a in hot) != va: raise SystemExit(f'overlays: {n}: hot block not at the window start')
             rep[n]['hot'] = dict(functions=len(hot), bytes=he - va, pages=(he - va + PAGE - 1) // PAGE)
-            print(f'overlay {n}: hot block {len(hot)} functions ({len(hotl.get(n, ()))} profiled + direct callees), {he - va} B = '
+            print(f'overlay {n}: hot block {len(hot)} functions ({len(hotl.get(n, ()))} profiled = {he - va} B, + direct callees) = '
                   f'{(he - va + PAGE - 1) // PAGE} page(s) at the window start')
         rep[n]['page_aligned'] = brk
         print(f'overlay {n}: {len(brk)} function(s) moved to a page start (no function spans two 64 KiB pages)')

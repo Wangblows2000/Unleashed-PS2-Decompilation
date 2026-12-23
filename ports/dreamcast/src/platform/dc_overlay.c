@@ -194,16 +194,33 @@ __attribute__((constructor)) static void ovl_region(void) {
     if (dc_vm_add_paged(DC_OVL_VA, DC_OVL_VSIZE, NULL, ovl_fill, NULL)) printf("OVL: paged region setup failed\n");
 }
 
-/* Patch-table records [off, off + n * sz) of region r's file, through the stream buffer; fn(record) each. 0 ok */
-static int stream(int r, uint32_t off, uint32_t n, uint32_t sz, void (*fn)(const uint32_t *)) {
-    uint8_t *buf = tab + DC_OVL_TABBUF;
-    const uint32_t per = (DC_OVL_TAB - DC_OVL_TABBUF) / 24 * 24 / sz;   /* whole records of 8 or 12 bytes */
-    for (uint32_t i = 0; i < n; i += per) {
-        uint32_t k = n - i < per ? n - i : per;
-        if (dc_disc_read_bytes(&res[r].f, off + i * sz, k * sz, buf)) return -1;
-        for (uint32_t j = 0; j < k; j++) fn((const uint32_t *)(buf + j * sz));
+/* Patch-table records [off, off + n * sz) of region r's file; fn(record) each. Whole sectors in as few commands as the buffer allows: the
+ * tables follow each other on the disc, and a command per sector cost the attach 34 of them. buf: 32-byte aligned, cap >= 2 sectors.
+ * keep: the sector two tables share stays for the next call with the same buffer (reading it again is a step back: a seek). 0 ok */
+static uint32_t keep;                                    /* file sector the last call left at buf + 0 (0 = none: that is the header) */
+static int stream(int r, uint32_t off, uint32_t n, uint32_t sz, void (*fn)(const uint32_t *), uint8_t *buf, uint32_t cap) {
+    uint32_t first = off / 2048, next = first;           /* sectors [first, next) are in buf */
+    const uint32_t end = (off + n * sz + 2047) / 2048;
+    if (keep && keep == first) next++;
+    else if (off % 2048 && n) {                           /* shared with the function table: in the sector cache */
+        if (dc_disc_read_bytes(&res[r].f, off, 2048 - off % 2048, buf + off % 2048)) return -1;
+        next++;
+    }
+    for (uint32_t i = 0; i < n; ) {
+        const uint32_t held = next - first, room = cap / 2048 - held, k = end - next < room ? end - next : room;
+        if (k && disc_read(res[r].f.lba + next, k, buf + held * 2048)) return -1;
+        next += k;
+        for (; i < n && off + (i + 1) * sz <= next * 2048; i++) fn((const uint32_t *)(buf + (off + i * sz - first * 2048)));
+        if (next - first > 1) memcpy(buf, buf + (next - 1 - first) * 2048, 2048);   /* the last one: a record that crosses the end */
+        first = keep = next - 1;
     }
     return 0;
+}
+/* the free part of the table block: region 1's function table too while no boss overlay is resident */
+static uint8_t *sbuf(int r, uint32_t *cap) {
+    const uint32_t o = r || res[1].on ? DC_OVL_TABBUF : DC_OVL_TAB1;
+    *cap = DC_OVL_TAB - o;
+    return tab + o;
 }
 static void own_set(const uint32_t *p) { if (p[1]) *(volatile uint32_t *)(uintptr_t)p[0] = p[1]; }
 static void main_set(const uint32_t *p) { if (p[1]) *(volatile uint32_t *)(uintptr_t)p[0] = p[1]; }
@@ -212,10 +229,10 @@ static void main_back(const uint32_t *p) { *(volatile uint32_t *)(uintptr_t)p[0]
 static void detach(int r) {
     if (!res[r].on) return;
     const dc_ovl_hdr *h = &res[r].h;
-    if (stream(r, h->main_off, h->nmain, sizeof(dc_ovl_main), main_back)) {
+    res[r].on = 0;                       /* first: its function table is the buffer (the caller loads the next one there) */
+    if (stream(r, h->main_off, h->nmain, sizeof(dc_ovl_main), main_back, tab + (r ? DC_OVL_TAB1 : 0), r ? DC_OVL_TAB - DC_OVL_TAB1 : DC_OVL_TAB1)) {
         dc_trace_dump(); printf("OVL: %s: read error restoring main-data code pointers\n", h->name); arch_exit();
     }
-    res[r].on = 0;
     res[r].tlo = res[r].thi = 0;
 }
 
@@ -258,10 +275,18 @@ static int attach(char *buf) {
         printf("OVL: not an MWo3 overlay at %p (id %lu load %08lx)\n", buf, (unsigned long)id, (unsigned long)load); return -1;
     }
     int r = REGION(load);
-    detach(r);   /* the region's previous overlay: its PS2 image is being overwritten (as on the PS2) */
-    if (load_image(buf + 0x20, id, load, r)) return -1;
     const dc_ovl_hdr *h = &res[r].h;
-    if (stream(r, h->own_off, h->nown, sizeof(dc_ovl_own), own_set) || stream(r, h->main_off, h->nmain, sizeof(dc_ovl_main), main_set)) {
+    /* The overlay that is resident already (most stage changes): header, function table and the patched words of main data are what an
+     * attach would make them, so only the words of its own data, which the read just rewrote, are set again. */
+    const int same = res[r].on && h->id == id && h->load == load;
+    if (!same) {
+        keep = 0;
+        detach(r);   /* the region's previous overlay: its PS2 image is being overwritten (as on the PS2) */
+        if (load_image(buf + 0x20, id, load, r)) return -1;
+    }
+    uint32_t cap; uint8_t *b = sbuf(r, &cap);
+    keep = 0;                            /* another file, or the buffer was written to */
+    if (stream(r, h->own_off, h->nown, sizeof(dc_ovl_own), own_set, b, cap) || (!same && stream(r, h->main_off, h->nmain, sizeof(dc_ovl_main), main_set, b, cap))) {
         printf("OVL: %s: read error (code-pointer tables)\n", h->name); res[r].on = 0; return -1;
     }
     /* The MIPS text [cstart, cend) is never executed and never read (tools/overlays.py image: no load or store of the

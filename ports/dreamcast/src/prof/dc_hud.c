@@ -9,6 +9,7 @@
  *   A  ms per second on AICA / G2: G2 DMA waits + CPU copies to sound RAM (G2 FIFO)
  *   C  ms per second in .cold code page-ins (L2 VRAM copy or disc read + decode, dc_cold.c cold_fill)
  *   T  PVR render timeouts since boot, once there was one (pvr_wait_ready gave up; the 20th paints the hang report)
+ *   L  TA list continuations since boot / longest wait for the TA before one in us (pvr_ta.c ta_pass_begin), once there was one
  *   H  us this line itself costs per drawn frame (text rebuild + framebuffer writes, last window; 330 = 1% of 33 ms)
  *   X  VRAM faults since boot. X0 = none, and the boot self-test proved that the read-back sees a damaged line; X? = it did
  *      not run, X! = it failed (a missing count proves nothing then). Else a letter and a count per kind, in place of A and H:
@@ -85,6 +86,7 @@ static void build(uint32_t now) {
     if (!vf) { *p++ = ' '; *p++ = 'A'; p = put_u(p, (pv[DCP_AICA] - p0[DCP_AICA]) / dt); }
     *p++ = ' '; *p++ = 'C'; p = put_u(p, (pv[DCP_COLD] - p0[DCP_COLD]) / dt);
     if (dc_perf_rtmo) { *p++ = ' '; *p++ = 'T'; p = put_u(p, dc_perf_rtmo); }
+    if (dc_perf_passes) { *p++ = ' '; *p++ = 'L'; p = put_u(p, dc_perf_passes); *p++ = '/'; p = put_u(p, dc_perf_pass_us); }
     *p++ = ' '; *p++ = 'X';
     if (dc_perf_vtest != 1) *p++ = dc_perf_vtest ? '!' : '?';
     else if (!vf) *p++ = '0';
