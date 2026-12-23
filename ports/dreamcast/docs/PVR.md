@@ -502,7 +502,18 @@ cut covers what was in front of it. Flycast shows the same (same pads, same disc
 - `ta_pack` reads less: more scenes fit by the bound.
 - Flycast has neither limit, nor the register: what the sets hold on a console is computed (`PVR-GUARD` checks both caps per set).
 
-@@FLOOR@@
+Flycast, stage start, countdown and 480 fields of running (cumulative counters at the end; before = hw-c16):
+
+| | mid-frame cuts | of them by pointers | pointer accounting, whole run |
+|---|---|---|---|
+| Jungle Joyride day 0x24 | 20 -> 0 | 0 -> 0 | 28 -> 27 ms |
+| Eggmanland day 0x2A | 33 -> 0 (18 with 1,136 KiB and 36,000 words) | 17 -> 0 | 193 -> 51 ms |
+| Dragon Road start (shards.pad; with 1,136 KiB and 36,000 words) | 0 | 0 | |
+
+The planks lie under Sonic in Jungle Joyride, also 300 fields into the run, where the old build shows water only; the lava floor no longer covers him.
+Frames that were not cut before have the same pixels. No large scene waited for its set in play, as far as the PVR-PEAK lines go.
+`pvrtest_strm` 25 cases, `ta_pack.sh` pass (with the TA's register at most 53,600 of 60,000 words; by the estimate alone, which only Flycast
+uses, 51 of 5,944 synthetic scenes pass the cap by up to a tenth). Not run on a console.
 
 ### TA checker counted one unit too many (2026-12-23)
 The bench sweep before 15a printed `vertex buffer overflow` three times on night 0x36 (641 of 640 KiB). `pvr_ta.c` opened a new unit as soon as

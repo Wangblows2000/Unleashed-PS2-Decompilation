@@ -12,7 +12,7 @@
  * Case 2 has strips of the full height: more pointers than one scene may take (over twice the cap in one scene, a console
  * drops the last objects), so the backend must end scenes early: everything still drawn, the mask kept (ta_zkeep).
  * Case 3 sends 407 KiB, the size of a drawn frame of stage 0x3C: one scene, no flush. Case 4 stores more than the vertex
- * buffer holds (fogged strips of 480 vertices, about 1.08 times its size stored; few object pointers): a flush after the mask, the
+ * buffer holds (fogged strips of 480 vertices, about 1.13 times its size stored; few object pointers): a flush after the mask, the
  * mask kept.
  * Case 5: the same with a full-screen alpha 0 quad (ZTST ALWAYS, nearest Z) after the mask: the map is hidden everywhere (the
  * night stage: the game's fade quad hides the whole radar).
@@ -387,7 +387,7 @@ int main(int argc, char **argv) {
     for (int c = 0; c < 16; c++) {
         if (c == 11) c = 15;
         const uint32_t g0 = ta_guard_n; vu_ref = 0;
-        band = c == 2 ? 1 : c < 3 ? 5 : 8; nlast = c == 2 ? (int)(45 * TA_OPB_CAP / 24000) : c < 3 ? 45 : c == 3 ? 69 : (int)(40 * (DC_GS_PVR_VBUF >> 10) / 640); nv = c == 4 || c == 5 ? 480 : 100; cover = c == 5;
+        band = c == 2 ? 1 : c < 3 ? 5 : 8; nlast = c == 2 ? (int)(45 * TA_OPB_CAP / 24000) : c < 3 ? 45 : c == 3 ? 69 : (int)(40 * (DC_GS_PVR_VBUF >> 10) / 640) + 12; nv = c == 4 || c == 5 ? 480 : 100; cover = c == 5;
         for (int i = 0; i < 12; i++) { if (c < 6) frame(c == 1); else frame2(c); vid_waitvbl(); }
         pvr_wait_ready(); pvr_wait_render_done(); vid_waitvbl(); vid_waitvbl();
         const uint32_t in = px(320, 210), out = px(c == 10 ? 16 : 100, 210), out2 = px(540, 210), op = px(320, 420);
