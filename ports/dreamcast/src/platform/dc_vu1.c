@@ -51,11 +51,15 @@ uint32_t dc_vu1_noted, dc_vu1_cnew;
 static uint32_t note_lost;                             /* asked for after its constants had changed, with no new init: not what the program had */
 static void note_run(void);
 #define NOTE_SYNC() do { if (__builtin_expect(dc_vu1_noted != 0, 0)) note_run(); } while (0)
-/* [addr, last] holds a constant an init or a kernel reads: 218-220, 496-503 and 506-511 (504-505: the PRMODE packet), 730-731, 1008- */
-static inline __attribute__((always_inline)) uint32_t kc_const(const uint32_t addr, const uint32_t last) {
-    return last >= 218 && (addr <= 220 || (addr <= 511 && last >= 496 && !(addr >= 504 && last <= 505)) || (addr <= 731 && last >= 730) || last >= 1008);
-}
+/* what an UNPACK to [addr, last] renews: 218-220, 506-511, 730-731, 1008-: constants of every program; 496-503: the material's colours, which only the lit
+ * strips read (and the inits, dc_vu1n_init_same): a generation of their own.  (504-505: the PRMODE packet) */
+uint32_t dc_vu1_mgen;
 static inline __attribute__((always_inline)) void const_new(void) { dc_vu1_kgen++; dc_vu1_cnew = 1; }
+static inline __attribute__((always_inline)) void kc_new(const uint32_t addr, const uint32_t last) {
+    if (last < 218) return;
+    if (addr <= 220 || (addr <= 511 && last >= 506) || (addr <= 731 && last >= 730) || last >= 1008) const_new();
+    if (addr <= 503 && last >= 496) { dc_vu1_mgen++; dc_vu1_cnew = 1; }
+}
 void dc_vu1_sync(void) { TAIL_SYNC(); NOTE_SYNC(); }
 uint32_t *dc_vu_ee_ptr(uint32_t ea) {
     uint32_t o = ea & 0xFFFCu;
@@ -63,7 +67,7 @@ uint32_t *dc_vu_ee_ptr(uint32_t ea) {
     case 0x0: return micro_word(o);
     case 0x4: return &dc_vu0_data[0].u[0] + ((o & 0xFFF) >> 2);
     case 0x8: case 0x9: case 0xA: case 0xB: return micro_word(0x1000u + (o & 0x3FFF));
-    case 0xC: case 0xD: case 0xE: case 0xF: dc_vu1_sync(); const_new(); return &dc_vu1.mem[0].u[0] + ((o & 0x3FFF) >> 2);
+    case 0xC: case 0xD: case 0xE: case 0xF: dc_vu1_sync(); const_new(); dc_vu1_mgen++; return &dc_vu1.mem[0].u[0] + ((o & 0x3FFF) >> 2);
     default: return NULL;
     }
 }
@@ -613,7 +617,7 @@ static void unpack(struct vifst *vs, dc_vq_t *mem, uint32_t amask, uint32_t code
         /* last qword written: addr + (n1 / wl) * cl + n1 % wl (CL > WL) <= addr + n1 * cl; else addr + n1 (no division;
          * a wrap past 1023 counts as reaching 1008) */
         const uint32_t n1 = (num ? num : 256) - 1, last = addr + (cl > wl ? n1 * cl : n1);
-        if (kc_const(addr, last)) const_new();
+        kc_new(addr, last);
     }
     if (!num) num = 256;
     DC_STAT(dc_vu1_stats.unpack++);
@@ -780,7 +784,7 @@ static inline __attribute__((always_inline)) void unpack_fast(const uint32_t imm
                                                              const uint32_t vn, const uint32_t addr, const uint32_t st, const uint32_t last) {
     PROF_T0();
     SP_T(t12);
-    if (kc_const(addr, last)) const_new();
+    kc_new(addr, last);
     DC_STAT(dc_vu1_stats.unpack++);
     uint32_t *q = dc_vu1.mem[addr].u;
     const uint32_t *w = data, sw = 4 * st;
@@ -1592,7 +1596,7 @@ static inline __attribute__((always_inline)) void put_const(const uint32_t addr,
         s += 4; d += 4;
     } while (s != e);
     const uint32_t last = addr + n - 1;
-    if (x && kc_const(addr, last)) const_new();
+    if (x) kc_new(addr, last);
 }
 #if DC_VU1_NATIVE
 static const uint8_t note_pc[4] = { 24, 34, 33, 47 };  /* the kinds' batch entries (TPC after the init) */

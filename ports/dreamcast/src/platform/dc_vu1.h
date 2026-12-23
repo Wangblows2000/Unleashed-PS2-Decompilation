@@ -224,6 +224,7 @@ void dc_vu1n_init_regs(dc_vu1_t *v, int kind) __attribute__((weak));
 int dc_vu1n_nc_init(dc_vu1_t *v) __attribute__((weak));
 extern int dc_vu1n_nokick;
 extern uint32_t dc_vu1_noted;            /* != 0: the running program's init is noted, its registers are not set: take the constants */
+extern uint32_t dc_vu1_mgen;             /* bumped when 496-503 (material colours) change: not in dc_vu1_kgen */
 extern uint32_t dc_vu1_cnew;             /* != 0: a constant changed since the last init: the registers have the old one */
 /* Lazy register tail: a native kernel may leave the registers its batch ends with (never TPC) unwritten and set
  * dc_vu1_tail to the function that writes them from state it kept plus VU memory.  dc_vu1_sync() runs and clears it
