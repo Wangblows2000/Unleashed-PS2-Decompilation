@@ -967,7 +967,7 @@ static int ph_trade(uint32_t va, uint32_t n) {                /* at the pin limi
     unsigned cool = n >= 4 * PH_HOT ? 2 : n >= PH_HOT ? 1 : 0;
     int lent = 0;
     uint32_t idle = ph_idle(0, cool);
-    /* then microcode this stage does not run (page 82 of 81-83 runs in the tutorial only): no head slot, so filed in a victim slot first */
+    /* then microcode this stage does not run (of the 2-3 pages a stage runs 1-2): no head slot, so filed in a victim slot first */
     if (!idle && (idle = ph_idle(2, cool)) != 0) { if (l2_file((idle - cold_lo) / DC_VM_FRAME, (const void *)(uintptr_t)idle)) lent = 2; else idle = 0; }
     if (!idle && (idle = ph_idle(1, cool)) != 0) lent = 1;
     if (!idle || idle == va) return 0;
