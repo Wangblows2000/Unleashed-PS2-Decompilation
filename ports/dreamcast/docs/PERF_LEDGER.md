@@ -230,3 +230,23 @@ Replay of a 0x4E log the order was not made from (but page faults of earlier run
 Rooftop Run, Arid Sands, Cool Edge play, a7 order -> now: 4513 -> 10, 4978 -> 9, 630 -> 3 copies: these are the stages whose console photos showed 60 and
 16-28 ms of code copies an update with the old order. **No console run of this order yet.**
 Not run: the 14-stage sweep, story flow with results, bosses, water levels.
+
+## hw-playcode (2026-12-23): code pages read from the disc in stage play
+Bench discs (BENCH=1 PROF=0), Deck, Flycast with the GD-ROM latency model, one run each: emulator values, no console run, no ab.py pair.
+Before = 44f06b435 (pc0b, 4 stages) and the 14-stage sweep of 15a; after = pc2b (4 stages) and pc3b (stopped after Dragon Road). Page-ins, updates
+over 200 ms, their code page-in time and the worst update are of play from the countdown on; copies = code pages from VRAM over the stage. Load = `BENCH|` load s; freeze = last
+`slow:` line before `cold: play start`.
+
+| stage | code pages from disc | worst update ms | code page-in ms in updates > 200 ms | copies from VRAM | load s | freeze ms |
+|---|---|---|---|---|---|---|
+| Cool Edge day 0x0C | 17, 16 -> 4, 5 | 947, 1113 -> 605, 594 | 1862, 1840 -> 503, 634 | 2690, 2472 -> 324, 258 | 13.3, 15.0 -> 14.4, 14.6 | 1703, 3493 -> 2253, 2801 |
+| Windmill Isle day 0x06 | 5, 1 -> 0, 0 | 850, 223 -> 130, 132 | 773, 150 -> 0, 0 | 215, 263 -> 166, 118 | 11.5, 12.0 -> 11.2, 11.3 | 263, 1938 -> 263, 1961 |
+| Rooftop Run day 0x12 | 2 -> 1 | 280 -> 276 | 294 -> 147 | 131 -> 115 | 15.0 -> 14.7 | - |
+| Dragon Road 0x18 | 1, 2 -> 0, 0 | 428, 580 -> 439, 652 | 158, 294 -> 0, 0 | 124, 137 -> 134, 164 | 14.9, 15.6 -> 14.2, 16.1 | - |
+| night 0x4E | 2, 2 -> 0 | 733, 757 -> 756 | 290, 474 -> 0 | 193, 177 -> 242 | 15.6, 17.7 -> 18.2 | - |
+
+What is left in the worst updates of Dragon Road and night 0x4E is file pages read again (no code). Load times of one build vary by 1-2 s between
+runs: no change shown either way. A first order (pc1b) that placed the whole rare tier by address made the load 1.5-2.9 s longer (its listed
+front is boot and load code) and night 0x4E re-read twice as many file pages when next-tier code went before them in L2: both taken back.
+Cool Edge: the 4 pages left in pc2b and pc3b are first uses of the bobsleigh take-on; the last order puts those functions into the next tier.
+Its route was in the input of the order: Cool Edge measures the fix, not how well unseen stages do (docs/MEMORY_FIT.md 20.8 has the held-out count).
