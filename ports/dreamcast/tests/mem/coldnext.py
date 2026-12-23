@@ -43,8 +43,9 @@ def ps2_addresses(elf, objs, psdata, fs, names):
     return out
 
 def faults(path, fs):
-    """(functions of the page-in lines inside stage play, those of the lines outside it: loads, menus, boot)"""
-    ad, on, out = [f[0] for f in fs], 0, (set(), set())
+    """(functions of the page-in lines inside stage play, those of the lines outside it: loads, menus, boot).
+    An address on the word before a function counts for that function too: seen for first calls (4 of 4 in Cool Edge, 2026-12-23), reason not known"""
+    ad, on, out = [f[0] for f in fs], 0, (set(), set()); entry = set(ad)
     for l in open(path, errors='replace'):
         if l.startswith('cold: play start'): on = 1
         elif l.startswith('cold: play end'): on = 0
@@ -52,6 +53,7 @@ def faults(path, fs):
             for x in re.findall(r'\b(4[0-9a-f]{7})\b', l):
                 pc = int(x, 16); i = bisect.bisect_right(ad, pc) - 1
                 if i >= 0 and pc < ad[i] + fs[i][1]: out[not on].add(ad[i])
+                if pc + 4 in entry: out[not on].add(pc + 4)
     return out
 
 def main(a):

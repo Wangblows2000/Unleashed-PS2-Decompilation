@@ -1054,19 +1054,21 @@ static void tiers_init(void) {
 /* In play, once the stage list is pinned: a page of the next tier that neither a frame nor L2 holds (the load's own code or its textures
  * took the slot after warm_load) is read again on this thread, one per tick, while L2 has a slot for it that holds nothing worth as much.
  * The read is not urgent and holds no pager lock: a page-in of the game goes on beside it, its disc read goes first. */
-static uint32_t next_tried;                               /* a bit per page: read ahead in this play. Once: at night the file pages take the slot again */
+static uint32_t next_tried, next_bad;                     /* a bit per page: read ahead in this play. Once: at night the file pages take the slot again;
+                                                           * reads that ended without a slot (taken meanwhile): 4 a play */
 static void next_keep(void) {
+    if (next_bad >= 4) return;
     for (uint32_t pg = next_pg; pg < next_pg + next_n; pg++) {
         const uint32_t bit = 1u << ((pg - next_pg) & 31);
         if ((next_tried & bit) || l2_of[pg] || dc_vm_resident(cold_lo + pg * DC_VM_FRAME)) continue;
         if (!l2_room(pg)) return;
         void *f = dc_vm_frame_take(l2_victim);
         if (!f) return;
-        next_tried |= bit;
         uint64_t t0 = timer_ms_gettime64();
         int ok = dc_lzp_read_page(&cold_file, pg, f, 0) >= 0 && (!pg_sum || pg >= pg_nsum || sum64k(f) == pg_sum[pg]);
         if (ok) ok = l2_file(pg, f);
         dc_vm_frame_give(f);
+        if (ok) next_tried |= bit; else next_bad++;
         printf("cold: next tier: page %lu read ahead in %lu ms%s\n", (unsigned long)pg, (unsigned long)(timer_ms_gettime64() - t0), ok ? "" : ", not kept");
         return;
     }
@@ -1120,7 +1122,7 @@ static void play_watch(void) {
         active = 1; next = 0; tries = 0; core_pages = 0; warm_key = 0;
         memset(play_pi, 0, sizeof play_pi); memset(play_win, 0, sizeof play_win);
         ph_n = 0; play_on = 1;
-        ph_unlent = 0; next_tried = 0;
+        ph_unlent = 0; next_tried = next_bad = 0;
         core_night = game_word(NIGHT_VA, &ok) == 1 && ok;
         pl_flush();
         printf("cold: play start%s\n", core_night ? " (night)" : "");
