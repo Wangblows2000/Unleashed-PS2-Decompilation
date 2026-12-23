@@ -99,3 +99,28 @@ Flycast milliseconds are therefore good only for regression checks and for relat
 - **M2:** the disc wait is 0 in stages, and every stage is at or under 100 ms per update.
 - **M3:** every stage is at or under 50 ms per update.
 - **M4:** every stage is at or under 33.3 ms per update, with clean audio.
+
+### Console results
+
+| Date | Disc | Result (user report) |
+|---|---|---|
+| 2026-12-21 | cc29e8dd | about 1 fps in the tutorial, hang after GO!, blue band, streaks |
+| 2026-12-22 | morning disc (build 13, 623e9018; the user did not name the disc) | no crash, no visual bugs; tutorial 5.9 to 10.9 fps, Chip cutscene 19.9, title 17.9. Frame Skip was Off (user confirmed), so these are true drawn updates: tutorial 92 to 170 ms, Chip 50, title 56. Not stated: whether Dragon Road or a night stage was played. M1 reached as far as the tutorial. |
+| 2026-12-22 13:40 | bench disc b3ae3c91 (older than hw-fill, hw-shards2, hw-upload2), 20 photos | "audio is perfect". Image repeats sideways for about a second (Arid Sands, Rooftop Run); draw-order faults. Figures below. |
+
+Bench disc, read off the photos (U avg / worst ms per update; P, D, C = ms per second; H = us per update for the line itself):
+
+| Stage, moment | U | /s | P | D | C |
+|---|---|---|---|---|---|
+| Windmill Isle, countdown / GO! / 1.5 s | 94/96, 179/182, 187/239 | 10.9, 4.9, 4.9 | 16, 33, 36 | 12, 12, 35 | 0, 0, 57 |
+| Tutorial, Chip prompt opening | 188/188 | 0.9 | 12 | 118 | 529 |
+| Dragon Road, title card / countdown / GO! / 2.4 s | 102/115, 218/227, 259/276, 237/250 | 9.9, 4.9, 3.9, 3.9 | 11, 34, 33, 30 | 12, 12, 59, 0 | 0, 0, 95, 1 |
+| Arid Sands, title card / countdown / GO! | 154/161, 184/188, 217(first digit cut off)/225 | 5.9, 5.9, 4.9 | 60, 27, 29 | 12, 13, 15 | 134, 88, 128 |
+| Rooftop Run, title card / 2.0 s | 103/114, 224/241 | 9.9, 3.9 | 11, 26 | 28, 140 | 24, 267 |
+| Cool Edge, countdown / GO! / 3.9 s / 4.7 s | 90/96, 140/157, 123/155, 109/119 | 10.9, 6.9, 7.9, 8.9 | 243, 36, 25, 35 | 0, 12, 40, 14 | 0, 25, 66, 0 |
+| Loading screen | 33/35 | 29.9 | 171 | 0 | 0 |
+
+- In play the PVR wait is 25 to 36 ms per SECOND: the CPU is the limit, not fill.
+- Code paging (C / updates per second): Rooftop Run about 68 ms per update, Arid Sands 15 to 26, the Chip prompt most of its second.
+- Dragon Road is 16 to 39 % slower than the cost model's 187 ms.
+- Sideways repeat: each copy is 1.25 x the one before = 640 / 512: the 512 wide back buffer read back from its own capture. Same buffer mix-up as a0ecf67f1 (hw-upload2); to be proved.

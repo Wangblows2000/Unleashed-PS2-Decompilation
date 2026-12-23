@@ -14,7 +14,7 @@
 uint8_t ta_pool[TA_NCHUNKS << (TA_CHUNK_SHIFT + 5)] __attribute__((aligned(32)));
 uint16_t ta_chunk[TA_NLISTS][TA_NCHUNKS];
 uint32_t *ta_wp[TA_NLISTS], *ta_we[TA_NLISTS];
-uint32_t ta_cnt[TA_NLISTS];
+uint32_t ta_cnt[TA_NLISTS], ta_less[TA_NLISTS], ta_opb_i[TA_NLISTS];
 uint32_t ta_used, ta_peak;
 uint32_t ta_nfree;
 static uint16_t ta_freec[TA_NCHUNKS];
@@ -27,7 +27,7 @@ static const pvr_list_t list_id[TA_NLISTS] = { PVR_LIST_OP_POLY, PVR_LIST_PT_POL
 
 static void pool_reset(void) {
     if (ta_used > ta_cur.chunks) ta_cur.chunks = ta_used;
-    memset(ta_cnt, 0, sizeof ta_cnt);
+    memset(ta_cnt, 0, sizeof ta_cnt); memset(ta_less, 0, sizeof ta_less); memset(ta_opb_i, 0, sizeof ta_opb_i);
     for (int l = 0; l < TA_NLISTS; l++) ta_wp[l] = ta_we[l] = NULL;
     if (ta_used > ta_peak) ta_peak = ta_used;
     ta_used = 0; ta_nfree = 0;
@@ -110,6 +110,7 @@ uint32_t ta_opb_sent(void) {
  * of the object's box) and scaled to the chunk. With TA_OPB_RUN a full pool reads 384 of its 4096 entries. The user clip
  * is not applied (too high there). */
 uint16_t ta_opb_tile[TA_NLISTS][TA_TILES], ta_opb_pool[TA_NLISTS][TA_TILES];
+uint32_t ta_opb_draw[TA_NLISTS];
 uint32_t ta_opb_est(int l, uint32_t s, uint32_t e, uint32_t run) {
     uint32_t sum = 0;
     while (s < e) {
@@ -118,7 +119,7 @@ uint32_t ta_opb_est(int l, uint32_t s, uint32_t e, uint32_t run) {
         const uint32_t m = n < run ? n : run;
         const uint32_t *p = ta_entry(l, s + (n - m) / 2), *const pe = p + 8 * m;
         const uint16_t k = (uint16_t)(4u * n / m);                  /* quarter pointers a sampled one stands for */
-        uint32_t t = 0, nv = 0;
+        uint32_t t = 0, nv = 0, dv = 0, rep = 0;                    /* dv: vertices of the objects on the target */
         int x0 = 0, y0 = 0, x1 = 0, y1 = 0, x, y, px = 0, py = 0;   /* tiles + 1 (0: before the first): box, vertex, previous */
         do {
             const uint32_t w = p[0];
@@ -138,6 +139,7 @@ uint32_t ta_opb_est(int l, uint32_t s, uint32_t e, uint32_t run) {
                 if (++nv < 8 && !end && p != pe) { px = x; py = y; continue; }
             } else x = y = 0;
             if (nv >= 3 && x1 > 0 && y1 > 0 && x0 <= 20 && y0 <= 15) {
+                dv += nv - rep;
                 const uint32_t a = x0 > 0 ? (uint32_t)x0 - 1 : 0, c = (x1 < 20 ? (uint32_t)x1 : 20) - a;
                 uint32_t r = y0 > 0 ? (uint32_t)y0 - 1 : 0;
                 uint16_t *h = &ta_opb_pool[l][20 * r + a];
@@ -150,12 +152,13 @@ uint32_t ta_opb_est(int l, uint32_t s, uint32_t e, uint32_t run) {
                 } while (--r);
             }
             if (nv == 8 && !end) {                                  /* the next object repeats the last two vertices */
-                nv = 2;
+                nv = rep = 2;
                 x0 = x < px ? x : px; x1 = x < px ? px : x; y0 = y < py ? y : py; y1 = y < py ? py : y;
-            } else nv = 0;
+            } else nv = rep = 0;
             px = x; py = y;
         } while (p != pe);
         sum += m == n ? t : t * n / m;
+        ta_opb_draw[l] += m == n ? dv : dv * n / m;
         s += n;
     }
     return sum;
@@ -298,15 +301,18 @@ static void chk_entries(int l, const uint32_t *e, uint32_t n) {
             if (ay > ck.ymax) ck.ymax = ay;
             if (z > ck.zmax) ck.zmax = z;
             if (ck.nv == 0) { ck.ux0 = ck.ux1 = x; ck.uy0 = ck.uy1 = y; ck.vbytes += 12; }
-            else chk_box(x, y);
+            else {
+                if (ck.unit_tris >= ck.unit_max) {               /* the unit is full and the strip goes on: the next one repeats 2 vertices */
+                    chk_unit_close(l);
+                    ck.ux0 = ck.ux1 = ck.px[0]; ck.uy0 = ck.uy1 = ck.py[0]; chk_box(ck.px[1], ck.py[1]);
+                    ck.vbytes += 12 + 2 * ck.vsize;
+                }
+                chk_box(x, y);
+            }
             if (ck.nv >= 2) {
                 float det = (ck.px[1] - ck.px[0]) * (y - ck.py[0]) - (ck.py[1] - ck.py[0]) * (x - ck.px[0]);
                 if (!(det > TA_CULL_DET || det < -TA_CULL_DET)) ck.degen++;
-                if (++ck.unit_tris >= ck.unit_max) {                 /* a full unit: the next one repeats the last 2 vertices */
-                    chk_unit_close(l);
-                    ck.ux0 = ck.ux1 = x; ck.uy0 = ck.uy1 = y; chk_box(ck.px[1], ck.py[1]);
-                    ck.vbytes += 12 + 2 * ck.vsize;
-                }
+                ck.unit_tris++;
             }
             ck.vbytes += ck.vsize;
             ck.px[0] = ck.px[1]; ck.py[0] = ck.py[1]; ck.px[1] = x; ck.py[1] = y;
@@ -554,7 +560,7 @@ void ta_release(int l) {
             ta_freec[j] = c;
         }
     }
-    ta_cnt[l] = 0; ta_wp[l] = ta_we[l] = NULL;
+    ta_cnt[l] = ta_less[l] = ta_opb_i[l] = 0; ta_wp[l] = ta_we[l] = NULL;
 }
 
 void ta_frame_end(void) {

@@ -9,8 +9,8 @@ mode, updates = inst+0x24 game-update counter), serial_fields.txt (serial line -
 Windows: load = bench:poke .. bench:loaded, run = bench:run_start .. bench:run_end (fields, 59.94 Hz).
 Stat lines are cumulative (GS-PVR frames/prims/verts, HW kicks/bytes): the report uses deltas of the last line at or
 before the window start and the last line inside the window.
-Verdict (exit 1 = FAIL, the BENCH VERDICT line / "verdict" key says why): the run window is missing, or fewer than 3
-pictures changed in it (b45: 0 of 30 s). --base PREV.json (an earlier build's --json output, tools/gates.sh) adds
+Verdict (exit 1 = FAIL, the BENCH VERDICT line / "verdict" key says why): the run window is missing, or the game's
+picture stands still in it (picture_life below, shared with render_live.py and sweep_check.py). --base PREV.json (an earlier build's --json output, tools/gates.sh) adds
 regression floors: pictures changed < 50 % of PREV, picture fps or game updates/s < 80 % of PREV (only once PREV
 has >= 30 changed pictures), stage load (poke -> loaded, emulated s) > 125 % of PREV. All metrics are emulated time,
 so laptop and Deck runs compare.
@@ -55,6 +55,30 @@ def at(series, field):   # value of a change-only trace at field
         if f > field: break
         v = x
     return v
+
+HUD_GAP = 55     # fields. src/prof/dc_hud.c redraws its line once per second or slower (checked every 15th field: 60 or more)
+FROZEN = 600     # fields without a picture of the game = frozen (10 s, the stall limit of sweep_check's HANG)
+MIN_PICTURES = 3
+LOAD_TRACES = ('mode', 'stage', 'ovl_id', 'ms_vptr', 'ms_state', 'ms_sub', 'ms_load')
+
+def picture_life(fr, tr, a, b, floor=MIN_PICTURES):
+    """Does the game's picture move in the fields [a, b)? (the one FROZEN rule of bench.py, render_live.py, sweep_check.py)
+    frames.csv 'changed' also counts the perf line, which alone makes a dead picture change once a second. Two changes
+    less than HUD_GAP fields apart cannot both be the line: the later one counts as a picture of the game. A live game
+    has them all the time (slowest stage 3 to 4 pictures/s: gaps of 15 to 40 fields; longest gap in a live run 178).
+    Frozen: fewer than `floor` such pictures in the window, or FROZEN fields in a row without one. A load that falls into
+    the window (death, goal) is no freeze while it gets on: each step of the game's load state starts the count again.
+    Not seen: a freeze shorter than FROZEN fields, and a game slower than ~1 picture/s counts as frozen."""
+    ch = [x[0] for x in fr if a <= x[0] < b and x[2]]
+    game = [y for x, y in zip(ch, ch[1:]) if y - x < HUD_GAP]
+    end = min(b, fr[-1][0] + 1) if fr else a
+    steps = [f for k in LOAD_TRACES for f, _ in tr.get(k, []) if a <= f < end]
+    pts = sorted([a, end] + game + steps)
+    gap, at_ = max(((y - x, x) for x, y in zip(pts, pts[1:])), default=(0, a))
+    r = {'changed': len(ch), 'game_pictures': len(game), 'still_fields': gap, 'still_at': at_, 'frozen': None}
+    if len(game) < floor: r['frozen'] = '%d pictures of the game in %d fields (floor %d; %d changes with the perf line)' % (len(game), end - a, floor, len(ch))
+    elif gap >= FROZEN: r['frozen'] = 'picture stands still for %d fields from field %d' % (gap, at_)
+    return r
 
 def serial(d):
     """[(field or None, line)]"""
@@ -207,6 +231,7 @@ def report(d, elf=None):
     r['run_window'] = {'fields': n, 'emulated_s': round(n / HZ, 2), 'wall_s': round(wall, 1),
                        'speed_x_realtime': round((n / HZ) / wall, 3) if wall else None,
                        'pictures_changed': ch, 'picture_fps': round(ch / (n / HZ), 2) if n else None}
+    r['run_window'].update({k: v for k, v in picture_life(fr, tr, a, b).items() if k != 'changed'})
     if 'updates' in tr:
         u0, u1 = at(tr['updates'], a), at(tr['updates'], b)
         if u0 is not None and u1 is not None:
@@ -224,7 +249,8 @@ def verdict(r, base):
     if not w: return ['run window not reached']
     bw = (base or {}).get('run_window') or {}
     ch = w['pictures_changed']
-    if ch < max(3, 0.5 * bw.get('pictures_changed', 0)):
+    if w['frozen']: f.append('FROZEN: ' + w['frozen'])
+    if ch < 0.5 * bw.get('pictures_changed', 0):
         f.append('pictures changed %d (base %s)' % (ch, bw.get('pictures_changed', '-')))
     # rate floors only once the base counts are large enough to be stable (b46-b49: 4-13 pictures per 30 s, where
     # one picture is 8-25 %; the 50 % pictures floor covers that range)
@@ -266,7 +292,8 @@ def main(argv):
                                        '' if not r['verdict'] else ' - ' + '; '.join(r['verdict']))
     if not w: print('run window: not reached'); print(vline); return rc
     print('run: %d fields = %.2f s emulated, %.1f s wall (%.3fx realtime)' % (w['fields'], w['emulated_s'], w['wall_s'], w['speed_x_realtime'] or 0))
-    print('pictures: %d changed -> %.2f fps' % (w['pictures_changed'], w['picture_fps'] or 0))
+    print('pictures: %d changed -> %.2f fps; %d surely the game\'s, longest stand-still %d fields' % (
+        w['pictures_changed'], w['picture_fps'] or 0, w['game_pictures'], w['still_fields']))
     if 'game_updates' in w: print('game updates: %d -> %.2f /s, %.2f ms per update' % (w['game_updates'], w['updates_per_s'] or 0, w['frame_time_ms'] or 0))
     for k, x in (w.get('frame_dist') or {}).items():
         if x: print('frame time (%s, emulated ms, Flycast): n %d p50 %.1f p95 %.1f worst %.1f | <=33.3 ms %.1f%% | stalls >100 ms %d' % (

@@ -382,6 +382,14 @@ loop with the counters summed locally, every other code through `vif1_one` (the 
 9.1 ms per frame in this function, ~60 % of it per-code overhead (~10,700 codes per frame: NOP x2.3, STCYCL x2, UNPACK
 x4 per batch). Exact: tests/vu1/vif1run_eq.c (77,581 lines equal), unpack_eq.c (200,000 lines equal to b73).
 
+### Packets between the meshes, and an init with the same inputs (hw-walk 2026-12-23; exact)
+- `dma_chain1` gives a tag's data to `dc_vu1_packet` first: a packet that is one constant block (STCYCL 4/4 and an UNPACK V4-32 to an absolute address),
+  BASE / OFFSET / MSCAL 0 or STMASK is done whole. A ref tag whose second code is the UNPACK of its data goes to `dc_vu1_tag_unpack`. Everything else
+  goes to `dc_vu1_vif1_run` as before. A whole A+D packet is written at the head of `dc_gs_gif_stream`, before the GIF parser's frame is built.
+- `put_const` changes `dc_vu1_kgen` only when a value changed. MSCAL 0 with the inputs of the last init (496-499, 506-511, 220.x; `dc_vu1n_init_same`)
+  keeps the generation, and with it what the kernels and strips derived from the constants. VF16-18 and VF24-27 are loaded every time.
+- tests/dma/walk_eq.c (13 corpora, material packets sent again same and changed): GIF hash, registers, VU memory equal to the old path.
+
 ### VIF1 packet path and VU1 dispatch (2026-12-14, i19, after i12; all exact)
 g75 DR (b75, PROF windows 10-11, 161 frames at 117.5 ms): VIF1 interpreter + VU1 dispatch 22.9 ms/f (dc_vu1_vif1_run
 14.0 with its UNPACK copies, dc_vu1_run 2.2, vif_stream 1.7, the chain walker in dc_hw_w32 1.5, vif_cyc 0.7, mpg 0.6,
@@ -1883,13 +1891,15 @@ nor dual issue.
   coming in once as it is approached (3 in play); none leaves and comes back. By view depth the same rule changes 16 times.
   Cool Edge: none at all. At 200 + 1 r one Cool Edge model (radius 209) goes out and comes back 2 updates later: that value
   would need a hysteresis band.
+- Pop-in can be seen: the 3 Dragon Road models that come in during play do so with a bounding sphere of about 90 px radius (two, model radius 126,
+  at 578 units) and 120 px (radius 371, at 1313 units) on the 640 x 480 picture; the model is smaller than its sphere.
 - Share of the drawn mesh vertices cut (offline, from per-draw dumps):
 
   | stage | 200 + 2 r | 200 + 1 r | 100 + 1 r | per mesh set by depth: 200 + 2 r / 100 + 1 r |
   |---|---|---|---|---|
-  | Dragon Road | 15.8 % | 28.9 % | 31.7 % | 23.5 / 42.7 % |
+  | Dragon Road | 18.5 % | 29.1 % | 29.6 % | 23.5 / 42.7 % |
   | Windmill Isle | 1.9 % | 3.3 % | 5.8 % | 4.4 / 11.4 % |
-  | Cool Edge | 0 | 2.5 % | 6.2 % | 7.2 / 15.0 % |
+  | Cool Edge | 0 | 5.7 % | 8.5 % | 7.2 / 15.0 % |
   | Arid Sands | 0 | 0 | 0 | 0 / 1.1 % |
   | boss 0x16 | 2.8 % | 6.5 % | 9.6 % | - |
 

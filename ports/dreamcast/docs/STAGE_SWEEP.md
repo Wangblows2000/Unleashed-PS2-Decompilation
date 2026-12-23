@@ -52,7 +52,8 @@ python3 tests/stage/sweep_table.py build-sweep/runs    # the table below
 - Verdicts (sweep_check.py): FAULT (`FAULT:`, GAME: abort / null call / PS2 instruction / not-linked call; pc and pr
   symbolized with the build's ELF), MISSING, HEAP, HANG (game update counter `0x00874524` still for >= 600 fields
   after load, or dc_hwwatch `HANG beat`), NOLOAD, BLACK (>= 75 % of post-load periodic PNGs near-black or flat),
-  FROZEN, INCOMPLETE, PASS. `pvr_mem` = KOS "out of PVR memory" + `GS-PVR: VRAM .. refused` lines.
+  FROZEN (`picture_life` in bench.py, the same rule as bench.py and render_live.py: fewer than 3 pictures that are surely
+  the game's, or none for 600 fields; the perf line's change once a second does not count), INCOMPLETE, PASS. `pvr_mem` = KOS "out of PVR memory" + `GS-PVR: VRAM .. refused` lines.
 - ms/update: emulated SH-4 ms per game update over the play window, from the PROF build's `BENCH u= t=` lines
   (fallback: the update counter trace). 33 ms is the goal.
 
