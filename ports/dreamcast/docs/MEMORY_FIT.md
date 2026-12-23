@@ -886,7 +886,7 @@ stages; Cool Edge day 17, the others 0-5. Two causes:
   image, i.e. source file by source file. warm_load reads both tiers as before: the same pages in the load.
 - l2_due in play: file pages of this load, code used in this play, the next tier, then head / microcode / rare pages run since the load, warm tier.
 - l2_move: a slot the textures take first hands its page to the slot of a page worth less (two VRAM copies, serial `moved`).
-- next_keep: once the stage list is pinned, the cold-rate thread reads a missing next page back into L2, one per 250 ms, not urgent and without the
+- next_keep: once the stage list is pinned, the cold-rate thread reads a missing next page back into L2, one per 250 ms and each page once a play, not urgent and without the
   pager lock (dc_vmem.c dc_vm_frame_take / _give: one code frame is lent meanwhile). Serial `cold: next tier: page N read ahead`.
 
 **Replay** (17 loads and plays of 10 block logs, 25 frames, 26 slots, coldreplay.py): load 1135 copies / 107 disc -> 1080 / 108, play 1586 / 5 -> 995 / 3.

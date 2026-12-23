@@ -8560,6 +8560,26 @@ __ZN26Message_MsgBobsleighTakeOnD2Ev
 __ZN11CC_003BCF50C1Ev
 __ZN24CSonicPosture3DBobsleighC1Ev
 __ZN24CSonicPosture3DBobsleighC2Ev
+_func_000DDA60
+_func_000F9F40
+_TPostureWallWalkReady_CPlayerSpeedPosture3DCommon_MakeSharedPtr
+_func_0019AD60
+_func_001C9B10
+_func_002AF9A0
+_func_002FB880
+_func_0034B110
+_func_00395DC0
+_func_003BE7A0
+_func_003D2500
+_func_003DCB90
+_func_003F3590
+_func_003F4F80
+_func_003F50A0
+_func_003F56A0
+_func_00516F90
+_func_0066FE70
+__ZN27CSonicPostureForwardAutoRunD1Ev
+__ZN27CSonicPostureForwardAutoRunD2Ev
 #tier warm
 __ZN19NeParticle_ModelManD1Ev
 __ZN19NeParticle_ModelManD2Ev
@@ -8874,7 +8894,6 @@ _func_0015E710
 __ZN18CSonicMotionExtendD1Ev
 __ZN18CSonicMotionExtendD2Ev
 _func_00160BE0
-_func_002AF9A0
 __ZN18CSonicEffectRippleD1Ev
 __ZN18CSonicEffectRippleD2Ev
 _TChipTalk_Destruct
@@ -8949,7 +8968,6 @@ __Z19w16_erase1_00201420P16W16Tree_00201420P16W16Node_00201420
 __ZN2Fn5clearEv
 __ZN14CPlayerContextD1Ev
 __ZN14CPlayerContextD2Ev
-_func_000DDA60
 __ZN18NeParticle_TextureD1Ev
 __ZN18NeParticle_TextureD2Ev
 __ZN21CD_NeParticle_TextureD2Ev
@@ -10110,7 +10128,6 @@ _func_001ECC60
 _func_000DB9B0
 _func_002DC590
 _func_00166160
-_func_000F9F40
 _func_000F9F30
 _func_000F9F20
 __ZN11CC_000F3E00C1EPvRK2Fn
@@ -11973,8 +11990,6 @@ _func_002FBB40
 _func_0034B1C0
 _func_003444B0
 _func_0034C980
-_func_002FB880
-_func_0034B110
 _func_00346560
 _func_003565F0
 _func_0033D750
@@ -12775,7 +12790,6 @@ _func_003B87D0
 __ZL3FinP10S12c443E50
 _func_002C2140
 _func_00462940
-_func_003DCB90
 _func_003B7E30
 _func_00368010
 _func_00217F80
@@ -12785,9 +12799,6 @@ _func_003484E0
 _func_00282660
 _func_002826C0
 _func_00281290
-_func_003F56A0
-_func_003F50A0
-_func_003F3590
 _func_0035E4D0
 _func_002C6A30
 _func_00368390
@@ -12800,7 +12811,6 @@ _func_003F5880
 _func_003F55D0
 _func_003F51A0
 _func_003F5010
-_func_003F4F80
 _func_0024FD10
 _func_001EDBE0
 _func_001FF940
@@ -12851,7 +12861,6 @@ _func_003CBAB0
 _func_00476730
 _func_0051E680
 _func_0056EA90
-_func_00516F90
 _func_00298CE0
 _func_006C2E10
 _CSonicStateBobsleigh_MakeSharedPtr
@@ -13102,15 +13111,12 @@ __ZN28CSonicStateJumpRainbowCircleD2Ev
 _func_00248520
 _func_00465ED0
 _func_00535350
-_func_0066FE70
 _func_001C9B00
-_func_001C9B10
 _func_001C9B60
 _func_001CF3D0
 _func_001E8470
 _func_003886D0
 _func_00396410
-_func_003BE7A0
 _func_003BEB90
 _func_003D2640
 _func_00443990
@@ -16186,8 +16192,6 @@ _TPostureShoesSliding_CPlayerSpeedPosture3DCommon_MakeSharedPtr
 _func_0019A820
 _TPostureWallJumpReady_CPlayerSpeedPosture3DCommon_MakeSharedPtr
 _func_0019AAC0
-_TPostureWallWalkReady_CPlayerSpeedPosture3DCommon_MakeSharedPtr
-_func_0019AD60
 _CSonicPosture3DBobsleigh_MakeSharedPtr
 _func_0019B2D0
 _CSonicPostureForwardAutoRun_MakeSharedPtr
@@ -20977,7 +20981,6 @@ _func_003957C0
 __ZN16UnkVirt_00395A107__mw_v3EPv
 _func_00395A10
 _CMessageProcess_CMessageCallImp_GimSonicBobsleigh_Message_MsgBobsleighTakeOff_vfunc01
-_func_00395DC0
 _boost_detail_sp_counted_impl_p_Message_MsgBobsleighTakeOn_vfunc01
 _func_003961A0
 _func_003961E0
@@ -21454,7 +21457,6 @@ _func_003D1B70
 _func_003D1CF0
 _func_003D2310
 _func_003D2330
-_func_003D2500
 _func_003D2540
 _func_003D2650
 _func_003D2690
