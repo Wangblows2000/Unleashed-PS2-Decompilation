@@ -232,7 +232,7 @@ static void vfree(pvr_ptr_t p, uint32_t bytes, uint32_t stamp) {
     if (nzq == ZQ_MAX) zq_reap();
     /* Full: wait for the PVR - never while this backend holds a TA scene open (list streaming): KOS pvr_wait_ready
      * then cannot return before its 100 ms timeout (ta_busy clears only when all lists of the open scene arrived). */
-    if (nzq == ZQ_MAX && !ta_is_open) { S.zq_wait++; pvr_wait_ready(); pvr_wait_render_done(); zq_reap(); }
+    if (nzq == ZQ_MAX && !ta_is_open) { S.zq_wait++; ta_wait_idle(); zq_reap(); }
     if (nzq == ZQ_MAX) {   /* still full: free the oldest frame's entry early */
         int o = 0;
         for (int i = 1; i < nzq; i++) if (zq[i].stamp < zq[o].stamp) o = i;
@@ -3745,6 +3745,7 @@ void dc_gs_pvr_report(void) {
     VU_SCLOSE();
 #ifndef DC_NOSTATS
     pvr_stats_t st; pvr_get_stats(&st);
+    ta_peak_report();
     printf("GS-PVR: frames %u prims %u verts %u (fast %u, %u us) | entries op %u pt %u tr %u ovf %u | scenes %u (rtt %u, bgcopy %u, flat bg %u, clear-only %u) promoted %u zfit %u | "
            "drop off-target %u no-tex %u | upl %u (%u B) baked %u hits %u pal new %u hit %u | "
            "VRAM tex %u (peak %u) rtt %u (peak %u) deferred %u evict %u (%u B) fail %u (short %u kos %u) free %u | "
@@ -3866,7 +3867,7 @@ static void batch_flush(int why) {   /* why: 0 scene / segment table full, 1 TA 
 static int vram_drain(void) {
     if (flushing || (ta_is_open && strm < 0)) return 0;
     if (nscn) batch_flush(2);
-    pvr_wait_ready(); pvr_wait_render_done();
+    ta_wait_idle();
     if (!nzq) return 0;
     for (int i = 0; i < nzq; i++) pvr_mem_free(zq[i].p);
     nzq = 0; vram_zq = 0;
@@ -4174,13 +4175,15 @@ static int opb_fits(int si) {
     const uint32_t ds = (sp + p) / (ns / 64u), dp = p / (np / 64u), d = ds > dp ? ds : dp;   /* pointers per 64 entries */
     const uint32_t q = p + 2u * d * (TA_POOL_ENTRIES / 64u);
     opb_lim = TA_NCHUNKS;
-    if ((reg ? reg : sp + sp / 7u) + q + q / 7u <= cap) return 1;
+    /* No register: the sampled runs cut strips short, which makes their boxes too small (up to a fifth of the pointers missing). */
+#define OPB_RES(w) (reg ? (w) : (w) + (w) / 5u)
+    if (OPB_RES((reg ? reg : sp + sp / 7u) + q + q / 7u) <= cap) return 1;
     for (int all_read = 0; opb_lim >= OPB_LIM_MIN; opb_lim /= 2) {
         const uint32_t e = 512u * opb_lim * TA_CHUNK;
         for (;;) {
             uint32_t sent;
             const uint32_t w = ta_opb_words(256u + e / ns, 256u + e / np, &sent);
-            if ((reg ? reg : sent) + (w - sent) <= cap) return 1;
+            if (OPB_RES((reg ? reg : sent) + (w - sent)) <= cap) return 1;
             if (all_read) break;
             opb_scan(si, TA_CHUNK); all_read = 1;
         }
