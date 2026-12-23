@@ -250,8 +250,18 @@ over 200 ms, their code page-in time and the worst update are of play from the c
 | Windmill Isle day 0x06 | 5, 1 -> 0 | 850, 223 -> 126 | 773, 150 -> 0 | 215, 263 -> 213 | 11.5, 12.0 -> 13.4 | 263, 1938 -> 1230 |
 | night 0x4E | 2, 2 -> 0 | 733, 757 -> 762 | 290, 474 -> 0 | 193, 177 -> 181 | 15.6, 17.7 -> 17.5 | 2945, 3799 -> **5795** |
 
-**Open:** the freeze of night 0x4E: 5.8 s, 4.3 s of it drive, near the 6 s of the `HANG` report. One run, after another stage than before; 15a had 5371 ms
-on another stage of its chain. Not explained; the next full sweep must look at it. Dragon Road was last run with pc3b, not with the final state.
+**The 5.8 s freeze of night 0x4E** needs the stages before it (Cool Edge, Windmill Isle: pc6b); the same code going straight there takes 3.7 s. Like for like (one disc each side, 0x4E first, then Dragon Road 0x18, Deck, GD-ROM latency
+model, one run each, 44f06b435 -> ba2d7d86f):
+
+| | freeze ms | drive ms, commands | file re-reads ms | first long update of the load ms | load s |
+|---|---|---|---|---|---|
+| 0x4E | 3452 -> 3679 | 2368, 22 -> 2577, 23 | 0 -> 0 | - | 15.5 -> 15.5 |
+| 0x18 after it | 3944 -> 4771 | 2147, 15 -> 2904, 20 | 741 -> 1719 | 6835 -> 5730 | 21.0 -> 19.9 (serial times) |
+
+The reads of that update (ADXFTRACE=1): at 0x4E 20 of them are pages of the enemy overlay `BIN/ENM_NIGH.SH4`, on both sides, 13 pages, 7 of them read twice within the update
+(probably because l2_due gives an overlay page no rank in a load, so L2 refuses or drops it first); two are the jingle, one (new) a page of the next tier, 131 ms. At 0x18: dropped file pages
+of the heap, enemy overlay pages and music refills in turn, a seek each; more file pages were refused by a full L2 in the new run (21 against 11 since boot). No read-ahead ran in a load. **Open:** keep the
+overlay pages of the running load in L2 (about 1 s of the 0x4E freeze). 
 
 What is left in the worst updates of Dragon Road and night 0x4E is file pages read again (no code). Load times of one build vary by 1-2 s between
 runs: no change shown either way. A first order (pc1b) that placed the whole rare tier by address made the load 1.5-2.9 s longer (its listed
