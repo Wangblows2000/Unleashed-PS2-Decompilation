@@ -33,8 +33,9 @@ typedef uint32_t u32;
 #define ARGS u32 a0, u32 a1, u32 a2, u32 a3, u32 t0, u32 t1, u32 t2, u32 t3, float f12, float f13, float f14, \
     float f15, float f16, float f17, float f18, float f19
 u32 __wrap_func_003B5FA0(ARGS);
-void __wrap_CsdDisp_vfunc02(u32 self);
+void __wrap_func_003A8470(u32 self);
 u32 __wrap_func_0028E420(ARGS);
+u32 __wrap_func_0028E300(ARGS);
 void __wrap_func_001F0DB0(void);
 
 static int fails;
@@ -52,7 +53,13 @@ u32 __real_func_003B5FA0(ARGS) {
     if (inner_rebuild) __wrap_func_0028E420(a0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);   /* the cast walk */
     return 0x1234;
 }
-void __real_CsdDisp_vfunc02(u32 self) { (void)self; vf02_calls++; }
+void __real_func_003A8470(u32 self) { (void)self; vf02_calls++; }
+static u32 e300_calls;
+u32 __real_func_0028E300(ARGS) {
+    (void)a1; (void)a2; (void)a3; (void)t0; (void)t1; (void)t2; (void)t3;
+    (void)f12; (void)f13; (void)f14; (void)f15; (void)f16; (void)f17; (void)f18; (void)f19;
+    e300_calls++; return a0 ^ 0x33u;
+}
 u32 __real_func_0028E420(ARGS) {
     (void)a1; (void)a2; (void)a3; (void)t0; (void)t1; (void)t2; (void)t3;
     (void)f12; (void)f13; (void)f14; (void)f15; (void)f16; (void)f17; (void)f18; (void)f19;
@@ -77,13 +84,13 @@ static int hud(u32 self, float dt, int *ran) {   /* 1 = delivered to the origina
 static void test_hud_random(void) {
     for (int seq = 0; seq < 1000; seq++) {
         hud_steady(HUD);
-        __wrap_CsdDisp_vfunc02(HUD);
+        __wrap_func_003A8470(HUD);
         hud_dt_sum = 0; inner_rebuild = (seq & 3) == 1;
         double in = 0, since = 0; int prev_skip = 0, n = 50 + (int)(rnd() % 450), skips = 0, steady_calls = 0;
         int pending_dirty = 0;
         for (int i = 0; i < n; i++) {
             float dt = rdt(); int ran;
-            if (rnd() % 23 == 0) { __wrap_func_0028E420(P50, 1, 2, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0); pending_dirty = 1; }
+            if (rnd() % 23 == 0) { (rnd() & 1 ? __wrap_func_0028E420 : __wrap_func_0028E300)(P50, 1, 2, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0); pending_dirty = 1; }
             const double before = hud_dt_sum;
             since += dt; in += dt;
             hud(HUD, dt, &ran);
@@ -105,7 +112,7 @@ static void test_hud_random(void) {
 }
 static void run_in_done(u32 self) {   /* past the 360-unit run-in, no skip pending */
     int ran;
-    hud_steady(self); __wrap_CsdDisp_vfunc02(self);
+    hud_steady(self); __wrap_func_003A8470(self);
     for (int i = 0; i < 200; i++) hud(self, 2.0f, &ran);
     if (!ran) hud(self, 2.0f, &ran);
 }
@@ -145,11 +152,13 @@ static void test_hud_guards(void) {
     M32(MGR + 0x28) = 9; hud(HUD, 0.25f, &ran); M32(MGR + 0x28) = 4;
     CHECK(ran && hud_last_dt == 1.75f, "carry not delivered at a guard frame (%f)", hud_last_dt);
     /* vfunc02 passes through and restarts the run-in */
-    u32 v = vf02_calls; __wrap_CsdDisp_vfunc02(HUD); CHECK(vf02_calls == v + 1, "vfunc02 not passed through");
+    u32 v = vf02_calls; __wrap_func_003A8470(HUD); CHECK(vf02_calls == v + 1, "vfunc02 not passed through");
     for (int i = 0; i < 100; i++) { hud(HUD, 3.5f, &ran); CHECK(ran, "run-in after a restart skipped"); }
     /* 28E420 passes through */
     u32 e = e420_calls, r = __wrap_func_0028E420(0x77, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
     CHECK(e420_calls == e + 1 && r == (0x77u ^ 0x55u), "28E420 not passed through");
+    e = e300_calls; r = __wrap_func_0028E300(0x77, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    CHECK(e300_calls == e + 1 && r == (0x77u ^ 0x33u), "28E300 not passed through");
 }
 
 /* ---- Havok pool GC ---- */

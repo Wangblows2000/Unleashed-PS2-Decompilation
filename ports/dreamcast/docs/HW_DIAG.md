@@ -58,7 +58,7 @@ A load of over 60 s without a frame paints it too. That may not be a hang: wait 
 | `IST N.. E.. X..` | pending Holly interrupts: normal, error, external. E non-zero is a hardware error |
 | `dmaP b q s / dmaA b q s` | port DMA queues (PVR, AICA): busy, queued, stalled |
 | `disc ph cmd ms lba x q done` | disc reader: phase, age of the running command, sector and count, queue, completed |
-| `pvr tmo.. rtt WxH/S or fb, TA op pt tr` | timeouts, scene last awaited, TA bytes per list |
+| `pvr tmo.. pN/L rtt WxH/S or fb, op pt tr K` | timeouts, TA pass / lists finished in it (hex bits 1 OP, 4 TR, 10 PT, 80 never), scene last awaited, TA KiB per list |
 | `perf ...` | last perf line |
 | thread rows | name, priority, state (R r W), wait kind, object, game thread, two return addresses |
 | `main <` / `hold <` | call chain of the main thread / the game token holder |

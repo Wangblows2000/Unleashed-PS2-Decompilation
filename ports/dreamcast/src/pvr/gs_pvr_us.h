@@ -12,27 +12,56 @@ static int us_le(uint32_t b) {                 /* entries with ub0 <= b */
 static int us_lt(uint32_t b) { return b ? us_le(b - 1) : 0; }                                    /* entries with ub0 < b */
 static int us_at(uint32_t blk) { const int k = us_le(blk) - 1; return k >= 0 && blk < ub1[us[k]] ? us[k] : -1; }   /* holds blk */
 static int us_start(uint32_t blk) { const int k = us_le(blk) - 1; return k >= 0 && ub0[us[k]] == blk ? us[k] : -1; }
-/* the shifts by one entry: halfword loops (newlib's memmove copies an overlapping move to a higher address, and any
- * move not 4-byte aligned on both sides, byte by byte: g67 2.2 ms per frame in DR, 5.0 at night); kept loops (no
- * conversion back into a memmove call), unrolled 4x (b196p DR: us_add_at + us_run_replace 1.2 ms/frame, ~2 SH-4
- * instructions per entry instead of ~5) */
-static __attribute__((optimize("no-tree-loop-distribute-patterns"))) void us_add_at(int i, int k) {   /* k = us_le(ub0[i]) */
-    uint16_t *p = &us[nus];
-    _Pragma("GCC unroll 4")
-    for (int j = nus - k; j > 0; j--, p--) p[0] = p[-1];
-    us[k] = (uint16_t)i; nus++; us_gen++;
-    uu[i / 32] |= 1u << (i % 32);
+/* The live upload that begins at a block: by hash the slot last put there (dbh, set by us_run_put), else the search. */
+#define DBH(b) (((b) ^ (b) >> 8) & 255u)
+static uint16_t dbh[256];
+static __attribute__((unused)) int us_base(uint32_t blk) {
+    const int i = (int)dbh[DBH(blk)] - 1;
+    return i >= 0 && ub0[i] == blk && (uu[i / 32] >> (i % 32)) & 1 ? i : us_start(blk);
 }
+/* Entries that end at or before b: the first one an upload at b can overlap, or its place. The answer of the last search
+ * for a base is tested first (ush): the game cycles its textures through a few bases. */
+static uint16_t ush[128];
+static __attribute__((unused)) int us_from(uint32_t b) {
+    uint16_t *const h = &ush[DBH(b) & 127u];
+    int k = *h;
+    if (k <= nus && (!k || ub1[us[k - 1]] <= b) && (k == nus || ub1[us[k]] > b)) return k;
+    k = us_le(b);
+    if (k && ub1[us[k - 1]] > b) k--;
+    *h = (uint16_t)k;
+    return k;
+}
+/* The run us[k0 .. k0 + n), slots o[0..n) in any order, leaves; the m slots s[] (ascending ub0, all between its neighbours) take
+ * its place: one shift of the tail by m - n, none for as many as leave. The shifts are halfword loops (newlib's memmove copies
+ * an overlapping move to a higher address, and any move not 4-byte aligned on both sides, byte by byte: g67 2.2 ms per frame in
+ * DR, 5.0 at night); kept loops (no conversion back into a memmove call), unrolled 4x. */
+static __attribute__((optimize("no-tree-loop-distribute-patterns"))) void us_run_put(int k0, int n, const uint16_t *o, const uint16_t *s, int m) {
+    const int d = m - n;
+    for (int k = 0; k < n; k++) uu[o[k] / 32] &= ~(1u << (o[k] % 32));
+    if (d > 0) {
+        uint16_t *p = &us[nus - 1];
+        _Pragma("GCC unroll 4")
+        for (int j = nus - (k0 + n); j > 0; j--, p--) p[d] = p[0];
+    } else if (d < 0) {
+        uint16_t *p = &us[k0 + m];
+        _Pragma("GCC unroll 4")
+        for (int j = nus - (k0 + n); j > 0; j--, p++) p[0] = p[-d];
+    }
+    nus += d; us_gen++;
+    for (int k = 0; k < m; k++) {
+        const uint32_t i = s[k];
+        us[k0 + k] = (uint16_t)i; uu[i / 32] |= 1u << (i % 32);
+        dbh[DBH(ub0[i])] = (uint16_t)(i + 1);
+    }
+}
+static void us_add_at(int i, int k) { const uint16_t s = (uint16_t)i; us_run_put(k, 0, &s, &s, 1); }   /* k = us_le(ub0[i]) */
 static __attribute__((unused)) void us_add(int i) { us_add_at(i, us_le(ub0[i])); }
-static __attribute__((optimize("no-tree-loop-distribute-patterns"))) void us_del(int i) {
-    if (us_keep) return;                       /* xfer_start's releases: us_run_replace updates us[] / uu */
+static void us_del(int i) {
+    if (us_keep) return;                       /* the caller takes the whole run out (us_run_put) */
     const int k = us_le(ub0[i]) - 1;           /* us[k] == i: ub0 is unique among live uploads */
     if (k < 0 || us[k] != i) return;
-    uint16_t *p = &us[k];
-    _Pragma("GCC unroll 4")
-    for (int j = nus - k - 1; j > 0; j--, p++) p[0] = p[1];
-    nus--; us_gen++;
-    uu[i / 32] &= ~(1u << (i % 32));
+    const uint16_t o = (uint16_t)i;
+    us_run_put(k, 1, &o, &o, 0);
 }
 static int us_put(uint16_t *o, int n, int i) {   /* insert slot i into o[0..n) kept ascending */
     int j = n;
@@ -54,25 +83,9 @@ static int upl_free_lo(void) {                 /* lowest slot below upl_hi neith
         if (~(uu[w] | uz[w])) { const int i = w * 32 + __builtin_ctz(~(uu[w] | uz[w])); return i < upl_hi ? i : -1; }
     return -1;
 }
-/* us[k0 .. k0 + n): the n uploads (slots o[0..n)) a new upload's range overlapped, released by xfer_start with
- * us_keep set -> new slot i in their place. Same us[] / uu / nus as us_del of each and us_add(i): the run is the
- * entries overlapping [dbp, n1), so i (ub0 = dbp) sorts at k0. One shift of the tail by n - 1 (none for the usual one
- * overlapped upload: a same-DBP re-upload) instead of n + 1 shifts of everything above. */
-static __attribute__((optimize("no-tree-loop-distribute-patterns"))) void us_run_replace(int k0, int n, const uint16_t *o, int i) {
-    for (int k = 0; k < n; k++) uu[o[k] / 32] &= ~(1u << (o[k] % 32));
-    us[k0] = (uint16_t)i; us_gen++;
-    if (n > 1) {
-        uint16_t *p = &us[k0 + 1];
-        _Pragma("GCC unroll 4")
-        for (int j = nus - (k0 + n); j > 0; j--, p++) p[0] = p[n - 1];
-        nus -= n - 1;
-    }
-    uu[i / 32] |= 1u << (i % 32);
-}
+/* us[k0 .. k0 + n): the n uploads (slots o[0..n)) a new upload's range overlapped, released by upl_take with
+ * us_keep set -> new slot i in their place (the run is the entries overlapping [dbp, n1), so i, ub0 = dbp, sorts at k0) */
+static void us_run_replace(int k0, int n, const uint16_t *o, int i) { const uint16_t s = (uint16_t)i; us_run_put(k0, n, o, &s, 1); }
 /* the same run out of us[] with nothing in its place (table full: upl_take) */
-static __attribute__((unused)) void us_run_drop(int k0, int n, const uint16_t *o) {
-    for (int k = 0; k < n; k++) uu[o[k] / 32] &= ~(1u << (o[k] % 32));
-    for (int k = k0 + n; k < nus; k++) us[k - n] = us[k];
-    nus -= n; us_gen++;
-}
+static __attribute__((unused)) void us_run_drop(int k0, int n, const uint16_t *o) { us_run_put(k0, n, o, o, 0); }
 #endif

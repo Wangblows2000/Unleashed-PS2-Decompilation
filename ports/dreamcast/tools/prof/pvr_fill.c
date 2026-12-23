@@ -139,10 +139,10 @@ static void parse(const uint32_t *p, uint32_t n) {
             }
             obj_t *O = &ob[no - 1]; objn++; O->n++; T->obj = no - 1;
             O->x0 = fminf(O->x0, T->x0); O->x1 = fmaxf(O->x1, T->x1); O->y0 = fminf(O->y0, T->y0); O->y1 = fmaxf(O->y1, T->y1);
-            dr[cur].ntri++; (void)cm;
-            if (det != 0 && isfinite(det)) nt++;       /* zero area: still in the object, never a pixel */
+            dr[cur].ntri++;
+            /* zero area, or culled by winding (modes 2 / 3: det < 0 / > 0, the odd triangles of a strip mirrored): still in the object, never a pixel */
+            if (det != 0 && isfinite(det) && (cm < 2 || (det > 0) == (sn & 1 ? cm == 3 : cm == 2))) nt++;
             s[0] = s[1]; s[1] = v;
-            /* strip parity does not matter here: coverage and planes are orientation free, culling modes 2/3 are not used */
         } else s[sn] = v;
         sn++;
         if (p[0] >> 28 & 1) { sn = 0; objn = 0; }
@@ -216,8 +216,9 @@ static scn_t scene(int si, const char *name) {
     const int TW = gw / 32, TH = gh / 32, presort = R(0x7C) >> 21 & 1 ? vr32((R(0x2C) & 0x7FFFFC) + 24) >> 29 & 1 /* 6-word entries; the first is KOS's dummy tile */ : R(0x98) & 1; float zb[1024]; int own[1024]; uint32_t col[1024];
     uint32_t *fb = ppm ? calloc((size_t)(gw * gh), 4) : NULL; setup_t *su = malloc(sizeof *su * (size_t)(nt + 1)); int *tl = malloc(sizeof(int) * (size_t)(nt + 1));
     for (int i = 0; i < nt; i++) su[i] = setup(&tr[i]);
-    /* the copy (gs_pvr.c emit_bg): first draw, opaque, depth always, not written, stride texture */
-    const int go = carry >= 0 && si && nd && gw <= 640 && gh <= 512 && dr[0].list == 0 && dr[0].isp >> 29 == 7 && dr[0].isp >> 26 & 1 && dr[0].pcw & 8 && dr[0].tcw >> 25 & 1;
+    /* the copy (gs_pvr.c emit_bg): first draw of the opaque list (which another list may precede), depth always, not written, stride texture */
+    int bg = 0; while (bg < nd && LI(dr[bg].list) != 0) bg++;
+    const int go = carry >= 0 && si && bg < nd && gw <= 640 && gh <= 512 && dr[bg].isp >> 29 == 7 && dr[bg].isp >> 26 & 1 && dr[bg].pcw & 8 && dr[bg].tcw >> 25 & 1;
     for (int i = 0; i < nd; i++) { S.draws[LI(dr[i].list)]++; S.tri[LI(dr[i].list)] += dr[i].ntri; }
     for (int ty = 0; ty < TH; ty++) for (int tx = 0; tx < TW; tx++) {
         const int X0 = tx * 32, Y0 = ty * 32; double li[3][2] = { { 0 } }, lt[3][2] = { { 0 } };
@@ -234,7 +235,7 @@ static scn_t scene(int si, const char *name) {
         }
         for (int i = 0; i < 1024; i++) { const int g = (Y0 + (i >> 5)) * gw + X0 + (i & 31); zb[i] = go && carry ? kz[g] : 0; own[i] = -1; col[i] = go ? kc[g] : 0xFF000000u; }
         /* opaque: depth of all, then one shade per pixel */
-        for (int k = 0; k < n; k++) { const tri_t *t = &tr[tl[k]]; draw_t *d = &dr[t->d]; if (LI(d->list) != 0 || (go && !t->d)) continue;
+        for (int k = 0; k < n; k++) { const tri_t *t = &tr[tl[k]]; draw_t *d = &dr[t->d]; if (LI(d->list) != 0 || (go && t->d == bg)) continue;
             for (int y = 0; y < 32; y++) { if (t->y1 < Y0 + y || t->y0 > Y0 + y + 1) continue;
                 for (uint32_t m = mask_row(t, X0, Y0 + y + .5); m; m &= m - 1) { const int x = __builtin_ctz(m), q = y * 32 + x; const float z = (float)EV(su[tl[k]].z, X0 + x + .5, Y0 + y + .5);
                     d->cov++; S.cov[0]++; if (zpass(d->isp >> 29, z, zb[q])) { if (!(d->isp >> 26 & 1)) zb[q] = z; own[q] = tl[k]; } } } }

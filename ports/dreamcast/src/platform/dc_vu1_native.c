@@ -2870,6 +2870,16 @@ AI void sil_bone(const float *A, const float x, const float y, const float z, co
     SIL_SEQ();
 }
 static float sil_cq[NV_MAX][4] __attribute__((aligned(32)));   /* off the stack: a small frame */
+/* the registers after an off-target batch: n vertices at TOP, bone: the last vertex's second bone (1-bone: its bone), f16: its VF16 at entry */
+AI void sil_off_regs(dc_vu1_t *v, const float *const f16, const uint32_t top, const uint32_t n, const uint32_t bone, const uint32_t cont) {
+    dc_vq_t *const m = v->mem;
+    const uint32_t bz = (bone + 384) & 0x3FF;
+    const float f16o[4] = { f16[0], f16[1], (n & 1) ? -f16[2] : f16[2], f16[3] };
+    vld(v->vf[24], &m[bz]); vld(v->vf[25], &m[bz + 1]); vld(v->vf[26], &m[730]); vld(v->vf[27], &m[731]);
+    vset(v->vf[16], f16o);
+    v->vi[6] = 506; v->tpc = cont;
+    v->i = vu_u2f(0xBF800000u); v->vi[7] = top; v->vi[8] = (top + 192 + n) & 0xFFFF;
+}
 AI int sil_batch(dc_vu1_t *v, const uint32_t pc, const int two, const uint32_t cont, const uint32_t ret) {
     if (pc != 24 && pc != cont) return 0;
     dc_vq_t *const m = v->mem;
@@ -2895,12 +2905,7 @@ AI int sil_batch(dc_vu1_t *v, const uint32_t pc, const int two, const uint32_t c
         /* off-target (the last batch was): consumed; the registers of the all-inside exit (VF28 / VF29 / Q: not
          * computed, read only by the next batch's first two backface tests, which draw nothing) */
         const dc_vq_t *const pl = &in[3 * (n - 1)];
-        const uint32_t bz = ((two ? pl[2].u[3] : pl[0].u[3]) + 384) & 0x3FF;
-        vld(v->vf[24], &m[bz]); vld(v->vf[25], &m[bz + 1]); vld(v->vf[26], &m[730]); vld(v->vf[27], &m[731]);
-        const float f16o[4] = { g0, g1, (n & 1) ? -f16[2] : f16[2], g3 };
-        vset(v->vf[16], f16o);
-        v->vi[6] = 506; v->tpc = cont;
-        v->i = vu_u2f(0xBF800000u); v->vi[7] = top; v->vi[8] = (top + 192 + n) & 0xFFFF;
+        sil_off_regs(v, f16, top, n, two ? pl[2].u[3] : pl[0].u[3], cont);
         return -1;
     }
 #endif
@@ -2987,6 +2992,24 @@ AI int sil_k(dc_vu1_t *v, const uint32_t pc, const int two, const uint32_t cont,
     const int r = sil_batch(v, pc, two, cont, ret);
     if (r < 0) off_guess[32 + two] = ta_offc != c0;
     return r;
+}
+int dc_vu1n_sil_off(dc_vu1_t *v, const uint32_t *tag) {
+    fan_close();
+    dc_vu1_xgkick(v, 504);
+    return dc_vu1n_sd_off(tag);
+}
+int dc_vu1n_sil_ok(const dc_vu1_t *v, const int two, const uint32_t top, const uint32_t last) {   /* sil_batch's prechecks */
+    const uint32_t pc = v->tpc & 0x7FF, cont = two ? 169 : 150;
+    const dc_vq_t *const m = v->mem;
+    if ((pc != 24 && (pc != cont || (v->vi[6] & 0x3FF) != 506)) || top > 528 || last > 528 || (m[220].u[0] & m[221].u[0] & 0xFFFF)) return 0;
+    const float *const a = m[506].f, *const b = pc == cont ? a : v->vf[16], *const h = v->vf[17];
+    return gb_ok(a[0]) && gb_ok(a[1]) && gb_ok(a[3]) && gb_ok(b[0]) && gb_ok(b[1]) && gb_ok(b[3]) && gb_ok(h[0]) && gb_ok(h[1]) && gb_ok(h[3]) && v->vf[0][3] == 1.0f;
+}
+void dc_vu1n_sil_end(dc_vu1_t *v, const int two, const uint32_t k, const uint32_t top, const uint32_t n, const uint32_t bone) {
+    const uint32_t cont = two ? 169 : 150;
+    const float *const f = k == 1 && (v->tpc & 0x7FF) == 24 ? v->vf[16] : v->mem[506].f, f16[4] = { f[0], f[1], f[2], f[3] };
+    sil_off_regs(v, f16, top, n, bone, cont);
+    off_guess[32 + two] = 1;
 }
 static __attribute__((noinline)) int n_8a6fabee(dc_vu1_t *v, uint32_t pc) { return sil_k(v, pc, 1, 169, 160); }
 static __attribute__((noinline)) int n_ea11290f(dc_vu1_t *v, uint32_t pc) { return sil_k(v, pc, 0, 150, 141); }

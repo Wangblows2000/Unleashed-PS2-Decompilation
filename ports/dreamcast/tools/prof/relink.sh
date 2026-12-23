@@ -132,6 +132,10 @@ EOF
   set -- $GT
   KOS_LDFLAGS="$LDF" kos-c++ -o "$OUT" $OBJS ${1:-} @"$GL" ${2:-} "$D/game/stubs.o" "$D/game/fnptr.o" \
     "$D/game/wide_ind.o" "$D/game/syms.ld" $WR
+  # the Makefile's check: a wrap nothing calls (vtable-only functions are named func_XXXXXXXX in fnptr.c)
+  for w in $(get WRAPS); do echo "___wrap_$w"; done | LC_ALL=C sort -u > "$T/wraps.want"
+  MISS=$(sh-elf-nm "$OUT" | awk '{ print $NF }' | LC_ALL=C sort -u | LC_ALL=C comm -23 "$T/wraps.want" -)
+  [ -z "$MISS" ] || { echo "relink: GAME_WRAPS nothing calls:" $MISS >&2; rm -f "$OUT"; exit 1; }
   if [ -f "$D/cold.ld" ]; then sh-elf-objcopy -O binary -j .cold "$OUT" "${OUT%.elf}.cold"; fi
   rm -rf "$T"
   echo "relink: $OUT"

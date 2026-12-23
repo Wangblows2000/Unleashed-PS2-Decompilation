@@ -2,6 +2,7 @@
 # tests/vu1/stripbench.sh CORPUS.vmc [TAG] : builds stripbench with the work tree's src/platform and runs it in the cache simulator
 # SBCMP=OTHER.vmc: the entries against those of the same meshes drawn by the kernels first.
 # SBSRC=DIR: another src/platform (tests/vu1/stripbreak.sh: broken copies, which SBCMP must show).
+# Exit 1: with SBCMP no "STRIPCMP: PASS" (stripbench.c compare: pixels, attributes, layers over its limits), without it no figures.
 # (FLYCAST_SIM: directory with the hw-model core; tools/input/run_script.py: it waits for an emulator slot).  Needs build-vu1/sh4/O2 (tests/vu1/sh4.mk), env.sh.
 # Prints cycles per corpus vertex by function; the vertices transformed: the "STRIPBENCH" / "VU1SD" lines in serial.txt.
 set -e
@@ -25,3 +26,4 @@ mv $O/run/serial.txt $O/run/stdout.txt $O/run/cachesim_0.txt $O/ 2>/dev/null || 
 grep -h "STRIPCMP\|strips:" $O/serial.txt $O/stdout.txt || true
 grep -h "STRIPBENCH\|VU1" $O/serial.txt $O/stdout.txt | sort -u | head; head -1 $O/cachesim_0.txt
 python3 tests/vu1/stripbench.py $O
+[ -z "$SBCMP" ] || cat $O/serial.txt $O/stdout.txt 2>/dev/null | grep -qa "STRIPCMP: PASS" || { echo "stripbench: FAIL"; exit 1; }
