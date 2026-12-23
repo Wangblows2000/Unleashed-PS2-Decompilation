@@ -444,8 +444,7 @@ median -4.04 +- 0.32, mean -5.16 +- 1.27 (305 -> 262). Upload functions 7.2 -> 4
 Part restores scatter by themselves: base 82-305 over six runs (two builds, start shifted by some fields), 4f2b6e459 208-262 over four; the 781 is not explained.
 Between the two commits: a packet was compared with the last sleeping set of its source only, and learned again where another one fitted. On the host the sets
 moved and packets learned are the base's again; in the game the count did not change (999 / 1,019 learned in Dragon Road), so it is not what moved the paging.
-Open, base too: nearly every dc_vm_peek miss is "no room" with 24-54 of the 576 snapshot lines in use: a page whose wanted lines do not fit in one piece is
-paged in at its next read after every eviction (100-190 times a run).
+Nearly every dc_vm_peek miss, base too, was "no room": see hw-peek below.
 Memory: .bss -5.6 KB. Not run on a console.
 
 ## hw-rays (2026-12-23): the update that ends a stage; HUD half rate
@@ -478,3 +477,29 @@ on the host and in Flycast. Dragon Road, both loops written over the old ones in
 game thread +0.39 +-0.04 ms an update (median), no gain. tz_pass: latency -0.35 ms, wait for cache lines +0.52: the loop reads 16,000 lines an update at
 about 18 cycles each, that is the memory's pace, not the code's. ta_opb_est: latency -0.03, issue +0.03. Less time there needs fewer lines read (depth and colour
 bits gathered when the strip is written), not a faster loop. Other stages not measured.
+
+## hw-peek (2026-12-23): snapshots of pages full of small leaves (dc_vm_peek)
+Cause of the "no room" misses (a print at every miss, Dragon Road, night 0x3C, 0x4E; console cost model): not that a page's lines must fit in one piece (1 miss of
+those looked at). A want set had 12 line ranges and closed the smallest gap when full. A page of small leaves and CLUTs then asked for 655 (night), 1244 (Dragon
+Road, with all 576 lines of the pool free) and 1353 lines (0x4E), so it never had a snapshot, and every read after an eviction paged it in: a file page read again and
+1-3 evictions, 5-21 ms. The Dragon Road page is read in 37 ranges, 170 lines.
+Cost before, per update of the measured window: Dragon Road 0.5 ms (5-20 ms in the updates it hits; 34-38 of 677 ms in the updates over 150 ms), 0x4E 3.1 ms (most
+of it one 124 ms miss; 186 of 12588 ms in those over 150 ms), night 0x3C nothing (9 misses, all in the load). So it is not what makes the updates of 700-1000 ms at the start of
+the 0x4E fight.
+Fix: a full want set goes on in unused sets (28-34 of 64 are used as first ones), no gaps; each part has its own run of pool lines; no more memory. A read that lies in one
+range of a snapshot is the same short copy as one of a resident page (through peek_slow it took 0.57 ms an update in Dragon Road, 130 reads an update against 3).
+
+| run (one each) | misses | "no room" | snapshot reads | pool lines, peak of 576 |
+|---|---|---|---|---|
+| Dragon Road, before (six runs with the old sets: 66-191 misses) | 66 | 62 | 969 | 570 |
+| Dragon Road, whole sets | 7 | 0 | 39563 | 373 |
+| 0x4E, before | 37 (25 SP) | 8 | 1565 | 451 |
+| 0x4E, whole sets | 42 (32 SP) | 0 | 5290 | 466 |
+
+SP misses (a part of the page is out) restore one 4 KiB part, 0.1-0.6 ms.
+Gain, ab.py --state, Dragon Road, pairs of equal state, busy ms per update:
+- Whole sets without the short copy, on e969c5dda (295 pairs): mean -1.14 +- 1.05, median +0.04 +- 0.18; updates over 100 ms 55 -> 43.
+- Both parts, on 106d1decc (297 pairs): mean -2.18 +- 1.22, median -1.87 +- 0.52; updates over 100 ms 44 -> 38. About 1.7 ms of it is less D-cache time in the strip renderer
+  (dc_strip_run, planes, rows, near_batch), code this change does not touch: placement, not a gain to count on. Paging and peeks: about -0.6 ms (l2_copy_sum -0.5, fhash_ab -0.3,
+  peeks +0.12, decompression up).
+0x4E: no equal states; mean 168 -> 158 ms on e969c5dda, but another run of the old code gave 237: not a measured gain.
