@@ -31,4 +31,8 @@ void gs_pvr_zfit(float *a, float *b, int *ok); /* current depth fit Zgs = a + b*
 /* Native leaf (PVN1) at an SVR payload address: bytes of stub + block + data (what a copy of it must hold), 0 if the
  * address holds no valid stub. __wrap_func_005041B0 sizes the game's payload copies with it. */
 uint32_t gs_pvr_leaf_bytes(const void *payload);
+/* VRAM of another module that draws may still read: freed when the frame being built has been shown. vdrain: all such blocks at
+ * once, after what is recorded has been drawn (1: some were freed). */
+void gs_pvr_vfree(void *p, uint32_t bytes);
+int gs_pvr_vdrain(void);
 #endif

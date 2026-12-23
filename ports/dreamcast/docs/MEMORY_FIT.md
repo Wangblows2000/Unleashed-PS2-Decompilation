@@ -336,7 +336,10 @@ All numbers are flycast at 16 MiB, Dragon Road (DR) run window unless noted.
 - The TA pool cut gives 128 KiB back, 2 frames.
 
 **Limits.**
-- A page whose wanted lines don't fit the pool ("no room") or that has no want set ("full") pages in on its next read, as before.
+- Lines that don't fit the pool ("no room") and pages without a want set ("full") page in on their next read, as before. Until 2026-12-23 that was
+  nearly every miss: a want set had 12 line ranges and closed the smallest gap when full, so a page of small leaves and CLUTs asked for up to 1353 of the
+  576 lines and never had a snapshot. A full set now goes on in unused sets, without gaps, and each part has its own run of pool lines
+  (src/mem/dc_vmpeek.h; host test peekwant_host; numbers: PERF_LEDGER.md, hw-peek).
 - Lines first read while the page is evicted are registered only after that read pages it in.
 - The TA pool at 128 KiB flushes mid-frame ("flush scn / pool" counters) on scenes over 128 KiB of waiting lists; stress stg061 had 229 KB per frame.
 
@@ -1004,7 +1007,7 @@ A fight whose code no dump holds can go round again: `cold: pl` lines that name 
   - The frame goes back and the victim is picked again later. Counted as "yielded" in "anon: bg evict".
   - The same line now shows the evictor thread's own CPU time (KOS thread time). The "ms" there and the "zram: rate" store timings are wall time with IRQs on, so preemption is included and they overstate the CPU cost of background stores.
 - **Snapshot tables (19.5).** The dc_vm_peek tables were 65 KiB of .bss: a 256-byte line bitmap per want set (17 KiB) and a 48 KiB line pool. DR b53 used 31 want pages and at most 322 lines.
-  - Want sets are now up to 12 line ranges (4 KiB for 64 sets). When a set is full, the two closest ranges merge and the gap is captured too.
+  - Want sets are now pieces of 12 line ranges (4 KiB for 64 pieces). A full piece goes on in a free one (2026-12-23); only with none free do the two closest ranges merge, gap included.
   - The line pool is the scratch frame's unused tail after the block store metadata (DC_ZR_META 14 KiB): 576 lines. dc_zr_init now gets DC_ZR_META bytes.
   - dc_vm_anon_carve's loose-scan sort buffer (4 KiB) moves to the scratch frame's compress half (IRQs off there).
   - dc_vmem.o .bss: 112436 -> 46025 B (-65 KiB). Text +3.3 KiB (the vector table is 1.5 KiB).

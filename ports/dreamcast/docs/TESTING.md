@@ -44,7 +44,7 @@ gpu_env`; the Deck stays on llvmpipe); everything else runs only when its code c
 | src/game/force_bin.txt, sdk_map.txt | audit sigshort, xargs, fwd |
 | toolchain, compile flags, mips2c float PRELUDE | tests/asm_c/abi_prefix_check.py; audit fpsem |
 | scheduler: dc_ps2k_thread.c, dc_ps2kernel.c, dc_ps2k*.c, dc_sifrpc* | eesched/run.py --quick (test-host); test_ps2k_thread.sh (A/B); eitest_old; gate |
-| memory / paging: src/mem/**, dc_psmem.c | heaprel_host, zram_rt (test-host); `make -C tests/mem` vmtest / anon / coldtest(+fatal); test_coldpack.py (coldpack.py); `stage_pad.py 0x3C --load-only`; pagein_guard.py (hot.txt, cold_order.txt); tier 1 |
+| memory / paging: src/mem/**, dc_psmem.c | heaprel_host, zram_rt, peekwant_host (dc_vm_peek want sets) (test-host); `make -C tests/mem` vmtest / anon / coldtest(+fatal); test_coldpack.py (coldpack.py); `stage_pad.py 0x3C --load-only`; pagein_guard.py (hot.txt, cold_order.txt); tier 1 |
 | dc_stackguard.c | test_stackguard.sh; tests/mem htoptest.elf |
 | dc_ps2timer.c | test_ps2timer.c |
 | dc_resolve_memo.h, mips_resolve | test_resolve_memo.sh |
@@ -60,7 +60,7 @@ gpu_env`; the Deck stays on llvmpipe); everything else runs only when its code c
 | aica_sd.c, sebank.c, vag2aica | test_sndf_conv + analyze_se.py; test_sndf (MISS path); test_sebank |
 | aica_movie.c / dc_rna.c | test_movie.elf / test_rna |
 | movies: src/movie/**, dc_mwsfd.c | movie hostcheck (test-host); movietest.elf + check_png.py; movietest_sq.elf; shimtest.elf; movietest_av.pad; attract_movies.pad; final master: opening_full.pad on MOVIES=1 |
-| src/pvr/** | pvrtest, _pressure, _flush, _strm, _inl, _adc + _adc_c8, _disp, _gfx; host: tests/pvr/ta_pack.sh (speed: packbench.sh), tests/pvr/ta_sets.sh (VRAM map, TA buffer sets), tests/pvr/test_ta_pass.c (self); vstress.mk; sh4.mk meshview; tests/stress at PVR checkpoints |
+| src/pvr/** | pvrtest, _pressure, _flush, _strm, _inl, _adc + _adc_c8, _disp, _gfx; host: tests/pvr/ta_pack.sh (speed: packbench.sh), tests/pvr/ta_sets.sh (VRAM map, TA buffer sets), tests/pvr/test_ta_pass.c (self), tests/pvr/inflight.sh (nothing in use is written or freed; also for src/dma/dc_dma.c, dc_movie.c); vstress.mk; sh4.mk meshview; tests/stress at PVR checkpoints |
 | dc_vu1*.c, tools/vu1c.py, vu1dec.py, vu1flow.py | vu1_rt (test-host); `make test_vu1 ARGS="-s 1 -r 1"` (full suite at checkpoints); mesh, mesh_close, mesh_scene; sh4.mk all; unpack_eq; gen_cmp.py; vu1_hot.py (also after scheduler / DMA changes) |
 | dc_sd*.c, dc_vu1.c sd_try, tests/vu1/sd_sh4.s | `tools/memguard.sh 3000 make -f tests/vu1/sd.mk -j2 sdtest sdtest_ta` (host, needs build-vu1/meshes/*.vmc incl. corpus_nc / corpus_em from sd.mk; _ta: direct TA path over tests/vu1/ta_stub.c); `make -f tests/vu1/sd.mk sdview` + flycast (asm vs C vs per-code, ns/v); th-vif1 |
 | assets/tools/sno, dc_nnmesh.h, dc_vu1.c dc_nnmesh_run, dc_vu1n_sph_out | `python3 tests/vu1/nm1_check.py` (every model of the disc, ~1 min); `sh tests/vu1/nntest.sh` (host, needs build-vu1 as sdtest); sphere drops: `sdviewsph_*` ELFs of tests/vu1/sd.mk (flycast, native corpora from tests/vu1/vmc_nm1.py) |
