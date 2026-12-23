@@ -69,4 +69,10 @@ static __attribute__((optimize("no-tree-loop-distribute-patterns"))) void us_run
     }
     uu[i / 32] |= 1u << (i % 32);
 }
+/* the same run out of us[] with nothing in its place (table full: upl_take) */
+static __attribute__((unused)) void us_run_drop(int k0, int n, const uint16_t *o) {
+    for (int k = 0; k < n; k++) uu[o[k] / 32] &= ~(1u << (o[k] % 32));
+    for (int k = k0 + n; k < nus; k++) us[k - n] = us[k];
+    nus -= n; us_gen++;
+}
 #endif

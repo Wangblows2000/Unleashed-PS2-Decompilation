@@ -39,7 +39,7 @@ void dc_gs_gif_stream(const uint64_t *p, uint32_t qwc) {
     for (uint32_t k = 0; k < 4 * qwc; k++) GH = (GH ^ w[k]) * 16777619u;
 }
 void dc_gs_pvr_report(void) {}
-uint32_t gs_pvr_upl_run(uint32_t at, const uint32_t *q, uint32_t *qw) { (void)at; (void)q; (void)qw; return 0; }   /* no upload packets: tag by tag */
+uint32_t gs_pvr_upl_run(const uint32_t *q, uint32_t *qw) { (void)q; (void)qw; return 0; }   /* no upload packets: tag by tag */
 void dc_gs_pvr_priv_write(uint32_t a, const uint64_t *g) { (void)a; (void)g; }
 void dc_ps2k_dmac_complete(int ch) { (void)ch; }
 uint32_t dc_vblank_count(void) { return 0; }
@@ -136,6 +136,26 @@ static void stream(const uint32_t *w, uint32_t q) {
         if (q > at) piece(w + 4 * at, q - at);
     } else if (q) piece(w, q);
 }
+/* the next material of the mesh and its strips again, in the game's small packets: some constants as they were, some with a
+ * word changed; UNPACK as a packet (STCYCL 4/4, NOP, NOP) or with its code in the ref tag, a mask, BASE / OFFSET / MSCAL 0 */
+static void material(vmc_t *v, const vmc_mesh_t *m) {
+    static const uint16_t ad[] = { 496, 504, 506, 508, 218, 730, 1016, 1020, 1008, 220, 384, 1022, 200 };
+    for (int rep = rnd(5); rep; rep--) {
+        uint32_t h[260 * 4], n;
+        const int chg = rnd(3) == 0;
+        for (int k = rnd(5); k; k--) {
+            const uint32_t at = ad[rnd(13)], q = at == 200 ? 30 : 1 + rnd(4) > 1024 - at ? 1024 - at : 1 + rnd(4);
+            h[0] = 0x01000404u; h[1] = h[2] = 0; h[3] = 0x6C000000u | q << 16 | at;
+            memcpy(h + 4, dc_vu1.mem[at].u, 16 * q);
+            if (chg && at != 504 && at != 220) { const uint32_t w = rnd(4 * q); if ((h[4 + w] & 0x7F800000u) - 0x30000000u < 0x20000000u) h[4 + w] ^= 1u << rnd(20); }
+            if (rnd(3)) { tag(a, 3, q + 1, put(&d, h, q + 1), c0(), c0()); a += 16; }
+            else { tag(a, 3, q, put(&d, h + 4, q), rnd(2) ? 0x01000404u : c0(), h[3]); a += 16; }
+        }
+        if (rnd(2)) { h[0] = 0x20000000u; h[1] = rnd(2) ? 0 : 0x55u; h[2] = h[3] = 0; tag(a, 1, 1, 0, c0(), c0()); a += 16; put(&a, h, 1); }
+        if (rnd(5)) { h[0] = 0x03000000u; h[1] = 0x02000200u; h[2] = 0x14000000u; h[3] = 0; tag(a, 1, 1, 0, c0(), c0()); a += 16; put(&a, h, 1); }
+        if (rnd(3)) { const uint32_t *w = vmc_stream(v, m->s_mesh, &n); tag(a, 3, n / 4, put(&d, w, n / 4), c0(), c0()); a += 16; }
+    }
+}
 static int mesh_chain(vmc_t *v, uint32_t i) {
     const vmc_mesh_t *m = &v->m[i];
     uint32_t si[4]; int ns = 0;
@@ -145,6 +165,7 @@ static int mesh_chain(vmc_t *v, uint32_t i) {
     a = CH; d = DA; s = SB;
     tte = dense || rnd(4) != 0;
     for (int k = 0; k < ns; k++) { uint32_t n; const uint32_t *w = vmc_stream(v, si[k], &n); stream(w, n / 4); }
+    if (tte) material(v, m);
     if (!tte || rnd(2)) tag(a, 7, 0, 0, c0(), c0());    /* end / refe with a last GIF packet */
     else { W(d)[0] = 1; W(d)[1] = W(d)[2] = W(d)[3] = 0; tag(a, 0, 1, d, 0, 0x50000001u); d += 16; }
     if (a >= DA - 0x1000 || d >= SB - 0x1000 || s >= PS2 + REG - 0x20000) return -1;

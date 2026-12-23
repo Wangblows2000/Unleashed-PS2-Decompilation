@@ -37,6 +37,7 @@ void dc_mips_cache_line(u32) {}
 f32 func_00516C70(IA, FA); u32 func_005160C0(IA, FA), func_005157C0(IA, FA), func_00516800(IA, FA), func_005165D0(IA, FA), func_00518230(IA, FA);
 f32 __wrap_func_00516C70(u32); u32 __wrap_func_005160C0(u32, u32, f32); u32 __wrap_func_005157C0(u32, u32, f32, f32, f32);
 u32 __wrap_func_00516800(u32, u32); u32 __wrap_func_005165D0(u32, u32, u32, u32, u32, f32);
+extern u32 dc_nncull_chip, dc_nncull_dist;
 }
 static u64 rs = 0x9E3779B97F4A7C15ull;
 static u32 rnd(void) { rs ^= rs << 13; rs ^= rs >> 7; rs ^= rs << 17; return (u32)(rs >> 16); }
@@ -94,6 +95,36 @@ static void chk(const char *w, u32 r0, u32 r1, int mem) {
     if (r0 != r1 || mem) if (fails++ < 10) printf("test_nncull: %s MISMATCH case %ld: %08x / %08x mem %d\n", w, cases, r0, r1, mem);
 }
 #define Z8 0xDEADBEEFu, 0xDEADBEEFu
+/* the draw distance (no original): a CStageChip's model is "outside" past 200 units + 2 radii between the eye and the
+ * sphere's nearest point, longer by the lens; the same at every angle of the camera; nothing else changes */
+static void draw_distance(void) {
+    const u32 chip = HEAP + 0x3400u;
+    long n[2] = {0, 0}, same = 0;
+    for (int i = 0; i < 400000; i++) {
+        matrix(MTX, 2); view(); if (rnd() & 1) { MF(0x0089C794u) = 1.0f; MF(0x0089C790u) = 6000.0f; }
+        const double p11 = rnd() & 1 ? 1.2 + 0.54 * (rnd() % 1000) / 1000.0 : 1.74 + 6.0 * (rnd() % 1000) / 1000.0;
+        MF(0x0089C6F4u) = (f32)p11;
+        const double r = exp(un() * 3 + 4), lim = (200.0 + 3.0 * r) * (p11 > 1.74 ? p11 / 1.74 : 1.0), d = lim * (1.0 + 0.5 * un());
+        if (fabs(d / lim - 1.0) < 1e-3) continue;
+        /* the camera at the origin of a random rotation, the sphere at distance d along a random direction */
+        const f32 dir[3] = {un(), un(), un()}; const double l = sqrt((double)dir[0] * dir[0] + dir[1] * dir[1] + dir[2] * dir[2]);
+        if (l < 0.05) continue;
+        double sc = 0; for (int k = 0; k < 3; k++) { sc += (double)MF(MTX + 4 * k) * MF(MTX + 4 * k); MF(MTX + 48 + 4 * k) = 0; }
+        for (int k = 0; k < 3; k++) MF(CEN + 4 * k) = (f32)(dir[k] / l * d / sqrt(sc));
+        const u32 par = M32(0x00873CD0u) == 1;
+        dc_nncull_chip = 0; const u32 off = __wrap_func_005160C0(CEN, MTX, (f32)r);
+        dc_nncull_chip = chip; const u32 on = __wrap_func_005160C0(CEN, MTX, (f32)r);
+        for (int k = 0; k < 3; k++) MF(chip + 0x160u + 4 * k) = MF(CEN + 4 * k);
+        const u32 own = __wrap_func_005160C0(chip + 0x160u, MTX, (f32)r);
+        dc_nncull_chip = 0;
+        const int past = d > lim && !par;
+        cases++;
+        if (on != (past ? 0x10u : off) || own != off) if (fails++ < 10) printf("test_nncull: draw distance: %x / %x, chip's own test %x at %g, radius %g, p11 %g (limit %g) par %u\n", off, on, own, d, r, p11, lim, par);
+        if (off != 0x10) n[past]++;
+        same += off == on;
+    }
+    if (n[0] < 1000 || n[1] < 1000 || dc_nncull_dist != (u32)n[1]) { printf("test_nncull: draw distance: kept %ld, cut %ld, counted %u\n", n[0], n[1], dc_nncull_dist); fails++; }
+}
 int main(void) {
     if (mmap((void *)(uintptr_t)WLO, WSZ, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED, -1, 0) == MAP_FAILED) { perror("mmap"); return 2; }
     const f32 P = 7.5f;
@@ -157,6 +188,7 @@ int main(void) {
         load(a0, g0); __wrap_func_00516800(n, b); save(h[1], g[1]);
         chk("516800", 0, 0, memcmp(h[0], h[1], HSZ) || memcmp(g[0], g[1], 0x1400));
     }
+    draw_distance();
     printf("test_nncull: %ld checks, %ld mismatches; results perspective / parallel: 0 %ld/%ld 2 %ld/%ld 4 %ld/%ld 8 %ld/%ld C %ld/%ld 10 %ld/%ld 20 %ld/%ld; scale 1.0 %ld of %ld; node word changed %ld of %ld\n",
            cases, fails, hist[0][0], hist[1][0], hist[0][2], hist[1][2], hist[0][4], hist[1][4], hist[0][8], hist[1][8], hist[0][12], hist[1][12],
            hist[0][16], hist[1][16], hist[0][32], hist[1][32], hist[3][1], hist[3][0] + hist[3][1], hist[2][1], hist[2][0] + hist[2][1]);

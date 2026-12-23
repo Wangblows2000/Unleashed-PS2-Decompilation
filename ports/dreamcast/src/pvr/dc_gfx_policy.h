@@ -35,6 +35,8 @@
  *               object cull func_005157C0 / 005160C0 before any packet     lies past 0.75 far before packet build
  *               build), the camera fog func_000F62A0 (start f12, end       and VU1; the matrix clips the rest;
  *               f13: TObjCamera init, stage fog func_00111890)             fog start / end x 0.75 (signs kept)
+ *   distance,   src/platform/dc_nncull.c (the models of a CStageChip,      drawn whole while the nearest point is
+ *   course      the owner class set by the displayer dispatch)             within 200 units + 2 radii of the eye
  *
  * Nothing here reads or writes game state other than the owner's vtable word (draw dispatch), the particle cap word
  * and the PARTICLE heap descriptor / free list (read-only meter), and the GS state already decoded by the backend: collision, physics, gameplay logic and hit detection are untouched.

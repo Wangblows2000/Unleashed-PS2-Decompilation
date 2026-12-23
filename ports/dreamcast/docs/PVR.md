@@ -150,8 +150,22 @@ pack. Residency, identity, disc and RAM follow from that.
   2578 loads of the night run and 1215 of 1567 of Dragon Road were `table full`; view table, VRAM budget, CLUTs and
   PVR waits caused none. `PARK_MAX` 128, per drawn update: night 29.9 loads / 67 KB / 2.95 ms -> 0.1 / 0.1 KB / 0.03 ms,
   Dragon Road 14.5 / 76 KB / 1.62 ms -> 0 (Flycast times; DMA is instant there). Watch `peak N of 128`.
-- What an upload costs now: identification only. Cache simulator, Dragon Road start: about 5.5 ms of 73.6 ms per
-  update for ~550 uploads (xfer_feed, upl_release, dc_vm_peek, xfer_start, xfer_begin), mostly instruction-cache misses.
+- Upload sets (hw-uplid 2026-12-22; `gs_pvr_run.h`, `gs_pvr_set.h`): the game writes one called sub-chain per texture (one or
+  two transfers: CLUT, image) and calls it again for every use. The VIF1 walker offers each call to `gs_pvr_upl_run`; a packet
+  whose uploads are held by a set is taken in one step, without GIF parsing or identification of its transfers.
+  - Taken only if: every word of the packet with a meaning equals the set's (addresses, formats, sizes, sources); the
+    asset's stub (magic, check, block offset, span) read now is the one the set was made from; no DT binding; no render
+    target over the blocks. Everything else goes transfer by transfer as before (`run_learn` then makes a set).
+  - Why the source can not have changed: leaf data is written once by the asset load, before its address reaches the game;
+    other data there has another stub or none; pages that move or are compressed keep address and bytes; CLUTs the game
+    animates have another source address, or overwrite the stub.
+  - A member another upload covers goes to sleep instead of to the park: it leaves `us[]`, its views become ghosts, slot and VRAM stay.
+    The packet's return wakes it. VRAM pressure and the park's age limit end the set (`rs_free`). The game sends one asset to several
+    GS addresses: a set asleep as a whole is moved to the address the packet names (`rs_move`).
+  - Sets are found by the source address of their first transfer (`sh`). Tables: `RS_N` 176 sets, `UPL_MAX` 352 slots, `RC_MAX` 384 records (peaks with larger tables: 138 / 279 / 279 over stg061 -> stg174 -> stg031, 117 / 235 / 235 in night 0x3C; with 96 / 288 / 192 night 0x3C kept ~27 packets a frame on the old path, records on the heap). A full table ends sets (`upl_take`, host test tests/pvr/upl_full.c).
+  - Line `GS-PVR SET:`; `by transfer` = learned, `other form` = a call that looks like an upload but is not one the set code knows (0 expected).
+  - Test build: `#define GS_PVR_RUN_CHECK 1` at the top of gs_pvr.c (not a make switch) runs the old identification beside every packet taken
+    (`gs_pvr_runchk.h`) and compares upload, CLUT, texture bytes and the whole upload table: `GS-PVR SETCHK: ... 0 differences`.
 - Multi-pack API kept for packs outside the AFS (tests, development): `gs_pvr_attach_pack` (up to 8),
   `gs_pvr_detach_pack` (releases uploads identified from it). Hashing runs only while a pack is attached (release).
 - VQ gate per class (`pvrtex.VQ_GATE`, class from the inventory path: AFS entry name, then container/file names such
@@ -384,11 +398,21 @@ the rule, and the masks kept over a flush, on random lists against an exact dept
 
 OP / PT / TR: the game scenes only; picture: with the present copy and tile overhead.
 
+### State to header (hw-walk 2026-12-23)
+- `geo_build`: target, transform and clip are kept while FRAME, ZBUF, SCISSOR and XYOFFSET stay the same on a screen target; forgotten at a flip and a
+  DISPLAY write. `hdr_words` makes the header's words directly; tests/pvr/hdr_words.sh compares them with `pvr_poly_compile`: 0 of 4,000,000 differ.
+- The pointer forecast's scene density counts entries that draw (`strm_draw`: what `ta_pack` left, of a part sent unread what `ta_opb_est`'s sample finds on
+  the target): undrawn strips sent unread made it too low. Case 4 of ta_pack_host.c, 40 other seeds, 8,960 frames, past the cap with the estimate alone /
+  the TA register: hw-strip2 2 / 0, without this 5 / 1, now 1 / 0; cuts 1,860 / 2,024, 1,694 / 1,845, 1,900 / 2,052.
+- Tried and removed: a link in each header to the next, so that `tz_pass` leaves a run once nothing more in it matters. It applied to about 9 runs an update
+  (most runs write depth): `ta_send_list` 2.23 -> 2.27 ms in Dragon Road, 1.89 -> 2.03 at night.
+
 ### Budget of a streamed scene: `ta_pack` only where it is needed (hw-pack 2026-12-22)
 The room is 640 KiB less 16 (`VB_ROOM`). `strm_send` adds to `strm_vram` what the TA stores for the entries it sends:
-- by the bound, 40 bytes an entry (5 / 4), without reading them: at the close of a scene if all that is left fits that way;
-  before that up to 192 KiB (`VB_LOOSE`), if the larger of the last two streamed scenes is over 4,096 entries and would have
-  fitted unread (`strm_loose`);
+- by the bound, without reading them: 40 bytes an entry (5 / 4) less what the writers know (`ta_less`: headers and clips store
+  nothing, the native strips store what their lengths say: about 30 bytes an entry). At the close of a scene if all that is
+  left fits that way; before that if the entries still to come would fit packed: `strm_rest`, by the larger of the last two
+  scenes plus a sixteenth, at least a pool, at `VB_PACKED` = 27 bytes (hw-walk; before: a fixed 192 KiB);
 - else counted by `ta_pack`, which reads the list and takes out what draws nothing: strips outside one edge or without a
   pixel centre, and such triangles at both ends (an even number at the front: winding kept). Most strips are decided by two
   or three vertices.
@@ -437,6 +461,12 @@ cap in 2 x 2,240 frames, 728 on a0ecf67f1.
 
 Scenes still cut without a full vertex buffer: the pool full of PT + TR entries while OP streams (night 0x36 at the end of
 the run: 2,135 + 1,905 entries; the same with every entry packed). See the list streaming point below.
+### TA checker counted one unit too many (2026-12-23)
+The bench sweep before 15a printed `vertex buffer overflow` three times on night 0x36 (641 of 640 KiB). `pvr_ta.c` opened a new unit as soon as
+one was full (6 triangles), also when the strip ended there: 68 bytes too many per such strip. Counted right, a later run of the same stage peaks
+at 611 KiB, below VB_ROOM (624), without a line. Another run, not the same scenes, and one streamed scene in three is checked. The `vbuf`
+figures of older logs are too high for the same reason. Release builds hold no checker.
+
 ### Faults a console shows and Flycast hides (hw-order, 2026-12-22, photos of the bench disc b3ae3c91)
 - Picture repeated to the right, copies at 1.25 x: a present copy (512 -> 640) rendered into the buffer it samples. The PVR
   writes each tile back before the next one, tile columns left to right, so later tiles read new pixels. It came from a

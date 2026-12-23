@@ -421,7 +421,7 @@ static __attribute__((noinline)) void dma_chain1(uint32_t chcr) {
             const uint32_t pa = ((id == 3) | (id == 4)) ? a1 : next;
             if (id == 5 && !qwc && cs.asp < 2) {   /* a call: a texture's upload packet is taken whole (gs_pvr_run.h) */
                 uint32_t qw;
-                const uint32_t k = gs_pvr_upl_run(a1, (const uint32_t *)dma_ptr_v(a1), &qw);
+                const uint32_t k = gs_pvr_upl_run((const uint32_t *)dma_ptr_v(a1), &qw);
                 if (k) {   /* its tags: k cnt + k ref with NOP + DIRECTHL, ret with two NOPs */
                     DC_STAT(st.tags += 2 * k + 1; st.tag_id[1] += k; st.tag_id[3] += k; st.tag_id[6]++; st.vif[0] += 2 * k + 2; st.vif[0x51] += 2 * k;
                             st.bytes[1] += qw * 16; st.direct_qw += qw);
@@ -432,7 +432,27 @@ static __attribute__((noinline)) void dma_chain1(uint32_t chcr) {
             if (id == 5) { if (cs.asp < 2) cs.asr[cs.asp++] = after; tadr = a1; }
             else if (id == 6) tadr = cs.asr[--cs.asp];
             else tadr = id == 1 ? after : id == 2 ? a1 : next;
-            if (qwc) { DC_STAT(st.bytes[1] += qwc * 16); vif1_packet((const uint32_t *)dma_ptr_v(pa), qwc * 4); }
+            if (qwc) {
+                const uint32_t *const w = (const uint32_t *)dma_ptr_v(pa);
+                DC_STAT(st.bytes[1] += qwc * 16);
+                if (qwc < 32) {                                       /* a constant, an init call, a mask: most packets */
+                    const uint32_t k = dc_vu1_packet(w, qwc, &s->cl, &s->wl);
+                    if (k) {
+                        DC_STAT(if (k == DC_PKT_CONST) { st.vif[1]++; st.vif[0] += 2; st.vif[0x60]++; st.vif_bytes_unpack += (qwc - 1) * 16; }
+                                else if (k == DC_PKT_INIT) { st.vif[3]++; st.vif[2]++; st.vif[0x14]++; st.vif[0]++; }
+                                else { st.vif[0x20]++; st.vif[0] += 2; });
+                        continue;
+                    }
+                }
+                vif1_packet(w, qwc * 4);
+            }
+            continue;
+        }
+        /* a material: ref with a count-only code and the UNPACK V4-32 of its data */
+        if (id == 3 && (c1 >> 16) == (0x6C00u | qwc) && qwc - 1 < 255 && m0 < 32 && ((VIF1_COUNT_ONLY >> m0) & 1) && !(s->direct | s->need) && vu1_ready
+            && dc_vu1_tag_unpack(c1, (const uint32_t *)dma_ptr_v(tag[1]), qwc)) {
+            DC_STAT(st.tags++; st.tag_id[3]++; st.vif[m0]++; st.vif[0x60]++; st.bytes[1] += qwc * 16; st.vif_bytes_unpack += qwc * 16);
+            tadr += 16;
             continue;
         }
         id &= 7;

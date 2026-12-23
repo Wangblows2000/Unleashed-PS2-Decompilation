@@ -52,6 +52,12 @@ extern dc_vu1_t dc_vu1;
 void dc_vu1_init(void);                  /* FBRST reset: clears VIF1 state, micro memory map */
 /* Handle one VIF1 code. data = words following the code, avail = words available. Returns words consumed or -1. */
 int  dc_vu1_vifcode(uint32_t code, const uint32_t *data, uint32_t avail);
+/* The small packets the game writes between its meshes, taken whole with dc_vu1_vif1_run's effect (dc_ps2hw.c dma_chain1). w: the qwc
+ * quadwords; returns what it was, DC_PKT_NO: another packet, nothing done. The caller counts. */
+enum { DC_PKT_NO, DC_PKT_CONST, DC_PKT_INIT, DC_PKT_MASK };
+uint32_t dc_vu1_packet(const uint32_t *w, uint32_t qwc, uint32_t *cl, uint32_t *wl);
+/* The data of an UNPACK V4-32 of qwc quadwords whose code ended the DMA tag; 0: not taken (MODE set, STCYCL, past the memory's end) */
+uint32_t dc_vu1_tag_unpack(uint32_t code, const uint32_t *w, uint32_t qwc);
 /* VIF1: every complete code (+ payload) of w[0..nwords) as vif_stream's per-code path would handle it; returns the words
  * consumed (stops before DIRECT*, a split payload or an unhandled code).  cl / wl: the caller's snooped STCYCL. */
 uint32_t dc_vu1_vif1_run(const uint32_t *w, uint32_t nwords, unsigned *vifcnt, unsigned *ubytes, unsigned *mbytes,
@@ -201,6 +207,9 @@ extern uint16_t dc_vu1_cur_prog;                                     /* dc_vu1_p
 /* Bumped whenever VU1 state a kernel may cache can have changed (translated runs, dc_vu1_init, EE access to VU1 data,
  * UNPACK into the qwords the kernels read): kernels reuse constants built under the same value. */
 extern uint32_t dc_vu1_kgen;
+/* dc_vu1_native.c: 1: the init `kind` ran last with these inputs and what it set is untouched; init_new: it has run (new generation) */
+int dc_vu1n_init_same(const dc_vq_t *m, int kind, uint32_t z);
+void dc_vu1n_init_new(void);
 /* Lazy register tail: a native kernel may leave the registers its batch ends with (never TPC) unwritten and set
  * dc_vu1_tail to the function that writes them from state it kept plus VU memory.  dc_vu1_sync() runs and clears it
  * (in the VU FPSCR); dc_vu1.c calls it before anything else can read or write VU1 registers or VU memory

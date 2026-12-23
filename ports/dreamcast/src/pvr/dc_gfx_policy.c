@@ -90,7 +90,8 @@ static void frame_tick(void) {   /* first displayer dispatch of each presented f
     part_heap_sample();
 }
 
-extern uint32_t dc_meshcull_owner;   /* dc_meshcull.c: the draw distance goes by owner class */
+extern uint32_t dc_nncull_chip;   /* dc_nncull.c: the draw distance is for the models of a CStageChip */
+#define VT_CSTAGECHIP 0x0084B070u
 static int skip_owner(uint32_t disp, int *hi) {
     DC_STAT(dc_gfx_stats.disp++);
     *hi = -1;
@@ -99,7 +100,7 @@ static int skip_owner(uint32_t disp, int *hi) {
     uint32_t own = rd32(disp + 0x28);
     if (!ps2_ptr(own)) return 0;
     uint32_t vt = rd32(own + 0x1C);
-    dc_meshcull_owner = vt;
+    dc_nncull_chip = vt == VT_CSTAGECHIP ? own : 0;
     *hi = hist_add(vt);
     if (vt == DC_GFX_VT_NEPSTASK) {
         int keep;
@@ -209,17 +210,17 @@ static inline __attribute__((always_inline)) uint32_t disp_draw(uint32_t a0) {
     int hi;
     fs_calls++;
     if (fs_now) return 0;
-    const uint32_t outer = dc_meshcull_owner;
-    if (skip_owner(a0, &hi)) { dc_meshcull_owner = outer; return 0; }
+    const uint32_t outer = dc_nncull_chip;
+    if (skip_owner(a0, &hi)) { dc_nncull_chip = outer; return 0; }
     if (!timing || hi < 0 || tdep >= 8) {
         const uint32_t v = disp_base(a0);
-        dc_meshcull_owner = outer;
+        dc_nncull_chip = outer;
         return v;
     }
     const uint64_t ts = timer_ns_gettime64();
     tsub[tdep++] = 0;
     const uint32_t r = disp_base(a0);
-    dc_meshcull_owner = outer;
+    dc_nncull_chip = outer;
     const uint64_t el = timer_ns_gettime64() - ts;
     hist[hi].ns += el - tsub[--tdep];
     if (tdep) tsub[tdep - 1] += el;

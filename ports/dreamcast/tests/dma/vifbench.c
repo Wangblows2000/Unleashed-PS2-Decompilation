@@ -42,6 +42,12 @@ int dc_vu1_vifcode(uint32_t code, const uint32_t *d, uint32_t avail) { return re
 int dc_vu0_vifcode(uint32_t code, const uint32_t *d, uint32_t avail) { return rec(0, code, d, avail); }
 void dc_vu1_init(void) {}
 void dc_vu1_report(void) {}
+/* every packet by its codes (the whole-packet forms: tests/dma/walk_eq.c, against the real dc_vu1.c) */
+uint32_t dc_vu1_packet(const uint32_t *w, uint32_t qwc, uint32_t *c, uint32_t *l) { (void)w; (void)qwc; (void)c; (void)l; return 0; }
+uint32_t dc_vu1_tag_unpack(uint32_t code, const uint32_t *w, uint32_t qwc) { (void)code; (void)w; (void)qwc; return 0; }
+uint32_t dc_nnmesh_run(const uint32_t *w, uint32_t nwords, unsigned *a, unsigned *b, unsigned *d, uint32_t *c, uint32_t *l) {   /* no native mesh packets here */
+    (void)w; (void)a; (void)b; (void)d; (void)c; (void)l; return nwords;
+}
 uint32_t dc_vu1_vif1_run(const uint32_t *w, uint32_t nwords, unsigned *vifcnt, unsigned *ubytes, unsigned *mbytes,
                          uint32_t *c, uint32_t *l) {
     uint32_t left = nwords;
@@ -62,7 +68,7 @@ static uint32_t vumem_stub[0x10000 / 4];
 uint32_t *dc_vu_ee_ptr(uint32_t ea) { return &vumem_stub[(ea & 0xFFFF) >> 2]; }
 void dc_gs_gif_stream(const uint64_t *p, uint32_t qwc) { mix(0x200); mix((uint32_t)(uintptr_t)p); mix(qwc); nev++; }
 void dc_gs_pvr_report(void) {}
-uint32_t gs_pvr_upl_run(uint32_t at, const uint32_t *q, uint32_t *qw) { (void)at; (void)q; (void)qw; return 0; }   /* no upload packets: tag by tag */
+uint32_t gs_pvr_upl_run(const uint32_t *q, uint32_t *qw) { (void)q; (void)qw; return 0; }   /* no upload packets: tag by tag */
 void dc_gs_pvr_priv_write(uint32_t a, const uint64_t *g) { (void)a; (void)g; }
 void dc_ps2k_dmac_complete(int ch) { (void)ch; }
 uint32_t dc_vblank_count(void) { return 0; }
