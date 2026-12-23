@@ -1363,7 +1363,7 @@ static void nm_skin_codes(const dc_nm1_sk_t *r, const uint32_t n, const uint32_t
         f[0] = r->p[0]; f[1] = r->p[1]; f[2] = r->p[2]; f[3] = (float)r->w * (1.0f / 65535.0f);
         f[4] = (float)r->n[0] * (1.0f / 32767.0f); f[5] = (float)r->n[1] * (1.0f / 32767.0f); f[6] = (float)r->n[2] * (1.0f / 32767.0f); f[7] = 1.0f;
         f[8] = (float)r->uv[0] * (1.0f / 2048.0f); f[9] = (float)r->uv[1] * (1.0f / 2048.0f); d[10] = b; d[11] = a;
-        if (one) { d[3] = b; f[10] = 1.0f; f[11] = 1.0f; }   /* uv 1 1 (a653623f, 4428160b: 1 / w = Q x the first 1) */
+        if (one) { d[3] = b; f[10] = 1.0f; f[11] = 1.0f; }   /* uv 1 1 (a653623f: 1 / w = Q x the first 1; 4428160b sets that word itself, pc 111) */
     }
     *d++ = 0x17000000u;
     dc_vu1_vif1_run(c, (uint32_t)(d - c), x->vifcnt, x->ubytes, x->mbytes, x->cl, x->wl);
